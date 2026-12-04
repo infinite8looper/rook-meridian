@@ -1,0 +1,117 @@
+'use strict';
+
+const ridgeHeading=[.293520,-.016404,.954519,.049698];
+const ridgeAttacks=[[4600,0,-2800],[3877,0,-1841],[3000,0,-1800],[2200,100,-1241]];
+const ridgeStations=[[2866,0,-1673],[2480,0,-1324]];
+const ridgeRoles=[['ward','amberTwo'],['kiln','kilnTwo']];
+const ridgeCallSeconds={orbit:9,ridgePair:6.48,ridgeChannel:4.16,amber:6,kilnSight:7.28,ridgeJoin:4.24,kilnHeavy:5.52,shadow:7,amberTurn:6.88,kilnTurn:5.2,
+ amberClose:7.2,kilnClose:6.24,ridgeCross:3.84,quarter:4.0,wound:7,dim:3.68,lastLight:3.52,sunk:6,second:6,breakoff:7,ridgeReceipt:4.08,ridgePad:6.56,run:6,ridgeFirst:4.32,ridgeLostAmber:3.6,ridgeLostKiln:4.96};
+function ridgeInterceptorRole(group,wave,slot){return 'ridge-'+group+'-'+wave+'-'+slot}
+function buildRidgePatrol(s,group){
+ const r=s.ridgeFlight,form=surveyFormation(ridgeAttacks[group],ridgeHeading,juniperFix),gun=U.guns.findIndex(g=>g.name==='Ghost Current');
+ for(const [i,slot] of [[-25,0,0],[25,0,0],[0,25,0]].entries()){
+  rescueActor(ridgeInterceptorRole(group,r.waves[group],i),'Choir '+(group+1)+' · '+(i+1),38,form.position(slot),240,true,
+   {ridgePatrol:group,passSlot:i,gunIndex:gun,gunLoadout:[gun,gun,gun],shield:0,cloak:1,faction:'Nomads',yaw:form.yaw,pitch:form.pitch});
+ }
+}
+function buildRidgeDefense(s){
+ const r=s.ridgeFlight,gun=U.guns.findIndex(g=>g.name==='Lucero Mk II');
+ for(let group=0;group<4;group++)buildRidgePatrol(s,group);
+ for(const [group,fix] of ridgeStations.entries()){
+  const form=surveyFormation(fix,ridgeHeading,juniperFix);
+  for(const [i,offset] of [[0,0,0],[-45,0,14]].entries()){
+   const role=ridgeRoles[group][i],name=[['Ellis Ward · Amber lead','Amber Two'],['Kiln Lead','Kiln Two']][group][i];
+   rescueActor(role,name,i?15:16,form.position(offset),i?630:930,false,{ridgeAlly:group,passSlot:i,gunIndex:gun,gunLoadout:[gun,gun,gun],yaw:form.yaw,pitch:form.pitch});
+  }
+ }
+ const kade=rescueActor('kade','Nami Kade',6,juniperFix(2647,0,-2404),990,false,{gunIndex:gun,gunLoadout:[gun,gun,gun]});
+ if(kade&&r.kadePort&&!kade.npcPort){kade.npcPort={...r.kadePort,port:laneRoutePort('Toledo').id,ticket:++portQueueTicket};kade.docked=r.kadePort.phase==='docked'}
+ if(r.heavyAt!=null)evacHeavy('flagship','Choir launch vessel',juniperFix(7132,0,-4182),{cloak:1});
+ if(r.sunkAt!=null)evacHeavy('secondHeavy','Choir reinforcement',juniperFix(6350,0,-5080),{cloak:1});
+ return ridgeObjective(s);
+}
+function ridgeObjective(s){
+ if(s.phase==='berth')return laneRoutePort('Toledo');
+ return expeditionShip('flagship')||expeditionShip('secondHeavy')||nearest(expeditionHostiles().filter(e=>e.cloak<.85),flight.pos)||expeditionShip('ward');
+}
+function ridgeVictim(e,s){
+ const r=s.ridgeFlight,role=e.expeditionRole,flag=expeditionShip(r.sunkAt==null?'flagship':'secondHeavy');
+ if(e.ridgePatrol!=null){
+  if(e.passSlot===0&&e.ridgePatrol<3&&dist(flight.pos,cellColony)<5500||e.ridgePatrol===3&&e.passSlot===1)return flight;
+  return expeditionShip(ridgeRoles[e.ridgePatrol%2][e.passSlot===2?1:0])||expeditionShip('kade')||flight;
+ }
+ if(e.evacHeavy)return nearest(expeditionShips().filter(q=>!q.expeditionFoe&&!q.docked).concat(flight),e.pos);
+ if(flag&&flag.cloak<.95)return flag;
+ return nearest(expeditionHostiles().filter(q=>q.cloak<.85),e.pos);
+}
+function moveRidgeShip(e,s,dt){
+ const r=s.ridgeFlight,role=e.expeditionRole;
+ if(e.ridgePatrol!=null||e.evacHeavy){
+  const at=e.evacHeavy?(role==='flagship'?r.heavyAt:r.sunkAt):r.waveAt[e.ridgePatrol];
+  e.cloak=clamp(1-(r.clock-at-1)/2,0,1);
+  if(e.cloak>.85){e.vel=[0,0,0];return true}
+ }
+ if(e.npcPort)return updateNpcPort(e,dt);
+ if(role==='kade'&&s.phase==='berth'){
+  updateNpcRoute(e,dt,laneRoutePort('Toledo'));if(e.npcPort)e.npcPort.holdDocked=true;return true;
+ }
+ const target=ridgeVictim(e,s);
+ if(e.evacHeavy){if(target)updateDefenseBattery(e,target,dt);return true}
+ if(target&&dist(e.pos,target.pos)>610){steerPatrol(e,target.pos,e.expeditionFoe?285:350,dt);return true}
+ if(target)return false;
+ if(role==='kade')followWingSlot(e,dt,[85,25,120]);return true;
+}
+function updateRidgeDefense(s,dt){
+ const r=s.ridgeFlight;r.clock+=dt;
+ if(!s.ridgeCheckpoint&&mode==='flight'){save();s.ridgeCheckpoint=JSON.parse(JSON.stringify(p));save()}
+ if(s.phase==='start'){queueFlightOrders(r,'orbit','ridgePair','ridgeChannel','amber','kilnSight','ridgeJoin');expeditionPhase('screen')}
+ for(let g=0;g<4&&s.phase!=='berth';g++){
+  if([0,1,2].every(i=>s.lost.includes(ridgeInterceptorRole(g,r.waves[g],i)))){
+   r.waves[g]++;r.waveAt[g]=r.clock;buildRidgePatrol(s,g);
+  }
+ }
+ if(r.heard.includes('amber'))r.leadAt??=r.clock;
+ if(r.leadAt!=null&&r.clock>=r.leadAt+15&&r.heavyAt==null){
+  r.heavyAt=r.clock;queueFlightOrders(r,'kilnHeavy','shadow','amberTurn','kilnTurn');
+  for(const e of expeditionShips().filter(e=>!e.expeditionFoe))e.health=Math.max(e.health,.75*e.maxHealth);
+  expeditionPhase('capital');
+ }
+ const heavy=expeditionShip('flagship'),lead=expeditionShip('ward');
+ if(heavy&&lead&&dist(heavy.pos,lead.pos)<=700&&!r.underGuns){
+  r.underGuns=true;queueFlightOrders(r,'amberClose','kilnClose','ridgeCross');
+ }
+ if(heavy&&r.underGuns){
+  for(const [fraction,key] of [[.75,'quarter'],[.5,'wound'],[.25,'dim'],[.05,'lastLight']])if(heavy.health<=heavy.maxHealth*fraction)queueFlightOrders(r,key);
+ }
+ if(r.heavyAt!=null&&!heavy&&r.sunkAt==null){
+  r.sunkAt=r.clock;queueFlightOrders(r,'sunk');expeditionPhase('reinforcement');
+ }
+ if(r.sunkAt!=null&&r.clock-r.sunkAt>=25)queueFlightOrders(r,'second');
+ if(r.sunkAt!=null&&r.clock-r.sunkAt>=40&&s.phase!=='berth'){
+  queueFlightOrders(r,'breakoff','ridgeReceipt','ridgePad','run');expeditionPhase('berth');
+ }
+ if(s.phase==='berth'&&dist(flight.pos,laneRoutePort('Toledo').landingRing)<=300)queueFlightOrders(r,'ridgeFirst');
+ playFlightOrders(r,evacuationTalk,ridgeCallSeconds);
+}
+
+function choirBatteryDark(e,i){return e.expeditionRole==='flagship'&&e.evacHeavy&&i===0&&e.health<=e.maxHealth*.5}
+function drawChoirLaunchVessel(e,r,b,t){
+ if(e.cloak>=1)return;
+ const hull=vesselHullMesh(e),axis=b[2],scale=e.scale;
+ let plane=null;
+ if(e.cloak>0){
+  const bounds=contactTree(hull),cut=bounds.lo[2]+(bounds.hi[2]-bounds.lo[2])*smoothStep(e.cloak);
+  plane={cut,axis,scale,origin:V.add(e.pos,V.mul(axis,cut*scale))};
+ }
+ r.mesh(e.gunboat?'choir-gunboat':'choir-launch-vessel',hull,e.pos,scale,b,7,'#ffffff','art/material-choir.webp',0,plane?.cut);
+ drawDefenseBattery(e,r,t,plane);
+ if(plane)drawCloakBand(e,r,b,hull,plane.cut,e.cloak,'#987dd5','#d7f5fa');
+ const fraction=e.health/e.maxHealth;
+ for(const side of [-1,1])for(let i=0;i<6;i++){
+  const z=-1.52+i*.36;
+  if(plane&&z<plane.cut||i>0&&fraction<i/6)continue;
+  const pulse=.5+.5*Math.cos(t*2.8-i*.55);
+  r.glow(mountToWorld([side*(.58+.07*Math.sin(i)),.14,z],e.pos,b,scale),'#76d5fc',scale*(.028+.022*pulse));
+ }
+ if(fraction<.5&&(!plane||plane.cut<=-1.14))r.glow(mountToWorld([.57,.29,-1.14],e.pos,b,scale),'#f28853',scale*(.16+.06*Math.sin(t*7)));
+}

@@ -19,6 +19,24 @@ const evacuationTalk={
  leave:['Orrel','They followed the cell. Clear the labs. Kade, buy us enough time to get the people out. Leave the instruments where they are.'],
  key:['Rowan Quill','I spent a year wishing I’d got one more crate out of that first dig. This time I know which seat on the transport matters. Mara, come on.'],
  launch:['Nami Kade','Ward, take the high pair. Elias, come up under my wing. The ice field will hide us until we clear the ridge.'],
+ ridgePair:['Nami Kade','Stay low past the ice. Do you see the two flights banking above the ridge? Ward has Amber. Kiln is on the other side of him.'],
+ ridgeChannel:['Nami Kade','Amber, this is Kade. Rook and I are clear of the launch ring. Give us your bearings.'],
+ kilnSight:['Kiln Lead','Three more on the flat, moving towards us. I can see their shadows on the ice long before I can see their ships.'],
+ ridgeJoin:['Nami Kade','Received. Take the loose ships. Keep that stretch of sky open for the launches.'],
+ kilnHeavy:['Kiln Lead','Something has eclipsed the ridge light. Look beyond the fighters. That is a hull.'],
+ amberTurn:['Ellis Ward','Amber has the port side. Kiln, if you take the opposite beam, one of us can always see where the other is going.'],
+ kilnTurn:['Kiln Lead','I remember your turns at Foundry, Ellis. I shall leave you rather more room this time.'],
+ amberClose:['Ellis Ward','Seven hundred metres. There are lights moving under its skin. Rook, the big one amidships is following me.'],
+ kilnClose:['Kiln Lead','I have the same light from here. Swing across me. It will have to choose which one to follow.'],
+ ridgeCross:['Nami Kade','There. Through the opening they made. You have a clear run at it now.'],
+ quarter:['Nami Kade','First row of lights is out. Hold that angle, Rook. I can still see its guns.'],
+ dim:['Nami Kade','Only the stern is answering. Watch for pieces coming off the bow.'],
+ lastLight:['Nami Kade','One light left, right on the spine. Go on, Elias.'],
+ ridgeLostAmber:['Nami Kade','Amber Two is off my board. Ward, I have the last position. Keep flying.'],
+ ridgeLostKiln:['Nami Kade','Kiln Two went down over the ice. I have marked the escape signal for the rescue crews.'],
+ ridgeReceipt:['Nami Kade','Recall received. Ward, keep them looking up here. Elias and I are going down.'],
+ ridgePad:['Orrel','The two scientists and their freight are on the runway. Get Rook to the service hatch while the ring is still open.'],
+ ridgeFirst:['Nami Kade','I see you at the ring. Go in first. The loader on your left has the core.'],
  orbit:['Orrel','The northern power house is down. Two flights are already above the atmosphere. Find their lights and keep the Choir away from the runway.'],
  amber:['Ellis Ward','Amber section has a hole in its line. I can see the transports taking off between the flashes.'],
  shadow:['Nami Kade','Look through the fighters, Rook. There was a star behind them a moment ago. Something big just came out of cloak.'],
@@ -172,12 +190,13 @@ function evacBerth(){
  const s=expeditionState();if(s.phase!=='berth')return null;
  return laneRoutePort(s.leg==='juniperLift'?ferryName:'Toledo');
 }
-function evacHeavy(role,name,pos){
- return rescueActor(role,name,39,pos,3900,true,{r:105,scale:44,evacHeavy:true,capital:true,rescueCapital:true,blockadeFoe:true,faction:'Nomads',gunIndex:reliefGunIndex(true)});
+function evacHeavy(role,name,pos,options={}){
+ return rescueActor(role,name,39,pos,3900,true,{r:105,scale:44,evacHeavy:true,capital:true,rescueCapital:true,blockadeFoe:true,faction:'Nomads',gunIndex:reliefGunIndex(true),...options});
 }
 function evacWing(prefix,count,pos){rescueWing(prefix,'Choir interceptor',count,pos,38,{hull:230,faction:'Nomads',gunIndex:U.guns.findIndex(g=>g.kind==='nomad')})}
 function buildEvacuationFlight(){
  const s=expeditionState(),phase=s.phase,defense=s.leg==='juniperDefense',escort=s.leg==='juniperLift',origin=s.origin??=flight.pos.slice();
+ if(s.ridgeFlight)return buildRidgeDefense(s);
  rescueActor('kade','Nami Kade',6,V.add(origin,[120,40,140]),990);
  rescueActor('ward','Ellis Ward',5,V.add(origin,[-120,35,110]),1000);
  if(defense){
@@ -201,6 +220,7 @@ function buildEvacuationFlight(){
 }
 function evacuationObjective(){
  const s=expeditionState(),phase=s.phase;
+ if(s.ridgeFlight)return ridgeObjective(s);
  if(phase==='berth')return evacBerth();
  if(s.leg==='juniperDefense'){
   if(phase==='start')return expeditionMark('Amber orbital line',evacOrbit());
@@ -223,7 +243,7 @@ function evacPhase(phase,...calls){
  s.protected={phase,point:flight.pos.slice(),lost:s.lost.slice(),ships:JSON.parse(JSON.stringify(s.ships)),sortie:s.sortie?.slice()};save();
 }
 function updateEvacuationFlight(dt){
- const s=expeditionState(),phase=s.phase;s.age+=dt;speakExpedition();
+ const s=expeditionState(),phase=s.phase;s.age+=dt;if(s.ridgeFlight){updateRidgeDefense(s,dt);return}speakExpedition();
  if(s.leg==='juniperDefense'){
   if(phase==='start'){queueExpedition('orbit');if(dist(flight.pos,evacOrbit())<1100)evacPhase('screen','amber')}
   if(phase==='screen'&&s.age>=39)evacPhase('capital','shadow','split');
@@ -249,13 +269,14 @@ function updateEvacuationFlight(dt){
  }
 }
 function evacuationVictim(e){
- const s=expeditionState();if(e.evacTransport)return null;
+ const s=expeditionState();if(s.ridgeFlight)return ridgeVictim(e,s);if(e.evacTransport)return null;
  if(e.expeditionRole==='ward'&&s.leg==='juniperLift'&&s.phase!=='berth')return expeditionShip('diversion');
  if(e.expeditionRole.startsWith('tail'))return expeditionShip('lighter');
  return rescueVictim(e);
 }
 function moveEvacuationShip(e,dt){
  const s=expeditionState(),role=e.expeditionRole;
+ if(s.ridgeFlight)return moveRidgeShip(e,s,dt);
  if(e.evacTransport){
   if(s.phase!=='run')return true;
   const ferry=laneRoutePort(ferryName),axis=V.basis(ferry.yaw,0)[2];
@@ -283,6 +304,9 @@ function moveEvacuationShip(e,dt){
 }
 function evacuationCasualty(e){
  const s=expeditionState(),role=e.expeditionRole;
+ if(s.ridgeFlight&&e.ridgeAlly!=null){
+  s.lost.push(role);delete s.ships[role];queueFlightOrders(s.ridgeFlight,e.ridgeAlly?'ridgeLostKiln':'ridgeLostAmber');save();return true;
+ }
  if(role.startsWith('amber')){s.lost.push(role);delete s.ships[role];save();return true}
  const c=s.protected;world=world.filter(q=>!q.expeditionRole&&!q.expeditionMark);bolts=[];flight.auto=null;flight.charge=0;flight.cruise=false;flight.vel=[0,0,0];flight.pos=(c?.point||s.origin).slice();
  delete s.finalApproach;s.ships=JSON.parse(JSON.stringify(c?.ships||{}));s.lost=(c?.lost||[]).slice();s.phase=c?.phase||'start';s.age=0;s.sortie=c?.sortie?.slice();s.lightDocked=s.phase==='berth'&&s.leg==='juniperLift';
@@ -302,7 +326,7 @@ function migrateEvacuation(){
 
 function choirDefenseSurface(e,contact){
  const b=V.basis(e.yaw,e.pitch||0,e.roll||0);
- let best=contact(e.plasmaBattery?Landmarks.shellBattery():Landmarks.choirLaunchVessel(),e.pos,b,e.scale);
+ let best=contact(e.plasmaBattery?Landmarks.shellBattery():vesselHullMesh(e),e.pos,b,e.scale);
  for(let i=0;i<2;i++){
   const gun=defenseBatteryPose(e,i);
   for(const hit of [contact(Landmarks.choirGunSocket(),gun.anchor,b,gun.size),
@@ -318,7 +342,9 @@ function evacHeavyContact(e,from,axis,limit=Infinity){
  return choirDefenseSurface(e,(mesh,pos,basis,scale)=>orientedMeshContact(mesh,pos,basis,scale,from,axis,limit));
 }
 function landEvacuationFlight(){
- const m=p.mission;m.evacRecalled=(m.expeditionCalls||[]).slice();
+ const m=p.mission,r=m.expeditionState?.ridgeFlight;
+ if(r)for(const key of r.calls){const [speaker,line]=evacuationTalk[key];recordTransmission(line,speaker)}
+ m.evacRecalled=(m.expeditionCalls||[]).slice();
  if(evacuationTalk[m.evacOnAir]?.[1]===radio?.line&&AudioDeck.isSpeaking())m.evacRecalled.unshift(m.evacOnAir);
  m.expeditionCalls=[];finishExpeditionLeg();
 }

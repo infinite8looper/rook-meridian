@@ -4,13 +4,21 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · The two flights above Juniper
+
+The requisition is backed up in `3f0cf08` with 723 tests and a clean Pages build. The separate main release `0c24329` is generating its public media in [Pages run 47317740829](https://github.com/infinite8looper/rook-meridian/actions/runs/47317740829). Its verifier checks the public manifest revision, individual media and game bundle after deployment.
+
+The orbital defense now has two allied pairs, Kade, four independent groups of three interceptors, the surveyed capital placements and the 25- and 40-second reinforcement and recall orders. The launch checkpoint restores the fitted ship. Both browser pilots restored mid-screen, mid-capital and mid-reinforcement saves, broke the flagship and landed while the replacement was still in orbit. The newly modeled gunboat and larger launch vessel have different silhouettes in flight, collision and the notebook. The launch vessel retains its texture, two articulated gun mounts and running lights on the same physical hull as the cloak crosses it. Its starboard weapon stops firing at half hull. Eighteen prerecorded lines include both flight leads and the two possible wing losses. Both updated gallery views came from the real flight in bundle `e5d5b377b99f23e1`.
+
+Next comes Senet fitting the core, the scientists' separate lift to the carrier, and the gate sortie. The M13 takeoff places Kade, the survey lighter, Orrel, the carrier and a siege vessel with six allied formations plus Pika and three enemy formations. The escort cue is 300 metres from the lighter. Kade meets Pika at 1,500 metres and the carrier approach checkpoint is 1,000 metres. Night Ferry is at (25,289, 0, −20,155) on the St01 chart. The original `relaunch` and `key_save_land_osiris` entries are debug and restart setups. Use the playable `take_off` route and preserve existing active escorts before changing the chart. Source room, escort and portal timings are recorded in the campaign comparison.
+
 ## December 4 · The Juniper flight requisition
 
 Chapter Twelve through the colony settlement is backed up in `37341de`. Its frozen source passed 722 tests and the static build. Main advanced to `0c24329` after preserving all 294 published capture links across the four documents updated on main. Check its Pages deployment and media manifest before promoting another release.
 
 Chapter Thirteen now carries both evidence choices through the live laboratory projection, stores counter, dealer, reoffer and signed runway clearance. Eleven cast recordings and the counter interior are installed. Both browser renderers observed the projected lights move, opened the 1,100-credit Jackal Crown at the dealer, restored the reoffer and the clearance, and launched into the orbital defense with all three standings set. The capture recipe goes through the offer and dealer and photographs the reoffer in the real game. The two captures were checked on bundle `1804a3dcf4375f70`.
 
-Continue with the four original hostile screen formations and the two allied flights, their repeatable three-loss replacements, capital entry fifteen seconds after Alpha's transmission, allied attack runs, the second heavy and the 130-second return order. Use the launch triggers rather than the alternate `key_start` debug setup. Preserve earlier active saves on their own formations. The detailed finale and the wider parity and quality backlog remain active.
+Continue with the four original hostile screen formations and the two allied flights, their repeatable three-loss replacements, capital entry fifteen seconds after Alpha's transmission, allied attack runs, the second heavy and the landing-ring order. Use the launch triggers rather than the alternate `key_start` debug setup. Preserve earlier active saves on their own formations. The detailed finale and the wider parity and quality backlog remain active.
 
 ## December 4 · Juniper recovery and the laboratory
 

@@ -113,6 +113,7 @@ function drawContact(e,r,camera,t){
  }
  if(e.digQuarter!==undefined){r.mesh('dig-collar-'+e.digQuarter,()=>Landmarks.surveyCollar(e.digQuarter),e.pos,e.scale,rot);return}
  if(e.wick||e.wickPart!==undefined){const part=e.wickPart??null;r.mesh('wick-survey-'+(part??'whole'),()=>Landmarks.wickSurvey(part),e.pos,48,rot);return}
+ if(e.evacHeavy){drawChoirLaunchVessel(e,r,rot,t);return}
  if((e.expeditionRole||e.bellFoe)&&e.cloak>0){drawPhasingShip(e,r,rot);return}
  if(e.lairCell){r.mesh('choir-cell',Landmarks.lairCell,e.pos,1,V.basis(t*.3));r.glow(e.pos,'#b697e5',8);return}
  if(e.plasmaBattery){
@@ -185,11 +186,6 @@ function drawContact(e,r,camera,t){
   for(const z of [-1.2,-.6,0,.6,1.2])r.glow(mountToWorld([.13,.24,z],e.pos,rot,e.scale),'#a7a1fd',e.scale*(.08+.024*Math.sin(t*2+z)));
   break;
  }
- if(e.evacHeavy){r.mesh('choir-launch-vessel',Landmarks.choirLaunchVessel,e.pos,e.scale,rot,7,'#ffffff','art/material-choir.webp');drawDefenseBattery(e,r,t);
-  for(const side of [-1,1])for(let i=0;i<6;i++){
-   const pulse=.5+.5*Math.cos(t*2.8-i*.55);r.glow(mountToWorld([side*(.58+.07*Math.sin(i)),.14,-1.52+i*.36],e.pos,rot,e.scale),'#76d5fc',e.scale*(.028+.022*pulse));
-  }
-  if(e.health<e.maxHealth*.5)r.glow(mountToWorld([-.57,.29,-1.14],e.pos,rot,e.scale),'#f28853',e.scale*(.16+.06*Math.sin(t*7)));break}
  if(e.veilFlagship){r.mesh('veil-flagship-'+e.name,()=>Landmarks.veilFlagship(e.name),e.pos,e.scale,rot,18);drawDefenseBattery(e,r,t);break}
  if(e.cellGunboat||e.rescueCapital||e.kesselCapital||e.collarCruiser||e.archCruiser){if(e.expeditionRole==='strider'&&(chartedFrostline()||chartedPrison()))drawFrostlineRangeLights(e,r,t);drawShip(e.model,e.pos,e.scale,rot,'#8e715d',.25,r);drawDefenseBattery(e,r,t);if(e.rescueCapital)drawPrisonHullFires(e,r,rot,t);break}
  if(e.yardBattery){r.mesh('yard-battery',Landmarks.yardBattery,e.pos,e.scale,rot);drawDefenseBattery(e,r,t);break}if(e.expeditionRole==='flag'||e.krellFlag){

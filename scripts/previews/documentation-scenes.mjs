@@ -74,6 +74,7 @@ export const documentationScenes={
  'downriver-gate-fire':expedition(10,'rescueEscape','CNS Downriver',{gateShot:'fires'}), 'greyfin-final-run':expedition(10,'rescueEscape','CNS October',{gateShot:'ram'}),
  'choir-expedition':expedition(11,'cellRaid','Lair shield generator 1',{phase:'feeds',offset:[280,290,-950]}), 'cell-homeward':expedition(11,'cellRaid','Choir power cell',{phase:'core',offset:[21,70,-65]}),
  'juniper-recovery-flight':expedition(11,'cellHome','Choir gunboat 1 · 1'),
+ 'juniper-ridge-flagship':expedition(12,'juniperDefense','Choir launch vessel'),
  'juniper-siege':expedition(12,'juniperLift','Choir siege ship'), 'juniper-lighter':expedition(12,'juniperLift','Survey lighter · Quill and Senet'),
  'sphere-city-gun':expedition(12,'sphereCity','Choir gun platform 1'), 'sphere-crystal':expedition(12,'sphereCity','City power crystal 1')
 };

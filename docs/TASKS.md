@@ -5,7 +5,8 @@
 - [x] Fly both atmospheric locks, recover the cell, clock the escape and preserve radio recordings and checkpoints.
 - [x] Restore the five colony formations, von Kessel's intervention, the approach conversation, landing payment and separate laboratory handover. Fly both evidence choices.
 - [x] Compare the Chapter Thirteen projection, offer, optional refit, reoffer and flight clearance with the playthrough. Launch both browser renderers through the real dealer.
-- [ ] Restore the surveyed orbital response, then repeat the comparison for the evacuation, sphere and settlement.
+- [x] Restore the four orbital screens, two allied pairs, both launch vessels, source-timed recall and a physical return through the landing ring. Verify interrupted flights in WebGL and Canvas.
+- [ ] Restore the surveyed evacuation flight, carrier and gate sorties, then compare the sphere and settlement against the playthrough.
 - [ ] Verify the campaign recovery release and fresh captures on GitHub Pages.
 
 ## The Vigil and the presidential rescue

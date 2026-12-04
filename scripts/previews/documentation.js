@@ -9,9 +9,9 @@ function documentationPreview(scene,pointShip){
  if(scene.recruit){p=newPilot('classic');beginHearthRecruitment();p.hearthConcern=Object.keys(hearthConcerns)[0];p.recruitment.outfit=hearthMeetings.outfit.length;stationPage('outfit');return ()=>{}}
  if(scene.caseRoom){p=newPilot('classic');p.chapter=1;p.port='Manhattan';p.mission={source:'story',index:1,step:0,n:0,system:p.system,ashbyRevision:9,ashby:{room:scene.caseRoom,line:scene.caseRoom==='bar'?2:0}};spawnLocal();showAshbyRoom();return ()=>{}}
  if(scene.tab){stationPage(scene.tab);return ()=>{viewerFrame(.016)}}
- const look=(entity,offset)=>{
+ const look=(entity,offset,aimOffset=[0,0,0])=>{
   if(!entity)throw Error('Missing preview subject '+scene.subject);
-  flight.pos=V.add(entity.pos,offset);pointShip(V.unit(V.sub(entity.pos,flight.pos)));
+  flight.pos=V.add(entity.pos,offset);pointShip(V.unit(V.sub(V.add(entity.pos,aimOffset),flight.pos)));
   flight.throttle=0;flight.vel=[0,0,0];focusId=entity.id;
  };
  if(scene.frostlineMines){
@@ -64,6 +64,24 @@ function documentationPreview(scene,pointShip){
    }
    const axes=V.basis(leader.yaw,leader.pitch),eye=mountToWorld([95,29,-220],leader.pos,axes,1);
    look(leader,V.sub(eye,leader.pos));flight.speed=0;flight.view='cockpit';return frame;
+  }
+  if(scene.leg==='juniperDefense'){
+   p.mission.orbitChart=1;p.juniperSurvey=1;p.ship=U.ships.findIndex(q=>q.registry==='Anubis');p.hull=maxHull();p.shield=maxShield();
+   p.bats=p.bots=ship().repairCapacity;const gun=U.guns.findIndex(w=>w.name==='Lucero Mk II');
+   p.gun=gun;p.mounts=Array(ship().mounts).fill(gun);spawnLocal();enterFlight();
+   const port=laneRoutePort('Toledo'),berth=berthFrame(port);flight.pos=V.add(berth.exit,V.mul(berth.axis,280));
+   AudioDeck.setVoice(false);const s=expeditionState(),r=s.ridgeFlight;
+   for(let i=0;i<1900&&(r.heavyAt==null||r.clock-r.heavyAt<2.47);i++){
+    const contact=nearest(expeditionHostiles().filter(e=>e.ridgePatrol!=null&&!e.dead&&e.cloak<.2),flight.pos);
+    if(contact){
+     const aim=aimSolution(contact,U.guns[gun].projectileSpeed,flight.pos,false)||contact.pos,d=dist(contact.pos,flight.pos);
+     pointShip(V.unit(V.sub(aim,flight.pos)));flight.throttle=d>400?1:.15;focusId=contact.id;
+     renderer.cam=flightCamera(.05);if(d<U.guns[gun].range)firePrimary();
+    }
+    if(p.shield<maxShield()*.5&&p.bats)useSupply('bat');if(p.hull<maxHull()*.65&&p.bots)useSupply('bot');updateFlight(.05);
+   }
+   const heavy=expeditionShip('flagship');if(!heavy||heavy.cloak<=0||heavy.cloak>=1)throw Error('Capital cloak missed: '+JSON.stringify([mode,r.clock,s.phase,r.heavyAt,heavy?.cloak,r.heard,p.hull,radio?.line]));
+   look(heavy,[295,125,240],[0,-69,0]);flight.speed=0;flight.view='cockpit';updateEnvironment(0);return frame;
   }
   if(scene.leg==='rescueHome'){
    p.zone21Survey=p.hearthSurvey=p.vigilSurvey=1;p.iversAboard=p.striderFell=true;p.wardRecorder='Kade';p.downriverBoats={escaped:[2,0],lost:[1]};
@@ -158,7 +176,7 @@ function documentationPreview(scene,pointShip){
    for(let i=0;i<130;i++)updateFlight(.05);
    const watch=expeditionShip('colony-0-0');
    if(!watch||watch.name!==scene.subject||watch.cloak!==0||colonyFoes().length!==25)throw Error('Juniper ambush did not reveal its gunboat');
-   look(watch,[86,29,-112]);flight.speed=0;flight.view='cockpit';updateEnvironment(0);return frame;
+   look(watch,[79,45,-102],[0,-21,0]);flight.speed=0;flight.view='cockpit';updateEnvironment(0);return frame;
   }
   if(scene.leg==='cellRaid'&&scene.phase==='core'){
    // Load a pilot at the inner-airlock save, then fly the actual collection bearing.

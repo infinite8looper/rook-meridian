@@ -221,6 +221,7 @@ function updateDefenseBattery(e,victim,dt){
  const weapon=U.guns[e.gunIndex],damage=e.escapeBattery&&!e.blockadeFoe?42:e.gunboat?7:10;
 
  for(let i=0;i<2;i++){
+  if(choirBatteryDark(e,i))continue;
   const {b,anchor}=defenseMount(e,i),lead=intercept(victim,weapon.projectileSpeed,anchor)||victim.pos;
   const desired=V.unit(V.sub(lead,anchor));
   const axis=e.batteries[i]=trackBatteryAxis(e.batteries[i]||b[2],desired,b,dt);
@@ -235,9 +236,9 @@ function drawDefenseBattery(e,r,t,cut=null){
  for(let i=0;i<2;i++){
   const gun=defenseBatteryPose(e,i),{anchor,breech,size,aim,b}=gun;
   if(e.evacHeavy||e.plasmaBattery){
-   r.mesh('choir-socket',Landmarks.choirGunSocket,anchor,size,b,7,'#ffffff','art/material-choir.webp');
-   r.mesh('choir-emitter',Landmarks.choirGunEmitter,gun.breech,size,aim,7,'#ffffff','art/material-choir.webp');
-   r.glow(gun.muzzle,'#87dae1',size*(gun.age<.12?.46:.10));continue;
+   r.mesh('choir-socket',Landmarks.choirGunSocket,anchor,size,b,7,'#ffffff','art/material-choir.webp',0,cut);
+   r.mesh('choir-emitter',Landmarks.choirGunEmitter,gun.breech,size,aim,7,'#ffffff','art/material-choir.webp',0,cut);
+   if(!choirBatteryDark(e,i)&&(!cut||V.dot(V.sub(gun.muzzle,cut.origin),cut.axis)>=0))r.glow(gun.muzzle,'#87dae1',size*(gun.age<.12?.46:.10));continue;
   }
   r.mesh('cruiser-gun-cradle',Landmarks.cruiserCradle,anchor,size,b,0,'#ffffff',null,0,cut);
   r.mesh('cruiser-gun-barrels',Landmarks.cruiserBarrels,breech,size,aim,0,'#ffffff',null,0,cut);
