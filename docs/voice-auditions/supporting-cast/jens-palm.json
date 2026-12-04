@@ -1,0 +1,21 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 1155638629,
+  "record": {
+    "key": "Jens Palm\nWednesday is still in the chase. I can change it when we get back. Anybody asks, tell them today is Wednesday.",
+    "line": "Wednesday is still in the chase. I can change it when we get back. Anybody asks, tell them today is Wednesday.",
+    "speaker": "Jens Palm",
+    "text": "Wednesday is still in the chase. I can change it when we get back. Anybody asks, tell them today is Wednesday.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.0999999999999999,
+      "id": "Jens Palm",
+      "slot": 1488082706,
+      "direction": "A man in his late twenties who sets type. Light high baritone, precise German-accented English, a quick conversational delivery."
+    },
+    "audition_seed": 1155638629
+  }
+}

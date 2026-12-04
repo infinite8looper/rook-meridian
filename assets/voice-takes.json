@@ -22148,5 +22148,145 @@
     "text": "A lamp went out while we were laying the cable. That is why there is a bend between the fourth and fifth pair.",
     "reference_sha256": "7621667e6b391037bce77af485591bc731e8418294736b14df6dffc075094a44",
     "reference_text": "Otto. You\u2019re late. Give me your sleeve. You\u2019ve got grease on the cuff, just like my husband used to get from that wretched pump."
+  },
+  "4a1234374b1d18c7ea22.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1242706999,
+    "speaker": "Rika Mohn",
+    "text": "If the ink comes off on his hands, let it. That press is older than anybody in this room and we just got her running sweet again.",
+    "reference_sha256": "c35e7c2105cda2d03e319a0c07e17074c62183706b9595306a4b8a0780a061d5",
+    "reference_text": "If the ink comes off on his hands, let it. That press is older than anybody in this room and we just got her running sweet again."
+  },
+  "2b99a3ca33409bdf1b53.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 731489226,
+    "speaker": "Rika Mohn",
+    "text": "One to Riveter. The stick has gone loose in my hand. I am turning the motor off. Give my love to the shop.",
+    "reference_sha256": "c35e7c2105cda2d03e319a0c07e17074c62183706b9595306a4b8a0780a061d5",
+    "reference_text": "If the ink comes off on his hands, let it. That press is older than anybody in this room and we just got her running sweet again."
+  },
+  "e1e5d4f93601b027a0b5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3789935865,
+    "speaker": "Jens Palm",
+    "text": "Wednesday is still in the chase. I can change it when we get back. Anybody asks, tell them today is Wednesday.",
+    "reference_sha256": "edffc4c5dd79d5ae474615ade37418ca1c8875a0dbf1444a624201189b1cec22",
+    "reference_text": "Wednesday is still in the chase. I can change it when we get back. Anybody asks, tell them today is Wednesday."
+  },
+  "73700bef0dca13566083.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1936722927,
+    "speaker": "Jens Palm",
+    "text": "Anja, can you see me? There is a fire in the back and I cannot reach the handle.",
+    "reference_sha256": "edffc4c5dd79d5ae474615ade37418ca1c8875a0dbf1444a624201189b1cec22",
+    "reference_text": "Wednesday is still in the chase. I can change it when we get back. Anybody asks, tell them today is Wednesday."
+  },
+  "3c8f6def2f17e05eb1a3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1016032751,
+    "speaker": "Ira Voigt",
+    "text": "Ena, there is a little tin in my locker for the lift boy. He has worn two holes in his gloves working on that cable.",
+    "reference_sha256": "682cca3bda6c127ccdcd3ff61a2d1e5e3a609d0221c0570fba1b5dde1e24cb72",
+    "reference_text": "Ena, there is a little tin in my locker for the lift boy. He has worn two holes in his gloves working on that cable."
+  },
+  "c5721adfaadc079c319a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3312589535,
+    "speaker": "Ira Voigt",
+    "text": "Three here. The canopy has gone opaque. I can hear the lamp on the dash clicking. Ena, am I clear of you?",
+    "reference_sha256": "682cca3bda6c127ccdcd3ff61a2d1e5e3a609d0221c0570fba1b5dde1e24cb72",
+    "reference_text": "Ena, there is a little tin in my locker for the lift boy. He has worn two holes in his gloves working on that cable."
+  },
+  "221b9c07a84def20b95c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 572234759,
+    "speaker": "Lea Brand",
+    "text": "I put your tin on his chair. And I saw what you set in the bottom margin, Jens. Your mother will want six copies.",
+    "reference_sha256": "9b6898afb19c6a7a3675ff5b25a733d90d6d4e1185b2c7f8d5b41b4819b8623d",
+    "reference_text": "I put your tin on his chair. And I saw what you set in the bottom margin, Jens. Your mother will want six copies."
+  },
+  "c9d3d3966949bda808be.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3386102678,
+    "speaker": "Lea Brand",
+    "text": "My port side is open. I cannot bring the nose up. Keep going, Otto. I am below the track.",
+    "reference_sha256": "9b6898afb19c6a7a3675ff5b25a733d90d6d4e1185b2c7f8d5b41b4819b8623d",
+    "reference_text": "I put your tin on his chair. And I saw what you set in the bottom margin, Jens. Your mother will want six copies."
+  },
+  "b1d940443197291e7af2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2983804996,
+    "speaker": "Niko Stern",
+    "text": "Anja, take my key. If I have to put down somewhere else, one of you will have to let the morning shift in.",
+    "reference_sha256": "a5a6fe21a90aafd28e456392652c9712fe4182bbb44bed6600c269d788fca2dc",
+    "reference_text": "Anja, take my key. If I have to put down somewhere else, one of you will have to let the morning shift in."
+  },
+  "9d824485c44e8efb7da5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2642560133,
+    "speaker": "Niko Stern",
+    "text": "There is a light coming through where my feet should be. Anja, hold on to that key for me.",
+    "reference_sha256": "a5a6fe21a90aafd28e456392652c9712fe4182bbb44bed6600c269d788fca2dc",
+    "reference_text": "Anja, take my key. If I have to put down somewhere else, one of you will have to let the morning shift in."
+  },
+  "e682a71fd826d3226238.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3867322143,
+    "speaker": "Anja Reiss",
+    "text": "Jens? Ena? Riveter calling any of the press flight. Otto, that is all five.",
+    "reference_sha256": "7621667e6b391037bce77af485591bc731e8418294736b14df6dffc075094a44",
+    "reference_text": "Otto. You\u2019re late. Give me your sleeve. You\u2019ve got grease on the cuff, just like my husband used to get from that wretched pump."
+  },
+  "6907e86d5bf0e7db99fe.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1762125933,
+    "speaker": "Anja Reiss",
+    "text": "Otto, I have the big ship right in front of me. Take the key to my sister. She is on days this month.",
+    "reference_sha256": "7621667e6b391037bce77af485591bc731e8418294736b14df6dffc075094a44",
+    "reference_text": "Otto. You\u2019re late. Give me your sleeve. You\u2019ve got grease on the cuff, just like my husband used to get from that wretched pump."
+  },
+  "51ee0cbf805097494710.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1374555327,
+    "speaker": "von Kessel",
+    "text": "I can see you. Come back up past the gantry. You can still get out with us.",
+    "reference_sha256": "271ebd99cc1302567cc9d26b2465e8a6017a8915841e6c8267390908d4c7a131",
+    "reference_text": "My own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots."
+  },
+  "a9a6af317cb14b1803a7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2846273329,
+    "speaker": "von Kessel",
+    "text": "I have it written down. Rook, get on the far row of lamps. I will be right behind you.",
+    "reference_sha256": "271ebd99cc1302567cc9d26b2465e8a6017a8915841e6c8267390908d4c7a131",
+    "reference_text": "My own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots."
   }
 }

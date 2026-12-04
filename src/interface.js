@@ -216,7 +216,7 @@ function logPage(){let d=currentDef(),aff=Object.entries(p.rep);shell('Neural ne
 function mapPage(){chartPanel()}
 function drawChart(){paintChart()}
 function deathPage(){if(p.mission?.expeditionState?.forgeCheckpoint){
- page='loss';shell('Press flight recorder',p.mission.expeditionState.forgeSortie.failed?'Otto disappeared into the minefield':'Ship lost in the shipyard perimeter',button('Retry the strike flight','respawn','act primary'));return
+ page='loss';shell('Press flight recorder',({cover:'Otto disappeared into the minefield',late:'The border passage closed'})[p.mission.expeditionState.forgeSortie.failed]||'Ship lost in the shipyard perimeter',button('Retry the strike flight','respawn','act primary'));return
  }if(p.mission?.expeditionState?.amberCheckpoint){
  const abandoned=p.mission.expeditionState.amberDefense.failed;page='loss';shell('Amber Rest flight recorder',abandoned?'Otto lost fighter cover':'Ship lost on the Amber Rest sortie',button('Retry from Juniper Rest','respawn','act primary'));return
  }if(p.mission?.expeditionState?.inspectionCheckpoint){

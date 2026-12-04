@@ -1,0 +1,21 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 4233915202,
+  "record": {
+    "key": "Rika Mohn\nIf the ink comes off on his hands, let it. That press is older than anybody in this room and we just got her running sweet again.",
+    "line": "If the ink comes off on his hands, let it. That press is older than anybody in this room and we just got her running sweet again.",
+    "speaker": "Rika Mohn",
+    "text": "If the ink comes off on his hands, let it. That press is older than anybody in this room and we just got her running sweet again.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Rika Mohn",
+      "slot": 3706678427,
+      "direction": "A middle-aged woman who works on a printing press. Lower alto, light Hamburg accent in English, direct and wry with an easy smile."
+    },
+    "audition_seed": 4233915202
+  }
+}

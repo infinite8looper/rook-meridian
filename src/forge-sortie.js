@@ -9,7 +9,7 @@ function buildForgeWing(s){
  kesselActor('anja','Anja Reiss · Riveter',25,[-751,-50,-42887],850);
  for(let i=0;i<5;i++){
   const side=i%2?1:-1,rank=Math.ceil(i/2);
-  kesselActor('rebel'+i,'Press flight '+(i+1),25,V.add(forgeWingStart,[rank*75,side*14*rank,side*80*rank]),430,{passSlot:i,gunIndex:8});
+  kesselActor('rebel'+i,pressFlightNames[i]+' · Press '+(i+1),25,V.add(forgeWingStart,[rank*75,side*14*rank,side*80*rank]),430,{passSlot:i,gunIndex:8});
  }
 }
 function moveForgeWing(e,s,dt){
@@ -46,6 +46,13 @@ function forgeSurveyFix(){return kesselLocal('Press flight staging light',forgeR
 function forgeSortieOrders(s){
  if(s.phase==='start'||s.phase==='survey')return ['Fly with Otto to the survey light.','Five print-shop pilots are waiting outside the mine perimeter.'];
  if(s.phase==='inbound')return ['Fly the marked passage in single file.','Lamp '+(s.section+1)+' of '+forgeBuoys.inbound.length+' · use local engines'];
+ if(s.phase==='attack'){
+  if(!s.forgeSortie.firstSlip)return ['Destroy a prototype at any occupied berth.','Otto and the print flight will engage the guard ships.'];
+  const count=expeditionShips().filter(e=>e.expeditionRole.startsWith('rebel')).length;
+  return ['Provide cover for Anja.',count?count+' print-shop pilots still transmitting':'Listen for Anja’s orders.'];
+ }
+ if(s.phase==='outbound')return ['Follow the escape lights with Otto.','Lamp '+(s.section+1)+' of '+forgeBuoys.outbound.length];
+ if(s.phase==='open')return ['Enter the border passage with Otto.','Use Dock at the marked jump hole.'];
  return null;
 }
 function updateForgeApproach(s,dt){
@@ -57,18 +64,18 @@ function updateForgeApproach(s,dt){
   if(s.phase==='start'){s.phase='survey';selectExpedition()}
   save();
  }
- if(!s.forgeCheckpoint){save();s.forgeCheckpoint=JSON.parse(JSON.stringify(p));save()}
+ if(!s.forgeCheckpoint)forgeCheckpoint(s);
  if(!r.yardBanks)r.yardBanks={};
  for(const time of [5,25,30,35])if(r.clock>=time&&!r.yardBanks[time]){r.yardBanks[time]=true;buildForgeGuard(s)}
  updateForgeReserves(s);
  if(r.clock>=1)queueFlightOrders(r,'yardLaunch','yardRoster','yardLayout','yardSounding','yardMeters','meters','yardReady');
- if(r.stagedAt==null&&otto&&dist(otto.pos,forgeRally)<1800){r.stagedAt=r.clock;save()}
+ if(r.stagedAt==null&&otto&&dist(otto.pos,forgeRally)<1800){r.stagedAt=r.clock;forgeCheckpoint(s)}
  if(s.phase==='survey'&&r.stagedAt!=null&&dist(flight.pos,forgeRally)<1950){
   s.section=0;kesselPhase('inbound');
  }
  if(s.phase==='inbound'){
   if(!otto||dist(flight.pos,otto.pos)>6000){
-   r.failed=true;flight.auto=null;flight.throttle=0;flight.cruise=false;save();mode='dead';deathPage();return true;
+   loseForgeSortie(r,'cover');return true;
   }
   const mark=forgeBuoys.inbound[s.section],prior=r.playerPos||flight.pos;
   if(segmentGap(prior,flight.pos,mark)<145){
@@ -156,4 +163,124 @@ function forgeDepartureCamera(s,chase){
  const at=mountToWorld([-20,-4,-26],lead.pos,side,1);
  const mix=smoothStep(clamp((r.clock-2)/1.6,0,1))*smoothStep(clamp((Math.min(55,(r.departureFadeAt??Infinity)+2)-r.clock)/2,0,1));
  return blendCamera(chase,lookAt(eye,at,.84),mix);
+}
+
+const pressFlightNames=['Rika Mohn','Jens Palm','Ira Voigt','Lea Brand','Niko Stern'];
+const pressLossOrders=[[2,15,'pressThreeGone'],[3,30,'pressFourGone'],[4,40,'pressFiveGone'],[0,45,'pressOneGone'],[1,55,'pressTwoGone']];
+const forgeOppositeSlip={3:5,4:9,5:3,6:7,7:6,9:4};
+const forgeBlastOrder={3:[7,4,9,6],4:[3,6,7,5],5:[9,6,7,4],6:[5,4,9,3],7:[9,3,5,4],9:[7,5,3,6]};
+function forgeCheckpoint(s){
+ save();s.forgeCheckpoint=JSON.parse(JSON.stringify(p,(key,value)=>key==='forgeCheckpoint'?undefined:value));save();
+}
+function loseForgeSortie(r,reason){
+ r.failed=reason;flight.auto=null;flight.throttle=0;flight.cruise=false;save();mode='dead';deathPage();
+}
+function forgeHullDamage(e,s,kind){
+ const r=s.forgeSortie;
+ if(kind==='yard-fuse')return;
+ if(e.expeditionRole==='otto'||e.expeditionRole==='anja'){e.health=Math.max(e.health,e.maxHealth*.5);return}
+ if(e.expeditionRole?.startsWith('rebel')){e.health=Math.max(e.health,e.maxHealth*.01);return}
+ if(!e.kesselHull)return;
+ const slip=Number(e.expeditionRole.slice(9))+1;
+ if(s.phase!=='attack'||r.firstSlip&&r.firstSlip!==slip){e.health=Math.max(e.health,e.maxHealth*.99);return}
+ if(e.health<=e.maxHealth*.1&&!r.firstSlip){r.firstSlip=slip;r.firstLossAt=r.clock;e.health=0}
+}
+function detonateForgeShip(role){
+ const e=expeditionShip(role);if(!e)return;
+ e.shield=0;hurt(e,e.maxHealth+100,0,'yard-fuse',false);
+}
+function ruinForgeSlip(number,blast=true){
+ if((p.forgeRuinedSlips??=[]).includes(number))return;
+ p.forgeRuinedSlips.push(number);
+ const center=forgeSlips[number-1].frame;
+ if(blast){effect3D('detonation',center,155);soundAt('explosion',center,{size:155})}
+ for(const e of world)if(e.forgeSlip===number)damageForgeGirder(e);
+}
+function damageForgeGirder(e){
+ if(e.forgeBroken)return;
+ e.forgeBroken=true;
+ if(e.slipMember==='cross'||e.slipMember==='aft'){e.dead=true;return}
+ e.roll=(e.forgeSlip%2?1:-1)*(e.slipMember==='tower'?.64:.15);
+ e.pitch=e.slipMember==='tower'?.24:-.17;e.pos=V.add(e.pos,[0,-9,0]);
+}
+function forgeChain(s){
+ const r=s.forgeSortie,first=r.impactSlip,elapsed=r.clock-r.impactAt,order=forgeBlastOrder[first];
+ const sequence=[[first,2],[order[0],4],[order[1],4],[order[2],6],[order[3],6]];
+ for(const [number,delay] of sequence){
+  if(elapsed>=delay)detonateForgeShip('prototype'+(number-1));
+  if(elapsed>=delay+2)ruinForgeSlip(number);
+ }
+ p.kesselShipsDestroyed=6-kesselTargets('prototype').length;
+}
+function forgeWingTarget(e){
+ const i=e.expeditionRole==='otto'||e.expeditionRole==='anja'||e.passSlot===0?0:e.passSlot<=2?1:2;
+ return expeditionShip('forgeWatch'+i)||nearest(expeditionHostiles().filter(q=>!q.kesselHull),e.pos);
+}
+function moveForgeStrike(e,s,dt){
+ const r=s.forgeSortie,role=e.expeditionRole;
+ if(role==='anja'&&r.finalRun){
+  const dest=forgeSlips[r.impactSlip-1].hull;
+  const gap=dist(e.pos,dest);
+  if(gap>12)steerPatrol(e,dest,Math.min(380,24+gap*.8),dt);
+  if(gap<800)queueFlightOrders(r,'pressGoodbye');
+  if(gap<=16&&r.heard.includes('pressGoodbye')&&r.impactAt==null){
+   r.impactAt=r.clock;p.kesselAnjaLost=true;detonateForgeShip('anja');queueFlightOrders(r,'pressCopy','walk');save();
+  }
+  return true;
+ }
+ if(role==='otto'&&(s.phase==='outbound'||s.phase==='open')){
+  if(r.impactAt==null){followWingSlot(e,dt,[-70,35,-75]);return true}
+  const points=forgeBuoys.outbound,index=r.ottoExit??0;
+  if(index<points.length){if(steerPatrol(e,points[index],183,dt))r.ottoExit=index+1}
+  else steerPatrol(e,forgeEscapeHole().pos,190,dt);
+  return true;
+ }
+ if(Object.hasOwn(forgeEntryDelays,role)&&r.pilots[role]?.clear&&s.phase==='attack'){
+  const enemy=forgeWingTarget(e);
+  if(enemy&&dist(enemy.pos,e.pos)>630){steerPatrol(e,enemy.pos,245,dt);return true}
+ }
+ return false;
+}
+function updateForgeStrike(s,dt){
+ const r=s.forgeSortie;
+ for(const role of s.lost)if(role.startsWith('prototype'))releaseForgeSocket(role,dt);
+ if(r.firstLossAt!=null&&r.clock-r.firstLossAt>=1)ruinForgeSlip(r.firstSlip);
+ if(r.impactAt!=null)forgeChain(s);
+ if(s.phase==='attack'){
+  if(r.stagedAt!=null&&dist(flight.pos,expeditionShip('otto').pos)>6000){loseForgeSortie(r,'cover');return}
+  if(!r.battleAt&&r.pilots.otto?.mark>=forgeBuoys.inbound.length)r.battleAt=r.clock;
+  if(r.battleAt==null)return;
+  for(const [slot,delay,cue] of pressLossOrders){
+   const role='rebel'+slot;if(s.lost.includes(role)||r.clock-r.battleAt<delay)continue;
+   queueFlightOrders(r,cue);
+   if(r.heard.includes(cue))detonateForgeShip(role);
+  }
+  if(!pressLossOrders.every(([slot])=>s.lost.includes('rebel'+slot)))return;
+  queueFlightOrders(r,'pressSilent');
+  if(!r.firstSlip)return;
+  r.decisionAt??=r.clock;
+  if(r.clock-r.decisionAt>=7)queueFlightOrders(r,'pressAnswer','stay');
+  if(!r.heard.includes('stay'))return;
+  r.finalRun=true;r.impactSlip=forgeOppositeSlip[r.firstSlip];p.kesselShipTotal=6;p.kesselRearguard=false;
+  s.section=0;kesselPhase('outbound');return;
+ }
+ if(s.phase==='outbound'){
+  const point=forgeBuoys.outbound[s.section];
+  if(dist(flight.pos,point)<150){
+   if(s.section+1<forgeBuoys.outbound.length){s.section++;selectExpedition();save()}
+   else r.exitSurveyed=true;
+  }
+  if(r.exitSurveyed&&r.impactAt!=null&&r.clock-r.impactAt>=8){
+   kesselPhase('open');queueFlightOrders(r,'jump');log('Forge Vale · the six prototypes were destroyed. Anja’s drawings are aboard.');save();
+  }
+ }else if(s.phase==='open'){
+  const hole=forgeEscapeHole(),gap=dist(flight.pos,hole.pos);
+  if(r.waiting&&dist(expeditionShip('otto').pos,hole.pos)<=hole.r+900){
+   delete r.waiting;if(gap<fieldRange(hole))maneuver('dock',hole);save();
+  }
+  if(gap<100)r.exitCommitted=true;
+  if(gap<1000&&r.atHole==null){r.atHole=r.clock;save()}
+  if(r.atHole!=null&&!r.exitCommitted&&r.clock-r.atHole>=30)queueFlightOrders(r,'exit');
+  if(r.atHole!=null&&!r.exitCommitted&&r.clock-r.atHole>=65)loseForgeSortie(r,'late');
+ }
 }

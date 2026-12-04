@@ -4,16 +4,20 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import { createHash } from 'node:crypto';
 
+// Parse the shipped scripts once. Every pilot still gets its own browser globals and storage.
+const html=fs.readFileSync('index.html','utf8');
+const gameScripts=Array.from(html.matchAll(/<script src="([^"]+)"/g),([,path])=>{
+ let code=fs.readFileSync(path,'utf8');
+ if(path.endsWith('/input.js'))code=code.slice(0,code.indexOf('try{renderer=new SpaceRenderer'));
+ return new vm.Script(code,{filename:path});
+});
+
 function game(withSaving=false,preferences=null){
  const nodes=new Map(),noop=()=>{},pen=new Proxy({},{get:()=>noop,set:()=>true});
  function node(){return {style:{setProperty:noop},classList:{add:noop,remove:noop,contains:()=>false},innerHTML:'',textContent:'',clientWidth:1280,clientHeight:800,width:1280,height:800,isConnected:true,addEventListener:noop,setAttribute:noop,appendChild:noop,querySelector:()=>node(),querySelectorAll:()=>[],getContext:()=>pen,remove:noop};}
  const document={baseURI:'http://localhost/',querySelector:s=>{if(!nodes.has(s))nodes.set(s,node());return nodes.get(s)},querySelectorAll:()=>[],getElementById:s=>document.querySelector('#'+s),documentElement:node(),body:node(),createElement:()=>node(),addEventListener:noop,hidden:false};
  const context=vm.createContext({console,URL,document,localStorage:{getItem:key=>key==='sirius.prefs.3'&&preferences?JSON.stringify(preferences):null,setItem:noop},navigator:{getGamepads:()=>[]},Image:class{complete=false},setTimeout:noop,clearTimeout:noop,requestAnimationFrame:noop,addEventListener:noop,devicePixelRatio:1});
- const html=fs.readFileSync('index.html','utf8');
- for(const [,path] of html.matchAll(/<script src="([^"]+)"/g)){
-  let code=fs.readFileSync(path,'utf8');if(path.endsWith('/input.js'))code=code.slice(0,code.indexOf('try{renderer=new SpaceRenderer'));
-  vm.runInContext(code,context,{filename:path});
- }
+ for(const script of gameScripts)script.runInContext(context);
  const run=code=>vm.runInContext(code,context);
  run(`AudioDeck={setSystem(){},speak(){},cue(){},stopVoice(){},setVolume(){},setMusic(){},setVoice(){},setVoiceFallback(){},isSpeaking(){return false}};
  showHUD=()=>{};updateHUD=()=>{};notify=()=>{};${withSaving?"":"save=()=>{};"}
@@ -368,11 +372,17 @@ for(let chapter=0;chapter<allStory().length;chapter++){
   else if(stage.kessel){
    for(let i=0;i<600&&step()===stage;i++){
     const s=expeditionState(),goal=kesselObjective();if(!goal)throw Error('Missing extraction objective '+s.leg+'/'+s.phase);
-    flight.pos=goal.pos.slice();for(const role of ['marta','hasumi','otto']){const escort=expeditionShip(role);if(escort)escort.pos=flight.pos.slice()}
+    flight.pos=goal.pos.slice();
+    if(s.forgeSortie||s.tidalFlight){
+     // The orders advance when the actual pilots reach their lights and docking slots.
+     for(let quarter=0;quarter<4;quarter++)for(const escort of expeditionShips().filter(e=>!e.expeditionFoe))moveKesselShip(escort,.25);
+    }else for(const role of ['marta','hasumi','otto']){const escort=expeditionShip(role);if(escort)escort.pos=flight.pos.slice()}
     if(s.veilDeparture){const scout=expeditionShip('serpent0');if(scout)moveKesselShip(scout,1)}
     if(kesselLane()){exitExpeditionLane(kesselLane());continue}
-    if(expeditionCrossing(goal)){interact(goal);while(transit)updateTransit(.2);continue}
-    if(goal===kesselBerth()){dockAt(goal);continue}
+    if(expeditionCrossing(goal)){
+     interact(goal);if(transit){while(transit)updateTransit(.2);continue}
+    }
+    if(goal===kesselBerth()&&(!s.tidalFlight||s.tidalFlight.landed)){dockAt(goal);continue}
     if(['screen','attack','reinforce'].includes(s.phase))for(const foe of expeditionHostiles().slice())if(!foe.kesselCapital)hurt(foe,1e5);
     updateKesselFlight(1);updateRadio(1);
    }
@@ -7975,4 +7985,33 @@ test('the shipyard sends separate three-ship reserves for each of the four obser
  }
  run("save();p=Registry.pilot(JSON.parse(JSON.stringify(p)));spawnLocal(true);enterFlight();s=expeditionState();buildForgeGuard(s);buildForgeGuard(s)");
  assert.equal(run("count()===12&&s.forgeSortie.reserves.every(Boolean)&&!expeditionShip('forgeWatch7')"),true);
+});
+test('all six Forge Vale berths lead to their matching impact and the wreckage survives a return',()=>{
+ const expected={3:[5,9,6,7,4],4:[9,7,5,3,6],5:[3,7,4,9,6],6:[7,9,3,5,4],7:[6,5,4,9,3],9:[4,3,6,7,5]};
+ for(const [first,order] of Object.entries(expected)){
+  const run=game(true);run(`p.slot='classic';p.chapter=9;p.system='Frankfurt';p.port=null;
+   p.mission={source:'story',index:9,kesselRevision:2,step:ClassicStory[9].steps.findIndex(k=>k.expedition==='kesselYard'),n:0,system:p.system};
+   spawnLocal();enterFlight();kesselPhase('attack');let s=expeditionState(),r=s.forgeSortie;
+   r.battleAt=1;r.clock=61;flight.pos=forgeBuoys.inbound.at(-1).slice();
+   let hull=expeditionShip('prototype'+(${first}-1));hull.shield=0;hurt(hull,hull.health*.91,0,'laser');
+   function tick(){updateForgeStrike(s,.05)}
+   for(const [slot,delay,cue] of pressLossOrders){r.heard.push(cue);tick()}
+   r.heard.push('pressSilent','pressAnswer','stay');r.clock+=8;tick();`);
+  assert.equal(run("s.phase"),'outbound');
+  assert.equal(run("r.impactSlip"),order[0]);
+  run("let anja=expeditionShip('anja');moveForgeStrike(anja,s,.05)");
+  assert.equal(run("r.impactAt"),undefined);
+  run("anja.pos=forgeSlips[r.impactSlip-1].hull.slice();moveForgeStrike(anja,s,.05)");
+  assert.equal(run("r.calls.includes('pressGoodbye')&&!r.impactAt"),true);
+  run("r.heard.push('pressGoodbye');moveForgeStrike(anja,s,.05);");
+  assert.equal(run("p.kesselAnjaLost&&!expeditionShip('anja')"),true);
+  for(const [delay,gone] of [[1.9,0],[2,1],[4,3],[6,5],[8,5]]){
+   run('r.clock=r.impactAt+'+delay+';tick()');
+   assert.deepEqual(JSON.parse(run("JSON.stringify(s.lost.filter(q=>q.startsWith('prototype')).map(q=>Number(q.slice(9))+1))")),[Number(first),...order.slice(0,gone)]);
+   if(delay===4)run("save();p=Registry.pilot(JSON.parse(JSON.stringify(p)));spawnLocal(true);enterFlight();s=expeditionState();r=s.forgeSortie");
+  }
+  assert.equal(run("p.kesselShipsDestroyed===6&&new Set(p.forgeRuinedSlips).size===6"),true);
+  run("spawnLocal(true)");
+  assert.equal(run("world.every(e=>!p.forgeRuinedSlips.includes(e.forgeSlip)||e.forgeBroken)&&!world.some(e=>e.slipMember==='cross'&&!e.dead&&p.forgeRuinedSlips.includes(e.forgeSlip))"),true);
+ }
 });

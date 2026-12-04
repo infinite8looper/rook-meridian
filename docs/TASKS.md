@@ -10,7 +10,9 @@
 - [x] Place all 22 mine-channel lights, 15 surveyed clearance volumes, nine slips and six commissioned experimental hulls. Retain the unoccupied slips and the secret border crossing.
 - [x] Launch with Otto and defend Amber Rest with five local interceptors against two five-ship flights. Check reserve calls, pilot losses, mid-battle reloads, loss of contact and the working berth.
 - [x] Stage Otto, Anja and the five press pilots through the eleven inbound survey lights, build the ten defending capital ships and fit all four conditional interceptor groups.
-- [ ] Restore the five losses, Anja’s final approach and the timed shipyard fuses, then fly the withdrawal through the far mine channel. Compare against the filmed departure as well as the mission triggers.
+- [x] Restore the five losses, Anja’s final approach and the timed shipyard fuses, then fly the withdrawal through the far mine channel. Compare against the filmed departure as well as the mission triggers.
+
+- [ ] Rebuild the pursuit on the Hamburg side, the destroyed vessel, Hasumi’s rendezvous, and the docking and transfer aboard Night Ferry. Fly from the working strike through the carrier landing.
 
 ## Docked interiors and visual continuity
 

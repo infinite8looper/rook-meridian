@@ -628,6 +628,7 @@ function holdExpedition(e){
    const berth=e.orbitalChart?berthFrame(e).mouth:e.pos;
    if(role&&dist(flight.pos,berth)<(e.orbitalChart?240:fieldRange(e))&&(!escort||dist(escort.pos,berth)>(e.orbitalChart?1000:e.r+900))){
     if(state.forgeConvoy)state.forgeConvoy.waiting=true;
+    if(state.forgeSortie)state.forgeSortie.waiting=true;
     flight.auto=null;flight.cruise=false;flight.throttle=0;notify('Waiting for '+(escort?.name||'the convoy'));return true;
    }
    return false;

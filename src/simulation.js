@@ -832,7 +832,8 @@ function hurt(e,damage,shieldDamage,kind,playerCredit=true){if(e.dead||e.docked|
  if(mineFloor)e.health=Math.max(mineFloor,e.health);
  const archRun=p.mission?.expeditionState;
  if(e.veilSlot!=null&&(archRun?.veilDeparture||archRun?.leg==='kesselVeil'))e.health=Math.max(e.health,e.maxHealth*(e.veilSlot===0?.3:e.veilSlot===1?.5:.9));
- if(archRun?.forgeSortie&&['survey','inbound'].includes(archRun.phase)&&Object.hasOwn(forgeEntryDelays,e.expeditionRole))e.health=Math.max(e.health,e.maxHealth*(e.expeditionRole.startsWith('rebel')?.99:.5));
+ if(archRun?.forgeSortie)forgeHullDamage(e,archRun,kind);
+ if(kind!=='yard-fuse'&&archRun?.forgeSortie&&['survey','inbound'].includes(archRun.phase)&&Object.hasOwn(forgeEntryDelays,e.expeditionRole))e.health=Math.max(e.health,e.maxHealth*(e.expeditionRole.startsWith('rebel')?.99:.5));
  if(archRun?.amberDefense&&e.expeditionRole==='otto')e.health=Math.max(e.health,e.maxHealth*.9);
  if(archRun?.cedarEscort&&e.cedarPilot&&!e.cedarSlot)e.health=Math.max(e.health,e.maxHealth*.9);
  if(e.expeditionRole==='onda'&&(archRun?.archDeparture||archRun?.silverFlight))e.health=Math.max(e.maxHealth*.9,e.health);

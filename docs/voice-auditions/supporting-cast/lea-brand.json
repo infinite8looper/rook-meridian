@@ -1,0 +1,21 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 2182902601,
+  "record": {
+    "key": "Lea Brand\nI put your tin on his chair. And I saw what you set in the bottom margin, Jens. Your mother will want six copies.",
+    "line": "I put your tin on his chair. And I saw what you set in the bottom margin, Jens. Your mother will want six copies.",
+    "speaker": "Lea Brand",
+    "text": "I put your tin on his chair. And I saw what you set in the bottom margin, Jens. Your mother will want six copies.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.06,
+      "pitch": 0.96,
+      "id": "Lea Brand",
+      "slot": 1171688239,
+      "direction": "A young female printer. Clear, light middle register with a soft Austrian accent in English. Brisk and dry, gentle when she is worried."
+    },
+    "audition_seed": 2182902601
+  }
+}
