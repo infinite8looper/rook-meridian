@@ -19,11 +19,11 @@ function hullWireSections(mesh){
  const rings=sections.filter(section=>section[0]).map(section=>section.map(sample=>sample.point));
  projectorHullSections.set(mesh,rings);return rings;
 }
-function drawProjectorContacts(g,w,h,coverage){
+function drawProjectorContacts(g,w,h,coverage,optics){
  const eye=renderer.cam.eye,selected=target(),candidates=[];
  const globes=world.filter(e=>e.kind==='planet'&&!e.dead);
  const project=pos=>{
-  const q=renderer.project(pos);return q.z>.2?[q.x*w,q.y*h]:null;
+  return optics.contact(renderer.project(pos));
  };
  let anchors=[];
  function path(points){
@@ -77,11 +77,11 @@ function drawProjectorContacts(g,w,h,coverage){
    path(front);path(back);for(let i=0;i<64;i+=8)path([front[i],back[i]]);
   }else if(shape&&apparent>=4){
    const rings=hullWireSections(shape.mesh).map(section=>section.map(point=>
-    mountToWorld(point.map((n,i)=>n*shape.scale[i]),e.pos,shape.basis,1)));
+    mountToWorld((shape.geology?cleavedRockPoint(point,shape.geology):point).map((n,i)=>n*shape.scale[i]),e.pos,shape.basis,1)));
    for(const row of rings)path([...row,row[0]]);
    for(let i=0;i<8;i+=2)path(rings.map(row=>row[i]));
   }else if(q.z>0){
-   const x=q.x*w,y=q.y*h;g.strokeRect(x-2,y-2,4,4);
+   const projected=optics.contact(q);if(!projected)continue;const [x,y]=projected;g.strokeRect(x-2,y-2,4,4);
    if(coverage(x,y)>.9)anchors.push([x,y]);
   }
   if(anchors.length&&e.kind!=='rock')candidates.push({anchors,color,text:DisplayNames.text(e.name),rank:primary?0:hostile?1:2,range:dist(flight.pos,contactFix(e))});
@@ -98,7 +98,10 @@ function drawProjectorContacts(g,w,h,coverage){
    if(left<4||left+width>w-4||cy<7||cy>h-7)continue;
    if(placed.some(p=>Math.abs(p.y-cy)<15&&left<p.right+4&&left+width>p.left-4))continue;
    if(![left,left+width*.25,left+width*.5,left+width*.75,left+width].every(u=>coverage(u,cy-5)>.9&&coverage(u,cy+5)>.9))continue;
-   g.fillStyle=color;g.fillText(label,left,cy);
+   // The character row follows the local tangent of the coated shell.
+   const u=2*(left+width/2)/w-1,v=2*cy/h-1;
+   g.save();g.translate(left+width/2,cy);g.rotate(-.043*u*v);
+   g.scale(1-.085*Math.min(1,u*u),1);g.fillStyle=color;g.textAlign='center';g.fillText(label,0,0);g.restore();
    g.strokeStyle=color;g.beginPath();g.moveTo(x,y);g.lineTo(dx>0?left-2:left+width+2,cy);g.stroke();
    placed.push({left,right:left+width,y:cy});break search;
   }

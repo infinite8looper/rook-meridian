@@ -323,7 +323,7 @@ function stationTransition(kind,port,done){if(!port||flight.sequence)return;if(k
  const near=berth?berth.inside:V.add(port.pos,V.mul(axis,port.r+18)),far=berth?berth.exit:V.add(port.pos,V.mul(axis,port.r+145));
  const heading=V.mul(axis,dock?-1:1),endYaw=Math.atan2(heading[0],heading[2]),endPitch=Math.asin(clamp(heading[1],-1,1));
  const camera=renderer.cam;
- if(!dock){radio=null;AudioDeck.stopVoice();f.pos=near;f.yaw=endYaw;f.pitch=endPitch;f.roll=berth?deckRoll(berth.basis):0;f.direction=V.basis(f.yaw,f.pitch,f.roll);f.cam=null;transitionCover(1)}
+ if(!dock){f.projectorLaunchAt=simTime;radio=null;AudioDeck.stopVoice();f.pos=near;f.yaw=endYaw;f.pitch=endPitch;f.roll=berth?deckRoll(berth.basis):0;f.direction=V.basis(f.yaw,f.pitch,f.roll);f.cam=null;transitionCover(1)}
  if(!dock&&step()?.kind==='returnPatrol'&&p.mission.passage?.stationOrders&&port.name==='Willard Research Station'&&sunwardFlight().phase==='crossing'&&!sunwardFlight().routeGiven){
   const s=sunwardFlight();startReturnShortcut(s,!!p.passageStatement&&!p.heardFreightReceipt);shortcutRadio(s,0);
  }

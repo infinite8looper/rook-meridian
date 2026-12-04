@@ -28,6 +28,14 @@ async function preparePreview(scene){
   pointShip(V.add(V.mul(inward,Math.cos(limb)),V.mul(tangent,Math.sin(limb))));
   flight.view='cockpit';focusId=body.id;
   paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
+ }else if(scene.kind==='projectorLaunch'){
+  p=newPilot('free');p.system='New York';p.port='Newark Station';p.hearthSurvey=1;
+  spawnLocal();flight.view='cockpit';stationPage('concourse');
+  const launchButton=ui.querySelector('[data-action="launch"]');if(!launchButton)throw Error('No launch control at Waystation Nine');
+  launchButton.click();
+  if(flight.sequence?.kind!=='launch'||flight.projectorLaunchAt==null)throw Error('No launch clearance for the projector capture');
+  for(let i=0;i<6;i++)approachFrame(1/20);
+  paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
  }else if(scene.kind==='orbitalApproach'){
   p.system='New York';p.port=null;spawnLocal();enterFlight();
   const port=laneRoutePort(scene.port),b=berthFrame(port);

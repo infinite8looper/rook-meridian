@@ -4631,6 +4631,40 @@ test('the cabin projector starts online, survives shield hits and needs service 
  assert.ok(run("quote>0&&projectorIntegrity()===1&&p.credits===1000-quote&&supplies().repair[1]===0"));
  assert.ok(run("projectorGraticule().every(arc=>arc.every(point=>Math.abs(V.len(point)-projectorRadius)<1e-9))"));
 });
+test('the winding and a contact on the same bearing share a curved surface as the pilot turns and leans',()=>{
+ const run=game();run(`flight.direction=V.basis();const w=1200,h=750,optics=aft=>cockpitOptics(w,h,{aft});
+ const aligned=(aft,bank,lean)=>{
+  renderer.cam.basis=V.basis(aft?Math.PI:0,.09,.06);flight.controlBank=bank;flight.consoleLean=lean;
+  const opt=optics(aft),local=shellPoint(aft?Math.PI-.12:.12,.21),xyz=renderer.cam.basis.map(axis=>V.dot(local,axis));
+  const expected=opt.field(local),contact=opt.contact({x:.5+.5*xyz[0]/(renderer.lens[0]*xyz[2]),y:.5-.5*xyz[1]/(renderer.lens[1]*xyz[2]),z:7000});
+  return Math.hypot(expected[0]-contact[0],expected[1]-contact[1])<1e-7;
+ };`);
+ assert.ok(run('aligned(false,0,0)&&aligned(false,.6,.9)&&aligned(true,-.5,0)'));
+ run("renderer.cam.basis=V.basis();flight.consoleLean=0;flight.controlBank=0;const angle=shellPoint(.42,.32),rest=optics(false).field(angle);flight.consoleLean=1;const shifted=optics(false).field(angle)");
+ assert.ok(run('Math.hypot(rest[0]-shifted[0],rest[1]-shifted[1])>2&&optics(false).field([0,0,-.28])===null'));
+ assert.ok(run(`projectorGraticule().some(arc=>arc.some((p,i)=>{
+  if(i<4||i+4>=arc.length)return false;
+  const [a,b,c]=[arc[i-4],p,arc[i+4]].map(optics(false).field);
+  if(!a||!b||!c||[a,b,c].some(q=>q[0]<0||q[0]>w||q[1]<0||q[1]>h))return false;
+  return Math.abs((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))/Math.hypot(c[0]-a[0],c[1]-a[1])>2;
+ }))`));
+});
+test('the port emitter wakes once on launch, reaches the pilot first and the aft quarters last',()=>{
+ const run=game();
+ run(`const port=world.find(e=>e.kind==='station');p.port=port.name;mode='station';simTime=7;
+ stationTransition('launch',port,()=>enterFlight(true));const powerAt=flight.projectorLaunchAt;
+ const frontView=()=>{renderer.cam.basis=flight.direction;return cockpitOptics(1200,750,{aft:false})};
+ const q=frontView().field(V.mul(projectorEmitter,projectorRadius)),head=frontView().emitterAngle(2*q[0]/1200-1,1-2*q[1]/750);
+ renderer.cam.basis=[V.mul(flight.direction[0],-1),flight.direction[1],V.mul(flight.direction[2],-1)];
+ const aft=cockpitOptics(1200,750,{aft:true}).emitterAngle(0,0);`);
+ assert.equal(run('powerAt'),7);assert.equal(run('projectorIgnition().front'),0);
+ assert.ok(run('head<.002&&aft>2.5&&projectorGraticule(true).length>=100'));
+ run('simTime+=.95;const early=projectorIgnition();finishApproach();checkProjector()');
+ assert.ok(run('early.front>head&&early.front<aft&&flight.projectorLaunchAt===powerAt&&projectorIgnition().front===early.front'));
+ run('simTime+=1.7;flight.view="chase";flight.view="cockpit"');
+ assert.equal(run('projectorIgnition()'),null);
+ run('stationTransition("dock",port,()=>{});');assert.equal(run('flight.projectorLaunchAt'),7);
+});
 test('the projector derives its wire sections from each hull’s own vertices',()=>{
  const run=game();run(`const hull=Models.ship(0),sections=hullWireSections(hull);
  const points=new Set();
@@ -4811,14 +4845,24 @@ test('Go To plans a tangent before a large planet enters the old center range an
  assert.equal(run('flight.auto'),null);assert.ok(run('clearance')>10);assert.ok(run('dist(flight.pos,navFix.pos)')<80);
 });
 
+test('rocks sharing a geological template keep individual fractures and bedding after a return flight',()=>{
+ const run=game(true);
+ run(`p.system='New York';spawnLocal();const field=world.filter(e=>e.kind==='rock'),twins=field.filter(e=>e.model===field[0].model).slice(0,2);
+ const [a,b]=twins,[ma,mb]=twins.map(asteroidMesh),v=asteroidVariant(a),base=asteroidTemplate(a),seed=a.geologySeed;`);
+ assert.ok(run('twins.length===2&&a.geologySeed!==b.geologySeed&&asteroidTemplate(b)===base'));
+ assert.ok(run('ma.p.some((x,i)=>Math.abs(x-mb.p[i])>.16)&&ma.c.some((x,i)=>Math.abs(x-mb.c[i])>.06)'));
+ assert.ok(run(`Array.from({length:32},(_,j)=>j*39).every(i=>dist(cleavedRockPoint(base.p.slice(i,i+3),v),ma.p.slice(i,i+3))<1e-6&&Math.abs(V.len(ma.n.slice(i,i+3))-1)<1e-6)`));
+ run("p=JSON.parse(JSON.stringify(p));p.system='California';spawnLocal();p.system='New York';spawnLocal(true);const after=world.find(e=>e.geologySeed===seed),recovered=asteroidMesh(after)");
+ assert.ok(run('after!==a&&ma.p.every((x,i)=>x===recovered.p[i])&&ma.c.every((x,i)=>x===recovered.c[i])'));
+});
 test('asteroid shots and moving hulls follow the same rotating rock surface as the renderer',()=>{
  const run=game();run(`world=[];const rock=add('rock','Ice outcrop',[0,0,50],{model:4,ice:true,scale:20,r:30,yaw:.6,spin:.12});
  const ray=[0,0,1],from=[0,0,0],depth=()=>entityRayHit(from,ray,rock);
  const initialDepth=depth(),outerGap=entityRayHit([29,0,0],ray,rock);
- worldClock+=5;const later=depth(),reference=orientedMeshContact(Models.rock(15,true),rock.pos,asteroidBasis(rock),20,from,ray).distance;
+ worldClock+=5;const later=depth(),reference=orientedMeshContact(asteroidMesh(rock),rock.pos,asteroidBasis(rock),20,from,ray).distance;
  flight.direction=V.basis();flight.vel=[0,0,200];flight.pos=[0,0,85];sweepFlightSolids(from,flight.pos);`);
  assert.equal(run('outerGap'),null);assert.ok(Math.abs(run('later-reference'))<1e-8);assert.ok(Math.abs(run('later-initialDepth'))>.01);
- assert.ok(run('flight.pos[2]>0&&flight.pos[2]<later'));assert.equal(run('asteroidMesh(rock)===Models.rock(15,true)'),true);
+ assert.ok(run('flight.pos[2]>0&&flight.pos[2]<later'));assert.ok(run('asteroidMesh(rock)!==Models.rock(15,true)&&asteroidMesh(rock)===asteroidMesh(rock)'));
 });
 
 test('a moving fitted freighter strikes an idle pilot and clears the same pilot overhead',()=>{

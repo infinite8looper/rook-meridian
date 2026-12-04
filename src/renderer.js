@@ -72,7 +72,19 @@ class SpaceRenderer{
   }`;
   this.geo=program(commonGL+`
   attribute vec3 aP,aN,aC; attribute float aE; uniform mat3 orient; uniform vec3 pos,scale; varying vec3 normal,col,loc,fromEye,localN; varying float em;
-  void main(){vec3 w=pos+orient*(aP*scale);localN=aN;normal=normalize(orient*(aN/scale));col=aC;em=aE;loc=aP;fromEye=eye-w;gl_Position=project(w);}`,
+  uniform vec4 fault,grain;uniform float rockVein;
+  void main(){
+   vec3 point=aP,n=aN;col=aC;
+   if(fault.w>0.){
+    float d=dot(point,fault.xyz)-fault.w;
+    point=(point-.73*max(0.,d)*fault.xyz)*grain.xyz;
+    if(d>0.)n+=fault.xyz*dot(n,fault.xyz)*(.73/.27);
+    n=normalize(n/grain.xyz);
+    float bed=cos(15.*d+2.*sin(aP.y*4.+grain.w)+grain.w);
+    col=aC*(.89+.13*bed)+pow(max(0.,bed),6.)*rockVein+(d>0.?.035:0.);
+   }
+   vec3 w=pos+orient*(point*scale);localN=n;normal=normalize(orient*(n/scale));em=aE;loc=point;fromEye=eye-w;gl_Position=project(w);
+  }`,
   (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief;uniform float hasTex,hasRelief,fogDensity,deckCartZ,revealZ;uniform vec3 fogColor,sceneLight;uniform mat3 orient;
   uniform vec3 eye;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
   ${cloudLight}
@@ -472,22 +484,34 @@ class SpaceRenderer{
   }
   return result;
  }
- mesh(key,build,pos,scale=1,basis=null,mode=0,color='#ffffff',texture=null,deckCartZ=0,revealZ=null,paintCenter=null){
+ mesh(key,build,pos,scale=1,basis=null,mode=0,color='#ffffff',texture=null,deckCartZ=0,revealZ=null,paintCenter=null,geology=null){
   if(mode===15&&this.gl&&this.ringMeshes){
    this.ringMeshes.push([key,build,pos,scale,basis,mode]);return;
   }
   if(!Array.isArray(scale))scale=[scale,scale,scale];basis=basis||V.basis();const proj=this.project(pos);
-  const gl=this.gl;let obj=this.cache.get(key);
+  const gl=this.gl,individual=!gl&&typeof key==='object';
+  if(individual){
+   const r=1.6*Math.max(...scale);
+   if(proj.z < -r||proj.z>r&&(Math.abs(proj.x-.5)>.65+r/proj.z/this.lens[0]||Math.abs(proj.y-.5)>.65+r/proj.z/this.lens[1]))return;
+  }
+  const meshes=individual?(this.individualMeshes??=new WeakMap()):this.cache;let obj=meshes.get(key);
   if(!obj){let m=typeof build==='function'?build():build;if(!m||!m.p?.length)return;let radiusSquared=0;
    for(let i=0;i<m.p.length;i+=3)radiusSquared=Math.max(radiusSquared,m.p[i]**2+m.p[i+1]**2+m.p[i+2]**2);
-   obj={m,count:m.p.length/3,radius:Math.sqrt(radiusSquared)};if(gl){let data=new Float32Array(obj.count*10);for(let i=0;i<obj.count;i++){data.set(m.p.slice(3*i,3*i+3),10*i);data.set(m.n.slice(3*i,3*i+3),10*i+3);data.set(m.c.slice(3*i,3*i+3),10*i+6);data[10*i+9]=m.e[i]||0}obj.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,obj.buf);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW)}this.cache.set(key,obj)}
+   obj={m,count:m.p.length/3,radius:Math.sqrt(radiusSquared)};if(gl){let data=new Float32Array(obj.count*10);for(let i=0;i<obj.count;i++){data.set(m.p.slice(3*i,3*i+3),10*i);data.set(m.n.slice(3*i,3*i+3),10*i+3);data.set(m.c.slice(3*i,3*i+3),10*i+6);data[10*i+9]=m.e[i]||0}obj.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,obj.buf);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW)}meshes.set(key,obj)}
   const rad=obj.radius*Math.max(...scale);
   if(proj.z < -rad|| (proj.z>rad&& (Math.abs(proj.x-.5)> .65+rad/proj.z/this.lens[0]||Math.abs(proj.y-.5)>.65+rad/proj.z/this.lens[1])))return;
   if(this.projectorContact?.pos===pos&&rad>(this.projectorContacts.get(this.projectorContact)?.radius||0)){
-   this.projectorContacts.set(this.projectorContact,{mesh:obj.m,basis,scale,radius:rad});
+   this.projectorContacts.set(this.projectorContact,{mesh:obj.m,basis,scale,radius:rad,geology});
   }
   if(!gl){this.faces.push({obj,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,revealZ});return}
-  const p=this.geo;gl.bindBuffer(gl.ARRAY_BUFFER,obj.buf);this.attr(p,'aP',3,40,0);this.attr(p,'aN',3,40,12);this.attr(p,'aC',3,40,24);this.attr(p,'aE',1,40,36);gl.uniformMatrix3fv(this.loc(p,'orient'),false,basis.flat());gl.uniform3fv(this.loc(p,'scale'),scale);gl.uniform3fv(this.loc(p,'pos'),pos);gl.uniform1i(this.loc(p,'mode'),mode);gl.uniform1f(this.loc(p,'revealZ'),revealZ??-1e10);if(mode===5)gl.uniform1f(this.loc(p,'deckCartZ'),deckCartZ);gl.uniform3fv(this.loc(p,'tint'),rgb(color));const t=this.tex(texture||(mode===0||mode===5||mode===9||mode===17||mode===18?'art/material-hull.webp':mode===3||mode===14||mode===16?'art/material-rock.webp':null));gl.bindTexture(gl.TEXTURE_2D,t||this.white);gl.uniform1f(this.loc(p,'hasTex'),t?(mode===1?Art.opacity(texture):1):0);gl.activeTexture(gl.TEXTURE2);
+  const p=this.geo;
+  if(geology){
+   gl.uniform4f(this.loc(p,'fault'),...geology.plane,geology.depth);
+   gl.uniform4f(this.loc(p,'grain'),...geology.axes,geology.phase);
+   gl.uniform1f(this.loc(p,'rockVein'),mode===10?.09:.065);
+   this.rockUniform=true;
+  }else if(this.rockUniform){gl.uniform4f(this.loc(p,'fault'),0,0,0,0);this.rockUniform=false}
+  gl.bindBuffer(gl.ARRAY_BUFFER,obj.buf);this.attr(p,'aP',3,40,0);this.attr(p,'aN',3,40,12);this.attr(p,'aC',3,40,24);this.attr(p,'aE',1,40,36);gl.uniformMatrix3fv(this.loc(p,'orient'),false,basis.flat());gl.uniform3fv(this.loc(p,'scale'),scale);gl.uniform3fv(this.loc(p,'pos'),pos);gl.uniform1i(this.loc(p,'mode'),mode);gl.uniform1f(this.loc(p,'revealZ'),revealZ??-1e10);if(mode===5)gl.uniform1f(this.loc(p,'deckCartZ'),deckCartZ);gl.uniform3fv(this.loc(p,'tint'),rgb(color));const t=this.tex(texture||(mode===0||mode===5||mode===9||mode===17||mode===18?'art/material-hull.webp':mode===3||mode===14||mode===16?'art/material-rock.webp':null));gl.bindTexture(gl.TEXTURE_2D,t||this.white);gl.uniform1f(this.loc(p,'hasTex'),t?(mode===1?Art.opacity(texture):1):0);gl.activeTexture(gl.TEXTURE2);
   const orbital=mode===1?orbitalMaterials[texture]:null;
   const reliefPath=orbital?orbital[0]:mode===3||mode===10||mode===14||mode===16?'art/material-rock-surface.webp':mode===0||mode===9||mode===17||mode===18?'art/material-hull-surface.webp':null;
   const rel=this.tex(reliefPath);

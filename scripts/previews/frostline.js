@@ -17,9 +17,31 @@ async function frostlineFlight(){
  await Promise.all([...Art.images.values()].map(im=>im.decode()));await document.fonts.ready;
  gameLoop(lastRender+1000/30);
  if(!renderer.gl||!ui.deck||!projectorOnline()||!projectorLayer?.width)throw Error('Active holographic WebGL cockpit required');
+ // Verify the visible compositor. A detached canvas can contain the correct
+ // pixels even when the actual instrument stack covers the projection.
+ if(projectorLayer.parentNode!==ui||projectorLayer.hidden||getComputedStyle(projectorLayer).pointerEvents!=='none')
+  throw Error('Projector is detached, hidden or intercepting cockpit controls');
+ const frontDepth=Number(getComputedStyle(projectorLayer).zIndex),deckDepth=parseInt(getComputedStyle(ui.deck.stage).zIndex)||0;
+ if(!(frontDepth>deckDepth))throw Error('The hologram is behind the instrument screens');
  // Catch both a missing projection and a return of the solid tinted video layer.
  const ink=projectorLayer.getContext('2d').getImageData(0,0,projectorLayer.width,projectorLayer.height).data;
- let marked=0;for(let i=3;i<ink.length;i+=4)if(ink[i]>16)marked++;
+ const winding=projectorField.getContext('2d').getImageData(0,0,projectorField.width,projectorField.height).data;
+ let marked=0,fieldPixels=0,returnPixels=0;
+ for(let i=3;i<ink.length;i+=4){
+  if(ink[i]>16)marked++;
+  if(winding[i]>10)fieldPixels++;
+  if(ink[i]>winding[i]+16)returnPixels++;
+ }
+ if(fieldPixels<ink.length/4*.0002||returnPixels<ink.length/4*.0002)
+  throw Error('The opening requires both the spherical windings and live contact returns: '+[fieldPixels,returnPixels]);
+ for(const face of [ui.deck.port,ui.deck.center,ui.deck.starboard]){
+  const box=face.getBoundingClientRect(),xScale=projectorField.width/innerWidth,yScale=projectorField.height/innerHeight;
+  let crossings=0;
+  for(let y=Math.floor((box.top+.22*box.height)*yScale);y<(box.top+.78*box.height)*yScale;y++)
+   for(let x=Math.floor((box.left+.22*box.width)*xScale);x<(box.left+.78*box.width)*xScale;x++)
+    if(winding[4*(y*projectorField.width+x)+3]>6)crossings++;
+  if(crossings<8)throw Error('The spherical field missed an instrument face');
+ }
  const wireCoverage=marked/(ink.length/4);
  if(wireCoverage<.0003||wireCoverage>.09||!renderer.projectorContacts?.has(hearth)||!renderer.projectorContacts.has(gate))
   throw Error('Opening frame lacks the sparse planet and gate projection: '+wireCoverage);
@@ -51,7 +73,7 @@ async function frostlineFlight(){
    frames++;
    return still;
   },
-  result(){return {entered,tunnel,exited,system:p.system,frames,diameter,terrain,rays,wireCoverage}}
+  result(){return {entered,tunnel,exited,system:p.system,frames,diameter,terrain,rays,wireCoverage,fieldPixels,returnPixels}}
  };
 }
 async function recordGameSound(frames,step,configure){
