@@ -17,7 +17,7 @@ function regionalTraffic(){const l=localProfile,random=seeded(p.system+' traffic
  for(let e of world.filter(c=>c.kind==='rock'&&!c.good)){let ores=l.ores||['Scrap Metal'];e.good=ores[(e.model+Math.floor(random()*ores.length))%ores.length]}
  world=world.filter(e=>!e.dead);
 }
-function ambient(dt){if(!localProfile||mode!=='flight'||warp||transit)return;const l=localProfile;radioTimer-=dt;customsTimer-=dt;
+function ambient(dt){if(inLairCore()||!localProfile||mode!=='flight'||warp||transit)return;const l=localProfile;radioTimer-=dt;customsTimer-=dt;
  if(radioTimer<0){radioTimer=29+Math.random()*26;if(!p.mission&&(!radio||radio.time<=0)&&!AudioDeck.isSpeaking()){let e=nearest(world.filter(e=>e.kind==='traffic'));if(e&&dist(e.pos,flight.pos)<900)say(Voices.line(sys(),e.patrol?e.faction:'merchant','hail',standing(e.faction),Math.floor(simTime/13)),e.name)}}
  if(customsTimer<0){customsTimer=55+Math.random()*27;if(!p.mission&&l.security>.65){let police=world.find(e=>e.kind==='traffic'&&e.patrol&&dist(e.pos,flight.pos)<400);if(police){let contraband=p.cargo.Cardamine||0;if(contraband>0){const fine=Math.min(p.credits,90+contraband*34);p.credits-=fine;p.cargo.Cardamine=0;changeReputation(l.faction,-6,'Customs seizure');log('Customs seized '+contraband+' Cardamine · '+num(fine)+' cr');say('Customs inspection. Cardamine seized. Fine of '+num(fine)+' credits entered against your transponder.',police.name);save()}else if((!radio||radio.time<=0)&&!AudioDeck.isSpeaking())say(Voices.line(sys(),police.faction,'scan',standing(police.faction),Math.floor(simTime/9)),police.name)}}}
 }

@@ -642,12 +642,85 @@
       }
     }
   }
+  function nightFerry(faction) {
+    const m=mesh(),ceramic='#a3aaa2',belt='#434f54',livery=faction||'#576f67';
+    // The stern is a raised roof over the receiving lock. The propulsion rooms
+    // flank its approach, leaving the centreline below the roof clear.
+    const hull=[[-1.83,.40,.09,.19],[-1.59,.58,.14,.17],[-1.13,.66,.21,.14],
+      [-.55,.69,.26,.10],[.04,.65,.24,.09],[.62,.52,.23,.08],
+      [1.18,.39,.19,.085],[1.64,.28,.14,.10],[1.96,.12,.077,.11],[2.10,.027,.025,.12]];
+    const shell=curvedShell(m,0,hull,false,(row,k,n)=>k>=n/2?belt:k===0||k===n/2-1?'gun':row===6&&k<3?livery:ceramic);
+    m.batterySeats=[[.43,.274,.62],[-.50,.328,-.65]];
+    for(const s of [-1,1]){
+      const x=s*.60, pod=[[-2.03,.16,.16,-.09],[-1.82,.22,.24,-.075],[-1.35,.26,.27,-.055],
+        [-.83,.27,.23,-.02],[-.35,.23,.18,-.015],[.18,.16,.13,.005],[.47,.043,.047,.035]];
+      const cowl=curvedShell(m,x,pod,false,(j,k,n)=>k>=n/2?'gun':j===1?livery:'#7d8987');
+      engine(m,x,-.09,-2.09,.166,'steel','ice');
+      // Clamped coolant mains nest in the outer shoulders of each engine room.
+      for(const offset of [.28,.54]){
+        const angle=s>0?offset:Math.PI-offset;
+        const rail=pod.slice(1,6).map(r=>add(cowl(r,angle),[s*.008,.004,0]));
+        for(let i=1;i<rail.length;i++){
+          tube(m,rail[i-1],rail[i],.016,.016,'#876d58',8);
+          tube(m,between(rail[i-1],rail[i],.28),between(rail[i-1],rail[i],.34),.022,.022,'edge',8);
+        }
+      }
+      // Window ribbons follow the bulged hull, including the turn into the bow.
+      for(let j=1;j<hull.length-2;j++)for(let bay=0;bay<6;bay++){
+        const angle=v=>s>0?v:Math.PI-v;
+        const glass=(t,v)=>add(between(shell(hull[j],angle(v)),shell(hull[j+1],angle(v)),t),[s*.016,.002,0]);
+        const t=bay/6;
+        quad(m,glass(t+.014,.04),glass(t+.14,.04),glass(t+.14,.16),glass(t+.014,.16),
+          (bay+j)%5===0?'#3e5050':(bay+j)%3===0?'#dfbf94':'#99c5cc',.36,[0,.1,hull[j][0]]);
+      }
+      // Overlapping armoured leaves shelter the forward flight decks.
+      for(let j=3;j<8;j++){
+        const arc=v=>s>0?v:Math.PI-v;
+        const deck=(t,v)=>add(between(shell(hull[j],arc(v)),shell(hull[j+1],arc(v)),t),[s*.009,.015,0]);
+        for(const [a,b] of [[.32,.65],[.69,1.15]]){
+          const mid=[0,.1,hull[j][0]];
+          quad(m,deck(.04,a),deck(.94,a),deck(.88,b),deck(.10,b),
+            (j===6&&a<.5)?livery:mix(ceramic,'steel',.11+(j%3)*.11),0,mid);
+        }
+      }
+      // Recessed service galleries between the outer engine rooms and roof.
+      for(let i=0;i<5;i++){
+        const z=-1.68+.26*i;
+        tube(m,[s*.42,.16,z+.11],[s*.74,.095,z-.07],.036,.047,'steel',8);
+        tube(m,[s*.73,.10,z-.07],[s*.68,.15,z+.13],.018,.024,'edge',8);
+      }
+      const [sx,top,z]=m.batterySeats[s>0?0:1];
+      tube(m,[sx,.075,z],[sx,top,z],.137,.108,'gun',18);
+      tube(m,[sx,top-.016,z],[sx,top,z],.116,.116,'edge',18);
+      (m.runningLights??=[]).push({pos:[s*.84,-.035,-1.34],side:s});
+    }
+    // Offset navigation island keeps the centre of the flight deck open.
+    const island=[[-1.30,.047,.05,.28],[-1.13,.18,.14,.34],[-.91,.215,.19,.40],
+      [-.69,.17,.155,.42],[-.49,.09,.09,.37],[-.35,.025,.03,.32]];
+    curvedShell(m,-.205,island,false,(j,k,n)=>k>=n/2?'gun':j===2?livery:ceramic);
+    const bridge=[[-1.16,.045,.033,.48],[-1.03,.146,.064,.54],[-.92,.179,.074,.555],
+      [-.79,.155,.064,.55],[-.68,.092,.043,.52],[-.63,.023,.022,.50]];
+    curvedShell(m,-.205,bridge,false,(j,k,n)=>k>=n/2?'gun':k===0||k===1||k===10||k===11?'glass':ceramic);
+    for(let i=0;i<2;i++){
+      const p=[-.205+i*.05,.586,-.96-i*.08],tip=[p[0],.78-i*.075,p[2]-.055];
+      tube(m,p,tip,.015,.005,'edge',8);
+      tube(m,add(tip,[-.075,-.035,0]),add(tip,[.075,-.035,0]),.006,.006,'steel',6);
+    }
+    // Aft radiators stand on a continuous dark bed with exposed louvers.
+    body(m,.18,[[-1.40,.11,.04,.28],[-1.24,.15,.065,.31],[-.70,.15,.06,.335],[-.59,.10,.035,.33]],'dark','steel');
+    for(let i=0;i<9;i++){
+      const z=-1.25+i*.064,y=.368+i*.003;
+      quad(m,[.065,y,z],[.291,y,z],[.281,y+.026,z+.029],[.075,y+.026,z+.029],'#78827d',0,[.18,.25,z]);
+    }
+    return m;
+  }
   function capital(variant,faction) {
-    const m=mesh(),hull=variant===2?'#999baa':'#b4babd',stripe=faction||(variant===2?'#6a5887':'#657c91');
-    body(m,0,[[-1.98,.25,.20,.02],[-1.68,.51,.26,.03],[-.79,.68,.28,.02],[.47,.57,.27,.02],[1.33,.40,.23,0],[1.99,.25,.15,.05]],hull,'steel','gun',variant!==2);
+    if(variant===2)return nightFerry(faction);
+    const m=mesh(),hull='#b4babd',stripe=faction||'#657c91';
+    body(m,0,[[-1.98,.25,.20,.02],[-1.68,.51,.26,.03],[-.79,.68,.28,.02],[.47,.57,.27,.02],[1.33,.40,.23,0],[1.99,.25,.15,.05]],hull,'steel','gun',true);
     for(const s of [-1,1]) {
       const width=variant===0?.48:.65;
-      body(m,s*width,[[-1.81,.16,.12,-.02],[-1.63,.26,.17,-.02],[-.55,.30,.20,0],[.70,.19,.15,.01],[1.33,.09,.10,0]],mix(hull,'steel',.15),'gun','gun',variant!==2);
+      body(m,s*width,[[-1.81,.16,.12,-.02],[-1.63,.26,.17,-.02],[-.55,.30,.20,0],[.70,.19,.15,.01],[1.33,.09,.10,0]],mix(hull,'steel',.15),'gun','gun',true);
       for(let j=0;j<8;j++){
         const z=-1.36+j*.324;
         box(m,[s*width,.21,z],[.21,.062,.20],j%3? hull:stripe);

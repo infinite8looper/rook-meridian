@@ -70,24 +70,28 @@ function silverViewFog(eye,local){
 }
 const silverStones=[[.6,.2,-.2,10],[.2,.8,.3,60],[.4,-.7,-.2,10],[-.3,-.3,.8,30],[-.2,-.1,-.6,90],[-.7,.4,-.4,60]];
 function updateSilverRocks(){
+ streamSurveyStones('Silent Arch','silverCell',silverFields,silverStones,
+  (pos,r)=>silverOpenings.some(q=>dist(q.pos,pos)<q.r+r*1.6)||silverWatchPosts.some(q=>dist(q,pos)<r*1.6+80));
+}
+function streamSurveyStones(system,tag,fields,slots,excluded){
  const cell=400,grid=flight.pos.map(v=>Math.floor(v/cell)),key=grid.join(',');
- if(flight.silverCell===key)return;flight.silverCell=key;
- const active=new Set(),known=flight.silverCells||new Set();
- for(const field of silverFields){
-  if(dist(flight.pos,field.pos)>Math.max(...field.axes)+field.reach+cell)continue;
+ if(flight[tag]===key)return;flight[tag]=key;
+ const active=new Set(),known=flight[tag+'s']||new Set();
+ for(const field of fields){
+  if(dist(flight.pos,field.pos)>(field.r||Math.max(...field.axes))+field.reach+cell)continue;
   for(let x=-4;x<=4;x++)for(let y=-4;y<=4;y++)for(let z=-4;z<=4;z++){
    const index=[grid[0]+x,grid[1]+y,grid[2]+z],center=index.map(n=>(n+.5)*cell);
    if(dist(flight.pos,center)>field.reach+cell/2||!zoneDepth(field,center))continue;
    const id=field.name+'/'+index.join(',');active.add(id);if(known.has(id))continue;
-   const random=seeded('Silent Arch/'+id);if(random()<field.empty)continue;
-   for(const [i,[dx,dy,dz,size]] of silverStones.entries()){
+   const random=seeded(system+'/'+id);if(random()<field.empty)continue;
+   for(const [i,[dx,dy,dz,size]] of slots.entries()){
     const pos=V.add(center,[dx*200,dy*200,dz*200]),r=size*.5,stone=id+'/'+i,model=Math.floor(random()*24),yaw=random()*2*Math.PI;
-    if(p.spireMined?.[stone]||silverOpenings.some(q=>dist(q.pos,pos)<q.r+r*1.6)||silverWatchPosts.some(q=>dist(q,pos)<r*1.6+80))continue;
-    add('rock',field.name+' planetary fragment',pos,{silverCell:id,spireStone:stone,r,scale:r,model,yaw,spin:0,ore:2,good:field.ore,fieldRock:true});
+    if(p.spireMined?.[stone]||excluded(pos,r))continue;
+    add('rock',field.name+' planetary fragment',pos,{[tag]:id,spireStone:stone,r,scale:r,model,yaw,spin:0,ore:2,good:field.ore,fieldRock:true});
    }
   }
  }
- world=world.filter(e=>!e.silverCell||active.has(e.silverCell));flight.silverCells=active;
+ world=world.filter(e=>!e[tag]||active.has(e[tag]));flight[tag+'s']=active;
 }
 
 const silverPatrolSites=[[-48530,1000,16815],[-51574,1000,20480],[-56217,1000,21996],[-61195,1000,21808]];

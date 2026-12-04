@@ -51,7 +51,9 @@ function weaponRayContact(from,axis,e,limit,margin=0){
 }
 function entityRayHit(from,axis,e,margin=0){
  if(e.spherePart)return sphereContact(e,from,axis)?.distance??null;
- if(e.evacHeavy)return evacHeavyContact(e,from,axis)?.distance??null;
+ if(e.evacHeavy||e.plasmaBattery)return evacHeavyContact(e,from,axis)?.distance??null;
+ if(e.lairFeed)return orientedMeshContact(Landmarks.lairEmitter(),e.pos,V.basis(e.yaw,e.pitch,e.roll),1,from,axis)?.distance??null;
+ if(e.coreChamber)return coreSurface(from,axis)?.distance??null;
  if(e.kind==='lairHull')return lairSurface(from,axis)?.distance??null;
  if(e.oreAid||e.kind==='gate'||e.kind==='lane')return transitFrameContact(e,from,axis)?.distance??null;
  if(hasFixedBerth(e))return berthSurface(e,from,axis)?.distance??null;

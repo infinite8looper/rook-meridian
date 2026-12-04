@@ -920,17 +920,25 @@ The Badlands dealer sells a four-gun Morrowglass interceptor and its violet clas
 
 On departure, Greyfin and Downriver lead their surviving escorts back across the cloud. Ward patrols close on the convoy, and a gunboat appears on the gate approach just before five Choir fighters break cover. Captain Rusk tries to get three evacuation boats clear of Downriver. You can draw fighters away from the boats. When Greyfin breaks formation, keep an eye on the second dreadnought. [Downriver under fire](https://infinite8looper.github.io/rook-meridian/previews/downriver-gate-fire.webp?capture=5e0482f44036bd10) · [Greyfin’s final approach](https://infinite8looper.github.io/rook-meridian/previews/greyfin-final-run.webp?capture=fd158eac918e76ca) Kade flies the president home and Ward brings the infirmary recorder aboard Night Ferry.
 
+Back in Meridian, the mine passage opens onto three cruisers and the dreadnought Helmstead. Get Ivers through their screen and dock with Night Ferry to receive 10,000 credits. On the recovery deck, the president asks Orrel for a chair and for the names of the people who brought her home. [Night Ferry breaking cover](https://infinite8looper.github.io/rook-meridian/previews/night-ferry-recovery.webp) · [Ivers meets Orrel](https://infinite8looper.github.io/rook-meridian/previews/night-ferry-introduction.webp)
+
 ### The Choir power cell · Chapter Twelve
+
+Ward kept the work order from Rook’s first repair at the Hearth. Join him in Night Ferry’s watch mess before Kade briefs the recovery flight. You can visit the equipment dealer and return to your conversation, then hear what Senet measured on the lab bench before the carrier moves. [Meet Ward in the watch mess](https://infinite8looper.github.io/rook-meridian/previews/night-ferry-mess.webp)
 
 Night Ferry carries Rook, Kade and Ward into a plasma cloud. The carrier has to leave before the aperture collapses. Destroy the three shield generators, climb above the open vent and fly down into the lair. Use **B** to tractor the cell from its collar. Climb back out through the vent and reach the folding passage before the countdown expires.
 
+The launch puts you nearly ten kilometres above the lair. Ward and Kade form on your wing while Orrel transmits the return bearing. As Night Ferry cloaks, you can take back the camera with **Return to flight**. [Watch the carrier disappear into the plasma](https://infinite8looper.github.io/rook-meridian/previews/night-ferry-cloak.webp)
+
 | Approach to the Choir lair | Inside the northern vent |
 | --- | --- |
-| ![The Waylark approaching a Choir lair shield generator](https://infinite8looper.github.io/rook-meridian/previews/choir-expedition.webp?capture=5ef3163d722ebaed) | ![The Choir power cell in the lair](https://infinite8looper.github.io/rook-meridian/previews/cell-homeward.webp?capture=af50c782025ddc65) |
+| ![The Waylark approaching a Choir lair shield generator](https://infinite8looper.github.io/rook-meridian/previews/choir-expedition.webp?capture=5ef3163d722ebaed) | ![The Choir power cell suspended in its inner chamber](https://infinite8looper.github.io/rook-meridian/previews/cell-homeward.webp?capture=af50c782025ddc65) |
 
-On the far side, the carrier channel goes silent. Hold off the pursuit until von Kessel arrives, then bring the cell to Juniper Beacon. At the laboratory, choose which piece of evidence Rook puts beside the Folio and sound the glyphs to reveal the network.
+On the far side of the passage, twenty fighters and five gunboats are waiting for the recovery flight. Von Kessel comes in when the first wing loses four ships. Watch where his shots land on the gunboats. Once the sky is clear, follow him to Juniper Beacon’s landing ring. The receiving crew signs for the cell and pays 10,000 credits. In the laboratory, choose the field print or the ward tape and sound the glyphs to reveal the network.
 
-![Quill's laboratory with the Folio network illuminated](https://infinite8looper.github.io/rook-meridian/previews/choir-folio-lab.webp?capture=ec4ef971fd2e1a0b)
+| Ambush at the folding passage | The Folio network |
+| --- | --- |
+| ![A gunboat decloaking near Juniper Beacon](https://infinite8looper.github.io/rook-meridian/previews/juniper-recovery-flight.webp?capture=97112a4c5d940793) | ![Quill's laboratory with the Folio network illuminated](https://infinite8looper.github.io/rook-meridian/previews/choir-folio-lab.webp?capture=ec4ef971fd2e1a0b) |
 
 ### The evacuation of Juniper Beacon · Chapter Thirteen
 

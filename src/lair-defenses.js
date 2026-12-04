@@ -1,0 +1,103 @@
+'use strict';
+
+const shellPatrolFixes={
+ U:[[-1375,500,-235],[-2242,500,-1735],[-508,500,-1735]],
+ D:[[-1375,-500,-235],[-2242,-500,-1735],[-508,-500,-1735]],
+ S:[[-1662,0,-3675],[-2937,0,621],[750,0,19]]
+};
+const shellReserveLosses={U:[2,5,9],D:[2,5,9],S:[2,4,7,11]};
+const shellSectors={U:'Crown',D:'Keel',S:'Rim',J:'Passage'};
+const shellPlatforms=[
+ [-3225,-125,-1199,10,-90,0],[-3225,125,-1199,-170,85,0],
+ [-151,-125,-206,10,40,0],[-151,125,-206,170,40,0],
+ [-557,-125,-2510,-10,-25,0],[-557,125,-2510,-10,25,180],
+ [-731,325,-1337,0,0,0],[-1761,325,-825,0,0,0],[-1723,325,-1655,0,0,0],
+ [-768,-350,-1322,0,0,180],[-1758,-350,-839,0,0,180],[-1698,-350,-1665,0,0,180]
+];
+const shellFeeds=[[-2192.96,4.63,-2871.30],[-2213.18,-4.63,391.70],[672.11,-4.63,-1494.66]];
+const passageInterceptFixes=[[-1466,-400,10887],[-475,400,10751],[-1466,400,10887],[-475,-400,10751]];
+function plasmaFormation(s,sector,group,reserve){
+ const returning=s.plasmaWatch.exitAt!=null,intercept=sector==='J';
+ const belt=sector==='S',upper=sector==='U'||belt&&group%2===0;
+ const fix=intercept?passageInterceptFixes[group]:reserve&&!returning?[-1375,upper?2000:-2000,-1235]:shellPatrolFixes[sector][group];
+ const formation=surveyFormation(fix,[0,0,1,0],plasmaPoint);
+ const slots=[[0,0,0],[-50,10,63],[50,10,63],[-85,-20,125],[85,-20,125]];
+ const n=reserve||returning?5:belt?4:3,zone=group%3,gun=U.guns.findIndex(g=>g.name==='Ghost Current');
+ for(let i=0;i<n;i++){
+  const role='shell-'+sector+'-'+(returning?'return':reserve?'reserve':'watch')+group+'-'+i,heavy=(reserve||returning)&&i===0;
+  const name=shellSectors[sector]+' '+(reserve?'relief ':'watch ')+(group+1)+' · '+(heavy?'gunboat':i+1);
+  rescueActor(role,name,heavy?39:38,formation.position(slots[i]),heavy?1650:260,true,{
+   plasmaGuard:sector,plasmaGroup:zone,plasmaReserve:reserve,plasmaReturn:returning,plasmaGunboat:heavy,passSlot:i,
+   gunIndex:gun,gunLoadout:[gun,gun,gun],gunSlots:heavy?2:3,shield:0,
+   capital:heavy,gunboat:heavy,evacHeavy:heavy,blockadeFoe:true,scale:heavy?18:3,r:heavy?65:8,
+   yaw:formation.yaw,pitch:formation.pitch,faction:'Nomads',cloak:s.plasmaWatch.revealAt==null?1:0
+  });
+ }
+}
+function buildShellDefense(s){
+ for(const sector of Object.keys(shellPatrolFixes)){
+  if(s.plasmaWatch.exitAt!=null&&sector==='S')continue;
+  for(let group=0;group<3;group++)plasmaFormation(s,sector,group,false);
+  for(let group=0;s.plasmaWatch.exitAt==null&&group<(s.plasmaWatch.reserves?.[sector]||0);group++)plasmaFormation(s,sector,group,true);
+ }
+ for(let group=0;group<(s.plasmaWatch.interceptors||0);group++)plasmaFormation(s,'J',group,false);
+ const gun=U.guns.findIndex(g=>g.name==='Ghost Current'),rad=Math.PI/180;
+ for(const [i,[x,y,z,pitch,yaw,roll]] of shellPlatforms.entries()){
+  rescueActor('shellPlatform'+i,'Choir shell battery '+(i+1),0,plasmaPoint(x,y,z),650,true,
+   {plasmaBattery:true,structure:true,faction:'Nomads',shield:0,scale:12,r:29,gunIndex:gun,
+    blockadeFoe:true,yaw:yaw*rad,pitch:pitch*rad,roll:roll*rad});
+ }
+ if(s.plasmaWatch.foldAt!=null){
+  for(let i=0;i<shellFeeds.length;i++){
+   rescueActor('feed'+i,'Lair shield generator '+(i+1),0,lairFeedPosition(i),485,true,
+    {structure:true,lairFeed:true,r:31,scale:1,shield:0,faction:'Nomads'});
+  }
+ }
+}
+function reinforcePlasmaSector(e,s){
+ const sector=e.plasmaGuard,r=s.plasmaWatch;
+ if(r.exitAt!=null)return;
+ r.reserves??={};const wave=r.reserves[sector]||0,threshold=shellReserveLosses[sector][wave];
+ if(!threshold||s.lost.filter(role=>role.startsWith('shell-'+sector+'-')).length<threshold)return;
+ r.reserves[sector]=wave+1;plasmaFormation(s,sector,wave,true);
+}
+function shellBatteryAwake(r){return r?.contactAt!=null&&r.clock-r.contactAt>=3}
+function plasmaVictim(e,s){
+ if(e.plasmaBattery)return flight;
+ const role=e.expeditionRole;
+ if(role==='ward'||role==='kade'){
+  if(s.plasmaWatch.revealAt==null||s.plasmaWatch.exitAt!=null&&s.phase==='open')return null;
+  const patrol=expeditionShip('shell-S-watch'+(role==='kade'?0:2)+'-0');
+  return patrol||nearest(expeditionHostiles().filter(q=>q.plasmaGuard&&q.cloak<.1),e.pos);
+ }
+ if(!e.plasmaGuard)return null;
+ if(e.passSlot===0||e.passSlot===3)return flight;
+ return expeditionShip(e.passSlot%2?'kade':'ward')||flight;
+}
+function movePlasmaDefense(e,s,dt){
+ const r=s.plasmaWatch;
+ if(e.plasmaBattery){
+  if(shellBatteryAwake(r)&&dist(e.pos,flight.pos)<1450)updateDefenseBattery(e,flight,dt);
+  return true;
+ }
+ if(!e.plasmaGuard)return null;
+ e.cloak=r.revealAt==null?1:clamp(1-(r.clock-r.revealAt)/2.5,0,1);
+ if(e.cloak>.15){e.vel=[0,0,0];return true}
+ if(e.plasmaGuard==='J'){
+  const foe=plasmaVictim(e,s),d=dist(e.pos,foe.pos);
+  if(d>850){steerPatrol(e,foe.pos,e.plasmaGunboat?210:385,dt);return true}
+  if(e.plasmaGunboat){updateDefenseBattery(e,foe,dt);return true}
+  return false;
+ }
+ const patrol=e.plasmaGuard==='S'?shellFeeds[e.plasmaGroup]:shellPatrolFixes[e.plasmaGuard][e.plasmaGroup];
+ const center=plasmaPoint(...patrol);
+ if(e.plasmaGuard!=='S')center[1]+=e.plasmaGuard==='U'?250:-250;
+ const foe=plasmaVictim(e,s),range=dist(e.pos,foe.pos);
+ if(dist(center,foe.pos)>((e.plasmaReserve||e.plasmaReturn)&&e.plasmaGuard!=='S'?2000:1500)){
+  const angle=r.clock*.055+e.passSlot*1.4+e.plasmaGroup;
+  steerPatrol(e,V.add(center,[220*Math.sin(angle),110*Math.cos(angle*.7),240*Math.cos(angle)]),e.plasmaGunboat?105:185,dt);return true;
+ }
+ if(e.plasmaGunboat){if(range>720)steerPatrol(e,foe.pos,133,dt);updateDefenseBattery(e,foe,dt);return true}
+ if(range>850){steerPatrol(e,foe.pos,340,dt);return true}
+ return false;
+}

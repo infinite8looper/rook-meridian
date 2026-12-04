@@ -65,6 +65,23 @@ function documentationPreview(scene,pointShip){
    const axes=V.basis(leader.yaw,leader.pitch),eye=mountToWorld([95,29,-220],leader.pos,axes,1);
    look(leader,V.sub(eye,leader.pos));flight.speed=0;flight.view='cockpit';return frame;
   }
+  if(scene.leg==='rescueHome'){
+   p.zone21Survey=p.hearthSurvey=p.vigilSurvey=1;p.iversAboard=p.striderFell=true;p.wardRecorder='Kade';p.downriverBoats={escaped:[2,0],lost:[1]};
+   p.mission.ferryOrigin='Texas';p.mission.prisonWing={kade:{health:860},ward:{health:810},selvedge0:{},cruiserEscort0:{}};
+   p.ship=U.ships.findIndex(hull=>hull.registry==='Anubis');p.hull=maxHull();p.shield=maxShield();p.bats=p.bots=10;
+   spawnLocal();enterFlight();AudioDeck.setVoice(false);const s=expeditionState(),r=s.prisonReturn;
+   flight.pos=V.add(slateSurveyPoint(...recoveryMouthFix),[4500,100,0]);flight.vel=[0,0,0];
+   for(let i=0;i<2200;i++){
+    updateFlight(.05);
+    if(s.phase==='challenge'){
+     flight.throttle=1;keys.add('KeyD');if(i%240<130)keys.add('ArrowRight');else keys.delete('ArrowRight');
+    }else{keys.delete('KeyD');keys.delete('ArrowRight')}
+    if(p.shield<maxShield()*.5&&p.bats)useSupply('bat');if(p.hull<maxHull()*.65&&p.bots)useSupply('bot');
+    if(mode==='dead')throw Error('Recovery camera ship lost');
+    if(s.phase==='reveal'&&r.clock-r.revealAt>=7.8&&rescueCameraActive())return frame;
+   }
+   throw Error('Night Ferry did not decloak');
+  }
   if(scene.leg==='rescueEscape'){
    p.prisonSurvey=1;p.port='Prison Station Mitchell';p.iversAboard=true;
    p.ship=U.ships.findIndex(hull=>hull.registry==='Anubis');p.hull=maxHull();p.shield=maxShield();p.bats=10;p.bots=10;
@@ -132,6 +149,40 @@ function documentationPreview(scene,pointShip){
    const away=V.unit(V.sub(center,laneRoutePort(ferryName).pos));
    flight.pos=V.add(V.add(center,V.mul(away,185)),[0,33,0]);pointShip(V.unit(V.sub(center,flight.pos)));
    flight.vel=[0,0,0];flight.throttle=0;focusId=leader.id;flight.view='cockpit';return frame;
+  }
+  if(scene.leg==='cellHome'){
+   p.juniperSurvey=1;p.mission.lairChart=1;p.mission.colonyWing=true;p.cellCustody='Rook';
+   p.ship=U.ships.findIndex(q=>q.registry==='Anubis');p.hull=maxHull();p.shield=maxShield();
+   spawnLocal();enterFlight();AudioDeck.setVoice(false);
+   const aperture=cellPortal();placeJumpArrival({e:aperture,previous:aperture.destination,axis:[0,0,1]});
+   for(let i=0;i<130;i++)updateFlight(.05);
+   const watch=expeditionShip('colony-0-0');
+   if(!watch||watch.name!==scene.subject||watch.cloak!==0||colonyFoes().length!==25)throw Error('Juniper ambush did not reveal its gunboat');
+   look(watch,[86,29,-112]);flight.speed=0;flight.view='cockpit';updateEnvironment(0);return frame;
+  }
+  if(scene.leg==='cellRaid'&&scene.phase==='core'){
+   // Load a pilot at the inner-airlock save, then fly the actual collection bearing.
+   p.mission.lairChart=1;p.mission.ferryClear=true;p.ship=U.ships.findIndex(q=>q.registry==='Anubis');p.hull=maxHull();p.shield=maxShield();
+   p.mission.expeditionState={leg:'cellRaid',phase:'passage',age:0,ships:{},lost:['feed0','feed1','feed2'],heard:[],timeLeft:380,
+    plasmaWatch:{inside:true,clock:220,enteredAt:217,foldAt:45,contactAt:110,revealAt:120,shieldsDown:199,heard:Object.keys(plasmaCallSeconds),calls:[]}};
+   p.loc={pos:[20,31,1286],yaw:Math.PI,pitch:0,roll:0};spawnLocal(true);enterFlight();AudioDeck.setVoice(false);
+   maneuver('goto',lairObjective());
+   for(let i=0;i<2300&&lairState().phase!=='core';i++)updateFlight(.05);
+   const cell=lairObjective();if(!cell?.lairCell||!inLairCore())throw Error('The cell cradle did not release the core');
+   look(cell,[18,13,104]);flight.speed=0;flight.auto=null;flight.view='cockpit';updateEnvironment(0);return frame;
+  }
+  if(scene.leg==='cellRaid'&&scene.phase==='feeds'){
+   p.mission.lairChart=1;p.ship=U.ships.findIndex(q=>q.registry==='Anubis');p.hull=maxHull();p.shield=maxShield();
+   stationFerry(p.system);spawnLocal();enterFlight();AudioDeck.setVoice(false);
+   flight.pos=V.add(cellDrop(),[0,110,190]);flight.vel=[0,0,0];
+   for(let i=0;i<5500&&lairState().phase!=='feeds';i++){
+    const s=lairState();
+    if(s.phase==='approach'&&p.mission.ferryClear&&s.plasmaWatch.contactAt==null&&!flight.auto)maneuver('goto',lairObjective());
+    updateFlight(.05);
+   }
+   if(lairState().phase!=='feeds'||!lairFoes('feed').length||!isHostile(expeditionShip('shellPlatform6')))throw Error('Lair defenses did not awaken');
+   const feed=lairFoes('feed')[0],out=V.unit(V.sub(feed.pos,lairCenter));
+   look(feed,V.add(V.mul(out,550),[0,270,0]));updateEnvironment(0);return frame;
   }
   if(p.chapter===12)p.mission.sphereRevision=1;
   spawnLocal();enterFlight();

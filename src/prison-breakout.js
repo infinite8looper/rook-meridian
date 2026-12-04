@@ -187,9 +187,10 @@ function prisonRamCamera(s,chase){
 }
 // Seat the leaks on triangles of the same hull that the pilot sees.
 function drawPrisonHullFires(e,renderer,basis,time){
- const escape=p.mission?.expeditionState?.prisonEscape;if(!escape)return;
- const downriver=e.expeditionRole==='tender',damaged=downriver&&(escape.fireAt!=null||escape.finalAt!=null);
- const breaking=downriver?escape.finalAt!=null:escape.fuseAt!=null&&(e.prisonBlockship||e.expeditionRole==='strider');
+ const state=p.mission?.expeditionState,escape=state?.prisonEscape,returnFire=state?.prisonReturn?.breaches?.[e.expeditionRole]!=null;
+ if(!escape&&!returnFire)return;
+ const downriver=!!escape&&e.expeditionRole==='tender',damaged=downriver&&(escape.fireAt!=null||escape.finalAt!=null);
+ const breaking=returnFire||(downriver?escape.finalAt!=null:escape?.fuseAt!=null&&(e.prisonBlockship||e.expeditionRole==='strider'));
  if(!damaged&&!breaking)return;
  const mesh=shipMesh(e.model);
  if(!mesh.gateBreachSeats){

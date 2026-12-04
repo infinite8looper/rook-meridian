@@ -351,10 +351,14 @@ for(let chapter=0;chapter<allStory().length;chapter++){
   }
   else if(stage.lair){
    for(let i=0;i<320&&step()===stage;i++){
-    const s=lairState(),goal=lairObjective();if(!goal)throw Error('Lost lair objective '+s.leg+'/'+s.phase);
+    const s=lairState(),goal=lairObjective();
+    if(s.colonyRescue)for(const e of colonyFoes())moveColonyRescue(e,s,.5);
+    if(!goal)throw Error('Lost lair objective '+s.leg+'/'+s.phase);
     flight.pos=goal.pos.slice();
     if(expeditionCrossing(goal)){interact(goal);while(transit)updateTransit(.2);continue}
     if(goal===cellBerth()){dockAt(goal);continue}
+    if(s.colonyRescue&&goal.expeditionFoe&&isHostile(goal))hurt(goal,1e5);
+    if(s.colonyRescue&&s.phase==='homeward')flight.pos=laneRoutePort('Toledo').landingRing.slice();
     if(goal.lairCell){interact(goal);continue}
     if(s.phase==='feeds')for(const e of lairFoes('feed').slice())hurt(e,1e5);
     if(s.phase==='relief')for(const e of expeditionHostiles().slice())hurt(e,1e5);
@@ -4414,6 +4418,19 @@ test('the gate prototypes fly the dealer hull and fire its externally mounted Ch
 });
 
 const enterLair=`p=newPilot('classic');Object.assign(p,{chapter:11,system:'Omicron Beta',port:null,mission:{source:'story',index:11,step:1,n:0,system:'Omicron Beta',lairRevision:1}});spawnLocal();enterFlight();`;
+test('Night Ferry remembers the repair-counter story, a dealer visit and the accepted flight briefing',()=>{
+ const run=game(true);run(`mountViewer=()=>{};const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ p=newPilot('classic');Object.assign(p,{chapter:11,rank:19,system:'New York',port:ferryName});stationFerry(p.system);spawnLocal();stationPage('bar');
+ const until=key=>{for(let i=0;i<30&&lairLine('offer')!==key;i++)lairAction('next');return lairLine('offer')};
+ const reopen=()=>{startPilot('classic');stationPage('bar')};`);
+ assert.equal(run("until('messSignature')"),'messSignature');assert.equal(run('storyBackdrop'),'night-ferry-mess');
+ run('reopen()');assert.equal(run("lairLine('offer')"),'messSignature');
+ run("until('offer');lairAction('later')");assert.equal(run('lastPortTab'),'outfit');assert.ok(run("!p.mission&&p.port===ferryName"));
+ run("reopen()");assert.equal(run("lairLine('offer')"),'messRefit');
+ run("until('offer');lairAction('sign');until('messSize');reopen()");assert.equal(run("lairLine('offer')"),'messSize');assert.equal(run('p.mission.step'),0);
+ run("until('aboard');lairAction('next');startPilot('classic')");assert.ok(run("p.system==='Omicron Beta'&&p.port===ferryName&&p.mission.step===1&&!p.lairDeferred"));
+ run("p.mission=null;p.lairBookmark='source'");assert.equal(run("lairLine('offer')"),'messTerms');
+});
 test('the closed vent intercepts from both sides and the open shaft admits a ship',()=>{
  const run=game();run(enterLair+`cellPhase('feeds');const down=[0,-1,0],up=[0,1,0];`);
  assert.equal(run('lairSurface(lairOffset([0,300,0]),down,100).distance'),86);
@@ -4421,6 +4438,114 @@ test('the closed vent intercepts from both sides and the open shaft admits a shi
  run("cellPhase('core')");assert.equal(run('lairSurface(lairOffset([0,300,0]),down,350)'),null);
  run('const from=lairOffset([900,-30,0]),to=lairOffset([0,-30,0]);flight.pos=to;flight.vel=[-600,0,0];sweepLairHull(from,to)');
  assert.ok(run('flight.pos[0]>lairCenter[0]+450 && flight.vel.every(Number.isFinite)'));
+});
+test('charted recovery flight holds the original carrier and wing fixes, cloaks and hands off at the three bearings',()=>{
+ const run=game(true);run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);`+
+ enterLair.replace('lairRevision:1','lairRevision:1,lairChart:1')+`
+ const tick=dt=>{updateLairFlight(dt);updateRadio(dt)};
+ const carrier=laneRoutePort(ferryName),kade=expeditionShip('kade'),ward=expeditionShip('ward'),pos=kade.pos.slice();
+ flight.pos=V.add(cellDrop(),[0,110,190]);radio=null;tick(4.99);moveLairShip(kade,1);`);
+ assert.equal(run('dist(pos,kade.pos)'),0);assert.equal(run('lairState().plasmaWatch.calls.length'),0);
+ assert.ok(run('dist(carrier.pos,cellDrop())<.01&&carrier.pos[1]-lairCenter[1]===9663&&dist(cellPortal().pos,lairCenter)>12000'));
+ run('tick(.02);tick(13);moveLairShip(kade,.1)');assert.equal(run('dist(pos,kade.pos)'),0);
+ run('tick(1.1);moveLairShip(kade,.5)');assert.ok(run('dist(pos,kade.pos)>1&&carrierDropCameraActive()'));
+ run(`for(let i=0;i<100&&lairState().plasmaWatch.foldAt==null;i++)tick(.5);
+ tick(2);const fraction=ferryCloakPlane(carrier).fraction,remaining=lairState().timeLeft;save();startPilot('classic')`);
+ assert.ok(run('fraction>0&&fraction<1&&Math.abs(ferryCloakPlane(laneRoutePort(ferryName)).fraction-fraction)<1e-6&&remaining===lairState().timeLeft'));
+ run('tick(4);flight.pos=lairOffset([0,8501,0]);tick(.1)');assert.ok(run("p.mission.ferryClear&&!laneRoutePort(ferryName)&&!lairState().plasmaWatch.calls.includes('dropEcho')"));
+ run("flight.pos=lairOffset([0,8499,0]);tick(.1);flight.pos=lairOffset([0,5999,0]);tick(.1)");
+ assert.ok(run("['dropEcho','shadow'].every(k=>lairState().plasmaWatch.calls.includes(k))"));
+ run("flight.cruise=true;flight.pos=lairOffset([0,2701,0]);tick(.1)");assert.equal(run('lairState().plasmaWatch.contactAt'),undefined);
+ run("flight.pos=lairOffset([0,2699,0]);tick(.1);for(let i=0;i<200&&lairState().phase==='approach';i++)tick(.5)");
+ assert.ok(run("!flight.cruise&&lairState().phase==='feeds'&&lairFoes('feed').length===3&&lairState().timeLeft<550"));
+});
+test('the plasma shell wakes by proximity, calls reserves by sector and restores surviving hardware',()=>{
+ const run=game(true);
+ run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);`+
+  enterLair.replace('lairRevision:1','lairRevision:1,lairChart:1')+`
+  const guards=()=>expeditionShips().filter(e=>e.plasmaGuard),battery=()=>expeditionShip('shellPlatform6');
+  const s=lairState(),r=s.plasmaWatch,first=guards()[0],health=first.health;hurt(first,1e5);
+  const field=hazardZones[0];`);
+ assert.deepEqual([...run("['U','D','S'].map(key=>guards().filter(e=>e.plasmaGuard===key).length)")],[9,9,12]);
+ assert.equal(run("expeditionShips().filter(e=>e.plasmaBattery).length"),12);
+ assert.ok(run("first.health===health&&!sensorVisible(first)&&!isHostile(battery())"));
+ assert.ok(run("field.r===50000&&passageVisibility(field,lairCenter)===7000&&passageVisibility(field,cellDrop())===3000"));
+ run("r.foldAt=0;cellPhase('approach');r.clock=28;r.contactAt=26;r.heard.push('pulse','dropTop');flight.pos=lairOffset([0,4000,0]);updatePlasmaApproach(s,.1)");
+ assert.ok(run("s.phase==='approach'&&r.revealAt==null&&!isHostile(battery())"));
+ run("flight.pos=lairOffset([0,2600,0]);updatePlasmaApproach(s,1.1);r.clock+=3;guards().forEach(e=>movePlasmaDefense(e,s,.05));");
+ assert.ok(run("s.phase==='feeds'&&lairSealActive()&&lairSealActive(true)&&isHostile(battery())&&isHostile(first)&&first.cloak===0"));
+ run("const role=first.expeditionRole;hurt(first,1e5);hurt(guards().find(e=>e.plasmaGuard==='U'),1e5);const reinforcement=expeditionShip('shell-U-reserve0-0');");
+ assert.ok(run("r.reserves.U===1&&!r.reserves.D&&!r.reserves.S&&reinforcement.plasmaGunboat&&guards().filter(e=>e.plasmaReserve).length===5"));
+ run("reinforcement.health-=99;battery().batteryReload=[.25,1.2];battery().batteries=[[1,0,0],[0,0,1]];save();startPilot('classic')");
+ assert.ok(run("!expeditionShip(role)&&guards().filter(e=>e.plasmaReserve).length===5&&expeditionShip('shell-U-reserve0-0').health===1551&&battery().batteryReload[1]===1.2&&battery().batteries[0][0]===1"));
+ run("lairFoes('feed').forEach(e=>hurt(e,1e5));updateLairFlight(.05);updateLairFlight(5.1)");
+ assert.ok(run("lairState().phase==='climb'&&!lairSealActive()&&lairSealActive(true)"));
+ run("updateLairFlight(10)");assert.equal(run("lairSealActive(true)"),false);
+});
+test('the pilot log can play recorded and buffered radio calls after loading an older pilot',()=>{
+ const run=game(true);run(`p=newPilot('classic');delete p.transmissions;let played;AudioDeck.unlock=()=>{};AudioDeck.speak=(line,speaker)=>{played=[speaker,line]};
+ const [speaker,line]=lairTalk.coreSignal;say(line,speaker,2);say(line,speaker,2);
+ const runbook={calls:['coreCount','coreLight'],heard:[]};fileShellCalls(runbook,k=>k==='coreCount');
+ openPage('log');const link=ui.innerHTML.includes('Radio recordings');doAction('recorder');const screen=ui.innerHTML;
+ doAction('playcomm:1');`);
+ assert.ok(run("link&&page==='recorder'&&p.transmissions.length===2&&runbook.calls[0]==='coreLight'&&runbook.filed[0]==='coreCount'&&runbook.heard.length===0"));
+ assert.ok(run("screen.includes('Two clicks')&&played[1]===lairTalk.coreCount[1]"));
+});
+test('surveyed airlocks separate the radiation chamber from its guards and preserve interior saves and retries',()=>{
+ const run=game(true);
+ run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);`+
+  enterLair.replace('lairRevision:1','lairRevision:1,lairChart:1')+`
+  const tick=(t)=>{for(let i=0;i<Math.ceil(t*10);i++)updateLairFlight(.1)};
+  let s=lairState(),r=s.plasmaWatch;Object.assign(r,{clock:150,foldAt:40,contactAt:105,revealAt:115,shieldsDown:131});
+  p.mission.ferryClear=true;s.lost.push('feed0','feed1','feed2');cellPhase('lip');flight.pos=lairObjective().pos.slice();
+  tick(1.5);save();startPilot('classic');const clock=lairState().plasmaWatch.lock.age;tick(4.2);s=lairState();r=s.plasmaWatch;`);
+ assert.ok(run("clock>1&&inLairCore()&&s.phase==='passage'&&!!s.coreCheckpoint&&!expeditionShips().length&&!world.some(e=>e.cellPortal||e.lairCell)&&dist(flight.pos,[20,31,1286])<1"));
+ assert.ok(run("Math.abs(environmentAt([0,0,0]).sensorRange-1500)<.01&&environmentAt([0,0,0]).radiation>0&&coreSurface([0,0,0],[1,0,0],500)&&!coreSurface([0,0,1000],[0,0,-1],1500)"));
+ run("flight.pos=[0,0,-249];tick(.1)");assert.equal(run("s.phase"),'passage');
+ run("flight.pos=[0,0,-251];tick(.1);const cell=lairObjective();interact(cell);save();startPilot('classic')");
+ assert.ok(run("inLairCore()&&!p.cellCustody&&world.filter(e=>e.lairCell).length===1&&dist(lairObjective().pos,coreCell)===0"));
+ run("mode='dead';respawn();s=lairState();r=s.plasmaWatch;");assert.ok(run("mode==='flight'&&s.phase==='passage'&&dist(flight.pos,[20,31,1286])<1&&!world.some(e=>e.lairCell)"));
+ run("flight.pos=V.add(coreCell,[0,0,50]);tick(.1);interact(lairObjective());save();startPilot('classic');s=lairState();r=s.plasmaWatch");
+ assert.ok(run("inLairCore()&&s.phase==='coreExit'&&p.cellCustody==='Rook'&&!world.some(e=>e.lairCell&&!e.dead)&&lairObjective().name==='Lower airlock'"));
+ run("flight.pos=V.add(coreOutlet,[0,0,90]);tick(3.4);save();startPilot('classic');tick(2.5);");
+ assert.ok(run("!inLairCore()&&lairState().phase==='keel'&&cellPortal()&&!!expeditionShip('kade')&&flight.pos[1]<lairCenter[1]-350&&p.mission.cellTaken&&lairState().timeLeft<594"));
+ assert.equal(run("expeditionShips().filter(e=>e.plasmaReturn).length"),30);
+ run("tick(16);s=lairState();r=s.plasmaWatch;flight.pos=V.add(cellPortal().pos,[0,0,-7950]);tick(.1)");
+ assert.ok(run("s.phase==='open'&&r.interceptors===2&&expeditionShips().filter(e=>e.plasmaGuard==='J').length===10"));
+ run("flight.pos=V.add(cellPortal().pos,[0,0,-4950]);tick(.1);save();startPilot('classic');s=lairState();r=s.plasmaWatch");
+ assert.ok(run("r.interceptors===4&&expeditionShips().filter(e=>e.plasmaGuard==='J').length===20&&expeditionShips().filter(e=>e.plasmaGunboat&&e.plasmaGuard==='J').length===4"));
+ run("flight.pos=plasmaPoint(-970,0,10819);tick(.1);const left=s.timeLeft;tick(2)");assert.ok(run("r.dockOrder&&r.apertureHeld&&s.timeLeft===left"));
+});
+test('Juniper recovery tracks the five surveyed formations, timed decloaks, von Kessel’s guns and the landing ring',()=>{
+ const run=game(true);run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ p=newPilot('classic');Object.assign(p,{chapter:11,juniperSurvey:1,system:'Omicron Minor',port:null,cellCustody:'Rook',
+ mission:{source:'story',index:11,step:2,n:0,system:'Omicron Minor',lairRevision:1,lairChart:1,colonyWing:1}});
+ spawnLocal();enterFlight();let s=lairState(),r=s.colonyRescue;const wing=g=>colonyFoes().filter(e=>e.colonyWatch===g);
+ const tick=dt=>{updateLairFlight(dt);for(const e of colonyFoes())moveColonyRescue(e,lairState(),.01);updateRadio(dt)};
+ flight.pos=cellPortal().pos.slice();`);
+ assert.ok(run("colonyFoes().length===25&&colonyFoes().filter(e=>e.capital).length===5&&!colonyFoes().some(isHostile)&&dist(cellPortal().pos,laneRoutePort('Toledo').pos)>16000"));
+ assert.ok(run("regionArt()==='plasma'&&environmentAt(flight.pos).sensorRange===1500&&environmentAt(laneRoutePort('Toledo').pos).sensorRange===19500"));
+ run("updateJuniperRocks();const rock=world.find(e=>e.juniperCell),stoneKey=rock.spireStone;p.spireMined={[stoneKey]:true};flight.pos=laneRoutePort('Toledo').pos.slice();updateJuniperRocks();");
+ assert.ok(run("!world.some(e=>e.juniperCell)&&juniperStoneExcluded(juniperPass.center,100)"));
+ run("flight.pos=cellPortal().pos.slice();updateJuniperRocks();");
+ assert.ok(run("world.some(e=>e.juniperCell)&&!world.some(e=>e.spireStone===stoneKey||e.juniperCell&&juniperStoneExcluded(e.pos,e.r))"));
+ run("tick(1.1);tick(3);const q=wing(0)[1];hurt(q,1e5);tick(25);");
+ assert.ok(run("wing(0).length===4&&!expeditionShip('otto')&&!wing(1).some(isHostile)"));
+ run("tick(1);tick(3);for(const e of wing(0).filter(e=>!e.capital))hurt(e,1e5);tick(.1)");
+ assert.ok(run("s.phase==='relief'&&expeditionShip('otto')&&r.revealed[2]!=null&&r.revealed[4]==null&&wing(1).every(isHostile)"));
+ run("const heavy=wing(0)[0],key=heavy.expeditionRole,hp=heavy.health,shot={source:expeditionShip('otto').id};applyKesselHit(heavy,shot);applyKesselHit(heavy,shot);save();startPilot('classic');s=lairState();r=s.colonyRescue;");
+ assert.ok(run("r.strikes[key]===2&&expeditionShip(key).health===hp"));
+ run("applyKesselHit(expeditionShip(key),{source:expeditionShip('otto').id});tick(2.1);const fighter=wing(1).find(e=>!e.capital);applyKesselHit(fighter,{source:expeditionShip('otto').id});");
+ assert.ok(run("!expeditionShip(key)&&fighter.dead&&r.strikes[fighter.expeditionRole]===1"));
+ run("tick(33);tick(3);for(const e of colonyFoes().slice())hurt(e,1e5);tick(.1);");
+ assert.ok(run("s.phase==='homeward'&&lairObjective().name==='Toledo'&&Object.keys(r.revealed).length===5"));
+ run("flight.pos=laneRoutePort('Toledo').landingRing.slice();tick(.1)");
+ assert.ok(run("r.landing&&s.phase==='berth'&&dist(cellBerth().landingRing,juniperFix(1500,0,-2191))<.01"));
+ run(`const planet=cellBerth(),b=berthFrame(planet),kade=expeditionShip('kade');
+ kade.pos=V.add(navigationPoint(planet),V.mul(b.axis,420));kade.vel=[0,0,0];
+ for(let i=0;i<2400&&!kade.docked;i++)moveColonyRescue(kade,s,.05);
+ const before=p.credits;mountViewer=()=>{};dockAt(planet);`);
+ assert.ok(run("kade.docked&&kade.npcPort.holdDocked&&p.credits===before+10000&&p.cellCustody==='Juniper receiving'&&lairRoom()==='pad'"));
 });
 test('the folding passage timer, carrier and feed target survive reload and reset together on expiry',()=>{
  const run=game(true);run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);`+enterLair);
@@ -4448,6 +4573,35 @@ test('a large mesh remains visible when its origin passes behind the camera',()=
 });
 
 const startEvacuationLeg=idx=>`p=newPilot('classic');Object.assign(p,{chapter:12,rank:20,system:'Omicron Minor',port:null,folioAwake:true,cellCustody:'Rook',mission:{source:'story',index:12,step:${idx},n:0,system:'Omicron Minor',evacRevision:1}});stationFerry(p.system);spawnLocal();enterFlight();`;
+test('Night Ferry gun bearings sit on the hull and a fighter fits below its engines',()=>{
+ const run=game();
+ run(`const ferry={kind:'station',name:ferryName,carrier:true,model:37,pos:[92,-24,108],scale:43,yaw:.7,pitch:-.18,roll:.23};
+  const mesh=shipMesh(ferry.model),basis=V.basis(ferry.yaw,ferry.pitch,ferry.roll),berth=berthFrame(ferry);
+  const bearingGap=i=>{
+   const {anchor}=defenseMount(ferry,i),start=V.add(anchor,V.mul(basis[1],3));
+   return orientedMeshContact(mesh,ferry.pos,basis,ferry.scale,start,V.mul(basis[1],-1),5)?.distance;
+  };
+  const corridor=V.sub(berth.inside,berth.exit),lane=V.unit(corridor);
+  const clear=(x,y)=>!orientedMeshContact(mesh,ferry.pos,basis,ferry.scale,
+   mountToWorld([x,y,0],berth.exit,berth.basis,1),lane,V.len(corridor));`);
+ for(const i of [0,1])assert.ok(Math.abs(run('bearingGap('+i+')')-3)<.001);
+ for(const [x,y] of [[0,0],[-4,0],[4,0],[0,2],[0,-2]])assert.ok(run(`clear(${x},${y})`));
+});
+test('a single cloak plane cuts a rotated turret and a reversed hangar in ship coordinates',()=>{
+ const run=game();
+ const distances=run(`const r=Object.create(SpaceRenderer.prototype);Object.assign(r,{cache:new Map(),faces:[],lens:[1,1],cam:{eye:[0,0,-40],basis:V.basis()}});
+ const origin=[1,2,8],axis=V.unit([.36,-.21,1]),cut={origin,axis,scale:43};
+ const mesh={p:[-2,-1,-2,1,1,3,0,3,-1]},results=[];
+ for(const b of [V.basis(Math.PI,0,0),V.basis(1.2,-.4,.26)]){
+  const pos=[1.7,2.1,8.3],scale=4;r.mesh('fixture',mesh,pos,scale,b,0,'#ffffff',null,0,cut);const face=r.faces.at(-1);
+  for(let k=0;k<mesh.p.length;k+=3){
+   const point=mesh.p.slice(k,k+3),world=mountToWorld(point,pos,b,scale);
+   results.push([V.dot(point,face.revealAxis)-face.revealZ,V.dot(V.sub(world,origin),axis)/cut.scale]);
+  }
+ }results`);
+ for(const [local,world] of distances)assert.ok(Math.abs(local-world)<1e-9);
+ assert.ok(distances.some(([d])=>d>0)&&distances.some(([d])=>d<0));
+});
 test('the Choir launch ship uses its shell and mounted guns for physical contact',()=>{
  const run=game();run(startEvacuationLeg(1)+`evacPhase('capital');const e=expeditionShip('flagship');e.yaw=.62;e.pitch=.2;e.roll=-.12;
  const basis=V.basis(e.yaw,e.pitch,e.roll),cast=(x,z)=>{const start=mountToWorld([x,4,z],e.pos,basis,e.scale);return entityRayHit(start,V.mul(basis[1],-1),e)};`);
@@ -8347,4 +8501,33 @@ test('the Frostline blockade preserves a damaged cruiser, replacement patrol and
  }`);
  assert.equal(run("s.phase==='open'&&p.striderFell&&p.mission.rescueTenderLost&&closeDistance<=1000&&closeDistance>900&&r.fuseAt-r.closeAt>=1&&r.clock-r.fuseAt>=21"),true);
  assert.equal(run("['tender','strider','block0','block1','boat1'].every(role=>s.lost.includes(role)&&!expeditionShip(role))&&s.evacuated.length===2&&r.heard.includes('boatsTwo')&&r.heard.includes('gatePassage')&&r.heard.indexOf('goodbye')<r.heard.indexOf('gap')"),true);
+});
+
+test('the Meridian recovery saves the surviving escort at the gate and pays the president’s landing once',()=>{
+ const run=game(true);run(`mountViewer=()=>{};const slots=new Map();localStorage.setItem=(k,v)=>slots.set(k,v);localStorage.getItem=k=>slots.get(k)||null;
+ p=newPilot('classic');Object.assign(p,{chapter:10,system:'New York',port:null,zone21Survey:1,prisonSurvey:1,hearthSurvey:1,vigilSurvey:1,iversAboard:true,striderFell:true,wardRecorder:'Kade',downriverBoats:{escaped:[0,2],lost:[1]}});
+ const wing={kade:{health:770},ward:{health:710},cruiserEscort0:{health:137},selvedge0:{missileStock:1}};
+ p.mission={source:'story',index:10,step:9,system:p.system,rescueRevision:1,prisonWing:wing,ferryOrigin:'Texas'};
+ spawnLocal();enterFlight();flight.pos=V.add(rescueGate().pos,[0,225,150]);updateRescueFlight(.05);
+ let s=expeditionState(),r=s.prisonReturn;const entry=flight.pos.slice(),bank=p.credits;
+ const tick=(dt=.2)=>{updateRadio(dt);updateRescueFlight(dt);};
+ const mouth=slateSurveyPoint(...recoveryMouthFix);
+ p.missiles=0;mode='dead';respawn();s=expeditionState();r=s.prisonReturn;`);
+ assert.equal(run("!!s.homeCheckpoint&&dist(flight.pos,entry)<.01&&p.downriverBoats.lost[0]===1&&expeditionShip('cruiserEscort0').health===137&&!expeditionShip('cruiserEscort1')&&expeditionShip('selvedge0').missileStock===1&&expeditionShips().filter(e=>e.recoveryCapital).length===4&&expeditionShips().filter(e=>e.recoveryPursuit).length===6"),true);
+ run("for(let i=0;i<120;i++)tick();flight.pos=V.add(mouth,[5001,0,0]);tick();");
+ assert.equal(run("s.phase==='pursuit'&&!laneRoutePort(ferryName)"),true);
+ run("flight.pos=V.add(mouth,[4999,0,0]);flight.cruise=true;flight.charge=1;tick();");
+ assert.equal(run("s.phase==='challenge'&&!flight.cruise&&flight.throttle===0&&r.mouthAt!=null&&!!expeditionShip('mouthScreen3')"),true);
+ run("while(r.clock-r.mouthAt<29.6)tick();save();startPilot('classic');s=expeditionState();r=s.prisonReturn;");
+ assert.equal(run("r.revealAt==null&&!laneRoutePort(ferryName)&&!!expeditionShip('mouthChoir3')"),true);
+ run("tick(.6);const port=laneRoutePort(ferryName);");
+ assert.equal(run("s.phase==='reveal'&&dist(port.pos,slateSurveyPoint(64810,235,18400))<.01&&rescueCameraActive()"),true);
+ run(`const victim=expeditionShip('recoveryCruiser0'),wrong={source:expeditionShip('kade').id,pos:victim.pos},right={source:port.id,pos:victim.pos};carrierHullStrike(victim,right);
+ tick(2.2);carrierHullStrike(victim,wrong);const waiting=!r.breaches;carrierHullStrike(victim,right);
+ save();startPilot('classic');s=expeditionState();r=s.prisonReturn;tick(3.1);for(let i=0;i<500&&s.phase!=='berth';i++)tick();`);
+ assert.equal(run("waiting&&!expeditionShip('recoveryCruiser0')&&!!expeditionShip('recoveryCruiser1')&&s.phase==='berth'&&r.heard.includes('carrierBerth')"),true);
+ run("const carrier=laneRoutePort(ferryName);flight.pos=berthFrame(carrier).exit;dockAt(carrier);save();startPilot('classic');");
+ assert.equal(run("presidentialRoom()==='report'&&rescueLines('report').length===18&&p.credits===bank+10000&&p.mission.balancePaid===10000&&p.wardRecorder==='Kade'"),true);
+ run("showPresidentialRoom();for(let i=0;i<18;i++)presidentialAction('next');");
+ assert.equal(run("!p.mission&&p.credits===bank+10000&&!p.iversAboard&&p.wardRecorder==='Vigil'&&p.rank>=19"),true);
 });

@@ -106,7 +106,7 @@ function evacuationSector(){
  if(!p.mission?.evacRevision)return;
  const gate=expeditionPortal('gate','Omicron Major')||expeditionPortal('hole','Omicron Major');
  if(gate)gate.pos=evacuationGate.slice();
- if(!hazardZones.some(z=>z.name==='Lantern cloud'))hazardZones.push({name:'Lantern cloud',kind:'mist',pos:evacuationFerry.slice(),r:10800});
+ if(!chartedJuniper()&&!hazardZones.some(z=>z.name==='Lantern cloud'))hazardZones.push({name:'Lantern cloud',kind:'mist',pos:evacuationFerry.slice(),r:10800});
 }
 function evacGate(){return expeditionPortal('gate','Omicron Major')||expeditionPortal('hole','Omicron Major')}
 function evacBerth(){
@@ -241,17 +241,22 @@ function migrateEvacuation(){
  p.evacFerryMoored=true;stationFerry('Omicron Minor');learnMissionRoutes();
 }
 
-function evacHeavyContact(e,from,axis,limit=Infinity){
- if(raySphere(from,axis,e.pos,e.scale*4)===null)return null;
+function choirDefenseSurface(e,contact){
  const b=V.basis(e.yaw,e.pitch||0,e.roll||0);
- let best=orientedMeshContact(Landmarks.choirLaunchVessel(),e.pos,b,e.scale,from,axis,limit);
+ let best=contact(e.plasmaBattery?Landmarks.shellBattery():Landmarks.choirLaunchVessel(),e.pos,b,e.scale);
  for(let i=0;i<2;i++){
   const gun=defenseBatteryPose(e,i);
-  if(raySphere(from,axis,gun.anchor,gun.size*2)===null)continue;
-  best=orientedMeshContact(Landmarks.choirGunSocket(),gun.anchor,b,gun.size,from,axis,best?.distance??limit)||best;
-  best=orientedMeshContact(Landmarks.choirGunEmitter(),gun.breech,gun.aim,gun.size,from,axis,best?.distance??limit)||best;
+  for(const hit of [contact(Landmarks.choirGunSocket(),gun.anchor,b,gun.size),
+   contact(Landmarks.choirGunEmitter(),gun.breech,gun.aim,gun.size)]){
+   if(hit&&(!best||hit.distance<best.distance))best=hit;
+  }
  }
  return best;
+}
+function evacHeavyContact(e,from,axis,limit=Infinity){
+ const reach=raySphere(from,axis,e.pos,e.scale*4);
+ if(reach===null||reach>limit)return null;
+ return choirDefenseSurface(e,(mesh,pos,basis,scale)=>orientedMeshContact(mesh,pos,basis,scale,from,axis,limit));
 }
 function landEvacuationFlight(){
  const m=p.mission;m.evacRecalled=(m.expeditionCalls||[]).slice();
