@@ -25138,5 +25138,45 @@
     "text": "Stellar heat. Turn back.",
     "reference_sha256": "d3c3a1b37056ef85d90ae9b583f067ffe04e62ec9d55defeffc26720ce29cf2a",
     "reference_text": "Incoming missile. Deploy countermeasures."
+  },
+  "bc27b1676863b823a6d8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3156717927,
+    "speaker": "Ilse Dahn",
+    "text": "Brindle Eye. See the white windows under the gun? Turn wide. My father still sleeps down there between shifts.",
+    "reference_sha256": "17a02d40813f7c4d25c6c19305e78c7d13ca478f44db3b5b58d6d1595cc0fc45",
+    "reference_text": "Brindle Eye. See the white windows under the gun? Turn wide. My father still sleeps down there between shifts."
+  },
+  "b286529a6f46d354d931.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2995147418,
+    "speaker": "Ilse Dahn",
+    "text": "Last Stitch here. My brother stitched the two halves of this rock together. He comes back every winter to listen to the bolts.",
+    "reference_sha256": "17a02d40813f7c4d25c6c19305e78c7d13ca478f44db3b5b58d6d1595cc0fc45",
+    "reference_text": "Brindle Eye. See the white windows under the gun? Turn wide. My father still sleeps down there between shifts."
+  },
+  "0dd30fcedbcc617aa970.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 231935950,
+    "speaker": "Ilse Dahn",
+    "text": "Sixpence Watch. Keep the lit tower on your left going in. We moved the antenna after the last freighter clipped it.",
+    "reference_sha256": "17a02d40813f7c4d25c6c19305e78c7d13ca478f44db3b5b58d6d1595cc0fc45",
+    "reference_text": "Brindle Eye. See the white windows under the gun? Turn wide. My father still sleeps down there between shifts."
+  },
+  "78158ef9aa376fa0a05f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2014678777,
+    "speaker": "Ilse Dahn",
+    "text": "Our doors are sealed. I have a gun crew upstairs. Turn your ship away.",
+    "reference_sha256": "17a02d40813f7c4d25c6c19305e78c7d13ca478f44db3b5b58d6d1595cc0fc45",
+    "reference_text": "Brindle Eye. See the white windows under the gun? Turn wide. My father still sleeps down there between shifts."
   }
 }

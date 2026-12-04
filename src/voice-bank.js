@@ -25,6 +25,7 @@ globalThis.VoiceBank={clips:{},
 'Dara Ahn':'A Korean American woman in her early thirties. Low and slightly husky mezzo voice. Close conversational American English, restrained but warm. A thoughtful escort pilot talking to one other pilot on a quiet channel.',
 'Vera Keene':'A woman in her fifties, a slightly rough Welsh alto. A mining forewoman talking across the radio to a visiting pilot. Relaxed and specific, with affection for the people on her shift.',
 'Tomas Renn':'A man approaching retirement, quiet German-accented English, warm thin tenor. An assay engineer accustomed to making himself heard in a noisy shop without raising his voice.',
+'Ilse Dahn':'A woman in her early sixties, with a weathered middle register and a gentle northern German accent in English. An experienced station watch captain. She speaks close to the radio, quietly and without hurry, with a dry affection for her family.',
 'Luz Arroyo':'A bilingual woman in her thirties with a low clear speaking voice and a subtle Mexican American accent. An experienced mechanical fitter, precise about sound and machinery. Speak naturally to one visitor.',
 'Niko Stern':'A man in his fifties who works nights. A quiet deep, slightly gravelly bass, relaxed English with a northern German accent.',
 

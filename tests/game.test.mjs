@@ -10101,3 +10101,50 @@ test('the station screen protects the launch corridor and both Rift-11 planetary
  assert.ok(run('inside.loss===0&&inside.label==="LAUNCH SCREEN"&&outside.loss>0'));
  assert.ok(run('worlds.length===2&&dist(worlds[0].pos,worlds[1].pos)>worlds[0].r+worlds[1].r&&radius'));
 });
+
+test('three independent Rift-11 fragment watches share accurate firing, collision and notebook geometry',()=>{
+ const run=game();run(`p.system='Omega-11';p.port=null;p.rep['Red Hessians']=25;spawnLocal();enterFlight();
+ const guards=world.filter(e=>e.furnaceWatch),results=guards.map(e=>{
+  const fort=Landmarks.furnaceWatch(e.furnaceWatch),b=V.basis(e.yaw),seat=defenseMount(e,0);
+  const hit=weaponRayContact(V.add(seat.anchor,[0,18,0]),[0,-1,0],e,30);
+  const safe=!isHostile(e);focusId=e.id;flight.pos=V.add(seat.anchor,[0,125,0]);scanTarget();hail();maneuver('formation',e);
+  const clear=shelfCanTrain(e,seat.anchor,[0,1,0]),blocked=!shelfCanTrain(e,seat.anchor,[0,-1,0]);
+  return {name:e.name,x:e.pos,angle:e.yaw,safe,clear,blocked,hit:hit?.distance,count:e.scanReport.weapons.length,
+   rate:e.scanReport.weapons[0].rate,range:e.scanReport.weapons[0].range,call:radio.line,auto:flight.auto};
+ });
+ const shapes=guards.map(e=>contactTree(Landmarks.furnaceWatch(e.furnaceWatch).skin).radius);
+ p.rep['Red Hessians']=-70;world=guards.slice();const fort=guards[0],base=defenseMount(fort,0);
+ flight.pos=V.add(base.anchor,[0,250,0]);flight.vel=[0,0,0];const shots=[];
+ for(let j=0;j<190;j++){simTime+=.02;const prev=bolts.length;updateDefenseBattery(fort,flight,.02);if(bolts.length>prev)shots.push(simTime);}
+ const samples=bolts.map(b=>[b.mount,b.ttl,V.len(b.vel),b.damage]);
+ const speedTest=trackBatteryAxis([0,0,1],[1,0,0],V.basis(),.1,Math.PI/2);
+ `);
+ assert.ok(run('results.length===3&&results.every((r,i)=>r.safe&&r.clear&&r.blocked&&r.hit>=0&&r.hit<22&&r.auto==null&&r.count===1&&r.rate===2&&r.range===1100&&r.call===furnaceWatchPosts[i].call&&dist(r.x,furnacePoint(furnaceWatchPosts[i].fix))<1e-8)'));
+ assert.equal(run('new Set(shapes).size'),3);assert.equal(run('Object.values(p.notebook).filter(e=>e.furnaceWatch).length'),3);
+ assert.ok(run('shots.length>=4&&shots.slice(1).every((t,i)=>t-shots[i]>=.5-1e-8&&t-shots[i]<.53)'));
+ assert.ok(run("samples.every(([m,ttl,v,d])=>m==='t0'&&Math.abs(ttl-.9)<1e-8&&Math.abs(v-1222.2)<1e-6&&d===13.18)"));
+ assert.ok(run('Math.abs(Math.acos(speedTest[2])-Math.PI*.05)<1e-8'));
+});
+test('destroying one fragment watch leaves the other crews on station through export and reload',()=>{
+ const run=game(true);run(`p.system='Omega-11';p.port=null;p.rep['Red Hessians']=35;spawnLocal();enterFlight();
+ const [first,second,third]=world.filter(e=>e.furnaceWatch);
+ hurt(first,45,0,'kinetic');hurt(second,1e6,0,'kinetic');
+ const before=first.health;save();const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('free');
+ const guards=world.filter(e=>e.furnaceWatch);
+ `);
+ assert.ok(run('guards.length===2&&guards.find(e=>e.name===first.name).health===before&&!guards.some(e=>e.name===second.name)&&guards.find(e=>e.name===third.name).health===third.maxHealth'));
+});
+test('fragment watch shutters seal on an approaching enemy and uncover the quarters after it clears the post',()=>{
+ const run=game();run(`p.system='Omega-11';p.port=null;spawnLocal();enterFlight();
+ const e=world.find(q=>q.furnaceWatch===1),b=V.basis(e.yaw);world=[e];p.rep['Red Hessians']=-70;
+ flight.pos=V.add(e.pos,[0,400,0]);e.fire=99;
+ function shutterHeight(){
+  let height;visitFurnaceWatch(e,{mesh:(key,build,pos)=>{if(key.endsWith(' shutters'))height=pos[1]}},b,simTime);
+  return height;
+ }
+ const open=shutterHeight();for(let i=0;i<25;i++)updateLocalWorld(.02);const moving=shutterHeight();
+ for(let i=0;i<60;i++)updateLocalWorld(.02);const closed=shutterHeight();
+ flight.pos=V.add(e.pos,[0,2200,0]);for(let i=0;i<90;i++)updateLocalWorld(.02);
+ const again=shutterHeight();`);
+ assert.ok(run('open>moving&&moving>closed&&Math.abs(open-closed-2.3)<1e-7&&open===again'));
+});

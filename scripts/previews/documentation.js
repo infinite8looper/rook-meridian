@@ -68,6 +68,26 @@ function documentationPreview(scene,pointShip){
   flight.pos=V.add(entity.pos,offset);pointShip(V.unit(V.sub(V.add(entity.pos,aimOffset),flight.pos)));
   flight.throttle=0;flight.vel=[0,0,0];focusId=entity.id;
  };
+ if(scene.furnaceWatch){
+  p.port=null;p.rep['Red Hessians']=25;spawnLocal();enterFlight();
+  const watch=world.find(e=>e.furnaceWatch===scene.furnaceWatch),fort=Landmarks.furnaceWatch(watch.furnaceWatch);
+  const b=V.basis(watch.yaw),offset=mountToWorld([-83,fort.seat[1]+41,106],[0,0,0],b,1);
+  look(watch,offset,mountToWorld(V.add(fort.seat,[-8,-29,4]),[0,0,0],b,1));
+  flight.view='cockpit';updateEnvironment(0);scanTarget();
+  if(scene.watchAlarm){
+   flight.throttle=0;flight.speed=0;flight.vel=[0,0,0];
+   const beam=U.guns.find(g=>g.beam&&g.range>250);
+   fireBeam(flight.pos.slice(),V.unit(V.sub(watch.pos,flight.pos)),beam,0);
+   if(!isHostile(watch))throw Error('Watch did not detect the shot');
+   for(let i=0;i<400;i++){
+    updateFlight(.02);
+    if(watch.watchShutter===1&&simTime-(watch.batteryFlash?.[0]??-10)<.04)break;
+   }
+   if(watch.watchShutter!==1||simTime-(watch.batteryFlash?.[0]??-10)>.10)throw Error('Watch did not fire over sealed quarters');
+  }
+  if(watch.scanReport?.weapons.length!==1)throw Error('Missing surveyed fragment emplacement');
+  return frame;
+ }
  if(scene.furnaceWreck){
   p.port=null;spawnLocal();enterFlight();
   const wreck=world.find(e=>e.outerWreck&&e.name===scene.furnaceWreck);

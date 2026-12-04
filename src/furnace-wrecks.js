@@ -50,7 +50,7 @@ function placeFurnaceChart(){
   port.pos=furnacePoint([x,0,z]);port.yaw=yaw*Math.PI/180;
   const known=p.localDiscoveries?.[locationKey(port)];if(known)known.position=port.pos.slice();
  }
- placeFurnaceMiner();
+ placeFurnaceMiner();placeFurnaceWatch();
  for(const [key,position] of Object.entries(p.furnaceDiamonds||{}))spawnFurnaceDiamond(key,position);
  const home=laneRoutePort('Schutz');
  home.pos=furnacePoint([-14162,0,-15620]);home.r=home.scale=1000;home.texture='volcanic';

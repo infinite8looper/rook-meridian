@@ -4069,6 +4069,74 @@
     "scene": "dosimeter"
   },
   {
+    "key": "Ilse Dahn\nBrindle Eye. See the white windows under the gun? Turn wide. My father still sleeps down there between shifts.",
+    "line": "Brindle Eye. See the white windows under the gun? Turn wide. My father still sleeps down there between shifts.",
+    "speaker": "Ilse Dahn",
+    "text": "Brindle Eye. See the white windows under the gun? Turn wide. My father still sleeps down there between shifts.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.0999999999999999,
+      "id": "Ilse Dahn",
+      "slot": 2351693006,
+      "direction": "A woman in her early sixties, with a weathered middle register and a gentle northern German accent in English. An experienced station watch captain. She speaks close to the radio, quietly and without hurry, with a dry affection for her family."
+    },
+    "scene": "furnace-watch"
+  },
+  {
+    "key": "Ilse Dahn\nLast Stitch here. My brother stitched the two halves of this rock together. He comes back every winter to listen to the bolts.",
+    "line": "Last Stitch here. My brother stitched the two halves of this rock together. He comes back every winter to listen to the bolts.",
+    "speaker": "Ilse Dahn",
+    "text": "Last Stitch here. My brother stitched the two halves of this rock together. He comes back every winter to listen to the bolts.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.0999999999999999,
+      "id": "Ilse Dahn",
+      "slot": 2351693006,
+      "direction": "A woman in her early sixties, with a weathered middle register and a gentle northern German accent in English. An experienced station watch captain. She speaks close to the radio, quietly and without hurry, with a dry affection for her family."
+    },
+    "scene": "furnace-watch"
+  },
+  {
+    "key": "Ilse Dahn\nSixpence Watch. Keep the lit tower on your left going in. We moved the antenna after the last freighter clipped it.",
+    "line": "Sixpence Watch. Keep the lit tower on your left going in. We moved the antenna after the last freighter clipped it.",
+    "speaker": "Ilse Dahn",
+    "text": "Sixpence Watch. Keep the lit tower on your left going in. We moved the antenna after the last freighter clipped it.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.0999999999999999,
+      "id": "Ilse Dahn",
+      "slot": 2351693006,
+      "direction": "A woman in her early sixties, with a weathered middle register and a gentle northern German accent in English. An experienced station watch captain. She speaks close to the radio, quietly and without hurry, with a dry affection for her family."
+    },
+    "scene": "furnace-watch"
+  },
+  {
+    "key": "Ilse Dahn\nOur doors are sealed. I have a gun crew upstairs. Turn your ship away.",
+    "line": "Our doors are sealed. I have a gun crew upstairs. Turn your ship away.",
+    "speaker": "Ilse Dahn",
+    "text": "Our doors are sealed. I have a gun crew upstairs. Turn your ship away.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.0999999999999999,
+      "id": "Ilse Dahn",
+      "slot": 2351693006,
+      "direction": "A woman in her early sixties, with a weathered middle register and a gentle northern German accent in English. An experienced station watch captain. She speaks close to the radio, quietly and without hurry, with a dry affection for her family."
+    },
+    "scene": "furnace-watch"
+  },
+  {
     "key": "Sal Paredes\nMy sister drove the Five Bells. I used to take the other seat and peel oranges for her. She hated getting oil on the skins.",
     "line": "My sister drove the Five Bells. I used to take the other seat and peel oranges for her. She hated getting oil on the skins.",
     "speaker": "Sal Paredes",

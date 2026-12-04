@@ -354,7 +354,8 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Restore all ten Rift-11 hulls, four sealed holds, the four fragment shelves, inner diamond belt and six connections. Fly the two loaded salvage runs through radiation, mine loose diamonds and restore both salvage states from a portable pilot.
 - [x] Show radiation in the forward and aft glass, cockpit instruments and external HUD. The caution lamp and touch control acknowledge the warning. Fly through the planetary shadow and measure the hull loss on both sides.
 - [x] Restore the operating company miner, its paired cutters, lava face, ten turrets, recorded crew, assay lead and notebook model.
-- [ ] Build the three independent gun platforms around the outlaw base and restore the separate encounter and trade patrols.
+- [x] Build the three independently destructible rock platforms at the registered outlaw-base approaches, fit each gun to its local surface and give the watch captain a different hail at each post. Seal the quarters on contact and reopen the shutters after the threat leaves.
+- [ ] Restore the 19 Rift-11 path labels. Thirteen are combat patrols, five are outlaw trading approaches and one is a corporate freight route with separate transport and armoured encounters. Preserve shared and reversed cylinders. Restore the remaining local encounter areas separately.
 - [ ] Complete the remaining native wreck and mining tables. Compare patrol batteries at the remaining frontier crossings.
 - [x] Trade individual missile, mine and countermeasure rounds, keep their bins and resale value across refits and saves, and record cartridge models in the notebook.
 - [x] Retain purchased hardware while enforcing hull equipment class.

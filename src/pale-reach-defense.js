@@ -191,6 +191,7 @@ function defenseMount(e,i){
   const seat=(e.walkerPlatform?walkerDeckSeats:Landmarks.minerGunSeats)[i];
   return {anchor:mountToWorld(seat,e.pos,b,1),b:seat[1]<0?[b[0],V.mul(b[1],-1),V.mul(b[2],-1)]:b};
  }
+ if(e.furnaceWatch)return {b,anchor:mountToWorld(Landmarks.furnaceWatch(e.furnaceWatch).seat,e.pos,b,1)};
  if(e.shelfBattery||e.shelfBerth)return {b,anchor:mountToWorld(Landmarks.gloamingSeats(!!e.shelfBerth)[i],e.pos,b,1)};
  if(e.cityGun!=null){const a=i*Math.PI/4;return {b,anchor:mountToWorld([92*Math.cos(a),19,92*Math.sin(a)],e.pos,b,e.scale)}}
  if(e.outerBattery!=null)return {b,anchor:V.add(e.pos,[0,e.outerBattery<8?167:92,0])};
@@ -206,22 +207,22 @@ function defenseMount(e,i){
  return {b,anchor};
 }
 function defenseBatteryPose(e,i){
- const {anchor,b}=defenseMount(e,i),axis=e.batteries?.[i]||b[2],size=e.walkerPlatform?2.1:e.walkerRig!=null?1.6:e.shelfBerth?5.5:e.shelfBattery?2.5:e.cityGun!=null?13:e.outerBattery!=null?12:e.scale*.27,aim=equipmentAimBasis(axis,b);
+ const {anchor,b}=defenseMount(e,i),axis=e.batteries?.[i]||b[2],size=e.furnaceWatch?8.3:e.walkerPlatform?2.1:e.walkerRig!=null?1.6:e.shelfBerth?5.5:e.shelfBattery?2.5:e.cityGun!=null?13:e.outerBattery!=null?12:e.scale*.27,aim=equipmentAimBasis(axis,b);
  const age=simTime-(e.batteryFlash?.[i]??-10),recoil=Math.max(0,1-age/.36);
  const breech=V.add(anchor,V.mul(axis,-size*.23*recoil));
  const bore=e.evacHeavy||e.plasmaBattery||e.outerBattery!=null||e.cityGun!=null?[0,0,1.65]:[(e.batteryTube?.[i]??i) ? .24 : -.24,.19,1.66];
  return {anchor,b,axis,size,aim,age,breech,muzzle:mountToWorld(bore,breech,aim,size)};
 }
-function trackBatteryAxis(from,to,basis,dt){
+function trackBatteryAxis(from,to,basis,dt,rate=0){
  const cosine=clamp(V.dot(from,to),-1,1);
  if(cosine>1-1e-10)return to;
  let tangent=V.sub(to,V.mul(from,cosine));
  // A contact directly astern still gives the gunner a definite turn direction.
  if(V.len(tangent)<1e-6)tangent=V.cross(Math.abs(V.dot(from,basis[1]))<.95?basis[1]:basis[0],from);
- const step=Math.acos(cosine)*(1-Math.exp(-2.7*dt));
+ const angle=Math.acos(cosine),step=rate?Math.min(angle,rate*dt):angle*(1-Math.exp(-2.7*dt));
  return V.unit(V.add(V.mul(from,Math.cos(step)),V.mul(V.unit(tangent),Math.sin(step))));
 }
-function defenseGunCount(e){return e.walkerPlatform?7:e.walkerRig!=null?10:e.shelfBerth?4:e.cityGun!=null?8:e.outerBattery!=null?1:2}
+function defenseGunCount(e){return e.furnaceWatch?1:e.walkerPlatform?7:e.walkerRig!=null?10:e.shelfBerth?4:e.cityGun!=null?8:e.outerBattery!=null?1:2}
 function batteryRefireTime(e,weapon){if(isWalkerRig(e)||e.shelfBattery||e.shelfBerth||e.cityGun!=null)return .5;return Math.max(1/weapon.rate,e.gunboat?2.1:3.1)}
 function updateDefenseBattery(e,victim,dt){
  e.fire=Math.max(0,(e.fire??1)-dt);e.batteries??=[];
@@ -235,7 +236,7 @@ function updateDefenseBattery(e,victim,dt){
   const {b,anchor}=defenseMount(e,i),lead=intercept(victim,weapon.projectileSpeed,anchor)||victim.pos;
   const desired=V.unit(V.sub(lead,anchor));
   if(e.cityGun!=null&&V.dot(V.unit(V.sub(anchor,e.pos)),desired)<-.05)continue;
-  const axis=e.batteries[i]=trackBatteryAxis(e.batteries[i]||b[2],desired,b,dt);
+  const axis=e.batteries[i]=trackBatteryAxis(e.batteries[i]||b[2],desired,b,dt,e.furnaceWatch?Math.PI/2:0);
   e.batteryReload[i]=Math.max(0,(e.batteryReload[i]??0)-dt);
   if(e.fire>0||e.batteryReload[i]>0||dist(anchor,victim.pos)>weapon.range||V.dot(desired,axis)<.96)continue;
   if((e.shelfBerth||e.shelfBattery)&&!shelfCanTrain(e,anchor,axis))continue;
@@ -254,7 +255,8 @@ function drawDefenseBattery(e,r,t,cut=null){
    if(!choirBatteryDark(e,i)&&(!cut||V.dot(V.sub(gun.muzzle,cut.origin),cut.axis)>=0))r.glow(gun.muzzle,'#87dae1',size*(gun.age<.12?.46:.10));continue;
   }
   r.mesh('cruiser-gun-cradle',Landmarks.cruiserCradle,anchor,size,b,0,'#ffffff',null,0,cut);
-  r.mesh('cruiser-gun-barrels',Landmarks.cruiserBarrels,breech,size,aim,0,'#ffffff',null,0,cut);
+  if(e.furnaceWatch)r.mesh('fragment watch turret',Landmarks.fragmentTurret,breech,size,aim,23,'#ffffff',null,0,cut);
+  else r.mesh('cruiser-gun-barrels',Landmarks.cruiserBarrels,breech,size,aim,0,'#ffffff',null,0,cut);
   if(gun.age<.095&&(!cut||V.dot(V.sub(gun.muzzle,cut.origin),cut.axis)>=0))r.glow?.(gun.muzzle,'#ffdeb2',3);
  }
 }
