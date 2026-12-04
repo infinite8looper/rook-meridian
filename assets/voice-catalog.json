@@ -26339,6 +26339,201 @@
     }
   },
   {
+    "key": "Onda\nThey used to let me bring one of those manifests home to my boy. He liked the little stamps in all the different inks.",
+    "line": "They used to let me bring one of those manifests home to my boy. He liked the little stamps in all the different inks.",
+    "speaker": "Onda",
+    "text": "They used to let me bring one of those manifests home to my boy. He liked the little stamps in all the different inks.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Kade\nMy father would have stopped you at the door. We weren’t even meant to know which ships he worked on.",
+    "line": "My father would have stopped you at the door. We weren’t even meant to know which ships he worked on.",
+    "speaker": "Kade",
+    "text": "My father would have stopped you at the door. We weren’t even meant to know which ships he worked on.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Onda\nThey stopped letting me bring anything home the week they took the governor’s order. I should have asked why.",
+    "line": "They stopped letting me bring anything home the week they took the governor’s order. I should have asked why.",
+    "speaker": "Onda",
+    "text": "They stopped letting me bring anything home the week they took the governor’s order. I should have asked why.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Kade\nI can see the registry lights at the gate. Where are the people Sumi sent us?",
+    "line": "I can see the registry lights at the gate. Where are the people Sumi sent us?",
+    "speaker": "Kade",
+    "text": "I can see the registry lights at the gate. Where are the people Sumi sent us?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Onda\nOut beyond the traffic lights. First one to spot us will be Kaoru. She worked that yard when I was still on the tram crew.",
+    "line": "Out beyond the traffic lights. First one to spot us will be Kaoru. She worked that yard when I was still on the tram crew.",
+    "speaker": "Onda",
+    "text": "Out beyond the traffic lights. First one to spot us will be Kaoru. She worked that yard when I was still on the tram crew.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Kaoru Imai\nNight shift calling the tram conductor. You passed my window with your work light off. Everything all right?",
+    "line": "Night shift calling the tram conductor. You passed my window with your work light off. Everything all right?",
+    "speaker": "Kaoru Imai",
+    "text": "Night shift calling the tram conductor. You passed my window with your work light off. Everything all right?",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Kaoru Imai",
+      "slot": 573034576,
+      "direction": "Woman in her late fifties, low clear register with a slight husk. Measured, matter-of-fact English over the radio. Let the warmth show when she recognizes an old coworker."
+    }
+  },
+  {
+    "key": "Onda\nAll accounted for on my end. Did Sumi get word to the cabins?",
+    "line": "All accounted for on my end. Did Sumi get word to the cabins?",
+    "speaker": "Onda",
+    "text": "All accounted for on my end. Did Sumi get word to the cabins?",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Kaoru Imai\nTwo acknowledgments and one knock on a pipe. It’s how we tell our people from somebody reading a list. Three ships here.",
+    "line": "Two acknowledgments and one knock on a pipe. It’s how we tell our people from somebody reading a list. Three ships here.",
+    "speaker": "Kaoru Imai",
+    "text": "Two acknowledgments and one knock on a pipe. It’s how we tell our people from somebody reading a list. Three ships here.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Kaoru Imai",
+      "slot": 573034576,
+      "direction": "Woman in her late fifties, low clear register with a slight husk. Measured, matter-of-fact English over the radio. Let the warmth show when she recognizes an old coworker."
+    }
+  },
+  {
+    "key": "Onda\nTake the old freight hole, Rook. Kaoru will keep the tail light on until the last one is through.",
+    "line": "Take the old freight hole, Rook. Kaoru will keep the tail light on until the last one is through.",
+    "speaker": "Onda",
+    "text": "Take the old freight hole, Rook. Kaoru will keep the tail light on until the last one is through.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Kade\nI see all three. No running lights on the gate side. Last time I saw anyone fly that close was my father’s ferry crew.",
+    "line": "I see all three. No running lights on the gate side. Last time I saw anyone fly that close was my father’s ferry crew.",
+    "speaker": "Kade",
+    "text": "I see all three. No running lights on the gate side. Last time I saw anyone fly that close was my father’s ferry crew.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Onda\nThat’s who taught half of us. Keep them on your near side.",
+    "line": "That’s who taught half of us. Keep them on your near side.",
+    "speaker": "Onda",
+    "text": "That’s who taught half of us. Keep them on your near side.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Onda\nWe’re at the mouth. Take us through, Rook. Sumi’s people are still on the clock.",
+    "line": "We’re at the mouth. Take us through, Rook. Sumi’s people are still on the clock.",
+    "speaker": "Onda",
+    "text": "We’re at the mouth. Take us through, Rook. Sumi’s people are still on the clock.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
     "key": "Onda\nLeave the gate to the other traffic. If those clerks put our names in their books, the Heron will be empty before we get there. I have a hole for you.",
     "line": "Leave the gate to the other traffic. If those clerks put our names in their books, the Heron will be empty before we get there. I have a hole for you.",
     "speaker": "Onda",

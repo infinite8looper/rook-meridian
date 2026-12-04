@@ -20368,5 +20368,125 @@
     "text": "There\u2019s your bowl. He had them keep the broth on the back burner.",
     "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "3fb515da09742737f588.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1068832218,
+    "speaker": "Kaoru Imai",
+    "text": "Night shift calling the tram conductor. You passed my window with your work light off. Everything all right?",
+    "reference_sha256": "db29fbb41e69d89505c9e68e68acf2235baed9fd326162d1ec1c22f17cc042f1",
+    "reference_text": "Night shift calling the tram conductor. You passed my window with your work light off. Everything all right?"
+  },
+  "6d94cb2078766937e436.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1838467872,
+    "speaker": "Kaoru Imai",
+    "text": "Two acknowledgments and one knock on a pipe. It\u2019s how we tell our people from somebody reading a list. Three ships here.",
+    "reference_sha256": "db29fbb41e69d89505c9e68e68acf2235baed9fd326162d1ec1c22f17cc042f1",
+    "reference_text": "Night shift calling the tram conductor. You passed my window with your work light off. Everything all right?"
+  },
+  "6d5058975e7070a34663.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1833982103,
+    "speaker": "Onda",
+    "text": "They used to let me bring one of those manifests home to my boy. He liked the little stamps in all the different inks.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "ba5f09f14ff4f1b05d0b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3126790641,
+    "speaker": "Onda",
+    "text": "They stopped letting me bring anything home the week they took the governor\u2019s order. I should have asked why.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "87cafbda03a7caa77e8e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2278226906,
+    "speaker": "Onda",
+    "text": "Out beyond the traffic lights. First one to spot us will be Kaoru. She worked that yard when I was still on the tram crew.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "302422ee71ccc84901bf.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 807674606,
+    "speaker": "Onda",
+    "text": "All accounted for on my end. Did Sumi get word to the cabins?",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "27c01ab7c1c89890153c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 666901175,
+    "speaker": "Onda",
+    "text": "Take the old freight hole, Rook. Kaoru will keep the tail light on until the last one is through.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "109ade49dc5982a921f5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 278584905,
+    "speaker": "Onda",
+    "text": "That\u2019s who taught half of us. Keep them on your near side.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "b278afd7624962c462e2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2994253783,
+    "speaker": "Onda",
+    "text": "We\u2019re at the mouth. Take us through, Rook. Sumi\u2019s people are still on the clock.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "48d9dfd77e38f75d4dfe.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1222238167,
+    "speaker": "Nami Kade",
+    "text": "My father would have stopped you at the door. We weren\u2019t even meant to know which ships he worked on.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "d811b95bfd6e25a0c31a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3625040219,
+    "speaker": "Nami Kade",
+    "text": "I can see the registry lights at the gate. Where are the people Sumi sent us?",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "46120a3004369ef45ca4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1175587376,
+    "speaker": "Nami Kade",
+    "text": "I see all three. No running lights on the gate side. Last time I saw anyone fly that close was my father\u2019s ferry crew.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   }
 }

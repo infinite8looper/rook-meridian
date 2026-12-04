@@ -391,6 +391,15 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    for(let i=0;i<900&&step()===stage;i++){
     const s=expeditionState(),goal=yardObjective();if(!goal)throw Error('Missing yard objective '+s.leg+'/'+s.phase);
     flight.pos=V.add(goal.pos,[0,65,0]);
+    if(s.serpentFlight){
+     const r=s.serpentFlight,onda=yardShip('onda'),hole=yardPortal(),entry=yardLane();
+     if(entry){boardExpeditionLane(entry);exitExpeditionLane(entry);for(const e of expeditionShips())delete e.pendingLane}
+     if(r.coupled&&!r.ondaOut)onda.pos=gridRing([serpentGateLine,7]).pos.slice();
+     if(r.diverted&&!r.met)onda.pos=V.add(hole.pos,[0,0,8999]);
+     if(r.holeMarked){flight.pos=hole.pos.slice();for(const e of expeditionShips())e.pos=V.add(hole.pos,[0,100,0])}
+     if(serpentWingAtHole()){interact(hole);while(transit)updateTransit(.2);continue}
+     updateYardFlight(1);updateRadio(1);continue;
+    }
     if(yardLane()){exitExpeditionLane(yardLane());continue}
     if(goal.yardWatch){focusId=goal.id;scanTarget();continue}
     if(expeditionCrossing(goal)){interact(goal);while(transit)updateTransit(.2);continue}
@@ -7049,4 +7058,30 @@ test('Onda remembers each night-watch request on a deferred or repeated offer',(
   yardRoomAction('next');const closed=p.mission.step===1&&!p.yardDeferred;`);
   for(const k of ['deferred','branch','signed','closed'])assert.ok(run(k),promise+' '+k);
  }
+});
+
+
+test('Onda’s relay exit, 9 km challenge and 800 m clearance govern the Serpent rendezvous',()=>{
+ const run=game(true);
+ run(`const saves=new Map();localStorage.getItem=key=>saves.get(key)||null;localStorage.setItem=(key,value)=>saves.set(key,value);
+ p=newPilot('classic');Object.assign(p,{system:'New Tokyo',port:null,chapter:7,mission:{source:'story',step:1,index:7,n:0,system:'New Tokyo',yardRevision:2}});
+ spawnLocal();enterFlight();const s=expeditionState(),r=s.serpentFlight,onda=yardShip('onda'),wing=yardShip('serpent1'),lead=yardShip('serpent0'),hole=yardPortal();
+ const initial=dist(lead.pos,serpentWatchPositions[0])===0&&yardObjective()===onda&&yardLane()===null;
+ const watch=lead.pos.slice();moveYardShip(lead,.2);const holdStation=dist(watch,lead.pos)===0;
+ updateSerpentFlight(s);r.heard.push('launch');updateSerpentFlight(s);const entry=yardLane();boardExpeditionLane(entry);
+ const separated=!!onda.pendingLane&&!lead.pendingLane&&r.coupled&&!!s.serpentCheckpoint;
+ exitExpeditionLane(entry);onda.pos=gridRing([serpentGateLine,7]).pos.slice();updateSerpentFlight(s);const gateHold=!r.ondaOut;
+ delete onda.pendingLane;updateSerpentFlight(s);const gateRelease=r.ondaOut&&r.calls.includes('detour')&&!r.diverted;
+ r.heard.push('detour');onda.pos=V.add(hole.pos,[9001,0,0]);updateSerpentFlight(s);const distant=r.diverted&&!r.met;
+ onda.pos=V.add(hole.pos,[8999,0,0]);updateSerpentFlight(s);moveYardShip(lead,.2);const joined=r.met&&r.calls.includes('serpentWatch')&&dist(lead.pos,watch)>0;
+ r.heard.push('serpentHole');onda.pos=V.add(hole.pos,[801,0,0]);updateSerpentFlight(s);const channel=r.holeMarked&&!r.atHole;
+ onda.pos=V.add(hole.pos,[799,0,0]);updateSerpentFlight(s);const near=r.atHole&&r.calls.includes('serpentClear');
+ r.heard.push('serpentClear');updateSerpentFlight(s);flight.pos=hole.pos.slice();
+ const wait=r.cleared&&!expeditionCrossing(hole)&&holdSerpentHole(s,hole)&&r.waiting;manualFlight();const cancel=!r.waiting;
+ for(const role of ['kade','serpent1'])yardShip(role).pos=onda.pos.slice();const open=expeditionCrossing(hole);
+ wing.health=247;wing.shield=27;yardCasualty(yardShip('serpent2'));finishExpeditionLeg();
+ p.system=p.mission.system='Honshu';spawnLocal(false,{e:{kind:'hole'},previous:'New Tokyo',axis:[0,0,1]});enterFlight();
+ const transfer=yardShip('serpent1').health===247&&yardShip('serpent1').shield===27&&!yardShip('serpent2');
+ `);
+ for(const k of ['initial','holdStation','separated','gateHold','gateRelease','distant','joined','channel','near','wait','cancel','open','transfer'])assert.ok(run(k),k);
 });

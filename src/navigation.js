@@ -376,6 +376,7 @@ function maneuver(kind,e=target(),keepCourse=false){
  if(p.mission?.expeditionState?.fieldDeparture?.waiting&&(kind!=='dock'||e!==krellPortal()))delete p.mission.expeditionState.fieldDeparture.waiting;
  const state=p.mission?.expeditionState,berthQueue=state?.hollowFlight||state?.verdantApproach||state?.azureFlight;
  if(berthQueue?.waiting&&(kind!=='dock'||e!==krellPort()))delete berthQueue.waiting;
+ if(state?.serpentFlight?.waiting&&(kind!=='dock'||e!==yardPortal()))delete state.serpentFlight.waiting;
  if(state?.coastGuide?.waiting&&(kind!=='dock'||e!==krellPortal()))delete state.coastGuide.waiting;
  if(p.mission?.expeditionState?.cedarFlight?.waiting&&(kind!=='dock'||e!==krellLane()))delete p.mission.expeditionState.cedarFlight.waiting;
  if(p.mission?.expeditionState?.driftBlockade?.waiting&&(kind!=='dock'||e!==krellPortal()))delete p.mission.expeditionState.driftBlockade.waiting;
@@ -399,6 +400,10 @@ function manualFlight(){
  if(p.mission?.expeditionState?.fieldDeparture)delete p.mission.expeditionState.fieldDeparture.waiting;
  const state=p.mission?.expeditionState,queue=state?.hollowFlight||state?.verdantApproach||state?.coastGuide||state?.azureFlight;
  if(queue)delete queue.waiting;
+ if(p.mission?.expeditionState?.serpentFlight){
+  if(transit?.lane&&transit.e.laneRoute===serpentGateLine){notify('Heartwater line coupled · manual flight at the gate relay');return}
+  delete p.mission.expeditionState.serpentFlight.waiting;
+ }
  if(p.mission?.expeditionState?.cedarFlight)delete p.mission.expeditionState.cedarFlight.waiting;
  if(p.mission?.expeditionState?.driftBlockade?.waiting)delete p.mission.expeditionState.driftBlockade.waiting;
  if(wagerIsRunning()&&wagerState().regrid)wagerState().regrid.manual=true;

@@ -754,7 +754,13 @@ At pilot rank 14, Kade invites Rook to the noodle counter below arrivals at **Sl
 
 ![Rook asking Onda about the workers on the scaffolding](https://infinite8looper.github.io/rook-meridian/previews/slate-night-shift.webp?capture=2fe73e811d406d22)
 
-Fly the lane with Onda, join three Serpent pilots, and take the unregistered hole to Heartwater. Scan the warning lamps or the watch clock, cover Sumi’s boarding party, and keep the transport alive on the way to **Brass Spire**. During the fight, **B** recovers escape pods within tractor range. Sumi remembers who came back.
+Fly the eight-relay Heartwater gate line with Onda and Kade. Onda calls the turn after his fighter clears the last relay. Kaoru is on watch with two other pilots. She challenges the formation 9 km from the old freight hole. Bring the wing to its mouth and listen for clearance before crossing to Heartwater. Surviving Serpents keep their hull and shield condition through the jump.
+
+| Heartwater gate line | Kaoru on the night-watch frequency |
+| --- | --- |
+| ![The Heartwater relay seen through the cockpit while Kade talks about her father](https://infinite8looper.github.io/rook-meridian/previews/serpent-gate-line.webp) | ![Kaoru’s fighter checking in with the Serpent wing](https://infinite8looper.github.io/rook-meridian/previews/serpent-night-wing.webp) |
+
+Scan the warning lamps or the watch clock, cover Sumi’s boarding party, and keep the transport alive on the way to **Brass Spire**. During the fight, **B** recovers escape pods within tractor range. Sumi remembers who came back.
 
 The boarding party crosses the gangway in a sealed pressure car. Watch the bridge retract into the shipyard before Glass Heron accelerates out from under the cranes.
 

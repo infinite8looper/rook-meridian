@@ -443,6 +443,28 @@ async function preparePreview(scene){
   ui.querySelector('[data-mode=dock]').click();
   const r=flight.sequence.berthRoute;approachFrame(r.brake+r.hold+r.arcTime+r.final.duration*(scene.progress??.27));
   paint=()=>approachFrame(0);
+ }else if(scene.kind==='serpentSortie'){
+  mission(7,'expedition','yardOutbound');p.mission.yardRevision=2;p.port='Shinagawa Station';
+  spawnLocal();stationPage('concourse');launch();while(mode==='approach')approachFrame(.2);
+  const state=expeditionState(),run=state.serpentFlight;let stage='',ready=false;
+  for(let i=0;i<4200;i++){
+   updateFlight(.05);
+   if(!transit){
+    const next=run.met?'wing':run.diverted?'meeting':run.pilotOut?'release':run.marked?'gate':'orders';
+    if(next!==stage){
+     stage=next;if(next==='gate')maneuver('dock',yardLane());else if(next==='meeting')maneuver('goto',yardObjective());
+     else if(next==='release'||next==='wing')manualFlight();
+    }
+   }
+   if(scene.shot==='gate'?transit?.lane&&dist(flight.pos,gridRing([serpentGateLine,3]).pos)<470:run.met&&radio?.flightOrder==='serpentRoster'){ready=true;break}
+  }
+  if(!ready)throw Error('The Serpent flight missed '+scene.shot);
+  if(scene.shot==='wing'){
+   const lead=yardShip('serpent0'),basis=V.basis(lead.yaw,lead.pitch,lead.roll);
+   flight.pos=mountToWorld([-16,7,-20],lead.pos,basis,1);
+   pointShip(V.unit(V.sub(lead.pos,flight.pos)));focusId=lead.id;flight.view='chase';
+  }else flight.view='cockpit';
+  showHUD();paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
  }else if(scene.kind==='hoshinPassage'){
   Object.assign(p,{system:'New Tokyo',port:null,chapter:7,rank:14,metHasumi:true,yardCalled:true,yardCourse:true,yardRoute:['Kyushu','New Tokyo'],yardLaneLegs:{}});
   spawnLocal(false,{e:{kind:'gate',portalIndex:0},previous:'Kyushu',axis:[0,0,1]});enterFlight();

@@ -23,6 +23,18 @@ const yardTalk={
  toast:['Kade','Finish the noodles. Once we launch, we’re flying with the Red Serpents in Jade space. I’d like a minute here before we do that.'],
  launch:['Onda','Rook, take point to the Heartwater gate lane. Our contact is still loading cargo. She has the governor’s ship for one more watch.'],
  route:['Kade','The manifest calls it Glass Heron. There are thirty-six bunks in the crew section. That’s a lot of people to ask to change sides in one night.'],
+ clerk:['Onda','They used to let me bring one of those manifests home to my boy. He liked the little stamps in all the different inks.'],
+ clerkAnswer:['Kade','My father would have stopped you at the door. We weren’t even meant to know which ships he worked on.'],
+ clerkBook:['Onda','They stopped letting me bring anything home the week they took the governor’s order. I should have asked why.'],
+ sideRoad:['Kade','I can see the registry lights at the gate. Where are the people Sumi sent us?'],
+ sideReply:['Onda','Out beyond the traffic lights. First one to spot us will be Kaoru. She worked that yard when I was still on the tram crew.'],
+ serpentWatch:['Kaoru Imai','Night shift calling the tram conductor. You passed my window with your work light off. Everything all right?'],
+ serpentAnswer:['Onda','All accounted for on my end. Did Sumi get word to the cabins?'],
+ serpentRoster:['Kaoru Imai','Two acknowledgments and one knock on a pipe. It’s how we tell our people from somebody reading a list. Three ships here.'],
+ serpentHole:['Onda','Take the old freight hole, Rook. Kaoru will keep the tail light on until the last one is through.'],
+ serpentKade:['Kade','I see all three. No running lights on the gate side. Last time I saw anyone fly that close was my father’s ferry crew.'],
+ serpentFormation:['Onda','That’s who taught half of us. Keep them on your near side.'],
+ serpentClear:['Onda','We’re at the mouth. Take us through, Rook. Sumi’s people are still on the clock.'],
  detour:['Onda','Leave the gate to the other traffic. If those clerks put our names in their books, the Heron will be empty before we get there. I have a hole for you.'],
  wing:['Sumi Hara','Quiet Landing night office. All three Serpent pilots checked in on the old company frequency. I have their coats hanging here like they’re still on shift.'],
  numbers:['Elias Rook','Three. I thought I was meeting a squadron.'],
@@ -209,7 +221,7 @@ function yardSector(){
  for(const [name,pos] of Object.entries(yardLayout[p.system]||{})){const e=laneRoutePort(name);if(e)e.pos=pos.slice()}
  const yard=p.system==='Honshu'&&laneRoutePort('Yukawa Shipyard');if(yard){yard.yardGantry=true;yard.scale=45;yard.r=6.15*yard.scale}
 }
-function yardLane(){const s=expeditionState();return s.leg==='yardOutbound'&&s.phase==='start'?escapeLane('Shinagawa Station → gate:Honshu',s.section):null}
+function yardLane(){const s=expeditionState();if(s.serpentFlight)return s.serpentFlight.marked&&!s.serpentFlight.pilotOut?gridRing([serpentGateLine,0]):null;return s.leg==='yardOutbound'&&s.phase==='start'?escapeLane('Shinagawa Station → gate:Honshu',s.section):null}
 function yardPortal(){const leg=expeditionLeg();return leg==='yardOutbound'?expeditionPortal('hole','Honshu'):leg==='yardConvoy'?expeditionPortal('hole','Chugoku'):null}
 function yardShip(role){return expeditionShip(role)}
 function yardPort(){return laneRoutePort('Kyoto Base')}
@@ -223,7 +235,7 @@ function yardActor(role,name,model,pos,hull,opts={}){
  const m=p.mission,enemy=!!opts.foe;if(m.yardLost?.includes(role))return;
  const prior=m.yardDeparture?.[role];
  if(role==='heron')opts={cargo:{Gold:22,Diamonds:9,'Consumer Goods':28},...opts};
- return expeditionActor(role,name,model,prior?.pos||pos,hull,enemy,{faction:enemy?'Kusari Naval Forces':'Blood Dragons',health:m.expeditionHull?.[role]??hull,...prior,...opts});
+ return expeditionActor(role,name,model,prior?.pos||pos,hull,enemy,{faction:enemy?'Kusari Naval Forces':'Blood Dragons',health:m.expeditionHull?.[role]??hull,...(expeditionLeg()==='yardRaid'&&m.serpentShields?.[role]!=null?{shield:m.serpentShields[role]}:{}),...prior,...opts});
 }
 function yardFighters(prefix,count,center){
  for(let i=0;i<count;i++)yardActor(prefix+i,'Jade Fleet '+(prefix==='pursuit'?'pursuit ':'yard escort ')+(i+1),i%3===0?12:11,V.add(center,[(i%3-1)*225,70+(i%2)*95,-160-i*53]),prefix==='pursuit'?195:155,{foe:true,passSlot:i,gunIndex:7});
@@ -232,6 +244,10 @@ function yardCrew(center,withWing){
  yardActor('onda','Lieutenant Onda',12,V.add(center,[90,42,110]),670);
  yardActor('kade','Nami Kade',6,V.add(center,[-80,30,-65]),690);
  const at=expeditionLeg()==='yardOutbound'?yardAssemblyPoint():center;
+ if(expeditionState().serpentFlight){
+  for(const [i,pos] of serpentWatchPositions.entries())yardActor('serpent'+i,i?'Serpent '+(i+1):'Kaoru Imai · Serpent One',11,pos.slice(),345,{passSlot:i});
+  return;
+ }
  if(withWing)for(let i=0;i<3;i++)yardActor('serpent'+i,'Serpent '+(i+1),11,V.add(at,[(i-1)*135,60,-150-i*35]),345,{passSlot:i});
 }
 function buildYardFlight(){
@@ -253,6 +269,7 @@ function buildYardFlight(){
 }
 function yardObjective(){
  const s=expeditionState(),phase=s.phase;
+ if(s.serpentFlight)return serpentObjective(s);
  if(phase==='open')return yardPortal();
  switch(s.leg){
  case 'yardOutbound':return phase==='start'?yardLane():phase==='assembly'?expeditionMark('Serpent assembly point',yardAssemblyPoint()):yardShip('onda');
@@ -270,6 +287,7 @@ function yardObjective(){
  }
 }
 function yardOrders(){
+ if(expeditionState().serpentFlight)return serpentOrders(expeditionState());
  const s=expeditionState(),orders={
   yardOutbound:{start:'Take the gate lane with Onda.',assembly:'Leave the gate and rendezvous with the Serpent pilots.',join:'Wait for the wing to check in.',open:'Take the unregistered Heartwater jump hole.'},
   yardRaid:{start:'Meet the yard scout at the listening post.',cover:'Cross the nebula to the gantry sightline.',approach:'Close on the yard through open space.',watch:p.yardPromise==='roll'?'Scan the night watch clock (O within 650 m).':'Signal the scaffold lamps (O within 650 m).',assault:'Destroy both yard batteries and cover the pressure tunnel.',board:'Protect the boarding team and clear the fighter escorts.',release:'Stand by as Glass Heron clears the cradle.'},
@@ -345,6 +363,7 @@ function leaveYardCradle(){
 }
 function updateYardFlight(dt){
  const s=expeditionState(),phase=s.phase,leg=s.leg;s.age+=dt;speakExpedition();
+ if(s.serpentFlight){updateSerpentFlight(s);return}
  const near=(point,range)=>dist(flight.pos,point)<range,heron=yardShip('heron');
  if(leg==='yardRaid'||leg==='yardConvoy')updateYardPods(dt,leg==='yardConvoy'&&heron&&dist(heron.pos,yardBerth())>2400);
  if(leg==='yardOutbound'){
@@ -381,6 +400,7 @@ function updateYardFlight(dt){
 }
 function moveYardShip(e,dt){
  const s=expeditionState(),role=e.expeditionRole;
+ if(s.serpentFlight&&moveSerpentPilot(e,s,dt))return true;
  if(e.yardBattery){const victim=yardShip('onda');if(victim)updateDefenseBattery(e,dist(e.pos,flight.pos)<dist(e.pos,victim.pos)?flight:victim,dt);return true}
  if(role==='heron'){
   if(s.leg==='yardRaid'){
@@ -402,6 +422,9 @@ function moveYardShip(e,dt){
 }
 function yardCasualty(e){
  const s=expeditionState(),m=p.mission,role=e.expeditionRole;
+ if(s.serpentCheckpoint&&(['onda','kade','serpent1'].includes(role)||role==='serpent0'&&!s.serpentFlight.heard.includes('serpentRoster'))){
+  retryExpeditionFlight('serpentCheckpoint');notify(e.name+' lost · night watch restored at Slate Landing');return true;
+ }
  if(role.startsWith('serpent')||role==='patrol'){(m.yardLost??=[]).push(role);s.lost.push(role);delete s.ships[role];selectExpedition();save();return true}
  const anchor=s.checkpoint||yardOrigin();world=world.filter(q=>!q.expeditionRole);bolts=[];transit=null;delete s.transit;
  s.ships={};s.age=0;const reset=s.phase==='intercept'?'pursuit':s.phase==='assault'?'battery':null;

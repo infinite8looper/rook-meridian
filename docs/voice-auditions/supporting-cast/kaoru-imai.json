@@ -1,0 +1,21 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 1654826853,
+  "record": {
+    "key": "Kaoru Imai\nNight shift calling the tram conductor. You passed my window with your work light off. Everything all right?",
+    "line": "Night shift calling the tram conductor. You passed my window with your work light off. Everything all right?",
+    "speaker": "Kaoru Imai",
+    "text": "Night shift calling the tram conductor. You passed my window with your work light off. Everything all right?",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Kaoru Imai",
+      "slot": 573034576,
+      "direction": "Woman in her late fifties, low clear register with a slight husk. Measured, matter-of-fact English over the radio. Let the warmth show when she recognizes an old coworker."
+    },
+    "audition_seed": 1654826853
+  }
+}

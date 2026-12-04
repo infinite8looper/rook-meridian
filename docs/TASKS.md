@@ -109,7 +109,7 @@
 ## Chapter Eight flight review
 
 - [x] Fly from Azure Coast through the Hoshin gate and both relay junctions to Slate Landing. Verify the uninhabited worlds, the city’s orbital ring, the night-watch responses after declining, and the Serpents’ changed standing on signing.
-- [ ] Rebuild Onda’s five opening calls, the west-to-east gate lane, his exit at its eighth relay, the three waiting Serpents and the 9 km and 800 m hole triggers. Compare radio timing, save recovery and the actual crossing.
+- [x] Rebuild Onda’s five opening calls, the eight-relay Heartwater gate line, his exit at its eighth relay, the three waiting Serpents and the 9 km and 800 m hole triggers. Compare radio timing, save recovery and the actual crossing.
 - [ ] Compare every part of the shipyard approach, boarding run, escape, border challenge and debrief against the complete original flight.
 - [ ] Survey the Hoshin cargo platforms, salvage opportunities, trade stocks and off-route patrols. Check the optional routes on a pilot’s return after the campaign.
 

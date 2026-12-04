@@ -92,6 +92,8 @@ export const scenes={
  'bellwether-pressure-lock':{kind:'approach',port:'Bellwether Mine',progress:.48},
  'bellwether-freight-launch':{kind:'bellBerth',freighter:true},
  'quill-convoy-rendezvous':{kind:'bellConvoy'},
+ 'serpent-gate-line':{kind:'serpentSortie',shot:'gate'},
+ 'serpent-night-wing':{kind:'serpentSortie',shot:'wing'},
  'hoshin-factory-flight':{kind:'hoshinPassage'},
  'slate-freight-concourse':{kind:'hoshinPassage',inspection:true},
  'vesper-ferry-lane':{kind:'azureFlight',shot:'giant'},
