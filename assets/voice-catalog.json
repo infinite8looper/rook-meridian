@@ -12035,6 +12035,157 @@
     }
   },
   {
+    "key": "Ward\nMore of them off the gate. Nobody turn around. The same white lights lead us back through the passage, if we can reach them.",
+    "line": "More of them off the gate. Nobody turn around. The same white lights lead us back through the passage, if we can reach them.",
+    "speaker": "Ward",
+    "text": "More of them off the gate. Nobody turn around. The same white lights lead us back through the passage, if we can reach them.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Kade\nThree cruisers at the mouth. There’s another ship above them. They knew which way we’d have to come.",
+    "line": "Three cruisers at the mouth. There’s another ship above them. They knew which way we’d have to come.",
+    "speaker": "Kade",
+    "text": "Three cruisers at the mouth. There’s another ship above them. They knew which way we’d have to come.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Directorate examiner\nFlight with the hospital passenger, stop your engines. Hand her over alive. Helmstead will take the small ships aboard and the rest of you may go.",
+    "line": "Flight with the hospital passenger, stop your engines. Hand her over alive. Helmstead will take the small ships aboard and the rest of you may go.",
+    "speaker": "Directorate examiner",
+    "text": "Flight with the hospital passenger, stop your engines. Hand her over alive. Helmstead will take the small ships aboard and the rest of you may go.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Directorate examiner",
+      "slot": 354727083,
+      "direction": "A middle-aged man with a light German accent and remarkably polite, deliberate English. Conversational pace, a smooth middle-register voice, quietly threatening."
+    }
+  },
+  {
+    "key": "Ward\nMadam President, that really is Helmstead calling. Is there anybody on that bridge we can still talk to?",
+    "line": "Madam President, that really is Helmstead calling. Is there anybody on that bridge we can still talk to?",
+    "speaker": "Ward",
+    "text": "Madam President, that really is Helmstead calling. Is there anybody on that bridge we can still talk to?",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "President Ivers\nI commissioned her. I can tell you the names on her bell. I don’t recognize the man using her radio. Keep flying.",
+    "line": "I commissioned her. I can tell you the names on her bell. I don’t recognize the man using her radio. Keep flying.",
+    "speaker": "President Ivers",
+    "text": "I commissioned her. I can tell you the names on her bell. I don’t recognize the man using her radio. Keep flying.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 0.96,
+      "id": "President Ivers",
+      "slot": 188496505,
+      "direction": "An adult female voice with a resonant low-middle register, polished American English, composed formal diction and steady authority."
+    }
+  },
+  {
+    "key": "Kade\nI’m pulling them off your port side. Come round the outside of the cruisers. Leave the middle open.",
+    "line": "I’m pulling them off your port side. Come round the outside of the cruisers. Leave the middle open.",
+    "speaker": "Kade",
+    "text": "I’m pulling them off your port side. Come round the outside of the cruisers. Leave the middle open.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Rook\nThere’s a shadow right between them. Ellis, I can see those little yellow windows in it. It’s our flight deck.",
+    "line": "There’s a shadow right between them. Ellis, I can see those little yellow windows in it. It’s our flight deck.",
+    "speaker": "Rook",
+    "text": "There’s a shadow right between them. Ellis, I can see those little yellow windows in it. It’s our flight deck.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Orrel\nIvers, this is Orrel on Night Ferry. You’re welcome aboard. Kade, stay above our gun line until my people show you a landing light.",
+    "line": "Ivers, this is Orrel on Night Ferry. You’re welcome aboard. Kade, stay above our gun line until my people show you a landing light.",
+    "speaker": "Orrel",
+    "text": "Ivers, this is Orrel on Night Ferry. You’re welcome aboard. Kade, stay above our gun line until my people show you a landing light.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
+    "key": "Kade\nThere’s my lamp. Elias, take the berth beside me. I’d like you with me when we tell them who came back.",
+    "line": "There’s my lamp. Elias, take the berth beside me. I’d like you with me when we tell them who came back.",
+    "speaker": "Kade",
+    "text": "There’s my lamp. Elias, take the berth beside me. I’d like you with me when we tell them who came back.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
     "key": "Kade\nI make three flights. There should be a cruiser light behind them. I keep looking back for it.",
     "line": "I make three flights. There should be a cruiser light behind them. I keep looking back for it.",
     "speaker": "Kade",
@@ -12097,6 +12248,171 @@
       "id": "Orrel",
       "slot": 76467126,
       "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
+    "key": "Ward\nDoctor, it’s her left shoulder. The sling’s under the coat. They made her do without it till we got the ward door open.",
+    "line": "Doctor, it’s her left shoulder. The sling’s under the coat. They made her do without it till we got the ward door open.",
+    "speaker": "Ward",
+    "text": "Doctor, it’s her left shoulder. The sling’s under the coat. They made her do without it till we got the ward door open.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "President Ivers\nMy aide once spent a morning working out which side of you a president should stand on. I wish he could see you fetching a chair.",
+    "line": "My aide once spent a morning working out which side of you a president should stand on. I wish he could see you fetching a chair.",
+    "speaker": "President Ivers",
+    "text": "My aide once spent a morning working out which side of you a president should stand on. I wish he could see you fetching a chair.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 0.96,
+      "id": "President Ivers",
+      "slot": 188496505,
+      "direction": "An adult female voice with a resonant low-middle register, polished American English, composed formal diction and steady authority."
+    }
+  },
+  {
+    "key": "Orrel\nHe’d have stood beside the wrong man. Rook took the latch off your door. Kade stayed there till you could stand up. I had a chair fetched.",
+    "line": "He’d have stood beside the wrong man. Rook took the latch off your door. Kade stayed there till you could stand up. I had a chair fetched.",
+    "speaker": "Orrel",
+    "text": "He’d have stood beside the wrong man. Rook took the latch off your door. Kade stayed there till you could stand up. I had a chair fetched.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
+    "key": "Orrel\nSignal the helm. Set our course for Juniper Beacon. Tell Quill I have brought him the prison records and somebody who can actually read the minister’s handwriting.",
+    "line": "Signal the helm. Set our course for Juniper Beacon. Tell Quill I have brought him the prison records and somebody who can actually read the minister’s handwriting.",
+    "speaker": "Orrel",
+    "text": "Signal the helm. Set our course for Juniper Beacon. Tell Quill I have brought him the prison records and somebody who can actually read the minister’s handwriting.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
+    "key": "Kade\nYou remember what I said back at Hearth? Once the report’s stamped, that’s what happened. I’ve spent my whole working life believing that.",
+    "line": "You remember what I said back at Hearth? Once the report’s stamped, that’s what happened. I’ve spent my whole working life believing that.",
+    "speaker": "Kade",
+    "text": "You remember what I said back at Hearth? Once the report’s stamped, that’s what happened. I’ve spent my whole working life believing that.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Rook\nI remember. I also remember you carrying a laundry ticket across four borders because you thought the report was wrong.",
+    "line": "I remember. I also remember you carrying a laundry ticket across four borders because you thought the report was wrong.",
+    "speaker": "Rook",
+    "text": "I remember. I also remember you carrying a laundry ticket across four borders because you thought the report was wrong.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "President Ivers\nElias, come here. In the ward I could feel your fingers on my wrist. For the first time that week somebody was taking my pulse to see whether I was alive. Thank you.",
+    "line": "Elias, come here. In the ward I could feel your fingers on my wrist. For the first time that week somebody was taking my pulse to see whether I was alive. Thank you.",
+    "speaker": "President Ivers",
+    "text": "Elias, come here. In the ward I could feel your fingers on my wrist. For the first time that week somebody was taking my pulse to see whether I was alive. Thank you.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 0.96,
+      "id": "President Ivers",
+      "slot": 188496505,
+      "direction": "An adult female voice with a resonant low-middle register, polished American English, composed formal diction and steady authority."
+    }
+  },
+  {
+    "key": "Orrel\nThree of these fleet orders went out under free signatures. The fourth came from somebody we know was already in the infirmary. How far does it go?",
+    "line": "Three of these fleet orders went out under free signatures. The fourth came from somebody we know was already in the infirmary. How far does it go?",
+    "speaker": "Orrel",
+    "text": "Three of these fleet orders went out under free signatures. The fourth came from somebody we know was already in the infirmary. How far does it go?",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
+    "key": "President Ivers\nEvery colony we can still reach. Some offices order the arrests. Some just send the fuel. We’ll have to speak to the people who drive the tankers as well as the ones who sign.",
+    "line": "Every colony we can still reach. Some offices order the arrests. Some just send the fuel. We’ll have to speak to the people who drive the tankers as well as the ones who sign.",
+    "speaker": "President Ivers",
+    "text": "Every colony we can still reach. Some offices order the arrests. Some just send the fuel. We’ll have to speak to the people who drive the tankers as well as the ones who sign.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 0.96,
+      "id": "President Ivers",
+      "slot": 188496505,
+      "direction": "An adult female voice with a resonant low-middle register, polished American English, composed formal diction and steady authority."
+    }
+  },
+  {
+    "key": "Ward\nI’ll take the originals down to Quill myself. And I’ll stop at the mess on the way. He and Senet have forgotten to come up for supper again.",
+    "line": "I’ll take the originals down to Quill myself. And I’ll stop at the mess on the way. He and Senet have forgotten to come up for supper again.",
+    "speaker": "Ward",
+    "text": "I’ll take the originals down to Quill myself. And I’ll stop at the mess on the way. He and Senet have forgotten to come up for supper again.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
     }
   },
   {

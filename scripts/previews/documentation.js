@@ -65,6 +65,23 @@ function documentationPreview(scene,pointShip){
    const axes=V.basis(leader.yaw,leader.pitch),eye=mountToWorld([95,29,-220],leader.pos,axes,1);
    look(leader,V.sub(eye,leader.pos));flight.speed=0;flight.view='cockpit';return frame;
   }
+  if(scene.leg==='rescueHome'){
+   p.zone21Survey=p.hearthSurvey=p.vigilSurvey=1;p.iversAboard=p.striderFell=true;p.wardRecorder='Kade';p.downriverBoats={escaped:[2,0],lost:[1]};
+   p.mission.ferryOrigin='Texas';p.mission.prisonWing={kade:{health:860},ward:{health:810},selvedge0:{},cruiserEscort0:{}};
+   p.ship=U.ships.findIndex(hull=>hull.registry==='Anubis');p.hull=maxHull();p.shield=maxShield();p.bats=p.bots=10;
+   spawnLocal();enterFlight();AudioDeck.setVoice(false);const s=expeditionState(),r=s.prisonReturn;
+   flight.pos=V.add(slateSurveyPoint(...recoveryMouthFix),[4500,100,0]);flight.vel=[0,0,0];
+   for(let i=0;i<2200;i++){
+    updateFlight(.05);
+    if(s.phase==='challenge'){
+     flight.throttle=1;keys.add('KeyD');if(i%240<130)keys.add('ArrowRight');else keys.delete('ArrowRight');
+    }else{keys.delete('KeyD');keys.delete('ArrowRight')}
+    if(p.shield<maxShield()*.5&&p.bats)useSupply('bat');if(p.hull<maxHull()*.65&&p.bots)useSupply('bot');
+    if(mode==='dead')throw Error('Recovery camera ship lost');
+    if(s.phase==='reveal'&&r.clock-r.revealAt>=7.8&&rescueCameraActive())return frame;
+   }
+   throw Error('Night Ferry did not decloak');
+  }
   if(scene.leg==='rescueEscape'){
    p.prisonSurvey=1;p.port='Prison Station Mitchell';p.iversAboard=true;
    p.ship=U.ships.findIndex(hull=>hull.registry==='Anubis');p.hull=maxHull();p.shield=maxShield();p.bats=10;p.bots=10;

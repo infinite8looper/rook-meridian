@@ -13,7 +13,7 @@
 - [x] Survey the 20.27 km prison transit, six open shipyard cradles, two fog clearings and 32 lights. Fly from the collector to Kade’s prison landing in both browser renderers. Verify that injured and lost escorts and their spent ammunition carry across the gate.
 - [x] Restore the confrontation in the infirmary, the second attack, and the separate outbound flight recorder. Fly both renderers through the prison patrol and five-ship interception with the surviving convoy.
 - [x] Restore Downriver’s fire, distress calls and loss, Ward’s evacuation tally, the captain’s farewell, physical ram and gate clearance. Verify damage thresholds, the timer route, two renderer flights, save restores and lost boats.
-- [ ] Rebuild the pursuit on the Meridian side, the arrival and carrier gunfire, the debrief and the Chapter Eleven settlement.
+- [x] Rebuild the Meridian pursuit, three cruisers and dreadnought, Night Ferry’s reveal and physical battery hits, the 18-part debrief and the 10,000-credit landing. Verify the near-gate loss recorder and that a debrief reload cannot pay twice.
 - [ ] Measure the software cockpit on a physical phone and a hardware browser. The headless compositor still shows pauses during cold asset loads.
 
 ## Eisenmark orbital approaches

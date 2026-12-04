@@ -140,6 +140,7 @@ export const scenes={
  'frostline-roster':room(10,'rescue','roster','crew'),
  'frostline-ward':room(10,'rescue','ward','habit'),
  'prison-shutter':room(10,'rescue','ward','wardHesitate'),
+ 'night-ferry-introduction':room(10,'rescue','report','homeAdmiral'),
  'golden-anchor-descent':{kind:'goldenGround',room:'canyon',cue:'beacon'},
  'golden-anchor-briefing':{kind:'goldenGround',room:'pad',cue:'rackRelease',briefing:true},
  'golden-anchor-collar':{kind:'goldenEscape'},

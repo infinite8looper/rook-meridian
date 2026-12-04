@@ -8348,3 +8348,32 @@ test('the Frostline blockade preserves a damaged cruiser, replacement patrol and
  assert.equal(run("s.phase==='open'&&p.striderFell&&p.mission.rescueTenderLost&&closeDistance<=1000&&closeDistance>900&&r.fuseAt-r.closeAt>=1&&r.clock-r.fuseAt>=21"),true);
  assert.equal(run("['tender','strider','block0','block1','boat1'].every(role=>s.lost.includes(role)&&!expeditionShip(role))&&s.evacuated.length===2&&r.heard.includes('boatsTwo')&&r.heard.includes('gatePassage')&&r.heard.indexOf('goodbye')<r.heard.indexOf('gap')"),true);
 });
+
+test('the Meridian recovery saves the surviving escort at the gate and pays the president’s landing once',()=>{
+ const run=game(true);run(`mountViewer=()=>{};const slots=new Map();localStorage.setItem=(k,v)=>slots.set(k,v);localStorage.getItem=k=>slots.get(k)||null;
+ p=newPilot('classic');Object.assign(p,{chapter:10,system:'New York',port:null,zone21Survey:1,prisonSurvey:1,hearthSurvey:1,vigilSurvey:1,iversAboard:true,striderFell:true,wardRecorder:'Kade',downriverBoats:{escaped:[0,2],lost:[1]}});
+ const wing={kade:{health:770},ward:{health:710},cruiserEscort0:{health:137},selvedge0:{missileStock:1}};
+ p.mission={source:'story',index:10,step:9,system:p.system,rescueRevision:1,prisonWing:wing,ferryOrigin:'Texas'};
+ spawnLocal();enterFlight();flight.pos=V.add(rescueGate().pos,[0,225,150]);updateRescueFlight(.05);
+ let s=expeditionState(),r=s.prisonReturn;const entry=flight.pos.slice(),bank=p.credits;
+ const tick=(dt=.2)=>{updateRadio(dt);updateRescueFlight(dt);};
+ const mouth=slateSurveyPoint(...recoveryMouthFix);
+ p.missiles=0;mode='dead';respawn();s=expeditionState();r=s.prisonReturn;`);
+ assert.equal(run("!!s.homeCheckpoint&&dist(flight.pos,entry)<.01&&p.downriverBoats.lost[0]===1&&expeditionShip('cruiserEscort0').health===137&&!expeditionShip('cruiserEscort1')&&expeditionShip('selvedge0').missileStock===1&&expeditionShips().filter(e=>e.recoveryCapital).length===4&&expeditionShips().filter(e=>e.recoveryPursuit).length===6"),true);
+ run("for(let i=0;i<120;i++)tick();flight.pos=V.add(mouth,[5001,0,0]);tick();");
+ assert.equal(run("s.phase==='pursuit'&&!laneRoutePort(ferryName)"),true);
+ run("flight.pos=V.add(mouth,[4999,0,0]);flight.cruise=true;flight.charge=1;tick();");
+ assert.equal(run("s.phase==='challenge'&&!flight.cruise&&flight.throttle===0&&r.mouthAt!=null&&!!expeditionShip('mouthScreen3')"),true);
+ run("while(r.clock-r.mouthAt<29.6)tick();save();startPilot('classic');s=expeditionState();r=s.prisonReturn;");
+ assert.equal(run("r.revealAt==null&&!laneRoutePort(ferryName)&&!!expeditionShip('mouthChoir3')"),true);
+ run("tick(.6);const port=laneRoutePort(ferryName);");
+ assert.equal(run("s.phase==='reveal'&&dist(port.pos,slateSurveyPoint(64810,235,18400))<.01&&rescueCameraActive()"),true);
+ run(`const victim=expeditionShip('recoveryCruiser0'),wrong={source:expeditionShip('kade').id,pos:victim.pos},right={source:port.id,pos:victim.pos};carrierHullStrike(victim,right);
+ tick(2.2);carrierHullStrike(victim,wrong);const waiting=!r.breaches;carrierHullStrike(victim,right);
+ save();startPilot('classic');s=expeditionState();r=s.prisonReturn;tick(3.1);for(let i=0;i<500&&s.phase!=='berth';i++)tick();`);
+ assert.equal(run("waiting&&!expeditionShip('recoveryCruiser0')&&!!expeditionShip('recoveryCruiser1')&&s.phase==='berth'&&r.heard.includes('carrierBerth')"),true);
+ run("const carrier=laneRoutePort(ferryName);flight.pos=berthFrame(carrier).exit;dockAt(carrier);save();startPilot('classic');");
+ assert.equal(run("presidentialRoom()==='report'&&rescueLines('report').length===18&&p.credits===bank+10000&&p.mission.balancePaid===10000&&p.wardRecorder==='Kade'"),true);
+ run("showPresidentialRoom();for(let i=0;i<18;i++)presidentialAction('next');");
+ assert.equal(run("!p.mission&&p.credits===bank+10000&&!p.iversAboard&&p.wardRecorder==='Vigil'&&p.rank>=19"),true);
+});

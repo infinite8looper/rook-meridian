@@ -35,6 +35,7 @@ globalThis.SIRIUS_ART={
   "art/amber-print-room.webp": "assets/art/amber-print-room.webp",
   "art/badlands-roster.webp": "assets/art/badlands-roster.webp",
   "art/prison-rescue.webp": "assets/art/prison-rescue.webp",
+  "art/night-ferry-introduction.webp": "assets/art/night-ferry-introduction.webp",
   "art/night-ferry-letter.webp": "assets/art/night-ferry-letter.webp",
   "art/prison-shutter.webp": "assets/art/prison-shutter.webp",
   "art/prison-ward.webp": "assets/art/prison-ward.webp",
