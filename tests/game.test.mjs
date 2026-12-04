@@ -129,7 +129,7 @@ test('the launch soundtrack can play during projector ignition before the flight
 for(const campaign of ['classic','register'])test(campaign+' campaign completes every objective through runtime handlers',()=>{const run=game();
  // This walkthrough fast-forwards world and dialogue handlers without flying or
  // servicing the pilot. Separate flight tests exercise incoming fire and death.
- run(`mountViewer=()=>{};takeHit=()=>{};p=newPilot('${campaign}');let completedSteps=0,expectedRewards=0;stationPage=tab=>{mode='station';lastPortTab=tab};
+ run(`mountViewer=()=>{};takeHit=()=>{};p=newPilot('${campaign}');let completedSteps=0,expectedRewards=0;stationPage=tab=>{mode='station';lastPortTab=tab;if(tab==='market'&&p.evacBookmark==='counter')showEvacuationRoom()};
 for(let chapter=0;chapter<allStory().length;chapter++){
  if(p.slot==='classic'&&currentStoryWork()?.target!=null){p.credits+=Math.max(0,p.storyWork.target-pilotWorth());pilotRank()}
  const definition=allStory()[chapter];expectedRewards+=definition.reward;p.system=p.slot==='classic'&&chapter===1?'New York':p.slot==='classic'&&chapter===10?rescueOriginSystem():definition.system;p.port=null;p.loc=null;spawnLocal();enterFlight();if(p.slot==='classic'&&chapter===1)p.port='Manhattan';if(p.slot==='classic'&&chapter===4)p.port='Cambridge';if(p.slot==='classic'&&chapter===5)p.port='Battleship Wager';if(p.slot==='classic'&&chapter===6){p.port='Leeds';startMission('story',chapter);krellRoomAction('next');krellRoomAction('next');krellRoomAction('sign')}else if(p.slot==='classic'&&chapter===7){p.port='Shinagawa Station';showYardRoom();while(!p.mission){const key=yardLines('offer')[p.yardBookmark||0];yardRoomAction(({choice:'warn',offer:'sign'})[key]||'next')}}else{if(p.slot==='classic'&&chapter===12){p.port='Toledo';showEvacuationRoom();while(!p.mission)evacuationAction(evacuationLine('offer')==='hull'?'sign':'next')}else if(p.slot==='classic'&&chapter===11){p.port=ferryName;showLairRoom();while(!p.mission)lairAction(lairLine('offer')==='offer'?'sign':'next')}else if(p.slot==='classic'&&chapter===10){p.port=ferryName;showPresidentialRoom();while(!p.mission)presidentialAction(rescueLine('brief')==='offer'?'sign':'next')}else if(p.slot==='classic'&&chapter===9){p.port='Kyoto Base';showKesselRoom();while(!p.mission)kesselRoomAction(kesselCurrent('map')==='offer'?'sign':'next')}else if(p.slot==='classic'&&chapter===8){p.system='Chugoku';spawnLocal();p.port='Kyoto Base';showArchRoom();while(!p.mission){const key=archLines('map')[p.archBookmark||0];archRoomAction(key==='offer'?'sign':'next')}}else startMission('story',chapter)}if(p.slot==='classic'&&chapter===2){arrive('New York');dockAt(laneRoutePort('Manhattan'))}if(p.slot==='classic'&&chapter===3)dockAt(laneRoutePort('Manhattan'));
@@ -209,7 +209,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    if(!ashbyAtHearth())completedSteps++;
    continue;
   }if(wardOnPad()&&!p.wardReply)answerWard('crew');launch(lastPortTab==='borderBrief');continue}
-  if(!obj()&&(expeditionLeg()==='rescueDeparture'&&expeditionState().vigilDeparture||
+  if(!obj()&&(expeditionLeg()==='sphereBarrier'&&expeditionState().outerFlight||expeditionLeg()==='rescueDeparture'&&expeditionState().vigilDeparture||
    ['yards','field','ice'].includes(expeditionLeg())&&(expeditionState().departure||expeditionState().glassContact||expeditionState().escapeCollar))){
    for(let t=0;t<900&&!obj();t++)updateFlight(.1);
   }
@@ -331,7 +331,8 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    }
   else if(stage.sphere){
    for(let i=0;i<800&&step()===stage;i++){
-    const goal=sphereObjective(),from=flight.pos.slice();flight.pos=goal.spherePart==='sphereGenerator'?V.add(goal.pos,[0,0,-210]):goal.pos.slice();
+    const s=expeditionState();if(s.outerFlight)for(const e of expeditionShips())moveOuterActor(e,s,1);
+    const goal=sphereObjective(),from=flight.pos.slice();if(!goal){updateSphereFlight(1);updateRadio(1);continue}flight.pos=goal.spherePart==='outerSphereGenerator'?V.add(goal.pos,[0,240,0]):goal.spherePart==='sphereGenerator'?V.add(goal.pos,[0,0,-210]):goal.pos.slice();
     if(expeditionState().phase==='cross')sweepSphereFlight(from);
     if(goal.spherePart&&goal.expeditionFoe)hurt(goal,1e5);
     updateSphereFlight(1);updateRadio(1);
@@ -340,7 +341,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
   }
   else if(stage.evac){
    for(let i=0;i<700&&step()===stage;i++){
-    const s=expeditionState(),goal=evacuationObjective();if(!goal)throw Error('Missing evacuation objective '+s.phase);
+    const s=expeditionState();if(s.ridgeFlight)for(const q of expeditionShips())moveRidgeShip(q,s,.5);if(s.gateSortie)for(const q of expeditionShips())moveSortieShip(q,s,.5);const goal=evacuationObjective();if(!goal)throw Error('Missing evacuation objective '+s.phase);
     flight.pos=goal.pos.slice();if(expeditionCrossing(goal)){interact(goal);while(transit)updateTransit(.2);continue}
     if(goal===evacBerth()){dockAt(goal);continue}
     if(goal.expeditionFoe&&s.phase!=='reinforcement')hurt(goal,1e5);
@@ -4572,7 +4573,103 @@ test('a large mesh remains visible when its origin passes behind the camera',()=
  assert.equal(run('r.faces.length'),1);assert.equal(run('r.faces[0].pos[2]'),-10);
 });
 
+test('Juniper’s requisition preserves the evidence, dealer reoffer and clearance across reloads',()=>{
+ for(const reading of ['print','tape']){
+  const run=game(true);run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+   p=newPilot('classic');Object.assign(p,{chapter:12,system:'Omicron Minor',port:'Toledo',lairReading:'${reading}',folioAwake:true,juniperSurvey:1});
+   mountViewer=()=>{};spawnLocal();stationPage('evac');
+   const advance=key=>{for(let i=0;i<30&&evacuationLine('offer')!==key;i++)evacuationAction('next')};
+   evacuationAction('next');`);
+  assert.equal(run("evacuationLine('offer')"),reading==='print'?'benchPhoto':'benchTape');
+  run("advance('counter');save();startPilot('classic');stationPage('market')");
+  assert.ok(run("lastPortTab==='evac'&&evacuationLine('offer')==='counter'&&storyBackdrop==='juniper-requisition'"));
+  run("advance('hull');evacuationAction('later');");
+  assert.ok(run("lastPortTab==='ships'&&!p.mission&&U.ships[counter.selected.ship].registry==='Anubis'&&dealerStock('ship').some(i=>U.ships[i].registry==='Anubis'&&hullListPrice(i)===1100)"));
+  run("startPilot('classic');launch();");
+  assert.ok(run("mode==='station'&&evacuationLine('offer')==='secondLook'"));
+  run("advance('hull');evacuationAction('sign');advance('docket');evacuationAction('next');startPilot('classic');stationPage('evac')");
+  assert.ok(run("evacuationLine('offer')==='padWind'&&storyBackdrop==='juniper-runway'&&['The Order','Liberty Navy','Liberty Security Force'].every(f=>factionStanding(f)===60)"));
+  run("advance('launch');evacuationAction('next');");
+  assert.ok(run("p.mission.step===1&&!p.evacDeferred&&expeditionLeg()==='juniperDefense'"));
+ }
+});
 const startEvacuationLeg=idx=>`p=newPilot('classic');Object.assign(p,{chapter:12,rank:20,system:'Omicron Minor',port:null,folioAwake:true,cellCustody:'Rook',mission:{source:'story',index:12,step:${idx},n:0,system:'Omicron Minor',evacRevision:1}});stationFerry(p.system);spawnLocal();enterFlight();`;
+test('Juniper survey lighter joins the relief pair, takes the stern bay and restores its approach',()=>{
+ const run=game(true);run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+  p=newPilot('classic');Object.assign(p,{chapter:12,rank:20,system:'Omicron Minor',port:null,juniperSurvey:1,juniperFerryChart:1,
+   mission:{source:'story',index:12,step:3,n:0,system:'Omicron Minor',liftChart:1,evacRevision:1}});
+  stationFerry(p.system);spawnLocal();enterFlight();let s=expeditionState(),r=s.liftRun,lighter=expeditionShip('lighter'),ferry=laneRoutePort(ferryName);
+  const refresh=()=>{startPilot('classic');s=expeditionState();r=s.liftRun;lighter=expeditionShip('lighter');ferry=laneRoutePort(ferryName)};
+  const advance=dt=>{worldClock+=dt;moveLiftShip(lighter,s,dt);updateEvacuationFlight(dt);updateRadio(dt)};
+  flight.pos=V.add(lighter.pos,[301,0,0]);updateEvacuationFlight(.1);`);
+ assert.ok(run("lighter.model===Models.shipIndex('Armored Transport')&&expeditionShip('escort6-0').model===Models.shipIndex('Anubis')&&!sensorVisible(expeditionShip('raid1-1'))&&s.phase==='start'&&expeditionHostiles().length===10&&expeditionShips().filter(e=>e.liftWing!=null).length===14&&holdEvacuation(ferry)"));
+ run("flight.pos=V.add(lighter.pos,[299,0,0]);updateEvacuationFlight(.1);const slate=expeditionShip('escort6-0'),kade=expeditionShip('kade');kade.pos=V.add(slate.pos,[1499,0,0]);lighter.health=400;updateEvacuationFlight(.1);");
+ assert.ok(run("s.phase==='run'&&r.relief&&lighter.health===.75*lighter.maxHealth&&r.calls.includes('pikaCount')&&dist(ferry.pos,juniperFix(25289,0,-20155))<.1"));
+ run("let t=0,middle=false,bay=false;for(;t<600&&!s.lightDocked;t+=.2){flight.pos=V.add(lighter.pos,[50,55,-95]);advance(.2);if(!middle&&t>16||!bay&&lighter.npcPort?.phase==='approach'){if(t>16&&!middle)middle=true;else bay=true;const pos=lighter.pos.slice(),open=shutterOpening(ferry),speed=lighter.cruise;save();worldClock+=30;refresh();if(!lighter||dist(pos,lighter.pos)>.01||Math.abs(open-shutterOpening(ferry))>.001||!!lighter.cruise!==!!speed)throw Error('Lost transport or shutter state')}}");
+ assert.ok(run("s.phase==='berth'&&s.lightDocked&&middle&&bay&&r.arrival"),run("JSON.stringify({t,phase:s.phase,arr:r.arrival,pos:lighter?.pos,at:ferry.pos,frame:navigationPoint(ferry),visit:lighter?.npcPort?.phase,bay})"));
+ run("respawn();s=expeditionState();r=s.liftRun;");assert.ok(run("s.phase==='run'&&r.arrival&&!s.lightDocked&&!s.liftCheckpoint.mission.expeditionState.liftCheckpoint"));
+});
+test('the gate sortie carries four pairs to a masked capital and grants passage with fighters still alive',()=>{
+ const run=game(true);run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+  p=newPilot('classic');Object.assign(p,{chapter:12,rank:20,system:'Omicron Minor',port:null,juniperSurvey:1,juniperFerryChart:1,
+  mission:{source:'story',index:12,step:5,n:0,system:'Omicron Minor',sortieChart:1,evacRevision:1}});stationFerry(p.system);spawnLocal();enterFlight();
+  let s=expeditionState(),r=s.gateSortie,gate=evacGate();const leader=expeditionShip('orrel'),at=d=>{flight.pos=V.add(gate.pos,[0,0,d])};
+  flight.pos=V.add(leader.pos,[321,0,0]);updateEvacuationFlight(.1);`);
+ assert.ok(run("s.phase==='start'&&expeditionShips().length===12&&gate.choirGate"));
+ run("flight.pos=V.add(leader.pos,[319,0,0]);updateEvacuationFlight(.1);updateEvacuationFlight(15);const after15=r.calls.concat(r.heard);updateEvacuationFlight(10);at(6501);updateEvacuationFlight(.1);");
+ assert.ok(run("s.phase==='approach'&&after15.includes('gateBearing')&&!after15.includes('gateStake')&&r.calls.includes('gateStake')&&!expeditionShip('gateCapital')"));
+ run("at(6499);updateEvacuationFlight(.1);let cap=expeditionShip('gateCapital');hurt(cap,1e5);");
+ assert.ok(run("!sensorVisible(cap)&&cap.health===cap.maxHealth&&expeditionHostiles().length===1&&!expeditionCrossing(gate)"));
+ run("at(2499);updateEvacuationFlight(.1);updateEvacuationFlight(2.2);moveSortieShip(cap,s,.1);hurt(cap,1250,1250);const hp=cap.health;save();startPilot('classic');s=expeditionState();r=s.gateSortie;gate=evacGate();cap=expeditionShip('gateCapital');");
+ assert.ok(run("r.marked&&sortieObjective(s)===cap&&s.phase==='guard'&&cap.health===hp&&expeditionHostiles().length===7"));
+ run("hurt(cap,1e5);updateEvacuationFlight(.05);");
+ assert.ok(run("expeditionCrossing(gate)&&s.phase==='open'&&expeditionHostiles().length===6"));
+ run("const b=V.basis(gate.yaw,gate.pitch,gate.roll),surface=mountToWorld([0,1.40,0],gate.pos,b,gate.scale),ray=k=>V.sub(k,V.mul(b[2],500));");
+ assert.ok(run("!transitFrameContact(gate,ray(gate.pos),b[2],1000)&&!!transitFrameContact(gate,ray(surface),b[2],1000)"));
+ run("observeContact(gate,'Pilot scan');respawn();");assert.ok(run("expeditionState().phase==='start'&&!expeditionShip('gateCapital')"));
+});
+test('nine separate armored transport turrets sit on the hull and track an attacking fighter',()=>{
+ const run=game();run(`p=newPilot('classic');Object.assign(p,{system:'Omicron Minor',port:null,chapter:12,juniperSurvey:1,juniperFerryChart:1,
+  mission:{source:'story',index:12,step:3,system:'Omicron Minor',n:0,liftChart:1,evacRevision:1}});stationFerry(p.system);spawnLocal();enterFlight();
+  const lighter=expeditionShip('lighter'),mounts=npcWeaponMounts(lighter),b=V.basis(lighter.yaw,lighter.pitch,lighter.roll);
+  const seats=mounts.map(m=>npcSocket(lighter,m,b).anchor);const targetShip=expeditionShip('raid2-1');targetShip.pos=V.add(lighter.pos,[20,220,190]);
+  const dir=V.unit(V.sub(targetShip.pos,lighter.pos));for(let i=0;i<80;i++){advanceNpcWeapons(lighter,.05);updateNpcEquipment(lighter,dir,.05,targetShip);fireNpcGuns(lighter,dir,targetShip,true,targetShip.pos,.05)}`);
+ assert.ok(run("mounts.length===9&&mounts.every(m=>m.turret&&U.guns[m.index].tier===3)&&seats.every((a,i)=>seats.every((b,j)=>i===j||dist(a,b)>.3))"));
+ assert.ok(run("Object.keys(lighter.mountAim).length===9&&bolts.some(b=>b.source===lighter.id&&b.mount.startsWith('t'))"));
+});
+test('Juniper orbital wings replace their own losses until the recall and restore the flagship attack',()=>{
+ const run=game(true);run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+  p=newPilot('classic');Object.assign(p,{chapter:12,system:'Omicron Minor',port:null,juniperSurvey:1,
+   mission:{source:'story',index:12,step:1,n:0,system:'Omicron Minor',orbitChart:1,evacRevision:1}});
+  spawnLocal();enterFlight();const advance=n=>{for(let i=0;i<n;i++){const s=expeditionState();for(const e of expeditionShips())moveRidgeShip(e,s,.5);updateEvacuationFlight(.5);updateRadio(.5)}};
+  let s=expeditionState(),r=s.ridgeFlight;const patrol=g=>expeditionShips().filter(q=>q.ridgePatrol===g);
+  const h=surveyFormation(ridgeAttacks[0],ridgeHeading,juniperFix);const first=patrol(0)[0];
+  if(dist(first.pos,h.position([-25,0,0]))>.001)throw Error('Incorrect launch formation');
+  advance(8);for(const e of patrol(0))hurt(e,1e5);advance(1);`);
+ assert.ok(run("expeditionHostiles().length===12&&r.waves.join(',')==='1,0,0,0'&&patrol(0).every(e=>e.cloak>.98)"));
+ run("advance(4);const hurtShip=patrol(1)[0];hurt(hurtShip,50);const hp=hurtShip.health;save();startPilot('classic');s=expeditionState();r=s.ridgeFlight;");
+ assert.ok(run("patrol(1)[0].health===hp&&r.waves[0]===1&&!!s.ridgeCheckpoint"));
+ run("advance(135);const cap=expeditionShip('flagship'),ward=expeditionShip('ward');ward.pos=V.add(cap.pos,[0,100,100]);advance(2);hurt(cap,1e5,1e5,'kinetic',false);");
+ assert.ok(run("r.heavyAt>=r.leadAt+15&&r.underGuns&&cap.health===cap.maxHealth*.9"));
+ run("hurt(cap,cap.maxHealth*.5,1e5);advance(1);const before=cap.health;hurt(cap,1e5,1e5,'kinetic',false);");
+ assert.ok(run("cap.health===before&&[...r.calls,...r.heard].includes('wound')"));
+ run("hurt(cap,1e5);advance(1);const second=expeditionShip('secondHeavy');save();startPilot('classic');s=expeditionState();r=s.ridgeFlight;advance(78);");
+ assert.ok(run("s.phase==='reinforcement'&&!!expeditionShip('secondHeavy')"));
+ run("advance(3);const waves=r.waves.slice();for(const e of patrol(0))hurt(e,1e5);advance(5);flight.pos=laneRoutePort('Toledo').landingRing.slice();advance(1)");
+ assert.ok(run("s.phase==='berth'&&waves.join()===r.waves.join()&&r.calls.concat(r.heard).includes('ridgeFirst')"));
+ run("respawn();");assert.ok(run("expeditionState().phase==='start'&&expeditionState().ridgeFlight.waves.every(n=>!n)"));
+});
+test('the Choir ship keeps its hull material and gun clipping plane from first light to full reveal',()=>{
+ const run=game();run(`const q={kind:'enemy',expeditionRole:'flagship',evacHeavy:true,model:39,pos:[21,7,40],vel:[0,0,0],scale:44,yaw:.72,pitch:.2,roll:-.12,health:3900,maxHealth:3900,cloak:.55};
+  const b=V.basis(q.yaw,q.pitch,q.roll),calls=[],rr={mesh:(...args)=>calls.push(args),beam(){},glow(){}};
+  drawChoirLaunchVessel(q,rr,b,5);const half=calls.splice(0);q.cloak=0;drawChoirLaunchVessel(q,rr,b,5);const solid=calls.splice(0);
+  const small={...q,gunboat:true};drawChoirLaunchVessel(small,rr,b,5);const patrol=calls.splice(0);
+  q.health=1900;q.gunIndex=6;q.fire=0;q.batteryReload=[0,0];q.batteries=[b[2],b[2]];
+  updateDefenseBattery(q,{pos:V.add(q.pos,V.mul(b[2],480)),vel:[0,0,0]},1);`);
+ assert.ok(run("half.length===5&&solid.length===5&&half[0][1]===solid[0][1]&&half.every((a,i)=>a[5]===solid[i][5]&&a[7]===solid[i][7])"));
+ assert.ok(run("half.slice(1).every(a=>a[9].axis===b[2]&&a[9].cut===half[0][9])&&solid.every(a=>a[9]==null)"));
+ assert.ok(run("patrol[0][1]===vesselHullMesh(small)&&patrol[0][1]!==solid[0][1]&&q.batteryReload[0]===0&&q.batteryReload[1]>0"));
+});
 test('Night Ferry gun bearings sit on the hull and a fighter fits below its engines',()=>{
  const run=game();
  run(`const ferry={kind:'station',name:ferryName,carrier:true,model:37,pos:[92,-24,108],scale:43,yaw:.7,pitch:-.18,roll:.23};
@@ -4639,6 +4736,32 @@ test('prototype finale saves preserve the escorted distance, hull damage and rem
 });
 
 const spherePilot=idx=>`p=newPilot('classic');Object.assign(p,{chapter:12,system:'Omicron Major',port:null,folioMounted:true,cellCustody:'Rook',mission:{source:'story',index:12,step:${idx},n:0,system:'Omicron Major',evacRevision:1,sphereRevision:1}});spawnLocal();enterFlight();`;
+test('the gate escort reaches the ochre moon before four squadrons break over the closed airlock',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:12,system:'Omicron Major',port:null,folioMounted:true,mission:{source:'story',index:12,step:6,n:0,system:'Omicron Major',evacRevision:1,sphereRevision:1,sphereWing:{orrel:{health:912},kade:{health:812},ward:{health:720},otto:{health:740},'sortie2-1':{health:210,missileStock:1}}}});
+ const saved=new Map();localStorage.setItem=(k,v)=>saved.set(k,v);localStorage.getItem=k=>saved.get(k)||null;spawnLocal();enterFlight();updateSphereFlight(.1);
+ const outerShot=(x,z)=>projectileImpact({who:'player'},[x,600,z],[x,-600,z])?.entity.spherePart;`);
+ assert.equal(run('outerSphereActive()&&!sphereObjective()&&!world.some(e=>e.spherePart==="sphereCity")'),true);
+ assert.equal(run("expeditionShip('sortie2-1').health===210&&!expeditionShip('sortie2-0')&&expeditionShip('sortie2-1').missileStock===1"),true);
+ assert.equal(run('outerShot(0,0)'),'outerDome');assert.equal(run('outerShot(760,550)'),'sphereShell');
+ run('flight.pos=[0,-600,0];sweepSphereFlight([0,600,0])');assert.ok(run('flight.pos[1]>55'));
+ run("flight.pos=[0,19000,0];updateSphereFlight(.1)");assert.ok(run('dist(flight.pos,outerGateFix)<300&&!!expeditionState().outerCheckpoint'));
+ run("expeditionShip('ward').pos=V.add(outerMoonFix,[0,0,2001]);updateSphereFlight(.1)");
+ assert.equal(run('expeditionHostiles().filter(e=>e.outerGuard!=null).length'),0);
+ run("expeditionShip('ward').pos=V.add(outerMoonFix,[0,0,1999]);updateSphereFlight(.1)");
+ assert.equal(run('expeditionHostiles().filter(e=>e.outerGuard!=null).length'),12);
+ run("expeditionShip('kade').pos=[0,3499,0];updateSphereFlight(.1);expeditionState().outerFlight.heard.push('outerAssign');updateSphereFlight(.1);save();startPilot('classic')");
+ assert.equal(run("expeditionState().phase==='feeds'&&sphereObjective().feedIndex!=null&&!pilotControlState('goto',sphereObjective(),'manual').available"),true);
+ run("const ward=expeditionShip('ward');ward.health=110;hurt(expeditionShip('feed2'),1e5);updateSphereFlight(.1);hurt(expeditionShip('feed0'),1e5);updateSphereFlight(.1)");
+ assert.equal(run('ward.health>=ward.maxHealth*.75'),true);
+ run("hurt(expeditionShip('feed1'),1e5);hurt(expeditionShip('feed3'),1e5);updateSphereFlight(.1);updateSphereFlight(4.9)");
+ assert.equal(run('outerShot(0,0)'),'outerDome');run('updateSphereFlight(.11)');assert.equal(run('outerShot(0,0)'),undefined);
+ run("flight.pos=[42,310,34];flight.pitch=.4;const lock=world.find(e=>e.spherePart==='outerAirlock');focusId=lock.id;pilotCommand('dock');updateFlight(3.4);save();const pos=flight.pos.slice();startPilot('classic');");
+ assert.ok(run("expeditionState().outerFlight.lock.age>=3.4&&dist(pos,flight.pos)<.01&&flight.pitch< -1.45"));
+ run("for(let i=0;i<100&&expeditionLeg()==='sphereBarrier';i++)updateFlight(.05)");
+ assert.ok(run("expeditionLeg()==='sphereCity'&&p.mission.sphereWing['sortie2-1']&&!p.mission.sphereWing['sortie2-0']"));
+});
+
 test('the entrance shield blocks the pilot and shots until all four live generators go down',()=>{
  const run=game(true);run(`const saved=new Map();localStorage.getItem=k=>saved.get(k)||null;localStorage.setItem=(k,v)=>saved.set(k,v);`+spherePilot(6)+`
  const shot=(x,z)=>projectileImpact({who:'player'},[x,0,-700],[x,0,z])?.entity.spherePart;

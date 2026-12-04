@@ -12,7 +12,7 @@ function maneuverStrip(){
   '<button type="button" data-action="hud'+id+'" data-mode="'+id+'" title="'+esc(help)+'" aria-label="'+esc(label)+'" aria-pressed="false"><i class="flight-glyph" aria-hidden="true"></i><span>'+label+'</span><kbd>'+key+'</kbd></button>').join('')+'</div>';
 }
 function currentManeuver(){
- if(flight.sequence)return 'dock';
+ if(flight.sequence||p.mission?.expeditionState?.outerFlight?.lock||p.mission?.expeditionState?.outerFlight?.dockRequested)return 'dock';
  if(transit)return transit.formation?'wing':'dock';
  const ship=flight.auto!=null&&getE(flight.auto);if(!ship)return 'manual';
  if(flight.autoMode==='formation')return 'wing';
@@ -30,7 +30,9 @@ function pilotControlState(id,selection,active){
  else if(available&&id==='mouse')available=flight.view!=='turret';
  else if(available&&!cancelling&&!independent&&id!=='manual'){
   available=!!selection&&!selection.dead&&!selection.docked;
-  if(available&&id==='dock')available=!selection.gasGiant&&!selection.uninhabited&&['station','planet','lane','gate','hole'].includes(selection.kind);
+  if(available&&id==='goto'&&outerSphereActive())available=false;
+  if(available&&id==='dock'&&outerLockTarget(selection))available=p.mission?.expeditionState?.phase==='cross';
+  else if(available&&id==='dock')available=!selection.gasGiant&&!selection.uninhabited&&['station','planet','lane','gate','hole'].includes(selection.kind);
   if(available&&id==='wing'&&p.mission?.outlaw?.raid&&p.mission.outlaw.open&&selection?.outlawRole==='kade')return {selected:false,available:false};
   if(available&&id==='wing')available=['traffic','escort','racer'].includes(selection.kind)&&!isHostile(selection);
  }

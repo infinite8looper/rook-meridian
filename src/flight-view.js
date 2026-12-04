@@ -54,7 +54,7 @@ function drawPilotHull(r){
    r.mesh('choir-cell',Landmarks.lairCell,cradle,.145,flight.direction);r.glow(cradle,'#b7a2db',.45);
   }
 }
-function regionArt(){let house=sys().house.toLowerCase();return inLairPocket()||chartedJuniper()||p.system==='Omicron Minor'&&p.mission?.evacRevision?'plasma':p.system==='Omega-3'&&p.riftSurvey?'rift':p.system==='Alaska'?'frostline':chartedHeartwater()?'frontier':p.system==='New Tokyo'&&p.hoshinSurvey?'greenwater':p.system==='Kyushu'&&p.azureSurvey?'frontier':p.system==='Tau-23'&&p.verdantSurvey?'kusari':p.system==='Dublin'?'greenwater':p.system==='Omicron Major'?'dyson':/^Omicron|Unknown/.test(p.system)?'omicron':['liberty','bretonia','kusari','rheinland'].includes(house)?house:'frontier'}
+function regionArt(){let house=sys().house.toLowerCase();return outerSphereActive()?'frontier':inLairPocket()||chartedJuniper()||p.system==='Omicron Minor'&&p.mission?.evacRevision?'plasma':p.system==='Omega-3'&&p.riftSurvey?'rift':p.system==='Alaska'?'frostline':chartedHeartwater()?'frontier':p.system==='New Tokyo'&&p.hoshinSurvey?'greenwater':p.system==='Kyushu'&&p.azureSurvey?'frontier':p.system==='Tau-23'&&p.verdantSurvey?'kusari':p.system==='Dublin'?'greenwater':p.system==='Omicron Major'?'dyson':/^Omicron|Unknown/.test(p.system)?'omicron':['liberty','bretonia','kusari','rheinland'].includes(house)?house:'frontier'}
 function drawContact(e,r,camera,t){
  if(e.dead||e.docked||e.beckfordFix)return;
  const rot=V.basis(e.yaw||0,e.pitch||0,e.roll||0),range=dist(camera.eye,e.pos),fallback=!r.gl;
@@ -113,6 +113,7 @@ function drawContact(e,r,camera,t){
  }
  if(e.digQuarter!==undefined){r.mesh('dig-collar-'+e.digQuarter,()=>Landmarks.surveyCollar(e.digQuarter),e.pos,e.scale,rot);return}
  if(e.wick||e.wickPart!==undefined){const part=e.wickPart??null;r.mesh('wick-survey-'+(part??'whole'),()=>Landmarks.wickSurvey(part),e.pos,48,rot);return}
+ if(e.evacHeavy){drawChoirLaunchVessel(e,r,rot,t);return}
  if((e.expeditionRole||e.bellFoe)&&e.cloak>0){drawPhasingShip(e,r,rot);return}
  if(e.lairCell){r.mesh('choir-cell',Landmarks.lairCell,e.pos,1,V.basis(t*.3));r.glow(e.pos,'#b697e5',8);return}
  if(e.plasmaBattery){
@@ -159,7 +160,7 @@ function drawContact(e,r,camera,t){
  if(e.reachDamage!=null&&range<2800)drawReachFires(r,e,t);break;
  case 'hole':renderGateField(e,r,t);break;
  case 'gate':case 'ring':case 'lane':{
- renderGateField(e,r,t);const lane=e.kind==='lane';r.mesh(lane?'trade-lane':'gate',lane?Models.tradeLane:Models.gate,e.pos,e.scale,rot);
+ renderGateField(e,r,t);if(e.choirGate)break;const lane=e.kind==='lane';r.mesh(lane?'trade-lane':'gate',lane?Models.tradeLane:Models.gate,e.pos,e.scale,rot);
  for(let i=0;i<12;i++){const a=i*Math.PI/6,rr=e.scale*(lane?1.46:1.90);const pt=V.add(e.pos,V.add(V.mul(rot[0],Math.sin(a)*rr),V.mul(rot[1],Math.cos(a)*rr)));r.glow(pt,laneOffline(e)?'#ed684f':e.kind==='ring'?'#ffb575':'#80e8ff',e.scale*.13)}break}
  case 'isarContact':drawShip(e.model,e.pos,e.scale,rot,null,.8,r);break;
  case 'isarWreck':r.mesh('isar-fracture-'+e.half,()=>isarHalfMesh(e.half),e.pos,e.scale,rot);break;
@@ -185,11 +186,6 @@ function drawContact(e,r,camera,t){
   for(const z of [-1.2,-.6,0,.6,1.2])r.glow(mountToWorld([.13,.24,z],e.pos,rot,e.scale),'#a7a1fd',e.scale*(.08+.024*Math.sin(t*2+z)));
   break;
  }
- if(e.evacHeavy){r.mesh('choir-launch-vessel',Landmarks.choirLaunchVessel,e.pos,e.scale,rot,7,'#ffffff','art/material-choir.webp');drawDefenseBattery(e,r,t);
-  for(const side of [-1,1])for(let i=0;i<6;i++){
-   const pulse=.5+.5*Math.cos(t*2.8-i*.55);r.glow(mountToWorld([side*(.58+.07*Math.sin(i)),.14,-1.52+i*.36],e.pos,rot,e.scale),'#76d5fc',e.scale*(.028+.022*pulse));
-  }
-  if(e.health<e.maxHealth*.5)r.glow(mountToWorld([-.57,.29,-1.14],e.pos,rot,e.scale),'#f28853',e.scale*(.16+.06*Math.sin(t*7)));break}
  if(e.veilFlagship){r.mesh('veil-flagship-'+e.name,()=>Landmarks.veilFlagship(e.name),e.pos,e.scale,rot,18);drawDefenseBattery(e,r,t);break}
  if(e.cellGunboat||e.rescueCapital||e.kesselCapital||e.collarCruiser||e.archCruiser){if(e.expeditionRole==='strider'&&(chartedFrostline()||chartedPrison()))drawFrostlineRangeLights(e,r,t);drawShip(e.model,e.pos,e.scale,rot,'#8e715d',.25,r);drawDefenseBattery(e,r,t);if(e.rescueCapital)drawPrisonHullFires(e,r,rot,t);break}
  if(e.yardBattery){r.mesh('yard-battery',Landmarks.yardBattery,e.pos,e.scale,rot);drawDefenseBattery(e,r,t);break}if(e.expeditionRole==='flag'||e.krellFlag){
@@ -227,10 +223,10 @@ function drawContact(e,r,camera,t){
   r.glow(lamp,e.warrantDrum||e.variant===1?'#96e2ff':'#ffc47e',e.scale*(.38+.19*Math.cos(t*4+(e.recoveryCase||0))));break;
  }if(e.surveySite||e.surveyRecorder){drawSurveyReceiver(e,r,t,range);break}if(e.rescuePod||e.prisoner){const axes=e.rescuePod&&recoveringAshby()&&p.mission.hunt.ejectAxes,age=axes?p.mission.hunt.recoveryTime:0;const basis=axes?V.basis(axes[0]+age*.05,axes[1]+age*.023,axes[2]):V.basis(t*.16,.35,.22);r.mesh('rescue-pod',()=>Landmarks.rescuePod(),e.pos,e.scale,basis);const lamp=V.add(e.pos,V.add(V.mul(basis[1],e.scale*1.05),V.mul(basis[2],-e.scale*1.24)));r.glow(lamp,age>=120?'#ff5743':'#ffae60',e.scale*(.55+.7*Math.max(0,Math.sin(t*4))));break}if(Number.isInteger(e.equipmentIndex)){const weapon=U.guns[e.equipmentIndex];r.mesh('salvage-gun-'+e.equipmentIndex,()=>Items.weapon(weapon),e.pos,e.scale,V.basis(t*.22,.5));r.glow(e.pos,weapon.color,e.scale*1.2);break}r.mesh('buoy',()=>Models.buoy(),e.pos,e.scale,V.basis(t*.22,e.kind==='salvage'?.9:0));r.glow(V.add(e.pos,[0,e.scale*1.1,0]),Number.isInteger(e.passageMark)?(e.passageMark===0?'#effdff':'#9ee7ff'):e.kind==='salvage'?'#78edc5':'#ffbe62',e.scale*(1+.2*Math.sin(t*3)));break;
  }}
-function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=worldClock;r.fog=environmentAt(camera.eye);if(surveyedSilentArch())r.fog=silverViewFog(camera.eye,r.fog);const sphere=step()?.sphere&&p.system==='Omicron Major',inside=camera.eye[2]>=120;
+function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=worldClock;r.fog=environmentAt(camera.eye);if(surveyedSilentArch())r.fog=silverViewFog(camera.eye,r.fog);const sphere=step()?.sphere&&p.system==='Omicron Major'&&!outerSphereActive(),inside=camera.eye[2]>=120;
  const sky=sphere&&!inside?'omicron':regionArt(),portal=sphere?{z:120,radius:275,sky:'art/sky-'+(inside?'omicron':'dyson')+'.webp'}:null;
  r.spaceDust=chartedForge()?'#28211b':chartedEisenmark()?'#201e20':chartedVeil()?'#123651':surveyedSilentArch()?'#0a192a':chartedBrassSpire()?'#21172d':chartedHeartwater()?'#102a48':p.system==='New Tokyo'&&p.hoshinSurvey?'#071410':p.system==='Kyushu'&&p.azureSurvey?'#132e42':p.system==='Leeds'&&p.greyhavenSurvey?'#321e0a':p.system==='Cambridge'&&p.scholarsReachSurvey?'#281937':p.system==='Omega-3'&&p.riftSurvey?'#19232d':null;
- r.begin(camera,'art/sky-'+sky+'.webp',sys().color||'#3b769c',prefs.quality,portal,chartedJuniper()?juniperSun:chartedPrison()?frostlineStar:p.system==='Omega-3'&&p.riftSurvey?riftSun:p.system==='Kyushu'&&p.azureSurvey?azureSuns[0]:p.system==='New Tokyo'&&p.hoshinSurvey?hoshinSun:chartedHeartwater()?heartwaterSun:chartedTidehaven()?tidehavenSun:chartedForge()?forgeSun:chartedEisenmark()?eisenmarkSun:chartedVeil()?veilSuns[0]:surveyedSilentArch()?silverSun:chartedBrassSpire()?spireLight:null,chartedBrassSpire() ? .24 : chartedHeartwater() ? .40 : p.system==='New Tokyo'&&p.hoshinSurvey ? .62 : p.system==='Kyushu'&&p.azureSurvey ? .23 : p.system==='Tau-29'&&p.hollowSurvey ? .40 : 1);
+ r.begin(camera,'art/sky-'+sky+'.webp',sys().color||'#3b769c',prefs.quality,portal,outerSphereActive()?outerStar:chartedJuniper()?juniperSun:chartedPrison()?frostlineStar:p.system==='Omega-3'&&p.riftSurvey?riftSun:p.system==='Kyushu'&&p.azureSurvey?azureSuns[0]:p.system==='New Tokyo'&&p.hoshinSurvey?hoshinSun:chartedHeartwater()?heartwaterSun:chartedTidehaven()?tidehavenSun:chartedForge()?forgeSun:chartedEisenmark()?eisenmarkSun:chartedVeil()?veilSuns[0]:surveyedSilentArch()?silverSun:chartedBrassSpire()?spireLight:null,chartedBrassSpire() ? .24 : chartedHeartwater() ? .40 : p.system==='New Tokyo'&&p.hoshinSurvey ? .62 : p.system==='Kyushu'&&p.azureSurvey ? .23 : p.system==='Tau-29'&&p.hollowSurvey ? .40 : 1);
  const scan=flight.view==='cockpit'&&!cinematic&&projectorOnline();
  r.projectorContacts=scan?new Map():null;
  for(const e of world){
@@ -390,7 +386,7 @@ function renderFlightFrame(dt){
 function overlayFlight(){
  const [w,h]=resizeOverlay(flight.view==='cockpit'),cx=w/2,cy=h/2,canopy=flight.view==='cockpit',aft=canopy&&lookingBack();
  if(!w||!h)return;
- screenEffects(w,h);portalVFX(w,h);drawCoreLock(w,h);
+ screenEffects(w,h);portalVFX(w,h);drawCoreLock(w,h);drawSphereLockMist(w,h);
  const frame=canopy?pilotPlateFrame(w,h):null,visible=windshieldBox(w,h,frame);
  const g=canopy?windshieldInk(w,h):pen;
  drawFlightInstruments(w,h,g);g.save();g.globalAlpha=1-(jumpPresentation()?.opacity||0);

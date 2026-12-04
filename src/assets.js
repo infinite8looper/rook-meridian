@@ -196,6 +196,7 @@ globalThis.SIRIUS_ART={
   "art/hearth-last-booth.webp": "assets/art/hearth-last-booth.webp",
   "art/juniper-evacuation.webp": "assets/art/juniper-evacuation.webp",
   "art/juniper-runway.webp": "assets/art/juniper-runway.webp",
+  "art/juniper-requisition.webp": "assets/art/juniper-requisition.webp",
   "art/folio-bench.webp": "assets/art/folio-bench.webp",
   "art/folio-network.webp": "assets/art/folio-network.webp",
   "art/sky-plasma.webp": "assets/art/sky-plasma.webp",

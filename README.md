@@ -270,7 +270,7 @@ On a **Survey**, measure the time standard and both repeaters. Compare their fre
 - Visible fitted guns and missile rack, articulated gun bases/yokes and barrel recoil, missile projectile meshes, and cockpit/external HUD instruments.
 - System-specific chamber scores with distinct flight, combat, bar, market, concourse, hangar, dispatch and cinematic arrangements. Recorded strings, winds, brass, keys and percussion play the local motifs.
 - Stereo engine layers respond to thrust, boost, cruise and engine kill. Passing ships change pitch and position. Guns, short-range missiles, torpedoes, disruptors and three weights of hull breakup have distinct sounds.
-- 1,793 prerecorded Qwen3 dialogue clips across 55 character and radio identities, with optional device speech for other lines.
+- 2,394 prerecorded dialogue clips across 75 character and radio identities, with optional device speech for other lines.
 
 Repair supplies have hull-specific storage limits. Buy or sell them in the service bay, and tractor combat drops to replenish stores; excess units remain in the canister.
 
@@ -942,19 +942,45 @@ On the far side of the passage, twenty fighters and five gunboats are waiting fo
 
 ### The evacuation of Juniper Beacon · Chapter Thirteen
 
-Meet Orrel where the Folio projected its star map. You can draw a **Jackal Crown** from the Juniper Beacon dealer at the carrier’s requisition price, or launch in the ship you brought. Join Amber flight above the planet and concentrate fire on the first Choir launch vessel. When its replacement appears, listen for the recall. Kade needs you back on the ground.
+Trace the bearing on the laboratory projection, then meet Orrel at the stores counter. The mechanic leaves the cowling open if you want to inspect the ship before signing. [Orrel at the Juniper requisition counter](https://infinite8looper.github.io/rook-meridian/previews/juniper-requisition.webp?capture=1804a3dcf4375f70) You can draw a **Jackal Crown** from the Juniper Beacon dealer at the carrier’s requisition price, or launch in the ship you brought. Join Amber flight above the planet and concentrate fire on the first Choir launch vessel. When its replacement appears, listen for the recall. Kade needs you back on the ground.
+
+Ward leads Amber and Kiln covers the opposite side of the ridge. Four three-ship Choir formations can replace their losses while you fight. Follow the leads to the larger ship and watch the rows of lights go out as its hull fails. At half strength its starboard emitter falls silent. A second capital ship moves in while Kade calls you back to the ring. [The flagship crossing its cloak above Juniper](https://infinite8looper.github.io/rook-meridian/previews/juniper-ridge-flagship.webp?capture=49478f92c9115f99)
 
 | The Choir launch vessel | Senet fitting the core on the apron |
 | --- | --- |
 | ![The Choir siege ship over Juniper Beacon](https://infinite8looper.github.io/rook-meridian/previews/juniper-siege.webp?capture=699441bcbe5ffe1f) | ![The scientists preparing the evacuation at Juniper Beacon](https://infinite8looper.github.io/rook-meridian/previews/juniper-last-lighter.webp?capture=d17a9abe4e7f7cbd) |
 
-Quill flies the last survey lighter into the cloud with Senet aboard. Cover the ship until it lines up with Night Ferry and lands. Aboard the carrier, Orrel assigns the four flights. Take Alpha out to the home gate, clear the interceptors and make the crossing.
+Quill has the helm of the last armored transport. Senet takes a page of the school register aboard in her coat. Come within 300 m of the lighter to pick up the escort. Three enemy wings are still flying over the runway. In the plasma bank, two pilots from Slate bring news of the people who escaped. Follow Quill to Night Ferry's stern. The shutters open for the lighter first. Once the scientists are aboard, you have clearance to land.
+
+| Slate joins the escort | Quill taking the carrier's stern bay |
+| --- | --- |
+| ![Slate Lead meeting Kade in the glass field](https://infinite8looper.github.io/rook-meridian/previews/juniper-relief-join.webp?capture=4d51d2ad7e955e49) | ![The armored survey lighter approaching the carrier's open stern bay](https://infinite8looper.github.io/rook-meridian/previews/juniper-ferry-approach.webp?capture=4d51d2ad7e955e49) |
+
+Nine independently tracking laser turrets cover the lighter’s deck and underside. They can engage the pursuit while Quill steers the ship.
+
+The chairs are stacked in the crew mess. Join Orrel on the flight deck for the four-flight briefing. Ward gives the bomber crews their holding order and von Kessel volunteers for the crossing.
 
 ![Quill and Senet’s survey lighter in flight](https://infinite8looper.github.io/rook-meridian/previews/juniper-lighter.webp?capture=4ccc0110d6bb3e10)
 
+Meet Orrel off the carrier’s stern and join his formation for the 24 km crossing. The bombers hold back as two fighter wings come out of cover at the gate. Take the Choir battleship out to get jump clearance. Surviving interceptors can still shoot while you line up.
+
+| The gate beyond the bank | The guarding battleship |
+| --- | --- |
+| ![The three ridges and luminous inner passage of the Choir gate](https://infinite8looper.github.io/rook-meridian/previews/juniper-home-gate.webp?capture=4d51d2ad7e955e49) | ![The Choir battleship coming into view beside the gate](https://infinite8looper.github.io/rook-meridian/previews/juniper-gate-broadside.webp?capture=4d51d2ad7e955e49) |
+
 ### Inside the sphere
 
-Destroy the four generators around the well. Once the shield falls, line up on the approach marker and fly through the opening. Ward picks up the city on the inner surface. Its gun platforms cover four power crystals. You choose which two to take down before carrying the Folio into the central lock.
+Beyond the gate, Kade and Orrel follow a bearing past the ochre moon. Join formation or steer by hand. Four enemy wings break over the surface as the first friendly ship closes on the moon waypoint. Kade locates the airlock and Orrel gives Rook the four entrance generators. Sixteen turrets protect the approach. Your wingmates carry their hull damage and remaining ammunition through the gate.
+
+| The moon over the outer wall | One of four entrance generators |
+| --- | --- |
+| ![The ochre moon through Rook’s forward canopy](https://infinite8looper.github.io/rook-meridian/previews/sphere-ochre-moon.webp?capture=3d93634a077862b2) | ![A yellow power band between armor plates on a live generator](https://infinite8looper.github.io/rook-meridian/previews/sphere-outer-generator.webp?capture=3d93634a077862b2) |
+
+| The energized outer airlock | A turret built into the wall |
+| --- | --- |
+| ![The shield over the physical opening in the sphere](https://infinite8looper.github.io/rook-meridian/previews/sphere-outer-airlock.webp?capture=3d93634a077862b2) | ![A surface gun on its armored emplacement](https://infinite8looper.github.io/rook-meridian/previews/sphere-wall-emplacement.webp?capture=3d93634a077862b2) |
+
+After the last generator breaks, the shield takes five seconds to drain. Select the airlock and use **Dock** to climb clear of the surface, align and descend into the well. You can also fly the opening by hand. Ward picks up the city on the inner surface. Its gun platforms cover four power crystals. You choose which two to take down before carrying the Folio into the central lock.
 
 | Approaching the city | Back at the Hearth arrivals bar |
 | --- | --- |

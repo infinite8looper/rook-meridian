@@ -29,7 +29,7 @@ function npcSceneryDetour(e,destination,direction,distance){
   }
  }
  for(const body of world){
-  if(body===destination&&!body.landingRing||body.dead||!body.supplyArm&&!body.veilPart&&!body.veilFighter&&!['station','planet','rock'].includes(body.kind))continue;
+  if(body===destination&&!body.landingRing&&!isFerryBerth(body)||body.dead||!body.supplyArm&&!body.veilPart&&!body.veilFighter&&!['station','planet','rock'].includes(body.kind))continue;
   const radius=body.bellStation?berthBodyRadius(body):body.r;
   const along=V.dot(V.sub(body.pos,e.pos),direction);
   if(along<=0)continue;
@@ -61,7 +61,7 @@ function updateNpcRoute(e,dt,assignedPort=null){
  let entry=getE(e.routeLane);
  if(entry&&(laneOffline(entry)||!getE(entry.mate)))e.routeLane=null,entry=null;
  if(!entry){entry=npcRouteLane(e,destination);if(entry)e.routeLane=entry.id;}
- const orbitalEntry=!entry&&destination.landingRing;
+ const orbitalEntry=!entry&&(destination.landingRing||isFerryBerth(destination));
  const waypoint=entry?.pos||(orbitalEntry?navigationPoint(destination):destination.pos);
  const delta=V.sub(waypoint,e.pos),distance=V.len(delta),clearance=distance-(entry||orbitalEntry?0:destination.r+90);
  if(assignedPort&&entry&&clearance<24&&!canCoupleFormation(e,entry)){

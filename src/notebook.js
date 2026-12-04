@@ -8,6 +8,7 @@ function recordObservation(type,id,name,source,details={},system=p.system){
  if(Object.hasOwn(book,key)){
   const entry=book[key];if(source==='Landing clearance')entry.landed=true;
   if(type==='station'&&details.carrier){entry.carrier=true;entry.model=details.model}
+  if(details.choirGate)entry.choirGate=true;
   if(details.cedarRetreat)entry.cedarRetreat=true;
   if(details.silverSpire)entry.silverSpire=true;
   if(details.badlandsQuay)entry.badlandsQuay=true;
@@ -59,7 +60,7 @@ function observeContact(e,source,system=p.system){
   return recordObservation('consignment',[shape,name],name,source,{shape,variant:e.variant??0},system);
  }
  if(e.capital||e.gunboat||e.krellFlag||e.evacHeavy||e.prisonTransport){
-  const design=e.veilFlagship?'division':e.krellFlag?'sundial':e.evacHeavy?'choir':e.prisonTransport?'prison':e.expeditionRole==='flag'?'flag':e.gunboat?'gunboat':'hull';
+  const design=e.veilFlagship?'division':e.krellFlag?'sundial':e.evacHeavy?(e.gunboat?'choirGunboat':'choir'):e.prisonTransport?'prison':e.expeditionRole==='flag'?'flag':e.gunboat?'gunboat':'hull';
   return recordObservation('capital',[design,e.model??0,e.veilFlagship?e.name:e.vesselClass||''],e.veilFlagship?e.name:e.vesselClass||e.name,source,{design,model:e.model??0},system);
  }
  if(['traffic','racer','escort','enemy'].includes(e.kind)){
@@ -72,7 +73,7 @@ function observeContact(e,source,system=p.system){
   return added;
  }
  if(e.artifact||!['planet','station','wreck','gate','hole','lane'].includes(e.kind))return false;
- const details={model:e.model||0};
+ const details={model:e.model||0};if(e.choirGate)details.choirGate=true;
  if(e.kind==='planet'){
   const known=p.notebook?.[JSON.stringify(['planet',[system,e.name]])];
   if(known&&e.texture)known.texture=e.texture;
@@ -131,6 +132,7 @@ function notebookNote(e){
  if(e.arrayInstallation)return e.yardBattery?'Two gun mounts. When one turned toward Ellis I could see the other one still following me.':'The old scoops are stained brown. Someone ran a fresh cable up past them to a listening dish on the roof.';
  if(e.type==='installation')return e.result||'I took my bearing off the installation itself. The listening buoy is several kilometres back along the approach.';
  if(e.type==='capital')return 'I drew the profile from outside the hull. Its length makes the nearest gun a better range mark than the center of the contact.';
+ if(e.choirGate)return 'Three ridges divide the gate mouth. The little lights travel along the green inner edge even when no ships are crossing. Night Ferry had to stay behind.';
  if(e.type==='consignment')return e.shape==='assay'?'The depot seal is wired through both handles. The needle was still inside the green band when I brought the tank aboard.':e.shape==='disposal'?['The two igniters share a lifting cage. I could see the bottle collars through the side rails.','The cold boxes carry the same pharmacy mark. The serial on the seal tells me which batch the clinic signed for.','The witness roll fits inside a single spindle. I saw how little room it took to put those people at risk.'][e.variant]:e.shape==='drum'?'The tow rails are scarred. The seal on the recording head still matches the one in my warrant file.':e.shape==='timing'?'I kept the recorder in its field casing until the receiver confirmed the reading.':e.shape==='pod'?'A live transponder inside a sealed pressure shell. Keep a unit of hold space free.':'I copied the seal from the case. Dispatch wants the physical original at the receiving desk.';
  const item=wares(e.type)?.[e.id];
  if(e.type==='ship'){
@@ -222,7 +224,7 @@ function notebookModel(e,r){
  else if(e.type==='consignment')mesh=e.shape==='assay'?Landmarks.assayBottle():e.shape==='disposal'?disposalMesh(e.variant):e.shape==='drum'?Landmarks.dispatchDrum():e.shape==='pod'?Landmarks.rescuePod():e.shape==='timing'?Landmarks.timingRecorder():Landmarks.recoveryCase(e.variant);
  else if(e.type==='installation')mesh=e.iceBattery||e.verdantBattery||e.spireBattery?Landmarks.yardBattery():e.variant===3?Landmarks.brokenDepot(-1):strikeCoreMesh(e.variant);
  else if(e.type==='capital'&&e.design==='division'){mesh=Landmarks.veilFlagship(e.name);mode=18}
- else if(e.type==='capital')mesh=({sundial:Landmarks.sundial,choir:Landmarks.choirLaunchVessel,prison:Landmarks.prisonTransport,flag:Landmarks.margravine,gunboat:()=>Landmarks.directorateGunboat(e.name)}[e.design]||(()=>shipMesh(e.model)))();
+ else if(e.type==='capital')mesh=({sundial:Landmarks.sundial,choirGunboat:Landmarks.choirGunboat,choir:/gunboat/i.test(e.name)?Landmarks.choirGunboat:Landmarks.choirLaunchVessel,prison:Landmarks.prisonTransport,flag:Landmarks.margravine,gunboat:()=>Landmarks.directorateGunboat(e.name)}[e.design]||(()=>shipMesh(e.model)))();
  else if(e.type==='hardware')mesh=Items.hardware(notebookHardware(e),e.hardwareType);
  else if(e.type==='planet'){mesh=r.sphere;mode=1;texture=planetSurfacePath(e,e.system)}
  else if(e.type==='station'&&!e.carrier&&e.name.startsWith('Battleship '))mesh=shipMesh(e.name==='Battleship Night Ferry'?37:36);
@@ -230,6 +232,7 @@ function notebookModel(e,r){
  else if(e.type==='wreck')mesh=e.supplyArm?Landmarks.abandonedLoadingArm():e.collectorFragment?Landmarks.collectionStation(-1):shipMesh(e.model);
  else if(e.type==='lane')mesh=Models.tradeLane();
  else if(e.type==='hole'){mesh=r.sphere;mode=1;texture='art/sky-plasma.webp'}
+ else if(e.choirGate){mesh=Models.choirGate();mode=7;texture='art/material-choir.webp'}
  else mesh=Models.gate();
  const {lo,hi}=contactTree(mesh),center=V.mix(lo,hi,.5),scale=4.4/Math.max(.01,...V.sub(hi,lo));
  const view={mesh,key:'notebook-'+JSON.stringify([e.type,e.id]),size:scale,position:V.mul(center,-scale),mode,texture};

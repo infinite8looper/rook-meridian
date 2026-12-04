@@ -414,3 +414,5 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  .cedar-corridor .hearth-dialogue{grid-area:2/2}
  .cedar-corridor .hearth-dialogue p{font-size:15px;line-height:1.3}
 }
+
+.story-camera .folio-light{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}

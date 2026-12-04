@@ -1,0 +1,191 @@
+'use strict';
+
+const outerGateFix=[9493,7100,10625],outerMoonFix=[5430,3500,5290],outerLockFix=[0,0,0];
+const outerFeeds=[[1000,-150,1000],[-1000,-150,1000],[1000,-150,-1000],[-1000,-150,-1000]];
+const outerWatches=[[-1689,500,-1586],[2127,100,2066],[-1732,500,2081],[1955,500,-1887]];
+const outerBatterySites=[
+ [-700,-300,-700,45],[700,-300,-700,-45],[-700,-300,700,45],[700,-300,700,-45],
+ [-1300,-300,-1300,-45],[1300,-300,-1300,45],[-1300,-300,1300,-45],[1300,-300,1300,45],
+ [-225,-225,925,160],[225,-225,-925,-160],[-225,-225,-1085,160],[-926,-225,-225,70],
+ [-1085,-225,235,-70],[235,-225,1085,-160],[925,-225,225,-70],[1085,-225,-235,70]
+];
+const outerStar={pos:[-32480,12000,-6630],radius:2000,lightPos:[-32480,12000,-6630]};
+const outerSeconds={outerSight:8.08,outerWall:8.64,outerWay:4.24,outerCourse:7.76,outerLock:8.32,outerAssign:9.12,outerOne:2.72,outerTwo:6.32,
+ outerThree:6.56,outerDrop:4.16,outerDoor:6.48,outerReply:1.84,outerLostAmber:3.68,outerLostKiln:4.08,outerLostLantern:3.84};
+function outerSphereActive(){return p?.system==='Omicron Major'&&expeditionLeg()==='sphereBarrier'&&!!p.mission?.sphereWing}
+function placeOuterSphere(){
+ const gate=expeditionPortal('gate','Omicron Minor');
+ world=gate?[gate]:[];
+ if(gate)Object.assign(gate,{pos:outerGateFix.slice(),yaw:29*Math.PI/180,pitch:-32*Math.PI/180,roll:-6*Math.PI/180,choirGate:true,scale:84,r:258});
+ hazardZones=[{name:'Choir boundary cloud',kind:'nebula',pos:[-941,0,-1476],r:50000,color:'#3c5050',visibility:19500,fogNear:1000,cloudScatter:true,pockets:[]},
+  {name:'Ochre moon atmosphere',kind:'heat',pos:[9336,3500,4509],r:800,star:{lethalRadius:800}}];
+ add('planet','Ochre moon',[9336,3500,4509],{r:600,scale:600,spin:.02,texture:'desert',uninhabited:true});
+ add('lairHull','Outer surface of the sphere',[0,-175,0],{spherePart:'sphereShell',r:96000});
+ add('lairHull','Outer airlock',outerLockFix.slice(),{spherePart:'outerAirlock',r:650});
+ flight.pos=[9425,7093,10460];const axis=V.unit(V.sub(outerMoonFix,flight.pos));
+ flight.yaw=Math.atan2(axis[0],axis[2]);flight.pitch=Math.asin(axis[1]);
+}
+function outerSphereSeals(s){
+ const shield=world.find(e=>e.spherePart==='outerDome');
+ if(s.phase!=='cross'&&!shield)add('lairHull','Pale shield above the airlock',[0,-75,0],{spherePart:'outerDome',r:301});
+ if(s.phase==='cross'&&shield)world=world.filter(e=>e!==shield);
+}
+function buildOuterSphere(s){
+ const r=s.outerFlight,wing=p.mission.sphereWing,gun=U.guns.findIndex(g=>g.name==='Lucero Mk II'),pulse=U.guns.findIndex(g=>g.name==='Ghost Current');
+ outerSphereSeals(s);
+ const entry=s.origin??=flight.pos.slice();
+ for(const [role,name,,type,slot] of sortieOfficers)spawnWing(role,name,type,slot);
+ for(const [g,[name,,slot]] of sortiePairs.entries())for(let i=0;i<2;i++){
+  const role='sortie'+g+'-'+i;if(!wing[role])continue;
+  spawnWing(role,(g===0?'Reserve bomber · ':'')+name+(i?' Two':' Lead'),'Anubis',V.add(slot,[i*-45,0,i*14]),g,i);
+ }
+ function spawnWing(role,name,type,slot,group,passSlot=0){
+  const previous=wing[role]||{},pos=V.add(entry,V.add(slot,[role==='orrel'?75:0,65,40]));
+  const equipment={};for(const key of ['shield','health','fittingHealth','missileStock','torpedoStock','mineStock','cmStock','disruptorStock','rackFeed'])if(previous[key]!=null)equipment[key]=previous[key];
+  rescueActor(role,name,Models.shipIndex(type),pos,group==null?990:group===0?970:680,false,
+   {outerSlot:slot,outerPair:group,passSlot,gunIndex:gun,gunLoadout:[gun,gun,gun],...(group===0?{launcherIndex:U.secondaries.findIndex(w=>w.kind==='torpedo')}:{}),...equipment});
+ }
+ for(const [i,[x,y,z,bearing]] of outerBatterySites.entries()){
+  rescueActor('outerBattery'+i,'Outer wall turret '+(i+1),39,[x,y,z],630,true,{
+   outerBattery:i,spherePart:'outerBattery',yaw:bearing*Math.PI/180,r:205,scale:1,structure:true,
+   gunIndex:pulse,shield:0,faction:'Nomads',blockadeFoe:true
+  });
+ }
+ for(const [i,fix] of outerFeeds.entries()){
+  rescueActor('feed'+i,'Entrance generator '+(i+1),39,fix.slice(),670,true,{spherePart:'outerSphereGenerator',feedIndex:i,r:197,scale:1,structure:true,faction:'Nomads',shield:0});
+ }
+ if(r.wingsAt!=null)for(const [g,fix] of outerWatches.entries()){
+  const form=surveyFormation(fix,ridgeHeading,(x,y,z)=>[x,y,z]);
+  for(const [i,offset] of [[-25,0,0],[25,0,0],[0,25,0]].entries()){
+   rescueActor('outer'+g+'-'+i,'Choir barrier wing '+(g+1)+' · '+(i+1),38,form.position(offset),275,true,
+    {outerGuard:g,passSlot:i,gunIndex:pulse,gunLoadout:[pulse,pulse,pulse],shield:0,faction:'Nomads',yaw:form.yaw,pitch:form.pitch});
+  }
+ }
+ return outerObjective(s);
+}
+function outerObjective(s){
+ const r=s.outerFlight;
+ if(s.phase==='cross')return expeditionMark(s.aligned?'Enter the airlock':'Outer airlock · approach',s.aligned?[0,-440,0]:[0,330,0]);
+ if(r.feedsMarked)return nearest(expeditionShips().filter(e=>e.feedIndex!=null),flight.pos)||expeditionMark('Outer airlock · approach',[0,330,0]);
+ if(r.wingsAt!=null)return r.course?expeditionShip('kade'):null;
+ return r.course?expeditionMark('Approach beyond the ochre moon',outerMoonFix):null;
+}
+function outerVictim(e,s){
+ if(e.spherePart||s.phase==='cross')return null;
+ const g=e.outerGuard;
+ if(g!=null){
+  if(!e.passSlot&&g<3)return flight;
+  const paired=[3,0,2,1][g];return expeditionShip('sortie'+paired+'-'+(e.passSlot===2?1:0))||expeditionShip('orrel');
+ }
+ if(e.outerPair!=null){
+  const sector=[1,3,2,0][e.outerPair];
+  return nearest(expeditionHostiles().filter(q=>q.outerGuard===sector),e.pos);
+ }
+ if(e.expeditionRole==='kade'&&!s.outerFlight.centre)return null;
+ return nearest(expeditionHostiles().filter(q=>q.outerGuard!=null&&dist(q.pos,e.pos)<900),e.pos);
+}
+function moveOuterActor(e,s,dt){
+ if(e.outerBattery!=null){
+  const r=s.outerFlight;
+  if(r.wingsAt!=null){
+   const nearestShip=nearest([flight,...expeditionShips().filter(q=>!q.expeditionFoe)],e.pos);
+   if(nearestShip&&dist(nearestShip.pos,e.pos)<1250)updateDefenseBattery(e,nearestShip,dt);
+  }
+  return true;
+ }
+ if(e.spherePart)return true;
+ const r=s.outerFlight;
+ if(r.wingsAt==null){steerPatrol(e,V.add(outerMoonFix,e.outerSlot),285,dt);return true}
+ if(e.expeditionRole==='kade'&&!r.centre){steerPatrol(e,[0,880,0],315,dt);return true}
+ const victim=outerVictim(e,s);
+ if(victim&&dist(e.pos,victim.pos)>580){steerPatrol(e,victim.pos,e.expeditionFoe?285:330,dt);return true}
+ if(victim)return false;
+ if(e.expeditionFoe)return true;
+ if(s.phase==='cross'){steerPatrol(e,V.add([0,480,0],e.outerSlot),320,dt);return true}
+ if(e.outerPair==null)followWingSlot(e,dt,e.expeditionRole==='ward'?[25,20,-100]:e.outerSlot);
+ return true;
+}
+function updateOuterSphere(s,dt){
+ const r=s.outerFlight;r.clock+=dt;
+ if(!s.outerCheckpoint&&mode==='flight'){save();s.outerCheckpoint=JSON.parse(JSON.stringify(p));save()}
+ if(dist(flight.pos,outerLockFix)>18000){retryExpeditionFlight('outerCheckpoint');notify('Left the sphere operation · flight recorder restored');return}
+ queueFlightOrders(r,'outerSight','outerWall','outerWay','outerCourse');
+ if(r.lock){flyOuterLock(s,dt);return}
+ if(r.heard.includes('outerCourse')&&!r.course){r.course=true;selectExpedition();save()}
+ if(r.wingsAt==null&&expeditionShips().some(e=>!e.expeditionFoe&&dist(e.pos,outerMoonFix)<2000)){
+  r.wingsAt=r.clock;expeditionPhase('approach');
+ }
+ const kade=expeditionShip('kade');
+ if(!r.centre&&r.wingsAt!=null&&kade&&dist(kade.pos,outerLockFix)<3500){
+  r.centre=true;queueFlightOrders(r,'outerLock','outerAssign');save();
+ }
+ if(!r.feedsMarked&&r.heard.includes('outerAssign')){r.feedsMarked=true;if(s.phase!=='cross')expeditionPhase('feeds')}
+ const lost=s.lost.filter(role=>/^feed[0-3]$/.test(role)).length;
+ const lines=['outerOne','outerTwo','outerThree','outerDrop'];
+ if(lost>(r.disabled||0)){
+  if((r.disabled||0)<2&&lost>=2||lost===4)for(const ally of expeditionShips().filter(q=>!q.expeditionFoe))ally.health=Math.max(ally.health,ally.maxHealth*.75);
+  r.disabled=lost;queueFlightOrders(r,...lines.slice(0,lost));
+  if(lost===4){r.cutAt=r.clock;queueFlightOrders(r,'outerDoor','outerReply')}
+  save();
+ }
+ if(r.cutAt!=null&&r.clock>=r.cutAt+5&&s.phase!=='cross')expeditionPhase('cross');
+ if(s.phase==='cross'&&!s.aligned&&dist(flight.pos,[0,330,0])<250){
+  const guiding=!!flight.auto||r.dockRequested;
+  s.aligned=true;world=world.filter(e=>!e.expeditionMark);flight.auto=null;selectExpedition();if(guiding)startOuterLock(r);save();
+ }
+ if(s.crossed){
+  for(const key of r.calls){const [actor,line]=sphereTalk[key];recordTransmission(line,actor)}
+  snapshotExpedition();p.mission.sphereWing=Object.fromEntries(expeditionShips().filter(e=>!e.expeditionFoe).map(e=>[e.expeditionRole,s.ships[e.expeditionRole]]));
+  const transform=([x,y,z])=>[x,z,-y],heading=transform(flight.direction[2]),right=transform(flight.direction[0]);
+  const yaw=Math.atan2(heading[0],heading[2]),pitch=Math.asin(clamp(heading[1],-1,1)),level=V.basis(yaw,pitch);
+  const roll=Math.atan2(V.dot(right,level[1]),V.dot(right,level[0]));
+  const release={view:flight.view,mouseFlight:flight.mouseFlight,energy:flight.energy,thruster:flight.thruster,
+   yaw,pitch,roll,direction:V.basis(yaw,pitch,roll),vel:transform(flight.vel),speed:flight.speed,throttle:flight.throttle};
+  const exit=transform(flight.pos);
+  finishExpeditionLeg();spawnLocal();
+  Object.assign(flight,release,{pos:exit});expeditionState().receivingMist=1.3;
+  enterFlight(true,true,true);save();return;
+ }
+ if(mode==='flight')playFlightOrders(r,sphereTalk,outerSeconds);
+}
+
+function outerLockTarget(e){
+ return e?.spherePart==='outerAirlock'||e?.expeditionMark==='Enter the airlock'||e?.expeditionMark==='Outer airlock · approach';
+}
+function requestOuterLock(e){
+ if(!outerLockTarget(e)||!outerSphereActive())return false;
+ const s=expeditionState(),r=s.outerFlight;
+ if(s.phase!=='cross'){notify('Outer airlock shield is still carrying current');return true}
+ if(r.lock)return true;
+ const point=[0,330,0];
+ if(dist(point,flight.pos)<250||s.aligned&&Math.hypot(flight.pos[0],flight.pos[2])<195&&flight.pos[1]<330){
+  startOuterLock(r);return true;
+ }
+ r.dockRequested=true;
+ maneuver('goto',expeditionMark('Outer airlock · approach',point));return true;
+}
+function startOuterLock(r){
+ r.lock={age:0,from:flight.pos.slice(),yaw:flight.yaw,pitch:flight.pitch,roll:flight.roll};
+ flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=0;flight.vel=[0,0,0];
+ sound('dock');save();
+}
+function flyOuterLock(s,dt){
+ const r=s.outerFlight,lock=r.lock;lock.age+=dt;
+ const align=smoothStep(clamp(lock.age/2.4,0,1)),entry=[0,Math.min(330,lock.from[1]),0];
+ const descent=clamp((lock.age-2.4)/5,0,1);
+ poseCoreLock(V.add(V.mix(lock.from,entry,align),[0,(-440-entry[1])*descent,0]),lock.yaw,lock.pitch+(-Math.PI/2-lock.pitch)*align,lock.roll*(1-align));
+ if(descent>=1){
+  flight.vel=[0,(-440-entry[1])/5,0];flight.speed=V.len(flight.vel);flight.throttle=clamp(flight.speed/ship().speed,0,1);
+  delete r.lock;s.crossed=true;save();
+ }
+}
+
+function drawSphereLockMist(w,h){
+ const s=p.mission?.expeditionState;
+ let density=0;
+ if(s?.outerFlight&&s.phase==='cross'&&Math.hypot(flight.pos[0],flight.pos[2])<257)
+  density=smoothStep(clamp((-flight.pos[1]-210)/190,0,1));
+ else if(s?.receivingMist>0)density=smoothStep(clamp(s.receivingMist/1.3,0,1));
+ if(!density)return;
+ pen.save();pen.globalAlpha=density;pen.fillStyle='#233133';pen.fillRect(0,0,w,h);pen.restore();
+}

@@ -45,14 +45,15 @@ function npcSalvoDamage(e,weapon,count){
 }
 function npcWeaponMounts(e,includeDestroyed=false){
  if(twinBatteryShip(e))return [0,1].map(slot=>({index:e.gunIndex,slot,key:'t'+slot,turret:true,label:slot?'Port battery':'Starboard battery'}));
- const hull=U.ships[e.hullIndex??e.model],count=e.structure||e.capital?1:Math.max(1,Math.min(e.gunSlots??Infinity,hull?.mounts||1)),primary=U.guns[e.gunIndex||0]?e.gunIndex||0:0;
+ const hull=U.ships[e.hullIndex??e.model],count=e.structure||e.capital?1:e.gunSlots===0?0:Math.max(1,Math.min(e.gunSlots??Infinity,hull?.mounts||1)),primary=U.guns[e.gunIndex||0]?e.gunIndex||0:0;
  const pool=localCombatGuns(e,hull);
  const seed=hash(e.loadoutName||e.name),indices=Array.from({length:count},(_,slot)=>e.gunLoadout?.[slot]??(slot===0||!pool.length?primary:pool[(seed+slot)%pool.length]));
  const mounts=indices.map((index,slot)=>({index,slot,key:String(slot),turret:false,label:'Gun '+(slot+1)}));
  const cache=regionalCombatProfile().turrets,limit=Math.min(e.fitClass??10,hull?.weaponClass||1,npcCombatTier(e));
  if(!cache.has(limit))cache.set(limit,U.guns.flatMap((g,i)=>g.turret&&!g.missionLoot&&g.tier<=limit?[i]:[]));
  const turrets=cache.get(limit);
- if(!e.structure&&!e.capital&&turrets.length)for(let slot=0;slot<Math.min(e.turretSlots??Infinity,hull?.turrets||0);slot++)mounts.push({index:e.turretIndex??turrets[(seed+slot)%turrets.length],slot,key:'t'+slot,turret:true,label:'Turret '+(slot+1)});
+ const turretCount=e.turretLoadout?.length??Math.min(e.turretSlots??Infinity,hull?.turrets||0);
+ if(!e.structure&&!e.capital&&(e.turretLoadout||turrets.length))for(let slot=0;slot<turretCount;slot++)mounts.push({index:e.turretLoadout?.[slot]??e.turretIndex??turrets[(seed+slot)%turrets.length],slot,key:'t'+slot,turret:true,label:'Turret '+(slot+1)});
  return includeDestroyed||!e.fittingHealth?mounts:mounts.filter(m=>e.fittingHealth[m.key]!==0);
 }
 function hasTargetableFittings(e){
