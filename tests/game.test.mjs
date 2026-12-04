@@ -8121,3 +8121,15 @@ test('the repair quay uses an open lower tunnel and the moving crane is pickable
  visitBadlandsQuay(base,{mesh:(k,build,pos,scale,basis)=>{if(k==='badlands-crane')second=basis[2]}},V.basis(base.yaw,base.pitch,base.roll),9);`);
  assert.equal(run("base.badlandsQuay&&hasShutters(base)&&!opening&&hit?.distance>5&&hit.distance<12&&dist(first,second)>.05&&portVistaPlan(sys(),base).structure==='asteroid'"),true);
 });
+test('both surveying modes keep the two Badlands mouths distinct and cross them in both directions',()=>{
+ for(const slot of ['free','classic']){
+  const run=game(true);run(`p=newPilot('${slot}');p.system='New York';p.port=null;if(p.slot==='classic'){p.chapter=13;p.vigilSurvey=1}spawnLocal();enterFlight();
+  rescueSector();const inner=rescueMouth('shortIn'),outer=rescueMouth('shortOut'),mouths=world.filter(e=>e.chartedFold);
+  const relativeHeight=outer.pos[1]-inner.pos[1],opening=normAngle(inner.yaw-outer.yaw);
+  function cross(from,to){let src=rescueMouth(from);flight.pos=V.add(src.pos,[60,0,0]);maneuver('dock',src);if(!transit)return false;
+   while(transit)updateTransit(.1);const other=rescueMouth(to);return dist(flight.pos,other.pos)<350&&V.dot(V.unit(flight.vel),V.basis(other.yaw)[2])>.99}
+  `);
+  assert.equal(run("mouths.length===2&&relativeHeight===-5000&&Math.abs(Math.abs(opening)-50*Math.PI/180)<1e-5&&dist(inner.pos,outer.pos)>50000"),true);
+  assert.equal(run("cross('shortIn','shortOut')&&cross('shortOut','shortIn')"),true);
+ }
+});

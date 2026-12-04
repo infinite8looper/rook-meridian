@@ -10181,6 +10181,40 @@
     }
   },
   {
+    "key": "Kade\nCaptain, Ellis left something for you in the machine shop. Did you find it before they shut the airlock?",
+    "line": "Captain, Ellis left something for you in the machine shop. Did you find it before they shut the airlock?",
+    "speaker": "Kade",
+    "text": "Captain, Ellis left something for you in the machine shop. Did you find it before they shut the airlock?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nI can see the peak under your helmet strap. You’ll bend it like that. All right, Captain. Bring them home.",
+    "line": "I can see the peak under your helmet strap. You’ll bend it like that. All right, Captain. Bring them home.",
+    "speaker": "Kade",
+    "text": "I can see the peak under your helmet strap. You’ll bend it like that. All right, Captain. Bring them home.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
     "key": "Kade\nThere’s a new listening station in Meridian. The dish picks up the cooling wake of a cloaked ship. As long as it’s working, Night Ferry can’t come in to collect us.",
     "line": "There’s a new listening station in Meridian. The dish picks up the cooling wake of a cloaked ship. As long as it’s working, Night Ferry can’t come in to collect us.",
     "speaker": "Kade",
@@ -10212,6 +10246,74 @@
       "id": "Ellis Ward",
       "slot": 2,
       "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Kade\nThe listening crew bolted their receiver to a gas collector. The collectors used to send out weather warnings on that band.",
+    "line": "The listening crew bolted their receiver to a gas collector. The collectors used to send out weather warnings on that band.",
+    "speaker": "Kade",
+    "text": "The listening crew bolted their receiver to a gas collector. The collectors used to send out weather warnings on that band.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nIf they get our engine traces they’ll find the carrier as well. We need to leave them with nothing to send.",
+    "line": "If they get our engine traces they’ll find the carrier as well. We need to leave them with nothing to send.",
+    "speaker": "Kade",
+    "text": "If they get our engine traces they’ll find the carrier as well. We need to leave them with nothing to send.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nThere’s our fold. The far mouth is five kilometres below us. Check the height on your scope when you come through.",
+    "line": "There’s our fold. The far mouth is five kilometres below us. Check the height on your scope when you come through.",
+    "speaker": "Kade",
+    "text": "There’s our fold. The far mouth is five kilometres below us. Check the height on your scope when you come through.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nEllis, I have your light again. Elias, the collector should be below your right wing. Take us in.",
+    "line": "Ellis, I have your light again. Elias, the collector should be below your right wing. Take us in.",
+    "speaker": "Kade",
+    "text": "Ellis, I have your light again. Elias, the collector should be below your right wing. Take us in.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {

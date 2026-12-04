@@ -39,7 +39,7 @@ function gateRunIn(gate,axis,from){
 }
 function transitStart(e){if(transit||warp)return;const restriction=concordGateRestriction(e);if(restriction){flight.auto=null;notify(restriction);return}if(holdWagerCall(e)||borderLaneHold(e)||holdReturnPort(e)||holdRecoveryDeparture(e)||holdBell(e)||holdExpedition(e)||holdOutlawRoute(e)||holdAtAshbyGate(e)||holdBlockadeLane(e))return;rememberLocation(e);if(laneOffline(e)){flight.auto=null;notify(e.convoyJammed?'Lane jammed · raider signal active':'Lane offline · awaiting automatic repair');return}flight.cruise=false;flight.charge=0;flight.auto=null;flight.engineKill=false;flight.controlBank=0;const lane=e.kind==='lane',hole=e.kind==='hole';const mate=coupledExit(e,V.sub(e.pos,flight.pos)),approach=V.unit(V.sub(lane&&mate?mate.pos:e.pos,lane&&mate?e.pos:flight.pos));
  const motion=Math.abs(V.dot(flight.vel,V.basis(e.yaw,e.pitch,e.roll)[2]))>.01?flight.vel:flight.direction[2];
- const d=e.kind==='gate'?gateTravelAxis(e,V.sub(e.pos,flight.pos),motion):approach;
+ const d=e.kind==='gate'||e.chartedFold?gateTravelAxis(e,V.sub(e.pos,flight.pos),motion):approach;
  const from=flight.pos.slice(),to=lane&&mate?mate.pos:e.pos,pre=V.sub(e.pos,V.mul(d,lane?19:hole?22:gateRunIn(e,d,from)));
  transit={e,age:0,align:lane?.7:hole?.7:1.42,duration:lane?2.25:hole?2.15:2.6,from,to,pre,axis:d,lane,hole,gate:e.id};
  if(lane){boardExpeditionLane(e);boardBellLane(e);followEscapeLane(e);transit.align=0;transit.end=V.add(to,V.mul(d,95));transit.duration=1+dist(from,transit.end)/1200;transit.startVelocity=flight.vel.slice();transit.startYaw=flight.yaw;transit.startPitch=flight.pitch;transit.startRoll=flight.roll;
@@ -115,7 +115,7 @@ function placeJumpArrival({e,previous,axis}){
   world.find(g=>g.destination===previous&&g.portalIndex===e.portalIndex);
  if(!reciprocal)return;
  const inward=V.unit(V.mul(reciprocal.pos,-1));
- const direction=reciprocal.kind==='gate'?gateTravelAxis(reciprocal,inward,axis):inward;
+ const direction=reciprocal.chartedFold?V.basis(reciprocal.yaw)[2]:reciprocal.kind==='gate'?gateTravelAxis(reciprocal,inward,axis):inward;
  const wickReturn=previous==='Omega-3'&&p.system==='Cambridge'&&e.kind==='hole'&&p.mission?.wickPassage&&expeditionLeg()==='defectors';
  const tideArrival=chartedTidehaven()&&previous==='Frankfurt'&&e.portalIndex===1&&expeditionLeg()==='kesselFerry';
  const vigilArrival=p.vigilSurvey&&e.rescueMouth==='departure'&&expeditionLeg()==='rescueAmbush';
@@ -381,7 +381,8 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;advanceCourierCl
 function maneuver(kind,e=target(),keepCourse=false){
  if(p.mission?.expeditionState?.fieldDeparture?.waiting&&(kind!=='dock'||e!==krellPortal()))delete p.mission.expeditionState.fieldDeparture.waiting;
  const state=p.mission?.expeditionState,berthQueue=state?.hollowFlight||state?.verdantApproach||state?.azureFlight;
- if(state?.vigilDeparture?.waiting&&(kind!=='dock'||e!==rescuePortal()))delete state.vigilDeparture.waiting;
+ const dispatch=state?.vigilDeparture||state?.vigilFold;
+ if(dispatch?.waiting&&(kind!=='dock'||e!==rescuePortal()))delete dispatch.waiting;
  if(state?.vigilAmbush?.waiting&&(kind!=='dock'||e!==laneRoutePort('Buffalo Base')))delete state.vigilAmbush.waiting;
  if(state?.forgeConvoy?.waiting&&(kind!=='dock'||e!==kesselBerth()))delete state.forgeConvoy.waiting;
  if(berthQueue?.waiting&&(kind!=='dock'||e!==krellPort()))delete berthQueue.waiting;
@@ -402,7 +403,7 @@ function maneuver(kind,e=target(),keepCourse=false){
  if(kind==='dock'&&!['station','planet','lane','gate','hole'].includes(e.kind)){notify('Docking requires a port, trade lane, jump gate or jump hole.');return}
  if(kind==='formation'&&e.outlawRole==='kade'&&p.mission?.outlaw?.raid&&p.mission.outlaw.open){notify('Kade has a separate jump clearance');return}
  if(kind==='formation'&&!['traffic','escort','racer'].includes(e.kind)){notify('Select a friendly ship to join formation.');return}
- if(kind==='formation'&&state?.vigilDeparture&&['kade','ward'].includes(e.expeditionRole)){notify('You lead this flight. Kade and Ward will follow you.');return}
+ if(kind==='formation'&&dispatch&&['kade','ward'].includes(e.expeditionRole)){notify('You lead this flight. Kade and Ward will follow you.');return}
  if(flight.portRequest&&(kind!=='dock'||flight.portRequest.port!==e.id))clearPortRequest();
  if(!keepCourse)flight.localCourse=null;
  flight.gateQueued=false;flight.berthQueued=false;
@@ -420,6 +421,7 @@ function manualFlight(){
  if(p.mission?.expeditionState?.fieldDeparture)delete p.mission.expeditionState.fieldDeparture.waiting;
  const state=p.mission?.expeditionState,queue=state?.hollowFlight||state?.verdantApproach||state?.coastGuide||state?.azureFlight;
  if(state?.vigilDeparture)delete state.vigilDeparture.waiting;
+ if(state?.vigilFold)delete state.vigilFold.waiting;
  if(state?.vigilAmbush)delete state.vigilAmbush.waiting;
  if(queue)delete queue.waiting;
  if(state?.veilDeparture)delete state.veilDeparture.waiting;if(state?.veilFleet)delete state.veilFleet.waiting;

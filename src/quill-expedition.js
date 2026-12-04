@@ -360,6 +360,7 @@ function expeditionState(){
   if(leg==='rescueAmbush'&&p.vigilSurvey){
    m.expeditionState.phase='ambush';m.expeditionState.vigilAmbush={clock:0,calls:[],heard:[]};
   }
+  if(leg==='rescueShortcut'&&p.vigilSurvey)m.expeditionState.vigilFold={clock:0,calls:[],heard:[]};
   if(leg==='kesselFerry'&&chartedTidehaven())m.expeditionState.tidalFlight={clock:0,calls:[],heard:[]};
   if(leg==='kesselYard'&&chartedForge())m.expeditionState.forgeSortie={strikeRevision:1,clock:0,pilots:{},calls:[],heard:[]};
   if(leg==='kesselRelief'&&chartedForge())m.expeditionState.amberDefense={calls:[],heard:[]};
@@ -418,7 +419,7 @@ function expeditionAnchor(){
 }
 function snapshotExpedition(){
  const s=p?.mission?.expeditionState;if(!s||s.leg!==expeditionLeg()||p.mission.system!==p.system)return;
- const surveyed=s.eisenmarkApproach||s.eisenmarkInspection||s.forgeConvoy||s.amberDefense||s.forgeSortie||s.tidalFlight||s.vigilDeparture||s.vigilAmbush;if(surveyed)saveFieldHelm(surveyed);
+ const surveyed=s.eisenmarkApproach||s.eisenmarkInspection||s.forgeConvoy||s.amberDefense||s.forgeSortie||s.tidalFlight||s.vigilDeparture||s.vigilAmbush||s.vigilFold;if(surveyed)saveFieldHelm(surveyed);
  const ships=expeditionShips();if(!ships.length)return;
  if(s.vigilAmbush)saveBadlandsStores(s);
  if(s.veilDeparture||s.veilFleet)saveFieldHelm(s.veilDeparture||s.veilFleet);
@@ -448,7 +449,7 @@ function snapshotExpedition(){
  else delete s.transit;
 }
 function resumeExpeditionLane(){
- const vigil=p.mission?.expeditionState?.vigilDeparture||p.mission?.expeditionState?.vigilAmbush;if(vigil)resumeFieldHelm(vigil);
+ const state=p.mission?.expeditionState,vigil=state?.vigilDeparture||state?.vigilAmbush||state?.vigilFold;if(vigil)resumeFieldHelm(vigil);
  const watch=p.mission?.expeditionState?.eisenmarkApproach||p.mission?.expeditionState?.eisenmarkInspection||p.mission?.expeditionState?.forgeConvoy||p.mission?.expeditionState?.amberDefense||p.mission?.expeditionState?.forgeSortie||p.mission?.expeditionState?.tidalFlight;if(watch)resumeFieldHelm(watch);
  const veil=p.mission?.expeditionState?.veilDeparture||p.mission?.expeditionState?.veilFleet;if(veil)resumeFieldHelm(veil);
  if(p.mission?.expeditionState?.cedarEscort)resumeFieldHelm(p.mission.expeditionState.cedarEscort);
@@ -627,7 +628,7 @@ function holdExpedition(e){
  if(step()?.evac)return holdEvacuation(e);
  if(step()?.lair)return holdLairCourse(e);
  if(step()?.president){
-  if(expeditionState().vigilDeparture&&e===rescuePortal())return holdVigilCrossing(expeditionState(),e);
+  if((expeditionState().vigilDeparture||expeditionState().vigilFold)&&e===rescuePortal())return holdVigilCrossing(expeditionState(),e);
   if(expeditionState().vigilAmbush&&e===laneRoutePort('Buffalo Base'))return holdBadlandsBerth(expeditionState(),e);
   if(e===rescueBerth()||expeditionCrossing(e)){
    if(dist(flight.pos,e.pos)>=fieldRange(e)||['kade','ward'].every(role=>{const q=expeditionShip(role);return q&&dist(q.pos,e.pos)<=e.r+900}))return false;

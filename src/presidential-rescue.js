@@ -42,8 +42,14 @@ const rescueTalk={
  nurse:['Strider','A nurse used to send her father his shirts to wash. Somebody signed the sort slip twice. You have no idea how much we can get through on a clean shirt.'],
  ready:['Kade','Keep one plate back for us, Captain. We’ll see you out by the restricted gate.'],
  away:['Strider','I’m going round the long way to collect my ships. Kade has the short cut through this cloud. See you at the mine fence.'],
+ package:['Kade','Captain, Ellis left something for you in the machine shop. Did you find it before they shut the airlock?'],
+ brim:['Kade','I can see the peak under your helmet strap. You’ll bend it like that. All right, Captain. Bring them home.'],
  dish:['Kade','There’s a new listening station in Meridian. The dish picks up the cooling wake of a cloaked ship. As long as it’s working, Night Ferry can’t come in to collect us.'],
  passage:['Ward','The two returns on that screen are the ends of the same hole. I knew a fellow who went through twice because he wanted to see himself coming.'],
+ collector:['Kade','The listening crew bolted their receiver to a gas collector. The collectors used to send out weather warnings on that band.'],
+ silence:['Kade','If they get our engine traces they’ll find the carrier as well. We need to leave them with nothing to send.'],
+ lowEnd:['Kade','There’s our fold. The far mouth is five kilometres below us. Check the height on your scope when you come through.'],
+ lowLight:['Kade','Ellis, I have your light again. Elias, the collector should be below your right wing. Take us in.'],
  quiet:['Ward','Big dish in the middle. Nothing on the ship band. Look at the square shadows beside it. Those are gun platforms.'],
  scramble:['Kade','Got a scramble from the near platform. They’ve called fighters off the patrol. Take the dish and get us clear.'],
  blind:['Ward','Dish has gone cold. I can hear the noise of the field again. That must be what the sound man on the carrier hears all day.'],
@@ -170,10 +176,21 @@ const rescueSites={
 };
 const rescueFenceMarks=[[2200,600,-37500],[860,430,-40000],[1400,500,-41600],[-500,380,-43500],[-1500,390,-44900]];
 function rescueMouth(key){return world.find(e=>e.rescueMouth===key)}
+function placeBadlandsFolds(charted){
+ const ends=[['shortIn','Badlands inner fold',[36040,0,76380],82],['shortOut','Badlands outer fold',[68033,-5000,36720],83]];
+ for(const [key,name,survey,portalIndex] of ends){
+  if(rescueMouth(key))continue;
+  const pos=charted?slateSurveyPoint(...survey):rescueSites[key].slice();
+  const angle=key==='shortIn'?50*Math.PI/180:0;
+  const heading=charted?surveyFormation(survey,[Math.cos(angle/2),0,Math.sin(angle/2),0]).yaw:0;
+  add('hole',name,pos,{rescueMouth:key,destination:'New York',portalIndex,chartedFold:charted,yaw:heading,r:55,scale:25});
+ }
+}
 function rescueSector(){
  if(p.system==='New York'&&(p.vigilSurvey||!p.mission?.rescueRevision&&(p.hearthSurvey||p.slot==='free'&&p.hearthHorizon))){
   const quay=laneRoutePort('Buffalo Base');Object.assign(quay,{badlandsQuay:true,r:266,scale:1,pos:slateSurveyPoint(...hearthPorts['Buffalo Base'])});
  }
+ if(p.system==='New York'&&(p.vigilSurvey||p.slot==='free'&&p.hearthHorizon))placeBadlandsFolds(true);
  if(p.system==='Alaska'){
   const prison=laneRoutePort('Prison Station Mitchell');
   if(prison)Object.assign(prison,{prisonWard:true,scale:37,r:118});
@@ -197,8 +214,7 @@ function rescueSector(){
    const entry=laneRoutePort('hole:Texas');entry.rescueMouth='entry';entry.pos=slateSurveyPoint(...hearthPorts['hole:Texas']);
   }else hole('entry','Carrier debris passage',rescueSites.entry,origin,81);
  }
- hole('shortIn','Badlands inner fold',rescueSites.shortIn,'New York',82);
- hole('shortOut','Badlands outer fold',rescueSites.shortOut,'New York',83);
+ placeBadlandsFolds(!!p.vigilSurvey);
  laneRoutePort('Buffalo Base').pos=p.vigilSurvey?slateSurveyPoint(...hearthPorts['Buffalo Base']):rescueSites.buffalo.slice();laneRoutePort('gate:Alaska').pos=rescueSites.gate.slice();
  const carrier=laneRoutePort(ferryName);if(carrier){carrier.pos=rescueSites.recovery.slice();carrier.scale=43;carrier.r=88;carrier.yaw=.73}
  const rng=seeded('Badlands mine boundary');for(let j=0;j<rescueFenceMarks.length;j++){
@@ -242,7 +258,7 @@ function rescueMark(name,at){return expeditionMark(name,at)}
 function rescueOrigin(){
  const s=expeditionState();if(s.origin)return s.origin;
  const starts={rescueDeparture:laneRoutePort(ferryName)?.pos,rescueAmbush:rescueMouth('entry')?.pos,rescueShortcut:laneRoutePort('Buffalo Base')?.pos,
-  rescueFence:rescueSites.shortOut,rescuePrison:rescueSites.alaskaGate,rescueEscape:rescueSites.prison,rescueHome:rescueSites.gate};
+  rescueFence:rescueMouth('shortOut')?.pos,rescuePrison:rescueSites.alaskaGate,rescueEscape:rescueSites.prison,rescueHome:rescueSites.gate};
  return s.origin=(starts[s.leg]||flight.pos).slice();
 }
 function rescueCameraActive(){
@@ -265,8 +281,8 @@ function rescueGateOffset(offset){return V.add(rescueGate().pos,offset)}
 function buildRescueFlight(){
  const s=expeditionState(),phase=s.phase,leg=s.leg,home=s.checkpoint||rescueOrigin();
  const arrival=p.vigilSurvey&&leg==='rescueAmbush';
- const kadeSite=s.vigilDeparture?[-18220,0,-72425]:arrival?slateSurveyPoint(15425,0,83660):V.add(home,[95,75,140]);
- const wardSite=s.vigilDeparture?[-18120,0,-72400]:arrival?slateSurveyPoint(15500,0,83760):V.add(home,[-90,60,160]);
+ const kadeSite=s.vigilDeparture?[-18220,0,-72425]:s.vigilFold?slateSurveyPoint(26469,248,74510):arrival?slateSurveyPoint(15425,0,83660):V.add(home,[95,75,140]);
+ const wardSite=s.vigilDeparture?[-18120,0,-72400]:s.vigilFold?slateSurveyPoint(26235,253,74407):arrival?slateSurveyPoint(15500,0,83760):V.add(home,[-90,60,160]);
  const kadeBearing=s.vigilDeparture?tidehavenBearing([-.3,0,1,.0213]):{};
  const wardBearing=s.vigilDeparture?tidehavenBearing([-.3584,.0175,.9331,.0213]):{};
  const kade=rescueActor('kade','Nami Kade',6,kadeSite,900,false,{yaw:kadeBearing.yaw||0,pitch:kadeBearing.pitch||0});
@@ -289,7 +305,7 @@ function buildRescueFlight(){
   }
  }
  rescueActor('ward','Ellis Ward',6,wardSite,830,false,{yaw:wardBearing.yaw||0,pitch:wardBearing.pitch||0});
- if(s.vigilAmbush)buildBadlandsWatch(s);
+ if(s.vigilAmbush||s.vigilFold)buildBadlandsWatch(s);
  else if(leg==='rescueAmbush'&&phase==='ambush')rescueWing('watch','Border picket',5,p.vigilSurvey?slateSurveyPoint(15570,300,81822):V.add(rescueSites.entry,[160,130,-450]));
  if(leg==='rescueFence'){
   if(phase!=='start'&&!s.legacyGate){
@@ -335,7 +351,7 @@ function rescueObjective(){
  switch(s.leg){
  case 'rescueDeparture':return s.vigilDeparture?(phase==='start'?null:rescuePortal()):expeditionShip('kade');
  case 'rescueAmbush':return s.vigilAmbush&&phase==='approach'?laneRoutePort('Buffalo Base'):first('watch')||expeditionShip('ward');
- case 'rescueShortcut':return expeditionShip('ward');
+ case 'rescueShortcut':return s.vigilFold?(phase==='start'?expeditionShip('striderFighter'):rescuePortal()):expeditionShip('ward');
  case 'rescueFence':
   if(['start','dish','scramble'].includes(phase))return expeditionShip('dish')||rescueMark('Listening station coordinates',rescueSites.dish);
   if(phase==='muster')return expeditionShip('strider');
@@ -361,6 +377,7 @@ function buildEvacuationBoats(){
 function rescueOrders(){
  const s=expeditionState();
  if(s.vigilAmbush)return badlandsOrders(s);
+ if(s.vigilFold)return badlandsFoldOrders(s);
  if(s.vigilDeparture){
   if(s.phase==='start')return ['Await Kade’s call.','Kade and Ward are forming on your wings.'];
   return [s.phase==='open'?'Take the Meridian jump hole.':'Lead the flight to the Meridian jump hole.',s.vigilDeparture.waiting?'Holding for your wing’s clearance.':rescuePortal().name];
@@ -381,7 +398,7 @@ function vigilWingReady(hole){
 }
 function holdVigilCrossing(s,hole){
  if(!inInteractionRange(hole,flight.pos)||s.phase==='open'&&vigilWingReady(hole))return false;
- const r=s.vigilDeparture;
+ const r=s.vigilDeparture||s.vigilFold;
  if(!r.waiting)notify(s.phase==='open'?'Waiting for Kade and Ward to form up.':'Hold for the far beacon.');
  r.waiting=true;flight.auto=null;flight.throttle=0;flight.charge=0;flight.cruise=false;save();return true;
 }
@@ -405,6 +422,7 @@ function updateRescueFlight(dt){
  const s=expeditionState(),phase=s.phase,leg=s.leg;s.age+=dt;speakExpedition();
  if(s.vigilDeparture){updateVigilDeparture(s,dt);return}
  if(s.vigilAmbush){updateBadlandsWatch(s,dt);return}
+ if(s.vigilFold){updateBadlandsFold(s,dt);return}
  const near=(e,r)=>e&&dist(flight.pos,e.pos)<r,alive=prefix=>expeditionHostiles().some(e=>e.expeditionRole.startsWith(prefix));
  if(leg==='rescueDeparture'&&phase==='start'&&near(expeditionShip('kade'),930))rescuePhase('open','wake','hole','suitcase');
  if(leg==='rescueAmbush'){
@@ -475,6 +493,7 @@ function rescueVictim(e){
 function moveRescueShip(e,dt){
  const s=expeditionState(),role=e.expeditionRole;
  if(s.vigilAmbush)return moveBadlandsPilot(e,s,dt);
+ if(s.vigilFold)return moveBadlandsFold(e,s,dt);
  if(s.vigilDeparture){
   if(transit?.e===rescuePortal()){
    const hole=transit.e,remaining=Math.max(dt,transit.align+transit.duration-transit.age);

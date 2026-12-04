@@ -5,7 +5,7 @@
 - [x] Move Night Ferry during the debrief and preserve the drawings, standings and pay on arrival.
 - [x] Lead Kade and Ward to the charted jump hole. Match the radio order, both formation slots, the five-kilometre call and the held jump request across reloads.
 - [x] Rebuild the five-fighter ambush, four-ship watch, 3.5 km hail and clearance to the excavated repair berth.
-- [ ] Trace Strider and his four fighters after the separate departure.
+- [x] Trace Strider and his four fighters after the separate departure. WebGL and Canvas restored the split formation and the selected inner fold on reload.
 - [ ] Compare the listening array, prototype flight, prison boarding, evacuation and Chapter Eleven settlement against the recording and mission triggers.
 
 ## Eisenmark orbital approaches

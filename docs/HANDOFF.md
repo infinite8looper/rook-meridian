@@ -4,6 +4,10 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · The two Badlands folds
+
+The ambush and repair berth passed all 699 tests and are backed up on the expansion branch at `05b1f73`. WebGL and Canvas then flew from the machine shop with Strider and his four pilots. The captain’s group was 34 km from Rook when Rook crossed with Kade and Ward. Both browsers played eight calls, restored two mid-flight saves and emerged 200 metres from the other mouth, five kilometres below the departure plane. A separate test crossed the pair in both directions in free flight and after the classic campaign. This second launch is still in the working tree. Run its full suite, record the departure from the game and review the gallery. Next, reconstruct the far-side wing rendezvous and eight-second radio delay, the surveyed gas collector, two platforms and six interceptors. Compare the cruiser rendezvous, mine corridor, gate and prison against the mission and recorded flight. Verify the pending Tidehaven Pages receipt before the next main release.
+
 ## December 4 · Selvedge watch and the Badlands repair quay
 
 The ten-call departure passed all 697 tests and is backed up on the expansion branch as `e8b5891`. The Tidehaven Pages run is 47285550460 on main at `525dc5c`. Verify its published capture receipt before another main release.
