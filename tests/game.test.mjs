@@ -1726,8 +1726,8 @@ test('both Lonner leads survive a saved conversation and change Kade’s prisone
   run(`finishRoom();ashbyAction('follow');finishRoom();ashbyAction('leave');
    let atPad=p.port==='Manhattan'&&step().kind==='crossing';
    const st=currentDef().steps;p.mission.step=st.findIndex(s=>s.livePod);p.system='Colorado';p.port=null;spawnLocal();enterFlight();
-   let pod=obj();p.cargo.Water=holdSize();flight.pos=pod.pos.slice();interact(pod);let refused=p.mission.step===st.findIndex(s=>s.livePod);
-   p.cargo.Water--;interact(pod);let carried=load()===holdSize()&&p.mission.prisoner;
+   const pod=obj();p.cargo.Water=holdSize();flight.pos=pod.pos.slice();interact(pod);
+   const carried=p.cargo.Water===holdSize()&&load()===holdSize()&&p.mission.prisoner;
    flight.pos=obj().pos.slice();for(let i=0;i<140;i++)updateAshbyGate(1);
    progressStage();arrive('New York');flight.pos=custodyFort().pos.slice();
    for(let i=0;i<20;i++)updateCustodyEscort(1);
@@ -1736,7 +1736,7 @@ test('both Lonner leads survive a saved conversation and change Kade’s prisone
    flight.pos=V.add(receivingShip().pos,[0,200,0]);
    for(let i=0;i<70&&step().kind==='custody';i++)updateCustodyEscort(1);
    const targetShip=obj(),rightHull=targetShip.carrier&&targetShip.model===36;dockAt(targetShip);const finalLine=cinema.frames.at(-1).line;advanceScene(true);`);
-  assert.ok(run(`atPad&&refused&&carried&&rightHull&&p.chapter===2&&p.concordClearance&&finalLine===ashbyHandoff['${question}'][1]`));
+  assert.ok(run(`atPad&&carried&&rightHull&&p.chapter===2&&p.concordClearance&&finalLine===ashbyHandoff['${question}'][1]`));
  }
 });
 
@@ -1913,17 +1913,17 @@ test('the receiving deck restores the cart and receipt and settles the prisoner 
  const run=game(true);
  run(`mountViewer=()=>{};p=newPilot('classic');p.chapter=1;p.system='New York';p.ashbyQuestion='windows';
  p.mission={source:'story',index:1,step:ClassicStory[1].steps.length-1,system:p.system,n:0,prisoner:true,ashbyRevision:2,wardRelieved:true};
- spawnLocal();enterFlight();const funds=p.credits;const held=load();dockAt(receivingShip());
+ p.cargo.Water=holdSize();spawnLocal();enterFlight();const funds=p.credits,held=load();dockAt(receivingShip());
  let stored;readStore=()=>JSON.parse(stored);
  function reload(){save();stored=JSON.stringify(p);startPilot('classic')}
  advanceScene();cinema.deckAge=8;reload();`);
  assert.ok(run("mode==='cine'&&cinema.index===1&&cinema.deckAge===8&&load()===held&&p.credits===funds"));
  run('advanceScene();reload()');
- assert.ok(run("cinema.frames[cinema.index].shot==='receipt'&&load()===held-1&&p.credits===funds&&!p.concordClearance"));
+ assert.ok(run("cinema.frames[cinema.index].shot==='receipt'&&!p.mission.prisoner&&load()===held&&p.credits===funds&&!p.concordClearance"));
  run('advanceScene();reload()');
  assert.ok(run("cinema.frames[cinema.index].signsCustody&&p.concordClearance&&p.credits===funds+6600"));
  run('advanceScene(true);reload()');
- assert.ok(run("mode==='station'&&!p.mission&&p.chapter===2&&p.concordClearance&&load()===held-1&&p.credits===funds+6600"));
+ assert.ok(run("mode==='station'&&!p.mission&&p.chapter===2&&p.concordClearance&&load()===held&&p.credits===funds+6600"));
 });
 
 test('Slate Reach carries unfinished dispatch calls onto the deck and preserves signed and legacy receipts',()=>{
@@ -9220,4 +9220,43 @@ test('distant software hulls reuse the projected mesh and repaint changed poses,
  o.basis=V.basis(.1,.7,.9);const c=captured();r.stellar={pos:[400,0,3000]};const d=captured();
  r.fog={density:.0003,color:'#244366'};const e=captured();`);
  assert.ok(run('copies===5&&a===b&&a!==c&&c!==d&&d!==e'));
+});
+
+test('the board assigns all sixty-one retail freight seals to their respective contract types',()=>{
+ const run=game();run(`p.rank=8;p.port=world.find(e=>e.kind==='station'&&hasFixedBerth(e)).name;
+ const seals=new Set(),labels=new Set(criticalFreight.slice(1).map(([name])=>name));
+ for(boardSeed=0;boardSeed<8000&&seals.size<61;boardSeed++){
+  for(const offer of jobs()){
+   const st=offer.steps[0];if(!st.criticalId)continue;
+   if((st.criticalId>=32)!==(offer.kind==='Salvage'))throw Error('Misassigned seal '+st.criticalId);
+   if(offer.title!==criticalFreight[st.criticalId][0]||!offer.brief.includes(criticalFreight[st.criticalId][1]))throw Error('Missing dispatch statement');
+   seals.add(st.criticalId);
+  }
+ }`);
+ assert.equal(run('labels.size'),61);assert.equal(run('seals.size'),61);
+});
+
+test('a bonded archive survives reload and the receiving desk pays once without displacing commercial freight',()=>{
+ const run=game(true);run(`const disk=new Map();localStorage.setItem=(k,v)=>disk.set(k,v);localStorage.getItem=k=>disk.get(k)??null;`);takeRecovery(run,3);run(`const st=step(),id=st.criticalId,name=recoveryItem(st),initial=p.credits;
+ p.cargo.Water=holdSize();approach();const carrier=actor('carrier');flight.pos=carrier.pos.slice();focusId=carrier.id;scanTarget();
+ const scanned=carrier.scanReport.cargo[name];carrier.shield=0;hail();const box=cases()[0];const model=freightCaseMesh(box),hull=box.health;
+ if(box.criticalId!==id||model!==Landmarks.criticalCase(id))throw Error('Wrong crate');
+ flight.pos=V.add(box.pos,[0,0,-480]);focusId=box.id;scanTarget();pull(box);save();startPilot('free');const manifest=recoveryCargoBody(),entry=Object.values(p.notebook).find(e=>e.criticalId===id);
+ const remembered=entry&&entry.source==='Seal inspection'&&validNotebookEntry(entry)&&notebookNote(entry).includes(criticalFreight[id][1]);
+ if(!remembered||!step()||p.credits!==initial||state().phase!=='return')throw Error(JSON.stringify({remembered,entry,phase:state()?.phase,step:step()?.kind,credits:p.credits,initial,id,slot:p.slot}));
+ mountViewer=()=>{};AudioDeck.unlock=()=>{};dockAt(world.find(e=>e.name===home.name));const desk=freightDeskBody();doAction('recoveryhandoff:deliver');doAction('recoveryhandoff:deliver');`);
+ assert.equal(run('hull'),250);assert.equal(run('scanned'),1);
+ assert.ok(run('model.p.length>5000&&manifest.includes(name)&&manifest.includes("Bonded locker")&&desk.includes(name)'));
+ assert.ok(run('!p.mission&&p.contracts===1&&p.credits===initial+offer.reward&&load()===holdSize()&&p.cargo.Water===holdSize()'));
+});
+
+test('the disposal carrier and its ejected blue case retain the same physical seal and damage',()=>{
+ const run=game();openDisposal(run,3);run(`const id=step().criticalId,name=disposalItem(step());inspect(carrier);
+ const scanned=carrier.scanReport.cargo[name];shootHull(carrier);const funds=p.credits;
+ let box=obj();inspect(box);shootCase(box);const left=box.health;rememberDisposal();p=Registry.pilot(JSON.parse(JSON.stringify(p)));buildStage(false);box=obj();
+ const restored=box.name===name&&box.criticalId===id&&box.health===left&&freightCaseMesh(box)===Landmarks.criticalCase(id);
+ flight.pos=box.pos.slice();focusId=box.id;collect(true);const blocked=!box.dead&&p.credits===funds;
+ shootCase(box);shootCase(box);const entry=Object.values(p.notebook).find(e=>e.criticalId===id);`);
+ assert.equal(run('scanned'),1);assert.equal(run('left'),150);
+ for(const check of ['restored','blocked','!!entry','entry.name===name','!p.mission','p.credits===funds+offer.reward','p.contracts===contracts+1'])assert.ok(run(check),check);
 });

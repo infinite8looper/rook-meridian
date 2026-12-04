@@ -58,8 +58,8 @@ function observeContact(e,source,system=p.system){
  }
  if(e.disposalCase!==undefined&&p.mission?.disposal?.cases[e.disposalCase]?.medical&&!p.mission.disposal.cases[e.disposalCase].read)return false;
  if(e.borderSample||e.disposalCase!==undefined||e.warrantDrum||e.strikeEvidence||e.courierPacket||e.recoveryCase!==undefined||e.surveyRecorder||e.arrestPod||e.rescuePod||e.prisoner){
-  const name=e.name.split(' · seal ')[0],shape=e.borderSample?'assay':e.disposalCase!==undefined?'disposal':e.warrantDrum?'drum':e.surveyRecorder?'timing':e.arrestPod||e.rescuePod||e.prisoner?'pod':'case';
-  return recordObservation('consignment',[shape,name],name,source,{shape,variant:e.variant??0},system);
+  const name=e.name.split(' · seal ')[0],shape=e.criticalId?'critical':e.borderSample?'assay':e.disposalCase!==undefined?'disposal':e.warrantDrum?'drum':e.surveyRecorder?'timing':e.arrestPod||e.rescuePod||e.prisoner?'pod':'case';
+  return recordObservation('consignment',[shape,name],name,source,{shape,variant:e.variant??0,...(e.criticalId?{criticalId:e.criticalId}:{})},system);
  }
  if(e.capital||e.gunboat||e.krellFlag||e.evacHeavy||e.prisonTransport){
   const design=e.veilFlagship?'division':e.krellFlag?'sundial':e.evacHeavy?(e.gunboat?'choirGunboat':'choir'):e.prisonTransport?'prison':e.expeditionRole==='flag'?'flag':e.gunboat?'gunboat':'hull';
@@ -136,6 +136,10 @@ function notebookNote(e){
  if(e.type==='installation')return e.result||'I took my bearing off the installation itself. The listening buoy is several kilometres back along the approach.';
  if(e.type==='capital')return 'I drew the profile from outside the hull. Its length makes the nearest gun a better range mark than the center of the contact.';
  if(e.choirGate)return 'Three ridges divide the gate mouth. The little lights travel along the green inner edge even when no ships are crossing. Night Ferry had to stay behind.';
+ if(e.type==='consignment'&&e.criticalId){
+  const marking=e.criticalId<32?'Amber marks a disposal order.':'The pale bars identify a bonded archive.';
+  return 'I copied seal '+e.criticalId+' from the blue transit case. '+marking+' '+criticalFreight[e.criticalId][1];
+ }
  if(e.type==='consignment')return e.shape==='assay'?'The depot seal is wired through both handles. The needle was still inside the green band when I brought the tank aboard.':e.shape==='disposal'?['The two igniters share a lifting cage. I could see the bottle collars through the side rails.','The cold boxes carry the same pharmacy mark. The serial on the seal tells me which batch the clinic signed for.','The witness roll fits inside a single spindle. I saw how little room it took to put those people at risk.'][e.variant]:e.shape==='drum'?'The tow rails are scarred. The seal on the recording head still matches the one in my warrant file.':e.shape==='timing'?'I kept the recorder in its field casing until the receiver confirmed the reading.':e.shape==='pod'?'A live transponder inside a sealed pressure shell. Keep a unit of hold space free.':'I copied the seal from the case. Dispatch wants the physical original at the receiving desk.';
  const item=wares(e.type)?.[e.id];
  if(e.type==='ship'){
@@ -186,6 +190,7 @@ function notebookNote(e){
 function notebookHardware(e){const kind=e.hardwareType;return Hardware[kind]?.find(h=>kind+'/'+h.id===e.id)||shieldFallback}
 function validNotebookEntry(e){
  if(!e||!Object.hasOwn(notebookGroups,e.type)||typeof e.name!=='string')return false;
+ if(e.type==='consignment'&&e.shape==='critical')return Number.isInteger(e.criticalId)&&!!criticalFreight[e.criticalId];
  if(e.type==='cartridge')return cartridges.has(e.id);
  const list=wares(e.type);return !list||Number.isInteger(e.id)&&!!list[e.id];
 }
@@ -245,7 +250,7 @@ function notebookModel(e,r){
  else if(e.type==='goods')mesh=Items.commodity(item);
  else if(e.id==='golden-anchor-panels'){mesh=Landmarks.senetPanels();mode=13;texture='art/material-canyon.webp'}
  else if(e.type==='artifact')mesh=Items.commodity({name:e.name,artifact:true});
- else if(e.type==='consignment')mesh=e.shape==='assay'?Landmarks.assayBottle():e.shape==='disposal'?disposalMesh(e.variant):e.shape==='drum'?Landmarks.dispatchDrum():e.shape==='pod'?Landmarks.rescuePod():e.shape==='timing'?Landmarks.timingRecorder():Landmarks.recoveryCase(e.variant);
+ else if(e.type==='consignment')mesh=e.criticalId?Landmarks.criticalCase(e.criticalId):e.shape==='assay'?Landmarks.assayBottle():e.shape==='disposal'?disposalMesh(e.variant):e.shape==='drum'?Landmarks.dispatchDrum():e.shape==='pod'?Landmarks.rescuePod():e.shape==='timing'?Landmarks.timingRecorder():Landmarks.recoveryCase(e.variant);
  else if(e.type==='installation')mesh=e.iceBattery||e.verdantBattery||e.spireBattery?Landmarks.yardBattery():e.variant===3?Landmarks.brokenDepot(-1):strikeCoreMesh(e.variant);
  else if(e.type==='capital'&&e.design==='division'){mesh=Landmarks.veilFlagship(e.name);mode=18}
  else if(e.type==='capital')mesh=({sundial:Landmarks.sundial,choirGunboat:Landmarks.choirGunboat,choir:/gunboat/i.test(e.name)?Landmarks.choirGunboat:Landmarks.choirLaunchVessel,prison:Landmarks.prisonTransport,flag:Landmarks.margravine,gunboat:()=>Landmarks.directorateGunboat(e.name)}[e.design]||(()=>shipMesh(e.model)))();

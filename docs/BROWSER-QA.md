@@ -231,3 +231,9 @@ Headless Chrome used its normal graphics backend with WebGL disabled at 1200 × 
 ## Full-hold escape pod recovery
 
 In separate Chrome WebGL and Canvas flights, a pilot accepted Emil Vergas’s warrant at Waystation Nine carrying twenty units of water in a twenty-unit hold. The pilot scanned the lead, intercepted Vergas, brought his shield down and hailed him for surrender. The tractor recovered his occupied capsule. Reloading in flight retained Vergas, the original freight and the unpaid fee. Signing the visible custody register paid 6,300 credits once. A second signature left the balance and contract count unchanged.
+
+## Sixty-one sealed consignments
+
+Actual Chrome WebGL and Canvas pilots scanned the Choir contact notebooks aboard the carrier, forced its surrender, and tractored the case with all twenty commercial units occupied. The cargo page showed the bonded locker after reload. The notebook displayed the case and the linguist’s account, and the desk paid 2,750 credits. A second pilot traced the Stolen transplant chests, scanned both the carrier and its loose case, and left the case at 150 of 250 hit points. Its seal and damage survived a reload. Destroying it paid 5,600 credits. Each transit case has 800 triangles with serial marks, latches, raised handles and distinct paint wear.
+
+The two README illustrations come from the browser’s own board, carrier surrender, tractor and notebook. Local capture build `6f0a0ee41d0501bc` produced both.

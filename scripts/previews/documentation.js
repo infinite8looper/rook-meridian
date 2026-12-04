@@ -430,12 +430,28 @@ function documentationPreview(scene,pointShip){
  if(scene.job){
   let offer;
   for(boardSeed=0;boardSeed<1500;boardSeed++){
-   offer=jobs().find(job=>job.kind===scene.job&&(!scene.title||job.title===scene.title));
+   offer=jobs().find(job=>job.kind===scene.job&&(!scene.criticalParcel||job.steps[0].criticalId)&&(!scene.title||job.title===scene.title));
    if(offer)break;
   }
   if(!offer)throw Error('Missing board offer '+scene.job);
   if(scene.board){stationPage('dispatch');return ()=>{}}
   startMission('job',0,offer);if(flight.sequence)finishApproach();p.port=null;p.system=p.mission.system;spawnLocal();enterFlight();
+  if(scene.criticalParcel){
+   const st=step(),name=recoveryItem(st);p.cargo.Water=holdSize();
+   look(obj(),[0,0,-280]);scanTarget();
+   look(obj(),[0,0,-1650]);updateRecovery(.1);
+   const carrier=obj();look(carrier,[0,0,-300]);scanTarget();
+   hurt(carrier,1,carrier.shield+1,'emp');
+   hail();const parcel=obj();
+   if(!parcel?.criticalId||parcel.criticalId!==st.criticalId)throw Error('Carrier failed to surrender '+name);
+   updateRecovery(5);look(parcel,[5,3,-18],[0,-2.6,0]);flight.view='cockpit';
+   if(scene.criticalParcel==='notebook'){
+    collect(true);if(p.mission.recovery.phase!=='return'||load()!==holdSize())throw Error('Failed to secure '+name);
+    doAction('notebook');notebookGroup='consignment';notebookChoice=JSON.stringify(['consignment',['critical',name]]);notebookPage();
+    return ()=>viewerFrame(.016);
+   }
+   return frame;
+  }
   if(scene.jobPhase){p.mission[scene.state].phase=scene.jobPhase;buildStage(false)}
   const subject=scene.state==='strike'?strikeActor('core'):obj();
   if(!subject)throw Error('No objective for '+offer.title);

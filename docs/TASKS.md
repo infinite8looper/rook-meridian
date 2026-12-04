@@ -376,6 +376,7 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 
 - [x] Add assassination targets distinct from their escorts.
 - [x] Add prisoner escape pods, tractor recovery, a recovery cradle and return delivery.
+- [x] Carry all thirty retail recovery archives and thirty-one destruction consignments through dispatch, carrier scan, case release, save, reward and notebook.
 - [x] Persist target outcomes and remaining escape/life-support time.
 - [x] Fail warrants on expiry, search-area departure and player incapacitation.
 - [x] Show countdowns and secured prisoner cargo.

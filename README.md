@@ -244,6 +244,12 @@ At the bar job board or Dispatch, look for **Black-box recovery**, **Cold cargo*
 
 At the intercept, scan the carrier within 700 m to match its manifest. You can destroy it, or take down its escort or shields and hail it within 900 m to demand the freight. A surviving escort can still fire while you collect the cases. Select each seal and tap **Tractor target**, or use **Tractor all** when the cases are in range. The clinic’s graft cases have three minutes of cooling from ejection until pickup.
 
+Dispatch also issues warrants naming the missing or condemned consignment. Thirty kinds of information archive can go into the bonded locker even when the commercial hold is full. Read the disabled Pale Ledger’s log, scan the carrier, and recover the blue case. You can make the carrier surrender or recover the archive after its hull breaks up. The issuing desk signs for the numbered seal. A destruction warrant can name any of thirty-one other consignments. Stopping the carrier exposes the marked case, which must be destroyed before dispatch pays. Both kinds have a six-bar serial you can inspect in Rook’s notebook.
+
+| Choir contact notebooks drifting free | The recovered archive in Rook’s notebook |
+| --- | --- |
+| ![A blue archive case released by the surrendering carrier](https://infinite8looper.github.io/rook-meridian/previews/bonded-case-flight.webp?capture=b8234bf6e3a142d6) | ![The recovered archive with its six physical seal marks in the notebook model viewer](https://infinite8looper.github.io/rook-meridian/previews/bonded-case-notebook.webp?capture=61714020e729775f) |
+
 ![The first contact on a sealed freight recovery](https://infinite8looper.github.io/rook-meridian/previews/recovery-flight.webp?capture=57be09da91e701e8)
 
 Plot the return course to the issuing port, dock, and open **Dispatch**. You can call the person named on the register before tapping **Sign delivery** to unload the cases and collect your fee.

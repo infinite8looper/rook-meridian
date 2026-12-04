@@ -63,6 +63,7 @@ export const documentationScenes={
  'tractor-recovery':flight({controls:'tractor'}), 'red-mesa-hole':flight({system:'Colorado',subject:'hole',view:'chase'}),
  'bounty-dispatch':contract('Bounty',{board:true,title:'Broken formation'}), 'bounty-sector':contract('Bounty'),
  'border-patrol':contract('Border interdiction'), 'prisoner-flight':contract('Prisoner recovery',{title:'Prisoner transfer',state:'arrest',jobPhase:'contact'}),
+ 'bonded-case-flight':contract('Salvage',{criticalParcel:'pickup'}), 'bonded-case-notebook':contract('Salvage',{criticalParcel:'notebook'}),
  'disposal-flight':contract('Contraband destruction',{title:'Evidence disposal',state:'disposal',jobPhase:'carrier'}), 'warrant-flight':contract('Assassination',{state:'warrant',jobPhase:'engage'}),
  'warrant-dispatch':contract('Assassination',{board:true}), 'postal-timing':contract('Time trial',{title:'Courier circuit',trial:true}),
  'strike-flight':contract('Installation strike',{state:'strike',jobPhase:'clearance'}), 'strike-dispatch':contract('Installation strike',{board:true}),

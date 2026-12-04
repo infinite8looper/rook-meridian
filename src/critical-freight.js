@@ -1,0 +1,73 @@
+'use strict';
+
+// The number stamped on each case is the retail critical-loot manifest ID.
+// Accepted contracts and notebook entries retain that ID across board rotations.
+const criticalFreight = [
+ null, // ID 0 is the occupied escape pod, handled by the recovery cradle.
+ ['Sunforge firing collars','A ferry yard unpacked one collar under an invoice for galley fittings. Its sister shipment is still aboard the carrier.'],
+ ['Red-tag service motes','Two hospital cleaning crews have already opened boxes from this lot. Their forewoman kept the third seal for identification.'],
+ ['Boarding arms consignment','A dock steward recognized the arms missing from a station under evacuation. The crates still bear its old crest.'],
+ ['Blackglass quarantine stock','A quarantine officer signed a disposal certificate. Someone used her retired seal to sell the same lot twice.'],
+ ['Choir resonators','Dock Seven rang like a bell each time the tender passed. A rigger matched the sound to the missing Choir exhibits.'],
+ ['Stolen transplant chests','The receiving hospital found the donors’ tags in an empty chest. Its ethics officer has impounded the whole shipment.'],
+ ['Mirror Ward specimen bank','The Mirror Ward closed before these specimens had consent records. A night porter saw a buyer take its last vault.'],
+ ['Yellow-bell restricted canisters','A customs dog and its handler were taken off duty after the inspection. The carrier left before the second watch arrived.'],
+ ['First Landing warheads','The museum cut the clocks out of its display pieces. The curator found the removed clocks on the floor and the cases gone.'],
+ ['Diverted moderator drums','A power station lost its winter reserve on paper three days before the warehouse counted it missing.'],
+ ['Quarantine culture plates','A courier presented a clean bill from a doctor who died last winter. The ward has traced the serial on his sample case.'],
+ ['Scorched-earth munitions','Farmers on Low Orchard found empty transit shoes marked for this consignment beside a burnt field.'],
+ ['Uncleared isolation freight','The containment store has a row of empty brackets. Its shift log still shows every case in place.'],
+ ['Embargoed ward ampoules','A field nurse recognized the missing brass caps at a clearance sale. The rest of the consignment never reached disposal.'],
+ ['Null-chamber couplings','The salvage board cleared the empty containment frames. The active cores were weighed onto a different manifest.'],
+ ['Phase-charge initiators','An estate buyer opened a survey chest and found the acceptance papers for a batch of banned charges.'],
+ ['Unregistered pursuit automata','The shepherds found three empty machine kennels beside their relay. The missing units answer to a defunct patrol office.'],
+ ['Hot survey standards','A geology crew lost its whole set of hot reference samples. The sample safe was still chained to its bunk.'],
+ ['Corrosive stores lot','A foundry marked this lot for disposal after a seal failure. Someone collected it using the day shift’s old paperwork.'],
+ ['Greywater leviathan venom','The aquarium lost the numbered ampoules it holds for the physicians. Its keeper can identify every seal.'],
+ ['Banned glassvine cuttings','A customs gardener identified glassvine roots caught in a freight trolley. The nursery on the label never grew them.'],
+ ['Unprocessed ward waste','The waste carrier billed a clinic for furnace time. The clinic watched its sealed load leave in the opposite direction.'],
+ ['Razor-mite brood cases','A shed skin in an empty animal carrier tipped off the port vet. The ship is hauling the brood past inhabited berths.'],
+ ['Coercion implant stock','A survivor recognized the maker’s stamp at a salvage auction. The magistrate sealed her testimony and recalled the stock.'],
+ ['Restricted dusk-phage archive','The research trust dismantled the vault. Its night inventory revealed a sample chest had left before the locks came off.'],
+ ['Orchard blight slides','A fruit inspector surrendered her own orchard to quarantine. A courier has carried the missing reference slides across the cordon.'],
+ ['Unlicensed culture inoculum','A ward registrar found an obsolete clearance under her predecessor’s name. The seal belongs to a condemned culture lot.'],
+ ['Restricted alteration serum','A station clinic returned its trial serum under court order. Its shipping clerk spotted the same serial at the outbound lift.'],
+ ['Foundry tailings concentrate','The smelter paid for clean disposal. A ferryman watched its marked drum being relabelled for the water district.'],
+ ['Reservoir contamination kit','The water board shut an intake after a missing kit turned up on a freight invoice. Families are carrying water up the service stairs.'],
+ ['Counterfeit identity press','Two miners claimed the same pension day. Their pay office traced both identity foils to a press still in transit.'],
+ ['Breakwater defence overlays','The harbour approaches were redrawn after the flood. Captains using the stolen copy can see where the rescue ships now muster.'],
+ ['Watchword cylinders','A relief crew received yesterday’s challenge in a sealed order dated tomorrow. The issuer needs the missing watchword cylinders.'],
+ ['Emergency scramble keys','A false scramble sent three pilots out in their sleep clothes. Flight control needs the original key case for the inquiry.'],
+ ['Field officer roster','The personnel clerk left her own name at the top so nobody could quietly remove it. Half the roster is still on assignment.'],
+ ['Protected identity cross-index','A child received a letter addressed to her mother’s former name. The registrar sealed the one index that connects the two.'],
+ ['Berth construction folios','The yard drew every refuge and pressure wall by hand. Its apprentices need the stolen folios before they can close the new deck.'],
+ ['Hidden anchorage chart','A tow pilot drew the anchorage from memory for his stranded brother. The wrong crew intercepted the only copy.'],
+ ['Double-agent deposition roll','A witness signed the roll after the interviewing officer promised it would never leave her desk. Her desk arrived empty.'],
+ ['Stolen mill patterns','The pattern maker built a new cutting bed around these originals. Without them a whole shift is measuring parts by hand.'],
+ ['Smuggled fleet dispatches','A dispatch envelope crossed the border inside an old signal lamp. Its duplicate register ends at the disabled tender.'],
+ ['Choir contact notebooks','A linguist kept the first exchange in a school exercise book. Her annotations are the only record of who spoke first.'],
+ ['Sealed gunnery trial record','A hearing is waiting on the original trial reel. The unedited recording includes the range officer’s order to stop.'],
+ ['Quiet Loom research ledger','Three retired weavers can still read the ledger’s shorthand. They refuse to hand the process over without their names attached.'],
+ ['Defence relay exception register','An auditor found a list of forgotten maintenance permissions. The authorized copy is numbered and carries her thumbprint.'],
+ ['Civilian observation register','A magistrate ordered the surveillance sheets returned to the people named on them. The courier disappeared before the first delivery.'],
+ ['Closed council testimony','The council clerk sealed the depositions in front of six witnesses. The empty dispatch sleeve still has all six signatures.'],
+ ['Prototype hull notebooks','The prototype tore a seam on its last trial. Its designer needs the original strain plots before the crew will fly again.'],
+ ['Experimental emitter records','The range lost contact during the final pulse. Its recorder was travelling separately from the equipment and has gone missing.'],
+ ['Volunteer trial consents','Former service volunteers have asked for their own records. The hospital archive lists the originals aboard the missing courier.'],
+ ['Fleet stores census','A quartermaster counted every locked bay herself. The census is due at a hearing into shortages at the frontier.'],
+ ['Clearinghouse authority seals','Night tellers spotted an instruction signed in the name of a closed branch. The clearinghouse wants its numbered master seals back.'],
+ ['Exchange settlement keys','The grain exchange suspended settlement on the morning convoy. Its bonded keys are travelling under a stolen freight seal.'],
+ ['Restricted anchorage plans','An engineer marked the shelter doors in red pencil before sending the plans to the rescue office. They never arrived.'],
+ ['Flagship frame tracings','The flagship’s welders recorded every repair on a single set of tracings. Its next refit depends on the original sheets.'],
+ ['Fold survey ephemerides','A lost scout transmitted one last bearing. The survey office needs the missing ephemerides to work out which side of the fold she reached.'],
+ ['Artifact custody reports','An accession ledger shows three relics changing hands during a blackout. The signed reports are the museum’s only witnesses.'],
+ ['Artifact resonance plates','A researcher scratched a date in the corner of each plate. In order they record a change no instrument has repeated since.'],
+ ['Relief company assignments','Families have been waiting at the wrong piers. The embarkation officer put all the corrected postings in one sealed packet.'],
+ ['Frontier threat estimates','Two patrols reported the same lights a day apart. The duty analyst marked the discrepancies on the originals before they went missing.'],
+ ['Station vulnerability surveys','The maintenance chief used grease pencil to circle every shelter needing work. She wants the survey back before the next pressure drill.']
+];
+
+function criticalFreightId(kind,seed){
+ const first=kind==='recover'?32:1,count=kind==='recover'?30:31;
+ return first+hash(seed+'/manifest')%count;
+}

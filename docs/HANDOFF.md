@@ -4,6 +4,14 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · The sixty-one blue transit cases
+
+Development checkpoint `a9fb1b6` preserves full-hold live rescue. Its full run exposed two old Ashby cinematic tests that still expected the prisoner to consume a freight slot. Both now carry a full load through the actual handoff and check that the receipt moves Ashby while leaving the water aboard.
+
+The board can issue all thirty recovered archives and thirty-one destruction targets. Each has its own testimony, stable seal, matching carrier scan, 250-hit-point case, notebook model and outcome. Local WebGL and Canvas flights delivered the Choir contact notebooks and destroyed the Stolen transplant chests across saves. All sixty-one seals appeared in the board rotation test. Final pictures came from browser build `6f0a0ee41d0501bc`. The final suite writes to `/private/tmp/rook-critical-freight-final-suite.log`. Main is rebuilding release `8970f2d`; public verification writes to `/private/tmp/rook-alborada-public.log`.
+
+Next restore Mahon’s thin rotated dust field and its distinct traffic and score in Hollow Dawn, then continue the native wreck and mining survey.
+
 ## December 4 · Occupied escape pods
 
 The live contract, transport and Ashby rescues accept their occupied pod with a full commercial hold. Its seal, remaining oxygen and receiving officer still matter. WebGL and Canvas each recovered Emil Vergas with twenty units of water, reloaded in flight and signed once for 6,300 credits at Waystation Nine. Eight targeted tests passed, including the Ashby oxygen-loss checkpoint. Full regression output is in `/private/tmp/rook-recovery-cradle-full-suite.log`.

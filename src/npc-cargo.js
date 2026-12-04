@@ -31,7 +31,7 @@ function scanShip(e){
  }
  if(e.arrestRole==='subject'&&p.mission?.arrest?.phase==='contact'&&arrestJob().variant===1)e.scanReport.cargo['Occupied custody capsule']=1;
  if(e.disposalRole&&p.mission?.disposal?.phase==='carrier'&&e.disposalRole===p.mission.disposal.owner){
-  e.scanReport.cargo[disposalFreight[step().variant]]=1;
+  e.scanReport.cargo[disposalItem(step())]=1;
   if(step().variant===1)e.scanReport.cargo.Pharmaceuticals=(e.scanReport.cargo.Pharmaceuticals||0)+1;
  }
  observeContact(e,'Ship scan');
