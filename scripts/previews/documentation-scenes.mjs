@@ -57,7 +57,7 @@ export const documentationScenes={
  'cedar-receiving-terrace':{kind:'cedarWindow',shot:'roof'},
  'cedar-roof-generators':{kind:'cedarFortress'},
  'arch-scouts':expedition(8,'archAttack','JFS Morning Bell',{phase:'siege',age:3.6,offset:[140,75,-360]}), 'arch-rendezvous':{kind:'cedarEscort',shot:'watch'},
- 'kessel-strike':expedition(9,'kesselYard','Experimental battleship 2',{phase:'attack',age:4,offset:[235,105,-420]}), 'kessel-extraction':expedition(9,'kesselFerry','Battleship Night Ferry',{phase:'reveal',age:5,offset:[210,105,-450]}),
+ 'kessel-strike':expedition(9,'kesselYard','Experimental battleship 3',{phase:'attack',age:4,offset:[235,105,-420]}), 'kessel-extraction':expedition(9,'kesselFerry','Battleship Night Ferry',{phase:'reveal',age:5,offset:[210,105,-450]}),
  'frostline-fence':expedition(10,'rescueFence','Nami Kade'), 'greyfin-escape':expedition(10,'rescueEscape','CNS Greyfin'),
  'choir-expedition':expedition(11,'cellRaid','Lair shield generator 1',{phase:'feeds',offset:[280,290,-950]}), 'cell-homeward':expedition(11,'cellRaid','Choir power cell',{phase:'core',offset:[21,70,-65]}),
  'juniper-siege':expedition(12,'juniperLift','Choir siege ship'), 'juniper-lighter':expedition(12,'juniperLift','Survey lighter · Quill and Senet'),

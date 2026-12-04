@@ -27,7 +27,7 @@ async function preparePreview(scene){
   const limb=Math.asin(body.r/dist(flight.pos,body.pos))-.09;
   pointShip(V.add(V.mul(inward,Math.cos(limb)),V.mul(tangent,Math.sin(limb))));
   flight.view='cockpit';focusId=body.id;
-  paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
+  paint=()=>{renderFlightFrame(0);updateHUD()};
  }else if(scene.kind==='portApron'){
   p=newPilot('free');Object.assign(p,{system:scene.system,port:scene.port});spawnLocal();stationPage('concourse');
   if(dockVista?.port.name!==scene.port)throw Error('Did not reach the landing concourse at '+scene.port);
@@ -39,14 +39,14 @@ async function preparePreview(scene){
   launchButton.click();
   if(flight.sequence?.kind!=='launch'||flight.projectorLaunchAt==null)throw Error('No launch clearance for the projector capture');
   for(let i=0;i<6;i++)approachFrame(1/20);
-  paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
+  paint=()=>{renderFlightFrame(0);updateHUD()};
  }else if(scene.kind==='orbitalApproach'){
   p.system='New York';p.port=null;spawnLocal();enterFlight();
   const port=laneRoutePort(scene.port),b=berthFrame(port);
   flight.pos=mountToWorld([26,14,scene.distance],b.mouth,b.basis,1);
   pointShip(V.unit(V.sub(b.mouth,flight.pos)));flight.view='cockpit';focusId=port.id;
   maneuver('dock',port);
-  paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
+  paint=()=>{renderFlightFrame(0);updateHUD()};
  }else if(scene.kind==='frontierArrival'){
   p.system=scene.from;p.port=null;spawnLocal();enterFlight();
   const passage=world.find(e=>e.destination===scene.system);
@@ -56,7 +56,7 @@ async function preparePreview(scene){
   pointShip(V.unit(V.add(bearing,V.mul(down,.68))));flight.view='cockpit';focusId=body.id;
   // Let the exit flare recede while the pilot turns toward the ring.
   for(let i=0;i<120;i++)updateFlight(1/60);
-  paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
+  paint=()=>{renderFlightFrame(0);updateHUD()};
  }else if(scene.kind==='twinWorld'){
   p.system=scene.system||'Unknown Gamma';p.port=null;
   if(scene.rear)p.ship=U.ships.findIndex(h=>cockpitFit(h).frame===scene.rear);
@@ -74,7 +74,7 @@ async function preparePreview(scene){
   if(scene.rear){
    pointShip(V.mul(flight.direction[2],-1));consoleCommand('rear');
   }
-  paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
+  paint=()=>{renderFlightFrame(0);updateHUD()};
  }else if(scene.kind==='hearthApron'){
   Object.assign(p,{chapter:3,system:'New York',port:'Manhattan'});delete p.havenStone;spawnLocal();startMission('story',3);
   const state=p.mission.departure;
@@ -97,7 +97,7 @@ async function preparePreview(scene){
   flight.pos=V.add(red.pos,V.add(V.mul(axis,-110),V.add(V.mul(side,20),[0,13,0])));
   pointShip(V.unit(V.sub(V.mix(red.pos,wing.pos,.42),flight.pos)));flight.view='cockpit';focusId=red.id;
   queueFlightOrders(s.academyRun,'contact');radio=null;playFlightOrders(s.academyRun,escapeRadio);
-  paint=()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};
+  paint=()=>{renderFlightFrame(1/30);updateHUD()};
  }else if(scene.kind==='beckfordLab'){
   mission(3,'labMeeting',true);p.port='Beckford Research Station';spawnLocal();
   p.mission.labLine=beckfordTalk.door.length+1;showBeckford();
@@ -113,7 +113,7 @@ async function preparePreview(scene){
   const lead=outlawShip('wing0'),wing=outlawShip('wing1'),basis=V.basis(lead.yaw,lead.pitch,lead.roll);
   flight.pos=mountToWorld([-20,6,44],lead.pos,basis,1);
   pointShip(V.unit(V.sub(V.mix(lead.pos,wing.pos,.18),flight.pos)));focusId=lead.id;flight.view='cockpit';
-  paint=()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};
+  paint=()=>{renderFlightFrame(1/30);updateHUD()};
  }else if(scene.kind==='lanternWing'){
   mission(3,'refugeRoom','lantern');p.wayfarerSurvey=1;p.port=null;
   p.mission.outlaw={leg:'hunters',lost:[],ships:{},ice:{calls:[],heard:[],homeAge:8}};spawnLocal();enterFlight();
@@ -122,7 +122,7 @@ async function preparePreview(scene){
   const axis=V.unit(V.sub(laneRoutePort('Mactan Base').pos,leader.pos)),side=V.unit(V.cross(axis,[0,1,0]));
   flight.pos=V.add(leader.pos,V.add(V.mul(axis,-73),V.add(V.mul(side,24),[0,9,0])));
   pointShip(V.unit(V.sub(V.mix(leader.pos,wing.pos,.18),flight.pos)));flight.view='chase';focusId=leader.id;
-  paint=()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};
+  paint=()=>{renderFlightFrame(1/30);updateHUD()};
  }else if(scene.kind==='digWing'){
   mission(4,'expedition','field');p.port=null;p.mission.universityOffer=true;spawnLocal();enterFlight();
   const s=expeditionState(),planet=laneRoutePort('Sprague');
@@ -140,7 +140,7 @@ async function preparePreview(scene){
   const port=laneRoutePort('Freeport 1'),outward=V.unit(V.sub(flight.pos,port.pos));
   flight.pos=V.add(port.pos,V.mul(outward,port.r+230));
   pointShip(V.unit(V.sub(port.pos,flight.pos)));flight.view='cockpit';focusId=port.id;
-  paint=()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};
+  paint=()=>{renderFlightFrame(1/30);updateHUD()};
  }else if(scene.kind==='scholarsPatrol'){
   mission(4,'expedition','yards');p.port=null;p.mission.universityOffer=true;spawnLocal();enterFlight();
   const state=expeditionState(),first=gridRing([expeditionLanes.yards[0],0]);
@@ -166,7 +166,7 @@ async function preparePreview(scene){
    flight.pos=mountToWorld([240,73,215],port.pos,basis,1);
    pointShip(V.unit(V.sub(port.pos,flight.pos)));flight.view='cockpit';focusId=port.id;
   }
-  paint=()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};
+  paint=()=>{renderFlightFrame(1/30);updateHUD()};
  }else if(scene.kind==='greyhavenArrival'){
   mission(3,'refugeRoom','tobin');p.greyhavenSurvey=1;p.port=null;
   p.mission.greyhavenArrival={calls:[],heard:[]};spawnLocal();enterFlight();
@@ -179,7 +179,7 @@ async function preparePreview(scene){
   const alongLimb=V.unit(V.sub(sun,V.mul(toward,V.dot(sun,toward))));
   const limb=Math.asin(planet.r/dist(planet.pos,flight.pos))-.17;
   pointShip(V.add(V.mul(toward,Math.cos(limb)),V.mul(alongLimb,Math.sin(limb))));flight.view='cockpit';focusId=planet.id;
-  paint=()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};
+  paint=()=>{renderFlightFrame(1/30);updateHUD()};
  }else if(scene.kind==='lanternRaid'){
   mission(3,'wayfarer','raid');p.wayfarerSurvey=1;p.port=null;
   p.mission.lanternDeparture={branch:'after'};spawnLocal();enterFlight();
@@ -191,7 +191,7 @@ async function preparePreview(scene){
   const basis=V.basis(port.yaw,port.pitch,port.roll),fire=mountToWorld([44,2,-123],port.pos,basis,1);
   flight.pos=mountToWorld([150,44,-288],port.pos,basis,1);
   pointShip(V.unit(V.sub(fire,flight.pos)));flight.view='cockpit';focusId=port.id;updateEnvironment(0);
-  paint=()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};
+  paint=()=>{renderFlightFrame(1/30);updateHUD()};
  }else if(scene.kind==='lanternMine'){
   if(scene.signal){
    mission(3,'refugeRoom','lantern');
@@ -206,7 +206,7 @@ async function preparePreview(scene){
    const kade=world.find(e=>e.lanternGuide==='kade');kade.pos=mountToWorld([150,-30,2450],port.pos,berth.basis,1);
    updateLanternClearance(.1);
   }
-  paint=()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};
+  paint=()=>{renderFlightFrame(1/30);updateHUD()};
  }else if(scene.kind==='beckfordSiege'){
   mission(3,'wayfarer','siege');p.cressetSurvey=true;p.hearthSurvey=true;p.mission.collectorSurvey=true;
   p.port=null;spawnLocal();enterFlight();flight.pos=slateSurveyPoint(-10157,150,77236);
@@ -225,7 +225,7 @@ async function preparePreview(scene){
   flight.pos=V.add(berth.exit,V.add(V.mul(berth.axis,110),V.add(V.mul(berth.basis[0],93),[0,34,0])));
   updateEscapeFlight(.1);escapeCall('lab');focusId=lab.id;
   pointShip(V.unit(V.sub(lab.pos,flight.pos)));flight.view='cockpit';
-  paint=()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};
+  paint=()=>{renderFlightFrame(1/30);updateHUD()};
  }else if(scene.kind==='cordonFlyby'){
   mission(3,'escapeFlight',true);p.port='Manhattan';spawnLocal();launch();finishApproach();
   const state=escapeState();
@@ -245,7 +245,7 @@ async function preparePreview(scene){
   flight.pos=V.add(subject.pos,V.add(V.mul(out,screen?185:255),V.add(V.mul(right,screen?115:140),[0,screen?65:90,0])));
   pointShip(V.unit(V.sub(V.add(subject.pos,V.mul(right,screen?22:32)),flight.pos)));
   flight.view='cockpit';focusId=subject.id;
-  paint=()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};
+  paint=()=>{renderFlightFrame(1/30);updateHUD()};
  }else if(scene.kind==='captainOffer'){
   mission(2,'captainMeeting',true);spawnLocal();stationPage('bar');captainAction('open');
   const cue=scene.cue||'offer';
@@ -262,7 +262,7 @@ async function preparePreview(scene){
   pointShip(V.unit(V.sub(center,flight.pos)));flight.view='cockpit';
   focusId=objectiveId=flag.id;maneuver('formation',flag);
   if(world.filter(e=>e.fleetScreen).length!==3)throw Error('Incomplete Greyfin screen');
-  paint=()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};
+  paint=()=>{renderFlightFrame(1/30);updateHUD()};
  }else if(scene.kind==='shortcutHail'){
   mission(2,'kind','returnPatrol');Object.assign(p,{port:'Willard Research Station',borderSurvey:1,copperSurvey:1});p.mission.passage={stationOrders:true};
   spawnLocal();finishLaunch();const s=sunwardFlight(),{moon,port}=returnPorts(),axis=V.unit(V.sub(moon.landingRing,port.pos));
@@ -295,7 +295,7 @@ async function preparePreview(scene){
   const toward=V.unit(V.sub(lab.pos,patrol.pos)),view=V.basis(Math.atan2(toward[0],toward[2]),Math.asin(toward[1]));
   flight.pos=mountToWorld([-9,8,-50],patrol.pos,view,1);pointShip(V.unit(V.sub(V.add(patrol.pos,[0,-4,0]),flight.pos)));
   flight.view='cockpit';focusId=patrol.id;objectiveId=lab.id;flight.vel=V.mul(toward,80);flight.speed=80;
-  paint=()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};
+  paint=()=>{renderFlightFrame(1/30);updateHUD()};
  }else if(scene.kind==='sableConvoy'){
   mission(2,'barrera',true);Object.assign(p,{borderSurvey:1,copperSurvey:1,port:null});p.mission.willardRevision=6;spawnLocal();enterFlight();
   Object.assign(passageState(),{phase:'travel',convoyOrders:true,entrance:true,mark:4});buildStage(false);
@@ -309,7 +309,7 @@ async function preparePreview(scene){
    flight.view='chase';showHUD();scanShip(passageShip('wing'));maneuver('formation',lead);
    say(barreraRadio.paper[1],'Iona',1);if(!p.passageScanned)throw Error('Missing cargo scan');
   }
-  if(!environment.crystals)throw Error('Convoy left the ice cloud');paint=()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};
+  if(!environment.crystals)throw Error('Convoy left the ice cloud');paint=()=>{renderFlightFrame(1/30);updateHUD()};
  }else if(scene.kind==='borderBrief'){
   mission(2,'barrera',true);Object.assign(p,{borderSurvey:1,copperSurvey:1,port:'California Minor'});p.mission.willardRevision=6;spawnLocal();stationPage('concourse');launch();
   if(!ui.querySelector('.border-brief svg'))throw Error('Missing launch chart');paint=()=>{};
@@ -327,7 +327,7 @@ async function preparePreview(scene){
    flight.pos=mountToWorld([95,38,480],b.mouth,b.basis,1);pointShip(V.unit(V.sub(b.mouth,flight.pos)));
    flight.view='cockpit';focusId=objectiveId=moon.id;flight.vel=V.mul(flight.direction[2],72);flight.speed=72;
    p.mission.copperComms={heard:['outer'],queue:[]};radio=null;copperComms(p.mission);
-   paint=()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};
+   paint=()=>{renderFlightFrame(1/30);updateHUD()};
   }else{
    if(apron){
     p.mission.warningLine=warningDialogue('apron').findIndex(line=>line[1]===warningMemory.windows[1]);openWarningRoom();
@@ -366,7 +366,7 @@ async function preparePreview(scene){
   if(scene.shot==='approach'){
    flight.pos=V.add(car.pos,V.add(V.mul(out,46),V.mul(up,21)));pointShip(V.unit(V.sub(car.pos,flight.pos)));
    flight.view='chase';focusId=port.id;radio=null;flight.throttle=0;flight.vel=[0,0,0];updateDiscoveries();
-   paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
+   paint=()=>{renderFlightFrame(0);updateHUD()};
   }else{
    const eye=V.add(car.pos,V.add(V.mul(out,port.scale*.62),V.add(V.mul(up,port.scale*.26),V.mul(car.basis[2],port.scale*.36))));
    ui.style.visibility='hidden';overlay.style.visibility='hidden';paint=()=>renderWorld(lookAt(eye,car.pos,.74),true);
@@ -496,7 +496,7 @@ async function preparePreview(scene){
   const flag=expeditionShip('inspector'),freighter=expeditionShip('marta');
   if(!flag||!freighter||expeditionShips().filter(e=>e.eisenmarkWatch).length!==23)throw Error('Gate watch is incomplete');
   focusId=flag.id;pointShip(V.unit(V.sub(kesselPortal().pos,flight.pos)));flight.view='chase';showHUD();
-  paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
+  paint=()=>{renderFlightFrame(0);updateHUD()};
  }else if(scene.kind==='eisenmarkPatrol'){
   mission(9,'expedition','kesselCapital');p.mission.kesselRevision=2;
   spawnLocal(false,{previous:'Sigma-13',e:{kind:'hole',portalIndex:0},axis:[0,0,1]});enterFlight();
@@ -512,7 +512,7 @@ async function preparePreview(scene){
   maneuver('goto',lead);
   for(let i=0;i<1400&&dist(flight.pos,lead.pos)>285;i++)updateFlight(.05);
   manualFlight();pointShip(V.unit(V.sub(lead.pos,flight.pos)));focusId=lead.id;
-  flight.view='cockpit';showHUD();paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
+  flight.view='cockpit';showHUD();paint=()=>{renderFlightFrame(0);updateHUD()};
  }else if(scene.kind==='veilScout'||scene.kind==='veilBattle'){
   Object.assign(p,{chapter:9,system:'Chugoku',port:'Kyoto Base',kesselBookmark:'offer'});
   spawnLocal();stationPage('bar');kesselRoomAction('sign');
@@ -545,7 +545,7 @@ async function preparePreview(scene){
    pointShip(V.unit(V.sub(flagship.pos,flight.pos)));focusId=flagship.id;
   }
   flight.view='cockpit';showHUD();
-  paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
+  paint=()=>{renderFlightFrame(0);updateHUD()};
  }else if(scene.kind==='cedarEscort'){
   const home=scene.shot==='circuits';
   mission(8,'expedition',home?'archReturn':'archEscape');Object.assign(p,{port:null,archFolio:true,ondaFell:true});
@@ -571,7 +571,7 @@ async function preparePreview(scene){
   const offset=home?V.add(V.mul(V.unit(V.sub(center,yardPort().pos)),245),[45,80,0]):scene.shot==='gunboats'?[55,33,55]:[29,16,-55];
   flight.pos=V.add(center,offset);flight.vel=[0,0,0];flight.throttle=0;flight.view='cockpit';
   pointShip(V.unit(V.sub(V.add(center,[0,-V.len(offset)*.10,0]),flight.pos)));focusId=subject.id;showHUD();
-  paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
+  paint=()=>{renderFlightFrame(0);updateHUD()};
  }else if(scene.kind==='cedarAudience'){
   mission(8,'archRoom','chamber');
   Object.assign(p.mission,{archRevision:2,cedarVisit:{location:'corridor'}});
@@ -598,7 +598,7 @@ async function preparePreview(scene){
   const fix=cedarLocalPoint(port,[-610,185,-865]);flight.pos=fix;flight.vel=[0,0,0];
   const generator=expeditionShip('feed1');if(!port.cedarRetreat||!generator)throw Error('Missing live terrace generator');
   focusId=generator.id;flight.view='cockpit';pointShip(V.unit(V.sub(cedarLocalPoint(port,[0,-235,30]),fix)));state.manualCamera=true;
-  showHUD();paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
+  showHUD();paint=()=>{renderFlightFrame(0);updateHUD()};
  }else if(scene.kind==='silverDesk'){
   p.system='Tohoku';p.port='Ryuku Base';spawnLocal();stationPage('concourse');
   const enter=ui.querySelector('[data-action="dock:silverWindow-lift"]');if(!enter)throw Error('Missing public lift desk');enter.click();
@@ -633,7 +633,7 @@ async function preparePreview(scene){
   const aim=V.add(subject.pos,[0,-.17*dist(subject.pos,flight.pos),0]);
   pointShip(V.unit(V.sub(aim,flight.pos)));flight.view='cockpit';focusId=subject.id;showHUD();
   await new Promise(resolve=>setTimeout(resolve,1500));
-  paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
+  paint=()=>{renderFlightFrame(0);updateHUD()};
  }else if(scene.kind==='archPassage'){
   Object.assign(p,{chapter:8,system:'Chugoku',port:'Kyoto Base',heronSecured:true,yardSlip:'copy',rank:16});
   p.ship=U.ships.findIndex(h=>h.weaponClass===5&&h.mounts>=3);spawnLocal();stationPage('arch');
@@ -655,7 +655,7 @@ async function preparePreview(scene){
    if(radio?.flightOrder!=='archFollow')throw Error('Missed Kade on the yard channel');
    flight.view='cockpit';focusId=hole.id;pointShip(V.unit(V.sub(hole.pos,flight.pos)));showHUD();
    await new Promise(resolve=>setTimeout(resolve,1400));
-   paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
+   paint=()=>{renderFlightFrame(0);updateHUD()};
   }
  }else if(scene.kind==='spireHome'){
   mission(7,'expedition','yardHome');p.mission.yardRevision=2;p.ship=U.ships.findIndex(h=>h.weaponClass===5&&h.mounts>=3);
@@ -680,7 +680,7 @@ async function preparePreview(scene){
    const at=scene.shot==='watch'?ship.pos:V.mix(port.pos,berthFrame(port).mouth,.55);
    pointShip(V.unit(V.sub(V.add(at,[0,-.10*dist(at,flight.pos),0]),flight.pos)));flight.view='cockpit';focusId=subject.id;showHUD();
    await new Promise(resolve=>setTimeout(resolve,2400));
-   paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
+   paint=()=>{renderFlightFrame(0);updateHUD()};
   }
  }else if(scene.kind==='heartwaterRaid'){
   mission(7,'expedition','yardRaid');p.mission.yardRevision=2;p.yardPromise='roll';
@@ -750,7 +750,7 @@ async function preparePreview(scene){
   const sight=scene.shot==='guards'?V.add(aim,[0,-4.5,0]):aim;pointShip(V.unit(V.sub(sight,flight.pos)));
   flight.view=['guards','station','convoy'].includes(scene.shot)?'cockpit':'chase';focusId=subject.id;showHUD();
   if(flying)await new Promise(resolve=>setTimeout(resolve,2700));
-  paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
+  paint=()=>{renderFlightFrame(0);updateHUD()};
  }else if(scene.kind==='serpentSortie'){
   mission(7,'expedition','yardOutbound');p.mission.yardRevision=2;p.port='Shinagawa Station';
   spawnLocal();stationPage('concourse');launch();while(mode==='approach')approachFrame(.2);
@@ -772,7 +772,7 @@ async function preparePreview(scene){
    flight.pos=mountToWorld([-16,7,-20],lead.pos,basis,1);
    pointShip(V.unit(V.sub(lead.pos,flight.pos)));focusId=lead.id;flight.view='chase';
   }else flight.view='cockpit';
-  showHUD();paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
+  showHUD();paint=()=>{renderFlightFrame(0);updateHUD()};
  }else if(scene.kind==='hoshinPassage'){
   Object.assign(p,{system:'New Tokyo',port:null,chapter:7,rank:14,metHasumi:true,yardCalled:true,yardCourse:true,yardRoute:['Kyushu','New Tokyo'],yardLaneLegs:{}});
   spawnLocal(false,{e:{kind:'gate',portalIndex:0},previous:'Kyushu',axis:[0,0,1]});enterFlight();
@@ -792,7 +792,7 @@ async function preparePreview(scene){
    flight.vel=[0,0,0];flight.view='chase';
   }else flight.view='cockpit';
   focusId=port.id;showHUD();
-  paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
+  paint=()=>{renderFlightFrame(0);updateHUD()};
  }else if(scene.kind==='azureFlight'){
   mission(6,'expedition','coastLane');p.mission.krellRevision=3;p.port=null;
   spawnLocal(false,{e:{kind:'hole',portalIndex:0},previous:'Tau-23',axis:[0,0,1]});enterFlight();
@@ -807,7 +807,7 @@ async function preparePreview(scene){
   if(!ready)throw Error('Missed the '+scene.shot+' on the live ferry run');
   if(scene.shot==='giant'){flight.view='chase';focusId=vesper.id}
   else{flight.view='cockpit';focusId=coast.id}
-  showHUD();paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
+  showHUD();paint=()=>{renderFlightFrame(0);updateHUD()};
  }else if(scene.kind==='verdantFlight'){
   mission(6,'expedition','refugeRun');p.mission.krellRevision=3;p.port=null;
   spawnLocal(false,{e:{kind:'hole',portalIndex:1},previous:'Tau-29',axis:[0,0,1]});enterFlight();
@@ -824,7 +824,7 @@ async function preparePreview(scene){
    const b=berthFrame(port);flight.pos=mountToWorld([125,75,215],b.mouth,b.basis,1);
    pointShip(V.unit(V.sub(V.mix(b.mouth,port.pos,.54),flight.pos)));flight.view='chase';focusId=port.id;
   }else{flight.view='cockpit';focusId=port.id}
-  showHUD();paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
+  showHUD();paint=()=>{renderFlightFrame(0);updateHUD()};
  }else if(scene.kind==='sundialFlight'){
   mission(6,'expedition','fleetRun');p.mission.krellRevision=3;p.krellWire='brass';p.port='Shinkaku Station';
   spawnLocal();stationPage('concourse');launch();while(mode==='approach')approachFrame(.2);
@@ -853,7 +853,7 @@ async function preparePreview(scene){
   const b=berthFrame(port);
   flight.pos=mountToWorld([35,17,66],quill.pos,b.basis,1);
   pointShip(V.unit(V.sub(V.mix(quill.pos,b.mouth,.16),flight.pos)));flight.view='cockpit';focusId=quill.id;showHUD();
-  paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
+  paint=()=>{renderFlightFrame(0);updateHUD()};
  }else if(scene.kind==='cedarFallow'){
   mission(6,'expedition','iceRun');p.cedarSurvey=1;p.mission.krellRevision=3;p.port=null;
   p.mission.expeditionState={leg:'iceRun',phase:'approach',age:0,route:0,section:0,ships:{},lost:[],heard:[],cedarFlight:{calls:[],heard:['quiet'],pumpWatch:true,outbound:true}};
@@ -865,7 +865,7 @@ async function preparePreview(scene){
   const axes=V.basis(flag.yaw,flag.pitch,flag.roll);
   flight.pos=mountToWorld([5.8,2.7,5.3],flag.pos,axes,flag.scale);
   pointShip(V.unit(V.sub(flag.pos,flight.pos)));flight.view='chase';focusId=flag.id;showHUD();
-  paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
+  paint=()=>{renderFlightFrame(0);updateHUD()};
  }else if(scene.kind==='driftGallery'){
   mission(6,'expedition','greyRun');p.greyhavenSurvey=1;p.mission.krellRevision=3;p.port=null;
   p.mission.expeditionState={leg:'greyRun',phase:'secondLane',age:0,route:0,section:0,ships:{},lost:[],heard:[],examinerFlight:{calls:[],heard:[],launched:true}};
@@ -881,7 +881,7 @@ async function preparePreview(scene){
   const side=V.len(flat)>outpost.scale*.15?V.unit(flat):basis[2],midpoint=V.mix(outpost.pos,vent,.28);
   flight.pos=V.add(midpoint,V.add(V.mul(side,outpost.r*2.4),[0,outpost.r*.9,0]));
   pointShip(V.unit(V.sub(midpoint,flight.pos)));flight.view='chase';focusId=fighter.id;showHUD();
-  paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
+  paint=()=>{renderFlightFrame(0);updateHUD()};
  }else if(scene.kind==='cobaltRelay'){
   mission(6,'expedition','greyRun');p.greyhavenSurvey=1;p.mission.krellRevision=3;p.port=null;
   p.mission.expeditionState={leg:'greyRun',phase:'firstLane',age:0,route:0,section:0,ships:{},lost:['agent0','agent1'],heard:[],examinerFlight:{calls:[],heard:[],launched:true}};
@@ -897,7 +897,7 @@ async function preparePreview(scene){
   const group=V.mix(terminal.pos,arriving.pos,.5);
   flight.pos=V.add(group,V.add(V.mul(side,103),V.add(V.mul(along,87),[0,36,0])));
   pointShip(V.unit(V.sub(group,flight.pos)));flight.view='cockpit';focusId=arriving.id;
-  paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
+  paint=()=>{renderFlightFrame(0);updateHUD()};
  }else if(scene.kind==='examinerReveal'){
   mission(6,'expedition','greyRun');p.greyhavenSurvey=1;p.mission.krellRevision=3;p.port=null;
   spawnLocal();enterFlight();flight.pos=berthFrame(laneRoutePort('Leeds')).exit.slice();
@@ -924,7 +924,7 @@ async function preparePreview(scene){
   const sight=lookAt(group,V.add(group,across)).basis;
   flight.pos=mountToWorld([0,18,-Math.max(105,V.len(separation)*1.1)],group,sight,1);
   pointShip(V.unit(V.sub(group,flight.pos)));flight.view='cockpit';focusId=transport.id;
-  paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
+  paint=()=>{renderFlightFrame(0);updateHUD()};
  }else if(scene.kind==='bellConvoy'){
   mission(5,'bellFlight','convoy');p.mission.wagerRevision=4;p.bellSurvey=true;p.port=null;
   spawnLocal();enterFlight();const transport=bellShip('quill');
@@ -947,7 +947,7 @@ async function preparePreview(scene){
    focusId=transport.id;
   }
   flight.view='cockpit';
-  paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
+  paint=()=>{renderFlightFrame(0);updateHUD()};
  }else if(scene.kind==='bellBerth'){
   mission(5,'bellFlight',scene.freighter?'convoy':'station');p.mission.wagerRevision=4;p.bellSurvey=true;
   if(scene.freighter){p.port='Bellwether Mine';p.quillAgreed=true;spawnLocal()}
@@ -987,7 +987,7 @@ async function preparePreview(scene){
    flight.pos=mountToWorld([40,-20,-157],coil.pos,basis,1);pointShip(V.unit(V.sub(coil.pos,flight.pos)));
    focusId=coil.id;flight.view='chase';flight.vel=V.mul(flight.direction[2],110);flight.speed=110;
   }
-  paint=()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};
+  paint=()=>{renderFlightFrame(1/30);updateHUD()};
  }else if(scene.kind==='wagerFlag'){
   mission(5,'kind','wagerRace');Object.assign(p.mission,{wagerRevision:3,wagerTrack:'founders'});
   p.port=null;spawnLocal();enterFlight();
@@ -1032,7 +1032,7 @@ async function preparePreview(scene){
    rival.pos=mountToWorld([9,4,44],flight.pos,flight.direction,1);
   }
   rival.yaw=flight.yaw;rival.pitch=flight.pitch;rival.vel=flight.vel.slice();selectWager();
-  paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
+  paint=()=>{renderFlightFrame(0);updateHUD()};
  }else throw Error('Unknown scene '+scene.kind);
  loadFlightArt();paint();
  // Trigger lazy model and CSS images before taking the final frame.

@@ -356,6 +356,7 @@ function expeditionState(){
  const m=p.mission,leg=expeditionLeg();
  if(m.expeditionState?.leg!==leg){
   m.expeditionState={leg,phase:'start',age:0,route:0,section:0,ships:{},lost:[],heard:[]};
+  if(leg==='kesselWater'&&chartedForge())m.expeditionState.forgeConvoy={calls:[],heard:[]};
   if(leg==='kesselPapers'&&chartedEisenmark())m.expeditionState.eisenmarkInspection={calls:[],heard:[]};
   if(leg==='kesselCapital'&&chartedEisenmark())m.expeditionState.eisenmarkApproach={elapsed:0};
   if(leg==='kesselVeil'&&m.veilCrossing&&p.veilSurvey)m.expeditionState.veilFleet={calls:[],heard:[],reserves:[false,false],deployed:[false,false],homeward:{},screenLosses:0,windowAge:0};
@@ -402,7 +403,7 @@ function expeditionAnchor(){
 }
 function snapshotExpedition(){
  const s=p?.mission?.expeditionState;if(!s||s.leg!==expeditionLeg()||p.mission.system!==p.system)return;
- if(s.eisenmarkApproach||s.eisenmarkInspection)saveFieldHelm(s.eisenmarkApproach||s.eisenmarkInspection);
+ if(s.eisenmarkApproach||s.eisenmarkInspection||s.forgeConvoy)saveFieldHelm(s.eisenmarkApproach||s.eisenmarkInspection||s.forgeConvoy);
  const ships=expeditionShips();if(!ships.length)return;
  if(s.veilDeparture||s.veilFleet)saveFieldHelm(s.veilDeparture||s.veilFleet);
  if(s.archDeparture||s.silverFlight||s.cedarEscort)saveFieldHelm(s.archDeparture||s.silverFlight||s.cedarEscort);
@@ -429,7 +430,7 @@ function snapshotExpedition(){
  else delete s.transit;
 }
 function resumeExpeditionLane(){
- const watch=p.mission?.expeditionState?.eisenmarkApproach||p.mission?.expeditionState?.eisenmarkInspection;if(watch)resumeFieldHelm(watch);
+ const watch=p.mission?.expeditionState?.eisenmarkApproach||p.mission?.expeditionState?.eisenmarkInspection||p.mission?.expeditionState?.forgeConvoy;if(watch)resumeFieldHelm(watch);
  const veil=p.mission?.expeditionState?.veilDeparture||p.mission?.expeditionState?.veilFleet;if(veil)resumeFieldHelm(veil);
  if(p.mission?.expeditionState?.cedarEscort)resumeFieldHelm(p.mission.expeditionState.cedarEscort);
  if(expeditionLeg()==='archAttack'&&p.mission.expeditionState?.silverFlight)resumeFieldHelm(p.mission.expeditionState.silverFlight);
@@ -619,7 +620,9 @@ function holdExpedition(e){
   if(e===kesselBerth()||expeditionCrossing(e)){
    const role=({kesselDepart:'hasumi',kesselPapers:'marta',kesselWater:'marta',kesselRelief:'otto',kesselYard:'otto',kesselFerry:'otto'})[expeditionLeg()];
    const escort=role&&expeditionShip(role);
-   if(role&&dist(flight.pos,e.pos)<fieldRange(e)&&(!escort||dist(escort.pos,e.pos)>e.r+900)){
+   const berth=e.orbitalChart?berthFrame(e).mouth:e.pos;
+   if(role&&dist(flight.pos,berth)<(e.orbitalChart?240:fieldRange(e))&&(!escort||dist(escort.pos,berth)>(e.orbitalChart?1000:e.r+900))){
+    if(state.forgeConvoy)state.forgeConvoy.waiting=true;
     flight.auto=null;flight.cruise=false;flight.throttle=0;notify('Waiting for '+(escort?.name||'the convoy'));return true;
    }
    return false;

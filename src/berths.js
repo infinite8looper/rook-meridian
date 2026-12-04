@@ -12,7 +12,7 @@ function hasFixedBerth(port){
 function berthBodyRadius(port){
  if(port.cedarRetreat)return 2800;
  if(port.kind==='planet')return port.r;
- if(port.slateLanding||port.lanternMine||port.hollowRelay||port.verdantGate||port.silverSpire||port.brassSpire)return port.r;
+ if(port.slateLanding||port.lanternMine||port.hollowRelay||port.verdantGate||port.silverSpire||port.brassSpire||port.amberRest)return port.r;
  if(port.collectorBerth)return port.r*.82*1.42;
  if(isResearchBerth(port))return port.r*.68*1.65;
  if(port.prisonWard)return port.scale*2.82;
@@ -39,7 +39,7 @@ function berthFrame(port){
   origin=cedarLock(port);mouthRadius=0;
  }else if(port.silverSpire){
   mouthRadius=112;
- }else if(port.brassSpire){
+ }else if(port.brassSpire||port.amberRest){
   mouthRadius=171;
  }else if(port.verdantGate){
   mouthRadius=146;
@@ -101,7 +101,7 @@ function deckRoll(basis){
  return Math.atan2(V.dot(basis[0],upright[1]),V.dot(basis[0],upright[0]));
 }
 const shutterTravelTime=1.35;
-function hasShutters(port){return port.cedarRetreat||port.slateLanding||port.verdantGate||port.silverSpire||port.brassSpire||port.lanternMine||port.collectorBerth||port.yardGantry||port.prisonWard||port.wagerShip||port.bellStation||hasSideReceivingLock(port)||usesFleetHangar(port)||isResearchBerth(port);}
+function hasShutters(port){return port.cedarRetreat||port.slateLanding||port.verdantGate||port.silverSpire||port.brassSpire||port.amberRest||port.lanternMine||port.collectorBerth||port.yardGantry||port.prisonWard||port.wagerShip||port.bellStation||hasSideReceivingLock(port)||usesFleetHangar(port)||isResearchBerth(port);}
 function shutterOpening(port){
  const cycle=port.shutterCycle;if(!cycle)return 0;
  if(worldClock>cycle.until)return 1-smoothStep(clamp((worldClock-cycle.until)/shutterTravelTime,0,1));
@@ -177,7 +177,7 @@ function berthHardwareContact(port,b,from,axis,limit){
  return orientedMeshContact(b.mesh(),b.mouth,b.basis,b.scale,from,axis,limit);
 }
 function galleryCarPose(port,t){
- if(port.kind!=='station'||port.carrier||port.special||port.wick||port.beckford||port.yardGantry||port.prisonWard||port.bellStation||port.slateLanding||port.hollowRelay||port.verdantGate||port.silverSpire||port.brassSpire||isResearchBerth(port))return null;
+ if(port.kind!=='station'||port.carrier||port.special||port.wick||port.beckford||port.yardGantry||port.prisonWard||port.bellStation||port.slateLanding||port.hollowRelay||port.verdantGate||port.silverSpire||port.brassSpire||port.amberRest||isResearchBerth(port))return null;
  const kind=Math.abs(Math.floor(port.model)||0)%3;if(kind===1)return null;
  const span=Math.PI*2/(kind===2?6:8),phase=(t+hash(port.name)%27)%32;
  // Six seconds at each platform and ten seconds under way, with gentle braking.
@@ -190,7 +190,7 @@ function galleryCarPose(port,t){
 function berthBodyContact(port,against,includeHoists=true){
  const basis=V.basis(port.yaw,port.pitch,port.roll);
  if(port.collectorBerth)return against(Landmarks.collectionStation(),port.pos,basis,port.r*.82);
- if(port.cedarRetreat||port.yardGantry||port.bellStation||port.slateLanding||port.lanternMine||port.hollowRelay||port.verdantGate||port.silverSpire||port.brassSpire){
+ if(port.cedarRetreat||port.yardGantry||port.bellStation||port.slateLanding||port.lanternMine||port.hollowRelay||port.verdantGate||port.silverSpire||port.brassSpire||port.amberRest){
   let first=null;
   const visitor={mesh(key,build,pos,size,axes){
    const hit=against(build(),pos,axes,size);
@@ -199,6 +199,7 @@ function berthBodyContact(port,against,includeHoists=true){
   if(port.cedarRetreat)visitCedarRetreat(port,visitor,basis);
   else if(port.slateLanding)visitSlateLanding(port,visitor,basis);
   else if(port.silverSpire)visitSilverSpire(port,visitor,basis);
+  else if(port.amberRest)visitAmberRest(port,visitor,basis);
   else if(port.brassSpire)visitBrassSpire(port,visitor,basis);
   else if(port.verdantGate)visitVerdantGate(port,visitor,basis);
   else if(port.hollowRelay)visitHollowRelay(port,visitor,basis);

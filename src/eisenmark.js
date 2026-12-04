@@ -61,7 +61,7 @@ function eisenmarkInboundRelay(){return gridRing(['New Berlin → Brandenburg Bo
 function moorEisenmarkShip(role,name,type,pos,basis){
   const gunboat=type==='gunboat',flag=type==='battleship',scale=flag?68:gunboat?25:43;
   return kesselActor(role,name,flag?36:37,pos,flag?6200:gunboat?1550:2450,{eisenmarkWatch:true,capital:true,
-   gunboat,veilFlagship:flag,kesselCapital:!gunboat,retaliating:!!(expeditionState().eisenmarkApproach||expeditionState().eisenmarkInspection)?.challenged,faction:'Rheinland Military',vesselClass:'Directorate '+type,
+   gunboat,veilFlagship:flag,kesselCapital:!gunboat,retaliating:!!(expeditionState().eisenmarkApproach||expeditionState().eisenmarkInspection||expeditionState().forgeConvoy)?.challenged,faction:'Rheinland Military',vesselClass:'Directorate '+type,
    r:flag?173:gunboat?60:88,scale,gunIndex:reliefGunIndex(true),yaw:Math.atan2(basis[2][0],basis[2][2]),
    pitch:Math.asin(basis[2][1]),roll:Math.atan2(basis[0][1],basis[1][1])});
  }

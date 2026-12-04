@@ -36,6 +36,7 @@ function placePassageCloud(zone){
  ].map(([x,z,r,edge,visibility])=>({pos:copperSurveyPoint(x,z),r,edge,visibility}));
 }
 function zoneDepth(z,pos){
+ if(z.forgePerimeter&&dist(pos,z.pos)<z.r&&insideForgePassage(pos))return 0;
  if(z.exclusions?.some(e=>dist(e.pos,pos)<e.r))return 0;
  if(z.height)return Math.abs(pos[1]-z.pos[1])<=z.height/2&&Math.hypot(pos[0]-z.pos[0],pos[2]-z.pos[2])<=z.r?1:0;
  if(!z.axes)return clamp((z.r-dist(pos,z.pos))/(z.r*.3),0,1);
@@ -108,9 +109,10 @@ function setupEnvironment(){hazardZones=(EnvironmentZones[p.system]||[]).map(([n
  }
  if(p.system==='New York'&&(p.mission?.rescueRevision||p.striderFell))hazardZones.push({name:'Badlands repair field',kind:'haze',pos:rescueSites.buffalo,r:16600});
  if(chartedVeil())placeVeilCloud();else if(p.system==='Sigma-13')hazardZones.push({name:'Gas-war anchorage',kind:'radiation',pos:kesselWreck,r:2700,dose:.22});
- if(p.system==='Frankfurt')hazardZones.push({name:'Experimental yard perimeter',kind:'radiation',pos:kesselYard,r:3600,dose:.095});
+ if(chartedForge())placeForgeFields();
+ else if(p.system==='Frankfurt')hazardZones.push({name:'Experimental yard perimeter',kind:'radiation',pos:prototypeYardCenter(),r:3600,dose:.095});
  if(p.system==='Chugoku'&&!chartedBrassSpire()||p.system==='Honshu'&&!chartedHeartwater())populateYardRocks();
- for(const z of hazardZones){if(z.clearIce)continue;
+ for(const z of hazardZones){if(z.clearIce||z.forgePerimeter)continue;
   if(z.barrier)populateWayfarerIce(z);else if(z.kind==='ice'&&p.system==='Magellan')populateLanternIce();else if(z.kind==='ice'&&p.system==='Tau-31')populateCedarIce();else if(z.kind==='ice'&&p.system==='Cambridge')populateScholarsIce(z);else if(z.kind==='ice')populateWickIce(z);if(['gas','minefield'].includes(z.kind)){const rand=seeded(p.system+z.name);for(let i=0;i<18;i++){const angle=rand()*Math.PI*2,rad=z.r*(.22+rand()*.7),pos=V.add(z.pos,[Math.cos(angle)*rad,(rand()-.5)*z.r*.45,Math.sin(angle)*rad]);if(world.some(e=>['planet','station','lane','gate'].includes(e.kind)&&dist(e.pos,pos)<e.r+100))continue;add('hazard',z.kind==='gas'?'Volatile gas pocket':'Abandoned mine',pos,{hazardType:z.kind,r:z.kind==='gas'?28:12,scale:z.kind==='gas'?4:2,health:20,damage:z.kind==='gas'?24:65,trigger:z.kind==='gas'?48:35})}}
   for(const e of world.filter(e=>e.kind==='rock'&&dist(e.pos,z.pos)<z.r)){e.ore=4;if(z.kind==='radiation'&&!e.verdantStone)e.good='Diamonds'}
  }
@@ -190,7 +192,7 @@ function drawPassageIce(r,camera,t){
 }
 function sensorVisible(e){if(!e||e.dead||e.docked||(e.silverPatrol!=null||e.heronPursuer||e.yardScreen||e.sundialScreen||e.cedarFleet||e.digInterdictor||e.greyhavenExaminer||e.hiddenDefector||e.bellFoe)&&e.cloak>=.99||e.kind==='decoy')return false;if(e.mission||e.id===objectiveId||['station','planet','gate','lane','waypoint'].includes(e.kind))return true;if(discoveryContact(e)&&!locationKnown(e)&&dist(e.pos,flight.pos)>discoveryRange(e))return false;const radius=Math.min(environment.sensorRange,environmentAt(e.pos).sensorRange);return dist(e.pos,flight.pos)<=radius}
 function hullExposure(damage){if(damage<=0||mode!=='flight')return;p.hull=Math.max(0,p.hull-damage);if(p.hull===0){flight.auto=null;mode='dead';deathPage()}}
-function explodeHazard(e){if(!e||e.dead)return;e.dead=true;if(e.oxygenKey)(p.veilBurned??={})[e.oxygenKey]=true;if(e.fenceMine)(p.clearedFenceMines??=[]).push(e.fenceMine);if(e.kesselMine&&step()?.kessel)(expeditionState().spentMines??=[]).push(e.kesselMine);effect3D('detonation',e.pos,e.hazardType==='gas'?65:45);burst(e.pos,'#ffb577',18,50);soundAt('explosion',e.pos,{size:e.hazardType==='gas'?65:45});const range=e.trigger*2;if(dist(e.pos,flight.pos)<range)takeHit(e.damage*(1-dist(e.pos,flight.pos)/range),'explosive');for(const ship of world.filter(q=>!q.dead&&['enemy','traffic','escort'].includes(q.kind)&&dist(q.pos,e.pos)<range)){if(!world.includes(ship))continue;if(ship.kind==='escort')damageEscort(ship,e.damage);else hurt(ship,e.damage,undefined,'explosive',false)}}
+function explodeHazard(e){if(!e||e.dead)return;e.dead=true;if(e.forgeMine!=null)(p.forgeSpentMines??=[]).push(e.forgeMine);if(e.oxygenKey)(p.veilBurned??={})[e.oxygenKey]=true;if(e.fenceMine)(p.clearedFenceMines??=[]).push(e.fenceMine);if(e.kesselMine&&step()?.kessel)(expeditionState().spentMines??=[]).push(e.kesselMine);effect3D('detonation',e.pos,e.hazardType==='gas'?65:45);burst(e.pos,'#ffb577',18,50);soundAt('explosion',e.pos,{size:e.hazardType==='gas'?65:45});const range=e.trigger*2;if(dist(e.pos,flight.pos)<range)takeHit(e.damage*(1-dist(e.pos,flight.pos)/range),'explosive');for(const ship of world.filter(q=>!q.dead&&['enemy','traffic','escort'].includes(q.kind)&&dist(q.pos,e.pos)<range)){if(!world.includes(ship))continue;if(ship.kind==='escort')damageEscort(ship,e.damage);else hurt(ship,e.damage,undefined,'explosive',false)}}
 function updateEnvironment(dt){if(chartedVeil())updateVeilOxygen();if(chartedBrassSpire())updateSpireRocks();if(surveyedSilentArch())updateSilverRocks();environment=environmentAt(flight.pos);const label=environment.labels.join(' / ');if(label!==lastHazard){if(label)say('Caution. '+label+'. Check the local chart and watch your hull.','Ship computer');lastHazard=label}
  // Radiation leaks through shields; stronger active shielding reduces exposure.
  hullExposure(dt*((environment.stellarDamage||0)+environment.radiation*(1-.45*clamp(p.shield/maxShield(),0,1))));

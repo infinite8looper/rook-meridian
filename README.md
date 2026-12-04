@@ -878,6 +878,8 @@ At the landing market, Greta speaks for her husband Emil. Rook can ask Emil what
 | --- | --- |
 | ![Greta and Emil at the scales when Rook decides how to answer the reading](https://infinite8looper.github.io/rook-meridian/previews/kessel-market.webp?capture=cef2a4df97b936f9) | ![Von Kessel with Anja beside the printing press and his shipyard drawings](https://infinite8looper.github.io/rook-meridian/previews/kessel-print.webp?capture=8ceda025815bccfb) |
 
+In Forge Vale, Marta leads the convoy through two freight lines. At the first interchange she points out the old newspaper plant. The next stop is a locked storehouse, and the last eight kilometres to Juniper Rest are in open flight. Hasumi’s transmission comes through near the landing ring. [Arrival from Eisenmark](https://infinite8looper.github.io/rook-meridian/previews/forge-vale-arrival.webp) · [Juniper Rest waterworks](https://infinite8looper.github.io/rook-meridian/previews/juniper-rest-waterworks.webp) · [Amber Rest press quay](https://infinite8looper.github.io/rook-meridian/previews/amber-rest-print-quay.webp)
+
 Meet von Kessel on Juniper Rest, defend Amber Rest, and collect a signed copy of the construction plans. Anja’s strike wing has surveyed a narrow channel to the fitting slips. There is a separate way out. You can shoot through gaps between the truss members. A ship passing between them needs clearance for its wings and mounted equipment. The crew’s report aboard **Night Ferry** remembers the ships left at berth and whether Anja answered the recall. The carrier dealer lists the **Jackal Crown** at 1,100 credits before trade-in.
 
 | The fitting slips | Night Ferry’s flight deck |

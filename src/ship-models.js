@@ -697,20 +697,45 @@
     engine(m,0,-.045,-2.0,.167,hull,'ice');return m;
   }
   function nomad(large) {
-    const m=mesh(),shell=large?'#5f5e97':'#7778aa',edge='#515a8c',vein='#a597ff';
-    body(m,0,[[-1.63,.12,.11,0],[-1.07,.32,.21,.02],[-.34,.41,.27,.04],[.35,.35,.31,.06],[1.05,.24,.22,.07],[1.72,.13,.10,.04],[2.0,.018,.018,.01]],shell,edge,'#383f67');
-    for(let k=0;k<(large?5:3);k++){
-      const a=TAU*k/(large?5:3)+Math.PI/2;
-      const axis=[Math.cos(a),Math.sin(a),0], tangent=[-axis[1],axis[0],0];
-      const sections=[[-1.92,1.09,.014],[-1.45,1.05,.088],[-.96,.87,.18],[-.46,.63,.21],[.20,.50,.17],[.56,.48,.10],[1.07,.63,.022]];
-      const pts=sections.map(([z,dist])=>[axis[0]*dist,axis[1]*dist,z]);
-      for(let i=1;i<pts.length;i++) {
-        tube(m,pts[i-1],pts[i],sections[i-1][2],sections[i][2],i%2?edge:shell,7);
-        const p=add(pts[i-1],mul(tangent,sections[i-1][2]*.91)), q=add(pts[i],mul(tangent,sections[i][2]*.91));
-        tube(m,p,q,.019,.014,vein,5,.77);
+    const m=mesh(),count=large?5:3,skin=large?'#545475':'#66688a',mantle='#484a69',rib='#898aaa',vein='#c2c1f1';
+    m.surfaceTexture='art/material-choir.webp';
+    const spine=[[-1.65,.085,.08,0],[-1.10,.30,.20,.02],[-.42,.41,.28,.04],[.28,.37,.31,.06],[.95,.26,.22,.07],[1.65,.13,.11,.04],[2,.018,.018,.01]];
+    curvedShell(m,0,spine,false,(row,k,n)=>k>n*.50?mantle:row===1||row===4?mix(skin,rib,.24):skin);
+    const arm=[[-1.92,.013,.018,1.09],[-1.48,.105,.083,1.05],[-1.02,.187,.162,.90],[-.54,.218,.181,.67],[-.14,.198,.16,.54],[.24,.151,.14,.50],[.58,.096,.104,.49],[.88,.048,.055,.55],[1.07,.012,.022,.63]];
+    for(let k=0;k<count;k++){
+      const angle=TAU*k/count+Math.PI/2,axis=[Math.cos(angle),Math.sin(angle),0],tangent=[axis[1],-axis[0],0];
+      const start=m.p.length;
+      // The sweep is expressed in the arm's own frame. Continuous normals carry
+      // light from the crown down to the thin recurved edge.
+      const at=curvedShell(m,0,arm,false,(row,segment,n)=>{
+        if(segment>n/2)return mix(mantle,'#494356',.25);
+        return row%3===1?mix(skin,rib,.21):skin;
+      });
+      for(const side of [-1,1]){
+        for(let j=1;j<arm.length-2;j++){
+          const theta=side>0?.53:Math.PI-.53;
+          const a=at(arm[j],theta),b=at(arm[j+1],theta);
+          tube(m,a,b,j===1?.010:.014,j>4?.009:.014,rib,8);
+          const c=at(arm[j],theta+side*.19),d=at(arm[j+1],theta+side*.19);
+          tube(m,c,d,.006,.006,vein,6,.42);
+        }
       }
-      for(const z of [-.78,.08])tube(m,[axis[0]*.18,axis[1]*.18,z-.10],[axis[0]*(z<0?.78:.51),axis[1]*(z<0?.78:.51),z+.04],.12,.13,shell,6);
-      const e=pts[1];m.exhaust.push({x:e[0],y:e[1],z:e[2],r:.07});
+      for(let j=2;j<6;j++){
+        const row=arm[j],height=row[3],z=row[0];
+        // Swept attachment ribs connect to the keel and leave open channels between them.
+        tube(m,[0,.20,z+.21],[0,height-row[2]*.58,z-.06],.085,.105,mantle,15);
+        for(const side of [-1,1]){
+          const root=[side*.045,.23,z+.20],knee=[side*.092,height*.72,z+.08],tip=[side*row[1]*.78,height-.04,z-.07];
+          tube(m,root,knee,.033,.052,'#6b6c89',10);
+          tube(m,knee,tip,.052,.025,rib,10);
+        }
+      }
+      for(let i=start;i<m.p.length;i+=3){
+        for(const v of [m.p,m.n]){
+          const x=v[i],y=v[i+1];v[i]=tangent[0]*x+axis[0]*y;v[i+1]=tangent[1]*x+axis[1]*y;
+        }
+      }
+      m.exhaust.push({x:axis[0]*1.05,y:axis[1]*1.05,z:-1.48,r:.07});
     }
     return m;
   }

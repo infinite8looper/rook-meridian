@@ -92,6 +92,7 @@ function drawContact(e,r,camera,t){
  }
  if(e.cedarRetreat){visitCedarRetreat(e,r,rot);drawCedarCurtain(e,r,t);drawRetreatDamage(e,r,t);return}
  if(e.silverSpire){visitSilverSpire(e,r,rot);return}
+ if(e.amberRest){visitAmberRest(e,r,rot);return}
  if(e.brassSpire){visitBrassSpire(e,r,rot);return}
  if(e.verdantGate){visitVerdantGate(e,r,rot);return}
  if(e.slateLanding){visitSlateLanding(e,r,rot);return}
@@ -121,7 +122,7 @@ function drawContact(e,r,camera,t){
   return;
  }
  switch(e.kind){
- case 'kesselFrame':r.mesh('slip-frame-'+e.size.join('-')+'-'+e.r,()=>kesselFrameMesh(e),e.pos,e.r,V.basis(e.yaw,e.pitch,e.roll));break;
+ case 'kesselFrame':r.mesh('slip-frame-'+slipFrameKey(e),()=>kesselFrameMesh(e),e.pos,e.r,V.basis(e.yaw,e.pitch,e.roll));break;
  case 'kesselWreck':drawShip(e.model,e.pos,e.scale,rot,'#716956',0,r);break;
  case 'decoy':r.glow(e.pos,'#dcf9ff',3+Math.sin(t*24));r.glow(V.sub(e.pos,V.mul(V.unit(e.vel),5)),'#88dfff',2);break;
  case 'planet':{if(e.gasGiant)drawVesperRings(e,r);
@@ -209,8 +210,8 @@ function drawContact(e,r,camera,t){
  }}
 function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=worldClock;r.fog=environmentAt(camera.eye);if(surveyedSilentArch())r.fog=silverViewFog(camera.eye,r.fog);const sphere=step()?.sphere&&p.system==='Omicron Major',inside=camera.eye[2]>=120;
  const sky=sphere&&!inside?'omicron':regionArt(),portal=sphere?{z:120,radius:275,sky:'art/sky-'+(inside?'omicron':'dyson')+'.webp'}:null;
- r.spaceDust=chartedEisenmark()?'#201e20':chartedVeil()?'#123651':surveyedSilentArch()?'#0a192a':chartedBrassSpire()?'#21172d':chartedHeartwater()?'#102a48':p.system==='New Tokyo'&&p.hoshinSurvey?'#071410':p.system==='Kyushu'&&p.azureSurvey?'#132e42':p.system==='Leeds'&&p.greyhavenSurvey?'#321e0a':p.system==='Cambridge'&&p.scholarsReachSurvey?'#281937':p.system==='Omega-3'&&p.riftSurvey?'#19232d':null;
- r.begin(camera,'art/sky-'+sky+'.webp',sys().color||'#3b769c',prefs.quality,portal,p.system==='Omega-3'&&p.riftSurvey?riftSun:p.system==='Kyushu'&&p.azureSurvey?azureSuns[0]:p.system==='New Tokyo'&&p.hoshinSurvey?hoshinSun:chartedHeartwater()?heartwaterSun:chartedEisenmark()?eisenmarkSun:chartedVeil()?veilSuns[0]:surveyedSilentArch()?silverSun:chartedBrassSpire()?spireLight:null,chartedBrassSpire() ? .24 : chartedHeartwater() ? .40 : p.system==='New Tokyo'&&p.hoshinSurvey ? .62 : p.system==='Kyushu'&&p.azureSurvey ? .23 : p.system==='Tau-29'&&p.hollowSurvey ? .40 : 1);
+ r.spaceDust=chartedForge()?'#28211b':chartedEisenmark()?'#201e20':chartedVeil()?'#123651':surveyedSilentArch()?'#0a192a':chartedBrassSpire()?'#21172d':chartedHeartwater()?'#102a48':p.system==='New Tokyo'&&p.hoshinSurvey?'#071410':p.system==='Kyushu'&&p.azureSurvey?'#132e42':p.system==='Leeds'&&p.greyhavenSurvey?'#321e0a':p.system==='Cambridge'&&p.scholarsReachSurvey?'#281937':p.system==='Omega-3'&&p.riftSurvey?'#19232d':null;
+ r.begin(camera,'art/sky-'+sky+'.webp',sys().color||'#3b769c',prefs.quality,portal,p.system==='Omega-3'&&p.riftSurvey?riftSun:p.system==='Kyushu'&&p.azureSurvey?azureSuns[0]:p.system==='New Tokyo'&&p.hoshinSurvey?hoshinSun:chartedHeartwater()?heartwaterSun:chartedForge()?forgeSun:chartedEisenmark()?eisenmarkSun:chartedVeil()?veilSuns[0]:surveyedSilentArch()?silverSun:chartedBrassSpire()?spireLight:null,chartedBrassSpire() ? .24 : chartedHeartwater() ? .40 : p.system==='New Tokyo'&&p.hoshinSurvey ? .62 : p.system==='Kyushu'&&p.azureSurvey ? .23 : p.system==='Tau-29'&&p.hollowSurvey ? .40 : 1);
  const scan=flight.view==='cockpit'&&!cinematic&&projectorOnline();
  r.projectorContacts=scan?new Map():null;
  for(const e of world){
@@ -358,6 +359,13 @@ function exposeWindshield(w,h){
  // The primary reticle stays registered to the weapon solution.
  pen.save();pen.globalAlpha=.19;pen.drawImage(layer,1.7,1.15,w,h);
  pen.globalAlpha=.96;pen.drawImage(layer,0,0,w,h);pen.restore();
+}
+// Shared by the animation loop and footage capture. A remote camera has its
+// own caption and cuts away from the seat, instruments and projected contacts.
+function renderFlightFrame(dt){
+ const broadcast=!!flightBroadcastName();
+ renderWorld(flightCamera(dt),broadcast);
+ if(broadcast)resizeOverlay();else overlayFlight();
 }
 function overlayFlight(){
  const [w,h]=resizeOverlay(flight.view==='cockpit'),cx=w/2,cy=h/2,canopy=flight.view==='cockpit',aft=canopy&&lookingBack();

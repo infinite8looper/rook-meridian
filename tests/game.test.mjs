@@ -5738,7 +5738,7 @@ test('bounty sector fixes are reachable and clear of local bodies at every issui
    const def={issuer:port.name,bountySeed:system.name+port.name,steps:bountySteps(3)};
    const sites=bountyLayout(def),bodies=world.filter(e=>['planet','station','gate','lane','rock'].includes(e.kind));
    if(sites.length!==2||dist(port.pos,sites[0])<9000||dist(...sites)<8400)return false;
-   for(const site of sites)if(!site.every(Number.isFinite)||bodies.some(e=>dist(site,e.pos)-(hasFixedBerth(e)?berthBodyRadius(e):Math.max(e.r,e.scale*2))<1800))return false;
+   for(const site of sites)if(!site.every(Number.isFinite)||bodies.some(e=>dist(site,e.pos)-(e.kind==='planet'?e.r:hasFixedBerth(e)?berthBodyRadius(e):Math.max(e.r,e.scale*2))<1800))return false;
   }
  }return true})()`));
 });
@@ -7866,4 +7866,52 @@ test('the outbound gate inspection holds the convoy until Marta answers the uppe
  assert.ok(run("waited&&papers.heard.join()==='freight,bill,papersCourse,halt,bluff,papersClear,papersAside'&&expeditionCrossing(gate)"));
  run("hurt(flag,1);const challenge=opening.every(isHostile);save();spawnLocal(true);enterFlight();const remembered=expeditionShips().filter(e=>e.eisenmarkWatch).every(isHostile);kesselCasualty(expeditionShip('marta'));const lost=mode==='dead';respawn()");
  assert.ok(run("challenge&&remembered&&lost&&mode==='flight'&&expeditionShip('marta')&&!expeditionState().eisenmarkInspection.challenged"));
+});
+
+test('Forge Vale water convoy uses both surveyed freight lines, the final free flight and Marta’s landing call',()=>{
+ const run=game();run(`p.slot='classic';p.chapter=9;p.system='Frankfurt';p.port=null;
+ p.mission={source:'story',index:9,kesselRevision:2,step:ClassicStory[9].steps.findIndex(s=>s.expedition==='kesselWater'),n:0,system:p.system};
+ spawnLocal();enterFlight();let s=expeditionState(),water=s.forgeConvoy,shore=laneRoutePort('Holstein'),ring=berthFrame(shore).mouth;`);
+ assert.equal(run("world.filter(e=>e.eisenmarkWatch&&!isHostile(e)).length"),33);
+ assert.equal(run("shore.r===52000&&shore.texture==='ocean'&&world.filter(e=>e.kind==='planet'&&e.uninhabited).length===2"),true);
+ assert.equal(run("forgeLanes.map(l=>l.rings.length).join('/')"),'7/9/10');
+ assert.equal(run("forgeEscapeHole().controlled&&forgeEscapeHole()!==laneRoutePort('hole:Hamburg')"),true);
+ run("s.age=2;updateKesselFlight(.05)");assert.equal(run('kesselLane().laneRoute'),'gate:New Berlin → Mannheim Station');
+ run("flight.pos=laneRoutePort('Mannheim Station').pos.slice();updateKesselFlight(.05);exitKesselLane()");
+ assert.equal(run('kesselLane().laneRoute'),'Mannheim Station → Mainz Storage Facility');
+ run("flight.pos=laneRoutePort('Mainz Storage Facility').pos.slice();updateKesselFlight(.05);exitKesselLane()");
+ assert.equal(run('s.phase'),'approach');assert.equal(run("kesselBerth()===null&&dist(flight.pos,ring)>5000"),true);
+ run("flight.pos=ring.slice();expeditionShip('marta').pos=V.add(ring,[6000,0,0]);for(let i=0;i<9;i++){if(radio)radio.time=0;updateKesselFlight(.05)}");
+ assert.equal(run("water.heard.join('/')"),'waterArrival/lockup/waterStores/newPort');assert.equal(run('kesselBerth()'),null);
+ run("expeditionShip('marta').pos=V.add(ring,[0,20,110]);for(let i=0;i<4;i++){if(radio)radio.time=0;updateKesselFlight(.05)}");
+ assert.equal(run("kesselBerth()===shore&&water.heard.at(-1)==='wetFarewell'"),true);
+});
+test('the charted prototype slips and mine lights retain their geography on a return visit',()=>{
+ const run=game();run("p.system='Frankfurt';spawnLocal();let dots=world.filter(e=>e.forgeBuoy);");
+ assert.equal(run("dots.length===22&&world.filter(e=>e.kind==='kesselFrame').length===63"),true);
+ assert.equal(run("yardChannel('inbound').every((a,i,list)=>!i||dist(a,list[i-1])<700)"),true);
+ assert.equal(run("new Set(prototypeBerths().map(s=>s.hull.join(','))).size"),9);
+ assert.equal(run("loadedPrototypeBerths().map(([i])=>i+1).join('/')"),'3/4/5/6/7/9');
+ assert.equal(run("forgeTracks.length"),15);
+ assert.equal(run("forgeBuoys.inbound.concat(forgeBuoys.outbound).every(insideForgePassage)&&world.filter(e=>e.forgeMine!=null).every(e=>!insideForgePassage(e.pos))"),true);
+ assert.equal(run("world.filter(e=>e.forgeMine!=null).length>100"),true);
+ assert.equal(run("laneRoutePort('Bruchsal Base').amberRest&&portVistaPlan(sys(),laneRoutePort('Bruchsal Base')).structure==='asteroid'"),true);
+ run("let testMine=world.find(e=>e.forgeMine!=null).forgeMine;explodeHazard(world.find(e=>e.forgeMine===testMine));spawnLocal();");
+ assert.equal(run("world.some(e=>e.forgeMine===testMine)"),false);
+ run("delete p.forgeSurvey;p.loc={pos:[1000,0,3100]};p.port=null;spawnLocal(true)");
+ assert.equal(run("!chartedForge()&&prototypeBerths().length===3&&dist(flight.pos,p.loc.pos)===0"),true);
+});
+test('each working Forge Vale service head reaches the live hull and retracts physically after a loss',()=>{
+ const run=game();run(`p.slot='classic';p.chapter=9;p.system='Frankfurt';p.port=null;
+ p.mission={source:'story',index:9,kesselRevision:2,step:ClassicStory[9].steps.findIndex(k=>k.expedition==='kesselYard'),n:0,system:p.system};
+ spawnLocal();enterFlight();kesselPhase('attack');let heads=world.filter(e=>e.forgeSocket&&!e.ramOuter);`);
+ assert.equal(run('heads.length'),12);
+ assert.equal(run(`heads.every(head=>{
+  const hull=expeditionShip(head.forgeSocket),axis=V.basis(head.yaw,head.pitch,0)[2],tip=V.add(head.pos,V.mul(axis,head.ramLength/2));
+  const hit=orientedMeshContact(shipMesh(hull.model),hull.pos,V.basis(hull.yaw,hull.pitch,hull.roll),hull.scale,V.sub(tip,axis),axis,2);
+  return hit&&Math.abs(hit.distance-1)<.02;
+ })`),true);
+ run("let head=heads[0],mate=expeditionShip(head.forgeSocket);hurt(mate,1e6);updateKesselFlight(.5)");
+ assert.equal(run("head.ramExtension>0&&head.ramExtension<1&&dist(head.pos,head.full)>.5"),true);
+ run('updateKesselFlight(3)');assert.equal(run('dist(head.pos,head.park)<.01'),true);
 });

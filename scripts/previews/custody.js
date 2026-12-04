@@ -7,7 +7,7 @@ function custodyPreview(shot,mission,pointShip){
   focusId=laneRoutePort('Pittsburgh').id;transitStart(entry);
   for(let i=0;i<4500&&transit&&dist(flight.pos,exit.pos)>230;i++)updateFlight(1/120);
   if(!transit||entry.gridRings.length!==7)throw Error('Foundry landing corridor missing');
-  return ()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};
+  return ()=>{renderFlightFrame(1/30);updateHUD()};
  }
  const handoff=['berth','trolley','unload','receipt'].includes(shot);
  mission(1,handoff?'ashbyHandoff':'kind',handoff?true:'custody');
@@ -47,5 +47,5 @@ function custodyPreview(shot,mission,pointShip){
   flight.pos=V.add(leader.pos,V.mul(toward,90));pointShip(V.mul(toward,-1));
   focusId=objectiveId=leader.id;queueJuniperCalls(s,'demand');playJuniperChannel(s);
  }
- return ()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};
+ return ()=>{renderFlightFrame(1/30);updateHUD()};
 }

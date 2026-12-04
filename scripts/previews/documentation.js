@@ -1,7 +1,7 @@
 // These pilots run inside the browser capture tab. All drawing and HUD updates
 // belong to the shipped game. No screenshot pixels are inputs to these recipes.
 function documentationPreview(scene,pointShip){
- const frame=()=>{renderWorld(flightCamera(1/60));overlayFlight();updateHUD()};
+ const frame=()=>{renderFlightFrame(1/60);updateHUD()};
  const at=scene.port||'Newark Station';
  p=newPilot('free');p.port=at;p.system=scene.system||'New York';p.rank=22;
  spawnLocal();stationPage('concourse');

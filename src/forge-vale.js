@@ -1,0 +1,213 @@
+'use strict';
+
+const forgePorts=[
+ ["Holstein",-9515,-33063,0],
+ ["Mainz Storage Facility",-16500,-27534,-105],
+ ["Mannheim Station",-35802,31053,45],
+ ["Fulda Border Station",691,-94739,80],
+ ["Bruchsal Base",-302,-42959,0],
+ ["gate:New Berlin",-79951,50786,-65],
+ ["gate:Sigma-13",1230,-96100,170],
+ ["hole:Hamburg",-28116,-33754,-90],
+ ["hole:Dresden",-19975,69807,-20],
+ ["hole:Sigma-13",7335,-63413,150]
+];
+const forgeLanes=[
+ {from:'gate:New Berlin',to:'Mannheim Station',rings:[[-77714,49852],[-70883,46757],[-64051,43662],[-57220,40566],[-50388,37471],[-43557,34376],[-36725,31281]]},
+ {from:'Mannheim Station',to:'Mainz Storage Facility',rings:[[-35766,30068],[-33341,22971],[-30916,15873],[-28491,8776],[-26066,1679],[-23641,-5418],[-21216,-12515],[-18791,-19612],[-16366,-26709]]},
+ {from:'gate:Sigma-13',to:'Mainz Storage Facility',rings:[[756,-93613],[-1109,-86349],[-2975,-79085],[-4840,-71820],[-6705,-64556],[-8571,-57292],[-10436,-50027],[-12302,-42763],[-14167,-35499],[-16032,-28234]]}
+];
+const forgeBuoys={
+ inbound:[[-17990,-50,-45490],[-18235,10,-45548],[-18491,80,-45522],[-18738,50,-45437],[-19023,10,-45284],[-19329,30,-45505],[-19629,130,-45618],[-19951,10,-45421],[-20332,-150,-45299],[-20688,-60,-45356],[-21013,20,-45464]],
+ outbound:[[-27471,0,-45935],[-27973,150,-45957],[-28394,220,-46332],[-28415,220,-46823],[-28600,220,-47293],[-29079,160,-47444],[-29673,60,-47229],[-29970,-60,-46876],[-30584,10,-46653],[-31025,60,-46812],[-31659,50,-46716]]
+};
+const forgeSlips=[
+ {frame:[-24059,0,-45620],hull:[-24054,42,-45549],orientation:[1,0,0,0]},
+ {frame:[-23059,0,-45620],hull:[-23054,42,-45549],orientation:[0,1,0,0]},
+ {frame:[-24059,0,-43620],hull:[-24054,42,-43549],orientation:[1,0,0,0]},
+ {frame:[-23059,0,-43620],hull:[-23054,42,-43549],orientation:[1,0,0,0]},
+ {frame:[-24059,0,-47620],hull:[-24054,-42,-47549],orientation:[0,1,0,0]},
+ {frame:[-23059,0,-47620],hull:[-23054,-42,-47549],orientation:[0,1,0,0]},
+ {frame:[-25059,0,-43620],hull:[-25054,42,-43549],orientation:[1,0,0,0]},
+ {frame:[-25059,0,-45620],hull:[-25054,42,-45549],orientation:[1,0,0,0]},
+ {frame:[-25059,0,-47620],hull:[-25054,-42,-47549],orientation:[0,1,0,0]}
+];
+const forgeTracks=[
+ [[-18262,0,-45505],[15,85,0],[150,150,600]],
+ [[-18757,30,-45410],[178,65,-177],[150,150,700]],
+ [[-19330,60,-45435],[10,60,0],[150,150,900]],
+ [[-20015,-20,-45462],[155,70,180],[150,150,1000]],
+ [[-27730,50,-45935],[15,85,0],[150,150,900]],
+ [[-28232,200,-46186],[10,35,0],[150,150,600]],
+ [[-28382,270,-46590],[7,0,5],[150,150,500]],
+ [[-28471,270,-47021],[-5,20,0],[150,150,500]],
+ [[-28797,180,-47344],[-15,70,0],[150,150,700]],
+ [[-29372,50,-47345],[165,70,175],[150,150,700]],
+ [[-29834,-50,-47044],[165,40,180],[150,150,600]],
+ [[-30282,-60,-46758],[-170,70,180],[150,150,700]],
+ [[-30801,20,-46742],[5,70,0],[150,150,600]],
+ [[-31346,30,-46766],[0,-80,0],[150,150,700]],
+ [[-20690,-100,-45394],[160,-80,180],[150,150,700]]
+].map(([pos,[pitch,yaw,roll],size])=>({pos,basis:V.basis(yaw*Math.PI/180,-pitch*Math.PI/180,roll*Math.PI/180),half:V.mul(size,.5)}));
+const forgeSun={name:'Forge Vale primary',pos:[0,0,0],radius:2000,atmosphere:10500,lethalCenter:[0,0,0],lethalRadius:10000};
+function chartedForge(){return p.system==='Frankfurt'&&!!p.forgeSurvey&&p.mission?.kesselRevision!==1}
+function forgeEscapeHole(){return world.find(e=>e.kind==='hole'&&e.destination==='Hamburg'&&e.portalIndex===1)}
+function placeForgeVale(){
+ placeSurveyPorts(forgePorts);
+ Object.assign(laneRoutePort('Bruchsal Base'),{amberRest:true,r:242,scale:1});
+ const notices={
+  'Holstein':'The pumps run through high tide. A board by the apron lists which causeways are still above water.',
+  'Bruchsal Base':'The pressure doors open onto two old press halls. Someone has pinned a fresh proof of tomorrow’s paper beside the freight lift.',
+  'Mannheim Station':'A night shift is unloading the water board’s tankers. Beyond the freight sheds, a naval picket keeps watch over the lane interchange.',
+  'Mainz Storage Facility':'The weighbridge is open. A second fence runs inside the bonded sheds, behind the locked loading doors.',
+  'Fulda Border Station':'Outbound captains bring their manifests to the watch office before taking the long line south.'
+ };
+ for(const [name,notice] of Object.entries(notices))laneRoutePort(name).concourseNotice=notice;
+ for(const [i,[x,z]] of [[-35393,31176],[-35678,31460],[-35220,31358],[-35501,31638]].entries()){
+  add('installation','Water board gasometer bank '+(i+1),[x,-155,z],{veilPart:'tank bank',r:contactTree(veilSolidMesh('tank bank')).radius,scale:1,yaw:-Math.PI/4,vesselClass:'Gasometer bank'});
+ }
+ const secret=forgeEscapeHole();if(secret){secret.pos=[-32167,0,-46628];secret.yaw=-Math.PI/2}
+ const coast=laneRoutePort('Holstein');coast.r=coast.scale=3000;coast.texture='ocean';coast.landingRing=[-8488,0,-30074];
+ placeChartedPlanet(coast,52000,.49,.21);
+ add('planet','Tarnica',[-31136,82600,35210],{r:76000,scale:76000,texture:'cobalt',uninhabited:true,spin:.38,polarBasis:V.basis(0,-.26,.46)});
+ add('planet','Sluice Moon',[-18105,0,-27957],{r:1000,scale:1000,texture:'ice',uninhabited:true,spin:.6});
+ for(const [i,e] of world.filter(e=>e.kind==='traffic'&&!e.mission).entries()){
+  const port=laneRoutePort(forgePorts[1+i%4][0]);e.home=V.add(port.pos,e.pos);e.pos=e.home.slice();
+ }
+ const random=seeded('Forge Vale · east gravel concessions'),turn=-25*Math.PI/180;
+ for(const e of world.filter(o=>o.kind==='rock')){
+  const a=random()*2*Math.PI,d=Math.sqrt(random())*.92,x=15000*d*Math.cos(a),z=25000*d*Math.sin(a);
+  e.pos=[10479+x*Math.cos(turn)-z*Math.sin(turn),(random()-.5)*6100,-59901+x*Math.sin(turn)+z*Math.cos(turn)];
+ }
+ for(const [route,points] of Object.entries(forgeBuoys))for(const [i,point] of points.entries()){
+  add('waypoint',(route==='inbound'?'Survey light ':'Escape light ')+(i+1),point.slice(),{forgeBuoy:route,forgeMark:i,channelLamp:true,oreAid:true,r:7,scale:3});
+ }
+}
+function prototypeYardCenter(){return chartedForge()?[-24059,0,-45620]:kesselYard}
+function prototypeBerths(){
+ if(chartedForge())return forgeSlips;
+ return [-1,0,1].map((i,index)=>{const pos=V.add(kesselYard,[i*410,index%2*105,i*190]);return {frame:pos,hull:pos}});
+}
+function loadedPrototypeBerths(){
+ const plots=prototypeBerths();
+ // Only six of the nine surveyed slips hold commissioned prototypes during the raid.
+ return chartedForge()?[2,3,4,5,6,8].map(i=>[i,plots[i]]):Array.from(plots.entries());
+}
+function yardChannel(route){
+ return chartedForge()?forgeBuoys[route]:kesselChannels[route].map(offset=>V.add(kesselYard,offset));
+}
+function buildForgeGarrison(){
+ const flags=[
+  ['IDS Plover',[-78598,143,50964],[.4914,-.0141,.8704,.0267]],
+  ['IDS Glassblower',[-78602,120,49615],[.5802,-.0287,.8132,.0357]],
+  ['IDS Sluicekeeper',[-35784,325,31087],[.9301,-.0158,-.367,-.0086]],
+  ['IDS Redwing',[-36612,-250,30297],[.3795,-.0006,.9252,.0066]],
+  ['IDS Janus',[-16112,62,-27970],[.6096,-.0054,-.7927,-.0056]],
+  ['IDS Pewter',[-17525,0,-26662],[.8896,-.0163,-.4563,-.0111]]
+ ];
+ const posts=[
+  [[-35548,-130,30889],[.9203,-.0196,.3906,.0115]],
+  [[-35896,-133,31249],[.9203,-.0196,.3906,.0115]],
+  [[-16629,266,-27915],[-.3788,.0417,.9196,.0951]],
+  [[-16754,88,-27408],[-.4821,.0224,.8751,.0365]]
+ ];
+ // Mission survey quaternions record the scalar component first.
+ const orientation=([w,x,y,z])=>surveyOrientation([x,y,z,w]);
+ for(const [i,[name,pos,q]] of flags.entries())moorEisenmarkShip('forgeFlag'+i,name,'battleship',pos,orientation(q));
+ for(const [i,[pos,q]] of posts.entries())moorEisenmarkShip('forgePortGuard'+i,'Harbour picket '+(i+1),'gunboat',pos,orientation(q));
+ const divisions=[
+  ['Pilothouse watch',[-77936,250,50561],[.8821,.0186,.5,0],150,'gggggggg'],
+  ['Mill watch',[-36612,300,30297],[-.3859,.0353,.9193,.0684],200,'ccc'],
+  ['Storehouse watch',[-15326,300,-26497],[1,0,.35,0],200,'cccgggcggggg']
+ ];
+ const offsets=[[0,0],[1,0],[-1,0],[0,1],[1,1],[-1,1],[2,0],[2,1],[0,-1],[1,-1],[-1,-1],[2,-1]];
+ for(const [group,[name,pos,q,spacing,classes]] of divisions.entries()){
+  const basis=orientation(q);
+  for(const [i,type] of Array.from(classes).entries()){
+   const [x,y]=offsets[i],point=mountToWorld([x*spacing,y*spacing,0],pos,basis,1);
+   moorEisenmarkShip('forgeWing'+group+'/'+i,name+' '+(i+1),type==='g'?'gunboat':'cruiser',point,basis);
+  }
+ }
+}
+function updateForgeConvoy(s){
+ if(mode!=='flight')return;
+ const r=s.forgeConvoy,coast=laneRoutePort('Holstein'),ring=berthFrame(coast).mouth;
+ if(!s.inspectionCheckpoint){save();s.inspectionCheckpoint=JSON.parse(JSON.stringify(p));save()}
+ if(s.phase==='start'&&s.age>=1){
+  queueFlightOrders(r,'waterArrival');s.phase='lane';selectExpedition();save();
+ }
+ if(dist(flight.pos,laneRoutePort('Mannheim Station').pos)<7000)queueFlightOrders(r,'lockup');
+ if(dist(flight.pos,laneRoutePort('Mainz Storage Facility').pos)<7000)queueFlightOrders(r,'waterStores');
+ if(s.phase==='approach'&&dist(flight.pos,ring)<5000)queueFlightOrders(r,'newPort');
+ const marta=expeditionShip('marta');
+ if(marta&&r.heard.includes('newPort')&&dist(marta.pos,ring)<5000)queueFlightOrders(r,'wetFarewell');
+ playFlightOrders(r,kesselFlightTalk,{waterArrival:9,lockup:10,waterStores:10,newPort:10,wetFarewell:10});
+ if(s.phase==='approach'&&r.heard.includes('wetFarewell')){s.phase='berth';selectExpedition();save()}
+ if(r.waiting&&s.phase==='berth'&&marta&&dist(marta.pos,ring)<950){
+  delete r.waiting;maneuver('dock',coast);save();
+ }
+}
+
+function visitAmberRest(port,r,basis){
+ r.mesh('amber-rest-ironstone',Landmarks.amberRock,port.pos,1,basis,16);
+ r.mesh('amber-rest-press-halls',Landmarks.amberPrintWorks,port.pos,1,basis,17);
+}
+
+const forgeMineCenter=[-24859,0,-45726];
+function insideForgePassage(pos){
+ if(dist(pos,[-24059,0,-45620])<=3500)return true;
+ for(const t of forgeTracks){
+  const delta=V.sub(pos,t.pos);
+  if(t.basis.every((axis,i)=>Math.abs(V.dot(delta,axis))<t.half[i]))return true;
+ }
+ // The published buoys mark the pilot's centre line. Reserve room for a
+ // loaded freighter between successive lights, including each angled join.
+ for(const points of Object.values(forgeBuoys))for(let i=1;i<points.length;i++)
+  if(segmentGap(points[i-1],points[i],pos)<75)return true;
+ return false;
+}
+function placeForgeFields(){
+ const volume=(name,kind,pos,axes,degrees)=>({name,kind,pos,axes,r:Math.max(...axes),cos:Math.cos(degrees*Math.PI/180),sin:Math.sin(degrees*Math.PI/180)});
+ hazardZones=[
+  {kind:'stellar atmosphere',name:forgeSun.name,pos:forgeSun.pos,r:forgeSun.atmosphere,star:forgeSun},
+  volume('Eastern gravel concessions','dust',[10479,0,-59901],[15000,5000,25000],-25),
+  {...volume('Copper weather','nebula',[-36813,0,-33853],[16000,20000,26000],-40),color:'#403125',exclusions:[{pos:laneRoutePort('Bruchsal Base').pos,r:2000},{pos:prototypeYardCenter(),r:3500}]},
+  {name:'Experimental yard perimeter',kind:'minefield',pos:forgeMineCenter,r:7000,forgePerimeter:true}
+ ];
+ const random=seeded('Forge Vale · live perimeter mines');
+ for(let i=0;i<680;i++){
+  const v=[random()*2-1,random()*2-1,random()*2-1],pos=V.add(forgeMineCenter,V.mul(v,7000));
+  if(V.len(v)>1||insideForgePassage(pos)||p.forgeSpentMines?.includes(i))continue;
+  add('hazard','Yard perimeter mine',pos,{forgeMine:i,hazardType:'minefield',r:7,scale:2,health:22,trigger:65,damage:58});
+ }
+}
+
+// Each travelling head ends on the first real surface of its assigned hull.
+// Both collision and flight draw the moving piston at the same world position.
+function fitForgeCouplings(index,berth){
+ const role='prototype'+index;
+ if(world.some(e=>e.forgeSocket===role))return;
+ const inverted=!!berth.orientation[1],basis=V.basis(inverted?Math.PI:0,0,inverted?Math.PI:0);
+ const fitted=!p.mission.kesselLost?.includes(role)&&!expeditionState().lost.includes(role);
+ for(const side of [-1,1]){
+  const foot=V.add(berth.frame,[side*77,12,72]),axis=V.unit(V.sub(berth.hull,foot));
+  const hit=orientedMeshContact(shipMesh(39),berth.hull,basis,48,foot,axis,160);
+  if(!hit||hit.distance<10)continue;
+  const reach=hit.distance,outerLength=reach*.60,travel=reach*.36;
+  const yaw=Math.atan2(axis[0],axis[2]),pitch=Math.asin(axis[1]);
+  for(const outer of [true,false]){
+   const length=outer?outerLength:reach*.55,r=Math.hypot(length*.5,3.3);
+   const full=V.add(foot,V.mul(axis,outer?length*.5:reach-length*.5));
+   const park=V.sub(full,V.mul(axis,outer?0:travel));
+   add('kesselFrame',outer?'Mooring cylinder':'Travelling service head',fitted?full:park,{
+    forgeSocket:role,ramOuter:outer,ramLength:length,full,park,ramExtension:fitted?1:0,
+    size:[6.4,6.4,length],r,scale:1,yaw,pitch
+   });
+  }
+ }
+}
+function releaseForgeSocket(role,dt){
+ for(const e of world)if(e.forgeSocket===role&&!e.ramOuter&&e.ramExtension>0){
+  e.ramExtension=Math.max(0,e.ramExtension-dt/2.6);e.pos=V.mix(e.park,e.full,smoothStep(e.ramExtension));
+ }
+}

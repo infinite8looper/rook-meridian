@@ -723,6 +723,8 @@ Object.assign(VoiceBank.clips,{
   "Directorate examiner\nWestbound freight, cut your drive at the lane head. Give me your carrier number and a destination. One ship is flying empty.": "assets/voices/8dca50943a0e48846a6f.mp3",
   "Marta Seifert\nCarrier nine six three. Juniper Rest water board. That\u2019s my fitter coming out to install them. Somebody stamped him as cargo last time and I had to pay for a seventy-kilo parcel.": "assets/voices/72f27279b38f50c6f386.mp3",
   "Directorate examiner\nI can see the receipt. You can both use the lane. Please move off.": "assets/voices/7da84b73c3e9c445f67b.mp3",
+  "Marta Seifert\nKeep me on your port side. Two lanes from here. My daughter could pick out which deck I was on by the dents in these tanks.": "assets/voices/a0f9d6400fbac8516b71.mp3",
+  "Marta Seifert\nThose sheds were full of seed grain last winter. See the new locks? My sister went in there to weigh a delivery. Her coat is still in our hall.": "assets/voices/077b7d39df995a48b710.mp3",
   "Marta Seifert\nSee that mesh over the windows at Brass Rest? They used to print the evening paper in there. My daughter and I still walk round to the kiosk on Saturdays. We get an ice instead.": "assets/voices/d5ddf3ca172c64499a2f.mp3",
   "Hasumi\nWe\u2019ve lost the return corridor. The Directorate crossed into Heartwater. The Vigil can send a ship to Tidehaven. I will meet you there when you have him.": "assets/voices/609e6dca92e811792745.mp3",
   "Marta Seifert\nJuniper Rest, right-hand side. I have to go and meet a woman on the southern continent. If you see von Kessel, tell him I\u2019d like my coat back before we get another winter.": "assets/voices/b5e0260bacb03e59ece0.mp3",

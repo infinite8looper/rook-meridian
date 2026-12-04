@@ -378,6 +378,7 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;advanceCourierCl
 function maneuver(kind,e=target(),keepCourse=false){
  if(p.mission?.expeditionState?.fieldDeparture?.waiting&&(kind!=='dock'||e!==krellPortal()))delete p.mission.expeditionState.fieldDeparture.waiting;
  const state=p.mission?.expeditionState,berthQueue=state?.hollowFlight||state?.verdantApproach||state?.azureFlight;
+ if(state?.forgeConvoy?.waiting&&(kind!=='dock'||e!==kesselBerth()))delete state.forgeConvoy.waiting;
  if(berthQueue?.waiting&&(kind!=='dock'||e!==krellPort()))delete berthQueue.waiting;
  const veil=state?.veilDeparture||state?.veilFleet;if(veil?.waiting&&(kind!=='dock'||e!==kesselPortal()))delete veil.waiting;
  if(state?.cedarEscort?.waiting&&(kind!=='dock'||e!==(state.leg==='archReturn'?yardPort():archPortal())))delete state.cedarEscort.waiting;
@@ -404,6 +405,10 @@ function maneuver(kind,e=target(),keepCourse=false){
  notify((kind==='dock'?'Docking approach':kind==='formation'?'Joining formation':'Go to')+' · '+e.name)
 }
 function manualFlight(){
+ if(p.mission?.expeditionState?.forgeConvoy){
+  if(transit?.lane){notify('Freight line coupled · manual flight at the last relay');return}
+  delete p.mission.expeditionState.forgeConvoy.waiting;
+ }
  if(transit?.lane&&p.mission?.expeditionState?.eisenmarkInspection){notify('Gate line coupled · controls release beyond relay 46');return}
  if(transit?.lane&&p.mission?.expeditionState?.eisenmarkApproach&&!p.mission.expeditionState.eisenmarkApproach.cleared){notify('Receiving lane coupled · hold for the inner approach');return}
  if(p.mission?.expeditionState?.fieldDeparture)delete p.mission.expeditionState.fieldDeparture.waiting;
@@ -467,6 +472,7 @@ function autopilotObstacle(auto,f,goal=auto.pos){
   waypoint=tangentFlightPoint(center,radius,f.pos,forward,padding,globe);
   first=entry;f.orbitalDetour=globe;
  }
+ if(chartedForge())skirt(forgeSun.pos,forgeSun.atmosphere,null,null,true);
  if(chartedEisenmark())skirt(eisenmarkSun.pos,eisenmarkSun.atmosphere,null,null,true);
  if(chartedVeil())for(const sun of veilSuns)skirt(sun.lethalCenter,sun.atmosphere,null,null,true);
  if(p.system==='Omega-3'&&p.riftSurvey)skirt(riftSun.pos,riftSun.atmosphere);
@@ -501,7 +507,7 @@ function autopilotObstacle(auto,f,goal=auto.pos){
    skirt(hall,span,office,sweep=>sweep.mesh(Landmarks.quietLandingHub(),e.pos,basis,e.scale));
    const gantry={...e,pos:works,shipyardHub:false};
    skirt(works,e.scale*6.15,(from,axis,limit)=>berthSurface(gantry,from,axis,limit),sweep=>berthBodyContact(gantry,sweep.mesh));
-  }else if(e.yardGantry||e.hollowRelay||e.verdantGate||e.silverSpire||e.brassSpire||e.cedarRetreat){
+  }else if(e.yardGantry||e.hollowRelay||e.verdantGate||e.silverSpire||e.brassSpire||e.amberRest||e.cedarRetreat){
    skirt(e.pos,berthBodyRadius(e),(from,axis,limit)=>berthSurface(e,from,axis,limit),sweep=>berthBodyContact(e,sweep.mesh));
   }else if(e===auto&&e.kind==='station'&&hasFixedBerth(e)){
    skirt(e.pos,berthBodyRadius(e),(from,axis,limit)=>berthSurface(e,from,axis,limit));

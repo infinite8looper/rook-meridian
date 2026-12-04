@@ -4,6 +4,16 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · The Forge Vale water run
+
+Cedar phone framing and the reworked Bale passed all 682 tests on the staged export. The expansion backup is `49e7180`. The public Cedar run is 47271556287. Verify its receipt before pushing the next main release.
+
+The water convoy now passes 33 neutral naval hulls. Rook changes lines at relay seven, leaves the second line at sixteen and flies another 8.5 km toward Juniper Rest. Marta reports on her family near both stations. The first browser flight found that the enlarged planet made the convoy wait for its freighter nearly two kilometres before reaching the ring. The approach now uses the physical mouth and retains a close-range docking request while Marta catches up. The WebGL and Canvas flights then restored saves on both rides and during the last radio exchange before landing. Both new Marta lines are local recordings. The live stills are `forge-vale-arrival`, `juniper-rest-waterworks`, `amber-rest-print-quay` and `kessel-strike`.
+
+The shipyard survey defines nine slips but the actual scripted raid commissions only numbers 3, 4, 5, 6, 7 and 9. Both eleven-light routes, fifteen swept track volumes, the three-and-a-half-kilometre clearing, the secret Hamburg hole and all six commissioned hulls are in the chart. The Amber Rest press hall is excavated into ironstone and its contact geometry matches the visible works. Continue the original defense, four conditional interceptor groups and Anja's physical approach to the yard before claiming the raid complete. Original mission and system sources are linked in CAMPAIGN-REBUILD.md.
+
+The yard now has twelve moving service heads. Each touches the first solid triangle of its assigned hull and retracts over 2.6 seconds after a loss. Production and documentation share the same flight-frame renderer so external camera broadcasts clear the cockpit. The larger gas giant exposed a contract planner error. Uninhabited planets use their spherical surface for clearance, and contract waypoints also clear the surveyed stellar atmosphere. The focused all-port contract regression passes. Run the complete exported suite before pushing this checkpoint.
+
 ## December 4 · Cedar on phones and the tanker’s working deck
 
 The gate inspection passed all 682 tests and was pushed to the expansion branch at `555b450`. The next art pass replaces the Bale’s flat tank heads with domed steel ends, hardware for filling and servicing them, a port catwalk line and rounded engine casings. Fighter sterns now have a removable maintenance hatch. Rotate the Bale at the Eisenmark dealer and inspect the aft tank again in the gate escort. The dealer and notebook fit the camera to the measured outline of the ship at the chosen tilt.
