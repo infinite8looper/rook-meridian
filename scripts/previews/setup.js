@@ -483,6 +483,20 @@ async function preparePreview(scene){
   const camera=lookAt(flight.pos,at,grave?.68:.66);
   showHUD();focusId=subject.id;
   paint=()=>{renderWorld(camera,true);pen.clearRect(0,0,overlay.width,overlay.height);updateHUD()};
+ }else if(scene.kind==='tinKettleInspection'){
+  mission(9,'expedition','kesselPapers');Object.assign(p,{port:'New Berlin'});p.mission.kesselRevision=2;
+  spawnLocal();stationPage('concourse');launch();finishApproach();
+  const s=expeditionState(),papers=s.eisenmarkInspection;let coupled=false;
+  for(let i=0;i<2400;i++){
+   updateFlight(.05);updateRadio(.05);
+   if(s.phase==='lane'&&!coupled){maneuver('dock',kesselLane());coupled=true}
+   if(papers.hailed&&!transit&&s.phase==='inspect')break;
+  }
+  if(!coupled||!papers.hailed||s.phase!=='inspect')throw Error('Tin Kettle did not reach the gate inspection');
+  const flag=expeditionShip('inspector'),freighter=expeditionShip('marta');
+  if(!flag||!freighter||expeditionShips().filter(e=>e.eisenmarkWatch).length!==23)throw Error('Gate watch is incomplete');
+  focusId=flag.id;pointShip(V.unit(V.sub(kesselPortal().pos,flight.pos)));flight.view='chase';showHUD();
+  paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
  }else if(scene.kind==='eisenmarkPatrol'){
   mission(9,'expedition','kesselCapital');p.mission.kesselRevision=2;
   spawnLocal(false,{previous:'Sigma-13',e:{kind:'hole',portalIndex:0},axis:[0,0,1]});enterFlight();

@@ -404,6 +404,7 @@ function maneuver(kind,e=target(),keepCourse=false){
  notify((kind==='dock'?'Docking approach':kind==='formation'?'Joining formation':'Go to')+' · '+e.name)
 }
 function manualFlight(){
+ if(transit?.lane&&p.mission?.expeditionState?.eisenmarkInspection){notify('Gate line coupled · controls release beyond relay 46');return}
  if(transit?.lane&&p.mission?.expeditionState?.eisenmarkApproach&&!p.mission.expeditionState.eisenmarkApproach.cleared){notify('Receiving lane coupled · hold for the inner approach');return}
  if(p.mission?.expeditionState?.fieldDeparture)delete p.mission.expeditionState.fieldDeparture.waiting;
  const state=p.mission?.expeditionState,queue=state?.hollowFlight||state?.verdantApproach||state?.coastGuide||state?.azureFlight;

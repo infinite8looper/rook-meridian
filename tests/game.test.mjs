@@ -7850,3 +7850,20 @@ test('quarantine buoys enclose both Eisenmark wrecks and their equipment survive
  assert.equal(run("world.filter(e=>e.quarantineLight).length"),64);
  assert.ok(run("radioactive&&count(wreck.loot)===guns+2&&count(wreck.additionalGun)===turrets+1&&count(union.loot)===unionGuns+2"));
 });
+
+test('the outbound gate inspection holds the convoy until Marta answers the upper battleship and the examiner clears both ships',()=>{
+ const run=game(true);run(`p=newPilot('classic');p.chapter=9;p.system='New Berlin';
+ p.mission={source:'story',index:9,kesselRevision:2,step:5,n:0,system:p.system};
+ spawnLocal();enterFlight();const s=expeditionState(),papers=s.eisenmarkInspection,gate=kesselPortal(),marta=expeditionShip('marta'),flag=expeditionShip('inspector');
+ flight.pos=V.add(berthFrame(laneRoutePort('New Berlin')).exit,[0,35,50]);updateKesselFlight(1.1);
+ const opening=expeditionShips().filter(e=>e.eisenmarkWatch);for(let i=0;i<50;i++){updateRadio(1);updateKesselFlight(1)}
+ const lane=kesselLane();boardExpeditionLane(lane);exitExpeditionLane(lane);flight.pos=V.add(gate.pos,[0,0,6999]);updateKesselFlight(1);
+ for(let i=0;i<18;i++){updateRadio(1);updateKesselFlight(1)}
+ const waited=s.phase==='inspect'&&papers.heard.includes('halt')&&!papers.heard.includes('bluff')&&holdExpedition(gate);
+ marta.pos=V.add(flight.pos,[35,0,0]);for(let i=0;i<45;i++){updateRadio(1);updateKesselFlight(1)}`);
+ assert.ok(run("opening.length===23&&opening.filter(e=>e.vesselClass==='Directorate cruiser').length===14&&opening.every(e=>!e.pendingLane)"));
+ assert.ok(run("flag.pos[1]-gate.pos[1]===700&&expeditionShip('lowerFlag').pos[1]-gate.pos[1]===-700"));
+ assert.ok(run("waited&&papers.heard.join()==='freight,bill,papersCourse,halt,bluff,papersClear,papersAside'&&expeditionCrossing(gate)"));
+ run("hurt(flag,1);const challenge=opening.every(isHostile);save();spawnLocal(true);enterFlight();const remembered=expeditionShips().filter(e=>e.eisenmarkWatch).every(isHostile);kesselCasualty(expeditionShip('marta'));const lost=mode==='dead';respawn()");
+ assert.ok(run("challenge&&remembered&&lost&&mode==='flight'&&expeditionShip('marta')&&!expeditionState().eisenmarkInspection.challenged"));
+});

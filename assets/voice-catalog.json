@@ -12278,6 +12278,54 @@
     }
   },
   {
+    "key": "Marta Seifert\nTake Forty with me. When the lamps turn over, look above the gate. The Salt Wren keeps the upper berth because her captain gets sick watching ships go over his head.",
+    "line": "Take Forty with me. When the lamps turn over, look above the gate. The Salt Wren keeps the upper berth because her captain gets sick watching ships go over his head.",
+    "speaker": "Marta Seifert",
+    "text": "Take Forty with me. When the lamps turn over, look above the gate. The Salt Wren keeps the upper berth because her captain gets sick watching ships go over his head.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.02,
+      "id": "Marta Seifert",
+      "slot": 2850118915,
+      "direction": "A working German cargo captain in her thirties. Brisk, bright, lightly accented conversational English. Dry and practical, full round vowels."
+    }
+  },
+  {
+    "key": "Directorate examiner\nTin Kettle, I have your stamp. Both transponders cleared for the gate. Tell your fitter to keep the receipt this time.",
+    "line": "Tin Kettle, I have your stamp. Both transponders cleared for the gate. Tell your fitter to keep the receipt this time.",
+    "speaker": "Directorate examiner",
+    "text": "Tin Kettle, I have your stamp. Both transponders cleared for the gate. Tell your fitter to keep the receipt this time.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Directorate examiner",
+      "slot": 354727083,
+      "direction": "A middle-aged man with a light German accent and remarkably polite, deliberate English. Conversational pace, a smooth middle-register voice, quietly threatening."
+    }
+  },
+  {
+    "key": "Marta Seifert\nHe kept his end of it. Remind me to put a jar of that jam aside for him when we get home.",
+    "line": "He kept his end of it. Remind me to put a jar of that jam aside for him when we get home.",
+    "speaker": "Marta Seifert",
+    "text": "He kept his end of it. Remind me to put a jar of that jam aside for him when we get home.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.02,
+      "id": "Marta Seifert",
+      "slot": 2850118915,
+      "direction": "A working German cargo captain in her thirties. Brisk, bright, lightly accented conversational English. Dry and practical, full round vowels."
+    }
+  },
+  {
     "key": "Directorate examiner\nWestbound freight, cut your drive at the lane head. Give me your carrier number and a destination. One ship is flying empty.",
     "line": "Westbound freight, cut your drive at the lane head. Give me your carrier number and a destination. One ship is flying empty.",
     "speaker": "Directorate examiner",

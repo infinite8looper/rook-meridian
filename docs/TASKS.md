@@ -5,7 +5,8 @@
 - [x] Place the capital, landing ring, moon, seven station berths, four gates, three holes and 66 lane relays. Keep old in-flight saves on their original chart until a safe arrival.
 - [x] Fly the lone inbound approach through the real mid-line relay. Keep the naval watch neutral, open the receiving ring eight kilometres from the relay and restore the arrival checkpoint if the window closes.
 - [x] Survey the four mining belts, two marked radiation zones and two salvageable fighters. Review the six gunboats alongside the orbital platework, their physical meshes and notebook entries.
-- [ ] Rebuild Marta’s outbound convoy with the customs ships at the far gate. Continue into the fleet-occupied waterworks system and preserve Rook’s conversations with the Vahls.
+- [x] Fly with Marta to the far end of the outbound lane. Fourteen ships guard the gate, and Marta must be close enough to answer the manifest challenge. The landing market remains accessible before launch.
+- [ ] Chart the occupied waterworks system, both convoy lines, the two guarded stations and the full minefield route to the prototype yard.
 
 ## Docked interiors and visual continuity
 

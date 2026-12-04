@@ -356,6 +356,7 @@ function expeditionState(){
  const m=p.mission,leg=expeditionLeg();
  if(m.expeditionState?.leg!==leg){
   m.expeditionState={leg,phase:'start',age:0,route:0,section:0,ships:{},lost:[],heard:[]};
+  if(leg==='kesselPapers'&&chartedEisenmark())m.expeditionState.eisenmarkInspection={calls:[],heard:[]};
   if(leg==='kesselCapital'&&chartedEisenmark())m.expeditionState.eisenmarkApproach={elapsed:0};
   if(leg==='kesselVeil'&&m.veilCrossing&&p.veilSurvey)m.expeditionState.veilFleet={calls:[],heard:[],reserves:[false,false],deployed:[false,false],homeward:{},screenLosses:0,windowAge:0};
   if(leg==='kesselDepart'&&m.kesselRevision>=2&&p.brassSpireSurvey)m.expeditionState.veilDeparture={calls:[],heard:[]};
@@ -401,7 +402,7 @@ function expeditionAnchor(){
 }
 function snapshotExpedition(){
  const s=p?.mission?.expeditionState;if(!s||s.leg!==expeditionLeg()||p.mission.system!==p.system)return;
- if(s.eisenmarkApproach)saveFieldHelm(s.eisenmarkApproach);
+ if(s.eisenmarkApproach||s.eisenmarkInspection)saveFieldHelm(s.eisenmarkApproach||s.eisenmarkInspection);
  const ships=expeditionShips();if(!ships.length)return;
  if(s.veilDeparture||s.veilFleet)saveFieldHelm(s.veilDeparture||s.veilFleet);
  if(s.archDeparture||s.silverFlight||s.cedarEscort)saveFieldHelm(s.archDeparture||s.silverFlight||s.cedarEscort);
@@ -428,7 +429,7 @@ function snapshotExpedition(){
  else delete s.transit;
 }
 function resumeExpeditionLane(){
- if(p.mission?.expeditionState?.eisenmarkApproach)resumeFieldHelm(p.mission.expeditionState.eisenmarkApproach);
+ const watch=p.mission?.expeditionState?.eisenmarkApproach||p.mission?.expeditionState?.eisenmarkInspection;if(watch)resumeFieldHelm(watch);
  const veil=p.mission?.expeditionState?.veilDeparture||p.mission?.expeditionState?.veilFleet;if(veil)resumeFieldHelm(veil);
  if(p.mission?.expeditionState?.cedarEscort)resumeFieldHelm(p.mission.expeditionState.cedarEscort);
  if(expeditionLeg()==='archAttack'&&p.mission.expeditionState?.silverFlight)resumeFieldHelm(p.mission.expeditionState.silverFlight);
@@ -684,6 +685,7 @@ function holdExpedition(e){
 function boardExpeditionLane(e){
  if(!expeditionLeg()||e!==expeditionEntrance())return;
  const s=expeditionState();
+ if(s.eisenmarkInspection)s.eisenmarkInspection.rode=true;
  if(s.serpentFlight){serpentLaneRide(s,e);return}
  if(s.examinerFlight&&s.phase==='secondLane'&&!s.driftBlockade){
   s.driftBlockade={calls:[],heard:[],calledOff:[],arrivals:[],boarded:[]};buildDriftBlockade(s);save();

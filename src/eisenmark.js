@@ -58,20 +58,20 @@ function eisenmarkInboundRelay(){return gridRing(['New Berlin → Brandenburg Bo
 
 // Mission Ten places the naval inspection wall on station five seconds after
 // the lone ship crosses. These orientations are local to the formation.
-function buildEisenmarkWatch(){
- const wall=cameraBasis([-.0199,-.8476,-.0575,.5272]),cruiser=cameraBasis([.0078,.9409,.0276,-.3375]);
- function moor(role,name,type,pos,basis){
+function moorEisenmarkShip(role,name,type,pos,basis){
   const gunboat=type==='gunboat',flag=type==='battleship',scale=flag?68:gunboat?25:43;
   return kesselActor(role,name,flag?36:37,pos,flag?6200:gunboat?1550:2450,{eisenmarkWatch:true,capital:true,
-   gunboat,veilFlagship:flag,kesselCapital:!gunboat,retaliating:!!expeditionState().eisenmarkApproach?.challenged,faction:'Rheinland Military',vesselClass:'Directorate '+type,
+   gunboat,veilFlagship:flag,kesselCapital:!gunboat,retaliating:!!(expeditionState().eisenmarkApproach||expeditionState().eisenmarkInspection)?.challenged,faction:'Rheinland Military',vesselClass:'Directorate '+type,
    r:flag?173:gunboat?60:88,scale,gunIndex:reliefGunIndex(true),yaw:Math.atan2(basis[2][0],basis[2][2]),
    pitch:Math.asin(basis[2][1]),roll:Math.atan2(basis[0][1],basis[1][1])});
  }
+function buildEisenmarkWatch(){
+ const wall=cameraBasis([-.0199,-.8476,-.0575,.5272]),cruiser=cameraBasis([.0078,.9409,.0276,-.3375]);
  const slots=[[0,0,0],[150,0,0],[-150,0,0],[0,150,0],[150,150,0],[-150,150,0]];
- for(const [i,slot] of slots.entries())moor('customsWall'+i,'Customs gunboat '+(i+1),'gunboat',mountToWorld(slot,[49919,300,8852],wall,1),wall);
- moor('customsPort','IDS Tallow','cruiser',[51600,400,9600],cruiser);
- moor('customsStarboard','IDS Lintel','cruiser',[51900,400,9350],cruiser);
- moor('customsFlag','IDS Cinder Bell','battleship',[52083,0,7647],cameraBasis([.0088,-.8222,.011,.569]));
+ for(const [i,slot] of slots.entries())moorEisenmarkShip('customsWall'+i,'Customs gunboat '+(i+1),'gunboat',mountToWorld(slot,[49919,300,8852],wall,1),wall);
+ moorEisenmarkShip('customsPort','IDS Tallow','cruiser',[51600,400,9600],cruiser);
+ moorEisenmarkShip('customsStarboard','IDS Lintel','cruiser',[51900,400,9350],cruiser);
+ moorEisenmarkShip('customsFlag','IDS Cinder Bell','battleship',[52083,0,7647],cameraBasis([.0088,-.8222,.011,.569]));
 }
 function clearEisenmarkApproach(s){
  s.phase='berth';s.eisenmarkApproach.cleared=true;queueExpedition('house');selectExpedition();save();

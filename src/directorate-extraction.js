@@ -92,6 +92,9 @@ const kesselFlightTalk = {
   house: ['Hasumi', 'Elias, he’s had to leave the flat. The people at the market downstairs saw a van come for the door. I’m still trying to find where he’s gone.'],
   freight: ['Marta Seifert', 'Was it Greta who said I knew the inspectors? I spent a winter in the same third-form classroom as their captain. He made a miserable milk monitor too. Come up on my right.'],
   bill: ['Marta Seifert', 'My manifest says pump seals. There really are pump seals in the hold. My little girl counted them out for me at the kitchen table. Two of them still have jam on.'],
+  papersCourse: ['Marta Seifert', 'Take Forty with me. When the lamps turn over, look above the gate. The Salt Wren keeps the upper berth because her captain gets sick watching ships go over his head.'],
+  papersClear: ['Directorate examiner', 'Tin Kettle, I have your stamp. Both transponders cleared for the gate. Tell your fitter to keep the receipt this time.'],
+  papersAside: ['Marta Seifert', 'He kept his end of it. Remind me to put a jar of that jam aside for him when we get home.'],
   halt: ['Directorate examiner', 'Westbound freight, cut your drive at the lane head. Give me your carrier number and a destination. One ship is flying empty.'],
   bluff: ['Marta Seifert', 'Carrier nine six three. Juniper Rest water board. That’s my fitter coming out to install them. Somebody stamped him as cargo last time and I had to pay for a seventy-kilo parcel.'],
   release: ['Directorate examiner', 'I can see the receipt. You can both use the lane. Please move off.'],
@@ -300,6 +303,7 @@ function kesselLane(){
 function exitKesselLane(){
  const s=expeditionState();
  if(s.eisenmarkApproach){clearEisenmarkApproach(s);return true}
+ if(s.eisenmarkInspection){s.eisenmarkInspection.rode=true;s.phase='inspect';selectExpedition();save();return true}
  s.section++;
  if(!kesselLane()){s.section=0;s.route++;if(!kesselLane()){
   if(s.leg==='kesselPapers')kesselPhase('open');
@@ -349,6 +353,7 @@ function makeKesselCarrier(){
 function buildKesselFlight(){
  const s=expeditionState(),leg=s.leg,phase=s.phase,start=kesselAnchor(),home=s.checkpoint||start;
  if(s.eisenmarkApproach?.deployed)buildEisenmarkWatch();
+ if(s.eisenmarkInspection)buildEisenmarkInspection();
  if(['kesselDepart','kesselVeil'].includes(leg)){
   if(s.veilDeparture||leg==='kesselVeil'&&p.mission.veilCrossing)buildVeilWing(s);
   else{
@@ -365,8 +370,8 @@ function buildKesselFlight(){
   }
  }
  if(['kesselPapers','kesselWater'].includes(leg)){
-  kesselActor('marta','Marta Seifert · Tin Kettle',45,V.add(home,[80,35,140]),870,{scale:5,r:15,turretIndex:U.guns.findIndex(g=>g.registry==='Pilot Light'),hullIndex:U.ships.findIndex(h=>h.model===45),faction:'Daumann Heavy Construction'});
-  if(leg==='kesselPapers')kesselCapital('inspector','IDS Salt Wren',V.add(chartOrigin(laneRoutePort('New Berlin')),[1450,250,-2300]),false);
+  kesselActor('marta','Marta Seifert · Tin Kettle',45,s.eisenmarkInspection?[51381,23,8912]:V.add(home,[80,35,140]),870,{scale:5,r:15,turretIndex:U.guns.findIndex(g=>g.registry==='Pilot Light'),hullIndex:U.ships.findIndex(h=>h.model===45),faction:'Daumann Heavy Construction'});
+  if(leg==='kesselPapers'&&!s.eisenmarkInspection)kesselCapital('inspector','IDS Salt Wren',V.add(chartOrigin(laneRoutePort('New Berlin')),[1450,250,-2300]),false);
  }
  if(['kesselRelief','kesselYard','kesselFerry'].includes(leg))kesselActor('otto','Otto von Kessel',15,V.add(home,[-95,55,135]),950);
  if(leg==='kesselRelief'&&['attack','reinforce'].includes(phase)){
@@ -415,7 +420,7 @@ function kesselObjective(){
   case 'kesselDepart':return s.veilDeparture?.formed?kesselPortal():expeditionShip('hasumi');
   case 'kesselVeil':return s.veilFleet?veilFightObjective(s):s.phase==='screen'?kesselTargets('picket')[0]||expeditionShip('hasumi'):s.phase==='start'?expeditionShip('hasumi'):kesselNavFix();
   case 'kesselCapital':return laneRoutePort('hole:Sigma-13');
-  case 'kesselPapers':return s.phase==='start'?expeditionShip('marta'):kesselNavFix();
+  case 'kesselPapers':return s.phase==='start'?expeditionShip('marta'):s.eisenmarkInspection?kesselPortal():kesselNavFix();
   case 'kesselWater':return expeditionShip('marta');
   case 'kesselRelief':return s.phase==='start'?expeditionShip('otto'):kesselTargets('siege')[0]||kesselTargets('relief')[0]||kesselNavFix();
   case 'kesselYard':if(s.phase==='start')return expeditionShip('anja');
@@ -428,6 +433,7 @@ function kesselObjective(){
 function kesselOrders(){
  const s=expeditionState(),e=kesselObjective();
  if(s.eisenmarkApproach)return eisenmarkOrders(s);
+ if(s.eisenmarkInspection)return eisenmarkInspectionOrders(s);
  if(s.veilDeparture)return veilDepartureOrders(s);
  if(s.veilFleet)return veilFightOrders(s);
  const orders={start:step().text,lane:'Dock with the marked trade lane.',open:'Take the marked passage.',berth:'Dock at the cleared berth.',
@@ -437,7 +443,7 @@ function kesselOrders(){
  return [s.phase==='reveal'?'Hold outside the carrier’s gun line.':orders[s.phase],s.phase==='attack'&&s.leg==='kesselYard'?kesselTargets('prototype').length+' experimental ships at berth':e?.name||''];
 }
 function updateKesselFlight(dt){
- const s=expeditionState(),leg=s.leg,phase=s.phase;s.age+=dt;if(s.eisenmarkApproach){updateEisenmarkApproach(s,dt);return}if(s.veilDeparture){updateVeilDeparture(s,dt);return}if(s.veilFleet){updateVeilFleet(s,dt);return}speakExpedition();
+ const s=expeditionState(),leg=s.leg,phase=s.phase;s.age+=dt;if(s.eisenmarkInspection){updateEisenmarkInspection(s);return}if(s.eisenmarkApproach){updateEisenmarkApproach(s,dt);return}if(s.veilDeparture){updateVeilDeparture(s,dt);return}if(s.veilFleet){updateVeilFleet(s,dt);return}speakExpedition();
  const near=(e,r)=>e&&dist(e.pos,flight.pos)<r;
  if(leg==='kesselDepart'&&phase==='start'){
   queueExpedition('apart','change','path');
@@ -529,6 +535,9 @@ function moveKesselShip(e,dt){
 }
 function kesselCasualty(e){
  const s=expeditionState(),m=p.mission,role=e.expeditionRole;
+ if(role==='marta'&&s.eisenmarkInspection&&s.inspectionCheckpoint){
+  s.eisenmarkInspection.failed=true;transit=null;flight.auto=null;flight.throttle=0;save();mode='dead';deathPage();return true;
+ }
  if(!['hasumi','marta','otto'].includes(role)&&!(role==='anja'&&s.phase==='start')){
   (m.kesselLost??=[]).push(role);s.lost.push(role);delete s.ships[role];selectExpedition();save();return true;
  }
