@@ -318,6 +318,16 @@ The **Courier Circuit** clock starts as you cross the first ring. Fly through th
 
 **Go To** and **Plot best path** take you to the docking approach of a station or planet. Press **F3** for clearance and final docking. Wait for port control if another ship has the corridor. At an ordinary station the flight computer takes you around the hull, turns onto the marked centerline and flies into the bay. At a planet it lines up with the orbital landing ring. The flight computer retains your cockpit or chase view. On departure, you can see the same entrance from the opposite direction.
 
+On the concourse, you can see your own ship resting on its landing gear with its current weapons fitted. Waystation Nine opens onto Meridian traffic. The Wager has a racing pit deck inside its retired battleship hull. On Hearth the landing terrace overlooks the city. Revisiting a port brings you back to the same bay.
+
+| Waystation Nine freight bay | Wager pit deck |
+| --- | --- |
+| ![A fitted Waylark in Waystation Nine’s freight bay with local space visible through the door](https://infinite8looper.github.io/rook-meridian/previews/waystation-nine-concourse.webp) | ![The Waylark parked inside the retired race ship’s marked flight deck](https://infinite8looper.github.io/rook-meridian/previews/wager-flight-deck.webp) |
+
+| Pale Reach laboratory | Hearth landing terrace |
+| --- | --- |
+| ![Looking out from the research station’s enclosed receiving gallery](https://infinite8looper.github.io/rook-meridian/previews/pale-reach-concourse.webp) | ![The Waylark on Hearth’s terrace with the city visible beyond the floor and railings](https://infinite8looper.github.io/rook-meridian/previews/hearth-surface-concourse.webp) |
+
 Hearth is 42 km in radius. From Waystation Nine it spans 139° of sky, and the return to its ring takes about 14 seconds. Farther out, you can look back from the Juniper lane and follow the horizon across the windshield. Freighters use the same approach light and queue for clearance at the ring.
 
 | Waystation Nine final approach | Hearth landing ring | Hearth from the Juniper lane |

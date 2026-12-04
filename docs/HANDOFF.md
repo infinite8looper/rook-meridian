@@ -4,6 +4,14 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 3 · Docked interiors and the Cedar service tag
+
+The station camera is inside the receiving bay, looking out. It excludes the docked host by entity identity and keeps other contacts. Battleship ports have naval or racing interiors. Rock galleries are tied to the actual asteroid structure. Each planetary apron takes its district or horizon from the world class and local setting. The ship on the pad is the current fitted player hull. Its surveyed floor rectangle is expressed in coordinates of the actual room plate and follows that plate through cropping, zoom and mirroring. The landing sockets use the real underside. Review model changes in flight, on the ground and in the notebook together. Onda’s Cedar receiving corridor artwork has been corrected. Its live capture recipe is `cedar-service-tag`.
+
+All 678 tests passed on the exported checkpoint. Production bundle `4e8068901f78e988` supplied fresh Cedar and Wager stills. Eight port and hull combinations were exercised in each of WebGL and Canvas, including portrait and landscape layouts. The previous Pages deployment at `aa28457` matched its receipt on all 260 published files.
+
+After releasing the dock work, continue the Chapter Ten Eisenmark orbital patrol and lanes. Previous release `aa28457` contains the launch projector and geology. Check the Pages capture receipt before the next main release. Keep working until Jeremy requests a pause.
+
 ## December 3 · Pilot-side projector and individual asteroid geology
 
 The holographic shell is a click-through foreground layer over all three actual instrument screens, the controls and the aft sill. Its two coil families have six fine traces between major windings. Contacts are scanned at 30 Hz when healthy and 14–30 Hz as the receiver wears. The scanned rows tear on a hit. The port-side emitter lights the shell around both seats on launch, then the picture settles into focus. The reduced-motion setting uses a fade. All 675 tests passed on the exported candidate. The 54-frame Waystation launch, 360-frame Frostline crossing and fresh gallery captures came from browser bundle `7607ef8d77da4c75`. WebGL and Canvas both showed the forward seat lit before the aft seat, recovered from damage and passed a click through the hologram to the actual Orders tab. A screen-pixel comparison at 1200 × 750 found visible lines across all three instrument interiors.

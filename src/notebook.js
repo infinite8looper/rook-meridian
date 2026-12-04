@@ -7,6 +7,7 @@ function recordObservation(type,id,name,source,details={},system=p.system){
  const book=p.notebook??={},key=JSON.stringify([type,id]);
  if(Object.hasOwn(book,key)){
   const entry=book[key];if(source==='Landing clearance')entry.landed=true;
+  if(type==='station'&&details.carrier){entry.carrier=true;entry.model=details.model}
   if(details.cedarRetreat)entry.cedarRetreat=true;
   if(details.silverSpire)entry.silverSpire=true;
   if(details.brassSpire)entry.brassSpire=true;
@@ -209,6 +210,7 @@ function notebookModel(e,r){
  else if(e.type==='capital')mesh=({sundial:Landmarks.sundial,choir:Landmarks.choirLaunchVessel,prison:Landmarks.prisonTransport,flag:Landmarks.margravine,gunboat:Landmarks.directorateGunboat}[e.design]||(()=>shipMesh(e.model)))();
  else if(e.type==='hardware')mesh=Items.hardware(notebookHardware(e),e.hardwareType);
  else if(e.type==='planet'){mesh=r.sphere;mode=1;texture=planetSurfacePath(e,e.system)}
+ else if(e.type==='station'&&!e.carrier&&e.name.startsWith('Battleship '))mesh=shipMesh(e.name==='Battleship Night Ferry'?37:36);
  else if(e.type==='station')mesh=e.prisonWard?Landmarks.prisonWard():isResearchBerth(e)?Landmarks.researchLab(false):e.bellStation?Landmarks.bellOreWorks():e.yardGantry?Landmarks.quietLandingYard():e.wick?Landmarks.wickSurvey():e.beckford?Landmarks.collectionStation(-1):e.carrier?shipMesh(e.model):Models.station(e.model);
  else if(e.type==='wreck')mesh=e.supplyArm?Landmarks.abandonedLoadingArm():e.collectorFragment?Landmarks.collectionStation(-1):shipMesh(e.model);
  else if(e.type==='lane')mesh=Models.tradeLane();
@@ -237,7 +239,7 @@ function notebookModel(e,r){
  if(e.type==='installation'&&e.variant===3){
   view.fieldOnly=true;view.extra=()=>visitStrikeCore({variant:3,pos:[0,0,0],scale:scale*.63,siteKey:e.name},(key,part,pos,basis)=>r.mesh(key,part,pos,scale*.63,basis));
  }
- if(e.type==='station'&&!e.carrier&&!e.yardGantry&&!e.bellStation&&!e.wick&&!e.beckford){
+ if(e.type==='station'&&!e.carrier&&!e.name.startsWith('Battleship ')&&!e.yardGantry&&!e.bellStation&&!e.wick&&!e.beckford){
   const port={...e,kind:'station',pos:view.position,scale};
   view.extra=()=>{const car=galleryCarPose(port,gameClock);if(car)r.mesh('gallery-car',Models.galleryCar,car.pos,car.scale,car.basis)};
  }

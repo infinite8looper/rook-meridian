@@ -1,5 +1,12 @@
 # Work tracker
 
+## Docked interiors and visual continuity
+
+- [x] Fit each concourse to its port and its actual exterior construction. Look outward from the receiving bay. Keep the host vessel or station out of its own view and show a fitted ship on the deck. Reserve exposed rock for installations physically built into rock.
+- [x] Survey the clear floor on every hangar plate. Check the fitted wings, launcher, feet and hull shadow against that floor on return visits, narrow screens and broad displays.
+- [ ] Apply the same placement review to story rooms, vehicles and crew. Compare close, medium and wide shots against the painted setting. Inspect points of contact, cast shadows, reflections, proportions, foreground occlusion and materials in both renderers.
+- [x] Correct Onda’s proportions on the Cedar receiving deck and inspect the service-tag conversation in the browser.
+
 ## Physical scale, surface detail and procedural variety
 
 - [ ] Use a person, a fitted fighter and a laden freighter as size references. Measure the live hull, landing gear, pressure doors, docking aperture, hangar floor, storage, crew decks and living quarters. Design physically plausible capacity for each station role. Fly a freighter through the doors and park several ships in a hangar. Match the inhabited areas, windows and exterior geometry.
