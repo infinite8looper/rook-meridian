@@ -56,6 +56,14 @@ const kesselTalk = {
 };
 
 const kesselFlightTalk = {
+  veilWing: ['Aki Noda', 'Five strike ships on your lamp, Hasumi. I’ll take the Lintel ahead. Rook, the black patch beyond my port wing is the way out.'],
+  veilRelief: ['Kaoru Imai', 'I’ve got Aki’s place, Hasumi. Five strike pilots behind us. Rook, watch my port wing when we turn out of the rocks.'],
+  veilSounding: ['Aki Noda', 'I’ve got the other side on the sounder. Breaking off. I’ll cross below the equator of the hole so you can see my flash.'],
+  veilReliefSounding: ['Kaoru Imai', 'There’s the return on my sounder. I’m crossing low. Watch for the light on the other side, then follow me through.'],
+  veilHold: ['Hasumi', 'Bring the five in close, Rook. The freighters used to come through here two abreast with every running light out.'],
+  veilClear: ['Hasumi', 'There’s her flash. Go through now, Rook. Hold that bearing until the stars come back.'],
+  veilReminder: ['Hasumi', 'Rook, are you still with us? I can see your transponder on this side of the hole. Take the passage while the far side is clear.'],
+  veilMissed: ['Hasumi', 'The picket has turned. We can’t bring a ship across in front of them. Break off, Rook. I’m calling our scout home.'],
   change: ['Hasumi', 'Rook, leave the gate be. The Directorate took the Veil depots this morning. They have the gates, the control rooms, everything.'],
   path: ['Hasumi', 'One of the ore inspectors showed the Serpents a hole that opens straight onto Eisenmark. The survey hasn’t put it on a chart yet. We’ll take you to it.'],
   apart: ['Kade', 'There’s a tug coming up for me. You ought to get moving too. Give me a call when you can.'],
@@ -321,10 +329,13 @@ function makeKesselCarrier(){
 function buildKesselFlight(){
  const s=expeditionState(),leg=s.leg,phase=s.phase,start=kesselAnchor(),home=s.checkpoint||start;
  if(['kesselDepart','kesselVeil'].includes(leg)){
+  if(s.veilDeparture||leg==='kesselVeil'&&p.mission.veilCrossing)buildVeilWing(s);
+  else{
   kesselActor('hasumi','Lord Hasumi',12,V.add(home,[-90,36,110]),860);
   kesselWing('serpent','Serpent escort',3,start,false,12);
   const lead=expeditionShip('serpent0');
   if(!p.reliefLeadLost&&lead)Object.assign(lead,{name:'Aki Noda · Silver lead',model:44,hullIndex:U.ships.findIndex(h=>h.model===44)});
+  }
   if(leg==='kesselVeil'&&phase!=='start'){
    const hostile=['screen','withdraw'].includes(phase);
    for(let i=0;i<3;i++)kesselCapital('line'+i,'Directorate northern division '+(i+1),V.add(kesselFleet,[520+i*460,125,600+i*380]),hostile);
@@ -379,7 +390,7 @@ function kesselObjective(){
  if(s.phase==='open')return kesselPortal();
  if(s.phase==='berth')return kesselBerth();
  switch(s.leg){
-  case 'kesselDepart':return expeditionShip('hasumi');
+  case 'kesselDepart':return s.veilDeparture?.formed?kesselPortal():expeditionShip('hasumi');
   case 'kesselVeil':return s.phase==='screen'?kesselTargets('picket')[0]||expeditionShip('hasumi'):s.phase==='start'?expeditionShip('hasumi'):kesselNavFix();
   case 'kesselCapital':return laneRoutePort('hole:Sigma-13');
   case 'kesselPapers':return s.phase==='start'?expeditionShip('marta'):kesselNavFix();
@@ -394,6 +405,7 @@ function kesselObjective(){
 }
 function kesselOrders(){
  const s=expeditionState(),e=kesselObjective();
+ if(s.veilDeparture)return veilDepartureOrders(s);
  const orders={start:step().text,lane:'Dock with the marked trade lane.',open:'Take the marked passage.',berth:'Dock at the cleared berth.',
   fleet:'Identify the northern division.',screen:'Cover the Serpents as they break contact.',withdraw:'Break contact and lead the flight toward the derelict gas tender.',wrecks:'Cross the irradiated war graveyard.',inspect:'Hold beside Tin Kettle while Marta gives her manifest.',
   approach:'Fly to the marked transmission.',attack:s.leg==='kesselYard'?'Destroy the experimental battleships.':'Defend Amber Rest against the first patrol.',
@@ -401,7 +413,7 @@ function kesselOrders(){
  return [s.phase==='reveal'?'Hold outside the carrier’s gun line.':orders[s.phase],s.phase==='attack'&&s.leg==='kesselYard'?kesselTargets('prototype').length+' experimental ships at berth':e?.name||''];
 }
 function updateKesselFlight(dt){
- const s=expeditionState(),leg=s.leg,phase=s.phase;s.age+=dt;speakExpedition();
+ const s=expeditionState(),leg=s.leg,phase=s.phase;s.age+=dt;if(s.veilDeparture){updateVeilDeparture(s,dt);return}speakExpedition();
  const near=(e,r)=>e&&dist(e.pos,flight.pos)<r;
  if(leg==='kesselDepart'&&phase==='start'){
   queueExpedition('apart','change','path');
@@ -467,6 +479,7 @@ function kesselVictim(e){
  return expeditionShips().filter(q=>!q.expeditionFoe&&dist(e.pos,q.pos)<900).sort((a,b)=>dist(e.pos,a.pos)-dist(e.pos,b.pos))[0]||null;
 }
 function moveKesselShip(e,dt){
+ if(e.veilSlot!=null&&expeditionState().veilDeparture)return moveVeilDeparture(e,expeditionState(),dt);
  if(e.kesselHull)return true;
  if(e.kesselCapital){
   if(e.expeditionRole==='pursuit'){

@@ -369,6 +369,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    for(let i=0;i<600&&step()===stage;i++){
     const s=expeditionState(),goal=kesselObjective();if(!goal)throw Error('Missing extraction objective '+s.leg+'/'+s.phase);
     flight.pos=goal.pos.slice();for(const role of ['marta','hasumi','otto']){const escort=expeditionShip(role);if(escort)escort.pos=flight.pos.slice()}
+    if(s.veilDeparture){const scout=expeditionShip('serpent0');if(scout)moveKesselShip(scout,1)}
     if(kesselLane()){exitExpeditionLane(kesselLane());continue}
     if(expeditionCrossing(goal)){interact(goal);while(transit)updateTransit(.2);continue}
     if(goal===kesselBerth()){dockAt(goal);continue}
@@ -4220,6 +4221,41 @@ test('Eisenmark keeps interrupted calls, remembers consent and files a recovered
  assert.equal(run('kesselVisit()'),'claim');
  run("while(kesselVisit()==='claim')advanceKesselVisit()");
  assert.equal(run('p.kesselClaimFiled&&p.kesselLetterRead'),true);assert.equal(run('kesselVisit()'),null);
+});
+
+test('the Veil scout leaves only on Hasumi’s approach and carries battle damage across the hole',()=>{
+ const run=game();run(`p=newPilot('classic');p.chapter=9;p.system='Chugoku';p.port=null;
+ p.mission={source:'story',index:9,kesselRevision:2,step:1,n:0,system:p.system};spawnLocal();enterFlight();
+ const st=expeditionState(),r=st.veilDeparture,hole=kesselPortal(),lead=expeditionShip('hasumi'),scout=expeditionShip('serpent0');
+ p.rep['Kruger Minerals']=-65;p.rep['Hogosha']=30;updateKesselFlight(.1);
+ flight.pos=hole.pos.slice();lead.pos=V.add(hole.pos,[2050,0,0]);r.formed=true;
+ updateKesselFlight(.1);holdExpedition(hole);`);
+ assert.equal(run('expeditionShips().length'),7);assert.equal(run('r.breakaway'),undefined);assert.equal(run('r.waiting'),true);
+ assert.equal(run("p.rep['Kruger Minerals']===0&&p.rep['Hogosha']===30"),true);
+ run("manualFlight();lead.pos=V.add(hole.pos,[1990,0,0]);updateKesselFlight(.1)");
+ assert.equal(run('r.waiting'),undefined);assert.ok(run('r.breakaway>=0'));assert.equal(run('expeditionCrossing(hole)'),false);
+ run("for(const ship of expeditionShips())hurt(ship,99999,99999,'beam',false);scout.shield=27;scout.pos=veilSounding.slice();moveVeilDeparture(scout,st,.1);scout.pos=hole.pos.slice();moveVeilDeparture(scout,st,.1)");
+ assert.equal(run('lead.health'),258);assert.equal(run('expeditionShip("serpent2").health'),387);
+ assert.equal(run('r.scoutAcross.health'),255);assert.equal(run('r.scoutAcross.shield'),27);
+ run("let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');buildKesselFlight()");
+ assert.equal(run("!!expeditionShip('serpent0')"),false);
+ run("const saved=expeditionState();rememberVeilWing(saved);saved.veilDeparture.heard.push('veilClear');updateKesselFlight(.01)");
+ assert.equal(run('expeditionCrossing(kesselPortal())'),true);assert.equal(run('Object.keys(p.mission.veilCrossing).length'),7);
+ run("p.mission.step++;p.system=p.mission.system='Sigma-13';spawnLocal();buildKesselFlight()");
+ assert.equal(run("expeditionShip('serpent0').shield"),27);assert.equal(run("expeditionShip('serpent0').health"),255);
+});
+
+test('the Veil departure warning and missed slot resume at the saved launch with its original inventory',()=>{
+ const run=game();run(`mountViewer=()=>{};p=newPilot('classic');p.chapter=9;p.system='Chugoku';p.port=null;p.reliefLeadLost=true;
+ p.mission={source:'story',index:9,kesselRevision:2,step:1,n:0,system:p.system};spawnLocal();enterFlight();updateKesselFlight(.1);
+ const st=expeditionState(),r=st.veilDeparture,credits=p.credits;r.formed=true;r.breakaway=59;updateKesselFlight(.5);`);
+ assert.equal(run("r.calls.includes('veilReminder')"),false);
+ run("updateKesselFlight(.5)");assert.equal(run("r.calls.includes('veilReminder')"),true);
+ run("r.breakaway=124;updateKesselFlight(.5)");assert.equal(run("r.calls.includes('veilMissed')"),false);
+ run("updateKesselFlight(.5)");assert.equal(run("r.calls.includes('veilMissed')"),true);assert.equal(run("!!r.failed"),false);
+ run("r.calls=[];r.heard.push('veilMissed');p.credits+=200;updateKesselFlight(.1);let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic')");
+ assert.equal(run("page"),'loss');run("respawn()");assert.equal(run('p.credits'),run('credits'));
+ assert.equal(run("expeditionState().veilDeparture.breakaway"),undefined);assert.match(run("expeditionShip('serpent0').name"),/Kaoru/);
 });
 
 test('Hasumi waits through a declined offer, independent port visits and a second decision',()=>{

@@ -356,6 +356,7 @@ function expeditionState(){
  const m=p.mission,leg=expeditionLeg();
  if(m.expeditionState?.leg!==leg){
   m.expeditionState={leg,phase:'start',age:0,route:0,section:0,ships:{},lost:[],heard:[]};
+  if(leg==='kesselDepart'&&m.kesselRevision>=2&&p.brassSpireSurvey)m.expeditionState.veilDeparture={calls:[],heard:[]};
   if((leg==='archEscape'&&m.cedarVisit||leg==='archReturn'&&m.cedarCrossing)&&m.archRevision>=2)m.expeditionState.cedarEscort={calls:[],heard:[]};
   if(leg==='archAttack'&&m.archRevision>=2&&p.silentArchSurvey)m.expeditionState.silverFlight={calls:[],heard:[],patrols:{},battle:{losses:0,reported:0,hits:{}}};
   if(leg==='archDeparture'&&m.archRevision>=2&&chartedBrassSpire())m.expeditionState.archDeparture={calls:[],heard:[]};
@@ -399,6 +400,7 @@ function expeditionAnchor(){
 function snapshotExpedition(){
  const s=p?.mission?.expeditionState;if(!s||s.leg!==expeditionLeg()||p.mission.system!==p.system)return;
  const ships=expeditionShips();if(!ships.length)return;
+ if(s.veilDeparture)saveFieldHelm(s.veilDeparture);
  if(s.archDeparture||s.silverFlight||s.cedarEscort)saveFieldHelm(s.archDeparture||s.silverFlight||s.cedarEscort);
  if(s.serpentFlight||s.heartwaterFlight||s.heronEscort||s.spireArrival)saveFieldHelm(s.serpentFlight||s.heartwaterFlight||s.heronEscort||s.spireArrival);
  if(s.fieldDeparture||s.coastGuide||s.azureFlight)saveFieldHelm(s.fieldDeparture||s.coastGuide||s.azureFlight);
@@ -422,6 +424,7 @@ function snapshotExpedition(){
  else delete s.transit;
 }
 function resumeExpeditionLane(){
+ if(p.mission?.expeditionState?.veilDeparture)resumeFieldHelm(p.mission.expeditionState.veilDeparture);
  if(p.mission?.expeditionState?.cedarEscort)resumeFieldHelm(p.mission.expeditionState.cedarEscort);
  if(expeditionLeg()==='archAttack'&&p.mission.expeditionState?.silverFlight)resumeFieldHelm(p.mission.expeditionState.silverFlight);
  if(expeditionLeg()==='archDeparture'&&p.mission.expeditionState?.archDeparture)resumeFieldHelm(p.mission.expeditionState.archDeparture);
@@ -560,6 +563,7 @@ function finishExpeditionLeg(){
  if(p.mission.expeditionState?.serpentFlight||p.mission.expeditionState?.heronEscort){
   p.mission.serpentShields=Object.fromEntries(expeditionShips().filter(e=>!e.dead&&!e.expeditionFoe).map(e=>[e.expeditionRole,e.shield]));
  }
+ if(p.mission.expeditionState?.veilDeparture)rememberVeilWing(p.mission.expeditionState);
  if(expeditionLeg()==='archEscape'&&p.mission.expeditionState?.cedarEscort)rememberCedarCrossing();
  if(p.mission.expeditionState?.archDeparture)p.mission.archCrossingShield=expeditionShip('onda').shield;
  if(p.mission.expeditionState?.fieldDeparture)rememberShearCrossing();
@@ -604,6 +608,7 @@ function holdExpedition(e){
   if(['gate','hole','station','planet','lane'].includes(e.kind)){flight.auto=null;flight.throttle=0;notify(rescueOrders()[0]);return true}
  }
  if(step()?.kessel){
+  const state=expeditionState();if(state.veilDeparture){const hold=holdVeilDeparture(state,e);if(hold!=null)return hold}
   if(e===kesselLane())return false;
   if(e===kesselBerth()||expeditionCrossing(e)){
    const role=({kesselDepart:'hasumi',kesselPapers:'marta',kesselWater:'marta',kesselRelief:'otto',kesselYard:'otto',kesselFerry:'otto'})[expeditionLeg()];
@@ -947,7 +952,7 @@ function retryExpeditionFlight(key){
  p=Registry.pilot(JSON.parse(JSON.stringify(point)));
  p.mission.expeditionState[key]=point;
  radio=null;AudioDeck.stopVoice();warp=null;stack.length=0;routeEnd=p.route;
- spawnLocal(true);enterFlight();if(key==='cedarEscapeCheckpoint'||key==='silverCheckpoint'||key==='hollowCheckpoint'||key==='fieldCheckpoint'||key==='verdantCheckpoint'||key==='serpentCheckpoint'||key==='heartwaterCheckpoint')resumeExpeditionLane();selectExpedition();save();
+ spawnLocal(true);enterFlight();if(key==='veilCheckpoint'||key==='cedarEscapeCheckpoint'||key==='silverCheckpoint'||key==='hollowCheckpoint'||key==='fieldCheckpoint'||key==='verdantCheckpoint'||key==='serpentCheckpoint'||key==='heartwaterCheckpoint')resumeExpeditionLane();selectExpedition();save();
 }
 function updateGlassContact(state){
  const contact=state.glassContact;

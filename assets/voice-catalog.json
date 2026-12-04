@@ -11699,6 +11699,134 @@
     }
   },
   {
+    "key": "Aki Noda\nFive strike ships on your lamp, Hasumi. I’ll take the Lintel ahead. Rook, the black patch beyond my port wing is the way out.",
+    "line": "Five strike ships on your lamp, Hasumi. I’ll take the Lintel ahead. Rook, the black patch beyond my port wing is the way out.",
+    "speaker": "Aki Noda",
+    "text": "Five strike ships on your lamp, Hasumi. I’ll take the Lintel ahead. Rook, the black patch beyond my port wing is the way out.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 1.08,
+      "id": "Aki Noda",
+      "slot": 830215231,
+      "direction": "A Japanese woman in her early forties. Dry, slightly raspy mezzo, quick colloquial English and an amused tone with her old crewmates. Direct and composed over a flight radio."
+    }
+  },
+  {
+    "key": "Kaoru Imai\nI’ve got Aki’s place, Hasumi. Five strike pilots behind us. Rook, watch my port wing when we turn out of the rocks.",
+    "line": "I’ve got Aki’s place, Hasumi. Five strike pilots behind us. Rook, watch my port wing when we turn out of the rocks.",
+    "speaker": "Kaoru Imai",
+    "text": "I’ve got Aki’s place, Hasumi. Five strike pilots behind us. Rook, watch my port wing when we turn out of the rocks.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Kaoru Imai",
+      "slot": 573034576,
+      "direction": "Woman in her late fifties, low clear register with a slight husk. Measured, matter-of-fact English over the radio. Let the warmth show when she recognizes an old coworker."
+    }
+  },
+  {
+    "key": "Aki Noda\nI’ve got the other side on the sounder. Breaking off. I’ll cross below the equator of the hole so you can see my flash.",
+    "line": "I’ve got the other side on the sounder. Breaking off. I’ll cross below the equator of the hole so you can see my flash.",
+    "speaker": "Aki Noda",
+    "text": "I’ve got the other side on the sounder. Breaking off. I’ll cross below the equator of the hole so you can see my flash.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 1.08,
+      "id": "Aki Noda",
+      "slot": 830215231,
+      "direction": "A Japanese woman in her early forties. Dry, slightly raspy mezzo, quick colloquial English and an amused tone with her old crewmates. Direct and composed over a flight radio."
+    }
+  },
+  {
+    "key": "Kaoru Imai\nThere’s the return on my sounder. I’m crossing low. Watch for the light on the other side, then follow me through.",
+    "line": "There’s the return on my sounder. I’m crossing low. Watch for the light on the other side, then follow me through.",
+    "speaker": "Kaoru Imai",
+    "text": "There’s the return on my sounder. I’m crossing low. Watch for the light on the other side, then follow me through.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Kaoru Imai",
+      "slot": 573034576,
+      "direction": "Woman in her late fifties, low clear register with a slight husk. Measured, matter-of-fact English over the radio. Let the warmth show when she recognizes an old coworker."
+    }
+  },
+  {
+    "key": "Hasumi\nBring the five in close, Rook. The freighters used to come through here two abreast with every running light out.",
+    "line": "Bring the five in close, Rook. The freighters used to come through here two abreast with every running light out.",
+    "speaker": "Hasumi",
+    "text": "Bring the five in close, Rook. The freighters used to come through here two abreast with every running light out.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Hasumi\nThere’s her flash. Go through now, Rook. Hold that bearing until the stars come back.",
+    "line": "There’s her flash. Go through now, Rook. Hold that bearing until the stars come back.",
+    "speaker": "Hasumi",
+    "text": "There’s her flash. Go through now, Rook. Hold that bearing until the stars come back.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Hasumi\nRook, are you still with us? I can see your transponder on this side of the hole. Take the passage while the far side is clear.",
+    "line": "Rook, are you still with us? I can see your transponder on this side of the hole. Take the passage while the far side is clear.",
+    "speaker": "Hasumi",
+    "text": "Rook, are you still with us? I can see your transponder on this side of the hole. Take the passage while the far side is clear.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Hasumi\nThe picket has turned. We can’t bring a ship across in front of them. Break off, Rook. I’m calling our scout home.",
+    "line": "The picket has turned. We can’t bring a ship across in front of them. Break off, Rook. I’m calling our scout home.",
+    "speaker": "Hasumi",
+    "text": "The picket has turned. We can’t bring a ship across in front of them. Break off, Rook. I’m calling our scout home.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
     "key": "Hasumi\nRook, leave the gate be. The Directorate took the Veil depots this morning. They have the gates, the control rooms, everything.",
     "line": "Rook, leave the gate be. The Directorate took the Veil depots this morning. They have the gates, the control rooms, everything.",
     "speaker": "Hasumi",

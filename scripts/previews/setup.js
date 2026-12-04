@@ -457,6 +457,23 @@ async function preparePreview(scene){
   ui.querySelector('[data-mode=dock]').click();
   const r=flight.sequence.berthRoute;approachFrame(r.brake+r.hold+r.arcTime+r.final.duration*(scene.progress??.27));
   paint=()=>approachFrame(0);
+ }else if(scene.kind==='veilScout'){
+  Object.assign(p,{chapter:9,system:'Chugoku',port:'Kyoto Base',kesselBookmark:'offer'});
+  spawnLocal();stationPage('bar');kesselRoomAction('sign');
+  for(let i=0;i<14&&kesselRoom()==='map';i++)kesselRoomAction('next');
+  launch();finishApproach();const s=expeditionState(),hole=kesselPortal();
+  if(!s.veilDeparture||expeditionShips().length!==7)throw Error('Veil wing did not assemble');
+  let scout=expeditionShip('serpent0'),onCourse=false;
+  for(let i=0;i<6000;i++){
+   updateFlight(.05);
+   if(s.veilDeparture.formed&&!onCourse){maneuver('dock',hole);onCourse=true}
+   if(s.veilDeparture.breakaway!=null&&dist(scout.pos,hole.pos)<230)break;
+  }
+  if(scout.dead||dist(scout.pos,hole.pos)>=230)throw Error('Scout did not sound the aperture');
+  const outward=V.unit(V.sub(scout.pos,hole.pos));
+  flight.pos=V.add(scout.pos,V.add(V.mul(outward,58),[22,18,-12]));flight.vel=[0,0,0];flight.view='cockpit';
+  pointShip(V.unit(V.sub(V.add(scout.pos,[0,-6,0]),flight.pos)));focusId=scout.id;showHUD();
+  paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
  }else if(scene.kind==='cedarEscort'){
   const home=scene.shot==='circuits';
   mission(8,'expedition',home?'archReturn':'archEscape');Object.assign(p,{port:null,archFolio:true,ondaFell:true});

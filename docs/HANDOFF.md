@@ -4,6 +4,12 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 3 · The seven-ship Veil departure
+
+The bar handover is backed up at `2aceb84`. The departure now has Hasumi, a named scout and five strike pilots. Aki takes the lead in her Lintel if she survived. Kaoru takes her place otherwise. Both browser flights came from the station bar and physically crossed the passage. The scout broke away at 1,995 m and 1,996 m. Both restored a save on approach. Canvas missed the slot, heard Hasumi’s two timed calls, reloaded the failure, and flew the successful trip through the retry button. A separate damage check verified the three protected hull thresholds, saved scout and exact carryover of all seven ships. Eight other prerecorded lines accompany the flight. All 663 tests passed on the staged candidate. The documentation capture came from browser bundle `c4fde6b0ae6897d5`.
+
+Continue with the Veil-13 system chart, enduring gas yards, wrecks and lanes and the two battleships, four cruisers, eight fighters and independent reserves. An exterior detail pass is underway on the Lintel and live drive exhaust. Verify the current Pages run and publish the tested changes when its capture receipt is available.
+
 ## December 3 · The Eisenmark address
 
 The western rescue is backed up at `0117126`. The new Chapter Ten bar has a separate refusal, repeatable return and signed address handover, ten cast recordings and a new illustration. WebGL declined twice, visited the ship dealer and restored the current speaker from disk. Canvas accepted at the first offer. Kade kept the Folio and the two Directorate services recognized Rook’s papers. All 661 tests passed on the staged build. Both README photographs came from game bundle `f686e5bef3f40751`.
