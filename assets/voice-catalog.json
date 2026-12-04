@@ -10768,6 +10768,121 @@
     }
   },
   {
+    "key": "Kade\nEllis, check your mask seal. I can hear you breathing over the intercom again. Elias, form up on the Greyfin.",
+    "line": "Ellis, check your mask seal. I can hear you breathing over the intercom again. Elias, form up on the Greyfin.",
+    "speaker": "Kade",
+    "text": "Ellis, check your mask seal. I can hear you breathing over the intercom again. Elias, form up on the Greyfin.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Strider\nThere’s the prison on the far side of the lamps. If anyone asks, these two cruisers are bringing in a change of watch. Ride between us.",
+    "line": "There’s the prison on the far side of the lamps. If anyone asks, these two cruisers are bringing in a change of watch. Ride between us.",
+    "speaker": "Strider",
+    "text": "There’s the prison on the far side of the lamps. If anyone asks, these two cruisers are bringing in a change of watch. Ride between us.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    }
+  },
+  {
+    "key": "Strider\nSix empty building slips. They used to keep two tugs tied up at each one. I served my first winter here counting the tugs back in.",
+    "line": "Six empty building slips. They used to keep two tugs tied up at each one. I served my first winter here counting the tugs back in.",
+    "speaker": "Strider",
+    "text": "Six empty building slips. They used to keep two tugs tied up at each one. I served my first winter here counting the tugs back in.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    }
+  },
+  {
+    "key": "Ward\nWhat did you put in the book when one didn’t come back, Captain?",
+    "line": "What did you put in the book when one didn’t come back, Captain?",
+    "speaker": "Ward",
+    "text": "What did you put in the book when one didn’t come back, Captain?",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Strider\nA pencil mark. The superintendent did the ink on Fridays. I kept a pencil stub in my pocket for years after I went to sea.",
+    "line": "A pencil mark. The superintendent did the ink on Fridays. I kept a pencil stub in my pocket for years after I went to sea.",
+    "speaker": "Strider",
+    "text": "A pencil mark. The superintendent did the ink on Fridays. I kept a pencil stub in my pocket for years after I went to sea.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    }
+  },
+  {
+    "key": "Strider\nSix kilometres. Still no answer from the duty officer. Downriver, keep the visitors’ door in sight. Hold your fire.",
+    "line": "Six kilometres. Still no answer from the duty officer. Downriver, keep the visitors’ door in sight. Hold your fire.",
+    "speaker": "Strider",
+    "text": "Six kilometres. Still no answer from the duty officer. Downriver, keep the visitors’ door in sight. Hold your fire.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    }
+  },
+  {
+    "key": "Ward\nThere’s heat behind that door. Somebody’s worked the lock since we came through the gate.",
+    "line": "There’s heat behind that door. Somebody’s worked the lock since we came through the gate.",
+    "speaker": "Ward",
+    "text": "There’s heat behind that door. Somebody’s worked the lock since we came through the gate.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
     "key": "Kade\nThe prison’s approach lights are on. No challenge, no duty officer counting us in. I’ll take the first berth. Come in after me.",
     "line": "The prison’s approach lights are on. No challenge, no duty officer counting us in. I’ll take the first berth. Come in after me.",
     "speaker": "Kade",
@@ -10782,6 +10897,193 @@
       "id": "Nami Kade",
       "slot": 1,
       "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ward\nNo hands at the marshalling rail. One of those deck lamps is still warm. Whoever was bringing us in left while we were landing.",
+    "line": "No hands at the marshalling rail. One of those deck lamps is still warm. Whoever was bringing us in left while we were landing.",
+    "speaker": "Ward",
+    "text": "No hands at the marshalling rail. One of those deck lamps is still warm. Whoever was bringing us in left while we were landing.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Kade\nEllis, take the service hall. Elias, with me. If you find her first, call me on the ship channel. The station can hear our suits.",
+    "line": "Ellis, take the service hall. Elias, with me. If you find her first, call me on the ship channel. The station can hear our suits.",
+    "speaker": "Kade",
+    "text": "Ellis, take the service hall. Elias, with me. If you find her first, call me on the ship channel. The station can hear our suits.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "President Ivers\nLieutenant, I remember you unbuttoning my sleeve so the doctor could set this shoulder. I thought I was among friends then. Did you know who you were taking me to?",
+    "line": "Lieutenant, I remember you unbuttoning my sleeve so the doctor could set this shoulder. I thought I was among friends then. Did you know who you were taking me to?",
+    "speaker": "President Ivers",
+    "text": "Lieutenant, I remember you unbuttoning my sleeve so the doctor could set this shoulder. I thought I was among friends then. Did you know who you were taking me to?",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 0.96,
+      "id": "President Ivers",
+      "slot": 188496505,
+      "direction": "An adult female voice with a resonant low-middle register, polished American English, composed formal diction and steady authority."
+    }
+  },
+  {
+    "key": "Chancellor Vey\nI used to sit outside that door too. The first thing I noticed was that I could hear someone breathing with my lungs. After a while I couldn’t bear the quiet without him.",
+    "line": "I used to sit outside that door too. The first thing I noticed was that I could hear someone breathing with my lungs. After a while I couldn’t bear the quiet without him.",
+    "speaker": "Chancellor Vey",
+    "text": "I used to sit outside that door too. The first thing I noticed was that I could hear someone breathing with my lungs. After a while I couldn’t bear the quiet without him.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.06,
+      "pitch": 0.96,
+      "id": "Chancellor Vey",
+      "slot": 3324090529,
+      "direction": "A soft, unhurried male German-accented English voice around fifty. Precise, intimate, hospitable delivery. He has become accustomed to other people falling quiet."
+    }
+  },
+  {
+    "key": "Ward\nGot a man down on this side of the passage. His radio’s still calling for a stretcher. The voice on the other end is his own.",
+    "line": "Got a man down on this side of the passage. His radio’s still calling for a stretcher. The voice on the other end is his own.",
+    "speaker": "Ward",
+    "text": "Got a man down on this side of the passage. His radio’s still calling for a stretcher. The voice on the other end is his own.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Rook\nThat’s Vey. My father stood on a packing case in the rain to hear that man speak. Nami, give me a second.",
+    "line": "That’s Vey. My father stood on a packing case in the rain to hear that man speak. Nami, give me a second.",
+    "speaker": "Rook",
+    "text": "That’s Vey. My father stood on a packing case in the rain to hear that man speak. Nami, give me a second.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Kade\nWe had a second when we came through the door. He put his hand on her bad shoulder and you let him keep it there.",
+    "line": "We had a second when we came through the door. He put his hand on her bad shoulder and you let him keep it there.",
+    "speaker": "Kade",
+    "text": "We had a second when we came through the door. He put his hand on her bad shoulder and you let him keep it there.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Rook\nI had her in the glass behind him. Both faces were in my sight. I wanted to know which one was real before I fired.",
+    "line": "I had her in the glass behind him. Both faces were in my sight. I wanted to know which one was real before I fired.",
+    "speaker": "Rook",
+    "text": "I had her in the glass behind him. Both faces were in my sight. I wanted to know which one was real before I fired.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "President Ivers\nOn the glass, Colonel. It’s climbing again. The first shot only knocked it off his coat.",
+    "line": "On the glass, Colonel. It’s climbing again. The first shot only knocked it off his coat.",
+    "speaker": "President Ivers",
+    "text": "On the glass, Colonel. It’s climbing again. The first shot only knocked it off his coat.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 0.96,
+      "id": "President Ivers",
+      "slot": 188496505,
+      "direction": "An adult female voice with a resonant low-middle register, polished American English, composed formal diction and steady authority."
+    }
+  },
+  {
+    "key": "Kade\nI see it. Madam President, stay behind the doorpost. Elias, keep your hand on that shutter.",
+    "line": "I see it. Madam President, stay behind the doorpost. Elias, keep your hand on that shutter.",
+    "speaker": "Kade",
+    "text": "I see it. Madam President, stay behind the doorpost. Elias, keep your hand on that shutter.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Rook\nThat’s twice it’s tried to get to her. I’ll stay here until the latch catches. Take my jacket for her shoulder.",
+    "line": "That’s twice it’s tried to get to her. I’ll stay here until the latch catches. Take my jacket for her shoulder.",
+    "speaker": "Rook",
+    "text": "That’s twice it’s tried to get to her. I’ll stay here until the latch catches. Take my jacket for her shoulder.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
     }
   },
   {
@@ -11050,6 +11352,106 @@
     }
   },
   {
+    "key": "Ward\nClose your collar, Madam President. Nami, I have your starboard side. The prison has just taken our names off its board.",
+    "line": "Close your collar, Madam President. Nami, I have your starboard side. The prison has just taken our names off its board.",
+    "speaker": "Ward",
+    "text": "Close your collar, Madam President. Nami, I have your starboard side. The prison has just taken our names off its board.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Strider\nFollow Greyfin. My deck lights are on. If you lose sight of my stern in the cloud, count the white lamps down the middle.",
+    "line": "Follow Greyfin. My deck lights are on. If you lose sight of my stern in the cloud, count the white lamps down the middle.",
+    "speaker": "Strider",
+    "text": "Follow Greyfin. My deck lights are on. If you lose sight of my stern in the cloud, count the white lamps down the middle.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    }
+  },
+  {
+    "key": "Kade\nThere’s a Directorate gunboat at our gate. Ellis, those are Concord recognition lights on the two big ships. How did he get past them?",
+    "line": "There’s a Directorate gunboat at our gate. Ellis, those are Concord recognition lights on the two big ships. How did he get past them?",
+    "speaker": "Kade",
+    "text": "There’s a Directorate gunboat at our gate. Ellis, those are Concord recognition lights on the two big ships. How did he get past them?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nThree shapes, right alongside the captain. They were in the cloud with us when we left the ward.",
+    "line": "Three shapes, right alongside the captain. They were in the cloud with us when we left the ward.",
+    "speaker": "Kade",
+    "text": "Three shapes, right alongside the captain. They were in the cloud with us when we left the ward.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nTwo more. I can see them through the side glass. Keep moving, Elias. We still have room to go around.",
+    "line": "Two more. I can see them through the side glass. Keep moving, Elias. We still have room to go around.",
+    "speaker": "Kade",
+    "text": "Two more. I can see them through the side glass. Keep moving, Elias. We still have room to go around.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Strider\nNobody goes wide. The prison wing is driving us onto those ships. Downriver, give the small craft the water between our wakes.",
+    "line": "Nobody goes wide. The prison wing is driving us onto those ships. Downriver, give the small craft the water between our wakes.",
+    "speaker": "Strider",
+    "text": "Nobody goes wide. The prison wing is driving us onto those ships. Downriver, give the small craft the water between our wakes.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    }
+  },
+  {
     "key": "Kade\nIvers is with me. We’re going straight back to the gate. Nobody breaks away to chase a target.",
     "line": "Ivers is with me. We’re going straight back to the gate. Nobody breaks away to chase a target.",
     "speaker": "Kade",
@@ -11081,6 +11483,456 @@
       "id": "Ellis Ward",
       "slot": 2,
       "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Kade\nThat’s the Old Republic. The one behind her is October. They’ve turned broadside and there isn’t enough room to get the president through.",
+    "line": "That’s the Old Republic. The one behind her is October. They’ve turned broadside and there isn’t enough room to get the president through.",
+    "speaker": "Kade",
+    "text": "That’s the Old Republic. The one behind her is October. They’ve turned broadside and there isn’t enough room to get the president through.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Mira Rusk\nGreyfin, this is Rusk on Downriver. We’re taking the inside turn. I’ve got your laundry and thirty-two people who’d like to get home with it.",
+    "line": "Greyfin, this is Rusk on Downriver. We’re taking the inside turn. I’ve got your laundry and thirty-two people who’d like to get home with it.",
+    "speaker": "Mira Rusk",
+    "text": "Greyfin, this is Rusk on Downriver. We’re taking the inside turn. I’ve got your laundry and thirty-two people who’d like to get home with it.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1.06,
+      "id": "Mira Rusk",
+      "slot": 1776762384,
+      "direction": "A woman in her fifties from coastal northeastern England. Low spoken register with a slight rasp and a warm, dry manner. A working captain who knows her crew by name. In danger she speaks close to the microphone, clear and steady."
+    }
+  },
+  {
+    "key": "Kade\nEscort flight, break off and cover Captain Rusk. We can take care of the president for a minute.",
+    "line": "Escort flight, break off and cover Captain Rusk. We can take care of the president for a minute.",
+    "speaker": "Kade",
+    "text": "Escort flight, break off and cover Captain Rusk. We can take care of the president for a minute.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ward\nTheir ships are firing past us. They’re aiming at Downriver. Elias, see what you can draw away from her.",
+    "line": "Their ships are firing past us. They’re aiming at Downriver. Elias, see what you can draw away from her.",
+    "speaker": "Ward",
+    "text": "Their ships are firing past us. They’re aiming at Downriver. Elias, see what you can draw away from her.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Mira Rusk\nBoth after compartments are open to space. Ring the engine room on the hard line. Their lamps are still on.",
+    "line": "Both after compartments are open to space. Ring the engine room on the hard line. Their lamps are still on.",
+    "speaker": "Mira Rusk",
+    "text": "Both after compartments are open to space. Ring the engine room on the hard line. Their lamps are still on.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1.06,
+      "id": "Mira Rusk",
+      "slot": 1776762384,
+      "direction": "A woman in her fifties from coastal northeastern England. Low spoken register with a slight rasp and a warm, dry manner. A working captain who knows her crew by name. In danger she speaks close to the microphone, clear and steady."
+    }
+  },
+  {
+    "key": "Mira Rusk\nGreyfin, we’re losing pressure on three decks. Can you put a light on your side door? I’m sending our boats over.",
+    "line": "Greyfin, we’re losing pressure on three decks. Can you put a light on your side door? I’m sending our boats over.",
+    "speaker": "Mira Rusk",
+    "text": "Greyfin, we’re losing pressure on three decks. Can you put a light on your side door? I’m sending our boats over.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1.06,
+      "id": "Mira Rusk",
+      "slot": 1776762384,
+      "direction": "A woman in her fifties from coastal northeastern England. Low spoken register with a slight rasp and a warm, dry manner. A working captain who knows her crew by name. In danger she speaks close to the microphone, clear and steady."
+    }
+  },
+  {
+    "key": "Mira Rusk\nThird boat, cast off. Go on, lad. Your father taught me that knot. I can get it from this end.",
+    "line": "Third boat, cast off. Go on, lad. Your father taught me that knot. I can get it from this end.",
+    "speaker": "Mira Rusk",
+    "text": "Third boat, cast off. Go on, lad. Your father taught me that knot. I can get it from this end.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1.06,
+      "id": "Mira Rusk",
+      "slot": 1776762384,
+      "direction": "A woman in her fifties from coastal northeastern England. Low spoken register with a slight rasp and a warm, dry manner. A working captain who knows her crew by name. In danger she speaks close to the microphone, clear and steady."
+    }
+  },
+  {
+    "key": "Ward\nDownriver, come back. Mira, I have your third boat. Can you hear me?",
+    "line": "Downriver, come back. Mira, I have your third boat. Can you hear me?",
+    "speaker": "Ward",
+    "text": "Downriver, come back. Mira, I have your third boat. Can you hear me?",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Ward\nDownriver, come back. Mira, I’m still on the boat channel. Can you hear me?",
+    "line": "Downriver, come back. Mira, I’m still on the boat channel. Can you hear me?",
+    "speaker": "Ward",
+    "text": "Downriver, come back. Mira, I’m still on the boat channel. Can you hear me?",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Ward\nNami, our receiver’s working. The sound stopped at her end.",
+    "line": "Nami, our receiver’s working. The sound stopped at her end.",
+    "speaker": "Ward",
+    "text": "Nami, our receiver’s working. The sound stopped at her end.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Strider\nI have the boats on my board. Ellis, take their bearings. I’m going to need you to keep them off my bow.",
+    "line": "I have the boats on my board. Ellis, take their bearings. I’m going to need you to keep them off my bow.",
+    "speaker": "Strider",
+    "text": "I have the boats on my board. Ellis, take their bearings. I’m going to need you to keep them off my bow.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    }
+  },
+  {
+    "key": "Kade\nYou’re the wrong side of your own screen, Captain. Come around behind me.",
+    "line": "You’re the wrong side of your own screen, Captain. Come around behind me.",
+    "speaker": "Kade",
+    "text": "You’re the wrong side of your own screen, Captain. Come around behind me.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Strider\nLook at October’s port beam. She’s holding that whole gate shut. I’ve enough left in the forward magazine to shift her.",
+    "line": "Look at October’s port beam. She’s holding that whole gate shut. I’ve enough left in the forward magazine to shift her.",
+    "speaker": "Strider",
+    "text": "Look at October’s port beam. She’s holding that whole gate shut. I’ve enough left in the forward magazine to shift her.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    }
+  },
+  {
+    "key": "Kade\nSend the helm across to me. I can put your ship on that course from here.",
+    "line": "Send the helm across to me. I can put your ship on that course from here.",
+    "speaker": "Kade",
+    "text": "Send the helm across to me. I can put your ship on that course from here.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Strider\nWe ran that wire through the engine room. It went when we lost the after phones. Somebody has to hold the wheel.",
+    "line": "We ran that wire through the engine room. It went when we lost the after phones. Somebody has to hold the wheel.",
+    "speaker": "Strider",
+    "text": "We ran that wire through the engine room. It went when we lost the after phones. Somebody has to hold the wheel.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    }
+  },
+  {
+    "key": "Kade\nI can hear your boats, Captain. I can hear them asking you to come down.",
+    "line": "I can hear your boats, Captain. I can hear them asking you to come down.",
+    "speaker": "Kade",
+    "text": "I can hear your boats, Captain. I can hear them asking you to come down.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Strider\nThey know what to do. My sister’s address is in the back of my book. Ellis has it.",
+    "line": "They know what to do. My sister’s address is in the back of my book. Ellis has it.",
+    "speaker": "Strider",
+    "text": "They know what to do. My sister’s address is in the back of my book. Ellis has it.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    }
+  },
+  {
+    "key": "Kade\nI’ll go see her myself. You don’t have to put that in the book.",
+    "line": "I’ll go see her myself. You don’t have to put that in the book.",
+    "speaker": "Kade",
+    "text": "I’ll go see her myself. You don’t have to put that in the book.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Strider\nEllis, read the boat names to me. I’d like to know who got clear.",
+    "line": "Ellis, read the boat names to me. I’d like to know who got clear.",
+    "speaker": "Strider",
+    "text": "Ellis, read the boat names to me. I’d like to know who got clear.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    }
+  },
+  {
+    "key": "Ward\nDipper, Linnet, and Little May. Three lamps, Captain. I have all three.",
+    "line": "Dipper, Linnet, and Little May. Three lamps, Captain. I have all three.",
+    "speaker": "Ward",
+    "text": "Dipper, Linnet, and Little May. Three lamps, Captain. I have all three.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Ward\nTwo lamps burning, Captain. I have their names in my book. I’ll find out who was in the other boat.",
+    "line": "Two lamps burning, Captain. I have their names in my book. I’ll find out who was in the other boat.",
+    "speaker": "Ward",
+    "text": "Two lamps burning, Captain. I have their names in my book. I’ll find out who was in the other boat.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Ward\nOne lamp, Captain. They’re taking names in there now. I’ll stay with them.",
+    "line": "One lamp, Captain. They’re taking names in there now. I’ll stay with them.",
+    "speaker": "Ward",
+    "text": "One lamp, Captain. They’re taking names in there now. I’ll stay with them.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Ward\nI can’t find a lamp. I’m sorry, Captain. I’m going to leave their channel open.",
+    "line": "I can’t find a lamp. I’m sorry, Captain. I’m going to leave their channel open.",
+    "speaker": "Ward",
+    "text": "I can’t find a lamp. I’m sorry, Captain. I’m going to leave their channel open.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Kade\nElias, give him the channel. I can see him at the wheel from here.",
+    "line": "Elias, give him the channel. I can see him at the wheel from here.",
+    "speaker": "Kade",
+    "text": "Elias, give him the channel. I can see him at the wheel from here.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nCaptain! Ellis, can you raise the bridge?",
+    "line": "Captain! Ellis, can you raise the bridge?",
+    "speaker": "Kade",
+    "text": "Captain! Ellis, can you raise the bridge?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nI see the far side. Take the president through first. Leave the receiver on until we lose this system.",
+    "line": "I see the far side. Take the president through first. Leave the receiver on until we lose this system.",
+    "speaker": "Kade",
+    "text": "I see the far side. Take the president through first. Leave the receiver on until we lose this system.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nElias, come back towards Greyfin. You’re six kilometres from the ship and I can’t cover both of you.",
+    "line": "Elias, come back towards Greyfin. You’re six kilometres from the ship and I can’t cover both of you.",
+    "speaker": "Kade",
+    "text": "Elias, come back towards Greyfin. You’re six kilometres from the ship and I can’t cover both of you.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {

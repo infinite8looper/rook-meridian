@@ -1,0 +1,21 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 1299284734,
+  "record": {
+    "key": "Mira Rusk\nGreyfin, this is Rusk on Downriver. We\u2019re taking the inside turn. I\u2019ve got your laundry and thirty-two people who\u2019d like to get home with it.",
+    "line": "Greyfin, this is Rusk on Downriver. We\u2019re taking the inside turn. I\u2019ve got your laundry and thirty-two people who\u2019d like to get home with it.",
+    "speaker": "Mira Rusk",
+    "text": "Greyfin, this is Rusk on Downriver. We\u2019re taking the inside turn. I\u2019ve got your laundry and thirty-two people who\u2019d like to get home with it.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1.06,
+      "id": "Mira Rusk",
+      "slot": 1776762384,
+      "direction": "A woman in her fifties from coastal northeastern England. Low spoken register with a slight rasp and a warm, dry manner. A working captain who knows her crew by name. In danger she speaks close to the microphone, clear and steady."
+    },
+    "audition_seed": 1299284734
+  }
+}

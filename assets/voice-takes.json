@@ -22668,5 +22668,515 @@
     "text": "The test ships are mine to answer for. My signature is on the order that let those guns aboard. Greyfin, give the fighters everything forward.",
     "reference_sha256": "f406b4802171e71d08acbceb3b91a65f9058c980338c4e326fbcd1d41b783b3d",
     "reference_text": "Sunward patrol to incoming convoy. I'll keep a channel open for you."
+  },
+  "0756fe79813811bbb1c0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 123141753,
+    "speaker": "Nami Kade",
+    "text": "Ellis, check your mask seal. I can hear you breathing over the intercom again. Elias, form up on the Greyfin.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "2e86bb7a9babd2fce3c6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 780581754,
+    "speaker": "Ellis Ward",
+    "text": "What did you put in the book when one didn\u2019t come back, Captain?",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "8a828bcad1fdc6533231.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2323811274,
+    "speaker": "Ellis Ward",
+    "text": "There\u2019s heat behind that door. Somebody\u2019s worked the lock since we came through the gate.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "f37ac04e2b8059f04e38.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4084908110,
+    "speaker": "Strider",
+    "text": "There\u2019s the prison on the far side of the lamps. If anyone asks, these two cruisers are bringing in a change of watch. Ride between us.",
+    "reference_sha256": "f406b4802171e71d08acbceb3b91a65f9058c980338c4e326fbcd1d41b783b3d",
+    "reference_text": "Sunward patrol to incoming convoy. I'll keep a channel open for you."
+  },
+  "77aad44c6e69c28231d5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2007684172,
+    "speaker": "Strider",
+    "text": "Six empty building slips. They used to keep two tugs tied up at each one. I served my first winter here counting the tugs back in.",
+    "reference_sha256": "f406b4802171e71d08acbceb3b91a65f9058c980338c4e326fbcd1d41b783b3d",
+    "reference_text": "Sunward patrol to incoming convoy. I'll keep a channel open for you."
+  },
+  "13789e7d40f62695fde7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 326671997,
+    "speaker": "Strider",
+    "text": "A pencil mark. The superintendent did the ink on Fridays. I kept a pencil stub in my pocket for years after I went to sea.",
+    "reference_sha256": "f406b4802171e71d08acbceb3b91a65f9058c980338c4e326fbcd1d41b783b3d",
+    "reference_text": "Sunward patrol to incoming convoy. I'll keep a channel open for you."
+  },
+  "b27ae9df0e738fce3bcc.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2994399711,
+    "speaker": "Strider",
+    "text": "Six kilometres. Still no answer from the duty officer. Downriver, keep the visitors\u2019 door in sight. Hold your fire.",
+    "reference_sha256": "f406b4802171e71d08acbceb3b91a65f9058c980338c4e326fbcd1d41b783b3d",
+    "reference_text": "Sunward patrol to incoming convoy. I'll keep a channel open for you."
+  },
+  "7e533d3fcf2190418b39.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2119384383,
+    "speaker": "Nami Kade",
+    "text": "There\u2019s a Directorate gunboat at our gate. Ellis, those are Concord recognition lights on the two big ships. How did he get past them?",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "cd712894562f70a449a9.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3446745236,
+    "speaker": "Nami Kade",
+    "text": "Three shapes, right alongside the captain. They were in the cloud with us when we left the ward.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "7147b9d3e374a6ea3fb9.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1900526035,
+    "speaker": "Nami Kade",
+    "text": "Two more. I can see them through the side glass. Keep moving, Elias. We still have room to go around.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "22947c878e6fd39928bd.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 580156551,
+    "speaker": "Ellis Ward",
+    "text": "Close your collar, Madam President. Nami, I have your starboard side. The prison has just taken our names off its board.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "24173460b214c73ac972.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 605500512,
+    "speaker": "Strider",
+    "text": "Follow Greyfin. My deck lights are on. If you lose sight of my stern in the cloud, count the white lamps down the middle.",
+    "reference_sha256": "f406b4802171e71d08acbceb3b91a65f9058c980338c4e326fbcd1d41b783b3d",
+    "reference_text": "Sunward patrol to incoming convoy. I'll keep a channel open for you."
+  },
+  "be927d5f9cc505bf5c68.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3197271391,
+    "speaker": "Strider",
+    "text": "Nobody goes wide. The prison wing is driving us onto those ships. Downriver, give the small craft the water between our wakes.",
+    "reference_sha256": "f406b4802171e71d08acbceb3b91a65f9058c980338c4e326fbcd1d41b783b3d",
+    "reference_text": "Sunward patrol to incoming convoy. I'll keep a channel open for you."
+  },
+  "9eaba3c871a11b50fc5f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2662048712,
+    "speaker": "Nami Kade",
+    "text": "Ellis, take the service hall. Elias, with me. If you find her first, call me on the ship channel. The station can hear our suits.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "eb3022b234189dd0c60e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3945800370,
+    "speaker": "Nami Kade",
+    "text": "We had a second when we came through the door. He put his hand on her bad shoulder and you let him keep it there.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "28aa17fa1c3caa35a0b2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 682235898,
+    "speaker": "Nami Kade",
+    "text": "I see it. Madam President, stay behind the doorpost. Elias, keep your hand on that shutter.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "7c71d024a1dcdd2d9e7a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2087833636,
+    "speaker": "Ellis Ward",
+    "text": "No hands at the marshalling rail. One of those deck lamps is still warm. Whoever was bringing us in left while we were landing.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "21205cec8efd2a239b34.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 555769068,
+    "speaker": "Ellis Ward",
+    "text": "Got a man down on this side of the passage. His radio\u2019s still calling for a stretcher. The voice on the other end is his own.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "6b9ad02e767cea3ddac1.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1805307950,
+    "speaker": "Elias Rook",
+    "text": "That\u2019s Vey. My father stood on a packing case in the rain to hear that man speak. Nami, give me a second.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "f7d3f59d8425a3d976e4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4157863325,
+    "speaker": "Elias Rook",
+    "text": "I had her in the glass behind him. Both faces were in my sight. I wanted to know which one was real before I fired.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "e75d297288a3addf40c0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3881642354,
+    "speaker": "Elias Rook",
+    "text": "That\u2019s twice it\u2019s tried to get to her. I\u2019ll stay here until the latch catches. Take my jacket for her shoulder.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "634cdb2c98dfa3684860.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1665981228,
+    "speaker": "President Ivers",
+    "text": "Lieutenant, I remember you unbuttoning my sleeve so the doctor could set this shoulder. I thought I was among friends then. Did you know who you were taking me to?",
+    "reference_sha256": "00e8cb3aeeb018ccd536c54c97c45fe1084c2ffeae9f5863d75acd3015916227",
+    "reference_text": "He gave me his seat at the table. I intend to use it."
+  },
+  "27793302a5402d67aba8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 662254338,
+    "speaker": "President Ivers",
+    "text": "On the glass, Colonel. It\u2019s climbing again. The first shot only knocked it off his coat.",
+    "reference_sha256": "00e8cb3aeeb018ccd536c54c97c45fe1084c2ffeae9f5863d75acd3015916227",
+    "reference_text": "He gave me his seat at the table. I intend to use it."
+  },
+  "c9a68c3be601ea5daabe.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3383135291,
+    "speaker": "Chancellor Vey",
+    "text": "I used to sit outside that door too. The first thing I noticed was that I could hear someone breathing with my lungs. After a while I couldn\u2019t bear the quiet without him.",
+    "reference_sha256": "b88b601e9fa230d4a35d2ec7ac545e057dcce3c1aee39fd20b8cc45c8f694ca8",
+    "reference_text": "Your secretary has been very cooperative. I would have preferred to receive you in my own office. The doctors tell me time is important."
+  },
+  "2e7a8ec85b82953b9df0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 779783880,
+    "speaker": "Mira Rusk",
+    "text": "Greyfin, this is Rusk on Downriver. We\u2019re taking the inside turn. I\u2019ve got your laundry and thirty-two people who\u2019d like to get home with it.",
+    "reference_sha256": "25c1cef4a79b64a2fc86b24d9028c1631b701e1286011d6ad2d5704a41336221",
+    "reference_text": "Greyfin, this is Rusk on Downriver. We\u2019re taking the inside turn. I\u2019ve got your laundry and thirty-two people who\u2019d like to get home with it."
+  },
+  "8a00fd29e1541b84ec41.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2315320617,
+    "speaker": "Mira Rusk",
+    "text": "Both after compartments are open to space. Ring the engine room on the hard line. Their lamps are still on.",
+    "reference_sha256": "25c1cef4a79b64a2fc86b24d9028c1631b701e1286011d6ad2d5704a41336221",
+    "reference_text": "Greyfin, this is Rusk on Downriver. We\u2019re taking the inside turn. I\u2019ve got your laundry and thirty-two people who\u2019d like to get home with it."
+  },
+  "4f8b96426e64469e69b0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1334548034,
+    "speaker": "Mira Rusk",
+    "text": "Greyfin, we\u2019re losing pressure on three decks. Can you put a light on your side door? I\u2019m sending our boats over.",
+    "reference_sha256": "25c1cef4a79b64a2fc86b24d9028c1631b701e1286011d6ad2d5704a41336221",
+    "reference_text": "Greyfin, this is Rusk on Downriver. We\u2019re taking the inside turn. I\u2019ve got your laundry and thirty-two people who\u2019d like to get home with it."
+  },
+  "362a5dc6faf042bc24fb.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 908746182,
+    "speaker": "Mira Rusk",
+    "text": "Third boat, cast off. Go on, lad. Your father taught me that knot. I can get it from this end.",
+    "reference_sha256": "25c1cef4a79b64a2fc86b24d9028c1631b701e1286011d6ad2d5704a41336221",
+    "reference_text": "Greyfin, this is Rusk on Downriver. We\u2019re taking the inside turn. I\u2019ve got your laundry and thirty-two people who\u2019d like to get home with it."
+  },
+  "71bfc28cd58dbe98571d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1908392588,
+    "speaker": "Nami Kade",
+    "text": "That\u2019s the Old Republic. The one behind her is October. They\u2019ve turned broadside and there isn\u2019t enough room to get the president through.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "89d7aa114e043869735d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2312612369,
+    "speaker": "Nami Kade",
+    "text": "Escort flight, break off and cover Captain Rusk. We can take care of the president for a minute.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "2fdd5ba7cabfc1941c73.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 803036071,
+    "speaker": "Nami Kade",
+    "text": "You\u2019re the wrong side of your own screen, Captain. Come around behind me.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "f3c679095773ca16ab9b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4089870601,
+    "speaker": "Nami Kade",
+    "text": "Send the helm across to me. I can put your ship on that course from here.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "8d1327c211f56a7d44ad.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2366842818,
+    "speaker": "Nami Kade",
+    "text": "I can hear your boats, Captain. I can hear them asking you to come down.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "606baf8a8850fa2037b9.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1617670026,
+    "speaker": "Nami Kade",
+    "text": "I\u2019ll go see her myself. You don\u2019t have to put that in the book.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "a83c42bfc0a75efcdcf6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2822521535,
+    "speaker": "Nami Kade",
+    "text": "Elias, give him the channel. I can see him at the wheel from here.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "cb2a39dd6d6b4c643adb.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3408542173,
+    "speaker": "Nami Kade",
+    "text": "Captain! Ellis, can you raise the bridge?",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "d6808d89d398e9b90e17.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3598749065,
+    "speaker": "Nami Kade",
+    "text": "I see the far side. Take the president through first. Leave the receiver on until we lose this system.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "b50d94e1a91270cec7d0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3037566177,
+    "speaker": "Nami Kade",
+    "text": "Elias, come back towards Greyfin. You\u2019re six kilometres from the ship and I can\u2019t cover both of you.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "e11089d042e45eb43116.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3775957456,
+    "speaker": "Ellis Ward",
+    "text": "Their ships are firing past us. They\u2019re aiming at Downriver. Elias, see what you can draw away from her.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "b6967f237f01fe2767cc.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3063316259,
+    "speaker": "Ellis Ward",
+    "text": "Downriver, come back. Mira, I have your third boat. Can you hear me?",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "81f01cf27c06c7cd38f4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2179996914,
+    "speaker": "Ellis Ward",
+    "text": "Nami, our receiver\u2019s working. The sound stopped at her end.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "1ac66ec67e1ffa12f4bd.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 449212102,
+    "speaker": "Strider",
+    "text": "I have the boats on my board. Ellis, take their bearings. I\u2019m going to need you to keep them off my bow.",
+    "reference_sha256": "f406b4802171e71d08acbceb3b91a65f9058c980338c4e326fbcd1d41b783b3d",
+    "reference_text": "Sunward patrol to incoming convoy. I'll keep a channel open for you."
+  },
+  "5bfc6218841532cfd14e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1543266840,
+    "speaker": "Strider",
+    "text": "Look at October\u2019s port beam. She\u2019s holding that whole gate shut. I\u2019ve enough left in the forward magazine to shift her.",
+    "reference_sha256": "f406b4802171e71d08acbceb3b91a65f9058c980338c4e326fbcd1d41b783b3d",
+    "reference_text": "Sunward patrol to incoming convoy. I'll keep a channel open for you."
+  },
+  "50768a3b07a5049bfa04.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1349945915,
+    "speaker": "Strider",
+    "text": "We ran that wire through the engine room. It went when we lost the after phones. Somebody has to hold the wheel.",
+    "reference_sha256": "f406b4802171e71d08acbceb3b91a65f9058c980338c4e326fbcd1d41b783b3d",
+    "reference_text": "Sunward patrol to incoming convoy. I'll keep a channel open for you."
+  },
+  "856178209875dd749e2d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2237757472,
+    "speaker": "Strider",
+    "text": "They know what to do. My sister\u2019s address is in the back of my book. Ellis has it.",
+    "reference_sha256": "f406b4802171e71d08acbceb3b91a65f9058c980338c4e326fbcd1d41b783b3d",
+    "reference_text": "Sunward patrol to incoming convoy. I'll keep a channel open for you."
+  },
+  "7593ca72c332faa8b96d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1972619890,
+    "speaker": "Strider",
+    "text": "Ellis, read the boat names to me. I\u2019d like to know who got clear.",
+    "reference_sha256": "f406b4802171e71d08acbceb3b91a65f9058c980338c4e326fbcd1d41b783b3d",
+    "reference_text": "Sunward patrol to incoming convoy. I'll keep a channel open for you."
+  },
+  "b43150ed7b084d215be8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3023130861,
+    "speaker": "Ellis Ward",
+    "text": "Downriver, come back. Mira, I\u2019m still on the boat channel. Can you hear me?",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "1ad2e26c081e5e99b871.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 450028140,
+    "speaker": "Ellis Ward",
+    "text": "Dipper, Linnet, and Little May. Three lamps, Captain. I have all three.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "a9dc52478caede66ee4c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2849788487,
+    "speaker": "Ellis Ward",
+    "text": "Two lamps burning, Captain. I have their names in my book. I\u2019ll find out who was in the other boat.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "c56bc03dca701c655e75.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3312173117,
+    "speaker": "Ellis Ward",
+    "text": "One lamp, Captain. They\u2019re taking names in there now. I\u2019ll stay with them.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "2c75cd895ac672220687.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 745917833,
+    "speaker": "Ellis Ward",
+    "text": "I can\u2019t find a lamp. I\u2019m sorry, Captain. I\u2019m going to leave their channel open.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
   }
 }

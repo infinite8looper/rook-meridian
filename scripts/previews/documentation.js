@@ -21,6 +21,18 @@ function documentationPreview(scene,pointShip){
   const gate=laneRoutePort('gate:Alaska'),back=V.unit(V.sub(nearest.pos,gate.pos));
   look(nearest,V.add(V.mul(back,45),[0,8,0]));flight.speed=0;flight.view='cockpit';return frame;
  }
+ if(scene.prisonSurvey){
+  p.port=null;spawnLocal();enterFlight();
+  if(scene.prisonSurvey==='yard'){
+   const berth=world.find(e=>e.name===scene.subject),eye=V.add(berth.pos,[245,76,-198]);
+   look(berth,V.sub(eye,berth.pos));
+  }else{
+   flight.pos=[63400,-350,22770];updateEnvironment(0);
+   const ice=world.filter(e=>e.prisonIceCell&&e.r===100).sort((a,b)=>dist(a.pos,flight.pos)-dist(b.pos,flight.pos))[0];
+   look(ice,[35,44,-210]);
+  }
+  updateEnvironment(0);flight.view='cockpit';flight.speed=0;return frame;
+ }
  if(scene.chapter!==undefined){
   const def=ClassicStory[scene.chapter],stage=def.steps.find(s=>scene.leg&&s.expedition===scene.leg||!scene.leg&&s.kind===scene.stage&&(!scene.target||s.targetName===scene.target));
   if(!stage)throw Error('Missing story stage for '+scene.subject);
@@ -52,6 +64,35 @@ function documentationPreview(scene,pointShip){
    }
    const axes=V.basis(leader.yaw,leader.pitch),eye=mountToWorld([95,29,-220],leader.pos,axes,1);
    look(leader,V.sub(eye,leader.pos));flight.speed=0;flight.view='cockpit';return frame;
+  }
+  if(scene.leg==='rescueEscape'){
+   p.prisonSurvey=1;p.port='Prison Station Mitchell';p.iversAboard=true;
+   p.ship=U.ships.findIndex(hull=>hull.registry==='Anubis');p.hull=maxHull();p.shield=maxShield();p.bats=10;p.bots=10;
+   p.mission.prisonWing=Object.fromEntries(['strider','tender','kade','ward','cruiserEscort0','cruiserEscort1','cruiserEscort2','selvedge0','selvedge1','selvedge2','selvedge3'].map(role=>[role,{}]));
+   spawnLocal();stationPage('concourse');AudioDeck.setVoice(false);launch();finishApproach();
+   const lead=expeditionShip('strider');maneuver('formation',lead);
+   for(let i=0;i<1800&&!expeditionState().prisonEscape.secondPair;i++)updateFlight(.05);
+   if(!expeditionState().prisonEscape.secondPair)throw Error('Choir pursuit never appeared');
+   if(scene.gateShot){
+    const run=expeditionState().prisonEscape;
+    for(let i=0;i<5300;i++){
+     if(run.ramAt==null&&(flight.autoMode!=='formation'||getE(flight.auto)!==lead))maneuver('formation',lead);
+     if(run.ramAt!=null&&getE(flight.auto)===lead){flight.auto=null;flight.throttle=0;flight.cruise=false}
+     updateFlight(.05);
+     if(mode==='dead')throw Error('Camera ship lost at the Frostline blockade');
+     if(p.shield<maxShield()*.5&&p.bats)useSupply('bat');
+     if(p.hull<maxHull()*.65&&p.bots)useSupply('bot');
+     if(scene.gateShot==='fires'&&run.finalAt!=null&&run.clock-run.finalAt>.8){
+      const tender=expeditionShip('tender'),axes=V.basis(tender.yaw,tender.pitch);
+      look(tender,V.sub(mountToWorld([-118,60,-124],tender.pos,axes,1),tender.pos));
+      flight.speed=0;flight.view='cockpit';return frame;
+     }
+     if(scene.gateShot==='ram'&&run.closeAt!=null&&run.clock-run.closeAt>.65&&rescueCameraActive())return frame;
+    }
+    throw Error('Missing live blockade scene '+scene.gateShot);
+   }
+   const axes=V.basis(lead.yaw,lead.pitch);
+   look(lead,V.sub(mountToWorld([110,42,-235],lead.pos,axes,1),lead.pos));flight.view='cockpit';flight.speed=0;return frame;
   }
   if(scene.leg==='rescueShortcut'||scene.leg==='rescueFence'){
    p.vigilSurvey=p.hearthSurvey=1;p.mission.ferryOrigin='Texas';p.mission.foldCrossed=scene.leg==='rescueFence';
