@@ -80,7 +80,7 @@ function observeContact(e,source,system=p.system){
   const known=p.notebook?.[JSON.stringify(['planet',[system,e.name]])];
   if(known&&e.texture)known.texture=e.texture;
  }
- for(const field of ['texture','uninhabited','gasGiant','carrier','wagerShip','prisonWard','yardGantry','shipyardHub','cedarRetreat','badlandsQuay','amberRest','brassSpire','silverSpire','slateLanding','verdantGate','hollowRelay','bellStation','outerWreck','crownGrave','hunterWreck','burialSerial','collectorFragment','supplyArm','veilPart','veilFighter','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
+ for(const field of ['texture','uninhabited','gasGiant','carrier','wagerShip','prisonWard','yardGantry','shipyardHub','cedarRetreat','badlandsQuay','amberRest','brassSpire','silverSpire','slateLanding','verdantGate','hollowRelay','bellStation','alborada','outerWreck','crownGrave','hunterWreck','burialSerial','collectorFragment','supplyArm','veilPart','veilFighter','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
  return recordObservation(e.kind,[system,e.laneRoute||e.name],e.laneRoute||e.name,source,details,system);
 }
 function updateNotebookSightings(){
@@ -162,6 +162,7 @@ function notebookNote(e){
  if(isLanternNotebookEntry(e))return 'The pale face is the mine itself. I count the ore lift passing the tower before I turn in. The collar is below it, between the two service galleries.';
  if(e.type==='station'&&e.landed)return 'I have landed here. I marked the final approach on the outside of my chart so I can find the berth again on the return leg.';
  if(e.type==='station')return e.carrier?'I took a bearing off the flight deck. The hull extends well beyond the landing mouth.':'I marked the berth approach separately from the station center. The running lights give me the inbound line.';
+ if(e.alborada)return p.alboradaRegister?'Two columns on every berth plate. One column for the people who woke here, one for the people who left in the boats. The handwriting was the same in both.':'The aft drive is open all the way to the sleeping decks. The Castaways still call it their first address.';
  if(e.type==='wreck'&&e.burialSerial){
   if(e.outerWreck){
    if(e.name==='Gannet Survey')return 'Two rows of case brackets in the hold. The scientists numbered each one. After all this time in the green dust I could still read the numbers.';
@@ -203,6 +204,7 @@ function isLanternNotebookEntry(e){
  return e.type==='station'&&e.system==='Magellan'&&e.name==='Mactan Base'&&p.wayfarerSurvey;
 }
 function notebookModel(e,r){
+ if(e.alborada)return {mesh:Landmarks.alborada(),key:'notebook-alborada',mode:21,size:.0044};
  if(e.arrayInstallation){
   const actor={...e,pos:[0,0,0],scale:1.65,yaw:0,pitch:0,roll:0};
   return {mesh:e.yardBattery?Landmarks.yardBattery():Landmarks.collectionStation(),size:1.65,position:actor.pos,fieldOnly:true,extra:()=>visitArrayHardware(actor,r,gameClock)};

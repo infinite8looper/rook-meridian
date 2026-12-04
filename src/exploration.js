@@ -24,4 +24,8 @@ function discoveryRumor(){
   if(!p.crownStores)return 'The yard clerk has sixteen spaces ruled in her ledger. “We used to send the new pilots up to the green fold. If a ship made it back we put its name here.” Every space is empty.';
   if(!p.crownStores[17])return 'An old fitter remembers Last Wager. “She went looking for those boys in the wrong cloud. Follow the ochre dust west. Her turret came from this yard. I still have the collar number.”';
  }
+ if(p.system==='Omicron Alpha'&&p.dawnBurialChart&&barIndex%4===2){
+  if(p.alboradaRegister)return 'The woman who keeps the landing books takes a long look at the two columns you copied. “One of those people flew the boat. The other was asleep in my grandmother’s berth. She always set a place for both.”';
+  return 'The landing clerk draws a bell on your receipt. “That is the open engine. Come in from astern. My grandmother said you could still see the berth plates from the aisle.”';
+ }
  if(p.system==='Omicron Alpha'&&p.dawnBurialChart&&!p.dawnStores)return 'A Castaway pilot at the bar lowers her glass. “Twenty-three radios out by the uncharted fold and not a voice on any of them. Look east of the passage. Some of those cradles are still sealed.”';const a=U.artifacts.find(a=>a.system===p.system&&!p.artifacts?.[a.id]);return a?'Survey crews report an uncharted signal in this system. Sweep the outer system for '+a.name+'; it will appear in Contacts within sensor range. Reserve one unit of cargo space.':null}

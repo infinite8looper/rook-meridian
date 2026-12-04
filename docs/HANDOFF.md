@@ -4,6 +4,12 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · Inside the Alborada
+
+The four outer wrecks are backed up at `e342d12`. The next development checkpoint restores the colony sleeper, its 1,026-metre navigable hull, mined and drifting ship debris, inspection lamp, register and local quartet. Copper Hollow now has a 51 km radius when the pilot can safely adopt the new chart. Full regression output is in `/private/tmp/rook-alborada-full-suite.log`. The WebGL and Canvas flights each crossed the aft opening, scanned, exited through the starboard breach and reloaded at the correct spot. Two verified cockpit captures came from build `b76b24b29f50f593`. The live release watcher remains in `/private/tmp/rook-frontier-release-public.log`.
+
+Next survey the missing planets and moons of Hollow Dawn. The retail chart identifies a gas giant, a terrestrial world and two moons in addition to the landable world. Preserve old pilots’ saved positions and docking approaches, give each an individual surface and check every nearest terrain clearance against the other bodies and the approach to the Alborada. Continue the other open work in TASKS.
+
 ## December 4 · Four frontier survey ships
 
 The ammunition counter passed all 753 tests and is backed up at `0a346a1`. The main-branch frontier release is still recording public previews at `ed069bc`.

@@ -1065,6 +1065,14 @@ In Drift-37, take the northern ice field to find the *Pearl Diver*, or look five
 | --- | --- |
 | ![The open freighter hold and specimen cases in green Sedge Sound](https://infinite8looper.github.io/rook-meridian/previews/gannet-survey-hold.webp?capture=7967d62d96570406) | ![The lost hunter among blue ice crystals in Glasswake](https://infinite8looper.github.io/rook-meridian/previews/pearl-diver-ice.webp?capture=e95d895da19229e6) |
 
+### Inside the Alborada
+
+The Castaways’ colony ship lies in a field of stripped heat exchangers and buckled hull plates in Hollow Dawn. Approach the *Alborada* from astern. The open drive bell leads to three rows of sleeping berths. Scan from inside to copy the register into Rook’s notebook. A breach on the starboard side gives a shorter way out. Back at port, the bartender has a story about the names on those plates.
+
+| The Alborada in the debris field | The register aboard the sleeper |
+| --- | --- |
+| ![The colony ship's breached hull and open drive bell seen from Rook’s cockpit](https://infinite8looper.github.io/rook-meridian/previews/alborada-drive-bell.webp?capture=6be3c928fdd8220c) | ![A cockpit scan beside three decks of sleeper berths](https://infinite8looper.github.io/rook-meridian/previews/alborada-berth-deck.webp?capture=4335663a6e2aa3a0) |
+
 ### Shield generators
 
 The **Lookout II** at Hearth has separate light-fighter, heavy-fighter and freighter casings. A Broadback takes the freighter model. On the equipment counter, switch between dealer stock, workshop fittings and your locker to inspect or install a generator. Every original shipyard hull comes with its own field generator. The Colossus carries a class-eight graviton unit available only with that hull.

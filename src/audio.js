@@ -313,6 +313,7 @@
     arrival: [['cello','viola','horn','harp']],
     anticipation:[['cello','pizz','clarinet','viola']],
     homeward:[['cello','harp','horn','viola'],['pizz','viola','flute','harp']],
+    colony:   [['cello','harp','viola','flute']],
     elegy:   [['cello','viola','horn','harp']],
     chase:   [['spiccato','viola','horn','snare'],['viola','spiccato','horn','drum']],
     combat:  [['spiccato','horn','viola','drum'],['spiccato','viola','horn','snare']]
@@ -321,7 +322,7 @@
   function scoreScene(mode,state,combat,now){
     if(state.victory||state.elegy||state.combatCleared)combatUntil=0;else if(combat)combatUntil=now+7;
     const fighting=mode==='flight'&&!state.victory&&(combat||now<combatUntil);
-    const kind=state.elegy?'elegy':state.victory?'victory':state.chase?'chase':fighting||state.shot==='battle'?'combat':state.anticipation?'anticipation':state.clearedBerth?'arrival':mode==='cinematic'||state.cinematic?'cinema':mode==='flight'&&state.homeward?'homeward':suites[state.room]?state.room:'flight';
+    const kind=state.elegy?'elegy':state.victory?'victory':state.chase?'chase':fighting||state.shot==='battle'?'combat':state.anticipation?'anticipation':state.clearedBerth?'arrival':mode==='cinematic'||state.cinematic?'cinema':mode==='flight'&&state.homeward?'homeward':mode==='flight'&&state.colonyWreck?'colony':suites[state.room]?state.room:'flight';
     if(mode==='menu'&&sceneKey)return;
     const key=themeKey+'|'+kind+'|'+(state.room?state.port||'':'');
     if(key!==sceneKey){
@@ -356,6 +357,15 @@
     const root=sceneKind==='homeward'?[0,fifth,third,0][bar%4]:theme.prog[(bar+(movement%3)*2)%theme.prog.length],chord=n=>degree(root+n);
     const swing=sceneKind==='bar'&&pos%2?stepSeconds*.16:0;
     const note=(voice,pitch,beats,gain,pan,delay=0,pad=false)=>musicNote(at+swing+delay,voice,pitch,beats*stepSeconds,gain*soft,pan,pad?'pad':'lead');
+    if(sceneKind==='colony'){
+      // Six bars between the high calls. The empty measures leave room for
+      // engine noise as the pilot coasts through the open bell.
+      if(pos===0&&bar%2===0)note(bass,degree(0)-12,meter*1.72,.22,-.18,0,true);
+      if(pos===0&&bar%3===0)note(lead,degree([fifth,third][Math.floor(bar/3)%2]),meter*1.28,.19,.24,0,true);
+      if(pos===Math.floor(meter/2)&&bar%3===1)note(chordVoice,degree(third)+12,2.4,.17,-.31);
+      if(pos===1&&bar%6===5)note(color,degree(1)+12,meter*.76,.13,.31,0,true);
+      return;
+    }
     if(sceneKind==='anticipation'){
       // A low pedal holds under the system motif as the old lane comes into view.
       if(pos===0)note(bass,degree(0)-12,meter*.95,.24,-.18,0,true);
@@ -467,7 +477,7 @@
     }
     if(!musicOn || playing?.ready) { nextBeat=0; return; }
     if(!nextBeat || nextBeat<now-.15) {nextBeat=now+.04;count=Math.ceil(count/theme.meter)*theme.meter;}
-    while(nextBeat<now+.14){const targetTempo=theme.bpm*({bar:1.14,market:1.08,cinema:.77,victory:.85,elegy:.68,combat:1.32,chase:1.47,dispatch:.90}[sceneKind]||1);scoreTempo+=(targetTempo-scoreTempo)*.16;const interval=30/scoreTempo;chamberStep(nextBeat,count++,interval);nextBeat+=interval;}
+    while(nextBeat<now+.14){const targetTempo=theme.bpm*({bar:1.14,market:1.08,cinema:.77,victory:.85,elegy:.68,colony:.65,combat:1.32,chase:1.47,dispatch:.90}[sceneKind]||1);scoreTempo+=(targetTempo-scoreTempo)*.16;const interval=30/scoreTempo;chamberStep(nextBeat,count++,interval);nextBeat+=interval;}
   }
   const explosionTakes={fighter:0,freighter:0,capital:0};
   const limits={laser:.055,plasma:.07,hit:.12,shield:.12,explosion:.075,select:.05,alert:.22,tractor:.13};

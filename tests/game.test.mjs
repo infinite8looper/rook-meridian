@@ -9103,3 +9103,42 @@ test('survey mining fields stream persistent native cells and leave each wreck c
  }`);
  assert.deepEqual(Array.from(run('results')),[true,true,true,true]);
 });
+
+test('the colony sleeper has a navigable drive bell, breached flank and intact pressure hull',()=>{
+ const run=game();run(`p.system='Omicron Alpha';p.port=null;spawnLocal();enterFlight();
+ const wreck=world.find(e=>e.alborada),axes=V.basis(wreck.yaw,wreck.pitch,wreck.roll);
+ const at=(x,y,z)=>mountToWorld([x,y,z],wreck.pos,axes,1);
+ const cast=(from,to)=>weaponRayContact(from,V.unit(V.sub(to,from)),wreck,dist(from,to));
+ const aft=at(0,0,-645),deck=at(0,0,0),outside=at(200,0,0);
+ const nose=cast(aft,at(0,0,560)),port=cast(deck,at(-210,0,0));
+ const travel=(a,b)=>{flight.pos=b.slice();sweepFlightSolids(a,b);return dist(flight.pos,b)};
+ const drive=travel(aft,deck),breach=travel(deck,outside),wall=travel(deck,at(-210,0,0));
+ focusId=wreck.id;flight.pos=aft;scanTarget();const distant=p.alboradaRegister;
+ flight.pos=deck;const funds=p.credits;scanTarget();const member=Object.values(p.notebook).find(e=>e.alborada);
+ const note=notebookNote(member);p=JSON.parse(JSON.stringify(p));spawnLocal(true);
+ const restored=world.find(e=>e.alborada),settlement=laneRoutePort('Malta');`);
+ assert.ok(run('nose.distance>1100&&nose.distance<1145'));
+ assert.ok(run('port.distance>45&&port.distance<110'));
+ assert.equal(run('drive'),0);assert.equal(run('breach'),0);assert.ok(run('wall>100'));
+ assert.equal(run('distant'),undefined);assert.match(run('note'),/Two columns/);
+ assert.ok(run('p.alboradaRegister&&p.credits===funds&&restored.entry===wreck.entry'));
+ assert.equal(run('settlement.r'),51000);
+});
+
+test('colony debris follows its seeded metal field and legacy pilots retain their current horizon',()=>{
+ const run=game();run(`p.system='Omicron Alpha';p.port=null;p.loc={pos:[400,50,-1300]};
+ spawnLocal(true);const legacy=laneRoutePort('Malta').r,missing=!world.some(e=>e.alborada);
+ spawnLocal(false);enterFlight();const plates=world.filter(e=>e.colonyPlate);
+ const piece=plates[0],neighbors=plates.slice(1,7).map(e=>e.spireStone+' '+e.pos.join());
+ const haze=environmentAt(alboradaSite);
+ (p.spireMined??={})[piece.spireStone]=true;flight.pos=piece.pos.slice();updateAlboradaDrift(.01);
+ const drifting=flight.alboradaDrift.length;
+ flight.pos=alboradaSite.slice();updateAlboradaDrift(.01);
+ p=JSON.parse(JSON.stringify(p));spawnLocal(true);
+ const saved=world.filter(e=>e.colonyPlate);`);
+ assert.ok(run('legacy<3000&&missing&&p.copperHorizon===1'));
+ assert.ok(run('plates.length>100&&new Set(plates.map(e=>e.model)).size>=24&&plates.every(e=>e.good==="Scrap Metal")'));
+ assert.ok(run('haze.cloudScatter&&haze.density>0&&haze.sensorRange===Infinity&&!haze.labels.length'));
+ assert.equal(run('drifting'),10);assert.ok(run('!flight.alboradaDrift'));
+ assert.ok(run('!saved.some(e=>e.spireStone===piece.spireStone)&&neighbors.every((s,i)=>s===saved[i].spireStone+" "+saved[i].pos.join())'));
+});

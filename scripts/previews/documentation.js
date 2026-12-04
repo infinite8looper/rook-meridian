@@ -50,6 +50,19 @@ function documentationPreview(scene,pointShip){
   flight.pos=V.add(entity.pos,offset);pointShip(V.unit(V.sub(V.add(entity.pos,aimOffset),flight.pos)));
   flight.throttle=0;flight.vel=[0,0,0];focusId=entity.id;
  };
+ if(scene.alborada){
+  p.port=null;spawnLocal();enterFlight();
+  const wreck=world.find(e=>e.alborada),axes=V.basis(wreck.yaw,wreck.pitch,wreck.roll);
+  const inside=scene.alborada==='berths';
+  const cameraAxes=inside?axes:V.basis(wreck.yaw);
+  const at=inside?[-34,1,-105]:[890,55,-500];
+  const aim=mountToWorld(inside?[-66,-6,-56]:[0,0,-50],wreck.pos,axes,1);
+  aim[1]-=inside?5:85;
+  flight.pos=mountToWorld(at,wreck.pos,cameraAxes,1);pointShip(V.unit(V.sub(aim,flight.pos)));
+  flight.throttle=0;flight.vel=[0,0,0];focusId=wreck.id;updateEnvironment(0);updateDiscoveries();
+  if(scene.alborada==='berths'){scanTarget();if(!p.alboradaRegister)throw Error('Could not read the berth register')}
+  return frame;
+ }
  if(scene.frontierWing){
   p.port=null;spawnLocal();enterFlight();const hole=laneRoutePort('hole:Unknown Gamma');
   flight.pos=V.add(hole.pos,[150,80,0]);

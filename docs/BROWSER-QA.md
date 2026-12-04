@@ -209,3 +209,8 @@ The player rack now uses separate rail and missile meshes. Tests cover four-rail
 ![The cockpit weapons bank after a missile launch](https://infinite8looper.github.io/rook-meridian/previews/launcher-reload.webp?capture=0ec5ae0a579d0582)
 
 To exercise the Pages build locally, run `npm run build`, serve the repository, and use `ROOK_PREVIEW_URL=http://127.0.0.1:8080/dist/ node scripts/browser-smoke.mjs`. The published entry loads the gameplay scripts in one versioned request.
+
+
+## Alborada engine and berth survey
+
+In headless Chrome, both WebGL and forced Canvas flew a Maylark from 655 metres astern of the wreck to the berth deck. The exterior scan gave directions. Pressing O inside copied the two-column register and awarded zero credits. The ship flew out through the breached starboard side under engine power, and a reload restored it 173 metres off the wreck’s centreline with the register still in the notebook. The two flight legs took 11.95 simulated seconds in each renderer. The updated Hollow Dawn world measured 51 km in radius. Both current-game captures came from build `b76b24b29f50f593`.

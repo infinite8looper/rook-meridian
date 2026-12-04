@@ -75,6 +75,11 @@ const frontierHorizons={
  'Omicron Theta':[56000,-.89,-.19]
 };
 function placeFrontierHorizon(restore,arrival){
+ if(p.system==='Omicron Alpha'&&p.dawnBurialChart){
+  if(!p.copperHorizon&&(p.mission||restore&&p.loc&&!p.port&&!arrival))return;
+  const body=laneRoutePort('Malta');if(!body)return;
+  p.copperHorizon=1;placeChartedPlanet(body,51000,-.57,.33);return;
+ }
  const profile=frontierHorizons[p.system];if(!profile)return;
  if(!p.frontierHorizons&&(p.mission||restore&&p.loc&&!p.port&&!arrival))return;
  p.frontierHorizons=1;
@@ -140,7 +145,7 @@ function spawnLocal(restore=false,arrival=null){
  // The Navy prisoner handoff takes place aboard the moored dreadnought.
  const battleship=world.find(e=>e.name==='Battleship Platte');
  if(battleship){battleship.carrier=true;battleship.model=36;battleship.scale=74;battleship.r=162;battleship.pos=V.mul(V.unit(battleship.pos),34500)}
- placeTwinWorlds(restore,arrival);placeOuterHorizon(restore,arrival);placeDawnGraveyard(restore,arrival);placeOuterWrecks(restore,arrival);visitFrontier(restore,arrival);spawnWrecks();
+ placeTwinWorlds(restore,arrival);placeOuterHorizon(restore,arrival);placeDawnGraveyard(restore,arrival);placeAlborada();placeOuterWrecks(restore,arrival);visitFrontier(restore,arrival);spawnWrecks();
  if(s.name==='New York'){
   const academy=laneRoutePort('West Point Military Academy'),sunwardGate=laneRoutePort('gate:California');
   if(academy)academy.pos=[-13200,620,-18500];
@@ -932,7 +937,7 @@ function respawn(){if(p.mission?.expeditionState?.innerCheckpoint){retryExpediti
  buildStage(true);save();notify('Rescue complete · 250 cr recovery fee')}
 function toggleCruise(){if(warp||transit||mode!=='flight')return;if(p.cruiseDisabled>0){notify('Cruise offline · '+Math.ceil(p.cruiseDisabled)+' seconds');return}flight.auto=null;flight.engineKill=false;if(flight.cruise||flight.charge){flight.cruise=false;flight.charge=0;notify('Cruise disengaged')}else{flight.charge=1.75;notify('Charging cruise engines')}}
 function findTarget(enemyOnly=false){let contacts=world.filter(e=>sensorVisible(e)&&(enemyOnly?isHostile(e):e.kind!=='rock'));if(!contacts.length){notify('Sensors clear');return}if(enemyOnly){let t=nearest(contacts);focusId=t.id}else{let i=contacts.findIndex(e=>e.id===focusId);focusId=contacts[(i+1)%contacts.length].id}flight.auto=null;notify(target().name,1200)}
-function scanTarget(){const t=target();if(!t){notify('Select a contact first');return}if(scanBorderDevice(t))return;if(readArrestLead(t,'scan'))return;if(scanDisposalCase(t))return;if(t.warrantRole==='lead'&&t.kind==='beacon'&&readWarrantLead(t,'relay'))return;if(strikeScan(t))return;if(t.recoveryLog){readRecoveryLog(t);return}if(t.surveyFix){notify('Fly within 1.2 km of the carrier intersection to acquire the buoy.');return}if(t.surveySite){operateSurvey(t);return}if(t.kind==='beacon'||t.kind==='wreck'){interact(t);return}if(dist(t.pos,flight.pos)>700+t.r){notify('Scan range · 700 m');return}sound('scan');if(hasShipManifest(t)){scanShip(t);return}say(t.kind==='enemy'?'Hostile transponder. Shield strength '+Math.ceil(t.shield||0)+'.':t.kind==='traffic'?'Manifest shows '+U.goods[hash(t.name)%U.goods.length].name+'.':t.kind==='rock'?'Mineral seam detected. Break the rock with your guns and tractor the fragments.':t.name+' · transponder authenticated.','Scanner')}
+function scanTarget(){const t=target();if(!t){notify('Select a contact first');return}if(scanBorderDevice(t))return;if(readArrestLead(t,'scan'))return;if(scanDisposalCase(t))return;if(t.warrantRole==='lead'&&t.kind==='beacon'&&readWarrantLead(t,'relay'))return;if(strikeScan(t))return;if(t.alborada){if(dist(flight.pos,t.pos)<=t.r+700)inspectAlborada(t);else notify('Approach the colony ship to survey it.');return}if(t.recoveryLog){readRecoveryLog(t);return}if(t.surveyFix){notify('Fly within 1.2 km of the carrier intersection to acquire the buoy.');return}if(t.surveySite){operateSurvey(t);return}if(t.kind==='beacon'||t.kind==='wreck'){interact(t);return}if(dist(t.pos,flight.pos)>700+t.r){notify('Scan range · 700 m');return}sound('scan');if(hasShipManifest(t)){scanShip(t);return}say(t.kind==='enemy'?'Hostile transponder. Shield strength '+Math.ceil(t.shield||0)+'.':t.kind==='traffic'?'Manifest shows '+U.goods[hash(t.name)%U.goods.length].name+'.':t.kind==='rock'?'Mineral seam detected. Break the rock with your guns and tractor the fragments.':t.name+' · transponder authenticated.','Scanner')}
 function hail(){const e=target();if(!e||hailBorder(e)||hailArrest(e)||readWarrantLead(e,'hail')||hailStrike(e)||hailCourier(e)||hailBoardEscort(e)||hailRecovery(e))return;if(silentPrison(e)){notify('No response from the prison');return;}const destination=e.kind==='traffic'&&!isHostile(e)&&getE(e.routeDestination);if(destination){const origin=getE(e.routePrevious);say((e.routeWait?'Holding near ':'En route to ')+destination.name+'.'+(origin?' Departed '+origin.name+'.':''),e.name);return}const role=isHostile(e)?(e.faction||localProfile.rival):e.faction||(e.kind==='traffic'?'merchant':'port');say(Voices.line(sys(),role,isHostile(e)?'hostile':'hail',standing(role),Math.floor(simTime/7)),e.name)}
 // Steer the free-flight frame about its own axes. Euler angles are retained
 // for saves, instruments and scripted approaches; they do not limit a turn.

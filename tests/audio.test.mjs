@@ -109,3 +109,14 @@ test('the mine approach uses quiet strings before the combat entrance',()=>{
  notes.length=0;advance(18.5);run("AudioDeck.tick(.05,{mode:'flight',combat:true})");
  assert.ok(notes.some(([voice,,,,length])=>voice==='horn'&&length===.72));
 });
+
+test('the colony wreck plays its sampled quartet until a hostile engages',()=>{
+ const {run,notes,advance}=audio(true);
+ run("AudioDeck.setMusic(true);AudioDeck.setSystem('Omicron Alpha','Border')");
+ for(let i=0;i<760;i++){advance(i*.05);run("AudioDeck.tick(.05,{mode:'flight',colonyWreck:true})")}
+ const voices=new Set(notes.map(([name])=>name));
+ for(const part of ['cello','harp','viola','flute'])assert.ok(voices.has(part),part);
+ assert.ok(!voices.has('horn'));notes.length=0;
+ advance(38.2);run("AudioDeck.tick(.05,{mode:'flight',colonyWreck:true,combat:true})");
+ assert.ok(notes.some(([voice,,,,length])=>voice==='horn'&&length===.72));
+});
