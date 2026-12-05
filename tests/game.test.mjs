@@ -831,6 +831,23 @@ test('Canvas meshes respond continuously to small bank changes and nonuniform sc
  const run=game();run(`let paths=[],current=[];let r=Object.create(SpaceRenderer.prototype);r.cam={eye:[0,0,0],basis:V.basis()};r.lens=[1,1];r.canvas={width:800,height:600};r.ctx={beginPath(){current=[]},moveTo(...p){current.push(p)},lineTo(...p){current.push(p)},closePath(){},fill(){paths.push(current)}};let mesh={p:[-1,-1,0,1,-1,0,0,1,0],n:[0,0,-1,0,0,-1,0,0,-1],c:Array(9).fill(.7),e:[0,0,0]};let object={obj:{m:mesh},pos:[0,0,5],scale:[1,1,1],basis:V.basis(),mode:0};r.drawCanvasMesh(object);let initial=JSON.stringify(paths);paths=[];object.basis=V.basis(0,0,.001);r.drawCanvasMesh(object);let banked=JSON.stringify(paths);paths=[];object.basis=V.basis();object.scale=[2,1,1];r.drawCanvasMesh(object);`);
  assert.notEqual(run('initial'),run('banked'));assert.equal(run('paths[0][0][0]'),240);assert.equal(run('paths[0][1][0]'),560);
 });
+test('Canvas draws both faces and the bore of the planetary landing ring from either side',()=>{
+ const run=game();run(`let paths=[],current=[];let r=Object.create(SpaceRenderer.prototype);r.lens=[1,.625];r.canvas={width:1440,height:900};
+ r.ctx={beginPath(){current=[]},moveTo(...p){current.push(p)},lineTo(...p){current.push(p)},closePath(){},fill(){paths.push(current)}};
+ const ring=Landmarks.landingRing(),object={obj:{m:ring,radius:44},pos:[0,0,0],scale:[1,1,1],basis:V.basis(),mode:9,color:'#ffffff'};
+ const covered=q=>{const c=r.cam.basis.map(axis=>V.dot(V.sub(q,r.cam.eye),axis)),x=720+720*c[0]/c[2],y=450-720*c[1]/c[2];
+  return paths.some(path=>{let sign=0;return path.every((a,i)=>{const b=path[(i+1)%path.length],side=(b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0]);if(Math.abs(side)<1e-9)return true;if(!sign)sign=Math.sign(side);return Math.sign(side)===sign})})};
+ const view=eye=>{paths=[];r.cam=lookAt(eye,[0,0,0]);r.drawCanvasMesh(object)};
+ let annulus=[],bore=[];
+ for(const side of [-1,1]){
+  view([0,0,250*side]);let seen=0;
+  for(let k=0;k<48;k++){const a=(k+.5)*2*Math.PI/48;if(covered([Math.cos(a)*32,Math.sin(a)*32,6*side]))seen++}
+  annulus.push(seen);
+  // Look through the opening at the far wall of the bore, between two clamps.
+  const a=3.5*2*Math.PI/48,u=[Math.cos(a),Math.sin(a),0];view(V.add(V.mul(u,-150),[0,0,200*side]));bore.push(covered(V.mul(u,30)));
+ }`);
+ assert.equal(run('annulus.join()'),'48,48');assert.equal(run('bore.join()'),'true,true');
+});
 test('Canvas mesh triangles crossing the near plane clip to finite polygons',()=>{
  const run=game();run(`let vertices=[],fills=0;let r=Object.create(SpaceRenderer.prototype);r.cam={eye:[0,0,0],basis:V.basis()};r.lens=[1,1];r.canvas={width:800,height:600};r.ctx={beginPath(){},moveTo(...p){vertices.push(p)},lineTo(...p){vertices.push(p)},closePath(){},fill(){fills++}};let mesh={p:[-.1,-.1,.5,.1,-.1,.5,0,.1,-.3],n:[0,0,-1,0,0,-1,0,0,-1],c:Array(9).fill(.7),e:[0,0,0]};r.drawCanvasMesh({obj:{m:mesh},pos:[0,0,0],scale:[1,1,1],basis:V.basis(),mode:0});`);
  assert.equal(run('fills'),1);assert.equal(run('vertices.length'),4);assert.equal(run('vertices.flat().every(Number.isFinite)'),true);

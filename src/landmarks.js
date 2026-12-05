@@ -1453,11 +1453,14 @@
     const m=mesh(),point=(a,r,z)=>[Math.cos(a)*r,Math.sin(a)*r,z];
     for(let k=0;k<48;k++){
       const a=k*TAU/48,b=(k+1)*TAU/48;
+      // Wind every plate away from the middle of the band's cross-section. The
+      // Canvas renderer culls by these normals; WebGL draws both sides.
+      const core=point((a+b)/2,32,0);
       for(const z of [-6,6]){
-        quad(m,point(a,30,z),point(b,30,z),point(b,34,z),point(a,34,z),k%3===0?titanium:steel);
-        quad(m,point(a,29.8,z*1.02),point(b,29.8,z*1.02),point(b,30.2,z*1.02),point(a,30.2,z*1.02),'#a5d7ca',.65);
+        quad(m,point(a,30,z),point(b,30,z),point(b,34,z),point(a,34,z),k%3===0?titanium:steel,0,core);
+        quad(m,point(a,29.8,z*1.02),point(b,29.8,z*1.02),point(b,30.2,z*1.02),point(a,30.2,z*1.02),'#a5d7ca',.65,core);
       }
-      for(const r of [30,34])quad(m,point(a,r,-6),point(b,r,-6),point(b,r,6),point(a,r,6),r===30?charcoal:steel);
+      for(const r of [30,34])quad(m,point(a,r,-6),point(b,r,-6),point(b,r,6),point(a,r,6),r===30?charcoal:steel,0,core);
       if(k%6===0){
         for(const z of [-5,5])tube(m,point(a,33,z),point(a,43,z),2.4,1.7,titanium,6);
         tube(m,point(a,42,-5),point(a,42,5),1.6,1.6,charcoal,6);
