@@ -1233,6 +1233,14 @@ Shelf packets run between Glass Hollow and both folds. Join one in formation, sc
 
 ![A Shelf packet and its cargo manifest from the cockpit](https://infinite8looper.github.io/rook-meridian/previews/glass-hollow-packet.webp?capture=48884518d877d76f)
 
+### The loss of Haven Seven
+
+In free flight or after the Hearth reunion, fly about 17.5 km east-northeast from Glass Gate Station in Veil-17. Thirteen pieces of the station are still there, from the customs watch and passenger quarters to the water plant and the freight lift. Approach a piece and use **O** to read its section plates. Rook’s notebook keeps the fix, his recollection and a model you can turn to inspect the exposed decks.
+
+| The receiving hall | Lift crew quarters |
+| --- | --- |
+| ![The broken decks of the Haven Seven receiving hall seen from the pilot’s cockpit](https://infinite8looper.github.io/rook-meridian/previews/haven-seven-receiving-hall.webp) | ![The crew quarters exposed through the missing walls of Haven Seven](https://infinite8looper.github.io/rook-meridian/previews/haven-seven-lift-quarters.webp) |
+
 ### Inside the Alborada
 
 The Castaways’ colony ship lies in a field of stripped heat exchangers and buckled hull plates in Hollow Dawn. Approach the *Alborada* from astern. The open drive bell leads to three rows of sleeping berths. Scan from inside to copy the register into Rook’s notebook. A breach on the starboard side gives a shorter way out. Back at port, the bartender has a story about the names on those plates.

@@ -32,6 +32,12 @@ For the original player requests, concrete implementation approaches and visual 
 - [ ] Restore the original depot scout and launch wings, seven-second replacement fighter and surviving fighters’ individual post-blast hit conditions. Fly both a platform-first and a fighter-first approach, with accessible damage and surviving wingmates.
 - [x] Give each Foundry platform four working turrets on upper and keel power trunks. Inspect the cockpit view in both renderers and verify all four scan and notebook mounts. The four-gun flight returned to Foundry with 24 hull after one loss.
 
+## Haven Seven, Hearth and the scene detail pass
+
+- [x] Place all thirteen Haven Seven station remnants on the post-story chart. Give the passenger rooms, freight lift, concourses, tanks, shutters and radiator distinct fitted geometry and a survey entry.
+- [ ] Stage the complete 68.5-second Haven exterior and the separate Hearth arrival from the opening reference. Populate the station at its real scale. Animate the departures, reveal, separate structural failures and rescue launch. Stage the broadcast, trolley, witnesses and medical exchange before the arrivals bar.
+- [ ] Review each remaining setting against its own illustrated reference at the real gameplay camera positions. Compare room function, silhouettes, foreground fittings, middle-distance work areas, occupied backgrounds, materials, believable footing and object clearances. Review moving people and machinery at normal speed in both renderers. Keep human performances flagged for Jeremy.
+
 ## Slate receiving deck · visual rework still open
 
 - [ ] Jeremy reviewed the latest custody transfer and said it “still looks (really) bad”. Rework the human models, their textures, the scene objects and the parked ship together. Use the Hovis and cutscene art as the fidelity target. Compare faces, hands and garment construction on the moving people, then inspect the pod, trolley, deck fittings and ship at the same camera distance. Review the entire shot in motion, including the fallback renderer, before calling this done.

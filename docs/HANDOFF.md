@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 5 · Haven Seven survey and opening reference
+
+Free flight and the post-story Veil-17 chart now contain thirteen structural remains distinct from the two armed shipwrecks. Fly about 17.5 km east-northeast of Glass Gate Station, select a section and press O. Each cockpit survey adds its own model and Rook’s memory to the notebook. The surviving geometry includes torn passenger decks, a freight car caught under its track, shutter cranks, folded radiator headers and a four-tank manifold. The hull sweep, weapon rays and notebook use those same solids. Legacy flights keep their surrounding space until they return.
+
+Compare the current WebGL and Canvas cockpit frames in `/private/tmp/rook-haven-finished-gl` and `/private/tmp/rook-haven-finished-canvas`. The first passes showed a plain drum, overly dark rooms and six pieces with missing underside panels. The revised cut edges, fitted rooms and inspection lamp are in the game. All thirteen pieces passed the 26-view surface audit. Mapped panels now retain their texture through the local nebular haze in Canvas. Both sector tests and the new rendering regression passed. The previous full suite passed 943/943. The next full run is in `/private/tmp/rook-haven-crew-suite.log`.
+
+The opening evidence and outstanding production work are in [the campaign ledger](CAMPAIGN-REBUILD.md#haven-seven-and-the-hearth-arrival). The local opening extract is `/private/tmp/rook-haven-original-opening.mp4` and the five-second frame sheet is `/private/tmp/rook-haven-opening-shots.jpg`. The rescue occurs before the player chooses the bar. The four Slate performances still need Jeremy’s review. Continue the scene-by-scene modeling pass after compaction.
+
 ## December 5 · Crew anatomy, booster mounting and field shelter
 
 The Slate medic and both escorts wear sleeves and trousers shaped from the CC0 MakeHuman body. Source hashes, the reproducible sampler and the performance review table are in [the human animation research](HUMAN-ANIMATION-RESEARCH.md). Both shoes and knees, all fingers, the valve, eye and neck controls remain under the existing thirteen pose regressions. The new check measures the posterior calf and the mirrored leg profiles. Footage is in `/private/tmp/rook-mpfb-final-canvas` and `/private/tmp/rook-mpfb-final-webgl`. Review both full-length movies and the six-second close-ups. Jeremy signs off separately on the medic’s walk, both guards and the valve check.

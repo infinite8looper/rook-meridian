@@ -1531,6 +1531,22 @@ test('Canvas keeps the visible curved plate when its first lighting normal cross
  assert.equal(run('visible'),1);assert.equal(run('reverse'),0);
  assert.ok(run('planes===canvasFacingNormals(m)&&m.n[2]===.7'));
 });
+test('Canvas keeps nearby panel textures visible in nebulae and applies the local fog over them',()=>{
+ const run=game();
+ const result=run(`(()=>{
+  const r=Object.create(SpaceRenderer.prototype),layers=[],pattern={setTransform(){}};
+  r.cam=lookAt([0,0,-5],[0,0,0]);r.lens=[1,1];r.canvas={width:800,height:600};
+  r.ctx={beginPath(){},moveTo(){},lineTo(){},closePath(){},fill(){layers.push(this.fillStyle)}};
+  r.canvasMappedMaterial=()=>({image:{width:16,height:16},pattern,samples:new Uint8Array(64*64*4).fill(160)});
+  const m={p:[-1,-1,0,0,1,0,1,-1,0],n:[0,0,-1,0,0,-1,0,0,-1],c:Array(9).fill(.7),e:[0,0,0],uv:[0,0,.5,1,1,0],surfaceAtlas:'panel'};
+  const obj={obj:{m,radius:1.5},pos:[0,0,0],scale:[1,1,1],basis:V.basis(),mode:0};
+  r.fog={color:'#7766aa',density:.06};r.drawCanvasMesh(obj);
+  const patternAt=layers.indexOf(pattern),haze=layers.at(-1);
+  layers.length=0;r.fog=null;r.drawCanvasMesh(obj);
+  return {mapped:patternAt>=0,haze,clear:layers.includes(pattern)&&!String(layers.at(-1)).startsWith('rgba(119,102,170,')};
+ })()`);
+ assert.equal(result.mapped,true);assert.match(result.haze,/^rgba\(119,102,170,/);assert.equal(result.clear,true);
+});
 test('Canvas draws both faces and the bore of the planetary landing ring from either side',()=>{
  const run=game();run(`let paths=[],current=[];let r=Object.create(SpaceRenderer.prototype);r.lens=[1,.625];r.canvas={width:1440,height:900};
  r.ctx={beginPath(){current=[]},moveTo(...p){current.push(p)},lineTo(...p){current.push(p)},closePath(){},fill(){paths.push(current)}};
@@ -11971,6 +11987,38 @@ test('forward guns use their ammunition flight time and wreck prototypes keep th
  assert.equal(prototypes[3].damage,1173.599976*.15);assert.equal(prototypes[11].energy,146.699997*.1);
  assert.ok(prototypes[2].damage===prototypes[14].damage&&prototypes[2].energy>prototypes[14].energy);
  assert.equal(run("U.guns[159].registry"),'Nomad Energy Blaster');
+});
+
+test('Haven Seven leaves thirteen separately scannable structural remains on the Veil-17 chart',()=>{
+ const run=game();
+ const result=run(`(()=>{
+  p=newPilot('free');p.system='Sigma-17';p.port='Atka Research Station';spawnLocal();enterFlight();
+  const field=world.filter(e=>e.havenSection),known=[],underBound=[],solid=[];
+  for(const e of field){
+   const mesh=havenMesh(e),row=havenSection(e),axes=V.basis(e.yaw,e.pitch,e.roll);
+   const vertex=mesh.p.slice(0,3),a=mesh.p.slice(3,6),b=mesh.p.slice(6,9);
+   const centre=V.mul(V.add(vertex,V.add(a,b)),1/3);
+   const normal=V.unit(V.cross(V.sub(a,vertex),V.sub(b,vertex)));
+   const aim=mountToWorld(centre,e.pos,axes,1),worldNormal=worldWeaponAxis(normal,axes);
+   const from=V.add(aim,V.mul(worldNormal,120)),hit=weaponRayContact(from,V.mul(worldNormal,-1),e,122);
+   solid.push(!!hit&&hit.distance<=120.001);
+   let far=0;for(let j=0;j<mesh.p.length;j+=3)far=Math.max(far,Math.hypot(mesh.p[j],mesh.p[j+1],mesh.p[j+2]));
+   underBound.push(far<=e.r);
+   flight.pos=V.add(e.pos,[0,0,310]);focusId=e.id;scanTarget();
+   const entry=p.notebook[JSON.stringify(['wreck',[p.system,e.name]])];
+   known.push(dist(e.pos,nativeWreckPoint(p.system,row[2]))<.0001&&entry?.havenSection===e.havenSection&&
+    notebookNote(entry)===row[3]&&notebookModel(entry,renderer).mesh===mesh&&!!p.localDiscoveries[locationKey(e)]);
+  }
+  const distinct=new Set(field.map(e=>havenMesh(e))).size;
+  p=JSON.parse(JSON.stringify(p));spawnLocal(true);
+  const restored=world.filter(e=>e.havenSection).length;
+  delete p.havenSurvey;p.port=null;p.loc={pos:[0,0,0]};spawnLocal(true);
+  const oldFlight=world.some(e=>e.havenSection);spawnLocal(false);
+  return {count:field.length,distinct,known,underBound,solid,restored,oldFlight,afterReturn:world.filter(e=>e.havenSection).length};
+ })()`);
+ assert.equal(result.count,13);assert.equal(result.distinct,13);
+ for(const key of ['known','underBound','solid'])assert.ok(result[key].every(Boolean),key+' '+JSON.stringify(result[key]));
+ assert.equal(result.restored,13);assert.equal(result.oldFlight,false);assert.equal(result.afterReturn,13);
 });
 
 test('the two Veil-17 wrecks keep their chart fixes, five freighter turrets, twenty flasks and the blue prototype pair',()=>{

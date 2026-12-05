@@ -329,6 +329,21 @@ function documentationPreview(scene,pointShip){
   flight.throttle=0;flight.vel=[0,0,0];focusId=body.id;updateEnvironment(0);
   return frame;
  }
+ if(scene.haven){
+  p.port=null;spawnLocal();enterFlight();
+  const piece=world.find(e=>e.havenSection===scene.haven);
+  if(!piece)throw Error('Haven Seven section missing from the chart');
+  const axes=V.basis(piece.yaw,piece.pitch,piece.roll),close=scene.haven===4;
+  flight.pos=mountToWorld(close?[6,6,40]:[-23,22,106],piece.pos,axes,1);
+  const aim=mountToWorld(close?[1,1.8,2]:[1,3,0],piece.pos,axes,1);
+  pointShip(V.unit(V.sub(aim,flight.pos)));flight.throttle=0;flight.vel=[0,0,0];
+  // Bank the pilot along the broken decks, as when matching a hull for inspection.
+  flight.roll=Math.atan2(-V.dot(axes[1],flight.direction[0]),V.dot(axes[1],flight.direction[1]));
+  flight.direction=V.basis(flight.yaw,flight.pitch,flight.roll);
+  focusId=piece.id;updateEnvironment(0);updateDiscoveries();scanTarget();
+  if(!Object.values(p.notebook||{}).some(e=>e.havenSection===scene.haven))throw Error('Section survey was not logged');
+  return frame;
+ }
  if(scene.alborada){
   p.port=null;spawnLocal();enterFlight();
   const wreck=world.find(e=>e.alborada),axes=V.basis(wreck.yaw,wreck.pitch,wreck.roll);

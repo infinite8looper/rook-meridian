@@ -885,7 +885,7 @@ class SpaceRenderer{
   material={image,samples:g.getImageData(0,0,64,64).data,pattern:this.ctx.createPattern(image,'no-repeat')};
   this.mappedMaterials.set(image,material);return material;
  }
- paintCanvasMaterial(ctx,material,xy,uv,at,brightness){
+ paintCanvasMaterial(ctx,material,xy,uv,at,brightness,haze){
   const {image,pattern}=material;
   const u0=uv[at]*image.width,v0=uv[at+1]*image.height;
   const u1=uv[at+2]*image.width-u0,v1=uv[at+3]*image.height-v0;
@@ -896,6 +896,7 @@ class SpaceRenderer{
   pattern.setTransform({a,b,c,d,e:xy[0]-a*u0-c*v0,f:xy[1]-b*u0-d*v0});
   ctx.fillStyle=pattern;ctx.fill();
   if(brightness<.98){ctx.fillStyle='rgba(0,0,0,'+(1-brightness)+')';ctx.fill()}
+  if(haze){ctx.fillStyle=haze;ctx.fill()}
  }
  drawCanvasMesh(o,body=null){
   const {obj,pos,scale,basis}=o,m=obj.m,ctx=this.ctx,w=this.canvas.width,h=this.canvas.height,near=.21;
@@ -916,6 +917,7 @@ class SpaceRenderer{
    if(disc>0){const half=Math.sqrt(disc);fogDistance-=Math.max(0,Math.min(fogDistance,along+half)-Math.max(0,along-half))}
   }
   const visibility=fog?Math.exp(-this.fog.density*.65*fogDistance):1;
+  const haze=fog&&visibility<.995?'rgba('+fog.map(v=>Math.round(v*255)).join(',')+','+(1-visibility)+')':null;
   // A distant hull can project thousands of triangles onto a handful of
   // pixels. Rasterize the same faces into a small tile and reuse it while
   // the camera-space hull, its lighting and its fog stay subpixel-stable.
@@ -1002,17 +1004,17 @@ class SpaceRenderer{
    if(fog){red=fog[0]+(red-fog[0])*visibility;green=fog[1]+(green-fog[1])*visibility;blue=fog[2]+(blue-fog[2])*visibility}
    red=Math.round(red*255);green=Math.round(green*255);blue=Math.round(blue*255);
    first[total]=at;size[total]=points;depths[total]=depth;shade[total]=brightness;part[total]=slot;
-   textureAt[total]=mapped&&!fog&&points===3&&clear&&(maxX-minX)*(maxY-minY)>45?uvAt:-1;
+   textureAt[total]=mapped&&visibility>.04&&points===3&&clear&&(maxX-minX)*(maxY-minY)>45?uvAt:-1;
    // A packed colour is only usable for whole channel values; anything else keeps the text form.
    if(ring||!(red>=0&&red<=255&&green>=0&&green<=255&&blue>=0&&blue<=255)){ink[total]=-1;styles[total]=ring?'rgba('+red+','+green+','+blue+','+(.12+.42*c[i])+')':'rgb('+red+','+green+','+blue+')'}
    else ink[total]=red<<16|green<<8|blue;
    if(!(depth>0))positive=false;
    at+=2*points;total++;
   }
-  if(joined){body.total=total;body.at=at;body.positive=positive;body.parts.push({material,uv:m.uv});return false}
+  if(joined){body.total=total;body.at=at;body.positive=positive;body.parts.push({material,uv:m.uv,haze});return false}
   const paint=tile?tile.getContext('2d',{willReadFrequently:true}):ctx;
   if(tile)paint.translate(-left,-top);
-  this.paintCanvasFaces(paint,total,sortCanvasFaces(total,positive),[{material,uv:m.uv}],null);
+  this.paintCanvasFaces(paint,total,sortCanvasFaces(total,positive),[{material,uv:m.uv,haze}],null);
   if(tile){
    picture.image=tile.transferToImageBitmap?.()||tile;
    // Two fittings of one body can share a mesh and so a picture slot: a
@@ -1032,7 +1034,7 @@ class SpaceRenderer{
    if(colour<0){paint.fillStyle=styles[t];inked=-1}
    else if(colour!==inked){paint.fillStyle=canvasInk(colour);inked=colour}
    paint.beginPath();paint.moveTo(xy[from],xy[from+1]);for(let j=from+2;j<to;j+=2)paint.lineTo(xy[j],xy[j+1]);paint.closePath();paint.fill();
-   if(textureAt[t]>=0){const mesh=parts[part[t]];this.paintCanvasMaterial(paint,mesh.material,[xy[from],xy[from+1],xy[from+2],xy[from+3],xy[from+4],xy[from+5]],mesh.uv,textureAt[t],shade[t]);inked=-1}
+   if(textureAt[t]>=0){const mesh=parts[part[t]];this.paintCanvasMaterial(paint,mesh.material,[xy[from],xy[from+1],xy[from+2],xy[from+3],xy[from+4],xy[from+5]],mesh.uv,textureAt[t],shade[t],mesh.haze);inked=-1}
   }
  }
  // The hull, fittings and turrets of one body overlap in depth, so no order of
