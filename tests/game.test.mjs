@@ -1385,7 +1385,21 @@ test('all 31 surveyed hulls carry their nanobot and battery limits and both cani
 });
 
 test('legacy shield recharge continues under fire until collapse and subsequent hull hits do not restart recovery',()=>{const run=game();run(`delete p.shipyardFittings;world=[];p.hull=100;p.shield=50;takeHit(1);let damaged=p.shield;updateShieldRecovery(1)`);assert.ok(run('p.shield>damaged'));run(`p.shield=1;takeHit(2);updateShieldRecovery(3);takeHit(1)`);assert.equal(run('p.shield'),0);assert.equal(run('p.shieldRecovery'),7);run('updateShieldRecovery(7)');assert.equal(run('p.shield'),0);run('updateShieldRecovery(1)');assert.ok(run('p.shield')>0);});
-test('shield battery bypasses collapse recovery without wasting stock at full capacity',()=>{const run=game();run(`p.shield=0;p.shieldRecovery=10;p.bats=2;useSupply('bat')`);assert.equal(run('p.shieldRecovery'),0);assert.equal(run('p.bats'),1);assert.ok(run('p.shield')>0);run(`p.shield=maxShield();useSupply('bat')`);assert.equal(run('p.bats'),1);});
+test('shield batteries refill the missing field, pay per canister and preserve reserves at full capacity',()=>{
+ const run=game();run(`p.shield=0;p.shieldRecovery=10;p.bats=3;useSupply('bat');const restored=p.shield;useSupply('bat')`);
+ assert.equal(run('p.shieldRecovery'),0);assert.equal(run('p.bats'),1);assert.equal(run('restored'),90);
+ run(`p.shield=0;p.shieldCharge=20;p.bats=1;useSupply('bat')`);
+ assert.equal(run('p.shield'),65);assert.equal(run('p.bats'),0);assert.equal(run('p.shieldCharge'),undefined);
+});
+test('nanobots restore 600 original hull points each on a light and an armoured heavy fighter',()=>{
+ const run=game();run(`p.ship=0;p.hull=0;p.bots=3;useSupply('bot');const starter=[p.bots,p.hull];
+  p.ship=26;p.up.armor=1;p.hull=0;p.bots=2;useSupply('bot');const partial=p.hull;
+  p.hull=maxHull()-600*ship().hull/ship().retailHull;p.bots=2;useSupply('bot');`);
+ assert.deepEqual([...run('starter')],[1,100]);assert.equal(run('ship().retailHull'),12600);
+ assert.ok(Math.abs(run('partial')-2*600*416/12600)<1e-6);
+ assert.equal(run('p.bots'),1);assert.equal(run('p.hull'),run('maxHull()'));
+});
+
 test('legacy shield recovery survives flight reconstruction and is frame-rate independent',()=>{for(const hz of [30,60,144]){const run=game();run(`delete p.shipyardFittings;p.shield=0;p.shieldRecovery=2;flight=newFlight();for(let i=0;i<${hz*3};i++)updateShieldRecovery(1/${hz})`);assert.ok(Math.abs(run('p.shield-maxShield()*hardwareSpec("shield").regen'))<1e-8);assert.equal(run('p.shieldRecovery'),0);}});
 
 test('disruptor impact cancels cruise and charging and prevents restart until lockout expires',()=>{const run=game();run(`world=[];flight.cruise=true;flight.charge=1;let shot={age:0,ttl:4,damage:1,disrupt:true,weaponKind:'explosive'};applyProjectileImpact(shot,{player:true,point:flight.pos});toggleCruise()`);assert.equal(run('flight.cruise'),false);assert.equal(run('flight.charge'),0);assert.equal(run('p.cruiseDisabled'),5);run(`flight=newFlight();toggleCruise()`);assert.equal(run('flight.charge'),0);run(`for(let i=0;i<601;i++)updateFlight(1/120);toggleCruise()`);assert.equal(run('p.cruiseDisabled'),0);assert.ok(run('flight.charge')>0);});
@@ -10076,7 +10090,7 @@ test('a retail generator draws power while offline and restores protection at th
  run('flight.energy=100;updateShieldRecovery(1);p.bats=1;useSupply("bat")');
  assert.equal(run('p.bats'),0);assert.equal(run('p.shieldRecovery'),0);
  assert.equal(run('p.shieldCharge'),undefined);
- assert.ok(Math.abs(run('p.shield')-(1.995+90*.65))<1e-7);
+ assert.ok(Math.abs(run('p.shield')-(1.995+45))<1e-7);
 });
 
 test('ordnance counters keep cartridges with their own feeds across purchases, refits and saves',()=>{
