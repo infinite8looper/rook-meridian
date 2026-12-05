@@ -1,7 +1,7 @@
 'use strict';
 const U=Universe, homeSys='New York', $=s=>document.querySelector(s), ui=$('#ui'), backdrop=$('#backdrop');
 let systems=U.systems.slice(),imported=null,renderer=null,mode='home',page='',fromPage='',p=null,world=[],bolts=[],debris=[],worldClock=0,simTime=0,entityId=0,stageTime=0,spawnClock=0,saveTime=0,ringTime=0;
-let flight,focusId=null,objectiveId=null,routeEnd=null,radio=null,cinema=null,sceneDone=null,sceneTimer=0,lastSources=[],mapChoice=null,navChoice=null,menuParent='home',lastPortTab='concourse',pauseFrom='flight',shake=0,flash=0,warp=null;
+let flight,focusId=null,objectiveId=null,routeEnd=null,radio=null,cinema=null,sceneDone=null,sceneTimer=0,lastSources=[],mapChoice=null,navChoice=null,menuParent='home',lastPortTab='concourse',pauseFrom='flight',shake=0,flash=0,flashHull=false,warp=null;
 const keys=new Set(),stick={x:0,y:0,strafe:0,lift:0,throttle:0,active:false,fire:false,boost:false},mouse={x:0,y:0,fire:false,firePressed:false,inside:false,steer:false}, prefsKey='sirius.prefs.3',slotKey=s=>'sirius.pilot.3.'+s;
 function readStore(key,def){try{return JSON.parse(localStorage.getItem(key))??def}catch{return def}}
 const prefs=Object.assign({volume:.6,music:true,voice:true,voiceFallback:false,quality:1,assist:true,invert:false,sens:1,difficulty:'Pilot',pilotView:'cockpit'},readStore(prefsKey,{}));
@@ -873,6 +873,15 @@ function useSupply(k){if(k==='bot'||k==='bat'){let hull=k==='bot',stat=hull?'hul
  }
  save();
 }
+// A hit lights the rim of the view for about a third of a second: shield blue
+// while the shield holds, amber once the hull is struck. The middle of the
+// view, where the pilot aims, stays clear even under sustained fire.
+const hitFlashPeak=.28;
+function hitFlashWash(w,h,level=flash,hull=flashHull){
+ if(!(level>0))return null;
+ const rgb=hull?'255,138,84':'73,152,243',strength=Math.min(hitFlashPeak,level);
+ return {inner:Math.min(w,h)*.36,outer:Math.hypot(w,h)*.52,stops:[[0,'rgba('+rgb+',0)'],[.55,'rgba('+rgb+','+(strength*.35).toFixed(3)+')'],[1,'rgba('+rgb+','+strength.toFixed(3)+')']]};
+}
 function takeHit(n,kind,shieldPower=n,contact=null){
  if(mode!=='flight'||warp||collectorCameraShot(p?.mission?.outlaw)==='final')return;
  if((p.mission?.expeditionState?.prisonEscape&&expeditionState().phase==='sacrifice'||p.mission?.expeditionState?.prisonReturn&&expeditionState().phase==='reveal')&&rescueCameraActive())return;
@@ -887,7 +896,7 @@ function takeHit(n,kind,shieldPower=n,contact=null){
  if(was>p.shield||hullDamage>0)flight.projectorHitAt=simTime;
  if(hullDamage>0)p.projectorIntegrity=Math.max(0,projectorIntegrity()-1.3*hullDamage/maxHull());
  p.hull=Math.max(0,p.hull-hullDamage);
- shake=Math.max(shake,.35);flash=Math.min(.4,flash+.12);sound(was>0?'shield':'hit');
+ shake=Math.max(shake,.35);flash=Math.min(hitFlashPeak,flash+.1);flashHull=hullDamage>0;sound(was>0?'shield':'hit');
  if(p.hull===0){flight.auto=null;mode='dead';deathPage()}
 }
 function hurt(e,damage,shieldDamage,kind,playerCredit=true){
@@ -986,7 +995,7 @@ function steerPilot(f,yaw,pitch,bank,dt){
 function updateFlight(dt){
  const firePressed=mouse.firePressed;mouse.firePressed=false;
  if(jumpArrival){jumpArrival.age+=dt;if(jumpArrival.age>=1)jumpArrival=null;}
- updatePerishables(dt);p.cruiseDisabled=Math.max(0,(p.cruiseDisabled||0)-dt);simTime+=dt;beamShots=beamShots.filter(b=>simTime-b.born<b.life);worldClock+=dt;for(let v of eventsFX)v.age+=dt;eventsFX=eventsFX.filter(f=>f.age<f.ttl);stageTime+=dt;updateContract(dt);updateWarrant(dt);updateDisposal(dt);updateArrest(dt);updateBorder(dt);updateFieldSurvey(dt);updateBounty(dt);updateStrike(dt);updateRecovery(dt);monitorBoardEscort(dt);updateCourier(dt);spawnClock-=dt;updateRadio(dt);shake=Math.max(0,shake-dt*.65);flash=Math.max(0,flash-dt*.44);
+ updatePerishables(dt);p.cruiseDisabled=Math.max(0,(p.cruiseDisabled||0)-dt);simTime+=dt;beamShots=beamShots.filter(b=>simTime-b.born<b.life);worldClock+=dt;for(let v of eventsFX)v.age+=dt;eventsFX=eventsFX.filter(f=>f.age<f.ttl);stageTime+=dt;updateContract(dt);updateWarrant(dt);updateDisposal(dt);updateArrest(dt);updateBorder(dt);updateFieldSurvey(dt);updateBounty(dt);updateStrike(dt);updateRecovery(dt);monitorBoardEscort(dt);updateCourier(dt);spawnClock-=dt;updateRadio(dt);shake=Math.max(0,shake-dt*.65);flash=Math.max(0,flash-dt*.9);
  updateDepartureInvitation(dt);
  const sphere=p.mission?.expeditionState;
  if(sphere?.innerFlight&&['coupling','stream'].includes(sphere.phase)){updateLocalWorld(dt);return}

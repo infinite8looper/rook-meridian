@@ -159,16 +159,31 @@ function fireBeam(origin,axis,spec,mount,right=flight.direction[0]){let hit=null
  if(hit?.kind==='traffic'&&!hitSurveyDrive(hit,spec.damage,axis,false,true))hurt(hit,hitNpcFitting(hit,fitting,spec.damage,end,true),spec.shieldDamage,spec.kind);
 }
 function tractorEffect(e){beamShots.push({from:flight.pos.slice(),to:e.pos.slice(),born:simTime,life:1.4,color:e.artifact?'#e2a2ff':'#66f4e1',width:.65,tractor:true});}
+// From the pilot's seat the wing muzzles sit beside and behind the eye. A beam
+// drawn from there fills the side windows with a band several metres wide, so
+// it is picked up a short way ahead, where it enters the windshield, widens to
+// full strength over the next few metres, and its muzzle glow is left out.
+// Exterior cameras are far enough away to show it all.
+const seatedBeamReach=9,seatedBeamLead=8,seatedBeamTaper=12,seatedBeamSteps=5;
+function seatedBeamStart(r,from,to){
+ const eye=r?.cam?.eye;if(!eye||dist(eye,from)>=seatedBeamReach)return null;
+ const span=dist(from,to);if(span<1e-6)return null;
+ return V.mix(from,to,Math.min(.6,seatedBeamLead/span));
+}
 function renderBeams(r){
  // Longer, depth-tested tracers make projectile weapons readable in motion.
  for(const b of bolts){const speed=V.len(b.vel),length=Math.min(speed*b.age,b.track?20:Math.max(25,speed*.055));if(length>0)r.beam(V.sub(b.pos,V.mul(V.unit(b.vel),length)),b.pos,b.col,b.track?.4:.22);}
- for(const b of beamShots){const age=simTime-b.born;if(age>=b.life)continue;const from=b.tractor?forwardPoint(3):b.from,fade=Math.min(1,(b.life-age)*8);if(b.split){
+ for(const b of beamShots){const age=simTime-b.born;if(age>=b.life)continue;const fade=Math.min(1,(b.life-age)*8),seat=b.tractor?null:seatedBeamStart(r,b.from,b.to),from=b.tractor?forwardPoint(3):seat||b.from;if(b.split){
    const delta=V.sub(b.to,from),distance=V.len(delta),bend=V.add(from,V.mul(delta,Math.min(.36,34/Math.max(1,distance))));
    for(const side of [-1,1]){
     const tip=V.add(from,V.mul(b.split,side*.162)),arc=V.add(bend,V.mul(b.split,side*Math.min(2.2,distance*.03)));
     r.beam(tip,arc,b.color,b.width*fade);r.beam(arc,b.to,b.color,b.width*fade);
    }
+  }else if(seat){
+   const span=dist(seat,b.to),grow=Math.min(seatedBeamTaper,span*.5)/span;
+   for(let i=0;i<seatedBeamSteps;i++)r.beam(V.mix(seat,b.to,grow*i/seatedBeamSteps),V.mix(seat,b.to,grow*(i+1)/seatedBeamSteps),b.color,b.width*fade*(i+1)/(seatedBeamSteps+1));
+   r.beam(V.mix(seat,b.to,grow),b.to,b.color,b.width*fade);
   }else r.beam(from,b.to,b.color,b.width*fade);
-  if(b.tractor){for(let i=0;i<7;i++){const t=(age*1.7+i/7)%1;r.glow(V.mix(b.to,from,t),b.color,1.5+2*t)}r.glow(b.to,b.color,4*fade)}else{r.glow(from,b.color,2.5*fade);r.glow(b.to,b.color,2*fade)}
+  if(b.tractor){for(let i=0;i<7;i++){const t=(age*1.7+i/7)%1;r.glow(V.mix(b.to,from,t),b.color,1.5+2*t)}r.glow(b.to,b.color,4*fade)}else{if(!seat)r.glow(from,b.color,2.5*fade);r.glow(b.to,b.color,2*fade)}
  }
 }

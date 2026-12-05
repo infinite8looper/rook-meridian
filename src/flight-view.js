@@ -480,7 +480,7 @@ function drawEdgeContactLabels(contacts,width,label,visible){
 }
 function drawFlightFlash(w,h){
  const g=pen,cx=w/2,cy=h/2;g.save();
- if(flash>0){g.fillStyle='rgba(73,152,243,'+flash+')';g.fillRect(0,0,w,h)}if(warp){const t=warp.age/warp.dur,rad=Math.max(w,h),grad=g.createRadialGradient(cx,cy,0,cx,cy,rad*.7);grad.addColorStop(0,'rgba(180,238,255,'+Math.sin(Math.PI*t)**2+')');grad.addColorStop(1,'rgba(43,91,169,.18)');g.fillStyle=grad;g.fillRect(0,0,w,h);g.strokeStyle='#cceeffa8';for(let i=0;i<65;i++){let a=i*2.3999,r=rad*((i*.071+t*1.7)%1);g.beginPath();g.moveTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);g.lineTo(cx+Math.cos(a)*(r+60),cy+Math.sin(a)*(r+60));g.stroke()}}
+ const wash=hitFlashWash(w,h);if(wash){const rim=g.createRadialGradient(cx,cy,wash.inner,cx,cy,wash.outer);for(const [at,colour] of wash.stops)rim.addColorStop(at,colour);g.fillStyle=rim;g.fillRect(0,0,w,h)}if(warp){const t=warp.age/warp.dur,rad=Math.max(w,h),grad=g.createRadialGradient(cx,cy,0,cx,cy,rad*.7);grad.addColorStop(0,'rgba(180,238,255,'+Math.sin(Math.PI*t)**2+')');grad.addColorStop(1,'rgba(43,91,169,.18)');g.fillStyle=grad;g.fillRect(0,0,w,h);g.strokeStyle='#cceeffa8';for(let i=0;i<65;i++){let a=i*2.3999,r=rad*((i*.071+t*1.7)%1);g.beginPath();g.moveTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);g.lineTo(cx+Math.cos(a)*(r+60),cy+Math.sin(a)*(r+60));g.stroke()}}
  g.restore();
 }
 

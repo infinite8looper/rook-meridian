@@ -150,3 +150,29 @@ export const spawnLoot=(play,options={})=>play.stage(o=>{
  if(o.target)focusId=e.id;
  return {id:e.id,kind:e.kind,name:e.name,dist:Math.round(dist(e.pos,flight.pos))};
 },options);
+
+/** Park one hostile raider as a target that stays where it is put. makeEnemy() builds it; its position and
+    velocity are then pinned so the AI's pursuit course is discarded and there is no lead to solve. Any earlier
+    parked target is removed. at: absolute [x,y,z], or ahead/side/up metres from the player's nose.
+    passive:true (default) keeps it from firing; passive:false leaves its guns live. hull/shield set its health.
+    Returns {id, name, faction, pos}. */
+export const parkTarget=(play,options={})=>play.stage(o=>{
+ world=world.filter(e=>!e.playTarget);
+ const e=makeEnemy(o.at||forwardPoint(o.ahead??260,o.side||0,o.up||0),false,0,o.model!=null?{model:o.model}:null);e.playTarget=true;
+ if(o.passive!==false)e.fire=1e6;
+ e.health=e.maxHealth=o.hull??4000;e.shield=o.shield??600;if(o.shield!=null)e.maxShield=Math.max(e.maxShield||0,o.shield);
+ if(factionStanding(e.faction)>-40)p.rep[e.faction]=-60;
+ const anchor=e.pos.slice();
+ Object.defineProperty(e,'pos',{get:()=>anchor.slice(),set(){},enumerable:true,configurable:true});
+ Object.defineProperty(e,'vel',{get:()=>[0,0,0],set(){},enumerable:true,configurable:true});
+ if(o.target!==false)focusId=e.id;
+ return {id:e.id,name:e.name,faction:e.faction,pos:anchor.map(Math.round)};
+},options);
+
+/** Screen position (CSS pixels) of a contact, or of the selected target, for pointing the real cursor at it.
+    Returns {x, y, z, onScreen}; z <= 0 means behind the camera. */
+export const screenOf=(play,id=null)=>play.stage(id=>{
+ const e=id==null?target():getE(id);if(!e)return null;
+ const q=renderer.project(e.pos),box=overlay.getBoundingClientRect();
+ return {x:Math.round(box.left+q.x*box.width),y:Math.round(box.top+q.y*box.height),z:q.z,onScreen:q.z>0&&q.x>0&&q.x<1&&q.y>0&&q.y<1};
+},id);

@@ -28,6 +28,10 @@ A scenario is a module that exports `default async function(play)` and optionall
 |-|-|
 |`basic-flight.mjs`|Free Flight with no staging: throttle (W, S, wheel), steering drag, guns (right button, J), afterburner (Tab), cockpit, rear and chase views (V, F5). Asserts telemetry changed after each input.|
 |`staging-check.mjs`|Proves every helper in `staging.mjs`, then checks R, T, Q, Y, H, G, F, B and U with real keys, and round-trips a pilot record through `play.loadSave()`.|
+|`weapon-views.mjs`|Fires a projectile gun and the four beam families at a parked target with the right mouse button in cockpit, chase and both look-back views, then recovers canisters with B and Shift+B in each view.|
+|`turret-view.mjs`|Fits a turret hull, enters the turret view with U, swings the camera by keeping the cursor on targets astern, abeam, ahead and below, and fires a projectile turret and a beam turret.|
+|`weapon-salvage.mjs`|Destroys weak raiders with gunfire until one drops its gun, flies to it with W, recovers it with B, jettisons the spare from the pause menu's cargo manifest with real clicks and recovers it with Shift+B.|
+|`cover-fire.mjs`|Parks a live hostile behind a station and behind asteroids, fires a beam and a projectile gun into the cover, strafes out with D, steers onto the target with the left button and fires again.|
 
 ## The `play` object
 
@@ -97,6 +101,8 @@ These arrange a scene with the game's own functions. They do not press keys or a
 |`giveAmmo(play, {missiles, mines, cm, bots, bats, secondary, mine, countermeasure, thruster})`|Expendables and ordnance hardware.|
 |`setCondition(play, {hull, shield, energy})`|Fractions of the maximum.|
 |`spawnLoot(play, {kind, count, ahead, target})`|A repair-supply canister from `repairSupplyCanister()` for tractor checks.|
+|`parkTarget(play, {at, ahead, side, up, passive, hull, shield, model})`|One hostile raider from `makeEnemy()` whose position and velocity are pinned, so it stays put and needs no lead. `passive:false` leaves its guns live.|
+|`screenOf(play, id)`|Screen position of a contact (default: the selected target) in CSS pixels, for pointing the real cursor at it.|
 
 A hostile from `spawnShip` closes at once and passes the player within about three seconds; `passive:true`
 only stops it firing.

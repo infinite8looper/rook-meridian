@@ -59,6 +59,24 @@ test('beam families differ and obey firing energy and cruise restrictions',()=>{
 
 test('hardware upgrades require a compatible hull and charge once',()=>{const run=game();run(`mode='station';p.credits=50000;let initial=p.credits;`);assert.equal(run(`fitHardware('shield','positron-10')`),false);assert.equal(run('p.credits===initial'),true);assert.equal(run(`fitHardware('shield','positron-1')`),true);run('let after=p.credits');assert.equal(run(`fitHardware('shield','positron-1')`),true);assert.equal(run('p.credits===after'),true);assert.equal(run(`hardwareSpec('shield').technology`),'positron');});
 test('shield technologies change shield damage without changing unshielded hull damage',()=>{const run=game();run(`p.hardware={shield:'graviton-1'};p.shield=90;p.hull=100;takeHit(10,'laser');let resisted=90-p.shield;p.hardware.shield='positron-1';p.shield=90;takeHit(10,'laser');let vulnerable=90-p.shield;`);assert.ok(run('vulnerable>resisted'));run(`p.shield=0;p.hull=100;takeHit(10,'laser');let first=100-p.hull;p.hardware.shield='graviton-1';p.shield=0;p.hull=100;takeHit(10,'laser');`);assert.ok(Math.abs(run('100-p.hull-first'))<1e-9);});
+test('a hit lights only the rim of the view, blue on the shield and amber on the hull, and fades within a third of a second',()=>{
+ const run=game();
+ assert.equal(run('hitFlashWash(1440,900)'),null);
+ run(`world=[];p.shield=maxShield();p.hull=maxHull();for(let i=0;i<12;i++)takeHit(2,'laser')`);
+ const shield=run('hitFlashWash(1440,900)');
+ assert.ok(run('flash')<=.28+1e-9&&run('flashHull')===false);
+ assert.equal(shield.stops[0][1],'rgba(73,152,243,0)');
+ assert.match(shield.stops.at(-1)[1],/^rgba\(73,152,243,0\.2[0-9]+\)$/);
+ assert.ok(shield.stops.every(([,colour])=>+colour.match(/,([\d.]+)\)$/)[1]<=.28));
+ // The clear middle covers the aiming area on wide and tall screens alike.
+ for(const [w,h] of [[1440,900],[844,390],[390,844]]){const wash=run(`hitFlashWash(${w},${h},.28,false)`);assert.ok(wash.inner>=Math.min(w,h)*.36&&wash.outer>wash.inner&&wash.outer>=Math.hypot(w,h)/2)}
+ run(`for(let i=0;i<20;i++)updateFlight(1/60)`);
+ assert.equal(run('flash'),0);assert.equal(run('hitFlashWash(1440,900)'),null);
+ run(`p.shield=0;p.hull=maxHull();takeHit(3,'laser')`);
+ const hull=run('hitFlashWash(1440,900)');
+ assert.ok(run('flashHull')===true&&run('p.hull<maxHull()'));
+ assert.match(hull.stops.at(-1)[1],/^rgba\(255,138,84,0\.1\d*\)$/);
+});
 test('enemy shields use the same technology matrix',()=>{const run=game();run(`world=[];let a=makeEnemy([0,0,100]),b=makeEnemy([0,0,200]);a.shield=b.shield=100;a.shieldType='graviton';b.shieldType='positron';hurt(a,10,20,'laser');hurt(b,10,20,'laser');`);assert.equal(run('a.shield'),84);assert.equal(run('b.shield'),76);});
 test('jettisoned cargo can be recovered without duplicating units',()=>{const run=game();run(`world=[];p.cargo.Water=2;let water=U.goods.findIndex(g=>g.name==='Water');jettison(water)`);assert.equal(run('p.cargo.Water'),1);assert.equal(run(`world.filter(e=>e.kind==='salvage').length`),1);run('collect()');assert.equal(run('p.cargo.Water'),2);run(`p.port='Newark Station'`);assert.equal(run('jettison(water)'),false);});
 test('countermeasure hardware affects guidance only inside its coverage',()=>{const run=game();run(`bolts=[];launchBolt(forwardPoint(100),[0,0,0],{who:'enemy',track:1});launchBolt(forwardPoint(800),[0,0,0],{who:'enemy',track:1});useSupply('cm')`);assert.ok(run('bolts[0].decoy'));assert.equal(run('bolts[1].decoy'),undefined);run(`p.ship=4;p.hardware={countermeasure:'escort'};useSupply('cm')`);assert.ok(run('bolts[1].decoy'));assert.equal(run('bolts[0].track'),1);});
@@ -4853,6 +4871,29 @@ test('Wager shipyard hulls expose model hardpoints, local dealers and separate b
  for(const ship of ['racer','sounder'])assert.ok(run(`Models.ship(${ship}.model).exhaust.length===2&&Models.ship(${ship}.model).hardpoints.length===${ship}.mounts`));
  assert.equal(run('beams.length'),4);assert.ok(run('beams[0][0][1]<0&&beams[2][0][1]>0'));
  assert.ok(run('dist(beams[1][1],beams[3][1])<1e-8&&rock.hp===50-saw.damage'));
+});
+
+test('a beam seen from the pilot seat starts ahead of the windshield while exterior cameras see it leave the muzzle',()=>{
+ const run=game();
+ run(`world=[];beamShots=[];bolts=[];const lance=U.guns.find(g=>g.name==='Quarry I'),muzzle=[-2.9,.5,-.8],seen=view=>{const beams=[],glows=[];
+  renderBeams({cam:{eye:view},beam(...seg){beams.push(seg)},glow(...spot){glows.push(spot)}});return {beams,glows}};
+  fireBeam(muzzle,[0,0,1],lance,0,[1,0,0]);const end=beamShots[0].to,seat=seen([0,.9,3]),chase=seen([0,4.7,-15.2])`);
+ assert.equal(run('chase.beams.length'),1);
+ // Exterior: the whole beam and both end glows.
+ assert.ok(run('dist(chase.beams[0][0],muzzle)<1e-9&&dist(chase.beams[0][1],end)<1e-9&&chase.glows.length===2&&dist(chase.glows[0][0],muzzle)<1e-9'));
+ // Seat: the same line and the same end, picked up 8 m out, widening in steps to full width over 12 m, with no glow beside the pilot's head.
+ assert.ok(run('seat.beams.length===6&&Math.abs(dist(seat.beams[0][0],muzzle)-8)<1e-6&&dist(seat.beams.at(-1)[1],end)<1e-9'));
+ assert.ok(run('seat.beams.every((seg,i)=>i===0||dist(seg[0],seat.beams[i-1][1])<1e-9)'));
+ assert.ok(run('seat.beams.every(seg=>Math.abs(seg[0][0]-muzzle[0])<1e-9&&Math.abs(seg[0][1]-muzzle[1])<1e-9&&seg[1][2]>seg[0][2])'));
+ assert.ok(run('seat.beams.every((seg,i)=>i===0||seg[3]>seat.beams[i-1][3])&&seat.beams[0][3]<chase.beams[0][3]*.2&&Math.abs(seat.beams.at(-1)[3]-chase.beams[0][3])<1e-9&&chase.beams[0][3]>lance.beamWidth*.8'));
+ assert.ok(run('Math.abs(dist(seat.beams.at(-1)[0],muzzle)-20)<1e-6'));
+ assert.ok(run('seat.glows.length===1&&dist(seat.glows[0][0],end)<1e-9'));
+ // A target close ahead keeps a short beam visible and never reverses it.
+ run(`beamShots=[];const near=add('rock','Close rock',[-2.9,.5,11],{hp:500,r:4});fireBeam(muzzle,[0,0,1],lance,0,[1,0,0]);const short=seen([0,.9,3]).beams,span=dist(muzzle,beamShots[0].to)`);
+ assert.ok(run('span<14&&Math.abs(dist(short[0][0],muzzle)-span*.6)<1e-6&&dist(short.at(-1)[1],beamShots[0].to)<1e-9&&short.every(seg=>seg[1][2]>seg[0][2])'));
+ // The tractor tether is unchanged: it still leaves the nose.
+ run(`beamShots=[];const can=add('salvage','Canister',[0,0,90],{r:3});tractorEffect(can);const tethers=seen([0,.9,3]).beams,tether=tethers[0]`);
+ assert.ok(run('tethers.length===1&&dist(tether[0],forwardPoint(3))<1e-9&&dist(tether[1],can.pos)<1e-9'));
 });
 
 test('ore rings reject reverse crossings and flybys, and their actual rims stop ships and shots',()=>{
