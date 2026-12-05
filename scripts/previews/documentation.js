@@ -204,9 +204,9 @@ function documentationPreview(scene,pointShip){
   }
   flight.view='chase';flight.speed=0;updateEnvironment(0);return frame;
  }
- if(scene.walkerPacket){
+ if(scene.walkerPacket||scene.furnacePacket){
   p.port=null;p.rep['Red Hessians']=35;spawnLocal();enterFlight();
-  const path=walkerPacketRoutes.find(r=>r.id===scene.walkerPacket);
+  const path=localPacketRoutes().find(r=>r.id===(scene.walkerPacket||scene.furnacePacket));
   flight.pos=V.mix(...path.segments[0],.5);updateEnvironment(0);updateWalkerPackets(30);
   const packet=world.find(e=>e.walkerPacket===path.id);if(!packet)throw Error('No courier on '+path.id);
   const b=V.basis(packet.yaw,packet.pitch,packet.roll);

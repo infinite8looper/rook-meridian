@@ -1153,6 +1153,10 @@ Thirteen patrol routes cross Rift-11. The Cinder loop hunters double back along 
 | --- | --- |
 | ![A seven-mount warrant fighter scanned from the cockpit](https://infinite8looper.github.io/rook-meridian/previews/rift-11-warrant-flight.webp) | ![Rook alongside the five-gun company leader in the fragment belt](https://infinite8looper.github.io/rook-meridian/previews/rift-11-company-flight.webp) |
 
+Five armed packet runs connect the outlaw base to five different folds. Scan a courier on its way in and again after launch to see what it picked up at the base.
+
+![Black Salt courier carrying construction machinery through Rift-11](https://infinite8looper.github.io/rook-meridian/previews/rift-11-black-salt-run.webp)
+
 ### Riding with the Saffron patrols
 
 Twelve patrol routes cross the Bank. The assay and furnace companies guard the approaches to their works, and the guild tends the silver claim. Two warrant flights hunt outlaws. On the Long Return, Red Hessian flight leaders carry six guns and twenty mines. A friendly pilot can join either wing, save in formation and follow the same ship through its next turn. A ship scan gives the current patrol leg, installed weapons and magazines.

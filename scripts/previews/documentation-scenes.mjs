@@ -28,6 +28,7 @@ export const documentationScenes={
  'five-bells-correspondence':flight({system:'Omega-7',freightCorrespondence:true}),
  'rift-11-watch-under-fire':flight({system:'Omega-11',port:'Freital Base',furnaceWatch:1,watchAlarm:true}),
  'rift-11-warrant-flight':flight({system:'Omega-11',furnacePatrol:'bw04/bounty2'}),
+ 'rift-11-black-salt-run':flight({system:'Omega-11',furnacePacket:'bw04/hessians2'}),
  'rift-11-company-flight':flight({system:'Omega-11',furnacePatrol:'bw04/daumann2'}),
  'rift-11-brindle-eye':flight({system:'Omega-11',port:'Freital Base',furnaceWatch:1}),
  'rift-11-wire-saint':flight({system:'Omega-11',port:'Solarius Station',walkerRig:104}),

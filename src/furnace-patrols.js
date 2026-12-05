@@ -31,6 +31,17 @@ const furnaceRoutes=[
   zones:[[-15446, -11879, 7, 8633], [-17058, -1418, -19, 13056], [-17122, 8697, 28, 8887], [-15014, 15136, 1, 5000], [-17309, 13968, -147, 8711], [-21472, 1578, -168, 17818], [-21419, -11275, 156, 9065], [-17642, -15699, 99, 3863]]}
 ].map(route=>chartPatrolRoute(route,furnacePoint));
 
+// Packet legs run from the base to a fold. Hush freight lists the incoming direction first on the original chart.
+const furnacePackets=[
+ {id:'bw04/hessians1',name:'Hush freight',fold:'hole:Omega-41',order:[-1],zones:[[-25555,3745,-177,11834]]},
+ {id:'bw04/hessians2',name:'Black salt run',fold:'hole:Omega-5',order:[1],zones:[[-26634,-5203,-165,4760]]},
+ {id:'bw04/hessians3',name:'Crowfoot freight',fold:'hole:Omega-7',order:[1],zones:[[-25110,-8076,172,10585]]},
+ {id:'bw04/hessians4',name:'Widow freight',fold:'hole:Dresden',order:[1,2,3],
+  zones:[[-23083,-10428,160,16043],[-15764,-21979,131,12150],[4177,-23213,80,31274]]},
+ {id:'bw04/hessians5',name:'Slate freight',fold:'hole:Stuttgart',order:[1,2,3,4],
+  zones:[[-23093,-10371,160,16036],[-15783,-21940,132,12175],[-9164,-27571,128,5212],[-5462,-28882,80,3323]]}
+].map(route=>({...route,hub:'Freital Base',segments:chartPatrolRoute(route,furnacePoint).legs}));
+
 const furnaceRouteByKey=new Map(furnaceRoutes.map(r=>[r.key,r]));
 // The company flies at difficulty twelve. The hunters and outlaw wings fly
 // at thirteen, with supporting pilots one level lower in both formations.

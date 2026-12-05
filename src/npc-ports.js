@@ -76,7 +76,7 @@ function updateNpcPort(e,dt){
   if(s.phase==='docked'){if(s.age<s.duration)return true;s.phase='launchqueue';s.ticket=++portQueueTicket;}
   if(portCorridorBusy(port,e))return true;
   e.cargo=null;e.cargoAge={};e.cargoReleased=false;e.routeLeg=(e.routeLeg||0)+1;
-  if(e.walkerPacket)e.cargo=walkerPacketManifest(e.packetSlot,true);
+  if(e.walkerPacket)e.cargo=walkerPacketManifest(e.packetSlot,true,packetRoute(e));
   else if(e.shelfRole==='trader')e.cargo=shelfFreight(e.shelfSlot,U.ships[e.hullIndex].cargo,true);
   else npcCargo(e);
   const berth=s.berthRoute?.frame,start=berth?berth.inside:V.add(port.pos,V.mul(s.axis,port.r*.25));Object.assign(s,{phase:'launch',age:0,duration:3,start,end:berth?berth.exit:V.add(port.pos,V.mul(s.axis,port.r+145)),velocity:[0,0,0],yaw:Math.atan2(s.axis[0],s.axis[2]),pitch:Math.asin(s.axis[1]),roll:berth?deckRoll(berth.basis):0});if(hasShutters(port)){s.launchDelay=shutterTravelTime*(1-shutterOpening(port,berth?.slot));s.duration+=s.launchDelay;reserveShutters(port,s.duration,berth?.slot);}

@@ -10194,3 +10194,35 @@ test('Rift-11 patrol encounters respect local capacity and survive export in the
  assert.ok(run('wait>89&&before===0&&group.length===2&&state.next===2&&restored.scanned&&followed'));
  assert.ok(run("restored.cmStock===7&&restored.mineStock===2&&restored.disruptorStock===1&&!npcWeaponMounts(restored).some(m=>m.turret)&&!p.saffronPatrols&&!world.some(e=>e.saffronPatrol)"));
 });
+
+test('the five Rift-11 packet runs connect the outlaw base to five distinct folds through ten trade cylinders',()=>{
+ const run=game();run(`p.system='Omega-11';p.port=null;spawnLocal();enterFlight();
+ const paths=localPacketRoutes(),hub=laneRoutePort('Freital Base');
+ const result=paths.map(route=>{const lines=route.segments,fold=laneRoutePort(route.fold);
+  const adj=lines.slice(1).map((line,i)=>dist(lines[i][1],line[0]));
+  const goods=Array.from({length:70},(_,slot)=>Object.keys(walkerPacketManifest(slot,true,route))[0]);
+  return [route.fold,lines.length,dist(hub.pos,lines[0][0]),dist(fold.pos,lines.at(-1)[1]),Math.max(0,...adj),goods];
+ });`);
+ assert.equal(run('new Set(result.map(r=>r[0])).size'),5);assert.equal(run('result.map(r=>r[1]).join()'),'1,1,1,3,4');
+ assert.ok(run("result.every(r=>r[2]<450&&r[3]<500&&r[4]<160&&r[5].every(g=>walkerPacketGoods.includes(g)&&CommodityMarkets.stock('Omega-11','Freital Base').includes(g)))"));
+});
+
+test('a Rift-11 trader exchanges physical cargo, releases formation and crosses perpendicular to the fold after a save',()=>{
+ const run=game(true);run(`p.system='Omega-11';p.port=null;p.rep['Red Hessians']=65;spawnLocal();enterFlight();
+ const route=furnacePackets[1],hub=laneRoutePort(route.hub),fold=laneRoutePort(route.fold),bay=berthFrame(hub);
+ p.walkerTraffic={system:p.system,next:9,wait:{}};
+ let e=walkerPacket(route,8,bay.exit.slice(),-1,false),docked=false;
+ const stock=JSON.stringify(e.cargo);flight.pos=V.add(e.pos,[45,6,-32]);scanShip(e);maneuver('formation',e);save();
+ let data=JSON.stringify(p);readStore=()=>JSON.parse(data);startPilot('free');e=world.find(q=>q.packetSlot===8);
+ const follow=flight.auto===e.id&&e.scanned&&JSON.stringify(e.cargo)===stock&&e.scanReport.weapons.length===7;
+ for(let i=0;i<1700&&!e.packetOutbound;i++){if(!updateNpcPort(e,.08))flyWalkerPacket(e,.08);if(e.docked)docked=true}
+ const cleared=flight.auto!==e.id,outgoingName=Object.keys(e.cargo)[0];
+ for(let i=0;i<6500&&!e.packetPassage;i++)flyWalkerPacket(e,.12);
+ const halfway=e.packetPassage&&e.packetPassage.align>0;
+ flyWalkerPacket(e,.2);save();data=JSON.stringify(p);startPilot('free');e=world.find(q=>q.packetSlot===8);
+ const remaining=e.packetPassage?.align;for(let i=0;i<200&&!e.dead;i++)flyWalkerPacket(e,.05);
+ const gate=laneRoutePort(route.fold),axis=V.basis(gate.yaw,gate.pitch,gate.roll)[2],face=V.basis(e.yaw,e.pitch)[2];
+ const offset=V.sub(e.pos,gate.pos),aligned=Math.abs(V.dot(axis,face))>.99999&&V.len(V.cross(offset,axis))<.001;
+ `);
+ assert.ok(run("follow&&docked&&cleared&&halfway&&remaining>.79&&remaining<.81&&e.dead&&aligned&&Math.abs(V.len(offset)-25)<.001&&CommodityMarkets.stock('Omega-11','Freital Base').includes(outgoingName)"));
+});

@@ -276,3 +276,9 @@ The two documentation recipes capture the same cockpit approach before and durin
 ## Rift-11 patrol flights
 
 In Chrome at 1200 × 750, a two-ship Cinder loop patrol covered 4.421 km in 30.12 simulated seconds and entered its reverse return leg. A three-ship Kiln perimeter patrol covered 15.218 km in 213.12 seconds through the fragment belt and turned at the end of its open run. Both pilots scanned the leader, joined formation, saved after the first 350 m and resumed in the same formation. The hunter carried seven weapons and the company pilot carried five. The first live flight used WebGL and the second used Canvas. The two README scenes were also regenerated separately in both renderers from bundle `055d5b1212d30740`.
+
+## Black Salt cargo exchange
+
+Both browser renderers followed the same scheduled armed courier in Rift-11. It arrived with 44 units of Construction Machinery and left the outlaw base with 19 units of Oxygen. Its scan showed seven mounts, five disruptors, twenty mines and twenty decoys. Reloading 0.96 seconds into the berth approach preserved the docking phase. A second reload during entry to the fold preserved the courier’s turn and passage. The ship crossed perpendicular to the plane and disappeared 25 m beyond it. The two flights took 135.36 simulated seconds. The WebGL and Canvas cockpit captures came from bundle `4fc812ab5e0d2e3a`.
+
+A second WebGL flight joined Slate freight on its fourth cylinder near the Stuttgart hole. Rook followed the courier through all four inbound legs, watched it exchange 38 units of Consumer Goods for 24 units of Oxygen, and followed it back to the Stuttgart hole. The voyage took 775.20 simulated seconds. Rook finished with 250.44 hull after crossing the radiation field.

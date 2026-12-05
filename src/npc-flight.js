@@ -64,8 +64,9 @@ function updateNpcRoute(e,dt,assignedPort=null){
  if(entry&&(laneOffline(entry)||!getE(entry.mate)))e.routeLane=null,entry=null;
  if(destination.saffronTerminal&&e.harborDestination!==destination.id){assignSaffronBay(destination,e);e.harborDestination=destination.id}
  if(!entry&&!destination.offLane){entry=npcRouteLane(e,destination);if(entry)e.routeLane=entry.id;}
- const orbitalEntry=!entry&&(destination.saffronTerminal||destination.landingRing||destination.shelfBerth||isFerryBerth(destination));
- const waypoint=entry?.pos||(destination.saffronTerminal?berthFrame(destination,e).exit:orbitalEntry?navigationPoint(destination):destination.pos);
+ const packetBerth=e.walkerPacket&&hasFixedBerth(destination);
+ const orbitalEntry=!entry&&(packetBerth||destination.saffronTerminal||destination.landingRing||destination.shelfBerth||isFerryBerth(destination));
+ const waypoint=entry?.pos||(packetBerth||destination.saffronTerminal?berthFrame(destination,e).exit:orbitalEntry?navigationPoint(destination):destination.pos);
  const delta=V.sub(waypoint,e.pos),distance=V.len(delta),clearance=distance-(entry||orbitalEntry||destination.offLane?0:destination.r+90);
  if(assignedPort&&entry&&clearance<24&&!canCoupleFormation(e,entry)){
   e.waitingForSlot=true;e.vel=[0,0,0];e.cruise=false;e.cruiseCharge=0;return true;

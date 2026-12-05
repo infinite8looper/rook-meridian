@@ -157,7 +157,7 @@ function fireCombatSalvo(e,aimPoint,victim,dt){
  const missile=disrupt||starting&&!e.structure&&victim?.kind!=='lane'&&range<560&&(e.missileStock??1)>0&&Math.random()<.10;
  if(missile){
   const index=disrupt?e.disruptorIndex:e.launcherIndex,launcher=U.secondaries[index];
-  const fitted=launcher&&(e.siltRole||e.shelfRole||e.walkerPacket||e.claimEscort),speed=fitted?secondarySpeed(launcher):disrupt?700:190;
+  const fitted=launcher&&(e.siltRole||e.shelfRole||e.walkerPacket||e.claimEscort||e.saffronPatrol),speed=fitted?secondarySpeed(launcher):disrupt?700:190;
   const damage=fitted?launcher.damage:disrupt?2:launcher?.damage??12+tier*1.8;
   let origin=e.pos,heading=axis;
   if(launcher){

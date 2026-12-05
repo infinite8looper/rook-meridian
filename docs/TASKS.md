@@ -356,7 +356,8 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Restore the operating company miner, its paired cutters, lava face, ten turrets, recorded crew, assay lead and notebook model.
 - [x] Build the three independently destructible rock platforms at the registered outlaw-base approaches, fit each gun to its local surface and give the watch captain a different hail at each post. Seal the quarters on contact and reopen the shutters after the threat leaves.
 - [x] Restore the thirteen Rift-11 combat routes, 51 patrol cylinders, four extra return traversals, distinct leader and wing fittings, local encounter schedules and formation recovery. Fly a closed loop and an open company patrol in Chrome.
-- [ ] Restore the five outlaw trade routes and the company freight route, including both transport permutations and armed carriers. Restore the remaining area encounters separately.
+- [x] Fly the five outlaw trade routes through ten cylinders from the base to the five retail folds. Scan different cargo before and after docking. Save aboard the approach and after the pilot begins aligning for the fold.
+- [ ] Restore the company freight route through three cylinders, with single and paired trains, armoured carriers, escort levels and the original destination’s berths and moors. Restore the remaining area encounters separately.
 - [ ] Complete the remaining native wreck and mining tables. Compare patrol batteries at the remaining frontier crossings.
 - [x] Trade individual missile, mine and countermeasure rounds, keep their bins and resale value across refits and saves, and record cartridge models in the notebook.
 - [x] Retain purchased hardware while enforcing hull equipment class.
