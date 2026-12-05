@@ -3071,9 +3071,17 @@
     // neck cylinder cuts into the hair at different heights as the head turns.
     function anatomy(angle,y){
       if(y>=1.508)return surface(angle,y);
-      const sn=Math.sin(angle),cs=Math.cos(angle),base=clamp((y-1.335)/.07,0,1);
-      const muscle=.002*base*Math.cos(2*angle+(y-1.42)*16);
-      const neck=[sn*(.048+.014*base+muscle),y,-.005+cs*(.046+.012*base+muscle)];
+      const sn=Math.sin(angle),cs=Math.cos(angle),height=clamp((y-1.335)/.155,0,1);
+      const collar=1-smoothStep(clamp((y-1.335)/.092,0,1));
+      const back=Math.max(0,-cs),azimuth=Math.acos(clamp(cs,-1,1));
+      // The paired neck muscles run diagonally from the collarbones to just
+      // behind the ears. A broader slope meets the shoulders at the back.
+      const band=(azimuth-.57-1.48*height)/.245;
+      const tendon=.0038*Math.exp(-band*band)*Math.sin(Math.PI*height);
+      const width=.058+.005*height+collar*(.020+.010*back)+tendon;
+      const throat=.0035*Math.max(0,cs)**5*Math.exp(-(((y-1.406)/.020)**2));
+      const depth=.052+.006*height+collar*(.006+.006*back)+tendon+throat;
+      const neck=[sn*width,y,-.005+cs*depth];
       if(y<1.38)return neck;
       const skull=surface(angle,y),gap=(skull[0]-neck[0])*sn+(skull[2]-neck[2])*cs;
       const opening=smoothStep(clamp((y-1.38)/.030,0,1)),outer=smoothStep(clamp((gap+.011)/.022,0,1));

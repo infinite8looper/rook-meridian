@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 5 · Neck silhouette and the starter flight
+
+The medic’s neck now broadens as it descends into the jacket. Two shallow ridges follow the diagonals from her collarbones to behind her ears. The shoulder slope is fuller at the back. All three crew heads had zero missing first surfaces over 26 views. WebGL and Canvas each recorded all 108 frames of the valve check with 37 valve angles and 40 pressure readings. The matching close-ups and movies are in `/private/tmp/rook-neck-shoulder-final-{gl,canvas}`, and the before/after is `/private/tmp/rook-neck-into-shoulder-comparison.jpg`. On a fresh machine use the two named preview recipes below.
+
+The revised input-only pilot killed the remaining ambush fighters, covered the escape, docked at Foundry and met Ward on the landing pad. The actual fight lasted 26 seconds; the ship reached the station at 67 hull without a death or checkpoint retry, repaired and launched on the search patrol. The full chapter pilot is recorded under `/private/tmp/rook-foundry-clear-flight`. The casualty branch and pilot are pushed on development at `490b3bf`. For the two utility gun models, check the actual munition values: U1 fires 81.5 hull at 1,000 m/s; U3 fires 40.8 at 1,222.2 m/s. Both fire twice per second. The hull label alone does not establish which gun hits harder.
+
 ## December 5 · Published branch and the first convoy
 
 The neck, hair, animated collar, six-second valve movie, software-renderer optimization and repaired EMP preview are on main at `2ca046eafbd6a9261809333f4c98b834c9a481ef`. The neck and movie suite passed 904/904. Normal software playback recorded a 33.4 ms median frame interval, compared with 50 ms before the visibility changes. The physical-handset check is still open. Check the release workflow and run `node scripts/verify-pages.mjs 2ca046eafbd6a9261809333f4c98b834c9a481ef` after it publishes. [Pages release](https://github.com/infinite8looper/rook-meridian/actions/runs/47537090724)

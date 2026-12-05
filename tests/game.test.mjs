@@ -3150,6 +3150,23 @@ test('the lower neck stays in the collar and the skin turns progressively toward
  assert.ok(sample.turns>=3);
 });
 
+test('the neck widens into the shoulders inside the rolled collar',()=>{
+ const run=game();
+ for(const role of ['medic','port watch','guard']){
+  const widths=run(`(()=>{
+    const mesh=Landmarks.deckHead('${role}'),widths=new Map();
+    for(let i=0;i<mesh.p.length;i+=3){
+      const [x,y,z]=mesh.p.slice(i,i+3);
+      if(y>0||Math.abs(z+.005)>.003)continue;
+      widths.set(y,Math.max(widths.get(y)||0,Math.abs(x)));
+    }
+    return Array.from(widths.entries()).sort((a,b)=>a[0]-b[0]).map(row=>row[1]);
+  })()`);
+  assert.ok(widths.length>=8&&widths[0]-widths.at(-1)>.008);
+  assert.ok(widths.every((w,i)=>w<.082&&(!i||Math.abs(w-widths[i-1])<.004)));
+ }
+});
+
 test('the photographed deck materials stay inside their atlas and leave unpainted fittings intact',()=>{
  const run=game();const result=run(`(()=>{
    const meshes=[Landmarks.custodyBerth(),Landmarks.custodyCart(),Landmarks.rescuePod(),
