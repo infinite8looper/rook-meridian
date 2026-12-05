@@ -1540,6 +1540,129 @@ test('Canvas painter orders triangles exactly as a stable far-to-near comparison
  if(signed.some((v,i)=>fallback[i]!==v))mismatch.push('signed');`);
  assert.equal(run('mismatch.join()'),'');
 });
+test('Canvas draws each Veil rotor blade from above and from beneath',()=>{
+ const run=game();run(canvasPlateProbe+`
+ const rotor={obj:{m:Landmarks.veilRotor(),radius:8},pos:[0,0,0],scale:[1,1,1],basis:V.basis(),mode:0,color:'#ffffff'};
+ const radial=(a,r,y,t=0)=>[Math.cos(a)*r-Math.sin(a)*t,y,Math.sin(a)*r+Math.cos(a)*t];
+ let seen=[];
+ for(const eye of [[0,30,.5],[0,-30,.5]]){
+  view(rotor,eye);
+  for(let i=0;i<10;i++){
+   const a=i*Math.PI/5,blade=[radial(a,1,0),radial(a+.12,7.4,.55),radial(a+.36,7.3,-.4),radial(a+.40,1,-.25)];
+   seen.push(shows(V.mul(V.add(blade[0],V.add(blade[1],blade[2])),1/3),blade));
+  }
+ }`);
+ assert.equal(run('seen.every(Boolean)'),true);assert.equal(run('seen.length'),20);
+});
+test('Canvas draws the floor of the Bellwether ore skip from beneath and its inner lip from above',()=>{
+ const run=game();run(canvasPlateProbe+`
+ const skip={obj:{m:Landmarks.bellOreSkip(),radius:.3},pos:[0,0,0],scale:[1,1,1],basis:V.basis(),mode:0,color:'#ffffff'};
+ const frame=(w,h,y)=>[[-w,y,-h],[w,y,-h],[w,y,h],[-w,y,h]],floor=frame(.08,.070,-.12),rim=frame(.115,.092,-.016),ore=frame(.09,.072,-.033);
+ let seen=[];
+ view(skip,[.3,-1.5,.2],[0,-.1,0]);seen.push(shows([.02,-.12,.03],floor),shows([-.05,-.12,-.04],floor));
+ // Between the ore and each wall a pilot looks down on the lip, not through the hopper.
+ view(skip,[-.07,1.5,.3],[0,-.03,0]);seen.push(shows([-.07,-.0245,.082],[rim[2],rim[3],ore[3],ore[2]]));
+ view(skip,[-.07,1.5,-.3],[0,-.03,0]);seen.push(shows([-.07,-.0245,-.082],[rim[0],rim[1],ore[1],ore[0]]));`);
+ assert.equal(run('seen.join()'),'true,true,true,true');
+});
+test('Canvas culls the research rock by the plates themselves, not by their smoothed normals',()=>{
+ const run=game();run(canvasPlateProbe+`
+ const m=Landmarks.researchLab(true),rock={obj:{m,radius:1.8},pos:[0,0,0],scale:[1,1,1],basis:V.basis(),mode:3,color:'#ffffff'};
+ let painted=[],facing=[];
+ for(const eye of [[9,2,3],[-7,5,-6],[1,-9,2],[2,3,-10],[-3,8,5],[6,-4,-7]]){
+  view(rock,eye);painted.push(paths.length);
+  let front=0;
+  for(let i=0;i<m.p.length;i+=9){
+   const a=m.p.slice(i,i+3),normal=V.cross(V.sub(m.p.slice(i+3,i+6),a),V.sub(m.p.slice(i+6,i+9),a));
+   if(V.dot(normal,V.sub(eye,a))>=0)front++;
+  }
+  facing.push(front);
+ }`);
+ assert.equal(run('painted.join()'),run('facing.join()'));assert.ok(run('painted.every(count=>count>250)'));
+});
+test('Canvas draws both faces of a torn Alborada plate',()=>{
+ const run=game();run(canvasPlateProbe+`
+ let seen=[];
+ for(const seed of [1,16]){
+  const m=Landmarks.alboradaScrap(seed),plate={obj:{m,radius:1.4},pos:[0,0,0],scale:[1,1,1],basis:V.basis(),mode:0,color:'#ffffff'};
+  // The first quad is the upper skin and the second the oxidised underside.
+  const corner=(triangle,k)=>m.p.slice(triangle*9+k*3,triangle*9+k*3+3),face=triangle=>[0,1,2].map(k=>corner(triangle,k));
+  const middle=triangle=>V.mul(V.add(corner(triangle,0),V.add(corner(triangle,1),corner(triangle,2))),1/3);
+  for(const triangle of [0,1]){const at=middle(triangle);view(plate,V.add(at,[.05,6,.05]),at);seen.push(shows(at,face(triangle)))}
+  for(const triangle of [2,3]){const at=middle(triangle);view(plate,V.add(at,[.05,-6,.05]),at);seen.push(shows(at,face(triangle)))}
+ }`);
+ assert.equal(run('seen.every(Boolean)'),true);assert.equal(run('seen.length'),8);
+});
+test('Canvas draws the undersides of the upper Silt Sound shale ledges',()=>{
+ const run=game();run(canvasPlateProbe+`
+ let ledges=0,shown=0,inward=0;
+ for(const seed of [3,11,20]){
+  const m=Landmarks.siltShale(seed),shale={obj:{m,radius:1.5},pos:[0,0,0],scale:[1,1,1],basis:V.basis(),mode:0,color:'#ffffff'};
+  // After the 34-triangle base each of the fifteen beds is 72 riser triangles and then 72 ledge triangles.
+  for(let bed=9;bed<=15;bed++)for(let k=0;k<72;k++){
+   const i=9*(34+(bed-1)*144+72+k),a=m.p.slice(i,i+3),b=m.p.slice(i+3,i+6),c=m.p.slice(i+6,i+9),normal=V.unit(V.cross(V.sub(b,a),V.sub(c,a)));
+   const at=V.mul(V.add(a,V.add(b,c)),1/3);
+   ledges++;if(normal[1]>0||m.n[i+1]>0)inward++;
+   if(ledges%9)continue;
+   const out=V.unit([at[0],0,at[2]]);view(shale,V.add(at,V.add(V.mul(out,5),[0,-2.2,0])),at);
+   if(shows(at,[a,b,c]))shown++;
+  }
+ }`);
+ assert.equal(run('ledges'),1512);assert.equal(run('inward'),0);// Lower beds hide some ledges from a viewpoint beside and beneath them.
+ assert.ok(run('shown')>=run('Math.floor(ledges/9)')*.8,'ledge undersides painted: '+run('shown'));
+});
+test('Canvas draws the Bellwether receiving shaft lining through its portal and its sheath from outside',()=>{
+ const run=game();run(canvasPlateProbe+`
+ const works={obj:{m:Landmarks.bellOreWorks(),radius:1.9},pos:[0,0,0],scale:[1,1,1],basis:V.basis(),mode:0,color:'#ffffff'};
+ const frame=z=>[[-.36,-.19,z],[.36,-.19,z],[.36,.19,z],[-.36,.19,z]],mouth=frame(1.16),endWall=frame(.48);
+ const room=mouth.map(([x,y,z])=>[x*.985,y*.985,z]),end=endWall.map(([x,y])=>[x*.985,y*.985,.485]);
+ const wall=i=>[room[i],room[(i+1)%4],end[(i+1)%4],end[i]];
+ let seen=[];
+ // Look across the shaft at its floor and roof, then straight at the receiving wall.
+ view(works,[0,.9,4],[0,0,.8]);seen.push(shows([.12,-.19*.985,.62],wall(0)));
+ view(works,[0,-.9,4],[0,0,.8]);seen.push(shows([.12,.19*.985,.8],wall(2)));
+ view(works,[0,0,4],[0,0,.8]);seen.push(shows([.12,.15,.485],end));
+ // The notebook turns this mesh without its rock: the sheath still closes it.
+ view(works,[0,0,-4],[0,0,.8]);seen.push(shows([0,0,.48],endWall));view(works,[0,4,.8],[0,0,.8]);seen.push(shows([0,.19,.82],[mouth[2],mouth[3],endWall[3],endWall[2]]));`);
+ assert.equal(run('seen.join()'),'true,true,true,true,true');
+});
+test('Canvas draws the torn side plates of a Veil hull fragment from outside and from within',()=>{
+ const run=game();run(canvasPlateProbe+`
+ let seen=[];
+ for(const [part,width,height,end] of [['flag bow',24,13,82],['cruiser stern',15,9,55]]){
+  const hull={obj:{m:Landmarks.veilFragment(part),radius:end},pos:[0,0,0],scale:[1,1,1],basis:V.basis(),mode:0,color:'#ffffff'};
+  for(const side of [-1,1]){
+   const lower=[side*width,-height*.7,-end*.48],upper=[side*width,height*.59,-end*.46],corner=[side*width*.75,height*.65,-end*.28],rag=[side*width*.81,-height*.37,-end*.49];
+   const plate=[lower,upper,corner,rag],at=V.mul(V.add(lower,V.add(upper,corner)),1/3);
+   // A box girder stands outside the starboard plate, so that one is checked from within only.
+   for(const from of side<0?[side*90,0]:[0]){view(hull,[from,at[1],at[2]],at);seen.push(shows(at,plate))}
+  }
+ }`);
+ assert.equal(run('seen.join()'),'true,true,true,true,true,true');
+});
+test('Canvas draws the walls of the Gloaming berth mouth and the prison transport nozzles from outside',()=>{
+ const run=game();run(canvasPlateProbe+`
+ let seen=[];
+ // The berth mouth is the last band of the shell before its end cap: 72 plates, then a 70-triangle cap.
+ const m=Landmarks.gloamingShell(true),shelf={obj:{m,radius:260},pos:[0,0,0],scale:[1,1,1],basis:V.basis(),mode:0,color:'#ffffff'};
+ const count=m.p.length/9,first=count-70-144,corner=(triangle,k)=>m.p.slice(triangle*9+k*3,triangle*9+k*3+3);
+ for(const plate of [0,9,18,27,36,45,54,63]){
+  const triangle=first+plate*2,face=[0,1,2].map(k=>corner(triangle,k)),at=V.mul(V.add(face[0],V.add(face[1],face[2])),1/3);
+  view(shelf,[-at[0]*1.5,-at[1]*1.5,-420],at);seen.push(shows(at,face));
+ }
+ const transport={obj:{m:Landmarks.prisonTransport(),radius:6},pos:[0,0,0],scale:[1,1,1],basis:V.basis(),mode:0,color:'#ffffff'};
+ for(const side of [-1,1]){
+  const nozzle=(z,r)=>Array.from({length:24},(_,i)=>[side*.62+r*Math.cos(2*Math.PI*i/24),-.08+r*Math.sin(2*Math.PI*i/24),z]),lip=nozzle(-4.76,.326),throat=nozzle(-4.30,.17);
+  for(const [i,eye] of [[14,[side*.62+.5,.22,-9]],[2,[side*.62-.5,-.38,-9]]]){
+   const wall=[lip[i],lip[i+1],throat[i+1],throat[i]];view(transport,eye,[side*.62,-.08,-4.5]);
+   seen.push(shows(V.mul(V.add(wall[0],V.add(wall[1],wall[2])),1/3),wall));
+  }
+  // The lip between the outer cone and the throat faces astern.
+  const rim=nozzle(-4.76,.39);view(transport,[side*.62,-.08,-9],[side*.62,-.08,-4.5]);
+  seen.push(shows(V.mul(V.add(rim[5],V.add(rim[6],lip[6])),1/3),[rim[5],rim[6],lip[6],lip[5]]));
+ }`);
+ assert.equal(run('seen.join()'),Array(14).fill('true').join());
+});
 test('Canvas mesh triangles crossing the near plane clip to finite polygons',()=>{
  const run=game();run(`let vertices=[],fills=0;let r=Object.create(SpaceRenderer.prototype);r.cam={eye:[0,0,0],basis:V.basis()};r.lens=[1,1];r.canvas={width:800,height:600};r.ctx={beginPath(){},moveTo(...p){vertices.push(p)},lineTo(...p){vertices.push(p)},closePath(){},fill(){fills++}};let mesh={p:[-.1,-.1,.5,.1,-.1,.5,0,.1,-.3],n:[0,0,-1,0,0,-1,0,0,-1],c:Array(9).fill(.7),e:[0,0,0]};r.drawCanvasMesh({obj:{m:mesh},pos:[0,0,0],scale:[1,1,1],basis:V.basis(),mode:0});`);
  assert.equal(run('fills'),1);assert.equal(run('vertices.length'),4);assert.equal(run('vertices.flat().every(Number.isFinite)'),true);

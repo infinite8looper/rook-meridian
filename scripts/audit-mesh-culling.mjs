@@ -277,8 +277,10 @@ function screen(mesh,detail=false){
  return result;
 }
 
-// Meshes read plate by plate and left as they are, with the reason. `rays` is
-// the highest culled count this screen may report for the mesh before it fails.
+// Meshes read and left as they are, with the reason. A key is a mesh name as
+// the table prints it, or a builder (Models.rock) for all of its variants.
+// `rays` is the highest culled count the screen may report for one mesh
+// before it fails again.
 const reviewed=JSON.parse(fs.readFileSync(path.join(here,'scripts/audit-mesh-culling.reviewed.json'),'utf8'));
 
 const run=loadGame(),{built,failed}=collect(run);
@@ -286,11 +288,11 @@ if(flag('list')){for(const row of built)console.log(row.name,row.mesh.p.length/9
 const rows=[];
 for(const row of built){
  if(only&&!row.name.toLowerCase().includes(wanted))continue;
- const result=screen(row.mesh,flag('detail')),note=reviewed[row.name];
+ const result=screen(row.mesh,flag('detail')),note=reviewed[row.name]||reviewed[row.builder];
  const state=!result.culled?'clean':note&&result.culled<=note.rays?'reviewed':result.share>threshold?'FAIL':'below threshold';
  rows.push({name:row.name,...result,state,reason:note?.reason||null});
 }
-const failing=rows.filter(row=>row.state==='FAIL'),stale=Object.keys(reviewed).filter(name=>!only&&!built.some(row=>row.name===name));
+const failing=rows.filter(row=>row.state==='FAIL'),stale=Object.keys(reviewed).filter(name=>!only&&!built.some(row=>row.name===name||row.builder===name));
 const view=d=>'('+d.map(v=>v>0?'+'+v:String(v)).join(',')+')';
 if(flag('json'))console.log(JSON.stringify({grid,threshold,viewpoints:directions.length,meshes:rows,notBuilt:failed,notMeshes,staleReviews:stale},null,1));
 else{

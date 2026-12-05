@@ -18,5 +18,9 @@ export const meshProbes={
  // The Bellwether rock and ore works, looking into the receiving shaft.
  'mesh-bell-ore-shaft':probe(['Landmarks.researchLab(true)','Landmarks.bellOreWorks()'],[26,9,150],60,[0,0,40],[0,10,30]),
  // The torn side plate of a Veil flagship bow, from outside the hull.
- 'mesh-veil-fragment':probe('Landmarks.veilFragment("flag bow")',[-95,22,-85],1,[-18,0,-30]),
+ 'mesh-veil-fragment':probe('Landmarks.veilFragment("flag bow")',[-62,6,-52],1,[-21,0,-32],[-20,15,-10]),
+ // The berth mouth of the Gloaming shelf, from outside.
+ 'mesh-gloaming-berth':probe('Landmarks.gloamingShell(true)',[70,40,-440],1,[0,0,-150],[20,30,-60]),
+ // The engine nozzles of the prison transport, from astern.
+ 'mesh-prison-transport-nozzles':probe('Landmarks.prisonTransport()',[9,5,-50],6,[0,-.5,-27],[2,4,-12]),
 };

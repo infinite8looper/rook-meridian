@@ -30,6 +30,12 @@
   function join(m,A,B,col,e=0){
     const inside=midway(mean(A),mean(B));for(let i=0;i<A.length;i++){const j=(i+1)%A.length;quad(m,A[i],A[j],B[j],B[i],col,e,inside);}
   }
+  // The wall of a recess, seen from within it: join() wound toward the middle.
+  // The Canvas renderer culls by these normals; WebGL draws both sides.
+  function recess(m,A,B,col,e=0){
+    const middle=midway(mean(A),mean(B));
+    for(let i=0;i<A.length;i++){const j=(i+1)%A.length;quad(m,A[i],A[j],B[j],B[i],col,e,add(middle,scale(sub(midway(A[i],B[j]),middle),2)));}
+  }
   function tube(m,a,b,r0,r1,col,n=8,e=0,angle=0){
     const axis=unit(sub(b,a)),u=unit(cross(axis,Math.abs(axis[1])>.85?[1,0,0]:[0,1,0])),v=cross(axis,u),A=[],B=[];
     for(let i=0;i<n;i++){const t=TAU*i/n+angle,d=add(scale(u,Math.cos(t)),scale(v,Math.sin(t)));A.push(add(a,scale(d,r0)));B.push(add(b,scale(d,r1)));}
@@ -511,7 +517,7 @@
     });
     if(base){
       const lip=sections[0],inner=lip.map(([x,y])=>[x*.83,y*.83,-127]);
-      join(m,lip,inner,'#445249');cap(m,inner,'#303c38',0,[0,0,-125]);
+      recess(m,lip,inner,'#445249');cap(m,inner,'#303c38',0,[0,0,-125]);
     }
     return m;
   }
@@ -717,17 +723,19 @@
         return [x,y+tilt*x+.028*Math.sin(3*a+phase[2])*envelope+ledge,z];
       });
     }
-    function skin(a,b,color){
+    function skin(a,b,color,inside=[0,0,0]){
       for(let i=0;i<segments;i++){
         const j=(i+1)%segments;
-        quad(m,a[i],a[j],b[j],b[i],shade(color,.91+.16*rand()),0,[0,0,0]);
+        quad(m,a[i],a[j],b[j],b[i],shade(color,.91+.16*rand()),0,inside);
       }
     }
     let lower=section(0,1,0);cap(m,lower,'#514c45',0,[0,0,0]);
     for(let l=1;l<=layers;l++){
       const step=.014+.045*rand(),face=section(l,1,0),lip=section(l,1-step,-.011);
       skin(lower,lip,shade(l%5===0?'#93816c':'#68615a',.81+.30*rand()));
-      skin(lip,face,l%3===0?'#b3a68c':'#857e72');
+      // Each ledge is the underside of the bed above it. Seen from the slab's
+      // centre the upper ones would be wound upward, into the stone.
+      skin(lip,face,l%3===0?'#b3a68c':'#857e72',[0,9,0]);
       lower=face;
     }
     const top=[0,thickness+.047,0];
@@ -748,8 +756,11 @@
       }
     }else if(seed%3===1){
       const twist=(rand()-.5)*.46;
-      quad(m,[-width,0,-length],[width,twist,-length],[width,.07,length],[-width-.08,.05,length],iron);
-      quad(m,[-width,.03,length],[width,.05,length],[width,twist-.02,-length],[-width,-.02,-length],rust);
+      // The upper skin faces up and the oxidised underside down: Canvas culls
+      // by these normals. Both sheets fold along the same diagonal, so the
+      // underside stays beneath the skin instead of cutting through it.
+      quad(m,[-width,0,-length],[-width-.08,.05,length],[width,.07,length],[width,twist,-length],iron);
+      quad(m,[-width,-.02,-length],[width,twist-.02,-length],[width,.05,length],[-width,.03,length],rust);
       for(let k=0;k<4;k++)box(m,[0,.035,-length*.75+k*.40],[width*1.8,.045,.042],rust);
     }else{
       for(const x of [-width,width]){
@@ -2120,12 +2131,13 @@
       join(m,nozzle(-4.10,.34),nozzle(-4.74,.39),charcoal);
       const lip=nozzle(-4.76,.39),inner=nozzle(-4.76,.326);
       for(let i=0;i<24;i++){
-        const j=(i+1)%24;quad(m,lip[i],lip[j],inner[j],inner[i],i%3?steel:titanium);
+        // The lip faces astern.
+        const j=(i+1)%24;quad(m,lip[i],lip[j],inner[j],inner[i],i%3?steel:titanium,0,[side*.62,-.08,-4.5]);
         const a=i*TAU/24;
         if(i%2===0)tube(m,[side*.62+.35*Math.cos(a),-.08+.35*Math.sin(a),-4.13],
           [side*.62+.38*Math.cos(a),-.08+.38*Math.sin(a),-4.66],.021,.012,steel,6);
       }
-      join(m,inner,nozzle(-4.30,.17),'#27333a');
+      recess(m,inner,nozzle(-4.30,.17),'#27333a');
       tube(m,[side*.62,-.08,-4.29],[side*.62,-.08,-4.31],.17,.16,'#422e28',22,.03);
       box(m,[side*.73,.7,2.7],[.15,.12,.34],amber,.45);
     }
@@ -3602,7 +3614,9 @@
       const key=m.p.slice(i,i+3).join(',');keys.push(key);normals.set(key,add(normals.get(key)||[0,0,0],m.n.slice(i,i+3)));
     }
     for(let i=0;i<keys.length;i++){
-      const j=i*3,[x,y,z]=m.p.slice(j,j+3),n=unit(add(unit(normals.get(keys[i])),scale(m.n.slice(j,j+3),.34)));
+      // Canvas culls and lights a triangle by the stored normal of its first
+      // corner. That one stays true to the plate; the other two are smoothed.
+      const j=i*3,[x,y,z]=m.p.slice(j,j+3),n=i%3?unit(add(unit(normals.get(keys[i])),scale(m.n.slice(j,j+3),.34))):m.n.slice(j,j+3);
       const band=.82+.13*Math.sin(14*y+3*z+Math.sin(x*7))+.05*Math.sin(11*z-8*x);
       for(let k=0;k<3;k++){m.n[j+k]=n[k];m.c[j+k]*=band;}
     }
@@ -3766,6 +3780,15 @@
     }
     const frame=z=>[[-.36,-.19,z],[.36,-.19,z],[.36,.19,z],[-.36,.19,z]];
     join(m,frame(1.16),frame(.48),charcoal);cap(m,frame(.48),dark,0,[0,0,2]);
+    // That sheath faces the rock around the shaft. Line the shaft with plates
+    // wound toward the open bay, as the research berth is: Canvas culls by
+    // these normals, WebGL draws both sides.
+    const bay=[0,0,.82],portal=frame(1.16),room=portal.map(([x,y,z])=>[x*.985,y*.985,z]),end=frame(.485).map(([x,y,z])=>[x*.985,y*.985,z]);
+    for(let i=0;i<4;i++){
+      const j=(i+1)%4,beyond=add(bay,scale(sub(midway(room[i],end[j]),bay),2));
+      quad(m,room[i],room[j],end[j],end[i],charcoal,0,beyond);quad(m,portal[i],portal[j],room[j],room[i],charcoal,0,bay);
+    }
+    cap(m,end,dark,0,[0,0,0]);
     box(m,[0,-.22,1.39],[1.12,.06,.90],steel);
     for(const side of [-1,1]){
       box(m,[side*.395,.005,1.14],[.07,.46,.12],oxide);
@@ -3829,7 +3852,12 @@
     const m=mesh(),lip='#bd8b50';
     for(const x of [-.041,.041])tube(m,[x,.245,0],[x,.023,0],.008,.008,titanium,8);
     const frame=(w,h,y)=>[[-w,y,-h],[w,y,-h],[w,y,h],[-w,y,h]];
-    join(m,frame(.08,.070,-.12),frame(.115,.092,-.016),lip);cap(m,frame(.09,.072,-.033),dark,0,[0,-.2,0]);
+    const rim=frame(.115,.092,-.016),ore=frame(.09,.072,-.033),floor=frame(.08,.070,-.12);
+    join(m,floor,rim,lip);cap(m,ore,dark,0,[0,-.2,0]);
+    // Close the hopper for the Canvas renderer, which culls by these normals:
+    // a floor facing down, and an inner lip from the rim to the ore facing up.
+    cap(m,floor,lip,0,[0,0,0]);
+    for(let i=0;i<4;i++){const j=(i+1)%4;quad(m,rim[i],rim[j],ore[j],ore[i],dark,0,[0,-.2,0]);}
     for(let k=0;k<7;k++){
       const x=.058*Math.sin(k*2.4),z=.045*Math.cos(k*1.8);
       tube(m,[x,-.043,z],[x+.012,-.002+.01*(k%3),z],.045,.014,k%2?'#925e41':'#674d42',5);
@@ -4518,7 +4546,11 @@
     disc(m,-.7,.7,1.4,1.25,steel,16);
     for(let i=0;i<10;i++){
       const a=i*TAU/10;
-      quad(m,radial(a,1,0),radial(a+.12,7.4,.55),radial(a+.36,7.3,-.4),radial(a+.40,1,-.25),'#758f90');
+      // A blade is one sheet seen from both sides. Canvas culls by the stored
+      // normal, so each side needs its own plate on the same fold; WebGL draws
+      // either.
+      const blade=[radial(a,1,0),radial(a+.12,7.4,.55),radial(a+.36,7.3,-.4),radial(a+.40,1,-.25)];
+      quad(m,blade[0],blade[1],blade[2],blade[3],'#758f90');quad(m,blade[0],blade[3],blade[2],blade[1],'#758f90');
     }
     return m;
   }
@@ -4570,7 +4602,9 @@
       // voids take the same shape for light, missiles and a fitted ship.
       const lower=[side*width,-height*.7,-end*.48],upper=[side*width,height*.59,-end*.46],
         corner=[side*width*.75,height*.65,-end*.28],rag=[side*width*.81,-height*.37,-end*.49];
-      quad(m,lower,upper,corner,rag,'#505953');
+      // A torn plate is seen from outside the hull and from a flight within
+      // it. Canvas culls by the stored normal, so it carries both faces.
+      quad(m,lower,upper,corner,rag,'#505953');quad(m,lower,rag,corner,upper,'#505953');
       tube(m,lower,rag,.46,.19,'#966d4a',7);
     }
     for(const side of [-1,1]){
