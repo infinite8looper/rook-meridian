@@ -38,6 +38,46 @@ precision highp float;
 uniform vec3 eye,vr,vu,vf; uniform vec2 lens;
 vec4 project(vec3 w){vec3 rel=w-eye;float d=dot(rel,vf);return vec4(dot(rel,vr)/lens.x,dot(rel,vu)/lens.y,d-0.3,d);}
 `;
+// Scratch storage for the Canvas painter, shared by every mesh and grown to the
+// largest one drawn. xy holds up to five clipped corners for each triangle.
+const canvasFaces={xy:new Float64Array(0),first:new Int32Array(0),size:new Uint8Array(0),depth:new Float64Array(0),bits:null,ink:new Int32Array(0),
+ textureAt:new Int32Array(0),shade:new Float64Array(0),order:new Int32Array(0),spare:new Int32Array(0),styles:[],bins:new Int32Array(256),
+ low:new Uint8Array(new Uint32Array([1]).buffer)[0]===1?0:1};
+function growCanvasFaces(count){
+ const f=canvasFaces,room=Math.max(256,Math.ceil(count*1.25));
+ f.xy=new Float64Array(room*10);f.first=new Int32Array(room);f.size=new Uint8Array(room);f.depth=new Float64Array(room);f.bits=new Uint32Array(f.depth.buffer);
+ f.ink=new Int32Array(room);f.textureAt=new Int32Array(room);f.shade=new Float64Array(room);f.order=new Int32Array(room);f.spare=new Int32Array(room);
+}
+const canvasHex=Array.from({length:256},(_,i)=>(i<16?'0':'')+i.toString(16));
+const canvasInk=colour=>'#'+canvasHex[colour>>16]+canvasHex[colour>>8&255]+canvasHex[colour&255];
+// Far-to-near order of the first count records: the same order as a stable
+// sort((a,b)=>b.depth-a.depth). Positive doubles order as their bit patterns,
+// so a byte-wise radix pass per differing byte replaces the comparisons.
+function sortCanvasFaces(count,positive){
+ const f=canvasFaces,depth=f.depth;let order=f.order;
+ if(!positive){
+  // Not expected after near clipping: keep the comparison sort's own answer.
+  const sorted=Array.from({length:count},(_,i)=>i).sort((a,b)=>depth[b]-depth[a]);
+  for(let i=0;i<count;i++)order[i]=sorted[i];
+  return order;
+ }
+ if(count<=24){
+  for(let i=0;i<count;i++){const d=depth[i];let j=i-1;while(j>=0&&depth[order[j]]<d){order[j+1]=order[j];j--}order[j+1]=i}
+  return order;
+ }
+ for(let i=0;i<count;i++)order[i]=i;
+ const bits=f.bits,bins=f.bins;let spare=f.spare;
+ for(let byte=0;byte<8;byte++){
+  const word=byte<4?f.low:1-f.low,shift=8*(byte&3);
+  bins.fill(0);
+  for(let i=0;i<count;i++)bins[255-(bits[2*i+word]>>>shift&255)]++;
+  if(bins[255-(bits[word]>>>shift&255)]===count)continue;
+  let sum=0;for(let b=0;b<256;b++){const size=bins[b];bins[b]=sum;sum+=size}
+  for(let i=0;i<count;i++){const t=order[i];spare[bins[255-(bits[2*t+word]>>>shift&255)]++]=t}
+  const swap=order;order=spare;spare=swap;
+ }
+ return order;
+}
 class SpaceRenderer{
  constructor(canvas,alpha=false){
   const options={alpha,antialias:true,powerPreference:'high-performance'};
@@ -763,7 +803,7 @@ class SpaceRenderer{
   if(brightness<.98){ctx.fillStyle='rgba(0,0,0,'+(1-brightness)+')';ctx.fill()}
  }
  drawCanvasMesh(o){
-  const {obj,pos,scale,basis}=o,m=obj.m,ctx=this.ctx,w=this.canvas.width,h=this.canvas.height,near=.21,triangles=[];
+  const {obj,pos,scale,basis}=o,m=obj.m,ctx=this.ctx,w=this.canvas.width,h=this.canvas.height,near=.21;
   const atlas=m.surfaceAtlas||o.texture,material=m.uv&&atlas?this.canvasMappedMaterial(atlas):null;
   // Transform directly from mesh space to camera space. Avoid constructing
   // world-space arrays for every vertex and reject back faces before projection.
@@ -806,25 +846,49 @@ class SpaceRenderer{
    const pad=Math.ceil(extent)+2;left=Math.floor(px)-pad;top=Math.floor(py)-pad;side=2*pad+2;
    tile=orbitalTile(side,side);picture={dx:left-px,dy:top-py,visibility,shape,beam,tint};
   }
-  const tint=o.mode===2?rgb(o.color):null,p=m.p,n=m.n,c=m.c;
+  const tint=o.mode===2?rgb(o.color):null,p=m.p,n=m.n,c=m.c,ring=o.mode===15,reveal=o.revealZ!=null;
+  // One record per visible triangle goes into shared typed arrays. A hull
+  // facing the camera would otherwise allocate five arrays and an object per
+  // triangle on every frame.
+  const faces=canvasFaces,count=p.length/9;
+  if(faces.depth.length<count)growCanvasFaces(count);
+  const {xy,first,size,depth:depths,ink,textureAt,shade,styles}=faces;
+  const ox=offset[0],oy=offset[1],oz=offset[2],[m00,m01,m02]=matrix[0],[m10,m11,m12]=matrix[1],[m20,m21,m22]=matrix[2];
+  const halfW=w*.5,halfH=h*.5,inspection=(o.mode===22||o.mode===23)?.20+.42/(1+fogDistance*fogDistance*.00008):0;
+  let total=0,at=0,positive=true;
   for(let i=0;i<p.length;i+=9){
    const nx=n[i],ny=n[i+1],nz=n[i+2];
-   if(o.mode!==15&&nx*(eye[0]-p[i])+ny*(eye[1]-p[i+1])+nz*(eye[2]-p[i+2])<0)continue;
-   let polygon=[];
-   for(let j=i;j<i+9;j+=3){const x=p[j],y=p[j+1],z=p[j+2];polygon.push([offset[0]+matrix[0][0]*x+matrix[0][1]*y+matrix[0][2]*z,offset[1]+matrix[1][0]*x+matrix[1][1]*y+matrix[1][2]*z,offset[2]+matrix[2][0]*x+matrix[2][1]*y+matrix[2][2]*z])}
-   if(o.revealZ!=null){
-    const depths=[i,i+3,i+6].map(j=>o.revealAxis?p[j]*o.revealAxis[0]+p[j+1]*o.revealAxis[1]+p[j+2]*o.revealAxis[2]:p[j+2]);
-    polygon=this.clipFace(polygon,depths,o.revealZ);
+   if(!ring&&nx*(eye[0]-p[i])+ny*(eye[1]-p[i+1])+nz*(eye[2]-p[i+2])<0)continue;
+   let x=p[i],y=p[i+1],z=p[i+2];
+   const ax=ox+m00*x+m01*y+m02*z,ay=oy+m10*x+m11*y+m12*z,az=oz+m20*x+m21*y+m22*z;
+   x=p[i+3];y=p[i+4];z=p[i+5];
+   const bx=ox+m00*x+m01*y+m02*z,by=oy+m10*x+m11*y+m12*z,bz=oz+m20*x+m21*y+m22*z;
+   x=p[i+6];y=p[i+7];z=p[i+8];
+   const cx=ox+m00*x+m01*y+m02*z,cy=oy+m10*x+m11*y+m12*z,cz=oz+m20*x+m21*y+m22*z;
+   let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity,depth=0,points=3,clear;
+   if(!reveal&&az>=near&&bz>=near&&cz>=near){
+    // Whole triangle ahead of the near plane: project without building a polygon.
+    const x0=halfW+ax*sx/az,y0=halfH-ay*sy/az,x1=halfW+bx*sx/bz,y1=halfH-by*sy/bz,x2=halfW+cx*sx/cz,y2=halfH-cy*sy/cz;
+    minX=Math.min(x0,x1,x2);maxX=Math.max(x0,x1,x2);minY=Math.min(y0,y1,y2);maxY=Math.max(y0,y1,y2);
+    if(!tile&&(maxX<0||minX>w||maxY<0||minY>h))continue;
+    xy[at]=x0;xy[at+1]=y0;xy[at+2]=x1;xy[at+3]=y1;xy[at+4]=x2;xy[at+5]=y2;
+    depth=(az+bz+cz)/3;clear=az>near+.01&&bz>near+.01&&cz>near+.01;
+   }else{
+    let polygon=[[ax,ay,az],[bx,by,bz],[cx,cy,cz]];
+    if(reveal){
+     const cuts=[i,i+3,i+6].map(j=>o.revealAxis?p[j]*o.revealAxis[0]+p[j+1]*o.revealAxis[1]+p[j+2]*o.revealAxis[2]:p[j+2]);
+     polygon=this.clipFace(polygon,cuts,o.revealZ);
+    }
+    if(polygon.length<3)continue;
+    if(polygon.some(v=>v[2]<near))polygon=this.clipFace(polygon,polygon.map(v=>v[2]),near);
+    points=polygon.length;
+    if(points<3)continue;
+    for(let k=0;k<points;k++){const v=polygon[k],px=halfW+v[0]*sx/v[2],py=halfH-v[1]*sy/v[2];xy[at+2*k]=px;xy[at+2*k+1]=py;minX=Math.min(minX,px);maxX=Math.max(maxX,px);minY=Math.min(minY,py);maxY=Math.max(maxY,py);depth+=v[2]}
+    if(!tile&&(maxX<0||minX>w||maxY<0||minY>h))continue;
+    depth/=points;clear=polygon.every(v=>v[2]>near+.01);
    }
-   if(polygon.length<3)continue;
-   if(polygon.some(v=>v[2]<near))polygon=this.clipFace(polygon,polygon.map(v=>v[2]),near);
-   if(polygon.length<3)continue;
-   const xy=[];let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity,depth=0;
-   for(const v of polygon){const x=w*.5+v[0]*sx/v[2],y=h*.5-v[1]*sy/v[2];xy.push(x,y);minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);depth+=v[2]}
-   if(!tile&&(maxX<0||minX>w||maxY<0||minY>h))continue;
    const normalLength=Math.hypot(nx/scale[0],ny/scale[1],nz/scale[2])||1;
-   const inspection=(o.mode===22||o.mode===23)?.20+.42/(1+fogDistance*fogDistance*.00008):0;
-   const brightness=o.mode===15?1:.38+inspection+.82*Math.max(0,(nx*light[0]+ny*light[1]+nz*light[2])/normalLength)+Math.max(0,m.e[i/3]||0);
+   const brightness=ring?1:.38+inspection+.82*Math.max(0,(nx*light[0]+ny*light[1]+nz*light[2])/normalLength)+Math.max(0,m.e[i/3]||0);
    let red=clamp((tint?tint[0]:c[i])*brightness,0,1),green=clamp((tint?tint[1]:c[i+1])*brightness,0,1),blue=clamp((tint?tint[2]:c[i+2])*brightness,0,1);
    const uvAt=i/3*2,mapped=material&&m.uv[uvAt]>=0&&m.uv[uvAt+2]>=0&&m.uv[uvAt+4]>=0;
    if(mapped){
@@ -834,12 +898,26 @@ class SpaceRenderer{
    }
    if(fog){red=fog[0]+(red-fog[0])*visibility;green=fog[1]+(green-fog[1])*visibility;blue=fog[2]+(blue-fog[2])*visibility}
    red=Math.round(red*255);green=Math.round(green*255);blue=Math.round(blue*255);
-   triangles.push({depth:depth/polygon.length,xy,textureAt:mapped&&!fog&&xy.length===6&&polygon.every(v=>v[2]>near+.01)&&(maxX-minX)*(maxY-minY)>45?uvAt:null,brightness,color:o.mode===15?'rgba('+red+','+green+','+blue+','+(.12+.42*c[i])+')':'rgb('+red+','+green+','+blue+')'});
+   first[total]=at;size[total]=points;depths[total]=depth;shade[total]=brightness;
+   textureAt[total]=mapped&&!fog&&points===3&&clear&&(maxX-minX)*(maxY-minY)>45?uvAt:-1;
+   // A packed colour is only usable for whole channel values; anything else keeps the text form.
+   if(ring||!(red>=0&&red<=255&&green>=0&&green<=255&&blue>=0&&blue<=255)){ink[total]=-1;styles[total]=ring?'rgba('+red+','+green+','+blue+','+(.12+.42*c[i])+')':'rgb('+red+','+green+','+blue+')'}
+   else ink[total]=red<<16|green<<8|blue;
+   if(!(depth>0))positive=false;
+   at+=2*points;total++;
   }
-  triangles.sort((a,b)=>b.depth-a.depth);
+  const order=sortCanvasFaces(total,positive);
   const paint=tile?tile.getContext('2d',{willReadFrequently:true}):ctx;
   if(tile)paint.translate(-left,-top);
-  for(const t of triangles){paint.fillStyle=t.color;paint.beginPath();paint.moveTo(t.xy[0],t.xy[1]);for(let i=2;i<t.xy.length;i+=2)paint.lineTo(t.xy[i],t.xy[i+1]);paint.closePath();paint.fill();if(t.textureAt!=null)this.paintCanvasMaterial(paint,material,t.xy,m.uv,t.textureAt,t.brightness)}
+  // Consecutive triangles often share a colour: the style is only set when it changes.
+  let inked=-1;
+  for(let k=0;k<total;k++){
+   const t=order[k],from=first[t],to=from+2*size[t],colour=ink[t];
+   if(colour<0){paint.fillStyle=styles[t];inked=-1}
+   else if(colour!==inked){paint.fillStyle=canvasInk(colour);inked=colour}
+   paint.beginPath();paint.moveTo(xy[from],xy[from+1]);for(let j=from+2;j<to;j+=2)paint.lineTo(xy[j],xy[j+1]);paint.closePath();paint.fill();
+   if(textureAt[t]>=0){this.paintCanvasMaterial(paint,material,[xy[from],xy[from+1],xy[from+2],xy[from+3],xy[from+4],xy[from+5]],m.uv,textureAt[t],shade[t]);inked=-1}
+  }
   if(tile){
    picture.image=tile.transferToImageBitmap?.()||tile;
    const old=views.get(obj);old?.image.close?.();views.set(obj,picture);

@@ -894,6 +894,24 @@ test('Canvas draws the research berth lining through its open mouth and its shea
  view(lab,[0,0,-4],[0,0,.8]);seen.push(shows([0,0,.48],endWall));view(lab,[-4,0,.8],[0,0,.8]);seen.push(shows([-.34,0,.82],[mouth[0],mouth[1],endWall[1],endWall[0]]));`);
  assert.equal(run('seen.join()'),'true,true,true,true,true,true,true');
 });
+test('Canvas painter orders triangles exactly as a stable far-to-near comparison sort',()=>{
+ const run=game();run(`let seed=7,mismatch=[];const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ for(const count of [0,1,2,24,25,300,5000]){
+  for(const spread of [1e-9,.5,4000]){
+   growCanvasFaces(count);
+   // Repeated depths test that equal triangles keep their mesh order.
+   for(let i=0;i<count;i++)canvasFaces.depth[i]=.21+spread*Math.floor(random()*Math.max(2,count/3))/Math.max(2,count/3)+(i%7?0:random()*spread);
+   const expected=Array.from({length:count},(_,i)=>i).sort((a,b)=>canvasFaces.depth[b]-canvasFaces.depth[a]);
+   const order=sortCanvasFaces(count,true);
+   if(expected.some((v,i)=>order[i]!==v))mismatch.push(count+'/'+spread);
+  }
+ }
+ // A depth that is not positive falls back to the comparison sort itself.
+ growCanvasFaces(40);for(let i=0;i<40;i++)canvasFaces.depth[i]=(i*7%11)-5;
+ const signed=Array.from({length:40},(_,i)=>i).sort((a,b)=>canvasFaces.depth[b]-canvasFaces.depth[a]),fallback=sortCanvasFaces(40,false);
+ if(signed.some((v,i)=>fallback[i]!==v))mismatch.push('signed');`);
+ assert.equal(run('mismatch.join()'),'');
+});
 test('Canvas mesh triangles crossing the near plane clip to finite polygons',()=>{
  const run=game();run(`let vertices=[],fills=0;let r=Object.create(SpaceRenderer.prototype);r.cam={eye:[0,0,0],basis:V.basis()};r.lens=[1,1];r.canvas={width:800,height:600};r.ctx={beginPath(){},moveTo(...p){vertices.push(p)},lineTo(...p){vertices.push(p)},closePath(){},fill(){fills++}};let mesh={p:[-.1,-.1,.5,.1,-.1,.5,0,.1,-.3],n:[0,0,-1,0,0,-1,0,0,-1],c:Array(9).fill(.7),e:[0,0,0]};r.drawCanvasMesh({obj:{m:mesh},pos:[0,0,0],scale:[1,1,1],basis:V.basis(),mode:0});`);
  assert.equal(run('fills'),1);assert.equal(run('vertices.length'),4);assert.equal(run('vertices.flat().every(Number.isFinite)'),true);
