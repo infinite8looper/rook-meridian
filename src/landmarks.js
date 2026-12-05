@@ -3637,6 +3637,83 @@
     for(const x of [-.53,.53])tube(m,[x,-.16,.67],[x*.92,-.62,.64],.045,.038,'#a78b69',5);
     return m;
   }
+  // Measured from the CC0 MakeHuman body. Regenerate with scripts/sample-crew-anatomy.py.
+  const crewLimbSections={
+    sleeve:[
+      [98,99,100,96,94,89,82,83,93,121,128,113,107,100,98,98],
+      [95,98,101,101,100,94,88,87,95,119,124,111,103,96,93,92],
+      [85,91,99,106,105,100,94,93,99,118,124,115,103,94,88,85],
+      [82,89,101,109,109,104,95,92,101,117,123,116,103,91,85,81],
+      [82,90,106,113,115,107,97,94,102,114,118,112,101,88,82,79],
+      [81,91,107,117,117,110,101,99,106,114,113,106,98,85,77,79],
+      [81,94,113,125,118,110,104,104,107,110,109,99,90,83,76,75],
+    ],
+    forearm:[
+      [84,88,97,107,114,115,110,114,119,115,102,92,87,84,87,84],
+      [87,88,95,102,106,106,105,111,120,116,105,97,90,88,94,89],
+      [88,89,93,97,98,97,100,109,120,117,109,102,95,93,101,91],
+      [90,89,90,92,94,94,98,108,119,116,109,106,100,98,102,95],
+      [90,87,87,88,90,95,99,108,117,115,112,109,105,100,101,97],
+      [88,81,78,80,86,96,103,112,114,114,115,114,109,106,104,98],
+      [84,73,69,72,81,97,111,114,109,111,119,125,119,113,107,98],
+    ],
+    thigh:[
+      [74,87,106,115,114,117,120,118,112,109,107,101,89,82,77,72],
+      [78,91,111,120,115,114,114,110,105,102,102,99,94,88,81,75],
+      [78,92,112,124,117,112,109,106,101,100,102,99,95,90,84,77],
+      [80,90,111,125,120,114,107,101,99,101,102,100,95,89,85,79],
+      [80,88,106,123,120,118,111,102,100,103,104,98,94,88,84,81],
+      [79,87,102,112,116,119,114,104,100,106,106,101,98,93,87,79],
+      [79,82,93,103,107,108,110,104,100,106,109,113,108,102,93,83],
+    ],
+    shin:[
+      [108,85,73,65,55,51,52,59,72,91,124,156,163,161,152,134],
+      [111,89,76,64,52,46,44,48,61,87,126,159,170,170,160,138],
+      [117,98,83,65,52,47,43,45,53,74,117,160,171,174,163,139],
+      [119,102,89,71,58,51,47,49,56,71,102,148,170,169,160,138],
+      [121,106,95,81,66,58,53,54,61,74,97,128,159,160,153,136],
+      [119,110,104,94,80,68,60,59,62,74,90,113,143,151,142,132],
+      [112,109,112,112,104,88,74,63,63,71,81,102,125,137,127,120],
+    ],
+  };
+  function fitCrewGarment(m,part,side){
+    const sections=crewLimbSections[part];
+    if(!sections)return m;
+    const boneLength={sleeve:.295,forearm:.245,thigh:.405,shin:.405}[part];
+    const strength=part==='shin'?.59:.77;
+    const factor=(x,y,z)=>{
+      const t=-y/boneLength;
+      if(t<=0||t>=1)return 1;
+      const row=clamp((t-.26)*10,0,6),i=Math.floor(row);
+      const angle=(Math.atan2(z,side*x)/TAU+1)%1*16,j=Math.floor(angle),next=(j+1)%16;
+      const radius=k=>sections[k][j]+(angle-j)*(sections[k][next]-sections[k][j]);
+      const a=radius(i),b=radius(Math.min(6,i+1));
+      const ease=clamp(Math.min(t/.26,(1-t)/.14),0,1);
+      return 1+strength*ease*ease*(3-2*ease)*((a+(b-a)*(row-i))*.01-1);
+    };
+    // Sew pockets and tape onto the same form as the base cloth. Transform
+    // the smooth normals by the inverse transpose of the local deformation.
+    const h=.0001,seen=new Map();
+    for(let i=0;i<m.p.length;i+=3){
+      const x=m.p[i],y=m.p[i+1],z=m.p[i+2];
+      if(y>=0||y<=-boneLength)continue;
+      const key=x+','+y+','+z;
+      let local=seen.get(key);
+      if(!local){
+        const s=factor(x,y,z);
+        const dx=(factor(x+h,y,z)-factor(x-h,y,z))/(2*h);
+        const dy=(factor(x,y+h,z)-factor(x,y-h,z))/(2*h);
+        const dz=(factor(x,y,z+h)-factor(x,y,z-h))/(2*h);
+        const X=[s+x*dx,0,z*dx],Y=[x*dy,1,z*dy],Z=[x*dz,0,s+z*dz];
+        local={s,normal:[cross(Y,Z),cross(Z,X),cross(X,Y)]};seen.set(key,local);
+      }
+      m.p[i]=x*local.s;m.p[i+2]=z*local.s;
+      const [a,b,c]=local.normal;
+      const n=unit(add(scale(a,m.n[i]),add(scale(b,m.n[i+1]),scale(c,m.n[i+2]))));
+      m.n[i]=n[0];m.n[i+1]=n[1];m.n[i+2]=n[2];
+    }
+    return m;
+  }
   function deckLimb(part,medic,side=1){
     const m=mesh(),cloth=medic?'#a6b7af':'#415765',edge=medic?'#768b83':'#324652',boot='#344042';
     const leather='#645d51';
@@ -3682,7 +3759,7 @@
       form([[-.307,.030,.023,.015],[-.3,.039,.028,.014],[-.284,.040,.029,.009],
         [-.262,.035,.027,.003],[-.246,.029,.024]],leather,0,0,22);
       // The medic’s working glove has articulated knuckles drawn by the rig.
-      if(medic&&side>0)return m;
+      if(medic&&side>0)return fitCrewGarment(m,part,side);
       const thread='#897862',palm='#514a40';
       for(let i=0;i<4;i++){
         const x=side*(.027-i*.017),tip=[-.334,-.34,-.337,-.325][i],radius=.0093-i*.00065;
@@ -3714,7 +3791,7 @@
         tube(m,[-.041,y,.068],[.039,y+.013,.068],.004,.004,'#72766a',5);
       }
     }
-    return m;
+    return fitCrewGarment(m,part,side);
   }
   function abandonedLoadingArm(){
     const m=mesh(),rust='#966b51';
@@ -4929,29 +5006,51 @@
     return m;
   }
   function goldenCutFace(){
-    const m=mesh(),stone='#ae8466';
-    // Local units here are metres. The terrain further down the canyon is
-    // modeled in 20-metre units. Keep the fracture grain at excavation scale.
-    m.materialScale=.105;
-    const rock=(x,y)=>{
-      const seam=y+.86*Math.sin(x*.11)+.27*Math.sin(x*.43);
-      const bedding=.41*Math.sin(seam*1.22)+.16*Math.sin(seam*2.14+.54*Math.sin(x*.32));
-      return 30.4+1.13*Math.sin(x*.16+y*.096)+.67*Math.sin(x*.31-seam*.34)+bedding
-        +.15*Math.sin(x*1.27+seam*.84)+.072*Math.sin(x*2.03-seam*2.21);
+    const m=mesh(),rand=grow(74806),stone='#a17a60';
+    m.materialScale=.16;
+    // Divide the excavated wall along bedding and vertical joints. A hard bed
+    // projects beyond the friable seam below it and casts a lip in silhouette.
+    const xs=Array.from({length:157},(_,j)=>-34+(j===0||j===156?j:j+(rand()-.5)*.48)*68/156);
+    const beds=[8.25,9.21,10.66,11.05,12.40,13.12,13.66,15.17,16.23,16.62,
+      17.41,18.76,19.58,20.02,21.44,22.23,23.08,24.25];
+    const bedsAt=(x,height)=>{
+      const edge=clamp(Math.min(height-8.25,24.25-height)/3.5,0,1);
+      const fracture=.38*Math.tanh((x+14-height*.27)*1.45)-.27*Math.tanh((x-5+height*.18)*1.7);
+      return height+edge*(.52*Math.sin(.12*x+.07*height)+.14*Math.sin(.43*x-.21*height)+x*.0078+fracture);
     };
-    const points=Array.from({length:42},(_,i)=>Array.from({length:128},(_,j)=>{
-      const x=-34+j*68/127,y=8.25+i*16/41;
-      return [x,y,rock(x,y)];
-    }));
-    for(let i=0;i<points.length-1;i++)for(let j=0;j<points[i].length-1;j++){
-      const start=m.p.length;
-      quad(m,points[i][j],points[i+1][j],points[i+1][j+1],points[i][j+1],stone,0,[0,13,40]);
-      for(let k=start;k<m.p.length;k+=3){
-        const x=m.p[k],y=m.p[k+1],normal=unit([rock(x+.05,y)-rock(x-.05,y),rock(x,y+.05)-rock(x,y-.05),-.10]);
-        m.n[k]=normal[0];m.n[k+1]=normal[1];m.n[k+2]=normal[2];
+    const base=(x,y)=>30.92+.68*Math.sin(x*.18+y*.074)+.36*Math.sin(x*.31-y*.22);
+    const rows=[],colors=[];
+    const row=(h)=>xs.map(x=>{const y=bedsAt(x,h);return [x,y,base(x,y)+.32]});
+    rows.push(row(beds[0]));
+    for(let i=1;i<beds.length;i++){
+      const bottom=beds[i-1],top=beds[i],height=top-bottom;
+      const breaks=[];
+      for(let x=-39;x<39;x+=1.8+rand()*4.6)
+        breaks.push({x,lean:(rand()-.5)*1.1,depth:.18+rand()*.47,offset:(rand()-.5)*.70});
+      const hard=.29+rand()*.65;
+      const palette=['#a78163','#ab866d','#937561','#b58d69','#8b705d'];
+      const bedColor=palette[Math.floor(rand()*palette.length)];
+      for(const [t,step,tone] of [[.12,.30,.68],[.23,1,.80],[.79,.89,1],[.93,1.02,1.09]]){
+        rows.push(xs.map(x=>{
+          const y=bedsAt(x,bottom+height*t);
+          let nearest=Infinity,joint,block;
+          for(const mark of breaks){
+            const d=x-mark.x-mark.lean*(t-.5);
+            if(d>=0)block=mark;
+            if(Math.abs(d)<nearest){nearest=Math.abs(d);joint=mark}
+          }
+          const worn=.12*Math.sin(x*1.4+t*2+i)+.055*Math.sin(x*3.3-y);
+          const notch=(joint?.depth||0)*Math.max(0,1-nearest/.44);
+          const exposure=.16+.84*(.5+.5*Math.sin(x*.27+i*1.97+.65*Math.sin(x*.54-i)));
+          return [x,y,base(x,y)-hard*step*exposure+(block?.offset||0)+worn+notch];
+        }));
+        colors.push(shade(bedColor,tone));
       }
+      rows.push(row(top));colors.push(shade(bedColor,.81));
     }
-    const rim=[...points[0],...points.slice(1).map(r=>r.at(-1)),...points.at(-1).slice(0,-1).reverse(),...points.slice(1,-1).reverse().map(r=>r[0])];
+    for(let i=0;i<rows.length-1;i++)for(let j=0;j<xs.length-1;j++)
+      quad(m,rows[i][j],rows[i+1][j],rows[i+1][j+1],rows[i][j+1],colors[i]);
+    const rim=[...rows[0],...rows.slice(1).map(r=>r.at(-1)),...rows.at(-1).slice(0,-1).reverse(),...rows.slice(1,-1).reverse().map(r=>r[0])];
     const behind=rim.map(([x,y])=>[x,y,35.5]);join(m,rim,behind,stone);
     quad(m,[-34,8.25,35.5],[34,8.25,35.5],[34,24.25,35.5],[-34,24.25,35.5],stone,0,[0,13,31]);
     return m;
@@ -4968,6 +5067,52 @@
   }
   function fieldPageUV(page,u,v){
     const [x,y]=atlasQuarter(page,u,v);return [x*.5,y];
+  }
+  function fieldAwning(m){
+    // The field log is kept under a salt-stained fly, tensioned between four
+    // bolt-down standards. Leave the approach to the table open to the crew.
+    const iron='#5d6259',canvas='#ad9a72',thread='#8f7857',w=2.23;
+    const corner=(sx,sz)=>[sx*w,sz<0?2.92:3.24,sz<0?-.56:2.83];
+    for(const sx of [-1,1])for(const sz of [-1,1]){
+      const [x,h,z]=corner(sx,sz);
+      fieldCaseShell(m,[x,.037,z],[.29,.074,.31],.035,iron);
+      for(const a of [-1,1])tube(m,[x+a*.094,.072,z-.092],[x+a*.094,.09,z-.092],.024,.024,'#a8a293',6);
+      tube(m,[x,.07,z],[x,1.80,z],.052,.048,iron,14);
+      tube(m,[x,1.78,z],[x,h+.035,z],.035,.029,'#aba698',14);
+      tube(m,[x,1.67,z],[x,1.77,z],.062,.064,'#8d7353',12);
+      tube(m,[x-.097,h,z],[x+.097,h,z],.047,.047,iron,12);
+    }
+    const point=(u,v)=>{
+      const sag=Math.sin(Math.PI*u),span=Math.sin(Math.PI*v);
+      const ripple=.022*Math.sin(u*38+v*7)*sag*span;
+      return [(2*u-1)*w,2.92+.32*v-.33*sag-.19*span+ripple,-.56+3.39*v];
+    };
+    // The tensioned perimeter and the shallow ridges are visible from above
+    // and from the pilot's eye level beside the table.
+    const nx=24,nz=18,first=m.p.length;
+    for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){
+      const a=point(i/nx,j/nz),b=point((i+1)/nx,j/nz),c=point((i+1)/nx,(j+1)/nz),d=point(i/nx,(j+1)/nz);
+      quad(m,a,d,c,b,canvas);const down=[0,-.018,0];
+      quad(m,add(a,down),add(b,down),add(c,down),add(d,down),'#988768');
+      for(const [edge,p,q] of [[i===0,a,d],[i+1===nx,c,b],[j===0,b,a],[j+1===nz,d,c]]){
+        if(edge)quad(m,p,q,add(q,down),add(p,down),thread,0,[0,2.8,1.1]);
+      }
+    }
+    mapSurfaceTriangles(m,first,m.p.length,(x,y,z)=>fieldPageUV(2,.05+.89*(.5+x/(2*w)),.06+.86*(z+.56)/3.39));
+    for(const u of [0,.333,.667,1]){
+      for(let j=0;j<nz;j++)tube(m,point(u,j/nz),point(u,(j+1)/nz),.011,.011,thread,6);
+    }
+    // The rear spreader carries a caged inspection lantern and its power lead.
+    tube(m,corner(-1,1),corner(1,1),.044,.044,iron,12);
+    const x=-1.71,z=2.83;
+    tube(m,[x,3.19,z],[x,2.89,z],.012,.012,'#514a40',8);
+    for(const y of [2.64,2.86])tube(m,[x,y,z],[x,y+.038,z],.104,.10,iron,16);
+    tube(m,[x,2.685,z],[x,2.858,z],.065,.067,'#ffe0ab',18,.8);
+    for(let i=0;i<8;i++){
+      const a=i*TAU/8,dx=.092*Math.cos(a),dz=.092*Math.sin(a);
+      tube(m,[x+dx,2.674,z+dz],[x+dx,2.865,z+dz],.008,.008,iron,7);
+    }
+    tube(m,[x,3.18,z],[-2.23,3.2,z+.043],.013,.013,'#534e42',8);
   }
   function goldenSurveyBench(){
     const m=mesh(),paint='#a58051',iron='#4b514b',canvas='#928771',brass='#bd9a62';
@@ -5076,6 +5221,7 @@
     }
     box(m,[-.30,1.76,.24],[.34,.11,.21],iron);
     box(m,[-.30,1.695,.24],[.28,.029,.16],'#ffdfa5',.94);
+    fieldAwning(m);
     return m;
   }
   function goldenCoreRig(m){

@@ -152,7 +152,7 @@ class DeckRaster {
    if(localEye&&n[i]*(localEye[0]-p[i])+n[i+1]*(localEye[1]-p[i+1])+n[i+2]*(localEye[2]-p[i+2])<0)continue;
    const mapped=uv?.[2*i/3]>=0;
    const floor=mode===5&&Math.max(p[i+1],p[i+4],p[i+7])<.07?obj.deckLight:null;
-   const grain=!mapped&&e[i/3]<=0&&(metal||cloth&&e[i/3]<0)?detail:null;
+   const grain=!mapped&&e[i/3]<=0&&(metal||mode===12||cloth&&e[i/3]<0)?detail:null;
    // Project in local coordinates so the plate and twill grain follow moving parts.
    const vertical=Math.abs(n[i+1])>.55,side=!vertical&&Math.abs(n[i])>.55;
    const repeat=(cloth?2.4:mode===12?1.34:mode===5?.13:mode===9?.043:.92)*(mesh.materialScale||1);

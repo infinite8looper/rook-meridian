@@ -3800,6 +3800,19 @@ test('the stitched sleeve tape follows a single folded cloth surface around each
  assert.ok(worst<1e-6,'A second sleeve surface crosses the tape by '+worst+' metres');
 });
 
+test('Slate trousers carry the calf behind the shin and mirror its inside edge on the two legs',()=>{
+ const run=game();
+ const legs=run(`[-1,1].map(side=>{
+   const m=Landmarks.deckLimb('shin',true,side),point=[0,-.18,0];
+   const reach=axis=>meshContact(m,point,axis).distance;
+   return {rear:reach([0,0,-1]),front:reach([0,0,1]),inside:reach([-side,0,0]),outside:reach([side,0,0])};
+ })`);
+ for(const leg of legs){
+  assert.ok(leg.rear>leg.front*1.55,JSON.stringify(leg));
+  assert.ok(leg.outside>leg.inside*1.15,JSON.stringify(leg));
+ }
+});
+
 test('Slate trolley grates bridge an open channel and the berth keeps the same floor and hardware materials',()=>{
  const run=game();const result=run(`(()=>{
    const bay=Landmarks.custodyBay(),berth=Landmarks.custodyBerth();
@@ -10911,6 +10924,33 @@ test('retail afterburners follow the berth, fit any hull and retain their purcha
  assert.equal(run('flight.boost'),true);
  run("delete p.hardware;delete p.hardwareOwned");
  assert.equal(run("hardwareSpec('thruster').id"),'standard');
+});
+
+test('every boost bell has a dark recessed injector and its mounting shoe meets the hull',()=>{
+ const run=game();
+ const errors=run(`(()=>{
+  const errors=[];
+  for(const spec of Hardware.thruster){
+   const m=Items.hardware(spec,'thruster'),{point,radius}=m.boostNozzle;
+   const from=V.add(point,[0,0,-.2]),hit=meshContact(m,from,[0,0,1]);
+   const rim=meshContact(m,V.add(from,[radius*1.12,0,0]),[0,0,1]);
+   if(!hit||!rim||hit.distance-rim.distance<radius*.5||m.e.some(v=>v>0))errors.push(spec.id+' bore');
+  }
+  const craft={pos:[4,2,-9],direction:V.basis(.3,-.4,.25)};
+  for(const [i,h] of U.ships.entries()){
+   p.ship=i;let found=false;
+   visitPlayerEquipment(craft,{mesh(key,build,center,size,basis){
+    if(!key.startsWith('mounted-thruster-'))return;
+    const m=build(),foot=mountToWorld(m.boostFoot,center,basis,size);
+    const socket=fixedSocket(h.model,0,'thruster');
+    const surface=mountToWorld(socket.surface,craft.pos,craft.direction,pilotHullScale);
+    found=dist(foot,surface)<.0001;
+   }});
+   if(!found)errors.push(h.registry+' shoe');
+  }
+  return errors.join(', ');
+ })()`);
+ assert.equal(errors,'');
 });
 
 test('the Vigil quartermaster sells a subsidized thruster with the original rank and force',()=>{

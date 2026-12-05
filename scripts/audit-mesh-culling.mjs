@@ -151,7 +151,7 @@ const catalog={
  'Landmarks.boardingStair':`[-1,1].map(side=>['Landmarks.boardingStair(1.5,'+side+')',Landmarks.boardingStair(1.5,side)])`,
  'Landmarks.deckTempleHair':range('Landmarks.deckTempleHair','-1,1'),
  'Landmarks.deckHead':range('Landmarks.deckHead',`'medic','port watch','guard'`),
- 'Landmarks.deckLimb':`['sleeve','forearm','thigh','shin','boot'].flatMap(part=>[false,true].flatMap(medic=>(part==='shin'||part==='boot'?[1]:[-1,1]).map(side=>['Landmarks.deckLimb('+part+','+medic+','+side+')',Landmarks.deckLimb(part,medic,side)])))`,
+ 'Landmarks.deckLimb':`['sleeve','forearm','thigh','shin','boot'].flatMap(part=>[false,true].flatMap(medic=>(part==='boot'?[1]:[-1,1]).map(side=>['Landmarks.deckLimb('+part+','+medic+','+side+')',Landmarks.deckLimb(part,medic,side)])))`,
  // src/arch-sortie.js.
  'Landmarks.archFoundation':`[['Landmarks.archFoundation(archRockRings,archBoreRadius)',Landmarks.archFoundation(archRockRings,archBoreRadius)]]`,
  // Ship hulls: every model index, and every hull the registry sells.

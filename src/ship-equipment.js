@@ -153,7 +153,7 @@ function hullMissileRack(model,pos,direction,scale,side){
  // The mounting shoe follows the keel. The feed rails stay parallel to the thrust axis.
  const right=worldWeaponAxis(socket.basis[0],direction),forward=direction[2];
  const up=V.unit(V.cross(forward,right)),basis=[right,up,forward];
- return {pos:V.add(surface,V.mul(up,.20)),basis};
+ return {pos:V.add(surface,V.mul(up,.20)),surface,basis};
 }
 function missileRackPosition(craft=flight){return missileRackFrame(craft).pos}
 function missileRackCapacity(){return U.secondaries[p.secondary].kind==='torpedo'?1:4}
@@ -207,13 +207,14 @@ function visitPlayerEquipment(craft,r){
   r.mesh('dispenser-'+rack.spec.id,()=>rack.mesh,rack.center,rack.size,rack.axes);
  }
  const boost=hardwareSpec('thruster');
- if(boost.jacket){
+ {
   const rack=hullMissileRack(ship().model,craft.pos,craft.direction,pilotHullScale,'thruster');
-  const center=V.add(rack.pos,V.mul(rack.basis[1],.15)),size=.34;
+  const model=Items.hardware(boost,'thruster'),size=.34;
+  const center=V.sub(rack.surface,mountToWorld(model.boostFoot,[0,0,0],rack.basis,size));
   r.fitting?.('Thruster');
-  r.mesh('mounted-thruster-'+boost.id,()=>Items.hardware(boost,'thruster'),center,size,rack.basis);
+  r.mesh('mounted-thruster-'+boost.id,()=>model,center,size,rack.basis);
   if(craft.boost&&r.jets){
-   const socket=Items.hardware(boost,'thruster').boostNozzle;
+   const socket=model.boostNozzle;
    const nozzle=mountToWorld(socket.point,center,rack.basis,size),axis=V.mul(rack.basis[2],-1);
    queueDriveJet(r,nozzle,axis,size*socket.radius,2.6,[.51,.83,1],worldClock*16);
    r.glow(nozzle,'#b6dfff',.52);

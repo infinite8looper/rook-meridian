@@ -436,7 +436,7 @@ function renderDeckCrew(actor,cart,walk,time,check){
   const waist=[x+lateral,hipY+.033,z];
   const origin=V.sub(waist,V.mul(body[1],.88));
   const meshLimb=(part,at,axes,side)=>{
-    const handedness=part==='forearm'||part==='thigh'||part==='sleeve'?side:1;
+    const handedness=side??1;
     const sleeve=part==='sleeve';
     r.mesh('custody-'+part+'-'+role+handedness,()=>Landmarks.deckLimb(part,medic,handedness),at,1,axes,24,'#ffffff',sleeve?'art/deck-uniforms.webp':'art/deck-workwear.webp');
   };
@@ -477,7 +477,7 @@ function renderDeckCrew(actor,cart,walk,time,check){
     const [thigh,shin]=deckJointAngles(Math.hypot(height,lateral),foot.reach,.405,1);
     const legAxes=angle=>V.basis(0,angle).map(axis=>worldWeaponAxis(axis,tilt));
     const upper=legAxes(thigh),knee=mountToWorld([0,-.405,0],hip,upper,1);
-    meshLimb('thigh',hip,upper,side);meshLimb('shin',knee,legAxes(shin));limb('boot',ankle,0);
+    meshLimb('thigh',hip,upper,side);meshLimb('shin',knee,legAxes(shin),side);limb('boot',ankle,0);
     // The medic's hands track the trolley crossbar throughout the walk.
     const arm=mountToWorld([side*.211,1.319,0],origin,body,1);
     let hand=pushing?[x+side*.229,1.12,z+.52]:[x+side*.231,arm[1]-.54,z-foot.reach*.62+.08];

@@ -23,6 +23,7 @@
   function normalize(m){const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(let i=0;i<m.p.length;i++){let j=i%3;lo[j]=Math.min(lo[j],m.p[i]);hi[j]=Math.max(hi[j],m.p[i]);}const k=4/Math.max(...sub(hi,lo)),center=avg([lo,hi]);for(let i=0;i<m.p.length;i++)m.p[i]=(m.p[i]-center[i%3])*k;
     if(m.feedPorts)m.feedPorts=m.feedPorts.map(port=>mul(sub(port,center),k));
     if(m.boostNozzle){m.boostNozzle.point=mul(sub(m.boostNozzle.point,center),k);m.boostNozzle.radius*=k;}
+    if(m.boostFoot)m.boostFoot=mul(sub(m.boostFoot,center),k);
     return m;}
   function crystal(m,base,axis,r,colors,n=6,em=0){const ortho=unit(cross(unit(axis),[0,0,1])),v=unit(cross(unit(axis),ortho)),tip=add(base,axis),center=add(base,mul(axis,.50));let A=[],B=[];for(let i=0;i<n;i++){const s=add(mul(ortho,Math.cos(i*TAU/n)*r),mul(v,Math.sin(i*TAU/n)*r));A.push(add(base,mul(s,.77)));B.push(add(add(base,mul(axis,.65)),s));}for(let i=0;i<n;i++){let j=(i+1)%n,col=colors[i%colors.length];tri(m,A[i],A[j],B[j],col,em,center);tri(m,A[i],B[j],B[i],col,em,center);tri(m,B[i],B[j],tip,colors[j%colors.length],em+.03,center);}cap(m,A,colors[0],em,center);}
   function crate(m,p,size,col,stripe){block(m,p,size,col,0,0,.97);let [x,y,z]=p,[w,h,d]=size;
@@ -133,14 +134,51 @@
     ztube(m,0,0,-.55,-.54,.102,.105,'#b9e6da',18,.22);
     return normalize(m);
   }
+  function thrustBell(m){
+    // Walk the metal section from the outside over the lip and back down the bore.
+    // Opposite sides of the nozzle wall need opposite radial normals.
+    const profile=[[-.39,.30],[-.49,.31],[-.65,.369],[-.789,.415],
+      [-.802,.407],[-.802,.358],[-.785,.351],[-.65,.298],[-.51,.213],[-.415,.16]];
+    const alloys=['#615c55','#786b60','#827062','#9b8d78','#b4a998',
+      '#82766a','#62594f','#433e39','#343330'];
+    for(let i=0;i<48;i++){
+      const a=TAU*i/48,b=TAU*(i+1)/48,mid=(a+b)*.5;
+      const at=(angle,z,r)=>[r*Math.cos(angle),r*Math.sin(angle),z];
+      for(let j=1;j<profile.length;j++){
+        const [z0,r0]=profile[j-1],[z1,r1]=profile[j];
+        const r=(r0+r1)/2,z=(z0+z1)/2;
+        const inside=at(mid,z-(r1-r0)*.20,r+(z1-z0)*.20);
+        const col=tint(alloys[j-1],i%4===0?.83:1);
+        const A=at(a,z0,r0),B=at(b,z0,r0),C=at(b,z1,r1),D=at(a,z1,r1);
+        tri(m,A,B,C,col,0,inside);tri(m,A,C,D,col,0,inside);
+      }
+      if(i%4===1){
+        frustum(m,at(mid,-.494,.312),at(mid,-.751,.407),.012,.009,'#61574f',8);
+        ztube(m,.114*Math.cos(mid),.114*Math.sin(mid),-.433,-.411,.026,.032,black,12);
+      }
+    }
+    // The injector is recessed behind the throat and stays dark when parked.
+    ztube(m,0,0,-.416,-.385,.164,.192,'#514c43',32);
+    ztube(m,0,0,-.445,-.412,.046,.066,'#554f43',20);
+    m.boostNozzle={point:[0,0,-.802],radius:.34};
+  }
   function hardwareModel(item,type){
     const m=fresh(),tier=item.tier||1;
     if(type==='thruster'){
-      ztube(m,0,0,-.7,.45,.38,.29,steel,24);ztube(m,0,0,-.77,-.69,.42,.36,dark,24);
-      ztube(m,0,0,-.78,-.77,.27,.27,ice,24,.6);
-      for(let i=0;i<12;i++){const a=TAU*i/12;ztube(m,.34*Math.cos(a),.34*Math.sin(a),-.48,.15,.025,.022,gold,6)}
+      thrustBell(m);
+      ztube(m,0,0,-.39,.45,.36,.29,steel,36);
+      for(let i=0;i<12;i++){const a=TAU*i/12;ztube(m,.34*Math.cos(a),.34*Math.sin(a),-.386,.15,.025,.022,'#958168',8)}
+      // A single shoe supports the pressure body on two bolted strap saddles.
+      block(m,[0,-.502,.015],[.41,.066,.84],dark,0,0,.92);
+      m.boostFoot=[0,-.535,.015];
+      for(const z of [-.29,.29]){
+        ring(m,[0,0,z],z<0?.348:.305,.026,silver,'z',32);
+        for(const s of [-1,1]){
+          frustum(m,[s*.148,-.482,z],[s*.204,-.23,z],.059,.062,steel,8);
+          ytube(m,s*.156,z,-.48,-.448,.029,.027,gold,6);
+        }
+      }
       if(item.jacket){
-        m.boostNozzle={point:[0,0,-.78],radius:.24};
         const paint=item.id==='vigil'?'#716860':['#586f78','#78735d','#735b48','#506873'][item.jacket-1];
         for(let i=0;i<item.jacket;i++){
           const angle=(i+.5)*TAU/item.jacket,x=Math.cos(angle),y=Math.sin(angle);
@@ -150,7 +188,7 @@
           ztube(m,inlet[0],inlet[1],.26,.36,.060,.052,gold,12);
         }
         for(let i=0;i<7+item.jacket;i++){
-          const z=-.57+i*.076,r=.38-(z+.57)*.08;
+          const z=-.375+i*.068,r=.36-(z+.39)*.085;
           ztube(m,0,0,z,z+.024,r+.022,r+.022,i%3===0?paint:dark,36);
         }
         ztube(m,0,0,.41,.48,.31,.26,paint,32);
