@@ -4,11 +4,21 @@ function standing(faction){return factionStanding(faction)}
 function systemRadio(role,event){let faction=role==='hostile'?localProfile.rival:role==='merchant'?'merchant':role==='port'?'port':localProfile.faction;
  return Voices.line(sys(),faction,event,standing(faction),Math.floor(simTime*.2)+p.visited.length)}
 function resetRegion(){localProfile=Regions.profile(sys());AudioDeck.setSystem(p.system,sys().house,localProfile);radioTimer=12+hash(p.system)%11;customsTimer=39}
+// Routine civilian flights carry the colours of a port in the system. A port held by a
+// faction that opens fire on a new pilot (an outlaw base) is passed over for the next
+// lawful owner, so a freighter beside the launch berth is not an attacker. Where every
+// port is an outlaw's, their own shipping keeps their colours.
+function civilianOperator(turn){
+ const owners=(sys().ports||[]).map(port=>port.owner).filter(Boolean);
+ if(!owners.length)return 'Independent traders';
+ for(let i=0;i<owners.length;i++){const owner=owners[(turn+i)%owners.length];if(!initialHostileFactions.has(owner))return owner}
+ return owners[turn%owners.length];
+}
 function regionalTraffic(){
  if(p.system==='Omicron Beta'&&p.shelfWorksChart&&!p.mission)world=world.filter(e=>!['Police patrol','Independent merchant','Freight convoy','Courier flight','Trade escort'].includes(e.name));
  const l=localProfile,random=seeded(p.system+' traffic'),faction=l.faction||sys().house;let turns=0;
  for(let e of world.filter(c=>c.kind==='traffic'&&!c.shelfRole&&!c.claimTrain&&!c.claimEscort&&!c.saffronPatrol&&!c.walkerPacket&&!c.gateWatch&&!c.structure&&!c.silverSupply&&!c.spireFreighter&&!c.cedarMail)){const patrol=turns%3===0,ids=patrol?l.policeModels:l.civilianModels,mi=ids?.length?ids[turns%ids.length]:e.model;
- e.patrol=patrol;e.faction=patrol?faction:sys().ports?.[turns%sys().ports.length]?.owner||'Independent traders';e.model=mi;e.name=(patrol?faction:(U.ships[mi]?.role==='Freighter'?'Freight convoy':'Civilian flight'))+' '+(['One','Three','Six','Eight','Nine'][turns%5]);
+ e.patrol=patrol;e.faction=patrol?faction:civilianOperator(turns);e.model=mi;e.name=(patrol?faction:(U.ships[mi]?.role==='Freighter'?'Freight convoy':'Civilian flight'))+' '+(['One','Three','Six','Eight','Nine'][turns%5]);
  if(!e.mission&&U.ships[mi]){
   const tier=regionalCombatProfile().tier;
   if(!patrol)e.fitClass=Math.max(1,tier-2);
