@@ -363,7 +363,14 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [ ] Check the other landmark meshes for plates wound toward the inside, starting with `Landmarks.surveyCollar`. Canvas culls them and WebGL does not.
 - [ ] Confirm how the retail engine chooses between overlapping population volumes. The game currently uses the smallest volume containing the pilot.
 - [ ] Human-fly a hostile area encounter in each legality and compare engagement times with footage.
-- [ ] Complete the remaining native wreck and mining tables. Compare patrol batteries at the remaining frontier crossings.
+- [ ] Complete the remaining native wreck tables. The [December 4 count](RESEARCH.md#native-wreck-census) found eight systems restored and these still short of the chart:
+  - [ ] Rift-5 (retail 27, none found in flight)
+  - [ ] Rift-41 (2), Veil-17 (2), Veil-19 (3), Drift-23 (2), Drift-31 (2)
+  - [ ] Copperfield (5), Ashenwald (1), Wayfarer (1), Solstice (1)
+  - [ ] Four Winds (2), Azure Coast (2), Heartwater (2, one found), Winter Lotus (4, one found)
+  - [ ] Crownwell (3, one found), Scholar’s Reach (2, one found), Greyhaven (2), Greenwater (2, one found), Cinder Reach (3, one found)
+  - [ ] The four independent systems the jump-link match could not tell apart
+- [ ] Complete the remaining native mining tables. Compare patrol batteries at the remaining frontier crossings.
 - [x] Trade individual missile, mine and countermeasure rounds, keep their bins and resale value across refits and saves, and record cartridge models in the notebook.
 - [x] Retain purchased hardware while enforcing hull equipment class.
 - [x] Add cargo manifest, jettison, and recovery without duplication.
