@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 5 · Foundry cargo hulls and gun timing
+
+Alder has four sealed pods. Rowan and Larch have two apiece. The scanner, discoverable notebook models, collision meshes and five exterior gun positions use those ships. The convoy assembles 230 m short of its entry ring. The freight line fits a pilot on Rowan’s outside wing. Compare the fresh captures at `/private/tmp/rook-foundry-formation-final-{gl,canvas}/foundry-freighters.webp`. On another machine run `npm run previews -- --only foundry-freighters --output /tmp/rook-freighters`, then repeat with `--canvas`. Both models had zero first surfaces lost to back-face culling from 26 views.
+
+The six-Rogue flight with two opponents assigned to Rook is at `/private/tmp/rook-foundry-complete-ambush`. The ambush took 194 seconds, with five kills credited to the player. Escape took 98 seconds, all three freighters landed, and there were no deaths or retries. Rook entered and left that encounter with 67 hull. The later rescue brought shields to zero and hull to 62. The earlier final approach, replayed from its own return-flight save, reached chapter completion and exited normally. The suite at the convoy-survivor revision passed 906/906.
+
+The fitted Rogues now use their original one-second bursts, variable trigger interval and two-second pause. Fire from the three mounted guns has its catalogued yield. An 80-second seeded simulation with a stationary starter ship in the same exposed position took shields from 90 to 86.2 with the previous routine and to 22.6 with the revised one. The pilot took no hull damage in either sample. The original starter-flight save is `/private/tmp/rook-current-first-sortie/checkpoints/chapter-01-step-02.json`. The revised normal-input flight is `/private/tmp/rook-foundry-fitted-flight`. Read its ledger and `/private/tmp/rook-foundry-fitted-suite.log` before recording either as passed. The non-mission regional encounter and harder frontier wing still need matched control flights.
+
 ## December 5 · Six-ship Foundry engagement and pursuit
 
 New games and pilots still before the disruption now get the six original Bloodhound placements. Each carries two Azraels, one Drail, 20 countermeasures, 285 hull and 90 graviton shield at normal difficulty. Ward and the freighters contribute real weapons fire. During escape, two Rogues arrive at 4 seconds and four more inside 800 m of the next entry. If all six are destroyed, five more can arrive after 15 seconds. Clearing those before leaving calls a final six. The ring stays available to the pilot and surviving convoy. Older pilots already playing the two-fighter encounter finish their saved version.

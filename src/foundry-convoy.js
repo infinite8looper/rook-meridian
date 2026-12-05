@@ -69,7 +69,10 @@ function foundryState(stage,first,relay){
     state.checkpoint=state.hulls.slice();
     state.leg=stage.kind==='escape'?1:0;
     state.phase=stage.kind==='escort'?'form':stage.kind==='kill'?'jam':'evade';
-    state.pos=(state.pos||(stage.kind==='escort'?first:relay).pos).slice();
+    if(!state.pos&&stage.kind==='escort'&&m.foundryRevision>=4){
+      const approach=V.unit(V.sub(relay.pos,first.pos));
+      state.pos=V.sub(first.pos,V.mul(approach,230));
+    }else state.pos=(state.pos||(stage.kind==='escort'?first:relay).pos).slice();
     state.checkpointPos=state.pos.slice();
     state.time=0;state.down=[];state.pursuit=[];state.ride=null;state.linked=false;
     state.ambush=[];state.deployed=0;state.reserveTime=0;
@@ -86,6 +89,19 @@ function fitFoundryRogue(pos,slot){
     shieldType:'graviton',health:285*difficulty,maxHealth:285*difficulty,shield:90*difficulty,
     cmStock:20,missileStock:0,disruptorStock:0,foundryPass:slot});
   return enemy;
+}
+
+// MSN01a_Liberty_Rogue uses the M01B gun block. Each trigger pulse can
+// discharge all three mounted guns, subject to their refire and capacitor.
+function fireFoundryBurst(rogue,axis,aimPoint,victim,dt){
+  const bank=rogue.weaponBank;
+  if(bank?.triggerUntil!==undefined&&bank.time+1e-8>=bank.triggerUntil){
+    delete bank.triggerUntil;rogue.fire=2;return;
+  }
+  const fired=fireNpcGuns(rogue,axis,victim,false,aimPoint,dt),current=rogue.weaponBank;
+  if(!fired&&current?.triggerUntil===undefined){rogue.fire=.12;return}
+  if(current.triggerUntil===undefined)current.triggerUntil=current.time+.8+.4*Math.random();
+  rogue.fire=Math.min(current.triggerUntil-current.time,.125+.25*Math.random());
 }
 
 function buildFoundryAmbush(leader){
@@ -146,9 +162,13 @@ function buildFoundryConvoy(stage){
   const freighters=foundryFreighters.map((spec,i)=>{
     if(state.hulls[i]<=0)return null;
     const existing=world.find(e=>e.freightSlot===i&&!e.dead);
+    const surveyed=p.mission.foundryRevision>=4;
+    const vesselClass=i===0?'Four-pod Transport':'Two-pod Transport';
+    const model=surveyed?Models.names.indexOf(vesselClass):spec.model;
+    const scale=surveyed?(i===0?18:14):5.2;
     return existing||add('escort',spec.name,state.pos.slice(),{
       mission:true,convoy:i===0,freightSlot:i,health:state.hulls[i],maxHealth:foundryTransportHull,
-      model:spec.model,r:13,scale:5.2,gunSlots:0,turretLoadout:[carriage,carriage,carriage,carriage,pursuit],
+      model,hullIndex:spec.model,vesselClass:surveyed?vesselClass:undefined,r:surveyed?(i===0?59:32):13,scale,gunSlots:0,turretLoadout:[carriage,carriage,carriage,carriage,pursuit],
       cargo:i===0?{'Food Rations':2000,Pharmaceuticals:2000}:{'Food Rations':2000}
     });
   }).filter(Boolean);
@@ -227,6 +247,8 @@ function saveFoundryFlight(){
     const flightState=enemy.dead?{lost:true}:{pos:enemy.pos.slice(),vel:enemy.vel.slice(),yaw:enemy.yaw,
       pitch:enemy.pitch,roll:enemy.roll,health:enemy.health,shield:enemy.shield,fire:enemy.fire,
       cmStock:enemy.cmStock,pass:enemy.pass?.slice()};
+    if(!enemy.dead&&enemy.foundryPass!==undefined&&enemy.weaponBank)
+      flightState.weaponBank={...enemy.weaponBank,ready:{...enemy.weaponBank.ready}};
     if(enemy.foundryWard)state.ward={...flightState,npcLane:enemy.npcLane?{...enemy.npcLane}:null};
     else if(enemy.ambushSlot!==undefined)state.ambush[enemy.ambushSlot]=flightState;
     else if(!enemy.dead)(state.pursuit??=[])[enemy.pursuer]=flightState;

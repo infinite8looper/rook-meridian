@@ -47,6 +47,7 @@ function fitRegionalFighter(e,hull,difficulty,slot){
  const guns=localCombatGuns(e,hull);e.gunIndex=guns[(hash(e.name)+slot)%guns.length];
 }
 function npcSalvoDamage(e,weapon,count){
+ if(e.foundryPass!==undefined)return weapon.damage;
  // Different guns retain their individual yield. Multiple mounts add firepower
  // while sharing the power supply of one ship.
  const output=Math.min(.88,.60+.030*npcCombatTier(e));
@@ -172,6 +173,7 @@ function fireNpcGuns(e,axis,victim,turretsOnly=false,aimPoint=null,dt=0){
 function fireCombatSalvo(e,aimPoint,victim,dt){
  if(e.fire>0)return;
  const vec=V.sub(aimPoint,e.pos),range=V.len(vec),axis=V.unit(vec),tier=npcCombatTier(e),bank=e.weaponBank;
+ if(e.foundryPass!==undefined){fireFoundryBurst(e,axis,aimPoint,victim,dt);return}
  const patrol=!p.mission&&!e.mission&&!e.capital&&!e.structure;
  const pause=()=>(patrol?1.4:e.structure?2.3:2.25-.08*tier)+Math.random()*.65;
  if(bank?.triggerUntil!==undefined&&bank.time>=bank.triggerUntil){

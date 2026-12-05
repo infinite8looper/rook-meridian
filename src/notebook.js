@@ -50,6 +50,10 @@ function recordPilotInventory(){
 function observeContact(e,source,system=p.system){
  if(!e||e.dead||e.docked)return false;
  if(e.walkerWreck&&e.burialSerial===1&&p.claimStory?.fix&&system==='Omega-7')confirmFreightWreck(e);
+ if(e.freightSlot!==undefined&&e.vesselClass){
+  const details={model:e.model,hullIndex:e.hullIndex,freightPods:e.freightSlot===0?4:2,scale:e.scale,turretLoadout:e.turretLoadout};
+  return recordObservation('encounterHull',e.vesselClass,e.vesselClass,source,details,system);
+ }
  if(e.claimTrain){
   if(e.claimArmored)return recordObservation('encounterHull','bonded-armored-transport','Armored bond carrier',source,{model:e.model,claimTrain:true,claimArmored:true,claimRoute:e.claimRoute},system);
   const run=claimRuns[e.claimRoute],name=run.port?run.name+(e.largeTrain?' long freight train':' freight train'):'Guild weigh train';
@@ -176,6 +180,8 @@ function notebookNote(e){
   if(run?.port)return 'These six-gun trains use the loading arm at '+DisplayNames.text(run.port)+'. At the gate even the escort gives the driver room to line up.';
   return 'I watched the scale lamps count down to an empty hold before the first ore came back. Six guns stay on the train, even when the owner sends a fighter along.';
  }
+ if(e.freightPods===4)return 'Alder carries her medicine aft, in the two pods with pale crosses on their sides. I could still make them out after I lost sight of the bridge.';
+ if(e.freightPods===2)return 'Rowan and Larch each carry one pod either side of the keel. There is a gun under that keel. Best to give the crew a wide berth when they turn.';
  if(e.type==='encounterHull')return 'The scope showed bare hull on all four returns. Three emitters up front, all on the same one-second beat. The two guns in the hold gave different readings.';
  if(e.type==='gun')return 'My range mark for this '+item.kind+' is '+Math.round(item.range)+' m. '+(item.turret?'The yoke can follow a crossing target.':'I have to point the nose before the barrel can follow.');
  if(e.type==='cartridge')return cartridgeNote(cartridges.get(e.id));
@@ -261,9 +267,9 @@ function notebookModel(e,r){
   const visitor={mesh:(key,build,pos,k,axes,...mat)=>r.mesh(key,build,V.mul(pos,size),k*size,axes,...mat)};
   return {mesh:Landmarks.saffronHarbor(spec),size,position:[0,0,0],fieldOnly:true,extra:()=>visitSaffronTerminal(entity,visitor,gameClock)};
  }
- if(e.claimTrain){
-  const gun=U.guns.findIndex(w=>w.registry===(e.claimArmored?'Adv. Starbeam Turret':'Freight train turret')),scale=e.claimArmored?15:32,size=1.7/scale;
-  const turrets=Array(6).fill(gun);if(e.claimArmored)turrets.push(...Array(3).fill(U.guns.findIndex(w=>w.registry==='Starbeam Turret')));
+ if(e.claimTrain||e.freightPods){
+  const gun=U.guns.findIndex(w=>w.registry===(e.claimArmored?'Adv. Starbeam Turret':'Freight train turret')),scale=e.freightPods?e.scale:e.claimArmored?15:32,size=1.7/scale;
+  const turrets=e.turretLoadout||Array(6).fill(gun);if(e.claimArmored)turrets.push(...Array(3).fill(U.guns.findIndex(w=>w.registry==='Starbeam Turret')));
   const train={...e,kind:'traffic',id:-1,pos:[0,0,0],yaw:0,pitch:0,roll:0,scale,gunSlots:0,gunIndex:gun,turretLoadout:turrets};
   const visitor={mesh:(key,build,pos,k,axes,...mat)=>r.mesh(key,build,V.mul(pos,size),k*size,axes,...mat)};
   return {mesh:shipMesh(e.model),size:scale*size,position:[0,0,0],extra:()=>visitNpcEquipment(train,visitor)};

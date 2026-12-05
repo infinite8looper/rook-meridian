@@ -689,6 +689,11 @@ function documentationPreview(scene,pointShip){
    pointShip(V.unit(V.sub(b.mouth,flight.pos)));focusId=port.id;
    for(let i=0;i<650&&!expeditionShip('otto')?.npcPort;i++)updateFlight(.05);
    for(let i=0;i<30;i++)updateFlight(.05);
+  }else if(subject?.convoy&&subject.freighters){
+   const seats=subject.freighters.map(e=>vesselHullMesh(e).podSeats?.length);
+   if(seats.join()!=='4,2,2'||npcWeaponMounts(subject).length!==5)throw Error('Missing Foundry convoy pods or turrets');
+   const basis=V.basis(subject.yaw,subject.pitch),eye=mountToWorld([68,29,62],subject.pos,basis,1);
+   look(subject,V.sub(eye,subject.pos),mountToWorld([0,-12,-9],[0,0,0],basis,1));
   }else look(subject,scene.offset||[42,21,-Math.max(110,subject?.r*3||0)]);
   flight.view=scene.view||'cockpit';return frame;
  }

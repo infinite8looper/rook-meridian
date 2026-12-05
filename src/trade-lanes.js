@@ -22,8 +22,8 @@ const authoredLaneRoutes={
  ]
 };
 function laneRoutePort(name){return name.startsWith('hole:')?world.find(e=>e.kind==='hole'&&e.destination===name.slice(5)):name.startsWith('gate:')?world.find(e=>e.kind==='gate'&&e.destination===name.slice(5)):world.find(e=>e.name===name&&(e.laneJunction||e.cressetRelay||e.oreTip||['station','planet'].includes(e.kind)))}
-function laneCorridor(from,to){
- const axis=V.unit(V.sub(to.pos,from.pos)),start=V.add(from.pos,V.mul(axis,from.r+(to.cressetRelay?2300:140))),end=V.sub(to.pos,V.mul(axis,to.r+140)),points=[start,end];
+function laneCorridor(from,to,clearance=140){
+ const axis=V.unit(V.sub(to.pos,from.pos)),start=V.add(from.pos,V.mul(axis,from.r+(to.cressetRelay?2300:clearance))),end=V.sub(to.pos,V.mul(axis,to.r+clearance)),points=[start,end];
  const solids=world.filter(e=>e!==from&&e!==to&&['planet','station'].includes(e.kind));
  for(let iteration=0;iteration<12;iteration++){
   let changed=false;
@@ -47,7 +47,11 @@ function setupAuthoredLanes(){
  if(p.system!=='California')world=world.filter(e=>e.kind!=='lane');
  for(const [source,target] of routes){const from=laneRoutePort(source),to=laneRoutePort(target);if(!from||!to)continue;const routeName=source+' → '+target;
   const rings=survey?survey.find(lane=>lane.from===source&&lane.to===target).rings.map(([x,z])=>[x,0,z]):null;
-  const grid=rings?[rings[0],rings.at(-1)]:copperRoadPath(source,target)||juniperLanePath(routeName)||redMesaLanePath(routeName),path=grid||laneCorridor(from,to);if(!path)continue;
+  // The Foundry freight line carries three transports abreast with a pilot
+  // riding on the outside wing. Leave room at the terminal to assemble.
+  const freightLine=source==='Fort Bush'&&target==='Pittsburgh'&&!(p.mission?.foundryRevision<4);
+  const scale=freightLine?66:16,radius=freightLine?148:42;
+  const grid=rings?[rings[0],rings.at(-1)]:copperRoadPath(source,target)||juniperLanePath(routeName)||redMesaLanePath(routeName),path=grid||laneCorridor(from,to,freightLine?640:140);if(!path)continue;
   // The Foundry run has a relay where the convoy can be forced out and
   // couple to the downstream section after the ring comes back online.
   if(!grid&&source==='gate:New York'&&target==='Pueblo Station')path.splice(1,0,V.mix(path[0],path[1],.13));
@@ -55,14 +59,15 @@ function setupAuthoredLanes(){
   if(!grid&&source==='Fort Bush'&&target==='Pittsburgh')path.splice(1,0,V.mix(path[0],path[1],.58));
   for(let i=0;i<path.length-1;i++){const axis=V.unit(V.sub(path[i+1],path[i])),yaw=Math.atan2(axis[0],axis[2]),pitch=Math.asin(clamp(axis[1],-1,1)),route=source+' → '+target;
    const start=i?V.add(path[i],V.mul(axis,90)):path[i],end=i<path.length-2?V.sub(path[i+1],V.mul(axis,90)):path[i+1];
-   const entry=add('lane',from.name+' → '+to.name+' · '+(i+1),start,{r:42,scale:16,yaw,pitch,laneRoute:route,laneLeg:i,laneForward:true}),exit=add('lane',to.name+' → '+from.name+' · '+(i+1),end,{r:42,scale:16,yaw,pitch,laneRoute:route,laneLeg:i});entry.mate=exit.id;exit.mate=entry.id;
+   const entry=add('lane',from.name+' → '+to.name+' · '+(i+1),start,{r:radius,scale,yaw,pitch,laneRoute:route,laneLeg:i,laneForward:true}),exit=add('lane',to.name+' → '+from.name+' · '+(i+1),end,{r:radius,scale,yaw,pitch,laneRoute:route,laneLeg:i});entry.mate=exit.id;exit.mate=entry.id;
    // Survey endpoints are rounded to metres. Each original relay spans 7.5 km.
    if(rings){entry.surveyedPath=exit.surveyedPath=true;addLaneRelays(entry,exit,rings.length,rings)}
    else if(grid&&p.borderSurvey&&route===passageRoute)addLaneRelays(entry,exit,borderRings.length,borderRings.map(([x,z])=>copperSurveyPoint(x,z)));
    else if(grid&&p.cressetSurvey&&route===escapeRoutes[1])addLaneRelays(entry,exit,cressetRings.length,cressetRings.map(([x,z])=>slateSurveyPoint(x,0,z)));
    else if(grid)addLaneRelays(entry,exit,1+Math.round(dist(start,end)/7500));
    // Debris should not occupy the newly authored transport corridor.
-   for(const rock of world.filter(e=>e.kind==='rock')){const length=dist(entry.pos,exit.pos),along=clamp(V.dot(V.sub(rock.pos,entry.pos),axis),0,length),center=V.add(entry.pos,V.mul(axis,along));if(dist(rock.pos,center)<rock.r+70){let side=V.unit(V.sub(rock.pos,center));if(V.len(side)<.1)side=[0,1,0];rock.pos=V.add(center,V.mul(side,rock.r+100));}}
+   const margin=freightLine?radius:70;
+   for(const rock of world.filter(e=>e.kind==='rock')){const length=dist(entry.pos,exit.pos),along=clamp(V.dot(V.sub(rock.pos,entry.pos),axis),0,length),center=V.add(entry.pos,V.mul(axis,along));if(dist(rock.pos,center)<rock.r+margin){let side=V.unit(V.sub(rock.pos,center));if(V.len(side)<.1)side=[0,1,0];rock.pos=V.add(center,V.mul(side,rock.r+margin+30));}}
   }
  }
 }

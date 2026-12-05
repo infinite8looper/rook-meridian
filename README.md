@@ -391,7 +391,7 @@ Flight starts in the cockpit unless you have a saved camera preference. **F5** s
 
 ![RNC Isar and her escorts on the Waystation Nine approach](https://infinite8looper.github.io/rook-meridian/previews/isar-contact.webp?capture=6f18a9cb95e7e308)
 
-![The USV Alder on the Foundry convoy route](https://infinite8looper.github.io/rook-meridian/previews/foundry-freighters.webp?capture=572e9e4eca399892)
+![The four-pod USV Alder forming up with the smaller transports on the Foundry freight line, seen from the Waylark cockpit](https://infinite8looper.github.io/rook-meridian/previews/foundry-freighters.webp?capture=572e9e4eca399892)
 
 ![The approach to Foundry’s orbital ring](https://infinite8looper.github.io/rook-meridian/previews/foundry-orbital-approach.webp?capture=1705b979080ebbe0)
 

@@ -2,6 +2,12 @@
 
 The measurements below belong to the test runs described. Their illustrations show the corresponding gameplay in the current Pages build.
 
+### Foundry freight formation, December 5
+
+The starter pilot fought the six Rogues for 194 seconds and received credit for five kills. Covering the escape took 98 seconds and 22.66 km. All three ships arrived and the pilot spent both legs at 67 hull without a death or checkpoint reset. Later in the same flight, the pilot lost all shields and reached 62 hull while defending Kestrel Four. These timings precede the revised Rogue gun profile.
+
+The Foundry gallery photograph checks the four cargo mounts on Alder and the two on each trailer before photographing the cockpit view. WebGL and Canvas both show the staging position outside the entry ring. The 26-view visibility audit returned zero culled first surfaces on 5,308 sampled rays for the smaller ship and 4,378 for the larger one.
+
 
 ### Rift-11 prospecting, December 4
 

@@ -2445,6 +2445,27 @@ test('Foundry crews scan as loaded transports and fire their mounted carriages f
  assert.ok(run("manifest.weapons.length===5&&manifest.cargo.Pharmaceuticals===2000&&manifest.cargo['Food Rations']===2000&&rowan.cargo['Food Rations']===2000&&!rowan.cargo.Pharmaceuticals"));
 });
 
+test('the Foundry scanner, field notebook and collision hull agree on the cargo formation',()=>{
+ const run=game();
+ run(`p=newPilot('classic');spawnLocal();enterFlight();p.mission={source:'story',index:0,step:2,n:0,system:p.system,foundryRevision:4};buildStage(false);
+ const formation=world.find(e=>e.convoy).freighters, hulls=formation.map(e=>vesselHullMesh(e));
+ const lengths=hulls.map((mesh,i)=>{const b=contactTree(mesh);return (b.hi[2]-b.lo[2])*formation[i].scale});
+ const first=formation[0].rings[0],aperture=1.31*first.scale;
+ const beam=formation.map((e,i)=>Math.max(...hulls[i].p.filter((_,j)=>j%3===0).map(x=>Math.abs(x*e.scale+foundryFreighters[i].side))));
+ const outsideWing=Math.abs(foundryFreighters[1].side-36)+pilotModelRadius();
+ flight.pos=V.add(formation[0].pos,[90,0,0]);for(const e of formation)scanShip(e);
+ const pages=Object.values(p.notebook).filter(e=>e.freightPods);
+ const seated=formation.every(e=>npcWeaponMounts(e).every(m=>{
+  const s=turretSocket(e.model,m.slot),hit=meshContact(vesselHullMesh(e),V.add(s.surface,V.mul(s.normal,.08)),V.mul(s.normal,-1),.09);
+  return hit&&Math.abs(hit.distance-.08)<.002;
+ }));`);
+ assert.equal(run('hulls.map(h=>h.podSeats.length).join()'),'4,2,2');
+ assert.ok(run('Math.abs(dist(formation[0].pos,first.pos)-230)<.01&&Math.max(outsideWing,...beam)<aperture'));
+ assert.ok(run('lengths[0]>90&&lengths[1]>55&&lengths[1]===lengths[2]&&lengths[0]>lengths[1]*1.5'));
+ assert.ok(run('formation.every((e,i)=>e.scanReport.ship===Models.names[e.model]&&e.scanReport.destination==="Foundry"&&e.scanReport.weapons.length===5)&&seated'));
+ assert.ok(run('pages.length===2&&pages.every(e=>e.turretLoadout.length===5)&&hulls.every(h=>h.exhaust.length===1)'));
+});
+
 test('the six opening Rogues keep their chart fixes, fitted guns and individual losses when the pilot returns',()=>{
  const run=game();
  run(`p=newPilot('classic');spawnLocal();enterFlight();p.mission={source:'story',index:0,step:3,n:0,system:p.system,foundryRevision:4};buildStage(false);
@@ -2462,6 +2483,24 @@ test('the six opening Rogues keep their chart fixes, fitted guns and individual 
  assert.ok(run("p.mission.n===0&&world.filter(e=>e.ambushSlot!==undefined&&!e.dead).length===6&&world.find(e=>e.foundryWard&&!e.dead).health===180"));
  run("for(const e of world.filter(e=>e.ambushSlot!==undefined))hurt(e,1e5,1e5)");
  assert.equal(run('step().kind'),'escape');
+});
+
+test('the opening Rogue fires three full-yield guns in timed bursts and keeps its trigger state across saves',()=>{
+ const run=game();
+ run(`p=newPilot('classic');spawnLocal();enterFlight();p.mission={source:'story',index:0,step:3,n:0,system:p.system,foundryRevision:4};buildStage(false);
+ let rogue=world.find(e=>e.ambushSlot===0);rogue.yaw=rogue.pitch=rogue.roll=0;
+ const aim=V.add(rogue.pos,[0,0,220]),shots=[];rogue.fire=0;
+ const fireAtMark=()=>{advanceNpcWeapons(rogue,.01);rogue.fire-=.01;fireCombatSalvo(rogue,aim,null,.01)};
+ for(let i=0;i<20;i++)fireAtMark();
+ const state=JSON.stringify(rogue.weaponBank);saveFoundryFlight();let stored=JSON.stringify(p);
+ readStore=()=>JSON.parse(stored);startPilot('classic');rogue=world.find(e=>e.ambushSlot===0);const restored=JSON.stringify(rogue.weaponBank);
+ const original=launchBolt;launchBolt=(pos,vel,bolt)=>{shots.push({t:rogue.weaponBank.time,damage:bolt.damage,gun:bolt.weaponIndex});return original(pos,vel,bolt)};
+ for(let i=0;i<750;i++)fireAtMark();
+ const times=[...new Set(shots.map(s=>s.t))],gaps=times.slice(1).map((t,i)=>t-times[i]);
+ const rests=gaps.filter(t=>t>=2),pulses=gaps.filter(t=>t<2);`);
+ assert.equal(run('state'),run('restored'));
+ assert.ok(run('shots.length>=18&&shots.every(s=>s.damage===U.guns[s.gun].damage)'));
+ assert.ok(run('rests.length>=2&&rests.every(t=>t<2.40)&&pulses.length>=5&&pulses.every(t=>t>=.12&&t<.39)'));
 });
 
 test('the Foundry pursuit arrives by time and range and its two reserve flights survive a reload',()=>{
