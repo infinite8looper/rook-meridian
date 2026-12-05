@@ -24,7 +24,7 @@ function recoverPrisoner(e){const m=p.mission;if(!m||step()?.kind!=='capture'||!
  m.prisoner=true;tractorEffect(e);e.dead=true;flight.auto=null;sound('tractor');progressStage();return true;
 }
 function focusContractTarget(e){if(e){objectiveId=focusId=e.id;flight.auto=null;flight.autoMode=null;flight.localCourse=null;flight.cruise=false;flight.charge=0}return e}
-function failContract(reason,speaker='Dispatch'){if(p.mission?.source!=='job')return false;changeReputation(p.mission.employer||sys().house,-5,'Contract failed');p.mission=null;world=world.filter(e=>!e.mission);objectiveId=null;routeEnd=null;flight.auto=null;if(p.copperWork)resumeCopperAssignment();else if(p.willardCourse)plotKadeMeeting();log('Contract failed · '+reason);notify('Contract failed · '+reason,5000);say(reason,speaker);save();return true}
+function failContract(reason,speaker='Dispatch'){if(p.mission?.source!=='job')return false;{const employer=p.mission.employer||sys().house;changeReputation(employer,factionEvent(employer,2,-5),'Contract failed')};p.mission=null;world=world.filter(e=>!e.mission);objectiveId=null;routeEnd=null;flight.auto=null;if(p.copperWork)resumeCopperAssignment();else if(p.willardCourse)plotKadeMeeting();log('Contract failed · '+reason);notify('Contract failed · '+reason,5000);say(reason,speaker);save();return true}
 function updateContract(dt){const m=p.mission;if(m?.source!=='job'||!['assassinate','capture'].includes(step()?.kind)||p.system!==m.system)return;
  if(!Number.isFinite(m.remaining))return;m.remaining=Math.max(0,m.remaining-dt);if(m.remaining<=0)failContract(m.targetDown?'Prisoner life support expired.':'The wanted pilot escaped the search area.');
 }

@@ -90,17 +90,387 @@ test('turret mode fires aft without permitting forward guns to shoot through the
 test('turrets obey cooldown, energy and cruise and keep mouse orbit separate from steering',()=>{const run=game();run(`p.ship=7;p.turretMounts=[U.guns.findIndex(g=>g.turret)];flight.view='turret';flight.turretYaw=Math.PI;renderer.cam=chaseCam(0);world=[];mouse.inside=false;updatePlayerEquipment(.5);firePrimary();let energy=flight.energy;firePrimary()`);assert.equal(run('bolts.length'),1);assert.equal(run('flight.energy===energy'),true);run('flight.gunTimers=[];flight.energy=0;firePrimary()');assert.equal(run('bolts.length'),1);run('flight.energy=100;flight.cruise=true;firePrimary()');assert.equal(run('bolts.length'),1);run('flight.cruise=false;flight.mouseFlight=true;mouse.inside=true;mouse.x=.5;mouse.y=0;let oldYaw=flight.yaw;updateFlight(.1)');assert.equal(run('flight.yaw===oldYaw'),true);assert.ok(run('flight.turretYaw')>Math.PI);});
 test('changing to a turretless hull returns mounted turrets to the locker',()=>{const run=game();run(`p.ship=7;let ti=U.guns.findIndex(g=>g.turret);p.turretMounts=[ti];p.gunOwned.push(ti);p.gunStock={0:1,[ti]:1};p.credits=1000000;selectedShip=0;stationPage=()=>{};purchaseShip()`);assert.equal(run('p.turretMounts.length'),0);assert.equal(run('p.gunStock[ti]'),1);});
 test('dealer exposes turret fitting and never sells a mounted turret',()=>{const run=game();run(`p.ship=7;let ti=U.guns.findIndex(g=>g.turret);p.turretMounts=[ti];p.gunOwned.push(ti);p.gunStock={0:1,[ti]:1};counter.stock='hold';counter.selected.gun=ti;let body=counterBody('gun');refreshCounter=()=>{};let credits=p.credits;checkout('sellware')`);assert.equal(run('p.gunStock[ti]'),1);assert.equal(run('p.credits===credits'),true);assert.equal(run(`body.includes('fit:turret')&&!body.includes('fit:primary')`),true);run(`checkout('unfit');checkout('sellware')`);assert.equal(run('p.turretMounts.length'),0);assert.equal(run('p.gunStock[ti]'),0);assert.ok(run('p.credits>credits'));});
-test('faction empathy propagates once with bounded independent standings',()=>{const run=game();run(`p.rep={};changeReputation('Liberty Rogues',-8,'Attack')`);assert.equal(run(`p.rep['Liberty Rogues']`),-53);assert.equal(run(`p.rep.Outcasts`),-46.6);assert.ok(run(`p.rep['Liberty Security Force']>0||p.rep['Liberty Police, Inc.']>0`));assert.equal(run(`factionStanding('Zoners')`),0);run(`changeReputation('Liberty Rogues',-1000)`);assert.equal(run(`p.rep['Liberty Rogues']`),-100);assert.equal(run('Object.values(p.rep).every(v=>v>=-100&&v<=100)'),true);});
+test('faction empathy propagates once with bounded independent standings',()=>{const run=game();run(`p.rep={};changeReputation('Liberty Rogues',-8,'Attack')`);assert.equal(run(`p.rep['Liberty Rogues']`),-53);assert.equal(run(`p.rep.Outcasts`),-47.8);assert.ok(run(`p.rep['Liberty Security Force']>0||p.rep['Liberty Police, Inc.']>0`));assert.equal(run(`factionStanding('Zoners')`),0);run(`changeReputation('Liberty Rogues',-1000)`);assert.equal(run(`p.rep['Liberty Rogues']`),-100);assert.equal(run('Object.values(p.rep).every(v=>v>=-100&&v<=100)'),true);});
+test('the faction ledger carries the full surveyed sympathy, accord and event tables',()=>{
+ // Rows and columns follow this order. Sympathy is in thousandths, accord in standing points.
+ const names=['Liberty Navy','Liberty Security Force','Liberty Police, Inc.','Bretonia Armed Forces','Bretonia Police','Kusari Naval Forces','Kusari State Police','Rheinland Military','Rheinland Police','ALG Waste Disposal','Border World Exports','Bretonia Mining and Manufacturing','Gateway Shipping','Cryer Pharmaceuticals','Interspace Commerce','Daumann Heavy Construction','Kishiro Technologies','Kruger Minerals','Deep Space Engineering','Synth Foods','Orbital Spa and Cruise','Republican Shipping','Samura Industries','Universal Shipping','Planetform, Inc.','Ageira Technologies','Blood Dragons','Bundschuh','Corsairs','Farmers Alliance','Gaians','Golden Chrysanthemums','Hogosha','Junkers','Lane Hackers','Liberty Rogues','LWB','Mollys','Outcasts','Red Hessians','The Order','Unioners','Xenos','Gas Miners Guild','Nomads','Independent Miners Guild','Zoners','Bounty Hunters Guild'];
+ const sympathy=[
+  '0 400 350 0 0 0 0 0 0 50 50 0 50 250 250 0 50 0 275 300 200 50 50 300 50 250 0 0 0 0 0 0 0 -50 -350 -250 0 0 -400 0 0 -25 -450 0 0 0 0 50',
+  '400 0 400 0 0 0 0 0 0 50 50 0 50 250 250 0 50 0 250 300 200 50 50 300 50 250 0 0 0 0 0 0 0 -50 -350 -250 0 0 -400 0 0 0 -450 0 0 0 0 50',
+  '350 400 0 0 0 0 0 0 0 50 50 0 50 250 250 0 50 0 250 250 250 50 50 250 50 250 0 0 0 0 0 0 0 -100 -350 -250 0 0 -400 0 0 0 -450 0 0 0 0 50',
+  '0 0 0 0 350 0 0 0 0 0 250 250 250 50 50 25 50 0 50 0 50 50 50 50 250 0 0 0 -400 0 -100 0 0 -50 0 0 0 -450 -350 0 0 0 0 0 0 0 0 50',
+  '0 0 0 350 0 0 0 0 0 0 250 250 200 50 50 0 50 0 50 0 50 50 50 50 250 0 0 0 -400 0 -150 0 0 -50 -100 0 0 -300 -350 0 0 0 0 0 0 0 0 50',
+  '0 0 0 0 0 0 350 0 0 50 50 0 50 50 50 0 200 0 100 0 50 0 300 50 0 0 -400 0 0 0 0 -250 0 0 -100 -100 0 0 0 0 0 0 0 175 0 0 0 25',
+  '0 0 0 0 0 350 0 0 0 50 50 0 50 50 50 0 200 0 50 0 50 50 350 50 0 0 -350 0 -100 -25 0 -300 0 0 0 0 0 0 -100 0 0 0 0 175 0 0 0 0',
+  '0 0 0 0 0 0 0 0 350 250 0 0 50 50 50 250 0 250 0 50 50 250 0 50 0 0 0 -400 0 0 0 0 0 0 0 0 -100 0 0 -350 0 -200 0 0 0 0 0 50',
+  '0 0 0 0 0 0 0 350 0 200 0 0 50 50 50 250 0 250 0 100 50 250 0 50 0 0 0 -250 0 0 0 0 0 -50 0 0 -200 0 0 -350 0 -200 0 0 0 0 0 50',
+  '50 50 50 0 0 50 50 250 200 0 0 0 0 0 0 50 0 250 0 0 0 250 0 0 0 0 0 0 -200 0 0 0 0 0 0 -100 -100 0 -100 -150 0 -150 -250 0 0 0 0 0',
+  '50 50 50 250 250 50 50 0 0 0 0 350 0 0 0 0 0 0 0 0 0 0 0 0 150 0 0 0 -350 0 -200 0 0 0 -200 -150 0 -250 -350 -100 0 0 -100 0 0 -50 0 0',
+  '0 0 0 250 250 0 0 0 0 0 350 0 100 0 0 0 0 0 250 0 0 0 0 0 150 0 0 0 -200 0 -200 0 0 0 0 0 0 -350 -350 -50 0 0 0 0 0 -150 0 0',
+  '50 50 50 250 200 50 50 50 50 0 0 100 0 0 50 0 0 0 0 0 0 0 0 0 50 0 0 0 -200 0 -50 0 0 0 -200 -150 0 -100 -350 -50 0 0 0 0 0 250 0 0',
+  '250 250 250 50 50 50 50 50 50 0 0 0 0 0 50 0 0 0 50 50 50 0 0 100 0 50 0 0 -100 0 0 0 0 0 -100 -150 -50 0 -350 -50 0 -50 -100 0 0 0 0 0',
+  '250 250 250 50 50 50 50 50 50 0 0 0 50 50 0 0 0 0 100 50 0 0 0 200 0 250 -250 0 -300 -100 0 -50 0 0 -300 -250 -100 -50 -350 -200 0 -50 -200 0 0 0 0 0',
+  '0 0 0 25 0 0 0 250 250 50 0 0 0 0 0 0 0 0 0 0 0 250 0 0 0 0 0 -50 -150 0 0 0 0 0 0 0 0 0 0 -350 0 0 0 0 0 0 0 50',
+  '50 50 50 50 50 200 200 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -150 0 -250 -50 0 -50 -50 0 -250 -250 0 0 -250 -50 0 0 -250 350 0 0 0 0',
+  '0 0 0 0 0 0 0 250 250 250 0 0 0 0 0 0 0 0 0 0 0 250 0 0 0 0 0 -50 0 0 0 0 0 0 0 0 0 0 0 -350 0 0 0 -300 0 0 0 50',
+  '275 250 250 50 50 100 50 0 0 0 0 250 0 50 100 0 0 0 0 100 0 0 0 100 0 250 -300 0 -50 0 0 -50 0 0 -200 -200 0 0 -300 -50 0 0 -200 0 0 0 0 0',
+  '300 300 250 0 0 0 0 50 100 0 0 0 0 50 50 0 0 0 100 0 0 100 0 50 0 50 0 0 0 -300 0 -50 -50 0 -50 -100 -300 0 -100 -100 0 0 50 0 0 0 0 0',
+  '200 200 250 50 50 50 50 50 50 0 0 0 0 50 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -250 0 0 0 -100 -100 -50 0 -300 -50 0 0 -100 100 0 0 0 0',
+  '50 50 50 50 50 0 50 250 250 250 0 0 0 0 0 250 0 250 0 100 0 0 0 0 0 0 0 -50 -350 0 0 0 0 0 0 -200 0 0 -250 -300 0 -350 -300 0 0 0 0 0',
+  '50 50 50 50 50 300 350 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -250 0 -250 50 0 -100 50 0 -250 -250 0 0 -250 -50 0 0 -250 250 0 0 0 0',
+  '300 300 250 50 50 50 50 50 50 0 0 0 0 100 200 0 0 0 100 50 0 0 0 0 50 150 0 0 -50 -100 0 0 0 0 -300 -250 -50 -50 -150 -50 0 -50 -200 0 0 0 0 0',
+  '50 50 50 250 250 0 0 0 0 0 150 150 50 0 0 0 0 0 0 0 0 0 0 50 0 0 0 0 -100 0 -400 0 0 0 0 0 0 0 -350 0 0 0 0 0 0 50 0 0',
+  '250 250 250 0 0 0 0 0 0 0 0 0 0 50 250 0 0 0 250 50 0 0 0 150 0 0 0 0 0 0 0 0 0 0 -350 -100 0 0 0 0 0 0 -250 0 0 0 0 0',
+  '0 0 0 0 0 -400 -350 0 0 0 0 0 0 0 -250 0 -150 0 -300 0 0 0 -250 0 0 0 0 300 0 -200 50 350 -250 -50 -50 -100 0 200 200 200 0 150 -50 50 0 0 0 -100',
+  '0 0 0 0 0 0 0 -400 -250 0 0 0 0 0 0 -50 0 -50 0 0 0 -50 0 0 0 0 300 0 0 0 50 0 -100 0 -50 -50 0 100 0 150 0 200 -50 50 0 0 0 -50',
+  '0 0 0 -400 -400 0 -100 0 0 -200 -350 -200 -200 -100 -300 -150 -250 0 -50 0 0 -350 -250 -50 0 0 0 0 0 0 0 0 300 150 0 0 0 -50 -150 -350 0 0 0 -250 0 -300 0 -150',
+  '0 0 0 0 0 0 -25 0 0 0 0 0 0 0 -100 0 -50 0 0 -300 0 0 50 -100 0 0 -200 0 0 0 50 -250 250 -50 0 -100 150 0 -50 0 0 50 -50 100 0 0 0 0',
+  '0 0 0 -100 -150 0 0 0 0 0 -200 -200 -50 0 0 0 0 0 0 0 -250 0 0 0 -400 0 50 50 0 50 0 0 0 0 0 -50 150 0 0 -50 0 200 -50 0 0 -100 0 -150',
+  '0 0 0 0 0 -250 -300 0 0 0 0 0 0 0 -50 0 -50 0 -50 -50 0 0 -100 0 0 0 350 0 0 -250 0 0 -250 50 250 100 0 0 350 0 0 0 -50 100 0 0 0 0',
+  '0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -50 0 0 -50 0 0 50 0 0 0 -250 -100 300 250 0 -250 0 -200 0 0 50 -100 -50 -50 0 -50 -100 -100 0 0 0 0',
+  '-50 -50 -100 -50 -50 0 0 0 -50 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -50 0 150 -50 0 50 -200 0 50 150 50 100 150 100 0 50 -100 0 0 0 0 -50',
+  '-350 -350 -350 0 -100 -100 0 0 0 0 -200 0 -200 -100 -300 0 -250 0 -200 -50 -100 0 -250 -300 0 -350 -50 -50 0 0 0 250 0 50 0 350 0 0 350 -50 0 100 -100 0 0 50 50 -150',
+  '-250 -250 -250 0 0 -100 0 0 0 -100 -150 0 -150 -150 -250 0 -250 0 -200 -100 -100 -200 -250 -250 0 -100 -100 -50 0 -100 -50 100 0 150 350 0 0 50 350 -100 0 150 -250 0 0 0 0 -150',
+  '0 0 0 0 0 0 0 -100 -200 -100 0 0 0 -50 -100 0 0 0 0 -300 -50 0 0 -50 0 0 0 0 0 150 150 0 50 50 0 0 0 0 100 250 0 50 -50 -50 0 0 0 0',
+  '0 0 0 -450 -300 0 0 0 0 0 -250 -350 -100 0 -50 0 0 0 0 0 0 0 0 -50 0 0 200 100 -50 0 0 0 -100 100 0 50 0 0 -50 100 0 300 -50 0 0 100 0 -50',
+  '-400 -400 -400 -350 -350 0 -100 0 0 -100 -350 -350 -350 -350 -350 0 -250 0 -300 -100 -300 -250 -250 -150 -350 0 200 0 -150 -50 0 350 -50 150 350 350 100 -50 0 100 0 0 -250 -300 0 -250 0 -200',
+  '0 0 0 0 0 0 0 -350 -350 -150 -100 -50 -50 -50 -200 -350 -50 -350 -50 -100 -50 -300 -50 -50 0 0 200 150 -350 0 -50 0 -50 100 -50 -100 250 100 100 0 0 100 -100 -100 0 0 0 -250',
+  '0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0',
+  '-25 0 0 0 0 0 0 -200 -200 -150 0 0 0 -50 -50 0 0 0 0 0 0 -350 0 -50 0 0 150 200 0 50 200 0 -50 50 100 150 50 300 0 100 0 0 -200 -100 0 0 100 -100',
+  '-450 -450 -450 0 0 0 0 0 0 -250 -100 0 0 -100 -200 0 -250 0 -200 50 -100 -300 -250 -200 0 -250 -50 100 0 -50 -50 -50 -100 -100 -100 -250 -50 -50 -250 -100 0 -200 0 0 0 0 150 -300',
+  '0 0 0 0 0 175 175 0 0 0 0 0 0 0 0 0 350 -300 0 0 100 0 250 0 0 0 50 50 -250 100 0 100 -100 0 0 0 -50 0 -300 -100 0 -100 0 0 0 0 100 0',
+  '0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0',
+  '0 0 0 0 0 0 0 0 0 0 -50 -150 250 0 0 0 0 0 0 0 0 0 0 0 50 0 0 0 -300 0 -100 0 0 0 50 0 0 100 -250 0 0 0 0 0 0 0 100 0',
+  '0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 50 0 0 0 0 0 0 100 150 100 0 100 0 50',
+  '50 50 50 50 50 25 0 50 50 0 0 0 0 0 0 50 0 50 0 0 0 0 0 0 0 0 -100 -50 -150 0 -150 0 0 -50 -150 -150 0 -50 -200 -250 0 -100 -300 0 0 0 50 0'];
+ const accord=[
+  '91 91 91 65 65 65 0 65 0 65 65 65 65 91 91 0 65 0 91 91 91 65 65 91 65 91 0 0 -65 0 0 0 0 0 -65 -65 0 0 -65 0 0 -65 -65 0 -65 0 0 0',
+  '91 91 91 65 65 65 0 65 0 65 65 65 65 91 91 0 65 0 91 91 91 65 65 91 65 91 0 0 -65 0 0 0 0 0 -65 -65 0 0 -65 0 0 -65 -65 0 -65 0 0 0',
+  '91 91 91 65 65 0 0 0 0 65 65 65 65 91 65 0 65 0 65 91 91 65 65 91 65 91 0 0 -65 0 0 0 0 0 -65 -65 0 0 -65 0 0 -65 -65 0 -65 0 0 0',
+  '65 65 65 91 91 65 0 65 0 65 91 91 65 65 65 0 65 0 65 65 65 65 65 65 91 0 0 0 -65 0 -65 0 0 0 -65 -65 0 -65 -65 -65 0 0 -65 0 -65 0 0 0',
+  '65 65 65 91 91 0 0 0 0 65 91 91 65 65 65 0 65 0 0 65 65 65 65 65 91 0 0 0 -65 0 -65 0 0 0 -65 -65 0 -65 -65 -65 0 0 -65 0 -65 0 0 0',
+  '65 65 0 65 0 91 91 0 0 0 65 65 65 65 0 0 91 0 0 0 65 0 91 65 0 0 -65 0 -65 0 0 -65 0 0 -65 -65 0 0 -65 0 0 0 -65 0 -65 0 0 0',
+  '0 0 0 0 0 91 91 0 0 0 65 65 65 65 0 0 65 0 0 0 65 0 91 65 0 0 -65 0 -65 0 0 -65 0 0 -65 -65 0 0 -65 0 0 0 -65 0 -65 0 0 0',
+  '65 65 0 65 0 0 0 91 91 91 65 0 65 65 0 65 0 91 65 65 65 91 0 65 0 0 0 -65 -65 0 0 0 0 0 0 -65 -65 0 -65 -65 0 -65 -65 -65 -65 0 0 0',
+  '0 0 0 0 0 0 0 91 91 91 65 0 65 65 0 91 0 91 0 65 65 91 0 65 0 0 0 -65 -65 0 0 0 0 0 0 -65 -65 0 -65 -65 0 -65 -65 -65 -65 0 0 0',
+  '65 65 65 65 65 0 0 91 91 91 0 0 91 0 0 0 0 91 0 0 0 65 0 65 0 0 0 0 -30 -30 0 0 0 0 -30 -30 0 -30 -30 0 0 -30 -65 -30 -65 65 0 0',
+  '65 65 65 91 91 65 65 65 65 0 91 91 0 0 65 0 0 0 0 0 65 0 0 0 91 0 0 0 -30 -30 -30 0 -30 -30 -30 -30 -30 -65 -30 -30 0 -30 -65 0 -65 0 0 0',
+  '65 65 65 91 91 65 65 0 0 0 91 91 0 0 0 0 0 0 0 0 0 0 0 65 91 0 0 0 -30 -30 -65 0 0 -30 -30 -30 0 -65 -65 -30 0 -30 -65 0 -65 0 0 0',
+  '65 65 65 65 65 65 65 65 65 91 0 0 91 65 65 0 0 65 0 0 65 0 0 0 91 91 0 0 -30 -30 0 0 -30 -30 -30 -30 0 -30 -30 0 0 -30 -65 0 -65 65 0 0',
+  '91 91 91 65 65 65 65 65 65 0 0 0 65 91 91 0 0 0 0 0 0 0 0 91 0 91 0 0 -30 -30 0 0 -30 -30 -30 -30 -30 -30 -65 -30 0 -30 -30 0 -65 0 0 0',
+  '91 91 65 65 65 0 0 0 0 0 65 0 65 91 91 0 65 0 91 91 91 65 65 91 0 91 0 0 -30 -30 0 0 -30 -30 -65 -30 -30 -30 -65 -30 0 -30 -30 0 -65 0 0 0',
+  '0 0 0 0 0 0 0 65 91 0 0 0 0 0 0 91 0 0 0 0 0 91 0 0 0 0 0 -65 -30 -30 0 0 0 -30 -30 -30 -30 -30 -30 -65 0 -30 -65 -30 -65 0 0 0',
+  '65 65 65 65 65 91 65 0 0 0 0 0 0 0 65 0 91 0 0 0 0 0 0 0 0 0 0 0 -30 -30 0 0 -30 -30 -30 -30 -30 -30 -30 -30 0 -30 -65 65 -65 0 0 0',
+  '0 0 0 0 0 0 0 91 91 91 0 0 65 0 0 0 0 91 0 0 0 65 0 0 0 0 0 -65 -30 -30 0 0 0 -30 -30 -30 -30 -30 -30 -65 0 -30 -65 -65 -65 0 0 0',
+  '91 91 65 65 0 0 0 65 0 0 0 0 0 0 91 0 0 0 91 91 65 0 0 91 65 91 0 0 -30 -30 0 0 -30 -30 -30 -30 -30 -30 -65 -30 0 -30 -30 0 -65 0 0 0',
+  '91 91 91 65 65 0 0 65 65 0 0 0 0 0 91 0 0 0 91 91 91 65 0 91 65 0 0 0 -30 -65 0 0 -30 -30 -30 -30 -65 -30 -30 -30 0 -30 -30 0 -65 0 65 0',
+  '91 91 91 65 65 65 65 65 65 0 65 0 65 0 91 0 0 0 65 91 91 65 0 91 65 91 0 0 -30 -30 -65 0 -30 -30 -30 -30 -30 -30 -30 -30 0 -30 -30 0 -65 0 0 0',
+  '65 65 65 65 65 0 0 91 91 65 0 0 0 0 65 91 0 65 0 65 65 91 0 0 65 0 0 0 -30 -30 0 0 -30 -30 -30 -30 -30 -30 -30 -30 0 -65 -65 -30 -65 0 0 0',
+  '65 65 65 65 65 91 91 0 0 0 0 0 0 0 65 0 0 0 0 0 0 0 91 0 0 0 -65 0 -30 0 0 -65 0 -30 -30 -30 -30 -30 -30 -30 0 -30 -65 65 -65 0 0 0',
+  '91 91 91 65 65 65 65 65 65 65 0 65 0 91 91 0 0 0 91 91 91 0 0 91 65 91 0 0 -30 -30 0 0 -30 -30 -30 -30 -30 -30 -30 -30 0 -30 -30 0 -65 0 0 0',
+  '65 65 65 91 91 0 0 0 0 0 91 91 91 0 0 0 0 0 65 65 65 65 0 65 91 0 0 0 -30 -30 -65 0 -30 -30 -30 -30 -30 -30 -65 -30 0 -30 -30 0 -65 0 0 0',
+  '91 91 91 0 0 0 0 0 0 0 0 0 91 91 91 0 0 0 91 0 91 0 0 91 0 91 0 0 -30 -30 0 0 0 -30 -65 -30 -30 -30 -30 -30 0 -30 -30 0 -65 0 0 0',
+  '0 0 0 0 0 -65 -65 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -65 0 0 0 91 0 0 -65 0 91 -65 0 0 0 0 0 -30 0 0 -30 -65 0 -65 0 0 -65',
+  '0 0 0 0 0 0 0 -65 -65 0 0 0 0 0 0 -65 0 -65 0 0 0 0 0 0 0 0 0 91 0 0 0 0 0 0 0 0 65 0 -30 0 0 65 -65 -65 -65 0 0 -65',
+  '-65 -65 -65 -65 -65 -65 -65 -65 -65 -30 -30 -30 -30 -30 -30 -30 -30 -30 -30 -30 -30 -30 -30 -30 -30 -30 0 0 91 -65 0 0 0 0 0 0 -65 -65 -65 -65 0 -65 -65 -65 -65 -65 0 -65',
+  '0 0 0 0 0 0 0 0 0 -30 -30 -30 -30 -30 -30 -30 -30 -30 -30 -65 -30 -30 0 -30 -30 -30 -65 0 -65 91 0 0 0 0 0 0 0 0 -65 0 0 0 -65 0 -65 0 0 -30',
+  '0 0 0 -65 -65 0 0 0 0 0 -30 -65 0 0 0 0 0 0 0 0 -65 0 0 0 -65 0 0 0 0 0 91 0 0 0 0 0 0 0 -30 0 0 0 -65 0 -65 0 0 -65',
+  '0 0 0 0 0 -65 -65 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -65 0 0 0 91 0 0 0 0 91 -65 0 0 0 0 0 65 0 0 0 -65 0 -65 0 0 -65',
+  '0 0 0 0 0 0 0 0 0 0 -30 0 -30 -30 -30 0 -30 0 -30 -30 -30 -30 0 -30 -30 0 -65 0 0 0 0 -65 91 -65 0 0 0 0 -65 0 0 0 -65 -65 -65 0 0 -30',
+  '0 0 0 0 0 0 0 0 0 0 -30 -30 -30 -30 -30 -30 -30 -30 -30 -30 -30 -30 -30 -30 -30 -30 0 0 0 0 0 0 -65 91 0 0 0 0 0 0 0 0 -65 0 -65 0 0 -30',
+  '-65 -65 -65 -65 -65 -65 -65 0 0 -30 -30 -30 -30 -30 -65 -30 -30 -30 -30 -30 -30 -30 -30 -30 -30 -65 0 0 0 0 0 0 0 0 91 91 0 0 91 0 0 0 -65 0 -65 0 0 -65',
+  '-65 -65 -65 -65 -65 -65 -65 -65 -65 -30 -30 -30 -30 -30 -30 -30 -30 -30 -30 -30 -30 -30 -30 -30 -30 -30 0 0 0 0 0 0 0 0 91 91 0 0 65 0 0 65 -65 0 -65 0 0 -65',
+  '0 0 0 0 0 0 0 -65 -65 0 -30 0 0 -30 -30 -30 -30 -30 -30 -65 -30 -30 -30 -30 -30 -30 0 65 -65 0 0 0 0 0 0 0 91 0 -30 65 0 0 -65 0 -65 0 0 -65',
+  '0 0 0 -65 -65 0 0 0 0 -30 -65 -65 -30 -30 -30 -30 -30 -30 -30 -30 -30 -30 -30 -30 -30 -30 0 0 -65 0 0 0 0 0 0 0 0 91 -30 0 0 0 -65 0 -65 0 0 -65',
+  '-65 -65 -65 -65 -65 -65 -65 -65 -65 -30 -30 -65 -30 -65 -65 -30 -30 -30 -65 -30 -30 -30 -30 -30 -65 -30 -30 -30 -65 -65 -30 65 -65 0 91 65 -30 -30 91 -65 0 -65 -65 -65 -65 -65 0 -65',
+  '0 0 0 -65 -65 0 0 -65 -65 0 -30 -30 0 -30 -30 -65 -30 -65 -30 -30 -30 -30 -30 -30 -30 -30 0 0 -65 0 0 0 0 0 0 0 65 0 -65 91 0 -30 -65 -65 -65 0 0 -65',
+  '0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 91 0 0 0 -65 0 0 0',
+  '-65 -65 -65 0 0 0 0 -65 -65 -30 -30 -30 -30 -30 -30 -30 -30 -30 -30 -30 -30 -65 -30 -30 -30 -30 -30 65 -65 0 0 0 0 0 0 65 0 0 -65 -30 0 91 -65 -65 -65 0 0 -65',
+  '-65 -65 -65 -65 -65 -65 -65 -65 -65 -65 -65 -65 -65 -30 -30 -65 -65 -65 -30 -30 -30 -65 -65 -30 -30 -30 -65 -65 -65 -65 -65 -65 -65 -65 -65 -65 -65 -65 -65 -65 0 -65 91 -65 -65 0 0 -65',
+  '0 0 0 0 0 0 0 -65 -65 -30 0 0 0 0 0 -30 65 -65 0 0 0 -30 65 0 0 0 0 -65 -65 0 0 0 -65 0 0 0 0 0 -65 -65 0 -65 -65 91 -65 0 0 0',
+  '-65 -65 -65 -65 -65 -65 -65 -65 -65 -65 -65 -65 -65 -65 -65 -65 -65 -65 -65 -65 -65 -65 -65 -65 -65 -65 -65 -65 -65 -65 -65 -65 -65 -65 -65 -65 -65 -65 -65 -65 -65 -65 -65 -65 91 -65 -65 -65',
+  '0 0 0 0 0 0 0 0 0 65 0 0 65 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -65 0 0 0 0 0 0 0 0 0 -65 0 0 0 0 0 -65 91 65 0',
+  '0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 65 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -65 65 91 0',
+  '0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -65 -65 -65 -30 -65 -65 -30 -30 -65 -65 -65 -65 -65 -65 0 -65 -65 0 -65 0 0 91'];
+ // Ship destroyed, contract completed, contract failed, contract abandoned.
+ const events=[
+  '-3 8.59 -4.5 -6.75',
+  '-3 8.4 -4.5 -6.75',
+  '-3 8.96 -4.5 -6.75',
+  '-3 12.23 -4.5 -6.75',
+  '-3 12.51 -4.5 -6.75',
+  '-3 11.57 -4.5 -6.75',
+  '-3 11.57 -4.5 -6.75',
+  '-3 11.57 -4.5 -6.75',
+  '-3 11.57 -4.5 -6.75',
+  '-3 13.25 -4.5 -6.75',
+  '-2.78 14 -4.5 -6.75',
+  '-3 13.81 -4.5 -6.75',
+  '-3 13.44 -4.5 -6.75',
+  '-3 12.32 -4.5 -6.75',
+  '-2.8 14 -4.5 -6.75',
+  '-3 12.79 -4.5 -6.75',
+  '-2.74 14 -4.5 -6.75',
+  '-3 12.69 -4.5 -6.75',
+  '-3 12.04 -4.5 -6.75',
+  '-3 12.51 -4.5 -6.75',
+  '-3 13.44 -4.5 -6.75',
+  '-2.93 14 -4.5 -6.75',
+  '-2.83 14 -4.5 -6.75',
+  '-3 11.95 -4.5 -6.75',
+  '-3 13.07 -4.5 -6.75',
+  '-3 11.01 -4.5 -6.75',
+  '-2.56 14 -4.5 -6.75',
+  '-2.89 14 -4.5 -6.75',
+  '-1.19 14 -4.5 -6.75',
+  '-2.73 14 -4.5 -6.75',
+  '-2.45 14 -4.5 -6.75',
+  '-2.91 14 -4.5 -6.75',
+  '-2.69 14 -4.5 -6.75',
+  '-3 13.81 -4.5 -6.75',
+  '-1.8 14 -4.5 -6.75',
+  '-1.8 14 -4.5 -6.75',
+  '-2.89 14 -4.5 -6.75',
+  '-2.61 14 -4.5 -6.75',
+  '-0.6 14 -4.5 -6.75',
+  '-1.82 14 -4.5 -6.75',
+  '-3 14 -4.5 -6.75',
+  '-2.97 14 -4.5 -6.75',
+  '-0.84 14 -4.5 -6.75',
+  '-3 13.07 -4.5 -6.75',
+  '-3 2.8 -4.5 -6.75',
+  '-2.87 14 -4.5 -6.75',
+  '-3 11.57 -4.5 -6.75',
+  '-2.49 14 -4.5 -6.75'];
+ const run=game();
+ assert.equal(names.length,48);
+ assert.equal(run('JSON.stringify(factionLedgerNames)'),JSON.stringify(names));
+ assert.equal(run('factionLedgerNames.every(name=>U.factions.includes(name))'),true);
+ assert.equal(run('JSON.stringify(U.factions.filter(name=>!factionLedgerNames.includes(name)))'),'["Robots","Monkeys"]');
+ let nonzero=0;
+ names.forEach((name,i)=>{
+  const row=sympathy[i].split(' ').map(Number),links=JSON.parse(run('JSON.stringify(factionRelations('+JSON.stringify(name)+'))'));
+  assert.equal(row.length,48);assert.equal(row[i],0);
+  names.forEach((other,j)=>{if(row[j])nonzero++;assert.equal(links[other]??0,row[j]/1000,name+' -> '+other)});
+  assert.equal(run('JSON.stringify(factionLedgerNames.map(other=>factionAccord('+JSON.stringify(name)+',other)))'),JSON.stringify(accord[i].split(' ').map(Number)),name);
+  assert.equal(run('JSON.stringify([0,1,2,3].map(kind=>factionEvent('+JSON.stringify(name)+',kind,null)))'),JSON.stringify(events[i].split(' ').map(Number)),name);
+ });
+ assert.equal(nonzero,889);
+ assert.equal(run("names=>names.every((a,i)=>names.every((b,j)=>factionAccord(a,b)===factionAccord(b,a)))")(names),true);
+ // The house records of older saves and unlisted crews keep their own rules.
+ assert.equal(run("JSON.stringify(factionRelations('Liberty'))"),'{"Liberty Security Force":0.25,"Liberty Navy":0.25,"Liberty Police, Inc.":0.25,"Ageira Technologies":0.25}');
+ assert.equal(run("factionRelations('Liberty Navy').Liberty"),.25);
+ assert.equal(run("JSON.stringify(factionRelations('Robots'))"),'{}');
+ assert.equal(run("factionEvent('Robots',0,-2)"),-2);
+ assert.equal(run("factionAllies('Liberty Rogues').join()"),'Lane Hackers,Outcasts,Unioners');
+ assert.equal(run("factionRivals('Zoners').join()"),'Nomads');
+ // A ship destroyed moves the owner by its own figure and every sympathiser once.
+ run(`p.rep={};world=[];let e=makeEnemy(forwardPoint(100));e.faction='Xenos';e.shield=0;e.health=1;hurt(e,10,10)`);
+ assert.equal(run("p.rep.Xenos"),-45.84);
+ assert.equal(run("p.rep['Liberty Navy']"),.38);
+ assert.equal(run("p.reputationEvents[0].amount"),-.84);
+});
 test('legacy house reputation only applies to affiliated factions and snapshots before updates',()=>{const run=game();run(`p.rep={Liberty:40};changeReputation('Liberty',4)`);assert.equal(run(`factionStanding('Liberty Police, Inc.')`),41);assert.equal(run(`factionStanding('Zoners')`),0);assert.equal(run(`standing('Outcasts')`),-45);});
-test('destroying a faction ship records reputation and loot once',()=>{const run=game();run(`p.rep={};let e=makeEnemy(forwardPoint(100));e.faction='Liberty Rogues';e.shield=0;e.health=1;hurt(e,10,10);let killed=p.kills,credits=p.credits,standingAfter=p.rep['Liberty Rogues'];hurt(e,10,10)`);assert.equal(run(`p.rep['Liberty Rogues']`),-47);assert.equal(run('p.kills===killed&&p.credits===credits'),true);});
-test('cross-system contract reward belongs to the recorded employer',()=>{const run=game();run(`p.rep={};let def={title:'Courier',reward:100,system:p.system,employer:'Ageira Technologies',steps:[{kind:'scan',text:'Complete'}]};p.mission={source:'job',system:p.system,employer:def.employer,def,step:0,n:0};progressStage()`);assert.equal(run(`p.rep['Ageira Technologies']`),7);assert.equal(run('p.contracts'),1);assert.equal(run('p.mission'),null);});
-test('abandonment penalizes the employer once and removes mission entities',()=>{const run=game();run(`p.rep={};p.mission={source:'job',employer:'Ageira Technologies'};add('beacon','Contract beacon',[0,0,0],{mission:true})`);assert.equal(run('abandonContract()'),true);assert.equal(run('abandonContract()'),false);assert.equal(run(`p.rep['Ageira Technologies']`),-5);assert.equal(run('world.some(e=>e.mission)'),false);});
-test('broker settlement affects rivals and preserves neutral direct result',()=>{const run=game();run(`p.rep={'Liberty Rogues':-20};p.credits=10000;mode='station';reconcileFaction('Liberty Rogues')`);assert.equal(run(`p.rep['Liberty Rogues']`),0);assert.equal(run('p.rep.Outcasts'),-41);assert.equal(run('p.credits'),7600);assert.equal(run(`reconcileFaction('Liberty Rogues')`),false);});
+test('destroying a faction ship records reputation and loot once',()=>{const run=game();run(`p.rep={};let e=makeEnemy(forwardPoint(100));e.faction='Liberty Rogues';e.shield=0;e.health=1;hurt(e,10,10);let killed=p.kills,credits=p.credits,standingAfter=p.rep['Liberty Rogues'];hurt(e,10,10)`);assert.equal(run(`p.rep['Liberty Rogues']`),-46.8);assert.equal(run('p.kills===killed&&p.credits===credits'),true);});
+test('cross-system contract reward belongs to the recorded employer',()=>{const run=game();run(`p.rep={};let def={title:'Courier',reward:100,system:p.system,employer:'Ageira Technologies',steps:[{kind:'scan',text:'Complete'}]};p.mission={source:'job',system:p.system,employer:def.employer,def,step:0,n:0};progressStage()`);assert.equal(run(`p.rep['Ageira Technologies']`),11.01);assert.equal(run('p.contracts'),1);assert.equal(run('p.mission'),null);});
+test('abandonment penalizes the employer once and removes mission entities',()=>{const run=game();run(`p.rep={};p.mission={source:'job',employer:'Ageira Technologies'};add('beacon','Contract beacon',[0,0,0],{mission:true})`);assert.equal(run('abandonContract()'),true);assert.equal(run('abandonContract()'),false);assert.equal(run(`p.rep['Ageira Technologies']`),-6.75);assert.equal(run('world.some(e=>e.mission)'),false);});
+test('broker settlement affects rivals and preserves neutral direct result',()=>{const run=game();run(`p.rep={'Liberty Rogues':-20};p.credits=10000;p.port='Manhattan';mode='station';reconcileFaction('Liberty Rogues')`);assert.equal(run(`p.rep['Liberty Rogues']`),0);assert.equal(run('p.rep.Outcasts'),-38);assert.equal(run('p.credits'),7600);assert.equal(run(`reconcileFaction('Liberty Rogues')`),false);});
+test('each berth settles disputes only for the factions its brokers speak for',()=>{
+ // Ledger row numbers of the factions that take payment at each berth.
+ const brokers={
+  'Aberdeen Border Station':'4 20 24 47',
+  'Ainu Depot':'26 31',
+  'Akita Border Station':'6 10 16 19 20 22 29 32 43',
+  'Alcatraz Depot':'34 35 38',
+  'Alster Shipyard':'8 9 19 20 21 23 47',
+  'Altona Station':'8 9 19 20 21 23 47',
+  'Ames Research Station':'16 19 22 23 34 42 46 47',
+  'Aomori Station':'16 22 43 47',
+  'Arranmore Base':'37',
+  'Atka Research Station':'13 22 28 38 46 47',
+  'BPA Newgate':'4 10 11 12 20 23 24 47',
+  'Baden-Baden':'8 9 10 12 15 17 19 20 21 47',
+  'Baltimore Shipyard':'2 9 10 12 13 16 18 19 20 21 22 23 25 33 47',
+  'Barrow Base':'42 46',
+  'Battleship Asahi':'6 12 16 22 29',
+  'Battleship Asama':'6 22 29 32',
+  'Battleship Atchafalaya':'2 9 13 18 19 21 23 47',
+  'Battleship Blackwater':'10 11 45 47',
+  'Battleship Broadland':'4 10 12 13 21 47',
+  'Battleship Fens':'4 10 11 12 18 20 24 47',
+  'Battleship Koyukuk':'2 9 10 12 19 23 24 25 47',
+  'Battleship Platte':'9 10 12 13 18 19 20 21 22 23 25 33 47',
+  'Battleship Red River':'2 9 12 13 16 19 21 22 23 25 47',
+  'Battleship Ridings':'4 10 11 12 18 20 24 47',
+  'Battleship Suwa':'6 18 22',
+  'Battleship Wager':'10 11 37 45 47',
+  'Battleship Wetterstein':'8 9 19 20 21 23 47',
+  'Bautzen Station':'8 15 17 47',
+  'Beaumont Base':'33 35 38',
+  'Birmingham Station':'4 10 11 12 20 23 24 45 47',
+  'Bonn Station':'8 9 12 17 19 20 21 23 47',
+  'Brandenburg Border Station':'8 9 12 15 17 19 20 21 23 47',
+  'Briesen Mining Facility':'15 17 21 45',
+  'Bruchsal Base':'27 33 39 41',
+  'Buffalo Base':'33 35 38',
+  'Cadiz Base':'28 39 46',
+  'Cali Base':'31 38 46',
+  'California Minor':'2 9 10 12 13 19 23 24 25 47',
+  'Cambridge':'4 10 12 13 21 45 47',
+  'Cambridge Research Station':'4 10 13 21 47',
+  'Canterbury Station':'4 10 11 12 16 22 23 24 45 47',
+  'Cardiff Mining Facility':'4 10 12 45 46 47',
+  'Chugoku Gate Construction Site':'6 18 22',
+  'Crete':'28',
+  'Curacao':'10 12 20 23 47',
+  'Darmstadt Depot':'36 39',
+  'Dawson Base':'35 41 46',
+  'Denver':'2 10 12 13 16 19 20 21 22 23 24 25 47',
+  'Deshima Station':'6 16 19 20 22 23 29 32 47',
+  'Detroit Munitions':'2 9 12 13 16 18 19 20 21 23 25 47',
+  'Dortmund Station':'8 9 12 17 21 23 47',
+  'Douglas Station':'10 11 12 15 21 46 47',
+  'Durham Border Station':'4 10 11 12 16 20 22 24 47',
+  'Elbich Mining Facility':'15 17 21 47',
+  'Essen Station':'8 9 12 15 17 19 21 47',
+  'Falkland Base':'45 46',
+  'Fort Bush':'2 9 10 12 13 16 18 19 20 21 22 23 25 47',
+  'Freeport 1':'10 11 12 15 21 28 39 46 47',
+  'Freeport 10':'38 45 46 47',
+  'Freeport 2':'9 19 20 21 23 35 41 42 46 47',
+  'Freeport 4':'10 12 23 24 34 35 38 45 47',
+  'Freeport 5':'28 39 46 47',
+  'Freeport 6':'10 12 16 22 38 45 46 47',
+  'Freeport 9':'28 39 46 47',
+  'Freiburg Station':'8 9 10 12 15 17 19 20 21 47',
+  'Freistadt Base':'10 12 15 39 45 47',
+  'Freital Base':'39',
+  'Fuchu Prison':'6 16 20 22 23 29 32',
+  'Fulda Border Station':'8 9 15 16 17 21',
+  'Gas Miner Naha':'9 16 21 22 33 38 43 46',
+  'Gas Miner Ogashawa':'16 20 22 43 47',
+  'Glasgow Outpost':'4 10 11 12 24 47',
+  'Graves Station':'10 11',
+  'Hamburg':'8 9 19 20 21 23 27 33 39 41 46 47',
+  'Harris':'10 12 18 24 45',
+  'Helgoland Station':'9 16 21 22 28 33 38 46',
+  'Holman Outpost':'10 12 16 18 22 24 45',
+  'Holstein':'8 15 21 22',
+  'Honshu':'6 9 10 16 19 20 21 22 29 32 43 47',
+  'Houston':'2 9 13 18 19 20 21 23 33 35 38 47',
+  'Islay Base':'28 30 38',
+  'Java Station':'18 45 46 47',
+  'Junyo':'6 22 29 32',
+  'Kabukicho Depot':'22 29 32',
+  'Kagoshima Depot':'10 12 22 29',
+  'Kansai Research Station':'6 9 10 16 22 43 47',
+  'Kensington Shipping Platform':'4 10 11 12 22 23 24 45 47',
+  'Kingston Border Station':'4 10 11 12 20 23 24 47',
+  'Konstanz Border Station':'8 9 10 12 15 17 19 21 47',
+  'Kreuzberg Depot':'27 33 36 39 41',
+  'Kurile':'13 22 46 47',
+  'Kyoto Base':'26',
+  'Kyushu':'6 10 12 16 22 29',
+  'LD-14':'4 10 11 24 47',
+  'LPI Huntsville':'2 9 13 18 19 20 21 23 47',
+  'LPI Sugarland':'2 9 13 18 19 20 21 23 33 35 38 47',
+  'Leeds':'4 10 11 12 16 18 20 22 24 47',
+  'Leiden Base':'22 31 32 34 35',
+  'Leipzig Station':'8 15 17 47',
+  'Leon Base':'28',
+  'Liverpool Border Station':'4 10 11 12 20 24 47',
+  'Los Angeles':'2 9 10 12 13 19 23 24 25 47',
+  'Lubeck Border Station':'8 9 19 20 21 23 47',
+  'Luxury Liner Fair Isle':'4 20 24 47',
+  'Luxury Liner Laniakea':'16 20 22 28 32 43 47',
+  'Mactan Base':'34 35 38',
+  'Mainz Storage Facility':'8 9 15 16 17 21 22 27 33 39 41',
+  'Malta':'38',
+  'Manhattan':'2 9 10 12 13 16 18 19 20 21 22 23 25 33 35 38 47',
+  'Mannheim Station':'8 9 17 21',
+  'Montezuma Base':'34 35 38',
+  'Nago Station':'12 16 22 47',
+  'Nansei Research Complex':'6 10 12 16 22 29',
+  'Narita Outpost':'6 10 12 16 19 20 21 22 23 29 32',
+  'New Berlin':'8 9 12 15 17 19 20 21 23 33 36 39 41 47',
+  'New London':'4 10 11 12 13 16 18 20 21 22 23 24 28 30 33 37 38 45 47',
+  'New Tokyo':'6 10 12 16 18 19 20 21 22 23 29 32',
+  'Newark Station':'2 9 10 12 13 14 16 18 19 20 21 22 23 25 47',
+  'Nome Base':'42 46',
+  'Norfolk Shipyard':'2 9 10 12 13 16 18 19 20 21 22 23 25 33 47',
+  'Oder Shipyard':'8 9 12 15 17 19 21 23 47',
+  'Ohashi Border Station':'6 16 20 22 23 29 32',
+  'Osaka Storage Facility':'6 9 10 16 20 22 29 32 43 47',
+  'Ouray Base':'42',
+  'Pacifica Base':'19 35 41 46',
+  'Padua Base':'31 32 34 35',
+  'Perth Station':'4 20 24 47',
+  'Pirna Border Station':'8 15 17 47',
+  'Pittsburgh':'2 9 10 13 16 18 19 20 21 23 25 47',
+  'Prison Station Mitchell':'',
+  'Pueblo Station':'2 9 10 12 13 16 19 20 21 22 23 24 25',
+  'Rochester Base':'2 9 33 35 38',
+  'Ronneburg Base':'36 39 46',
+  'Roppongi Station':'12 14 16 18 19 20 21 23 26 31',
+  'Rugen Station':'10 15 21 46 47',
+  'Ruiz Base':'38',
+  'Ryuku Base':'',
+  'San Diego Border Station':'2 9 10 12 13 23 24 25 47',
+  'Sapporo Station':'6 18 22',
+  'Sheffield Station':'4 10 11 12 20 23 24 25 45 47',
+  'Shinagawa Station':'6 10 16 22',
+  'Shinjuku Station':'6 22 29 32',
+  'Shinkaku Station':'10 16 22 46',
+  'Solarius Station':'15 47',
+  'Southampton Shipyard':'4 10 11 12 13 16 18 20 21 22 23 24 33 45 47',
+  'Sprague':'',
+  'Stokes Mining Station':'4 10 11 12 16 18 22 24 47',
+  'Stuttgart':'8 9 10 12 15 17 19 20 21 47',
+  'Takase\'s Arch':'',
+  'Tau-31 Construction Site':'11 18 45 47',
+  'Thames Outpost':'4 10 11 24 47',
+  'The Ring':'8 9 15 17 19 21 47',
+  'Toledo':'',
+  'Trafalgar Base':'28 30 33 37 38',
+  'Trenton Outpost':'2 9 13 18 19 21 23 25',
+  'Tripoli Shipyard':'28',
+  'Tsushima Depot':'6 10 16 22',
+  'Ulm Border Station':'8 9 10 12 15 17 19 20 21 47',
+  'Vierlande Prison':'8 9 19 20 21 23',
+  'Vogtland Base':'27 36 39',
+  'Waterloo Station':'10 11 12 13 14 18 20 23 24 47',
+  'West Point Military Academy':'2 10 12 13 16 18 19 22 23 25 47',
+  'Willard Research Station':'2 10 12 13 23 24 25 47',
+  'Yanagi Depot':'16 27 28 33 38 43 46',
+  'Yokohama Shipyard':'6 10 12 16 18 19 20 22 23 29 32',
+  'Yukawa Shipyard':'6 9 10 16 19 20 21 22 43'
+ };
+ const run=game();
+ assert.equal(Object.keys(brokers).length,166);
+ assert.equal(Object.values(brokers).reduce((n,row)=>n+(row?row.split(' ').length:0),0),1081);
+ assert.equal(run('JSON.stringify(factionBrokerRows)'),JSON.stringify(brokers));
+ assert.equal(run('Object.keys(factionBrokerRows).every(name=>systems.some(s=>(s.ports||[]).some(port=>port.name===name)))'),true);
+ // Navies, the Vigil and the Choir are never for sale; five surveyed berths have no broker at all.
+ assert.equal(run("JSON.stringify(factionLedgerNames.filter(name=>!Object.keys(factionBrokerRows).some(port=>brokerOffers(port).includes(name))))"),
+  '["Liberty Navy","Liberty Security Force","Bretonia Armed Forces","Kusari Naval Forces","Rheinland Military","The Order","Nomads"]');
+ assert.equal(run("Object.keys(factionBrokerRows).filter(port=>!brokerOffers(port).length).join()"),"Prison Station Mitchell,Ryuku Base,Sprague,Takase's Arch,Toledo");
+ assert.equal(run("brokerOffers('Manhattan').join()"),'Liberty Police, Inc.,ALG Waste Disposal,Border World Exports,Gateway Shipping,Cryer Pharmaceuticals,Kishiro Technologies,Deep Space Engineering,Synth Foods,Orbital Spa and Cruise,Republican Shipping,Samura Industries,Universal Shipping,Ageira Technologies,Junkers,Liberty Rogues,Outcasts,Bounty Hunters Guild');
+ assert.equal(run("brokerOffers('Order Anchorage').length+brokerOffers(null).length"),0);
+ run(`p.rep={Corsairs:-60,'Liberty Rogues':-50};p.credits=20000;p.port='Manhattan';mode='station'`);
+ assert.equal(run("reconcileFaction('Corsairs')"),false);
+ assert.equal(run("p.credits===20000&&p.rep.Corsairs===-60"),true);
+ assert.match(run('brokerBody()'),/Settled elsewhere: Corsairs/);
+ assert.equal(run("reconcileFaction('Liberty Rogues')"),true);
+ assert.equal(run("p.rep['Liberty Rogues']"),0);
+ run("p.port='Toledo'");
+ assert.match(run('brokerBody()'),/Nobody at this berth/);
+ assert.equal(run("p.rep.Outcasts=-50,reconcileFaction('Outcasts')"),false);
+});
 test('neutral and friendly factions cease aggression but scripted opponents remain hostile',()=>{const run=game();run(`world=[];let e=makeEnemy([0,0,250]);e.faction='Liberty Rogues';e.fire=0;p.rep[e.faction]=0;updateFlight(.02)`);assert.equal(run('isHostile(e)'),false);assert.equal(run('bolts.length'),0);run(`p.rep[e.faction]=60;updateFlight(.02)`);assert.equal(run('isFriendly(e)'),true);assert.equal(run('bolts.length'),0);run(`e.mission=true;e.fire=0;updateFlight(.02)`);assert.equal(run('isHostile(e)'),true);assert.ok(run('bolts.length')>0);});
 test('friendly ships defend against nearby hostiles without awarding player kill credit',()=>{const run=game();run(`world=[];let ally=makeEnemy([0,0,180]),foe=makeEnemy([0,0,300]);ally.faction='Liberty Police, Inc.';foe.faction='Liberty Rogues';p.rep[ally.faction]=60;p.rep[foe.faction]=-60;ally.yaw=0;ally.fire=0;foe.fire=100;let kills=p.kills,credits=p.credits;updateFlight(.02)`);assert.equal(run('npcOpponent(ally)===foe'),true);assert.equal(run('bolts.some(b=>b.source===ally.id&&b.victim===foe.id)'),true);run(`foe.shield=0;hurt(foe,10000,10000,'laser',false)`);assert.equal(run('p.kills===kills&&p.credits===credits'),true);assert.equal(run(`p.rep['Liberty Rogues']`),-60);});
 test('hostile patrols attack and neutral ships retaliate only after player damage',()=>{const run=game();run(`world=[];let e=add('traffic','Patrol',[0,0,200],{faction:'Liberty Police, Inc.',r:8,pace:30,yaw:0});p.rep[e.faction]=-60;prepareNpc(e);e.yaw=Math.atan2(flight.pos[0]-e.pos[0],flight.pos[2]-e.pos[2]);e.fire=0;updateFlight(.02)`);assert.equal(run('isHostile(e)'),true);assert.ok(run('bolts.length')>0);run(`p.rep[e.faction]=0;e.aggressed=false;e.retaliating=false;hurt(e,1,1,'laser',false)`);assert.equal(run('isHostile(e)'),false);run(`hurt(e,1,1,'laser')`);assert.equal(run('isHostile(e)'),true);assert.equal(run('p.rep[e.faction]'),-8);});
 test('hostile targeting and missile fallback ignore neutral faction ships',()=>{const run=game();run(`world=[];let neutral=makeEnemy([0,0,100]),hostile=makeEnemy([0,0,400]);neutral.faction='Zoners';hostile.faction='Liberty Rogues';p.rep[hostile.faction]=-60;focusId=neutral.id;let ammo=p.missiles;secondary()`);assert.equal(run('bolts[0].lock===hostile.id'),true);run('findTarget(true)');assert.equal(run('focusId===hostile.id'),true);});
-test('settling an initial hostile faction works before a saved reputation entry exists',()=>{const run=game();run(`p.rep={};p.credits=10000;mode='station'`);assert.equal(run(`reconcileFaction('Liberty Rogues')`),true);assert.equal(run(`factionStanding('Liberty Rogues')`),0);assert.equal(run('p.credits'),6475);});
+test('settling an initial hostile faction works before a saved reputation entry exists',()=>{const run=game();run(`p.rep={};p.credits=10000;p.port='Manhattan';mode='station'`);assert.equal(run(`reconcileFaction('Liberty Rogues')`),true);assert.equal(run(`factionStanding('Liberty Rogues')`),0);assert.equal(run('p.credits'),6475);});
 function warrant(run,kind){run(`world=[];p.mission={source:'job',system:p.system,employer:'Liberty Police, Inc.',step:0,n:0,def:{title:'Warrant',system:p.system,reward:2500,targetFaction:'Liberty Rogues',steps:[{kind:'${kind}',timeLimit:150,text:'Warrant target'},{kind:'dock',targetName:'Return port',text:'Return for payment'}]}};buildStage(false);`)}
 test('assassination counts only the marked target and pays only after delivery',()=>{const run=game();warrant(run,'assassinate');run(`let guard=world.find(e=>e.contractGuard);guard.shield=0;hurt(guard,10000);`);assert.equal(run('p.mission.step'),0);run(`let leader=world.find(e=>e.contractTarget);leader.shield=0;hurt(leader,10000)`);assert.equal(run('p.mission.step'),1);assert.equal(run('p.contracts'),0);assert.equal(run('world.some(e=>e.contractGuard)'),false);});
 test('live custody recovers with a full commercial hold and the pilot is delivered only once',()=>{
@@ -112,7 +482,7 @@ test('live custody recovers with a full commercial hold and the pilot is deliver
  assert.ok(run('!p.mission&&load()===holdSize()&&p.contracts===1'));
 });
 test('save recovery preserves captured target and remaining life support',()=>{const run=game();warrant(run,'capture');run(`let leader=world.find(e=>e.contractTarget);leader.shield=0;hurt(leader,10000);updateContract(20);p=JSON.parse(JSON.stringify(p));buildStage(false)`);assert.equal(run('p.mission.remaining'),55);assert.equal(run('world.filter(e=>e.prisoner).length'),1);assert.equal(run('world.some(e=>e.contractTarget)'),false);run('buildStage(false)');assert.equal(run('world.filter(e=>e.prisoner).length'),1);assert.equal(run('p.mission.remaining'),55);});
-test('warrant expiry fails once with no completion reward and cleans the encounter',()=>{const run=game();warrant(run,'assassinate');run(`let credits=p.credits;updateContract(151)`);assert.equal(run('p.mission'),null);assert.equal(run('world.some(e=>e.mission)'),false);assert.equal(run('p.credits===credits'),true);assert.equal(run(`p.rep['Liberty Police, Inc.']`),-5);run('updateContract(10)');assert.equal(run(`p.rep['Liberty Police, Inc.']`),-5);});
+test('warrant expiry fails once with no completion reward and cleans the encounter',()=>{const run=game();warrant(run,'assassinate');run(`let credits=p.credits;updateContract(151)`);assert.equal(run('p.mission'),null);assert.equal(run('world.some(e=>e.mission)'),false);assert.equal(run('p.credits===credits'),true);assert.equal(run(`p.rep['Liberty Police, Inc.']`),-4.5);run('updateContract(10)');assert.equal(run(`p.rep['Liberty Police, Inc.']`),-4.5);});
 test('abandoning a prisoner delivery preserves commercial cargo',()=>{const run=game();warrant(run,'capture');run(`let leader=world.find(e=>e.contractTarget);leader.shield=0;hurt(leader,10000);recoverPrisoner(world.find(e=>e.prisoner));let aboard=load();abandonContract()`);assert.equal(run('load()===aboard'),true);assert.equal(run('p.mission'),null);});
 
 test('leaving a live warrant search area fails the contract',()=>{const run=game();warrant(run,'capture');run(`arrive(sys().links[0])`);assert.equal(run('p.mission'),null);assert.equal(run('p.contracts'),0);});
@@ -700,7 +1070,37 @@ for(let chapter=0;chapter<allStory().length;chapter++){
 `);assert.equal(run('p.chapter'),13);assert.equal(run('p.mission'),null);assert.equal(run('completedSteps'),run('allStory().reduce((n,c)=>n+c.steps.length,0)'));assert.ok(run('p.credits>=expectedRewards'));});
 test('named campaign carrier materializes and remains a real berth after mission completion and reload',()=>{const run=game();run(`stationPage=()=>{mode='station'};p.slot='classic';p.chapter=9;let def=allStory()[9];p.system=def.steps.at(-1).system;p.port=null;spawnLocal();p.mission={source:'story',index:9,kesselRevision:1,step:def.steps.length-1,n:0,system:p.system};buildStage(false);let carrier=obj();`);assert.equal(run('carrier.name'),'Battleship Night Ferry');assert.equal(run('carrier.carrier'),true);assert.equal(run('carrier.model'),37);assert.equal(run('portOwner(carrier)'), 'The Order');run(`flight.pos=V.add(carrier.pos,[0,0,fieldRange(carrier)-1]);interact(carrier);finishApproach();showKesselRoom();while(p.mission)kesselRoomAction('next');p=JSON.parse(JSON.stringify(p));spawnLocal(true)`);assert.equal(run('p.port'),'Battleship Night Ferry');assert.equal(run(`world.filter(e=>e.name==='Battleship Night Ferry').length`),1);assert.equal(run(`world.find(e=>e.name===p.port).carrier`),true);run('launch()');assert.equal(run('flight.sequence.port.name'),'Battleship Night Ferry');run(`p.port='Battleship Night Ferry'`);assert.equal(run(`dealerStock('ship').includes(30)`),true);});
 test('missing named campaign destination cannot be satisfied by an unrelated station',()=>{const run=game();run(`p.slot='classic';let berth=allStory()[0].steps.findIndex(s=>s.kind==='dock');allStory()[0].steps[berth].targetName='Missing story berth';p.mission={source:'story',index:0,step:berth,n:0,system:p.system};buildStage(false);stationPage=()=>{};dockAt(world.find(e=>e.kind==='station'))`);assert.equal(run('objectiveId'),null);assert.equal(run('p.chapter'),0);assert.equal(run('p.mission.step===berth'),true);});
-test('combat equipment salvage preserves weapon identity and excludes structures',()=>{const run=game();run(`world=[];let e=makeEnemy([0,0,100]);e.gunIndex=U.guns.findIndex(g=>g.kind==='nomad');let pod=dropShipEquipment(e,0)`);assert.equal(run('pod.equipmentIndex===e.gunIndex'),true);assert.equal(run('dropShipEquipment(e,1)'),null);run('e.structure=true');assert.equal(run('dropShipEquipment(e,0)'),null);});
+test('combat equipment salvage preserves weapon identity and excludes structures',()=>{const run=game();run(`world=[];p.credits=2e6;let e=makeEnemy([0,0,100]);e.gunIndex=U.guns.findIndex(g=>g.kind==='nomad');let pod=dropShipEquipment(e,0)`);assert.equal(run('pod.equipmentIndex===e.gunIndex'),true);assert.equal(run('dropShipEquipment(e,1)'),null);run('e.structure=true');assert.equal(run('dropShipEquipment(e,0)'),null);});
+test('a destroyed ship leaves each kind of mounted gun by the pilot’s worth and the gun’s class',()=>{
+ const run=game();
+ assert.equal(run('weaponDropWorth.join()'),'0,5000,8000,11000,25396,52183,105206,211397,378331,646965,646965');
+ // The 220 surveyed counter models by class: guns, then turrets.
+ assert.equal(run("[false,true].map(turret=>[1,2,3,4,5,6,7,8,9].map(tier=>U.guns.filter(g=>GunMarkets.requirements(g)&&!!g.turret===turret&&g.tier===tier).length).join()).join(' ')"),'4,8,9,17,21,32,22,20,9 4,3,5,9,12,19,10,13,3');
+ assert.equal(run("U.guns.find(g=>g.registry==='Heavy Flashpoint').tier"),8);
+ run(`var first=U.guns.find(g=>g.tier===1&&!g.turret&&GunMarkets.requirements(g)),sixth=U.guns.find(g=>g.tier===6&&GunMarkets.requirements(g)),
+  choir=U.guns.find(g=>g.kind==='nomad'&&!g.npcOnly),relic=U.guns.find(g=>g.kind==='prototype'),drone=U.guns.find(g=>g.npcOnly);`);
+ const chance=(gun,carried,worth)=>run('weaponDropChance('+gun+','+carried+','+worth+')');
+ assert.deepEqual([5000,9999,10000,14999,15000,5e6].map(worth=>chance('first',1,worth)),[0,0,.08,.08,.08,.08]);
+ assert.deepEqual([9999,10000,14999,15000,5e6].map(worth=>chance('first',2,worth)),[0,.08,.08,.16,.16]);
+ assert.equal(chance('first',5,5e6),.16);
+ assert.deepEqual([210411,210412].map(worth=>chance('sixth',1,worth)),[0,.08]);
+ assert.deepEqual([646965,1293929,1293930].map(worth=>chance('choir',1,worth)),[0,0,.1]);
+ assert.deepEqual([1293929,1293930].map(worth=>chance('relic',1,worth)),[0,.25]);
+ assert.equal(chance('drone',1,5e6),0);
+ // Every living mount of a kind is counted, each kind rolls on its own and structures leave nothing.
+ run(`world=[];var e=makeEnemy([0,0,100]);e.model=e.hullIndex=U.ships.findIndex(s=>s.mounts>=3&&!s.turrets);e.gunSlots=3;e.fitClass=0;
+  var a=U.guns.indexOf(first),b=U.guns.indexOf(sixth);e.gunLoadout=[a,a,b];var fitted=npcWeaponMounts(e).filter(m=>!m.turret).map(m=>m.index).join();p.credits=0;
+  var poor=dropShipEquipment(e,0);p.credits=12000;world=[];var modest=dropShipEquipment(e,.07),pods=world.filter(q=>q.equipmentIndex!=null).map(q=>q.equipmentIndex);
+  p.credits=5e6;world=[];var missed=dropShipEquipment(e,.16),rich=dropShipEquipment(e,.079),both=world.filter(q=>q.equipmentIndex!=null).map(q=>q.equipmentIndex);
+  world=[];var pair=dropShipEquipment(e,.15),only=world.filter(q=>q.equipmentIndex!=null).map(q=>q.equipmentIndex);e.structure=true;var post=dropShipEquipment(e,0);`);
+ assert.equal(run('fitted'),run('[a,a,b].join()'));
+ assert.equal(run('poor'),null);
+ assert.equal(run('modest.equipmentIndex===a&&pods.join()===String(a)'),true);
+ assert.equal(run('missed'),null);
+ assert.equal(run('rich.equipmentIndex===a&&both.join()===[a,b].join()'),true);
+ assert.equal(run('pair.equipmentIndex===a&&only.join()===String(a)'),true);
+ assert.equal(run('post'),null);
+});
 test('equipment recovery adds a physical copy once and emits a tractor tether',()=>{const run=game();run(`let index=U.guns.findIndex(g=>g.turret),pod=equipmentCanister(index,flight.pos);let beams=beamShots.length;interact(pod);interact(pod)`);assert.equal(run('p.gunStock[index]'),1);assert.equal(run('p.gunOwned.filter(i=>i===index).length'),1);assert.equal(run('beamShots.length'),1);assert.equal(run('p.cargo[U.guns[index].name]'),undefined);run('p=JSON.parse(JSON.stringify(p))');assert.equal(run('inventoryCounts()[index]'),1);});
 test('jettison protects mounted equipment and permits recovery from the paused manifest',()=>{const run=game();run(`p.mounts=[0];p.gunStock={0:1};`);assert.equal(run('jettisonEquipment(0)'),false);run(`addEquipment(0);mode='menu';jettisonEquipment(0);let pod=world.find(e=>e.equipmentIndex===0);mode='flight';interact(pod)`);assert.equal(run('p.gunStock[0]'),2);assert.equal(run('p.mounts[0]'),0);assert.equal(run('pod.dead'),true);run(`p.port='Docked'`);assert.equal(run('jettisonEquipment(0)'),false);});
 test('multi-weapon wreck recovery honors quantity and cannot repeat after reload',()=>{const run=game();run(`let index=U.guns.findIndex(g=>g.registry==='DIAMONDBACK'),wreck=add('wreck','Equipment wreck',flight.pos.slice(),{entry:'test/equipment',loot:U.guns[index].name,amount:2,r:10});searchWreck(wreck);searchWreck(wreck);p=JSON.parse(JSON.stringify(p))`);assert.equal(run('p.gunStock[index]'),2);assert.equal(run(`p.discovered['test/equipment']`),true);});
@@ -1342,7 +1742,7 @@ test('NPC beam mounts emit visible beams and respect nearest obstruction without
  const run=game();run(`world=[];flight.pos=[0,0,0];let e=makeEnemy([0,0,100]);e.structure=true;e.r=8;e.yaw=Math.PI;e.gunIndex=U.guns.findIndex(g=>g.beam);let cover=add('station','Cover',[0,0,50],{r:15,scale:7});let shield=p.shield;fireNpcGuns(e,[0,0,-1],null)`);
  assert.equal(run('beamShots.length'),1);assert.ok(run('beamShots[0].to[2]')>50);assert.equal(run('p.shield'),run('shield'));run('cover.dead=true;advanceNpcWeapons(e,1/U.guns[e.gunIndex].rate);fireNpcGuns(e,[0,0,-1],null)');assert.ok(run('p.shield')<run('shield'));assert.equal(run('bolts.length'),0);
 });
-test('NPC equipment drops select an actual mounted weapon',()=>{const run=game();run(`world=[];let e=makeEnemy([0,0,100]);e.model=0;localProfile.gunCatalog=[0,1];let mounts=npcWeaponMounts(e);let drops=[0,.08,.16,.249].map(roll=>dropShipEquipment(e,roll).equipmentIndex)`);assert.equal(run('drops.every(index=>mounts.some(m=>m.index===index))'),true);});
+test('NPC equipment drops select an actual mounted weapon',()=>{const run=game();run(`world=[];p.credits=1e6;let e=makeEnemy([0,0,100]);e.model=0;localProfile.gunCatalog=[0,1];let mounts=npcWeaponMounts(e);let drops=[0,.02,.05,.079].map(roll=>dropShipEquipment(e,roll).equipmentIndex)`);assert.equal(run('drops.every(index=>mounts.some(m=>m.index===index))'),true);});
 
 test('NPC forward guns obey a forward cone while rear defense uses actual turret mounts',()=>{
  const run=game();run(`world=[];let e=makeEnemy([0,0,100]);e.model=U.ships.findIndex(s=>s.turrets>=3);e.yaw=0;e.pitch=0;e.roll=0;e.gunIndex=0;localProfile.gunCatalog=[0];flight.pos=[0,0,0];let mounts=npcWeaponMounts(e),fired=fireNpcGuns(e,[0,0,-1],null)`);
