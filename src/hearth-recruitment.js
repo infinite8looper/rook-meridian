@@ -96,6 +96,7 @@ function hearthAction(action){
   if(!bar&&!invited)return;
   if(bar&&action==='window'&&hearthBarVisit?.place==='booth'){
     r.watchingWard=!r.watchingWard;
+    if(r.watchingWard)hearthBarVisit.age=Math.max(hearthBarVisit.age,2.55);
     const toggle=ui.querySelector('[data-action="hearth:window"]');
     if(toggle)toggle.textContent=r.watchingWard?'Return to Kade':'Look out at admissions';
     renderHearthBar(0);save();return;

@@ -88,11 +88,14 @@ function arrivalActor(actor,t){
  const {role,pos,yaw,along=0,distance=1,phase=0,scale=1,look}=actor;
  const r=renderer,root=V.basis(yaw),world=local=>mountToWorld(local,pos,root,scale);
  const worldAxes=local=>local.map(a=>worldWeaponAxis(a,root));
- const feet=actor.seated?[{lift:0,reach:.32},{lift:0,reach:.39}]:[custodyFoot(along,phase+.65,distance),custodyFoot(along,phase,distance)];
+ const seated=Number(actor.seated)||0;
+ const feet=[custodyFoot(along,phase+.65,distance),custodyFoot(along,phase,distance)];
+ for(let i=0;i<2;i++){feet[i].lift*=1-seated;feet[i].reach+=(.32+.07*i-feet[i].reach)*seated}
  const gait=clamp(Math.min(along,distance-along)/.42,0,1);
  const weight=gait*Math.sin((along+phase)*Math.PI*2/1.3);
- const hip=actor.seated?.60:Math.min(.924+.009*weight,...feet.map(f=>f.lift+.13+Math.sqrt(Math.max(0,.80**2-f.reach**2))));
- const lateral=weight*.025,lean=role==='porter'?-.095:-.022,breath=.0023*Math.sin(t*1.56+phase*4);
+ const highHip=Math.min(.924+.009*weight,...feet.map(f=>f.lift+.13+Math.sqrt(Math.max(0,.80**2-f.reach**2))));
+ const hip=highHip+(.60-highHip)*seated;
+ const lateral=weight*.025,lean=(role==='porter'?-.095:-.022)+(actor.seatLean||0),breath=.0023*Math.sin(t*1.56+phase*4);
  const body=V.basis(weight*.035,lean,weight*.012),waist=[lateral,hip+.034+breath,0];
  const origin=V.sub(waist,V.mul(body[1],.88)),neck=mountToWorld([0,1.392,0],origin,body,1);
  const family=role==='father'||role==='daughter';
@@ -100,7 +103,7 @@ function arrivalActor(actor,t){
  const skin='art/deck-heads.webp',civil=role==='rook'||role==='doctor',tailored=civil||role==='kez'||family||pub;
  const clothes=pub?'art/hearth-bar-workwear.webp':role==='kez'||family?'art/arrival-travelwear.webp':civil?'art/arrival-workwear.webp':'art/deck-uniforms.webp';
  const portrait=pub?'art/hearth-bar-cast.webp':family?'art/arrival-family.webp':civil?'art/arrival-faces.webp':role==='kez'?'art/arrival-survivors.webp':skin;
- const headTexture=pub?'art/hearth-bar-head-wrap.webp':family?'art/family-head-wrap.webp':civil?'art/arrival-head-wrap.webp':role==='kez'?'art/survivor-head-wrap.webp':portrait;
+ const headTexture=pub?'art/'+role+'-skin.webp':family?'art/family-head-wrap.webp':civil?'art/arrival-head-wrap.webp':role==='kez'?'art/survivor-head-wrap.webp':portrait;
  const clinical=role==='doctor'||role==='porter'||role==='orderly',medicalMesh=role==='rook'||!civil&&clinical;
  const color=role==='kez'?'#a8a77d':role==='porter'?'#b1c4bc':role==='orderly'?'#c8bcaa':'#ffffff';
  r.mesh('arrival uniform '+role,()=>tailored?Landmarks.hearthCoat(role):Landmarks.deckUniform(medicalMesh?'medic':'guard'),world(origin),scale,worldAxes(body),24,color,clothes);
@@ -117,7 +120,7 @@ function arrivalActor(actor,t){
      const key='arrival '+part+' '+role+side;
      const sleeve=Landmarks.hearthSleeve(part,role,side);
      r.mesh(key,sleeve,world(at),scale,worldAxes(basis),material,'#ffffff',clothes);
-     if(!jacket)r.mesh(key+' hand',sleeve.hand,world(at),scale,worldAxes(basis),24,'#ffffff',portrait);
+     if(!jacket&&!actor.restHands)r.mesh(key+' hand',sleeve.hand,world(at),scale,worldAxes(basis),24,'#ffffff',portrait);
      return;
    }
    r.mesh('arrival '+part+' '+role+side,()=>Landmarks.deckLimb(part,jacket?medicalMesh:false,side),
@@ -132,20 +135,29 @@ function arrivalActor(actor,t){
    limb('thigh',thigh,upper,side);limb('shin',knee,leg(b),side);limb('boot',ankle,V.basis(),side);
    const shoulder=mountToWorld([side*.211,1.319,0],origin,body,1);
    let hand=[side*.248,shoulder[1]-.54,.075-.45*f.reach];
+   // The wrist and the palm have distinct orientations when a hand rests
+   // on the table. Solve to the heel and let the fingers lie along the wood.
+   const palmBasis=V.basis(-side*(role==='bartender'?.12:.18));
    if(actor.grips){
      const local=V.sub(actor.grips(side),pos);
-     hand=root.map(axis=>V.dot(axis,local)/scale);
+     let target=root.map(axis=>V.dot(axis,local)/scale);
+     if(actor.restHands)target=V.sub(target,V.mul(palmBasis[2],.085));
+     hand=V.mix(hand,target,actor.gripWeight??1);
    }else if(actor.hand&&side===actor.hand.side){
      const local=V.sub(actor.hand.at,pos);
      hand=V.mix(hand,root.map(axis=>V.dot(axis,local)/scale),actor.hand.weight);
    }
-   const axis=V.unit(V.sub(hand,shoulder)),span=Math.min(.59,dist(shoulder,hand));
+   const lower=actor.restHands?.241:.295;
+   const axis=V.unit(V.sub(hand,shoulder)),span=clamp(dist(shoulder,hand),.295-lower+.00001,.295+lower);
    const pole=[side*.35,-.77,-.50],outside=V.unit(V.sub(pole,V.mul(axis,V.dot(pole,axis))));
-   const elbow=V.add(V.add(shoulder,V.mul(axis,span*.5)),V.mul(outside,Math.sqrt(Math.max(0,.295**2-(span*.5)**2))));
+   const projection=(span*span+.295**2-lower**2)/(2*span);
+   const elbow=V.add(V.add(shoulder,V.mul(axis,projection)),V.mul(outside,Math.sqrt(Math.max(0,.295**2-projection**2))));
    const wrist=V.add(shoulder,V.mul(axis,span));
    const [sleeve,forearm]=arrivalLimbAxes(body,shoulder,elbow,wrist);
    limb('sleeve',shoulder,sleeve,side);limb('forearm',elbow,forearm,side);
-   if(role==='rook'&&side<0)arrivalThumb(world(elbow),worldAxes(forearm),actor.hand?.weight||0);
+   if(actor.restHands)r.mesh('resting hand '+side,()=>Landmarks.restingCrewHand(side),world(wrist),scale,
+     worldAxes(palmBasis),24,'#ffffff',portrait);
+   else if(role==='rook'&&side<0)arrivalThumb(world(elbow),worldAxes(forearm),actor.hand?.weight||0);
  }
 }
 let arrivalFloorLight;
@@ -200,7 +212,7 @@ function renderHearthArrival(t,bar=null){
  camera.workLamps=bar?.lamps||[[-1.85,3.30,3.6,.68],[1.50,3.8,6.6,.52]];
  r.fog=null;r.spaceDust=null;r.begin(camera,'art/horizon-capital.webp','#a5aeae',prefs.quality,null,{pos:[6000,10500,-4800],directional:true});
  r.mesh('Hearth eastern apron',Landmarks.hearthArrivalHall,[0,0,0],1,up,5,'#ffffff',null,hearthApronLight(t,cart,actors));
- r.mesh('Hearth arrivals bar',Landmarks.hearthBarRoom,hearthBarOrigin,1,up,26);
+ r.mesh('Hearth arrivals bar',Landmarks.hearthBarRoom,hearthBarOrigin,1,up,26,'#ffffff',null,bar&&hearthBarFurnitureLight(bar));
  const reader=t<84.7?'waiting':t<86.4?'reading':'signed';
  r.mesh('Hearth reader '+reader,()=>Landmarks.admissionReader(reader),[0,0,0],1,up,24);
  if(reader==='reading')r.glow([-2.56,1.088,4.87+.059*Math.sin((t-84.7)*8)],'#efc581',.021);

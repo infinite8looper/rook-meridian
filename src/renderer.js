@@ -364,12 +364,25 @@ class SpaceRenderer{
     vec3 paint=mapped?texture2D(surfaceAtlas,surfaceUV).rgb:col;
     bool wood=mapped&&surfaceUV.x<.5&&surfaceUV.y<.5;
     bool hide=mapped&&surfaceUV.x>.5&&surfaceUV.y<.5;
-    bool brass=mapped&&surfaceUV.x<.5&&surfaceUV.y>.5;
+    bool brass=(mapped&&surfaceUV.x<.5&&surfaceUV.y>.5)||em== -4.;
+    bool glass=em== -5.;
     vec3 albedo=pow(max(paint,vec3(.001)),vec3(2.2));
     float windowFalloff=clamp((loc.x+5.)*.10,0.,1.);
     vec3 daylight=vec3(.17,.23,.31)*(.29+.71*windowFalloff)*(.6+.4*max(nn.x,0.));
     vec3 linear=albedo*(vec3(.15,.125,.11)+daylight);
-    float gloss=brass?.30:hide?.036:wood?.105:.084;
+    float gloss=brass?.65:glass?.38:hide?.036:wood?.105:.084;
+    // Trace the broad reflected window against its actual plane. The
+    // mullions and lower reveal interrupt the strip on metal and wet oak.
+    vec3 reflected=reflect(-view,nn);
+    if(reflected.x>.025){
+     vec3 atWindow=loc+reflected*((4.82-loc.x)/reflected.x);
+     float bay=mod(atWindow.z+6.99,7.)-3.5;
+     float aperture=smoothstep(-1.37,-1.29,atWindow.y)*(1.-smoothstep(1.14,1.23,atWindow.y))
+       *(1.-smoothstep(2.98,3.11,abs(bay)))*smoothstep(.018,.058,abs(bay))*(1.-smoothstep(6.91,7.,abs(atWindow.z)));
+     float edge=pow(1.-max(0.,dot(nn,view)),4.);
+     vec3 sky=vec3(.30,.40,.55)*(.54+.40*clamp(atWindow.y+.75,0.,1.));
+     linear+=sky*aperture*(brass?(.34+.40*edge):glass?(.31+.52*edge):wood?(.032+.19*edge):.02*edge);
+    }
     for(int j=0;j<3;j++)for(int i=0;i<2;i++){
      vec3 lightAt=vec3(i==0?-1.34:3.,.84,j==0?-4.03:(j==1?-.22:4.06));
      vec3 delta=lightAt-loc,ray=normalize(delta);
@@ -378,7 +391,16 @@ class SpaceRenderer{
      float spec=gloss*pow(h,brass?75.:wood?48.:28.);
      linear+=vec3(1.,.70,.39)*(albedo*(.07+.93*nd)+spec*nd)*1.55/(1.+.66*d2);
     }
+    if(brass||glass){
+     float stripe=pow(max(0.,1.-abs(reflected.y-.35)),9.);
+     linear+=vec3(.22,.17,.11)*stripe*(brass?.53:.25);
+    }
     linear+=albedo*max(0.,em)*3.2;
+    float height=loc.y+2.2;
+    if(hasRelief>0.&&nn.y>.35&&((height>.49&&height<.526)||(height>.778&&height<.782)||(height>1.078&&height<1.084))){
+     vec2 uv=deckLightUV.xy+loc.xz*deckLightUV.zw;
+     if(all(greaterThanEqual(uv,vec2(0.)))&&all(lessThanEqual(uv,vec2(1.))))linear*=pow(texture2D(relief,uv).r,1.8);
+    }
     result=pow(clamp(linear,0.,1.),vec3(1./2.2));
    }
    else if(mode==25){
@@ -846,24 +868,26 @@ class SpaceRenderer{
   const orbital=mode===1?orbitalMaterials[texture]:null;
   const reliefPath=orbital?orbital[0]:mode===3||mode===10||mode===14||mode===16||mode===19||mode===20?'art/material-rock-surface.webp':mode===0||mode===9||mode===17||mode===18||mode===21||mode===22||mode===23?'art/material-hull-surface.webp':null;
   let rel=this.tex(reliefPath);
-  if(mode===5&&deckLight){
+  if((mode===5||mode===26)&&deckLight){
    const {w,h,x0,z0,density,pixels,revision}=deckLight;
-   if(!this.deckLightTexture){
-    this.deckLightTexture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.deckLightTexture);
+   const lights=this.surfaceLights??=new Map();
+   let buffer=lights.get(mode);
+   if(!buffer){
+    buffer={texture:gl.createTexture()};lights.set(mode,buffer);gl.bindTexture(gl.TEXTURE_2D,buffer.texture);
     for(const axis of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,axis,gl.CLAMP_TO_EDGE);
     for(const filter of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,filter,gl.LINEAR);
    }
-   rel=this.deckLightTexture;
-   if(this.deckLightMap!==deckLight){
+   rel=buffer.texture;
+   if(buffer.map!==deckLight){
     gl.bindTexture(gl.TEXTURE_2D,rel);gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE_ALPHA,w,h,0,gl.LUMINANCE_ALPHA,gl.UNSIGNED_BYTE,null);
-    this.deckLightMap=deckLight;this.deckLightRevision=null;this.deckLightChannels=new Uint8Array(w*h*2);
+    buffer.map=deckLight;buffer.revision=null;buffer.channels=new Uint8Array(w*h*2);
    }
-   if(this.deckLightRevision!==revision){
+   if(buffer.revision!==revision){
     gl.bindTexture(gl.TEXTURE_2D,rel);
-    const packed=this.deckLightChannels??=new Uint8Array(w*h*2);
+    const packed=buffer.channels;
     for(let i=0;i<pixels.length;i++){packed[2*i]=pixels[i];packed[2*i+1]=deckLight.lamps?.[i]??0}
     gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,w,h,gl.LUMINANCE_ALPHA,gl.UNSIGNED_BYTE,packed);
-    this.deckLightRevision=revision;
+    buffer.revision=revision;
    }
    gl.uniform4f(this.loc(p,'deckLightUV'),-x0*density/w,-z0*density/h,density/w,density/h);
   }

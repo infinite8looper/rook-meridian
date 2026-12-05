@@ -5,10 +5,11 @@ const story=(chapter,stage,subject,options)=>flight({chapter,stage,subject,...op
 const expedition=(chapter,leg,subject,options)=>flight({chapter,leg,subject,...options});
 export const documentationScenes={
  'hearth-bar-entrance':flight({hearthBar:'entrance'}),
+ 'hearth-first-bar-visit':flight({hearthBar:'entrance',motion:{frames:684,hz:18},viewport:{width:1080,height:676}}),
  'hearth-working-counter':flight({hearthBar:'counter',age:4.5}),
  'hearth-through-the-bar':flight({hearthBar:'aisle',age:3.8}),
- 'hearth-window-table':flight({hearthBar:'booth',age:1.7}),
- 'hearth-bar-ward-window':flight({hearthBar:'booth',watchWard:true}),
+ 'hearth-window-table':flight({hearthBar:'booth',age:3.2}),
+ 'hearth-bar-ward-window':flight({hearthBar:'booth',watchWard:true,age:3.2}),
  'hearth-east-apron':flight({hearthArrival:0,motion:{frames:2142,hz:18},viewport:{width:1080,height:676}}),
  'hearth-rescue-apron':flight({hearthArrival:4}),
  'hearth-ambulance-team':flight({hearthArrival:32}),

@@ -6,9 +6,12 @@ const hearthBarOrigin=[-17.1,2.2,15.49];
 function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
  const m=mesh(),wood='#72563e',brass='#af8c55',iron='#3c443f',hide='#774e43',glaze='#557068';
  m.surfaceAtlas='art/hearth-bar-materials.webp';m.closedSolids=true;
+ const metals=new Set([brass,iron,'#957448','#85683c','#817f70','#a9a69a','#7c8176','#89928a','#9e9381']);
+ const glassColors=new Set(['#4a6749','#765239','#638182','#7d794f']);
+ const finish=tone=>metals.has(tone)?-4:glassColors.has(tone)?-5:0;
  const board=(p,size,swatch=0)=>panel(m,p,size,[wood,hide,brass,glaze][swatch],swatch);
- const rod=(a,b,r,tone=brass,n=12)=>tube(m,a,b,r,r,tone,n);
- const profile=(x,z,rows,color,n=24,em=0)=>{
+ const rod=(a,b,r,tone=brass,n=12)=>tube(m,a,b,r,r,tone,n,finish(tone));
+ const profile=(x,z,rows,color,n=24,em=finish(color))=>{
    const rings=rows.map(([y,r])=>Array.from({length:n},(_,i)=>{
      const a=i*2*Math.PI/n;return [x+r*Math.cos(a),y,z+r*Math.sin(a)];
    }));
@@ -25,15 +28,34 @@ function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
    tube(m,[x,y+h*.98,z],[x,y+h+.012,z],r*.405,r*.405,i%2?brass:iron,12);
  }
  function mug(x,y,z,tone='#7c8176'){
-   profile(x,z,[[y,.044],[y+.009,.054],[y+.112,.057],[y+.13,.061]],tone,24);
-   tube(m,[x,y+.13,z],[x,y+.132,z],.050,.050,'#473a2c',24);
+   // Rolled steel lip, inset liquid and a worn foot ring.
+   const shell=[[y,.044],[y+.004,.048],[y+.010,.052],[y+.026,.053],[y+.104,.057],
+     [y+.122,.058],[y+.126,.061],[y+.130,.060],[y+.131,.057],[y+.127,.054],[y+.116,.052]];
+   const circle=(h,r)=>Array.from({length:36},(_,i)=>[x+r*Math.cos(i*Math.PI/18),h,z+r*Math.sin(i*Math.PI/18)]);
+   const rings=shell.map(([h,r])=>circle(h,r));cap(m,rings[0],tone,0,[x,y+.04,z]);
+   for(let i=1;i<rings.length;i++){
+     if(i<8)join(m,rings[i-1],rings[i],i>5?'#a9a69a':tone,-4);
+     else for(let j=0;j<36;j++){
+       const k=(j+1)%36,a=rings[i-1],b=rings[i];
+       quad(m,a[j],a[k],b[k],b[j],'#817f70',0,[x+1.15*(a[j][0]-x),a[j][1]-.001,z+1.15*(a[j][2]-z)]);
+     }
+   }
+   cap(m,rings.at(-1),'#42392b',0,[x,y+.108,z]);
    const handle=[[.041,.106],[.078,.114],[.094,.090],[.09,.055],[.071,.041],[.046,.048]];
    for(let j=1;j<handle.length;j++)rod([x+handle[j-1][0],y+handle[j-1][1],z],[x+handle[j][0],y+handle[j][1],z],.008,tone,8);
  }
  function tableLamp(x,z,y){
-   profile(x,z,[[y,.095],[y+.018,.099],[y+.039,.064],[y+.058,.027],[y+.22,.018],[y+.245,.043]],brass);
-   profile(x,z,[[y+.247,.063],[y+.252,.106],[y+.269,.110],[y+.341,.080],[y+.367,.032]],'#d1a76f',32,.34);
-   tube(m,[x,y+.246,z],[x,y+.252,z],.092,.098,'#f6d7a2',28,.78);
+   profile(x,z,[[y,.074],[y+.007,.097],[y+.016,.099],[y+.021,.092],[y+.030,.088],[y+.039,.064],
+     [y+.055,.038],[y+.068,.031],[y+.073,.035],[y+.083,.034],[y+.09,.021],[y+.191,.015],
+     [y+.20,.024],[y+.209,.026],[y+.219,.021],[y+.237,.041],[y+.245,.043]],brass,36);
+   // Ribbed amber glass with a milled crown, broad lower rim and four stays.
+   const rings=[[.245,.059],[.252,.105],[.261,.109],[.279,.108],[.315,.092],[.349,.066],[.365,.032]].map(([h,r])=>
+     Array.from({length:80},(_,i)=>{const a=i*Math.PI/40,rad=r*(1+.024*Math.cos(20*a));return [x+rad*Math.cos(a),y+h,z+rad*Math.sin(a)]}));
+   for(let j=1;j<rings.length;j++)join(m,rings[j-1],rings[j],'#cf9658',.46);
+   cap(m,rings[0],'#f2cf98',.58,[x,y+.26,z]);cap(m,rings.at(-1),brass,0,[x,y+.35,z]);
+   profile(x,z,[[y+.247,.104],[y+.251,.112],[y+.260,.113],[y+.264,.109]],brass,48);
+   profile(x,z,[[y+.359,.043],[y+.365,.045],[y+.371,.033],[y+.377,.018],[y+.383,.009]],brass);
+   for(let i=0;i<4;i++)for(let j=1;j<rings.length;j++)rod(rings[j-1][i*20],rings[j][i*20],.0028,'#85683c',6);
  }
  function boothCushions(x,end,side){
    // The rolled seat edge and the fluted back catch light in profile.
@@ -84,6 +106,44 @@ function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
  for(let i=0;i<7;i++){
    const z=9.49+i*2;
    board([-17.10,4.48,z],[9.9,.17,1.995]);board([-17.1,4.28,z-1],[10,.26,.17]);
+ }
+ // Two pressure-window bays share the actual stone opening. A metal frame
+ // follows the arch back into the reveal. Each section has a glazing bead,
+ // and the heavy spring plates bolt into the sill on the room side.
+ for(const bay of [12,19])for(const offset of [-1.52,1.52]){
+   const z=bay+offset,radius=1.47,spring=2.70;
+   const arch=(a,r,x)=>[x,spring+.65*r*Math.sin(a),z+r*Math.cos(a)];
+   for(let i=0;i<24;i++){
+     const a=i*Math.PI/24,b=(i+1)*Math.PI/24;
+     for(const [x,thick,tone] of [[-12.47,.042,iron],[-12.54,.020,brass]]){
+       rod(arch(a,radius,x),arch(b,radius,x),thick,tone,10);
+     }
+   }
+   for(const sign of [-1,1]){
+     const post=z+sign*radius;
+     box(m,[-12.48,1.79,post],[.12,1.91,.077],iron);
+     rod([-12.552,.85,post],[-12.552,spring,post],.019,brass,10);
+     box(m,[-12.52,.95,post],[.15,.20,.145],iron);
+     for(const dy of [-.052,.052])rod([-12.59,.95+dy,post],[-12.605,.95+dy,post],.019,brass,6);
+   }
+ }
+ // A wall-mounted service lamp between successive window pairs has a
+ // turned socket, six protective wires and a bright inner burner.
+ for(const z of [8.85,15.49,22.12]){
+   const x=-12.78,y=2.23;
+   box(m,[x+.20,y+.03,z],[.11,.43,.24],iron);
+   rod([x+.17,y-.16,z],[x,y-.16,z],.045,brass);
+   profile(x,z,[[y-.159,.070],[y-.147,.111],[y-.124,.115],[y-.104,.082],[y-.082,.079]],brass);
+   profile(x,z,[[y-.087,.069],[y-.055,.09],[y+.146,.09],[y+.18,.064]],'#edbb79',28,.80);
+   profile(x,z,[[y+.16,.091],[y+.174,.116],[y+.197,.113],[y+.212,.081],[y+.230,.029]],brass);
+   for(let i=0;i<6;i++){
+     const dx=.097*Math.cos(i*Math.PI/3),dz=.097*Math.sin(i*Math.PI/3);
+     rod([x+dx,y-.127,z+dz],[x+dx,y+.19,z+dz],.006,iron,8);
+   }
+   for(const h of [-.04,.084])for(let i=0;i<20;i++){
+     const a=i*Math.PI/10,b=(i+1)*Math.PI/10;
+     rod([x+.099*Math.cos(a),y+h,z+.099*Math.sin(a)],[x+.099*Math.cos(b),y+h,z+.099*Math.sin(b)],.004,brass,6);
+   }
  }
  for(const x of [-19.2,-14.4]){
    board([x,1.10,8.59],[1.18,2.19,.19]);
@@ -203,13 +263,46 @@ function hearthApronTraffic(clock){
  return {pos:[137-73*cs,20.5-4.5*cs,68-128*sn],
    basis:V.basis(Math.atan2(axis[0],axis[2]),Math.asin(axis[1]),.13*sn)};
 }
+let hearthFurnitureLight;
+function hearthBarFurnitureLight(room){
+ const ox=hearthBarOrigin[0],oz=hearthBarOrigin[2];
+ if(!hearthFurnitureLight){
+   const w=288,h=476,density=40,base=new Uint8Array(w*h).fill(255);
+   const map={w,h,density,x0:-19.75-ox,z0:9.10-oz,base,pixels:new Uint8Array(base),revision:0};
+   const stain=(x,z,rx,rz,opacity)=>shadeDeckFootprint(map,base,x-ox,z-oz,rx,rz,opacity);
+   for(const z of [11.48,15.28,19.55]){
+     stain(-13.86,z,.151,.139,.70);stain(-14.59,z+.23,.086,.086,.60);
+     stain(-14.82,z-.23,.086,.086,.60);
+   }
+   for(let i=0;i<6;i++)stain(-18.51,10.10+.157*i,.080,.078,.64);
+   stain(-18.69,17.81,.32,.35,.40);stain(-18.69,13.44,.26,.57,.52);
+   hearthFurnitureLight=map;
+ }
+ const map=hearthFurnitureLight,frame=Math.floor(room.age*24);
+ if(map.place===room.place&&map.roomCast===room.cast.length&&map.frame===frame)return map;
+ map.frame=frame;map.place=room.place;map.roomCast=room.cast.length;map.pixels.set(map.base);
+ const shade=(x,z,rx,rz,opacity)=>shadeDeckFootprint(map,map.pixels,x-ox,z-oz,rx,rz,opacity);
+ for(const actor of room.cast){
+   if(actor.seated)shade(actor.pos[0],actor.pos[2],.34,.31,.59*actor.seated);
+   if(!actor.restHands)continue;
+   for(const side of [-1,1]){
+     const at=actor.grips(side),angle=actor.yaw-side*(actor.role==='bartender'?.12:.18);
+     const amount=actor.gripWeight??1;
+     for(const d of [-.095,-.039,.012,.061]){
+       const x=at[0]+d*Math.sin(angle),z=at[2]+d*Math.cos(angle);
+       shade(x,z,.079,.067,.44*amount);
+     }
+   }
+ }
+ map.revision++;return map;
+}
 function showHearthBar(place,speaker='',line=''){
  const visit=p.recruitment,prior=visit.barMoment;
  const age=prior?.place===place?prior.age:0;
  // The clock belongs to this pilot. Leaving for Equipment or restoring a
  // save mid-crossing preserves the people on both sides of the glass.
  hearthBarVisit={place,speaker,line,age,lineAge:0,clock:prior?.clock||0};
- for(const name of ['hearth-bar-head-wrap','arrival-head-wrap','family-head-wrap','survivor-head-wrap','hearth-bar-cast','hearth-bar-workwear','hearth-bar-materials','hearth-apron-materials','arrival-faces','arrival-family','arrival-survivors','arrival-workwear','arrival-travelwear','horizon-capital'])
+ for(const name of ['kade-skin','bartender-skin','arrival-head-wrap','family-head-wrap','survivor-head-wrap','hearth-bar-cast','hearth-bar-workwear','hearth-bar-materials','hearth-apron-materials','arrival-faces','arrival-family','arrival-survivors','arrival-workwear','arrival-travelwear','horizon-capital'])
    Art.cache('art/'+name+'.webp');
  setBackdrop('');overlay.style.display='none';
  renderHearthBar(0);
@@ -217,29 +310,34 @@ function showHearthBar(place,speaker='',line=''){
 function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
  const atDoor=place==='entrance',atCounter=place==='counter',crossing=place==='aisle',atBooth=place==='booth';
  const door=[-16.61,0,9.41],counter=[-17.72,0,15.45],booth=[-14.92,0,18.77];
- const route=[counter,[-16.64,0,15.59],[-16.37,0,18.75],[-15.56,0,18.79]];
+ const route=[counter,[-16.64,0,15.59],[-16.37,0,19.01],[-15.56,0,19.17]];
  const walking=atCounter||crossing,stops=atCounter?[door,counter]:route;
  const lengths=stops.slice(1).map((p,i)=>dist(p,stops[i])),length=lengths.reduce((a,b)=>a+b);
  const along=walking?length*arrivalEase(t,0,atCounter?4.0:6.8):0;
  let left=along,index=0;
  while(index<lengths.length-1&&left>lengths[index])left-=lengths[index++];
  const moving=V.mix(stops[index],stops[index+1],left/lengths[index]);
- const rook=atDoor?door:atBooth?booth:moving;
+ // Sit on the aisle end before sliding along the fixed bench. Both feet
+ // stay ahead of the seat, and the hands settle only after the weight lands.
+ const sit=arrivalEase(t,.32,1.56),slide=arrivalEase(t,1.45,2.55);
+ const edge=V.mix(route.at(-1),[-15.23,0,18.84],sit);
+ const rook=atDoor?door:atBooth?V.mix(edge,booth,slide):moving;
  const barman=[-19.54,0,15.58],kade=[-13.98,0,20.31];
  const eyes=(p,height)=>V.add(p,[0,height,0]);
- const rag=[-19.225+.058*Math.sin(clock*2.1),1.098,15.39+.117*Math.sin(clock*1.24)];
+ const rag=[-19.225+.058*Math.sin(clock*2.1),1.114,15.39+.117*Math.sin(clock*1.24)];
  const target=atBooth||crossing?eyes(kade,1.25):eyes(barman,1.57);
  const heading=walking&&along<length-.09?V.sub(stops[index+1],stops[index]):V.sub(target,rook);
  const jaw=recordedJaw(hearthSpeech[VoiceBank.key(line,speaker)],lineAge);
  const cast=[
    {role:'rook',pos:rook,yaw:atBooth?.38:Math.atan2(heading[0],heading[2]),along:walking?along:0,distance:length,
-    seated:atBooth,look:target,jaw:speaker==='Elias Rook'?jaw:0,phase:.11,
-    grips:atBooth?s=>[rook[0]+s*.19,.807,19.20]:null},
-   {role:'bartender',pos:barman,yaw:Math.PI/2,phase:.42,look:atCounter?eyes(rook,1.57):rag,
-    jaw:speaker==='Bartender'?jaw:0,grips:s=>s>0?rag:[-19.218,1.10,15.80]},
-   {role:'kade',pos:kade,yaw:-2.82,seated:true,phase:.26,jaw:speaker==='Kade'?jaw:0,
+    seated:atBooth?sit:0,seatLean:atBooth?-.21*Math.sin(Math.PI*sit):0,restHands:atBooth,
+    look:target,jaw:speaker==='Elias Rook'?jaw:0,phase:.11,
+    gripWeight:arrivalEase(t,1.46,2.48),grips:atBooth?s=>[rook[0]+s*.19,.807,19.20]:null},
+   {role:'bartender',pos:barman,yaw:Math.PI/2,phase:.42,restHands:true,look:atCounter?eyes(rook,1.57):rag,
+    jaw:speaker==='Bartender'?jaw:0,grips:s=>s>0?rag:[-19.218,1.106,15.80]},
+   {role:'kade',pos:kade,yaw:-2.82,seated:true,restHands:true,phase:.26,jaw:speaker==='Kade'?jaw:0,
     look:atBooth?eyes(rook,1.22):[-4.2,1.14,21.72],grips:s=>[kade[0]-s*.19,.807,19.87]},
-   {role:'kez',pos:[-14.37,0,16.06],yaw:Math.PI,seated:true,phase:.37,look:[0,1.27,21.75],jaw:0,
+   {role:'kez',pos:[-14.37,0,16.06],yaw:Math.PI,seated:true,restHands:true,phase:.37,look:[0,1.27,21.75],jaw:0,
     grips:s=>[-14.37-s*.15,.807,15.62]},
    {role:'father',pos:[-14.65,0,12.26],yaw:Math.PI,seated:true,phase:.58,look:[-14.60,1.0,10.7],jaw:0},
    {role:'daughter',pos:[-14.60,.13,10.70],yaw:0,seated:true,scale:.77,phase:.18,look:[-14.65,1.2,12.26],jaw:0}
@@ -250,9 +348,9 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
    const q=arrivalEase(t,1.8,4.4);
    camera=lookAt(V.mix([-15.97,1.66,10.9],[-17.64,1.61,16.57],q),V.mix([-18.59,1.22,13.69],[-19.49,1.41,15.53],q),.89);
  }else if(crossing)camera=lookAt([rook[0]+.56,1.62,rook[2]-.83],[-14.51,1.1,20.31],.92);
- else if(speaker==='Elias Rook')camera=lookAt([-16.16,1.37,19.68],[-14.90,1.12,18.88],.80);
- else camera=lookAt([-16.31,1.38,19.33],[-14.00,1.12,20.21],.84);
- return {cast,camera,rag,age:clock,lamps:[[-18.44,3.03,15.27,.69],[-14.01,2.97,19.55,.92]],
+ else if(speaker==='Elias Rook')camera=lookAt([-15.78,1.38,19.75],[-14.90,1.17,18.82],.76);
+ else camera=lookAt([-15.96,1.33,19.49],[-14.05,1.12,20.23],.67);
+ return {cast,camera,rag,place,age:clock,lamps:[[-18.44,3.03,15.27,.69],[-14.01,2.97,19.55,.92]],
    occupants:new Set(cast.map(actor=>actor.role))};
 }
 function renderHearthBar(dt){

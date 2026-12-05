@@ -1,0 +1,258 @@
+"""Fit the Hearth actors to the pinned CC0 MPFB head. Run from the repo root.
+
+python3.11 scripts/fit-hearth-heads.py /path/to/base.obj
+Dependencies: numpy, scipy and Pillow with WebP support.
+"""
+import argparse
+import hashlib
+import math
+from collections import Counter
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+from scipy.ndimage import binary_closing, distance_transform_edt, label, map_coordinates
+
+
+def read_head(path):
+    if hashlib.sha256(path.read_bytes()).hexdigest() != "8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c":
+        raise ValueError("Use the MPFB source pinned in docs/HUMAN-ANIMATION-RESEARCH.md")
+    vertices, texcoords, polygons = [], [], []
+    group = ""
+    for line in path.read_text().splitlines():
+        fields = line.split()
+        if not fields:
+            continue
+        if fields[0] == "v":
+            vertices.append(list(map(float, fields[1:4])))
+        elif fields[0] == "vt":
+            texcoords.append(list(map(float, fields[1:3])))
+        elif fields[0] == "g":
+            group = fields[1]
+        elif fields[0] == "f" and group in ("body", "helper-r-eye", "helper-l-eye"):
+            face = [tuple(int(k)-1 for k in token.split("/")[:2]) for token in fields[1:]]
+            if min(vertices[i][1] for i, _ in face) >= 5.87:
+                polygons.append(face)
+    # Preserve the original eyelid, orbital socket, nostril, inner lip and
+    # ear charts. Islands are classified by their original texture location.
+    def island(uv):
+        u, v = uv
+        if v > .90 and u > .70:
+            return "eyes"
+        if v > .82:
+            return "neck"
+        if u < .2:
+            return "orbit"
+        if v < .146:
+            return "mouth"
+        return "skin"
+
+    points, coords = np.array(vertices), np.array(texcoords)
+    keys, groups, triangles = {}, [], []
+    for face in polygons:
+        chart = island(coords[face[0][1]])
+        corners = []
+        for v, uv in face:
+            key = (v, uv, chart)
+            if key not in keys:
+                keys[key] = len(keys)
+                groups.append(chart)
+            corners.append(keys[key])
+        for j in range(1, len(corners)-1):
+            triangles.append([corners[0], corners[j], corners[j+1]])
+    ids = np.array([v for v, _, _ in keys])
+    raw = points[ids]
+    uv = coords[[u for _, u, _ in keys]].copy()
+    charts = np.array(groups)
+    for name, box in dict(skin=(.01,.01,.804,.99), neck=(.82,.02,.99,.26),
+                          orbit=(.82,.28,.99,.48), eyes=(.82,.51,.99,.70),
+                          mouth=(.82,.73,.99,.90)).items():
+        selected = charts == name
+        q = uv[selected]
+        u, v = ((q-q.min(axis=0))/np.ptp(q, axis=0)).T
+        uv[selected] = np.column_stack((box[0]+(box[2]-box[0])*u, box[1]+(box[3]-box[1])*(1-v)))
+    xyz = raw.copy()
+    xyz[:,0] *= .124
+    xyz[:,1] = np.interp(raw[:,1], [5.87,6.20,6.47,6.56,6.909,7.284,7.46,7.70,8.4967],
+                         [1.335,1.414,1.439,1.450,1.498,1.536,1.555,1.582,1.681])
+    xyz[:,2] = .123*raw[:,2]-.069
+    # Ease the lower, flared edge of the neck into the existing uniform collar.
+    neck = np.clip((6.22-raw[:,1])/.35, 0, 1)
+    xyz[:,2] += .031*neck
+    faces = np.array(triangles)
+    a,b,c = xyz[faces].transpose(1,0,2)
+    normals = np.zeros_like(points)
+    face_normals = np.cross(b-a,c-a)
+    for corner in range(3):
+        np.add.at(normals, ids[faces[:,corner]], face_normals)
+    normals = normals[ids]
+    normals /= np.maximum(np.linalg.norm(normals, axis=1)[:,None], 1.e-12)
+    return raw, xyz, normals, uv, faces, charts
+
+
+def write_geometry(xyz, normals, uv, faces):
+    # The only open boundary left by removing the body is the base of the
+    # neck. Follow its real edges, joining across the UV seam by position.
+    key=[tuple(point) for point in xyz]
+    index={point:i for i,point in enumerate(key)}
+    edges=Counter(tuple(sorted((key[a],key[b]))) for tri in faces for a,b in zip(tri,np.roll(tri,-1)))
+    boundary={}
+    for (a,b),count in edges.items():
+        if count==1:
+            boundary.setdefault(a,[]).append(b)
+            boundary.setdefault(b,[]).append(a)
+    hem=[next(iter(boundary))]
+    while True:
+        neighbors=boundary[hem[-1]]
+        other=next((p for p in neighbors if len(hem)==1 or p!=hem[-2]),None)
+        if other==hem[0]:
+            break
+        if other is None or other in hem:
+            raise ValueError("Incomplete neck seam")
+        hem.append(other)
+    if len(hem)!=len(boundary):
+        raise ValueError("Unexpected boundary on the head")
+    # Horizontal sections of the scalp guide overlapping hair locks. Use the
+    # outer crossing on every bearing, including the rounded occiput.
+    scalp = []
+    triangles = xyz[faces]
+    sections = np.linspace(1.455, 1.679, 41)
+    for height in sections:
+        selected = triangles[(triangles[:,:,1].min(axis=1)<=height)&(triangles[:,:,1].max(axis=1)>height)]
+        segments = []
+        for triangle in selected:
+            cut = []
+            for a,b in zip(triangle,np.roll(triangle,-1,axis=0)):
+                if (a[1]>height)!=(b[1]>height):
+                    cut.append((a+(b-a)*(height-a[1])/(b[1]-a[1]))[[0,2]])
+            if len(cut)==2:
+                segments.append(cut)
+        a,b=np.array(segments).transpose(1,0,2)
+        edge=b-a
+        for i in range(80):
+            angle=i*math.tau/80
+            dx,dz=math.sin(angle),math.cos(angle)
+            det=dx*edge[:,1]-dz*edge[:,0]
+            det=np.where(np.abs(det)<1.e-9,1.e-9,det)
+            t=(a[:,0]*edge[:,1]-a[:,1]*edge[:,0])/det
+            u=(a[:,0]*dz-a[:,1]*dx)/det
+            radii=t[(u>=0)&(u<=1)&(t>0)]
+            scalp.append(round(10000*max(radii,default=.002)))
+    xyz = xyz.copy()
+    xyz[:,1] -= 1.392
+    rows = np.column_stack((np.rint(xyz*10000), np.rint(normals*1000), np.rint(uv*10000))).astype(int)
+    with Path("src/hearth-head-anatomy.js").open("w") as out:
+        out.write("// Generated by scripts/fit-hearth-heads.py from MakeHuman Community's CC0 hm08.\n")
+        out.write("// xyz in tenths of a millimetre, unit normals x1000, atlas coordinates x10000.\n")
+        for label, data in (("hearthHeadVertices", rows), ("hearthHeadFaces", faces), ("hearthNeckHem",np.array([index[p] for p in hem])), ("hearthScalp",np.array(scalp))):
+            out.write("const "+label+"=[\n")
+            values = data.flatten().tolist()
+            for i in range(0,len(values),24):
+                out.write(" "+",".join(map(str,values[i:i+24]))+",\n")
+            out.write("];\n")
+
+
+def smooth(x):
+    t = np.clip(x,0,1)
+    return t*t*(3-2*t)
+
+def portrait_without_backdrop(tile):
+    # Extend colour from the subject past its silhouette. At a three-quarter
+    # angle the neutral source head is a few millimetres wider than either
+    # photographed actor. Projecting studio grey into that strip paints a
+    # hard grey patch on the moving cheek and leaves a bald spot at the crown.
+    rgb=tile.astype(float)
+    h,w=rgb.shape[:2]
+    u=np.linspace(0,1,w)[None,:,None]
+    left=np.median(rgb[:,3:12],axis=1)[:,None,:]
+    right=np.median(rgb[:,-12:-3],axis=1)[:,None,:]
+    wrong=np.linalg.norm(rgb-(left*(1-u)+right*u),axis=2)<27
+    groups,_=label(binary_closing(~wrong,iterations=2))
+    inside=groups==groups[h//2,w//2]
+    # Separate the neutral backdrop under the mandible from the collar.
+    inside &= ~wrong
+    nearest=distance_transform_edt(~inside,return_distances=False,return_indices=True)
+    return rgb[nearest[0],nearest[1]]
+
+
+def bake(raw, uv, faces, charts):
+    size=1024
+    # Reproject light-independent colour onto the actual facial topology.
+    # Every texel inherits the anatomical position of its original UV triangle.
+    position=np.zeros((size,size,3))
+    chart=np.full((size,size), "", dtype="U6")
+    for face in faces:
+        a,b,c=uv[face]*(size-1)
+        xmin,ymin=np.floor(np.minimum.reduce([a,b,c])).astype(int)
+        xmax,ymax=np.ceil(np.maximum.reduce([a,b,c])).astype(int)
+        yy,xx=np.mgrid[ymin:ymax+1,xmin:xmax+1]
+        det=np.cross(np.r_[b-a,0],np.r_[c-a,0])[2]
+        if abs(det)<1.e-8:
+            continue
+        u=((xx-a[0])*(c[1]-a[1])-(yy-a[1])*(c[0]-a[0]))/det
+        v=((b[0]-a[0])*(yy-a[1])-(b[1]-a[1])*(xx-a[0]))/det
+        keep=(u>=0)&(v>=0)&(u+v<=1)
+        p,q,r=raw[face]
+        position[yy[keep],xx[keep]]=p+u[keep,None]*(q-p)+v[keep,None]*(r-p)
+        chart[yy[keep],xx[keep]]=charts[face[0]]
+    valid=chart!=""
+    x,y,z=position[valid].T
+    names=chart[valid]
+    portrait=np.array(Image.open("assets/art/hearth-bar-cast.webp").convert("RGB"))
+    mid=portrait.shape[0]//2
+    nearest=distance_transform_edt(~valid,return_distances=False,return_indices=True)
+    # Photographic landmarks in each camera: chin, lip line, nose tip, pupils,
+    # brow and crown. Screen-left is anatomical right in the frontal portrait.
+    heights=[6.20,6.535,6.909,7.284,7.46,8.4967]
+    for i,(role,front_marks,profile_marks) in enumerate([
+        ("kade",[.701,.603,.523,.405,.347,.027],[.689,.585,.501,.383,.328,.024]),
+        ("bartender",[.698,.560,.487,.362,.308,.025],[.700,.568,.490,.368,.313,.025])]):
+        front=portrait[:mid,i*mid:(i+1)*mid]
+        profile=portrait[mid:,i*mid:(i+1)*mid]
+        def sample(tile,u,v):
+            xy=np.vstack((v*(mid-1),u*(mid-1)))
+            return np.stack([map_coordinates(tile[:,:,k].astype(float),xy,order=1,mode="nearest") for k in range(3)],axis=1)
+        f_u=.512-.345*x
+        neck=smooth((6.34-y)/.22)
+        f_u=.512+(f_u-.512)*(1-.58*neck)
+        front_v=np.interp(y,heights,front_marks)+.053*np.clip((6.2-y)/.28,0,1)
+        side_v=np.interp(y,heights,profile_marks)+.054*np.clip((6.2-y)/.28,0,1)
+        side_u=.427+.241*z
+        # The underside of the chin occludes the far cheek in profile.
+        # Below it, sample the photographed neck between collar and jaw.
+        side_u=side_u*(1-neck)+(.490+.057*z)*neck
+        profile_weight=smooth((np.abs(x)-.43)/.32)
+        profile_weight=np.maximum(profile_weight,1-smooth((z-.26)/.56))
+        profile_weight=np.where((names=="eyes")|(names=="orbit"),0,profile_weight)
+        f=sample(portrait_without_backdrop(front),f_u,front_v)
+        s=sample(portrait_without_backdrop(profile),side_u,side_v)
+        # The head narrows from cheekbone to jaw. The frontal camera can see
+        # shirt or backing there while the profile still sees the whole cheek.
+        jaw_side=smooth((np.abs(x)-.22)/.15)*smooth((1.47-z)/.27)*(1-smooth((y-7.10)/.18))
+        missing_skin=1-smooth((f[:,0]-f[:,2]-10)/22)
+        profile_weight=np.maximum(profile_weight,jaw_side*missing_skin)
+        rgb=f+(s-f)*profile_weight[:,None]
+        # From below, the front camera sees the underside of the jaw.
+        # The profile camera sees the shirt collar in that same projection.
+        # Keep the photographed skin across the jaw hinge and onto the neck.
+        neck_skin=sample(front,.516+.074*np.clip(x/.69,-1,1),
+                         front_marks[0]+.033+.026*np.clip((6.25-y)/.32,0,1))
+        under=smooth((6.53-y)/.34)*smooth((1.36-z)/.44)
+        rgb+=under[:,None]*(neck_skin-rgb)
+        rgb[names=="mouth"]=[70,41,40]
+        img=np.zeros((size,size,3),dtype=np.uint8)
+        img[valid]=np.clip(np.rint(rgb),0,255)
+        img=img[nearest[0],nearest[1]]
+        hair=Image.fromarray(front).crop((int(mid*.31),int(mid*.09),int(mid*.59),int(mid*.20)))
+        img[936:1012,840:1014]=np.array(hair.resize((174,76),Image.Resampling.LANCZOS))
+        Image.fromarray(img).save("assets/art/"+role+"-skin.webp",quality=93,method=6)
+
+
+if __name__=="__main__":
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("obj",type=Path)
+    args=parser.parse_args()
+    raw,xyz,normals,uv,faces,charts=read_head(args.obj)
+    write_geometry(xyz,normals,uv,faces)
+    bake(raw,uv,faces,charts)
+    print(f"Fitted {len(faces)} triangles across {len(xyz)} skin and eye vertices per actor.")

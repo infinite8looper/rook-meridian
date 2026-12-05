@@ -166,6 +166,11 @@ async function openingSound(hearth){
   tickSoundtrack(1/30);
  },()=>{AudioDeck.setVoice(true);startPilot('classic');if(hearth)advanceScene(true)});
 }
+async function barVisitSound(){
+ return recordGameSound(38*30,i=>{barVisitInput(i,30);tickSoundtrack(1/30)},()=>{
+  AudioDeck.setVoice(true);p=newPilot('classic');spawnLocal();beginHearthRecruitment();
+ });
+}
 async function documentationSound(name){
  p=newPilot('free');spawnLocal();enterFlight();
  const score=name==='score';

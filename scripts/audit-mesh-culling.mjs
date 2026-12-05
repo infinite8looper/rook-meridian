@@ -150,6 +150,7 @@ const catalog={
  'Landmarks.apronCable':range('Landmarks.apronCable','false,true'),
  'Landmarks.boardingStair':`[-1,1].map(side=>['Landmarks.boardingStair(1.5,'+side+')',Landmarks.boardingStair(1.5,side)])`,
  'Landmarks.deckTempleHair':range('Landmarks.deckTempleHair','-1,1'),
+ 'Landmarks.restingCrewHand':range('Landmarks.restingCrewHand','-1,1'),
  'Landmarks.deckHead':range('Landmarks.deckHead',`'medic','port watch','guard','rook','doctor','kez','patient','orderly','porter','father','daughter','kade','bartender'`),
  'Landmarks.admissionReader':range('Landmarks.admissionReader',`'waiting','reading','signed'`),
  'Landmarks.hearthCoat':range('Landmarks.hearthCoat',`'rook','doctor','kez','father','daughter','kade','bartender'`),

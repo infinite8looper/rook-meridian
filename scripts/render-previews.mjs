@@ -1,4 +1,4 @@
-import {havenFilm,hearthFilm,verifyRecordedLines} from './previews/haven.mjs';
+import {havenFilm,hearthFilm,barFilm,verifyRecordedLines} from './previews/haven.mjs';
 // Capture the deployed build with a separate browser profile; Node 22, Chrome.
 import {spawn,execFileSync} from 'node:child_process';
 import {createServer} from 'node:http';
@@ -184,10 +184,11 @@ async function capture(name,url,take){
   let ready=false;
   for(let i=0;i<200;i++){if(await evaluate("document.readyState==='complete'&&typeof renderer!=='undefined'&&!!renderer")){ready=true;break}await delay(100)}
   if(!ready)throw Error('Game failed to start');
+  if(scenes[name]?.hearthBar)await evaluate(await readFile(new URL('./previews/bar-visit.js',import.meta.url),'utf8'));
   if(take){
    await evaluate(await readFile(new URL('./previews/frostline.js',import.meta.url),'utf8'));
-   if(take==='havenSound'||take==='hearthSound'){
-    const data=await evaluate('openingSound('+String(take==='hearthSound')+')');await writeFile(path.join(drafts,name+'.wav'),Buffer.from(data,'base64'));
+   if(take==='havenSound'||take==='hearthSound'||take==='barSound'){
+    const data=await evaluate(take==='barSound'?'barVisitSound()':'openingSound('+String(take==='hearthSound')+')');await writeFile(path.join(drafts,name+'.wav'),Buffer.from(data,'base64'));
    }else if(take==='score'||take==='engines-and-effects'){
     const data=await evaluate('documentationSound('+JSON.stringify(take)+')');
     await writeFile(path.join(drafts,take+'.wav'),Buffer.from(data,'base64'));
@@ -227,8 +228,8 @@ async function capture(name,url,take){
   if(scenes[name].motion){
    const {frames,hz}=scenes[name].motion,dir=path.join(drafts,name);
    await mkdir(dir);
-   const haven=scenes[name].havenOpening!=null,hearth=scenes[name].hearthArrival!=null,opening=haven||hearth;
-   const film=hearth?await hearthFilm(evaluate):haven?await havenFilm(evaluate):scenes[name].depot?depotFilm(evaluate):scenes[name].foundryCasualty?foundryFilm(evaluate):scenes[name].kind==='custody'?valveFilm(evaluate,scenes[name].shot==='trolley'):await projectorFilm(evaluate);
+   const haven=scenes[name].havenOpening!=null,hearth=scenes[name].hearthArrival!=null,bar=!!scenes[name].hearthBar,opening=haven||hearth||bar;
+   const film=bar?await barFilm(evaluate):hearth?await hearthFilm(evaluate):haven?await havenFilm(evaluate):scenes[name].depot?depotFilm(evaluate):scenes[name].foundryCasualty?foundryFilm(evaluate):scenes[name].kind==='custody'?valveFilm(evaluate,scenes[name].shot==='trolley'):await projectorFilm(evaluate);
    for(let i=0;i<frames;i++){
     if(!opening||i)await evaluate('gameLoop(lastRender+1000/'+hz+')');
     await film.frame(i);
@@ -237,7 +238,7 @@ async function capture(name,url,take){
    }
    const result=await film.finish();
    if(errors.length)throw Error(errors.join('\n'));
-   if(opening)await capture(name,url,hearth?'hearthSound':'havenSound');
+   if(opening)await capture(name,url,bar?'barSound':hearth?'hearthSound':'havenSound');
    const audio=opening?['-i',path.join(drafts,name+'.wav'),'-map','0:v','-map','1:a','-c:a','aac','-b:a','160k','-af','apad','-t',String(frames/hz)]:['-an'];
    execFileSync('ffmpeg',['-nostdin','-loglevel','error','-framerate',String(hz),'-i','%03d.jpg',...audio,'-c:v','libx264','-crf','18','-pix_fmt','yuv420p','-movflags','+faststart',path.join(drafts,previewFilename(name))],{cwd:dir});
    if(opening)verifyRecordedLines(path.join(drafts,previewFilename(name)),root,film.radio);

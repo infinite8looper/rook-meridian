@@ -6,6 +6,8 @@ Created by [infinite8looper studios](https://infinite8looper.github.io/). Rook M
 
 [**Play Rook Meridian in your browser**](https://infinite8looper.github.io/rook-meridian/)
 
+The MakeHuman Community’s CC0 human mesh supplies the underlying anatomy for the Hearth bar cast. The character portraits, costumes and performances were made for Rook Meridian. [Cast sources and adaptation notes](docs/HUMAN-ANIMATION-RESEARCH.md#fitted-heads-and-hands-at-the-hearth-bar)
+
 ## Play locally
 
 Use Python 3 to serve the repository:
@@ -1271,7 +1273,7 @@ Inside the arrivals bar, the bartender works the counter while Kade waits at the
 | --- | --- |
 | ![Rook crossing the occupied bar](https://infinite8looper.github.io/rook-meridian/previews/hearth-through-the-bar.webp) | ![Meeting Kade at the last booth](https://infinite8looper.github.io/rook-meridian/previews/hearth-window-table.webp) |
 
-From the booth, select **Look out at admissions** to see the ward from Rook’s seat. [Look through the bar window](https://infinite8looper.github.io/rook-meridian/previews/hearth-bar-ward-window.webp)
+From the booth, select **Look out at admissions** to see the ward from Rook’s seat. [Look through the bar window](https://infinite8looper.github.io/rook-meridian/previews/hearth-bar-ward-window.webp) · [Watch the 38-second bar visit with game audio](https://infinite8looper.github.io/rook-meridian/previews/hearth-first-bar-visit.mp4)
 
 In free flight or after the Hearth reunion, fly about 17.5 km east-northeast from Glass Gate Station in Veil-17. Thirteen pieces of the station are still there, from the customs watch and passenger quarters to the water plant and the freight lift. Approach a piece and use **O** to read its section plates. Rook’s notebook keeps the fix, his recollection and a model you can turn to inspect the exposed decks.
 

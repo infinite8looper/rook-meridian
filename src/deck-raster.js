@@ -199,7 +199,11 @@ class DeckRaster {
     if(Math.max(ax,bx,cx)<=Math.max(0,Math.min(ax,bx,cx))||Math.min(ax,bx,cx)>=this.width)continue;
    }
    const mapped=uv?.[2*i/3]>=0;
-   const floor=mode===5&&Math.max(p[i+1],p[i+4],p[i+7])<.07?obj.deckLight:null;
+   let floor=mode===5&&Math.max(p[i+1],p[i+4],p[i+7])<.07?obj.deckLight:null;
+   if(mode===26&&obj.deckLight&&n[i+1]>.35){
+     const height=p[i+1]+2.2;
+     if(height>.49&&height<.526||height>.778&&height<.782||height>1.078&&height<1.084)floor=obj.deckLight;
+   }
    const grain=!mapped&&e[i/3]<=0&&(metal||mode===12||cloth&&e[i/3]<0)?detail:null;
    // Project in local coordinates so the plate and twill grain follow moving parts.
    const vertical=Math.abs(n[i+1])>.55,side=!vertical&&Math.abs(n[i])>.55;
@@ -231,6 +235,15 @@ class DeckRaster {
       const dx=lx-x,dy=.84-y,dz=lz-z,d2=dx*dx+dy*dy+dz*dz;
       const light=Math.max(0,(nx*dx+ny*dy+nz*dz)/Math.sqrt(d2||1));
       q[8]+=(.045+.40*light)/(1+.46*d2);
+     }
+     if(e[k]===-4||e[k]===-5){
+      const ex=localEye[0]-x,ey=localEye[1]-y,ez=localEye[2]-z,length=Math.hypot(ex,ey,ez)||1;
+      const nd=2*(nx*ex+ny*ey+nz*ez)/length,ry=ny*nd-ey/length,rx=nx*nd-ex/length,rz=nz*nd-ez/length;
+      q[8]+=.42*Math.max(0,1-Math.abs(ry-.35))**9;
+      if(rx>.025){
+       const s=(4.82-x)/rx,windowY=y+s*ry,windowZ=z+s*rz,bay=((windowZ+6.99)%7+7)%7-3.5;
+       if(windowY>-1.34&&windowY<1.20&&Math.abs(windowZ)<6.94&&Math.abs(bay)<3.06&&Math.abs(bay)>.038)q[5]+=.48;
+      }
      }
     }
     if(floor){q[6]=(x-floor.x0)*floor.density;q[7]=(z-floor.z0)*floor.density}
