@@ -355,6 +355,35 @@ function swingDeckBone(parent,up){
     V.dot(parent[0],up)/Math.max(.00001,1+V.dot(parent[1],up))));
   return [right,up,V.unit(V.cross(right,up))];
 }
+// Segment lengths in metres follow the CC0 MakeHuman game rig. Segment
+// origins share a knuckle so opening a glove preserves the finger lengths.
+const valveFingers=[[.0258,.0231,.0270],[.0338,.0276,.0270],
+  [.0297,.0248,.0267],[.0213,.0156,.0199],[.0309,.0362,.0280]];
+function renderValveGlove(arm,axes,time){
+  const ease=(a,b)=>smoothStep(clamp((time-a)/(b-a),0,1));
+  const open=ease(10.97,11.23)*(1-ease(12.04,12.32))+
+    ease(15.02,15.34)*(1-ease(15.96,16.25));
+  const curl=1-open;
+  for(let digit=0;digit<valveFingers.length;digit++){
+    const thumb=digit===4,width=thumb?.012:.0094-digit*.00062;
+    let knuckle=thumb?[-.028,-.265,.013]:[(digit-1.5)*.017,-.293,.026];
+    // The index is on the thumb side. The little finger closes more
+    // than the index and the thumb crosses the opposing side of the rim.
+    const flex=thumb?[.18+.42*curl,.14+.73*curl,.20+.55*curl]:
+      [-.11+.72*curl,.10+(1.15+.052*digit)*curl,.09+.80*curl];
+    const spread=thumb?-1.04+.60*curl:(digit-1.5)*(.026+.065*open);
+    const plane=thumb?V.basis(-1.05+.35*curl,0,spread):V.basis(0,0,spread);
+    let bend=0;
+    for(const [j,len] of valveFingers[digit].entries()){
+      bend+=flex[j];
+      const joint=V.basis(0,-bend).map(v=>worldWeaponAxis(v,plane));
+      const worldAxes=joint.map(v=>worldWeaponAxis(v,axes)),r=width*(1-.105*j);
+      renderer.mesh('custody-glove-knuckle',Landmarks.deckFingerSegment,
+        mountToWorld(knuckle,arm,axes,1),[r,len,r],worldAxes,24,'#ffffff','art/deck-workwear.webp');
+      knuckle=V.sub(knuckle,V.mul(joint[1],len));
+    }
+  }
+}
 function renderDeckCrew(actor,cart,walk,time,check){
   const {role,x,offset}=actor,z=cart[2]+actor.z,pushing=role==='medic';
   const r=renderer,medic=role==='medic',phase=(walk+offset)*Math.PI*2/1.3;
@@ -419,7 +448,12 @@ function renderDeckCrew(actor,cart,walk,time,check){
     // The medic's hands track the trolley crossbar throughout the walk.
     const arm=mountToWorld([side*.211,1.319,0],origin,body,1);
     let hand=pushing?[x+side*.229,1.12,z+.52]:[x+side*.231,arm[1]-.54,z-foot.reach*.62+.08];
-    if(pushing&&side>0)hand=V.mix(hand,V.add([0,0,z+1.88],check.grip),check.reach);
+    if(pushing&&side>0){
+      hand=V.mix(hand,V.add(cart,check.grip),check.reach);
+      // Clear the projecting gauge housing as the glove moves between the
+      // lower push bar and the rim. Both endpoints stay fixed to the hardware.
+      hand[2]-=.10*Math.sin(Math.PI*check.reach);
+    }
     const axis=V.unit(V.sub(hand,arm)),length=Math.min(.59,dist(hand,arm));
     // Keep the point of the elbow low and clear of the ribs. Bending away
     // from the hand along its travel axis made the elbow flip up past the face.
@@ -438,6 +472,7 @@ function renderDeckCrew(actor,cart,walk,time,check){
     }
     meshLimb('sleeve',arm,humerus,side);
     meshLimb('forearm',elbow,forearm,side);
+    if(pushing&&side>0)renderValveGlove(elbow,forearm,time);
   }
 }
 function drawCustodyGear(pos,basis,extension){
@@ -456,7 +491,10 @@ function drawTransferCart(r,pos,basis,scale,travel){
 function renderCustodyDeck(){
   const r=renderer,t=cinema.deckAge||0,{z,walk}=custodyDeckPose(t);
   const follow=smoothStep(clamp((t-.65)/7.5,0,1));
-  const tracking=V.mix([4.9,2.95,-9],[5.15,1.93,z-.8],follow);
+  // Open down the aisle so both escorts can exchange a look across the pod.
+  // Track around its starboard side as the medic moves to the instrument panel.
+  const side=smoothStep(clamp((t-5.9)/4.8,0,1));
+  const tracking=V.mix([.85,2.8,z-6.5],[1.15+side*4.0,2.30-.37*side,z-5.7+side*4.9],follow);
   const inspection=smoothStep(clamp((t-7.1)/5.2,0,1));
   const eye=V.mix(tracking,[1.72,1.71,z-1.84],inspection);
   const subject=V.mix([-.45,1.03,z-.25],[.01,1.30,z-1.59],inspection);

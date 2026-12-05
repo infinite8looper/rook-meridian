@@ -3560,6 +3560,29 @@ test('the valve turn keeps the working elbow below the shoulder and the upper sl
  assert.ok(result.drop>.13&&result.twist<.06&&result.gazeChange<.12,JSON.stringify(result));
 });
 
+test('all five gloved fingers extend between the rail and valve and retain their joint lengths',()=>{
+ const run=game();
+ const result=run(`(()=>{
+   let segments=[];
+   renderer.mesh=(key,make,pos,scale,axes)=>{if(key==='custody-glove-knuckle')segments.push({pos,scale,axes})};
+   let jointGap=0,open=0,closed=0,again=0;
+   function sample(time){
+     segments=[];renderValveGlove([0,0,0],V.basis(),time);
+     if(segments.length!==15)throw Error('Missing finger joints');
+     let span=0;
+     for(let i=0;i<segments.length;i++){
+       const seg=segments[i],end=V.sub(seg.pos,V.mul(seg.axes[1],seg.scale[1]));
+       if(i%3!==2)jointGap=Math.max(jointGap,dist(end,segments[i+1].pos));
+       else span+=dist(segments[i-2].pos,end);
+     }
+     return span;
+   }
+   closed=sample(14);open=sample(11.7);again=sample(14);
+   return {jointGap,open,closed,again};
+ })()`);
+ assert.ok(result.jointGap<1e-8&&result.open>result.closed+.07&&result.again===result.closed,JSON.stringify(result));
+});
+
 test('the photographed nape fades through several texels and meets across the scalp seam',()=>{
  const run=game();
  const samples=run(`(()=>{
@@ -10121,7 +10144,17 @@ test('landing gear touches each hull and fitted ship footprints fit the photogra
     const plan={...portVistaPlan(sys(),world[0]),frame:ports[(i+j)%ports.length],mirror:!!(i%2)};
     const layout=parkedLayout({plan},aspect);
     if(!layout)throw Error(s.name+' cannot fit '+plan.frame+' at '+aspect);
-    const {cam,pad,floor,envelope}=layout,ly=Math.tan(cam.fov/2);
+    const {cam,pad,floor,envelope,service}=layout,ly=Math.tan(cam.fov/2);
+    const cart=contactTree(service.mesh),left=service.offset[0]+cart.lo[0],right=service.offset[0]+cart.hi[0];
+    if(!(right<=envelope.lo[0]-.47||left>=envelope.hi[0]+.47))throw Error(s.name+' intersects service cart');
+    const cable=apronPowerLead(service,sockets,layout.direction),plug=cable.at(-1);
+    const attached=sockets.some(([x,,z])=>[-1,1].some(side=>dist(plug,
+      mountToWorld([x*1.08+side*.19,.18,z*1.035],[0,0,0],layout.direction,1))<1e-6));
+    if(!attached||cable.some(pt=>pt[1]<.029)||Math.abs(dist(plug,cable.at(-2))-.095)>.0001)throw Error(s.name+' has an unseated lead');
+    for(const x of [left,right])for(const z of [cart.lo[2],cart.hi[2]]){
+     const q=SpaceRenderer.prototype.project.call({cam,lens:[ly*aspect,ly]},V.add(floor,[x,0,z+service.offset[2]]));
+     if(q.x<pad.left||q.x>pad.right||q.y<pad.back||q.y>pad.front)throw Error(plan.frame+' service cart crosses the photographed floor');
+    }
     for(const x of [envelope.lo[0],envelope.hi[0]])for(const z of [envelope.lo[2],envelope.hi[2]]){
      const screen=SpaceRenderer.prototype.project.call({cam,lens:[ly*aspect,ly]},V.add(floor,[x,0,z]));
      if(screen.x<pad.left||screen.x>pad.right||screen.y<pad.back||screen.y>pad.front)throw Error(s.name+' crosses a fixed prop');

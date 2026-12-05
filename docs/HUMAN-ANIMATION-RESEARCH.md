@@ -46,3 +46,16 @@ The following source files were downloaded and inspected at revision `3dd4b202ab
 Regenerate the movement from gameplay for the build being reviewed. Start with `npm run previews -- --only slate-receiving-walk,slate-valve-check,slate-medical-inspection,slate-custody-transfer` and repeat with `--canvas`. The valve movie samples 108 frames at 18 Hz beginning at 10.75 seconds. Watch normal speed first, then inspect grasp, maximum turn, gauge check and release. Include the shoulders and eyes in the same crop as the hand and prop. Repeat for the complete walk and other distinct human motion paths. A push, conversation, seated idle or cutscene shown through different cameras or art techniques deserves its own entry.
 
 In each review record the game revision, renderer, scene key, route, clip URL, reference action, visible defects and reviewer decision. Measure contact drift, foot slide and sudden axial rotation when applicable. Pair those checks with visual judgments of silhouette, line of sight, weight transfer, hand shape, timing and intersections. Mark camera pans across still characters as camera motion so that the review describes what the player actually sees. Record Jeremy’s acceptance separately for each corrected performance. The research and measurements here leave final sign-off pending.
+
+## Receiving-deck review
+
+The runtime has one articulated full-body sequence. Slate’s medic and the two escorts each have a distinct performance on the same 19-second camera move. The subsequent signed receipt uses an illustrated still. Station dialogue and the radio use portraits or room illustrations. The other exterior cinematics move the ships and the camera. A transition across a photograph provides no evidence of joint motion. Keep newly introduced character performances on this review list.
+
+| Performance | What to inspect in the current in-game recording | Jeremy’s decision |
+| --- | --- | --- |
+| Medic at the rail | Both hands stay on the moving handle. Alternate foot support, follow the cart’s deceleration, check the shoulder and neck from behind. | Awaiting sign-off |
+| Port watch | From the rear tracking shot, the escort on the left initiates the glance and continues walking beside the pod. Watch the helmet and chest turn independently. | Awaiting sign-off |
+| Starboard guard | The escort on the right answers the glance with a delayed nod. Check heel contact, arm swing and separation from the trolley wheel. | Awaiting sign-off |
+| Valve and gauge | The right glove opens, grips and turns, then releases to the push rail. The upper sleeve stays below shoulder level, the dial sits within the medic’s sightline, and the torso and eyes remain visible with the hand. | Awaiting sign-off |
+
+The MakeHuman Community’s CC0 game rig supplied the measured finger segment lengths for the medic’s working hand. The glove mesh, timing and tracking are original to infinite8looper studios. Thumb and fingers each have three linked segments. Check grasp and release in both the six-second close-up and the full movement. [Pinned source rig](https://github.com/makehumancommunity/mpfb2/blob/3dd4b202ab5c2f1ac47e391d89302e0258ca3803/src/mpfb/data/rigs/standard/rig.game_engine.json)
