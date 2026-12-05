@@ -15,7 +15,8 @@ For the original player requests, concrete implementation approaches and visual 
 - [x] Repeat the sortie with the larger hulls and original gun timing. The convoy reached Foundry after one restart, both trailers were lost and their rescue messages played. The exposed, stationary pilot eventually lost all shields and 32 hull. The saved pilot in the freighter’s shadow took no hits in the 80-second control.
 - [x] Restore Rowan’s 60-hit trigger and the flagship loss outside the 2 km lane perimeter. Verify the 2.5-second breakup, checkpoint rollback, safe independent entry, formation transit and save restoration mid-breakup. The bow and stern drift as solid wrecks and survive a return to the system.
 - [x] Restore Cinder’s damaged hull, two four-fighter groups, five working liner turrets and both damage-triggered radio calls. The starter crew cleared the eight-ship fight without a checkpoint retry. Deliberate player fire can still lose the liner.
-- [ ] Review the armed Cinder flight and listen to the two new distress lines in the game mixer. Verify retail protection semantics and compare the relative scale of the liner, its defenders and the fighters to the original cockpit footage.
+- [x] Fly the defense with Cinder’s five operational turrets. Both distress recordings played. The fight took 176.7 game seconds with no retry and Rook retained 67 hull.
+- [ ] Review the acting and mix of both distress calls. Verify retail protection semantics and compare the relative scale of the liner, its defenders and the fighters to the original cockpit footage.
 
 ## Slate receiving deck · visual rework still open
 

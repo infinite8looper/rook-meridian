@@ -3236,15 +3236,24 @@
       });
     };
     if(part==='sleeve'){
-      form([[-.339,.009,.012],[-.332,.033,.035],[-.32,.052,.056],[-.302,.061,.063],[-.29,.066,.068],[-.248,.061,.063,-.006],[-.21,.073,.075],[-.14,.084,.083,.004],[-.07,.091,.089],[0,.089,.089],[.052,.067,.067],[.081,.025,.035]],cloth);
-      // The shoulder carries a stitched service patch in a separately cut piece of the uniform.
+      // The tape and its folded edges share the sleeve's drape and silhouette.
+      // A second overlapping cylinder used to poke through in red triangles.
+      const lower=-.161,upper=-.139;
+      form([[-.339,.009,.012],[-.332,.033,.035],[-.32,.052,.056],[-.302,.061,.063],[-.29,.066,.068],[-.248,.061,.063,-.006],[-.21,.073,.075],
+        [lower-.002,.0804,.0804,.0026],[lower,.0818,.0818,.0028],[upper,.0854,.0844,.004],[upper+.002,.0843,.0833,.004],
+        [-.07,.091,.089],[0,.089,.089],[.052,.067,.067],[.081,.025,.035]],cloth);
       mapSurfaceTriangles(m,0,m.p.length,(x,y,z,center)=>{
+        if(center[1]>=lower&&center[1]<=upper){
+          const along=(1+Math.cos(Math.atan2(z,x)))*.5;
+          const across=clamp((upper-y)/(upper-lower),0,1);
+          return medic?atlasQuarter(0,.61+.22*along,.350+.047*across):
+            atlasQuarter(2,.15+.24*along,.360+.074*across);
+        }
         const a=Math.atan2(z,Math.abs(x)),outside=side*center[0]>0;
         const u=outside?.5+.18*a:.24+.075*a;
         return atlasQuarter(medic?1:3,u,.12+clamp((.066-y)/.40,0,1)*.82);
       });
       for(const y of [-.238,-.222])tube(m,[-.052,y,-.039],[.045,y+.016,-.056],.006,.004,edge,7);
-      form([[-.162,.081,.085],[-.15,.085,.087],[-.138,.085,.087]],medic?'#9d594d':edge);
     }else if(part==='forearm'){
       form([[-.245,.042,.043],[-.213,.046,.05],[-.169,.054,.058],[-.122,.061,.066,-.004],[-.09,.066,.070,-.009],[-.052,.062,.064,-.013],[-.032,.065,.066,-.012],[-.018,.059,.06,-.006],[.013,.054,.056],[.037,.034,.040]],cloth,0,0,24);
       form([[-.252,.044,.045],[-.246,.047,.047],[-.238,.046,.046],[-.232,.048,.049],[-.225,.047,.048]],edge);

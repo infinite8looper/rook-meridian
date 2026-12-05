@@ -354,7 +354,11 @@ function renderDeckCrew(actor,cart,walk,time,check){
   const targets=custodyAttention(role,time,cart,check);
   let yaw=0;
   for(const [at,amount] of targets)yaw+=clamp(Math.atan2(at[0]-x,at[2]-z),-1.38,1.38)*amount;
-  const body=V.basis(weight*.046+yaw*(pushing?.12:.24),pushing?-.16:-.025,-weight*.028);
+  // Lean from the hips and bring the working shoulder forward to take the
+  // valve. The jacket and the base of the neck move with that shoulder.
+  const reach=medic?check.reach:0;
+  const body=V.basis(weight*.046+yaw*(pushing?.12:.24)-reach*.085,
+    (pushing?-.16:-.025)-reach*.074,-weight*.028-reach*.032);
   const feet=[custodyFoot(walk,offset+.65),custodyFoot(walk,offset)];
   // At mid-stance a planted leg almost straightens; the pelvis descends as the feet separate.
   const hipY=Math.min(.924+bob,...feet.map(f=>.13+f.lift+Math.sqrt(Math.max(0,.80**2-f.reach**2-lateral**2))));

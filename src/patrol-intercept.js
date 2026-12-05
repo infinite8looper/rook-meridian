@@ -6,6 +6,19 @@ const cinderDistressOffset=[-8950,1150,7250];
 const cinderMaxHull=69300*.15,cinderBurningHull=cinderMaxHull*.05;
 const cinderWingOffsets=[[0,0,0],[35.85,.8,30.58],[-12.24,1.24,-45.49],[70.01,1.45,62.22]];
 
+// A patrol pilot crossing a shot meant for a raider takes the hit. Keep
+// that intent with the projectile even if Rook changes contacts in flight.
+function aimingAtPatrolRaider(origin,axis,spec,contact){
+ const mission=p?.mission;
+ if(!(mission?.foundryRevision>=5&&mission.rescueEngaged))return false;
+ contact??=target();
+ if(!contact?.rescueAttacker||contact.dead)return false;
+ if(!axis)return true; // A missile already has a positive lock on this contact.
+ const aim=aimSolution(contact,spec.projectileSpeed||600,origin,!!spec.beam)||contact.pos;
+ const offset=V.sub(aim,origin),along=V.dot(offset,axis);
+ return along>0&&along<=spec.range&&V.len(V.sub(offset,V.mul(axis,along)))<(contact.r||0)+along*.045;
+}
+
 function restoreCinderHull(m){
  // Preserve the damage already played and the separately saved retry point.
  if(m.intercept||m.rescueContacts)m.cinderOldWing=true;

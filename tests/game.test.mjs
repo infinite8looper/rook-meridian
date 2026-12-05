@@ -2726,6 +2726,21 @@ test('Cinder’s two damage calls follow the actual pressure hull and resume bet
  assert.ok(run("undamaged&&first&&held&&calls.join()==='break,bulkhead,bridgeAir'"));
 });
 
+test('a Foundry wingmate crossing a shot at a raider takes damage and stays on the rescue',()=>{
+ const run=game();
+ run(`p=newPilot('classic');spawnLocal();enterFlight();
+ p.mission={source:'story',index:0,step:7,n:0,system:p.system,foundryRevision:5};buildStage(false);
+ const liner=world.find(e=>e.rescue),wingmate=patrolActor('lindenTwo'),foe=world.find(e=>e.rescueAttacker);
+ updateRescueCraft(liner,200,.1);flight.pos=[0,0,0];flight.direction=V.basis();foe.pos=[0,0,250];foe.vel=[0,0,0];
+ focusId=foe.id;bolts=[];firePrimary();const shot=bolts.find(b=>b.who==='player');
+ const misses=aimingAtPatrolRaider(flight.pos,[1,0,0],gun()),priorShield=wingmate.shield;
+ focusId=wingmate.id;applyProjectileImpact(shot,{entity:wingmate,point:wingmate.pos});
+ const crossed=wingmate.shield<priorShield&&!isHostile(wingmate)&&!wingmate.aggressed;
+ simTime+=1;bolts=[];firePrimary();const direct=bolts.find(b=>b.who==='player');
+ applyProjectileImpact(direct,{entity:wingmate,point:wingmate.pos});`);
+ assert.ok(run('shot.patrolCrossfire&&!misses&&crossed&&!direct.patrolCrossfire&&wingmate.aggressed&&isHostile(wingmate)'));
+});
+
 test('a Cinder save from the five-ship fight keeps its wing and both health readings when upgraded',()=>{
  const run=game();
  run(`p=newPilot('classic');spawnLocal();enterFlight();
@@ -3471,6 +3486,24 @@ test('the photographed deck materials stay inside their atlas and leave unpainte
    });
  })()`);
  assert.ok(result.every(Boolean));
+});
+
+test('the stitched sleeve tape follows a single folded cloth surface around each arm',()=>{
+ const run=game();
+ const worst=run(`(()=>{
+   let error=0;
+   for(const medic of [true,false])for(const side of [-1,1]){
+     const sleeve=Landmarks.deckLimb('sleeve',medic,side);
+     for(const height of [-.16,-.15,-.14])for(let i=0;i<36;i++){
+       const angle=(i+.31)*Math.PI/18,axis=[Math.cos(angle),0,Math.sin(angle)],center=[0,height,0];
+       const inner=meshContact(sleeve,center,axis),outer=meshContact(sleeve,V.add(center,V.mul(axis,.2)),V.mul(axis,-1));
+       if(!inner||!outer)return Infinity;
+       error=Math.max(error,Math.abs(inner.distance+outer.distance-.2));
+     }
+   }
+   return error;
+ })()`);
+ assert.ok(worst<1e-6,'A second sleeve surface crosses the tape by '+worst+' metres');
 });
 
 test('Slate floor shadows follow the trolley wheels and boots while the parked ship stays put',()=>{
