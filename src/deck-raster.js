@@ -7,7 +7,7 @@ class DeckRaster {
   this.frame=this.ctx.createImageData(width,height);
   this.depth=new Float32Array(width*height);
   this.materials=new WeakMap();
-  this.vertices=Array.from({length:3},()=>new Float64Array(6));
+  this.vertices=Array.from({length:3},()=>new Float64Array(8));
  }
  texture(image){
   if(!image)return null;
@@ -44,6 +44,7 @@ class DeckRaster {
   const [rx,ry,rz]=matrix,actor=mode===11||mode===24;
   for(let i=0;i<p.length;i+=9){
    const mapped=uv?.[2*i/3]>=0;
+   const floor=mode===5&&Math.max(p[i+1],p[i+4],p[i+7])<.07?obj.deckLight:null;
    const grain=!mapped&&e[i/3]<=0&&(metal||cloth&&e[i/3]<0)?detail:null;
    // Project in local coordinates so the plate and twill grain follow moving parts.
    const vertical=Math.abs(n[i+1])>.55,side=!vertical&&Math.abs(n[i])>.55;
@@ -63,10 +64,11 @@ class DeckRaster {
     const bounce=Math.max(0,(nx*fill[0]+ny*fill[1]+nz*fill[2])*norm);
     const ambient=.47+.08*(nx*sky[0]+ny*sky[1]+nz*sky[2])*norm;
     q[5]=ambient+diffuse*(actor?.58:.65)+bounce*.24+Math.max(0,e[k]||0);
+    if(floor){q[6]=(x-floor.x0)*floor.density;q[7]=(z-floor.z0)*floor.density}
    }
    if(behind===3)continue;
    const levels=mapped?material:grain;
-   if(!behind){this.triangle(...frustum,c,i,levels,!!grain);continue}
+   if(!behind){this.triangle(...frustum,c,i,levels,!!grain,floor);continue}
    // Clip every interpolant before projection, including texture coordinates.
    const clip=[];
    for(let v=0;v<3;v++){
@@ -77,10 +79,10 @@ class DeckRaster {
      clip.push(a.map((value,k)=>value+(b[k]-value)*t));
     }
    }
-   for(let v=2;v<clip.length;v++)this.triangle(clip[0],clip[v-1],clip[v],c,i,levels,!!grain);
+   for(let v=2;v<clip.length;v++)this.triangle(clip[0],clip[v-1],clip[v],c,i,levels,!!grain,floor);
   }
  }
- triangle(a,b,c,colors,at,levels,grain=false){
+ triangle(a,b,c,colors,at,levels,grain=false,floor=null){
   // Sort in projected Y (screen Y grows downward). The upper and lower spans
   // share one long edge and the same reciprocal-depth and material planes.
   if(a[1]/a[2]<b[1]/b[2])[a,b]=[b,a];
@@ -107,6 +109,12 @@ class DeckRaster {
    duX=dx(ua,b[3]*zb,c[3]*zc);duY=dy(ua,b[3]*zb,c[3]*zc);
    dvX=dx(va,b[4]*zb,c[4]*zc);dvY=dy(va,b[4]*zb,c[4]*zc);
   }
+  let fa=0,ga=0,dfX=0,dfY=0,dgX=0,dgY=0;
+  if(floor){
+   fa=a[6]*za;ga=a[7]*za;
+   dfX=dx(fa,b[6]*zb,c[6]*zc);dfY=dy(fa,b[6]*zb,c[6]*zc);
+   dgX=dx(ga,b[7]*zb,c[7]*zc);dgY=dy(ga,b[7]*zb,c[7]*zc);
+  }
   const red=255*colors[at],green=255*colors[at+1],blue=255*colors[at+2];
   const slope=dxC/dyC,upper=dyB?dxB/dyB:0,lower=cy!==by?(cx-bx)/(cy-by):0;
   const last=Math.min(h,Math.ceil(cy-.5));
@@ -116,9 +124,18 @@ class DeckRaster {
    const col=left+.5-ax;
    let z=za+row*dzY+col*dzX,lum=la+row*dlY+col*dlX;
    let u=ua+row*duY+col*duX,v=va+row*dvY+col*dvX;
+   const floorU=fa+row*dfY+col*dfX,floorV=ga+row*dgY+col*dgX;
    for(let x=left,idx=y*w+left;x<right;x++,idx++,z+=dzX,lum+=dlX,u+=duX,v+=dvX){
     if(z<=depth[idx])continue;
-    depth[idx]=z;const at=idx*4,light=lum/z;
+    depth[idx]=z;const at=idx*4;let light=lum/z;
+    if(floor){
+     const fx=(floorU+(x-left)*dfX)/z-.5,fy=(floorV+(x-left)*dgX)/z-.5,tx=Math.floor(fx),ty=Math.floor(fy);
+     if(tx>=0&&tx+1<floor.w&&ty>=0&&ty+1<floor.h){
+      const i=ty*floor.w+tx,values=floor.pixels,u=fx-tx,v=fy-ty;
+      const lower=values[i]+u*(values[i+1]-values[i]),upper=values[i+floor.w]+u*(values[i+floor.w+1]-values[i+floor.w]);
+      light*=(lower+v*(upper-lower))/255;
+     }
+    }
     if(map&&grain){
      const tu=u/z,tv=v/z,tx=Math.floor((tu-Math.floor(tu))*map.w),ty=Math.floor((tv-Math.floor(tv))*map.h);
      const matLight=light*(.52+map.pixels[(ty*map.w+tx)*4]/255*1.12);

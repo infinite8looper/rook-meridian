@@ -278,11 +278,57 @@ function custodyPressureCheck(seconds){
   const grip=V.add(valve,[.065*Math.cos(turn),.065*Math.sin(turn),0]);
   return {reach,turn,valve,dial,grip,pressure:ease(12.65,15.05)};
 }
+const custodyWheelSockets=[[-.89,-1.08],[-.89,1.08],[.89,-1.08],[.89,1.08]];
 const custodyFormation=[
   {role:'medic',x:0,z:-1.88,offset:0},
   {role:'port watch',x:-1.65,z:.68,offset:.24},
   {role:'guard',x:1.65,z:.98,offset:.46}
 ];
+// Light reaching the floor, sampled in deck metres by both renderers. Cache
+// the parked ship and only repaint the travelling shadows when the cart moves.
+let custodyFloorLight=null;
+function custodyDeckLight(z,walk){
+ const hull=shipMesh(ship().model),w=256,h=384,density=12,x0=-16,z0=-12;
+ if(!custodyFloorLight)custodyFloorLight={w,h,density,x0,z0,base:new Uint8Array(w*h),pixels:new Uint8Array(w*h),revision:0};
+ const map=custodyFloorLight;
+ function shade(pixels,x,z,rx,rz,opacity){
+  const cx=(x-x0)*density-.5,cz=(z-z0)*density-.5,dx=rx*density,dz=rz*density;
+  const left=Math.max(0,Math.ceil(cx-dx)),right=Math.min(w-1,Math.floor(cx+dx));
+  for(let j=Math.max(0,Math.ceil(cz-dz));j<=Math.min(h-1,Math.floor(cz+dz));j++){
+   const row=1-((j-cz)/dz)**2;
+   for(let i=left;i<=right;i++){
+    const weight=row-((i-cx)/dx)**2;if(weight<=0)continue;
+    const at=j*w+i;pixels[at]=Math.round(pixels[at]*(1-opacity*weight*weight));
+   }
+  }
+ }
+ if(map.hull!==hull){
+  map.base.fill(255);map.hull=hull;map.z=NaN;
+  const [px,,pz]=Landmarks.custodyPad;
+  const sections=hullWireSections(hull).map(ring=>{
+   const xs=ring.map(p=>p[0]),zs=ring.map(p=>p[2]);
+   return {left:Math.min(...xs)*2.25,right:Math.max(...xs)*2.25,z:zs.reduce((a,b)=>a+b)/zs.length*2.25};
+  });
+  for(const [i,section] of sections.entries()){
+   const {left,right,z}=section,behind=sections[Math.max(0,i-1)].z,ahead=sections[Math.min(sections.length-1,i+1)].z;
+   shade(map.base,px+(left+right)/2+.48,pz+z+.55,(right-left)/2+1.15,(ahead-behind)/2+1.45,.37);
+  }
+  for(const [x,z] of Landmarks.landingFeet)shade(map.base,px+x,pz+z,.51,.76,.61);
+ }
+ if(Math.abs(map.z-z)<.012)return map;
+ map.z=z;map.pixels.set(map.base);
+ const floor=map.pixels;
+ shade(floor,.24,z+.28,1.62,2.34,.52);
+ for(const [x,dz] of custodyWheelSockets)shade(floor,x,z+dz,.24,.37,.66);
+ for(const actor of custodyFormation){
+  shade(floor,actor.x+.19,z+actor.z+.24,.57,.91,.37);
+  for(const side of [-1,1]){
+   const f=custodyFoot(walk,actor.offset+(side<0?.65:0));
+   shade(floor,actor.x+side*.108,z+actor.z+f.reach+.07,.14+f.lift*.52,.28+f.lift*.32,.64-f.lift*2);
+  }
+ }
+ map.revision++;return map;
+}
 function custodyAttention(role,time,cart,check){
   const fromCart=point=>V.add(cart,point);
   const facing=actor=>fromCart([actor.x,1.58,actor.z]);
@@ -364,7 +410,7 @@ function drawCustodyGear(pos,basis,extension){
 function drawTransferCart(r,pos,basis,scale,travel){
   r.mesh('custody-cart',Landmarks.custodyCart,pos,scale,basis);
   const wheelAxes=V.basis(0,-travel/(.23*scale)).map(v=>mountToWorld(v,[0,0,0],basis,1));
-  for(const x of [-.89,.89])for(const z of [-1.08,1.08]){
+  for(const [x,z] of custodyWheelSockets){
     const hub=mountToWorld([x,.23,z],pos,basis,scale);
     r.mesh('custody-wheel',Landmarks.custodyWheel,hub,scale,wheelAxes);
   }
@@ -381,7 +427,7 @@ function renderCustodyDeck(){
   // The enclosing shell is behind the actors throughout this interior tracking shot.
   // Its mesh origin is near the trolley and cannot order the shell in the Canvas painter.
   const farWall=V.add(eye,V.mul(camera.basis[2],65));
-  r.mesh('custody-bay',Landmarks.custodyBay,[0,0,0],1,V.basis(),5,'#ffffff',null,z,null,farWall);
+  r.mesh('custody-bay',Landmarks.custodyBay,[0,0,0],1,V.basis(),5,'#ffffff',null,custodyDeckLight(z,walk),null,farWall);
   const port=receivingShip(),basis=V.basis(),parked=Landmarks.custodyPad;
   if(port)shutterLeaves(port,{mouth:Landmarks.custodyMouth,basis:[[-1,0,0],[0,1,0],[0,0,-1]],scale:1},(mesh,pos,axes,size)=>r.mesh('custody-shutter',mesh,pos,size,axes,9));
   drawCustodyGear(parked,basis,1);

@@ -3072,6 +3072,41 @@ test('the photographed deck materials stay inside their atlas and leave unpainte
  assert.ok(result.every(Boolean));
 });
 
+test('Slate floor shadows follow the trolley wheels and boots while the parked ship stays put',()=>{
+ const run=game();
+ const report=run(`(()=>{
+   const first=custodyDeckPose(1),last=custodyDeckPose(17);
+   const map=custodyDeckLight(first.z,first.walk),revision=map.revision;
+   const read=(x,z)=>map.pixels[Math.floor((z-map.z0)*map.density)*map.w+Math.floor((x-map.x0)*map.density)];
+   const sample=()=>custodyWheelSockets.map(([x,dz])=>read(x,first.z+dz));
+   const gear=()=>Landmarks.landingFeet.map(([x,z])=>read(x+Landmarks.custodyPad[0],z+Landmarks.custodyPad[2]));
+   const feet=custodyFormation.flatMap(actor=>[-1,1].map(side=>{
+     const foot=custodyFoot(first.walk,actor.offset+(side<0?.65:0));
+     return [actor.x+side*.108,first.z+actor.z+foot.reach+.07];
+   }));
+   const wheels=sample(),boots=feet.map(pos=>read(...pos)),parked=gear();
+   const held=custodyDeckLight(first.z,first.walk).revision===revision;
+   custodyDeckLight(last.z,last.walk);
+   return {wheels,boots,parked,held,after:sample(),feetAfter:feet.map(pos=>read(...pos)),gearAfter:gear(),advanced:map.revision>revision};
+ })()`);
+ assert.ok(report.held&&report.advanced);
+ for(const group of [report.wheels,report.boots,report.parked])assert.ok(group.every(v=>v<170),JSON.stringify(group));
+ for(const group of [report.after,report.feetAfter])assert.ok(group.every(v=>v>245),JSON.stringify(group));
+ assert.deepEqual(report.parked,report.gearAfter);
+});
+
+test('Canvas interpolates the deck light across texels without darkening foreground fittings',()=>{
+ const run=game();const samples=run(`(()=>{
+   const r=Object.create(DeckRaster.prototype);
+   Object.assign(r,{width:8,height:8,sx:4,sy:4,frame:{data:new Uint8ClampedArray(8*8*4)},depth:new Float32Array(64)});
+   const floor={w:2,h:2,pixels:new Uint8Array([0,192,64,128])};
+   const draw=(z,light)=>r.triangle(...[[-1,1],[1,1],[0,-1]].map(([x,y])=>[x*z,y*z,z,0,0,1,1,1]),[1,1,1],0,null,false,light);
+   const pixel=()=>r.frame.data[4*(8*3+4)];
+   draw(3,floor);const deck=pixel();draw(2,null);return [deck,pixel()];
+ })()`);
+ assert.deepEqual(Array.from(samples),[96,255]);
+});
+
 test('intersecting deck panels occlude locally in either draw order and clip at the camera',()=>{
  const run=game();const report=run(`(()=>{
    const r=Object.create(DeckRaster.prototype);

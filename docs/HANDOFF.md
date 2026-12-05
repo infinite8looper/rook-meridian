@@ -1,5 +1,9 @@
 # Rook Meridian handoff
 
+## December 5 · Receiving deck floor
+
+Both renderers sample a shared deck light map. Its contact shadows follow six animated boots, the four wheel sockets, and the landing feet of the actual parked hull. Run the Slate landscape playback command below to inspect all seven angles. On the Apple M2 Max this 17-second shot took 19.11 seconds in Metal WebGL and 17.41 seconds in Canvas, with median frame intervals of 16.7 and 50 ms. These figures are from desktop mobile emulation. Test physical phones separately. Two targeted regressions check that the old wheel and boot positions clear, the ship stays grounded, and floor shading interpolates underneath foreground fittings. The human silhouettes, belt, ship and room still need an art pass.
+
 ## December 5 · Projector damage and emergency stores
 
 The canopy markings and the occluded-contact projector now lose the same curved scan rows on a hit. Reduced-motion mode dims the ink without displacing rows. In a hardware WebGL check, the windshield’s sampled ink dropped from 27,051 to 18,884 on a shield strike. The shell went from 64,900 to 39,622. Both returned to the exact initial readings after the interference cleared. Seven focused projector tests passed.
@@ -10,7 +14,7 @@ The emergency repair command now draws enough canisters for the actual deficit. 
 
 The Foundry launch recipe now samples the rendered cockpit layers through their aperture mask. It checks that the glass has no projected ink during the grid pass, and that the occluded area adds no wire pixels during the label pass. The rest of each movie must contain both. Fresh six-second WebGL and Canvas recordings each delivered 108 frames, with windshield ink in eight sampled label frames and 3D returns in eight sampled wireframe frames. The capture command is in the cockpit projector entry below. The public Pages build for the launch is [run 47528376470](https://github.com/infinite8looper/rook-meridian/actions/runs/47528376470). Its tests passed and it began recapturing the gallery. Verify the deployed revision when the run finishes.
 
-Development checkpoint `95a24b2` includes the power plants, crew and mesh work and the original prices for 144 regular forward guns and 78 sold turrets. The 811 forward-gun and 424 turret market entries all use the base price. The Toledo counter regression checks a declined 69-credit purchase, a successful 70-credit purchase and the actual proceeds from selling the spare. The full combined suite is running for this checkpoint. Regular gun damage and combat pacing still need flight comparisons.
+Development checkpoint `95a24b2` includes the power plants, crew and mesh work and the original prices for 144 regular forward guns and 78 sold turrets. The 811 forward-gun and 424 turret market entries all use the base price. The Toledo counter regression checks a declined 69-credit purchase, a successful 70-credit purchase and the actual proceeds from selling the spare. The combined suite passed 894 of 894 checks. The subsequent emergency-store branch passed 895 of 895. Regular gun damage and combat pacing still need flight comparisons.
 
 ## December 5 · Slate crew motion
 
