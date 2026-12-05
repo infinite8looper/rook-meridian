@@ -80,7 +80,7 @@ test('a hit lights only the rim of the view, blue on the shield and amber on the
 test('enemy shields use the same technology matrix',()=>{const run=game();run(`world=[];let a=makeEnemy([0,0,100]),b=makeEnemy([0,0,200]);a.shield=b.shield=100;a.shieldType='graviton';b.shieldType='positron';hurt(a,10,20,'laser');hurt(b,10,20,'laser');`);assert.equal(run('a.shield'),84);assert.equal(run('b.shield'),76);});
 test('jettisoned cargo can be recovered without duplicating units',()=>{const run=game();run(`world=[];p.cargo.Water=2;let water=U.goods.findIndex(g=>g.name==='Water');jettison(water)`);assert.equal(run('p.cargo.Water'),1);assert.equal(run(`world.filter(e=>e.kind==='salvage').length`),1);run('collect()');assert.equal(run('p.cargo.Water'),2);run(`p.port='Newark Station'`);assert.equal(run('jettison(water)'),false);});
 test('countermeasure hardware affects guidance only inside its coverage',()=>{const run=game();run(`bolts=[];launchBolt(forwardPoint(100),[0,0,0],{who:'enemy',track:1});launchBolt(forwardPoint(800),[0,0,0],{who:'enemy',track:1});useSupply('cm')`);assert.ok(run('bolts[0].decoy'));assert.equal(run('bolts[1].decoy'),undefined);run(`p.ship=4;p.hardware={countermeasure:'escort'};useSupply('cm')`);assert.ok(run('bolts[1].decoy'));assert.equal(run('bolts[0].track'),1);});
-test('hostile docking is denied and broker settlement restores access',()=>{const run=game();run(`let port=world.find(e=>e.kind==='station');let owner=portOwner(port);p.rep[owner]=-60;maneuver('dock',port)`);assert.equal(run('flight.auto'),null);assert.equal(run('dockingAllowed(port)'),false);run(`mode='station';p.credits=10000;reconcileFaction(owner)`);assert.equal(run('p.rep[owner]'),0);assert.equal(run('p.credits'),5800);assert.equal(run('dockingAllowed(port)'),true);assert.equal(run('reconcileFaction(owner)'),false);});
+test('hostile docking is denied and broker settlement restores access',()=>{const run=game();run(`let port=world.find(e=>e.kind==='station');let owner=portOwner(port);p.rep[owner]=-60;maneuver('dock',port)`);assert.equal(run('flight.auto'),null);assert.equal(run('dockingAllowed(port)'),false);run(`mode='station';p.credits=10000;p.port='Manhattan'`);assert.equal(run('reconcileFaction(owner)'),false);run(`p.port='Roppongi Station';reconcileFaction(owner)`);assert.equal(run('p.rep[owner]'),0);assert.equal(run('p.credits'),5800);assert.equal(run('dockingAllowed(port)'),true);assert.equal(run('reconcileFaction(owner)'),false);});
 test('legacy pilots suspend incompatible hardware without losing ownership',()=>{const run=game();run(`delete p.shipyardFittings;mode='station';p.ship=4;p.credits=100000;p.rank=40;p.rep[portOwner(p.port)]=50;fitHardware('shield','positron-10');p.ship=0`);assert.equal(run(`hardwareSpec('shield').id`),'balanced');assert.equal(run(`p.hardwareOwned.shield.includes('positron-10')`),true);run('p.ship=4');assert.equal(run(`hardwareSpec('shield').id`),'positron-10');});
 test('exactly depleted enemy shield does not leak damage into hull',()=>{const run=game();run(`world=[];let e=makeEnemy([0,0,100]);e.shieldType='balanced';e.shield=20;let hp=e.health;hurt(e,40,20,'laser')`);assert.equal(run('e.shield'),0);assert.equal(run('e.health===hp'),true);});
 
@@ -102,7 +102,16 @@ test('Sable Passage fog follows the rotated ice cloud, thins in navigable pocket
  assert.equal(run('deep.sensorRange'),1750);assert.equal(run('depot.sensorRange'),5000);
  assert.ok(run('depot.density<deep.density&&zoneDepth(cloud,nearEdge)>0&&zoneDepth(cloud,nearEdge)<.001&&zoneDepth(cloud,outside)===0&&clear&&!old.axes'));
 });
-test('hazard zones have valid systems and leave initial launch position safe',()=>{const run=game();assert.equal(run(`Object.keys(EnvironmentZones).every(name=>{p.system=name;spawnLocal();return systemByName(name)&&!environmentAt(flight.pos).labels.length&&world.filter(e=>e.kind==='hazard').every(e=>dist(e.pos,flight.pos)>e.trigger)})`),true);});
+test('hazard zones have valid systems and leave initial launch position safe',()=>{
+ const run=game();
+ for(const name of run('Object.keys(EnvironmentZones)')){
+  const launch=run(`p.system=${JSON.stringify(name)};spawnLocal();
+    (()=>{const air=environmentAt(flight.pos);return {system:!!systemByName(p.system),labels:air.labels,
+      safe:!air.radiation&&!air.stellarDamage&&world.filter(e=>e.kind==='hazard').every(e=>dist(e.pos,flight.pos)>e.trigger)}})()`);
+  assert.ok(launch.system&&launch.safe,name);
+  assert.deepEqual(Array.from(launch.labels),name==='Omega-3'?['Lampblack Reach · carbon field']:[],name);
+ }
+});
 test('turret fitting respects hardpoints, class and physical inventory',()=>{const run=game();run(`let ti=U.guns.findIndex(g=>g.turret),high=U.guns.findIndex(g=>g.turret&&g.tier===9);p.gunStock={[ti]:1,[high]:1,0:1};p.gunOwned=[0,ti,high]`);assert.equal(run('refitTurret(ti)'),false);run('p.ship=7');assert.equal(run('refitBank(ti,1)'),false);assert.equal(run('refitTurret(high)'),false);assert.equal(run('refitTurret(ti)'),true);assert.equal(run('refitTurret(ti)'),false);assert.equal(run('mountedGuns().filter(i=>i===ti).length'),1);});
 test('turret mode fires aft without permitting forward guns to shoot through the hull',()=>{const run=game();run(`p.ship=7;let ti=U.guns.findIndex(g=>g.turret&&!g.beam);p.turretMounts=[ti];flight.view='turret';flight.turretYaw=Math.PI;renderer.cam=chaseCam(0);mouse.inside=false;world=[];updatePlayerEquipment(.5);firePrimary();`);assert.equal(run('bolts.length'),1);assert.ok(run('V.dot(V.unit(bolts[0].vel),flight.direction[2])')<-.9);run(`bolts=[];flight.view='chase';p.turretMounts=[];flight.gunTimers=[];firePrimary()`);assert.equal(run('bolts.length'),0);assert.equal(run('weaponArcAllows([0,-1,0],true,0)'),false);assert.equal(run('weaponArcAllows([0,-1,0],true,1)'),true);});
 test('turrets obey cooldown, energy and cruise and keep mouse orbit separate from steering',()=>{const run=game();run(`p.ship=7;p.turretMounts=[U.guns.findIndex(g=>g.turret)];flight.view='turret';flight.turretYaw=Math.PI;renderer.cam=chaseCam(0);world=[];mouse.inside=false;updatePlayerEquipment(.5);firePrimary();let energy=flight.energy;firePrimary()`);assert.equal(run('bolts.length'),1);assert.equal(run('flight.energy===energy'),true);run('flight.gunTimers=[];flight.energy=0;firePrimary()');assert.equal(run('bolts.length'),1);run('flight.energy=100;flight.cruise=true;firePrimary()');assert.equal(run('bolts.length'),1);run('flight.cruise=false;flight.mouseFlight=true;mouse.inside=true;mouse.x=.5;mouse.y=0;let oldYaw=flight.yaw;updateFlight(.1)');assert.equal(run('flight.yaw===oldYaw'),true);assert.ok(run('flight.turretYaw')>Math.PI);});
@@ -1400,7 +1409,7 @@ test('Canvas shades an ice mesh and an ice card with the GPU ice albedo and blue
  r.ctx={beginPath(){},moveTo(){},lineTo(){},closePath(){},fill(){fills.push(this.fillStyle)}};
  // One facet facing the camera with the lamp behind it, and one facing the lamp.
  var facet=normal=>({p:[-1,-1,0,1,-1,0,0,1,0],n:[...normal,...normal,...normal],c:Array(9).fill(.6),e:[0,0,0]});
- var paint=(mode,normal)=>{fills=[];r.drawCanvasMesh({obj:{m:facet(normal)},pos:[0,0,5],scale:[1,1,1],basis:V.basis(),mode});return fills[0].match(/\\d+/g).map(Number)};
+ var paint=(mode,normal)=>{fills=[];r.drawCanvasMesh({obj:{m:facet(normal)},pos:[0,0,5],scale:[1,1,1],basis:V.basis(),mode});if(fills[0][0]==='#')return rgb(fills[0]).map(channel=>Math.round(channel*255));return fills[0].match(/\\d+/g).map(Number)};
  var lamp=[-.52,.69,-.49],toward=V.unit([lamp[0],lamp[1],lamp[2]]),away=[0,0,-1];
  var rockDark=paint(3,[.52,-.69,-.49]),iceDark=paint(10,[.52,-.69,-.49]),rockLit=paint(3,toward),iceLit=paint(10,toward);`);
  const [rockDark,iceDark,rockLit,iceLit]=['rockDark','iceDark','rockLit','iceLit'].map(name=>JSON.parse(run(`JSON.stringify(${name})`)));
@@ -10635,7 +10644,7 @@ const nativeWreckSpecs={
  'Magellan':{offset:[0,0,0],base:'Freeport 4',ship:'Humpback',ports:[],needs:'wayfarerSurvey',anchor:['Freeport 4',6366,0,3462],
   fields:[['Lantern ice field · ice']],
   wrecks:[[-25659,3000,38036,0,0,0]],hulls:['Transport'],loot:{0:[['Gate/Lane Parts',13]]},guns:{}},
- 'Cortez':{offset:[-3092,50,-23138],base:'Montezuma Base',ship:'Humpback',ports:[],anchor:['Montezuma Base',2918,0,23758],
+ 'Cortez':{fields:[['Longnight Bank · ice field']],offset:[-3092,50,-23138],base:'Montezuma Base',ship:'Humpback',ports:[],anchor:['Montezuma Base',2918,0,23758],
   wrecks:[[-27337,-2000,9704,10,0,20]],hulls:['Armored Transport'],
   loot:{0:[['Starbeam Turret',6],['Gold',10]]},guns:{'Starbeam Turret':[1,.12,true]}}
 };
@@ -10806,6 +10815,7 @@ test('the Wayfarer transport keeps its chart fix three kilometres over the plane
 
 test('the Solstice armoured transport keeps its chart fix from Juniper Anchor with six turrets and ten bars of gold',()=>{
  const run=nativeWreckChecks('Cortez',1,1);assert.ok(run('anchored'));
+ assert.equal(run('environmentAt(hulls[0].pos).radiation'),0);
  fixedWreckGates('Cortez',1);
 });
 
