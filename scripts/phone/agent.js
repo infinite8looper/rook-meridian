@@ -114,7 +114,20 @@
    for(const type of types)addEventListener(type,swallow,{capture:true,passive:false});
   });
  }
- window.__phone={client,events,synthTouches,calibrate,
+ /* Load milestones: ?phone-marks={"name":"expression"} records performance.now()
+    the first time each expression is true (polled every frame and every 8 ms),
+    so cold-load timing needs no change to the game. */
+ const marks={},spec=(()=>{try{return JSON.parse(new URLSearchParams(location.search).get('phone-marks')||'{}')}catch{return {}}})();
+ const names=Object.keys(spec);
+ if(names.length){
+  const check=()=>{
+   for(const name of names)if(!(name in marks)){try{if((0,eval)(spec[name]))marks[name]=Math.round(performance.now()*10)/10}catch{}}
+   return names.every(name=>name in marks);
+  };
+  const timer=setInterval(()=>{if(check())clearInterval(timer)},8);
+  const frame=()=>{if(!check())requestAnimationFrame(frame)};requestAnimationFrame(frame);
+ }
+ window.__phone={client,events,synthTouches,calibrate,marks,
   watch(expression){watch=expression||null;return true},
   mark(){return events.length},
   since(mark){return events.slice(mark||0)},

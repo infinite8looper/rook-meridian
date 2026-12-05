@@ -6151,6 +6151,18 @@ test('motion access denial leaves touch steering available',async()=>{
  assert.equal(run('motionHelm.mode'),'off');assert.equal(run('tiltActive()'),false);
 });
 
+test('the home screen offers fullscreen only where the browser has it and names touch input on a touch screen',()=>{
+ const run=game();
+ run("showHome()");
+ assert.ok(!run("ui.innerHTML").includes('data-action="full"'),'no fullscreen control without a fullscreen API (iPhone Safari)');
+ assert.ok(run("ui.innerHTML").includes('MOUSE + KEYBOARD'));
+ run("openPage('options')");assert.ok(!run("ui.innerHTML").includes('data-action="full"'));
+ run("document.documentElement.webkitRequestFullscreen=()=>{};globalThis.matchMedia=query=>({matches:query==='(pointer:coarse)'});showHome()");
+ assert.ok(run("ui.innerHTML").includes('data-action="full"'));
+ assert.ok(run("ui.innerHTML").includes('>TOUCH '));assert.ok(!run("ui.innerHTML").includes('MOUSE + KEYBOARD'));
+ run("openPage('options')");assert.ok(run("ui.innerHTML").includes('data-action="full"'));
+});
+
 test('a windshield tap waits for the fitted gun to slew and fires once at the tapped bearing',()=>{
  const run=game();run(`world=[];flight.pos=[0,0,0];flight.direction=V.basis();flight.throttle=0;
   mouse.x=-.4;mouse.y=0;touchShot={x:.25,y:-.12,expires:simTime+.55};
