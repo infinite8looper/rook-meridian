@@ -4,7 +4,7 @@ const dir=process.argv[2];
 const src=fs.readFileSync('tests/game.test.mjs','utf8');
 const head=src.slice(src.indexOf('// Parse the shipped'),src.indexOf('const finite='));
 const game=new Function('fs','vm',head+';return game')(fs,vm);const run=game();
-const g=JSON.parse(run(`JSON.stringify(Object.fromEntries(U.systems.map(s=>[s.name,{links:[...new Set(s.links)],shown:DisplayNames.text(s.name),surveyed:(frontierSurveys[s.name]||[]).length}])))`));
+const g=JSON.parse(run(`JSON.stringify(Object.fromEntries(U.systems.map(s=>[s.name,{links:[...new Set(s.links)],shown:DisplayNames.text(s.name),surveyed:(frontierSurveys[s.name]||[]).length,flown:(()=>{p=newPilot('free');p.system=s.name;p.port=s.base;spawnLocal();return world.filter(e=>e.kind==='wreck').length})()}])))`));
 const retail={};
 for(const file of fs.readdirSync(dir)){
  if(!/^(Li|Br|Ku|Rh|Iw|Bw|Ew|Hi)\d\d\.ini$/.test(file))continue;
@@ -34,7 +34,8 @@ for(let changed=true;changed;){
 const bad=Object.entries(map).filter(([nick,name])=>{const a=retail[nick].links.map(n=>map[n]).filter(Boolean).sort().join(),b=g[name].links.filter(n=>Object.values(map).includes(n)).sort().join();return a!==b});
 console.log('mapped',Object.keys(map).length,'of',Object.keys(retail).length,'inconsistent',bad.map(b=>b.join('=')).join(' ')||'none');
 console.log('unmapped retail',Object.keys(retail).filter(n=>!map[n]).join(' '),'| unmapped game',Object.keys(g).filter(n=>!Object.values(map).includes(n)).join(', '));
-const rows=Object.entries(map).sort().map(([nick,name])=>[nick,name,g[name].shown,retail[nick].wrecks,g[name].surveyed,retail[nick].fields]);
+// Columns: retail chart, game system, shown name, retail wrecks, tabled survey rows, wrecks in flight for a new free pilot, lootable fields.
+const rows=Object.entries(map).sort().map(([nick,name])=>[nick,name,g[name].shown,retail[nick].wrecks,g[name].surveyed,g[name].flown,retail[nick].fields]);
 fs.writeFileSync(dir+'/../wreck-table.json',JSON.stringify(rows));
 for(const r of rows)console.log(r.join(' | '));
-console.log('totals',rows.reduce((s,r)=>s+r[3],0),rows.reduce((s,r)=>s+r[4],0));
+console.log('totals',rows.reduce((s,r)=>s+r[3],0),rows.reduce((s,r)=>s+r[4],0),rows.reduce((s,r)=>s+r[5],0));
