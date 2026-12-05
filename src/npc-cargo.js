@@ -74,7 +74,7 @@ function scanReportBody(e){
  for(const m of report.weapons||[{label:'Weapon',name:report.weapon,tier:report.weaponClass}]){
   const details=[m.name];
   if(m.tier)details.push('class '+m.tier);
-  if(m.rate)details.push(m.rate+'/s',m.range+' m');
+  if(m.rate)details.push(Number(m.rate.toFixed(2))+'/s',Math.round(m.range)+' m');
   if(m.condition!=null)details.push(m.condition===0?'DESTROYED':m.condition+'% integrity');
   const track=m.key!=null&&m.condition!==0&&hasTargetableFittings(e);
   rows.push([m.label,details.join(' · '),track?m.key:null]);

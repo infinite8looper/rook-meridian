@@ -6838,9 +6838,9 @@ test('NPC mixed hardpoints keep independent refire rates at 30, 60 and 144 Hz',(
 
 test('a raider opens fire with its long-range secondary barrel and acquires its primary inside range',()=>{
  const run=game();run(`world=[];bolts=[];const e=makeEnemy([0,0,0]),axis=[0,0,1];
-  const short=U.guns.findIndex(g=>g.name==='Parting Saw');localProfile.gunCatalog=[0];
-  Object.assign(e,{model:0,yaw:0,pitch:0,fire:0,gunIndex:short,gunSlots:2,turretSlots:0});
-  Math.random=()=>.8;flight.pos=[0,0,700];fireCombatSalvo(e,flight.pos,null,.025);
+  const short=U.guns.findIndex(g=>g.name==='Parting Saw'),long=U.guns.findIndex(g=>g.registry==='Masterthief 1');
+  Object.assign(e,{model:0,yaw:0,pitch:0,fire:0,gunIndex:short,gunLoadout:[short,long],gunSlots:2,turretSlots:0});
+  Math.random=()=>.8;flight.pos=[0,0,(U.guns[short].range+U.guns[long].range)/2];fireCombatSalvo(e,flight.pos,null,.025);
   const longOnly=bolts.length===1&&bolts[0].mount==='1'&&!e.mountFired['0'];
   flight.pos=[0,0,500];advanceNpcWeapons(e,.025);fireCombatSalvo(e,flight.pos,null,.025);`);
  assert.equal(run("longOnly&&e.mountFired['0']===simTime&&e.weaponBank.ready['1']>e.weaponBank.time"),true);
