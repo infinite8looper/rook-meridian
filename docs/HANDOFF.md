@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 5 · Slate crew motion
+
+The port escort initiates a glance across the trolley. The other guard answers and nods. The medic watches the valve, reads the dial and looks up as the guard turns back. Torso rotation leads into the turn. The pelvis travels toward the supporting foot and each two-link leg stays attached to its planted boot. Tests sample the actual rendered head axes, ankle endpoints and contact between hand and moving valve. They also replay a saved scene time. Surface detail on the belt, ship and bay and a physical handset review are still open.
+
+Run `node scripts/phone/survey.mjs --driver scripts/phone/chrome-emulation.mjs --only slate-deck-playback --orientation landscape --hardware --output /tmp/rook-slate-metal` and repeat with `--canvas` in place of `--hardware`. The 17-second walk took 17.24 seconds in Metal WebGL on Apple M2 Max and 17.29 in Canvas. Median frame intervals were 16.7 and 33.4 ms. The default SwiftShader CPU implementation fell behind, reaching only 13.27 seconds of scene time in 85.47 seconds. The survey now records the actual renderer and flags an unfinished timed run even if the separate screenshot pass succeeds. These measurements emulate the viewport on a Mac.
+
+Pages revision `57a41dd` passed 890/890 tests locally. Its [Pages build](https://github.com/infinite8looper/rook-meridian/actions/runs/47528376470) includes the staged projector and orbital climb fix. After it deploys, run `node scripts/verify-pages.mjs 57a41ddfd55cb683958d8a003de7d763567a932f`. The subsequent mesh, power and Slate revisions are development checkpoints.
+
 ## December 5 · Canvas silhouettes, the rescue pod and Quill’s dish
 
 The review found three older tasks already repaired in Claude’s geometry. The Veil pump rotor and Bellwether ore skip each returned zero lost first surfaces in 26 views, and the original research-lab normals now agree with the rock facets. The laboratory entrance remains open by design. The next unresolved cases appear in `npm run audit:meshes`. Inspect assembled actors and live mission views before treating an open collar or neck as a hole.

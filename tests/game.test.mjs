@@ -2976,6 +2976,32 @@ test('bay three lines up with the parked ship and the transfer crew plant their 
  assert.ok(motion.footSlip<1e-7&&motion.minGround>=0&&motion.endpointLift<1e-7&&motion.gripError<1e-7,JSON.stringify(motion));
 });
 
+test('Slate escorts exchange a glance and the medic looks at the instrument while each planted boot meets its shin',()=>{
+ const run=game();const sample=run(`(()=>{
+   const at=time=>{
+     let parts={},footError=0,lastShin;
+     renderer.mesh=(key,make,pos,scale,basis)=>{
+       parts[key]={pos,basis};
+       if(key.startsWith('custody-shin'))lastShin=mountToWorld([0,-.405,0],pos,basis,1);
+       if(key.startsWith('custody-boot'))footError=Math.max(footError,dist(lastShin,pos));
+     };
+     cinema={deckAge:time};renderCustodyDeck();
+     const head=role=>parts['custody-head-'+role],bearing=role=>head(role).basis[2][0];
+     const medic=head('medic'),eye=mountToWorld([0,.11,.07],medic.pos,medic.basis,1);
+     return {port:bearing('port watch'),guard:bearing('guard'),chest:parts['custody-uniform-port watch'].basis[2][0],
+       dial:V.dot(medic.basis[2],V.unit(V.sub(parts['custody-dial'].pos,eye))),footError};
+   };
+   const early=at(4.7),reply=at(5.9),late=at(14.4),repeat=at(5.9);
+   return {early,reply,late,repeat,error:Math.max(...Array.from({length:25},(_,i)=>at(i*.65).footError))};
+ })()`);
+ assert.ok(sample.early.port>.85&&Math.abs(sample.early.guard)<.15,JSON.stringify(sample));
+ assert.ok(sample.reply.guard<-.85&&sample.reply.port>.85);
+ assert.ok(sample.reply.chest>.15&&sample.reply.chest<.5);
+ assert.ok(sample.late.dial>.985,JSON.stringify(sample.late));
+ assert.ok(sample.error<1e-6,JSON.stringify(sample));
+ assert.deepEqual(sample.reply,sample.repeat);
+});
+
 test('the receiving medic keeps a hand on the turning pressure wheel and the dial follows the valve',()=>{
  const run=game();const sample=run(`(()=>{
    cinema={deckAge:0}; let parts={},maxGripError=0,angles=[];
@@ -6820,7 +6846,7 @@ test('individual hardpoint triggers fire a standby gun without changing its bank
  const run=game();run(`p.ship=7;p.mounts=[0,0];p.turretMounts=[];world=[];bolts=[];
  setWeaponBank(false);aimAt=(frame,spec,anchor)=>({hit:V.add(anchor,V.mul(flight.direction[2],500))});
  const energy=flight.energy;keyFlight('Numpad2',{});keyFlight('Numpad2',{});firePrimary();
- const shot=bolts.length===1&&flight.mountFired['1']===simTime&&!('0' in flight.mountFired)&&flight.energy===energy-U.guns[0].energy;
+ const shot=bolts.length===1&&flight.mountFired['1']===simTime&&!('0' in flight.mountFired)&&flight.energy===energy-100*U.guns[0].powerUsage/ShieldMarkets.reactor(ship());
  simTime+=2;keys.add('Backquote');keyFlight('Digit1',{});const second=bolts.length===2;
  keys.clear();transit={};simTime+=2;keyFlight('Numpad1',{});transit=null;
  keyFlight('Digit1',{});`);
