@@ -234,14 +234,22 @@ try{
      click('hearth:window');
      if(!p.recruitment.watchingWard)throw Error('Ward window unavailable from booth');
      click('hearth:window');click('hearth:skip');click('hearth:lonner');click('dock:outfit');
-     const room=new Image();room.src=Art.url('art/hearth-handover.webp');await room.decode();
+     const views=new Set(),roomLine=motorPoolVisit.line;
+     for(const view of ['airframe','gun','tag','bench']){
+       click('hearth:view-'+view);
+       if(p.recruitment.bayView!==view||motorPoolVisit.line!==roomLine)throw Error('Lost handover during '+view);
+       if(view!=='bench'&&!ui.querySelector('.hearth-inspection-readout').getClientRects().length)throw Error('Missing inspection readout');
+       const glError=renderer.gl?.getError();
+       if(glError)throw Error('Motor pool '+view+' WebGL error '+glError);
+       views.add(renderer.cam.eye.join(','));
+     }
      click('hearth:skip');click('hearth:next');click('hearth:accept');
      const docked=mode==='station'&&p.port==='Manhattan'&&!p.recruitment;
      click('launch');finishApproach();
-     return {docked,mission:step().kind,mode,choice:p.hearthConcern,width:room.naturalWidth,duration:pcm.duration};
+     return {docked,mission:step().kind,mode,choice:p.hearthConcern,views:views.size,duration:pcm.duration};
    }finally{readStore=read;save=write}
  })()`);
- assert.ok(handover.docked&&handover.width>1200&&handover.duration>1);
+ assert.ok(handover.docked&&handover.views===4&&handover.duration>1);
  assert.equal(handover.mode,'flight');assert.equal(handover.mission,'meet');assert.equal(handover.choice,'lonner');
  // A real hit test catches regressions in the warped glass and its touch capture.
  await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});

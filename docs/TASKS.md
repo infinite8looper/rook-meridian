@@ -4,6 +4,18 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Human motion and scene detail
 
+For each location compare the illustrated establishing shot, an eye-level view from the player’s position and a close interaction. Record what gives the space its scale, which objects have a modeled profile when seen from the side, what the occupants actually do and where they touch their surroundings. Capture each angle from gameplay. Repeat the movement at normal speed with both renderers.
+
+| Location and art reference | Next comparison in the real game |
+| --- | --- |
+| Hearth equipment bay · `hearth-handover.webp` | Inspect both ends of the loaner, the fitted gun, the removed drive, Kade’s fingers and the key, the mechanic’s wheels and floor shadows. Check at phone size. |
+| Hearth medical arrivals · `hearth-kez-arrival.webp` | Follow the gurney past the exterior and into the ward. Check the blankets against the patient, the scanner against Rook’s wrist and the occupants visible beyond the door. |
+| Slate · `slate-receiving-deck.webp` | Walk alongside the stretcher, follow the guard’s sightline and inspect the valve, drive housings and trolley at arm’s length. Jeremy’s final sign-off remains open. |
+| Krell refuge · `krell-hangar.webp`, `krell-chart-room.webp` | Follow the route from the berth into the chart room. Construct the intervening fittings, a stocked station and working crew where the scene still uses an illustration. |
+| Beckford · `beckford-lab.webp` | Stage Van Esch holding Kez’s stone against the lamp. Check the curl of each finger, the internal grain, the saved ticket or ladder recollection, the forty cups and the radio alarm before departure via the lower docking collar. |
+| Cedar · `cedar-receiving-corridor.webp` | Inspect full-length figures standing and walking through the receiving lock. Check shin length, deck contact, layered fittings and the view through the lift. |
+| Remaining campaign and repeatable port rooms | Use the story camera and art registrations to enumerate every location, including later returns and post-campaign ports. Keep each outstanding location open until its wide shot and interaction have been compared. |
+
 - [ ] Compare the Hearth bar with `hearth-bar.webp` and `hearth-last-booth.webp` from the seated, counter and doorway views. Inspect the mugs, wear on the equipment, contact shadows, window frames, practical lamps and neighboring tables at actual play distance. Review Rook and Kade in motion before final sign-off.
 
 - [ ] Obtain Jeremy’s final sign-off on the receiving walk and valve check. Review the medic and both escorts from launch of the shot to release and save fresh WebGL and Canvas footage.

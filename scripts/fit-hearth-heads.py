@@ -198,15 +198,17 @@ def bake(raw, uv, faces, charts):
     valid=chart!=""
     x,y,z=position[valid].T
     names=chart[valid]
-    portrait=np.array(Image.open("assets/art/hearth-bar-cast.webp").convert("RGB"))
-    mid=portrait.shape[0]//2
     nearest=distance_transform_edt(~valid,return_distances=False,return_indices=True)
     # Photographic landmarks in each camera: chin, lip line, nose tip, pupils,
     # brow and crown. Screen-left is anatomical right in the frontal portrait.
     heights=[6.20,6.535,6.909,7.284,7.46,8.4967]
-    for i,(role,front_marks,profile_marks) in enumerate([
-        ("kade",[.701,.603,.523,.405,.347,.027],[.689,.585,.501,.383,.328,.024]),
-        ("bartender",[.698,.560,.487,.362,.308,.025],[.700,.568,.490,.368,.313,.025])]):
+    for source,i,role,front_marks,profile_marks in [
+        ("hearth-bar-cast",0,"kade",[.701,.603,.523,.405,.347,.027],[.689,.585,.501,.383,.328,.024]),
+        ("hearth-bar-cast",1,"bartender",[.698,.560,.487,.362,.308,.025],[.700,.568,.490,.368,.313,.025]),
+        ("arrival-faces",0,"rook",[.688,.543,.471,.345,.294,.024],[.678,.550,.467,.344,.300,.027]),
+        ("arrival-faces",1,"doctor",[.687,.545,.465,.346,.296,.031],[.682,.549,.472,.348,.300,.025])]:
+        portrait=np.array(Image.open("assets/art/"+source+".webp").convert("RGB"))
+        mid=portrait.shape[0]//2
         front=portrait[:mid,i*mid:(i+1)*mid]
         profile=portrait[mid:,i*mid:(i+1)*mid]
         def sample(tile,u,v):
@@ -243,8 +245,12 @@ def bake(raw, uv, faces, charts):
         img=np.zeros((size,size,3),dtype=np.uint8)
         img[valid]=np.clip(np.rint(rgb),0,255)
         img=img[nearest[0],nearest[1]]
-        hair=Image.fromarray(front).crop((int(mid*.31),int(mid*.09),int(mid*.59),int(mid*.20)))
-        img[936:1012,840:1014]=np.array(hair.resize((174,76),Image.Resampling.LANCZOS))
+        # Take fibres wholly above the forehead. Suppress the portrait's baked
+        # highlights here because separate moving locks receive light in-game.
+        hair=Image.fromarray(front).crop((int(mid*.36),int(mid*.087),int(mid*.53),int(mid*.143)))
+        fibre=np.array(hair.resize((174,76),Image.Resampling.LANCZOS)).astype(float)
+        middle=np.median(fibre,axis=(0,1))
+        img[936:1012,840:1014]=np.clip(middle+.58*(fibre-middle),0,255).astype(np.uint8)
         Image.fromarray(img).save("assets/art/"+role+"-skin.webp",quality=93,method=6)
 
 

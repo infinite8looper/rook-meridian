@@ -2955,6 +2955,42 @@ test('the bartender and seated patrons rest their open hands on the cloth and ta
  assert.ok(Math.abs(check.cloth)>.05&&Math.abs(check.drag-check.cloth)<1e-5,JSON.stringify(check));
 });
 
+test('motor pool inspections follow the fitted weapon and preserve the moving handover on reload',()=>{
+ const run=game();
+ run(`p=newPilot('classic');spawnLocal();beginHearthRecruitment();
+   hearthAction('skip');hearthAction('lonner');stationPage('outfit');hearthAction('skip');
+   renderMotorPool(1.85);let speaks=0;AudioDeck.speak=()=>speaks++;
+   hearthAction('view-gun');`);
+ const view=run(`(()=>{
+   const room=motorPoolParty(p.recruitment,motorPoolVisit),gun=weaponMounts()[0];
+   const socket=playerMountPose(+gun.key,false,U.guns[gun.index],room);
+   return {aim:V.dot(renderer.cam.basis[2],V.unit(V.sub(socket.center,renderer.cam.eye))),speaks,
+     view:p.recruitment.bayView,age:motorPoolVisit.age,position:room.tag};
+ })()`);
+ assert.ok(view.aim>.999999&&view.speaks===0&&view.view==='gun',JSON.stringify(view));
+ run(`hearthAction('view-tag');let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic')`);
+ assert.equal(run('p.recruitment.bayView'),'tag');
+ assert.equal(run('motorPoolVisit.age'),view.age);
+ assert.deepEqual(run('motorPoolParty(p.recruitment,motorPoolVisit).tag'),view.position);
+ const check=run(`(()=>{
+   const record=p.recruitment,moment=motorPoolVisit,track=[];
+   for(const time of [1.18,1.83,2.48,3.55,11.4]){
+     const room=motorPoolParty(record,{...moment,age:time,clock:time});
+     const actor=room.cast.find(a=>a.role==='fitter'),hands={};
+     renderer.mesh=(key,m,pos,scale,basis)=>{hands[key]={pos,basis}};
+     arrivalActor(actor,time);
+     const error=Math.max(...[-1,1].map(side=>{
+       const arm=hands['arrival forearm fitter'+side];
+       return dist(actor.grips(side),mountToWorld([0,-.295,0],arm.pos,arm.basis,1));
+     }));
+     track.push({tag:room.tag[2],cart:room.battery[0],error});
+   }
+   return track;
+ })()`);
+ assert.ok(check.every(f=>f.error<1e-6),JSON.stringify(check));
+ assert.ok(check[0].tag-check[2].tag>.36&&check[0].cart-check[4].cart>5.8);
+});
+
 test('both Hearth recruitment conversations survive reload and lead to a docked ship handover',()=>{
  for(const concern of ['lonner','ship']){
   const run=game();

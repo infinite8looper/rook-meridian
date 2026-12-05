@@ -179,6 +179,7 @@
       const rim=Array.from({length:canopy?steps+1:steps},(_,k)=>vertex(rings[end],k*arc/steps));
       cap(m,rim,'gun',0,inside);
     }
+    vertex.section=sample;
     return vertex;
   }
   function cockpit(m,x,y,z,scale,glazing='glass',closeFloor=false) {
@@ -314,11 +315,18 @@
     }
     const pairDist=family==='star'?.70:family==='border'?.51:family==='rhein'?.74:.54;
     const back=-1.72-level*.06, radius=.203+level*.035+(family==='rhein'?.05:0);
+    if(family==='star'){
+      // The launcher bolt rows sit on the inboard faces of the drive beams.
+      // The removable outer cowlings carry no weapons load.
+      const boltX=pairDist+level*.04-radius*.50;
+      m.launcherPads={port:[-boltX,.236],starboard:[boltX,.236]};
+    }
     for(const s of [-1,1]) {
       const podX=s*(pairDist+level*.04);
       const [outer,gunPos]=wing(m,s,span+level*.12,tip+level*.06,slope,level,hull,accent,level*.055);
       const cowling=[[back,radius*.93,radius*.87,.035],[back+.30,radius*1.16,radius*1.02,.035],[-.51,radius*1.32,radius*1.12,.036],[.05,radius*1.14,radius*.94,.04],[.52+level*.10,radius*.57,radius*.59,.04],[.77+level*.08,radius*.23,radius*.25,.035]];
       const skin=curvedShell(m,podX,cowling,false,(station,k,n)=>k>n*.53?mix(hull,'gun',.55):k===0||k===n/2?mix(hull,'steel',.48):station===0?mix(hull,'gun',.32):hull);
+      if(family==='star')civilianDrivePanels(m,podX,s,cowling,skin,hull);
       const aftSeat=skin(cowling[1],s>0?0:Math.PI);
       maneuverNozzle(m,aftSeat,s,false,mix(hull,'steel',.34));
       const bowZ=1.36,bowWidth=family==='hunter'&&level===2?.87+.05*(bowZ-1.23)/.35:width*(.70-.30*(bowZ-1.07)/.58);
@@ -363,6 +371,41 @@
       fin(m,[[0,height,-.24],[0,.85+level*.11,-.85],[0,.68+level*.09,-1.62],[0,height,-1.44]],.085,hull,accent);
     if(level===2||family==='order')engine(m,0,-.065,-1.83,.185,hull,'amber');
     return m;
+  }
+  function civilianDrivePanels(m,x,side,rings,skin,hull){
+    m.surfaceAtlas='art/hearth-motor-pool-metals.webp';
+    // Form each removable cover around the actual drive casing. A reveal,
+    // a rolled flange and two captive latches remain visible at bay distance.
+    for(const section of [1,2,3]){
+      const a=rings[section],b=rings[section+1],row=t=>skin.section(section,t);
+      const angle=t=>side>0?t:Math.PI-t;
+      const at=(t,az,lift)=>add(skin(row(t),angle(az)),[side*lift*Math.cos(az),lift*Math.sin(az),0]);
+      for(const [index,az] of [-.67,.12,.91].entries()){
+        const low=.052,high=.93,span=.72,center=[x,(a[3]+b[3])*.5,(a[0]+b[0])*.5];
+        for(let k=0;k<6;k++){
+          const start=az+span*k/6,end=az+span*(k+1)/6,first=m.p.length;
+          for(const [u,v] of [[low,.48],[.48,high]])
+            quad(m,at(u,start,.012),at(v,start,.012),at(v,end,.012),at(u,end,.012),hull,0,center);
+          mapSurfaceTriangles(m,first,m.p.length,(px,y,z)=>{
+            const t=(z-a[0])/(b[0]-a[0]),r=row(t);
+            const arc=Math.atan2((y-r[3])/(r[2]+.012),side*(px-x)/(r[1]+.012));
+            return atlasQuarter(index===1?0:3,.16+.68*t,.13+.74*(arc-az)/span);
+          });
+          for(const t of [low,high]){
+            const inside=at(t===low?.13:.85,(start+end)*.5,.008);
+            quad(m,at(t,start,.001),at(t,end,.001),at(t,end,.012),at(t,start,.012),'gun',0,inside);
+          }
+        }
+        for(const edge of [az,az+span]){
+          for(const [u,v] of [[low,.48],[.48,high]])
+            quad(m,at(u,edge,.001),at(v,edge,.001),at(v,edge,.012),at(u,edge,.012),'gun',0,at(.5,az+span/2,.008));
+        }
+        for(const t of [.14,.84]){
+          const bolt=az+.55;
+          tube(m,at(t,bolt,.012),at(t,bolt,.022),.012,.010,'steel',8);
+        }
+      }
+    }
   }
   function mainspring(stripe='#54b8be') {
     const m=mesh(),ivory='#d6c9a3';

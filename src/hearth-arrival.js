@@ -103,7 +103,7 @@ function arrivalActor(actor,t){
  const skin='art/deck-heads.webp',civil=role==='rook'||role==='doctor',tailored=civil||role==='kez'||family||pub;
  const clothes=pub?'art/hearth-bar-workwear.webp':role==='kez'||family?'art/arrival-travelwear.webp':civil?'art/arrival-workwear.webp':'art/deck-uniforms.webp';
  const portrait=pub?'art/hearth-bar-cast.webp':family?'art/arrival-family.webp':civil?'art/arrival-faces.webp':role==='kez'?'art/arrival-survivors.webp':skin;
- const headTexture=pub?'art/'+role+'-skin.webp':family?'art/family-head-wrap.webp':civil?'art/arrival-head-wrap.webp':role==='kez'?'art/survivor-head-wrap.webp':portrait;
+ const headTexture=pub||civil?'art/'+role+'-skin.webp':family?'art/family-head-wrap.webp':role==='kez'?'art/survivor-head-wrap.webp':portrait;
  const clinical=role==='doctor'||role==='porter'||role==='orderly',medicalMesh=role==='rook'||!civil&&clinical;
  const color=role==='kez'?'#a8a77d':role==='porter'?'#b1c4bc':role==='orderly'?'#c8bcaa':'#ffffff';
  r.mesh('arrival uniform '+role,()=>tailored?Landmarks.hearthCoat(role):Landmarks.deckUniform(medicalMesh?'medic':'guard'),world(origin),scale,worldAxes(body),24,color,clothes);
@@ -212,7 +212,10 @@ function renderHearthArrival(t,bar=null){
  camera.workLamps=bar?.lamps||[[-1.85,3.30,3.6,.68],[1.50,3.8,6.6,.52]];
  r.fog=null;r.spaceDust=null;r.begin(camera,'art/horizon-capital.webp','#a5aeae',prefs.quality,null,{pos:[6000,10500,-4800],directional:true});
  r.mesh('Hearth eastern apron',Landmarks.hearthArrivalHall,[0,0,0],1,up,5,'#ffffff',null,hearthApronLight(t,cart,actors));
- r.mesh('Hearth arrivals bar',Landmarks.hearthBarRoom,hearthBarOrigin,1,up,26,'#ffffff',null,bar&&hearthBarFurnitureLight(bar));
+ r.mesh('Hearth arrivals bar',Landmarks.hearthBarRoom,hearthBarOrigin,1,up,26,'#ffffff',null,bar&&!bar.motorPool&&hearthBarFurnitureLight(bar));
+ r.mesh('Hearth motor pool',Landmarks.hearthMotorPool,motorPoolOrigin,1,up,17);
+ r.mesh('Hearth motor pool deck',()=>Landmarks.hearthMotorPool().floor,motorPoolOrigin,1,up,5,'#ffffff',null,motorPoolFloorLight(bar?.motorPool?bar:null));
+ r.mesh('Hearth loaner bench',()=>Landmarks.hearthMotorPool().bench,motorPoolOrigin,1,up,17);
  const reader=t<84.7?'waiting':t<86.4?'reading':'signed';
  r.mesh('Hearth reader '+reader,()=>Landmarks.admissionReader(reader),[0,0,0],1,up,24);
  if(reader==='reading')r.glow([-2.56,1.088,4.87+.059*Math.sin((t-84.7)*8)],'#efc581',.021);
@@ -237,9 +240,18 @@ function renderHearthArrival(t,bar=null){
  // The supine patient faces the canopy, with the raised pillow under his occiput.
  r.mesh('arrival head patient',()=>Landmarks.deckHead('patient'),[0,1.008,z-.666],1,V.basis(0,Math.PI/2),24,'#ffffff','art/survivor-head-wrap.webp');
  for(const actor of actors)arrivalActor(actor,t);
- if(bar){
-   r.mesh('Hearth counter cloth',Landmarks.hearthBarTowel,[bar.rag[0],1.081,bar.rag[2]],1,up,11,'#ffffff','art/deck-twill.webp');
-   for(const actor of bar.cast)arrivalActor(actor,bar.age);
+ if(bar?.motorPool)drawMotorPool(bar);
+ else{
+   // The parked ship can be seen from the apron through both workshop doors.
+   const towardBay=V.sub([85.36,2,-.78],camera.eye);
+   if(camera.eye[0]<79.45&&V.dot(camera.basis[2],towardBay)>0){
+     const entry=V.add(camera.eye,V.mul(towardBay,(79.45-camera.eye[0])/towardBay[0]));
+     if(Math.abs(entry[2])<9.2&&entry[1]<8)drawParkedLoaner(parkedLoaner());
+   }
+   if(bar){
+     r.mesh('Hearth counter cloth',Landmarks.hearthBarTowel,[bar.rag[0],1.081,bar.rag[2]],1,up,11,'#ffffff','art/deck-twill.webp');
+     for(const actor of bar.cast)arrivalActor(actor,bar.age);
+   }
  }
  r.finish(true);
 }
@@ -282,7 +294,7 @@ function beginHearthArrival(){
  if(t===hearthArrivalEnd){finish();return}
  const index=hearthArrivalFrames.findLastIndex(f=>f.at<=t);
  p.port='Manhattan';p.hearthArrival={at:t};
- for(const art of ['arrival-head-wrap','family-head-wrap','survivor-head-wrap','arrival-faces','arrival-survivors','arrival-family','arrival-workwear','arrival-travelwear','hearth-apron-materials','horizon-capital','deck-heads','deck-uniforms','deck-workwear','deck-bay-materials'])Art.cache('art/'+art+'.webp');
+ for(const art of ['rook-skin','doctor-skin','family-head-wrap','survivor-head-wrap','arrival-faces','arrival-survivors','arrival-family','arrival-workwear','arrival-travelwear','hearth-apron-materials','horizon-capital','deck-heads','deck-uniforms','deck-workwear','deck-bay-materials'])Art.cache('art/'+art+'.webp');
  playScene(hearthArrivalFrames,{title:'The east apron',location:'Hearth',hearthArrival:true},finish,{index,age:t-hearthArrivalFrames[index].at});
  save();
 }

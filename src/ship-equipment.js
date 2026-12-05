@@ -36,8 +36,9 @@ function fixedSocket(model,slot,launcher=false){
  if(sockets.has(id))return sockets.get(id);
  const {lo,hi}=contactTree(mesh),width=hi[0]-lo[0],depth=hi[2]-lo[2];
  const preferred=mesh.hardpoints?.[slot];
- const x=launcher?lo[0]+width*(launcher==='thruster'?.5:launcher==='shield'?.70:launcher==='mine'?.28:launcher==='countermeasure'?.75:launcher==='starboard'?.83:.17):preferred?.[0]??lo[0]+width*(slot%2?.68:.32);
- const z=launcher?lo[2]+depth*(launcher==='thruster'?.15:launcher==='shield'?.4:launcher==='mine'||launcher==='countermeasure'?.22:.66):preferred?.[2]??lo[2]+depth*(.72-.115*Math.floor(slot/2));
+ const pad=launcher===true?mesh.launcherPads?.port:launcher==='starboard'?mesh.launcherPads?.starboard:null;
+ const x=pad?.[0]??(launcher?lo[0]+width*(launcher==='thruster'?.5:launcher==='shield'?.70:launcher==='mine'?.28:launcher==='countermeasure'?.75:launcher==='starboard'?.83:.17):preferred?.[0]??lo[0]+width*(slot%2?.68:.32));
+ const z=pad?.[1]??(launcher?lo[2]+depth*(launcher==='thruster'?.15:launcher==='shield'?.4:launcher==='mine'||launcher==='countermeasure'?.22:.66):preferred?.[2]??lo[2]+depth*(.72-.115*Math.floor(slot/2)));
  const sign=launcher?-1:1,down=[0,-sign,0];let best=null;
  // A ventral rack on a thin wing still needs clearance from the gun feet above it.
  const gunCount=launcher?Math.max(0,...U.ships.filter(h=>h.model===model).map(h=>h.mounts)):slot;

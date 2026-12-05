@@ -302,7 +302,7 @@ function showHearthBar(place,speaker='',line=''){
  // The clock belongs to this pilot. Leaving for Equipment or restoring a
  // save mid-crossing preserves the people on both sides of the glass.
  hearthBarVisit={place,speaker,line,age,lineAge:0,clock:prior?.clock||0};
- for(const name of ['kade-skin','bartender-skin','arrival-head-wrap','family-head-wrap','survivor-head-wrap','hearth-bar-cast','hearth-bar-workwear','hearth-bar-materials','hearth-apron-materials','arrival-faces','arrival-family','arrival-survivors','arrival-workwear','arrival-travelwear','horizon-capital'])
+ for(const name of ['kade-skin','bartender-skin','rook-skin','family-head-wrap','survivor-head-wrap','hearth-bar-cast','hearth-bar-workwear','hearth-bar-materials','hearth-apron-materials','arrival-faces','arrival-family','arrival-survivors','arrival-workwear','arrival-travelwear','horizon-capital'])
    Art.cache('art/'+name+'.webp');
  setBackdrop('');overlay.style.display='none';
  renderHearthBar(0);

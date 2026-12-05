@@ -16,9 +16,6 @@ const heights=[1.335,1.414,1.335+.346*29/90,1.498,1.536,1.582,1.681];
 // Per-tile vertical landmarks: lower neck, chin, closed lips, nose, eyes,
 // brow and crown in each original studio portrait.
 const casts={
- 'arrival':{source:'arrival-faces',faces:[
-  [[.88,.688,.543,.471,.345,.294,.024],[.89,.678,.55,.467,.344,.30,.027]],
-  [[.88,.687,.545,.465,.346,.296,.031],[.88,.682,.549,.472,.348,.300,.025]]]},
  'survivor':{source:'arrival-survivors',faces:[
   [[.87,.692,.54,.464,.346,.295,.028],[.87,.674,.532,.457,.338,.293,.027]],
   [[.87,.689,.543,.467,.342,.294,.027],[.87,.685,.548,.47,.347,.30,.026]]]},

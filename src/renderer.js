@@ -130,6 +130,8 @@ class SpaceRenderer{
    this.ctx=canvas.getContext('2d',{willReadFrequently:true});return;
   }
   const gl=this.gl;
+  // Surface-light maps pack two bytes per sample, including odd-width decks.
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
   this.planetGradients=!!(gl.getExtension('OES_standard_derivatives')&&gl.getExtension('EXT_shader_texture_lod'));
   const planetSampling=this.planetGradients?`vec2 dx=dFdx(uv),dy=dFdy(uv);dx.x=fract(dx.x+.5)-.5;dy.x=fract(dy.x+.5)-.5;return texture2DGradEXT(source,uv,dx,dy);`:`return texture2D(source,uv);`;
   const program=(vs,fs)=>{const shaders=[gl.VERTEX_SHADER,gl.FRAGMENT_SHADER].map((t,i)=>{let s=gl.createShader(t); gl.shaderSource(s,i?fs:vs);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s});let p=gl.createProgram();shaders.forEach(s=>gl.attachShader(p,s));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p};
@@ -871,9 +873,10 @@ class SpaceRenderer{
   if((mode===5||mode===26)&&deckLight){
    const {w,h,x0,z0,density,pixels,revision}=deckLight;
    const lights=this.surfaceLights??=new Map();
-   let buffer=lights.get(mode);
+   const layer=deckLight.layer||mode;
+   let buffer=lights.get(layer);
    if(!buffer){
-    buffer={texture:gl.createTexture()};lights.set(mode,buffer);gl.bindTexture(gl.TEXTURE_2D,buffer.texture);
+    buffer={texture:gl.createTexture()};lights.set(layer,buffer);gl.bindTexture(gl.TEXTURE_2D,buffer.texture);
     for(const axis of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,axis,gl.CLAMP_TO_EDGE);
     for(const filter of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,filter,gl.LINEAR);
    }
