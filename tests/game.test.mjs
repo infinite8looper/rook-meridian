@@ -3265,7 +3265,8 @@ test('the Sunward patrol leader drops one recoverable turret that survives a sav
  world=[];bolts=[];flight.mountAim={};updatePlayerEquipment(.5);
  const partialTurn=Math.abs(flight.mountAim.t0.yaw);
  for(let i=0;i<90;i++)updatePlayerEquipment(1/30);
- firePrimary();
+ const reserve=flight.energy;firePrimary();
+ const powerPaid=Math.abs(reserve-flight.energy-778/ShieldMarkets.reactor(ship()))<1e-9;
  const shots=()=>bolts.filter(b=>b.who==='player'&&b.damage===37.4&&Math.abs(V.len(b.vel)-700)<.001).length;
  const first=shots();simTime+=.119;firePrimary();const cooling=shots();simTime+=.002;firePrimary();
  const shot=first===1&&cooling===1&&shots()===2;
@@ -3273,7 +3274,7 @@ test('the Sunward patrol leader drops one recoverable turret that survives a sav
  const loose=world.find(e=>!e.dead&&e.equipmentIndex===index);interact(loose);restoreRellTurret();
  const recaptured=inventoryCounts()[index]===1&&!crate();
  `);
- for(const check of ['intact','dropped','restored','collected','stillRecovered','fits','inBank','partialTurn>0&&partialTurn<=Math.PI/4+.00001','shot','jettisoned','recaptured','gunSpec.tier===3&&gunSpec.range===700&&gunSpec.rate===1/.12'])assert.ok(run(check),check);
+ for(const check of ['intact','dropped','restored','collected','stillRecovered','fits','inBank','partialTurn>0&&partialTurn<=Math.PI/4+.00001','shot','powerPaid','jettisoned','recaptured','gunSpec.tier===3&&gunSpec.range===700&&gunSpec.rate===1/.12'])assert.ok(run(check),check);
 });
 
 test('Sunward patrol challenge depends on ship separation and survivors fly back through the gate',()=>{
@@ -10960,7 +10961,7 @@ test('a weapon pays its actual power units against the hull plant and the same m
  npc.weaponBank.energy=15;npc.weaponBank.recharge=99;advanceNpcWeapons(npc,1);
  const restored=npc.weaponBank.energy;
  const metrics=Codex.metrics('gun',justice,heavy),rated=U.guns.filter(g=>g.powerUsage!=null);`);
- assert.equal(run('rated.length'),144+15+2+78);
+ assert.equal(run('rated.length'),144+15+2+78+1);
  assert.ok(run('Math.abs(early-.509)<1e-9&&Math.abs(later-5.09*100/10400)<1e-9&&Math.abs(wreck-146.699997*100/10400)<1e-9'));
  assert.ok(run('Math.abs(npcCost-wreck)<1e-9&&restored===25'));
  assert.ok(run('reactorRechargePercent(starter)===9.5&&reactorRechargePercent(heavy)===10&&reactorRechargePercent(refit)===9.5'));
