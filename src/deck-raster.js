@@ -1,30 +1,43 @@
 // Depth-buffered opaque geometry for the Canvas receiving-deck camera.
 // A single wall can run behind the ship and in front of its far wing at the same time.
-// A collar ring shares one rotation across all of its vertices. Store its
-// indices once so software playback only updates the moving part of the skin.
+// Vertices at the same height and depth share a skin weight. Cache them
+// together so software playback only updates the flexible neck.
 class DeckNeckSkin {
  constructor(mesh){
   this.rest=mesh;this.p=Float32Array.from(mesh.p);this.n=Float32Array.from(mesh.n);
-  this.rings=new Map();
+  const bands=new Map();
   for(let i=0;i<mesh.p.length;i+=3){
-   const y=mesh.p[i+1];if(y>=jawHeight)continue;
-   if(!this.rings.has(y))this.rings.set(y,[]);
-   this.rings.get(y).push(i);
+   const y=mesh.p[i+1],z=mesh.p[i+2];if(y>=jawHeight)continue;
+   const f=clamp((z-jawBack)/(jawFront-jawBack),0,1);
+   const roof=jawHeight+(chinHeight-jawHeight)*f*f*(3-2*f),span=roof-collarHeight;
+   const t=clamp((y-collarHeight)/span,0,1);if(t===1)continue;
+   const dz=(chinHeight-jawHeight)*6*f*(1-f)/(jawFront-jawBack),dy=-6*t*(1-t)/span;
+   const key=t===0?'base':y+'/'+z;
+   if(!bands.has(key))bands.set(key,{weight:1-t*t*(3-2*t),gy:dy,gz:-t*dz*dy,indices:[]});
+   bands.get(key).indices.push(i);
   }
+  this.bands=Array.from(bands.values());
  }
  pose(rotation){
   if(this.previous&&rotation.every((v,i)=>v===this.previous[i]))return this;
   this.previous=rotation.slice();
-  for(const [y,indices] of this.rings){
-   const t=clamp((y-collarHeight)/(jawHeight-collarHeight),0,1),weight=1-t*t*(3-2*t);
+  for(const {weight,gy,gz,indices} of this.bands){
    const qx=rotation[0]*weight,qy=rotation[1]*weight,qz=rotation[2]*weight,qw=1+(rotation[3]-1)*weight;
    const k=2/(qx*qx+qy*qy+qz*qz+qw*qw);
    const xx=1-k*(qy*qy+qz*qz),xy=k*(qx*qy-qw*qz),xz=k*(qx*qz+qw*qy);
    const yx=k*(qx*qy+qw*qz),yy=1-k*(qx*qx+qz*qz),yz=k*(qy*qz-qw*qx);
    const zx=k*(qx*qz-qw*qy),zy=k*(qy*qz+qw*qx),zz=1-k*(qx*qx+qy*qy);
-   for(const [from,to] of [[this.rest.p,this.p],[this.rest.n,this.n]])for(const i of indices){
-    const px=from[i],py=from[i+1],pz=from[i+2];
-    to[i]=xx*px+xy*py+xz*pz;to[i+1]=yx*px+yy*py+yz*pz;to[i+2]=zx*px+zy*py+zz*pz;
+   const wx=k*rotation[0],wy=k*rotation[1],wz=k*rotation[2];
+   const points=this.rest.p,normals=this.rest.n;
+   for(const i of indices){
+    const x=points[i],y=points[i+1],z=points[i+2];
+    this.p[i]=xx*x+xy*y+xz*z;this.p[i+1]=yx*x+yy*y+yz*z;this.p[i+2]=zx*x+zy*y+zz*z;
+    // Cofactor of the height-dependent bend, then the ring rotation.
+    const dx=wy*z-wz*y,dy=wz*x-wx*z,dz=wx*y-wy*x;
+    const det=1+gy*dy+gz*dz,dot=dx*normals[i]+dy*normals[i+1]+dz*normals[i+2];
+    const nx=det*normals[i],ny=det*normals[i+1]-gy*dot,nz=det*normals[i+2]-gz*dot;
+    const inv=1/Math.sqrt(nx*nx+ny*ny+nz*nz||1);
+    this.n[i]=(xx*nx+xy*ny+xz*nz)*inv;this.n[i+1]=(yx*nx+yy*ny+yz*nz)*inv;this.n[i+2]=(zx*nx+zy*ny+zz*nz)*inv;
    }
   }
   return this;

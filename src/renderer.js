@@ -35,7 +35,7 @@ function sphereMesh(lon=44,lat=26){
 }
 // Heights are local to the crew's neck pivot. Both renderers keep the skin
 // at the collar with the torso and apply the full head turn above the jaw.
-const collarHeight=-.006,jawHeight=.072;
+const collarHeight=-.006,jawHeight=.072,chinHeight=.008,jawBack=.013,jawFront=.075;
 const commonGL=`
 precision highp float;
 uniform vec3 eye,vr,vu,vf; uniform vec2 lens;
@@ -171,8 +171,21 @@ class SpaceRenderer{
   void main(){
    vec3 point=aP,n=aN;col=aC;surfaceUV=aUV;
    if(collarRotation.w>0.&&aP.y<${jawHeight}){
-    float weight=1.-smoothstep(${collarHeight},${jawHeight},aP.y);
-    vec4 q=normalize(mix(vec4(0.,0.,0.,1.),collarRotation,weight));
+    // The jaw descends towards the chin. The lips and the projecting chin
+    // must stay on the skull even at the height of the back of the collar.
+    float f=clamp((aP.z-${jawBack})/${jawFront-jawBack},0.,1.);
+    float roof=mix(${jawHeight},${chinHeight},f*f*(3.-2.*f));
+    float span=roof-(${collarHeight});
+    float t=clamp((aP.y-(${collarHeight}))/span,0.,1.);
+    float weight=1.-t*t*(3.-2.*t);
+    vec4 blend=mix(vec4(0.,0.,0.,1.),collarRotation,weight);
+    vec4 q=normalize(blend);
+    // The rotation changes along the neck. Carry the lighting normal with
+    // both surface tangents as the head turns over the fixed collar.
+    float roofSlope=${(chinHeight-jawHeight)*6/(jawFront-jawBack)}*f*(1.-f);
+    vec3 gradient=(-6.*t*(1.-t)/span)*vec3(0.,1.,-t*roofSlope);
+    vec3 flex=cross(collarRotation.xyz,aP)*(2./dot(blend,blend));
+    n=normalize((1.+dot(gradient,flex))*n-dot(flex,n)*gradient);
     point+=2.*cross(q.xyz,cross(q.xyz,point)+q.w*point);
     n+=2.*cross(q.xyz,cross(q.xyz,n)+q.w*n);
    }

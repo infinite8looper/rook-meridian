@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 5 · Chin, jaw and collar in motion
+
+Frame 18 of the six-second valve check exposed a defect hidden by the rear view. The medic’s lower face collapsed into her neck as she looked down. The joint now ends under the sloping jawline. Chin and lower lip remain rigid with the skull, the rear neck bends progressively, and the collar base stays fixed to the jacket. The two renderers account for the bend when lighting the surface. All three crew heads have smooth contours through the jaw, cheek and back of the skull.
+
+Use `npm run previews -- --only slate-medical-inspection,slate-valve-check --output /tmp/rook-jaw` and repeat with `--canvas`. Inspect frames 18, 55 and 94 for the lower face, nape and profile. This run’s direct comparison is `/private/tmp/rook-chin-and-neck-turn.jpg`. The full movies are in `/private/tmp/rook-chin-anchor-{gl,canvas}`. Ten related regressions passed, including agreement of lighting normals with the moving surface and a measurement of actual chin and lip vertices during the valve reach. The rest-pose audit found no missing first surfaces on any of the three heads across 26 viewing directions.
+
 ## December 5 · Foundry cargo hulls and gun timing
 
 Alder has four sealed pods. Rowan and Larch have two apiece. The scanner, discoverable notebook models, collision meshes and five exterior gun positions use those ships. The convoy assembles 230 m short of its entry ring. The freight line fits a pilot on Rowan’s outside wing. Compare the fresh captures at `/private/tmp/rook-foundry-formation-final-{gl,canvas}/foundry-freighters.webp`. On another machine run `npm run previews -- --only foundry-freighters --output /tmp/rook-freighters`, then repeat with `--canvas`. Both models had zero first surfaces lost to back-face culling from 26 views.

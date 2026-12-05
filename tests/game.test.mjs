@@ -3217,6 +3217,28 @@ test('the medic’s loose hair stays rooted behind each ear as the head turns an
  assert.equal(motion.offsets[2],motion.offsets.at(-1));
 });
 
+test('the light on the bent neck follows the actual moving skin surface',()=>{
+ const run=game();
+ const error=run(`(()=>{
+  let worst=0;const delta=.0001;
+  for(const deckAge of [4.7,5.9,13.4,16.4]){
+   let rotation;renderer.mesh=(key,build,pos,scale,basis,mode)=>{if(key==='custody-head-medic')rotation=mode.neck};
+   cinema={deckAge};renderCustodyDeck();
+   for(const y of [.002,.015,.033,.058,.068])for(const a of [.3,1.35,2.6,4.1]){
+    const point=(angle,level)=>[.061*Math.sin(angle),level,.061*Math.cos(angle)];
+    const vertices=[point(a,y),point(a-delta,y),point(a+delta,y),point(a,y-delta),point(a,y+delta)];
+    const normal=V.unit([Math.sin(a),0,Math.cos(a)]);
+    const posed=new DeckNeckSkin({p:vertices.flat(),n:vertices.flatMap(()=>normal)}).pose(rotation);
+    const p=i=>Array.from(posed.p.slice(i*3,i*3+3));
+    const geometric=V.unit(V.cross(V.sub(p(2),p(1)),V.sub(p(4),p(3))));
+    worst=Math.max(worst,1-V.dot(geometric,posed.n.slice(0,3)));
+   }
+  }
+  return worst;
+ })()`);
+ assert.ok(error<.00001,'neck shading differs from the posed surface by '+error);
+});
+
 test('the lower neck stays in the collar and the skin turns progressively toward the jaw',()=>{
  const run=game();const sample=run(`(()=>{
    const heights=[-.04,-.006,.015,.033,.055,.072,.11];
@@ -3237,7 +3259,8 @@ test('the lower neck stays in the collar and the skin turns progressively toward
       normalError=Math.max(normalError,Math.abs(1-V.len(normal)));
       if(heights[i]<=collarHeight)baseError=Math.max(baseError,dist(world,worldWeaponAxis(local,body.axes)),dist(normal,V.mul(body.axes[2],-1)));
       if(heights[i]>=jawHeight)jawError=Math.max(jawError,dist(world,worldWeaponAxis(local,head.axes)),dist(normal,V.mul(head.axes[2],-1)));
-      fractions.push(Math.acos(clamp(V.dot(normal,V.mul(body.axes[2],-1)),-1,1)));
+      const fixed=worldWeaponAxis(local,body.axes),turned=worldWeaponAxis(local,head.axes);
+      fractions.push(dist(world,fixed)/Math.max(1e-8,dist(turned,fixed)));
      }
      if(fractions.at(-1)>.3){
       for(let i=2;i<6;i++)if(fractions[i]<=fractions[i-1])throw Error('Rigid or reversed skin at '+heights[i]);
@@ -3249,6 +3272,26 @@ test('the lower neck stays in the collar and the skin turns progressively toward
  })()`);
  assert.ok(sample.baseError<1e-7&&sample.jawError<1e-7&&sample.normalError<1e-7&&sample.lengthError<1e-7,JSON.stringify(sample));
  assert.ok(sample.turns>=3);
+});
+
+test('the chin and lower lip stay with the face when the medic looks down at the valve',()=>{
+ const run=game();
+ const result=run(`(()=>{
+  let rotation;renderer.mesh=(key,build,pos,scale,basis,mode)=>{if(key==='custody-head-medic')rotation=mode.neck};
+  cinema={deckAge:11.8};renderCustodyDeck();
+  const mesh=Landmarks.deckHead('medic'),posed=new DeckNeckSkin(mesh).pose(rotation);
+  let jawError=0,chin=0,lip=0;
+  for(let i=0;i<mesh.p.length;i+=3){
+   const [x,y,z]=mesh.p.slice(i,i+3);
+   if(z<.078||Math.abs(x)>.031)continue;
+   if(y>=.010&&y<=.025)chin++;
+   else if(y>=.038&&y<=.058)lip++;
+   else continue;
+   jawError=Math.max(jawError,dist(mesh.p.slice(i,i+3),posed.p.slice(i,i+3)));
+  }
+  return {jawError,chin,lip,turned:Math.hypot(...rotation.slice(0,3))};
+ })()`);
+ assert.ok(result.chin>10&&result.lip>10&&result.turned>.2&&result.jawError<1e-7,JSON.stringify(result));
 });
 
 test('the neck widens into the shoulders inside the rolled collar',()=>{

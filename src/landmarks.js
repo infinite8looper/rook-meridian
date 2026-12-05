@@ -3055,17 +3055,29 @@
       [1.654,.080,.080,-.016],[1.67,.054,.056,-.018],[1.681,.009,.012,-.018]
     ];
     const rolePanel=medic?0:1;
+    // Carry the tangent through jaw, cheek and occiput. A straight loft
+    // between these close landmarks leaves a horizontal crease under the ear.
+    // A zero tangent at each local extremum preserves the measured silhouette.
+    const tangents=profile.map((row,i)=>[1,2,3].map(k=>{
+      const left=profile[Math.max(0,i-1)],right=profile[Math.min(profile.length-1,i+1)];
+      const before=i?(row[k]-left[k])/(row[0]-left[0]):0;
+      const after=i<profile.length-1?(right[k]-row[k])/(right[0]-row[0]):0;
+      if(!i)return after;
+      if(i===profile.length-1)return before;
+      return before*after>0?2*before*after/(before+after):0;
+    }));
     function surface(angle,y){
       let i=1;while(i<profile.length-1&&y>profile[i][0])i++;
-      const lo=profile[i-1],hi=profile[i],t=clamp((y-lo[0])/(hi[0]-lo[0]),0,1);
-      const lerp=k=>lo[k]+(hi[k]-lo[k])*t;
-      const x=Math.sin(angle)*lerp(1),facing=Math.cos(angle);
+      const lo=profile[i-1],hi=profile[i],span=hi[0]-lo[0],t=clamp((y-lo[0])/span,0,1),s=1-t;
+      const curve=k=>s*s*((1+2*t)*lo[k]+t*span*tangents[i-1][k-1])+
+        t*t*((3-2*t)*hi[k]-s*span*tangents[i][k-1]);
+      const x=Math.sin(angle)*curve(1),facing=Math.cos(angle);
       const relief=(cx,cy,w,h)=>Math.exp(-(((Math.abs(x)-cx)/w)**2+((y-cy)/h)**2));
       const reliefZ=.029*relief(0,1.499,.019,.012)+.020*relief(0,1.52,.014,.036)
         +.011*relief(.014,1.493,.010,.008)-.009*relief(.044,1.536,.027,.012)
         +.009*relief(.045,1.553,.032,.010)+.010*relief(.066,1.515,.03,.019)
         +.008*relief(0,1.45,.041,.009)+.005*relief(0,1.439,.036,.008);
-      return [x,y,lerp(3)+facing*lerp(2)+Math.max(0,facing)**3*reliefZ];
+      return [x,y,curve(3)+facing*curve(2)+Math.max(0,facing)**3*reliefZ];
     }
     // Join the throat and skull along their actual outer contour. A separate
     // neck cylinder cuts into the hair at different heights as the head turns.

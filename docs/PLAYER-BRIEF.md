@@ -135,3 +135,5 @@ Jeremy requested the Galaxy on Fire 2, Valkyrie and Supernova storyline crossove
 ## December 5 · Receiving deck feedback
 
 Jeremy called the garments-and-bay view “about halfway there” and asked for hair modeling. He then said the “transition to neck is too abrupt.” Judge the live inspection as the medic turns her head over the pressure valve. The bun must grow out of the gathered hair, and the nape must thin gradually around the ears and into real skin. Review the same pose in both renderers, then watch the movement. The remainder of the room, people and ship still need the detail of the cinematic art.
+
+Check the first downward glance as well as the rear view. The lower lip and chin should keep their shape and rotate with the face. Watch the underside of the jaw, the widening neck below each ear and the collar resting against the jacket. Frame 18 of the valve capture previously let the chin disappear beneath the nose even though the hairline looked convincing from behind.
