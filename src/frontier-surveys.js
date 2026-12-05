@@ -120,6 +120,13 @@ function outerWreckManifest(wreck,gunLot){
    for(const [bay,count] of site.pods.entries())lots.push({name:site.cargo[0],kind:'freight',count,bay});
   }else if(site.cargo)lots.push({name:site.cargo[0],count:site.cargo[1],kind:'freight'});
   if(site.warheads)lots.push({name:'Null Letter warheads',count:site.warheads,kind:'warheads'});
+  // Append to the manifest. Old saves use the slot number as the claim bit.
+  for(const [key,count] of site.ordnance||[]){
+   const [type,id]=key.split('/');
+   const cartridge=type==='launcher'?'launcher/'+U.secondaries.findIndex(g=>g.registry===id):key;
+   const item=cartridges.get(cartridge);
+   lots.push({name:item.spec.name,kind:'mount',cartridge,count:1},{name:item.name,kind:'rounds',cartridge,count});
+  }
   return lots;
  }
  if(site.legacy){

@@ -40,6 +40,8 @@ export const documentationScenes={
  'rift-11-assay-record':flight({system:'Omega-11',port:'Solarius Station',furnaceWreck:'One Carat',assayRecord:true}),
  'rift-5-borrowed-knife':flight({system:'Omega-5',port:'Cadiz Base',burial:2,openCradle:true}),
  'rift-41-slow-dowry':flight({system:'Omega-41',port:'Freeport 5',burial:2,aspect:3.8,aimBelow:-8}),
+ 'drift-23-deep-pocket':flight({system:'Tau-23',port:'Java Station',burial:1,openCradle:true,slot:2}),
+ 'drift-31-pressed-flower':flight({system:'Tau-31',port:'Holman Outpost',burial:2,openCradle:true,slot:1}),
  'veil-17-strike-plate':flight({system:'Sigma-17',port:'Atka Research Station',burial:2,openCradle:true}),
  'furnace-train-gate':flight({system:'Omega-7',corporateFreight:'gate'}),
  'union-silver-transfer':flight({system:'Omega-7',port:'Freistadt Base',freightMoor:0}),

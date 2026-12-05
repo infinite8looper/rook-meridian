@@ -10633,12 +10633,12 @@ const nativeWreckSpecs={
  'Tau-23':{offset:[0,0,0],base:'Java Station',ship:'Humpback',ports:[],needs:'verdantSurvey',anchor:['Java Station',320,0,-15700],
   fields:[['Verdant basalt barrier · radiation','Verdant mine bank 1 · minefield'],['Verdant basalt barrier · radiation']],
   wrecks:[[7302,-1000,10479,45,0,50],[21340,0,22673,30,0,20]],hulls:['Barracuda','Train'],
-  loot:{0:[['Winchester Mk II',2],['Gunslinger Mk I Turret',1]],1:[['Beryllium',4],['Beryllium',6],['Beryllium',3],['Beryllium',2]]},
+  loot:{0:[['Winchester Mk II',2],['Gunslinger Mk I Turret',1],['Yellowjacket',1],['Yellowjacket disruptor round',5],['Mooring mine dropper',1],['Mooring mine',5],['Spangle dispenser',1],['Spangle decoy',20]],1:[['Beryllium',4],['Beryllium',6],['Beryllium',3],['Beryllium',2]]},
   guns:{'Winchester Mk II':[7,.12,false],'Gunslinger Mk I Turret':[2,.12,true,750]}},
  'Tau-31':{offset:[0,0,0],base:'Holman Outpost',ship:'Humpback',ports:[],needs:'cedarSurvey',anchor:['Holman Outpost',16112,0,24540],
   fields:[['Cedar ice shelf · ice'],['Cedar ice shelf · ice']],
   wrecks:[[-2591,0,-15716,30,0,20],[-10213,0,-28016,30,30,20]],hulls:['Rhino','Hawk'],
-  loot:{0:[['Heavy Starbeam',2],['Adv. Starbeam Turret',5],['Construction Machinery',20]],1:[['Suncannon B',2]]},
+  loot:{0:[['Heavy Starbeam',2],['Adv. Starbeam Turret',5],['Construction Machinery',20]],1:[['Suncannon B',2],['Spangle dispenser',1],['Spangle decoy',20]]},
   guns:{'Heavy Starbeam':[3,.12,false],'Adv. Starbeam Turret':[3,.12,true],'Suncannon B':[6,.17,false]}},
  'Stuttgart':{offset:[41203,50,37199],base:'Freiburg Station',ship:'Humpback',ports:[],anchor:['Freiburg Station',-41377,0,-36579],
   wrecks:[[-28557,500,42245,30,45,50],[-27468,2000,40234,20,60,40],[62235,-1000,11231,30,45,70],[-51484,0,52389,-56,61,118],[77324,0,-19531,20,0,30]],
@@ -10686,7 +10686,16 @@ function nativeWreckAudit(system){
  const sealed=loaded.every(w=>!w.salvaged)&&!world.some(e=>e.kind==='salvage'&&e.outerWreck);
  for(const w of loaded){openDawnStores(w,w.pos);for(const pod of world.filter(e=>e.kind==='salvage'&&e.outerWreck&&e.burialSerial===w.burialSerial))collectDawnStore(pod)}
  const want={};for(const row of Object.values(spec.loot))for(const [name,count] of row)want[name]=(want[name]||0)+count;
- const aboard=name=>{const index=U.guns.findIndex(g=>g.registry===name);return index>=0?inventoryCounts()[index]||0:U.goods.some(g=>g.name===name)?p.cargo[name]||0:roundsAboard(cartridges.get('null-letter'))};
+ const aboard=name=>{
+  const gun=U.guns.findIndex(g=>g.registry===name);
+  if(gun>=0)return inventoryCounts()[gun]||0;
+  if(U.goods.some(g=>g.name===name))return p.cargo[name]||0;
+  if(name==='Null Letter warheads')return p.nullRounds||0;
+  const item=[...cartridges.values()].find(i=>i.name===name||i.spec.name===name);
+  if(item.name===name)return roundsAboard(item);
+  if(item.type==='launcher')return p.launcherOwned.filter(id=>id===item.index).length;
+  return Number(!!p.hardwareOwned?.[item.type]?.includes(item.spec.id))+(p.hardwareSpares?.[item.spec.id]||0);
+ };
  const recovered=Object.entries(want).every(([name,count])=>aboard(name)===count)&&loaded.every(w=>w.salvaged&&p.discovered[w.entry]);
  const logged=empty.map(w=>{flight.pos=V.add(w.pos,[0,0,-60]);updateEnvironment(0);flight.notebookCheck=0;updateDiscoveries();openDawnStores(w,w.pos);
   const entry=p.notebook[JSON.stringify(['wreck',[system,w.name]])];
@@ -10820,6 +10829,42 @@ test('the Ashenwald freighter keeps its chart fix from Copper Rest with four tur
 test('the Wayfarer transport keeps its chart fix three kilometres over the plane with thirteen cases of lane parts',()=>{
  const run=nativeWreckChecks('Magellan',1,0);assert.ok(run('anchored'));
  fixedWreckGates('Magellan',1);
+});
+
+test('a previously emptied Drift hunter exposes only its new racks, preserving partial magazines and spare launchers across saves',()=>{
+ for(const oldLedger of [true,false]){
+  const run=game(true);
+  run(`p=newPilot('free');p.system='Tau-23';p.port='Java Station';p.discovered={'Tau-23/Deep Pocket':true};
+   if(${oldLedger})p.outerWreckStores={'Tau-23':{1:{open:true,claimed:3}}};
+   const idx=U.secondaries.findIndex(g=>g.registry==='Wasp'),round=cartridges.get('launcher/'+idx);
+   p.secondary=idx;p.launcherOwned=[idx];p.missiles=48;spawnLocal();enterFlight();
+   const pods=()=>world.filter(e=>e.outerWreck&&e.burialSerial===1&&e.kind==='salvage'&&!e.dead);
+   const source=()=>world.find(e=>e.name==='Deep Pocket');
+   const slots=pods().map(e=>e.burialSlot),positions=new Set(pods().map(e=>String(e.pos))).size;
+   for(const e of pods())collectDawnStore(e);
+   const before=[roundsAboard(round),graveState(source()).roundsLeft[3],p.launcherOwned.length,source().salvaged,pods().length];
+   save();const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('free');
+   const after=[pods()[0].burialSlot,pods()[0].name];
+   p.missiles=45;collectDawnStore(pods()[0]);spawnLocal();
+   const end=[p.missiles,pods().length,source().salvaged,p.launcherOwned.length];`);
+  assert.deepEqual(Array.from(run('slots')),[2,3,4,5,6,7]);assert.equal(run('positions'),6);
+  assert.deepEqual(Array.from(run('before')),[50,3,2,false,1]);
+  assert.deepEqual(Array.from(run('after')),[3,'Yellowjacket disruptor round × 3']);
+  assert.deepEqual(Array.from(run('end')),[48,0,true,2]);
+ }
+});
+
+test('selling a recovered spare launcher preserves the mounted copy and its magazine',()=>{
+ const run=game(true);
+ run(`const index=U.secondaries.findIndex(g=>g.registry==='Wasp'),spare=U.secondaries[index];
+  mode='station';p.port='Java Station';p.credits=0;p.secondary=index;p.missiles=5;p.launcherOwned=[index,index];
+  counter.type='launcher';counter.stock='hold';counter.selected.launcher=index;refreshCounter=()=>{};
+  const worth=pilotWorth(),shown=ownership('launcher');checkout('sellware','');const paid=p.credits;
+  checkout('sellware','');`);
+ assert.equal(run('shown.length'),1);
+ assert.equal(run('paid'),run('Math.floor(spare.price*.6)'));assert.equal(run('p.credits'),run('paid'));
+ assert.equal(run('p.launcherOwned.length'),1);assert.equal(run('p.secondary'),run('index'));
+ assert.equal(run('p.missiles'),5);assert.equal(run('pilotWorth()'),run('worth'));
 });
 
 test('the Solstice armoured transport keeps its chart fix from Juniper Anchor with six turrets and ten bars of gold',()=>{

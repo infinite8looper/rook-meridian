@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 5 · Drift wreck ordnance
+
+Deep Pocket and Pressed Flower now carry all of their surveyed launcher, mine and countermeasure equipment. Loadouts are in `src/frontier-wrecks.js`. The manifest appends fittings and cartridges so the old save bit for each gun keeps its meaning. Saved partial ammunition stacks keep the unclaimed count at the wreck. An earlier fully looted gun cradle releases only the newly added equipment. The hardware dealer takes spare dispensers, and the launcher dealer can sell a duplicate while its twin stays mounted.
+
+The real mouse and keyboard scenario `scripts/play/drift-salvage.mjs` staged each approach, opened the wrecks with a Sunline, and used B to recover all eleven lots. The pilot finished with five disruptor rounds, five mines, forty decoys and a spare Spangle. Run it with `node scripts/play-driver.mjs --scenario scripts/play/drift-salvage.mjs --output /tmp/rook-drift`. The two README captures are registered in the Pages capture suite and rebuilt from the running game. [Research and source tables](RESEARCH.md#drift-23-wrecks)
+
 ## December 5 · Integrating the Claude work
 
 Start from the latest pushed development and compare it with `integration/claude-reviewed-drafts`. The original Claude worktrees and the local December 4 report are preserved. The reviewed integration descends from `086c020` through the native frontier tables (`bc4ebc0`). It combines those tables with surveyed faction brokers and equipment drops, ordinary civilian allegiances, moving hull collisions, ordnance, phone controls and HUD, mesh repairs, Canvas triangle ordering and the real-input browser driver. Several original worktrees carry duplicate patch IDs. Use `git cherry` before importing additional changes.

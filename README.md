@@ -1077,6 +1077,14 @@ Watch the scanner on either side of both green folds. Choir interceptors travel 
 | --- | --- | --- |
 | ![Loose artifacts and two guns seen through the cockpit after opening a trial wreck](https://infinite8looper.github.io/rook-meridian/previews/hollow-crown-trial-hold.webp?capture=bc24169e1807a485) | ![An unshielded interceptor banking past the cockpit in the Trial Cloud](https://infinite8looper.github.io/rook-meridian/previews/choir-interceptor-flight.webp?capture=d1f33f02ee0c65ae) | ![The bounty hunter wreck inside the Ochre Walk](https://infinite8looper.github.io/rook-meridian/previews/last-wager-wreck.webp?capture=6db591e0d002b377) |
 
+### The hunter’s spare rack
+
+Deep Pocket lies a kilometre below the Drift-23 mine bank. Fire on its freight clamps to release a Yellowjacket cruise disruptor, a Mooring mine dropper and a Spangle decoy dispenser alongside its guns. Each magazine floats free. Take what fits and return for the rest. Beyond Cedar Hollow in Drift-31, Pressed Flower carries another twenty decoys and a spare dispenser.
+
+| Deep Pocket’s disruptor rack | Pressed Flower’s decoy dispenser |
+| --- | --- |
+| ![A loose Yellowjacket selected beside the wreck in the mine bank](https://infinite8looper.github.io/rook-meridian/previews/drift-23-deep-pocket.webp) | ![The open escort wreck with its dispenser selected on the cockpit display](https://infinite8looper.github.io/rook-meridian/previews/drift-31-pressed-flower.webp) |
+
 ### Four wrecks beyond the green folds
 
 In Drift-37, take the northern ice field to find the *Pearl Diver*, or look five hundred metres above the plane in Ferrybank for the ore carrier *Long Winter*. In Hollow Lantern, the research ship *Gannet Survey* still carries twenty cases from its expedition to Sedge Sound. The hunter *Red Ledger* lies farther south in Reedmarsh. Both green fields expose the hull to radiation. Check the nearest bar for a bearing, fire into the wreck to release its stores, and record the fix for a return trip.

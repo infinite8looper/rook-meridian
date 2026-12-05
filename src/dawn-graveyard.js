@@ -23,8 +23,18 @@ function graveState(wreck){
 function addBurialShip(name,pos,model,serial,weapon,extra={}){
  const wreck=add('wreck',name,pos,{model,scale:pilotHullScale,r:contactTree(shipMesh(model)).radius*(extra.scale||pilotHullScale),entry:p.system+'/'+name,
   burialSerial:serial,burialWeapon:weapon,...extra});
- const state=graveState(wreck);
+ let state=graveState(wreck);
  wreck.salvaged=!weapon||!!p.discovered?.[wreck.entry];
+ if(wreck.salvaged&&extra.outerWreck&&frontierSurveys[p.system]?.[serial-1]?.ordnance){
+  // Older pilots could empty this wreck before the ordnance rack was restored.
+  // Keep the original gun and freight claims, and expose only the remaining lots.
+  const lots=dawnManifest(wreck),firstMount=lots.findIndex(lot=>lot.kind==='mount');
+  if(!state){
+   const ledger=(p.outerWreckStores??={})[p.system]??={};
+   state=ledger[serial]={open:true,claimed:(1<<firstMount)-1};
+  }
+  wreck.salvaged=state.claimed===(1<<lots.length)-1;
+ }
  if(state?.open&&!wreck.salvaged)spawnDawnStores(wreck);
  return wreck;
 }
@@ -75,11 +85,11 @@ function spawnDawnStores(wreck){
  const state=graveState(wreck),axes=V.basis(wreck.yaw, wreck.pitch, wreck.roll);
  dawnManifest(wreck).forEach((lot,slot)=>{
   if(state.claimed&(1<<slot))return;
-  const offset=lot.bay!==undefined?[lot.bay%2?1.45:-1.45,.15,lot.bay<2?-.715:.465]:[slot%2?8:-8,5,slot<2?-5:5];
+  const offset=lot.bay!==undefined?[lot.bay%2?1.45:-1.45,.15,lot.bay<2?-.715:.465]:[slot%2?8:-8,5,-5+10*Math.floor(slot/2)];
   const pos=mountToWorld(offset,wreck.pos,axes,lot.bay!==undefined?wreck.scale:1);
   const count=lot.kind==='freight'?state.bays?.[slot]??state.remaining??lot.count:state.roundsLeft?.[slot]??lot.count;
   const pod=add('salvage',lot.name+' × '+count,pos,{burialSerial:wreck.burialSerial,burialSlot:slot,crownGrave:wreck.crownGrave,outerWreck:wreck.outerWreck,
-   trainBay:lot.bay,burialGun:lot.index,lotKind:lot.kind,good:lot.kind==='freight'?lot.name:undefined,r:lot.bay!==undefined?wreck.scale*.65:2.3,scale:lot.bay!==undefined?wreck.scale:.75});
+   trainBay:lot.bay,burialGun:lot.index,lotKind:lot.kind,cartridge:lot.cartridge,good:lot.kind==='freight'?lot.name:undefined,r:lot.bay!==undefined?wreck.scale*.65:2.3,scale:lot.bay!==undefined?wreck.scale:.75});
   if(lot.bay!==undefined)poseWalkerPod(pod,wreck,state.bayReleaseAge??2);
  });
 }
@@ -112,15 +122,20 @@ function collectDawnStore(pod){
   complete=count===remaining;
   if(!complete)pod.name=lot.name+' × '+(remaining-count);
  }
- if(lot.kind==='dropper'){
-  const spec=Hardware.mine.find(o=>o.id==='serration'),locker=p.hardwareOwned??={},owned=locker.mine??=[];
+ const item=lot.cartridge?cartridges.get(lot.cartridge):null;
+ if(lot.kind==='mount'&&item.type==='launcher'){
+  p.launcherOwned.push(item.index);
+  observeWare('launcher',item.index,'Burial flight salvage');
+ }else if(lot.kind==='dropper'||lot.kind==='mount'){
+  const type=item?.type||'mine',spec=item?.spec||Hardware.mine.find(o=>o.id==='serration');
+  const owned=(p.hardwareOwned??={})[type]??=[];
   if(owned.includes(spec.id)){
    const spares=p.hardwareSpares??={};spares[spec.id]=(spares[spec.id]||0)+1;
   }else owned.push(spec.id);
-  observeHardware('mine',spec,'Burial flight salvage');
+  observeHardware(type,spec,'Burial flight salvage');
  }
- if(lot.kind==='mines'||lot.kind==='warheads'){
-  const item=cartridges.get(lot.kind==='mines'?'mine/serration':'null-letter');
+ if(lot.kind==='mines'||lot.kind==='warheads'||lot.kind==='rounds'){
+  const item=cartridges.get(lot.cartridge||(lot.kind==='mines'?'mine/serration':'null-letter'));
   const remaining=state.roundsLeft?.[slot]??count,aboard=roundsAboard(item);
   count=Math.min(remaining,roundLimit-aboard);
   if(count<=0){notify('Magazine full · '+item.name);return}
@@ -210,9 +225,16 @@ function drawDawnLot(e,r,t){
   r.mesh('engine component pod '+side,()=>Models.trainPod(side),e.pos,e.scale,V.basis(e.yaw,e.pitch,e.roll),22);
   r.glow(V.add(e.pos,[0,7,0]),'#a6d4e9',.65);return;
  }
- const slot=e.burialSlot,spec=Hardware.mine.find(o=>o.id==='serration');
- const build=Number.isInteger(e.burialGun)?()=>Items.weapon(U.guns[e.burialGun]):e.lotKind==='freight'?()=>Items.commodity(e.good):
-  e.lotKind==='dropper'?()=>Items.hardware(spec,'mine'):e.lotKind==='mines'?()=>Items.mine(spec):()=>Items.projectile({name:'Null Letter',kind:'emp'});
- r.mesh('burial-lot-'+(e.lotKind||'gun')+'-'+(e.burialGun??''),build,e.pos,e.scale,V.basis(e.burialSerial+t*.085,.25));
+ const slot=e.burialSlot,item=cartridges.get(e.cartridge),spec=item?.spec||Hardware.mine.find(o=>o.id==='serration');
+ const build=()=>{
+  if(Number.isInteger(e.burialGun))return Items.weapon(U.guns[e.burialGun]);
+  if(e.lotKind==='freight')return Items.commodity(e.good);
+  if(e.lotKind==='mount')return item.type==='launcher'?Items.weapon(spec):Items.hardware(spec,item.type);
+  if(e.lotKind==='dropper')return Items.hardware(spec,'mine');
+  if(e.lotKind==='mines'||item?.type==='mine')return Items.mine(spec);
+  if(item?.type==='countermeasure')return Items.flare(spec);
+  return Items.projectile(item?.spec||{name:'Null Letter',kind:'emp'});
+ };
+ r.mesh('burial-lot-'+(e.lotKind||'gun')+'-'+(e.cartridge??e.burialGun??e.good??''),build,e.pos,e.scale,V.basis(e.burialSerial+t*.085,.25));
  r.glow(V.add(e.pos,[0,e.scale,0]),'#9be9c7',.44+.13*Math.sin(t*2+slot));
 }
