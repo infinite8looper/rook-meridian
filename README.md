@@ -1147,6 +1147,12 @@ Three armed watch posts cover the approach to the outlaw base. Each has one trac
 | --- | --- |
 | ![Brindle Eye’s inhabited fragment from Rook’s cockpit](https://infinite8looper.github.io/rook-meridian/previews/rift-11-brindle-eye.webp) | ![The gun tracks Rook above the closed watch-room shutters](https://infinite8looper.github.io/rook-meridian/previews/rift-11-watch-under-fire.webp) |
 
+Thirteen patrol routes cross Rift-11. The Cinder loop hunters double back along their first approach. On the Kiln perimeter, company fighters turn at the far end of the belt. Scan the leader to read its route and fittings, then use Formation to follow the flight.
+
+| Cinder loop warrant patrol | Kiln perimeter flight |
+| --- | --- |
+| ![A seven-mount warrant fighter scanned from the cockpit](https://infinite8looper.github.io/rook-meridian/previews/rift-11-warrant-flight.webp) | ![Rook alongside the five-gun company leader in the fragment belt](https://infinite8looper.github.io/rook-meridian/previews/rift-11-company-flight.webp) |
+
 ### Riding with the Saffron patrols
 
 Twelve patrol routes cross the Bank. The assay and furnace companies guard the approaches to their works, and the guild tends the silver claim. Two warrant flights hunt outlaws. On the Long Return, Red Hessian flight leaders carry six guns and twenty mines. A friendly pilot can join either wing, save in formation and follow the same ship through its next turn. A ship scan gives the current patrol leg, installed weapons and magazines.

@@ -104,11 +104,12 @@ function documentationPreview(scene,pointShip){
   }
   return frame;
  }
- if(scene.saffronPatrol){
+ if(scene.saffronPatrol||scene.furnacePatrol){
   p.port=null;p.rep['Red Hessians']=65;p.rep.Corsairs=65;spawnLocal();enterFlight();
-  const route=saffronRouteByKey.get(scene.saffronPatrol),line=route.legs[0];
+  const routes=scene.furnacePatrol?furnaceRoutes:saffronPatrolRoutes;
+  const route=currentPatrolRoute(scene.furnacePatrol||scene.saffronPatrol),line=route.legs[0];
   const fixes=[.43,.08,.92,.2,.8,.33,.65,.5].map(t=>V.mix(...line,t));
-  flight.pos=fixes.find(pos=>!saffronPatrolRoutes.some(other=>other!==route&&other.legs.some(l=>insideSaffronLeg(l,pos))))||fixes[0];
+  flight.pos=fixes.find(pos=>!routes.some(other=>other!==route&&other.legs.some(l=>insideSaffronLeg(l,pos))))||fixes[0];
   for(let i=0;i<80&&!world.some(e=>e.saffronPatrol===route.key);i++)updateSaffronPatrols(90);
   let lead=world.find(e=>e.saffronPatrol===route.key&&e.patrolPlace===0);
   if(!lead)throw Error('Missing scheduled patrol '+route.key);

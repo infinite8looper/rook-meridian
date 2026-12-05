@@ -88,14 +88,15 @@ const saffronPatrolRoutes = [
    [9519, 2099, 92, 12569],
    [5732, 6175, -67, 21910],
   ]},
-].map(route=>{
+].map(route=>chartPatrolRoute(route));
+function chartPatrolRoute(route,translate){
  const lines=route.zones.map(([x,z,bearing,length])=>{
-  const center=[x,0,z],axis=V.basis(bearing*Math.PI/180)[2],half=V.mul(axis,length/2);
+  const center=translate?translate([x,0,z]):[x,0,z],axis=V.basis(bearing*Math.PI/180)[2],half=V.mul(axis,length/2);
   return [V.sub(center,half),V.add(center,half)];
  });
  const legs=route.order.map(number=>number>0?lines[number-1]:lines[-number-1].slice().reverse());
  return {...route,legs};
-});
+}
 
 const saffronFactions={
  assay:'Kruger Minerals',furnace:'Daumann Heavy Construction',guild:'Independent Miners Guild',
@@ -109,20 +110,21 @@ const saffronFittings={
  hessian:{hull:'Stiletto',frame:4900,armor:1.873887,shield:3948,type:'Positron',guns:[['Natterturn',3],['RoterBlitz',3]],mines:20},
  hessianWing:{hull:'Stiletto',frame:4900,armor:1.17,shield:2884,type:'Positron',guns:[['RoterBlitz',1],['Natter Zwei',5]],mines:20}
 };
-function fitSaffronFighter(fit,faction,pos,slot){
- const spec=saffronFittings[fit],hull=U.ships.find(h=>h.registry===spec.hull);
+function fitSaffronFighter(fit,faction,pos,slot,spec=saffronFittings[fit]){
+ const hull=U.ships.find(h=>h.registry===spec.hull);
  const guns=spec.guns.flatMap(([name,n])=>Array(n).fill(U.guns.findIndex(w=>w.registry===name)));
  const e=makeEnemy(pos,false,slot%4,{model:hull.model}),scale=prefs.difficulty==='Cadet'?.68:prefs.difficulty==='Ace'?1.35:1;
  const health=Math.round(spec.frame*spec.armor*.04*scale),shield=Math.round(spec.shield*.15*scale);
  return Object.assign(e,{kind:'traffic',model:hull.model,faction,vesselClass:hull.name,hullIndex:U.ships.indexOf(hull),health,maxHealth:health,
-  shield,maxShield:shield,shieldType:spec.type,gunSlots:guns.length,gunIndex:guns[0],gunLoadout:guns,turretLoadout:[],fitClass:Math.max(7,...guns.map(i=>U.guns[i].tier)),
+  shield,maxShield:shield,shieldType:spec.type,gunSlots:guns.length,gunIndex:guns[0],gunLoadout:guns,turretLoadout:spec.turret?[U.guns.findIndex(w=>w.registry===spec.turret)]:[],fitClass:Math.max(7,...guns.map(i=>U.guns[i].tier)),
   launcherIndex:spec.launcher?U.secondaries.findIndex(w=>w.registry===spec.launcher):null,missileStock:spec.launcher?20:0,
-  disruptorIndex:U.secondaries.findIndex(w=>w.registry==='Wasp'),disruptorStock:5,mineStock:spec.mines,mineDelay:8,cmStock:20,
+  disruptorIndex:spec.noDisruptor?null:U.secondaries.findIndex(w=>w.registry==='Wasp'),disruptorStock:spec.noDisruptor?0:5,mineStock:spec.mines,mineDelay:8,cmStock:20,
   cargo:{},aggressed:false,retaliating:false,laneTarget:null});
 }
 function createSaffronPatroller(route,fleet,slot,group,place,leg,reverse,pos){
  const fit=fleet==='assay'||fleet==='furnace'?'company':fleet==='hessian'&&place?'hessianWing':fleet;
- const e=fitSaffronFighter(fit,saffronFactions[fleet],pos,slot);
+ const spec=route.key.startsWith('bw04/')?furnacePatrolFitting(fleet,place):saffronFittings[fit];
+ const e=fitSaffronFighter(fit,saffronFactions[fleet],pos,slot,spec);
  return Object.assign(e,{saffronPatrol:route.key,patrolFleet:fleet,patrolSlot:slot,patrolGroup:group,patrolPlace:place,
   patrolLeg:leg,patrolReverse:reverse,name:route.name+' '+(group+1)+'–'+(place+1)});
 }
@@ -130,7 +132,8 @@ function saffronWingOffset(place){
  return place===0?[0,0,0]:[(place%2?-1:1)*(45+11*place),8+4*place,-49-27*place];
 }
 function spawnSaffronPatrol(route,leg,state,near){
- if(near.length>=3||near.some(e=>e.saffronPatrol))return;
+ const furnace=route.key.startsWith('bw04/');
+ if(near.length>=3||near.some(e=>furnace?e.saffronPatrol===route.key:e.saffronPatrol))return;
  const count=(route.fleet==='hunter'?2:3)+Math.floor(Math.random()*2);
  if(near.length+count>4)return;
  const [from,to]=route.legs[leg],delta=V.sub(to,from),length=V.len(delta),axis=V.mul(delta,1/length);
@@ -141,7 +144,7 @@ function spawnSaffronPatrol(route,leg,state,near){
   const d=clamp(along+(attempt%2?-1:1)*(950+attempt*70),220,length-220);
   const center=V.add(V.add(from,V.mul(axis,d)),V.mul(basis[0],(attempt%3-1)*170));
   const seats=Array.from({length:count},(_,i)=>mountToWorld(saffronWingOffset(i),center,basis,1));
-  if(seats.some(pos=>dist(pos,flight.pos)<500||world.some(q=>!q.dead&&dist(pos,q.pos)<(q.r||0)+40)))continue;
+  if(seats.some(pos=>dist(pos,flight.pos)<500||furnace&&dist(pos,furnaceSun.lethalCenter)<furnaceSun.lethalRadius+80||world.some(q=>!q.dead&&dist(pos,q.pos)<(q.r||0)+40)))continue;
   const group=state.next;
   for(const [place,pos] of seats.entries()){
    const e=createSaffronPatroller(route,fleet,state.next++,group,place,leg,reverse,pos);
@@ -156,14 +159,15 @@ function insideSaffronLeg(line,pos){
  return t>=0&&t<=1&&V.len(V.sub(ap,V.mul(ab,t)))<=750;
 }
 function updateSaffronPatrols(dt){
- if(!chartedWalker()||!p.saffronTerminalChart||p.port||p.mission||transit||warp||flight.sequence)return false;
- const state=p.saffronPatrols??={next:0,wait:{}};
+ const furnace=chartedFurnace();
+ if(!(furnace||chartedWalker()&&p.saffronTerminalChart)||p.port||p.mission||transit||warp||flight.sequence)return false;
+ const state=p.saffronPatrols??={system:p.system,next:0,wait:{}};
  for(const e of world)if(e.saffronPatrol&&!e.dead){
   if(dist(e.pos,flight.pos)>22500)e.dead=true;
   else layPatrolMine(e,dt,'mooring');
  }
  let inside=false;
- for(const route of saffronPatrolRoutes){
+ for(const route of furnace?furnaceRoutes:saffronPatrolRoutes){
   const leg=route.legs.findIndex(line=>insideSaffronLeg(line,flight.pos));
   if(leg<0)continue;
   inside=true;state.wait[route.key]=(state.wait[route.key]??90)-dt;
@@ -175,8 +179,9 @@ function updateSaffronPatrols(dt){
  return inside;
 }
 const saffronRouteByKey=new Map(saffronPatrolRoutes.map(r=>[r.key,r]));
+function currentPatrolRoute(key){return (chartedFurnace()?furnaceRouteByKey:saffronRouteByKey).get(key)}
 function flySaffronPatrol(e,dt){
- const route=saffronRouteByKey.get(e.saffronPatrol);
+ const route=currentPatrolRoute(e.saffronPatrol);
  const leader=world.find(q=>q.saffronPatrol&&q.patrolGroup===e.patrolGroup&&q.patrolPlace<e.patrolPlace&&!q.dead);
  let point,waypoint;
  if(leader){
@@ -204,7 +209,7 @@ function flySaffronPatrol(e,dt){
  steerPatrol(e,avoid?V.add(e.pos,V.mul(avoid,150)):point,Math.min(e.cruise?650:220,V.len(leader.vel)+gap*.85),dt);
 }
 function saveSaffronPatrols(){
- const state=p.saffronPatrols;if(!state||!chartedWalker())return;
+ const state=p.saffronPatrols;if(!state||!(chartedWalker()||chartedFurnace()))return;
  state.follow=flight.autoMode==='formation'?getE(flight.auto)?.patrolSlot??null:null;
  state.ships=world.filter(e=>e.saffronPatrol&&!e.dead).map(e=>({...combatShipSnapshot(e),route:e.saffronPatrol,fleet:e.patrolFleet,
   slot:e.patrolSlot,group:e.patrolGroup,place:e.patrolPlace,leg:e.patrolLeg,reverse:e.patrolReverse,
@@ -213,9 +218,9 @@ function saveSaffronPatrols(){
 }
 function restoreSaffronPatrols(restore,arrival){
  const state=p.saffronPatrols;if(!state)return;
- if(!chartedWalker()||!p.saffronTerminalChart||arrival||!restore){delete p.saffronPatrols;return}
+ if((state.system||'Omega-7')!==p.system||!(chartedFurnace()||chartedWalker()&&p.saffronTerminalChart)||arrival||!restore){delete p.saffronPatrols;return}
  for(const {route:key,fleet,slot,group,place,leg,reverse,...data} of state.ships||[]){
-  const route=saffronRouteByKey.get(key);
+  const route=currentPatrolRoute(key);
   if(!route?.legs[leg]||!saffronFactions[fleet]||!data.pos?.every(Number.isFinite))continue;
   Object.assign(createSaffronPatroller(route,fleet,slot,group,place,leg,reverse,data.pos),data);
  }
@@ -237,7 +242,7 @@ function saffronOpponent(e,fleet){
 
 function resumeSaffronFormation(){
  const follow=p.saffronPatrols?.follow;
- if(follow==null||!chartedWalker())return;
+ if(follow==null||!(chartedWalker()||chartedFurnace()))return;
  const leader=world.find(e=>e.saffronPatrol&&e.patrolSlot===follow&&!e.dead);
  if(leader&&!isHostile(leader))maneuver('formation',leader);
 }

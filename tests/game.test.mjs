@@ -10148,3 +10148,49 @@ test('fragment watch shutters seal on an approaching enemy and uncover the quart
  const again=shutterHeight();`);
  assert.ok(run('open>moving&&moving>closed&&Math.abs(open-closed-2.3)<1e-7&&open===again'));
 });
+
+test('Rift-11 charts all thirteen combat paths with original translated cylinders and repeated traversals',()=>{
+ const run=game();run(`const routes=furnaceRoutes,visits=routes.flatMap(r=>r.legs);
+ const joins=routes.flatMap(r=>r.legs.slice(1).map((line,i)=>dist(line[0],r.legs[i][1])));
+ const loops=routes.filter(r=>r.closed).map(r=>dist(r.legs.at(-1)[1],r.legs[0][0]));
+ const source=routes.find(r=>r.key==='bw04/bounty2'),start=source.legs[0],end=source.legs.at(-1);
+ const mid=V.mix(...start,.5),open=routes.filter(r=>!r.closed).map(r=>r.key);
+ `);
+ assert.equal(run('routes.length'),13);assert.equal(run('visits.length'),55);
+ assert.equal(run('routes.reduce((sum,r)=>sum+r.zones.length,0)'),51);
+ assert.ok(run('dist(mid,furnacePoint([-16875,0,-13368]))<.001&&Math.abs(dist(...start)-5988)<.001'));
+ assert.ok(run('dist(start[0],end[1])<.001&&dist(start[1],end[0])<.001&&Math.max(...joins)<151&&Math.max(...loops)<750'));
+ assert.equal(run('open.join()'),'bw04/hessians8,bw04/daumann2');
+ assert.ok(run('insideSaffronLeg(start,V.add(mid,[0,749,0]))&&!insideSaffronLeg(start,V.add(mid,[0,751,0]))'));
+});
+
+test('Rift-11 leaders and wings fly and expose their own fitted hull, turret and magazines on scan',()=>{
+ const run=game();run(`p.system='Omega-11';p.port=null;spawnLocal();enterFlight();
+ const pilot=(fleet,place)=>{const route=furnaceRoutes.find(r=>r.fleet===fleet);
+  return createSaffronPatroller(route,fleet,place,0,place,0,false,V.mix(...route.legs[0],.5))};
+ const crews=['hunter','hessian','corsair','furnace'].flatMap(fleet=>[pilot(fleet,0),pilot(fleet,1)]);
+ const hulls=crews.map(e=>U.ships[e.hullIndex].registry),kits=crews.map(e=>npcWeaponMounts(e).map(m=>U.guns[m.index].registry));
+ const scans=crews.map(e=>{flight.pos=V.add(e.pos,[0,30,20]);scanShip(e);return e.scanReport});
+ const company=crews.at(-2),wing=crews.at(-1);`);
+ assert.equal(run('hulls.join()'),'Hammerhead,Barracuda,Stiletto,Stiletto,Centurion,Centurion,Falcon,Hawk');
+ assert.equal(run('kits[0].join()'),'Reaver Mk I,Reaver Mk I,Winchester Mk II,Winchester Mk II,Reaver Mk I,Reaver Mk I,Gunslinger Mk I Turret');
+ assert.ok(run("kits[1].at(-1)==='Gunslinger Mk I Turret'&&kits[2].at(-1)==='Natter Turret'&&kits[2].join()===kits[3].join()&&kits[4].at(-1)==='Angelito Mk I Turret'"));
+ assert.ok(run("scans.every((s,i)=>s.weapons.length===kits[i].length&&s.destination.includes('leg 1/'))&&company.disruptorStock===0&&company.disruptorIndex===null&&wing.disruptorStock===5"));
+ assert.equal(run('kits[6].join()'),'Heavy Flashpoint,Heavy Flashpoint,Heavy Flashpoint,Heavy Flashpoint,Adv. Flashpoint');
+});
+
+test('Rift-11 patrol encounters respect local capacity and survive export in their own system only',()=>{
+ const run=game(true);run(`p.system='Omega-11';p.port=null;spawnLocal();enterFlight();
+ const r=furnaceRouteByKey.get('bw04/bounty2');flight.pos=V.mix(...r.legs[0],.57);
+ const rand=Math.random;Math.random=()=>.1;const state=p.saffronPatrols={system:p.system,next:0,wait:{}};
+ updateSaffronPatrols(.1);const wait=state.wait[r.key],before=world.filter(e=>e.saffronPatrol).length;
+ spawnSaffronPatrol(r,0,state,[{saffronPatrol:'bw04/corsairs1'},{saffronPatrol:'bw04/corsairs1'}]);
+ const group=world.filter(e=>e.saffronPatrol),lead=group[0];spawnSaffronPatrol(r,0,state,group);
+ Math.random=rand;lead.cmStock=7;lead.mineStock=2;lead.disruptorStock=1;lead.fittingHealth={t0:0};
+ flight.pos=V.add(lead.pos,[30,20,10]);focusId=lead.id;scanShip(lead);maneuver('formation',lead);save();
+ const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('free');const restored=world.find(e=>e.patrolSlot===lead.patrolSlot);
+ const followed=flight.auto===restored.id&&flight.autoMode==='formation';p.system='Omega-7';p.port=null;spawnLocal(true);
+ `);
+ assert.ok(run('wait>89&&before===0&&group.length===2&&state.next===2&&restored.scanned&&followed'));
+ assert.ok(run("restored.cmStock===7&&restored.mineStock===2&&restored.disruptorStock===1&&!npcWeaponMounts(restored).some(m=>m.turret)&&!p.saffronPatrols&&!world.some(e=>e.saffronPatrol)"));
+});
