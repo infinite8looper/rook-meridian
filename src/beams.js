@@ -7,7 +7,7 @@ function raySphere(origin,axis,center,radius){const q=V.sub(origin,center),b=V.d
 // purpose-built weapon surface of its own.
 function plainVesselHull(e){
  // Kind first: this runs for every shot against every entity, most of them rocks and rings.
- return (e.kind==='enemy'||e.kind==='traffic')&&e.health!=null&&isFlightVessel(e)&&!e.evacHeavy&&!e.plasmaBattery&&!e.archCruiser&&!e.prisonTransport&&
+ return (e.kind==='enemy'||e.kind==='traffic'||e.kind==='escort'&&e.freightPods)&&e.health!=null&&isFlightVessel(e)&&!e.evacHeavy&&!e.plasmaBattery&&!e.archCruiser&&!e.prisonTransport&&
   !e.lairFeed&&!e.coreChamber&&!e.oreAid&&e.special!=='arch'&&!hasFixedBerth(e);
 }
 function hullWreck(e){return e.kind==='wreck'&&e.model!=null&&!e.alborada&&!e.collectorFragment&&!e.supplyArm&&!e.veilPart}

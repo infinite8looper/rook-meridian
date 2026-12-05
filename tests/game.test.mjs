@@ -2464,6 +2464,13 @@ test('the Foundry scanner, field notebook and collision hull agree on the cargo 
  assert.ok(run('lengths[0]>90&&lengths[1]>55&&lengths[1]===lengths[2]&&lengths[0]>lengths[1]*1.5'));
  assert.ok(run('formation.every((e,i)=>e.scanReport.ship===Models.names[e.model]&&e.scanReport.destination==="Foundry"&&e.scanReport.weapons.length===5)&&seated'));
  assert.ok(run('pages.length===2&&pages.every(e=>e.turretLoadout.length===5)&&hulls.every(h=>h.exhaust.length===1)'));
+ run(`const cargoRays=formation.map(e=>{
+   const b=V.basis(e.yaw,e.pitch,e.roll),reach=e.scale*8;
+   const across=local=>weaponRayContact(mountToWorld(local,e.pos,b,e.scale),b[0],e,reach);
+   const empty=across([-4,1.05,0]),pod=across([-4,-.06,.04]);
+   return !empty&&pod&&pod.distance>e.scale*2.8&&pod.distance<e.scale*3.3;
+ });`);
+ assert.ok(run('cargoRays.every(Boolean)'));
  run('const trailer=formation[1];releasePatrolShip(trailer,step());scanShip(trailer)');
  assert.ok(run('trailer.scanReport.ship===Models.names[trailer.model]&&trailer.scanReport.faction==="Deep Space Engineering"&&trailer.scanReport.role==="Freight transport"&&Object.values(p.notebook).filter(e=>e.freightPods).length===2'));
 });
