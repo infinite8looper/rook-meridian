@@ -17,6 +17,12 @@ for(const file of fs.readdirSync(dir)){
 }
 // Seeds confirmed from the BW04 chart's own zone names (to_Rh03 Stuttgart gate, Rh05 Dresden, Ew03 Omega-41, Bw02 Omega-5, Bw03 Omega-7).
 const map={Bw04:'Omega-11',Rh03:'Stuttgart',Rh05:'Dresden',Ew03:'Omega-41',Bw02:'Omega-5',Bw03:'Omega-7'};
+// Two pairs of independent systems have identical links. Their bases settle them: the chart cell of each
+// retail base (34,000 / NavMapScale metres per cell) against the cell in the game's base survey.
+// Iw01 has a freeport at F5 and a rock base at C5 (game Bering: F4, C5). Iw02 has rock bases at F3 and F5
+// (game Hudson: E3, E5). Iw05 has a freeport at D4 and a base at B6 (game Kepler: D4, B6). Iw06 has bases
+// at B3 and C6 (game Galileo: B2, C6).
+Object.assign(map,{Iw01:'Bering',Iw02:'Hudson',Iw05:'Kepler',Iw06:'Galileo'});
 for(let changed=true;changed;){
  changed=false;
  for(const [nick,info] of Object.entries(retail)){

@@ -481,3 +481,29 @@ Every rock platform carries one or two of the same gun: 131.8 hull damage, a 0.5
 The other frontier charts hold no weapon platform. Rift-5 flies a generated layout, so its 25 platforms are carried by one translation that centres the two outlaw bases on their charted midpoint. Hollow Crown’s four keep their charted offsets from the two jump holes they guard, and one is lifted 132 m clear of the enlarged world. Hollow Dawn’s four stand at the charted coordinates.
 
 The patrol-path comparison is not done. The census script prints each chart’s path labels and how many carry a combat encounter, from 2 in Hollow Dusk to 14 in Rift-7 and none in the two uncharted systems.
+
+### The four independent systems
+
+Bering and Hudson share one set of jump links, and so do Kepler and Galileo, so the link match left the retail charts Iw01, Iw02, Iw05 and Iw06 unpaired. Their bases settle it. Each retail base position was converted to a chart cell (34,000 m divided by the system's `NavMapScale` of 2 per cell) and compared with the cell the game's base survey gives each port.
+
+| Retail chart | Retail bases (archetype, cell) | Game system | Game survey cells | Retail wrecks |
+|-|-|-|-|-|
+| Iw01 | freeport F5, rock base C5 | Bering (Far Passage) | F4, C5 | 1 |
+| Iw02 | rock bases F3 and F5 | Hudson (Northwake) | E3, E5 | 0 |
+| Iw05 | freeport D4, fragment base B6 | Kepler (Aster) | D4, B6 | 3 |
+| Iw06 | fragment bases B3 and C6 | Galileo (Lens Reach) | B2, C6 | 2 |
+
+Iw01 and Iw05 are also the only two with a freeport, as Bering and Kepler are in the game. The Iw02 chart names its fields Wrangell and Sitka, which fits the game's Hudson ports. Cells differ by one where a base sits within a few hundred metres of a cell edge. `scripts/research/wreck-census.mjs` now seeds these four pairs and maps all 47 charts. [System charts](https://github.com/Makeshift/freelancer_binis/tree/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS) · [Universe index](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/universe.ini)
+
+### Overlapping population volumes
+
+The rule the retail engine uses when population volumes overlap is not confirmed. The game keeps its smallest-containing-volume rule. Four modding forum threads were read on December 4 and they disagree.
+
+- One poster says of `sort`: “Higher the value, higher the precidence. Used to determine priority of overlapping zones.” Another in the same thread says “the smaller the number the more ‘important’ the zone is”. [Thread](https://the-starport.com/forums/post/22199)
+- A second thread quotes the first poster saying the opposite: “The lower the sort value, the higher the priority.” A question there, whether only the smaller zone’s encounters spawn, has no reply. [Thread](https://the-starport.com/forums/post/21147)
+- A poster who works from the disassembly writes “toughness is not used in zones, so one more thing to forget about (sort, too)”, and that the spawner “takes overlapping paths/tradelanes into account, summing all the relief times”. He gives the chance of another spawn as “(density - ships) / repop_time” on a three-second population heartbeat, and adds that he “only tested that in a non-overlapping zone”. [Thread](https://the-starport.com/forums/post/65132)
+
+The chart data does not settle it either. Ambient volumes carry sort 50 in Bw04 and Iw03 and sort 1 in Hi01 and Ew02, so `sort` is not a consistent priority across systems. `population_additive = false` appears 122 times, in the four systems examined only on ambient or belt volumes.
+
+The best-informed source suggests every containing volume contributes and `sort` is ignored. Nobody has shown it for overlapping volumes, so the item stays open. A test in the retail game, or a reading of the population code in `Content.dll`, would settle it.
+

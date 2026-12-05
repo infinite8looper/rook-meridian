@@ -363,7 +363,7 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Wind the carrier hangar, the Frostline mine’s lower pole and the research berth for Canvas. The survey collar had no fault.
 - [ ] Give the Veil rotor blades a second side, close the bottom of the Bellwether ore skip and correct the smoothed normals on the rock-mounted research laboratory. Canvas mis-culls all three.
 - [ ] Read the landmark builders the ray screen flagged but nobody examined: the lair chamber, the Golden Anchor canyon, the Choir gunboat and launch vessel, the rescue pod, prison transport, silt shale, Cedar span and deck head. Ten builders were not built at all, including the Saffron harbours and the Veil flagship.
-- [ ] Confirm how the retail engine chooses between overlapping population volumes. The game currently uses the smallest volume containing the pilot.
+- [ ] Confirm how the retail engine chooses between overlapping population volumes. The game currently uses the smallest volume containing the pilot. Community sources contradict one another and none describes a smallest-volume rule. [What was read](RESEARCH.md#overlapping-population-volumes)
 - [ ] Human-fly a hostile area encounter in each legality and compare engagement times with footage.
 - [ ] Complete the remaining native wreck tables. The [December 4 count](RESEARCH.md#native-wreck-census) found eight systems restored and these still short of the chart:
   - [x] Rift-5 (retail 27). All 27 fly at their chart fixes, four with their racks and 23 as logged hulls. [Table and translation](RESEARCH.md#rift-5-wrecks)
@@ -373,7 +373,8 @@ Browser note: native Chrome automation follows the active window. Keep the game 
   - [ ] Copperfield (5), Ashenwald (1), Wayfarer (1), Solstice (1)
   - [ ] Four Winds (2), Azure Coast (2), Heartwater (2, one found), Winter Lotus (4, one found)
   - [ ] Crownwell (3, one found), Scholar’s Reach (2, one found), Greyhaven (2), Greenwater (2, one found), Cinder Reach (3, one found)
-  - [ ] The four independent systems the jump-link match could not tell apart
+  - [x] Pair the four independent systems the jump-link match could not tell apart. Base positions settle them. [Pairing](RESEARCH.md#the-four-independent-systems)
+  - [ ] Far Passage (1), Aster (3), Lens Reach (2). Northwake has none.
 - [x] Complete the native mining tables of the frontier systems. All 39 charted frontier fields are minable with the charted yield range, difficulty and mobile rocks.
 - [ ] Mine the 30 remaining house fields: Crownwell 1, Ironmere 3, Greenwater 5, Highfell 3, Meridian 5, Sunward 3, Red Mesa 2, Cinder Reach 6 and Ashenwald 2. These systems still fly generated layouts, so each needs its surveyed chart first. Gold, Silver, Copper, Cobalt and Diamonds fields need a rock look. Scholar’s Reach, Greyhaven and Eisenmark are done.
 - [ ] Bring the older fields’ static rock into line. The charts give static rock no yield, but Drift-23 veins, Hollow Dusk drift, Drift-37 and Hollow Lantern cells and Hollow Dawn fragments still release ore, and the Rift-7 seams use their own figures.
