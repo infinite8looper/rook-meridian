@@ -3,6 +3,7 @@ function escortState(){const m=p.mission;if(!m)return {health:150,progress:0};co
 function rememberEscort(e){if(!e.mission||step()?.kind!=='escort')return;Object.assign(escortState(),{health:e.health,progress:e.progress})}
 function damageEscort(e,damage,shieldDamage=damage,kind,player=false){
  if(!e||e.dead||e.docked||!world.includes(e))return false;
+ if(e.freightSlot!==undefined&&p.mission?.convoy?.breakups?.[e.freightSlot]!=null)return true;
  if(e.rescueDeflector&&e.shield>0){
   const incoming=shieldDamage*shieldFactor(e.shieldType,kind),absorbed=Math.min(e.shield,incoming);
   e.shield-=absorbed;damage*=incoming>0?1-absorbed/incoming:1;
@@ -11,6 +12,7 @@ function damageEscort(e,damage,shieldDamage=damage,kind,player=false){
  const hullFloor=e.freightSlot===0&&!player?Math.min(e.health,e.maxHealth*.09):0;
  e.health=Math.max(hullFloor,e.health-damage);
  if(e.strikeRole==='support'){(p.mission.strike.ships.support??={}).health=e.health}else if(e.courierRole)(p.mission.courier.hulls??={})[e.courierRole]=e.health;else if(e.bomber!==undefined)p.mission.assault.bomberHull[e.bomber]=e.health;else if(e.freightSlot!==undefined)p.mission.convoy.hulls[e.freightSlot]=e.health;else if(e.rescue)p.mission.rescueHull=e.health;else rememberEscort(e);if(e.health>0){effect3D('shield',e.pos,10);return true}
+ if(e.freightPods&&e.freightSlot!==undefined){igniteFoundryTransport(e);return true}
  e.dead=true;effect3D('detonation',e.pos,45);burst(e.pos,'#ff9a4c',24,50);soundAt('explosion',e.pos,{size:45});
  if(depotRallyLoss(e))return true;
  if(e.strikeRole==='support'){failContract(e.name+' was lost before clearance.');return true}

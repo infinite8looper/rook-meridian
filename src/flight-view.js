@@ -179,8 +179,13 @@ function drawContact(e,r,camera,t){
    e.ice?10:e.mantleCell||e.organicStone?7:e.wagerTailings?14:3,'#ffffff',e.ice?'art/orbital-ice.webp':e.mantleCell||e.organicStone?'art/material-choir.webp':null,0,null,null,gpu?variant:null);break;
  }
  case 'installation':visitStrikeCore(e,(key,mesh,pos,basis)=>r.mesh(key,mesh,pos,e.scale,basis));break;
- case 'wreck':if(e.alborada){r.mesh('alborada',Landmarks.alborada,e.pos,1,rot,21);break}if(e.burialSerial){r.mesh('burial-hull-'+e.model+'-'+e.burialSerial+(e.walkerWreck&&e.model===34?(graveState(e)?.open?'-empty':'-loaded'):''),()=>dawnWreckHull(e),e.pos,e.scale,rot,e.walkerWreck?22:0);drawWreckFittings(e,r,rot);break}if(e.collectorFragment){r.mesh('beckford-core',()=>Landmarks.collectionStation(-1),e.pos,e.scale,rot);if(!e.salvaged)r.glow(V.add(e.pos,[0,12,24]),'#ffba67',2.8+Math.sin(t*3));break}if(e.supplyArm){r.mesh('abandoned-loading-arm',Landmarks.abandonedLoadingArm,e.pos,e.scale,rot);break}drawShip(e.model,e.pos,e.scale,rot,'#76716c',0,r);break;
- case 'racer':case 'escort':case 'enemy':case 'traffic':if(e.cedarGenerator){
+ case 'wreck':if(e.foundryWreck){
+  r.mesh('transport wreck '+e.model+e.foundryPart+e.paint,()=>vesselHullMesh(e),e.pos,e.scale,rot);
+  const pulse=(t+(e.foundryPart==='bow'?0:.35))%2.4;
+  if(pulse<.12||pulse>.24&&pulse<.36)r.glow(mountToWorld([0,.39,-.53],e.pos,rot,e.scale),'#ffbc73',1.9);
+  break;
+ }if(e.alborada){r.mesh('alborada',Landmarks.alborada,e.pos,1,rot,21);break}if(e.burialSerial){r.mesh('burial-hull-'+e.model+'-'+e.burialSerial+(e.walkerWreck&&e.model===34?(graveState(e)?.open?'-empty':'-loaded'):''),()=>dawnWreckHull(e),e.pos,e.scale,rot,e.walkerWreck?22:0);drawWreckFittings(e,r,rot);break}if(e.collectorFragment){r.mesh('beckford-core',()=>Landmarks.collectionStation(-1),e.pos,e.scale,rot);if(!e.salvaged)r.glow(V.add(e.pos,[0,12,24]),'#ffba67',2.8+Math.sin(t*3));break}if(e.supplyArm){r.mesh('abandoned-loading-arm',Landmarks.abandonedLoadingArm,e.pos,e.scale,rot);break}drawShip(e.model,e.pos,e.scale,rot,'#76716c',0,r);break;
+ case 'racer':case 'escort':case 'enemy':case 'traffic':if(foundryBreakupAge(e)!=null){visitFoundryBreakup(e,r);break}if(e.cedarGenerator){
   r.mesh('cedar-shield-generator',Landmarks.cedarGenerator,e.pos,1,rot,17);
   const tip=mountToWorld([0,22,0],e.pos,rot,1),pulse=.5+.5*Math.sin(t*5+e.archFeed*1.8);
   r.glow(tip,'#a6caff',4+2.2*pulse);break;

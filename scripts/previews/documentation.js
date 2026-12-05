@@ -689,6 +689,19 @@ function documentationPreview(scene,pointShip){
    pointShip(V.unit(V.sub(b.mouth,flight.pos)));focusId=port.id;
    for(let i=0;i<650&&!expeditionShip('otto')?.npcPort;i++)updateFlight(.05);
    for(let i=0;i<30;i++)updateFlight(.05);
+  }else if(scene.foundryCasualty){
+   const lead=world.find(e=>e.convoy),state=p.mission.convoy,ring=lead?.rings[1];
+   if(!subject||!ring||state.stage!=='kill')throw Error('Missing Rowan and her ambush flight');
+   advanceFoundryConvoy(lead,20);
+   const basis=V.basis(lead.yaw,lead.pitch);
+   look(subject,mountToWorld([-84,42,-45],[0,0,0],basis,1),V.mul(basis[1],-10));
+   // Resume the convoy one impact short of the original trailer-loss condition.
+   // The last bolt still has to fly through the game and strike the actual pod.
+   state.rowanHits=59;
+   const shooter=world.find(e=>e.ambushSlot===4),spec=U.guns[shooter.gunIndex];
+   const aim=mountToWorld([-.57,-.06,.04],subject.pos,basis,subject.scale);
+   launchBolt(V.sub(aim,V.mul(basis[0],spec.projectileSpeed*.60)),V.mul(basis[0],spec.projectileSpeed),
+     {source:shooter.id,who:'enemy',victim:subject.id,weaponKind:spec.kind,weaponIndex:shooter.gunIndex,damage:spec.damage,col:spec.color,ttl:1});
   }else if(subject?.convoy&&subject.freighters){
    const seats=subject.freighters.map(e=>vesselHullMesh(e).podSeats?.length);
    if(seats.join()!=='4,2,2'||npcWeaponMounts(subject).length!==5)throw Error('Missing Foundry convoy pods or turrets');

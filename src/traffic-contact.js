@@ -2,7 +2,7 @@
 function isFlightVessel(e){
  return !e.dead&&!e.docked&&!e.structure&&!e.spherePart&&!e.lairCell&&!e.rescueDish&&
   !e.depot&&!e.yardBattery&&e.archFeed===undefined&&e.wagerPlatform===undefined&&
-  (e.kind==='traffic'||e.kind==='enemy'||e.kind==='escort'||e.kind==='racer'||e.kind==='isarContact');
+  (e.kind==='traffic'||e.kind==='enemy'||e.kind==='escort'||e.kind==='racer'||e.kind==='isarContact'||!!e.foundryWreck);
 }
 function vesselReach(e){
  const bound=Math.max(e.r||0,(e.scale||1)*5)+3;
@@ -10,6 +10,7 @@ function vesselReach(e){
  return assault?.margravineRun?.fuseAt==null?bound:bound+9*Math.max(0,assault.age-assault.margravineRun.fuseAt);
 }
 function vesselHullMesh(e){
+ if(e.foundryWreck)return Models.transportPart(e.model,e.foundryPart,e.paint);
  if(e.evacHeavy)return e.gunboat?Landmarks.choirGunboat():Landmarks.choirLaunchVessel();
  if(e.prisonTransport)return Landmarks.prisonTransport();
  if(e.veilFlagship)return Landmarks.veilFlagship(e.name);
@@ -20,6 +21,7 @@ function vesselHullMesh(e){
 }
 function visitVesselSolids(e,part){
  const basis=V.basis(e.yaw,e.pitch,e.roll),r={glow(){},mesh(key,build,pos,scale,axes){part(build(),pos,scale,axes)}};
+ if(foundryBreakupAge(e)!=null){visitFoundryBreakup(e,r);return}
  const assault=e.expeditionRole==='flag'&&p.mission?.expeditionState;
  if(assault?.margravineRun?.fuseAt!=null){
   const age=assault.age-assault.margravineRun.fuseAt;
@@ -60,7 +62,7 @@ function inverseTrafficMass(e){
  const rating=U.ships[e.hullIndex??e.model]?.hull||100;
  return 1/(rating*(e.scale/pilotHullScale)**3);
 }
-function onTrafficTrack(e){return e.mission||e.npcPort||e.npcLane||e.claimVisit}
+function onTrafficTrack(e){return e.foundryWreck||e.mission||e.npcPort||e.npcLane||e.claimVisit}
 function shareTrafficImpulse(own,e,positionChange,velocityChange,normal){
  const ownWeight=inverseTrafficMass(own),otherWeight=inverseTrafficMass(e);
  const share=otherWeight/(ownWeight+otherWeight);

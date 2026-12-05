@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 5 · Foundry rescue beacons and small-window departure
+
+Rowan’s sixtieth projectile hit during the initial ambush lights her 2.5-second breakup. Once the first pursuit pair arrives, ordinary hull damage still applies. Three turret carriages come loose, flashes and audio follow the failure along the ship, the bridge goes at 1.75 seconds and the bow and stern separate at 2.475 seconds. Their shapes, positions and rescue beacons persist on a return flight. A mid-breakup save resumes the current event. Replaying the checkpoint removes wrecks from the discarded attempt. Entering the restored lane independently more than 2 km ahead of Alder costs the flagship. Inside the perimeter, Rook can fly ahead and the transports follow.
+
+Reproduce the six-second film with `npm run previews -- --only foundry-rescue-beacon --output /tmp/rook-rowan`, then repeat with `--canvas`. The fixture resumes one hit short of the trigger and fires a real bolt at Rowan’s port cargo pod. Check the report for the intact ship, 45 breakup frames, and two drifting sections. All six component meshes passed a 26-view geometry audit including the underside of the bridge. The first WebGL recording and its four-frame strip are at `/private/tmp/rook-rowan-film-gl` and `/private/tmp/rook-rowan-four-frames.jpg`.
+
+The ordinary starter flight at `/private/tmp/rook-moving-foundry-flight` reached Foundry. Rook earned five kills in the 270-second moving engagement, escaped without a retry and retained 67 hull. Both trailers were lost. This flight preceded the timed breakup and verifies the moving battle and rescue dialogue. In a 960 × 576 window the reply choices fell below the visible landing-pad text. Pressing Launch now scrolls to the choices and places focus on the first one. The repeated flight from the same landed save answered Ward, launched and rejoined him outside. Its ledger is `/private/tmp/rook-compact-foundry-pad`.
+
 ## December 5 · Moving convoy at the disruption
 
 The original 33–34 lane first enters the 2 km sphere around the ambush fix about 8.67 km before ring 34. Alder now leaves the lane at that range and makes the original run under ordinary thrust while the six Rogues attack. All surviving freighters brake into formation 2.2 km before the disabled entry. Checkpoint restoration preserves their progress and speed. A save from an older flight already inside the hold keeps its location. The local equivalent uses the existing Meridian route and the surveyed encounter distances. The entire original opening route still needs its own chart and dialogue timing pass.

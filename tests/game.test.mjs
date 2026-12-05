@@ -2516,6 +2516,50 @@ test('the six opening Rogues keep their chart fixes, fitted guns and individual 
  assert.equal(run('step().kind'),'escape');
 });
 
+test('Rowan counts physical hits until the pursuit arrives and restores a partially broken hull',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');spawnLocal();enterFlight();
+ p.mission={source:'story',index:0,step:3,n:0,system:p.system,foundryRevision:4};buildStage(false);
+ let lead=world.find(e=>e.convoy),rowan=lead.freighters[1],larch=lead.freighters[2];
+ const impact=e=>applyProjectileImpact({who:'enemy',damage:.1,ttl:1,vel:[0,0,1]},{entity:e,point:e.pos.slice()});
+ for(let i=0;i<59;i++)impact(rowan);damageEscort(rowan,1);impact(larch);
+ const armed=p.mission.convoy.rowanHits===59&&!p.mission.convoy.breakups;
+ for(const rogue of world.filter(e=>e.ambushSlot!==undefined))hurt(rogue,1e5,1e5);
+ impact(rowan);advanceFoundryBreakup(rowan,1.1);
+ const pieces=e=>{const keys=[];visitFoundryBreakup(e,{mesh:(k,build)=>{if(k.startsWith('transport break'))keys.push([k,build().p.length])}});return keys};
+ const before=pieces(rowan);let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');
+ lead=obj();rowan=lead.freighters.find(e=>e.freightSlot===1);const restored=foundryBreakupAge(rowan);
+ const existing=eventsFX.length;advanceFoundryBreakup(rowan,.5);const repeated=eventsFX.length-existing;advanceFoundryBreakup(rowan,.2);
+ const after=pieces(rowan);advanceFoundryBreakup(rowan,1);
+ const wrecks=world.filter(e=>e.foundryWreck),crewCall=radio.line;
+ updateLocalWorld(.1);const moved=dist(wrecks[0].pos,wrecks[1].pos);
+ save();stored=JSON.stringify(p);startPilot('classic');
+ const returned=world.filter(e=>e.foundryWreck);
+ const notebook=observeContact(returned[0],'Rescue beacon');const recorded=Object.values(p.notebook).find(e=>e.foundryPart);`);
+ assert.ok(run('armed&&restored===1.1&&before.length===3&&before.every(row=>row[1]>0)&&after.length===2&&repeated===0'));
+ assert.ok(run("rowan.dead&&crewCall===foundryDialogue.lostRowan[1]&&moved>1&&returned.length===2&&returned.every(e=>vesselHullMesh(e).p.length>100)&&recorded.foundryPart"));
+ run(`lead=obj();advanceFoundryConvoy(lead,4.1);larch=lead.freighters.find(e=>e.freightSlot===2);
+ for(let i=0;i<70;i++)impact(larch);damageEscort(lead,1e5,0,'laser',true);advanceFoundryBreakup(lead,2.5);`);
+ assert.ok(run('!world.some(e=>e.foundryWreck)&&!p.foundryWrecks["USV Rowan"]&&obj().freighters.length===3&&p.mission.convoy.rowanHits===59'));
+ run(`lead=obj();rowan=lead.freighters[1];advanceFoundryConvoy(lead,4.1);impact(rowan)`);
+ assert.ok(run('p.mission.convoy.rowanHits===59&&rowan.health>0'));
+});
+
+test('Foundry restores a premature lane departure and accepts an independent departure inside two kilometres',()=>{
+ const run=game();
+ run(`p=newPilot('classic');spawnLocal();enterFlight();
+ p.mission={source:'story',index:0,step:4,n:0,system:p.system,foundryRevision:4};buildStage(false);
+ let lead=obj(),ring=lead.rings[1],state=p.mission.convoy,axis=V.unit(V.sub(getE(ring.mate).pos,ring.pos));
+ state.pos=state.checkpointPos=V.sub(ring.pos,V.mul(axis,3300));foundryPose(lead,state.pos,axis);
+ flight.pos=ring.pos.slice();transitStart(ring);
+ const early=transit?.lane&&foundryBreakupAge(lead)===0;advanceFoundryBreakup(lead,2.5);
+ lead=obj();const restored=!transit&&lead.health===450&&dist(flight.pos,lead.pos)<160&&!state.leftConvoy;
+ state.pos=V.sub(ring.pos,V.mul(axis,1850));foundryPose(lead,state.pos,axis);
+ flight.pos=ring.pos.slice();transitStart(ring);updateTransit(transit.duration+.01);
+ advanceFoundryConvoy(lead,40);advanceFoundryConvoy(lead,.01);`);
+ assert.ok(run("early&&restored&&state.pilotCleared&&state.phase==='ride'&&lead.health===450"));
+});
+
 test('the opening Rogue fires three full-yield guns in timed bursts and keeps its trigger state across saves',()=>{
  const run=game();
  run(`p=newPilot('classic');spawnLocal();enterFlight();p.mission={source:'story',index:0,step:3,n:0,system:p.system,foundryRevision:4};buildStage(false);

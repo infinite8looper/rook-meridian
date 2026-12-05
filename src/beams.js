@@ -54,7 +54,7 @@ function weaponRayContact(from,axis,e,limit,margin=0){
  }
  if(e.surveySite||e.surveyRecorder)return surveyRayContact(e,from,axis,limit);
  if(hullWreck(e)){
-  const hull=shipMesh(e.model),entry=raySphere(from,axis,e.pos,contactTree(hull).radius*e.scale);
+  const hull=e.foundryWreck?vesselHullMesh(e):shipMesh(e.model),entry=raySphere(from,axis,e.pos,contactTree(hull).radius*e.scale);
   return entry===null||entry>limit?null:orientedMeshContact(hull,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,from,axis,limit);
  }
  const plain=plainVesselHull(e);
@@ -142,7 +142,7 @@ function fireBeam(origin,axis,spec,mount,right=flight.direction[0]){let hit=null
  else if(hit?.courierPacket)damageCourierPacket(hit,spec.damage);
  else if(hit?.recoveryCase!==undefined)damageRecoveryCase(hit,spec.damage);
  if(hit?.surveySite||hit?.surveyRecorder)damageSurveyHardware(hit,spec.damage);
- if(hit?.kind==='escort')damageEscort(hit,spec.damage,spec.shieldDamage??spec.damage,spec.kind,true);
+ if(hit?.kind==='escort'){foundryProjectileHit(hit,spec.damage);damageEscort(hit,spec.damage,spec.shieldDamage??spec.damage,spec.kind,true);}
  if(hit?.burialSerial&&hit.kind==='wreck')openDawnStores(hit,end);
  if(hit?.torpedoSerial)clearDefenseTorpedo(hit);
  if(hit?.bellCharge)detonateBellCharge(hit);

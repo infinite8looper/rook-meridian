@@ -98,6 +98,22 @@ async function projectorFilm(evaluate){
   return 'visible coarse, fine, label and wire samples '+samples.join(', ');
  }};
 }
+function foundryFilm(evaluate){
+ let burning=0,separated=0,visibleHull=false;
+ return {async frame(){
+  const [age,pieces,span]=await evaluate(`(()=>{
+   const ship=world.find(e=>e.freightSlot===1&&!e.dead);
+   const wrecks=world.filter(e=>e.foundryWreck==='USV Rowan');
+   return [ship?foundryBreakupAge(ship)??-1:null,wrecks.length,wrecks.length===2?dist(wrecks[0].pos,wrecks[1].pos):0];
+  })()`);
+  if(age===-1)visibleHull=true;
+  if(age!=null&&age>=0)burning++;
+  if(pieces===2&&span>5)separated++;
+ },finish(){
+  if(!visibleHull||burning<38||separated<12)throw Error('Foundry film missed the intact ship, timed breakup or drifting wrecks');
+  return burning+' breakup frames, '+separated+' separated hull frames';
+ }};
+}
 function valveFilm(evaluate){
  const angles=new Set(),readings=new Set();let reached=false,released=false;
  return {async frame(){
@@ -192,7 +208,7 @@ async function capture(name,url,take){
   if(scenes[name].motion){
    const {frames,hz}=scenes[name].motion,dir=path.join(drafts,name);
    await mkdir(dir);
-   const film=scenes[name].kind==='custody'?valveFilm(evaluate):await projectorFilm(evaluate);
+   const film=scenes[name].foundryCasualty?foundryFilm(evaluate):scenes[name].kind==='custody'?valveFilm(evaluate):await projectorFilm(evaluate);
    for(let i=0;i<frames;i++){
     await evaluate('gameLoop(lastRender+1000/'+hz+')');
     await film.frame(i);

@@ -58,7 +58,7 @@ function foundryPose(leader,pos,axis,speed=0){
   }
 }
 
-function foundryState(stage,first,relay){
+function foundryState(stage,first,relay,escapeRing){
   const m=p.mission,state=m.convoy??={};
   if(!state.hulls){
     const initial=state.hull==null?foundryTransportHull:150;
@@ -78,11 +78,19 @@ function foundryState(stage,first,relay){
   if(state.stage!==stage.kind){
     state.stage=stage.kind;
     state.checkpoint=state.hulls.slice();
+    state.checkpointBreakups={...state.breakups};
+    state.checkpointWrecks=Object.keys(p.foundryWrecks||{});
+    state.checkpointRowanHits=state.rowanHits||0;
     state.leg=stage.kind==='escape'?1:0;
     state.phase=stage.kind==='escort'?'form':stage.kind==='kill'?'jam':'evade';
     if(!state.pos&&stage.kind==='escort'&&m.foundryRevision>=4){
       const approach=V.unit(V.sub(relay.pos,first.pos));
       state.pos=V.sub(first.pos,V.mul(approach,230));
+    }else if(!state.pos&&stage.kind==='kill'&&m.foundryRevision>=4){
+      // Retail ambush checkpoint: lead transport (31725,275,-66664),
+      // ring 34 (34186,0,-67965). Keep the stand-off on the local route.
+      const axis=V.unit(V.sub(escapeRing.pos,first.pos));
+      state.pos=V.sub(escapeRing.pos,V.mul(axis,2797.275));
     }else state.pos=(state.pos||(stage.kind==='escort'?first:relay).pos).slice();
     state.checkpointPos=state.pos.slice();
     state.time=0;state.down=[];state.pursuit=[];state.ride=null;state.linked=false;
@@ -168,10 +176,10 @@ function foundryAmbushTarget(rogue,leader){
 
 function buildFoundryConvoy(stage){
   const rings=foundryRings(),first=rings[0],relay=getE(first.mate);
-  const state=foundryState(stage,first,relay);
+  const state=foundryState(stage,first,relay,rings[1]);
   const carriage=U.guns.findIndex(g=>g.registry==='Freight train turret'),pursuit=U.guns.findIndex(g=>g.registry==='Transport U3 turret');
   const freighters=foundryFreighters.map((spec,i)=>{
-    if(state.hulls[i]<=0)return null;
+    if(state.hulls[i]<=0&&state.breakups?.[i]==null)return null;
     const existing=world.find(e=>e.freightSlot===i&&!e.dead);
     const surveyed=p.mission.foundryRevision>=4;
     const vesselClass=i===0?'Four-pod Transport':'Two-pod Transport';
@@ -209,6 +217,107 @@ function defendFoundryConvoy(ship,dt){
   const axis=V.unit(V.sub(victim.pos,ship.pos));
   updateNpcEquipment(ship,axis,dt,victim);
   fireNpcGuns(ship,axis,victim,true,victim.pos,dt);
+}
+
+function foundryProjectileHit(ship,damage){
+  if(ship.freightSlot!==1||!ship.freightPods||!(damage>0))return;
+  const state=p.mission.convoy;
+  if(state.breakups?.[1]!=null||!(state.stage==='kill'||state.stage==='escape'&&!state.deployed))return;
+  state.rowanHits=(state.rowanHits||0)+1;
+  if(state.rowanHits===60)igniteFoundryTransport(ship);
+}
+
+function igniteFoundryTransport(ship){
+  const state=p.mission.convoy,slot=ship.freightSlot;
+  state.breakups??={};
+  if(state.breakups[slot]!=null)return;
+  ship.health=state.hulls[slot]=0;
+  state.breakups[slot]=0;
+  foundryBreakupBlast(ship,[-.4,.13,-.76-ship.freightPods*.61+.5],16,true);
+  save();
+}
+
+function foundryBreakupBlast(ship,local,size,audible){
+  const point=mountToWorld(local,ship.pos,V.basis(ship.yaw,ship.pitch,ship.roll),ship.scale);
+  effect3D('detonation',point,size);burst(point,'#ffae65',Math.ceil(size*.35),size*.9);
+  if(audible)soundAt('explosion',point,{size});
+}
+
+function foundryBreakupAge(e){
+  return e.freightSlot===undefined?null:p.mission?.convoy?.breakups?.[e.freightSlot];
+}
+function visitFoundryBreakup(ship,r){
+  const age=foundryBreakupAge(ship),basis=V.basis(ship.yaw,ship.pitch,ship.roll),paint=skinFor(ship);
+  const parts=age<1.75?['stern','bow','bridge']:['stern','bow'];
+  const driftTime=Math.max(0,age-2.475);
+  const separation=driftTime?{...ship,pos:V.sub(ship.pos,V.mul(ship.vel,driftTime))}:null;
+  for(const part of parts){
+    const drifting=separation?foundryWreckPose(separation,part,driftTime):null;
+    r.mesh('transport break '+ship.model+part+paint,()=>Models.transportPart(ship.model,part,paint),
+      drifting?.pos||ship.pos,ship.scale,drifting?V.basis(drifting.yaw,drifting.pitch,drifting.roll):basis);
+  }
+  visitNpcEquipment(ship,r);
+}
+
+function foundryWreckPose(record,part,age){
+  const side=part==='bow'?1:-1;
+  const axis=V.basis(record.yaw,record.pitch,record.roll);
+  const vel=V.add(record.vel,mountToWorld([side*2.2,side*.8,side*7],[0,0,0],axis,1));
+  return {vel,pos:V.add(record.pos,V.mul(vel,age)),yaw:record.yaw+side*.037*age,
+    pitch:record.pitch-side*.018*age,roll:record.roll+side*.042*age};
+}
+function positionFoundryWreck(e){
+  const record=p.foundryWrecks[e.foundryWreck];
+  Object.assign(e,foundryWreckPose(record,e.foundryPart,record.age));
+}
+function placeFoundryWreck(record){
+  for(const part of ['bow','stern']){
+    const e=add('wreck',record.name+' · '+part,record.pos.slice(),{
+      foundryWreck:record.name,foundryPart:part,paint:record.paint,model:record.model,scale:record.scale,r:record.scale*4,
+      entry:'Foundry convoy/'+record.name+'/'+part
+    });
+    positionFoundryWreck(e);
+  }
+}
+function restoreFoundryWrecks(){
+  for(const record of Object.values(p.foundryWrecks||{}))if(record.system===p.system)placeFoundryWreck(record);
+}
+function leaveFoundryWreck(ship){
+  const record={name:ship.name,system:p.system,model:ship.model,scale:ship.scale,paint:skinFor(ship),age:.025,
+    pos:V.sub(ship.pos,V.mul(ship.vel,.025)),vel:ship.vel.slice(),yaw:ship.yaw,pitch:ship.pitch,roll:ship.roll};
+  (p.foundryWrecks??={})[ship.name]=record;placeFoundryWreck(record);
+}
+
+// Times in seconds from the 2.5-second transport death fuse. Each flash
+// starts at the part of this hull that is failing.
+const foundryBreakupCues=[
+  [.25,[0,-.26,-.48],10,false],[.75,[-.57,-.06,.26],21,true],
+  [1,[.57,-.06,.13],26,true],[1.75,[0,.43,1.60],25,true],
+  [2.25,[.42,.23,.63],18,false],[2.475,[0,.13,-.53],51,true]
+];
+function advanceFoundryBreakup(ship,dt){
+  const state=p.mission.convoy,slot=ship.freightSlot,before=state.breakups?.[slot];
+  if(before==null)return false;
+  const age=state.breakups[slot]=Math.min(2.5,before+dt);
+  for(const [at,point,size,audible] of foundryBreakupCues)
+    if(before<at&&age>=at)foundryBreakupBlast(ship,point,size,audible);
+  if(age>=2.5){
+    delete state.breakups[slot];
+    if(slot!==0)leaveFoundryWreck(ship);
+    ship.dead=true;loseFoundryShip(ship);
+  }
+  return true;
+}
+
+function foundryEarlyLane(entry){
+  const state=p.mission?.convoy;
+  if(!(p.mission?.foundryRevision>=4)||state?.stage!=='escape'||state.leg!==1||!['evade','couple'].includes(state.phase))return;
+  const leader=world.find(e=>e.convoy&&!e.dead);
+  if(leader?.rings[1]!==entry)return;
+  if(dist(leader.pos,entry.pos)<=2000){state.pilotCleared=true;return}
+  state.leftConvoy=true;
+  notify('Alder is still outside the lane perimeter · convoy cover lost');
+  igniteFoundryTransport(leader);
 }
 
 function setFoundryJammer(leader,jammed){
@@ -316,6 +425,7 @@ function steerFoundry(leader,state,point,dt,speed){
 
 function advanceFoundryConvoy(leader,dt){
   const state=p.mission.convoy,entry=leader.rings[state.leg];
+  if(state.breakups?.[0]!=null||['arrive','report'].includes(state.phase)&&Object.keys(state.breakups||{}).length)return;
   if(state.phase==='jam'){
     if(p.mission.foundryRevision>=4){
       const restoredRing=leader.rings[1],delta=V.sub(restoredRing.pos,leader.pos),range=V.len(delta);
@@ -346,7 +456,7 @@ function advanceFoundryConvoy(leader,dt){
     return;
   }
   if(state.phase==='couple'){
-    if(dist(flight.pos,leader.pos)<360)beginFoundryRide(leader,state,entry);
+    if(state.pilotCleared||dist(flight.pos,leader.pos)<360)beginFoundryRide(leader,state,entry);
     return;
   }
   if(state.phase==='ride'){
@@ -408,6 +518,7 @@ function loseFoundryShip(ship){
   if(ship.freightSlot!==0){
     const leader=world.find(e=>e.convoy&&!e.dead);
     leader.freighters=leader.freighters.filter(e=>e!==ship);
+    if(state.phase==='report')p.mission.foundryMissing=foundryFreighters.filter((_,i)=>state.hulls[i]<=0).map(e=>e.name);
     if(transit?.follow===ship.id)releaseDisruptedLane();
     if(flight.auto===ship.id){flight.auto=leader.id;flight.autoMode='formation';}
     if(focusId===ship.id)focusId=leader.id;
@@ -420,8 +531,19 @@ function loseFoundryShip(ship){
 function retryFoundryConvoy(name){
   const state=p.mission.convoy;
   if(transit?.formation)releaseDisruptedLane();
+  if(state.leftConvoy){
+    if(transit?.lane)releaseDisruptedLane();
+    delete state.leftConvoy;
+    flight.pos=V.add(state.checkpointPos,[90,35,-90]);flight.vel=[0,0,0];
+    flight.throttle=flight.speed=0;flight.auto=null;
+  }
   delete p.mission.foundryMissing;
+  delete state.pilotCleared;
   state.hulls=state.checkpoint.slice();
+  for(const name of Object.keys(p.foundryWrecks||{}))if(!state.checkpointWrecks?.includes(name)){
+    world=world.filter(e=>e.foundryWreck!==name);delete p.foundryWrecks[name];
+  }
+  state.breakups={...state.checkpointBreakups};state.rowanHits=state.checkpointRowanHits||0;
   state.ward=state.checkpointWard;
   delete state.stage;state.pos=state.checkpointPos?.slice();
   const expired=new Set(world.filter(e=>e.mission).map(e=>e.id));
@@ -436,7 +558,7 @@ function foundryHint(){
   if(!state)return 'Rendezvous with the convoy';
   const orders={form:'Select a transport and press F4 to join formation',ride:'Hold formation through the lane',
     jam:'Cover the transports as they approach the disabled ring',
-    evade:'Protect the transports en route to the next ring',couple:'Regroup at the ring · F4 joins formation',
+    evade:'Cover Alder until she is within 2 km of the ring · F4 joins formation',couple:'Regroup at the ring · F4 joins formation',
     arrive:'Rendezvous with the convoy at Foundry',report:'Monitor the convoy channel'};
   return (orders[state.phase]||'Protect the transports')+' · hull '+state.hulls.map(h=>h>0?Math.ceil(h/state.hullCapacity*100)+'%':'lost').join(' / ');
 }

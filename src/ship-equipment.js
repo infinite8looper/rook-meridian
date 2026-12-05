@@ -300,6 +300,17 @@ function visitNpcEquipment(e,r){
  }
  const mounts=npcWeaponMounts(e);
  for(const mount of mounts){const spec=U.guns[mount.index],pose=npcMountPose(e,mount,mounts),age=simTime-(e.mountFired?.[mount.key]??-100);
+ const breakup=foundryBreakupAge(e);
+ if(breakup!=null){
+  const releasedAt=[2,null,null,0,.25][mount.slot];
+  if(releasedAt!=null&&breakup>=releasedAt){
+   const t=breakup-releasedAt,normal=pose.socketBasis[2];
+   const offset=V.add(V.mul(normal,3.8*t),V.mul(pose.socketBasis[0],.9*t));
+   const axis=V.unit(V.add(V.mul(pose.axis,Math.cos(t*.72)),V.mul(pose.socketBasis[1],Math.sin(t*.72))));
+   renderArticulatedWeapon(mount.index,V.add(pose.anchor,offset),axis,V.add(pose.center,offset),pose.socketBasis,mount.slot%2===1,r);
+   continue;
+  }
+ }
  r.fitting?.(mount);
  renderArticulatedWeapon(mount.index,pose.anchor,pose.axis,pose.center,pose.socketBasis,mount.turret&&mount.slot%2===1,r);if(age>=0&&age<.09)r.glow?.(pose.muzzle,spec.color,1.4*(1-age/.09));
  }

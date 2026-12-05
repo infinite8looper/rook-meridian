@@ -137,7 +137,7 @@
   }
   // Loft an elliptical shell through the designer's bulkhead sections. The
   // radius derivatives also give the canopy and cowling continuous normals.
-  function curvedShell(m,x,rings,canopy,finish){
+  function curvedShell(m,x,rings,canopy,finish,closeFloor=false){
     const last=rings.length-1,steps=canopy?14:24,arc=canopy?Math.PI:TAU;
     function sample(i,t){
       const a=rings[i],b=rings[i+1],dz=b[0]-a[0],prev=rings[Math.max(0,i-1)],next=rings[Math.min(last,i+2)];
@@ -169,6 +169,8 @@
           const color=finish(i,k,steps);
           face(a[k],a[k+1],b[k+1],color);face(a[k],b[k+1],b[k],color);
         }
+        if(closeFloor)quad(m,a[0].p,b[0].p,b[steps].p,a[steps].p,'gun',0,
+          add(mean([a[0].p,b[steps].p]),[0,.1,0]));
         a=b;
       }
     }
@@ -179,10 +181,10 @@
     }
     return vertex;
   }
-  function cockpit(m,x,y,z,scale,glazing='glass') {
+  function cockpit(m,x,y,z,scale,glazing='glass',closeFloor=false) {
     const profile=[[-.68,.18,.055,-.04],[-.42,.285,.24,-.02],[-.08,.293,.31,.0],[.19,.255,.285,-.012],[.52,.17,.166,-.027],[.73,.07,.072,-.046]];
     const rings=profile.map(([zz,w,h,cy])=>[z+zz*scale,w*scale,h*scale,y+cy*scale]);
-    const point=curvedShell(m,x,rings,true,()=>glazing);
+    const point=curvedShell(m,x,rings,true,()=>glazing,closeFloor);
     // The coaming and structural bows follow the actual glazing surface.
     for(const i of [1,4]){
       for(let k=0;k<14;k++){
@@ -606,17 +608,32 @@
     for(let j=0;j<=row%3;j++)box(m,[outer+side*.009,y,z+d*(.38+j*.07)],[.009,h*.24,.014],'white');
     box(m,[outer+side*.012,y+.026,z+d*.78],[.020,.019,.032],'amber',.62);
   }
-  function utilityTransport(bays,livery){
+  function utilityTransport(bays,livery,part='complete'){
     const m=mesh(),paint=mix('#aaa89d',livery||'#796f52',.18),end=-.76-bays*1.22;
+    const cut=-.53,bow=part==='bow',stern=part==='stern',cab=part==='bridge';
+    if(cab){cockpit(m,0,.43,1.60,.58,'glass',true);return m;}
     // Living quarters and bridge sit ahead of the overhead load frame. The
     // single main engine and its coolant circuit remain accessible aft.
-    body(m,0,[[end,.34,.24,.10],[end+.40,.46,.32,.11],[-.68,.31,.24,.14],[.90,.30,.24,.14],[1.32,.47,.39,.17],[1.74,.40,.34,.17],[2.12,.23,.19,.14]],paint,'steel','gun','beveled');
-    cockpit(m,0,.43,1.60,.58);
-    engine(m,0,.09,end,.34,'steel','amber');
+    const aft=[[end,.34,.24,.10],[end+.40,.46,.32,.11],[-.68,.31,.24,.14]];
+    const front=[[.90,.30,.24,.14],[1.32,.47,.39,.17],[1.74,.40,.34,.17],[2.12,.23,.19,.14]];
+    const joint=[cut,.309,.24,.14];
+    body(m,0,bow?[joint,...front]:stern?[...aft,joint]:[...aft,...front],paint,'steel','gun','beveled');
+    if(!bow&&!stern)cockpit(m,0,.43,1.60,.58);
+    if(!bow)engine(m,0,.09,end,.34,'steel','amber');
+    if(bow||stern){
+      // Plated end bulkheads, pipe bores and insulation under the broken keel.
+      const face=cut+(bow?-.005:.005);
+      for(const x of [-.14,.14]){
+        box(m,[x,.14,face],[.13,.29,.024],'#65534a');
+        cylinderZ(m,x,.18,face-.023,face+.023,.048,.048,'gun',12);
+        cylinderZ(m,x,.18,face-.026,face+.026,.030,.030,'black',12);
+      }
+    }
     m.podSeats=[];m.runningLights=[];
     for(const side of [-1,1]){
       const x=side*.57;
       for(let bay=0;bay<bays;bay++){
+        if(bow&&bay>0||stern&&bay===0)continue;
         const z=.74-1.22*(bay+1),d=1.13;
         const medical=bays===2&&bay===1,mark=medical?'#c4cfb9':'#d2b77e';
         freightContainer(m,x,-.06,z,.61,.59,d,side,medical?'#7c4c43':'#9f5545',mark,bay);
@@ -639,21 +656,25 @@
       const walkwayX=side*.46;
       // Pump housings and replaceable heat sinks occupy the service space
       // between the cargo bay and nozzle. Each tank meets its supply pipe.
-      cylinderZ(m,side*.398,.13,end+.30,end+1.23,.134,.134,'steel',20);
-      for(const z of [end+.40,end+.80,end+1.14])
-        cylinderZ(m,side*.398,.13,z,z+.055,.148,.148,'gun',20);
-      tube(m,[side*.398,.13,end+1.23],[side*.27,.34,end+1.32],.041,.029,'#97775b',10);
-      for(let fin=0;fin<9;fin++){
-        const z=end+.41+fin*.085;
-        box(m,[side*.40,-.067,z],[.25,.114,.03],fin%3?'gun':'steel');
+      if(!bow&&(!stern||side>0)){
+        cylinderZ(m,side*.398,.13,end+.30,end+1.23,.134,.134,'steel',20);
+        for(const z of [end+.40,end+.80,end+1.14])
+          cylinderZ(m,side*.398,.13,z,z+.055,.148,.148,'gun',20);
+        tube(m,[side*.398,.13,end+1.23],[side*.27,.34,end+1.32],.041,.029,'#97775b',10);
+        for(let fin=0;fin<9;fin++){
+          const z=end+.41+fin*.085;
+          box(m,[side*.40,-.067,z],[.25,.114,.03],fin%3?'gun':'steel');
+        }
       }
-      for(let z=end+.31;z<1.18;z+=.36)tube(m,[walkwayX,.29,z],[walkwayX,.405,z],.012,.012,'steel',6);
-      tube(m,[walkwayX,.405,end+.31],[walkwayX,.405,1.18],.015,.015,'edge',8);
-      for(let j=0;j<5;j++){
+      for(let z=end+.31;z<1.18;z+=.36)if(!(bow&&z<cut||stern&&z>cut))
+        tube(m,[walkwayX,.29,z],[walkwayX,.405,z],.012,.012,'steel',6);
+      tube(m,[walkwayX,.405,bow?cut:end+.31],[walkwayX,.405,stern?cut:1.18],.015,.015,'edge',8);
+      if(!bow)for(let j=0;j<5;j++){
         const z=end+.44+j*.063;
         box(m,[side*.36,.33,z],[.23,.065,.032],'gun');
       }
-      tube(m,[side*.27,.34,end+.24],[side*.27,.34,.81],.024,.024,'#97775b',10);
+      tube(m,[side*.27,.34,bow?cut:end+.24],[side*.27,.34,stern?cut:.81],.024,.024,'#97775b',10);
+      if(stern)continue;
       box(m,[side*.402,.16,1.49],[.06,.30,.24],'gun');
       box(m,[side*.437,.156,1.49],[.015,.24,.18],paint);
       box(m,[side*.447,.157,1.55],[.012,.075,.019],'edge');
@@ -1295,5 +1316,8 @@
     const i=shipIndex(kind),[family,variant]=specifications[i];
     return cached('s'+i+'_'+(factionColor||''),()=>family==='transport'?utilityTransport(variant,factionColor):family==='interceptor'?morrowglass(factionColor):family==='barge'?bale(factionColor):family==='strike'?lintel(factionColor):family==='packet'?glasswing(factionColor):family==='tug'?capstan(factionColor):family==='race'?mainspring(factionColor):family==='survey'?sounder(factionColor):family==='cargo'?cargo(variant,factionColor):family==='capital'?capital(variant,factionColor):family==='nomad'?nomad(variant):fighter(family,variant,factionColor));
   }
-  globalThis.Models=Object.freeze({names:Object.freeze(names),shipIndex,ship,wreckTrain:loaded=>cached('broken-train-'+loaded,()=>cargo(9,null,loaded)),trainPod:side=>cached('blue-train-pod-'+side,()=>{const m=mesh();freightContainer(m,0,0,-.555,.50,.4,1.11,side,'#355f87','#7dabb7',0);return m}),cabinStripe,nozzleCuff:()=>cached('nozzle-cuff',nozzleCuff),galleryCar:()=>cached('galleryCar',galleryCar),station:(k=0)=>cached('st'+k,()=>station(k)),gate:()=>cached('gate',gate),choirGate:()=>cached('choir-gate',choirGate),tradeLane:()=>cached('tradeLane',tradeLane),gateRotor:()=>cached('gateRotor',gateRotor),rock:(seed=1,ice=false,tailings=false,greenstone=false,geology='')=>cached('r'+seed+geology+(greenstone?'v':ice?'i':tailings?'c':''),()=>rock(seed,ice,tailings,greenstone,geology)),buoy:()=>cached('buoy',buoy)});
+  function transportPart(model,part,livery){
+    return cached('transport-'+model+'-'+part+'-'+(livery||''),()=>utilityTransport(specifications[model][1],livery,part));
+  }
+  globalThis.Models=Object.freeze({names:Object.freeze(names),shipIndex,ship,transportPart,wreckTrain:loaded=>cached('broken-train-'+loaded,()=>cargo(9,null,loaded)),trainPod:side=>cached('blue-train-pod-'+side,()=>{const m=mesh();freightContainer(m,0,0,-.555,.50,.4,1.11,side,'#355f87','#7dabb7',0);return m}),cabinStripe,nozzleCuff:()=>cached('nozzle-cuff',nozzleCuff),galleryCar:()=>cached('galleryCar',galleryCar),station:(k=0)=>cached('st'+k,()=>station(k)),gate:()=>cached('gate',gate),choirGate:()=>cached('choir-gate',choirGate),tradeLane:()=>cached('tradeLane',tradeLane),gateRotor:()=>cached('gateRotor',gateRotor),rock:(seed=1,ice=false,tailings=false,greenstone=false,geology='')=>cached('r'+seed+geology+(greenstone?'v':ice?'i':tailings?'c':''),()=>rock(seed,ice,tailings,greenstone,geology)),buoy:()=>cached('buoy',buoy)});
 })();

@@ -13,7 +13,8 @@ For the original player requests, concrete implementation approaches and visual 
 - [x] Fly the six-fighter ambush and escape in the starter ship with two attackers assigned to Rook. The fight took 194 seconds, the escape 98 seconds, and Alder, Rowan and Larch all landed. Rook retained 67 hull throughout.
 - [x] Build distinct four- and two-pod transports. Match the crew’s scanner reports, discovery notebook and turret seats to the physical ships. Verify the assembly position and outside wing clearance.
 - [x] Repeat the sortie with the larger hulls and original gun timing. The convoy reached Foundry after one restart, both trailers were lost and their rescue messages played. The exposed, stationary pilot eventually lost all shields and 32 hull. The saved pilot in the freighter’s shadow took no hits in the 80-second control.
-- [ ] Rebuild the trailer’s 60-hit breakup and the flagship loss when the pilot enters the restored lane early. Verify the timed breakage, an ordinary formation transit, checkpoint restoration, and reloading halfway through the breakup.
+- [x] Restore Rowan’s 60-hit trigger and the flagship loss outside the 2 km lane perimeter. Verify the 2.5-second breakup, checkpoint rollback, safe independent entry, formation transit and save restoration mid-breakup. The bow and stern drift as solid wrecks and survive a return to the system.
+- [ ] Compare the full first prison rescue to the reference. The fitted starter run repeatedly lost Cinder under NPC fire. Check the original prison liner hull, initial damage, NPC protection and reinforcement trigger, including the deliberate player-fire failure branch.
 
 ## Slate receiving deck · visual rework still open
 

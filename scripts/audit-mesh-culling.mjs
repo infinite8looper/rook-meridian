@@ -152,6 +152,7 @@ const catalog={
  'Landmarks.archFoundation':`[['Landmarks.archFoundation(archRockRings,archBoreRadius)',Landmarks.archFoundation(archRockRings,archBoreRadius)]]`,
  // Ship hulls: every model index, and every hull the registry sells.
  'Models.shipIndex':null,
+ 'Models.transportPart':`['Two-pod Transport','Four-pod Transport'].flatMap(name=>['bow','stern','bridge'].map(part=>['Models.transportPart('+name+', '+part+')',Models.transportPart(Models.shipIndex(name),part)]))`,
  'Models.ship':`[...new Set([...Models.names.keys(),...U.ships.map(o=>o.model)])].map(i=>['Models.ship('+i+' '+(Models.names[i]||U.ships.find(o=>o.model===i)?.name)+')',shipMesh(i)])`,
  'Models.wreckTrain':range('Models.wreckTrain','false,true'),
  'Models.trainPod':range('Models.trainPod','-1,1'),
