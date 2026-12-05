@@ -548,6 +548,25 @@ test('original shipyards use individual hull ranks independently of weapon class
  assert.equal(run("Regions.hullMarketRank(U.ships.find(s=>s.expansion))"),undefined);
 });
 
+test('forward gun counters charge the listed credit price including the Order quartermaster discounts',()=>{
+ const run=game();
+ run(`p=newPilot('free');mountViewer=()=>{};mode='station';p.system='Omicron Minor';p.port='Toledo';p.rank=40;
+   const id=U.guns.findIndex(g=>g.registry==="Death's Hand Mk I");
+   counter.type='gun';counter.stock='dealer';counter.selected.gun=id;
+   const baseline=inventoryCounts()[id]||0,includes=dealerStock('gun').includes(id),body=counterBody('gun');
+   p.credits=69;checkout('transact');const declined=p.credits===69&&(inventoryCounts()[id]||0)===baseline;
+   p.credits=70;checkout('transact');const bought=p.credits===0&&inventoryCounts()[id]===baseline+1;
+   counter.stock='hold';counter.selected.gun=id;checkout('sellware');`);
+ assert.ok(run("includes&&body.includes('70 cr')&&declined&&bought"));
+ assert.equal(run('p.credits'),42);
+ assert.ok(run("inventoryCounts()[id]===baseline||(!inventoryCounts()[id]&&!baseline)"));
+ const price=name=>run('U.guns.find(g=>g.registry==='+JSON.stringify(name)+').price');
+ assert.equal(price('Justice Mk I'),500);assert.equal(price('Justice Mk II'),860);
+ assert.equal(price('Stunpulse'),770);assert.equal(price('Reaper Mk II'),140);
+ assert.equal(price('Wyrm Type 2'),120480);assert.equal(price('Justice Mk II Turret'),1830);
+ assert.equal(price('Reaper Mk I Turret'),70);assert.equal(price('Salamanca Turret'),120480);
+});
+
 test('retail turret families preserve saved gun indices and their original counter clearances',()=>{
  const run=game();
  assert.equal(run("U.guns[213].name"),'Registry Light');
