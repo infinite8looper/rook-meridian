@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 5 · Integrating the Claude work
+
+Start from the latest pushed development and compare it with `integration/claude-reviewed-drafts`. The original Claude worktrees and the local December 4 report are preserved. The reviewed integration descends from `086c020` through the native frontier tables (`bc4ebc0`). It combines those tables with surveyed faction brokers and equipment drops, ordinary civilian allegiances, moving hull collisions, ordnance, phone controls and HUD, mesh repairs, Canvas triangle ordering and the real-input browser driver. Several original worktrees carry duplicate patch IDs. Use `git cherry` before importing additional changes.
+
+The frontier adds 46 wrecks. The borrowed knife, diamond freighter and Veil-17 hunter captures were rendered from the browser through `npm run previews -- --only rift-5-borrowed-knife,rift-41-slow-dowry,veil-17-strike-plate --output /tmp/rook-wrecks`. For interaction checks run `node scripts/play-driver.mjs --scenario scripts/play/basic-flight.mjs --width 1000 --height 680 --output /tmp/rook-flight`; repeat with `weapon-views.mjs` and `weapon-salvage.mjs`. The M2 Max hardware WebGL runs confirmed simultaneous drag and fire, all four beam families hitting in cockpit and chase views, all eight combinations of tractor command and view, and recovery of the same spare weapon after jettison. The salvage exercise stages a solvent pilot, a missed loot roll and a winning one. The kills, pickups and manifest actions use genuine input events. The weapon view fixtures stage targets and loadouts. The other recovered campaign and contract browser drivers still need route-by-route review.
+
+Four regressions in the first combined run had independent causes. The broker test tried to buy standing while docked nowhere. The Canvas ice test read hexadecimal colours as decimal strings. The launch test mistook a harmless carbon label for a lethal zone. The Sinking Fund wreck lies inside Longnight Bank under the combined mining and salvage charts. The repaired checks exercise an actual licensed broker, RGB channel values, damaging zones and mine triggers, and the wreck's charted field and zero radiation. New visual work and the remaining acceptance criteria are tracked in [the player brief](PLAYER-BRIEF.md) and [work tracker](TASKS.md). The complete comparison against the original game remains open.
+
 ## December 4 · Active development
 
 Jeremy resumed work and asked to continue while allowance remains. Full Freelancer parity is still the goal. The open [receiving-deck review](TASKS.md#slate-receiving-deck--visual-rework-still-open) and [original player requests](PLAYER-BRIEF.md) record the visual target.
