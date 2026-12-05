@@ -122,7 +122,7 @@ The tractor browser fixture now clicks the actual **Tractor target** button with
 
 Tests cover independent flat-rate losses, pause/dock behavior, saved freshness, jettison/recovery, loose canister decay, lane travel and clearing the freshness clock after selling the last unit. The browser smoke check starts cargo just before spoilage, observes a loss through the real game loop, then verifies that opening the cargo manifest pauses its clock and displays freshness. The cargo manifest was visually inspected. Exact stock-game intervals remain unaudited.
 
-![Waystation Nine’s commodity counter](https://infinite8looper.github.io/rook-meridian/previews/waystation-cargo.webp?capture=2dbe2f72ea508cd4)
+![Waystation Nine’s commodity counter](https://infinite8looper.github.io/rook-meridian/previews/waystation-cargo.webp?capture=bd26058f5c681b55)
 
 ## Named pilot checkpoints
 
@@ -166,7 +166,7 @@ Tests verify opacity/phase continuity, timed reveal, reset behavior and lane exc
 
 Simulation tests verify current cargo/weapon identity, independent snapshot data, explicit refresh and rejection of remote/docked/transit scans. The browser check clicks Scan and Refresh in Contacts, verifies changed cargo counts, then checks the disabled control outside range. The desktop report was visually inspected. Records show flight-time age rather than wall-clock age; menus pause the simulation.
 
-![A scanned freighter and its fitted equipment](https://infinite8looper.github.io/rook-meridian/previews/target-status.webp?capture=4e30912f91414bdb)
+![A scanned freighter and its fitted equipment](https://infinite8looper.github.io/rook-meridian/previews/target-status.webp?capture=914cbe1b37e15ed8)
 
 ## NPC weapon banks
 
