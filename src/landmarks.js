@@ -1554,16 +1554,38 @@
     return m;
   }
   function outerAirlock(){
-    const m=mesh(),profile=[[275,-415],[275,-175],[257,-91],[258,-14],[282,10],[328,-2],[391,-45],[430,-151],[465,-175]];
+    // Follow one continuous section round the annular pressure casing. The rear
+    // bulkhead and the return along the throat can be seen from inside the sphere.
+    const m=mesh(),profile=[[275,-415],[275,-175],[257,-91],[258,-14],[282,10],[328,-2],
+      [391,-45],[430,-151],[465,-175],[465,-186],[451,-196],[339,-203],
+      [320,-216],[303,-270],[298,-398],[292,-415],[286,-421],[279,-421],[275,-415]];
+    m.surfaceAtlas='art/material-dyson.webp';m.uv=[];
+    // The annulus is almost a kilometre across. Keep one atlas repeat near
+    // 150 metres as the metal bends from the throat onto the mounting flange.
     for(let i=0;i<72;i++){
-      const a=i*TAU/72,b=(i+1)*TAU/72;
+      const a=i*TAU/72,b=(i+1)*TAU/72,u0=(i%5)/5,u1=u0+1/5;
+      let along=0;
       for(let j=0;j<profile.length-1;j++){
         const [r,y]=profile[j],[r2,y2]=profile[j+1];
-        quad(m,radial(a,r,y),radial(b,r,y),radial(b,r2,y2),radial(a,r2,y2),shade(j<3?'#455057':j===4?'#abb0a7':'#788780',.89+.10*Math.cos(i*7+j*9)));
+        const length=Math.hypot(r2-r,y2-y)/150,end=along+length;
+        const color=shade(j<3?'#455057':j===4?'#abb0a7':'#788780',.89+.10*Math.cos(i*7+j*9));
+        while(along<end){
+          const tile=Math.floor(along),next=Math.min(end,tile+1);
+          const t=1-(end-along)/length,s=1-(end-next)/length;
+          const at=(angle,k)=>radial(angle,r+(r2-r)*k,y+(y2-y)*k);
+          const uvStart=m.p.length/3*2;
+          quad(m,at(a,t),at(b,t),at(b,s),at(a,s),color);
+          m.uv.length=uvStart;
+          m.uv.push(u0,along-tile,u1,along-tile,u1,next-tile,u0,along-tile,u1,next-tile,u0,next-tile);
+          along=next;
+        }
       }
       if(i%3===0){
         tube(m,radial(a,259,-81),radial(a,259,-23),1.6,1.6,'#a1d5b1',8,.6);
         tube(m,radial(a,315,-3),radial(a,413,-141),5,9,'#4c5a57',8);
+        // Flanged external coolant returns descend the back of the pressure shell.
+        const rim=radial(a,423,-201),knee=radial(a,325,-229),foot=radial(a,305,-381);
+        tube(m,rim,knee,3.2,3.2,'#8a8c7b',8);tube(m,knee,foot,3.2,3.2,'#757967',8);
       }
     }
     return m;
