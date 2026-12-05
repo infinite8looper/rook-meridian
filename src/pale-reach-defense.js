@@ -222,7 +222,7 @@ function trackBatteryAxis(from,to,basis,dt,rate=0){
  const angle=Math.acos(cosine),step=rate?Math.min(angle,rate*dt):angle*(1-Math.exp(-2.7*dt));
  return V.unit(V.add(V.mul(from,Math.cos(step)),V.mul(V.unit(tangent),Math.sin(step))));
 }
-function defenseGunCount(e){return e.furnaceWatch?1:e.walkerPlatform?7:e.walkerRig!=null?10:e.shelfBerth?4:e.cityGun!=null?8:e.outerBattery!=null?1:2}
+function defenseGunCount(e){return e.furnaceWatch||e.picket===1?1:e.walkerPlatform?7:e.walkerRig!=null?10:e.shelfBerth?4:e.cityGun!=null?8:e.outerBattery!=null?1:2}
 function batteryRefireTime(e,weapon){if(isWalkerRig(e)||e.shelfBattery||e.shelfBerth||e.cityGun!=null)return .5;return Math.max(1/weapon.rate,e.gunboat?2.1:3.1)}
 function updateDefenseBattery(e,victim,dt){
  e.fire=Math.max(0,(e.fire??1)-dt);e.batteries??=[];

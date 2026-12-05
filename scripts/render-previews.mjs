@@ -7,13 +7,13 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
 import {parseArgs} from 'node:util';
-import {scenes,previewFilename} from './previews/scenes.mjs';
+import {scenes as gallery,recipes as scenes,previewFilename} from './previews/scenes.mjs';
 
 const {values}=parseArgs({options:{only:{type:'string'},canvas:{type:'boolean'},video:{type:'boolean'},audio:{type:'boolean'},stills:{type:'string'},list:{type:'boolean'},output:{type:'string',default:'dist/previews'}}});
 if(values.stills&&!values.video)throw Error('--stills requires --video');
 const movieSeconds=12,movieFrames=30*movieSeconds;
 const filmStills=['frostline-gate','jump-tunnel'];
-const names=values.video||values.audio?[]:values.only?.split(',')??Object.keys(scenes);
+const names=values.video||values.audio?[]:values.only?.split(',')??Object.keys(gallery);
 for(const name of names)if(!Object.hasOwn(scenes,name))throw Error('Unknown preview '+name);
 if(values.list){console.log(names.join('\n'));process.exit(0)}
 const root=process.env.ROOK_CAPTURE_BUILD;

@@ -1,0 +1,90 @@
+'use strict';
+
+// Native wrecks of eight more systems. See the how-to at the top of rift-wrecks.js.
+// needs names the survey flag of a system whose chart is already in retail coordinates.
+
+// Veil-17. The offset keeps Glass Gate Station on its existing berth. The folds and the gate move with it.
+registerNativeWrecks('Sigma-17',{offset:[12200,50,13028],ports:[
+ ['Atka Research Station',-12374,-12408,0],
+ ['hole:Omicron Theta',15733,14439,0],['hole:Sigma-19',-9401,-21261,-160],['hole:Sigma-13',-22441,-10245,-135],['gate:Sigma-19',7528,-31099,-150]
+]},[
+ {name:'Brood Hen',hull:'Rhino',pos:[20785,0,-2621],angles:[40,0,20],gun:'Heavy Starbeam',turret:['Adv. Starbeam Turret',5],cargo:['Alien Organisms',20],
+  rumor:'“The Brood Hen took twenty live flasks out past the last beacon, with five turrets to mind them. She is a long way east of the station and a little south of its line.”',
+  note:'The flasks ride in a crate packed with straw, and somebody pencilled a hen on the lid. All five turrets are trained out to starboard. Nothing is trained to port.'},
+ {name:'Strike Plate',hull:'Hammerhead',pos:[13065,0,16750],angles:[143,10,57],gun:'BLUE BLAZE',turret:['Gunslinger Mk I Turret',1],warheads:10,
+  rumor:'“A Guild hunter sat off the Hollow Lantern fold for a month with two blue guns no dealer would price. Look south-west of the fold, inside four kilometres.”',
+  note:'She lies nearly on her back. The two guns are a blue I have not seen on any rack, with no plate and a striker worn bright on each. The ten rounds beside them carry the Guild’s thumb-wide bands.'}
+]);
+
+// Veil-19. The offset puts the retail position of the liner on its existing berth. No port moves.
+registerNativeWrecks('Sigma-19',{offset:[-460,50,-16392]},[
+ {name:'Garden Gate',hull:'Stiletto',pos:[-15952,200,-21049],angles:[45,0,30],gun:'Wyrm Type 1',turret:['Dragoon Type 1 Turret',1],cargo:['Cardamine',20],
+  rumor:'“She ran Nightbloom to Crimson Gate’s back door on Castaway guns. Her last bearing was north of the station and well to the west, two hundred metres over the plane.”',
+  note:'Twenty cartons under a false deck, each tied with garden twine. The guns are Castaway work on a hull the Castaways never built. Whoever fitted them signed the bracket.'},
+ {name:'Gauge Glass',hull:'Falcon',pos:[8672,0,-24758],angles:[40,35,-30],gun:'Sunblast B',turret:['Skyblast A Turret',1],
+  rumor:'“The Harvesters lost an escort almost due north of Crimson Gate, further out than their rigs ever went. Her turret was a class better than her guns.”',
+  note:'A sight glass from a fuel rig is wired to the dash, half full of something amber. The turret is newer than the guns, and its collar is in another crew’s paint.'},
+ {name:'Spade Work',hull:'Centurion',pos:[20803,0,20244],angles:[30,0,30],gun:'Angelito Mk II',turret:['Angelito Mk I Turret',1],cargo:['Artifacts',20],
+  rumor:'“A Privateer came through from the Hollow systems with twenty pieces he had dug out of somewhere. He is east of Crimson Gate and a little south, on the plane.”',
+  note:'Twenty pieces wrapped in sacking. Each has a tag in a neat hand giving the depth, the date and which wall. There is dried mud on the rudder pedals.'}
+]);
+
+// Drift-23. The surveyed chart is already in retail coordinates.
+registerNativeWrecks('Tau-23',{needs:'verdantSurvey'},[
+ {name:'Deep Pocket',hull:'Barracuda',pos:[7302,-1000,10479],angles:[45,0,50],gun:'Winchester Mk II',turret:['Gunslinger Mk I Turret',1],
+  rumor:'“A Guild hunter followed a warrant into the first mine bank and went under it to wait. A full kilometre under. Nobody told him the warrant was paid.”',
+  note:'She lies a kilometre under the plane with the mines overhead. The pilot sewed a pocket inside the seat cover. It holds a dock chit for two guns and a turret, paid in full.'},
+ {name:'Milk Run',hull:'Train',scale:32,pos:[21340,0,22673],angles:[30,0,20],pods:[4,6,3,2],cargo:['Beryllium',15],
+  rumor:'“The beryllium train ran the same four wagons every week until the week it didn’t. Fifteen cases. A long way south of Verdant Gate and a little east.”',
+  note:'Four wagons, loaded four, six, three and two. The driver chalked each count on its coupling and initialled it. The initials change at the third wagon.'}
+]);
+
+// Drift-31. The surveyed chart is already in retail coordinates.
+registerNativeWrecks('Tau-31',{needs:'cedarSurvey'},[
+ {name:'Site Hut',hull:'Rhino',pos:[-2591,0,-15716],angles:[30,0,20],gun:'Heavy Starbeam',turret:['Adv. Starbeam Turret',5],cargo:['Construction Machinery',20],
+  rumor:'“The Site Hut was bringing twenty crates of plant for the works and never signed in. Her course ran north of Cedar Hollow and west of the Drift-23 lane.”',
+  note:'Twenty crates of plant, strapped down and labelled for a works that was never finished. Somebody hung a kettle and two mugs from the turret ring.'},
+ {name:'Pressed Flower',hull:'Hawk',pos:[-10213,0,-28016],angles:[30,30,20],gun:'Suncannon B',
+  rumor:'“One of the Golden Petals flew escort for a freighter she had no business near. Find the freighter first. She is past it, further north and further west.”',
+  note:'A flower is pressed flat under the canopy seal. It has five petals and has gone the colour of paper. Both guns are on their rails. The flare rack is empty and its cover is missing.'}
+]);
+
+// Copperfield. The offset puts the retail position of Cedar Rest Station on its existing berth. No port moves.
+registerNativeWrecks('Stuttgart',{offset:[41203,50,37199]},[
+ {name:'Beat Book',hull:'Banshee',pos:[-28557,500,42245],angles:[30,45,50],gun:'StealthBlade Mk II',
+  rumor:'“Two Watch pilots flew the southern beat as a pair. Beat Book kept low, five hundred metres over the plane. A long way south of Cedar Rest and a little east.”',
+  note:'The patrol book is still clipped to the knee board. Every entry reads nothing to report. The last one is not signed.'},
+ {name:'Whistle Cord',hull:'Banshee',pos:[-27468,2000,40234],angles:[20,60,40],gun:'Stealthblade Mk I',
+  rumor:'“Whistle Cord flew top cover for the Beat Book, two thousand metres up. Find the low one first, then look north of her and high.”',
+  note:'A whistle hangs from the canopy bow on a braided cord. Her guns are a mark older than her partner’s. The Watch gave the better pair to the pilot who flew low.'},
+ {name:'Hat Box',hull:'Armored Transport',scale:15,pos:[62235,-1000,11231],angles:[30,45,70],turret:['Starbeam Turret',6],cargo:['Luxury Consumer Goods',10],
+  rumor:'“An armoured lighter went out east with ten cases of finery for somebody’s wedding. She is far east of Cedar Rest and south of its line, a kilometre under the plane.”',
+  note:'Ten cases. The top one is a hat box with the ribbon still tied. Six of her nine turrets came away clean, and the other three are welded to the hull.'},
+ {name:'Oiled Rag',hull:'Stiletto',pos:[-51484,0,52389],angles:[-56,61,118],gun:'Natter',turret:['Natter Turret',1],cargo:['Light Arms',20],
+  rumor:'“The Legion sent twenty cases of small arms south for a rising that never rose. Their courier is a long way south of Cedar Rest and a little west.”',
+  note:'Twenty cases of light arms, and every piece in them is wrapped in an oiled rag. The rags were all cut from one blue curtain.'},
+ {name:'Cold Buffet',hull:'Transport',scale:15,pos:[77324,0,-19531],angles:[20,0,30],cargo:['Luxury Food',20],
+  rumor:'“The caterers still bill the yard for a transport that left with two pods of table delicacies. She went further east than the armoured lighter and not as far south.”',
+  note:'Two pods of ten cases each, packed in ice that is long gone. The manifest lists the courses in order. Someone ticked them off as far as the fish.'}
+]);
+
+// Ashenwald. The offset puts the retail position of Copper Rest Station on its existing berth. No port moves.
+registerNativeWrecks('Dresden',{offset:[19458,50,-18863]},[
+ {name:'Ring Finger',hull:'Humpback',pos:[-6314,0,-31379],angles:[20,0,10],gun:'Adv. Starbeam',turret:['Adv. Starbeam Turret',4],cargo:['Diamonds',20],
+  rumor:'“A freighter left the diamond cut with twenty sleeves and four turrets, and turned north instead of home. She is far north of Copper Rest and a little east.”',
+  note:'Twenty sleeves in the port rack. One has been opened and closed again. There is a band of ship’s wire on the dash, bent to fit a finger.'}
+]);
+
+// Wayfarer. The surveyed chart is already in retail coordinates.
+registerNativeWrecks('Magellan',{needs:'wayfarerSurvey'},[
+ {name:'Spare Ring',hull:'Transport',scale:20,pos:[-25659,3000,38036],angles:[0,0,0],cargo:['Gate/Lane Parts',13],
+  rumor:'“A transport with thirteen cases of lane parts climbed three kilometres over the plane to get round the ice. South-west of Slate Anchor. She never came back down.”',
+  note:'Thirteen cases, and each holds part of one lane ring. Somebody laid a whole ring out on the pod floor to see what was missing. There is a gap the width of two cases.'}
+]);
+
+// Solstice. The offset puts the retail position of Juniper Anchor Station on its existing berth. No port moves.
+registerNativeWrecks('Cortez',{offset:[-3092,50,-23138]},[
+ {name:'Sinking Fund',hull:'Armored Transport',scale:15,pos:[-27337,-2000,9704],angles:[10,0,20],turret:['Starbeam Turret',6],cargo:['Gold',10],
+  rumor:'“Ten bars of gold went west in an armoured lighter, and the insurers paid out inside the week. She is west of Juniper Anchor and north of its line, two kilometres under the plane.”',
+  note:'Ten bars in a strongroom, and the door is standing open. Nothing was taken. Six turrets came off their collars when I asked. Three would not.'}
+]);

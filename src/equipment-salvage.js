@@ -4,15 +4,32 @@ function equipmentCanister(index,position,wear=0){
  const gun=U.guns[index];if(!gun)return null;
  return add('salvage',gun.name+' · equipment',position.slice(),{equipmentIndex:index,weaponWear:wear,r:4,scale:2.5});
 }
+// A destroyed ship can leave one of each kind of gun it carried. Nothing is recoverable
+// until the pilot is worth twice the figure for the gun's class. A second gun of the same
+// kind counts once the pilot is worth three times that figure.
+const weaponDropWorth=[0,5000,8000,11000,25396,52183,105206,211397,378331,646965,646965];
+function weaponDropChance(gun,carried=1,worth=pilotWorth()){
+ const figure=weaponDropWorth[gun?.tier]||0;
+ if(!gun||gun.npcOnly||!figure||worth<=figure)return 0;
+ const counted=Math.min(Math.floor((worth-figure)/figure),carried,2);
+ return counted*(gun.kind==='nomad'?.10:gun.kind==='prototype'?.25:.08);
+}
 function dropShipEquipment(e,roll){
  if(e.frontierSlot!=null)return releaseFrontierWeapons(e,roll==null?Math.random:()=>roll);
  if(e.model===38&&e.mission)return null;
- roll??=Math.random();
- if(e.structure||e.capital||roll>=.25)return null;
- const mounts=npcWeaponMounts(e).filter(m=>!U.guns[m.index].npcOnly),slot=Math.min(mounts.length-1,Math.floor(Math.max(0,roll)*4*mounts.length)),mount=mounts[slot];
- if(!mount)return null;
- const max=fittingStrength(mount.index),remaining=e.fittingHealth?.[mount.key]??max;
- return equipmentCanister(mount.index,V.add(e.pos,[12,4,0]),max-remaining);
+ if(e.structure||e.capital)return null;
+ const kinds=new Map();
+ for(const mount of npcWeaponMounts(e)){
+  if(U.guns[mount.index].npcOnly)continue;
+  const entry=kinds.get(mount.index)||{mount,count:0};entry.count++;kinds.set(mount.index,entry);
+ }
+ const worth=pilotWorth();let first=null,released=0;
+ for(const {mount,count} of kinds.values()){
+  if((roll??Math.random())>=weaponDropChance(U.guns[mount.index],count,worth))continue;
+  const max=fittingStrength(mount.index),remaining=e.fittingHealth?.[mount.key]??max;
+  const pod=equipmentCanister(mount.index,V.add(e.pos,[12+9*released++,4,0]),max-remaining);first??=pod;
+ }
+ return first;
 }
 function recoverEquipment(e){
  const index=e.equipmentIndex;

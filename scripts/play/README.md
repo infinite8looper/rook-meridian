@@ -1,0 +1,160 @@
+# Play driver
+
+`scripts/play-driver.mjs` plays the game in headless Chrome with real input. The game's own
+`requestAnimationFrame` loop runs at wall-clock speed; keyboard and mouse events arrive through CDP
+`Input.dispatchKeyEvent` and `Input.dispatchMouseEvent`, so the game's real `keydown`, `keyup`,
+`pointerdown`, `mousedown` and `wheel` listeners fire. Nothing calls `updateFlight()` by hand.
+
+```
+node scripts/play-driver.mjs --scenario scripts/play/basic-flight.mjs --output <dir>
+node scripts/play-driver.mjs --scenario scripts/play/basic-flight.mjs --output <dir> --canvas
+```
+
+Options: `--canvas` (Canvas 2D fallback), `--software` (SwiftShader instead of hardware GL),
+`--width 1440 --height 900`, `--max-seconds 300` (aborts a hung run), `--output <dir>`.
+`CHROME_BIN` overrides the browser. Node 22 or later, no npm dependencies.
+
+Each run starts its own static server on an ephemeral port and its own Chrome with
+`--remote-debugging-port=0` and a temporary profile, so several runs can share a machine. Chrome, the
+server and the profile are removed on success, error, timeout, SIGINT and SIGTERM.
+
+Write output outside the repository (screenshots and logs are not committed).
+
+## Scenarios
+
+A scenario is a module that exports `default async function(play)` and optionally `name`.
+
+|File|What it does|
+|-|-|
+|`basic-flight.mjs`|Free Flight with no staging: throttle (W, S, wheel), steering drag, guns (right button, J), afterburner (Tab), cockpit, rear and chase views (V, F5). Asserts telemetry changed after each input.|
+|`staging-check.mjs`|Proves every helper in `staging.mjs`, then checks R, T, Q, Y, H, G, F, B and U with real keys, and round-trips a pilot record through `play.loadSave()`.|
+|`weapon-views.mjs`|Fires a projectile gun and the four beam families at a parked target with the right mouse button in cockpit, chase and both look-back views, then recovers canisters with B and Shift+B in each view.|
+|`turret-view.mjs`|Fits a turret hull, enters the turret view with U, swings the camera by keeping the cursor on targets astern, abeam, ahead and below, and fires a projectile turret and a beam turret.|
+|`weapon-salvage.mjs`|Destroys weak raiders with gunfire until one drops its gun, flies to it with W, recovers it with B, jettisons the spare from the pause menu's cargo manifest with real clicks and recovers it with Shift+B.|
+|`cover-fire.mjs`|Parks a live hostile behind a station and behind asteroids, fires a beam and a projectile gun into the cover, strafes out with D, steers onto the target with the left button and fires again.|
+
+## The `play` object
+
+|Call|Purpose|
+|-|-|
+|`evaluate(expr)`|Run page-side source. For staging a scene and reading state only.|
+|`stage(fn, ...args)`|Serialise a function, call it in the page with JSON arguments.|
+|`freeFlight()`|Real click on Free flight from the home screen, wait for a steady frame rate, return the measured rate.|
+|`loadSave(objOrPath)`|Store a pilot record (`{format, pilot}` as written by Export pilot, or a bare pilot) and start that slot through the game's menu. The record must pass the game's `validPilotRecord()`.|
+|`clickSelector(css)`|Real mouse click on the centre of an element.|
+|`keyDown(code)`, `keyUp(code)`|One key event. `code` is a DOM code such as `KeyW`, `Tab`, `F5`, `ShiftLeft`, `Numpad1`. `key` and `windowsVirtualKeyCode` are filled in.|
+|`tap(code, holdMs=60)`, `hold(code, ms)`|Press and release.|
+|`chord([codes], holdMs)`|Press several keys together, for example `['ShiftLeft','KeyB']`.|
+|`mouseMove(x, y, {steps, ms})`|Move the pointer, optionally in steps over a time.|
+|`mouseDown(button)`, `mouseUp(button)`|`'left'`, `'right'` or `'middle'`. Held buttons are carried in later moves.|
+|`click(x, y, button)`|Move, press, release.|
+|`drag(x1, y1, x2, y2, {button, steps, ms, holdMs, release})`|Press at the first point and move to the second. `release:false` keeps the button down.|
+|`wheel(deltaY, x, y)`|Mouse wheel.|
+|`releaseAll()`|Release every held key and button.|
+|`wait(ms)`|Wall-clock wait. The game keeps running.|
+|`waitFor(expr, timeoutMs)`|Poll a page expression until it is truthy.|
+|`shot(name)`|PNG of the viewport, `<output>/<name>.png`.|
+|`sequence(name, count, intervalMs)`|JPEG frames while the game runs. Returns `[{file, label}]`.|
+|`sheet(name, frames, {cols, width})`|One labelled contact sheet, at most 2400 px wide. Composed on a canvas in a second blank tab (this machine's ffmpeg has no `drawtext`).|
+|`sample(label)`|Append a telemetry row to the log and return it.|
+|`startSampling(hz)`, `stopSampling()`|Periodic samples during a fight.|
+|`measureRate(ms)`|rAF callbacks per wall second and `simTime` seconds per wall second. Warns loudly when the game is not running in real time.|
+|`note(text)`|Add a line to the log.|
+|`errors()`, `assertNoErrors()`|Page exceptions and `console.error` calls captured during the run.|
+|`log`, `output`, `width`, `height`, `canvas`|Run facts.|
+
+`<output>/log.json` holds: `renderer` (`webgl` or `canvas`), `gl` (unmasked GL renderer string, whether it
+is software), `chrome`, `fps` (every rate measurement), `warmup`, `warnings`, `notes`, `inputs` (every
+input event with a millisecond timestamp), `samples`, `screenshots` (with capture time) and `errors`.
+
+A telemetry sample holds: `t` (wall ms), `simTime`, `mode`, `view`, `rearLook`, `system`, `pos`, `vel`,
+`speed`, `throttle`, `yaw`, `pitch`, `roll`, `boost`, `cruise`, `charge`, `engineKill`, `mouseFlight`,
+`auto`, `hull`, `maxHull`, `shield`, `maxShield`, `energy`, `ship`, `missiles`, `mines`, `cm`, `bots`,
+`bats`, `credits`, `kills`, `keys` (the game's own held-key set), `mouse` (the game's steer and fire
+flags), `seen` (counts of trusted events the page received), `target` (`id`, `kind`, `name`, `display`,
+`dist`, `hull`, `shield`, `faction`, `hostile`, `standing`), `counts` (`ships`, `hostiles`,
+`hostilesNear`, `bolts`, `playerBolts`, `enemyBolts`, `missiles`, `mines`, `lures`, `loot`, `debris`)
+and `hud` (`toast`, `notice`, `speedline`, `objective`, `targetPanel`).
+
+Entity `name` values are the internal ids the game functions take; `display` is the name shown on screen.
+
+## Staging helpers (`staging.mjs`)
+
+These arrange a scene with the game's own functions. They do not press keys or advance the simulation.
+
+|Helper|Purpose|
+|-|-|
+|`listSystems(play)`|Every system: `name` (the id to pass on), `display`, `house`, `links`, `ports`.|
+|`listHulls(play)`|Every player hull: `id`, `name`, `role`, `weaponClass`, `mounts`, `turrets`, `hull`, `shield`, `speed`.|
+|`listGuns(play)`|Every gun: `id`, `name`, `kind`, `tier`, `turret`, `damage`, `range`.|
+|`listOrdnance(play)`|Launchers (`secondaries`) and the `mine`, `countermeasure` and `thruster` hardware ids.|
+|`localFactions(play)`|The system's lawful faction, its rival and the player's standing with each.|
+|`gotoSystem(play, name)`|Jump with the game's `arrive()`.|
+|`placePlayer(play, {pos, yaw, pitch, speed, throttle})`|Position the player; cancels autopilot and cruise.|
+|`clearShips(play, radius)`|Remove ships, mines, lures, loot and shots near the player for a quiet arena.|
+|`setStanding(play, faction, value)`|Player standing with a faction (`<= -40` is hostile).|
+|`spawnShip(play, {stance, faction, ahead, side, up, model, hull, shield, passive, target})`|`hostile` uses `makeEnemy()`; `neutral` and `friendly` use `add('traffic')` + `prepareNpc()` as the faction tests do.|
+|`findShip(play, {stance, faction, kind, maxDist, target})`|Nearest matching live ship, or `null`.|
+|`listShips(play, maxDist)`|Every live ship in range, nearest first.|
+|`setTarget(play, id)`|Select a contact.|
+|`giveShip(play, hull, {gun, turret})`|Change hull as the dealer's `purchaseShip()` does, then fill mounts through `refitBank()` and `refitTurret()`. `'best'` picks the highest tier the hull accepts.|
+|`giveAmmo(play, {missiles, mines, cm, bots, bats, secondary, mine, countermeasure, thruster})`|Expendables and ordnance hardware.|
+|`setCondition(play, {hull, shield, energy})`|Fractions of the maximum.|
+|`spawnLoot(play, {kind, count, ahead, target})`|A repair-supply canister from `repairSupplyCanister()` for tractor checks.|
+|`parkTarget(play, {at, ahead, side, up, passive, hull, shield, model})`|One hostile raider from `makeEnemy()` whose position and velocity are pinned, so it stays put and needs no lead. `passive:false` leaves its guns live.|
+|`screenOf(play, id)`|Screen position of a contact (default: the selected target) in CSS pixels, for pointing the real cursor at it.|
+
+A hostile from `spawnShip` closes at once and passes the player within about three seconds; `passive:true`
+only stops it firing.
+
+## Controls
+
+Read from `keyFlight()` and the listeners in `src/input.js`, the held-key reads in `src/simulation.js`
+and the Flight manual page (`manualPage()` in `src/interface.js`). Keys marked *checked* were driven with
+real events by the scenarios above and the game state changed as stated.
+
+|Input|Action|Checked|
+|-|-|-|
+|Left mouse button held + drag|Steer and aim (yaw, pitch). A plain left click selects the contact under the cursor.|steering checked|
+|Right mouse button|Fire guns toward the cursor|checked|
+|J|Fire guns|checked|
+|Mouse wheel|Throttle up (wheel up) or down, 8% a notch|checked|
+|W / S|Throttle up / down|checked|
+|A / D|Strafe left / right||
+|I / K|Lift up / down||
+|Arrow keys|Yaw and pitch||
+|Tab or Shift (held)|Afterburner|Tab checked|
+|C, or Shift+W|Cruise engines on / off (1.75 s charge)||
+|Z|Engine kill, inertial drift||
+|Space|Toggle continuous mouse flight / free aim||
+|F5|Cockpit / chase view|checked|
+|V (held)|Look back (cockpit rear window, or chase camera reversed)|checked|
+|U|Turret view on a hull with turrets; U again returns|checked|
+|Q|Launch secondary (missile, torpedo, disruptor)|checked|
+|H|Drop mine|checked|
+|Y|Release countermeasure|checked|
+|G|Nanobots (repair hull)|checked|
+|F|Shield battery|checked|
+|B|Tractor all loot in range|checked|
+|Shift+B|Tractor the selected target only||
+|R|Select the closest hostile|checked|
+|T|Select the next contact|checked|
+|N|Select the mission target||
+|E|Use the target (approach, dock, interact)||
+|F2|Go To the selected contact||
+|F3|Dock with / transit through the selected port, gate or lane||
+|F4|Join formation with the selected friendly ship||
+|Esc|Cancel autopilot, cruise or transit; in manual flight, pause||
+|F1|Pause||
+|M or F6|Navigation chart||
+|L|Sensor contacts list||
+|/|Flight manual||
+|O / P|Scan / hail the target||
+|]|Flash the signal lamp||
+|\\|Cockpit projector check||
+|1 to 9|Toggle a gun mount; Shift+1 to 9 toggles a turret mount||
+|Numpad 0 to 9, or backquote held + 0 to 9|Fire one hardpoint||
+
+Outside flight: arrow keys move between menu buttons, Enter chooses, Esc goes back; in a cinematic Enter or
+Space advances and Esc skips. Losing window focus pauses the game, so the driver enables CDP focus
+emulation.

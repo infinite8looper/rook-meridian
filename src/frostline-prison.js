@@ -203,7 +203,7 @@ function movePrisonEscort(e,s,dt){
 // In software, shade a distant spire once from its own cleaved geometry. Nearby
 // spires still pass through the normal clipping, lighting and physical mesh path.
 const prisonIceCards=new WeakMap();
-function shadePrisonIce(mesh,frame,sun,size){
+function shadePrisonIce(mesh,frame,sun,size,ice=false){
  const sheet=document.createElement('canvas');sheet.width=sheet.height=size;
  const ctx=sheet.getContext('2d',{willReadFrequently:true}),image=ctx.createImageData(size,size),zBuffer=new Float32Array(size*size).fill(Infinity);
  const half=size*.5,vertices=new Float64Array(9),{p:points,n:normals,c:colors}=mesh;
@@ -220,8 +220,10 @@ function shadePrisonIce(mesh,frame,sun,size){
   if(Math.abs(area)<.00001)continue;
   const minX=Math.max(0,Math.ceil(Math.min(ax,bx,cx)-.5)),maxX=Math.min(size-1,Math.floor(Math.max(ax,bx,cx)-.5));
   const minY=Math.max(0,Math.ceil(Math.min(ay,by,cy)-.5)),maxY=Math.min(size-1,Math.floor(Math.max(ay,by,cy)-.5));
-  const light=255*(.54+.55*Math.max(0,nx*sun[0]+ny*sun[1]+nz*sun[2]));
-  const red=colors[i]*light,green=colors[i+1]*light,blue=colors[i+2]*light;
+  const lit=.55*Math.max(0,nx*sun[0]+ny*sun[1]+nz*sun[2]),light=255*(.54+lit);
+  // Ice cards take the same albedo and blue ambient as the Canvas ice mesh.
+  const tone=ice?canvasIce.albedo.map((a,k)=>255*a*(canvasIce.ambient[k]*.54/.38+lit)):[light,light,light];
+  const red=Math.min(255,colors[i]*tone[0]),green=Math.min(255,colors[i+1]*tone[1]),blue=Math.min(255,colors[i+2]*tone[2]);
   for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){
    const dx=x+.5-ax,dy=y+.5-ay,u=(dx*vy-dy*vx)/area,v=(dy*ux-dx*uy)/area;
    if(u<0||v<0||u+v>1)continue;
@@ -247,7 +249,7 @@ function drawPrisonIceCard(e,r,range){
   const yaw=Math.atan2(axis[0],axis[2]),pitch=Math.asin(clamp(axis[1],-1,1)),frame=V.basis(yaw,pitch);
   const mesh=asteroidMesh(e,projected<180),light=e.outerRockCell?[-.45,.64,.62]:V.unit(V.sub(e.mantleCell?innerSun.pos:frostlineStar.lightPos,e.pos));
   const sun=axes.map(v=>V.dot(v,light));
-  const sheet=shadePrisonIce(mesh,frame,sun,density);
+  const sheet=shadePrisonIce(mesh,frame,sun,density,!!(e.prisonIceCell||e.ice));
   card={img:sheet,density,axis};prisonIceCards.set(e,card);
  }
  const angle=Math.atan2(-V.dot(axes[1],r.cam.basis[0]),V.dot(axes[1],r.cam.basis[1]));

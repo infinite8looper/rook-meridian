@@ -108,3 +108,29 @@ globalThis.LauncherMarkets=(()=>{
  }
  return {stock:port=>byPort.get(port)?.slice(),requirements:clearance};
 })();
+// Retail launcher records: lock range (m), seeker half-angle (degrees), turn rate
+// (rad/s), firing cycle (s), muzzle speed (m/s), motor acceleration (m/s²), motor burn
+// (s), flight time (s), proximity fuse (m), blast radius (m) and launcher price.
+// Warhead yields stay on this game's hull scale. Blast radius is recorded only.
+for(const [registry,...record] of [
+ ['Javelin',1000,35,2.90333,2,30.299999,22.038601,2.75,13.75,4,16,500],
+ ['Slingshot',1000,35,2.90333,2,30.299999,22.038601,2.75,13.75,4,16,1830],
+ ['Catapult',1000,35,2.90333,2,30.299999,22.038601,2.75,13.75,4,16,7460],
+ ['Lancer',1000,35,2.90333,2,30.299999,22.038601,2.75,13.75,4,16,24790],
+ ['Cannonball',1000,35,2.90333,2,30.299999,22.038601,2.75,13.75,4,16,120480],
+ ['Stalker',1000,35,4.355,1,33.299999,26.6667,2.5,12.5,4,16,650],
+ ['Windstalker',1000,35,4.355,1,33.299999,26.6667,2.5,12.5,4,16,2380],
+ ['Moonstalker',1000,35,4.355,1,33.299999,26.6667,2.5,12.5,4,16,9700],
+ ['Sunstalker',1000,35,4.355,1,33.299999,26.6667,2.5,12.5,4,16,32230],
+ ['Firestalker',1000,35,4.355,1,33.299999,26.6667,2.5,12.5,4,16,156620],
+ ['Eraser',1000,35,2.90333,1,30.299999,22.038601,2.75,13.75,4,16,500],
+ ['Sweeper',1000,35,2.90333,1,30.299999,22.038601,2.75,13.75,4,16,3710],
+ ['Neutralizer',1000,35,2.90333,1,30.299999,22.038601,2.75,13.75,4,16,24790],
+ ['Wasp',2500,90,8.71,1,233.399994,523.085083,.8925,4.4625,12.5,50,1830],
+ ['Hornet',3000,120,8.71,1,266.700012,568.888916,.9375,4.6875,12.5,50,54810],
+ ['Starkiller',1500,35,.58067,2,16.700001,4.4444,7.5,37.5,6.25,25,7460],
+ ['Sunslayer',2700,35,.58067,2,20,3.5556,11.25,56.25,6.25,25,144580]
+]){
+ const spec=Universe.secondaries.find(item=>item.registry===registry);
+ [spec.seekerRange,spec.seekerFov,spec.tracking,spec.refire,spec.muzzle,spec.motorAccel,spec.motorBurn,spec.lifetime,spec.fuse,spec.blast,spec.price]=record;
+}

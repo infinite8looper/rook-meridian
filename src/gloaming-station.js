@@ -43,7 +43,7 @@ function placeShelfWatch(){
  for(const [i,pos] of shelfWatchSites.entries()){
   const name=i?'South fold watch':'North fold watch',saved=p.shelfBatteries?.[name];if(saved?.down)continue;
   add('traffic',name,pos.slice(),{shelfBattery:true,yardBattery:true,structure:true,model:0,scale:1,r:32,
-   faction:'Outcasts',yaw:i*Math.PI,maxHealth:680,health:680,shield:0,gunIndex:gun,...saved});
+   faction:'Outcasts',yaw:i*Math.PI,maxHealth:batteryHull(17),health:batteryHull(17),shield:0,gunIndex:gun,...saved});
  }
 }
 function visitShelfWorks(e,r,basis,t=worldClock){
@@ -84,10 +84,10 @@ function shelfCanTrain(e,anchor,axis){
 }
 
 function scanShelfWorks(e){
- const base=!!e.shelfBerth,spec=shelfWeapon(e,U.guns[e.gunIndex]),count=defenseGunCount(e),name=e.furnaceWatch?'Fragment turret Mk III':base?'Quarry turret Mk III':'Fold turret Mk III';
+ const base=!!e.shelfBerth,spec=shelfWeapon(e,U.guns[e.gunIndex]),count=defenseGunCount(e),name=e.furnaceWatch?'Fragment turret Mk III':base?'Quarry turret Mk III':e.picket?'Picket turret Mk III':'Fold turret Mk III';
  const weapons=Array.from({length:count},(_,i)=>({key:'t'+i,label:'Emplacement '+(i+1),name,rate:2,range:Math.round(spec.range)}));
  e.scanned=true;e.scanStarted=simTime;e.scanReport={time:simTime,weapons,weapon:name,ship:e.name,
-  role:e.furnaceWatch?'Armed fragment watch':base?'Excavated mining berth':'Armed fold watch',faction:e.faction,shield:0,shieldType:'Stone armouring',
+  role:e.furnaceWatch?'Armed fragment watch':base?'Excavated mining berth':e.picket?e.vesselClass:'Armed fold watch',faction:e.faction,shield:0,shieldType:'Stone armouring',
   hull:e.health,maxHull:e.maxHealth,cargo:{}};
  observeContact(e,'Installation scan');say(count+(count===1?' emplacement signature. ':' emplacement signatures. ')+name+'. Effective range '+Math.round(spec.range)+' metres.','Scanner');
  notify('Survey complete · '+count+(count===1?' turret · ':' turrets · ')+Math.round(spec.range)+' m',4200);save();return true;

@@ -52,15 +52,15 @@ function observeContact(e,source,system=p.system){
  if(e.walkerWreck&&e.burialSerial===1&&p.claimStory?.fix&&system==='Omega-7')confirmFreightWreck(e);
  if(e.claimTrain){
   if(e.claimArmored)return recordObservation('encounterHull','bonded-armored-transport','Armored bond carrier',source,{model:e.model,claimTrain:true,claimArmored:true,claimRoute:e.claimRoute},system);
-  const run=claimRuns[e.claimRoute],name=run.port?run.name+' freight train':'Guild weigh train';
-  return recordObservation('encounterHull',run.port?run.port+' train':'guild-weigh-train',name,source,{model:e.model,claimTrain:true,claimRoute:e.claimRoute},system);
+  const run=claimRuns[e.claimRoute],name=run.port?run.name+(e.largeTrain?' long freight train':' freight train'):'Guild weigh train';
+  return recordObservation('encounterHull',run.port?run.port+(e.largeTrain?' long train':' train'):'guild-weigh-train',name,source,{model:e.model,claimTrain:true,largeTrain:!!e.largeTrain,claimRoute:e.claimRoute},system);
  }
  if(e.frontierSlot!=null)return recordObservation('encounterHull','choir-interceptor','Choir interceptor',source,{model:e.model},system);
  if(e.arrayInstallation)return recordObservation('installation',[system,e.name],e.name,source,{arrayInstallation:true,yardBattery:!!e.yardBattery},system);
  if(isWalkerRig(e))return recordObservation('installation',[system,e.name],e.name,source,{walkerRig:e.walkerRig,furnaceMiner:e.furnaceMiner,walkerPlatform:e.walkerPlatform,walkerMineral:e.walkerMineral,cutterSeats:e.cutterSeats},system);
  if(e.walkerBuilding)return recordObservation('installation',[system,e.name],e.name,source,{veilPart:e.veilPart,walkerBuilding:true},system);
  if(e.veilPart&&e.kind!=='wreck')return recordObservation('installation',[system,e.name],e.name,source,{veilPart:e.veilPart},system);
- if(e.shelfBattery)return recordObservation('installation',[system,e.name],e.name,source,{shelfBattery:true,furnaceWatch:e.furnaceWatch},system);
+ if(e.shelfBattery)return recordObservation('installation',[system,e.name],e.name,source,{shelfBattery:true,furnaceWatch:e.furnaceWatch,picket:e.picket},system);
  if(e.spireBattery)return recordObservation('installation',[system,e.name],e.name,source,{spireBattery:true},system);
  if(e.verdantBattery)return recordObservation('installation',[system,e.name],e.name,source,{verdantBattery:true},system);
  if(e.iceBattery!==undefined)return recordObservation('installation',[system,e.name],e.name,source,{iceBattery:true},system);
@@ -133,6 +133,7 @@ function notebookNote(e){
  if(e.saffronTerminal)return e.saffronTerminal===1?'I counted eight doors round the hub. The light beside ours went green while the other seven stayed amber. Freight goes through the cranes overhead.':'Two receiving doors, a medium loading arm and a heavy moor. The lights in the assay offices stay on between shifts.';
  if(e.shelfBerth)return 'Someone put kitchens behind the amber windows on either side of the dock. Even from outside I could tell which shifts were home. The gun crews have separate stairs.';
  if(e.furnaceWatch)return furnaceWatchPosts[e.furnaceWatch-1].note;
+ if(e.picket)return frontierBatteryNote(e);
  if(e.shelfBattery)return 'A pair of metal collars set into living-looking stone. I watched one barrel turn while its neighbour kept covering the fold.';
  if(e.silverSpire)return 'You can find Yae’s window by following the ore cage to the top of the rails. When the lift stops, the whole station seems to go quiet.';
  if(e.badlandsQuay)return "Two doors cut into the same rock. The red lamps lead under the crane. I saw Strider watching from the machine shop.";
@@ -171,6 +172,7 @@ function notebookNote(e){
  if(e.claimTrain){
   const run=claimRuns[e.claimRoute];
   if(e.claimArmored)return 'Six guns of the heavier pattern, three of the lighter. The driver backs the whole ship out of the vault before turning for the gate.';
+  if(e.largeTrain)return 'Six sealed pods in three pairs. The longer driver still has to use the same medium moor and wait for the previous train to clear the jaws.';
   if(run?.port)return 'These six-gun trains use the loading arm at '+DisplayNames.text(run.port)+'. At the gate even the escort gives the driver room to line up.';
   return 'I watched the scale lamps count down to an empty hold before the first ore came back. Six guns stay on the train, even when the owner sends a fighter along.';
  }

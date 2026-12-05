@@ -9,7 +9,7 @@ Created by [infinite8looper studios](https://infinite8looper.github.io/). Rook M
 ## Play locally
 
 Use Python 3 to serve the repository:
-
+   
 ```sh
 python3 -m http.server 8080 --bind 127.0.0.1
 ```
@@ -1152,6 +1152,18 @@ Thirteen patrol routes cross Rift-11. The Cinder loop hunters double back along 
 | Cinder loop warrant patrol | Kiln perimeter flight |
 | --- | --- |
 | ![A seven-mount warrant fighter scanned from the cockpit](https://infinite8looper.github.io/rook-meridian/previews/rift-11-warrant-flight.webp?capture=4d2f3cbde8390472) | ![Rook alongside the five-gun company leader in the fragment belt](https://infinite8looper.github.io/rook-meridian/previews/rift-11-company-flight.webp?capture=76a89c3f5ad44a10) |
+
+Five armed packet runs connect the outlaw base to five different folds. Scan a courier on its way in and again after launch to see what it picked up at the base.
+
+![Black Salt courier carrying construction machinery through Rift-11](https://infinite8looper.github.io/rook-meridian/previews/rift-11-black-salt-run.webp)
+
+Forgeworks freight runs three legs between the Copperfield gate and the company's diamond station. Ordinary trains use the medium moor, six-pod long trains wait for the same jaws, and the nine-gun bond carrier backs into a receiving bay. Each arrives with supplies and leaves with diamonds from the station's own stock.
+
+![Long Forgeworks freight train taking on diamonds at the Rift-11 quay](https://infinite8looper.github.io/rook-meridian/previews/rift-11-diamond-quay.webp)
+
+Away from the surveyed routes, fourteen local volumes keep their own company. Scouts cross the belts, watches hold the folds, warrant flights sweep the approaches and single pickers work the wreck field on the furnace rim.
+
+![Scanning a lone picker working the Rift-11 wreck field](https://infinite8looper.github.io/rook-meridian/previews/rift-11-rim-picker.webp)
 
 ### Riding with the Saffron patrols
 

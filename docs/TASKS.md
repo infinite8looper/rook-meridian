@@ -8,7 +8,8 @@ For the original player requests, concrete implementation approaches and visual 
 
 - [x] Fit original face and uniform textures to the moving crew, build the perforated trolley and pod service fittings, and fit the Bale’s pressure tanks with service doors and pipework. Capture the wide shot and the medic turning the valve from the real game.
 - [x] Give the software receiving deck a shared depth buffer, perspective-correct material maps and locally lit twill and metal. The wide and inspection views retain the physical wall fittings, wheel and crew in both renderers.
-- [ ] Refine the facial profile, elbow folds, wrist seals and glove silhouette against the cutscene references. Inspect the clinical gesture and the crew walking at normal speed on a phone.
+- [x] Fit a continuous phototextured scalp, cheek and jaw to the moving heads, sculpt the brow, nose and eye sockets, fit an opposed thumb and curled glove fingers, and map cotton, ripstop and leather onto articulated limbs. Inspect the trolley and valve shots in WebGL and Canvas. The landscape Android Chrome emulation completed the 17-second walk and valve turn in 17.21 seconds with Canvas at DPR 1. Handset performance remains unmeasured.
+- [ ] Improve how the crew shift their weight and look at each other during the handoff. The belt fittings, ship and deck hardware still read flatter than the cutscene reference. Inspect those surfaces under the moving lights at gameplay camera distance and repeat the walk on a real phone.
 
 ## The plasma lair and Juniper Beacon
 
@@ -356,8 +357,35 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Restore the operating company miner, its paired cutters, lava face, ten turrets, recorded crew, assay lead and notebook model.
 - [x] Build the three independently destructible rock platforms at the registered outlaw-base approaches, fit each gun to its local surface and give the watch captain a different hail at each post. Seal the quarters on contact and reopen the shutters after the threat leaves.
 - [x] Restore the thirteen Rift-11 combat routes, 51 patrol cylinders, four extra return traversals, distinct leader and wing fittings, local encounter schedules and formation recovery. Fly a closed loop and an open company patrol in Chrome.
-- [ ] Restore the five outlaw trade routes and the company freight route, including both transport permutations and armed carriers. Restore the remaining area encounters separately.
-- [ ] Complete the remaining native wreck and mining tables. Compare patrol batteries at the remaining frontier crossings.
+- [x] Fly the five outlaw trade routes through ten cylinders from the base to the five retail folds. Scan different cargo before and after docking. Save aboard the approach and after the pilot begins aligning for the fold.
+- [x] Fly the company freight route through three cylinders between the gate and the diamond station, with single and paired trains, six-pod long trains, armoured carriers and senior and junior escorts. The station has two receiving bays, one medium and one large moor. Each freight type completes the inbound legs, exchanges its hold for local diamonds and leaves through the gate.
+- [x] Restore the fourteen Rift-11 population volumes with their ten encounter kinds, formation sizes, level-dependent hulls and guns, repopulation and relief times, battle sizes and legality limits. Wandering flights keep a beat outside the lethal boundary and survive a reload. Area traders use the surveyed freight paths.
+- [x] Face every plate of the planetary landing ring outward. Canvas culled half of it by its stored normals in the `rift-11-diamond-vault` capture.
+- [x] Wind the carrier hangar, the Frostline mine’s lower pole and the research berth for Canvas. The survey collar had no fault.
+- [ ] Give the Veil rotor blades a second side, close the bottom of the Bellwether ore skip and correct the smoothed normals on the rock-mounted research laboratory. Canvas mis-culls all three.
+- [ ] Read the landmark builders the ray screen flagged but nobody examined: the lair chamber, the Golden Anchor canyon, the Choir gunboat and launch vessel, the rescue pod, prison transport, silt shale, Cedar span and deck head. Ten builders were not built at all, including the Saffron harbours and the Veil flagship.
+- [ ] Confirm how the retail engine chooses between overlapping population volumes. The game currently uses the smallest volume containing the pilot. Community sources contradict one another and none describes a smallest-volume rule. [What was read](RESEARCH.md#overlapping-population-volumes)
+- [ ] Human-fly a hostile area encounter in each legality and compare engagement times with footage.
+- [ ] Complete the remaining native wreck tables. The [December 4 count](RESEARCH.md#native-wreck-census) found eight systems restored and these still short of the chart:
+  - [x] Rift-5 (retail 27). All 27 fly at their chart fixes, four with their racks and 23 as logged hulls. [Table and translation](RESEARCH.md#rift-5-wrecks)
+  - [x] Rift-41 (2). Both fly at their chart fixes with their loadouts. [Table and translation](RESEARCH.md#rift-41-wrecks)
+  - [x] Veil-17 (2), Veil-19 (3), Drift-23 (2), Drift-31 (2). All nine fly at their chart fixes with their loadouts from `src/frontier-wrecks.js`. [Veil-17](RESEARCH.md#veil-17-wrecks) · [Veil-19](RESEARCH.md#veil-19-wrecks) · [Drift-23](RESEARCH.md#drift-23-wrecks) · [Drift-31](RESEARCH.md#drift-31-wrecks)
+  - [ ] Recover the cruise disruptor, mine dropper, countermeasure dropper and their rounds from the Drift-23 hunter, and the countermeasure dropper and flares from the Drift-31 fighter. The wreck table holds guns, turrets, cargo and Null Letter rounds only.
+  - [ ] Give the nine other class-10 prototypes the refire delay of their retail models, and read the retail models of the three other guns the registry lists at 3.3 shots a second. [Findings](RESEARCH.md#veil-19-wrecks)
+  - [ ] Restore the Rift-5 minefield and ice field around its wrecks, and the Rift-41 neutron star, lethal sphere and two minefields. The wrecks sit in open space today.
+  - [x] Copperfield (5), Ashenwald (1), Wayfarer (1), Solstice (1). All eight fly at their chart fixes with their loadouts. [Copperfield](RESEARCH.md#copperfield-wrecks) · [Ashenwald](RESEARCH.md#ashenwald-wrecks) · [Wayfarer](RESEARCH.md#wayfarer-wrecks) · [Solstice](RESEARCH.md#solstice-wrecks)
+  - [ ] Chart Copperfield, Ashenwald, Veil-19 and Solstice in retail coordinates with their lanes, so their wrecks also keep the chart's bearings from the gates, holes and other stations. Today each keeps its bearing from the main base only.
+  - [ ] Four Winds (2), Azure Coast (2), Heartwater (2, one found), Winter Lotus (4, one found)
+  - [ ] Crownwell (3, one found), Scholar’s Reach (2, one found), Greyhaven (2), Greenwater (2, one found), Cinder Reach (3, one found)
+  - [x] Pair the four independent systems the jump-link match could not tell apart. Base positions settle them. [Pairing](RESEARCH.md#the-four-independent-systems)
+  - [ ] Far Passage (1), Aster (3), Lens Reach (2). Northwake has none.
+- [x] Complete the native mining tables of the frontier systems. All 39 charted frontier fields are minable with the charted yield range, difficulty and mobile rocks.
+- [ ] Mine the 30 remaining house fields: Crownwell 1, Ironmere 3, Greenwater 5, Highfell 3, Meridian 5, Sunward 3, Red Mesa 2, Cinder Reach 6 and Ashenwald 2. These systems still fly generated layouts, so each needs its surveyed chart first. Gold, Silver, Copper, Cobalt and Diamonds fields need a rock look. Scholar’s Reach, Greyhaven and Eisenmark are done.
+- [ ] Bring the older fields’ static rock into line. The charts give static rock no yield, but Drift-23 veins, Hollow Dusk drift, Drift-37 and Hollow Lantern cells and Hollow Dawn fragments still release ore, and the Rift-7 seams use their own figures.
+- [x] Compare fixed weapon platforms in every frontier system. Rift-5 (25), Hollow Dawn (4) and Hollow Crown (4) now stand at their charted fixes, and Hollow Dusk’s two carry the charted hull.
+- [ ] Place the remaining charted platforms: Far Passage 2, Northwake 6, Aster 2, Lens Reach 6 and Rift-41 3. The first four systems fly generated layouts where the charted offsets put a platform beside a rival port. The Rift-41 three sit 10 km below the plane, inside the enlarged world.
+- [ ] Correct the platform hulls and guns that still differ: Drift-23 has ten batteries at 520 points against seven eight-gun company platforms at 1,052.81 and three outlaw rocks at 1,231.79, and Wayfarer’s three have 520 against 657.34.
+- [ ] Compare patrol-path flights in the remaining frontier systems. Only Rift-7, Rift-11 and the four systems with the outsider patrol have charted flights. `scripts/research/platform-census.mjs` lists each chart’s path labels.
 - [x] Trade individual missile, mine and countermeasure rounds, keep their bins and resale value across refits and saves, and record cartridge models in the notebook.
 - [x] Retain purchased hardware while enforcing hull equipment class.
 - [x] Add cargo manifest, jettison, and recovery without duplication.
@@ -454,7 +482,8 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Show spare weapons in the manifest and allow jettison/tractor recovery.
 - [x] Protect mounted copies and preserve recovered inventory across save/reload.
 - [ ] Visually check floating weapon meshes, pickup tethers and manifest controls.
-- [ ] Audit remaining faction drop tables and equipment cargo volume. The four frontier Choir encounters use the original worth-dependent gun drops.
+- [x] Audit equipment cargo volume. Every retail gun, launcher, generator, thruster, dropper, round and canister a pilot can carry has volume 0, and none takes hold space in the game.
+- [ ] Audit remaining faction drop tables. The four frontier Choir encounters use the original worth-dependent gun drops.
 
 ## Missile guidance pass
 
@@ -464,7 +493,10 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Stop homing after target loss or seeker-angle escape.
 - [x] Verify turning consistency at 30, 60 and 144 updates per second.
 - [ ] Visually compare missile launch, turn rates and evasions against reference footage.
-- [ ] Audit original missile velocity, lifetime, seeker-angle and countermeasure tables.
+- [x] Audit original missile velocity, lifetime, seeker-angle and countermeasure tables. The seventeen surveyed launchers fly on their retail muzzle speed, motor, flight time, seeker range and cone, turn rate, fuse, cycle and price.
+- [ ] Decide the warhead scale. Missile and torpedo yields follow this game's compressed hull curve (retail 489 to 4,890 against 45 to 171 here), while mines use 0.15 of the retail yield (326 to 3,912 against 48.9 to 586.8). A top mine now outdamages a top missile three to one. Retail has it at two to three.
+- [ ] Add blast damage to missiles. Retail warheads damage everything within 16 m (missiles), 25 m (torpedoes) or 50 m (disruptors). The game applies a direct hit only and records the radius on each launcher.
+- [ ] Fit capital and platform missile turrets from the retail records: 1,500 m seeker, 35° cone, 66.7 m/s muzzle, 71.1 m/s² for 1.875 s, 9.375 s flight.
 
 ## Projectile collision audit
 
@@ -493,7 +525,9 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Plot courses through known systems and preserve older saved courses.
 - [ ] Visually verify chart styling, hidden details and survey broker menus.
 - [x] Add persistent wreck, artifact-signal and jump-hole discovery.
-- [ ] Audit original broker offerings and scanner ranges.
+- [x] Audit original scanner and tractor ranges. Every retail hull package carries the same scanner (2,500 m contacts, 2,000 m cargo scan) and tractor (1,500 m reach, 2,000 m/s).
+- [ ] Decide whether to adopt them. The game scans cargo at 700 m and tractors at 115 m beyond the object's radius, shows contacts at any range outside clouds. Thirteen checks use the 700 m scan distance and thirteen scripts use the pickup distance, several of them contested recoveries.
+- [ ] Audit original broker offerings.
 
 ## Local discovery pass
 
@@ -511,14 +545,15 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Apply single-use radial blasts and friendly-fire reputation consequences.
 - [x] Allow beam/projectile interception and selectable mine contacts.
 - [ ] Visually test launch motion, target brackets and blast feedback.
-- [ ] Audit original arming, movement, damage and detonation-radius parameters.
+- [x] Audit original arming, movement, damage and detonation-radius parameters. All ten retail mines match and are pinned row by row. The three workshop droppers are this game's own.
 
 ## Countermeasure fidelity pass
 
 - [x] Replace immediate guidance cancellation with moving, expiring missile lures.
 - [x] Add finite NPC fighter/escort countermeasure stock and cooldown.
 - [x] Resolve missile impact against its lure and stop guidance on lure expiry.
-- [ ] Compare original seeker attraction, duration, stock and deployment behavior against footage/data.
+- [x] Compare original seeker attraction, duration, stock and deployment against the data. The three retail flares match on chance, reach, burn, cycle and the 50-round limit, and now slow under their 0.5 drag.
+- [ ] Compare flare behavior against footage. Give NPC ships the flare counts of their retail loadouts in place of three launches and a five-second cooldown. The dispenser's 1.88 power draw per launch is not modelled.
 - [ ] Inspect flare visibility and missile diversion in the browser; dedicated host unavailable at last attempt.
 
 ## Repair-store fidelity pass
@@ -528,14 +563,16 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Support supply resale and reject hull trades with excess repair stores.
 - [x] Add combat repair-supply salvage and include its resale value in pilot net worth.
 - [ ] Verify service-bay controls, salvage effects and ship trade feedback visually.
-- [ ] Match original restoration amounts, use behavior, prices and drop distributions.
+- [x] Match original prices and carry limits. Both canisters cost 200 credits and all 31 hulls carry the retail limit.
+- [ ] Match original restoration amounts and use behavior. The retail records give 600 hull points for a nanobot and 300 shield points for a battery. The game restores 65% of the maximum per canister. The hull scale here is not linear, so the conversion needs a decision.
+- [ ] Match original drop distributions. Retail lists each canister separately by toughness level: nanobots 8 to 19%, batteries 27 to 44%, one each at low levels up to six to ten at level 19. The game makes one roll (12% nanobots, 30% batteries) for one to three.
 
 ## Shield recovery pass
 
 - [x] Separate active recharge from collapse downtime and show the recovery countdown.
 - [x] Preserve remaining recovery on the pilot; reset it on battery use or full service.
 - [x] Test repeat hull hits and frame-rate independence.
-- [ ] Verify original per-generator rebuild time, restart strength and recharge rates.
+- [x] Verify original per-generator rebuild time, restart strength and recharge rates. All 80 generators, the field modifiers, 31 issued kits and reactors match and are pinned.
 - [ ] Inspect the countdown and listen to the shield-failure announcement in combat.
 
 ## Cruise disruption pass

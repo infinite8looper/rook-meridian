@@ -37,6 +37,13 @@ function npcSceneryDetour(e,destination,direction,distance){
   if(along<=0)continue;
   const hit=raySphere(e.pos,direction,body.pos,radius+padding);
   const horizon=body.kind==='planet'&&radius>10000?distance:Math.min(distance,e.cruise?650:220);
+  // Freight skippers can use the space between a terminal's radial arms.
+  // Reject the enclosing sphere when the fitted hull clears the approach.
+  if(body.saffronTerminal&&e.claimTrain&&hit!==null&&hit<horizon){
+   const end=V.add(e.pos,V.mul(direction,horizon)),pose={...e,pos:end};
+   const sweep=fittedShipSweep(e.pos,end,part=>visitVesselSolids(pose,part));
+   if(!berthBodyContact(body,sweep.mesh))continue;
+  }
   if(hit!==null&&hit<horizon&&hit<nearest){nearest=hit;obstacle=body}
  }
  if(obstacle?.kind==='planet'&&obstacle.r>10000){
@@ -64,8 +71,9 @@ function updateNpcRoute(e,dt,assignedPort=null){
  if(entry&&(laneOffline(entry)||!getE(entry.mate)))e.routeLane=null,entry=null;
  if(destination.saffronTerminal&&e.harborDestination!==destination.id){assignSaffronBay(destination,e);e.harborDestination=destination.id}
  if(!entry&&!destination.offLane){entry=npcRouteLane(e,destination);if(entry)e.routeLane=entry.id;}
- const orbitalEntry=!entry&&(destination.saffronTerminal||destination.landingRing||destination.shelfBerth||isFerryBerth(destination));
- const waypoint=entry?.pos||(destination.saffronTerminal?berthFrame(destination,e).exit:orbitalEntry?navigationPoint(destination):destination.pos);
+ const packetBerth=e.walkerPacket&&hasFixedBerth(destination);
+ const orbitalEntry=!entry&&(packetBerth||destination.saffronTerminal||destination.landingRing||destination.shelfBerth||isFerryBerth(destination));
+ const waypoint=entry?.pos||(packetBerth||destination.saffronTerminal?berthFrame(destination,e).exit:orbitalEntry?navigationPoint(destination):destination.pos);
  const delta=V.sub(waypoint,e.pos),distance=V.len(delta),clearance=distance-(entry||orbitalEntry||destination.offLane?0:destination.r+90);
  if(assignedPort&&entry&&clearance<24&&!canCoupleFormation(e,entry)){
   e.waitingForSlot=true;e.vel=[0,0,0];e.cruise=false;e.cruiseCharge=0;return true;
@@ -89,6 +97,13 @@ function updateNpcRoute(e,dt,assignedPort=null){
  const from=e.pos;
  e.vel=V.mix(e.vel||[0,0,0],V.mul(V.basis(e.yaw,e.pitch)[2],speed),1-Math.exp(-dt*2.4));e.pos=V.add(e.pos,V.mul(e.vel,dt));
  for(const body of world){
+  if(body.saffronTerminal&&e.claimTrain&&!body.dead){
+   if(dist(e.pos,body.pos)<body.r+vesselReach(e)+speed*dt){
+    const sweep=fittedShipSweep(from,e.pos,part=>visitVesselSolids(e,part)),hit=berthBodyContact(body,sweep.mesh);
+    if(hit){e.pos=V.mix(from,e.pos,clamp((hit.distance-.1)/(dist(from,e.pos)||1),0,1));e.vel=[0,0,0];e.cruise=false;e.cruiseCharge=0}
+   }
+   continue;
+  }
   if((isWalkerRig(body)||body.supplyArm||body.shelfBattery||body.alborada||body.veilPart||body.veilFighter)&&!body.dead&&dist(e.pos,body.pos)<(body.supplyArm?3.3*body.scale:strikeRadius(body))+vesselReach(e)+speed*dt){
    const sweep=fittedShipSweep(from,e.pos,part=>visitVesselSolids(e,part));
    const hit=body.supplyArm?loadingArmContact(body,sweep.mesh):strikeContact(body,sweep.mesh);

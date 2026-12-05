@@ -1,4 +1,7 @@
 'use strict';
+// The pilot's own mine keeps its bracket and edge marker, in caution amber instead of the red of a hostile contact.
+const ownMineColor='#ffc481';
+function contactMarkerColor(e,important=false){const ownMine=e.kind==='mine'&&e.owner==='player',hostile=isHostile(e)||e.kind==='mine';return e.kind==='waypoint'?'#c99aff':ownMine?ownMineColor:hostile?'#ff7d72':isFriendly(e)?'#8be6bd':important?'#ffc481':e.kind==='salvage'||e.kind==='escort'?'#8be6bd':'#d7e0e7'}
 const overlay=$('#overlay'),pen=overlay.getContext('2d');let hudClock=0,lastRender=0,fps=60;
 function lookAt(eye,at,fov=1.02,upHint){let forward=V.unit(V.sub(at,eye));if(V.len(forward)<.001)forward=[0,0,1];const reference=upHint&&Math.abs(V.dot(upHint,forward))<.99999?upHint:Math.abs(forward[1])>.999?[0,0,1]:[0,1,0],right=V.unit(V.cross(reference,forward)),up=V.cross(forward,right);return {eye,basis:[right,up,forward],fov}}
 function skinFor(e){if(e.claimTrain||e.claimEscort)return freightLivery(e);if(e.hiddenDefector)return '#6b7f88';return isHostile(e)?'#b94331':isFriendly(e)?'#4d9c85':e.kind==='escort'?'#ce984a':null}
@@ -22,7 +25,7 @@ function drawShip(index,pos,scale,basis,tint,plume=1,r=renderer,portDriveOut=fal
  if(dist(r.cam.eye,pos)<scale*340){
   for(const lamp of signal?hullSignalSockets(cached):cached.runningLights||[]){
    const cycle=((worldClock+(index%7)*.13)%2.4),strobe=cycle<.08||cycle>.18&&cycle<.24;
-   r.glow(mountToWorld(lamp.pos,pos,basis,scale),signal?'#fff2ca':lamp.side>0?'#67e4ab':'#ff7663',scale*(signal?.9:strobe?.24:.065));
+   r.glow(mountToWorld(lamp.pos,pos,basis,scale),signal?'#fff2ca':lamp.color||(lamp.side>0?'#67e4ab':'#ff7663'),scale*(signal?.9:strobe?.24:.065));
   }
  }
  if(index===41&&!importedMesh&&dist(r.cam.eye,pos)<scale*180){
@@ -267,10 +270,10 @@ function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=
  if(flight.speed>155&&!cinematic){const b=flight.direction,seed=simTime*(flight.cruise?2:1);for(let i=0;i<44;i++){let angle=i*2.39994,rad=6+(i*7.17)%32,z=(70-((i*4.39+seed*63)%96));let q=V.add(flight.pos,V.add(V.mul(b[0],Math.sin(angle)*rad),V.add(V.mul(b[1],Math.cos(angle)*rad),V.mul(b[2],z))));for(let j=0;j<3;j++)r.glow(V.add(q,V.mul(b[2],j*1.2)),'#91b4cf',.15)}}
  const external=mode!=='station'&&(flight.view!=='cockpit'||cinematic&&dist(camera.eye,flight.pos)>8);
  const jump=jumpPresentation();
- if(external&&!(jump?.opacity>0))drawPilotHull(r);
+ if(external&&!(jump?.opacity>0)){r.canvasBody=r.gl?null:flight;drawPilotHull(r);r.canvasBody=null}
  if(foreground)foreground(r);
  r.finish();r.jumpDrawn=r.drawJumpSpace?.(jump)||false;
- if(external&&r.jumpDrawn){r.beginJumpForeground();drawPilotHull(r);r.finish()}
+ if(external&&r.jumpDrawn){r.beginJumpForeground();r.canvasBody=r.gl?null:flight;drawPilotHull(r);r.canvasBody=null;r.finish()}
 }
 function chaseCam(dt){const f=flight,bank=f.controlBank||0,base=V.basis(f.yaw,f.pitch,f.roll-bank),rear=lookingBack(),forward=base[2];if(f.view==='turret'){const yaw=f.turretYaw||0,pitch=f.turretPitch||0,dir=V.unit(V.add(V.mul(base[2],Math.cos(yaw)*Math.cos(pitch)),V.add(V.mul(base[0],Math.sin(yaw)*Math.cos(pitch)),V.mul(base[1],Math.sin(pitch)))));const eye=V.add(f.pos,V.add(V.mul(dir,-17),V.mul(base[1],4)));return lookAt(eye,V.add(f.pos,V.mul(dir,100)),1.08,base[1])}if(f.view==='cockpit'){
  if(rear){
@@ -424,7 +427,7 @@ function overlayFlight(){
  };
  function corners(x,y,r,col){g.strokeStyle=col;g.lineWidth=1.5;g.beginPath();for(let dx of [-1,1])for(let dy of [-1,1]){g.moveTo(x+dx*(r-6),y+dy*r);g.lineTo(x+dx*r,y+dy*r);g.lineTo(x+dx*r,y+dy*(r-6))}g.stroke()}
  const edgeContacts=[];
- const lock=target(),mission=obj(),courseTarget=localCourseGuides()[0]?.entity;for(let e of world){if(e===courseTarget&&e!==mission&&!isHostile(e))continue;if(!sensorVisible(e)||e.kind==='rock'&&e!==lock)continue;let primary=e===lock,important=e===mission,hostile=isHostile(e)||e.kind==='mine',color=e.kind==='waypoint'?'#c99aff':hostile?'#ff7d72':isFriendly(e)?'#8be6bd':important?'#ffc481':e.kind==='salvage'||e.kind==='escort'?'#8be6bd':'#d7e0e7';if(!primary&&!important&&p.hearthSurvey&&step()?.escapeFlight&&!e.mission&&e.kind==='traffic'&&dist(flight.pos,e.pos)>20000)continue;
+ const lock=target(),mission=obj(),courseTarget=localCourseGuides()[0]?.entity;for(let e of world){if(e===courseTarget&&e!==mission&&!isHostile(e))continue;if(!sensorVisible(e)||e.kind==='rock'&&e!==lock)continue;let primary=e===lock,important=e===mission,hostile=isHostile(e)||e.kind==='mine',color=contactMarkerColor(e,important);if(!primary&&!important&&p.hearthSurvey&&step()?.escapeFlight&&!e.mission&&e.kind==='traffic'&&dist(flight.pos,e.pos)>20000)continue;
  if(!primary&&!important&&(e.oreAid||e.oreTip||e.oreEntry||e.wagerGrid)){
   const mine=p.mission?.bellFlight;
   if(e.channelLamp&&dist(flight.pos,e.pos)>4200)continue;
@@ -477,7 +480,7 @@ function drawEdgeContactLabels(contacts,width,label,visible){
 }
 function drawFlightFlash(w,h){
  const g=pen,cx=w/2,cy=h/2;g.save();
- if(flash>0){g.fillStyle='rgba(73,152,243,'+flash+')';g.fillRect(0,0,w,h)}if(warp){const t=warp.age/warp.dur,rad=Math.max(w,h),grad=g.createRadialGradient(cx,cy,0,cx,cy,rad*.7);grad.addColorStop(0,'rgba(180,238,255,'+Math.sin(Math.PI*t)**2+')');grad.addColorStop(1,'rgba(43,91,169,.18)');g.fillStyle=grad;g.fillRect(0,0,w,h);g.strokeStyle='#cceeffa8';for(let i=0;i<65;i++){let a=i*2.3999,r=rad*((i*.071+t*1.7)%1);g.beginPath();g.moveTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);g.lineTo(cx+Math.cos(a)*(r+60),cy+Math.sin(a)*(r+60));g.stroke()}}
+ const wash=hitFlashWash(w,h);if(wash){const rim=g.createRadialGradient(cx,cy,wash.inner,cx,cy,wash.outer);for(const [at,colour] of wash.stops)rim.addColorStop(at,colour);g.fillStyle=rim;g.fillRect(0,0,w,h)}if(warp){const t=warp.age/warp.dur,rad=Math.max(w,h),grad=g.createRadialGradient(cx,cy,0,cx,cy,rad*.7);grad.addColorStop(0,'rgba(180,238,255,'+Math.sin(Math.PI*t)**2+')');grad.addColorStop(1,'rgba(43,91,169,.18)');g.fillStyle=grad;g.fillRect(0,0,w,h);g.strokeStyle='#cceeffa8';for(let i=0;i<65;i++){let a=i*2.3999,r=rad*((i*.071+t*1.7)%1);g.beginPath();g.moveTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);g.lineTo(cx+Math.cos(a)*(r+60),cy+Math.sin(a)*(r+60));g.stroke()}}
  g.restore();
 }
 

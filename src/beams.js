@@ -3,6 +3,25 @@ let beamShots=[];
 function raySphere(origin,axis,center,radius){const q=V.sub(origin,center),b=V.dot(q,axis),c=V.dot(q,q)-radius*radius,d=b*b-c;if(d<0)return null;const t=-b-Math.sqrt(d);return t>=0?t:c<=0?0:null}
 // A shield intercepts incoming fire outside the hull. Once it falls, the
 // first triangle along the ray decides whether armor or an exposed gun is hit.
+// A vessel that is drawn as its hull model plus fitted batteries and has no
+// purpose-built weapon surface of its own.
+function plainVesselHull(e){
+ // Kind first: this runs for every shot against every entity, most of them rocks and rings.
+ return (e.kind==='enemy'||e.kind==='traffic')&&e.health!=null&&isFlightVessel(e)&&!e.evacHeavy&&!e.plasmaBattery&&!e.archCruiser&&!e.prisonTransport&&
+  !e.lairFeed&&!e.coreChamber&&!e.oreAid&&e.special!=='arch'&&!hasFixedBerth(e);
+}
+function hullWreck(e){return e.kind==='wreck'&&e.model!=null&&!e.alborada&&!e.collectorFragment&&!e.supplyArm&&!e.veilPart}
+// The same hull and battery meshes the pilot's ship collides with.
+function vesselSurfaceContact(e,from,axis,limit){
+ const entry=raySphere(from,axis,e.pos,Math.max(vesselReach(e),contactTree(vesselHullMesh(e)).radius*e.scale+4));
+ if(entry===null||entry>limit)return null;
+ let nearest=null;
+ visitVesselSolids(e,(mesh,pos,scale,basis)=>{
+  const hit=orientedMeshContact(mesh,pos,basis,scale,from,axis,nearest?.distance??limit);
+  if(hit&&(!nearest||hit.distance<nearest.distance))nearest=hit;
+ });
+ return nearest;
+}
 function weaponRayContact(from,axis,e,limit,margin=0){
  if(e.walkerGas&&e.rechargeAt>(p.walkerGasTime||0))return null;
  if(e.spherePart)return sphereContact(e,from,axis,limit);
@@ -34,9 +53,23 @@ function weaponRayContact(from,axis,e,limit,margin=0){
   return nearest;
  }
  if(e.surveySite||e.surveyRecorder)return surveyRayContact(e,from,axis,limit);
+ if(hullWreck(e)){
+  const hull=shipMesh(e.model),entry=raySphere(from,axis,e.pos,contactTree(hull).radius*e.scale);
+  return entry===null||entry>limit?null:orientedMeshContact(hull,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,from,axis,limit);
+ }
+ const plain=plainVesselHull(e);
+ // With its shield down a cruiser or other vessel without separate gun
+ // targets is struck on its hull, not on the sphere that used to stand in for it.
+ if(plain&&!(e.shield>0)&&!hasTargetableFittings(e))return vesselSurfaceContact(e,from,axis,limit);
  if(e.health==null||e.shield>0||!hasTargetableFittings(e)){
   const distance=entityRayHit(from,axis,e,margin);
-  return distance!==null&&distance<=limit?{distance}:null;
+  if(distance!==null&&distance<=limit)return {distance};
+  // A shield sphere smaller than the hull leaves the nose and tail outside it.
+  if(plain&&e.shield>0&&contactTree(vesselHullMesh(e)).radius*e.scale>e.r+margin){
+   const hull=vesselSurfaceContact(e,from,axis,limit);
+   if(hull)return {distance:hull.distance};
+  }
+  return null;
  }
  const hull=vesselHullMesh(e),bound=Math.max(vesselReach(e),contactTree(hull).radius*e.scale+4);
  const entry=raySphere(from,axis,e.pos,bound);
@@ -127,16 +160,31 @@ function fireBeam(origin,axis,spec,mount,right=flight.direction[0]){let hit=null
  if(hit?.kind==='traffic'&&!hitSurveyDrive(hit,spec.damage,axis,false,true))hurt(hit,hitNpcFitting(hit,fitting,spec.damage,end,true),spec.shieldDamage,spec.kind);
 }
 function tractorEffect(e){beamShots.push({from:flight.pos.slice(),to:e.pos.slice(),born:simTime,life:1.4,color:e.artifact?'#e2a2ff':'#66f4e1',width:.65,tractor:true});}
+// From the pilot's seat the wing muzzles sit beside and behind the eye. A beam
+// drawn from there fills the side windows with a band several metres wide, so
+// it is picked up a short way ahead, where it enters the windshield, widens to
+// full strength over the next few metres, and its muzzle glow is left out.
+// Exterior cameras are far enough away to show it all.
+const seatedBeamReach=9,seatedBeamLead=8,seatedBeamTaper=12,seatedBeamSteps=5;
+function seatedBeamStart(r,from,to){
+ const eye=r?.cam?.eye;if(!eye||dist(eye,from)>=seatedBeamReach)return null;
+ const span=dist(from,to);if(span<1e-6)return null;
+ return V.mix(from,to,Math.min(.6,seatedBeamLead/span));
+}
 function renderBeams(r){
  // Longer, depth-tested tracers make projectile weapons readable in motion.
  for(const b of bolts){const speed=V.len(b.vel),length=Math.min(speed*b.age,b.track?20:Math.max(25,speed*.055));if(length>0)r.beam(V.sub(b.pos,V.mul(V.unit(b.vel),length)),b.pos,b.col,b.track?.4:.22);}
- for(const b of beamShots){const age=simTime-b.born;if(age>=b.life)continue;const from=b.tractor?forwardPoint(3):b.from,fade=Math.min(1,(b.life-age)*8);if(b.split){
+ for(const b of beamShots){const age=simTime-b.born;if(age>=b.life)continue;const fade=Math.min(1,(b.life-age)*8),seat=b.tractor?null:seatedBeamStart(r,b.from,b.to),from=b.tractor?forwardPoint(3):seat||b.from;if(b.split){
    const delta=V.sub(b.to,from),distance=V.len(delta),bend=V.add(from,V.mul(delta,Math.min(.36,34/Math.max(1,distance))));
    for(const side of [-1,1]){
     const tip=V.add(from,V.mul(b.split,side*.162)),arc=V.add(bend,V.mul(b.split,side*Math.min(2.2,distance*.03)));
     r.beam(tip,arc,b.color,b.width*fade);r.beam(arc,b.to,b.color,b.width*fade);
    }
+  }else if(seat){
+   const span=dist(seat,b.to),grow=Math.min(seatedBeamTaper,span*.5)/span;
+   for(let i=0;i<seatedBeamSteps;i++)r.beam(V.mix(seat,b.to,grow*i/seatedBeamSteps),V.mix(seat,b.to,grow*(i+1)/seatedBeamSteps),b.color,b.width*fade*(i+1)/(seatedBeamSteps+1));
+   r.beam(V.mix(seat,b.to,grow),b.to,b.color,b.width*fade);
   }else r.beam(from,b.to,b.color,b.width*fade);
-  if(b.tractor){for(let i=0;i<7;i++){const t=(age*1.7+i/7)%1;r.glow(V.mix(b.to,from,t),b.color,1.5+2*t)}r.glow(b.to,b.color,4*fade)}else{r.glow(from,b.color,2.5*fade);r.glow(b.to,b.color,2*fade)}
+  if(b.tractor){for(let i=0;i<7;i++){const t=(age*1.7+i/7)%1;r.glow(V.mix(b.to,from,t),b.color,1.5+2*t)}r.glow(b.to,b.color,4*fade)}else{if(!seat)r.glow(from,b.color,2.5*fade);r.glow(b.to,b.color,2*fade)}
  }
 }

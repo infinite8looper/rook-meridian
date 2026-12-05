@@ -322,6 +322,10 @@ function drawDeckDisplays(fit,w,h,width,height,left,top,roll){
   deckPage(deck.pages.port);deckPage(deck.pages.starboard);
  }
  deck.stage.style.transform='translate('+w/2+'px,'+h/2+'px) rotate('+roll+'rad) translate('+left+'px,'+top+'px) scale('+width/1000+','+height/600+')';
+ // Glass units that make a 44 px touch target at this seat position, and how far an open
+ // console may rise out of the glass before it takes more than three fifths of the screen.
+ const unit=Math.max(1e-3,deck.glassHeight*height/200),touch=Math.round(44/unit),room=Math.round(.6*h/unit);
+ if(deck.touch!==touch||deck.room!==room){deck.touch=touch;deck.room=room;deck.stage.style.setProperty('--deck-touch',touch+'px');deck.stage.style.setProperty('--deck-room',room+'px')}
  const throttle=Math.round(flight.throttle*100);if(deck.throttle.valueAsNumber!==throttle)deck.throttle.value=String(throttle);
  deck.throttle.disabled=mode!=='flight'||!!(transit||warp||flight.sequence);
  const active=currentManeuver(),selection=target(),lights=cockpitLamps();
@@ -360,6 +364,13 @@ function pilotPlateFrame(w,h){
  const aspect=clamp(w/h,1.48,2.05);
  let width=Math.max(w,h*aspect)*fit.zoom,height=width/aspect;
  let left=-width*(.5+fit.seat),top=h/2-height*(.5+.5/fit.zoom);
+ if(w<h){
+  // An upright handset sees only the middle of the plate. Narrow the plate, at its full
+  // height, until the whole center glass and the switch rail under it are on screen.
+  const deck=flightDecks[fit.frame],x=[...deck.center,...deck.rail].map(q=>q[0]/700);
+  const low=Math.min(...x),span=Math.max(...x)-low;
+  width=Math.min(width,.97*w/span);left=-width*(low+span/2);
+ }
  if(aft){
   const ratio=(im.naturalWidth||1672)/(im.naturalHeight||941);
   const height=Math.max(h,w/ratio)*1.015,width=height*ratio;
@@ -725,6 +736,11 @@ function drawCockpitProjector(w,h,frame){
  clip(field,mask.field);g.save();g.globalAlpha=1-hit*.48;g.drawImage(projectorField,0,0);g.restore();
  const boot=projectorIgnition();if(boot)lightProjectorShell(g,projectorLayer,optics,boot);
 }
+// Rear warning lamp centers in the rolled frame's own axes, measured from mid-screen.
+function aftLampCenters(w,h,frame,lx,ly,size){
+ const {width,height,left,top}=frame,reachX=Math.max(0,w/2-size*.55),reachY=Math.max(0,h/2-size*.55);
+ return [lx,1-lx].map(u=>[clamp(left+width*u,-reachX,reachX),clamp(top+height*ly,-reachY,reachY)]);
+}
 function paintAftSeat(w,h,frame){
  leaveDeck();
  const {fit,im,width,height,left,top,roll}=frame,g=pen;
@@ -744,12 +760,15 @@ function paintAftSeat(w,h,frame){
   const [lx,ly]=lamps[fit.frame],size=height*(fit.frame==='scout'?.034:.08);
   g.save();g.translate(w/2,h/2);g.rotate(roll);g.globalCompositeOperation='screen';
   g.globalAlpha=.38+.55*(.5+.5*Math.cos(simTime*6));
-  for(const u of [lx,1-lx])g.drawImage(Art.glow('#ff854a'),left+width*u-size/2,top+height*ly-size/2,size,size);
+  // A handset crops the rear frame. Slide each lamp along the frame to the nearest
+  // point that is still on screen so the warning is never out of sight.
+  for(const [cx,cy] of aftLampCenters(w,h,frame,lx,ly,size))g.drawImage(Art.glow('#ff854a'),cx-size/2,cy-size/2,size,size);
   g.restore();
  }
  const x=w/2+(left+width*.5)*Math.cos(roll)-(top+height*y)*Math.sin(roll);
  const py=h/2+(left+width*.5)*Math.sin(roll)+(top+height*y)*Math.cos(roll);
- const scale=clamp(height/720,.72,1.45);
+ // A handset's frame is short. Keep the sill legend large enough to read.
+ const scale=clamp(height/720,1.1,1.45);
  g.save();g.translate(x,py);g.rotate(roll);g.scale(scale,scale);
  g.fillStyle='#101a1de6';g.fillRect(-67,-11,134,21);
  g.fillStyle=risk?'#ff996e':fit.accent;g.fillRect(-63,-6,2,12);
@@ -764,13 +783,16 @@ function paintAftSeat(w,h,frame){
   button.addEventListener('click',()=>{flight.rearLook=false;keys.delete('KeyV');setConsolePage('close');});
   ui.appendChild(button);ui.aftReturn=button;
  }
- button.style.left=x+'px';button.style.top=py+'px';button.style.width=134*scale+'px';
+ button.style.left=x+'px';button.style.top=py+'px';button.style.width=Math.max(134*scale,120)+'px';
+ // Small screens set their mode strip and status panels above the sill switch.
+ const sill=Math.round(h-py+26);
+ if(ui.aftSill!==sill){ui.aftSill=sill;ui.setAttribute('data-aft','');ui.style.setProperty('--aft-sill',sill+'px')}
  button.style.transform='translate(-50%,-50%) rotate('+roll+'rad)';
  drawCockpitProjector(w,h,frame);
 
 }
 function paintPilot(w,h,frame){
- if(!frame?.aft&&ui.aftReturn){ui.aftReturn.remove();delete ui.aftReturn;}
+ if(!frame?.aft&&ui.aftReturn){ui.aftReturn.remove();delete ui.aftReturn;delete ui.aftSill;ui.removeAttribute?.('data-aft');}
  if(!frame){if(projectorLayer)projectorLayer.hidden=true;leaveDeck();return}
  if(frame.aft){paintAftSeat(w,h,frame);return}
  const {fit,im,width,height,left,top,roll}=frame,g=pen;

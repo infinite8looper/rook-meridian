@@ -1,5 +1,6 @@
 'use strict';
-const repairSupplyPrice={bots:60,bats:48};
+// One retail canister of either kind costs 200 credits.
+const repairSupplyPrice={bots:200,bats:200};
 const repairSupplyName={bots:'nanobot canisters',bats:'shield batteries'};
 function repairStoresFit(hull){return ['bots','bats'].every(k=>(p[k]||0)<=hull.repairCapacity)}
 function repairSupplyOffer(k){const count=Math.min(3,Math.max(0,ship().repairCapacity-(p[k]||0)));return {count,price:count*repairSupplyPrice[k]}}

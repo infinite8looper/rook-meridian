@@ -248,7 +248,7 @@ Dublin Duster Mk III|neutron|7|4
 Eliminator|tachyon|7|3.03
 Flamecurse Mk II|plasma|7|2
 Fury 2|photon|7|5.88
-Heavy Flashpoint|laser|7|8.33
+Heavy Flashpoint|laser|8|8.33
 Katana|laser|7|8.33
 Luger Type B|tachyon|7|3.3
 Rapier|pulse|7|4
@@ -279,7 +279,7 @@ Skyblast A|photon|8|8.33
 Suncannon C|photon|8|5.88
 Sunfrenzy 2|photon|8|8.33
 Vampire 3|tachyon|8|4
-Wyrm Type 1|tachyon|8|3.3
+Wyrm Type 1|tachyon|8|3.03
 Buckshot|particle|9|4
 Firekiss Mk II|plasma|9|2
 HornViper Mk II|tachyon|9|5.88
@@ -288,7 +288,7 @@ Reaver Mk II|laser|9|8.33
 Salamanca Mk II|neutron|9|4
 Skyblast B|photon|9|8.33
 Tizona del Cid|pulse|9|4
-Wyrm Type 2|tachyon|9|3.3`;
+Wyrm Type 2|tachyon|9|3.03`;
   const systems = systemRows.map(([name,house,planet,base,x,y,color,description]) =>
     ({name,house,planet,base,x,y,color,description,links:[],ports:[]}));
   const atlas = new Map(systems.map(s => [s.name,s]));
@@ -420,7 +420,7 @@ Wyrm Type 2|tachyon|9|3.3`;
         missionLoot:true,yards:[]});
       continue;
     }
-    const rate = [2,3.03,4][index%3];
+    const rate = name==="BLUE BLAZE" ? 2 : [2,3.03,4][index%3];
     const damage = Math.round((207+index*1.9)/rate);
     guns.push({name:Registry.guns[name],registry:name,kind,tier:10,damage,shieldDamage:Math.round(damage*0.91),energy:kind === "nomad" ? 0 : Math.round(7+damage*0.22),
       rate,price:21000+index*460,color:colors[kind],projectileSpeed:muzzle[kind],range:880});

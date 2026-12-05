@@ -30,6 +30,12 @@
   function join(m,A,B,col,e=0){
     const inside=midway(mean(A),mean(B));for(let i=0;i<A.length;i++){const j=(i+1)%A.length;quad(m,A[i],A[j],B[j],B[i],col,e,inside);}
   }
+  // The wall of a recess, seen from within it: join() wound toward the middle.
+  // The Canvas renderer culls by these normals; WebGL draws both sides.
+  function recess(m,A,B,col,e=0){
+    const middle=midway(mean(A),mean(B));
+    for(let i=0;i<A.length;i++){const j=(i+1)%A.length;quad(m,A[i],A[j],B[j],B[i],col,e,add(middle,scale(sub(midway(A[i],B[j]),middle),2)));}
+  }
   function tube(m,a,b,r0,r1,col,n=8,e=0,angle=0){
     const axis=unit(sub(b,a)),u=unit(cross(axis,Math.abs(axis[1])>.85?[1,0,0]:[0,1,0])),v=cross(axis,u),A=[],B=[];
     for(let i=0;i<n;i++){const t=TAU*i/n+angle,d=add(scale(u,Math.cos(t)),scale(v,Math.sin(t)));A.push(add(a,scale(d,r0)));B.push(add(b,scale(d,r1)));}
@@ -140,8 +146,8 @@
    [-31,7,-22],[31,7,-22],[-25,-11,16],[25,-11,16],[-7,16,-19],[7,16,-19]];
   function saffronHarbor(spec){
     const {guild,number,radius,berths,moors}=spec,m=mesh(),rand=grow(number*6119+9833);
-    const iron='#3b484a',edge='#a9aaa0',panel=['#8f8875','#8c6656','#738588'][number],oxide='#694b3e',oil='#262f34';
-    const stripe=['#bb9b56','#c18b5c','#859f9c'][number],lights=['#e0c49a','#9bb8c2','#e3d5b8','#8d795f'];
+    const iron='#3b484a',edge='#a9aaa0',panel=['#8f8875','#8c6656','#738588','#858e99'][number],oxide='#694b3e',oil='#262f34';
+    const stripe=['#bb9b56','#c18b5c','#859f9c','#ad8057'][number],lights=['#e0c49a','#9bb8c2','#e3d5b8','#8d795f'];
     const core=guild?57:45;
     disc(m,-51,-34,core*.64,core*.92,iron,48);
     disc(m,-34,23,core*.92,core,panel,48);
@@ -292,6 +298,34 @@
         tube(m,[x,14,-29],[x,36,-29],.82,.82,edge,10);
         tube(m,[x,36,-29],[x,36,25],.82,.82,edge,10);
       }
+    }else if(number===3){
+      // A customs bridge overlooks two vault wings. The heavy sunward plates,
+      // recessed windows and coolant pipework belong to the exposed diamond quay.
+      pressureHall([0,45,-5],99,27,46);
+      for(const side of [-1,1]){
+        pressureHall([side*56,-9,side*31],46,32,68);
+        tube(m,[side*28,22,-9],[side*59,44,-14],4.1,3.4,iron,18);
+        for(let j=0;j<6;j++){
+          const z=-48+j*13;
+          box(m,[side*33,-41,z],[26,3.8,11],j%2?panel:'#79766b');
+          for(const h of [-4.7,4.7])tube(m,[side*20,-40,z+h],[side*46,-40,z+h],.58,.58,edge,8);
+          tube(m,[side*26,-28,z],[side*32,-40,z],1.1,.85,iron,10);
+        }
+        for(let j=0;j<8;j++){
+          const x=side*(6+j*5.2);
+          box(m,[x,52,18.25],[3.8,2.4,.6],j===3?oil:lights[(j+1)%4],j===3?.02:.42);
+          box(m,[x,54,18.95],[5.2,.62,2.2],edge);
+        }
+        for(let j=0;j<4;j++){
+          const x=side*(27+j*2.2);
+          tube(m,[x,6,-27],[x,29,-27],.57,.57,oxide,9);
+          tube(m,[x,29,-27],[x,29,-17],.57,.57,edge,9);
+        }
+      }
+      disc(m,56,63,14,12,iron,32);disc(m,63,68,12,13,panel,32);
+      tube(m,[0,67,0],[0,97,0],2.1,1.1,edge,14);
+      for(const y of [76,83,90])tube(m,[-9,y,0],[9,y,0],.38,.38,iron,8);
+      tube(m,[0,96,0],[0,98,0],1.2,1.1,'#ed9f78',12,.7);
     }else{
       // The assay yard uses a separate laboratory spine, a large tracking dish and twin radiator wings.
       pressureHall([-31,16,-26],40,30,80);pressureHall([31,26,25],32,25,55);
@@ -330,7 +364,7 @@
     return m;
   }
   function harborCart(number){
-    const m=mesh(),paint=['#b99353','#a87b59','#8eadab'][number];
+    const m=mesh(),paint=['#b99353','#a87b59','#8eadab','#ac967c'][number];
     box(m,[0,1.1,0],[7.8,1.35,9.6],charcoal);
     for(const side of [-1,1]){
       box(m,[side*3.65,3,0],[.55,3.4,9.3],paint);
@@ -483,7 +517,7 @@
     });
     if(base){
       const lip=sections[0],inner=lip.map(([x,y])=>[x*.83,y*.83,-127]);
-      join(m,lip,inner,'#445249');cap(m,inner,'#303c38',0,[0,0,-125]);
+      recess(m,lip,inner,'#445249');cap(m,inner,'#303c38',0,[0,0,-125]);
     }
     return m;
   }
@@ -689,17 +723,19 @@
         return [x,y+tilt*x+.028*Math.sin(3*a+phase[2])*envelope+ledge,z];
       });
     }
-    function skin(a,b,color){
+    function skin(a,b,color,inside=[0,0,0]){
       for(let i=0;i<segments;i++){
         const j=(i+1)%segments;
-        quad(m,a[i],a[j],b[j],b[i],shade(color,.91+.16*rand()),0,[0,0,0]);
+        quad(m,a[i],a[j],b[j],b[i],shade(color,.91+.16*rand()),0,inside);
       }
     }
     let lower=section(0,1,0);cap(m,lower,'#514c45',0,[0,0,0]);
     for(let l=1;l<=layers;l++){
       const step=.014+.045*rand(),face=section(l,1,0),lip=section(l,1-step,-.011);
       skin(lower,lip,shade(l%5===0?'#93816c':'#68615a',.81+.30*rand()));
-      skin(lip,face,l%3===0?'#b3a68c':'#857e72');
+      // Each ledge is the underside of the bed above it. Seen from the slab's
+      // centre the upper ones would be wound upward, into the stone.
+      skin(lip,face,l%3===0?'#b3a68c':'#857e72',[0,9,0]);
       lower=face;
     }
     const top=[0,thickness+.047,0];
@@ -720,8 +756,11 @@
       }
     }else if(seed%3===1){
       const twist=(rand()-.5)*.46;
-      quad(m,[-width,0,-length],[width,twist,-length],[width,.07,length],[-width-.08,.05,length],iron);
-      quad(m,[-width,.03,length],[width,.05,length],[width,twist-.02,-length],[-width,-.02,-length],rust);
+      // The upper skin faces up and the oxidised underside down: Canvas culls
+      // by these normals. Both sheets fold along the same diagonal, so the
+      // underside stays beneath the skin instead of cutting through it.
+      quad(m,[-width,0,-length],[-width-.08,.05,length],[width,.07,length],[width,twist,-length],iron);
+      quad(m,[-width,-.02,-length],[width,twist-.02,-length],[width,.05,length],[-width,.03,length],rust);
       for(let k=0;k<4;k++)box(m,[0,.035,-length*.75+k*.40],[width*1.8,.045,.042],rust);
     }else{
       for(const x of [-width,width]){
@@ -1385,9 +1424,14 @@
   function carrierHangar(){
     const m=mesh(),alloy='#626976',rail='#373f4b',paint='#b8a17b';
     const hull=(w,h,z)=>[[-w+3,-h,z],[w-3,-h,z],[w,-h+2,z],[w,h-2,z],[w-3,h,z],[-w+3,h,z],[-w,h-2,z],[-w,-h+2,z]];
-    const band=(a,b,col)=>{for(let i=0;i<8;i++){const j=(i+1)%8;quad(m,a[i],a[j],b[j],b[i],col);}};
-    const rim=hull(18,8,0),outer=hull(20,10,-1),back=hull(17,8,-34);
-    band(rim,outer,titanium);band(outer,hull(19,9,-35),alloy);band(back,rim,'#343c45');cap(m,back,'#505b65',0,[0,0,0]);
+    // Wind every plate away from the middle of the hull wall it skins. The
+    // Canvas renderer culls by these normals; WebGL draws both sides.
+    const wall=hull(18.5,8.5,-17);
+    const band=(a,b,col)=>{for(let i=0;i<8;i++){const j=(i+1)%8;quad(m,a[i],a[j],b[j],b[i],col,0,midway(wall[i],wall[j]));}};
+    const rim=hull(18,8,0),outer=hull(20,10,-1),back=hull(17,8,-34),inboard=hull(19,9,-35);
+    band(rim,outer,titanium);band(outer,inboard,alloy);band(back,rim,'#343c45');
+    // The end wall faces the deck; a second plate closes the hull behind it.
+    cap(m,back,'#505b65',0,[0,0,-34.5]);cap(m,inboard,'#505b65',0,[0,0,-34.5]);
     for(const side of [-1,1]){
       // External hangar braces climb into the carrier's engine rooms. Keep the
       // door, the approach lights and the entire landing lane inside them.
@@ -1425,11 +1469,14 @@
     const m=mesh(),point=(a,r,z)=>[Math.cos(a)*r,Math.sin(a)*r,z];
     for(let k=0;k<48;k++){
       const a=k*TAU/48,b=(k+1)*TAU/48;
+      // Wind every plate away from the middle of the band's cross-section. The
+      // Canvas renderer culls by these normals; WebGL draws both sides.
+      const core=point((a+b)/2,32,0);
       for(const z of [-6,6]){
-        quad(m,point(a,30,z),point(b,30,z),point(b,34,z),point(a,34,z),k%3===0?titanium:steel);
-        quad(m,point(a,29.8,z*1.02),point(b,29.8,z*1.02),point(b,30.2,z*1.02),point(a,30.2,z*1.02),'#a5d7ca',.65);
+        quad(m,point(a,30,z),point(b,30,z),point(b,34,z),point(a,34,z),k%3===0?titanium:steel,0,core);
+        quad(m,point(a,29.8,z*1.02),point(b,29.8,z*1.02),point(b,30.2,z*1.02),point(a,30.2,z*1.02),'#a5d7ca',.65,core);
       }
-      for(const r of [30,34])quad(m,point(a,r,-6),point(b,r,-6),point(b,r,6),point(a,r,6),r===30?charcoal:steel);
+      for(const r of [30,34])quad(m,point(a,r,-6),point(b,r,-6),point(b,r,6),point(a,r,6),r===30?charcoal:steel,0,core);
       if(k%6===0){
         for(const z of [-5,5])tube(m,point(a,33,z),point(a,43,z),2.4,1.7,titanium,6);
         tube(m,point(a,42,-5),point(a,42,5),1.6,1.6,charcoal,6);
@@ -1507,16 +1554,38 @@
     return m;
   }
   function outerAirlock(){
-    const m=mesh(),profile=[[275,-415],[275,-175],[257,-91],[258,-14],[282,10],[328,-2],[391,-45],[430,-151],[465,-175]];
+    // Follow one continuous section round the annular pressure casing. The rear
+    // bulkhead and the return along the throat can be seen from inside the sphere.
+    const m=mesh(),profile=[[275,-415],[275,-175],[257,-91],[258,-14],[282,10],[328,-2],
+      [391,-45],[430,-151],[465,-175],[465,-186],[451,-196],[339,-203],
+      [320,-216],[303,-270],[298,-398],[292,-415],[286,-421],[279,-421],[275,-415]];
+    m.surfaceAtlas='art/material-dyson.webp';m.uv=[];
+    // The annulus is almost a kilometre across. Keep one atlas repeat near
+    // 150 metres as the metal bends from the throat onto the mounting flange.
     for(let i=0;i<72;i++){
-      const a=i*TAU/72,b=(i+1)*TAU/72;
+      const a=i*TAU/72,b=(i+1)*TAU/72,u0=(i%5)/5,u1=u0+1/5;
+      let along=0;
       for(let j=0;j<profile.length-1;j++){
         const [r,y]=profile[j],[r2,y2]=profile[j+1];
-        quad(m,radial(a,r,y),radial(b,r,y),radial(b,r2,y2),radial(a,r2,y2),shade(j<3?'#455057':j===4?'#abb0a7':'#788780',.89+.10*Math.cos(i*7+j*9)));
+        const length=Math.hypot(r2-r,y2-y)/150,end=along+length;
+        const color=shade(j<3?'#455057':j===4?'#abb0a7':'#788780',.89+.10*Math.cos(i*7+j*9));
+        while(along<end){
+          const tile=Math.floor(along),next=Math.min(end,tile+1);
+          const t=1-(end-along)/length,s=1-(end-next)/length;
+          const at=(angle,k)=>radial(angle,r+(r2-r)*k,y+(y2-y)*k);
+          const uvStart=m.p.length/3*2;
+          quad(m,at(a,t),at(b,t),at(b,s),at(a,s),color);
+          m.uv.length=uvStart;
+          m.uv.push(u0,along-tile,u1,along-tile,u1,next-tile,u0,along-tile,u1,next-tile,u0,next-tile);
+          along=next;
+        }
       }
       if(i%3===0){
         tube(m,radial(a,259,-81),radial(a,259,-23),1.6,1.6,'#a1d5b1',8,.6);
         tube(m,radial(a,315,-3),radial(a,413,-141),5,9,'#4c5a57',8);
+        // Flanged external coolant returns descend the back of the pressure shell.
+        const rim=radial(a,423,-201),knee=radial(a,325,-229),foot=radial(a,305,-381);
+        tube(m,rim,knee,3.2,3.2,'#8a8c7b',8);tube(m,knee,foot,3.2,3.2,'#757967',8);
       }
     }
     return m;
@@ -1931,7 +2000,8 @@
       const rad=.86*Math.sqrt(1-y*y),a=i*TAU/n;
       return [rad*Math.sin(a),y*.86,rad*Math.cos(a)];
     });
-    const hoops=latitudes.map(band);cap(m,hoops[0],steel);cap(m,hoops.at(-1),steel);
+    // Both pole plates face away from the core; Canvas culls by these normals.
+    const hoops=latitudes.map(band);cap(m,hoops[0],steel,0,[0,0,0]);cap(m,hoops.at(-1),steel,0,[0,0,0]);
     for(let j=1;j<hoops.length;j++)join(m,hoops[j-1],hoops[j],j%3===1?'#736658':'#414952');
     if(detailed){
       for(const y of [-.22,.22])ring(m,.831,.035,y,20,'#a77a52');
@@ -2083,12 +2153,13 @@
       join(m,nozzle(-4.10,.34),nozzle(-4.74,.39),charcoal);
       const lip=nozzle(-4.76,.39),inner=nozzle(-4.76,.326);
       for(let i=0;i<24;i++){
-        const j=(i+1)%24;quad(m,lip[i],lip[j],inner[j],inner[i],i%3?steel:titanium);
+        // The lip faces astern.
+        const j=(i+1)%24;quad(m,lip[i],lip[j],inner[j],inner[i],i%3?steel:titanium,0,[side*.62,-.08,-4.5]);
         const a=i*TAU/24;
         if(i%2===0)tube(m,[side*.62+.35*Math.cos(a),-.08+.35*Math.sin(a),-4.13],
           [side*.62+.38*Math.cos(a),-.08+.38*Math.sin(a),-4.66],.021,.012,steel,6);
       }
-      join(m,inner,nozzle(-4.30,.17),'#27333a');
+      recess(m,inner,nozzle(-4.30,.17),'#27333a');
       tube(m,[side*.62,-.08,-4.29],[side*.62,-.08,-4.31],.17,.16,'#422e28',22,.03);
       box(m,[side*.73,.7,2.7],[.15,.12,.34],amber,.45);
     }
@@ -2858,49 +2929,57 @@
   function deckHead(role){
     const m=mesh(),medic=role==='medic',skin=medic?'#ad795e':role==='port watch'?'#835e47':'#976d54';
     const form=(center,rows,tone,n)=>deckContour(m,center,rows,tone,n);
-    // Jaw, cheekbones, temples and crown have distinct profiles.
-    const profile=[[1.402,.042,.045,.045],[1.428,.075,.082,.033],[1.463,.091,.091,.017],[1.50,.100,.101,.006],[1.535,.111,.106,0],[1.57,.113,.11,-.005],[1.613,.109,.102,-.012],[1.65,.083,.083,-.016],[1.675,.036,.048,-.017],[1.681,.002,.003,-.017]];
-    // Hair and skin share the exact vertices at the hairline, including at the temples.
-    // Both sides of the part follow the skull as it tapers back from the forehead.
-    function headPoint(a,y,offset=0){
-      const end=profile.findIndex(row=>row[0]>=y),k=end<1?(end<0?profile.length-1:1):end;
-      const from=profile[k-1],to=profile[k],t=clamp((y-from[0])/(to[0]-from[0]),0,1);
-      const radius=i=>from[i]+(to[i]-from[i])*t;
-      return [Math.cos(a)*(radius(1)+offset),y,.012+radius(3)+Math.sin(a)*(radius(2)+offset)];
+    // Each ring follows a measured facial landmark from chin to crown. The
+    // unwrapped photographs meet behind the head and turn with the anatomy.
+    const profile=[
+      [1.402,.025,.033,.057],[1.414,.050,.054,.045],[1.430,.072,.070,.032],
+      [1.450,.084,.082,.023],[1.474,.092,.091,.015],[1.498,.099,.095,.01],
+      [1.519,.106,.100,.004],[1.536,.110,.104,.001],[1.555,.111,.108,-.003],
+      [1.578,.112,.109,-.007],[1.606,.109,.106,-.009],[1.632,.100,.096,-.013],
+      [1.654,.080,.080,-.016],[1.67,.054,.056,-.018],[1.681,.009,.012,-.018]
+    ];
+    const rolePanel=medic?0:1;
+    function surface(angle,y){
+      let i=1;while(i<profile.length-1&&y>profile[i][0])i++;
+      const lo=profile[i-1],hi=profile[i],t=clamp((y-lo[0])/(hi[0]-lo[0]),0,1);
+      const lerp=k=>lo[k]+(hi[k]-lo[k])*t;
+      const x=Math.sin(angle)*lerp(1),facing=Math.cos(angle);
+      const relief=(cx,cy,w,h)=>Math.exp(-(((Math.abs(x)-cx)/w)**2+((y-cy)/h)**2));
+      const reliefZ=.029*relief(0,1.499,.019,.012)+.020*relief(0,1.52,.014,.036)
+        +.011*relief(.014,1.493,.010,.008)-.009*relief(.044,1.536,.027,.012)
+        +.009*relief(.045,1.553,.032,.010)+.010*relief(.066,1.515,.03,.019)
+        +.008*relief(0,1.45,.041,.009)+.005*relief(0,1.439,.036,.008);
+      return [x,y,lerp(3)+facing*lerp(2)+Math.max(0,facing)**3*reliefZ];
     }
-    const hairline=a=>1.477+.135*((1+Math.sin(a))*.5)**1.55-.017*Math.exp(-((Math.abs(Math.cos(a))-.90)**2)/.009);
-    const hair='#45372e',sectorCount=40;
+    const rings=44,sectors=64,col=rgb(skin);
+    const vertex=(j,i)=>{
+      const u=i/sectors,v=j/rings,angle=(u-.5)*TAU,y=1.402+v*.279;
+      const pos=surface(angle,y);
+      const vertical=sub(surface(angle,Math.min(1.681,y+.0007)),surface(angle,Math.max(1.402,y-.0007)));
+      const around=sub(surface(angle+.006,y),surface(angle-.006,y));
+      m.p.push(...pos);m.n.push(...unit(cross(around,vertical)));m.c.push(...col);m.e.push(0);
+      m.uv.push(...atlasQuarter(rolePanel,u,1-v));
+    };
+    m.uv=[];
+    for(let j=0;j<rings;j++)for(let i=0;i<sectors;i++){
+      vertex(j,i);vertex(j,i+1);vertex(j+1,i+1);
+      vertex(j,i);vertex(j+1,i+1);vertex(j+1,i);
+    }
+    const crown=Array.from({length:sectors},(_,i)=>surface(i/sectors*TAU,1.681));
+    cap(m,crown,'#302820',0,[0,1.54,0]);
+    // The visible ear is raised above the cheek, with the ear folds from the profile.
+    for(const side of [-1,1]){
+      const start=m.p.length;
+      form([side*.103,1.519,-.006],[[-.031,.006,.010],[ -.019,.012,.017],
+        [0,.015,.021],[.019,.013,.018],[.030,.007,.010]],skin,16);
+      mapSurfaceTriangles(m,start,m.p.length,(x,y,z)=>atlasQuarter(rolePanel+2,
+        (medic?.405:.375)+(z+.006)*3.25,.515-(y-1.519)*3.18));
+    }
     if(medic){
-      for(let i=0;i<sectorCount;i++){
-        const a=TAU*i/sectorCount,b=TAU*(i+1)/sectorCount;
-        const point=(angle,t)=>headPoint(angle,1.402+(hairline(angle)-1.402)*t);
-        for(let j=0;j<12;j++)quad(m,point(a,j/12),point(b,j/12),point(b,(j+1)/12),point(a,(j+1)/12),skin,0,[0,1.54,0]);
-      }
-    }else form([0,0,.012],profile,skin,32);
-    form([0,1.5,.103],[[0,.027,.016,.002],[.012,.022,.026,.014],[.025,.018,.022,.01],[.052,.014,.013]],skin,16);
-    mapSurfaceTriangles(m,0,m.p.length,(x,y,z,center)=>{
-      if(center[2]<.028)return null;
-      const v=clamp(.397-(y-1.536)*5.5,.11,.92);
-      const margin=.20+.13*clamp((v-.58)/.34,0,1)+.09*clamp((.39-v)/.26,0,1);
-      return [(medic?0:.5)+.5*clamp(.5-x/.263,margin,1-margin),v];
-    });
-    for(const side of [-1,1])
-      form([side*.105,1.51,-.005],[[-.031,.014,.016],[0,.02,.026],[.03,.012,.020]],skin,12);
-    if(medic){
-      // With fine strands slanting into the bun, the part stays readable in profile.
-      for(let i=0;i<sectorCount;i++){
-        const base=TAU*i/sectorCount;
-        const point=(a,t,lift=0)=>{
-          const angle=a+.14*t,y=hairline(a)+(1.681-hairline(a))*t;
-          return headPoint(angle,y,.006*Math.sin(Math.PI*t)+lift);
-        };
-        for(let j=0;j<12;j++){
-          const a=base,b=a+TAU/sectorCount,t=j/12,u=(j+1)/12;
-          quad(m,point(a,t),point(b,t),point(b,u),point(a,u),i%5===0?'#534033':hair,0,[0,1.54,0]);
-          if(i%2===0&&j<10)tube(m,point(a,t,.0008),point(a,u,.0008),.0015,.0013,'#645044',5);
-        }
-      }
-      form([0,1.53,-.112],[[-.061,.023,.026],[-.043,.062,.047],[0,.073,.063],[.037,.062,.05],[.055,.033,.033]],hair);
+      const start=m.p.length;
+      form([0,1.531,-.119],[[-.048,.016,.019],[-.039,.046,.038],[-.019,.060,.047],
+        [.007,.061,.047],[.029,.051,.04],[.045,.030,.025],[.050,.011,.012]],'#30251e',32);
+      mapSurfaceTriangles(m,start,m.p.length,(x,y,z)=>atlasQuarter(2,.115+(z+.119)*1.35,.546-(y-1.531)*1.73));
     }else{
       form([0,0,-.008],[[1.534,.117,.116],[1.554,.128,.128],[1.59,.127,.13],[1.631,.112,.116],[1.665,.088,.092],[1.687,.057,.067],[1.697,.018,.028]],'#526575',24);
       form([0,0,-.007],[[1.54,.122,.12],[1.549,.13,.129],[1.561,.129,.13]],'#273a44',24);
@@ -2976,7 +3055,22 @@
   }
   function deckLimb(part,medic,side=1){
     const m=mesh(),cloth=medic?'#a6b7af':'#415765',edge=medic?'#768b83':'#324652',boot='#344042';
-    const form=(rows,tone,x=0,z=0,n=18)=>deckContour(m,[x,0,z],rows,tone,n,tone===cloth);
+    const leather='#645d51';
+    const form=(rows,tone,x=0,z=0,n=18)=>{
+      const start=m.p.length;
+      deckContour(m,[x,0,z],rows,tone,n,tone===cloth);
+      if(part==='sleeve')return;
+      const panel=tone===cloth?(medic?0:1):tone===leather?2:tone===boot?3:null;
+      if(panel===null)return;
+      const bottom=rows[0][0],height=rows.at(-1)[0]-bottom;
+      mapSurfaceTriangles(m,start,m.p.length,(px,y,pz,center)=>{
+        // Split the wrap at the inseam. Use the triangle's side at the seam
+        // so a single face cannot interpolate across an entire swatch.
+        let angle=Math.atan2(px-x,pz-z);
+        if(Math.abs(angle)>Math.PI-.001)angle=center[0]<x?-Math.PI:Math.PI;
+        return atlasQuarter(panel,.5+angle/TAU,1-(y-bottom)/height);
+      });
+    };
     if(part==='sleeve'){
       form([[-.339,.009,.012],[-.332,.033,.035],[-.32,.052,.056],[-.302,.061,.063],[-.29,.066,.068],[-.248,.061,.063,-.006],[-.21,.073,.075],[-.14,.084,.083,.004],[-.07,.091,.089],[0,.089,.089],[.052,.067,.067],[.081,.025,.035]],cloth);
       // The shoulder carries a stitched service patch in a separately cut piece of the uniform.
@@ -2988,15 +3082,24 @@
       for(const y of [-.238,-.222])tube(m,[-.052,y,-.039],[.045,y+.016,-.056],.006,.004,edge,7);
       form([[-.162,.081,.085],[-.15,.085,.087],[-.138,.085,.087]],medic?'#9d594d':edge);
     }else if(part==='forearm'){
-      form([[-.247,.045,.045],[-.209,.05,.055],[-.16,.059,.067],[-.09,.069,.077,-.007],[-.037,.068,.071,-.009],[.012,.056,.057],[.039,.035,.04]],cloth);
-      form([[-.252,.047,.046],[-.232,.051,.053],[-.22,.05,.052]],edge);
-      form([[-.322,.023,.032,.019],[-.309,.04,.039,.013],[-.284,.044,.036,.01],[-.251,.039,.032],[-.239,.032,.028]],'#645d51');
-      form([[-.294,.013,.014,.035],[-.277,.019,.016,.034],[-.254,.015,.014,.018]],'#73695a',-side*.030);
+      form([[-.245,.042,.043],[-.213,.046,.05],[-.169,.054,.058],[-.122,.061,.066,-.004],[-.09,.066,.070,-.009],[-.052,.062,.064,-.013],[-.032,.065,.066,-.012],[-.018,.059,.06,-.006],[.013,.054,.056],[.037,.034,.040]],cloth,0,0,24);
+      form([[-.252,.044,.045],[-.246,.047,.047],[-.238,.046,.046],[-.232,.048,.049],[-.225,.047,.048]],edge);
+      // The palm pad covers the metacarpals. Four differently sized fingers
+      // curl back toward the wheel rim and an opposed thumb catches its side.
+      form([[-.307,.030,.023,.015],[-.3,.039,.028,.014],[-.284,.040,.029,.009],
+        [-.262,.035,.027,.003],[-.246,.029,.024]],leather,0,0,22);
+      const thread='#897862',palm='#514a40';
       for(let i=0;i<4;i++){
-        const x=side*(.026-i*.017),end=-.323+.004*Math.abs(1-i);
-        tube(m,[x,-.296,.035],[x,end,.036],.009,.008,'#766d5c',8);
-        tube(m,[x,end,.036],[x,end-.008,.021],.008,.006,'#5b544b',8);
+        const x=side*(.027-i*.017),tip=[-.334,-.34,-.337,-.325][i],radius=.0093-i*.00065;
+        const root=[x,-.293,.027],mid=[x*1.06,tip+.014,.030],joint=[x*1.06,tip,.020],end=[x,tip+.002,.005];
+        tube(m,root,mid,radius,radius*.96,leather,10);
+        tube(m,mid,joint,radius*.96,radius*.86,leather,10);
+        tube(m,joint,end,radius*.86,radius*.65,palm,10);
+        tube(m,[mid[0]-.004,mid[1],mid[2]+radius*.75],[mid[0]+.004,mid[1]+.001,mid[2]+radius*.75],.0014,.0011,thread,5);
       }
+      tube(m,[-side*.028,-.265,.014],[-side*.048,-.286,.021],.014,.012,leather,10);
+      tube(m,[-side*.048,-.286,.021],[-side*.049,-.301,.006],.012,.009,leather,10);
+      tube(m,[-side*.049,-.301,.006],[-side*.038,-.305,-.004],.009,.007,palm,10);
     }else if(part==='thigh'){
       form([[-.426,.065,.072,.012],[-.394,.079,.085,.012],[-.335,.077,.084,.007],[-.271,.084,.094],[-.15,.101,.108,-.009],[-.066,.106,.116,-.014],[.006,.096,.106],[.056,.071,.08]],cloth,0,0,20);
       const angle=side>0?0:Math.PI;
@@ -3565,7 +3668,9 @@
       const key=m.p.slice(i,i+3).join(',');keys.push(key);normals.set(key,add(normals.get(key)||[0,0,0],m.n.slice(i,i+3)));
     }
     for(let i=0;i<keys.length;i++){
-      const j=i*3,[x,y,z]=m.p.slice(j,j+3),n=unit(add(unit(normals.get(keys[i])),scale(m.n.slice(j,j+3),.34)));
+      // Canvas culls and lights a triangle by the stored normal of its first
+      // corner. That one stays true to the plate; the other two are smoothed.
+      const j=i*3,[x,y,z]=m.p.slice(j,j+3),n=i%3?unit(add(unit(normals.get(keys[i])),scale(m.n.slice(j,j+3),.34))):m.n.slice(j,j+3);
       const band=.82+.13*Math.sin(14*y+3*z+Math.sin(x*7))+.05*Math.sin(11*z-8*x);
       for(let k=0;k<3;k++){m.n[j+k]=n[k];m.c[j+k]*=band;}
     }
@@ -3577,6 +3682,15 @@
     }
     if(rock)return m;
     m=mesh();const back=mouth.map(([x,y])=>[x*.88,y*.91,.48]);join(m,mouth,back,dark);cap(m,back,charcoal,0,[0,0,1.5]);
+    // That sheath faces the surrounding rock. Line the berth with plates wound
+    // toward the open bay: the Canvas renderer culls by these normals, WebGL
+    // draws both sides.
+    const bay=[0,0,.82],room=mouth.map(([x,y,z])=>[x*.985,y*.985,z]),end=back.map(([x,y])=>[x*.985,y*.985,.485]);
+    for(let i=0;i<4;i++){
+      const j=(i+1)%4,beyond=add(bay,scale(sub(midway(room[i],end[j]),bay),2));
+      quad(m,room[i],room[j],end[j],end[i],dark,0,beyond);quad(m,mouth[i],mouth[j],room[j],room[i],dark,0,bay);
+    }
+    cap(m,end,charcoal,0,[0,0,0]);
     for(const x of [-.36,.36]){
       box(m,[x,0,1.15],[.055,.47,.09],titanium);
       for(let k=0;k<4;k++)box(m,[x,-.15+k*.095,1.21],[.022,.028,.025],ice,.8);
@@ -3720,6 +3834,15 @@
     }
     const frame=z=>[[-.36,-.19,z],[.36,-.19,z],[.36,.19,z],[-.36,.19,z]];
     join(m,frame(1.16),frame(.48),charcoal);cap(m,frame(.48),dark,0,[0,0,2]);
+    // That sheath faces the rock around the shaft. Line the shaft with plates
+    // wound toward the open bay, as the research berth is: Canvas culls by
+    // these normals, WebGL draws both sides.
+    const bay=[0,0,.82],portal=frame(1.16),room=portal.map(([x,y,z])=>[x*.985,y*.985,z]),end=frame(.485).map(([x,y,z])=>[x*.985,y*.985,z]);
+    for(let i=0;i<4;i++){
+      const j=(i+1)%4,beyond=add(bay,scale(sub(midway(room[i],end[j]),bay),2));
+      quad(m,room[i],room[j],end[j],end[i],charcoal,0,beyond);quad(m,portal[i],portal[j],room[j],room[i],charcoal,0,bay);
+    }
+    cap(m,end,dark,0,[0,0,0]);
     box(m,[0,-.22,1.39],[1.12,.06,.90],steel);
     for(const side of [-1,1]){
       box(m,[side*.395,.005,1.14],[.07,.46,.12],oxide);
@@ -3783,7 +3906,12 @@
     const m=mesh(),lip='#bd8b50';
     for(const x of [-.041,.041])tube(m,[x,.245,0],[x,.023,0],.008,.008,titanium,8);
     const frame=(w,h,y)=>[[-w,y,-h],[w,y,-h],[w,y,h],[-w,y,h]];
-    join(m,frame(.08,.070,-.12),frame(.115,.092,-.016),lip);cap(m,frame(.09,.072,-.033),dark,0,[0,-.2,0]);
+    const rim=frame(.115,.092,-.016),ore=frame(.09,.072,-.033),floor=frame(.08,.070,-.12);
+    join(m,floor,rim,lip);cap(m,ore,dark,0,[0,-.2,0]);
+    // Close the hopper for the Canvas renderer, which culls by these normals:
+    // a floor facing down, and an inner lip from the rim to the ore facing up.
+    cap(m,floor,lip,0,[0,0,0]);
+    for(let i=0;i<4;i++){const j=(i+1)%4;quad(m,rim[i],rim[j],ore[j],ore[i],dark,0,[0,-.2,0]);}
     for(let k=0;k<7;k++){
       const x=.058*Math.sin(k*2.4),z=.045*Math.cos(k*1.8);
       tube(m,[x,-.043,z],[x+.012,-.002+.01*(k%3),z],.045,.014,k%2?'#925e41':'#674d42',5);
@@ -4472,7 +4600,11 @@
     disc(m,-.7,.7,1.4,1.25,steel,16);
     for(let i=0;i<10;i++){
       const a=i*TAU/10;
-      quad(m,radial(a,1,0),radial(a+.12,7.4,.55),radial(a+.36,7.3,-.4),radial(a+.40,1,-.25),'#758f90');
+      // A blade is one sheet seen from both sides. Canvas culls by the stored
+      // normal, so each side needs its own plate on the same fold; WebGL draws
+      // either.
+      const blade=[radial(a,1,0),radial(a+.12,7.4,.55),radial(a+.36,7.3,-.4),radial(a+.40,1,-.25)];
+      quad(m,blade[0],blade[1],blade[2],blade[3],'#758f90');quad(m,blade[0],blade[3],blade[2],blade[1],'#758f90');
     }
     return m;
   }
@@ -4524,7 +4656,9 @@
       // voids take the same shape for light, missiles and a fitted ship.
       const lower=[side*width,-height*.7,-end*.48],upper=[side*width,height*.59,-end*.46],
         corner=[side*width*.75,height*.65,-end*.28],rag=[side*width*.81,-height*.37,-end*.49];
-      quad(m,lower,upper,corner,rag,'#505953');
+      // A torn plate is seen from outside the hull and from a flight within
+      // it. Canvas culls by the stored normal, so it carries both faces.
+      quad(m,lower,upper,corner,rag,'#505953');quad(m,lower,rag,corner,upper,'#505953');
       tube(m,lower,rag,.46,.19,'#966d4a',7);
     }
     for(const side of [-1,1]){

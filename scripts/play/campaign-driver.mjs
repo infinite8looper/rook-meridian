@@ -1,0 +1,413 @@
+#!/usr/bin/env node
+/*
+ * Plays the story campaign ("The Hollow Choir", slot `classic`) in a real headless Chrome at
+ * normal game speed with real input, and records what a player would see.
+ *
+ *   node scripts/play/campaign-driver.mjs --out <dir> [--chapters 1-3] [--from save.json]
+ *        [--port 8131] [--gpu auto|metal|default|swiftshader] [--max-minutes 60]
+ *        [--stall-minutes 6] [--skip-scenes] [--checkpoint-every-step] [--viewport 1440x900]
+ *        [--audit] [--probe-gpu]
+ *
+ * THE RULE THIS FILE IS BUILT AROUND (run with --audit to print and self-check it):
+ *   - Everything that changes game state goes through the `input` object, which only issues CDP
+ *     Input.dispatchKeyEvent / Input.dispatchMouseEvent on real coordinates of real elements.
+ *   - Runtime.evaluate is called from exactly one function, read(), and only with the frozen
+ *     expressions in READS. They read state (and call pure game getters such as step(),
+ *     target(), isHostile(), fieldRange(), renderer.project(), aimSolution()); they never assign to game
+ *     state and never call a function that advances, teleports, heals, spawns, kills or skips.
+ *   - Page instrumentation installed before load (INIT_SCRIPT) is passive: a frame counter on
+ *     its own requestAnimationFrame chain (the game's own gameLoop keeps running on real rAF),
+ *     and taps that remember Audio elements and AudioContexts so playback can be observed.
+ *   - The one permitted state write is --from: the save is put into localStorage before the page
+ *     loads, which is what a player does with Restore pilot.
+ */
+import http from 'node:http';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+import { flightPolicy, dockedPolicy } from './driver-policy.mjs';
+import { Ledger } from './driver-ledger.mjs';
+
+const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const { values: opt } = parseArgs({ options: {
+  out: { type: 'string', default: path.join(os.tmpdir(), 'rook-campaign-play') },
+  port: { type: 'string', default: '8131' },
+  chapters: { type: 'string', default: '1-13' },
+  from: { type: 'string' },
+  gpu: { type: 'string', default: 'auto' },
+  viewport: { type: 'string', default: '1440x900' },
+  'max-minutes': { type: 'string', default: '60' },
+  'stall-minutes': { type: 'string', default: '6' },
+  'skip-scenes': { type: 'boolean', default: false },
+  'checkpoint-every-step': { type: 'boolean', default: false },
+  audit: { type: 'boolean', default: false },
+  'probe-gpu': { type: 'boolean', default: false },
+  chrome: { type: 'string', default: process.env.CHROME_BIN || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' },
+} });
+const [W, H] = opt.viewport.split('x').map(Number);
+const [chapterFrom, chapterTo] = (opt.chapters.includes('-') ? opt.chapters : opt.chapters + '-' + opt.chapters).split('-').map(Number);
+const SLOT_KEY = 'sirius.pilot.3.classic';
+const started = Date.now();
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const stamp = () => new Date().toISOString().slice(11, 19) + ' +' + String(Math.round((Date.now() - started) / 1000)).padStart(4) + 's';
+const say = (...a) => console.log('[' + stamp() + ']', ...a);
+
+/* ---------- the only expressions ever given to Runtime.evaluate ---------- */
+const READS = Object.freeze({
+  // Page is loaded and the game's scripts have run.
+  ready: `document.readyState==="complete"&&typeof showHome==="function"&&typeof mode==="string"`,
+  // The stored pilot exactly as the game last saved it.
+  slot: `localStorage.getItem(${JSON.stringify(SLOT_KEY)})`,
+  // WebGL renderer string, for the performance record.
+  gpu: `(()=>{try{const gl=renderer&&renderer.gl;if(!gl)return 'Canvas 2D fallback';const x=gl.getExtension('WEBGL_debug_renderer_info');return x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)}catch(e){return 'unknown: '+e.message}})()`,
+  // Everything the driver knows about the game, read in one go.
+  observe: `(()=>{
+   const o={now:performance.now(),frames:window.__drv?window.__drv.frames:0,mode,page,gameClock,simTime,hidden:document.hidden,focus:document.hasFocus()};
+   const V3=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],len=a=>Math.hypot(a[0],a[1],a[2]);
+   try{if(p){
+     o.p={chapter:p.chapter,system:p.system,port:p.port,credits:p.credits,hull:p.hull,shield:p.shield,kills:p.kills,bots:p.bots,bats:p.bats,recruitment:p.recruitment?{...p.recruitment}:null,rank:p.rank||1,last:p.last};
+     o.maxHull=maxHull();o.maxShield=maxShield();
+     if(p.mission){const st=step(),d=currentDef();o.m={source:p.mission.source,index:p.mission.index,step:p.mission.step,n:p.mission.n,system:p.mission.system,title:d&&d.title,number:d&&d.number,steps:d&&d.steps.length,kind:st&&st.kind,text:st&&st.text,count:st&&st.count,targetName:st&&st.targetName,landingBrief:p.mission.landingBrief||null}}
+   }}catch(e){o.pilotError=String(e)}
+   try{if(p&&flight&&(mode==='flight'||mode==='approach')){
+     const f=flight,b=f.direction,t=target(),ob=obj(),rt=routeTarget(),g=U.guns[(p.mounts&&p.mounts[0])??p.gun];
+     o.f={pos:f.pos.slice(),speed:f.speed,throttle:f.throttle,energy:f.energy,thruster:f.thruster,cruise:!!f.cruise,charge:f.charge||0,auto:f.auto??null,autoMode:f.autoMode||null,
+       maneuver:currentManeuver(),mouseFlight:!!f.mouseFlight,view:f.view,engineKill:!!f.engineKill,dockingWait:f.dockingWait??null,localCourse:!!f.localCourse,
+       transit:transit?{lane:!!transit.lane,name:transit.e&&transit.e.name,formation:transit.formation??null}:null,warp:warp?{to:warp.to||null}:null,
+       sequence:f.sequence?{kind:f.sequence.kind,t:f.sequence.t,duration:f.sequence.duration,port:f.sequence.port&&f.sequence.port.name}:null,
+       keys:[...keys],mouse:{x:mouse.x,y:mouse.y,inside:mouse.inside,steer:mouse.steer,fire:mouse.fire},
+       focus:t?t.id:null,objective:ob?ob.id:null,route:rt?rt.id:null,gunRange:g?g.range:600,gunSpeed:g?(g.projectileSpeed||600):600,lastHitAgo:simTime-f.lastHit,cruiseDisabled:p.cruiseDisabled||0};
+     const view=e=>{const d=V3(e.pos,f.pos);return {id:e.id,kind:e.kind,name:e.name,d:len(d),r:e.r||0,hostile:!!isHostile(e),health:e.health??null,maxHealth:e.maxHealth??null,mission:!!e.mission,faction:e.faction||null,
+       local:[dot(d,b[0]),dot(d,b[1]),dot(d,b[2])],tractor:e.kind==='salvage'&&len(d)<fieldRange(e)}};
+     const seen=world.filter(e=>!e.dead&&!e.docked&&sensorVisible(e)&&e.kind!=='rock');
+     const hostile=seen.filter(e=>isHostile(e)).map(view).sort((a,b)=>a.d-b.d);
+     const keep=new Set([o.f.focus,o.f.objective,o.f.route]);
+     const marked=seen.filter(e=>!isHostile(e)&&keep.has(e.id)).map(view);
+     const others=seen.filter(e=>!isHostile(e)&&!keep.has(e.id)&&(e.mission||['station','planet','gate','lane','hole','escort','traffic','wreck','beacon','salvage','waypoint'].includes(e.kind))).map(view).sort((a,b)=>a.d-b.d).slice(0,40);
+     o.contacts=[...hostile.slice(0,24),...marked,...others];
+     const loot=seen.filter(e=>e.kind==='salvage'&&/nanobot|shield batter/i.test(e.name)).map(view).sort((a,b)=>a.d-b.d)[0];
+     if(loot){const e=world.find(q=>q.id===loot.id),q=renderer.project(e.pos);o.loot={...loot,x:q.x,y:q.y,z:q.z}}o.hostiles=hostile.length;o.hostileHealth=hostile.reduce((s,e)=>s+(e.health||0),0);
+     if(t&&renderer&&renderer.project){const q=renderer.project(t.pos);o.aim={id:t.id,x:q.x,y:q.y,z:q.z};
+       try{const lead=aimSolution(t,o.f.gunSpeed,f.pos,false);if(lead){const l=renderer.project(lead);o.aim.lead={x:l.x,y:l.y,z:l.z}}}catch(e){o.aim.leadError=String(e)}}
+   }}catch(e){o.flightError=String(e)}
+   try{
+     const rect=e=>{const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,h:r.height}};
+     const ur=ui.getBoundingClientRect();o.ui={left:ur.left,top:ur.top,width:ur.width,height:ur.height,cls:ui.className};
+     o.buttons=[...document.querySelectorAll('button[data-action],button[data-mode]')].filter(b=>b.offsetParent!==null).map(b=>{const r=rect(b);const hit=document.elementFromPoint(r.x,r.y);
+       return {action:b.dataset.action||null,dmode:b.dataset.mode||null,label:(b.textContent||'').trim().slice(0,80),cls:b.className,disabled:b.disabled,pressed:b.getAttribute('aria-pressed'),x:r.x,y:r.y,w:r.w,h:r.h,hit:!!hit&&(hit===b||b.contains(hit)),
+         zone:b.closest('.actions')?'actions':b.closest('nav,.tabs,.viewhead,.hearth-top,.hudtop,.util')?'nav':b.closest('.panelFoot')?'foot':'body'}});
+     const text=s=>{const e=document.querySelector(s);return e?[...e.childNodes].map(n=>(n.textContent||'').trim()).filter(Boolean).join(' · '):null};
+     o.dom={objective:text('#objectivebox'),toast:document.querySelector('#toast.show')?text('#toast'):null,h1:text('#ui h1'),eyebrow:text('#ui .eyebrow'),
+       text:mode==='flight'?'':(ui.innerText||'').replace(/\\s+/g,' ').trim().slice(0,1500),tab:typeof lastPortTab==='string'?lastPortTab:null,backdrop:typeof storyBackdrop==='string'?storyBackdrop:null};
+     const speakerNode=document.querySelector('#ui .hearth-dialogue .eyebrow, #ui .cinesub .eyebrow, #ui .dialogue .eyebrow, #ui .leftcard .eyebrow');
+     const lineNode=speakerNode&&speakerNode.parentElement.querySelector('p');
+     if(mode==='station'&&speakerNode&&lineNode)o.dialogue={speaker:speakerNode.textContent.trim(),line:lineNode.textContent.trim()};
+     if(mode==='cine'&&cinema){const fr=cinema.frames[cinema.index];o.cine={index:cinema.index,total:cinema.frames.length,speaker:fr.speaker,line:fr.line,shot:fr.shot||null,title:cinema.title,number:cinema.number,age:cinema.age}}
+     if(mode==='flight'&&radio&&radio.time>0)o.radio={speaker:radio.speaker,line:radio.line,time:radio.time,priority:radio.priority};
+     const cap=o.cine||o.radio||o.dialogue;
+     o.audio={speaking:AudioDeck.isSpeaking(),voicePref:prefs.voice,musicPref:prefs.music,expectedClip:cap?(VoiceBank.clips[VoiceBank.key(cap.line,cap.speaker)]||null):null,
+       contexts:(window.__drv?window.__drv.contexts:[]).map(c=>c.state),
+       elements:(window.__drv?window.__drv.audio:[]).filter(a=>!a.paused||/voices/.test(a.currentSrc||a.src||'')).slice(-10).map(a=>({src:(a.currentSrc||a.src||'').replace(location.origin+'/',''),paused:a.paused,ended:a.ended,time:a.currentTime,duration:Number.isFinite(a.duration)?a.duration:null,volume:a.volume,muted:a.muted,error:a.error?a.error.code:null}))};
+   }catch(e){o.domError=String(e)}
+   return o})()`,
+});
+/* Passive page instrumentation, installed before any game script runs. */
+const INIT_SCRIPT = `(()=>{const d=window.__drv={frames:0,audio:[],contexts:[]};
+  const tick=()=>{d.frames++;requestAnimationFrame(tick)};requestAnimationFrame(tick);
+  const A=window.Audio;window.Audio=class extends A{constructor(...a){super(...a);d.audio.push(this);if(d.audio.length>40)d.audio.shift()}};
+  for(const name of ['AudioContext','webkitAudioContext']){const C=window[name];if(!C)continue;window[name]=class extends C{constructor(...a){super(...a);d.contexts.push(this)}}}
+})()`;
+const installSave = json => `(()=>{try{if(!localStorage.getItem('__driver_restored')){localStorage.setItem(${JSON.stringify(SLOT_KEY)},${JSON.stringify(json)});localStorage.setItem('__driver_restored','1')}}catch(e){}})()`;
+
+function audit(print) {
+  const source = fs.readFileSync(fileURLToPath(import.meta.url), 'utf8');
+  const problems = [];
+  const evaluateCalls = source.split("'Runtime.evaluate'").length - 1;
+  if (evaluateCalls !== 2) problems.push('Runtime.evaluate must appear once in read() (and once in this audit); found ' + evaluateCalls);
+  for (const file of fs.readdirSync(path.dirname(fileURLToPath(import.meta.url))).filter(f => /^driver-.*\.m?js$/.test(f))) {
+    if (/Runtime\.evaluate|cdp\.send/.test(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), file), 'utf8'))) problems.push(file + ' talks to CDP directly');
+  }
+  const forbiddenCalls = /\b(advanceScene|progressStage|finishApproach|enterFlight|startMission|startPilot|respawn|updateFlight|updateLocalWorld|dockAt|arrive|launch|finishLaunch|save|doAction|hurt|takeHit|maneuver|pilotCommand|keyFlight|interact|transitStart|manualFlight|useSupply|firePrimary|secondary|findTarget|toggleCruise|makeEnemy|spawnLocal|buildStage|stationPage|playScene|notify|click|dispatchEvent|setItem|removeItem)\s*\(/;
+  const assignment = /(?:^|[^\w.$])(p|flight|world|mode|page|cinema|radio|focusId|objectiveId|routeEnd|simTime|worldClock|gameClock|transit|warp|keys|mouse|prefs)(?:\.[\w$]+|\[[^\]]+\])*\s*(?:=(?!=)|\+=|-=|\*=|\+\+|--)/;
+  for (const [name, expression] of Object.entries(READS)) {
+    const call = expression.match(forbiddenCalls), write = expression.match(assignment);
+    if (call) problems.push('READS.' + name + ' calls ' + call[1] + '()');
+    if (write) problems.push('READS.' + name + ' assigns to ' + write[1]);
+  }
+  if (print) {
+    console.log('Runtime.evaluate expression classes (all read-only):');
+    for (const [name, expression] of Object.entries(READS)) console.log('  READS.' + name + ' · ' + expression.length + ' chars · ' + expression.replace(/\s+/g, ' ').slice(0, 110) + '…');
+    console.log('Pure game getters called by READS.observe: maxHull, maxShield, step, currentDef, target, obj, routeTarget, currentManeuver, isHostile, sensorVisible, fieldRange, renderer.project, aimSolution, AudioDeck.isSpeaking, VoiceBank.key');
+    console.log('Page instrumentation before load (passive): frame counter on its own rAF chain; Audio and AudioContext constructor taps' + (opt.from ? '; --from save installed into localStorage' : ''));
+    console.log('State-changing channel: Input.dispatchKeyEvent, Input.dispatchMouseEvent only (the `input` object).');
+    console.log(problems.length ? 'AUDIT FAILED:\n  ' + problems.join('\n  ') : 'Audit passed.');
+  }
+  if (problems.length) throw Error('Driver audit failed: ' + problems.join('; '));
+}
+audit(opt.audit);
+if (opt.audit) process.exit(0);
+
+/* ---------- static server ---------- */
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.m4a': 'audio/mp4', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.bin': 'application/octet-stream' };
+function startServer(port) {
+  const server = http.createServer((req, res) => {
+    try {
+      const pathname = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+      const file = path.join(repo, pathname === '/' ? 'index.html' : pathname);
+      if (!file.startsWith(repo + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) { res.writeHead(404); res.end('not found'); return; }
+      const size = fs.statSync(file).size, type = MIME[path.extname(file).toLowerCase()] || 'application/octet-stream', range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+      if (range) { // media elements ask for ranges
+        const start = range[1] ? Number(range[1]) : 0, end = range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+        res.writeHead(206, { 'Content-Type': type, 'Content-Range': `bytes ${start}-${end}/${size}`, 'Accept-Ranges': 'bytes', 'Content-Length': end - start + 1 });
+        fs.createReadStream(file, { start, end }).pipe(res);
+      } else { res.writeHead(200, { 'Content-Type': type, 'Content-Length': size, 'Accept-Ranges': 'bytes', 'Cache-Control': 'max-age=3600' }); fs.createReadStream(file).pipe(res); }
+    } catch (error) { res.writeHead(500); res.end(String(error)); }
+  });
+  return new Promise((resolve, reject) => { server.once('error', reject); server.listen(port, '127.0.0.1', () => resolve(server)); });
+}
+
+/* ---------- Chrome ---------- */
+const GPU_FLAGS = {
+  metal: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'],
+  default: ['--enable-gpu', '--ignore-gpu-blocklist'],
+  swiftshader: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+};
+const cleanup = [];
+let cleaning = false;
+async function shutdown() {
+  if (cleaning) return; cleaning = true;
+  for (const job of cleanup.reverse()) { try { await job(); } catch { /* best effort */ } }
+}
+async function launchChrome(gpu) {
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'rook-play-profile-'));
+  const child = spawn(opt.chrome, ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + profile, `--window-size=${W},${H}`, '--no-first-run', '--no-default-browser-check',
+    '--autoplay-policy=no-user-gesture-required', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows',
+    '--disable-features=CalculateNativeWinOcclusion', '--hide-scrollbars', ...GPU_FLAGS[gpu], 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore'] });
+  const kill = async () => { if (child.exitCode === null) { child.kill('SIGTERM'); await Promise.race([new Promise(r => child.once('exit', r)), sleep(3000)]); if (child.exitCode === null) child.kill('SIGKILL'); } fs.rmSync(profile, { recursive: true, force: true }); };
+  cleanup.push(kill);
+  const portFile = path.join(profile, 'DevToolsActivePort');
+  for (let i = 0; i < 150 && !fs.existsSync(portFile); i++) { if (child.exitCode !== null) throw Error('Chrome exited during start (' + gpu + ')'); await sleep(100); }
+  if (!fs.existsSync(portFile)) throw Error('Chrome did not open a debugging port (' + gpu + ')');
+  const debugPort = fs.readFileSync(portFile, 'utf8').split('\n')[0].trim();
+  const endpoint = 'http://127.0.0.1:' + debugPort;
+  const target = await (await fetch(endpoint + '/json/new?' + encodeURIComponent('about:blank'), { method: 'PUT', signal: AbortSignal.timeout(10000) })).json();
+  const ws = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((resolve, reject) => { const t = setTimeout(() => reject(Error('CDP socket timeout')), 10000); ws.onopen = () => { clearTimeout(t); resolve(); }; ws.onerror = reject; });
+  let id = 0; const pending = new Map(), listeners = [];
+  ws.onmessage = event => {
+    const message = JSON.parse(event.data);
+    if (message.id) { const job = pending.get(message.id); if (!job) return; pending.delete(message.id); clearTimeout(job.timeout); message.error ? job.reject(Error(job.method + ': ' + message.error.message)) : job.resolve(message.result); }
+    else for (const listener of listeners) listener(message);
+  };
+  const cdp = {
+    send(method, params = {}, timeoutMs = 15000) {
+      return new Promise((resolve, reject) => { const n = ++id; const timeout = setTimeout(() => { pending.delete(n); reject(Error('CDP timeout: ' + method)); }, timeoutMs); pending.set(n, { resolve, reject, timeout, method }); ws.send(JSON.stringify({ id: n, method, params })); });
+    },
+    on(listener) { listeners.push(listener); },
+    kill,
+  };
+  return cdp;
+}
+
+/* ---------- one browser session: read() and input ---------- */
+async function openGame(gpu, url, saveJson) {
+  const cdp = await launchChrome(gpu);
+  const problems = { exceptions: [], consoleErrors: [] };
+  cdp.on(message => {
+    if (message.method === 'Runtime.exceptionThrown') { const d = message.params.exceptionDetails; problems.exceptions.push({ at: stamp(), text: (d.exception && d.exception.description || d.text || '').slice(0, 600), url: d.url, line: d.lineNumber }); say('UNCAUGHT EXCEPTION', (d.exception && d.exception.description || d.text || '').slice(0, 300)); }
+    if (message.method === 'Runtime.consoleAPICalled' && ['error', 'assert'].includes(message.params.type)) problems.consoleErrors.push({ at: stamp(), text: message.params.args.map(a => a.value ?? a.description ?? '').join(' ').slice(0, 600) });
+    if (message.method === 'Log.entryAdded' && message.params.entry.level === 'error') problems.consoleErrors.push({ at: stamp(), text: (message.params.entry.text + ' ' + (message.params.entry.url || '')).slice(0, 600) });
+  });
+  await cdp.send('Runtime.enable'); await cdp.send('Log.enable'); await cdp.send('Page.enable');
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false });
+  await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: true });
+  await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: INIT_SCRIPT });
+  if (saveJson) await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: installSave(saveJson) });
+  await cdp.send('Page.navigate', { url }); await cdp.send('Page.bringToFront');
+
+  // The single Runtime.evaluate call site. `name` must be a key of READS.
+  async function read(name) {
+    if (!Object.hasOwn(READS, name)) throw Error('Unknown read ' + name);
+    const result = await cdp.send('Runtime.evaluate', { expression: READS[name], returnByValue: true }, 15000);
+    if (result.exceptionDetails) throw Error('read(' + name + ') threw: ' + (result.exceptionDetails.exception && result.exceptionDetails.exception.description || result.exceptionDetails.text));
+    return result.result.value;
+  }
+  const VK = { KeyN: 78, KeyR: 82, KeyT: 84, KeyE: 69, KeyJ: 74, KeyW: 87, KeyS: 83, KeyA: 65, KeyD: 68, KeyF: 70, KeyG: 71, KeyC: 67, KeyX: 88, KeyI: 73, KeyK: 75, KeyY: 89, KeyQ: 81, KeyB: 66, Space: 32, Tab: 9, Escape: 27, Enter: 13, F2: 113, F3: 114, F4: 115, F5: 116 };
+  const held = new Set(), pointer = { x: W / 2, y: H / 2, buttons: 0 }, actions = [];
+  const note = text => { actions.push(stamp() + ' ' + text); if (actions.length > 120) actions.shift(); };
+  const keyEvent = (type, code) => cdp.send('Input.dispatchKeyEvent', { type, code, key: code.startsWith('Key') ? code.slice(3).toLowerCase() : code === 'Space' ? ' ' : code, windowsVirtualKeyCode: VK[code], nativeVirtualKeyCode: VK[code] });
+  const input = {
+    actions, held, pointer,
+    async keyDown(code) { if (!VK[code]) throw Error('Unmapped key ' + code); held.add(code); await keyEvent('rawKeyDown', code); },
+    async keyUp(code) { held.delete(code); await keyEvent('keyUp', code); },
+    async tap(code, why = '') { note('tap ' + code + (why ? ' · ' + why : '')); await keyEvent('rawKeyDown', code); await sleep(45); await keyEvent('keyUp', code); held.delete(code); },
+    // Hold exactly the wanted keys; `gameKeys` (read from the game) repairs a hold the game dropped.
+    async hold(wanted, gameKeys = null) {
+      for (const code of [...held]) if (!wanted.includes(code)) await input.keyUp(code);
+      for (const code of wanted) if (!held.has(code) || gameKeys && !gameKeys.includes(code)) { if (held.has(code)) await keyEvent('keyUp', code); await input.keyDown(code); }
+    },
+    async releaseAll() { for (const code of [...held]) await input.keyUp(code); if (pointer.buttons) await input.mouseUp(); },
+    async move(x, y) { pointer.x = Math.max(1, Math.min(W - 2, x)); pointer.y = Math.max(1, Math.min(H - 2, y)); await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: pointer.x, y: pointer.y, button: 'none', buttons: pointer.buttons, pointerType: 'mouse' }); },
+    async mouseDown(button = 'left') { pointer.buttons |= button === 'left' ? 1 : 2; await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: pointer.x, y: pointer.y, button, buttons: pointer.buttons, clickCount: 1, pointerType: 'mouse' }); },
+    async mouseUp(button = 'left') { pointer.buttons &= ~(button === 'left' ? 1 : 2); await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: pointer.x, y: pointer.y, button, buttons: pointer.buttons, clickCount: 1, pointerType: 'mouse' }); },
+    async wheel(deltaY) { await cdp.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: pointer.x, y: pointer.y, deltaX: 0, deltaY, pointerType: 'mouse' }); },
+    // Click a real button found by observe(): must be visible, enabled and the top element at its centre.
+    async click(button, why = '') {
+      if (!button || button.disabled || !button.hit) return false;
+      note('click [' + (button.action || button.dmode) + '] "' + button.label + '"' + (why ? ' · ' + why : ''));
+      await input.move(button.x, button.y); await sleep(60); await input.mouseDown(); await sleep(50); await input.mouseUp(); return true;
+    },
+  };
+  for (let i = 0; i < 150; i++) { if (await read('ready').catch(() => false)) break; if (i === 149) throw Error('Game did not load'); await sleep(100); }
+  const screenshot = async file => {
+    const { data } = await cdp.send('Page.captureScreenshot', { format: 'webp', quality: 78, optimizeForSpeed: true }, 20000);
+    fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, Buffer.from(data, 'base64'));
+  };
+  return { cdp, read, input, problems, screenshot, observe: () => read('observe') };
+}
+
+/* Free flight in a throwaway profile: real frame rate of each GPU configuration. */
+async function probeGpu(url, stopAtFirstGood = false) {
+  const results = [];
+  for (const gpu of ['metal', 'default', 'swiftshader']) {
+    let game;
+    try {
+      game = await openGame(gpu, url, null);
+      let s = await game.observe();
+      await game.input.click(s.buttons.find(b => b.action === 'slot:free'), 'gpu probe');
+      for (let i = 0; i < 60; i++) { s = await game.observe(); if (s.mode === 'flight') break; await sleep(100); }
+      await sleep(1500); const a = await game.observe(); await sleep(4000); const b = await game.observe();
+      const seconds = (b.now - a.now) / 1000;
+      results.push({ gpu, mode: b.mode, renderer: await game.read('gpu'), fps: +((b.frames - a.frames) / seconds).toFixed(1), simPerWall: +((b.gameClock - a.gameClock) / seconds).toFixed(3) });
+    } catch (error) { results.push({ gpu, error: error.message }); }
+    if (game) await game.cdp.kill();
+    say('gpu probe', JSON.stringify(results.at(-1)));
+    if (stopAtFirstGood && results.at(-1).fps >= 30) break;
+  }
+  return results;
+}
+
+/* ---------- main ---------- */
+async function main() {
+  fs.mkdirSync(opt.out, { recursive: true });
+  const server = await startServer(Number(opt.port)); cleanup.push(() => new Promise(r => { server.closeAllConnections?.(); server.close(r); }));
+  const url = 'http://127.0.0.1:' + opt.port + '/';
+  let gpu = opt.gpu, probe = null;
+  if (opt['probe-gpu'] || gpu === 'auto') {
+    probe = await probeGpu(url, !opt['probe-gpu']);
+    if (opt['probe-gpu']) { console.log(JSON.stringify(probe, null, 1)); return 0; }
+    const best = probe.filter(r => r.fps).sort((a, b) => b.fps - a.fps)[0];
+    const firstGood = probe.find(r => r.fps >= 30 && !/swiftshader/i.test(r.renderer || '')) || best;
+    if (!firstGood) throw Error('No GPU configuration rendered the game: ' + JSON.stringify(probe));
+    gpu = firstGood.gpu;
+  }
+  let saveJson = null;
+  if (opt.from) {
+    const parsed = JSON.parse(fs.readFileSync(opt.from, 'utf8')), pilot = parsed.pilot || parsed;
+    if (pilot.slot !== 'classic') throw Error('--from must be a story campaign pilot (slot classic)');
+    saveJson = JSON.stringify(pilot);
+  }
+  const game = await openGame(gpu, url, saveJson);
+  const rendererName = await game.read('gpu');
+  say('1-minute load average', os.loadavg()[0].toFixed(1), 'on', os.cpus().length, 'cores');
+  say('Chrome up · gpu flags', gpu, '· renderer', rendererName, '· viewport', W + 'x' + H, opt.from ? '· restored ' + opt.from : '· new pilot');
+  const ledger = new Ledger({ out: opt.out, say, meta: { started: new Date(started).toISOString(), viewport: W + 'x' + H, gpuFlags: gpu, renderer: rendererName, gpuProbe: probe, from: opt.from || null, skipScenes: opt['skip-scenes'], chapters: opt.chapters, argv: process.argv.slice(2) }, problems: game.problems });
+  const { input } = game;
+  const ctx = { opt, W, H, say, input, ledger, state: {} };
+  const maxMs = Number(opt['max-minutes']) * 60000, stallMs = Number(opt['stall-minutes']) * 60000;
+  let exitCode = 0, stopReason = '', shotQueue = Promise.resolve(), lastStatus = 0, prev = null, checkpointed = new Set(), lastStepKey = null;
+  const shot = (label, s) => { const file = ledger.shotPath(label, s); shotQueue = shotQueue.then(() => game.screenshot(file)).catch(error => say('screenshot failed', label, error.message)); return shotQueue; };
+  ctx.shot = shot;
+  const checkpoint = async name => {
+    const raw = await game.read('slot'); if (!raw) return null;
+    const file = path.join(opt.out, 'checkpoints', name + '.json'); fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, JSON.stringify({ format: 'rook-meridian-pilot-3', pilot: JSON.parse(raw) })); say('checkpoint', file); return file;
+  };
+  const progress = { at: Date.now(), signature: '', bestDistance: Infinity, hostileHealth: Infinity, seenCaptions: new Set() };
+  let stopping = false;
+  process.on('SIGINT', () => { stopping = true; stopReason = 'SIGINT'; });
+  process.on('SIGTERM', () => { stopping = true; stopReason = 'SIGTERM'; });
+
+  while (true) {
+    const tickStart = Date.now();
+    const s = await game.observe();
+    s.wall = Date.now();
+    // A cinematic belongs to the chapter it is titled with (the outro plays after the chapter counter has moved on).
+    const chapter = s.mode === 'cine' && s.cine && s.cine.number ? s.cine.number : (s.m && s.m.source === 'story' ? s.m.index : s.p ? s.p.chapter : 0) + 1;
+    s.chapter = chapter;
+    // Frame rate and game speed between ticks.
+    if (prev) { const dt = (s.now - prev.now) / 1000; if (dt > 0) { s.fps = (s.frames - prev.frames) / dt; s.simRate = (s.gameClock - prev.gameClock) / dt; s.dt = dt; } }
+    ledger.observe(s, prev);
+    // Chapter boundaries: checkpoint, and stop when the requested range is done.
+    if (s.p && !checkpointed.has(chapter)) {
+      const file = await checkpoint('chapter-' + String(chapter).padStart(2, '0') + '-start');
+      if (file) { checkpointed.add(chapter); ledger.event(s, 'chapter-start', 'Chapter ' + chapter + ' checkpoint ' + path.basename(file) + ' · 1-minute load ' + ledger.load('chapter ' + chapter + ' start')); shot('chapter-' + chapter + '-start', s); }
+    }
+    const stepKey = s.m ? s.m.index + ':' + s.m.step : 'none';
+    if (stepKey !== lastStepKey) {
+      if (lastStepKey !== null) { shot('step-change', s); if (opt['checkpoint-every-step'] && s.m) await checkpoint('chapter-' + String(chapter).padStart(2, '0') + '-step-' + String(s.m.step).padStart(2, '0')); }
+      say('STEP', stepKey, s.m ? s.m.kind + ' · ' + s.m.text : '(no mission)', '· mode', s.mode); lastStepKey = stepKey; ctx.state.stepSince = Date.now();
+    }
+    if (s.p && chapter > chapterTo && s.mode !== 'cine') { stopReason = 'chapters ' + opt.chapters + ' complete'; break; }
+    if (Date.now() - started > maxMs) { stopReason = '--max-minutes ' + opt['max-minutes'] + ' reached'; break; }
+    if (stopping) break;
+
+    // Stall watch: mission position, page, or anything measurable must move.
+    const objective = s.contacts && s.f ? s.contacts.find(c => c.id === (s.f.objective ?? s.f.route)) : null;
+    const signature = [s.mode, s.page, stepKey, s.m && s.m.n, s.p && s.p.kills, s.p && s.p.system, s.p && s.p.port, s.cine && s.cine.index, s.mode !== 'flight' && s.dom ? s.dom.text.slice(0, 200) : '', s.f && s.f.transit ? 'transit' : '', s.hostiles || 0].join('|');
+    const caption = s.radio || s.cine || s.dialogue; let moved = signature !== progress.signature;
+    if (caption && !progress.seenCaptions.has(caption.line)) { progress.seenCaptions.add(caption.line); moved = true; }
+    if (objective && objective.d < progress.bestDistance - 60) { progress.bestDistance = objective.d; moved = true; }
+    if (s.hostiles && s.hostileHealth < progress.hostileHealth - 1) { progress.hostileHealth = s.hostileHealth; moved = true; }
+    if (moved) { if (signature !== progress.signature) { progress.bestDistance = objective ? objective.d : Infinity; progress.hostileHealth = s.hostiles ? s.hostileHealth : Infinity; } progress.signature = signature; progress.at = Date.now(); }
+    if (Date.now() - progress.at > stallMs) {
+      const diagnosis = 'No progress for ' + opt['stall-minutes'] + ' min · mode ' + s.mode + '/' + s.page + ' · step ' + stepKey + ' ' + (s.m ? s.m.kind + ' "' + s.m.text + '"' : '') + ' · HUD objective "' + (s.dom && s.dom.objective || '') + '" · objective contact ' + (objective ? objective.name + ' at ' + Math.round(objective.d) + ' m' : 'none') + ' · maneuver ' + (s.f ? s.f.maneuver : '-') + ' · hostiles ' + (s.hostiles || 0);
+      say('STALL', diagnosis); await shot('STALL', s); ledger.anomaly(s, 'stall', diagnosis);
+      fs.writeFileSync(path.join(opt.out, 'stall-state.json'), JSON.stringify({ diagnosis, state: s, recentInput: input.actions }, null, 1));
+      stopReason = 'stall'; exitCode = 2; break;
+    }
+    if (tickStart - lastStatus > 30000) {
+      lastStatus = tickStart;
+      say('status', 'ch' + chapter, 'mode', s.mode + (s.page ? '/' + s.page : ''), 'step', stepKey, s.m ? s.m.kind : '', '· fps', s.fps ? s.fps.toFixed(0) : '?', 'sim/wall', s.simRate ? s.simRate.toFixed(2) : '?',
+        s.p ? '· hull ' + Math.round(s.p.hull) + ' shield ' + Math.round(s.p.shield) + ' cr ' + s.p.credits : '', s.f ? '· ' + s.f.maneuver + (s.f.cruise ? '+cruise' : '') + ' v' + Math.round(s.f.speed) : '', objective ? '· obj ' + objective.name + ' ' + Math.round(objective.d) + 'm' : '', s.hostiles ? '· hostiles ' + s.hostiles : '');
+    }
+
+    // Act.
+    try {
+      if (s.mode === 'flight') await flightPolicy(ctx, s, prev);
+      else {
+        if (input.held.size || input.pointer.buttons) await input.releaseAll();
+        ctx.state.combat = null;
+        if (s.mode === 'cine') {
+          if (!prev || !prev.cine || prev.cine.index !== s.cine.index || prev.cine.title !== s.cine.title) { ctx.state.cineSince = Date.now(); ctx.state.cineShot = false; }
+          if (!ctx.state.cineShot && Date.now() - ctx.state.cineSince > 900) { ctx.state.cineShot = true; shot('scene-' + s.cine.shot + '-f' + s.cine.index, s); }
+          if (opt['skip-scenes'] && Date.now() - ctx.state.cineSince > 1200) { await input.tap('Escape', 'skip scene (--skip-scenes)'); await sleep(300); }
+        } else if (s.mode === 'approach') {
+          const q = s.f && s.f.sequence; if (q) { const part = q.t / q.duration, label = part < .34 ? 'far' : part < .75 ? 'near' : 'inside', key = q.kind + ':' + q.port + ':' + label; if (ctx.state.approachKey !== key) { ctx.state.approachKey = key; shot(q.kind + '-approach-' + label, s); } }
+        } else if (s.mode === 'dead') {
+          if (ctx.state.deadSince == null) { ctx.state.deadSince = Date.now(); ledger.death(s); await shot('DEATH', s); say('PILOT LOST', s.dom && s.dom.h1); }
+          else if (Date.now() - ctx.state.deadSince > 2500) { const b = s.buttons.find(b => b.hit && /primary/.test(b.cls)) || s.buttons.find(b => b.hit && b.action === 'respawn'); if (await input.click(b, 'retry after death')) { ctx.state.deadSince = null; await sleep(600); } }
+        } else await dockedPolicy(ctx, s, prev);
+        if (s.mode !== 'dead') ctx.state.deadSince = null;
+      }
+    } catch (error) { say('policy error', error.stack || error.message); ledger.anomaly(s, 'driver-error', error.message); }
+    prev = s;
+    await sleep(Math.max(12, (ctx.state.combat ? 60 : 120) - (Date.now() - tickStart)));
+  }
+  await input.releaseAll().catch(() => {});
+  const last = await game.observe().catch(() => prev);
+  if (last) { last.wall = Date.now(); last.chapter = prev ? prev.chapter : 1; await shot('final', last); }
+  await shotQueue;
+  const file = await checkpoint('last').catch(() => null);
+  ledger.finish(last || prev, stopReason, file);
+  say('STOP', stopReason, '· exit', exitCode, '· wall', ((Date.now() - started) / 60000).toFixed(1), 'min');
+  return exitCode;
+}
+
+let code = 1;
+try { code = await main(); } catch (error) { console.error('[' + stamp() + '] FATAL', error.stack || error); code = 1; }
+await shutdown();
+process.exit(code);

@@ -373,7 +373,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .mine-watch-roll dt{font-weight:650;margin-top:.7rem}
 .mine-watch-roll dd{margin:.2rem 0;color:#b6c7cf}
 
-#ui .aft-return{position:absolute;z-index:4;height:36px;padding:0;border:0;background:transparent;pointer-events:auto;touch-action:manipulation;cursor:pointer}
+#ui .aft-return{position:absolute;z-index:4;height:44px;padding:0;border:0;background:transparent;pointer-events:auto;touch-action:manipulation;cursor:pointer}
 #ui .aft-return:focus-visible{outline:2px solid #81d4be;outline-offset:1px}
 
 #backdrop.landing{background:transparent;overflow:hidden}
@@ -424,3 +424,71 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .dosimeter:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .deck-stage .dosimeter{min-height:18px;padding:2px 4px;font-size:10px}
 @media(pointer:coarse){#ui.flight>.tele .dosimeter{min-height:44px}}
+/* Touch browsers: a long press on the flight HUD or on any button must not
+   start a text selection (iOS Safari raised its Copy / Look Up callout and
+   selection handles over the flight controls). Reading pages stay selectable. */
+#ui.flight,#ui button,#toast{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#ui.flight input,#ui.flight textarea{-webkit-user-select:auto;user-select:auto}
+/* A phone held sideways in a browser that keeps its address bar leaves about
+   330px of height: set the home menu in two columns, inside the safe area, so
+   Options and the footer stay on screen. */
+@media(max-height:430px){.shell{padding:10px max(24px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left))}.shell .homebody{padding:0}.shell .wordmark{font-size:clamp(34px,6vw,54px);margin:4px 0 8px}.shell .menustack{grid-template-columns:repeat(2,minmax(0,1fr));width:min(520px,72vw)}.shell .menubtn{min-height:34px}.shell .menubtn.primary{grid-column:1/-1}.shell .footline{padding-top:5px}}
+/* Chrome on Android draws the page under the system gesture bar (viewport-fit=cover): lift the bottom flight controls clear of it. */
+@media(max-width:960px){#ui.flight>.maneuvers{bottom:max(8px,env(safe-area-inset-bottom,0px))}}
+@media(max-width:900px) and (min-height:601px){#ui.flight>:is(.tele,.gear){bottom:calc(44px + max(8px,env(safe-area-inset-bottom,0px)))}}
+
+/* Phone flight HUD outside the cockpit: chase, turret, rear glass and approach views.
+   Sized against the visible viewport (dvh), which is shorter than vh under a browser bar. */
+@media(max-width:960px){
+ /* Tilt steering stays on the Helm console page. The top row keeps Contacts, Nav map and pause. */
+ #ui.flight>.hudtop .touch-helm{display:none}
+ #ui.flight>.hudtop{flex-wrap:wrap;row-gap:6px}
+ #ui.flight>.hudtop .util{flex:0 0 auto;margin-left:auto}
+ #ui.flight>.tele .shipname,#ui.flight>.gear>.minilabel{display:none}
+ #ui.flight>.external-instruments>.flight-console[data-open=true]{background:#07191c;max-height:min(68vh,calc(100dvh - 88px));display:flex;flex-direction:column}
+ #ui.flight>.external-instruments .console-grid{max-height:none;min-height:0;flex:1}
+ /* An open console owns the side of the screen it covers. */
+ #ui.flight:has(>.external-instruments>.flight-console[data-open=true])>:is(.obj,.gear){visibility:hidden}
+ /* Looking aft: the mode strip and status panels stand clear of the sill and its return switch. */
+ #ui.flight[data-aft]>.maneuvers{bottom:var(--aft-sill,60px)}
+ #ui.flight[data-aft]>:is(.tele,.gear){bottom:calc(var(--aft-sill,60px) + 50px)}
+ #ui.flight[data-aft]>.obj{display:none}
+}
+@media(max-width:580px){
+ /* Radio text keeps to the left of the target panel instead of running under it. */
+ #ui.flight>.comms{right:calc(34vw + 20px)}
+ #ui.flight>.hudtop{left:max(6px,env(safe-area-inset-left));right:max(6px,env(safe-area-inset-right));padding:10px 6px;gap:8px}
+ #ui.flight>.hudtop .util{gap:6px}
+}
+/* Touch screens: an open console rises out of the center glass until each switch is a
+   full 44 px target. The seat position sets --deck-touch and --deck-room in glass units. */
+@media(pointer:coarse){
+ .deck-center:has(.flight-console[data-open=true]){overflow:visible;z-index:5}
+ .deck-center .flight-console[data-open=true]{top:auto;min-height:100%;max-height:max(100%,var(--deck-room,100%));border:1px solid #50716d;box-shadow:0 -5px 16px #0009}
+ .deck-center .flight-console nav button,.deck-center .console-grid>button,.deck-center .console-mount button{min-height:var(--deck-touch,36px)}
+ .deck-center .console-grid{flex:0 1 auto}
+ .deck-center .console-grid:has(.console-returns){flex:1 1 auto}
+}
+/* Touch screens: menu, dock and viewer buttons are full 44 px targets. Buttons painted on
+   the cockpit glass are sized by the deck itself. */
+@media(pointer:coarse){
+ #ui :is(.iconbtn,.smallBtn,.tab,.back,.act):not(.deck-stage *){min-height:44px}
+ #ui .viewCmd button,#ui .lot .smallBtn,#ui .optionsgroup .smallBtn{min-width:44px;min-height:44px}
+ #ui .lot{flex-wrap:wrap}
+ #ui.flight>.external-instruments :is(.flight-console nav button,.console-grid>button,.console-mount button,.console-open){min-height:44px}
+}
+/* A narrow upright screen: the home title bar wraps instead of pushing a button off the edge,
+   and a dealer or notebook list shows more than two rows. */
+@media(max-width:480px){.topline{flex-wrap:wrap;row-gap:8px}.topline .iconbtn{white-space:nowrap}}
+@media(max-width:740px) and (orientation:portrait){.catalogList{max-height:min(32vh,280px)}}
+/* An upright handset shows only the center of the plate. The side terminals are off screen
+   there, so they take no focus and no stray touches. */
+.deck-stage[data-portrait=true] .deck-terminal{visibility:hidden}
+/* A handset on its side has no height for a right-hand stack of target, radio, Controls and
+   armament. Radio text goes under the heading tape and the Controls switch joins the top row. */
+@media(orientation:landscape) and (max-height:520px) and (max-width:960px){
+ #ui.flight>.comms{top:104px;bottom:auto;left:50%;right:auto;transform:translateX(-50%);width:min(360px,40vw);max-width:none}
+ #ui.flight>.obj{max-width:26vw}
+ #ui.flight>.external-instruments>.flight-console[data-open=false]{position:absolute;top:-45px;right:250px}
+ #ui.flight>.gear small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}

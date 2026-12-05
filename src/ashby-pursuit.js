@@ -161,7 +161,7 @@ function flyAshby(e,dt){
       if(surveyedPursuit())p.mission.wardDisruptorSpent=true;
     }
   }
-  updateNpcCountermeasures(e,dt);
+  updateNpcCountermeasures(e,dt,1); // the authored chase: Ashby's flare always takes Ward's disruptor
   if(!surveyedPursuit()&&s.chaseTime>=17&&s.fired&&!s.calledMiss){s.calledMiss=true;huntCall('missed')}
   const course=huntCourse(),destination=course[s.leg],speed=Math.min(surveyedPursuit()?300:405,75+s.chaseTime*32);
   e.cruise=s.chaseTime>=7;

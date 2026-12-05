@@ -276,3 +276,31 @@ The two documentation recipes capture the same cockpit approach before and durin
 ## Rift-11 patrol flights
 
 In Chrome at 1200 × 750, a two-ship Cinder loop patrol covered 4.421 km in 30.12 simulated seconds and entered its reverse return leg. A three-ship Kiln perimeter patrol covered 15.218 km in 213.12 seconds through the fragment belt and turned at the end of its open run. Both pilots scanned the leader, joined formation, saved after the first 350 m and resumed in the same formation. The hunter carried seven weapons and the company pilot carried five. The first live flight used WebGL and the second used Canvas. The two README scenes were also regenerated separately in both renderers from bundle `055d5b1212d30740`.
+
+## Black Salt cargo exchange
+
+Both browser renderers followed the same scheduled armed courier in Rift-11. It arrived with 44 units of Construction Machinery and left the outlaw base with 19 units of Oxygen. Its scan showed seven mounts, five disruptors, twenty mines and twenty decoys. Reloading 0.96 seconds into the berth approach preserved the docking phase. A second reload during entry to the fold preserved the courier’s turn and passage. The ship crossed perpendicular to the plane and disappeared 25 m beyond it. The two flights took 135.36 simulated seconds. The WebGL and Canvas cockpit captures came from bundle `4fc812ab5e0d2e3a`.
+
+A second WebGL flight joined Slate freight on its fourth cylinder near the Stuttgart hole. Rook followed the courier through all four inbound legs, watched it exchange 38 units of Consumer Goods for 24 units of Oxygen, and followed it back to the Stuttgart hole. The voyage took 775.20 simulated seconds. Rook finished with 250.44 hull after crossing the radiation field.
+
+## Forgeworks diamond dispatch
+
+Both browser renderers captured the company quay in Rift-11 from bundle `cf3bc36e3513d87d`. A long freight train sat on the medium moor 178 m from the cockpit. Its scan read 55 diamonds part-way through loading and six emplacements. The bond carrier was 147 m away entering a receiving bay with 184 units of Mining Machinery and nine emplacements. The scenes are `rift-11-diamond-quay` and `rift-11-diamond-vault`.
+
+The headless simulation flew each freight type from the gate end of the third cylinder to the station and back. The long train arrived with 185 units of Pharmaceuticals, left with 185 diamonds and entered the gate after 208.1 simulated seconds. The ordinary train took 205.9 seconds and the bond carrier 197.4. None stalled for more than 0.1 seconds, and the closest pass stayed 6,960 m outside the lethal boundary. These three voyages were not flown by a human pilot or followed in a browser.
+
+In the Canvas vault capture a distant toothed ring to the right of the sun was missing its lit front face and near band. It was the planetary landing ring. See [the area flights entry](#rift-11-area-flights) for the repair.
+
+## Rift-11 area flights
+
+Both browser renderers met a scheduled flight in two population volumes from bundle `7bd42a932de74463`. On the furnace rim the scheduler produced a single picker. At the fold approach it produced a watch leader with a wing. In each scene Rook scanned the leader, joined formation, flew at least 380 m with it, saved, reloaded and was still in formation with the same scanned ship. The scans read seven emplacements and a 592-point shield at 41 m. The rim scan gave “Working the wreck field” and the fold scan “Area leader”. The scenes are `rift-11-rim-picker` and `rift-11-fold-watch`. I looked at the WebGL rim capture and the Canvas fold capture. The other two completed the same scripted checks and were not inspected by eye.
+
+A headless pilot parked for up to four simulated minutes in eight volumes with the ordinary flight loop. Every volume produced its own encounters. The base approach showed a scout, three hunters and five couriers, and the company station four company fighters. No area flight came closer than 438 m to the lethal boundary. With default standings the Legion flights were hostile, and the parked starter ship was destroyed within 57 to 96 seconds in six of the eight volumes. Nobody has flown these engagements by hand.
+
+The landing ring repair was re-captured in Canvas by the agent that made it. The ring is now complete in both renderers. In WebGL its front face is lit by its true normal and reads darker than before.
+
+## Carrier hangar, mine and research berth in Canvas
+
+A ray screen from 26 outside viewpoints counted how often the first surface hit would be culled by Canvas. The carrier hangar fell from 5,816 of 9,386 rays to none, the Frostline mine from 146 of 3,244 to none and the research berth from 145 of 3,191 to none. The hangar gained six triangles closing its rear and the berth an eighteen-triangle lining. Both are collision meshes.
+
+`ferry-berth`, `pale-reach-berth` and `frostline-mine-belt` were captured in both renderers from bundle `bc1973dea3ade005` after the change and compared side by side at reduced size. The battleship hangar, the docking bay and the mine are drawn in both. No captures were taken before the change, so the improvement in the browser rests on the ray counts and the three regression tests.

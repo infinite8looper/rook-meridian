@@ -59,19 +59,40 @@ function placeFinchChart(restore,arrival){
  });
 }
 function chartedOuterWrecks(){return !!p.outerWreckSurveys?.[p.system]}
+// Native wreck charts. A later file adds a system with registerNativeWrecks: its
+// rows hold retail fixes, and one offset per system moves every fix and listed port.
+// needs names the pilot's survey flag for a system whose retail-coordinate chart is optional.
+const nativeWreckCharts={};
+function registerNativeWrecks(system,chart,wrecks){
+ if(frontierSurveys[system])throw Error('Wreck table already registered for '+system);
+ nativeWreckCharts[system]={offset:[0,0,0],ports:[],...chart};frontierSurveys[system]=wrecks;
+}
+function nativeWreckPoint(system,pos){return V.add(pos,nativeWreckCharts[system].offset)}
+function placeNativeWreckChart(){
+ for(const [name,x,z,yaw] of nativeWreckCharts[p.system].ports){
+  const port=laneRoutePort(name);if(!port)continue;
+  port.pos=nativeWreckPoint(p.system,[x,0,z]);
+  if(port.kind!=='station')port.yaw=yaw*Math.PI/180;
+  const known=p.localDiscoveries?.[locationKey(port)];if(known)known.position=port.pos.slice();
+ }
+}
 function placeOuterWrecks(restore,arrival){
- const surveys=frontierSurveys[p.system];
+ const surveys=frontierSurveys[p.system],native=nativeWreckCharts[p.system];
  if(!surveys||(p.slot!=='free'&&p.chapter<13))return;
+ if(native?.needs&&!p[native.needs])return;
+ // A contract accepted on the older chart is flown on that chart.
+ if(!chartedOuterWrecks()&&native?.ports.length&&p.mission)return;
  if(!chartedOuterWrecks()&&(p.system==='Omicron Beta'&&p.mission||['Omega-7','Omega-11'].includes(p.system)&&(p.mission||p.port===sys().planet)))return;
  if(!chartedOuterWrecks()&&restore&&p.loc&&!p.port&&!arrival)return;
  (p.outerWreckSurveys??={})[p.system]=true;
  if(chartedWalker())placeWalkerChart(restore,arrival);
- if(chartedFurnace())placeFurnaceChart();
+ if(chartedFurnace())placeFurnaceChart(restore,arrival);
  if(p.system==='Omicron Beta')placeFinchChart(restore,arrival);
+ if(native)placeNativeWreckChart();
  for(const [index,site] of surveys.entries()){
   const model=Models.names.indexOf(site.hull);
   const [pitch,yaw,roll]=site.angles.map(n=>n*Math.PI/180);
-  const wreck=addBurialShip(site.name,chartedFurnace()?furnacePoint(site.pos):site.pos.slice(),model,index+1,site.gun||site.turret?.[0]||site.cargo?.[0],{outerWreck:true,walkerWreck:chartedWalker(),scale:site.scale||pilotHullScale,pitch,yaw,roll});
+  const wreck=addBurialShip(site.name,chartedFurnace()?furnacePoint(site.pos):native?nativeWreckPoint(p.system,site.pos):site.pos.slice(),model,index+1,site.gun||site.turret?.[0]||site.cargo?.[0],{outerWreck:true,walkerWreck:chartedWalker(),scale:site.scale||pilotHullScale,pitch,yaw,roll});
   if(site.legacy){
    const oldKey=locationKey({entry:p.system+'/'+site.legacy});
    if(p.localDiscoveries?.[oldKey]){
@@ -88,7 +109,7 @@ function placeOuterWrecks(restore,arrival){
 }
 function outerWreckManifest(wreck,gunLot){
  const site=frontierSurveys[wreck.system||p.system][wreck.burialSerial-1];
- if(wreck.walkerWreck||['Omicron Beta','Omega-11'].includes(wreck.system||p.system)){
+ if(wreck.walkerWreck||nativeWreckCharts[wreck.system||p.system]||['Omicron Beta','Omega-11'].includes(wreck.system||p.system)){
   const lots=[];
   if(site.gun){
    const recovered=site.legacy&&p.discovered?.[(wreck.system||p.system)+'/'+site.legacy];
@@ -105,7 +126,7 @@ function outerWreckManifest(wreck,gunLot){
   const prior=p.discovered?.[p.system+'/'+site.legacy];
   return [gunLot(site.gun,prior?1:2),gunLot('Gunslinger Mk I Turret',1),{name:'Null Letter warheads',count:10,kind:'warheads'}];
  }
- const lots=[gunLot(site.gun,2),gunLot('Flashpoint Turret',2)];
+ const lots=[gunLot(site.gun,2),gunLot('Flashpoint Turret',4)];
  if(site.freight)lots.push({name:'Artifacts',count:site.freight,kind:'freight'});
  return lots;
 }
@@ -114,6 +135,7 @@ function placeOuterWreckFields(){
  if(chartedFurnace()){placeFurnaceFields();return}
  const fields=p.system==='Omicron Beta'?[finchCloud]:frontierSurveys[p.system];
  for(const site of fields){
+  if(!site.field)continue;
   const angle=(site.angle||0)*Math.PI/180;
   const bounds={name:site.field,pos:site.center,axes:site.axes,r:Math.max(...site.axes),cos:Math.cos(angle),sin:Math.sin(angle)};
   const field={...bounds,axes:site===finchCloud?site.axes:site.axes.map(n=>n-2000)};

@@ -1,0 +1,209 @@
+/*
+ * What the campaign driver does with what it sees. These functions receive an observed state
+ * (read-only snapshot) and act only through ctx.input (real key and mouse events).
+ * They never talk to the browser directly.
+ */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const every = (st, name, ms) => { const now = Date.now(); if (now - (st[name] || 0) < ms) return false; st[name] = now; return true; };
+const hash = text => { let h = 0; for (let i = 0; i < text.length; i++) h = (h * 31 + text.charCodeAt(i)) | 0; return h; };
+const PORT = ['station', 'planet'], PASSAGE = ['gate', 'hole', 'lane'], SHIP = ['escort', 'traffic'];
+const MANEUVER_KEY = { goto: 'F2', dock: 'F3', wing: 'F4' };
+
+/* ---------- flight ---------- */
+export async function flightPolicy(ctx, s) {
+  const { input, state: st, say, shot, ledger, W, H } = ctx, f = s.f;
+  if (!f) return;
+  const now = Date.now();
+  if (every(st, 'flightShot', 20000)) shot('flight', s);
+
+  // Lanes, jumps and berth sequences fly themselves. Hands off, eyes open.
+  if (f.transit || f.warp || f.sequence) {
+    const key = f.sequence ? 'seq:' + f.sequence.kind : f.warp ? 'jump' : (f.transit.lane ? 'lane:' : 'gate:') + f.transit.name;
+    if (st.transitKey !== key) { st.transitKey = key; say('transit', key); shot(f.sequence ? f.sequence.kind + '-sequence' : f.warp || !f.transit.lane ? 'jump-entry' : 'lane-entry', s); ledger.event(s, 'transit', key); }
+    await leaveCombat(ctx, s);
+    await input.hold([], f.keys);
+    return;
+  }
+  st.transitKey = null;
+
+  // Mission allies that turn hostile (stray fire) are not targets: a pilot knows his own wing.
+  const turned = s.contacts.filter(c => c.hostile && c.mission && c.kind !== 'enemy');
+  for (const c of turned) if (!(st.turned ??= new Set()).has(c.name)) { st.turned.add(c.name); ledger.anomaly(s, 'ally-turned-hostile', c.name + ' (' + c.kind + ', mission contact) is reading hostile at ' + Math.round(c.d) + ' m; the driver will not engage it'); }
+  const hostiles = s.contacts.filter(c => c.hostile && !turned.includes(c)), nearest = hostiles[0];
+  let fighting = nearest && (nearest.d < 900 || nearest.mission && nearest.d < 1500 || f.lastHitAgo < 5 && nearest.d < 1900 || st.combat && nearest.d < 2600);
+  // Convoy discipline: on an escort leg the transports leave through the lane with whoever is in
+  // formation, so stay on a short leash and only fight what comes to the convoy.
+  const ward = s.contacts.find(c => c.id === f.objective);
+  if (s.m && ['escort', 'escape'].includes(s.m.kind) && ward && !ward.hostile && SHIP.includes(ward.kind)) {
+    if (ward.d > 330) st.rejoin = true; else if (ward.d < 140) st.rejoin = false;
+    if (st.rejoin || !nearest || nearest.d > 520) { if (fighting && st.rejoin && every(st, 'rejoinLog', 15000)) { say('convoy leash · breaking off to rejoin', ward.name, Math.round(ward.d) + ' m'); ledger.event(s, 'rejoin', 'broke off combat to rejoin ' + ward.name + ' at ' + Math.round(ward.d) + ' m'); } fighting = false; }
+  } else st.rejoin = false;
+  if (fighting) { await fight(ctx, s, hostiles); return; }
+  await leaveCombat(ctx, s);
+  if (await loot(ctx, s)) return;
+  if (f.mouseFlight) { if (every(st, 'lastSpace', 700)) await input.tap('Space', 'mouse flight off'); return; }
+  await navigate(ctx, s);
+}
+
+async function leaveCombat(ctx, s) {
+  const { input, state: st, say, ledger, W, H } = ctx;
+  if (st.combat) { say('combat over ·', ((Date.now() - st.combat.since) / 1000).toFixed(0) + ' s · hull', Math.round(s.p.hull), 'shield', Math.round(s.p.shield)); ledger.event(s, 'combat-end', 'after ' + ((Date.now() - st.combat.since) / 1000).toFixed(0) + ' s'); st.combat = null; st.lastNav = 0; st.lootUntil = Date.now() + 35000; await input.hold([], s.f.keys); await input.move(W / 2, H / 2); }
+}
+
+// After a fight a pilot sweeps up the repair supplies the wrecks dropped (nanobots, shield batteries).
+async function loot(ctx, s) {
+  const { input, state: st, say, ledger, W, H } = ctx, f = s.f, item = s.loot;
+  if (!st.lootUntil || Date.now() > st.lootUntil || !item || item.d > 900 || s.p.bots >= 5 && s.p.bats >= 5) { if (st.looting) { st.looting = false; await input.hold([], f.keys); await input.move(W / 2, H / 2); } st.lootUntil = 0; return false; }
+  if (!st.looting) { st.looting = true; say('salvage sweep ·', item.name, Math.round(item.d) + ' m'); ledger.event(s, 'salvage', 'flying to ' + item.name + ' at ' + Math.round(item.d) + ' m'); }
+  if (item.tractor && every(st, 'lastB', 1500)) await input.tap('KeyB', 'tractor ' + item.name);
+  if (f.auto != null || f.cruise || f.charge > 0) { if (every(st, 'lastEsc', 900)) await input.tap('Escape', 'manual flight for salvage'); return true; }
+  if (!f.mouseFlight) { if (every(st, 'lastSpace', 700)) await input.tap('Space', 'mouse flight on'); }
+  let x, y; const onScreen = item.z > 1 && item.x > .03 && item.x < .97 && item.y > .03 && item.y < .97;
+  if (onScreen) { x = item.x * W; y = item.y * H; } else { const [lx, ly] = item.local, n = Math.hypot(lx, ly) || 1; x = W / 2 + lx / n * W * .47; y = H / 2 - ly / n * H * .47; }
+  await input.move(x, y);
+  const wanted = !onScreen ? .25 : item.d > 220 ? .7 : .3, keys = [];
+  if (f.throttle < wanted - .08) keys.push('KeyW'); else if (f.throttle > wanted + .08) keys.push('KeyS');
+  await input.hold(keys, f.keys);
+  return true;
+}
+
+async function fight(ctx, s, hostiles) {
+  const { input, state: st, say, shot, ledger, W, H } = ctx, f = s.f, nearest = hostiles[0];
+  if (!st.combat) {
+    st.combat = { since: Date.now() }; st.fightShot = Date.now();
+    say('CONTACT', hostiles.length, 'hostile ·', nearest.name, '(' + nearest.kind + ', ' + (nearest.faction || 'no faction') + ')', Math.round(nearest.d) + ' m'); shot('fight-first-contact', s); ledger.event(s, 'combat-start', hostiles.length + ' hostile, nearest ' + nearest.name + ' (' + nearest.kind + ', ' + (nearest.faction || 'no faction') + ') at ' + Math.round(nearest.d) + ' m');
+  } else if (every(st, 'fightShot', 12000)) shot('fight-mid', s);
+  // Reserves, the way a pilot under fire uses them.
+  if (s.p.shield < .25 * s.maxShield && s.p.bats > 0 && f.lastHitAgo < 6 && every(st, 'lastBat', 5000)) { await input.tap('KeyF', 'shield battery'); ledger.event(s, 'supply', 'shield battery at shield ' + Math.round(s.p.shield)); }
+  if (s.p.hull < .5 * s.maxHull && s.p.bots > 0 && every(st, 'lastBot', 5000)) { await input.tap('KeyG', 'nanobots'); ledger.event(s, 'supply', 'nanobots at hull ' + Math.round(s.p.hull)); }
+  if (s.radio && /incoming missile/i.test(s.radio.line) && every(st, 'lastCm', 2500)) await input.tap('KeyY', 'countermeasure');
+  // Select the nearest hostile (R), unless the current hostile selection is still a sensible one.
+  const focus = hostiles.find(c => c.id === f.focus);
+  if (!focus || focus.d > nearest.d * 2 + 300) { if (every(st, 'lastR', 600)) await input.tap('KeyR', 'nearest hostile'); await input.hold([], f.keys); return; }
+  // A distant hostile is closed with the pursuit autopilot (F2 on a hostile), not by hand.
+  if (focus.d > 1500 && f.lastHitAgo > 4) {
+    await input.hold([], f.keys);
+    if (f.mouseFlight) { if (every(st, 'lastSpace', 700)) await input.tap('Space', 'mouse flight off for pursuit'); return; }
+    if (f.auto !== focus.id && every(st, 'lastPursuit', 2500)) await input.tap('F2', 'pursue ' + focus.name);
+    return;
+  }
+  // Take the helm back from the autopilot.
+  if (f.auto != null || f.cruise || f.charge > 0) { if (every(st, 'lastEsc', 900)) await input.tap('Escape', 'manual flight for combat'); return; }
+  if (!f.mouseFlight) { if (every(st, 'lastSpace', 700)) await input.tap('Space', 'mouse flight on'); }
+  // Put the cursor on the lead marker (or the hull); behind us, push the cursor to the edge that turns fastest.
+  const aim = s.aim && s.aim.id === focus.id ? s.aim : null;
+  const point = aim && aim.lead && aim.lead.z > 1 ? aim.lead : aim && aim.z > 1 ? aim : null;
+  let x, y, onScreen = false;
+  if (point) {
+    // Lead the lead marker by the time the cursor takes to get there (observation plus input latency).
+    let px = point.x, py = point.y; const last = st.lastPoint;
+    if (last && last.id === focus.id && s.now - last.now < 400 && s.now > last.now) { const k = 110 / (s.now - last.now); px += Math.max(-.08, Math.min(.08, (point.x - last.x) * k)); py += Math.max(-.08, Math.min(.08, (point.y - last.y) * k)); }
+    st.lastPoint = { id: focus.id, now: s.now, x: point.x, y: point.y };
+    x = px * W; y = py * H; onScreen = point.x > .02 && point.x < .98 && point.y > .02 && point.y < .98;
+  } else st.lastPoint = null;
+  if (!onScreen) { const [lx, ly] = focus.local, n = Math.hypot(lx, ly) || 1; x = W / 2 + lx / n * W * .47; y = H / 2 - ly / n * H * .47; }
+  await input.move(Math.max(W * .03, Math.min(W * .97, x)), Math.max(H * .03, Math.min(H * .97, y)));
+  const keys = [], offCentre = point ? Math.hypot(point.x - .5, point.y - .5) : 1;
+  // Hold fire when a friendly hull is in or near the line of fire.
+  const unit = v => { const n = Math.hypot(...v) || 1; return v.map(a => a / n); }, line = unit(focus.local);
+  const blocked = s.contacts.find(c => !c.hostile && ['traffic', 'escort', 'station'].includes(c.kind) && c.local[2] > 0 && c.d < focus.d + 150 && unit(c.local).reduce((sum, a, i) => sum + a * line[i], 0) > Math.cos(Math.atan2(c.r + 25, c.d) + .05));
+  if (blocked && every(st, 'blockedLog', 8000)) say('holding fire ·', blocked.name, 'is in the line of fire');
+  if (onScreen && !blocked && focus.d < Math.min(f.gunRange * .95, 650) && f.energy > 6) keys.push('KeyJ');
+  if (onScreen && offCentre < .3 && focus.d < 900 && focus.d > 120 && every(st, 'lastMissile', 2600)) await input.tap('KeyQ', 'missile at ' + focus.name);
+  // Stand off at 250-500 m: close passes swing the target across the glass faster than the guns can follow.
+  const wanted = focus.d > f.gunRange * .8 ? 1 : focus.d > 450 ? .6 : focus.d > 260 + focus.r ? .3 : .08;
+  if (f.throttle < wanted - .08) keys.push('KeyW'); else if (f.throttle > wanted + .08) keys.push('KeyS');
+  if (onScreen && offCentre < .25 && focus.d > f.gunRange * 1.15 && f.thruster > 20) keys.push('Tab');
+  if (focus.d < 150 + focus.r) keys.push('KeyX'); // back off a collision course
+  if (f.lastHitAgo < 2.5) keys.push(Math.floor(Date.now() / 1700) % 2 ? 'KeyA' : 'KeyD'); // under fire: slide
+  const c = st.combat; c.ticks = (c.ticks || 0) + 1; if (keys.includes('KeyJ')) c.firing = (c.firing || 0) + 1;
+  if (every(st, 'combatLog', 10000)) say('fight ·', focus.name, Math.round(focus.d) + ' m', 'hp', Math.round(focus.health ?? -1) + '/' + Math.round(focus.maxHealth ?? -1), '· energy', Math.round(f.energy), '· trigger held', Math.round(100 * (c.firing || 0) / c.ticks) + '% of fight', '· hostiles', hostiles.length, '· on screen', onScreen, 'off-centre', offCentre.toFixed(2));
+  await input.hold(keys, f.keys);
+}
+
+async function navigate(ctx, s) {
+  const { input, state: st, say, ledger } = ctx, f = s.f;
+  await input.hold([], f.keys);
+  const id = f.objective ?? f.route;
+  if (id == null) return; // nothing marked: the story is talking, or there is nowhere to go yet
+  const contact = s.contacts.find(c => c.id === id);
+  if (f.focus !== id) { if (every(st, 'lastN', 1200)) await input.tap('KeyN', 'select mission objective'); return; }
+  if (!contact) return;
+  let desired = 'goto';
+  if (PASSAGE.includes(contact.kind) || PORT.includes(contact.kind) && (!s.m || s.m.kind === 'dock' || f.objective == null)) desired = 'dock';
+  else if (!contact.hostile && SHIP.includes(contact.kind)) desired = 'wing';
+  const control = name => s.buttons.find(b => b.dmode === name);
+  if (desired === 'wing' && control('wing') && control('wing').disabled) desired = 'goto';
+  if (f.dockingWait != null) return; // holding for a berth
+  const active = f.maneuver === desired && f.auto === id;
+  if (active) { st.arrivedAt = null; return; }
+  const arrived = desired === 'goto' && contact.d < contact.r + 160;
+  if (arrived) {
+    if (!st.arrivedAt) st.arrivedAt = Date.now();
+    if (['beacon', 'wreck', 'salvage'].includes(contact.kind) && every(st, 'lastE', 4000)) await input.tap('KeyE', 'interact with ' + contact.name);
+    return;
+  }
+  if (every(st, 'lastNav', 2500)) {
+    if (st.navLog !== desired + ':' + id) { st.navLog = desired + ':' + id; say('nav', desired, '→', contact.name, '(' + contact.kind + ')', Math.round(contact.d) + ' m'); ledger.event(s, 'nav', desired + ' → ' + contact.name + ' at ' + Math.round(contact.d) + ' m'); }
+    await input.tap(MANEUVER_KEY[desired], desired + ' ' + contact.name);
+  }
+}
+
+// On the repair counter: mend the hull, refill nanobots and shield batteries, then spend what is left on shield and armor.
+function shopChoice(s, find, tried) {
+  const pick = (action, why, limit = 1) => { const b = find(action); return b && tried(b) < limit ? [b, why] : null; };
+  return (s.p.hull < s.maxHull - .5 ? pick('supply:repair', 'repair hull') : null)
+    || (s.p.bots < 5 ? pick('supply:bots', 'buy nanobots', 3) : null) || (s.p.bats < 5 ? pick('supply:bats', 'buy shield batteries', 3) : null)
+    || (s.p.credits > 2500 ? pick('upgrade:reactor', 'buy a power plant upgrade') || pick('upgrade:shield', 'buy a shield upgrade') : null);
+}
+
+/* ---------- everything that is not flight: home, menus, docked rooms ---------- */
+const NEVER = new Set(['home', 'export', 'restore', 'full', 'about', 'musichome', 'voicehome', 'options', 'manual', 'saves', 'log', 'cargo', 'map', 'contacts']);
+export async function dockedPolicy(ctx, s) {
+  const { input, state: st, say, shot, ledger, opt } = ctx;
+  const skip = opt['skip-scenes'], text = s.dom ? s.dom.text : '';
+  const sig = [s.mode, s.page, s.dom && s.dom.tab, hash(text)].join('|');
+  if (sig !== st.pageSig) {
+    st.pageSig = sig; st.pageSince = Date.now(); st.pageShot = false; st.pageSpoke = false; st.pageTries = {};
+    say('PAGE', s.mode + '/' + s.page, s.dom && s.dom.tab || '', '·', (s.dom && s.dom.h1) || '', s.dialogue ? '· ' + s.dialogue.speaker + ': ' + s.dialogue.line.slice(0, 90) : '',
+      '· buttons', s.buttons.filter(b => b.action).map(b => (b.hit ? '' : '!') + b.action + (b.disabled ? '(off)' : '')).join(' '));
+  }
+  const age = Date.now() - st.pageSince;
+  if (!st.pageShot && age > 800) { st.pageShot = true; shot((s.mode === 'station' ? 'room-' + (s.dom.tab || 'port') : s.mode + '-' + (s.page || 'page')), s); }
+  if (s.audio && s.audio.speaking) st.pageSpoke = true;
+  // A person reads or listens before pressing on.
+  const line = s.dialogue ? s.dialogue.line : '';
+  if (age < (skip ? 500 : 1500)) return;
+  if (!skip && line) {
+    if (s.audio && s.audio.speaking && age < 60000) return;
+    if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
+  }
+  const usable = s.buttons.filter(b => b.action && b.hit && !b.disabled && !NEVER.has(b.action));
+  const find = action => usable.find(b => b.action === action);
+  const tried = b => st.pageTries[b.action] || 0;
+  let choice = null, why = '';
+  if (s.mode === 'home' || s.page === 'home' || s.page === 'campaigns') { choice = find('slot:classic') || find('campaigns'); why = 'start or continue the story campaign'; }
+  else if (s.page === 'pause') { choice = find('back'); why = 'resume'; }
+  else {
+    if (find('launch') && /cancel launch/i.test(find('launch').label)) return; // holding for traffic
+    const inContent = b => b.zone !== 'nav' && !['launch', 'back', 'pause', 'skip'].includes(b.action) && !/^dock:(?!outfit|bar)/.test(b.action);
+    const primaries = usable.filter(b => /primary/.test(b.cls) && inContent(b) && tried(b) < 3);
+    const answers = usable.filter(b => b.zone === 'actions' && /(^|\s)act(\s|$)/.test(b.cls) && !/primary/.test(b.cls) && inContent(b) && tried(b) < 3);
+    const needsService = s.p && s.mode === 'station' && !s.p.recruitment && (s.p.hull < s.maxHull - .5 || s.p.bots < 5 || s.p.bats < 5) && st.servicedPort !== s.p.port + ':' + (s.m ? s.m.step : 'x');
+    if (primaries.length) { choice = primaries[0]; why = 'primary action'; }
+    else if (answers.length) { choice = answers.sort((a, b) => tried(a) - tried(b))[0]; why = 'first offered answer'; }
+    else if (s.p && s.mode === 'station' && !s.p.recruitment && shopChoice(s, find, tried)) { [choice, why] = shopChoice(s, find, tried); }
+    else if (needsService && find('service') && tried(find('service')) < 2) { choice = find('service'); why = 'open repairs and resupply before launch'; st.servicedPort = s.p.port + ':' + (s.m ? s.m.step : 'x'); }
+    else if (find('launch') && tried(find('launch')) < 4) { choice = find('launch'); why = 'launch'; }
+    else if (find('back') && tried(find('back')) < 3) { choice = find('back'); why = 'back'; }
+    else if (find('next')) { choice = find('next'); why = 'next'; }
+  }
+  if (!choice) { if (every(st, 'noChoice', 20000)) { say('no usable button on', s.mode + '/' + s.page, '·', usable.map(b => b.action).join(' ')); ledger.anomaly(s, 'no-button', 'No button to press on ' + s.mode + '/' + s.page + ' "' + (s.dom && s.dom.h1) + '"'); } return; }
+  st.pageTries[choice.action] = tried(choice) + 1;
+  if (tried(choice) === 3) ledger.anomaly(s, 'button-no-effect', 'Pressed "' + choice.label + '" [' + choice.action + '] three times on "' + (s.dom && s.dom.h1) + '" with no change');
+  say('press', '"' + choice.label + '"', '[' + choice.action + ']', '·', why);
+  ledger.event(s, 'press', choice.label + ' [' + choice.action + '] · ' + why);
+  await input.click(choice, why);
+  st.pageSince = Date.now() - (skip ? 0 : 700); // let the page answer before judging it again
+  await sleep(250);
+}

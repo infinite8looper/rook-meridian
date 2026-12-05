@@ -68,6 +68,18 @@ function documentationPreview(scene,pointShip){
   flight.pos=V.add(entity.pos,offset);pointShip(V.unit(V.sub(V.add(entity.pos,aimOffset),flight.pos)));
   flight.throttle=0;flight.vel=[0,0,0];focusId=entity.id;
  };
+ if(scene.miningField){
+  p.riftSurvey=1;p.port=null;spawnLocal();enterFlight();
+  const site=liveMining.find(f=>f.field===scene.miningField);
+  if(!site)throw Error('Missing mining field '+scene.miningField);
+  flight.pos=site.pos.slice();flight.vel=[0,0,0];updateEnvironment(.016);
+  const rock=world.filter(e=>e.miningDrifter===site.field&&e.ore).sort((a,b)=>dist(a.pos,flight.pos)-dist(b.pos,flight.pos))[0];
+  if(!rock)throw Error('No loaded mobile rock in '+scene.miningField);
+  flight.pos=V.add(rock.pos,V.mul(V.unit(V.sub(flight.pos,rock.pos)),rock.r+38));pointShip(V.unit(V.sub(rock.pos,flight.pos)));
+  flight.throttle=0;flight.vel=[0,0,0];flight.speed=0;focusId=rock.id;flight.view='cockpit';updateEnvironment(.016);
+  if(rock.dead||!world.includes(rock))throw Error('The mobile rock left the frame');
+  return frame;
+ }
  if(scene.furnaceWatch){
   p.port=null;p.rep['Red Hessians']=25;spawnLocal();enterFlight();
   const watch=world.find(e=>e.furnaceWatch===scene.furnaceWatch),fort=Landmarks.furnaceWatch(watch.furnaceWatch);
@@ -144,6 +156,26 @@ function documentationPreview(scene,pointShip){
   ui.querySelector('article p:last-child')?.scrollIntoView({block:'nearest'});
   return ()=>viewerFrame(.016);
  }
+ if(scene.diamondDispatch){
+  const armored=scene.diamondDispatch==='vault';
+  p.port=null;spawnLocal();enterFlight();
+  const port=laneRoutePort(diamondDispatch.port),line=diamondDispatch.legs[0];
+  flight.pos=V.add(port.pos,[90,115,610]);p.claimTraffic={system:p.system,next:1,wait:{}};
+  const ship=createClaimTrain(diamondRun,0,0,V.mix(...line,.26),true,armored,!armored);ship.claimLeg=0;
+  const course=V.unit(V.sub(line[0],ship.pos));ship.yaw=Math.atan2(course[0],course[2]);ship.vel=V.mul(course,90);
+  const stage=armored?'dock':'load';
+  for(let i=0;i<3200&&!(ship.claimVisit?.phase===stage&&ship.claimVisit.age>(armored?3.2:3));i++){
+   worldClock+=.12;flyClaimTrain(ship,.12);
+  }
+  if(ship.claimVisit?.phase!==stage||!armored&&!ship.cargo.Diamonds)throw Error('Diamond quay missed '+stage);
+  const b=claimFreightFrame(port,ship.claimVisit.slot,ship);
+  const eye=mountToWorld(armored?[76,30,171]:[154,68,123],b.mouth,b.basis,1);
+  const aim=V.add(V.mix(ship.pos,b.mouth,armored?.48:.30),[0,-9,0]);
+  look(ship,V.sub(eye,ship.pos),V.sub(aim,ship.pos));flight.view='cockpit';flight.speed=0;
+  updateEnvironment(0);scanTarget();
+  if(!ship.scanReport||Object.entries(ship.cargo).some(([name,n])=>ship.scanReport.cargo[name]!==n))throw Error('Missing current diamond load');
+  return frame;
+ }
  if(scene.corporateFreight){
   const vault=scene.corporateFreight==='vault',route=vault?2:3;
   p.port=null;spawnLocal();enterFlight();flight.pos=claimRuns[route].center.slice();
@@ -204,9 +236,34 @@ function documentationPreview(scene,pointShip){
   }
   flight.view='chase';flight.speed=0;updateEnvironment(0);return frame;
  }
- if(scene.walkerPacket){
+ if(scene.furnaceArea){
+  p.port=null;p.rep['Red Hessians']=65;p.rep.Corsairs=65;spawnLocal();enterFlight();
+  const area=furnaceAreas.find(a=>a.key===scene.furnaceArea),kind=scene.areaKind;
+  const fix=scene.areaFix?furnacePoint(scene.areaFix):area.center;
+  if(furnaceAreaAt(fix)!==area)throw Error('Capture fix is outside '+area.key);
+  flight.pos=fix.slice();updateEnvironment(0);
+  const met=()=>world.find(e=>e.saffronPatrol?.startsWith('bw04/area/'+area.key+'/'+kind+'/')&&e.patrolPlace===0);
+  for(let i=0;i<400&&!met();i++){
+   for(const e of world)if(e.saffronPatrol&&!met())e.dead=true;
+   world=world.filter(e=>!e.dead);updateFurnaceAreas(area.repop);
+  }
+  let lead=met();if(!lead)throw Error('No scheduled '+kind+' in '+area.key);
+  const slot=lead.patrolSlot,origin=lead.pos.slice();
+  flight.pos=mountToWorld([-32,20,-80],lead.pos,V.basis(lead.yaw),1);pointShip(V.basis(lead.yaw)[2]);
+  focusId=lead.id;scanShip(lead);maneuver('formation',lead);
+  for(let i=0;i<500&&dist(origin,lead.pos)<380;i++)updateFlight(.12);
+  if(dist(origin,lead.pos)<380)throw Error('Area flight failed to leave its fix');
+  save();startPilot('free');lead=world.find(e=>e.patrolSlot===slot&&e.saffronPatrol?.startsWith('bw04/area/'));
+  if(!lead?.scanned||flight.auto!==lead.id)throw Error('Area flight lost after reload');
+  for(let i=0;i<35;i++)updateFlight(.1);
+  look(lead,mountToWorld([19,8,36],[0,0,0],V.basis(lead.yaw,lead.pitch),1));
+  flight.view='cockpit';updateEnvironment(0);scanTarget();
+  if(lead.scanReport?.destination!==furnaceAreaLabel(area))throw Error('Area scan has no working ground');
+  return frame;
+ }
+ if(scene.walkerPacket||scene.furnacePacket){
   p.port=null;p.rep['Red Hessians']=35;spawnLocal();enterFlight();
-  const path=walkerPacketRoutes.find(r=>r.id===scene.walkerPacket);
+  const path=localPacketRoutes().find(r=>r.id===(scene.walkerPacket||scene.furnacePacket));
   flight.pos=V.mix(...path.segments[0],.5);updateEnvironment(0);updateWalkerPackets(30);
   const packet=world.find(e=>e.walkerPacket===path.id);if(!packet)throw Error('No courier on '+path.id);
   const b=V.basis(packet.yaw,packet.pitch,packet.roll);
@@ -299,7 +356,7 @@ function documentationPreview(scene,pointShip){
  if(scene.burial){
   p.port=null;spawnLocal();enterFlight();
   const wreck=world.find(e=>e.kind==='wreck'&&e.burialSerial===scene.burial),hole=laneRoutePort(scene.system==='Omicron Gamma'?'hole:Unknown Gamma':'hole:Unknown Alpha');
-  const outward=wreck.outerWreck?V.basis(wreck.yaw+.65,0)[2]:V.unit(V.sub(wreck.pos,hole.pos));
+  const outward=wreck.outerWreck?V.basis(wreck.yaw+(scene.aspect??.65),0)[2]:V.unit(V.sub(wreck.pos,hole.pos));
   if(scene.system==='Omega-7'){
    const axes=V.basis(wreck.yaw,wreck.pitch,wreck.roll);
    const offset=scene.burial===5?[101,60,148]:[48,28,63];
@@ -307,7 +364,7 @@ function documentationPreview(scene,pointShip){
   }else if(scene.system==='Omicron Beta'){
    const axes=V.basis(wreck.yaw,wreck.pitch,wreck.roll);
    look(wreck,V.sub(mountToWorld(scene.openCradle?[18,8,21]:[13,8,17],wreck.pos,axes,1),wreck.pos),[0,-1.8,0]);
-  }else look(wreck,V.add(V.mul(outward,scene.openCradle?38:49),[0,9,0]));
+  }else look(wreck,V.add(V.mul(outward,scene.openCradle?38:49),[0,9,0]),[0,scene.aimBelow||0,0]);
   flight.view='cockpit';flight.speed=0;updateEnvironment(0);
   if(scene.openCradle){
    renderFlightFrame(.016);

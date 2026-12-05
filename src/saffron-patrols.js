@@ -123,7 +123,7 @@ function fitSaffronFighter(fit,faction,pos,slot,spec=saffronFittings[fit]){
 }
 function createSaffronPatroller(route,fleet,slot,group,place,leg,reverse,pos){
  const fit=fleet==='assay'||fleet==='furnace'?'company':fleet==='hessian'&&place?'hessianWing':fleet;
- const spec=route.key.startsWith('bw04/')?furnacePatrolFitting(fleet,place):saffronFittings[fit];
+ const spec=route.area?furnaceAreaFitting(fleet,route.level,!route.flat&&place>0):route.key.startsWith('bw04/')?furnacePatrolFitting(fleet,place):saffronFittings[fit];
  const e=fitSaffronFighter(fit,saffronFactions[fleet],pos,slot,spec);
  return Object.assign(e,{saffronPatrol:route.key,patrolFleet:fleet,patrolSlot:slot,patrolGroup:group,patrolPlace:place,
   patrolLeg:leg,patrolReverse:reverse,name:route.name+' '+(group+1)+'–'+(place+1)});
@@ -179,7 +179,10 @@ function updateSaffronPatrols(dt){
  return inside;
 }
 const saffronRouteByKey=new Map(saffronPatrolRoutes.map(r=>[r.key,r]));
-function currentPatrolRoute(key){return (chartedFurnace()?furnaceRouteByKey:saffronRouteByKey).get(key)}
+function currentPatrolRoute(key){
+ if(!chartedFurnace())return saffronRouteByKey.get(key);
+ return furnaceRouteByKey.get(key)||(String(key).startsWith('bw04/area/')?furnaceAreaRoute(key):undefined);
+}
 function flySaffronPatrol(e,dt){
  const route=currentPatrolRoute(e.saffronPatrol);
  const leader=world.find(q=>q.saffronPatrol&&q.patrolGroup===e.patrolGroup&&q.patrolPlace<e.patrolPlace&&!q.dead);
