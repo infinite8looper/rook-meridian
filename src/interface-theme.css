@@ -433,3 +433,6 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
    330px of height: set the home menu in two columns, inside the safe area, so
    Options and the footer stay on screen. */
 @media(max-height:430px){.shell{padding:10px max(24px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left))}.shell .homebody{padding:0}.shell .wordmark{font-size:clamp(34px,6vw,54px);margin:4px 0 8px}.shell .menustack{grid-template-columns:repeat(2,minmax(0,1fr));width:min(520px,72vw)}.shell .menubtn{min-height:34px}.shell .menubtn.primary{grid-column:1/-1}.shell .footline{padding-top:5px}}
+/* Chrome on Android draws the page under the system gesture bar (viewport-fit=cover): lift the bottom flight controls clear of it. */
+@media(max-width:960px){#ui.flight>.maneuvers{bottom:max(8px,env(safe-area-inset-bottom,0px))}}
+@media(max-width:900px) and (min-height:601px){#ui.flight>:is(.tele,.gear){bottom:calc(44px + max(8px,env(safe-area-inset-bottom,0px)))}}
