@@ -1,4 +1,6 @@
 'use strict';
+// The workshop droppers share the four-second owner interlock of every retail mine (owner_safe_time = 4).
+// Without it a mine dropped below about 24 m/s armed inside its own blast radius and struck the ship that laid it.
 const Hardware={
  shield:[],
  thruster:[
@@ -8,9 +10,9 @@ const Hardware={
   {id:'advanced',name:'Vector thruster',price:9400,tier:8,drain:14,recharge:16,speed:1.13,description:'Efficient high-output drive for advanced hulls.'}
  ],
  mine:[
-  {id:'standard',name:'Anchor proximity dropper',price:0,tier:1,damage:85,radius:64,lifetime:20,speed:0,arming:1.2,description:'Coasts clear of the launcher, then arms. Indiscriminate proximity blast.'},
-  {id:'seeker',name:'Hound seeker dropper',price:3400,tier:3,damage:65,radius:28,lifetime:25,speed:48,arming:1.2,description:'After arming, tracks the nearest ship within 240 m, including friendlies and your own ship.'},
-  {id:'heavy',name:'Bastion heavy dropper',price:6200,tier:6,damage:165,radius:45,lifetime:30,speed:0,arming:1.8,description:'Slower-arming heavy charge. Blast can damage any nearby ship.'}
+  {id:'standard',name:'Anchor proximity dropper',price:0,tier:1,damage:85,radius:64,lifetime:20,speed:0,arming:1.2,ownerSafe:4,description:'Coasts clear of the launcher, then arms. Indiscriminate proximity blast. The owner interlock lasts four seconds.'},
+  {id:'seeker',name:'Hound seeker dropper',price:3400,tier:3,damage:65,radius:28,lifetime:25,speed:48,arming:1.2,ownerSafe:4,description:'After arming, tracks the nearest ship within 240 m, including friendlies and, once the four-second owner interlock ends, your own ship.'},
+  {id:'heavy',name:'Bastion heavy dropper',price:6200,tier:6,damage:165,radius:45,lifetime:30,speed:0,arming:1.8,ownerSafe:4,description:'Slower-arming heavy charge. Blast can damage any nearby ship. The owner interlock lasts four seconds.'}
  ],
  countermeasure:[
   {id:'standard',name:'Chaff dispenser',price:0,tier:1,radius:300,description:'Releases a short-lived missile lure with 300 m coverage.'},

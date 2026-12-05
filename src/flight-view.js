@@ -1,4 +1,7 @@
 'use strict';
+// The pilot's own mine keeps its bracket and edge marker, in caution amber instead of the red of a hostile contact.
+const ownMineColor='#ffc481';
+function contactMarkerColor(e,important=false){const ownMine=e.kind==='mine'&&e.owner==='player',hostile=isHostile(e)||e.kind==='mine';return e.kind==='waypoint'?'#c99aff':ownMine?ownMineColor:hostile?'#ff7d72':isFriendly(e)?'#8be6bd':important?'#ffc481':e.kind==='salvage'||e.kind==='escort'?'#8be6bd':'#d7e0e7'}
 const overlay=$('#overlay'),pen=overlay.getContext('2d');let hudClock=0,lastRender=0,fps=60;
 function lookAt(eye,at,fov=1.02,upHint){let forward=V.unit(V.sub(at,eye));if(V.len(forward)<.001)forward=[0,0,1];const reference=upHint&&Math.abs(V.dot(upHint,forward))<.99999?upHint:Math.abs(forward[1])>.999?[0,0,1]:[0,1,0],right=V.unit(V.cross(reference,forward)),up=V.cross(forward,right);return {eye,basis:[right,up,forward],fov}}
 function skinFor(e){if(e.claimTrain||e.claimEscort)return freightLivery(e);if(e.hiddenDefector)return '#6b7f88';return isHostile(e)?'#b94331':isFriendly(e)?'#4d9c85':e.kind==='escort'?'#ce984a':null}
@@ -424,7 +427,7 @@ function overlayFlight(){
  };
  function corners(x,y,r,col){g.strokeStyle=col;g.lineWidth=1.5;g.beginPath();for(let dx of [-1,1])for(let dy of [-1,1]){g.moveTo(x+dx*(r-6),y+dy*r);g.lineTo(x+dx*r,y+dy*r);g.lineTo(x+dx*r,y+dy*(r-6))}g.stroke()}
  const edgeContacts=[];
- const lock=target(),mission=obj(),courseTarget=localCourseGuides()[0]?.entity;for(let e of world){if(e===courseTarget&&e!==mission&&!isHostile(e))continue;if(!sensorVisible(e)||e.kind==='rock'&&e!==lock)continue;let primary=e===lock,important=e===mission,hostile=isHostile(e)||e.kind==='mine',color=e.kind==='waypoint'?'#c99aff':hostile?'#ff7d72':isFriendly(e)?'#8be6bd':important?'#ffc481':e.kind==='salvage'||e.kind==='escort'?'#8be6bd':'#d7e0e7';if(!primary&&!important&&p.hearthSurvey&&step()?.escapeFlight&&!e.mission&&e.kind==='traffic'&&dist(flight.pos,e.pos)>20000)continue;
+ const lock=target(),mission=obj(),courseTarget=localCourseGuides()[0]?.entity;for(let e of world){if(e===courseTarget&&e!==mission&&!isHostile(e))continue;if(!sensorVisible(e)||e.kind==='rock'&&e!==lock)continue;let primary=e===lock,important=e===mission,hostile=isHostile(e)||e.kind==='mine',color=contactMarkerColor(e,important);if(!primary&&!important&&p.hearthSurvey&&step()?.escapeFlight&&!e.mission&&e.kind==='traffic'&&dist(flight.pos,e.pos)>20000)continue;
  if(!primary&&!important&&(e.oreAid||e.oreTip||e.oreEntry||e.wagerGrid)){
   const mine=p.mission?.bellFlight;
   if(e.channelLamp&&dist(flight.pos,e.pos)>4200)continue;

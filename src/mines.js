@@ -49,5 +49,5 @@ function updateMine(mine,dt){
  const active=Math.min(dt,mine.life);mine.life-=dt;
  if(mine.mineSpec?.cartridge){if(active>0)guideRetailMine(mine,mine.mineSpec,active);if(mine.life<=0)mine.dead=true;return}
  if(mine.life<=0){mine.dead=true;return}if(simTime<(mine.armedAt||0)){if(mine.vel){mine.pos=V.add(mine.pos,V.mul(mine.vel,dt));mine.vel=V.mul(mine.vel,Math.exp(-dt*2))}return}
- const spec=mine.mineSpec||Hardware.mine[0],targets=mineTargets().filter(e=>dist(e.pos,mine.pos)<240).sort((a,b)=>dist(a.pos,mine.pos)-dist(b.pos,mine.pos)),prey=targets[0];if(prey&&spec.speed){const delta=V.sub(prey.pos,mine.pos);mine.pos=V.add(mine.pos,V.mul(V.unit(delta),Math.min(V.len(delta),spec.speed*dt)))}if(mineTargets().some(e=>dist(e.pos,mine.pos)<spec.radius))detonateMine(mine);
+ const spec=mine.mineSpec||Hardware.mine[0],live=mineTargets().filter(e=>!mineOwnerSafe(mine,e)),targets=live.filter(e=>dist(e.pos,mine.pos)<240).sort((a,b)=>dist(a.pos,mine.pos)-dist(b.pos,mine.pos)),prey=targets[0];if(prey&&spec.speed){const delta=V.sub(prey.pos,mine.pos);mine.pos=V.add(mine.pos,V.mul(V.unit(delta),Math.min(V.len(delta),spec.speed*dt)))}if(live.some(e=>dist(e.pos,mine.pos)<spec.radius))detonateMine(mine);
 }
