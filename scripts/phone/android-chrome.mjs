@@ -31,7 +31,7 @@ const adbPath=join(sdk,'platform-tools/adb'),emulatorPath=join(sdk,'emulator/emu
 const root=join(dirname(fileURLToPath(import.meta.url)),'..','..');
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 
-function run(file,args,{timeout=30000,binary=false}={}){
+function run(file,args,{timeout=90000,binary=false}={}){
  return new Promise((resolve,reject)=>{
   const child=execFile(file,args,{timeout,maxBuffer:64<<20,encoding:binary?'buffer':'utf8'},(error,stdout,stderr)=>{
    if(error){error.message+=' · '+String(stderr).trim();reject(error)}else resolve(stdout);
@@ -79,9 +79,18 @@ export async function androidChrome(options={}){
  }
 
  // Chrome: no first-run screens, awake, unlocked, fixed rotation.
- await shell("echo 'chrome --disable-fre --no-first-run --no-default-browser-check' > /data/local/tmp/chrome-command-line");
- await shell('am set-debug-app --persistent com.android.chrome');
- await shell('svc power stayon true; input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard');
+ // Setting the debug app stops Chrome, so it is done once per emulator, not per connection.
+ // With the emulator's host GPU, Chrome 143 composites every WebGL canvas black (readPixels is
+ // right, the screen is not) unless SurfaceControl and Vulkan are off. A changed flag file needs
+ // a Chrome restart.
+ const flags=options.chromeFlags??'chrome --disable-fre --no-first-run --no-default-browser-check --disable-features=AndroidSurfaceControl,Vulkan';
+ if((await shell('cat /data/local/tmp/chrome-command-line 2>/dev/null').catch(()=>'')).trim()!==flags){
+  await shell("echo '"+flags+"' > /data/local/tmp/chrome-command-line");
+  await shell('am force-stop com.android.chrome');
+ }
+ if((await shell('settings get global debug_app')).trim()!=='com.android.chrome')await shell('am set-debug-app --persistent com.android.chrome');
+ // A starved emulator raises "isn't responding" dialogs for system apps: they would take the taps.
+ await shell('settings put global hide_error_dialogs 1; svc power stayon true; input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard');
  await shell('settings put system accelerometer_rotation 0');
  await adb(['reverse','tcp:'+port,'tcp:'+port]);
  await adb(['forward','tcp:'+cdpPort,'localabstract:chrome_devtools_remote']);
@@ -91,7 +100,7 @@ export async function androidChrome(options={}){
  let target=ours(await targets());
  if(!target){
   await shell("am start -n com.android.chrome/com.google.android.apps.chrome.Main -a android.intent.action.VIEW -d '"+origin+"/'");
-  for(let i=0;i<60&&!target;i++){
+  for(let i=0;i<240&&!target;i++){
    await sleep(500);
    // The forward is made before Chrome owns the socket on a cold start.
    if(i%10===9)await adb(['forward','tcp:'+cdpPort,'localabstract:chrome_devtools_remote']);
@@ -100,6 +109,11 @@ export async function androidChrome(options={}){
   if(!target)throw Error('Chrome did not open '+origin);
  }else{
   await shell('am start -n com.android.chrome/com.google.android.apps.chrome.Main');
+  await fetch(endpoint+'/json/activate/'+target.id).catch(()=>{});
+ }
+ // Earlier runs can leave copies of the game open: keep one tab, in front.
+ for(const copy of (await targets())?.filter(t=>t.type==='page'&&t.url.startsWith(origin)&&t.id!==target.id)??[])await fetch(endpoint+'/json/close/'+copy.id).catch(()=>{});
+ {
   await fetch(endpoint+'/json/activate/'+target.id).catch(()=>{});
  }
 
@@ -118,7 +132,7 @@ export async function androidChrome(options={}){
    for(const listener of listeners)listener(message);
   }
  };
- const send=(method,params={},timeout=20000)=>new Promise((resolve,reject)=>{
+ const send=(method,params={},timeout=60000)=>new Promise((resolve,reject)=>{
   const id=++sequence,timer=setTimeout(()=>{pending.delete(id);reject(Error('CDP timeout: '+method))},timeout);
   pending.set(id,{resolve,reject,timer,method});ws.send(JSON.stringify({id,method,params}));
  });
@@ -128,6 +142,8 @@ export async function androidChrome(options={}){
   return result.result.value;
  };
  await send('Runtime.enable');await send('Page.enable');await send('Network.enable');
+ // Edited game files must reach the phone: Chrome would otherwise reuse its cached copies.
+ await send('Network.setCacheDisabled',{cacheDisabled:options.cache!==true});
  // Swallow and record a probe touch before the game can see it.
  const probeSource=`(()=>{if(window.__phoneProbe)return;const probe=window.__phoneProbe={armed:false,hits:[],log:[]};
   for(const type of ['pointerdown','pointerup','pointercancel','touchstart','touchend','touchcancel','mousedown','mouseup','click'])
@@ -164,7 +180,7 @@ export async function androidChrome(options={}){
    await evaluate('__phoneProbe.hits=[];__phoneProbe.armed=true');
    try{
     await shell('input tap '+x+' '+y);
-    for(let i=0;i<20&&!hits[points.indexOf(points.find(p=>p[0]===x))];i++){
+    for(let i=0;i<100;i++){
      const hit=(await evaluate('__phoneProbe.hits'))[0];if(hit){hits.push(hit);break}await sleep(50);
     }
    }finally{await sleep(120);await evaluate('__phoneProbe.armed=false')}
@@ -246,7 +262,7 @@ export async function androidChrome(options={}){
   await writeFile(path,Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));return path;
  }
  async function navigate(url=origin+'/',{clearCache=false,wait=true}={}){
-  if(clearCache){await send('Network.clearBrowserCache');await send('Network.setCacheDisabled',{cacheDisabled:false})}
+  if(clearCache)await send('Network.clearBrowserCache');
   mapping=null;await send('Page.navigate',{url});
   if(!wait)return;
   for(let i=0;i<300;i++){
