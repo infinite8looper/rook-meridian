@@ -100,7 +100,7 @@ Lane travel now uses a distance-scaled cubic path with the actual incoming veloc
 
 Simulation tests cross the former 16 km teleport boundary without changing momentum or heading and complete a best-path journey to an 18 km player marker. Browser smoke checks click **Your ship** from a distant position and verify the local chart center maps back to that position. This does not establish original atlas scale or unlimited-coordinate rendering precision.
 
-![The local chart centered on the ship in deep space](https://infinite8looper.github.io/rook-meridian/previews/distant-course.webp?capture=ace1adb705afd619)
+![The local chart centered on the ship in deep space](https://infinite8looper.github.io/rook-meridian/previews/distant-course.webp?capture=1c11bcc746ee0833)
 
 ## Numbered route guides
 
