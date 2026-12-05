@@ -73,12 +73,14 @@ function foundryState(stage,first,relay){
 function buildFoundryConvoy(stage){
   const rings=foundryRings(),first=rings[0],relay=getE(first.mate);
   const state=foundryState(stage,first,relay);
+  const carriage=U.guns.findIndex(g=>g.registry==='Freight train turret'),pursuit=U.guns.findIndex(g=>g.registry==='Transport U3 turret');
   const freighters=foundryFreighters.map((spec,i)=>{
     if(state.hulls[i]<=0)return null;
     const existing=world.find(e=>e.freightSlot===i&&!e.dead);
     return existing||add('escort',spec.name,state.pos.slice(),{
       mission:true,convoy:i===0,freightSlot:i,health:state.hulls[i],maxHealth:foundryTransportHull,
-      model:spec.model,r:13,scale:5.2
+      model:spec.model,r:13,scale:5.2,gunSlots:0,turretLoadout:[carriage,carriage,carriage,carriage,pursuit],
+      cargo:i===0?{'Food Rations':2000,Pharmaceuticals:2000}:{'Food Rations':2000}
     });
   }).filter(Boolean);
   const leader=freighters[0];
@@ -92,6 +94,15 @@ function buildFoundryConvoy(stage){
     spawnConvoyPursuers(state,relay.pos,axis);
   }
   return leader;
+}
+
+function defendFoundryConvoy(ship,dt){
+  if(ship.npcLane||p.mission.convoy.phase==='ride')return;
+  const victim=nearest(world.filter(e=>e.mission&&e.kind==='enemy'&&!e.dead&&!e.fleeing),ship.pos);
+  if(!victim||dist(victim.pos,ship.pos)>1300)return;
+  const axis=V.unit(V.sub(victim.pos,ship.pos));
+  updateNpcEquipment(ship,axis,dt,victim);
+  fireNpcGuns(ship,axis,victim,true,victim.pos,dt);
 }
 
 function setFoundryJammer(leader,jammed){

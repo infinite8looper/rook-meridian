@@ -1173,6 +1173,7 @@ function updateLocalWorld(dt,playerFrom){
   if(e.depot||e.scout||e.depotFlight!==undefined||e.isarGuide||e.bomber!==undefined)continue;
   if(e.freightSlot!==undefined){
    if(e.convoy)advanceFoundryConvoy(e,dt);
+   if(e.freightSlot!==undefined)defendFoundryConvoy(e,dt);
    continue;
   }
   if(updateNpcPort(e,dt))continue;

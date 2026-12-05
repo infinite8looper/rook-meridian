@@ -88,7 +88,7 @@ function hitNpcFitting(e,mount,damage,point,playerCredit){
  return Math.max(0,damage-before);
 }
 function updateNpcEquipment(e,axis,dt,targetShip=null){
- if(!['enemy','traffic'].includes(e.kind)||e.structure||e.capital)return;
+ if((!['enemy','traffic'].includes(e.kind)&&e.freightSlot===undefined)||e.structure||e.capital)return;
  const basis=V.basis(e.yaw,e.pitch||0,e.roll||0),states=e.mountAim||(e.mountAim={});
  const mounts=npcWeaponMounts(e),error=.018/(1+npcCombatTier(e)*.19);
  for(const mount of mounts){
@@ -139,6 +139,15 @@ function fireNpcGuns(e,axis,victim,turretsOnly=false,aimPoint=null,dt=0){
   if(aimPoint&&dist(origin,aimPoint)>spec.range)continue;
   if(mount.turret&&!e.capital){
    if(!weaponArcAllows(axis,true,mount.slot,pose.socketBasis)||turretHullMask(e.model,mount.slot,e.scale||pilotHullScale,localWeaponAxis(shotAxis,basis))||turretHullMask(e.model,mount.slot,e.scale||pilotHullScale,localWeaponAxis(axis,basis)))continue;
+  }
+  if(e.freightSlot!==undefined&&victim){
+   const interceptPoint=intercept(victim,spec.projectileSpeed,origin)||victim.pos;
+   const travel=V.sub(interceptPoint,origin);
+   if(V.dot(shotAxis,V.unit(travel))<.997)continue;
+   const blocked=projectileImpact({who:'enemy',source:e.id},origin,V.add(origin,V.mul(shotAxis,V.len(travel))));
+   if(blocked?.player||(blocked?.entity&&blocked.entity!==victim&&!isHostile(blocked.entity))){
+    bank.ready[mount.key]=bank.time+.12;continue;
+   }
   }
   const draw=gunPowerPercent(spec,hull);
   if(bank.energy+1e-8<draw){waiting??=slot;continue}

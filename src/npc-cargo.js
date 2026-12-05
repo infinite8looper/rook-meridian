@@ -8,7 +8,7 @@ function npcCargo(e){
  return e.cargo;
 }
 function npcCargoText(e){const entries=Object.entries(npcCargo(e));return entries.length?entries.map(([name,count])=>count+' × '+name).join(', '):'Empty commodity hold'}
-function hasShipManifest(e){return !!e&&(e.shelfBerth||e.boardHauler||e.boardTender||['enemy','traffic'].includes(e.kind))}
+function hasShipManifest(e){return !!e&&(e.freightSlot!==undefined||e.shelfBerth||e.boardHauler||e.boardTender||['enemy','traffic'].includes(e.kind))}
 function canScanShip(e){return hasShipManifest(e)&&!e.dead&&!e.docked&&e.watchArrival==null&&sensorVisible(e)&&!transit&&!warp&&dist(e.pos,flight.pos)<=700+e.r}
 function scanCargoText(report){const rows=Object.entries(report.cargo);return rows.length?rows.map(([name,count])=>count+' × '+name).join(', '):'Empty commodity hold'}
 function scanShip(e){

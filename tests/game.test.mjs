@@ -2423,6 +2423,28 @@ test('Foundry migrates the played hull and its checkpoint independently and repo
  assert.ok(run("step().landingBrief==='alder'&&world.some(e=>e.name==='USV Larch'&&e.kind==='traffic')&&!world.some(e=>e.name==='USV Rowan')"));
 });
 
+test('Foundry crews scan as loaded transports and fire their mounted carriages from either side of the hull',()=>{
+ const run=game();
+ run(`p=newPilot('classic');spawnLocal();enterFlight();p.mission={source:'story',index:0,step:3,n:0,system:p.system,foundryRevision:2};buildStage(false);
+ const lead=world.find(e=>e.convoy),foe=obj(),rowan=lead.freighters[1];
+ flight.pos=V.add(lead.pos,[120,15,0]);scanShip(lead);const manifest=lead.scanReport;
+ world=[lead,foe];lead.pos=[0,0,0];lead.yaw=lead.pitch=0;
+ flight.pos=[500,0,0];foe.pos=[0,150,280];foe.vel=[0,0,0];
+ const mounts=npcWeaponMounts(lead),fired=[];
+ for(const side of [1,-1]){
+   foe.pos=[0,side*150,280];bolts=[];
+   for(let i=0;i<80;i++){advanceNpcWeapons(lead,.05);defendFoundryConvoy(lead,.05);}
+   fired.push([...new Set(bolts.map(b=>b.mount))]);
+ }
+ const source=bolts.every(b=>b.source===lead.id);bolts=[];p.mission.convoy.phase='ride';
+ advanceNpcWeapons(lead,5);defendFoundryConvoy(lead,.1);`);
+ assert.equal(run('mounts.length'),5);
+ assert.equal(run("mounts.filter(m=>U.guns[m.index].registry==='Freight train turret').length"),4);
+ assert.equal(run("U.guns[mounts[4].index].projectileSpeed"),1222.2);
+ assert.ok(run("source&&!bolts.length&&fired[0].some(m=>['t0','t2','t4'].includes(m))&&fired[1].some(m=>['t1','t3'].includes(m))"));
+ assert.ok(run("manifest.weapons.length===5&&manifest.cargo.Pharmaceuticals===2000&&manifest.cargo['Food Rations']===2000&&rowan.cargo['Food Rations']===2000&&!rowan.cargo.Pharmaceuticals"));
+});
+
 test('Iona answers Rook on the pad and Ward remembers her gift on the next assignment',()=>{
  const run=game();
  run(`mountViewer=()=>{};p=newPilot('classic');p.port='Pittsburgh';mode='station';

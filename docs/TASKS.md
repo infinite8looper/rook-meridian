@@ -8,7 +8,8 @@ For the original player requests, concrete implementation approaches and visual 
 - [ ] Fly the same early and frontier encounters against maneuvering wings with live weapons. Time a campaign encounter separately before changing the strength of a named story ship.
 
 - [x] Restore the opening transports’ hull capacity and distinguish an individual casualty from loss of the flagship. Carry the named casualty into the arrival radio and landing-pad conversation.
-- [ ] Rebuild the surveyed six-fighter ambush, staged pursuit, return waves and cargo turrets. Play the opening in a starter ship and compare time under fire, field repairs, convoy losses and time to the escape ring.
+- [x] Fit the four U1 carriages and fifth U3 turret to the Foundry transports. Read the freight in the scanner and exercise both deck and keel fire arcs.
+- [ ] Rebuild the surveyed six-fighter ambush, staged pursuit and return waves. Play the opening in a starter ship and compare time under fire, field repairs, convoy losses and time to the escape ring.
 
 ## Slate receiving deck · visual rework still open
 
