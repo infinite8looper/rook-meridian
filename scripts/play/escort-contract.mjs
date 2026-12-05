@@ -5,7 +5,8 @@
      CASE=loss     the pilot holds fire and watches; the contract should fail when the convoy dies
      CASE=story    as loss, but the record is marked as a story assignment: the checkpoint should restore
      node scripts/play-driver.mjs --scenario scripts/play/escort-contract.mjs --output <dir> [--canvas] */
-import {fly,READ} from './pilot.mjs';
+import assert from 'node:assert/strict';
+import {fly} from './pilot.mjs';
 export const name='escort-contract';
 const STATE=`(()=>{const c=world.find(e=>e.kind==='escort'&&e.mission&&!e.dead),f=world.filter(e=>e.kind==='enemy'&&e.mission&&!e.dead);
  return {mode,page,mission:p.mission?{source:p.mission.source,step:p.mission.step,kind:step()?.kind||null}:null,contracts:p.contracts||0,credits:p.credits,
@@ -30,9 +31,18 @@ export default async function escort(play){
  const done=()=>last&&(!last.mission||last.mission.kind!=='escort'||last.mode!=='flight');
  let stats;
  if(which==='success'){
-  // Fight the raider; when none is left, keep station on the convoy (select it with N) without firing.
-  stats=await fly(play,{maxMs:150000,frameEveryMs:5000,noBurn:true,onTick:watch,until:()=>done(),
-   wantTarget:s=>!!s.tg&&(s.tg.hostile||s.hostilesNear===0&&s.tg.kind==='escort')});
+  // The contract pays for bringing the convoy through. Break off the intercept
+  // before the outbound leader leaves escort range, then engage formation hold.
+  await play.tap('KeyR',50);
+  stats=await fly(play,{maxMs:6500,frameEveryMs:3000,noBurn:true,onTick:watch,until:s=>done()||s.hostilesNear===0||last?.convoy?.d>370});
+  if(!done()){
+   await play.tap('KeyN',50);await play.tap('F4',50);
+   const cover=await fly(play,{parked:true,maxMs:65000,frameEveryMs:5000,framePrefix:'formation',onTick:watch,until:()=>done()});
+   stats.frames.push(...cover.frames);stats.outcome=cover.outcome;
+   for(const key of ['ticks','damage','kills'])stats[key]+=cover[key];
+   for(const key of ['wallSeconds','simSeconds'])stats[key]=+(stats[key]+cover[key]).toFixed(1);
+   stats.hz=+(stats.ticks/stats.wallSeconds).toFixed(1);
+  }
  }else{
   // Hold fire. No input at all: the convoy only advances while the pilot is within 500 m, which a parked pilot is.
   stats=await fly(play,{parked:true,maxMs:150000,frameEveryMs:6000,onTick:watch,until:()=>done()});
@@ -44,4 +54,7 @@ export default async function escort(play){
  if(stats.frames.length)await play.sheet('03-escort-sheet',stats.frames.slice(0,24),{cols:4});
  if(which!=='success'){await play.wait(2500);play.note('after 2.5 s more '+JSON.stringify(await play.evaluate(STATE)));await play.shot('04-after-loss')}
  play.assertNoErrors();
+ if(which==='success'){
+  assert.ok(end.contracts===staged.contracts+1&&end.credits===staged.credits+1800,'Escort must finish and pay the pilot');
+ }else if(which==='loss')assert.ok(!end.mission&&end.contracts===staged.contracts&&end.credits===staged.credits,'Convoy loss must fail the contract');
 }
