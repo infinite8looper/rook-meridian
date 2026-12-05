@@ -813,6 +813,16 @@ test('routine traffic chatter waits for active recorded speech even after a capt
  const run=game();run(`world=world.filter(e=>e.kind==='traffic');world[0].pos=flight.pos.slice();p.mission=null;radio=null;radioTimer=-1;customsTimer=100;let speaking=true;AudioDeck.isSpeaking=()=>speaking;ambient(.1)`);
  assert.equal(run('radio'),null);run('speaking=false;radioTimer=-1;ambient(.1)');assert.ok(run('radio.line.length')>0);
 });
+test('a hostile armed flight hails in its own faction voice, not with a freighter mayday',()=>{
+ const run=game();run(furnaceAreaSetup+`const area=zone('omega5_hole');flight.pos=stand(area);world=world.filter(e=>!isFlightVessel(e));
+  const state=p.saffronPatrols={system:p.system,next:0,wait:{}};let group=[];for(let i=0;i<30&&!group.length;i++)group=spawnFurnaceWanderers(area,'defend','hessian',state,[]);
+  const lead=group[0];flight.pos=V.add(lead.pos,[0,60,0]);const mayday=Voices.line(sys(),'merchant','hail',-60,0);
+  p.mission=null;radio=null;radioTimer=-1;customsTimer=100;AudioDeck.isSpeaking=()=>false;ambient(.1);`);
+ assert.ok(run("isHostile(lead)&&lead.personality!=='merchant'&&/^Mayday/.test(mayday)"));
+ assert.equal(run("hailVoice(lead)"),'Red Hessians');
+ assert.ok(run("radio&&radio.line.length>0&&radio.line!==mayday&&radio.line===Voices.line(sys(),'Red Hessians','hail',-60,Math.floor(simTime/13))"),run('radio&&radio.line'));
+ assert.equal(run("const hauler=add('traffic','Freight convoy One',[0,0,0],{faction:'Ageira Technologies'});hauler.personality='merchant';hailVoice(hauler)"),'merchant');
+});
 
 
 test('autopilot charges cruise and respects disruption and obstacle cancellation',()=>{
