@@ -424,3 +424,6 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .dosimeter:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .deck-stage .dosimeter{min-height:18px;padding:2px 4px;font-size:10px}
 @media(pointer:coarse){#ui.flight>.tele .dosimeter{min-height:44px}}
+/* Chrome on Android draws the page under the system gesture bar (viewport-fit=cover): lift the bottom flight controls clear of it. */
+@media(max-width:960px){#ui.flight>.maneuvers{bottom:max(8px,env(safe-area-inset-bottom,0px))}}
+@media(max-width:900px) and (min-height:601px){#ui.flight>:is(.tele,.gear){bottom:calc(44px + max(8px,env(safe-area-inset-bottom,0px)))}}
