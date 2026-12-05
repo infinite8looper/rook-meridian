@@ -31,7 +31,7 @@ registerNativeWrecks('Sigma-19',{offset:[-460,50,-16392]},[
 
 // Drift-23. The surveyed chart is already in retail coordinates.
 registerNativeWrecks('Tau-23',{needs:'verdantSurvey'},[
- {name:'Deep Pocket',hull:'Barracuda',pos:[7302,-1000,10479],angles:[45,0,50],gun:'Winchester Mk II',turret:['Gunslinger Mk I Turret',1],
+ {name:'Deep Pocket',ordnance:[['launcher/Wasp',5],['mine/mooring',5],['countermeasure/spangle',20]],hull:'Barracuda',pos:[7302,-1000,10479],angles:[45,0,50],gun:'Winchester Mk II',turret:['Gunslinger Mk I Turret',1],
   rumor:'“A Guild hunter followed a warrant into the first mine bank and went under it to wait. A full kilometre under. Nobody told him the warrant was paid.”',
   note:'She lies a kilometre under the plane with the mines overhead. The pilot sewed a pocket inside the seat cover. It holds a dock chit for two guns and a turret, paid in full.'},
  {name:'Milk Run',hull:'Train',scale:32,pos:[21340,0,22673],angles:[30,0,20],pods:[4,6,3,2],cargo:['Beryllium',15],
@@ -44,9 +44,9 @@ registerNativeWrecks('Tau-31',{needs:'cedarSurvey'},[
  {name:'Site Hut',hull:'Rhino',pos:[-2591,0,-15716],angles:[30,0,20],gun:'Heavy Starbeam',turret:['Adv. Starbeam Turret',5],cargo:['Construction Machinery',20],
   rumor:'“The Site Hut was bringing twenty crates of plant for the works and never signed in. Her course ran north of Cedar Hollow and west of the Drift-23 lane.”',
   note:'Twenty crates of plant, strapped down and labelled for a works that was never finished. Somebody hung a kettle and two mugs from the turret ring.'},
- {name:'Pressed Flower',hull:'Hawk',pos:[-10213,0,-28016],angles:[30,30,20],gun:'Suncannon B',
+ {name:'Pressed Flower',ordnance:[['countermeasure/spangle',20]],hull:'Hawk',pos:[-10213,0,-28016],angles:[30,30,20],gun:'Suncannon B',
   rumor:'“One of the Golden Petals flew escort for a freighter she had no business near. Find the freighter first. She is past it, further north and further west.”',
-  note:'A flower is pressed flat under the canopy seal. It has five petals and has gone the colour of paper. Both guns are on their rails. The flare rack is empty and its cover is missing.'}
+  note:'A flower is pressed flat under the canopy seal. It has five petals and has gone the colour of paper. Both guns are on their rails. The flare cover is missing. Twenty copper caps gleam through the torn canvas sleeve.'}
 ]);
 
 // Copperfield. The offset puts the retail position of Cedar Rest Station on its existing berth. No port moves.
