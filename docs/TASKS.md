@@ -469,7 +469,8 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Show spare weapons in the manifest and allow jettison/tractor recovery.
 - [x] Protect mounted copies and preserve recovered inventory across save/reload.
 - [ ] Visually check floating weapon meshes, pickup tethers and manifest controls.
-- [ ] Audit remaining faction drop tables and equipment cargo volume. The four frontier Choir encounters use the original worth-dependent gun drops.
+- [x] Audit equipment cargo volume. Every retail gun, launcher, generator, thruster, dropper, round and canister a pilot can carry has volume 0, and none takes hold space in the game.
+- [ ] Audit remaining faction drop tables. The four frontier Choir encounters use the original worth-dependent gun drops.
 
 ## Missile guidance pass
 
@@ -479,7 +480,10 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Stop homing after target loss or seeker-angle escape.
 - [x] Verify turning consistency at 30, 60 and 144 updates per second.
 - [ ] Visually compare missile launch, turn rates and evasions against reference footage.
-- [ ] Audit original missile velocity, lifetime, seeker-angle and countermeasure tables.
+- [x] Audit original missile velocity, lifetime, seeker-angle and countermeasure tables. The seventeen surveyed launchers fly on their retail muzzle speed, motor, flight time, seeker range and cone, turn rate, fuse, cycle and price.
+- [ ] Decide the warhead scale. Missile and torpedo yields follow this game's compressed hull curve (retail 489 to 4,890 against 45 to 171 here), while mines use 0.15 of the retail yield (326 to 3,912 against 48.9 to 586.8). A top mine now outdamages a top missile three to one. Retail has it at two to three.
+- [ ] Add blast damage to missiles. Retail warheads damage everything within 16 m (missiles), 25 m (torpedoes) or 50 m (disruptors). The game applies a direct hit only and records the radius on each launcher.
+- [ ] Fit capital and platform missile turrets from the retail records: 1,500 m seeker, 35° cone, 66.7 m/s muzzle, 71.1 m/s² for 1.875 s, 9.375 s flight.
 
 ## Projectile collision audit
 
@@ -508,7 +512,9 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Plot courses through known systems and preserve older saved courses.
 - [ ] Visually verify chart styling, hidden details and survey broker menus.
 - [x] Add persistent wreck, artifact-signal and jump-hole discovery.
-- [ ] Audit original broker offerings and scanner ranges.
+- [x] Audit original scanner and tractor ranges. Every retail hull package carries the same scanner (2,500 m contacts, 2,000 m cargo scan) and tractor (1,500 m reach, 2,000 m/s).
+- [ ] Decide whether to adopt them. The game scans cargo at 700 m and tractors at 115 m beyond the object's radius, shows contacts at any range outside clouds. Thirteen checks use the 700 m scan distance and thirteen scripts use the pickup distance, several of them contested recoveries.
+- [ ] Audit original broker offerings.
 
 ## Local discovery pass
 
@@ -526,14 +532,15 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Apply single-use radial blasts and friendly-fire reputation consequences.
 - [x] Allow beam/projectile interception and selectable mine contacts.
 - [ ] Visually test launch motion, target brackets and blast feedback.
-- [ ] Audit original arming, movement, damage and detonation-radius parameters.
+- [x] Audit original arming, movement, damage and detonation-radius parameters. All ten retail mines match and are pinned row by row. The three workshop droppers are this game's own.
 
 ## Countermeasure fidelity pass
 
 - [x] Replace immediate guidance cancellation with moving, expiring missile lures.
 - [x] Add finite NPC fighter/escort countermeasure stock and cooldown.
 - [x] Resolve missile impact against its lure and stop guidance on lure expiry.
-- [ ] Compare original seeker attraction, duration, stock and deployment behavior against footage/data.
+- [x] Compare original seeker attraction, duration, stock and deployment against the data. The three retail flares match on chance, reach, burn, cycle and the 50-round limit, and now slow under their 0.5 drag.
+- [ ] Compare flare behavior against footage. Give NPC ships the flare counts of their retail loadouts in place of three launches and a five-second cooldown. The dispenser's 1.88 power draw per launch is not modelled.
 - [ ] Inspect flare visibility and missile diversion in the browser; dedicated host unavailable at last attempt.
 
 ## Repair-store fidelity pass
@@ -543,14 +550,16 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Support supply resale and reject hull trades with excess repair stores.
 - [x] Add combat repair-supply salvage and include its resale value in pilot net worth.
 - [ ] Verify service-bay controls, salvage effects and ship trade feedback visually.
-- [ ] Match original restoration amounts, use behavior, prices and drop distributions.
+- [x] Match original prices and carry limits. Both canisters cost 200 credits and all 31 hulls carry the retail limit.
+- [ ] Match original restoration amounts and use behavior. The retail records give 600 hull points for a nanobot and 300 shield points for a battery. The game restores 65% of the maximum per canister. The hull scale here is not linear, so the conversion needs a decision.
+- [ ] Match original drop distributions. Retail lists each canister separately by toughness level: nanobots 8 to 19%, batteries 27 to 44%, one each at low levels up to six to ten at level 19. The game makes one roll (12% nanobots, 30% batteries) for one to three.
 
 ## Shield recovery pass
 
 - [x] Separate active recharge from collapse downtime and show the recovery countdown.
 - [x] Preserve remaining recovery on the pilot; reset it on battery use or full service.
 - [x] Test repeat hull hits and frame-rate independence.
-- [ ] Verify original per-generator rebuild time, restart strength and recharge rates.
+- [x] Verify original per-generator rebuild time, restart strength and recharge rates. All 80 generators, the field modifiers, 31 issued kits and reactors match and are pinned.
 - [ ] Inspect the countdown and listen to the shield-failure announcement in combat.
 
 ## Cruise disruption pass

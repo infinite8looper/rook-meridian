@@ -276,3 +276,73 @@ On December 4 every pinned system chart was read for `suprise_` wreck objects, a
 The retail charts hold 151 wrecks in the paired systems. Eight game systems meet or exceed their chart: Rift-7 (5), Rift-11 (10), Drift-37 (2), Hollow Dusk (4), Hollow Lantern (3 against 2), Hollow Dawn (25 against 24), Hollow Crown (17) and Veil-13 (13 plus 28 from its war graves, against 11). Meridian, Sunward and Eisenmark also show at least the charted number, but those were counted only, and nobody compared them hull by hull.
 
 The largest gap is Rift-5 with 27 charted wrecks and none in flight. The other shortfalls are in [the tracker](TASKS.md). A count does not show that a wreck in the game corresponds to a particular retail hull, cargo or position. The count used a new pilot, so wrecks that appear only after a story step or a purchase of survey data are not included.
+
+## Launcher flight audit
+
+Seventeen retail launchers are sold in the game: five missiles, five homing missiles, three EMP missiles, two torpedoes and two cruise disruptors. Each now takes these values from its retail record: seeker range, seeker cone, turn rate, firing cycle, muzzle speed, motor acceleration and burn time, flight time, proximity fuse and launcher price. Round prices and the 50-round limit already matched.
+
+| Launchers | Range m | Cone ° | Turn rad/s | Cycle s | Muzzle m/s | Motor m/s² × s | Top m/s | Flight s | Fuse m | Blast m |
+|-|-|-|-|-|-|-|-|-|-|-|
+| Five missiles, three EMP | 1,000 | 35 | 2.90333 | 2 (EMP 1) | 30.3 | 22.04 × 2.75 | 91 | 13.75 | 4 | 16 |
+| Five homing | 1,000 | 35 | 4.355 | 1 | 33.3 | 26.67 × 2.5 | 100 | 12.5 | 4 | 16 |
+| Class-five torpedo | 1,500 | 35 | 0.58067 | 2 | 16.7 | 4.44 × 7.5 | 50 | 37.5 | 6.25 | 25 |
+| Class-ten torpedo | 2,700 | 35 | 0.58067 | 2 | 20 | 3.56 × 11.25 | 60 | 56.25 | 6.25 | 25 |
+| Light disruptor | 2,500 | 90 | 8.71 | 1 | 233.4 | 523.09 × 0.8925 | 700 | 4.4625 | 12.5 | 50 |
+| Heavy disruptor | 3,000 | 120 | 8.71 | 1 | 266.7 | 568.89 × 0.9375 | 800 | 4.6875 | 12.5 | 50 |
+
+Before this audit every missile flew at a constant 250 m/s (torpedoes 165), turned at 0.7 to 2.65 rad/s (torpedoes 0.28 and 0.32, disruptors 2.6 and 3), kept a seeker cone of 85°, 60° or 120° by family, and lived for at least 6.5 seconds. The class-ten torpedo locked at 1,500 m. Launcher prices were sixteen times an older round price, from 800 to 7,360 credits. Retail asks 500 to 156,620.
+
+The engine reads the cone as an angle from the missile's axis and stores its cosine. A fired projectile starts with its owner's velocity plus the muzzle velocity. The dealer's own statistics give top speed as muzzle speed plus motor acceleration times burn time. The game follows all three. A launch along the hull now also needs the target inside the seeker cone, with the older 60° rail limit kept for the two disruptors. Flight time is long enough for each round to cover about 1.17 times its seeker range from rest.
+
+Three things were left alone. Warhead yields stay on this game's compressed hull curve. The blast radius is recorded on each launcher, and a missile still damages only what it hits. The expansion torpedo sold at Silver Spire is this game's own design and keeps its tuning. The retail class-ten EMP missile has rounds on sale and no launcher in any store, as an earlier section notes. Its record is 1,000 m, 35°, 2.90333 rad/s, 195.6 hull and 7,824 energy. Capital and platform missile turrets were not changed.
+
+[Launcher, munition, motor and explosion records](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/weapon_equip.ini#L225-L296) · [Launcher and round prices](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/weapon_good.ini) · [Field meanings](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/docs/ini/archetypes-weapons.md) · [Launch velocity](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/Common/common_celauncher.cpp#L392-L423) · [Dealer top speed](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/freelancer/Client/dealer_equip_stats.cpp#L296-L318) · [Ammunition limit](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/Common/common_misc.cpp)
+
+## Mine audit
+
+All ten retail mines matched before this audit and are now pinned row by row. Each has a 10-second life, a 4-second owner interlock, a 400 m seeker, 200 m/s² acceleration, 0.4 drag, a 4 m fuse, a 16 m blast, a one-second dropper cycle and a 20 m/s ejection. Top speed is 60 m/s for the five plain mines and 80 m/s for the five homing ones. Hull yields are 326, 498, 808, 1,394 and 3,260, then 408, 632, 1,054, 2,120 and 3,912, with no energy yield. The game multiplies the hull yield by 0.15 and takes half of that from a shield. Dropper prices run from 500 to 144,580 credits and rounds from 25 to 7,229. Blast damage falls off with distance in the game. I could not confirm a falloff rule from the data. The three workshop droppers are this game's own.
+
+[Mine, dropper and explosion records](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/weapon_equip.ini#L1520-L1570) · [Prices](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/weapon_good.ini)
+
+## Countermeasure audit
+
+The three retail flares divert a missile 70, 80 or 90% of the time within 1,000 m, burn for 3 seconds, leave the dispenser at 10 m/s and cycle every 0.25 seconds. Dispensers cost 500, 1,500 and 2,500 credits and rounds 25, 30 and 40. All of that matched. The 0.5 drag was missing and a flare now slows as it drifts. A pilot carries at most 50 rounds of one type, which is the engine's own limit and not a value in the equipment files. The dispenser's 1.88 power draw per launch and the two-second owner interlock are not modelled. NPC ships still carry three launches with a five-second cooldown. Their retail loadouts were not audited.
+
+[Dispensers and flares](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/misc_equip.ini) · [Prices](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/misc_good.ini) · [Field meanings](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/docs/ini/archetypes-weapons.md)
+
+## Repair canister audit
+
+Nanobot and battery limits are equal on every retail hull, and all 31 hulls in the game match, from 10 on the starter to 71. Both canisters cost 200 credits in retail. The game charged 60 and 48 and now charges 200. Neither takes hold space.
+
+Two differences remain open. The retail records give 600 points for a nanobot and 300 for a battery, and the dealer shows that figure as the canister statistic. I take it as the amount restored and did not find the code that applies it. The game restores 65% of the maximum per canister. Shields here are 0.15 of retail, so a battery would give 45 points. Hulls are not on one scale (1,100 becomes 100 and 12,600 becomes 416), so the nanobot needs a decision first. Retail also lists each canister on its own for a destroyed ship, by a toughness level. I could not confirm from the data whose level it is or how the two rolls combine.
+
+| Toughness | Nanobot chance % | Nanobots | Battery chance % | Batteries |
+|-|-|-|-|-|
+| 0–1, 2, 3, 4, 5 | 16, 19, 15, 18, 10 | 1 | 36, 43, 38, 44, 34 | 1 |
+| 6, 7 | 12, 14 | 1 | 27, 31 | 1–2 |
+| 8, 9, 10 | 8, 10, 11 | 2 | 28, 32, 37 | 2 |
+| 11, 12, 13 | 11, 10, 12 | 2–3, 2–4, 2–4 | 36, 34, 40 | 2–3, 2–4, 2–4 |
+| 14, 15, 16 | 11, 13, 12 | 3–5, 3–5, 4–6 | 36, 42, 38 | 3–5, 3–5, 4–6 |
+| 17, 18, 19+ | 11, 12, 12 | 5–7, 6–8, 6–10 | 37, 38, 38 | 5–7, 6–8, 6–10 |
+
+The game makes one roll: 12% for nanobots, 30% for batteries, one to three units. It has no toughness level for most ships, so the table is recorded and not applied.
+
+[Canister records](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/misc_equip.ini) · [Prices](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/misc_good.ini#L1-L10) · [Hull limits](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/shiparch.ini) · [Drop table](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/MISSIONS/lootprops.ini#L1737) · [Dealer statistic for both canisters](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/freelancer/Client/dealer_equip_stats.cpp#L381-L385)
+
+## Shield generator audit
+
+All 80 generators in the game were compared with their retail records: 79 from the three technologies in three casings, plus the Order's class-six unit. Capacity, recharge rate and price matched on every row. Every retail generator rebuilds for 12 seconds, goes offline at 15% of capacity, draws 10 power units a second while rebuilding and nothing while intact. The game matches on all four. The field modifiers match: 0.8, 1 and 1.2 for laser, photon and pulse against graviton, molecular and positron fields, 1.2, 0.8 and 1 for plasma and particle, and 1, 1.2 and 0.8 for tachyon and neutron. The 31 hull packages issue the same generator and reactor capacity as retail. Nothing needed correcting. Retail defines ten classes in every technology, and the game sells only those that a retail store stocks.
+
+[Generators](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/st_equip.ini) · [Prices](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/st_good.ini) · [Field modifiers](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/weaponmoddb.ini) · [Hull packages](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/goods.ini) · [Reactors](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/misc_equip.ini)
+
+## Scanner and tractor audit
+
+Retail has two scanners. Every one of the 31 hull packages fits the first, with a 2,500 m contact range and a 2,000 m cargo scan. The second reaches 5,000 m and is not in any package. The one tractor reaches 1,500 m and extends at 2,000 m/s. The game scans cargo within 700 m of a ship's surface and tractors within 115 m of an object's surface. It shows contacts at any distance unless a cloud limits the sensors. These were not changed. Thirteen checks in three scripts use the 700 m scan distance and thirteen scripts use the pickup distance, and several contested recoveries depend on the short reach.
+
+[Scanners and tractor](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/misc_equip.ini) · [Hull packages](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/goods.ini) · [Field meanings](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/docs/ini/archetypes-and-equipment.md)
+
+## Equipment volume audit
+
+Every piece of retail equipment a pilot can buy or recover has volume 0. The zero-volume records are 269 guns and launchers, 10 droppers and 10 mines, 3 dispensers and 3 flares, 123 generators, 6 thrusters, both canisters, the scanners and the tractor. The 244 guns with volume 50 are station, platform, train, transport and capital-ship turrets. The game's hold counts commodities and mission freight only, so it already agreed. A test now holds it there.
+
+[Weapons](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/weapon_equip.ini) · [Generators and thrusters](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/st_equip.ini) · [Other equipment](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/misc_equip.ini)
