@@ -146,15 +146,15 @@ async function capture(name,url,take){
   if(scenes[name].motion){
    const {frames,hz}=scenes[name].motion,dir=path.join(drafts,name);
    await mkdir(dir);
-   const sweep=new Set();
+   const stages=[new Set(),new Set(),new Set(),new Set()];
    for(let i=0;i<frames;i++){
-    const phase=await evaluate('gameLoop(lastRender+1000/'+hz+');projectorIgnition()?.front??-1');
-    if(phase>0&&phase<Math.PI)sweep.add(Math.floor(phase*10));
+    const phases=await evaluate('gameLoop(lastRender+1000/'+hz+');(()=>{const b=projectorIgnition();return b?[b.front/Math.PI,b.minor,b.labels,b.wires]:[]})()');
+    for(const [index,value] of phases.entries())if(value>0&&value<1)stages[index].add(Math.floor(value*16));
     const {data}=await send('Page.captureScreenshot',{format:'jpeg',quality:93});
     await writeFile(path.join(dir,String(i).padStart(3,'0')+'.jpg'),Buffer.from(data,'base64'));
    }
-   if(sweep.size<10||!await evaluate('!projectorIgnition()&&projectorOnline()&&projectorLayer.isConnected&&!projectorLayer.hidden'))
-    throw Error('The launch capture missed the expanding wave or the focused display');
+   if(stages.some(stage=>stage.size<8)||!await evaluate('!projectorIgnition()&&projectorOnline()&&projectorLayer.isConnected&&!projectorLayer.hidden'))
+    throw Error('The launch capture missed a grid, label or wireframe stage or the settled display');
    if(errors.length)throw Error(errors.join('\n'));
    execFileSync('ffmpeg',['-nostdin','-loglevel','error','-framerate',String(hz),'-i','%03d.jpg','-c:v','libx264','-crf','18','-pix_fmt','yuv420p','-movflags','+faststart','-an',path.join(drafts,previewFilename(name))],{cwd:dir});
    console.log('Recorded '+name+' across '+frames+' live cockpit frames');return;

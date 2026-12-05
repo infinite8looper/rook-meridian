@@ -6069,9 +6069,41 @@ test('the port emitter wakes once on launch, reaches the pilot first and the aft
  assert.ok(run('head<.002&&aft>2.5&&projectorGraticule(true).length>=100'));
  run('simTime+=.95;const early=projectorIgnition();finishApproach();checkProjector()');
  assert.ok(run('early.front>head&&early.front<aft&&flight.projectorLaunchAt===powerAt&&projectorIgnition().front===early.front'));
- run('simTime+=1.7;flight.view="chase";flight.view="cockpit"');
+ assert.ok(run('early.minor===0&&early.labels===0&&early.wires===0'));
+ run('simTime=powerAt+1.9;const grid=projectorIgnition()');
+ assert.ok(run('grid.front===Math.PI&&grid.minor>0&&grid.minor<1&&grid.labels===0&&grid.wires===0'));
+ run('simTime=powerAt+3.1;const textPhase=projectorIgnition()');
+ assert.ok(run('textPhase.minor===1&&textPhase.labels>0&&textPhase.labels<1&&textPhase.wires===0'));
+ run('simTime=powerAt+4.4;const images=projectorIgnition()');
+ assert.ok(run('images.labels===1&&images.wires>0&&images.wires<1'));
+ run('simTime=powerAt+5.21;flight.view="chase";flight.view="cockpit"');
  assert.equal(run('projectorIgnition()'),null);
  run('stationTransition("dock",port,()=>{});');assert.equal(run('flight.projectorLaunchAt'),7);
+});
+test('windshield tags, bearings and sights share projector power while the physical cockpit remains visible',()=>{
+ const run=game();
+ run(`let plates=0,flashes=0,passes=[];
+ resizeOverlay=()=>[1080,676];pilotPlateFrame=()=>({});
+ screenEffects=portalVFX=drawCoreLock=drawSphereLockMist=()=>{};
+ paintPilot=()=>plates++;drawFlightFlash=()=>flashes++;
+ drawFlightSymbology=(w,h,frame,canopy,progress)=>passes.push([canopy,progress]);
+ flight.view='cockpit';flight.projectorLaunchAt=10;simTime=10.7;overlayFlight();
+ simTime=12.2;overlayFlight();`);
+ assert.equal(run('plates'),2);assert.equal(run('passes.length'),0);
+ run('simTime=13;overlayFlight();simTime=14;overlayFlight()');
+ assert.ok(run('passes[0][0]&&passes[0][1]>0&&passes[0][1]<1&&passes[1][1]===1'));
+ run("simTime=20;p.projectorIntegrity=0;overlayFlight();flight.view='chase';overlayFlight()");
+ assert.ok(run('plates===6&&flashes===6&&passes.length===3&&!passes[2][0]&&passes[2][1]===1'));
+});
+test('successive projector fields expose alternating pixel rows in scan order',()=>{
+ const run=game();
+ run(`const rows=progress=>{
+  const visible=Array(8).fill(1),ctx={clearRect(x,y,w,h){visible.fill(0,y,y+h)}};
+  rasterProjectorInk(ctx,6,8,progress);return visible.join('');
+ };`);
+ assert.equal(run('rows(0)'),'00000000');assert.equal(run('rows(.125)'),'10000000');
+ assert.equal(run('rows(.25)'),'10001000');assert.equal(run('rows(.5)'),'11001100');
+ assert.equal(run('rows(.75)'),'11101110');assert.equal(run('rows(1)'),'11111111');
 });
 test('the projector derives its wire sections from each hull’s own vertices',()=>{
  const run=game();run(`const hull=Models.ship(0),sections=hullWireSections(hull);
@@ -10791,6 +10823,29 @@ function nativeWreckChecks(system,count,gunModels){
  return run;
 }
 
+test('forward guns use their ammunition flight time and wreck prototypes keep their individual yields and saved slots',()=>{
+ const run=game();
+ for(const [registry,interval,speed,life] of [
+  ['Justice Mk I',.12,750,.8],['Drake Type A',.25,550,1],['Luger Type B',.33,700,1],
+  ['Luger Type C',.33,700,1],['Adv. Eliminator',.33,700,1],['Masterthief 2',.25,700,1],
+  ['Salamanca 1',.25,600,1],['Wyrm Type 1',.33,700,1],
+ ]){
+  const gun=run('U.guns.find(g=>g.registry==='+JSON.stringify(registry)+')');
+  assert.deepEqual([gun.rate,gun.projectileSpeed,gun.range],[1/interval,speed,speed*life],registry);
+ }
+ const prototypes=run("U.guns.slice(144,159)");
+ assert.equal(prototypes[0].registry,'ARCHANGEL');assert.equal(prototypes[14].registry,'WILDFIRE');
+ for(const gun of prototypes){
+  const rapid=['JADE','PROMETHEUS','SILVER FIRE'].includes(gun.registry);
+  assert.equal(gun.rate,rapid?1/.33:2,gun.registry);
+  assert.equal(gun.projectileSpeed,600.299988);assert.equal(gun.range,600.299988*1.166);
+  assert.equal(gun.shieldDamage,gun.damage/2);assert.equal(gun.price,115660);
+ }
+ assert.equal(prototypes[3].damage,1173.599976*.15);assert.equal(prototypes[11].energy,146.699997*.1);
+ assert.ok(prototypes[2].damage===prototypes[14].damage&&prototypes[2].energy>prototypes[14].energy);
+ assert.equal(run("U.guns[159].registry"),'Nomad Energy Blaster');
+});
+
 test('the two Veil-17 wrecks keep their chart fixes, five freighter turrets, twenty flasks and the blue prototype pair',()=>{
  const run=nativeWreckChecks('Sigma-17',2,4);
  // Retail special_gun08: refire_delay = 0.500000.
@@ -10801,7 +10856,7 @@ test('the two Veil-17 wrecks keep their chart fixes, five freighter turrets, twe
 test('the three Veil-19 wrecks keep their chart fixes from the liner, with Nightbloom, artifacts and three paired racks',()=>{
  const run=nativeWreckChecks('Sigma-19',3,6);assert.ok(run('anchored'));
  // Retail fc_ou_gun01_mark04: refire_delay = 0.330000.
- assert.ok(run("U.guns.find(g=>g.registry==='Wyrm Type 1').rate===3.03"));
+ assert.ok(run("U.guns.find(g=>g.registry==='Wyrm Type 1').rate===1/.33"));
  fixedWreckGates('Sigma-19',3);
 });
 

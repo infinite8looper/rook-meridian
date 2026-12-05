@@ -46,12 +46,11 @@ async function preparePreview(scene){
   if(dockVista?.port.name!==scene.port)throw Error('Did not reach the landing concourse at '+scene.port);
   paint=renderPortVista;
  }else if(scene.kind==='projectorLaunch'){
-  p=newPilot('free');p.system='New York';p.port='Newark Station';p.hearthSurvey=1;
+  p=newPilot('free');p.system='New York';p.port='Pittsburgh';p.hearthSurvey=1;
   spawnLocal();flight.view='cockpit';stationPage('concourse');
-  const launchButton=ui.querySelector('[data-action="launch"]');if(!launchButton)throw Error('No launch control at Waystation Nine');
+  const launchButton=ui.querySelector('[data-action="launch"]');if(!launchButton)throw Error('No launch control at Foundry');
   launchButton.click();
   if(flight.sequence?.kind!=='launch'||flight.projectorLaunchAt==null)throw Error('No launch clearance for the projector capture');
-  for(let i=0;i<6;i++)approachFrame(1/20);
   paint=()=>{renderFlightFrame(0);updateHUD()};
  }else if(scene.kind==='orbitalApproach'){
   p.system='New York';p.port=null;spawnLocal();enterFlight();
