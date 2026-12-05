@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 5 · Canvas silhouettes, the rescue pod and Quill’s dish
+
+The review found three older tasks already repaired in Claude’s geometry. The Veil pump rotor and Bellwether ore skip each returned zero lost first surfaces in 26 views, and the original research-lab normals now agree with the rock facets. The laboratory entrance remains open by design. The next unresolved cases appear in `npm run audit:meshes`. Inspect assembled actors and live mission views before treating an open collar or neck as a hole.
+
+The rescue pod had sightlines through shell gaps into its pressure door. A continuous set of rings joins the panel seams, collar lips and domes. The engineering atlas paints the enamel, and the service hatch now has a pressure wheel. The same 26-angle screen went from 224 missing samples to zero out of 9,150. On Sounder, the thin dish previously vanished from the rear. Six curved two-sided panels now have edges and rear support ribs. Unreviewed failures on the dish are resolved. Six isolated samples around unrelated hull plates remain.
+
+Canvas now uses a cached triangle plane to cull smooth geometry. The authored normal still supplies the lighting and sets the visible side of flat surfaces. The four Slate sleeve variants went from 111 missing samples per mesh to zero. Inspect `mesh-rescue-pod-hatch`, `mesh-rescue-pod-nose`, `slate-custody-transfer` and `sounder-dealer` with `npm run previews -- --only` and in Canvas with `--canvas`. The phone-emulated Canvas run of `slate-deck-playback` completed the 17-second moving shot in 17.57 seconds, with a 33.4 ms median and a 66.6 ms 95th percentile. Real mobile hardware and the art-quality targets are still open.
+
+Latest Pages source for the launch sequence is `57a41dd`, [run 47528376470](https://github.com/infinite8looper/rook-meridian/actions/runs/47528376470). It supersedes the earlier run named below. Only short departures need extra time for ignition. The Hearth escape still crosses its surveyed ring at 3.8 seconds. The nine targeted launch, gun and HUD regression checks passed.
+
 ## December 5 · Ship weapon power
 
 The 31 original hull plants now supply both weapon capacity and recharge. Regional refits inherit the plant in their underlying hull. In `src/retail-shields.js`, the same capacity serves shield rebuilding and gun fire. The 144 normal forward guns, 15 wreck prototypes, two Choir guns and 78 retail turrets pay their original energy units per shot. Shipyard and notebook readings show the plant ratings and the fraction a gun draws on the pilot’s active ship. Existing NPC and pilot energy percentages resume in place. The next balance work is the regular guns’ hull and shield yields, equipment prices and verified fights with the starter loadout.

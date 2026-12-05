@@ -45,6 +45,31 @@ vec4 project(vec3 w){vec3 rel=w-eye;float d=dot(rel,vf);return vec4(dot(rel,vr)/
 const canvasIce=Object.freeze({albedo:Object.freeze([1.078,1.174,1.250]),ambient:Object.freeze([.329,.373,.438])});
 // Scratch storage for the Canvas painter, shared by every mesh and grown to the
 // largest one drawn. xy holds up to five clipped corners for each triangle.
+// Smooth vertex normals describe reflected light. Visibility at a grazing angle
+// depends on the triangle plane, otherwise alternating faces vanish on a limb.
+const canvasFacingCache=new WeakMap();
+function canvasFacingNormals(mesh){
+ if(canvasFacingCache.has(mesh))return canvasFacingCache.get(mesh);
+ const {p,n}=mesh;
+ let faces=null;
+ for(let i=0;i<p.length;i+=9){
+  if(n[i]===n[i+3]&&n[i]===n[i+6]&&n[i+1]===n[i+4]&&n[i+1]===n[i+7]&&n[i+2]===n[i+5]&&n[i+2]===n[i+8])continue;
+  if(!faces){
+   faces=new Float32Array(p.length/3);
+   for(let j=0;j<p.length;j+=9){const k=j/3;faces[k]=n[j];faces[k+1]=n[j+1];faces[k+2]=n[j+2]}
+  }
+  const ax=p[i+3]-p[i],ay=p[i+4]-p[i+1],az=p[i+5]-p[i+2];
+  const bx=p[i+6]-p[i],by=p[i+7]-p[i+1],bz=p[i+8]-p[i+2];
+  const x=ay*bz-az*by,y=az*bx-ax*bz,z=ax*by-ay*bx;
+  if(x===0&&y===0&&z===0)continue;
+  // Some mesh authors specify the visible side with normals of opposite
+  // handedness to the winding. Keep that side when replacing the smooth normal.
+  const alignment=x*(n[i]+n[i+3]+n[i+6])+y*(n[i+1]+n[i+4]+n[i+7])+z*(n[i+2]+n[i+5]+n[i+8]);
+  const sign=alignment<0?-1:1,k=i/3;
+  faces[k]=sign*x;faces[k+1]=sign*y;faces[k+2]=sign*z;
+ }
+ canvasFacingCache.set(mesh,faces);return faces;
+}
 const canvasFaces={xy:new Float64Array(0),first:new Int32Array(0),size:new Uint8Array(0),depth:new Float64Array(0),bits:null,ink:new Int32Array(0),
  textureAt:new Int32Array(0),shade:new Float64Array(0),part:new Uint16Array(0),order:new Int32Array(0),spare:new Int32Array(0),styles:[],bins:new Int32Array(256),
  low:new Uint8Array(new Uint32Array([1]).buffer)[0]===1?0:1};
@@ -861,15 +886,16 @@ class SpaceRenderer{
   // One record per visible triangle goes into shared typed arrays. A hull
   // facing the camera would otherwise allocate five arrays and an object per
   // triangle on every frame.
+  const planes=ring?null:canvasFacingNormals(m),facing=planes||n,faceStride=planes?3:9;
   const faces=canvasFaces,count=p.length/9;
   if(!joined&&faces.depth.length<count)growCanvasFaces(count);
   const {xy,first,size,depth:depths,ink,textureAt,shade,styles,part}=faces;
   const ox=offset[0],oy=offset[1],oz=offset[2],[m00,m01,m02]=matrix[0],[m10,m11,m12]=matrix[1],[m20,m21,m22]=matrix[2];
   const halfW=w*.5,halfH=h*.5,inspection=(o.mode===22||o.mode===23)?.20+.42/(1+fogDistance*fogDistance*.00008):0;
   let total=joined?body.total:0,at=joined?body.at:0,positive=joined?body.positive:true;
-  for(let i=0;i<p.length;i+=9){
+  for(let i=0,j=0;i<p.length;i+=9,j+=faceStride){
+   if(!ring&&facing[j]*(eye[0]-p[i])+facing[j+1]*(eye[1]-p[i+1])+facing[j+2]*(eye[2]-p[i+2])<0)continue;
    const nx=n[i],ny=n[i+1],nz=n[i+2];
-   if(!ring&&nx*(eye[0]-p[i])+ny*(eye[1]-p[i+1])+nz*(eye[2]-p[i+2])<0)continue;
    let x=p[i],y=p[i+1],z=p[i+2];
    const ax=ox+m00*x+m01*y+m02*z,ay=oy+m10*x+m11*y+m12*z,az=oz+m20*x+m21*y+m22*z;
    x=p[i+3];y=p[i+4];z=p[i+5];

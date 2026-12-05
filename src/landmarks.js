@@ -2611,42 +2611,45 @@
   function rescuePod(){
     const m=mesh(),orange='#bc502d',shell=['#c4c3b4','#b9bcad','#ccc9ba','#bfc1b7'];
     const point=(angle,r,z)=>[r*Math.cos(angle),r*Math.sin(angle),z];
-    // The pressure shell and its collars are hollow. End caps inside each band
-    // would cut through neighboring panels when painted in the software renderer.
-    function band(z0,z1,r0,r1,color){
-      for(let i=0;i<36;i++){
-        const a=i*TAU/36,b=(i+1)*TAU/36;
-        quad(m,point(a,r0,z0),point(b,r0,z0),point(b,r1,z1),point(a,r1,z1),color,0,[0,0,(z0+z1)/2]);
-      }
+    // A common set of rings joins the panels, gaskets, collars and domes.
+    // The narrow sectors on each edge carry the exposed longitudinal seams.
+    const angles=[];
+    for(let panel=0;panel<12;panel++){
+      const a=panel*TAU/12,span=TAU/12;
+      for(const offset of [0,.011,span/3,2*span/3,span-.011])angles.push(a+offset);
     }
-    // Recessed seams cross the enamel pressure shell between the rescue stripes.
-    band(-1.5,-.97,.39,.71,'#515b60');
-    for(let row=0;row<3;row++){
-      const z=-.97+row*.56,r=.738-row*.017;
-      band(z,z+.032,r,r-.001,'#566268');
-      for(let col=0;col<12;col++){
-        const a=TAU*col/12,b=a+.025;
-        quad(m,point(a-.018,r,z),point(b,r,z),point(b,r-.017,z+.56),point(a-.018,r-.017,z+.56),steel,0,[0,0,z]);
-      }
-    }
-    const enamelStart=m.p.length;
-    for(let j=0;j<3;j++){
-      const start=-.96+j*.56+.012,end=start+.536,r=z=>.74-(z+.97)*.031;
-      // Terminate the enamel at the physical stripe instead of stacking nearly coplanar faces.
-      const spans=[[-1,-.815],[-.663,.475],[.627,.72]].map(([a,b])=>[Math.max(a,start),Math.min(b,end)]).filter(([a,b])=>a<b);
-      for(let i=0;i<12;i++){
-        const lo=TAU*i/12+.011,hi=lo+TAU/12-.022;
-        for(let k=0;k<3;k++){
-          const a=lo+(hi-lo)*k/3,b=lo+(hi-lo)*(k+1)/3;
-          for(const [z0,z1] of spans)quad(m,point(a,r(z0),z0),point(b,r(z0),z0),point(b,r(z1),z1),point(a,r(z1),z1),shell[(i+2*j)%4],0,[0,0,z0]);
-        }
-      }
-    }
+    const ringAt=(z,r)=>angles.map(a=>point(a,r,z));
+    const enamelUV=(x,y,z,center)=>atlasQuarter(0,center[0]>0?(z+.97)/1.69:(.72-z)/1.69,.5-Math.atan2(y,Math.abs(x))/Math.PI);
     m.surfaceAtlas='art/deck-engineering.webp';
-    mapSurfaceTriangles(m,enamelStart,m.p.length,(x,y,z,center)=>{
-      const side=Math.sign(center[0]),angle=Math.atan2(y,Math.abs(x));
-      return atlasQuarter(0,side>0?(z+.97)/1.69:(.72-z)/1.69,.5-angle/Math.PI);
-    });
+    let previous=ringAt(-1.53,.375);
+    cap(m,previous,charcoal,0,[0,0,0]);
+    function course(z,r,color,panelRow=0){
+      const next=ringAt(z,r);
+      for(let i=0;i<angles.length;i++){
+        const j=(i+1)%angles.length,enamel=!color&&i%5!==0&&i%5!==4,start=m.p.length;
+        const paint=color||(enamel?shell[(Math.floor(i/5)+2*panelRow)%4]:steel);
+        quad(m,previous[i],previous[j],next[j],next[i],paint,0,[0,0,(z+previous[i][2])*.5]);
+        if(enamel)mapSurfaceTriangles(m,start,m.p.length,enamelUV);
+      }
+      previous=next;
+    }
+    // Scarfed transitions keep the orange rescue bands raised above the enamel.
+    const bodyRadius=z=>.74-(z+.97)*.031;
+    course(-1.519,.405,titanium);course(-1.46,.43,titanium);
+    course(-.97,bodyRadius(-.97),dark);course(-.943,bodyRadius(-.943),steel);
+    const middle=[
+      [-.815,null,0],[-.79,titanium],[-.685,orange],[-.663,steel],
+      [-.414,null,0],[-.390,charcoal],[.146,null,1],[.170,charcoal],
+      [.475,null,2],[.50,titanium],[.605,orange],[.627,steel],[.71,null,2]
+    ];
+    for(const [z,color,row] of middle){
+      const lip=z===-.79||z===-.685||z===.50||z===.605;
+      course(z,bodyRadius(z)+(lip?.012:0),color,row);
+    }
+    course(1.06,.57,orange);course(1.28,.42,'#b6b7a8');course(1.41,.28,orange);
+    course(1.419,.25,titanium);course(1.425,.21,'#555e61');
+    course(1.43,.12,charcoal);course(1.44,.11,titanium);
+    cap(m,previous,ice,.24,[0,0,0]);
     // The couplings lead from the service port into an armored pipe chase on the pod belly.
     for(const side of [-1,1]){
       for(let i=0;i<2;i++){
@@ -2655,19 +2658,19 @@
         for(const z of [-.87,-.2,.48])tube(m,[x,y,z],[x,y,z+.033],.029,.029,titanium,8);
       }
     }
-    band(.71,1.06,.687,.57,orange);band(1.06,1.28,.57,.42,'#b6b7a8');band(1.28,1.41,.42,.28,orange);
-    band(1.41,1.43,.25,.21,'#555e61');band(1.431,1.44,.12,.11,ice);cap(m,Array.from({length:24},(_,i)=>point(i*TAU/24,.11,1.44)),ice,.24,[0,0,0]);
-    for(const z of [-.79,.5]){
-      const r=z<0?.747:.715;
-      band(z-.025,z,r-.012,r,titanium);band(z,z+.105,r,r,orange);band(z+.105,z+.127,r,r-.008,steel);
+    // Six nozzle bells flank the service hatch. A pressure wheel sits inside
+    // a machined bronze flange at the center of the door.
+    tube(m,[0,0,-1.529],[0,0,-1.554],.155,.15,'#a38c62',24);
+    tube(m,[0,0,-1.554],[0,0,-1.563],.121,.118,charcoal,24);
+    for(let j=0;j<3;j++){
+      const tip=point(j*TAU/3,.097,-1.572);
+      tube(m,[0,0,-1.572],tip,.012,.012,orange,7);
+      tube(m,tip,point(j*TAU/3+.16,.097,-1.572),.014,.014,titanium,7);
     }
-    // The service end carries recessed nozzles, a beacon mast and a bolted pressure door.
-    band(-1.52,-1.46,.405,.43,titanium);band(-1.535,-1.52,.37,.37,charcoal);cap(m,Array.from({length:36},(_,i)=>point(i*TAU/36,.375,-1.53)),charcoal,0,[0,0,0]);
     for(let i=0;i<6;i++){
       const a=TAU*i/6,collar=point(a,.265,-1.54),mouth=point(a,.265,-1.58);
       tube(m,collar,mouth,.075,.086,steel,12);tube(m,mouth,point(a,.265,-1.586),.056,.056,dark,12);
     }
-    band(-1.56,-1.54,.13,.15,'#a38c62');
     box(m,[0,.697,-.05],[.55,.105,.86],charcoal);
     box(m,[0,.758,-.04],[.48,.046,.73],titanium);
     box(m,[0,.791,-.04],[.394,.028,.58],'#284550',.10);

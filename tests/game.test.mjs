@@ -1486,6 +1486,18 @@ test('Canvas meshes respond continuously to small bank changes and nonuniform sc
  const run=game();run(`let paths=[],current=[];let r=Object.create(SpaceRenderer.prototype);r.cam={eye:[0,0,0],basis:V.basis()};r.lens=[1,1];r.canvas={width:800,height:600};r.ctx={beginPath(){current=[]},moveTo(...p){current.push(p)},lineTo(...p){current.push(p)},closePath(){},fill(){paths.push(current)}};let mesh={p:[-1,-1,0,1,-1,0,0,1,0],n:[0,0,-1,0,0,-1,0,0,-1],c:Array(9).fill(.7),e:[0,0,0]};let object={obj:{m:mesh},pos:[0,0,5],scale:[1,1,1],basis:V.basis(),mode:0};r.drawCanvasMesh(object);let initial=JSON.stringify(paths);paths=[];object.basis=V.basis(0,0,.001);r.drawCanvasMesh(object);let banked=JSON.stringify(paths);paths=[];object.basis=V.basis();object.scale=[2,1,1];r.drawCanvasMesh(object);`);
  assert.notEqual(run('initial'),run('banked'));assert.equal(run('paths[0][0][0]'),240);assert.equal(run('paths[0][1][0]'),560);
 });
+test('Canvas keeps the visible curved plate when its first lighting normal crosses the horizon',()=>{
+ const run=game();
+ run(`const r=Object.create(SpaceRenderer.prototype);let fills=0;
+ r.cam={eye:[0,0,0],basis:V.basis()};r.lens=[1,.625];r.canvas={width:800,height:600};
+ r.ctx={beginPath(){},moveTo(){},lineTo(){},closePath(){},fill(){fills++}};
+ const m={p:[-1,-1,0,0,1,0,1,-1,0],n:[.7,0,.7,0,0,-1,0,0,-1],c:Array(9).fill(.7),e:[0,0,0]};
+ const o={obj:{m},pos:[0,0,5],scale:[1,.8,1.2],basis:V.basis(),mode:0};
+ const planes=canvasFacingNormals(m);r.drawCanvasMesh(o);const visible=fills;
+ o.basis=V.basis(Math.PI);r.drawCanvasMesh(o);const reverse=fills-visible;`);
+ assert.equal(run('visible'),1);assert.equal(run('reverse'),0);
+ assert.ok(run('planes===canvasFacingNormals(m)&&m.n[2]===.7'));
+});
 test('Canvas draws both faces and the bore of the planetary landing ring from either side',()=>{
  const run=game();run(`let paths=[],current=[];let r=Object.create(SpaceRenderer.prototype);r.lens=[1,.625];r.canvas={width:1440,height:900};
  r.ctx={beginPath(){current=[]},moveTo(...p){current.push(p)},lineTo(...p){current.push(p)},closePath(){},fill(){paths.push(current)}};
