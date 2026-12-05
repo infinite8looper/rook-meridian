@@ -468,6 +468,20 @@ test('each berth settles disputes only for the factions its brokers speak for',(
 });
 test('neutral and friendly factions cease aggression but scripted opponents remain hostile',()=>{const run=game();run(`world=[];let e=makeEnemy([0,0,250]);e.faction='Liberty Rogues';e.fire=0;p.rep[e.faction]=0;updateFlight(.02)`);assert.equal(run('isHostile(e)'),false);assert.equal(run('bolts.length'),0);run(`p.rep[e.faction]=60;updateFlight(.02)`);assert.equal(run('isFriendly(e)'),true);assert.equal(run('bolts.length'),0);run(`e.mission=true;e.fire=0;updateFlight(.02)`);assert.equal(run('isHostile(e)'),true);assert.ok(run('bolts.length')>0);});
 test('friendly ships defend against nearby hostiles without awarding player kill credit',()=>{const run=game();run(`world=[];let ally=makeEnemy([0,0,180]),foe=makeEnemy([0,0,300]);ally.faction='Liberty Police, Inc.';foe.faction='Liberty Rogues';p.rep[ally.faction]=60;p.rep[foe.faction]=-60;ally.yaw=0;ally.fire=0;foe.fire=100;let kills=p.kills,credits=p.credits;updateFlight(.02)`);assert.equal(run('npcOpponent(ally)===foe'),true);assert.equal(run('bolts.some(b=>b.source===ally.id&&b.victim===foe.id)'),true);run(`foe.shield=0;hurt(foe,10000,10000,'laser',false)`);assert.equal(run('p.kills===kills&&p.credits===credits'),true);assert.equal(run(`p.rep['Liberty Rogues']`),-60);});
+test('routine civilian flights never fly for an outlaw port, so a new pilot is not fired on beside the launch berth',()=>{
+ const run=game();
+ // The starting system holds an outlaw base; its turn in the rota used to make "Freight convoy Six" a hostile.
+ assert.ok(run("p.system==='New York'&&sys().ports.some(port=>initialHostileFactions.has(port.owner))&&initialHostileFactions.has(sys().ports[2].owner)"));
+ assert.equal(run("world.filter(e=>e.kind==='traffic'&&e.personality==='merchant').length>0"),true);
+ assert.equal(run("world.filter(e=>e.kind==='traffic'&&!e.mission&&(e.personality==='merchant'||e.patrol)&&isHostile(e)).map(e=>e.name+'/'+e.faction).join()"),'');
+ assert.equal(run("civilianOperator(2)===sys().ports[3].owner&&[0,1,3].every(i=>civilianOperator(i)===sys().ports[i].owner)"),true);
+ // Twenty seconds of the ordinary flight loop with no input: nothing has fired on the parked pilot.
+ run("globalThis.before=p.shield+p.hull;globalThis.shots=0;for(let i=0;i<400;i++){updateFlight(.05);shots+=bolts.filter(b=>b.who!=='player'&&b.victim==null&&dist(b.pos,flight.pos)<60).length}");
+ assert.equal(run('before-p.shield-p.hull<=0&&mode'),'flight',run('JSON.stringify([before,p.shield,p.hull,shots])'));
+ // No system with a lawful port fields a routine merchant in an outlaw's colours.
+ assert.equal(run(`systems.flatMap(s=>{p.system=s.name;p.port=null;spawnLocal();const lawful=(s.ports||[]).some(port=>!initialHostileFactions.has(port.owner));
+  return lawful?world.filter(e=>e.kind==='traffic'&&/^(Freight convoy|Civilian flight) /.test(e.name)&&initialHostileFactions.has(e.faction)).map(e=>s.name+':'+e.name+'/'+e.faction):[]}).join()`),'');
+});
 test('hostile patrols attack and neutral ships retaliate only after player damage',()=>{const run=game();run(`world=[];let e=add('traffic','Patrol',[0,0,200],{faction:'Liberty Police, Inc.',r:8,pace:30,yaw:0});p.rep[e.faction]=-60;prepareNpc(e);e.yaw=Math.atan2(flight.pos[0]-e.pos[0],flight.pos[2]-e.pos[2]);e.fire=0;updateFlight(.02)`);assert.equal(run('isHostile(e)'),true);assert.ok(run('bolts.length')>0);run(`p.rep[e.faction]=0;e.aggressed=false;e.retaliating=false;hurt(e,1,1,'laser',false)`);assert.equal(run('isHostile(e)'),false);run(`hurt(e,1,1,'laser')`);assert.equal(run('isHostile(e)'),true);assert.equal(run('p.rep[e.faction]'),-8);});
 test('hostile targeting and missile fallback ignore neutral faction ships',()=>{const run=game();run(`world=[];let neutral=makeEnemy([0,0,100]),hostile=makeEnemy([0,0,400]);neutral.faction='Zoners';hostile.faction='Liberty Rogues';p.rep[hostile.faction]=-60;focusId=neutral.id;let ammo=p.missiles;secondary()`);assert.equal(run('bolts[0].lock===hostile.id'),true);run('findTarget(true)');assert.equal(run('focusId===hostile.id'),true);});
 test('settling an initial hostile faction works before a saved reputation entry exists',()=>{const run=game();run(`p.rep={};p.credits=10000;p.port='Manhattan';mode='station'`);assert.equal(run(`reconcileFaction('Liberty Rogues')`),true);assert.equal(run(`factionStanding('Liberty Rogues')`),0);assert.equal(run('p.credits'),6475);});
@@ -1386,6 +1400,16 @@ test('flight captions last through a long recording and expire after completion 
 test('routine traffic chatter waits for active recorded speech even after a caption expires',()=>{
  const run=game();run(`world=world.filter(e=>e.kind==='traffic');world[0].pos=flight.pos.slice();p.mission=null;radio=null;radioTimer=-1;customsTimer=100;let speaking=true;AudioDeck.isSpeaking=()=>speaking;ambient(.1)`);
  assert.equal(run('radio'),null);run('speaking=false;radioTimer=-1;ambient(.1)');assert.ok(run('radio.line.length')>0);
+});
+test('a hostile armed flight hails in its own faction voice, not with a freighter mayday',()=>{
+ const run=game();run(furnaceAreaSetup+`const area=zone('omega5_hole');flight.pos=stand(area);world=world.filter(e=>!isFlightVessel(e));
+  const state=p.saffronPatrols={system:p.system,next:0,wait:{}};let group=[];for(let i=0;i<30&&!group.length;i++)group=spawnFurnaceWanderers(area,'defend','hessian',state,[]);
+  const lead=group[0];flight.pos=V.add(lead.pos,[0,60,0]);const mayday=Voices.line(sys(),'merchant','hail',-60,0);
+  p.mission=null;radio=null;radioTimer=-1;customsTimer=100;AudioDeck.isSpeaking=()=>false;ambient(.1);`);
+ assert.ok(run("isHostile(lead)&&lead.personality!=='merchant'&&/^Mayday/.test(mayday)"));
+ assert.equal(run("hailVoice(lead)"),'Red Hessians');
+ assert.ok(run("radio&&radio.line.length>0&&radio.line!==mayday&&radio.line===Voices.line(sys(),'Red Hessians','hail',-60,Math.floor(simTime/13))"),run('radio&&radio.line'));
+ assert.equal(run("const hauler=add('traffic','Freight convoy One',[0,0,0],{faction:'Ageira Technologies'});hauler.personality='merchant';hailVoice(hauler)"),'merchant');
 });
 
 
