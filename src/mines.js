@@ -23,7 +23,7 @@ function detonateMine(mine){
   if(distance>=spec.radius)continue;
   const falloff=Math.max(.35,1-distance/spec.radius),damage=spec.damage*falloff,shield=(spec.shieldDamage??spec.damage)*falloff;
   if(target.kind==='player')takeHit(damage,'explosive',shield);
-  else if(target.kind==='escort')damageEscort(target,damage,shield,'explosive');
+  else if(target.kind==='escort')damageEscort(target,damage,shield,'explosive',mine.owner==='player');
   else if(world.includes(target))hurt(target,damage,shield,'explosive',mine.owner!=='npc');
  }
  return true;

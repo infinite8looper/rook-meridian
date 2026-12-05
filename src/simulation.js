@@ -355,7 +355,7 @@ function buildStage(announce=true,freshWorld=false){
  if(st.kind==='dock'){if(st.fieldHandoff&&m.fieldSurvey)buildFieldSurvey(st);e=m.source==='story'?campaignDockTarget(st):world.find(x=>x.name===st.targetName&&['station','planet'].includes(x.kind))}
  if(e){objectiveId=focusId=e.id}
  if(st.homeward&&!m.patrol.wardDiverted)focusId=patrolActor('ward')?.id||objectiveId;
- if(announce){if(!(st.convoyStop&&m.passage?.stationOrders||st.captainMeeting&&m.sunwardFlight?.shortcut)&&!st.evacRoom&&!st.lairRoom&&!st.rescueRoom&&!st.kesselRoom&&!st.archRoom&&!st.yardRoom&&!st.krellRoom&&!st.bellRoom&&!st.bellFlight&&st.kind!=='wagerRace'&&!st.wagerRoom&&!st.expedition&&!st.quillRoom&&!st.wayfarer&&!st.refugeRoom&&!st.escapeFlight&&!st.stationDefense&&!['returnPatrol','cruiserRun'].includes(st.kind)&&!st.custodyCrossing&&st.kind!=='custody'&&st.kind!=='witness')say(st.radio||st.text);notify(st.text,3500)}
+ if(announce){if(st.convoy&&st.kind==='escape'&&m.convoy.hulls.some(h=>h<=0))foundryRadio('shortFlight');else if(!(st.convoyStop&&m.passage?.stationOrders||st.captainMeeting&&m.sunwardFlight?.shortcut)&&!st.evacRoom&&!st.lairRoom&&!st.rescueRoom&&!st.kesselRoom&&!st.archRoom&&!st.yardRoom&&!st.krellRoom&&!st.bellRoom&&!st.bellFlight&&st.kind!=='wagerRace'&&!st.wagerRoom&&!st.expedition&&!st.quillRoom&&!st.wayfarer&&!st.refugeRoom&&!st.escapeFlight&&!st.stationDefense&&!['returnPatrol','cruiserRun'].includes(st.kind)&&!st.custodyCrossing&&st.kind!=='custody'&&st.kind!=='witness')say(st.radio||st.text);notify(st.text,3500)}
 }
 function startMission(source,index,def){const d=source==='story'?allStory()[index]:def,port=world.find(e=>e.name===p.port);
  if(source==='story'&&index===2&&p.copperWork){
@@ -518,7 +518,7 @@ function progressStage(){const m=p.mission,st=step(),d=currentDef();if(!m||!st||
  save();return}
  if(st.kind==='escape'){
   for(const e of world){
-   if(e.freightSlot!==undefined)releasePatrolShip(e,st);
+   if(e.freightSlot!==undefined&&!e.dead)releasePatrolShip(e,st);
    if(e.pursuer!==undefined){e.mission=false;e.fleeing=true;delete e.pursuer}
   }
   delete m.convoy;

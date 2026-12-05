@@ -2216,7 +2216,7 @@ test('formation carries the Alder to the ambush with the same hull and identity'
  let alder=obj();damageEscort(alder,45);flight.pos=V.add(alder.pos,[-60,0,0]);maneuver('formation',alder);
  for(let i=0;i<7200&&step().kind==='escort';i++)updateFlight(1/60)`);
  assert.equal(run('step().kind'),'kill');assert.equal(run('world.includes(alder)'),true);
- assert.ok(run('alder.health>0&&alder.health<=105&&p.mission.convoy.checkpoint[0]===alder.health'));assert.ok(run('dist(alder.pos,obj().pos)')<500);
+ assert.ok(run('alder.health>0&&alder.health<=405&&p.mission.convoy.checkpoint[0]===alder.health'));assert.ok(run('dist(alder.pos,obj().pos)')<500);
 });
 
 test('Foundry requires both batteries, a surviving torpedo run, an impact and fighter clearance',()=>{
@@ -2379,10 +2379,10 @@ test('the relay jams both directions, the pursuit can survive and the whole conv
  assert.ok(run("atEnd<.01&&p.mission.convoy.phase==='arrive'&&step().kind==='escape'"));
  run(`flight.pos=V.add(leader.pos,[0,30,-40]);advanceFoundryConvoy(leader,.1);
  for(let i=0;i<220&&step().kind==='escape';i++)advanceFoundryConvoy(leader,.1)`);
- assert.ok(run("step().landingBrief==='alder'&&cargo.every(s=>s.kind==='traffic'&&s.routeDestination)&&cargo[2].health===118&&wing.slice(1).every(s=>s.fleeing&&!s.dead)"));
+ assert.ok(run("step().landingBrief==='alder'&&cargo.every(s=>s.kind==='traffic'&&s.routeDestination)&&cargo[2].health===418&&wing.slice(1).every(s=>s.fleeing&&!s.dead)"));
 });
 
-test('a convoy save restores coupling, hulls and the pursuit, and a lost freighter retries the escape',()=>{
+test('a convoy save restores the pursuit and surviving transports, and losing the flagship retries the escape',()=>{
  const run=game();
  run(`p=newPilot('classic');spawnLocal();enterFlight();p.mission={source:'story',index:0,step:4,n:0,system:p.system,foundryRevision:2};
  buildStage(false);let lead=obj(),escort=world.find(e=>e.pursuer===2);escort.health=29;escort.pos=V.add(escort.pos,[22,43,51]);
@@ -2393,11 +2393,34 @@ test('a convoy save restores coupling, hulls and the pursuit, and a lost freight
  for(let i=0;i<20;i++){updateFormationLane(.05);advanceFoundryConvoy(lead,.05)}
  saveFoundryFlight();p.loc={pos:flight.pos.slice(),yaw:flight.yaw,pitch:flight.pitch};
  let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');lead=obj();`);
- assert.ok(run('transit?.formation===lead.id&&lead.freighters[1].health===126'));
+ assert.ok(run('transit?.formation===lead.id&&lead.freighters[1].health===426'));
  assert.ok(run('world.filter(e=>e.pursuer!==undefined).length===2&&world.some(e=>e.pursuer===2&&e.health===29&&dist(e.pos,savedEnemy)<.01)'));
  run(`manualFlight();saveFoundryFlight();stored=JSON.stringify(p);startPilot('classic');
  let separate=!transit;damageEscort(obj().freighters[1],1e5)`);
- assert.ok(run("separate&&!transit&&p.mission.convoy.phase==='evade'&&obj().freighters.every(e=>e.health===150)&&world.filter(e=>e.pursuer!==undefined).length===3"));
+ assert.ok(run("separate&&!transit&&p.mission.convoy.hulls[1]===0&&obj().freighters.length===2&&world.filter(e=>e.pursuer!==undefined).length===2"));
+ run(`stored=JSON.stringify(p);startPilot('classic');lead=obj();damageEscort(lead,1e5)`);
+ assert.ok(run("lead.health===lead.maxHealth*.09&&lead.freighters[1].freightSlot===2&&!world.some(e=>e.freightSlot===1)"));
+ run("damageEscort(lead,1e5,0,'laser',true)");
+ assert.ok(run("p.mission.convoy.phase==='evade'&&obj().freighters.every(e=>e.health===450)&&world.filter(e=>e.pursuer!==undefined).length===3"));
+});
+
+test('Foundry migrates the played hull and its checkpoint independently and reports the missing transport at port',()=>{
+ const run=game();
+ run(`p=newPilot('classic');spawnLocal();enterFlight();p.mission={source:'story',index:0,step:4,n:0,system:p.system,foundryRevision:2};
+ buildStage(false);let state=p.mission.convoy;
+ delete state.hullCapacity;state.hulls=[8,15,100];state.checkpoint=[75,35,125];
+ let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');
+ let lead=obj(),rowan=lead.freighters[1],larch=lead.freighters[2];state=p.mission.convoy;`);
+ assert.equal(run('state.hulls.join()'),'24,45,300');
+ assert.equal(run('state.checkpoint.join()'),'225,105,375');
+ run(`const impact=(ship,who,damage)=>applyProjectileImpact({who,damage,ttl:1,vel:[0,0,1]}, {entity:ship,point:ship.pos.slice()});
+ impact(lead,'enemy',500);impact(rowan,'enemy',60);
+ const warnings=foundryHint();state.phase='arrive';flight.pos=lead.pos.slice();advanceFoundryConvoy(lead,.1);`);
+ assert.equal(run('lead.health'),24);
+ assert.ok(run("rowan.dead&&!larch.dead&&warnings.includes('lost')&&p.log.some(s=>s.includes('2 of 3')&&s.includes('Rowan'))"));
+ assert.notEqual(run('radio.line'),run('foundryDialogue.land[1]'));
+ run(`stored=JSON.stringify(p);startPilot('classic');lead=obj();advanceFoundryConvoy(lead,21);`);
+ assert.ok(run("step().landingBrief==='alder'&&world.some(e=>e.name==='USV Larch'&&e.kind==='traffic')&&!world.some(e=>e.name==='USV Rowan')"));
 });
 
 test('Iona answers Rook on the pad and Ward remembers her gift on the next assignment',()=>{

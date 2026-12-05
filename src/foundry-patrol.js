@@ -31,6 +31,7 @@ function wardBriefingBody() {
     : '<div class="actions">' + Object.entries(wardReplies).map(([id, line]) => button(line.label, 'wardreply:' + id)).join('') + '</div>';
   return '<article class="leftcard"><span class="eyebrow">Landing pad · USV Alder</span><h2>Freight money</h2>' +
     '<p>The captain counts the sealed freight cases as they come off the ramp. Ward gives her a receipt. She tears the patrol insignia off the top before she signs.</p>' +
+    (p.mission?.foundryMissing?.length?'<p>Iona hands the rescue dispatcher a slip marked '+p.mission.foundryMissing.map(esc).join(' and ')+'. He reads the coordinates back. She waits until a boat answers before she goes back to the ramp.</p>':'')+
     '<p><b>Captain</b> “We said one trip, Ellis. Next week this is a flour boat again.”</p>' +
     '<p><b>Rook</b> “She knew they’d come. You paid her to draw them out?”</p>' +
     '<p><b>Ward</b> “Someone’s been selling convoy schedules. Only three desks got this one. The Alder gets her hazard pay and you get yours.”</p>' +

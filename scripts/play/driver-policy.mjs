@@ -104,18 +104,29 @@ async function fight(ctx, s, hostiles) {
   if (!onScreen) { const [lx, ly] = focus.local, n = Math.hypot(lx, ly) || 1; x = W / 2 + lx / n * W * .47; y = H / 2 - ly / n * H * .47; }
   await input.move(Math.max(W * .03, Math.min(W * .97, x)), Math.max(H * .03, Math.min(H * .97, y)));
   const keys = [], offCentre = point ? Math.hypot(point.x - .5, point.y - .5) : 1;
-  // Hold fire when a friendly hull is in or near the line of fire.
-  const unit = v => { const n = Math.hypot(...v) || 1; return v.map(a => a / n); }, line = unit(focus.local);
-  const blocked = s.contacts.find(c => !c.hostile && ['traffic', 'escort', 'station'].includes(c.kind) && c.local[2] > 0 && c.d < focus.d + 150 && unit(c.local).reduce((sum, a, i) => sum + a * line[i], 0) > Math.cos(Math.atan2(c.r + 25, c.d) + .05));
-  if (blocked && every(st, 'blockedLog', 8000)) say('holding fire ·', blocked.name, 'is in the line of fire');
+  // Protect ships between the muzzle and the lead pip. Slide to uncover
+  // the target, even when the freighter is taking all of the incoming fire.
+  const aimVector = point?.local || focus.local, length = Math.hypot(...aimVector) || 1;
+  const direction = aimVector.map(v => v / length);
+  const along = c => c.local.reduce((sum, v, i) => sum + v * direction[i], 0);
+  const blocked = s.contacts.find(c => {
+    if (c.hostile || !['traffic', 'escort', 'station'].includes(c.kind)) return false;
+    const depth = along(c);
+    if (depth <= 0 || depth - c.r > length) return false;
+    return Math.hypot(...c.local.map((v, i) => v - direction[i] * depth)) < c.r + 6;
+  });
+  if (blocked) {
+    keys.push(blocked.local[0] > direction[0] * along(blocked) ? 'KeyA' : 'KeyD');
+    if (every(st, 'blockedLog', 8000)) say('sliding to clear', blocked.name, 'before firing');
+  }
   if (onScreen && !blocked && focus.d < Math.min(f.gunRange * .95, 650) && f.energy > 6) keys.push('KeyJ');
-  if (onScreen && offCentre < .3 && focus.d < 900 && focus.d > 120 && every(st, 'lastMissile', 2600)) await input.tap('KeyQ', 'missile at ' + focus.name);
+  if (onScreen && !blocked && offCentre < .3 && focus.d < 900 && focus.d > 120 && every(st, 'lastMissile', 2600)) await input.tap('KeyQ', 'missile at ' + focus.name);
   // Stand off at 250-500 m: close passes swing the target across the glass faster than the guns can follow.
   const wanted = focus.d > f.gunRange * .8 ? 1 : focus.d > 450 ? .6 : focus.d > 260 + focus.r ? .3 : .08;
   if (f.throttle < wanted - .08) keys.push('KeyW'); else if (f.throttle > wanted + .08) keys.push('KeyS');
   if (onScreen && offCentre < .25 && focus.d > f.gunRange * 1.15 && f.thruster > 20) keys.push('Tab');
   if (focus.d < 150 + focus.r) keys.push('KeyX'); // back off a collision course
-  if (f.lastHitAgo < 2.5) keys.push(Math.floor(Date.now() / 1700) % 2 ? 'KeyA' : 'KeyD'); // under fire: slide
+  if (!blocked && f.lastHitAgo < 2.5) keys.push(Math.floor(Date.now() / 1700) % 2 ? 'KeyA' : 'KeyD'); // under fire: slide
   const c = st.combat; c.ticks = (c.ticks || 0) + 1; if (keys.includes('KeyJ')) c.firing = (c.firing || 0) + 1;
   if (every(st, 'combatLog', 10000)) say('fight ·', focus.name, Math.round(focus.d) + ' m', 'hp', Math.round(focus.health ?? -1) + '/' + Math.round(focus.maxHealth ?? -1), '· energy', Math.round(f.energy), '· trigger held', Math.round(100 * (c.firing || 0) / c.ticks) + '% of fight', '· hostiles', hostiles.length, '· on screen', onScreen, 'off-centre', offCentre.toFixed(2));
   await input.hold(keys, f.keys);

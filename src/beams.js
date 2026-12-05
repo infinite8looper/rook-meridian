@@ -142,7 +142,7 @@ function fireBeam(origin,axis,spec,mount,right=flight.direction[0]){let hit=null
  else if(hit?.courierPacket)damageCourierPacket(hit,spec.damage);
  else if(hit?.recoveryCase!==undefined)damageRecoveryCase(hit,spec.damage);
  if(hit?.surveySite||hit?.surveyRecorder)damageSurveyHardware(hit,spec.damage);
- if(hit?.kind==='escort')damageEscort(hit,spec.damage,spec.shieldDamage??spec.damage,spec.kind);
+ if(hit?.kind==='escort')damageEscort(hit,spec.damage,spec.shieldDamage??spec.damage,spec.kind,true);
  if(hit?.burialSerial&&hit.kind==='wreck')openDawnStores(hit,end);
  if(hit?.torpedoSerial)clearDefenseTorpedo(hit);
  if(hit?.bellCharge)detonateBellCharge(hit);

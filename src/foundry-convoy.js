@@ -6,6 +6,10 @@ const foundryDialogue={
   latch:['Iona','Three green, Captain. Rowan, your aft latch is sticking again. I can hear it through the deck.'],
   tow:['Iona','I pulled that switch once before the last boat was in. I can hold it a few more seconds.'],
   land:['Alder','Alder, Rowan, Larch. That’s everyone. We can see the landing lights.'],
+  lostRowan:['Alder','Rowan, come in. Rowan? Iona, write down her last fix.'],
+  lostLarch:['Alder','Lost the light on Larch. Mark the position for the rescue boats.'],
+  shortFlight:['Ward','Second flight coming in behind us. Rook, cover the Alder until she reaches the ring.'],
+  shortArrival:['Alder','Foundry Control, we have your lights. I have a last known position for the rescue boats. Are you ready to copy?'],
   payment:['Ward','You held up your end, Captain. Sending the hazard payment.'],
   terms:['Elias Rook','Hazard payment? Ellis, what exactly did I sign on for?']
 };
@@ -20,6 +24,7 @@ const foundryFreighters = [
   {name:'USV Rowan', model:32, side:-36, aft:71},
   {name:'USV Larch', model:7, side:39, aft:99}
 ];
+const foundryTransportHull=450;
 
 function foundryRings(){
   const route='Fort Bush → Pittsburgh';
@@ -39,11 +44,19 @@ function foundryPose(leader,pos,axis,speed=0){
 function foundryState(stage,first,relay){
   const m=p.mission,state=m.convoy??={};
   if(!state.hulls){
-    state.hulls=[state.hull??150,150,150];
+    const initial=state.hull==null?foundryTransportHull:150;
+    state.hullCapacity=initial;
+    state.hulls=foundryFreighters.map((_,i)=>i===0?state.hull??initial:initial);
     if(stage.kind==='escort'&&state.meters>0){
       const delta=V.sub(relay.pos,first.pos);
       state.pos=V.add(first.pos,V.mul(V.unit(delta),Math.min(state.meters,V.len(delta))));
     }
+  }
+  if(state.hullCapacity!==foundryTransportHull){
+    const factor=foundryTransportHull/(state.hullCapacity||150);
+    state.hulls=state.hulls.map(h=>h*factor);
+    if(state.checkpoint)state.checkpoint=state.checkpoint.map(h=>h*factor);
+    state.hullCapacity=foundryTransportHull;
   }
   if(state.stage!==stage.kind){
     state.stage=stage.kind;
@@ -61,12 +74,13 @@ function buildFoundryConvoy(stage){
   const rings=foundryRings(),first=rings[0],relay=getE(first.mate);
   const state=foundryState(stage,first,relay);
   const freighters=foundryFreighters.map((spec,i)=>{
+    if(state.hulls[i]<=0)return null;
     const existing=world.find(e=>e.freightSlot===i&&!e.dead);
     return existing||add('escort',spec.name,state.pos.slice(),{
-      mission:true,convoy:i===0,freightSlot:i,health:state.hulls[i],maxHealth:150,
+      mission:true,convoy:i===0,freightSlot:i,health:state.hulls[i],maxHealth:foundryTransportHull,
       model:spec.model,r:13,scale:5.2
     });
-  });
+  }).filter(Boolean);
   const leader=freighters[0];
   leader.freighters=freighters;leader.rings=rings;
   const entry=rings[state.leg],axis=V.unit(V.sub(getE(entry.mate).pos,entry.pos));
@@ -114,7 +128,7 @@ function saveFoundryFlight(){
 function resumeFoundryFormation(){
   const leader=world.find(e=>e.convoy&&e.npcLane);
   if(!leader||!p.mission?.convoy?.linked)return;
-  flight.auto=(leader.freighters[p.mission.convoy.slot]||leader).id;flight.autoMode='formation';
+  flight.auto=(leader.freighters.find(ship=>ship.freightSlot===p.mission.convoy.slot)||leader).id;flight.autoMode='formation';
   coupleFreighter(leader,leader.rings[p.mission.convoy.leg]);
 }
 
@@ -140,8 +154,9 @@ function beginFoundryRide(leader,state,entry){
     duration:2+dist(leader.pos,end)/(p.juniperGrid?1800:135),age:0};
   state.ride=leader.npcLane=ride;state.phase='ride';
   coupleFreighter(leader,entry);
-  if(state.leg===0)foundryRadio('roll');
-  else foundryRadio('switch');
+  if(state.leg===0){
+    if(state.hulls.every(h=>h>0))foundryRadio('roll');
+  }else if(state.hulls[2]>0)foundryRadio('switch');
   save();
 }
 
@@ -185,7 +200,7 @@ function advanceFoundryConvoy(leader,dt){
     coupleFreighter(leader,entry);
     const before=ride.age;
     ride.age=Math.min(ride.duration,ride.age+dt);
-    if(state.leg===0&&before<6&&ride.age>=6)
+    if(state.leg===0&&before<6&&ride.age>=6&&state.hulls.every(h=>h>0))
       foundryRadio('latch');
     if(state.leg===1&&before<5&&ride.age>=5)
       foundryRadio('tow');
@@ -205,7 +220,14 @@ function advanceFoundryConvoy(leader,dt){
   }
   if(state.phase==='arrive'&&dist(flight.pos,leader.pos)<480){
     state.phase='report';state.time=0;
-    foundryRadio('land');
+    const lost=foundryFreighters.filter((ship,i)=>state.hulls[i]<=0).map(ship=>ship.name);
+    p.mission.foundryMissing=lost;
+    if(!lost.length)foundryRadio('land');
+    else{
+      const report='Foundry arrival · '+leader.freighters.length+' of '+foundryFreighters.length+' transports arrived. Lost '+lost.join(', ')+'.';
+      foundryRadio('shortArrival');
+      log(report);notify(report);
+    }
     save();
   }else if(state.phase==='report'){
     const before=state.time;state.time+=dt;
@@ -217,7 +239,17 @@ function advanceFoundryConvoy(leader,dt){
 
 function loseFoundryShip(ship){
   const state=p.mission.convoy;
+  if(ship.freightSlot!==0){
+    const leader=world.find(e=>e.convoy&&!e.dead);
+    leader.freighters=leader.freighters.filter(e=>e!==ship);
+    if(transit?.follow===ship.id)releaseDisruptedLane();
+    if(flight.auto===ship.id){flight.auto=leader.id;flight.autoMode='formation';}
+    if(focusId===ship.id)focusId=leader.id;
+    foundryRadio(ship.freightSlot===1?'lostRowan':'lostLarch');
+    notify(ship.name+' lost · escort '+leader.name+' to Foundry');save();return;
+  }
   if(transit?.formation)releaseDisruptedLane();
+  delete p.mission.foundryMissing;
   state.hulls=state.checkpoint.slice();
   delete state.stage;state.pos=state.checkpointPos?.slice();
   const expired=new Set(world.filter(e=>e.mission).map(e=>e.id));
@@ -233,5 +265,5 @@ function foundryHint(){
   const orders={form:'Select a transport and press F4 to join formation',ride:'Hold formation through the lane',
     evade:'Protect the transports en route to the next ring',couple:'Regroup at the ring · F4 joins formation',
     arrive:'Rendezvous with the convoy at Foundry',report:'Monitor the convoy channel'};
-  return (orders[state.phase]||'Protect the transports')+' · hull '+state.hulls.map(h=>Math.ceil(h/150*100)+'%').join(' / ');
+  return (orders[state.phase]||'Protect the transports')+' · hull '+state.hulls.map(h=>h>0?Math.ceil(h/state.hullCapacity*100)+'%':'lost').join(' / ');
 }
