@@ -155,7 +155,16 @@ function pageLibrary(){
   const all=[...document.querySelectorAll(selector)].filter(el=>el.getClientRects().length),el=all[index];
   if(!el)return null;
   let r=el.getBoundingClientRect();
-  if(scroll&&(r.top<0||r.bottom>innerHeight||r.left<0||r.right>innerWidth||(()=>{const v=visibleBox(el,r);return v.bottom-v.top<r.height-1||v.right-v.left<r.width-1})())){el.scrollIntoView({block:'center',inline:'center'});r=el.getBoundingClientRect()}
+  // Scroll only where a finger could: inside a panel that really scrolls. scrollIntoView on
+  // anything else would drag the clipped game stage itself out of place.
+  if(scroll&&visibleBox(el,r).scroll){
+   for(let n=el.parentElement;n&&n!==document.documentElement;n=n.parentElement){
+    const cs=getComputedStyle(n),c=n.getBoundingClientRect();
+    if(/auto|scroll/.test(cs.overflowY)&&n.scrollHeight>n.clientHeight+1)n.scrollTop+=r.top+r.height/2-(c.top+c.height/2);
+    if(/auto|scroll/.test(cs.overflowX)&&n.scrollWidth>n.clientWidth+1)n.scrollLeft+=r.left+r.width/2-(c.left+c.width/2);
+    r=el.getBoundingClientRect();
+   }
+  }
   const x=r.left+r.width/2,y=r.top+r.height/2,hit=document.elementFromPoint(x,y);
   return {x,y,w:round(r.width),h:round(r.height),hit:!!hit&&(hit===el||el.contains(hit)),over:hit?label(hit):null,label:label(el),disabled:!!el.disabled};
  };

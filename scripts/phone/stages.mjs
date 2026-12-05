@@ -12,9 +12,12 @@ const deckArt=`(()=>{const path=cockpitFit(ship()).path;Art.cache(path);return !
 const center=selector=>`(()=>{const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,h:r.height}})()`;
 
 async function openConsole(ctx,page){
+ const settled='flight.view!=="cockpit"||flight.consoleLean>=.98';
  if(!await ctx.ev('!!flight.consolePage'))await ctx.tap('[data-action="console:Helm"]');
- if(page!=='Helm')await ctx.tap(':is(.flight-console,.deck-instruments,#ui) [data-action="console:'+page+'"]');
- await ctx.until('flight.view!=="cockpit"||flight.consoleLean>=.98',5000);
+ // The seat leans toward the glass. A finger aimed at a moving tab would miss it.
+ await ctx.until(settled,6000);await ctx.wait(150);
+ if(page!=='Helm')await ctx.tap('[data-action="console:'+page+'"]');
+ await ctx.until(settled,6000);
  return ctx.ev('flight.consolePage');
 }
 async function closeConsole(ctx){
@@ -99,9 +102,12 @@ const cockpit=families.map(family=>({id:'cockpit-'+family,group:'cockpit',item:3
  for(const tab of ['ship','orders','target','weapons'])if(await ctx.tap('[data-action="deckpage:'+tab+'"]',{optional:true}))await ctx.shot('glass-'+tab);
  for(const dial of ['hull','radar','role']){
   if(!await ctx.tap('.deck-instruments [data-action="deckinstrument:'+dial+'"]',{optional:true}))continue;
-  await ctx.until('flight.consoleLean>=.98',5000);
-  ctx.check('instrument-'+dial,await ctx.ev('flight.consolePage'));
-  await ctx.shot('instrument-'+dial);await closeConsole(ctx);
+  // An instrument opens either a console page on the glass or a full page such as Contacts.
+  await ctx.until('mode!=="flight"||flight.consoleLean>=.98',5000);
+  const opened=await ctx.ev('mode==="flight"?"console "+flight.consolePage:mode+" "+page');
+  ctx.check('instrument-'+dial,opened);await ctx.shot('instrument-'+dial);
+  if(opened.startsWith('console'))await closeConsole(ctx);
+  else{await ctx.tap('[data-action="back"]');await ctx.until('mode==="flight"',5000);await ctx.wait(400)}
  }
  for(const page of ['Helm','Combat','Nav','Ship','Mounts']){ctx.check('console-'+page,await openConsole(ctx,page)===page);await ctx.shot('console-'+page)}
  await ctx.tap('[data-action="console:Ship"]');
@@ -184,7 +190,7 @@ const docking=['waystation-nine-berth','hearth-landing-ring','pale-reach-berth',
 
 const viewerPose=`({heading:counter.heading,tilt:counter.tilt,zoom:counter.zoom})`;
 async function handleModel(ctx){
- const boxAt=await ctx.ev(`(()=>{const el=document.querySelector('#modelbox');if(!el)return null;el.scrollIntoView({block:'center'});const r=el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,h:r.height}})()`);
+ const boxAt=await ctx.ev(`(()=>{const el=document.querySelector('#modelbox');if(!el)return null;const pane=__survey.scroller();if(pane){const q=el.getBoundingClientRect(),c=pane.getBoundingClientRect();pane.scrollTop+=q.top+q.height/2-(c.top+c.height/2)}const r=el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,h:r.height}})()`);
  if(!boxAt){ctx.check('modelViewer',false);return}
  const a=await ctx.ev(viewerPose);
  await ctx.driver.swipe(boxAt.x-boxAt.w*.25,boxAt.y,boxAt.x+boxAt.w*.25,boxAt.y+boxAt.h*.12,350);await ctx.wait(200);

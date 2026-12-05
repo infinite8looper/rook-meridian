@@ -139,7 +139,8 @@ export async function createDriver(options={}){
   },
   async screenshot(file){
    await mkdir(path.dirname(file),{recursive:true});
-   const {data}=await send('Page.captureScreenshot',{format:'png'});
+   // A loaded machine can stall one capture. Try once more before failing the shot.
+   const {data}=await send('Page.captureScreenshot',{format:'png'}).catch(()=>send('Page.captureScreenshot',{format:'png'}));
    await writeFile(file,Buffer.from(data,'base64'));
   },
   viewport:()=>evaluate('({width:innerWidth,height:innerHeight,dpr:devicePixelRatio,orientation:innerWidth>innerHeight?"landscape":"portrait"})'),
