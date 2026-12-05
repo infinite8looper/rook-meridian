@@ -2,6 +2,7 @@
 
 const frontierSurveys={
  'Omega-7':walkerWrecks,
+ 'Omega-11':furnaceWrecks,
  'Tau-37':[
   {name:'Pearl Diver',hull:'Hammerhead',pos:[363,74,-26430],angles:[40,30,20],gun:'DARK BLOSSOM',legacy:'Abandoned fighter',
    field:'Glasswake',center:[713,0,-18863],axes:[20000,10000,10000],fog:1800,reach:1600,empty:.4,pattern:'ice',ore:'Water'},
@@ -61,15 +62,16 @@ function chartedOuterWrecks(){return !!p.outerWreckSurveys?.[p.system]}
 function placeOuterWrecks(restore,arrival){
  const surveys=frontierSurveys[p.system];
  if(!surveys||(p.slot!=='free'&&p.chapter<13))return;
- if(!chartedOuterWrecks()&&(p.system==='Omicron Beta'&&p.mission||p.system==='Omega-7'&&(p.mission||p.port===sys().planet)))return;
+ if(!chartedOuterWrecks()&&(p.system==='Omicron Beta'&&p.mission||['Omega-7','Omega-11'].includes(p.system)&&(p.mission||p.port===sys().planet)))return;
  if(!chartedOuterWrecks()&&restore&&p.loc&&!p.port&&!arrival)return;
  (p.outerWreckSurveys??={})[p.system]=true;
  if(chartedWalker())placeWalkerChart(restore,arrival);
+ if(chartedFurnace())placeFurnaceChart();
  if(p.system==='Omicron Beta')placeFinchChart(restore,arrival);
  for(const [index,site] of surveys.entries()){
   const model=Models.names.indexOf(site.hull);
   const [pitch,yaw,roll]=site.angles.map(n=>n*Math.PI/180);
-  const wreck=addBurialShip(site.name,site.pos.slice(),model,index+1,site.gun||site.turret?.[0]||site.cargo?.[0],{outerWreck:true,walkerWreck:chartedWalker(),scale:site.scale||pilotHullScale,pitch,yaw,roll});
+  const wreck=addBurialShip(site.name,chartedFurnace()?furnacePoint(site.pos):site.pos.slice(),model,index+1,site.gun||site.turret?.[0]||site.cargo?.[0],{outerWreck:true,walkerWreck:chartedWalker(),scale:site.scale||pilotHullScale,pitch,yaw,roll});
   if(site.legacy){
    const oldKey=locationKey({entry:p.system+'/'+site.legacy});
    if(p.localDiscoveries?.[oldKey]){
@@ -86,11 +88,16 @@ function placeOuterWrecks(restore,arrival){
 }
 function outerWreckManifest(wreck,gunLot){
  const site=frontierSurveys[wreck.system||p.system][wreck.burialSerial-1];
- if(wreck.walkerWreck)return walkerSealedLots(site,gunLot);
- if(p.system==='Omicron Beta'){
-  const lots=[gunLot(site.gun,2)];
+ if(wreck.walkerWreck||['Omicron Beta','Omega-11'].includes(wreck.system||p.system)){
+  const lots=[];
+  if(site.gun){
+   const recovered=site.legacy&&p.discovered?.[(wreck.system||p.system)+'/'+site.legacy];
+   lots.push(gunLot(site.gun,recovered?1:2));
+  }
   if(site.turret)lots.push(gunLot(...site.turret));
-  if(site.cargo)lots.push({name:site.cargo[0],count:site.cargo[1],kind:'freight'});
+  if(site.pods){
+   for(const [bay,count] of site.pods.entries())lots.push({name:site.cargo[0],kind:'freight',count,bay});
+  }else if(site.cargo)lots.push({name:site.cargo[0],count:site.cargo[1],kind:'freight'});
   if(site.warheads)lots.push({name:'Null Letter warheads',count:site.warheads,kind:'warheads'});
   return lots;
  }
@@ -104,6 +111,7 @@ function outerWreckManifest(wreck,gunLot){
 }
 function placeOuterWreckFields(){
  if(chartedWalker()){placeWalkerFields();return}
+ if(chartedFurnace()){placeFurnaceFields();return}
  const fields=p.system==='Omicron Beta'?[finchCloud]:frontierSurveys[p.system];
  for(const site of fields){
   const angle=(site.angle||0)*Math.PI/180;
@@ -136,23 +144,26 @@ function updateFinchDrift(dt){
 }
 // Relative positions come from the four retail asteroid cube stencils. A cell
 // keeps its own orientation, wear and cleared stones across approaches.
-const outerRockOffsets=[[.6,.2,-.2],[.2,.8,.3],[.4,-.7,-.2],[-.3,-.3,.8],[-.2,-.1,-.6],[-.7,.4,-.4],[-.6,-.8,.7],[.8,.5,.5]];
+const outerRockOffsets=[[.6,.2,-.2],[.2,.8,.3],[.4,-.7,-.2],[-.3,-.3,.8],[-.2,-.1,-.6],[-.7,.4,-.4],[-.6,-.8,.7],[.8,.5,.5],[.5,-.3,-.8],[-.1,-.3,.8],[.7,.4,-.4],[-.8,-.3,.5]];
 const outerRockSizes={ice:[[1,40],[2,80],[3,40],[5,80]],metal:[[0,10],[1,60],[2,60],[3,30],[4,60],[5,60]],
  amber:[[0,90],[1,60],[2,200],[3,30],[4,60],[6,10]],green:[[0,90],[1,60],[2,200],[3,30],[4,90],[6,30],[7,10]],
+ fragment:[[0,10],[1,60],[2,10],[3,30],[4,90],[5,60]],'south fragment':[[0,10],[1,30],[2,10],[3,30],[4,90],[5,60]],
+ 'furnace lava':[[1,30],[8,10],[9,30],[10,10],[11,30]],
  'dry silver':[[1,60],[2,10],[3,30],[4,90],[5,60]],'dry copper':[[0,60],[1,30],[3,30],[4,90],[5,10]],
  lava:[[0,10],[1,90],[2,30],[3,10],[4,30],[5,60]],ore:[[0,90],[1,60],[2,60],[3,30],[4,90],[5,60]],
  finch:[[0,90],[1,60],[2,200],[3,30],[4,90],[6,10]]};
 function updateOuterWreckFields(){
- const grid=flight.pos.map(n=>Math.floor(n/400)),key=grid.join('/');
+ const grid=flight.pos.map(n=>Math.floor(n/400)),lavaGrid=chartedFurnace()?flight.pos.map(n=>Math.floor(n/300)):null;
+ const key=grid.join('/')+(lavaGrid?' '+lavaGrid.join('/'):'');
  if(flight.outerRockCell===key)return;
  flight.outerRockCell=key;
  const active=new Set(),previous=flight.outerRockCells||new Set();
  const solids=world.filter(e=>isWalkerRig(e)||e.walkerBuilding||e.shelfBattery||e.finchOutcrop||e.walkerOutcrop||['planet','station','gate','hole','wreck','lane'].includes(e.kind));
  for(const zone of hazardZones){
   if(!zone.surveyField||dist(flight.pos,zone.pos)>zone.r+zone.site.reach)continue;
-  const site=zone.site,depth=Math.ceil(site.reach/400);
+  const site=zone.site,size=site.cell||400,origin=size===300?lavaGrid:grid,depth=Math.ceil(site.reach/size);
   for(let dx=-depth;dx<=depth;dx++)for(let dy=-depth;dy<=depth;dy++)for(let dz=-depth;dz<=depth;dz++){
-   const cell=[grid[0]+dx,grid[1]+dy,grid[2]+dz],center=cell.map(n=>(n+.5)*400);
+   const cell=[origin[0]+dx,origin[1]+dy,origin[2]+dz],center=cell.map(n=>(n+.5)*size);
    if(dist(center,flight.pos)>site.reach||!zoneDepth(zone.surveyField,center))continue;
    const id=site.field+'/'+cell.join('/');active.add(id);
    if(previous.has(id))continue;
@@ -160,11 +171,11 @@ function updateOuterWreckFields(){
    if(site.gas){seedWalkerGas(site,id,center,solids);continue}
    const turn=Math.floor(rand()*4)*Math.PI/2,cos=Math.cos(turn),sin=Math.sin(turn);
    for(const [index,diameter] of outerRockSizes[site.pattern]){
-    const [x,y,z]=outerRockOffsets[index],pos=V.add(center,[(cos*x-sin*z)*200,y*200,(sin*x+cos*z)*200]);
+    const [x,y,z]=outerRockOffsets[index],pos=V.add(center,[(cos*x-sin*z)*size/2,y*size/2,(sin*x+cos*z)*size/2]);
     const stone=id+'/'+index,r=diameter/2,model=Math.floor(rand()*24),yaw=rand()*6.28,pitch=rand()*6.28,roll=rand()*6.28;
-    if(site.radius&&insideWalkerClearing(site,pos,r)||p.spireMined?.[stone]||site===finchCloud&&insideFinchClearing(pos,r)||solids.some(e=>dist(e.pos,pos)<e.r+r+65))continue;
+    if(site.cell&&furnaceClearing(site,pos,r)||site.radius&&insideWalkerClearing(site,pos,r)||p.spireMined?.[stone]||site===finchCloud&&insideFinchClearing(pos,r)||solids.some(e=>dist(e.pos,pos)<e.r+r+65))continue;
     add('rock',site.field+(site.pattern==='ice'?' ice crystal':' fragment'),pos,{outerRockCell:id,spireStone:stone,fieldRock:true,
-     r,scale:r,model,yaw,shelfPitch:pitch,roll,spin:0,ore:site===finchCloud||site.radius?0:1,walkerGeology:site.radius?site.pattern:undefined,good:site.ore,ice:site.pattern==='ice',organicStone:!!site.dose});
+     r,scale:r,model,yaw,shelfPitch:pitch,roll,spin:0,ore:site===finchCloud||site.radius||site.cell?0:1,walkerGeology:site.cell?(site.lava?'lava':'ore'):site.radius?site.pattern:undefined,good:site.ore,ice:site.pattern==='ice',organicStone:!!site.dose});
    }
   }
  }

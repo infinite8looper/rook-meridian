@@ -57,10 +57,10 @@ function observeContact(e,source,system=p.system){
  }
  if(e.frontierSlot!=null)return recordObservation('encounterHull','choir-interceptor','Choir interceptor',source,{model:e.model},system);
  if(e.arrayInstallation)return recordObservation('installation',[system,e.name],e.name,source,{arrayInstallation:true,yardBattery:!!e.yardBattery},system);
- if(isWalkerRig(e))return recordObservation('installation',[system,e.name],e.name,source,{walkerRig:e.walkerRig,walkerPlatform:e.walkerPlatform,walkerMineral:e.walkerMineral,cutterSeats:e.cutterSeats},system);
+ if(isWalkerRig(e))return recordObservation('installation',[system,e.name],e.name,source,{walkerRig:e.walkerRig,furnaceMiner:e.furnaceMiner,walkerPlatform:e.walkerPlatform,walkerMineral:e.walkerMineral,cutterSeats:e.cutterSeats},system);
  if(e.walkerBuilding)return recordObservation('installation',[system,e.name],e.name,source,{veilPart:e.veilPart,walkerBuilding:true},system);
  if(e.veilPart&&e.kind!=='wreck')return recordObservation('installation',[system,e.name],e.name,source,{veilPart:e.veilPart},system);
- if(e.shelfBattery)return recordObservation('installation',[system,e.name],e.name,source,{shelfBattery:true},system);
+ if(e.shelfBattery)return recordObservation('installation',[system,e.name],e.name,source,{shelfBattery:true,furnaceWatch:e.furnaceWatch},system);
  if(e.spireBattery)return recordObservation('installation',[system,e.name],e.name,source,{spireBattery:true},system);
  if(e.verdantBattery)return recordObservation('installation',[system,e.name],e.name,source,{verdantBattery:true},system);
  if(e.iceBattery!==undefined)return recordObservation('installation',[system,e.name],e.name,source,{iceBattery:true},system);
@@ -126,11 +126,13 @@ function notebookNote(e){
  if(e.slateLanding)return 'That line of windows above arrivals is the concourse. You can hear the freight trolley pass under your feet while you wait for a bowl.';
  if(e.cedarRetreat&&p.cedarTagChoice)return p.cedarTagPhoto?'Three punch marks on a heating valve, under the enamel. Onda showed me where his father left them. I kept the photograph for Sumi.':'Onda found his father’s mark on the receiving-deck valve. Third pipe past the desk. I promised myself I would remember the way.';
  if(e.cedarRetreat)return 'Onda remembered the old heating pipes. From the pilot seat they look like handrails, right up to the point where a whole fighter fits underneath one.';
+ if(e.furnaceMiner)return 'The black stones go up the inside pipe. Everything red comes out of the filters. There is a length of copper wire tied to the bridge rail, pulled into a loop the size of a finger.';
  if(e.walkerPlatform)return 'Seven lifts around the rim. They have painted the clear standing area on each one a different colour. The windows face the lifts.';
  if(e.walkerRig!=null)return e.cutterSeats?'The '+e.walkerMineral.toLowerCase()+' goes dull just before a cutter bites. The other arm takes the load. I could see a shift change through the bridge windows.':'With the heads folded the arms look almost too long for the hull. The crew crosses between pressure drums on a narrow yellow rail.';
  if(e.walkerBuilding)return e.veilPart==='lab'?'Sample canisters go into the office in pairs. The second carries a blank label until the chemist weighs it.':'The transfer pipes wear a pale collar where the repair crew has scraped off the ore dust.';
  if(e.saffronTerminal)return e.saffronTerminal===1?'I counted eight doors round the hub. The light beside ours went green while the other seven stayed amber. Freight goes through the cranes overhead.':'Two receiving doors, a medium loading arm and a heavy moor. The lights in the assay offices stay on between shifts.';
  if(e.shelfBerth)return 'Someone put kitchens behind the amber windows on either side of the dock. Even from outside I could tell which shifts were home. The gun crews have separate stairs.';
+ if(e.furnaceWatch)return furnaceWatchPosts[e.furnaceWatch-1].note;
  if(e.shelfBattery)return 'A pair of metal collars set into living-looking stone. I watched one barrel turn while its neighbour kept covering the fold.';
  if(e.silverSpire)return 'You can find Yae’s window by following the ore cage to the top of the rails. When the lift stops, the whole station seems to go quiet.';
  if(e.badlandsQuay)return "Two doors cut into the same rock. The red lamps lead under the crane. I saw Strider watching from the machine shop.";
@@ -270,9 +272,9 @@ function notebookModel(e,r){
   return {mesh:e.walkerPlatform?Landmarks.walkerServiceDeck():Landmarks.walkerMiner(e.walkerRig),size,position:[0,0,0],fieldOnly:true,extra:()=>visitWalkerRig(entity,visitor,V.basis(),gameClock)};
  }
  if(e.shelfBattery||e.shelfBerth){
-  const base=!!e.shelfBerth,size=base?.014:.105,entity={...e,kind:base?'station':'traffic',r:base?215:32,scale:1,pos:[0,0,0],yaw:0,pitch:0,roll:0};
+  const base=!!e.shelfBerth,size=e.furnaceWatch?.018:base?.014:.105,entity={...e,kind:base?'station':'traffic',r:base?215:32,scale:1,pos:[0,0,0],yaw:0,pitch:0,roll:0};
   const visitor={mesh:(key,build,pos,scale,axes,...material)=>r.mesh(key,build,V.mul(pos,size),scale*size,axes,...material)};
-  return {mesh:Landmarks.gloamingShell(base),size,position:[0,0,0],fieldOnly:true,extra:()=>{
+  return {mesh:e.furnaceWatch?Landmarks.furnaceWatch(e.furnaceWatch).skin:Landmarks.gloamingShell(base),size,position:[0,0,0],fieldOnly:true,extra:()=>{
    visitShelfWorks(entity,visitor,V.basis(),gameClock);
    if(base){const b=berthFrame(entity);visitor.mesh(b.key,b.mesh,b.mouth,b.scale,b.basis,9);
     shutterLeaves(entity,b,(mesh,pos,axes,n)=>visitor.mesh('shelf-book-shutter',()=>mesh,pos,n,axes,9))}

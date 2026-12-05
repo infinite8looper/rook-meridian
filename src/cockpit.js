@@ -134,11 +134,14 @@ function cockpitConsole(g,hull,fit){
  for(let i=0;i<20;i++){g.fillStyle=i<Math.ceil(clamp(fraction,0,1)*20)?fit.accent:'#294046';g.fillRect(left+i*width/20,85,width/20-1.5,5)}
  const warn=p.shield<=0?'SHIELD OFFLINE':p.hull<maxHull()*.3?'HULL CRITICAL':p.cruiseDisabled>0?'DRIVE DISRUPTED':'SHIELD '+Math.round(p.shield/maxShield()*100)+'%';
  deckText(g,warn,7,114,9,p.shield<=0||p.hull<maxHull()*.3?'#ff9c78':muted);
+ const dose=radiationReading();
+ if(dose.loss||chartedFurnace())deckText(g,'☢ '+radiationReport(dose).toUpperCase(),352,114,10,dose.band?'#ffc183':muted,'right',204);
  g.restore();
 }
 function cockpitLamps(){
- const caution=flight.energy<20||p.shield<.25*maxShield();
- if(!caution)flight.cautionAcknowledged=false;
+ const band=radiationReading().band,lowShield=p.shield<.25*maxShield(),lowPower=flight.energy<20;
+ const caution=!!(band||lowShield||lowPower),prior=flight.acknowledgedWarnings;
+ if(!caution||prior&&(band>prior.band||lowShield&&!prior.lowShield||lowPower&&!prior.lowPower))flight.cautionAcknowledged=false;
  return [currentManeuver()!=='manual',!!(flight.cruise||flight.charge>0),caution,simTime<(flight.signalUntil||0)];
 }
 function setCockpitThrottle(percent){
@@ -153,7 +156,11 @@ function pressCockpitLamp(id){
  if(id==='drive')pilotCommand('cruise');
  if(id==='caution'){
   const caution=cockpitLamps()[2];flight.cautionAcknowledged=caution;
-  deckPage('ship');notify(caution?'Caution acknowledged · '+(p.shield<.25*maxShield()?'Shields low':'Weapon charge low'):'Ship status');
+  const dose=radiationReading(),lowShield=p.shield<.25*maxShield(),lowPower=flight.energy<20;
+  flight.acknowledgedWarnings={band:dose.band,lowShield,lowPower};
+  const reasons=[dose.loss||chartedFurnace()?radiationReport(dose):'',lowShield?'Shields low':'',lowPower?'Weapon charge low':''].filter(Boolean);
+  deckPage('ship');notify((caution?'Caution acknowledged':'Ship status')+(reasons.length?' · '+reasons.join(' / '):''));
+  updateDosimeter();
  }
 }
 function cockpitControls(frame,portrait){
@@ -321,7 +328,7 @@ function drawDeckDisplays(fit,w,h,width,height,left,top,roll){
  for(let i=0;i<deck.lamps.length;i++){
   const lamp=deck.lamps[i],command=i===1?'cruise':active==='manual'?'goto':'manual';
   lamp.disabled=mode!=='flight'||i<2&&!pilotControlState(command,selection,active).available;
-  if(i!==2)lamp.setAttribute('aria-pressed',String(lights[i]));
+  lamp.setAttribute('aria-pressed',String(i===2?!!flight.cautionAcknowledged:lights[i]));
  }
  const roleLabel=deckRoleAction(fit.role)[1];
  if(deck.roleKey.title!==roleLabel){deck.roleKey.title=roleLabel;deck.roleKey.setAttribute('aria-label',roleLabel)}

@@ -1,5 +1,15 @@
 # Work tracker
 
+For the original player requests, concrete implementation approaches and visual or playable acceptance checks, read [Jeremy’s player brief](PLAYER-BRIEF.md).
+
+## Slate receiving deck · visual rework still open
+
+- [ ] Jeremy reviewed the latest custody transfer and said it “still looks (really) bad”. Rework the human models, their textures, the scene objects and the parked ship together. Use the Hovis and cutscene art as the fidelity target. Compare faces, hands and garment construction on the moving people, then inspect the pod, trolley, deck fittings and ship at the same camera distance. Review the entire shot in motion, including the fallback renderer, before calling this done.
+
+- [x] Fit original face and uniform textures to the moving crew, build the perforated trolley and pod service fittings, and fit the Bale’s pressure tanks with service doors and pipework. Capture the wide shot and the medic turning the valve from the real game.
+- [x] Give the software receiving deck a shared depth buffer, perspective-correct material maps and locally lit twill and metal. The wide and inspection views retain the physical wall fittings, wheel and crew in both renderers.
+- [ ] Refine the facial profile, elbow folds, wrist seals and glove silhouette against the cutscene references. Inspect the clinical gesture and the crew walking at normal speed on a phone.
+
 ## The plasma lair and Juniper Beacon
 
 - [x] Fly both atmospheric locks, recover the cell, clock the escape and preserve radio recordings and checkpoints.
@@ -340,7 +350,13 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Fly both guild weigh trains through the silver and copper exchanges with physical freight couplings, six installed turrets, optional fighter escorts and persistent partial loads.
 - [x] Restore both corporate trade paths. Fly six-gun trains and nine-gun armored carriers from each mine to the Stuttgart gate, with physical pressure vaults, corporate escorts and local exports.
 - [x] Give the three freight crews distinct recorded voices and a personal search for Five Bells. Persist their bearings and replies, fly the chart fix and show the correspondence with the wreck in Rook’s notebook.
-- [ ] Restore the remaining 50 patrol cylinders across twelve Saffron routes. Account for different pilot loadouts and faction weights on individual legs, including the Corsair assignment on the first Hessian-labelled loop.
+- [x] Restore all fifty cylinders on twelve Saffron patrol routes and the equal Corsair/Hessian draw on the shared circuit. Fly a company turn and an outlaw reversal, restore formation, scan magazines, and verify hostile and friendly encounters.
+- [x] Restore all ten Rift-11 hulls, four sealed holds, the four fragment shelves, inner diamond belt and six connections. Fly the two loaded salvage runs through radiation, mine loose diamonds and restore both salvage states from a portable pilot.
+- [x] Show radiation in the forward and aft glass, cockpit instruments and external HUD. The caution lamp and touch control acknowledge the warning. Fly through the planetary shadow and measure the hull loss on both sides.
+- [x] Restore the operating company miner, its paired cutters, lava face, ten turrets, recorded crew, assay lead and notebook model.
+- [x] Build the three independently destructible rock platforms at the registered outlaw-base approaches, fit each gun to its local surface and give the watch captain a different hail at each post. Seal the quarters on contact and reopen the shutters after the threat leaves.
+- [x] Restore the thirteen Rift-11 combat routes, 51 patrol cylinders, four extra return traversals, distinct leader and wing fittings, local encounter schedules and formation recovery. Fly a closed loop and an open company patrol in Chrome.
+- [ ] Restore the five outlaw trade routes and the company freight route, including both transport permutations and armed carriers. Restore the remaining area encounters separately.
 - [ ] Complete the remaining native wreck and mining tables. Compare patrol batteries at the remaining frontier crossings.
 - [x] Trade individual missile, mine and countermeasure rounds, keep their bins and resale value across refits and saves, and record cartridge models in the notebook.
 - [x] Retain purchased hardware while enforcing hull equipment class.

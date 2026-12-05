@@ -13,6 +13,20 @@ const V = {
 };
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const rgb=h=>{const n=parseInt(String(h).replace('#',''),16);return [n>>16&255,n>>8&255,n&255].map(x=>x/255)};
+// A material map can cover selected faces of a mesh alongside its normal paint and metal.
+function mapSurfaceTriangles(mesh,start,end,map){
+ mesh.uv??=[];
+ for(let i=start;i<end;i+=9){
+  const center=[0,1,2].map(k=>(mesh.p[i+k]+mesh.p[i+k+3]+mesh.p[i+k+6])/3);
+  const uv=[i,i+3,i+6].map(j=>map(mesh.p[j],mesh.p[j+1],mesh.p[j+2],center));
+  if(uv.every(Boolean))for(let k=0;k<3;k++){
+   const at=(i/3+k)*2;mesh.uv[at]=uv[k][0];mesh.uv[at+1]=uv[k][1];
+  }
+ }
+}
+function atlasQuarter(panel,u,v){
+ return [((panel%2)+clamp(u,.004,.996))*.5,(Math.floor(panel/2)+clamp(v,.004,.996))*.5];
+}
 function sphereMesh(lon=44,lat=26){
  const p=[],n=[],c=[],e=[];
  const vert=(i,j)=>{const a=i/lon*Math.PI*2,b=j/lat*Math.PI-Math.PI/2; return [Math.cos(b)*Math.sin(a),Math.sin(b),Math.cos(a)*Math.cos(b)]};
@@ -79,10 +93,10 @@ class SpaceRenderer{
     return nebulaLight(tint*(.28+1.85*light)+dust*vec3(.48,.44,.37),dir);
   }`;
   this.geo=program(commonGL+`
-  attribute vec3 aP,aN,aC; attribute float aE; uniform mat3 orient; uniform vec3 pos,scale; varying vec3 normal,col,loc,fromEye,localN; varying float em;
+  attribute vec3 aP,aN,aC; attribute float aE; attribute vec2 aUV; varying vec2 surfaceUV; uniform mat3 orient; uniform vec3 pos,scale; varying vec3 normal,col,loc,fromEye,localN; varying float em;
   uniform vec4 fault,grain;uniform float rockVein;
   void main(){
-   vec3 point=aP,n=aN;col=aC;
+   vec3 point=aP,n=aN;col=aC;surfaceUV=aUV;
    if(fault.w>0.){
     float d=dot(point,fault.xyz)-fault.w;
     point=(point-.73*max(0.,d)*fault.xyz)*grain.xyz;
@@ -93,7 +107,7 @@ class SpaceRenderer{
    }
    vec3 w=pos+orient*(point*scale);localN=n;normal=normalize(orient*(n/scale));em=aE;loc=point;fromEye=eye-w;gl_Position=project(w);
   }`,
-  (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief;uniform float hasTex,hasRelief,fogDensity,deckCartZ;uniform vec4 revealPlane;uniform vec3 fogColor,sceneLight;uniform float roomLight;uniform mat3 orient;
+  (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec2 surfaceUV;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief,surfaceAtlas;uniform float atlasReady;uniform float hasTex,hasRelief,fogDensity,deckCartZ;uniform vec4 revealPlane;uniform vec3 fogColor,sceneLight;uniform float roomLight;uniform mat3 orient;
   uniform vec3 eye;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
   ${cloudLight}
   vec4 sphereSample(sampler2D source,vec2 uv){${planetSampling}}
@@ -187,19 +201,29 @@ class SpaceRenderer{
     result=mix(surface,vec3(.70,.49,.37),.63*(1.-exp(-.0015*length(fromEye))));
    }
    else if(mode==2){result=tint;}
-   else if(mode==11){
-    // Diffuse fabric and skin under the receiving deck work lights.
-    float weave=sin(loc.y*420.)*sin((loc.x+loc.z)*350.);
-    float fiber=.018*weave*(1.-smoothstep(4.,13.,length(fromEye)));
-    float key=.55*max(nd,0.),fill=.18*max(dot(nn,normalize(vec3(.62,.34,.55))),0.);
-    float edge=pow(1.-max(0.,dot(nn,view)),3.);
-    result=col*(vec3(.47,.54,.62)+vec3(1.22,1.02,.85)*key+fill+fiber)+vec3(.057,.075,.083)*edge;
+   else if(mode==11||mode==24){
+    // Garment coordinates turn with each limb. Mipmapped twill stays steady under motion.
+    float key=max(dot(nn,normalize(vec3(-.57,.65,-.52))),0.);
+    float fill=max(dot(nn,normalize(vec3(.62,.34,.55))),0.);
+    float rim=pow(1.-max(0.,dot(nn,view)),3.);
+    float fabric=1.;
+    if(mode==11&&em<-.5&&hasTex>0.){
+     vec3 w=abs(normalize(localN));w*=w;w/=max(.001,w.x+w.y+w.z);
+     vec3 uv=loc*2.4;
+     float yarn=dot(w,vec3(texture2D(tex,uv.zy).r,texture2D(tex,uv.xz).r,texture2D(tex,uv.xy).r));
+     fabric=.66+1.02*yarn;
+    }
+    float bounce=.5+.5*nn.y;
+    vec3 garment=(mode==24&&surfaceUV.x>=0.&&hasTex>0.)?texture2D(tex,surfaceUV).rgb:col;
+    result=garment*fabric*(vec3(.30,.36,.41)+vec3(.12,.14,.16)*bounce+vec3(.80,.69,.55)*key+.24*fill);
+    result+=vec3(.12,.15,.17)*rim*(.48+.52*bounce);
    }
    else if(mode==5){
     vec3 grain=detail(loc*.13,normalize(localN));
     float daylight=.56+.35*max(dot(nn,light),0.);
     float workLight=exp(-.017*dot(loc.xz-vec2(-4.,-2.),loc.xz-vec2(-4.,-2.)));
-    result=col*(.88+grain*.25)*daylight*(vec3(.84,.94,1.08)+vec3(.62,.28,.05)*workLight)+col*em;
+    vec3 paint=surfaceUV.x>=0.&&atlasReady>0.?texture2D(surfaceAtlas,surfaceUV).rgb:col;
+    result=paint*(.88+grain*.25)*daylight*(vec3(.84,.94,1.08)+vec3(.62,.28,.05)*workLight)+col*em;
     if(loc.y<.07){
      vec2 hull=(loc.xz-vec2(-6.6,-.1))/vec2(3.1,4.0),cart=(loc.xz-vec2(.0,deckCartZ))/vec2(.95,1.55);
      float shade=.60*exp(-dot(hull,hull))+.54*exp(-dot(cart,cart));
@@ -253,6 +277,7 @@ class SpaceRenderer{
     if(mode==20)albedo=pow(col*(.29+1.75*mat),vec3(2.2));
     if(mode==10)albedo=pow(col*(.33+1.22*mat),vec3(2.2));
     if(mode==14)albedo=pow(col*(.40+1.40*mat),vec3(2.2));
+    if(surfaceUV.x>=0.&&atlasReady>0.)albedo=pow(texture2D(surfaceAtlas,surfaceUV).rgb*(.91+.13*mat),vec3(2.2));
     vec3 refl=reflect(-view,n2);vec2 envUV=vec2(atan(refl.x,refl.z)/6.283185+.5,.5-asin(clamp(refl.y,-1.,1.))/3.14159);vec3 env=pow(texture2D(envTex,envUV).rgb,vec3(2.2));
     if(roomLight!=0.){
      vec2 wallUV=vec2(.5+.495*refl.x*sign(roomLight),.5-.49*refl.y);
@@ -317,7 +342,7 @@ class SpaceRenderer{
    result+=vec3(.30,.67,.94)*(1.-smoothstep(0.,.15,revealDistance));
    if(fogDensity>0.)result=mix(cloudLight(envTex,-view,eye,fogColor),result,exp(-fogDensity*.65*cloudPath(-view,length(fromEye))));gl_FragColor=vec4(result,mode==15?.12+.42*col.r:1.);}`);
   this.sky=program(`attribute vec2 uv;varying vec2 xy;void main(){xy=uv;gl_Position=vec4(uv,1.,1.);}`,
-  commonGL+`varying vec2 xy;uniform sampler2D tex,throughSky,districtMap;uniform vec4 plateRect;uniform float skyExposure,portalRadius,portalZ,districtMix,cityHere,cityThrough,atmospheric,stellarRadius;uniform vec3 stellarAxis,stellarColor,spaceDust;uniform vec3 tint,fogColor;uniform float hasTex,fogDensity;
+  commonGL+`varying vec2 xy;uniform sampler2D tex,throughSky,districtMap;uniform vec4 plateRect;uniform float skyExposure,portalRadius,portalZ,districtMix,cityHere,cityThrough,atmospheric,stellarRadius,giantPhase;uniform vec3 stellarAxis,stellarColor,spaceDust;uniform vec3 tint,fogColor;uniform float hasTex,fogDensity;
   ${cloudLight}
   void main(){vec3 d=normalize(vf+vr*xy.x*lens.x+vu*xy.y*lens.y);vec2 uv=vec2(atan(d.x,d.z)/6.283185+.5,.5-asin(clamp(d.y,-1.,1.))/3.14159);
   if(atmospheric>1.5){vec2 plateUV=plateRect.xy+vec2(xy.x+1.,1.-xy.y)*.5*plateRect.zw;gl_FragColor=vec4(mix(vec3(.16,.23,.28),texture2D(tex,plateUV).rgb,hasTex),1.);return;}
@@ -352,7 +377,15 @@ class SpaceRenderer{
    float limb=sqrt(max(0.,1.-radial*radial));
    float core=(1.-smoothstep(.97,1.025,radial))*(.57+.23*limb+.20*granules);
    float glow=exp(-max(0.,radial-.85)*1.85),mist=1.-exp(-fogDensity*900.);
-   if(stellarColor.g>0.){
+   if(giantPhase>=0.){
+    // Convection turns slowly across the giant. Its orange limb stays distinct from the corona.
+    vec2 st=vec2(atan(surface.x,surface.z)/6.283185+.5+giantPhase,asin(clamp(surface.y,-1.,1.))/3.14159+.5);
+    float cells=texture2D(interstellarMap,st*vec2(5.,3.)).r;
+    float filaments=texture2D(interstellarMap,st*vec2(13.,8.)+cells*.08).r;
+    vec3 disk=mix(vec3(.68,.20,.035),vec3(1.,.67,.25),.32+.35*limb+.22*cells+.10*filaments);
+    sky=mix(sky,disk,1.-smoothstep(.98,1.008,radial));
+    sky+=vec3(.62,.21,.042)*.38*exp(-abs(radial-1.)*2.4);
+   }else if(stellarColor.g>0.){
     vec3 corona=stellarColor*stellarColor;
     sky+=core*mix(stellarColor,vec3(1.),limb*.35)+glow*.30*corona+mist*exp(-radial*.30)*.22*corona;
    }else sky+=core*vec3(.77,.88,1.)+glow*vec3(.10,.19,.39)+mist*exp(-radial*.30)*vec3(.095,.15,.28);
@@ -435,12 +468,12 @@ class SpaceRenderer{
  const img=path.startsWith('art/sky-')?Art.panorama(path):Art.image(path);if(!img)return null;if(!this.gl)return img;const gl=this.gl,t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);const powerOfTwo=(img.width&(img.width-1))===0&&(img.height&(img.height-1))===0;
   const globe=path.includes('planet-')||path.startsWith('art/worlds/');
   if(powerOfTwo&&globe)gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
-  if(powerOfTwo&&path!=='art/transit-filaments.webp'&&(!globe||this.planetGradients)){if(path==='art/nebula-filaments.webp'){gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);}else if(path==='art/sphere-district.webp'||path.startsWith('art/orbital-')){
+  if(powerOfTwo&&path!=='art/transit-filaments.webp'&&(!globe||this.planetGradients)){if(path==='art/nebula-filaments.webp'){gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);}else if(path==='art/sphere-district.webp'||path==='art/deck-twill.webp'||path.startsWith('art/orbital-')){
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.MIRRORED_REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.MIRRORED_REPEAT);
   }gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)}trimOrbitalCache(this.images,path,old=>gl.deleteTexture(old));this.images.set(path,t);return t}
  loc(p,name,attr=false){const key=(p===this.mineShader?'m':p===this.tunnel?'t':p===this.portal?'p':p===this.geo?'g':p===this.sky?'s':p===this.bill?'b':p===this.ray?'r':p===this.jetShader?'j':'f')+name;if(!this.locations.has(key))this.locations.set(key,attr?this.gl.getAttribLocation(p,name):this.gl.getUniformLocation(p,name));return this.locations.get(key)}
  attr(p,name,size,stride,off){const gl=this.gl,i=this.loc(p,name,true);if(i<0)return;gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,size,gl.FLOAT,false,stride,off)}
- use(p){let gl=this.gl;for(let i=0;i<4;i++)gl.disableVertexAttribArray(i);gl.useProgram(p);if(p===this.sky||p===this.geo)bindShelfWeather(this,p);for(let [name,value] of [['eye',this.cam.eye],['vr',this.cam.basis[0]],['vu',this.cam.basis[1]],['vf',this.cam.basis[2]]])gl.uniform3fv(this.loc(p,name),value);gl.uniform2fv(this.loc(p,'lens'),this.lens);gl.uniform3fv(this.loc(p,'sceneLight'),this.stellar?V.unit(V.sub(this.stellar.lightPos||this.stellar.pos,this.cam.eye)):[-.52,.68,-.49]);gl.uniform1f(this.loc(p,'fogDensity'),this.fog?.density||0);gl.uniform1f(this.loc(p,'skyFogPath'),this.fog?.skyFogPath||1200);gl.uniform1f(this.loc(p,'cloudScatter'),this.fog?.cloudScatter?1:0);if(this.fog?.sheet){gl.uniformMatrix3fv(this.loc(p,'sheet'),false,this.fog.sheet);gl.uniform4f(this.loc(p,'sheetEye'),...this.fog.sheetEye,1)}else gl.uniform4f(this.loc(p,'sheetEye'),0,0,0,0);gl.uniform4f(this.loc(p,'clearPocket'),...(this.fog?.voidOffset||[0,0,0]),this.fog?.voidRadius||0);gl.uniform3fv(this.loc(p,'fogColor'),rgb(this.fog?.color||'#243b45'))}
+ use(p){let gl=this.gl;for(let i=0;i<5;i++)gl.disableVertexAttribArray(i);gl.useProgram(p);if(p===this.sky||p===this.geo)bindShelfWeather(this,p);for(let [name,value] of [['eye',this.cam.eye],['vr',this.cam.basis[0]],['vu',this.cam.basis[1]],['vf',this.cam.basis[2]]])gl.uniform3fv(this.loc(p,name),value);gl.uniform2fv(this.loc(p,'lens'),this.lens);gl.uniform3fv(this.loc(p,'sceneLight'),this.stellar?V.unit(V.sub(this.stellar.lightPos||this.stellar.pos,this.cam.eye)):[-.52,.68,-.49]);gl.uniform1f(this.loc(p,'fogDensity'),this.fog?.density||0);gl.uniform1f(this.loc(p,'skyFogPath'),this.fog?.skyFogPath||1200);gl.uniform1f(this.loc(p,'cloudScatter'),this.fog?.cloudScatter?1:0);if(this.fog?.sheet){gl.uniformMatrix3fv(this.loc(p,'sheet'),false,this.fog.sheet);gl.uniform4f(this.loc(p,'sheetEye'),...this.fog.sheetEye,1)}else gl.uniform4f(this.loc(p,'sheetEye'),0,0,0,0);gl.uniform4f(this.loc(p,'clearPocket'),...(this.fog?.voidOffset||[0,0,0]),this.fog?.voidRadius||0);gl.uniform3fv(this.loc(p,'fogColor'),rgb(this.fog?.color||'#243b45'))}
  resize(q=1){const c=this.canvas,w=Math.max(1,Math.round(c.clientWidth*Math.min(devicePixelRatio||1,1.8)*q)),h=Math.max(1,Math.round(c.clientHeight*Math.min(devicePixelRatio||1,1.8)*q));if(c.width!==w||c.height!==h){c.width=w;c.height=h}this.lens=[Math.tan(this.cam.fov/2)*w/h,Math.tan(this.cam.fov/2)]}
  begin(camera,sky,tint,quality=1,portal=null,star=null,skyExposure=1){this.distantMines=[];this.stellar=star;this.cam=camera;this.resize(quality);this.particles=[];this.cards=[];this.fields=[];this.rays=[];this.jets=[];this.ringMeshes=[];let gl=this.gl,tex=this.tex(sky);
   const clearPlate=this.showroom&&sky===null;
@@ -541,7 +574,7 @@ class SpaceRenderer{
     if(point.z>0){
      const x=point.x*w,y=point.y*h,radius=Math.min(w*2,star.radius*h/(2*this.lens[1]*point.z));
      const light=c.createRadialGradient(x,y,0,x,y,radius*4);
-     light.addColorStop(0,star.color?'#f5fff2':'#f4faff');light.addColorStop(.236,star.color||'#e4efff');
+     light.addColorStop(0,star.giant?'#ffbb68':star.color?'#f5fff2':'#f4faff');light.addColorStop(.236,star.color||'#e4efff');
      light.addColorStop(.262,star.color?star.color+'aa':'#aacaf3aa');light.addColorStop(.53,star.color?star.color+'4f':'#7eacf74f');light.addColorStop(1,star.color?star.color+'00':'#619ef000');
      c.fillStyle=light;c.fillRect(x-radius*4,y-radius*4,radius*8,radius*8);
     }
@@ -550,6 +583,7 @@ class SpaceRenderer{
   }
   gl.activeTexture(gl.TEXTURE0);gl.depthMask(true);gl.viewport(0,0,this.canvas.width,this.canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);this.use(this.sky);
   gl.uniform4fv(this.loc(this.sky,'plateRect'),plate||[0,0,1,1]);gl.uniform1f(this.loc(this.sky,'atmospheric'),plate?2:surfaceSky?1:0);gl.uniform1f(this.loc(this.sky,'skyExposure'),skyExposure);
+  gl.uniform1f(this.loc(this.sky,'giantPhase'),star?.giant?(worldClock*.00015)%1:-1);
   gl.uniform3fv(this.loc(this.sky,'stellarColor'),star?.color?rgb(star.color):[0,0,0]);
   gl.uniform3fv(this.loc(this.sky,'stellarAxis'),star?V.unit(V.sub(star.pos,camera.eye)):[0,0,1]);
   gl.uniform1f(this.loc(this.sky,'stellarRadius'),star?.directional?-1:star?star.radius/Math.max(star.radius,dist(star.pos,camera.eye)):0);
@@ -585,7 +619,15 @@ class SpaceRenderer{
   const meshes=individual?(this.individualMeshes??=new WeakMap()):this.cache;let obj=meshes.get(key);
   if(!obj){let m=typeof build==='function'?build():build;if(!m||!m.p?.length)return;let radiusSquared=0;
    for(let i=0;i<m.p.length;i+=3)radiusSquared=Math.max(radiusSquared,m.p[i]**2+m.p[i+1]**2+m.p[i+2]**2);
-   obj={m,count:m.p.length/3,radius:Math.sqrt(radiusSquared)};if(gl){let data=new Float32Array(obj.count*10);for(let i=0;i<obj.count;i++){data.set(m.p.slice(3*i,3*i+3),10*i);data.set(m.n.slice(3*i,3*i+3),10*i+3);data.set(m.c.slice(3*i,3*i+3),10*i+6);data[10*i+9]=m.e[i]||0}obj.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,obj.buf);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW)}meshes.set(key,obj)}
+   obj={m,count:m.p.length/3,radius:Math.sqrt(radiusSquared)};if(gl){
+    const fields=m.uv?12:10,data=new Float32Array(obj.count*fields);
+    for(let i=0;i<obj.count;i++){
+     const at=i*fields;data.set(m.p.slice(3*i,3*i+3),at);data.set(m.n.slice(3*i,3*i+3),at+3);
+     data.set(m.c.slice(3*i,3*i+3),at+6);data[at+9]=m.e[i]||0;
+     if(m.uv){data[at+10]=m.uv[2*i]??-1;data[at+11]=m.uv[2*i+1]??0}
+    }
+    obj.stride=fields*4;obj.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,obj.buf);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
+   }meshes.set(key,obj)}
   if(mode===0&&obj.m.surfaceTexture){mode=7;texture=obj.m.surfaceTexture}
   const rad=obj.radius*Math.max(...scale);
   if(proj.z < -rad|| (proj.z>rad&& (Math.abs(proj.x-.5)> .65+rad/proj.z/this.lens[0]||Math.abs(proj.y-.5)>.65+rad/proj.z/this.lens[1])))return;
@@ -608,7 +650,11 @@ class SpaceRenderer{
    gl.uniform1f(this.loc(p,'rockVein'),mode===10?.09:.065);
    this.rockUniform=true;
   }else if(this.rockUniform){gl.uniform4f(this.loc(p,'fault'),0,0,0,0);this.rockUniform=false}
-  gl.bindBuffer(gl.ARRAY_BUFFER,obj.buf);this.attr(p,'aP',3,40,0);this.attr(p,'aN',3,40,12);this.attr(p,'aC',3,40,24);this.attr(p,'aE',1,40,36);gl.uniformMatrix3fv(this.loc(p,'orient'),false,basis.flat());gl.uniform3fv(this.loc(p,'scale'),scale);gl.uniform3fv(this.loc(p,'pos'),pos);gl.uniform1i(this.loc(p,'mode'),mode);gl.uniform4f(this.loc(p,'revealPlane'),revealAxis?.[0]??0,revealAxis?.[1]??0,revealAxis?.[2]??1,revealZ??-1e10);if(mode===5)gl.uniform1f(this.loc(p,'deckCartZ'),deckCartZ);gl.uniform3fv(this.loc(p,'tint'),rgb(color));const t=this.tex(texture||(mode===0||mode===5||mode===9||mode===17||mode===18||mode===21||mode===22||mode===23?'art/material-hull.webp':mode===3||mode===14||mode===16||mode===19?'art/material-rock.webp':null));gl.bindTexture(gl.TEXTURE_2D,t||this.white);gl.uniform1f(this.loc(p,'hasTex'),t?(mode===1?Art.opacity(texture):1):0);gl.activeTexture(gl.TEXTURE2);
+  gl.bindBuffer(gl.ARRAY_BUFFER,obj.buf);
+  this.attr(p,'aP',3,obj.stride,0);this.attr(p,'aN',3,obj.stride,12);this.attr(p,'aC',3,obj.stride,24);this.attr(p,'aE',1,obj.stride,36);
+  if(obj.m.uv)this.attr(p,'aUV',2,obj.stride,40);
+  else {const uv=this.loc(p,'aUV',true);gl.disableVertexAttribArray(uv);gl.vertexAttrib2f(uv,-1,0)}
+  gl.uniformMatrix3fv(this.loc(p,'orient'),false,basis.flat());gl.uniform3fv(this.loc(p,'scale'),scale);gl.uniform3fv(this.loc(p,'pos'),pos);gl.uniform1i(this.loc(p,'mode'),mode);gl.uniform4f(this.loc(p,'revealPlane'),revealAxis?.[0]??0,revealAxis?.[1]??0,revealAxis?.[2]??1,revealZ??-1e10);if(mode===5)gl.uniform1f(this.loc(p,'deckCartZ'),deckCartZ);gl.uniform3fv(this.loc(p,'tint'),rgb(color));const t=this.tex(texture||(mode===0||mode===5||mode===9||mode===17||mode===18||mode===21||mode===22||mode===23?'art/material-hull.webp':mode===3||mode===14||mode===16||mode===19?'art/material-rock.webp':null));gl.bindTexture(gl.TEXTURE_2D,t||this.white);gl.uniform1f(this.loc(p,'hasTex'),t?(mode===1?Art.opacity(texture):1):0);gl.activeTexture(gl.TEXTURE2);
   if(mode===1){
    const star=this.stellar;
    const offset=star&&!star.directional?V.sub(star.lightPos||star.pos,this.cam.eye):null;
@@ -634,6 +680,11 @@ class SpaceRenderer{
     gl.uniform1f(this.loc(p,'cloudPhase'),(worldClock*orbital[4])%1);
     gl.uniform1f(this.loc(p,'cloudCover'),clouds?orbital[3]*Art.opacity(orbital[2]):0);
    }
+  }
+  if(obj.m.surfaceAtlas){
+   gl.activeTexture(gl.TEXTURE6);const atlas=this.tex(obj.m.surfaceAtlas);
+   gl.bindTexture(gl.TEXTURE_2D,atlas||this.white);gl.uniform1i(this.loc(p,'surfaceAtlas'),6);
+   gl.uniform1f(this.loc(p,'atlasReady'),atlas?1:0);
   }
   gl.activeTexture(gl.TEXTURE0);gl.drawArrays(gl.TRIANGLES,0,obj.count)
  }
@@ -689,8 +740,31 @@ class SpaceRenderer{
  card(path,pos,width,angle=0,flip=1,intensity=1,additive=false){
   const img=Art.image(path);if(!img)return false;const proj=this.project(pos);if(proj.z>0){const o={card:true,img,path,pos,proj,width,angle,flip,intensity,additive};if(this.gl)this.cards.push(o);else this.faces.push(o)}return true
  }
+ canvasMappedMaterial(path){
+  const image=Art.image(path);if(!image)return null;
+  this.mappedMaterials??=new WeakMap();
+  let material=this.mappedMaterials.get(image);if(material)return material;
+  // Small projected triangles use filtered albedo. Larger ones use the actual texture.
+  const tile=orbitalTile(64,64),g=tile.getContext('2d',{willReadFrequently:true});
+  g.drawImage(image,0,0,64,64);
+  material={image,samples:g.getImageData(0,0,64,64).data,pattern:this.ctx.createPattern(image,'no-repeat')};
+  this.mappedMaterials.set(image,material);return material;
+ }
+ paintCanvasMaterial(ctx,material,xy,uv,at,brightness){
+  const {image,pattern}=material;
+  const u0=uv[at]*image.width,v0=uv[at+1]*image.height;
+  const u1=uv[at+2]*image.width-u0,v1=uv[at+3]*image.height-v0;
+  const u2=uv[at+4]*image.width-u0,v2=uv[at+5]*image.height-v0,det=u1*v2-u2*v1;
+  if(Math.abs(det)<.0001)return;
+  const dx1=xy[2]-xy[0],dy1=xy[3]-xy[1],dx2=xy[4]-xy[0],dy2=xy[5]-xy[1];
+  const a=(dx1*v2-dx2*v1)/det,b=(dy1*v2-dy2*v1)/det,c=(dx2*u1-dx1*u2)/det,d=(dy2*u1-dy1*u2)/det;
+  pattern.setTransform({a,b,c,d,e:xy[0]-a*u0-c*v0,f:xy[1]-b*u0-d*v0});
+  ctx.fillStyle=pattern;ctx.fill();
+  if(brightness<.98){ctx.fillStyle='rgba(0,0,0,'+(1-brightness)+')';ctx.fill()}
+ }
  drawCanvasMesh(o){
   const {obj,pos,scale,basis}=o,m=obj.m,ctx=this.ctx,w=this.canvas.width,h=this.canvas.height,near=.21,triangles=[];
+  const atlas=m.surfaceAtlas||o.texture,material=m.uv&&atlas?this.canvasMappedMaterial(atlas):null;
   // Transform directly from mesh space to camera space. Avoid constructing
   // world-space arrays for every vertex and reject back faces before projection.
   const relative=V.sub(pos,this.cam.eye),eye=basis.map((axis,i)=>-V.dot(relative,axis)/scale[i]);
@@ -723,7 +797,7 @@ class SpaceRenderer{
    const shape=matrix.flat().map(v=>v*factor);
    shape.push(extent*offset[0]/depth,extent*offset[1]/depth,...V.unit(eye).map(v=>v*3));
    const beam=basis.map(axis=>V.dot(axis,lamp));
-   const tint=o.mode+'/'+o.color+'/'+(fog?this.fog.color:'');
+   const tint=o.mode+'/'+o.color+'/'+(fog?this.fog.color:'')+'/'+!!material;
    const cached=views.get(obj);
    if(cached&&cached.tint===tint&&Math.abs(cached.visibility-visibility)<.004&&
     beam.every((v,i)=>Math.abs(v-cached.beam[i])<.013)&&shape.every((v,i)=>Math.abs(v-cached.shape[i])<.21)){
@@ -752,33 +826,49 @@ class SpaceRenderer{
    const inspection=(o.mode===22||o.mode===23)?.20+.42/(1+fogDistance*fogDistance*.00008):0;
    const brightness=o.mode===15?1:.38+inspection+.82*Math.max(0,(nx*light[0]+ny*light[1]+nz*light[2])/normalLength)+Math.max(0,m.e[i/3]||0);
    let red=clamp((tint?tint[0]:c[i])*brightness,0,1),green=clamp((tint?tint[1]:c[i+1])*brightness,0,1),blue=clamp((tint?tint[2]:c[i+2])*brightness,0,1);
+   const uvAt=i/3*2,mapped=material&&m.uv[uvAt]>=0&&m.uv[uvAt+2]>=0&&m.uv[uvAt+4]>=0;
+   if(mapped){
+    const u=(m.uv[uvAt]+m.uv[uvAt+2]+m.uv[uvAt+4])/3,v=(m.uv[uvAt+1]+m.uv[uvAt+3]+m.uv[uvAt+5])/3;
+    const index=4*(clamp(Math.floor(64*v),0,63)*64+clamp(Math.floor(64*u),0,63));
+    red=clamp(material.samples[index]*brightness/255,0,1);green=clamp(material.samples[index+1]*brightness/255,0,1);blue=clamp(material.samples[index+2]*brightness/255,0,1);
+   }
    if(fog){red=fog[0]+(red-fog[0])*visibility;green=fog[1]+(green-fog[1])*visibility;blue=fog[2]+(blue-fog[2])*visibility}
    red=Math.round(red*255);green=Math.round(green*255);blue=Math.round(blue*255);
-   triangles.push({depth:depth/polygon.length,xy,color:o.mode===15?'rgba('+red+','+green+','+blue+','+(.12+.42*c[i])+')':'rgb('+red+','+green+','+blue+')'});
+   triangles.push({depth:depth/polygon.length,xy,textureAt:mapped&&!fog&&xy.length===6&&polygon.every(v=>v[2]>near+.01)&&(maxX-minX)*(maxY-minY)>45?uvAt:null,brightness,color:o.mode===15?'rgba('+red+','+green+','+blue+','+(.12+.42*c[i])+')':'rgb('+red+','+green+','+blue+')'});
   }
   triangles.sort((a,b)=>b.depth-a.depth);
   const paint=tile?tile.getContext('2d',{willReadFrequently:true}):ctx;
   if(tile)paint.translate(-left,-top);
-  for(const t of triangles){paint.fillStyle=t.color;paint.beginPath();paint.moveTo(t.xy[0],t.xy[1]);for(let i=2;i<t.xy.length;i+=2)paint.lineTo(t.xy[i],t.xy[i+1]);paint.closePath();paint.fill()}
+  for(const t of triangles){paint.fillStyle=t.color;paint.beginPath();paint.moveTo(t.xy[0],t.xy[1]);for(let i=2;i<t.xy.length;i+=2)paint.lineTo(t.xy[i],t.xy[i+1]);paint.closePath();paint.fill();if(t.textureAt!=null)this.paintCanvasMaterial(paint,material,t.xy,m.uv,t.textureAt,t.brightness)}
   if(tile){
    picture.image=tile.transferToImageBitmap?.()||tile;
    const old=views.get(obj);old?.image.close?.();views.set(obj,picture);
    ctx.drawImage(picture.image,left,top);
   }
  }
- drawCanvasGlows(){
+ drawCanvasGlows(opaqueDepth=null){
   if(!this.particles.length)return;
   const w=this.canvas.width,h=this.canvas.height;
   const g=this.ctx;g.save();g.globalCompositeOperation='screen';
   for(let i=0;i<this.particles.length;i+=7){
    const p=this.project(this.particles.slice(i,i+3));if(p.z<=0)continue;
+   if(opaqueDepth&&p.x>=0&&p.x<1&&p.y>=0&&p.y<1){
+    const at=Math.floor(p.y*opaqueDepth.height)*opaqueDepth.width+Math.floor(p.x*opaqueDepth.width);
+    if(opaqueDepth.depth[at]>1/Math.max(.01,p.z-.025))continue;
+   }
    const size=clamp(this.particles[i+6]*h/(2*p.z),1.5,160),x=p.x*w-size/2,y=p.y*h-size/2;
    if(x+size<=0||x>=w||y+size<=0||y>=h)continue;
    g.drawImage(Art.glow(this.particles.slice(i+3,i+6)),x,y,size,size);
   }
   g.restore();
  }
- finish(){const gl=this.gl;
+ finish(opaqueDeck=false){const gl=this.gl;
+ if(!gl&&opaqueDeck){
+  const ratio=Math.min(1,960/this.canvas.width,720/this.canvas.height);
+  const w=Math.max(1,Math.round(this.canvas.width*ratio)),h=Math.max(1,Math.round(this.canvas.height*ratio));
+  if(!this.deckRaster||this.deckRaster.width!==w||this.deckRaster.height!==h)this.deckRaster=new DeckRaster(w,h);
+  this.deckRaster.draw(this);this.drawCanvasGlows(this.deckRaster);this.drawBeams();return;
+ }
  if(!gl){const ctx=this.ctx,w=this.canvas.width,h=this.canvas.height;this.faces.sort((a,b)=>b.proj.z-a.proj.z);for(let o of this.faces){if(o.jet){drawCanvasDriveJet(this,o.jet);continue}if(o.field){drawCanvasField(this,o.field);continue}if(o.proj.z<.2&&o.card)continue;const x=o.proj.x*w,y=o.proj.y*h,f=h/(2*this.lens[1]*o.proj.z);
   if(o.card){const dw=o.width*f,dh=dw*o.img.height/o.img.width;if(dw<.5||x+dw<0||x-dw>w||y+dh<0||y-dh>h)continue;ctx.save();ctx.translate(x,y);ctx.rotate(-o.angle);if(o.additive)ctx.globalCompositeOperation='screen';ctx.globalAlpha=clamp(o.intensity,0,1);ctx.scale(o.flip,1);ctx.drawImage(o.img,-dw/2,-dh/2,dw,dh);ctx.restore();continue}
   const r=Math.max(.55,o.scale[0]*f);if(o.mode===1){if(o.proj.z>.2){const name=o.texture.split('/').pop().replace('planet-','disc-'),path='art/'+name,im=worldMaps.has(o.texture)||o.texture==='art/planet-greyhaven.webp'?null:Art.image(path),opacity=im?Art.opacity(path):0;if(opacity<1){let g=ctx.createRadialGradient(x-r*.45,y-r*.45,r*.1,x,y,r);g.addColorStop(0,o.color);g.addColorStop(1,'#0e1e2b');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill()}if(im&&opacity>0){ctx.save();ctx.globalAlpha=opacity;ctx.drawImage(im,x-r,y-r,2*r,2*r);ctx.restore()}}drawCanvasPlanetSurface(this,o);if(this.fog?.density&&o.proj.z>.2){ctx.save();ctx.fillStyle=this.fog.color;ctx.globalAlpha=1-Math.exp(-this.fog.density*.65*Math.max(0,dist(o.pos,this.cam.eye)-o.scale[0]));ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill();ctx.restore()}continue}

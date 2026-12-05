@@ -29,6 +29,7 @@ function updatePortDeparture(dt){
  for(const npc of world){
   if(npc.dead||npc.mineWatchSlot!=null)continue;
   if(npc.spireFreighter){unloadSpireFreighter(npc,dt);continue}
+  if(npc.saffronPatrol){flySaffronPatrol(npc,dt);continue}
   if(npc.claimTrain||npc.claimEscort){advanceParkedClaim(npc,dt);continue}
   if(npc.paleRepairRole&&!npc.retaliating){moveRepairTraffic(npc,dt);continue}
   if(npc.bellDeparture&&advanceBellDeparture(npc,dt))continue;

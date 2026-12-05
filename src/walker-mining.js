@@ -133,9 +133,11 @@ function walkerArms(e,t,basis){
   return {root:mountToWorld(root,e.pos,basis,1),joint:mountToWorld(joint,e.pos,basis,1),tip:mountToWorld(tip,e.pos,basis,1),beat,side};
  });
 }
-function visitWalkerRig(e,r,basis,t=p.walkerGasTime||0){
+function miningClock(e){return (e.furnaceMiner?p.furnaceShiftTime:p.walkerGasTime)||0}
+function visitWalkerRig(e,r,basis,t=miningClock(e)){
  if(e.walkerPlatform){r.mesh('walker service deck',Landmarks.walkerServiceDeck,e.pos,1,basis,23);drawDefenseBattery(e,r,t);return}
  r.mesh('walker excavator '+e.walkerRig,()=>Landmarks.walkerMiner(e.walkerRig),e.pos,1,basis,23);
+ if(e.furnaceMiner)r.mesh('furnace assay hoppers',Landmarks.assayHoppers,e.pos,1,basis,23);
  if(guildMoor(e))visitWalkerJaws(e,r,basis);
  for(const arm of walkerArms(e,t,basis)){
   const a=lookAt(arm.root,arm.joint).basis,b=lookAt(arm.joint,arm.tip).basis;
@@ -143,6 +145,19 @@ function visitWalkerRig(e,r,basis,t=p.walkerGasTime||0){
   r.mesh('miner link lower',()=>Landmarks.miningLink(minerForearm),arm.joint,1,b,23);
   const spin=V.basis(0,0,e.cutterSeats?(t*2.6+e.walkerRig)*arm.side:0).map(axis=>worldWeaponAxis(axis,b));
   r.mesh('miner cutter head',Landmarks.miningCutter,arm.tip,1,spin,23);
+  if(e.furnaceMiner&&r.glow){
+   const hopper=mountToWorld([arm.side*15,-6,-36],e.pos,basis,1);
+   // Stagger the fines so the two intake streams follow their own cutter's stroke.
+   for(let j=0;j<8;j++){
+    const travel=(t*.85+j/8+arm.beat*.17)%1;
+    const bite=.5-.5*Math.cos((arm.beat-travel*.19)*Math.PI*2);
+    if(bite<.48)continue;
+    const grain=V.mix(arm.tip,hopper,travel);
+    const arc=Math.sin(travel*Math.PI);
+    const pos=V.add(grain,V.add(V.mul(basis[1],arc*(2+j%3)),V.mul(basis[0],arc*Math.sin(j*2)*1.4)));
+    r.glow(pos,j%3?'#905847':'#b8a180',(.23+.25*arc)*bite);
+   }
+  }
   if(r.glow&&e.cutterSeats&&arm.beat>.34&&arm.beat<.67){
    const sparks=.4+.6*Math.sin(arm.beat*120)**2;
    r.glow(arm.tip,'#ffc779',2.7*sparks);
@@ -170,9 +185,10 @@ function walkerClearBore(e,i,axis){
  const hull=e.walkerPlatform?Landmarks.walkerServiceDeck():Landmarks.walkerMiner(e.walkerRig);
  if(orientedMeshContact(hull,e.pos,basis,1,origin,axis,e.r*2))return false;
  if(e.walkerPlatform)return true;
+ if(e.furnaceMiner&&orientedMeshContact(Landmarks.assayHoppers(),e.pos,basis,1,origin,axis,e.r*2))return false;
  const face=getE(e.walkerFaceId);
  if(face&&orientedMeshContact(asteroidMesh(face),face.pos,asteroidBasis(face),face.scale,origin,axis,400))return false;
- for(const arm of walkerArms(e,p.walkerGasTime||0,basis)){
+ for(const arm of walkerArms(e,miningClock(e),basis)){
   if(orientedMeshContact(Landmarks.miningLink(minerShoulder),arm.root,lookAt(arm.root,arm.joint).basis,1,origin,axis,240)||
     orientedMeshContact(Landmarks.miningLink(minerForearm),arm.joint,lookAt(arm.joint,arm.tip).basis,1,origin,axis,240))return false;
  }
@@ -197,12 +213,20 @@ const walkerShiftRadio=[
   lead:'I used to load engine parts on the Aster Chain. Four blue pods. Even if the train is cold, each pod has its own release.',
   warning:'Cut your fire. My crew is outside the pressure doors.',hostile:'Those sights are on you. Turn away from the works.'}
 ];
-function walkerShift(e){return walkerShiftRadio[e.walkerPlatform||e.walkerRig>=6?2:e.walkerRig>=4?1:0]}
+const furnaceShiftRadio={
+ speaker:'Luz Arroyo',
+ diamond:'See the red dust coming off the port head? We keep the little black stones. My mother wore one on a bit of copper wire.',
+ lead:'I signed the slip for the One Carat. One stone in a box built for twenty. Look east of here, just above the plane.',
+ warning:'Ease off that trigger. My sister is changing the filters under the bridge.',
+ hostile:'You put a round through the dust line. Stay clear while I get her inside.'
+};
+function walkerShift(e){if(e.furnaceMiner)return furnaceShiftRadio;return walkerShiftRadio[e.walkerPlatform||e.walkerRig>=6?2:e.walkerRig>=4?1:0]}
 function angerWalkerRig(e){
  if(!e.retaliating){e.retaliating=true;(p.walkerAggression??={})[e.name]=true;const crew=walkerShift(e);say(crew.warning,crew.speaker,1)}
 }
 function walkerWorkOrder(e){
  if(e.walkerPlatform)return 'Pressure tests and boom servicing';
+ if(e.furnaceMiner)return 'Diamond assay · paired lava cutters and dust separators';
  return e.cutterSeats?e.walkerMineral+' extraction · two rotary cutters':'Moored for '+e.walkerMineral.toLowerCase()+' assay and cutter service';
 }
 function hailWalkerRig(e){
@@ -212,8 +236,9 @@ function hailWalkerRig(e){
  const history=p.walkerHails??={},visits=history[e.name]||0;
  const key=visits%2?'lead':e.walkerPlatform?'platform':e.cutterSeats?e.walkerMineral.toLowerCase():'tender';
  say(crew[key],crew.speaker,1);
- if(key==='lead'&&!p.walkerLeads?.[crew.speaker]){
-  (p.walkerLeads??={})[crew.speaker]=true;log(crew.speaker+' aboard '+e.name+' · '+crew.lead);
+ const lead=e.furnaceMiner?e.name:crew.speaker;
+ if(key==='lead'&&!p.walkerLeads?.[lead]){
+  (p.walkerLeads??={})[lead]=true;log(crew.speaker+' aboard '+e.name+' · '+crew.lead);
  }
  history[e.name]=visits+1;save();return true;
 }
@@ -230,10 +255,9 @@ function scanWalkerRig(e){
 
 function updateWalkerCutters(dt){
  if(dt<=0)return;
- const time=p.walkerGasTime;
  for(const e of world){
   if(!e.cutterSeats||dist(e.pos,flight.pos)>430)continue;
-  for(const arm of walkerArms(e,time,V.basis(e.yaw,e.pitch,e.roll))){
+  for(const arm of walkerArms(e,miningClock(e),V.basis(e.yaw,e.pitch,e.roll))){
    // Sound the feed as the teeth take load. Entering range midway through a cut stays quiet.
    if(arm.beat>=.41&&arm.beat<.41+Math.min(.1,dt*.16))soundAt('cutter',arm.tip,{kind:e.walkerMineral});
   }

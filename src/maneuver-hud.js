@@ -34,7 +34,7 @@ function pilotControlState(id,selection,active){
   if(available&&id==='dock'&&outerLockTarget(selection))available=p.mission?.expeditionState?.phase==='cross';
   else if(available&&id==='dock')available=!selection.gasGiant&&!selection.uninhabited&&(guildMoor(selection)?dockingAllowed(selection):['station','planet','lane','gate','hole'].includes(selection.kind));
   if(available&&id==='wing'&&p.mission?.outlaw?.raid&&p.mission.outlaw.open&&selection?.outlawRole==='kade')return {selected:false,available:false};
-  if(available&&id==='wing')available=!isWalkerRig(selection)&&['traffic','escort','racer'].includes(selection.kind)&&!isHostile(selection);
+  if(available&&id==='wing')available=!isWalkerRig(selection)&&!selection.shelfBattery&&['traffic','escort','racer'].includes(selection.kind)&&!isHostile(selection);
  }
  return {selected,available};
 }

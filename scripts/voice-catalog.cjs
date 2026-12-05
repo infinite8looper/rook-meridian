@@ -12,6 +12,17 @@ const miningCrews=vm.runInNewContext(fs.readFileSync('src/walker-mining.js','utf
 for(const {speaker,...calls} of miningCrews)for(const line of Object.values(calls)){
  add(line,speaker);lines.find(entry=>entry.key===VoiceBank.key(line,speaker)).scene='saffron-shift';
 }
+const furnaceCrew=vm.runInNewContext(fs.readFileSync('src/walker-mining.js','utf8')+'\nfurnaceShiftRadio');
+for(const [key,line] of Object.entries(furnaceCrew))if(key!=='speaker'){
+ add(line,furnaceCrew.speaker);lines.find(entry=>entry.key===VoiceBank.key(line,furnaceCrew.speaker)).scene='furnace-shift';
+}
+for(const line of ['Radiation detected.','High radiation. Find cover.','Stellar heat. Turn back.']){
+ add(line,'Ship computer');lines.find(entry=>entry.key===VoiceBank.key(line,'Ship computer')).scene='dosimeter';
+}
+const furnaceWatch=vm.runInNewContext(fs.readFileSync('src/gloaming-station.js','utf8')+'\n({speaker:furnaceWatchCaptain,lines:[...furnaceWatchPosts.map(e=>e.call),furnaceWatchHostile]})');
+for(const line of furnaceWatch.lines){
+ add(line,furnaceWatch.speaker);lines.find(entry=>entry.key===VoiceBank.key(line,furnaceWatch.speaker)).scene='furnace-watch';
+}
 const freightCrews=vm.runInNewContext(fs.readFileSync('src/freight-radio.js','utf8')+'\nObject.values(freightCrews)');
 for(const {speaker,...calls} of freightCrews)for(const line of Object.values(calls)){
  add(line,speaker);lines.find(entry=>entry.key===VoiceBank.key(line,speaker)).scene='five-bells-cross-fix';

@@ -3,6 +3,16 @@
 The measurements below belong to the test runs described. Their illustrations show the corresponding gameplay in the current Pages build.
 
 
+### Rift-11 prospecting, December 4
+
+The gate and station pilots used the ship’s normal Go To course to a player chart marker on the far side of the red giant. WebGL reached Glass Dividend with 109.5 of 345 hull points left. Canvas reached One Carat with 43.7 points left. Both fired on the physical wreck and restored their saves before collecting the cargo. One Carat had a foreground rock 53.6 m along the line of fire, with the company ship at 175.8 m. The first shot struck the rock. Each pilot also fractured a live diamond-bearing nodule, restored the uncollected crystal and confirmed one addition to the hold after a second reload. The two live captures show the hunter’s cockpit approach and the company hull inside the notebook.
+
+### Slate prisoner transfer, December 4
+
+Chrome took fresh wide and inspection captures in both WebGL and forced Canvas from game bundle `88a49609c4792dcc`. Each renderer also drew 23 samples along the 17-second shot, from the initial view of the parked ship to the medic releasing the valve. The images changed through the movement and the WebGL error flag stayed clear. This samples poses and visibility. Playback speed on a phone still needs measurement. The software close-up shows an interior depth-order problem at the hangar wall and arm. The physical regression test independently measures the articulated palm against the rotating wheel and checks the needle angle when the cinematic time is restored.
+
+The next Canvas build replaced mesh sorting in this room with a shared depth buffer, perspective-correct textures, minification levels and smooth per-vertex lighting. In a fresh capture from bundle `af13729e7147ae1b`, the bulkhead fixtures, bolts and pressure-panel seams appear in both renderers. The depth test draws two crossing panels in both orders and clips a third across the camera. A 1200 × 750 headless Chrome check measured 15 Canvas render calls at each of five points. The old version’s median varied from 16.5 to 37.4 ms, with 90th-percentile times above five seconds at four points. The new version’s medians were 34.7–39.1 ms and its 90th-percentile times were 35.1–39.4 ms. These are main-thread measurements with a 960 × 600 depth surface on this machine.
+
 When the browser-control host is unavailable, use a dedicated Chrome profile and the dependency-free Node 22 smoke script. Do not point it at a browser containing personal tabs.
 
 Start a preview from the repository (`npm run preview`). In another terminal on macOS:
@@ -244,3 +254,25 @@ The two README illustrations come from the browser’s own board, carrier surren
 Chrome WebGL and Canvas pilots entered Hollow Dawn through the Tau fold, 4,941 m from the dust field’s centre. Go To reached within 177 m of a chart waypoint in 19.8 simulated seconds. The sample contained 761 distant silhouettes inside the clipped shell and ten nearby moving rocks. Both pilots scanned a Backsword, restored its six identified gun mounts from the save, and navigated above the top of the field.
 
 Layer-by-layer browser inspection showed that haze could replace most of a distant planet with the sky texture. Planet weather also occupied the GPU sampler used for interstellar filaments. The field now measures the dust column along each sightline. Through the centre the column is 1 km upward and 8 km along the major axis. The field pictures verify independent shader samplers on every capture. The sampled CPU submission time for a turning camera in WebGL was 2.1 ms median. In a dedicated software-rendering run the median frame took 17.5 ms and the 90th percentile 34.1 ms. These are local Chrome measurements. The README pictures came from the running game at build `55aaa127db4a1ad0`.
+
+## Rift-11 dosimeter
+
+At Glass Dividend a fully shielded Waylark read 74 hull/min in both desktop Chrome WebGL at 1200 × 750 and portrait Chrome Canvas at 393 × 852. A mouse click and a synthesized device touch each reached the physical caution lens, selected the ship page and acknowledged the warning. The high field relit the alarm after planetary cover. In chase view the same touch hit a 151 × 44 pixel button. The forward glass carries amber lettering in the same textured optical layer as the flight markings. The local captures are diagnostic. The documentation gallery regenerates the inner-rim view from a fresh running game.
+
+In a separate free flight the pilot crossed the shadow at full normal throttle. The 2,303 m route took 24.47 seconds. The shielded ship entered cover at 7.43 seconds and stayed 17.03 seconds. Its instrument read 5.9 hull/min on both sides and below 0.1 hull/min in cover. The pilot returned to the open field with 99.26 hull. Fixed-dose regressions compare measured damage against the dial at 30, 60 and 144 Hz with full, half and depleted shields.
+
+## Wire Saint assay shift
+
+The pilot used Go To from 900 m above the rig and reached scanning range in 3.85 simulated seconds. The scanner counted ten guns. The first hail reached Luz Arroyo on the working channel, the second delivered the One Carat cargo lead, and both persisted in the pilot’s log through a save and reload. A beam fired into the pressure hull brought eight emplacements to bear. Turret fire dropped the attacker’s shield from 90 to 75.98. The irradiated pilot lost 0.52 hull during that engagement. The restored cutter clock matched the saved arm pose. Both the bore and physical collisions use the moving arms and the actual lava surface.
+
+The live gameplay capture is `rift-11-wire-saint`. Its flight camera sits 283 m from the excavator. The wide frame includes the pressure hull, the two arms and the cutting face. A live Chrome audio element loaded the two hails and the first retaliation call. Offline English transcription recovered all seven performances, with the numeral “20” substituted for the spoken “twenty” in the assay lead. Two earlier computer warnings were rerecorded before installation.
+
+## Brindle Eye watch engagement
+
+A Crowned Kite with fitted Violet Lance VII banks flew 3.077 km from the outlaw base to Brindle Eye. Both WebGL and Canvas reached the approach in 9.4 simulated seconds. The captain’s friendly hail loaded as an 8.16-second local MP3. The scan found exactly one emplacement. Twelve damaging firing updates destroyed the post. Brindle Eye returned fire, reducing the attacker’s shield from 645.50 to 576.60. Last Stitch and Sixpence Watch remained on station after saving and loading. Brindle Eye remained in the pilot’s notebook. All three installations have a 1.10 km effective gun range and a physical bore check against their own rock and occupied structures.
+
+The two documentation recipes capture the same cockpit approach before and during the attack. They require a successful scan. The second opens fire from the pilot ship, waits for the gun to answer, and captures only once the eight watch-room shutters have traveled 2.3 m. WebGL and Canvas both captured these states. A regression flies beyond the post’s alarm range and checks that the windows reopen. The public gallery regenerates both views from gameplay.
+
+## Rift-11 patrol flights
+
+In Chrome at 1200 × 750, a two-ship Cinder loop patrol covered 4.421 km in 30.12 simulated seconds and entered its reverse return leg. A three-ship Kiln perimeter patrol covered 15.218 km in 213.12 seconds through the fragment belt and turned at the end of its open run. Both pilots scanned the leader, joined formation, saved after the first 350 m and resumed in the same formation. The hunter carried seven weapons and the company pilot carried five. The first live flight used WebGL and the second used Canvas. The two README scenes were also regenerated separately in both renderers from bundle `055d5b1212d30740`.

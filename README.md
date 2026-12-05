@@ -357,6 +357,10 @@ Slate Reach Command receives Ashby in bay three under the battleship’s starboa
 | --- | --- |
 | ![Illuminated bay three through the Bale windshield](https://infinite8looper.github.io/rook-meridian/previews/slate-bay-three.webp?capture=12236c590bb44327) | ![The medic wheeling Ashby’s pod past the parked freighter](https://infinite8looper.github.io/rook-meridian/previews/slate-custody-transfer.webp?capture=6a3935945bbb4982) |
 
+When the trolley slows, the medic takes one hand off the rail to turn the pod’s return valve. The pressure needle rises as the seal equalizes.
+
+![The receiving medic checks the pressure on Ashby’s pod](https://infinite8looper.github.io/rook-meridian/previews/slate-medical-inspection.webp)
+
 During the Frostline rescue, Kade docks first at Juniper Harbor. Select the prison and press **F3** while her fighter is on final approach. Your ship waits for the corridor, flies through the circular pressure lock and enters the visitors’ ward. After the extraction, you launch through the same lock.
 
 ![A pressure lock on the prisoner handoff route](https://infinite8looper.github.io/rook-meridian/previews/slate-bay-three.webp?capture=12236c590bb44327)
@@ -1122,6 +1126,40 @@ Amber Gate ships silver. Indigo Anchor ships copper and cobalt. Follow either co
 | Armored carrier entering Amber Gate | Loaded train crossing the Copperfield gate |
 | --- | --- |
 | ![The carrier’s running lights and the open pressure vault, seen from the cockpit](https://infinite8looper.github.io/rook-meridian/previews/assay-bond-vault.webp?capture=b363524691f8d4aa) | ![A copper train crossing the energized gate with its cargo visible on Rook’s scanner](https://infinite8looper.github.io/rook-meridian/previews/furnace-train-gate.webp?capture=9e30cbd0d6bd1e45) |
+
+### Prospecting in Rift-11
+
+Rift-11’s orange giant illuminates ten derelicts around the inner diamond belt. Six are stripped. The others still carry individually mounted weapons and sealed cargo. The hunter *Glass Dividend* went down a hundred metres below the flight plane. The company pilot aboard *One Carat* flew a hundred metres above it. Ask around at the stations for bearings. Scan the wrecks to keep the pilots’ stories and hull models in Rook’s notebook.
+
+| Glass Dividend on the inner rim | Rook’s notes on One Carat |
+| --- | --- |
+| ![The hunter silhouetted against the red giant and diamond belt](https://infinite8looper.github.io/rook-meridian/previews/rift-11-diamond-rim.webp) | ![Rook’s notebook showing the surveyed company ship](https://infinite8looper.github.io/rook-meridian/previews/rift-11-assay-record.webp) |
+
+Four fields of planetary fragments surround the shipping corridors. Further in, loose clinkers drift among the lava rocks. Scan a moving nodule, break a diamond-bearing one with a gun and tractor the crystal. A crystal left in space stays at its release position across saves. Watch your hull on the inner rim. The sheltered side of the mining station gives the crew a place to recover.
+
+The *Wire Saint* works a separate lava face with two rotary cutters. Hail the crew twice to hear where Luz sent the assay shipment. The pilot’s dosimeter reports actual hull loss per minute, including shield protection. The caution lens acknowledges the light. Exposure can rise again while the ship is still in the same field.
+
+![The Wire Saint working its lava face in Rift-11, seen through the flight instruments](https://infinite8looper.github.io/rook-meridian/previews/rift-11-wire-saint.webp)
+
+Three armed watch posts cover the approach to the outlaw base. Each has one tracking turret and a different crew transmission. Hail from friendly space, or scan one within 700 m to read its range. A pilot who destroys an emplacement can return later to see which of the three still hold the passage.
+
+| Brindle Eye on approach | The same post under fire |
+| --- | --- |
+| ![Brindle Eye’s inhabited fragment from Rook’s cockpit](https://infinite8looper.github.io/rook-meridian/previews/rift-11-brindle-eye.webp) | ![The gun tracks Rook above the closed watch-room shutters](https://infinite8looper.github.io/rook-meridian/previews/rift-11-watch-under-fire.webp) |
+
+Thirteen patrol routes cross Rift-11. The Cinder loop hunters double back along their first approach. On the Kiln perimeter, company fighters turn at the far end of the belt. Scan the leader to read its route and fittings, then use Formation to follow the flight.
+
+| Cinder loop warrant patrol | Kiln perimeter flight |
+| --- | --- |
+| ![A seven-mount warrant fighter scanned from the cockpit](https://infinite8looper.github.io/rook-meridian/previews/rift-11-warrant-flight.webp) | ![Rook alongside the five-gun company leader in the fragment belt](https://infinite8looper.github.io/rook-meridian/previews/rift-11-company-flight.webp) |
+
+### Riding with the Saffron patrols
+
+Twelve patrol routes cross the Bank. The assay and furnace companies guard the approaches to their works, and the guild tends the silver claim. Two warrant flights hunt outlaws. On the Long Return, Red Hessian flight leaders carry six guns and twenty mines. A friendly pilot can join either wing, save in formation and follow the same ship through its next turn. A ship scan gives the current patrol leg, installed weapons and magazines.
+
+| Assay perimeter | Long Return |
+| --- | --- |
+| ![Patrol across the assay approaches, seen from Rook’s forward cockpit](https://infinite8looper.github.io/rook-meridian/previews/saffron-assay-patrol.webp) | ![The six-gun flight leader on the Long Return](https://infinite8looper.github.io/rook-meridian/previews/saffron-long-return.webp) |
 
 ### Following the outlaw post
 

@@ -25068,5 +25068,115 @@
     "text": "I kept the dish bearing from her last reply. Five bars of silver on board, three hundred metres below our survey plane. Here, take a copy.",
     "reference_sha256": "8fafc111919c42e38e723c1e3d86e2db284cf365e60761d4970afd6352ad4a43",
     "reference_text": "Sal and his sister used to argue through my weighing window. Never about the weight. Always about which of them owed me lunch."
+  },
+  "11e704622955cc7a3224.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 300352610,
+    "speaker": "Luz Arroyo",
+    "text": "See the red dust coming off the port head? We keep the little black stones. My mother wore one on a bit of copper wire.",
+    "reference_sha256": "775ca9e36200d583f6841f94b97a789de155846fd9686fa7e87b809c67f2309c",
+    "reference_text": "Blue on the teeth and red in the bin. Copper. The trick is slowing the feed before the next pocket gives way."
+  },
+  "2baaf684bfc108de8dc8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 732624516,
+    "speaker": "Luz Arroyo",
+    "text": "I signed the slip for the One Carat. One stone in a box built for twenty. Look east of here, just above the plane.",
+    "reference_sha256": "775ca9e36200d583f6841f94b97a789de155846fd9686fa7e87b809c67f2309c",
+    "reference_text": "Blue on the teeth and red in the bin. Copper. The trick is slowing the feed before the next pocket gives way."
+  },
+  "06f942207133a1c18794.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 116998688,
+    "speaker": "Luz Arroyo",
+    "text": "Ease off that trigger. My sister is changing the filters under the bridge.",
+    "reference_sha256": "775ca9e36200d583f6841f94b97a789de155846fd9686fa7e87b809c67f2309c",
+    "reference_text": "Blue on the teeth and red in the bin. Copper. The trick is slowing the feed before the next pocket gives way."
+  },
+  "8b9abeb2151a0b341de3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2342174386,
+    "speaker": "Luz Arroyo",
+    "text": "You put a round through the dust line. Stay clear while I get her inside.",
+    "reference_sha256": "775ca9e36200d583f6841f94b97a789de155846fd9686fa7e87b809c67f2309c",
+    "reference_text": "Blue on the teeth and red in the bin. Copper. The trick is slowing the feed before the next pocket gives way."
+  },
+  "b6ca9bd4c9b7b94c4fa7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3066731476,
+    "speaker": "Ship computer",
+    "text": "Radiation detected.",
+    "reference_sha256": "d3c3a1b37056ef85d90ae9b583f067ffe04e62ec9d55defeffc26720ce29cf2a",
+    "reference_text": "Incoming missile. Deploy countermeasures."
+  },
+  "8ed6412aeb1f3e557055.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2396406058,
+    "speaker": "Ship computer",
+    "text": "High radiation. Find cover.",
+    "reference_sha256": "d3c3a1b37056ef85d90ae9b583f067ffe04e62ec9d55defeffc26720ce29cf2a",
+    "reference_text": "Incoming missile. Deploy countermeasures."
+  },
+  "9c586f8a6c3eb22af77e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2623041418,
+    "speaker": "Ship computer",
+    "text": "Stellar heat. Turn back.",
+    "reference_sha256": "d3c3a1b37056ef85d90ae9b583f067ffe04e62ec9d55defeffc26720ce29cf2a",
+    "reference_text": "Incoming missile. Deploy countermeasures."
+  },
+  "bc27b1676863b823a6d8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3156717927,
+    "speaker": "Ilse Dahn",
+    "text": "Brindle Eye. See the white windows under the gun? Turn wide. My father still sleeps down there between shifts.",
+    "reference_sha256": "17a02d40813f7c4d25c6c19305e78c7d13ca478f44db3b5b58d6d1595cc0fc45",
+    "reference_text": "Brindle Eye. See the white windows under the gun? Turn wide. My father still sleeps down there between shifts."
+  },
+  "b286529a6f46d354d931.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2995147418,
+    "speaker": "Ilse Dahn",
+    "text": "Last Stitch here. My brother stitched the two halves of this rock together. He comes back every winter to listen to the bolts.",
+    "reference_sha256": "17a02d40813f7c4d25c6c19305e78c7d13ca478f44db3b5b58d6d1595cc0fc45",
+    "reference_text": "Brindle Eye. See the white windows under the gun? Turn wide. My father still sleeps down there between shifts."
+  },
+  "0dd30fcedbcc617aa970.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 231935950,
+    "speaker": "Ilse Dahn",
+    "text": "Sixpence Watch. Keep the lit tower on your left going in. We moved the antenna after the last freighter clipped it.",
+    "reference_sha256": "17a02d40813f7c4d25c6c19305e78c7d13ca478f44db3b5b58d6d1595cc0fc45",
+    "reference_text": "Brindle Eye. See the white windows under the gun? Turn wide. My father still sleeps down there between shifts."
+  },
+  "78158ef9aa376fa0a05f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2014678777,
+    "speaker": "Ilse Dahn",
+    "text": "Our doors are sealed. I have a gun crew upstairs. Turn your ship away.",
+    "reference_sha256": "17a02d40813f7c4d25c6c19305e78c7d13ca478f44db3b5b58d6d1595cc0fc45",
+    "reference_text": "Brindle Eye. See the white windows under the gun? Turn wide. My father still sleeps down there between shifts."
   }
 }

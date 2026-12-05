@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 3061370444,
+  "record": {
+    "key": "Ilse Dahn\nBrindle Eye. See the white windows under the gun? Turn wide. My father still sleeps down there between shifts.",
+    "line": "Brindle Eye. See the white windows under the gun? Turn wide. My father still sleeps down there between shifts.",
+    "speaker": "Ilse Dahn",
+    "text": "Brindle Eye. See the white windows under the gun? Turn wide. My father still sleeps down there between shifts.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.0999999999999999,
+      "id": "Ilse Dahn",
+      "slot": 2351693006,
+      "direction": "A woman in her early sixties, with a weathered middle register and a gentle northern German accent in English. An experienced station watch captain. She speaks close to the radio, quietly and without hurry, with a dry affection for her family."
+    },
+    "scene": "furnace-watch",
+    "audition_seed": 3061370444
+  }
+}

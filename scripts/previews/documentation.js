@@ -68,6 +68,63 @@ function documentationPreview(scene,pointShip){
   flight.pos=V.add(entity.pos,offset);pointShip(V.unit(V.sub(V.add(entity.pos,aimOffset),flight.pos)));
   flight.throttle=0;flight.vel=[0,0,0];focusId=entity.id;
  };
+ if(scene.furnaceWatch){
+  p.port=null;p.rep['Red Hessians']=25;spawnLocal();enterFlight();
+  const watch=world.find(e=>e.furnaceWatch===scene.furnaceWatch),fort=Landmarks.furnaceWatch(watch.furnaceWatch);
+  const b=V.basis(watch.yaw),offset=mountToWorld([-83,fort.seat[1]+41,106],[0,0,0],b,1);
+  look(watch,offset,mountToWorld(V.add(fort.seat,[-8,-29,4]),[0,0,0],b,1));
+  flight.view='cockpit';updateEnvironment(0);scanTarget();
+  if(scene.watchAlarm){
+   flight.throttle=0;flight.speed=0;flight.vel=[0,0,0];
+   const beam=U.guns.find(g=>g.beam&&g.range>250);
+   fireBeam(flight.pos.slice(),V.unit(V.sub(watch.pos,flight.pos)),beam,0);
+   if(!isHostile(watch))throw Error('Watch did not detect the shot');
+   for(let i=0;i<400;i++){
+    updateFlight(.02);
+    if(watch.watchShutter===1&&simTime-(watch.batteryFlash?.[0]??-10)<.04)break;
+   }
+   if(watch.watchShutter!==1||simTime-(watch.batteryFlash?.[0]??-10)>.10)throw Error('Watch did not fire over sealed quarters');
+  }
+  if(watch.scanReport?.weapons.length!==1)throw Error('Missing surveyed fragment emplacement');
+  return frame;
+ }
+ if(scene.furnaceWreck){
+  p.port=null;spawnLocal();enterFlight();
+  const wreck=world.find(e=>e.outerWreck&&e.name===scene.furnaceWreck);
+  if(!wreck)throw Error('Missing surveyed hull '+scene.furnaceWreck);
+  const away=V.unit(V.sub(wreck.pos,furnaceSun.pos)),side=V.unit(V.cross([0,1,0],away));
+  look(wreck,V.add(V.mul(away,32),V.add(V.mul(side,6),[0,5,0])));
+  updateEnvironment(0);updateDiscoveries();scanTarget();
+  if(scene.assayRecord){
+   const record=Object.entries(p.notebook).find(([,e])=>e.name===wreck.name);
+   if(!record)throw Error('Missing assay notebook entry');
+   doAction('notebook');notebookGroup='wreck';notebookChoice=record[0];notebookPage();
+   if(!ui.textContent.includes('single stone'))throw Error('Assay note unavailable');
+   return ()=>viewerFrame(.016);
+  }
+  return frame;
+ }
+ if(scene.saffronPatrol||scene.furnacePatrol){
+  p.port=null;p.rep['Red Hessians']=65;p.rep.Corsairs=65;spawnLocal();enterFlight();
+  const routes=scene.furnacePatrol?furnaceRoutes:saffronPatrolRoutes;
+  const route=currentPatrolRoute(scene.furnacePatrol||scene.saffronPatrol),line=route.legs[0];
+  const fixes=[.43,.08,.92,.2,.8,.33,.65,.5].map(t=>V.mix(...line,t));
+  flight.pos=fixes.find(pos=>!routes.some(other=>other!==route&&other.legs.some(l=>insideSaffronLeg(l,pos))))||fixes[0];
+  for(let i=0;i<80&&!world.some(e=>e.saffronPatrol===route.key);i++)updateSaffronPatrols(90);
+  let lead=world.find(e=>e.saffronPatrol===route.key&&e.patrolPlace===0);
+  if(!lead)throw Error('Missing scheduled patrol '+route.key);
+  const origin=lead.pos.slice(),slot=lead.patrolSlot;
+  flight.pos=mountToWorld([-32,20,-80],lead.pos,V.basis(lead.yaw),1);pointShip(V.basis(lead.yaw)[2]);
+  focusId=lead.id;scanShip(lead);maneuver('formation',lead);
+  for(let i=0;i<500&&dist(origin,lead.pos)<380;i++)updateFlight(.12);
+  if(dist(origin,lead.pos)<380)throw Error('Patrol failed to leave its fix');
+  save();startPilot('free');lead=world.find(e=>e.patrolSlot===slot);
+  if(!lead?.scanned||flight.auto!==lead.id)throw Error('Patrol lost after reload');
+  for(let i=0;i<35;i++)updateFlight(.1);
+  look(lead,mountToWorld([19,8,36],[0,0,0],V.basis(lead.yaw,lead.pitch),1));
+  flight.view='cockpit';updateEnvironment(0);scanTarget();
+  return frame;
+ }
  if(scene.freightCorrespondence){
   p.port=null;p.rep['Red Hessians']=45;spawnLocal();enterFlight();
   const witnesses=[];
@@ -122,6 +179,12 @@ function documentationPreview(scene,pointShip){
  if(scene.walkerRig!=null||scene.walkerPlatform){
   p.port=null;spawnLocal();enterFlight();
   const rig=world.find(e=>scene.walkerPlatform?e.walkerPlatform:e.walkerRig===scene.walkerRig);
+  if(rig.furnaceMiner){
+   const b=V.basis(rig.yaw),offset=mountToWorld([-230,-12,-165],[0,0,0],b,1),aim=mountToWorld([0,-47,-78],[0,0,0],b,1);
+   look(rig,offset,aim);flight.view='cockpit';updateEnvironment(2.8);scanTarget();
+   if(rig.scanReport?.weapons.length!==10)throw Error('Missing excavator turrets');
+   return frame;
+  }
   look(rig,scene.walkerPlatform?[83,58,-108]:[192,-83,-118],scene.walkerPlatform?[0,-20,0]:[0,-44,-70]);
   flight.view='cockpit';flight.speed=0;updateEnvironment(2.8);scanTarget();
   if(!rig.scanReport?.activity)throw Error('Missing mining work order');
