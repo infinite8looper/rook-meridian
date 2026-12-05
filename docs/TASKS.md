@@ -24,6 +24,7 @@ For the original player requests, concrete implementation approaches and visual 
 - [ ] Jeremy reviewed the latest custody transfer and said it “still looks (really) bad”. Rework the human models, their textures, the scene objects and the parked ship together. Use the Hovis and cutscene art as the fidelity target. Compare faces, hands and garment construction on the moving people, then inspect the pod, trolley, deck fittings and ship at the same camera distance. Review the entire shot in motion, including the fallback renderer, before calling this done.
 
 - [x] Model swept hair, a coiled bun, short hair beneath the guards’ helmets and anchored loose locks. Feather the medic’s nape continuously into the same anatomical surface down to the collar. Inspect the actual valve close-up in WebGL and Canvas.
+- [x] Inspect the turn behind both ears. Taper the loose locks around the skull and check that their tips stay close to the moving nape. Verify in both complete valve-shot recordings.
 - [x] Anchor the neck to the turned fabric collar as the chin and jaw rotate. Record the medic reaching, turning the valve and withdrawing her hand through the README’s live capture recipe.
 - [x] Close the lining and gussets of the cargo pockets and tabard, wrap the service belt with woven webbing, and inspect the walking crew.
 - [x] Ground the parked hull, boots and rolling trolley on Slate with moving contact shadows in both renderers. Verify that each foot and wheel leaves clear deck as the crew advances.

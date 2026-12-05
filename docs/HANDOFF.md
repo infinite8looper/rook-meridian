@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 5 · Loose hair in profile and the flight home
+
+The first second of the Slate valve shot showed three strands sticking out behind the medic’s ear against a light panel. The locks now follow the same scalp contour as the head and taper toward the nape. Eight poses include leaning toward the gauge and withdrawing. Sampled locks stay within 6 mm of the scalp and their roots follow the head. Both renderers recorded the full 108 frames. Compare frame 18 at `/private/tmp/rook-hair-at-the-nape.jpg` and the motion at `/private/tmp/rook-slate-ear-{gl,canvas}/slate-valve-check.mp4`. Thirty related crew, patrol and Cinder checks passed. The 26-direction geometry audit found no missing surfaces on either group of locks.
+
+The depot checkpoint replay completed in five minutes, with six hostile kills and no friendly contacts turning hostile. Rook reached Pittsburgh with all 63 hull remaining. The same pilot previously returned with 31 hull. See `/private/tmp/rook-depot-crossfire-flight`. The liner’s long backbone also showed through nearer cabins in Canvas. It now has separate sections along its length and only two end caps on each shell. See `/private/tmp/rook-cinder-spine-{gl,canvas}/cinder-transport.webp`. The transport passed all 4,020 sampled surface hits.
+
 ## December 5 · Cinder hull and depot crossfire
 
 The liner now has six pressure modules with wrapped service panels, bridge glazing, a closed engine throat and three distinct vents. Smoke starts at 1, 5 and 9 seconds. It remains attached to the same openings through save, relief and repair. In WebGL, distant puffs originally faded to black because billboard brightness changed while opacity stayed fixed. Both renderers now show fading smoke against the stars. Both captured the actual cockpit in `/private/tmp/rook-cinder-finished-{gl,canvas}/cinder-transport.webp`. Reproduce with `npm run previews -- --only cinder-transport --output /tmp/rook-cinder`, then repeat with `--canvas`. The transport audit found zero culled first surfaces over 4,014 sampled hits and 26 directions. The original fuse and the limits of the retail comparison are in [the campaign research](CAMPAIGN-REBUILD.md#cinders-damaged-hull-and-the-two-rescue-wings).

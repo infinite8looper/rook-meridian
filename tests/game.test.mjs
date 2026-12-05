@@ -3382,20 +3382,31 @@ test('the photographed nape fades through several texels and meets across the sc
 test('the medic’s loose hair stays rooted behind each ear as the head turns and the ends sway',()=>{
  const run=game();
  const motion=run(`(()=>{
-   let error=0;const offsets=[];
+   let error=0,maxClearance=0;const offsets=[],skull=Landmarks.deckHead('medic');
    for(const deckAge of [2,4,6,8,12,14,16,6]){
     const parts={};renderer.mesh=(key,make,pos,scale,axes)=>{parts[key]={pos,axes}};
     cinema={deckAge};renderCustodyDeck();
     const head=parts['custody-head-medic'];
     for(const side of [-1,1]){
-     const loose=parts['custody-loose-hair-'+side],root=mountToWorld([side*.084,.125,-.055],head.pos,head.axes,1);
+     const loose=parts['custody-loose-hair-'+side],root=mountToWorld(Landmarks.deckTempleHair(side).root,head.pos,head.axes,1);
      error=Math.max(error,dist(root,loose.pos));
+     const lock=Landmarks.deckTempleHair(side);
+     // Gauge the moving locks against the underlying skull in its own frame.
+     // All sampled locks sit above the cervical bend throughout the shot.
+     for(let i=0;i<lock.p.length;i+=39){
+      const sample=mountToWorld(lock.p.slice(i,i+3),loose.pos,loose.axes,1);
+      const [x,y,z]=head.axes.map(a=>V.dot(V.sub(sample,head.pos),a)),radius=Math.hypot(x,z);
+      const skin=meshContact(skull,[0,y,0],[x/radius,0,z/radius]);
+      if(!skin||y<=jawHeight)throw Error('Hair sample misses the rigid scalp');
+      maxClearance=Math.max(maxClearance,radius-skin.distance);
+     }
      if(side===1)offsets.push(V.dot(loose.axes[1],head.axes[2]));
     }
    }
-   return {error,offsets};
+   return {error,offsets,maxClearance};
  })()`);
  assert.ok(motion.error<1e-9);
+ assert.ok(motion.maxClearance<.006,'Loose hair stands '+motion.maxClearance+' m off the nape');
  assert.ok(Math.max(...motion.offsets)-Math.min(...motion.offsets)>.05);
  assert.equal(motion.offsets[2],motion.offsets.at(-1));
 });
