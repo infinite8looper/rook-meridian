@@ -1066,8 +1066,8 @@ function updateFlight(dt){
  fireConsoleTriggers();
  for(const code of keys){const mount=triggerNumber(code);if(mount!==null)firePrimary(mount)}
  updateLocalWorld(dt,oldPosition);if(mode!=='flight')return;
- const workingClaim=updateClaimTraffic(dt),patrolArea=updateSaffronPatrols(dt);
- if(!updateWalkerPackets(dt)&&!workingClaim&&!patrolArea&&!updateShelfTraffic(dt)&&!updateSiltPatrol(dt)&&!updateFrontierPatrol(dt)&&spawnClock<0&&!p.mission&&world.filter(e=>e.kind==='enemy'&&e.wagerPlatform===undefined).length<2&&dist(f.pos,world[0].pos)>260){spawnClock=32+localProfile.security*59+Math.random()*42;const en=makeEnemy(forwardPoint(450,185,40));if(isHostile(en)){if(!target()||target().kind==='traffic')focusId=en.id;say(systemRadio('hostile','hostile'),localProfile.rival)}}
+ const workingClaim=updateClaimTraffic(dt),patrolArea=updateSaffronPatrols(dt),packetRun=updateWalkerPackets(dt),nativeArea=updateFurnaceAreas(dt);
+ if(!packetRun&&!workingClaim&&!patrolArea&&!nativeArea&&!updateShelfTraffic(dt)&&!updateSiltPatrol(dt)&&!updateFrontierPatrol(dt)&&spawnClock<0&&!p.mission&&world.filter(e=>e.kind==='enemy'&&e.wagerPlatform===undefined).length<2&&dist(f.pos,world[0].pos)>260){spawnClock=32+localProfile.security*59+Math.random()*42;const en=makeEnemy(forwardPoint(450,185,40));if(isHostile(en)){if(!target()||target().kind==='traffic')focusId=en.id;say(systemRadio('hostile','hostile'),localProfile.rival)}}
  if(p.quillPlotPending&&mode==='flight')contactFromWayfarer();
  if((saveTime+=dt)>8&&mode==='flight'){saveTime=0;sendAshbyInvitation();contactFromKade();contactFromWayfarer();prepareWagerCall(false);sendYardInvitation();save()}
 }

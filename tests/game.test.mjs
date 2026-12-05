@@ -10308,3 +10308,80 @@ test('each diamond freight type flies three inbound cylinders, trades its hold a
   assert.ok(run(`hauler.dead&&dist(hauler.pos,gate.pos)<125&&clear>145&&longest<1&&time<260&&arrived['${inbound}']>0&&left.Diamonds===arrived['${inbound}']&&Object.keys(left).length===1`));
  }
 });
+
+const furnaceAreaSetup=`p.system='Omega-11';p.port=null;spawnLocal();enterFlight();
+ const zone=key=>furnaceAreas.find(a=>a.key===key);
+ const stand=area=>{for(let i=0;i<4000;i++){const r=seeded(area.key+i),reach=Array.isArray(area.size)?Math.max(area.size[0],area.size[2]):area.size;
+  const pos=V.add(area.center,[(r()-.5)*2*reach,0,(r()-.5)*2*reach]);
+  if(furnaceAreaAt(pos)===area&&dist(pos,furnaceSun.lethalCenter)>furnaceSun.lethalRadius+1500&&!world.some(e=>!e.dead&&dist(e.pos,pos)<(e.r||0)+900))return pos}throw Error('No clear fix in '+area.key)};`;
+
+test('fourteen Rift-11 population volumes keep their retail shapes, priority and encounter weights',()=>{
+ const run=game();run(furnaceAreaSetup+`
+ const base=laneRoutePort('Freital Base'),quay=laneRoutePort('Solarius Station'),gate=laneRoutePort('gate:Stuttgart');
+ const belt=zone('NordostRiemen'),long=V.add(belt.center,V.mul(belt.basis[2],12900)),wide=V.add(belt.center,V.mul(belt.basis[0],7100));
+ const weights=furnaceAreas.map(a=>a.encounters.reduce((sum,e)=>sum+e[1],0));
+ const kinds=new Set(furnaceAreas.flatMap(a=>a.encounters.map(e=>e[0])));`);
+ assert.equal(run('furnaceAreas.length'),14);
+ assert.equal(run("furnaceAreas.map(a=>a.sort).sort((a,b)=>a-b).join()"),'1,2,3,4,5,6,7,8,9,10,11,12,13,50');
+ assert.equal(run("furnaceAreas.slice(0,8).every(a=>a.port)&&furnaceAreas.slice(8).map(a=>a.key).join()"),'NordwestRiemen,SudwestRiemen,WestRiemen,NordostRiemen,Riemen_Von_Rohe,ambient');
+ assert.equal(run("[base,quay,gate].map(port=>furnaceAreaAt(port.pos).key).join()"),'freital,solarius,stuttgart_gate');
+ assert.ok(run("insideFurnaceArea(belt,long)&&!insideFurnaceArea(belt,wide)&&insideFurnaceArea(belt,V.add(belt.center,[0,1990,0]))&&!insideFurnaceArea(belt,V.add(belt.center,[0,2010,0]))"));
+ assert.ok(run("weights.every(w=>w>.38&&w<=1)&&Math.abs(zone('NordostRiemen').encounters.reduce((sum,e)=>sum+e[1],0)-.63)<1e-9&&Math.abs(zone('Riemen_Von_Rohe').encounters[2][1]-.73)<1e-9&&kinds.size===10"));
+ assert.ok(run("dist(zone('ambient').center,furnacePoint([-9459,0,-7355]))<.001&&furnaceAreaAt(V.add(furnaceSun.lethalCenter,[16500,0,0])).key==='Riemen_Von_Rohe'"));
+});
+
+test('Rift-11 area flights take their size, hull and guns from the volume level and keep to a beat outside the furnace',()=>{
+ const run=game();run(furnaceAreaSetup+`
+ const rand=Math.random,state=p.saffronPatrols={system:p.system,next:0,wait:{}},made={},sizes={};
+ const meet=(key,kind,fleet,roll)=>{const area=zone(key);flight.pos=stand(area);world=world.filter(e=>!e.saffronPatrol);
+  let n=0;Math.random=()=>n++===0?roll:rand();const group=spawnFurnaceWanderers(area,kind,fleet,state,[]);Math.random=rand;return group};
+ for(const [key,kind,fleet] of [['ambient','scout','hessian'],['ambient','hunterScout','hunter'],['Riemen_Von_Rohe','scavenger','hessian'],
+  ['omega41_hole','defend','corsair'],['stuttgart_gate','hunterDefend','hunter'],['stuttgart_gate','assault','hessian'],
+  ['dresden_hole','hunterAssault','hunter'],['WestRiemen','hunterAssault','hunter'],['solarius','defend','furnace']]){
+  sizes[key+'/'+kind]=[meet(key,kind,fleet,0).length,(made[key+'/'+kind]=meet(key,kind,fleet,.999)).length].join('-');
+ }
+ const hull=e=>U.ships[e.hullIndex].registry,guns=e=>npcWeaponMounts(e).map(m=>U.guns[m.index].registry).join();
+ const watch=made['omega41_hole/defend'],raid=made['stuttgart_gate/assault'],sweep=made['dresden_hole/hunterAssault'],belt=made['WestRiemen/hunterAssault'];
+ const picker=made['Riemen_Von_Rohe/scavenger'][0],route=currentPatrolRoute(picker.saffronPatrol);
+ flight.pos=V.add(picker.pos,[0,30,20]);scanShip(picker);
+ let clear=Infinity,stray=0,legs=new Set(),anchor=picker.pos.slice();
+ for(let i=0;i<3000;i++){worldClock+=.1;simTime+=.1;flySaffronPatrol(picker,.1);flight.pos=V.add(picker.pos,[0,400,0]);
+  clear=Math.min(clear,dist(picker.pos,furnaceSun.lethalCenter)-furnaceSun.lethalRadius);stray=Math.max(stray,dist(picker.pos,anchor));legs.add(picker.patrolLeg)}`);
+ assert.deepEqual(run('JSON.stringify(sizes)'),JSON.stringify({'ambient/scout':'1-2','ambient/hunterScout':'1-1','Riemen_Von_Rohe/scavenger':'1-1','omega41_hole/defend':'2-3',
+  'stuttgart_gate/hunterDefend':'1-2','stuttgart_gate/assault':'3-4','dresden_hole/hunterAssault':'2-3','WestRiemen/hunterAssault':'2-3','solarius/defend':'2-3'}));
+ assert.ok(run("guns(watch[0]).startsWith('Salamanca 1,Salamanca 1,Angelito Mk III')&&watch[0].maxShield>watch[1].maxShield&&guns(watch[1]).startsWith('Angelito Mk III,Angelito Mk III,Angelito Mk III,Angelito Mk III,Angelito Mk II')"));
+ assert.ok(run("guns(raid[0]).startsWith('Natterturn')&&guns(raid[1]).startsWith('RoterBlitz,Natter Zwei')&&raid.every(e=>guns(e).endsWith('Natter Turret'))"));
+ assert.equal(run("[...sweep,...belt,...made['stuttgart_gate/hunterDefend'],...made['solarius/defend']].map(hull).join()"),
+  'Hammerhead,Hammerhead,Hammerhead,Hammerhead,Barracuda,Barracuda,Barracuda,Barracuda,Falcon,Hawk,Hawk');
+ assert.ok(run("made['ambient/scout'].every(e=>guns(e)===guns(made['ambient/scout'][0]))&&picker.scanReport.destination==='furnace rim'&&picker.scanReport.activity==='Working the wreck field'&&picker.personality==='merchant'"));
+ assert.ok(run('route.legs.length===4&&route.legs.every(([a,b],i)=>dist(b,route.legs[(i+1)%4][0])<.001&&segmentGap(a,b,furnaceSun.lethalCenter)>furnaceSun.lethalRadius+259)'));
+ assert.ok(run('clear>100&&stray<6500&&legs.size>=3'),run('[clear,stray,legs.size].join()'));
+});
+
+test('Rift-11 area encounters obey repopulation, relief, capacity and legality, call the surveyed freight and survive export',()=>{
+ const run=game(true);run(furnaceAreaSetup+`
+ const rand=Math.random,fold=zone('omega5_hole'),quayArea=zone('solarius'),gateArea=zone('stuttgart_gate');
+ const clearShips=()=>{world=world.filter(e=>!isFlightVessel(e))};
+ const rolled=(area,roll,near=[])=>{let n=0;Math.random=()=>n++===0?roll:rand();const out=rollFurnaceArea(area,p.saffronPatrols,near);Math.random=rand;return out};
+ clearShips();flight.pos=stand(fold);const state=p.saffronPatrols={system:p.system,next:0,wait:{}};
+ Math.random=()=>.999;updateFurnaceAreas(.1);const first=state.wait['area/omega5_hole'];updateFurnaceAreas(10);const reset=state.wait['area/omega5_hole'],quiet=!world.some(isFlightVessel);Math.random=rand;
+ const watch=rolled(fold,.1),sweep=rolled(fold,.22),courier=rolled(fold,.3),none=rolled(fold,.7);
+ const full=rolled(fold,.1,[{},{},{}]).length;
+ clearShips();flight.pos=stand(quayArea);const train=rolled(quayArea,.25),carrier=rolled(quayArea,.33);
+ clearShips();const base=zone('freital');flight.pos=stand(base);const lawmen=Array(4).fill({faction:'Bounty Hunters Guild'}),outlaws=Array(4).fill({faction:'Red Hessians'});
+ const pair=(area,roll,near)=>{let n=0;Math.random=()=>n++===0?roll:n===3?0:rand();const out=rollFurnaceArea(area,p.saffronPatrols,near);Math.random=rand;return out};
+ const gateOpen=pair(base,.3,outlaws).length,gateShut=pair(base,.3,lawmen).length,crowded=pair(gateArea,.1,lawmen).length;
+ clearShips();flight.pos=stand(fold);const kept=rolled(fold,.1),lead=kept[0],mail=rolled(zone('omega41_hole'),.3)[0]||null;
+ flight.pos=stand(zone('omega41_hole'));let n=0;Math.random=()=>n++===0?.3:n===2?0:rand();const corsairMail=rollFurnaceArea(zone('omega41_hole'),state,[])[0];Math.random=rand;
+ lead.mineStock=3;const key=lead.saffronPatrol,beat=JSON.stringify(currentPatrolRoute(key).legs);flight.pos=V.add(lead.pos,[40,30,20]);
+ save();const stored=JSON.stringify(p);furnaceAreaBeats.clear();readStore=()=>JSON.parse(stored);startPilot('free');
+ const again=world.find(e=>e.patrolSlot===lead.patrolSlot&&e.saffronPatrol===key),post=world.find(e=>e.walkerPacket&&e.packetSlot===corsairMail.packetSlot);
+ const same=again&&again.mineStock===3&&JSON.stringify(currentPatrolRoute(key).legs)===beat&&U.ships[again.hullIndex].registry==='Stiletto';
+ const mailKept=post&&post.faction==='Corsairs'&&U.ships[post.hullIndex].registry==='Centurion';
+ p.system='Omega-7';p.port=null;spawnLocal(true);`);
+ assert.ok(run("Math.abs(first-9.9)<1e-9&&Math.abs(reset-10)<1e-9&&quiet&&none.length===0&&full===0"),run('[first,reset,quiet,none.length,full].join()'));
+ assert.ok(run("watch.length>=2&&watch.every(e=>e.faction==='Red Hessians'&&e.saffronPatrol.startsWith('bw04/area/omega5_hole/defend/'))&&sweep.every(e=>e.faction==='Bounty Hunters Guild')&&sweep.length>=2"));
+ assert.ok(run("courier.length===1&&courier[0].walkerPacket==='bw04/hessians2'&&train.length>=1&&train[0].claimTrain&&!train[0].claimArmored&&carrier.some(e=>e.claimArmored)&&carrier.filter(e=>e.claimEscort).length>=1"));
+ assert.ok(run("gateOpen===2&&gateShut===0&&crowded===0&&corsairMail.faction==='Corsairs'&&corsairMail.walkerPacket==='bw04/hessians1'"),run("[gateOpen,gateShut,crowded,corsairMail&&corsairMail.faction,corsairMail&&corsairMail.walkerPacket].join()"));
+ assert.ok(run("same&&mailKept&&!p.saffronPatrols&&!world.some(e=>e.saffronPatrol)"));
+});

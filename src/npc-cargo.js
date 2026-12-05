@@ -27,8 +27,8 @@ function scanShip(e){
  if(e.siltRole||e.shelfRole||e.walkerPacket||e.claimEscort)inspectPatrolStores(e,e.walkerPacket||e.claimEscort?'mooring':e.shelfMineType||siltFleets[e.siltRole].mine);
  if(e.saffronPatrol){
   inspectPatrolStores(e,'mooring');const route=currentPatrolRoute(e.saffronPatrol);
-  e.scanReport.destination=route.name+' · leg '+(e.patrolLeg+1)+'/'+route.legs.length;
-  e.scanReport.activity=e.patrolPlace?'Patrol wing':'Patrol leader';
+  e.scanReport.destination=route.area?furnaceAreaLabel(route.area):route.name+' · leg '+(e.patrolLeg+1)+'/'+route.legs.length;
+  e.scanReport.activity=route.area?({scavenger:'Working the wreck field',scout:'Scouting',hunterScout:'Scouting'})[route.kind]||(e.patrolPlace?'Area wing':'Area leader'):e.patrolPlace?'Patrol wing':'Patrol leader';
  }
  if(e.claimTrain){
   e.scanReport.ship=e.claimArmored?'Armored transport':e.largeTrain?'Long freight train':'Freight train';e.scanReport.role=e.claimArmored?'Bonded cargo carrier':'Ore carrier';e.scanReport.destination=claimFreightPort(e)?.name;

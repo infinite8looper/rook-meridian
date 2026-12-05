@@ -30,6 +30,8 @@ export const documentationScenes={
  'rift-11-warrant-flight':flight({system:'Omega-11',furnacePatrol:'bw04/bounty2'}),
  'rift-11-diamond-quay':flight({system:'Omega-11',diamondDispatch:'moor'}),
  'rift-11-diamond-vault':flight({system:'Omega-11',diamondDispatch:'vault'}),
+ 'rift-11-rim-picker':flight({system:'Omega-11',furnaceArea:'Riemen_Von_Rohe',areaKind:'scavenger',areaFix:[16300,0,533]}),
+ 'rift-11-fold-watch':flight({system:'Omega-11',furnaceArea:'omega5_hole',areaKind:'defend',areaFix:[-26100,0,-9400]}),
  'rift-11-black-salt-run':flight({system:'Omega-11',furnacePacket:'bw04/hessians2'}),
  'rift-11-company-flight':flight({system:'Omega-11',furnacePatrol:'bw04/daumann2'}),
  'rift-11-brindle-eye':flight({system:'Omega-11',port:'Freital Base',furnaceWatch:1}),

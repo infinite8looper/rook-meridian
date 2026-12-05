@@ -1161,6 +1161,10 @@ Forgeworks freight runs three legs between the Copperfield gate and the company'
 
 ![Long Forgeworks freight train taking on diamonds at the Rift-11 quay](https://infinite8looper.github.io/rook-meridian/previews/rift-11-diamond-quay.webp)
 
+Away from the surveyed routes, fourteen local volumes keep their own company. Scouts cross the belts, watches hold the folds, warrant flights sweep the approaches and single pickers work the wreck field on the furnace rim.
+
+![Scanning a lone picker working the Rift-11 wreck field](https://infinite8looper.github.io/rook-meridian/previews/rift-11-rim-picker.webp)
+
 ### Riding with the Saffron patrols
 
 Twelve patrol routes cross the Bank. The assay and furnace companies guard the approaches to their works, and the guild tends the silver claim. Two warrant flights hunt outlaws. On the Long Return, Red Hessian flight leaders carry six guns and twenty mines. A friendly pilot can join either wing, save in formation and follow the same ship through its next turn. A ship scan gives the current patrol leg, installed weapons and magazines.

@@ -289,4 +289,12 @@ Both browser renderers captured the company quay in Rift-11 from bundle `cf3bc36
 
 The headless simulation flew each freight type from the gate end of the third cylinder to the station and back. The long train arrived with 185 units of Pharmaceuticals, left with 185 diamonds and entered the gate after 208.1 simulated seconds. The ordinary train took 205.9 seconds and the bond carrier 197.4. None stalled for more than 0.1 seconds, and the closest pass stayed 6,960 m outside the lethal boundary. These three voyages were not flown by a human pilot or followed in a browser.
 
-In the Canvas vault capture a distant toothed ring to the right of the sun is missing its lit front face and near band. WebGL draws it whole. The cause is not yet known.
+In the Canvas vault capture a distant toothed ring to the right of the sun was missing its lit front face and near band. It was the planetary landing ring. See [the area flights entry](#rift-11-area-flights) for the repair.
+
+## Rift-11 area flights
+
+Both browser renderers met a scheduled flight in two population volumes from bundle `7bd42a932de74463`. On the furnace rim the scheduler produced a single picker. At the fold approach it produced a watch leader with a wing. In each scene Rook scanned the leader, joined formation, flew at least 380 m with it, saved, reloaded and was still in formation with the same scanned ship. The scans read seven emplacements and a 592-point shield at 41 m. The rim scan gave “Working the wreck field” and the fold scan “Area leader”. The scenes are `rift-11-rim-picker` and `rift-11-fold-watch`. I looked at the WebGL rim capture and the Canvas fold capture. The other two completed the same scripted checks and were not inspected by eye.
+
+A headless pilot parked for up to four simulated minutes in eight volumes with the ordinary flight loop. Every volume produced its own encounters. The base approach showed a scout, three hunters and five couriers, and the company station four company fighters. No area flight came closer than 438 m to the lethal boundary. With default standings the Legion flights were hostile, and the parked starter ship was destroyed within 57 to 96 seconds in six of the eight volumes. Nobody has flown these engagements by hand.
+
+The landing ring repair was re-captured in Canvas by the agent that made it. The ring is now complete in both renderers. In WebGL its front face is lit by its true normal and reads darker than before.

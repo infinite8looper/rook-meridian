@@ -16,9 +16,9 @@ function walkerPacketManifest(slot,outbound,route){
  const seed=hash((route?.id.startsWith('bw04/')?route.id:'claim manifest')+' '+slot+'/'+Number(outbound)),name=names[seed%names.length];
  return {[name]:7+seed%39};
 }
-function walkerPacket(route,slot,pos,leg,outbound){
- const e=fitSaffronFighter('hessian','Red Hessians',pos,slot,route.id.startsWith('bw04/')?furnacePatrolFitting('hessian',0):saffronFittings.hessian);
- return Object.assign(e,{walkerPacket:route.id,packetSlot:slot,packetLeg:leg,packetOutbound:outbound,
+function walkerPacket(route,slot,pos,leg,outbound,fleet='hessian'){
+ const e=fitSaffronFighter(fleet,saffronFactions[fleet],pos,slot,route.id.startsWith('bw04/')?furnacePatrolFitting(fleet,0):saffronFittings[fleet]);
+ return Object.assign(e,{walkerPacket:route.id,packetFleet:fleet,packetSlot:slot,packetLeg:leg,packetOutbound:outbound,
   name:route.name+' '+(slot+1),personality:'merchant',cargo:walkerPacketManifest(slot,outbound,route)});
 }
 function localPacketRoutes(){return chartedFurnace()?furnacePackets:walkerPacketRoutes}
@@ -61,7 +61,7 @@ function flyWalkerPacket(e,dt){
  if(chartedFurnace()){e.speed=V.len(e.vel);const pass=walkerPassage(fix,e,point);if(pass)fix.pos=pass}
  updateNpcRoute(e,dt,fix);
 }
-function spawnWalkerPacket(route,state,leg){
+function spawnWalkerPacket(route,state,leg,fleet='hessian'){
  const [a,b]=route.segments[leg],axis=V.unit(V.sub(b,a)),length=dist(a,b);
  const along=clamp(V.dot(V.sub(flight.pos,a),axis),0,length),side=V.cross([0,1,0],axis);
  const outbound=state.next%2===1;
@@ -69,7 +69,7 @@ function spawnWalkerPacket(route,state,leg){
   const shift=(i%2===0?-1:1)*(880+90*i);
   const pos=V.add(V.add(a,V.mul(axis,clamp(along+shift,0,length))),V.mul(side,95*Math.sin(i+state.next)));
   if(dist(pos,flight.pos)<600||chartedFurnace()&&dist(pos,furnaceSun.lethalCenter)<=furnaceSun.lethalRadius+80||world.some(e=>!e.dead&&dist(pos,e.pos)<e.r+75))continue;
-  const e=walkerPacket(route,state.next++,pos,leg,outbound),dir=V.mul(axis,outbound?1:-1);
+  const e=walkerPacket(route,state.next++,pos,leg,outbound,fleet),dir=V.mul(axis,outbound?1:-1);
   Object.assign(e,{yaw:Math.atan2(dir[0],dir[2]),pitch:0,vel:V.mul(dir,115)});return e;
  }
 }
@@ -98,7 +98,7 @@ function updateWalkerPackets(dt){
 function saveWalkerPackets(){
  const s=p.walkerTraffic;if(!s||!(chartedWalker()||chartedFurnace()))return;
  s.follow=flight.autoMode==='formation'?getE(flight.auto)?.packetSlot??null:null;
- s.ships=world.filter(e=>e.walkerPacket&&!e.dead).map(e=>({...combatShipSnapshot(e),route:e.walkerPacket,slot:e.packetSlot,leg:e.packetLeg,outbound:e.packetOutbound,
+ s.ships=world.filter(e=>e.walkerPacket&&!e.dead).map(e=>({...combatShipSnapshot(e),route:e.walkerPacket,fleet:e.packetFleet,slot:e.packetSlot,leg:e.packetLeg,outbound:e.packetOutbound,
   passage:e.packetPassage,harborBay:e.harborBay,returned:e.routePrevious===laneRoutePort(packetRoute(e).hub)?.id,cargo:{...e.cargo},mineStock:e.mineStock,mineDelay:e.mineDelay,
   aggressed:e.aggressed,retaliating:e.retaliating,cruise:e.cruise,cruiseCharge:e.cruiseCharge,
   port:e.npcPort?{...e.npcPort,port:undefined,berthRoute:e.npcPort.berthRoute?{...e.npcPort.berthRoute,frame:undefined}:undefined}:null}));
@@ -108,9 +108,9 @@ function restoreWalkerPackets(restore,arrival){
  const state=p.walkerTraffic;if(!state)return;
  if((state.system||'Omega-7')!==p.system||!(chartedFurnace()||chartedWalker())||arrival||!restore){delete p.walkerTraffic;return}
 
- for(const {route,slot,leg,outbound,passage,returned,port,...data} of state.ships||[]){
+ for(const {route,fleet,slot,leg,outbound,passage,returned,port,...data} of state.ships||[]){
   const path=localPacketRoutes().find(r=>r.id===route),hub=path&&laneRoutePort(path.hub);if(!hub||!data.pos?.every(Number.isFinite))continue;
-  const e=Object.assign(walkerPacket(path,slot,data.pos,leg,outbound),data,{packetPassage:passage,routePrevious:returned?hub.id:null});
+  const e=Object.assign(walkerPacket(path,slot,data.pos,leg,outbound,saffronFactions[fleet]?fleet:'hessian'),data,{packetPassage:passage,routePrevious:returned?hub.id:null});
   if(port){
    e.npcPort={...port,port:hub.id};portQueueTicket=Math.max(portQueueTicket,port.ticket||0);
    if(port.berthRoute)e.npcPort.berthRoute={...port.berthRoute,frame:berthFrame(hub,e)};

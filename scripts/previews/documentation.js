@@ -224,6 +224,31 @@ function documentationPreview(scene,pointShip){
   }
   flight.view='chase';flight.speed=0;updateEnvironment(0);return frame;
  }
+ if(scene.furnaceArea){
+  p.port=null;p.rep['Red Hessians']=65;p.rep.Corsairs=65;spawnLocal();enterFlight();
+  const area=furnaceAreas.find(a=>a.key===scene.furnaceArea),kind=scene.areaKind;
+  const fix=scene.areaFix?furnacePoint(scene.areaFix):area.center;
+  if(furnaceAreaAt(fix)!==area)throw Error('Capture fix is outside '+area.key);
+  flight.pos=fix.slice();updateEnvironment(0);
+  const met=()=>world.find(e=>e.saffronPatrol?.startsWith('bw04/area/'+area.key+'/'+kind+'/')&&e.patrolPlace===0);
+  for(let i=0;i<400&&!met();i++){
+   for(const e of world)if(e.saffronPatrol&&!met())e.dead=true;
+   world=world.filter(e=>!e.dead);updateFurnaceAreas(area.repop);
+  }
+  let lead=met();if(!lead)throw Error('No scheduled '+kind+' in '+area.key);
+  const slot=lead.patrolSlot,origin=lead.pos.slice();
+  flight.pos=mountToWorld([-32,20,-80],lead.pos,V.basis(lead.yaw),1);pointShip(V.basis(lead.yaw)[2]);
+  focusId=lead.id;scanShip(lead);maneuver('formation',lead);
+  for(let i=0;i<500&&dist(origin,lead.pos)<380;i++)updateFlight(.12);
+  if(dist(origin,lead.pos)<380)throw Error('Area flight failed to leave its fix');
+  save();startPilot('free');lead=world.find(e=>e.patrolSlot===slot&&e.saffronPatrol?.startsWith('bw04/area/'));
+  if(!lead?.scanned||flight.auto!==lead.id)throw Error('Area flight lost after reload');
+  for(let i=0;i<35;i++)updateFlight(.1);
+  look(lead,mountToWorld([19,8,36],[0,0,0],V.basis(lead.yaw,lead.pitch),1));
+  flight.view='cockpit';updateEnvironment(0);scanTarget();
+  if(lead.scanReport?.destination!==furnaceAreaLabel(area))throw Error('Area scan has no working ground');
+  return frame;
+ }
  if(scene.walkerPacket||scene.furnacePacket){
   p.port=null;p.rep['Red Hessians']=35;spawnLocal();enterFlight();
   const path=localPacketRoutes().find(r=>r.id===(scene.walkerPacket||scene.furnacePacket));
