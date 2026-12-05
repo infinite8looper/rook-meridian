@@ -7,7 +7,7 @@ function raySphere(origin,axis,center,radius){const q=V.sub(origin,center),b=V.d
 // purpose-built weapon surface of its own.
 function plainVesselHull(e){
  // Kind first: this runs for every shot against every entity, most of them rocks and rings.
- return (e.kind==='enemy'||e.kind==='traffic')&&e.health!=null&&isFlightVessel(e)&&!e.evacHeavy&&!e.plasmaBattery&&!e.archCruiser&&!e.prisonTransport&&
+ return (e.kind==='enemy'||e.kind==='traffic'||e.kind==='escort'&&e.freightPods)&&e.health!=null&&isFlightVessel(e)&&!e.evacHeavy&&!e.plasmaBattery&&!e.archCruiser&&!e.prisonTransport&&
   !e.lairFeed&&!e.coreChamber&&!e.oreAid&&e.special!=='arch'&&!hasFixedBerth(e);
 }
 function hullWreck(e){return e.kind==='wreck'&&e.model!=null&&!e.alborada&&!e.collectorFragment&&!e.supplyArm&&!e.veilPart}
@@ -24,6 +24,7 @@ function vesselSurfaceContact(e,from,axis,limit){
 }
 function weaponRayContact(from,axis,e,limit,margin=0){
  if(e.walkerGas&&e.rechargeAt>(p.walkerGasTime||0))return null;
+ if(e.prisonBatteries)return vesselSurfaceContact(e,from,axis,limit);
  if(e.spherePart)return sphereContact(e,from,axis,limit);
  if(e.arrayInstallation&&e.shield<=0){
   const entry=raySphere(from,axis,e.pos,e.r+4);if(entry===null||entry>limit)return null;
@@ -54,7 +55,7 @@ function weaponRayContact(from,axis,e,limit,margin=0){
  }
  if(e.surveySite||e.surveyRecorder)return surveyRayContact(e,from,axis,limit);
  if(hullWreck(e)){
-  const hull=shipMesh(e.model),entry=raySphere(from,axis,e.pos,contactTree(hull).radius*e.scale);
+  const hull=e.foundryWreck?vesselHullMesh(e):shipMesh(e.model),entry=raySphere(from,axis,e.pos,contactTree(hull).radius*e.scale);
   return entry===null||entry>limit?null:orientedMeshContact(hull,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,from,axis,limit);
  }
  const plain=plainVesselHull(e);
@@ -142,7 +143,7 @@ function fireBeam(origin,axis,spec,mount,right=flight.direction[0]){let hit=null
  else if(hit?.courierPacket)damageCourierPacket(hit,spec.damage);
  else if(hit?.recoveryCase!==undefined)damageRecoveryCase(hit,spec.damage);
  if(hit?.surveySite||hit?.surveyRecorder)damageSurveyHardware(hit,spec.damage);
- if(hit?.kind==='escort')damageEscort(hit,spec.damage,spec.shieldDamage??spec.damage,spec.kind);
+ if(hit?.kind==='escort'){foundryProjectileHit(hit,spec.damage);damageEscort(hit,spec.damage,spec.shieldDamage??spec.damage,spec.kind,true);}
  if(hit?.burialSerial&&hit.kind==='wreck')openDawnStores(hit,end);
  if(hit?.torpedoSerial)clearDefenseTorpedo(hit);
  if(hit?.bellCharge)detonateBellCharge(hit);
@@ -157,7 +158,7 @@ function fireBeam(origin,axis,spec,mount,right=flight.direction[0]){let hit=null
   if(hit.hp<=0)fractureRock(hit,hit.good||'Scrap Metal');
  }
  if(hit?.kind==='station'){hitWatchPort(hit,spec.damage,null,false,end);defenseImpact(hit,spec.damage)}
- if(hit?.kind==='traffic'&&!hitSurveyDrive(hit,spec.damage,axis,false,true))hurt(hit,hitNpcFitting(hit,fitting,spec.damage,end,true),spec.shieldDamage,spec.kind);
+ if(hit?.kind==='traffic'&&!hitSurveyDrive(hit,spec.damage,axis,false,true))hurt(hit,hitNpcFitting(hit,fitting,spec.damage,end,true),spec.shieldDamage,spec.kind,true,aimingAtPatrolRaider(origin,axis,spec));
 }
 function tractorEffect(e){beamShots.push({from:flight.pos.slice(),to:e.pos.slice(),born:simTime,life:1.4,color:e.artifact?'#e2a2ff':'#66f4e1',width:.65,tractor:true});}
 // From the pilot's seat the wing muzzles sit beside and behind the eye. A beam

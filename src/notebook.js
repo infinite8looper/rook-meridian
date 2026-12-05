@@ -50,6 +50,13 @@ function recordPilotInventory(){
 function observeContact(e,source,system=p.system){
  if(!e||e.dead||e.docked)return false;
  if(e.walkerWreck&&e.burialSerial===1&&p.claimStory?.fix&&system==='Omega-7')confirmFreightWreck(e);
+ if(e.prisonBatteries){
+  return recordObservation('encounterHull','Cinder 19',e.name,source,{model:e.model,prisonBatteries:true,scale:e.scale,turretLoadout:e.turretLoadout},system);
+ }
+ if(e.freightPods){
+  const details={model:e.model,hullIndex:e.hullIndex,freightPods:e.freightPods,scale:e.scale,turretLoadout:e.turretLoadout};
+  return recordObservation('encounterHull',e.vesselClass,e.vesselClass,source,details,system);
+ }
  if(e.claimTrain){
   if(e.claimArmored)return recordObservation('encounterHull','bonded-armored-transport','Armored bond carrier',source,{model:e.model,claimTrain:true,claimArmored:true,claimRoute:e.claimRoute},system);
   const run=claimRuns[e.claimRoute],name=run.port?run.name+(e.largeTrain?' long freight train':' freight train'):'Guild weigh train';
@@ -92,6 +99,7 @@ function observeContact(e,source,system=p.system){
   if(known&&e.texture)known.texture=e.texture;
  }
  for(const field of ['texture','uninhabited','gasGiant','carrier','wagerShip','prisonWard','yardGantry','shipyardHub','cedarRetreat','shelfBerth','saffronTerminal','badlandsQuay','amberRest','brassSpire','silverSpire','slateLanding','verdantGate','hollowRelay','bellStation','alborada','outerWreck','walkerWreck','crownGrave','hunterWreck','burialSerial','collectorFragment','supplyArm','veilPart','veilFighter','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
+ if(e.foundryWreck){details.foundryPart=e.foundryPart;details.paint=e.paint;}
  if(e.walkerWreck)details.rackOpen=!!graveState(e)?.open;
  return recordObservation(e.kind,[system,e.laneRoute||e.name],e.laneRoute||e.name,source,details,system);
 }
@@ -176,6 +184,9 @@ function notebookNote(e){
   if(run?.port)return 'These six-gun trains use the loading arm at '+DisplayNames.text(run.port)+'. At the gate even the escort gives the driver room to line up.';
   return 'I watched the scale lamps count down to an empty hold before the first ore came back. Six guns stay on the train, even when the owner sends a fighter along.';
  }
+ if(e.prisonBatteries)return 'Five gun crews stayed at their posts while someone below the window line flashed a hand lamp at us. The whole lower deck was dark.';
+ if(e.freightPods===4)return 'Alder carries her medicine aft, in the two pods with pale crosses on their sides. I could still make them out after I lost sight of the bridge.';
+ if(e.freightPods===2)return 'Rowan and Larch each carry one pod either side of the keel. There is a gun under that keel. Best to give the crew a wide berth when they turn.';
  if(e.type==='encounterHull')return 'The scope showed bare hull on all four returns. Three emitters up front, all on the same one-second beat. The two guns in the hold gave different readings.';
  if(e.type==='gun')return 'My range mark for this '+item.kind+' is '+Math.round(item.range)+' m. '+(item.turret?'The yoke can follow a crossing target.':'I have to point the nose before the barrel can follow.');
  if(e.type==='cartridge')return cartridgeNote(cartridges.get(e.id));
@@ -261,12 +272,12 @@ function notebookModel(e,r){
   const visitor={mesh:(key,build,pos,k,axes,...mat)=>r.mesh(key,build,V.mul(pos,size),k*size,axes,...mat)};
   return {mesh:Landmarks.saffronHarbor(spec),size,position:[0,0,0],fieldOnly:true,extra:()=>visitSaffronTerminal(entity,visitor,gameClock)};
  }
- if(e.claimTrain){
-  const gun=U.guns.findIndex(w=>w.registry===(e.claimArmored?'Adv. Starbeam Turret':'Freight train turret')),scale=e.claimArmored?15:32,size=1.7/scale;
-  const turrets=Array(6).fill(gun);if(e.claimArmored)turrets.push(...Array(3).fill(U.guns.findIndex(w=>w.registry==='Starbeam Turret')));
+ if(e.claimTrain||e.freightPods||e.prisonBatteries){
+  const gun=U.guns.findIndex(w=>w.registry===(e.claimArmored?'Adv. Starbeam Turret':'Freight train turret')),scale=e.freightPods||e.prisonBatteries?e.scale:e.claimArmored?15:32,size=(e.prisonBatteries ? .78 : 1.7)/scale;
+  const turrets=e.turretLoadout||Array(6).fill(gun);if(e.claimArmored)turrets.push(...Array(3).fill(U.guns.findIndex(w=>w.registry==='Starbeam Turret')));
   const train={...e,kind:'traffic',id:-1,pos:[0,0,0],yaw:0,pitch:0,roll:0,scale,gunSlots:0,gunIndex:gun,turretLoadout:turrets};
   const visitor={mesh:(key,build,pos,k,axes,...mat)=>r.mesh(key,build,V.mul(pos,size),k*size,axes,...mat)};
-  return {mesh:shipMesh(e.model),size:scale*size,position:[0,0,0],extra:()=>visitNpcEquipment(train,visitor)};
+  return {mesh:e.prisonBatteries?Landmarks.prisonTransport():shipMesh(e.model),size:scale*size,position:[0,0,0],extra:()=>visitNpcEquipment(train,visitor)};
  }
  if(isWalkerRig(e)){
   const size=e.walkerPlatform?.048:e.cutterSeats?.022:.031,entity={...e,pos:[0,0,0],scale:1,yaw:0,pitch:0,roll:0};
@@ -314,7 +325,7 @@ function notebookModel(e,r){
  else if(e.type==='planet'){mesh=r.sphere;mode=1;texture=planetSurfacePath(e,e.system)}
  else if(e.type==='station'&&!e.carrier&&e.name.startsWith('Battleship '))mesh=shipMesh(e.name==='Battleship Night Ferry'?37:36);
  else if(e.type==='station')mesh=e.prisonWard?Landmarks.prisonWard():isResearchBerth(e)?Landmarks.researchLab(false):e.bellStation?Landmarks.bellOreWorks():e.yardGantry?Landmarks.quietLandingYard():e.wick?Landmarks.wickSurvey():e.beckford?Landmarks.collectionStation(-1):e.carrier?shipMesh(e.model):Models.station(e.model);
- else if(e.type==='wreck')mesh=e.burialSerial?dawnWreckHull(e):e.supplyArm?Landmarks.abandonedLoadingArm():e.collectorFragment?Landmarks.collectionStation(-1):shipMesh(e.model);
+ else if(e.type==='wreck')mesh=e.foundryPart?Models.transportPart(e.model,e.foundryPart,e.paint):e.burialSerial?dawnWreckHull(e):e.supplyArm?Landmarks.abandonedLoadingArm():e.collectorFragment?Landmarks.collectionStation(-1):shipMesh(e.model);
  else if(e.type==='lane')mesh=Models.tradeLane();
  else if(e.type==='hole'){mesh=r.sphere;mode=1;texture='art/sky-plasma.webp'}
  else if(e.choirGate){mesh=Models.choirGate();mode=7;texture='art/material-choir.webp'}

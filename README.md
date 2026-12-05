@@ -391,7 +391,9 @@ Flight starts in the cockpit unless you have a saved camera preference. **F5** s
 
 ![RNC Isar and her escorts on the Waystation Nine approach](https://infinite8looper.github.io/rook-meridian/previews/isar-contact.webp?capture=f8bd5adba4927bb6)
 
-![The USV Alder on the Foundry convoy route](https://infinite8looper.github.io/rook-meridian/previews/foundry-freighters.webp?capture=fad3a0e9ada4654e)
+![The four-pod USV Alder forming up with the smaller transports on the Foundry freight line, seen from the Waylark cockpit](https://infinite8looper.github.io/rook-meridian/previews/foundry-freighters.webp?capture=fad3a0e9ada4654e)
+
+If a freighter goes down, its captain reports the last fix to Foundry Control. The hull sections keep drifting, and you can return to their rescue beacon. [Watch Rowan break apart from Rook’s cockpit](https://infinite8looper.github.io/rook-meridian/previews/foundry-rescue-beacon.mp4).
 
 ![The approach to Foundry’s orbital ring](https://infinite8looper.github.io/rook-meridian/previews/foundry-orbital-approach.webp?capture=50d29c2c47cffccf)
 

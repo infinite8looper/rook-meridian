@@ -9,6 +9,8 @@ const patrolRadio={
   clear:['Slate Lead','The east cut is empty. Just two miners with their drills out. Do you want us back?'],
   sectors:['Ward','Keep going, Slate. Kestrel has the cloud, Kiln has the far side of Foundry. Linden, take the near side with Rook and me.'],
   prisoner:['Cinder 19','Patrol, can you hear me? Our stern doors are buckling. I have the watch and thirty prisoners breathing through the same mask line.'],
+  bulkhead:['Cinder 19','Patrol, the aft bulkhead just went. We’ve shut the next one by hand. We’re losing room back here.'],
+  bridgeAir:['Cinder 19','Rook, the air line on the bridge is gone. I’ve got thirty people on the bottles. How much longer?'],
   report:['Cinder 19','We got everyone out of the stern. You see that row of dark windows? There’s no air behind them.'],
   repairs:['Cinder 19','Foundry has a tender on the way. Their fitter wants us dead still until she clamps on.'],
   guard:['Ward','Linden, stay with the transport. Rook, take the next sweep. I’ll watch your tail.'],
@@ -114,7 +116,7 @@ function patrolShip(role,name,model,pos,extra={}){
 
 function buildPatrol(stage){
   const mission=p.mission;
-  const state=mission.patrol??={ships:{},sweepTime:0,reportTime:0,outerSweep:stage.kind==='sweep'};
+  const state=mission.patrol??={ships:{},sweepTime:0,reportTime:0,outerSweep:stage.kind==='sweep'||!!stage.prison&&mission.foundryRevision>=5};
   // Old saves beyond the prison battle already earned the transport's rescue.
   if(mission.relievedCinder){
     const prison=allStory()[0].steps.find(s=>s.prison);
@@ -141,9 +143,10 @@ function buildPatrol(stage){
   }
   if(state.transport){
     const spec=allStory()[0].steps.find(s=>s.prison);
-    patrolShip('cinder',spec.targetName,spec.model,state.transport.pos.slice(),{
-      kind:'escort',vesselClass:'Prison transport',prisonTransport:true,awaitingRepair:true,r:spec.radius,scale:rescueScale(spec),maxHealth:spec.health,health:state.transport.health
+    const liner=patrolShip('cinder',spec.targetName,spec.model,state.transport.pos.slice(),{
+      kind:'escort',vesselClass:'Prison transport',prisonTransport:true,awaitingRepair:true,r:spec.radius,scale:rescueScale(spec),maxHealth:state.transport.maxHealth??spec.health,health:state.transport.health
     });
+    if(mission.foundryRevision>=5)fitCinderBatteries(liner);
     if(state.repairCalled)sendPatrolTender();
   }
   if(state.checkpointStep!==p.mission.step){

@@ -111,6 +111,7 @@ export const documentationScenes={
  'recovery-flight':contract('Salvage'), 'recovery-dispatch':contract('Salvage',{board:true}),
  'survey-flight':contract('Survey'),
  'isar-contact':story(0,'incident','RNC Isar'), 'foundry-freighters':story(0,'escort','USV Alder'),
+ 'foundry-rescue-beacon':story(0,'kill','USV Rowan',{foundryCasualty:true,motion:{frames:108,hz:18},viewport:{width:1080,height:676}}),
  'foundry-patrol-wing':story(0,'sweep','Linden Lead'), 'cinder-transport':story(0,'rescue','Prison transport Cinder 19'),
  'broken-tower-sweep':story(0,'search'), 'kiln-wing':story(0,'assault','Kiln Lead'),
  'foundry-dispatch':flight({port:'Pittsburgh',tab:'dispatch'}),

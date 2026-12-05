@@ -3055,25 +3055,45 @@
       [1.654,.080,.080,-.016],[1.67,.054,.056,-.018],[1.681,.009,.012,-.018]
     ];
     const rolePanel=medic?0:1;
+    // Carry the tangent through jaw, cheek and occiput. A straight loft
+    // between these close landmarks leaves a horizontal crease under the ear.
+    // A zero tangent at each local extremum preserves the measured silhouette.
+    const tangents=profile.map((row,i)=>[1,2,3].map(k=>{
+      const left=profile[Math.max(0,i-1)],right=profile[Math.min(profile.length-1,i+1)];
+      const before=i?(row[k]-left[k])/(row[0]-left[0]):0;
+      const after=i<profile.length-1?(right[k]-row[k])/(right[0]-row[0]):0;
+      if(!i)return after;
+      if(i===profile.length-1)return before;
+      return before*after>0?2*before*after/(before+after):0;
+    }));
     function surface(angle,y){
       let i=1;while(i<profile.length-1&&y>profile[i][0])i++;
-      const lo=profile[i-1],hi=profile[i],t=clamp((y-lo[0])/(hi[0]-lo[0]),0,1);
-      const lerp=k=>lo[k]+(hi[k]-lo[k])*t;
-      const x=Math.sin(angle)*lerp(1),facing=Math.cos(angle);
+      const lo=profile[i-1],hi=profile[i],span=hi[0]-lo[0],t=clamp((y-lo[0])/span,0,1),s=1-t;
+      const curve=k=>s*s*((1+2*t)*lo[k]+t*span*tangents[i-1][k-1])+
+        t*t*((3-2*t)*hi[k]-s*span*tangents[i][k-1]);
+      const x=Math.sin(angle)*curve(1),facing=Math.cos(angle);
       const relief=(cx,cy,w,h)=>Math.exp(-(((Math.abs(x)-cx)/w)**2+((y-cy)/h)**2));
       const reliefZ=.029*relief(0,1.499,.019,.012)+.020*relief(0,1.52,.014,.036)
         +.011*relief(.014,1.493,.010,.008)-.009*relief(.044,1.536,.027,.012)
         +.009*relief(.045,1.553,.032,.010)+.010*relief(.066,1.515,.03,.019)
         +.008*relief(0,1.45,.041,.009)+.005*relief(0,1.439,.036,.008);
-      return [x,y,lerp(3)+facing*lerp(2)+Math.max(0,facing)**3*reliefZ];
+      return [x,y,curve(3)+facing*curve(2)+Math.max(0,facing)**3*reliefZ];
     }
     // Join the throat and skull along their actual outer contour. A separate
     // neck cylinder cuts into the hair at different heights as the head turns.
     function anatomy(angle,y){
       if(y>=1.508)return surface(angle,y);
-      const sn=Math.sin(angle),cs=Math.cos(angle),base=clamp((y-1.335)/.07,0,1);
-      const muscle=.002*base*Math.cos(2*angle+(y-1.42)*16);
-      const neck=[sn*(.048+.014*base+muscle),y,-.005+cs*(.046+.012*base+muscle)];
+      const sn=Math.sin(angle),cs=Math.cos(angle),height=clamp((y-1.335)/.155,0,1);
+      const collar=1-smoothStep(clamp((y-1.335)/.092,0,1));
+      const back=Math.max(0,-cs),azimuth=Math.acos(clamp(cs,-1,1));
+      // The paired neck muscles run diagonally from the collarbones to just
+      // behind the ears. A broader slope meets the shoulders at the back.
+      const band=(azimuth-.57-1.48*height)/.245;
+      const tendon=.0038*Math.exp(-band*band)*Math.sin(Math.PI*height);
+      const width=.058+.005*height+collar*(.020+.010*back)+tendon;
+      const throat=.0035*Math.max(0,cs)**5*Math.exp(-(((y-1.406)/.020)**2));
+      const depth=.052+.006*height+collar*(.006+.006*back)+tendon+throat;
+      const neck=[sn*width,y,-.005+cs*depth];
       if(y<1.38)return neck;
       const skull=surface(angle,y),gap=(skull[0]-neck[0])*sn+(skull[2]-neck[2])*cs;
       const opening=smoothStep(clamp((y-1.38)/.030,0,1)),outer=smoothStep(clamp((gap+.011)/.022,0,1));
@@ -3216,15 +3236,24 @@
       });
     };
     if(part==='sleeve'){
-      form([[-.339,.009,.012],[-.332,.033,.035],[-.32,.052,.056],[-.302,.061,.063],[-.29,.066,.068],[-.248,.061,.063,-.006],[-.21,.073,.075],[-.14,.084,.083,.004],[-.07,.091,.089],[0,.089,.089],[.052,.067,.067],[.081,.025,.035]],cloth);
-      // The shoulder carries a stitched service patch in a separately cut piece of the uniform.
+      // The tape and its folded edges share the sleeve's drape and silhouette.
+      // A second overlapping cylinder used to poke through in red triangles.
+      const lower=-.161,upper=-.139;
+      form([[-.339,.009,.012],[-.332,.033,.035],[-.32,.052,.056],[-.302,.061,.063],[-.29,.066,.068],[-.248,.061,.063,-.006],[-.21,.073,.075],
+        [lower-.002,.0804,.0804,.0026],[lower,.0818,.0818,.0028],[upper,.0854,.0844,.004],[upper+.002,.0843,.0833,.004],
+        [-.07,.091,.089],[0,.089,.089],[.052,.067,.067],[.081,.025,.035]],cloth);
       mapSurfaceTriangles(m,0,m.p.length,(x,y,z,center)=>{
+        if(center[1]>=lower&&center[1]<=upper){
+          const along=(1+Math.cos(Math.atan2(z,x)))*.5;
+          const across=clamp((upper-y)/(upper-lower),0,1);
+          return medic?atlasQuarter(0,.61+.22*along,.350+.047*across):
+            atlasQuarter(2,.15+.24*along,.360+.074*across);
+        }
         const a=Math.atan2(z,Math.abs(x)),outside=side*center[0]>0;
         const u=outside?.5+.18*a:.24+.075*a;
         return atlasQuarter(medic?1:3,u,.12+clamp((.066-y)/.40,0,1)*.82);
       });
       for(const y of [-.238,-.222])tube(m,[-.052,y,-.039],[.045,y+.016,-.056],.006,.004,edge,7);
-      form([[-.162,.081,.085],[-.15,.085,.087],[-.138,.085,.087]],medic?'#9d594d':edge);
     }else if(part==='forearm'){
       form([[-.245,.042,.043],[-.213,.046,.05],[-.169,.054,.058],[-.122,.061,.066,-.004],[-.09,.066,.070,-.009],[-.052,.062,.064,-.013],[-.032,.065,.066,-.012],[-.018,.059,.06,-.006],[.013,.054,.056],[.037,.034,.040]],cloth,0,0,24);
       form([[-.252,.044,.045],[-.246,.047,.047],[-.238,.046,.046],[-.232,.048,.049],[-.225,.047,.048]],edge);

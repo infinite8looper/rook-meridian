@@ -77,9 +77,9 @@ function weaponSocketFrame(model,slot,turret,pos,basis,scale,mesh){
  // The socket is the barrel pivot. The underside of the mount sits on the deck.
  return {anchor:V.add(deck,V.mul(worldWeaponAxis(socket.normal,basis),.19)),basis:socket.basis.map(axis=>worldWeaponAxis(axis,basis))};
 }
-function turretHullMask(model,slot,scale,localAxis,distance=Infinity){
- const socket=turretSocket(model,slot),pivot=V.add(socket.surface,V.mul(socket.normal,.19/scale));
- return !!meshContact(shipMesh(model),pivot,localAxis,distance/scale);
+function turretHullMask(model,slot,scale,localAxis,distance=Infinity,mesh=shipMesh(model)){
+ const socket=turretSocket(model,slot,mesh),pivot=V.add(socket.surface,V.mul(socket.normal,.19/scale));
+ return !!meshContact(mesh,pivot,localAxis,distance/scale);
 }
 function playerSocket(slot,turret,craft=flight){return weaponSocketFrame(ship().model,slot,turret,craft.pos,craft.direction,pilotHullScale)}
 function equipmentAimBasis(axis,hullBasis,ventral=false){
@@ -113,9 +113,9 @@ function dampMountAim(state,desired,dt,turret,slot,forwardCos=.5,turnRate=Infini
  const limited=constrainedMountAxis([Math.sin(nextYaw)*Math.cos(nextPitch),Math.sin(nextPitch),Math.cos(nextYaw)*Math.cos(nextPitch)],turret,slot,forwardCos);
  return {yaw:Math.atan2(limited[0],limited[2]),pitch:Math.asin(clamp(limited[1],-1,1)),axis:limited};
 }
-function clearTurretBarrel(state,model,slot,scale){
- const socket=turretSocket(model,slot);
- const blocked=axis=>turretHullMask(model,slot,scale,worldWeaponAxis(axis,socket.basis),.76);
+function clearTurretBarrel(state,model,slot,scale,mesh=shipMesh(model)){
+ const socket=turretSocket(model,slot,mesh);
+ const blocked=axis=>turretHullMask(model,slot,scale,worldWeaponAxis(axis,socket.basis),.76,mesh);
  if(!blocked(state.axis))return state;
  const sign=slot%2?-1:1,sin=Math.sin(state.yaw),cos=Math.cos(state.yaw);
  const at=elevation=>[sin*Math.cos(elevation),sign*Math.sin(elevation),cos*Math.cos(elevation)];
@@ -232,7 +232,7 @@ function drawRocketPlume(r,pos,axis,mesh,size,kind,burn){
  r.beam(mid,end,ion?'#6898c7':'#c27558',size*.09*burn);
  r.glow(nozzle,ion?'#d2f5ff':'#fff2c7',size*(heavy?4:3)*burn);
 }
-function npcSocket(e,mount,basis){return weaponSocketFrame(e.model,mount.slot,mount.turret,e.pos,basis,e.scale||pilotHullScale)}
+function npcSocket(e,mount,basis){return weaponSocketFrame(e.model,mount.slot,mount.turret,e.pos,basis,e.scale||pilotHullScale,e.prisonBatteries?Landmarks.prisonTransport():undefined)}
 function renderNpcEquipment(e,r=renderer){
  if(dist(r.cam.eye,e.pos)>(e.claimTrain?2200:650)||e.structure||e.capital)return;
  visitNpcEquipment(e,r);
@@ -300,6 +300,17 @@ function visitNpcEquipment(e,r){
  }
  const mounts=npcWeaponMounts(e);
  for(const mount of mounts){const spec=U.guns[mount.index],pose=npcMountPose(e,mount,mounts),age=simTime-(e.mountFired?.[mount.key]??-100);
+ const breakup=foundryBreakupAge(e);
+ if(breakup!=null){
+  const releasedAt=[2,null,null,0,.25][mount.slot];
+  if(releasedAt!=null&&breakup>=releasedAt){
+   const t=breakup-releasedAt,normal=pose.socketBasis[2];
+   const offset=V.add(V.mul(normal,3.8*t),V.mul(pose.socketBasis[0],.9*t));
+   const axis=V.unit(V.add(V.mul(pose.axis,Math.cos(t*.72)),V.mul(pose.socketBasis[1],Math.sin(t*.72))));
+   renderArticulatedWeapon(mount.index,V.add(pose.anchor,offset),axis,V.add(pose.center,offset),pose.socketBasis,mount.slot%2===1,r);
+   continue;
+  }
+ }
  r.fitting?.(mount);
  renderArticulatedWeapon(mount.index,pose.anchor,pose.axis,pose.center,pose.socketBasis,mount.turret&&mount.slot%2===1,r);if(age>=0&&age<.09)r.glow?.(pose.muzzle,spec.color,1.4*(1-age/.09));
  }

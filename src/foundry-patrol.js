@@ -31,6 +31,7 @@ function wardBriefingBody() {
     : '<div class="actions">' + Object.entries(wardReplies).map(([id, line]) => button(line.label, 'wardreply:' + id)).join('') + '</div>';
   return '<article class="leftcard"><span class="eyebrow">Landing pad · USV Alder</span><h2>Freight money</h2>' +
     '<p>The captain counts the sealed freight cases as they come off the ramp. Ward gives her a receipt. She tears the patrol insignia off the top before she signs.</p>' +
+    (p.mission?.foundryMissing?.length?'<p>Iona hands the rescue dispatcher a slip marked '+p.mission.foundryMissing.map(esc).join(' and ')+'. He reads the coordinates back. She waits until a boat answers before she goes back to the ramp.</p>':'')+
     '<p><b>Captain</b> “We said one trip, Ellis. Next week this is a flour boat again.”</p>' +
     '<p><b>Rook</b> “She knew they’d come. You paid her to draw them out?”</p>' +
     '<p><b>Ward</b> “Someone’s been selling convoy schedules. Only three desks got this one. The Alder gets her hazard pay and you get yours.”</p>' +
@@ -62,15 +63,23 @@ function buildRescue(stage) {
   const mission = p.mission;
   const craft = add('escort', stage.targetName, V.add(pos, [0,0,mission.rescueDistance || 0]), {
     model: stage.model, scale: rescueScale(stage), r: stage.radius, mission: true,
-    rescue: true, vesselClass:stage.prison?'Prison transport':'Search patrol', prisonTransport:!!stage.prison, health: mission.rescueHull ?? stage.health, maxHealth: stage.health,
+    rescue: true, vesselClass:stage.prison?'Prison transport':'Search patrol', prisonTransport:!!stage.prison, health: mission.rescueHull ?? stage.health, maxHealth: stage.maxHealth??stage.health,
     vel: [0, 0, 0], yaw: 0
   });
+  if(stage.prison&&mission.foundryRevision>=5)fitCinderBatteries(craft);
   if(mission.patrol?.outerSweep){
     if(stage.survivor){craft.rescueDeflector=true;craft.shield=36;craft.shieldType='balanced'}
     return buildPatrolIntercept(stage,craft);
   }
   if (mission.rescueEngaged) return spawnRescueWave(stage, craft);
   return craft;
+}
+
+function fitCinderBatteries(craft){
+  if(!craft||craft.prisonBatteries)return;
+  const gun=U.guns.findIndex(g=>g.registry==='Prison liner turret');
+  Object.assign(craft,{prisonBatteries:true,shield:0,gunSlots:0,gunIndex:gun,turretLoadout:Array(5).fill(gun),
+    faction:'Liberty Police, Inc.',vesselClass:'Prison liner'});
 }
 
 function spawnRescueWave(stage, craft) {
@@ -84,16 +93,17 @@ function spawnRescueWave(stage, craft) {
     const inbound=i>=stage.waveEnds[0],angle=i*2.4+(inbound?.6:0);
     const radius=(inbound?870:420)+(i%3)*80;
     const offset=m.intercept?interceptSpawn(stage,craft,i):[Math.cos(angle)*radius,75+(i%3)*45,Math.sin(angle)*radius];
-    const enemy=makeEnemy(V.add(craft.pos,offset),true,i,stage);
+    const authored=stage.prison&&stage.count===8,pos=V.add(craft.pos,offset);
+    const enemy=authored?fitFoundryRogue(pos,i,true):makeEnemy(pos,true,i,stage);
     const difficulty=prefs.difficulty==='Ace'?1.35:prefs.difficulty==='Cadet'?.68:1;
     const hull=U.ships[i%3===1?28:27];
-    enemy.model=hull.model;
-    if(m.intercept){
+    if(!authored)enemy.model=hull.model;
+    if(!authored&&m.intercept){
       // Light pursuit ships carry a pair of service guns. The second section
       // includes a heavier raider with a full nose battery.
       enemy.gunSlots=i===4?3:2;enemy.turretSlots=0;enemy.fitClass=i===4?3:2;
       fitRegionalFighter(enemy,hull,difficulty,i);
-    }else{enemy.maxHealth=enemy.health=hull.hull*difficulty;enemy.shield=hull.shield*difficulty}
+    }else if(!authored){enemy.maxHealth=enemy.health=hull.hull*difficulty;enemy.shield=hull.shield*difficulty}
     enemy.yaw=Math.atan2(-offset[0],-offset[2]);enemy.rescueAttacker=true;enemy.rescueSlot=i;
     if(recorded)Object.assign(enemy,recorded);
     first??=enemy;
@@ -102,6 +112,10 @@ function spawnRescueWave(stage, craft) {
 }
 
 function updateRescueCraft(craft, range, dt) {
+  if(craft.prisonBatteries&&p.mission.rescueEngaged){
+    const raider=nearest(world.filter(e=>e.rescueAttacker&&!e.dead&&!e.fleeing),craft.pos);
+    fireTransportCarriages(craft,raider,dt);
+  }
   if(p.mission.intercept){updatePatrolIntercept(craft,step(),range,dt);return}
   if (p.mission.rescueEngaged && step().speed) {
     craft.vel = [0,0,step().speed];
@@ -137,7 +151,7 @@ function releasePatrolShip(craft, stage) {
   }
   if (craft.rescue && !stage.speed) {
     if(stage.prison){
-      p.mission.patrol.transport={pos:craft.pos.slice(),health:craft.health};
+      p.mission.patrol.transport={pos:craft.pos.slice(),health:craft.health,maxHealth:craft.maxHealth};
       craft.patrolRole='cinder';
     }
     craft.mission = !!stage.prison;

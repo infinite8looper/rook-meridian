@@ -6285,6 +6285,71 @@
     }
   },
   {
+    "key": "Alder\nRowan, come in. Rowan? Iona, write down her last fix.",
+    "line": "Rowan, come in. Rowan? Iona, write down her last fix.",
+    "speaker": "Alder",
+    "text": "Rowan, come in. Rowan? Iona, write down her last fix.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Alder",
+      "slot": 63345638,
+      "direction": "A woman in her fifties, dry low alto, quick familiar English, slight coastal lilt. A working captain checking on people she knows. Speak to someone across the table."
+    }
+  },
+  {
+    "key": "Alder\nLost the light on Larch. Mark the position for the rescue boats.",
+    "line": "Lost the light on Larch. Mark the position for the rescue boats.",
+    "speaker": "Alder",
+    "text": "Lost the light on Larch. Mark the position for the rescue boats.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Alder",
+      "slot": 63345638,
+      "direction": "A woman in her fifties, dry low alto, quick familiar English, slight coastal lilt. A working captain checking on people she knows. Speak to someone across the table."
+    }
+  },
+  {
+    "key": "Ward\nSecond flight coming in behind us. Rook, cover the Alder until she reaches the ring.",
+    "line": "Second flight coming in behind us. Rook, cover the Alder until she reaches the ring.",
+    "speaker": "Ward",
+    "text": "Second flight coming in behind us. Rook, cover the Alder until she reaches the ring.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Alder\nFoundry Control, we have your lights. I have a last known position for the rescue boats. Are you ready to copy?",
+    "line": "Foundry Control, we have your lights. I have a last known position for the rescue boats. Are you ready to copy?",
+    "speaker": "Alder",
+    "text": "Foundry Control, we have your lights. I have a last known position for the rescue boats. Are you ready to copy?",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Alder",
+      "slot": 63345638,
+      "direction": "A woman in her fifties, dry low alto, quick familiar English, slight coastal lilt. A working captain checking on people she knows. Speak to someone across the table."
+    }
+  },
+  {
     "key": "Ward\nYou held up your end, Captain. Sending the hazard payment.",
     "line": "You held up your end, Captain. Sending the hazard payment.",
     "speaker": "Ward",
@@ -6507,6 +6572,38 @@
     "line": "Patrol, can you hear me? Our stern doors are buckling. I have the watch and thirty prisoners breathing through the same mask line.",
     "speaker": "Cinder 19",
     "text": "Patrol, can you hear me? Our stern doors are buckling. I have the watch and thirty prisoners breathing through the same mask line.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 0.96,
+      "id": "Cinder 19",
+      "slot": 3566870335,
+      "direction": "A working ship captain in her forties, a low and clear American voice. Quick breath under pressure, restrained urgency, precise about the people depending on her."
+    }
+  },
+  {
+    "key": "Cinder 19\nPatrol, the aft bulkhead just went. We’ve shut the next one by hand. We’re losing room back here.",
+    "line": "Patrol, the aft bulkhead just went. We’ve shut the next one by hand. We’re losing room back here.",
+    "speaker": "Cinder 19",
+    "text": "Patrol, the aft bulkhead just went. We’ve shut the next one by hand. We’re losing room back here.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 0.96,
+      "id": "Cinder 19",
+      "slot": 3566870335,
+      "direction": "A working ship captain in her forties, a low and clear American voice. Quick breath under pressure, restrained urgency, precise about the people depending on her."
+    }
+  },
+  {
+    "key": "Cinder 19\nRook, the air line on the bridge is gone. I’ve got thirty people on the bottles. How much longer?",
+    "line": "Rook, the air line on the bridge is gone. I’ve got thirty people on the bottles. How much longer?",
+    "speaker": "Cinder 19",
+    "text": "Rook, the air line on the bridge is gone. I’ve got thirty people on the bottles. How much longer?",
     "profile": {
       "names": [
         "Karen"

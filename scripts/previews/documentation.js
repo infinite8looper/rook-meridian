@@ -405,7 +405,7 @@ function documentationPreview(scene,pointShip){
   p.mission={source:'story',index:p.chapter,step:def.steps.indexOf(stage),system:p.system,n:0};
   const revision=['foundry','ashby','willard',null,null,null,'krell','yard','arch','kessel','rescue','lair','evac'][p.chapter];
   if(revision)p.mission[revision+'Revision']=1;
-  if(p.chapter===0)p.mission.foundryRevision=4;
+  if(p.chapter===0)p.mission.foundryRevision=currentFoundryRevision;
   if(p.chapter===1)p.mission.ashbyRevision=12;
   if(p.chapter===8)p.mission.archRevision=2;
   if(p.chapter===9)p.mission.kesselRevision=2;
@@ -689,6 +689,28 @@ function documentationPreview(scene,pointShip){
    pointShip(V.unit(V.sub(b.mouth,flight.pos)));focusId=port.id;
    for(let i=0;i<650&&!expeditionShip('otto')?.npcPort;i++)updateFlight(.05);
    for(let i=0;i<30;i++)updateFlight(.05);
+  }else if(scene.foundryCasualty){
+   const lead=world.find(e=>e.convoy),state=p.mission.convoy,ring=lead?.rings[1];
+   if(!subject||!ring||state.stage!=='kill')throw Error('Missing Rowan and her ambush flight');
+   advanceFoundryConvoy(lead,20);
+   const basis=V.basis(lead.yaw,lead.pitch);
+   look(subject,mountToWorld([-84,42,-45],[0,0,0],basis,1),V.mul(basis[1],-10));
+   // Resume the convoy one impact short of the original trailer-loss condition.
+   // The last bolt still has to fly through the game and strike the actual pod.
+   state.rowanHits=59;
+   const shooter=world.find(e=>e.ambushSlot===4),spec=U.guns[shooter.gunIndex];
+   const aim=mountToWorld([-.57,-.06,.04],subject.pos,basis,subject.scale);
+   launchBolt(V.sub(aim,V.mul(basis[0],spec.projectileSpeed*.60)),V.mul(basis[0],spec.projectileSpeed),
+     {source:shooter.id,who:'enemy',victim:subject.id,weaponKind:spec.kind,weaponIndex:shooter.gunIndex,damage:spec.damage,col:spec.color,ttl:1});
+  }else if(subject?.prisonBatteries){
+   if(npcWeaponMounts(subject).length!==5||vesselHullMesh(subject)!==Landmarks.prisonTransport())throw Error('Missing Cinder pressure hull or gun crew');
+   const basis=V.basis(subject.yaw,subject.pitch);
+   look(subject,mountToWorld([93,34,-54],[0,0,0],basis,1),V.mul(basis[1],-11));
+  }else if(subject?.convoy&&subject.freighters){
+   const seats=subject.freighters.map(e=>vesselHullMesh(e).podSeats?.length);
+   if(seats.join()!=='4,2,2'||npcWeaponMounts(subject).length!==5)throw Error('Missing Foundry convoy pods or turrets');
+   const basis=V.basis(subject.yaw,subject.pitch),eye=mountToWorld([68,29,62],subject.pos,basis,1);
+   look(subject,V.sub(eye,subject.pos),mountToWorld([0,-12,-9],[0,0,0],basis,1));
   }else look(subject,scene.offset||[42,21,-Math.max(110,subject?.r*3||0)]);
   flight.view=scene.view||'cockpit';return frame;
  }

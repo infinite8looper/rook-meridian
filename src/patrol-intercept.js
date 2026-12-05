@@ -3,6 +3,32 @@
 // The two long diversions share one rescue flight from the first radio call
 // through contact. Existing pilots already on the old route retain its fixes.
 const cinderDistressOffset=[-8950,1150,7250];
+const cinderMaxHull=69300*.15,cinderBurningHull=cinderMaxHull*.05;
+const cinderWingOffsets=[[0,0,0],[35.85,.8,30.58],[-12.24,1.24,-45.49],[70.01,1.45,62.22]];
+
+// A patrol pilot crossing a shot meant for a raider takes the hit. Keep
+// that intent with the projectile even if Rook changes contacts in flight.
+function aimingAtPatrolRaider(origin,axis,spec,contact){
+ const mission=p?.mission;
+ if(!(mission?.foundryRevision>=5&&mission.rescueEngaged))return false;
+ contact??=target();
+ if(!contact?.rescueAttacker||contact.dead)return false;
+ if(!axis)return true; // A missile already has a positive lock on this contact.
+ const aim=aimSolution(contact,spec.projectileSpeed||600,origin,!!spec.beam)||contact.pos;
+ const offset=V.sub(aim,origin),along=V.dot(offset,axis);
+ return along>0&&along<=spec.range&&V.len(V.sub(offset,V.mul(axis,along)))<(contact.r||0)+along*.045;
+}
+
+function restoreCinderHull(m){
+ // Preserve the damage already played and the separately saved retry point.
+ if(m.intercept||m.rescueContacts)m.cinderOldWing=true;
+ const factor=cinderBurningHull/180;
+ if(m.rescueHull!=null)m.rescueHull*=factor;
+ for(const craft of [m.intercept?.craft,m.intercept?.checkpoint?.intercept?.craft]){
+  if(!craft)continue;
+  craft.health*=factor;craft.maxHealth=cinderMaxHull;
+ }
+}
 
 const patrolCruiseSpeed=300;
 function flyingPatrolCourse(target){
@@ -20,6 +46,10 @@ function buildPatrolIntercept(stage,craft){
 
 function interceptSpawn(stage,craft,i){
  if(stage.prison){
+  if(stage.count===8){
+   // Anchor both original four-ship formations to the liner's local fix.
+   return V.add(i<4?[173,-29,-9]:[2417,1836,3916],cinderWingOffsets[i%4]);
+  }
   // The first pair is on its next run at the leaking stern. Reinforcements
   // approach from the opposite side and need time to enter weapons range.
   return i<2?[480-i*820,140+i*105,-3760-i*350]:[(i-3)*280,190+(i-2)*85,2050+(i-2)*210];
@@ -53,7 +83,9 @@ function updatePatrolIntercept(craft,stage,range,dt){
  if(stage.survivor&&s.crossing&&!s.canopy&&s.age-s.crossedAt>=12){
   s.canopy=true;say(stage.distress,craft.name,1);save();
  }
- if(!m.rescueEngaged&&range<(stage.prison?1900:1150)){
+ const prisonWing=stage.prison&&stage.count===8;
+ const ward=prisonWing&&!m.rescueEngaged?patrolActor('ward'):null;
+ if(!m.rescueEngaged&&(range<(prisonWing?4000:stage.prison?1900:1150)||ward&&dist(ward.pos,craft.pos)<4000)){
   m.rescueEngaged=true;s.merged=s.age;
   const foe=nearest(world.filter(e=>e.rescueAttacker&&!e.dead));
   if(foe)focusId=objectiveId=foe.id;
@@ -65,7 +97,14 @@ function updatePatrolIntercept(craft,stage,range,dt){
    pilot:{pos:flight.pos,yaw:flight.yaw,pitch:flight.pitch,roll:flight.roll}}));
   save();
  }
- if(stage.prison&&m.rescueEngaged&&!s.reserve&&s.age-s.merged>=25)callCinderReserve(stage,craft);
+ if(stage.prison&&stage.count!==8&&m.rescueEngaged&&!s.reserve&&s.age-s.merged>=25)callCinderReserve(stage,craft);
+ if(craft.prisonBatteries&&m.rescueEngaged&&craft.health>0){
+  if(s.bulkheadAt==null&&craft.health<=craft.maxHealth*.04){
+   s.bulkheadAt=s.age;patrolCall('bulkhead',1);save();
+  }else if(s.bulkheadAt!=null&&!s.bridgeAir&&s.age-s.bulkheadAt>=8&&craft.health<=craft.maxHealth*.02){
+   s.bridgeAir=true;patrolCall('bridgeAir',1);save();
+  }
+ }
 }
 
 function callCinderReserve(stage,craft){

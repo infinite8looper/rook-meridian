@@ -91,7 +91,7 @@ const READS = Object.freeze({
      const loot=seen.filter(e=>e.kind==='salvage'&&/nanobot|shield batter/i.test(e.name)).map(view).sort((a,b)=>a.d-b.d)[0];
      if(loot){const e=world.find(q=>q.id===loot.id),q=renderer.project(e.pos);o.loot={...loot,x:q.x,y:q.y,z:q.z}}o.hostiles=hostile.length;o.hostileHealth=hostile.reduce((s,e)=>s+(e.health||0),0);
      if(t&&renderer&&renderer.project){const q=renderer.project(t.pos);o.aim={id:t.id,x:q.x,y:q.y,z:q.z};
-       try{const lead=aimSolution(t,o.f.gunSpeed,f.pos,false);if(lead){const l=renderer.project(lead);o.aim.lead={x:l.x,y:l.y,z:l.z}}}catch(e){o.aim.leadError=String(e)}}
+       try{const lead=aimSolution(t,o.f.gunSpeed,f.pos,!!g?.beam);if(lead){const l=renderer.project(lead),d=V3(lead,f.pos);o.aim.lead={x:l.x,y:l.y,z:l.z,local:b.map(axis=>dot(d,axis))}}}catch(e){o.aim.leadError=String(e)}}
    }}catch(e){o.flightError=String(e)}
    try{
      const rect=e=>{const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,h:r.height}};

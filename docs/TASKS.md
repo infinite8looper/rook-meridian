@@ -7,6 +7,17 @@ For the original player requests, concrete implementation approaches and visual 
 - [x] Reconcile all normal forward-gun and sold-turret munition yields with the original data. Time the starter laser and pulse specialist against the same ship. Check a frontier fighter with its proper hull and generator.
 - [ ] Fly the same early and frontier encounters against maneuvering wings with live weapons. Time a campaign encounter separately before changing the strength of a named story ship.
 
+- [x] Restore the opening transports’ hull capacity and distinguish an individual casualty from loss of the flagship. Carry the named casualty into the arrival radio and landing-pad conversation.
+- [x] Fit the four U1 carriages and fifth U3 turret to the Foundry transports. Read the freight in the scanner and exercise both deck and keel fire arcs.
+- [x] Rebuild the surveyed six-fighter ambush, staged pursuit and optional return waves. Check time and range triggers, individual losses, saved positions and the escape without clearing the reserve fighters.
+- [x] Fly the six-fighter ambush and escape in the starter ship with two attackers assigned to Rook. The fight took 194 seconds, the escape 98 seconds, and Alder, Rowan and Larch all landed. Rook retained 67 hull throughout.
+- [x] Build distinct four- and two-pod transports. Match the crew’s scanner reports, discovery notebook and turret seats to the physical ships. Verify the assembly position and outside wing clearance.
+- [x] Repeat the sortie with the larger hulls and original gun timing. The convoy reached Foundry after one restart, both trailers were lost and their rescue messages played. The exposed, stationary pilot eventually lost all shields and 32 hull. The saved pilot in the freighter’s shadow took no hits in the 80-second control.
+- [x] Restore Rowan’s 60-hit trigger and the flagship loss outside the 2 km lane perimeter. Verify the 2.5-second breakup, checkpoint rollback, safe independent entry, formation transit and save restoration mid-breakup. The bow and stern drift as solid wrecks and survive a return to the system.
+- [x] Restore Cinder’s damaged hull, two four-fighter groups, five working liner turrets and both damage-triggered radio calls. The starter crew cleared the eight-ship fight without a checkpoint retry. Deliberate player fire can still lose the liner.
+- [x] Fly the defense with Cinder’s five operational turrets. Both distress recordings played. The fight took 176.7 game seconds with no retry and Rook retained 67 hull.
+- [ ] Review the acting and mix of both distress calls. Verify retail protection semantics and compare the relative scale of the liner, its defenders and the fighters to the original cockpit footage.
+
 ## Slate receiving deck · visual rework still open
 
 - [ ] Jeremy reviewed the latest custody transfer and said it “still looks (really) bad”. Rework the human models, their textures, the scene objects and the parked ship together. Use the Hovis and cutscene art as the fidelity target. Compare faces, hands and garment construction on the moving people, then inspect the pod, trolley, deck fittings and ship at the same camera distance. Review the entire shot in motion, including the fallback renderer, before calling this done.
