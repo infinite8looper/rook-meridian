@@ -60,7 +60,7 @@ function observeContact(e,source,system=p.system){
  if(isWalkerRig(e))return recordObservation('installation',[system,e.name],e.name,source,{walkerRig:e.walkerRig,furnaceMiner:e.furnaceMiner,walkerPlatform:e.walkerPlatform,walkerMineral:e.walkerMineral,cutterSeats:e.cutterSeats},system);
  if(e.walkerBuilding)return recordObservation('installation',[system,e.name],e.name,source,{veilPart:e.veilPart,walkerBuilding:true},system);
  if(e.veilPart&&e.kind!=='wreck')return recordObservation('installation',[system,e.name],e.name,source,{veilPart:e.veilPart},system);
- if(e.shelfBattery)return recordObservation('installation',[system,e.name],e.name,source,{shelfBattery:true,furnaceWatch:e.furnaceWatch},system);
+ if(e.shelfBattery)return recordObservation('installation',[system,e.name],e.name,source,{shelfBattery:true,furnaceWatch:e.furnaceWatch,picket:e.picket},system);
  if(e.spireBattery)return recordObservation('installation',[system,e.name],e.name,source,{spireBattery:true},system);
  if(e.verdantBattery)return recordObservation('installation',[system,e.name],e.name,source,{verdantBattery:true},system);
  if(e.iceBattery!==undefined)return recordObservation('installation',[system,e.name],e.name,source,{iceBattery:true},system);
@@ -133,6 +133,7 @@ function notebookNote(e){
  if(e.saffronTerminal)return e.saffronTerminal===1?'I counted eight doors round the hub. The light beside ours went green while the other seven stayed amber. Freight goes through the cranes overhead.':'Two receiving doors, a medium loading arm and a heavy moor. The lights in the assay offices stay on between shifts.';
  if(e.shelfBerth)return 'Someone put kitchens behind the amber windows on either side of the dock. Even from outside I could tell which shifts were home. The gun crews have separate stairs.';
  if(e.furnaceWatch)return furnaceWatchPosts[e.furnaceWatch-1].note;
+ if(e.picket)return frontierBatteryNote(e);
  if(e.shelfBattery)return 'A pair of metal collars set into living-looking stone. I watched one barrel turn while its neighbour kept covering the fold.';
  if(e.silverSpire)return 'You can find Yae’s window by following the ore cage to the top of the rails. When the lift stops, the whole station seems to go quiet.';
  if(e.badlandsQuay)return "Two doors cut into the same rock. The red lamps lead under the crane. I saw Strider watching from the machine shop.";

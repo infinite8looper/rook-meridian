@@ -10572,6 +10572,80 @@ test('destroying one fragment watch leaves the other crews on station through ex
  `);
  assert.ok(run('guards.length===2&&guards.find(e=>e.name===first.name).health===before&&!guards.some(e=>e.name===second.name)&&guards.find(e=>e.name===third.name).health===third.maxHealth'));
 });
+// Literal fixes and headings from the pinned charts, with each loadout's gun count and
+// armour multiplier. An anchored group keeps its surveyed offsets from the named ports.
+const surveyedPickets={
+ 'Omega-5':[
+  ['Silent Front west picket','Corsairs',2,7.698679,[['Cadiz Base',[-7861,0,10585]],['Ronneburg Base',[11560,0,-4979]]],
+   [[1654,0,13695,0],[-1001,0,11669,0],[-2908,0,10107,0],[-4317,0,8151,0],[-5523,0,5803,0],[-6561,0,3609,0],[-6116,0,4735,0],[-6877,0,2643,0],[-5004,0,7048,0],[-3673,0,9270,0],[-2080,0,10922,0],[256,0,12733,0]]],
+  ['Silent Front east picket','Red Hessians',2,7.698679,[['Cadiz Base',[-7861,0,10585]],['Ronneburg Base',[11560,0,-4979]]],
+   [[7111,0,-1601,0],[5620,0,-3360,0],[3962,0,-5512,0],[8904,0,308,0],[10895,0,2786,0],[12545,0,4858,0],[13616,0,6001,0],[11712,0,3691,0],[9838,0,1381,0],[7904,0,-747,0],[6298,0,-2632,0],[4751,0,-4425,0],[3026,0,-6006,0]]]],
+ 'Omicron Alpha':[
+  ['Driftside watch','Outcasts',1,14.426456,null,[[-29430,0,11120,45],[-28953,0,11733,0]]],
+  ['Duskside watch','Outcasts',1,14.426456,null,[[28604,0,2382,130],[28583,0,3126,-140]]]],
+ 'Omicron Gamma':[
+  ['Lanternside watch','Corsairs',2,14.426456,[['hole:Omicron Theta',[-3886,0,-29147]]],[[-4236,0,-28478,-40],[-3390,0,-28527,40]]],
+  ['Ochre watch','Corsairs',2,14.426456,[['hole:Omega-41',[-23445,0,8177]]],[[-22920,0,7846,0],[-22863,0,8481,0]]]]
+};
+test('frontier pickets stand at their surveyed fixes with the charted owner, hull, gun count and gun figures',()=>{
+ const run=game();
+ for(const [system,groups] of Object.entries(surveyedPickets)){
+  run(`p=newPilot('free');p.system=${JSON.stringify(system)};p.port=null;spawnLocal();enterFlight();`);
+  assert.equal(run('world.filter(e=>e.picket).length'),groups.reduce((n,g)=>n+g[5].length,0),system);
+  for(const [prefix,faction,guns,armor,anchor,fixes] of groups){
+   const shift=anchor?JSON.parse(run(`JSON.stringify((()=>{const ports=${JSON.stringify(anchor)}.map(([name])=>laneRoutePort(name).pos);
+    return [0,1,2].map(i=>ports.reduce((s,q)=>s+q[i],0)/ports.length)})())`)).map((n,i)=>n-anchor.reduce((s,[,fix])=>s+fix[i],0)/anchor.length):[0,0,0];
+   for(const [i,[x,y,z,yaw]] of fixes.entries()){
+    const got=JSON.parse(run(`(()=>{const e=world.find(e=>e.name===${JSON.stringify(prefix+' '+(i+1))});if(!e)return 'null';
+     const want=${JSON.stringify([x+shift[0],y+shift[1],z+shift[2]])},body=world.find(b=>b.kind==='planet'&&dist(b.pos,want)<b.r+132);
+     focusId=e.id;flight.pos=V.add(e.pos,[0,125,0]);scanTarget();
+     return JSON.stringify({off:dist(e.pos,want),lifted:!!body,surface:body?dist(e.pos,body.pos)-body.r:null,yaw:Math.round(e.yaw*180/Math.PI),faction:e.faction,hull:e.maxHealth,health:e.health,shield:e.shield,
+      guns:defenseGunCount(e),report:e.scanReport.weapons.map(w=>[w.rate,w.range]),role:e.scanReport.role,
+      clear:world.every(o=>o===e||!['planet','station','rock','gate','hole','wreck'].includes(o.kind)||dist(o.pos,e.pos)>o.r+e.r),note:notebookNote(Object.values(p.notebook).find(n=>n.name===e.name))})})()`));
+    assert.ok(got,prefix+' '+(i+1));
+    if(got.lifted)assert.ok(got.off<200&&Math.abs(got.surface-132)<1e-6,prefix+' '+(i+1)+' lifted '+got.off);
+    else assert.ok(got.off<1e-6,prefix+' '+(i+1)+' is '+got.off+' m from its fix');
+    assert.deepEqual([got.yaw,got.faction,got.guns,got.report,got.shield,got.clear],[yaw,faction,guns,Array(guns).fill([2,1100]),0,true],prefix+' '+(i+1));
+    assert.ok(Math.abs(got.hull-1600*armor/10)<1e-9&&got.health===got.hull,prefix+' hull '+got.hull);
+    assert.equal(got.role,guns===1?'Armed rock watch':'Armed rock picket');assert.match(got.note,guns===1?/One gun collar/:/Two gun collars/);
+   }
+  }
+ }
+ // Only the lower Ochre platform needs lifting clear of the enlarged world.
+ assert.equal(run(`p.system='Omicron Gamma';spawnLocal();world.filter(e=>e.picket&&world.some(b=>b.kind==='planet'&&Math.abs(dist(b.pos,e.pos)-b.r-132)<1e-6)).map(e=>e.name).join()`),'Ochre watch 2');
+ // Hollow Dusk's two fold watches carry the same grade-seventeen hull at their charted fixes.
+ run(`p=newPilot('free');p.system='Omicron Beta';p.port=null;spawnLocal();enterFlight();`);
+ assert.deepEqual(JSON.parse(run(`JSON.stringify(world.filter(e=>e.shelfBattery).map(e=>[e.name,e.pos,defenseGunCount(e),Math.round(e.maxHealth*1e6)/1e6]))`)),
+  [['North fold watch',[614,0,-13363],2,2308.23296],['South fold watch',[2381,0,13005],2,2308.23296]]);
+});
+test('a hostile picket fires each gun on the half second at 1,222 m/s and a destroyed one stays down through reload',()=>{
+ const run=game(true);
+ for(const [system,name,guns] of [['Omicron Alpha','Driftside watch 1',1],['Omega-5','Silent Front east picket 4',2],['Omicron Gamma','Lanternside watch 1',2]]){
+  run(`p=newPilot('free');p.system=${JSON.stringify(system)};p.port=null;spawnLocal();enterFlight();
+  var post=world.find(e=>e.name===${JSON.stringify(name)}),mate=world.find(e=>e.picket&&e!==post),others=world.filter(e=>e.picket).length;
+  p.rep[post.faction]=25;var calm=!isHostile(post);p.rep[post.faction]=-70;var angry=isHostile(post);
+  world=[post,mate];var seat=defenseMount(post,0);flight.pos=V.add(seat.anchor,[0,250,0]);flight.vel=[0,0,0];bolts=[];var shots={};
+  for(let j=0;j<190;j++){simTime+=.02;const prev=bolts.length;updateDefenseBattery(post,flight,.02);for(const b of bolts.slice(prev))(shots[b.mount]??=[]).push(simTime)}
+  var samples=bolts.map(b=>[b.ttl,V.len(b.vel),b.damage]);
+  flight.pos=V.add(seat.anchor,[0,1400,0]);bolts=[];post.batteryReload=[0,0];for(let j=0;j<60;j++){simTime+=.02;updateDefenseBattery(post,flight,.02)}var far=bolts.length;
+  spawnLocal();post=world.find(e=>e.name===${JSON.stringify(name)});mate=world.find(e=>e.picket&&e!==post);
+  hurt(mate,45,0,'kinetic');hurt(post,1e6,0,'kinetic');var worn=mate.health,mateName=mate.name;
+  save();var stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('free');
+  var after=world.filter(e=>e.picket);`);
+  assert.ok(run('calm&&angry'),name);
+  assert.equal(run('Object.keys(shots).sort().join()'),guns===1?'t0':'t0,t1',name);
+  assert.ok(run('Object.values(shots).every(times=>times.length>=4&&times.slice(1).every((t,i)=>t-times[i]>=.5-1e-8&&t-times[i]<.53))'),name+' refire');
+  assert.ok(run('samples.length>0&&samples.every(([ttl,v,d])=>Math.abs(ttl-.9)<1e-8&&Math.abs(v-1222.2)<1e-6&&d===13.18)'),name+' rounds');
+  assert.equal(run('far'),0,name+' fired beyond 1,100 m');
+  assert.ok(run(`after.length===others-1&&!after.some(e=>e.name===${JSON.stringify(name)})&&after.find(e=>e.name===mateName).health===worn&&worn<after.find(e=>e.name===mateName).maxHealth`),name+' reload');
+ }
+ // A story flight and an unsurveyed chart keep the earlier sky.
+ run(`p=newPilot('free');p.system='Omicron Alpha';delete p.dawnBurialChart;p.loc={pos:[0,0,0]};p.port=null;spawnLocal(true);var plain=world.filter(e=>e.picket).length+(p.dawnBurialChart?1:0);
+ p=newPilot('free');p.system='Omega-5';p.port=null;p.mission={source:'story',index:0,step:0,n:0,system:'Omega-5',def:{title:'Held',reward:0,steps:[{kind:'scan',count:1,text:'Hold'}]}};
+ world=[];placeFrontierBatteries();var story=world.length;`);
+ assert.equal(run('plain+story'),0);
+});
+
 test('fragment watch shutters seal on an approaching enemy and uncover the quarters after it clears the post',()=>{
  const run=game();run(`p.system='Omega-11';p.port=null;spawnLocal();enterFlight();
  const e=world.find(q=>q.furnaceWatch===1),b=V.basis(e.yaw);world=[e];p.rep['Red Hessians']=-70;
