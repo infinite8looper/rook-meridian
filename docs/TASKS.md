@@ -9,7 +9,8 @@ For the original player requests, concrete implementation approaches and visual 
 
 - [x] Restore the opening transports’ hull capacity and distinguish an individual casualty from loss of the flagship. Carry the named casualty into the arrival radio and landing-pad conversation.
 - [x] Fit the four U1 carriages and fifth U3 turret to the Foundry transports. Read the freight in the scanner and exercise both deck and keel fire arcs.
-- [ ] Rebuild the surveyed six-fighter ambush, staged pursuit and return waves. Play the opening in a starter ship and compare time under fire, field repairs, convoy losses and time to the escape ring.
+- [x] Rebuild the surveyed six-fighter ambush, staged pursuit and optional return waves. Check time and range triggers, individual losses, saved positions and the escape without clearing the reserve fighters.
+- [ ] Fly the final six-fighter ambush and escape in the starter ship with the two attackers assigned to Rook. Compare time under fire, field repairs, convoy losses and time to the ring.
 
 ## Slate receiving deck · visual rework still open
 

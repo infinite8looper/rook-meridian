@@ -2445,6 +2445,46 @@ test('Foundry crews scan as loaded transports and fire their mounted carriages f
  assert.ok(run("manifest.weapons.length===5&&manifest.cargo.Pharmaceuticals===2000&&manifest.cargo['Food Rations']===2000&&rowan.cargo['Food Rations']===2000&&!rowan.cargo.Pharmaceuticals"));
 });
 
+test('the six opening Rogues keep their chart fixes, fitted guns and individual losses when the pilot returns',()=>{
+ const run=game();
+ run(`p=newPilot('classic');spawnLocal();enterFlight();p.mission={source:'story',index:0,step:3,n:0,system:p.system,foundryRevision:4};buildStage(false);
+ let leader=world.find(e=>e.convoy),raiders=world.filter(e=>e.ambushSlot!==undefined),ward=world.find(e=>e.foundryWard);
+ flight.pos=V.add(leader.pos,[220,130,-180]);const assignments=raiders.map(e=>foundryAmbushTarget(e,leader)?.name||'pilot');
+ const fixes=raiders.map(e=>V.sub(e.pos,leader.pos)),loadout=npcWeaponMounts(raiders[0]).map(m=>U.guns[m.index].registry);
+ const enemy=raiders[4];enemy.pos=V.add(enemy.pos,[13,6,-7]);enemy.vel=[15,2,6];enemy.health=57;enemy.cmStock=8;ward.health=90;
+ hurt(raiders[2],1e5,1e5);saveFoundryFlight();let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');
+ raiders=world.filter(e=>e.ambushSlot!==undefined);ward=world.find(e=>e.foundryWard);const survivor=raiders.find(e=>e.ambushSlot===4);`);
+ assert.ok(run('fixes.length===6&&fixes.every((p,i)=>dist(p,foundryRogueFixes[i])<1e-6)'));
+ assert.equal(run('loadout.join()'),'Azrael,Azrael,Drail');
+ assert.equal(run('assignments.join()'),'pilot,pilot,Ellis Ward · Gamma Six,USV Alder,USV Rowan,USV Larch');
+ assert.ok(run("p.mission.n===1&&step().count===6&&raiders.length===5&&!raiders.some(e=>e.ambushSlot===2)&&ward.health===90&&survivor.health===57&&survivor.cmStock===8&&dist(survivor.pos,enemy.pos)<1e-6"));
+ run('hurt(ward,1e5,1e5)');
+ assert.ok(run("p.mission.n===0&&world.filter(e=>e.ambushSlot!==undefined&&!e.dead).length===6&&world.find(e=>e.foundryWard&&!e.dead).health===180"));
+ run("for(const e of world.filter(e=>e.ambushSlot!==undefined))hurt(e,1e5,1e5)");
+ assert.equal(run('step().kind'),'escape');
+});
+
+test('the Foundry pursuit arrives by time and range and its two reserve flights survive a reload',()=>{
+ const run=game();
+ run(`p=newPilot('classic');spawnLocal();enterFlight();p.mission={source:'story',index:0,step:4,n:0,system:p.system,foundryRevision:4};buildStage(false);
+ let leader=obj(),state=p.mission.convoy,entry=leader.rings[state.leg];
+ const axis=V.unit(V.sub(getE(entry.mate).pos,entry.pos));
+ state.pos=V.sub(entry.pos,V.mul(axis,2200));foundryPose(leader,state.pos,axis);
+ flight.pos=V.add(leader.pos,[4000,0,0]);const live=()=>world.filter(e=>e.pursuer!==undefined&&!e.dead);
+ advanceFoundryConvoy(leader,3.9);const quiet=!live().length;advanceFoundryConvoy(leader,.11);
+ const pair=live().map(e=>Math.round(dist(e.pos,flight.pos)));while(dist(leader.pos,entry.pos)>801)advanceFoundryConvoy(leader,.1);
+ advanceFoundryConvoy(leader,.2);advanceFoundryConvoy(leader,.1);const six=live().length;
+ for(const e of live())hurt(e,1e5,1e5);
+ advanceFoundryConvoy(leader,7);saveFoundryFlight();let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');leader=obj();state=p.mission.convoy;
+ const reserveClock=state.reserveTime;advanceFoundryConvoy(leader,7);const stillQuiet=!live().length;
+ advanceFoundryConvoy(leader,1.1);const five=live().length;for(const e of live())hurt(e,1e5,1e5);advanceFoundryConvoy(leader,.1);
+ const last=live().map(e=>e.pursuer);`);
+ assert.ok(run("quiet&&pair.join()==='2400,2500'&&six===6&&reserveClock===7&&stillQuiet&&five===5&&last.join()==='11,12,13,14,15,16'"));
+ run(`flight.pos=leader.pos.slice();while(state.phase==='evade')advanceFoundryConvoy(leader,.1);advanceFoundryConvoy(leader,.1);
+ while(state.phase==='ride')advanceFoundryConvoy(leader,.2);flight.pos=leader.pos.slice();advanceFoundryConvoy(leader,.1);advanceFoundryConvoy(leader,22);`);
+ assert.ok(run("step().landingBrief&&world.filter(e=>e.fleeing&&!e.dead).length>=6"));
+});
+
 test('Iona answers Rook on the pad and Ward remembers her gift on the next assignment',()=>{
  const run=game();
  run(`mountViewer=()=>{};p=newPilot('classic');p.port='Pittsburgh';mode='station';

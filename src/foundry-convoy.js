@@ -25,6 +25,12 @@ const foundryFreighters = [
   {name:'USV Larch', model:7, side:39, aft:99}
 ];
 const foundryTransportHull=450;
+// Offsets from the lead transport in the retail lane-disruption checkpoint.
+const foundryRogueFixes=[
+  [927,378,-1087],[-1963,28,-307],[1607,278,-107],
+  [-928,128,-1097],[1540,225,279],[255,-175,-1456]
+];
+const foundryPursuitBearings=[[25,2400],[330,2500],[95,2600],[40,3000],[115,2500],[0,2700]];
 
 function foundryRings(){
   const route='Fort Bush → Pittsburgh';
@@ -66,8 +72,71 @@ function foundryState(stage,first,relay){
     state.pos=(state.pos||(stage.kind==='escort'?first:relay).pos).slice();
     state.checkpointPos=state.pos.slice();
     state.time=0;state.down=[];state.pursuit=[];state.ride=null;state.linked=false;
+    state.ambush=[];state.deployed=0;state.reserveTime=0;
+    state.checkpointWard=state.ward;
   }
   return state;
+}
+
+function fitFoundryRogue(pos,slot){
+  const model=Models.names.indexOf('Bloodhound'),enemy=makeEnemy(pos,true,slot,{model,enemyName:'Liberty Rogue'});
+  const gun=U.guns.findIndex(g=>g.registry==='Azrael'),nose=U.guns.findIndex(g=>g.registry==='Drail');
+  const difficulty=prefs.difficulty==='Cadet'?.68:prefs.difficulty==='Ace'?1.35:1;
+  Object.assign(enemy,{gunIndex:gun,gunSlots:3,gunLoadout:[gun,gun,nose],turretSlots:0,
+    shieldType:'graviton',health:285*difficulty,maxHealth:285*difficulty,shield:90*difficulty,
+    cmStock:20,missileStock:0,disruptorStock:0,foundryPass:slot});
+  return enemy;
+}
+
+function buildFoundryAmbush(leader){
+  const state=p.mission.convoy,ships=[];
+  for(const [slot,offset] of foundryRogueFixes.entries()){
+    const saved=state.ambush[slot];if(saved?.lost)continue;
+    const rogue=fitFoundryRogue(V.add(leader.pos,offset),slot);
+    rogue.ambushSlot=slot;rogue.yaw=Math.atan2(-offset[0],-offset[2]);
+    if(saved)Object.assign(rogue,saved);
+    ships.push(rogue);
+  }
+  return nearest(ships);
+}
+
+function buildFoundryWard(leader,state){
+  if(world.some(e=>e.foundryWard&&!e.dead))return;
+  const gun=U.guns.findIndex(g=>g.registry==='Justice Mk I');
+  const ward=add('traffic','Ellis Ward · Gamma Six',V.add(leader.pos,[-120,75,-186]),{
+    mission:true,foundryWard:true,model:6,scale:3,r:7,health:180,maxHealth:180,shield:110,
+    gunIndex:gun,gunSlots:2,gunLoadout:[gun,gun],turretSlots:0,cmStock:20,missileStock:0,disruptorStock:0
+  });
+  if(state.ward)Object.assign(ward,state.ward);
+  if(ward.npcLane){
+    const entry=leader.rings[state.leg];
+    ward.npcLane={...ward.npcLane,entry:entry.id,exit:entry.mate};
+  }
+}
+
+function flyFoundryWard(ward,dt){
+  const leader=world.find(e=>e.convoy&&!e.dead);
+  if(!leader||updateNpcLane(ward,dt))return;
+  const state=p.mission.convoy,entry=leader.rings[state.leg];
+  if(leader.npcLane&&dist(ward.pos,entry.pos)<450&&startNpcLane(ward,entry,getE(entry.mate)))return;
+  const enemy=nearest(world.filter(e=>(e.ambushSlot!==undefined||e.pursuer!==undefined)&&!e.dead&&!e.fleeing),ward.pos);
+  if(!enemy||leader.npcLane||dist(enemy.pos,leader.pos)>3500){followWingSlot(ward,dt,[-95,40,-110],leader);return;}
+  prepareNpc(ward);ward.fire-=dt;
+  flyCombatPass(ward,enemy.pos,dt,1);
+  updateNpcEquipment(ward,V.unit(V.sub(enemy.pos,ward.pos)),dt,enemy);
+  fireCombatSalvo(ward,enemy.pos,enemy,dt);
+}
+
+function foundryAmbushTarget(rogue,leader){
+  // The mission commits two attackers to the pilot. The others stay with
+  // the convoy when the pilot draws the first pair away.
+  if(!leader)return null;
+  if(dist(flight.pos,leader.pos)<2200){
+    const ahead=world.filter(e=>e.ambushSlot!==undefined&&!e.dead&&e.ambushSlot<rogue.ambushSlot);
+    if(ahead.length<2)return null;
+  }
+  if(rogue.ambushSlot===2)return world.find(e=>e.foundryWard&&!e.dead)||leader;
+  return leader.freighters.find(s=>s.freightSlot===rogue.ambushSlot%3)||leader;
 }
 
 function buildFoundryConvoy(stage){
@@ -88,10 +157,12 @@ function buildFoundryConvoy(stage){
   const entry=rings[state.leg],axis=V.unit(V.sub(getE(entry.mate).pos,entry.pos));
   foundryPose(leader,state.pos,axis);
   leader.npcLane=state.ride;
+  if(p.mission.foundryRevision>=4&&stage.kind!=='escort')buildFoundryWard(leader,state);
   if(stage.kind==='kill')setFoundryJammer(leader,true);
   if(stage.kind==='escape'){
     setFoundryJammer(leader,false);
-    spawnConvoyPursuers(state,relay.pos,axis);
+    if(p.mission.foundryRevision>=4)deployFoundryPursuit(state,0,state.deployed);
+    else spawnConvoyPursuers(state,relay.pos,axis);
   }
   return leader;
 }
@@ -123,16 +194,42 @@ function spawnConvoyPursuers(state,relay,axis){
   }
 }
 
+function deployFoundryPursuit(state,from,to){
+  for(let slot=from;slot<to;slot++){
+    if(state.down.includes(slot))continue;
+    const saved=state.pursuit[slot],flightIndex=slot<6?slot:slot<11?slot-6:slot-11;
+    const [bearing,distance]=foundryPursuitBearings[flightIndex],angle=flight.yaw+bearing*Math.PI/180;
+    const pos=saved?.pos||V.add(flight.pos,[Math.sin(angle)*distance,0,Math.cos(angle)*distance]);
+    const rogue=fitFoundryRogue(pos,slot);
+    rogue.pursuer=slot;rogue.yaw=angle+Math.PI;
+    if(saved)Object.assign(rogue,saved);
+  }
+  state.deployed=to;
+}
+
+function updateFoundryPursuit(state,range,dt){
+  state.time+=dt;
+  if(state.deployed===0&&state.time>=4)deployFoundryPursuit(state,0,2);
+  if(state.deployed===2&&range<=800)deployFoundryPursuit(state,2,6);
+  if(state.deployed===6&&state.down.length===6){
+    state.reserveTime+=dt;
+    if(state.reserveTime>=15)deployFoundryPursuit(state,6,11);
+  }else if(state.deployed===11&&state.down.length===11)deployFoundryPursuit(state,11,17);
+}
+
 function saveFoundryFlight(){
   const state=p.mission?.convoy;
   if(!state||p.system!==p.mission.system)return;
   state.linked=!!(transit?.formation&&getE(transit.formation)?.convoy);
   if(state.linked)state.slot=getE(transit.follow)?.freightSlot??0;
   for(const enemy of world){
-    if(enemy.pursuer===undefined||enemy.dead)continue;
-    state.pursuit??=[];
-    state.pursuit[enemy.pursuer]={pos:enemy.pos.slice(),vel:enemy.vel.slice(),yaw:enemy.yaw,
-      pitch:enemy.pitch,health:enemy.health,shield:enemy.shield,fire:enemy.fire};
+    if(!enemy.foundryWard&&enemy.ambushSlot===undefined&&enemy.pursuer===undefined)continue;
+    const flightState=enemy.dead?{lost:true}:{pos:enemy.pos.slice(),vel:enemy.vel.slice(),yaw:enemy.yaw,
+      pitch:enemy.pitch,roll:enemy.roll,health:enemy.health,shield:enemy.shield,fire:enemy.fire,
+      cmStock:enemy.cmStock,pass:enemy.pass?.slice()};
+    if(enemy.foundryWard)state.ward={...flightState,npcLane:enemy.npcLane?{...enemy.npcLane}:null};
+    else if(enemy.ambushSlot!==undefined)state.ambush[enemy.ambushSlot]=flightState;
+    else if(!enemy.dead)(state.pursuit??=[])[enemy.pursuer]=flightState;
   }
 }
 
@@ -183,6 +280,8 @@ function steerFoundry(leader,state,point,dt,speed){
 function advanceFoundryConvoy(leader,dt){
   const state=p.mission.convoy,entry=leader.rings[state.leg];
   if(state.phase==='jam')return;
+  if(p.mission.foundryRevision>=4&&(state.phase==='evade'||state.phase==='couple'))
+    updateFoundryPursuit(state,dist(leader.pos,entry.pos),dt);
   if(state.phase==='form'){
     const follow=getE(flight.auto);
     if(flight.autoMode==='formation'&&leader.freighters.includes(follow)&&dist(flight.pos,follow.pos)<145)
@@ -217,7 +316,8 @@ function advanceFoundryConvoy(leader,dt){
       foundryRadio('tow');
     const pose=npcLanePose(ride,ride.age);state.pos=pose.pos.slice();
     foundryPose(leader,state.pos,ride.axis,V.len(pose.vel));
-    if(step().kind==='escort'&&dist(leader.pos,ride.end)<85){
+    const disruptionRange=p.mission.foundryRevision>=4?2100:85;
+    if(step().kind==='escort'&&dist(leader.pos,ride.end)<disruptionRange){
       setFoundryJammer(leader,true);
       if(transit?.formation===leader.id)releaseDisruptedLane();
       leader.npcLane=state.ride=null;
@@ -259,15 +359,21 @@ function loseFoundryShip(ship){
     foundryRadio(ship.freightSlot===1?'lostRowan':'lostLarch');
     notify(ship.name+' lost · escort '+leader.name+' to Foundry');save();return;
   }
+  retryFoundryConvoy(ship.name);
+}
+
+function retryFoundryConvoy(name){
+  const state=p.mission.convoy;
   if(transit?.formation)releaseDisruptedLane();
   delete p.mission.foundryMissing;
   state.hulls=state.checkpoint.slice();
+  state.ward=state.checkpointWard;
   delete state.stage;state.pos=state.checkpointPos?.slice();
   const expired=new Set(world.filter(e=>e.mission).map(e=>e.id));
   bolts=bolts.filter(b=>!expired.has(b.source)&&!expired.has(b.victim));
-  for(const e of world)if(e.freightSlot!==undefined)e.dead=true;
+  for(const e of world)if(e.freightSlot!==undefined||e.foundryWard)e.dead=true;
   p.mission.n=0;buildStage(true);
-  notify(ship.name+' lost · convoy checkpoint restored');save();
+  notify(name+' lost · convoy checkpoint restored');save();
 }
 
 function foundryHint(){

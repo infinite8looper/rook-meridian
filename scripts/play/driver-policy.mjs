@@ -29,7 +29,12 @@ export async function flightPolicy(ctx, s) {
   // Mission allies that turn hostile (stray fire) are not targets: a pilot knows his own wing.
   const turned = s.contacts.filter(c => c.hostile && c.mission && c.kind !== 'enemy');
   for (const c of turned) if (!(st.turned ??= new Set()).has(c.name)) { st.turned.add(c.name); ledger.anomaly(s, 'ally-turned-hostile', c.name + ' (' + c.kind + ', mission contact) is reading hostile at ' + Math.round(c.d) + ' m; the driver will not engage it'); }
-  const hostiles = s.contacts.filter(c => c.hostile && !turned.includes(c)), nearest = hostiles[0];
+  // The same friendly that turned under stray fire keeps its identity after
+  // being released from mission duty. Do not pursue it away from the berth.
+  const alliedContacts = st.turnedContacts ??= new Set();
+  const contactKey = c => [s.p.chapter, s.p.system, c.id, c.name].join('/');
+  for (const c of turned) alliedContacts.add(contactKey(c));
+  const hostiles = s.contacts.filter(c => c.hostile && !alliedContacts.has(contactKey(c))), nearest = hostiles[0];
   let fighting = nearest && (nearest.d < 900 || nearest.mission && nearest.d < 1500 || f.lastHitAgo < 5 && nearest.d < 1900 || st.combat && nearest.d < 2600);
   // Convoy discipline: on an escort leg the transports leave through the lane with whoever is in
   // formation, so stay on a short leash and only fight what comes to the convoy.
