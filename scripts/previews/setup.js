@@ -15,7 +15,20 @@ async function preparePreview(scene){
   flight.direction=V.basis(flight.yaw,flight.pitch);flight.cam=null;
  }
  let paint;
- if(scene.kind==='documentation'){paint=documentationPreview(scene,pointShip)}else if(scene.kind==='laneHorizon'){
+ if(scene.kind==='meshProbe'){
+  // One mesh builder alone in front of the camera, drawn by the game's own
+  // renderer. Used to compare WebGL with the Canvas back-face cull.
+  p.system='New York';p.port=null;spawnLocal();enterFlight();
+  // Several builders may share the frame, as the game draws a rock with its works.
+  const builds=[].concat(scene.mesh).map(code=>[code,new Function('return '+code)]),size=scene.size||1,target=scene.target||[0,0,0];
+  document.querySelector('#ui').style.visibility='hidden';
+  paint=()=>{
+   const r=renderer,camera=lookAt(scene.eye,target);
+   r.fog=null;r.begin(camera,null,'#778998',prefs.quality,null,{pos:V.add(scene.eye,scene.lamp||[-8,15,-3]),directional:true});
+   for(const [code,build] of builds)r.mesh('mesh probe '+code,build,[0,0,0],size,V.basis(),scene.mode||0);
+   r.finish();
+  };
+ }else if(scene.kind==='documentation'){paint=documentationPreview(scene,pointShip)}else if(scene.kind==='laneHorizon'){
   p.system=scene.system||'New York';p.port=null;
   if(scene.lane)p.greyhavenSurvey=1;
   spawnLocal();enterFlight();

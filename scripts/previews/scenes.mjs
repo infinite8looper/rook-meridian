@@ -1,4 +1,5 @@
 import {documentationScenes} from './documentation-scenes.mjs';
+import {meshProbes} from './mesh-probes.mjs';
 // Each recipe names a real port, ship, mission step or dialogue cue in the game.
 const room=(chapter,field,location,cue)=>({kind:'room',chapter,field,location,cue});
 const dealer=(ship,system,port)=>({kind:'dealer',ship,system,port});
@@ -180,4 +181,6 @@ export const scenes={
  'wick-observation-portrait':{kind:'wickGallery',cue:'reason',viewport:portrait}
 };
 
-export function previewFilename(name){return name+(scenes[name].motion?'.mp4':'.webp')}
+// Mesh probes are captured only when named with --only. They are not part of the gallery.
+export const recipes={...scenes,...meshProbes};
+export function previewFilename(name){return name+(recipes[name].motion?'.mp4':'.webp')}
