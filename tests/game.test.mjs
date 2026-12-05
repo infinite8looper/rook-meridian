@@ -3180,6 +3180,27 @@ test('Canvas interpolates the deck light across texels without darkening foregro
  assert.deepEqual(Array.from(samples),[96,255]);
 });
 
+test('software deck bounds keep grazing triangles and the turning throat inside the camera',()=>{
+ const run=game();const result=run(`(()=>{
+   const lensX=.8,lensY=.4,near=.15,matrix=[[1.2,0,.35],[.1,.92,0],[-.5,.18,1.1]],offset=[.1,-.24,1.45];
+   const planes=deckClipPlanes(matrix,offset,lensX,lensY,near);
+   let inside=0,outside=0;
+   for(let xi=-6;xi<=6;xi++)for(let yi=-4;yi<=4;yi++)for(let zi=-3;zi<=4;zi++){
+    const p=[xi*.38,yi*.35,zi*.41],vertices=[...p,...V.add(p,[.065,.09,.012]),...V.add(p,[-.11,-.04,.06])];
+    const box=deckBlockBounds(vertices,false)[0],culled=outsideDeckView(box,planes);
+    for(let i=0;i<9;i+=3){
+     const q=vertices.slice(i,i+3),[x,y,z]=matrix.map((row,j)=>V.dot(row,q)+offset[j]);
+     if(z>=near&&Math.abs(x)<=lensX*z&&Math.abs(y)<=lensY*z){inside++;if(culled)throw Error('Visible vertex lost');}
+    }
+    if(culled)outside++;
+   }
+   const neck=deckBlockBounds([.044,-.02,.038,.047,-.018,.035,.041,-.021,.033],true)[0];
+   const edge=deckClipPlanes(V.basis(),[1.047,0,1],1,1,.15);
+   return {inside,outside,kept:!outsideDeckView(neck,edge)};
+ })()`);
+ assert.ok(result.inside>500&&result.outside>300&&result.kept,JSON.stringify(result));
+});
+
 test('intersecting deck panels occlude locally in either draw order and clip at the camera',()=>{
  const run=game();const report=run(`(()=>{
    const r=Object.create(DeckRaster.prototype);

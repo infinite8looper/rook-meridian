@@ -2716,6 +2716,8 @@
   const custodyPad=Object.freeze([-6.6,1.8,-.1]),custodyMouth=Object.freeze([custodyPad[0],custodyPad[1],-14]);
   function custodyBay(){
     const m=mesh(),deck='#39444c',rail='#83909a',paint='#b79c69';
+    // Every wall, floor tile and fitting in this room is a closed solid.
+    m.closedSolids=true;
     m.surfaceAtlas='art/deck-engineering.webp';
     for(let x=-4;x<=4;x++)for(let z=-3;z<=5;z++){
       const start=m.p.length;

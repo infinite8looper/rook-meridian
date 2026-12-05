@@ -30,13 +30,53 @@ class DeckNeckSkin {
   return this;
  }
 }
+// Nearby fittings often fill the entire camera while the far side of the
+// hangar is still submitted. Test small contiguous parts before lighting
+// their vertices. Bounds enclose every pose of the articulated neck.
+const deckBlockSize=64*9;
+function deckBlockBounds(positions,flexible){
+ const blocks=[];
+ for(let at=0;at<positions.length;at+=deckBlockSize){
+  let xmin=Infinity,ymin=Infinity,zmin=Infinity,xmax=-Infinity,ymax=-Infinity,zmax=-Infinity;
+  const end=Math.min(positions.length,at+deckBlockSize);
+  for(let i=at;i<end;i+=3){
+   const x=positions[i],y=positions[i+1],z=positions[i+2];
+   if(flexible&&y<jawHeight){
+    const r=Math.hypot(x,y,z);
+    xmin=Math.min(xmin,-r);ymin=Math.min(ymin,-r);zmin=Math.min(zmin,-r);
+    xmax=Math.max(xmax,r);ymax=Math.max(ymax,r);zmax=Math.max(zmax,r);
+   }else{
+    xmin=Math.min(xmin,x);ymin=Math.min(ymin,y);zmin=Math.min(zmin,z);
+    xmax=Math.max(xmax,x);ymax=Math.max(ymax,y);zmax=Math.max(zmax,z);
+   }
+  }
+  blocks.push([(xmin+xmax)/2,(ymin+ymax)/2,(zmin+zmax)/2,(xmax-xmin)/2,(ymax-ymin)/2,(zmax-zmin)/2]);
+ }
+ return blocks;
+}
+function deckClipPlanes(matrix,offset,lensX,lensY,near){
+ const [x,y,z]=matrix,planes=[];
+ function plane(a,b,c,d){planes.push([a,b,c,d,Math.abs(a),Math.abs(b),Math.abs(c)])}
+ plane(...z,offset[2]-near);
+ for(const sign of [-1,1]){
+  plane(z[0]*lensX+sign*x[0],z[1]*lensX+sign*x[1],z[2]*lensX+sign*x[2],offset[2]*lensX+sign*offset[0]);
+  plane(z[0]*lensY+sign*y[0],z[1]*lensY+sign*y[1],z[2]*lensY+sign*y[2],offset[2]*lensY+sign*offset[1]);
+ }
+ return planes;
+}
+function outsideDeckView(box,planes){
+ for(const p of planes){
+  if(p[3]+p[0]*box[0]+p[1]*box[1]+p[2]*box[2]+p[4]*box[3]+p[5]*box[4]+p[6]*box[5]<-.00001)return true;
+ }
+ return false;
+}
 class DeckRaster {
  constructor(width,height){
   this.width=width;this.height=height;
   this.tile=orbitalTile(width,height);this.ctx=this.tile.getContext('2d');
   this.frame=this.ctx.createImageData(width,height);
   this.depth=new Float32Array(width*height);
-  this.materials=new WeakMap();this.necks=new WeakMap();
+  this.materials=new WeakMap();this.necks=new WeakMap();this.blocks=new WeakMap();
   this.vertices=Array.from({length:3},()=>new Float64Array(8));
  }
  texture(image){
@@ -56,6 +96,9 @@ class DeckRaster {
  draw(renderer){
   this.depth.fill(0);this.frame.data.fill(0);
   this.sx=this.width/(2*renderer.lens[0]);this.sy=this.height/(2*renderer.lens[1]);
+  // Draw nearby opaque surfaces first. The existing depth test can skip
+  // hidden wall and deck pixels before their lighting and texture lookups.
+  renderer.faces.sort((a,b)=>a.proj.z-b.proj.z);
   for(const obj of renderer.faces)this.mesh(obj,renderer.cam);
   this.ctx.putImageData(this.frame,0,0);
   renderer.ctx.drawImage(this.tile,0,0,renderer.canvas.width,renderer.canvas.height);
@@ -78,7 +121,20 @@ class DeckRaster {
   const cloth=mode===11,metal=mode===0||mode===5||mode===7||mode===9;
   const detail=cloth||metal?this.texture(Art.image(cloth?obj.texture:obj.texture||'art/material-hull.webp')):null;
   const [rx,ry,rz]=matrix,actor=mode===11||mode===24;
+  const localEye=mesh.closedSolids?basis.map((axis,i)=>-V.dot(axis,relative)/scale[i]):null;
+  const planes=p.length>=deckBlockSize?deckClipPlanes(matrix,off,this.width/(2*this.sx),this.height/(2*this.sy),near):null;
+  let blocks=null;
+  if(planes){
+   if(!this.blocks.has(mesh))this.blocks.set(mesh,deckBlockBounds(mesh.p,!!obj.neck));
+   blocks=this.blocks.get(mesh);
+  }
   for(let i=0;i<p.length;i+=9){
+   if(blocks&&i%deckBlockSize===0&&outsideDeckView(blocks[i/deckBlockSize],planes)){
+    i+=deckBlockSize-9;continue;
+   }
+   // Cull the back wall of each solid tile before shading the floor
+   // visible above it. Open fabric, glass and interior shells stay two-sided.
+   if(localEye&&n[i]*(localEye[0]-p[i])+n[i+1]*(localEye[1]-p[i+1])+n[i+2]*(localEye[2]-p[i+2])<0)continue;
    const mapped=uv?.[2*i/3]>=0;
    const floor=mode===5&&Math.max(p[i+1],p[i+4],p[i+7])<.07?obj.deckLight:null;
    const grain=!mapped&&e[i/3]<=0&&(metal||cloth&&e[i/3]<0)?detail:null;
@@ -163,9 +219,9 @@ class DeckRaster {
    const floorU=fa+row*dfY+col*dfX,floorV=ga+row*dgY+col*dgX;
    for(let x=left,idx=y*w+left;x<right;x++,idx++,z+=dzX,lum+=dlX,u+=duX,v+=dvX){
     if(z<=depth[idx])continue;
-    depth[idx]=z;const at=idx*4;let light=lum/z;
+    depth[idx]=z;const at=idx*4,invZ=1/z;let light=lum*invZ;
     if(floor){
-     const fx=(floorU+(x-left)*dfX)/z-.5,fy=(floorV+(x-left)*dgX)/z-.5,tx=Math.floor(fx),ty=Math.floor(fy);
+     const fx=(floorU+(x-left)*dfX)*invZ-.5,fy=(floorV+(x-left)*dgX)*invZ-.5,tx=Math.floor(fx),ty=Math.floor(fy);
      if(tx>=0&&tx+1<floor.w&&ty>=0&&ty+1<floor.h){
       const i=ty*floor.w+tx,values=floor.pixels,u=fx-tx,v=fy-ty;
       const lower=values[i]+u*(values[i+1]-values[i]),upper=values[i+floor.w]+u*(values[i+floor.w+1]-values[i+floor.w]);
@@ -173,11 +229,11 @@ class DeckRaster {
      }
     }
     if(map&&grain){
-     const tu=u/z,tv=v/z,tx=Math.floor((tu-Math.floor(tu))*map.w),ty=Math.floor((tv-Math.floor(tv))*map.h);
+     const tu=u*invZ,tv=v*invZ,tx=Math.floor((tu-Math.floor(tu))*map.w),ty=Math.floor((tv-Math.floor(tv))*map.h);
      const matLight=light*(.52+map.pixels[(ty*map.w+tx)*4]/255*1.12);
      pixels[at]=red*matLight;pixels[at+1]=green*matLight;pixels[at+2]=blue*matLight;
     }else if(map){
-     const tx=Math.max(0,Math.min(map.w-1,Math.floor(u/z*map.w))),ty=Math.max(0,Math.min(map.h-1,Math.floor(v/z*map.h)));
+     const tx=Math.max(0,Math.min(map.w-1,Math.floor(u*invZ*map.w))),ty=Math.max(0,Math.min(map.h-1,Math.floor(v*invZ*map.h)));
      const source=(ty*map.w+tx)*4;
      pixels[at]=map.pixels[source]*light;pixels[at+1]=map.pixels[source+1]*light;pixels[at+2]=map.pixels[source+2]*light;
     }else{
