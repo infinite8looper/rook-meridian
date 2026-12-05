@@ -2,7 +2,35 @@
 const Art={
  images:new Map(),faults:new Set(),readyAt:new Map(),
  url(path){return globalThis.SIRIUS_ART?.[path]||path},
- image(path){if(!path||this.faults.has(path))return null;let img=this.images.get(path);if(!img){trimOrbitalCache(this.images,path,(_,key)=>this.readyAt.delete(key));if(worldMaps.has(path)){img=generatedWorldImage(path,worldMaps.get(path));this.images.set(path,img);return null}img=new Image();img.decoding='async';img.onload=()=>this.readyAt.set(path,Date.now());img.onerror=()=>this.faults.add(path);img.src=this.url(path);this.images.set(path,img)}return img.complete&&img.naturalWidth?img:null},
+ image(path){if(!path||this.faults.has(path))return null;let img=this.images.get(path);if(!img){trimOrbitalCache(this.images,path,(_,key)=>this.readyAt.delete(key));if(worldMaps.has(path)){img=generatedWorldImage(path,worldMaps.get(path));this.images.set(path,img);return null}img=new Image();img.decoding='async';img.onload=()=>this.readyAt.set(path,Date.now());img.onerror=()=>this.faults.add(path);img.src=this.url(path);this.images.set(path,img)}if(!img.complete||!img.naturalWidth)return null;return path==='art/deck-heads.webp'?this.crewHeadMaterial(img):img},
+ crewHeadMaterial(img){
+  if(this.headAtlas?.source===img)return this.headAtlas.canvas;
+  const canvas=document.createElement('canvas');canvas.width=img.width;canvas.height=img.height;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);
+  const {width:w,height:h}=canvas,halfW=w/2,halfH=h/2;
+  // Reserve room below the chin for the throat, keeping all facial landmarks registered.
+  ctx.drawImage(img,0,0,w,halfH,0,0,w,halfH*.279/.346);
+  const image=ctx.getImageData(0,0,w,h),pixels=image.data;
+  // The top swatches unwrap around the skull. Blend the photographed hair into
+  // the same nape skin as the moving neck at texel resolution, across UV seams.
+  for(let x=0;x<w;x++){
+   const role=Math.floor(x/halfW),angle=((x%halfW+.5)/halfW-.5)*Math.PI*2;
+   const back=clamp((-Math.cos(angle)-.10)/.90,0,1);
+   const centre=1.402+.064*smoothStep(back)+.008*Math.sin(angle)**2+back*(.002*Math.sin(9*angle)+.0014*Math.sin(17*angle-.3));
+   const halfWidth=.007+.014*back,first=Math.max(0,Math.floor((1.681-centre-halfWidth-.003)/.346*halfH));
+   for(let y=first;y<halfH;y++){
+    const level=1.681-(y+.5)/halfH*.346;
+    // Closely spaced short hairs break up the boundary while the underlying
+    // pigment gradually changes. The finer variation dies away on bare skin.
+    const strand=.0025*Math.sin(112*angle+level*64+1.8*Math.sin(21*angle+level*19));
+    const fade=smoothStep(clamp(.5+(centre-level+back*strand)/(2*halfWidth),0,1));
+    if(!fade)continue;
+    const [u,v]=deckNeckSkinUV(role+2,angle,level),at=(y*w+x)*4,skin=4*(Math.floor(v*h)*w+Math.floor(u*w));
+    for(let c=0;c<3;c++)pixels[at+c]+=(pixels[skin+c]-pixels[at+c])*fade;
+   }
+  }
+  ctx.putImageData(image,0,0);this.headAtlas={source:img,canvas};return canvas;
+ },
  opacity(path,now=Date.now()){if(!this.image(path))return 0;if(!this.readyAt.has(path))this.readyAt.set(path,now);const q=clamp((now-this.readyAt.get(path))/450,0,1);return q*q*(3-2*q)},
  cache(path){this.image(path)},
  panoramas:new Map(),
@@ -103,4 +131,9 @@ function drawFlightInstruments(w,h,g=pen){
   g.restore();g.fillText('SPD '+Math.round(f.speed)+' m/s',cx-span,h*.55);g.fillText('THR '+Math.round(f.throttle*100)+'%',cx+span,h*.55);
  }
  g.restore();
+}
+
+function deckNeckSkinUV(panel,angle,y){
+ // Skin beneath the ear in the profile photograph, clear of the collar.
+ return atlasQuarter(panel,.440+.064*Math.cos(angle),.885-.069*clamp((y-1.35)/.15,0,1));
 }

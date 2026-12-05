@@ -78,6 +78,7 @@ export const scenes={
  'juniper-retrieval':{kind:'custody',shot:'intercept'},
  'slate-reach-lane':{kind:'custody',shot:'naval'},
  'slate-bay-three':{kind:'custody',shot:'berth'},
+ 'slate-valve-check':{kind:'custody',shot:'inspection',startTime:10.75,motion:{frames:108,hz:18},viewport:{width:1080,height:676}},
  'slate-medical-inspection':{kind:'custody',shot:'inspection'},
  'slate-custody-transfer':{kind:'custody',shot:'trolley'},
  'ashby-unloading':{kind:'custody',shot:'unload'},

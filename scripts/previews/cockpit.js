@@ -42,3 +42,43 @@ async function cockpitPreview({ship:hull='Waylark',panel}){
  }
  return frame;
 }
+
+// Compare the two live surfaces through the same cockpit aperture used in flight.
+// The returns include their captions, so subtract caption alpha to isolate wires.
+function launchInkProbe(){
+ const sample=document.createElement('canvas');sample.width=240;sample.height=150;
+ const ctx=sample.getContext('2d',{willReadFrequently:true});
+ function pixels(layer,frame,w,h,aperture){
+  ctx.clearRect(0,0,sample.width,sample.height);
+  if(layer?.width){
+   ctx.drawImage(layer,0,0,sample.width,sample.height);
+   ctx.save();ctx.scale(sample.width/w,sample.height/h);ctx.translate(w/2,h/2);ctx.rotate(frame.roll);
+   ctx.globalCompositeOperation=aperture?'destination-out':'destination-in';
+   ctx.drawImage(projectorMask(frame).core,frame.left,frame.top,frame.width,frame.height);ctx.restore();
+  }
+  return ctx.getImageData(0,0,sample.width,sample.height).data;
+ }
+ return (checkFine=false)=>{
+  const w=overlay.clientWidth,h=overlay.clientHeight,frame=pilotPlateFrame(w,h);
+  const glass=pixels(canopyProjection?.layer,frame,w,h,true);
+  const captions=pixels(projectorCaptions,frame,w,h,false),returns=pixels(projectorReturns,frame,w,h,false);
+  const shell=pixels(projectorLayer,frame,w,h,false);
+  let coarseInk=0,fineInk=0,glassInk=0,wireInk=0;
+  let withoutFine;
+  if(checkFine){
+   // Isolate the fine winding in the finished shell. The charge front and
+   // coarse lines would also cover some of these pixels if measured alone.
+   const path=projectorField.minorPath;
+   try{
+    projectorField.minorPath=new Path2D();drawCockpitProjector(w,h,frame);
+    withoutFine=pixels(projectorLayer,frame,w,h,false);
+   }finally{projectorField.minorPath=path;drawCockpitProjector(w,h,frame)}
+  }
+  for(let j=3;j<glass.length;j+=4){
+   glassInk+=glass[j];wireInk+=Math.max(0,returns[j]-captions[j]);
+   coarseInk+=shell[j];
+   if(withoutFine)fineInk+=Math.max(0,shell[j]-withoutFine[j]);
+  }
+  return [glassInk,wireInk,coarseInk,fineInk];
+ };
+}

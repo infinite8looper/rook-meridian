@@ -741,8 +741,12 @@ function documentationPreview(scene,pointShip){
    const index=U.secondaries.findIndex(s=>s.registry==='Eraser');p.secondary=index;p.launcherOwned.push(index);
    enemy.shield=enemy.maxShield=140;secondary();
    const shot=bolts.find(b=>b.missileKind==='emp');if(!shot)throw Error('EMP failed to launch');
-   for(let i=0;i<130&&shot.age<shot.ttl;i++)updateProjectile(shot,1/120);
-   const pulse=eventsFX.find(e=>e.type==='emp');if(!pulse||enemy.shield>=140)throw Error('Shield contact missing');
+   // The Eraser accelerates after leaving its rack. Run its real motor and
+   // collision path until contact or the end of this round's service life.
+   const steps=Math.ceil(shot.ttl*120);
+   for(let i=0;i<steps&&shot.age<shot.ttl;i++)updateProjectile(shot,1/120);
+   const pulse=eventsFX.find(e=>e.type==='emp');
+   if(!pulse||enemy.shield>=enemy.maxShield)throw Error('Eraser expired without striking the shield at '+Math.round(dist(shot.pos,enemy.pos))+' m');
    for(let i=0;i<10;i++)updateFlight(1/120);
    look(enemy,[14,5,-72]);flight.view='cockpit';return frame;
   }

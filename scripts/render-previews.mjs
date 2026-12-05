@@ -33,6 +33,9 @@ const drafts=await mkdtemp(path.join(path.dirname(path.resolve(values.output)),'
 let chrome,endpoint;
 async function closeCaptureBrowser(browser){
  if(!browser)return;
+ // A surviving Chrome helper can inherit stderr. Release our read end so a
+ // completed capture can publish its files as soon as the browser exits.
+ browser.process.stderr.destroy();
  if(browser.process.exitCode===null&&browser.process.signalCode===null&&browser.process.pid){
   browser.process.kill();
   const force=setTimeout(()=>browser.process.kill('SIGKILL'),2500);
@@ -48,7 +51,7 @@ async function launchCaptureBrowser(bin){
   let tail='',launchError;
   child.stderr.setEncoding('utf8');child.stderr.on('data',chunk=>{tail=(tail+chunk).slice(-3500)});
   child.on('error',err=>{launchError=err});
-  chrome={process:child,closed:new Promise(resolve=>child.once('close',resolve))};
+  chrome={process:child,closed:new Promise(resolve=>{child.once('exit',resolve);child.once('error',resolve)})};
   const deadline=Date.now()+45000;
   while(Date.now()<deadline&&!launchError&&child.signalCode===null&&child.exitCode===null){
    const file=await readFile(path.join(dir,'DevToolsActivePort'),'utf8').catch(()=>null);
@@ -68,6 +71,49 @@ async function launchCaptureBrowser(bin){
   if(attempt<2){console.warn(lastError.message);await delay(500)}
  }
  throw lastError;
+}
+// Observe the same scene state and visible phases that a pilot sees in the movie.
+async function projectorFilm(evaluate){
+ await evaluate('globalThis.launchInk=launchInkProbe();true');
+ const stages=[new Set(),new Set(),new Set(),new Set()];
+ let coarseFrames=0,fineFrames=0,labelFrames=0,wireFrames=0;
+ return {async frame(i){
+  const phases=await evaluate('(()=>{const b=projectorIgnition();return b?[b.front/Math.PI,b.minor,b.labels,b.wires]:[]})()');
+  for(const [index,value] of phases.entries())if(value>0&&value<1)stages[index].add(Math.floor(value*16));
+  if(phases.length&&i%3===0){
+   const [glass,wires,shell,fine]=await evaluate('launchInk('+ (phases[0]>0&&phases[1]<1) +')');
+   if(!phases[0]&&shell>0)throw Error('Projector drew the shell before the emitter was active');
+   if(!phases[1]&&fine>0)throw Error('Fine windings appeared during the coarse grid pass');
+   if(phases[0]>0&&phases[0]<1&&shell>0)coarseFrames++;
+   if(phases[1]>0&&phases[1]<1&&fine>0)fineFrames++;
+   if(!phases[2]&&glass>0)throw Error('Windshield markings reached the glass before the label scan');
+   if(!phases[3]&&wires>0)throw Error('A wireframe appeared before the wireframe scan: '+wires);
+   if(phases[2]>0&&phases[2]<1&&glass>0)labelFrames++;
+   if(phases[3]>0&&phases[3]<1&&wires>0)wireFrames++;
+  }
+ },async finish(){
+  const samples=[coarseFrames,fineFrames,labelFrames,wireFrames];
+  if(stages.some(stage=>stage.size<8)||samples.some(n=>n<3)||!await evaluate('!projectorIgnition()&&projectorOnline()&&projectorLayer.isConnected&&!projectorLayer.hidden'))
+   throw Error('Launch capture missed a visible phase (coarse, fine, labels, wires): '+samples.join(', '));
+  return 'visible coarse, fine, label and wire samples '+samples.join(', ');
+ }};
+}
+function valveFilm(evaluate){
+ const angles=new Set(),readings=new Set();let reached=false,released=false;
+ return {async frame(){
+  const state=await evaluate(`(()=>{
+   if(mode!=='cine'||cinema.frames[cinema.index].shot!=='deck')throw Error('Left the receiving deck during inspection');
+   const {turn,pressure,reach}=custodyPressureCheck(cinema.deckAge);
+   return {turn,pressure,reach};
+  })()`);
+  angles.add(Math.round(state.turn*180/Math.PI));
+  readings.add(Math.round(100*state.pressure));
+  if(state.reach>.99)reached=true;
+  if(reached&&state.pressure>.99&&state.reach<.01)released=true;
+ },finish(){
+  if(!released||angles.size<15||readings.size<15)throw Error('Receiving deck capture missed the reach, valve turn, pressure rise or release');
+  return angles.size+' distinct valve angles and '+readings.size+' pressure readings';
+ }};
 }
 async function capture(name,url,take){
  const page=await(await fetch(endpoint+'/json/new?about:blank',{method:'PUT',signal:AbortSignal.timeout(20000)})).json();
@@ -138,7 +184,7 @@ async function capture(name,url,take){
   }
   if(scenes[name].kind==='documentation')await evaluate(await readFile(new URL('./previews/documentation.js',import.meta.url),'utf8'));
   if(scenes[name].kind==='custody')await evaluate(await readFile(new URL('./previews/custody.js',import.meta.url),'utf8'));
-  if(scenes[name].kind==='cockpit')await evaluate(await readFile(new URL('./previews/cockpit.js',import.meta.url),'utf8'));
+  if(['cockpit','projectorLaunch'].includes(scenes[name].kind))await evaluate(await readFile(new URL('./previews/cockpit.js',import.meta.url),'utf8'));
   await evaluate(await readFile(new URL('./previews/setup.js',import.meta.url),'utf8'));
   await evaluate('preparePreview('+JSON.stringify(scenes[name])+')');
   if(errors.length)throw Error(name+' '+errors.join('\n'));
@@ -146,18 +192,17 @@ async function capture(name,url,take){
   if(scenes[name].motion){
    const {frames,hz}=scenes[name].motion,dir=path.join(drafts,name);
    await mkdir(dir);
-   const stages=[new Set(),new Set(),new Set(),new Set()];
+   const film=scenes[name].kind==='custody'?valveFilm(evaluate):await projectorFilm(evaluate);
    for(let i=0;i<frames;i++){
-    const phases=await evaluate('gameLoop(lastRender+1000/'+hz+');(()=>{const b=projectorIgnition();return b?[b.front/Math.PI,b.minor,b.labels,b.wires]:[]})()');
-    for(const [index,value] of phases.entries())if(value>0&&value<1)stages[index].add(Math.floor(value*16));
+    await evaluate('gameLoop(lastRender+1000/'+hz+')');
+    await film.frame(i);
     const {data}=await send('Page.captureScreenshot',{format:'jpeg',quality:93});
     await writeFile(path.join(dir,String(i).padStart(3,'0')+'.jpg'),Buffer.from(data,'base64'));
    }
-   if(stages.some(stage=>stage.size<8)||!await evaluate('!projectorIgnition()&&projectorOnline()&&projectorLayer.isConnected&&!projectorLayer.hidden'))
-    throw Error('The launch capture missed a grid, label or wireframe stage or the settled display');
+   const result=await film.finish();
    if(errors.length)throw Error(errors.join('\n'));
    execFileSync('ffmpeg',['-nostdin','-loglevel','error','-framerate',String(hz),'-i','%03d.jpg','-c:v','libx264','-crf','18','-pix_fmt','yuv420p','-movflags','+faststart','-an',path.join(drafts,previewFilename(name))],{cwd:dir});
-   console.log('Recorded '+name+' across '+frames+' live cockpit frames');return;
+   console.log('Recorded '+name+' across '+frames+' live frames ('+result+')');return;
   }
   const selector=scenes[name].clip;
   const clip=selector&&await evaluate(`(()=>{const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();return {x:Math.floor(r.left)-14,y:Math.floor(r.top)-12,width:Math.ceil(r.width)+28,height:Math.ceil(r.height)+24,scale:1}})()`);

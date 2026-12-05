@@ -40,7 +40,7 @@ export async function fly(play,options={}){
   if(o.until&&o.until(s,stats)){stats.outcome='done';break}
   if(elapsed>=o.maxMs)break;
   if(o.frameEveryMs&&tick-lastFrame>=o.frameEveryMs){lastFrame=tick;const n=stats.frames.length;
-   const got=await play.sequence('fight-'+String(n).padStart(2,'0'),1,0);
+   const got=await play.sequence((o.framePrefix||'fight')+'-'+String(n).padStart(2,'0'),1,0);
    stats.frames.push({...got[0],label:'t+'+Math.round(elapsed/1000)+'s shield '+Math.round(100*s.shield/s.maxShield)+'% hull '+Math.round(100*s.hull/s.maxHull)+'% hostiles '+s.hostilesNear});}
   if(!o.parked){
    const cx=s.rect.l+s.rect.w/2,cy=s.rect.t+s.rect.h/2,t=s.tg,now=Date.now();

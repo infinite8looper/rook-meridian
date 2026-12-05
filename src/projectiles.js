@@ -38,7 +38,11 @@ function projectileImpact(b,from,to,pilotFrom=null,pilotFraction=1){const delta=
  if(b.who==='enemy'){const hit=pilotShotContact(from,to,pilotFrom,pilotFraction);if(hit&&hit.fraction*length<best)nearest={player:true,mount:hit.mount,point:V.mix(from,to,hit.fraction)}}
  return nearest;
 }
-function applyProjectileImpact(b,hit){b.age=b.ttl;b.pos=hit.point.slice();if(b.missileKind==='emp'){effect3D('emp',b.pos,27);soundAt('laser',b.pos,{kind:'pulse'})}else if(b.missileModel||b.track){const size=b.missileKind==='torpedo'?55:19;effect3D('detonation',b.pos,size);soundAt('explosion',b.pos,{size})}if(hit.player){if(b.disrupt)disruptPlayerCruise();takeHit(b.damage,b.weaponKind,b.shieldDamage??b.damage,hit);return}const e=hit.entity,player=b.who==='player';
+function applyProjectileImpact(b,hit){b.age=b.ttl;b.pos=hit.point.slice();if(b.missileKind==='emp'){effect3D('emp',b.pos,27);soundAt('laser',b.pos,{kind:'pulse'})}else if(b.missileModel||b.track){const size=b.missileKind==='torpedo'?55:19;effect3D('detonation',b.pos,size);soundAt('explosion',b.pos,{size})}if(hit.player){
+  if(b.disrupt)disruptPlayerCruise();
+  const gun=U.guns[b.weaponIndex],hullDamage=gun?.munitionHull>0?pilotHullUnits(gun.munitionHull*b.damage/gun.damage):b.damage;
+  takeHit(hullDamage,b.weaponKind,b.shieldDamage??b.damage,hit);return
+ }const e=hit.entity,player=b.who==='player';
  if(isWalkerRig(e)){burst(hit.point,'#f4bf85',5,18);if(player)angerWalkerRig(e);return}
  if(player&&e.burialSerial&&e.kind==='wreck'){openDawnStores(e,hit.point);return}
  if(e.driftBreach&&getE(b.source)?.driftGallery)markDriftBreach(e,hit.point);

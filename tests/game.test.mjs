@@ -548,6 +548,25 @@ test('original shipyards use individual hull ranks independently of weapon class
  assert.equal(run("Regions.hullMarketRank(U.ships.find(s=>s.expansion))"),undefined);
 });
 
+test('forward gun counters charge the listed credit price including the Order quartermaster discounts',()=>{
+ const run=game();
+ run(`p=newPilot('free');mountViewer=()=>{};mode='station';p.system='Omicron Minor';p.port='Toledo';p.rank=40;
+   const id=U.guns.findIndex(g=>g.registry==="Death's Hand Mk I");
+   counter.type='gun';counter.stock='dealer';counter.selected.gun=id;
+   const baseline=inventoryCounts()[id]||0,includes=dealerStock('gun').includes(id),body=counterBody('gun');
+   p.credits=69;checkout('transact');const declined=p.credits===69&&(inventoryCounts()[id]||0)===baseline;
+   p.credits=70;checkout('transact');const bought=p.credits===0&&inventoryCounts()[id]===baseline+1;
+   counter.stock='hold';counter.selected.gun=id;checkout('sellware');`);
+ assert.ok(run("includes&&body.includes('70 cr')&&declined&&bought"));
+ assert.equal(run('p.credits'),42);
+ assert.ok(run("inventoryCounts()[id]===baseline||(!inventoryCounts()[id]&&!baseline)"));
+ const price=name=>run('U.guns.find(g=>g.registry==='+JSON.stringify(name)+').price');
+ assert.equal(price('Justice Mk I'),500);assert.equal(price('Justice Mk II'),860);
+ assert.equal(price('Stunpulse'),770);assert.equal(price('Reaper Mk II'),140);
+ assert.equal(price('Wyrm Type 2'),120480);assert.equal(price('Justice Mk II Turret'),1830);
+ assert.equal(price('Reaper Mk I Turret'),70);assert.equal(price('Salamanca Turret'),120480);
+});
+
 test('retail turret families preserve saved gun indices and their original counter clearances',()=>{
  const run=game();
  assert.equal(run("U.guns[213].name"),'Registry Light');
@@ -1366,7 +1385,21 @@ test('all 31 surveyed hulls carry their nanobot and battery limits and both cani
 });
 
 test('legacy shield recharge continues under fire until collapse and subsequent hull hits do not restart recovery',()=>{const run=game();run(`delete p.shipyardFittings;world=[];p.hull=100;p.shield=50;takeHit(1);let damaged=p.shield;updateShieldRecovery(1)`);assert.ok(run('p.shield>damaged'));run(`p.shield=1;takeHit(2);updateShieldRecovery(3);takeHit(1)`);assert.equal(run('p.shield'),0);assert.equal(run('p.shieldRecovery'),7);run('updateShieldRecovery(7)');assert.equal(run('p.shield'),0);run('updateShieldRecovery(1)');assert.ok(run('p.shield')>0);});
-test('shield battery bypasses collapse recovery without wasting stock at full capacity',()=>{const run=game();run(`p.shield=0;p.shieldRecovery=10;p.bats=2;useSupply('bat')`);assert.equal(run('p.shieldRecovery'),0);assert.equal(run('p.bats'),1);assert.ok(run('p.shield')>0);run(`p.shield=maxShield();useSupply('bat')`);assert.equal(run('p.bats'),1);});
+test('shield batteries refill the missing field, pay per canister and preserve reserves at full capacity',()=>{
+ const run=game();run(`p.shield=0;p.shieldRecovery=10;p.bats=3;useSupply('bat');const restored=p.shield;useSupply('bat')`);
+ assert.equal(run('p.shieldRecovery'),0);assert.equal(run('p.bats'),1);assert.equal(run('restored'),90);
+ run(`p.shield=0;p.shieldCharge=20;p.bats=1;useSupply('bat')`);
+ assert.equal(run('p.shield'),65);assert.equal(run('p.bats'),0);assert.equal(run('p.shieldCharge'),undefined);
+});
+test('nanobots restore 600 original hull points each on a light and an armoured heavy fighter',()=>{
+ const run=game();run(`p.ship=0;p.hull=0;p.bots=3;useSupply('bot');const starter=[p.bots,p.hull];
+  p.ship=26;p.up.armor=1;p.hull=0;p.bots=2;useSupply('bot');const partial=p.hull;
+  p.hull=maxHull()-600*ship().hull/ship().retailHull;p.bots=2;useSupply('bot');`);
+ assert.deepEqual([...run('starter')],[1,100]);assert.equal(run('ship().retailHull'),12600);
+ assert.ok(Math.abs(run('partial')-2*600*416/12600)<1e-6);
+ assert.equal(run('p.bots'),1);assert.equal(run('p.hull'),run('maxHull()'));
+});
+
 test('legacy shield recovery survives flight reconstruction and is frame-rate independent',()=>{for(const hz of [30,60,144]){const run=game();run(`delete p.shipyardFittings;p.shield=0;p.shieldRecovery=2;flight=newFlight();for(let i=0;i<${hz*3};i++)updateShieldRecovery(1/${hz})`);assert.ok(Math.abs(run('p.shield-maxShield()*hardwareSpec("shield").regen'))<1e-8);assert.equal(run('p.shieldRecovery'),0);}});
 
 test('disruptor impact cancels cruise and charging and prevents restart until lockout expires',()=>{const run=game();run(`world=[];flight.cruise=true;flight.charge=1;let shot={age:0,ttl:4,damage:1,disrupt:true,weaponKind:'explosive'};applyProjectileImpact(shot,{player:true,point:flight.pos});toggleCruise()`);assert.equal(run('flight.cruise'),false);assert.equal(run('flight.charge'),0);assert.equal(run('p.cruiseDisabled'),5);run(`flight=newFlight();toggleCruise()`);assert.equal(run('flight.charge'),0);run(`for(let i=0;i<601;i++)updateFlight(1/120);toggleCruise()`);assert.equal(run('p.cruiseDisabled'),0);assert.ok(run('flight.charge')>0);});
@@ -1485,6 +1518,18 @@ test('launch camera hands off continuously in chase, cockpit, and turret views',
 test('Canvas meshes respond continuously to small bank changes and nonuniform scale',()=>{
  const run=game();run(`let paths=[],current=[];let r=Object.create(SpaceRenderer.prototype);r.cam={eye:[0,0,0],basis:V.basis()};r.lens=[1,1];r.canvas={width:800,height:600};r.ctx={beginPath(){current=[]},moveTo(...p){current.push(p)},lineTo(...p){current.push(p)},closePath(){},fill(){paths.push(current)}};let mesh={p:[-1,-1,0,1,-1,0,0,1,0],n:[0,0,-1,0,0,-1,0,0,-1],c:Array(9).fill(.7),e:[0,0,0]};let object={obj:{m:mesh},pos:[0,0,5],scale:[1,1,1],basis:V.basis(),mode:0};r.drawCanvasMesh(object);let initial=JSON.stringify(paths);paths=[];object.basis=V.basis(0,0,.001);r.drawCanvasMesh(object);let banked=JSON.stringify(paths);paths=[];object.basis=V.basis();object.scale=[2,1,1];r.drawCanvasMesh(object);`);
  assert.notEqual(run('initial'),run('banked'));assert.equal(run('paths[0][0][0]'),240);assert.equal(run('paths[0][1][0]'),560);
+});
+test('Canvas keeps the visible curved plate when its first lighting normal crosses the horizon',()=>{
+ const run=game();
+ run(`const r=Object.create(SpaceRenderer.prototype);let fills=0;
+ r.cam={eye:[0,0,0],basis:V.basis()};r.lens=[1,.625];r.canvas={width:800,height:600};
+ r.ctx={beginPath(){},moveTo(){},lineTo(){},closePath(){},fill(){fills++}};
+ const m={p:[-1,-1,0,0,1,0,1,-1,0],n:[.7,0,.7,0,0,-1,0,0,-1],c:Array(9).fill(.7),e:[0,0,0]};
+ const o={obj:{m},pos:[0,0,5],scale:[1,.8,1.2],basis:V.basis(),mode:0};
+ const planes=canvasFacingNormals(m);r.drawCanvasMesh(o);const visible=fills;
+ o.basis=V.basis(Math.PI);r.drawCanvasMesh(o);const reverse=fills-visible;`);
+ assert.equal(run('visible'),1);assert.equal(run('reverse'),0);
+ assert.ok(run('planes===canvasFacingNormals(m)&&m.n[2]===.7'));
 });
 test('Canvas draws both faces and the bore of the planetary landing ring from either side',()=>{
  const run=game();run(`let paths=[],current=[];let r=Object.create(SpaceRenderer.prototype);r.lens=[1,.625];r.canvas={width:1440,height:900};
@@ -2964,6 +3009,32 @@ test('bay three lines up with the parked ship and the transfer crew plant their 
  assert.ok(motion.footSlip<1e-7&&motion.minGround>=0&&motion.endpointLift<1e-7&&motion.gripError<1e-7,JSON.stringify(motion));
 });
 
+test('Slate escorts exchange a glance and the medic looks at the instrument while each planted boot meets its shin',()=>{
+ const run=game();const sample=run(`(()=>{
+   const at=time=>{
+     let parts={},footError=0,lastShin;
+     renderer.mesh=(key,make,pos,scale,basis)=>{
+       parts[key]={pos,basis};
+       if(key.startsWith('custody-shin'))lastShin=mountToWorld([0,-.405,0],pos,basis,1);
+       if(key.startsWith('custody-boot'))footError=Math.max(footError,dist(lastShin,pos));
+     };
+     cinema={deckAge:time};renderCustodyDeck();
+     const head=role=>parts['custody-head-'+role],bearing=role=>head(role).basis[2][0];
+     const medic=head('medic'),eye=mountToWorld([0,.143,.07],medic.pos,medic.basis,1);
+     return {port:bearing('port watch'),guard:bearing('guard'),chest:parts['custody-uniform-port watch'].basis[2][0],
+       dial:V.dot(medic.basis[2],V.unit(V.sub(parts['custody-dial'].pos,eye))),footError};
+   };
+   const early=at(4.7),reply=at(5.9),late=at(14.4),repeat=at(5.9);
+   return {early,reply,late,repeat,error:Math.max(...Array.from({length:25},(_,i)=>at(i*.65).footError))};
+ })()`);
+ assert.ok(sample.early.port>.85&&Math.abs(sample.early.guard)<.15,JSON.stringify(sample));
+ assert.ok(sample.reply.guard<-.85&&sample.reply.port>.85);
+ assert.ok(sample.reply.chest>.15&&sample.reply.chest<.5);
+ assert.ok(sample.late.dial>.985,JSON.stringify(sample.late));
+ assert.ok(sample.error<1e-6,JSON.stringify(sample));
+ assert.deepEqual(sample.reply,sample.repeat);
+});
+
 test('the receiving medic keeps a hand on the turning pressure wheel and the dial follows the valve',()=>{
  const run=game();const sample=run(`(()=>{
    cinema={deckAge:0}; let parts={},maxGripError=0,angles=[];
@@ -2983,6 +3054,79 @@ test('the receiving medic keeps a hand on the turning pressure wheel and the dia
  for(let i=1;i<7;i++)assert.ok(sample.angles[i]>=sample.angles[i-1]);
 });
 
+test('the photographed nape fades through several texels and meets across the scalp seam',()=>{
+ const run=game();
+ const samples=run(`(()=>{
+   const w=512,h=512,pixels=new Uint8ClampedArray(w*h*4);
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++)pixels.set(y<h/2?[12,20,24,255]:[152,110,86,255],4*(y*w+x));
+   const ctx={drawImage(){},getImageData(){return {data:pixels}},putImageData(){}};
+   document.createElement=()=>({getContext:()=>ctx});
+   const source={width:w,height:h},result=Art.crewHeadMaterial(source);
+   const at=(x,y)=>pixels[4*(y*w+x)],rear=Array.from({length:h/2},(_,y)=>at(0,y));
+   return {partial:rear.filter(v=>v>12&&v<152).length,top:rear[0],base:rear.at(-1),
+    jump:Math.max(...rear.slice(1).map((v,i)=>Math.abs(v-rear[i]))),
+    seam:Math.max(...rear.map((v,y)=>Math.abs(v-at(w/2-1,y)))),face:at(w/4,Math.floor(h*.28)),
+    cached:result===Art.crewHeadMaterial(source)};
+ })()`);
+ assert.ok(samples.partial>=12&&samples.jump<28&&samples.seam<25,JSON.stringify(samples));
+ assert.ok(samples.cached&&samples.top===12&&samples.base===152&&samples.face===12);
+});
+
+test('the medic’s loose hair stays rooted behind each ear as the head turns and the ends sway',()=>{
+ const run=game();
+ const motion=run(`(()=>{
+   let error=0;const offsets=[];
+   for(const deckAge of [2,4,6,8,12,14,16,6]){
+    const parts={};renderer.mesh=(key,make,pos,scale,axes)=>{parts[key]={pos,axes}};
+    cinema={deckAge};renderCustodyDeck();
+    const head=parts['custody-head-medic'];
+    for(const side of [-1,1]){
+     const loose=parts['custody-loose-hair-'+side],root=mountToWorld([side*.084,.125,-.055],head.pos,head.axes,1);
+     error=Math.max(error,dist(root,loose.pos));
+     if(side===1)offsets.push(V.dot(loose.axes[1],head.axes[2]));
+    }
+   }
+   return {error,offsets};
+ })()`);
+ assert.ok(motion.error<1e-9);
+ assert.ok(Math.max(...motion.offsets)-Math.min(...motion.offsets)>.05);
+ assert.equal(motion.offsets[2],motion.offsets.at(-1));
+});
+
+test('the lower neck stays in the collar and the skin turns progressively toward the jaw',()=>{
+ const run=game();const sample=run(`(()=>{
+   const heights=[-.04,-.006,.015,.033,.055,.072,.11];
+   const rest={p:heights.flatMap(y=>[.045,y,-.032]),n:heights.flatMap(()=>[0,0,-1])};
+   const skin=new DeckNeckSkin(rest);
+   let baseError=0,jawError=0,lengthError=0,normalError=0,turns=0;
+   for(const deckAge of [4.7,5.9,13.4,15.1]){
+    const parts={};renderer.mesh=(key,make,pos,scale,axes,mode)=>{parts[key]={axes,mode}};
+    cinema={deckAge};renderCustodyDeck();
+    for(const {role} of custodyFormation){
+     const head=parts['custody-head-'+role],body=parts['custody-uniform-'+role],q=head.mode.neck;
+     skin.pose(q);
+     const fractions=[];
+     for(let i=0;i<heights.length;i++){
+      const j=3*i,local=rest.p.slice(j,j+3),posed=Array.from(skin.p.slice(j,j+3));
+      const world=worldWeaponAxis(posed,head.axes),normal=worldWeaponAxis(Array.from(skin.n.slice(j,j+3)),head.axes);
+      lengthError=Math.max(lengthError,Math.abs(V.len(local)-V.len(posed)));
+      normalError=Math.max(normalError,Math.abs(1-V.len(normal)));
+      if(heights[i]<=collarHeight)baseError=Math.max(baseError,dist(world,worldWeaponAxis(local,body.axes)),dist(normal,V.mul(body.axes[2],-1)));
+      if(heights[i]>=jawHeight)jawError=Math.max(jawError,dist(world,worldWeaponAxis(local,head.axes)),dist(normal,V.mul(head.axes[2],-1)));
+      fractions.push(Math.acos(clamp(V.dot(normal,V.mul(body.axes[2],-1)),-1,1)));
+     }
+     if(fractions.at(-1)>.3){
+      for(let i=2;i<6;i++)if(fractions[i]<=fractions[i-1])throw Error('Rigid or reversed skin at '+heights[i]);
+      turns++;
+     }
+    }
+   }
+   return {baseError,jawError,lengthError,normalError,turns};
+ })()`);
+ assert.ok(sample.baseError<1e-7&&sample.jawError<1e-7&&sample.normalError<1e-7&&sample.lengthError<1e-7,JSON.stringify(sample));
+ assert.ok(sample.turns>=3);
+});
+
 test('the photographed deck materials stay inside their atlas and leave unpainted fittings intact',()=>{
  const run=game();const result=run(`(()=>{
    const meshes=[Landmarks.custodyBerth(),Landmarks.custodyCart(),Landmarks.rescuePod(),
@@ -2999,6 +3143,62 @@ test('the photographed deck materials stay inside their atlas and leave unpainte
    });
  })()`);
  assert.ok(result.every(Boolean));
+});
+
+test('Slate floor shadows follow the trolley wheels and boots while the parked ship stays put',()=>{
+ const run=game();
+ const report=run(`(()=>{
+   const first=custodyDeckPose(1),last=custodyDeckPose(17);
+   const map=custodyDeckLight(first.z,first.walk),revision=map.revision;
+   const read=(x,z)=>map.pixels[Math.floor((z-map.z0)*map.density)*map.w+Math.floor((x-map.x0)*map.density)];
+   const sample=()=>custodyWheelSockets.map(([x,dz])=>read(x,first.z+dz));
+   const gear=()=>Landmarks.landingFeet.map(([x,z])=>read(x+Landmarks.custodyPad[0],z+Landmarks.custodyPad[2]));
+   const feet=custodyFormation.flatMap(actor=>[-1,1].map(side=>{
+     const foot=custodyFoot(first.walk,actor.offset+(side<0?.65:0));
+     return [actor.x+side*.108,first.z+actor.z+foot.reach+.07];
+   }));
+   const wheels=sample(),boots=feet.map(pos=>read(...pos)),parked=gear();
+   const held=custodyDeckLight(first.z,first.walk).revision===revision;
+   custodyDeckLight(last.z,last.walk);
+   return {wheels,boots,parked,held,after:sample(),feetAfter:feet.map(pos=>read(...pos)),gearAfter:gear(),advanced:map.revision>revision};
+ })()`);
+ assert.ok(report.held&&report.advanced);
+ for(const group of [report.wheels,report.boots,report.parked])assert.ok(group.every(v=>v<170),JSON.stringify(group));
+ for(const group of [report.after,report.feetAfter])assert.ok(group.every(v=>v>245),JSON.stringify(group));
+ assert.deepEqual(report.parked,report.gearAfter);
+});
+
+test('Canvas interpolates the deck light across texels without darkening foreground fittings',()=>{
+ const run=game();const samples=run(`(()=>{
+   const r=Object.create(DeckRaster.prototype);
+   Object.assign(r,{width:8,height:8,sx:4,sy:4,frame:{data:new Uint8ClampedArray(8*8*4)},depth:new Float32Array(64)});
+   const floor={w:2,h:2,pixels:new Uint8Array([0,192,64,128])};
+   const draw=(z,light)=>r.triangle(...[[-1,1],[1,1],[0,-1]].map(([x,y])=>[x*z,y*z,z,0,0,1,1,1]),[1,1,1],0,null,false,light);
+   const pixel=()=>r.frame.data[4*(8*3+4)];
+   draw(3,floor);const deck=pixel();draw(2,null);return [deck,pixel()];
+ })()`);
+ assert.deepEqual(Array.from(samples),[96,255]);
+});
+
+test('software deck bounds keep grazing triangles and the turning throat inside the camera',()=>{
+ const run=game();const result=run(`(()=>{
+   const lensX=.8,lensY=.4,near=.15,matrix=[[1.2,0,.35],[.1,.92,0],[-.5,.18,1.1]],offset=[.1,-.24,1.45];
+   const planes=deckClipPlanes(matrix,offset,lensX,lensY,near);
+   let inside=0,outside=0;
+   for(let xi=-6;xi<=6;xi++)for(let yi=-4;yi<=4;yi++)for(let zi=-3;zi<=4;zi++){
+    const p=[xi*.38,yi*.35,zi*.41],vertices=[...p,...V.add(p,[.065,.09,.012]),...V.add(p,[-.11,-.04,.06])];
+    const box=deckBlockBounds(vertices,false)[0],culled=outsideDeckView(box,planes);
+    for(let i=0;i<9;i+=3){
+     const q=vertices.slice(i,i+3),[x,y,z]=matrix.map((row,j)=>V.dot(row,q)+offset[j]);
+     if(z>=near&&Math.abs(x)<=lensX*z&&Math.abs(y)<=lensY*z){inside++;if(culled)throw Error('Visible vertex lost');}
+    }
+    if(culled)outside++;
+   }
+   const neck=deckBlockBounds([.044,-.02,.038,.047,-.018,.035,.041,-.021,.033],true)[0];
+   const edge=deckClipPlanes(V.basis(),[1.047,0,1],1,1,.15);
+   return {inside,outside,kept:!outsideDeckView(neck,edge)};
+ })()`);
+ assert.ok(result.inside>500&&result.outside>300&&result.kept,JSON.stringify(result));
 });
 
 test('intersecting deck panels occlude locally in either draw order and clip at the camera',()=>{
@@ -3159,15 +3359,16 @@ test('the Sunward patrol leader drops one recoverable turret that survives a sav
  world=[];bolts=[];flight.mountAim={};updatePlayerEquipment(.5);
  const partialTurn=Math.abs(flight.mountAim.t0.yaw);
  for(let i=0;i<90;i++)updatePlayerEquipment(1/30);
- firePrimary();
- const shots=()=>bolts.filter(b=>b.who==='player'&&b.damage===37.4&&Math.abs(V.len(b.vel)-700)<.001).length;
+ const reserve=flight.energy;firePrimary();
+ const powerPaid=Math.abs(reserve-flight.energy-778/ShieldMarkets.reactor(ship()))<1e-9;
+ const shots=()=>bolts.filter(b=>b.who==='player'&&Math.abs(b.damage-37.400002*.15)<1e-8&&Math.abs(V.len(b.vel)-700)<.001).length;
  const first=shots();simTime+=.119;firePrimary();const cooling=shots();simTime+=.002;firePrimary();
  const shot=first===1&&cooling===1&&shots()===2;
  p.turretMounts=[];const jettisoned=jettisonEquipment(index)&&!inventoryCounts()[index];
  const loose=world.find(e=>!e.dead&&e.equipmentIndex===index);interact(loose);restoreRellTurret();
  const recaptured=inventoryCounts()[index]===1&&!crate();
  `);
- for(const check of ['intact','dropped','restored','collected','stillRecovered','fits','inBank','partialTurn>0&&partialTurn<=Math.PI/4+.00001','shot','jettisoned','recaptured','gunSpec.tier===3&&gunSpec.range===700&&gunSpec.rate===1/.12'])assert.ok(run(check),check);
+ for(const check of ['intact','dropped','restored','collected','stillRecovered','fits','inBank','partialTurn>0&&partialTurn<=Math.PI/4+.00001','shot','powerPaid','jettisoned','recaptured','gunSpec.tier===3&&gunSpec.range===700&&gunSpec.rate===1/.12'])assert.ok(run(check),check);
 });
 
 test('Sunward patrol challenge depends on ship separation and survivors fly back through the gate',()=>{
@@ -6105,6 +6306,21 @@ test('successive projector fields expose alternating pixel rows in scan order',(
  assert.equal(run('rows(.25)'),'10001000');assert.equal(run('rows(.5)'),'11001100');
  assert.equal(run('rows(.75)'),'11101110');assert.equal(run('rows(1)'),'11111111');
 });
+test('a shield hit interrupts the glass ink and shell on the same raster clock',()=>{
+ const run=game();run(`simTime=3;const idle=projectorInterference();takeHit(3,'laser');
+  const hit=projectorInterference();simTime+=.16;const half=projectorInterference();
+  simTime+=.18;const clear=projectorInterference();
+  globalThis.matchMedia=()=>({matches:true});
+  let fades=[],shifts=0;const ctx={save(){},restore(){},fillRect(){fades.push(this.fillStyle)},drawImage(){shifts++}};
+  disturbProjectorInk(ctx,{},800,500,null,1,hit);disturbProjectorInk(ctx,{},800,500,null,1,half);
+  const recorded=[];disturbProjectorInk=(g,img,w,h,optics,factor,fault)=>recorded.push([img===canopyProjection.layer,fault.start]);
+  simTime=3;const k={save(){},restore(){},fillRect(){}};
+  canopyProjection={layer:{width:800},ink:k,mask:null};pen.save=pen.restore=pen.drawImage=()=>{};
+  exposeWindshield(800,500,{aft:false},1);`);
+ assert.equal(run('idle'),null);assert.equal(run('hit.hit'),1);assert.ok(Math.abs(run('half.hit')-.5)<1e-8);assert.equal(run('clear'),null);
+ assert.equal(run('shifts'),0);assert.equal(run('fades.length'),2);assert.ok(run("fades[0].startsWith('rgba(0,0,0,0.3')"));
+ assert.ok(run('recorded.length===1&&recorded[0][0]&&recorded[0][1]===hit.start'));
+});
 test('the projector derives its wire sections from each hull’s own vertices',()=>{
  const run=game();run(`const hull=Models.ship(0),sections=hullWireSections(hull);
  const points=new Set();
@@ -6808,7 +7024,7 @@ test('individual hardpoint triggers fire a standby gun without changing its bank
  const run=game();run(`p.ship=7;p.mounts=[0,0];p.turretMounts=[];world=[];bolts=[];
  setWeaponBank(false);aimAt=(frame,spec,anchor)=>({hit:V.add(anchor,V.mul(flight.direction[2],500))});
  const energy=flight.energy;keyFlight('Numpad2',{});keyFlight('Numpad2',{});firePrimary();
- const shot=bolts.length===1&&flight.mountFired['1']===simTime&&!('0' in flight.mountFired)&&flight.energy===energy-U.guns[0].energy;
+ const shot=bolts.length===1&&flight.mountFired['1']===simTime&&!('0' in flight.mountFired)&&flight.energy===energy-100*U.guns[0].powerUsage/ShieldMarkets.reactor(ship());
  simTime+=2;keys.add('Backquote');keyFlight('Digit1',{});const second=bolts.length===2;
  keys.clear();transit={};simTime+=2;keyFlight('Numpad1',{});transit=null;
  keyFlight('Digit1',{});`);
@@ -10004,7 +10220,7 @@ test('a retail generator draws power while offline and restores protection at th
  run('flight.energy=100;updateShieldRecovery(1);p.bats=1;useSupply("bat")');
  assert.equal(run('p.bats'),0);assert.equal(run('p.shieldRecovery'),0);
  assert.equal(run('p.shieldCharge'),undefined);
- assert.ok(Math.abs(run('p.shield')-(1.995+90*.65))<1e-7);
+ assert.ok(Math.abs(run('p.shield')-(1.995+45))<1e-7);
 });
 
 test('ordnance counters keep cartridges with their own feeds across purchases, refits and saves',()=>{
@@ -10822,6 +11038,71 @@ function nativeWreckChecks(system,count,gunModels){
  assert.ok(run('recovered&&noted&&charted&&quiet&&uncrowded'));assert.ok(run('once'));
  return run;
 }
+
+test('forward guns and turrets use the hull and field yields of their individual munitions',()=>{
+ const run=game();
+ for(const [name,hull,field] of [
+  ['Justice Mk I',16.299999,0],['Lavablade Mk I',97.800003,0],['Stunpulse',4.6,153],
+  ['Wyrm Type 2',652,0],['Justice Mk I Turret',16.299999,0],['Borroco Turret',13.2,395.299988],
+  ['Magma Hammer Turret',242.399994,0],['Rell’s Rebuttal',37.400002,0]
+ ]){
+  const gun=run('U.guns.find(g=>g.registry==='+JSON.stringify(name)+')');
+  assert.ok(Math.abs(gun.damage-hull*.15)<1e-6,name);
+  assert.ok(Math.abs(gun.shieldDamage-(field+hull/2)*.15)<1e-6,name);
+ }
+});
+
+test('a regional heavy fighter carries the armour and shield technology of its own ship package',()=>{
+ const run=game();
+ const target=run(`(()=>{
+  p.system='Omicron Alpha';spawnLocal();
+  const hull=U.ships.find(h=>h.registry==='Titan'),kit=ShieldMarkets.kit(hull);
+  const raider=makeEnemy([0,0,420],false,0,{model:hull.model});
+  return [raider.health,raider.maxHealth,raider.shield,raider.shieldType,Math.round(kit.shieldPoints),kit.technology];
+ })()`);
+ assert.deepEqual(Array.from(target.slice(0,4)),[1890,1890,target[4],target[5]]);
+});
+
+test('incoming original gun rounds remove the matching physical armour from the player hull',()=>{
+ const run=game();const result=run(`(()=>{
+  const index=U.guns.findIndex(g=>g.registry==='Justice Mk I'),gun=U.guns[index];
+  const hit=()=>applyProjectileImpact({who:'enemy',ttl:1,weaponIndex:index,weaponKind:gun.kind,damage:gun.damage,shieldDamage:gun.shieldDamage},{player:true,point:flight.pos});
+  const results=[];
+  for(const name of ['Starflier','Titan']){
+   p.ship=U.ships.findIndex(s=>s.registry===name);p.shield=0;p.hull=maxHull();const initial=p.hull;
+   hit();const damaged=p.hull,lost=(initial-damaged)/initial;
+   p.shield=70;hit();results.push([lost,70-p.shield,p.hull===damaged]);
+  }
+  return results;
+ })()`);
+ const [light,heavy]=result;
+ assert.ok(Math.abs(light[0]/heavy[0]-12600/1100)<1e-8);
+ assert.ok(light[1]>0&&heavy[1]>0&&light[2]&&heavy[2]);
+});
+
+test('a weapon pays its actual power units against the hull plant and the same mounted gun changes endurance between hulls',()=>{
+ const run=game();
+ run(`const hull=n=>U.ships.find(s=>s.registry===n),weapon=n=>U.guns.find(g=>g.registry===n);
+ const starter=hull('Starflier'),heavy=hull('Eagle'),refit=hull('Waylark Surveyor'),justice=weapon('Justice Mk I');
+ const proto=weapon('PROMETHEUS'),turret=weapon('Justice Mk I Turret');
+ const takeShot=(shipName,gunName)=>{
+  p.ship=U.ships.indexOf(hull(shipName));const id=U.guns.indexOf(weapon(gunName));
+  p.mounts=[id];p.turretMounts=[];p.weaponStandby={};p.gun=id;flight.energy=100;flight.gunTimers=[];
+  firePrimary();return 100-flight.energy;
+ };
+ const early=takeShot('Starflier','Justice Mk I'),later=takeShot('Eagle','Justice Mk I'),wreck=takeShot('Eagle','PROMETHEUS');
+ const npc=makeEnemy([0,0,0]);Object.assign(npc,{model:heavy.model,gunIndex:U.guns.indexOf(proto),gunSlots:1,turretSlots:0,yaw:0,pitch:0});
+ fireNpcGuns(npc,[0,0,1],null);const npcCost=100-npc.weaponBank.energy;
+ npc.weaponBank.energy=15;npc.weaponBank.recharge=99;advanceNpcWeapons(npc,1);
+ const restored=npc.weaponBank.energy;
+ const metrics=Codex.metrics('gun',justice,heavy),rated=U.guns.filter(g=>g.powerUsage!=null);`);
+ assert.equal(run('rated.length'),144+15+2+78+1);
+ assert.ok(run('Math.abs(early-.509)<1e-9&&Math.abs(later-5.09*100/10400)<1e-9&&Math.abs(wreck-146.699997*100/10400)<1e-9'));
+ assert.ok(run('Math.abs(npcCost-wreck)<1e-9&&restored===25'));
+ assert.ok(run('reactorRechargePercent(starter)===9.5&&reactorRechargePercent(heavy)===10&&reactorRechargePercent(refit)===9.5'));
+ assert.ok(run('turret.powerUsage>0&&gunPowerPercent(turret,heavy)<gunPowerPercent(turret,starter)&&weapon("Nomad Energy Cannon").powerUsage===0'));
+ assert.ok(run('metrics.some(m=>m.label==="Reactor draw"&&m.value==="0.05% / shot")'));
+});
 
 test('forward guns use their ammunition flight time and wreck prototypes keep their individual yields and saved slots',()=>{
  const run=game();
@@ -11946,14 +12227,15 @@ test('Rift-11 area flights take their size, hull and guns from the volume level 
 
 test('Rift-11 area encounters obey repopulation, relief, capacity and legality, call the surveyed freight and survive export',()=>{
  const run=game(true);run(furnaceAreaSetup+`
- const rand=Math.random,fold=zone('omega5_hole'),quayArea=zone('solarius'),gateArea=zone('stuttgart_gate');
+ const rand=seeded('Rift-11 population fixtures'),fold=zone('omega5_hole'),quayArea=zone('solarius'),gateArea=zone('stuttgart_gate');
  const clearShips=()=>{world=world.filter(e=>!isFlightVessel(e))};
  const rolled=(area,roll,near=[])=>{let n=0;Math.random=()=>n++===0?roll:rand();const out=rollFurnaceArea(area,p.saffronPatrols,near);Math.random=rand;return out};
  clearShips();flight.pos=stand(fold);const state=p.saffronPatrols={system:p.system,next:0,wait:{}};
  Math.random=()=>.999;updateFurnaceAreas(.1);const first=state.wait['area/omega5_hole'];updateFurnaceAreas(10);const reset=state.wait['area/omega5_hole'],quiet=!world.some(isFlightVessel);Math.random=rand;
  const watch=rolled(fold,.1),sweep=rolled(fold,.22),courier=rolled(fold,.3),none=rolled(fold,.7);
  const full=rolled(fold,.1,[{},{},{}]).length;
- clearShips();flight.pos=stand(quayArea);const train=rolled(quayArea,.25),carrier=rolled(quayArea,.33);
+ clearShips();flight.pos=stand(quayArea);const train=rolled(quayArea,.25);
+ clearShips();const carrier=rolled(quayArea,.33);
  clearShips();const base=zone('freital');flight.pos=stand(base);const lawmen=Array(4).fill({faction:'Bounty Hunters Guild'}),outlaws=Array(4).fill({faction:'Red Hessians'});
  const pair=(area,roll,near)=>{let n=0;Math.random=()=>n++===0?roll:n===3?0:rand();const out=rollFurnaceArea(area,p.saffronPatrols,near);Math.random=rand;return out};
  const gateOpen=pair(base,.3,outlaws).length,gateShut=pair(base,.3,lawmen).length,crowded=pair(gateArea,.1,lawmen).length;

@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // Ray screen for the Canvas 2D renderer's back-face cull.
 //
-// drawCanvasMesh (src/renderer.js) drops a triangle when the stored normal of
-// its FIRST vertex faces away from the eye:
-//   n0 . (eye - p0) < 0     (skipped only for draw mode 15)
-// WebGL draws both sides. A plate whose stored normal points into the solid it
-// bounds therefore vanishes in Canvas only. No mesh carries a two-sided flag.
+// drawCanvasMesh uses the authored visible side of each flat plate. On a
+// smooth surface it uses the geometric plane oriented toward the three shading
+// normals. Mode 15 draws both sides. This audit uses the actual helper from
+// the checkout being screened and falls back to the first-vertex rule for
+// older revisions. WebGL draws both sides.
 //
 // For every mesh this script looks from 26 outside viewpoints (the directions
 // of a 3x3x3 grid without its centre), casts a square grid of parallel rays at
@@ -18,7 +18,7 @@
 // own winding faces away from the viewer, so it is either wound into the solid
 // it bounds or it is the back of an open, single-sided sheet. "Normal only":
 // the plate faces the viewer and only its stored (smoothed) normal turns away,
-// which happens along the limb of every smooth-shaded mesh.
+// as on older revisions near the silhouette of a rounded mesh.
 //
 // The shipped scripts are loaded the way tests/game.test.mjs loads them (vm,
 // DOM stubbed), and the real builders are called with the arguments their real
@@ -145,6 +145,7 @@ const catalog={
  'Landmarks.shutterLeaf':range('Landmarks.shutterLeaf','false,true'),
  // src/ashby-custody.js renderDeckCrew.
  'Landmarks.deckUniform':range('Landmarks.deckUniform',`'medic','port watch','guard'`),
+ 'Landmarks.deckTempleHair':range('Landmarks.deckTempleHair','-1,1'),
  'Landmarks.deckHead':range('Landmarks.deckHead',`'medic','port watch','guard'`),
  'Landmarks.deckLimb':`['sleeve','forearm','thigh','shin','boot'].flatMap(part=>[false,true].flatMap(medic=>(part==='shin'||part==='boot'?[1]:[-1,1]).map(side=>['Landmarks.deckLimb('+part+','+medic+','+side+')',Landmarks.deckLimb(part,medic,side)])))`,
  // src/arch-sortie.js.
@@ -187,7 +188,9 @@ function collect(run){
   for(const key of keys){
    const name=space+'.'+key;
    if(catalog[name]===null)continue;
-   if(only&&!name.toLowerCase().includes(wanted)&&!wanted.startsWith(name.toLowerCase()))continue;
+   // An unqualified term can match a variant name (e.g. Sounder) without
+   // appearing in its builder name (Models.ship). Only prune qualified terms.
+   if(/^(landmarks|models|items)\./.test(wanted)&&!name.toLowerCase().includes(wanted)&&!wanted.startsWith(name.toLowerCase()))continue;
    const source=catalog[name]||`[[${JSON.stringify(name+'()')},${name}()]]`;
    try{
     run(`__audit.rows=(()=>{return ${source}})()`);
@@ -209,6 +212,7 @@ const directions=[];
 for(const x of [-1,0,1])for(const y of [-1,0,1])for(const z of [-1,0,1])if(x||y||z)directions.push([x,y,z]);
 
 function screen(mesh,detail=false){
+ const planes=facingNormals?.(mesh);
  const p=Float64Array.from(mesh.p),n=Float64Array.from(mesh.n),count=p.length/9;
  let lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
  for(let i=0;i<p.length;i+=3)for(let k=0;k<3;k++){const v=p[i+k];if(v<lo[k])lo[k]=v;if(v>hi[k])hi[k]=v}
@@ -228,8 +232,8 @@ function screen(mesh,detail=false){
   const half=grid/2,unit=half/radius;
   for(let t=0;t<count;t++){
    const i=t*9;
-   // The renderer's rule, with the first vertex's stored normal.
-   const drop=n[i]*(eye[0]-p[i])+n[i+1]*(eye[1]-p[i+1])+n[i+2]*(eye[2]-p[i+2])<0;
+   const facing=planes||n,j=planes?t*3:i;
+   const drop=facing[j]*(eye[0]-p[i])+facing[j+1]*(eye[1]-p[i+1])+facing[j+2]*(eye[2]-p[i+2])<0;
    let x=p[i]-c[0],y=p[i+1]-c[1],z=p[i+2]-c[2];
    const X0=half+(x*u[0]+y*u[1]+z*u[2])*unit,Y0=half+(x*v[0]+y*v[1]+z*v[2])*unit,Z0=x*d[0]+y*d[1]+z*d[2];
    x=p[i+3]-c[0];y=p[i+4]-c[1];z=p[i+5]-c[2];
@@ -284,7 +288,9 @@ function screen(mesh,detail=false){
 const reviewed=JSON.parse(fs.readFileSync(path.join(here,'scripts/audit-mesh-culling.reviewed.json'),'utf8'));
 
 const run=loadGame(),{built,failed}=collect(run);
-if(flag('list')){for(const row of built)console.log(row.name,row.mesh.p.length/9);for(const row of failed)console.log('NOT BUILT',row.name,row.reason);process.exit(0)}
+// An older checkout uses its original first-vertex cull.
+const facingNormals=run('typeof canvasFacingNormals==="function"?canvasFacingNormals:null');
+if(flag('list')){for(const row of built.filter(r=>!only||r.name.toLowerCase().includes(wanted)))console.log(row.name,row.mesh.p.length/9);for(const row of failed)console.log('NOT BUILT',row.name,row.reason);process.exit(0)}
 const rows=[];
 for(const row of built){
  if(only&&!row.name.toLowerCase().includes(wanted))continue;
@@ -310,4 +316,5 @@ else{
  console.log('\nExported names that are not mesh builders: '+Object.entries(notMeshes).map(([name,what])=>name+' ('+what+')').join(', '));
  if(stale.length)console.log('\nReviewed entries that no longer name a built mesh: '+stale.join(', '));
 }
-process.exit(failing.length||failed.length||stale.length?1:0);
+if(only&&!rows.length)console.error('No mesh matched '+only);
+process.exit(failing.length||failed.length||stale.length||!rows.length?1:0);

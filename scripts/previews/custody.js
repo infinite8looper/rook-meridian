@@ -1,4 +1,4 @@
-function custodyPreview(shot,mission,pointShip){
+function custodyPreview(shot,mission,pointShip,startTime){
  if(shot==='foundry'){
   p=newPilot('free');spawnLocal();enterFlight();
   const entry=world.find(e=>e.laneRoute==='Fort Bush → Pittsburgh'&&e.laneForward);
@@ -30,7 +30,7 @@ function custodyPreview(shot,mission,pointShip){
    while(!cinema.frames[cinema.index].signsCustody)advanceScene();
    return ()=>{showCustodyReceipt();resizeOverlay()};
   }
-  cinema.deckAge=shot==='inspection'?13.4:shot==='trolley'?6:3.7;
+  cinema.deckAge=startTime??(shot==='inspection'?13.4:shot==='trolley'?6:3.7);
   return ()=>{renderCustodyDeck();resizeOverlay()};
  }
  const s=custodyState();

@@ -291,6 +291,9 @@ try{
   try{
    await reload();await driver.rotate(orientation);await wait(250);await install();
    record.viewport=await driver.viewport();
+   record.graphics=await ev(`(()=>{const gl=renderer.gl;if(!gl)return 'Canvas';
+    const info=gl.getExtension('WEBGL_debug_renderer_info');
+    return gl.getParameter(info?info.UNMASKED_RENDERER_WEBGL:gl.RENDERER)})()`);
    await stage.run(context(record,stage,orientation));
    record.ok=true;
   }catch(error){

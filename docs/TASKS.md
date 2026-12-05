@@ -2,14 +2,24 @@
 
 For the original player requests, concrete implementation approaches and visual or playable acceptance checks, read [Jeremy’s player brief](PLAYER-BRIEF.md).
 
+## Regional combat
+
+- [x] Reconcile all normal forward-gun and sold-turret munition yields with the original data. Time the starter laser and pulse specialist against the same ship. Check a frontier fighter with its proper hull and generator.
+- [ ] Fly the same early and frontier encounters against maneuvering wings with live weapons. Time a campaign encounter separately before changing the strength of a named story ship.
+
 ## Slate receiving deck · visual rework still open
 
 - [ ] Jeremy reviewed the latest custody transfer and said it “still looks (really) bad”. Rework the human models, their textures, the scene objects and the parked ship together. Use the Hovis and cutscene art as the fidelity target. Compare faces, hands and garment construction on the moving people, then inspect the pod, trolley, deck fittings and ship at the same camera distance. Review the entire shot in motion, including the fallback renderer, before calling this done.
 
+- [x] Model swept hair, a coiled bun, short hair beneath the guards’ helmets and anchored loose locks. Feather the medic’s nape continuously into the same anatomical surface down to the collar. Inspect the actual valve close-up in WebGL and Canvas.
+- [x] Anchor the neck to the turned fabric collar as the chin and jaw rotate. Record the medic reaching, turning the valve and withdrawing her hand through the README’s live capture recipe.
+- [x] Close the lining and gussets of the cargo pockets and tabard, wrap the service belt with woven webbing, and inspect the walking crew.
+- [x] Ground the parked hull, boots and rolling trolley on Slate with moving contact shadows in both renderers. Verify that each foot and wheel leaves clear deck as the crew advances.
 - [x] Fit original face and uniform textures to the moving crew, build the perforated trolley and pod service fittings, and fit the Bale’s pressure tanks with service doors and pipework. Capture the wide shot and the medic turning the valve from the real game.
 - [x] Give the software receiving deck a shared depth buffer, perspective-correct material maps and locally lit twill and metal. The wide and inspection views retain the physical wall fittings, wheel and crew in both renderers.
 - [x] Fit a continuous phototextured scalp, cheek and jaw to the moving heads, sculpt the brow, nose and eye sockets, fit an opposed thumb and curled glove fingers, and map cotton, ripstop and leather onto articulated limbs. Inspect the trolley and valve shots in WebGL and Canvas. The landscape Android Chrome emulation completed the 17-second walk and valve turn in 17.21 seconds with Canvas at DPR 1. Handset performance remains unmeasured.
-- [ ] Improve how the crew shift their weight and look at each other during the handoff. The belt fittings, ship and deck hardware still read flatter than the cutscene reference. Inspect those surfaces under the moving lights at gameplay camera distance and repeat the walk on a real phone.
+- [x] Shift the pelvis over the supporting boot, preserve the knee and ankle joins and stage a glance between the escorts. Have the medic follow the valve and pressure gauge with their eyes before looking up at the guard. Verify the full walk in Canvas and hardware WebGL.
+- [ ] The belt fittings, ship and deck hardware still read flatter than the cutscene reference. Inspect those surfaces under the moving lights at gameplay camera distance and repeat the walk on a real phone.
 
 ## The plasma lair and Juniper Beacon
 
@@ -329,6 +339,9 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 
 ## Equipment and faction parity pass
 
+- [x] Use each original hull’s own weapon power capacity and recharge, with measured draw for its retail gun and turret fittings. Check a starter on continuous fire against a very heavy fighter carrying the same guns and a bank of six recovered prototypes.
+- [x] Restore base prices for 144 regular forward guns and 78 retail turrets. Check 1,235 stock entries. A pilot can buy the 70-credit Order gun with exactly 70 credits.
+- [ ] Compare regular gun and turret hull and shield yields and sustained time to kill against the source data and the starter, campaign and frontier encounters.
 - [x] Add 30 shield generators and symmetric weapon/shield interactions.
 - [x] Restore five retail afterburners, 198 port-and-stage offers, their individual ranks and burn curves, physical keel mounts, notebook models and a dealer turntable.
 - [x] Restore 79 sold light fighter, heavy fighter and freighter field generators and the extra Colossus package generator. Verify all 1,782 port-and-stage offers, the installed generators on all 31 retail hulls, the 15% collapse, powered recharge and mid-collapse save in both renderers.
@@ -363,7 +376,10 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Restore the fourteen Rift-11 population volumes with their ten encounter kinds, formation sizes, level-dependent hulls and guns, repopulation and relief times, battle sizes and legality limits. Wandering flights keep a beat outside the lethal boundary and survive a reload. Area traders use the surveyed freight paths.
 - [x] Face every plate of the planetary landing ring outward. Canvas culled half of it by its stored normals in the `rift-11-diamond-vault` capture.
 - [x] Wind the carrier hangar, the Frostline mine’s lower pole and the research berth for Canvas. The survey collar had no fault.
-- [ ] Give the Veil rotor blades a second side, close the bottom of the Bellwether ore skip and correct the smoothed normals on the rock-mounted research laboratory. Canvas mis-culls all three.
+- [x] Verify the restored Veil rotor blades and the Bellwether ore skip from all sides. The two-sided blades and closed hopper returned zero missing first surfaces across 26 views. The research rock’s remaining gap is the laboratory entrance.
+- [x] Add rear structure and edges to the six reflector panels on Quill’s Sounder. Verify the visible aft face.
+- [x] Seal the rescue capsule shell, panel seams and service hatch. Screen the nose and base in both renderers and check the capsule on the Slate receiving trolley.
+- [x] Cull smooth Canvas meshes by the triangle plane while preserving the authored shading. Check forearms and sleeves from 26 directions and compare the receiving deck in motion.
 - [ ] Read the landmark builders the ray screen flagged but nobody examined: the lair chamber, the Golden Anchor canyon, the Choir gunboat and launch vessel, the rescue pod, prison transport, silt shale, Cedar span and deck head. Ten builders were not built at all, including the Saffron harbours and the Veil flagship.
 - [ ] Confirm how the retail engine chooses between overlapping population volumes. The game currently uses the smallest volume containing the pilot. Community sources contradict one another and none describes a smallest-volume rule. [What was read](RESEARCH.md#overlapping-population-volumes)
 - [ ] Human-fly a hostile area encounter in each legality and compare engagement times with footage.
@@ -565,7 +581,7 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Add combat repair-supply salvage and include its resale value in pilot net worth.
 - [ ] Verify service-bay controls, salvage effects and ship trade feedback visually.
 - [x] Match original prices and carry limits. Both canisters cost 200 credits and all 31 hulls carry the retail limit.
-- [ ] Match original restoration amounts and use behavior. The retail records give 600 hull points for a nanobot and 300 shield points for a battery. The game restores 65% of the maximum per canister. The hull scale here is not linear, so the conversion needs a decision.
+- [x] Restore 600 original hull points per nanobot and 300 original shield points per battery. A single press uses the number actually needed, up to the pilot’s reserve. Check starter and heavy hull conversions, armour upgrades and a partially recharged collapsed shield.
 - [ ] Match original drop distributions. Retail lists each canister separately by toughness level: nanobots 8 to 19%, batteries 27 to 44%, one each at low levels up to six to ten at level 19. The game makes one roll (12% nanobots, 30% batteries) for one to three.
 
 ## Shield recovery pass

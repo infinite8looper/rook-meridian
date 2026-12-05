@@ -34,8 +34,16 @@ function localCombatGuns(e,hull){
 }
 function fitRegionalFighter(e,hull,difficulty,slot){
  const region=regionalCombatProfile(),tier=npcCombatTier(e),strength=(.42+.062*tier)*difficulty;
- e.maxHealth=e.health=Math.round((.78*hull.hull+.22*region.hull)*strength);
- e.shield=Math.round((.78*hull.shield+.22*region.shield)*strength);
+ const packageHull=U.ships[hull.model]||hull,kit=ShieldMarkets.kit(packageHull);
+ if((!e.mission||p.mission?.source==='job')&&packageHull.retailHull&&kit){
+  // The region selects the class of ship it fields. Its armour and generator
+  // then come from that ship, on the same scale as the incoming gun rounds.
+  e.maxHealth=e.health=Math.round(packageHull.retailHull*.15*difficulty);
+  e.shield=Math.round(kit.shieldPoints*difficulty);e.shieldType=kit.technology;
+ }else{
+  e.maxHealth=e.health=Math.round((.78*hull.hull+.22*region.hull)*strength);
+  e.shield=Math.round((.78*hull.shield+.22*region.shield)*strength);
+ }
  const guns=localCombatGuns(e,hull);e.gunIndex=guns[(hash(e.name)+slot)%guns.length];
 }
 function npcSalvoDamage(e,weapon,count){
@@ -105,15 +113,23 @@ function npcMountPose(e,mount,mounts,fallback){
 }
 // Weapon timers use elapsed simulation time, including time spent out of arc,
 // in transit or away from combat. Idle ships need no weapon state.
+function npcWeaponHull(e){
+ return e.structure||e.capital?null:U.ships[e.hullIndex??e.model];
+}
+function npcWeaponRecharge(e){
+ const hull=npcWeaponHull(e);
+ return hull?reactorRechargePercent(hull):13+2*npcCombatTier(e);
+}
 function advanceNpcWeapons(e,dt){
  const bank=e.weaponBank;if(!bank)return;
  bank.time+=dt;
+ bank.recharge=npcWeaponRecharge(e);
  bank.energy=Math.min(100,bank.energy+dt*bank.recharge);
 }
 function fireNpcGuns(e,axis,victim,turretsOnly=false,aimPoint=null,dt=0){
  if(e.dead||e.docked||e.cruise||e.cruiseCharge>0)return 0;
- const bank=e.weaponBank??={time:0,ready:{},energy:100,recharge:13+2*npcCombatTier(e),first:0};
- const mounts=npcWeaponMounts(e,true),basis=V.basis(e.yaw,e.pitch||0,e.roll||0);
+ const bank=e.weaponBank??={time:0,ready:{},energy:100,recharge:npcWeaponRecharge(e),first:0};
+ const hull=npcWeaponHull(e),mounts=npcWeaponMounts(e,true),basis=V.basis(e.yaw,e.pitch||0,e.roll||0);
  let fired=0,firstWeapon,waiting=null;
  for(let n=0;n<mounts.length;n++){
   const slot=(bank.first+n)%mounts.length,mount=mounts[slot],spec=U.guns[mount.index],ready=bank.ready[mount.key];
@@ -124,12 +140,13 @@ function fireNpcGuns(e,axis,victim,turretsOnly=false,aimPoint=null,dt=0){
   if(mount.turret&&!e.capital){
    if(!weaponArcAllows(axis,true,mount.slot,pose.socketBasis)||turretHullMask(e.model,mount.slot,e.scale||pilotHullScale,localWeaponAxis(shotAxis,basis))||turretHullMask(e.model,mount.slot,e.scale||pilotHullScale,localWeaponAxis(axis,basis)))continue;
   }
-  if(bank.energy+1e-8<spec.energy){waiting??=slot;continue}
+  const draw=gunPowerPercent(spec,hull);
+  if(bank.energy+1e-8<draw){waiting??=slot;continue}
   // Keep a fractional tick of cadence during continuous fire. Never bank
   // missed shots while a mount is masked, unpowered or out of range.
   const lastDeadline=ready!==undefined&&ready>bank.time-dt-1e-8?ready:bank.time;
   bank.ready[mount.key]=lastDeadline+1/spec.rate;
-  bank.energy=Math.max(0,bank.energy-spec.energy);
+  bank.energy=Math.max(0,bank.energy-draw);
   const damage=npcSalvoDamage(e,spec,mounts.length);
   markMountFired(e,mount.key);e.mountAxes=e.mountAxes||{};e.mountAxes[mount.key]=shotAxis.slice();
   const shot={who:'enemy',ttl:spec.range/spec.projectileSpeed,radius:1.6,damage,shieldDamage:damage*(spec.shieldDamage||spec.damage)/spec.damage,col:spec.color,weaponKind:spec.kind,victim:victim?.id,source:e.id,weaponIndex:mount.index,mount:mount.key};

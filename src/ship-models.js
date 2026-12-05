@@ -557,11 +557,26 @@
     // Six removable curved reflector panels surround a recessed feed. Narrow
     // gaps and the rear ribs expose the mounting spider behind the dish.
     const lip=[-1.55,1.14,-.76];
-    for(let i=0;i<30;i++){
-      const a=TAU*(i+.05)/30,b=TAU*(i+.95)/30;
-      const face=(r,angle)=>[lip[0]+r*Math.cos(angle),lip[1]+r*Math.sin(angle),lip[2]-.14+.14*(r/.47)**2];
-      for(const [inner,outer] of [[.08,.24],[.25,.45]])
-        quad(m,face(inner,a),face(outer,a),face(outer,b),face(inner,b),i%5===0?'gun':mix('steel','edge',.24+.06*(i%5)));
+    const reflector=(radius,angle,back=0)=>[lip[0]+radius*Math.cos(angle),lip[1]+radius*Math.sin(angle),lip[2]-.14+.14*(radius/.47)**2-back];
+    for(let panel=0;panel<6;panel++){
+      const from=panel*TAU/6+.012,to=(panel+1)*TAU/6-.012;
+      for(let section=0;section<5;section++){
+        const a=from+(to-from)*section/5,b=from+(to-from)*(section+1)/5;
+        for(const [inner,outer] of [[.08,.24],[.25,.45]]){
+          const front=[reflector(inner,a),reflector(outer,a),reflector(outer,b),reflector(inner,b)];
+          const back=front.map(([x,y,z])=>[x,y,z-.021]);
+          quad(m,...front,section===0?'gun':mix('steel','edge',.24+.06*section));
+          quad(m,back[3],back[2],back[1],back[0],'gun');
+          // The radial and circumferential gaps expose the edges of the sandwich panels.
+          for(const edge of [1,3,...(section===0?[0]:[]),...(section===4?[2]:[])]){
+            const j=(edge+1)%4;
+            quad(m,front[edge],back[edge],back[j],front[j],'steel');
+          }
+        }
+      }
+      const spine=(from+to)/2;
+      tube(m,reflector(.09,spine,.036),reflector(.24,spine,.04),.019,.017,'gun',7);
+      tube(m,reflector(.24,spine,.04),reflector(.44,spine,.037),.017,.01,'edge',7);
     }
     ring(m,.47,.045,.068,36,'edge','z',lip);
     cylinderZ(m,lip[0],lip[1],-.92,-.55,.073,.045,'dark',14);

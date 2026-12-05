@@ -161,6 +161,15 @@ function jettison(index){const good=U.goods[index];if(!p||p.port||!good||!(p.car
 
 // Retail generators charge behind the collapsed field. The emitter can engage
 // once both the offline timer and the minimum field strength permit it.
+// The HUD and pilot saves store a percentage. Retail emitters are measured
+// in power units, so the same gun draws a smaller fraction on a larger hull.
+function gunPowerPercent(spec,hull){
+ return hull&&spec.powerUsage!=null?100*spec.powerUsage/ShieldMarkets.reactor(hull):spec.energy;
+}
+function reactorRechargePercent(hull){
+ const {capacity,recharge}=ShieldMarkets.powerPlant(hull);
+ return 100*recharge/capacity;
+}
 function updateShieldRecovery(dt){
  const spec=hardwareSpec('shield'),max=maxShield();
  if(p.shield>0){p.shieldRecovery=0;delete p.shieldCharge}

@@ -472,7 +472,7 @@ async function preparePreview(scene){
   for(let i=0;i<12&&lairLine('offer')!=='messSignature';i++)lairAction('next');
   if(p.mission||lairLine('offer')!=='messSignature'||storyBackdrop!=='night-ferry-mess')throw Error('Ward did not open the old work order');
   paint=()=>{};
- }else if(scene.kind==='custody'){paint=custodyPreview(scene.shot,mission,pointShip)}else if(scene.kind==='cockpit'){paint=await cockpitPreview(scene)}else if(scene.kind==='room'){
+ }else if(scene.kind==='custody'){paint=custodyPreview(scene.shot,mission,pointShip,scene.startTime)}else if(scene.kind==='cockpit'){paint=await cockpitPreview(scene)}else if(scene.kind==='room'){
   const {chapter,field,location,cue}=scene;
   const rooms={
    evac:[evacuationLines,showEvacuationRoom,true],refuge:[roomDialogue,showOutlawRoom],arch:[archLines,showArchRoom],bell:[bellLines,showBellRoom],kessel:[kesselLines,showKesselRoom,true],

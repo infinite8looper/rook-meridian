@@ -4,6 +4,9 @@
 //   node scripts/generate-previews.mjs [--canvas] --only mesh-veil-rotor --output <dir>
 const probe=(mesh,eye,size=1,target=[0,0,0],lamp)=>({kind:'meshProbe',mesh,eye,size,target,...(lamp?{lamp}:{})});
 export const meshProbes={
+ // The sealed rescue capsule, seen from its service hatch and beacon end.
+ 'mesh-rescue-pod-hatch':probe('Landmarks.rescuePod()',[-2.3,1.8,-3.1],1,[0,0,-.15],[-4,3,-6]),
+ 'mesh-rescue-pod-nose':probe('Landmarks.rescuePod()',[2.2,1.5,3.1],1,[0,0,.12],[3,2,5]),
  // The intake impeller of the Veil pump, seen from above its blades.
  'mesh-veil-rotor':probe('Landmarks.veilRotor()',[7,15,-13]),
  // The Bellwether ore skip from beneath and from above its open top.
