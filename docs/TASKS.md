@@ -2,6 +2,11 @@
 
 For the original player requests, concrete implementation approaches and visual or playable acceptance checks, read [Jeremy’s player brief](PLAYER-BRIEF.md).
 
+## Regional combat
+
+- [x] Reconcile all normal forward-gun and sold-turret munition yields with the original data. Time the starter laser and pulse specialist against the same ship. Check a frontier fighter with its proper hull and generator.
+- [ ] Fly the same early and frontier encounters against maneuvering wings with live weapons. Time a campaign encounter separately before changing the strength of a named story ship.
+
 ## Slate receiving deck · visual rework still open
 
 - [ ] Jeremy reviewed the latest custody transfer and said it “still looks (really) bad”. Rework the human models, their textures, the scene objects and the parked ship together. Use the Hovis and cutscene art as the fidelity target. Compare faces, hands and garment construction on the moving people, then inspect the pod, trolley, deck fittings and ship at the same camera distance. Review the entire shot in motion, including the fallback renderer, before calling this done.

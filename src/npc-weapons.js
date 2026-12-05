@@ -34,8 +34,16 @@ function localCombatGuns(e,hull){
 }
 function fitRegionalFighter(e,hull,difficulty,slot){
  const region=regionalCombatProfile(),tier=npcCombatTier(e),strength=(.42+.062*tier)*difficulty;
- e.maxHealth=e.health=Math.round((.78*hull.hull+.22*region.hull)*strength);
- e.shield=Math.round((.78*hull.shield+.22*region.shield)*strength);
+ const packageHull=U.ships[hull.model]||hull,kit=ShieldMarkets.kit(packageHull);
+ if((!e.mission||p.mission?.source==='job')&&packageHull.retailHull&&kit){
+  // The region selects the class of ship it fields. Its armour and generator
+  // then come from that ship, on the same scale as the incoming gun rounds.
+  e.maxHealth=e.health=Math.round(packageHull.retailHull*.15*difficulty);
+  e.shield=Math.round(kit.shieldPoints*difficulty);e.shieldType=kit.technology;
+ }else{
+  e.maxHealth=e.health=Math.round((.78*hull.hull+.22*region.hull)*strength);
+  e.shield=Math.round((.78*hull.shield+.22*region.shield)*strength);
+ }
  const guns=localCombatGuns(e,hull);e.gunIndex=guns[(hash(e.name)+slot)%guns.length];
 }
 function npcSalvoDamage(e,weapon,count){

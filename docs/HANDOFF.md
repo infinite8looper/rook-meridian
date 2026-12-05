@@ -1,8 +1,14 @@
 # Rook Meridian handoff
 
+## December 5 · Regional patrol armour and gun yields
+
+The 144 forward guns and 78 sold turrets now use their individual munition records. Ambient and contract fighters on original hulls carry the original armour and package shield on the same scale. On the pilot side the same original hit removes the appropriate hull fraction, using the nanobot conversion. Rell’s recovered turret also uses its original yield and reactor draw. The New York pulse and laser banks now have very different strengths. Run `node scripts/play-driver.mjs --scenario scripts/play/weapon-yields.mjs --output /tmp/rook-weapon-yields` for fixed-range comparisons from the starter system to the frontier. Compare moving opponents and authored campaign encounters next. Results and conditions are in [the research notes](RESEARCH.md#gun-impacts-on-shields-and-armour).
+
+At `356a921` the integration suite passed 895 of 896. The freight fixture used an unseeded escort count and left its previous formation in the next dispatch lane. Eligible rolls can be legitimately refused by the population cap or a blocked dispatch. This fixture now separates the train and armored cargo calls and uses a repeatable draw. Rerun the complete suite before promotion.
+
 ## December 5 · Grid visibility during launch
 
-The major lines briefly brighten behind the advancing wave. Warm tips trace the fine windings as they fill, then fade to their in-flight level. The capture probe now measures the coarse image and isolates fine lines by subtracting a second render at the same instant with only their path suppressed. It also checks the windshield and occluded wire layers independently. WebGL and Canvas each recorded 108 real frames. In both runs there were seven sampled frames with coarse ignition, six with fine ignition, eight with labels and eight with wireframes. Reduced-motion mode keeps the quieter fades.
+The major lines briefly brighten behind the advancing wave. Warm tips trace the fine windings as they fill, then fade to their in-flight level. The capture probe now measures the coarse image and isolates fine lines by subtracting a second render at the same instant with only their path suppressed. It also checks the windshield and occluded wire layers independently. WebGL and Canvas each recorded 108 real frames. In both runs there were seven sampled frames with coarse ignition, six with fine ignition, eight with labels and eight with wireframes. Reduced-motion mode keeps the quieter fades. When Chrome exited on macOS, its helper could retain stderr and keep a completed capture from reaching the output folder. The recorder now releases stderr and waits for browser exit. Both fresh captures completed through the file-copy step.
 
 ## December 5 · Receiving deck floor
 

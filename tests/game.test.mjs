@@ -3267,7 +3267,7 @@ test('the Sunward patrol leader drops one recoverable turret that survives a sav
  for(let i=0;i<90;i++)updatePlayerEquipment(1/30);
  const reserve=flight.energy;firePrimary();
  const powerPaid=Math.abs(reserve-flight.energy-778/ShieldMarkets.reactor(ship()))<1e-9;
- const shots=()=>bolts.filter(b=>b.who==='player'&&b.damage===37.4&&Math.abs(V.len(b.vel)-700)<.001).length;
+ const shots=()=>bolts.filter(b=>b.who==='player'&&Math.abs(b.damage-37.400002*.15)<1e-8&&Math.abs(V.len(b.vel)-700)<.001).length;
  const first=shots();simTime+=.119;firePrimary();const cooling=shots();simTime+=.002;firePrimary();
  const shot=first===1&&cooling===1&&shots()===2;
  p.turretMounts=[];const jettisoned=jettisonEquipment(index)&&!inventoryCounts()[index];
@@ -10945,6 +10945,47 @@ function nativeWreckChecks(system,count,gunModels){
  return run;
 }
 
+test('forward guns and turrets use the hull and field yields of their individual munitions',()=>{
+ const run=game();
+ for(const [name,hull,field] of [
+  ['Justice Mk I',16.299999,0],['Lavablade Mk I',97.800003,0],['Stunpulse',4.6,153],
+  ['Wyrm Type 2',652,0],['Justice Mk I Turret',16.299999,0],['Borroco Turret',13.2,395.299988],
+  ['Magma Hammer Turret',242.399994,0],['Rell’s Rebuttal',37.400002,0]
+ ]){
+  const gun=run('U.guns.find(g=>g.registry==='+JSON.stringify(name)+')');
+  assert.ok(Math.abs(gun.damage-hull*.15)<1e-6,name);
+  assert.ok(Math.abs(gun.shieldDamage-(field+hull/2)*.15)<1e-6,name);
+ }
+});
+
+test('a regional heavy fighter carries the armour and shield technology of its own ship package',()=>{
+ const run=game();
+ const target=run(`(()=>{
+  p.system='Omicron Alpha';spawnLocal();
+  const hull=U.ships.find(h=>h.registry==='Titan'),kit=ShieldMarkets.kit(hull);
+  const raider=makeEnemy([0,0,420],false,0,{model:hull.model});
+  return [raider.health,raider.maxHealth,raider.shield,raider.shieldType,Math.round(kit.shieldPoints),kit.technology];
+ })()`);
+ assert.deepEqual(Array.from(target.slice(0,4)),[1890,1890,target[4],target[5]]);
+});
+
+test('incoming original gun rounds remove the matching physical armour from the player hull',()=>{
+ const run=game();const result=run(`(()=>{
+  const index=U.guns.findIndex(g=>g.registry==='Justice Mk I'),gun=U.guns[index];
+  const hit=()=>applyProjectileImpact({who:'enemy',ttl:1,weaponIndex:index,weaponKind:gun.kind,damage:gun.damage,shieldDamage:gun.shieldDamage},{player:true,point:flight.pos});
+  const results=[];
+  for(const name of ['Starflier','Titan']){
+   p.ship=U.ships.findIndex(s=>s.registry===name);p.shield=0;p.hull=maxHull();const initial=p.hull;
+   hit();const damaged=p.hull,lost=(initial-damaged)/initial;
+   p.shield=70;hit();results.push([lost,70-p.shield,p.hull===damaged]);
+  }
+  return results;
+ })()`);
+ const [light,heavy]=result;
+ assert.ok(Math.abs(light[0]/heavy[0]-12600/1100)<1e-8);
+ assert.ok(light[1]>0&&heavy[1]>0&&light[2]&&heavy[2]);
+});
+
 test('a weapon pays its actual power units against the hull plant and the same mounted gun changes endurance between hulls',()=>{
  const run=game();
  run(`const hull=n=>U.ships.find(s=>s.registry===n),weapon=n=>U.guns.find(g=>g.registry===n);
@@ -12092,14 +12133,15 @@ test('Rift-11 area flights take their size, hull and guns from the volume level 
 
 test('Rift-11 area encounters obey repopulation, relief, capacity and legality, call the surveyed freight and survive export',()=>{
  const run=game(true);run(furnaceAreaSetup+`
- const rand=Math.random,fold=zone('omega5_hole'),quayArea=zone('solarius'),gateArea=zone('stuttgart_gate');
+ const rand=seeded('Rift-11 population fixtures'),fold=zone('omega5_hole'),quayArea=zone('solarius'),gateArea=zone('stuttgart_gate');
  const clearShips=()=>{world=world.filter(e=>!isFlightVessel(e))};
  const rolled=(area,roll,near=[])=>{let n=0;Math.random=()=>n++===0?roll:rand();const out=rollFurnaceArea(area,p.saffronPatrols,near);Math.random=rand;return out};
  clearShips();flight.pos=stand(fold);const state=p.saffronPatrols={system:p.system,next:0,wait:{}};
  Math.random=()=>.999;updateFurnaceAreas(.1);const first=state.wait['area/omega5_hole'];updateFurnaceAreas(10);const reset=state.wait['area/omega5_hole'],quiet=!world.some(isFlightVessel);Math.random=rand;
  const watch=rolled(fold,.1),sweep=rolled(fold,.22),courier=rolled(fold,.3),none=rolled(fold,.7);
  const full=rolled(fold,.1,[{},{},{}]).length;
- clearShips();flight.pos=stand(quayArea);const train=rolled(quayArea,.25),carrier=rolled(quayArea,.33);
+ clearShips();flight.pos=stand(quayArea);const train=rolled(quayArea,.25);
+ clearShips();const carrier=rolled(quayArea,.33);
  clearShips();const base=zone('freital');flight.pos=stand(base);const lawmen=Array(4).fill({faction:'Bounty Hunters Guild'}),outlaws=Array(4).fill({faction:'Red Hessians'});
  const pair=(area,roll,near)=>{let n=0;Math.random=()=>n++===0?roll:n===3?0:rand();const out=rollFurnaceArea(area,p.saffronPatrols,near);Math.random=rand;return out};
  const gateOpen=pair(base,.3,outlaws).length,gateShut=pair(base,.3,lawmen).length,crowded=pair(gateArea,.1,lawmen).length;

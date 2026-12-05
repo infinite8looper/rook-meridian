@@ -2,12 +2,16 @@
 // One retail canister of either kind costs 200 credits.
 const repairSupplyPrice={bots:200,bats:200};
 const repairSupplyName={bots:'nanobot canisters',bats:'shield batteries'};
+// Repairs and original gun rounds address the same physical hull points.
+function pilotHullUnits(points){
+ const donor=U.ships[ship().model];
+ return points*(donor?.retailHull?donor.hull/donor.retailHull:.15);
+}
 function repairDischarge(hull){
  const stat=hull?'hull':'shield',stock=hull?'bots':'bats',maximum=hull?maxHull():maxShield();
  const charge=hull?0:(p.shieldCharge||0),current=Math.min(maximum,p[stat]+charge);
  // A refit retains its donor hull's conversion. Extra armour takes extra kits.
- const donor=U.ships[ship().model],scale=donor?.retailHull?donor.hull/donor.retailHull:.15;
- const perCanister=hull?600*scale:45;
+ const perCanister=hull?pilotHullUnits(600):45;
  const needed=p[stat]>=maximum-1e-6?0:Math.max(1,Math.ceil((maximum-current-1e-6)/perCanister));
  const count=Math.min(p[stock]||0,needed),restored=current+count*perCanister;
  return {count,needed,stat,stock,restored:restored>=maximum-1e-6?maximum:restored};
