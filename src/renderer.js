@@ -38,6 +38,11 @@ precision highp float;
 uniform vec3 eye,vr,vu,vf; uniform vec2 lens;
 vec4 project(vec3 w){vec3 rel=w-eye;float d=dot(rel,vf);return vec4(dot(rel,vr)/lens.x,dot(rel,vu)/lens.y,d-0.3,d);}
 `;
+// Canvas has no triplanar ice material. These are the GPU ice terms for a mesh
+// without mapped coordinates: albedo is .33 + 1.22 times the mean of
+// art/orbital-ice.webp (.613, .692, .754), and ambient is the shader's blue
+// sky term (.08, .105, .15) at display gamma, scaled to the Canvas floor of .38.
+const canvasIce=Object.freeze({albedo:Object.freeze([1.078,1.174,1.250]),ambient:Object.freeze([.329,.373,.438])});
 class SpaceRenderer{
  constructor(canvas,alpha=false){
   const options={alpha,antialias:true,powerPreference:'high-performance'};
@@ -826,6 +831,7 @@ class SpaceRenderer{
    const inspection=(o.mode===22||o.mode===23)?.20+.42/(1+fogDistance*fogDistance*.00008):0;
    const brightness=o.mode===15?1:.38+inspection+.82*Math.max(0,(nx*light[0]+ny*light[1]+nz*light[2])/normalLength)+Math.max(0,m.e[i/3]||0);
    let red=clamp((tint?tint[0]:c[i])*brightness,0,1),green=clamp((tint?tint[1]:c[i+1])*brightness,0,1),blue=clamp((tint?tint[2]:c[i+2])*brightness,0,1);
+   if(o.mode===10){const lit=brightness-.38;red=clamp(c[i]*canvasIce.albedo[0]*(canvasIce.ambient[0]+lit),0,1);green=clamp(c[i+1]*canvasIce.albedo[1]*(canvasIce.ambient[1]+lit),0,1);blue=clamp(c[i+2]*canvasIce.albedo[2]*(canvasIce.ambient[2]+lit),0,1)}
    const uvAt=i/3*2,mapped=material&&m.uv[uvAt]>=0&&m.uv[uvAt+2]>=0&&m.uv[uvAt+4]>=0;
    if(mapped){
     const u=(m.uv[uvAt]+m.uv[uvAt+2]+m.uv[uvAt+4])/3,v=(m.uv[uvAt+1]+m.uv[uvAt+3]+m.uv[uvAt+5])/3;

@@ -863,6 +863,30 @@ test('Canvas presentation resolves slow visible frames while leaving normally pa
  assert.equal(run('reads'),3);
 });
 
+test('Canvas shades an ice mesh and an ice card with the GPU ice albedo and blue ambient',()=>{
+ const run=game();run(`let fills=[];let r=Object.create(SpaceRenderer.prototype);r.cam={eye:[0,0,0],basis:V.basis()};r.lens=[1,1];r.canvas={width:800,height:600};
+ r.ctx={beginPath(){},moveTo(){},lineTo(){},closePath(){},fill(){fills.push(this.fillStyle)}};
+ // One facet facing the camera with the lamp behind it, and one facing the lamp.
+ var facet=normal=>({p:[-1,-1,0,1,-1,0,0,1,0],n:[...normal,...normal,...normal],c:Array(9).fill(.6),e:[0,0,0]});
+ var paint=(mode,normal)=>{fills=[];r.drawCanvasMesh({obj:{m:facet(normal)},pos:[0,0,5],scale:[1,1,1],basis:V.basis(),mode});return fills[0].match(/\\d+/g).map(Number)};
+ var lamp=[-.52,.69,-.49],toward=V.unit([lamp[0],lamp[1],lamp[2]]),away=[0,0,-1];
+ var rockDark=paint(3,[.52,-.69,-.49]),iceDark=paint(10,[.52,-.69,-.49]),rockLit=paint(3,toward),iceLit=paint(10,toward);`);
+ const [rockDark,iceDark,rockLit,iceLit]=['rockDark','iceDark','rockLit','iceLit'].map(name=>JSON.parse(run(`JSON.stringify(${name})`)));
+ // Rock stays neutral. Unlit ice is .6 times albedo times ambient per channel.
+ assert.deepEqual(rockDark,[58,58,58]);
+ assert.deepEqual(iceDark,[1.078*.329,1.174*.373,1.250*.438].map(v=>Math.round(.6*v*255)));
+ assert.ok(iceDark[2]/iceDark[0]>1.5&&iceDark[2]>rockDark[2]*1.4,'unlit ice is blue and brighter than rock');
+ assert.ok(iceLit[2]>iceLit[1]&&iceLit[1]>iceLit[0]&&iceLit.every((v,i)=>v>=iceDark[i])&&rockLit[0]===rockLit[2]);
+ assert.deepEqual(JSON.parse(run('JSON.stringify([canvasIce.albedo,canvasIce.ambient])')),[[1.078,1.174,1.25],[.329,.373,.438]]);
+ // The distant card uses the same terms. A rock card stays neutral.
+ run(`var made=[];document.createElement=()=>({width:0,height:0,getContext:()=>({createImageData:(w,h)=>({data:new Uint8ClampedArray(4*w*h)}),putImageData(image){made.push(image.data)}})});
+ var card=facet([0,0,-1]),frame=V.basis(),sun=[0,0,1];
+ var pixel=ice=>{made=[];shadePrisonIce(card,frame,sun,32,ice);const d=made[0];for(let k=0;k<d.length;k+=4)if(d[k+3])return [d[k],d[k+1],d[k+2]];return null};
+ var plainCard=pixel(false),iceCard=pixel(true);`);
+ const plainCard=JSON.parse(run('JSON.stringify(plainCard)')),iceCard=JSON.parse(run('JSON.stringify(iceCard)'));
+ assert.ok(plainCard&&iceCard,'both cards drew the facet');
+ assert.ok(plainCard[0]===plainCard[2]&&iceCard[2]/iceCard[0]>1.5&&iceCard[2]>plainCard[2],JSON.stringify([plainCard,iceCard]));
+});
 test('Canvas fallback draws the visible portion of beams crossing behind the camera',()=>{const run=game();run(`let strokes=0,points=[];let r=Object.create(SpaceRenderer.prototype);r.cam={eye:[0,0,0],basis:V.basis()};r.lens=[1,.6];r.canvas={width:800,height:600};r.ctx={save(){},restore(){},beginPath(){},stroke(){strokes++},moveTo(x,y){points.push(x,y)},lineTo(x,y){points.push(x,y)}};r.rays=[{from:[0,0,-2],to:[2,0,20],width:.4,color:'#fff'},{from:[0,0,-10],to:[0,0,-2],width:.4,color:'#fff'}];r.drawBeams()`);assert.equal(run('strokes'),1);assert.equal(run('points.every(Number.isFinite)'),true);});
 
 test('launch path ends at the same velocity used by manual flight without stopping',()=>{const run=game();run(`let port=world.find(e=>e.kind==='station');p.port=port.name;mode='station';let endpointVelocity;stationTransition('launch',port,()=>{endpointVelocity=flight.vel.slice();finishLaunch()});let sequence=flight.sequence;approachPose(sequence,.999);let before=flight.vel.slice();finishApproach()`);assert.ok(run('dist(before,endpointVelocity)')<.1);assert.ok(run('dist(endpointVelocity,flight.vel)')<1e-8);assert.equal(run('flight.speed'),35);});
