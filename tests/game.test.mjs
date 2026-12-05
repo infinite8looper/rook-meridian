@@ -2468,6 +2468,26 @@ test('the Foundry scanner, field notebook and collision hull agree on the cargo 
  assert.ok(run('trailer.scanReport.ship===Models.names[trailer.model]&&trailer.scanReport.faction==="Deep Space Engineering"&&trailer.scanReport.role==="Freight transport"&&Object.values(p.notebook).filter(e=>e.freightPods).length===2'));
 });
 
+test('the disrupted Foundry convoy advances under fire, resumes mid-approach and holds 2.2 km short of the ring',()=>{
+ const run=game();
+ run(`p=newPilot('classic');spawnLocal();enterFlight();
+ p.mission={source:'story',index:0,step:2,n:0,system:p.system,foundryRevision:4};buildStage(false);
+ let leader=obj(),ring=leader.rings[1];flight.pos=V.add(leader.pos,[45,12,-50]);
+ maneuver('formation',leader);advanceFoundryConvoy(leader,.02);
+ for(let i=0;i<3000&&step().kind==='escort';i++){updateFormationLane(.02);advanceFoundryConvoy(leader,.02)}
+ const start=dist(leader.pos,ring.pos),spacing=dist(leader.pos,leader.freighters[1].pos);
+ advanceFoundryConvoy(leader,12);const moving=leader.freighters.map(s=>({pos:s.pos.slice(),vel:s.vel.slice()}));
+ saveFoundryFlight();let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');
+ leader=world.find(e=>e.convoy);ring=leader.rings[1];const restored=leader.freighters.every((s,i)=>dist(s.pos,moving[i].pos)<.01&&dist(s.vel,moving[i].vel)<.01);
+ advanceFoundryConvoy(leader,foundryTimeToHold(dist(leader.pos,ring.pos)-2200)-2);
+ const slowing=V.len(leader.vel),beforeStop=dist(leader.pos,ring.pos);advanceFoundryConvoy(leader,2);
+ const hold=leader.pos.slice();advanceFoundryConvoy(leader,20);`);
+ assert.ok(run('start<=foundryAmbushRange&&start>foundryAmbushRange-50&&Math.abs(start-dist(moving[0].pos,ring.pos)-588)<.01'));
+ assert.ok(run('restored&&Math.abs(dist(hold,ring.pos)-2200)<.01&&dist(hold,leader.pos)<.01'));
+ assert.ok(run('Math.abs(slowing-20)<.01&&Math.abs(beforeStop-2220)<.01'));
+ assert.ok(run('leader.freighters.every(s=>V.len(s.vel)===0)&&Math.abs(dist(leader.pos,leader.freighters[1].pos)-spacing)<.01&&laneOffline(ring)'));
+});
+
 test('the six opening Rogues keep their chart fixes, fitted guns and individual losses when the pilot returns',()=>{
  const run=game();
  run(`p=newPilot('classic');spawnLocal();enterFlight();p.mission={source:'story',index:0,step:3,n:0,system:p.system,foundryRevision:4};buildStage(false);

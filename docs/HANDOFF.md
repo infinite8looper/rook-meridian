@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 5 · Moving convoy at the disruption
+
+The original 33–34 lane first enters the 2 km sphere around the ambush fix about 8.67 km before ring 34. Alder now leaves the lane at that range and makes the original run under ordinary thrust while the six Rogues attack. All surviving freighters brake into formation 2.2 km before the disabled entry. Checkpoint restoration preserves their progress and speed. A save from an older flight already inside the hold keeps its location. The local equivalent uses the existing Meridian route and the surveyed encounter distances. The entire original opening route still needs its own chart and dialogue timing pass.
+
+Four targeted game tests passed, including ordinary first entry, a save at speed and the final braking leg. A new Chrome flight from the starter save is recording under `/private/tmp/rook-moving-foundry-flight`. Check its chapter ledger and exit reason before marking the full flight verified. The earlier fitted-flight ledger is a separate run.
+
 ## December 5 · Chin, jaw and collar in motion
 
 Frame 18 of the six-second valve check exposed a defect hidden by the rear view. The medic’s lower face collapsed into her neck as she looked down. The joint now ends under the sloping jawline. Chin and lower lip remain rigid with the skull, the rear neck bends progressively, and the collar base stays fixed to the jacket. The two renderers account for the bend when lighting the surface. All three crew heads have smooth contours through the jaw, cheek and back of the skull.

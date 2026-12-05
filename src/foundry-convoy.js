@@ -25,6 +25,17 @@ const foundryFreighters = [
   {name:'USV Larch', model:7, side:39, aft:99}
 ];
 const foundryTransportHull=450;
+// Distance upstream of ring 34 where the 33–34 lane first enters the
+// 2,000 m encounter sphere around (28465, 165, -64500).
+const foundryAmbushRange=8672.51,foundryHoldingRange=2200;
+const foundryApproachSpeed=49,foundryBraking=10;
+// Time and distance under constant braking, preceded by ordinary thrust.
+function foundryTimeToHold(remaining){
+  const brakingDistance=foundryApproachSpeed**2/(2*foundryBraking);
+  return remaining>brakingDistance
+    ?(remaining-brakingDistance)/foundryApproachSpeed+foundryApproachSpeed/foundryBraking
+    :Math.sqrt(2*Math.max(0,remaining)/foundryBraking);
+}
 // Offsets from the lead transport in the retail lane-disruption checkpoint.
 const foundryRogueFixes=[
   [927,378,-1087],[-1963,28,-307],[1607,278,-107],
@@ -176,7 +187,10 @@ function buildFoundryConvoy(stage){
   const leader=freighters[0];
   leader.freighters=freighters;leader.rings=rings;
   const entry=rings[state.leg],axis=V.unit(V.sub(getE(entry.mate).pos,entry.pos));
-  foundryPose(leader,state.pos,axis);
+  const approaching=state.phase==='jam'&&p.mission.foundryRevision>=4;
+  const delta=approaching?V.sub(rings[1].pos,state.pos):null;
+  foundryPose(leader,state.pos,delta&&V.len(delta)>.01?V.unit(delta):axis,
+    approaching?Math.min(foundryApproachSpeed,foundryBraking*foundryTimeToHold(V.len(delta)-foundryHoldingRange)):0);
   leader.npcLane=state.ride;
   if(p.mission.foundryRevision>=4&&stage.kind!=='escort')buildFoundryWard(leader,state);
   if(stage.kind==='kill')setFoundryJammer(leader,true);
@@ -302,7 +316,23 @@ function steerFoundry(leader,state,point,dt,speed){
 
 function advanceFoundryConvoy(leader,dt){
   const state=p.mission.convoy,entry=leader.rings[state.leg];
-  if(state.phase==='jam')return;
+  if(state.phase==='jam'){
+    if(p.mission.foundryRevision>=4){
+      const restoredRing=leader.rings[1],delta=V.sub(restoredRing.pos,leader.pos),range=V.len(delta);
+      if(range>foundryHoldingRange+.000001){
+        const remainingTime=Math.max(0,foundryTimeToHold(range-foundryHoldingRange)-dt);
+        const speed=Math.min(foundryApproachSpeed,foundryBraking*remainingTime);
+        const remaining=speed*(remainingTime-.5*speed/foundryBraking);
+        const axis=V.mul(delta,1/range);
+        state.pos=V.sub(restoredRing.pos,V.mul(axis,foundryHoldingRange+remaining));
+        foundryPose(leader,state.pos,axis,speed);
+        return;
+      }
+      // Preserve the formation's bearing, including saves inside the hold.
+      for(const ship of leader.freighters)ship.vel=[0,0,0];
+    }
+    return;
+  }
   if(p.mission.foundryRevision>=4&&(state.phase==='evade'||state.phase==='couple'))
     updateFoundryPursuit(state,dist(leader.pos,entry.pos),dt);
   if(state.phase==='form'){
@@ -339,8 +369,10 @@ function advanceFoundryConvoy(leader,dt){
       foundryRadio('tow');
     const pose=npcLanePose(ride,ride.age);state.pos=pose.pos.slice();
     foundryPose(leader,state.pos,ride.axis,V.len(pose.vel));
-    const disruptionRange=p.mission.foundryRevision>=4?2100:85;
-    if(step().kind==='escort'&&dist(leader.pos,ride.end)<disruptionRange){
+    const disrupted=p.mission.foundryRevision>=4
+      ?dist(leader.pos,leader.rings[1].pos)<=foundryAmbushRange
+      :dist(leader.pos,ride.end)<85;
+    if(step().kind==='escort'&&disrupted){
       setFoundryJammer(leader,true);
       if(transit?.formation===leader.id)releaseDisruptedLane();
       leader.npcLane=state.ride=null;
@@ -403,6 +435,7 @@ function foundryHint(){
   const state=p.mission.convoy;
   if(!state)return 'Rendezvous with the convoy';
   const orders={form:'Select a transport and press F4 to join formation',ride:'Hold formation through the lane',
+    jam:'Cover the transports as they approach the disabled ring',
     evade:'Protect the transports en route to the next ring',couple:'Regroup at the ring · F4 joins formation',
     arrive:'Rendezvous with the convoy at Foundry',report:'Monitor the convoy channel'};
   return (orders[state.phase]||'Protect the transports')+' · hull '+state.hulls.map(h=>h>0?Math.ceil(h/state.hullCapacity*100)+'%':'lost').join(' / ');
