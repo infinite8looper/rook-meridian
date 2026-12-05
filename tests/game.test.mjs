@@ -848,6 +848,52 @@ test('Canvas draws both faces and the bore of the planetary landing ring from ei
  }`);
  assert.equal(run('annulus.join()'),'48,48');assert.equal(run('bore.join()'),'true,true');
 });
+// Shared by the winding tests below. The Canvas painter fills far to near, so
+// the last polygon over a pixel is the plate a pilot actually sees there.
+const canvasPlateProbe=`let paths=[],current=[];let r=Object.create(SpaceRenderer.prototype);r.lens=[1,.625];r.canvas={width:1440,height:900};
+ r.ctx={beginPath(){current=[]},moveTo(...p){current.push(p)},lineTo(...p){current.push(p)},closePath(){},fill(){paths.push(current)}};
+ const screen=q=>{const c=r.cam.basis.map(axis=>V.dot(V.sub(q,r.cam.eye),axis));return [720+720*c[0]/c[2],450-720*c[1]/c[2]]};
+ const holds=(path,[x,y])=>{let sign=0;return path.every((a,i)=>{const b=path[(i+1)%path.length],side=(b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0]);if(Math.abs(side)<1e-9)return true;if(!sign)sign=Math.sign(side);return Math.sign(side)===sign})};
+ const top=q=>{const at=screen(q);return paths.findLast(path=>holds(path,at))};
+ const shows=(q,plate)=>{const path=top(q),corners=plate.map(screen);return !!path&&path.every(v=>corners.some(c=>Math.hypot(c[0]-v[0],c[1]-v[1])<1e-6))};
+ const view=(object,eye,target=[0,0,0])=>{paths=[];r.cam=lookAt(eye,target);r.drawCanvasMesh(object)};`;
+test('Canvas draws the carrier hangar skin, lip, deck and end wall on the side a pilot sees',()=>{
+ const run=game();run(canvasPlateProbe+`
+ const hangar={obj:{m:Landmarks.carrierHangar(),radius:45},pos:[0,0,0],scale:[1,1,1],basis:V.basis(),mode:9,color:'#ffffff'};
+ const hull=(w,h,z)=>[[-w+3,-h,z],[w-3,-h,z],[w,-h+2,z],[w,h-2,z],[w-3,h,z],[-w+3,h,z],[-w,h-2,z],[-w,-h+2,z]];
+ const rim=hull(18,8,0),outer=hull(20,10,-1),endWall=hull(17,8,-34),inboard=hull(19,9,-35),keel=(a,b)=>[a[0],a[1],b[1],b[0]];
+ let seen=[];
+ view(hangar,[30,-120,10],[0,0,-17]);seen.push(shows([0,-9.5,-18],keel(outer,inboard)));
+ view(hangar,[0,30,150],[0,0,-17]);seen.push(shows([0,-9,-.5],keel(rim,outer)),shows([0,-8,-10],keel(endWall,rim)),shows([2,0,-34],endWall));
+ view(hangar,[0,20,-200],[0,0,-17]);seen.push(shows([0,0,-35],inboard));`);
+ assert.equal(run('seen.join()'),'true,true,true,true,true');
+});
+test('Canvas draws the lower pole plate of a Frostline mine from beneath',()=>{
+ const run=game();run(canvasPlateProbe+`
+ let seen=[];
+ for(const [detailed,pole] of [[false,-.85],[true,-.88]]){
+  const mine={obj:{m:Landmarks.frostlineMine(detailed),radius:1.8},pos:[0,0,0],scale:[1,1,1],basis:V.basis(),mode:17,color:'#ffffff'};
+  view(mine,[.4,-5,.3]);seen.push(!!top([0,pole*.86,0]));
+  view(mine,[.4,5,.3]);seen.push(!!top([0,-pole*.86,0]));
+ }`);
+ assert.equal(run('seen.join()'),'true,true,true,true');
+});
+test('Canvas draws the research berth lining through its open mouth and its sheath from outside',()=>{
+ const run=game();run(canvasPlateProbe+`
+ const lab={obj:{m:Landmarks.researchLab(false),radius:1.8},pos:[0,0,0],scale:[1,1,1],basis:V.basis(),mode:0,color:'#ffffff'};
+ const mouth=[[-.36,-.19,1.16],[-.36,.22,1.16],[.36,.22,1.16],[.36,-.19,1.16]],endWall=mouth.map(([x,y])=>[x*.88,y*.91,.48]);
+ const room=mouth.map(([x,y,z])=>[x*.985,y*.985,z]),end=endWall.map(([x,y])=>[x*.985,y*.985,.485]);
+ const wall=i=>[room[i],room[(i+1)%4],end[(i+1)%4],end[i]],between=(a,b,t)=>V.add(V.mul(a,1-t),V.mul(b,t));
+ let seen=[];
+ // Look across the bay at each wall in turn, between its ribs and lamps.
+ for(const [i,eye] of [[0,[1.2,0,4]],[1,[0,-.8,4]],[2,[-1.2,0,4]],[3,[0,.8,4]]]){
+  const plate=wall(i);view(lab,eye,[0,0,.8]);seen.push(shows(between(between(plate[0],plate[3],.43),between(plate[1],plate[2],.43),i%2?.25:.5),plate));
+ }
+ view(lab,[0,0,4],[0,0,.8]);seen.push(shows([.055,.02,.485],end));
+ // The notebook turns this mesh without its rock: the sheath still closes it from behind.
+ view(lab,[0,0,-4],[0,0,.8]);seen.push(shows([0,0,.48],endWall));view(lab,[-4,0,.8],[0,0,.8]);seen.push(shows([-.34,0,.82],[mouth[0],mouth[1],endWall[1],endWall[0]]));`);
+ assert.equal(run('seen.join()'),'true,true,true,true,true,true,true');
+});
 test('Canvas mesh triangles crossing the near plane clip to finite polygons',()=>{
  const run=game();run(`let vertices=[],fills=0;let r=Object.create(SpaceRenderer.prototype);r.cam={eye:[0,0,0],basis:V.basis()};r.lens=[1,1];r.canvas={width:800,height:600};r.ctx={beginPath(){},moveTo(...p){vertices.push(p)},lineTo(...p){vertices.push(p)},closePath(){},fill(){fills++}};let mesh={p:[-.1,-.1,.5,.1,-.1,.5,0,.1,-.3],n:[0,0,-1,0,0,-1,0,0,-1],c:Array(9).fill(.7),e:[0,0,0]};r.drawCanvasMesh({obj:{m:mesh},pos:[0,0,0],scale:[1,1,1],basis:V.basis(),mode:0});`);
  assert.equal(run('fills'),1);assert.equal(run('vertices.length'),4);assert.equal(run('vertices.flat().every(Number.isFinite)'),true);

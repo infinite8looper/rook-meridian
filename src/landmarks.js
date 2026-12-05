@@ -1413,9 +1413,14 @@
   function carrierHangar(){
     const m=mesh(),alloy='#626976',rail='#373f4b',paint='#b8a17b';
     const hull=(w,h,z)=>[[-w+3,-h,z],[w-3,-h,z],[w,-h+2,z],[w,h-2,z],[w-3,h,z],[-w+3,h,z],[-w,h-2,z],[-w,-h+2,z]];
-    const band=(a,b,col)=>{for(let i=0;i<8;i++){const j=(i+1)%8;quad(m,a[i],a[j],b[j],b[i],col);}};
-    const rim=hull(18,8,0),outer=hull(20,10,-1),back=hull(17,8,-34);
-    band(rim,outer,titanium);band(outer,hull(19,9,-35),alloy);band(back,rim,'#343c45');cap(m,back,'#505b65',0,[0,0,0]);
+    // Wind every plate away from the middle of the hull wall it skins. The
+    // Canvas renderer culls by these normals; WebGL draws both sides.
+    const wall=hull(18.5,8.5,-17);
+    const band=(a,b,col)=>{for(let i=0;i<8;i++){const j=(i+1)%8;quad(m,a[i],a[j],b[j],b[i],col,0,midway(wall[i],wall[j]));}};
+    const rim=hull(18,8,0),outer=hull(20,10,-1),back=hull(17,8,-34),inboard=hull(19,9,-35);
+    band(rim,outer,titanium);band(outer,inboard,alloy);band(back,rim,'#343c45');
+    // The end wall faces the deck; a second plate closes the hull behind it.
+    cap(m,back,'#505b65',0,[0,0,-34.5]);cap(m,inboard,'#505b65',0,[0,0,-34.5]);
     for(const side of [-1,1]){
       // External hangar braces climb into the carrier's engine rooms. Keep the
       // door, the approach lights and the entire landing lane inside them.
@@ -1962,7 +1967,8 @@
       const rad=.86*Math.sqrt(1-y*y),a=i*TAU/n;
       return [rad*Math.sin(a),y*.86,rad*Math.cos(a)];
     });
-    const hoops=latitudes.map(band);cap(m,hoops[0],steel);cap(m,hoops.at(-1),steel);
+    // Both pole plates face away from the core; Canvas culls by these normals.
+    const hoops=latitudes.map(band);cap(m,hoops[0],steel,0,[0,0,0]);cap(m,hoops.at(-1),steel,0,[0,0,0]);
     for(let j=1;j<hoops.length;j++)join(m,hoops[j-1],hoops[j],j%3===1?'#736658':'#414952');
     if(detailed){
       for(const y of [-.22,.22])ring(m,.831,.035,y,20,'#a77a52');
@@ -3608,6 +3614,15 @@
     }
     if(rock)return m;
     m=mesh();const back=mouth.map(([x,y])=>[x*.88,y*.91,.48]);join(m,mouth,back,dark);cap(m,back,charcoal,0,[0,0,1.5]);
+    // That sheath faces the surrounding rock. Line the berth with plates wound
+    // toward the open bay: the Canvas renderer culls by these normals, WebGL
+    // draws both sides.
+    const bay=[0,0,.82],room=mouth.map(([x,y,z])=>[x*.985,y*.985,z]),end=back.map(([x,y])=>[x*.985,y*.985,.485]);
+    for(let i=0;i<4;i++){
+      const j=(i+1)%4,beyond=add(bay,scale(sub(midway(room[i],end[j]),bay),2));
+      quad(m,room[i],room[j],end[j],end[i],dark,0,beyond);quad(m,mouth[i],mouth[j],room[j],room[i],dark,0,bay);
+    }
+    cap(m,end,charcoal,0,[0,0,0]);
     for(const x of [-.36,.36]){
       box(m,[x,0,1.15],[.055,.47,.09],titanium);
       for(let k=0;k<4;k++)box(m,[x,-.15+k*.095,1.21],[.022,.028,.025],ice,.8);
