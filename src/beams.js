@@ -3,6 +3,24 @@ let beamShots=[];
 function raySphere(origin,axis,center,radius){const q=V.sub(origin,center),b=V.dot(q,axis),c=V.dot(q,q)-radius*radius,d=b*b-c;if(d<0)return null;const t=-b-Math.sqrt(d);return t>=0?t:c<=0?0:null}
 // A shield intercepts incoming fire outside the hull. Once it falls, the
 // first triangle along the ray decides whether armor or an exposed gun is hit.
+// A vessel that is drawn as its hull model plus fitted batteries and has no
+// purpose-built weapon surface of its own.
+function plainVesselHull(e){
+ return isFlightVessel(e)&&(e.kind==='enemy'||e.kind==='traffic')&&e.health!=null&&!e.evacHeavy&&!e.plasmaBattery&&!e.archCruiser&&!e.prisonTransport&&
+  !e.lairFeed&&!e.coreChamber&&!e.oreAid&&e.special!=='arch'&&!hasFixedBerth(e);
+}
+function hullWreck(e){return e.kind==='wreck'&&e.model!=null&&!e.alborada&&!e.collectorFragment&&!e.supplyArm&&!e.veilPart}
+// The same hull and battery meshes the pilot's ship collides with.
+function vesselSurfaceContact(e,from,axis,limit){
+ const entry=raySphere(from,axis,e.pos,Math.max(vesselReach(e),contactTree(vesselHullMesh(e)).radius*e.scale+4));
+ if(entry===null||entry>limit)return null;
+ let nearest=null;
+ visitVesselSolids(e,(mesh,pos,scale,basis)=>{
+  const hit=orientedMeshContact(mesh,pos,basis,scale,from,axis,nearest?.distance??limit);
+  if(hit&&(!nearest||hit.distance<nearest.distance))nearest=hit;
+ });
+ return nearest;
+}
 function weaponRayContact(from,axis,e,limit,margin=0){
  if(e.walkerGas&&e.rechargeAt>(p.walkerGasTime||0))return null;
  if(e.spherePart)return sphereContact(e,from,axis,limit);
@@ -34,9 +52,23 @@ function weaponRayContact(from,axis,e,limit,margin=0){
   return nearest;
  }
  if(e.surveySite||e.surveyRecorder)return surveyRayContact(e,from,axis,limit);
+ if(hullWreck(e)){
+  const hull=shipMesh(e.model),entry=raySphere(from,axis,e.pos,contactTree(hull).radius*e.scale);
+  return entry===null||entry>limit?null:orientedMeshContact(hull,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,from,axis,limit);
+ }
+ const plain=plainVesselHull(e);
+ // With its shield down a cruiser or other vessel without separate gun
+ // targets is struck on its hull, not on the sphere that used to stand in for it.
+ if(plain&&!(e.shield>0)&&!hasTargetableFittings(e))return vesselSurfaceContact(e,from,axis,limit);
  if(e.health==null||e.shield>0||!hasTargetableFittings(e)){
   const distance=entityRayHit(from,axis,e,margin);
-  return distance!==null&&distance<=limit?{distance}:null;
+  if(distance!==null&&distance<=limit)return {distance};
+  // A shield sphere smaller than the hull leaves the nose and tail outside it.
+  if(plain&&e.shield>0&&contactTree(vesselHullMesh(e)).radius*e.scale>e.r+margin){
+   const hull=vesselSurfaceContact(e,from,axis,limit);
+   if(hull)return {distance:hull.distance};
+  }
+  return null;
  }
  const hull=vesselHullMesh(e),bound=Math.max(vesselReach(e),contactTree(hull).radius*e.scale+4);
  const entry=raySphere(from,axis,e.pos,bound);

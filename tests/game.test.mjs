@@ -740,6 +740,58 @@ test('shots sweep the whole step against a ship that is itself moving, so a fast
  assert.ok(run('Math.max(...shots.map(shot=>Math.abs(shot.local-line.lead)))')<.05);
  assert.ok(run('health-e.health')>0);
 });
+test('an unshielded cruiser is struck on its hull, and shots through the empty part of its old sphere pass',()=>{
+ const run=game();
+ run(`world=[];flight.pos=[0,0,0];
+ var c=makeEnemy([0,0,600],true,0,{text:'Destroy the cruiser'});c.yaw=c.pitch=c.roll=0;c.shield=0;c.health=c.maxHealth=500;
+ const hull=vesselHullMesh(c),tree=contactTree(hull);
+ var half=tree.hi[0]*c.scale,y=(tree.lo[1]+tree.hi[1])*c.scale/2,tail=orientedMeshContact(hull,c.pos,V.basis(),c.scale,[0,y,0],[0,0,1]).distance;
+ function fire(x,dt){const before=c.health,shot={who:'player',pos:[x,y,0],vel:[0,0,1000],age:0,ttl:1,damage:10};for(let i=0;i<1/dt;i++)updateProjectile(shot,dt);return {z:shot.pos[2],lost:before-c.health}}
+ var centre=fire(0,1/120),sphereOnly=fire(c.r-4,1/120),beside=fire(half+2,1/120),hitch=fire(0,.1),hitchBeside=fire(half+2,.1);
+ fireBeam([0,y,0],[0,0,1],{range:900,damage:10,beamLife:.2,beamWidth:.2,color:'#fff'},0);var beamCentre=beamShots[beamShots.length-1].to[2];
+ fireBeam([half+2,y,0],[0,0,1],{range:900,damage:10,beamLife:.2,beamWidth:.2,color:'#fff'},0);var beamBeside=beamShots[beamShots.length-1].to[2];`);
+ assert.equal(run('c.capital&&isFlightVessel(c)&&!hasTargetableFittings(c)'),true);
+ assert.ok(run('c.r')>run('half')+6,'the old sphere is much wider than the hull');
+ // The centre shot lands on the stern plating and costs the same hull as before.
+ assert.ok(Math.abs(run('centre.z')-run('tail'))<1e-6);assert.ok(run('centre.lost')>0);
+ assert.ok(Math.abs(run('hitch.z')-run('tail'))<1e-6);assert.equal(run('hitch.lost'),run('centre.lost'));
+ // Lines inside the old radius that miss the hull pass at every step size.
+ for(const name of ['sphereOnly','beside','hitchBeside']){assert.equal(run(name+'.lost'),0,name);assert.ok(Math.abs(run(name+'.z')-1000)<1e-6,name)}
+ assert.ok(Math.abs(run('beamCentre')-run('tail'))<1e-6);assert.equal(run('beamBeside'),900);
+ // The shield, while it lasts, still stops fire on its sphere.
+ run(`c.shield=50;var shielded=fire(c.r-4,1/120)`);
+ assert.ok(run('shielded.z')<600&&run('c.shield')<50);
+});
+test('shots strike a ship wreck on its hull and pass through the gaps inside its radius',()=>{
+ const run=game();
+ run(`world=[];flight.pos=[0,0,0];
+ var w=add('wreck','Flintlock',[0,0,200],{model:27,scale:5.1,r:14,roll:.6,yaw:1.1,entry:'test/flintlock'});
+ const hull=shipMesh(w.model),basis=V.basis(w.yaw,w.pitch,w.roll);
+ const surface=x=>orientedMeshContact(hull,w.pos,basis,w.scale,[x,0,0],[0,0,1],400);
+ var solid=surface(0),gap=null;for(let x=1;x<w.r-1&&gap===null;x+=.25)if(!surface(x)&&!surface(x-.2)&&!surface(x+.2))gap=x;
+ function fire(x){const shot={who:'player',pos:[x,0,0],vel:[0,0,1000],age:0,ttl:1,damage:5};for(let i=0;i<60;i++)updateProjectile(shot,1/120);return shot.pos[2]}
+ var hit=fire(0),through=fire(gap);
+ fireBeam([gap,0,0],[0,0,1],{range:500,damage:5,beamLife:.2,beamWidth:.2,color:'#fff'},0);var beam=beamShots[beamShots.length-1].to[2];`);
+ assert.ok(run('solid')&&run('gap')!==null&&run('gap')<run('w.r')-1,'the wreck has hull on its centre line and a gap inside its radius');
+ assert.ok(Math.abs(run('hit')-run('solid.distance'))<1e-6);
+ assert.ok(Math.abs(run('through')-500)<1e-6);assert.equal(run('beam'),500);
+});
+test('a shielded freighter longer than its shield sphere is still hit on the bow that sticks out of it',()=>{
+ const run=game();
+ run(`world=[];flight.pos=[0,0,-900];
+ // The free-flight spawn values of a Meridian freight convoy hull: radius 6, scale 4.8.
+ var e=makeEnemy([0,0,0]);Object.assign(e,{kind:'traffic',model:32,scale:4.8,r:6,yaw:0,pitch:0,roll:0,shield:80,health:200,maxHealth:200});
+ const hull=vesselHullMesh(e),tree=contactTree(hull),z=tree.hi[2]*e.scale-1;
+ var bow=null;for(let y=tree.lo[1]*e.scale;y<=tree.hi[1]*e.scale&&bow===null;y+=.05)if(orientedMeshContact(hull,e.pos,V.basis(),e.scale,[-60,y,z],[1,0,0],120))bow=y;
+ function fire(y,at){const before=e.shield,shot={who:'enemy',pos:[-60,y,at],vel:[1000,0,0],age:0,ttl:.12,damage:10};for(let i=0;i<20;i++)updateProjectile(shot,1/120);return {x:shot.pos[0],lost:before-e.shield}}
+ var nose=fire(bow,z),above=fire(tree.hi[1]*e.scale+3,z),centre=fire(0,0);`);
+ assert.ok(run('z')>run('e.r')+2,'the bow lies outside the shield sphere');
+ assert.ok(run('nose.lost')>0,'the bow shot drains the shield');
+ assert.ok(run('nose.x')<0);
+ assert.equal(run('above.lost'),0);assert.ok(Math.abs(run('above.x')-60)<1e-6);
+ // A shot at the middle still stops on the shield sphere exactly as before.
+ assert.ok(Math.abs(run('centre.x')+run('e.r'))<1e-9);assert.ok(run('centre.lost')>0);
+});
 test('projectiles do not travel beyond their remaining lifetime',()=>{const run=game();run(`world=[];let distant=makeEnemy([0,0,150]);distant.r=5;distant.shield=0;distant.health=100;let shot={who:'player',pos:[0,0,0],vel:[0,0,1000],age:.95,ttl:1,damage:50};updateProjectile(shot,.2)`);assert.equal(run('distant.health'),100);assert.ok(Math.abs(run('shot.pos[2]')-50)<1e-9);assert.equal(run('shot.age'),1);});
 test('player projectile cover ordering agrees with beam cover ordering',()=>{const run=game();run(`world=[];let foe=makeEnemy([0,0,160]);foe.r=8;foe.shield=0;foe.health=100;add('station','Cover',[0,0,70],{r:20,scale:8.5});let shot={who:'player',pos:[0,0,0],vel:[0,0,1000],age:0,ttl:1,damage:50};updateProjectile(shot,.2);fireBeam([0,0,0],[0,0,1],{range:200,damage:50,beamLife:.2,beamWidth:.2,color:'#fff'},0)`);assert.equal(run('foe.health'),100);assert.equal(run('shot.pos[2]'),run('beamShots[0].to[2]'));});
 test('gun and turret toggles are independent and persist through system rebuilds',()=>{const run=game();run(`p.ship=7;p.turretMounts=[U.guns.findIndex(g=>g.turret)];keyFlight('Digit1',{shiftKey:true})`);assert.equal(run(`weaponEnabled('t0')`),false);assert.equal(run(`weaponEnabled('0')`),true);run(`p=JSON.parse(JSON.stringify(p));spawnLocal();enterFlight()`);assert.equal(run(`weaponEnabled('t0')`),false);assert.equal(run(`weaponEnabled('0')`),true);run(`keyFlight('Digit1',{shiftKey:false})`);assert.equal(run(`weaponEnabled('0')`),false);});
