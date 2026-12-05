@@ -13,13 +13,14 @@ export default async function basicFlight(play){
  await play.shot('01-cockpit');
 
  // Throttle: S down to zero, then W up to full.
- await play.hold('KeyS',1300);
+ await play.keyDown('KeyS');
+ try{await play.waitFor('flight.throttle<.05',45000)}finally{await play.keyUp('KeyS')}
  const idle=await play.sample('after holding S');
  assert.ok(idle.throttle<.05,'S did not close the throttle: '+idle.throttle);
  await play.keyDown('KeyW');await play.wait(300);
  const held=await play.sample('W held');
  assert.ok(held.keys.includes('KeyW'),'The game keydown listener did not register KeyW');
- await play.wait(1500);await play.keyUp('KeyW');await play.wait(1500);
+ try{await play.waitFor('flight.throttle>.95 && flight.speed>'+ (idle.speed+20),45000)}finally{await play.keyUp('KeyW')}
  const fast=await play.sample('after holding W');
  assert.ok(!fast.keys.includes('KeyW'),'KeyW stayed down after keyup');
  assert.ok(fast.throttle>.95,'W did not open the throttle: '+fast.throttle);
@@ -32,10 +33,20 @@ export default async function basicFlight(play){
  await play.wheel(-120);await play.wheel(-120);
 
  // Steer: hold the left button and drag right and slightly up.
- await play.drag(cx,cy,cx+330,cy-90,{ms:350,release:false});
+ await play.drag(cx,cy,cx+Math.round(play.width*.23),cy-Math.round(play.height*.1),{ms:350,release:false});
  const steering=await play.sample('left button held, dragging right');
  assert.ok(steering.mouse.steer,'Left button did not engage steering');
- await play.wait(1100);await play.mouseUp('left');
+ // A right-button press during a left drag must fire without releasing the helm.
+ await play.mouseDown('right');
+ try{
+  await play.waitFor("mouse.steer && mouse.fire && bolts.some(b=>b.who==='player')",30000);
+  await play.sample('firing during a steering drag');
+ }finally{await play.mouseUp('right')}
+ await play.waitFor("mouse.steer && !mouse.fire",10000);
+ const yaw=fast.yaw,pitch=fast.pitch;
+ try{
+  await play.waitFor(`Math.abs(Math.atan2(Math.sin(flight.yaw-(${yaw})),Math.cos(flight.yaw-(${yaw}))))>.25 && Math.abs(flight.pitch-(${pitch}))>.03`,45000);
+ }finally{await play.mouseUp('left')}
  const turned=await play.sample('after steering drag');
  assert.ok(!turned.mouse.steer,'Steering stayed engaged after the button came up');
  assert.ok(turn(turned.yaw,fast.yaw)>.25,'Yaw did not change under the drag: '+fast.yaw+' -> '+turned.yaw);
@@ -44,7 +55,7 @@ export default async function basicFlight(play){
  // Fire guns with the right button while a frame sequence is taken.
  await play.mouseMove(cx,cy);await play.wait(400);
  const before=await play.sample('before firing');
- await play.mouseDown('right');await play.wait(250);
+ await play.mouseDown('right');await play.waitFor("bolts.some(b=>b.who==='player')",30000);
  const frames=await play.sequence('firing',8,160);
  const firing=await play.sample('right button held');
  await play.mouseUp('right');
@@ -57,12 +68,13 @@ export default async function basicFlight(play){
  assert.ok(!quiet.mouse.fire,'Trigger stayed engaged after the button came up');
 
  // J fires the guns from the keyboard.
- await play.wait(1600);await play.keyDown('KeyJ');await play.wait(350);
+ await play.waitFor("!bolts.some(b=>b.who==='player')",30000);
+ await play.keyDown('KeyJ');await play.waitFor("bolts.some(b=>b.who==='player')",30000);
  const keyboardFire=await play.sample('J held');await play.keyUp('KeyJ');
  assert.ok(keyboardFire.counts.playerBolts>0,'J did not fire the guns');
 
  // Afterburner on Tab.
- await play.keyDown('Tab');await play.wait(1500);
+ await play.keyDown('Tab');await play.waitFor('flight.boost && flight.speed>'+ (fast.speed+10),45000);
  const burn=await play.sample('Tab held');await play.keyUp('Tab');
  assert.ok(burn.boost,'Tab did not light the afterburner');
  assert.ok(burn.speed>fast.speed+10,'Afterburner did not add speed: '+fast.speed+' -> '+burn.speed);
