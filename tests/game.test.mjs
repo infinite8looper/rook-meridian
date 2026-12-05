@@ -794,10 +794,35 @@ test('missiles follow physical countermeasures and lose guidance when the lure e
 test('NPC countermeasures have finite stock and cooldown and ignore missiles aimed elsewhere',()=>{const run=game();run(`world=[];let e=makeEnemy([0,0,200]),other=makeEnemy([100,0,200]);launchBolt([0,0,150],[0,0,100],{track:2,lock:other.id});updateNpcCountermeasures(e,.1);`);assert.equal(run('e.cmStock'),3);assert.equal(run('world.some(e=>e.kind==="decoy")'),false);run(`bolts=[];for(let i=0;i<4;i++){launchBolt([0,0,150],[0,0,100],{track:2,lock:e.id});updateNpcCountermeasures(e,5)}`);assert.equal(run('e.cmStock'),0);assert.equal(run('world.filter(e=>e.kind==="decoy").length'),3);assert.equal(run('bolts[3].decoy'),undefined);});
 test('missile impact consumes its lure without damaging the defended ship',()=>{const run=game();run(`world=[];flight.pos=[0,0,-1000];let e=makeEnemy([0,0,200]);e.yaw=0;let lure=deployCountermeasure(e),health=e.health;launchBolt([0,0,150],[0,0,100],{track:1,lock:e.id,decoy:lure.id,ttl:5,speed:100});updateProjectile(bolts[0],.5);`);assert.equal(run('lure.dead'),true);assert.equal(run('bolts[0].age===bolts[0].ttl'),true);assert.equal(run('e.health'),run('health'));});
 
-test('repair stores follow hull capacity and partial purchases cost only delivered units',()=>{const run=game();assert.equal(run('U.ships[0].repairCapacity'),10);assert.equal(run('U.ships[26].repairCapacity'),71);assert.equal(run('U.ships.every(s=>Number.isInteger(s.repairCapacity)&&s.repairCapacity>0)'),true);run(`mountViewer=()=>{};p.port=world[0].name;p.bots=9;p.credits=1000;let worth=pilotWorth();equipAction('supply','bots')`);assert.equal(run('p.bots'),10);assert.equal(run('p.credits'),940);assert.equal(run('pilotWorth()'),run('worth'));run(`equipAction('supply','bots')`);assert.equal(run('p.credits'),940);run(`sellRepairSupply('bots')`);assert.equal(run('p.bots'),9);assert.equal(run('p.credits'),1000);});
+test('repair stores follow hull capacity and partial purchases cost only delivered units',()=>{const run=game();assert.equal(run('U.ships[0].repairCapacity'),10);assert.equal(run('U.ships[26].repairCapacity'),71);assert.equal(run('U.ships.every(s=>Number.isInteger(s.repairCapacity)&&s.repairCapacity>0)'),true);run(`mountViewer=()=>{};p.port=world[0].name;p.bots=9;p.credits=1000;let worth=pilotWorth();equipAction('supply','bots')`);assert.equal(run('p.bots'),10);assert.equal(run('p.credits'),800);assert.equal(run('pilotWorth()'),run('worth'));run(`equipAction('supply','bots')`);assert.equal(run('p.credits'),800);run(`sellRepairSupply('bots')`);assert.equal(run('p.bots'),9);assert.equal(run('p.credits'),1000);});
 test('repair salvage preserves excess and uses no commodity space',()=>{const run=game();run(`world=[];p.bats=9;p.cargo.Water=holdSize();let pod=repairSupplyCanister('bats',3,flight.pos);interact(pod)`);assert.equal(run('p.bats'),10);assert.equal(run('pod.amount'),2);assert.equal(run('pod.dead'),false);assert.equal(run('beamShots.length'),1);run('interact(pod)');assert.equal(run('pod.amount'),2);assert.equal(run('beamShots.length'),1);run('p.bats=8;interact(pod);interact(pod)');assert.equal(run('p.bats'),10);assert.equal(run('pod.dead'),true);assert.equal(run('beamShots.length'),2);assert.equal(run('load()'),run('holdSize()'));});
+test('guns, launchers, generators, thrusters, droppers, rounds and canisters take no hold space',()=>{
+ const run=game();
+ run(`p.rank=40;p.ship=26;p.credits=5e6;p.rep[portOwner(p.port)]=90;p.cargo={Water:7};p.hardware=p.hardware||{};
+  const hold=load(),free=holdSize()-load();
+  const spareGun=U.guns.findIndex(g=>!g.turret),spareTurret=U.guns.findIndex(g=>g.turret),stocked=inventoryCounts()[spareGun]||0;world=[];
+  for(const index of [spareGun,spareGun,spareTurret])interact(equipmentCanister(index,flight.pos));
+  p.launcherOwned=[...(p.launcherOwned||[]),8];p.ammo={8:50};p.missiles=50;p.nullRounds=50;
+  p.hardwareOwned={shield:['positron-10-heavy'],thruster:['relay'],mine:['klaxon'],countermeasure:['whitecap']};
+  p.hardware.mine='klaxon';p.hardware.countermeasure='whitecap';p.mines=50;p.cm=50;p.ordnanceLocker={mine:{mooring:50},countermeasure:{spangle:50}};
+  p.bots=68;p.bats=71;interact(repairSupplyCanister('bots',3,flight.pos));`);
+ assert.equal(run('inventoryCounts()[spareGun]-stocked'),2);assert.equal(run('p.gunStock[spareTurret]'),1);assert.equal(run('p.bots'),71);
+ assert.equal(run('load()'),run('hold'));assert.equal(run('load()'),7);assert.equal(run('holdSize()-load()'),run('free'));
+ run('p.cargo.Water=holdSize()');assert.equal(run('load()'),run('holdSize()'));
+});
 test('downsizing rejects excess repair supplies without charging or discarding them',()=>{const run=game();run(`mountViewer=()=>{};p.ship=26;p.bots=11;p.bats=5;p.credits=1000000;p.port=world[0].name;selectedShip=0;purchaseShip()`);assert.equal(run('p.ship'),26);assert.equal(run('p.credits'),1000000);assert.equal(run('p.bots'),11);run(`sellRepairSupply('bots');purchaseShip()`);assert.equal(run('p.ship'),0);assert.equal(run('p.bots'),10);});
 test('combat repair drops exclude structures and retain their supply type',()=>{const run=game();run(`world=[];let e=makeEnemy([0,0,100]);let bots=dropRepairSupplies(e,.05),bats=dropRepairSupplies(e,.2);e.structure=true;let none=dropRepairSupplies(e,0)`);assert.equal(run('bots.repairSupply'),'bots');assert.equal(run('bats.repairSupply'),'bats');assert.equal(run('none'),null);});
+test('all 31 surveyed hulls carry their nanobot and battery limits and both canisters cost 200 credits',()=>{
+ const run=game();
+ // registry, nanobot limit (the battery limit is the same on every source hull)
+ const table=[["Starflier",10],["Startracker",15],["Hawk",26],["Falcon",43],["Eagle",63],["Patriot",12],["Defender",14],["Rhino",12],["Cavalier",15],["Crusader",20],["Clydesdale",15],["Drake",23],["Dragon",26],["Drone",23],["Banshee",33],["Valkyrie",38],["Humpback",33],["Piranha",15],["Barracuda",26],["Hammerhead",49],["Dagger",15],["Stiletto",33],["Sabre",63],["Dromedary",23],["Legionnaire",20],["Centurion",55],["Titan",71],["Bloodhound",14],["Wolfhound",26],["Mule",15],["Anubis",29]];
+ assert.equal(table.length,31);
+ for(const [registry,limit] of table)assert.equal(run(`U.ships.find(s=>s.registry==='${registry}').repairCapacity`),limit,registry);
+ assert.deepEqual(JSON.parse(run('JSON.stringify(repairSupplyPrice)')),{bots:200,bats:200});
+ run(`mountViewer=()=>{};p.port=world[0].name;p.ship=26;p.bots=70;p.bats=69;p.credits=1000;equipAction('supply','bots');equipAction('supply','bats')`);
+ assert.deepEqual(JSON.parse(run('JSON.stringify([p.bots,p.bats,p.credits])')),[71,71,400]);
+ run(`equipAction('supply','bots');sellRepairSupply('bats')`);assert.deepEqual(JSON.parse(run('JSON.stringify([p.bots,p.bats,p.credits])')),[71,70,600]);
+});
 
 test('legacy shield recharge continues under fire until collapse and subsequent hull hits do not restart recovery',()=>{const run=game();run(`delete p.shipyardFittings;world=[];p.hull=100;p.shield=50;takeHit(1);let damaged=p.shield;updateShieldRecovery(1)`);assert.ok(run('p.shield>damaged'));run(`p.shield=1;takeHit(2);updateShieldRecovery(3);takeHit(1)`);assert.equal(run('p.shield'),0);assert.equal(run('p.shieldRecovery'),7);run('updateShieldRecovery(7)');assert.equal(run('p.shield'),0);run('updateShieldRecovery(1)');assert.ok(run('p.shield')>0);});
 test('shield battery bypasses collapse recovery without wasting stock at full capacity',()=>{const run=game();run(`p.shield=0;p.shieldRecovery=10;p.bats=2;useSupply('bat')`);assert.equal(run('p.shieldRecovery'),0);assert.equal(run('p.bats'),1);assert.ok(run('p.shield')>0);run(`p.shield=maxShield();useSupply('bat')`);assert.equal(run('p.bats'),1);});
@@ -9023,6 +9048,32 @@ test('the Vigil quartermaster sells a subsidized thruster with the original rank
  assert.equal(run("Hardware.thruster.filter(s=>s.jacket).every(s=>s.speed===1&&s.tier===1)"),true);
 });
 
+test('eighty surveyed generators keep their capacity, recharge, rebuild, cutoff, power draw, field type and price',()=>{
+ const run=game();
+ // id, source capacity, source recharge per second, price. Flight shields are 0.15 of the source capacity.
+ const table=[["vigil-heavy",3143.56,69.9,100],["graviton-1-light",600,13.3,1000],["graviton-1-heavy",654,14.5,1080],["graviton-1-freight",765.18,17,1270],["graviton-2-light",821,18.2,1720],["graviton-2-heavy",894.89,19.9,1860],["graviton-2-freight",1047.021,23.3,2190],["graviton-3-light",1124,25,3660],["graviton-3-heavy",1225.16,27.2,3950],["graviton-3-freight",1433.437,31.9,4650],["graviton-4-light",1539,34.2,7420],["graviton-4-heavy",1677.51,37.3,8010],["graviton-4-freight",1962.687,43.6,9420],["graviton-5-light",2107,46.8,14920],["graviton-5-heavy",2296.63,51,16110],["graviton-5-freight",2687.057,59.7,18940],["graviton-6-light",2884,64.1,28590],["graviton-6-heavy",3143.56,69.9,30880],["graviton-6-freight",3677.965,81.7,36310],["graviton-7-light",3948,87.7,49580],["graviton-7-heavy",4303.32,95.6,53550],["graviton-7-freight",5034.884,111.9,62970],["graviton-8-heavy",5890.36,130.9,118380],["molecular-1-light",450,10,1000],["molecular-1-heavy",490,10.9,1080],["molecular-1-freight",570,12.7,1270],["molecular-2-light",620,13.8,1720],["molecular-2-heavy",670,14.9,1860],["molecular-2-freight",790,17.6,2190],["molecular-3-light",840,18.7,3660],["molecular-3-heavy",920,20.4,3950],["molecular-3-freight",1080,24,4650],["molecular-4-light",1150,25.6,7420],["molecular-4-heavy",1260,28,8010],["molecular-4-freight",1470,32.7,9420],["molecular-5-light",1580,35.1,14920],["molecular-5-heavy",1720,38.2,16110],["molecular-5-freight",2020,44.9,18940],["molecular-6-light",2160,48,28590],["molecular-6-heavy",2360,52.4,30880],["molecular-6-freight",2760,61.3,36310],["molecular-7-light",2960,65.8,49580],["molecular-7-heavy",3230,71.8,53550],["molecular-7-freight",3780,84,62970],["molecular-8-light",4050,90,109610],["molecular-8-heavy",4420,98.2,118380],["molecular-8-freight",5170,114.9,139200],["molecular-9-light",5550,123.3,240960],["molecular-9-heavy",6050,134.4,260240],["molecular-9-freight",7080,157.3,306020],["positron-1-light",450,10,1000],["positron-1-heavy",490,10.9,1080],["positron-1-freight",570,12.7,1270],["positron-2-light",620,13.8,1720],["positron-2-heavy",670,14.9,1860],["positron-2-freight",790,17.6,2190],["positron-3-light",840,18.7,3660],["positron-3-heavy",920,20.4,3950],["positron-3-freight",1080,24,4650],["positron-4-light",1150,25.6,7420],["positron-4-heavy",1260,28,8010],["positron-4-freight",1470,32.7,9420],["positron-5-light",1580,35.1,14920],["positron-5-heavy",1720,38.2,16110],["positron-5-freight",2020,44.9,18940],["positron-6-light",2160,48,28590],["positron-6-heavy",2360,52.4,30880],["positron-6-freight",2760,61.3,36310],["positron-7-light",2960,65.8,49580],["positron-7-heavy",3230,71.8,53550],["positron-7-freight",3780,84,62970],["positron-8-light",4050,90,109610],["positron-8-heavy",4420,98.2,118380],["positron-8-freight",5170,114.9,139200],["positron-9-light",5550,123.3,240960],["positron-9-heavy",6050,134.4,260240],["positron-9-freight",7080,157.3,306020],["positron-10-light",7600,168.9,289150],["positron-10-heavy",8280,184,312280],["positron-10-freight",9690,215.3,367220]];
+ assert.equal(table.length,80);assert.equal(run('ShieldMarkets.models.size'),80);
+ for(const [id,capacity,recharge,price] of table){
+  const m=JSON.parse(run(`JSON.stringify(ShieldMarkets.models.get('${id}'))`));
+  assert.ok(Math.abs(m.shieldPoints-capacity*.15)<1e-3,id+' capacity');
+  assert.ok(Math.abs(m.regen*m.shieldPoints-recharge*.15)<1e-6,id+' recharge');
+  assert.deepEqual([m.price,m.rebuild,m.threshold],[price,12,.15],id);
+  assert.equal(m.technology,id==='vigil-heavy'?'graviton':id.split('-')[0],id);
+ }
+ // Laser, photon and pulse; plasma and particle; tachyon and neutron against graviton, molecular and positron fields.
+ const matrix={laser:[.8,1,1.2],photon:[.8,1,1.2],pulse:[.8,1,1.2],plasma:[1.2,.8,1],particle:[1.2,.8,1],tachyon:[1,1.2,.8],neutron:[1,1.2,.8]};
+ for(const [kind,row] of Object.entries(matrix))assert.deepEqual(JSON.parse(run(`JSON.stringify(['graviton','molecular','positron'].map(t=>shieldFactor(t,'${kind}')))`)),row,kind);
+ // registry, issued generator, reactor capacity. A rebuilding generator draws 10 units a second and an intact one draws nothing.
+ const hulls=[["Starflier","graviton-1-light",1000],["Startracker","graviton-2-light",1800],["Hawk","graviton-4-light",3400],["Falcon","graviton-6-heavy",6400],["Eagle","graviton-7-heavy",10400],["Patriot","graviton-1-light",1300],["Defender","graviton-2-heavy",1500],["Rhino","graviton-1-freight",1300],["Cavalier","graviton-3-light",2100],["Crusader","graviton-3-heavy",2500],["Clydesdale","graviton-3-freight",1800],["Drake","graviton-4-light",2900],["Dragon","graviton-4-heavy",3400],["Drone","graviton-4-freight",2700],["Banshee","graviton-5-light",4700],["Valkyrie","graviton-6-heavy",5400],["Humpback","graviton-5-freight",4700],["Piranha","graviton-2-light",1800],["Barracuda","graviton-4-heavy",3400],["Hammerhead","graviton-7-heavy",7400],["Dagger","graviton-2-light",1800],["Stiletto","graviton-5-heavy",4700],["Sabre","graviton-7-heavy",10400],["Dromedary","graviton-4-freight",2900],["Legionnaire","graviton-3-light",2500],["Centurion","graviton-7-heavy",8900],["Titan","graviton-8-heavy",11900],["Bloodhound","graviton-2-light",1500],["Wolfhound","graviton-4-heavy",3400],["Mule","graviton-2-freight",1800],["Anubis","vigil-heavy",4000]];
+ assert.equal(hulls.length,31);
+ for(const [registry,kit,reactor] of hulls){
+  run(`p.ship=U.ships.findIndex(s=>s.registry==='${registry}');p.shipyardFittings=true;delete p.hardware.shield;
+   var issued=hardwareSpec('shield'),full=maxShield();p.shield=0;p.shieldCharge=0;p.shieldRecovery=12;flight.energy=100;updateShieldRecovery(1);
+   var rebuilding=100-flight.energy,held=p.shield;p.shield=full;delete p.shieldCharge;p.shieldRecovery=0;flight.energy=100;updateShieldRecovery(1)`);
+  assert.equal(run('issued.id'),kit,registry);assert.equal(run('ShieldMarkets.reactor(ship())'),reactor,registry);
+  assert.ok(Math.abs(run('rebuilding')-1000/reactor)<1e-9,registry+' rebuild draw');assert.equal(run('held'),0);assert.equal(run('flight.energy'),100);
+ }
+});
 test('retail shield dealers enforce three distinct casings and preserve hull-package fittings',()=>{
  const run=game();run(`mode='station';p.port='Manhattan';p.rank=40;p.credits=10000`);
  assert.equal(run("hardwareSpec('shield').id"),'graviton-1-light');
@@ -9078,6 +9129,46 @@ test('ordnance counters keep cartridges with their own feeds across purchases, r
  assert.equal(run("fitHardware('mine','serration')"),false);
 });
 
+test('ten surveyed mines keep their yield, seeker, drag, fuse, lifetime, interlock, cycle and price',()=>{
+ const run=game();
+ // id, dropper cr, round cr, hull yield, top speed m/s. Every source mine has no energy yield, a 16 m
+ // blast, a 4 m fuse, a 400 m seeker, 200 m/s² acceleration, 0.4 drag, a 10 s life, a 4 s owner
+ // interlock, a 1 s dropper cycle and a 20 m/s ejection.
+ const table=[['mooring',500,25,326,60],['heelhook',1830,91.5,498,60],['mudpike',7460,373,808,60],['gavel',24790,1239.5,1394,60],['klaxon',120480,6024,3260,60],
+  ['scentline',860,43,408,80],['wirefin',3710,185.5,632,80],['auger',14300,715,1054,80],['shears',54810,2740.5,2120,80],['serration',144580,7229,3912,80]];
+ assert.equal(run('Hardware.mine.filter(m=>m.cartridge).length'),table.length);
+ for(const [id,price,round,yieldPoints,speed] of table){
+  const m=JSON.parse(run(`JSON.stringify(Hardware.mine.find(m=>m.id==='${id}'))`));
+  assert.deepEqual([m.price,m.roundPrice,m.speed,m.radius,m.trigger,m.seek,m.accel,m.drag,m.lifetime,m.ownerSafe,m.refire],[price,round,speed,16,4,400,200,.4,10,4,1],id);
+  // Hull yield on the flight scale of 0.15. A warhead without an energy yield takes half of that from a shield.
+  assert.ok(Math.abs(m.damage-yieldPoints*.15)<1e-9&&Math.abs(m.shieldDamage-yieldPoints*.075)<1e-9,id);
+  assert.equal(run(`cartridges.get('mine/${id}').price`),Math.round(round));
+  run(`p.hardware.mine='${id}';p.rank=40;p.ship=26;p.mines=1;world=[];simTime=0;flight.vel=[0,0,0];flight.mineReady=0;useSupply('mine');var laid=world.find(e=>e.kind==='mine')`);
+  assert.equal(run('laid.mineSpec.id'),id);assert.ok(Math.abs(run('V.len(laid.vel)')-20)<1e-9,id+' ejection');
+  assert.deepEqual(JSON.parse(run('JSON.stringify([laid.life,laid.safeUntil,flight.mineReady])')),[10,4,1],id);
+ }
+});
+test('three surveyed flares keep their diversion chance, reach, burn, drag, cycle and price',()=>{
+ const run=game();
+ // id, dispenser cr, round cr, diversion %. Every source flare reaches 1,000 m, burns 3 s, has 0.5 drag,
+ // leaves at 10 m/s and cycles in 0.25 s.
+ const table=[['spangle',500,25,70],['picket-flare',1500,30,80],['whitecap',2500,40,90]];
+ assert.equal(run('Hardware.countermeasure.filter(m=>m.cartridge).length'),table.length);
+ for(const [id,price,round,chance] of table){
+  const m=JSON.parse(run(`JSON.stringify(Hardware.countermeasure.find(m=>m.id==='${id}'))`));
+  assert.deepEqual([m.price,m.roundPrice,m.chance,m.radius,m.lifetime,m.drag,m.refire],[price,round,chance/100,1000,3,.5,.25],id);
+  assert.equal(run(`cartridges.get('countermeasure/${id}').price`),round);
+  for(const hz of [30,144]){
+   run(`p.hardware.countermeasure='${id}';p.rank=40;p.ship=26;p.cm=1;world=[];bolts=[];simTime=0;flight.vel=[0,0,0];flight.countermeasureReady=0;useSupply('cm');
+    var flare=world.find(e=>e.kind==='decoy'),from=flare.pos.slice(),speed=V.len(flare.vel),cycle=flight.countermeasureReady,cover=flare.coverage,burn=flare.life;
+    for(let i=0;i<${hz};i++)updateCountermeasure(flare,1/${hz})`);
+   assert.ok(Math.abs(run('speed')-10)<1e-9,id+' ejection');assert.deepEqual(JSON.parse(run('JSON.stringify([cycle,cover,burn])')),[.25,1000,3]);
+   assert.ok(Math.abs(run('V.len(flare.vel)')-10*Math.exp(-.5))<1e-9&&Math.abs(run('dist(from,flare.pos)')-20*(1-Math.exp(-.5)))<1e-9,id+' drag at '+hz+' Hz');
+   run(`for(let i=0;i<${2*hz+2};i++)updateCountermeasure(flare,1/${hz})`);assert.equal(run('flare.dead'),true);
+  }
+ }
+ assert.equal(run('roundLimit'),50);
+});
 test('a retail dropper ejects from the fitted tube, cycles once per second and follows the nearest ship',()=>{
  const run=game();run(`p.hardware.mine='scentline';p.mines=3;world=[];simTime=0;
  const rack=ordnanceRack('mine'),ally=add('traffic','Recovery tug',V.add(rack.outlet,[0,0,-38]),{model:0,scale:2,r:7,shield:1000,health:1000,gunIndex:0,faction:'Zoners'});

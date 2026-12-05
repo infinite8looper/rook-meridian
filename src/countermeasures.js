@@ -17,6 +17,8 @@ function deployCountermeasure(owner,spec=Hardware.countermeasure[0],rack=null){
  const decoy=add('decoy',spec.cartridge||'Countermeasure',pos,{ownerEntity:owner,flareSpec:spec.cartridge?spec:null,vel,life:spec.lifetime||4,coverage:spec.radius,r:4,chance:spec.chance,tested:spec.chance?new WeakSet():null});
  attractMissiles(decoy);burst(decoy.pos,'#dcf9ff',12,35);return decoy;
 }
-function updateCountermeasure(e,dt){e.life-=dt;if(e.life<=0){e.dead=true;return}e.pos=V.add(e.pos,V.mul(e.vel,dt));attractMissiles(e)}
+function updateCountermeasure(e,dt){e.life-=dt;if(e.life<=0){e.dead=true;return}
+ const drag=e.flareSpec?.drag||0,glide=drag?(1-Math.exp(-drag*dt))/drag:dt;
+ e.pos=V.add(e.pos,V.mul(e.vel,glide));if(drag)e.vel=V.mul(e.vel,Math.exp(-drag*dt));attractMissiles(e)}
 function updateNpcCountermeasures(e,dt){if(!['enemy','traffic','escort'].includes(e.kind)||e.dead||e.structure||e.capital)return;e.cmStock=e.cmStock??3;e.cmCooldown=Math.max(0,(e.cmCooldown||0)-dt);if(!e.cmStock||e.cmCooldown)return;
  if(!bolts.some(b=>countermeasureThreat(b,e)&&dist(b.pos,e.pos)<250))return;e.cmStock--;e.cmCooldown=5;deployCountermeasure(e)}
