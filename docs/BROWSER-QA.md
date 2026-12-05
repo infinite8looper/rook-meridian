@@ -282,3 +282,11 @@ In Chrome at 1200 × 750, a two-ship Cinder loop patrol covered 4.421 km in 30.1
 Both browser renderers followed the same scheduled armed courier in Rift-11. It arrived with 44 units of Construction Machinery and left the outlaw base with 19 units of Oxygen. Its scan showed seven mounts, five disruptors, twenty mines and twenty decoys. Reloading 0.96 seconds into the berth approach preserved the docking phase. A second reload during entry to the fold preserved the courier’s turn and passage. The ship crossed perpendicular to the plane and disappeared 25 m beyond it. The two flights took 135.36 simulated seconds. The WebGL and Canvas cockpit captures came from bundle `4fc812ab5e0d2e3a`.
 
 A second WebGL flight joined Slate freight on its fourth cylinder near the Stuttgart hole. Rook followed the courier through all four inbound legs, watched it exchange 38 units of Consumer Goods for 24 units of Oxygen, and followed it back to the Stuttgart hole. The voyage took 775.20 simulated seconds. Rook finished with 250.44 hull after crossing the radiation field.
+
+## Forgeworks diamond dispatch
+
+Both browser renderers captured the company quay in Rift-11 from bundle `cf3bc36e3513d87d`. A long freight train sat on the medium moor 178 m from the cockpit. Its scan read 55 diamonds part-way through loading and six emplacements. The bond carrier was 147 m away entering a receiving bay with 184 units of Mining Machinery and nine emplacements. The scenes are `rift-11-diamond-quay` and `rift-11-diamond-vault`.
+
+The headless simulation flew each freight type from the gate end of the third cylinder to the station and back. The long train arrived with 185 units of Pharmaceuticals, left with 185 diamonds and entered the gate after 208.1 simulated seconds. The ordinary train took 205.9 seconds and the bond carrier 197.4. None stalled for more than 0.1 seconds, and the closest pass stayed 6,960 m outside the lethal boundary. These three voyages were not flown by a human pilot or followed in a browser.
+
+In the Canvas vault capture a distant toothed ring to the right of the sun is missing its lit front face and near band. WebGL draws it whole. The cause is not yet known.

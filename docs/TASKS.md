@@ -357,7 +357,9 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Build the three independently destructible rock platforms at the registered outlaw-base approaches, fit each gun to its local surface and give the watch captain a different hail at each post. Seal the quarters on contact and reopen the shutters after the threat leaves.
 - [x] Restore the thirteen Rift-11 combat routes, 51 patrol cylinders, four extra return traversals, distinct leader and wing fittings, local encounter schedules and formation recovery. Fly a closed loop and an open company patrol in Chrome.
 - [x] Fly the five outlaw trade routes through ten cylinders from the base to the five retail folds. Scan different cargo before and after docking. Save aboard the approach and after the pilot begins aligning for the fold.
-- [ ] Restore the company freight route through three cylinders, with single and paired trains, armoured carriers, escort levels and the original destination’s berths and moors. Restore the remaining area encounters separately.
+- [x] Fly the company freight route through three cylinders between the gate and the diamond station, with single and paired trains, six-pod long trains, armoured carriers and senior and junior escorts. The station has two receiving bays, one medium and one large moor. Each freight type completes the inbound legs, exchanges its hold for local diamonds and leaves through the gate.
+- [ ] Restore the remaining Rift-11 area encounters.
+- [ ] Canvas draws an incomplete distant toothed ring in the `rift-11-diamond-vault` capture. WebGL draws the complete ring. Find the cause in the software mesh path and re-capture.
 - [ ] Complete the remaining native wreck and mining tables. Compare patrol batteries at the remaining frontier crossings.
 - [x] Trade individual missile, mine and countermeasure rounds, keep their bins and resale value across refits and saves, and record cartridge models in the notebook.
 - [x] Retain purchased hardware while enforcing hull equipment class.

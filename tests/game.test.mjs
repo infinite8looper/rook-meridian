@@ -10272,3 +10272,22 @@ test('diamond freight preserves a partial transfer and the actual train type on 
  p.system='Omega-7';spawnLocal(true);`);
  assert.ok(run('partial>0&&partial<goal&&exact&&departed&&!p.claimTraffic&&!world.some(e=>e.claimTrain)'));
 });
+
+test('each diamond freight type flies three inbound cylinders, trades its hold at Solarius and leaves through the gate',()=>{
+ for(const [armored,large,inbound] of [[false,true,'Pharmaceuticals'],[false,false,'Pharmaceuticals'],[true,false,'Mining Machinery']]){
+  const run=game();run(`p.system='Omega-11';p.port=null;spawnLocal();enterFlight();
+  const gate=laneRoutePort('gate:Stuttgart');p.claimTraffic={system:p.system,next:1,wait:{}};
+  const hauler=createClaimTrain(diamondRun,0,0,V.mix(...diamondDispatch.legs[2],.9),true,${armored},${large});hauler.claimLeg=2;
+  const arrived={...hauler.cargo},phases=[];let clear=Infinity,stalled=0,longest=0,left=null,last=hauler.pos.slice(),time=0;
+  for(let i=0;i<4000&&!hauler.dead;i++){
+   worldClock+=.12;time+=.12;flyClaimTrain(hauler,.12);flight.pos=V.add(hauler.pos,[0,300,0]);
+   clear=Math.min(clear,dist(hauler.pos,furnaceSun.lethalCenter)-furnaceSun.lethalRadius);
+   const phase=hauler.claimVisit?hauler.claimVisit.phase:hauler.claimPassage?'gate':'leg '+hauler.claimLeg+(hauler.toFace?' in':' out');
+   if(phase!==phases.at(-1))phases.push(phase);
+   stalled=dist(hauler.pos,last)<.01&&!hauler.claimVisit?stalled+.12:0;longest=Math.max(longest,stalled);last=hauler.pos.slice();
+   if(hauler.haulTrip&&!left)left={...hauler.cargo};
+  }`);
+  assert.equal(run('phases.join()'),'leg 2 in,leg 1 in,leg 0 in,leg -1 in,dock,unload,load,release,leg 0 out,leg 1 out,leg 2 out,leg 3 out,gate');
+  assert.ok(run(`hauler.dead&&dist(hauler.pos,gate.pos)<125&&clear>145&&longest<1&&time<260&&arrived['${inbound}']>0&&left.Diamonds===arrived['${inbound}']&&Object.keys(left).length===1`));
+ }
+});
