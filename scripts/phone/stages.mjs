@@ -225,23 +225,20 @@ const notebook=[
  }}
 ].map(s=>({...s,group:'notebook',item:6}));
 
-const deckSeconds=17;
+const deckSeconds=19;
 const cinematic=[
  {id:'slate-gate-receiving',run:ctx=>recipeShot(ctx,'slate-gate-receiving')},
  {id:'slate-medical-inspection',run:ctx=>recipeShot(ctx,'slate-medical-inspection')},
  {id:'slate-custody-transfer',run:ctx=>recipeShot(ctx,'slate-custody-transfer')},
  {id:'slate-deck-playback',run:async ctx=>{
-  await ctx.recipe('slate-custody-transfer');
-  // Hold the dialogue on its first card so the whole shot plays without a tap.
-  const hold='cinema.age=0;cinema.shotAge=0;';
-  await ctx.run('cinema.deckAge=0;'+hold);await ctx.thaw();
-  const timing=await ctx.ev(`(()=>{const keep=setInterval(()=>{if(typeof cinema!=='undefined'&&cinema){${hold}}},500);return __survey.pace(()=>mode!=='cine'||!cinema||cinema.deckAge>=${deckSeconds},${deckSeconds*5000}).then(r=>{clearInterval(keep);return {...r,deckAge:cinema?.deckAge??null,mode}})})()`);
+  await ctx.recipe('slate-receiving-walk');await ctx.thaw();
+  const timing=await ctx.ev(`__survey.pace(()=>mode!=='cine'||!cinema||cinema.frames[cinema.index].shot!=='deck'||cinema.deckAge>=${deckSeconds},${deckSeconds*5000}).then(r=>({...r,deckAge:cinema?.deckAge??null,mode}))`);
   ctx.check('deckShot',{...timing,shotSeconds:deckSeconds,slowdown:Math.round(timing.wallMs/(deckSeconds*10))/100,
    note:'requestAnimationFrame intervals in this engine. The game clamps a frame to 0.1 s, so intervals over 100 ms stretch the shot.'});
-  // Second pass: frames across the shot while it plays at its own speed.
-  await ctx.run('cinema.deckAge=0;'+hold);
-  for(const at of [1,3.7,6,9,11.5,13.4,16]){
-   await ctx.until('('+`(()=>{${hold}return cinema.deckAge>=${at}})()`+')',90000,50);
+  // Start a fresh transfer and photograph the same beats during normal dialogue playback.
+  await ctx.recipe('slate-receiving-walk');await ctx.thaw();
+  for(const at of [1,3.7,6,9,11.5,13.4,16,18.3]){
+   await ctx.until('mode==="cine"&&cinema.frames[cinema.index].shot==="deck"&&cinema.deckAge>='+at,90000,50);
    await ctx.shot('t'+String(at).replace('.','_'));
   }
   if(!timing.finished||timing.deckAge<deckSeconds)throw Error('Receiving-deck playback ended at '+timing.deckAge+'s during the timed pass');

@@ -274,7 +274,7 @@ function deckJointAngles(height,reach,length,forward){
 function custodyPressureCheck(seconds){
   const ease=(start,end)=>smoothStep(clamp((seconds-start)/(end-start),0,1));
   const reach=ease(11.1,12.2)*(1-ease(15.2,16.2)),turn=ease(12.35,14.65)*Math.PI/3;
-  const valve=[.20,1.32,-1.48],dial=[-.09,1.33,-1.465];
+  const valve=[.20,1.32,-1.48],dial=[.080,1.49,-1.462];
   const grip=V.add(valve,[.065*Math.cos(turn),.065*Math.sin(turn),0]);
   return {reach,turn,valve,dial,grip,pressure:ease(12.65,15.05)};
 }
@@ -287,7 +287,35 @@ const custodyFormation=[
 // Light reaching the floor, sampled in deck metres by both renderers. Cache
 // the parked ship and only repaint the travelling shadows when the cart moves.
 let custodyFloorLight=null;
-function custodyDeckLight(z,walk){
+// Project the virtual images of the fixed work lamps onto the worn deck.
+// The long axis of each reflection points back to the viewer at grazing angles.
+function custodyLampFloor(map,eye){
+ if(map.lampEye?.every((v,i)=>Math.abs(v-eye[i])<.015))return;
+ const {w,h,density,x0,z0}=map;
+ const light=map.lamps??=new Uint8Array(w*h);
+ light.fill(0);map.lampEye=eye.slice();map.revision++;
+ const lamps=[[-3.68,3.25,18.28],[3.68,3.25,18.28],[-14.79,2,11.35],[-14.79,2,15.65],[0,4.73,18.50]];
+ for(const [x,y,z] of lamps){
+  const height=eye[1]+.01,part=height/(height+y+.01);
+  const dx=x-eye[0],dz=z-eye[2],range=Math.hypot(dx,dz)||1;
+  const cx=eye[0]+dx*part,cz=eye[2]+dz*part,ax=dx/range,az=dz/range;
+  const width=(x===0?1.45:.29)*part+.13+range*.012;
+  const length=width+.045*range+.23*range/(height+y+.01);
+  const ix=Math.min(w-1,Math.ceil((cx+length-x0)*density)),iz=Math.min(h-1,Math.ceil((cz+length-z0)*density));
+  for(let j=Math.max(0,Math.floor((cz-length-z0)*density));j<=iz;j++){
+   const pz=z0+(j+.5)/density-cz;
+   for(let i=Math.max(0,Math.floor((cx-length-x0)*density));i<=ix;i++){
+    const px=x0+(i+.5)/density-cx;
+    const radius=((px*ax+pz*az)/length)**2+((px*az-pz*ax)/width)**2;
+    if(radius<1){
+     const at=j*w+i;
+     light[at]=Math.min(255,light[at]+Math.round(230*(1-radius)**2/(1+7*radius)));
+    }
+   }
+  }
+ }
+}
+function custodyDeckLight(z,walk,eye){
  const hull=shipMesh(ship().model),w=256,h=384,density=12,x0=-16,z0=-12;
  if(!custodyFloorLight)custodyFloorLight={w,h,density,x0,z0,base:new Uint8Array(w*h),pixels:new Uint8Array(w*h),revision:0};
  const map=custodyFloorLight;
@@ -313,8 +341,11 @@ function custodyDeckLight(z,walk){
    const {left,right,z}=section,behind=sections[Math.max(0,i-1)].z,ahead=sections[Math.min(sections.length-1,i+1)].z;
    shade(map.base,px+(left+right)/2+.48,pz+z+.55,(right-left)/2+1.15,(ahead-behind)/2+1.45,.37);
   }
+  shade(map.base,-5.15,13.4,1.00,1.54,.53);
+  for(const z of [6.5,7.98,9.46])shade(map.base,-13.46,z+.14,1.46,1.17,.45);
   for(const [x,z] of Landmarks.landingFeet)shade(map.base,px+x,pz+z,.51,.76,.61);
  }
+ if(eye)custodyLampFloor(map,eye);
  if(Math.abs(map.z-z)<.012)return map;
  map.z=z;map.pixels.set(map.base);
  const floor=map.pixels;
@@ -339,12 +370,48 @@ function custodyAttention(role,time,cart,check){
   if(role==='medic')return [
     [fromCart([0,1.63,-.5]),beat(.4,1.3,3,4.3)],
     [facing(port),beat(3.8,4.7,5.5,6.6)],
-    [fromCart(check.grip),beat(10,11.15,12.3,13.15)],
-    [fromCart(check.dial),beat(12.3,13.15,15.45,16.25)],
-    [facing(guard),beat(15.45,16.35,17.5,18.5)]
+    [fromCart(check.valve),beat(10,11.1,12.5,14.05)],
+    [fromCart(check.dial),beat(12.5,14.05,15.9,16.95)],
+    [facing(guard),beat(16.15,17.45,17.85,19)]
   ];
   if(role==='port watch')return [[facing(guard),beat(3.7,4.7,6.3,7.5)],[facing(medic),beat(10.5,12.1,15.3,16.35)]];
   return [[facing(port),beat(4.65,5.65,6.7,7.75)],[facing(medic),beat(14.8,16.1,17.5,18.5)]];
+}
+// Swing a bone from its parent frame through the shortest rotation. Using a
+// fixed world axis to set roll can turn the sleeve inside out at a straight reach.
+function swingDeckBone(parent,up){
+  const right=V.sub(parent[0],V.mul(V.add(parent[1],up),
+    V.dot(parent[0],up)/Math.max(.00001,1+V.dot(parent[1],up))));
+  return [right,up,V.unit(V.cross(right,up))];
+}
+// Segment lengths in metres follow the CC0 MakeHuman game rig. Segment
+// origins share a knuckle so opening a glove preserves the finger lengths.
+const valveFingers=[[.0258,.0231,.0270],[.0338,.0276,.0270],
+  [.0297,.0248,.0267],[.0213,.0156,.0199],[.0309,.0362,.0280]];
+function renderValveGlove(arm,axes,time){
+  const ease=(a,b)=>smoothStep(clamp((time-a)/(b-a),0,1));
+  const open=ease(10.97,11.23)*(1-ease(12.04,12.32))+
+    ease(15.02,15.34)*(1-ease(15.96,16.25));
+  const curl=1-open;
+  for(let digit=0;digit<valveFingers.length;digit++){
+    const thumb=digit===4,width=thumb?.012:.0094-digit*.00062;
+    let knuckle=thumb?[-.028,-.265,.013]:[(digit-1.5)*.017,-.293,.026];
+    // The index is on the thumb side. The little finger closes more
+    // than the index and the thumb crosses the opposing side of the rim.
+    const flex=thumb?[.18+.42*curl,.14+.73*curl,.20+.55*curl]:
+      [-.11+.72*curl,.10+(1.15+.052*digit)*curl,.09+.80*curl];
+    const spread=thumb?-1.04+.60*curl:(digit-1.5)*(.026+.065*open);
+    const plane=thumb?V.basis(-1.05+.35*curl,0,spread):V.basis(0,0,spread);
+    let bend=0;
+    for(const [j,len] of valveFingers[digit].entries()){
+      bend+=flex[j];
+      const joint=V.basis(0,-bend).map(v=>worldWeaponAxis(v,plane));
+      const worldAxes=joint.map(v=>worldWeaponAxis(v,axes)),r=width*(1-.105*j);
+      renderer.mesh('custody-glove-knuckle',Landmarks.deckFingerSegment,
+        mountToWorld(knuckle,arm,axes,1),[r,len,r],worldAxes,24,'#ffffff','art/deck-workwear.webp');
+      knuckle=V.sub(knuckle,V.mul(joint[1],len));
+    }
+  }
 }
 function renderDeckCrew(actor,cart,walk,time,check){
   const {role,x,offset}=actor,z=cart[2]+actor.z,pushing=role==='medic';
@@ -380,9 +447,12 @@ function renderDeckCrew(actor,cart,walk,time,check){
     eyeYaw+=clamp(Math.atan2(dx,dz),-1.38,1.38)*amount;
   }
   const sight=V.basis(eyeYaw,pitch)[2],local=body.map(axis=>V.dot(sight,axis));
-  const neckYaw=clamp(Math.atan2(local[0],local[2]),-1.14,1.14);
+  // During a near task the eyes can finish the glance between adjacent fittings.
+  // Keep the nose directed into the work area as the gaze transfers to the dial.
+  const headShare=1-reach*.30;
+  const neckYaw=clamp(Math.atan2(local[0],local[2])*headShare,-1.14,1.14);
   const nod=role==='guard'&&time>5.65&&time<6.3?.095*Math.sin(Math.PI*(time-5.65)/.65)**2:0;
-  const neckPitch=clamp(Math.asin(clamp(local[1],-1,1))-nod,-.68,.42);
+  const neckPitch=clamp(Math.asin(clamp(local[1],-1,1))*(1-reach*.14)-nod,-.68,.42);
   const localHead=V.basis(neckYaw,neckPitch,weight*.014);
   const axes=localHead.map(axis=>worldWeaponAxis(axis,body));
   // The neck base follows the jacket. Undo the head's rotation there,
@@ -391,10 +461,10 @@ function renderDeckCrew(actor,cart,walk,time,check){
   const neckSkin=[(forward[1]-up[2])/(4*w),(right[2]-forward[0])/(4*w),(up[0]-right[1])/(4*w),w];
   r.mesh('custody-head-'+role,()=>Landmarks.deckHead(role),neck,1,axes,{mode:24,neck:neckSkin},'#ffffff','art/deck-heads.webp');
   if(medic)for(const side of [-1,1]){
-    const root=mountToWorld([side*.084,.125,-.055],neck,axes,1);
+    const lock=Landmarks.deckTempleHair(side),root=mountToWorld(lock.root,neck,axes,1);
     const sway=.066*gait*Math.sin(phase-.85+side*.25);
-    const looseAxes=V.basis(-neckYaw*.08,sway-neckPitch*.26,side*.028+weight*.035).map(v=>worldWeaponAxis(v,axes));
-    r.mesh('custody-loose-hair-'+side,()=>Landmarks.deckTempleHair(side),root,1,looseAxes,24,'#ffffff','art/deck-heads.webp');
+    const looseAxes=V.basis(-neckYaw*.08,sway-neckPitch*.11,side*.028+weight*.035).map(v=>worldWeaponAxis(v,axes));
+    r.mesh('custody-loose-hair-'+side,()=>lock,root,1,looseAxes,24,'#ffffff','art/deck-heads.webp');
   }
   for(const side of [-1,1]){
     const foot=feet[side<0?0:1],hip=[x+side*.108+lateral,hipY,z];
@@ -407,14 +477,31 @@ function renderDeckCrew(actor,cart,walk,time,check){
     // The medic's hands track the trolley crossbar throughout the walk.
     const arm=mountToWorld([side*.211,1.319,0],origin,body,1);
     let hand=pushing?[x+side*.229,1.12,z+.52]:[x+side*.231,arm[1]-.54,z-foot.reach*.62+.08];
-    if(pushing&&side>0)hand=V.mix(hand,V.add([0,0,z+1.88],check.grip),check.reach);
-    const axis=V.unit(V.sub(hand,arm)),length=Math.min(.59,dist(hand,arm));
-    const back=[side*.16,0,-1],bend=V.unit(V.sub(back,V.mul(axis,V.dot(back,axis))));
-    const elbow=V.add(V.add(arm,V.mul(axis,length/2)),V.mul(bend,Math.sqrt(Math.max(0,.295**2-(length/2)**2))));
-    for(const [part,from,to] of [['sleeve',arm,elbow],['forearm',elbow,hand]]){
-      const up=V.unit(V.sub(from,to)),forward=V.unit(V.cross([1,0,0],up));
-      meshLimb(part,from,[V.cross(up,forward),up,forward],side);
+    if(pushing&&side>0){
+      hand=V.mix(hand,V.add(cart,check.grip),check.reach);
+      // Clear the projecting gauge housing as the glove moves between the
+      // lower push bar and the rim. Both endpoints stay fixed to the hardware.
+      hand[2]-=.10*Math.sin(Math.PI*check.reach);
     }
+    const axis=V.unit(V.sub(hand,arm)),length=Math.min(.59,dist(hand,arm));
+    // Keep the point of the elbow low and clear of the ribs. Bending away
+    // from the hand along its travel axis made the elbow flip up past the face.
+    const pole=worldWeaponAxis([side*.33,-.78,-.52],body);
+    const bend=V.unit(V.sub(pole,V.mul(axis,V.dot(pole,axis))));
+    const elbow=V.add(V.add(arm,V.mul(axis,length/2)),V.mul(bend,Math.sqrt(Math.max(0,.295**2-(length/2)**2))));
+    const humerus=swingDeckBone(body,V.unit(V.sub(arm,elbow)));
+    const forearm=swingDeckBone(humerus,V.unit(V.sub(elbow,hand)));
+    if(pushing&&side>0){
+      // The wrist follows the wheel around its spindle. The rest of the turn
+      // comes from the hand travelling on the rim and flexion at the elbow.
+      const twist=-check.turn*reach*forearm[1][2];
+      const c=Math.cos(twist),s=Math.sin(twist),[right,,forward]=forearm;
+      forearm[0]=V.add(V.mul(right,c),V.mul(forward,s));
+      forearm[2]=V.sub(V.mul(forward,c),V.mul(right,s));
+    }
+    meshLimb('sleeve',arm,humerus,side);
+    meshLimb('forearm',elbow,forearm,side);
+    if(pushing&&side>0)renderValveGlove(elbow,forearm,time);
   }
 }
 function drawCustodyGear(pos,basis,extension){
@@ -433,16 +520,19 @@ function drawTransferCart(r,pos,basis,scale,travel){
 function renderCustodyDeck(){
   const r=renderer,t=cinema.deckAge||0,{z,walk}=custodyDeckPose(t);
   const follow=smoothStep(clamp((t-.65)/7.5,0,1));
-  const tracking=V.mix([4.9,2.95,-9],[5.15,1.93,z-.8],follow);
+  // Open down the aisle so both escorts can exchange a look across the pod.
+  // Track around its starboard side as the medic moves to the instrument panel.
+  const side=smoothStep(clamp((t-5.9)/4.8,0,1));
+  const tracking=V.mix([.85,2.8,z-6.5],[1.15+side*4.0,2.30-.37*side,z-5.7+side*4.9],follow);
   const inspection=smoothStep(clamp((t-7.1)/5.2,0,1));
-  const eye=V.mix(tracking,[1.85,1.72,z-2.17],inspection);
+  const eye=V.mix(tracking,[1.72,1.71,z-1.84],inspection);
   const subject=V.mix([-.45,1.03,z-.25],[.01,1.30,z-1.59],inspection);
   const camera=lookAt(eye,subject,.90-.13*inspection);
   r.fog=null;r.begin(camera,'art/sky-liberty.webp','#677d91',prefs.quality);
   // The enclosing shell is behind the actors throughout this interior tracking shot.
   // Its mesh origin is near the trolley and cannot order the shell in the Canvas painter.
   const farWall=V.add(eye,V.mul(camera.basis[2],65));
-  r.mesh('custody-bay',Landmarks.custodyBay,[0,0,0],1,V.basis(),5,'#ffffff',null,custodyDeckLight(z,walk),null,farWall);
+  r.mesh('custody-bay',Landmarks.custodyBay,[0,0,0],1,V.basis(),5,'#ffffff',null,custodyDeckLight(z,walk,eye),null,farWall);
   const port=receivingShip(),basis=V.basis(),parked=Landmarks.custodyPad;
   if(port)shutterLeaves(port,{mouth:Landmarks.custodyMouth,basis:[[-1,0,0],[0,1,0],[0,0,-1]],scale:1},(mesh,pos,axes,size)=>r.mesh('custody-shutter',mesh,pos,size,axes,9));
   drawCustodyGear(parked,basis,1);
@@ -452,8 +542,10 @@ function renderCustodyDeck(){
   r.mesh('rescue-pod',Landmarks.rescuePod,[0,1.18,z],.91,V.basis());
   const check=custodyPressureCheck(t),onCart=point=>V.add(point,[0,0,z]);
   r.mesh('custody-valve',Landmarks.pressureWheel,onCart(check.valve),1,V.basis(0,0,check.turn));
-  r.mesh('custody-dial',Landmarks.pressureDial,onCart(check.dial),1,basis);
-  r.mesh('custody-needle',Landmarks.pressureNeedle,onCart(check.dial),1,V.basis(0,0,.32+check.pressure*2.42));
+  const gaugeAxes=V.basis(-.23,-.18);
+  const needleAxes=V.basis(0,0,.32+check.pressure*2.42).map(v=>worldWeaponAxis(v,gaugeAxes));
+  r.mesh('custody-dial',Landmarks.pressureDial,onCart(check.dial),1,gaugeAxes);
+  r.mesh('custody-needle',Landmarks.pressureNeedle,onCart(check.dial),1,needleAxes);
   r.glow([0,2.15,z-1.135],check.pressure>.96?'#93c8aa':'#eca052',.048+.018*Math.sin(t*3));
   for(const actor of custodyFormation)renderDeckCrew(actor,[0,0,z],walk,t,check);
   r.finish(true);
@@ -474,8 +566,12 @@ function beginCustodyHandoff(){
       take('witness'),take('interview'),buyers,classified);
   }
   if(deck.expanded)frames.push(take('posting'),take('orders'),take('goodbye'));
+  // Let the medic release the valve and regrip the trolley when the short
+  // voice takes finish early. Next and Skip remain immediate player choices.
+  const lastDeck=frames.findLast(f=>f.shot==='deck');
+  if(lastDeck)lastDeck.holdDeckUntil=19.25;
   const callback=ashbyHandoff[p.ashbyQuestion];if(callback)frames.push({speaker:callback[0],line:callback[1],shot:'receipt'});
-  for(const art of ['slate-receiving-deck','deck-twill','deck-heads','deck-workwear','deck-uniforms','deck-engineering'])Art.cache('art/'+art+'.webp');
+  for(const art of ['slate-receiving-deck','deck-twill','deck-heads','deck-workwear','deck-uniforms','deck-engineering','deck-bay-materials'])Art.cache('art/'+art+'.webp');
   playScene(frames,{...d,location:'Slate Reach Command · receiving deck three'},()=>{
     m.prisoner=false;delete m.transferDeck;progressStage();
   },deck);

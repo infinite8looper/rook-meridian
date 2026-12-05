@@ -2,7 +2,27 @@
 const Art={
  images:new Map(),faults:new Set(),readyAt:new Map(),
  url(path){return globalThis.SIRIUS_ART?.[path]||path},
- image(path){if(!path||this.faults.has(path))return null;let img=this.images.get(path);if(!img){trimOrbitalCache(this.images,path,(_,key)=>this.readyAt.delete(key));if(worldMaps.has(path)){img=generatedWorldImage(path,worldMaps.get(path));this.images.set(path,img);return null}img=new Image();img.decoding='async';img.onload=()=>this.readyAt.set(path,Date.now());img.onerror=()=>this.faults.add(path);img.src=this.url(path);this.images.set(path,img)}if(!img.complete||!img.naturalWidth)return null;return path==='art/deck-heads.webp'?this.crewHeadMaterial(img):img},
+ // A small group of overlapping, softly lit eddies. The live breach rotates
+ // and advects three distinct density maps through the existing card renderer.
+ ventSmoke(variant){
+  this.ventTextures??=[];
+  if(this.ventTextures[variant])return this.ventTextures[variant];
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=128;
+  const g=canvas.getContext('2d');let seed=6271+variant*17;
+  const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+  for(let i=0;i<70;i++){
+   const angle=random()*Math.PI*2,radius=Math.sqrt(random())*38,size=9+random()*15;
+   const x=64+Math.cos(angle)*radius,y=64+Math.sin(angle)*radius;
+   const light=Math.round(70+(63-y)*.64+random()*28);
+   const gradient=g.createRadialGradient(x-size*.15,y-size*.18,0,x,y,size);
+   gradient.addColorStop(0,`rgba(${light},${light+4},${light+7},.30)`);
+   gradient.addColorStop(.55,`rgba(${light-8},${light-4},${light},.17)`);
+   gradient.addColorStop(1,`rgba(${light-14},${light-10},${light-6},0)`);
+   g.fillStyle=gradient;g.fillRect(x-size,y-size,size*2,size*2);
+  }
+  this.ventTextures[variant]=canvas;return canvas;
+ },
+ image(path){if(!path||this.faults.has(path))return null;if(path.startsWith('vent-smoke/'))return this.ventSmoke(Number(path.slice(-1)));let img=this.images.get(path);if(!img){trimOrbitalCache(this.images,path,(_,key)=>this.readyAt.delete(key));if(worldMaps.has(path)){img=generatedWorldImage(path,worldMaps.get(path));this.images.set(path,img);return null}img=new Image();img.decoding='async';img.onload=()=>this.readyAt.set(path,Date.now());img.onerror=()=>this.faults.add(path);img.src=this.url(path);this.images.set(path,img)}if(!img.complete||!img.naturalWidth)return null;return path==='art/deck-heads.webp'?this.crewHeadMaterial(img):img},
  crewHeadMaterial(img){
   if(this.headAtlas?.source===img)return this.headAtlas.canvas;
   const canvas=document.createElement('canvas');canvas.width=img.width;canvas.height=img.height;
@@ -16,6 +36,10 @@ const Art={
   for(let x=0;x<w;x++){
    const role=Math.floor(x/halfW),angle=((x%halfW+.5)/halfW-.5)*Math.PI*2;
    const back=clamp((-Math.cos(angle)-.10)/.90,0,1);
+   const front=Math.max(0,Math.cos(angle)),collarLip=1.404-.026*front**3;
+   // The folded collar cuts away over the zipper and rises at the nape.
+   // Its reflected shadow softens as the neck clears the inner facing.
+   const enclosed=smoothStep(clamp((Math.abs(angle)-.13)/.35,0,1));
    const centre=1.402+.064*smoothStep(back)+.008*Math.sin(angle)**2+back*(.002*Math.sin(9*angle)+.0014*Math.sin(17*angle-.3));
    const halfWidth=.007+.014*back,first=Math.max(0,Math.floor((1.681-centre-halfWidth-.003)/.346*halfH));
    for(let y=first;y<halfH;y++){
@@ -26,7 +50,9 @@ const Art={
     const fade=smoothStep(clamp(.5+(centre-level+back*strand)/(2*halfWidth),0,1));
     if(!fade)continue;
     const [u,v]=deckNeckSkinUV(role+2,angle,level),at=(y*w+x)*4,skin=4*(Math.floor(v*h)*w+Math.floor(u*w));
-    for(let c=0;c<3;c++)pixels[at+c]+=(pixels[skin+c]-pixels[at+c])*fade;
+    const aboveLip=Math.max(0,level-collarLip);
+    const occlusion=.16*enclosed*Math.exp(-((aboveLip/.018)**2));
+    for(let c=0;c<3;c++)pixels[at+c]+=(pixels[skin+c]*(1-occlusion)-pixels[at+c])*fade;
    }
   }
   ctx.putImageData(image,0,0);this.headAtlas={source:img,canvas};return canvas;
@@ -135,5 +161,9 @@ function drawFlightInstruments(w,h,g=pen){
 
 function deckNeckSkinUV(panel,angle,y){
  // Skin beneath the ear in the profile photograph, clear of the collar.
- return atlasQuarter(panel,.440+.064*Math.cos(angle),.885-.069*clamp((y-1.35)/.15,0,1));
+ const height=clamp((y-1.35)/.15,0,1);
+ // Follow the photographed throat into the slight hollow below the ear.
+ // The diagonal sample keeps skin grain visible across the back of the neck.
+ return atlasQuarter(panel,.436+.079*Math.cos(angle)+.019*Math.sin(angle)+.013*height,
+   .909-.086*height+.015*Math.sin(angle));
 }

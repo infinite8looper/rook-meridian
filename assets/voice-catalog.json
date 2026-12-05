@@ -5998,6 +5998,42 @@
     "scene": "depot-rendezvous"
   },
   {
+    "key": "Ward\nThree drives breaking out of the cloud. Two coming wide, one just behind them. Follow if they turn back.",
+    "line": "Three drives breaking out of the cloud. Two coming wide, one just behind them. Follow if they turn back.",
+    "speaker": "Ward",
+    "text": "Three drives breaking out of the cloud. Two coming wide, one just behind them. Follow if they turn back.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "depot-rendezvous"
+  },
+  {
+    "key": "Ward\nNo more scout returns. I still have the recorder bearing. Follow it through the dust.",
+    "line": "No more scout returns. I still have the recorder bearing. Follow it through the dust.",
+    "speaker": "Ward",
+    "text": "No more scout returns. I still have the recorder bearing. Follow it through the dust.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "depot-rendezvous"
+  },
+  {
     "key": "Slate Lead\nThey’ve turned. I can see the wash from here. Follow it in. I’ll take the outside ship.",
     "line": "They’ve turned. I can see the wash from here. Follow it in. I’ll take the outside ship.",
     "speaker": "Slate Lead",
@@ -6055,6 +6091,41 @@
     "line": "Coordinates received. Those guns can reach us on the run in. We’ll hold outside their arc until you clear it.",
     "speaker": "Kiln Lead",
     "text": "Coordinates received. Those guns can reach us on the run in. We’ll hold outside their arc until you clear it.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Kiln Lead",
+      "slot": 438633500,
+      "direction": "A woman in her early forties with a low, warm American alto. A deliberate torpedo pilot who waits for the sight to settle. Dry, precise radio delivery."
+    },
+    "scene": "depot-rendezvous"
+  },
+  {
+    "key": "Ward\nRook, I can see your shots hitting the depot. The armor is holding. Take the batteries and leave the hull to Kiln.",
+    "line": "Rook, I can see your shots hitting the depot. The armor is holding. Take the batteries and leave the hull to Kiln.",
+    "speaker": "Ward",
+    "text": "Rook, I can see your shots hitting the depot. The armor is holding. Take the batteries and leave the hull to Kiln.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "depot-rendezvous"
+  },
+  {
+    "key": "Kiln Lead\nWe are out of time, Ward. The batteries can still see us. Cover our run.",
+    "line": "We are out of time, Ward. The batteries can still see us. Cover our run.",
+    "speaker": "Kiln Lead",
+    "text": "We are out of time, Ward. The batteries can still see us. Cover our run.",
     "profile": {
       "names": [
         "Moira"

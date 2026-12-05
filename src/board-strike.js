@@ -124,8 +124,8 @@ function strikeContact(e,against){
   });
   return first;
  }
- let first=against(Landmarks.yardBattery(),e.pos,basis,e.scale);
- for(let i=0;i<2;i++){
+ let first=against(e.foundryBattery?Landmarks.foundryBattery():Landmarks.yardBattery(),e.pos,basis,e.scale);
+ for(let i=0;i<defenseGunCount(e);i++){
   const gun=defenseBatteryPose(e,i);
   for(const hit of [against(Landmarks.cruiserCradle(),gun.anchor,gun.b,gun.size),against(Landmarks.cruiserBarrels(),gun.breech,gun.aim,gun.size)]){
    if(hit&&(!first||hit.distance<first.distance))first=hit;

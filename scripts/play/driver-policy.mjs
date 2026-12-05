@@ -84,7 +84,27 @@ async function fight(ctx, s, hostiles) {
   if (s.radio && /incoming missile/i.test(s.radio.line) && every(st, 'lastCm', 2500)) await input.tap('KeyY', 'countermeasure');
   // Select the nearest hostile (R), unless the current hostile selection is still a sensible one.
   const focus = hostiles.find(c => c.id === f.focus);
-  if (!focus || focus.d > nearest.d * 2 + 300) { if (every(st, 'lastR', 600)) await input.tap('KeyR', 'nearest hostile'); await input.hold([], f.keys); return; }
+  const marked = hostiles.find(c => c.id === f.objective);
+  const armor = 'Armored freight depot';
+  const order = s.m?.kind==='assault' && ctx.opt['depot-priority'];
+  const battery = c => c && /^(West|East) battery$/.test(c.name);
+  const fighter = c => c && /^(Rogue scout|Depot guard|Depot relief|Depot reserve) /.test(c.name);
+  const pilotTarget = order==='platforms' && battery(marked) ? marked :
+    order==='fighters' && hostiles.some(c=>fighter(c)&&c.d<1500) ? (fighter(focus)&&focus.d<1500?focus:hostiles.find(c=>fighter(c)&&c.d<1500)) : null;
+  if(pilotTarget&&pilotTarget!==focus){
+    await input.hold([],f.keys);
+    if(every(st,'lastDepotSelect',220)){
+      const key=pilotTarget===marked?'KeyN':pilotTarget===nearest?'KeyR':'KeyT';
+      await input.tap(key,'select '+pilotTarget.name+' on the scope');
+    }
+    return;
+  }
+  if (s.m?.kind === 'assault' && marked && marked.name !== armor && (focus?.name === armor || !focus && nearest.name === armor)) {
+    await input.hold([], f.keys);
+    if (every(st, 'lastN', 900)) await input.tap('KeyN', 'engage the marked ' + marked.name);
+    return;
+  }
+  if (!focus || !pilotTarget && focus.d > nearest.d * 2 + 300 && (nearest.name !== armor || focus !== marked)) { await input.hold([], f.keys); if (every(st, 'lastR', 600)) await input.tap('KeyR', 'nearest hostile'); return; }
   // A distant hostile is closed with the pursuit autopilot (F2 on a hostile), not by hand.
   if (focus.d > 1500 && f.lastHitAgo > 4) {
     await input.hold([], f.keys);
@@ -125,7 +145,7 @@ async function fight(ctx, s, hostiles) {
     if (every(st, 'blockedLog', 8000)) say('sliding to clear', blocked.name, 'before firing');
   }
   if (onScreen && !blocked && focus.d < Math.min(f.gunRange * .95, 650) && f.energy > 6) keys.push('KeyJ');
-  if (onScreen && !blocked && offCentre < .3 && focus.d < 900 && focus.d > 120 && every(st, 'lastMissile', 2600)) await input.tap('KeyQ', 'missile at ' + focus.name);
+  if (s.p.missiles > 0 && onScreen && !blocked && offCentre < .3 && focus.d < 900 && focus.d > 120 && every(st, 'lastMissile', 2600)) await input.tap('KeyQ', 'missile at ' + focus.name);
   // Stand off at 250-500 m: close passes swing the target across the glass faster than the guns can follow.
   const wanted = focus.d > f.gunRange * .8 ? 1 : focus.d > 450 ? .6 : focus.d > 260 + focus.r ? .3 : .08;
   if (f.throttle < wanted - .08) keys.push('KeyW'); else if (f.throttle > wanted + .08) keys.push('KeyS');

@@ -361,7 +361,7 @@ When the trolley slows, the medic takes one hand off the rail to turn the pod’
 
 ![The receiving medic checks the pressure on Ashby’s pod](https://infinite8looper.github.io/rook-meridian/previews/slate-medical-inspection.webp?capture=29d97c4674f7bde3)
 
-[Watch the six-second valve check aboard Slate Reach Command](https://infinite8looper.github.io/rook-meridian/previews/slate-valve-check.mp4?capture=3e0a2c6ae2a665b8).
+[Watch the crew bring the pod across the receiving deck](https://infinite8looper.github.io/rook-meridian/previews/slate-receiving-walk.mp4) · [Watch the six-second valve check aboard Slate Reach Command](https://infinite8looper.github.io/rook-meridian/previews/slate-valve-check.mp4?capture=3e0a2c6ae2a665b8).
 
 During the Frostline rescue, Kade docks first at Juniper Harbor. Select the prison and press **F3** while her fighter is on final approach. Your ship waits for the corridor, flies through the circular pressure lock and enters the visitors’ ward. After the extraction, you launch through the same lock.
 
@@ -416,6 +416,10 @@ If a freighter goes down, its captain reports the last fix to Foundry Control. T
 ![Kiln Lead with the Foundry strike wing](https://infinite8looper.github.io/rook-meridian/previews/kiln-wing.webp?capture=09c80d8fcf48e9f6)
 
 ![Kiln flight’s target during the depot strike](https://infinite8looper.github.io/rook-meridian/previews/foundry-depot-fire.webp?capture=0cc9ea9030db2d4e)
+
+[Watch Kiln’s torpedo hit the depot and the fire travel through its loading bays](https://infinite8looper.github.io/rook-meridian/previews/foundry-depot-breakup.mp4).
+
+![The west battery and its mounted turrets from Rook’s cockpit](https://infinite8looper.github.io/rook-meridian/previews/foundry-west-battery.webp)
 
 ![Linden flight on the Foundry patrol](https://infinite8looper.github.io/rook-meridian/previews/foundry-patrol-wing.webp?capture=0710b902d215732f)
 

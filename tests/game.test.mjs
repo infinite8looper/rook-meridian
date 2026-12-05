@@ -2281,6 +2281,181 @@ test('the Foundry wings fly from their own sectors, recover a lost bearing and p
  assert.ok(run('!patrolActor("kiln0")&&patrolActor("kiln1").health===108&&world.filter(q=>q.siteKey===depotWreckKey).length===1'));
 });
 
+test('Hearth has a solid tangent horizon beyond the finite cloud around the Foundry depot',()=>{
+ const run=game();
+ run(`p=newPilot('classic');spawnLocal();const cloud=hazardZones.find(z=>z.name==='Foundry particle cloud');
+ const eye=V.add(cloud.pos,[1.13,99.35,-199.84]),fog=environmentAt(eye),planet=world.find(e=>e.name==='Manhattan');
+ const limb=orbitalLimb(eye,planet.pos,planet.r);
+ const samples=limb.map(point=>{
+  const ray=V.unit(V.sub(point,eye)),normal=V.unit(V.sub(point,planet.pos)),column=dustColumn(fog,ray);
+  return [dist(point,planet.pos),V.dot(ray,normal),dist(cloud.pos,V.add(eye,V.mul(ray,column))),dist(point,eye)-column];
+ });`);
+ assert.ok(run('samples.length===128&&samples.every(([r,d,exit,gap])=>Math.abs(r-planet.r)<1e-6&&Math.abs(d)<1e-10&&Math.abs(exit-cloud.r)<1e-6&&gap>1000)'));
+});
+
+test('the surveyed depot appears on the approach and its two platforms bracket the freight spine',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');spawnLocal();enterFlight();
+ p.mission={source:'story',index:0,step:12,n:0,system:p.system,foundryRevision:5};buildStage(false);
+ let s=p.mission.assault,r=s.rally;const center=patrolAnchor(step());s.approach='trail';r.heard=3;r.contact=true;
+ const approach=range=>{flight.pos=V.add(center,[0,0,-range]);updateDepotAssault(.02)};
+ approach(3001);const unseen=!world.some(e=>e.depot);
+ approach(2999);const west=world.find(e=>e.depotSlot===0),east=world.find(e=>e.depotSlot===1),health=west.health;
+ hurt(west,1e6);const held=west.health===health&&!s.engaged&&r.sighted;
+ const distances=dist(west.pos,V.add(center,[-420,-200,281]))+dist(east.pos,V.add(center,[115,200,-491]));
+ save();let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');s=p.mission.assault;r=s.rally;
+ approach(1901);const outside=!s.engaged;approach(1899);
+ const count=world.filter(e=>e.depot&&!e.dead).length,bays=world.filter(e=>e.depotSlot===0&&!e.dead).length;
+ hurt(world.find(e=>e.depotSlot===0),1e6);hurt(world.find(e=>e.depotSlot===1),1e6);
+ updateDepotAssault(.01);updateDepotAssault(6.98);const waiting=!s.inbound;updateDepotAssault(.03);`);
+ assert.ok(run('unseen&&held&&distances===0&&outside&&s.engaged&&count===1&&bays===1&&waiting&&s.inbound'));
+});
+
+test('Ward warns once on the tenth player hit to the depot and keeps her place on a busy radio after a reload',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');spawnLocal();enterFlight();
+ p.mission={source:'story',index:0,step:12,n:0,system:p.system,foundryRevision:5};buildStage(false);
+ let s=p.mission.assault,r=s.rally;s.approach='base';s.engaged=true;buildStage(false);
+ let core=world.find(e=>e.depot);r.calls=[];r.voiceUntil=r.age+20;
+ const bolt=(who)=>applyProjectileImpact({who,damage:100,ttl:1},{entity:core,point:core.pos});
+ for(let i=0;i<12;i++)bolt('ally');
+ for(let i=0;i<8;i++)bolt('player');
+ hurt(core,100);
+ const nine=r.platingHits===9&&!r.calls.length;
+ save();const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');
+ s=p.mission.assault;r=s.rally;core=world.find(e=>e.depot);
+ for(let i=0;i<20;i++)bolt('player');
+ const once=r.calls.filter(k=>k==='plating').length===1&&r.platingHits===10;
+ r.age=r.voiceUntil;transmitDepotCall(s);const warned=radio.line===depotCalls.plating[1];
+ s.inbound=true;r.platingHits=9;hurt(core,100);`);
+ assert.ok(run('nine&&once&&warned&&r.platingHits===9&&core.health===core.maxHealth'));
+});
+
+test('three Foundry scouts arrive on independent bearings and break after the same scout lands three hits',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');spawnLocal();enterFlight();p.mission={source:'story',index:0,step:12,n:0,system:p.system,foundryRevision:5};buildStage(false);
+ let s=p.mission.assault,r=s.rally;const absent=!world.some(e=>e.scout);
+ flight.pos=obj().pos.slice();const eye=flight.pos.slice();r.heard=3;r.age=34;updateDepotAssault(.001);
+ const scouts=world.filter(e=>e.scout&&!e.dead),ranges=r.wings.scoutOrigins.map(pt=>Math.round(dist(pt,eye)));
+ const loadout=npcWeaponMounts(scouts[0]).map(m=>U.guns[m.index].registry);
+ const round=(attacker,target)=>applyProjectileImpact({who:'enemy',source:attacker.id,damage:.01,vel:[0,0,1],ttl:1},
+   {player:target===flight,entity:target,point:target.pos});
+ round(scouts[0],flight);round(scouts[1],flight);round(scouts[0],depotRallyShip(0));round(scouts[0],flight);
+ const stays=s.approach==='signal'&&!r.wings.scoutBreak;
+ save();const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');
+ s=p.mission.assault;r=s.rally;const lead=world.find(e=>e.depotSlot===2);
+ round(lead,flight);updateDepotAssault(.01);`);
+ assert.ok(run("absent&&scouts.length===3&&ranges.join()==='3000,3100,3200'&&loadout.join()==='Azrael,Azrael,Drail,Badariel Turret'&&stays&&s.approach==='trail'&&r.wings.scoutBreak"));
+});
+
+test('Foundry launches two three-ship wings, two reserves and a single replacement after seven seconds',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');spawnLocal();enterFlight();p.mission={source:'story',index:0,step:12,n:0,system:p.system,foundryRevision:5};buildStage(false);
+ let s=p.mission.assault,r=s.rally,w=r.wings;const center=patrolAnchor(step());
+ s.approach='base';s.engaged=true;r.baseAt=0;buildStage(false);updateDepotAssault(.01);
+ const foe=i=>world.find(e=>e.depotSlot===i&&!e.dead);
+ const kill=i=>hurt(foe(i),1e6,1e6,'laser',false);
+ const first=w.lastSlot===7&&[5,6,7].every(i=>foe(i))&&npcWeaponMounts(foe(5)).map(m=>U.guns[m.index].registry).join()==='Azrael,Azrael,Azrael,Zaphiel Turret';
+ kill(5);kill(2);const one=w.lastSlot===7;kill(6);const second=w.lastSlot===10&&foe(10);
+ kill(0);kill(3);const held=w.lastSlot===10;kill(8);const pair=w.lastSlot===12&&foe(11)&&foe(12);
+ for(const i of [7,9,10,11,12])kill(i);
+ updateDepotAssault(6.9);const early=w.lastSlot===12;
+ save();let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');
+ s=p.mission.assault;r=s.rally;w=r.wings;updateDepotAssault(.11);
+ const replacement=w.lastSlot===13&&world.filter(e=>e.depotSlot>=5&&!e.dead).length===1;
+ kill(13);r.impactAt=r.age-3;updateDepotAssault(7.2);`);
+ assert.ok(run('first&&one&&second&&held&&pair&&early&&replacement&&w.lastSlot===13'));
+});
+
+test('the intact depot recalls distant fighters and keeps pirates off the torpedo run until impact',()=>{
+ const run=game();
+ const state=run(`(()=>{
+  p=newPilot('classic');spawnLocal();enterFlight();
+  p.mission={source:'story',index:0,step:12,n:0,system:p.system,foundryRevision:5};buildStage(false);
+  const s=p.mission.assault,r=s.rally,center=patrolAnchor(step());s.approach='base';s.engaged=true;r.wings.lastSlot=12;buildStage(false);
+  const foe=i=>world.find(q=>q.depotSlot===i&&!q.dead);
+  const ward=patrolActor('ward');hurt(ward,1e5,1e5,'laser',false);
+  const alive=!ward.dead&&ward.health>0&&ward.health<=ward.maxHealth*.1;
+  const recalled=[2,5,8,11].every(i=>{
+    const ship=foe(i);ship.pos=V.add(center,[0,0,1400]);
+    return holdDepotPerimeter(ship,.05)&&ship.returnToDepot&&dist(center,ship.pos)<1400;
+  });
+  for(const e of world)if(e.depotFlight!=null||e.patrolRole==='ward')e.pos=V.add(center,[0,0,50]);
+  const assignments=Array.from({length:11},(_,i)=>depotWingTarget(foe(i+2)));
+  r.impactAt=r.age;
+  const after=Array.from({length:11},(_,i)=>depotWingTarget(foe(i+2))).some(q=>q?.bomber!=null);
+  s.destroyed=true;
+  return {alive,recalled,protected:assignments.every(q=>q?.bomber==null),after,free:!holdDepotPerimeter(foe(5),.05)};
+ })()`);
+ assert.ok(Object.values(state).every(Boolean),JSON.stringify(state));
+});
+
+test('depot survivors have separate post-blast hit counts and old saves retain their original relief fighters',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');spawnLocal();enterFlight();p.mission={source:'story',index:0,step:12,n:0,system:p.system,foundryRevision:5};buildStage(false);
+ let s=p.mission.assault,r=s.rally,w=r.wings;s.approach='base';s.engaged=true;s.destroyed=true;s.inbound=true;
+ w.lastSlot=10;r.impactAt=7;r.blastAt=20;r.age=27.98;buildStage(false);
+ const foe=i=>world.find(e=>e.depotSlot===i&&!e.dead);
+ const tap=i=>applyProjectileImpact({who:'ally',damage:.01,ttl:1,vel:[0,0,1]},{entity:foe(i),point:foe(i).pos});
+ tap(6);const before=!!foe(5)&&!w.finishingHits;updateDepotAssault(.03);const lead=!foe(5)&&w.released;
+ for(const [i,n] of [[6,3],[7,4],[8,3],[9,7]])for(let j=0;j<n-1;j++)tap(i);
+ const survivors=[6,7,8,9].every(i=>foe(i));save();let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');
+ for(const i of [6,7,8,9])tap(i);tap(10);tap(10);const right=[6,7,8,9].every(i=>!foe(i))&&!!foe(10);
+ s=p.mission.assault;r=s.rally;delete r.wings;s.inbound=true;s.destroyed=false;s.down=[0,2];r.ships={};buildStage(false);
+ const oldSlots=world.filter(e=>e.depotSlot!=null&&!e.dead).map(e=>e.depotSlot).sort().join();`);
+ assert.ok(run("before&&lead&&survivors&&right&&oldSlots==='1,3,4,5'"));
+});
+
+test('a delayed Foundry strike can launch under fire and resumes its depot fuse after a save',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');spawnLocal();enterFlight();
+ p.mission={source:'story',index:0,step:12,n:0,system:p.system,foundryRevision:5};buildStage(false);
+ let s=p.mission.assault,r=s.rally;const center=patrolAnchor(step());
+ s.approach='base';s.engaged=true;r.baseAt=0;r.heard=3;r.age=179;buildStage(false);
+ updateDepotAssault(.9);const noOrder=r.launchAt==null;updateDepotAssault(.2);const ordered=r.launchAt>r.age;
+ updateDepotAssault(6.9);const waiting=!s.inbound;updateDepotAssault(.11);
+ let core=world.find(e=>e.depot),bolt={depotTorpedo:true,victim:core.id,pos:core.pos};
+ const bothLive=world.filter(e=>e.depotSlot<2&&!e.dead).length===2;
+ strikeDepot(core,bolt);const impact=r.impactAt;updateDepotAssault(1.98);strikeDepot(core,bolt);
+ const start=!depotCameraActive()&&r.impactAt===impact;updateDepotAssault(.04);
+ const camera=depotCameraActive()&&!s.destroyed;updateDepotAssault(5.1);const flashes=r.fuseEvents;
+ save();let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');
+ s=p.mission.assault;r=s.rally;core=world.find(e=>e.depot);
+ updateDepotAssault(.01);const resumed=flashes===r.fuseEvents&&core&&!core.dead&&depotCameraActive();
+ updateDepotAssault(5.8);const intact=!s.destroyed;updateDepotAssault(.12);
+ const split=s.destroyed&&core.dead&&world.filter(e=>e.siteKey===depotWreckKey).length===1&&depotCameraActive();
+ updateDepotAssault(7.9);const remaining=world.some(e=>e.depotSlot<2&&!e.dead);
+ updateDepotAssault(.1);const released=!depotCameraActive()&&world.every(e=>e.depotSlot==null||e.depotSlot>=2||e.dead);`);
+ assert.ok(run('noOrder&&ordered&&waiting&&s.inbound&&bothLive&&start&&camera&&flashes===3&&resumed&&intact&&split&&remaining&&released'));
+});
+
+test('Foundry’s four platform crews fire from the same fitted deck and keel seats shown in the notebook',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');spawnLocal();enterFlight();
+ p.mission={source:'story',index:0,step:12,n:0,system:p.system,foundryRevision:5};buildStage(false);
+ const s=p.mission.assault;s.approach='base';s.engaged=true;buildStage(false);
+ const post=world.find(e=>e.depotSlot===0),hull=Landmarks.foundryBattery(),g=U.guns[post.gunIndex],shots=[];
+ let clearance=0;post.fire=0;flight.vel=[0,0,0];
+ for(let i=0;i<4;i++){
+  const seat=hull.seats[i],{anchor,b}=defenseMount(post,i),direction=worldWeaponAxis(V.unit([seat[0],1.5*seat[1],seat[2]]),V.basis(post.yaw,post.pitch,post.roll));
+  const contact=meshContact(hull,V.add(seat,V.mul(b[1],.02)),V.mul(b[1],-1),.1);
+  if(!contact)throw Error('Unsupported gun '+i);
+  clearance=Math.max(clearance,Math.abs(contact.distance-.02));
+  flight.pos=V.add(anchor,V.mul(direction,310));bolts=[];
+  for(let j=0;j<130&&!bolts.some(b=>b.mount==='t'+i);j++){simTime+=.025;updateDefenseBattery(post,flight,.025)}
+  const shot=bolts.find(b=>b.mount==='t'+i);
+  if(shot)shots.push([dist(shot.pos,defenseBatteryPose(post,i).muzzle),V.len(shot.vel),shot.ttl,shot.damage]);
+ }
+ scanShip(post);const record=Object.values(p.notebook).find(e=>e.foundryBattery),parts=[];
+ const model=notebookModel(record,{mesh:(key)=>parts.push(key),glow(){}});model.extra();
+ rememberDepotRally();const reloads=s.rally.ships.foe0.batteryReload.slice();
+ save();let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');
+ const restored=world.find(e=>e.depotSlot===0);`);
+ assert.ok(run('clearance<.0005&&shots.length===4&&shots.every(([gap,v,life,damage])=>gap<1e-6&&Math.abs(v-1222.2)<.001&&Math.abs(life-.9)<1e-6&&damage===81.5*.15)'),run('JSON.stringify({clearance,shots})'));
+ assert.ok(run('post.maxHealth===450&&post.shield===0&&post.scanReport.weapons.length===4&&post.scanReport.weapons.every(w=>w.rate===2&&w.index===post.gunIndex)'));
+ assert.ok(run("model.key==='foundry-battery'&&model.mesh===hull&&parts.filter(k=>k==='cruiser-gun-barrels').length===4&&reloads.length===4&&reloads.every((t,i)=>t===restored.batteryReload[i])"));
+});
+
 test('depot gun crews slew their turrets and fire from the rendered fittings',()=>{
  const run=game();
  run(`p=newPilot('classic');spawnLocal();enterFlight();const stage=allStory()[0].steps.findIndex(s=>s.kind==='assault');
@@ -2726,19 +2901,24 @@ test('Cinder’s two damage calls follow the actual pressure hull and resume bet
  assert.ok(run("undamaged&&first&&held&&calls.join()==='break,bulkhead,bridgeAir'"));
 });
 
-test('a Foundry wingmate crossing a shot at a raider takes damage and stays on the rescue',()=>{
+for(const encounter of ['rescue','assault'])test('a Foundry wingmate crossing fire during the '+encounter+' takes damage and stays friendly',()=>{
  const run=game();
  run(`p=newPilot('classic');spawnLocal();enterFlight();
- p.mission={source:'story',index:0,step:7,n:0,system:p.system,foundryRevision:5};buildStage(false);
- const liner=world.find(e=>e.rescue),wingmate=patrolActor('lindenTwo'),foe=world.find(e=>e.rescueAttacker);
- updateRescueCraft(liner,200,.1);flight.pos=[0,0,0];flight.direction=V.basis();foe.pos=[0,0,250];foe.vel=[0,0,0];
+ const encounter=${JSON.stringify(encounter)},index=allStory()[0].steps.findIndex(s=>s.kind===encounter);
+ p.mission={source:'story',index:0,step:index,n:0,system:p.system,foundryRevision:5};buildStage(false);
+ const rescue=encounter==='rescue',wingmate=rescue?patrolActor('lindenTwo'):depotRallyShip(0);
+ if(!rescue){p.mission.assault.rally.heard=3;p.mission.assault.rally.age=34;flight.pos=obj().pos.slice();updateDepotAssault(.01)}
+ const foe=world.find(e=>rescue?e.rescueAttacker:e.scout);
+ if(rescue)updateRescueCraft(world.find(e=>e.rescue),200,.1);
+ flight.pos=[0,0,0];flight.direction=V.basis();foe.pos=[0,0,250];foe.vel=[0,0,0];
  focusId=foe.id;bolts=[];firePrimary();const shot=bolts.find(b=>b.who==='player');
- const misses=aimingAtPatrolRaider(flight.pos,[1,0,0],gun()),priorShield=wingmate.shield;
+ const misses=aimingAtFoundryEnemy(flight.pos,[1,0,0],gun()),priorShield=wingmate.shield;
+ const traversing=aimingAtFoundryEnemy(flight.pos,[1,0,0],gun(),foe,[0,0,1]);
  focusId=wingmate.id;applyProjectileImpact(shot,{entity:wingmate,point:wingmate.pos});
  const crossed=wingmate.shield<priorShield&&!isHostile(wingmate)&&!wingmate.aggressed;
  simTime+=1;bolts=[];firePrimary();const direct=bolts.find(b=>b.who==='player');
  applyProjectileImpact(direct,{entity:wingmate,point:wingmate.pos});`);
- assert.ok(run('shot.patrolCrossfire&&!misses&&crossed&&!direct.patrolCrossfire&&wingmate.aggressed&&isHostile(wingmate)'));
+ assert.ok(run('shot.patrolCrossfire&&!misses&&traversing&&crossed&&!direct.patrolCrossfire&&wingmate.aggressed&&isHostile(wingmate)'));
 });
 
 test('a Cinder save from the five-ship fight keeps its wing and both health readings when upgraded',()=>{
@@ -2769,6 +2949,27 @@ test('Cinder’s five guns are seated on the pressure hull, track the actual rai
  assert.ok(run("book&&liner.scanReport.ship==='Prison liner'&&liner.scanReport.faction==='Liberty Police, Inc.'&&liner.scanReport.weapons.length===5"));
  assert.ok(run("mounts.length===5&&mounts.every(m=>U.guns[m.index].registry==='Prison liner turret')&&attached&&new Set(seats.map(s=>s.surface.join())).size===5"));
  assert.ok(run("marked.size>=3&&bolts.every(b=>b.source===liner.id&&b.damage===40.8*.15)&&hullHit&&!clear"));
+});
+
+test('Cinder vents smoke from three distinct breaches and the plumes survive the relief handoff',()=>{
+ const run=game();const result=run(`(()=>{
+  p=newPilot('classic');spawnLocal();enterFlight();
+  p.mission={source:'story',index:0,step:7,n:0,system:p.system,foundryRevision:5};buildStage(false);
+  const liner=world.find(e=>e.rescue),basis=V.basis(),vents=Landmarks.prisonTransport().vents;
+  let cards=[];const r={glow(){},card(path,pos,width,angle,flip,opacity){cards.push({pos,opacity,path})}};
+  const frame=t=>{cards=[];p.mission.intercept.age=t;drawPrisonBreach(r,liner,basis,t);return cards};
+  const opened=t=>{const plumes=frame(t);return vents.map(v=>plumes.some(c=>dist(c.pos,mountToWorld(v.mouth,liner.pos,basis,liner.scale))<4))};
+  const stages=[opened(.9),opened(1.18),opened(5.18),opened(9.18)];
+  const atHandoff=frame(20);
+  releasePatrolShip(liner,step());delete p.mission.intercept;cards=[];drawPrisonBreach(r,liner,basis,20);
+  const continuous=JSON.stringify(cards)===JSON.stringify(atHandoff);
+  p.mission.patrol.repairTime=9;cards=[];drawPrisonBreach(r,liner,basis,20);
+  const dimmer=cards[0].opacity/atHandoff[0].opacity;
+  p.mission.patrol.serviced=true;cards=[];drawPrisonBreach(r,liner,basis,20);
+  return {stages,continuous,dimmer,sealed:cards.length===0};
+ })()`);
+ assert.deepEqual(Array.from(result.stages,row=>Array.from(row)),[[false,false,false],[true,false,false],[true,true,false],[true,true,true]]);
+ assert.ok(result.continuous&&result.sealed&&result.dimmer===.5);
 });
 
 test('Kestrel crosses the search course with pursuers and resumes the same turn after reloading',()=>{
@@ -3337,6 +3538,51 @@ test('the receiving medic keeps a hand on the turning pressure wheel and the dia
  for(let i=1;i<7;i++)assert.ok(sample.angles[i]>=sample.angles[i-1]);
 });
 
+test('the valve turn keeps the working elbow below the shoulder and the upper sleeve stable',()=>{
+ const run=game();
+ const result=run(`(()=>{
+   const parts={};renderer.mesh=(key,make,pos,size,basis)=>{parts[key]={pos,basis}};
+   const angle=(a,b)=>Math.acos(clamp(V.dot(a,b),-1,1));
+   let previous=null,twist=0,drop=1,gazeChange=0;
+   for(let i=0;i<=150;i++){
+     const time=10.5+i/25;cinema={deckAge:time};renderCustodyDeck();
+     const upper=parts['custody-sleeve-medic1'],fore=parts['custody-forearm-medic1'],head=parts['custody-head-medic'];
+     if(time>=12.35&&time<=14.65)drop=Math.min(drop,upper.pos[1]-fore.pos[1]);
+     if(previous){
+       const bind=swingDeckBone(previous.upper,upper.basis[1]);
+       twist=Math.max(twist,angle(upper.basis[0],bind[0]));
+       gazeChange=Math.max(gazeChange,angle(previous.face,head.basis[2]));
+     }
+     previous={upper:upper.basis,face:head.basis[2]};
+   }
+   return {drop,twist,gazeChange};
+ })()`);
+ assert.ok(result.drop>.13&&result.twist<.06&&result.gazeChange<.12,JSON.stringify(result));
+});
+
+test('all five gloved fingers extend between the rail and valve and retain their joint lengths',()=>{
+ const run=game();
+ const result=run(`(()=>{
+   let segments=[];
+   renderer.mesh=(key,make,pos,scale,axes)=>{if(key==='custody-glove-knuckle')segments.push({pos,scale,axes})};
+   let jointGap=0,open=0,closed=0,again=0;
+   function sample(time){
+     segments=[];renderValveGlove([0,0,0],V.basis(),time);
+     if(segments.length!==15)throw Error('Missing finger joints');
+     let span=0;
+     for(let i=0;i<segments.length;i++){
+       const seg=segments[i],end=V.sub(seg.pos,V.mul(seg.axes[1],seg.scale[1]));
+       if(i%3!==2)jointGap=Math.max(jointGap,dist(end,segments[i+1].pos));
+       else span+=dist(segments[i-2].pos,end);
+     }
+     return span;
+   }
+   closed=sample(14);open=sample(11.7);again=sample(14);
+   return {jointGap,open,closed,again};
+ })()`);
+ assert.ok(result.jointGap<1e-8&&result.open>result.closed+.07&&result.again===result.closed,JSON.stringify(result));
+});
+
 test('the photographed nape fades through several texels and meets across the scalp seam',()=>{
  const run=game();
  const samples=run(`(()=>{
@@ -3347,31 +3593,44 @@ test('the photographed nape fades through several texels and meets across the sc
    const source={width:w,height:h},result=Art.crewHeadMaterial(source);
    const at=(x,y)=>pixels[4*(y*w+x)],rear=Array.from({length:h/2},(_,y)=>at(0,y));
    return {partial:rear.filter(v=>v>12&&v<152).length,top:rear[0],base:rear.at(-1),
+    bare:rear[Math.round((1.681-1.438)/.346*(h/2))],zipper:at(w/4,h/2-1),
     jump:Math.max(...rear.slice(1).map((v,i)=>Math.abs(v-rear[i]))),
     seam:Math.max(...rear.map((v,y)=>Math.abs(v-at(w/2-1,y)))),face:at(w/4,Math.floor(h*.28)),
     cached:result===Art.crewHeadMaterial(source)};
  })()`);
  assert.ok(samples.partial>=12&&samples.jump<28&&samples.seam<25,JSON.stringify(samples));
- assert.ok(samples.cached&&samples.top===12&&samples.base===152&&samples.face===12);
+ assert.ok(samples.cached&&samples.top===12&&samples.face===12&&samples.bare>=150);
+ assert.equal(samples.base,128);assert.equal(samples.zipper,152);
 });
 
 test('the medic’s loose hair stays rooted behind each ear as the head turns and the ends sway',()=>{
  const run=game();
  const motion=run(`(()=>{
-   let error=0;const offsets=[];
+   let error=0,maxClearance=0;const offsets=[],skull=Landmarks.deckHead('medic');
    for(const deckAge of [2,4,6,8,12,14,16,6]){
     const parts={};renderer.mesh=(key,make,pos,scale,axes)=>{parts[key]={pos,axes}};
     cinema={deckAge};renderCustodyDeck();
     const head=parts['custody-head-medic'];
     for(const side of [-1,1]){
-     const loose=parts['custody-loose-hair-'+side],root=mountToWorld([side*.084,.125,-.055],head.pos,head.axes,1);
+     const loose=parts['custody-loose-hair-'+side],root=mountToWorld(Landmarks.deckTempleHair(side).root,head.pos,head.axes,1);
      error=Math.max(error,dist(root,loose.pos));
+     const lock=Landmarks.deckTempleHair(side);
+     // Gauge the moving locks against the underlying skull in its own frame.
+     // All sampled locks sit above the cervical bend throughout the shot.
+     for(let i=0;i<lock.p.length;i+=39){
+      const sample=mountToWorld(lock.p.slice(i,i+3),loose.pos,loose.axes,1);
+      const [x,y,z]=head.axes.map(a=>V.dot(V.sub(sample,head.pos),a)),radius=Math.hypot(x,z);
+      const skin=meshContact(skull,[0,y,0],[x/radius,0,z/radius]);
+      if(!skin||y<=jawHeight)throw Error('Hair sample misses the rigid scalp');
+      maxClearance=Math.max(maxClearance,radius-skin.distance);
+     }
      if(side===1)offsets.push(V.dot(loose.axes[1],head.axes[2]));
     }
    }
-   return {error,offsets};
+   return {error,offsets,maxClearance};
  })()`);
  assert.ok(motion.error<1e-9);
+ assert.ok(motion.maxClearance<.006,'Loose hair stands '+motion.maxClearance+' m off the nape');
  assert.ok(Math.max(...motion.offsets)-Math.min(...motion.offsets)>.05);
  assert.equal(motion.offsets[2],motion.offsets.at(-1));
 });
@@ -3506,6 +3765,25 @@ test('the stitched sleeve tape follows a single folded cloth surface around each
  assert.ok(worst<1e-6,'A second sleeve surface crosses the tape by '+worst+' metres');
 });
 
+test('Slate trolley grates bridge an open channel and the berth keeps the same floor and hardware materials',()=>{
+ const run=game();const result=run(`(()=>{
+   const bay=Landmarks.custodyBay(),berth=Landmarks.custodyBerth();
+   const height=(x,z)=>1-meshContact(bay,[x,1,z],[0,-1,0],2).distance;
+   const heights=[-1,1].flatMap(side=>[height(3.45*side+.33,3.5),height(3.45*side,3.5),height(3.45*side,3.56)]);
+   const floor=[],fittings=[];
+   for(let i=0;i<bay.p.length;i+=9){
+     const u=bay.uv[i/3*2];if(u===undefined)continue;
+     if(bay.p[i+1]<0&&bay.n[i+1]>.99)floor.push(u);
+     if((bay.p[i+1]+bay.p[i+4]+bay.p[i+7])/3>1)fittings.push(u);
+   }
+   return {heights,atlas:bay.surfaceAtlas,shared:bay.surfaceAtlas===berth.surfaceAtlas&&bay.uv===berth.uv,
+     tiles:floor.length&&floor.every(u=>u>.5&&u<1),plates:fittings.length&&fittings.every(u=>u>0&&u<.5)};
+ })()`);
+ assert.ok(result.shared&&result.tiles&&result.plates);
+ assert.equal(result.atlas,'art/deck-bay-materials.webp');
+ for(const [i,y] of result.heights.entries())assert.ok(Math.abs(y-[-.01,-.009,-.13][i%3])<.001,JSON.stringify(result));
+});
+
 test('Slate floor shadows follow the trolley wheels and boots while the parked ship stays put',()=>{
  const run=game();
  const report=run(`(()=>{
@@ -3539,6 +3817,20 @@ test('Canvas interpolates the deck light across texels without darkening foregro
    draw(3,floor);const deck=pixel();draw(2,null);return [deck,pixel()];
  })()`);
  assert.deepEqual(Array.from(samples),[96,255]);
+});
+
+test('the guarded door lamps reflect across the floor as the observer moves past a stationary trolley',()=>{
+ const run=game();const report=run(`(()=>{
+   const a=[0,2,-4],b=[3,1.7,-1],at=eye=>{
+     const t=(eye[1]+.01)/(eye[1]+3.27);
+     return [eye[0]+(3.68-eye[0])*t,eye[2]+(18.28-eye[2])*t];
+   };
+   const map=custodyDeckLight(5,0,a),read=([x,z])=>map.lamps[Math.floor((z-map.z0)*map.density)*map.w+Math.floor((x-map.x0)*map.density)];
+   const first=read(at(a)),rev=map.revision;
+   custodyDeckLight(5,0,a);const stable=rev===map.revision;
+   custodyDeckLight(5,0,b);return {first,stable,second:read(at(b)),old:read(at(a)),updated:map.revision>rev};
+ })()`);
+ assert.ok(report.stable&&report.updated&&report.first>190&&report.second>190&&report.old<20,JSON.stringify(report));
 });
 
 test('software deck bounds keep grazing triangles and the turning throat inside the camera',()=>{
@@ -9885,7 +10177,17 @@ test('landing gear touches each hull and fitted ship footprints fit the photogra
     const plan={...portVistaPlan(sys(),world[0]),frame:ports[(i+j)%ports.length],mirror:!!(i%2)};
     const layout=parkedLayout({plan},aspect);
     if(!layout)throw Error(s.name+' cannot fit '+plan.frame+' at '+aspect);
-    const {cam,pad,floor,envelope}=layout,ly=Math.tan(cam.fov/2);
+    const {cam,pad,floor,envelope,service}=layout,ly=Math.tan(cam.fov/2);
+    const cart=contactTree(service.mesh),left=service.offset[0]+cart.lo[0],right=service.offset[0]+cart.hi[0];
+    if(!(right<=envelope.lo[0]-.47||left>=envelope.hi[0]+.47))throw Error(s.name+' intersects service cart');
+    const cable=apronPowerLead(service,sockets,layout.direction),plug=cable.at(-1);
+    const attached=sockets.some(([x,,z])=>[-1,1].some(side=>dist(plug,
+      mountToWorld([x*1.08+side*.19,.18,z*1.035],[0,0,0],layout.direction,1))<1e-6));
+    if(!attached||cable.some(pt=>pt[1]<.029)||Math.abs(dist(plug,cable.at(-2))-.095)>.0001)throw Error(s.name+' has an unseated lead');
+    for(const x of [left,right])for(const z of [cart.lo[2],cart.hi[2]]){
+     const q=SpaceRenderer.prototype.project.call({cam,lens:[ly*aspect,ly]},V.add(floor,[x,0,z+service.offset[2]]));
+     if(q.x<pad.left||q.x>pad.right||q.y<pad.back||q.y>pad.front)throw Error(plan.frame+' service cart crosses the photographed floor');
+    }
     for(const x of [envelope.lo[0],envelope.hi[0]])for(const z of [envelope.lo[2],envelope.hi[2]]){
      const screen=SpaceRenderer.prototype.project.call({cam,lens:[ly*aspect,ly]},V.add(floor,[x,0,z]));
      if(screen.x<pad.left||screen.x>pad.right||screen.y<pad.back||screen.y>pad.front)throw Error(s.name+' crosses a fixed prop');

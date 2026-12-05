@@ -114,19 +114,35 @@ function foundryFilm(evaluate){
   return burning+' breakup frames, '+separated+' separated hull frames';
  }};
 }
-function valveFilm(evaluate){
- const angles=new Set(),readings=new Set();let reached=false,released=false;
+function depotFilm(evaluate){
+ let approaching=false,cameraFrames=0,burning=0,wreck=0;
+ return {async frame(){
+  const [missile,camera,fire,split]=await evaluate(`(()=>{
+   const s=p.mission.assault;
+   return [s.rally.impactAt==null&&bolts.some(b=>b.depotTorpedo&&b.age<b.ttl),depotCameraActive(),
+    (s.rally.fuseEvents||0)>0&&!s.destroyed,s.destroyed&&world.some(e=>e.siteKey===depotWreckKey)];
+  })()`);
+  approaching||=missile;if(camera)cameraFrames++;if(fire)burning++;if(split)wreck++;
+ },finish(){
+  if(!approaching||cameraFrames<190||burning<165||wreck<12)throw Error('Depot footage missed the torpedo, camera, ten-second fuse or wreck');
+  return burning+' frames of burning hull and '+wreck+' wreck frames';
+ }};
+}
+function valveFilm(evaluate,fullWalk){
+ const angles=new Set(),readings=new Set(),steps=new Set();let reached=false,released=false;
  return {async frame(){
   const state=await evaluate(`(()=>{
    if(mode!=='cine'||cinema.frames[cinema.index].shot!=='deck')throw Error('Left the receiving deck during inspection');
    const {turn,pressure,reach}=custodyPressureCheck(cinema.deckAge);
-   return {turn,pressure,reach};
+   return {turn,pressure,reach,walk:custodyDeckPose(cinema.deckAge).walk};
   })()`);
+  steps.add(Math.floor(state.walk));
   angles.add(Math.round(state.turn*180/Math.PI));
   readings.add(Math.round(100*state.pressure));
   if(state.reach>.99)reached=true;
   if(reached&&state.pressure>.99&&state.reach<.01)released=true;
  },finish(){
+  if(fullWalk&&steps.size!==14)throw Error('Receiving deck film did not follow the trolley through the full 13 metres');
   if(!released||angles.size<15||readings.size<15)throw Error('Receiving deck capture missed the reach, valve turn, pressure rise or release');
   return angles.size+' distinct valve angles and '+readings.size+' pressure readings';
  }};
@@ -208,7 +224,7 @@ async function capture(name,url,take){
   if(scenes[name].motion){
    const {frames,hz}=scenes[name].motion,dir=path.join(drafts,name);
    await mkdir(dir);
-   const film=scenes[name].foundryCasualty?foundryFilm(evaluate):scenes[name].kind==='custody'?valveFilm(evaluate):await projectorFilm(evaluate);
+   const film=scenes[name].depot?depotFilm(evaluate):scenes[name].foundryCasualty?foundryFilm(evaluate):scenes[name].kind==='custody'?valveFilm(evaluate,scenes[name].shot==='trolley'):await projectorFilm(evaluate);
    for(let i=0;i<frames;i++){
     await evaluate('gameLoop(lastRender+1000/'+hz+')');
     await film.frame(i);

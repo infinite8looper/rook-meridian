@@ -669,7 +669,23 @@ function documentationPreview(scene,pointShip){
   }
   if(p.chapter===12)p.mission.sphereRevision=1;
   spawnLocal();enterFlight();
-  if(scene.depot){const s=p.mission.assault;delete s.rally;Object.assign(s,{approach:'base',engaged:true,inbound:true});buildStage(false)}
+  if(scene.depotBattery){
+   const s=p.mission.assault;
+   Object.assign(s,{approach:'base',engaged:true});
+   Object.assign(s.rally,{sighted:true,contact:true,heard:3,baseAt:0,age:4});
+   buildStage(false);
+  }
+  if(scene.depot){
+   const s=p.mission.assault;
+   if(!s.rally.surveyed)throw Error('The depot capture needs the current strike');
+   Object.assign(s,{approach:'base',engaged:true,inbound:true,runTime:14,down:[0,1,2,3,4,5]});
+   Object.assign(s.rally,{age:63,baseAt:27,sighted:true,heard:3,contact:true,relief:true,runJoined:true});
+   if(s.rally.wings){
+    s.rally.wings.lastSlot=12;s.rally.wings.nextLaunch=s.rally.age+7;
+    s.down=Array.from({length:13},(_,i)=>i);
+   }
+   buildStage(false);
+  }
   if(scene.tender){
    const prison=def.steps.find(s=>s.prison),center=patrolAnchor(prison);
    p.mission.patrol={ships:{},transport:{pos:center,health:73},sweepTime:45,reportTime:18,repairCalled:true};
@@ -689,6 +705,20 @@ function documentationPreview(scene,pointShip){
    pointShip(V.unit(V.sub(b.mouth,flight.pos)));focusId=port.id;
    for(let i=0;i<650&&!expeditionShip('otto')?.npcPort;i++)updateFlight(.05);
    for(let i=0;i<30;i++)updateFlight(.05);
+  }else if(scene.depot){
+   look(subject,scene.offset);
+   // Reach the station through an ordinary torpedo launched by Kiln's surviving crew.
+   let torpedo;
+   for(let i=0;i<180&&!torpedo;i++){
+    updateFlight(.05);torpedo=bolts.find(b=>b.depotTorpedo&&b.age<b.ttl);
+   }
+   if(!torpedo)throw Error('Kiln never released its torpedo');
+   for(let i=0;i<120&&dist(torpedo.pos,subject.pos)>125&&torpedo.age<torpedo.ttl;i++)updateFlight(.05);
+   if(p.mission.assault.rally.impactAt!=null)throw Error('The shot began after torpedo impact');
+   if(!scene.motion){
+    for(let i=0;i<240&&(p.mission.assault.rally.fuseEvents||0)<3;i++)updateFlight(.05);
+    if(!depotCameraActive()||subject.dead)throw Error('The depot camera missed the burning station');
+   }
   }else if(scene.foundryCasualty){
    const lead=world.find(e=>e.convoy),state=p.mission.convoy,ring=lead?.rings[1];
    if(!subject||!ring||state.stage!=='kill')throw Error('Missing Rowan and her ambush flight');
@@ -702,10 +732,18 @@ function documentationPreview(scene,pointShip){
    const aim=mountToWorld([-.57,-.06,.04],subject.pos,basis,subject.scale);
    launchBolt(V.sub(aim,V.mul(basis[0],spec.projectileSpeed*.60)),V.mul(basis[0],spec.projectileSpeed),
      {source:shooter.id,who:'enemy',victim:subject.id,weaponKind:spec.kind,weaponIndex:shooter.gunIndex,damage:spec.damage,col:spec.color,ttl:1});
+  }else if(scene.depotBattery){
+   look(subject,scene.offset,[0,-8,0]);
+   if(!subject.foundryBattery||npcWeaponMounts(subject).length!==4)throw Error('Missing west battery or its gun crews');
+   for(let i=0;i<36;i++)updateFlight(.05);
+   scanShip(subject);
+   if(subject.scanReport.weapons.length!==4)throw Error('West battery scan lost a turret');
   }else if(subject?.prisonBatteries){
    if(npcWeaponMounts(subject).length!==5||vesselHullMesh(subject)!==Landmarks.prisonTransport())throw Error('Missing Cinder pressure hull or gun crew');
+   for(let i=0;i<260;i++)updateFlight(.05);
+   if(!(p.mission.intercept?.age>=12))throw Error('Cinder never reached the third smoke outlet');
    const basis=V.basis(subject.yaw,subject.pitch);
-   look(subject,mountToWorld([93,34,-54],[0,0,0],basis,1),V.mul(basis[1],-11));
+   look(subject,mountToWorld([119,47,-62],[0,0,0],basis,1),V.mul(basis[1],-10));
   }else if(subject?.convoy&&subject.freighters){
    const seats=subject.freighters.map(e=>vesselHullMesh(e).podSeats?.length);
    if(seats.join()!=='4,2,2'||npcWeaponMounts(subject).length!==5)throw Error('Missing Foundry convoy pods or turrets');

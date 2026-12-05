@@ -147,6 +147,16 @@ function parkedLayout(v,aspect){
  const basis=lookAt([0,0,0],[0,(pad.horizon*2-1)*ly,1]).basis;
  const direction=V.basis((plan.mirror?-1:1)*(.82+plan.face*.66),0,0);
  const envelope=parkedEnvelope(direction),{lo,hi}=envelope;
+ // Park service equipment outside the fitted ship, inside the surveyed clear deck.
+ const serviceSide=plan.mirror?1:-1;
+ const type=['mine','refinery','custody'].includes(plan.role)?'bottles':
+   ['research','grower','freight'].includes(plan.role)?'samples':'power';
+ const finish=plan.berthNumber%4,mesh=Landmarks.apronServiceCart(type,finish),bounds=contactTree(mesh);
+ const x=serviceSide<0?lo[0]-.48-bounds.hi[0]:hi[0]+.48-bounds.lo[0];
+ const offset=[x,0,lo[2]+(hi[2]-lo[2])*.34];
+ const service={type,finish,mesh,offset};
+ const left=Math.min(lo[0],x+bounds.lo[0]),right=Math.max(hi[0],x+bounds.hi[0]);
+ const back=Math.min(lo[2],offset[2]+bounds.lo[2]),front=Math.max(hi[2],offset[2]+bounds.hi[2]);
  const cx=pad.left+(pad.right-pad.left)*.56,cy=(pad.back+pad.front)*.5;
  const ray=mountToWorld([(2*cx-1)*lx,(1-2*cy)*ly,1],[0,0,0],basis,1);
  // Fit the entire fitted hull and its ground footprint to the marked area.
@@ -156,12 +166,12 @@ function parkedLayout(v,aspect){
   const eye=[0,-ray[1]*depth,0],floor=V.add(eye,V.mul(ray,depth));
   const cam={eye,basis,fov},project=pt=>SpaceRenderer.prototype.project.call({cam,lens:[lx,ly]},pt);
   let fits=true;
-  for(const x of [lo[0],hi[0]])for(const z of [lo[2],hi[2]]){
+  for(const x of [left,right])for(const z of [back,front]){
    const foot=project(V.add(floor,[x,0,z])),top=project(V.add(floor,[x,hi[1],z]));
    if(foot.x<pad.left||foot.x>pad.right||top.x<pad.left||top.x>pad.right||
     foot.y<pad.back||foot.y>pad.front||top.y<.22)fits=false;
   }
-  if(fits)return {cam,floor,direction,envelope,pad};
+  if(fits)return {cam,floor,direction,envelope,pad,service};
  }
  return null;
 }
@@ -188,6 +198,8 @@ function drawHangarShadow(canvas,r,placement,sockets,light){
   }
  }
  cast(shipMesh(ship().model),pos,pilotHullScale,direction);
+ const {service}=placement,cart=V.add(floor,service.offset);
+ cast(service.mesh,cart,1,V.basis());
  visitPlayerEquipment({pos,direction},{mesh(key,build,p,k,axes){cast(build(),p,k,axes)}});
  g.filter='blur('+Math.max(.8,h*.0024)+'px)';g.fillStyle='rgba(8,12,17,.38)';g.fill(silhouette);
  g.filter='none';
@@ -197,14 +209,32 @@ function drawHangarShadow(canvas,r,placement,sockets,light){
   const tone=g.createRadialGradient(0,0,0,0,0,1);tone.addColorStop(0,'rgba(6,8,10,'+strength+')');tone.addColorStop(1,'transparent');
   g.fillStyle=tone;g.fillRect(-1,-1,2,2);g.restore();
  }
+ shadow(cart,.84,.27,.56);
  shadow(floor,(envelope.hi[0]-envelope.lo[0])*.56,1,.47);
  for(const [x,,z] of sockets)shadow(mountToWorld([x*1.08,0,z*1.035],floor,direction,1),.64,.15,.92);
  g.restore();
 }
+function apronPowerLead(service,sockets,basis){
+ const cart=service.offset,plug=V.add(cart,[.055,.58,-.81]);
+ let end,collar,distance=Infinity;
+ for(const [x,,z] of sockets)for(const side of [-1,1]){
+  const socket=mountToWorld([x*1.08+side*.19,.18,z*1.035],[0,0,0],basis,1);
+  const d=dist(plug,socket);if(d<distance){distance=d;end=socket;collar=V.add(end,V.mul(basis[0],side*.095))}
+ }
+ if(!end)return [];
+ // Outside the front axle, the heavy cable drops onto the deck. The slack
+ // approaches the nearest gear socket below the hull and its fitted equipment.
+ const out=V.add(cart,[-.02,.032,-1.18]),near=V.mix(out,collar,.88);
+ near[1]=.032;
+ const belly=V.mix(out,near,.48);
+ belly[2]-=Math.min(.44,distance*.055);
+ return [plug,V.add(cart,[-.04,.47,-1.00]),V.add(cart,[-.08,.17,-1.13]),out,belly,
+   near,collar,end];
+}
 function drawHangarInterior(v){
  const r=hangarRenderer;if(!r)return;
  const width=r.canvas.clientWidth,height=r.canvas.clientHeight;if(!width||!height)return;
- const key=[width,height,p.ship,prefs.quality,Art.image(v.plan.plate)!=null,Art.image('art/material-hull-surface.webp')!=null,Art.image('art/material-hull.webp')!=null].join('/');
+ const key=[width,height,p.ship,prefs.quality,Art.image(v.plan.plate)!=null,Art.image('art/material-hull-surface.webp')!=null,Art.image('art/material-hull.webp')!=null,Art.image('art/deck-engineering.webp')!=null].join('/');
  if(v.interiorKey===key)return;
  v.interiorKey=key;
  const placement=parkedLayout(v,width/height);
@@ -214,7 +244,17 @@ function drawHangarInterior(v){
  r.roomPlate=v.plan.plate;
  const side=v.plan.mirror?-1:1,light=[side*-8,15,-3];r.roomLight=side*(v.plan.surface?2:1);
  r.begin(cam,null,'#778998',prefs.quality,null,{pos:V.add(cam.eye,light),directional:true});
+ const {service}=placement;
+ r.mesh('apron service '+service.type+service.finish,service.mesh,V.add(floor,service.offset),1,V.basis());
  const sockets=parkedGearSockets(shipMesh(ship().model));
+ if(service.type==='power'){
+  const cable=apronPowerLead(service,sockets,direction);
+  for(let i=1;i<cable.length;i++){
+   const delta=V.sub(cable[i],cable[i-1]),span=V.len(delta),axis=V.unit(delta),plug=i===cable.length-1;
+   const axes=V.basis(Math.atan2(axis[0],axis[2]),Math.asin(axis[1]));
+   r.mesh('apron cable '+plug,()=>Landmarks.apronCable(plug),V.add(floor,cable[i-1]),[1,1,span],axes);
+  }
+ }
  const gearKey='landed-'+ship().model+'-'+envelope.clearance.toFixed(3);
  r.mesh(gearKey,()=>Landmarks.parkedUndercarriage(sockets,envelope.clearance),floor,1,direction);
  drawShip(ship().model,up,pilotHullScale,direction,ship().livery||null,0,r);

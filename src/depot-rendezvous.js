@@ -15,6 +15,7 @@ function rememberDepotRally(){
   const key=e.depotFlight===undefined?'foe'+e.depotSlot:'wing'+e.depotFlight;
   if(!e.dead){
    const snapshot=r.ships[key]=combatShipSnapshot(e);
+   if(e.returnToDepot)snapshot.returnToDepot=true;
    if(e.yardBattery&&e.batteries){
     snapshot.batteries=e.batteries.map(axis=>axis.slice());snapshot.batteryReload=e.batteryReload.slice();
    }
@@ -45,13 +46,29 @@ function buildDepotRally(s,center){
  }
  const fix=add('waypoint',s.approach==='trail'?'Bearing into the particle cloud':'Kestrel Four · recorder coordinates',
   s.approach==='trail'?center.slice():patrolPoint(depotRendezvousOffset),{mission:true,searchFix:true,r:12});
- for(const i of [2,3]){
-  if(s.down.includes(i))continue;
-  const e=depotDefender(center,i);
-  e.scout=true;e.name=i===2?'Rogue scout One':'Rogue scout Two';
-  if(!r.ships['foe'+i])e.pos=V.add(patrolPoint(depotRendezvousOffset),[180*(i-2)-95,130, -2250-100*(i-2)]);
- }
+ if(!r.wings||r.contact)restoreDepotScouts(s,center);
+ if(r.sighted)populateDepot(center,s);
  return s.approach==='trail'?world.find(e=>e.scout&&!e.dead)||fix:fix;
+}
+function restoreDepotScouts(s,center){
+ const r=s.rally,w=r.wings;
+ if(w&&!w.scoutOrigins){
+  const basis=V.basis(flight.yaw,flight.pitch,flight.roll);
+  w.scoutOrigins=[[105,3000],[120,3100],[130,3200]].map(([degrees,d])=>{
+   const angle=degrees*Math.PI/180;
+   return mountToWorld([d*Math.sin(angle),0,d*Math.cos(angle)],flight.pos,basis,1);
+  });
+ }
+ for(const i of w?depotScoutSlots:[2,3]){
+  if(s.down.includes(i))continue;
+  if(world.some(e=>!e.dead&&e.depotSlot===i))continue;
+  const e=depotDefender(center,i);
+  e.scout=true;
+  if(!w){
+   e.name=i===2?'Rogue scout One':'Rogue scout Two';
+   if(!r.ships['foe'+i])e.pos=V.add(patrolPoint(depotRendezvousOffset),[180*(i-2)-95,130, -2250-100*(i-2)]);
+  }
+ }
 }
 function depotCourse(e,point,speed,dt){
  const delta=V.sub(point,e.pos),gap=V.len(delta),axis=V.unit(delta);
@@ -100,31 +117,38 @@ function updateDepotRally(s,center,dt){
  const fix=world.find(e=>e.searchFix&&!e.dead),mark=patrolPoint(depotRendezvousOffset);
  const along=V.dot(V.sub(flight.pos,mark),V.unit(V.sub(center,mark)));
  if(!r.contact&&r.heard===3&&r.age>=32&&(dist(flight.pos,mark)<4800||along>0&&dist(flight.pos,center)<dist(mark,center))){
-  r.contact=true;depotCall('inbound');save();
+  r.contact=true;
+  if(r.wings)restoreDepotScouts(s,center);
+  depotCall(r.wings?'three':'inbound');save();
  }
  if(!r.contact)return;
  const scouts=world.filter(e=>e.scout&&!e.dead);
- if(s.approach==='signal'&&!r.mergeAt&&(scouts.some(e=>dist(e.pos,flight.pos)<1150)||dist(flight.pos,mark)<690))r.mergeAt=r.age;
+ if(s.approach==='signal'&&!r.mergeAt&&(scouts.some(e=>dist(e.pos,flight.pos)<1150)||!r.wings&&dist(flight.pos,mark)<690))r.mergeAt=r.age;
  for(const e of scouts){
-  const d=e.depotSlot===2?-1:1;
-  const point=s.approach==='signal'?V.add(mark,[d*135,40*d,80]):V.add(center,[d*320,80*d,-210]);
+  const d=e.depotSlot===2?-1:e.depotSlot===3?1:0;
+  const point=s.approach==='signal'?V.add(r.wings?flight.pos:mark,[d*135,40*d,80]):V.add(center,[d*320,80*d,-210]);
   if(s.approach==='signal'&&r.mergeAt&&dist(flight.pos,e.pos)<1250){
-   prepareNpc(e);e.cruise=false;flyCombatPass(e,flight.pos,dt,e.depotSlot);
-   e.fire=Math.max(0,e.fire-dt);const axis=V.unit(V.sub(flight.pos,e.pos));updateNpcEquipment(e,axis,dt,flight);fireCombatSalvo(e,flight.pos,null,dt);
+   const ward=r.wings&&e.depotSlot===4&&(patrolActor('ward')||depotRallyShip(0)),target=ward||flight;
+   prepareNpc(e);e.cruise=false;flyCombatPass(e,target.pos,dt,e.depotSlot);
+   e.fire=Math.max(0,e.fire-dt);const axis=V.unit(V.sub(target.pos,e.pos));updateNpcEquipment(e,axis,dt,target);fireCombatSalvo(e,target.pos,ward||null,dt);
   }else{
    depotCourse(e,point,s.approach==='signal'?138:180,dt);
    if(dist(flight.pos,e.pos)<850)defendNpcRetreat(e,dt);
   }
  }
- if(s.approach==='signal'&&(!scouts.length||r.mergeAt&&r.age-r.mergeAt>=12||dist(flight.pos,center)<2400)){
+ if(s.approach==='signal'&&(!scouts.length||r.wings?.scoutBreak||r.mergeAt&&r.age-r.mergeAt>=(r.wings?8:12)||dist(flight.pos,center)<2400)){
   s.approach='trail';fix.name='Bearing into the particle cloud';fix.pos=center.slice();
-  focusId=objectiveId=scouts[0]?.id||fix.id;depotCall(scouts.length?'trail':'empty');save();return;
+  focusId=objectiveId=scouts[0]?.id||fix.id;depotCall(scouts.length?'trail':r.wings?'scoutsGone':'empty');save();return;
  }
- if(s.approach==='trail'&&dist(flight.pos,center)<980){
+ const range=dist(flight.pos,center);
+ if(s.approach==='trail'&&r.surveyed&&!r.sighted&&range<=3000){
+  r.sighted=true;populateDepot(center,s);depotCall('bearing');save();
+ }
+ if(s.approach==='trail'&&range<=(r.surveyed?1900:980)){
   fix.dead=true;
   for(const e of scouts)delete e.scout;
   s.approach='base';s.engaged=true;focusId=objectiveId=populateDepot(center,s)?.id;
-  r.baseAt=r.age;depotCall('bearing');save();
+  r.baseAt=r.age;if(!r.sighted)depotCall('bearing');save();
  }
 }
 function depotRallyLoss(e){
@@ -143,13 +167,40 @@ function settleFoundryDepot(depot,r){
  if(!p.strikeSites.some(site=>site.key===record.key))p.strikeSites.push(record);
  if(!world.some(e=>e.siteKey===record.key))restoreStrikeSite(record);
 }
+// Seconds after ignition. The ports and magazines are on the two physical
+// halves of Meridian's depot. The original fuse lasts ten seconds.
+const foundryDepotBursts=[
+ [0,[0,.25,.49],44],[1.96,[-.84,.52,.32],53],[2.96,[.84,.52,-.32],58],
+ [4.2,[0,0,0],0],[4.84,[-1.40,0,.54],52],[4.84,[1.40,0,-.54],52],
+ [5,[-1.68,.23,0],70],[5,[1.68,.23,0],70],
+ [6,[0,.25,.49],0],[6.6,[0,.25,.49],0],[7,[0,.25,.49],0],[7.5,[0,.25,.49],0],
+ [8,[0,.25,.49],0],[8.3,[0,.25,.49],0],[9,[0,.25,.49],0],[9.5,[-1.4,0,.54],0]
+];
+function updateFoundryDepotFuse(depot,s){
+ const r=s.rally,age=r.age-r.impactAt-3;
+ r.fuseEvents??=0;
+ while(r.fuseEvents<foundryDepotBursts.length&&age>=foundryDepotBursts[r.fuseEvents][0]){
+  const [when,port,size]=foundryDepotBursts[r.fuseEvents++];
+  const at=mountToWorld(port,depot.pos,V.basis(depot.yaw,depot.pitch,depot.roll),depot.scale);
+  if(size)effect3D('detonation',at,size);
+  if(foundryDepotBursts[r.fuseEvents-2]?.[0]!==when)soundAt('explosion',at,{size:size||35+when*6});
+ }
+ if(age>=10)breakDepot(depot,s);
+}
 function depotCameraActive(){
  const r=p?.mission?.assault?.rally;
- if(!r||r.manualCamera||r.salvoAt==null||step()?.kind!=='assault'||p.system!==p.mission.system)return false;
+ if(!r||r.manualCamera||step()?.kind!=='assault'||p.system!==p.mission.system)return false;
+ if(r.surveyed)return r.impactAt!=null&&r.age-r.impactAt>=2&&r.age-r.impactAt<21;
+ if(r.salvoAt==null)return false;
  return r.blastAt==null?r.age-r.salvoAt<7.5:r.age-r.blastAt<6;
 }
 function depotCamera(chase){
- const r=p.mission.assault.rally,center=patrolAnchor(step()),age=r.age-r.salvoAt;
+ const r=p.mission.assault.rally,center=patrolAnchor(step());
+ if(r.surveyed){
+  const age=r.age-r.impactAt-2,eye=V.add(center,[1.13,99.35,-199.84]);
+  return blendCamera(chase,lookAt(eye,center,.92),smoothStep(clamp(age/.55,0,1))*smoothStep(clamp((19-age)/1.25,0,1)));
+ }
+ const age=r.age-r.salvoAt;
  const shot=bolts.find(b=>b.depotTorpedo&&b.age<b.ttl);
  const target=shot?V.mix(center,shot.pos,.37):center;
  const eye=V.add(center,[175+Math.min(age,12)*1.7,58+Math.min(age,10),-218]);

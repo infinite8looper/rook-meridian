@@ -125,7 +125,9 @@ function setupEnvironment(){hazardZones=(EnvironmentZones[p.system]||[]).map(([n
    add('wreck',name,patrolPoint(offset),{supplyArm:true,entry,loot,amount:3,salvaged:!!p.discovered[entry],scale:size,r:size*3.2,yaw,roll});
   }
   const center=patrolPoint(depotFieldOffset);
-  hazardZones.push({name:'Foundry particle cloud',kind:'haze',pos:center,r:6850});
+  const radius=6850,inv=1/radius;
+  hazardZones.push({name:'Foundry particle cloud',kind:'haze',pos:center,r:radius,
+   sheet:[inv,0,0,0,inv,0,0,0,inv]});
   const rand=seeded('Foundry outer debris');
   for(let i=0;i<42;i++){
    const a=rand()*Math.PI*2,d=1350+rand()*5320,r=10+rand()*52;
@@ -192,6 +194,9 @@ function environmentAt(pos){const result={density:0,color:'#243b45',sensorRange:
   result.cloudScatter=true;result.skyFogPath=3200;continue;
  }
  const sheltered=z.shelter&&dist(pos,z.shelter.pos)<=z.shelter.r||z.prisonCloud&&z.pockets.some(p=>dist(pos,p.pos)<p.r*(1-p.edge));if(!sheltered)result.labels.push(z.name+' · '+z.kind);
+ if(z.sheet){
+  result.sheet=z.sheet;result.sheetEye=sheetVector(z.sheet,V.sub(pos,z.pos));
+ }
  if(z.site?.gas){if(z.site.field!=='Copperwash pocket')result.sensorRange=Math.min(result.sensorRange,1700/(1+depth));continue}
  if(z.star){if(dist(pos,z.star.lethalCenter||z.pos)<=z.star.lethalRadius)result.stellarDamage=10000;continue}
  if(z.forgePerimeter){result.radiation+=depth*5;continue}

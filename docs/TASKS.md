@@ -2,6 +2,12 @@
 
 For the original player requests, concrete implementation approaches and visual or playable acceptance checks, read [Jeremy’s player brief](PLAYER-BRIEF.md).
 
+## Human motion and scene detail
+
+- [ ] Obtain Jeremy’s final sign-off on the receiving walk and valve check. Review the medic and both escorts from launch of the shot to release and save fresh WebGL and Canvas footage.
+- [ ] Audit every setting against its illustrated reference. Check foreground objects, middle-distance activities, background architecture, model profiles, surface relief, material wear, object contact and lighting. Record remaining differences for each location.
+- [ ] Evaluate a properly rigged and redistributable human base against the existing cast, including head and hair deformation, finger curl, shoulder roll and foot planting. Compare motion in the browser before adopting it.
+
 ## Regional combat
 
 - [x] Reconcile all normal forward-gun and sold-turret munition yields with the original data. Time the starter laser and pulse specialist against the same ship. Check a frontier fighter with its proper hull and generator.
@@ -16,13 +22,19 @@ For the original player requests, concrete implementation approaches and visual 
 - [x] Restore Rowan’s 60-hit trigger and the flagship loss outside the 2 km lane perimeter. Verify the 2.5-second breakup, checkpoint rollback, safe independent entry, formation transit and save restoration mid-breakup. The bow and stern drift as solid wrecks and survive a return to the system.
 - [x] Restore Cinder’s damaged hull, two four-fighter groups, five working liner turrets and both damage-triggered radio calls. The starter crew cleared the eight-ship fight without a checkpoint retry. Deliberate player fire can still lose the liner.
 - [x] Fly the defense with Cinder’s five operational turrets. Both distress recordings played. The fight took 176.7 game seconds with no retry and Rook retained 67 hull.
+- [x] Restore the liner’s three staggered smoke sources, match each to a visible hull opening, and carry the smoke through relief and repair. Inspect the newly plated transport from the cockpit in WebGL and Canvas.
 - [ ] Review the acting and mix of both distress calls. Verify retail protection semantics and compare the relative scale of the liner, its defenders and the fighters to the original cockpit footage.
+
+- [x] Restore the 3 km depot reveal, 1.9 km engagement, real platform offsets, alternative three-minute bomber order and seven-second approach delay. Check both triggers and reload inside the ten-second breakup.
+- [ ] Restore the original depot scout and launch wings, seven-second replacement fighter and surviving fighters’ individual post-blast hit conditions. Fly both a platform-first and a fighter-first approach, with accessible damage and surviving wingmates.
+- [x] Give each Foundry platform four working turrets on upper and keel power trunks. Inspect the cockpit view in both renderers and verify all four scan and notebook mounts. The four-gun flight returned to Foundry with 24 hull after one loss.
 
 ## Slate receiving deck · visual rework still open
 
 - [ ] Jeremy reviewed the latest custody transfer and said it “still looks (really) bad”. Rework the human models, their textures, the scene objects and the parked ship together. Use the Hovis and cutscene art as the fidelity target. Compare faces, hands and garment construction on the moving people, then inspect the pod, trolley, deck fittings and ship at the same camera distance. Review the entire shot in motion, including the fallback renderer, before calling this done.
 
 - [x] Model swept hair, a coiled bun, short hair beneath the guards’ helmets and anchored loose locks. Feather the medic’s nape continuously into the same anatomical surface down to the collar. Inspect the actual valve close-up in WebGL and Canvas.
+- [x] Inspect the turn behind both ears. Taper the loose locks around the skull and check that their tips stay close to the moving nape. Verify in both complete valve-shot recordings.
 - [x] Anchor the neck to the turned fabric collar as the chin and jaw rotate. Record the medic reaching, turning the valve and withdrawing her hand through the README’s live capture recipe.
 - [x] Close the lining and gussets of the cargo pockets and tabard, wrap the service belt with woven webbing, and inspect the walking crew.
 - [x] Ground the parked hull, boots and rolling trolley on Slate with moving contact shadows in both renderers. Verify that each foot and wheel leaves clear deck as the crew advances.

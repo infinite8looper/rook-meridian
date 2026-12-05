@@ -38,7 +38,7 @@ function projectileImpact(b,from,to,pilotFrom=null,pilotFraction=1){const delta=
  if(b.who==='enemy'){const hit=pilotShotContact(from,to,pilotFrom,pilotFraction);if(hit&&hit.fraction*length<best)nearest={player:true,mount:hit.mount,point:V.mix(from,to,hit.fraction)}}
  return nearest;
 }
-function applyProjectileImpact(b,hit){b.age=b.ttl;b.pos=hit.point.slice();if(b.missileKind==='emp'){effect3D('emp',b.pos,27);soundAt('laser',b.pos,{kind:'pulse'})}else if(b.missileModel||b.track){const size=b.missileKind==='torpedo'?55:19;effect3D('detonation',b.pos,size);soundAt('explosion',b.pos,{size})}if(hit.player){
+function applyProjectileImpact(b,hit){b.age=b.ttl;b.pos=hit.point.slice();if(b.who==='enemy'&&p.mission?.assault?.rally?.wings)reportDepotScoutHit(b,hit.player?flight:hit.entity);if(b.missileKind==='emp'){effect3D('emp',b.pos,27);soundAt('laser',b.pos,{kind:'pulse'})}else if(b.missileModel||b.track){const size=b.missileKind==='torpedo'?55:19;effect3D('detonation',b.pos,size);soundAt('explosion',b.pos,{size})}if(hit.player){
   if(b.disrupt)disruptPlayerCruise();
   const gun=U.guns[b.weaponIndex],hullDamage=gun?.munitionHull>0?pilotHullUnits(gun.munitionHull*b.damage/gun.damage):b.damage;
   takeHit(hullDamage,b.weaponKind,b.shieldDamage??b.damage,hit);return
@@ -56,7 +56,14 @@ function applyProjectileImpact(b,hit){b.age=b.ttl;b.pos=hit.point.slice();if(b.m
  if(e.courierPacket){damageCourierPacket(e,b.damage);return}
  if(e.recoveryCase!==undefined){damageRecoveryCase(e,b.damage);return}
  if(player&&(e.surveySite||e.surveyRecorder)){damageSurveyHardware(e,b.damage);return}
- if(e.depot){strikeDepot(e,b);return}
+ if(e.depot){
+  if(b.depotTorpedo)strikeDepot(e,b);
+  else if(player){warnDepotGunner();effect3D('shield',hit.point,12)}
+  return;
+ }
+ if(e.depotSlot>=5&&finishDepotHit(e)){
+  hurt(e,1e6,1e6,'explosive',player);return;
+ }
  if(e.kind==='decoy'){e.dead=true;burst(e.pos,'#dcf9ff',8,25);return}
  if(e.torpedoSerial){clearDefenseTorpedo(e);return}
  if(e.bellCharge){detonateBellCharge(e);return}

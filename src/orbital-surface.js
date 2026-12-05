@@ -136,6 +136,52 @@ function orbitalTriangle(ctx,paint,points,coords,alpha){
  paint.pattern.setTransform(new DOMMatrix([xx,yx,xy,yy,a.x-xx*u*paint.width-xy*v*paint.height,a.y-yx*u*paint.width-yy*v*paint.height]));
  ctx.globalAlpha=alpha;ctx.fillStyle=paint.pattern;ctx.fill();
 }
+// A nearby sphere occupies a cone about the eye. Project its tangent circle,
+// including when the center lies outside the window or behind the camera.
+function orbitalLimb(eye,center,radius){
+ const delta=V.sub(eye,center),range=V.len(delta),axis=V.mul(delta,1/range);
+ const cos=radius/range,ringRadius=radius*Math.sqrt(1-cos*cos);
+ const origin=V.add(center,V.mul(axis,radius*cos)),[right,up]=lookAt([0,0,0],axis).basis;
+ return Array.from({length:128},(_,i)=>{
+  const a=i*Math.PI/64;
+  return V.add(origin,V.add(V.mul(right,ringRadius*Math.cos(a)),V.mul(up,ringRadius*Math.sin(a))));
+ });
+}
+function drawCanvasGlobe(renderer,o){
+ const ctx=renderer.ctx,w=renderer.canvas.width,h=renderer.canvas.height,radius=o.scale[0];
+ const eye=renderer.cam.eye,delta=V.sub(o.pos,eye),distance=V.len(delta);
+ const x=o.proj.x*w,y=o.proj.y*h,projected=Math.max(.55,radius*h/(2*renderer.lens[1]*Math.max(.2,o.proj.z)));
+ const near=distance>radius&&distance<radius*5;
+ if(!near&&o.proj.z<=.2)return;
+ ctx.save();ctx.beginPath();
+ if(near){
+  const limb=orbitalLimb(eye,o.pos,radius);
+  const points=renderer.clipFace(limb,limb.map(v=>renderer.project(v).z),.21);
+  if(points.length<3){ctx.restore();return}
+  points.forEach((v,i)=>{const p=renderer.project(v);ctx[i?'lineTo':'moveTo'](p.x*w,p.y*h)});ctx.closePath();
+ }else ctx.arc(x,y,projected,0,2*Math.PI);
+ ctx.clip();
+ // Paint all layers inside this same silhouette, including the fog at the limb.
+ const name=o.texture.split('/').pop().replace('planet-','disc-'),path='art/'+name;
+ const im=worldMaps.has(o.texture)||o.texture==='art/planet-greyhaven.webp'?null:Art.image(path),opacity=im?Art.opacity(path):0;
+ if(opacity<1||near){
+  let fill='#0e1e2b';
+  if(o.proj.z>.2){
+   fill=ctx.createRadialGradient(x-projected*.45,y-projected*.45,projected*.1,x,y,projected);
+   fill.addColorStop(0,o.color);fill.addColorStop(1,'#0e1e2b');
+  }
+  ctx.fillStyle=fill;ctx.fillRect(0,0,w,h);
+ }
+ if(im&&opacity>0&&o.proj.z>.2){ctx.globalAlpha=opacity;ctx.drawImage(im,x-projected,y-projected,2*projected,2*projected);ctx.globalAlpha=1}
+ drawCanvasPlanetSurface(renderer,o);
+ if(renderer.fog?.density){
+  let pathLength=Math.max(0,distance-radius);
+  if(renderer.fog.sheet)pathLength=Math.min(pathLength,dustColumn(renderer.fog,V.mul(delta,1/distance)));
+  ctx.fillStyle=renderer.fog.color;ctx.globalAlpha=1-Math.exp(-renderer.fog.density*.65*pathLength);
+  ctx.fillRect(0,0,w,h);
+ }
+ ctx.restore();
+}
 function drawCanvasPlanetSurface(renderer,o){
  const camera=renderer.cam,delta=V.sub(camera.eye,o.pos),distance=V.len(delta),radius=o.scale[0],ratio=distance/radius;
  const mat=orbitalMaterials[o.texture];if(!mat||ratio<=1||ratio>=2.65&&mat[1]!==5&&!worldMaps.has(o.texture))return;

@@ -316,7 +316,14 @@ class SpaceRenderer{
     float workLight=exp(-.017*dot(loc.xz-vec2(-4.,-2.),loc.xz-vec2(-4.,-2.)));
     vec3 paint=surfaceUV.x>=0.&&atlasReady>0.?texture2D(surfaceAtlas,surfaceUV).rgb:col;
     result=paint*(.88+grain*.25)*daylight*(vec3(.84,.94,1.08)+vec3(.62,.28,.05)*workLight)+col*em;
-    if(loc.y<.07&&hasRelief>.5)result*=texture2D(relief,deckLightUV.xy+loc.xz*deckLightUV.zw).r;
+    if(loc.y<.07&&hasRelief>.5){
+     vec2 sampleUV=deckLightUV.xy+loc.xz*deckLightUV.zw;
+     if(all(greaterThanEqual(sampleUV,vec2(0.)))&&all(lessThanEqual(sampleUV,vec2(1.)))){
+      vec4 floorLight=texture2D(relief,sampleUV);
+      if(surfaceUV.x>.5)result+=vec3(.38,.23,.09)*floorLight.a*clamp(4.*paint.r-.38,.12,1.);
+      result*=floorLight.r;
+     }
+    }
    }
    else if(mode==15){
     float radius=length(loc.xz);
@@ -490,7 +497,13 @@ class SpaceRenderer{
   this.rayBuf=gl.createBuffer();
   this.bill=program(commonGL+`attribute vec2 uv;uniform vec3 wp;uniform vec2 extent,rotation;varying vec2 tc;uniform float flip;
   void main(){vec2 a=uv*extent;vec2 turned=vec2(rotation.x*a.x-rotation.y*a.y,rotation.y*a.x+rotation.x*a.y);gl_Position=project(wp+vr*turned.x+vu*turned.y);tc=vec2((uv.x*flip+1.)*.5,(1.-uv.y)*.5);}`,
-  `precision mediump float;uniform sampler2D tex;varying vec2 tc;uniform float intensity;void main(){vec4 c=texture2D(tex,tc);if(c.a<.035)discard;gl_FragColor=vec4(c.rgb*intensity,c.a);}`);
+  `precision mediump float;uniform sampler2D tex;varying vec2 tc;uniform float intensity;
+  void main(){
+   vec4 c=texture2D(tex,tc);
+   float opacity=c.a*clamp(intensity,0.,1.);
+   if(opacity<.001)discard;
+   gl_FragColor=vec4(c.rgb*max(1.,intensity),opacity);
+  }`);
   this.tunnel=program(`attribute vec2 uv;varying vec2 point;void main(){point=uv;gl_Position=vec4(uv,1.,1.);}`,
     `precision highp float;varying vec2 point;uniform float phase,opacity,hole,aspect,materialMix;uniform sampler2D tex;
     vec3 mist(vec2 uv){
@@ -757,12 +770,14 @@ class SpaceRenderer{
     this.deckLightTexture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.deckLightTexture);
     for(const axis of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,axis,gl.CLAMP_TO_EDGE);
     for(const filter of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,filter,gl.LINEAR);
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,w,h,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,null);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE_ALPHA,w,h,0,gl.LUMINANCE_ALPHA,gl.UNSIGNED_BYTE,null);
    }
    rel=this.deckLightTexture;
    if(this.deckLightRevision!==revision){
     gl.bindTexture(gl.TEXTURE_2D,rel);
-    gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,w,h,gl.LUMINANCE,gl.UNSIGNED_BYTE,pixels);
+    const packed=this.deckLightChannels??=new Uint8Array(w*h*2);
+    for(let i=0;i<pixels.length;i++){packed[2*i]=pixels[i];packed[2*i+1]=deckLight.lamps?.[i]??0}
+    gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,w,h,gl.LUMINANCE_ALPHA,gl.UNSIGNED_BYTE,packed);
     this.deckLightRevision=revision;
    }
    gl.uniform4f(this.loc(p,'deckLightUV'),-x0*density/w,-z0*density/h,density/w,density/h);
@@ -1067,7 +1082,7 @@ class SpaceRenderer{
  }
  if(!gl){const ctx=this.ctx,w=this.canvas.width,h=this.canvas.height;this.faces.sort((a,b)=>b.proj.z-a.proj.z);this.groupCanvasBodies();for(let o of this.faces){if(o.jet){drawCanvasDriveJet(this,o.jet);continue}if(o.field){drawCanvasField(this,o.field);continue}if(o.proj.z<.2&&o.card)continue;const x=o.proj.x*w,y=o.proj.y*h,f=h/(2*this.lens[1]*o.proj.z);
   if(o.card){const dw=o.width*f,dh=dw*o.img.height/o.img.width;if(dw<.5||x+dw<0||x-dw>w||y+dh<0||y-dh>h)continue;ctx.save();ctx.translate(x,y);ctx.rotate(-o.angle);if(o.additive)ctx.globalCompositeOperation='screen';ctx.globalAlpha=clamp(o.intensity,0,1);ctx.scale(o.flip,1);ctx.drawImage(o.img,-dw/2,-dh/2,dw,dh);ctx.restore();continue}
-  const r=Math.max(.55,o.scale[0]*f);if(o.mode===1){if(o.proj.z>.2){const name=o.texture.split('/').pop().replace('planet-','disc-'),path='art/'+name,im=worldMaps.has(o.texture)||o.texture==='art/planet-greyhaven.webp'?null:Art.image(path),opacity=im?Art.opacity(path):0;if(opacity<1){let g=ctx.createRadialGradient(x-r*.45,y-r*.45,r*.1,x,y,r);g.addColorStop(0,o.color);g.addColorStop(1,'#0e1e2b');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill()}if(im&&opacity>0){ctx.save();ctx.globalAlpha=opacity;ctx.drawImage(im,x-r,y-r,2*r,2*r);ctx.restore()}}drawCanvasPlanetSurface(this,o);if(this.fog?.density&&o.proj.z>.2){ctx.save();ctx.fillStyle=this.fog.color;ctx.globalAlpha=1-Math.exp(-this.fog.density*.65*Math.max(0,dist(o.pos,this.cam.eye)-o.scale[0]));ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill();ctx.restore()}continue}
+  if(o.mode===1){drawCanvasGlobe(this,o);continue}
   if(o.joined)continue;
   if(o.body)this.drawCanvasBody(o.body);else this.drawCanvasMesh(o)}
   this.drawCanvasGlows();this.drawBeams();return}

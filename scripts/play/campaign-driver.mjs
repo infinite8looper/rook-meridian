@@ -37,6 +37,7 @@ const { values: opt } = parseArgs({ options: {
   port: { type: 'string', default: '8131' },
   chapters: { type: 'string', default: '1-13' },
   from: { type: 'string' },
+  'depot-priority': { type: 'string',default:'opportunity' },
   gpu: { type: 'string', default: 'auto' },
   viewport: { type: 'string', default: '1440x900' },
   'max-minutes': { type: 'string', default: '60' },
@@ -47,6 +48,7 @@ const { values: opt } = parseArgs({ options: {
   'probe-gpu': { type: 'boolean', default: false },
   chrome: { type: 'string', default: process.env.CHROME_BIN || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' },
 } });
+if(!['opportunity','platforms','fighters'].includes(opt['depot-priority']))throw Error('--depot-priority accepts opportunity, platforms or fighters');
 const [W, H] = opt.viewport.split('x').map(Number);
 const [chapterFrom, chapterTo] = (opt.chapters.includes('-') ? opt.chapters : opt.chapters + '-' + opt.chapters).split('-').map(Number);
 const SLOT_KEY = 'sirius.pilot.3.classic';
@@ -68,7 +70,7 @@ const READS = Object.freeze({
    const o={now:performance.now(),frames:window.__drv?window.__drv.frames:0,mode,page,gameClock,simTime,hidden:document.hidden,focus:document.hasFocus()};
    const V3=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],len=a=>Math.hypot(a[0],a[1],a[2]);
    try{if(p){
-     o.p={chapter:p.chapter,system:p.system,port:p.port,credits:p.credits,hull:p.hull,shield:p.shield,kills:p.kills,bots:p.bots,bats:p.bats,recruitment:p.recruitment?{...p.recruitment}:null,rank:p.rank||1,last:p.last};
+     o.p={chapter:p.chapter,system:p.system,port:p.port,credits:p.credits,hull:p.hull,shield:p.shield,kills:p.kills,bots:p.bots,bats:p.bats,missiles:p.missiles,recruitment:p.recruitment?{...p.recruitment}:null,rank:p.rank||1,last:p.last};
      o.maxHull=maxHull();o.maxShield=maxShield();
      if(p.mission){const st=step(),d=currentDef();o.m={source:p.mission.source,index:p.mission.index,step:p.mission.step,n:p.mission.n,system:p.mission.system,title:d&&d.title,number:d&&d.number,steps:d&&d.steps.length,kind:st&&st.kind,text:st&&st.text,count:st&&st.count,targetName:st&&st.targetName,landingBrief:p.mission.landingBrief||null}}
    }}catch(e){o.pilotError=String(e)}

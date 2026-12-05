@@ -187,6 +187,10 @@ function moveDefenseShip(e,dt){
 }
 function defenseMount(e,i){
  const b=V.basis(e.yaw,e.pitch||0,e.roll||0);
+ if(e.foundryBattery){
+  const seat=Landmarks.foundryBattery().seats[i];
+  return {anchor:mountToWorld(seat,e.pos,b,e.scale),b:seat[1]>0?b:[b[0],V.mul(b[1],-1),V.mul(b[2],-1)]};
+ }
  if(isWalkerRig(e)){
   const seat=(e.walkerPlatform?walkerDeckSeats:Landmarks.minerGunSeats)[i];
   return {anchor:mountToWorld(seat,e.pos,b,1),b:seat[1]<0?[b[0],V.mul(b[1],-1),V.mul(b[2],-1)]:b};
@@ -222,13 +226,13 @@ function trackBatteryAxis(from,to,basis,dt,rate=0){
  const angle=Math.acos(cosine),step=rate?Math.min(angle,rate*dt):angle*(1-Math.exp(-2.7*dt));
  return V.unit(V.add(V.mul(from,Math.cos(step)),V.mul(V.unit(tangent),Math.sin(step))));
 }
-function defenseGunCount(e){return e.furnaceWatch||e.picket===1?1:e.walkerPlatform?7:e.walkerRig!=null?10:e.shelfBerth?4:e.cityGun!=null?8:e.outerBattery!=null?1:2}
-function batteryRefireTime(e,weapon){if(isWalkerRig(e)||e.shelfBattery||e.shelfBerth||e.cityGun!=null)return .5;return Math.max(1/weapon.rate,e.gunboat?2.1:3.1)}
+function defenseGunCount(e){return e.foundryBattery?4:e.furnaceWatch||e.picket===1?1:e.walkerPlatform?7:e.walkerRig!=null?10:e.shelfBerth?4:e.cityGun!=null?8:e.outerBattery!=null?1:2}
+function batteryRefireTime(e,weapon){if(e.foundryBattery)return 1/weapon.rate;if(isWalkerRig(e)||e.shelfBattery||e.shelfBerth||e.cityGun!=null)return .5;return Math.max(1/weapon.rate,e.gunboat?2.1:3.1)}
 function updateDefenseBattery(e,victim,dt){
  e.fire=Math.max(0,(e.fire??1)-dt);e.batteries??=[];
  e.batteryReload??=[0,0];e.batteryFlash??=[];e.batteryTube??=[0,1];
  const industrial=isWalkerRig(e),base=U.guns[e.gunIndex],defaultWeapon=e.shelfBattery||e.shelfBerth?shelfWeapon(e,base):e.cityGun!=null?{...base,range:3000,projectileSpeed:1500}:base;
- const defaultDamage=e.shelfBerth?26.35:e.shelfBattery?13.18:e.cityGun!=null?15:e.escapeBattery&&!e.blockadeFoe?42:e.gunboat?7:10;
+ const defaultDamage=e.foundryBattery?base.damage:e.shelfBerth?26.35:e.shelfBattery?13.18:e.cityGun!=null?15:e.escapeBattery&&!e.blockadeFoe?42:e.gunboat?7:10;
 
  for(let i=0;i<defenseGunCount(e);i++){
   if(choirBatteryDark(e,i))continue;
@@ -236,11 +240,16 @@ function updateDefenseBattery(e,victim,dt){
   const {b,anchor}=defenseMount(e,i),lead=intercept(victim,weapon.projectileSpeed,anchor)||victim.pos;
   const desired=V.unit(V.sub(lead,anchor));
   if(e.cityGun!=null&&V.dot(V.unit(V.sub(anchor,e.pos)),desired)<-.05)continue;
-  const axis=e.batteries[i]=trackBatteryAxis(e.batteries[i]||b[2],desired,b,dt,e.furnaceWatch?Math.PI/2:0);
+  const axis=e.batteries[i]=trackBatteryAxis(e.batteries[i]||b[2],desired,b,dt,e.foundryBattery?weapon.turnRate:e.furnaceWatch?Math.PI/2:0);
   e.batteryReload[i]=Math.max(0,(e.batteryReload[i]??0)-dt);
   if(e.fire>0||e.batteryReload[i]>0||dist(anchor,victim.pos)>weapon.range||V.dot(desired,axis)<.96)continue;
   if((e.shelfBerth||e.shelfBattery)&&!shelfCanTrain(e,anchor,axis))continue;
   if(industrial&&!walkerClearBore(e,i,axis))continue;
+  if(e.foundryBattery){
+   if(V.dot(axis,b[1])<-.22)continue;
+   const gun=defenseBatteryPose(e,i),hull=Landmarks.foundryBattery(),basis=V.basis(e.yaw,e.pitch,e.roll);
+   if(orientedMeshContact(hull,e.pos,basis,e.scale,gun.muzzle,axis,e.r*2))continue;
+  }
   e.batteryFlash[i]=simTime;e.batteryTube[i]=1-(e.batteryTube[i]??i%2);
   const gun=defenseBatteryPose(e,i);launchBolt(gun.muzzle,V.mul(axis,weapon.projectileSpeed),{who:victim===flight||e.defenseFoe||e.blockadeFoe?'enemy':'ally',victim:victim.id,source:e.id,mount:'t'+i,damage,shieldDamage:damage*weapon.shieldDamage/weapon.damage,radius:1.3,ttl:weapon.range/weapon.projectileSpeed,weaponKind:weapon.kind,weaponIndex:e.gunIndex,col:weapon.color});
   e.batteryReload[i]=batteryRefireTime(e,weapon);
