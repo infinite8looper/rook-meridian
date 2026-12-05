@@ -51,7 +51,7 @@ The center display and chase HUD both provide these flight controls.
 | Ship | Open contacts, map, cargo, pilot log, manual or pause. Change cockpit or chase view, look aft or toggle mouse flight. |
 | Mounts | Arm or place individual guns on standby. Tap a mount to fire once, or hold it for repeated fire. |
 
-The combat console reports remaining stores and socket arming. Maneuver lamps track autopilot state and destination eligibility. Touch-only pilots completed a survey in landscape and a cross-system medical delivery in both landscape and portrait Chrome emulation. The medical clock stays within reach after rotation and camera changes. [Portrait cockpit capture](https://infinite8looper.github.io/rook-meridian/previews/mobile-courier-clock.webp?capture=aacb67cf1f639776)
+The combat console reports remaining stores and socket arming. Maneuver lamps track autopilot state and destination eligibility. Touch-only pilots completed a survey in landscape and a cross-system medical delivery in both landscape and portrait Chrome emulation. The medical clock stays within reach after rotation and camera changes. [Portrait cockpit capture](https://infinite8looper.github.io/rook-meridian/previews/mobile-courier-clock.webp?capture=676d8411b21c383e)
 
 Remaining mobile checks follow.
 

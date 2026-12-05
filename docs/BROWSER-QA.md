@@ -46,9 +46,9 @@ Chrome WebGL captures at 1440 × 900 now confirm:
 - A controlled four-family fixture renders amber Sunline, cyan Ionshear, violet Lance and green Quarry beams with their respective widths. The spread in this comparison is a QA fixture, not the normal gun mount arrangement.
 - Docking samples at the start, midpoint and late approach retain the same ship and station meshes. The handoff cover spans the full viewport. This is not a full-speed animation assessment.
 
-![A cargo pod being recovered by tractor beam](https://infinite8looper.github.io/rook-meridian/previews/tractor-recovery.webp?capture=f9f710ee6e00fcb3)
+![A cargo pod being recovered by tractor beam](https://infinite8looper.github.io/rook-meridian/previews/tractor-recovery.webp?capture=125083de5343e40f)
 
-![A fitted energy weapon firing from the player’s ship](https://infinite8looper.github.io/rook-meridian/previews/weapon-volley.webp?capture=33bf2f36a3ce70a5)
+![A fitted energy weapon firing from the player’s ship](https://infinite8looper.github.io/rook-meridian/previews/weapon-volley.webp?capture=8e9220d77605e9d5)
 
 Cockpit/turret views, near-camera beam clipping in live flight, Canvas fallback, launch motion and full-speed transition smoothness still need separate visual verification.
 
@@ -62,7 +62,7 @@ Near-camera tractor fixtures were inspected in cockpit and rear-facing turret vi
 
 The software path previously enlarged 192-pixel cached ship images and rounded viewing angles to 1/16 radian. It now projects mesh triangles continuously, including bank and nonuniform scale, clips polygons at the near plane, and sorts faces for drawing. Tests cover small-angle motion, scale and near-plane clipping. It retains simpler lighting, planet discs and approximate painter ordering; heavy scenes and slower machines still need performance assessment.
 
-![The Waylark cockpit in the Canvas renderer](https://infinite8looper.github.io/rook-meridian/previews/canvas-waylark.webp?capture=f16a718cc25ee17f)
+![The Waylark cockpit in the Canvas renderer](https://infinite8looper.github.io/rook-meridian/previews/canvas-waylark.webp?capture=edfaa48c6e9f55e4)
 
 ### Software projection cost
 
@@ -74,13 +74,13 @@ On this development machine, the initial triangle implementation measured 71.3 m
 
 The browser smoke check now plots and clears a course through the local chart buttons. The local chart was visually inspected with all five starter-system connections and a highlighted route.
 
-![A plotted course on the local chart](https://infinite8looper.github.io/rook-meridian/previews/waystation-course.webp?capture=ec4774cbd1ed7b81)
+![A plotted course on the local chart](https://infinite8looper.github.io/rook-meridian/previews/waystation-course.webp?capture=4b5c393d2084bfeb)
 
 ## Player waypoints
 
 Both WebGL and Canvas smoke runs use actual pointer input to place a marker, plot a course through its sidebar button, and remove it while the course is active. They verify marker removal and course cancellation. The chart screenshot was visually inspected at 1440 × 900. Simulation tests separately cover per-system persistence, pan/zoom coordinate conversion, sensor-independent visibility, invalid records, the eight-marker limit and multi-lane arrival without docking.
 
-![A player waypoint and course on the local chart](https://infinite8looper.github.io/rook-meridian/previews/waystation-course.webp?capture=ec4774cbd1ed7b81)
+![A player waypoint and course on the local chart](https://infinite8looper.github.io/rook-meridian/previews/waystation-course.webp?capture=4b5c393d2084bfeb)
 
 ## World continuity during transit
 
@@ -94,13 +94,13 @@ Lane travel now uses a distance-scaled cubic path with the actual incoming veloc
 
 Simulation tests cross the former 16 km teleport boundary without changing momentum or heading and complete a best-path journey to an 18 km player marker. Browser smoke checks click **Your ship** from a distant position and verify the local chart center maps back to that position. This does not establish original atlas scale or unlimited-coordinate rendering precision.
 
-![The local chart centered on the ship in deep space](https://infinite8looper.github.io/rook-meridian/previews/distant-course.webp?capture=98cbc4ee1d9ae44c)
+![The local chart centered on the ship in deep space](https://infinite8looper.github.io/rook-meridian/previews/distant-course.webp?capture=ace1adb705afd619)
 
 ## Numbered route guides
 
 The local map now draws purple course lines with numbered lane-entry, lane-exit and destination diamonds. The flight HUD shows the next step with range and an offscreen direction indicator. Tests verify order, progression through coupling/release, cancellation and replanning around a broken lane. The map and offscreen flight guide were inspected in Chrome at 1440 × 900; these are UI observations, not a full mission playthrough.
 
-![A numbered waypoint on the local chart](https://infinite8looper.github.io/rook-meridian/previews/waystation-course.webp?capture=ec4774cbd1ed7b81)
+![A numbered waypoint on the local chart](https://infinite8looper.github.io/rook-meridian/previews/waystation-course.webp?capture=4b5c393d2084bfeb)
 
 ## Late planet artwork
 
@@ -118,7 +118,7 @@ The earlier build showed a longitude seam during the spin test.
 
 After:
 
-![The current surface projection viewed from the Greyhaven lane](https://infinite8looper.github.io/rook-meridian/previews/greyhaven-orbital-lane.webp?capture=f070512b95c6248b)
+![The current surface projection viewed from the Greyhaven lane](https://infinite8looper.github.io/rook-meridian/previews/greyhaven-orbital-lane.webp?capture=1b7b13f5dbb9a21f)
 
 ## Resume from navigation and pause menus
 
@@ -154,7 +154,7 @@ The flight HUD now includes a purple thruster reserve bar and percentage. Cruise
 
 The browser checks hold the real afterburner input, observe reserve consumption, and compare the displayed percentage and accessible value against simulation state. Both WebGL and Canvas checks pass. Simulation tests cover autopilot charging, disruption countdown, low reserve and lane status. Desktop (1440 × 900) and compact (900 × 650) layouts were visually inspected; the compact countdown wraps without overlapping other controls. The screenshot uses controlled reserve/charge values to demonstrate both readouts, rather than an organically timed flight state.
 
-![The Waylark flying under boost](https://infinite8looper.github.io/rook-meridian/previews/flight-reserves.webp?capture=250831a3e3a32257)
+![The Waylark flying under boost](https://infinite8looper.github.io/rook-meridian/previews/flight-reserves.webp?capture=01ce9e202f98eaf2)
 
 ## Jump entry motion
 
@@ -170,19 +170,19 @@ A renderer-independent tunnel now fades over the portal passage, reaches full op
 
 Tests verify opacity/phase continuity, timed reveal, reset behavior and lane exclusion. Browser smoke renders the exact frames before and after the handoff and checks that a corner pixel is fully opaque in each, alongside the destination and presentation state. A WebGL tunnel frame was visually inspected. This procedural presentation is an interim replacement for the exposed scene cut, not a claim of matching the original cinematic tunnel or authored arrival choreography.
 
-![A cockpit frame from the Frostline crossing](https://infinite8looper.github.io/rook-meridian/previews/jump-tunnel.webp?capture=43c3f0bd68eacb20)
+![A cockpit frame from the Frostline crossing](https://infinite8looper.github.io/rook-meridian/previews/jump-tunnel.webp?capture=e471f6a6f23912e8)
 
 ## Contact scan reports
 
 Simulation tests verify current cargo/weapon identity, independent snapshot data, explicit refresh and rejection of remote/docked/transit scans. The browser check clicks Scan and Refresh in Contacts, verifies changed cargo counts, then checks the disabled control outside range. The desktop report was visually inspected. Records show flight-time age rather than wall-clock age; menus pause the simulation.
 
-![A scanned freighter and its fitted equipment](https://infinite8looper.github.io/rook-meridian/previews/target-status.webp?capture=a38a1ba01b88a45f)
+![A scanned freighter and its fitted equipment](https://infinite8looper.github.io/rook-meridian/previews/target-status.webp?capture=7d5c84f9b80d1175)
 
 ## NPC weapon banks
 
 Tests verify hull mount counts, separate muzzle positions, scanned/emitted weapon identity, total volley damage, mounted-equipment salvage, beam obstruction and source exclusion. The full 241-test suite and WebGL browser gameplay check pass. A controlled three-beam NPC volley was rendered and visually inspected in Chrome; it produced three beam records and visible separate rays. This is a fixture, not a full encounter-balance review.
 
-![A hostile energy beam in flight](https://infinite8looper.github.io/rook-meridian/previews/enemy-volley.webp?capture=2e3d4cdd950bd4a3)
+![A hostile energy beam in flight](https://infinite8looper.github.io/rook-meridian/previews/enemy-volley.webp?capture=ecea3fbab4cc5533)
 
 ## NPC defensive arcs
 
@@ -192,15 +192,15 @@ Tests verify forward-cone rejection, forward fire, rear turret-only firing, disr
 
 246 tests pass, including rendered loadout identity, cockpit equipment suppression, aim/recoil return, and missile launch position/model identity. The build passes. Cockpit and external fixtures were visually inspected; the first external inspection revealed detached generic gun positions, which were moved to authored wing sockets before recapture. Screenshots show a controlled three-gun equipment fixture and cockpit pitch instruments. Full-speed joint articulation, all-hull fit and performance review remain outstanding.
 
-![The fitted Waylark in external view](https://infinite8looper.github.io/rook-meridian/previews/external-equipment.webp?capture=214f582032925c52)
+![The fitted Waylark in external view](https://infinite8looper.github.io/rook-meridian/previews/external-equipment.webp?capture=5e32737aed3ff580)
 
-![The Waylark’s instruments on approach to Frostline](https://infinite8looper.github.io/rook-meridian/previews/cockpit-approach.webp?capture=009c949f79b6bfe1)
+![The Waylark’s instruments on approach to Frostline](https://infinite8looper.github.io/rook-meridian/previews/cockpit-approach.webp?capture=951eebfa927a978a)
 
 ## Articulated weapon mounts
 
 Weapons now draw separate fixed bases, yaw yokes and aiming/recoiling barrels. Tests record the actual mesh transforms to verify that bases/yokes remain at the attachment point while the barrel recoils, and that yaw remains in the hull plane. Orthonormal-basis tests cover banked ships, vertical aim and ventral mounts. All 248 tests and the static build pass. A close WebGL view with elevated aim and one barrel at mid-recoil was visually inspected. Mechanical limits and smoothed tracking still need further work.
 
-![Externally mounted equipment on the Waylark in flight](https://infinite8looper.github.io/rook-meridian/previews/external-equipment.webp?capture=214f582032925c52)
+![Externally mounted equipment on the Waylark in flight](https://infinite8looper.github.io/rook-meridian/previews/external-equipment.webp?capture=5e32737aed3ff580)
 
 ## Smooth mounted aim and rapid-fire recoil
 
@@ -216,7 +216,7 @@ A live Chrome loop with a fixed aim point produced successive mount-yaw samples 
 
 The player rack now uses separate rail and missile meshes. Tests cover four-rail cycling, the fired rail becoming empty, halfway/complete reload positions, remaining-ammunition limits, torpedo single-rail behavior and exact continuity between the loaded round and launch position. All 256 tests and the build passed; Canvas gameplay smoke passed. A controlled half-reload fixture was visually inspected, with the launched projectile removed from the frozen screenshot so its exhaust did not obscure the rack.
 
-![The cockpit weapons bank after a missile launch](https://infinite8looper.github.io/rook-meridian/previews/launcher-reload.webp?capture=c8b2465b42cd98a9)
+![The cockpit weapons bank after a missile launch](https://infinite8looper.github.io/rook-meridian/previews/launcher-reload.webp?capture=5a837c94ce77263c)
 
 To exercise the Pages build locally, run `npm run build`, serve the repository, and use `ROOK_PREVIEW_URL=http://127.0.0.1:8080/dist/ node scripts/browser-smoke.mjs`. The published entry loads the gameplay scripts in one versioned request.
 
