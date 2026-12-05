@@ -360,6 +360,13 @@ function pilotPlateFrame(w,h){
  const aspect=clamp(w/h,1.48,2.05);
  let width=Math.max(w,h*aspect)*fit.zoom,height=width/aspect;
  let left=-width*(.5+fit.seat),top=h/2-height*(.5+.5/fit.zoom);
+ if(w<h){
+  // An upright handset sees only the middle of the plate. Narrow the plate, at its full
+  // height, until the whole center glass and the switch rail under it are on screen.
+  const deck=flightDecks[fit.frame],x=[...deck.center,...deck.rail].map(q=>q[0]/700);
+  const low=Math.min(...x),span=Math.max(...x)-low;
+  width=Math.min(width,.97*w/span);left=-width*(low+span/2);
+ }
  if(aft){
   const ratio=(im.naturalWidth||1672)/(im.naturalHeight||941);
   const height=Math.max(h,w/ratio)*1.015,width=height*ratio;
