@@ -68,6 +68,18 @@ function documentationPreview(scene,pointShip){
   flight.pos=V.add(entity.pos,offset);pointShip(V.unit(V.sub(V.add(entity.pos,aimOffset),flight.pos)));
   flight.throttle=0;flight.vel=[0,0,0];focusId=entity.id;
  };
+ if(scene.miningField){
+  p.riftSurvey=1;p.port=null;spawnLocal();enterFlight();
+  const site=liveMining.find(f=>f.field===scene.miningField);
+  if(!site)throw Error('Missing mining field '+scene.miningField);
+  flight.pos=site.pos.slice();flight.vel=[0,0,0];updateEnvironment(.016);
+  const rock=world.filter(e=>e.miningDrifter===site.field&&e.ore).sort((a,b)=>dist(a.pos,flight.pos)-dist(b.pos,flight.pos))[0];
+  if(!rock)throw Error('No loaded mobile rock in '+scene.miningField);
+  flight.pos=V.add(rock.pos,V.mul(V.unit(V.sub(flight.pos,rock.pos)),rock.r+38));pointShip(V.unit(V.sub(rock.pos,flight.pos)));
+  flight.throttle=0;flight.vel=[0,0,0];flight.speed=0;focusId=rock.id;flight.view='cockpit';updateEnvironment(.016);
+  if(rock.dead||!world.includes(rock))throw Error('The mobile rock left the frame');
+  return frame;
+ }
  if(scene.furnaceWatch){
   p.port=null;p.rep['Red Hessians']=25;spawnLocal();enterFlight();
   const watch=world.find(e=>e.furnaceWatch===scene.furnaceWatch),fort=Landmarks.furnaceWatch(watch.furnaceWatch);

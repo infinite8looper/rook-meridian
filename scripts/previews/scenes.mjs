@@ -175,6 +175,7 @@ export const scenes={
  'amber-crossing-hail':{kind:'vollHail'},
  'wick-breakup':{kind:'wickBreakup'},
  'wick-launch-deck':{kind:'wickGallery',cue:'deck'},
+ 'needlework-mobile-rock':{kind:'documentation',system:'Omega-3',miningField:'Needlework'},
  'wick-observation':{kind:'wickGallery',cue:'reason'},
  'wick-observation-portrait':{kind:'wickGallery',cue:'reason',viewport:portrait}
 };
