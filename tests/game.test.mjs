@@ -7038,10 +7038,19 @@ test('the home screen offers fullscreen only where the browser has it and names 
  assert.ok(!run("ui.innerHTML").includes('data-action="full"'),'no fullscreen control without a fullscreen API (iPhone Safari)');
  assert.ok(run("ui.innerHTML").includes('MOUSE + KEYBOARD'));
  run("openPage('options')");assert.ok(!run("ui.innerHTML").includes('data-action="full"'));
- run("document.documentElement.webkitRequestFullscreen=()=>{};globalThis.matchMedia=query=>({matches:query==='(pointer:coarse)'});showHome()");
+ run("document.documentElement.webkitRequestFullscreen=()=>{};navigator.maxTouchPoints=5;globalThis.matchMedia=query=>({matches:query==='(pointer:coarse)'});showHome()");
  assert.ok(run("ui.innerHTML").includes('data-action="full"'));
- assert.ok(run("ui.innerHTML").includes('>TOUCH '));assert.ok(!run("ui.innerHTML").includes('MOUSE + KEYBOARD'));
+ assert.ok(run("ui.innerHTML").includes('>TOUCH SCREEN</span>'));assert.ok(!run("ui.innerHTML").includes('MOUSE + KEYBOARD'));
  run("openPage('options')");assert.ok(run("ui.innerHTML").includes('data-action="full"'));
+});
+
+test('connecting and disconnecting a gamepad updates only the home input label',()=>{
+ const run=game();
+ run(`showHome();let gp={id:'test pad',connected:true,axes:[],buttons:[]};navigator.getGamepads=()=>[gp];pollPad(0)`);
+ assert.equal(run("$('#inputstatus').textContent"),'CONTROLLER CONNECTED');
+ assert.match(run('ui.innerHTML'),/id="inputstatus">[^<]*<\/span>[^<]*<button[^>]+data-action="about"/);
+ run('gp.connected=false;pollPad(1)');
+ assert.equal(run("$('#inputstatus').textContent"),'MOUSE + KEYBOARD');
 });
 
 test('a windshield tap waits for the fitted gun to slew and fires once at the tapped bearing',()=>{
