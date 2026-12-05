@@ -360,7 +360,9 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Fly the company freight route through three cylinders between the gate and the diamond station, with single and paired trains, six-pod long trains, armoured carriers and senior and junior escorts. The station has two receiving bays, one medium and one large moor. Each freight type completes the inbound legs, exchanges its hold for local diamonds and leaves through the gate.
 - [x] Restore the fourteen Rift-11 population volumes with their ten encounter kinds, formation sizes, level-dependent hulls and guns, repopulation and relief times, battle sizes and legality limits. Wandering flights keep a beat outside the lethal boundary and survive a reload. Area traders use the surveyed freight paths.
 - [x] Face every plate of the planetary landing ring outward. Canvas culled half of it by its stored normals in the `rift-11-diamond-vault` capture.
-- [ ] Check the other landmark meshes for plates wound toward the inside, starting with `Landmarks.surveyCollar`. Canvas culls them and WebGL does not.
+- [x] Wind the carrier hangar, the Frostline mine’s lower pole and the research berth for Canvas. The survey collar had no fault.
+- [ ] Give the Veil rotor blades a second side, close the bottom of the Bellwether ore skip and correct the smoothed normals on the rock-mounted research laboratory. Canvas mis-culls all three.
+- [ ] Read the landmark builders the ray screen flagged but nobody examined: the lair chamber, the Golden Anchor canyon, the Choir gunboat and launch vessel, the rescue pod, prison transport, silt shale, Cedar span and deck head. Ten builders were not built at all, including the Saffron harbours and the Veil flagship.
 - [ ] Confirm how the retail engine chooses between overlapping population volumes. The game currently uses the smallest volume containing the pilot.
 - [ ] Human-fly a hostile area encounter in each legality and compare engagement times with footage.
 - [ ] Complete the remaining native wreck tables. The [December 4 count](RESEARCH.md#native-wreck-census) found eight systems restored and these still short of the chart:

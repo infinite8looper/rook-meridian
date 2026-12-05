@@ -298,3 +298,9 @@ Both browser renderers met a scheduled flight in two population volumes from bun
 A headless pilot parked for up to four simulated minutes in eight volumes with the ordinary flight loop. Every volume produced its own encounters. The base approach showed a scout, three hunters and five couriers, and the company station four company fighters. No area flight came closer than 438 m to the lethal boundary. With default standings the Legion flights were hostile, and the parked starter ship was destroyed within 57 to 96 seconds in six of the eight volumes. Nobody has flown these engagements by hand.
 
 The landing ring repair was re-captured in Canvas by the agent that made it. The ring is now complete in both renderers. In WebGL its front face is lit by its true normal and reads darker than before.
+
+## Carrier hangar, mine and research berth in Canvas
+
+A ray screen from 26 outside viewpoints counted how often the first surface hit would be culled by Canvas. The carrier hangar fell from 5,816 of 9,386 rays to none, the Frostline mine from 146 of 3,244 to none and the research berth from 145 of 3,191 to none. The hangar gained six triangles closing its rear and the berth an eighteen-triangle lining. Both are collision meshes.
+
+`ferry-berth`, `pale-reach-berth` and `frostline-mine-belt` were captured in both renderers from bundle `bc1973dea3ade005` after the change and compared side by side at reduced size. The battleship hangar, the docking bay and the mine are drawn in both. No captures were taken before the change, so the improvement in the browser rests on the ray counts and the three regression tests.
