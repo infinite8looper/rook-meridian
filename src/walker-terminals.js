@@ -8,11 +8,14 @@ const saffronHarbors=walkerPorts.slice(0,3).map(([name],number)=>{
  moors.push({angle:angle(guild?67.5:270),y:guild?-38:-22,radius:radius+39,type:'large'});
  return {name,number,guild,radius,berths,moors};
 });
+const diamondHarbor={name:'Solarius Station',number:3,radius:211,berths:[{angle:Math.PI},{angle:0}],
+ moors:[{angle:Math.PI/2,y:32,radius:253,type:'medium'},{angle:-Math.PI/2,y:-30,radius:267,type:'large'}]};
+saffronHarbors.push(diamondHarbor);
 function placeSaffronTerminals(restore,arrival){
  // A pilot already flying at one of the former small stations can finish that visit.
  if(!p.saffronTerminalChart&&restore&&p.loc&&!p.port&&!arrival)return;
  p.saffronTerminalChart=1;
- for(const spec of saffronHarbors){
+ for(const spec of saffronHarbors.slice(0,3)){
   const port=laneRoutePort(spec.name);if(!port)continue;
   Object.assign(port,{saffronTerminal:spec.number+1,r:spec.radius+47,scale:1});
  }

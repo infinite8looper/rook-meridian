@@ -144,6 +144,26 @@ function documentationPreview(scene,pointShip){
   ui.querySelector('article p:last-child')?.scrollIntoView({block:'nearest'});
   return ()=>viewerFrame(.016);
  }
+ if(scene.diamondDispatch){
+  const armored=scene.diamondDispatch==='vault';
+  p.port=null;spawnLocal();enterFlight();
+  const port=laneRoutePort(diamondDispatch.port),line=diamondDispatch.legs[0];
+  flight.pos=V.add(port.pos,[90,115,610]);p.claimTraffic={system:p.system,next:1,wait:{}};
+  const ship=createClaimTrain(diamondRun,0,0,V.mix(...line,.26),true,armored,!armored);ship.claimLeg=0;
+  const course=V.unit(V.sub(line[0],ship.pos));ship.yaw=Math.atan2(course[0],course[2]);ship.vel=V.mul(course,90);
+  const stage=armored?'dock':'load';
+  for(let i=0;i<3200&&!(ship.claimVisit?.phase===stage&&ship.claimVisit.age>(armored?3.2:3));i++){
+   worldClock+=.12;flyClaimTrain(ship,.12);
+  }
+  if(ship.claimVisit?.phase!==stage||!armored&&!ship.cargo.Diamonds)throw Error('Diamond quay missed '+stage);
+  const b=claimFreightFrame(port,ship.claimVisit.slot,ship);
+  const eye=mountToWorld(armored?[76,30,171]:[154,68,123],b.mouth,b.basis,1);
+  const aim=V.add(V.mix(ship.pos,b.mouth,armored?.48:.30),[0,-9,0]);
+  look(ship,V.sub(eye,ship.pos),V.sub(aim,ship.pos));flight.view='cockpit';flight.speed=0;
+  updateEnvironment(0);scanTarget();
+  if(!ship.scanReport||Object.entries(ship.cargo).some(([name,n])=>ship.scanReport.cargo[name]!==n))throw Error('Missing current diamond load');
+  return frame;
+ }
  if(scene.corporateFreight){
   const vault=scene.corporateFreight==='vault',route=vault?2:3;
   p.port=null;spawnLocal();enterFlight();flight.pos=claimRuns[route].center.slice();

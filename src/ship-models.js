@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const TAU = Math.PI * 2;
-  const names = ['Starflier','Startracker','Hawk','Falcon','Eagle','Patriot','Defender','Rhino','Cavalier','Crusader','Clydesdale','Drake','Dragon','Drone','Banshee','Valkyrie','Humpback','Piranha','Barracuda','Hammerhead','Dagger','Stiletto','Sabre','Dromedary','Legionnaire','Centurion','Titan','Bloodhound','Wolfhound','Mule','Anubis','CSV','Armored Transport','Transport','Train','Liberty Cruiser','Liberty Dreadnought','Osiris','Nomad Fighter','Nomad Battleship','Mainspring','Sounder','Capstan','Glasswing','Lintel','Bale','Morrowglass'];
+  const names = ['Starflier','Startracker','Hawk','Falcon','Eagle','Patriot','Defender','Rhino','Cavalier','Crusader','Clydesdale','Drake','Dragon','Drone','Banshee','Valkyrie','Humpback','Piranha','Barracuda','Hammerhead','Dagger','Stiletto','Sabre','Dromedary','Legionnaire','Centurion','Titan','Bloodhound','Wolfhound','Mule','Anubis','CSV','Armored Transport','Transport','Train','Liberty Cruiser','Liberty Dreadnought','Osiris','Nomad Fighter','Nomad Battleship','Mainspring','Sounder','Capstan','Glasswing','Lintel','Bale','Morrowglass','Large Train'];
   const swatches = { steel:'#58646c', edge:'#9ba7aa', white:'#d6d6c9', dark:'#262f37', seam:'#17212a', black:'#111a23', gun:'#414d56', orange:'#ef7239', amber:'#ffc089', ice:'#83ddff', blue:'#4186a5', glass:'#174457', mint:'#68f5cf', red:'#ff5141', green:'#83ffbf' };
   const rgb = x => {
     if (Array.isArray(x) || ArrayBuffer.isView(x)) return x;
@@ -214,7 +214,7 @@
     outlaw:  [1.35,-.44,-.50, .21, '#999590','#aa4637'],
     order:   [1.82,-.87, .31, .25, '#a3a5aa','#625788']
   };
-  const specifications=[['star',0],['star',1],['bird',0],['bird',1],['bird',2],['liberty',0],['liberty',1],['cargo',0],['breton',0],['breton',1],['cargo',1],['kusari',0],['kusari',1],['cargo',2],['rhein',0],['rhein',1],['cargo',3],['hunter',0],['hunter',1],['hunter',2],['border',0],['border',1],['border',2],['cargo',4],['corsair',0],['corsair',1],['corsair',2],['outlaw',0],['outlaw',1],['cargo',5],['order',0],['cargo',6],['cargo',7],['cargo',8],['cargo',9],['capital',0],['capital',1],['capital',2],['nomad',0],['nomad',1],['race',0],['survey',0],['tug',0],['packet',0],['strike',0],['barge',0],['interceptor',0]];
+  const specifications=[['star',0],['star',1],['bird',0],['bird',1],['bird',2],['liberty',0],['liberty',1],['cargo',0],['breton',0],['breton',1],['cargo',1],['kusari',0],['kusari',1],['cargo',2],['rhein',0],['rhein',1],['cargo',3],['hunter',0],['hunter',1],['hunter',2],['border',0],['border',1],['border',2],['cargo',4],['corsair',0],['corsair',1],['corsair',2],['outlaw',0],['outlaw',1],['cargo',5],['order',0],['cargo',6],['cargo',7],['cargo',8],['cargo',9],['capital',0],['capital',1],['capital',2],['nomad',0],['nomad',1],['race',0],['survey',0],['tug',0],['packet',0],['strike',0],['barge',0],['interceptor',0],['cargo',10]];
   function wing(m,s,w,tipZ,slope,level,hull,accent,zShift,innerY=.035) {
     const root=.34, length=w-root, y = t => innerY+slope*t;
     const front=t=>.77+zShift+(tipZ-.77)*t, back=t=>-1.15+zShift+(tipZ+.92)*t;
@@ -592,16 +592,16 @@
     box(m,[outer+side*.012,y+.026,z+d*.78],[.020,.019,.032],'amber',.62);
   }
   function cargo(variant,faction,wreckBays=null) {
-    const m=mesh(), palettes=[['#b7bec0','#527995'],['#b5b6a4','#74733f'],['#bebcaa','#a5443c'],['#969e81','#ce7739'],['#b4a585','#aa623c'],['#a49b83','#914d3c'],['#ac995d','#c98c2e'],['#9ea3a1','#607a81'],['#aba9a0','#936c4a'],['#aba79d','#bd903f']];
+    const m=mesh(), palettes=[['#b7bec0','#527995'],['#b5b6a4','#74733f'],['#bebcaa','#a5443c'],['#969e81','#ce7739'],['#b4a585','#aa623c'],['#a49b83','#914d3c'],['#ac995d','#c98c2e'],['#9ea3a1','#607a81'],['#aba9a0','#936c4a'],['#aba79d','#bd903f'],['#979fa2','#ae895b']];
     const [hull,base]=palettes[variant],stripe=faction||base, train=variant>=8, width=train?.49:variant===3?.74:.57;
-    const end=-1.98,front=1.98,rows=wreckBays!==null?2:variant>=7?4:variant===6?2:3,layers=variant===3||variant===7?2:1,bulb=variant===1||variant===2||variant===4;
-    body(m,0,[[end,.27,.19,0],[-1.76,width*.86,.23,0],[.91,width*.83,.21,0],[1.40,width*.56,.25,.03],[front,.19,.13,.02]],'steel','gun','dark');
+    const extra=variant===10?1.18:0,end=-1.98-extra,front=1.98,rows=wreckBays!==null||variant===9?2:variant===10?3:variant>=7?4:variant===6?2:3,layers=variant===3||variant===7?2:1,bulb=variant===1||variant===2||variant===4;
+    body(m,0,[[end,.27,.19,0],[-1.76-extra,width*.86,.23,0],[.91,width*.83,.21,0],[1.40,width*.56,.25,.03],[front,.19,.13,.02]],'steel','gun','dark');
     body(m,0,[[.70,.29,.18,.15],[1.04,.35,.27,.20],[1.55,.34,.24,.20],[1.93,.20,.16,.13]],hull,'steel');
     cockpit(m,0,.34,1.32,.49);
     for(const s of [-1,1]) {
-      const x=s*(width+.16), length=2.36/rows;
+      const x=s*(width+.16), length=(2.36+extra)/rows;
       for(let r=0;r<rows;r++)for(let l=0;l<layers;l++) {
-        const z=-1.27+r*length, y=.035+l*.30;
+        const z=-1.27-extra+r*length, y=.035+l*.30;
         if(wreckBays!==null){
           // The two side loaders each held two detachable blue containers.
           for(const end of [z+.07,z+length-.14]){
@@ -634,19 +634,19 @@
       }
       if(variant>=7){
         const walkway=s*(width+.16),high=layers===2?.50:.32;
-        for(const at of [-1.26,-.68,-.08,.47,.98])tube(m,[walkway,high-.10,at],[walkway,high+.025,at],.012,.012,'steel',5);
-        tube(m,[walkway,high+.025,-1.28],[walkway,high+.025,1.0],.016,.016,'edge',6);
-        (m.runningLights??=[]).push({pos:[walkway,high+.04,-1.26],side:s});
+        for(const at of (extra?[-2.44,-1.86,-1.26,-.68,-.08,.47,.98]:[-1.26,-.68,-.08,.47,.98]))tube(m,[walkway,high-.10,at],[walkway,high+.025,at],.012,.012,'steel',5);
+        tube(m,[walkway,high+.025,-1.28-extra],[walkway,high+.025,1.0],.016,.016,'edge',6);
+        (m.runningLights??=[]).push({pos:[walkway,high+.04,-1.26-extra],side:s});
       }
       const xEngine=s*width*.78;
-      body(m,xEngine,[[end,.225,.205,.07],[-1.66,.25,.24,.08],[-1.22,.21,.18,.08],[-.86,.14,.095,.09]],hull,'gun');
+      body(m,xEngine,[[end,.225,.205,.07],[-1.66-extra,.25,.24,.08],[-1.22-extra,.21,.18,.08],[-.86-extra,.14,.095,.09]],hull,'gun');
       engine(m,xEngine,.065,end,.203,hull,train?'amber':'ice');
       if(!train) {
         const x=s*(width+.18);
         fin(m,[[x,.18,-.66],[x+s*.10,.55,-1.2],[x+s*.13,.51,-1.68],[x,.18,-1.56]],.07,hull,stripe);
       }
       gun(m,s*.26,-.02,1.24,.65);
-      tube(m,[s*.20,.08,-1.42],[s*(width+.24),.11,-1.60],.07,.07,'gun',5);
+      tube(m,[s*.20,.08,-1.42-extra],[s*(width+.24),.11,-1.60-extra],.07,.07,'gun',5);
     }
     if(wreckBays!==null){
       // The loader frame survives the freight release. Bent deck plates expose
@@ -669,6 +669,25 @@
       box(m,[.29,.292,.74],[.25,.19,.36],'dark');
       for(let i=0;i<5;i++)tube(m,[.17+i*.043,.396,.62],[.17+i*.043,.405,.84],.014,.016,'#9d826b',7);
       slab(m,[[.14,.42,.56],[.43,.45,.58],[.48,.55,.70],[.22,.47,.73]],.018,'steel','dark');
+    }
+    if(variant>=9&&wreckBays===null){
+      // The same full-size containers bolt onto two or three paired load frames.
+      m.podSeats=[];m.runningLights=[];
+      for(const side of [-1,1]){
+        for(let j=0;j<rows;j++){
+          const z=.50-j*1.18,x=side*(width+.16);
+          m.podSeats.push([x,.035,z]);
+          for(const dz of [-.50,.49]){
+            tube(m,[side*.23,-.11,z+dz],[x,-.21,z+dz],.047,.040,'gun',10);
+            tube(m,[side*.25,.17,z+dz+.14],[x,-.18,z+dz],.025,.025,'edge',8);
+            const pos=[x+side*.252,.16,z+dz];
+            box(m,pos,[.027,.032,.067],'white',.45);m.runningLights.push({pos,side,color:'#eee7cd'});
+          }
+          tube(m,[side*.35,.231,z-.44],[side*.35,.231,z+.48],.021,.021,'#8c7158',9);
+        }
+        for(const z of [end+.16,-.74,1.42])m.runningLights.push({pos:[side*.31,.25,z],side,color:'#e5dfc8'});
+      }
+      m.runningLights.push({pos:[0,.49,1.34],side:1,color:'#ece7db'});
     }
     if(train||variant===3){
       for(let k=0;k<3;k++)box(m,[0,.29,-1.1+k*.55],[.38,.15,.34],hull);

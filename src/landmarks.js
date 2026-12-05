@@ -140,8 +140,8 @@
    [-31,7,-22],[31,7,-22],[-25,-11,16],[25,-11,16],[-7,16,-19],[7,16,-19]];
   function saffronHarbor(spec){
     const {guild,number,radius,berths,moors}=spec,m=mesh(),rand=grow(number*6119+9833);
-    const iron='#3b484a',edge='#a9aaa0',panel=['#8f8875','#8c6656','#738588'][number],oxide='#694b3e',oil='#262f34';
-    const stripe=['#bb9b56','#c18b5c','#859f9c'][number],lights=['#e0c49a','#9bb8c2','#e3d5b8','#8d795f'];
+    const iron='#3b484a',edge='#a9aaa0',panel=['#8f8875','#8c6656','#738588','#858e99'][number],oxide='#694b3e',oil='#262f34';
+    const stripe=['#bb9b56','#c18b5c','#859f9c','#ad8057'][number],lights=['#e0c49a','#9bb8c2','#e3d5b8','#8d795f'];
     const core=guild?57:45;
     disc(m,-51,-34,core*.64,core*.92,iron,48);
     disc(m,-34,23,core*.92,core,panel,48);
@@ -292,6 +292,34 @@
         tube(m,[x,14,-29],[x,36,-29],.82,.82,edge,10);
         tube(m,[x,36,-29],[x,36,25],.82,.82,edge,10);
       }
+    }else if(number===3){
+      // A customs bridge overlooks two vault wings. The heavy sunward plates,
+      // recessed windows and coolant pipework belong to the exposed diamond quay.
+      pressureHall([0,45,-5],99,27,46);
+      for(const side of [-1,1]){
+        pressureHall([side*56,-9,side*31],46,32,68);
+        tube(m,[side*28,22,-9],[side*59,44,-14],4.1,3.4,iron,18);
+        for(let j=0;j<6;j++){
+          const z=-48+j*13;
+          box(m,[side*33,-41,z],[26,3.8,11],j%2?panel:'#79766b');
+          for(const h of [-4.7,4.7])tube(m,[side*20,-40,z+h],[side*46,-40,z+h],.58,.58,edge,8);
+          tube(m,[side*26,-28,z],[side*32,-40,z],1.1,.85,iron,10);
+        }
+        for(let j=0;j<8;j++){
+          const x=side*(6+j*5.2);
+          box(m,[x,52,18.25],[3.8,2.4,.6],j===3?oil:lights[(j+1)%4],j===3?.02:.42);
+          box(m,[x,54,18.95],[5.2,.62,2.2],edge);
+        }
+        for(let j=0;j<4;j++){
+          const x=side*(27+j*2.2);
+          tube(m,[x,6,-27],[x,29,-27],.57,.57,oxide,9);
+          tube(m,[x,29,-27],[x,29,-17],.57,.57,edge,9);
+        }
+      }
+      disc(m,56,63,14,12,iron,32);disc(m,63,68,12,13,panel,32);
+      tube(m,[0,67,0],[0,97,0],2.1,1.1,edge,14);
+      for(const y of [76,83,90])tube(m,[-9,y,0],[9,y,0],.38,.38,iron,8);
+      tube(m,[0,96,0],[0,98,0],1.2,1.1,'#ed9f78',12,.7);
     }else{
       // The assay yard uses a separate laboratory spine, a large tracking dish and twin radiator wings.
       pressureHall([-31,16,-26],40,30,80);pressureHall([31,26,25],32,25,55);
@@ -330,7 +358,7 @@
     return m;
   }
   function harborCart(number){
-    const m=mesh(),paint=['#b99353','#a87b59','#8eadab'][number];
+    const m=mesh(),paint=['#b99353','#a87b59','#8eadab','#ac967c'][number];
     box(m,[0,1.1,0],[7.8,1.35,9.6],charcoal);
     for(const side of [-1,1]){
       box(m,[side*3.65,3,0],[.55,3.4,9.3],paint);

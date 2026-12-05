@@ -22,7 +22,7 @@ function drawShip(index,pos,scale,basis,tint,plume=1,r=renderer,portDriveOut=fal
  if(dist(r.cam.eye,pos)<scale*340){
   for(const lamp of signal?hullSignalSockets(cached):cached.runningLights||[]){
    const cycle=((worldClock+(index%7)*.13)%2.4),strobe=cycle<.08||cycle>.18&&cycle<.24;
-   r.glow(mountToWorld(lamp.pos,pos,basis,scale),signal?'#fff2ca':lamp.side>0?'#67e4ab':'#ff7663',scale*(signal?.9:strobe?.24:.065));
+   r.glow(mountToWorld(lamp.pos,pos,basis,scale),signal?'#fff2ca':lamp.color||(lamp.side>0?'#67e4ab':'#ff7663'),scale*(signal?.9:strobe?.24:.065));
   }
  }
  if(index===41&&!importedMesh&&dist(r.cam.eye,pos)<scale*180){

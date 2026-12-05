@@ -10226,3 +10226,49 @@ test('a Rift-11 trader exchanges physical cargo, releases formation and crosses 
  `);
  assert.ok(run("follow&&docked&&cleared&&halfway&&remaining>.79&&remaining<.81&&e.dead&&aligned&&Math.abs(V.len(offset)-25)<.001&&CommodityMarkets.stock('Omega-11','Freital Base').includes(outgoingName)"));
 });
+
+test('Diamond dispatch uses three original trade cylinders, two receiving bays and both registered mooring classes',()=>{
+ const run=game();run(`p.system='Omega-11';p.port=null;spawnLocal();enterFlight();
+ const route=diamondDispatch,lines=route.legs,port=laneRoutePort(route.port),gate=laneRoutePort('gate:Stuttgart');
+ const spec=saffronHarbors[port.saffronTerminal-1],bayA=saffronBayFrame(port,0),bayB=saffronBayFrame(port,1);
+ const stock=CommodityMarkets.stock(p.system,port.name);
+ const at=V.mix(...lines[1],.5);flight.pos=at.slice();const rand=Math.random;Math.random=()=>.1;
+ const state=p.claimTraffic={system:p.system,next:0,wait:{}};spawnClaimFormation(diamondRun,state,4,false,1);const blocked=state.next===0;
+ spawnClaimFormation(diamondRun,state,0,false,1);Math.random=rand;
+ const train=world.find(e=>e.claimTrain),escort=world.find(e=>e.claimEscort);
+ const points=route.legs.map(line=>insideSaffronLeg(line,V.mix(...line,.5)));`);
+ assert.ok(run("spec===diamondHarbor&&spec.berths.length===2&&spec.moors.map(m=>m.type).join()==='medium,large'&&V.dot(bayA.axis,bayB.axis)<-.9999"));
+ assert.ok(run('dist(port.pos,lines[0][0])<500&&dist(gate.pos,lines[2][1])<1000&&points.every(Boolean)&&lines.length===3'));
+ assert.ok(run("stock.join()==='Diamonds'&&blocked&&train.claimLeg===1&&train.largeTrain&&!escort&&U.ships[train.hullIndex]&&train.faction==='Daumann Heavy Construction'"));
+});
+
+test('the long train adds a third pair of full-size pods, extended drive mounts and four navigation lights',()=>{
+ const run=game();run(`p.system='Omega-11';p.port=null;spawnLocal();enterFlight();
+ const port=laneRoutePort(diamondDispatch.port),a=createClaimTrain(diamondRun,1,1,[400,0,0],true,false,false),
+ b=createClaimTrain(diamondRun,2,2,[400,0,200],true,false,true),armor=createClaimTrain(diamondRun,3,3,[400,100,0],true,true);
+ const hulls=[a,b].map(e=>shipMesh(e.model)),bounds=hulls.map(m=>contactTree(m));
+ const driver=createClaimEscort(diamondRun,4,2,[400,60,0],0,true),cadet=createClaimEscort(diamondRun,5,2,[450,60,0],1,false);
+ const scan=[a,b,armor,driver,cadet].map(e=>{flight.pos=V.add(e.pos,[0,36,40]);scanShip(e);return e.scanReport});
+ for(const e of [a,b])observeContact(e,'Visual identification');
+ const logs=Object.values(p.notebook).filter(e=>e.claimTrain&&e.claimRoute===diamondRun&&!e.claimArmored);
+ const frame=claimFreightFrame(port,0,b),seat=freightSocket(b);
+ const expected=mountToWorld([0,0,seat.reach],frame.inside,V.basis(Math.atan2(-frame.axis[0],-frame.axis[2])),1);`);
+ assert.equal(run('hulls.map(h=>h.podSeats.length).join()'),'4,6');assert.equal(run('hulls.map(h=>h.runningLights.length).join()'),'15,19');
+ assert.ok(run('bounds[1].lo[2]<bounds[0].lo[2]-1.1&&hulls[1].exhaust.every(e=>e.z< -3)&&dist(expected,frame.mouth)<2&&logs.length===2'));
+ assert.ok(run("scan.map(s=>s.weapons.length).join()==='6,6,9,5,4'&&U.ships[driver.hullIndex].registry==='Falcon'&&U.ships[cadet.hullIndex].registry==='Hawk'"));
+});
+
+test('diamond freight preserves a partial transfer and the actual train type on export',()=>{
+ const run=game(true);run(`p.system='Omega-11';p.port=null;spawnLocal();enterFlight();
+ const port=laneRoutePort(diamondDispatch.port),state=p.claimTraffic={system:p.system,next:7,wait:{4:18}};
+ const train=createClaimTrain(diamondRun,6,6,[640,35,0],true,false,true),b=claimFreightFrame(port,0,train);
+ train.pos=b.exit.slice();train.claimLeg=-1;flyClaimTrain(train,.1);
+ for(let i=0;i<300&&!(train.claimVisit?.phase==='load'&&train.claimVisit.age>2);i++)flyClaimTrain(train,.12);
+ const partial=train.cargo.Diamonds,age=train.claimVisit.age,goal=train.claimVisit.outgoing.quantity;
+ save();const data=JSON.stringify(p);readStore=()=>JSON.parse(data);startPilot('free');const fresh=world.find(e=>e.haulSlot===6);
+ const exact=fresh.claimLeg===-1&&fresh.largeTrain&&Models.names[fresh.model]==='Large Train'&&fresh.claimVisit.age===age&&fresh.cargo.Diamonds===partial;
+ for(let i=0;i<300&&!fresh.haulTrip;i++)flyClaimTrain(fresh,.12);
+ const departed=fresh.haulTrip===1&&fresh.claimLeg===0&&!fresh.toFace&&fresh.cargo.Diamonds===goal;
+ p.system='Omega-7';spawnLocal(true);`);
+ assert.ok(run('partial>0&&partial<goal&&exact&&departed&&!p.claimTraffic&&!world.some(e=>e.claimTrain)'));
+});

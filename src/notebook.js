@@ -52,8 +52,8 @@ function observeContact(e,source,system=p.system){
  if(e.walkerWreck&&e.burialSerial===1&&p.claimStory?.fix&&system==='Omega-7')confirmFreightWreck(e);
  if(e.claimTrain){
   if(e.claimArmored)return recordObservation('encounterHull','bonded-armored-transport','Armored bond carrier',source,{model:e.model,claimTrain:true,claimArmored:true,claimRoute:e.claimRoute},system);
-  const run=claimRuns[e.claimRoute],name=run.port?run.name+' freight train':'Guild weigh train';
-  return recordObservation('encounterHull',run.port?run.port+' train':'guild-weigh-train',name,source,{model:e.model,claimTrain:true,claimRoute:e.claimRoute},system);
+  const run=claimRuns[e.claimRoute],name=run.port?run.name+(e.largeTrain?' long freight train':' freight train'):'Guild weigh train';
+  return recordObservation('encounterHull',run.port?run.port+(e.largeTrain?' long train':' train'):'guild-weigh-train',name,source,{model:e.model,claimTrain:true,largeTrain:!!e.largeTrain,claimRoute:e.claimRoute},system);
  }
  if(e.frontierSlot!=null)return recordObservation('encounterHull','choir-interceptor','Choir interceptor',source,{model:e.model},system);
  if(e.arrayInstallation)return recordObservation('installation',[system,e.name],e.name,source,{arrayInstallation:true,yardBattery:!!e.yardBattery},system);
@@ -171,6 +171,7 @@ function notebookNote(e){
  if(e.claimTrain){
   const run=claimRuns[e.claimRoute];
   if(e.claimArmored)return 'Six guns of the heavier pattern, three of the lighter. The driver backs the whole ship out of the vault before turning for the gate.';
+  if(e.largeTrain)return 'Six sealed pods in three pairs. The longer driver still has to use the same medium moor and wait for the previous train to clear the jaws.';
   if(run?.port)return 'These six-gun trains use the loading arm at '+DisplayNames.text(run.port)+'. At the gate even the escort gives the driver room to line up.';
   return 'I watched the scale lamps count down to an empty hold before the first ore came back. Six guns stay on the train, even when the owner sends a fighter along.';
  }

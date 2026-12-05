@@ -66,7 +66,7 @@ function placeOuterWrecks(restore,arrival){
  if(!chartedOuterWrecks()&&restore&&p.loc&&!p.port&&!arrival)return;
  (p.outerWreckSurveys??={})[p.system]=true;
  if(chartedWalker())placeWalkerChart(restore,arrival);
- if(chartedFurnace())placeFurnaceChart();
+ if(chartedFurnace())placeFurnaceChart(restore,arrival);
  if(p.system==='Omicron Beta')placeFinchChart(restore,arrival);
  for(const [index,site] of surveys.entries()){
   const model=Models.names.indexOf(site.hull);

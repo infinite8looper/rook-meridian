@@ -43,12 +43,17 @@ const furnaceSun={pos:furnacePoint([-1,0,0]),radius:2000,atmosphere:20000,lethal
 const furnacePorts=[['Solarius Station',-15637,-15599,0],['Freital Base',-25883,-2486,0],
  ['gate:Stuttgart',13134,-24724,120],['hole:Stuttgart',-3379,-28416,135],['hole:Dresden',19958,-20323,90],
  ['hole:Omega-41',-25188,10107,0],['hole:Omega-5',-27354,-7822,-90],['hole:Omega-7',-24305,-13709,180]];
-function placeFurnaceChart(){
+function placeFurnaceChart(restore,arrival){
  world=world.filter(e=>!(e.kind==='rock'&&/^Asteroid \d+$/.test(e.name)));
  for(const [name,x,z,yaw] of furnacePorts){
   const port=laneRoutePort(name);if(!port)continue;
   port.pos=furnacePoint([x,0,z]);port.yaw=yaw*Math.PI/180;
   const known=p.localDiscoveries?.[locationKey(port)];if(known)known.position=port.pos.slice();
+ }
+ // A pilot already outside the old terminal can complete that approach before the larger quay enters the chart.
+ if(p.diamondHarborChart||!restore||arrival||p.port||!p.loc){
+  p.diamondHarborChart=1;
+  Object.assign(laneRoutePort(diamondHarbor.name),{saffronTerminal:diamondHarbor.number+1,r:diamondHarbor.radius+66,scale:1});
  }
  placeFurnaceMiner();placeFurnaceWatch();
  for(const [key,position] of Object.entries(p.furnaceDiamonds||{}))spawnFurnaceDiamond(key,position);

@@ -9,7 +9,7 @@ Created by [infinite8looper studios](https://infinite8looper.github.io/). Rook M
 ## Play locally
 
 Use Python 3 to serve the repository:
-
+   
 ```sh
 python3 -m http.server 8080 --bind 127.0.0.1
 ```
