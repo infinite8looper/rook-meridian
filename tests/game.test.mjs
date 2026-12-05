@@ -6952,6 +6952,16 @@ test('motion helm calibrates to the screen axis and recenters on rotation or sta
  assert.ok(run('portrait&&rotated&&landscape&&stale&&neutral&&ignored'));
 });
 
+test('the home screen names a touch screen instead of a mouse and keyboard on a phone',()=>{
+ const run=game();
+ assert.equal(run('inputStatusLabel()'),'MOUSE + KEYBOARD');
+ // A laptop with a touch panel still has a fine primary pointer.
+ run(`navigator.maxTouchPoints=10;globalThis.matchMedia=query=>({matches:false})`);
+ assert.equal(run('inputStatusLabel()'),'MOUSE + KEYBOARD');
+ run(`navigator.maxTouchPoints=5;globalThis.matchMedia=query=>({matches:query==='(pointer:coarse)'})`);
+ assert.equal(run('inputStatusLabel()'),'TOUCH SCREEN');
+});
+
 test('motion access denial leaves touch steering available',async()=>{
  const run=game();
  await run(`globalThis.DeviceMotionEvent={requestPermission:async()=>'denied'};toggleMotionHelm()`);
