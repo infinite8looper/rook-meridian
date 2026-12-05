@@ -11,6 +11,8 @@ For the original player requests, concrete implementation approaches and visual 
 
 - [ ] Jeremy reviewed the latest custody transfer and said it “still looks (really) bad”. Rework the human models, their textures, the scene objects and the parked ship together. Use the Hovis and cutscene art as the fidelity target. Compare faces, hands and garment construction on the moving people, then inspect the pod, trolley, deck fittings and ship at the same camera distance. Review the entire shot in motion, including the fallback renderer, before calling this done.
 
+- [x] Model swept hair, a coiled bun, short hair beneath the guards’ helmets and anchored loose locks. Feather the medic’s nape continuously into the same anatomical surface down to the collar. Inspect the actual valve close-up in WebGL and Canvas.
+- [x] Close the lining and gussets of the cargo pockets and tabard, wrap the service belt with woven webbing, and inspect the walking crew.
 - [x] Ground the parked hull, boots and rolling trolley on Slate with moving contact shadows in both renderers. Verify that each foot and wheel leaves clear deck as the crew advances.
 - [x] Fit original face and uniform textures to the moving crew, build the perforated trolley and pod service fittings, and fit the Bale’s pressure tanks with service doors and pipework. Capture the wide shot and the medic turning the valve from the real game.
 - [x] Give the software receiving deck a shared depth buffer, perspective-correct material maps and locally lit twill and metal. The wide and inspection views retain the physical wall fittings, wheel and crew in both renderers.

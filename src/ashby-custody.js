@@ -367,7 +367,7 @@ function renderDeckCrew(actor,cart,walk,time,check){
   };
   const limb=(part,at,angle,side)=>meshLimb(part,at,V.basis(0,angle),side);
   r.mesh('custody-uniform-'+role,()=>Landmarks.deckUniform(role),origin,1,body,24,'#ffffff','art/deck-uniforms.webp');
-  const neck=mountToWorld([0,1.425,0],origin,body,1),eye=mountToWorld([0,.11,.07],neck,body,1);
+  const neck=mountToWorld([0,1.392,0],origin,body,1),eye=mountToWorld([0,.143,.07],neck,body,1);
   const restPitch=pushing?-.16:-.025;
   let pitch=restPitch,eyeYaw=0;
   for(const [at,amount] of targets){
@@ -381,6 +381,12 @@ function renderDeckCrew(actor,cart,walk,time,check){
   const neckPitch=clamp(Math.asin(clamp(local[1],-1,1))-nod,-.68,.42);
   const axes=V.basis(neckYaw,neckPitch,weight*.014).map(axis=>worldWeaponAxis(axis,body));
   r.mesh('custody-head-'+role,()=>Landmarks.deckHead(role),neck,1,axes,24,'#ffffff','art/deck-heads.webp');
+  if(medic)for(const side of [-1,1]){
+    const root=mountToWorld([side*.084,.125,-.055],neck,axes,1);
+    const sway=.066*gait*Math.sin(phase-.85+side*.25);
+    const looseAxes=V.basis(-neckYaw*.08,sway-neckPitch*.26,side*.028+weight*.035).map(v=>worldWeaponAxis(v,axes));
+    r.mesh('custody-loose-hair-'+side,()=>Landmarks.deckTempleHair(side),root,1,looseAxes,24,'#ffffff','art/deck-heads.webp');
+  }
   for(const side of [-1,1]){
     const foot=feet[side<0?0:1],hip=[x+side*.108+lateral,hipY,z];
     const ankle=[x+side*.108,.13+foot.lift,z+foot.reach],height=hipY-ankle[1];

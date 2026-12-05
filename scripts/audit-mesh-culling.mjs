@@ -145,6 +145,7 @@ const catalog={
  'Landmarks.shutterLeaf':range('Landmarks.shutterLeaf','false,true'),
  // src/ashby-custody.js renderDeckCrew.
  'Landmarks.deckUniform':range('Landmarks.deckUniform',`'medic','port watch','guard'`),
+ 'Landmarks.deckTempleHair':range('Landmarks.deckTempleHair','-1,1'),
  'Landmarks.deckHead':range('Landmarks.deckHead',`'medic','port watch','guard'`),
  'Landmarks.deckLimb':`['sleeve','forearm','thigh','shin','boot'].flatMap(part=>[false,true].flatMap(medic=>(part==='shin'||part==='boot'?[1]:[-1,1]).map(side=>['Landmarks.deckLimb('+part+','+medic+','+side+')',Landmarks.deckLimb(part,medic,side)])))`,
  // src/arch-sortie.js.

@@ -3020,7 +3020,7 @@ test('Slate escorts exchange a glance and the medic looks at the instrument whil
      };
      cinema={deckAge:time};renderCustodyDeck();
      const head=role=>parts['custody-head-'+role],bearing=role=>head(role).basis[2][0];
-     const medic=head('medic'),eye=mountToWorld([0,.11,.07],medic.pos,medic.basis,1);
+     const medic=head('medic'),eye=mountToWorld([0,.143,.07],medic.pos,medic.basis,1);
      return {port:bearing('port watch'),guard:bearing('guard'),chest:parts['custody-uniform-port watch'].basis[2][0],
        dial:V.dot(medic.basis[2],V.unit(V.sub(parts['custody-dial'].pos,eye))),footError};
    };
@@ -3052,6 +3052,45 @@ test('the receiving medic keeps a hand on the turning pressure wheel and the dia
  assert.equal(sample.angles[3],sample.angles.at(-1));
  assert.ok(sample.angles[6]-sample.angles[0]>2.4);
  for(let i=1;i<7;i++)assert.ok(sample.angles[i]>=sample.angles[i-1]);
+});
+
+test('the photographed nape fades through several texels and meets across the scalp seam',()=>{
+ const run=game();
+ const samples=run(`(()=>{
+   const w=512,h=512,pixels=new Uint8ClampedArray(w*h*4);
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++)pixels.set(y<h/2?[12,20,24,255]:[152,110,86,255],4*(y*w+x));
+   const ctx={drawImage(){},getImageData(){return {data:pixels}},putImageData(){}};
+   document.createElement=()=>({getContext:()=>ctx});
+   const source={width:w,height:h},result=Art.crewHeadMaterial(source);
+   const at=(x,y)=>pixels[4*(y*w+x)],rear=Array.from({length:h/2},(_,y)=>at(0,y));
+   return {partial:rear.filter(v=>v>12&&v<152).length,top:rear[0],base:rear.at(-1),
+    jump:Math.max(...rear.slice(1).map((v,i)=>Math.abs(v-rear[i]))),
+    seam:Math.max(...rear.map((v,y)=>Math.abs(v-at(w/2-1,y)))),face:at(w/4,Math.floor(h*.28)),
+    cached:result===Art.crewHeadMaterial(source)};
+ })()`);
+ assert.ok(samples.partial>=12&&samples.jump<28&&samples.seam<25,JSON.stringify(samples));
+ assert.ok(samples.cached&&samples.top===12&&samples.base===152&&samples.face===12);
+});
+
+test('the medic’s loose hair stays rooted behind each ear as the head turns and the ends sway',()=>{
+ const run=game();
+ const motion=run(`(()=>{
+   let error=0;const offsets=[];
+   for(const deckAge of [2,4,6,8,12,14,16,6]){
+    const parts={};renderer.mesh=(key,make,pos,scale,axes)=>{parts[key]={pos,axes}};
+    cinema={deckAge};renderCustodyDeck();
+    const head=parts['custody-head-medic'];
+    for(const side of [-1,1]){
+     const loose=parts['custody-loose-hair-'+side],root=mountToWorld([side*.084,.125,-.055],head.pos,head.axes,1);
+     error=Math.max(error,dist(root,loose.pos));
+     if(side===1)offsets.push(V.dot(loose.axes[1],head.axes[2]));
+    }
+   }
+   return {error,offsets};
+ })()`);
+ assert.ok(motion.error<1e-9);
+ assert.ok(Math.max(...motion.offsets)-Math.min(...motion.offsets)>.05);
+ assert.equal(motion.offsets[2],motion.offsets.at(-1));
 });
 
 test('the photographed deck materials stay inside their atlas and leave unpainted fittings intact',()=>{
