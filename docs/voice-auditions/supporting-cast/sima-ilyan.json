@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 394686447,
+  "record": {
+    "key": "Sima Ilyan\nI\u2019m Doctor Ilyan. Tell me his name so I can put it on the bed. The paper came down wet.",
+    "line": "I\u2019m Doctor Ilyan. Tell me his name so I can put it on the bed. The paper came down wet.",
+    "speaker": "Sima Ilyan",
+    "text": "I\u2019m Doctor Ilyan. Tell me his name so I can put it on the bed. The paper came down wet.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "Sima Ilyan",
+      "slot": 2228253997,
+      "direction": "A woman in her early fifties, speaking English with a quiet South Asian accent. A warm low alto with steady, gently textured phrasing. An experienced spaceport doctor talking to one worried person on a busy apron."
+    },
+    "scene": "hearth-arrival",
+    "audition_seed": 394686447
+  }
+}

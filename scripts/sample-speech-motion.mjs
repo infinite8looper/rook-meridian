@@ -1,0 +1,22 @@
+// Rebuild Hearth's jaw timing directly from the installed spoken performances.
+import fs from 'node:fs';
+import path from 'node:path';
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+const records=JSON.parse(fs.readFileSync('assets/voice-catalog.json','utf8')).filter(r=>r.scene==='hearth-arrival');
+const voices={};
+for(const {key} of records){
+ const name=createHash('sha256').update(key).digest('hex').slice(0,20)+'.mp3';
+ const file=path.join('assets/voices',name);
+ const pcm=execFileSync('ffmpeg',['-v','error','-i',file,'-af','highpass=f=100,lowpass=f=1300','-ac','1','-ar','8000','-f','s16le','pipe:1']);
+ const power=[];
+ for(let i=0;i<pcm.length;i+=800){
+  let energy=0,count=0;
+  for(let j=i;j+1<Math.min(pcm.length,i+800);j+=2){energy+=pcm.readInt16LE(j)**2;count++}
+  power.push(Math.sqrt(energy/count));
+ }
+ const sorted=power.slice().sort((a,b)=>a-b),peak=sorted[Math.floor(sorted.length*.95)]||1;
+ const envelope=power.map(n=>String.fromCharCode(35+Math.round(63*Math.min(1,Math.max(0,(n/peak-.055)/.945))**.66))).join('');
+ voices[key]={seconds:pcm.length/16000,envelope};
+}
+fs.writeFileSync('src/hearth-speech.js','// Generated from installed lines by scripts/sample-speech-motion.mjs. One amplitude per 50 ms.\nconst hearthSpeech='+JSON.stringify(voices,null,1)+';\n');

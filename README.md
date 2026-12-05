@@ -413,7 +413,7 @@ If a freighter goes down, its captain reports the last fix to Foundry Control. T
 
 ![Foundry’s repair tender working alongside Cinder 19](https://infinite8looper.github.io/rook-meridian/previews/cinder-repair-tender.webp?capture=062f856644a09529)
 
-![Kiln Lead with the Foundry strike wing](https://infinite8looper.github.io/rook-meridian/previews/kiln-wing.webp?capture=09c80d8fcf48e9f6)
+![Kiln Two’s keel-mounted launcher during the Foundry strike](https://infinite8looper.github.io/rook-meridian/previews/kiln-wing.webp?capture=09c80d8fcf48e9f6)
 
 ![Kiln flight’s target during the depot strike](https://infinite8looper.github.io/rook-meridian/previews/foundry-depot-fire.webp?capture=0cc9ea9030db2d4e)
 
@@ -580,6 +580,10 @@ Four rings carry you 22.5 km into Glass Anchor. Beyond the station, Kade reads t
 Once the sky is clear, follow Kade below the cloud deck in your own ship. A reflection on the ridge can lead you astray. The weaker return takes you to a receiving shed under the rock. Someone has left a kettle on. Deeper in the cut you can hear someone working.
 
 ![Rook and Kade descending between the sandstone banks toward the receiving shed](https://infinite8looper.github.io/rook-meridian/previews/golden-anchor-canyon.webp?capture=95587f5e1681b274)
+
+![Rook and Kade parked beside the core drill and conservation room beneath Golden Anchor’s sandstone shelf](https://infinite8looper.github.io/rook-meridian/previews/golden-anchor-landing-shelf.webp)
+
+![Senet’s field log, core samples and kettle on the workbench at Golden Anchor](https://infinite8looper.github.io/rook-meridian/previews/golden-anchor-workbench.webp)
 
 ![Choosing which canyon reflection to follow on the descent to Golden Anchor](https://infinite8looper.github.io/rook-meridian/previews/golden-anchor-descent.webp?capture=171542022aba7bb0)
 
@@ -1228,6 +1232,40 @@ Two watches guard the green folds. Each has two turrets. The four guns at Glass 
 Shelf packets run between Glass Hollow and both folds. Join one in formation, scan its hold, and watch it exchange inbound freight for Nightbloom or live cultures. Castaway patrols and Gas Guild fighters sometimes meet along the southern run. Listen for the same three-note call in the shelf score and in the quartet at the station bar.
 
 ![A Shelf packet and its cargo manifest from the cockpit](https://infinite8looper.github.io/rook-meridian/previews/glass-hollow-packet.webp?capture=bc885020b2cbd067)
+
+### The loss of Haven Seven
+
+The campaign opens as Packet Nine leaves Haven Seven under escort. The three habitation domes, departure watch, inbound contacts and escaping rescue boat share one stretch of space. The six radio calls use prerecorded performances.
+
+[Watch the full opening with game audio](https://infinite8looper.github.io/rook-meridian/previews/haven-seven-last-departure.mp4)
+
+The market, growers’ benches and residential blocks sit beneath separate pressure domes. After the strike, pieces of their frames and glazing stay visible through the escaping atmosphere.
+
+| The three districts | Loss of pressure |
+| --- | --- |
+| ![The station and its inhabited domes before clearance](https://infinite8looper.github.io/rook-meridian/previews/haven-seven-districts.webp) | ![Haven Seven’s pressure domes rupturing around the hub](https://infinite8looper.github.io/rook-meridian/previews/haven-seven-pressure-loss.webp) |
+
+| Departure clearance | Contacts below the lane | The relief boat |
+| --- | --- | --- |
+| ![Packet Nine clearing the cargo arm at Haven Seven](https://infinite8looper.github.io/rook-meridian/previews/haven-seven-departure.webp) | ![Three unidentified ships reveal themselves outside Haven Seven](https://infinite8looper.github.io/rook-meridian/previews/haven-seven-watch.webp) | ![The rescue boat pulling away from Haven Seven](https://infinite8looper.github.io/rook-meridian/previews/haven-seven-lifeboat.webp) |
+
+The relief boat reaches Hearth’s eastern apron. Kez accompanies the stretcher, Doctor Ilyan asks who can sign for Silas Lonner, and a family crosses toward the waiting benches. You can skip either opening scene or resume in the middle of a conversation.
+
+[Watch the complete medical arrival with game audio](https://infinite8looper.github.io/rook-meridian/previews/hearth-east-apron.mp4)
+
+| The rescue boat at Hearth | The stretcher team |
+| --- | --- |
+| ![The eastern arcade, rescue boat and public flight line](https://infinite8looper.github.io/rook-meridian/previews/hearth-rescue-apron.webp) | ![Two attendants move Lonner while Kez and Rook accompany him](https://infinite8looper.github.io/rook-meridian/previews/hearth-ambulance-team.webp) |
+
+| Signing the ward register | Watching the stretcher leave |
+| --- | --- |
+| ![Rook reaches for the admissions reader across from Doctor Ilyan](https://infinite8looper.github.io/rook-meridian/previews/hearth-ward-admission.webp) | ![The party separates as the stretcher proceeds to the ward](https://infinite8looper.github.io/rook-meridian/previews/hearth-ward-departure.webp) |
+
+In free flight or after the Hearth reunion, fly about 17.5 km east-northeast from Glass Gate Station in Veil-17. Thirteen pieces of the station are still there, from the customs watch and passenger quarters to the water plant and the freight lift. Approach a piece and use **O** to read its section plates. Rook’s notebook keeps the fix, his recollection and a model you can turn to inspect the exposed decks.
+
+| The receiving hall | Lift crew quarters |
+| --- | --- |
+| ![The broken decks of the Haven Seven receiving hall seen from the pilot’s cockpit](https://infinite8looper.github.io/rook-meridian/previews/haven-seven-receiving-hall.webp) | ![The crew quarters exposed through the missing walls of Haven Seven](https://infinite8looper.github.io/rook-meridian/previews/haven-seven-lift-quarters.webp) |
 
 ### Inside the Alborada
 

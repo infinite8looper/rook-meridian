@@ -7,6 +7,9 @@ For the original player requests, concrete implementation approaches and visual 
 - [ ] Obtain Jeremy’s final sign-off on the receiving walk and valve check. Review the medic and both escorts from launch of the shot to release and save fresh WebGL and Canvas footage.
 - [ ] Audit every setting against its illustrated reference. Check foreground objects, middle-distance activities, background architecture, model profiles, surface relief, material wear, object contact and lighting. Record remaining differences for each location.
 - [ ] Evaluate a properly rigged and redistributable human base against the existing cast, including head and hair deformation, finger curl, shoulder roll and foot planting. Compare motion in the browser before adopting it.
+- [x] Fit the cast’s sleeves and trouser legs to measured sections from MakeHuman’s CC0 body. Keep tape, pockets and joint contacts together on both sides of the body.
+- [x] Populate Golden Anchor’s excavation with core drill and saws, sample racks, a hoist, mezzanine laboratory and a standing workbench. Compare the wide landing and close conversation in both renderers.
+- [ ] Compare the receiving crews, parked ships and worked surfaces against the illustrated loading cut at gameplay distance. Review the shed and tools in motion on a physical phone.
 
 ## Regional combat
 
@@ -26,8 +29,17 @@ For the original player requests, concrete implementation approaches and visual 
 - [ ] Review the acting and mix of both distress calls. Verify retail protection semantics and compare the relative scale of the liner, its defenders and the fighters to the original cockpit footage.
 
 - [x] Restore the 3 km depot reveal, 1.9 km engagement, real platform offsets, alternative three-minute bomber order and seven-second approach delay. Check both triggers and reload inside the ten-second breakup.
-- [ ] Restore the original depot scout and launch wings, seven-second replacement fighter and surviving fighters’ individual post-blast hit conditions. Fly both a platform-first and a fighter-first approach, with accessible damage and surviving wingmates.
+- [x] Restore the original depot scout and launch wings, seven-second replacements and the surviving fighters’ individual post-blast hit conditions. Both input-only approaches reached the next chapter from the same step 11 save. Fighter-first retained 63 hull with three kills. Platform-first lost five ships and resumed once from the recorder’s time limit.
+- [ ] Have a human pilot compare strike difficulty with both target choices.
 - [x] Give each Foundry platform four working turrets on upper and keel power trunks. Inspect the cockpit view in both renderers and verify all four scan and notebook mounts. The four-gun flight returned to Foundry with 24 hull after one loss.
+
+## Haven Seven, Hearth and the scene detail pass
+
+- [x] Place all thirteen Haven Seven station remnants on the post-story chart. Give the passenger rooms, freight lift, concourses, tanks, shutters and radiator distinct fitted geometry and a survey entry.
+- [x] Stage the complete 68.5-second Haven exterior from the opening reference. Populate three separate domes and their bridges and berths. Animate the departures, reveal, separate structural failures and rescue launch.
+- [x] Stage the Hearth broadcast, two attendants, stretcher, admissions exchange and departure before the arrivals bar. Rook’s belt secures Lonner’s splint. Kez has given up his seat and hurt his hand. The reporter cannot identify the ships. The girl crosses the marked lane hand in hand with her father.
+- [ ] Verify the entire 119-second Hearth film, compare normal-speed motion in both renderers, check a phone-class browser and record Jeremy’s performance decisions. Inspect close-up sleeves and shoulders, the patients’ feet, the thumb pad and the conditioning of stationary poses. Compare the port’s service spaces and the rescue boat at human scale with the supplied scene artwork.
+- [ ] Review each remaining setting against its own illustrated reference at the real gameplay camera positions. Compare room function, silhouettes, foreground fittings, middle-distance work areas, occupied backgrounds, materials, believable footing and object clearances. Review moving people and machinery at normal speed in both renderers. Keep human performances flagged for Jeremy.
 
 ## Slate receiving deck · visual rework still open
 

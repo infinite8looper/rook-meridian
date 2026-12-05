@@ -1,3 +1,4 @@
+import {havenFilm,hearthFilm,verifyRecordedLines} from './previews/haven.mjs';
 // Capture the deployed build with a separate browser profile; Node 22, Chrome.
 import {spawn,execFileSync} from 'node:child_process';
 import {createServer} from 'node:http';
@@ -124,7 +125,7 @@ function depotFilm(evaluate){
   })()`);
   approaching||=missile;if(camera)cameraFrames++;if(fire)burning++;if(split)wreck++;
  },finish(){
-  if(!approaching||cameraFrames<190||burning<165||wreck<12)throw Error('Depot footage missed the torpedo, camera, ten-second fuse or wreck');
+  if(!approaching||cameraFrames<190||burning<165||wreck<12)throw Error('Depot footage missed the torpedo, camera, ten-second fuse or wreck '+JSON.stringify({approaching,cameraFrames,burning,wreck}));
   return burning+' frames of burning hull and '+wreck+' wreck frames';
  }};
 }
@@ -161,7 +162,7 @@ async function capture(name,url,take){
    if(msg.error)job.reject(Error(msg.error.message));else job.resolve(msg.result);
   };
   const send=(method,params={})=>new Promise((resolve,reject)=>{
-   const id=++sequence,timer=setTimeout(()=>reject(Error('Timeout '+name+' '+method)),90000);
+   const id=++sequence,timer=setTimeout(()=>reject(Error('Timeout '+name+' '+method)),take?300000:90000);
    jobs.set(id,{resolve,reject,timer});ws.send(JSON.stringify({id,method,params}));
   });
   const evaluate=async expression=>{
@@ -185,13 +186,15 @@ async function capture(name,url,take){
   if(!ready)throw Error('Game failed to start');
   if(take){
    await evaluate(await readFile(new URL('./previews/frostline.js',import.meta.url),'utf8'));
-   if(take==='score'||take==='engines-and-effects'){
+   if(take==='havenSound'||take==='hearthSound'){
+    const data=await evaluate('openingSound('+String(take==='hearthSound')+')');await writeFile(path.join(drafts,name+'.wav'),Buffer.from(data,'base64'));
+   }else if(take==='score'||take==='engines-and-effects'){
     const data=await evaluate('documentationSound('+JSON.stringify(take)+')');
-    await writeFile(path.join(drafts,take+'.webm'),Buffer.from(data,'base64'));
+    await writeFile(path.join(drafts,take+'.wav'),Buffer.from(data,'base64'));
    }else if(take==='sound'){
     // The audio pass plays back at wall-clock speed, independent of GPU speed.
     await evaluate('frostlineFlight().then(f=>globalThis.frostlineAudioFlight=f)');
-    const data=await evaluate('frostlineSound('+movieFrames+')');await writeFile(path.join(drafts,'audio.webm'),Buffer.from(data,'base64'));
+    const data=await evaluate('frostlineSound('+movieFrames+')');await writeFile(path.join(drafts,'audio.wav'),Buffer.from(data,'base64'));
    }else{
     await evaluate('frostlineFlight().then(f=>globalThis.previewFlight=f)');
     const samples=new Set(),stills=new Set();
@@ -224,16 +227,20 @@ async function capture(name,url,take){
   if(scenes[name].motion){
    const {frames,hz}=scenes[name].motion,dir=path.join(drafts,name);
    await mkdir(dir);
-   const film=scenes[name].depot?depotFilm(evaluate):scenes[name].foundryCasualty?foundryFilm(evaluate):scenes[name].kind==='custody'?valveFilm(evaluate,scenes[name].shot==='trolley'):await projectorFilm(evaluate);
+   const haven=scenes[name].havenOpening!=null,hearth=scenes[name].hearthArrival!=null,opening=haven||hearth;
+   const film=hearth?await hearthFilm(evaluate):haven?await havenFilm(evaluate):scenes[name].depot?depotFilm(evaluate):scenes[name].foundryCasualty?foundryFilm(evaluate):scenes[name].kind==='custody'?valveFilm(evaluate,scenes[name].shot==='trolley'):await projectorFilm(evaluate);
    for(let i=0;i<frames;i++){
-    await evaluate('gameLoop(lastRender+1000/'+hz+')');
+    if(!opening||i)await evaluate('gameLoop(lastRender+1000/'+hz+')');
     await film.frame(i);
     const {data}=await send('Page.captureScreenshot',{format:'jpeg',quality:93});
     await writeFile(path.join(dir,String(i).padStart(3,'0')+'.jpg'),Buffer.from(data,'base64'));
    }
    const result=await film.finish();
    if(errors.length)throw Error(errors.join('\n'));
-   execFileSync('ffmpeg',['-nostdin','-loglevel','error','-framerate',String(hz),'-i','%03d.jpg','-c:v','libx264','-crf','18','-pix_fmt','yuv420p','-movflags','+faststart','-an',path.join(drafts,previewFilename(name))],{cwd:dir});
+   if(opening)await capture(name,url,hearth?'hearthSound':'havenSound');
+   const audio=opening?['-i',path.join(drafts,name+'.wav'),'-map','0:v','-map','1:a','-c:a','aac','-b:a','160k','-af','apad','-t',String(frames/hz)]:['-an'];
+   execFileSync('ffmpeg',['-nostdin','-loglevel','error','-framerate',String(hz),'-i','%03d.jpg',...audio,'-c:v','libx264','-crf','18','-pix_fmt','yuv420p','-movflags','+faststart',path.join(drafts,previewFilename(name))],{cwd:dir});
+   if(opening)verifyRecordedLines(path.join(drafts,previewFilename(name)),root,film.radio);
    console.log('Recorded '+name+' across '+frames+' live frames ('+result+')');return;
   }
   const selector=scenes[name].clip;
@@ -257,14 +264,14 @@ try{
  if(values.audio){
   for(const name of ['score','engines-and-effects']){
    await capture(name,url,name);
-   execFileSync('ffmpeg',['-loglevel','error','-y','-i',name+'.webm','-c:a','libmp3lame','-q:a','2',name+'.mp3'],{cwd:drafts,stdio:'inherit'});
+   execFileSync('ffmpeg',['-loglevel','error','-y','-i',name+'.wav','-c:a','libmp3lame','-q:a','2',name+'.mp3'],{cwd:drafts,stdio:'inherit'});
    await mkdir(values.output,{recursive:true});await rename(path.join(drafts,name+'.mp3'),path.join(values.output,name+'.mp3'));
    console.log('Recorded '+name+' from game audio');
   }
  }
  if(values.video){
   await capture('frostline-crossing',url,'frames');await capture('frostline-crossing',url,'sound');
-  execFileSync('ffmpeg',['-loglevel','error','-y','-framerate','30','-i','%03d.jpg','-i','audio.webm','-map','0:v','-map','1:a','-c:v','libx264','-preset','medium','-crf','19','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-af','apad','-t',String(movieSeconds),'-movflags','+faststart','frostline-crossing.mp4'],{cwd:drafts,stdio:'inherit'});
+  execFileSync('ffmpeg',['-loglevel','error','-y','-framerate','30','-i','%03d.jpg','-i','audio.wav','-map','0:v','-map','1:a','-c:v','libx264','-preset','medium','-crf','19','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-af','apad','-t',String(movieSeconds),'-movflags','+faststart','frostline-crossing.mp4'],{cwd:drafts,stdio:'inherit'});
   if(values.stills){
    await mkdir(values.stills,{recursive:true});
    for(const name of filmStills)await rename(path.join(drafts,name+'.webp'),path.join(values.stills,name+'.webp'));

@@ -12,6 +12,13 @@ const V = {
  }
 };
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+// Row 33 of the fitted head crosses the seam between the lips, in head coordinates.
+const crewLipY=1.335+.346*33/90-1.392;
+function crewJawWeight(x,y,z,edge){
+ if(y>crewLipY+.001||Math.abs(y-crewLipY)<.001&&edge!==-3)return 0;
+ return smoothStep(clamp((z-.053)/.042,0,1))*(1-smoothStep(clamp((Math.abs(x)-.018)/.032,0,1)))*
+   smoothStep(clamp((y+.012)/.062,0,1));
+}
 const rgb=h=>{const n=parseInt(String(h).replace('#',''),16);return [n>>16&255,n>>8&255,n&255].map(x=>x/255)};
 // A material map can cover selected faces of a mesh alongside its normal paint and metal.
 function mapSurfaceTriangles(mesh,start,end,map){
@@ -167,7 +174,7 @@ class SpaceRenderer{
   }`;
   this.geo=program(commonGL+`
   attribute vec3 aP,aN,aC; attribute float aE; attribute vec2 aUV; varying vec2 surfaceUV; uniform mat3 orient; uniform vec3 pos,scale; varying vec3 normal,col,loc,fromEye,localN; varying float em;
-  uniform vec4 fault,grain,collarRotation;uniform float rockVein;
+  uniform vec4 fault,grain,collarRotation;uniform float rockVein,jawOpen;
   void main(){
    vec3 point=aP,n=aN;col=aC;surfaceUV=aUV;
    if(collarRotation.w>0.&&aP.y<${jawHeight}){
@@ -189,6 +196,10 @@ class SpaceRenderer{
     point+=2.*cross(q.xyz,cross(q.xyz,point)+q.w*point);
     n+=2.*cross(q.xyz,cross(q.xyz,n)+q.w*n);
    }
+   if(jawOpen>0.&&aP.y<${crewLipY+.001}&&(abs(aP.y-${crewLipY})>.001||aE== -3.)){
+    float weight=smoothstep(.053,.095,aP.z)*(1.-smoothstep(.018,.050,abs(aP.x)))*smoothstep(-.012,.05,aP.y);
+    point.yz-=vec2(.012,.003)*jawOpen*weight;
+   }
    if(fault.w>0.){
     float d=dot(point,fault.xyz)-fault.w;
     point=(point-.73*max(0.,d)*fault.xyz)*grain.xyz;
@@ -200,7 +211,7 @@ class SpaceRenderer{
    vec3 w=pos+orient*(point*scale);localN=n;normal=normalize(orient*(n/scale));em=aE;loc=point;fromEye=eye-w;gl_Position=project(w);
   }`,
   (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec2 surfaceUV;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief,surfaceAtlas;uniform float atlasReady;uniform float hasTex,hasRelief,fogDensity;uniform vec4 deckLightUV;uniform vec4 revealPlane;uniform vec3 fogColor,sceneLight;uniform float roomLight;uniform mat3 orient;
-  uniform vec3 eye;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
+  uniform vec3 eye;uniform vec2 pupilShift;uniform vec4 workLamps[2];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
   ${cloudLight}
   vec4 sphereSample(sampler2D source,vec2 uv){${planetSampling}}
   vec3 orbitalTile(sampler2D map,vec3 p,vec3 w){
@@ -285,7 +296,7 @@ class SpaceRenderer{
    }
    else if(mode==12){
     // Large bedding planes cross several metres. Fine fractures keep their own scale.
-    vec3 p=loc+vec3(.14*sin(loc.z*.32),.11*sin(loc.x*.72+loc.z*.51),0.);
+    vec3 p=loc*materialScale+vec3(.14*sin(loc.z*.32),.11*sin(loc.x*.72+loc.z*.51),0.);
     vec3 grain=detail(p*1.34,nn),bedding=detail(p*.32+vec3(.37,.09,.62),nn);
     vec3 stone=mix(grain,bedding,.41);
     float sky=.52+.22*nn.y+.40*max(dot(nn,normalize(vec3(-.79,.38,-.48))),0.);
@@ -306,9 +317,24 @@ class SpaceRenderer{
      fabric=.66+1.02*yarn;
     }
     float bounce=.5+.5*nn.y;
-    vec3 garment=(mode==24&&surfaceUV.x>=0.&&hasTex>0.)?texture2D(tex,surfaceUV).rgb:col;
+    vec2 atlas=surfaceUV;
+    if((pupilShift.x!=0.||pupilShift.y!=0.)&&atlas.y<.24&&atlas.y>.19){
+     vec2 patch=vec2(fract(atlas.x*2.),atlas.y*2.*.346/.279);
+     float side=patch.x<.5?-1.:1.,x=(patch.x-(side<0.?.432:.561))/.034;
+     float y=(patch.y-(atlas.x<.5?.521:.512)+side*.004*x)/.022;
+     float mask=1.-smoothstep(.35,1.,x*x+y*y);
+     atlas-=pupilShift*vec2(.5,.5*.279/.346)*mask;
+    }
+    vec3 garment=(mode==24&&surfaceUV.x>=0.&&hasTex>0.)?texture2D(tex,atlas).rgb:col;
     result=garment*fabric*(vec3(.30,.36,.41)+vec3(.12,.14,.16)*bounce+vec3(.80,.69,.55)*key+.24*fill);
     result+=vec3(.12,.15,.17)*rim*(.48+.52*bounce);
+    if(workLamps[0].w>0.){
+     for(int i=0;i<2;i++){
+      vec3 delta=workLamps[i].xyz+fromEye;
+      float lambert=max(dot(nn,normalize(delta)),0.);
+      result+=garment*vec3(.86,.72,.57)*(.23+.78*lambert)*workLamps[i].w/(1.+.11*dot(delta,delta));
+     }
+    }
    }
    else if(mode==5){
     vec3 grain=detail(loc*.13,normalize(localN));
@@ -325,12 +351,18 @@ class SpaceRenderer{
      }
     }
    }
+   else if(mode==25){
+    float facing=dot(nn,view);if(facing<=0.)discard;
+    vec3 reflection=reflect(-view,nn);
+    vec2 skyUV=vec2(atan(reflection.x,reflection.z)/6.283185+.5,.5-asin(clamp(reflection.y,-1.,1.))/3.14159);
+    result=col*.57+.71*texture2D(envTex,skyUV).rgb;
+   }
    else if(mode==15){
     float radius=length(loc.xz);
     float lines=.80+.13*sin(radius*520.)+.07*sin(radius*1220.);
     result=col*lines;
    }
-   else {float rock=mode==3||mode==10||mode==14||mode==16||mode==19?1.:0.;float density=mode==23?.066:mode==21?.023:mode==20?.005:mode==18?3.15:mode==19?.17:mode==16?.024:mode==10?.74:(mode==9||mode==17)?.043:mode==8?.0009:mode==6?.009:mode==7?.73:mix(.92,1.65,rock);vec3 mat=detail(loc*density,normalize(localN));
+   else {float rock=mode==3||mode==10||mode==14||mode==16||mode==19?1.:0.;float density=mode==23?.066:mode==21?.023:mode==20?.005:mode==18?3.15:mode==19?.17:mode==16?.024:mode==10?.74:(mode==9||mode==17)?.043:mode==8?.0009:mode==6?.009:mode==7?.73:mix(.92,1.65,rock);density*=materialScale;vec3 mat=detail(loc*density,normalize(localN));
     if(mode==16){
      vec3 vein=detail(loc*.093+vec3(.35,.43,.27),normalize(localN));
      mat=mix(mat,vein,.37);
@@ -424,13 +456,22 @@ class SpaceRenderer{
      float lamp=max(0.,dot(n2,normalize(toCell)))/(1.+dot(toCell,toCell)*.00018);
      linear+=albedo*vec3(.38,.65,.9)*lamp*.68;
     }
+    if(workLamps[0].w>0.){
+     for(int i=0;i<2;i++){
+      vec3 delta=workLamps[i].xyz+fromEye,ray=normalize(delta);
+      float diffuse=max(dot(n2,ray),0.),glint=pow(max(dot(n2,normalize(ray+view)),0.),mix(90.,12.,rough));
+      linear+=vec3(1.,.79,.52)*(albedo*diffuse+(.045+.14*(1.-rough))*glint*diffuse)*3.2*workLamps[i].w/(1.+.030*dot(delta,delta));
+     }
+    }
     vec3 mapped=clamp((linear*(2.51*linear+.03))/(linear*(2.43*linear+.59)+.14),0.,1.);result=pow(mapped,vec3(1./2.2));
 
    }
    float revealDistance=dot(loc,revealPlane.xyz)-revealPlane.w;
    if(revealDistance<0.)discard;
    result+=vec3(.30,.67,.94)*(1.-smoothstep(0.,.15,revealDistance));
-   if(fogDensity>0.)result=mix(cloudLight(envTex,-view,eye,fogColor),result,exp(-fogDensity*.65*cloudPath(-view,length(fromEye))));gl_FragColor=vec4(result,mode==15?.12+.42*col.r:1.);}`);
+   if(fogDensity>0.)result=mix(cloudLight(envTex,-view,eye,fogColor),result,exp(-fogDensity*.65*cloudPath(-view,length(fromEye))));
+   float alpha=mode==25?.16+.57*pow(1.-clamp(dot(nn,view),0.,1.),3.):mode==15?.12+.42*col.r:1.;
+   gl_FragColor=vec4(result,alpha);}`);
   this.sky=program(`attribute vec2 uv;varying vec2 xy;void main(){xy=uv;gl_Position=vec4(uv,1.,1.);}`,
   commonGL+`varying vec2 xy;uniform sampler2D tex,throughSky,districtMap;uniform vec4 plateRect;uniform float skyExposure,portalRadius,portalZ,districtMix,cityHere,cityThrough,atmospheric,stellarRadius,giantPhase;uniform vec3 stellarAxis,stellarColor,spaceDust;uniform vec3 tint,fogColor;uniform float hasTex,fogDensity;
   ${cloudLight}
@@ -690,7 +731,12 @@ class SpaceRenderer{
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,other||this.white);gl.uniform1i(this.loc(this.sky,'throughSky'),1);
   gl.uniform1f(this.loc(this.sky,'portalRadius'),other?portal.radius:0);gl.uniform1f(this.loc(this.sky,'portalZ'),portal?.z||0);
   gl.uniform3fv(this.loc(this.sky,'spaceDust'),this.spaceDust?rgb(this.spaceDust):[0,0,0]);
-  gl.activeTexture(gl.TEXTURE0);gl.bindBuffer(gl.ARRAY_BUFFER,this.quad);this.attr(this.sky,'uv',2,0,0);gl.bindTexture(gl.TEXTURE_2D,tex||this.white);gl.uniform1f(this.loc(this.sky,'hasTex'),tex?1:0);gl.uniform3fv(this.loc(this.sky,'tint'),rgb(tint));if(!clearPlate)gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);this.use(this.geo);gl.uniform1i(this.loc(this.geo,'interstellarMap'),4);gl.uniform1f(this.loc(this.geo,'interstellarMix'),filamentMix);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex||this.white);if(this.roomPlate){const plateTexture=this.tex(this.roomPlate);gl.bindTexture(gl.TEXTURE_2D,plateTexture||this.white)}gl.uniform1f(this.loc(this.geo,'roomLight'),this.roomLight||0);gl.uniform1i(this.loc(this.geo,'envTex'),1);gl.activeTexture(gl.TEXTURE0)
+  gl.activeTexture(gl.TEXTURE0);gl.bindBuffer(gl.ARRAY_BUFFER,this.quad);this.attr(this.sky,'uv',2,0,0);gl.bindTexture(gl.TEXTURE_2D,tex||this.white);gl.uniform1f(this.loc(this.sky,'hasTex'),tex?1:0);gl.uniform3fv(this.loc(this.sky,'tint'),rgb(tint));if(!clearPlate)gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);this.use(this.geo);gl.uniform1i(this.loc(this.geo,'interstellarMap'),4);gl.uniform1f(this.loc(this.geo,'interstellarMix'),filamentMix);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex||this.white);if(this.roomPlate){const plateTexture=this.tex(this.roomPlate);gl.bindTexture(gl.TEXTURE_2D,plateTexture||this.white)}gl.uniform1f(this.loc(this.geo,'roomLight'),this.roomLight||0);
+  if(camera.workLamps||this.hadWorkLamps){
+   const lamps=camera.workLamps?.flatMap(point=>[point[0]-camera.eye[0],point[1]-camera.eye[1],point[2]-camera.eye[2],point[3]??1])||[0,0,0,0,0,0,0,0];
+   gl.uniform4fv(this.loc(this.geo,'workLamps[0]'),lamps);this.hadWorkLamps=!!camera.workLamps;
+  }
+  gl.uniform1i(this.loc(this.geo,'envTex'),1);gl.activeTexture(gl.TEXTURE0)
  }
  project(p){const d=V.sub(p,this.cam.eye),[r,u,f]=this.cam.basis,z=V.dot(d,f);return {x:.5+.5*V.dot(d,r)/(this.lens[0]*Math.max(z,.01)),y:.5-.5*V.dot(d,u)/(this.lens[1]*Math.max(z,.01)),z}}
  clipFace(vertices,depths,cut){
@@ -703,9 +749,9 @@ class SpaceRenderer{
   return result;
  }
  mesh(key,build,pos,scale=1,basis=null,mode=0,color='#ffffff',texture=null,deckLight=null,revealZ=null,paintCenter=null,geology=null){
-  const neck=typeof mode==='object'?mode.neck:null;
-  if(neck)mode=mode.mode;
-  if(mode===15&&this.gl&&this.ringMeshes){
+  const material=typeof mode==='object'?mode:null,neck=material?.neck,eyes=material?.eyes,jaw=material?.jaw||0;
+  if(material)mode=material.mode;
+  if((mode===15||mode===25)&&this.gl&&this.ringMeshes){
    this.ringMeshes.push([key,build,pos,scale,basis,mode]);return;
   }
   if(!Array.isArray(scale))scale=[scale,scale,scale];basis=basis||V.basis();const proj=this.project(pos);
@@ -740,11 +786,15 @@ class SpaceRenderer{
    revealAxis=basis.map((axis,i)=>V.dot(axis,plane.axis)*scale[i]/plane.scale);
    revealZ=V.dot(V.sub(plane.origin,pos),plane.axis)/plane.scale;
   }
-  if(!gl){this.faces.push({obj,owner:this.canvasBody,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,deckLight,revealZ,revealAxis,neck});return}
+  if(!gl){this.faces.push({obj,owner:this.canvasBody,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,deckLight,revealZ,revealAxis,neck,eyes,jaw});return}
   const p=this.geo;
   if(neck||this.flexedNeck){
    gl.uniform4fv(this.loc(p,'collarRotation'),neck||[0,0,0,0]);this.flexedNeck=!!neck;
   }
+  if(eyes||this.movingEyes){gl.uniform2fv(this.loc(p,'pupilShift'),eyes||[0,0]);this.movingEyes=!!eyes}
+  if(jaw||this.movingJaw){gl.uniform1f(this.loc(p,'jawOpen'),jaw);this.movingJaw=jaw}
+  const materialScale=obj.m.materialScale||1;
+  if(this.materialScale!==materialScale){gl.uniform1f(this.loc(p,'materialScale'),materialScale);this.materialScale=materialScale}
   if(geology){
    gl.uniform4f(this.loc(p,'fault'),...geology.plane,geology.depth);
    gl.uniform4f(this.loc(p,'grain'),...geology.axes,geology.phase);
@@ -770,9 +820,12 @@ class SpaceRenderer{
     this.deckLightTexture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.deckLightTexture);
     for(const axis of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,axis,gl.CLAMP_TO_EDGE);
     for(const filter of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,filter,gl.LINEAR);
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE_ALPHA,w,h,0,gl.LUMINANCE_ALPHA,gl.UNSIGNED_BYTE,null);
    }
    rel=this.deckLightTexture;
+   if(this.deckLightMap!==deckLight){
+    gl.bindTexture(gl.TEXTURE_2D,rel);gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE_ALPHA,w,h,0,gl.LUMINANCE_ALPHA,gl.UNSIGNED_BYTE,null);
+    this.deckLightMap=deckLight;this.deckLightRevision=null;this.deckLightChannels=new Uint8Array(w*h*2);
+   }
    if(this.deckLightRevision!==revision){
     gl.bindTexture(gl.TEXTURE_2D,rel);
     const packed=this.deckLightChannels??=new Uint8Array(w*h*2);
@@ -831,9 +884,8 @@ class SpaceRenderer{
   gl.disable(gl.DEPTH_TEST);gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
   gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.BLEND);gl.depthMask(true);gl.enable(gl.DEPTH_TEST);return true;
  }
- beginJumpForeground(){
-  // Flush the local system before compositing jump space. Render the pilot's
-  // hull, fittings and exhaust over it using the same depth-tested camera.
+ beginForeground(){
+  // Keep the camera and the background already painted on its canvas.
   this.particles=[];this.rays=[];this.jets=[];this.fields=[];this.cards=[];
   if(this.gl)this.use(this.geo);else this.faces=[];
  }
@@ -869,7 +921,7 @@ class SpaceRenderer{
   material={image,samples:g.getImageData(0,0,64,64).data,pattern:this.ctx.createPattern(image,'no-repeat')};
   this.mappedMaterials.set(image,material);return material;
  }
- paintCanvasMaterial(ctx,material,xy,uv,at,brightness){
+ paintCanvasMaterial(ctx,material,xy,uv,at,brightness,haze){
   const {image,pattern}=material;
   const u0=uv[at]*image.width,v0=uv[at+1]*image.height;
   const u1=uv[at+2]*image.width-u0,v1=uv[at+3]*image.height-v0;
@@ -880,6 +932,7 @@ class SpaceRenderer{
   pattern.setTransform({a,b,c,d,e:xy[0]-a*u0-c*v0,f:xy[1]-b*u0-d*v0});
   ctx.fillStyle=pattern;ctx.fill();
   if(brightness<.98){ctx.fillStyle='rgba(0,0,0,'+(1-brightness)+')';ctx.fill()}
+  if(haze){ctx.fillStyle=haze;ctx.fill()}
  }
  drawCanvasMesh(o,body=null){
   const {obj,pos,scale,basis}=o,m=obj.m,ctx=this.ctx,w=this.canvas.width,h=this.canvas.height,near=.21;
@@ -900,6 +953,7 @@ class SpaceRenderer{
    if(disc>0){const half=Math.sqrt(disc);fogDistance-=Math.max(0,Math.min(fogDistance,along+half)-Math.max(0,along-half))}
   }
   const visibility=fog?Math.exp(-this.fog.density*.65*fogDistance):1;
+  const haze=fog&&visibility<.995?'rgba('+fog.map(v=>Math.round(v*255)).join(',')+','+(1-visibility)+')':null;
   // A distant hull can project thousands of triangles onto a handful of
   // pixels. Rasterize the same faces into a small tile and reuse it while
   // the camera-space hull, its lighting and its fog stay subpixel-stable.
@@ -986,17 +1040,17 @@ class SpaceRenderer{
    if(fog){red=fog[0]+(red-fog[0])*visibility;green=fog[1]+(green-fog[1])*visibility;blue=fog[2]+(blue-fog[2])*visibility}
    red=Math.round(red*255);green=Math.round(green*255);blue=Math.round(blue*255);
    first[total]=at;size[total]=points;depths[total]=depth;shade[total]=brightness;part[total]=slot;
-   textureAt[total]=mapped&&!fog&&points===3&&clear&&(maxX-minX)*(maxY-minY)>45?uvAt:-1;
+   textureAt[total]=mapped&&visibility>.04&&points===3&&clear&&(maxX-minX)*(maxY-minY)>45?uvAt:-1;
    // A packed colour is only usable for whole channel values; anything else keeps the text form.
    if(ring||!(red>=0&&red<=255&&green>=0&&green<=255&&blue>=0&&blue<=255)){ink[total]=-1;styles[total]=ring?'rgba('+red+','+green+','+blue+','+(.12+.42*c[i])+')':'rgb('+red+','+green+','+blue+')'}
    else ink[total]=red<<16|green<<8|blue;
    if(!(depth>0))positive=false;
    at+=2*points;total++;
   }
-  if(joined){body.total=total;body.at=at;body.positive=positive;body.parts.push({material,uv:m.uv});return false}
+  if(joined){body.total=total;body.at=at;body.positive=positive;body.parts.push({material,uv:m.uv,haze});return false}
   const paint=tile?tile.getContext('2d',{willReadFrequently:true}):ctx;
   if(tile)paint.translate(-left,-top);
-  this.paintCanvasFaces(paint,total,sortCanvasFaces(total,positive),[{material,uv:m.uv}],null);
+  this.paintCanvasFaces(paint,total,sortCanvasFaces(total,positive),[{material,uv:m.uv,haze}],null);
   if(tile){
    picture.image=tile.transferToImageBitmap?.()||tile;
    // Two fittings of one body can share a mesh and so a picture slot: a
@@ -1016,7 +1070,7 @@ class SpaceRenderer{
    if(colour<0){paint.fillStyle=styles[t];inked=-1}
    else if(colour!==inked){paint.fillStyle=canvasInk(colour);inked=colour}
    paint.beginPath();paint.moveTo(xy[from],xy[from+1]);for(let j=from+2;j<to;j+=2)paint.lineTo(xy[j],xy[j+1]);paint.closePath();paint.fill();
-   if(textureAt[t]>=0){const mesh=parts[part[t]];this.paintCanvasMaterial(paint,mesh.material,[xy[from],xy[from+1],xy[from+2],xy[from+3],xy[from+4],xy[from+5]],mesh.uv,textureAt[t],shade[t]);inked=-1}
+   if(textureAt[t]>=0){const mesh=parts[part[t]];this.paintCanvasMaterial(paint,mesh.material,[xy[from],xy[from+1],xy[from+2],xy[from+3],xy[from+4],xy[from+5]],mesh.uv,textureAt[t],shade[t],mesh.haze);inked=-1}
   }
  }
  // The hull, fittings and turrets of one body overlap in depth, so no order of
@@ -1057,6 +1111,34 @@ class SpaceRenderer{
    for(const o of close){if(o===lead)o.body=close;else o.joined=true}
   }
  }
+ drawCanvasCard(o,deck=null){
+  if(o.proj.z<=.15||o.intensity<=0)return;
+  const g=this.ctx,w=this.canvas.width,h=this.canvas.height,cx=o.proj.x*w,cy=o.proj.y*h;
+  const dw=o.width*h/(2*this.lens[1]*o.proj.z),dh=dw*o.img.height/o.img.width;
+  const cs=Math.abs(Math.cos(o.angle)),sn=Math.abs(Math.sin(o.angle)),rx=(dw*cs+dh*sn)*.5,ry=(dh*cs+dw*sn)*.5;
+  if(dw<.5||cx+rx<=0||cx-rx>=w||cy+ry<=0||cy-ry>=h)return;
+  g.save();
+  if(deck){
+   const sx=w/deck.width,sy=h/deck.height,front=1/o.proj.z;
+   const left=Math.max(0,Math.floor((cx-rx)/sx)),right=Math.min(deck.width,Math.ceil((cx+rx)/sx));
+   const top=Math.max(0,Math.floor((cy-ry)/sy)),bottom=Math.min(deck.height,Math.ceil((cy+ry)/sy));
+   // Keep smoke visible through a torn truss and behind a nearer pressure
+   // wall even when both overlap the same card. Clip its actual pixel rows.
+   g.beginPath();
+   for(let y=top;y<bottom;y++){
+    let start=left;
+    for(let x=left;x<=right;x++){
+     if(x<right&&deck.depth[y*deck.width+x]<=front)continue;
+     if(x>start)g.rect(start*sx,y*sy,(x-start)*sx,sy);
+     start=x+1;
+    }
+   }
+   g.clip();
+  }
+  g.translate(cx,cy);g.rotate(-o.angle);g.scale(o.flip,1);
+  if(o.additive)g.globalCompositeOperation='screen';
+  g.globalAlpha=clamp(o.intensity,0,1);g.drawImage(o.img,-dw/2,-dh/2,dw,dh);g.restore();
+ }
  drawCanvasGlows(opaqueDepth=null){
   if(!this.particles.length)return;
   const w=this.canvas.width,h=this.canvas.height;
@@ -1078,10 +1160,12 @@ class SpaceRenderer{
   const ratio=Math.min(1,960/this.canvas.width,720/this.canvas.height);
   const w=Math.max(1,Math.round(this.canvas.width*ratio)),h=Math.max(1,Math.round(this.canvas.height*ratio));
   if(!this.deckRaster||this.deckRaster.width!==w||this.deckRaster.height!==h)this.deckRaster=new DeckRaster(w,h);
-  this.deckRaster.draw(this);this.drawCanvasGlows(this.deckRaster);this.drawBeams();return;
+  this.deckRaster.draw(this);
+  for(let i=this.faces.length-1;i>=0;i--)if(this.faces[i].card)this.drawCanvasCard(this.faces[i],this.deckRaster);
+  this.drawCanvasGlows(this.deckRaster);this.drawBeams();return;
  }
- if(!gl){const ctx=this.ctx,w=this.canvas.width,h=this.canvas.height;this.faces.sort((a,b)=>b.proj.z-a.proj.z);this.groupCanvasBodies();for(let o of this.faces){if(o.jet){drawCanvasDriveJet(this,o.jet);continue}if(o.field){drawCanvasField(this,o.field);continue}if(o.proj.z<.2&&o.card)continue;const x=o.proj.x*w,y=o.proj.y*h,f=h/(2*this.lens[1]*o.proj.z);
-  if(o.card){const dw=o.width*f,dh=dw*o.img.height/o.img.width;if(dw<.5||x+dw<0||x-dw>w||y+dh<0||y-dh>h)continue;ctx.save();ctx.translate(x,y);ctx.rotate(-o.angle);if(o.additive)ctx.globalCompositeOperation='screen';ctx.globalAlpha=clamp(o.intensity,0,1);ctx.scale(o.flip,1);ctx.drawImage(o.img,-dw/2,-dh/2,dw,dh);ctx.restore();continue}
+ if(!gl){this.faces.sort((a,b)=>b.proj.z-a.proj.z);this.groupCanvasBodies();for(let o of this.faces){if(o.jet){drawCanvasDriveJet(this,o.jet);continue}if(o.field){drawCanvasField(this,o.field);continue}if(o.proj.z<.2&&o.card)continue;
+  if(o.card){this.drawCanvasCard(o);continue}
   if(o.mode===1){drawCanvasGlobe(this,o);continue}
   if(o.joined)continue;
   if(o.body)this.drawCanvasBody(o.body);else this.drawCanvasMesh(o)}
@@ -1090,6 +1174,7 @@ class SpaceRenderer{
   if(this.ringMeshes?.length){
    const rings=this.ringMeshes;this.ringMeshes=null;this.use(this.geo);
    gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
+   if(rings.length>1)rings.sort((a,b)=>this.project(b[2]).z-this.project(a[2]).z);
    for(const args of rings)this.mesh(...args);
    gl.depthMask(true);gl.disable(gl.BLEND);
   }

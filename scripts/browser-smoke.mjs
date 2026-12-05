@@ -178,7 +178,11 @@ try{
    assert.equal(cold.drawn,true,'Waiting for tunnel material changed renderers');assert.equal(cold.error,0);
  }
  const surfaceCheck=await evaluate(`(async()=>{
-  const materials=Object.entries(orbitalMaterials),paths=new Set(materials.flatMap(([map,[detail]])=>[map,detail,map.replace('planet-','disc-')]));
+  const maps=['terran','ice','desert','volcanic','gas'].map(kind=>'art/planet-'+kind+'.webp');
+  const local=world.find(e=>e.kind==='planet');
+  if(!local)throw Error('No local procedural planet to inspect');
+  const localMap=planetSurfacePath(local,p.system),materials=[...maps,localMap].map(map=>[map,orbitalMaterials[map]]);
+  const paths=new Set(materials.flatMap(([map,[detail,,weather]])=>[map,detail,...(weather?[weather]:[]),...(maps.includes(map)?[map.replace('planet-','disc-')]:[])]));
   for(const path of paths)Art.cache(path);
   await Promise.all([...paths].map(path=>Art.images.get(path).decode()));
   const original=Art.opacity,scale=1150,center=[0,0,0],eye=V.mul(V.unit([-.53,.41,-.74]),scale+75);
@@ -207,7 +211,7 @@ try{
    return results;
   }finally{Art.opacity=original;}
  })()`);
- assert.equal(surfaceCheck.length,5);assert.ok(surfaceCheck.every(([base,detail])=>Number.isFinite(base)&&detail>.1));
+ assert.equal(surfaceCheck.length,6);assert.ok(surfaceCheck.every(([base,detail])=>Number.isFinite(base)&&detail>.1));
  assert.ok(surfaceCheck.filter(([base,detail])=>detail>base*1.25).length>=3,'Low orbit lost relief: '+JSON.stringify(surfaceCheck));
  const handover=await evaluate(`(async()=>{
    const read=readStore,write=save;
@@ -216,6 +220,11 @@ try{
      save=()=>{};
      const click=action=>ui.querySelector('[data-action="'+action+'"]').click();
      showHome();click('campaigns');click('slot:classic');
+     if(!cinema?.chapter.haven)throw Error('Missing opening flight');click('skip');
+     if(!cinema?.chapter.hearthArrival||p.port!=='Manhattan')throw Error('Missing medical arrival');
+     updateHearthArrival(3.1,false);click('next');
+     if(cinema.frames[cinema.index].speaker!=='Meridian Wire'||cinema.index!==2)throw Error('Arrival dialogue did not advance');
+     click('skip');
      const audio=await fetch(VoiceBank.clips[VoiceBank.key(hearthMeetings.bar[0][1],'Bartender')]);
      const pcm=await new OfflineAudioContext(1,1,24000).decodeAudioData(await audio.arrayBuffer());
      click('hearth:skip');click('hearth:lonner');click('dock:outfit');
@@ -265,7 +274,8 @@ try{
  await tapConsole('flighthold:mount/0');
  assert.ok(await evaluate(`for(let i=0;i<30;i++){simTime+=1/60;updateFlight(1/60)};flight.mountFired?.['0']!=null`));
  await tapConsole('console:Ship');await tapConsole('flightcmd:F5');
- assert.ok(await evaluate("overlayFlight();flight.view==='chase'&&!!ui.querySelector(':scope>.flight-console')"));
+ assert.ok(await evaluate("overlayFlight();flight.view==='chase'&&ui.querySelector('.external-instruments>.flight-console')?.getBoundingClientRect().height>0"));
+ await tapConsole('console:Nav');assert.equal(await evaluate('flight.consolePage'),'Nav');
  // Portrait crops the port instrument, so the sailing clock belongs on center glass.
  await evaluate(`p.mission={source:'job',step:2,n:0,system:p.system,def:{title:'Priority courier',reward:2750,steps:courierSteps(1,p.system,'Newark Station',p.system,'Newark Station','portrait')}};
   Object.assign(courierState(),{remaining:45,aboard:true});flight.view='cockpit';flight.consolePage=null;flight.consoleLean=0;radio=null;showHUD();overlayFlight();updateHUD();`);

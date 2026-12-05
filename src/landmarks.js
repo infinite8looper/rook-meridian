@@ -742,6 +742,567 @@
     for(let i=0;i<segments;i++)tri(m,lower[i],lower[(i+1)%segments],top,shade('#958c7c',.92+.12*rand()),0,[0,0,0]);
     return m;
   }
+  function havenPlate(m,face,offset,colour){
+    const other=face.map(pt=>add(pt,offset));
+    join(m,face,other,colour);
+    // A torn plate can fold along the diagonal. Its opposite skin still
+    // lies directly behind each triangle even when the panel centre does not.
+    for(let i=1;i<face.length-1;i++){
+      const inside=add(face[0],scale(offset,.5));
+      tri(m,face[0],face[i],face[i+1],colour,0,inside);
+      tri(m,other[0],other[i],other[i+1],colour,0,inside);
+    }
+  }
+  function havenPanelBox(m,pos,size,col,angle,tile){
+    const first=m.p.length,cs=Math.cos(angle),sn=Math.sin(angle);
+    box(m,pos,size,col,0,angle);
+    mapSurfaceTriangles(m,first,m.p.length,(x,y,z,c)=>{
+      const depth=(c[0]-pos[0])*sn+(c[2]-pos[2])*cs;
+      if(Math.abs(depth)<size[2]*.49)return null;
+      const u=((x-pos[0])*cs-(z-pos[2])*sn)/size[0]+.5,v=.5-(y-pos[1])/size[1];
+      return [(tile%2)*.25+.005+.24*u,Math.floor(tile/2)*.5+.01+.48*v];
+    });
+  }
+  function havenHub(){
+    const m=mesh(),hull='#898579',edge='#afa793',iron='#494f4e',glass='#415762',amber='#edbc78';
+    m.surfaceAtlas='art/deck-bay-materials.webp';m.materialScale=.56;
+    // Two service hulls carry a line of pressure locks. Each collar has an
+    // open centre, an inset door and three separate dog clamps.
+    for(const side of [-1,1]){
+      const z=side*34;
+      tube(m,[-158,8,z],[155,8,z],32,30,hull,12,0,Math.PI/12);
+      for(let i=0;i<6;i++){
+        const x=-136+i*51;
+        havenPanelBox(m,[x,30,z],[41,13,43],i%2?hull:edge,0,i%2?1:3);
+        box(m,[x,39,z+side*5],[31,5,21],iron);
+        tube(m,[x,9,z+side*19],[x,9,z+side*37],21.7,21.7,iron,12);
+        tube(m,[x,9,z+side*37],[x,9,z+side*38],16,16,'#525957',16);
+        for(const hand of [-1,1]){
+          havenPanelBox(m,[x+hand*5.56,9,z+side*38.5],[10.84,20,.96],iron,0,3);
+          for(const h of [-5,0,5])box(m,[x+hand*9,9+h,z+side*39.02],[2.8,.57,.25],'#967952');
+          tube(m,[x+hand*11,13,z+side*38.2],[x+hand*17.4,20,z+side*39.1],.89,.7,edge,10);
+        }
+        const face=(a,depth,r)=>[x+r*Math.cos(a),9+r*Math.sin(a),z+side*depth];
+        const rings=[[31,25],[40,23],[41,18],[37.5,16]];
+        for(let j=0;j<12;j++){
+          const a=j*TAU/12+.026,b=(j+1)*TAU/12-.026;
+          for(let k=1;k<rings.length;k++){
+            const [d,r]=rings[k-1],[dn,rn]=rings[k];
+            const plate=[face(a,d,r),face(b,d,r),face(b,dn,rn),face(a,dn,rn)];
+            havenPlate(m,plate,[0,0,-side*1.15],j%4===1?edge:hull);
+          }
+          if(j%4===0)tube(m,face(a,40,18),face(a,42,14),1.65,1.3,'#947f5c',8);
+        }
+        for(let k=0;k<4;k++)box(m,[x-12+k*8,34.3,z+side*21.7],[5.4,2.1,.95],k===i%4?amber:glass,k===i%4?.48:.03);
+        tube(m,[x+19,-17,z-3],[x+19,-17,z+side*21],2.15,2.15,'#986e52',12);
+      }
+    }
+    // The receiving tower steps inward toward the glazed control room.
+    // Its aft wall overhangs the outbound cargo berth.
+    const levels=[[37,88,66,0],[61,80,65,2],[90,62,58,7],[116,55,55,14],[135,47,51,20]];
+    for(let j=1;j<levels.length;j++){
+      const section=([y,w,d,dx])=>[[-w+dx,y,-d],[-w+dx,y,d*.64],[-w*.68+dx,y,d],[w+dx,y,d],[w+dx,y,-d*.73],[w*.70+dx,y,-d]];
+      const A=section(levels[j-1]),B=section(levels[j]);join(m,A,B,j%2?hull:edge);
+      cap(m,A,iron,0,midway(mean(A),mean(B)));cap(m,B,hull,0,midway(mean(A),mean(B)));
+      // The tapered tower is clad in individually fitted service panels.
+      // Seals and covers project perpendicular to the sloping face.
+      for(let side=0;side<A.length;side++){
+        const k=(side+1)%A.length;
+        const width=Math.round(Math.hypot(...sub(A[side],A[k]))/11)||1;
+        let normal=unit(cross(sub(A[k],A[side]),sub(B[side],A[side])));
+        if(dot(normal,sub(A[side],mean(A)))<0)normal=scale(normal,-1);
+        const point=(u,v)=>{
+          const low=add(A[side],scale(sub(A[k],A[side]),u));
+          const high=add(B[side],scale(sub(B[k],B[side]),u));
+          return add(add(low,scale(sub(high,low),v)),scale(normal,.47));
+        };
+        for(let n=0;n<width;n++){
+          const u=(n+.035)/width,v=(n+.965)/width;
+          const face=[point(u,.045),point(v,.045),point(v,.958),point(u,.958)];
+          const start=m.p.length;
+          havenPlate(m,face,scale(normal,-.56),(n+j+side)%4===1?edge:hull);
+          const U=sub(face[1],face[0]),W=sub(face[3],face[0]);
+          const page=(n+side*3+j*5)%9===0?2:((n+j)%3===0?1:3);
+          mapSurfaceTriangles(m,start,m.p.length,(x,y,z,c)=>{
+            if(dot(sub(c,face[0]),normal)<-.10)return null;
+            const d=sub([x,y,z],face[0]);
+            return [(page%2)*.25+.008+.234*clamp(dot(d,U)/dot(U,U),0,1),
+              Math.floor(page/2)*.5+.012+.472*(1-clamp(dot(d,W)/dot(W,W),0,1))];
+          });
+          if(n%3===1){
+            tube(m,point(u,.5),point(u,.89),.39,.39,iron,7);
+            tube(m,point(u,.9),point(v,.9),.39,.39,iron,7);
+          }
+        }
+      }
+      const [y,w,d,dx]=levels[j];
+      for(const side of [-1,1]){
+        const zl=side*(d+.85);
+        for(let k=-2;k<=2;k++){
+          havenPanelBox(m,[dx+k*w*.29,y-9.2,zl],[w*.26,6.9,2.25],hull,0,(j+k)%3===0?2:1);
+          tube(m,[dx+k*w*.29-w*.11,y-12.2,zl+side],[dx+k*w*.29+w*.11,y-12.2,zl+side],.40,.40,iron,8);
+        }
+      }
+      for(const side of [-1,1])for(let k=-2;k<=2;k++){
+        box(m,[dx+k*w*.24,y-3.8,side*d],[w*.18,2.7,1.9],k%3===0?'#bcb593':glass,k%3===0?.15:0);
+      }
+    }
+    // Roof access, an aerial with stays, three ventilation fans and their louvers.
+    havenPanelBox(m,[18,139,3],[28,8,19],hull,0,1);
+    for(const x of [-12,16,43]){
+      tube(m,[x,135,28],[x,136.4,28],6.4,6.4,iron,24);
+      for(let k=0;k<7;k++){
+        const a=k*TAU/7;
+        box(m,[x+2.75*Math.cos(a),136.65,28+2.75*Math.sin(a)],[4.9,.48,1.02],edge,0,-a-.27);
+      }
+      tube(m,[x,136.45,28],[x,137.18,28],1.4,1.2,iron,14);
+    }
+    const aerial=[20,172,-22];tube(m,[20,135,-22],aerial,1.12,.46,iron,12);
+    for(const [x,z] of [[6,-22],[27,-36],[27,-8]])tube(m,[x,135,z],[20,163,-22],.28,.22,edge,8);
+    for(let j=0;j<4;j++)tube(m,[15+j*.8,149+j*5,-22],[25-j*.8,149+j*5,-22],.28,.25,edge,8);
+    disc(m,-40,36,31,26,iron,24);disc(m,-100,-40,27,31,hull,24);
+    disc(m,-135,-100,17,27,edge,24);disc(m,-152,-135,6,17,iron,20);
+    for(let k=0;k<8;k++){
+      const a=k*TAU/8; tube(m,radial(a,29,-43),radial(a,24,-105),1.3,1.1,'#a08666',10);
+    }
+    for(const y of [-91,-82,-51])ring(m,28.2,1.2,y,32,iron);
+    for(const side of [-1,1]){
+      box(m,[side*130,45,-19],[68,5.5,18],iron);
+      for(let k=0;k<8;k++)box(m,[side*(101+k*8),49,-19],[5.1,3.1,13],'#9a8f78');
+      const x=side*132;tube(m,[x,40,44],[x+side*5,77,44],2.4,1.6,edge,12);
+      tube(m,[x+side*5,77,44],[x+side*5,96,44],.7,.33,iron,8);
+    }
+    return m;
+  }
+  function havenNeighborhood(m,ward,r){
+    const deck=8,random=grow(301+ward),wall=['#bc9f7a','#9ea68e','#ae9c8b'][ward];
+    const roof=['#795945','#667958','#727e83'][ward],iron='#505e5d';
+    // A continuous promenade connects the bridge landing to every quadrant.
+    ring(m,r*.58,.98,deck+.07,64,'#c5b897');disc(m,deck,deck+.18,r*.22,r*.22,'#ab9979',36);
+    for(let spoke=0;spoke<4;spoke++){
+      const a=spoke*Math.PI/2;
+      box(m,radial(a,r*.53,deck+.16),[r*.7,.24,4.2],'#beaf90',0,-a);
+    }
+    for(let k=0;k<12;k++){
+      const a=(k+.5)*TAU/12,distance=r*.74,orient=Math.PI*.5-a;
+      const here=(t,y,d=0)=>radial(a,distance+d,deck+y,t);
+      if(ward===1){
+        // Hydroponic beds, planted rows, nutrient headers and the lamps
+        // suspended on the two standards at the ends of each bench.
+        for(const offset of [-6.5,1.5,9.5]){
+          box(m,here(0,.74,offset),[24,1.4,5.8],'#8d8068',0,orient);
+          for(let j=-2;j<=2;j++){
+            const x=j*4.55+random()*.6;
+            tube(m,here(x,1.4,offset),here(x,3+random()*1.95,offset),1.8,1.35,
+              shade(k%3?'#648353':'#8c985f',.82+random()*.30),7);
+          }
+          tube(m,here(-12,1.36,offset-2.85),here(12,1.36,offset-2.85),.31,.31,iron,8);
+        }
+        for(const t of [-11,11])tube(m,here(t,0),here(t,8.4),.37,.30,iron,8);
+        tube(m,here(-11,8.4),here(11,8.4),.54,.54,'#edd29b',8,.34);
+      }else{
+        const stories=ward===0?2+k%2:1+k%3,h=stories*4.1,w=ward===0?23:19,d=ward===0?13:15;
+        box(m,here(0,h*.5),[w,h,d],wall,0,orient);
+        for(let floor=0;floor<stories;floor++){
+          const y=1.9+floor*4.1;
+          box(m,here(0,y+1.52,-d*.5),[w+1,.65,3.8],roof,0,orient);
+          for(let door=-1;door<=1;door++)box(m,here(door*w*.31,y,-d*.5-.1),
+            [3.7,2.15,.36],(floor+k+door)%4?'#526566':'#e8c48b',(floor+k+door)%4?0:.33,orient);
+        }
+        box(m,here(0,h+.40),[w+1.4,.8,d+1.7],roof,0,orient);
+        box(m,here(-w*.28,h+1.48,1),[w*.34,1.5,3.8],iron,0,orient);
+        if(ward===0){
+          // The market awning faces the walking ring. Both standards
+          // carry its outside corners without obstructing the doors.
+          const edge=-d*.5-4.3;box(m,here(0,3.35,edge+2),[w,.48,5.5],k%3?'#ac7751':'#aaa17a',0,orient);
+          for(const t of [-w*.46,w*.46])tube(m,here(t,0,edge),here(t,3.35,edge),.28,.28,iron,7);
+        }
+      }
+    }
+    // The central feature identifies the ward in a wide shot.
+    if(ward===1){
+      for(const x of [-7,7])tube(m,[x,8.2,0],[x,21,0],5.2,4.9,'#adaca0',20);
+      tube(m,[-7,19,0],[7,19,0],.9,.9,iron,12);
+    }else if(ward===0){
+      disc(m,8.2,13,17,17,wall,20);
+      for(let i=0;i<10;i++)tube(m,radial(i*TAU/10,15,13),radial(i*TAU/10,15,21),.70,.60,iron,9);
+      disc(m,21,26,18,3.9,roof,20);disc(m,26,28,3.9,2.9,'#ad8d66',14);
+    }else{
+      disc(m,8.2,27,10,8.6,wall,16);disc(m,27,29,9.2,9.2,roof,16);
+      for(let j=0;j<8;j++)box(m,radial(j*TAU/8,8.67,25),[2.2,2.2,.67],'#e6ca94',.24,Math.PI/2-j*TAU/8);
+    }
+  }
+  function havenDome(ward,broken=false){
+    const m=mesh(),frame=broken?'#555752':'#7c827a',iron='#474e51',brass='#a68b65',rand=grow(7021+ward);
+    const r=[115,123,108][ward],azimuth=24,bands=8,height=r*.58;
+    const cv=(i,j)=>{
+      const phi=Math.PI*.5*j/bands,a=TAU*(i+.5*(j%2))/azimuth;
+      return [r*Math.cos(phi)*Math.cos(a),8+height*Math.sin(phi),r*Math.cos(phi)*Math.sin(a)];
+    };
+    const glazing=['#65858c','#829799','#6a8992','#829995','#56747b'];
+    if(!broken)m.glazing=mesh();
+    for(let j=0;j<bands;j++)for(let i=0;i<azimuth;i++){
+      const sector=(i+5*ward+azimuth)%azimuth;
+      if(broken&&(sector>11||j>4+Math.cos(sector*.65)*2||sector<j-1))continue;
+      const a=cv(i,j),b=cv(i+1,j),c=cv(i+1-(j%2===0?1:0),j+1),d=cv(i-(j%2===0?1:0),j+1);
+      // The handed offset alternates around each latitude. Every diagonal
+      // meets a node on the next ring, including the last course at the apex.
+      const pane=(a,b,c)=>{
+        const tone=glazing[Math.floor(rand()*glazing.length)];
+        if(broken)havenPlate(m,[a,b,c],scale(unit(mean([a,b,c])),-.38),tone);
+        else tri(m.glazing,a,b,c,tone,0,[0,0,0]);
+      };
+      if(!broken||j<2&&sector%3===0){pane(a,b,c);if(j<bands-1)pane(a,c,d)}
+      tube(m,a,b,.64,.64,frame,7);
+      tube(m,a,c,.59,.52,frame,7);
+      if(j<bands-1)tube(m,a,d,.59,.52,frame,7);
+    }
+    if(!broken){
+      disc(m,-4,8,r*.98,r,frame,48);
+      disc(m,-21,-4,r*.84,r*.98,'#8c897b',48);
+      ring(m,r*.974,1.32,1,48,iron);
+      havenNeighborhood(m,ward,r);
+    }else{
+      for(let k=0;k<22;k++){
+        const a=(k-ward*10)*TAU/48,b=a+TAU/48;
+        tube(m,radial(a,r,8),radial(b,r,8),1.65,1.65,frame,10);
+        tube(m,radial(a,r*.84,-21),radial(b,r*.84,-21),1.6,1.6,iron,10);
+        tube(m,radial(a,r*.84,-21),radial(b,r,8),.75,.75,frame,8);
+      }
+    }
+    if(!broken)for(let k=0;k<48;k++){
+      const a=TAU*k/48,x=Math.cos(a)*r*.959,z=Math.sin(a)*r*.959;
+      box(m,[x,-6.4,z],[r*.069,2.75,1.8],k%7<3?'#d2be91':'#566e75',k%7<3?.4:0,Math.PI/2-a);
+    }
+    // Transfer tanks below the dome share saddles and manifolds. The thin
+    // vertical district tower sits clear of the shell at the bridge landing.
+    for(const x of [-r*.38,r*.38])for(const z of [-r*.29,r*.29]){
+      if(broken&&(x<0||z>0))continue;
+      const angle=(11-10*ward)*TAU/48;
+      const [tx,,tz]=broken?radial(angle,r*.55,0):[x,0,z];
+      if(broken)for(const spread of [-3,3]){
+        tube(m,radial(angle+spread*TAU/48,r*.84,-21),[tx,-33,tz],1.35,1.35,iron,10);
+      }
+      tube(m,[tx,-75,tz],[tx,-67,tz],10,16,frame,16);tube(m,[tx,-67,tz],[tx,-18,tz],16,16,'#939083',16);
+      for(const y of [-59,-32])tube(m,[tx,y,tz],[tx,y+2,tz],16.4,16.4,iron,16);
+      tube(m,[tx,-69,tz],[tx*.6,-74,tz],1.6,1.4,brass,10);
+    }
+    const towerX=r*.91;
+    if(broken)return m;
+    tube(m,[towerX,-31,0],[towerX,52,0],13,13,iron,24);
+    for(let j=0;j<8;j++){
+      const y=-25+j*10;
+      tube(m,[towerX,y,0],[towerX,y+7,0],14,14,frame,24);
+      for(let k=0;k<12;k++){
+        const a=k*TAU/12;
+        box(m,[towerX+13.65*Math.sin(a),y+4,13.65*Math.cos(a)],[3.4,1.65,1.25],k%4===0?'#43585b':brass,k%4===0?.04:.27,a);
+      }
+    }
+    tube(m,[towerX,52,0],[towerX,63,0],14,9,frame,20);
+    return m;
+  }
+  function havenBridge(length){
+    const m=mesh(),iron='#576063',paint='#888a7d',span=length/12;
+    for(const side of [-1,1]){
+      for(const y of [-8,7.5])tube(m,[side*8.2,y,0],[side*8.2,y,length],1.22,1.22,iron,8);
+      for(let k=0;k<12;k++){
+        const z=k*span;
+        tube(m,[side*8.2,-8,z],[side*8.2,7.5,z+span],.83,.83,paint,8);
+        tube(m,[side*8.2,7.5,z],[side*8.2,-8,z],.69,.69,iron,7);
+        if(side<0)continue;
+        tube(m,[-8.2,-8,z],[8.2,-8,z],.84,.84,iron,8);
+        box(m,[0,1,z+span*.5],[13,6.7,span*.99],paint);
+        for(const s of [-1,1])box(m,[s*6.56,1.2,z+span*.5],[.22,2.4,span*.64],k%3?'#64747a':'#c4b691',k%3?.01:.3);
+      }
+    }
+    return m;
+  }
+  function havenBoat(){
+    const m=mesh(),steel='#71797a',hull='#bcad8a',sill='#424f54',signal='#b85c38';
+    m.surfaceAtlas='art/deck-bay-materials.webp';m.materialScale=.34;
+    // A broad pressurised cabin holds benches on either side of a stretcher aisle.
+    const section=(z,w,h)=>[[-.76*w,-h,z],[-w,-.45*h,z],[-w,.46*h,z],[-.68*w,h,z],[.68*w,h,z],[w,.46*h,z],[w,-.45*h,z],[.76*w,-h,z]];
+    let A=section(-13.8,3.7,2.6);cap(m,A,steel,0,[0,0,0]);
+    for(const [z,w,h] of [[-12.6,5.4,3.1],[-10,5.9,3.65],[6.9,5.9,3.65],[10.3,5.25,3.4],[12.7,3.95,2.35],[14.2,2.1,1.07]]){
+      const B=section(z,w,h);join(m,A,B,hull);A=B;
+    }
+    cap(m,A,steel,0,[0,0,0]);
+    for(const s of [-1,1]){
+      for(let i=0;i<7;i++){
+        const z=-8.9+i*2.24;
+        box(m,[s*5.91,.23,z],[.14,1.52,1.76],sill);
+        box(m,[s*6.00,.26,z],[.074,1.24,1.50],i===5?'#c1b887':'#597b85',i===5?.21:0);
+        const plate=[s*5.92,-1.06,z];
+        havenPanelBox(m,plate,[2.10,.76,.10],hull,s*Math.PI/2,i%2===0?1:3);
+      }
+      box(m,[s*5.89,-1.24,-1.2],[.17,.35,16.5],'#a85d3f');
+      const glass=[[s*.16,3.62,10.02],[s*3.38,3.62,10.02],[s*2.45,2.14,13.36],[s*.16,2.14,13.36]];
+      havenPlate(m,glass,[0,-.14,0],'#294853');
+      for(let i=0;i<4;i++)tube(m,glass[i],glass[(i+1)%4],.095,.095,sill,10);
+      const sideGlass=[[s*5.03,1.37,10.8],[s*3.72,3.27,10.7],[s*2.81,2.05,13.18],[s*3.48,1.0,13.0]];
+      havenPlate(m,sideGlass,[-s*.09,-.10,0],'#365963');
+      for(let i=0;i<4;i++)tube(m,sideGlass[i],sideGlass[(i+1)%4],.076,.076,sill,8);
+      // A recessed boarding door, two rails for ground crew and a folded step.
+      havenPanelBox(m,[s*5.97,-.04,5.64],[2.16,2.98,.25],hull,s*Math.PI/2,0);
+      for(const z of [4.38,6.90]){
+        tube(m,[s*6.03,-1.3,z],[s*6.30,-1.05,z],.076,.076,steel,8);
+        tube(m,[s*6.30,-1.05,z],[s*6.30,1.02,z],.076,.076,steel,8);
+        tube(m,[s*6.30,1.02,z],[s*6.03,1.29,z],.076,.076,steel,8);
+      }
+      box(m,[s*5.99,-1.72,5.62],[.44,.18,2.70],sill);
+      for(const z of [-8,-4,0,4])tube(m,[s*3.8,-3.5,z],[s*4.3,-4.26,z-.82],.21,.23,steel,10);
+      tube(m,[s*4.3,-4.26,-9.45],[s*4.3,-4.26,4.9],.24,.24,sill,12);
+      tube(m,[s*4.3,-4.26,4.9],[s*4.0,-3.56,7.9],.24,.165,steel,12);
+      for(const z of [-9.45,-7.25,-5.05,-2.85,-.65,1.55,3.75])tube(m,[s*4.14,3.61,z],[s*5.95,1.67,z],.09,.11,steel,9);
+      tube(m,[s*4.1,-1.75,-11],[s*5.8,-1.7,-6.5],1.45,1.04,steel,16);
+      const x=s*5.05,y=-1.33;
+      tube(m,[x,y,-7.5],[x,y,-13.74],1.15,1.69,steel,24);
+      for(let j=0;j<7;j++){
+        const z=-9.6-j*.57,rad=1.39+j*.052;
+        tube(m,[x,y,z],[x,y,z-.19],rad,rad,sill,24);
+      }
+      tube(m,[s*4.2,2.45,-11.4],[s*5.6,.51,-13.54],.15,.15,signal,10);
+      box(m,[s*2.42,-.01,14.04],[.74,.56,.51],sill);
+      box(m,[s*2.42,.01,14.32],[.48,.27,.12],'#feeac3',.65);
+      const loops=(z,r)=>Array.from({length:24},(_,i)=>[x+r*Math.cos(i*TAU/24),y+r*Math.sin(i*TAU/24),z]);
+      join(m,loops(-13.74,1.69),loops(-13.99,1.74),sill);
+      const lip=loops(-14,1.74),bore=loops(-14,1.32),throat=loops(-13.79,.68);
+      for(let k=0;k<24;k++){const j=(k+1)%24;quad(m,lip[k],lip[j],bore[j],bore[k],steel,0,[x,y,-13]);}
+      recess(m,bore,throat,'#5b4336');cap(m,throat,'#d38758',.36,[x,y,-13]);
+    }
+    box(m,[0,3.75,-3.9],[3.1,.38,3.75],sill);
+    for(let k=0;k<8;k++)box(m,[0,3.99,-5.35+k*.40],[2.67,.15,.18],steel);
+    for(const x of [-2.5,2.5]){
+      for(const z of [-5.6,1.5])tube(m,[x,3.62,z],[x,4.26,z-.36],.22,.22,sill,12);
+      tube(m,[x,4.30,-6.14],[x,4.30,2.61],.31,.31,steel,18);
+      for(const z of [-5.6,-2.1,1.5])tube(m,[x,4.30,z],[x,4.30,z+.22],.35,.35,signal,16);
+    }
+    return m;
+  }
+  function havenRemnant(kind,serial){
+    const m=mesh(),rand=grow(6001+serial*131),frame='#545a59',iron='#393c3c';
+    const siding=['#989484','#7c827c','#a0937d','#8b8979'][serial%4],oxide='#86694d',glazing='#344754';
+    if(kind==='quarters'||kind==='watch'||kind==='hall'){
+      // A wedge of the pressure drum was ripped open through several decks.
+      // Each remaining bay has a corridor, a room and a piece of outer skin.
+      const floors=kind==='hall'?7:kind==='watch'?3:4,radius=kind==='hall'?43:kind==='watch'?19:23+serial;
+      const bays=18,base=-floors*2.55;
+      const point=(a,y,r)=>[r*Math.sin(a),y,r*Math.cos(a)];
+      m.surfaceAtlas='art/deck-bay-materials.webp';m.materialScale=2;
+      for(let level=0;level<=floors;level++){
+        const floor=base+level*5.1;
+        const start=2+Math.floor(rand()*3),end=bays-1-Math.floor(rand()*3);
+        for(let bay=start;bay<=end;bay++){
+          const a=(bay-.49)*TAU/bays,b=(bay+.49)*TAU/bays,angle=(a+b)/2,outer=radius-.14;
+          const floorFace=[point(a,floor,5.1),point(b,floor,5.1),point(b,floor,outer),point(a,floor,outer)];
+          // At the breach the face narrows to curled fingers of metal. Small
+          // cross sections expose the depth of the beams between deck skins.
+          const edge=bay===start||bay===end;
+          if(edge){
+            const side=bay===start?-1:1;
+            for(let j=0;j<7;j++){
+              const r0=5.1+(outer-5.1)*j/7,r1=5.1+(outer-5.1)*(j+1)/7;
+              const tear=angle+side*(.13+rand()*.23),bend=(rand()-.44)*1.32;
+              const lip=[point(angle-side*.172,floor,r0),point(tear,floor+bend,r0+.18),
+                point(tear+side*(rand()-.5)*.14,floor+bend*.65,r1-.1),point(angle-side*.172,floor,r1)];
+              havenPlate(m,lip,[0,-.22,0],shade(siding,.75+rand()*.35));
+              const root=point(angle-side*.12,floor-.42,r0+.31),tip=point(tear+side*.11,floor+bend-.40,r0+.53);
+              tube(m,root,tip,.14,.075,oxide,6);
+              if(j%2===0){
+                const elbow=point(tear+side*.10,floor+bend-.68,r0+.99);
+                const end=point(tear+side*.16,floor+bend-1.25,r0+1.28);
+                tube(m,root,elbow,.095,.095,frame,8);tube(m,elbow,end,.095,.068,frame,8);
+              }
+            }
+          }else{
+            const from=m.p.length;
+            havenPlate(m,floorFace,[0,-.44,0],level===floors?siding:'#817e72');
+            mapSurfaceTriangles(m,from,m.p.length,(x,y,z,c)=>{
+              if(c[1]<floor-.001&&c[1]>floor-.439)return null;
+              const r=Math.hypot(x,z),t=(Math.atan2(Math.sin(Math.atan2(x,z)-angle),Math.cos(Math.atan2(x,z)-angle)))/(b-a)+.5;
+              return [.509+.48*t,.012+.971*(r-5.1)/(outer-5.1)];
+            });
+          }
+          tube(m,point(a,floor-.54,outer-.2),point(b,floor-.54,outer-.2),.28,.26,frame,8);
+          if(level===floors)continue;
+          const w=radius*2*Math.sin((b-a)*.5);
+          if(bay!==start&&bay!==end){
+            havenPanelBox(m,point(angle,floor+1.01,outer-.36),[w,2,.72],siding,angle,(bay+level)%5===0?3:1);
+            havenPanelBox(m,point(angle,floor+4.28,outer-.36),[w,1.52,.72],siding,angle,3);
+            box(m,point(angle,floor+2.76,outer-.64),[w-.65,1.57,.13],glazing,0,angle);
+            for(const k of [a,angle,b])tube(m,point(k,floor+1.82,outer-.35),point(k,floor+3.66,outer-.35),.14,.14,iron,7);
+            // Exterior service sills stand proud of the weather skin. A
+            // vented air handler sits under every third passenger window.
+            box(m,point(angle,floor+1.84,outer+.08),[w*.96,.17,.8],frame,0,angle);
+            if((bay+level)%3===0){
+              havenPanelBox(m,point(angle,floor+.84,outer+.27),[2.15,1.01,.89],frame,angle,2);
+              for(let k=0;k<4;k++)box(m,point(angle,floor+.52+.21*k,outer+.74),[1.91,.066,.12],'#a69b82',0,angle);
+            }
+            if((bay+level)%5===1)box(m,point(angle,floor+.91,outer+.05),[w*.62,.29,.13],oxide,0,angle);
+          }
+          tube(m,point(a,floor,outer-1.1),point(a,floor+5.0,outer-1.1),.24,.22,frame,9);
+          // Intact partitions stay upright. At a fracture, wall studs and the
+          // ends of the cut services are visible beyond the furniture.
+          const inner=radius-8.2;
+          // Underfloor return, brass carrier and the balcony handrail cast
+          // different silhouettes against an open room on the far deck.
+          for(const [r,h,t,col] of [[inner,-.48,.22,frame],[inner-.68,-.66,.12,oxide],[inner-1.08,1.12,.095,'#a69676']]){
+            tube(m,point(a,floor+h,r),point(b,floor+h,r),t,t,col,8);
+          }
+          for(const k of [a,angle])tube(m,point(k,floor,inner-1.08),point(k,floor+1.15,inner-1.08),.075,.064,frame,7);
+          if(bay===start||bay===end){
+            for(let j=0;j<4;j++){
+              const r=inner+j*1.7;
+              tube(m,point(angle,floor,r),point(angle+.025,floor+1.2+rand()*2.6,r+.22),.11,.08,frame,8);
+            }
+          }else{
+            const cut=[point(a,floor,inner),point(a,floor,outer-.85),point(a,floor+4.7,outer-.85),point(a,floor+4.7,inner)];
+            const first=m.p.length;
+            havenPlate(m,cut,[.17*Math.cos(a),0,-.17*Math.sin(a)],'#797c70');
+            mapSurfaceTriangles(m,first,m.p.length,(x,y,z,c)=>{
+              if(c[1]<floor+.01||c[1]>floor+4.69)return null;
+              const u=clamp((Math.hypot(x,z)-inner)/(outer-.85-inner),0,1);
+              return [.256+.238*u,.01+.48*(1-(y-floor)/4.7)];
+            });
+          }
+          if((bay+level)%3===1||bay===end||bay===start){
+            const r=radius-4.7;
+            if(kind==='quarters'&&serial!==2){
+              for(const h of [.54,2.25]){
+                box(m,point(angle,floor+h,r),[2.35,.18,1.08],frame,0,angle);
+                box(m,point(angle,floor+h+.16,r),[2.18,.18,.92],'#898275',0,angle);
+                box(m,point(angle+.030,floor+h+.29,r),[.53,.12,.72],'#baad90',0,angle);
+                box(m,point(angle-.017,floor+h+.28,r),[.91,.105,.95],'#526a67',0,angle);
+              }
+              for(const k of [-.037,.037])tube(m,point(angle+k,floor,r+.55),point(angle+k,floor+2.5,r+.55),.07,.07,iron);
+              box(m,point(angle,floor+.22,r+1.22),[1.66,.44,.69],frame,0,angle);
+              for(let j=-2;j<=2;j++)tube(m,point(angle+j*.011,floor+.13,r+.86),point(angle+j*.011,floor+.38,r+.86),.036,.036,'#b3a78f',6);
+            }else{
+              box(m,point(angle,floor+1,r),[2.8,.14,1.12],'#afa68f',0,angle);
+              tube(m,point(angle,floor,r),point(angle,floor+.94,r),.18,.14,frame);
+              for(const side of [-1,1])box(m,point(angle,floor+.52,r+side*1.2),[2.12,.23,.46],oxide,0,angle);
+            }
+          }
+        }
+      }
+      tube(m,[0,base-.8,0],[0,base+floors*5.1+1,0],4.8,4.8,frame,18);
+      for(let f=0;f<=floors;f++){
+        const y=base+f*5.1;ring(m,4.8,.28,y,24,oxide);
+        tube(m,[-1,y,3.7],[-2.2,y+.4,8.3],.31,.21,iron,10);
+        if(f===floors)continue;
+        box(m,[0,y+1.75,4.72],[2.78,3.5,.48],frame);
+        for(const side of [-1,1]){
+          havenPanelBox(m,[side*.63,y+1.54,5.02],[1.16,3.01,.14],siding,0,side>0?3:1);
+          box(m,[side*.63,y+2.23,5.1],[.34,.52,.046],glazing);
+          tube(m,[side*3.85,y,3.2],[side*3.85,y+5.1,3.2],.20,.20,oxide,10);
+        }
+        havenPanelBox(m,[1.64,y+1.38,4.85],[.47,.87,.24],oxide,0,0);
+      }
+    }else if(kind==='tanks'){
+      for(const x of [-8.6,8.6])for(const z of [-8.6,8.6]){
+        const stages=[[-17,2.8],[-16,5.1],[-13.2,7],[-10.2,7.7],[10.4,7.7],[13.4,6.95],[16,4.8],[16.9,2.7]];
+        for(let k=1;k<stages.length;k++){
+          const [y0,r0]=stages[k-1],[y1,r1]=stages[k];tube(m,[x,y0,z],[x,y1,z],r0,r1,siding,24);
+        }
+        for(const y of [-10,-2,9.8])tube(m,[x,y,z],[x,y+.41,z],7.82,7.82,frame,24);
+        tube(m,[x,-16,z],[x,-19,z],1,.85,iron,12);tube(m,[x,-19,z],[0,-19,z],.90,.90,oxide,12);
+        for(const s of [-1,1])tube(m,[x+s*5.5,-10,z+5],[x+s*6.5,-19.5,z+6.1],.47,.57,frame,9);
+      }
+      tube(m,[0,-19,-12],[0,-19,14],1.35,1.24,frame,16);
+    }else{
+      const junction=kind==='junction',long=kind==='span',lift=kind==='lift',radiator=kind==='radiator';
+      const length=long?91:junction?56:lift?49:35,width=long?12:junction?9:lift?16:12;
+      const spans=junction?[0,Math.PI/2]:[0];
+      for(const angle of spans){
+        const at=(x,y,z)=>[x*Math.cos(angle)+z*Math.sin(angle),y,z*Math.cos(angle)-x*Math.sin(angle)];
+        for(const side of [-1,1]){
+          for(const y of [-2,3.5])tube(m,at(side*width/2,y,-length/2),at(side*width/2,y,length/2),.54,.41,frame,8);
+          const count=long?14:9;
+          for(let i=0;i<count;i++){
+            const z=-length/2+i*length/count,dz=length/count;
+            tube(m,at(side*width/2,-2,z),at(side*width/2,3.5,z+dz),.23,.22,oxide,8);
+            tube(m,at(side*width/2,3.5,z),at(side*width/2,-2,z),.21,.19,frame,7);
+            if(side>0)continue;
+            tube(m,at(-width/2,-2,z),at(width/2,-2,z),.34,.34,iron,9);
+            if(i>count-2||i%5===2)continue;
+            const top=radiator?2.7:-1.56;
+            const face=[at(-width*.49,top,z),at(width*.49,top+.16,z+.16),at(width*.48,top+(i===count-3?1.2:.19),z+dz-.15),at(-width*.47,top+.07,z+dz-.13)];
+            havenPlate(m,face,[0,-.19,0],i%4?siding:oxide);
+            if(radiator||kind==='shutter')for(let j=1;j<=4;j++){
+              const zz=z+j*dz/5;tube(m,at(-width*.46,top+.27,zz),at(width*.46,top+.34,zz),.17,.17,frame,8);
+            }
+          }
+        }
+        if(lift||kind==='shutter')for(const x of [-width*.35,width*.35]){
+          tube(m,at(x,-.62,-length*.49),at(x+.61,-.3,length*.45),.42,.34,'#a59f8d',14);
+          tube(m,at(x,.42,-length*.40),at(x,.42,-length*.30),.98,.98,iron,18);
+        }
+        if(lift){
+          // One end of the car has jumped its track. The drums, load deck
+          // and lower roller axles are part of the car that stayed behind.
+          const skew=.071;
+          box(m,[.64,-.12,-3.2],[11.1,.69,9.8],iron,0,skew);
+          for(let k=0;k<8;k++)box(m,[.64+(k-3.5)*1.29,.29,-3.2-(k-3.5)*.09],[1.20,.16,9.56],k%3?siding:oxide,0,skew);
+          for(const z of [-6.8,.3])for(const side of [-1,1]){
+            tube(m,[side*4.3,-.55,z],[side*5.98,-.55,z],.59,.55,frame,18);
+            tube(m,[side*5.68,-.55,z],[side*5.97,-.55,z],.72,.72,oxide,18);
+            tube(m,[side*5.23,.19,z],[side*5.29,1.73,z+.09],.13,.12,frame,8);
+          }
+          for(const s of [-1,1]){
+            tube(m,[s*5.29,1.73,-6.71],[s*5.29,1.73,.39],.13,.13,frame,8);
+            tube(m,[s*3,1.04,-9.4],[s*3,1.04,-11.2],1.01,1.01,iron,20);
+            for(let k=0;k<8;k++)tube(m,[s*3,1.04,-9.4-k*.23],[s*3,1.04,-9.46-k*.23],1.08,1.08,'#99866e',14);
+          }
+        }else if(kind==='shutter'){
+          // Independent folded leaves, hinge barrels and handwheel spokes.
+          const end=serial===12?-1:1;
+          for(let k=0;k<3;k++){
+            const z=end*(length*.3-k*2.3),y=1.14+k*.54;
+            const panel=[[-5.55,y,z],[5.55,y,z],[5.38,y+1.3,z-end*2.14],[-5.60,y+1.36,z-end*2.14]];
+            havenPlate(m,panel,[0,-.21,0],k===1?'#b19765':siding);
+            for(const side of [-1,1])tube(m,[side*3.45,y-.12,z],[side*5.49,y-.12,z],.34,.34,frame,14);
+          }
+          for(const side of [-1,1]){
+            const cx=side*4.15,cy=.62,cz=-end*length*.45;
+            tube(m,[cx,cy,cz-.81],[cx,cy,cz+.81],.29,.29,oxide,12);
+            const hub=[cx,cy,cz+end*.76];
+            for(let k=0;k<12;k++){
+              const p=a=>[cx+1.02*Math.cos(a),cy+1.02*Math.sin(a),hub[2]];
+              const rim=p(k*TAU/12);
+              tube(m,rim,p((k+1)*TAU/12),.12,.12,frame,8);
+              if(k%3===0)tube(m,hub,rim,.094,.094,oxide,8);
+            }
+          }
+        }else if(radiator){
+          for(const side of [-1,1]){
+            const x=side*5.17;
+            tube(m,[x,2.79,-17],[x,2.79,16],.49,.49,oxide,14);
+            for(let j=0;j<5;j++){
+              const z=-13+j*5.45;
+              tube(m,[x,2.88,z],[x*.83,4.1,z+.42],.17,.17,frame,10);
+              tube(m,[x*.83,4.1,z+.42],[x*.70,4.25,z+2.74],.17,.12,frame,10);
+            }
+          }
+        }else{
+          // The glazed concourse lost its roof. Five bent window ribs,
+          // broken mullions and a few glazed corners survive on the span.
+          for(let k=0;k<5;k++){
+            const z=length*(k-2)*.19;
+            for(const side of [-1,1]){
+              const x=side*width*.5,y=4.2+rand()*2.1;
+              const top=at(x-side*(1+rand()*1.1),y,z+rand()*.9);
+              tube(m,at(x,3.4,z),top,.24,.14,frame,8);
+              if((k+(side>0?1:0))%3===1){
+                const shard=[at(x,2.7,z),at(x,2.7,z+1.7),at(x-.27*side,3.6,z+.76),at(x-.51*side,4.26,z+.15)];
+                havenPlate(m,shard,at(-.08*side,0,0),'#536066');
+              }
+            }
+          }
+        }
+      }
+    }
+    return m;
+  }
   function alboradaScrap(seed){
     const m=mesh(),rand=grow(718312+seed*5147),iron='#6d736d',rust='#846f58';
     const length=.62+rand()*.28,width=.26+rand()*.31;
@@ -2873,7 +3434,241 @@
     tube(m,[0,0,-.005],[0,0,-.009],.008,.007,charcoal,12);
     return m;
   }
-  const custodyPad=Object.freeze([-6.6,1.8,-.1]),custodyMouth=Object.freeze([custodyPad[0],custodyPad[1],-14]);
+  // The carrier's marked approach accommodates the deepest fitted ventral
+  // hardware in the flight catalogue, with room to lower the landing gear.
+  const custodyPad=Object.freeze([-6.6,2.55,-.1]),custodyMouth=Object.freeze([custodyPad[0],custodyPad[1],-14]);
+  // Hearth's eastern apron. The open side faces the runway. The medical lane
+  // at x=0 connects the rescue boat at z=-14 with the ward doors at z=22.
+  function hearthArrivalHall(){
+    const m=mesh(),sand='#a98a68',copper='#82694a',paint='#536964',lamp='#ffe2a2';
+    m.surfaceAtlas='art/hearth-apron-materials.webp';m.closedSolids=true;
+    function panel(p,size,tone,swatch){
+      const start=m.p.length;box(m,p,size,tone);
+      mapSurfaceTriangles(m,start,m.p.length,(x,y,z,c)=>{
+        const normal=c.map((v,i)=>Math.abs((v-p[i])/size[i]));
+        const face=normal.indexOf(Math.max(...normal));
+        const u=face===0?2:0,v=face===1?2:1,point=[x,y,z];
+        return atlasQuarter(swatch,.006+.988*(.5+(point[u]-p[u])/size[u]),.006+.988*(.5-(point[v]-p[v])/size[v]));
+      });
+    }
+    for(let x=-3;x<=5;x++)for(let z=-5;z<=6;z++)
+      panel([x*4,-.135,z*4],[3.988,.26,3.988],'#8e8579',1);
+    box(m,[43,-.21,1],[45,.39,87],'#757b75');
+    for(let z=-17;z<22;z+=1.35){
+      for(const x of [-1.27,1.27])box(m,[x,.002,z],[.075,.008,.82],'#b8a05e');
+      for(const x of [19.7,30.7])box(m,[x,.019,z],[.26,.06,.49],'#c7e3db',.56);
+    }
+    // Recesses between the piers become work areas. The outer arcade
+    // remains open at eye level, with structural knees carrying the canopy.
+    for(const x of [-10.8,9.8])for(const z of [-15,-5,5,15,24]){
+      panel([x,.24,z],[1.95,.47,1.9],sand,0);
+      for(let course=0;course<6;course++){
+        const width=1.28-course*.076;
+        panel([x,.495+(course+.5)*.95,z],[width,.925,1.22-course*.043],course%3===1?'#b29877':sand,0);
+      }
+      const dir=x>0?-1:1;
+      tube(m,[x,4.55,z],[x+dir*2.46,7.02,z],.33,.215,copper,8);
+      panel([x,6.50,z],[1.48,.71,1.54],sand,0);
+      for(const dz of [-.65,.65]){
+        tube(m,[x+dir*.77,.48,z+dz],[x+dir*.52,5.70,z+dz],.042,.042,copper,10);
+        box(m,[x+dir*.78,2.29,z+dz],[.13,.65,.25],'#615545');
+        box(m,[x+dir*.855,2.29,z+dz],[.025,.47,.12],lamp,.62);
+      }
+      box(m,[x,6.99,z],[1.85,.38,1.95],copper);
+    }
+    for(let z=-20;z<25;z+=5){
+      panel([-.5,7.585,z+2.5],[23.9,.38,4.98],'#756b59',3);
+      box(m,[-.5,7.17,z],[23.8,.47,.34],copper);
+      for(const x of [-7.8,-3,3.2,7.6]){
+        box(m,[x,6.86,z],[2.15,.14,.37],'#4f534c');
+        box(m,[x,6.777,z],[1.91,.035,.22],lamp,.84);
+      }
+      for(const x of [-7.8,7.6])for(const dx of [-.15,.15])
+        tube(m,[x+dx,7.26,z],[x+dx,7.26,z+5],.088,.088,paint,10);
+    }
+    // The admissions wall contains six distinct shutter bays. Each has its
+    // own floor threshold, recessed frame, rollers, grille and wall fixtures.
+    for(let bay=0;bay<6;bay++){
+      const z=-16+bay*7;
+      panel([-12.09,3.46,z],[.72,6.92,6.98],sand,0);
+      panel([-11.63,1.83,z],[.31,3.65,4.83],copper,3);
+      panel([-11.41,1.66,z],[.18,3.16,4.46],paint,2);
+      for(let j=0;j<9;j++)box(m,[-11.304,.27+j*.34,z],[.068,.044,4.33],'#617771');
+      box(m,[-11.14,.048,z],[.83,.088,4.92],'#aaa593');
+      for(const dz of [-2.27,2.27])tube(m,[-11.28,.14,z+dz],[-11.28,3.35,z+dz],.075,.075,copper,12);
+      box(m,[-11.59,4.34,z],[.42,.81,3.3],charcoal);
+      for(let k=0;k<6;k++)box(m,[-11.34,4.05+k*.113,z],[.11,.056,3.04],paint);
+    }
+    for(const x of [-7.4,7.4])panel([x,2.58,22.3],[10,5.16,.6],sand,0);
+    panel([0,4.62,22.3],[5.35,1.08,.64],sand,0);
+    // Beyond the threshold the parked stretcher can travel into the ward.
+    for(const side of [-1,1]){
+      const x=side*2.52;
+      panel([x,2.01,25.05],[.28,4.02,6.06],paint,2);
+      box(m,[x,2.04,21.92],[.33,4.08,.38],copper);
+      box(m,[x,3.36,21.69],[.13,.73,.08],lamp,.79);
+      tube(m,[side*2.30,.93,22],[side*2.30,.93,28],.043,.043,titanium,12);
+    }
+    panel([0,4.17,25],[5.18,.27,6.04],paint,2);
+    panel([0,2.05,28.12],[5.28,4.10,.34],paint,2);
+    // Perforated benches, bolted seats, back rails and dividers for families.
+    for(const z of [-12,-5,9,15]){
+      for(const dz of [-1.18,1.18]){
+        box(m,[-7.17,.11,z+dz],[.78,.19,.32],copper);
+        tube(m,[-7.17,.14,z+dz],[-7.17,.43,z+dz],.07,.06,steel,10);
+      }
+      for(let i=0;i<4;i++)box(m,[-7.43+i*.15,.46,z],[.122,.074,3.13],'#9a7556');
+      for(const dz of [-1.48,0,1.48]){
+        tube(m,[-7.50,.35,z+dz],[-7.58,.92,z+dz],.035,.035,copper,10);
+        tube(m,[-7.1,.63,z+dz],[-7.53,.63,z+dz],.024,.024,copper,10);
+      }
+      for(const y of [.69,.83])box(m,[-7.56,y,z],[.06,.112,3.12],'#916a4b');
+    }
+    // Intake station, supply shelves and an angled thumb reader at working height.
+    for(const x of [-3.55,-2.48])for(const z of [4.85,5.57])tube(m,[x,.02,z],[x,.94,z],.052,.052,steel,10);
+    panel([-3.01,.95,5.21],[1.43,.095,1.02],copper,3);
+    box(m,[-3.11,.49,5.26],[1.0,.73,.57],paint);
+    for(const y of [.31,.59]){box(m,[-3.10,y,4.945],[.93,.23,.08],'#7e8b83');box(m,[-3.1,y+.04,4.895],[.27,.032,.047],copper)}
+    const reader=[-2.56,1.03,4.87];
+    box(m,reader,[.24,.076,.29],'#404848');
+    box(m,add(reader,[0,.041,0]),[.19,.012,.225],'#202e30');
+    box(m,add(reader,[0,.049,0]),[.165,.01,.176],'#415e60',.12);
+    for(const dx of [-.102,.102])for(const dz of [-.119,.119])
+      tube(m,add(reader,[dx,.038,dz]),add(reader,[dx,.043,dz]),.008,.008,titanium,10);
+    const wire=[[-2.60,1.031,5.02],[-2.65,1.003,5.14],[-2.65,1.003,5.42],[-2.53,1.003,5.55],[-2.47,.97,5.74],[-2.49,.58,5.75],[-2.50,.51,5.58]];
+    for(let i=1;i<wire.length;i++)tube(m,wire[i-1],wire[i],.011,.011,'#514c41',8);
+    // Thin stacked intake forms carry ruled fields, a brass clip and a pencil.
+    for(let i=0;i<3;i++)box(m,[-3.33+.013*i,1.005+i*.006,5.28],[.255,.005,.36],'#c6c3af',0,.023*i);
+    for(let row=0;row<10;row++){
+      const z=5.15+row*.023;
+      box(m,[-3.32,1.0201,z],[.177,.001,.0017],'#808783',0,.045);
+      if(row<5)box(m,[-3.374+row*.003,1.021,z+.008],[.044+row*.004,.001,.0020],'#6a726f',0,.045);
+    }
+    box(m,[-3.313,1.024,5.43],[.055,.008,.018],'#9b8558');
+    tube(m,[-3.095,1.004,5.15],[-3.044,1.004,5.32],.004,.004,'#9e7545',8);
+    tube(m,[-3.095,1.004,5.15],[-3.098,1.004,5.14],.004,.0006,'#4a443a',8);
+    // Wheelchairs and a folding luggage rack share the covered waiting bay.
+    for(const z of [-4.8,9.0]){
+      for(const x of [-8.58,-8.0]){
+        tube(m,[x,.13,z-.40],[x,.54,z+.28],.020,.023,'#8d9188',10);
+        tube(m,[x,.13,z+.30],[x,.54,z-.31],.021,.023,'#8d9188',10);
+        tube(m,[x,.37,z+.16],[x,.98,z+.28],.020,.018,'#8d9188',10);
+        const hub=[x,.307,z+.18];tube(m,add(hub,[-.045,0,0]),add(hub,[.045,0,0]),.046,.046,steel,12);
+        for(let j=0;j<24;j++){
+          const a=j*TAU/24,b=(j+1)*TAU/24;
+          const edge=t=>[x,.307+.293*Math.sin(t),z+.18+.293*Math.cos(t)];
+          tube(m,edge(a),edge(b),.016,.016,'#4a4b47',8);
+          if(j%3===0)tube(m,hub,edge(a),.004,.004,titanium,6);
+        }
+        tube(m,[x-.043,.084,z-.38],[x+.043,.084,z-.38],.082,.082,'#494b48',16);
+      }
+      box(m,[-8.29,.50,z-.03],[.55,.044,.51],'#536a65');
+      box(m,[-8.29,.745,z+.232],[.55,.43,.045],'#5d6e66');
+      for(const x of [-8.58,-8])tube(m,[x,.60,z-.29],[x,.60,z+.22],.028,.028,'#55574f',12);
+    }
+    // Personal effects stay by the benches while their owners are at the desk.
+    for(const [x,z,wide,tone] of [[-6.45,-4,.52,'#825f4c'],[-6.25,-4.73,.37,'#6f7878'],[-6.55,8.65,.48,'#677050']]){
+      box(m,[x,.22,z],[wide,.40,.31],tone);
+      for(const dx of [-.32,.32]){
+        box(m,[x+dx*wide,.221,z],[.029,.405,.32],'#514c43');
+        box(m,[x+dx*wide,.30,z-.17],[.045,.036,.02],copper);
+      }
+      for(const dx of [-.069,.069])tube(m,[x+dx,.425,z],[x+dx,.48,z],.012,.012,'#5a4b3b',9);
+      tube(m,[x-.069,.48,z],[x+.069,.48,z],.014,.014,'#65503d',10);
+    }
+    // Ward marker faces the landing lane. Its metal backing, raised enamel
+    // cross and two shielded lamps read from the approaching stretcher.
+    box(m,[0,4.65,21.89],[2.1,.75,.12],'#3e4947');
+    box(m,[0,4.65,21.81],[1.95,.65,.05],'#e1d6b4');
+    box(m,[-.54,4.65,21.774],[.14,.49,.055],'#966047');
+    box(m,[-.54,4.65,21.77],[.45,.145,.067],'#966047');
+    for(let k=0;k<3;k++)box(m,[.30,4.79-k*.13,21.767],[.62-.1*k,.042,.044],'#557069');
+    return m;
+  }
+  function hearthStretcher(){
+    let m=mesh();const ivory='#c6c1a7',frame='#87928a',rubber='#484a44';m.closedSolids=true;
+    for(const x of [-.338,.338]){
+      tube(m,[x,.32,-.82],[x,.32,.82],.043,.043,frame,14);
+      for(const side of [-1,1]){
+        const end=side*.83;
+        tube(m,[x,.22,end],[x,.34,end],.051,.047,frame,14);
+        tube(m,[x,.34,end],[x,.77,-side*.51],.028,.031,frame,12);
+        tube(m,[x,.758,end],[x,.98,end+side*.15],.022,.022,frame,10);
+        tube(m,[x,.98,end+side*.15],[x,.98,end+side*.24],.022,.022,frame,10);
+      }
+      tube(m,[x,.77,-1.01],[x,.77,1.01],.043,.043,frame,16);
+      for(const z of [-.53,.48])tube(m,[x,.81,z],[x,1.036,z],.024,.024,frame,12);
+      tube(m,[x,1.036,-.53],[x,1.036,.48],.028,.028,ivory,12);
+    }
+    for(const s of [-1,1]){
+      const z=s*1.07;
+      tube(m,[-.338,.98,z],[.338,.98,z],.029,.029,frame,16);
+      for(const x of [-.18,.18])tube(m,[x-.081,.98,z],[x+.081,.98,z],.034,.034,rubber,16);
+      tube(m,[-.338,.32,s*.80],[.338,.32,s*.80],.036,.036,frame,12);
+    }
+    box(m,[0,.74,0],[.637,.078,1.93],frame);
+    const chassis=m;m=mesh();chassis.bedding=m;
+    // Rounded shoulders and squared ends of the stitched mattress, not a flat slab.
+    const bed=deck=>Array.from({length:32},(_,i)=>{
+      const a=TAU*i/32;
+      return [.337*Math.sign(Math.cos(a))*Math.abs(Math.cos(a))**.31,deck,.99*Math.sign(Math.sin(a))*Math.abs(Math.sin(a))**.31];
+    });
+    const top=bed(.857),bottom=bed(.778);join(m,bottom,top,ivory);cap(m,top,ivory,0,[0,.80,0]);cap(m,bottom,ivory,0,[0,.80,0]);
+    for(let i=0;i<top.length;i++)tube(m,top[i],top[(i+1)%top.length],.007,.007,'#978d72',8);
+    // The rescue blanket lies over shoulders, hips, knees and separated boots.
+    // A ridge across the splinted leg runs under Rook’s belt and metal buckle.
+    const crossSections=[[-.72,.16,.12],[-.64,.234,.21],[-.48,.255,.252],[-.29,.226,.227],[-.12,.201,.168],[.04,.184,.181],[.26,.165,.162],[.45,.161,.15],[.61,.151,.135],[.78,.145,.14],[.89,.13,.16]];
+    let previous;
+    for(const [index,[z,width,height]] of crossSections.entries()){
+      const loop=Array.from({length:32},(_,i)=>{
+        const a=TAU*i/32,x=width*Math.cos(a),upper=Math.max(0,Math.sin(a));
+        const creases=.009*Math.sin(5*a+z*11)+.004*Math.sin(11*a-z*19);
+        const cleft=Math.exp(-((x/.053)**2))*clamp((z-.12)/.41,0,1)*.074;
+        return [x,.87+(Math.sin(a)>0?(height+creases-cleft)*upper:.010*Math.sin(a)),z];
+      });
+      if(previous)join(m,previous,loop,index%4===1?'#945f49':'#a26b52',-1);
+      if(!index||index===crossSections.length-1)cap(m,loop,'#9c836e',0,[0,.89,z+(index?-.1:.1)]);
+      previous=loop;
+    }
+    for(const x of [-.173,-.013])tube(m,[x,.921,.06],[x,.95,.79],.015,.015,'#93693d',10);
+    for(const z of [.27,.56]){
+      const path=[[-.176,.923,z],[-.153,.983,z],[-.092,1.012,z],[-.039,1.004,z],[-.007,.977,z]];
+      for(let i=1;i<path.length;i++)tube(m,path[i-1],path[i],.018,.018,'#534438',8);
+      box(m,[-.15,.987,z],[.045,.021,.051],frame);
+    }
+    // Pillow and worn folded cover below the patient's head.
+    deckContour(m,[0,.872,-.795],[[0,.131,.096],[.016,.17,.141],[.048,.168,.141],[.069,.112,.103]],'#c5bc9f',24);
+    return chassis;
+  }
+  function hearthWardLeaf(){
+    const m=mesh();m.surfaceAtlas='art/hearth-apron-materials.webp';m.closedSolids=true;
+    box(m,[0,2.02,0],[2.36,4.04,.17],'#57756b');
+    mapSurfaceTriangles(m,0,m.p.length,(x,y,z,c)=>Math.abs(c[2])>.08?atlasQuarter(2,.5+x/2.36,1-y/4.04):null);
+    box(m,[0,2.27,-.107],[1.28,.72,.12],charcoal);
+    box(m,[0,2.27,-.184],[1.12,.55,.035],'#7e9b94',.12);
+    for(const x of [-.49,.49])box(m,[x,2.27,-.214],[.037,.54,.043],titanium);
+    box(m,[0,.42,-.095],[2.23,.66,.07],'#8e9687');return m;
+  }
+  function admissionThumb(){
+    const m=mesh();
+    deckContour(m,[0,0,0],[[-1.06,.40,.35],[-.95,.79,.67],[-.70,.89,.72],
+      [-.38,.93,.79],[-.15,.99,.81],[.04,.89,.73],[.12,.43,.38]],'#ad8263',16);
+    mapSurfaceTriangles(m,0,m.p.length,(x,y,z)=>atlasQuarter(0,.47+x*.020,.724-y*.023+z*.008));
+    return m;
+  }
+  function admissionReader(state){
+    const m=mesh(),ink=state==='signed'?'#86c99d':state==='reading'?'#e4c688':'#698d8b';
+    const y=1.086;
+    // A fingerprint guide etched into the reader glazing, with broken ridges
+    // around the thumb pad and status lights clear of the hand.
+    for(let k=0;k<4;k++){
+      const a0=-1.97+k*.18,a1=2.42-k*.12;
+      const point=a=>[-2.56+(.015+.007*k)*Math.cos(a),y,4.87+(.024+.009*k)*Math.sin(a)];
+      for(let j=0;j<16;j++)tube(m,point(a0+(a1-a0)*j/16),point(a0+(a1-a0)*(j+1)/16),.0011,.0011,ink,6,.43);
+    }
+    for(let i=0;i<4;i++)box(m,[-2.607+i*.032,y,4.942],[.021,.002,.005],state==='waiting'&&i>0?'#3e5652':ink,.48);
+    return m;
+  }
   function receivingFloorTile(m,x,z){
     const cx=x*4,cz=z*4,half=1.985,finish=((x+4)*7+(z+3)*11)%8;
     function slab(left,right){
@@ -3135,6 +3930,39 @@
       tube(m,[0,0,0],[0,0,.78],.052,.052,'#9e7950',12);
       tube(m,[0,0,.78],[0,0,1],.046,.039,'#69645c',12);
     }else tube(m,[0,0,0],[0,0,1],.029,.029,'#4e4536',10);
+    return m;
+  }
+  function boardingStair(height,side){
+    const m=mesh(),steps=Math.max(4,Math.ceil(height/.215)),run=.26*steps,half=.34;
+    const rubber='#393a36',frame='#a4946c',tread='#778381';
+    // The top landing extends from z=0 to .64. Each nosing covers the leading edge of its tread.
+    for(const s of [-1,1]){
+      const x=s*half;
+      tube(m,[x,height-.10,.62],[x,.08,.62+run],.039,.047,frame,8);
+      tube(m,[x,.14,.10],[x,.14,run+.43],.039,.039,steel,8);
+      tube(m,[x,.14,.10],[x,height-.055,.10],.045,.045,frame,8);
+      tube(m,[x,.18,.14],[x,height*.58,.62+run*.42],.023,.023,steel,8);
+      for(const z of [.10,run+.40]){
+        box(m,[x,.10,z],[.15,.11,.15],dark);
+        tube(m,[x-.048,.079,z],[x+.048,.079,z],.079,.079,rubber,14);
+        tube(m,[x-.057,.079,z],[x+.057,.079,z],.031,.031,titanium,10);
+      }
+      const railY=height+.76;
+      tube(m,[x,height-.06,.64],[x,railY,.64],.024,.024,frame,8);
+      tube(m,[x,.20,.64+run-.19],[x,1.01,.64+run-.19],.024,.024,frame,8);
+      tube(m,[x,railY,.64],[x,1.01,.64+run-.19],.030,.030,frame,10);
+      if(s===side){
+        tube(m,[x,height-.03,.06],[x,railY,.06],.024,.024,frame,8);
+        tube(m,[x,railY,.06],[x,railY,.64],.030,.030,frame,10);
+      }
+    }
+    box(m,[0,height-.034,.32],[.73,.068,.64],tread);
+    for(let i=1;i<=steps;i++){
+      const y=height*(1-i/(steps+1)),z=.64+(i-.5)*.26;
+      box(m,[0,y-.022,z],[.73,.044,.26],tread);
+      box(m,[0,y-.013,z+.124],[.72,.030,.023],frame);
+      for(const dz of [-.074,-.020,.034])box(m,[0,y+.003,z+dz],[.61,.006,.018],rubber);
+    }
     return m;
   }
   function landingHydraulics(m,ankle,crown){
@@ -3438,18 +4266,92 @@
     if(i===crewSkullProfile.length-1)return before;
     return before*after>0?2*before*after/(before+after):0;
   }));
+  // Half-millimetre anterior depths from the CC0 MakeHuman body and eyes.
+  // Rows are 3 mm apart from chin to brow, columns 4 mm from the midline.
+  // Reproduce with scripts/sample-crew-anatomy.py base.obj --face.
+  const crewFaceDepth=[
+    [232,230,228,223,218,212,68,54,41,28,17,8,0,-13,-35,-90,null,null,null,null,null,null,null],
+    [239,237,236,233,229,224,214,203,180,36,23,13,2,-11,-33,-87,null,null,null,null,null,null,null],
+    [244,243,241,238,235,231,223,214,202,185,29,17,4,-7,-31,-84,null,null,null,null,null,null,null],
+    [247,246,244,241,239,236,228,221,211,198,183,162,7,-4,-27,-121,null,null,null,null,null,null,null],
+    [250,249,247,244,240,237,231,224,216,207,194,179,159,-1,-22,null,null,null,null,null,null,null,null],
+    [250,249,247,244,241,237,232,226,219,211,201,189,173,154,-18,null,null,null,null,null,null,null,null],
+    [249,248,246,244,241,237,232,227,221,214,206,195,182,165,147,-57,null,null,null,null,null,null,null],
+    [248,247,245,243,241,238,233,228,222,217,209,200,188,175,157,138,null,null,null,null,null,null,null],
+    [251,250,249,247,244,239,235,230,225,219,212,204,194,181,166,148,125,null,null,null,null,null,null],
+    [254,254,254,251,248,243,238,232,227,222,215,208,198,186,172,155,137,null,null,null,null,null,null],
+    [266,264,261,258,254,246,240,234,229,223,218,211,201,190,178,161,143,121,null,null,null,null,null],
+    [267,265,262,259,255,249,243,235,230,224,219,213,204,194,182,167,150,131,null,null,null,null,null],
+    [267,265,263,260,257,250,244,237,230,225,221,215,208,198,186,173,156,137,109,null,null,null,null],
+    [264,263,261,259,256,251,244,237,230,226,222,217,210,201,190,177,161,142,118,null,null,null,null],
+    [259,259,258,256,252,243,238,232,229,227,223,218,212,203,193,181,164,147,125,null,null,null,null],
+    [269,268,266,264,261,256,249,243,237,230,225,219,213,205,196,184,169,153,132,102,null,null,null],
+    [273,272,270,267,263,258,253,247,239,231,226,220,214,207,199,188,173,157,137,109,null,null,null],
+    [276,275,273,269,265,261,256,248,240,233,227,221,215,210,201,190,178,162,143,116,74,null,null],
+    [276,276,275,272,267,261,255,246,240,233,228,222,217,211,203,193,180,167,149,124,90,null,null],
+    [271,273,274,271,265,258,251,245,240,234,228,223,218,213,205,196,184,171,154,130,99,null,null],
+    [268,270,269,266,260,255,249,244,239,234,229,224,219,214,207,198,188,175,158,136,108,62,null],
+    [266,268,265,262,258,253,248,244,239,234,230,225,221,215,209,200,190,178,162,142,115,71,null],
+    [266,266,263,260,256,251,247,243,238,234,230,226,221,217,210,202,193,182,167,147,120,80,null],
+    [268,267,263,258,254,250,245,241,237,234,230,226,222,218,212,204,196,185,170,152,127,89,null],
+    [275,272,263,257,253,248,244,240,237,234,231,227,224,219,213,206,198,188,174,156,133,97,null],
+    [283,280,266,258,254,250,243,240,238,235,231,228,224,219,214,207,199,189,177,160,138,105,51],
+    [290,287,283,262,259,258,242,240,237,235,232,228,224,220,215,208,200,190,180,164,143,113,65],
+    [295,293,290,282,274,264,242,239,237,235,232,229,225,221,215,209,200,191,181,168,147,120,76],
+    [298,295,292,285,276,265,242,239,238,235,233,230,226,222,216,210,201,192,183,170,151,124,83],
+    [297,296,292,286,278,264,243,240,238,237,235,231,228,222,217,211,204,195,185,173,156,131,93],
+    [295,293,289,283,274,257,242,240,238,236,234,232,228,222,217,212,205,198,188,176,161,135,102],
+    [291,289,285,277,264,248,241,239,238,237,235,232,227,223,218,212,206,199,190,178,164,140,106],
+    [286,283,279,270,256,245,240,238,237,236,234,232,227,223,218,213,206,200,190,179,164,143,109],
+    [280,277,271,263,251,242,238,236,235,234,232,230,227,223,218,212,206,199,190,179,165,144,112],
+    [275,272,265,258,247,240,237,235,234,232,230,228,224,221,217,211,205,198,189,179,166,145,113],
+    [270,267,261,253,243,237,233,232,231,230,228,225,222,218,214,209,203,196,188,178,165,145,115],
+    [267,263,257,248,239,233,231,229,228,226,225,222,220,216,212,207,201,195,187,178,166,145,116],
+    [263,259,252,244,235,230,227,225,224,223,222,221,218,214,210,205,200,193,186,178,165,145,116],
+    [259,256,249,240,233,226,221,222,222,223,223,223,220,216,211,204,199,193,185,177,164,145,117],
+    [256,254,247,238,230,223,220,220,222,223,224,224,222,219,214,206,199,193,185,177,164,144,116],
+    [253,252,246,237,229,224,217,211,217,220,221,221,219,213,215,207,200,194,187,177,163,142,115],
+    [252,251,246,238,232,226,223,218,217,221,221,221,219,213,203,210,202,195,188,177,162,141,114],
+    [252,251,247,241,235,230,226,224,224,219,221,220,217,216,218,212,203,196,188,177,160,139,112],
+    [252,251,248,244,239,234,231,227,226,226,226,226,224,221,216,210,203,196,188,176,158,137,110],
+    [252,252,250,247,243,239,236,233,230,227,226,224,222,220,215,210,204,197,187,174,157,136,107],
+    [253,253,251,249,246,243,240,237,234,231,229,226,224,220,216,210,204,197,186,173,156,135,105],
+    [255,254,253,251,249,246,243,240,237,234,231,228,225,221,216,210,204,195,184,172,155,134,104],
+    [256,255,254,252,250,248,245,242,239,236,233,229,225,221,216,210,203,194,185,172,154,133,104],
+    [257,256,255,253,252,249,247,243,240,237,233,230,226,221,216,209,203,194,184,172,154,132,103],
+    [258,257,256,254,253,251,248,245,242,238,234,230,226,221,216,209,202,194,183,170,154,130,104],
+    [-249,257,256,255,253,251,248,245,242,238,234,231,226,221,216,209,201,193,183,169,154,132,106],
+    [259,258,257,255,253,252,249,245,242,239,235,230,226,220,215,208,200,192,181,168,153,132,107],
+    [258,258,257,255,254,252,249,246,242,239,234,230,225,220,214,207,200,191,181,167,151,134,109],
+    [258,257,257,255,253,251,248,245,242,238,234,230,224,219,213,207,199,190,180,167,152,134,110],
+    [257,257,256,254,253,251,248,245,241,238,233,229,223,218,212,206,198,189,179,168,151,133,112],
+    [256,256,255,253,252,250,247,244,241,237,233,228,222,217,211,205,197,187,177,167,150,131,113],
+    [255,254,254,252,251,249,247,243,240,236,231,226,222,216,210,203,196,186,176,164,149,130,112],
+  ];
   function deckSkullSurface(angle,y){
     let i=1;while(i<crewSkullProfile.length-1&&y>crewSkullProfile[i][0])i++;
     const lo=crewSkullProfile[i-1],hi=crewSkullProfile[i],span=hi[0]-lo[0],t=clamp((y-lo[0])/span,0,1),s=1-t;
     const curve=k=>s*s*((1+2*t)*lo[k]+t*span*crewSkullTangents[i-1][k-1])+
       t*t*((3-2*t)*hi[k]-s*span*crewSkullTangents[i][k-1]);
     const x=Math.sin(angle)*curve(1),facing=Math.cos(angle);
-    const relief=(cx,cy,w,h)=>Math.exp(-(((Math.abs(x)-cx)/w)**2+((y-cy)/h)**2));
-    const reliefZ=.029*relief(0,1.499,.019,.012)+.020*relief(0,1.52,.014,.036)
-      +.011*relief(.014,1.493,.010,.008)-.009*relief(.044,1.536,.027,.012)
-      +.009*relief(.045,1.553,.032,.010)+.010*relief(.066,1.515,.03,.019)
-      +.008*relief(0,1.45,.041,.009)+.005*relief(0,1.439,.036,.008);
-    return [x,y,curve(3)+facing*curve(2)+Math.max(0,facing)**3*reliefZ];
+    const base=curve(3)+facing*curve(2);
+    if(y<=1.414||y>=1.582||facing<=.42||Math.abs(x)>=.088)return [x,y,base];
+    const u=Math.abs(x)/.004,v=(y-1.414)/.003,j=Math.min(55,Math.floor(v)),k=Math.min(21,Math.floor(u));
+    const rowDepth=row=>{
+      const a=(row[k]??base*2000)*.0005,b=(row[k+1]??base*2000)*.0005;
+      return a+(b-a)*(u-k);
+    };
+    const loDepth=rowDepth(crewFaceDepth[j]),hiDepth=rowDepth(crewFaceDepth[j+1]);
+    // Register the orbital rim and mouth to this cast's profile. The source
+    // actor has a heavier supraorbital ridge and a more projecting muzzle.
+    const brow=.012*smoothStep(clamp((y-1.535)/.016,0,1));
+    const mouth=.010*(1-smoothStep(clamp((y-1.461)/.028,0,1)));
+    const depth=loDepth+(hiDepth-loDepth)*(v-j)-brow-mouth;
+    // A frontal ray beside the lowest jaw may see the neck behind it.
+    // Preserve the cast member's side silhouette around that occluding edge.
+    const front=smoothStep(clamp((facing-.42)/.39,0,1))*smoothStep(clamp((.088-Math.abs(x))/.015,0,1));
+    const ends=smoothStep(clamp((y-1.414)/.019,0,1))*smoothStep(clamp((1.582-y)/.023,0,1));
+    return [x,y,base+front*ends*clamp(depth-base,-.016,.055)];
   }
   // Join the throat and skull along their actual outer contour. A separate
   // neck cylinder cuts into the hair at different heights as the head turns.
@@ -3472,22 +4374,52 @@
     return add(neck,scale(sub(skull,neck),opening*outer));
   }
   function deckHead(role){
-    const m=mesh(),medic=role==='medic',skin=medic?'#ad795e':role==='port watch'?'#835e47':'#976d54';
+    const portrait=['rook','doctor','kez','patient','father','daughter'].includes(role),helmet=role==='guard'||role==='port watch';
+    const m=mesh(),medic=role==='medic'||role==='porter',skin=medic?'#ad795e':role==='port watch'?'#835e47':'#976d54';
     const form=(center,rows,tone,n)=>deckContour(m,center,rows,tone,n);
-    const rolePanel=medic?0:1;
-    const rings=56,sectors=64,col=rgb(skin);
-    const vertex=(j,i)=>{
+    const rolePanel=medic||role==='rook'||role==='kez'||role==='father'?0:1;
+    const rings=90,sectors=96,col=rgb(skin);
+    const speaks=['rook','doctor','kez'].includes(role);
+    // Neighbouring triangles share normals and atlas coordinates, including
+    // at the UV seam. Sample each landmark once for this fitted head.
+    const samples=Array.from({length:rings+1},(_,j)=>Array.from({length:sectors+1},(_,i)=>{
       const u=i/sectors,v=j/rings,angle=(u-.5)*TAU,y=1.335+v*.346;
       const pos=deckHeadSurface(angle,y);
       const vertical=sub(deckHeadSurface(angle,Math.min(1.681,y+.0007)),deckHeadSurface(angle,Math.max(1.335,y-.0007)));
       const around=sub(deckHeadSurface(angle+.006,y),deckHeadSurface(angle-.006,y));
-      m.p.push(...pos);m.n.push(...unit(cross(around,vertical)));m.c.push(...col);m.e.push(0);
-      m.uv.push(...atlasQuarter(rolePanel,u,1-v));
-    };
+      const normal=unit(cross(around,vertical));
+      return {pos,normal,uv:atlasQuarter(rolePanel,u,1-v)};
+    }));
     m.uv=[];
     for(let j=0;j<rings;j++)for(let i=0;i<sectors;i++){
-      vertex(j,i);vertex(j,i+1);vertex(j+1,i+1);
-      vertex(j,i);vertex(j+1,i+1);vertex(j+1,i);
+      const a=samples[j][i],b=samples[j][i+1],c=samples[j+1][i+1],d=samples[j+1][i];
+      for(const v of [a,b,c,a,c,d]){
+        // Two coincident lip edges separate when the lower jaw opens.
+        const edge=speaks&&j===32&&(v===c||v===d)?-3:0;
+        m.p.push(...v.pos);m.n.push(...v.normal);m.c.push(...col);m.e.push(edge);m.uv.push(...v.uv);
+      }
+    }
+    if(portrait){
+      // Direct front/profile projection from the two portraits of this actor.
+      // Choose the view by triangle centre so no cheek triangle spans two tiles.
+      const doctor=role==='doctor',silas=role==='patient';
+      mapSurfaceTriangles(m,0,m.p.length,(x,y,z,c)=>{
+        const front=c[2]>.054&&Math.abs(c[0])<.105;
+        const level=y>1.531?(1.681-y)*2.15+.027:.35+(1.531-y)*2.67;
+        return front?atlasQuarter(rolePanel,(doctor?.507:.518)-x*2.87,level+(doctor?.009:silas?-.037:role==='kez'?-.013:0)):
+          atlasQuarter(rolePanel+2,(doctor||silas?.466:.429)+(z+.006)*2.66,level+(silas?-.03:.003));
+      });
+    }
+    if(speaks){
+      m.speechSeam=true;
+      const mouth=rgb('#422c2a');
+      for(let i=0;i<sectors;i++){
+        const a=samples[33][i],b=samples[33][i+1];
+        if(a.pos[2]<.052||b.pos[2]<.052||Math.min(Math.abs(a.pos[0]),Math.abs(b.pos[0]))>.053)continue;
+        for(const [v,lower] of [[a,1],[b,1],[b,0],[a,1],[b,0],[a,0]]){
+          m.p.push(...v.pos);m.n.push(...v.normal);m.c.push(...mouth);m.e.push(lower?-3:0);m.uv.push(-1,0);
+        }
+      }
     }
     for(const y of [1.335,1.681]){
       const ring=Array.from({length:sectors},(_,i)=>deckHeadSurface(i/sectors*TAU,y));
@@ -3499,10 +4431,30 @@
       form([side*.103,1.519,-.006],[[-.031,.006,.010],[ -.019,.012,.017],
         [0,.015,.021],[.019,.013,.018],[.030,.007,.010]],skin,16);
       mapSurfaceTriangles(m,start,m.p.length,(x,y,z)=>atlasQuarter(rolePanel+2,
-        (medic?.405:.375)+(z+.006)*3.25,.515-(y-1.519)*3.18));
+        (portrait?(role==='doctor'?.46:.428):medic?.405:.375)+(z+.006)*3.25,(portrait?.411:.515)-(y-1.519)*3.18));
     }
-    deckHair(m,deckSkullSurface,medic,role==='port watch');
-    if(!medic){
+    if(portrait){
+      // Layer overlapping locks from the crown toward the temples and nape.
+      const rand=grow(role==='rook'?743:role==='doctor'?305:role==='kez'?658:204);
+      const long=role==='rook'||role==='kez'||role==='daughter';
+      for(let i=0;i<(long?114:62);i++){
+        const a=i*2.39996+.15*rand(),wave=rand()*TAU,depth=long?.0033:.0019;
+        const forward=(1+Math.cos(a))*.5;
+        const end=(role==='daughter'?1.44:1.46)+.145*forward+.018*rand()+(role==='patient'?.034*forward**3:0),begin=1.65+.029*rand();
+        const rows=Array.from({length:11},(_,j)=>{
+          const f=j/10,y=begin+(end-begin)*f,az=a+(long?.65:.3)*(1-f)+.09*Math.sin(f*7+wave);
+          const out=unit([Math.sin(az),clamp((y-1.55)/.12,-.2,1),Math.cos(az)]),thick=.10+.90*Math.sin(f*Math.PI)**.7;
+          return {p:add(deckSkullSurface(az,y),scale(out,depth*thick)),out,w:(long?.0048:.0031)*thick,d:depth*thick};
+        });
+        deckHairLock(m,rows,rolePanel+2,portrait?[.24,.16+(i%5)*.017,.24]:[.14,.22+(i%4)*.021,.16]);
+      }
+      if(role==='doctor'){
+        const start=m.p.length;
+        form([0,1.51,-.111],[[-.041,.027,.022],[-.021,.052,.040],[.014,.056,.044],[.044,.033,.024],[.051,.013,.012]],'#443d37',28);
+        mapSurfaceTriangles(m,start,m.p.length,(x,y,z)=>atlasQuarter(3,.18+x*1.2,.46-(y-1.51)*1.3));
+      }
+    }else deckHair(m,deckSkullSurface,medic,role==='port watch');
+    if(helmet){
       form([0,0,-.008],[[1.534,.117,.116],[1.554,.128,.128],[1.59,.127,.13],[1.631,.112,.116],[1.665,.088,.092],[1.687,.057,.067],[1.697,.018,.028]],'#526575',24);
       form([0,0,-.007],[[1.54,.122,.12],[1.549,.13,.129],[1.561,.129,.13]],'#273a44',24);
       form([0,1.546,.104],[[-.02,.071,.017],[0,.095,.026],[.018,.087,.021]],'#263e49');
@@ -3518,6 +4470,81 @@
     }
     // Head geometry turns at the base of the neck. Its reference pose matches the uniform.
     for(let i=1;i<m.p.length;i+=3)m.p[i]-=1.392;
+    return m;
+  }
+  function hearthCoat(role){
+    const m=mesh(),pilot=role==='rook',doctor=role==='doctor',base=pilot?'#714c35':doctor?'#838e79':'#686852';
+    const panel=pilot||role==='kez'?0:2,trim=pilot?'#5d4434':'#737c69';
+    // The pilot's jacket stops at the belt. The doctor's tunic has a longer,
+    // split hem. Both are cut to the same shoulder and waist joints as the arms.
+    const hem=pilot?.86:doctor?.79:.81,rows=[[hem,.151,.106,-.005],[hem+.025,.169,.116,-.005],
+      [.895,.171,.117],[.962,.164,.112],[1.02,.155,.109],[1.10,.162,.112,.004],
+      [1.19,.179,.119,.009],[1.27,.201,.119,.004],[1.317,.195,.092],[1.344,.164,.081],[1.379,.075,.058]];
+    deckContour(m,[0,0,0],rows,base,40,true);
+    const uv=(x,y,z,c)=>{
+      const front=c[2]>=0,angle=Math.atan2(x,Math.abs(z));
+      const u=.5+(front?-1:1)*angle/Math.PI;
+      return atlasQuarter(panel+(front?0:1),u,(1.379-y)/(1.379-hem));
+    };
+    mapSurfaceTriangles(m,0,m.p.length,uv);
+    // Each lapel turns over the breast, with a narrow outer edge and inner facing.
+    for(const s of [-1,1]){
+      const y=pilot?1.126:1.223;
+      const face=[[s*.045,1.376,.058],[s*.11,1.347,.075],[s*.139,1.285,.090],
+        [s*.094,1.273,.120],[s*.110,1.246,.121],[s*.030,y,.137]];
+      const start=m.p.length;
+      for(let j=1;j<face.length-1;j++)havenPlate(m,[face[0],face[j],face[j+1]],[0,0,-.007],base);
+      mapSurfaceTriangles(m,start,m.p.length,uv);
+      for(let j=1;j<face.length;j++)tube(m,face[j-1],face[j],.0016,.0016,trim,5);
+      // Patch pockets have a sewn gusset, an overlapping flap and snap or pen.
+      const x=s*.103,py=pilot?1.161:1.124,z=.116;
+      const pocket=m.p.length;
+      box(m,[x,py,z],[.108,.129,.019],base);
+      box(m,[x,py+.054,z+.012],[.113,.039,.012],base);
+      mapSurfaceTriangles(m,pocket,m.p.length,uv);
+      tube(m,[x,py+.049,z+.018],[x,py+.049,z+.023],.006,.005,pilot?'#a98e62':trim,10);
+      if(doctor&&s<0){
+        tube(m,[x+.027,py+.067,z+.013],[x+.027,py+.113,z+.013],.004,.004,'#b0a175',8);
+        tube(m,[x+.027,py+.108,z+.013],[x+.032,py+.064,z+.020],.002,.002,titanium,6);
+      }
+    }
+    const low=hem+.027;
+    if(pilot){
+      for(let j=0;j<24;j++){
+        const y=low+j*.009;
+        box(m,[.014*(y-low),y,.121],[.009,.003,.007],'#a79472');
+      }
+      box(m,[.013,1.115,.131],[.016,.034,.009],'#a79472');
+    }else for(const y of [.878,.958,1.045,1.138,1.223])
+      tube(m,[.004,y,.12],[.004,y,.131],.008,.008,'#969b85',10);
+    return m;
+  }
+  function hearthSleeve(part,role,side){
+    const jacket=role==='rook'||role==='kez'?0:2,source=deckLimb(part,false,side);
+    const m=mesh(),hand=mesh();m.hand=hand;
+    for(let i=0;i<source.p.length;i+=9){
+      if(part==='forearm'&&role==='rook'&&side<0&&i>=source.thumbStart)break;
+      const palm=part==='forearm'&&i>=source.palmStart,dest=palm?hand:m;
+      for(let j=i;j<i+9;j+=3){
+        const [x,py,z]=source.p.slice(j,j+3);
+        // Leave the knuckles at their measured locations. A civilian cuff
+        // and the top of the sleeve carry less padding than the guard's coat.
+        dest.p.push(x*(palm?1:.90),py,z*(palm?1:.92));
+        dest.n.push(...source.n.slice(j,j+3));dest.c.push(...source.c.slice(j,j+3));dest.e.push(0);
+        const u=.67+.087*Math.atan2(x*side,z)/Math.PI;
+        const uv=palm?atlasQuarter(role==='rook'||role==='kez'||role==='father'?0:1,.477+x*.57,.731+(py+.28)*.41+z*.17):
+          atlasQuarter(jacket+1,u,(part==='sleeve'?.25:.62)-py*(part==='sleeve'?1.2:.85));
+        (dest.uv??=[]).push(...uv);
+      }
+    }
+    if(role==='kez'&&side<0&&part==='forearm'){
+      // Kez burned this hand at the cargo lift. Crossing cloth strips keep
+      // the dressing over the palm while leaving the fingertips visible.
+      for(let k=0;k<6;k++){
+        const y=-.254-k*.009;
+        deckContour(hand,[0,y,.009],[[0,.038+.001*k,.029],[.008,.039+.001*k,.029]],'#c5b89b',24);
+      }
+    }
     return m;
   }
   function deckUniform(role){
@@ -3604,6 +4631,83 @@
     for(const x of [-.53,.53])tube(m,[x,-.16,.67],[x*.92,-.62,.64],.045,.038,'#a78b69',5);
     return m;
   }
+  // Measured from the CC0 MakeHuman body. Regenerate with scripts/sample-crew-anatomy.py.
+  const crewLimbSections={
+    sleeve:[
+      [98,99,100,96,94,89,82,83,93,121,128,113,107,100,98,98],
+      [95,98,101,101,100,94,88,87,95,119,124,111,103,96,93,92],
+      [85,91,99,106,105,100,94,93,99,118,124,115,103,94,88,85],
+      [82,89,101,109,109,104,95,92,101,117,123,116,103,91,85,81],
+      [82,90,106,113,115,107,97,94,102,114,118,112,101,88,82,79],
+      [81,91,107,117,117,110,101,99,106,114,113,106,98,85,77,79],
+      [81,94,113,125,118,110,104,104,107,110,109,99,90,83,76,75],
+    ],
+    forearm:[
+      [84,88,97,107,114,115,110,114,119,115,102,92,87,84,87,84],
+      [87,88,95,102,106,106,105,111,120,116,105,97,90,88,94,89],
+      [88,89,93,97,98,97,100,109,120,117,109,102,95,93,101,91],
+      [90,89,90,92,94,94,98,108,119,116,109,106,100,98,102,95],
+      [90,87,87,88,90,95,99,108,117,115,112,109,105,100,101,97],
+      [88,81,78,80,86,96,103,112,114,114,115,114,109,106,104,98],
+      [84,73,69,72,81,97,111,114,109,111,119,125,119,113,107,98],
+    ],
+    thigh:[
+      [74,87,106,115,114,117,120,118,112,109,107,101,89,82,77,72],
+      [78,91,111,120,115,114,114,110,105,102,102,99,94,88,81,75],
+      [78,92,112,124,117,112,109,106,101,100,102,99,95,90,84,77],
+      [80,90,111,125,120,114,107,101,99,101,102,100,95,89,85,79],
+      [80,88,106,123,120,118,111,102,100,103,104,98,94,88,84,81],
+      [79,87,102,112,116,119,114,104,100,106,106,101,98,93,87,79],
+      [79,82,93,103,107,108,110,104,100,106,109,113,108,102,93,83],
+    ],
+    shin:[
+      [108,85,73,65,55,51,52,59,72,91,124,156,163,161,152,134],
+      [111,89,76,64,52,46,44,48,61,87,126,159,170,170,160,138],
+      [117,98,83,65,52,47,43,45,53,74,117,160,171,174,163,139],
+      [119,102,89,71,58,51,47,49,56,71,102,148,170,169,160,138],
+      [121,106,95,81,66,58,53,54,61,74,97,128,159,160,153,136],
+      [119,110,104,94,80,68,60,59,62,74,90,113,143,151,142,132],
+      [112,109,112,112,104,88,74,63,63,71,81,102,125,137,127,120],
+    ],
+  };
+  function fitCrewGarment(m,part,side){
+    const sections=crewLimbSections[part];
+    if(!sections)return m;
+    const boneLength={sleeve:.295,forearm:.245,thigh:.405,shin:.405}[part];
+    const strength=part==='shin'?.59:.77;
+    const factor=(x,y,z)=>{
+      const t=-y/boneLength;
+      if(t<=0||t>=1)return 1;
+      const row=clamp((t-.26)*10,0,6),i=Math.floor(row);
+      const angle=(Math.atan2(z,side*x)/TAU+1)%1*16,j=Math.floor(angle),next=(j+1)%16;
+      const radius=k=>sections[k][j]+(angle-j)*(sections[k][next]-sections[k][j]);
+      const a=radius(i),b=radius(Math.min(6,i+1));
+      const ease=clamp(Math.min(t/.26,(1-t)/.14),0,1);
+      return 1+strength*ease*ease*(3-2*ease)*((a+(b-a)*(row-i))*.01-1);
+    };
+    // Sew pockets and tape onto the same form as the base cloth. Transform
+    // the smooth normals by the inverse transpose of the local deformation.
+    const h=.0001,seen=new Map();
+    for(let i=0;i<m.p.length;i+=3){
+      const x=m.p[i],y=m.p[i+1],z=m.p[i+2];
+      if(y>=0||y<=-boneLength)continue;
+      const key=x+','+y+','+z;
+      let local=seen.get(key);
+      if(!local){
+        const s=factor(x,y,z);
+        const dx=(factor(x+h,y,z)-factor(x-h,y,z))/(2*h);
+        const dy=(factor(x,y+h,z)-factor(x,y-h,z))/(2*h);
+        const dz=(factor(x,y,z+h)-factor(x,y,z-h))/(2*h);
+        const X=[s+x*dx,0,z*dx],Y=[x*dy,1,z*dy],Z=[x*dz,0,s+z*dz];
+        local={s,normal:[cross(Y,Z),cross(Z,X),cross(X,Y)]};seen.set(key,local);
+      }
+      m.p[i]=x*local.s;m.p[i+2]=z*local.s;
+      const [a,b,c]=local.normal;
+      const n=unit(add(scale(a,m.n[i]),add(scale(b,m.n[i+1]),scale(c,m.n[i+2]))));
+      m.n[i]=n[0];m.n[i+1]=n[1];m.n[i+2]=n[2];
+    }
+    return m;
+  }
   function deckLimb(part,medic,side=1){
     const m=mesh(),cloth=medic?'#a6b7af':'#415765',edge=medic?'#768b83':'#324652',boot='#344042';
     const leather='#645d51';
@@ -3646,10 +4750,11 @@
       form([[-.252,.044,.045],[-.246,.047,.047],[-.238,.046,.046],[-.232,.048,.049],[-.225,.047,.048]],edge);
       // The palm pad covers the metacarpals. Four differently sized fingers
       // curl back toward the wheel rim and an opposed thumb catches its side.
+      m.palmStart=m.p.length;
       form([[-.307,.030,.023,.015],[-.3,.039,.028,.014],[-.284,.040,.029,.009],
         [-.262,.035,.027,.003],[-.246,.029,.024]],leather,0,0,22);
       // The medic’s working glove has articulated knuckles drawn by the rig.
-      if(medic&&side>0)return m;
+      if(medic&&side>0)return fitCrewGarment(m,part,side);
       const thread='#897862',palm='#514a40';
       for(let i=0;i<4;i++){
         const x=side*(.027-i*.017),tip=[-.334,-.34,-.337,-.325][i],radius=.0093-i*.00065;
@@ -3659,6 +4764,7 @@
         tube(m,joint,end,radius*.86,radius*.65,palm,10);
         tube(m,[mid[0]-.004,mid[1],mid[2]+radius*.75],[mid[0]+.004,mid[1]+.001,mid[2]+radius*.75],.0014,.0011,thread,5);
       }
+      m.thumbStart=m.p.length;
       tube(m,[-side*.028,-.265,.014],[-side*.048,-.286,.021],.014,.012,leather,10);
       tube(m,[-side*.048,-.286,.021],[-side*.049,-.301,.006],.012,.009,leather,10);
       tube(m,[-side*.049,-.301,.006],[-side*.038,-.305,-.004],.009,.007,palm,10);
@@ -3681,7 +4787,7 @@
         tube(m,[-.041,y,.068],[.039,y+.013,.068],.004,.004,'#72766a',5);
       }
     }
-    return m;
+    return fitCrewGarment(m,part,side);
   }
   function abandonedLoadingArm(){
     const m=mesh(),rust='#966b51';
@@ -4895,19 +6001,420 @@
       quad(m,grid[i][j],grid[i][j+1],grid[i+1][j+1],grid[i+1][j],j%3?'#ae826d':'#a47b62',0,[0,-1,4]);
     return m;
   }
+  function goldenCutFace(){
+    const m=mesh(),rand=grow(74806),stone='#a17a60';
+    m.materialScale=.16;
+    // Divide the excavated wall along bedding and vertical joints. A hard bed
+    // projects beyond the friable seam below it and casts a lip in silhouette.
+    const xs=Array.from({length:157},(_,j)=>-34+(j===0||j===156?j:j+(rand()-.5)*.48)*68/156);
+    const beds=[8.25,9.21,10.66,11.05,12.40,13.12,13.66,15.17,16.23,16.62,
+      17.41,18.76,19.58,20.02,21.44,22.23,23.08,24.25];
+    const bedsAt=(x,height)=>{
+      const edge=clamp(Math.min(height-8.25,24.25-height)/3.5,0,1);
+      const fracture=.38*Math.tanh((x+14-height*.27)*1.45)-.27*Math.tanh((x-5+height*.18)*1.7);
+      return height+edge*(.52*Math.sin(.12*x+.07*height)+.14*Math.sin(.43*x-.21*height)+x*.0078+fracture);
+    };
+    const base=(x,y)=>30.92+.68*Math.sin(x*.18+y*.074)+.36*Math.sin(x*.31-y*.22);
+    const rows=[],colors=[];
+    const row=(h)=>xs.map(x=>{const y=bedsAt(x,h);return [x,y,base(x,y)+.32]});
+    rows.push(row(beds[0]));
+    for(let i=1;i<beds.length;i++){
+      const bottom=beds[i-1],top=beds[i],height=top-bottom;
+      const breaks=[];
+      for(let x=-39;x<39;x+=1.8+rand()*4.6)
+        breaks.push({x,lean:(rand()-.5)*1.1,depth:.18+rand()*.47,offset:(rand()-.5)*.70});
+      const hard=.29+rand()*.65;
+      const palette=['#a78163','#ab866d','#937561','#b58d69','#8b705d'];
+      const bedColor=palette[Math.floor(rand()*palette.length)];
+      for(const [t,step,tone] of [[.12,.30,.68],[.23,1,.80],[.79,.89,1],[.93,1.02,1.09]]){
+        rows.push(xs.map(x=>{
+          const y=bedsAt(x,bottom+height*t);
+          let nearest=Infinity,joint,block;
+          for(const mark of breaks){
+            const d=x-mark.x-mark.lean*(t-.5);
+            if(d>=0)block=mark;
+            if(Math.abs(d)<nearest){nearest=Math.abs(d);joint=mark}
+          }
+          const worn=.12*Math.sin(x*1.4+t*2+i)+.055*Math.sin(x*3.3-y);
+          const notch=(joint?.depth||0)*Math.max(0,1-nearest/.44);
+          const exposure=.16+.84*(.5+.5*Math.sin(x*.27+i*1.97+.65*Math.sin(x*.54-i)));
+          return [x,y,base(x,y)-hard*step*exposure+(block?.offset||0)+worn+notch];
+        }));
+        colors.push(shade(bedColor,tone));
+      }
+      rows.push(row(top));colors.push(shade(bedColor,.81));
+    }
+    for(let i=0;i<rows.length-1;i++)for(let j=0;j<xs.length-1;j++)
+      quad(m,rows[i][j],rows[i+1][j],rows[i+1][j+1],rows[i][j+1],colors[i]);
+    const rim=[...rows[0],...rows.slice(1).map(r=>r.at(-1)),...rows.at(-1).slice(0,-1).reverse(),...rows.slice(1,-1).reverse().map(r=>r[0])];
+    const behind=rim.map(([x,y])=>[x,y,35.5]);join(m,rim,behind,stone);
+    quad(m,[-34,8.25,35.5],[34,8.25,35.5],[34,24.25,35.5],[-34,24.25,35.5],stone,0,[0,13,31]);
+    return m;
+  }
+  function fieldCaseShell(m,p,size,r,paint){
+    const [w,h,d]=size,b=Math.min(h*.22,r*.34);
+    const loop=(y,inset)=>Array.from({length:24},(_,i)=>{
+      const k=Math.floor(i/6),a=(k+i%6/5)*Math.PI/2,dx=k===0||k===3?1:-1,dz=k<2?1:-1;
+      return [p[0]+dx*(w/2-r)+Math.cos(a)*(r-inset),p[1]+y,p[2]+dz*(d/2-r)+Math.sin(a)*(r-inset)];
+    });
+    const rings=[loop(-h/2,b),loop(-h/2+b,0),loop(h/2-b,0),loop(h/2,b)];
+    for(let j=1;j<rings.length;j++)join(m,rings[j-1],rings[j],paint);
+    cap(m,rings[0],paint,0,p);cap(m,rings[3],paint,0,p);
+  }
+  function fieldPageUV(page,u,v){
+    const [x,y]=atlasQuarter(page,u,v);return [x*.5,y];
+  }
+  function fieldAwning(m){
+    // The field log is kept under a salt-stained fly, tensioned between four
+    // bolt-down standards. Leave the approach to the table open to the crew.
+    const iron='#5d6259',canvas='#ad9a72',thread='#8f7857',w=2.23;
+    const corner=(sx,sz)=>[sx*w,sz<0?2.92:3.24,sz<0?-.56:2.83];
+    for(const sx of [-1,1])for(const sz of [-1,1]){
+      const [x,h,z]=corner(sx,sz);
+      fieldCaseShell(m,[x,.037,z],[.29,.074,.31],.035,iron);
+      for(const a of [-1,1])tube(m,[x+a*.094,.072,z-.092],[x+a*.094,.09,z-.092],.024,.024,'#a8a293',6);
+      tube(m,[x,.07,z],[x,1.80,z],.052,.048,iron,14);
+      tube(m,[x,1.78,z],[x,h+.035,z],.035,.029,'#aba698',14);
+      tube(m,[x,1.67,z],[x,1.77,z],.062,.064,'#8d7353',12);
+      tube(m,[x-.097,h,z],[x+.097,h,z],.047,.047,iron,12);
+    }
+    const point=(u,v)=>{
+      const sag=Math.sin(Math.PI*u),span=Math.sin(Math.PI*v);
+      const ripple=.022*Math.sin(u*38+v*7)*sag*span;
+      return [(2*u-1)*w,2.92+.32*v-.33*sag-.19*span+ripple,-.56+3.39*v];
+    };
+    // The tensioned perimeter and the shallow ridges are visible from above
+    // and from the pilot's eye level beside the table.
+    const nx=24,nz=18,first=m.p.length;
+    for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){
+      const a=point(i/nx,j/nz),b=point((i+1)/nx,j/nz),c=point((i+1)/nx,(j+1)/nz),d=point(i/nx,(j+1)/nz);
+      quad(m,a,d,c,b,canvas);const down=[0,-.018,0];
+      quad(m,add(a,down),add(b,down),add(c,down),add(d,down),'#988768');
+      for(const [edge,p,q] of [[i===0,a,d],[i+1===nx,c,b],[j===0,b,a],[j+1===nz,d,c]]){
+        if(edge)quad(m,p,q,add(q,down),add(p,down),thread,0,[0,2.8,1.1]);
+      }
+    }
+    mapSurfaceTriangles(m,first,m.p.length,(x,y,z)=>fieldPageUV(2,.05+.89*(.5+x/(2*w)),.06+.86*(z+.56)/3.39));
+    for(const u of [0,.333,.667,1]){
+      for(let j=0;j<nz;j++)tube(m,point(u,j/nz),point(u,(j+1)/nz),.011,.011,thread,6);
+    }
+    // The rear spreader carries a caged inspection lantern and its power lead.
+    tube(m,corner(-1,1),corner(1,1),.044,.044,iron,12);
+    const x=-1.71,z=2.83;
+    tube(m,[x,3.19,z],[x,2.89,z],.012,.012,'#514a40',8);
+    for(const y of [2.64,2.86])tube(m,[x,y,z],[x,y+.038,z],.104,.10,iron,16);
+    tube(m,[x,2.685,z],[x,2.858,z],.065,.067,'#ffe0ab',18,.8);
+    for(let i=0;i<8;i++){
+      const a=i*TAU/8,dx=.092*Math.cos(a),dz=.092*Math.sin(a);
+      tube(m,[x+dx,2.674,z+dz],[x+dx,2.865,z+dz],.008,.008,iron,7);
+    }
+    tube(m,[x,3.18,z],[-2.23,3.2,z+.043],.013,.013,'#534e42',8);
+  }
+  function goldenSurveyBench(){
+    const m=mesh(),paint='#a58051',iron='#4b514b',canvas='#928771',brass='#bd9a62';
+    m.surfaceAtlas='art/golden-field-materials.webp';m.closedSolids=true;m.materialScale=11;
+    // Field table, with folding legs, adjustable feet, a split top and tool tray.
+    for(const x of [-1.19,1.19]){
+      for(const s of [-1,1]){
+        tube(m,[x,.068,s*.66],[x,.935,-s*.48],.038,.045,iron,10);
+        box(m,[x,.042,s*.66],[.16,.084,.21],'#373a34');
+      }
+      tube(m,[x-.085,.50,0],[x+.085,.50,0],.061,.061,brass,10);
+    }
+    box(m,[0,.91,0],[2.78,.11,1.34],iron);
+    for(const s of [-1,1]){
+      const start=m.p.length,cx=s*.695;
+      box(m,[cx,.986,0],[1.374,.052,1.32],canvas);
+      mapSurfaceTriangles(m,start,m.p.length,(x,y,z,c)=>c[1]>.99?fieldPageUV(2,.12+.71*(x-cx+.687)/1.374,.04+.81*(z+.66)/1.32):null);
+    }
+    box(m,[-.77,.69,.03],[.87,.32,1.04],paint);
+    box(m,[-.77,.70,-.513],[.79,.24,.05],iron);
+    tube(m,[-.93,.72,-.56],[-.61,.72,-.56],.023,.023,brass,8);
+    // Stove, field kettle and a cup next to the paper log. The handle arches
+    // over the lid and joins both ears. The spout has a recessed dark mouth.
+    const kettleX=-.87,kettleZ=-.10;
+    fieldCaseShell(m,[kettleX,1.064,kettleZ],[.52,.104,.48],.045,iron);
+    tube(m,[kettleX+.13,1.064,kettleZ-.236],[kettleX+.13,1.064,kettleZ-.27],.032,.032,dark,20);
+    box(m,[kettleX+.13,1.077,kettleZ-.269],[.009,.022,.012],'#c9b397');
+    for(const dx of [-.11,-.06,-.01])box(m,[kettleX+dx,1.061,kettleZ-.240],[.026,.021,.006],'#887a60');
+    for(let k=0;k<5;k++)box(m,[kettleX+.259,1.060,kettleZ-.10+k*.044],[.007,.024,.021],dark);
+    tube(m,[kettleX,1.115,kettleZ],[kettleX,1.14,kettleZ],.195,.19,'#9b704b',24);
+    const body=[[1.14,.155],[1.16,.185],[1.24,.203],[1.34,.186],[1.374,.155],[1.392,.139]];
+    const brushed=m.p.length;
+    deckContour(m,[kettleX,0,kettleZ],body.map(([y,w])=>[y,w,w]),'#a49d8f',64);
+    mapSurfaceTriangles(m,brushed,m.p.length,(x,y,z,c)=>fieldPageUV(3,.11+.78*((x-kettleX)/.406+.5),.83-.67*(y-1.14)/.252));
+    tube(m,[kettleX,1.393,kettleZ],[kettleX,1.415,kettleZ],.148,.116,iron,24);
+    tube(m,[kettleX,1.413,kettleZ],[kettleX,1.448,kettleZ],.045,.037,'#7d5941',16);
+    const arc=(a,r)=>[kettleX+Math.cos(a)*r,1.31+Math.sin(a)*r,kettleZ+.013];
+    for(let i=0;i<16;i++)tube(m,arc(i*Math.PI/16,.204),arc((i+1)*Math.PI/16,.204),.016,.016,i>4&&i<11?iron:brass,8);
+    tube(m,[kettleX,1.22,kettleZ-.15],[kettleX+.035,1.37,kettleZ-.294],.070,.047,'#a7a79a',16);
+    tube(m,[kettleX+.035,1.37,kettleZ-.294],[kettleX+.037,1.376,kettleZ-.300],.034,.032,dark,16);
+    const cupX=-.49;
+    const lip=r=>Array.from({length:24},(_,i)=>[cupX+r*Math.cos(TAU*i/24),1.145,-.29+r*Math.sin(TAU*i/24)]);
+    const cupBase=lip(.061).map(([x,y,z])=>[x,1.015,z]);
+    const inner=lip(.068),outer=lip(.078),low=inner.map(([x,y,z])=>[x,.995+.064,z]);
+    join(m,cupBase,outer,'#a28b6d');cap(m,cupBase,iron,0,[cupX,1.06,-.29]);
+    for(let i=0;i<24;i++)quad(m,outer[i],outer[(i+1)%24],inner[(i+1)%24],inner[i],brass,0,[cupX,1.10,-.29]);
+    recess(m,inner,low,'#706352');cap(m,low,'#494334',0,[cupX,1,-.29]);
+    const handle=[[-.068,1.123],[-.115,1.116],[-.128,1.095],[-.119,1.065],[-.063,1.046]];
+    for(let i=1;i<handle.length;i++)tube(m,[cupX+handle[i-1][0],handle[i-1][1],-.29],[cupX+handle[i][0],handle[i][1],-.29],.011,.011,brass,8);
+    // Open field log with a fabric spine, a pencil and a spring clip.
+    box(m,[.04,1.029,-.14],[.68,.034,.47],'#584f40',0,-.07);
+    for(const s of [-1,1]){
+      const x=.04+s*.165,start=m.p.length;
+      box(m,[x,1.053,-.14],[.318,.021,.435],'#c9bea1');
+      mapSurfaceTriangles(m,start,m.p.length,(px,y,z,c)=>c[1]>1.063?fieldPageUV(s<0?0:1,(px-x)/.318+.5,.5-(z+.14)/.435):null);
+      for(const y of [1.046,1.051,1.055,1.059])box(m,[x,y,-.358],[.309,.0015,.003],'#a69876');
+    }
+    tube(m,[.39,1.068,-.38],[.60,1.068,-.07],.011,.011,brass,8);
+    tube(m,[.60,1.068,-.07],[.617,1.068,-.045],.011,.002,'#594638',8);
+    // Padded carrying case. Separate cores lie in the foam with bore marks.
+    const shellStart=m.p.length;
+    fieldCaseShell(m,[.88,1.11,.06],[.82,.19,.83],.071,iron);
+    mapSurfaceTriangles(m,shellStart,m.p.length,(x,y,z,c)=>c[2]<-.28?fieldPageUV(2,(x-.47)/.82,.2+.41*(y-1.015)/.19):null);
+    fieldCaseShell(m,[.88,1.215,.06],[.76,.052,.77],.045,'#48483f');
+    for(const z of [-.306,-.073,.157,.382])fieldCaseShell(m,[.88,1.250,z],[.70,.052,.06],.022,'#555449');
+    const lid=m.p.length;
+    fieldCaseShell(m,[.88,1.53,.472],[.83,.69,.073],.034,paint);
+    mapSurfaceTriangles(m,lid,m.p.length,(x,y,z,c)=>c[2]<.46?fieldPageUV(2,(x-.465)/.83,1-(y-1.185)/.69):null);
+    // Continuous convoluted foam. The softly rounded cells merge at the
+    // bottom of each valley and never expose the liner between the peaks.
+    const foam=(x,y)=>{
+      const a=(x-.88)*56,b=(y-1.54)*54;
+      return .420-.024*(.5+.5*Math.cos(a+.43*Math.sin(b)))*(.5+.5*Math.cos(b));
+    };
+    const foamAt=(i,j)=>{const x=.525+i*.71/64,y=1.265+j*.53/48;return [x,y,foam(x,y)]};
+    for(let i=0;i<64;i++)for(let j=0;j<48;j++){
+      const start=m.p.length;
+      quad(m,foamAt(i,j),foamAt(i,j+1),foamAt(i+1,j+1),foamAt(i+1,j),'#363b36',0,[.88,1.53,.48]);
+      for(let k=start;k<m.p.length;k+=3){
+        const x=m.p[k],y=m.p[k+1],normal=unit([foam(x+.001,y)-foam(x-.001,y),foam(x,y+.001)-foam(x,y-.001),-.002]);
+        m.n[k]=normal[0];m.n[k+1]=normal[1];m.n[k+2]=normal[2];
+      }
+    }
+    for(const dx of [-.36,.36])box(m,[.88+dx,1.53,.418],[.018,.555,.034],dark);
+    for(const dy of [-.27,.27])box(m,[.88,1.53+dy,.418],[.73,.018,.034],dark);
+    for(const [j,z] of [-.19,.04,.27].entries()){
+      const start=m.p.length;
+      tube(m,[.59,1.305,z],[1.14-j*.025,1.305,z],.067,.071,'#bd9671',32);
+      mapSurfaceTriangles(m,start,m.p.length,(x,y,pz)=>[.511+.475*(x-.59)/.55,.018+j*.28+.24*(y-1.234)/.142]);
+      tube(m,[.77,1.305,z],[.79,1.305,z],.072,.072,'#c9b99a',24);
+    }
+    for(const x of [.57,1.19]){
+      box(m,[x,1.128,-.357],[.094,.13,.035],brass);
+      for(const dx of [-.040,.040])tube(m,[x+dx,1.09,-.379],[x+dx,1.18,-.379],.008,.008,steel,10);
+      tube(m,[x-.040,1.18,-.379],[x+.040,1.18,-.379],.009,.009,steel,10);
+      tube(m,[x-.047,1.193,.428],[x+.047,1.193,.428],.015,.015,brass,12);
+    }
+    tube(m,[.73,1.13,-.360],[.73,1.13,-.427],.016,.016,iron,10);
+    tube(m,[1.03,1.13,-.360],[1.03,1.13,-.427],.016,.016,iron,10);
+    tube(m,[.73,1.13,-.427],[1.03,1.13,-.427],.022,.022,'#393a33',14);
+    // A jointed inspection lamp stays over the core, leaving the aisle open.
+    const arm=[[-1.20,1.02,.46],[-1.20,1.62,.46],[-.71,1.92,.40],[-.37,1.80,.26]];
+    for(let i=1;i<arm.length;i++){
+      for(const dx of [-.031,.031])tube(m,add(arm[i-1],[dx,0,0]),add(arm[i],[dx,0,0]),.016,.016,paint,8);
+      tube(m,add(arm[i],[-.055,0,0]),add(arm[i],[.055,0,0]),.054,.054,iron,12);
+    }
+    box(m,[-.30,1.76,.24],[.34,.11,.21],iron);
+    box(m,[-.30,1.695,.24],[.28,.029,.16],'#ffdfa5',.94);
+    fieldAwning(m);
+    return m;
+  }
+  function goldenCoreRig(m){
+    // Cable tool rig on its four screw jacks. The crown sheaves sit between
+    // the mast rails. A separate draw cable runs back to the hoist drum.
+    const iron='#48504b',ochre='#aa763f',rubber='#353933',x=-4,z=14;
+    for(const dx of [-1.40,1.40])for(const dz of [-1.10,1.10]){
+      box(m,[x+dx,.10,z+dz],[.71,.20,.70],iron);
+      tube(m,[x+dx,.20,z+dz],[x+dx,.72,z+dz],.11,.11,titanium,12);
+      tube(m,[x+dx,.36,z+dz],[x+dx,.54,z+dz],.18,.18,ochre,10);
+    }
+    box(m,[x,.82,z],[3.42,.34,2.75],iron);
+    for(const dx of [-.66,.66])for(const dz of [-.48,.48]){
+      const bottom=[x+dx,.94,z+dz],top=[x+dx*.66,8.33,z+dz*.67];
+      tube(m,bottom,top,.105,.085,ochre,10);
+      for(let k=0;k<6;k++){
+        const f=k/6,g=(k+1)/6,mx=dx*(1-.34*f),mz=dz*(1-.33*f);
+        tube(m,[x+mx,.94+7.39*f,z+mz],[x-dx*(1-.34*g),.94+7.39*g,z+dz*(1-.33*g)],.044,.044,iron,7);
+      }
+    }
+    for(const side of [-1,1]){
+      const sx=x+side*.25;
+      tube(m,[sx-.075,8.28,z],[sx+.075,8.28,z],.39,.39,rubber,24);
+      for(const dx of [-.075,.075])tube(m,[sx+dx-.018,8.28,z],[sx+dx+.018,8.28,z],.425,.425,ochre,24);
+    }
+    tube(m,[x-.59,8.28,z],[x+.59,8.28,z],.074,.074,titanium,10);
+    tube(m,[x-.25,8.28,z+.38],[x-.25,1.77,z+1.07],.032,.032,rubber,8);
+    tube(m,[x-.71,1.67,z+1.03],[x+.69,1.67,z+1.03],.39,.39,iron,22);
+    for(let i=0;i<14;i++)tube(m,[x-.6+i*.088,1.67,z+1.03],[x-.56+i*.088,1.67,z+1.03],.40,.40,rubber,18);
+    for(const dx of [-.82,.82])box(m,[x+dx,1.37,z+1.03],[.15,.80,.68],ochre);
+    box(m,[x-1.22,1.33,z-.24],[.72,.72,1.76],'#798677');
+    for(let k=0;k<8;k++)box(m,[x-1.594,1.37,z-.89+k*.17],[.038,.33,.067],rubber);
+    tube(m,[x+.25,8.28,z-.38],[x+.25,3.35,z-.38],.032,.032,rubber,8);
+    tube(m,[x+.25,3.36,z-.38],[x+.25,1.00,z-.38],.13,.16,steel,16);
+  }
+  function goldenCoreYard(m){
+    const iron='#434b46',ochre='#ab7947',brass='#c6a671',enamel='#768882';
+    // The sampling room sits on its own service deck. The stairs and landing
+    // meet the open doorway and the rail has a gap the width of the stairs.
+    const rear=23.5;
+    for(const x of [-26,-20,-14,-8,-2,4]){
+      for(const z of [rear-2.6,rear+2.6]){
+        box(m,[x,2.05,z],[.36,4.1,.42],iron);
+        box(m,[x,.10,z],[.83,.2,.83],steel);
+      }
+      tube(m,[x,.23,rear+2.6],[x+5.7,3.84,rear+2.6],.10,.10,ochre,7);
+    }
+    box(m,[-11,4.0,rear],[31,.36,6.25],iron);
+    box(m,[-11,5.9,rear+2.65],[30.7,3.5,.28],enamel);
+    box(m,[-11,7.75,rear],[31.6,.38,6.7],enamel);
+    for(let i=0;i<6;i++){
+      const x=-23.9+i*5.05;
+      box(m,[x,4.72,rear-.62],[4.99,1.08,.27],enamel);
+      box(m,[x+2.35,5.92,rear-.62],[.26,3.5,.32],ochre);
+      if(i===1||i===4)box(m,[x,6.22,rear-.58],[4.60,1.72,.12],'#81968c',.11);
+      else{
+        box(m,[x,5.52,rear+.57],[4.48,.14,1.59],steel);
+        for(const dx of [-1.25,.24,1.46]){
+          box(m,[x+dx,5.83,rear+.75],[.78,.50,.64],dx<0?ochre:enamel);
+          box(m,[x+dx,5.88,rear+.414],[.56,.19,.045],dx<0?'#efcc92':'#93b3a8',.48);
+        }
+        box(m,[x,7.32,rear+.22],[2.90,.11,.24],'#ffd8a3',.9);
+      }
+      box(m,[x,6.18,rear-.72],[4.83,.085,.12],iron);
+      box(m,[x,7.25,rear-.90],[4.60,.14,.66],iron);
+      if(i<5){
+        tube(m,[x-2.2,4.17,rear-3],[x-2.2,5.18,rear-3],.052,.052,ochre,8);
+        for(const y of [4.70,5.17])tube(m,[x-2.2,y,rear-3],[x+2.85,y,rear-3],.052,.052,brass,8);
+      }
+    }
+    for(const side of [-1,1]){
+      const x=2+side*.94;
+      tube(m,[x,.09,13.6],[x,4.14,20.6],.12,.12,iron,8);
+      tube(m,[x,1.08,13.6],[x,5.13,20.6],.073,.073,ochre,8);
+      for(const t of [0,.5,1])tube(m,[x,.1+4.05*t,13.6+7*t],[x,1.08+4.05*t,13.6+7*t],.055,.055,ochre,8);
+    }
+    for(let i=1;i<=21;i++)box(m,[2,.197*i-.045,13.6+(i-.5)/3],[1.96,.09,.34],i%3?steel:enamel);
+    // Wet-cut sample saw. A slotted steel table supports the stone under
+    // the sliding bridge. Water and electrical services run down its legs.
+    for(const x of [-19,-12]){
+      for(const dx of [-1.32,1.32])for(const dz of [-.64,.64]){
+        box(m,[x+dx,.61,11+dz],[.12,1.22,.14],enamel);
+        box(m,[x+dx,.065,11+dz],[.29,.13,.29],iron);
+      }
+      box(m,[x,.42,11],[2.85,.12,1.46],iron);
+      for(let t=-4;t<=4;t++)box(m,[x+t*.31,1.23,11],[.26,.18,1.70],steel);
+      tube(m,[x-.35,1.42,10.64],[x+.41,1.42,10.64],.16,.17,'#9b7962',10);
+      for(const dz of [-.52,.52])box(m,[x+.74,1.82,11+dz],[.13,1.02,.14],ochre);
+      box(m,[x+.74,2.32,11],[.32,.18,1.21],ochre);
+      tube(m,[x+.69,1.72,10.89],[x+.78,1.72,10.89],.40,.40,steel,28);
+      tube(m,[x+.50,1.80,11.05],[x+.71,1.80,11.05],.28,.28,enamel,16);
+    }
+    // Dust separator and ductwork beside the laboratory. Three tangent
+    // branches collect dust at different workstations along the back wall.
+    for(const x of [10,14.3]){
+      for(const sx of [-1,1])for(const sz of [-1,1])tube(m,[x+sx*.99,.05,24+sz*.99],[x+sx*.77,4.4,24+sz*.77],.105,.105,iron,8);
+      tube(m,[x,1.48,24],[x,4.68,24],.30,1.48,ochre,28);
+      tube(m,[x,4.68,24],[x,7.38,24],1.48,1.48,enamel,28);
+      tube(m,[x,7.38,24],[x,7.78,24],1.48,.55,steel,28);
+      for(const y of [4.70,6.93,7.36])tube(m,[x,y,24],[x,y+.10,24],1.55,1.55,iron,28);
+      tube(m,[x,7.67,24],[x,9.04,24],.44,.44,steel,18);
+      tube(m,[x,9.04,24],[x,9.04,28],.44,.44,steel,18);
+      box(m,[x,.71,24],[2.15,1.42,2.1],iron);
+    }
+    tube(m,[-27,9.04,28],[15,9.04,28],.46,.46,steel,20);
+    for(let x=-25;x<16;x+=3)tube(m,[x,9.04,28],[x+.12,9.04,28],.52,.52,iron,16);
+    for(const x of [-22,-10,1]){
+      tube(m,[x,9.04,28],[x,9.04,25.3],.25,.25,enamel,14);
+      tube(m,[x,9.04,25.3],[x,7.81,25.3],.25,.25,enamel,14);
+    }
+    // Three racked core trays, with a section of that bore's sandstone still
+    // in each channel. Keep the turnaround aisle clear of both landing fixes.
+    const sample=grow(29018);
+    for(const x of [22.8,27.5])for(const z of [6.3,11.8]){
+      for(const dx of [-1.55,1.55])for(const dz of [-.64,.64])box(m,[x+dx,1.25,z+dz],[.1,2.5,.12],ochre);
+      for(const y of [.34,1.22,2.10]){
+        box(m,[x,y,z],[3.24,.12,1.39],iron);
+        for(let j=-1;j<=1;j++){
+          const cz=z+j*.40,first=x-1.42;
+          box(m,[x,y+.15,cz-.19],[3.10,.19,.045],enamel);
+          for(let n=0;n<4;n++){
+            const a=first+n*.71,l=.49+sample()*.18;
+            tube(m,[a,y+.20,cz],[a+l,y+.20,cz],.147,.143,sample()>.5?'#bc8f62':'#946b54',12);
+            tube(m,[a+.17,y+.20,cz],[a+.20,y+.20,cz],.148,.148,'#d5b490',12);
+          }
+        }
+      }
+    }
+    // Valve stems, inspection doors and threaded collars on the collectors.
+    for(const x of [10,14.3]){
+      for(const y of [2.3,5.54,6.05]){
+        const r=y<4?.63:1.48;
+        tube(m,[x,y,24-r+.08],[x,y,24-r-.09],.23,.26,iron,16);
+        tube(m,[x,y,24-r-.09],[x,y,24-r-.12],.21,.21,brass,16);
+        for(let j=0;j<6;j++){
+          const a=TAU*j/6,bx=x+.234*Math.cos(a),by=y+.234*Math.sin(a);
+          tube(m,[bx,by,24-r-.08],[bx,by,24-r-.13],.043,.039,steel,6);
+        }
+      }
+      tube(m,[x-1.52,4.6,23.8],[x-1.52,7.09,23.8],.108,.108,brass,10);
+    }
+    // Two overhead lifting tracks. Each exposed web has a top and bottom
+    // flange, triangular roof braces and a trolley hanging onto the rail.
+    for(const x of [-13,18]){
+      for(const y of [9.66,10.22])box(m,[x,y,9.4],[.57,.14,23],ochre);
+      box(m,[x,9.94,9.4],[.13,.49,22.90],iron);
+      for(const dz of [-1,8,19]){
+        tube(m,[x,10.23,dz],[x,23.08,dz],.11,.11,iron,10);
+        tube(m,[x,11.2,dz],[x,14.05,dz+2.85],.072,.072,ochre,8);
+      }
+      const z=x<0?8:15;
+      for(const dx of [-.34,.34]){
+        box(m,[x+dx,9.48,z],[.13,.68,1.26],iron);
+        for(const dz of [-.43,.43])tube(m,[x+dx*.36,9.83,z+dz],[x+dx*1.12,9.83,z+dz],.16,.16,steel,14);
+      }
+      box(m,[x,9.13,z],[.91,.31,1.34],ochre);
+      tube(m,[x-.28,8.99,z],[x+.28,8.99,z],.235,.235,iron,16);
+      for(const dx of [-.20,.20])tube(m,[x+dx,8.94,z],[x+dx,5.93,z],.032,.032,iron,8);
+      box(m,[x,5.85,z],[.57,.34,.35],ochre);
+      const hook=[[0,5.69],[0,5.52],[-.07,5.36],[-.24,5.33],[-.36,5.42],[-.37,5.54]];
+      for(let i=1;i<hook.length;i++)tube(m,[x+hook[i-1][0],hook[i-1][1],z],[x+hook[i][0],hook[i][1],z],.062,.055,steel,10);
+    }
+    // Wall-mounted floodlight arms at both work areas.
+    for(const x of [-18,21]){
+      tube(m,[x,7.6,27],[x,7.59,18],.10,.10,iron,10);
+      tube(m,[x,9.02,26],[x,7.64,20],.056,.056,steel,8);
+      for(const dx of [-.63,.63]){
+        box(m,[x+dx,7.47,18],[1.17,.27,.73],iron);
+        box(m,[x+dx,7.316,17.99],[.98,.045,.60],'#ffe3b4',.94);
+      }
+    }
+  }
   function goldenPad(){
-    const m=mesh();
-    box(m,[0,-1.3,-40],[78,2.6,142],'#645857');
+    const m=mesh(),rand=grow(52903);
+    m.surfaceAtlas='art/deck-bay-materials.webp';m.materialScale=8;m.closedSolids=true;
+    box(m,[0,-1.39,-40],[78,2.6,142],'#54504a');
+    for(let i=0;i<13;i++)for(let j=0;j<26;j++){
+      const x=-36+i*6,z=-111+(j+.5)*142/26,depth=142/26,first=m.p.length,turn=rand()<.5,flip=rand()<.5;
+      box(m,[x,-.049,z],[5.978,.098,depth-.022],'#655f53');
+      mapSurfaceTriangles(m,first,m.p.length,(px,y,pz,c)=>{
+        if(c[1]<-.001)return null;
+        let u=(px-x)/6+.5,v=(pz-z)/depth+.5;
+        if(turn)[u,v]=[v,u];
+        return [.503+.494*(flip?1-u:u),.005+.990*v];
+      });
+    }
+    goldenCoreYard(m);goldenCoreRig(m);
     for(let i=0;i<18;i++){
-      const z=24-i*8;box(m,[0,.07,z],[75,.09,.15],'#342e2e');
+      const z=24-i*8;
       for(const sign of [-1,1]){
-        box(m,[sign*26,.12,z],[.35,.07,5.8],'#c39864');
+        box(m,[sign*26,.002,z],[.35,.004,5.8],'#ba975d');
         box(m,[sign*32,.5,z],[.95,.85,.8],steel);box(m,[sign*32,.98,z],[.8,.12,.62],ice,.85);
       }
     }
     // A rock-cut receiving shed. Its open mouth and recessed lamps face inbound traffic.
     for(const side of [-1,1])box(m,[side*34,12,13],[3.5,24,39],'#674f43');
-    box(m,[0,24.3,13],[72,2.6,39],'#876958');box(m,[0,12,32],[72,24,2.4],'#302f31');
+    box(m,[0,24.3,13],[72,2.6,39],'#876958');box(m,[0,4.35,32.3],[72,8.7,2.4],'#49453e');
     for(const z of [-5,3,11,19,27]){
       box(m,[0,22.6,z],[69,1.5,1.1],steel);
       for(const side of [-1,1]){
@@ -4987,6 +6494,135 @@
     }
     return cache[key]=m;
   }
+  function wickSampleApron(m){
+    const bench=mesh(),gold='#ac8850',frame='#63706d',aluminum='#a4aaa1',rubber='#343b3c';
+    const floorWidth=1.24*48,floorLength=1.45*48,dx=floorWidth/10,dz=floorLength/12;
+    // Build the fittings in metres, then place them on the same fracture piece as the deck.
+    for(let x=0;x<10;x++)for(let z=0;z<12;z++){
+      const cx=(x-4.5)*dx,cz=(z-5.5)*dz,start=bench.p.length;
+      box(bench,[cx,-.036,cz],[dx-.023,.072,dz-.023],'#55574f');
+      const finish=(x*3+z*7)%8;
+      mapSurfaceTriangles(bench,start,bench.p.length,(px,y,pz,c)=>{
+        if(c[1]<-.001)return null;
+        let u=(px-cx)/dx+.5,v=(pz-cz)/dz+.5;
+        if(finish&1)[u,v]=[v,u];
+        return [.502+.496*(finish&2?1-u:u),.004+.992*(finish&4?1-v:v)];
+      });
+    }
+    // The runners stop outside the central launch path. Both ends of the gantry
+    // carry a web and two flanges, and the hoist hangs from the lower flange.
+    for(const x of [-20,-10]){
+      for(const z of [17,21]){
+        box(bench,[x,.073,z],[.79,.146,.75],aluminum);
+        box(bench,[x,2.48,z],[.30,4.89,.32],frame);
+        for(const side of [-1,1])box(bench,[x+side*.18,2.48,z],[.075,4.89,.46],frame);
+        tube(bench,[x,3.66,z],[x+(x===-20?1:-1)*1.18,4.82,z],.10,.10,frame,8);
+        for(const sx of [-.29,.29])for(const sz of [-.22,.22])
+          tube(bench,[x+sx,.14,z+sz],[x+sx,.19,z+sz],.058,.055,'#73694e',6);
+      }
+      box(bench,[x,4.96,19],[.39,.31,4.48],frame);
+      tube(bench,[x,5.50,17],[x,5.78,17],.156,.125,'#9a6049',14);
+      for(const y of [5.48,5.79])tube(bench,[x,y,17],[x,y+.055,17],.168,.168,frame,14);
+      for(const sz of [-.12,.12])tube(bench,[x,5.51,17+sz],[x,5.80,17+sz],.018,.018,aluminum,8);
+      tube(bench,[x,1.25,17],[x,4.77,21],.072,.072,aluminum,8);
+    }
+    for(const z of [17,21]){
+      box(bench,[-15,5.23,z],[10.62,.47,.14],gold);
+      for(const y of [5.01,5.45])box(bench,[-15,y,z],[10.75,.085,.44],gold);
+    }
+    box(bench,[-12,4.77,17],[1.47,.32,.68],frame);
+    box(bench,[-12,4.64,16.77],[1.25,.14,.30],'#fff0d4',.92);
+    const carriage=-15.8;
+    for(const z of [17,21])for(const side of [-1,1]){
+      const x=carriage+side*.39;
+      tube(bench,[x,5.11,z-.27],[x,5.11,z-.08],.125,.125,rubber,12);
+      box(bench,[x,4.95,z-.27],[.14,.38,.12],aluminum);
+    }
+    box(bench,[carriage,4.70,19],[1.20,.29,4.62],frame);
+    tube(bench,[carriage-.46,4.37,19],[carriage+.48,4.37,19],.26,.26,steel,16);
+    for(let j=-4;j<=4;j++)tube(bench,[carriage+j*.084,4.37,19],[carriage+j*.084+.046,4.37,19],.279,.279,aluminum,16);
+    for(const s of [-1,1]){
+      tube(bench,[carriage+s*.32,4.39,18.74],[carriage+s*.30,2.72,18.75],.026,.026,rubber,8);
+      tube(bench,[carriage+s*.30,2.72,18.75],[carriage+s*.77,1.63,18.75],.036,.036,aluminum,8);
+    }
+    box(bench,[carriage,2.72,18.75],[.76,.19,.25],gold);
+    // Three transport skids. The one under the spreader is latched for lifting.
+    for(const [i,x] of [carriage,-11.9,-19].entries()){
+      const z=i===1?22.2:18.75,body=i===1?'#ad896a':'#7b8b83';
+      for(const sx of [-.67,.67])box(bench,[x+sx,.12,z],[.27,.24,1.65],rubber);
+      box(bench,[x,.87,z],[1.59,1.30,1.51],body);
+      for(const sx of [-.77,.77]){
+        box(bench,[x+sx,.93,z],[.09,1.41,1.57],frame);
+        box(bench,[x+sx,1.59,z],[.17,.13,.28],gold);
+      }
+      box(bench,[x,1.55,z],[1.66,.09,1.60],aluminum);
+      box(bench,[x,.99,z-.77],[.58,.42,.08],frame);
+      box(bench,[x,1.04,z-.82],[.40,.15,.03],'#899f92',.18);
+    }
+    // Bench with core sleeves under the upper shelf, instrument drawers and work light.
+    for(const z of [5.8,9.4,13]){
+      const x=-13.5;
+      for(const sx of [-.70,.70])for(const sz of [-1.48,1.48]){
+        box(bench,[x+sx,1.14,z+sz],[.11,2.28,.11],aluminum);
+        box(bench,[x+sx,.045,z+sz],[.29,.09,.29],frame);
+      }
+      for(const y of [.27,1.12,2.22])box(bench,[x,y,z],[1.64,.105,3.20],frame);
+      for(let j=-1;j<=1;j++){
+        const cz=z+j*.87;
+        tube(bench,[x-.64,.59,cz],[x+.64,.59,cz],.26,.26,'#8c958c',18);
+        for(const end of [-1,1])tube(bench,[x+end*.58,.59,cz],[x+end*.68,.59,cz],.285,.277,gold,18);
+        tube(bench,[x+.67,.59,cz],[x+.70,.59,cz],.21,.20,rubber,16);
+      }
+      box(bench,[x,1.55,z],[1.37,.75,2.80],'#687876');
+      for(const dy of [1.39,1.70]){
+        box(bench,[x+.70,dy,z],[.10,.27,2.62],aluminum);
+        tube(bench,[x+.78,dy,z-.32],[x+.78,dy,z+.32],.036,.036,frame,8);
+      }
+      box(bench,[x+.72,2.14,z],[.17,.09,1.85],'#ffdcb1',.74);
+    }
+    // Shielded transfer cell. Its open service face exposes the cassette locks,
+    // cable glands and the space behind the visor from an oblique camera.
+    const cellX=4.4,cellZ=26,coating='#aa9e88';
+    box(bench,[cellX,.12,cellZ],[5.66,.24,3.55],frame);
+    box(bench,[cellX,1.81,cellZ+1.62],[5.45,3.30,.20],coating);
+    for(const s of [-1,1]){
+      const x=cellX+s*2.59;
+      box(bench,[x,1.90,cellZ],[.22,3.53,3.40],coating);
+      for(const z of [cellZ-1.54,cellZ+1.46]){
+        box(bench,[x,1.87,z],[.37,3.60,.19],frame);
+        for(const y of [.32,1.95,3.38])tube(bench,[x,y,z-.12],[x,y,z-.17],.073,.066,gold,8);
+      }
+      tube(bench,[x+s*.20,.57,cellZ-1.48],[x+s*.20,2.97,cellZ-1.48],.096,.096,'#856951',12);
+    }
+    box(bench,[cellX,3.64,cellZ],[5.77,.27,3.74],frame);
+    box(bench,[cellX,3.48,cellZ-1.63],[4.91,.14,.32],rubber);
+    for(const sx of [-1.21,1.21])box(bench,[cellX+sx,3.445,cellZ-1.81],[2.19,.058,.06],'#ffdfac',.79);
+    for(let i=0;i<4;i++){
+      const x=cellX-1.88+i*1.25;
+      box(bench,[x,.80,cellZ-.60],[1.16,1.18,1.37],frame);
+      box(bench,[x,1.42,cellZ-.59],[1.21,.12,1.44],aluminum);
+      for(const y of [.56,1.03]){
+        box(bench,[x,y,cellZ-1.30],[1.03,.35,.09],coating);
+        tube(bench,[x-.19,y+.04,cellZ-1.37],[x+.19,y+.04,cellZ-1.37],.031,.031,rubber,8);
+      }
+      box(bench,[x,1.89,cellZ-.60],[1.06,.85,1.15],rubber);
+      for(const sx of [-.26,.26]){
+        const z=cellZ-1.19;
+        tube(bench,[x+sx,1.93,z+.10],[x+sx,1.93,z-.07],.207,.222,aluminum,16);
+        tube(bench,[x+sx,1.93,z-.072],[x+sx,1.93,z-.091],.160,.157,'#4b514d',16);
+      }
+      for(const sx of [-.47,.47])tube(bench,[x+sx,1.53,cellZ-.27],[x+sx,2.71,cellZ-.27],.037,.037,aluminum,8);
+      box(bench,[x,2.43,cellZ-.29],[.97,.45,.078],'#5c797d',.16);
+    }
+    for(const y of [2.04,2.60,3.02])tube(bench,[cellX-2.51,y,cellZ+1.37],[cellX+2.51,y,cellZ+1.37],.078,.078,y===2.60?gold:aluminum,12);
+    const start=m.p.length/3;
+    for(let i=0;i<bench.p.length;i+=3){
+      m.p.push(1.09+bench.p[i]/48,-.0325+bench.p[i+1]/48,.92+bench.p[i+2]/48);
+      m.n.push(bench.n[i],bench.n[i+1],bench.n[i+2]);m.c.push(bench.c[i],bench.c[i+1],bench.c[i+2]);m.e.push(bench.e[i/3]);
+    }
+    m.surfaceAtlas='art/deck-bay-materials.webp';m.materialScale=14;m.uv??=[];
+    for(let i=0;i<bench.uv.length;i++)if(bench.uv[i]!==undefined)m.uv[2*start+i]=bench.uv[i];
+  }
   function wickSurvey(part=null){
     const m=mesh();
     if(part===null||part===0){
@@ -5003,12 +6639,18 @@
       box(m,[1.08,.23,0],[.48,.35,.55],titanium);
       box(m,[1.08,.26,.285],[.34,.12,.018],'#688b98',.35);
       // Service apron, retractable umbilicals and a sheltered walkway to the hatch.
-      box(m,[1.09,-.065,.92],[1.24,.065,1.45],steel);
+      box(m,[1.09,-.0665,.92],[1.24,.065,1.45],steel);
+      wickSampleApron(m);
       for(let j=0;j<14;j++){
-        const z=.26+j*.10;box(m,[1.09,-.029,z],[1.19,.006,.008],dark);
+        const z=.26+j*.10;
         for(const side of [-1,1]){
-          box(m,[1.09+side*.43,-.022,z],[.015,.006,.064],amber,.14);
-          if(j%3===0)box(m,[1.09+side*.57,-.013,z],[.024,.016,.025],ice,.8);
+          box(m,[1.09+side*.43,-.0324,z],[.009,.0002,.060],'#b9a172');
+          if(j%3===0){
+            const x=1.09+side*.57;
+            box(m,[x,-.030,z],[.017,.005,.015],charcoal);
+            tube(m,[x,-.0275,z],[x,-.025,z],.0068,.0056,titanium,12);
+            tube(m,[x,-.025,z],[x,-.0238,z],.0049,.0044,ice,12,.66);
+          }
         }
       }
       for(let j=0;j<4;j++){
@@ -5254,5 +6896,5 @@
     }
     return m;
   }
-  globalThis.Landmarks=Object.freeze({fragmentTurret:()=>cache.fragmentTurret??=fragmentTurret(),furnaceWatch,assayHoppers:()=>cache.assayHoppers??=assayHoppers(),manifestPanel:stamp=>cache['manifest panel '+stamp]??=manifestPanel(stamp),harborWheel:()=>cache.harborWheel??=harborWheel(),harborCart:n=>cache['ore cart '+n]??=harborCart(n),saffronHarbor:spec=>cache['saffron harbor '+spec.number]??=saffronHarbor(spec),harborShutter:()=>cache.harborShutter??=harborShutter(),freightCoupler:length=>cache['freight coupling '+length]??=freightCoupler(length),freightJaw:length=>cache['freight jaw '+length]??=freightJaw(length),gloamingLift:()=>cache.gloamingLift??=gloamingLift(),gloamingSeats,walkerMiner:(id=0)=>cache['walker-miner-'+id]??=walkerMiner(id),minerGunSeats,walkerServiceDeck:()=>cache.walkerServiceDeck??=walkerServiceDeck(),miningLink:length=>cache['mine-link-'+length]??=miningLink(length),miningCutter:()=>cache.mineCutter??=miningCutter(),gloamingShell:base=>cache['gloaming shell '+base]??=gloamingShell(base),gloamingWorks:base=>cache['gloaming works '+base]??=gloamingWorks(base),siltShale:seed=>cache['siltShale'+seed]??=siltShale(seed),alboradaScrap:seed=>cache['alborada scrap '+seed]??=alboradaScrap(seed),alborada:()=>cache.alborada??=alboradaHull(),mantleFragment:seed=>cache['mantle fragment '+seed]??=mantleFragment(seed),cityPowerSupply:seed=>cache['city power '+seed]??=cityPowerSupply(seed),cityGun:()=>cache.cityGun??=cityGunPlatform(),outerBattery:tall=>cache['outer wall turret '+tall]??=outerBattery(tall),outerSphereGenerator:seed=>cache['outer generator '+seed]??=outerSphereGenerator(seed),outerAirlock:()=>cache.outerAirlock??=outerAirlock(),outerDome:()=>cache.outerDome??=outerDome(),prisonIce:(seed,detail=true)=>cache['prison ice '+seed+' '+detail]??=prisonIce(seed,detail),prisonCradle:()=>cache.prisonCradle??=prisonCradle(),slipCoupling,parkedUndercarriage,veilFlagship:registry=>cache['veil flagship '+registry]??=veilFlagship(registry),veilPump:()=>cache.veilPump??=veilPump(),veilRotor:()=>cache.veilRotor??=veilRotor(),veilFragment:part=>cache['veil '+part]??=veilFragment(part),veilYardModule:part=>cache['veil '+part]??=veilYardModule(part),cedarSpan:()=>cache.cedarSpan??=arch('geology'),cedarPavilions:()=>cache.cedarPavilions??=arch('pavilions'),cedarGenerator:()=>cache.cedarGenerator??=cedarGenerator(),cedarHall:()=>cache.cedarHall??=cedarHall(),cedarFoundation:()=>cache.cedarFoundation??=cedarFoundation(),silverOutcrop:()=>cache.silverOutcrop??=silverOutcrop(),silverLiftWorks:()=>cache.silverLiftWorks??=silverLiftWorks(),silverLiftCar:()=>cache.silverLiftCar??=silverLiftCar(),spireLink:i=>cache['spireLink'+i]??=spireLink(i),spireRock:()=>cache.spireRock??=spireRock(),frostlineMine:detailed=>cache["frostlineMine"+detailed]??=frostlineMine(detailed),badlandsRock:()=>cache.badlandsRock??=spireRock(false,true),badlandsRepairQuay:()=>cache.badlandsRepairQuay??=badlandsRepairQuay(),badlandsHoist:()=>cache.badlandsHoist??=badlandsHoist(),amberRock:()=>cache.amberRock??=spireRock(true),amberPrintWorks:()=>cache.amberPrintWorks??=amberPrintWorks(),spireQuays:()=>cache.spireQuays??=spireQuays(),quietLandingHub:()=>cache.quietLandingHub??=quietLandingHub(),slateLandingWorks:()=>cache.slateLandingWorks??=slateLandingWorks(),slateFreightTrolley:()=>cache.slateFreightTrolley??=slateFreightTrolley(),goldenCanyon:detailed=>cache["goldenCanyon"+detailed]??=goldenCanyon(detailed),goldenBluff:()=>cache.goldenBluff??=goldenBluff(),goldenPad:()=>cache.goldenPad??=goldenPad(),senetPanels:()=>cache.senetPanels??=senetPanels(),lanternOreLift:()=>cache.lanternOreLift??=lanternOreLift(),lanternWorks:()=>cache.lanternWorks??=lanternWorks(),freightProjector:head=>cache['freightProjector'+head]??=freightProjector(head),customsMast:()=>cache.customsMast??=customsMast(),assayBottle:()=>cache.assayBottle??=assayBottle(),disposalCrate:v=>cache['disposalCrate'+v]??=disposalCrate(v),dispatchDrum:()=>cache.dispatchDrum??=dispatchDrum(),brokenDepot:side=>cache['depotFragment'+side]??=brokenDepot(side),courierRack:()=>cache.courierRack??=courierRack(),courierLatch:()=>cache.courierLatch??=courierLatch(),criticalCase:id=>cache['criticalCase'+id]??=criticalCase(id),recoveryCase:v=>cache['freightCase'+v]??=recoveryCase(v),blastPlate:()=>{if(!cache.blastPlate){const m=mesh();box(m,[0,0,0],[1.7,.08,.76],steel);box(m,[-.2,.07,0],[1,.08,.07],titanium);cache.blastPlate=m}return cache.blastPlate},sphereShell:()=>cache.shell??=sphereShell(),sphereGenerator:()=>cache.generator??=sphereGenerator(),sphereCity:()=>cache.city??=sphereCity(),sphereCrystal:()=>cache.crystal??=sphereCrystal(),cityField:()=>cache.cityField??=cityField(),verdantColony:()=>cache.verdantColony??=verdantColony(),hollowProcessingWorks:()=>cache.hollowProcessingWorks??=hollowProcessingWorks(),hollowTrackingDish:()=>cache.hollowTrackingDish??=trackingDish(),berthGallery:()=>cache.berthGallery??=berthGallery(),landingRing:()=>cache.landingRing??=landingRing(),sphereSeal:()=>{if(!cache.seal){const m=mesh();disc(m,-1,1,275,275,'#799cb8',64,.35);for(let i=1;i<9;i++)ring(m,i*30,2,1.5,48,'#b8e1e3',.52);cache.seal=m}return cache.seal},choirGunSocket:()=>cache.choirGunSocket??=choirGunSocket(),choirGunEmitter:()=>cache.choirGunEmitter??=choirGunEmitter(),choirGunboat:()=>cache.choirGunboat??=choirGunboat(),choirLaunchVessel:()=>cache.choirLaunchVessel??=choirLaunchVessel(),lairSeal:()=>{const m=mesh();disc(m,-.4,.4,136,136,'#9e80c8',72,.4);return m},lairChamber:()=>cache.lairChamber??=lairChamber(),shellBattery:()=>cache.shellBattery??=shellBattery(),choirLair:(surveyed=false)=>surveyed?(cache.shellLair??=choirLair(true)):(cache.choirLair??=choirLair()),lairEmitter:(active=true)=>cache['lair emitter '+active]??=lairEmitter(active),lairCell,trackingDish,prisonWard:()=>cache.ward??=prisonWard(),prisonLock:()=>cache.prisonLock??=prisonLock(),prisonDoor:()=>cache.prisonDoor??=prisonDoor(),slipFrame,wagerGallery:()=>cache.wagerGallery??=wagerGallery(),wagerBerth:()=>cache.wagerBerth??=wagerBerth(),bellOreWorks:()=>cache.bellWorks??=bellOreWorks(),bellTrolley:()=>cache.bellTrolley??=bellTrolley(),bellOreSkip:()=>cache.bellOreSkip??=bellOreSkip(),fieldReceiver:type=>cache["field-"+type]??=fieldReceiver(type),timingRecorder:()=>cache.timingRecorder??=timingRecorder(),constructionCoil:stage=>cache['construction-coil-'+stage]??=constructionCoil(stage),brokenOreCoil:()=>cache.brokenOreCoil??=brokenOreCoil(),channelBeacon:()=>cache.channelBeacon??=channelBeacon(),miningCharge,wagerFrame:()=>cache.wagerFrame??=wagerFrame(),surveyCollar,wickSurvey,collectionStation:(part=null)=>cache['collector-station-'+part]??=collectionStation(part),quietLandingYard:()=>cache.yard??=quietLandingYard(),yardHoist:()=>cache.yardHoist??=yardHoist(),yardHoistWheel:()=>cache.hoistWheel??=yardHoistWheel(),yardVisitorBerth:()=>cache.yardVisitor??=yardVisitorBerth(),yardTransferCabin:()=>cache.yardCar??=yardTransferCabin(),yardGangway:()=>cache.yardBridge??=yardGangway(),margravine:(part='')=>cache['margravine'+part]??=margravine(part),sundial:()=>cache.sundial??=sundial(),directorateGunboat:(registry='Directorate')=>cache['gunboat '+registry]??=directorateGunboat(registry),researchLab:rock=>rock?(cache.labRock??=researchLab(true)):(cache.labStructure??=researchLab(false)),shutterLeaf:lab=>lab?(cache.labLeaf??=shutterLeaf(true)):(cache.ferryLeaf??=shutterLeaf(false)),carrierHangar:()=>cache.carrierHangar??=carrierHangar(),cruiserCradle,cruiserBarrels,abandonedLoadingArm:()=>cache.loadingArm??=abandonedLoadingArm(),tugEmblem,apronCable:plug=>cache['apron cable '+plug]??=apronCable(plug),apronServiceCart:(type,finish)=>cache[type+' service cart '+finish]??=apronServiceCart(type,finish),landingGear,landingFeet,custodyPad,custodyMouth,custodyBay:()=>cache.custodyBay??=custodyBay(),custodyBerth:()=>cache.custodyBerth??=custodyBerth(),custodyShutter:()=>cache.custodyShutter??=custodyShutter(),custodyCart:()=>cache.cart??=custodyCart(),custodyWheel:()=>cache.cartWheel??=custodyWheel(),deckUniform,deckFingerSegment:()=>cache.fingerSegment??=deckFingerSegment(),deckTempleHair:side=>cache['temple hair '+side]??=deckTempleHair(side),deckHead,deckLimb,pressureWheel,pressureDial,pressureNeedle,podSeat:()=>cache.podSeat??=podSeat(),podJaw:()=>cache.podJaw??=podJaw(),rescuePod:()=>cache.rescuePod??=rescuePod(),prisonTransport:()=>cache.prisonTransport??=prisonTransport(),freightDepot:()=>cache.freightDepot??=freightDepot(),foundryBattery:()=>cache.foundryBattery??=foundryBattery(),yardBattery:()=>cache.yardBattery??=platform(false),platform:()=>cache.platform??=(platform()),archFeedPlinth:()=>cache.archPlinth??=archFeedPlinth(),archCoil:()=>cache.archCoil??=archCoil(),archFoundation,arch:()=>cache.arch??=(arch()),nomad:()=>cache.nomad??=(nomad())});
+  globalThis.Landmarks=Object.freeze({admissionThumb:()=>cache.admissionThumb??=admissionThumb(),admissionReader:state=>cache['arrival reader '+state]??=admissionReader(state),hearthCoat:role=>cache['arrival coat '+role]??=hearthCoat(role),hearthSleeve:(part,role,side)=>cache['arrival sleeve '+part+role+side]??=hearthSleeve(part,role,side),hearthWardLeaf:()=>cache.hearthWardLeaf??=hearthWardLeaf(),hearthArrivalHall:()=>cache.hearthArrivalHall??=hearthArrivalHall(),hearthStretcher:()=>cache.hearthStretcher??=hearthStretcher(),havenBoat:()=>cache.havenBoat??=havenBoat(),havenHub:()=>cache.havenHub??=havenHub(),havenDome:(ward,broken=false)=>cache['haven dome '+ward+' '+broken]??=havenDome(ward,broken),havenBridge:length=>cache['haven bridge '+length]??=havenBridge(length),havenRemnant:(kind,serial)=>cache['haven remnant '+serial]??=havenRemnant(kind,serial),fragmentTurret:()=>cache.fragmentTurret??=fragmentTurret(),furnaceWatch,assayHoppers:()=>cache.assayHoppers??=assayHoppers(),manifestPanel:stamp=>cache['manifest panel '+stamp]??=manifestPanel(stamp),harborWheel:()=>cache.harborWheel??=harborWheel(),harborCart:n=>cache['ore cart '+n]??=harborCart(n),saffronHarbor:spec=>cache['saffron harbor '+spec.number]??=saffronHarbor(spec),harborShutter:()=>cache.harborShutter??=harborShutter(),freightCoupler:length=>cache['freight coupling '+length]??=freightCoupler(length),freightJaw:length=>cache['freight jaw '+length]??=freightJaw(length),gloamingLift:()=>cache.gloamingLift??=gloamingLift(),gloamingSeats,walkerMiner:(id=0)=>cache['walker-miner-'+id]??=walkerMiner(id),minerGunSeats,walkerServiceDeck:()=>cache.walkerServiceDeck??=walkerServiceDeck(),miningLink:length=>cache['mine-link-'+length]??=miningLink(length),miningCutter:()=>cache.mineCutter??=miningCutter(),gloamingShell:base=>cache['gloaming shell '+base]??=gloamingShell(base),gloamingWorks:base=>cache['gloaming works '+base]??=gloamingWorks(base),siltShale:seed=>cache['siltShale'+seed]??=siltShale(seed),alboradaScrap:seed=>cache['alborada scrap '+seed]??=alboradaScrap(seed),alborada:()=>cache.alborada??=alboradaHull(),mantleFragment:seed=>cache['mantle fragment '+seed]??=mantleFragment(seed),cityPowerSupply:seed=>cache['city power '+seed]??=cityPowerSupply(seed),cityGun:()=>cache.cityGun??=cityGunPlatform(),outerBattery:tall=>cache['outer wall turret '+tall]??=outerBattery(tall),outerSphereGenerator:seed=>cache['outer generator '+seed]??=outerSphereGenerator(seed),outerAirlock:()=>cache.outerAirlock??=outerAirlock(),outerDome:()=>cache.outerDome??=outerDome(),prisonIce:(seed,detail=true)=>cache['prison ice '+seed+' '+detail]??=prisonIce(seed,detail),prisonCradle:()=>cache.prisonCradle??=prisonCradle(),slipCoupling,parkedUndercarriage,veilFlagship:registry=>cache['veil flagship '+registry]??=veilFlagship(registry),veilPump:()=>cache.veilPump??=veilPump(),veilRotor:()=>cache.veilRotor??=veilRotor(),veilFragment:part=>cache['veil '+part]??=veilFragment(part),veilYardModule:part=>cache['veil '+part]??=veilYardModule(part),cedarSpan:()=>cache.cedarSpan??=arch('geology'),cedarPavilions:()=>cache.cedarPavilions??=arch('pavilions'),cedarGenerator:()=>cache.cedarGenerator??=cedarGenerator(),cedarHall:()=>cache.cedarHall??=cedarHall(),cedarFoundation:()=>cache.cedarFoundation??=cedarFoundation(),silverOutcrop:()=>cache.silverOutcrop??=silverOutcrop(),silverLiftWorks:()=>cache.silverLiftWorks??=silverLiftWorks(),silverLiftCar:()=>cache.silverLiftCar??=silverLiftCar(),spireLink:i=>cache['spireLink'+i]??=spireLink(i),spireRock:()=>cache.spireRock??=spireRock(),frostlineMine:detailed=>cache["frostlineMine"+detailed]??=frostlineMine(detailed),badlandsRock:()=>cache.badlandsRock??=spireRock(false,true),badlandsRepairQuay:()=>cache.badlandsRepairQuay??=badlandsRepairQuay(),badlandsHoist:()=>cache.badlandsHoist??=badlandsHoist(),amberRock:()=>cache.amberRock??=spireRock(true),amberPrintWorks:()=>cache.amberPrintWorks??=amberPrintWorks(),spireQuays:()=>cache.spireQuays??=spireQuays(),quietLandingHub:()=>cache.quietLandingHub??=quietLandingHub(),slateLandingWorks:()=>cache.slateLandingWorks??=slateLandingWorks(),slateFreightTrolley:()=>cache.slateFreightTrolley??=slateFreightTrolley(),goldenCanyon:detailed=>cache["goldenCanyon"+detailed]??=goldenCanyon(detailed),goldenBluff:()=>cache.goldenBluff??=goldenBluff(),goldenPad:()=>cache.goldenPad??=goldenPad(),goldenSurveyBench:()=>cache.goldenSurveyBench??=goldenSurveyBench(),goldenCutFace:()=>cache.goldenCutFace??=goldenCutFace(),senetPanels:()=>cache.senetPanels??=senetPanels(),lanternOreLift:()=>cache.lanternOreLift??=lanternOreLift(),lanternWorks:()=>cache.lanternWorks??=lanternWorks(),freightProjector:head=>cache['freightProjector'+head]??=freightProjector(head),customsMast:()=>cache.customsMast??=customsMast(),assayBottle:()=>cache.assayBottle??=assayBottle(),disposalCrate:v=>cache['disposalCrate'+v]??=disposalCrate(v),dispatchDrum:()=>cache.dispatchDrum??=dispatchDrum(),brokenDepot:side=>cache['depotFragment'+side]??=brokenDepot(side),courierRack:()=>cache.courierRack??=courierRack(),courierLatch:()=>cache.courierLatch??=courierLatch(),criticalCase:id=>cache['criticalCase'+id]??=criticalCase(id),recoveryCase:v=>cache['freightCase'+v]??=recoveryCase(v),blastPlate:()=>{if(!cache.blastPlate){const m=mesh();box(m,[0,0,0],[1.7,.08,.76],steel);box(m,[-.2,.07,0],[1,.08,.07],titanium);cache.blastPlate=m}return cache.blastPlate},sphereShell:()=>cache.shell??=sphereShell(),sphereGenerator:()=>cache.generator??=sphereGenerator(),sphereCity:()=>cache.city??=sphereCity(),sphereCrystal:()=>cache.crystal??=sphereCrystal(),cityField:()=>cache.cityField??=cityField(),verdantColony:()=>cache.verdantColony??=verdantColony(),hollowProcessingWorks:()=>cache.hollowProcessingWorks??=hollowProcessingWorks(),hollowTrackingDish:()=>cache.hollowTrackingDish??=trackingDish(),berthGallery:()=>cache.berthGallery??=berthGallery(),landingRing:()=>cache.landingRing??=landingRing(),sphereSeal:()=>{if(!cache.seal){const m=mesh();disc(m,-1,1,275,275,'#799cb8',64,.35);for(let i=1;i<9;i++)ring(m,i*30,2,1.5,48,'#b8e1e3',.52);cache.seal=m}return cache.seal},choirGunSocket:()=>cache.choirGunSocket??=choirGunSocket(),choirGunEmitter:()=>cache.choirGunEmitter??=choirGunEmitter(),choirGunboat:()=>cache.choirGunboat??=choirGunboat(),choirLaunchVessel:()=>cache.choirLaunchVessel??=choirLaunchVessel(),lairSeal:()=>{const m=mesh();disc(m,-.4,.4,136,136,'#9e80c8',72,.4);return m},lairChamber:()=>cache.lairChamber??=lairChamber(),shellBattery:()=>cache.shellBattery??=shellBattery(),choirLair:(surveyed=false)=>surveyed?(cache.shellLair??=choirLair(true)):(cache.choirLair??=choirLair()),lairEmitter:(active=true)=>cache['lair emitter '+active]??=lairEmitter(active),lairCell,trackingDish,prisonWard:()=>cache.ward??=prisonWard(),prisonLock:()=>cache.prisonLock??=prisonLock(),prisonDoor:()=>cache.prisonDoor??=prisonDoor(),slipFrame,wagerGallery:()=>cache.wagerGallery??=wagerGallery(),wagerBerth:()=>cache.wagerBerth??=wagerBerth(),bellOreWorks:()=>cache.bellWorks??=bellOreWorks(),bellTrolley:()=>cache.bellTrolley??=bellTrolley(),bellOreSkip:()=>cache.bellOreSkip??=bellOreSkip(),fieldReceiver:type=>cache["field-"+type]??=fieldReceiver(type),timingRecorder:()=>cache.timingRecorder??=timingRecorder(),constructionCoil:stage=>cache['construction-coil-'+stage]??=constructionCoil(stage),brokenOreCoil:()=>cache.brokenOreCoil??=brokenOreCoil(),channelBeacon:()=>cache.channelBeacon??=channelBeacon(),miningCharge,wagerFrame:()=>cache.wagerFrame??=wagerFrame(),surveyCollar,wickSurvey:(part=null)=>cache['wick survey '+part]??=wickSurvey(part),collectionStation:(part=null)=>cache['collector-station-'+part]??=collectionStation(part),quietLandingYard:()=>cache.yard??=quietLandingYard(),yardHoist:()=>cache.yardHoist??=yardHoist(),yardHoistWheel:()=>cache.hoistWheel??=yardHoistWheel(),yardVisitorBerth:()=>cache.yardVisitor??=yardVisitorBerth(),yardTransferCabin:()=>cache.yardCar??=yardTransferCabin(),yardGangway:()=>cache.yardBridge??=yardGangway(),margravine:(part='')=>cache['margravine'+part]??=margravine(part),sundial:()=>cache.sundial??=sundial(),directorateGunboat:(registry='Directorate')=>cache['gunboat '+registry]??=directorateGunboat(registry),researchLab:rock=>rock?(cache.labRock??=researchLab(true)):(cache.labStructure??=researchLab(false)),shutterLeaf:lab=>lab?(cache.labLeaf??=shutterLeaf(true)):(cache.ferryLeaf??=shutterLeaf(false)),carrierHangar:()=>cache.carrierHangar??=carrierHangar(),cruiserCradle,cruiserBarrels,abandonedLoadingArm:()=>cache.loadingArm??=abandonedLoadingArm(),tugEmblem,boardingStair:(height,side)=>cache['boarding stair '+height.toFixed(3)+' '+side]??=boardingStair(height,side),apronCable:plug=>cache['apron cable '+plug]??=apronCable(plug),apronServiceCart:(type,finish)=>cache[type+' service cart '+finish]??=apronServiceCart(type,finish),landingGear,landingFeet,custodyPad,custodyMouth,custodyBay:()=>cache.custodyBay??=custodyBay(),custodyBerth:()=>cache.custodyBerth??=custodyBerth(),custodyShutter:()=>cache.custodyShutter??=custodyShutter(),custodyCart:()=>cache.cart??=custodyCart(),custodyWheel:()=>cache.cartWheel??=custodyWheel(),deckUniform,deckFingerSegment:()=>cache.fingerSegment??=deckFingerSegment(),deckTempleHair:side=>cache['temple hair '+side]??=deckTempleHair(side),deckHead,deckLimb,pressureWheel,pressureDial,pressureNeedle,podSeat:()=>cache.podSeat??=podSeat(),podJaw:()=>cache.podJaw??=podJaw(),rescuePod:()=>cache.rescuePod??=rescuePod(),prisonTransport:()=>cache.prisonTransport??=prisonTransport(),freightDepot:()=>cache.freightDepot??=freightDepot(),foundryBattery:()=>cache.foundryBattery??=foundryBattery(),yardBattery:()=>cache.yardBattery??=platform(false),platform:()=>cache.platform??=(platform()),archFeedPlinth:()=>cache.archPlinth??=archFeedPlinth(),archCoil:()=>cache.archCoil??=archCoil(),archFoundation,arch:()=>cache.arch??=(arch()),nomad:()=>cache.nomad??=(nomad())});
 })();

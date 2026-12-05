@@ -10,6 +10,7 @@ function damageEscort(e,damage,shieldDamage=damage,kind,player=false){
  }
  // The opening convoy's flagship can limp to Foundry after the ambush.
  let hullFloor=e.freightSlot===0&&!player?Math.min(e.health,e.maxHealth*.09):0;
+ if(e.bomber!==undefined&&p.mission?.assault?.rally?.wings?.support&&!player)hullFloor=Math.min(e.health,e.maxHealth*.9);
  if(e.prisonTransport&&p.mission?.foundryRevision>=5&&!player){
   // Preserve the approach until Rook gets the mayday. Under attack the
   // pressure hull can fall through the original 4% and 2% distress marks.

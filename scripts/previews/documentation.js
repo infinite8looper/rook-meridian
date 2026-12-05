@@ -1,6 +1,16 @@
 // These pilots run inside the browser capture tab. All drawing and HUD updates
 // belong to the shipped game. No screenshot pixels are inputs to these recipes.
 function documentationPreview(scene,pointShip){
+ if(scene.hearthArrival!=null){
+  p=newPilot('classic');p.hearthArrival={at:scene.hearthArrival};spawnLocal();beginHearthArrival();
+  if(cinema?.frames[cinema.index].shot!=='arrival')throw Error('Hearth medical arrival missing');
+  return ()=>updateHearthArrival(0);
+ }
+ if(scene.havenOpening!=null){
+  p=newPilot('classic');p.havenOpening={at:scene.havenOpening};spawnLocal();beginHavenOpening();
+  if(cinema?.frames[cinema.index].shot!=='haven')throw Error('Haven Seven opening missing');
+  return ()=>updateHavenOpening(0);
+ }
  const frame=()=>{renderFlightFrame(1/60);updateHUD()};
  const at=scene.port||'Newark Station';
  p=newPilot('free');p.port=at;p.system=scene.system||'New York';p.rank=22;
@@ -327,6 +337,21 @@ function documentationPreview(scene,pointShip){
   }
   if(world.some(e=>e.kind==='planet'&&dist(e.pos,flight.pos)<=e.r))throw Error('Survey camera inside a planet');
   flight.throttle=0;flight.vel=[0,0,0];focusId=body.id;updateEnvironment(0);
+  return frame;
+ }
+ if(scene.haven){
+  p.port=null;spawnLocal();enterFlight();
+  const piece=world.find(e=>e.havenSection===scene.haven);
+  if(!piece)throw Error('Haven Seven section missing from the chart');
+  const axes=V.basis(piece.yaw,piece.pitch,piece.roll),close=scene.haven===4;
+  flight.pos=mountToWorld(close?[6,6,40]:[-23,22,106],piece.pos,axes,1);
+  const aim=mountToWorld(close?[1,1.8,2]:[1,3,0],piece.pos,axes,1);
+  pointShip(V.unit(V.sub(aim,flight.pos)));flight.throttle=0;flight.vel=[0,0,0];
+  // Bank the pilot along the broken decks, as when matching a hull for inspection.
+  flight.roll=Math.atan2(-V.dot(axes[1],flight.direction[0]),V.dot(axes[1],flight.direction[1]));
+  flight.direction=V.basis(flight.yaw,flight.pitch,flight.roll);
+  focusId=piece.id;updateEnvironment(0);updateDiscoveries();scanTarget();
+  if(!Object.values(p.notebook||{}).some(e=>e.havenSection===scene.haven))throw Error('Section survey was not logged');
   return frame;
  }
  if(scene.alborada){
@@ -669,6 +694,14 @@ function documentationPreview(scene,pointShip){
   }
   if(p.chapter===12)p.mission.sphereRevision=1;
   spawnLocal();enterFlight();
+  if(scene.kilnArrival){
+   const s=p.mission.assault;
+   Object.assign(s,{approach:'base',engaged:true,down:[0,1]});
+   Object.assign(s.rally,{age:54,baseAt:28,heard:3,sighted:true,contact:true,launchAt:55});
+   buildStage(false);
+   for(let i=0;i<22;i++)updateFlight(.05);
+   if(!depotRallyShip(3)?.depotTube||world.filter(e=>e.depotFlight!=null&&!e.dead).length!==5)throw Error('Kiln failed to meet Slate at the depot');
+  }
   if(scene.depotBattery){
    const s=p.mission.assault;
    Object.assign(s,{approach:'base',engaged:true});
@@ -678,7 +711,7 @@ function documentationPreview(scene,pointShip){
   if(scene.depot){
    const s=p.mission.assault;
    if(!s.rally.surveyed)throw Error('The depot capture needs the current strike');
-   Object.assign(s,{approach:'base',engaged:true,inbound:true,runTime:14,down:[0,1,2,3,4,5]});
+   Object.assign(s,{approach:'base',engaged:true,inbound:true,runTime:18.2,down:[0,1,2,3,4,5]});
    Object.assign(s.rally,{age:63,baseAt:27,sighted:true,heard:3,contact:true,relief:true,runJoined:true});
    if(s.rally.wings){
     s.rally.wings.lastSlot=12;s.rally.wings.nextLaunch=s.rally.age+7;
@@ -706,6 +739,7 @@ function documentationPreview(scene,pointShip){
    for(let i=0;i<650&&!expeditionShip('otto')?.npcPort;i++)updateFlight(.05);
    for(let i=0;i<30;i++)updateFlight(.05);
   }else if(scene.depot){
+   // The wide broadcast uses its own fixed camera. Keep Rook outside the strike flight's path.
    look(subject,scene.offset);
    // Reach the station through an ordinary torpedo launched by Kiln's surviving crew.
    let torpedo;
@@ -717,7 +751,7 @@ function documentationPreview(scene,pointShip){
    if(p.mission.assault.rally.impactAt!=null)throw Error('The shot began after torpedo impact');
    if(!scene.motion){
     for(let i=0;i<240&&(p.mission.assault.rally.fuseEvents||0)<3;i++)updateFlight(.05);
-    if(!depotCameraActive()||subject.dead)throw Error('The depot camera missed the burning station');
+    if(!depotCameraActive()||subject.dead)throw Error('The depot camera missed the burning station '+JSON.stringify({impact:p.mission.assault.rally.impactAt,age:p.mission.assault.rally.age,miss:dist(torpedo.pos,subject.pos),expired:torpedo.age>=torpedo.ttl,manual:p.mission.assault.rally.manualCamera,live:!subject.dead,stage:step()?.kind,system:p.system,assigned:p.mission.system}));
    }
   }else if(scene.foundryCasualty){
    const lead=world.find(e=>e.convoy),state=p.mission.convoy,ring=lead?.rings[1];
@@ -732,6 +766,9 @@ function documentationPreview(scene,pointShip){
    const aim=mountToWorld([-.57,-.06,.04],subject.pos,basis,subject.scale);
    launchBolt(V.sub(aim,V.mul(basis[0],spec.projectileSpeed*.60)),V.mul(basis[0],spec.projectileSpeed),
      {source:shooter.id,who:'enemy',victim:subject.id,weaponKind:spec.kind,weaponIndex:shooter.gunIndex,damage:spec.damage,col:spec.color,ttl:1});
+  }else if(scene.kilnArrival){
+   const axes=V.basis(subject.yaw,subject.pitch,subject.roll);
+   look(subject,mountToWorld([-22,-12,27],[0,0,0],axes,1));
   }else if(scene.depotBattery){
    look(subject,scene.offset,[0,-8,0]);
    if(!subject.foundryBattery||npcWeaponMounts(subject).length!==4)throw Error('Missing west battery or its gun crews');
@@ -841,6 +878,10 @@ function documentationPreview(scene,pointShip){
  }
  look(body,scene.offset||[32,25,-Math.max(115,body.r*2.8)]);
  flight.view=scene.view||'cockpit';
+ if(scene.controls==='strafe'){
+  keys.add('KeyD');updateFlight(.06);keys.delete('KeyD');
+  if(flight.sideThrust<.5||!shipMesh(ship().model).maneuverPorts)throw Error('Missing active lateral jets');
+ }
  if(scene.controls==='boost'){
   if(flight.view==='turret'){flight.turretYaw=.7;flight.turretPitch=.52;}
   keys.add('Tab');for(let i=0;i<70;i++)updateFlight(1/120);

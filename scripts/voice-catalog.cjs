@@ -106,6 +106,14 @@ for(const [speaker,line] of opening){
   add(line,speaker);
   lines.find(entry=>entry.key===VoiceBank.key(line,speaker)).scene='hearth';
 }
+const haven=vm.runInNewContext(fs.readFileSync('src/haven-opening.js','utf8')+'\nhavenRadio');
+for(const {line,speaker} of haven){
+ add(line,speaker);lines.find(entry=>entry.key===VoiceBank.key(line,speaker)).scene='haven-opening';
+}
+const arrival=vm.runInNewContext(fs.readFileSync('src/hearth-arrival.js','utf8').split('const hearthArrivalEnd')[0]+'\nhearthArrivalLines');
+for(const [,speaker,line] of arrival){
+ add(line,speaker);lines.find(entry=>entry.key===VoiceBank.key(line,speaker)).scene='hearth-arrival';
+}
 for(const record of lines)if(/\b(Silverton|Pueblo)\b/.test(record.line))record.scene='brasswater';
 const surveyLines=vm.runInNewContext(fs.readFileSync('src/field-survey.js','utf8')+'\nObject.values(surveyRadio)');
 for(const line of surveyLines){

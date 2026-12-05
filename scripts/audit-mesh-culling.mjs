@@ -148,9 +148,17 @@ const catalog={
  // The finish changes the paint only. Screen the three different loads and both cable ends.
  'Landmarks.apronServiceCart':range('Landmarks.apronServiceCart',"'power','samples','bottles'",',0'),
  'Landmarks.apronCable':range('Landmarks.apronCable','false,true'),
+ 'Landmarks.boardingStair':`[-1,1].map(side=>['Landmarks.boardingStair(1.5,'+side+')',Landmarks.boardingStair(1.5,side)])`,
  'Landmarks.deckTempleHair':range('Landmarks.deckTempleHair','-1,1'),
- 'Landmarks.deckHead':range('Landmarks.deckHead',`'medic','port watch','guard'`),
- 'Landmarks.deckLimb':`['sleeve','forearm','thigh','shin','boot'].flatMap(part=>[false,true].flatMap(medic=>(part==='shin'||part==='boot'?[1]:[-1,1]).map(side=>['Landmarks.deckLimb('+part+','+medic+','+side+')',Landmarks.deckLimb(part,medic,side)])))`,
+ 'Landmarks.deckHead':range('Landmarks.deckHead',`'medic','port watch','guard','rook','doctor','kez','patient','orderly','porter','father','daughter'`),
+ 'Landmarks.admissionReader':range('Landmarks.admissionReader',`'waiting','reading','signed'`),
+ 'Landmarks.hearthCoat':range('Landmarks.hearthCoat',`'rook','doctor','kez','father','daughter'`),
+ 'Landmarks.hearthSleeve':`['sleeve','forearm'].flatMap(part=>['rook','doctor','kez','father','daughter'].flatMap(role=>[-1,1].flatMap(side=>{const m=Landmarks.hearthSleeve(part,role,side),id='Landmarks.hearthSleeve('+[part,role,side].join(',')+')';return part==='forearm'?[[id,m],[id+' hand',m.hand]]:[[id,m]]})))`,
+ 'Landmarks.hearthStretcher':`[['Landmarks.hearthStretcher()',Landmarks.hearthStretcher()],['Landmarks.hearthStretcher().bedding',Landmarks.hearthStretcher().bedding]]`,
+ 'Landmarks.havenDome':`[0,1,2].flatMap(i=>[false,true].map(broken=>['Landmarks.havenDome('+i+','+broken+')',Landmarks.havenDome(i,broken)]))`,
+ 'Landmarks.havenBridge':`havenDomes.map((pos,i)=>{const length=V.len(pos)-(i===2?66:161)-[115,123,108][i]*.84;return ['Landmarks.havenBridge('+i+')',Landmarks.havenBridge(length)]})`,
+ 'Landmarks.havenRemnant':`havenRemains.map(([,kind],i)=>['Landmarks.havenRemnant('+kind+','+(i+1)+')',Landmarks.havenRemnant(kind,i+1)])`,
+ 'Landmarks.deckLimb':`['sleeve','forearm','thigh','shin','boot'].flatMap(part=>[false,true].flatMap(medic=>(part==='boot'?[1]:[-1,1]).map(side=>['Landmarks.deckLimb('+part+','+medic+','+side+')',Landmarks.deckLimb(part,medic,side)])))`,
  // src/arch-sortie.js.
  'Landmarks.archFoundation':`[['Landmarks.archFoundation(archRockRings,archBoreRadius)',Landmarks.archFoundation(archRockRings,archBoreRadius)]]`,
  // Ship hulls: every model index, and every hull the registry sells.

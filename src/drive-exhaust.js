@@ -36,7 +36,7 @@ function drawDriveJets(r){
  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);gl.drawArrays(gl.TRIANGLES,0,data.length/8);
  gl.depthMask(true);gl.disable(gl.BLEND);
 }
-function drawCanvasDriveJet(r,jet){
+function drawCanvasDriveJet(r,jet,deck=null){
  const ctx=r.ctx,w=r.canvas.width,h=r.canvas.height;
  const at=point=>{const v=r.project(point);return {x:v.x*w,y:v.y*h,z:v.z}};
  const a=at(jet.origin),b=at(V.add(jet.origin,V.mul(jet.axis,jet.length)));
@@ -44,7 +44,26 @@ function drawCanvasDriveJet(r,jet){
  const dx=b.x-a.x,dy=b.y-a.y,length=Math.hypot(dx,dy);
  if(length<.3)return;
  const rgb=jet.color.map(c=>Math.round(c*255)).join(',');
- ctx.save();ctx.translate(a.x,a.y);ctx.rotate(Math.atan2(dy,dx));ctx.globalCompositeOperation='screen';
+ ctx.save();
+ if(deck){
+  // Clip the small exhaust sprite against the hardware, wing and deck at each
+  // raster sample. Reciprocal depth varies linearly along the projected jet.
+  const sx=w/deck.width,sy=h/deck.height,pad=jet.radius*h/(2*r.lens[1]*Math.min(a.z,b.z))+2;
+  const left=Math.max(0,Math.floor((Math.min(a.x,b.x)-pad)/sx)),right=Math.min(deck.width-1,Math.ceil((Math.max(a.x,b.x)+pad)/sx));
+  const top=Math.max(0,Math.floor((Math.min(a.y,b.y)-pad)/sy)),bottom=Math.min(deck.height-1,Math.ceil((Math.max(a.y,b.y)+pad)/sy));
+  ctx.beginPath();
+  for(let row=top;row<=bottom;row++){
+   let first=-1;
+   for(let col=left;col<=right+1;col++){
+    const t=clamp((((col+.5)*sx-a.x)*dx+((row+.5)*sy-a.y)*dy)/(length*length),0,1);
+    const visible=col<=right&&deck.depth[row*deck.width+col]<=(1-t)/a.z+t/b.z;
+    if(visible&&first<0)first=col;
+    if(!visible&&first>=0){ctx.rect(first*sx,row*sy,(col-first)*sx,sy);first=-1}
+   }
+  }
+  ctx.clip();
+ }
+ ctx.translate(a.x,a.y);ctx.rotate(Math.atan2(dy,dx));ctx.globalCompositeOperation='screen';
  // Narrow, overlapping tapered layers keep the centre luminous and the edge soft.
  for(let layer=0;layer<8;layer++){
   const width=1-layer*.118,opacity=.03+.026*layer;

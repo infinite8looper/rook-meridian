@@ -14,6 +14,27 @@ function beginWickVisit(){
 function wickGalleryPoint(port,point){
  return mountToWorld(point,port.pos,V.basis(port.yaw,port.pitch,port.roll),48);
 }
+function wickDeckPose(port){
+ const rotation=V.basis(port.yaw,port.pitch,port.roll),hull=shipMesh(ship().model);
+ const clearance=Math.max(1.8,.72-contactTree(hull).lo[1]*pilotHullScale);
+ const floor=wickGalleryPoint(port,[1.04,-.0325,1.07]);
+ return {floor,clearance,pos:V.add(floor,V.mul(rotation[1],clearance)),basis:V.basis(-.18).map(axis=>worldWeaponAxis(axis,rotation))};
+}
+function wickHullRadius(e){return contactTree(Landmarks.wickSurvey(e.wickPart??null)).radius*48}
+function wickHullContact(e,against){
+ return against(Landmarks.wickSurvey(e.wickPart??null),e.pos,V.basis(e.yaw,e.pitch,e.roll),48);
+}
+function drawWickSurvey(e,r,rot,t){
+ const part=e.wickPart??null;
+ r.mesh('wick-survey-'+(part??'whole'),()=>Landmarks.wickSurvey(part),e.pos,48,rot);
+ if(part!==null||!(p.mission?.wickVisit?.alarm||p.mission?.wickPrint))return;
+ const pulse=Math.max(0,Math.cos(t*5))**4;
+ if(pulse<.04)return;
+ for(const x of [-20,-10]){
+  const lamp=[1.09+x/48,-.0325+5.66/48,.92+17/48];
+  r.glow(mountToWorld(lamp,e.pos,rot,48),'#ff7149',.33+pulse*.53);
+ }
+}
 function wickVisitors(port,s){
  for(const [role,name,model,slot] of [['senet','Dapple Mare',10,[4.32,.30,.37]],['kade','Nami Kade',6,[6.20,.63,-1.05]]]){
   const pos=wickGalleryPoint(port,slot);
@@ -107,9 +128,14 @@ function renderWickDeck(dt){
  const port=laneRoutePort('Wick Sound Survey Station');if(!port)return;
  worldClock+=dt;
  const eye=wickGalleryPoint(port,[1.22,.13,.84]),aim=wickGalleryPoint(port,[1.04,.055,1.07]);
- const basis=V.basis(-.18),pos=wickGalleryPoint(port,[1.04,-.029+1.82/48,1.07]);
- renderWorld(lookAt(eye,aim,1.07),true,r=>{
-  drawCustodyGear(pos,basis,1);drawShip(ship().model,pos,pilotHullScale,basis,ship().livery||null,0,r);
+ const {basis,pos,floor,clearance}=wickDeckPose(port);
+ const camera=lookAt(eye,aim,1.07);camera.interiorPort=port;camera.opaqueDeck=true;
+ camera.workLamps=[[-12,4.64,16.77],[4.4,3.445,24.19]].map(([x,y,z])=>wickGalleryPoint(port,[1.09+x/48,-.0325+y/48,.92+z/48]));
+ renderWorld(camera,true,r=>{
+  drawWickSurvey(port,r,V.basis(port.yaw,port.pitch,port.roll),worldClock);
+  const sockets=parkedGearSockets(shipMesh(ship().model));
+  r.mesh('wick gear '+ship().model+' '+clearance.toFixed(3),()=>Landmarks.parkedUndercarriage(sockets,clearance),floor,1,basis);
+  drawShip(ship().model,pos,pilotHullScale,basis,ship().livery||null,0,r);
   renderPlayerEquipment({pos,direction:basis});
  });
 }

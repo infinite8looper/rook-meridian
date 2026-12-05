@@ -91,7 +91,7 @@ function hitNpcFitting(e,mount,damage,point,playerCredit){
  return Math.max(0,damage-before);
 }
 function updateNpcEquipment(e,axis,dt,targetShip=null){
- if((!['enemy','traffic'].includes(e.kind)&&e.freightSlot===undefined&&!e.prisonBatteries)||e.structure||e.capital)return;
+ if((!['enemy','traffic'].includes(e.kind)&&e.freightSlot===undefined&&e.depotFlight==null&&!e.prisonBatteries)||e.structure||e.capital)return;
  const basis=V.basis(e.yaw,e.pitch||0,e.roll||0),states=e.mountAim||(e.mountAim={});
  const mounts=npcWeaponMounts(e),error=.018/(1+npcCombatTier(e)*.19);
  for(const mount of mounts){
@@ -144,7 +144,7 @@ function fireNpcGuns(e,axis,victim,turretsOnly=false,aimPoint=null,dt=0){
    const mesh=e.prisonBatteries?Landmarks.prisonTransport():shipMesh(e.model);
    if(!weaponArcAllows(axis,true,mount.slot,pose.socketBasis)||turretHullMask(e.model,mount.slot,e.scale||pilotHullScale,localWeaponAxis(shotAxis,basis),Infinity,mesh)||turretHullMask(e.model,mount.slot,e.scale||pilotHullScale,localWeaponAxis(axis,basis),Infinity,mesh))continue;
   }
-  if((e.freightSlot!==undefined||e.prisonBatteries)&&victim){
+  if((e.freightSlot!==undefined||e.prisonBatteries||e.depotFlight!=null)&&victim){
    const interceptPoint=intercept(victim,spec.projectileSpeed,origin)||victim.pos;
    const travel=V.sub(interceptPoint,origin);
    if(V.dot(shotAxis,V.unit(travel))<.997)continue;

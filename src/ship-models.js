@@ -261,6 +261,30 @@
     m.hardpoints=m.hardpoints||[];m.hardpoints.push([x,y+.10,z]);
     // Attachment coordinates guide the hull fitter. The installed socket supplies its own metal base.
   }
+  function maneuverNozzle(m,seat,side,fore,tone){
+    // A stepped annular housing with an open throat. X is the exhaust axis.
+    const point=(depth,r,a)=>[seat[0]+side*depth,seat[1]+r*Math.cos(a),seat[2]+r*Math.sin(a)];
+    const rings=[[-.024,.064],[.014,.069],[.033,.055],[.038,.043],[.033,.035],[.006,.022]];
+    const metal=[tone,'gun','#9e8c73','#b5a78b','#5a4f48'];
+    for(let i=0;i<rings.length-1;i++){
+      const [d0,r0]=rings[i],[d1,r1]=rings[i+1];
+      for(let j=0;j<12;j++){
+        const a=j*TAU/12,b=(j+1)*TAU/12;
+        // A point on the material side of each face also winds the inner bell correctly.
+        const mid=point((d0+d1)/2,(r0+r1)/2,(a+b)/2);
+        const radial=[0,Math.cos((a+b)/2),Math.sin((a+b)/2)];
+        const inward=add(mul(radial,d0-d1),[side*(r1-r0),0,0]);
+        quad(m,point(d0,r0,a),point(d0,r0,b),point(d1,r1,b),point(d1,r1,a),metal[i],0,add(mid,inward));
+      }
+    }
+    const rim=Array.from({length:12},(_,j)=>point(.006,.022,j*TAU/12));
+    cap(m,rim,'black',0,point(-.025,0,0));
+    for(let j=0;j<4;j++){
+      const a=(j+.5)*TAU/4;
+      tube(m,point(.011,.058,a),point(.020,.058,a),.0065,.0058,'steel',6);
+    }
+    (m.maneuverPorts??=[]).push({pos:point(.039,0,0),side,fore,r:.036});
+  }
   function fighter(family,level,faction) {
     const m=mesh(),[span,tip,slope,h,defaultHull,defaultStripe]=families[family];
     const hull=faction?mix(defaultHull,faction,.18):rgb(defaultHull), accent=faction||defaultStripe;
@@ -276,6 +300,8 @@
     }
     body(m,0,[[-1.56,width*.36,height*.70,-.12],[-.62,width*.59,height*1.05,-.13],[.65,width*.45,height*.72,-.09],[1.76,.047,.034,-.04]],'dark','gun');
     cockpit(m,0,height*.83,cockpitZ,.80+level*.06);
+    // Sill height and forward wing clearance on the two tandem-nacelle civilian hulls.
+    if(family==='star')m.boardingSill=[width*.81,height*.83,.94+level*.06];
     // A separate dorsal equipment bay, side service hatches, and vent louvers.
     body(m,0,[[-1.70,.22,.07,height*.75],[-1.42,.275,.12,height*.87],[-.96,.25,.13,height*.95],[-.15,.18,.09,height]],hull,'steel');
     for(let j=0;j<7;j++){
@@ -293,6 +319,10 @@
       const [outer,gunPos]=wing(m,s,span+level*.12,tip+level*.06,slope,level,hull,accent,level*.055);
       const cowling=[[back,radius*.93,radius*.87,.035],[back+.30,radius*1.16,radius*1.02,.035],[-.51,radius*1.32,radius*1.12,.036],[.05,radius*1.14,radius*.94,.04],[.52+level*.10,radius*.57,radius*.59,.04],[.77+level*.08,radius*.23,radius*.25,.035]];
       const skin=curvedShell(m,podX,cowling,false,(station,k,n)=>k>n*.53?mix(hull,'gun',.55):k===0||k===n/2?mix(hull,'steel',.48):station===0?mix(hull,'gun',.32):hull);
+      const aftSeat=skin(cowling[1],s>0?0:Math.PI);
+      maneuverNozzle(m,aftSeat,s,false,mix(hull,'steel',.34));
+      const bowZ=1.36,bowWidth=family==='hunter'&&level===2?.87+.05*(bowZ-1.23)/.35:width*(.70-.30*(bowZ-1.07)/.58);
+      maneuverNozzle(m,[s*bowWidth,.037,bowZ],s,true,mix(hull,'steel',.34));
       for(const row of [cowling[1],cowling[3]]){
         for(let k=0;k<12;k++)tube(m,skin(row,k*Math.PI/12),skin(row,(k+1)*Math.PI/12),.008,.008,'gun',5);
       }

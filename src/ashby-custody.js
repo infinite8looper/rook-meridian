@@ -261,11 +261,11 @@ function custodyDeckPose(seconds){
 }
 // Walk distance drives the gait so the supporting boot stays planted as the
 // cart speeds up or slows down. Both limbs can resume from the saved deck time.
-function custodyFoot(walk,offset){
+function custodyFoot(walk,offset,distance=13){
   const stride=1.3,cycle=(walk+offset)/stride,index=Math.floor(cycle),phase=cycle-index;
   const contact=(index+.25)*stride-offset,swing=clamp((phase-.5)*2,0,1);
-  const from=clamp(contact,0,13),to=clamp(contact+stride,0,13);
-  return {reach:from+(to-from)*smoothStep(swing)-walk,lift:smoothStep(clamp(Math.min(walk,13-walk)/.36,0,1))*Math.min(1,(to-from)/stride)*.13*Math.sin(Math.PI*swing)**2};
+  const from=clamp(contact,0,distance),to=clamp(contact+stride,0,distance);
+  return {reach:from+(to-from)*smoothStep(swing)-walk,lift:smoothStep(clamp(Math.min(walk,distance-walk)/.36,0,1))*Math.min(1,(to-from)/stride)*.13*Math.sin(Math.PI*swing)**2};
 }
 function deckJointAngles(height,reach,length,forward){
   const axis=Math.atan2(reach,height),bend=forward*Math.acos(clamp(Math.hypot(height,reach)/(2*length),0,1));
@@ -290,16 +290,18 @@ let custodyFloorLight=null;
 // Project the virtual images of the fixed work lamps onto the worn deck.
 // The long axis of each reflection points back to the viewer at grazing angles.
 function custodyLampFloor(map,eye){
+ reflectDeckLamps(map,eye,[[-3.68,3.25,18.28],[3.68,3.25,18.28],[-14.79,2,11.35],[-14.79,2,15.65],[0,4.73,18.50,1.45]]);
+}
+function reflectDeckLamps(map,eye,lamps){
  if(map.lampEye?.every((v,i)=>Math.abs(v-eye[i])<.015))return;
  const {w,h,density,x0,z0}=map;
  const light=map.lamps??=new Uint8Array(w*h);
  light.fill(0);map.lampEye=eye.slice();map.revision++;
- const lamps=[[-3.68,3.25,18.28],[3.68,3.25,18.28],[-14.79,2,11.35],[-14.79,2,15.65],[0,4.73,18.50]];
- for(const [x,y,z] of lamps){
+ for(const [x,y,z,radius=.29] of lamps){
   const height=eye[1]+.01,part=height/(height+y+.01);
   const dx=x-eye[0],dz=z-eye[2],range=Math.hypot(dx,dz)||1;
   const cx=eye[0]+dx*part,cz=eye[2]+dz*part,ax=dx/range,az=dz/range;
-  const width=(x===0?1.45:.29)*part+.13+range*.012;
+  const width=radius*part+.13+range*.012;
   const length=width+.045*range+.23*range/(height+y+.01);
   const ix=Math.min(w-1,Math.ceil((cx+length-x0)*density)),iz=Math.min(h-1,Math.ceil((cz+length-z0)*density));
   for(let j=Math.max(0,Math.floor((cz-length-z0)*density));j<=iz;j++){
@@ -315,11 +317,8 @@ function custodyLampFloor(map,eye){
   }
  }
 }
-function custodyDeckLight(z,walk,eye){
- const hull=shipMesh(ship().model),w=256,h=384,density=12,x0=-16,z0=-12;
- if(!custodyFloorLight)custodyFloorLight={w,h,density,x0,z0,base:new Uint8Array(w*h),pixels:new Uint8Array(w*h),revision:0};
- const map=custodyFloorLight;
- function shade(pixels,x,z,rx,rz,opacity){
+function shadeDeckFootprint(map,pixels,x,z,rx,rz,opacity){
+  const {w,h,x0,z0,density}=map;
   const cx=(x-x0)*density-.5,cz=(z-z0)*density-.5,dx=rx*density,dz=rz*density;
   const left=Math.max(0,Math.ceil(cx-dx)),right=Math.min(w-1,Math.floor(cx+dx));
   for(let j=Math.max(0,Math.ceil(cz-dz));j<=Math.min(h-1,Math.floor(cz+dz));j++){
@@ -330,6 +329,11 @@ function custodyDeckLight(z,walk,eye){
    }
   }
  }
+function custodyDeckLight(z,walk,eye){
+ const hull=shipMesh(ship().model),w=256,h=384,density=12,x0=-16,z0=-12;
+ if(!custodyFloorLight)custodyFloorLight={w,h,density,x0,z0,base:new Uint8Array(w*h),pixels:new Uint8Array(w*h),revision:0};
+ const map=custodyFloorLight;
+ const shade=(...args)=>shadeDeckFootprint(map,...args);
  if(map.hull!==hull){
   map.base.fill(255);map.hull=hull;map.z=NaN;
   const [px,,pz]=Landmarks.custodyPad;
@@ -343,7 +347,7 @@ function custodyDeckLight(z,walk,eye){
   }
   shade(map.base,-5.15,13.4,1.00,1.54,.53);
   for(const z of [6.5,7.98,9.46])shade(map.base,-13.46,z+.14,1.46,1.17,.45);
-  for(const [x,z] of Landmarks.landingFeet)shade(map.base,px+x,pz+z,.51,.76,.61);
+  for(const [x,,z] of parkedGearSockets(hull))shade(map.base,px+x*1.08,pz+z*1.035,.51,.76,.61);
  }
  if(eye)custodyLampFloor(map,eye);
  if(Math.abs(map.z-z)<.012)return map;
@@ -383,6 +387,10 @@ function swingDeckBone(parent,up){
   const right=V.sub(parent[0],V.mul(V.add(parent[1],up),
     V.dot(parent[0],up)/Math.max(.00001,1+V.dot(parent[1],up))));
   return [right,up,V.unit(V.cross(right,up))];
+}
+function deckNeckCounterRotation(localHead){
+  const [right,up,forward]=localHead,w=Math.sqrt(1+right[0]+up[1]+forward[2])*.5;
+  return [(forward[1]-up[2])/(4*w),(right[2]-forward[0])/(4*w),(up[0]-right[1])/(4*w),w];
 }
 // Segment lengths in metres follow the CC0 MakeHuman game rig. Segment
 // origins share a knuckle so opening a glove preserves the finger lengths.
@@ -432,7 +440,7 @@ function renderDeckCrew(actor,cart,walk,time,check){
   const waist=[x+lateral,hipY+.033,z];
   const origin=V.sub(waist,V.mul(body[1],.88));
   const meshLimb=(part,at,axes,side)=>{
-    const handedness=part==='forearm'||part==='thigh'||part==='sleeve'?side:1;
+    const handedness=side??1;
     const sleeve=part==='sleeve';
     r.mesh('custody-'+part+'-'+role+handedness,()=>Landmarks.deckLimb(part,medic,handedness),at,1,axes,24,'#ffffff',sleeve?'art/deck-uniforms.webp':'art/deck-workwear.webp');
   };
@@ -457,9 +465,17 @@ function renderDeckCrew(actor,cart,walk,time,check){
   const axes=localHead.map(axis=>worldWeaponAxis(axis,body));
   // The neck base follows the jacket. Undo the head's rotation there,
   // with progressively less correction up the cervical spine.
-  const [right,up,forward]=localHead,w=Math.sqrt(1+right[0]+up[1]+forward[2])*.5;
-  const neckSkin=[(forward[1]-up[2])/(4*w),(right[2]-forward[0])/(4*w),(up[0]-right[1])/(4*w),w];
-  r.mesh('custody-head-'+role,()=>Landmarks.deckHead(role),neck,1,axes,{mode:24,neck:neckSkin},'#ffffff','art/deck-heads.webp');
+  const neckSkin=deckNeckCounterRotation(localHead);
+  // The pupils acquire the instrument before the head settles toward it.
+  // Preserve the residual glance that the neck's share of the turn leaves.
+  let glance=body[2];
+  for(const [at,amount] of custodyAttention(role,time+.14,cart,check)){
+    glance=V.mix(glance,V.unit(V.sub(at,eye)),amount);
+  }
+  glance=V.unit(glance);
+  const eyes=[clamp(Math.atan2(V.dot(glance,axes[0]),V.dot(glance,axes[2]))/.48,-1,1)*.009,
+    -clamp(Math.asin(clamp(V.dot(glance,axes[1]),-1,1))/.36,-1,1)*.007];
+  r.mesh('custody-head-'+role,()=>Landmarks.deckHead(role),neck,1,axes,{mode:24,neck:neckSkin,eyes},'#ffffff','art/deck-heads.webp');
   if(medic)for(const side of [-1,1]){
     const lock=Landmarks.deckTempleHair(side),root=mountToWorld(lock.root,neck,axes,1);
     const sway=.066*gait*Math.sin(phase-.85+side*.25);
@@ -473,7 +489,7 @@ function renderDeckCrew(actor,cart,walk,time,check){
     const [thigh,shin]=deckJointAngles(Math.hypot(height,lateral),foot.reach,.405,1);
     const legAxes=angle=>V.basis(0,angle).map(axis=>worldWeaponAxis(axis,tilt));
     const upper=legAxes(thigh),knee=mountToWorld([0,-.405,0],hip,upper,1);
-    meshLimb('thigh',hip,upper,side);meshLimb('shin',knee,legAxes(shin));limb('boot',ankle,0);
+    meshLimb('thigh',hip,upper,side);meshLimb('shin',knee,legAxes(shin),side);limb('boot',ankle,0);
     // The medic's hands track the trolley crossbar throughout the walk.
     const arm=mountToWorld([side*.211,1.319,0],origin,body,1);
     let hand=pushing?[x+side*.229,1.12,z+.52]:[x+side*.231,arm[1]-.54,z-foot.reach*.62+.08];
@@ -506,8 +522,14 @@ function renderDeckCrew(actor,cart,walk,time,check){
 }
 function drawCustodyGear(pos,basis,extension){
   if(extension<=0)return;
-  const height=.18+.82*extension,foot=V.sub(pos,V.mul(basis[1],Landmarks.custodyPad[1]*height));
-  renderer.mesh('parked-gear',Landmarks.landingGear,foot,[.78+.22*extension,height,.83+.17*extension],basis);
+  const model=ship().model,height=Landmarks.custodyPad[1],sockets=parkedGearSockets(shipMesh(model));
+  const reach=.18+.82*extension;
+  for(const [i,socket] of sockets.entries()){
+    // Retract each strut about its own bearing on the underside of the hull.
+    const y=socket[1]-(socket[1]+height)*reach;
+    renderer.mesh('receiving strut '+model+' '+i,()=>Landmarks.parkedUndercarriage([socket],height),
+      V.add(pos,V.mul(basis[1],y)),[1,reach,1],basis);
+  }
 }
 function drawTransferCart(r,pos,basis,scale,travel){
   r.mesh('custody-cart',Landmarks.custodyCart,pos,scale,basis);
@@ -536,6 +558,8 @@ function renderCustodyDeck(){
   const port=receivingShip(),basis=V.basis(),parked=Landmarks.custodyPad;
   if(port)shutterLeaves(port,{mouth:Landmarks.custodyMouth,basis:[[-1,0,0],[0,1,0],[0,0,-1]],scale:1},(mesh,pos,axes,size)=>r.mesh('custody-shutter',mesh,pos,size,axes,9));
   drawCustodyGear(parked,basis,1);
+  const steps=boardingSteps(shipMesh(ship().model),parked[1],1);
+  if(steps)r.mesh(steps.key,steps.mesh,V.add([parked[0],0,parked[2]],steps.at),1,basis);
   drawShip(ship().model,parked,2.25,basis,ship().livery||null,0);
   renderPlayerEquipment({pos:parked,direction:basis});
   drawTransferCart(r,[0,0,z],basis,1,walk);

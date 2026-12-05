@@ -5,7 +5,7 @@ function usesFleetHangar(port){return port.fleetBerth||isFerryBerth(port)}
 function hasSideReceivingLock(port){return port.carrier&&(port.name==='Battleship Platte'||port.name==='Battleship Broadland');}
 function isResearchBerth(port){return port.name==='Willard Research Station';}
 function hasFixedBerth(port){
- if(guildMoor(port))return true;
+ if(guildMoor(port)||port.wick)return true;
  if(port.kind==='planet')return !port.gasGiant&&!port.uninhabited;
  if(port.kind!=='station')return false;
  return port.cedarRetreat||port.collectorBerth||port.yardGantry||port.prisonWard||port.wagerShip||port.bellStation||hasSideReceivingLock(port)||usesFleetHangar(port)||isResearchBerth(port)||(!port.carrier&&!port.special&&!port.beckford&&!port.wick&&!port.evacHeavy);
@@ -13,6 +13,7 @@ function hasFixedBerth(port){
 function berthBodyRadius(port){
  if(guildMoor(port)||port.saffronTerminal)return port.r;
  if(port.cedarRetreat)return 2800;
+ if(port.wick)return wickHullRadius(port);
  if(port.kind==='planet')return port.r;
  if(port.shelfBerth||port.slateLanding||port.lanternMine||port.hollowRelay||port.verdantGate||port.silverSpire||port.brassSpire||port.badlandsQuay||port.amberRest)return port.r;
  if(port.collectorBerth)return port.r*.82*1.42;
@@ -33,7 +34,10 @@ function berthFrame(port,craft=flight){
  const planet=port.kind==='planet',body=berthBodyRadius(port),rotation=V.basis(port.yaw,port.pitch,port.roll);
  const stern=[V.mul(rotation[0],-1),rotation[1],V.mul(rotation[2],-1)];
  let origin=port.pos,basis=stern,mouthRadius=body+34,depth=22,scale=1,mesh=Landmarks.berthGallery,key='berth-gallery',bound=66;
- if(planet){
+ if(port.wick){
+  // The pilot backs onto this open apron facing the launch lane. Zero is the parked sill.
+  const pad=wickDeckPose(port);origin=pad.pos;basis=pad.basis;mouthRadius=36;depth=36;mesh=null;bound=0;
+ }else if(planet){
   const chart=port.orbitalChart;
   if(chart)origin=chart.origin;
   const axis=chart?chart.axis:port.landingRing?V.unit(V.sub(port.landingRing,port.pos)):V.len(port.pos)>1?V.unit(V.mul(port.pos,-1)):stern[2];
@@ -80,7 +84,7 @@ function berthFrame(port,craft=flight){
   scale=port.bellStation?port.scale:port.r*.68;basis=rotation;mouthRadius=1.16*scale;depth=.31*scale;mesh=null;bound=0;
  }
  const axis=basis[2],at=radius=>V.add(origin,V.mul(axis,radius));
- return {planet,axis,basis,body,origin,mouthRadius,mouth:at(mouthRadius),inside:at(mouthRadius-depth),exit:at(mouthRadius+105),scale,mesh,key,bound};
+ return {planet,axis,basis,body,origin,mouthRadius,mouth:at(mouthRadius),inside:at(mouthRadius-depth),exit:at(mouthRadius+105),scale,mesh,key,bound,sternFirst:!!port.wick};
 }
 // A planet broadcasts the range and bearing to its orbital landing ring.
 function contactFix(e){return e.cedarRetreat?cedarLock(e):e.landingRing||e.pos}
@@ -202,6 +206,7 @@ function galleryCarPose(port,t){
 function berthBodyContact(port,against,includeHoists=true){
  if(guildMoor(port))return walkerRigContact(port,against);
  const basis=V.basis(port.yaw,port.pitch,port.roll);
+ if(port.wick)return wickHullContact(port,against);
  if(port.collectorBerth)return against(Landmarks.collectionStation(),port.pos,basis,port.r*.82);
  if(port.saffronTerminal||port.cedarRetreat||port.yardGantry||port.bellStation||port.shelfBerth||port.slateLanding||port.lanternMine||port.hollowRelay||port.verdantGate||port.silverSpire||port.brassSpire||port.badlandsQuay||port.amberRest){
   let first=null;
@@ -345,7 +350,7 @@ function dockingRoute(port,craft){
  const lastTime=Math.max(1.55,remaining/(frame.planet?30:27));
  const entrySpeed=arcTime?Math.min(20,remaining/lastTime):0;
  const final={from:startFinal,end:frame.inside,startVelocity:V.mul(axis,-entrySpeed),finishVelocity:[0,0,0],axis,duration:lastTime};
- const hold=hasShutters(port)?Math.max(0,shutterTravelTime*(1-shutterOpening(port,frame.slot))-brake):0;
+ const hold=frame.sternFirst?1.8:hasShutters(port)?Math.max(0,shutterTravelTime*(1-shutterOpening(port,frame.slot))-brake):0;
  return {frame,from,velocity,brake,hold,pivot,escape,unit,tangent,radius,angle,stand,arcTime,entrySpeed,final,
   origin:frame.origin.slice(),duration:brake+hold+(escape?.duration||0)+arcTime+lastTime};
 }
@@ -385,7 +390,7 @@ function dockingAttitude(route,age,startYaw,startPitch,startRoll){
   const {transfer,...local}=route;local.duration-=transfer.duration;
   return dockingAttitude(local,age-transfer.duration,end.yaw,end.pitch,end.roll);
  }
- const s=route,b=s.frame.basis,inward=[V.mul(b[0],-1),b[1],V.mul(b[2],-1)];
+ const s=route,b=s.frame.basis,inward=s.frame.sternFirst?b:[V.mul(b[0],-1),b[1],V.mul(b[2],-1)];
  const initial=V.basis(startYaw,startPitch,startRoll),arc=t=>smoothStep(clamp(t,0,1));
  const forward=dockingRoutePose(s,Math.min(s.duration,age+.14)).vel;
  const moving=V.len(forward)>.1?lookAt([0,0,0],forward).basis:initial;

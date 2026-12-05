@@ -57,7 +57,7 @@ function applyProjectileImpact(b,hit){b.age=b.ttl;b.pos=hit.point.slice();if(b.w
  if(e.recoveryCase!==undefined){damageRecoveryCase(e,b.damage);return}
  if(player&&(e.surveySite||e.surveyRecorder)){damageSurveyHardware(e,b.damage);return}
  if(e.depot){
-  if(b.depotTorpedo)strikeDepot(e,b);
+  if(b.depotTorpedo||!player&&p.mission?.assault?.rally?.gunsClear)strikeDepot(e,b);
   else if(player){warnDepotGunner();effect3D('shield',hit.point,12)}
   return;
  }

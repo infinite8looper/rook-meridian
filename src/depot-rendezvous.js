@@ -4,7 +4,7 @@
 const depotFieldOffset=[-16700,3100,-15500],depotRendezvousOffset=[-9800,1750,-9300];
 const depotPatrols=[
  ['Slate Lead',5,[3800,1400,-10800]],['Slate Two',5,[3900,1420,-10890]],
- ['Kiln Lead',6,[4400,-1800,6300]],['Kiln Two',6,[4520,-1770,6190]]
+ ['Kiln Lead',6,[4400,-1800,6300]],['Kiln Two',6,[4520,-1770,6190]],['Slate Three',6,null]
 ];
 function depotRallyShip(slot){return world.find(e=>e.depotFlight===slot&&!e.dead)}
 function rememberDepotRally(){
@@ -19,20 +19,42 @@ function rememberDepotRally(){
    if(e.yardBattery&&e.batteries){
     snapshot.batteries=e.batteries.map(axis=>axis.slice());snapshot.batteryReload=e.batteryReload.slice();
    }
+   if(e.depotTube)snapshot.torpedoStock=e.torpedoStock;
    if(e.bomber!==undefined)s.bomberHull[e.bomber]=e.health;
   }
  }
  if(world.some(e=>e.depot))r.torpedoes=bolts.filter(b=>b.depotTorpedo&&b.age<b.ttl).map(b=>({...b,pos:b.pos.slice(),vel:b.vel.slice()}));
 }
+function depotContactOrigins(bearings){
+ const basis=V.basis(flight.yaw,flight.pitch,flight.roll);
+ return bearings.map(([degrees,distance])=>{
+  const angle=degrees*Math.PI/180;
+  return mountToWorld([distance*Math.sin(angle),0,distance*Math.cos(angle)],flight.pos,basis,1);
+ });
+}
 function restoreDepotFlights(s){
- const r=s.rally;
- for(let i=0;i<depotPatrols.length;i++){
-  const [name,model,origin]=depotPatrols[i],old=r.ships['wing'+i],bomber=i>=2;
-  if(old?.lost||bomber&&s.bomberHull[i-2]<=0||depotRallyShip(i))continue;
-  add(bomber?'escort':'traffic',name,patrolPoint(origin),{mission:true,model,depotFlight:i,freightTruce:true,searchWing:!bomber,
-   vesselClass:bomber?'Torpedo flight':'Search patrol',scale:bomber?3.6:3,r:bomber?9:7,health:bomber?s.bomberHull[i-2]:120,
-   maxHealth:bomber?140:120,shield:bomber?0:45,fire:1.5,gunIndex:0,...(bomber?{bomber:i-2}:{}),...old});
+ const r=s.rally,support=r.wings?.support;
+ if(support){
+  if(s.approach!=='signal')support.slate??=depotContactOrigins([[290,1800],[295,1900],[300,2000]]);
+  if(s.inbound)support.kiln??=depotContactOrigins([[180,2000],[185,2200]]);
  }
+ for(let i=0;i<(support?5:4);i++){
+  const [name,model,origin]=depotPatrols[i],old=r.ships['wing'+i],kiln=i===2||i===3;
+  if(old?.lost||kiln&&s.bomberHull[i-2]<=0||depotRallyShip(i))continue;
+  const pos=support?(kiln?support.kiln?.[i-2]:support.slate?.[i===4?2:i]):patrolPoint(origin);
+  if(!pos)continue;
+  const fit=support?depotSupportFit(i):{};
+  add(kiln?'escort':'traffic',name,pos.slice(),{mission:true,model,depotFlight:i,freightTruce:true,searchWing:!kiln,
+   vesselClass:kiln?'Torpedo flight':'Search patrol',scale:kiln?3.6:3,r:kiln?9:7,health:kiln?s.bomberHull[i-2]:120,
+   maxHealth:kiln?140:120,shield:kiln?0:45,fire:1.5,gunIndex:0,...fit,...(kiln?{bomber:i-2,health:s.bomberHull[i-2]}:{}),...old});
+ }
+}
+function depotSupportFit(slot){
+ const gunIndex=U.guns.findIndex(g=>g.registry==='Justice Mk I'),turret=U.guns.findIndex(g=>g.registry==='Justice Mk I Turret');
+ const bomber=slot===3,gunSlots=bomber?2:4;
+ return {model:6,scale:3.6,r:9,vesselClass:bomber?'Breakwater torpedo bomber':'Breakwater heavy fighter',
+  maxHealth:240,health:240,shield:45,rescueDeflector:true,cmStock:20,gunIndex,gunSlots,
+  gunLoadout:Array(gunSlots).fill(gunIndex),turretLoadout:[turret],...(bomber?{depotTube:true,torpedoStock:2}:{})};
 }
 function buildDepotRally(s,center){
  const r=s.rally;restoreDepotFlights(s);
@@ -52,13 +74,7 @@ function buildDepotRally(s,center){
 }
 function restoreDepotScouts(s,center){
  const r=s.rally,w=r.wings;
- if(w&&!w.scoutOrigins){
-  const basis=V.basis(flight.yaw,flight.pitch,flight.roll);
-  w.scoutOrigins=[[105,3000],[120,3100],[130,3200]].map(([degrees,d])=>{
-   const angle=degrees*Math.PI/180;
-   return mountToWorld([d*Math.sin(angle),0,d*Math.cos(angle)],flight.pos,basis,1);
-  });
- }
+ if(w)w.scoutOrigins??=depotContactOrigins([[105,3000],[120,3100],[130,3200]]);
  for(const i of w?depotScoutSlots:[2,3]){
   if(s.down.includes(i))continue;
   if(world.some(e=>!e.dead&&e.depotSlot===i))continue;
@@ -80,13 +96,13 @@ function depotRunEntry(center,i){return V.add(center,[(i?1:-1)*(115+80*Math.sin(
 function moveDepotPatrols(s,center,dt){
  const r=s.rally,fix=patrolPoint(depotRendezvousOffset);
  let ready=true;
- for(let i=0;i<4;i++){
+ for(let i=0;i<(r.wings?.support?5:4);i++){
   const e=depotRallyShip(i);if(!e)continue;
-  if(i<2){
+  if(e.searchWing){
    if(r.heard<2)continue;
-   const offset=i?[100,18,-155]:[-100,38,-80],rendezvous=V.add(fix,offset);
-   if(!r.joined?.[i]){
-    if(depotCourse(e,rendezvous,330,dt))(r.joined??={})[i]=true;
+   const offset=i===4?[-150,24,-200]:i?[100,18,-155]:[-100,38,-80];
+   if(!r.wings?.support&&!r.joined?.[i]){
+    if(depotCourse(e,V.add(fix,offset),330,dt))(r.joined??={})[i]=true;
     continue;
    }
    const foe=world.filter(q=>q.depotSlot!==undefined&&!q.dead&&dist(q.pos,e.pos)<850).sort((a,b)=>dist(a.pos,e.pos)-dist(b.pos,e.pos))[0];
@@ -110,7 +126,7 @@ function moveDepotPatrols(s,center,dt){
 function updateDepotRally(s,center,dt){
  const r=s.rally;r.age+=dt;
  transmitDepotCall(s);
- const calls=['net','slate','kiln'];
+ const calls=['net',r.wings?.support?'slateSection':'slate','kiln'];
  if(r.heard<3&&r.age>=[6,15,24][r.heard]){depotCall(calls[r.heard++]);save()}
  moveDepotPatrols(s,center,dt);
  if(s.approach==='base')return;
@@ -137,7 +153,7 @@ function updateDepotRally(s,center,dt){
   }
  }
  if(s.approach==='signal'&&(!scouts.length||r.wings?.scoutBreak||r.mergeAt&&r.age-r.mergeAt>=(r.wings?8:12)||dist(flight.pos,center)<2400)){
-  s.approach='trail';fix.name='Bearing into the particle cloud';fix.pos=center.slice();
+  s.approach='trail';if(r.wings?.support)restoreDepotFlights(s);fix.name='Bearing into the particle cloud';fix.pos=center.slice();
   focusId=objectiveId=scouts[0]?.id||fix.id;depotCall(scouts.length?'trail':r.wings?'scoutsGone':'empty');save();return;
  }
  const range=dist(flight.pos,center);
@@ -155,7 +171,8 @@ function depotRallyLoss(e){
  const s=p.mission?.assault;
  if(!s?.rally||e.depotFlight===undefined)return false;
  s.rally.ships['wing'+e.depotFlight]={lost:true};
- if(e.bomber!==undefined)s.bomberHull[e.bomber]=0;
+ if(e.depotTube)snapshot.torpedoStock=e.torpedoStock;
+   if(e.bomber!==undefined)s.bomberHull[e.bomber]=0;
  save();return true;
 }
 

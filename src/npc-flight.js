@@ -31,7 +31,7 @@ function npcSceneryDetour(e,destination,direction,distance){
   }
  }
  for(const body of world){
-  if(body===destination&&!body.landingRing&&!isFerryBerth(body)||body.dead||!isWalkerRig(body)&&!body.supplyArm&&!body.shelfBattery&&!body.alborada&&!body.veilPart&&!body.veilFighter&&!['station','planet','rock'].includes(body.kind))continue;
+  if(body===destination&&!body.landingRing&&!isFerryBerth(body)||body.dead||!isWalkerRig(body)&&!body.supplyArm&&!body.shelfBattery&&!isStationRemnant(body)&&!body.veilPart&&!body.veilFighter&&!['station','planet','rock'].includes(body.kind))continue;
   const radius=body.bellStation?berthBodyRadius(body):body.r;
   const along=V.dot(V.sub(body.pos,e.pos),direction);
   if(along<=0)continue;
@@ -104,7 +104,7 @@ function updateNpcRoute(e,dt,assignedPort=null){
    }
    continue;
   }
-  if((isWalkerRig(body)||body.supplyArm||body.shelfBattery||body.alborada||body.veilPart||body.veilFighter)&&!body.dead&&dist(e.pos,body.pos)<(body.supplyArm?3.3*body.scale:strikeRadius(body))+vesselReach(e)+speed*dt){
+  if((isWalkerRig(body)||body.supplyArm||body.shelfBattery||isStationRemnant(body)||body.veilPart||body.veilFighter)&&!body.dead&&dist(e.pos,body.pos)<(body.supplyArm?3.3*body.scale:strikeRadius(body))+vesselReach(e)+speed*dt){
    const sweep=fittedShipSweep(from,e.pos,part=>visitVesselSolids(e,part));
    const hit=body.supplyArm?loadingArmContact(body,sweep.mesh):strikeContact(body,sweep.mesh);
    if(hit){e.pos=V.mix(from,e.pos,clamp((hit.distance-.1)/(dist(from,e.pos)||1),0,1));e.vel=[0,0,0];e.cruise=false;e.cruiseCharge=0}
