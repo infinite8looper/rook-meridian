@@ -24,7 +24,16 @@
    handling and permission flows, not for frame rate or thermal behaviour.
 
    Requires Xcode with an iOS simulator runtime. The first start builds the
-   runner (about a minute) into `work` (a temp folder, never the repo). */
+   runner (about a minute) into `work` (a temp folder, never the repo).
+
+   One device per port: the server has one page channel and one runner
+   channel. If a phone server is already listening on the port the driver
+   attaches to it (and to a runner already polling it) instead of starting its
+   own, so a long session can keep `node scripts/phone/serve.mjs` and the
+   runner alive between scripts; close() then stops only what it started.
+   Not handled: Safari's first-run tip bubble on a new simulator (it covers
+   the lower right of a portrait page until dismissed by hand or by a tap on
+   its close button), and `input:'synth'` has not been exercised end to end. */
 import {spawn} from 'node:child_process';
 import {mkdir} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
