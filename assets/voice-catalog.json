@@ -6068,6 +6068,41 @@
     "scene": "depot-rendezvous"
   },
   {
+    "key": "Ward\nRook, I can see your shots hitting the depot. The armor is holding. Take the batteries and leave the hull to Kiln.",
+    "line": "Rook, I can see your shots hitting the depot. The armor is holding. Take the batteries and leave the hull to Kiln.",
+    "speaker": "Ward",
+    "text": "Rook, I can see your shots hitting the depot. The armor is holding. Take the batteries and leave the hull to Kiln.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "depot-rendezvous"
+  },
+  {
+    "key": "Kiln Lead\nWe are out of time, Ward. The batteries can still see us. Cover our run.",
+    "line": "We are out of time, Ward. The batteries can still see us. Cover our run.",
+    "speaker": "Kiln Lead",
+    "text": "We are out of time, Ward. The batteries can still see us. Cover our run.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Kiln Lead",
+      "slot": 438633500,
+      "direction": "A woman in her early forties with a low, warm American alto. A deliberate torpedo pilot who waits for the sight to settle. Dry, precise radio delivery."
+    },
+    "scene": "depot-rendezvous"
+  },
+  {
     "key": "Ward\nOne battery dark. I can still see the other one traversing. Watch the incoming fighters.",
     "line": "One battery dark. I can still see the other one traversing. Watch the incoming fighters.",
     "speaker": "Ward",

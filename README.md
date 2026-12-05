@@ -417,6 +417,10 @@ If a freighter goes down, its captain reports the last fix to Foundry Control. T
 
 ![Kiln flight’s target during the depot strike](https://infinite8looper.github.io/rook-meridian/previews/foundry-depot-fire.webp?capture=cb846467257c9038)
 
+[Watch Kiln’s torpedo hit the depot and the fire travel through its loading bays](https://infinite8looper.github.io/rook-meridian/previews/foundry-depot-breakup.mp4).
+
+![The west battery and its mounted turrets from Rook’s cockpit](https://infinite8looper.github.io/rook-meridian/previews/foundry-west-battery.webp)
+
 ![Linden flight on the Foundry patrol](https://infinite8looper.github.io/rook-meridian/previews/foundry-patrol-wing.webp?capture=330fd44e19bacfb8)
 
 ![Ward and Kade briefing Rook at Hearth](https://infinite8looper.github.io/rook-meridian/previews/ashby-briefing.webp?capture=2c3be3faa2f144e8)

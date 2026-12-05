@@ -114,6 +114,20 @@ function foundryFilm(evaluate){
   return burning+' breakup frames, '+separated+' separated hull frames';
  }};
 }
+function depotFilm(evaluate){
+ let approaching=false,cameraFrames=0,burning=0,wreck=0;
+ return {async frame(){
+  const [missile,camera,fire,split]=await evaluate(`(()=>{
+   const s=p.mission.assault;
+   return [s.rally.impactAt==null&&bolts.some(b=>b.depotTorpedo&&b.age<b.ttl),depotCameraActive(),
+    (s.rally.fuseEvents||0)>0&&!s.destroyed,s.destroyed&&world.some(e=>e.siteKey===depotWreckKey)];
+  })()`);
+  approaching||=missile;if(camera)cameraFrames++;if(fire)burning++;if(split)wreck++;
+ },finish(){
+  if(!approaching||cameraFrames<190||burning<165||wreck<12)throw Error('Depot footage missed the torpedo, camera, ten-second fuse or wreck');
+  return burning+' frames of burning hull and '+wreck+' wreck frames';
+ }};
+}
 function valveFilm(evaluate){
  const angles=new Set(),readings=new Set();let reached=false,released=false;
  return {async frame(){
@@ -208,7 +222,7 @@ async function capture(name,url,take){
   if(scenes[name].motion){
    const {frames,hz}=scenes[name].motion,dir=path.join(drafts,name);
    await mkdir(dir);
-   const film=scenes[name].foundryCasualty?foundryFilm(evaluate):scenes[name].kind==='custody'?valveFilm(evaluate):await projectorFilm(evaluate);
+   const film=scenes[name].depot?depotFilm(evaluate):scenes[name].foundryCasualty?foundryFilm(evaluate):scenes[name].kind==='custody'?valveFilm(evaluate):await projectorFilm(evaluate);
    for(let i=0;i<frames;i++){
     await evaluate('gameLoop(lastRender+1000/'+hz+')');
     await film.frame(i);

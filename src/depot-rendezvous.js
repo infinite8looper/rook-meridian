@@ -51,6 +51,7 @@ function buildDepotRally(s,center){
   e.scout=true;e.name=i===2?'Rogue scout One':'Rogue scout Two';
   if(!r.ships['foe'+i])e.pos=V.add(patrolPoint(depotRendezvousOffset),[180*(i-2)-95,130, -2250-100*(i-2)]);
  }
+ if(r.sighted)populateDepot(center,s);
  return s.approach==='trail'?world.find(e=>e.scout&&!e.dead)||fix:fix;
 }
 function depotCourse(e,point,speed,dt){
@@ -120,11 +121,15 @@ function updateDepotRally(s,center,dt){
   s.approach='trail';fix.name='Bearing into the particle cloud';fix.pos=center.slice();
   focusId=objectiveId=scouts[0]?.id||fix.id;depotCall(scouts.length?'trail':'empty');save();return;
  }
- if(s.approach==='trail'&&dist(flight.pos,center)<980){
+ const range=dist(flight.pos,center);
+ if(s.approach==='trail'&&r.surveyed&&!r.sighted&&range<=3000){
+  r.sighted=true;populateDepot(center,s);depotCall('bearing');save();
+ }
+ if(s.approach==='trail'&&range<=(r.surveyed?1900:980)){
   fix.dead=true;
   for(const e of scouts)delete e.scout;
   s.approach='base';s.engaged=true;focusId=objectiveId=populateDepot(center,s)?.id;
-  r.baseAt=r.age;depotCall('bearing');save();
+  r.baseAt=r.age;if(!r.sighted)depotCall('bearing');save();
  }
 }
 function depotRallyLoss(e){
@@ -143,13 +148,40 @@ function settleFoundryDepot(depot,r){
  if(!p.strikeSites.some(site=>site.key===record.key))p.strikeSites.push(record);
  if(!world.some(e=>e.siteKey===record.key))restoreStrikeSite(record);
 }
+// Seconds after ignition. The ports and magazines are on the two physical
+// halves of Meridian's depot. The original fuse lasts ten seconds.
+const foundryDepotBursts=[
+ [0,[0,.25,.49],44],[1.96,[-.84,.52,.32],53],[2.96,[.84,.52,-.32],58],
+ [4.2,[0,0,0],0],[4.84,[-1.40,0,.54],52],[4.84,[1.40,0,-.54],52],
+ [5,[-1.68,.23,0],70],[5,[1.68,.23,0],70],
+ [6,[0,.25,.49],0],[6.6,[0,.25,.49],0],[7,[0,.25,.49],0],[7.5,[0,.25,.49],0],
+ [8,[0,.25,.49],0],[8.3,[0,.25,.49],0],[9,[0,.25,.49],0],[9.5,[-1.4,0,.54],0]
+];
+function updateFoundryDepotFuse(depot,s){
+ const r=s.rally,age=r.age-r.impactAt-3;
+ r.fuseEvents??=0;
+ while(r.fuseEvents<foundryDepotBursts.length&&age>=foundryDepotBursts[r.fuseEvents][0]){
+  const [when,port,size]=foundryDepotBursts[r.fuseEvents++];
+  const at=mountToWorld(port,depot.pos,V.basis(depot.yaw,depot.pitch,depot.roll),depot.scale);
+  if(size)effect3D('detonation',at,size);
+  if(foundryDepotBursts[r.fuseEvents-2]?.[0]!==when)soundAt('explosion',at,{size:size||35+when*6});
+ }
+ if(age>=10)breakDepot(depot,s);
+}
 function depotCameraActive(){
  const r=p?.mission?.assault?.rally;
- if(!r||r.manualCamera||r.salvoAt==null||step()?.kind!=='assault'||p.system!==p.mission.system)return false;
+ if(!r||r.manualCamera||step()?.kind!=='assault'||p.system!==p.mission.system)return false;
+ if(r.surveyed)return r.impactAt!=null&&r.age-r.impactAt>=2&&r.age-r.impactAt<21;
+ if(r.salvoAt==null)return false;
  return r.blastAt==null?r.age-r.salvoAt<7.5:r.age-r.blastAt<6;
 }
 function depotCamera(chase){
- const r=p.mission.assault.rally,center=patrolAnchor(step()),age=r.age-r.salvoAt;
+ const r=p.mission.assault.rally,center=patrolAnchor(step());
+ if(r.surveyed){
+  const age=r.age-r.impactAt-2,eye=V.add(center,[1.13,99.35,-199.84]);
+  return blendCamera(chase,lookAt(eye,center,.92),smoothStep(clamp(age/.55,0,1))*smoothStep(clamp((19-age)/1.25,0,1)));
+ }
+ const age=r.age-r.salvoAt;
  const shot=bolts.find(b=>b.depotTorpedo&&b.age<b.ttl);
  const target=shot?V.mix(center,shot.pos,.37):center;
  const eye=V.add(center,[175+Math.min(age,12)*1.7,58+Math.min(age,10),-218]);

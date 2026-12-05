@@ -50,6 +50,7 @@ function recordPilotInventory(){
 function observeContact(e,source,system=p.system){
  if(!e||e.dead||e.docked)return false;
  if(e.walkerWreck&&e.burialSerial===1&&p.claimStory?.fix&&system==='Omega-7')confirmFreightWreck(e);
+ if(e.foundryBattery)return recordObservation('installation',[system,e.name],e.name,source,{foundryBattery:true,gunIndex:e.gunIndex},system);
  if(e.prisonBatteries){
   return recordObservation('encounterHull','Cinder 19',e.name,source,{model:e.model,prisonBatteries:true,scale:e.scale,turretLoadout:e.turretLoadout},system);
  }
@@ -184,6 +185,7 @@ function notebookNote(e){
   if(run?.port)return 'These six-gun trains use the loading arm at '+DisplayNames.text(run.port)+'. At the gate even the escort gives the driver room to line up.';
   return 'I watched the scale lamps count down to an empty hold before the first ore came back. Six guns stay on the train, even when the owner sends a fighter along.';
  }
+ if(e.foundryBattery)return 'Two upper carriages swept the cloud. When I dropped below the deck, the other two came around under the hull.';
  if(e.prisonBatteries)return 'Five gun crews stayed at their posts while someone below the window line flashed a hand lamp at us. The whole lower deck was dark.';
  if(e.freightPods===4)return 'Alder carries her medicine aft, in the two pods with pale crosses on their sides. I could still make them out after I lost sight of the bridge.';
  if(e.freightPods===2)return 'Rowan and Larch each carry one pod either side of the keel. There is a gun under that keel. Best to give the crew a wide berth when they turn.';
@@ -251,6 +253,11 @@ function isLanternNotebookEntry(e){
 }
 function notebookModel(e,r){
  if(e.alborada)return {mesh:Landmarks.alborada(),key:'notebook-alborada',mode:21,size:.0044};
+ if(e.foundryBattery){
+  const size=1.35,hull=Landmarks.foundryBattery(),actor={...e,pos:[0,0,0],scale:size,yaw:0,pitch:0,roll:0,
+   batteries:hull.seats.map(s=>V.unit([s[0],s[1]*.45,s[2]]))};
+  return {key:'foundry-battery',mesh:hull,size,position:actor.pos,extra:()=>drawDefenseBattery(actor,r,gameClock)};
+ }
  if(e.arrayInstallation){
   const actor={...e,pos:[0,0,0],scale:1.65,yaw:0,pitch:0,roll:0};
   return {mesh:e.yardBattery?Landmarks.yardBattery():Landmarks.collectionStation(),size:1.65,position:actor.pos,fieldOnly:true,extra:()=>visitArrayHardware(actor,r,gameClock)};
@@ -277,7 +284,7 @@ function notebookModel(e,r){
   const turrets=e.turretLoadout||Array(6).fill(gun);if(e.claimArmored)turrets.push(...Array(3).fill(U.guns.findIndex(w=>w.registry==='Starbeam Turret')));
   const train={...e,kind:'traffic',id:-1,pos:[0,0,0],yaw:0,pitch:0,roll:0,scale,gunSlots:0,gunIndex:gun,turretLoadout:turrets};
   const visitor={mesh:(key,build,pos,k,axes,...mat)=>r.mesh(key,build,V.mul(pos,size),k*size,axes,...mat)};
-  return {mesh:e.prisonBatteries?Landmarks.prisonTransport():shipMesh(e.model),size:scale*size,position:[0,0,0],extra:()=>visitNpcEquipment(train,visitor)};
+  return {key:e.prisonBatteries?'cinder-transport':'notebook-freighter-'+e.model,mesh:e.prisonBatteries?Landmarks.prisonTransport():shipMesh(e.model),size:scale*size,position:[0,0,0],extra:()=>visitNpcEquipment(train,visitor)};
  }
  if(isWalkerRig(e)){
   const size=e.walkerPlatform?.048:e.cutterSeats?.022:.031,entity={...e,pos:[0,0,0],scale:1,yaw:0,pitch:0,roll:0};

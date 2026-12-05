@@ -346,6 +346,8 @@ Object.assign(VoiceBank.clips,{
   "Ward\nBoth contacts are gone. Keep the bearing from Kestrel\u2019s recorder. Whatever they were guarding is still in there.": "assets/voices/f12fa6182f001742d02b.mp3",
   "Ward\nThat\u2019s a freight depot. Two gun batteries. Kiln, I\u2019m sending the firing coordinates. Rook, take the guns.": "assets/voices/16c83662273975ef5f85.mp3",
   "Kiln Lead\nCoordinates received. Those guns can reach us on the run in. We\u2019ll hold outside their arc until you clear it.": "assets/voices/f2238380739c5217f095.mp3",
+  "Ward\nRook, I can see your shots hitting the depot. The armor is holding. Take the batteries and leave the hull to Kiln.": "assets/voices/213928eda4dc4116a289.mp3",
+  "Kiln Lead\nWe are out of time, Ward. The batteries can still see us. Cover our run.": "assets/voices/dde6430d25db3330138f.mp3",
   "Ward\nOne battery dark. I can still see the other one traversing. Watch the incoming fighters.": "assets/voices/dfcf79cbb4b3a93f14ec.mp3",
   "Ward\nSecond battery is down. Kiln, the approach is yours.": "assets/voices/3d71534a14845a418136.mp3",
   "Kiln Lead\nI have the freight spine in my sights. Starting the run. Keep clear below us.": "assets/voices/a50e19fc436b34efca2f.mp3",

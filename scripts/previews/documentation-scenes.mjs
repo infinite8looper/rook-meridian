@@ -94,6 +94,8 @@ export const documentationScenes={
  'badlands-picket':expedition(10,'rescueAmbush','Border picket 1'),
  'badlands-repair-quay':flight({system:'New York',subject:'Buffalo Base',repairQuay:true}),
  'foundry-depot-fire':story(0,'assault','Armored freight depot',{depot:true,offset:[170,65,-235]}),
+ 'foundry-west-battery':story(0,'assault','West battery',{depotBattery:true,offset:[56,22,-62]}),
+ 'foundry-depot-breakup':story(0,'assault','Armored freight depot',{depot:true,motion:{frames:288,hz:18},viewport:{width:960,height:600},offset:[128,54,-162]}),
  'cinder-repair-tender':story(0,'relief',null,{tender:true,offset:[18,16,-95]}),
  'meridian-flight':flight(), 'flight-reserves':flight({controls:'boost'}),
  'waystation-concourse':flight({tab:'concourse'}), 'waystation-cargo':flight({tab:'market'}),

@@ -2281,6 +2281,104 @@ test('the Foundry wings fly from their own sectors, recover a lost bearing and p
  assert.ok(run('!patrolActor("kiln0")&&patrolActor("kiln1").health===108&&world.filter(q=>q.siteKey===depotWreckKey).length===1'));
 });
 
+test('Hearth has a solid tangent horizon beyond the finite cloud around the Foundry depot',()=>{
+ const run=game();
+ run(`p=newPilot('classic');spawnLocal();const cloud=hazardZones.find(z=>z.name==='Foundry particle cloud');
+ const eye=V.add(cloud.pos,[1.13,99.35,-199.84]),fog=environmentAt(eye),planet=world.find(e=>e.name==='Manhattan');
+ const limb=orbitalLimb(eye,planet.pos,planet.r);
+ const samples=limb.map(point=>{
+  const ray=V.unit(V.sub(point,eye)),normal=V.unit(V.sub(point,planet.pos)),column=dustColumn(fog,ray);
+  return [dist(point,planet.pos),V.dot(ray,normal),dist(cloud.pos,V.add(eye,V.mul(ray,column))),dist(point,eye)-column];
+ });`);
+ assert.ok(run('samples.length===128&&samples.every(([r,d,exit,gap])=>Math.abs(r-planet.r)<1e-6&&Math.abs(d)<1e-10&&Math.abs(exit-cloud.r)<1e-6&&gap>1000)'));
+});
+
+test('the surveyed depot appears on the approach and its two platforms bracket the freight spine',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');spawnLocal();enterFlight();
+ p.mission={source:'story',index:0,step:12,n:0,system:p.system,foundryRevision:5};buildStage(false);
+ let s=p.mission.assault,r=s.rally;const center=patrolAnchor(step());s.approach='trail';r.heard=3;r.contact=true;
+ const approach=range=>{flight.pos=V.add(center,[0,0,-range]);updateDepotAssault(.02)};
+ approach(3001);const unseen=!world.some(e=>e.depot);
+ approach(2999);const west=world.find(e=>e.depotSlot===0),east=world.find(e=>e.depotSlot===1),health=west.health;
+ hurt(west,1e6);const held=west.health===health&&!s.engaged&&r.sighted;
+ const distances=dist(west.pos,V.add(center,[-420,-200,281]))+dist(east.pos,V.add(center,[115,200,-491]));
+ save();let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');s=p.mission.assault;r=s.rally;
+ approach(1901);const outside=!s.engaged;approach(1899);
+ const count=world.filter(e=>e.depot&&!e.dead).length,bays=world.filter(e=>e.depotSlot===0&&!e.dead).length;
+ hurt(world.find(e=>e.depotSlot===0),1e6);hurt(world.find(e=>e.depotSlot===1),1e6);
+ updateDepotAssault(.01);updateDepotAssault(6.98);const waiting=!s.inbound;updateDepotAssault(.03);`);
+ assert.ok(run('unseen&&held&&distances===0&&outside&&s.engaged&&count===1&&bays===1&&waiting&&s.inbound'));
+});
+
+test('Ward warns once on the tenth player hit to the depot and keeps her place on a busy radio after a reload',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');spawnLocal();enterFlight();
+ p.mission={source:'story',index:0,step:12,n:0,system:p.system,foundryRevision:5};buildStage(false);
+ let s=p.mission.assault,r=s.rally;s.approach='base';s.engaged=true;buildStage(false);
+ let core=world.find(e=>e.depot);r.calls=[];r.voiceUntil=r.age+20;
+ for(let i=0;i<12;i++)hurt(core,100,100,'laser',false);
+ for(let i=0;i<9;i++)hurt(core,100);
+ const nine=r.platingHits===9&&!r.calls.length;
+ save();const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');
+ s=p.mission.assault;r=s.rally;core=world.find(e=>e.depot);
+ for(let i=0;i<20;i++)hurt(core,100);
+ const once=r.calls.filter(k=>k==='plating').length===1&&r.platingHits===10;
+ r.age=r.voiceUntil;transmitDepotCall(s);const warned=radio.line===depotCalls.plating[1];
+ s.inbound=true;r.platingHits=9;hurt(core,100);`);
+ assert.ok(run('nine&&once&&warned&&r.platingHits===9&&core.health===core.maxHealth'));
+});
+
+test('a delayed Foundry strike can launch under fire and resumes its depot fuse after a save',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');spawnLocal();enterFlight();
+ p.mission={source:'story',index:0,step:12,n:0,system:p.system,foundryRevision:5};buildStage(false);
+ let s=p.mission.assault,r=s.rally;const center=patrolAnchor(step());
+ s.approach='base';s.engaged=true;r.baseAt=0;r.heard=3;r.age=179;buildStage(false);
+ updateDepotAssault(.9);const noOrder=r.launchAt==null;updateDepotAssault(.2);const ordered=r.launchAt>r.age;
+ updateDepotAssault(6.9);const waiting=!s.inbound;updateDepotAssault(.11);
+ let core=world.find(e=>e.depot),bolt={depotTorpedo:true,victim:core.id,pos:core.pos};
+ const bothLive=world.filter(e=>e.depotSlot<2&&!e.dead).length===2;
+ strikeDepot(core,bolt);const impact=r.impactAt;updateDepotAssault(1.98);strikeDepot(core,bolt);
+ const start=!depotCameraActive()&&r.impactAt===impact;updateDepotAssault(.04);
+ const camera=depotCameraActive()&&!s.destroyed;updateDepotAssault(5.1);const flashes=r.fuseEvents;
+ save();let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');
+ s=p.mission.assault;r=s.rally;core=world.find(e=>e.depot);
+ updateDepotAssault(.01);const resumed=flashes===r.fuseEvents&&core&&!core.dead&&depotCameraActive();
+ updateDepotAssault(5.8);const intact=!s.destroyed;updateDepotAssault(.12);
+ const split=s.destroyed&&core.dead&&world.filter(e=>e.siteKey===depotWreckKey).length===1&&depotCameraActive();
+ updateDepotAssault(7.9);const remaining=world.some(e=>e.depotSlot<2&&!e.dead);
+ updateDepotAssault(.1);const released=!depotCameraActive()&&world.every(e=>e.depotSlot==null||e.depotSlot>=2||e.dead);`);
+ assert.ok(run('noOrder&&ordered&&waiting&&s.inbound&&bothLive&&start&&camera&&flashes===3&&resumed&&intact&&split&&remaining&&released'));
+});
+
+test('Foundry’s four platform crews fire from the same fitted deck and keel seats shown in the notebook',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');spawnLocal();enterFlight();
+ p.mission={source:'story',index:0,step:12,n:0,system:p.system,foundryRevision:5};buildStage(false);
+ const s=p.mission.assault;s.approach='base';s.engaged=true;buildStage(false);
+ const post=world.find(e=>e.depotSlot===0),hull=Landmarks.foundryBattery(),g=U.guns[post.gunIndex],shots=[];
+ let clearance=0;post.fire=0;flight.vel=[0,0,0];
+ for(let i=0;i<4;i++){
+  const seat=hull.seats[i],{anchor,b}=defenseMount(post,i),direction=worldWeaponAxis(V.unit([seat[0],1.5*seat[1],seat[2]]),V.basis(post.yaw,post.pitch,post.roll));
+  const contact=meshContact(hull,V.add(seat,V.mul(b[1],.02)),V.mul(b[1],-1),.1);
+  if(!contact)throw Error('Unsupported gun '+i);
+  clearance=Math.max(clearance,Math.abs(contact.distance-.02));
+  flight.pos=V.add(anchor,V.mul(direction,310));bolts=[];
+  for(let j=0;j<130&&!bolts.some(b=>b.mount==='t'+i);j++){simTime+=.025;updateDefenseBattery(post,flight,.025)}
+  const shot=bolts.find(b=>b.mount==='t'+i);
+  if(shot)shots.push([dist(shot.pos,defenseBatteryPose(post,i).muzzle),V.len(shot.vel),shot.ttl,shot.damage]);
+ }
+ scanShip(post);const record=Object.values(p.notebook).find(e=>e.foundryBattery),parts=[];
+ const model=notebookModel(record,{mesh:(key)=>parts.push(key),glow(){}});model.extra();
+ rememberDepotRally();const reloads=s.rally.ships.foe0.batteryReload.slice();
+ save();let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');
+ const restored=world.find(e=>e.depotSlot===0);`);
+ assert.ok(run('clearance<.0005&&shots.length===4&&shots.every(([gap,v,life,damage])=>gap<1e-6&&Math.abs(v-1222.2)<.001&&Math.abs(life-.9)<1e-6&&damage===81.5*.15)'),run('JSON.stringify({clearance,shots})'));
+ assert.ok(run('post.maxHealth===450&&post.shield===0&&post.scanReport.weapons.length===4&&post.scanReport.weapons.every(w=>w.rate===2&&w.index===post.gunIndex)'));
+ assert.ok(run("model.key==='foundry-battery'&&model.mesh===hull&&parts.filter(k=>k==='cruiser-gun-barrels').length===4&&reloads.length===4&&reloads.every((t,i)=>t===restored.batteryReload[i])"));
+});
+
 test('depot gun crews slew their turrets and fire from the rendered fittings',()=>{
  const run=game();
  run(`p=newPilot('classic');spawnLocal();enterFlight();const stage=allStory()[0].steps.findIndex(s=>s.kind==='assault');

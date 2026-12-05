@@ -25238,5 +25238,25 @@
     "text": "Rook, the air line on the bridge is gone. I\u2019ve got thirty people on the bottles. How much longer?",
     "reference_sha256": "2d9e434dedd083c07b93402588df186b6ee5f5342466c9cfedbc7105f31ed82d",
     "reference_text": "Fire on the lower deck. We\u2019ve brought the prisoners up to the bridge. Please keep those fighters off us."
+  },
+  "213928eda4dc4116a289.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 557394157,
+    "speaker": "Ellis Ward",
+    "text": "Rook, I can see your shots hitting the depot. The armor is holding. Take the batteries and leave the hull to Kiln.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "dde6430d25db3330138f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3722855181,
+    "speaker": "Kiln Lead",
+    "text": "We are out of time, Ward. The batteries can still see us. Cover our run.",
+    "reference_sha256": "26b63b0d3077a4bed4528be6da72fdd9cdc00d1adb8a8a049a41ba91f63b776e",
+    "reference_text": "We\u2019re on the far side of Foundry. Two ships, torpedoes aboard. Give me a clear bearing when you can see the target."
   }
 }

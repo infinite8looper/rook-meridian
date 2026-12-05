@@ -19,6 +19,10 @@ For the original player requests, concrete implementation approaches and visual 
 - [x] Restore the liner’s three staggered smoke sources, match each to a visible hull opening, and carry the smoke through relief and repair. Inspect the newly plated transport from the cockpit in WebGL and Canvas.
 - [ ] Review the acting and mix of both distress calls. Verify retail protection semantics and compare the relative scale of the liner, its defenders and the fighters to the original cockpit footage.
 
+- [x] Restore the 3 km depot reveal, 1.9 km engagement, real platform offsets, alternative three-minute bomber order and seven-second approach delay. Check both triggers and reload inside the ten-second breakup.
+- [ ] Restore the original depot scout and launch wings, seven-second replacement fighter and surviving fighters’ individual post-blast hit conditions. Fly both a platform-first and a fighter-first approach, with accessible damage and surviving wingmates.
+- [x] Give each Foundry platform four working turrets on upper and keel power trunks. Inspect the cockpit view in both renderers and verify all four scan and notebook mounts. The four-gun flight returned to Foundry with 24 hull after one loss.
+
 ## Slate receiving deck · visual rework still open
 
 - [ ] Jeremy reviewed the latest custody transfer and said it “still looks (really) bad”. Rework the human models, their textures, the scene objects and the parked ship together. Use the Hovis and cutscene art as the fidelity target. Compare faces, hands and garment construction on the moving people, then inspect the pod, trolley, deck fittings and ship at the same camera distance. Review the entire shot in motion, including the fallback renderer, before calling this done.

@@ -84,7 +84,14 @@ async function fight(ctx, s, hostiles) {
   if (s.radio && /incoming missile/i.test(s.radio.line) && every(st, 'lastCm', 2500)) await input.tap('KeyY', 'countermeasure');
   // Select the nearest hostile (R), unless the current hostile selection is still a sensible one.
   const focus = hostiles.find(c => c.id === f.focus);
-  if (!focus || focus.d > nearest.d * 2 + 300) { if (every(st, 'lastR', 600)) await input.tap('KeyR', 'nearest hostile'); await input.hold([], f.keys); return; }
+  const marked = hostiles.find(c => c.id === f.objective);
+  const armor = 'Armored freight depot';
+  if (s.m?.kind === 'assault' && marked && marked.name !== armor && (focus?.name === armor || !focus && nearest.name === armor)) {
+    if (every(st, 'lastN', 900)) await input.tap('KeyN', 'engage the marked ' + marked.name);
+    await input.hold([], f.keys);
+    return;
+  }
+  if (!focus || focus.d > nearest.d * 2 + 300 && (nearest.name !== armor || focus !== marked)) { if (every(st, 'lastR', 600)) await input.tap('KeyR', 'nearest hostile'); await input.hold([], f.keys); return; }
   // A distant hostile is closed with the pursuit autopilot (F2 on a hostile), not by hand.
   if (focus.d > 1500 && f.lastHitAgo > 4) {
     await input.hold([], f.keys);
