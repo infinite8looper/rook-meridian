@@ -138,7 +138,10 @@ const catalog={
  'Landmarks.margravine':range('Landmarks.margravine',`'','body','bow','stern','engine','tower'`),
  // src/eisenmark.js and src/forge-sortie.js; the name seeds the plating.
  'Landmarks.directorateGunboat':`['Directorate','Customs gunboat 1','Customs gunboat 2'].concat(forgeYardWatch.filter(w=>w[0]==='gunboat').map(w=>w[1])).map(v=>['Landmarks.directorateGunboat('+v+')',Landmarks.directorateGunboat(v)])`,
- 'Landmarks.researchLab':range('Landmarks.researchLab','false,true'),
+ // The rock is never drawn alone: src/flight-view.js draws the laboratory in
+ // its mouth at Pale Reach and src/bellwether.js the ore works at Bellwether,
+ // each at the rock's own position, scale and basis.
+ 'Landmarks.researchLab':range('Landmarks.researchLab','false,true')+`.concat([['Landmarks.researchLab(true) with researchLab(false)',__audit.join(Landmarks.researchLab(true),Landmarks.researchLab(false))],['Landmarks.researchLab(true) with bellOreWorks()',__audit.join(Landmarks.researchLab(true),Landmarks.bellOreWorks())]])`,
  'Landmarks.shutterLeaf':range('Landmarks.shutterLeaf','false,true'),
  // src/ashby-custody.js renderDeckCrew.
  'Landmarks.deckUniform':range('Landmarks.deckUniform',`'medic','port watch','guard'`),
@@ -177,7 +180,8 @@ const isMesh=m=>!!m&&typeof m==='object'&&m.p&&m.n&&typeof m.p.length==='number'
 
 function collect(run){
  const built=[],failed=[];
- run('globalThis.__audit={}');
+ // Meshes the game draws together at one position, scale and basis are also screened as one.
+ run('globalThis.__audit={join:(...meshes)=>({p:meshes.flatMap(m=>Array.from(m.p)),n:meshes.flatMap(m=>Array.from(m.n)),c:meshes.flatMap(m=>Array.from(m.c))})}');
  for(const space of ['Landmarks','Models','Items']){
   const keys=JSON.parse(run(`JSON.stringify(Object.keys(${space}).filter(k=>typeof ${space}[k]==='function'))`));
   for(const key of keys){
