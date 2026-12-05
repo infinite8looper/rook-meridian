@@ -114,7 +114,11 @@ async function preparePreview(scene){
   mission(3,'labMeeting',true);p.port='Beckford Research Station';spawnLocal();
   p.mission.labLine=beckfordTalk.door.length+1;showBeckford();
   if(lastPortTab!=='beckford')throw Error('Laboratory meeting did not open');
-  paint=()=>{};
+  if(scene.inspect){
+    beckfordAction('bench');beckfordAction('right');for(let i=0;i<20;i++)renderBeckfordLab(.05);
+    if(!p.mission.labBench.observed)throw Error('Missing optical examination');
+  }
+  paint=()=>renderBeckfordLab(0);
  }else if(scene.kind==='iceChallenge'){
   mission(3,'wayfarer','hunters');p.wayfarerSurvey=1;p.port=null;spawnLocal();enterFlight();
   const gate=laneRoutePort('gate:New York');flight.pos=V.add(gate.pos,[200,0,0]);

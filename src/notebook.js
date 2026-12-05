@@ -198,6 +198,7 @@ function notebookNote(e){
  if(e.type==='goods'&&item.name==='Water')return 'A tank of water is an unremarkable thing until you meet a station on short rations. I keep the delivery port beside the price in my freight book.';
  if(e.type==='goods')return 'I copied the freight designation exactly as it appeared on the manifest. '+item.name+' is quoted by the unit at the commodity exchange.';
  if(e.id==='golden-anchor-panels')return 'Mara made me look along the face, with the light low. The shallow stroke inside the third crescent was cut later. Somebody once came back to correct their work. I have made worse mistakes on a freight docket.';
+ if(e.id==='kez-stone')return 'Van Esch let me turn it under the lamp. I watched one nick in the outside go all the way past the dark edge inside. Kez carried that in a coat pocket.';
  if(e.type==='artifact')return U.artifacts.find(a=>a.id===e.id)?.lore||'I kept a sketch after the recovery.';
  if(e.type==='hardware'){const h=notebookHardware(e);return h?.description||'I kept the factory unit in my equipment record.'}
  if(e.type==='planet'&&e.system==='Unknown Gamma'){
@@ -324,6 +325,7 @@ function notebookModel(e,r){
  else if(e.type==='gun'||e.type==='launcher')mesh=Items.weapon(item);
  else if(e.type==='goods')mesh=Items.commodity(item);
  else if(e.id==='golden-anchor-panels'){mesh=Landmarks.senetPanels();mode=13;texture='art/material-canyon.webp'}
+ else if(e.id==='kez-stone'){mesh=Landmarks.beckfordStone(0,true);mode=17}
  else if(e.type==='artifact')mesh=Items.commodity({name:e.name,artifact:true});
  else if(e.type==='consignment')mesh=e.criticalId?Landmarks.criticalCase(e.criticalId):e.shape==='assay'?Landmarks.assayBottle():e.shape==='disposal'?disposalMesh(e.variant):e.shape==='drum'?Landmarks.dispatchDrum():e.shape==='pod'?Landmarks.rescuePod():e.shape==='timing'?Landmarks.timingRecorder():Landmarks.recoveryCase(e.variant);
  else if(e.type==='installation')mesh=e.iceBattery||e.verdantBattery||e.spireBattery?Landmarks.yardBattery():e.variant===3?Landmarks.brokenDepot(-1):strikeCoreMesh(e.variant);

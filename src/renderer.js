@@ -219,7 +219,7 @@ class SpaceRenderer{
    vec3 w=pos+orient*(point*scale);localN=n;normal=normalize(orient*(n/scale));em=aE;loc=point;fromEye=eye-w;gl_Position=project(w);
   }`,
   (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec2 surfaceUV;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief,surfaceAtlas;uniform float atlasReady;uniform float hasTex,hasRelief,fogDensity;uniform vec4 deckLightUV;uniform vec4 revealPlane;uniform vec3 fogColor,sceneLight;uniform float roomLight;uniform mat3 orient;
-  uniform vec3 eye;uniform vec2 pupilShift;uniform vec4 workLamps[2];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
+  uniform vec3 eye;uniform vec2 pupilShift;uniform float enclosedLab;uniform vec4 workLamps[2];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
   ${cloudLight}
   vec4 sphereSample(sampler2D source,vec2 uv){${planetSampling}}
   vec3 orbitalTile(sampler2D map,vec3 p,vec3 w){
@@ -336,11 +336,13 @@ class SpaceRenderer{
     vec3 garment=(mode==24&&surfaceUV.x>=0.&&hasTex>0.)?texture2D(tex,atlas).rgb:col;
     result=garment*fabric*(vec3(.30,.36,.41)+vec3(.12,.14,.16)*bounce+vec3(.80,.69,.55)*key+.24*fill);
     result+=vec3(.12,.15,.17)*rim*(.48+.52*bounce);
+    result*=mix(1.,.66,enclosedLab);
     if(workLamps[0].w>0.){
      for(int i=0;i<2;i++){
       vec3 delta=workLamps[i].xyz+fromEye;
       float lambert=max(dot(nn,normalize(delta)),0.);
-      result+=garment*vec3(.86,.72,.57)*(.23+.78*lambert)*workLamps[i].w/(1.+.11*dot(delta,delta));
+      vec3 lampColor=mix(vec3(.86,.72,.57),i==0?vec3(.91,.70,.51):vec3(.59,.69,.87),enclosedLab);
+      result+=garment*lampColor*(.23+.78*lambert)*workLamps[i].w/(1.+mix(.11,.55,enclosedLab)*dot(delta,delta));
      }
     }
    }
@@ -358,6 +360,24 @@ class SpaceRenderer{
       result*=floorLight.r;
      }
     }
+   }
+   else if(mode==27){
+    // Enclosed instrument room. A cold window and two measured practical
+    // lights illuminate metal, enamel and the mineral held on the stage.
+    vec3 paint=surfaceUV.x>=0.&&atlasReady>0.?texture2D(surfaceAtlas,surfaceUV).rgb:col;
+    float sky=.5+.5*dot(nn,normalize(vec3(-.22,.54,-.81)));
+    result=paint*(vec3(.22,.23,.24)+sky*vec3(.17,.20,.25));
+    for(int i=0;i<2;i++){
+     vec3 offset=workLamps[i].xyz+fromEye,ray=normalize(offset);
+     float facing=max(dot(nn,ray),0.),shine=pow(max(dot(nn,normalize(ray+view)),0.),38.);
+     vec3 tint=i==0?vec3(1.,.78,.55):vec3(.71,.83,1.);
+     result+=tint*(paint*(.12+1.62*facing)+.27*shine*facing)*workLamps[i].w/(1.+.55*dot(offset,offset));
+    }
+    if(hasRelief>.5&&nn.y>.35&&abs(loc.y-.820)<.002){
+     vec2 uv=deckLightUV.xy+loc.xz*deckLightUV.zw;
+     result*=texture2D(relief,clamp(uv,0.,1.)).r;
+    }
+    result+=paint*max(em,0.)*1.45;
    }
    else if(mode==26){
     // Surfaces in the arrivals bar receive cool apron light through its
@@ -788,6 +808,7 @@ class SpaceRenderer{
   gl.activeTexture(gl.TEXTURE0);gl.bindBuffer(gl.ARRAY_BUFFER,this.quad);this.attr(this.sky,'uv',2,0,0);gl.bindTexture(gl.TEXTURE_2D,tex||this.white);gl.uniform1f(this.loc(this.sky,'hasTex'),tex?1:0);gl.uniform3fv(this.loc(this.sky,'tint'),rgb(tint));if(!clearPlate)gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);this.use(this.geo);gl.uniform1i(this.loc(this.geo,'interstellarMap'),4);gl.uniform1f(this.loc(this.geo,'interstellarMix'),filamentMix);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex||this.white);if(this.roomPlate){const plateTexture=this.tex(this.roomPlate);gl.bindTexture(gl.TEXTURE_2D,plateTexture||this.white)}gl.uniform1f(this.loc(this.geo,'roomLight'),this.roomLight||0);
   if(camera.workLamps||this.hadWorkLamps){
    const lamps=camera.workLamps?.flatMap(point=>[point[0]-camera.eye[0],point[1]-camera.eye[1],point[2]-camera.eye[2],point[3]??1])||[0,0,0,0,0,0,0,0];
+   gl.uniform1f(this.loc(this.geo,'enclosedLab'),camera.enclosedLab?1:0);
    gl.uniform4fv(this.loc(this.geo,'workLamps[0]'),lamps);this.hadWorkLamps=!!camera.workLamps;
   }
   gl.uniform1i(this.loc(this.geo,'envTex'),1);gl.activeTexture(gl.TEXTURE0)
@@ -870,7 +891,7 @@ class SpaceRenderer{
   const orbital=mode===1?orbitalMaterials[texture]:null;
   const reliefPath=orbital?orbital[0]:mode===3||mode===10||mode===14||mode===16||mode===19||mode===20?'art/material-rock-surface.webp':mode===0||mode===9||mode===17||mode===18||mode===21||mode===22||mode===23?'art/material-hull-surface.webp':null;
   let rel=this.tex(reliefPath);
-  if((mode===5||mode===26)&&deckLight){
+  if((mode===5||mode===26||mode===27)&&deckLight){
    const {w,h,x0,z0,density,pixels,revision}=deckLight;
    const lights=this.surfaceLights??=new Map();
    const layer=deckLight.layer||mode;

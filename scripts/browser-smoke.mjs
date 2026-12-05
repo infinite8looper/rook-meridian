@@ -251,6 +251,27 @@ try{
  })()`);
  assert.ok(handover.docked&&handover.views===4&&handover.duration>1);
  assert.equal(handover.mode,'flight');assert.equal(handover.mission,'meet');assert.equal(handover.choice,'lonner');
+ const bench=await evaluate(`(()=>{
+   const write=save;
+   try{
+     save=()=>{};p=newPilot('classic');p.chapter=3;p.system='New York';p.port='Beckford Research Station';
+     p.mission={source:'story',index:3,step:allStory()[3].steps.findIndex(s=>s.labMeeting),n:0,departureRevision:2,system:p.system};
+     spawnLocal();showBeckford();
+     const click=id=>{
+       const b=ui.querySelector('[data-action="beckford:'+id+'"]');
+       if(!b||!b.getClientRects().length)throw Error('Unreachable laboratory control '+id);
+       b.click();
+     };
+     while(p.mission.labLine!==beckfordTalk.door.length)click('next');
+     const wide=renderer.cam.eye.slice();click('bench');click('lamp');click('left');renderBeckfordLab(1);
+     const dark=!p.mission.labBench.observed;
+     click('lamp');click('right');renderBeckfordLab(1);const near=renderer.cam.eye.slice();
+     if(renderer.gl?.getError())throw Error('Optical bench WebGL error');
+     click('bench');renderBeckfordLab(1);click('next');
+     return {dark,observed:p.mission.labBench.observed,views:dist(wide,near),returned:dist(wide,renderer.cam.eye)<.001,line:p.mission.labLine};
+   }finally{save=write}
+ })()`);
+ assert.ok(bench.dark&&bench.observed&&bench.views>.8&&bench.returned&&bench.line===8,'Laboratory controls '+JSON.stringify(bench));
  // A real hit test catches regressions in the warped glass and its touch capture.
  await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
  await send('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:1,mobile:true});

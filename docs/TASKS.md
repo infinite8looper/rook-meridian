@@ -6,13 +6,16 @@ For the original player requests, concrete implementation approaches and visual 
 
 For each location compare the illustrated establishing shot, an eye-level view from the player’s position and a close interaction. Record what gives the space its scale, which objects have a modeled profile when seen from the side, what the occupants actually do and where they touch their surroundings. Capture each angle from gameplay. Repeat the movement at normal speed with both renderers.
 
+The [scene construction register](SCENE-DETAIL.md) lists the reference pictures, physical actions and background activity to inspect for the opening, later visits, final campaign and free exploration.
+
 | Location and art reference | Next comparison in the real game |
 | --- | --- |
 | Hearth equipment bay · `hearth-handover.webp` | Inspect both ends of the loaner, the fitted gun, the removed drive, Kade’s fingers and the key, the mechanic’s wheels and floor shadows. Check at phone size. |
 | Hearth medical arrivals · `hearth-kez-arrival.webp` | Follow the gurney past the exterior and into the ward. Check the blankets against the patient, the scanner against Rook’s wrist and the occupants visible beyond the door. |
 | Slate · `slate-receiving-deck.webp` | Walk alongside the stretcher, follow the guard’s sightline and inspect the valve, drive housings and trolley at arm’s length. Jeremy’s final sign-off remains open. |
 | Krell refuge · `krell-hangar.webp`, `krell-chart-room.webp` | Follow the route from the berth into the chart room. Construct the intervening fittings, a stocked station and working crew where the scene still uses an illustration. |
-| Beckford · `beckford-lab.webp` | Stage Van Esch holding Kez’s stone against the lamp. Check the curl of each finger, the internal grain, the saved ticket or ladder recollection, the forty cups and the radio alarm before departure via the lower docking collar. |
+| Beckford · `beckford-lab.webp` | Live room, forty mugs, work lamp, loupe, rotating stage, warrant broadcast and physical collector window are in place. Verify the lean and grip, Kade’s shoulder plates, skin under the lamp, the contact of the hands and the visible collecting arm against the painting. Review the camera movement in both renderers. |
+| Lantern Anchor · `lantern-workshop.webp` | Stage Mair working the socket while Kade holds the bolt on a visibly bent ejector seat. Include the press, rails, hand tools, occupied traffic desk and count lamps for the returning cutters. Inspect the seated mechanism from the side. |
 | Cedar · `cedar-receiving-corridor.webp` | Inspect full-length figures standing and walking through the receiving lock. Check shin length, deck contact, layered fittings and the view through the lift. |
 | Remaining campaign and repeatable port rooms | Use the story camera and art registrations to enumerate every location, including later returns and post-campaign ports. Keep each outstanding location open until its wide shot and interaction have been compared. |
 

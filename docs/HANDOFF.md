@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 5 · Beckford’s optical laboratory
+
+Start on `expansion/beams-and-discoveries`. The playable motor pool is backed up at `d02d6db`. Its full suite passed 957/957. The east apron film finished all 2,142 live frames and passed the speech checks. Both the picture and the sound run 119.0 seconds. Its working copy is `/private/tmp/rook-hearth-verified-film/hearth-east-apron.mp4`. The six-person bar film runs 38.0 seconds. These captures predate the laboratory.
+
+The new scene is reached during chapter four after Kade arranges a berth at Beckford. Advance to the stone discussion, examine it, dim the lamp, rotate the stage, relight it and turn again. Only a lit examination records the discovery. The pilot can leave the instrument, continue either evidence branch and depart. A reload restores the conversation, clock, lamp, unfinished wheel movement and camera. Room and instrument construction live in `src/beckford-lab.js`. The conversation and normal control entry points are in `src/beckford.js`. The [campaign comparison and asset prompts](CAMPAIGN-REBUILD.md#out-of-concord-from-independent-flight-to-beckford) and [human review](HUMAN-ANIMATION-RESEARCH.md) explain why the objects are there.
+
+Compare `assets/art/beckford-lab.webp` with the two registered live views. Use `npm run previews -- --only beckford-examination,beckford-optical-bench --output /private/tmp/rook-beckford-review` and repeat with `--canvas` and a second output path. The December 5 instrument captures are in `/private/tmp/rook-beckford-instruments-gl` and `/private/tmp/rook-beckford-instruments-canvas`. Both native control smokes passed the lamp, rotation, discovery and return. Eight focused campaign tests passed, including an actual slot reload and measurement of Van Esch’s finger against the focus wheel. All twelve laboratory meshes passed 26 viewing angles. The current full suite is logged in `/private/tmp/rook-beckford-suite.log`. Inspect its completion. Same-room issues still visible in the comparison are the fit of Kade’s shoulder armor, the outstretched hand nearest Rook, the strength of the work light on skin and how much of the distant collector can be seen from this seat. Jeremy’s human-motion sign-off remains open.
+
+The public Pages job for main `218b1a1` was still capturing the older release during the lab review. Follow its result before advancing main. Scene work continues after compaction. Check the working tree, read the top entry and the location register, then carry on until Jeremy asks to pause. Preserve the untracked user directories `.claude/` and `notes/`.
+
 ## December 5 · Equipment handover inside the motor pool
 
 The last pushed bar and anatomical cast checkpoint is `37044a1`. The bar film passed its 684-frame live browser capture, all six occupants, the walk and the recorded dialogue. The encoded audio and picture both run 38.0 seconds. Local copy at `/private/tmp/rook-taproom-motion/hearth-first-bar-visit.mp4`.

@@ -3,7 +3,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-const records=JSON.parse(fs.readFileSync('assets/voice-catalog.json','utf8')).filter(r=>r.scene==='hearth-arrival'||r.scene==='hearth');
+import vm from 'node:vm';
+const labLines=vm.runInNewContext(fs.readFileSync('src/beckford.js','utf8')+
+ '\nObject.values(beckfordTalk).flatMap(group=>typeof group[0]==="string"?[group]:group).map(([s,line])=>s+"\\n"+line)');
+const lab=new Set(labLines);
+const records=JSON.parse(fs.readFileSync('assets/voice-catalog.json','utf8')).filter(r=>r.scene==='hearth-arrival'||r.scene==='hearth'||lab.has(r.key));
 const voices={};
 for(const {key} of records){
  const name=createHash('sha256').update(key).digest('hex').slice(0,20)+'.mp3';

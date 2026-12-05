@@ -200,6 +200,7 @@ class DeckRaster {
    }
    const mapped=uv?.[2*i/3]>=0;
    let floor=mode===5&&Math.max(p[i+1],p[i+4],p[i+7])<.07?obj.deckLight:null;
+   if(mode===27&&obj.deckLight&&n[i+1]>.35&&Math.abs(p[i+1]-.820)<.002)floor=obj.deckLight;
    if(mode===26&&obj.deckLight&&n[i+1]>.35){
      const height=p[i+1]+2.2;
      if(height>.49&&height<.526||height>.778&&height<.782||height>1.078&&height<1.084)floor=obj.deckLight;
@@ -223,8 +224,12 @@ class DeckRaster {
      for(const lamp of lamps){
       const lx=lamp[0]-x*scale[0],ly=lamp[1]-y*scale[1],lz=lamp[2]-z*scale[2],d2=lx*lx+ly*ly+lz*lz;
       const cosine=(lx*nx*invScale[0]+ly*ny*invScale[1]+lz*nz*invScale[2])*norm/Math.sqrt(d2||1);
-      q[8]+=Math.max(0,cosine)*1.5*lamp[3]/(1+.030*d2);
+      q[8]+=Math.max(0,cosine)*1.5*lamp[3]/(1+(mode===27?.55:.030)*d2);
      }
+    }
+    if(actor&&camera.enclosedLab){q[5]*=.74;q[8]*=.48}
+    if(mode===27){
+     q[5]=.27+.15*Math.max(0,bounce)+Math.max(0,e[k])*1.45;
     }
     if(mode===26){
      // The software path shades the same six fixed pendants at vertices.

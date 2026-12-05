@@ -4925,6 +4925,47 @@ test('Cresset survivors and personal evidence reach Beckford without exposing a 
  assert.ok(run("hidden&&blocked&&reportNote(report).includes('Kez Marr')&&approach&&queued&&atBeckford()&&mentions"));
 });
 
+test('the Beckford optical bench restores a turn mid-motion and records only a lit examination',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');p.chapter=3;p.system='New York';p.port='Beckford Research Station';
+ p.mission={source:'story',index:3,step:allStory()[3].steps.findIndex(s=>s.labMeeting),n:0,departureRevision:2,system:p.system};
+ spawnLocal();showBeckford();beckfordAction('bench');
+ const locked=!p.mission.labBench;
+ for(let i=0;i<beckfordTalk.door.length;i++)beckfordAction('next');
+ beckfordAction('bench');beckfordAction('lamp');beckfordAction('left');renderBeckfordLab(.12);
+ const partial=p.mission.labBench.position,age=beckfordVisit.age,slot=JSON.stringify(p);
+ readStore=()=>JSON.parse(slot);startPilot('classic');
+ const restored=lastPortTab==='beckford'&&p.mission.labBench.inspecting&&p.mission.labBench.position===partial&&beckfordVisit.age===age;
+ renderBeckfordLab(1);beckfordAction('next');
+ const stayed=p.mission.labLine===beckfordTalk.door.length&&p.mission.labBench.position===-12&&!p.mission.labBench.watched;
+ beckfordAction('lamp');beckfordAction('right');renderBeckfordLab(.10);
+ const key=JSON.stringify(['artifact','kez-stone']),early=!p.notebook[key];
+ renderBeckfordLab(.35);const entry=p.notebook[key];beckfordAction('right');renderBeckfordLab(1);
+ beckfordAction('bench');beckfordAction('next');`);
+ assert.ok(run("locked&&partial<0&&partial>-12&&restored&&stayed&&early&&p.notebook[key]===entry&&entry.source==='Examined at Beckford'"));
+ assert.ok(run("p.mission.labLine===beckfordTalk.door.length+1&&notebookNote(entry).includes('dark edge')"));
+});
+
+test('Van Esch sights along the loupe and withdraws his measuring hand before Rook takes the stage',()=>{
+ const run=game();
+ run(`p=newPilot('classic');p.chapter=3;p.system='New York';p.port='Beckford Research Station';
+ p.mission={source:'story',index:3,step:allStory()[3].steps.findIndex(s=>s.labMeeting),n:0,departureRevision:2,system:p.system,labLine:8};
+ spawnLocal();let scientist=false,tip,eye;
+ renderer.mesh=(key,mesh,at,scale,axes)=>{
+   if(key.startsWith('arrival uniform '))scientist=key==='arrival uniform van-esch';
+   if(key==='arrival head van-esch')eye=mountToWorld([.031,.144,.09],at,axes,1);
+   if(scientist&&key==='resting hand -1')tip=mountToWorld([-.007,-.0098,.1763],at,axes,1);
+ };
+ showBeckford();const measured=tip.slice(),before=eye.slice();
+ const focusRadius=Math.hypot(tip[1]-1.056,tip[2]+.155);
+ beckfordAction('bench');renderBeckfordLab(1);
+ const jaws=Landmarks.beckfordStage(),clear=Math.hypot(tip[0]-.19,tip[2]-.03)>.096&&tip[1]>.82;
+ const notes=['ticket','ladder'].map(e=>{p.havenStone={evidence:e};return beckfordLines().some(row=>row===beckfordTalk[e])});
+ `);
+ assert.ok(run("Math.abs(focusRadius-.020)<.003&&measured[0]>.285&&measured[0]<.315&&clear&&dist(tip,measured)>.20"));
+ assert.ok(run("dist(before,[.416,1.212,-.368])<.003&&notes.every(Boolean)&&jaws.p.length>0"));
+});
+
 test('a pilot berthed early at Beckford restores at the intake with unfinished dialogue and crew intact',()=>{
  const run=game(true);blockadePilot(run,'dust');run(`escapeState().cue=2;escapeState().age=35;
  escapeState().boats=[{aboard:true}];p.port='Beckford Research Station';

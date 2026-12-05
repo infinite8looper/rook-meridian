@@ -1,5 +1,81 @@
 // Generated from installed lines by scripts/sample-speech-motion.mjs. One amplitude per 50 ms.
 const hearthSpeech={
+ "Van Esch\nNami. You brought a visitor. Give me both your coats. If you put them on the air intake the whole place will smell of wet wool.": {
+  "seconds": 7.84,
+  "envelope": "#######UbSMB:/###########9ZbC][OJK<\\S3K8?10#######-bUE`bR4YbY*#TR##8Tb?############OH#VQ#MV#bUXVQUZA*OVVRUVS5$L\\0#-R3Dbb2,*OZW:##NB##9WWTPNF,6QYD##=[]Q>1'###"
+ },
+ "Kade\nDoctor, we need a room for a night. I remembered your supply boat only comes once a month.": {
+  "seconds": 4.88,
+  "envelope": "###AH<##JE9+##+W]bbbXC_bbM#BG@>::;/##########AMYWWZ^VJX9;`A#;'#4BKN)SSS##3LSS+#&>DC')?A4#:;;95,###"
+ },
+ "Elias Rook\nThose pipes outside are as big as a lane ring. What were you collecting out here?": {
+  "seconds": 5.2,
+  "envelope": "#################LY2#Kbb\\.#Pb]9##Xbb^`UYWVH+/]aAX6IJHWZ[TJ?;61,(############3>6HT]>%NbQ+#=>=87./72######"
+ },
+ "Van Esch\nFuel. We used to pull it straight out of the dust. The first season they sent schoolchildren to see us. After the pressure accident they took us off the school maps.": {
+  "seconds": 9.68,
+  "envelope": "###########LbbT?-###########:VXH`_3#NE(Kb`^5###5ab^TVSOA4JA<SF+############R:#=bb<##ObO.NQJXE##[Q*###JbbP##ZbJ6SK6#?##MbL<,'##########GS.#b?T#.NY:#OaUK8##I8P@#?X3#OT.Y=#ZT(#C/##CabSQRA+#########"
+ },
+ "Van Esch\nThere are cups for forty people on that shelf. I take one down each morning and wash it. Saves me thinking about who sat where.": {
+  "seconds": 7.52,
+  "envelope": "#######=bbb`\\C#4bQ'###aM##bbX]4.\\FDbYTPEEFC&##E=5'############GPK#G_C'B^[XX@\\OOK>NI#1Q^_RGHH7.JJEZZI1#-)##########BVbC3>[T2#XT6IOSHIPJ2$CbB#ITN2;WSG3##"
+ },
+ "Meridian Wire\nPort authorities have released the images of two suspects in the Haven loss. Patrol and licensed recovery pilots may claim a reward for their apprehension.": {
+  "seconds": 8.24,
+  "envelope": "########Obbb9#bbbUbN'@DB[=RY?##SVRQD#MB#B%##>J##ID##7@0##?FC6.EC:BAA;3.##############&O*%)LbbbZGUTOVO%2UE#8D#(D<EN=#&7FGED##1F;###CGHF?6E>3J^ZN#$AKIDA#:;9@@3#1/0,###"
+ },
+ "Kade\nThey’re showing our faces before anyone’s even taken the statements. Doctor, there’s something you should see.": {
+  "seconds": 5.36,
+  "envelope": "##bY)#bbbb\\^T&Mba+#PG+#H-#PH3GQOKMI;?I2C>%&M<0;92##KE-63-###############^O#1WU=####[L#2\\J1[RSD#25###G=0#####"
+ },
+ "Elias Rook\nA man from the Haven lift crew carried this home in his coat. He died on the apron before we could get him to a medic.": {
+  "seconds": 6.56,
+  "envelope": "###########1DVbbbbYL#)CJH;@^bGLKLTU+##&<]b[Q3#@XURM2E?#(PYUKGA<###;TK<###########H@[b[SMMEHMPVK##<50(%#76#;TLH1.5-J?<;4#7?<=CIF</###"
+ },
+ "Van Esch\nHold it against the lamp. See the little dark edge inside? It stays put when the stone turns. I’ve spent thirty years sorting core samples. I have no drawer for this.": {
+  "seconds": 11.04,
+  "envelope": "####&Dbb_LaRM7TUE##ARHRRJ4&#$#############Z]bB^IIbL`R3*Y_WA#8GRQ4=VS;#PTVSM31#####/I###SaX5##-^b-##LSRG###ba_VH#%]aT?/#########8PT1##]L0#Cbb\\\\MDYbYA2###V_QJF*24\\T4#=RD++0#############8V[WWBFQG;VZbb_A+1Xbb\\K4##8?@G/#######"
+ },
+ "Kade\nCan you destroy it? I watched an officer kill a man for holding it in his hand.": {
+  "seconds": 4.16,
+  "envelope": "##A`bbKE4##+QVX^X1###########AX]bb###_^^aV#W7#VJ#(Ob]]WUTTRJ0#FA=TSHTRWNVPRE#2GGA:1#"
+ },
+ "Elias Rook\nIf we throw it away we’ve done the one thing his buyer needed. There’ll be nobody left who can tell what Kez died carrying.": {
+  "seconds": 6.400125,
+  "envelope": "######-0+G3#]bbbVXTbbbZY>OS41_TRWIF`[RH#/XVSTVA27WURQI@:76.#'############=B3LBQ\\bU]VSSPR]E0##-/#72#7HIB@4##DOA(#68780##7:74/.+$##"
+ },
+ "Van Esch\nRowan Quill. An archaeologist at Scholar’s Reach. We used to play chess through the supply-boat mail. Six months for a bad opening. If anybody has seen one of these, he has.": {
+  "seconds": 12.88,
+  "envelope": "#########FNbbb]bRW50<KaRX_L5+############8NC#9YQ8%JMb]\\QTJ-=X?###FD#####O\\\\YNTA#:XT8###############HbGTQ.4L)LbC###1bF%###KaK?;#C+)Cb[TM.L[S#:LU[]L5'###########_H##Jb_S7#########+_^K/<TNPHS_[/H97-###########MA\\bWQ]aYRSS###X\\[[]U^KN44MFF=######+bbbS<C>1(######"
+ },
+ "Van Esch\nKeep that torn ticket dry. A crystal won’t tell Quill who ordered a delivery. Two halves of the same bit of paper might.": {
+  "seconds": 8,
+  "envelope": "######&PT7#WYH##&Db`\\PK)9b0FN-(BPF@?83)############C@#<9bJ##PbWD^bY0##PXS1#2Jb`RE6;Z>7b_K\\CO78LOb?,7+'#############R\\\\[ETNLC(#O?,?E##IPUUN<FX=I##B\\G+M?GL<)#####"
+ },
+ "Van Esch\nWrite down the child’s description of the ladder while you still remember it. Quill keeps the find and its history in the same drawer.": {
+  "seconds": 7.76,
+  "envelope": "#######=V_WX*#YZTVWQM7#7ZZWYG2*@=##Sb##$NQS4MNFUTMECK>/####M\\WKJV/##bbbP_U]aVHQ8/)###########*5Ubbbb1##XT###KD##XVRNIHE78F;N%#FT%#+DMG8)=GLG##&[TPL3=[_O=0##"
+ },
+ "Ship computer\nLong range contact. Military transponders approaching the array.": {
+  "seconds": 4.88,
+  "envelope": "#####.<[bb`bbTDB?XW_W;#$1EYN9#9D5#########1I_b_(#:PRK8##7LO?##Ab`O8EE8###6.##CXY##@A8@USUTKA/#####"
+ },
+ "Kade\nThey’ve followed us all the way in. Doctor, pack a bag. There’s room behind my seat.": {
+  "seconds": 4.081,
+  "envelope": "######Ub=##bb]bP^M#Q_bXZY^\\YY\\^ZP4?TT@#%__U$#-7R;IBPTSVG,-\\\\?##I^SGL==KFA?=##==5##"
+ },
+ "Van Esch\nMy firing board still works. So does the old survey gate out to Wayfarer. I’m sending the coordinates. Leave by the lower collar.": {
+  "seconds": 8.24,
+  "envelope": "####DJXQG;##NYRTZ][SAFbaZ=(##@b`S@>XB/)#%############<W`Z9TN,?Z\\bbS4##YbN@bW4,VVLTNOE##LEJb\\K&#E@1,())########?OOQ%#ObQTTKP7)>bbbN>>3###7IZ]`T10TM;KHFWSVL+*AMA72-.%#"
+ },
+ "Elias Rook\nI’ve got them. Thank you for the room.": {
+  "seconds": 2.56,
+  "envelope": "###########+@45_b]@#@RD7(##########bb[#VD#TL[GWZSC##"
+ },
+ "Van Esch\nBring both coats next time. One of these mornings I’d like to wash three cups.": {
+  "seconds": 4.4,
+  "envelope": "##+bbbVS6]b\\/#*MbU)##NW?##,G>1)########:ObY_K:\\S2>ZXQIMA,#NYHI`X4#NHA_bU>###H[O(@WK&####"
+ },
  "Bartender\nThe woman by the window is Kade. Take your change with you, pilot. Last man who left money on my counter never came back for it.": {
   "seconds": 8.48,
   "envelope": "###8bNZbY^XSH\\YF_KUbVVP\\UTH##'2NZUMI<'########U^:#Sa(#3abXTBAY;#:GTM2#6FEB<;1######Ub_[U:##=UUSSID>QG\\S'##JT[WTU]MXNOQOD#(0KNO<@PG5######JbbbVQbL#2T_SF'WO<###AE=91#######"

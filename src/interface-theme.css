@@ -140,7 +140,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 #ui.hearth-inspecting{padding:clamp(10px,2.3vw,32px)}
 .hearth-inspecting .hearth-dialogue{align-self:flex-start;width:fit-content;max-width:100%;padding:.6rem .9rem}
 .hearth-inspecting .hearth-dialogue>p,.hearth-inspecting .hearth-dialogue>.eyebrow,
-.hearth-inspecting .actions>button:not([data-action^="hearth:view-"]){display:none}
+.hearth-inspecting .actions:not(.beckford-controls)>button:not([data-action^="hearth:view-"]){display:none}
 .hearth-inspecting .hearth-inspection-readout{display:block;color:var(--amber);margin-bottom:.4rem}
 .hearth-inspecting .actions{gap:.3rem}
 .hearth-inspecting .actions button{padding:.35rem .55rem}

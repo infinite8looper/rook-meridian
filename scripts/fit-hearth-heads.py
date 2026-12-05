@@ -206,7 +206,8 @@ def bake(raw, uv, faces, charts):
         ("hearth-bar-cast",0,"kade",[.701,.603,.523,.405,.347,.027],[.689,.585,.501,.383,.328,.024]),
         ("hearth-bar-cast",1,"bartender",[.698,.560,.487,.362,.308,.025],[.700,.568,.490,.368,.313,.025]),
         ("arrival-faces",0,"rook",[.688,.543,.471,.345,.294,.024],[.678,.550,.467,.344,.300,.027]),
-        ("arrival-faces",1,"doctor",[.687,.545,.465,.346,.296,.031],[.682,.549,.472,.348,.300,.025])]:
+        ("arrival-faces",1,"doctor",[.687,.545,.465,.346,.296,.031],[.682,.549,.472,.348,.300,.025]),
+        ("beckford-researcher",0,"van-esch",[.719,.606,.530,.410,.362,.012],[.698,.585,.505,.389,.351,.012])]:
         portrait=np.array(Image.open("assets/art/"+source+".webp").convert("RGB"))
         mid=portrait.shape[0]//2
         front=portrait[:mid,i*mid:(i+1)*mid]
@@ -214,12 +215,12 @@ def bake(raw, uv, faces, charts):
         def sample(tile,u,v):
             xy=np.vstack((v*(mid-1),u*(mid-1)))
             return np.stack([map_coordinates(tile[:,:,k].astype(float),xy,order=1,mode="nearest") for k in range(3)],axis=1)
-        f_u=.512-.345*x
+        f_u=(.523 if role=="van-esch" else .512)-.345*x
         neck=smooth((6.34-y)/.22)
         f_u=.512+(f_u-.512)*(1-.58*neck)
         front_v=np.interp(y,heights,front_marks)+.053*np.clip((6.2-y)/.28,0,1)
         side_v=np.interp(y,heights,profile_marks)+.054*np.clip((6.2-y)/.28,0,1)
-        side_u=.427+.241*z
+        side_u=(.460 if role=="van-esch" else .427)+.241*z
         # The underside of the chin occludes the far cheek in profile.
         # Below it, sample the photographed neck between collar and jaw.
         side_u=side_u*(1-neck)+(.490+.057*z)*neck
@@ -254,6 +255,24 @@ def bake(raw, uv, faces, charts):
         Image.fromarray(img).save("assets/art/"+role+"-skin.webp",quality=93,method=6)
 
 
+def bake_warrant_screen():
+    """Transfer the two cast portraits onto the lab receiver's cold phosphor."""
+    size=224
+    yy,xx=np.mgrid[0:size,0:size]
+    screen=Image.new("RGB",(2*size,size))
+    for index,source in enumerate(["arrival-faces","hearth-bar-cast"]):
+        with Image.open("assets/art/"+source+".webp") as actor:
+            mid=actor.height//2
+            face=actor.crop((int(.13*mid),int(.03*mid),int(.87*mid),int(.88*mid)))
+            signal=np.asarray(face.convert("L").resize((size,size),Image.Resampling.LANCZOS))/255.
+        beam=np.where(yy%3==0,.76,1.)
+        vignette=np.maximum(.65,1-.16*((2*xx/size-1)**2+(2*yy/size-1)**2))
+        signal=(.048+.74*signal**.86)*beam*vignette
+        phosphor=np.clip(255*(signal[:,:,None]*np.array([.88,.94,1.03])+[.025,.030,.027]),0,255)
+        screen.paste(Image.fromarray(phosphor.astype(np.uint8)),(index*size,0))
+    screen.save("assets/art/beckford-warrant-screen.webp",quality=94,method=6)
+
+
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("obj",type=Path)
@@ -261,4 +280,5 @@ if __name__=="__main__":
     raw,xyz,normals,uv,faces,charts=read_head(args.obj)
     write_geometry(xyz,normals,uv,faces)
     bake(raw,uv,faces,charts)
+    bake_warrant_screen()
     print(f"Fitted {len(faces)} triangles across {len(xyz)} skin and eye vertices per actor.")
