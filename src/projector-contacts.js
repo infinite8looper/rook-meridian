@@ -19,7 +19,7 @@ function hullWireSections(mesh){
  const rings=sections.filter(section=>section[0]).map(section=>section.map(sample=>sample.point));
  projectorHullSections.set(mesh,rings);return rings;
 }
-function drawProjectorContacts(g,w,h,coverage,optics){
+function drawProjectorContacts(g,w,h,coverage,optics,labels=g){
  const eye=renderer.cam.eye,selected=target(),candidates=[];
  const globes=world.filter(e=>e.kind==='planet'&&!e.dead);
  const project=pos=>{
@@ -89,6 +89,7 @@ function drawProjectorContacts(g,w,h,coverage,optics){
  g.globalAlpha=.65;g.strokeStyle='#c9bc9d';
  for(const ray of renderer.rays||[])path([ray.from,ray.to]);
  for(const bolt of bolts)path([bolt.pos,V.sub(bolt.pos,V.mul(bolt.vel,.025))]);
+ g.globalAlpha=1;g=labels;
  g.globalAlpha=.91;g.font='500 11px ui-monospace, monospace';g.textBaseline='middle';g.textAlign='left';
  const placed=[];
  for(const {anchors,color,text,range} of candidates.sort((a,b)=>a.rank-b.rank||a.range-b.range)){

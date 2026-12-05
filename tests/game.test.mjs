@@ -6069,9 +6069,41 @@ test('the port emitter wakes once on launch, reaches the pilot first and the aft
  assert.ok(run('head<.002&&aft>2.5&&projectorGraticule(true).length>=100'));
  run('simTime+=.95;const early=projectorIgnition();finishApproach();checkProjector()');
  assert.ok(run('early.front>head&&early.front<aft&&flight.projectorLaunchAt===powerAt&&projectorIgnition().front===early.front'));
- run('simTime+=1.7;flight.view="chase";flight.view="cockpit"');
+ assert.ok(run('early.minor===0&&early.labels===0&&early.wires===0'));
+ run('simTime=powerAt+1.9;const grid=projectorIgnition()');
+ assert.ok(run('grid.front===Math.PI&&grid.minor>0&&grid.minor<1&&grid.labels===0&&grid.wires===0'));
+ run('simTime=powerAt+3.1;const textPhase=projectorIgnition()');
+ assert.ok(run('textPhase.minor===1&&textPhase.labels>0&&textPhase.labels<1&&textPhase.wires===0'));
+ run('simTime=powerAt+4.4;const images=projectorIgnition()');
+ assert.ok(run('images.labels===1&&images.wires>0&&images.wires<1'));
+ run('simTime=powerAt+5.21;flight.view="chase";flight.view="cockpit"');
  assert.equal(run('projectorIgnition()'),null);
  run('stationTransition("dock",port,()=>{});');assert.equal(run('flight.projectorLaunchAt'),7);
+});
+test('windshield tags, bearings and sights share projector power while the physical cockpit remains visible',()=>{
+ const run=game();
+ run(`let plates=0,flashes=0,passes=[];
+ resizeOverlay=()=>[1080,676];pilotPlateFrame=()=>({});
+ screenEffects=portalVFX=drawCoreLock=drawSphereLockMist=()=>{};
+ paintPilot=()=>plates++;drawFlightFlash=()=>flashes++;
+ drawFlightSymbology=(w,h,frame,canopy,progress)=>passes.push([canopy,progress]);
+ flight.view='cockpit';flight.projectorLaunchAt=10;simTime=10.7;overlayFlight();
+ simTime=12.2;overlayFlight();`);
+ assert.equal(run('plates'),2);assert.equal(run('passes.length'),0);
+ run('simTime=13;overlayFlight();simTime=14;overlayFlight()');
+ assert.ok(run('passes[0][0]&&passes[0][1]>0&&passes[0][1]<1&&passes[1][1]===1'));
+ run("simTime=20;p.projectorIntegrity=0;overlayFlight();flight.view='chase';overlayFlight()");
+ assert.ok(run('plates===6&&flashes===6&&passes.length===3&&!passes[2][0]&&passes[2][1]===1'));
+});
+test('successive projector fields expose alternating pixel rows in scan order',()=>{
+ const run=game();
+ run(`const rows=progress=>{
+  const visible=Array(8).fill(1),ctx={clearRect(x,y,w,h){visible.fill(0,y,y+h)}};
+  rasterProjectorInk(ctx,6,8,progress);return visible.join('');
+ };`);
+ assert.equal(run('rows(0)'),'00000000');assert.equal(run('rows(.125)'),'10000000');
+ assert.equal(run('rows(.25)'),'10001000');assert.equal(run('rows(.5)'),'11001100');
+ assert.equal(run('rows(.75)'),'11101110');assert.equal(run('rows(1)'),'11111111');
 });
 test('the projector derives its wire sections from each hull’s own vertices',()=>{
  const run=game();run(`const hull=Models.ship(0),sections=hullWireSections(hull);

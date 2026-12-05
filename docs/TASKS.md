@@ -83,6 +83,7 @@ For the original player requests, concrete implementation approaches and visual 
 - [x] Trace the live exterior as sparse labeled wireframes on a refreshed sphere inside the cockpit. Apply subtle emitter gaps and edge softness, leave the backdrop transparent, preserve both seats’ instruments, interrupt the raster on hits, persist projector failure and restore it through station service.
 - [x] Anchor the contacts, labels, curved emitter windings and stepped raster to a spherical surface inside both cockpit views. Put the shell in front of the three instrument faces and preserve their click targets. Compare the signal after shield and hull hits, complete failure and station repair.
 - [x] Check launch from a real port through the expanding ignition wave, final focus and flight handoff. Verify the aft seat, skip, damaged hardware, reduced-motion setting and a fresh documentation animation.
+- [x] Start each cockpit launch with the glass markings dark. Animate the major grid, the fine grid, the windshield and obscured-contact labels, then the 3D returns. Record the full sequence at Foundry in the live game.
 - [ ] Evaluate projector readability and frame times on physical mobile hardware during combat and docking.
 - [x] Give the four cockpit families distinct aft glazing, structure and instruments. Turn the camera around the same seat and operate the return switch in free flight, docking and launch on desktop and portrait browser emulation.
 - [ ] Evaluate the rear warning lamps in a sustained dogfight and the rear sill switch on physical handsets.

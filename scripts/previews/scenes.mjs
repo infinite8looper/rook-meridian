@@ -13,7 +13,7 @@ export const scenes={
  'aft-fighter':{kind:'twinWorld',port:'Gammu',rear:'fighter'},
  'aft-scout':{kind:'twinWorld',port:'Primus',rear:'scout'},
  'aft-hauler':{kind:'twinWorld',port:'Primus',rear:'hauler'},
- 'projector-ignition':{kind:'projectorLaunch',motion:{frames:54,hz:18},viewport:{width:1080,height:676}},
+ 'projector-ignition':{kind:'projectorLaunch',motion:{frames:108,hz:18},viewport:{width:1080,height:676}},
  'cockpit-sphere-projector':{kind:'twinWorld',port:'Gammu',sunlit:true},
  'juniper-rest-waterworks':{kind:'portApron',system:'Frankfurt',port:'Holstein'},
  'amber-rest-print-quay':{kind:'portApron',system:'Frankfurt',port:'Bruchsal Base'},

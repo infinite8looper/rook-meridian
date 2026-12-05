@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 5 · Cockpit projector launch
+
+The physical console stays on. The spherical projector takes 5.2 seconds to warm up. Its port emitter traces the coarse grid from 0.2–1.4 s, the fine grid fills from 1.4–2.4 s, tags and sights scan in from 2.4–3.75 s, then 3D returns from 3.75–5.2 s. Both seats use the same clock. Disabling the projector with hull damage also takes the glass markings offline. For a freight transfer, the clock starts when the pilot reaches the seat. Reduced motion uses the same stages with fades.
+
+The README movie is a six-second take from the real launch control at Foundry, registry Pittsburgh in New York. Its planetary horizon crosses the cockpit sill. Run `npm run previews -- --only projector-ignition --output /tmp/rook-foundry` and repeat with `--canvas`. The recorder checks that all four stages advanced through at least eight distinct values and the live projector settled. See the December 5 wording in [the player brief](PLAYER-BRIEF.md). Tests cover projector power, the order of the four stages, interlaced scan rows, bearing tags, chase controls and the physical cockpit.
+
 ## December 5 · Forward gun ballistics
 
 The 144 forward guns in `src/universe.js` use the original refire delays, muzzle speeds and projectile lifetimes. Fifteen class-ten wreck prototypes now have their own output, power cost and valuation. The two Choir guns keep their saved indices. Regular gun damage, prices and the hull-specific power plants still need a separate balance pass. Weapon energy is currently expressed against a 100-point cockpit gauge.

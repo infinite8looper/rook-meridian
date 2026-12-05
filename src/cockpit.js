@@ -93,7 +93,15 @@ function cockpitConsole(g,hull,fit){
  bg.addColorStop(0,'#15262b');bg.addColorStop(.48,'#07151a');bg.addColorStop(1,'#0e1e22');g.fillStyle=bg;g.fillRect(0,0,360,120);
  g.fillStyle=fit.accent;g.fillRect(0,0,3,18);
  deckText(g,hull.name.toUpperCase(),8,14,12,ink,'left',160);
- deckText(g,projectorOnline()?'SPHERE PROJ':'PROJ OFFLINE',172,14,9,projectorOnline()?'#80ffdb':'#ffa674','left',64);
+ const boot=projectorIgnition(),online=projectorOnline();
+ let projectorStatus=online?'SPHERE PROJ':'PROJ OFFLINE';
+ if(online&&boot){
+  if(boot.front<Math.PI)projectorStatus='GRID START';
+  else if(boot.minor<1)projectorStatus='FINE GRID';
+  else if(boot.labels<1)projectorStatus='TAG SCAN';
+  else projectorStatus='WIRE SCAN';
+ }
+ deckText(g,projectorStatus,172,14,9,online&&!boot?'#80ffdb':'#ffa674','left',64);
  let drive=f.sequence?(f.sequence.kind==='dock'?'DOCK':'LAUNCH'):transit?(transit.lane?'LANE':transit.age<transit.align?'ALIGN':'COUPLED'):f.engineKill?'DRIFT':f.cruise?'CRUISE':f.charge?'CHARGING':f.boost?'BOOST':f.auto&&f.trafficHold?'YIELD':f.auto?'AUTO':'MANUAL';
  deckText(g,Math.round(f.energy)+'% CAP · '+drive,352,14,10,fit.accent,'right',138);
  g.fillStyle='#547577';g.fillRect(5,20,350,.7);g.fillRect(5,100,350,.7);
@@ -498,14 +506,33 @@ function cockpitOptics(w,h,frame){
 const projectorEmitter=V.unit([-.38,-.43,1]);
 const projectorRimU=V.unit(V.cross(projectorEmitter,[0,1,0])),projectorRimV=V.cross(projectorEmitter,projectorRimU);
 let projectorIgnitionRaster=null;
+const projectorStartupSeconds=5.2;
 function projectorIgnition(at=flight.projectorLaunchAt){
  if(at==null)return null;
- const age=simTime-at-.36;
- if(age>=2.15||age<-.37)return null;
- return {front:Math.PI*smoothStep(clamp(age/1.57,0,1)),focus:smoothStep(clamp((age-.70)/1.45,0,1)),age};
+ const elapsed=simTime-at;
+ if(elapsed>=projectorStartupSeconds)return null;
+ const stage=(start,duration)=>clamp((elapsed-start)/duration,0,1);
+ const major=stage(.2,1.2),minor=stage(1.4,1),labels=stage(2.4,1.35),wires=stage(3.75,1.45);
+ return {age:elapsed-.2,front:Math.PI*smoothStep(major),focus:major,minor,labels,wires};
+}
+// Rows from four interlaced fields lock in succession. Each field scans top to
+// bottom so small tags acquire recognisable strokes before the last pass.
+function rasterProjectorInk(ctx,w,h,progress){
+ if(progress>=1)return;
+ if(progress<=0){ctx.clearRect(0,0,w,h);return}
+ if(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+  ctx.save();ctx.globalCompositeOperation='destination-in';ctx.fillStyle='rgba(0,0,0,'+progress+')';
+  ctx.fillRect(0,0,w,h);ctx.restore();return;
+ }
+ const address=progress*4,field=Math.floor(address),line=1,cut=(address-field)*h;
+ for(let y=0;y<h;y+=4*line){
+  const first=field+(y<cut?1:0);
+  if(first<4)ctx.clearRect(0,y+first*line,w,(4-first)*line);
+ }
 }
 function lightProjectorShell(ctx,layer,optics,boot){
  const w=layer.width,h=layer.height;
+ if(boot.front===0){ctx.clearRect(0,0,w,h);return}
  if(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
   ctx.save();ctx.globalCompositeOperation='destination-in';ctx.fillStyle='rgba(0,0,0,'+clamp(boot.age/.52,0,1)+')';
   ctx.fillRect(0,0,w,h);ctx.restore();return;
@@ -557,7 +584,7 @@ function lightProjectorShell(ctx,layer,optics,boot){
  ctx.restore();
 }
 let projectorLayer=null,projectorFringe=null,projectorField=null,projectorReturns=null,projectorPixelTile=null;
-let projectorSample=null;
+let projectorSample=null,projectorCaptions=null;
 function projectorMask(frame){
  const {im,fit}=frame;
  if(projectorMasks.has(im))return projectorMasks.get(im);
@@ -615,18 +642,28 @@ function drawCockpitProjector(w,h,frame){
  };
  g.save();g.clearRect(0,0,width,height);g.scale(width/w,height/h);
  const optics=cockpitOptics(w,h,frame),field=projectorField.getContext('2d',{willReadFrequently:!renderer.gl});
- const integrity=projectorIntegrity(),tick=Math.floor(simTime*(14+16*integrity));
+ const boot=projectorIgnition(),integrity=projectorIntegrity(),tick=Math.floor(simTime*(14+16*integrity));
  // Store one vector scan at the emitter's native resolution. The flight
  // controls and the view through the glass still update every frame.
  projectorReturns??=document.createElement('canvas');
  const nativeScale=Math.min(factor,1180/w,760/h),sw=Math.max(1,Math.round(w*nativeScale)),sh=Math.max(1,Math.round(h*nativeScale));
  if(!projectorSample||projectorSample.tick!==tick||projectorSample.flight!==flight||projectorSample.aft!==frame.aft||
-    projectorSample.focus!==focusId||projectorReturns.width!==sw||projectorReturns.height!==sh){
+    projectorSample.focus!==focusId||projectorSample.startup!==!!boot||projectorReturns.width!==sw||projectorReturns.height!==sh){
   if(projectorReturns.width!==sw||projectorReturns.height!==sh){projectorReturns.width=sw;projectorReturns.height=sh}
   const returns=projectorReturns.getContext('2d',{willReadFrequently:!renderer.gl});
   returns.clearRect(0,0,sw,sh);returns.save();returns.scale(sw/w,sh/h);returns.lineWidth=1.2;
-  drawProjectorContacts(returns,w,h,coverage,optics);returns.restore();
-  projectorSample={tick,flight,aft:frame.aft,focus:focusId};
+  if(!boot)drawProjectorContacts(returns,w,h,coverage,optics);
+  else if(boot.labels>0){
+   projectorCaptions??=document.createElement('canvas');
+   if(projectorCaptions.width!==sw||projectorCaptions.height!==sh){projectorCaptions.width=sw;projectorCaptions.height=sh}
+   const labels=projectorCaptions.getContext('2d');
+   labels.clearRect(0,0,sw,sh);labels.save();labels.scale(sw/w,sh/h);labels.lineWidth=1.2;
+   drawProjectorContacts(returns,w,h,coverage,optics,labels);
+   rasterProjectorInk(returns,w,h,boot.wires);rasterProjectorInk(labels,w,h,boot.labels);labels.restore();
+   returns.drawImage(projectorCaptions,0,0,w,h);
+  }
+  returns.restore();
+  projectorSample={tick,flight,aft:frame.aft,focus:focusId,startup:!!boot};
  }
  g.drawImage(projectorReturns,0,0,w,h);
  field.save();field.clearRect(0,0,width,height);field.scale(width/w,height/h);
@@ -656,7 +693,12 @@ function drawCockpitProjector(w,h,frame){
   }
   projectorField.minorKey=minorKey;projectorField.minorPath=path;
  }
- field.strokeStyle='rgba(162,192,177,.113)';field.lineWidth=.80/factor;field.stroke(projectorField.minorPath);
+ const fine=boot?.minor??1;
+ if(fine>0){
+  field.save();field.globalAlpha=fine;field.strokeStyle='rgba(162,192,177,.113)';field.lineWidth=.80/factor;
+  if(fine<1&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)field.setLineDash([32*fine,32*(1-fine)]);
+  field.stroke(projectorField.minorPath);field.restore();
+ }
  field.lineWidth=1.1/factor;field.strokeStyle='rgba(172,199,187,.23)';
  for(const arc of windings)strokeArc(field,arc);
  field.lineWidth=1.05/factor;field.strokeStyle='rgba(199,214,193,.25)';field.setLineDash([4/factor,18/factor]);
@@ -734,7 +776,7 @@ function drawCockpitProjector(w,h,frame){
  clip(fringe,mask.edge);clip(g,mask.core);
  g.drawImage(projectorFringe,0,0);
  clip(field,mask.field);g.save();g.globalAlpha=1-hit*.48;g.drawImage(projectorField,0,0);g.restore();
- const boot=projectorIgnition();if(boot)lightProjectorShell(g,projectorLayer,optics,boot);
+ if(boot&&boot.front<Math.PI)lightProjectorShell(g,projectorLayer,optics,boot);
 }
 // Rear warning lamp centers in the rolled frame's own axes, measured from mid-screen.
 function aftLampCenters(w,h,frame,lx,ly,size){
