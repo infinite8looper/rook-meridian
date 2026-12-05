@@ -350,7 +350,7 @@ function stationTransition(kind,port,done){if(!port||flight.sequence)return;if(k
  if(!dock&&step()?.kind==='returnPatrol'&&p.mission.passage?.stationOrders&&port.name==='Willard Research Station'&&sunwardFlight().phase==='crossing'&&!sunwardFlight().routeGiven){
   const s=sunwardFlight();startReturnShortcut(s,!!p.passageStatement&&!p.heardFreightReceipt);shortcutRadio(s,0);
  }
- f.sequence={kind,port,done,mooring,t:0,duration:dock?3.8:projectorStartupSeconds,exitSpeed:35,start:f.pos.slice(),end:dock?near:far,yaw:f.yaw,pitch:f.pitch,roll:f.roll,endYaw,endPitch,
+ f.sequence={kind,port,done,mooring,t:0,duration:3.8,exitSpeed:35,start:f.pos.slice(),end:dock?near:far,yaw:f.yaw,pitch:f.pitch,roll:f.roll,endYaw,endPitch,
    camera:dock?{eye:camera.eye.slice(),basis:camera.basis.map(v=>v.slice()),fov:camera.fov}:null};
  if(!dock&&p.hearthSurvey&&step()?.escapeFlight&&port.name==='Manhattan'&&!p.mission.escapeFlight){
   f.sequence.orbitClimb=hearthLaunchClimb(far,axis);f.sequence.duration+=f.sequence.orbitClimb.duration;
@@ -361,6 +361,9 @@ function stationTransition(kind,port,done){if(!port||flight.sequence)return;if(k
   else{f.sequence.duration=7.15+freightLatchTime;f.sequence.launchDelay=freightLatchTime}
  }
  if(!dock&&hasShutters(port)){f.sequence.launchDelay=shutterTravelTime*(1-shutterOpening(port));f.sequence.duration+=f.sequence.launchDelay;}
+ // Long orbital climbs, shutter movements and mooring transfers already afford
+ // enough time for the projector. Keep their surveyed departure timings.
+ if(!dock)f.sequence.duration=Math.max(f.sequence.duration,projectorStartupSeconds);
  reserveShutters(port,f.sequence.duration);
  mode='approach';page='';f.auto=null;f.cruise=false;f.charge=0;releaseInputs();
  if(!ui.classList.contains('flight'))showHUD();
