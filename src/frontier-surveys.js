@@ -61,6 +61,7 @@ function placeFinchChart(restore,arrival){
 function chartedOuterWrecks(){return !!p.outerWreckSurveys?.[p.system]}
 // Native wreck charts. A later file adds a system with registerNativeWrecks: its
 // rows hold retail fixes, and one offset per system moves every fix and listed port.
+// needs names the pilot's survey flag for a system whose retail-coordinate chart is optional.
 const nativeWreckCharts={};
 function registerNativeWrecks(system,chart,wrecks){
  if(frontierSurveys[system])throw Error('Wreck table already registered for '+system);
@@ -78,6 +79,7 @@ function placeNativeWreckChart(){
 function placeOuterWrecks(restore,arrival){
  const surveys=frontierSurveys[p.system],native=nativeWreckCharts[p.system];
  if(!surveys||(p.slot!=='free'&&p.chapter<13))return;
+ if(native?.needs&&!p[native.needs])return;
  // A contract accepted on the older chart is flown on that chart.
  if(!chartedOuterWrecks()&&native?.ports.length&&p.mission)return;
  if(!chartedOuterWrecks()&&(p.system==='Omicron Beta'&&p.mission||['Omega-7','Omega-11'].includes(p.system)&&(p.mission||p.port===sys().planet)))return;
@@ -124,7 +126,7 @@ function outerWreckManifest(wreck,gunLot){
   const prior=p.discovered?.[p.system+'/'+site.legacy];
   return [gunLot(site.gun,prior?1:2),gunLot('Gunslinger Mk I Turret',1),{name:'Null Letter warheads',count:10,kind:'warheads'}];
  }
- const lots=[gunLot(site.gun,2),gunLot('Flashpoint Turret',2)];
+ const lots=[gunLot(site.gun,2),gunLot('Flashpoint Turret',4)];
  if(site.freight)lots.push({name:'Artifacts',count:site.freight,kind:'freight'});
  return lots;
 }

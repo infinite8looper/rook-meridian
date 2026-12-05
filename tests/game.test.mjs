@@ -9382,6 +9382,7 @@ test('the two outer survey charts preserve historical holds, old finds and separ
  const historicFix=p.localDiscoveries[locationKey(ledger)],note=p.notebook[JSON.stringify(['wreck',[p.system,ledger.name]])];
  const remainingGun=dawnManifest(ledger)[0].count;openDawnStores(gannet,gannet.pos);const pod=world.find(e=>e.outerWreck&&e.lotKind==='freight');
  p.cargo.Water=holdSize()-4;collectDawnStore(pod);const cases=graveState(gannet).remaining;
+ const gload=dawnManifest(gannet).map(l=>[l.index===undefined?l.name:U.guns[l.index].registry,l.count]);
  p.system='Tau-37';spawnLocal();const pearl=world.find(e=>e.name==='Pearl Diver'),winter=world.find(e=>e.name==='Long Winter');
  const independent=!graveState(pearl);openDawnStores(pearl,pearl.pos);
  const headings=[pearl.pitch,pearl.yaw,pearl.roll].map(n=>Math.round(n*180/Math.PI));
@@ -9390,7 +9391,9 @@ test('the two outer survey charts preserve historical holds, old finds and separ
  const freight=world.find(e=>e.outerWreck&&e.lotKind==='freight');`);
  assert.equal(run('remainingGun'),1);assert.equal(run('cases'),16);assert.equal(run('independent'),true);
  assert.ok(run("note.outerWreck&&historicFix.name===ledger.name&&historicFix.position.join()===ledger.pos.join()&&!p.localDiscoveries[oldKey]"));
- assert.deepEqual(Array.from(run('wload')),[2,2]);assert.deepEqual(Array.from(run('pfix')),[363,74,-26430]);
+ // Retail SECRET_co_br_freighter_ew01 and _ew04 fit co_turret01_mark03 on HpTurret01 to HpTurret04.
+ assert.deepEqual(Array.from(run('wload')),[2,4]);
+ assert.equal(run('JSON.stringify(gload)'),JSON.stringify([['Heavy Starbeam',2],['Flashpoint Turret',4],['Artifacts',20]]));assert.deepEqual(Array.from(run('pfix')),[363,74,-26430]);
  assert.deepEqual(Array.from(run('headings')),[40,30,20]);assert.equal(run('freight.name'),'Artifacts × 16');
 });
 
@@ -9757,7 +9760,9 @@ test('the ten Rift-11 wrecks retain their own stores, empty hulls and the legacy
 
 // Retail chart fixes and loadouts for the native wreck tables. Each wreck row is the pinned
 // chart's pos and rotate. Guns list the retail hardpoint class and refire delay of the model
-// the registry item stands for, and whether it is a turret (retail turret muzzle speed 700).
+// the registry item stands for, and whether it is a turret (retail turret muzzle speed 700, or
+// the fourth entry where the retail turret is faster). ship is the hull the auditing pilot flies,
+// fields lists the hazard labels a retail fix lies in, and needs is the survey flag of the chart.
 const nativeWreckSpecs={
  'Omega-5':{offset:[7687,50,-9965],base:'Cadiz Base',
   ports:[['Cadiz Base',-7861,0,10585],['Ronneburg Base',11560,0,-4979],['hole:Omega-3',-9094,0,-15706],['hole:Cambridge',-15991,0,8815],
@@ -9777,26 +9782,65 @@ const nativeWreckSpecs={
    ['hole:Omicron Gamma',10814,0,13879],['hole:Omega-5',-17089,0,1242]],
   wrecks:[[-13446,100,-7547,-20,30,20],[-115,-100,-6826,40,-60,30]],hulls:['Sabre','Clydesdale'],
   loot:{0:[['ARCHANGEL',2],['Null Letter warheads',10]],1:[['Heavy Starbeam',2],['Flashpoint Turret',4],['Diamonds',20]]},
-  guns:{'ARCHANGEL':[10,.5,false],'Heavy Starbeam':[3,.12,false],'Flashpoint Turret':[7,.12,true]}}
+  guns:{'ARCHANGEL':[10,.5,false],'Heavy Starbeam':[3,.12,false],'Flashpoint Turret':[7,.12,true]}},
+ 'Sigma-17':{offset:[12200,50,13028],base:'Atka Research Station',ship:'Humpback',
+  ports:[['Atka Research Station',-12374,0,-12408],['hole:Omicron Theta',15733,0,14439],['hole:Sigma-19',-9401,0,-21261],['hole:Sigma-13',-22441,0,-10245],['gate:Sigma-19',7528,0,-31099]],
+  wrecks:[[20785,0,-2621,40,0,20],[13065,0,16750,143,10,57]],hulls:['Rhino','Hammerhead'],
+  loot:{0:[['Heavy Starbeam',2],['Adv. Starbeam Turret',5],['Alien Organisms',20]],1:[['BLUE BLAZE',2],['Gunslinger Mk I Turret',1],['Null Letter warheads',10]]},
+  guns:{'Heavy Starbeam':[3,.12,false],'Adv. Starbeam Turret':[3,.12,true],'BLUE BLAZE':[10,.5,false],'Gunslinger Mk I Turret':[2,.12,true,750]}},
+ 'Sigma-19':{offset:[-460,50,-16392],base:'Luxury Liner Laniakea',ship:'Humpback',ports:[],anchor:['Luxury Liner Laniakea',286,0,17012],
+  wrecks:[[-15952,200,-21049,45,0,30],[8672,0,-24758,40,35,-30],[20803,0,20244,30,0,30]],hulls:['Stiletto','Falcon','Centurion'],
+  loot:{0:[['Wyrm Type 1',2],['Dragoon Type 1 Turret',1],['Cardamine',20]],1:[['Sunblast B',2],['Skyblast A Turret',1]],2:[['Angelito Mk II',2],['Angelito Mk I Turret',1],['Artifacts',20]]},
+  guns:{'Wyrm Type 1':[8,.33,false],'Dragoon Type 1 Turret':[4,.25,true,701.799988],'Sunblast B':[7,.12,false],'Skyblast A Turret':[8,.12,true],
+   'Angelito Mk II':[6,.25,false],'Angelito Mk I Turret':[5,.25,true]}},
+ 'Tau-23':{offset:[0,0,0],base:'Java Station',ship:'Humpback',ports:[],needs:'verdantSurvey',anchor:['Java Station',320,0,-15700],
+  fields:[['Verdant basalt barrier · radiation','Verdant mine bank 1 · minefield'],['Verdant basalt barrier · radiation']],
+  wrecks:[[7302,-1000,10479,45,0,50],[21340,0,22673,30,0,20]],hulls:['Barracuda','Train'],
+  loot:{0:[['Winchester Mk II',2],['Gunslinger Mk I Turret',1]],1:[['Beryllium',4],['Beryllium',6],['Beryllium',3],['Beryllium',2]]},
+  guns:{'Winchester Mk II':[7,.12,false],'Gunslinger Mk I Turret':[2,.12,true,750]}},
+ 'Tau-31':{offset:[0,0,0],base:'Holman Outpost',ship:'Humpback',ports:[],needs:'cedarSurvey',anchor:['Holman Outpost',16112,0,24540],
+  fields:[['Cedar ice shelf · ice'],['Cedar ice shelf · ice']],
+  wrecks:[[-2591,0,-15716,30,0,20],[-10213,0,-28016,30,30,20]],hulls:['Rhino','Hawk'],
+  loot:{0:[['Heavy Starbeam',2],['Adv. Starbeam Turret',5],['Construction Machinery',20]],1:[['Suncannon B',2]]},
+  guns:{'Heavy Starbeam':[3,.12,false],'Adv. Starbeam Turret':[3,.12,true],'Suncannon B':[6,.17,false]}},
+ 'Stuttgart':{offset:[41203,50,37199],base:'Freiburg Station',ship:'Humpback',ports:[],anchor:['Freiburg Station',-41377,0,-36579],
+  wrecks:[[-28557,500,42245,30,45,50],[-27468,2000,40234,20,60,40],[62235,-1000,11231,30,45,70],[-51484,0,52389,-56,61,118],[77324,0,-19531,20,0,30]],
+  hulls:['Banshee','Banshee','Armored Transport','Stiletto','Transport'],
+  loot:{0:[['StealthBlade Mk II',2]],1:[['Stealthblade Mk I',2]],2:[['Starbeam Turret',6],['Luxury Consumer Goods',10]],
+   3:[['Natter',2],['Natter Turret',1],['Light Arms',20]],4:[['Luxury Food',20]]},
+  guns:{'StealthBlade Mk II':[7,.17,false],'Stealthblade Mk I':[6,.17,false],'Starbeam Turret':[1,.12,true],'Natter':[5,.17,false],'Natter Turret':[5,.17,true]}},
+ 'Dresden':{offset:[19458,50,-18863],base:'Leipzig Station',ship:'Humpback',ports:[],anchor:['Leipzig Station',-19632,0,19483],
+  wrecks:[[-6314,0,-31379,20,0,10]],hulls:['Humpback'],
+  loot:{0:[['Adv. Starbeam',2],['Adv. Starbeam Turret',4],['Diamonds',20]]},
+  guns:{'Adv. Starbeam':[2,.12,false],'Adv. Starbeam Turret':[3,.12,true]}},
+ 'Magellan':{offset:[0,0,0],base:'Freeport 4',ship:'Humpback',ports:[],needs:'wayfarerSurvey',anchor:['Freeport 4',6366,0,3462],
+  fields:[['Lantern ice field · ice']],
+  wrecks:[[-25659,3000,38036,0,0,0]],hulls:['Transport'],loot:{0:[['Gate/Lane Parts',13]]},guns:{}},
+ 'Cortez':{offset:[-3092,50,-23138],base:'Montezuma Base',ship:'Humpback',ports:[],anchor:['Montezuma Base',2918,0,23758],
+  wrecks:[[-27337,-2000,9704,10,0,20]],hulls:['Armored Transport'],
+  loot:{0:[['Starbeam Turret',6],['Gold',10]]},guns:{'Starbeam Turret':[1,.12,true]}}
 };
 function nativeWreckAudit(system){
  const spec=nativeWreckSpecs[system],run=game(true);
  run(`const spec=${JSON.stringify(spec)},system=${JSON.stringify(system)},rad=Math.PI/180,at=q=>V.add(q,spec.offset);
- p=newPilot('free');p.system=system;p.port=spec.base;spawnLocal();enterFlight();
+ p=newPilot('free');if(spec.ship)p.ship=U.ships.findIndex(h=>h.registry===spec.ship);p.system=system;p.port=spec.base;spawnLocal();enterFlight();
  const hulls=world.filter(e=>e.outerWreck&&e.kind==='wreck'),table=frontierSurveys[system];
  const fixes=hulls.map((w,i)=>dist(w.pos,at(spec.wrecks[i].slice(0,3)))<1e-9&&[w.pitch,w.yaw,w.roll].every((a,j)=>Math.abs(a-spec.wrecks[i][3+j]*rad)<1e-12));
  const ports=spec.ports.map(([name,x,y,z])=>{const e=laneRoutePort(name);return !!e&&dist(e.pos,at([x,y,z]))<1e-9});
  // Every wreck keeps its retail offset from every listed base and fold, so also from the nearest.
  const bearings=hulls.every((w,i)=>spec.ports.every(([name,x,y,z])=>dist(V.sub(w.pos,laneRoutePort(name).pos),V.sub(spec.wrecks[i].slice(0,3),[x,y,z]))<1e-9));
- const models=hulls.map(w=>U.ships.find(h=>h.model===w.model).registry);
+ const models=hulls.map(w=>Models.names[w.model]);
+ // Where no port moves, the main base stays on its berth and that berth is its retail fix under the offset.
+ const anchored=!!spec.anchor&&dist(laneRoutePort(spec.anchor[0]).pos,at(spec.anchor.slice(1)))<1e-9&&
+  hulls.every((w,i)=>dist(V.sub(w.pos,laneRoutePort(spec.anchor[0]).pos),V.sub(spec.wrecks[i].slice(0,3),spec.anchor.slice(1)))<1e-9);
  const bodies=world.filter(e=>['station','planet','hole','gate','rock','hazard','lane'].includes(e.kind));
  const clear=hulls.map(w=>{const air=environmentAt(w.pos);
   return bodies.every(e=>dist(e.pos,w.pos)>e.r+w.r+(e.kind==='hole'||e.kind==='gate'?2000:100))&&hulls.every(o=>o===w||dist(o.pos,w.pos)>o.r+w.r+100)&&
-   air.radiation===0&&!air.stellarDamage&&air.labels.length===0});
+   !air.stellarDamage&&(spec.fields?air.labels.join('|')===spec.fields[w.burialSerial-1].join('|'):air.radiation===0&&air.labels.length===0)});
  const layouts=hulls.map(w=>dawnManifest(w).map(l=>[l.index===undefined?l.name:U.guns[l.index].registry,l.count]));
  const shown=hulls.flatMap(w=>dawnManifest(w).filter(l=>l.index!==undefined).map(l=>U.guns[l.index]));
  const stats=Object.entries(spec.guns).map(([registry,[tier,refire,turret]])=>{const g=U.guns.find(g=>g.registry===registry);
-  return !!g&&g.tier===tier&&Math.abs(g.rate-1/refire)<.01&&!!g.turret===turret&&(!turret||g.projectileSpeed===700)&&g.name!==registry&&g.price>0});
+  return !!g&&g.tier===tier&&Math.abs(g.rate-1/refire)<.01&&!!g.turret===turret&&(!turret||g.projectileSpeed===(spec.guns[registry][3]||700))&&g.name!==registry&&g.price>0});
  const tabled=shown.every(g=>spec.guns[g.registry])&&shown.length>0;
  const names=table.map(s=>s.name),elsewhere=Object.entries(frontierSurveys).filter(([key])=>key!==system).flatMap(([,rows])=>rows.map(s=>s.name));
  const written=table.every(s=>s.rumor&&s.note&&!elsewhere.includes(s.name))&&new Set(names).size===names.length&&new Set(table.map(s=>s.note)).size===names.length&&new Set(table.map(s=>s.rumor)).size===names.length;
@@ -9805,7 +9849,7 @@ function nativeWreckAudit(system){
  const sealed=loaded.every(w=>!w.salvaged)&&!world.some(e=>e.kind==='salvage'&&e.outerWreck);
  for(const w of loaded){openDawnStores(w,w.pos);for(const pod of world.filter(e=>e.kind==='salvage'&&e.outerWreck&&e.burialSerial===w.burialSerial))collectDawnStore(pod)}
  const want={};for(const row of Object.values(spec.loot))for(const [name,count] of row)want[name]=(want[name]||0)+count;
- const aboard=name=>{const index=U.guns.findIndex(g=>g.registry===name);return index>=0?inventoryCounts()[index]||0:name==='Diamonds'?p.cargo.Diamonds||0:roundsAboard(cartridges.get('null-letter'))};
+ const aboard=name=>{const index=U.guns.findIndex(g=>g.registry===name);return index>=0?inventoryCounts()[index]||0:U.goods.some(g=>g.name===name)?p.cargo[name]||0:roundsAboard(cartridges.get('null-letter'))};
  const recovered=Object.entries(want).every(([name,count])=>aboard(name)===count)&&loaded.every(w=>w.salvaged&&p.discovered[w.entry]);
  const logged=empty.map(w=>{flight.pos=V.add(w.pos,[0,0,-60]);updateEnvironment(0);flight.notebookCheck=0;updateDiscoveries();openDawnStores(w,w.pos);
   const entry=p.notebook[JSON.stringify(['wreck',[system,w.name]])];
@@ -9813,6 +9857,8 @@ function nativeWreckAudit(system){
  for(const w of loaded){flight.pos=V.add(w.pos,[0,0,-60]);updateEnvironment(0);flight.notebookCheck=0;updateDiscoveries()}
  const noted=loaded.every(w=>notebookNote(p.notebook[JSON.stringify(['wreck',[system,w.name]])])===table[w.burialSerial-1].note);
  const charted=hulls.every(w=>dist(p.localDiscoveries[locationKey(w)].position,w.pos)===0);
+ // Field stones seeded around the pilot leave every hull standing clear.
+ const uncrowded=hulls.every(w=>!world.some(e=>(e.kind==='rock'||e.kind==='hazard')&&!e.dead&&dist(e.pos,w.pos)<e.r+w.r));
  const quiet=!table.some(s=>s.rumor===discoveryRumor());
  save();const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('free');
  const again=world.filter(e=>e.outerWreck&&e.kind==='wreck');
@@ -9859,6 +9905,89 @@ test('the two Rift-41 wrecks keep their chart fixes, the unmarked guns, ten warh
  assert.deepEqual(Array.from(run('stats')),Array(3).fill(true));assert.ok(run('tabled&&written&&lead&&sealed'));
  assert.ok(run('recovered&&noted&&charted&&quiet'));assert.ok(run('once'));
  nativeWreckGates('Omega-41','Freeport 5',2);
+});
+
+// A table that moves no port: the chapter rule and the in-flight save rule still hold, every port
+// stays where the older chart had it, a contract in the system does not hide the hulls, and a
+// chart that needs a survey flag stays shut without it.
+function fixedWreckGates(system,count){
+ const spec=nativeWreckSpecs[system],start=`p.system=${JSON.stringify(system)};p.port=${JSON.stringify(spec.base)};`;
+ const fixes=`JSON.stringify(world.filter(e=>['station','hole','gate','planet'].includes(e.kind)).map(e=>[e.name,e.pos]))`;
+ const story=game();story(`p=newPilot('free');p.slot='classic';p.chapter=12;${start}spawnLocal();
+ const early=world.filter(e=>e.outerWreck).length,before=${fixes};p.chapter=13;spawnLocal();
+ const late=world.filter(e=>e.outerWreck&&e.kind==='wreck').length,after=${fixes};`);
+ assert.equal(story('early'),0);assert.equal(story('late'),count);assert.equal(story('after'),story('before'));
+ const old=game();old(`p=newPilot('free');p.system=${JSON.stringify(system)};p.port=null;p.loc={pos:[850,120,-900]};spawnLocal(true);
+ const adrift=world.filter(e=>e.outerWreck).length;p.port=${JSON.stringify(spec.base)};p.loc=null;spawnLocal();
+ const docked=world.filter(e=>e.outerWreck&&e.kind==='wreck').length;`);
+ assert.equal(old('adrift'),0);assert.equal(old('docked'),count);
+ const job=game();job(`p=newPilot('free');${start}
+ p.mission={source:'job',index:0,step:0,n:0,system:p.system,def:{title:'Test sweep',reward:1000,steps:[{kind:'scan',count:3,text:'Scan three'}]}};spawnLocal();
+ const held=world.filter(e=>e.outerWreck&&e.kind==='wreck').length;`);
+ assert.equal(job('held'),count);
+ if(!spec.needs)return;
+ const shut=game();shut(`p=newPilot('free');delete p[${JSON.stringify(spec.needs)}];${start}spawnLocal();
+ const closed=world.filter(e=>e.outerWreck).length,uncharted=!chartedOuterWrecks();p[${JSON.stringify(spec.needs)}]=1;spawnLocal();
+ const opened=world.filter(e=>e.outerWreck&&e.kind==='wreck').length;`);
+ assert.equal(shut('closed'),0);assert.ok(shut('uncharted'));assert.equal(shut('opened'),count);
+}
+function nativeWreckChecks(system,count,gunModels){
+ const {spec,run}=nativeWreckAudit(system);
+ assert.equal(run('hulls.length'),count);assert.equal(run('empty.length'),0);
+ assert.deepEqual(Array.from(run('fixes')),Array(count).fill(true));
+ assert.deepEqual(Array.from(run('ports')),Array(spec.ports.length).fill(true));assert.ok(run('bearings'));
+ assert.deepEqual(Array.from(run('models')),spec.hulls);
+ assert.deepEqual(Array.from(run('clear')),Array(count).fill(true));
+ assert.equal(run('JSON.stringify(Object.fromEntries(layouts.map((row,i)=>[i,row])))'),JSON.stringify(spec.loot));
+ assert.equal(Object.keys(spec.guns).length,gunModels);assert.deepEqual(Array.from(run('stats')),Array(gunModels).fill(true));
+ assert.ok(run('shown.every(g=>spec.guns[g.registry])'));assert.ok(run('written&&lead&&sealed'));
+ assert.ok(run('recovered&&noted&&charted&&quiet&&uncrowded'));assert.ok(run('once'));
+ return run;
+}
+
+test('the two Veil-17 wrecks keep their chart fixes, five freighter turrets, twenty flasks and the blue prototype pair',()=>{
+ const run=nativeWreckChecks('Sigma-17',2,4);
+ // Retail special_gun08: refire_delay = 0.500000.
+ assert.ok(run("U.guns.find(g=>g.registry==='BLUE BLAZE').rate===2"));
+ nativeWreckGates('Sigma-17','Atka Research Station',2);
+});
+
+test('the three Veil-19 wrecks keep their chart fixes from the liner, with Nightbloom, artifacts and three paired racks',()=>{
+ const run=nativeWreckChecks('Sigma-19',3,6);assert.ok(run('anchored'));
+ // Retail fc_ou_gun01_mark04: refire_delay = 0.330000.
+ assert.ok(run("U.guns.find(g=>g.registry==='Wyrm Type 1').rate===3.03"));
+ fixedWreckGates('Sigma-19',3);
+});
+
+test('the two Drift-23 wrecks keep their chart fixes in the mine bank and release the train’s four beryllium pods',()=>{
+ const run=nativeWreckChecks('Tau-23',2,2);assert.ok(run('anchored'));
+ assert.ok(run("p.cargo.Beryllium===15&&Object.values(p.outerWreckStores['Tau-23'][2].bays).every(n=>n===0)"));
+ fixedWreckGates('Tau-23',2);
+});
+
+test('the two Drift-31 wrecks keep their chart fixes in the ice shelf with twenty crates of machinery and the escort’s pair',()=>{
+ const run=nativeWreckChecks('Tau-31',2,3);assert.ok(run('anchored'));
+ fixedWreckGates('Tau-31',2);
+});
+
+test('the five Copperfield wrecks keep their chart fixes from Cedar Rest with two patrol pairs, six turrets and three cargoes',()=>{
+ const run=nativeWreckChecks('Stuttgart',5,5);assert.ok(run('anchored'));
+ fixedWreckGates('Stuttgart',5);
+});
+
+test('the Ashenwald freighter keeps its chart fix from Copper Rest with four turrets and twenty diamonds',()=>{
+ const run=nativeWreckChecks('Dresden',1,2);assert.ok(run('anchored'));
+ fixedWreckGates('Dresden',1);
+});
+
+test('the Wayfarer transport keeps its chart fix three kilometres over the plane with thirteen cases of lane parts',()=>{
+ const run=nativeWreckChecks('Magellan',1,0);assert.ok(run('anchored'));
+ fixedWreckGates('Magellan',1);
+});
+
+test('the Solstice armoured transport keeps its chart fix from Juniper Anchor with six turrets and ten bars of gold',()=>{
+ const run=nativeWreckChecks('Cortez',1,1);assert.ok(run('anchored'));
+ fixedWreckGates('Cortez',1);
 });
 
 test('Rift-11 keeps its six passages, planetary shadow, shelter and both diamond recovery saves',()=>{
