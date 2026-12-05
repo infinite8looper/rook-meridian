@@ -46,12 +46,12 @@ const canvasIce=Object.freeze({albedo:Object.freeze([1.078,1.174,1.250]),ambient
 // Scratch storage for the Canvas painter, shared by every mesh and grown to the
 // largest one drawn. xy holds up to five clipped corners for each triangle.
 const canvasFaces={xy:new Float64Array(0),first:new Int32Array(0),size:new Uint8Array(0),depth:new Float64Array(0),bits:null,ink:new Int32Array(0),
- textureAt:new Int32Array(0),shade:new Float64Array(0),order:new Int32Array(0),spare:new Int32Array(0),styles:[],bins:new Int32Array(256),
+ textureAt:new Int32Array(0),shade:new Float64Array(0),part:new Uint16Array(0),order:new Int32Array(0),spare:new Int32Array(0),styles:[],bins:new Int32Array(256),
  low:new Uint8Array(new Uint32Array([1]).buffer)[0]===1?0:1};
 function growCanvasFaces(count){
  const f=canvasFaces,room=Math.max(256,Math.ceil(count*1.25));
  f.xy=new Float64Array(room*10);f.first=new Int32Array(room);f.size=new Uint8Array(room);f.depth=new Float64Array(room);f.bits=new Uint32Array(f.depth.buffer);
- f.ink=new Int32Array(room);f.textureAt=new Int32Array(room);f.shade=new Float64Array(room);f.order=new Int32Array(room);f.spare=new Int32Array(room);
+ f.ink=new Int32Array(room);f.textureAt=new Int32Array(room);f.part=new Uint16Array(room);f.shade=new Float64Array(room);f.order=new Int32Array(room);f.spare=new Int32Array(room);
 }
 const canvasHex=Array.from({length:256},(_,i)=>(i<16?'0':'')+i.toString(16));
 const canvasInk=colour=>'#'+canvasHex[colour>>16]+canvasHex[colour>>8&255]+canvasHex[colour&255];
@@ -807,7 +807,7 @@ class SpaceRenderer{
   ctx.fillStyle=pattern;ctx.fill();
   if(brightness<.98){ctx.fillStyle='rgba(0,0,0,'+(1-brightness)+')';ctx.fill()}
  }
- drawCanvasMesh(o){
+ drawCanvasMesh(o,body=null){
   const {obj,pos,scale,basis}=o,m=obj.m,ctx=this.ctx,w=this.canvas.width,h=this.canvas.height,near=.21;
   const atlas=m.surfaceAtlas||o.texture,material=m.uv&&atlas?this.canvasMappedMaterial(atlas):null;
   // Transform directly from mesh space to camera space. Avoid constructing
@@ -833,7 +833,8 @@ class SpaceRenderer{
   const worldSize=bound/(depth-bound),offAxis=Math.max(Math.abs(offset[0]/depth),Math.abs(offset[1]/depth));
   const extent=depth>bound?worldSize*focal*(1+offAxis):Infinity;
   let tile=null,left=0,top=0,side=0,views=null,picture=null;
-  if(o.mode!==15&&o.revealZ==null&&extent<50&&m.p.length>=540){
+  // The second pass of a body only reaches meshes that are painted directly.
+  if(body?.phase!==2&&o.mode!==15&&o.revealZ==null&&extent<50&&m.p.length>=540){
    const px=w*.5+sx*offset[0]/depth,py=h*.5-sy*offset[1]/depth;
    const owner=o.owner||obj;this.canvasMeshViews??=new WeakMap();
    views=this.canvasMeshViews.get(owner);
@@ -846,21 +847,26 @@ class SpaceRenderer{
    const cached=views.get(obj);
    if(cached&&cached.tint===tint&&Math.abs(cached.visibility-visibility)<.004&&
     beam.every((v,i)=>Math.abs(v-cached.beam[i])<.013)&&shape.every((v,i)=>Math.abs(v-cached.shape[i])<.21)){
-    ctx.drawImage(cached.image,px+cached.dx,py+cached.dy);return;
+    if(body)body.pictures.push([cached.image,px+cached.dx,py+cached.dy,depth]);else ctx.drawImage(cached.image,px+cached.dx,py+cached.dy);
+    return false;
    }
    const pad=Math.ceil(extent)+2;left=Math.floor(px)-pad;top=Math.floor(py)-pad;side=2*pad+2;
    tile=orbitalTile(side,side);picture={dx:left-px,dy:top-py,visibility,shape,beam,tint};
   }
+  // A mesh that shares its body with others is painted with them: the first
+  // pass only settles the cached pictures, the second adds its triangles.
+  if(body?.phase===1&&!tile)return true;
+  const joined=body&&!tile,slot=joined?body.parts.length:0;
   const tint=o.mode===2?rgb(o.color):null,p=m.p,n=m.n,c=m.c,ring=o.mode===15,reveal=o.revealZ!=null;
   // One record per visible triangle goes into shared typed arrays. A hull
   // facing the camera would otherwise allocate five arrays and an object per
   // triangle on every frame.
   const faces=canvasFaces,count=p.length/9;
-  if(faces.depth.length<count)growCanvasFaces(count);
-  const {xy,first,size,depth:depths,ink,textureAt,shade,styles}=faces;
+  if(!joined&&faces.depth.length<count)growCanvasFaces(count);
+  const {xy,first,size,depth:depths,ink,textureAt,shade,styles,part}=faces;
   const ox=offset[0],oy=offset[1],oz=offset[2],[m00,m01,m02]=matrix[0],[m10,m11,m12]=matrix[1],[m20,m21,m22]=matrix[2];
   const halfW=w*.5,halfH=h*.5,inspection=(o.mode===22||o.mode===23)?.20+.42/(1+fogDistance*fogDistance*.00008):0;
-  let total=0,at=0,positive=true;
+  let total=joined?body.total:0,at=joined?body.at:0,positive=joined?body.positive:true;
   for(let i=0;i<p.length;i+=9){
    const nx=n[i],ny=n[i+1],nz=n[i+2];
    if(!ring&&nx*(eye[0]-p[i])+ny*(eye[1]-p[i+1])+nz*(eye[2]-p[i+2])<0)continue;
@@ -904,7 +910,7 @@ class SpaceRenderer{
    }
    if(fog){red=fog[0]+(red-fog[0])*visibility;green=fog[1]+(green-fog[1])*visibility;blue=fog[2]+(blue-fog[2])*visibility}
    red=Math.round(red*255);green=Math.round(green*255);blue=Math.round(blue*255);
-   first[total]=at;size[total]=points;depths[total]=depth;shade[total]=brightness;
+   first[total]=at;size[total]=points;depths[total]=depth;shade[total]=brightness;part[total]=slot;
    textureAt[total]=mapped&&!fog&&points===3&&clear&&(maxX-minX)*(maxY-minY)>45?uvAt:-1;
    // A packed colour is only usable for whole channel values; anything else keeps the text form.
    if(ring||!(red>=0&&red<=255&&green>=0&&green<=255&&blue>=0&&blue<=255)){ink[total]=-1;styles[total]=ring?'rgba('+red+','+green+','+blue+','+(.12+.42*c[i])+')':'rgb('+red+','+green+','+blue+')'}
@@ -912,22 +918,68 @@ class SpaceRenderer{
    if(!(depth>0))positive=false;
    at+=2*points;total++;
   }
-  const order=sortCanvasFaces(total,positive);
+  if(joined){body.total=total;body.at=at;body.positive=positive;body.parts.push({material,uv:m.uv});return false}
   const paint=tile?tile.getContext('2d',{willReadFrequently:true}):ctx;
   if(tile)paint.translate(-left,-top);
+  this.paintCanvasFaces(paint,total,sortCanvasFaces(total,positive),[{material,uv:m.uv}],null);
+  if(tile){
+   picture.image=tile.transferToImageBitmap?.()||tile;
+   // Two fittings of one body can share a mesh and so a picture slot: a
+   // replaced picture may still be waiting in the body's list to be drawn.
+   const old=views.get(obj);if(body&&old)body.stale.push(old.image);else old?.image.close?.();views.set(obj,picture);
+   if(body)body.pictures.push([picture.image,left,top,depth]);else ctx.drawImage(picture.image,left,top);
+  }
+  return false;
+ }
+ paintCanvasFaces(paint,total,order,parts,pictures){
+  const {xy,first,size,ink,textureAt,shade,styles,part}=canvasFaces;
   // Consecutive triangles often share a colour: the style is only set when it changes.
   let inked=-1;
   for(let k=0;k<total;k++){
    const t=order[k],from=first[t],to=from+2*size[t],colour=ink[t];
+   if(to===from){const picture=pictures[from];paint.drawImage(picture[0],picture[1],picture[2]);continue}
    if(colour<0){paint.fillStyle=styles[t];inked=-1}
    else if(colour!==inked){paint.fillStyle=canvasInk(colour);inked=colour}
    paint.beginPath();paint.moveTo(xy[from],xy[from+1]);for(let j=from+2;j<to;j+=2)paint.lineTo(xy[j],xy[j+1]);paint.closePath();paint.fill();
-   if(textureAt[t]>=0){this.paintCanvasMaterial(paint,material,[xy[from],xy[from+1],xy[from+2],xy[from+3],xy[from+4],xy[from+5]],m.uv,textureAt[t],shade[t]);inked=-1}
+   if(textureAt[t]>=0){const mesh=parts[part[t]];this.paintCanvasMaterial(paint,mesh.material,[xy[from],xy[from+1],xy[from+2],xy[from+3],xy[from+4],xy[from+5]],mesh.uv,textureAt[t],shade[t]);inked=-1}
   }
-  if(tile){
-   picture.image=tile.transferToImageBitmap?.()||tile;
-   const old=views.get(obj);old?.image.close?.();views.set(obj,picture);
-   ctx.drawImage(picture.image,left,top);
+ }
+ // The hull, fittings and turrets of one body overlap in depth, so no order of
+ // whole meshes is right: a gun under a wing is nearer the camera than the
+ // hull's centre and yet behind the wing. Their triangles are painted as one
+ // far-to-near list. A fitting small enough for a cached picture joins the
+ // list as a single item at its own depth.
+ drawCanvasBody(members){
+  const body={phase:1,total:0,at:0,positive:true,pictures:[],parts:[],stale:[]},direct=[];let count=0;
+  for(const o of members)if(this.drawCanvasMesh(o,body)){direct.push(o);count+=o.obj.m.p.length/9}
+  const faces=canvasFaces,room=count+body.pictures.length;
+  if(faces.depth.length<room)growCanvasFaces(room);
+  body.phase=2;for(const o of direct)this.drawCanvasMesh(o,body);
+  let total=body.total,positive=body.positive;
+  for(let i=0;i<body.pictures.length;i++){
+   const depth=body.pictures[i][3];
+   faces.first[total]=i;faces.size[total]=0;faces.depth[total]=depth;if(!(depth>0))positive=false;total++;
+  }
+  this.paintCanvasFaces(this.ctx,total,sortCanvasFaces(total,positive),body.parts,body.pictures);
+  for(const image of body.stale)image.close?.();
+ }
+ // Meshes queued for one world object and centred inside its largest mesh are
+ // painted together, at that mesh's place in the far-to-near order.
+ groupCanvasBodies(){
+  const bodies=new Map();
+  for(const o of this.faces){
+   if(!o.owner||!o.obj||o.mode===1)continue;
+   const list=bodies.get(o.owner);if(list)list.push(o);else bodies.set(o.owner,[o]);
+  }
+  for(const list of bodies.values()){
+   if(list.length<2)continue;
+   let lead=list[0],reach=-1;
+   for(const o of list){const size=o.obj.radius*Math.max(...o.scale);if(size>reach){reach=size;lead=o}}
+   // A field of rocks or a row of lane rings is one object too, but its
+   // meshes stand apart and keep their own places in the order.
+   const close=list.filter(o=>o===lead||dist(o.pos,lead.pos)<=reach);
+   if(close.length<2)continue;
+   for(const o of close){if(o===lead)o.body=close;else o.joined=true}
   }
  }
  drawCanvasGlows(opaqueDepth=null){
@@ -953,10 +1005,11 @@ class SpaceRenderer{
   if(!this.deckRaster||this.deckRaster.width!==w||this.deckRaster.height!==h)this.deckRaster=new DeckRaster(w,h);
   this.deckRaster.draw(this);this.drawCanvasGlows(this.deckRaster);this.drawBeams();return;
  }
- if(!gl){const ctx=this.ctx,w=this.canvas.width,h=this.canvas.height;this.faces.sort((a,b)=>b.proj.z-a.proj.z);for(let o of this.faces){if(o.jet){drawCanvasDriveJet(this,o.jet);continue}if(o.field){drawCanvasField(this,o.field);continue}if(o.proj.z<.2&&o.card)continue;const x=o.proj.x*w,y=o.proj.y*h,f=h/(2*this.lens[1]*o.proj.z);
+ if(!gl){const ctx=this.ctx,w=this.canvas.width,h=this.canvas.height;this.faces.sort((a,b)=>b.proj.z-a.proj.z);this.groupCanvasBodies();for(let o of this.faces){if(o.jet){drawCanvasDriveJet(this,o.jet);continue}if(o.field){drawCanvasField(this,o.field);continue}if(o.proj.z<.2&&o.card)continue;const x=o.proj.x*w,y=o.proj.y*h,f=h/(2*this.lens[1]*o.proj.z);
   if(o.card){const dw=o.width*f,dh=dw*o.img.height/o.img.width;if(dw<.5||x+dw<0||x-dw>w||y+dh<0||y-dh>h)continue;ctx.save();ctx.translate(x,y);ctx.rotate(-o.angle);if(o.additive)ctx.globalCompositeOperation='screen';ctx.globalAlpha=clamp(o.intensity,0,1);ctx.scale(o.flip,1);ctx.drawImage(o.img,-dw/2,-dh/2,dw,dh);ctx.restore();continue}
   const r=Math.max(.55,o.scale[0]*f);if(o.mode===1){if(o.proj.z>.2){const name=o.texture.split('/').pop().replace('planet-','disc-'),path='art/'+name,im=worldMaps.has(o.texture)||o.texture==='art/planet-greyhaven.webp'?null:Art.image(path),opacity=im?Art.opacity(path):0;if(opacity<1){let g=ctx.createRadialGradient(x-r*.45,y-r*.45,r*.1,x,y,r);g.addColorStop(0,o.color);g.addColorStop(1,'#0e1e2b');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill()}if(im&&opacity>0){ctx.save();ctx.globalAlpha=opacity;ctx.drawImage(im,x-r,y-r,2*r,2*r);ctx.restore()}}drawCanvasPlanetSurface(this,o);if(this.fog?.density&&o.proj.z>.2){ctx.save();ctx.fillStyle=this.fog.color;ctx.globalAlpha=1-Math.exp(-this.fog.density*.65*Math.max(0,dist(o.pos,this.cam.eye)-o.scale[0]));ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill();ctx.restore()}continue}
-  this.drawCanvasMesh(o)}
+  if(o.joined)continue;
+  if(o.body)this.drawCanvasBody(o.body);else this.drawCanvasMesh(o)}
   this.drawCanvasGlows();this.drawBeams();return}
   if(this.distantMines?.length)drawDistantFrostlineMines(this);
   if(this.ringMeshes?.length){

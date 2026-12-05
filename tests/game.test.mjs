@@ -1540,6 +1540,20 @@ test('Canvas draws the research berth lining through its open mouth and its shea
  view(lab,[0,0,-4],[0,0,.8]);seen.push(shows([0,0,.48],endWall));view(lab,[-4,0,.8],[0,0,.8]);seen.push(shows([-.34,0,.82],[mouth[0],mouth[1],endWall[1],endWall[0]]));`);
  assert.equal(run('seen.join()'),'true,true,true,true,true,true,true');
 });
+test('Canvas paints the meshes of one body as a single far-to-near list, so a wing hides the gun beneath it',()=>{
+ const run=game();run(canvasPlateProbe+`
+ r.gl=null;r.particles=[];r.rays=[];r.cam=lookAt([0,0,0],[0,0,1]);
+ const flatPlate=(corners,z)=>{const [a,b,c,d]=corners.map(([x,y])=>[x,y,z]);return {p:[a,b,c,a,c,d].flat(),n:Array(6).fill([0,0,-1]).flat(),c:Array(18).fill(.7),e:[0,0]}};
+ // The wing's mesh is centred ten metres beyond its plate; the gun's centre is nearer the camera than that, yet the gun lies behind the plate.
+ const wingOutline=[[-4,-1],[-4,1],[4,1],[4,-1]],gunOutline=[[2,-.4],[2,.4],[3,.4],[3,-.4]];
+ const wingMesh={m:flatPlate(wingOutline,-10),radius:11},gunMesh={m:flatPlate(gunOutline.map(([x,y])=>[x-2.5,y]),0),radius:1};
+ const paintPair=(hullOwner,gunOwner)=>{paths=[];r.faces=[[wingMesh,[0,0,20],hullOwner],[gunMesh,[2.5,0,10.5],gunOwner]].map(([obj,pos,owner])=>({obj,owner,proj:r.project(pos),pos,scale:[1,1,1],basis:V.basis(),mode:0,color:'#ffffff'}));r.finish()};
+ const oneBody={},secondBody={},wingSeen=wingOutline.map(([x,y])=>[x,y,10]),gunSeen=gunOutline.map(([x,y])=>[x,y,10.5]);
+ paintPair(oneBody,oneBody);const sameBody=[paths.length,shows([2.5,0,10],wingSeen)];
+ // Two separate bodies keep the order of their centres.
+ paintPair(oneBody,secondBody);const twoBodies=[paths.length,shows([2.5,0,10.5],gunSeen)];`);
+ assert.equal(run('sameBody.join()'),'4,true');assert.equal(run('twoBodies.join()'),'4,true');
+});
 test('Canvas painter orders triangles exactly as a stable far-to-near comparison sort',()=>{
  const run=game();run(`let seed=7,mismatch=[];const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  for(const count of [0,1,2,24,25,300,5000]){

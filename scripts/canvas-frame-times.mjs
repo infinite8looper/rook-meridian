@@ -7,7 +7,12 @@
    node scripts/canvas-frame-times.mjs --survey [--scene a,b] --json survey.json
    node scripts/canvas-frame-times.mjs --scene kessel-strike --profile out.cpuprofile
    node scripts/canvas-frame-times.mjs --scene kessel-strike --capture dir [--advance 12] [--webgl]
-   node scripts/canvas-frame-times.mjs --scene kessel-strike --inspect probe.js
+   node scripts/canvas-frame-times.mjs --scene kessel-strike --inspect probe.js [--advance 8]
+   node scripts/canvas-frame-times.mjs --scene kessel-strike --counts [--advance 12]
+   --counts steps a fixed clock (no wall time involved) and reports, per frame, what the Canvas
+   painter did inside renderer.finish: meshes, triangles, Canvas 2D calls, fill-style changes,
+   comparison-sort callbacks, tiles created and bitmaps transferred, and sampled heap allocation.
+   These are the same on a busy machine, unlike the timings.
    --inspect evaluates a file in the staged page before the loop starts, and prints the JSON of
    rookMeasure.report() after the frames have run.
 
@@ -17,12 +22,14 @@
    - pacing: interval between the timestamps of successive requestAnimationFrame callbacks.
    --throttle uses Emulation.setCPUThrottlingRate. That slows the page's main thread only. It is
    a stand-in for a slower machine, not a measurement of one, and headless Chrome's frame pacing
-   may differ from a visible window's. */
+   may differ from a visible window's. Every timing row carries the machine's 1-minute load
+   average at its start and end: a timing taken with the load above the core count is not a
+   frame time. */
 import {spawn} from 'node:child_process';
 import {createServer} from 'node:http';
 import {createReadStream} from 'node:fs';
 import {readFile,mkdtemp,mkdir,rm,stat,writeFile} from 'node:fs/promises';
-import {tmpdir} from 'node:os';
+import {tmpdir,loadavg} from 'node:os';
 import path from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
 import {parseArgs} from 'node:util';
@@ -32,7 +39,7 @@ const {values}=parseArgs({options:{
  scene:{type:'string'},throttle:{type:'string',default:'1'},frames:{type:'string',default:'180'},warm:{type:'string',default:'40'},
  repeat:{type:'string',default:'1'},webgl:{type:'boolean'},survey:{type:'boolean'},profile:{type:'string'},capture:{type:'string'},
  advance:{type:'string',default:'0'},still:{type:'boolean'},json:{type:'string'},root:{type:'string',default:'.'},port:{type:'string',default:'8321'},
- 'disable-gpu':{type:'boolean'},inspect:{type:'string'},label:{type:'string',default:''},list:{type:'boolean'},width:{type:'string',default:'1440'},height:{type:'string',default:'900'}}});
+ 'disable-gpu':{type:'boolean'},inspect:{type:'string'},counts:{type:'boolean'},label:{type:'string',default:''},list:{type:'boolean'},width:{type:'string',default:'1440'},height:{type:'string',default:'900'}}});
 if(values.list){console.log(Object.keys(scenes).join('\n'));process.exit(0)}
 const names=values.scene?values.scene.split(','):values.survey?Object.keys(scenes).filter(name=>!scenes[name].motion):null;
 if(!names)throw Error('Name one or more scenes with --scene, or use --survey');
@@ -100,6 +107,33 @@ const counters=`(()=>{const r=renderer,c=rookMeasure.counts={frames:[],now:null}
   if(f){const n=o.obj.m.p.length/9;f.meshes++;f.submitted+=n;f.drawn+=paths;if(!paths&&images)f.reused++;else if(images)f.tiled++;f.largest=Math.max(f.largest,n)}}};
  r.finish=function(...args){const f=c.now={queued:this.faces?.length||0,meshes:0,submitted:0,drawn:0,reused:0,tiled:0,largest:0,deck:!!args[0]};
   try{return finish.apply(this,args)}finally{c.frames.push(f);c.now=null}};
+})()`;
+// Deterministic work counts inside renderer.finish, for the same fixed-clock frames on any machine.
+const tally=`(()=>{const r=renderer,t=rookMeasure.tally={frames:0,meshes:0,reusedPictures:0,tilesRastered:0,trianglesSubmitted:0,trianglesFilled:0,
+  fill:0,beginPath:0,moveTo:0,lineTo:0,closePath:0,fillStyleSets:0,drawImage:0,getContext:0,transferToImageBitmap:0,tilesCreated:0,sortCallbacks:0};
+ if(r.gl)return;let inside=false,mesh=false,paths=0,images=0;
+ for(const proto of [CanvasRenderingContext2D.prototype,globalThis.OffscreenCanvasRenderingContext2D?.prototype].filter(Boolean)){
+  for(const name of ['fill','beginPath','moveTo','lineTo','closePath','drawImage']){
+   const original=proto[name];
+   proto[name]=function(...a){if(inside){t[name]++;if(mesh){if(name==='beginPath')paths++;if(name==='drawImage')images++}}return original.apply(this,a)};
+  }
+  const style=Object.getOwnPropertyDescriptor(proto,'fillStyle');
+  Object.defineProperty(proto,'fillStyle',{...style,set(v){if(inside)t.fillStyleSets++;style.set.call(this,v)}});
+ }
+ for(const proto of [HTMLCanvasElement.prototype,globalThis.OffscreenCanvas?.prototype].filter(Boolean)){
+  const get=proto.getContext;proto.getContext=function(...a){if(inside)t.getContext++;return get.apply(this,a)};
+ }
+ if(globalThis.OffscreenCanvas){
+  const transfer=OffscreenCanvas.prototype.transferToImageBitmap;
+  OffscreenCanvas.prototype.transferToImageBitmap=function(){if(inside)t.transferToImageBitmap++;return transfer.call(this)};
+  globalThis.OffscreenCanvas=new Proxy(OffscreenCanvas,{construct(target,a){if(inside)t.tilesCreated++;return new target(...a)}});
+ }
+ const sort=Array.prototype.sort;
+ Array.prototype.sort=function(compare){return mesh&&compare?sort.call(this,(a,b)=>{t.sortCallbacks++;return compare(a,b)}):sort.call(this,compare)};
+ const draw=r.drawCanvasMesh,finish=r.finish;
+ r.drawCanvasMesh=function(o){mesh=true;paths=0;images=0;try{return draw.call(this,o)}finally{mesh=false;
+  t.meshes++;t.trianglesSubmitted+=o.obj.m.p.length/9;t.trianglesFilled+=paths;if(!paths&&images)t.reusedPictures++;else if(images)t.tilesRastered++}};
+ r.finish=function(...a){inside=true;try{return finish.apply(this,a)}finally{inside=false;t.frames++}};
 })()`;
 const quantile=(sorted,q)=>sorted[Math.min(sorted.length-1,Math.max(0,Math.ceil(q*sorted.length)-1))];
 const round=v=>Math.round(v*100)/100;
@@ -175,7 +209,7 @@ try{
  endpoint=await launch();
  const url='http://127.0.0.1:'+server.address().port+'/';
  const label=(values.label?values.label+' ':'')+(canvas?'Canvas':'WebGL')+(values['disable-gpu']?' (--disable-gpu)':'');
- if(!values.survey&&!values.capture&&!values.profile&&!values.inspect){
+ if(!values.survey&&!values.capture&&!values.profile&&!values.inspect&&!values.counts){
   // Pacing of an empty page: shows whether this browser's animation frames follow a display rate.
   const tab=await openPage(endpoint,'idle');
   try{
@@ -240,11 +274,34 @@ try{
    }finally{await tab.close()}
    continue;
   }
+  if(values.counts){
+   const tab=await openPage(endpoint,name);
+   try{
+    const state=await stage(tab,name,url),steps=Number(values.advance)||12;
+    // Four unrecorded frames settle the picture caches, then the counted frames run on a fixed clock.
+    await tab.evaluate(sway+'for(let i=0;i<4;i++){rookMeasure.hook();gameLoop(lastRender+1000/60)}0');
+    await tab.evaluate(tally);
+    await tab.send('HeapProfiler.enable');
+    await tab.send('HeapProfiler.startSampling',{samplingInterval:4096,includeObjectsCollectedByMajorGC:true,includeObjectsCollectedByMinorGC:true});
+    await tab.evaluate('for(let i=0;i<'+steps+';i++){rookMeasure.hook();gameLoop(lastRender+1000/60)}0');
+    const {profile}=await tab.send('HeapProfiler.stopSampling');
+    const bytes=profile.samples.reduce((sum,sample)=>sum+sample.size,0);
+    const totals=await tab.evaluate('rookMeasure.tally'),row={kind:'counts',scene:name,label,mode:state.mode,frames:totals.frames};
+    for(const [key,value] of Object.entries(totals))if(key!=='frames')row[key]=Math.round(value/totals.frames);
+    row.sampledHeapKilobytes=Math.round(bytes/totals.frames/1024);
+    results.push(row);console.log(JSON.stringify(row));
+   }catch(error){console.error('FAILED '+name+': '+error.message);results.push({kind:'counts',scene:name,label,error:error.message})}
+   finally{await tab.close()}
+   continue;
+  }
   if(values.inspect){
    const tab=await openPage(endpoint,name);
    try{
     await stage(tab,name,url);await tab.evaluate(await readFile(values.inspect,'utf8'));
-    await run(tab,warm+frames);
+    // With --advance the frames run on a fixed clock, so two runs audit the same frames.
+    const steps=Number(values.advance);
+    if(steps)await tab.evaluate(sway+'for(let i=0;i<'+steps+';i++){rookMeasure.hook();gameLoop(lastRender+1000/60)}0');
+    else await run(tab,warm+frames);
     console.log(name+' '+JSON.stringify(await tab.evaluate('rookMeasure.report()'),null,1));
    }finally{await tab.close()}
    continue;
@@ -252,13 +309,13 @@ try{
   for(let pass=0;pass<repeat;pass++)for(const rate of rates){
    const tab=await openPage(endpoint,name);
    try{
-    const state=await stage(tab,name,url);
+    const state=await stage(tab,name,url),loadBefore=round(loadavg()[0]);
     await tab.send('Emulation.setCPUThrottlingRate',{rate});
     const {cpu,pacing,seconds}=await run(tab,warm+frames);
     const row={kind:'timing',scene:name,label,rate,pass,mode:state.mode,after:await tab.evaluate('mode'),size:state.width+'x'+state.height,frames:cpu.length,
-     fps:round(cpu.length/seconds),cpu:summary(cpu),pacing:summary(pacing)};
+     fps:round(cpu.length/seconds),cpu:summary(cpu),pacing:summary(pacing),loadBefore,loadAfter:round(loadavg()[0])};
     results.push(row);
-    console.log(name+' | '+label+' | '+rate+'x | run '+(pass+1)+' | '+row.mode+' | cpu median '+row.cpu.median+' p95 '+row.cpu.p95+' max '+row.cpu.max+' over16.7 '+row.cpu.over+'% | pacing median '+row.pacing.median+' p95 '+row.pacing.p95+' max '+row.pacing.max+' over16.7 '+row.pacing.over+'% | '+row.fps+' frames/s');
+    console.log(name+' | '+label+' | '+rate+'x | run '+(pass+1)+' | '+row.mode+' | cpu median '+row.cpu.median+' p95 '+row.cpu.p95+' max '+row.cpu.max+' over16.7 '+row.cpu.over+'% | pacing median '+row.pacing.median+' p95 '+row.pacing.p95+' max '+row.pacing.max+' over16.7 '+row.pacing.over+'% | '+row.fps+' frames/s | load '+row.loadBefore+' to '+row.loadAfter);
    }catch(error){console.error('FAILED '+name+' '+rate+'x: '+error.message);results.push({kind:'timing',scene:name,label,rate,pass,error:error.message})}
    finally{await tab.close()}
   }
