@@ -173,7 +173,8 @@ class DeckRaster {
    }
    if(behind===3)continue;
    const levels=mapped?material:grain;
-   if(!behind){this.triangle(...frustum,c,i,levels,!!grain,floor);continue}
+   const polished=floor&&mapped&&uv[2*i/3]>.5;
+   if(!behind){this.triangle(...frustum,c,i,levels,!!grain,floor,polished);continue}
    // Clip every interpolant before projection, including texture coordinates.
    const clip=[];
    for(let v=0;v<3;v++){
@@ -184,10 +185,10 @@ class DeckRaster {
      clip.push(a.map((value,k)=>value+(b[k]-value)*t));
     }
    }
-   for(let v=2;v<clip.length;v++)this.triangle(clip[0],clip[v-1],clip[v],c,i,levels,!!grain,floor);
+   for(let v=2;v<clip.length;v++)this.triangle(clip[0],clip[v-1],clip[v],c,i,levels,!!grain,floor,polished);
   }
  }
- triangle(a,b,c,colors,at,levels,grain=false,floor=null){
+ triangle(a,b,c,colors,at,levels,grain=false,floor=null,polished=false){
   // Sort in projected Y (screen Y grows downward). The upper and lower spans
   // share one long edge and the same reciprocal-depth and material planes.
   if(a[1]/a[2]<b[1]/b[2])[a,b]=[b,a];
@@ -232,13 +233,18 @@ class DeckRaster {
    const floorU=fa+row*dfY+col*dfX,floorV=ga+row*dgY+col*dgX;
    for(let x=left,idx=y*w+left;x<right;x++,idx++,z+=dzX,lum+=dlX,u+=duX,v+=dvX){
     if(z<=depth[idx])continue;
-    depth[idx]=z;const at=idx*4,invZ=1/z;let light=lum*invZ;
+    depth[idx]=z;const at=idx*4,invZ=1/z;let light=lum*invZ,shine=0;
     if(floor){
      const fx=(floorU+(x-left)*dfX)*invZ-.5,fy=(floorV+(x-left)*dgX)*invZ-.5,tx=Math.floor(fx),ty=Math.floor(fy);
      if(tx>=0&&tx+1<floor.w&&ty>=0&&ty+1<floor.h){
       const i=ty*floor.w+tx,values=floor.pixels,u=fx-tx,v=fy-ty;
       const lower=values[i]+u*(values[i+1]-values[i]),upper=values[i+floor.w]+u*(values[i+floor.w+1]-values[i+floor.w]);
-      light*=(lower+v*(upper-lower))/255;
+      const shadow=(lower+v*(upper-lower))/255;
+      light*=shadow;
+      if(polished&&floor.lamps){
+       const lamp=floor.lamps,a=lamp[i]+u*(lamp[i+1]-lamp[i]),b=lamp[i+floor.w]+u*(lamp[i+floor.w+1]-lamp[i+floor.w]);
+       shine=shadow*(a+v*(b-a));
+      }
      }
     }
     if(map&&grain){
@@ -248,7 +254,8 @@ class DeckRaster {
     }else if(map){
      const tx=Math.max(0,Math.min(map.w-1,Math.floor(u*invZ*map.w))),ty=Math.max(0,Math.min(map.h-1,Math.floor(v*invZ*map.h)));
      const source=(ty*map.w+tx)*4;
-     pixels[at]=map.pixels[source]*light;pixels[at+1]=map.pixels[source+1]*light;pixels[at+2]=map.pixels[source+2]*light;
+     if(shine)shine*=Math.max(.12,Math.min(1,4*map.pixels[source]/255-.38));
+     pixels[at]=map.pixels[source]*light+.38*shine;pixels[at+1]=map.pixels[source+1]*light+.23*shine;pixels[at+2]=map.pixels[source+2]*light+.09*shine;
     }else{
      pixels[at]=red*light;pixels[at+1]=green*light;pixels[at+2]=blue*light;
     }

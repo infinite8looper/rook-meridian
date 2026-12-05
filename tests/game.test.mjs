@@ -3765,6 +3765,25 @@ test('the stitched sleeve tape follows a single folded cloth surface around each
  assert.ok(worst<1e-6,'A second sleeve surface crosses the tape by '+worst+' metres');
 });
 
+test('Slate trolley grates bridge an open channel and the berth keeps the same floor and hardware materials',()=>{
+ const run=game();const result=run(`(()=>{
+   const bay=Landmarks.custodyBay(),berth=Landmarks.custodyBerth();
+   const height=(x,z)=>1-meshContact(bay,[x,1,z],[0,-1,0],2).distance;
+   const heights=[-1,1].flatMap(side=>[height(3.45*side+.33,3.5),height(3.45*side,3.5),height(3.45*side,3.56)]);
+   const floor=[],fittings=[];
+   for(let i=0;i<bay.p.length;i+=9){
+     const u=bay.uv[i/3*2];if(u===undefined)continue;
+     if(bay.p[i+1]<0&&bay.n[i+1]>.99)floor.push(u);
+     if((bay.p[i+1]+bay.p[i+4]+bay.p[i+7])/3>1)fittings.push(u);
+   }
+   return {heights,atlas:bay.surfaceAtlas,shared:bay.surfaceAtlas===berth.surfaceAtlas&&bay.uv===berth.uv,
+     tiles:floor.length&&floor.every(u=>u>.5&&u<1),plates:fittings.length&&fittings.every(u=>u>0&&u<.5)};
+ })()`);
+ assert.ok(result.shared&&result.tiles&&result.plates);
+ assert.equal(result.atlas,'art/deck-bay-materials.webp');
+ for(const [i,y] of result.heights.entries())assert.ok(Math.abs(y-[-.01,-.009,-.13][i%3])<.001,JSON.stringify(result));
+});
+
 test('Slate floor shadows follow the trolley wheels and boots while the parked ship stays put',()=>{
  const run=game();
  const report=run(`(()=>{
@@ -3798,6 +3817,20 @@ test('Canvas interpolates the deck light across texels without darkening foregro
    draw(3,floor);const deck=pixel();draw(2,null);return [deck,pixel()];
  })()`);
  assert.deepEqual(Array.from(samples),[96,255]);
+});
+
+test('the guarded door lamps reflect across the floor as the observer moves past a stationary trolley',()=>{
+ const run=game();const report=run(`(()=>{
+   const a=[0,2,-4],b=[3,1.7,-1],at=eye=>{
+     const t=(eye[1]+.01)/(eye[1]+3.27);
+     return [eye[0]+(3.68-eye[0])*t,eye[2]+(18.28-eye[2])*t];
+   };
+   const map=custodyDeckLight(5,0,a),read=([x,z])=>map.lamps[Math.floor((z-map.z0)*map.density)*map.w+Math.floor((x-map.x0)*map.density)];
+   const first=read(at(a)),rev=map.revision;
+   custodyDeckLight(5,0,a);const stable=rev===map.revision;
+   custodyDeckLight(5,0,b);return {first,stable,second:read(at(b)),old:read(at(a)),updated:map.revision>rev};
+ })()`);
+ assert.ok(report.stable&&report.updated&&report.first>190&&report.second>190&&report.old<20,JSON.stringify(report));
 });
 
 test('software deck bounds keep grazing triangles and the turning throat inside the camera',()=>{

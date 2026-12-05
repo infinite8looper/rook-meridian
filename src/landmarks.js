@@ -2874,24 +2874,38 @@
     return m;
   }
   const custodyPad=Object.freeze([-6.6,1.8,-.1]),custodyMouth=Object.freeze([custodyPad[0],custodyPad[1],-14]);
+  function receivingFloorTile(m,x,z){
+    const cx=x*4,cz=z*4,half=1.985,finish=((x+4)*7+(z+3)*11)%8;
+    function slab(left,right){
+      const start=m.p.length;
+      box(m,[(left+right)/2,-.13,cz],[right-left,.24,2*half],'#484b49');
+      mapSurfaceTriangles(m,start,m.p.length,(px,y,pz,center)=>{
+        if(center[1]<-.011)return null;
+        let u=.5+(px-cx)/4,v=.5+(pz-cz)/4;
+        if(finish&1)[u,v]=[v,u];
+        return [1+(finish&2?1-u:u),finish&4?1-v:v];
+      });
+    }
+    if(Math.abs(x)!==1){slab(cx-half,cx+half);return}
+    const drain=x*3.45;
+    slab(cx-half,drain-.21);slab(drain+.21,cx+half);
+    box(m,[drain,-.19,cz],[.42,.12,3.97],'#252722');
+    for(const side of [-1,1]){
+      box(m,[drain+side*.191,-.069,cz],[.038,.12,3.97],'#797976');
+      box(m,[drain+side*.155,-.047,cz],[.035,.023,3.97],dark);
+    }
+    for(let k=0;k<4;k++){
+      const mid=cz-1.5+k;
+      for(let bar=-3;bar<=3;bar++)
+        box(m,[drain,-.022,mid+bar/7],[.342,.026,.032],'#727470');
+    }
+  }
   function custodyBay(){
-    const m=mesh(),deck='#39444c',rail='#83909a',paint='#b79c69';
+    const m=mesh(),rail='#83909a',paint='#b79c69';
     // Every wall, floor tile and fitting in this room is a closed solid.
     m.closedSolids=true;
-    m.surfaceAtlas='art/deck-engineering.webp';
-    for(let x=-4;x<=4;x++)for(let z=-3;z<=5;z++){
-      const start=m.p.length;
-      box(m,[x*4,-.13,z*4],[3.97,.24,3.97],(x+z)%3===0?'#43505a':deck);
-      const variation=((x+4)*7+(z+3)*3)%5;
-      mapSurfaceTriangles(m,start,m.p.length,(px,y,pz,center)=>center[1]>-.02?
-        atlasQuarter(3,.08+variation*.035+(px-x*4+2)*.13,.39+variation*.027+(pz-z*4+2)*.085):null);
-      if(Math.abs(x)===1)for(let k=0;k<4;k++){
-        const px=x*3.45,pz=z*4-1.5+k,plate=m.p.length;
-        box(m,[px,.002,pz],[.39,.018,.976],dark);
-        mapSurfaceTriangles(m,plate,m.p.length,(xx,y,zz,center)=>center[1]>.01?
-          atlasQuarter(2,.018+(xx-px+.195)*.57,.06+(zz-pz+.488)*.88):null);
-      }
-    }
+    m.surfaceAtlas='art/deck-bay-materials.webp';
+    for(let x=-4;x<=4;x++)for(let z=-3;z<=5;z++)receivingFloorTile(m,x,z);
     for(const side of [-1,1]){
       box(m,[side*2.1,.012,4],[.10,.018,24],paint);
       for(let z=-7;z<=15;z+=2){
@@ -2926,7 +2940,39 @@
       box(m,[side*3.1,2.65,18.45],[.07,4.8,.12],ice,.7);
     }
     box(m,[0,6.6,19],[7.4,3.8,.72],dark);
-    box(m,[0,2.5,20],[6.3,5,.24],charcoal);
+    // Deep seal, matched clamping dogs and two inspection lights at the far end of the trolley run.
+    box(m,[0,2.5,19.70],[6.3,5,.26],'#272b2e');
+    for(const s of [-1,1]){
+      const x=s*1.47,leaf=m.p.length;
+      box(m,[x,2.37,19.40],[2.90,4.74,.30],'#77766d');
+      mapSurfaceTriangles(m,leaf,m.p.length,(px,y,z,c)=>c[2]<19.26?
+        atlasQuarter(1,.04+.42*(.5+(px-x)/2.90),.06+.88*(1-y/4.74)):null);
+      box(m,[x,2.80,19.19],[2.01,1.23,.18],charcoal);
+      box(m,[x,2.80,19.074],[1.74,.97,.11],'#546869');
+      for(const dx of [-.48,0,.48])box(m,[x+dx,2.80,19.005],[.055,.98,.07],steel);
+      for(const y of [.78,3.91]){
+        tube(m,[s*.42,y,19.22],[s*2.61,y,19.22],.10,.10,'#635b4a',10);
+        for(const px of [.49,2.50]){
+          box(m,[s*px,y,19.17],[.31,.40,.19],titanium);
+          tube(m,[s*px,y,19.10],[s*px,y,19.015],.083,.072,'#827357',8);
+        }
+      }
+      // External actuator and brass piston share their axis and seat in the jamb.
+      const base=[s*2.98,.21,18.54],elbow=[s*2.98,2.16,18.54],top=[s*2.76,3.57,18.54];
+      tube(m,base,elbow,.17,.17,steel,16);
+      tube(m,elbow,top,.087,.087,titanium,12);
+      for(const pt of [base,elbow,top]){
+        box(m,[pt[0],pt[1],18.93],[.42,.17,.84],charcoal);
+        tube(m,[pt[0],pt[1],18.55],[pt[0],pt[1],18.38],.13,.12,'#9e8053',12);
+      }
+      const lx=s*3.68;
+      box(m,[lx,3.25,18.54],[.49,1.06,.42],dark);
+      tube(m,[lx,2.86,18.28],[lx,3.64,18.28],.127,.127,'#ffe3a2',16,.9);
+      for(const y of [2.84,3.08,3.42,3.66])tube(m,[lx,y,18.28],[lx,y+.045,18.28],.166,.166,'#786a52',12);
+      for(const dx of [-.11,.11])tube(m,[lx+dx,2.87,18.17],[lx+dx,3.67,18.17],.014,.014,steel,6);
+    }
+    box(m,[0,4.91,18.83],[6.41,.28,.85],rail);
+    box(m,[0,4.73,18.50],[2.85,.09,.19],'#ffe6aa',.88);
     for(let z=4;z<=14;z+=2.9){
       box(m,[11,1.1,z],[2.75,2.2,2.3],'#58656a');
       for(let x of [-1.02,1.02])box(m,[11+x,1.13,z],[.14,2.31,2.38],titanium);
@@ -3004,6 +3050,8 @@
     box(m,[0,10.5,-13.6],[38,3.1,3.65],steel);
     for(const x of [-1.15,0,1.15])box(m,[x,10.6,-15.46],[.47,1.5,.19],ice,.68);
     for(const x of [-12,12])tube(m,[x,10.4,-14],[x,14.4,12],1.15,1.5,charcoal,8);
+    // The bay sheet places the engineering atlas on the left and the 4 m steel scan on the right.
+    for(let i=0;i<m.uv.length;i+=2)if(m.uv[i]!==undefined)m.uv[i]*=.5;
     return m;
   }
   function custodyBerth(){

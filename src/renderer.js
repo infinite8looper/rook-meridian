@@ -316,7 +316,14 @@ class SpaceRenderer{
     float workLight=exp(-.017*dot(loc.xz-vec2(-4.,-2.),loc.xz-vec2(-4.,-2.)));
     vec3 paint=surfaceUV.x>=0.&&atlasReady>0.?texture2D(surfaceAtlas,surfaceUV).rgb:col;
     result=paint*(.88+grain*.25)*daylight*(vec3(.84,.94,1.08)+vec3(.62,.28,.05)*workLight)+col*em;
-    if(loc.y<.07&&hasRelief>.5)result*=texture2D(relief,deckLightUV.xy+loc.xz*deckLightUV.zw).r;
+    if(loc.y<.07&&hasRelief>.5){
+     vec2 sampleUV=deckLightUV.xy+loc.xz*deckLightUV.zw;
+     if(all(greaterThanEqual(sampleUV,vec2(0.)))&&all(lessThanEqual(sampleUV,vec2(1.)))){
+      vec4 floorLight=texture2D(relief,sampleUV);
+      if(surfaceUV.x>.5)result+=vec3(.38,.23,.09)*floorLight.a*clamp(4.*paint.r-.38,.12,1.);
+      result*=floorLight.r;
+     }
+    }
    }
    else if(mode==15){
     float radius=length(loc.xz);
@@ -763,12 +770,14 @@ class SpaceRenderer{
     this.deckLightTexture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.deckLightTexture);
     for(const axis of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,axis,gl.CLAMP_TO_EDGE);
     for(const filter of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,filter,gl.LINEAR);
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,w,h,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,null);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE_ALPHA,w,h,0,gl.LUMINANCE_ALPHA,gl.UNSIGNED_BYTE,null);
    }
    rel=this.deckLightTexture;
    if(this.deckLightRevision!==revision){
     gl.bindTexture(gl.TEXTURE_2D,rel);
-    gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,w,h,gl.LUMINANCE,gl.UNSIGNED_BYTE,pixels);
+    const packed=this.deckLightChannels??=new Uint8Array(w*h*2);
+    for(let i=0;i<pixels.length;i++){packed[2*i]=pixels[i];packed[2*i+1]=deckLight.lamps?.[i]??0}
+    gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,w,h,gl.LUMINANCE_ALPHA,gl.UNSIGNED_BYTE,packed);
     this.deckLightRevision=revision;
    }
    gl.uniform4f(this.loc(p,'deckLightUV'),-x0*density/w,-z0*density/h,density/w,density/h);
