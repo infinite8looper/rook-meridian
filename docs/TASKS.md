@@ -12,7 +12,8 @@ For the original player requests, concrete implementation approaches and visual 
 - [x] Rebuild the surveyed six-fighter ambush, staged pursuit and optional return waves. Check time and range triggers, individual losses, saved positions and the escape without clearing the reserve fighters.
 - [x] Fly the six-fighter ambush and escape in the starter ship with two attackers assigned to Rook. The fight took 194 seconds, the escape 98 seconds, and Alder, Rowan and Larch all landed. Rook retained 67 hull throughout.
 - [x] Build distinct four- and two-pod transports. Match the crew’s scanner reports, discovery notebook and turret seats to the physical ships. Verify the assembly position and outside wing clearance.
-- [ ] Repeat the sortie with the larger hulls and original gun timing. Measure pilot damage, repairs, casualties and completion. Compare a stationary pilot in open space with one sheltered by the freighters.
+- [x] Repeat the sortie with the larger hulls and original gun timing. The convoy reached Foundry after one restart, both trailers were lost and their rescue messages played. The exposed, stationary pilot eventually lost all shields and 32 hull. The saved pilot in the freighter’s shadow took no hits in the 80-second control.
+- [ ] Rebuild the trailer’s 60-hit breakup and the flagship loss when the pilot enters the restored lane early. Verify the timed breakage, an ordinary formation transit, checkpoint restoration, and reloading halfway through the breakup.
 
 ## Slate receiving deck · visual rework still open
 

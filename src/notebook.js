@@ -50,8 +50,8 @@ function recordPilotInventory(){
 function observeContact(e,source,system=p.system){
  if(!e||e.dead||e.docked)return false;
  if(e.walkerWreck&&e.burialSerial===1&&p.claimStory?.fix&&system==='Omega-7')confirmFreightWreck(e);
- if(e.freightSlot!==undefined&&e.vesselClass){
-  const details={model:e.model,hullIndex:e.hullIndex,freightPods:e.freightSlot===0?4:2,scale:e.scale,turretLoadout:e.turretLoadout};
+ if(e.freightPods){
+  const details={model:e.model,hullIndex:e.hullIndex,freightPods:e.freightPods,scale:e.scale,turretLoadout:e.turretLoadout};
   return recordObservation('encounterHull',e.vesselClass,e.vesselClass,source,details,system);
  }
  if(e.claimTrain){

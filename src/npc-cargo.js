@@ -34,7 +34,7 @@ function scanShip(e){
   e.scanReport.ship=e.claimArmored?'Armored transport':e.largeTrain?'Long freight train':'Freight train';e.scanReport.role=e.claimArmored?'Bonded cargo carrier':'Ore carrier';e.scanReport.destination=claimFreightPort(e)?.name;
   const phase=e.claimVisit?.phase;e.scanReport.activity=phase?({dock:e.claimArmored?'Entering receiving bay':'Coupling',unload:'Discharging cargo',load:'Taking on cargo',release:e.claimArmored?'Backing out of receiving bay':'Clearing the moor'})[phase]:e.claimPassage?'Crossing the jump gate':'Hauling on the claim route';
  }
- if(e.freightSlot!==undefined&&e.vesselClass)Object.assign(e.scanReport,{ship:e.vesselClass,role:'Convoy transport',destination:DisplayNames.text('Pittsburgh')});
+ if(e.freightPods)Object.assign(e.scanReport,{ship:e.vesselClass,role:e.convoy||e.freightSlot!==undefined?'Convoy transport':'Freight transport',destination:DisplayNames.text(getE(e.routeDestination)?.name||'Pittsburgh')});
  if(e.freightCrew)e.scanReport.pilot=freightCrews[e.freightCrew].speaker;
  if(e.walkerPacket)e.scanReport.destination=e.packetOutbound||e.npcPort?.phase==='launch'?laneRoutePort(packetRoute(e).fold)?.name:packetRoute(e).hub;
  if(e.frontierSlot!=null){

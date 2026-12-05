@@ -85,7 +85,7 @@ function fitFoundryRogue(pos,slot){
   const model=Models.names.indexOf('Bloodhound'),enemy=makeEnemy(pos,true,slot,{model,enemyName:'Liberty Rogue'});
   const gun=U.guns.findIndex(g=>g.registry==='Azrael'),nose=U.guns.findIndex(g=>g.registry==='Drail');
   const difficulty=prefs.difficulty==='Cadet'?.68:prefs.difficulty==='Ace'?1.35:1;
-  Object.assign(enemy,{gunIndex:gun,gunSlots:3,gunLoadout:[gun,gun,nose],turretSlots:0,
+  Object.assign(enemy,{faction:'Liberty Rogues',gunIndex:gun,gunSlots:3,gunLoadout:[gun,gun,nose],turretSlots:0,
     shieldType:'graviton',health:285*difficulty,maxHealth:285*difficulty,shield:90*difficulty,
     cmStock:20,missileStock:0,disruptorStock:0,foundryPass:slot});
   return enemy;
@@ -120,7 +120,7 @@ function buildFoundryWard(leader,state){
   if(world.some(e=>e.foundryWard&&!e.dead))return;
   const gun=U.guns.findIndex(g=>g.registry==='Justice Mk I');
   const ward=add('traffic','Ellis Ward · Gamma Six',V.add(leader.pos,[-120,75,-186]),{
-    mission:true,foundryWard:true,model:6,scale:3,r:7,health:180,maxHealth:180,shield:110,
+    mission:true,foundryWard:true,faction:'Liberty Security Force',model:6,scale:3,r:7,health:180,maxHealth:180,shield:110,
     gunIndex:gun,gunSlots:2,gunLoadout:[gun,gun],turretSlots:0,cmStock:20,missileStock:0,disruptorStock:0
   });
   if(state.ward)Object.assign(ward,state.ward);
@@ -168,7 +168,8 @@ function buildFoundryConvoy(stage){
     const scale=surveyed?(i===0?18:14):5.2;
     return existing||add('escort',spec.name,state.pos.slice(),{
       mission:true,convoy:i===0,freightSlot:i,health:state.hulls[i],maxHealth:foundryTransportHull,
-      model,hullIndex:spec.model,vesselClass:surveyed?vesselClass:undefined,r:surveyed?(i===0?59:32):13,scale,gunSlots:0,turretLoadout:[carriage,carriage,carriage,carriage,pursuit],
+      model,hullIndex:spec.model,...(surveyed?{vesselClass,freightPods:i===0?4:2,faction:'Deep Space Engineering'}:{}),
+      r:surveyed?(i===0?59:32):13,scale,gunSlots:0,turretLoadout:[carriage,carriage,carriage,carriage,pursuit],
       cargo:i===0?{'Food Rations':2000,Pharmaceuticals:2000}:{'Food Rations':2000}
     });
   }).filter(Boolean);

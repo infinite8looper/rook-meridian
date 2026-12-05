@@ -2464,6 +2464,8 @@ test('the Foundry scanner, field notebook and collision hull agree on the cargo 
  assert.ok(run('lengths[0]>90&&lengths[1]>55&&lengths[1]===lengths[2]&&lengths[0]>lengths[1]*1.5'));
  assert.ok(run('formation.every((e,i)=>e.scanReport.ship===Models.names[e.model]&&e.scanReport.destination==="Foundry"&&e.scanReport.weapons.length===5)&&seated'));
  assert.ok(run('pages.length===2&&pages.every(e=>e.turretLoadout.length===5)&&hulls.every(h=>h.exhaust.length===1)'));
+ run('const trailer=formation[1];releasePatrolShip(trailer,step());scanShip(trailer)');
+ assert.ok(run('trailer.scanReport.ship===Models.names[trailer.model]&&trailer.scanReport.faction==="Deep Space Engineering"&&trailer.scanReport.role==="Freight transport"&&Object.values(p.notebook).filter(e=>e.freightPods).length===2'));
 });
 
 test('the six opening Rogues keep their chart fixes, fitted guns and individual losses when the pilot returns',()=>{
@@ -2479,6 +2481,8 @@ test('the six opening Rogues keep their chart fixes, fitted guns and individual 
  assert.equal(run('loadout.join()'),'Azrael,Azrael,Drail');
  assert.equal(run('assignments.join()'),'pilot,pilot,Ellis Ward · Gamma Six,USV Alder,USV Rowan,USV Larch');
  assert.ok(run("p.mission.n===1&&step().count===6&&raiders.length===5&&!raiders.some(e=>e.ambushSlot===2)&&ward.health===90&&survivor.health===57&&survivor.cmStock===8&&dist(survivor.pos,enemy.pos)<1e-6"));
+ run('ward.shield=0;hurt(ward,2,2,"laser",true);const friendlyAfterHit=isFriendly(ward)&&!isHostile(ward)&&!ward.aggressed&&!ward.retaliating;hurt(ward,1e5,1e5,"laser",false)');
+ assert.ok(run('friendlyAfterHit&&ward.health===ward.maxHealth*.099&&ward.faction==="Liberty Security Force"&&raiders.every(e=>e.faction==="Liberty Rogues")'));
  run('hurt(ward,1e5,1e5)');
  assert.ok(run("p.mission.n===0&&world.filter(e=>e.ambushSlot!==undefined&&!e.dead).length===6&&world.find(e=>e.foundryWard&&!e.dead).health===180"));
  run("for(const e of world.filter(e=>e.ambushSlot!==undefined))hurt(e,1e5,1e5)");
