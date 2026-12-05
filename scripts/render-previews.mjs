@@ -138,7 +138,7 @@ async function capture(name,url,take){
   }
   if(scenes[name].kind==='documentation')await evaluate(await readFile(new URL('./previews/documentation.js',import.meta.url),'utf8'));
   if(scenes[name].kind==='custody')await evaluate(await readFile(new URL('./previews/custody.js',import.meta.url),'utf8'));
-  if(scenes[name].kind==='cockpit')await evaluate(await readFile(new URL('./previews/cockpit.js',import.meta.url),'utf8'));
+  if(['cockpit','projectorLaunch'].includes(scenes[name].kind))await evaluate(await readFile(new URL('./previews/cockpit.js',import.meta.url),'utf8'));
   await evaluate(await readFile(new URL('./previews/setup.js',import.meta.url),'utf8'));
   await evaluate('preparePreview('+JSON.stringify(scenes[name])+')');
   if(errors.length)throw Error(name+' '+errors.join('\n'));
@@ -147,17 +147,26 @@ async function capture(name,url,take){
    const {frames,hz}=scenes[name].motion,dir=path.join(drafts,name);
    await mkdir(dir);
    const stages=[new Set(),new Set(),new Set(),new Set()];
+   await evaluate('globalThis.launchInk=launchInkProbe();true');
+   let labelFrames=0,wireFrames=0;
    for(let i=0;i<frames;i++){
     const phases=await evaluate('gameLoop(lastRender+1000/'+hz+');(()=>{const b=projectorIgnition();return b?[b.front/Math.PI,b.minor,b.labels,b.wires]:[]})()');
     for(const [index,value] of phases.entries())if(value>0&&value<1)stages[index].add(Math.floor(value*16));
+    if(phases.length&&i%3===0){
+     const [glass,wires]=await evaluate('launchInk()');
+     if(!phases[2]&&glass>0)throw Error('Windshield markings reached the glass before the label scan');
+     if(!phases[3]&&wires>0)throw Error('A wireframe appeared before the wireframe scan: '+wires);
+     if(phases[2]>0&&phases[2]<1&&glass>0)labelFrames++;
+     if(phases[3]>0&&phases[3]<1&&wires>0)wireFrames++;
+    }
     const {data}=await send('Page.captureScreenshot',{format:'jpeg',quality:93});
     await writeFile(path.join(dir,String(i).padStart(3,'0')+'.jpg'),Buffer.from(data,'base64'));
    }
-   if(stages.some(stage=>stage.size<8)||!await evaluate('!projectorIgnition()&&projectorOnline()&&projectorLayer.isConnected&&!projectorLayer.hidden'))
-    throw Error('The launch capture missed a grid, label or wireframe stage or the settled display');
+   if(stages.some(stage=>stage.size<8)||labelFrames<3||wireFrames<3||!await evaluate('!projectorIgnition()&&projectorOnline()&&projectorLayer.isConnected&&!projectorLayer.hidden'))
+    throw Error('Launch capture missed a visible phase: '+labelFrames+' label and '+wireFrames+' wireframe samples');
    if(errors.length)throw Error(errors.join('\n'));
    execFileSync('ffmpeg',['-nostdin','-loglevel','error','-framerate',String(hz),'-i','%03d.jpg','-c:v','libx264','-crf','18','-pix_fmt','yuv420p','-movflags','+faststart','-an',path.join(drafts,previewFilename(name))],{cwd:dir});
-   console.log('Recorded '+name+' across '+frames+' live cockpit frames');return;
+   console.log('Recorded '+name+' across '+frames+' live cockpit frames ('+labelFrames+' label and '+wireFrames+' wireframe samples)');return;
   }
   const selector=scenes[name].clip;
   const clip=selector&&await evaluate(`(()=>{const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();return {x:Math.floor(r.left)-14,y:Math.floor(r.top)-12,width:Math.ceil(r.width)+28,height:Math.ceil(r.height)+24,scale:1}})()`);

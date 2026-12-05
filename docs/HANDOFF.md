@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 5 · Launch capture checks and armory
+
+The Foundry launch recipe now samples the rendered cockpit layers through their aperture mask. It checks that the glass has no projected ink during the grid pass, and that the occluded area adds no wire pixels during the label pass. The rest of each movie must contain both. Fresh six-second WebGL and Canvas recordings each delivered 108 frames, with windshield ink in eight sampled label frames and 3D returns in eight sampled wireframe frames. The capture command is in the cockpit projector entry below. The public Pages build for the launch is [run 47528376470](https://github.com/infinite8looper/rook-meridian/actions/runs/47528376470). Its tests passed and it began recapturing the gallery. Verify the deployed revision when the run finishes.
+
+Development checkpoint `95a24b2` includes the power plants, crew and mesh work and the original prices for 144 regular forward guns and 78 sold turrets. The 811 forward-gun and 424 turret market entries all use the base price. The Toledo counter regression checks a declined 69-credit purchase, a successful 70-credit purchase and the actual proceeds from selling the spare. The full combined suite is running for this checkpoint. Regular gun damage and combat pacing still need flight comparisons.
+
 ## December 5 · Slate crew motion
 
 The port escort initiates a glance across the trolley. The other guard answers and nods. The medic watches the valve, reads the dial and looks up as the guard turns back. Torso rotation leads into the turn. The pelvis travels toward the supporting foot and each two-link leg stays attached to its planted boot. Tests sample the actual rendered head axes, ankle endpoints and contact between hand and moving valve. They also replay a saved scene time. Surface detail on the belt, ship and bay and a physical handset review are still open.
