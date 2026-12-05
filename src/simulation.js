@@ -857,7 +857,8 @@ function secondary(){if(mode!=='flight'||warp||transit||flight.cruise||flight.ch
   disrupt:spec.kind==='disruptor',...flown
  });sound('missile',{kind:spec.kind,pan:slot%2?.36:-.36})
 }
-function useSupply(k){if(k==='bot'||k==='bat'){let hull=k==='bot',stat=hull?'hull':'shield',stock=hull?'bots':'bats',max=hull?maxHull():maxShield();if(!p[stock]||p[stat]>=max-.1){notify(p[stock]?'Already at full capacity':'No reserves remaining');return}p[stock]--;p[stat]=Math.min(max,p[stat]+(hull?0:p.shieldCharge||0)+max*.65);if(!hull){p.shieldRecovery=0;delete p.shieldCharge}sound('shield');notify(hull?'Nanobots repairing hull':'Shield battery deployed');save();return}
+function useSupply(k){
+ if(k==='bot'||k==='bat'){deployRepairSupply(k==='bot');return}
  if(k!=='cm'&&k!=='mine')return;
  const type=k==='cm'?'countermeasure':'mine',field=ordnanceFields[type],spec=hardwareSpec(type);
  if(!p[field]){notify(k==='cm'?'Countermeasures empty':'Mine bay empty');return}

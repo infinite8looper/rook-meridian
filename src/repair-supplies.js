@@ -2,6 +2,24 @@
 // One retail canister of either kind costs 200 credits.
 const repairSupplyPrice={bots:200,bats:200};
 const repairSupplyName={bots:'nanobot canisters',bats:'shield batteries'};
+function repairDischarge(hull){
+ const stat=hull?'hull':'shield',stock=hull?'bots':'bats',maximum=hull?maxHull():maxShield();
+ const charge=hull?0:(p.shieldCharge||0),current=Math.min(maximum,p[stat]+charge);
+ // A refit retains its donor hull's conversion. Extra armour takes extra kits.
+ const donor=U.ships[ship().model],scale=donor?.retailHull?donor.hull/donor.retailHull:.15;
+ const perCanister=hull?600*scale:45;
+ const needed=p[stat]>=maximum-1e-6?0:Math.max(1,Math.ceil((maximum-current-1e-6)/perCanister));
+ const count=Math.min(p[stock]||0,needed),restored=current+count*perCanister;
+ return {count,needed,stat,stock,restored:restored>=maximum-1e-6?maximum:restored};
+}
+function deployRepairSupply(hull){
+ const {count,needed,stat,stock,restored}=repairDischarge(hull);
+ if(!count){notify(needed?'No reserves remaining':'Already at full capacity');return}
+ p[stock]-=count;p[stat]=restored;
+ if(!hull){p.shieldRecovery=0;delete p.shieldCharge}
+ const label=hull?(count===1?'nanobot canister':'nanobot canisters'):(count===1?'shield battery':'shield batteries');
+ sound('shield');notify(count+' '+label+' deployed');save();
+}
 function repairStoresFit(hull){return ['bots','bats'].every(k=>(p[k]||0)<=hull.repairCapacity)}
 function repairSupplyOffer(k){const count=Math.min(3,Math.max(0,ship().repairCapacity-(p[k]||0)));return {count,price:count*repairSupplyPrice[k]}}
 function repairSupplyRow(k){const offer=repairSupplyOffer(k);return [offer.count+' '+repairSupplyName[k]+' ('+(p[k]||0)+' / '+ship().repairCapacity+' aboard)',offer.price]}

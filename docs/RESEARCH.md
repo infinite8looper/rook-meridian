@@ -314,7 +314,9 @@ The three retail flares divert a missile 70, 80 or 90% of the time within 1,000 
 
 Nanobot and battery limits are equal on every retail hull, and all 31 hulls in the game match, from 10 on the starter to 71. Both canisters cost 200 credits in retail. The game charged 60 and 48 and now charges 200. Neither takes hold space.
 
-Two differences remain open. The retail records give 600 points for a nanobot and 300 for a battery, and the dealer shows that figure as the canister statistic. I take it as the amount restored and did not find the code that applies it. The game restores 65% of the maximum per canister. Shields here are 0.15 of retail, so a battery would give 45 points. Hulls are not on one scale (1,100 becomes 100 and 12,600 becomes 416), so the nanobot needs a decision first. Retail also lists each canister on its own for a destroyed ship, by a toughness level. I could not confirm from the data whose level it is or how the two rolls combine.
+A battery supplies 300 original field points, or 45 on the flight gauge. A nanobot supplies 600 original hull points. The game converts that quantity using each of the 31 base hull records. For example, one canister repairs 600/1,100 of a stock Starflier and 600/12,600 of a stock Titan. Armour upgrades increase the number of kits needed to fill the larger hull. Refits inherit their donor's conversion. Bespoke hulls use 90 game points per canister. Pressing a repair key uses enough units to cover the damage, limited by stock, and a battery brings a collapsed field back immediately. The contemporary flight guide describes both behaviours. [Original hulls](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/shiparch.ini) · [Theo’s Datapad, damage and repairs](https://www.geocities.ws/gunbeard/damage.html)
+
+Retail also lists each canister separately in the drop table for a destroyed ship. The game data do not establish whose toughness determines the roll.
 
 | Toughness | Nanobot chance % | Nanobots | Battery chance % | Batteries |
 |-|-|-|-|-|

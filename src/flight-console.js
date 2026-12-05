@@ -139,6 +139,13 @@ function updateFlightConsole(){
    control.disabled=!state.available;control.setAttribute('aria-pressed',String(state.selected));
   }else if(Object.hasOwn(selected,key))control.setAttribute('aria-pressed',String(!!selected[key]));
   if(Object.hasOwn(stocks,key)){control.dataset.stock=String(stocks[key]);control.disabled=!stocks[key]}
+  if(key==='KeyF'||key==='KeyG'){
+   const hull=key==='KeyG',{count,needed}=repairDischarge(hull);
+   control.dataset.discharge=String(count);
+   control.disabled=count===0;
+   control.title=count?'Deploy '+count+' of '+stocks[key]+' aboard':needed?'No reserves remaining':(hull?'Hull':'Shield')+' at full capacity';
+   control.setAttribute('aria-label',control.textContent+'. '+control.title);
+  }
  }
 }
 ui.addEventListener('input',e=>{if(e.target.matches('[data-helm-throttle]'))setCockpitThrottle(e.target.valueAsNumber)});

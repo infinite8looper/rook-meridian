@@ -215,6 +215,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .deck-center .console-grid{flex:1;min-height:0;max-height:none}
 .console-grid>button,.console-mount button{min-height:36px}
 .console-grid button[data-stock]::after{content:' ×' attr(data-stock);color:#e9c887}
+.console-grid button[data-discharge]::after{content:' ' attr(data-discharge) ' of ' attr(data-stock);white-space:nowrap}
 .console-grid [data-action^="flighthold:"]{touch-action:none;user-select:none;-webkit-user-select:none}
 .console-power,.console-mount{grid-column:1/-1;display:flex;align-items:center;gap:8px;min-height:30px}
 .console-power input{flex:1;min-width:0;accent-color:#a8d5cb}
