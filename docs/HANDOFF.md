@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 5 · Projector damage and emergency stores
+
+The canopy markings and the occluded-contact projector now lose the same curved scan rows on a hit. Reduced-motion mode dims the ink without displacing rows. In a hardware WebGL check, the windshield’s sampled ink dropped from 27,051 to 18,884 on a shield strike. The shell went from 64,900 to 39,622. Both returned to the exact initial readings after the interference cleared. Seven focused projector tests passed.
+
+The emergency repair command now draws enough canisters for the actual deficit. Each battery restores 45 flight-gauge units. Each nanobot repairs 600 original hull points, converted using the donor hull. The cockpit Combat controls show how many canisters the command will use and how many are aboard. Run `node scripts/play-driver.mjs --scenario scripts/play/emergency-repairs.mjs --output /tmp/rook-repairs`, then repeat with `--canvas`. Both runs used a real cockpit click to restart the shield and the G key to repair the hull. Each used two of three units and left the reserve intact on a second press, with zero page errors or timing warnings. The original hull capacities, stock prices and reference guide are in [the research notes](RESEARCH.md#repair-canister-audit).
+
 ## December 5 · Launch capture checks and armory
 
 The Foundry launch recipe now samples the rendered cockpit layers through their aperture mask. It checks that the glass has no projected ink during the grid pass, and that the occluded area adds no wire pixels during the label pass. The rest of each movie must contain both. Fresh six-second WebGL and Canvas recordings each delivered 108 frames, with windshield ink in eight sampled label frames and 3D returns in eight sampled wireframe frames. The capture command is in the cockpit projector entry below. The public Pages build for the launch is [run 47528376470](https://github.com/infinite8looper/rook-meridian/actions/runs/47528376470). Its tests passed and it began recapturing the gallery. Verify the deployed revision when the run finishes.

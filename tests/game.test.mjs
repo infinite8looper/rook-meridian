@@ -6162,6 +6162,21 @@ test('successive projector fields expose alternating pixel rows in scan order',(
  assert.equal(run('rows(.25)'),'10001000');assert.equal(run('rows(.5)'),'11001100');
  assert.equal(run('rows(.75)'),'11101110');assert.equal(run('rows(1)'),'11111111');
 });
+test('a shield hit interrupts the glass ink and shell on the same raster clock',()=>{
+ const run=game();run(`simTime=3;const idle=projectorInterference();takeHit(3,'laser');
+  const hit=projectorInterference();simTime+=.16;const half=projectorInterference();
+  simTime+=.18;const clear=projectorInterference();
+  globalThis.matchMedia=()=>({matches:true});
+  let fades=[],shifts=0;const ctx={save(){},restore(){},fillRect(){fades.push(this.fillStyle)},drawImage(){shifts++}};
+  disturbProjectorInk(ctx,{},800,500,null,1,hit);disturbProjectorInk(ctx,{},800,500,null,1,half);
+  const recorded=[];disturbProjectorInk=(g,img,w,h,optics,factor,fault)=>recorded.push([img===canopyProjection.layer,fault.start]);
+  simTime=3;const k={save(){},restore(){},fillRect(){}};
+  canopyProjection={layer:{width:800},ink:k,mask:null};pen.save=pen.restore=pen.drawImage=()=>{};
+  exposeWindshield(800,500,{aft:false},1);`);
+ assert.equal(run('idle'),null);assert.equal(run('hit.hit'),1);assert.ok(Math.abs(run('half.hit')-.5)<1e-8);assert.equal(run('clear'),null);
+ assert.equal(run('shifts'),0);assert.equal(run('fades.length'),2);assert.ok(run("fades[0].startsWith('rgba(0,0,0,0.3')"));
+ assert.ok(run('recorded.length===1&&recorded[0][0]&&recorded[0][1]===hit.start'));
+});
 test('the projector derives its wire sections from each hull’s own vertices',()=>{
  const run=game();run(`const hull=Models.ship(0),sections=hullWireSections(hull);
  const points=new Set();

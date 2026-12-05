@@ -446,6 +446,46 @@ function shellPoint(az,el){
  const level=projectorRadius*Math.cos(el);
  return [level*Math.sin(az),projectorRadius*Math.sin(el),level*Math.cos(az)];
 }
+const projectorRows=[];
+function projectorRasterRow(address){
+ const index=(address+128)%128,el=(index/127-.5)*Math.PI;
+ return projectorRows[index]??=Array.from({length:73},(_,i)=>shellPoint(i*Math.PI/36,el));
+}
+function strokeProjectorArc(ctx,arc,optics){
+ ctx.beginPath();let drawing=false;
+ for(const point of arc){
+  const q=optics.field(point);if(!q){drawing=false;continue}
+  ctx[drawing?'lineTo':'moveTo'](...q);drawing=true;
+ }
+ ctx.stroke();
+}
+function projectorInterference(){
+ const age=simTime-(flight.projectorHitAt??-Infinity),hit=age>=0?clamp(1-age/.32,0,1):0;
+ const epoch=Math.floor(simTime*16),damage=1-projectorIntegrity();
+ if(!hit&&epoch%89>=damage*15+1)return null;
+ const strength=Math.max(hit,damage,.13);
+ return {hit,strength,start:(epoch*37)%113+7,shift:(epoch%2?1:-1)*(1+3*strength)};
+}
+// Both optical surfaces lose the same scan addresses. Operate on the ink alone
+// so the view through the glass and the illuminated instruments stay steady.
+function disturbProjectorInk(ctx,source,w,h,optics,factor,{hit,strength,start,shift}){
+ ctx.save();ctx.globalCompositeOperation='destination-out';
+ if(!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+  ctx.strokeStyle='rgba(0,0,0,'+(.28+.67*strength)+')';ctx.lineWidth=(1.5+5*strength)/factor;
+  for(let i=0;i<3;i++)strokeProjectorArc(ctx,projectorRasterRow(start+i*3),optics);
+  const lower=projectorRasterRow(start),upper=projectorRasterRow(start+1);
+  ctx.save();ctx.beginPath();
+  for(let i=1;i<lower.length;i++){
+   const q=[lower[i-1],lower[i],upper[i],upper[i-1]].map(optics.field);
+   if(q.some(v=>!v))continue;
+   ctx.moveTo(...q[0]);for(let j=1;j<4;j++)ctx.lineTo(...q[j]);ctx.closePath();
+  }
+  ctx.clip();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.34+.31*strength;
+  ctx.drawImage(source,shift,0,w,h);ctx.restore();
+ }
+ if(hit>0){ctx.fillStyle='rgba(0,0,0,'+(.30*hit)+')';ctx.fillRect(0,0,w,h)}
+ ctx.restore();
+}
 function projectorGraticule(minor=false){
  const arcs=minor?projectorMinorArcs:projectorArcs;
  if(arcs.length)return arcs;
@@ -667,14 +707,6 @@ function drawCockpitProjector(w,h,frame){
  }
  g.drawImage(projectorReturns,0,0,w,h);
  field.save();field.clearRect(0,0,width,height);field.scale(width/w,height/h);
- function strokeArc(ctx,arc){
-  ctx.beginPath();let drawing=false;
-  for(const point of arc){
-   const q=optics.field(point);if(!q){drawing=false;continue}
-   ctx[drawing?'lineTo':'moveTo'](q[0],q[1]);drawing=true;
-  }
-  ctx.stroke();
- }
  // Continuous winding with a broken higher-energy return down its middle.
  const windings=projectorGraticule();
  // Cache the fine winding in the pilot's reference frame. System heading
@@ -700,9 +732,9 @@ function drawCockpitProjector(w,h,frame){
   field.stroke(projectorField.minorPath);field.restore();
  }
  field.lineWidth=1.1/factor;field.strokeStyle='rgba(172,199,187,.23)';
- for(const arc of windings)strokeArc(field,arc);
+ for(const arc of windings)strokeProjectorArc(field,arc,optics);
  field.lineWidth=1.05/factor;field.strokeStyle='rgba(199,214,193,.25)';field.setLineDash([4/factor,18/factor]);
- for(const arc of windings)strokeArc(field,arc);
+ for(const arc of windings)strokeProjectorArc(field,arc,optics);
  field.setLineDash([]);
  // Ceramic emitter taps sit at fixed angular intervals. A dark lip under
  // each lit tap keeps its bearing legible against both daylight and metal.
@@ -719,13 +751,9 @@ function drawCockpitProjector(w,h,frame){
  // exposures immediately behind the active winding are residual phosphor.
  const row=Math.floor(simTime*(64+32*integrity))%128;
  const checking=flight.projectorCheckUntil>simTime;
- function rasterRow(address){
-  const el=((address+128)%128/127-.5)*Math.PI;
-  return Array.from({length:73},(_,i)=>shellPoint(i*Math.PI/36,el));
- }
  for(const [lag,power] of [[0,.40],[1,.17],[3,.065]]){
   field.strokeStyle='rgba(186,212,192,'+(power*(checking?1.55:1))+')';
-  field.lineWidth=(lag===0?1.2:1)/factor;strokeArc(field,rasterRow(row-lag));
+  field.lineWidth=(lag===0?1.2:1)/factor;strokeProjectorArc(field,projectorRasterRow(row-lag),optics);
  }
  field.restore();
  // The emitter has a fine pixel pitch. Cut gaps out of the vector ink
@@ -741,28 +769,8 @@ function drawCockpitProjector(w,h,frame){
   if(ctx===field)ctx.scale(width/w,height/h);
   ctx.globalCompositeOperation='destination-out';ctx.fillStyle=ctx.createPattern(projectorPixelTile,'repeat');ctx.fillRect(0,0,w,h);ctx.restore();
  }
- const hitAge=simTime-(flight.projectorHitAt??-Infinity),hit=hitAge>=0?clamp(1-hitAge/.32,0,1):0;
- // A weak receiver loses consecutive addresses before it loses sync. Drop
- // just those curved rows. A healthy unit occasionally repeats a single row.
- const epoch=Math.floor(simTime*16),phase=epoch%89;
- if(hit>0||phase<(1-integrity)*15+1){
-  const strength=Math.max(hit,1-integrity,.13),start=(epoch*37)%113+7;
-  g.globalCompositeOperation='destination-out';g.strokeStyle='rgba(0,0,0,'+(.28+.67*strength)+')';
-  g.lineWidth=(1.5+5*strength)/factor;
-  for(let i=0;i<3;i++)strokeArc(g,rasterRow(start+i*3));
-  // During recovery one address reads the adjacent column for a few ticks.
-  // Copy a narrow curved strip of the live return with a small lateral slip.
-  const lower=rasterRow(start),upper=rasterRow(start+1);
-  g.save();g.beginPath();
-  for(let i=1;i<lower.length;i++){
-   const q=[lower[i-1],lower[i],upper[i],upper[i-1]].map(optics.field);
-   if(q.some(v=>!v))continue;
-   g.moveTo(...q[0]);for(let j=1;j<4;j++)g.lineTo(...q[j]);g.closePath();
-  }
-  g.clip();g.globalCompositeOperation='source-over';g.globalAlpha=.34+.31*strength;
-  g.drawImage(projectorReturns,(epoch%2?1:-1)*(1+3*strength),0,w,h);g.restore();
- }
- if(hit>0){g.fillStyle='rgba(0,0,0,'+(.30*hit)+')';g.fillRect(0,0,w,h)}
+ const fault=projectorInterference(),hit=fault?.hit||0;
+ if(fault)disturbProjectorInk(g,projectorReturns,w,h,optics,factor,fault);
  g.restore();
  function clip(layer,stencil){
   layer.save();layer.globalCompositeOperation='destination-in';layer.scale(width/w,height/h);
