@@ -550,6 +550,9 @@ function autopilotObstacle(auto,f,goal=auto.pos){
    skirt(e.pos,strikeRadius(e),(from,axis,limit)=>weaponRayContact(from,axis,e,limit),sweep=>strikeContact(e,sweep.mesh));
   }else if(e.surveySite||e.surveyRecorder){
    skirt(e.pos,e.scale*3.5,(from,axis,limit)=>surveyRayContact(e,from,axis,limit),sweep=>surveyHardwareContact(e,sweep.mesh));
+  }else if(e.wick||e.wickPart!==undefined){
+   skirt(e.pos,wickHullRadius(e),(from,axis,limit)=>wickHullContact(e,(m,pos,basis,size)=>orientedMeshContact(m,pos,basis,size,from,axis,limit)),
+    sweep=>wickHullContact(e,sweep.mesh));
   }else if(fracturedDigCollar(e)){
    skirt(e.pos,45,(from,axis,limit)=>digQuarterContact(e,(mesh,pos,basis,scale)=>orientedMeshContact(mesh,pos,basis,scale,from,axis,limit)),
     sweep=>digQuarterContact(e,sweep.mesh));

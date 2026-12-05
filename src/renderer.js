@@ -200,7 +200,7 @@ class SpaceRenderer{
    vec3 w=pos+orient*(point*scale);localN=n;normal=normalize(orient*(n/scale));em=aE;loc=point;fromEye=eye-w;gl_Position=project(w);
   }`,
   (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec2 surfaceUV;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief,surfaceAtlas;uniform float atlasReady;uniform float hasTex,hasRelief,fogDensity;uniform vec4 deckLightUV;uniform vec4 revealPlane;uniform vec3 fogColor,sceneLight;uniform float roomLight;uniform mat3 orient;
-  uniform vec3 eye;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
+  uniform vec3 eye;uniform vec4 workLamps[2];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
   ${cloudLight}
   vec4 sphereSample(sampler2D source,vec2 uv){${planetSampling}}
   vec3 orbitalTile(sampler2D map,vec3 p,vec3 w){
@@ -330,7 +330,7 @@ class SpaceRenderer{
     float lines=.80+.13*sin(radius*520.)+.07*sin(radius*1220.);
     result=col*lines;
    }
-   else {float rock=mode==3||mode==10||mode==14||mode==16||mode==19?1.:0.;float density=mode==23?.066:mode==21?.023:mode==20?.005:mode==18?3.15:mode==19?.17:mode==16?.024:mode==10?.74:(mode==9||mode==17)?.043:mode==8?.0009:mode==6?.009:mode==7?.73:mix(.92,1.65,rock);vec3 mat=detail(loc*density,normalize(localN));
+   else {float rock=mode==3||mode==10||mode==14||mode==16||mode==19?1.:0.;float density=mode==23?.066:mode==21?.023:mode==20?.005:mode==18?3.15:mode==19?.17:mode==16?.024:mode==10?.74:(mode==9||mode==17)?.043:mode==8?.0009:mode==6?.009:mode==7?.73:mix(.92,1.65,rock);density*=materialScale;vec3 mat=detail(loc*density,normalize(localN));
     if(mode==16){
      vec3 vein=detail(loc*.093+vec3(.35,.43,.27),normalize(localN));
      mat=mix(mat,vein,.37);
@@ -423,6 +423,13 @@ class SpaceRenderer{
      linear*=mix(1.,.075,chamber);
      float lamp=max(0.,dot(n2,normalize(toCell)))/(1.+dot(toCell,toCell)*.00018);
      linear+=albedo*vec3(.38,.65,.9)*lamp*.68;
+    }
+    if(workLamps[0].w>.5){
+     for(int i=0;i<2;i++){
+      vec3 delta=workLamps[i].xyz+fromEye,ray=normalize(delta);
+      float diffuse=max(dot(n2,ray),0.),glint=pow(max(dot(n2,normalize(ray+view)),0.),mix(90.,12.,rough));
+      linear+=vec3(1.,.79,.52)*(albedo*diffuse+(.045+.14*(1.-rough))*glint*diffuse)*3.2/(1.+.030*dot(delta,delta));
+     }
     }
     vec3 mapped=clamp((linear*(2.51*linear+.03))/(linear*(2.43*linear+.59)+.14),0.,1.);result=pow(mapped,vec3(1./2.2));
 
@@ -690,7 +697,12 @@ class SpaceRenderer{
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,other||this.white);gl.uniform1i(this.loc(this.sky,'throughSky'),1);
   gl.uniform1f(this.loc(this.sky,'portalRadius'),other?portal.radius:0);gl.uniform1f(this.loc(this.sky,'portalZ'),portal?.z||0);
   gl.uniform3fv(this.loc(this.sky,'spaceDust'),this.spaceDust?rgb(this.spaceDust):[0,0,0]);
-  gl.activeTexture(gl.TEXTURE0);gl.bindBuffer(gl.ARRAY_BUFFER,this.quad);this.attr(this.sky,'uv',2,0,0);gl.bindTexture(gl.TEXTURE_2D,tex||this.white);gl.uniform1f(this.loc(this.sky,'hasTex'),tex?1:0);gl.uniform3fv(this.loc(this.sky,'tint'),rgb(tint));if(!clearPlate)gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);this.use(this.geo);gl.uniform1i(this.loc(this.geo,'interstellarMap'),4);gl.uniform1f(this.loc(this.geo,'interstellarMix'),filamentMix);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex||this.white);if(this.roomPlate){const plateTexture=this.tex(this.roomPlate);gl.bindTexture(gl.TEXTURE_2D,plateTexture||this.white)}gl.uniform1f(this.loc(this.geo,'roomLight'),this.roomLight||0);gl.uniform1i(this.loc(this.geo,'envTex'),1);gl.activeTexture(gl.TEXTURE0)
+  gl.activeTexture(gl.TEXTURE0);gl.bindBuffer(gl.ARRAY_BUFFER,this.quad);this.attr(this.sky,'uv',2,0,0);gl.bindTexture(gl.TEXTURE_2D,tex||this.white);gl.uniform1f(this.loc(this.sky,'hasTex'),tex?1:0);gl.uniform3fv(this.loc(this.sky,'tint'),rgb(tint));if(!clearPlate)gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);this.use(this.geo);gl.uniform1i(this.loc(this.geo,'interstellarMap'),4);gl.uniform1f(this.loc(this.geo,'interstellarMix'),filamentMix);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex||this.white);if(this.roomPlate){const plateTexture=this.tex(this.roomPlate);gl.bindTexture(gl.TEXTURE_2D,plateTexture||this.white)}gl.uniform1f(this.loc(this.geo,'roomLight'),this.roomLight||0);
+  if(camera.workLamps||this.hadWorkLamps){
+   const lamps=camera.workLamps?.flatMap(point=>[...V.sub(point,camera.eye),1])||[0,0,0,0,0,0,0,0];
+   gl.uniform4fv(this.loc(this.geo,'workLamps[0]'),lamps);this.hadWorkLamps=!!camera.workLamps;
+  }
+  gl.uniform1i(this.loc(this.geo,'envTex'),1);gl.activeTexture(gl.TEXTURE0)
  }
  project(p){const d=V.sub(p,this.cam.eye),[r,u,f]=this.cam.basis,z=V.dot(d,f);return {x:.5+.5*V.dot(d,r)/(this.lens[0]*Math.max(z,.01)),y:.5-.5*V.dot(d,u)/(this.lens[1]*Math.max(z,.01)),z}}
  clipFace(vertices,depths,cut){
@@ -745,6 +757,8 @@ class SpaceRenderer{
   if(neck||this.flexedNeck){
    gl.uniform4fv(this.loc(p,'collarRotation'),neck||[0,0,0,0]);this.flexedNeck=!!neck;
   }
+  const materialScale=obj.m.materialScale||1;
+  if(this.materialScale!==materialScale){gl.uniform1f(this.loc(p,'materialScale'),materialScale);this.materialScale=materialScale}
   if(geology){
    gl.uniform4f(this.loc(p,'fault'),...geology.plane,geology.depth);
    gl.uniform4f(this.loc(p,'grain'),...geology.axes,geology.phase);
@@ -831,9 +845,8 @@ class SpaceRenderer{
   gl.disable(gl.DEPTH_TEST);gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
   gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.BLEND);gl.depthMask(true);gl.enable(gl.DEPTH_TEST);return true;
  }
- beginJumpForeground(){
-  // Flush the local system before compositing jump space. Render the pilot's
-  // hull, fittings and exhaust over it using the same depth-tested camera.
+ beginForeground(){
+  // Keep the camera and the background already painted on its canvas.
   this.particles=[];this.rays=[];this.jets=[];this.fields=[];this.cards=[];
   if(this.gl)this.use(this.geo);else this.faces=[];
  }

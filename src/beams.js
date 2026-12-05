@@ -99,6 +99,7 @@ function entityRayHit(from,axis,e,margin=0){
   return orientedMeshContact(asteroidMesh(e),e.pos,asteroidBasis(e),e.scale,from,axis)?.distance??null;
  }
  if(fracturedDigCollar(e))return digQuarterContact(e,(mesh,pos,basis,scale)=>orientedMeshContact(mesh,pos,basis,scale,from,axis))?.distance??null;
+ if(e.wickPart!==undefined)return wickHullContact(e,(m,pos,basis,size)=>orientedMeshContact(m,pos,basis,size,from,axis))?.distance??null;
  if(e.kind==='kesselFrame')return kesselFrameContact(e,from,axis)?.distance??null;
  if(e.special==='arch')return archSurfaceHit(from,axis,e);
  if(e.archCruiser){

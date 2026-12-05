@@ -90,7 +90,7 @@ class DeckRaster {
   this.frame=this.ctx.createImageData(width,height);
   this.depth=new Float32Array(width*height);
   this.materials=new WeakMap();this.necks=new WeakMap();this.blocks=new WeakMap();
-  this.vertices=Array.from({length:3},()=>new Float64Array(8));
+  this.vertices=Array.from({length:3},()=>new Float64Array(9));
  }
  texture(image){
   if(!image)return null;
@@ -107,7 +107,7 @@ class DeckRaster {
   this.materials.set(image,levels);return levels;
  }
  draw(renderer){
-  this.depth.fill(0);this.frame.data.fill(0);
+  this.depth.fill(0);this.frame.data.fill(0);this.workLights=!!renderer.cam.workLamps;
   this.sx=this.width/(2*renderer.lens[0]);this.sy=this.height/(2*renderer.lens[1]);
   // Draw nearby opaque surfaces first. The existing depth test can skip
   // hidden wall and deck pixels before their lighting and texture lookups.
@@ -129,6 +129,7 @@ class DeckRaster {
   const key=basis.map((axis,i)=>V.dot(axis,[-.49,.73,-.47])/scale[i]);
   const fill=basis.map((axis,i)=>V.dot(axis,[.75,.24,.61])/scale[i]);
   const sky=basis.map((axis,i)=>axis[1]/scale[i]);
+  const lamps=camera.workLamps?.map(point=>basis.map(axis=>V.dot(V.sub(point,obj.pos),axis)));
   const invScale=scale.map(v=>1/v),frustum=this.vertices,near=.15;
   const material=uv?this.texture(Art.image(surfaceAtlas||obj.texture)):null;
   const cloth=mode===11,metal=mode===0||mode===5||mode===7||mode===9;
@@ -153,7 +154,7 @@ class DeckRaster {
    const grain=!mapped&&e[i/3]<=0&&(metal||cloth&&e[i/3]<0)?detail:null;
    // Project in local coordinates so the plate and twill grain follow moving parts.
    const vertical=Math.abs(n[i+1])>.55,side=!vertical&&Math.abs(n[i])>.55;
-   const repeat=cloth?2.4:mode===5?.13:mode===9?.043:.92;
+   const repeat=(cloth?2.4:mode===5?.13:mode===9?.043:.92)*(mesh.materialScale||1);
    let behind=0;
    for(let v=0;v<3;v++){
     const j=i+v*3,x=p[j],y=p[j+1],z=p[j+2],q=frustum[v],k=j/3;
@@ -169,6 +170,14 @@ class DeckRaster {
     const bounce=Math.max(0,(nx*fill[0]+ny*fill[1]+nz*fill[2])*norm);
     const ambient=.47+.08*(nx*sky[0]+ny*sky[1]+nz*sky[2])*norm;
     q[5]=ambient+diffuse*(actor?.58:.65)+bounce*.24+Math.max(0,e[k]||0);
+    if(lamps){
+     q[5]*=.76;q[8]=0;
+     for(const lamp of lamps){
+      const lx=lamp[0]-x*scale[0],ly=lamp[1]-y*scale[1],lz=lamp[2]-z*scale[2],d2=lx*lx+ly*ly+lz*lz;
+      const cosine=(lx*nx*invScale[0]+ly*ny*invScale[1]+lz*nz*invScale[2])*norm/Math.sqrt(d2||1);
+      q[8]+=Math.max(0,cosine)*1.5/(1+.030*d2);
+     }
+    }
     if(floor){q[6]=(x-floor.x0)*floor.density;q[7]=(z-floor.z0)*floor.density}
    }
    if(behind===3)continue;
@@ -206,6 +215,8 @@ class DeckRaster {
   const dy=(v0,v1,v2)=>(dxB*(v2-v0)-dxC*(v1-v0))*inv;
   const dzX=dx(za,zb,zc),dzY=dy(za,zb,zc),la=a[5]*za,lb=b[5]*zb,lc=c[5]*zc;
   const dlX=dx(la,lb,lc),dlY=dy(la,lb,lc);
+  const work=this.workLights,wa=work?a[8]*za:0,wb=work?b[8]*zb:0,wc=work?c[8]*zc:0;
+  const dwX=work?dx(wa,wb,wc):0,dwY=work?dy(wa,wb,wc):0;
   const ua=a[3]*za,va=a[4]*za;
   let duX=0,duY=0,dvX=0,dvY=0,map=null;
   if(levels){
@@ -258,6 +269,10 @@ class DeckRaster {
      pixels[at]=map.pixels[source]*light+.38*shine;pixels[at+1]=map.pixels[source+1]*light+.23*shine;pixels[at+2]=map.pixels[source+2]*light+.09*shine;
     }else{
      pixels[at]=red*light;pixels[at+1]=green*light;pixels[at+2]=blue*light;
+    }
+    if(work){
+     const local=(wa+row*dwY+(x+.5-ax)*dwX)*invZ/Math.max(.15,light);
+     pixels[at]*=1+local;pixels[at+1]*=1+.79*local;pixels[at+2]*=1+.52*local;
     }
     pixels[at+3]=255;
    }

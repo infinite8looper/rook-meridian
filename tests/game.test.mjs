@@ -9146,6 +9146,40 @@ test('Golden Anchor evacuation restores the live fuse, assigned pursuit and repl
  for(const expr of ['before','intact','fleet','visible','restored','safe','reserves','same','released','reset','helm'])assert.ok(run(expr),expr);
 });
 
+test('Wick backs onto its surveyed apron and keeps its hoist solid on the drifting gallery',()=>{
+ const run=game();const state=run(`(()=>{
+   const port={name:'Wick Sound Survey Station',kind:'station',wick:true,pos:[60,-40,85],r:74,scale:29,yaw:.43,pitch:.08,roll:-.12};
+   const pose=wickDeckPose(port),frame=berthFrame(port),rotation=V.basis(port.yaw,port.pitch,port.roll);
+   const craft={pos:V.add(frame.exit,V.mul(frame.basis[0],12)),vel:[0,0,0],direction:V.basis()};
+   const route=dockingRoute(port,craft);
+   const landing=dockingRoutePose(route,route.duration),facing=dockingAttitude(route,route.duration,1,.2,0);
+   let hits=0,previous=dockingRoutePose(route,0).pos;
+   for(let n=1;n<=48;n++){
+     const t=route.duration*n/48,where=dockingRoutePose(route,t).pos,basis=dockingAttitude(route,t,1,.2,0).basis;
+     if(dist(previous,where)>.01){
+       const h=sweepHullMesh(shipMesh(ship().model),previous,where,basis,pilotHullScale,Landmarks.wickSurvey(),port.pos,rotation,48);
+       if(h)hits++;
+     }
+     previous=where;
+   }
+   const piece={wickPart:1,pos:[-54,120,-43],yaw:-1.2,pitch:.28,roll:.55,scale:48,kind:'wreck'};
+   function beam(e){
+     const b=V.basis(e.yaw,e.pitch,e.roll),from=mountToWorld([1.09-20/48,-.0325+7/48,.92+17/48],e.pos,b,48);
+     return weaponRayContact(from,V.mul(b[1],-1),e,10)?.distance;
+   }
+   const atPort=beam(port),onPiece=beam(piece);
+   const lamps=[],r={mesh(){},glow(...args){lamps.push(args)}};
+   p.mission={wickPrint:true};drawWickSurvey(port,r,rotation,0);const on=lamps.length;
+   drawWickSurvey(piece,r,rotation,0);drawWickSurvey(port,r,rotation,Math.PI/5);
+   return {hits,atPort,onPiece,on,total:lamps.length,aim:V.dot(facing.basis[2],pose.basis[2]),
+     fix:dist(navigationPoint(port),frame.exit),land:dist(landing.pos,pose.pos),near:inInteractionRange(port,craft.pos),off:inInteractionRange(port,port.pos)};
+ })()`);
+ assert.equal(state.hits,0,JSON.stringify(state));assert.ok(state.near&&!state.off);
+ assert.ok(state.fix<1e-6&&state.land<1e-6&&state.aim>.99999,JSON.stringify(state));
+ assert.ok(state.atPort>1&&state.atPort<1.3&&Math.abs(state.atPort-state.onPiece)<1e-6,JSON.stringify(state));
+ assert.equal(state.on,2);assert.equal(state.total,2);
+});
+
 test('Wick Sound returns the field print and perimeter contacts to the launch deck after reload',()=>{
  const run=game(true);
  run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
