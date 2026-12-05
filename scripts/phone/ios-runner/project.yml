@@ -1,0 +1,26 @@
+# Source for PhoneRunner.xcodeproj (regenerate with `xcodegen generate` in this folder).
+# One UI-test bundle and no app: the test drives com.apple.mobilesafari.
+name: PhoneRunner
+options:
+  bundleIdPrefix: local.rookmeridian
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  PhoneRunner:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [PhoneRunner]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: local.rookmeridian.PhoneRunner
+        CODE_SIGNING_ALLOWED: NO
+        CLANG_ENABLE_OBJC_ARC: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+schemes:
+  PhoneRunner:
+    build:
+      targets:
+        PhoneRunner: [test]
+    test:
+      targets: [PhoneRunner]
