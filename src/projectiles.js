@@ -59,4 +59,4 @@ function applyProjectileImpact(b,hit){b.age=b.ttl;b.pos=hit.point.slice();if(b.m
  }
  burst(hit.point,b.col||'#9edcff',3,10);
 }
-function updateProjectile(b,dt,pilotFrom=null){if(b.age>=b.ttl)return;const travel=Math.min(dt,b.ttl-b.age),old=b.pos.slice();guideMissile(b,travel);b.age+=travel;b.pos=b.endpoint&&b.age>=b.ttl?b.endpoint.slice():V.add(old,V.mul(b.vel,travel));const hit=projectileImpact(b,old,b.pos,pilotFrom,dt>0?travel/dt:1);if(hit)applyProjectileImpact(b,hit);if(b.ashbyDisruptor&&b.age>=b.ttl)resolveWardMissile(hit)}
+function updateProjectile(b,dt,pilotFrom=null){if(b.age>=b.ttl)return;const travel=Math.min(dt,b.ttl-b.age),old=b.pos.slice();const mean=burnMissileMotor(b,travel);guideMissile(b,travel);b.age+=travel;b.pos=b.endpoint&&b.age>=b.ttl?b.endpoint.slice():V.add(old,V.mul(b.vel,travel*mean));const hit=projectileImpact(b,old,b.pos,pilotFrom,dt>0?travel/dt:1);if(hit)applyProjectileImpact(b,hit);if(b.ashbyDisruptor&&b.age>=b.ttl)resolveWardMissile(hit)}

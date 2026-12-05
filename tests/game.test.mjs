@@ -177,7 +177,7 @@ test('retail launcher sales and ammunition follow separate rank, port and standi
 test('an EMP rocket hits the shield from its rack, then leaves exposed armor largely intact',()=>{
  const run=game();run(`world=[];flight.pos=[0,0,0];flight.direction=V.basis();p.secondary=U.secondaries.findIndex(s=>s.registry==='Eraser');
  const targetShip=makeEnemy([0,0,150]);focusId=targetShip.id;targetShip.health=targetShip.maxHealth=500;targetShip.shield=100;targetShip.shieldType='graviton';
- const shoot=()=>{flight.missileCD=0;secondary();const shot=bolts.at(-1);for(let i=0;i<120&&shot.age<shot.ttl;i++)updateProjectile(shot,1/60);return shot};
+ const shoot=()=>{flight.missileCD=0;secondary();const shot=bolts.at(-1);for(let i=0;i<300&&shot.age<shot.ttl;i++)updateProjectile(shot,1/60);return shot};
  const shot=shoot(),shieldAfter=targetShip.shield,hullAfter=targetShip.health;targetShip.shield=0;shoot();`);
  assert.equal(run('shot.missileKind'),'emp');assert.equal(run('flight.missileCD'),1);
  assert.ok(run('hullAfter===500&&Math.abs(shieldAfter-(100-shot.shieldDamage))<.001'));
@@ -709,6 +709,61 @@ test('missile readiness rejects rear, distant and occluded targets without spend
 test('missiles launch along the hull immediately when ready, using the selected tracking strength',()=>{const run=game();run(`world=[];flight.pos=[0,0,0];flight.direction=V.basis();let e=makeEnemy([100,0,300]);focusId=e.id;p.secondary=8;secondary()`);assert.equal(run('bolts.length'),1);assert.equal(run('bolts[0].track'),run('U.secondaries[8].tracking'));assert.equal(run('bolts[0].vel[0]'),0);assert.equal(run('bolts[0].weaponKind'),'explosive');assert.ok(run('bolts[0].vel[2]')>0);});
 test('missile angular tracking is consistent across update rates and distinguishes seeker classes',()=>{for(const hz of [30,60,144]){const run=game();run(`world=[];let e=makeEnemy([1000,0,1000]);let b={who:'player',lock:e.id,pos:[0,0,0],vel:[0,0,250],speed:250,track:.28};for(let i=0;i<${hz};i++)guideMissile(b,1/${hz});`);assert.ok(Math.abs(run('Math.acos(V.dot(V.unit(b.vel),[0,0,1]))')-.28)<1e-8);}const run=game();run(`world=[];let e=makeEnemy([1000,0,1000]),shots=U.secondaries.filter(s=>['missile','homing','torpedo'].includes(s.kind)).map(s=>{let b={who:'player',lock:e.id,pos:[0,0,0],vel:[0,0,250],speed:250,track:s.tracking};guideMissile(b,.2);return {kind:s.kind,angle:Math.acos(V.dot(V.unit(b.vel),[0,0,1]))}})`);assert.ok(run(`shots.find(s=>s.kind==='homing').angle>shots.find(s=>s.kind==='missile').angle&&shots.find(s=>s.kind==='missile').angle>shots.find(s=>s.kind==='torpedo').angle`));});
 test('guidance stops after target loss or seeker escape and never switches to the player',()=>{const run=game();run(`world=[];let e=makeEnemy([0,0,100]),b={who:'enemy',victim:e.id,pos:[0,0,0],vel:[0,0,100],speed:100,track:1};e.dead=true;guideMissile(b,.1)`);assert.equal(run('b.track'),0);run(`e.dead=false;e.pos=[0,0,-100];b.track=1;guideMissile(b,.1)`);assert.equal(run('b.track'),0);assert.equal(run('b.vel.join()'),'0,0,100');});
+test('seventeen surveyed launchers keep their seeker, motor, fuse, cycle and price records',()=>{
+ const run=game();
+ // registry, lock range m, seeker half-angle °, turn rad/s, cycle s, muzzle m/s, motor m/s², burn s,
+ // flight s, fuse m, blast m, launcher cr, round cr, top speed m/s
+ const table=[
+  ['Javelin',1000,35,2.90333,2,30.299999,22.038601,2.75,13.75,4,16,500,25,91],
+  ['Slingshot',1000,35,2.90333,2,30.299999,22.038601,2.75,13.75,4,16,1830,91.5,91],
+  ['Catapult',1000,35,2.90333,2,30.299999,22.038601,2.75,13.75,4,16,7460,373,91],
+  ['Lancer',1000,35,2.90333,2,30.299999,22.038601,2.75,13.75,4,16,24790,1239.5,91],
+  ['Cannonball',1000,35,2.90333,2,30.299999,22.038601,2.75,13.75,4,16,120480,6024,91],
+  ['Stalker',1000,35,4.355,1,33.299999,26.6667,2.5,12.5,4,16,650,32.5,100],
+  ['Windstalker',1000,35,4.355,1,33.299999,26.6667,2.5,12.5,4,16,2380,119,100],
+  ['Moonstalker',1000,35,4.355,1,33.299999,26.6667,2.5,12.5,4,16,9700,485,100],
+  ['Sunstalker',1000,35,4.355,1,33.299999,26.6667,2.5,12.5,4,16,32230,1611.5,100],
+  ['Firestalker',1000,35,4.355,1,33.299999,26.6667,2.5,12.5,4,16,156620,7831,100],
+  ['Eraser',1000,35,2.90333,1,30.299999,22.038601,2.75,13.75,4,16,500,25,91],
+  ['Sweeper',1000,35,2.90333,1,30.299999,22.038601,2.75,13.75,4,16,3710,185.5,91],
+  ['Neutralizer',1000,35,2.90333,1,30.299999,22.038601,2.75,13.75,4,16,24790,1239.5,91],
+  ['Wasp',2500,90,8.71,1,233.399994,523.085083,.8925,4.4625,12.5,50,1830,91.5,700],
+  ['Hornet',3000,120,8.71,1,266.700012,568.888916,.9375,4.6875,12.5,50,54810,2740.5,800],
+  ['Starkiller',1500,35,.58067,2,16.700001,4.4444,7.5,37.5,6.25,25,7460,373,50],
+  ['Sunslayer',2700,35,.58067,2,20,3.5556,11.25,56.25,6.25,25,144580,7229,60]
+ ];
+ assert.equal(run('U.secondaries.filter(s=>s.muzzle!==undefined).length'),table.length);
+ assert.equal(run('roundLimit'),50);
+ for(const [registry,range,cone,turn,cycle,muzzle,motor,burn,life,fuse,blast,price,round,top] of table){
+  const reach=muzzle*life+motor*burn*(life-burn/2);assert.ok(reach>=range,registry+' can fly its lock range');
+  const row=JSON.parse(run(`(()=>{const s=U.secondaries.find(s=>s.registry==='${registry}'),i=U.secondaries.indexOf(s);
+   return JSON.stringify([secondaryLockRange(s),s.seekerFov,s.tracking,secondaryRefire(s),s.muzzle,s.motorAccel,s.motorBurn,s.lifetime,s.fuse,s.blast,s.price,cartridges.get('launcher/'+i).price,secondarySpeed(s)])})()`));
+  assert.deepEqual(row,[range,cone,turn,cycle,muzzle,motor,burn,life,fuse,blast,price,Math.round(round),top],registry);
+  // Launch from a ship moving at 50 m/s, then fly the round out at three frame rates.
+  for(const hz of [30,60,144]){
+   run(`world=[];bolts=[];flight.pos=[0,0,0];flight.direction=V.basis();flight.vel=[0,0,0];flight.missileCD=0;flight.cruise=false;flight.charge=0;
+    p.secondary=U.secondaries.findIndex(s=>s.registry==='${registry}');p.missiles=2;
+    var mark=makeEnemy([0,0,${range-20}]);focusId=mark.id;secondary();var shot=bolts.at(-1);shot.track=0;shot.pos=[0,5000,0];
+    var launch={speed:shot.speed,ttl:shot.ttl,radius:shot.radius,cone:shot.seekerCos,turn:U.secondaries[p.secondary].tracking,x:shot.vel[0]};
+    for(let i=0;i<${Math.ceil(life*hz)+2};i++)updateProjectile(shot,1/${hz});
+    flight.vel=[0,0,50];flight.missileCD=0;secondary();var moving=bolts.at(-1).speed`);
+   assert.ok(Math.abs(run('launch.speed')-muzzle)<1e-9&&run('launch.x')===0,registry+' leaves the rail at muzzle speed');
+   assert.equal(run('launch.ttl'),life);assert.equal(run('launch.radius'),fuse);assert.equal(run('launch.turn'),turn);
+   assert.ok(Math.abs(run('launch.cone')-Math.cos(cone*Math.PI/180))<1e-12);
+   assert.ok(Math.abs(run('shot.speed')-(muzzle+motor*burn))<1e-6,registry+' burns out at its top speed');
+   assert.ok(Math.abs(run('shot.pos[2]')-reach)<1e-6*reach,registry+' reach at '+hz+' Hz: '+run('shot.pos[2]'));
+   assert.ok(Math.abs(run('moving')-(muzzle+50))<1e-9,registry+' inherits the carrier velocity');
+  }
+ }
+ // The seeker cone also limits a launch along the hull. Disruptors keep the 60° rail limit.
+ run(`world=[];bolts=[];flight.pos=[0,0,0];flight.direction=V.basis();flight.vel=[0,0,0];p.secondary=0;
+  var wide=makeEnemy([Math.sin(40*Math.PI/180)*400,0,Math.cos(40*Math.PI/180)*400]),near=makeEnemy([Math.sin(30*Math.PI/180)*400,0,Math.cos(30*Math.PI/180)*400])`);
+ assert.equal(run('missileReadiness(wide)'),'AIM FORWARD');assert.equal(run('missileReadiness(near)'),'MISSILE READY');
+ run("p.secondary=U.secondaries.findIndex(s=>s.registry==='Wasp')");assert.equal(run('missileReadiness(wide)'),'MISSILE READY');
+ run("p.secondary=U.secondaries.findIndex(s=>s.registry==='Sunslayer');wide.pos=[0,0,2600]");assert.equal(run('missileReadiness(wide)'),'MISSILE READY');
+ // The Silver Spire torpedo is not a surveyed model and keeps its own flight.
+ assert.deepEqual(JSON.parse(run("(()=>{const s=U.secondaries.find(s=>s.registry==='Keystone');return JSON.stringify([s.muzzle===undefined,secondaryLockRange(s),secondaryRefire(s),secondarySpeed(s),s.tracking])})()")),[true,1150,1.4,165,.21]);
+});
 test('projectiles hit the nearest surface regardless of entity insertion order',()=>{for(const reverse of [false,true]){const run=game();run(`world=[];let far=makeEnemy([0,0,160]),near=makeEnemy([0,0,80]);far.r=near.r=8;far.shield=near.shield=0;far.health=near.health=100;if(${reverse})world.reverse();let shot={who:'player',pos:[0,0,0],vel:[0,0,1000],age:0,ttl:1,damage:10};updateProjectile(shot,.2)`);assert.equal(run('near.health'),90);assert.equal(run('far.health'),100);assert.ok(run('shot.pos[2]')<80);}});
 test('solid scenery shields the player and NPC targets from enemy projectiles',()=>{for(const kind of ['station','planet','rock','wreck']){const run=game();run(`world=[];flight.pos=[0,0,200];let wall=add('${kind}','Cover',[0,0,70],{r:20,scale:8.5});let foe=makeEnemy([0,0,150]);foe.shield=0;foe.health=100;let hull=p.hull,shield=p.shield,shot={who:'enemy',victim:foe.id,pos:[0,0,0],vel:[0,0,1000],age:0,ttl:1,damage:50};updateProjectile(shot,.25)`);assert.equal(run('foe.health'),100);assert.equal(run('p.hull===hull&&p.shield===shield'),true);assert.ok(Math.abs(run('shot.pos[2]')-(kind==='station'?70-2.22*8.5-3.1:kind==='rock'?run('orientedMeshContact(asteroidMesh(wall),wall.pos,asteroidBasis(wall),wall.scale,[0,0,0],[0,0,1]).distance'):50))<1e-6);}});
 test('projectile sweeps skip the firing ship but strike intervening traffic',()=>{const run=game();run(`world=[];flight.pos=[0,0,300];let source=makeEnemy([0,0,0]),other=makeEnemy([0,0,80]),victim=makeEnemy([0,0,180]);source.r=other.r=victim.r=8;source.shield=other.shield=victim.shield=0;source.health=other.health=victim.health=100;let shot={who:'enemy',source:source.id,victim:victim.id,pos:[0,0,0],vel:[0,0,1000],age:0,ttl:1,damage:10};updateProjectile(shot,.2)`);assert.equal(run('source.health'),100);assert.equal(run('other.health'),90);assert.equal(run('victim.health'),100);});
@@ -9431,7 +9486,7 @@ test('Castaway scouts and Guild hunters meet in Silt Sound with their own fittin
  assert.ok(run('U.ships[scout.hullIndex].registry==="Sabre"&&U.ships[hunter.hullIndex].registry==="Hammerhead"&&U.secondaries[scout.launcherIndex].registry==="Catapult"'));
  assert.ok(run('scoutMounts.length===6&&hunterMounts.length===7&&U.guns[scoutMounts[0].index].registry==="Wyrm Type 2"&&U.guns[hunterMounts[0].index].registry==="Reaver Mk II"'));
  assert.ok(run('remaining.length===1&&restored.mineStock===19&&restored.missileStock===14&&restored.cmStock===6&&restored.shield===58&&restored.health===scout.health&&savedMine.ownerId===restored.id'));
- assert.ok(run('afterAft===5&&restored.disruptorStock===4&&shot.missileModel&&shot.missileIndex===restored.disruptorIndex&&shot.speed===secondarySpeed(U.secondaries[restored.disruptorIndex])'));
+ assert.ok(run('afterAft===5&&restored.disruptorStock===4&&shot.missileModel&&shot.missileIndex===restored.disruptorIndex&&shot.motor===568.888916&&shot.burn===.9375&&shot.ttl===4.6875&&Math.abs(shot.speed-V.len(V.add(restored.vel||[0,0,0],V.mul(V.unit(V.sub(shot.vel,restored.vel||[0,0,0])),266.700012))))<1e-6&&secondarySpeed(U.secondaries[restored.disruptorIndex])===800'));
  assert.ok(run('bins.includes("6 × Spangle")&&bins.includes("14 ×")&&bins.includes("19 × Gavel")&&bins.includes("5 × Red Needle")'));
 });
 

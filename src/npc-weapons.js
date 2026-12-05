@@ -157,16 +157,17 @@ function fireCombatSalvo(e,aimPoint,victim,dt){
  const missile=disrupt||starting&&!e.structure&&victim?.kind!=='lane'&&range<560&&(e.missileStock??1)>0&&Math.random()<.10;
  if(missile){
   const index=disrupt?e.disruptorIndex:e.launcherIndex,launcher=U.secondaries[index];
-  const fitted=launcher&&(e.siltRole||e.shelfRole||e.walkerPacket||e.claimEscort||e.saffronPatrol),speed=fitted?secondarySpeed(launcher):disrupt?700:190;
+  const fitted=launcher&&(e.siltRole||e.shelfRole||e.walkerPacket||e.claimEscort||e.saffronPatrol),surveyed=launcher?.muzzle!==undefined,speed=fitted&&!surveyed?secondarySpeed(launcher):disrupt?700:190;
   const damage=fitted?launcher.damage:disrupt?2:launcher?.damage??12+tier*1.8;
   let origin=e.pos,heading=axis;
   if(launcher){
    const rack=hullMissileRack(e.model,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,'starboard');
-   if(V.dot(rack.basis[2],axis)<.65)return;
+   if(V.dot(rack.basis[2],axis)<Math.max(.65,surveyed?secondarySeekerCos(launcher):0))return;
    origin=rack.pos;heading=rack.basis[2];if(!disrupt)e.missileStock--;e.rackFeed=1.4;
   }
   if(disrupt)e.disruptorStock=(e.disruptorStock??3)-1;
-  launchBolt(origin,V.mul(heading,speed),{who:'enemy',...(fitted?{missileModel:true,missileIndex:index}:{}),ttl:fitted?Math.max(6.5,secondaryLockRange(launcher)/speed+.25):4,radius:3,disrupt,damage,shieldDamage:launcher?.shieldDamage,missileKind:disrupt?'disruptor':launcher?.kind||'missile',col:'#ef9355',weaponKind:launcher?.kind==='emp'?'emp':'explosive',lanternRaidLeader:e.raidPilot&&e.outlawRole==='wing0',track:disrupt?2.6:launcher?.tracking??.8,speed,victim:victim?.id,source:e.id});
+  const flown=surveyed?missileFlight(launcher,heading,e.vel):{vel:V.mul(heading,speed),speed,ttl:fitted?Math.max(6.5,secondaryLockRange(launcher)/speed+.25):4};
+  launchBolt(origin,flown.vel,{who:'enemy',...(fitted?{missileModel:true,missileIndex:index}:{}),radius:3,...flown,disrupt,damage,shieldDamage:launcher?.shieldDamage,missileKind:disrupt?'disruptor':launcher?.kind||'missile',col:'#ef9355',weaponKind:launcher?.kind==='emp'?'emp':'explosive',lanternRaidLeader:e.raidPilot&&e.outlawRole==='wing0',track:disrupt&&!surveyed?2.6:launcher?.tracking??.8,victim:victim?.id,source:e.id});
   soundAt('missile',e.pos,{kind:disrupt?'disruptor':launcher?.kind||'missile'});
   if(!victim){
    const warning='Incoming missile. Deploy countermeasures.';

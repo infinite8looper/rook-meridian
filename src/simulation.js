@@ -848,12 +848,12 @@ function secondary(){if(mode!=='flight'||warp||transit||flight.cruise||flight.ch
  const launchPosition=missileLaunchPosition(),slot=(flight.rackNext||0)%missileRackCapacity(),reload=secondaryRefire(spec);
  flight.rackShot={slot,time:simTime,secondary:p.secondary,reload};flight.rackNext=(slot+1)%missileRackCapacity();
  p.missiles--;wagerWeaponDischarge();flight.missileCD=reload;
- const speed=secondarySpeed(spec),seekerAngle=spec.kind==='torpedo'?60:['missile','emp'].includes(spec.kind)?85:120;
- launchBolt(launchPosition,V.mul(missileRackFrame().basis[2],speed),{
-  missileModel:true,missileIndex:p.secondary,missileKind:spec.kind,ttl:Math.max(6.5,secondaryLockRange(spec)/speed+.25),
+ const {vel,...flown}=missileFlight(spec,missileRackFrame().basis[2],flight.vel);
+ launchBolt(launchPosition,vel,{
+  missileModel:true,missileIndex:p.secondary,missileKind:spec.kind,
   col:spec.kind==='emp'?'#9aedff':'#ffa664',radius:3.6,damage:spec.damage,shieldDamage:spec.shieldDamage,
-  weaponKind:spec.kind==='emp'?'emp':'explosive',track:spec.tracking,lock:t.id,speed,
-  seekerCos:Math.cos(seekerAngle*Math.PI/180),disrupt:spec.kind==='disruptor'
+  weaponKind:spec.kind==='emp'?'emp':'explosive',track:spec.tracking,lock:t.id,
+  disrupt:spec.kind==='disruptor',...flown
  });sound('missile',{kind:spec.kind,pan:slot%2?.36:-.36})
 }
 function useSupply(k){if(k==='bot'||k==='bat'){let hull=k==='bot',stat=hull?'hull':'shield',stock=hull?'bots':'bats',max=hull?maxHull():maxShield();if(!p[stock]||p[stat]>=max-.1){notify(p[stock]?'Already at full capacity':'No reserves remaining');return}p[stock]--;p[stat]=Math.min(max,p[stat]+(hull?0:p.shieldCharge||0)+max*.65);if(!hull){p.shieldRecovery=0;delete p.shieldCharge}sound('shield');notify(hull?'Nanobots repairing hull':'Shield battery deployed');save();return}
