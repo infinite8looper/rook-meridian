@@ -558,6 +558,22 @@ test('retail launcher sales and ammunition follow separate rank, port and standi
  assert.match(run("marketRestriction('launcher',U.secondaries[emp])"),/standing 0/);
  run(`p.port="Takase's Arch";p.system='Tohoku';equipAction('supply','missiles')`);assert.equal(run('p.missiles'),4);
 });
+test('a display model turns under one finger and zooms under a two-finger pinch',()=>{
+ const run=game();
+ run(`const box={setPointerCapture(){}},press=(type,pointerId,clientX,clientY)=>box['onpointer'+type]({pointerId,clientX,clientY,target:{},preventDefault(){}});
+ bindViewerPointers(box);Object.assign(counter,{heading:0,tilt:0,zoom:1,spin:true});
+ press('down',1,100,200);press('move',1,160,220);var turned={...counter};
+ press('down',2,260,220);press('move',2,320,220);press('move',1,130,220);var spread={...counter};
+ press('move',2,200,220);press('move',1,150,220);var closed={...counter};
+ press('up',2,200,220);press('move',1,170,220);var after={...counter};
+ press('up',1,170,220);press('move',1,400,400);var released={...counter};
+ for(let i=0;i<40;i++){press('down',1,100,200);press('down',2,110,200);press('move',2,900,200);press('cancel',1,0,0);press('cancel',2,0,0)}`);
+ assert.ok(run("!turned.spin&&Math.abs(turned.heading-.66)<1e-9&&Math.abs(turned.tilt-.18)<1e-9"),'one finger turns the model');
+ assert.ok(run("spread.zoom>turned.zoom*1.5&&spread.heading===turned.heading&&spread.tilt===turned.tilt"),'spreading zooms in without turning');
+ assert.ok(run("closed.zoom<spread.zoom*.5&&closed.zoom>=.65"),'closing zooms out to the near limit');
+ assert.ok(run("after.zoom===closed.zoom&&Math.abs(after.heading-(closed.heading+.22))<1e-9"),'the remaining finger resumes turning from where it is');
+ assert.ok(run("released.heading===after.heading&&counter.zoom===1.85"),'a lifted finger stops turning and zoom stays within limits');
+});
 test('an EMP rocket hits the shield from its rack, then leaves exposed armor largely intact',()=>{
  const run=game();run(`world=[];flight.pos=[0,0,0];flight.direction=V.basis();p.secondary=U.secondaries.findIndex(s=>s.registry==='Eraser');
  const targetShip=makeEnemy([0,0,150]);focusId=targetShip.id;targetShip.health=targetShip.maxHealth=500;targetShip.shield=100;targetShip.shieldType='graviton';
@@ -5873,6 +5889,27 @@ test('looking aft in the cockpit turns around the pilot seat and keeps each hull
  assert.ok(run("dist(front.eye,aft.eye)<1e-8&&V.dot(front.basis[2],aft.basis[2])<-.9999&&V.dot(front.basis[1],aft.basis[1])>.9999"));
  assert.ok(run("frames.size===4&&[...frames.values()].every(Boolean)&&dist(exterior.eye,aft.eye)>10"));
 });
+test('an upright handset keeps the whole center glass and switch rail of every flight deck on screen',()=>{
+ const run=game();
+ const spans=run(`(()=>{const out=[];
+  for(const [w,h] of [[390,844],[412,915],[320,568]])for(const [i,hull] of U.ships.entries()){
+   const fit=cockpitFit(hull);p.ship=i;Art.images.set(fit.path,{complete:true,naturalWidth:1672,naturalHeight:941});
+   flight.view='cockpit';flight.rearLook=false;flight.consolePage=null;flight.consoleLean=0;flight.controlBank=0;
+   const f=pilotPlateFrame(w,h),deck=flightDecks[fit.frame];
+   const x=[...deck.center,...deck.rail].map(q=>w/2+f.left+f.width*q[0]/700);
+   out.push({frame:fit.frame,w,low:Math.min(...x),high:Math.max(...x),height:f.height,top:h/2+f.top,h});
+  }
+  return out;})()`);
+ assert.ok(spans.length>12&&new Set(spans.map(s=>s.frame)).size===4);
+ for(const s of spans){
+  assert.ok(s.low>=0&&s.high<=s.w,s.frame+' glass spans '+s.low.toFixed(1)+' to '+s.high.toFixed(1)+' of '+s.w);
+  assert.ok(s.high-s.low>s.w*.8,s.frame+' glass uses the width');
+  assert.ok(s.top<=0&&s.top+s.height>=s.h-1,s.frame+' plate still covers the screen height');
+ }
+ // A wide screen keeps the yard's own proportions and seat offset.
+ const wide=run("(()=>{p.ship=0;const fit=cockpitFit(ship()),f=pilotPlateFrame(1280,800);return [f.width/f.height,f.left+f.width*(.5+fit.seat)]})()");
+ assert.ok(Math.abs(wide[0]-1.6)<1e-9&&Math.abs(wide[1])<1e-9);
+});
 test('both gate faces align to the bore and keep the arrival tunnel continuous',()=>{
  for(const side of [-1,1]){
   const run=game();run(`const gate=world.find(e=>e.kind==='gate'&&e.destination==='California');
@@ -6761,6 +6798,18 @@ test('motion access denial leaves touch steering available',async()=>{
  const run=game();
  await run(`globalThis.DeviceMotionEvent={requestPermission:async()=>'denied'};toggleMotionHelm()`);
  assert.equal(run('motionHelm.mode'),'off');assert.equal(run('tiltActive()'),false);
+});
+
+test('the home screen offers fullscreen only where the browser has it and names touch input on a touch screen',()=>{
+ const run=game();
+ run("showHome()");
+ assert.ok(!run("ui.innerHTML").includes('data-action="full"'),'no fullscreen control without a fullscreen API (iPhone Safari)');
+ assert.ok(run("ui.innerHTML").includes('MOUSE + KEYBOARD'));
+ run("openPage('options')");assert.ok(!run("ui.innerHTML").includes('data-action="full"'));
+ run("document.documentElement.webkitRequestFullscreen=()=>{};globalThis.matchMedia=query=>({matches:query==='(pointer:coarse)'});showHome()");
+ assert.ok(run("ui.innerHTML").includes('data-action="full"'));
+ assert.ok(run("ui.innerHTML").includes('>TOUCH '));assert.ok(!run("ui.innerHTML").includes('MOUSE + KEYBOARD'));
+ run("openPage('options')");assert.ok(run("ui.innerHTML").includes('data-action="full"'));
 });
 
 test('a windshield tap waits for the fitted gun to slew and fires once at the tapped bearing',()=>{

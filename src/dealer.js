@@ -88,6 +88,25 @@ function counterBody(type){counter.type=type;const store=dealerStock(type),own=o
  return prefix+'<div class="retail">'+left+'<article class="product"><div class="prodhead"><div class="eyebrow">'+esc(type==='goods'?'Trade good':o.maker||o.kind||'Equipment')+'</div><h2>'+esc(o.name)+'</h2></div>'+block+'<p>'+esc(infoFor(type,o))+'</p>'+displayMetrics(type,o)+notes+actions+'</article></div>'
 }
 function modelViewerControls(label='MODEL VIEW'){return '<div class="modelbox" id="modelbox" tabindex="0" aria-label="Interactive 3D model. Drag to rotate. Scroll to zoom."><span class="vlabel">'+esc(label)+'</span><div class="viewCmd">'+button('↶','orbit:left','smallBtn','Rotate model left')+button('↷','orbit:right','smallBtn','Rotate model right')+button(counter.spin?'Ⅱ':'▷','orbit:spin','smallBtn','Toggle model rotation')+button('−','orbit:out','smallBtn','Zoom out')+button('+','orbit:in','smallBtn','Zoom in')+'</div></div>';}
+// One finger turns the display model. Two fingers pinch it nearer or farther, and the
+// finger that stays down after a pinch carries on turning without a jump.
+function bindViewerPointers(el){
+ const held=new Map();let spread=0;
+ const gap=()=>{const [a,b]=[...held.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])};
+ el.onpointerdown=e=>{
+  if(e.target.closest?.('button')||held.size>=2)return;
+  held.set(e.pointerId,[e.clientX,e.clientY]);el.setPointerCapture?.(e.pointerId);counter.spin=false;
+  if(held.size===2)spread=gap();
+  e.preventDefault();
+ };
+ el.onpointermove=e=>{
+  const last=held.get(e.pointerId);if(!last)return;
+  if(held.size===1){counter.heading+=(e.clientX-last[0])*.011;counter.tilt=clamp(counter.tilt+(e.clientY-last[1])*.009,-1.37,1.37)}
+  held.set(e.pointerId,[e.clientX,e.clientY]);
+  if(held.size===2){const now=gap();if(spread>6&&now>6)counter.zoom=clamp(counter.zoom*now/spread,.65,1.85);spread=now}
+ };
+ el.onpointerup=el.onpointercancel=e=>{held.delete(e.pointerId)};
+}
 function mountViewer(entry=null){let el=$('#modelbox');if(!el){counter.view=null;return}if(!modelCanvas){modelCanvas=document.createElement('canvas');modelCanvas.id='displaymodel';modelRenderer=new SpaceRenderer(modelCanvas,true);modelRenderer.showroom=true}el.prepend(modelCanvas);
  if(!entry&&el.closest?.('[data-ammo-inspection]')){entry={type:'cartridge',id:ammoDesk.id};bindRoundQuantity()}
  if(!entry&&el.closest?.('[data-hardware-inspection]'))entry={type:hardwareInventory==='ammo'?'cartridge':'hardware',hardwareType:hardwareSection,id:hardwareSection+'/'+inspectedHardware};
@@ -111,7 +130,7 @@ function mountViewer(entry=null){let el=$('#modelbox');if(!el){counter.view=null
   view.orbitCenterY=(Math.min(...heights.map(s=>s.low))+Math.max(...heights.map(s=>s.high)))/2;
  }
  if(modelRenderer.cache.size>6)modelRenderer.clearMeshes();
- let drag=null;el.onpointerdown=e=>{if(e.target.closest('button'))return;drag=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId);counter.spin=false;e.preventDefault()};el.onpointermove=e=>{if(!drag)return;counter.heading+=(e.clientX-drag[0])*.011;counter.tilt=clamp(counter.tilt+(e.clientY-drag[1])*.009,-1.37,1.37);drag=[e.clientX,e.clientY]};el.onpointerup=el.onpointercancel=()=>drag=null;el.onwheel=e=>{e.preventDefault();counter.zoom=clamp(counter.zoom*(e.deltaY<0?1.1:.91),.65,1.85)};el.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code))return;e.preventDefault();e.stopPropagation();counter.spin=false;if(e.code==='ArrowUp'||e.code==='ArrowDown')counter.tilt=clamp(counter.tilt+(e.code==='ArrowUp'?.12:-.12),-1.37,1.37);else counter.heading+=e.code==='ArrowRight'?.18:-.18};
+ bindViewerPointers(el);el.onwheel=e=>{e.preventDefault();counter.zoom=clamp(counter.zoom*(e.deltaY<0?1.1:.91),.65,1.85)};el.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code))return;e.preventDefault();e.stopPropagation();counter.spin=false;if(e.code==='ArrowUp'||e.code==='ArrowDown')counter.tilt=clamp(counter.tilt+(e.code==='ArrowUp'?.12:-.12),-1.37,1.37);else counter.heading+=e.code==='ArrowRight'?.18:-.18};
  let amount=$('#amount');if(amount)amount.oninput=()=>{counter.qty=Number(amount.value);$('#lotNumber').textContent=counter.qty;const o=U.goods[counter.selected.goods],q=quoteAt(o),held=counter.stock==='hold';ui.querySelector('[data-action="transact"]').textContent=(held?'Sell ':'Buy ')+counter.qty+' · '+num((held?q.sell:q.buy)*counter.qty)+' cr'};
  viewerFrame(.016)
 }
