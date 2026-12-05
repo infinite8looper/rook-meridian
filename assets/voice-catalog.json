@@ -39723,6 +39723,108 @@
     "scene": "hearth"
   },
   {
+    "key": "Lane control\nPacket Nine, the cargo arm is clear. You have the south lane.",
+    "line": "Packet Nine, the cargo arm is clear. You have the south lane.",
+    "speaker": "Lane control",
+    "text": "Packet Nine, the cargo arm is clear. You have the south lane.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "haven-opening"
+  },
+  {
+    "key": "Nell Armitage\nClear of the arm, Haven. Tell the loaders that last cradle held.",
+    "line": "Clear of the arm, Haven. Tell the loaders that last cradle held.",
+    "speaker": "Nell Armitage",
+    "text": "Clear of the arm, Haven. Tell the loaders that last cradle held.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 1.08,
+      "id": "Nell Armitage",
+      "slot": 3417839521,
+      "direction": "A woman in her late sixties from northern England. Clear focused lower alto, light Yorkshire accent. A careful freight pilot who knows every account by heart. Conversational and matter of fact, with an occasional warm smile."
+    },
+    "scene": "haven-opening"
+  },
+  {
+    "key": "Lane control\nI will, Nell. Three fighters coming off the watch deck. They’ll take you to the fold.",
+    "line": "I will, Nell. Three fighters coming off the watch deck. They’ll take you to the fold.",
+    "speaker": "Lane control",
+    "text": "I will, Nell. Three fighters coming off the watch deck. They’ll take you to the fold.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "haven-opening"
+  },
+  {
+    "key": "Nell Armitage\nHaven, are those your three? I have something else below the lane. No running lights.",
+    "line": "Haven, are those your three? I have something else below the lane. No running lights.",
+    "speaker": "Nell Armitage",
+    "text": "Haven, are those your three? I have something else below the lane. No running lights.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 1.08,
+      "id": "Nell Armitage",
+      "slot": 3417839521,
+      "direction": "A woman in her late sixties from northern England. Clear focused lower alto, light Yorkshire accent. A careful freight pilot who knows every account by heart. Conversational and matter of fact, with an occasional warm smile."
+    },
+    "scene": "haven-opening"
+  },
+  {
+    "key": "Lane control\nThey’re inside the watch line. Close the pressure doors. Everybody off the bridge.",
+    "line": "They’re inside the watch line. Close the pressure doors. Everybody off the bridge.",
+    "speaker": "Lane control",
+    "text": "They’re inside the watch line. Close the pressure doors. Everybody off the bridge.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "haven-opening"
+  },
+  {
+    "key": "Nell Armitage\nThree white trails, Haven. They’re going straight for you.",
+    "line": "Three white trails, Haven. They’re going straight for you.",
+    "speaker": "Nell Armitage",
+    "text": "Three white trails, Haven. They’re going straight for you.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 1.08,
+      "id": "Nell Armitage",
+      "slot": 3417839521,
+      "direction": "A woman in her late sixties from northern England. Clear focused lower alto, light Yorkshire accent. A careful freight pilot who knows every account by heart. Conversational and matter of fact, with an occasional warm smile."
+    },
+    "scene": "haven-opening"
+  },
+  {
     "key": "Lane control\nTwo transports logged the same berth at the same second. Start at our time standard. I need a clock I can trust.",
     "line": "Two transports logged the same berth at the same second. Start at our time standard. I need a clock I can trust.",
     "speaker": "Lane control",

@@ -347,7 +347,7 @@ function custodyDeckLight(z,walk,eye){
   }
   shade(map.base,-5.15,13.4,1.00,1.54,.53);
   for(const z of [6.5,7.98,9.46])shade(map.base,-13.46,z+.14,1.46,1.17,.45);
-  for(const [x,z] of Landmarks.landingFeet)shade(map.base,px+x,pz+z,.51,.76,.61);
+  for(const [x,,z] of parkedGearSockets(hull))shade(map.base,px+x*1.08,pz+z*1.035,.51,.76,.61);
  }
  if(eye)custodyLampFloor(map,eye);
  if(Math.abs(map.z-z)<.012)return map;
@@ -510,8 +510,14 @@ function renderDeckCrew(actor,cart,walk,time,check){
 }
 function drawCustodyGear(pos,basis,extension){
   if(extension<=0)return;
-  const height=.18+.82*extension,foot=V.sub(pos,V.mul(basis[1],Landmarks.custodyPad[1]*height));
-  renderer.mesh('parked-gear',Landmarks.landingGear,foot,[.78+.22*extension,height,.83+.17*extension],basis);
+  const model=ship().model,height=Landmarks.custodyPad[1],sockets=parkedGearSockets(shipMesh(model));
+  const reach=.18+.82*extension;
+  for(const [i,socket] of sockets.entries()){
+    // Retract each strut about its own bearing on the underside of the hull.
+    const y=socket[1]-(socket[1]+height)*reach;
+    renderer.mesh('receiving strut '+model+' '+i,()=>Landmarks.parkedUndercarriage([socket],height),
+      V.add(pos,V.mul(basis[1],y)),[1,reach,1],basis);
+  }
 }
 function drawTransferCart(r,pos,basis,scale,travel){
   r.mesh('custody-cart',Landmarks.custodyCart,pos,scale,basis);

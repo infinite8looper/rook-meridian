@@ -119,6 +119,13 @@ async function frostlineSound(frames){
  if(!flight.result().exited)throw Error('Audio pilot never reached Frostline');
  return sound;
 }
+async function havenOpeningSound(){
+ const frames=Math.round(havenOpeningEnd*30);
+ return recordGameSound(frames,i=>{
+  if(i)updateHavenOpening(1/30,false);
+  tickSoundtrack(1/30);
+ },()=>{AudioDeck.setVoice(true);startPilot('classic')});
+}
 async function documentationSound(name){
  p=newPilot('free');spawnLocal();enterFlight();
  const score=name==='score';

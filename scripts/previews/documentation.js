@@ -1,6 +1,11 @@
 // These pilots run inside the browser capture tab. All drawing and HUD updates
 // belong to the shipped game. No screenshot pixels are inputs to these recipes.
 function documentationPreview(scene,pointShip){
+ if(scene.havenOpening!=null){
+  p=newPilot('classic');p.havenOpening={at:scene.havenOpening};spawnLocal();beginHavenOpening();
+  if(cinema?.frames[cinema.index].shot!=='haven')throw Error('Haven Seven opening missing');
+  return ()=>updateHavenOpening(0);
+ }
  const frame=()=>{renderFlightFrame(1/60);updateHUD()};
  const at=scene.port||'Newark Station';
  p=newPilot('free');p.port=at;p.system=scene.system||'New York';p.rank=22;

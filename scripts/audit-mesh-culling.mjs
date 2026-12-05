@@ -151,6 +151,8 @@ const catalog={
  'Landmarks.boardingStair':`[-1,1].map(side=>['Landmarks.boardingStair(1.5,'+side+')',Landmarks.boardingStair(1.5,side)])`,
  'Landmarks.deckTempleHair':range('Landmarks.deckTempleHair','-1,1'),
  'Landmarks.deckHead':range('Landmarks.deckHead',`'medic','port watch','guard'`),
+ 'Landmarks.havenDome':`[0,1,2].flatMap(i=>[false,true].map(broken=>['Landmarks.havenDome('+i+','+broken+')',Landmarks.havenDome(i,broken)]))`,
+ 'Landmarks.havenBridge':`havenDomes.map((pos,i)=>{const length=V.len(pos)-(i===2?66:161)-[115,123,108][i]*.84;return ['Landmarks.havenBridge('+i+')',Landmarks.havenBridge(length)]})`,
  'Landmarks.havenRemnant':`havenRemains.map(([,kind],i)=>['Landmarks.havenRemnant('+kind+','+(i+1)+')',Landmarks.havenRemnant(kind,i+1)])`,
  'Landmarks.deckLimb':`['sleeve','forearm','thigh','shin','boot'].flatMap(part=>[false,true].flatMap(medic=>(part==='boot'?[1]:[-1,1]).map(side=>['Landmarks.deckLimb('+part+','+medic+','+side+')',Landmarks.deckLimb(part,medic,side)])))`,
  // src/arch-sortie.js.

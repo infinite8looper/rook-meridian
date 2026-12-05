@@ -4,6 +4,12 @@ const contract=(job,options)=>flight({job,...options});
 const story=(chapter,stage,subject,options)=>flight({chapter,stage,subject,...options});
 const expedition=(chapter,leg,subject,options)=>flight({chapter,leg,subject,...options});
 export const documentationScenes={
+ 'haven-seven-departure':flight({havenOpening:12.8}),
+ 'haven-seven-districts':flight({havenOpening:3.8}),
+ 'haven-seven-pressure-loss':flight({havenOpening:47.7}),
+ 'haven-seven-watch':flight({havenOpening:34.7}),
+ 'haven-seven-lifeboat':flight({havenOpening:62.2}),
+ 'haven-seven-last-departure':flight({havenOpening:0,motion:{frames:1233,hz:18},viewport:{width:1080,height:676}}),
  'haven-seven-receiving-hall':flight({system:'Sigma-17',haven:13}),
  'haven-seven-lift-quarters':flight({system:'Sigma-17',haven:4}),
  'broadback-turret-bank':flight({turret:true}), 'raider-equipment-scan':flight({hostile:'scan'}), 'tracked-interceptor-gun':flight({hostile:'track'}),

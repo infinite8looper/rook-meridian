@@ -104,8 +104,8 @@ function effect3D(type,pos,size){
  }
  eventsFX.push(f);
 }
-function renderDetonations(r){
- for(const f of eventsFX){
+function renderDetonations(r,events=eventsFX){
+ for(const f of events){
   if(f.type==='emp'){
    const t=clamp(f.age/f.ttl,0,1),radius=f.size*(.12+.88*Math.sqrt(t));
    r.glow(f.pos,'#b3f2ff',radius*(1-t)*.8);

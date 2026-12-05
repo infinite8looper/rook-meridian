@@ -1235,6 +1235,20 @@ Shelf packets run between Glass Hollow and both folds. Join one in formation, sc
 
 ### The loss of Haven Seven
 
+The campaign opens as Packet Nine leaves Haven Seven under escort. The three habitation domes, departure watch, inbound contacts and escaping rescue boat share one stretch of space. The six radio calls use prerecorded performances.
+
+[Watch the full opening with game audio](https://infinite8looper.github.io/rook-meridian/previews/haven-seven-last-departure.mp4)
+
+The market, growers’ benches and residential blocks sit beneath separate pressure domes. After the strike, pieces of their frames and glazing stay visible through the escaping atmosphere.
+
+| The three districts | Loss of pressure |
+| --- | --- |
+| ![The station and its inhabited domes before clearance](https://infinite8looper.github.io/rook-meridian/previews/haven-seven-districts.webp) | ![Haven Seven’s pressure domes rupturing around the hub](https://infinite8looper.github.io/rook-meridian/previews/haven-seven-pressure-loss.webp) |
+
+| Departure clearance | Contacts below the lane | The relief boat |
+| --- | --- | --- |
+| ![Packet Nine clearing the cargo arm at Haven Seven](https://infinite8looper.github.io/rook-meridian/previews/haven-seven-departure.webp) | ![Three unidentified ships reveal themselves outside Haven Seven](https://infinite8looper.github.io/rook-meridian/previews/haven-seven-watch.webp) | ![The rescue boat pulling away from Haven Seven](https://infinite8looper.github.io/rook-meridian/previews/haven-seven-lifeboat.webp) |
+
 In free flight or after the Hearth reunion, fly about 17.5 km east-northeast from Glass Gate Station in Veil-17. Thirteen pieces of the station are still there, from the customs watch and passenger quarters to the water plant and the freight lift. Approach a piece and use **O** to read its section plates. Rook’s notebook keeps the fix, his recollection and a model you can turn to inspect the exposed decks.
 
 | The receiving hall | Lift crew quarters |

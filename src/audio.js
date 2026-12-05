@@ -124,7 +124,7 @@
       if (voiceAudio === audio && attempt === voicePlayAttempt) audio.onerror();
     });
   }
-  function speak(line,speaker='') {
+  function speak(line,speaker='',offset=0) {
     if(!voiceOn||!unlocked||!line)return;
     stopVoice();const token=speechToken;voiceBusy=true;
     const done=()=>{if(token===speechToken){voiceAudio=null;voiceBusy=false;duck=false;updateVolumes()}};
@@ -140,7 +140,7 @@
       }catch{done()}
     };
     const clip=VoiceBank.clips[VoiceBank.key(line,speaker)];
-    if(clip){voiceAudio=new Audio(clip);voiceAudio.volume=masterLevel;voiceAudio.onplaying=()=>{if(token===speechToken){duck=true;updateVolumes()}};voiceAudio.onended=done;voiceAudio.onerror=fallback;syncRecordedVoice()}else fallback();
+    if(clip){voiceAudio=new Audio(clip);if(offset>0&&Number.isFinite(offset))voiceAudio.currentTime=offset;voiceAudio.volume=masterLevel;voiceAudio.onplaying=()=>{if(token===speechToken){duck=true;updateVolumes()}};voiceAudio.onended=done;voiceAudio.onerror=fallback;syncRecordedVoice()}else fallback();
   }
   function groupForTrack(name) {
     if(/battle|danger|fight|combat|chase|hostile|ambush/.test(name)) return 'combat';

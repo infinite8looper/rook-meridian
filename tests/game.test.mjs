@@ -2833,10 +2833,29 @@ test('Iona answers Rook on the pad and Ward remembers her gift on the next assig
  assert.ok(run("ashbyDialogue('bar').some(([speaker,line])=>speaker==='Ward'&&line===wardReplies.iona.callback)"));
 });
 
+test('Haven clearance, the strike and the lifeboat keep their time through a pilot reload',()=>{
+ const run=game(true);
+ run(`let heard=[],cues=[];AudioDeck.speak=(line,speaker,offset=0)=>heard.push({line,speaker,offset});
+ AudioDeck.cue=name=>cues.push(name);mountViewer=()=>{};readStore=()=>null;startPilot('classic');`);
+ assert.ok(run("mode==='cine'&&cinema.chapter.haven&&!p.recruitment&&havenElapsed()===0"));
+ run(`for(let i=0;i<185;i++)updateHavenOpening(.06,false);
+ save();const address=JSON.stringify(p);readStore=()=>JSON.parse(address);startPilot('classic');`);
+ assert.ok(Math.abs(run('havenElapsed()')-11.1)<1e-6);
+ assert.equal(run('heard.at(-1).speaker'),'Nell Armitage');
+ assert.ok(Math.abs(run('heard.at(-1).offset')-(11.1-8.92))<1e-6);
+ run(`while(mode==='cine')updateHavenOpening(.05,false);`);
+ assert.equal(run('new Set(heard.filter(h=>havenRadio.some(f=>f.line===h.line)).map(h=>h.line)).size'),6);
+ assert.equal(run("cues.filter(c=>c==='explosion').length"),4);
+ assert.ok(run("!p.havenOpening&&p.recruitment&&mode==='station'&&p.port==='Manhattan'"));
+ run(`const arrived=JSON.stringify(p);readStore=()=>JSON.parse(arrived);startPilot('classic');`);
+ assert.ok(run("mode==='station'&&!p.havenOpening"));
+ assert.ok(run("dist(havenBoatPose(havenEscape+4).pos,havenBoatPose(havenEscape+5).pos)>99.99&&havenBoatPose(havenOpeningEnd).thrust===0"));
+ assert.equal(run('havenPatrol.length+havenIntruders.length'),6);
+});
 test('both Hearth recruitment conversations survive reload and lead to a docked ship handover',()=>{
  for(const concern of ['lonner','ship']){
   const run=game();
-  run(`mountViewer=()=>{};readStore=()=>null;startPilot('classic');`);
+  run(`mountViewer=()=>{};readStore=()=>null;startPilot('classic');advanceScene(true);`);
   assert.ok(run("mode==='station'&&lastPortTab==='bar'&&!p.mission&&p.port==='Manhattan'"));
   run("stationPage('outfit');hearthAction('accept');launch()");
   assert.ok(run("mode==='station'&&!p.mission&&p.recruitment.outfit===0"));
@@ -3855,7 +3874,7 @@ test('Slate floor shadows follow the trolley wheels and boots while the parked s
    const map=custodyDeckLight(first.z,first.walk),revision=map.revision;
    const read=(x,z)=>map.pixels[Math.floor((z-map.z0)*map.density)*map.w+Math.floor((x-map.x0)*map.density)];
    const sample=()=>custodyWheelSockets.map(([x,dz])=>read(x,first.z+dz));
-   const gear=()=>Landmarks.landingFeet.map(([x,z])=>read(x+Landmarks.custodyPad[0],z+Landmarks.custodyPad[2]));
+   const gear=()=>parkedGearSockets(shipMesh(ship().model)).map(([x,,z])=>read(x*1.08+Landmarks.custodyPad[0],z*1.035+Landmarks.custodyPad[2]));
    const feet=custodyFormation.flatMap(actor=>[-1,1].map(side=>{
      const foot=custodyFoot(first.walk,actor.offset+(side<0?.65:0));
      return [actor.x+side*.108,first.z+actor.z+foot.reach+.07];
@@ -3881,6 +3900,31 @@ test('Canvas interpolates the deck light across texels without darkening foregro
    draw(3,floor);const deck=pixel();draw(2,null);return [deck,pixel()];
  })()`);
  assert.deepEqual(Array.from(samples),[96,255]);
+});
+
+test('pressure glass shows the room behind it and respects a nearer opaque frame',()=>{
+ const run=game();const sample=run(`(()=>{
+  const r=Object.create(DeckRaster.prototype);
+  Object.assign(r,{width:8,height:8,sx:4,sy:4,frame:{data:new Uint8ClampedArray(8*8*4)},depth:new Float32Array(64)});
+  const paint=(z,col,opacity)=>r.triangle(...[[-1,1],[1,1],[0,-1]].map(([x,y])=>[x*z,y*z,z,0,0,1]),col,0,null,false,null,false,opacity);
+  const pixel=()=>Array.from(r.frame.data.slice(112,116));
+  paint(2,[0,0,1],.25);const overSky=pixel();
+  paint(3,[1,0,0],1);paint(2,[0,0,1],.25);const room=pixel();
+  paint(1,[0,1,0],1);paint(2,[0,0,1],.25);return [overSky,room,pixel()];
+ })()`);
+ assert.deepEqual(Array.from(sample,row=>Array.from(row)),[[0,0,255,64],[191,0,64,255],[0,255,0,255]]);
+});
+
+test('a Canvas smoke card is clipped at each opaque wall on the same row',()=>{
+ const run=game();const result=run(`(()=>{
+  const spans=[];let drawn=0;const ctx=new Proxy({rect:(...args)=>spans.push(args),drawImage:()=>drawn++},{get:(o,k)=>o[k]||(()=>{})});
+  const r={canvas:{width:8,height:4},lens:[1,.5],ctx};
+  const depth=Float32Array.from({length:32},(_,i)=>i%8===3||i%8===5?1:0);
+  SpaceRenderer.prototype.drawCanvasCard.call(r,{img:{width:8,height:4},proj:{x:.5,y:.5,z:4},width:8,angle:0,flip:1,intensity:1},{width:8,height:4,depth});
+  return {drawn,row:spans.filter(s=>s[1]===1).map(([x,,width])=>[x,width])};
+ })()`);
+ assert.equal(result.drawn,1);
+ assert.deepEqual(Array.from(result.row,row=>Array.from(row)),[[0,3],[4,1],[6,2]]);
 });
 
 test('the guarded door lamps reflect across the floor as the observer moves past a stationary trolley',()=>{
@@ -7607,7 +7651,7 @@ test('campaign berths clear the equipped Bale, open their pressure shutters and 
    const seq=flight.sequence;approachPose(seq,.1/seq.duration);const held=dist(flight.pos,b.inside);
    approachPose(seq,1);return {contacts,closed,open,closedAgain,half,held,align:V.dot(flight.direction[1],b.basis[1]),exit:dist(flight.pos,b.exit),equipment:models.size};
   })()`);
-  assert.deepEqual(Array.from(result.contacts),[]);assert.ok(result.open>result.closed+4);
+  assert.deepEqual(Array.from(result.contacts),[],name+' approach clearance');assert.ok(result.open>result.closed+4);
   assert.ok(Math.abs(result.closedAgain-result.closed)<1e-7);assert.ok(Math.abs(result.half-.5)<1e-7);
   assert.ok(result.held<1e-8&&result.exit<1e-8&&result.align>.9999&&result.equipment>=4);
  }

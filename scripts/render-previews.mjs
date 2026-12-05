@@ -1,3 +1,4 @@
+import {havenFilm} from './previews/haven.mjs';
 // Capture the deployed build with a separate browser profile; Node 22, Chrome.
 import {spawn,execFileSync} from 'node:child_process';
 import {createServer} from 'node:http';
@@ -185,7 +186,9 @@ async function capture(name,url,take){
   if(!ready)throw Error('Game failed to start');
   if(take){
    await evaluate(await readFile(new URL('./previews/frostline.js',import.meta.url),'utf8'));
-   if(take==='score'||take==='engines-and-effects'){
+   if(take==='havenSound'){
+    const data=await evaluate('havenOpeningSound()');await writeFile(path.join(drafts,name+'.webm'),Buffer.from(data,'base64'));
+   }else if(take==='score'||take==='engines-and-effects'){
     const data=await evaluate('documentationSound('+JSON.stringify(take)+')');
     await writeFile(path.join(drafts,take+'.webm'),Buffer.from(data,'base64'));
    }else if(take==='sound'){
@@ -224,16 +227,19 @@ async function capture(name,url,take){
   if(scenes[name].motion){
    const {frames,hz}=scenes[name].motion,dir=path.join(drafts,name);
    await mkdir(dir);
-   const film=scenes[name].depot?depotFilm(evaluate):scenes[name].foundryCasualty?foundryFilm(evaluate):scenes[name].kind==='custody'?valveFilm(evaluate,scenes[name].shot==='trolley'):await projectorFilm(evaluate);
+   const haven=scenes[name].havenOpening!=null;
+   const film=haven?await havenFilm(evaluate):scenes[name].depot?depotFilm(evaluate):scenes[name].foundryCasualty?foundryFilm(evaluate):scenes[name].kind==='custody'?valveFilm(evaluate,scenes[name].shot==='trolley'):await projectorFilm(evaluate);
    for(let i=0;i<frames;i++){
-    await evaluate('gameLoop(lastRender+1000/'+hz+')');
+    if(!haven||i)await evaluate('gameLoop(lastRender+1000/'+hz+')');
     await film.frame(i);
     const {data}=await send('Page.captureScreenshot',{format:'jpeg',quality:93});
     await writeFile(path.join(dir,String(i).padStart(3,'0')+'.jpg'),Buffer.from(data,'base64'));
    }
    const result=await film.finish();
    if(errors.length)throw Error(errors.join('\n'));
-   execFileSync('ffmpeg',['-nostdin','-loglevel','error','-framerate',String(hz),'-i','%03d.jpg','-c:v','libx264','-crf','18','-pix_fmt','yuv420p','-movflags','+faststart','-an',path.join(drafts,previewFilename(name))],{cwd:dir});
+   if(haven)await capture(name,url,'havenSound');
+   const audio=haven?['-i',path.join(drafts,name+'.webm'),'-map','0:v','-map','1:a','-c:a','aac','-b:a','160k','-af','apad','-t',String(frames/hz)]:['-an'];
+   execFileSync('ffmpeg',['-nostdin','-loglevel','error','-framerate',String(hz),'-i','%03d.jpg',...audio,'-c:v','libx264','-crf','18','-pix_fmt','yuv420p','-movflags','+faststart',path.join(drafts,previewFilename(name))],{cwd:dir});
    console.log('Recorded '+name+' across '+frames+' live frames ('+result+')');return;
   }
   const selector=scenes[name].clip;

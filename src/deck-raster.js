@@ -112,7 +112,12 @@ class DeckRaster {
   // Draw nearby opaque surfaces first. The existing depth test can skip
   // hidden wall and deck pixels before their lighting and texture lookups.
   renderer.faces.sort((a,b)=>a.proj.z-b.proj.z);
-  for(const obj of renderer.faces)if(obj.obj)this.mesh(obj,renderer.cam);
+  for(const obj of renderer.faces)if(obj.obj&&obj.mode!==25)this.mesh(obj,renderer.cam);
+  // A pressure dome contributes a single outward reflection over its rooms.
+  // Composite distant shells first and retain opaque depth for their fittings.
+  for(let i=renderer.faces.length-1;i>=0;i--){
+   const obj=renderer.faces[i];if(obj.mode===25)this.mesh(obj,renderer.cam);
+  }
   this.ctx.putImageData(this.frame,0,0);
   renderer.ctx.drawImage(this.tile,0,0,renderer.canvas.width,renderer.canvas.height);
   for(const face of renderer.faces)if(face.jet)drawCanvasDriveJet(renderer,face.jet,this);
@@ -136,7 +141,8 @@ class DeckRaster {
   const cloth=mode===11,metal=mode===0||mode===5||mode===7||mode===9;
   const detail=cloth||metal||mode===12?this.texture(Art.image(cloth?obj.texture:obj.texture||'art/material-hull.webp')):null;
   const [rx,ry,rz]=matrix,actor=mode===11||mode===24;
-  const localEye=mesh.closedSolids?basis.map((axis,i)=>-V.dot(axis,relative)/scale[i]):null;
+  const glass=mode===25;
+  const localEye=mesh.closedSolids||glass?basis.map((axis,i)=>-V.dot(axis,relative)/scale[i]):null;
   const planes=p.length>=deckBlockSize?deckClipPlanes(matrix,off,this.width/(2*this.sx),this.height/(2*this.sy),near):null;
   let blocks=null;
   if(planes){
@@ -184,7 +190,13 @@ class DeckRaster {
    if(behind===3)continue;
    const levels=mapped?material:grain;
    const polished=floor&&mapped&&uv[2*i/3]>.5;
-   if(!behind){this.triangle(...frustum,c,i,levels,!!grain,floor,polished);continue}
+   let opacity=1;
+   if(glass){
+    const toward=V.unit([localEye[0]-p[i],localEye[1]-p[i+1],localEye[2]-p[i+2]]);
+    const facing=clamp(toward[0]*n[i]+toward[1]*n[i+1]+toward[2]*n[i+2],0,1);
+    opacity=.16+.57*(1-facing)**3;
+   }
+   if(!behind){this.triangle(...frustum,c,i,levels,!!grain,floor,polished,opacity);continue}
    // Clip every interpolant before projection, including texture coordinates.
    const clip=[];
    for(let v=0;v<3;v++){
@@ -195,10 +207,10 @@ class DeckRaster {
      clip.push(a.map((value,k)=>value+(b[k]-value)*t));
     }
    }
-   for(let v=2;v<clip.length;v++)this.triangle(clip[0],clip[v-1],clip[v],c,i,levels,!!grain,floor,polished);
+   for(let v=2;v<clip.length;v++)this.triangle(clip[0],clip[v-1],clip[v],c,i,levels,!!grain,floor,polished,opacity);
   }
  }
- triangle(a,b,c,colors,at,levels,grain=false,floor=null,polished=false){
+ triangle(a,b,c,colors,at,levels,grain=false,floor=null,polished=false,opacity=1){
   // Sort in projected Y (screen Y grows downward). The upper and lower spans
   // share one long edge and the same reciprocal-depth and material planes.
   if(a[1]/a[2]<b[1]/b[2])[a,b]=[b,a];
@@ -245,7 +257,15 @@ class DeckRaster {
    const floorU=fa+row*dfY+col*dfX,floorV=ga+row*dgY+col*dgX;
    for(let x=left,idx=y*w+left;x<right;x++,idx++,z+=dzX,lum+=dlX,u+=duX,v+=dvX){
     if(z<=depth[idx])continue;
-    depth[idx]=z;const at=idx*4,invZ=1/z;let light=lum*invZ,shine=0;
+    const at=idx*4,invZ=1/z;let light=lum*invZ,shine=0;
+    if(opacity<1){
+     const under=pixels[at+3]/255*(1-opacity),alpha=under+opacity;
+     pixels[at]=(red*light*opacity+pixels[at]*under)/alpha;
+     pixels[at+1]=(green*light*opacity+pixels[at+1]*under)/alpha;
+     pixels[at+2]=(blue*light*opacity+pixels[at+2]*under)/alpha;
+     pixels[at+3]=255*alpha;continue;
+    }
+    depth[idx]=z;
     if(floor){
      const fx=(floorU+(x-left)*dfX)*invZ-.5,fy=(floorV+(x-left)*dgX)*invZ-.5,tx=Math.floor(fx),ty=Math.floor(fy);
      if(tx>=0&&tx+1<floor.w&&ty>=0&&ty+1<floor.h){

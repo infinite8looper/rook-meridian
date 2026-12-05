@@ -1,4 +1,5 @@
 globalThis.SIRIUS_ART={
+  "art/sky-haven.webp": "assets/art/sky-haven.webp",
   "art/golden-field-materials.webp": "assets/art/golden-field-materials.webp",
   "art/deck-bay-materials.webp": "assets/art/deck-bay-materials.webp",
   "art/deck-engineering.webp": "assets/art/deck-engineering.webp",

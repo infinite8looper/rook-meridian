@@ -325,6 +325,12 @@ class SpaceRenderer{
      }
     }
    }
+   else if(mode==25){
+    float facing=dot(nn,view);if(facing<=0.)discard;
+    vec3 reflection=reflect(-view,nn);
+    vec2 skyUV=vec2(atan(reflection.x,reflection.z)/6.283185+.5,.5-asin(clamp(reflection.y,-1.,1.))/3.14159);
+    result=col*.57+.71*texture2D(envTex,skyUV).rgb;
+   }
    else if(mode==15){
     float radius=length(loc.xz);
     float lines=.80+.13*sin(radius*520.)+.07*sin(radius*1220.);
@@ -437,7 +443,9 @@ class SpaceRenderer{
    float revealDistance=dot(loc,revealPlane.xyz)-revealPlane.w;
    if(revealDistance<0.)discard;
    result+=vec3(.30,.67,.94)*(1.-smoothstep(0.,.15,revealDistance));
-   if(fogDensity>0.)result=mix(cloudLight(envTex,-view,eye,fogColor),result,exp(-fogDensity*.65*cloudPath(-view,length(fromEye))));gl_FragColor=vec4(result,mode==15?.12+.42*col.r:1.);}`);
+   if(fogDensity>0.)result=mix(cloudLight(envTex,-view,eye,fogColor),result,exp(-fogDensity*.65*cloudPath(-view,length(fromEye))));
+   float alpha=mode==25?.16+.57*pow(1.-clamp(dot(nn,view),0.,1.),3.):mode==15?.12+.42*col.r:1.;
+   gl_FragColor=vec4(result,alpha);}`);
   this.sky=program(`attribute vec2 uv;varying vec2 xy;void main(){xy=uv;gl_Position=vec4(uv,1.,1.);}`,
   commonGL+`varying vec2 xy;uniform sampler2D tex,throughSky,districtMap;uniform vec4 plateRect;uniform float skyExposure,portalRadius,portalZ,districtMix,cityHere,cityThrough,atmospheric,stellarRadius,giantPhase;uniform vec3 stellarAxis,stellarColor,spaceDust;uniform vec3 tint,fogColor;uniform float hasTex,fogDensity;
   ${cloudLight}
@@ -717,7 +725,7 @@ class SpaceRenderer{
  mesh(key,build,pos,scale=1,basis=null,mode=0,color='#ffffff',texture=null,deckLight=null,revealZ=null,paintCenter=null,geology=null){
   const neck=typeof mode==='object'?mode.neck:null;
   if(neck)mode=mode.mode;
-  if(mode===15&&this.gl&&this.ringMeshes){
+  if((mode===15||mode===25)&&this.gl&&this.ringMeshes){
    this.ringMeshes.push([key,build,pos,scale,basis,mode]);return;
   }
   if(!Array.isArray(scale))scale=[scale,scale,scale];basis=basis||V.basis();const proj=this.project(pos);
@@ -1075,6 +1083,34 @@ class SpaceRenderer{
    for(const o of close){if(o===lead)o.body=close;else o.joined=true}
   }
  }
+ drawCanvasCard(o,deck=null){
+  if(o.proj.z<=.15||o.intensity<=0)return;
+  const g=this.ctx,w=this.canvas.width,h=this.canvas.height,cx=o.proj.x*w,cy=o.proj.y*h;
+  const dw=o.width*h/(2*this.lens[1]*o.proj.z),dh=dw*o.img.height/o.img.width;
+  const cs=Math.abs(Math.cos(o.angle)),sn=Math.abs(Math.sin(o.angle)),rx=(dw*cs+dh*sn)*.5,ry=(dh*cs+dw*sn)*.5;
+  if(dw<.5||cx+rx<=0||cx-rx>=w||cy+ry<=0||cy-ry>=h)return;
+  g.save();
+  if(deck){
+   const sx=w/deck.width,sy=h/deck.height,front=1/o.proj.z;
+   const left=Math.max(0,Math.floor((cx-rx)/sx)),right=Math.min(deck.width,Math.ceil((cx+rx)/sx));
+   const top=Math.max(0,Math.floor((cy-ry)/sy)),bottom=Math.min(deck.height,Math.ceil((cy+ry)/sy));
+   // Keep smoke visible through a torn truss and behind a nearer pressure
+   // wall even when both overlap the same card. Clip its actual pixel rows.
+   g.beginPath();
+   for(let y=top;y<bottom;y++){
+    let start=left;
+    for(let x=left;x<=right;x++){
+     if(x<right&&deck.depth[y*deck.width+x]<=front)continue;
+     if(x>start)g.rect(start*sx,y*sy,(x-start)*sx,sy);
+     start=x+1;
+    }
+   }
+   g.clip();
+  }
+  g.translate(cx,cy);g.rotate(-o.angle);g.scale(o.flip,1);
+  if(o.additive)g.globalCompositeOperation='screen';
+  g.globalAlpha=clamp(o.intensity,0,1);g.drawImage(o.img,-dw/2,-dh/2,dw,dh);g.restore();
+ }
  drawCanvasGlows(opaqueDepth=null){
   if(!this.particles.length)return;
   const w=this.canvas.width,h=this.canvas.height;
@@ -1096,10 +1132,12 @@ class SpaceRenderer{
   const ratio=Math.min(1,960/this.canvas.width,720/this.canvas.height);
   const w=Math.max(1,Math.round(this.canvas.width*ratio)),h=Math.max(1,Math.round(this.canvas.height*ratio));
   if(!this.deckRaster||this.deckRaster.width!==w||this.deckRaster.height!==h)this.deckRaster=new DeckRaster(w,h);
-  this.deckRaster.draw(this);this.drawCanvasGlows(this.deckRaster);this.drawBeams();return;
+  this.deckRaster.draw(this);
+  for(let i=this.faces.length-1;i>=0;i--)if(this.faces[i].card)this.drawCanvasCard(this.faces[i],this.deckRaster);
+  this.drawCanvasGlows(this.deckRaster);this.drawBeams();return;
  }
- if(!gl){const ctx=this.ctx,w=this.canvas.width,h=this.canvas.height;this.faces.sort((a,b)=>b.proj.z-a.proj.z);this.groupCanvasBodies();for(let o of this.faces){if(o.jet){drawCanvasDriveJet(this,o.jet);continue}if(o.field){drawCanvasField(this,o.field);continue}if(o.proj.z<.2&&o.card)continue;const x=o.proj.x*w,y=o.proj.y*h,f=h/(2*this.lens[1]*o.proj.z);
-  if(o.card){const dw=o.width*f,dh=dw*o.img.height/o.img.width;if(dw<.5||x+dw<0||x-dw>w||y+dh<0||y-dh>h)continue;ctx.save();ctx.translate(x,y);ctx.rotate(-o.angle);if(o.additive)ctx.globalCompositeOperation='screen';ctx.globalAlpha=clamp(o.intensity,0,1);ctx.scale(o.flip,1);ctx.drawImage(o.img,-dw/2,-dh/2,dw,dh);ctx.restore();continue}
+ if(!gl){this.faces.sort((a,b)=>b.proj.z-a.proj.z);this.groupCanvasBodies();for(let o of this.faces){if(o.jet){drawCanvasDriveJet(this,o.jet);continue}if(o.field){drawCanvasField(this,o.field);continue}if(o.proj.z<.2&&o.card)continue;
+  if(o.card){this.drawCanvasCard(o);continue}
   if(o.mode===1){drawCanvasGlobe(this,o);continue}
   if(o.joined)continue;
   if(o.body)this.drawCanvasBody(o.body);else this.drawCanvasMesh(o)}
@@ -1108,6 +1146,7 @@ class SpaceRenderer{
   if(this.ringMeshes?.length){
    const rings=this.ringMeshes;this.ringMeshes=null;this.use(this.geo);
    gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
+   if(rings.length>1)rings.sort((a,b)=>this.project(b[2]).z-this.project(a[2]).z);
    for(const args of rings)this.mesh(...args);
    gl.depthMask(true);gl.disable(gl.BLEND);
   }
