@@ -335,7 +335,27 @@ function restartPatrol(reason){
 // Cold vapor streams from the split aft plating until the tender seals it.
 // Its particles and the tender's cutting arc share the ship's world axes.
 function prisonBreachPoint(craft,basis){
-  return V.add(craft.pos,V.add(V.mul(basis[0],craft.scale),V.add(V.mul(basis[1],craft.scale*.17),V.mul(basis[2],-craft.scale*2.1))));
+  return mountToWorld(Landmarks.prisonTransport().vents[0].mouth,craft.pos,basis,craft.scale);
+}
+
+function drawCinderSmoke(r,craft,basis,elapsed,open){
+  for(const [k,vent] of Landmarks.prisonTransport().vents.entries()){
+    const time=elapsed-vent.delay;
+    if(time<=0)continue;
+    const mouth=mountToWorld(vent.mouth,craft.pos,basis,craft.scale),lifetime=4.2;
+    const last=Math.floor(time*vent.rate),axis=worldWeaponAxis(vent.axis,basis);
+    for(let i=last;i>=0;i--){
+      const age=(time-i/vent.rate)/lifetime;
+      if(age>=1)break;
+      const seed=i*2.39996+k*4.1,spread=age*age*craft.scale*vent.strength;
+      const width=craft.scale*vent.strength*(.24+3.1*age);
+      const length=craft.scale*(age*4.9+age*age*.7)*vent.strength;
+      const eddy=V.add(V.mul(basis[1],Math.cos(seed+age*3)*spread*.48),V.mul(basis[2],Math.sin(seed+age*4)*spread*.83));
+      const point=V.add(mouth,V.add(V.mul(axis,length),eddy));
+      const opacity=open*.72*(1-age)**1.35*Math.min(1,age*19);
+      if(opacity>.001)r.card('vent-smoke/'+((i+k)%3),point,width,seed+age*.6,i%2?1:-1,opacity);
+    }
+  }
 }
 
 function drawPrisonBreach(r,craft,basis,time){
@@ -348,9 +368,10 @@ function drawPrisonBreach(r,craft,basis,time){
   const seam=prisonBreachPoint(craft,basis);
   const open=1-(state?.repairTime||0)/18;
   r.glow(seam,[1,.32,.075],craft.scale*(.7+.14*Math.sin(time*7))*open);
-  // Two escaping streams start inside the tear. Overlapping faint particles
-  // widen into a single turbulent plume and thin as the tender seals it.
-  for(let i=0;i<72;i++){
+  if(craft.prisonBatteries){
+    const elapsed=craft.awaitingRepair?(state.transport?.ventAge??10)+(state.guardTime||0):p.mission.intercept?.age||0;
+    drawCinderSmoke(r,craft,basis,elapsed,open);
+  }else for(let i=0;i<72;i++){
     const age=(i/72+time*.26)%1,spread=age*age,phase=i*2.399;
     const length=age*craft.scale*5.8,swirl=time*.63-age*4.8;
     const rise=length*(.40+.12*Math.sin(swirl))+craft.scale*spread*.56*Math.cos(phase);

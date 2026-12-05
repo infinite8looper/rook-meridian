@@ -2103,6 +2103,7 @@
   }
   function prisonTransport(){
     const m=mesh(),pale='#a8afac',stripe='#c06c43';
+    m.surfaceAtlas='art/deck-engineering.webp';
     // A continuous service spine connects the pressure decks to the bridge.
     tube(m,[0,0,-4.6],[0,0,3.85],.57,.45,steel,10);
     box(m,[0,.54,-.24],[.65,.25,7.5],pale);
@@ -2110,7 +2111,17 @@
       const z=-3.2+bay*1.09;
       for(const side of [-1,1]){
         const x=side*.45;
-        tube(m,[x,0,z-.47],[x,0,z+.47],.55,.55,bay%2?pale:'#899398',20,0,Math.PI/20);
+        const shellStart=m.p.length;
+        tube(m,[x,0,z-.47],[x,0,z+.47],.55,.55,bay%2?pale:'#899398',32,0,Math.PI/32);
+        // Wrap the service plating only on the curved skin. The end caps
+        // retain their own steel. The lap in the plating lies between hulls.
+        mapSurfaceTriangles(m,shellStart,m.p.length,(px,y,pz,center)=>{
+          if(Math.abs(center[2]-z)>.46)return null;
+          let angle=Math.atan2(y,side*(px-x));
+          if(Math.abs(angle)>Math.PI-.001)angle=center[1]<0?-Math.PI:Math.PI;
+          const along=(pz-z+.47)/.94;
+          return atlasQuarter(1,.026+.948*(bay%2?1-along:along),.5+.48*angle/Math.PI);
+        });
         tube(m,[x,0,z-.50],[x,0,z-.37],.575,.575,bay%3===0?stripe:charcoal,20,0,Math.PI/20);
         box(m,[side*.96,.13,z],[.045,.15,.58],dark);
         // Pressure ribs carry the outside service gallery below the windows.
@@ -2128,7 +2139,10 @@
           box(m,[side*.99,.14,z+win*.17],[.035,.075,.11],lit?'#9dcdd0':'#202a30',lit?.55:0);
         }
       }
-      box(m,[0,.74,z],[.38,.11,.70],charcoal);
+      box(m,[0,.704,z],[.40,.082,.72],steel);
+      const hatchStart=m.p.length;
+      box(m,[0,.757,z],[.36,.076,.67],charcoal);
+      mapSurfaceTriangles(m,hatchStart,m.p.length,(x,y,pz,center)=>center[1]>.79?atlasQuarter(3,.045+.42*(x/.36+.5),.05+.25*((pz-z)/.67+.5)):null);
     }
     // The aft hatch is dogged shut. The signal lamp is wired beneath the
     // neighboring compartment, beside the torn plate the tender works on.
@@ -2140,17 +2154,51 @@
     box(m,[0,-.56,-1.46],[.31,.23,.35],charcoal);
     tube(m,[0,-.66,-1.46],[0,-.735,-1.46],.115,.087,'#4c85a4',12,.22);
     tube(m,[.12,-.60,-1.46],[.46,-.48,-2.14],.022,.022,'#918477',7);
+    // The main tear leaks past the aft gallery. A relief grille on the spine
+    // and an overboard outlet on the port deck open later in the pressure loss.
+    m.vents=[
+      {mouth:[1,.17,-2.1],axis:[.72,.46,-.52],delay:1,rate:4.4,strength:1},
+      {mouth:[.04,.837,.07],axis:[.08,.94,-.32],delay:5,rate:2.85,strength:.56},
+      {mouth:[-1.052,.08,1.61],axis:[-.84,.24,-.48],delay:9,rate:3.15,strength:.48}
+    ];
+    box(m,[.04,.809,.07],[.23,.028,.35],steel);
+    box(m,[.04,.827,.07],[.19,.016,.31],charcoal);
+    for(let j=-2;j<=2;j++)box(m,[.04,.836,.07+j*.058],[.185,.011,.022],titanium);
+    tube(m,[-.925,.08,1.61],[-1.021,.08,1.61],.098,.092,steel,16);
+    tube(m,[-1.021,.08,1.61],[-1.048,.08,1.61],.11,.11,titanium,16);
+    tube(m,[-1.048,.08,1.61],[-1.052,.08,1.61],.079,.079,charcoal,16);
     for(const side of [-1,1]){
       const z=-2.1+side*.13;
-      quad(m,[.94,.10,z-.10],[1.06,.30,z],[1.13,.29,z+.10],[.98,.04,z+.14],shade(pale,.78),0);
+      const skin=[[.10,-.10],[.30,0],[.29,.10],[.04,.14]].map(([y,dz])=>[.94+.45*(y-.1)+.36*(dz+.1),y,z+dz]);
+      const back=skin.map(p=>add(p,[-.019,.006,0])),inside=midway(mean(skin),mean(back));
+      cap(m,skin,shade(pale,.78),0,inside);cap(m,back,'#433b37',0,inside);
+      join(m,skin,back,steel);
     }
-    box(m,[0,.36,3.12],[1.14,.68,1.40],titanium);
-    box(m,[0,.81,3.34],[1.42,.32,.85],charcoal);
-    box(m,[0,.82,3.78],[1.02,.13,.04],ice,.8);
+    // Armored bridge foundations narrow into a continuous gallery. The
+    // corner windows face obliquely down both sides toward the pressure decks.
+    const bridge=(y,w,d,z)=>[[w,-d*.62],[w,d*.61],[w*.65,d],[-w*.65,d],
+      [-w,d*.61],[-w,-d*.62],[-w*.72,-d],[w*.72,-d]].map(([x,dz])=>[x,y,z+dz]);
+    const footing=bridge(.085,.60,.86,3.08),shoulder=bridge(.45,.57,.79,3.11);
+    const sill=bridge(.66,.70,.57,3.29),eyebrow=bridge(.88,.63,.51,3.31),roof=bridge(.94,.55,.445,3.31);
+    join(m,footing,shoulder,steel);join(m,shoulder,sill,titanium);
+    cap(m,footing,steel,0,[0,.3,3.1]);join(m,eyebrow,roof,'#667681');cap(m,roof,'#536773',0,[0,.80,3.31]);
+    for(let i=0;i<sill.length;i++){
+      const j=(i+1)%sill.length,forward=i<5,count=forward?(i===2?5:3):2;
+      for(let n=0;n<count;n++){
+        const left=n/count,right=(n+1)/count,edge=left+.12/count;
+        const A=V.mix(sill[i],sill[j],left),B=V.mix(sill[i],sill[j],edge),C=V.mix(sill[i],sill[j],right);
+        const D=V.mix(eyebrow[i],eyebrow[j],left),E=V.mix(eyebrow[i],eyebrow[j],edge),F=V.mix(eyebrow[i],eyebrow[j],right);
+        const inside=[0,.76,3.30];
+        quad(m,A,B,E,D,steel,0,inside);
+        quad(m,B,C,V.mix(C,F,.24),V.mix(B,E,.24),charcoal,0,inside);
+        quad(m,V.mix(B,E,.24),V.mix(C,F,.24),V.mix(C,F,.86),V.mix(B,E,.86),forward?'#82afb9':'#465b64',forward?.18:.04,inside);
+        quad(m,V.mix(B,E,.86),V.mix(C,F,.86),F,E,steel,0,inside);
+      }
+    }
     for(const side of [-1,1]){
       const nozzle=(z,r)=>Array.from({length:24},(_,i)=>[side*.62+r*Math.cos(TAU*i/24),-.08+r*Math.sin(TAU*i/24),z]);
       tube(m,[side*.62,-.08,-3.64],[side*.62,-.08,-4.1],.43,.34,'#4d575c',24);
-      join(m,nozzle(-4.10,.34),nozzle(-4.74,.39),charcoal);
+      join(m,nozzle(-4.10,.34),nozzle(-4.76,.39),charcoal);
       const lip=nozzle(-4.76,.39),inner=nozzle(-4.76,.326);
       for(let i=0;i<24;i++){
         // The lip faces astern.
@@ -2159,9 +2207,12 @@
         if(i%2===0)tube(m,[side*.62+.35*Math.cos(a),-.08+.35*Math.sin(a),-4.13],
           [side*.62+.38*Math.cos(a),-.08+.38*Math.sin(a),-4.66],.021,.012,steel,6);
       }
-      recess(m,inner,nozzle(-4.30,.17),'#27333a');
-      tube(m,[side*.62,-.08,-4.29],[side*.62,-.08,-4.31],.17,.16,'#422e28',22,.03);
-      box(m,[side*.73,.7,2.7],[.15,.12,.34],amber,.45);
+      const throat=nozzle(-4.30,.17);
+      recess(m,inner,throat,'#27333a');
+      cap(m,throat,'#422e28',.03,[side*.62,-.08,-4.10]);
+      tube(m,[side*.39,.57,2.82],[side*.67,.68,2.81],.05,.043,steel,12);
+      box(m,[side*.67,.70,2.81],[.11,.07,.19],charcoal);
+      box(m,[side*.67,.744,2.81],[.075,.033,.13],side>0?'#7cc4a1':'#cf7965',.32);
     }
     tube(m,[0,.95,2.82],[0,1.56,2.82],.06,.02,steel);
     return m;

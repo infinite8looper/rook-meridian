@@ -2,7 +2,27 @@
 const Art={
  images:new Map(),faults:new Set(),readyAt:new Map(),
  url(path){return globalThis.SIRIUS_ART?.[path]||path},
- image(path){if(!path||this.faults.has(path))return null;let img=this.images.get(path);if(!img){trimOrbitalCache(this.images,path,(_,key)=>this.readyAt.delete(key));if(worldMaps.has(path)){img=generatedWorldImage(path,worldMaps.get(path));this.images.set(path,img);return null}img=new Image();img.decoding='async';img.onload=()=>this.readyAt.set(path,Date.now());img.onerror=()=>this.faults.add(path);img.src=this.url(path);this.images.set(path,img)}if(!img.complete||!img.naturalWidth)return null;return path==='art/deck-heads.webp'?this.crewHeadMaterial(img):img},
+ // A small group of overlapping, softly lit eddies. The live breach rotates
+ // and advects three distinct density maps through the existing card renderer.
+ ventSmoke(variant){
+  this.ventTextures??=[];
+  if(this.ventTextures[variant])return this.ventTextures[variant];
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=128;
+  const g=canvas.getContext('2d');let seed=6271+variant*17;
+  const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+  for(let i=0;i<70;i++){
+   const angle=random()*Math.PI*2,radius=Math.sqrt(random())*38,size=9+random()*15;
+   const x=64+Math.cos(angle)*radius,y=64+Math.sin(angle)*radius;
+   const light=Math.round(70+(63-y)*.64+random()*28);
+   const gradient=g.createRadialGradient(x-size*.15,y-size*.18,0,x,y,size);
+   gradient.addColorStop(0,`rgba(${light},${light+4},${light+7},.30)`);
+   gradient.addColorStop(.55,`rgba(${light-8},${light-4},${light},.17)`);
+   gradient.addColorStop(1,`rgba(${light-14},${light-10},${light-6},0)`);
+   g.fillStyle=gradient;g.fillRect(x-size,y-size,size*2,size*2);
+  }
+  this.ventTextures[variant]=canvas;return canvas;
+ },
+ image(path){if(!path||this.faults.has(path))return null;if(path.startsWith('vent-smoke/'))return this.ventSmoke(Number(path.slice(-1)));let img=this.images.get(path);if(!img){trimOrbitalCache(this.images,path,(_,key)=>this.readyAt.delete(key));if(worldMaps.has(path)){img=generatedWorldImage(path,worldMaps.get(path));this.images.set(path,img);return null}img=new Image();img.decoding='async';img.onload=()=>this.readyAt.set(path,Date.now());img.onerror=()=>this.faults.add(path);img.src=this.url(path);this.images.set(path,img)}if(!img.complete||!img.naturalWidth)return null;return path==='art/deck-heads.webp'?this.crewHeadMaterial(img):img},
  crewHeadMaterial(img){
   if(this.headAtlas?.source===img)return this.headAtlas.canvas;
   const canvas=document.createElement('canvas');canvas.width=img.width;canvas.height=img.height;

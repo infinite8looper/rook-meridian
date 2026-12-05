@@ -704,8 +704,10 @@ function documentationPreview(scene,pointShip){
      {source:shooter.id,who:'enemy',victim:subject.id,weaponKind:spec.kind,weaponIndex:shooter.gunIndex,damage:spec.damage,col:spec.color,ttl:1});
   }else if(subject?.prisonBatteries){
    if(npcWeaponMounts(subject).length!==5||vesselHullMesh(subject)!==Landmarks.prisonTransport())throw Error('Missing Cinder pressure hull or gun crew');
+   for(let i=0;i<260;i++)updateFlight(.05);
+   if(!(p.mission.intercept?.age>=12))throw Error('Cinder never reached the third smoke outlet');
    const basis=V.basis(subject.yaw,subject.pitch);
-   look(subject,mountToWorld([93,34,-54],[0,0,0],basis,1),V.mul(basis[1],-11));
+   look(subject,mountToWorld([119,47,-62],[0,0,0],basis,1),V.mul(basis[1],-10));
   }else if(subject?.convoy&&subject.freighters){
    const seats=subject.freighters.map(e=>vesselHullMesh(e).podSeats?.length);
    if(seats.join()!=='4,2,2'||npcWeaponMounts(subject).length!==5)throw Error('Missing Foundry convoy pods or turrets');

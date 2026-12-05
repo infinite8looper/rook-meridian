@@ -490,7 +490,13 @@ class SpaceRenderer{
   this.rayBuf=gl.createBuffer();
   this.bill=program(commonGL+`attribute vec2 uv;uniform vec3 wp;uniform vec2 extent,rotation;varying vec2 tc;uniform float flip;
   void main(){vec2 a=uv*extent;vec2 turned=vec2(rotation.x*a.x-rotation.y*a.y,rotation.y*a.x+rotation.x*a.y);gl_Position=project(wp+vr*turned.x+vu*turned.y);tc=vec2((uv.x*flip+1.)*.5,(1.-uv.y)*.5);}`,
-  `precision mediump float;uniform sampler2D tex;varying vec2 tc;uniform float intensity;void main(){vec4 c=texture2D(tex,tc);if(c.a<.035)discard;gl_FragColor=vec4(c.rgb*intensity,c.a);}`);
+  `precision mediump float;uniform sampler2D tex;varying vec2 tc;uniform float intensity;
+  void main(){
+   vec4 c=texture2D(tex,tc);
+   float opacity=c.a*clamp(intensity,0.,1.);
+   if(opacity<.001)discard;
+   gl_FragColor=vec4(c.rgb*max(1.,intensity),opacity);
+  }`);
   this.tunnel=program(`attribute vec2 uv;varying vec2 point;void main(){point=uv;gl_Position=vec4(uv,1.,1.);}`,
     `precision highp float;varying vec2 point;uniform float phase,opacity,hole,aspect,materialMix;uniform sampler2D tex;
     vec3 mist(vec2 uv){

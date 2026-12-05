@@ -151,7 +151,7 @@ function releasePatrolShip(craft, stage) {
   }
   if (craft.rescue && !stage.speed) {
     if(stage.prison){
-      p.mission.patrol.transport={pos:craft.pos.slice(),health:craft.health,maxHealth:craft.maxHealth};
+      p.mission.patrol.transport={pos:craft.pos.slice(),health:craft.health,maxHealth:craft.maxHealth,ventAge:p.mission.intercept?.age};
       craft.patrolRole='cinder';
     }
     craft.mission = !!stage.prison;

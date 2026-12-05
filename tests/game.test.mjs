@@ -2726,14 +2726,17 @@ test('Cinder’s two damage calls follow the actual pressure hull and resume bet
  assert.ok(run("undamaged&&first&&held&&calls.join()==='break,bulkhead,bridgeAir'"));
 });
 
-test('a Foundry wingmate crossing a shot at a raider takes damage and stays on the rescue',()=>{
+for(const encounter of ['rescue','assault'])test('a Foundry wingmate crossing fire during the '+encounter+' takes damage and stays friendly',()=>{
  const run=game();
  run(`p=newPilot('classic');spawnLocal();enterFlight();
- p.mission={source:'story',index:0,step:7,n:0,system:p.system,foundryRevision:5};buildStage(false);
- const liner=world.find(e=>e.rescue),wingmate=patrolActor('lindenTwo'),foe=world.find(e=>e.rescueAttacker);
- updateRescueCraft(liner,200,.1);flight.pos=[0,0,0];flight.direction=V.basis();foe.pos=[0,0,250];foe.vel=[0,0,0];
+ const encounter=${JSON.stringify(encounter)},index=allStory()[0].steps.findIndex(s=>s.kind===encounter);
+ p.mission={source:'story',index:0,step:index,n:0,system:p.system,foundryRevision:5};buildStage(false);
+ const rescue=encounter==='rescue',wingmate=rescue?patrolActor('lindenTwo'):depotRallyShip(0);
+ const foe=world.find(e=>rescue?e.rescueAttacker:e.scout);
+ if(rescue)updateRescueCraft(world.find(e=>e.rescue),200,.1);
+ flight.pos=[0,0,0];flight.direction=V.basis();foe.pos=[0,0,250];foe.vel=[0,0,0];
  focusId=foe.id;bolts=[];firePrimary();const shot=bolts.find(b=>b.who==='player');
- const misses=aimingAtPatrolRaider(flight.pos,[1,0,0],gun()),priorShield=wingmate.shield;
+ const misses=aimingAtFoundryEnemy(flight.pos,[1,0,0],gun()),priorShield=wingmate.shield;
  focusId=wingmate.id;applyProjectileImpact(shot,{entity:wingmate,point:wingmate.pos});
  const crossed=wingmate.shield<priorShield&&!isHostile(wingmate)&&!wingmate.aggressed;
  simTime+=1;bolts=[];firePrimary();const direct=bolts.find(b=>b.who==='player');
@@ -2769,6 +2772,27 @@ test('Cinder’s five guns are seated on the pressure hull, track the actual rai
  assert.ok(run("book&&liner.scanReport.ship==='Prison liner'&&liner.scanReport.faction==='Liberty Police, Inc.'&&liner.scanReport.weapons.length===5"));
  assert.ok(run("mounts.length===5&&mounts.every(m=>U.guns[m.index].registry==='Prison liner turret')&&attached&&new Set(seats.map(s=>s.surface.join())).size===5"));
  assert.ok(run("marked.size>=3&&bolts.every(b=>b.source===liner.id&&b.damage===40.8*.15)&&hullHit&&!clear"));
+});
+
+test('Cinder vents smoke from three distinct breaches and the plumes survive the relief handoff',()=>{
+ const run=game();const result=run(`(()=>{
+  p=newPilot('classic');spawnLocal();enterFlight();
+  p.mission={source:'story',index:0,step:7,n:0,system:p.system,foundryRevision:5};buildStage(false);
+  const liner=world.find(e=>e.rescue),basis=V.basis(),vents=Landmarks.prisonTransport().vents;
+  let cards=[];const r={glow(){},card(path,pos,width,angle,flip,opacity){cards.push({pos,opacity,path})}};
+  const frame=t=>{cards=[];p.mission.intercept.age=t;drawPrisonBreach(r,liner,basis,t);return cards};
+  const opened=t=>{const plumes=frame(t);return vents.map(v=>plumes.some(c=>dist(c.pos,mountToWorld(v.mouth,liner.pos,basis,liner.scale))<4))};
+  const stages=[opened(.9),opened(1.18),opened(5.18),opened(9.18)];
+  const atHandoff=frame(20);
+  releasePatrolShip(liner,step());delete p.mission.intercept;cards=[];drawPrisonBreach(r,liner,basis,20);
+  const continuous=JSON.stringify(cards)===JSON.stringify(atHandoff);
+  p.mission.patrol.repairTime=9;cards=[];drawPrisonBreach(r,liner,basis,20);
+  const dimmer=cards[0].opacity/atHandoff[0].opacity;
+  p.mission.patrol.serviced=true;cards=[];drawPrisonBreach(r,liner,basis,20);
+  return {stages,continuous,dimmer,sealed:cards.length===0};
+ })()`);
+ assert.deepEqual(Array.from(result.stages,row=>Array.from(row)),[[false,false,false],[true,false,false],[true,true,false],[true,true,true]]);
+ assert.ok(result.continuous&&result.sealed&&result.dimmer===.5);
 });
 
 test('Kestrel crosses the search course with pursuers and resumes the same turn after reloading',()=>{
