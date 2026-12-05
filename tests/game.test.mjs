@@ -3093,6 +3093,40 @@ test('the medic’s loose hair stays rooted behind each ear as the head turns an
  assert.equal(motion.offsets[2],motion.offsets.at(-1));
 });
 
+test('the lower neck stays in the collar and the skin turns progressively toward the jaw',()=>{
+ const run=game();const sample=run(`(()=>{
+   const heights=[-.04,-.006,.015,.033,.055,.072,.11];
+   const rest={p:heights.flatMap(y=>[.045,y,-.032]),n:heights.flatMap(()=>[0,0,-1])};
+   const skin=new DeckNeckSkin(rest);
+   let baseError=0,jawError=0,lengthError=0,normalError=0,turns=0;
+   for(const deckAge of [4.7,5.9,13.4,15.1]){
+    const parts={};renderer.mesh=(key,make,pos,scale,axes,mode)=>{parts[key]={axes,mode}};
+    cinema={deckAge};renderCustodyDeck();
+    for(const {role} of custodyFormation){
+     const head=parts['custody-head-'+role],body=parts['custody-uniform-'+role],q=head.mode.neck;
+     skin.pose(q);
+     const fractions=[];
+     for(let i=0;i<heights.length;i++){
+      const j=3*i,local=rest.p.slice(j,j+3),posed=Array.from(skin.p.slice(j,j+3));
+      const world=worldWeaponAxis(posed,head.axes),normal=worldWeaponAxis(Array.from(skin.n.slice(j,j+3)),head.axes);
+      lengthError=Math.max(lengthError,Math.abs(V.len(local)-V.len(posed)));
+      normalError=Math.max(normalError,Math.abs(1-V.len(normal)));
+      if(heights[i]<=collarHeight)baseError=Math.max(baseError,dist(world,worldWeaponAxis(local,body.axes)),dist(normal,V.mul(body.axes[2],-1)));
+      if(heights[i]>=jawHeight)jawError=Math.max(jawError,dist(world,worldWeaponAxis(local,head.axes)),dist(normal,V.mul(head.axes[2],-1)));
+      fractions.push(Math.acos(clamp(V.dot(normal,V.mul(body.axes[2],-1)),-1,1)));
+     }
+     if(fractions.at(-1)>.3){
+      for(let i=2;i<6;i++)if(fractions[i]<=fractions[i-1])throw Error('Rigid or reversed skin at '+heights[i]);
+      turns++;
+     }
+    }
+   }
+   return {baseError,jawError,lengthError,normalError,turns};
+ })()`);
+ assert.ok(sample.baseError<1e-7&&sample.jawError<1e-7&&sample.normalError<1e-7&&sample.lengthError<1e-7,JSON.stringify(sample));
+ assert.ok(sample.turns>=3);
+});
+
 test('the photographed deck materials stay inside their atlas and leave unpainted fittings intact',()=>{
  const run=game();const result=run(`(()=>{
    const meshes=[Landmarks.custodyBerth(),Landmarks.custodyCart(),Landmarks.rescuePod(),

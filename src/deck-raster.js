@@ -1,12 +1,42 @@
 // Depth-buffered opaque geometry for the Canvas receiving-deck camera.
 // A single wall can run behind the ship and in front of its far wing at the same time.
+// A collar ring shares one rotation across all of its vertices. Store its
+// indices once so software playback only updates the moving part of the skin.
+class DeckNeckSkin {
+ constructor(mesh){
+  this.rest=mesh;this.p=Float32Array.from(mesh.p);this.n=Float32Array.from(mesh.n);
+  this.rings=new Map();
+  for(let i=0;i<mesh.p.length;i+=3){
+   const y=mesh.p[i+1];if(y>=jawHeight)continue;
+   if(!this.rings.has(y))this.rings.set(y,[]);
+   this.rings.get(y).push(i);
+  }
+ }
+ pose(rotation){
+  if(this.previous&&rotation.every((v,i)=>v===this.previous[i]))return this;
+  this.previous=rotation.slice();
+  for(const [y,indices] of this.rings){
+   const t=clamp((y-collarHeight)/(jawHeight-collarHeight),0,1),weight=1-t*t*(3-2*t);
+   const qx=rotation[0]*weight,qy=rotation[1]*weight,qz=rotation[2]*weight,qw=1+(rotation[3]-1)*weight;
+   const k=2/(qx*qx+qy*qy+qz*qz+qw*qw);
+   const xx=1-k*(qy*qy+qz*qz),xy=k*(qx*qy-qw*qz),xz=k*(qx*qz+qw*qy);
+   const yx=k*(qx*qy+qw*qz),yy=1-k*(qx*qx+qz*qz),yz=k*(qy*qz-qw*qx);
+   const zx=k*(qx*qz-qw*qy),zy=k*(qy*qz+qw*qx),zz=1-k*(qx*qx+qy*qy);
+   for(const [from,to] of [[this.rest.p,this.p],[this.rest.n,this.n]])for(const i of indices){
+    const px=from[i],py=from[i+1],pz=from[i+2];
+    to[i]=xx*px+xy*py+xz*pz;to[i+1]=yx*px+yy*py+yz*pz;to[i+2]=zx*px+zy*py+zz*pz;
+   }
+  }
+  return this;
+ }
+}
 class DeckRaster {
  constructor(width,height){
   this.width=width;this.height=height;
   this.tile=orbitalTile(width,height);this.ctx=this.tile.getContext('2d');
   this.frame=this.ctx.createImageData(width,height);
   this.depth=new Float32Array(width*height);
-  this.materials=new WeakMap();
+  this.materials=new WeakMap();this.necks=new WeakMap();
   this.vertices=Array.from({length:3},()=>new Float64Array(8));
  }
  texture(image){
@@ -31,7 +61,13 @@ class DeckRaster {
   renderer.ctx.drawImage(this.tile,0,0,renderer.canvas.width,renderer.canvas.height);
  }
  mesh(obj,camera){
-  const {p,n,c,e,uv,surfaceAtlas}=obj.obj.m,{basis,scale,mode}=obj;
+  const mesh=obj.obj.m,{c,e,uv,surfaceAtlas}=mesh,{basis,scale,mode}=obj;
+  let shape=mesh;
+  if(obj.neck){
+   if(!this.necks.has(mesh))this.necks.set(mesh,new DeckNeckSkin(mesh));
+   shape=this.necks.get(mesh).pose(obj.neck);
+  }
+  const {p,n}=shape;
   const relative=V.sub(obj.pos,camera.eye),off=camera.basis.map(axis=>V.dot(axis,relative));
   const matrix=camera.basis.map(axis=>basis.map((b,i)=>V.dot(axis,b)*scale[i]));
   const key=basis.map((axis,i)=>V.dot(axis,[-.49,.73,-.47])/scale[i]);

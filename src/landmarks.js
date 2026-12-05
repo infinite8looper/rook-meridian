@@ -3139,30 +3139,35 @@
     // around the waist. Both halves meet at the buckle without a UV jump.
     mapSurfaceTriangles(m,beltStart,m.p.length,(x,y,z)=>atlasQuarter(3,
       .757+.048*clamp((y-.918)/.047,0,1),.20+.70*Math.abs(Math.atan2(x,z+.009))/Math.PI));
-    form([0,0,0],[[1.344,.095,.076],[1.37,.089,.074],[1.395,.077,.066]],trim);
-    if(medic){
-      // Fitted work vest, reflective piping and the service cross.
-      for(const side of [-1,1]){
-        tube(m,[side*.117,.98,-.092],[side*.128,1.28,-.096],.009,.013,trim,8);
-        tube(m,[side*.113,1.27,-.102],[side*.113,1.343,-.057],.014,.012,'#d6d9c4',8);
-      }
-    }else{
-      for(const side of [-1,1]){
-        tube(m,[side*.15,.96,-.084],[side*.119,1.31,-.098],.014,.021,'#293a41',7);
-      }
+    // A turned collar has a folded top, an inner facing and a small opening
+    // over the zipper. The back rises against the nape as the wearer leans.
+    const profile=[[1.346,.119,.089],[1.37,.103,.082],[1.397,.087,.074],[1.403,.085,.073],
+      [1.404,.081,.069],[1.398,.078,.066],[1.37,.096,.075],[1.346,.114,.084]];
+    const collarStart=m.p.length,sections=36;
+    const collar=profile.map(([y,w,d])=>Array.from({length:sections+1},(_,i)=>{
+      const height=clamp((y-1.346)/.058,0,1),opening=.075+.19*height;
+      const angle=opening+(TAU-2*opening)*i/sections,front=Math.max(0,Math.cos(angle));
+      return [w*Math.sin(angle),y-.026*height*front**3,d*Math.cos(angle)-.003];
+    }));
+    for(let j=0;j<collar.length;j++){
+      const row=collar[j],next=collar[(j+1)%collar.length];
+      for(let i=0;i<sections;i++)quad(m,row[i],row[i+1],next[i+1],next[i],cloth,-1);
+    }
+    for(const i of [0,sections]){
+      const rim=collar.map(row=>row[i]);
+      cap(m,rim,trim,-1,mean(collar.map(row=>row[i===0?1:i-1])));
+    }
+    mapSurfaceTriangles(m,collarStart,m.p.length,(x,y,z)=>atlasQuarter(medic?1:3,
+      .32+.36*Math.abs(Math.atan2(x,z+.003))/Math.PI,.145-.088*clamp((y-1.346)/.058,0,1)));
+    // The jackets already carry their stitched yoke or load-bearing webbing
+    // in the photographed back panel. Keep the top free to roll at the shoulder.
+    if(!medic){
       tube(m,[-.19,.87,.147],[.09,1.27,.15],.026,.045,dark,9);
       tube(m,[-.29,.73,.146],[-.19,.87,.147],.014,.021,steel,8);
     }
-    // The blouse gathers above the web belt. The back yoke and radio read
-    // from the tracking camera, including when the medic bends over the bar.
     const gathered=m.p.length;
     form([0,0,-.003],[[.952,.167,.123],[.971,.162,.117],[.984,.159,.115]],cloth,22);
     mapSurfaceTriangles(m,gathered,m.p.length,jacket);
-    const web=medic?'#84938a':'#58635e';
-    for(const side of [-1,1]){
-      tube(m,[side*.082,1.32,-.088],[side*.144,1.23,-.078],.013,.016,web,9);
-      tube(m,[side*.144,1.23,-.078],[side*.115,1.08,-.088],.016,.012,web,9);
-    }
     form([medic?-.145:.136,1.025,-.085],[[-.058,.034,.026],[-.044,.041,.033],[.055,.04,.031],[.064,.031,.024]],'#39434a',12);
     tube(m,[medic?-.155:.145,1.08,-.08],[medic?-.16:.15,1.145,-.088],.006,.004,trim,7);
     for(const side of [-1,1]){

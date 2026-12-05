@@ -379,8 +379,13 @@ function renderDeckCrew(actor,cart,walk,time,check){
   const neckYaw=clamp(Math.atan2(local[0],local[2]),-1.14,1.14);
   const nod=role==='guard'&&time>5.65&&time<6.3?.095*Math.sin(Math.PI*(time-5.65)/.65)**2:0;
   const neckPitch=clamp(Math.asin(clamp(local[1],-1,1))-nod,-.68,.42);
-  const axes=V.basis(neckYaw,neckPitch,weight*.014).map(axis=>worldWeaponAxis(axis,body));
-  r.mesh('custody-head-'+role,()=>Landmarks.deckHead(role),neck,1,axes,24,'#ffffff','art/deck-heads.webp');
+  const localHead=V.basis(neckYaw,neckPitch,weight*.014);
+  const axes=localHead.map(axis=>worldWeaponAxis(axis,body));
+  // The neck base follows the jacket. Undo the head's rotation there,
+  // with progressively less correction up the cervical spine.
+  const [right,up,forward]=localHead,w=Math.sqrt(1+right[0]+up[1]+forward[2])*.5;
+  const neckSkin=[(forward[1]-up[2])/(4*w),(right[2]-forward[0])/(4*w),(up[0]-right[1])/(4*w),w];
+  r.mesh('custody-head-'+role,()=>Landmarks.deckHead(role),neck,1,axes,{mode:24,neck:neckSkin},'#ffffff','art/deck-heads.webp');
   if(medic)for(const side of [-1,1]){
     const root=mountToWorld([side*.084,.125,-.055],neck,axes,1);
     const sway=.066*gait*Math.sin(phase-.85+side*.25);

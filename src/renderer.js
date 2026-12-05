@@ -33,6 +33,9 @@ function sphereMesh(lon=44,lat=26){
  for(let i=0;i<lon;i++)for(let j=0;j<lat;j++)for(let [x,y] of [[i,j],[i+1,j],[i+1,j+1],[i,j],[i+1,j+1],[i,j+1]]){let a=vert(x,y);p.push(...a);n.push(...a);c.push(.8,.85,.9);e.push(0)}
  return {p,n,c,e}
 }
+// Heights are local to the crew's neck pivot. Both renderers keep the skin
+// at the collar with the torso and apply the full head turn above the jaw.
+const collarHeight=-.006,jawHeight=.072;
 const commonGL=`
 precision highp float;
 uniform vec3 eye,vr,vu,vf; uniform vec2 lens;
@@ -164,9 +167,15 @@ class SpaceRenderer{
   }`;
   this.geo=program(commonGL+`
   attribute vec3 aP,aN,aC; attribute float aE; attribute vec2 aUV; varying vec2 surfaceUV; uniform mat3 orient; uniform vec3 pos,scale; varying vec3 normal,col,loc,fromEye,localN; varying float em;
-  uniform vec4 fault,grain;uniform float rockVein;
+  uniform vec4 fault,grain,collarRotation;uniform float rockVein;
   void main(){
    vec3 point=aP,n=aN;col=aC;surfaceUV=aUV;
+   if(collarRotation.w>0.&&aP.y<${jawHeight}){
+    float weight=1.-smoothstep(${collarHeight},${jawHeight},aP.y);
+    vec4 q=normalize(mix(vec4(0.,0.,0.,1.),collarRotation,weight));
+    point+=2.*cross(q.xyz,cross(q.xyz,point)+q.w*point);
+    n+=2.*cross(q.xyz,cross(q.xyz,n)+q.w*n);
+   }
    if(fault.w>0.){
     float d=dot(point,fault.xyz)-fault.w;
     point=(point-.73*max(0.,d)*fault.xyz)*grain.xyz;
@@ -668,6 +677,8 @@ class SpaceRenderer{
   return result;
  }
  mesh(key,build,pos,scale=1,basis=null,mode=0,color='#ffffff',texture=null,deckLight=null,revealZ=null,paintCenter=null,geology=null){
+  const neck=typeof mode==='object'?mode.neck:null;
+  if(neck)mode=mode.mode;
   if(mode===15&&this.gl&&this.ringMeshes){
    this.ringMeshes.push([key,build,pos,scale,basis,mode]);return;
   }
@@ -703,8 +714,11 @@ class SpaceRenderer{
    revealAxis=basis.map((axis,i)=>V.dot(axis,plane.axis)*scale[i]/plane.scale);
    revealZ=V.dot(V.sub(plane.origin,pos),plane.axis)/plane.scale;
   }
-  if(!gl){this.faces.push({obj,owner:this.canvasBody,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,deckLight,revealZ,revealAxis});return}
+  if(!gl){this.faces.push({obj,owner:this.canvasBody,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,deckLight,revealZ,revealAxis,neck});return}
   const p=this.geo;
+  if(neck||this.flexedNeck){
+   gl.uniform4fv(this.loc(p,'collarRotation'),neck||[0,0,0,0]);this.flexedNeck=!!neck;
+  }
   if(geology){
    gl.uniform4f(this.loc(p,'fault'),...geology.plane,geology.depth);
    gl.uniform4f(this.loc(p,'grain'),...geology.axes,geology.phase);
