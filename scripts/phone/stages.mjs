@@ -255,4 +255,95 @@ const orbit=['golden-hollow-horizon','twin-world-ice','twin-world-highlands','ma
  await ctx.ev('(flight.view="chase",flight.cam=null,renderFlightFrame(0),updateHUD(),true)');await ctx.shot('chase');
 }}));
 
-export const stages=[...menus,...docked,...cockpit,...combat,...docking,...notebook,...cinematic,...orbit];
+// One armed bounty from the dispatch board to the docking after it, every command a touch.
+// Page script is used only to pick a board that offers a bounty and to read state.
+const hostileFix=`(()=>{
+ if(mode!=='flight')return {mode};
+ let best=null,range=Infinity;
+ for(const e of world){if(e.dead||!isHostile(e)||!sensorVisible(e))continue;const d=dist(e.pos,flight.pos);if(d<range){range=d;best=e}}
+ const out={mode,mission:p.mission?p.mission.step:null,contracts:p.contracts,credits:p.credits,shield:p.shield/maxShield(),hull:p.hull/maxHull(),auto:flight.auto!=null,consoleOpen:!!flight.consolePage};
+ if(best){const q=renderer.project(best.pos);Object.assign(out,{range,x:q.x,y:q.y,ahead:q.z>1,focused:focusId===best.id})}
+ return out;
+})()`;
+const mission=[{id:'mission-bounty',group:'mission',item:9,run:async ctx=>{
+ const d=ctx.driver,other=ctx.orientation==='portrait'?'landscape':'portrait',log=[];
+ const note=(event,extra={})=>log.push({t:Math.round((Date.now()-began)/100)/10,event,...extra});
+ const began=Date.now();
+ const board=await ctx.ev(`(()=>{p=newPilot('free');Object.assign(p,{system:'New York',port:'Newark Station'});AudioDeck.setVoice(false);spawnLocal();
+  for(let i=0;i<60;i++){const at=jobs().findIndex(j=>j.steps[0].kind==='bounty'&&j.steps.length===1);if(at>=0){stationPage('concourse');return {slot:at,title:jobs()[at].title,reward:jobs()[at].reward,credits:p.credits,contracts:p.contracts}}boardSeed++}
+  return null})()`);
+ if(!board)throw Error('No single-leg bounty on sixty boards');
+ ctx.check('offer',board);
+ await ctx.tap('[data-action="dock:dispatch"]');await ctx.wait(500);await ctx.scrollShots('board');
+ await ctx.tap('[data-action="job:'+board.slot+'"]');note('accepted');
+ await ctx.until('mode==="approach"||mode==="flight"',10000);await ctx.wait(1500);await ctx.shot('launch');
+ if(!await ctx.until('mode==="flight"',90000))throw Error('The launch sequence did not hand over to flight');
+ note('flying');await ctx.wait(800);await ctx.shot('clear-of-port');
+ // Turn the handset over in flight and back again.
+ await d.rotate(other);await ctx.wait(1200);
+ const turned=await ctx.ev('({mode,page,view:flight.view,width:innerWidth,canvas:space.clientWidth})');
+ await ctx.shot('rotated-'+other);
+ await d.rotate(ctx.orientation);await ctx.wait(1200);
+ if(await ctx.ev('mode==="menu"&&page==="pause"')){await ctx.tap('[data-action="back"]');note('resumed after rotation pause')}
+ ctx.check('rotation',{...turned,keptFlying:turned.mode==='flight',canvasFollowed:turned.canvas===turned.width,after:await ctx.ev('mode')});
+ // Autopilot to the objective with cruise engines, from the Controls console.
+ await openConsole(ctx,'Nav');await ctx.tap('[data-action="flightcmd:KeyN"]');await ctx.tap('[data-action="flightcmd:F2"]');
+ await ctx.shot('console-nav');
+ await ctx.tap('[data-action="console:Helm"]');await ctx.tap('[data-action="flightcmd:KeyC"]',{optional:true});await closeConsole(ctx);
+ ctx.check('autopilot',await ctx.ev('({auto:flight.auto!=null,objective:obj()?.name??null,range:obj()?Math.round(dist(obj().pos,flight.pos)):null})'));
+ note('autopilot engaged');
+ const view=await d.viewport(),cx=view.width/2,cy=view.height*(view.width>view.height?.3:.28);
+ let fix=await ctx.ev(hostileFix);
+ for(const end=Date.now()+420000;Date.now()<end&&fix.mode==='flight'&&!(fix.range<1100);){await ctx.wait(1500);fix=await ctx.ev(hostileFix)}
+ note('contact',{range:fix.range&&Math.round(fix.range),mode:fix.mode});
+ await ctx.shot('contact');
+ // Fight: a tap on a raider fires at it, a held drag steers toward it, and once both together.
+ let taps=0,drags=0,chord=null;
+ for(const end=Date.now()+300000;Date.now()<end;){
+  fix=await ctx.ev(hostileFix);
+  if(fix.mode!=='flight'||fix.mission==null||fix.contracts>board.contracts)break;
+  if(fix.range===undefined){await ctx.wait(700);continue}
+  const onGlass=fix.ahead&&fix.x>.1&&fix.x<.9&&fix.y>.08&&fix.y<(view.width>view.height?.55:.5);
+  const tx=Math.min(view.width-12,Math.max(12,fix.x*view.width)),ty=Math.min(view.height*.55,Math.max(view.height*.08,fix.y*view.height));
+  if(onGlass&&!chord&&fix.range<700){
+   const before=await ctx.ev('({yaw:flight.yaw,pitch:flight.pitch,shots:bolts.length})');
+   await d.touches([{id:1,x:cx,y:cy,phase:'start'}]);
+   for(let i=1;i<=6;i++){await d.touches([{id:1,x:cx+(tx-cx)*i/6,y:cy+(ty-cy)*i/6,phase:'move'}]);await ctx.wait(40)}
+   const steering=await ctx.ev('mouse.steer');
+   await d.touches([{id:2,x:tx,y:ty,phase:'start'}]);await ctx.wait(60);await d.touches([{id:2,x:tx,y:ty,phase:'end'}]);await ctx.wait(350);
+   const after=await ctx.ev('({yaw:flight.yaw,pitch:flight.pitch,shots:bolts.length,steer:mouse.steer})');
+   await d.touches([{id:1,x:tx,y:ty,phase:'end'}]);
+   chord={steeringWhileSecondFingerFired:steering&&after.steer,turned:Math.abs(after.yaw-before.yaw)+Math.abs(after.pitch-before.pitch)>1e-3,boltsBefore:before.shots,boltsAfter:after.shots};
+   await ctx.shot('steer-and-fire');
+  }else if(onGlass){await d.tap(tx,ty);taps++;await ctx.wait(180)}
+  else{
+   // Off the glass or astern: hold a drag toward it for a moment.
+   const sx=fix.ahead?tx:(fix.x>.5?view.width-14:14);
+   await d.touches([{id:1,x:cx,y:cy,phase:'start'}]);
+   for(let i=1;i<=5;i++){await d.touches([{id:1,x:cx+(sx-cx)*i/5,y:cy+(ty-cy)*i/5,phase:'move'}]);await ctx.wait(30)}
+   await ctx.wait(450);await d.touches([{id:1,x:sx,y:ty,phase:'end'}]);drags++;
+  }
+  if(taps===12)await ctx.shot('fight');
+ }
+ fix=await ctx.ev(hostileFix);
+ note('fight over',{mode:fix.mode,contracts:fix.contracts,credits:fix.credits});
+ ctx.check('multiTouch',chord);
+ ctx.check('fight',{fireTaps:taps,steerDrags:drags,shield:fix.shield,hull:fix.hull,survived:fix.mode==='flight',contractPaid:fix.contracts>board.contracts,creditsGained:(fix.credits??board.credits)-board.credits});
+ await ctx.shot('after-fight');
+ if(fix.mode==='flight'){
+  // Home: Contacts from the Ship console page, pick the port, Dock.
+  await openConsole(ctx,'Ship');await ctx.tap('[data-action="flightcmd:KeyL"]');await ctx.until('mode==="menu"',5000);
+  await ctx.tap('[data-action="contactband:Solars"]',{optional:true});
+  const port=await ctx.ev('world.find(e=>e.name==="Newark Station")?.id??null');
+  await ctx.tap('[data-action="contact:'+port+'"]');await ctx.shot('contacts');
+  await ctx.tap('[data-action="contactdock:'+port+'"]');note('dock requested');
+  const home=await ctx.until('mode==="station"',480000,1000);
+  note(home?'docked':'not docked',{mode:await ctx.ev('mode')});
+  ctx.check('returned',{docked:home,port:await ctx.ev('p.port'),credits:await ctx.ev('p.credits'),contracts:await ctx.ev('p.contracts')});
+  await ctx.wait(800);await ctx.shot('docked');
+ }
+ ctx.check('timeline',log);
+ ctx.check('timelineNote','Seconds of wall clock in this engine at the machine load of the run. Not phone performance.');
+}}];
+
+export const stages=[...menus,...docked,...cockpit,...combat,...docking,...notebook,...cinematic,...orbit,...mission];

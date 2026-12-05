@@ -2,7 +2,7 @@
 // It serves the working tree itself, so no build and no other server is needed.
 //   PHONE_PORT (default 8473)      static game server on 127.0.0.1
 //   PHONE_CDP_PORT (default 9373)  Chrome remote debugging port
-// Options: {canvas, preset:'iphone'|'android', dpr, orientation, port, cdpPort, chrome}
+// Options: {canvas, preset:'iphone'|'android'|'iphone17-safari', dpr, orientation, port, cdpPort, chrome}
 // An emulated phone is evidence for layout and touch handling in Blink. Its frame times
 // come from a software compositor and say nothing about a real handset.
 import {spawn} from 'node:child_process';
@@ -18,7 +18,10 @@ export const presets={
  iphone:{width:390,height:844,dpr:3,platform:'iPhone',
   userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'},
  android:{width:412,height:915,dpr:2.625,platform:'Linux armv81',
-  userAgent:'Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'}
+  userAgent:'Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'},
+ // The page area iPhone 17 Safari leaves visible around its bars, as measured in the iOS Simulator.
+ 'iphone17-safari':{width:402,height:714,landscape:{width:874,height:338},dpr:3,platform:'iPhone',
+  userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'}
 };
 // isTrusted of the events each input method produces, checked by the survey's own probe too.
 export const inputTrust={tap:'trusted',swipe:'trusted',touches:'trusted',evaluate:'synthesized'};
@@ -41,7 +44,7 @@ function serve(port){
 
 export async function createDriver(options={}){
  const preset=presets[options.preset||'iphone'];
- if(!preset)throw Error('Unknown preset '+options.preset+' (iphone, android)');
+ if(!preset)throw Error('Unknown preset '+options.preset+' ('+Object.keys(presets).join(', ')+')');
  const port=Number(options.port||process.env.PHONE_PORT||8473),cdpPort=Number(options.cdpPort||process.env.PHONE_CDP_PORT||9373);
  const dpr=Number(options.dpr||preset.dpr);
  const bin=options.chrome||process.env.CHROME_BIN||(process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':'google-chrome');
@@ -89,7 +92,7 @@ export async function createDriver(options={}){
   jobs.set(id,{resolve,reject,timer});ws.send(JSON.stringify({id,method,params}));
  });
  const metrics=()=>{
-  const wide=orientation==='landscape',width=wide?preset.height:preset.width,height=wide?preset.width:preset.height;
+  const wide=orientation==='landscape',width=wide?preset.landscape?.width??preset.height:preset.width,height=wide?preset.landscape?.height??preset.width:preset.height;
   return send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:dpr,mobile:true,screenWidth:width,screenHeight:height,
    screenOrientation:wide?{type:'landscapePrimary',angle:90}:{type:'portraitPrimary',angle:0}});
  };

@@ -6030,6 +6030,23 @@ test('looking aft in the cockpit turns around the pilot seat and keeps each hull
  assert.ok(run("dist(front.eye,aft.eye)<1e-8&&V.dot(front.basis[2],aft.basis[2])<-.9999&&V.dot(front.basis[1],aft.basis[1])>.9999"));
  assert.ok(run("frames.size===4&&[...frames.values()].every(Boolean)&&dist(exterior.eye,aft.eye)>10"));
 });
+test('rear warning lamps stay on screen when a handset crops the aft frame',()=>{
+ const run=game();
+ const rows=run(`(()=>{const out=[];flight.view='cockpit';flight.rearLook=true;flight.controlBank=0;
+  for(const [w,h] of [[390,844],[844,390],[874,338],[1440,900]])for(const [i,hull] of U.ships.entries()){
+   const fit=cockpitFit(hull);p.ship=i;Art.images.set('art/cockpit-aft-'+fit.frame+'.webp',{complete:true,naturalWidth:1672,naturalHeight:941});
+   const f=pilotPlateFrame(w,h),size=f.height*.08,raw=[f.left+f.width*.1,f.top+f.height*.11];
+   out.push({w,h,frame:fit.frame,size,raw,lamps:aftLampCenters(w,h,f,.1,.11,size)});
+  }
+  flight.rearLook=false;return out})()`);
+ assert.ok(rows.length>12);
+ for(const r of rows){
+  for(const [x,y] of r.lamps)assert.ok(Math.abs(x)<=r.w/2-r.size/2&&Math.abs(y)<=r.h/2-r.size/2,r.frame+' lamp at '+x+','+y+' on '+r.w+'×'+r.h);
+  assert.ok(r.lamps[0][0]<0&&r.lamps[1][0]>0,'one lamp on each side');
+  // A desktop frame is not cropped there, so its lamps stay where the yard painted them.
+  if(r.w===1440)assert.deepEqual(Array.from(r.lamps[0]),Array.from(r.raw));
+ }
+});
 test('an upright handset keeps the whole center glass and switch rail of every flight deck on screen',()=>{
  const run=game();
  const spans=run(`(()=>{const out=[];
@@ -9770,6 +9787,45 @@ test('the Vigil quartermaster sells a subsidized thruster with the original rank
  assert.equal(run("Hardware.thruster.filter(s=>s.jacket).every(s=>s.speed===1&&s.tier===1)"),true);
 });
 
+test('every commodity counter keeps its surveyed stock and posted prices',()=>{
+ const run=game();
+ // Base prices of the 38 traded goods.
+ assert.equal(run("U.goods.filter(g=>g.standardCommodity).map(g=>g.name+':'+g.base).join(',')"),
+  'Food Rations:58,Water:30,Oxygen:10,H-Fuel:300,Pharmaceuticals:152,Consumer Goods:60,Scrap Metal:5,Hull Panels:80,Engine Components:225,Optronics:210,Mining Machinery:150,Construction Machinery:100,Diamonds:660,Niobium:320,Gold:425,Silver:280,Copper:40,Cobalt:120,Beryllium:120,Boron:120,Basic Alloy:40,Super Alloy:120,High-Temperature Alloy:80,Hydrocarbons:40,Superconductors:100,Polymers:60,Optical Chips:80,Gate/Lane Parts:140,Light Arms:280,Luxury Consumer Goods:180,Luxury Food:160,Fertilizer:30,Terraforming Gases:5,MOX:240,Toxic Waste:2,Alien Organisms:100,Artifacts:270,Cardamine:750');
+ // One line per berth: the goods sold there, then the posted price of all 38 goods in the order above.
+ const ledger=run("systems.flatMap(s=>(s.ports||[]).map(o=>{const stock=CommodityMarkets.stock(s.name,o.name);return stock?o.name+'>'+stock.slice().sort().join(',')+'>'+U.goods.filter(g=>g.standardCommodity).map(g=>CommodityMarkets.price(s.name,o.name,g.name)).join(','):null})).filter(Boolean).sort().join('\\n')");
+ const lines=ledger.split('\n');
+ assert.equal(lines.length,161);
+ assert.equal(lines.reduce((n,line)=>n+line.split('>')[1].split(',').filter(Boolean).length,0),829);
+ assert.equal(lines.find(line=>line.startsWith('Manhattan>')),'Manhattan>Boron,Consumer Goods,Food Rations,H-Fuel,Luxury Consumer Goods,Oxygen,Pharmaceuticals,Water>50,15,5,360,120,66,5,80,225,210,150,130,990,912,850,630,40,120,120,156,40,120,80,40,100,60,80,140,154,180,1200,30,5,240,2,100,1283,1500');
+ assert.equal(createHash('sha256').update(ledger).digest('hex'),'85da2a7e7cc3af379fef339169e5caec3671680848510d2543f24cf265994d0e');
+ // A posted price is the same whether the pilot buys or sells.
+ assert.equal(run("(()=>{const g=U.goods.find(o=>o.name==='Boron'),q=quoteAt(g,systemByName('New York'),'Manhattan');return q.buy+'/'+q.sell})()"),'156/156');
+});
+test('every thruster, dropper, dispenser and generator counter keeps its surveyed stock',()=>{
+ const run=game();
+ // One line per berth: thrusters, then mine droppers and decoy dispensers, then generator families.
+ const ledger=run("systems.flatMap(s=>(s.ports||[]).map(o=>{const t=ThrusterMarkets.stock(o.name)||[],m=[...(OrdnanceMarkets.stock(s.name,o.name)||[])],g=[...(ShieldMarkets.stock(s.name,o.name)||[])];return t.length+m.length+g.length?o.name+'>'+t.slice().sort().join(',')+'>'+m.sort().join(',')+'>'+g.sort().join(','):null})).filter(Boolean).sort().join('\\n')");
+ const lines=ledger.split('\n'),pairs=column=>lines.reduce((n,line)=>n+line.split('>')[column].split(',').filter(Boolean).length,0);
+ assert.equal(lines.length,162);
+ assert.deepEqual([pairs(1),pairs(2),pairs(3)],[192,800,584]);
+ assert.equal(lines.find(line=>line.startsWith('Manhattan>')),'Manhattan>yard>mooring,scentline,spangle>graviton-1,graviton-2');
+ assert.equal(createHash('sha256').update(ledger).digest('hex'),'811d668493a9f617e30f1c8c34feff96b45bdcac86722d514258150639da34f9');
+ assert.equal(run("JSON.stringify([ThrusterMarkets.stock('Battleship Night Ferry'),[...OrdnanceMarkets.stock('Omicron Minor','Battleship Night Ferry')],[...ShieldMarkets.stock('Omicron Minor','Battleship Night Ferry')]])"),
+  '[["coaster","vigil"],["heelhook","mudpike","wirefin","auger","whitecap"],["molecular-6","vigil"]]');
+ // No counter sells a scanner or a tractor: every hull carries its own.
+ assert.equal(run("Object.keys(Hardware).sort().join()"),'countermeasure,mine,shield,thruster');
+});
+test('the thirteen surveyed campaign-locked passages and the one open-flight shortcut are marked',()=>{
+ const run=game();
+ assert.equal(run("Object.entries(PassageDetails).filter(([,d])=>d.portals?.some(portal=>portal.restricted)).map(([pair])=>pair).sort().join('; ')"),
+  'Alaska|New York; Cambridge|Leeds; Cambridge|Omega-3; Chugoku|Sigma-13; Chugoku|Tohoku; Dublin|Leeds; Frankfurt|Hamburg; Hokkaido|Tohoku; Leeds|Magellan; Magellan|New York; New Berlin|Sigma-13; Omicron Beta|Omicron Major; Omicron Beta|Omicron Minor; Omicron Major|Omicron Minor');
+ assert.equal(run("PassageDetails['Omicron Beta|Omicron Major'].adapted"),true);
+ assert.equal(run("Object.entries(PassageDetails).filter(([,d])=>d.adapted&&d.portals?.some(portal=>portal.restricted)).map(([pair])=>pair).join('; ')"),'Omicron Beta|Omicron Major; Omicron Beta|Omicron Minor');
+ // The lock sits on the hole between Cambridge and Omega-3, and on the second hole between Frankfurt and Hamburg.
+ assert.equal(run("JSON.stringify(PassageDetails['Cambridge|Omega-3'].portals.map(portal=>portal.kind+(portal.restricted?'!':'')))"),'["gate","hole!"]');
+ assert.equal(run("JSON.stringify(PassageDetails['Frankfurt|Hamburg'].portals.map(portal=>portal.kind+(portal.restricted?'!':'')))"),'["hole","hole!"]');
+});
 test('eighty surveyed generators keep their capacity, recharge, rebuild, cutoff, power draw, field type and price',()=>{
  const run=game();
  // id, source capacity, source recharge per second, price. Flight shields are 0.15 of the source capacity.
