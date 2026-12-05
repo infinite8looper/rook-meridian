@@ -2843,19 +2843,73 @@ test('Haven clearance, the strike and the lifeboat keep their time through a pil
  assert.ok(Math.abs(run('havenElapsed()')-11.1)<1e-6);
  assert.equal(run('heard.at(-1).speaker'),'Nell Armitage');
  assert.ok(Math.abs(run('heard.at(-1).offset')-(11.1-8.92))<1e-6);
- run(`while(mode==='cine')updateHavenOpening(.05,false);`);
+ run(`while(cinema?.chapter.haven)updateHavenOpening(.05,false);`);
  assert.equal(run('new Set(heard.filter(h=>havenRadio.some(f=>f.line===h.line)).map(h=>h.line)).size'),6);
  assert.equal(run("cues.filter(c=>c==='explosion').length"),4);
- assert.ok(run("!p.havenOpening&&p.recruitment&&mode==='station'&&p.port==='Manhattan'"));
+ assert.ok(run("!p.havenOpening&&cinema.chapter.hearthArrival&&p.port==='Manhattan'"));
+ run(`while(hearthArrivalElapsed()<55)updateHearthArrival(.05,false);
+ save();const admitting=JSON.stringify(p);readStore=()=>JSON.parse(admitting);startPilot('classic');`);
+ assert.ok(Math.abs(run('hearthArrivalElapsed()')-55)<.051);
+ assert.equal(run('heard.at(-1).speaker'),'Elias Rook');
+ assert.ok(Math.abs(run('heard.at(-1).offset')-3)<.051);
+ run(`while(cinema?.chapter.hearthArrival)updateHearthArrival(.05,false);`);
+ assert.equal(run('new Set(heard.filter(h=>hearthArrivalFrames.some(f=>f.line===h.line)).map(h=>h.line)).size'),12);
+ assert.ok(run("!p.hearthArrival&&p.recruitment&&mode==='station'&&p.port==='Manhattan'"));
  run(`const arrived=JSON.stringify(p);readStore=()=>JSON.parse(arrived);startPilot('classic');`);
  assert.ok(run("mode==='station'&&!p.havenOpening"));
  assert.ok(run("dist(havenBoatPose(havenEscape+4).pos,havenBoatPose(havenEscape+5).pos)>99.99&&havenBoatPose(havenOpeningEnd).thrust===0"));
  assert.equal(run('havenPatrol.length+havenIntruders.length'),6);
 });
+test('Hearth attendants hold both rails, the family keep their hands together and Rook signs the reader',()=>{
+ const run=game();
+ const errors=run(`(()=>{
+   const e={grip:0,family:0,thumb:0,ankle:0,ground:Infinity};let parts;
+   renderer.mesh=(key,build,pos,scale,basis)=>{parts[key]={pos,scale,basis}};
+   for(const t of [0,9,16,27,32,41,44,65,85,87,89,103,109,115,118]){
+     const cart=hearthStretcherPose(t);
+     for(const actor of hearthArrivalCast(t,cart)){
+       parts={};arrivalActor(actor,t);
+       const point=(name,side,local)=>{
+         const m=parts['arrival '+name+' '+actor.role+side];return mountToWorld(local,m.pos,m.basis,m.scale);
+       };
+       for(const s of [-1,1]){
+         const hand=point('forearm',s,[0,-.295,0]),foot=point('boot',s,[0,0,0]);
+         e.ankle=Math.max(e.ankle,dist(foot,point('shin',s,[0,-.405,0])));
+         e.ground=Math.min(e.ground,point('boot',s,[0,-.128,0])[1]);
+         if(actor.grips)e.grip=Math.max(e.grip,dist(hand,actor.grips(s)));
+         if(actor.hand?.side===s&&actor.hand.weight>.999){
+           if(actor.role==='rook'){
+             const m=parts['Rook thumb 2'],tip=mountToWorld([0,-m.scale[1],0],m.pos,m.basis,1);
+             e.thumb=Math.max(e.thumb,dist(tip,V.add(admissionPad,[0,.008,0])));
+           }else e.family=Math.max(e.family,dist(hand,actor.hand.at));
+         }
+       }
+     }
+   }
+   return e;
+ })()`);
+ assert.ok(errors.grip<1e-6&&errors.family<1e-6&&errors.thumb<.001,JSON.stringify(errors));
+ assert.ok(errors.ankle<.001&&errors.ground>=0,JSON.stringify(errors));
+});
+test('Hearth speech opens only the speaking face and the lower lip returns to its photograph',()=>{
+ const run=game();const state=run(`(()=>{
+   const mesh=Landmarks.deckHead('doctor'),skin=new DeckNeckSkin(mesh),rot=[0,0,0,1];
+   const f=hearthArrivalFrames.find(f=>f.speaker==='Sima Ilyan');let peak=0,other=0;
+   for(let t=f.at;t<f.at+f.seconds;t+=.035){
+    peak=Math.max(peak,arrivalSpeech(t,'doctor'));other=Math.max(other,arrivalSpeech(t,'rook'),arrivalSpeech(t,'kez'));
+   }
+   const mouth=mesh.e.findIndex((e,j)=>e===-3&&Math.abs(mesh.p[j*3])<.005&&mesh.p[j*3+2]>.09)*3+1;
+   skin.pose(rot,1);const gap=mesh.p[mouth]-skin.p[mouth];skin.pose(rot,0);
+   return {peak,other,gap,rest:Math.abs(mesh.p[mouth]-skin.p[mouth]),quiet:arrivalSpeech(f.at+f.seconds+.1,'doctor')};
+ })()`);
+ assert.ok(state.peak>.85&&state.other===0&&state.quiet===0,JSON.stringify(state));
+ assert.ok(state.gap>.010&&state.gap<.013&&state.rest<1e-6,JSON.stringify(state));
+});
+
 test('both Hearth recruitment conversations survive reload and lead to a docked ship handover',()=>{
  for(const concern of ['lonner','ship']){
   const run=game();
-  run(`mountViewer=()=>{};readStore=()=>null;startPilot('classic');advanceScene(true);`);
+  run(`mountViewer=()=>{};readStore=()=>null;startPilot('classic');advanceScene(true);advanceScene(true);`);
   assert.ok(run("mode==='station'&&lastPortTab==='bar'&&!p.mission&&p.port==='Manhattan'"));
   run("stationPage('outfit');hearthAction('accept');launch()");
   assert.ok(run("mode==='station'&&!p.mission&&p.recruitment.outfit===0"));
@@ -3587,6 +3641,21 @@ test('Slate escorts exchange a glance and the medic looks at the instrument whil
  assert.ok(sample.late.dial>.985,JSON.stringify(sample.late));
  assert.ok(sample.error<1e-6,JSON.stringify(sample));
  assert.deepEqual(sample.reply,sample.repeat);
+});
+
+test('the medic acquires the valve with her eyes before her head turns and holds her gaze on the dial',()=>{
+ const run=game();const [rest,anticipation,turn,settled,reading]=run(`(()=>{
+   let head;
+   renderer.mesh=(key,make,pos,k,basis,material)=>{
+     if(key==='custody-head-medic')head={direction:basis[2],eyes:material.eyes};
+   };
+   return [9.70,9.95,10.5,11.2,15].map(deckAge=>{cinema={deckAge};renderCustodyDeck();return head});
+ })()`);
+ assert.ok(anticipation.direction.every((v,i)=>Math.abs(v-rest.direction[i])<1e-6));
+ assert.ok(anticipation.eyes[1]>rest.eyes[1]+.0001);
+ assert.ok(turn.direction[1]<anticipation.direction[1]-.2&&turn.eyes[1]>.002);
+ assert.ok(Math.hypot(...settled.eyes)<.0002);
+ assert.ok(reading.eyes[0]>.002&&reading.eyes[0]<.009);
 });
 
 test('the receiving medic keeps a hand on the turning pressure wheel and the dial follows the valve',()=>{

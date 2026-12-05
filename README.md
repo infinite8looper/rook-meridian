@@ -1249,6 +1249,18 @@ The market, growers’ benches and residential blocks sit beneath separate press
 | --- | --- | --- |
 | ![Packet Nine clearing the cargo arm at Haven Seven](https://infinite8looper.github.io/rook-meridian/previews/haven-seven-departure.webp) | ![Three unidentified ships reveal themselves outside Haven Seven](https://infinite8looper.github.io/rook-meridian/previews/haven-seven-watch.webp) | ![The rescue boat pulling away from Haven Seven](https://infinite8looper.github.io/rook-meridian/previews/haven-seven-lifeboat.webp) |
 
+The relief boat reaches Hearth’s eastern apron. Kez accompanies the stretcher, Doctor Ilyan asks who can sign for Silas Lonner, and a family crosses toward the waiting benches. You can skip either opening scene or resume in the middle of a conversation.
+
+[Watch the complete medical arrival with game audio](https://infinite8looper.github.io/rook-meridian/previews/hearth-east-apron.mp4)
+
+| The rescue boat at Hearth | The stretcher team |
+| --- | --- |
+| ![The eastern arcade, rescue boat and public flight line](https://infinite8looper.github.io/rook-meridian/previews/hearth-rescue-apron.webp) | ![Two attendants move Lonner while Kez and Rook accompany him](https://infinite8looper.github.io/rook-meridian/previews/hearth-ambulance-team.webp) |
+
+| Signing the ward register | Watching the stretcher leave |
+| --- | --- |
+| ![Rook reaches for the admissions reader across from Doctor Ilyan](https://infinite8looper.github.io/rook-meridian/previews/hearth-ward-admission.webp) | ![The party separates as the stretcher proceeds to the ward](https://infinite8looper.github.io/rook-meridian/previews/hearth-ward-departure.webp) |
+
 In free flight or after the Hearth reunion, fly about 17.5 km east-northeast from Glass Gate Station in Veil-17. Thirteen pieces of the station are still there, from the customs watch and passenger quarters to the water plant and the freight lift. Approach a piece and use **O** to read its section plates. Rook’s notebook keeps the fix, his recollection and a model you can turn to inspect the exposed decks.
 
 | The receiving hall | Lift crew quarters |

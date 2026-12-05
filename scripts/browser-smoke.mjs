@@ -221,6 +221,10 @@ try{
      const click=action=>ui.querySelector('[data-action="'+action+'"]').click();
      showHome();click('campaigns');click('slot:classic');
      if(!cinema?.chapter.haven)throw Error('Missing opening flight');click('skip');
+     if(!cinema?.chapter.hearthArrival||p.port!=='Manhattan')throw Error('Missing medical arrival');
+     updateHearthArrival(3.1,false);click('next');
+     if(cinema.frames[cinema.index].speaker!=='Meridian Wire'||cinema.index!==2)throw Error('Arrival dialogue did not advance');
+     click('skip');
      const audio=await fetch(VoiceBank.clips[VoiceBank.key(hearthMeetings.bar[0][1],'Bartender')]);
      const pcm=await new OfflineAudioContext(1,1,24000).decodeAudioData(await audio.arrayBuffer());
      click('hearth:skip');click('hearth:lonner');click('dock:outfit');

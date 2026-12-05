@@ -49,7 +49,7 @@ In each review record the game revision, renderer, scene key, route, clip URL, r
 
 ## Receiving-deck review
 
-The runtime has one articulated full-body sequence. Slate’s medic and the two escorts each have a distinct performance on the same 19-second camera move. The subsequent signed receipt uses an illustrated still. Station dialogue and the radio use portraits or room illustrations. The other exterior cinematics move the ships and the camera. A transition across a photograph provides no evidence of joint motion. Keep newly introduced character performances on this review list.
+Slate’s medic and the two escorts each have a distinct performance on the same 19-second camera move. The subsequent signed receipt uses an illustrated still. Station dialogue and the radio use portraits or room illustrations. The other exterior cinematics move the ships and the camera. A transition across a photograph provides no evidence of joint motion. Keep newly introduced character performances on this review list.
 
 | Performance | What to inspect in the current in-game recording | Jeremy’s decision |
 | --- | --- | --- |
@@ -61,3 +61,21 @@ The runtime has one articulated full-body sequence. Slate’s medic and the two 
 The MakeHuman Community’s CC0 game rig supplied the measured finger segment lengths for the medic’s working hand. The glove mesh, timing and tracking are original to infinite8looper studios. Thumb and fingers each have three linked segments. Check grasp and release in both the six-second close-up and the full movement. [Pinned source rig](https://github.com/makehumancommunity/mpfb2/blob/3dd4b202ab5c2f1ac47e391d89302e0258ca3803/src/mpfb/data/rigs/standard/rig.game_engine.json)
 
 The medic and guards now wear clothing shaped around the source body’s humerus, forearm, thigh and calf. To reproduce the measurements, run `python3 scripts/sample-crew-anatomy.py base.obj weights.game_engine.json` with NumPy and the two pinned files above. The script checks both input hashes and emits the table used in `src/landmarks.js`. At seven distances from each joint it measures the weighted skin surface in sixteen directions, beginning below the shoulder or hip where a whole cross section is exposed. Both legs retain the offset of the calf behind the shin. Pockets, seams and tape follow the fabric, and the fitted mesh tapers back to the existing cuff or joint for the hand and foot contacts. All eighteen garment and boot variants passed the 26-view first-surface check. The thirteen existing contact, gaze, skin and garment regressions passed. Jeremy’s four performances above are ready for review with this revision.
+
+The face now has a measured nose, chin, mouth, cheek and orbital surface. Run `python3 scripts/sample-crew-anatomy.py --face base.obj` against the pinned CC0 body to reproduce the 57 height samples across 23 lateral positions. The builder fits that surface to the cast photographs and joins it to the moving neck. The medic and both escorts acquire their next gaze target 140 milliseconds before their head turns. The pupil shift is confined to the photographed eye opening in both renderers. The cheek, lids, nose and brows retain their surface positions. Independent blinking and speech articulation on Slate are still open. At Hearth the speaking passengers and doctor have a separate lip seam and jaw movement driven by their own recorded lines.
+
+For the current closer view, use the two `slate-medical-inspection` stills, the six-second `slate-valve-check` and the nineteen-second `slate-receiving-walk` from each renderer. On this machine the capture directories are `/private/tmp/rook-eye-lead-webgl` and `/private/tmp/rook-eye-lead-canvas`. Both movies must show the hand returning to the rail before the next performance. Automated checks cover the ahead-of-head glance, maintained dial gaze, glove and neck contacts. All three heads passed the 26-view mesh audit. The four decisions above belong to Jeremy.
+
+
+## Hearth arrival review
+
+The first campaign landing stages eight people on one apron. Recreate the full performance with `npm run previews -- --only hearth-east-apron --output /private/tmp/rook-medical-film`. The four still recipes are `hearth-rescue-apron`, `hearth-ambulance-team`, `hearth-ward-admission` and `hearth-ward-departure`. Pass `--canvas` to compare the fallback. The reference sheet on this machine is `/private/tmp/rook-hearth-medical-board.jpg`. The story and reference timing are in [the opening comparison](CAMPAIGN-REBUILD.md#haven-seven-and-the-hearth-arrival).
+
+| Performance | Review at normal speed | Jeremy’s decision |
+| --- | --- | --- |
+| Two attendants and Lonner | At 20–44 s inspect the forward attendant pulling, the rear attendant pushing, both palms on each rail, the wheels turning, and Lonner’s head against the pillow. Watch the restart at 96 s and the last wheel clear the ward threshold. | Awaiting sign-off |
+| Waiting family | At 7–33 s the girl follows the yellow lane markings, glances up at her father and crosses with him. Their shared grip accommodates their different heights. Check foot support as they stop by the benches. | Awaiting sign-off |
+| Kez Marr | Kez keeps his wrapped hand clear of the stretcher, remembers the boot catching underneath and watches Rook after the stretcher leaves. Inspect his eye line, weight and coat against his chapter-four portrait. | Awaiting sign-off |
+| Rook and Doctor Ilyan | From 44 s watch each speaker’s face, the silent listener, Rook’s downward glance and the left thumb touching glass at 85–89 s. The visible reader changes state and the other fingers stay above the glass. | Awaiting sign-off |
+
+Rook, Kez and Ilyan open their jaws from envelopes measured at 20 Hz from their installed recordings. Rebuild after changing a take with `node scripts/sample-speech-motion.mjs`. Lip aperture follows voiced energy. Consonant-specific tongue shapes, independent blinks and shoulder deformation under clothing still need visual work.

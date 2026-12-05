@@ -1,4 +1,10 @@
 globalThis.SIRIUS_ART={
+  "art/arrival-family.webp": "assets/art/arrival-family.webp",
+  "art/arrival-travelwear.webp": "assets/art/arrival-travelwear.webp",
+  "art/arrival-survivors.webp": "assets/art/arrival-survivors.webp",
+  "art/arrival-faces.webp": "assets/art/arrival-faces.webp",
+  "art/arrival-workwear.webp": "assets/art/arrival-workwear.webp",
+  "art/hearth-apron-materials.webp": "assets/art/hearth-apron-materials.webp",
   "art/sky-haven.webp": "assets/art/sky-haven.webp",
   "art/golden-field-materials.webp": "assets/art/golden-field-materials.webp",
   "art/deck-bay-materials.webp": "assets/art/deck-bay-materials.webp",

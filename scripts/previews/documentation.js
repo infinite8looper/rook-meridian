@@ -1,6 +1,11 @@
 // These pilots run inside the browser capture tab. All drawing and HUD updates
 // belong to the shipped game. No screenshot pixels are inputs to these recipes.
 function documentationPreview(scene,pointShip){
+ if(scene.hearthArrival!=null){
+  p=newPilot('classic');p.hearthArrival={at:scene.hearthArrival};spawnLocal();beginHearthArrival();
+  if(cinema?.frames[cinema.index].shot!=='arrival')throw Error('Hearth medical arrival missing');
+  return ()=>updateHearthArrival(0);
+ }
  if(scene.havenOpening!=null){
   p=newPilot('classic');p.havenOpening={at:scene.havenOpening};spawnLocal();beginHavenOpening();
   if(cinema?.frames[cinema.index].shot!=='haven')throw Error('Haven Seven opening missing');

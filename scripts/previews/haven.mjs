@@ -36,12 +36,44 @@ export async function havenFilm(evaluate){
  }};
 }
 
+// Accumulate evidence inside the capture tab as each mesh reaches the game.
+export async function hearthFilm(evaluate){
+ const radio=await evaluate(`(()=>{
+  const submit=renderer.mesh.bind(renderer);
+  if(!lastRender)lastRender=performance.now();
+  const obs=globalThis.apronRecording={cast:new Set(),speakers:new Set(),lines:new Set(),reader:new Set(),
+   trolley:[],door:0,admissionStill:false};
+  renderer.mesh=(key,build,pos,scale,basis,material,...args)=>{
+   if(key.startsWith('arrival head ')){
+    const role=key.slice('arrival head '.length);obs.cast.add(role);
+    if(material?.jaw>.2)obs.speakers.add(role);
+   }
+   if(key==='Hearth ambulance trolley'){
+    obs.trolley.push(pos[2]);if(hearthArrivalElapsed()>58&&hearthArrivalElapsed()<83&&Math.abs(pos[2]-4)<.01)obs.admissionStill=true;
+   }
+   if(key==='Hearth ward door')obs.door=Math.max(obs.door,Math.abs(pos[0]));
+   if(key.startsWith('Hearth reader '))obs.reader.add(key.slice(13));
+   if(cinema.frames[cinema.index].line)obs.lines.add(cinema.index);
+   return submit(key,build,pos,scale,basis,material,...args);
+  };
+  updateHearthArrival(0);
+  return hearthArrivalFrames.filter(f=>f.line).map(f=>({at:f.at,path:VoiceBank.clips[VoiceBank.key(f.line,f.speaker)]}));
+ })()`);
+ return {radio,frame(){},async finish(){
+  const s=await evaluate(`(()=>{const o=apronRecording;return {cast:[...o.cast],speakers:[...o.speakers],lines:o.lines.size,
+    reader:[...o.reader],start:o.trolley[0],end:o.trolley.at(-1),door:o.door,stop:o.admissionStill}})()`);
+  if(s.cast.length!==8||s.speakers.length!==3||s.lines!==12||s.reader.length!==3||Math.abs(s.start+13)>.02||
+     Math.abs(s.end-25)>.02||s.door<3.44||!s.stop)throw Error('Incomplete Hearth medical arrival '+JSON.stringify(s));
+  return 'eight passengers and crew, twelve recorded calls, thumbprint admission and 38 m of stretcher travel';
+ }};
+}
+
 // Verify two different phrases of every call in the final encoded mix. Frame
 // counts alone miss a recorder dropping samples during a slow browser frame.
-export function verifyHavenRadio(movie,build,radio){
+export function verifyRecordedLines(movie,build,radio){
  const rate=4000;
  function pcm(file){
-  const data=execFileSync('ffmpeg',['-v','error','-i',file,'-vn','-ac','1','-af','highpass=f=300','-ar',String(rate),'-f','s16le','pipe:1']);
+  const data=execFileSync('ffmpeg',['-v','error','-i',file,'-vn','-ac','1','-af','highpass=f=300','-ar',String(rate),'-f','s16le','pipe:1'],{maxBuffer:32*1024*1024});
   return new Int16Array(data.buffer,data.byteOffset,data.length/2);
  }
  const mix=pcm(movie);

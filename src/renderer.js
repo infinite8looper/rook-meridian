@@ -12,6 +12,13 @@ const V = {
  }
 };
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+// Row 33 of the fitted head crosses the seam between the lips, in head coordinates.
+const crewLipY=1.335+.346*33/90-1.392;
+function crewJawWeight(x,y,z,edge){
+ if(y>crewLipY+.001||Math.abs(y-crewLipY)<.001&&edge!==-3)return 0;
+ return smoothStep(clamp((z-.053)/.042,0,1))*(1-smoothStep(clamp((Math.abs(x)-.018)/.032,0,1)))*
+   smoothStep(clamp((y+.012)/.062,0,1));
+}
 const rgb=h=>{const n=parseInt(String(h).replace('#',''),16);return [n>>16&255,n>>8&255,n&255].map(x=>x/255)};
 // A material map can cover selected faces of a mesh alongside its normal paint and metal.
 function mapSurfaceTriangles(mesh,start,end,map){
@@ -167,7 +174,7 @@ class SpaceRenderer{
   }`;
   this.geo=program(commonGL+`
   attribute vec3 aP,aN,aC; attribute float aE; attribute vec2 aUV; varying vec2 surfaceUV; uniform mat3 orient; uniform vec3 pos,scale; varying vec3 normal,col,loc,fromEye,localN; varying float em;
-  uniform vec4 fault,grain,collarRotation;uniform float rockVein;
+  uniform vec4 fault,grain,collarRotation;uniform float rockVein,jawOpen;
   void main(){
    vec3 point=aP,n=aN;col=aC;surfaceUV=aUV;
    if(collarRotation.w>0.&&aP.y<${jawHeight}){
@@ -189,6 +196,10 @@ class SpaceRenderer{
     point+=2.*cross(q.xyz,cross(q.xyz,point)+q.w*point);
     n+=2.*cross(q.xyz,cross(q.xyz,n)+q.w*n);
    }
+   if(jawOpen>0.&&aP.y<${crewLipY+.001}&&(abs(aP.y-${crewLipY})>.001||aE== -3.)){
+    float weight=smoothstep(.053,.095,aP.z)*(1.-smoothstep(.018,.050,abs(aP.x)))*smoothstep(-.012,.05,aP.y);
+    point.yz-=vec2(.012,.003)*jawOpen*weight;
+   }
    if(fault.w>0.){
     float d=dot(point,fault.xyz)-fault.w;
     point=(point-.73*max(0.,d)*fault.xyz)*grain.xyz;
@@ -200,7 +211,7 @@ class SpaceRenderer{
    vec3 w=pos+orient*(point*scale);localN=n;normal=normalize(orient*(n/scale));em=aE;loc=point;fromEye=eye-w;gl_Position=project(w);
   }`,
   (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec2 surfaceUV;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief,surfaceAtlas;uniform float atlasReady;uniform float hasTex,hasRelief,fogDensity;uniform vec4 deckLightUV;uniform vec4 revealPlane;uniform vec3 fogColor,sceneLight;uniform float roomLight;uniform mat3 orient;
-  uniform vec3 eye;uniform vec4 workLamps[2];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
+  uniform vec3 eye;uniform vec2 pupilShift;uniform vec4 workLamps[2];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
   ${cloudLight}
   vec4 sphereSample(sampler2D source,vec2 uv){${planetSampling}}
   vec3 orbitalTile(sampler2D map,vec3 p,vec3 w){
@@ -306,9 +317,24 @@ class SpaceRenderer{
      fabric=.66+1.02*yarn;
     }
     float bounce=.5+.5*nn.y;
-    vec3 garment=(mode==24&&surfaceUV.x>=0.&&hasTex>0.)?texture2D(tex,surfaceUV).rgb:col;
+    vec2 atlas=surfaceUV;
+    if((pupilShift.x!=0.||pupilShift.y!=0.)&&atlas.y<.24&&atlas.y>.19){
+     vec2 patch=vec2(fract(atlas.x*2.),atlas.y*2.*.346/.279);
+     float side=patch.x<.5?-1.:1.,x=(patch.x-(side<0.?.432:.561))/.034;
+     float y=(patch.y-(atlas.x<.5?.521:.512)+side*.004*x)/.022;
+     float mask=1.-smoothstep(.35,1.,x*x+y*y);
+     atlas-=pupilShift*vec2(.5,.5*.279/.346)*mask;
+    }
+    vec3 garment=(mode==24&&surfaceUV.x>=0.&&hasTex>0.)?texture2D(tex,atlas).rgb:col;
     result=garment*fabric*(vec3(.30,.36,.41)+vec3(.12,.14,.16)*bounce+vec3(.80,.69,.55)*key+.24*fill);
     result+=vec3(.12,.15,.17)*rim*(.48+.52*bounce);
+    if(workLamps[0].w>0.){
+     for(int i=0;i<2;i++){
+      vec3 delta=workLamps[i].xyz+fromEye;
+      float lambert=max(dot(nn,normalize(delta)),0.);
+      result+=garment*vec3(.86,.72,.57)*(.23+.78*lambert)*workLamps[i].w/(1.+.11*dot(delta,delta));
+     }
+    }
    }
    else if(mode==5){
     vec3 grain=detail(loc*.13,normalize(localN));
@@ -723,8 +749,8 @@ class SpaceRenderer{
   return result;
  }
  mesh(key,build,pos,scale=1,basis=null,mode=0,color='#ffffff',texture=null,deckLight=null,revealZ=null,paintCenter=null,geology=null){
-  const neck=typeof mode==='object'?mode.neck:null;
-  if(neck)mode=mode.mode;
+  const material=typeof mode==='object'?mode:null,neck=material?.neck,eyes=material?.eyes,jaw=material?.jaw||0;
+  if(material)mode=material.mode;
   if((mode===15||mode===25)&&this.gl&&this.ringMeshes){
    this.ringMeshes.push([key,build,pos,scale,basis,mode]);return;
   }
@@ -760,11 +786,13 @@ class SpaceRenderer{
    revealAxis=basis.map((axis,i)=>V.dot(axis,plane.axis)*scale[i]/plane.scale);
    revealZ=V.dot(V.sub(plane.origin,pos),plane.axis)/plane.scale;
   }
-  if(!gl){this.faces.push({obj,owner:this.canvasBody,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,deckLight,revealZ,revealAxis,neck});return}
+  if(!gl){this.faces.push({obj,owner:this.canvasBody,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,deckLight,revealZ,revealAxis,neck,eyes,jaw});return}
   const p=this.geo;
   if(neck||this.flexedNeck){
    gl.uniform4fv(this.loc(p,'collarRotation'),neck||[0,0,0,0]);this.flexedNeck=!!neck;
   }
+  if(eyes||this.movingEyes){gl.uniform2fv(this.loc(p,'pupilShift'),eyes||[0,0]);this.movingEyes=!!eyes}
+  if(jaw||this.movingJaw){gl.uniform1f(this.loc(p,'jawOpen'),jaw);this.movingJaw=jaw}
   const materialScale=obj.m.materialScale||1;
   if(this.materialScale!==materialScale){gl.uniform1f(this.loc(p,'materialScale'),materialScale);this.materialScale=materialScale}
   if(geology){

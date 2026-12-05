@@ -78,14 +78,46 @@ def sample(points, faces, weights, start, finish):
     return rows
 
 
+def face_depths(points, groups):
+    """First visible skin or eyeball at the photographed cast's facial landmarks."""
+    triangles = points[groups["body"] + groups["helper-r-eye"] + groups["helper-l-eye"]]
+    low, high = triangles.min(axis=1), triangles.max(axis=1)
+    # Source OBJ height and game height of chin, lips, nasal tip, pupils and brow.
+    cast = [1.414, 1.439, 1.450, 1.498, 1.536, 1.555, 1.582]
+    source = [6.20, 6.47, 6.56, 6.909, 7.284, 7.46, 7.70]
+    print("  const crewFaceDepth=[")
+    for y in np.linspace(1.414, 1.582, 57):
+        height = np.interp(y, cast, source)
+        row = []
+        for x in np.arange(23) * .004:
+            raw_x = x / .132
+            possible = triangles[(low[:, 0] <= raw_x) & (high[:, 0] >= raw_x) &
+                                 (low[:, 1] <= height) & (high[:, 1] >= height)]
+            try:
+                distance = ray_distance(np.array([raw_x, height, 3]), np.array([0, 0, -1]), possible)
+                # Quantize anterior depth in half millimetres, preserving lips,
+                # lids and nasal wings on either side of the midsagittal plane.
+                row.append(round(2000 * (.132 * (3 - distance) - .073)))
+            except ValueError:
+                row.append(None)
+        print("    " + json.dumps(row, separators=(",", ":")) + ",")
+    print("  ];")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("obj", type=Path)
-    parser.add_argument("weights", type=Path)
+    parser.add_argument("weights", type=Path, nargs="?")
+    parser.add_argument("--face", action="store_true", help="emit the face and visible eye surface")
     args = parser.parse_args()
     obj = checked_input(args.obj, "8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c")
-    data = checked_input(args.weights, "9f4a773e74ce5ba08415b4f30070338e9f75bae5971b5075b10cd6b9caa58473")
     points, groups = parse_mesh(obj)
+    if args.face:
+        face_depths(points, groups)
+        return
+    if args.weights is None:
+        parser.error("limb sampling requires the game weights")
+    data = checked_input(args.weights, "9f4a773e74ce5ba08415b4f30070338e9f75bae5971b5075b10cd6b9caa58473")
     weights = json.loads(data)["weights"]
 
     def joint(name):

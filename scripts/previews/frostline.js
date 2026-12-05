@@ -159,12 +159,12 @@ async function frostlineSound(frames){
  if(!flight.result().exited)throw Error('Audio pilot never reached Frostline');
  return sound;
 }
-async function havenOpeningSound(){
- const frames=Math.round(havenOpeningEnd*30);
+async function openingSound(hearth){
+ const frames=Math.round((hearth?hearthArrivalEnd:havenOpeningEnd)*30);
  return recordGameSound(frames,i=>{
-  if(i)updateHavenOpening(1/30,false);
+  if(i)(hearth?updateHearthArrival:updateHavenOpening)(1/30,false);
   tickSoundtrack(1/30);
- },()=>{AudioDeck.setVoice(true);startPilot('classic')});
+ },()=>{AudioDeck.setVoice(true);startPilot('classic');if(hearth)advanceScene(true)});
 }
 async function documentationSound(name){
  p=newPilot('free');spawnLocal();enterFlight();

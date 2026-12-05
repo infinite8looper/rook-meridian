@@ -4,6 +4,11 @@ const contract=(job,options)=>flight({job,...options});
 const story=(chapter,stage,subject,options)=>flight({chapter,stage,subject,...options});
 const expedition=(chapter,leg,subject,options)=>flight({chapter,leg,subject,...options});
 export const documentationScenes={
+ 'hearth-east-apron':flight({hearthArrival:0,motion:{frames:2142,hz:18},viewport:{width:1080,height:676}}),
+ 'hearth-rescue-apron':flight({hearthArrival:4}),
+ 'hearth-ambulance-team':flight({hearthArrival:32}),
+ 'hearth-ward-admission':flight({hearthArrival:84.7}),
+ 'hearth-ward-departure':flight({hearthArrival:112}),
  'haven-seven-departure':flight({havenOpening:12.8}),
  'haven-seven-districts':flight({havenOpening:3.8}),
  'haven-seven-pressure-loss':flight({havenOpening:47.7}),

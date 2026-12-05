@@ -17,9 +17,19 @@ class DeckNeckSkin {
    bands.get(key).indices.push(i);
   }
   this.bands=Array.from(bands.values());
+  if(mesh.speechSeam){
+   this.lip=[];
+   for(let i=0;i<mesh.p.length;i+=3){
+    const w=crewJawWeight(mesh.p[i],mesh.p[i+1],mesh.p[i+2],mesh.e[i/3]);
+    if(w>0)this.lip.push([i,w]);
+   }
+  }
  }
- pose(rotation){
-  if(this.previous&&rotation.every((v,i)=>v===this.previous[i]))return this;
+ pose(rotation,jaw=0){
+  if(this.previous&&this.lastJaw===jaw&&rotation.every((v,i)=>v===this.previous[i]))return this;
+  if(this.lastJaw&&this.lip)for(const [i] of this.lip){
+   this.p[i+1]=this.rest.p[i+1];this.p[i+2]=this.rest.p[i+2];
+  }
   this.previous=rotation.slice();
   for(const {weight,gy,gz,indices} of this.bands){
    const qx=rotation[0]*weight,qy=rotation[1]*weight,qz=rotation[2]*weight,qw=1+(rotation[3]-1)*weight;
@@ -40,7 +50,10 @@ class DeckNeckSkin {
     this.n[i]=(xx*nx+xy*ny+xz*nz)*inv;this.n[i+1]=(yx*nx+yy*ny+yz*nz)*inv;this.n[i+2]=(zx*nx+zy*ny+zz*nz)*inv;
    }
   }
-  return this;
+  if(jaw&&this.lip)for(const [i,w] of this.lip){
+   this.p[i+1]-=.012*jaw*w;this.p[i+2]-=.003*jaw*w;
+  }
+  this.lastJaw=jaw;return this;
  }
 }
 // Nearby fittings often fill the entire camera while the far side of the
@@ -124,10 +137,11 @@ class DeckRaster {
  }
  mesh(obj,camera){
   const mesh=obj.obj.m,{c,e,uv,surfaceAtlas}=mesh,{basis,scale,mode}=obj;
+  this.eyes=obj.eyes;
   let shape=mesh;
   if(obj.neck){
    if(!this.necks.has(mesh))this.necks.set(mesh,new DeckNeckSkin(mesh));
-   shape=this.necks.get(mesh).pose(obj.neck);
+   shape=this.necks.get(mesh).pose(obj.neck,obj.jaw);
   }
   const {p,n}=shape;
   const relative=V.sub(obj.pos,camera.eye),off=camera.basis.map(axis=>V.dot(axis,relative));
@@ -284,7 +298,14 @@ class DeckRaster {
      const matLight=light*(.52+map.pixels[(ty*map.w+tx)*4]/255*1.12);
      pixels[at]=red*matLight;pixels[at+1]=green*matLight;pixels[at+2]=blue*matLight;
     }else if(map){
-     const tx=Math.max(0,Math.min(map.w-1,Math.floor(u*invZ*map.w))),ty=Math.max(0,Math.min(map.h-1,Math.floor(v*invZ*map.h)));
+     let su=u*invZ,sv=v*invZ;
+     if(this.eyes&&sv>.19&&sv<.24){
+      const px=su*2-Math.floor(su*2),side=px<.5?-1:1,x=(px-(side<0?.432:.561))/.034;
+      const y=(sv*2*.346/.279-(su<.5?.521:.512)+side*.004*x)/.022;
+      const mask=1-smoothStep(clamp((x*x+y*y-.35)/.65,0,1));
+      su-=this.eyes[0]*.5*mask;sv-=this.eyes[1]*.5*.279/.346*mask;
+     }
+     const tx=Math.max(0,Math.min(map.w-1,Math.floor(su*map.w))),ty=Math.max(0,Math.min(map.h-1,Math.floor(sv*map.h)));
      const source=(ty*map.w+tx)*4;
      if(shine)shine*=Math.max(.12,Math.min(1,4*map.pixels[source]/255-.38));
      pixels[at]=map.pixels[source]*light+.38*shine;pixels[at+1]=map.pixels[source+1]*light+.23*shine;pixels[at+2]=map.pixels[source+2]*light+.09*shine;

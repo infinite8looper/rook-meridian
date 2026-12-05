@@ -25348,5 +25348,125 @@
     "text": "Three white trails, Haven. They\u2019re going straight for you.",
     "reference_sha256": "8fafc111919c42e38e723c1e3d86e2db284cf365e60761d4970afd6352ad4a43",
     "reference_text": "Sal and his sister used to argue through my weighing window. Never about the weight. Always about which of them owed me lunch."
+  },
+  "b5037ad1ab9453784e84.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3036904145,
+    "speaker": "Sima Ilyan",
+    "text": "I\u2019m Doctor Ilyan. Tell me his name so I can put it on the bed. The paper came down wet.",
+    "reference_sha256": "9cd3bad19218116ef9cb9ca8d18673230e2b13176b454c615aa050bc39070fa3",
+    "reference_text": "I\u2019m Doctor Ilyan. Tell me his name so I can put it on the bed. The paper came down wet."
+  },
+  "11cc98c3a2ca4dd46752.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 298621123,
+    "speaker": "Sima Ilyan",
+    "text": "I\u2019ll have the ward send it back. Did anyone come down with him? Family, someone we can call?",
+    "reference_sha256": "9cd3bad19218116ef9cb9ca8d18673230e2b13176b454c615aa050bc39070fa3",
+    "reference_text": "I\u2019m Doctor Ilyan. Tell me his name so I can put it on the bed. The paper came down wet."
+  },
+  "84024a9a006c4d99210c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2214742682,
+    "speaker": "Sima Ilyan",
+    "text": "Here. Thumb on the glass. If he asks who signed for him, whose name do I give him?",
+    "reference_sha256": "9cd3bad19218116ef9cb9ca8d18673230e2b13176b454c615aa050bc39070fa3",
+    "reference_text": "I\u2019m Doctor Ilyan. Tell me his name so I can put it on the bed. The paper came down wet."
+  },
+  "c5e3e2098736b6ab52db.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3320046089,
+    "speaker": "Sima Ilyan",
+    "text": "Leave an address with the night desk. Even if it\u2019s only the name of a place you\u2019ll be sitting.",
+    "reference_sha256": "9cd3bad19218116ef9cb9ca8d18673230e2b13176b454c615aa050bc39070fa3",
+    "reference_text": "I\u2019m Doctor Ilyan. Tell me his name so I can put it on the bed. The paper came down wet."
+  },
+  "11ea5de5b1277c151e0e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 300572133,
+    "speaker": "Meridian Wire",
+    "text": "Hearth port has opened its eastern apron to boats from Haven Seven. Arrivals are asked to leave the yellow lane clear.",
+    "reference_sha256": "07158d26246fdf2ae2d6931ab8a78958494b30986c1ec24c85b019848c25414c",
+    "reference_text": "Concord Security has identified the man it calls Orrel. Officials say he was killed crossing the border. They have released his civilian name. Silas Lonner, a freight broker from Hearth."
+  },
+  "31d9a209c17d570ae949.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 836346377,
+    "speaker": "Meridian Wire",
+    "text": "The last watch report listed a freighter and three escorts. The port authority has yet to identify the ships seen below them.",
+    "reference_sha256": "07158d26246fdf2ae2d6931ab8a78958494b30986c1ec24c85b019848c25414c",
+    "reference_text": "Concord Security has identified the man it calls Orrel. Officials say he was killed crossing the border. They have released his civilian name. Silas Lonner, a freight broker from Hearth."
+  },
+  "54694336eea1822072c2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1416184630,
+    "speaker": "Elias Rook",
+    "text": "Silas? We\u2019re on the ground. You can let go of my sleeve.",
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "69063f43538569f26d41.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1762017091,
+    "speaker": "Elias Rook",
+    "text": "Silas Lonner. That\u2019s my belt around his leg. He was awake when we got him onto the bench.",
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "357cecf989307e52bf21.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 897379577,
+    "speaker": "Elias Rook",
+    "text": "We sold a load together. I knew his account number. Funny thing to know about a man when you don\u2019t know where he lives.",
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "6acca4906055034ff29d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1791796368,
+    "speaker": "Elias Rook",
+    "text": "Elias Rook. I\u2019m staying here until he wakes up.",
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "d63e58c022e18610b431.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3594410176,
+    "speaker": "Freeport survivor",
+    "text": "Easy on that footboard. His boot catches underneath it. I had it on my knee all the way down.",
+    "reference_sha256": "e08171ae315a0fd3fd8bcbc6827a7481f1477f3ed963ac6966604cb28496a823",
+    "reference_text": "They took everyone else off the rescue list. Take what's in my pocket. Don't let them put you in that transport."
+  },
+  "89af9c56d1c8557b3785.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2309987414,
+    "speaker": "Freeport survivor",
+    "text": "The bar has windows onto this door. Last table along, you can see them coming.",
+    "reference_sha256": "e08171ae315a0fd3fd8bcbc6827a7481f1477f3ed963ac6966604cb28496a823",
+    "reference_text": "They took everyone else off the rescue list. Take what's in my pocket. Don't let them put you in that transport."
   }
 }

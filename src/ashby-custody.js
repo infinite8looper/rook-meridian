@@ -261,11 +261,11 @@ function custodyDeckPose(seconds){
 }
 // Walk distance drives the gait so the supporting boot stays planted as the
 // cart speeds up or slows down. Both limbs can resume from the saved deck time.
-function custodyFoot(walk,offset){
+function custodyFoot(walk,offset,distance=13){
   const stride=1.3,cycle=(walk+offset)/stride,index=Math.floor(cycle),phase=cycle-index;
   const contact=(index+.25)*stride-offset,swing=clamp((phase-.5)*2,0,1);
-  const from=clamp(contact,0,13),to=clamp(contact+stride,0,13);
-  return {reach:from+(to-from)*smoothStep(swing)-walk,lift:smoothStep(clamp(Math.min(walk,13-walk)/.36,0,1))*Math.min(1,(to-from)/stride)*.13*Math.sin(Math.PI*swing)**2};
+  const from=clamp(contact,0,distance),to=clamp(contact+stride,0,distance);
+  return {reach:from+(to-from)*smoothStep(swing)-walk,lift:smoothStep(clamp(Math.min(walk,distance-walk)/.36,0,1))*Math.min(1,(to-from)/stride)*.13*Math.sin(Math.PI*swing)**2};
 }
 function deckJointAngles(height,reach,length,forward){
   const axis=Math.atan2(reach,height),bend=forward*Math.acos(clamp(Math.hypot(height,reach)/(2*length),0,1));
@@ -388,6 +388,10 @@ function swingDeckBone(parent,up){
     V.dot(parent[0],up)/Math.max(.00001,1+V.dot(parent[1],up))));
   return [right,up,V.unit(V.cross(right,up))];
 }
+function deckNeckCounterRotation(localHead){
+  const [right,up,forward]=localHead,w=Math.sqrt(1+right[0]+up[1]+forward[2])*.5;
+  return [(forward[1]-up[2])/(4*w),(right[2]-forward[0])/(4*w),(up[0]-right[1])/(4*w),w];
+}
 // Segment lengths in metres follow the CC0 MakeHuman game rig. Segment
 // origins share a knuckle so opening a glove preserves the finger lengths.
 const valveFingers=[[.0258,.0231,.0270],[.0338,.0276,.0270],
@@ -461,9 +465,17 @@ function renderDeckCrew(actor,cart,walk,time,check){
   const axes=localHead.map(axis=>worldWeaponAxis(axis,body));
   // The neck base follows the jacket. Undo the head's rotation there,
   // with progressively less correction up the cervical spine.
-  const [right,up,forward]=localHead,w=Math.sqrt(1+right[0]+up[1]+forward[2])*.5;
-  const neckSkin=[(forward[1]-up[2])/(4*w),(right[2]-forward[0])/(4*w),(up[0]-right[1])/(4*w),w];
-  r.mesh('custody-head-'+role,()=>Landmarks.deckHead(role),neck,1,axes,{mode:24,neck:neckSkin},'#ffffff','art/deck-heads.webp');
+  const neckSkin=deckNeckCounterRotation(localHead);
+  // The pupils acquire the instrument before the head settles toward it.
+  // Preserve the residual glance that the neck's share of the turn leaves.
+  let glance=body[2];
+  for(const [at,amount] of custodyAttention(role,time+.14,cart,check)){
+    glance=V.mix(glance,V.unit(V.sub(at,eye)),amount);
+  }
+  glance=V.unit(glance);
+  const eyes=[clamp(Math.atan2(V.dot(glance,axes[0]),V.dot(glance,axes[2]))/.48,-1,1)*.009,
+    -clamp(Math.asin(clamp(V.dot(glance,axes[1]),-1,1))/.36,-1,1)*.007];
+  r.mesh('custody-head-'+role,()=>Landmarks.deckHead(role),neck,1,axes,{mode:24,neck:neckSkin,eyes},'#ffffff','art/deck-heads.webp');
   if(medic)for(const side of [-1,1]){
     const lock=Landmarks.deckTempleHair(side),root=mountToWorld(lock.root,neck,axes,1);
     const sway=.066*gait*Math.sin(phase-.85+side*.25);

@@ -39825,6 +39825,218 @@
     "scene": "haven-opening"
   },
   {
+    "key": "Meridian Wire\nHearth port has opened its eastern apron to boats from Haven Seven. Arrivals are asked to leave the yellow lane clear.",
+    "line": "Hearth port has opened its eastern apron to boats from Haven Seven. Arrivals are asked to leave the yellow lane clear.",
+    "speaker": "Meridian Wire",
+    "text": "Hearth port has opened its eastern apron to boats from Haven Seven. Arrivals are asked to leave the yellow lane clear.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Meridian Wire",
+      "slot": 2506789764,
+      "direction": "An experienced public-radio newsreader with a clear adult female alto, natural Pacific Northwest English and a composed, factual reading pace. Read each sentence as news to a listener at breakfast."
+    },
+    "scene": "hearth-arrival"
+  },
+  {
+    "key": "Meridian Wire\nThe last watch report listed a freighter and three escorts. The port authority has yet to identify the ships seen below them.",
+    "line": "The last watch report listed a freighter and three escorts. The port authority has yet to identify the ships seen below them.",
+    "speaker": "Meridian Wire",
+    "text": "The last watch report listed a freighter and three escorts. The port authority has yet to identify the ships seen below them.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Meridian Wire",
+      "slot": 2506789764,
+      "direction": "An experienced public-radio newsreader with a clear adult female alto, natural Pacific Northwest English and a composed, factual reading pace. Read each sentence as news to a listener at breakfast."
+    },
+    "scene": "hearth-arrival"
+  },
+  {
+    "key": "Freeport survivor\nEasy on that footboard. His boot catches underneath it. I had it on my knee all the way down.",
+    "line": "Easy on that footboard. His boot catches underneath it. I had it on my knee all the way down.",
+    "speaker": "Freeport survivor",
+    "text": "Easy on that footboard. His boot catches underneath it. I had it on my knee all the way down.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Freeport survivor",
+      "slot": 3910684329,
+      "direction": "An adult voice with a thin middle register, shaken uneven breaths, natural English, urgent restrained delivery without shouting."
+    },
+    "scene": "hearth-arrival"
+  },
+  {
+    "key": "Elias Rook\nSilas? We’re on the ground. You can let go of my sleeve.",
+    "line": "Silas? We’re on the ground. You can let go of my sleeve.",
+    "speaker": "Elias Rook",
+    "text": "Silas? We’re on the ground. You can let go of my sleeve.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "hearth-arrival"
+  },
+  {
+    "key": "Sima Ilyan\nI’m Doctor Ilyan. Tell me his name so I can put it on the bed. The paper came down wet.",
+    "line": "I’m Doctor Ilyan. Tell me his name so I can put it on the bed. The paper came down wet.",
+    "speaker": "Sima Ilyan",
+    "text": "I’m Doctor Ilyan. Tell me his name so I can put it on the bed. The paper came down wet.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "Sima Ilyan",
+      "slot": 2228253997,
+      "direction": "A woman in her early fifties, speaking English with a quiet South Asian accent. A warm low alto with steady, gently textured phrasing. An experienced spaceport doctor talking to one worried person on a busy apron."
+    },
+    "scene": "hearth-arrival"
+  },
+  {
+    "key": "Elias Rook\nSilas Lonner. That’s my belt around his leg. He was awake when we got him onto the bench.",
+    "line": "Silas Lonner. That’s my belt around his leg. He was awake when we got him onto the bench.",
+    "speaker": "Elias Rook",
+    "text": "Silas Lonner. That’s my belt around his leg. He was awake when we got him onto the bench.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "hearth-arrival"
+  },
+  {
+    "key": "Sima Ilyan\nI’ll have the ward send it back. Did anyone come down with him? Family, someone we can call?",
+    "line": "I’ll have the ward send it back. Did anyone come down with him? Family, someone we can call?",
+    "speaker": "Sima Ilyan",
+    "text": "I’ll have the ward send it back. Did anyone come down with him? Family, someone we can call?",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "Sima Ilyan",
+      "slot": 2228253997,
+      "direction": "A woman in her early fifties, speaking English with a quiet South Asian accent. A warm low alto with steady, gently textured phrasing. An experienced spaceport doctor talking to one worried person on a busy apron."
+    },
+    "scene": "hearth-arrival"
+  },
+  {
+    "key": "Elias Rook\nWe sold a load together. I knew his account number. Funny thing to know about a man when you don’t know where he lives.",
+    "line": "We sold a load together. I knew his account number. Funny thing to know about a man when you don’t know where he lives.",
+    "speaker": "Elias Rook",
+    "text": "We sold a load together. I knew his account number. Funny thing to know about a man when you don’t know where he lives.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "hearth-arrival"
+  },
+  {
+    "key": "Sima Ilyan\nHere. Thumb on the glass. If he asks who signed for him, whose name do I give him?",
+    "line": "Here. Thumb on the glass. If he asks who signed for him, whose name do I give him?",
+    "speaker": "Sima Ilyan",
+    "text": "Here. Thumb on the glass. If he asks who signed for him, whose name do I give him?",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "Sima Ilyan",
+      "slot": 2228253997,
+      "direction": "A woman in her early fifties, speaking English with a quiet South Asian accent. A warm low alto with steady, gently textured phrasing. An experienced spaceport doctor talking to one worried person on a busy apron."
+    },
+    "scene": "hearth-arrival"
+  },
+  {
+    "key": "Elias Rook\nElias Rook. I’m staying here until he wakes up.",
+    "line": "Elias Rook. I’m staying here until he wakes up.",
+    "speaker": "Elias Rook",
+    "text": "Elias Rook. I’m staying here until he wakes up.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "hearth-arrival"
+  },
+  {
+    "key": "Sima Ilyan\nLeave an address with the night desk. Even if it’s only the name of a place you’ll be sitting.",
+    "line": "Leave an address with the night desk. Even if it’s only the name of a place you’ll be sitting.",
+    "speaker": "Sima Ilyan",
+    "text": "Leave an address with the night desk. Even if it’s only the name of a place you’ll be sitting.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "Sima Ilyan",
+      "slot": 2228253997,
+      "direction": "A woman in her early fifties, speaking English with a quiet South Asian accent. A warm low alto with steady, gently textured phrasing. An experienced spaceport doctor talking to one worried person on a busy apron."
+    },
+    "scene": "hearth-arrival"
+  },
+  {
+    "key": "Freeport survivor\nThe bar has windows onto this door. Last table along, you can see them coming.",
+    "line": "The bar has windows onto this door. Last table along, you can see them coming.",
+    "speaker": "Freeport survivor",
+    "text": "The bar has windows onto this door. Last table along, you can see them coming.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Freeport survivor",
+      "slot": 3910684329,
+      "direction": "An adult voice with a thin middle register, shaken uneven breaths, natural English, urgent restrained delivery without shouting."
+    },
+    "scene": "hearth-arrival"
+  },
+  {
     "key": "Lane control\nTwo transports logged the same berth at the same second. Start at our time standard. I need a clock I can trust.",
     "line": "Two transports logged the same berth at the same second. Start at our time standard. I need a clock I can trust.",
     "speaker": "Lane control",

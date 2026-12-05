@@ -154,12 +154,12 @@ function beginHavenOpening(){
  save();
 }
 function finishHavenOpening(){
- delete p.havenOpening;beginHearthRecruitment();
+ delete p.havenOpening;beginHearthArrival();
 }
-function havenCaption(f){
- ui.className='';ui.innerHTML='<div class="cinemabars"></div><div class="cineinfo"><div class="eyebrow">Veil-17</div><h1>Haven Seven</h1></div>'+
+function openingCaption(f,place,area){
+ ui.className='';ui.innerHTML='<div class="cinemabars"></div><div class="cineinfo"><div class="eyebrow">'+esc(area)+'</div><h1>'+esc(place)+'</h1></div>'+
   '<div class="cineactions">'+button('Skip scene','skip','smallBtn')+'</div>'+
-  (f.line?'<div class="cinesub"><div style="flex:1"><span class="eyebrow">'+esc(f.caption)+'</span><p>'+esc(f.line)+'</p></div>'+button('Next','next','smallBtn')+'</div>':'');
+  (f.line?'<div class="cinesub"><div style="flex:1"><span class="eyebrow">'+esc(f.caption||f.speaker)+'</span><p>'+esc(f.line)+'</p></div>'+button('Next','next','smallBtn')+'</div>':'');
  ensurePadFocus();
 }
 function updateHavenOpening(dt,draw=true){

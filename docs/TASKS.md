@@ -37,7 +37,8 @@ For the original player requests, concrete implementation approaches and visual 
 
 - [x] Place all thirteen Haven Seven station remnants on the post-story chart. Give the passenger rooms, freight lift, concourses, tanks, shutters and radiator distinct fitted geometry and a survey entry.
 - [x] Stage the complete 68.5-second Haven exterior from the opening reference. Populate three separate domes and their bridges and berths. Animate the departures, reveal, separate structural failures and rescue launch.
-- [ ] Stage the Hearth broadcast, stretcher, witnesses and medical exchange before the arrivals bar. Rook’s belt secures Lonner’s splint. Kez has given up his seat and hurt his hand. The reporter cannot identify the cause. Review the performances and record Jeremy’s sign-off.
+- [x] Stage the Hearth broadcast, two attendants, stretcher, admissions exchange and departure before the arrivals bar. Rook’s belt secures Lonner’s splint. Kez has given up his seat and hurt his hand. The reporter cannot identify the ships. The girl crosses the marked lane hand in hand with her father.
+- [ ] Verify the entire 119-second Hearth film, compare normal-speed motion in both renderers, check a phone-class browser and record Jeremy’s performance decisions. Inspect close-up sleeves and shoulders, the patients’ feet, the thumb pad and the conditioning of stationary poses. Compare the port’s service spaces and the rescue boat at human scale with the supplied scene artwork.
 - [ ] Review each remaining setting against its own illustrated reference at the real gameplay camera positions. Compare room function, silhouettes, foreground fittings, middle-distance work areas, occupied backgrounds, materials, believable footing and object clearances. Review moving people and machinery at normal speed in both renderers. Keep human performances flagged for Jeremy.
 
 ## Slate receiving deck · visual rework still open
