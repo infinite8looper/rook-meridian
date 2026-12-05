@@ -9387,6 +9387,129 @@ test('survey mining fields stream persistent native cells and leave each wreck c
  }`);
  assert.deepEqual(Array.from(run('results')),[true,true,true,true]);
 });
+// Literal figures from the pinned system charts and their field files: fix, half-axes or
+// radius, heading, commodity, yield range, mining difficulty and mobile rocks.
+const surveyedMining={
+ 'Omega-3':[['Wick Sound ice cloud',[-38660,0,5199],[24000,4000,12000],-65,'Water',[1,1],10,[10,150,15]],
+  ['Cold Lathe',[22652,0,-15504],[15000,5000,15000],0,'Water',[1,1],10,[10,150,15]],
+  ['Needlework',[-19842,0,-29336],[13000,5000,15000],0,'Water',[1,1],2,[10,150,15]],
+  ['Sootfall',[0,0,35978],[17000,8000,16000],0,'Hydrocarbons',[1,1],3,[10,150,15]],
+  ['Lampblack Reach',[27779,0,22140],[12000,7000,14000],0,'Hydrocarbons',[1,1],4,[10,150,15]]],
+ 'Sigma-13':[['Rivet Shoal',[-24025,0,6189],8000,0,'Scrap Metal',[1,1],2,[10,125,10]],
+  ['Ledger Shoal',[-11799,0,18567],8000,0,'Scrap Metal',[1,1],2,[10,150,10]]],
+ 'Tau-23':[['Greenstone south seam',[-1130,0,-22248],3000,0,'Niobium',[1,1],4,[30,120,15]],
+  ['Greenstone east seam',[-3859,0,-14468],3000,0,'Niobium',[1,1],4,[30,120,15]],
+  ['Greenstone west seam',[-6588,0,-19399],2000,0,'Niobium',[1,1],4,[30,120,15]],
+  ['Beryl works seam',[9164,0,20963],4000,0,'Beryllium',[1,1],4,[30,120,15]]],
+ 'Tau-29':[['Outer oxygen ice',[-242,0,-29597],[15000,5000,12000],0,'Oxygen',[1,1],2,[10,150,15]],
+  ['Oxygen pocket 3',[8476,0,-25708],3000,0,'Oxygen',[1,1],2,[6,150,8]],
+  ['Oxygen pocket 2',[126,0,-23058],3000,0,'Oxygen',[1,1],2,[6,150,8]],
+  ['Oxygen pocket 1',[-8684,0,-24039],3000,0,'Oxygen',[1,1],2,[6,150,8]],
+  ['Carbon works field',[26879,0,-136],[15000,7000,25000],0,'Hydrocarbons',[1,1],3,[10,150,15]],
+  ['Juniper methane field',[-31104,0,-7591],[12000,3000,12000],0,'Water',[1,1],4,[10,150,15]],
+  ['Freeport crystal field',[-4666,0,24134],[17000,8000,13000],-30,'Water',[1,1],2,[10,150,15]]],
+ 'Tau-31':[['Cedar ice shelf',[174,0,-118],100000,0,'Water',[1,1],2,[10,150,15]]],
+ 'Tau-37':[['Ferrybank',[-1789,0,17393],[18000,8000,8000],0,'Niobium',[1,1],2,[10,150,10]],
+  ['Glasswake',[713,0,-18863],[18000,8000,8000],0,'Water',[4,10],10,[10,150,15]],
+  ['Tinsel Narrows',[15379,0,-413],[4000,2000,8000],0,'Water',[1,1],5,[20,200,15]]],
+ 'Omicron Theta':[['Mallow Fen',[3316,0,-19980],[8000,8000,8000],-45,'Alien Organisms',[1,1],10,[10,150,10]],
+  ['Sedge Sound',[23914,0,-3152],[8000,8000,18000],5,'Alien Organisms',[1,1],10,[10,150,10]],
+  ['Reedmarsh',[8237,0,19985],[8000,8000,8000],30,'Artifacts',[1,1],20,[20,150,10]]],
+ 'Omicron Alpha':[['Alborada debris',[-7259,0,25722],[1500,1000,3000],70,'Scrap Metal',[1,1],4,[10,150,5]]],
+ 'Omicron Gamma':[['Trial Cloud',[18178,0,-34037],[22000,22000,45000],60,'Artifacts',[1,1],4,[20,150,10]],
+  ['Quay Sweepings',[-4690,0,20036],3000,0,'Scrap Metal',[3,7],2,[10,150,5],['Tripoli Shipyard',[-4419,0,20210]]]],
+ 'Magellan':[['Eastwatch ice field',[58768,0,-4105],[45000,10000,70000],0,'Water',[1,1],4,[10,150,15]],
+  ['Lantern ice field',[-48554,0,-5636],[42000,27000,77000],0,'Water',[1,1],10,[10,150,15]]],
+ 'Cortez':[['Saltglass Bar',[-381,0,29115],[15000,5000,20000],-90,'Water',[1,1],10,[15,150,15],['Montezuma Base',[2918,0,23758]]],
+  ['Longnight Bank',[-34691,0,-1910],[18000,13000,28000],0,'Water',[1,1],10,[10,150,15],['Montezuma Base',[2918,0,23758]]],
+  ['Dovecote Bank',[34847,0,-1910],[18000,13000,28000],0,'Water',[1,1],10,[20,150,15],['Montezuma Base',[2918,0,23758]]]],
+ 'Cambridge':[['Proctor seam',[32463,0,-62723],6000,0,'Beryllium',[1,1],10,[10,150,15]],
+  ['Rift border ice',[72659,0,-15648],[23000,13000,38000],0,'Water',[1,1],10,[15,100,10]],
+  ['South campus ice',[36860,0,46980],[23000,13000,28000],-40,'Water',[1,1],10,[10,150,15]]],
+ 'Leeds':[['Greywether Drift',[65098,0,-16919],[10000,4000,10000],0,'Niobium',[1,1],10,[30,150,15]]],
+ 'New Berlin':[['Breaker Shoal',[-55329,0,-25040],12000,0,'Scrap Metal',[1,1],2,[10,150,10]]]
+};
+test('every frontier system and three charted house systems carry their surveyed mining fields at the charted fix, size, commodity, yield and difficulty',()=>{
+ const run=game();
+ for(const [system,rows] of Object.entries(surveyedMining)){
+  run(`p=newPilot('free');p.system=${JSON.stringify(system)};p.port=null;spawnLocal();enterFlight();updateEnvironment(0);`);
+  assert.equal(run('liveMining.length'),rows.length,system);
+  for(const [field,pos,size,angle,good,range,difficulty,mobile,anchor] of rows){
+   const got=JSON.parse(run(`(()=>{const f=liveMining.find(f=>f.field===${JSON.stringify(field)}),port=${anchor?'laneRoutePort('+JSON.stringify(anchor[0])+')':'null'};
+    return JSON.stringify(f&&{pos:port?V.add(V.sub(f.pos,port.pos),${JSON.stringify(anchor?.[1]||[0,0,0])}):f.pos,size:f.axes||f.radius,angle:Math.round(Math.atan2(f.sin,f.cos)*180/Math.PI),
+     good:f.good,range:f.yield,difficulty:f.difficulty,mobile:f.mobile.slice(0,3),priced:U.goods.some(g=>g.name===f.good),
+     label:f.host?hazardZones.some(z=>z.name===f.host&&dist(z.pos,f.pos)<1):hazardZones.some(z=>z.miningField===f&&z.name===f.field&&dist(z.pos,f.pos)<1e-9)})})()`));
+   assert.ok(got,system+' '+field);
+   assert.ok(got.pos.every((n,i)=>Math.abs(n-pos[i])<1e-6),field+' fix '+got.pos);
+   assert.deepEqual([got.size,got.angle,got.good,got.range,got.difficulty,got.mobile,got.priced,got.label],[size,angle,good,range,difficulty,mobile,true,true],field);
+  }
+ }
+ // Zones another survey already implements are listed, never duplicated.
+ assert.deepEqual(JSON.parse(run(`JSON.stringify(Object.entries(miningCensus()).map(([s,rows])=>[s,rows.length,rows.filter(r=>r.by).length]))`)),
+  [['Omega-3',5,0],['Omega-7',4,4],['Omega-11',1,1],['Sigma-13',2,0],['Tau-23',4,0],['Tau-29',7,0],['Tau-31',1,0],['Tau-37',3,0],['Omicron Beta',1,1],
+   ['Omicron Theta',3,0],['Omicron Alpha',1,0],['Omicron Gamma',2,0],['Magellan',2,0],['Cortez',3,0],['Cambridge',3,0],['Leeds',1,0],['New Berlin',1,0]]);
+});
+test('a pilot can shoot a loaded mobile rock in every surveyed mining field and tractor a yield inside the surveyed range',()=>{
+ const run=game();
+ for(const [system,rows] of Object.entries(surveyedMining)){
+  const mined=JSON.parse(run(`(()=>{p=newPilot('free');p.system=${JSON.stringify(system)};p.port=null;spawnLocal();enterFlight();updateEnvironment(0);
+   return JSON.stringify(liveMining.map(f=>{
+    let rock=null,barren=null;
+    for(let j=0;j<400&&!(rock&&barren);j++){
+     flight.pos=V.add(f.pos,[61*(j%9)-240,0,47*j%1500-700]);
+     if(liveMining.find(g=>insideMining(g,flight.pos))!==f)continue;
+     updateFrontierMining(.1);
+     rock??=world.find(e=>!e.dead&&e.miningDrifter===f.field&&e.ore);barren??=world.find(e=>!e.dead&&e.miningDrifter===f.field&&!e.ore);
+    }
+    if(!rock||!barren)return {field:f.field};
+    const drifting=world.filter(e=>!e.dead&&e.miningDrifter).length,cells=world.filter(e=>e.miningCell&&!e.dead),loose=world.filter(e=>e.kind==='salvage').length;
+    applyProjectileImpact({who:'player',damage:90,ttl:1,vel:[0,0,100]},{entity:barren,point:barren.pos});
+    const empty=barren.dead&&world.filter(e=>e.kind==='salvage').length===loose;
+    const at=rock.pos.slice(),size=rock.r;
+    applyProjectileImpact({who:'player',damage:90,ttl:1,vel:[0,0,100]},{entity:rock,point:at});
+    const drops=world.filter(e=>e.kind==='salvage'&&!e.dead&&dist(e.pos,at)<80);
+    p.cargo={};
+    for(const d of drops){flight.pos=V.add(d.pos,[0,0,-15]);focusId=d.id;collect(true)}
+    return {field:f.field,hold:p.cargo,drops:drops.length,gone:rock.dead,empty,drifting,size,cells:cells.length,barrenCells:cells.every(e=>e.ore===0),streams:!!f.cells};
+   }))})()`));
+  assert.equal(mined.length,rows.length,system);
+  for(const [field,,,,good,[low,high],,mobile] of rows){
+   const m=mined.find(q=>q.field===field);
+   assert.ok(m?.gone,system+' '+field+' has no loaded mobile rock');
+   assert.deepEqual(Object.keys(m.hold),[good],field);
+   assert.ok(m.hold[good]>=low&&m.hold[good]<=high&&m.drops===m.hold[good],field+' yield '+m.hold[good]);
+   assert.ok(m.empty&&m.drifting>0&&m.drifting<=mobile[0]&&m.size>=.45&&m.size<=1.95,field+' mobile rocks '+m.drifting);
+   assert.ok(m.barrenCells&&(m.streams?m.cells>50:m.cells===0),field+' static rock '+m.cells);
+  }
+ }
+});
+test('mining difficulty sets the share of loaded rocks, the smallest overlapping field governs and old charts carry no new fields',()=>{
+ const run=game();run(`p=newPilot('free');p.system='Omega-3';p.port=null;spawnLocal();enterFlight();updateEnvironment(0);
+ const share=name=>{const f=liveMining.find(f=>f.field===name),seen=new Set();let loaded=0;
+  for(let j=0;j<80;j++){flight.pos=V.add(f.pos,[311*(j%9)-1200,40*(j%5)-80,173*j%2400-1200]);delete flight.miningDrift;world=world.filter(e=>!e.miningDrifter);updateFrontierMining(.1);
+   for(const e of world)if(e.miningDrifter&&!seen.has(e.id)){seen.add(e.id);if(e.ore)loaded++}}
+  return seen.size/loaded};
+ const easy=share('Needlework'),hard=share('Cold Lathe');
+ const station=laneRoutePort('Douglas Station'),sootfall=liveMining.find(f=>f.field==='Sootfall');
+ flight.pos=V.add(station.pos,[0,0,900]);updateFrontierMining(.1);
+ const berth=insideMining(sootfall,station.pos)&&world.filter(e=>e.miningCell).every(e=>dist(e.pos,station.pos)>station.r+e.r+600);
+ const lanes=world.filter(e=>e.kind==='lane'),lathe=liveMining.find(f=>f.field==='Cold Lathe'),onward=e=>lanes.find(n=>n.laneRoute===e.laneRoute&&n.gridIndex===e.gridIndex+1&&insideMining(lathe,n.pos));
+ const ring=lanes.find(e=>insideMining(lathe,e.pos)&&onward(e)),next=onward(ring);
+ flight.pos=V.mix(ring.pos,next.pos,.5);updateFrontierMining(.1);
+ const corridor=world.filter(e=>e.miningCell).every(e=>segmentGap(ring.pos,next.pos,e.pos)>=300+e.r),beside=world.filter(e=>e.miningCell).length;
+ p.system='Tau-29';spawnLocal();enterFlight();updateEnvironment(0);
+ const pocket=liveMining.find(f=>f.field==='Oxygen pocket 2'),outer=liveMining.find(f=>f.field==='Outer oxygen ice');
+ flight.pos=pocket.pos.slice();updateFrontierMining(.1);const governs=insideMining(outer,flight.pos)&&flight.miningDrift.site===pocket&&world.filter(e=>e.miningDrifter&&!e.dead).length<=6;
+ flight.pos=V.add(outer.pos,[9000,0,0]);updateFrontierMining(.1);const handed=flight.miningDrift.site===outer&&!world.some(e=>!e.dead&&e.miningDrifter==='Oxygen pocket 2');
+ flight.pos=[0,60000,0];updateFrontierMining(.1);const left=!flight.miningDrift&&!world.some(e=>!e.dead&&e.miningDrifter);
+ p=newPilot('free');p.system='Omega-3';p.port=null;p.riftSurvey=0;spawnLocal();enterFlight();updateEnvironment(0);const old=liveMining.length;
+ p=newPilot('free');p.system='Omega-3';p.port=null;p.mission={source:'story',index:0,step:0,n:0,system:'Omega-3',def:{title:'Held',reward:0,steps:[{kind:'scan',count:1,text:'Hold'}]}};setupEnvironment();const story=liveMining.length;`);
+ assert.ok(run('easy>1.6&&easy<2.5&&hard>7.5&&hard<13'),run('easy+" "+hard'));
+ assert.ok(run('berth&&corridor&&beside>20'),run('berth+" "+corridor+" "+beside'));
+ assert.ok(run('governs&&handed&&left'));
+ assert.equal(run('old+story'),0);
+});
+
 
 test('the colony sleeper has a navigable drive bell, breached flank and intact pressure hull',()=>{
  const run=game();run(`p.system='Omicron Alpha';p.port=null;spawnLocal();enterFlight();
