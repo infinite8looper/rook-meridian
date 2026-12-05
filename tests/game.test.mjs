@@ -712,6 +712,34 @@ test('guidance stops after target loss or seeker escape and never switches to th
 test('projectiles hit the nearest surface regardless of entity insertion order',()=>{for(const reverse of [false,true]){const run=game();run(`world=[];let far=makeEnemy([0,0,160]),near=makeEnemy([0,0,80]);far.r=near.r=8;far.shield=near.shield=0;far.health=near.health=100;if(${reverse})world.reverse();let shot={who:'player',pos:[0,0,0],vel:[0,0,1000],age:0,ttl:1,damage:10};updateProjectile(shot,.2)`);assert.equal(run('near.health'),90);assert.equal(run('far.health'),100);assert.ok(run('shot.pos[2]')<80);}});
 test('solid scenery shields the player and NPC targets from enemy projectiles',()=>{for(const kind of ['station','planet','rock','wreck']){const run=game();run(`world=[];flight.pos=[0,0,200];let wall=add('${kind}','Cover',[0,0,70],{r:20,scale:8.5});let foe=makeEnemy([0,0,150]);foe.shield=0;foe.health=100;let hull=p.hull,shield=p.shield,shot={who:'enemy',victim:foe.id,pos:[0,0,0],vel:[0,0,1000],age:0,ttl:1,damage:50};updateProjectile(shot,.25)`);assert.equal(run('foe.health'),100);assert.equal(run('p.hull===hull&&p.shield===shield'),true);assert.ok(Math.abs(run('shot.pos[2]')-(kind==='station'?70-2.22*8.5-3.1:kind==='rock'?run('orientedMeshContact(asteroidMesh(wall),wall.pos,asteroidBasis(wall),wall.scale,[0,0,0],[0,0,1]).distance'):50))<1e-6);}});
 test('projectile sweeps skip the firing ship but strike intervening traffic',()=>{const run=game();run(`world=[];flight.pos=[0,0,300];let source=makeEnemy([0,0,0]),other=makeEnemy([0,0,80]),victim=makeEnemy([0,0,180]);source.r=other.r=victim.r=8;source.shield=other.shield=victim.shield=0;source.health=other.health=victim.health=100;let shot={who:'enemy',source:source.id,victim:victim.id,pos:[0,0,0],vel:[0,0,1000],age:0,ttl:1,damage:10};updateProjectile(shot,.2)`);assert.equal(run('source.health'),100);assert.equal(run('other.health'),90);assert.equal(run('victim.health'),100);});
+test('shots sweep the whole step against a ship that is itself moving, so a fast hull cannot step over them',()=>{
+ // A fighter in emergency cruise flies straight down the line of fire. Each
+ // flight step closes about 9.7 m; the wing chord on that line is shorter.
+ const run=game();
+ run(`world=[];bolts=[];flight.pos=[0,0,-200];flight.vel=[0,0,0];
+ var e=makeEnemy([0,0,300]);e.shield=0;e.yaw=0;e.pitch=0;e.roll=0;e.fleeing=true;e.cruise=true;e.vel=[0,0,565];
+ const tree=contactTree(vesselHullMesh(e)),x=tree.hi[0]*e.scale*.82;
+ // Find a line parallel to the nose through the thin outer wing.
+ var line=null;
+ for(let y=tree.lo[1]*e.scale;y<=tree.hi[1]*e.scale&&!line;y+=.02){
+  const front=weaponRayContact([x,y,e.pos[2]+40],[0,0,-1],e,80),back=weaponRayContact([x,y,e.pos[2]-40],[0,0,1],e,80);
+  if(front&&back&&80-front.distance-back.distance<3)line={y,lead:40-front.distance,chord:80-front.distance-back.distance};
+ }
+ var shots=[];
+ for(let k=0;k<12;k++){launchBolt([x,line.y,e.pos[2]+30+k*.8],[0,0,-600],{ttl:1,damage:1,shieldDamage:1,weaponKind:'laser'});shots.push({bolt:bolts[bolts.length-1]})}
+ var health=e.health,travelled=0;
+ for(let i=0;i<24;i++){
+  const before=e.pos.slice();updateFlight(1/120);travelled=Math.max(travelled,dist(before,e.pos));
+  for(const shot of shots)if(shot.local===undefined&&shot.bolt.age>=shot.bolt.ttl)shot.local=shot.bolt.pos[2]-e.pos[2];
+ }`);
+ assert.ok(run('line.chord')>0&&run('line.chord')<3,'the test line crosses a thin part of the hull');
+ assert.ok(run('travelled')>4,'the fighter covers more than four metres in one step');
+ assert.equal(run('Math.abs(e.pos[0])<1e-6&&Math.abs(e.pos[1])<1e-6'),true);
+ assert.equal(run('shots.filter(shot=>shot.local!==undefined).length'),12);
+ // Every shot lands on the leading edge it actually met, in the ship's own frame.
+ assert.ok(run('Math.max(...shots.map(shot=>Math.abs(shot.local-line.lead)))')<.05);
+ assert.ok(run('health-e.health')>0);
+});
 test('projectiles do not travel beyond their remaining lifetime',()=>{const run=game();run(`world=[];let distant=makeEnemy([0,0,150]);distant.r=5;distant.shield=0;distant.health=100;let shot={who:'player',pos:[0,0,0],vel:[0,0,1000],age:.95,ttl:1,damage:50};updateProjectile(shot,.2)`);assert.equal(run('distant.health'),100);assert.ok(Math.abs(run('shot.pos[2]')-50)<1e-9);assert.equal(run('shot.age'),1);});
 test('player projectile cover ordering agrees with beam cover ordering',()=>{const run=game();run(`world=[];let foe=makeEnemy([0,0,160]);foe.r=8;foe.shield=0;foe.health=100;add('station','Cover',[0,0,70],{r:20,scale:8.5});let shot={who:'player',pos:[0,0,0],vel:[0,0,1000],age:0,ttl:1,damage:50};updateProjectile(shot,.2);fireBeam([0,0,0],[0,0,1],{range:200,damage:50,beamLife:.2,beamWidth:.2,color:'#fff'},0)`);assert.equal(run('foe.health'),100);assert.equal(run('shot.pos[2]'),run('beamShots[0].to[2]'));});
 test('gun and turret toggles are independent and persist through system rebuilds',()=>{const run=game();run(`p.ship=7;p.turretMounts=[U.guns.findIndex(g=>g.turret)];keyFlight('Digit1',{shiftKey:true})`);assert.equal(run(`weaponEnabled('t0')`),false);assert.equal(run(`weaponEnabled('0')`),true);run(`p=JSON.parse(JSON.stringify(p));spawnLocal();enterFlight()`);assert.equal(run(`weaponEnabled('t0')`),false);assert.equal(run(`weaponEnabled('0')`),true);run(`keyFlight('Digit1',{shiftKey:false})`);assert.equal(run(`weaponEnabled('0')`),false);});

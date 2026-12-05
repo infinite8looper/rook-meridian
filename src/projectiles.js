@@ -17,9 +17,22 @@ function pilotShotContact(from,to,pilotFrom,pilotFraction=1){
  }});
  return first?{fraction:first.distance/length,mount:firstMount}:null;
 }
+// Where each flying vessel stood when the current flight step began. Set only
+// while that step's projectiles advance, so a shot is swept against the ship's
+// whole movement in the step and not just its final position.
+let vesselStepOrigins=null;
 function projectileImpact(b,from,to,pilotFrom=null,pilotFraction=1){const delta=V.sub(to,from),length=V.len(delta);if(length<1e-8)return null;const axis=V.mul(delta,1/length);let nearest=null,best=length+1e-7;
  for(const e of world){if(e.dead||e.docked||e.id===b.source||(b.decoy!==e.id&&!e.strikeCore&&!e.veilPart&&!isBorderHardware(e)&&!isFreightCase(e)&&!e.surveySite&&!e.surveyRecorder&&!e.oreAid&&!e.contraband&&!['enemy','traffic','escort','rock','planet','station','wreck','lairHull','kesselFrame','kesselWreck','gate','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;
   const margin=b.who==='player'&&['enemy','traffic'].includes(e.kind)?(prefs.assist?3:1):0;
+  const origin=vesselStepOrigins?.get(e);
+  if(origin){
+   // As for the pilot: hold the vessel at its end pose and sweep the relative path.
+   const motion=V.sub(e.pos,origin),start=V.add(from,motion),relative=V.sub(V.add(to,V.mul(motion,1-pilotFraction)),start),reach=V.len(relative);
+   if(reach<1e-8)continue;
+   const course=V.mul(relative,1/reach),hit=weaponRayContact(start,course,e,reach*Math.min(1,best/length),margin),along=hit?hit.distance/reach*length:Infinity;
+   if(along<best){best=along;nearest={entity:e,mount:hit.mount,point:V.add(start,V.mul(course,hit.distance))}}
+   continue;
+  }
   const hit=weaponRayContact(from,axis,e,Math.min(length,best),margin);if(hit&&hit.distance<best){best=hit.distance;nearest={entity:e,mount:hit.mount,point:V.add(from,V.mul(axis,best))}}
  }
  if(b.who==='enemy'){const hit=pilotShotContact(from,to,pilotFrom,pilotFraction);if(hit&&hit.fraction*length<best)nearest={player:true,mount:hit.mount,point:V.mix(from,to,hit.fraction)}}

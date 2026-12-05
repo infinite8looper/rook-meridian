@@ -1238,6 +1238,8 @@ function updateLocalWorld(dt,playerFrom){
   const live=scene===world?traffic:traffic.filter(([e])=>world.includes(e));
   resolveMovingTraffic(live,playerFrom,dt);
  }
- for(const b of bolts)updateProjectile(b,dt,playerFrom);
+ // A scripted jump or respawn has no path through the intervening space.
+ vesselStepOrigins=new Map(traffic.filter(([e,before])=>{const moved=dist(e.pos,before);return moved>1e-9&&moved<=40+dt*(100+V.len(e.vel))*1.6}));
+ try{for(const b of bolts)updateProjectile(b,dt,playerFrom)}finally{vesselStepOrigins=null}
  bolts=bolts.filter(b=>b.age<b.ttl);for(let q of debris){q.age+=dt;q.pos=V.add(q.pos,V.mul(q.vel,dt));q.vel=V.mul(q.vel,Math.exp(-dt*1.6))}debris=debris.filter(q=>q.age<q.ttl);world=world.filter(e=>!e.dead);
 }
