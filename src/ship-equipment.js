@@ -274,7 +274,15 @@ function visitFreightPanels(e,r){
   for(let j=0;j<6*q;j++)r.glow(mountToWorld([-2.18+j*.61,.17,.42],pos,basis,size),visit?.phase==='unload'?'#deaf72':'#8bd7bf',.23*size);
  }
 }
+function depotTorpedoRack(e){
+ return hullMissileRack(e.model,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,true);
+}
 function visitNpcEquipment(e,r){
+ if(e.depotTube){
+  const rack=depotTorpedoRack(e);
+  r.mesh('kiln-torpedo-rail',()=>Items.launcherRack({kind:'torpedo'}),rack.pos,.47,rack.basis);
+  if(e.torpedoStock>0)r.mesh('rack-missile-torpedo',()=>missileBody('torpedo'),rack.pos,.34,rack.basis);
+ }
  if(e.claimTrain)visitFreightPanels(e,r);
  if(e.claimTrain&&!e.claimArmored){
   const b=V.basis(e.yaw,e.pitch,e.roll),socket=freightSocket(e),seat=mountToWorld(socket.seat,e.pos,b,1);

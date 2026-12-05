@@ -5,6 +5,7 @@
 const depotCalls={
  net:['Ward','Kestrel’s recorder puts the shots inside the cloud. Slate, Kiln, converge on the fix I’m sending. Rook has the lead.'],
  slate:['Slate Lead','I have her mark. We’re leaving the east cut. If you see two lights crossing from starboard, they’re ours.'],
+ slateSection:['Slate Lead','I have the mark, Ward. Three of us are leaving the east cut. Keep a lane open for us on your port side.'],
  kiln:['Kiln Lead','We’re on the far side of Foundry. Two ships, torpedoes aboard. Give me a clear bearing when you can see the target.'],
  inbound:['Ward','Two drives coming out of the cloud toward us. Rook, stay with them if they turn back.'],
  three:['Ward','Three drives breaking out of the cloud. Two coming wide, one just behind them. Follow if they turn back.'],
@@ -22,7 +23,7 @@ const depotCalls={
  collapse:['Ward','The freight spine just folded. Check your scopes for fighters.']
 };
 // The live radio has one channel. Let the recorded actor finish a sentence.
-const depotCallSeconds={net:8.72,slate:6.32,kiln:7.92,inbound:5.36,three:7.12,scoutsGone:5.20,trail:5.12,empty:6.64,bearing:7.76,hold:7.92,plating:8.08,underFire:5.2,one:6.8,clear:4.96,run:5.92,release:2.32,collapse:4.08};
+const depotCallSeconds={net:8.72,slate:6.32,slateSection:5.92,kiln:7.92,inbound:5.36,three:7.12,scoutsGone:5.20,trail:5.12,empty:6.64,bearing:7.76,hold:7.92,plating:8.08,underFire:5.2,one:6.8,clear:4.96,run:5.92,release:2.32,collapse:4.08};
 function depotCall(key){
  const s=p.mission.assault,r=s.rally;
  if(!r){say(depotCalls[key][1],depotCalls[key][0],2);return}
@@ -33,7 +34,11 @@ function transmitDepotCall(s){
  if(r.age<(r.voiceUntil||0))return;
  while(r.calls?.length){
   const key=r.calls.shift(),[speaker,line]=depotCalls[key];
-  if(speaker==='Slate Lead'&&!depotRallyShip(0)||speaker==='Kiln Lead'&&!depotRallyShip(2))continue;
+  const slot=speaker==='Slate Lead'?0:speaker==='Kiln Lead'?2:null;
+  if(slot!==null&&!depotRallyShip(slot)){
+   const remote=r.wings?.support&&!r.ships['wing'+slot]?.lost&&['slateSection','kiln','hold','underFire'].includes(key);
+   if(!remote)continue;
+  }
   if(key==='plating'&&(s.inbound||s.destroyed)||key==='hold'&&(s.inbound||r.launchAt!=null)||key==='one'&&s.down.includes(0)&&s.down.includes(1)||key==='run'&&s.destroyed)continue;
   say(line,speaker,2);
   r.voiceUntil=r.age+depotCallSeconds[key]+.25;
@@ -181,7 +186,7 @@ function buildDepotAssault(stage) {
       bomberHull:[140,140], runTime:0, nextVolley:[0,0]};
     if(!m.n){
       m.assault.rally={age:0,heard:0,ships:{},surveyed:m.foundryRevision>=5};
-      if(m.assault.rally.surveyed)m.assault.rally.wings={lastSlot:4};
+      if(m.assault.rally.surveyed){m.assault.rally.wings={lastSlot:4,support:{}};m.assault.bomberHull=[240,240]}
     }
     m.n = 0;
   }
@@ -224,7 +229,7 @@ function depotHint() {
   if (!s?.engaged) return 'Follow the last fix into the debris field';
   if (!s.inbound) return 'Silence the two defense platforms · '+s.down.filter(i=>i<2).length+'/2';
   if (s.destroyed) return 'Depot destroyed · clear the remaining fighters';
-  return 'Cover Kiln wing · bomber hull '+s.bomberHull.map(h=>Math.ceil(h/140*100)+'%').join(' / ');
+  return 'Cover Kiln wing · bomber hull '+s.bomberHull.map(h=>Math.ceil(h/(s.rally?.wings?.support?240:140)*100)+'%').join(' / ');
 }
 
 function launchDepotRelief(s,center){
@@ -258,7 +263,8 @@ function warnDepotGunner(){
 function strikeDepot(depot, bolt) {
   if (depot.dead || step()?.kind!=='assault') return;
   const s = p.mission.assault;
-  if (!s.inbound || !bolt.depotTorpedo || bolt.victim!==depot.id) return;
+  const leadHit=s.rally?.wings?.support&&s.rally.gunsClear&&getE(bolt.source)?.depotFlight===2;
+  if (!s.inbound || (!bolt.depotTorpedo&&!leadHit) || bolt.victim!==depot.id) return;
   if(s.rally?.surveyed){
     if(s.rally.impactAt!=null)return;
     s.rally.impactAt=s.rally.age;
@@ -315,6 +321,7 @@ function updateDepotAssault(dt) {
       if(!r.wings&&!r.relief)launchDepotRelief(s,center);
     }else if(!cleared)return;
     s.inbound=true;
+    if(s.rally?.wings?.support)restoreDepotFlights(s);
     if(!s.rally){
       startDepotBombers(center);
       depotDefender(center,4);depotDefender(center,5);
@@ -359,10 +366,19 @@ function updateDepotAssault(dt) {
     progressStage();return;
   }
 
-  if (!s.destroyed && s.bomberHull.every(h=>h<=0) && !bolts.some(b=>b.depotTorpedo&&b.age<b.ttl)) {
-    s.bomberHull=[140,140];delete s.lastCall;s.runTime=0;s.nextVolley=[0,0];
-    if(s.rally){delete s.rally.ships.wing2;delete s.rally.ships.wing3;s.rally.runJoined=false;restoreDepotFlights(s)}
-    else startDepotBombers(center);
+  const surveyedRun=!!s.rally?.wings?.support,carrier=surveyedRun&&depotRallyShip(3);
+  const spent=surveyedRun?(!carrier||carrier.torpedoStock<=0):s.bomberHull.every(h=>h<=0);
+  if (!s.destroyed && s.rally?.impactAt==null && spent && !bolts.some(b=>b.depotTorpedo&&b.age<b.ttl)) {
+    s.runTime=0;s.nextVolley=[0,0];delete s.lastCall;
+    if(surveyedRun){
+      // Bring the carrier back to the original entry, with its wingman's damage intact.
+      if(carrier)carrier.dead=true;
+      s.bomberHull[1]=240;delete s.rally.ships.wing3;
+    }else s.bomberHull=[140,140];
+    if(s.rally){
+      if(!surveyedRun){delete s.rally.ships.wing2;delete s.rally.ships.wing3}
+      s.rally.runJoined=false;restoreDepotFlights(s);
+    }else startDepotBombers(center);
     say('Strike wing lost. Torpedo approach checkpoint restored.','Flight control');
     save();
   }
@@ -372,9 +388,21 @@ function updateDepotAssault(dt) {
   let caller=null;
   for(const ship of bombers) {
     positionDepotBomber(ship,center,s.runTime);
-    if (!depot || depot.dead || s.rally?.impactAt!=null || s.runTime<s.nextVolley[ship.bomber] || ship.vel[2]<0 || dist(ship.pos,center)>480)continue;
-    const axis=V.unit(V.sub(center,ship.pos));
-    launchBolt(V.add(ship.pos,V.mul(axis,ship.r+3)),V.mul(axis,125),{
+    if(surveyedRun&&!ship.depotTube){
+      // Kiln Lead covers the carrier. After a missed release the leader can
+      // finish the job with a real hit from a gun, as in the original run.
+      if(depot&&!depot.dead&&s.rally.impactAt==null&&s.rally.salvoAt!=null&&!bolts.some(b=>b.depotTorpedo&&b.age<b.ttl)){
+        const axis=V.unit(V.sub(center,ship.pos));s.rally.gunsClear=true;
+        updateNpcEquipment(ship,axis,dt,depot);fireNpcGuns(ship,axis,depot,false,center,dt);
+      }
+      continue;
+    }
+    if (!depot || depot.dead || ship.depotTube&&ship.torpedoStock<=0 || s.rally?.impactAt!=null || s.runTime<s.nextVolley[ship.bomber] || ship.vel[2]<0 || dist(ship.pos,center)>480)continue;
+    const rack=ship.depotTube?depotTorpedoRack(ship):null;
+    const muzzle=rack?V.add(rack.pos,V.mul(rack.basis[2],1)):V.add(ship.pos,V.mul(V.unit(V.sub(center,ship.pos)),ship.r+3));
+    const axis=V.unit(V.sub(center,muzzle));
+    if(ship.depotTube)ship.torpedoStock--;
+    launchBolt(muzzle,V.mul(axis,125),{
       who:'ally',source:ship.id,bomberSlot:ship.bomber,victim:depot.id,missileModel:true,missileKind:'torpedo',
       radius:2.4,col:'#ffce80',ttl:8,damage:90,weaponKind:'explosive',depotTorpedo:true
     });

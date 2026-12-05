@@ -5963,6 +5963,23 @@
     "scene": "depot-rendezvous"
   },
   {
+    "key": "Slate Lead\nI have the mark, Ward. Three of us are leaving the east cut. Keep a lane open for us on your port side.",
+    "line": "I have the mark, Ward. Three of us are leaving the east cut. Keep a lane open for us on your port side.",
+    "speaker": "Slate Lead",
+    "text": "I have the mark, Ward. Three of us are leaving the east cut. Keep a lane open for us on your port side.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 1,
+      "id": "Slate Lead",
+      "slot": 3281245635,
+      "direction": "A male patrol pilot in his early thirties, light Canadian English, soft conversational baritone. Calm, alert pilot on a long watch."
+    },
+    "scene": "depot-rendezvous"
+  },
+  {
     "key": "Kiln Lead\nWe’re on the far side of Foundry. Two ships, torpedoes aboard. Give me a clear bearing when you can see the target.",
     "line": "We’re on the far side of Foundry. Two ships, torpedoes aboard. Give me a clear bearing when you can see the target.",
     "speaker": "Kiln Lead",

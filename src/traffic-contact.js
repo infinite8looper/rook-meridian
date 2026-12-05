@@ -32,7 +32,7 @@ function visitVesselSolids(e,part){
  part(vesselHullMesh(e),e.pos,e.scale,basis);
  const batteryHull=e.evacHeavy||e.cellGunboat||e.rescueCapital||e.kesselCapital||e.collarCruiser||e.archCruiser||e.gunboat||e.krellFlag||e.expeditionRole==='flag';
  if(batteryHull||e.escapeBattery||e.returnCruiser||e.defenseRole==='guard'||e.paleRepairRole==='guard')drawDefenseBattery(e,r,worldClock);
- if(!batteryHull&&(!e.prisonTransport||e.prisonBatteries)&&!e.kesselHull&&!e.capital&&(e.freightSlot!==undefined||e.prisonBatteries||e.kind==='enemy'||e.kind==='traffic'))visitNpcEquipment(e,r);
+ if(!batteryHull&&(!e.prisonTransport||e.prisonBatteries)&&!e.kesselHull&&!e.capital&&(e.depotFlight!=null||e.freightSlot!==undefined||e.prisonBatteries||e.kind==='enemy'||e.kind==='traffic'))visitNpcEquipment(e,r);
 }
 function movingVesselHit(e,from,to,delta,own){
  // Translate the sweep into the struck ship's final frame. This also handles

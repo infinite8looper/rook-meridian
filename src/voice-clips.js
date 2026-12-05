@@ -340,6 +340,7 @@ Object.assign(VoiceBank.clips,{
   "Ward\nThat green is ours. You go first, Rook. I\u2019ll meet you on the far side.": "assets/voices/661d65a6ac5f602ce54a.mp3",
   "Ward\nKestrel\u2019s recorder puts the shots inside the cloud. Slate, Kiln, converge on the fix I\u2019m sending. Rook has the lead.": "assets/voices/6be2559c95be370d8ba0.mp3",
   "Slate Lead\nI have her mark. We\u2019re leaving the east cut. If you see two lights crossing from starboard, they\u2019re ours.": "assets/voices/3f6d0c9b6b3d1ec03374.mp3",
+  "Slate Lead\nI have the mark, Ward. Three of us are leaving the east cut. Keep a lane open for us on your port side.": "assets/voices/5e9a2ccd2ce0453d9fd5.mp3",
   "Kiln Lead\nWe\u2019re on the far side of Foundry. Two ships, torpedoes aboard. Give me a clear bearing when you can see the target.": "assets/voices/b3e5f21fa98e563caa0e.mp3",
   "Ward\nTwo drives coming out of the cloud toward us. Rook, stay with them if they turn back.": "assets/voices/df7de1cd5565b60af40c.mp3",
   "Ward\nThree drives breaking out of the cloud. Two coming wide, one just behind them. Follow if they turn back.": "assets/voices/830b8e68924ac7d2674f.mp3",

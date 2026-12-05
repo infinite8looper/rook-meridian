@@ -25278,5 +25278,15 @@
     "text": "No more scout returns. I still have the recorder bearing. Follow it through the dust.",
     "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
     "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "5e9a2ccd2ce0453d9fd5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1587162317,
+    "speaker": "Slate Lead",
+    "text": "I have the mark, Ward. Three of us are leaving the east cut. Keep a lane open for us on your port side.",
+    "reference_sha256": "3ad5f12f8b9d4bf11b1511f4a294fc6ca845cb6147af2e470b11dc7bf0feab9c",
+    "reference_text": "The east cut is empty. Just two miners with their drills out. Do you want us back?"
   }
 }

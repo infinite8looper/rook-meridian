@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 5 · Slate and Kiln in the Foundry encounter
+
+New Foundry strikes receive two remote reports before the ships enter the sector. Three Slate heavy fighters appear at the scout break and both Kiln ships arrive seven seconds after clearance. Only Kiln Two mounts the torpedo launcher, with two rounds. Its loaded projectile, launch origin and remaining ammunition follow the fitted keel rail through a save and reload. Kiln Lead can finish a missed run with its own guns. Older rallies retain their original pilots and timing. The [source comparison](CAMPAIGN-REBUILD.md) records the ship identities, positions and equipment. All 31 focused Foundry and depot checks passed. The normal-input replay started from the step 11 save in the earlier Cinder flight and writes to `/private/tmp/rook-five-defenders-flight`. Check the ledger before reporting the outcome. The new radio take is installed, 5.92 seconds.
+
+The new Slate walk and wrist-check movies in `/private/tmp/rook-dec5-gallery-webgl` and `/private/tmp/rook-dec5-gallery-canvas` contain all 342 and 108 gameplay frames with the new room. Jeremy has the links. His four sign-off decisions remain open.
+
 ## December 5 · Wick Sound survey apron
 
 The Chapter 5 launch deck has specimen sleeves and drawers, three transfer skids, a rail hoist, a shielded transfer cell, recessed deck lights and steel floor plates. Its two work lamps illuminate the ship and ground in both renderers. The caged warning beacons pulse after the perimeter alarm and go dark on the drifting wreck. Compare `/private/tmp/rook-wick-before/wick-launch-deck.webp` with `wick-launch-deck.webp` in `/private/tmp/rook-wick-working-lamps-gl` and `/private/tmp/rook-wick-working-lamps-canvas`. Both new captures are from browser build `1692c77184b8b690`. The first Canvas review revealed that the platform hid the ship. The revised shot paints the distant system first and depth-tests the local station, ship and equipment together. The photographed gallery and darkroom remain the art references.

@@ -669,6 +669,14 @@ function documentationPreview(scene,pointShip){
   }
   if(p.chapter===12)p.mission.sphereRevision=1;
   spawnLocal();enterFlight();
+  if(scene.kilnArrival){
+   const s=p.mission.assault;
+   Object.assign(s,{approach:'base',engaged:true,down:[0,1]});
+   Object.assign(s.rally,{age:54,baseAt:28,heard:3,sighted:true,contact:true,launchAt:55});
+   buildStage(false);
+   for(let i=0;i<22;i++)updateFlight(.05);
+   if(!depotRallyShip(3)?.depotTube||world.filter(e=>e.depotFlight!=null&&!e.dead).length!==5)throw Error('Kiln failed to meet Slate at the depot');
+  }
   if(scene.depotBattery){
    const s=p.mission.assault;
    Object.assign(s,{approach:'base',engaged:true});
@@ -706,7 +714,8 @@ function documentationPreview(scene,pointShip){
    for(let i=0;i<650&&!expeditionShip('otto')?.npcPort;i++)updateFlight(.05);
    for(let i=0;i<30;i++)updateFlight(.05);
   }else if(scene.depot){
-   look(subject,scene.offset);
+   // The wide broadcast uses its own fixed camera. Keep Rook outside the strike flight's path.
+   look(subject,scene.motion?scene.offset:[640,180,-780]);
    // Reach the station through an ordinary torpedo launched by Kiln's surviving crew.
    let torpedo;
    for(let i=0;i<180&&!torpedo;i++){
@@ -717,7 +726,7 @@ function documentationPreview(scene,pointShip){
    if(p.mission.assault.rally.impactAt!=null)throw Error('The shot began after torpedo impact');
    if(!scene.motion){
     for(let i=0;i<240&&(p.mission.assault.rally.fuseEvents||0)<3;i++)updateFlight(.05);
-    if(!depotCameraActive()||subject.dead)throw Error('The depot camera missed the burning station');
+    if(!depotCameraActive()||subject.dead)throw Error('The depot camera missed the burning station '+JSON.stringify({impact:p.mission.assault.rally.impactAt,age:p.mission.assault.rally.age,miss:dist(torpedo.pos,subject.pos),expired:torpedo.age>=torpedo.ttl,manual:p.mission.assault.rally.manualCamera,live:!subject.dead,stage:step()?.kind,system:p.system,assigned:p.mission.system}));
    }
   }else if(scene.foundryCasualty){
    const lead=world.find(e=>e.convoy),state=p.mission.convoy,ring=lead?.rings[1];
@@ -732,6 +741,9 @@ function documentationPreview(scene,pointShip){
    const aim=mountToWorld([-.57,-.06,.04],subject.pos,basis,subject.scale);
    launchBolt(V.sub(aim,V.mul(basis[0],spec.projectileSpeed*.60)),V.mul(basis[0],spec.projectileSpeed),
      {source:shooter.id,who:'enemy',victim:subject.id,weaponKind:spec.kind,weaponIndex:shooter.gunIndex,damage:spec.damage,col:spec.color,ttl:1});
+  }else if(scene.kilnArrival){
+   const axes=V.basis(subject.yaw,subject.pitch,subject.roll);
+   look(subject,mountToWorld([-22,-12,27],[0,0,0],axes,1));
   }else if(scene.depotBattery){
    look(subject,scene.offset,[0,-8,0]);
    if(!subject.foundryBattery||npcWeaponMounts(subject).length!==4)throw Error('Missing west battery or its gun crews');

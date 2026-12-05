@@ -2340,12 +2340,46 @@ test('three Foundry scouts arrive on independent bearings and break after the sa
  const loadout=npcWeaponMounts(scouts[0]).map(m=>U.guns[m.index].registry);
  const round=(attacker,target)=>applyProjectileImpact({who:'enemy',source:attacker.id,damage:.01,vel:[0,0,1],ttl:1},
    {player:target===flight,entity:target,point:target.pos});
- round(scouts[0],flight);round(scouts[1],flight);round(scouts[0],depotRallyShip(0));round(scouts[0],flight);
+ round(scouts[0],flight);round(scouts[1],flight);round(scouts[0],patrolActor('ward'));round(scouts[0],flight);
  const stays=s.approach==='signal'&&!r.wings.scoutBreak;
  save();const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');
  s=p.mission.assault;r=s.rally;const lead=world.find(e=>e.depotSlot===2);
  round(lead,flight);updateDepotAssault(.01);`);
  assert.ok(run("absent&&scouts.length===3&&ranges.join()==='3000,3100,3200'&&loadout.join()==='Azrael,Azrael,Drail,Badariel Turret'&&stays&&s.approach==='trail'&&r.wings.scoutBreak"));
+});
+
+test('Slate and Kiln enter on their assigned bearings and Kiln Two launches from its fitted rail',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');spawnLocal();enterFlight();
+ p.mission={source:'story',index:0,step:12,n:0,system:p.system,foundryRevision:5};buildStage(false);
+ let s=p.mission.assault,r=s.rally;const center=patrolAnchor(step()),mark=obj().pos.slice();
+ const roster=()=>world.filter(e=>e.depotFlight!=null&&!e.dead),absent=!roster().length;
+ flight.pos=mark.slice();flight.yaw=.6;flight.pitch=.25;r.age=15;r.heard=1;updateDepotAssault(.01);
+ const remote=radio.line===depotCalls.slateSection[1]&&!roster().length;
+ r.heard=3;r.age=36;updateDepotAssault(.01);r.wings.scoutBreak=true;updateDepotAssault(.01);
+ const slate=r.wings.support.slate.map(pt=>Math.round(dist(pt,mark))).join();
+ const armed=roster().length===3&&roster().every(e=>e.model===6&&e.maxHealth===240&&npcWeaponMounts(e).length===5);
+ flight.pos=V.add(center,[0,0,-800]);updateDepotAssault(.01);
+ hurt(world.find(e=>e.depotSlot===0),1e6);hurt(world.find(e=>e.depotSlot===1),1e6);
+ updateDepotAssault(.01);updateDepotAssault(6.98);const wait=roster().length===3;
+ updateDepotAssault(.04);
+ const kiln=r.wings.support.kiln.map(pt=>Math.round(dist(pt,flight.pos))).join(),escort=depotRallyShip(2),tube=depotRallyShip(3);
+ const banks=[escort,tube].map(e=>npcWeaponMounts(e).map(m=>U.guns[m.index].registry).join());
+ damageEscort(tube,1e5,1e5,'laser',false);const held=tube.health===216;
+ r.runJoined=true;s.runTime=8;
+ for(let i=0;i<700&&!bolts.some(b=>b.depotTorpedo);i++)updateDepotAssault(.05);
+ const fish=bolts.find(b=>b.depotTorpedo),rack=depotTorpedoRack(tube);
+ const onRail=fish.source===tube.id&&dist(fish.pos,V.add(rack.pos,rack.basis[2]))<1e-7&&tube.torpedoStock===1;
+ save();const store=JSON.stringify(p);readStore=()=>JSON.parse(store);startPilot('classic');
+ s=p.mission.assault;r=s.rally;const recovered=depotRallyShip(3).torpedoStock===1&&roster().length===5;
+ const carrier=depotRallyShip(3);bolts=[];carrier.torpedoStock=0;updateDepotAssault(.01);
+ const retry=depotRallyShip(3).torpedoStock===2&&!r.runJoined&&depotRallyShip(2).health===240&&roster().length===5;
+ const core=world.find(e=>e.depot&&!e.dead),bolt={source:depotRallyShip(2).id,victim:core.id,pos:core.pos,damage:4};
+ strikeDepot(core,bolt);const early=r.impactAt==null;
+ r.gunsClear=true;strikeDepot(core,{...bolt,source:depotRallyShip(0).id});const other=r.impactAt==null;
+ applyProjectileImpact({...bolt,who:'enemy',ttl:1},{entity:core,point:core.pos});const leadHit=early&&other&&r.impactAt===r.age;`);
+ assert.ok(run("absent&&remote&&armed&&wait&&slate==='1800,1900,2000'&&kiln==='2000,2200'"));
+ assert.ok(run("banks[0]==='Justice Mk I,Justice Mk I,Justice Mk I,Justice Mk I,Justice Mk I Turret'&&banks[1]==='Justice Mk I,Justice Mk I,Justice Mk I Turret'&&held&&onRail&&recovered&&retry&&leadHit"));
 });
 
 test('Foundry launches two three-ship wings, two reserves and a single replacement after seven seconds',()=>{
@@ -2372,7 +2406,7 @@ test('the intact depot recalls distant fighters and keeps pirates off the torped
  const state=run(`(()=>{
   p=newPilot('classic');spawnLocal();enterFlight();
   p.mission={source:'story',index:0,step:12,n:0,system:p.system,foundryRevision:5};buildStage(false);
-  const s=p.mission.assault,r=s.rally,center=patrolAnchor(step());s.approach='base';s.engaged=true;r.wings.lastSlot=12;buildStage(false);
+  const s=p.mission.assault,r=s.rally,center=patrolAnchor(step());s.approach='base';s.engaged=true;s.inbound=true;r.wings.lastSlot=12;buildStage(false);
   const foe=i=>world.find(q=>q.depotSlot===i&&!q.dead);
   const ward=patrolActor('ward');hurt(ward,1e5,1e5,'laser',false);
   const alive=!ward.dead&&ward.health>0&&ward.health<=ward.maxHealth*.1;
@@ -2906,8 +2940,9 @@ for(const encounter of ['rescue','assault'])test('a Foundry wingmate crossing fi
  run(`p=newPilot('classic');spawnLocal();enterFlight();
  const encounter=${JSON.stringify(encounter)},index=allStory()[0].steps.findIndex(s=>s.kind===encounter);
  p.mission={source:'story',index:0,step:index,n:0,system:p.system,foundryRevision:5};buildStage(false);
- const rescue=encounter==='rescue',wingmate=rescue?patrolActor('lindenTwo'):depotRallyShip(0);
- if(!rescue){p.mission.assault.rally.heard=3;p.mission.assault.rally.age=34;flight.pos=obj().pos.slice();updateDepotAssault(.01)}
+ const rescue=encounter==='rescue';
+ if(!rescue){p.mission.assault.rally.heard=3;p.mission.assault.rally.age=34;flight.pos=obj().pos.slice();updateDepotAssault(.01);p.mission.assault.rally.wings.scoutBreak=true;updateDepotAssault(.01)}
+ const wingmate=rescue?patrolActor('lindenTwo'):depotRallyShip(0);
  const foe=world.find(e=>rescue?e.rescueAttacker:e.scout);
  if(rescue)updateRescueCraft(world.find(e=>e.rescue),200,.1);
  flight.pos=[0,0,0];flight.direction=V.basis();foe.pos=[0,0,250];foe.vel=[0,0,0];
