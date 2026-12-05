@@ -9150,6 +9150,28 @@ test('Golden Anchor keeps the inspected cut and loaded rack through reload, incl
  for(const expr of ['locked','lamp','waiting','secured','brief','notes.length===1','p.senetPrint&&!p.mission.goldenVisit&&mode==="approach"'])assert.ok(run(expr),expr);
 });
 
+test('Golden Anchor keeps both landing marks clear of equipment, with continuous dressed rock behind the laboratory',()=>{
+ const run=game();
+ const checks=run(`(()=>{
+  const pad=Landmarks.goldenPad(),stone=Landmarks.goldenCutFace(),bench=Landmarks.goldenSurveyBench();
+  const floor=(x,z)=>meshContact(pad,[x,12,z],[0,-1,0])?.distance;
+  const resting=[-5,13].every(x=>Math.abs(floor(x,0)-12)<.002);
+  const noHoles=[-25,-8,3,17,25].every(x=>[10,14,19,22].every(y=>{
+    const rock=meshContact(stone,[x,y,27.58],[0,0,1]),steel=meshContact(pad,[x,y,27.58],[0,0,1]);
+    return rock&&(!steel||rock.distance<steel.distance);
+  }));
+  const kettle=meshContact(bench,[-.87,2,-.10],[0,-1,0]),foot=meshContact(bench,[-1.19,-.2,-.66],[0,1,0]);
+  const models=[0,6],hulls=models.map((model,i)=>({model,pos:[i?13:-5,2,895]}));
+  p=newPilot('classic');const light=goldenShelfLight(895,0,hulls,[10,5,-10]);
+  const sample=(x,z)=>light.pixels[Math.floor((z-light.z0)*light.density)*light.w+Math.floor((x-light.x0)*light.density)];
+  const shaded=sample(-5,0)<sample(-5,-19),before=light.lamps.slice();
+  goldenShelfLight(895,0,hulls,[-9,2,4]);
+  return {resting,noHoles,kettle:kettle?.distance<.58,foot:Math.abs(foot?.distance-.20)<.002,
+   shaded,moving:before.some((value,i)=>value!==light.lamps[i])};
+ })()`);
+ assert.ok(Object.values(checks).every(Boolean),JSON.stringify(checks));
+});
+
 test('a legacy excavation save retains its dialogue cursor',()=>{
  const run=game();run(`p=newPilot('classic');p.chapter=4;p.riftSurvey=1;
  const i=ClassicStory[4].steps.findIndex(s=>s.quillRoom==='dig'),st=ClassicStory[4].steps[i];

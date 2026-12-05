@@ -285,7 +285,7 @@ class SpaceRenderer{
    }
    else if(mode==12){
     // Large bedding planes cross several metres. Fine fractures keep their own scale.
-    vec3 p=loc+vec3(.14*sin(loc.z*.32),.11*sin(loc.x*.72+loc.z*.51),0.);
+    vec3 p=loc*materialScale+vec3(.14*sin(loc.z*.32),.11*sin(loc.x*.72+loc.z*.51),0.);
     vec3 grain=detail(p*1.34,nn),bedding=detail(p*.32+vec3(.37,.09,.62),nn);
     vec3 stone=mix(grain,bedding,.41);
     float sky=.52+.22*nn.y+.40*max(dot(nn,normalize(vec3(-.79,.38,-.48))),0.);
@@ -424,11 +424,11 @@ class SpaceRenderer{
      float lamp=max(0.,dot(n2,normalize(toCell)))/(1.+dot(toCell,toCell)*.00018);
      linear+=albedo*vec3(.38,.65,.9)*lamp*.68;
     }
-    if(workLamps[0].w>.5){
+    if(workLamps[0].w>0.){
      for(int i=0;i<2;i++){
       vec3 delta=workLamps[i].xyz+fromEye,ray=normalize(delta);
       float diffuse=max(dot(n2,ray),0.),glint=pow(max(dot(n2,normalize(ray+view)),0.),mix(90.,12.,rough));
-      linear+=vec3(1.,.79,.52)*(albedo*diffuse+(.045+.14*(1.-rough))*glint*diffuse)*3.2/(1.+.030*dot(delta,delta));
+      linear+=vec3(1.,.79,.52)*(albedo*diffuse+(.045+.14*(1.-rough))*glint*diffuse)*3.2*workLamps[i].w/(1.+.030*dot(delta,delta));
      }
     }
     vec3 mapped=clamp((linear*(2.51*linear+.03))/(linear*(2.43*linear+.59)+.14),0.,1.);result=pow(mapped,vec3(1./2.2));
@@ -699,7 +699,7 @@ class SpaceRenderer{
   gl.uniform3fv(this.loc(this.sky,'spaceDust'),this.spaceDust?rgb(this.spaceDust):[0,0,0]);
   gl.activeTexture(gl.TEXTURE0);gl.bindBuffer(gl.ARRAY_BUFFER,this.quad);this.attr(this.sky,'uv',2,0,0);gl.bindTexture(gl.TEXTURE_2D,tex||this.white);gl.uniform1f(this.loc(this.sky,'hasTex'),tex?1:0);gl.uniform3fv(this.loc(this.sky,'tint'),rgb(tint));if(!clearPlate)gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);this.use(this.geo);gl.uniform1i(this.loc(this.geo,'interstellarMap'),4);gl.uniform1f(this.loc(this.geo,'interstellarMix'),filamentMix);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex||this.white);if(this.roomPlate){const plateTexture=this.tex(this.roomPlate);gl.bindTexture(gl.TEXTURE_2D,plateTexture||this.white)}gl.uniform1f(this.loc(this.geo,'roomLight'),this.roomLight||0);
   if(camera.workLamps||this.hadWorkLamps){
-   const lamps=camera.workLamps?.flatMap(point=>[...V.sub(point,camera.eye),1])||[0,0,0,0,0,0,0,0];
+   const lamps=camera.workLamps?.flatMap(point=>[point[0]-camera.eye[0],point[1]-camera.eye[1],point[2]-camera.eye[2],point[3]??1])||[0,0,0,0,0,0,0,0];
    gl.uniform4fv(this.loc(this.geo,'workLamps[0]'),lamps);this.hadWorkLamps=!!camera.workLamps;
   }
   gl.uniform1i(this.loc(this.geo,'envTex'),1);gl.activeTexture(gl.TEXTURE0)
@@ -784,9 +784,12 @@ class SpaceRenderer{
     this.deckLightTexture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.deckLightTexture);
     for(const axis of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,axis,gl.CLAMP_TO_EDGE);
     for(const filter of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,filter,gl.LINEAR);
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE_ALPHA,w,h,0,gl.LUMINANCE_ALPHA,gl.UNSIGNED_BYTE,null);
    }
    rel=this.deckLightTexture;
+   if(this.deckLightMap!==deckLight){
+    gl.bindTexture(gl.TEXTURE_2D,rel);gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE_ALPHA,w,h,0,gl.LUMINANCE_ALPHA,gl.UNSIGNED_BYTE,null);
+    this.deckLightMap=deckLight;this.deckLightRevision=null;this.deckLightChannels=new Uint8Array(w*h*2);
+   }
    if(this.deckLightRevision!==revision){
     gl.bindTexture(gl.TEXTURE_2D,rel);
     const packed=this.deckLightChannels??=new Uint8Array(w*h*2);

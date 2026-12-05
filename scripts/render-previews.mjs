@@ -124,7 +124,7 @@ function depotFilm(evaluate){
   })()`);
   approaching||=missile;if(camera)cameraFrames++;if(fire)burning++;if(split)wreck++;
  },finish(){
-  if(!approaching||cameraFrames<190||burning<165||wreck<12)throw Error('Depot footage missed the torpedo, camera, ten-second fuse or wreck');
+  if(!approaching||cameraFrames<190||burning<165||wreck<12)throw Error('Depot footage missed the torpedo, camera, ten-second fuse or wreck '+JSON.stringify({approaching,cameraFrames,burning,wreck}));
   return burning+' frames of burning hull and '+wreck+' wreck frames';
  }};
 }

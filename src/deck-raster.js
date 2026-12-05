@@ -112,9 +112,10 @@ class DeckRaster {
   // Draw nearby opaque surfaces first. The existing depth test can skip
   // hidden wall and deck pixels before their lighting and texture lookups.
   renderer.faces.sort((a,b)=>a.proj.z-b.proj.z);
-  for(const obj of renderer.faces)this.mesh(obj,renderer.cam);
+  for(const obj of renderer.faces)if(obj.obj)this.mesh(obj,renderer.cam);
   this.ctx.putImageData(this.frame,0,0);
   renderer.ctx.drawImage(this.tile,0,0,renderer.canvas.width,renderer.canvas.height);
+  for(const face of renderer.faces)if(face.jet)drawCanvasDriveJet(renderer,face.jet,this);
  }
  mesh(obj,camera){
   const mesh=obj.obj.m,{c,e,uv,surfaceAtlas}=mesh,{basis,scale,mode}=obj;
@@ -129,11 +130,11 @@ class DeckRaster {
   const key=basis.map((axis,i)=>V.dot(axis,[-.49,.73,-.47])/scale[i]);
   const fill=basis.map((axis,i)=>V.dot(axis,[.75,.24,.61])/scale[i]);
   const sky=basis.map((axis,i)=>axis[1]/scale[i]);
-  const lamps=camera.workLamps?.map(point=>basis.map(axis=>V.dot(V.sub(point,obj.pos),axis)));
+  const lamps=camera.workLamps?.map(point=>[...basis.map(axis=>V.dot(V.sub(point,obj.pos),axis)),point[3]??1]);
   const invScale=scale.map(v=>1/v),frustum=this.vertices,near=.15;
   const material=uv?this.texture(Art.image(surfaceAtlas||obj.texture)):null;
   const cloth=mode===11,metal=mode===0||mode===5||mode===7||mode===9;
-  const detail=cloth||metal?this.texture(Art.image(cloth?obj.texture:obj.texture||'art/material-hull.webp')):null;
+  const detail=cloth||metal||mode===12?this.texture(Art.image(cloth?obj.texture:obj.texture||'art/material-hull.webp')):null;
   const [rx,ry,rz]=matrix,actor=mode===11||mode===24;
   const localEye=mesh.closedSolids?basis.map((axis,i)=>-V.dot(axis,relative)/scale[i]):null;
   const planes=p.length>=deckBlockSize?deckClipPlanes(matrix,off,this.width/(2*this.sx),this.height/(2*this.sy),near):null;
@@ -154,7 +155,7 @@ class DeckRaster {
    const grain=!mapped&&e[i/3]<=0&&(metal||cloth&&e[i/3]<0)?detail:null;
    // Project in local coordinates so the plate and twill grain follow moving parts.
    const vertical=Math.abs(n[i+1])>.55,side=!vertical&&Math.abs(n[i])>.55;
-   const repeat=(cloth?2.4:mode===5?.13:mode===9?.043:.92)*(mesh.materialScale||1);
+   const repeat=(cloth?2.4:mode===12?1.34:mode===5?.13:mode===9?.043:.92)*(mesh.materialScale||1);
    let behind=0;
    for(let v=0;v<3;v++){
     const j=i+v*3,x=p[j],y=p[j+1],z=p[j+2],q=frustum[v],k=j/3;
@@ -175,7 +176,7 @@ class DeckRaster {
      for(const lamp of lamps){
       const lx=lamp[0]-x*scale[0],ly=lamp[1]-y*scale[1],lz=lamp[2]-z*scale[2],d2=lx*lx+ly*ly+lz*lz;
       const cosine=(lx*nx*invScale[0]+ly*ny*invScale[1]+lz*nz*invScale[2])*norm/Math.sqrt(d2||1);
-      q[8]+=Math.max(0,cosine)*1.5/(1+.030*d2);
+      q[8]+=Math.max(0,cosine)*1.5*lamp[3]/(1+.030*d2);
      }
     }
     if(floor){q[6]=(x-floor.x0)*floor.density;q[7]=(z-floor.z0)*floor.density}

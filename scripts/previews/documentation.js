@@ -686,7 +686,7 @@ function documentationPreview(scene,pointShip){
   if(scene.depot){
    const s=p.mission.assault;
    if(!s.rally.surveyed)throw Error('The depot capture needs the current strike');
-   Object.assign(s,{approach:'base',engaged:true,inbound:true,runTime:14,down:[0,1,2,3,4,5]});
+   Object.assign(s,{approach:'base',engaged:true,inbound:true,runTime:18.2,down:[0,1,2,3,4,5]});
    Object.assign(s.rally,{age:63,baseAt:27,sighted:true,heard:3,contact:true,relief:true,runJoined:true});
    if(s.rally.wings){
     s.rally.wings.lastSlot=12;s.rally.wings.nextLaunch=s.rally.age+7;
@@ -715,7 +715,7 @@ function documentationPreview(scene,pointShip){
    for(let i=0;i<30;i++)updateFlight(.05);
   }else if(scene.depot){
    // The wide broadcast uses its own fixed camera. Keep Rook outside the strike flight's path.
-   look(subject,scene.motion?scene.offset:[640,180,-780]);
+   look(subject,scene.offset);
    // Reach the station through an ordinary torpedo launched by Kiln's surviving crew.
    let torpedo;
    for(let i=0;i<180&&!torpedo;i++){

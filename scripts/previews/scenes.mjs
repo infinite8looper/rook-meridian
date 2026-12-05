@@ -152,6 +152,8 @@ export const scenes={
  'golden-anchor-briefing':{kind:'goldenGround',room:'pad',cue:'rackRelease',briefing:true},
  'golden-anchor-collar':{kind:'goldenEscape'},
  'golden-anchor-collar-portrait':{kind:'goldenEscape',viewport:portrait},
+ 'golden-anchor-workbench':{kind:'goldenGround',room:'canyon',cue:'fieldFootsteps',travel:895},
+ 'golden-anchor-landing-shelf':{kind:'goldenGround',room:'canyon',cue:'fieldLatch',travel:895},
  'golden-anchor-canyon':{kind:'goldenGround',room:'canyon',cue:'descent',travel:340},
  'golden-anchor-panels':{kind:'goldenGround',room:'trench',cue:'panelCut'},
  'golden-anchor-loading':{kind:'goldenGround',room:'pad',cue:'rackCall'},

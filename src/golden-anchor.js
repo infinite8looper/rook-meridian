@@ -17,7 +17,7 @@ function beginGoldenVisit(){
  // A pilot already reading the earlier version keeps the same line in that interview.
  if(!p.riftSurvey||!m.universityOffer||m.quillLine>0)return false;
  m.goldenVisit={room:'canyon',time:0,shotTime:0};m.quillLine=0;
- for(const art of ['sky-golden-canyon','material-canyon','senet-field','golden-anchor-lintel','golden-anchor-loading-cut'])Art.cache('art/'+art+'.webp');
+ for(const art of ['sky-golden-canyon','material-canyon','golden-field-materials','deck-bay-materials','senet-field','golden-anchor-lintel','golden-anchor-loading-cut'])Art.cache('art/'+art+'.webp');
  return true;
 }
 function goldenLines(){
@@ -92,31 +92,78 @@ function updateGoldenScene(dt){
  const line=quillTalk[key][1];
  if(!goldenStops[key]&&s.time>=Math.max(3.5,line.length*.065)&&!AudioDeck.isSpeaking())goldenAction('next');
 }
+let goldenGroundLight;
+function goldenShelfLight(z,cx,hulls,eye){
+ const w=320,h=304,density=4,x0=-40,z0=-44;
+ const map=goldenGroundLight??={w,h,density,x0,z0,base:new Uint8Array(w*h),pixels:new Uint8Array(w*h),revision:0};
+ if(!map.revision){
+  map.base.fill(255);
+  for(const x of [-26,-20,-14,-8,-2,4])shadeDeckFootprint(map,map.base,x,23.5,5.2,5.1,.65);
+  for(const x of [10,14.3])shadeDeckFootprint(map,map.base,x,24,2.55,3.05,.80);
+  for(const x of [22.8,27.5])for(const cz of [6.3,11.8])shadeDeckFootprint(map,map.base,x,cz,2.23,1.48,.69);
+  for(const x of [-19,-12])shadeDeckFootprint(map,map.base,x,11,2.05,1.35,.63);
+ }
+ reflectDeckLamps(map,eye,[[-18,7.315,18,.57],[21,7.315,18,.57],[-9.3,1.695,6.74,.16]]);
+ if(map.z===z&&map.pilot===ship().model)return map;
+ map.z=z;map.pilot=ship().model;map.pixels.set(map.base);
+ for(const {model,pos} of hulls){
+  const dz=pos[2]-895;if(dz<z0-15)continue;
+  const m=shipMesh(model),height=pos[1],spread=Math.min(5,.13*height);
+  const opacity=.52*Math.max(.12,1-height/32);
+  for(const section of hullWireSections(m)){
+   let lo=Infinity,hi=-Infinity,sum=0;
+   for(const pt of section){lo=Math.min(lo,pt[0]);hi=Math.max(hi,pt[0]);sum+=pt[2]}
+   shadeDeckFootprint(map,map.pixels,pos[0]-cx+(lo+hi)*pilotHullScale*.5+.13*height,dz+sum/section.length*pilotHullScale+.19*height,
+    (hi-lo)*pilotHullScale*.5+.62+spread,1.02+spread,opacity);
+  }
+  if(dz===0)for(const [x,,sz] of parkedGearSockets(m))shadeDeckFootprint(map,map.pixels,pos[0]-cx+x*1.08,sz*1.035,.62,.74,.72);
+ }
+ map.revision++;return map;
+}
 function renderGoldenCanyon(s){
  const last=895,z=s.travel||0;
  // Hold at the search and landing fixes while the pilot works the receiver or disembarks.
  const course=d=>26*Math.sin(d/180),alt=d=>1.91+Math.max(0,last-d)*.095;
- const pose=(d,slot)=>{
+ const pose=(d,slot,model)=>{
   const park=smoothStep(clamp((d-725)/170,0,1)),x=course(d)+slot;
-  return {pos:[x,alt(d)+(slot?3*(1-park):0),d],basis:V.basis(Math.atan2(26/180*Math.cos(d/180),1)*(1-park),-.085*(1-park),.09*Math.sin(d/170)*(1-park))};
+  const clearance=Math.max(1.45,.58-contactTree(shipMesh(model)).lo[1]*pilotHullScale);
+  return {model,clearance,pos:[x,alt(d)+(clearance-1.91)*park+(slot>0?3*(1-park):0),d],basis:V.basis(Math.atan2(26/180*Math.cos(d/180),1)*(1-park),-.085*(1-park),.09*Math.sin(d/170)*(1-park))};
  };
- const pilot=pose(z,-5),wing=pose(Math.min(last,z+20),17),at=V.mix(pilot.pos,wing.pos,.32);
+ const pilot=pose(z,-5,ship().model),wing=pose(Math.min(last,z+20),13,6),at=V.mix(pilot.pos,wing.pos,.32);
  const sweep=Math.sin(s.shotTime*.07),park=z>=last;
  const eye=V.add(at,V.mix([-26+sweep*5,8,-44],[34+sweep*5,11,-33],smoothStep(clamp((z-455)/175,0,1))));
  const r=renderer;r.fog=null;r.spaceDust=null;
- r.begin(lookAt(eye,V.add(at,[0,1,6]),.91),'art/sky-golden-canyon.webp','#e4b58f',prefs.quality);
+ const settle=smoothStep(clamp((z-775)/120,0,1)),cx=course(last);
+ const onFoot=park&&goldenCue()==='fieldFootsteps';
+ // Cut on Kade opening the hatch. The next camera is at standing eye height
+ // beside the worktable, facing the rig and the path to Senet's trench.
+ const camera=onFoot?lookAt([cx-8.0,1.79,899.4+Math.min(1,s.time*.15)*.16],[cx-9.09,1.29,901.70],.95):
+  lookAt(V.mix(eye,V.add(at,[15.6+sweep*.6,5.05,-17.8]),settle),V.add(at,[0,1,6]),.91);
+ camera.workLamps=[onFoot?[-9.3,1.695,6.74,.16]:[-18,7.315,18,1],[21,7.315,18,1]].map(([x,y,d,power])=>[cx+x,y,last+d,power]);
+ r.begin(camera,'art/sky-golden-canyon.webp','#e4b58f',prefs.quality);
  r.mesh('golden-canyon-strata',()=>Landmarks.goldenCanyon(!!r.gl),[0,0,0],20,null,12,'#ffffff','art/material-canyon.webp');
  r.mesh('golden-canyon-bluff',Landmarks.goldenBluff,[course(last),0,last],20,null,12,'#ffffff','art/material-canyon.webp');
- r.mesh('golden-canyon-pad',Landmarks.goldenPad,[course(last),0,last],1,null,9);
- for(let i=0;i<8;i++)for(const side of [-1,1]){
-  const pt=[course(last)+side*30,1.05,last-84+i*17];r.glow(pt,'#ffd99a',1+.55*Math.max(0,Math.cos(i*.7-s.shotTime*2)));
+ if(!r.gl&&r.beginForeground){r.finish();r.beginForeground()}
+ r.mesh('golden-cut-face',Landmarks.goldenCutFace,[cx,0,last],1,null,12,'#ffffff','art/material-canyon.webp');
+ r.mesh('golden-canyon-pad',Landmarks.goldenPad,[cx,0,last],1,null,5,'#ffffff',null,goldenShelfLight(z,cx,[pilot,wing],V.sub(camera.eye,[cx,0,last])));
+ r.mesh('golden-survey-bench',Landmarks.goldenSurveyBench,[cx-9,0,last+6.5],1,null,9);
+ for(const [x,cz,type,finish] of [[-9,9,'cases',2],[21,4,'bottles',1],[-20,8,'power',0]]){
+  r.mesh('apron service '+type+finish,()=>Landmarks.apronServiceCart(type,finish),[cx+x,0,last+cz],1,V.basis(.24*x));
+ }
+ for(let i=0;i<18;i++)for(const side of [-1,1]){
+  const pt=[cx+side*32,1.044,last+24-i*8];r.glow(pt,'#ffd99a',1+.55*Math.max(0,Math.cos(i*.7-s.shotTime*2)));
  }
  drawShip(6,wing.pos,pilotHullScale,wing.basis,null,park?0:.8,r);
  drawShip(ship().model,pilot.pos,pilotHullScale,pilot.basis,ship().livery||null,park?0:.9,r);
  const gear=smoothStep(clamp((z-768)/95,0,1));
- for(const hull of [wing,pilot])drawCustodyGear(hull.pos,hull.basis,gear);
+ for(const hull of [wing,pilot]){
+  if(gear<=0)continue;
+  const height=.18+.82*gear,floor=V.sub(hull.pos,V.mul(hull.basis[1],hull.clearance*height));
+  r.mesh('golden-gear '+hull.model,()=>Landmarks.parkedUndercarriage(parkedGearSockets(shipMesh(hull.model)),hull.clearance),
+   floor,[1,height,1],hull.basis);
+ }
  renderPlayerEquipment({pos:pilot.pos,direction:pilot.basis});
- r.finish();
+ r.finish(true);
 }
 
 // Departure orders are available while docked and remain readable until the pilot launches.

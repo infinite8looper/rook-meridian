@@ -290,16 +290,18 @@ let custodyFloorLight=null;
 // Project the virtual images of the fixed work lamps onto the worn deck.
 // The long axis of each reflection points back to the viewer at grazing angles.
 function custodyLampFloor(map,eye){
+ reflectDeckLamps(map,eye,[[-3.68,3.25,18.28],[3.68,3.25,18.28],[-14.79,2,11.35],[-14.79,2,15.65],[0,4.73,18.50,1.45]]);
+}
+function reflectDeckLamps(map,eye,lamps){
  if(map.lampEye?.every((v,i)=>Math.abs(v-eye[i])<.015))return;
  const {w,h,density,x0,z0}=map;
  const light=map.lamps??=new Uint8Array(w*h);
  light.fill(0);map.lampEye=eye.slice();map.revision++;
- const lamps=[[-3.68,3.25,18.28],[3.68,3.25,18.28],[-14.79,2,11.35],[-14.79,2,15.65],[0,4.73,18.50]];
- for(const [x,y,z] of lamps){
+ for(const [x,y,z,radius=.29] of lamps){
   const height=eye[1]+.01,part=height/(height+y+.01);
   const dx=x-eye[0],dz=z-eye[2],range=Math.hypot(dx,dz)||1;
   const cx=eye[0]+dx*part,cz=eye[2]+dz*part,ax=dx/range,az=dz/range;
-  const width=(x===0?1.45:.29)*part+.13+range*.012;
+  const width=radius*part+.13+range*.012;
   const length=width+.045*range+.23*range/(height+y+.01);
   const ix=Math.min(w-1,Math.ceil((cx+length-x0)*density)),iz=Math.min(h-1,Math.ceil((cz+length-z0)*density));
   for(let j=Math.max(0,Math.floor((cz-length-z0)*density));j<=iz;j++){
@@ -315,11 +317,8 @@ function custodyLampFloor(map,eye){
   }
  }
 }
-function custodyDeckLight(z,walk,eye){
- const hull=shipMesh(ship().model),w=256,h=384,density=12,x0=-16,z0=-12;
- if(!custodyFloorLight)custodyFloorLight={w,h,density,x0,z0,base:new Uint8Array(w*h),pixels:new Uint8Array(w*h),revision:0};
- const map=custodyFloorLight;
- function shade(pixels,x,z,rx,rz,opacity){
+function shadeDeckFootprint(map,pixels,x,z,rx,rz,opacity){
+  const {w,h,x0,z0,density}=map;
   const cx=(x-x0)*density-.5,cz=(z-z0)*density-.5,dx=rx*density,dz=rz*density;
   const left=Math.max(0,Math.ceil(cx-dx)),right=Math.min(w-1,Math.floor(cx+dx));
   for(let j=Math.max(0,Math.ceil(cz-dz));j<=Math.min(h-1,Math.floor(cz+dz));j++){
@@ -330,6 +329,11 @@ function custodyDeckLight(z,walk,eye){
    }
   }
  }
+function custodyDeckLight(z,walk,eye){
+ const hull=shipMesh(ship().model),w=256,h=384,density=12,x0=-16,z0=-12;
+ if(!custodyFloorLight)custodyFloorLight={w,h,density,x0,z0,base:new Uint8Array(w*h),pixels:new Uint8Array(w*h),revision:0};
+ const map=custodyFloorLight;
+ const shade=(...args)=>shadeDeckFootprint(map,...args);
  if(map.hull!==hull){
   map.base.fill(255);map.hull=hull;map.z=NaN;
   const [px,,pz]=Landmarks.custodyPad;
