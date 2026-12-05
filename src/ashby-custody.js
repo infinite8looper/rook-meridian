@@ -287,11 +287,10 @@ function renderDeckCrew(role,x,z,walk,offset,pushing,check){
   const hipY=Math.min(.924+bob,...feet.map(f=>.13+f.lift+Math.sqrt(Math.max(0,.80**2-f.reach**2))));
   const waist=[x+.015*Math.cos(phase)*gait,hipY+.033,z];
   const origin=V.sub(waist,V.mul(body[1],.88));
-  const twill='art/deck-twill.webp';
   const meshLimb=(part,at,axes,side)=>{
     const handedness=part==='forearm'||part==='thigh'||part==='sleeve'?side:1;
     const sleeve=part==='sleeve';
-    r.mesh('custody-'+part+'-'+role+handedness,()=>Landmarks.deckLimb(part,medic,handedness),at,1,axes,sleeve?24:11,'#ffffff',sleeve?'art/deck-uniforms.webp':twill);
+    r.mesh('custody-'+part+'-'+role+handedness,()=>Landmarks.deckLimb(part,medic,handedness),at,1,axes,24,'#ffffff',sleeve?'art/deck-uniforms.webp':'art/deck-workwear.webp');
   };
   const limb=(part,at,angle,side)=>meshLimb(part,at,V.basis(0,angle),side);
   r.mesh('custody-uniform-'+role,()=>Landmarks.deckUniform(role),origin,1,body,24,'#ffffff','art/deck-uniforms.webp');
@@ -299,7 +298,7 @@ function renderDeckCrew(role,x,z,walk,offset,pushing,check){
   const lookYaw=pushing?.12*Math.sin(clock*.52)+.21*check.reach:Math.sign(x)*(-.55*attention+.13*Math.sin(clock*.65+offset*7));
   const lookPitch=pushing?-.16-.13*attention-.24*check.reach:-.10*attention+.035*Math.cos(clock*.8);
   const axes=V.basis(lookYaw,lookPitch,-.025*Math.sin(phase)*gait).map(axis=>worldWeaponAxis(axis,body));
-  r.mesh('custody-head-'+role,()=>Landmarks.deckHead(role),mountToWorld([0,1.425,0],origin,body,1),1,axes,24,'#ffffff','art/deck-faces.webp');
+  r.mesh('custody-head-'+role,()=>Landmarks.deckHead(role),mountToWorld([0,1.425,0],origin,body,1),1,axes,24,'#ffffff','art/deck-heads.webp');
   for(const side of [-1,1]){
     const foot=feet[side<0?0:1],hip=[x+side*.108,hipY,z];
     const ankle=[hip[0],.13+foot.lift,z+foot.reach];
@@ -379,7 +378,7 @@ function beginCustodyHandoff(){
   }
   if(deck.expanded)frames.push(take('posting'),take('orders'),take('goodbye'));
   const callback=ashbyHandoff[p.ashbyQuestion];if(callback)frames.push({speaker:callback[0],line:callback[1],shot:'receipt'});
-  for(const art of ['slate-receiving-deck','deck-twill','deck-faces','deck-uniforms','deck-engineering'])Art.cache('art/'+art+'.webp');
+  for(const art of ['slate-receiving-deck','deck-twill','deck-heads','deck-workwear','deck-uniforms','deck-engineering'])Art.cache('art/'+art+'.webp');
   playScene(frames,{...d,location:'Slate Reach Command · receiving deck three'},()=>{
     m.prisoner=false;delete m.transferDeck;progressStage();
   },deck);

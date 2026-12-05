@@ -2907,49 +2907,57 @@
   function deckHead(role){
     const m=mesh(),medic=role==='medic',skin=medic?'#ad795e':role==='port watch'?'#835e47':'#976d54';
     const form=(center,rows,tone,n)=>deckContour(m,center,rows,tone,n);
-    // Jaw, cheekbones, temples and crown have distinct profiles.
-    const profile=[[1.402,.042,.045,.045],[1.428,.075,.082,.033],[1.463,.091,.091,.017],[1.50,.100,.101,.006],[1.535,.111,.106,0],[1.57,.113,.11,-.005],[1.613,.109,.102,-.012],[1.65,.083,.083,-.016],[1.675,.036,.048,-.017],[1.681,.002,.003,-.017]];
-    // Hair and skin share the exact vertices at the hairline, including at the temples.
-    // Both sides of the part follow the skull as it tapers back from the forehead.
-    function headPoint(a,y,offset=0){
-      const end=profile.findIndex(row=>row[0]>=y),k=end<1?(end<0?profile.length-1:1):end;
-      const from=profile[k-1],to=profile[k],t=clamp((y-from[0])/(to[0]-from[0]),0,1);
-      const radius=i=>from[i]+(to[i]-from[i])*t;
-      return [Math.cos(a)*(radius(1)+offset),y,.012+radius(3)+Math.sin(a)*(radius(2)+offset)];
+    // Each ring follows a measured facial landmark from chin to crown. The
+    // unwrapped photographs meet behind the head and turn with the anatomy.
+    const profile=[
+      [1.402,.025,.033,.057],[1.414,.050,.054,.045],[1.430,.072,.070,.032],
+      [1.450,.084,.082,.023],[1.474,.092,.091,.015],[1.498,.099,.095,.01],
+      [1.519,.106,.100,.004],[1.536,.110,.104,.001],[1.555,.111,.108,-.003],
+      [1.578,.112,.109,-.007],[1.606,.109,.106,-.009],[1.632,.100,.096,-.013],
+      [1.654,.080,.080,-.016],[1.67,.054,.056,-.018],[1.681,.009,.012,-.018]
+    ];
+    const rolePanel=medic?0:1;
+    function surface(angle,y){
+      let i=1;while(i<profile.length-1&&y>profile[i][0])i++;
+      const lo=profile[i-1],hi=profile[i],t=clamp((y-lo[0])/(hi[0]-lo[0]),0,1);
+      const lerp=k=>lo[k]+(hi[k]-lo[k])*t;
+      const x=Math.sin(angle)*lerp(1),facing=Math.cos(angle);
+      const relief=(cx,cy,w,h)=>Math.exp(-(((Math.abs(x)-cx)/w)**2+((y-cy)/h)**2));
+      const reliefZ=.029*relief(0,1.499,.019,.012)+.020*relief(0,1.52,.014,.036)
+        +.011*relief(.014,1.493,.010,.008)-.009*relief(.044,1.536,.027,.012)
+        +.009*relief(.045,1.553,.032,.010)+.010*relief(.066,1.515,.03,.019)
+        +.008*relief(0,1.45,.041,.009)+.005*relief(0,1.439,.036,.008);
+      return [x,y,lerp(3)+facing*lerp(2)+Math.max(0,facing)**3*reliefZ];
     }
-    const hairline=a=>1.477+.135*((1+Math.sin(a))*.5)**1.55-.017*Math.exp(-((Math.abs(Math.cos(a))-.90)**2)/.009);
-    const hair='#45372e',sectorCount=40;
+    const rings=44,sectors=64,col=rgb(skin);
+    const vertex=(j,i)=>{
+      const u=i/sectors,v=j/rings,angle=(u-.5)*TAU,y=1.402+v*.279;
+      const pos=surface(angle,y);
+      const vertical=sub(surface(angle,Math.min(1.681,y+.0007)),surface(angle,Math.max(1.402,y-.0007)));
+      const around=sub(surface(angle+.006,y),surface(angle-.006,y));
+      m.p.push(...pos);m.n.push(...unit(cross(around,vertical)));m.c.push(...col);m.e.push(0);
+      m.uv.push(...atlasQuarter(rolePanel,u,1-v));
+    };
+    m.uv=[];
+    for(let j=0;j<rings;j++)for(let i=0;i<sectors;i++){
+      vertex(j,i);vertex(j,i+1);vertex(j+1,i+1);
+      vertex(j,i);vertex(j+1,i+1);vertex(j+1,i);
+    }
+    const crown=Array.from({length:sectors},(_,i)=>surface(i/sectors*TAU,1.681));
+    cap(m,crown,'#302820',0,[0,1.54,0]);
+    // The visible ear is raised above the cheek, with the ear folds from the profile.
+    for(const side of [-1,1]){
+      const start=m.p.length;
+      form([side*.103,1.519,-.006],[[-.031,.006,.010],[ -.019,.012,.017],
+        [0,.015,.021],[.019,.013,.018],[.030,.007,.010]],skin,16);
+      mapSurfaceTriangles(m,start,m.p.length,(x,y,z)=>atlasQuarter(rolePanel+2,
+        (medic?.405:.375)+(z+.006)*3.25,.515-(y-1.519)*3.18));
+    }
     if(medic){
-      for(let i=0;i<sectorCount;i++){
-        const a=TAU*i/sectorCount,b=TAU*(i+1)/sectorCount;
-        const point=(angle,t)=>headPoint(angle,1.402+(hairline(angle)-1.402)*t);
-        for(let j=0;j<12;j++)quad(m,point(a,j/12),point(b,j/12),point(b,(j+1)/12),point(a,(j+1)/12),skin,0,[0,1.54,0]);
-      }
-    }else form([0,0,.012],profile,skin,32);
-    form([0,1.5,.103],[[0,.027,.016,.002],[.012,.022,.026,.014],[.025,.018,.022,.01],[.052,.014,.013]],skin,16);
-    mapSurfaceTriangles(m,0,m.p.length,(x,y,z,center)=>{
-      if(center[2]<.028)return null;
-      const v=clamp(.397-(y-1.536)*5.5,.11,.92);
-      const margin=.20+.13*clamp((v-.58)/.34,0,1)+.09*clamp((.39-v)/.26,0,1);
-      return [(medic?0:.5)+.5*clamp(.5-x/.263,margin,1-margin),v];
-    });
-    for(const side of [-1,1])
-      form([side*.105,1.51,-.005],[[-.031,.014,.016],[0,.02,.026],[.03,.012,.020]],skin,12);
-    if(medic){
-      // With fine strands slanting into the bun, the part stays readable in profile.
-      for(let i=0;i<sectorCount;i++){
-        const base=TAU*i/sectorCount;
-        const point=(a,t,lift=0)=>{
-          const angle=a+.14*t,y=hairline(a)+(1.681-hairline(a))*t;
-          return headPoint(angle,y,.006*Math.sin(Math.PI*t)+lift);
-        };
-        for(let j=0;j<12;j++){
-          const a=base,b=a+TAU/sectorCount,t=j/12,u=(j+1)/12;
-          quad(m,point(a,t),point(b,t),point(b,u),point(a,u),i%5===0?'#534033':hair,0,[0,1.54,0]);
-          if(i%2===0&&j<10)tube(m,point(a,t,.0008),point(a,u,.0008),.0015,.0013,'#645044',5);
-        }
-      }
-      form([0,1.53,-.112],[[-.061,.023,.026],[-.043,.062,.047],[0,.073,.063],[.037,.062,.05],[.055,.033,.033]],hair);
+      const start=m.p.length;
+      form([0,1.531,-.119],[[-.048,.016,.019],[-.039,.046,.038],[-.019,.060,.047],
+        [.007,.061,.047],[.029,.051,.04],[.045,.030,.025],[.050,.011,.012]],'#30251e',32);
+      mapSurfaceTriangles(m,start,m.p.length,(x,y,z)=>atlasQuarter(2,.115+(z+.119)*1.35,.546-(y-1.531)*1.73));
     }else{
       form([0,0,-.008],[[1.534,.117,.116],[1.554,.128,.128],[1.59,.127,.13],[1.631,.112,.116],[1.665,.088,.092],[1.687,.057,.067],[1.697,.018,.028]],'#526575',24);
       form([0,0,-.007],[[1.54,.122,.12],[1.549,.13,.129],[1.561,.129,.13]],'#273a44',24);
@@ -3025,7 +3033,22 @@
   }
   function deckLimb(part,medic,side=1){
     const m=mesh(),cloth=medic?'#a6b7af':'#415765',edge=medic?'#768b83':'#324652',boot='#344042';
-    const form=(rows,tone,x=0,z=0,n=18)=>deckContour(m,[x,0,z],rows,tone,n,tone===cloth);
+    const leather='#645d51';
+    const form=(rows,tone,x=0,z=0,n=18)=>{
+      const start=m.p.length;
+      deckContour(m,[x,0,z],rows,tone,n,tone===cloth);
+      if(part==='sleeve')return;
+      const panel=tone===cloth?(medic?0:1):tone===leather?2:tone===boot?3:null;
+      if(panel===null)return;
+      const bottom=rows[0][0],height=rows.at(-1)[0]-bottom;
+      mapSurfaceTriangles(m,start,m.p.length,(px,y,pz,center)=>{
+        // Split the wrap at the inseam. Use the triangle's side at the seam
+        // so a single face cannot interpolate across an entire swatch.
+        let angle=Math.atan2(px-x,pz-z);
+        if(Math.abs(angle)>Math.PI-.001)angle=center[0]<x?-Math.PI:Math.PI;
+        return atlasQuarter(panel,.5+angle/TAU,1-(y-bottom)/height);
+      });
+    };
     if(part==='sleeve'){
       form([[-.339,.009,.012],[-.332,.033,.035],[-.32,.052,.056],[-.302,.061,.063],[-.29,.066,.068],[-.248,.061,.063,-.006],[-.21,.073,.075],[-.14,.084,.083,.004],[-.07,.091,.089],[0,.089,.089],[.052,.067,.067],[.081,.025,.035]],cloth);
       // The shoulder carries a stitched service patch in a separately cut piece of the uniform.
@@ -3037,15 +3060,24 @@
       for(const y of [-.238,-.222])tube(m,[-.052,y,-.039],[.045,y+.016,-.056],.006,.004,edge,7);
       form([[-.162,.081,.085],[-.15,.085,.087],[-.138,.085,.087]],medic?'#9d594d':edge);
     }else if(part==='forearm'){
-      form([[-.247,.045,.045],[-.209,.05,.055],[-.16,.059,.067],[-.09,.069,.077,-.007],[-.037,.068,.071,-.009],[.012,.056,.057],[.039,.035,.04]],cloth);
-      form([[-.252,.047,.046],[-.232,.051,.053],[-.22,.05,.052]],edge);
-      form([[-.322,.023,.032,.019],[-.309,.04,.039,.013],[-.284,.044,.036,.01],[-.251,.039,.032],[-.239,.032,.028]],'#645d51');
-      form([[-.294,.013,.014,.035],[-.277,.019,.016,.034],[-.254,.015,.014,.018]],'#73695a',-side*.030);
+      form([[-.245,.042,.043],[-.213,.046,.05],[-.169,.054,.058],[-.122,.061,.066,-.004],[-.09,.066,.070,-.009],[-.052,.062,.064,-.013],[-.032,.065,.066,-.012],[-.018,.059,.06,-.006],[.013,.054,.056],[.037,.034,.040]],cloth,0,0,24);
+      form([[-.252,.044,.045],[-.246,.047,.047],[-.238,.046,.046],[-.232,.048,.049],[-.225,.047,.048]],edge);
+      // The palm pad covers the metacarpals. Four differently sized fingers
+      // curl back toward the wheel rim and an opposed thumb catches its side.
+      form([[-.307,.030,.023,.015],[-.3,.039,.028,.014],[-.284,.040,.029,.009],
+        [-.262,.035,.027,.003],[-.246,.029,.024]],leather,0,0,22);
+      const thread='#897862',palm='#514a40';
       for(let i=0;i<4;i++){
-        const x=side*(.026-i*.017),end=-.323+.004*Math.abs(1-i);
-        tube(m,[x,-.296,.035],[x,end,.036],.009,.008,'#766d5c',8);
-        tube(m,[x,end,.036],[x,end-.008,.021],.008,.006,'#5b544b',8);
+        const x=side*(.027-i*.017),tip=[-.334,-.34,-.337,-.325][i],radius=.0093-i*.00065;
+        const root=[x,-.293,.027],mid=[x*1.06,tip+.014,.030],joint=[x*1.06,tip,.020],end=[x,tip+.002,.005];
+        tube(m,root,mid,radius,radius*.96,leather,10);
+        tube(m,mid,joint,radius*.96,radius*.86,leather,10);
+        tube(m,joint,end,radius*.86,radius*.65,palm,10);
+        tube(m,[mid[0]-.004,mid[1],mid[2]+radius*.75],[mid[0]+.004,mid[1]+.001,mid[2]+radius*.75],.0014,.0011,thread,5);
       }
+      tube(m,[-side*.028,-.265,.014],[-side*.048,-.286,.021],.014,.012,leather,10);
+      tube(m,[-side*.048,-.286,.021],[-side*.049,-.301,.006],.012,.009,leather,10);
+      tube(m,[-side*.049,-.301,.006],[-side*.038,-.305,-.004],.009,.007,palm,10);
     }else if(part==='thigh'){
       form([[-.426,.065,.072,.012],[-.394,.079,.085,.012],[-.335,.077,.084,.007],[-.271,.084,.094],[-.15,.101,.108,-.009],[-.066,.106,.116,-.014],[.006,.096,.106],[.056,.071,.08]],cloth,0,0,20);
       const angle=side>0?0:Math.PI;
