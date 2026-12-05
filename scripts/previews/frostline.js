@@ -76,16 +76,50 @@ async function frostlineFlight(){
   result(){return {entered,tunnel,exited,system:p.system,frames,diameter,terrain,rays,wireCoverage,fieldPixels,returnPixels}}
  };
 }
+// This function runs on the browser's audio render thread in capture tabs.
+// Store contiguous mixer samples. Wall-clock recording can lose whole words
+// when a software renderer or the operating system stalls audio delivery.
+function installCaptureProcessor(){
+ class GameMixerCapture extends AudioWorkletProcessor{
+  constructor(){super();this.port.onmessage=({data})=>{this.start=data.start;this.length=data.length;this.count=0;this.block=new Int16Array(8192)}}
+  process(inputs){
+   if(this.start==null)return true;
+   const [left,right=left]=inputs[0],size=left?.length||128;
+   for(let i=Math.max(0,this.start-currentFrame);i<size;i++){
+    const at=this.count%4096;
+    this.block[at*2]=Math.round(Math.min(1,Math.max(-1,left?.[i]||0))*32767);
+    this.block[at*2+1]=Math.round(Math.min(1,Math.max(-1,right?.[i]||0))*32767);
+    ++this.count;
+    if(at===4095||this.count===this.length){
+     const end=this.count===this.length,block=this.block.subarray(0,2*(at+1));
+     this.port.postMessage({block,end},[block.buffer]);
+     if(end)return false;
+     this.block=new Int16Array(8192);
+    }
+   }
+   return true;
+  }
+ }
+ registerProcessor('game-mixer-capture',GameMixerCapture);
+}
+function stereoWave(chunks,rate,length){
+ const bytes=new Uint8Array(44+length*4),header=new DataView(bytes.buffer);
+ const marker=(at,s)=>bytes.set(Array.from(s,c=>c.charCodeAt(0)),at);
+ marker(0,'RIFF');header.setUint32(4,bytes.length-8,true);marker(8,'WAVE');marker(12,'fmt ');
+ header.setUint32(16,16,true);header.setUint16(20,1,true);header.setUint16(22,2,true);
+ header.setUint32(24,rate,true);header.setUint32(28,rate*4,true);header.setUint16(32,4,true);header.setUint16(34,16,true);
+ marker(36,'data');header.setUint32(40,length*4,true);
+ const samples=new Int16Array(bytes.buffer,44);let offset=0;
+ for(const chunk of chunks){samples.set(chunk,offset);offset+=chunk.length}
+ if(offset!==samples.length)throw Error('Incomplete game mixer capture');
+ let text='';for(let i=0;i<bytes.length;i+=16384)text+=String.fromCharCode(...bytes.subarray(i,i+16384));
+ return btoa(text);
+}
 async function recordGameSound(frames,step,configure){
- // Tap the game mixer and its regular HTML voice player into a recording stream.
- // Neither connection is installed in the shipped game.
  let output;
  const connect=AudioNode.prototype.connect,AudioElement=window.Audio;
  AudioNode.prototype.connect=function(destination,...args){
-  if(destination===this.context.destination){
-   output??=this.context.createMediaStreamDestination();
-   connect.call(this,output);
-  }
+  if(destination===this.context.destination){output??=this.context.createGain();connect.call(this,output)}
   return connect.call(this,destination,...args);
  };
  window.Audio=class extends AudioElement{
@@ -94,25 +128,31 @@ async function recordGameSound(frames,step,configure){
    if(src&&output){const source=output.context.createMediaElementSource(this);source.connect(output.context.destination)}
   }
  };
- AudioDeck.unlock();configure();
- if(!output)throw Error('No game mixer to record');
- await output.context.resume();
-
- const chunks=[],recorder=new MediaRecorder(output.stream,{mimeType:'audio/webm;codecs=opus'});
- const finished=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=reject});
- recorder.ondataavailable=e=>chunks.push(e.data);
- recorder.start();const start=performance.now();
- for(let i=0;i<frames;i++){
-  step(i);
-  await new Promise(r=>setTimeout(r,Math.max(0,start+(i+1)*1000/30-performance.now())));
- }
- recorder.stop();await finished;
- const bytes=new Uint8Array(await new Blob(chunks).arrayBuffer());let text='';
- for(let i=0;i<bytes.length;i+=16384)text+=String.fromCharCode(...bytes.subarray(i,i+16384));
- if(bytes.length<1000)throw Error('Empty game audio take');
- return btoa(text);
+ try{
+  AudioDeck.unlock();
+  if(!output)throw Error('No game mixer to record');
+  const ctx=output.context;await ctx.resume();
+  const module=URL.createObjectURL(new Blob(['('+installCaptureProcessor.toString()+')()'],{type:'application/javascript'}));
+  try{await ctx.audioWorklet.addModule(module)}finally{URL.revokeObjectURL(module)}
+  const tap=new AudioWorkletNode(ctx,'game-mixer-capture',{channelCount:2,channelCountMode:'explicit'});
+  connect.call(output,tap);connect.call(tap,ctx.destination);
+  // The tap outputs silence to the device while copying its stereo input.
+  configure();
+  const chunks=[],completed=new Promise((resolve,reject)=>{
+   tap.port.onmessage=({data})=>{chunks.push(data.block);if(data.end)resolve()};
+   tap.onprocessorerror=()=>reject(Error('The game mixer capture stopped'));
+  });
+  const hz=ctx.sampleRate,start=Math.ceil((ctx.currentTime+.25)*hz),length=Math.round(frames*hz/30);
+  tap.port.postMessage({start,length});
+  for(let i=0;i<frames;i++){
+   const target=start/hz+i/30;
+   while(ctx.currentTime<target)await new Promise(r=>setTimeout(r,Math.min(15,Math.max(1,(target-ctx.currentTime)*1000))));
+   step(i);
+  }
+  await completed;tap.disconnect();output.disconnect();
+  return stereoWave(chunks,hz,length);
+ }finally{AudioNode.prototype.connect=connect;window.Audio=AudioElement}
 }
-
 async function frostlineSound(frames){
  const flight=frostlineAudioFlight;
  const sound=await recordGameSound(frames,()=>flight.step(false),()=>AudioDeck.setVoice(true));
