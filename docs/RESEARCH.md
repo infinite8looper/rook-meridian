@@ -427,3 +427,57 @@ The fighter's launcher stays on the hull, as on the Rift-11 hunter, and its ten 
 |-|-|-|-|-|-|-|
 | [`Ew03_suprise_bw_elite2_1`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/EW03/ew03.ini#L1910) | (-13446, 100, -7547) / (-20, 30, 20) | `SECRET_rh_bw_elite2_ew03` | Lamplighter | (-24359, 150, -12969) | Backsword (`Sabre`) | 2 × NINTH CHOIR (`ARCHANGEL`, class 10, 2.00/s), 10 × Null Letter warheads |
 | [`Ew03_suprise_br_freighter_1`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/EW03/ew03.ini#L1920) | (-115, -100, -6826) / (40, -60, 30) | `SECRET_co_br_freighter_ew03` | Slow Dowry | (-11028, -50, -12248) | Cleveland Bay (`Clydesdale`) | 2 × Long-barrel Lucent (`Heavy Starbeam`, class 3, 8.33/s), 4 × Strikewick Turret (`Flashpoint Turret`, class 7, 8.33/s), 20 × Diamonds |
+
+### Frontier mining census
+
+On December 4 `scripts/research/mining-census.mjs` read every pinned system chart and the field files they name. The charts hold 74 lootable zones: 39 in the frontier systems and 35 in house systems. No Kusari chart has one. Each zone names a commodity, a yield range for mobile rocks, a difficulty and a yield for static rock, which is zero in every frontier zone. The field file gives the number of mobile rocks around the pilot, their placement radius and their top speed. [Rift-3 chart](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BW01/bw01.ini) [Rift-3 field file](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SOLAR/ASTEROIDS/bw01_burgess_ice_crystal_field.ini)
+
+All 39 frontier zones are now minable fields. A mobile rock is loaded one time in the difficulty figure, as in Rift-11, and a loaded rock yields a number drawn evenly from the charted range. The difficulty reading comes from the Rift-11 work and is not confirmed against the engine. Six zones were already in flight through the Rift-7, Rift-11 and Hollow Dusk code. The other 33 come from one table in `src/frontier-mining.js`.
+
+| Chart | System | Fields | Commodity (yield at difficulty) |
+|-|-|-|-|
+| Bw01 | Rift-3 | 5 | Water (1 at 10; 1 at 10; 1 at 2), Hydrocarbons (1 at 3; 1 at 4) |
+| Bw03 | Rift-7 | 4 | Copper (1 at 3; 1 at 2; 8 to 12 at 2), Silver (1 at 2), existing seams |
+| Bw04 | Rift-11 | 1 | Diamonds (1 at 6), existing belt |
+| Bw05 | Veil-13 | 2 | Scrap Metal (1 at 2; 1 at 2) |
+| Bw08 | Drift-23 | 4 | Niobium (1 at 4) three times, Beryllium (1 at 4) |
+| Bw09 | Drift-29 | 7 | Oxygen (1 at 2) four times, Hydrocarbons (1 at 3), Water (1 at 4; 1 at 2) |
+| Bw10 | Drift-31 | 1 | Water (1 at 2) |
+| Ew01 | Drift-37 | 3 | Niobium (1 at 2), Water (4 to 10 at 10; 1 at 5) |
+| Ew02 | Hollow Dusk | 1 | Alien Organisms (1 at 2), existing drift |
+| Ew04 | Hollow Lantern | 3 | Alien Organisms (1 at 10; 1 at 10), Artifacts (1 at 20) |
+| Hi01 | Hollow Dawn | 1 | Scrap Metal (1 at 4) |
+| Hi02 | Hollow Crown | 2 | Artifacts (1 at 4), Scrap Metal (3 to 7 at 2) |
+| Iw03 | Wayfarer | 2 | Water (1 at 4; 1 at 10) |
+| Iw04 | Solstice | 3 | Water (1 at 10) three times |
+
+Solstice flies a generated layout, so its three fields are carried by one translation that puts the outlaw base at its charted fix. The scrap field at the Hollow Crown yard is carried by the yard, because the enlarged world covers the charted fix. Every other field stands at the charted coordinates.
+
+Five house zones are also in the table, because Scholar’s Reach (3), Greyhaven (1) and Eisenmark (1) already fly surveyed charts. The 30 other house zones are in systems with generated layouts and are listed in [the tracker](TASKS.md).
+
+The older fields still give ore from static rock, which the charts do not. That difference is open.
+
+### Frontier weapon platforms
+
+“Patrol batteries at the frontier crossings” is read here as the fixed weapon platforms that guard jump holes, gates and bases in the frontier systems, with the patrol-path flights between them. On December 4 `scripts/research/platform-census.mjs` listed every such platform in the frontier charts with its loadout. [Solar loadouts](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SOLAR/loadouts.ini) [Solar archetypes](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SOLAR/solararch.ini) [Weapons](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/weapon_equip.ini)
+
+Every rock platform carries one or two of the same gun: 131.8 hull damage, a 0.5 second refire, 1,222.2 m/s and a 0.9 second life. The game fires it at 13.18 damage with a 1,100 m reach, as the Rift-11 watches do. The hull is 1,600 points times the loadout’s armour multiplier, divided by ten on the same scale.
+
+| Chart | System | Charted | Owner | Guns | Armour multiplier | Game hull | In flight |
+|-|-|-|-|-|-|-|-|
+| Bw02 | Rift-5 | 25 | 12 and 13 on two sides | 2 | 7.698679 | 1,231.79 | 25, added |
+| Bw04 | Rift-11 | 3 | outlaws | 1 | 7.698679 | 1,231.79 | 3, existing |
+| Bw08 | Drift-23 | 10 | 7 company, 3 outlaw | 8 and 2 | 6.580067 and 7.698679 | 1,052.81 and 1,231.79 | 10 at 520, open |
+| Ew02 | Hollow Dusk | 2 | outlaws | 2 | 14.426456 | 2,308.23 | 2, hull corrected from 680 |
+| Ew03 | Rift-41 | 3 | outlaws | 1 | 14.426456 | 2,308.23 | none, open |
+| Hi01 | Hollow Dawn | 4 | outlaws | 1 | 14.426456 | 2,308.23 | 4, added |
+| Hi02 | Hollow Crown | 4 | outlaws | 2 | 14.426456 | 2,308.23 | 4, added |
+| Iw01 | Far Passage | 2 | outlaws | 2 | 7.698679 | 1,231.79 | none, open |
+| Iw02 | Northwake | 6 | 3 and 3 | 2 | 7.698679 | 1,231.79 | none, open |
+| Iw03 | Wayfarer | 3 | outlaws | 2 | 4.1084 | 657.34 | 3 at 520, open |
+| Iw05 | Aster | 2 | outlaws | 1 | 4.1084 | 657.34 | none, open |
+| Iw06 | Lens Reach | 6 | 3 and 3 | 2 | 4.1084 | 657.34 | none, open |
+
+The other frontier charts hold no weapon platform. Rift-5 flies a generated layout, so its 25 platforms are carried by one translation that centres the two outlaw bases on their charted midpoint. Hollow Crown’s four keep their charted offsets from the two jump holes they guard, and one is lifted 132 m clear of the enlarged world. Hollow Dawn’s four stand at the charted coordinates.
+
+The patrol-path comparison is not done. The census script prints each chart’s path labels and how many carry a combat encounter, from 2 in Hollow Dusk to 14 in Rift-7 and none in the two uncharted systems.
