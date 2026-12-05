@@ -33,6 +33,9 @@ const drafts=await mkdtemp(path.join(path.dirname(path.resolve(values.output)),'
 let chrome,endpoint;
 async function closeCaptureBrowser(browser){
  if(!browser)return;
+ // A surviving Chrome helper can inherit stderr. Release our read end so a
+ // completed capture can publish its files as soon as the browser exits.
+ browser.process.stderr.destroy();
  if(browser.process.exitCode===null&&browser.process.signalCode===null&&browser.process.pid){
   browser.process.kill();
   const force=setTimeout(()=>browser.process.kill('SIGKILL'),2500);
@@ -48,7 +51,7 @@ async function launchCaptureBrowser(bin){
   let tail='',launchError;
   child.stderr.setEncoding('utf8');child.stderr.on('data',chunk=>{tail=(tail+chunk).slice(-3500)});
   child.on('error',err=>{launchError=err});
-  chrome={process:child,closed:new Promise(resolve=>child.once('close',resolve))};
+  chrome={process:child,closed:new Promise(resolve=>{child.once('exit',resolve);child.once('error',resolve)})};
   const deadline=Date.now()+45000;
   while(Date.now()<deadline&&!launchError&&child.signalCode===null&&child.exitCode===null){
    const file=await readFile(path.join(dir,'DevToolsActivePort'),'utf8').catch(()=>null);
