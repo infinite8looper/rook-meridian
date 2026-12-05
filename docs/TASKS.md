@@ -9,7 +9,8 @@ For the original player requests, concrete implementation approaches and visual 
 - [x] Fit original face and uniform textures to the moving crew, build the perforated trolley and pod service fittings, and fit the Bale’s pressure tanks with service doors and pipework. Capture the wide shot and the medic turning the valve from the real game.
 - [x] Give the software receiving deck a shared depth buffer, perspective-correct material maps and locally lit twill and metal. The wide and inspection views retain the physical wall fittings, wheel and crew in both renderers.
 - [x] Fit a continuous phototextured scalp, cheek and jaw to the moving heads, sculpt the brow, nose and eye sockets, fit an opposed thumb and curled glove fingers, and map cotton, ripstop and leather onto articulated limbs. Inspect the trolley and valve shots in WebGL and Canvas. The landscape Android Chrome emulation completed the 17-second walk and valve turn in 17.21 seconds with Canvas at DPR 1. Handset performance remains unmeasured.
-- [ ] Improve how the crew shift their weight and look at each other during the handoff. The belt fittings, ship and deck hardware still read flatter than the cutscene reference. Inspect those surfaces under the moving lights at gameplay camera distance and repeat the walk on a real phone.
+- [x] Shift the pelvis over the supporting boot, preserve the knee and ankle joins and stage a glance between the escorts. Have the medic follow the valve and pressure gauge with their eyes before looking up at the guard. Verify the full walk in Canvas and hardware WebGL.
+- [ ] The belt fittings, ship and deck hardware still read flatter than the cutscene reference. Inspect those surfaces under the moving lights at gameplay camera distance and repeat the walk on a real phone.
 
 ## The plasma lair and Juniper Beacon
 

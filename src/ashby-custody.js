@@ -278,14 +278,41 @@ function custodyPressureCheck(seconds){
   const grip=V.add(valve,[.065*Math.cos(turn),.065*Math.sin(turn),0]);
   return {reach,turn,valve,dial,grip,pressure:ease(12.65,15.05)};
 }
-function renderDeckCrew(role,x,z,walk,offset,pushing,check){
+const custodyFormation=[
+  {role:'medic',x:0,z:-1.88,offset:0},
+  {role:'port watch',x:-1.65,z:.68,offset:.24},
+  {role:'guard',x:1.65,z:.98,offset:.46}
+];
+function custodyAttention(role,time,cart,check){
+  const fromCart=point=>V.add(cart,point);
+  const facing=actor=>fromCart([actor.x,1.58,actor.z]);
+  const [medic,port,guard]=custodyFormation;
+  const beat=(a,b,c,d)=>smoothStep(clamp((time-a)/(b-a),0,1))*(1-smoothStep(clamp((time-c)/(d-c),0,1)));
+  // The port escort initiates the glance. The guard returns it, then watches
+  // the receiving lane while the medic reads the pressure and releases the rim.
+  if(role==='medic')return [
+    [fromCart([0,1.63,-.5]),beat(.4,1.3,3,4.3)],
+    [facing(port),beat(3.8,4.7,5.5,6.6)],
+    [fromCart(check.grip),beat(10,11.15,12.3,13.15)],
+    [fromCart(check.dial),beat(12.3,13.15,15.45,16.25)],
+    [facing(guard),beat(15.45,16.35,17.5,18.5)]
+  ];
+  if(role==='port watch')return [[facing(guard),beat(3.7,4.7,6.3,7.5)],[facing(medic),beat(10.5,12.1,15.3,16.35)]];
+  return [[facing(port),beat(4.65,5.65,6.7,7.75)],[facing(medic),beat(14.8,16.1,17.5,18.5)]];
+}
+function renderDeckCrew(actor,cart,walk,time,check){
+  const {role,x,offset}=actor,z=cart[2]+actor.z,pushing=role==='medic';
   const r=renderer,medic=role==='medic',phase=(walk+offset)*Math.PI*2/1.3;
   const gait=Math.min(1,walk/.45,(13-walk)/.45),bob=.015*Math.cos(phase*2);
-  const body=V.basis(Math.sin(phase)*.055*gait,pushing?-.16:-.025,Math.cos(phase)*.018*gait);
+  const weight=Math.sin(phase)*gait,lateral=weight*(pushing?.025:.044);
+  const targets=custodyAttention(role,time,cart,check);
+  let yaw=0;
+  for(const [at,amount] of targets)yaw+=clamp(Math.atan2(at[0]-x,at[2]-z),-1.38,1.38)*amount;
+  const body=V.basis(weight*.046+yaw*(pushing?.12:.24),pushing?-.16:-.025,-weight*.028);
   const feet=[custodyFoot(walk,offset+.65),custodyFoot(walk,offset)];
   // At mid-stance a planted leg almost straightens; the pelvis descends as the feet separate.
-  const hipY=Math.min(.924+bob,...feet.map(f=>.13+f.lift+Math.sqrt(Math.max(0,.80**2-f.reach**2))));
-  const waist=[x+.015*Math.cos(phase)*gait,hipY+.033,z];
+  const hipY=Math.min(.924+bob,...feet.map(f=>.13+f.lift+Math.sqrt(Math.max(0,.80**2-f.reach**2-lateral**2))));
+  const waist=[x+lateral,hipY+.033,z];
   const origin=V.sub(waist,V.mul(body[1],.88));
   const meshLimb=(part,at,axes,side)=>{
     const handedness=part==='forearm'||part==='thigh'||part==='sleeve'?side:1;
@@ -294,17 +321,28 @@ function renderDeckCrew(role,x,z,walk,offset,pushing,check){
   };
   const limb=(part,at,angle,side)=>meshLimb(part,at,V.basis(0,angle),side);
   r.mesh('custody-uniform-'+role,()=>Landmarks.deckUniform(role),origin,1,body,24,'#ffffff','art/deck-uniforms.webp');
-  const clock=cinema.deckAge||0,attention=smoothStep(clamp((clock-3.0-offset*3)/2.7,0,1))*(1-smoothStep(clamp((clock-9.2-offset*2)/3.4,0,1)));
-  const lookYaw=pushing?.12*Math.sin(clock*.52)+.21*check.reach:Math.sign(x)*(-.55*attention+.13*Math.sin(clock*.65+offset*7));
-  const lookPitch=pushing?-.16-.13*attention-.24*check.reach:-.10*attention+.035*Math.cos(clock*.8);
-  const axes=V.basis(lookYaw,lookPitch,-.025*Math.sin(phase)*gait).map(axis=>worldWeaponAxis(axis,body));
-  r.mesh('custody-head-'+role,()=>Landmarks.deckHead(role),mountToWorld([0,1.425,0],origin,body,1),1,axes,24,'#ffffff','art/deck-heads.webp');
+  const neck=mountToWorld([0,1.425,0],origin,body,1),eye=mountToWorld([0,.11,.07],neck,body,1);
+  const restPitch=pushing?-.16:-.025;
+  let pitch=restPitch,eyeYaw=0;
+  for(const [at,amount] of targets){
+    const [dx,dy,dz]=V.sub(at,eye);
+    pitch+=(Math.atan2(dy,Math.hypot(dx,dz))-restPitch)*amount;
+    eyeYaw+=clamp(Math.atan2(dx,dz),-1.38,1.38)*amount;
+  }
+  const sight=V.basis(eyeYaw,pitch)[2],local=body.map(axis=>V.dot(sight,axis));
+  const neckYaw=clamp(Math.atan2(local[0],local[2]),-1.14,1.14);
+  const nod=role==='guard'&&time>5.65&&time<6.3?.095*Math.sin(Math.PI*(time-5.65)/.65)**2:0;
+  const neckPitch=clamp(Math.asin(clamp(local[1],-1,1))-nod,-.68,.42);
+  const axes=V.basis(neckYaw,neckPitch,weight*.014).map(axis=>worldWeaponAxis(axis,body));
+  r.mesh('custody-head-'+role,()=>Landmarks.deckHead(role),neck,1,axes,24,'#ffffff','art/deck-heads.webp');
   for(const side of [-1,1]){
-    const foot=feet[side<0?0:1],hip=[x+side*.108,hipY,z];
-    const ankle=[hip[0],.13+foot.lift,z+foot.reach];
-    const [thigh,shin]=deckJointAngles(hip[1]-ankle[1],foot.reach,.405,1);
-    const knee=mountToWorld([0,-.405,0],hip,V.basis(0,thigh),1);
-    limb('thigh',hip,thigh,side);limb('shin',knee,shin);limb('boot',ankle,0);
+    const foot=feet[side<0?0:1],hip=[x+side*.108+lateral,hipY,z];
+    const ankle=[x+side*.108,.13+foot.lift,z+foot.reach],height=hipY-ankle[1];
+    const tilt=V.basis(0,0,-Math.atan2(lateral,height));
+    const [thigh,shin]=deckJointAngles(Math.hypot(height,lateral),foot.reach,.405,1);
+    const legAxes=angle=>V.basis(0,angle).map(axis=>worldWeaponAxis(axis,tilt));
+    const upper=legAxes(thigh),knee=mountToWorld([0,-.405,0],hip,upper,1);
+    meshLimb('thigh',hip,upper,side);meshLimb('shin',knee,legAxes(shin));limb('boot',ankle,0);
     // The medic's hands track the trolley crossbar throughout the walk.
     const arm=mountToWorld([side*.211,1.319,0],origin,body,1);
     let hand=pushing?[x+side*.229,1.12,z+.52]:[x+side*.231,arm[1]-.54,z-foot.reach*.62+.08];
@@ -356,9 +394,7 @@ function renderCustodyDeck(){
   r.mesh('custody-dial',Landmarks.pressureDial,onCart(check.dial),1,basis);
   r.mesh('custody-needle',Landmarks.pressureNeedle,onCart(check.dial),1,V.basis(0,0,.32+check.pressure*2.42));
   r.glow([0,2.15,z-1.135],check.pressure>.96?'#93c8aa':'#eca052',.048+.018*Math.sin(t*3));
-  renderDeckCrew('medic',0,z-1.88,walk,0,true,check);
-  renderDeckCrew('port watch',-1.65,z+.68,walk,.24,false);
-  renderDeckCrew('guard',1.65,z+.98,walk,.46,false);
+  for(const actor of custodyFormation)renderDeckCrew(actor,[0,0,z],walk,t,check);
   r.finish(true);
 }
 function beginCustodyHandoff(){

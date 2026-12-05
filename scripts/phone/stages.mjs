@@ -244,6 +244,7 @@ const cinematic=[
    await ctx.until('('+`(()=>{${hold}return cinema.deckAge>=${at}})()`+')',90000,50);
    await ctx.shot('t'+String(at).replace('.','_'));
   }
+  if(!timing.finished||timing.deckAge<deckSeconds)throw Error('Receiving-deck playback ended at '+timing.deckAge+'s during the timed pass');
  }}
 ].map(s=>({...s,group:'cinematic',item:7}));
 

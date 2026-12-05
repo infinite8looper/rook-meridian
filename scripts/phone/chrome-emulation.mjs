@@ -2,9 +2,9 @@
 // It serves the working tree itself, so no build and no other server is needed.
 //   PHONE_PORT (default 8473)      static game server on 127.0.0.1
 //   PHONE_CDP_PORT (default 9373)  Chrome remote debugging port
-// Options: {canvas, preset:'iphone'|'android'|'iphone17-safari', dpr, orientation, port, cdpPort, chrome}
+// Options: {canvas, preset:'iphone'|'android'|'iphone17-safari', dpr, orientation, port, cdpPort, chrome, hardware}
 // An emulated phone is evidence for layout and touch handling in Blink. Its frame times
-// come from a software compositor and say nothing about a real handset.
+// describe the host compositor. Pass --hardware for host GPU timing; the default is SwiftShader.
 import {spawn} from 'node:child_process';
 import {createServer} from 'node:http';
 import {createReadStream} from 'node:fs';
@@ -66,7 +66,10 @@ export async function createDriver(options={}){
  try{
   server=await serve(port);
   profile=await mkdtemp(path.join(tmpdir(),'rook-phone-'));
-  child=spawn(bin,['--headless=new','--no-first-run','--no-default-browser-check','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required','--remote-debugging-port='+cdpPort,'--user-data-dir='+profile,'about:blank'],{stdio:['ignore','ignore','ignore']});
+  const graphics=options.hardware
+   ? [...(process.platform==='darwin'?['--use-gl=angle','--use-angle=metal']:[]),'--enable-gpu','--ignore-gpu-blocklist']
+   : ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'];
+  child=spawn(bin,['--headless=new','--no-first-run','--no-default-browser-check','--disable-dev-shm-usage',...graphics,'--autoplay-policy=no-user-gesture-required','--remote-debugging-port='+cdpPort,'--user-data-dir='+profile,'about:blank'],{stdio:['ignore','ignore','ignore']});
   closed=new Promise(resolve=>child.once('close',resolve));
   let up=false;
   for(let i=0;i<300&&child.exitCode===null;i++){
