@@ -366,8 +366,10 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [ ] Confirm how the retail engine chooses between overlapping population volumes. The game currently uses the smallest volume containing the pilot.
 - [ ] Human-fly a hostile area encounter in each legality and compare engagement times with footage.
 - [ ] Complete the remaining native wreck tables. The [December 4 count](RESEARCH.md#native-wreck-census) found eight systems restored and these still short of the chart:
-  - [ ] Rift-5 (retail 27, none found in flight)
-  - [ ] Rift-41 (2), Veil-17 (2), Veil-19 (3), Drift-23 (2), Drift-31 (2)
+  - [x] Rift-5 (retail 27). All 27 fly at their chart fixes, four with their racks and 23 as logged hulls. [Table and translation](RESEARCH.md#rift-5-wrecks)
+  - [x] Rift-41 (2). Both fly at their chart fixes with their loadouts. [Table and translation](RESEARCH.md#rift-41-wrecks)
+  - [ ] Veil-17 (2), Veil-19 (3), Drift-23 (2), Drift-31 (2). Add each as a table file through `registerNativeWrecks`, as `src/rift-wrecks.js` does.
+  - [ ] Restore the Rift-5 minefield and ice field around its wrecks, and the Rift-41 neutron star, lethal sphere and two minefields. The wrecks sit in open space today.
   - [ ] Copperfield (5), Ashenwald (1), Wayfarer (1), Solstice (1)
   - [ ] Four Winds (2), Azure Coast (2), Heartwater (2, one found), Winter Lotus (4, one found)
   - [ ] Crownwell (3, one found), Scholar’s Reach (2, one found), Greyhaven (2), Greenwater (2, one found), Cinder Reach (3, one found)
