@@ -507,3 +507,174 @@ The chart data does not settle it either. Ambient volumes carry sort 50 in Bw04 
 
 The best-informed source suggests every containing volume contributes and `sort` is ignored. Nobody has shown it for overlapping volumes, so the item stays open. A test in the retail game, or a reading of the population code in `Content.dll`, would settle it.
 
+
+## Veil-17 wrecks
+
+The retail BW06 chart holds two `suprise_` hulls, both with loadouts. [Retail chart, wreck objects](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BW06/bw06.ini#L1694-L1712) · [Retail base, holes and gate](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BW06/bw06.ini#L213-L376) · [Freighter loadout](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts.ini#L6060-L6069) · [Hunter loadout](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts.ini#L7881-L7887) · [Wreck loot fuse](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/FX/fuse_suprise_solar.ini#L1-L123) · [Wreck archetypes](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SOLAR/solararch.ini)
+
+No wreck flew in Veil-17 before, so nothing was migrated. The game's Veil-17 had no surveyed chart, no lanes, no hazard zone and no story or contract content at a fixed position. It is the one system of this group where the ports move, as in Rift-5. The translation is game = retail + (12200, 50, 13028). It puts the retail position of the research depot (−12374, 0, −12408) on the existing berth at (−174, 50, 620). The three jump holes and the gate move to their retail positions under it, with the retail yaw. The hunter therefore lies 3.5 km from the Hollow Lantern hole, as in the chart. The retail freighter lies 7.6 km from the dockable water world. The game shows that world only as the large body under the plane, so the freighter is in open space, 12 km from its surface.
+
+Hulls: `suprise_li_freighter` is the `Rhino` model and `suprise_bh_elite2` is the `Hammerhead` model, as in Rift-11.
+
+| Retail model | Class | Refire | Hull damage | Muzzle speed | Registry item (shown name) | Tier | Rate | Damage | Muzzle speed |
+|-|-|-|-|-|-|-|-|-|-|
+| [`co_gun01_mark03`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/weapon_equip.ini#L17589) | 3 | 0.12 s | 22.4 | 750 | `Heavy Starbeam` (Long-barrel Lucent) | 3 | 8.33/s | 9 | 760 |
+| [`co_turret01_mark02`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/weapon_equip.ini#L18012) | 3 | 0.12 s | 22.4 | 700 | `Adv. Starbeam Turret` (Tuned Lucent Turret) | 3 | 8.33/s | 9 | 700 |
+| [`special_gun08`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/weapon_equip.ini#L20243) | 10 | 0.5 s | 1075.8 | 600.3 | `BLUE BLAZE` (COBALT MATCH) | 10 | 2.00/s | 105 | 685 |
+| [`gd_bh_turret01_mark01`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/weapon_equip.ini#L7619) | 2 | 0.12 s | 20.4 | 750 | `Gunslinger Mk I Turret` (Long Draw Mk I Turret) | 2 | 8.33/s | 7 | 750 |
+
+`special_gun08` is paired with `BLUE BLAZE` for the reason given under Rift-41: it was the last prototype without a wreck, and the published guide puts that gun here. The registry gave it 4.00 shots a second. The retail line is `refire_delay = 0.500000`, so its rate is now 2.00/s. Its damage per second is unchanged (53 × 4 became 105 × 2). The registry still gives nine other prototypes a rate that differs from their retail model. Those were not changed here. The retail 1075.8 hull damage and 600.3 m/s are not reproduced.
+
+The shared loot fuse drops `HpWeapon01` to `HpWeapon05`, `HpTurret01` to `HpTurret06`, the mine, countermeasure, disruptor and torpedo mounts, `HpCargo01` to `HpCargo04` and the cargo. The freighter therefore gives all five turrets. The hunter's launcher stays on the hull and its ten rounds are recovered as Null Letter warheads, as on the Rift-11 and Rift-41 hunters.
+
+| Retail object | Retail fix and rotation | Retail loadout | Game wreck | Game fix | Hull | Recovered |
+|-|-|-|-|-|-|-|
+| [`Bw06_suprise_li_freighter_1`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BW06/bw06.ini#L1694) | (20785, 0, -2621) / (40, 0, 20) | [`SECRET_co_li_freighter_bw06`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts.ini#L6060-L6069) | Brood Hen | (32985, 50, 10407) | Broadback (`Rhino`) | 2 × Long-barrel Lucent (`Heavy Starbeam`, class 3, 8.33/s), 5 × Tuned Lucent Turret (`Adv. Starbeam Turret`, class 3, 8.33/s), 20 × Alien Organisms |
+| [`Bw06_suprise_bh_elite2_1`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BW06/bw06.ini#L1704) | (13065, 0, 16750) / (143, 10, 57) | [`SECRET_bh_bh_elite2_bw06`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts.ini#L7881-L7887) | Strike Plate | (25265, 50, 29778) | Mako (`Hammerhead`) | 2 × COBALT MATCH (`BLUE BLAZE`, class 10, 2.00/s), 1 × Long Draw Mk I Turret (`Gunslinger Mk I Turret`, class 2, 8.33/s), 10 × Null Letter warheads |
+
+## Veil-19 wrecks
+
+The retail BW07 chart holds three `suprise_` hulls, all with loadouts. [Retail chart, wreck objects](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BW07/bw07.ini#L2983-L3011) · [Retail liner](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BW07/bw07.ini#L229) · [Outcast-armed fighter](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts.ini#L5205-L5210) · [Gas miner fighter](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts.ini#L8973-L8977) · [Corsair fighter](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts.ini#L7408-L7413)
+
+No wreck flew in Veil-19 before. The system is generated, but it carries an authored gas pocket at a fixed position beside the berth and a second station, so no port moves. The translation is game = retail + (−460, 50, −16392). It puts the retail position of the liner (286, 0, 17012) on the existing berth. Each wreck keeps its retail offset from the liner and from nothing else. The nearest lies 20 km from the berth. The closest any comes to the large body under the plane is 5.3 km above its surface.
+
+Hulls: `suprise_bw_elite` is `Stiletto`, `suprise_ge_fighter5` is `Falcon` and `suprise_co_elite` is `Centurion`, all as in Rift-11.
+
+| Retail model | Class | Refire | Hull damage | Muzzle speed | Registry item (shown name) | Tier | Rate | Damage | Muzzle speed |
+|-|-|-|-|-|-|-|-|-|-|
+| [`fc_ou_gun01_mark04`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/weapon_equip.ini#L2985) | 8 | 0.33 s | 424 | 700 | `Wyrm Type 1` (Tidecoil Type 1) | 8 | 3.03/s | 54 | 700 |
+| [`fc_ou_turret01_mark01`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/weapon_equip.ini#L3309) | 4 | 0.25 s | 94.8 | 701.8 | `Dragoon Type 1 Turret` (Red Spur Type 1 Turret) | 4 | 4.00/s | 24.4 | 701.8 |
+| [`gd_gm_gun01_mark02`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/weapon_equip.ini#L4761) | 7 | 0.12 s | 104.6 | 750 | `Sunblast B` (Solar Flare B) | 7 | 8.33/s | 17 | 750 |
+| [`gd_gm_turret01_mark02`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/weapon_equip.ini#L4949) | 8 | 0.12 s | 159 | 700 | `Skyblast A Turret` (Cloudburst A Turret) | 8 | 8.33/s | 19 | 700 |
+| [`fc_c_gun01_mark02`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/weapon_equip.ini#L3637) | 6 | 0.25 s | 158.1 | 600 | `Angelito Mk II` (Lucero Mk II) | 6 | 4.00/s | 30 | 600 |
+| [`fc_c_turret01_mark01`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/weapon_equip.ini#L3962) | 5 | 0.25 s | 121.2 | 700 | `Angelito Mk I Turret` (Lucero Mk I Turret) | 5 | 4.00/s | 26 | 700 |
+
+The registry listed `Wyrm Type 1` and `Wyrm Type 2` at 3.3 shots a second. The retail lines for `fc_ou_gun01_mark04` and `fc_ou_gun01_mark05` are both `refire_delay = 0.330000`, which is 3.03/s, the figure the registry already uses for the three lighter guns of that family. Both are now 3.03/s. The registry computes damage from a fixed power budget, so their damage per shot rose from 49 to 54 and from 57 to 62. `Luger Type B`, `Luger Type C` and `Adv. Eliminator` are also listed at 3.3. Their retail models were not read.
+
+The gas miner fighter's turret is class 8 and its guns are class 7. The registry's turret catalogue tags `Skyblast A Turret` with that retail family and class.
+
+| Retail object | Retail fix and rotation | Retail loadout | Game wreck | Game fix | Hull | Recovered |
+|-|-|-|-|-|-|-|
+| [`Bw07_suprise_bw_elite_1`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BW07/bw07.ini#L2983) | (-15952, 200, -21049) / (45, 0, 30) | [`SECRET_ou_bw_elite_bw07`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts.ini#L5205-L5210) | Garden Gate | (-16412, 250, -37441) | Estoc (`Stiletto`) | 2 × Tidecoil Type 1 (`Wyrm Type 1`, class 8, 3.03/s), 1 × Red Spur Type 1 Turret (`Dragoon Type 1 Turret`, class 4, 4.00/s), 20 × Nightbloom (`Cardamine`) |
+| [`Bw07_suprise_ge_fighter5_1`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BW07/bw07.ini#L2993) | (8672, 0, -24758) / (40, 35, -30) | [`SECRET_gm_ge_fighter5_bw07`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts.ini#L8973-L8977) | Gauge Glass | (8212, 50, -41150) | Goshawk (`Falcon`) | 2 × Solar Flare B (`Sunblast B`, class 7, 8.33/s), 1 × Cloudburst A Turret (`Skyblast A Turret`, class 8, 8.33/s) |
+| [`Bw07_suprise_co_elite_1`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BW07/bw07.ini#L3003) | (20803, 0, 20244) / (30, 0, 30) | [`SECRET_c_co_elite_bw07`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts.ini#L7408-L7413) | Spade Work | (20343, 50, 3852) | Tribune (`Centurion`) | 2 × Lucero Mk II (`Angelito Mk II`, class 6, 4.00/s), 1 × Lucero Mk I Turret (`Angelito Mk I Turret`, class 5, 4.00/s), 20 × Artifacts |
+
+## Drift-23 wrecks
+
+The retail BW08 chart holds two `suprise_` hulls, both with loadouts. [Retail chart, wreck objects](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BW08/bw08.ini#L2226-L2244) · [Hunter loadout](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts.ini#L7740-L7750) · [Train loadout](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts_utility.ini#L1245-L1260)
+
+The census pairing table had shown a one against Drift-23. That column was the chart's lootable asteroid fields. A new pilot finds no wreck in Drift-23, the old wreck registry has no entry for it, and no fixed story wreck is placed there, so nothing was migrated. The game's surveyed chart of the system (`src/verdant-gate.js`) is already in retail coordinates: the three stations, three holes and the gate are at their chart positions. The offset is zero and no port is listed. The table needs the pilot's `verdantSurvey` flag, because a pilot without it flies the older chart. The campaign flies here in its expedition chapters. Those are before chapter 13, when the wreck rule does not yet apply.
+
+The hunter lies a kilometre under the plane inside the first of the three mine banks, 1.2 km from the nearest mine, and the train lies 1.7 km from one. Both are inside the system-wide radiation barrier at its background dose. That is where the chart puts them.
+
+Hulls: `suprise_bh_elite` is the `Barracuda` model, the hull the Warrant Guild patrol flies in Rift-7. `suprise_ge_train` is the `Train` model at the scale of the Rift-7 train wreck.
+
+| Retail model | Class | Refire | Hull damage | Muzzle speed | Registry item (shown name) | Tier | Rate | Damage | Muzzle speed |
+|-|-|-|-|-|-|-|-|-|-|
+| [`gd_bh_gun01_mark04`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/weapon_equip.ini#L7243) | 7 | 0.12 s | 69.7 | 700.4 | `Winchester Mk II` (Bitter Creek Mk II) | 7 | 8.33/s | 17 | 760 |
+| [`gd_bh_turret01_mark01`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/weapon_equip.ini#L7619) | 2 | 0.12 s | 20.4 | 750 | `Gunslinger Mk I Turret` (Long Draw Mk I Turret) | 2 | 8.33/s | 7 | 750 |
+
+The train's six turrets are `co_train_turret01_mark01`, which the equipment file marks `lootable = false`. It gives its four cargo pods of 4, 6, 3 and 2 beryllium, stored and saved separately as on the Rift-7 train. The hunter also carries a cruise disruptor with five rounds, a mine dropper with five mines and a countermeasure dropper with twenty flares. The wreck table can hold guns, turrets, cargo and Null Letter rounds. Those three launchers and their rounds are not recovered in the game. That is open.
+
+| Retail object | Retail fix and rotation | Retail loadout | Game wreck | Game fix | Hull | Recovered |
+|-|-|-|-|-|-|-|
+| [`Bw08_suprise_bh_elite_1`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BW08/bw08.ini#L2226) | (7302, -1000, 10479) / (45, 0, 50) | [`SECRET_bh_bh_elite_bw08`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts.ini#L7740-L7750) | Deep Pocket | (7302, -1000, 10479) | Cutlassfish (`Barracuda`) | 2 × Bitter Creek Mk II (`Winchester Mk II`, class 7, 8.33/s), 1 × Long Draw Mk I Turret (`Gunslinger Mk I Turret`, class 2, 8.33/s) |
+| [`Bw08_suprise_ge_train_1`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BW08/bw08.ini#L2236) | (21340, 0, 22673) / (30, 0, 20) | [`SECRET_train_bw08`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts_utility.ini#L1245-L1260) | Milk Run | (21340, 0, 22673) | freight train | 15 × Beryllium in pods of 4, 6, 3 and 2 |
+
+## Drift-31 wrecks
+
+The retail BW10 chart holds two `suprise_` hulls, both with loadouts. [Retail chart, wreck objects](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BW10/bw10.ini#L2895-L2913) · [Freighter loadout](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts.ini#L6072-L6081) · [Fighter loadout](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts.ini#L342-L347)
+
+No wreck flew in Drift-31 before. The game's surveyed chart (`src/cedar-hollow.js`) is already in retail coordinates, so the offset is zero and no port is listed. The table needs the `cedarSurvey` flag. The campaign's escape through this system is before chapter 13. Both wrecks lie inside the ice shelf. The test flies to each and checks that the ice seeded around the pilot leaves the hull clear.
+
+Hulls: `suprise_li_freighter` is `Rhino`. The chart object is `suprise_ge_fighter4` and its loadout names `ge_fighter2`. The visible hull follows the chart object, which is the `Hawk` model.
+
+| Retail model | Class | Refire | Hull damage | Muzzle speed | Registry item (shown name) | Tier | Rate | Damage | Muzzle speed |
+|-|-|-|-|-|-|-|-|-|-|
+| [`co_gun01_mark03`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/weapon_equip.ini#L17589) | 3 | 0.12 s | 22.4 | 750 | `Heavy Starbeam` (Long-barrel Lucent) | 3 | 8.33/s | 9 | 760 |
+| [`co_turret01_mark02`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/weapon_equip.ini#L18012) | 3 | 0.12 s | 22.4 | 700 | `Adv. Starbeam Turret` (Tuned Lucent Turret) | 3 | 8.33/s | 9 | 700 |
+| [`fc_g_gun01_mark04`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/weapon_equip.ini#L9969) | 6 | 0.17 s | 87.8 | 750 | `Suncannon B` (Summer Arc B) | 6 | 5.88/s | 21 | 750 |
+
+The fighter's countermeasure dropper and twenty flares are not recovered, for the reason given under Drift-23.
+
+| Retail object | Retail fix and rotation | Retail loadout | Game wreck | Game fix | Hull | Recovered |
+|-|-|-|-|-|-|-|
+| [`Bw10_suprise_li_freighter_1`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BW10/bw10.ini#L2895) | (-2591, 0, -15716) / (30, 0, 20) | [`SECRET_co_li_freighter_bw10`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts.ini#L6072-L6081) | Site Hut | (-2591, 0, -15716) | Broadback (`Rhino`) | 2 × Long-barrel Lucent (`Heavy Starbeam`, class 3, 8.33/s), 5 × Tuned Lucent Turret (`Adv. Starbeam Turret`, class 3, 8.33/s), 20 × Construction Machinery |
+| [`Bw10_suprise_ge_fighter4_1`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BW10/bw10.ini#L2905) | (-10213, 0, -28016) / (30, 30, 20) | [`SECRET_g_ge_fighter2_bw10`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts.ini#L342-L347) | Pressed Flower | (-10213, 0, -28016) | Shrike (`Hawk`) | 2 × Summer Arc B (`Suncannon B`, class 6, 5.88/s) |
+
+## Copperfield wrecks
+
+The retail RH03 chart holds five `suprise_` hulls, all with loadouts. [Retail chart, wreck objects](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/RH03/rh03.ini#L3466-L3514) · [Retail stations](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/RH03/rh03.ini#L1270-L1395) · [Patrol fighters](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts.ini#L1219-L1228) · [Hessian fighter](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts.ini#L5175-L5180) · [Armoured transport](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts_utility.ini#L1120-L1131) · [Transport](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts_utility.ini#L1067-L1077)
+
+No wreck flew in Copperfield before. The system is generated, with four stations, two worlds, five gates and holes and two lane rings within 2.5 km of the berth. It is a house system that pilots cross early and often, and the retail chart is 180 km wide with a lane network the game does not have here. No port moves. The translation is game = retail + (41203, 50, 37199). It puts the retail position of the small station (−41377, 0, −36579) on the existing berth. The station was identified by elimination: the chart's other bases are two worlds, a depot and two border stations. The game's port table also puts it in sector C3, which fits. The wrecks keep their retail offset from that station only, and lie 78 to 120 km from the berth.
+
+The campaign names no step in Copperfield, so no campaign mission flies here. The chapter rule is kept. With no port moving, a contract in the system does not hold the wrecks back, and the test checks that every station, gate, hole and world is where it was.
+
+Hulls: `suprise_rh_fighter` is the `Banshee` model. `suprise_ge_armored` is `Armored Transport` at the Rift-7 scale. `suprise_transport` is the `Transport` model at the same scale. `suprise_bw_elite` is `Stiletto`.
+
+| Retail model | Class | Refire | Hull damage | Muzzle speed | Registry item (shown name) | Tier | Rate | Damage | Muzzle speed |
+|-|-|-|-|-|-|-|-|-|-|
+| [`rh_gun01_mark02`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/weapon_equip.ini#L15431) | 7 | 0.17 s | 92.9 | 700 | `StealthBlade Mk II` (Veilklinge Mk II) | 7 | 5.88/s | 24 | 700 |
+| [`rh_gun01_mark01`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/weapon_equip.ini#L15384) | 6 | 0.17 s | 70.3 | 700 | `Stealthblade Mk I` (Veilklinge Mk I) | 6 | 5.88/s | 21 | 700 |
+| [`co_turret01_mark01`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/weapon_equip.ini#L17965) | 1 | 0.12 s | 14.7 | 700 | `Starbeam Turret` (Lucent Turret) | 1 | 8.33/s | 6 | 700 |
+| [`fc_rh_gun01_mark01`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/weapon_equip.ini#L7948) | 5 | 0.17 s | 53.9 | 750 | `Natter` (Kreuzotter) | 5 | 5.88/s | 18 | 760 |
+| [`fc_rh_turret01_mark01`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/weapon_equip.ini#L8136) | 5 | 0.17 s | 53.9 | 700 | `Natter Turret` (Kreuzotter Turret) | 5 | 5.88/s | 18 | 700 |
+
+The armoured transport fits nine turrets. The loot fuse drops `HpTurret01` to `HpTurret06`, so it gives six, as the Rift-7 armoured transport does. The plain transport's five turrets are `co_transport_turret01_mark01` and `co_transport_turret02_mark01` on `HpTurret_U` mounts, marked `lootable = false` and outside the fuse. It gives its two pods of ten luxury food as one lot of twenty.
+
+| Retail object | Retail fix and rotation | Retail loadout | Game wreck | Game fix | Hull | Recovered |
+|-|-|-|-|-|-|-|
+| [`Rh03_suprise_rh_fighter_1`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/RH03/rh03.ini#L3466) | (-28557, 500, 42245) / (30, 45, 50) | [`SECRET_rh_p_rh_fighter_rh03b`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts.ini#L1225-L1228) | Beat Book | (12646, 550, 79444) | Nachtwind (`Banshee`) | 2 × Veilklinge Mk II (`StealthBlade Mk II`, class 7, 5.88/s) |
+| [`Rh03_suprise_rh_fighter_2`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/RH03/rh03.ini#L3476) | (-27468, 2000, 40234) / (20, 60, 40) | [`SECRET_rh_p_rh_fighter_rh03a`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts.ini#L1219-L1222) | Whistle Cord | (13735, 2050, 77433) | Nachtwind (`Banshee`) | 2 × Veilklinge Mk I (`Stealthblade Mk I`, class 6, 5.88/s) |
+| [`Rh03_suprise_ge_armored_1`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/RH03/rh03.ini#L3486) | (62235, -1000, 11231) / (30, 45, 70) | [`SECRET_armored_rh03`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts_utility.ini#L1120-L1131) | Hat Box | (103438, -950, 48430) | armoured transport | 6 × Lucent Turret (`Starbeam Turret`, class 1, 8.33/s), 10 × Luxury Consumer Goods |
+| [`Rh03_suprise_bw_elite_1`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/RH03/rh03.ini#L3496) | (-51484, 0, 52389) / (-56, 61, 118) | [`SECRET_rh_bw_elite_rh03`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts.ini#L5175-L5180) | Oiled Rag | (-10281, 50, 89588) | Estoc (`Stiletto`) | 2 × Kreuzotter (`Natter`, class 5, 5.88/s), 1 × Kreuzotter Turret (`Natter Turret`, class 5, 5.88/s), 20 × Light Arms |
+| [`Rh03_suprise_transport_1`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/RH03/rh03.ini#L3506) | (77324, 0, -19531) / (20, 0, 30) | [`SECRET_transport_rh03`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts_utility.ini#L1067-L1077) | Cold Buffet | (118527, 50, 17668) | transport | 20 × Luxury Food |
+
+## Ashenwald wrecks
+
+The retail RH05 chart holds one `suprise_` hull, with a loadout. [Retail chart, wreck object](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/RH05/rh05.ini#L3315-L3323) · [Retail shipping station](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/RH05/rh05.ini#L935) · [Freighter loadout](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts.ini#L6458-L6466)
+
+No wreck flew in Ashenwald before. It is generated like Copperfield, with four stations and two lane rings by the berth, and no port moves for the same reasons. The translation is game = retail + (19458, 50, −18863). It puts the retail position of the shipping station (−19632, 0, 19483) on the existing berth. The chart's four stations are a border station, a mining station, a rock base and a shipping station. The game's port table puts its main base in sector C6, the mining station in F4, the rock base in D3 and the border station in E6. Only the shipping station, at negative x and positive z, fits C6. The campaign names no step in Ashenwald.
+
+The hull `suprise_rh_freighter` is the `Humpback` model.
+
+| Retail model | Class | Refire | Hull damage | Muzzle speed | Registry item (shown name) | Tier | Rate | Damage | Muzzle speed |
+|-|-|-|-|-|-|-|-|-|-|
+| [`co_gun01_mark02`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/weapon_equip.ini#L17542) | 2 | 0.12 s | 18.4 | 750 | `Adv. Starbeam` (Tuned Lucent) | 2 | 8.33/s | 7 | 760 |
+| [`co_turret01_mark02`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/weapon_equip.ini#L18012) | 3 | 0.12 s | 22.4 | 700 | `Adv. Starbeam Turret` (Tuned Lucent Turret) | 3 | 8.33/s | 9 | 700 |
+
+| Retail object | Retail fix and rotation | Retail loadout | Game wreck | Game fix | Hull | Recovered |
+|-|-|-|-|-|-|-|
+| [`Rh05_suprise_rh_freighter_1`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/RH05/rh05.ini#L3315) | (-6314, 0, -31379) / (20, 0, 10) | [`SECRET_co_rh_freighter_rh05`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts.ini#L6458-L6466) | Ring Finger | (13144, 50, -50242) | Eisenwal (`Humpback`) | 2 × Tuned Lucent (`Adv. Starbeam`, class 2, 8.33/s), 4 × Tuned Lucent Turret (`Adv. Starbeam Turret`, class 3, 8.33/s), 20 × Diamonds |
+
+## Wayfarer wrecks
+
+The retail IW03 chart holds one `suprise_` hull, with a loadout. [Retail chart, wreck object](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/IW03/iw03.ini#L2313-L2320) · [Large transport loadout](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts_utility.ini#L1193-L1207)
+
+No wreck flew in Wayfarer before. The game's surveyed chart (`src/wayfarer-survey.js`) is already in retail coordinates, so the offset is zero and no port is listed. The table needs the `wayfarerSurvey` flag. The campaign's three steps here are before chapter 13. The wreck is three kilometres above the plane, inside the bounds of the western ice field and 28 km from the nearest lane ring.
+
+The game has no large transport model. The wreck uses the `Transport` model at a scale of 20 against the 15 of the plain transport. Its five turrets are the non-lootable transport turrets. It gives its four pods of 3, 2, 3 and 5 gate and lane parts as one lot of thirteen.
+
+| Retail object | Retail fix and rotation | Retail loadout | Game wreck | Game fix | Hull | Recovered |
+|-|-|-|-|-|-|-|
+| [`Iw03_suprise_transport_large_1`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/IW03/iw03.ini#L2313) | (-25659, 3000, 38036) / (0, 0, 0) | [`SECRET_large_transport_iw03`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts_utility.ini#L1193-L1207) | Spare Ring | (-25659, 3000, 38036) | transport | 13 × Gate/Lane Parts |
+
+## Solstice wrecks
+
+The retail IW04 chart holds one `suprise_` hull, with a loadout. [Retail chart, wreck object](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/IW04/iw04.ini#L2279-L2287) · [Retail ice base](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/IW04/iw04.ini#L604) · [Armoured transport loadout](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts_utility.ini#L1134-L1145)
+
+The census pairing table had shown a three against Solstice. That was the lootable-field column. No wreck flew there before. The system is generated, with one base and four gates and holes by the berth. It has no authored content, but it is the short way between Sunward and Ironmere, and the chart's gates are 73 km apart with a lane the game does not have here. No port moves. The translation is game = retail + (−3092, 50, −23138). It puts the retail position of the ice base (2918, 0, 23758) on the existing berth. The chart's only other base is the dockable world, and the game's port table puts the ice base in sector E6, which fits. The wreck lies 33 km from the berth and two kilometres under the plane. The campaign names no step in Solstice.
+
+| Retail model | Class | Refire | Hull damage | Muzzle speed | Registry item (shown name) | Tier | Rate | Damage | Muzzle speed |
+|-|-|-|-|-|-|-|-|-|-|
+| [`co_turret01_mark01`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/weapon_equip.ini#L17965) | 1 | 0.12 s | 14.7 | 700 | `Starbeam Turret` (Lucent Turret) | 1 | 8.33/s | 6 | 700 |
+
+Six of the nine turrets are recovered, as in Copperfield.
+
+| Retail object | Retail fix and rotation | Retail loadout | Game wreck | Game fix | Hull | Recovered |
+|-|-|-|-|-|-|-|
+| [`Iw04_suprise_ge_armored_1`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/IW04/iw04.ini#L2279) | (-27337, -2000, 9704) / (10, 0, 20) | [`SECRET_armored_iw04`](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts_utility.ini#L1134-L1145) | Sinking Fund | (-30429, -1950, -13434) | armoured transport | 6 × Lucent Turret (`Starbeam Turret`, class 1, 8.33/s), 10 × Gold |
+
+## Drift-37 and Hollow Lantern freighter turrets
+
+The Rift-41 work noted that Long Winter in Drift-37 and Gannet Survey in Hollow Lantern gave two turrets. The retail loadouts `SECRET_co_br_freighter_ew01` and `SECRET_co_br_freighter_ew04` each list `equip = co_turret01_mark03` on `HpTurret01`, `HpTurret02`, `HpTurret03` and `HpTurret04`, and the loot fuse drops all four. Both wrecks now give four. A pilot who had already taken the two keeps them, and the lot stays closed. [Drift-37 freighter](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts.ini#L6152-L6159) · [Hollow Lantern freighter](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts.ini#L6173-L6181)
