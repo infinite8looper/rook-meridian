@@ -1,5 +1,9 @@
 # Rook Meridian handoff
 
+## December 5 · Grid visibility during launch
+
+The major lines briefly brighten behind the advancing wave. Warm tips trace the fine windings as they fill, then fade to their in-flight level. The capture probe now measures the coarse image and isolates fine lines by subtracting a second render at the same instant with only their path suppressed. It also checks the windshield and occluded wire layers independently. WebGL and Canvas each recorded 108 real frames. In both runs there were seven sampled frames with coarse ignition, six with fine ignition, eight with labels and eight with wireframes. Reduced-motion mode keeps the quieter fades.
+
 ## December 5 · Receiving deck floor
 
 Both renderers sample a shared deck light map. Its contact shadows follow six animated boots, the four wheel sockets, and the landing feet of the actual parked hull. Run the Slate landscape playback command below to inspect all seven angles. On the Apple M2 Max this 17-second shot took 19.11 seconds in Metal WebGL and 17.41 seconds in Canvas, with median frame intervals of 16.7 and 50 ms. These figures are from desktop mobile emulation. Test physical phones separately. Two targeted regressions check that the old wheel and boot positions clear, the ship stays grounded, and floor shading interpolates underneath foreground fittings. The human silhouettes, belt, ship and room still need an art pass.

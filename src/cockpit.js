@@ -728,10 +728,22 @@ function drawCockpitProjector(w,h,frame){
  const fine=boot?.minor??1;
  if(fine>0){
   field.save();field.globalAlpha=fine;field.strokeStyle='rgba(162,192,177,.113)';field.lineWidth=.80/factor;
-  if(fine<1&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)field.setLineDash([32*fine,32*(1-fine)]);
-  field.stroke(projectorField.minorPath);field.restore();
+  const threading=fine<1&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if(threading)field.setLineDash([32*fine,32*(1-fine)]);
+  field.stroke(projectorField.minorPath);
+  if(threading){
+   // A short warm tip travels along each winding as its phosphor energizes.
+   // The filled portion keeps its low operating intensity.
+   const length=Math.min(4,32*fine);
+   field.lineDashOffset=length-32*fine;field.setLineDash([length,32-length]);
+   field.strokeStyle='rgba(239,224,174,'+(.83*Math.sin(Math.PI*fine))+')';
+   field.lineWidth=1.35/factor;field.stroke(projectorField.minorPath);
+  }
+  field.restore();
  }
- field.lineWidth=1.1/factor;field.strokeStyle='rgba(172,199,187,.23)';
+ const striking=boot&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches?
+   smoothStep(clamp(boot.focus*3,0,1))*(1-smoothStep(boot.minor)):0;
+ field.lineWidth=(1.1+.40*striking)/factor;field.strokeStyle='rgba(172,199,187,'+(.23+.43*striking)+')';
  for(const arc of windings)strokeProjectorArc(field,arc,optics);
  field.lineWidth=1.05/factor;field.strokeStyle='rgba(199,214,193,.25)';field.setLineDash([4/factor,18/factor]);
  for(const arc of windings)strokeProjectorArc(field,arc,optics);

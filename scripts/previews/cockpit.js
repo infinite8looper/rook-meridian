@@ -58,14 +58,27 @@ function launchInkProbe(){
   }
   return ctx.getImageData(0,0,sample.width,sample.height).data;
  }
- return ()=>{
+ return (checkFine=false)=>{
   const w=overlay.clientWidth,h=overlay.clientHeight,frame=pilotPlateFrame(w,h);
   const glass=pixels(canopyProjection?.layer,frame,w,h,true);
   const captions=pixels(projectorCaptions,frame,w,h,false),returns=pixels(projectorReturns,frame,w,h,false);
-  let glassInk=0,wireInk=0;
+  const shell=pixels(projectorLayer,frame,w,h,false);
+  let coarseInk=0,fineInk=0,glassInk=0,wireInk=0;
+  let withoutFine;
+  if(checkFine){
+   // Isolate the fine winding in the finished shell. The charge front and
+   // coarse lines would also cover some of these pixels if measured alone.
+   const path=projectorField.minorPath;
+   try{
+    projectorField.minorPath=new Path2D();drawCockpitProjector(w,h,frame);
+    withoutFine=pixels(projectorLayer,frame,w,h,false);
+   }finally{projectorField.minorPath=path;drawCockpitProjector(w,h,frame)}
+  }
   for(let j=3;j<glass.length;j+=4){
    glassInk+=glass[j];wireInk+=Math.max(0,returns[j]-captions[j]);
+   coarseInk+=shell[j];
+   if(withoutFine)fineInk+=Math.max(0,shell[j]-withoutFine[j]);
   }
-  return [glassInk,wireInk];
+  return [glassInk,wireInk,coarseInk,fineInk];
  };
 }
