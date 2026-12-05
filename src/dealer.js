@@ -18,7 +18,7 @@ function quoteAt(g,s=sys(),port=p.port||s.base){
  if(posted!=null)return {buy:posted,sell:posted};
  const delta=(p.rep[s.house]||0)*.0008,v=g.base*Regions.quote(s,port,g);return {buy:Math.max(1,Math.round(v*(1.06-delta))),sell:Math.max(1,Math.round(v*.89))}}
 function infoFor(type,o){return Codex.describe(type==='goods'?'commodity':type,o)}
-function measures(type,o){return Codex.metrics(type==='goods'?'commodity':type,o)}
+function measures(type,o){return Codex.metrics(type==='goods'?'commodity':type,o,p?ship():undefined)}
 function displayMetrics(type,o){let rows=measures(type,o),compare=type==='ship'?ship():type==='gun'?gun():type==='launcher'?U.secondaries[p.secondary]:null,ref=compare&&compare!==o?measures(type,compare):[];
  return '<div class="metrics">'+rows.map((m,i)=>{let base=ref.find(q=>q.label===m.label),score=Number.isFinite(m.score)?m.score:null;return '<div class="met"><span>'+esc(m.label)+'</span><b>'+esc(m.value)+'</b>'+(score===null?'':'<div class="gauge"><i style="width:'+clamp(score*100,0,100)+'%"></i>'+(Number.isFinite(base?.score)?'<em title="Currently equipped" style="left:'+clamp(base.score*100,0,100)+'%"></em>':'')+'</div>')+'</div>'}).join('')+'</div>'}
 function refitBank(index,slot=0){let bank=(p.mounts||[p.gun]).slice(),stocks=inventoryCounts(),g=U.guns[index];if(!g||g.turret||g.tier>ship().weaponClass||!stocks[index]||slot<0||slot>bank.length||slot>=ship().mounts)return false;

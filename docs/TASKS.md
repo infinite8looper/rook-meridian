@@ -329,6 +329,8 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 
 ## Equipment and faction parity pass
 
+- [x] Use each original hull’s own weapon power capacity and recharge, with measured draw for its retail gun and turret fittings. Check a starter on continuous fire against a very heavy fighter carrying the same guns and a bank of six recovered prototypes.
+- [ ] Compare regular gun and turret hull and shield yields, prices, and sustained time to kill against the source data and the starter, campaign and frontier encounters.
 - [x] Add 30 shield generators and symmetric weapon/shield interactions.
 - [x] Restore five retail afterburners, 198 port-and-stage offers, their individual ranks and burn curves, physical keel mounts, notebook models and a dealer turntable.
 - [x] Restore 79 sold light fighter, heavy fighter and freighter field generators and the extra Colossus package generator. Verify all 1,782 port-and-stage offers, the installed generators on all 31 retail hulls, the 15% collapse, powered recharge and mid-collapse save in both renderers.

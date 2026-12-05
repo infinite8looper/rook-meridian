@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 5 · Ship weapon power
+
+The 31 original hull plants now supply both weapon capacity and recharge. Regional refits inherit the plant in their underlying hull. In `src/retail-shields.js`, the same capacity serves shield rebuilding and gun fire. The 144 normal forward guns, 15 wreck prototypes, two Choir guns and 78 retail turrets pay their original energy units per shot. Shipyard and notebook readings show the plant ratings and the fraction a gun draws on the pilot’s active ship. Existing NPC and pilot energy percentages resume in place. The next balance work is the regular guns’ hull and shield yields, equipment prices and verified fights with the starter loadout.
+
+Run `node scripts/play-driver.mjs --scenario scripts/play/reactor-endurance.mjs --output /tmp/rook-endurance`. At the end of eight simulated seconds of continuous fire, the three-gun starter had 75.4% left. Six of the same guns on the Eagle left 100%; six Prometheus prototypes left 1.0%. Chrome on Apple M2 Max recorded zero page errors and a warm-up frame-rate warning. The end-of-run sample advanced 0.997 simulated seconds per wall second.
+
+The Pages build for the earlier frontier, cockpit, scanner and gun flight-envelope changes is [run 47527767865](https://github.com/infinite8looper/rook-meridian/actions/runs/47527767865), source `3b4a57c`. Check its state before publishing another revision to avoid cancelling the current media capture. The Drift-only predecessor passed all 887 tests. The Foundry projector movie passed in WebGL and Canvas at 108 actual flight frames apiece.
+
 ## December 5 · Cockpit projector launch
 
 The physical console stays on. The spherical projector takes 5.2 seconds to warm up. Its port emitter traces the coarse grid from 0.2–1.4 s, the fine grid fills from 1.4–2.4 s, tags and sights scan in from 2.4–3.75 s, then 3D returns from 3.75–5.2 s. Both seats use the same clock. Disabling the projector with hull damage also takes the glass markings offline. For a freight transfer, the clock starts when the pilot reaches the seat. Reduced motion uses the same stages with fades.

@@ -10823,6 +10823,30 @@ function nativeWreckChecks(system,count,gunModels){
  return run;
 }
 
+test('a weapon pays its actual power units against the hull plant and the same mounted gun changes endurance between hulls',()=>{
+ const run=game();
+ run(`const hull=n=>U.ships.find(s=>s.registry===n),weapon=n=>U.guns.find(g=>g.registry===n);
+ const starter=hull('Starflier'),heavy=hull('Eagle'),refit=hull('Waylark Surveyor'),justice=weapon('Justice Mk I');
+ const proto=weapon('PROMETHEUS'),turret=weapon('Justice Mk I Turret');
+ const takeShot=(shipName,gunName)=>{
+  p.ship=U.ships.indexOf(hull(shipName));const id=U.guns.indexOf(weapon(gunName));
+  p.mounts=[id];p.turretMounts=[];p.weaponStandby={};p.gun=id;flight.energy=100;flight.gunTimers=[];
+  firePrimary();return 100-flight.energy;
+ };
+ const early=takeShot('Starflier','Justice Mk I'),later=takeShot('Eagle','Justice Mk I'),wreck=takeShot('Eagle','PROMETHEUS');
+ const npc=makeEnemy([0,0,0]);Object.assign(npc,{model:heavy.model,gunIndex:U.guns.indexOf(proto),gunSlots:1,turretSlots:0,yaw:0,pitch:0});
+ fireNpcGuns(npc,[0,0,1],null);const npcCost=100-npc.weaponBank.energy;
+ npc.weaponBank.energy=15;npc.weaponBank.recharge=99;advanceNpcWeapons(npc,1);
+ const restored=npc.weaponBank.energy;
+ const metrics=Codex.metrics('gun',justice,heavy),rated=U.guns.filter(g=>g.powerUsage!=null);`);
+ assert.equal(run('rated.length'),144+15+2+78);
+ assert.ok(run('Math.abs(early-.509)<1e-9&&Math.abs(later-5.09*100/10400)<1e-9&&Math.abs(wreck-146.699997*100/10400)<1e-9'));
+ assert.ok(run('Math.abs(npcCost-wreck)<1e-9&&restored===25'));
+ assert.ok(run('reactorRechargePercent(starter)===9.5&&reactorRechargePercent(heavy)===10&&reactorRechargePercent(refit)===9.5'));
+ assert.ok(run('turret.powerUsage>0&&gunPowerPercent(turret,heavy)<gunPowerPercent(turret,starter)&&weapon("Nomad Energy Cannon").powerUsage===0'));
+ assert.ok(run('metrics.some(m=>m.label==="Reactor draw"&&m.value==="0.05% / shot")'));
+});
+
 test('forward guns use their ammunition flight time and wreck prototypes keep their individual yields and saved slots',()=>{
  const run=game();
  for(const [registry,interval,speed,life] of [

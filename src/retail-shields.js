@@ -168,38 +168,38 @@ const ShieldMarkets=(()=>{
   "Valkyrie":"graviton-6-heavy",
   "Wolfhound":"graviton-4-heavy",
  };
- const reactorUnits={
-  "Anubis":4000,
-  "Banshee":4700,
-  "Barracuda":3400,
-  "Bloodhound":1500,
-  "Cavalier":2100,
-  "Centurion":8900,
-  "Clydesdale":1800,
-  "Crusader":2500,
-  "Dagger":1800,
-  "Defender":1500,
-  "Dragon":3400,
-  "Drake":2900,
-  "Dromedary":2900,
-  "Drone":2700,
-  "Eagle":10400,
-  "Falcon":6400,
-  "Hammerhead":7400,
-  "Hawk":3400,
-  "Humpback":4700,
-  "Legionnaire":2500,
-  "Mule":1800,
-  "Patriot":1300,
-  "Piranha":1800,
-  "Rhino":1300,
-  "Sabre":10400,
-  "Starflier":1000,
-  "Startracker":1800,
-  "Stiletto":4700,
-  "Titan":11900,
-  "Valkyrie":5400,
-  "Wolfhound":3400,
+ const plants={
+  "Anubis":{capacity:4000,recharge:395},
+  "Banshee":{capacity:4700,recharge:465},
+  "Barracuda":{capacity:3400,recharge:345},
+  "Bloodhound":{capacity:1500,recharge:157},
+  "Cavalier":{capacity:2100,recharge:213},
+  "Centurion":{capacity:8900,recharge:890},
+  "Clydesdale":{capacity:1800,recharge:183},
+  "Crusader":{capacity:2500,recharge:248},
+  "Dagger":{capacity:1800,recharge:183},
+  "Defender":{capacity:1500,recharge:157},
+  "Dragon":{capacity:3400,recharge:345},
+  "Drake":{capacity:2900,recharge:290},
+  "Dromedary":{capacity:2900,recharge:290},
+  "Drone":{capacity:2700,recharge:265},
+  "Eagle":{capacity:10400,recharge:1040},
+  "Falcon":{capacity:6400,recharge:645},
+  "Hammerhead":{capacity:7400,recharge:750},
+  "Hawk":{capacity:3400,recharge:345},
+  "Humpback":{capacity:4700,recharge:465},
+  "Legionnaire":{capacity:2500,recharge:248},
+  "Mule":{capacity:1800,recharge:183},
+  "Patriot":{capacity:1300,recharge:126},
+  "Piranha":{capacity:1800,recharge:183},
+  "Rhino":{capacity:1300,recharge:126},
+  "Sabre":{capacity:10400,recharge:1040},
+  "Starflier":{capacity:1000,recharge:95},
+  "Startracker":{capacity:1800,recharge:183},
+  "Stiletto":{capacity:4700,recharge:465},
+  "Titan":{capacity:11900,recharge:1190},
+  "Valkyrie":{capacity:5400,recharge:545},
+  "Wolfhound":{capacity:3400,recharge:345},
  };
  const cases=['light','heavy','freight'];
  const caseNames={light:'light fighter',heavy:'heavy fighter',freight:'freighter'};
@@ -226,5 +226,8 @@ const ShieldMarkets=(()=>{
   if(/freighter|transport|tug/i.test(hull.role))return 'freight';
   return /heavy/i.test(hull.role)?'heavy':'light';
  }
- return {models,stock,casing,caseNames,reactor:hull=>reactorUnits[hull.registry]||1000,kit:hull=>models.get(hullKits[hull.registry])};
+ function powerPlant(hull){
+  return plants[hull?.registry]||plants[Universe.ships[hull?.model]?.registry]||plants.Starflier;
+ }
+ return {models,stock,casing,caseNames,powerPlant,reactor:hull=>powerPlant(hull).capacity,kit:hull=>models.get(hullKits[hull.registry])};
 })();
