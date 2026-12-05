@@ -94,7 +94,7 @@ function spawnRescueWave(stage, craft) {
     const radius=(inbound?870:420)+(i%3)*80;
     const offset=m.intercept?interceptSpawn(stage,craft,i):[Math.cos(angle)*radius,75+(i%3)*45,Math.sin(angle)*radius];
     const authored=stage.prison&&stage.count===8,pos=V.add(craft.pos,offset);
-    const enemy=authored?fitFoundryRogue(pos,i,true):makeEnemy(pos,true,i,stage);
+    const enemy=authored?fitFoundryRogue(pos,i,'prison'):makeEnemy(pos,true,i,stage);
     const difficulty=prefs.difficulty==='Ace'?1.35:prefs.difficulty==='Cadet'?.68:1;
     const hull=U.ships[i%3===1?28:27];
     if(!authored)enemy.model=hull.model;

@@ -2317,16 +2317,93 @@ test('Ward warns once on the tenth player hit to the depot and keeps her place o
  p.mission={source:'story',index:0,step:12,n:0,system:p.system,foundryRevision:5};buildStage(false);
  let s=p.mission.assault,r=s.rally;s.approach='base';s.engaged=true;buildStage(false);
  let core=world.find(e=>e.depot);r.calls=[];r.voiceUntil=r.age+20;
- for(let i=0;i<12;i++)hurt(core,100,100,'laser',false);
- for(let i=0;i<9;i++)hurt(core,100);
+ const bolt=(who)=>applyProjectileImpact({who,damage:100,ttl:1},{entity:core,point:core.pos});
+ for(let i=0;i<12;i++)bolt('ally');
+ for(let i=0;i<8;i++)bolt('player');
+ hurt(core,100);
  const nine=r.platingHits===9&&!r.calls.length;
  save();const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');
  s=p.mission.assault;r=s.rally;core=world.find(e=>e.depot);
- for(let i=0;i<20;i++)hurt(core,100);
+ for(let i=0;i<20;i++)bolt('player');
  const once=r.calls.filter(k=>k==='plating').length===1&&r.platingHits===10;
  r.age=r.voiceUntil;transmitDepotCall(s);const warned=radio.line===depotCalls.plating[1];
  s.inbound=true;r.platingHits=9;hurt(core,100);`);
  assert.ok(run('nine&&once&&warned&&r.platingHits===9&&core.health===core.maxHealth'));
+});
+
+test('three Foundry scouts arrive on independent bearings and break after the same scout lands three hits',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');spawnLocal();enterFlight();p.mission={source:'story',index:0,step:12,n:0,system:p.system,foundryRevision:5};buildStage(false);
+ let s=p.mission.assault,r=s.rally;const absent=!world.some(e=>e.scout);
+ flight.pos=obj().pos.slice();const eye=flight.pos.slice();r.heard=3;r.age=34;updateDepotAssault(.001);
+ const scouts=world.filter(e=>e.scout&&!e.dead),ranges=r.wings.scoutOrigins.map(pt=>Math.round(dist(pt,eye)));
+ const loadout=npcWeaponMounts(scouts[0]).map(m=>U.guns[m.index].registry);
+ const round=(attacker,target)=>applyProjectileImpact({who:'enemy',source:attacker.id,damage:.01,vel:[0,0,1],ttl:1},
+   {player:target===flight,entity:target,point:target.pos});
+ round(scouts[0],flight);round(scouts[1],flight);round(scouts[0],depotRallyShip(0));round(scouts[0],flight);
+ const stays=s.approach==='signal'&&!r.wings.scoutBreak;
+ save();const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');
+ s=p.mission.assault;r=s.rally;const lead=world.find(e=>e.depotSlot===2);
+ round(lead,flight);updateDepotAssault(.01);`);
+ assert.ok(run("absent&&scouts.length===3&&ranges.join()==='3000,3100,3200'&&loadout.join()==='Azrael,Azrael,Drail,Badariel Turret'&&stays&&s.approach==='trail'&&r.wings.scoutBreak"));
+});
+
+test('Foundry launches two three-ship wings, two reserves and a single replacement after seven seconds',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');spawnLocal();enterFlight();p.mission={source:'story',index:0,step:12,n:0,system:p.system,foundryRevision:5};buildStage(false);
+ let s=p.mission.assault,r=s.rally,w=r.wings;const center=patrolAnchor(step());
+ s.approach='base';s.engaged=true;r.baseAt=0;buildStage(false);updateDepotAssault(.01);
+ const foe=i=>world.find(e=>e.depotSlot===i&&!e.dead);
+ const kill=i=>hurt(foe(i),1e6,1e6,'laser',false);
+ const first=w.lastSlot===7&&[5,6,7].every(i=>foe(i))&&npcWeaponMounts(foe(5)).map(m=>U.guns[m.index].registry).join()==='Azrael,Azrael,Azrael,Zaphiel Turret';
+ kill(5);kill(2);const one=w.lastSlot===7;kill(6);const second=w.lastSlot===10&&foe(10);
+ kill(0);kill(3);const held=w.lastSlot===10;kill(8);const pair=w.lastSlot===12&&foe(11)&&foe(12);
+ for(const i of [7,9,10,11,12])kill(i);
+ updateDepotAssault(6.9);const early=w.lastSlot===12;
+ save();let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');
+ s=p.mission.assault;r=s.rally;w=r.wings;updateDepotAssault(.11);
+ const replacement=w.lastSlot===13&&world.filter(e=>e.depotSlot>=5&&!e.dead).length===1;
+ kill(13);r.impactAt=r.age-3;updateDepotAssault(7.2);`);
+ assert.ok(run('first&&one&&second&&held&&pair&&early&&replacement&&w.lastSlot===13'));
+});
+
+test('the intact depot recalls distant fighters and keeps pirates off the torpedo run until impact',()=>{
+ const run=game();
+ const state=run(`(()=>{
+  p=newPilot('classic');spawnLocal();enterFlight();
+  p.mission={source:'story',index:0,step:12,n:0,system:p.system,foundryRevision:5};buildStage(false);
+  const s=p.mission.assault,r=s.rally,center=patrolAnchor(step());s.approach='base';s.engaged=true;r.wings.lastSlot=12;buildStage(false);
+  const foe=i=>world.find(q=>q.depotSlot===i&&!q.dead);
+  const ward=patrolActor('ward');hurt(ward,1e5,1e5,'laser',false);
+  const alive=!ward.dead&&ward.health>0&&ward.health<=ward.maxHealth*.1;
+  const recalled=[2,5,8,11].every(i=>{
+    const ship=foe(i);ship.pos=V.add(center,[0,0,1400]);
+    return holdDepotPerimeter(ship,.05)&&ship.returnToDepot&&dist(center,ship.pos)<1400;
+  });
+  for(const e of world)if(e.depotFlight!=null||e.patrolRole==='ward')e.pos=V.add(center,[0,0,50]);
+  const assignments=Array.from({length:11},(_,i)=>depotWingTarget(foe(i+2)));
+  r.impactAt=r.age;
+  const after=Array.from({length:11},(_,i)=>depotWingTarget(foe(i+2))).some(q=>q?.bomber!=null);
+  s.destroyed=true;
+  return {alive,recalled,protected:assignments.every(q=>q?.bomber==null),after,free:!holdDepotPerimeter(foe(5),.05)};
+ })()`);
+ assert.ok(Object.values(state).every(Boolean),JSON.stringify(state));
+});
+
+test('depot survivors have separate post-blast hit counts and old saves retain their original relief fighters',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');spawnLocal();enterFlight();p.mission={source:'story',index:0,step:12,n:0,system:p.system,foundryRevision:5};buildStage(false);
+ let s=p.mission.assault,r=s.rally,w=r.wings;s.approach='base';s.engaged=true;s.destroyed=true;s.inbound=true;
+ w.lastSlot=10;r.impactAt=7;r.blastAt=20;r.age=27.98;buildStage(false);
+ const foe=i=>world.find(e=>e.depotSlot===i&&!e.dead);
+ const tap=i=>applyProjectileImpact({who:'ally',damage:.01,ttl:1,vel:[0,0,1]},{entity:foe(i),point:foe(i).pos});
+ tap(6);const before=!!foe(5)&&!w.finishingHits;updateDepotAssault(.03);const lead=!foe(5)&&w.released;
+ for(const [i,n] of [[6,3],[7,4],[8,3],[9,7]])for(let j=0;j<n-1;j++)tap(i);
+ const survivors=[6,7,8,9].every(i=>foe(i));save();let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');
+ for(const i of [6,7,8,9])tap(i);tap(10);tap(10);const right=[6,7,8,9].every(i=>!foe(i))&&!!foe(10);
+ s=p.mission.assault;r=s.rally;delete r.wings;s.inbound=true;s.destroyed=false;s.down=[0,2];r.ships={};buildStage(false);
+ const oldSlots=world.filter(e=>e.depotSlot!=null&&!e.dead).map(e=>e.depotSlot).sort().join();`);
+ assert.ok(run("before&&lead&&survivors&&right&&oldSlots==='1,3,4,5'"));
 });
 
 test('a delayed Foundry strike can launch under fire and resumes its depot fuse after a save',()=>{
@@ -2830,16 +2907,18 @@ for(const encounter of ['rescue','assault'])test('a Foundry wingmate crossing fi
  const encounter=${JSON.stringify(encounter)},index=allStory()[0].steps.findIndex(s=>s.kind===encounter);
  p.mission={source:'story',index:0,step:index,n:0,system:p.system,foundryRevision:5};buildStage(false);
  const rescue=encounter==='rescue',wingmate=rescue?patrolActor('lindenTwo'):depotRallyShip(0);
+ if(!rescue){p.mission.assault.rally.heard=3;p.mission.assault.rally.age=34;flight.pos=obj().pos.slice();updateDepotAssault(.01)}
  const foe=world.find(e=>rescue?e.rescueAttacker:e.scout);
  if(rescue)updateRescueCraft(world.find(e=>e.rescue),200,.1);
  flight.pos=[0,0,0];flight.direction=V.basis();foe.pos=[0,0,250];foe.vel=[0,0,0];
  focusId=foe.id;bolts=[];firePrimary();const shot=bolts.find(b=>b.who==='player');
  const misses=aimingAtFoundryEnemy(flight.pos,[1,0,0],gun()),priorShield=wingmate.shield;
+ const traversing=aimingAtFoundryEnemy(flight.pos,[1,0,0],gun(),foe,[0,0,1]);
  focusId=wingmate.id;applyProjectileImpact(shot,{entity:wingmate,point:wingmate.pos});
  const crossed=wingmate.shield<priorShield&&!isHostile(wingmate)&&!wingmate.aggressed;
  simTime+=1;bolts=[];firePrimary();const direct=bolts.find(b=>b.who==='player');
  applyProjectileImpact(direct,{entity:wingmate,point:wingmate.pos});`);
- assert.ok(run('shot.patrolCrossfire&&!misses&&crossed&&!direct.patrolCrossfire&&wingmate.aggressed&&isHostile(wingmate)'));
+ assert.ok(run('shot.patrolCrossfire&&!misses&&traversing&&crossed&&!direct.patrolCrossfire&&wingmate.aggressed&&isHostile(wingmate)'));
 });
 
 test('a Cinder save from the five-ship fight keeps its wing and both health readings when upgraded',()=>{
@@ -3459,6 +3538,28 @@ test('the receiving medic keeps a hand on the turning pressure wheel and the dia
  for(let i=1;i<7;i++)assert.ok(sample.angles[i]>=sample.angles[i-1]);
 });
 
+test('the valve turn keeps the working elbow below the shoulder and the upper sleeve stable',()=>{
+ const run=game();
+ const result=run(`(()=>{
+   const parts={};renderer.mesh=(key,make,pos,size,basis)=>{parts[key]={pos,basis}};
+   const angle=(a,b)=>Math.acos(clamp(V.dot(a,b),-1,1));
+   let previous=null,twist=0,drop=1,gazeChange=0;
+   for(let i=0;i<=150;i++){
+     const time=10.5+i/25;cinema={deckAge:time};renderCustodyDeck();
+     const upper=parts['custody-sleeve-medic1'],fore=parts['custody-forearm-medic1'],head=parts['custody-head-medic'];
+     if(time>=12.35&&time<=14.65)drop=Math.min(drop,upper.pos[1]-fore.pos[1]);
+     if(previous){
+       const bind=swingDeckBone(previous.upper,upper.basis[1]);
+       twist=Math.max(twist,angle(upper.basis[0],bind[0]));
+       gazeChange=Math.max(gazeChange,angle(previous.face,head.basis[2]));
+     }
+     previous={upper:upper.basis,face:head.basis[2]};
+   }
+   return {drop,twist,gazeChange};
+ })()`);
+ assert.ok(result.drop>.13&&result.twist<.06&&result.gazeChange<.12,JSON.stringify(result));
+});
+
 test('the photographed nape fades through several texels and meets across the scalp seam',()=>{
  const run=game();
  const samples=run(`(()=>{
@@ -3469,12 +3570,14 @@ test('the photographed nape fades through several texels and meets across the sc
    const source={width:w,height:h},result=Art.crewHeadMaterial(source);
    const at=(x,y)=>pixels[4*(y*w+x)],rear=Array.from({length:h/2},(_,y)=>at(0,y));
    return {partial:rear.filter(v=>v>12&&v<152).length,top:rear[0],base:rear.at(-1),
+    bare:rear[Math.round((1.681-1.438)/.346*(h/2))],zipper:at(w/4,h/2-1),
     jump:Math.max(...rear.slice(1).map((v,i)=>Math.abs(v-rear[i]))),
     seam:Math.max(...rear.map((v,y)=>Math.abs(v-at(w/2-1,y)))),face:at(w/4,Math.floor(h*.28)),
     cached:result===Art.crewHeadMaterial(source)};
  })()`);
  assert.ok(samples.partial>=12&&samples.jump<28&&samples.seam<25,JSON.stringify(samples));
- assert.ok(samples.cached&&samples.top===12&&samples.base===152&&samples.face===12);
+ assert.ok(samples.cached&&samples.top===12&&samples.face===12&&samples.bare>=150);
+ assert.equal(samples.base,128);assert.equal(samples.zipper,152);
 });
 
 test('the medic’s loose hair stays rooted behind each ear as the head turns and the ends sway',()=>{

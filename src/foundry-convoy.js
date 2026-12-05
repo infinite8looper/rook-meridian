@@ -100,15 +100,16 @@ function foundryState(stage,first,relay,escapeRing){
   return state;
 }
 
-function fitFoundryRogue(pos,slot,prisonWing=false){
+function fitFoundryRogue(pos,slot,role='convoy'){
+  const prisonWing=role==='prison',scout=role==='scout',defender=role==='depot';
   const model=Models.names.indexOf('Bloodhound'),enemy=makeEnemy(pos,true,slot,{model,enemyName:prisonWing?'Rogue raider':'Liberty Rogue'});
   const gun=U.guns.findIndex(g=>g.registry==='Azrael'),nose=U.guns.findIndex(g=>g.registry==='Drail');
   const difficulty=prefs.difficulty==='Cadet'?.68:prefs.difficulty==='Ace'?1.35:1;
-  const leader=prisonWing&&slot%4===0,health=285*difficulty*(prisonWing?.53365:1);
-  Object.assign(enemy,{faction:'Liberty Rogues',gunIndex:gun,gunSlots:3,gunLoadout:[gun,gun,prisonWing&&!leader?gun:nose],turretSlots:0,
+  const leader=prisonWing&&slot%4===0,health=285*difficulty*(role==='convoy'?1:.53365);
+  Object.assign(enemy,{faction:'Liberty Rogues',gunIndex:gun,gunSlots:3,gunLoadout:[gun,gun,defender||prisonWing&&!leader?gun:nose],turretSlots:0,
     shieldType:'graviton',health,maxHealth:health,shield:90*difficulty,
     cmStock:20,missileStock:0,disruptorStock:0,foundryPass:slot});
-  if(leader)enemy.turretLoadout=[U.guns.findIndex(g=>g.registry==='Zaphiel Turret')];
+  if(leader||scout||defender)enemy.turretLoadout=[U.guns.findIndex(g=>g.registry===(scout?'Badariel Turret':'Zaphiel Turret'))];
   return enemy;
 }
 

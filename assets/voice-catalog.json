@@ -5998,6 +5998,42 @@
     "scene": "depot-rendezvous"
   },
   {
+    "key": "Ward\nThree drives breaking out of the cloud. Two coming wide, one just behind them. Follow if they turn back.",
+    "line": "Three drives breaking out of the cloud. Two coming wide, one just behind them. Follow if they turn back.",
+    "speaker": "Ward",
+    "text": "Three drives breaking out of the cloud. Two coming wide, one just behind them. Follow if they turn back.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "depot-rendezvous"
+  },
+  {
+    "key": "Ward\nNo more scout returns. I still have the recorder bearing. Follow it through the dust.",
+    "line": "No more scout returns. I still have the recorder bearing. Follow it through the dust.",
+    "speaker": "Ward",
+    "text": "No more scout returns. I still have the recorder bearing. Follow it through the dust.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "depot-rendezvous"
+  },
+  {
     "key": "Slate Lead\nThey’ve turned. I can see the wash from here. Follow it in. I’ll take the outside ship.",
     "line": "They’ve turned. I can see the wash from here. Follow it in. I’ll take the outside ship.",
     "speaker": "Slate Lead",

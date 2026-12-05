@@ -8,7 +8,7 @@ const cinderWingOffsets=[[0,0,0],[35.85,.8,30.58],[-12.24,1.24,-45.49],[70.01,1.
 
 // A patrol pilot crossing a shot meant for a raider takes the hit. Keep
 // that intent with the projectile even if Rook changes contacts in flight.
-function aimingAtFoundryEnemy(origin,axis,spec,contact){
+function aimingAtFoundryEnemy(origin,axis,spec,contact,commanded=null){
  const mission=p?.mission;
  if(!(mission?.foundryRevision>=5&&(mission.rescueEngaged||mission.assault?.rally)))return false;
  contact??=target();
@@ -18,8 +18,14 @@ function aimingAtFoundryEnemy(origin,axis,spec,contact){
  if(!rescue&&!depot)return false;
  if(!axis)return true; // A missile already has a positive lock on this contact.
  const aim=aimSolution(contact,spec.projectileSpeed||600,origin,!!spec.beam)||contact.pos;
- const offset=V.sub(aim,origin),along=V.dot(offset,axis);
- return along>0&&along<=spec.range&&V.len(V.sub(offset,V.mul(axis,along)))<(contact.r||0)+along*.045;
+ // A gun slews toward the reticle. Either the bore or the commanded
+ // sightline can still be crossing a friendly hull during that turn.
+ const onSight=(point,ray)=>{
+  const offset=V.sub(point,origin),along=V.dot(offset,ray);
+  return along>0&&V.len(V.sub(offset,V.mul(ray,along)))<(contact.r||0)+along*.045;
+ };
+ if(dist(origin,contact.pos)>spec.range+(contact.r||0))return false;
+ return onSight(aim,axis)||onSight(contact.pos,axis)||commanded&&(onSight(aim,commanded)||onSight(contact.pos,commanded))||false;
 }
 
 function restoreCinderHull(m){

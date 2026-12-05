@@ -2,6 +2,12 @@
 
 For the original player requests, concrete implementation approaches and visual or playable acceptance checks, read [Jeremy’s player brief](PLAYER-BRIEF.md).
 
+## Human motion and scene detail
+
+- [ ] Obtain Jeremy’s final sign-off on the receiving walk and valve check. Review the medic and both escorts from launch of the shot to release and save fresh WebGL and Canvas footage.
+- [ ] Audit every setting against its illustrated reference. Check foreground objects, middle-distance activities, background architecture, model profiles, surface relief, material wear, object contact and lighting. Record remaining differences for each location.
+- [ ] Evaluate a properly rigged and redistributable human base against the existing cast, including head and hair deformation, finger curl, shoulder roll and foot planting. Compare motion in the browser before adopting it.
+
 ## Regional combat
 
 - [x] Reconcile all normal forward-gun and sold-turret munition yields with the original data. Time the starter laser and pulse specialist against the same ship. Check a frontier fighter with its proper hull and generator.

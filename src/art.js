@@ -36,6 +36,10 @@ const Art={
   for(let x=0;x<w;x++){
    const role=Math.floor(x/halfW),angle=((x%halfW+.5)/halfW-.5)*Math.PI*2;
    const back=clamp((-Math.cos(angle)-.10)/.90,0,1);
+   const front=Math.max(0,Math.cos(angle)),collarLip=1.404-.026*front**3;
+   // The folded collar cuts away over the zipper and rises at the nape.
+   // Its reflected shadow softens as the neck clears the inner facing.
+   const enclosed=smoothStep(clamp((Math.abs(angle)-.13)/.35,0,1));
    const centre=1.402+.064*smoothStep(back)+.008*Math.sin(angle)**2+back*(.002*Math.sin(9*angle)+.0014*Math.sin(17*angle-.3));
    const halfWidth=.007+.014*back,first=Math.max(0,Math.floor((1.681-centre-halfWidth-.003)/.346*halfH));
    for(let y=first;y<halfH;y++){
@@ -46,7 +50,9 @@ const Art={
     const fade=smoothStep(clamp(.5+(centre-level+back*strand)/(2*halfWidth),0,1));
     if(!fade)continue;
     const [u,v]=deckNeckSkinUV(role+2,angle,level),at=(y*w+x)*4,skin=4*(Math.floor(v*h)*w+Math.floor(u*w));
-    for(let c=0;c<3;c++)pixels[at+c]+=(pixels[skin+c]-pixels[at+c])*fade;
+    const aboveLip=Math.max(0,level-collarLip);
+    const occlusion=.16*enclosed*Math.exp(-((aboveLip/.018)**2));
+    for(let c=0;c<3;c++)pixels[at+c]+=(pixels[skin+c]*(1-occlusion)-pixels[at+c])*fade;
    }
   }
   ctx.putImageData(image,0,0);this.headAtlas={source:img,canvas};return canvas;
@@ -155,5 +161,9 @@ function drawFlightInstruments(w,h,g=pen){
 
 function deckNeckSkinUV(panel,angle,y){
  // Skin beneath the ear in the profile photograph, clear of the collar.
- return atlasQuarter(panel,.440+.064*Math.cos(angle),.885-.069*clamp((y-1.35)/.15,0,1));
+ const height=clamp((y-1.35)/.15,0,1);
+ // Follow the photographed throat into the slight hollow below the ear.
+ // The diagonal sample keeps skin grain visible across the back of the neck.
+ return atlasQuarter(panel,.436+.079*Math.cos(angle)+.019*Math.sin(angle)+.013*height,
+   .909-.086*height+.015*Math.sin(angle));
 }

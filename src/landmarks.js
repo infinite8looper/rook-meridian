@@ -2782,6 +2782,34 @@
     course(1.419,.25,titanium);course(1.425,.21,'#555e61');
     course(1.43,.12,charcoal);course(1.44,.11,titanium);
     cap(m,previous,ice,.24,[0,0,0]);
+    // Twelve removable access covers follow the conical service end. Their
+    // raised lips, latch pins and hinges stand clear of the pressure vessel.
+    for(let i=0;i<12;i++){
+      const a=i*TAU/12,sector=TAU/12;
+      const radius=z=>.43+.31*(z+1.46)/.49;
+      const cover=(z,u,lift)=>point(a+u,radius(z)+lift,z);
+      let previous=null;
+      for(const [z,lip,margin] of [[-1.449,.002,.047],[-1.442,.011,.038],[-1.428,.011,.025],
+        [-1.037,.011,.025],[-1.022,.011,.038],[-1.014,.002,.047]]){
+        const row=Array.from({length:7},(_,j)=>cover(z,margin+(sector-2*margin)*j/6,lip));
+        if(previous)for(let k=0;k<6;k++){
+          const start=m.p.length;
+          quad(m,previous[k],previous[k+1],row[k+1],row[k],i%3?'#545a55':'#6a716a',0,[0,0,z]);
+          if(z===-1.037)mapSurfaceTriangles(m,start,m.p.length,(x,y,pz)=>{
+            const angle=Math.atan2(y,x)-a,u=Math.atan2(Math.sin(angle),Math.cos(angle))/sector;
+            return atlasQuarter(i%3===0?1:3,.20+.56*u,.39+.54*(pz+1.428)/.391);
+          });
+        }
+        previous=row;
+      }
+      for(const u of [.074,sector-.074]){
+        const z=-1.390;
+        tube(m,cover(z,u,.009),cover(z,u,.016),.010,.010,titanium,6);
+      }
+      const z=-1.077,u=sector/2,hinge=cover(z,u,.018);
+      const axis=[-Math.sin(a+u),Math.cos(a+u),0];
+      tube(m,add(hinge,scale(axis,-.028)),add(hinge,scale(axis,.028)),.012,.012,'#93866c',10);
+    }
     // The couplings lead from the service port into an armored pipe chase on the pod belly.
     for(const side of [-1,1]){
       for(let i=0;i<2;i++){
@@ -2904,6 +2932,55 @@
       for(let x of [-1.02,1.02])box(m,[11+x,1.13,z],[.14,2.31,2.38],titanium);
       box(m,[11,1.5,z-1.18],[.79,.19,.09],amber,.22);
     }
+    // The receiving aisle ends beside a pressure door with two armored leaves.
+    // The wheel route stays open between this work area and the opposite lockers.
+    const doorZ=13.5;
+    box(m,[-15.46,1.74,doorZ],[.39,3.48,3.7],charcoal);
+    for(const side of [-1,1]){
+      const z=doorZ+side*.83;
+      box(m,[-15.19,1.56,z],[.23,3.04,1.59],'#69716d');
+      box(m,[-14.99,2.28,z],[.18,.54,.87],dark);
+      box(m,[-14.89,2.28,z],[.025,.36,.66],'#627c82',.12);
+      box(m,[-15.04,.64,z],[.16,.88,1.19],'#4c5858');
+      tube(m,[-15.02,1.68,doorZ+side*.20],[-14.88,1.68,doorZ+side*.20],.043,.04,titanium,10);
+      tube(m,[-14.88,1.68,doorZ+side*.20],[-14.88,1.40,doorZ+side*.20],.035,.035,titanium,10);
+      const jamb=doorZ+side*1.78;
+      box(m,[-15.10,1.65,jamb],[.68,3.32,.28],steel);
+      tube(m,[-14.92,3.18,jamb],[-14.92,3.52,jamb-side*.29],.155,.155,steel,8);
+      tube(m,[-14.79,1.82,jamb+side*.37],[-14.79,2.19,jamb+side*.37],.112,.112,amber,14,.75);
+      for(const y of [1.8,1.99,2.2])tube(m,[-14.79,y,jamb+side*.37],[-14.79,y+.031,jamb+side*.37],.13,.13,rail,12);
+    }
+    box(m,[-15.05,3.51,doorZ],[.72,.28,3.24],rail);
+    box(m,[-14.78,3.32,doorZ],[.27,.09,1.63],amber,.72);
+    // Portable oxygen bottle rack in the foreground of the receiving door.
+    const rackX=-5.25,rackZ=13.35;
+    box(m,[rackX,.15,rackZ],[1.15,.28,2.06],charcoal);
+    for(const dx of [-.50,.50])for(const dz of [-.93,.93]){
+      tube(m,[rackX+dx,.23,rackZ+dz],[rackX+dx,1.36,rackZ+dz],.038,.038,rail,10);
+    }
+    for(const dx of [-.50,.50])tube(m,[rackX+dx,1.35,rackZ-.93],[rackX+dx,1.35,rackZ+.93],.04,.04,rail,10);
+    for(let i=0;i<3;i++){
+      const z=rackZ-.62+i*.62,col=i===1?'#8b7350':'#748e85';
+      const sections=[[.27,.175],[.31,.226],[.39,.247],[1.42,.247],[1.51,.224],[1.57,.155],[1.59,.065]];
+      for(let j=1;j<sections.length;j++){
+        const [lo,r0]=sections[j-1],[hi,r1]=sections[j];
+        tube(m,[rackX,lo,z],[rackX,hi,z],r0,r1,col,16);
+      }
+      tube(m,[rackX,1.59,z],[rackX,1.72,z],.061,.043,'#a88956',12);
+      tube(m,[rackX,1.70,z],[rackX+.17,1.70,z],.036,.041,'#a88956',10);
+      for(const y of [.60,1.18])tube(m,[rackX,y,z],[rackX,y+.048,z],.25,.25,titanium,16);
+    }
+    // Closed equipment drawers on the wall beside the bottle stand.
+    for(let i=0;i<3;i++){
+      const z=6.5+i*1.48,x=-13.8;
+      box(m,[x,.66,z],[1.22,1.29,1.42],'#536267');
+      box(m,[x,1.34,z],[1.32,.11,1.46],titanium);
+      for(let j=0;j<3;j++){
+        const y=.30+j*.36;
+        box(m,[x+.62,y,z],[.07,.30,1.27],j===0?'#687377':'#768082');
+        tube(m,[x+.71,y+.035,z-.17],[x+.71,y+.035,z+.17],.024,.024,charcoal,8);
+      }
+    }
     // The armored opening and its shutter pocket are visible from the flight lane.
     for(const side of [-1,1]){
       box(m,[side*17.6,4.4,-13.9],[2.5,11.0,3.25],steel);
@@ -3000,6 +3077,16 @@
       tube(m,[x,.5,-1.36],[x,1.12,-1.36],.045,.045,titanium);
     }
     tube(m,[-.89,1.12,-1.36],[.89,1.12,-1.36],.05,.05,titanium);
+    // Knurled hand grips and brake cable run down the post to the rear axle.
+    for(const side of [-1,1]){
+      const x=side*.23;
+      tube(m,[x-.107,1.12,-1.36],[x+.107,1.12,-1.36],.052,.052,'#4c504b',16);
+      for(const dx of [-.09,-.06,-.03,0,.03,.06,.09])
+        tube(m,[x+dx,1.12,-1.36],[x+dx+.009,1.12,-1.36],.054,.054,charcoal,16);
+    }
+    box(m,[.69,1.11,-1.36],[.085,.12,.12],dark);
+    const cable=[[.69,1.08,-1.42],[.78,1.02,-1.43],[.86,.89,-1.40],[.86,.47,-1.39],[.87,.29,-1.11]];
+    for(let j=1;j<cable.length;j++)tube(m,cable[j-1],cable[j],.011,.011,'#433e35',8);
     return m;
   }
   function custodyWheel(){

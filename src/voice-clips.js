@@ -342,6 +342,8 @@ Object.assign(VoiceBank.clips,{
   "Slate Lead\nI have her mark. We\u2019re leaving the east cut. If you see two lights crossing from starboard, they\u2019re ours.": "assets/voices/3f6d0c9b6b3d1ec03374.mp3",
   "Kiln Lead\nWe\u2019re on the far side of Foundry. Two ships, torpedoes aboard. Give me a clear bearing when you can see the target.": "assets/voices/b3e5f21fa98e563caa0e.mp3",
   "Ward\nTwo drives coming out of the cloud toward us. Rook, stay with them if they turn back.": "assets/voices/df7de1cd5565b60af40c.mp3",
+  "Ward\nThree drives breaking out of the cloud. Two coming wide, one just behind them. Follow if they turn back.": "assets/voices/830b8e68924ac7d2674f.mp3",
+  "Ward\nNo more scout returns. I still have the recorder bearing. Follow it through the dust.": "assets/voices/a30c6e2264635ae08ba6.mp3",
   "Slate Lead\nThey\u2019ve turned. I can see the wash from here. Follow it in. I\u2019ll take the outside ship.": "assets/voices/9474546efe4e1e715c69.mp3",
   "Ward\nBoth contacts are gone. Keep the bearing from Kestrel\u2019s recorder. Whatever they were guarding is still in there.": "assets/voices/f12fa6182f001742d02b.mp3",
   "Ward\nThat\u2019s a freight depot. Two gun batteries. Kiln, I\u2019m sending the firing coordinates. Rook, take the guns.": "assets/voices/16c83662273975ef5f85.mp3",

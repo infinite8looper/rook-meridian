@@ -680,6 +680,10 @@ function documentationPreview(scene,pointShip){
    if(!s.rally.surveyed)throw Error('The depot capture needs the current strike');
    Object.assign(s,{approach:'base',engaged:true,inbound:true,runTime:14,down:[0,1,2,3,4,5]});
    Object.assign(s.rally,{age:63,baseAt:27,sighted:true,heard:3,contact:true,relief:true,runJoined:true});
+   if(s.rally.wings){
+    s.rally.wings.lastSlot=12;s.rally.wings.nextLaunch=s.rally.age+7;
+    s.down=Array.from({length:13},(_,i)=>i);
+   }
    buildStage(false);
   }
   if(scene.tender){
