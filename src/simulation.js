@@ -210,6 +210,10 @@ function spawnLocal(restore=false,arrival=null){
 function currentDef(){if(!p?.mission)return null;return p.mission.source==='story'?allStory()[p.mission.index]:p.mission.def}
 function step(){
  const stage=currentDef()?.steps[p.mission.step];
+ if(stage?.prison&&p.mission.foundryRevision>=5){
+  return {...stage,health:cinderBurningHull,maxHealth:cinderMaxHull,
+    ...(p.mission.cinderOldWing?{}:{count:8,waveEnds:[4,8]})};
+ }
  if(stage?.convoy&&stage.kind==='kill'&&!(p.mission.foundryRevision>=4))return {...stage,count:2};
  if(stage?.lairRoom==='offer'&&p.mission.lairOrigin&&stage.system!==p.mission.lairOrigin)return {...stage,system:p.mission.lairOrigin};
  if((stage?.rescueRoom==='brief'||stage?.expedition==='rescueDeparture')&&p.mission.ferryOrigin&&stage.system!==p.mission.ferryOrigin)return {...stage,system:p.mission.ferryOrigin};
@@ -430,7 +434,7 @@ function startMission(source,index,def){const d=source==='story'?allStory()[inde
  if(d.steps[0]?.briefing==='quill'&&(p.system!=='Cambridge'||p.port!=='Cambridge')){plotQuillInvitation();return}
  if(source==='job'){const restriction=contractRestriction(d);if(restriction){notify(restriction);return false}}
  if(source==='story'&&index===3&&p.paleRepairs){delete p.paleRepairs;world=world.filter(e=>!e.paleRepairRole)}
- p.mission={source,index,employer:d.employer||portOwner(p.port),step:0,n:0,system:d.steps[0]?.system||d.system,def:source==='job'?d:null};if(d.steps[0]?.kind==='courierLoad')courierState();if(d.steps[0]?.kind==='boardStrike')strikeState();if(d.recoverySeed)recoveryState(d.steps[0]);if(d.bountySeed)p.mission.bounty={sites:bountyLayout(d)};if(source==='story'&&index===0&&p.slot==='classic')p.mission.foundryRevision=4;if(d.steps[0]?.briefing!=='wager')learnMissionRoutes();if(!['departure','wager'].includes(d.steps[0]?.briefing))log('Accepted · '+d.title);if(p.mission.courier)routeEnd=null;else if(p.system!==d.system)routeEnd=d.system;
+ p.mission={source,index,employer:d.employer||portOwner(p.port),step:0,n:0,system:d.steps[0]?.system||d.system,def:source==='job'?d:null};if(d.steps[0]?.kind==='courierLoad')courierState();if(d.steps[0]?.kind==='boardStrike')strikeState();if(d.recoverySeed)recoveryState(d.steps[0]);if(d.bountySeed)p.mission.bounty={sites:bountyLayout(d)};if(source==='story'&&index===0&&p.slot==='classic')p.mission.foundryRevision=currentFoundryRevision;if(d.steps[0]?.briefing!=='wager')learnMissionRoutes();if(!['departure','wager'].includes(d.steps[0]?.briefing))log('Accepted · '+d.title);if(p.mission.courier)routeEnd=null;else if(p.system!==d.system)routeEnd=d.system;
  if(d.steps[0]?.briefing==='evac'){
   p.mission.evacRevision=2;p.mission.sphereRevision=1;p.mission.orbitChart=1;p.juniperSurvey=1;p.evacFerryMoored=true;p.mission.evacLine='sign';delete p.evacBookmark;delete p.evacDeferred;delete p.evacCourse;routeEnd=null;stationFerry(p.system);evacuationSector();showEvacuationRoom();save();return;
  }
@@ -506,7 +510,11 @@ function startMission(source,index,def){const d=source==='story'?allStory()[inde
  const depart=()=>{if(port){stationTransition('launch',port,()=>finishLaunch(true))}else{enterFlight();buildStage(true);save()}};
  if(source==='story')playScene(d.scenes,d,depart);else depart();
 }
-function progressStage(){const m=p.mission,st=step(),d=currentDef();if(!m||!st||m.system!==p.system)return;if(st.convoy&&m.convoy?.breakups?.[0]!=null)return;m.n++;if(m.n<(st.count||1)){const next=nearest(world.filter(e=>e.mission&&!e.dead&&(st.kind==='race'?e.kind==='ring'&&e.seq===m.n:st.kind==='contraband'?e.contraband:st.kind==='salvage'?e.kind==='salvage':e.kind==='enemy')));if(next)focusId=objectiveId=next.id;
+function progressStage(){const m=p.mission,st=step(),d=currentDef();if(!m||!st||m.system!==p.system)return;if(st.convoy&&m.convoy?.breakups?.[0]!=null)return;m.n++;
+ if(st.prison&&st.count===8&&m.intercept&&m.n===2){
+  const craft=world.find(e=>e.rescue&&!e.dead);if(craft)callCinderReserve(st,craft);
+ }
+ if(m.n<(st.count||1)){const next=nearest(world.filter(e=>e.mission&&!e.dead&&(st.kind==='race'?e.kind==='ring'&&e.seq===m.n:st.kind==='contraband'?e.contraband:st.kind==='salvage'?e.kind==='salvage':e.kind==='enemy')));if(next)focusId=objectiveId=next.id;
  else if(st.kind==='rescue'){
   const craft=world.find(e=>e.rescue&&!e.dead);
   if(m.intercept&&st.prison){
@@ -580,6 +588,10 @@ function startPilot(slot){let stored=readStore(slotKey(slot),null);p=Registry.pi
   m.foundryRevision=3;
  }
  if(stored&&slot==='classic'&&p.mission?.source==='story'&&p.mission.index===0&&p.mission.foundryRevision===3&&p.mission.step<3)p.mission.foundryRevision=4;
+ if(stored&&slot==='classic'&&p.mission?.source==='story'&&p.mission.index===0&&p.mission.foundryRevision===4&&p.mission.step<=7){
+  if(p.mission.step===7)restoreCinderHull(p.mission);
+  p.mission.foundryRevision=5;
+ }
  if(stored&&slot==='classic'&&p.mission?.source==='story'&&p.mission.index===1&&!p.mission.ashbyRevision){
   p.mission.step+=2;p.mission.ashbyRevision=1;p.ashbyClearance=true;
   if(p.mission.step===5)p.mission.prisoner=true;
@@ -912,6 +924,7 @@ function takeHit(n,kind,shieldPower=n,contact=null){
  if(p.hull===0){flight.auto=null;mode='dead';deathPage()}
 }
 function hurt(e,damage,shieldDamage,kind,playerCredit=true){
+ if(e.rescueAttacker&&e.foundryPass!==undefined&&!p.mission?.rescueEngaged)return;
  if(isWalkerRig(e)){if(playerCredit)angerWalkerRig(e);return}
  const priorHull=e.health;if(e.dead||e.docked||(e.plasmaGuard||e.colonyWatch!=null||e.ridgePatrol!=null||e.liftRaid!=null||e.gateRaid!=null||e.evacHeavy&&(p.mission?.expeditionState?.ridgeFlight||p.mission?.expeditionState?.liftRun||p.mission?.expeditionState?.gateSortie))&&e.cloak>=.99||(e.plasmaBattery||e.lairFeed&&p.mission?.lairChart)&&!isHostile(e)||e.prisonContact!=null&&e.cloak>=.99||(e.frostlineGuard||e.arrayInstallation&&e.frostlinePlatform==null||e.arrayAce)&&!isHostile(e)||e.silverPatrol!=null&&!silverContactHostile(e)||(e.yardScreen||e.heartwaterPlatform)&&!isHostile(e)||e.cobaltInterceptor&&e.krellLeaving||(e.sundialScreen||e.cedarFleet||e.digInterdictor||e.greyhavenExaminer)&&!isHostile(e)&&kind!=='shear-torpedo')return;if(playerCredit&&e.eisenmarkWatch&&(p.mission?.expeditionState?.eisenmarkApproach||p.mission?.expeditionState?.eisenmarkInspection||p.mission?.expeditionState?.forgeConvoy)){
  const approach=p.mission.expeditionState.eisenmarkApproach||p.mission.expeditionState.eisenmarkInspection||p.mission.expeditionState.forgeConvoy;

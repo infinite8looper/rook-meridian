@@ -191,3 +191,8 @@ Universe.guns.push({registry:'Transport U3 turret',name:'Foundry pursuit carriag
  npcOnly:true,missionLoot:true,yards:[],price:0,energy:0,rate:2,turnRate:Math.PI/2,
  damage:40.8*.15,shieldDamage:40.8*.075,color:'#f2c78a',range:1222.2*.9,projectileSpeed:1222.2,
  description:'The fifth transport mount fires a lighter, faster bolt from the same industrial power bus.'});
+
+Universe.guns.push({registry:'Prison liner turret',name:'Cinder watch turret',kind:'laser',tier:5,turret:true,
+ npcOnly:true,missionLoot:true,yards:[],price:0,energy:0,rate:2,turnRate:Math.PI/2,
+ damage:40.8*.15,shieldDamage:40.8*.075,color:'#ffbe81',range:1222.2*.9,projectileSpeed:1222.2,
+ description:'A fixed installation on the prison liner. Its gun crew covers the pressure decks and the stern approach.'});

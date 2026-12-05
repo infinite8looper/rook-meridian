@@ -377,6 +377,8 @@ Object.assign(VoiceBank.clips,{
   "Slate Lead\nThe east cut is empty. Just two miners with their drills out. Do you want us back?": "assets/voices/498aad5917d8635084d3.mp3",
   "Ward\nKeep going, Slate. Kestrel has the cloud, Kiln has the far side of Foundry. Linden, take the near side with Rook and me.": "assets/voices/9b5c02315cff640be317.mp3",
   "Cinder 19\nPatrol, can you hear me? Our stern doors are buckling. I have the watch and thirty prisoners breathing through the same mask line.": "assets/voices/942ea9f0b2104e0ff708.mp3",
+  "Cinder 19\nPatrol, the aft bulkhead just went. We\u2019ve shut the next one by hand. We\u2019re losing room back here.": "assets/voices/b169e8146e194a49f898.mp3",
+  "Cinder 19\nRook, the air line on the bridge is gone. I\u2019ve got thirty people on the bottles. How much longer?": "assets/voices/e986ed9d866930b6021e.mp3",
   "Cinder 19\nWe got everyone out of the stern. You see that row of dark windows? There\u2019s no air behind them.": "assets/voices/6266a572907013ab1582.mp3",
   "Cinder 19\nFoundry has a tender on the way. Their fitter wants us dead still until she clamps on.": "assets/voices/21f704252c9021de02e8.mp3",
   "Ward\nLinden, stay with the transport. Rook, take the next sweep. I\u2019ll watch your tail.": "assets/voices/3c6928bc8132e1cacca0.mp3",

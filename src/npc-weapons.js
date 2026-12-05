@@ -47,7 +47,7 @@ function fitRegionalFighter(e,hull,difficulty,slot){
  const guns=localCombatGuns(e,hull);e.gunIndex=guns[(hash(e.name)+slot)%guns.length];
 }
 function npcSalvoDamage(e,weapon,count){
- if(e.foundryPass!==undefined)return weapon.damage;
+ if(e.foundryPass!==undefined||e.prisonBatteries)return weapon.damage;
  // Different guns retain their individual yield. Multiple mounts add firepower
  // while sharing the power supply of one ship.
  const output=Math.min(.88,.60+.030*npcCombatTier(e));
@@ -89,7 +89,7 @@ function hitNpcFitting(e,mount,damage,point,playerCredit){
  return Math.max(0,damage-before);
 }
 function updateNpcEquipment(e,axis,dt,targetShip=null){
- if((!['enemy','traffic'].includes(e.kind)&&e.freightSlot===undefined)||e.structure||e.capital)return;
+ if((!['enemy','traffic'].includes(e.kind)&&e.freightSlot===undefined&&!e.prisonBatteries)||e.structure||e.capital)return;
  const basis=V.basis(e.yaw,e.pitch||0,e.roll||0),states=e.mountAim||(e.mountAim={});
  const mounts=npcWeaponMounts(e),error=.018/(1+npcCombatTier(e)*.19);
  for(const mount of mounts){
@@ -103,7 +103,7 @@ function updateNpcEquipment(e,axis,dt,targetShip=null){
    track=V.unit([track[0]+Math.sin(phase)*error,track[1]+Math.sin(phase*.79)*error,track[2]]);
   }
   const state=dampMountAim(states[mount.key]||{yaw:0,pitch:0},track,dt,mount.turret,mount.slot,Math.cos(Math.PI/5),U.guns[mount.index].turnRate);
-  states[mount.key]=mount.turret?clearTurretBarrel(state,e.model,mount.slot,e.scale||pilotHullScale):state;
+  states[mount.key]=mount.turret?clearTurretBarrel(state,e.model,mount.slot,e.scale||pilotHullScale,e.prisonBatteries?Landmarks.prisonTransport():undefined):state;
  }
 }
 function npcMountPose(e,mount,mounts,fallback){
@@ -139,9 +139,10 @@ function fireNpcGuns(e,axis,victim,turretsOnly=false,aimPoint=null,dt=0){
   const pose=npcMountPose(e,mount,mounts,axis),shotAxis=pose.axis,origin=pose.muzzle;
   if(aimPoint&&dist(origin,aimPoint)>spec.range)continue;
   if(mount.turret&&!e.capital){
-   if(!weaponArcAllows(axis,true,mount.slot,pose.socketBasis)||turretHullMask(e.model,mount.slot,e.scale||pilotHullScale,localWeaponAxis(shotAxis,basis))||turretHullMask(e.model,mount.slot,e.scale||pilotHullScale,localWeaponAxis(axis,basis)))continue;
+   const mesh=e.prisonBatteries?Landmarks.prisonTransport():shipMesh(e.model);
+   if(!weaponArcAllows(axis,true,mount.slot,pose.socketBasis)||turretHullMask(e.model,mount.slot,e.scale||pilotHullScale,localWeaponAxis(shotAxis,basis),Infinity,mesh)||turretHullMask(e.model,mount.slot,e.scale||pilotHullScale,localWeaponAxis(axis,basis),Infinity,mesh))continue;
   }
-  if(e.freightSlot!==undefined&&victim){
+  if((e.freightSlot!==undefined||e.prisonBatteries)&&victim){
    const interceptPoint=intercept(victim,spec.projectileSpeed,origin)||victim.pos;
    const travel=V.sub(interceptPoint,origin);
    if(V.dot(shotAxis,V.unit(travel))<.997)continue;

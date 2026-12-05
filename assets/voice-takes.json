@@ -25218,5 +25218,25 @@
     "text": "Second flight coming in behind us. Rook, cover the Alder until she reaches the ring.",
     "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
     "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "b169e8146e194a49f898.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2976507924,
+    "speaker": "Cinder 19",
+    "text": "Patrol, the aft bulkhead just went. We\u2019ve shut the next one by hand. We\u2019re losing room back here.",
+    "reference_sha256": "2d9e434dedd083c07b93402588df186b6ee5f5342466c9cfedbc7105f31ed82d",
+    "reference_text": "Fire on the lower deck. We\u2019ve brought the prisoners up to the bridge. Please keep those fighters off us."
+  },
+  "e986ed9d866930b6021e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3917933981,
+    "speaker": "Cinder 19",
+    "text": "Rook, the air line on the bridge is gone. I\u2019ve got thirty people on the bottles. How much longer?",
+    "reference_sha256": "2d9e434dedd083c07b93402588df186b6ee5f5342466c9cfedbc7105f31ed82d",
+    "reference_text": "Fire on the lower deck. We\u2019ve brought the prisoners up to the bridge. Please keep those fighters off us."
   }
 }

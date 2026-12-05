@@ -24,7 +24,7 @@ const foundryFreighters = [
   {name:'USV Rowan', model:32, side:-36, aft:71},
   {name:'USV Larch', model:7, side:39, aft:99}
 ];
-const foundryTransportHull=450;
+const currentFoundryRevision=5,foundryTransportHull=450;
 // Distance upstream of ring 34 where the 33–34 lane first enters the
 // 2,000 m encounter sphere around (28465, 165, -64500).
 const foundryAmbushRange=8672.51,foundryHoldingRange=2200;
@@ -100,13 +100,15 @@ function foundryState(stage,first,relay,escapeRing){
   return state;
 }
 
-function fitFoundryRogue(pos,slot){
-  const model=Models.names.indexOf('Bloodhound'),enemy=makeEnemy(pos,true,slot,{model,enemyName:'Liberty Rogue'});
+function fitFoundryRogue(pos,slot,prisonWing=false){
+  const model=Models.names.indexOf('Bloodhound'),enemy=makeEnemy(pos,true,slot,{model,enemyName:prisonWing?'Rogue raider':'Liberty Rogue'});
   const gun=U.guns.findIndex(g=>g.registry==='Azrael'),nose=U.guns.findIndex(g=>g.registry==='Drail');
   const difficulty=prefs.difficulty==='Cadet'?.68:prefs.difficulty==='Ace'?1.35:1;
-  Object.assign(enemy,{faction:'Liberty Rogues',gunIndex:gun,gunSlots:3,gunLoadout:[gun,gun,nose],turretSlots:0,
-    shieldType:'graviton',health:285*difficulty,maxHealth:285*difficulty,shield:90*difficulty,
+  const leader=prisonWing&&slot%4===0,health=285*difficulty*(prisonWing?.53365:1);
+  Object.assign(enemy,{faction:'Liberty Rogues',gunIndex:gun,gunSlots:3,gunLoadout:[gun,gun,prisonWing&&!leader?gun:nose],turretSlots:0,
+    shieldType:'graviton',health,maxHealth:health,shield:90*difficulty,
     cmStock:20,missileStock:0,disruptorStock:0,foundryPass:slot});
+  if(leader)enemy.turretLoadout=[U.guns.findIndex(g=>g.registry==='Zaphiel Turret')];
   return enemy;
 }
 
@@ -213,6 +215,9 @@ function buildFoundryConvoy(stage){
 function defendFoundryConvoy(ship,dt){
   if(ship.npcLane||p.mission.convoy.phase==='ride')return;
   const victim=nearest(world.filter(e=>e.mission&&e.kind==='enemy'&&!e.dead&&!e.fleeing),ship.pos);
+  fireTransportCarriages(ship,victim,dt);
+}
+function fireTransportCarriages(ship,victim,dt){
   if(!victim||dist(victim.pos,ship.pos)>1300)return;
   const axis=V.unit(V.sub(victim.pos,ship.pos));
   updateNpcEquipment(ship,axis,dt,victim);

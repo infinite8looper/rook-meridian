@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 5 · Cinder rescue and save compatibility
+
+One input-only flight recorded 16 prison-ship checkpoint retries before the stall limit. Another flight from the repaired landing pad cleared the older five-ship fight in roughly 100 seconds, with no corresponding stall. The revised encounter uses the liner’s original hull, mission damage, two groups of four Bloodhounds and the second group’s two-kill trigger. See the source table, Rook’s chosen protection threshold and remaining work in the campaign rebuild. The old five-ship save keeps its loss count, wing and prior hull damage. Three regression checks cover the original and revised rosters, range handoff, both saved health values and a recovery after player fire.
+
+Cinder has five working gun carriages and the scanner and notebook use their actual seats on the pressure hull. At 4% and 2% hull she makes separate prerecorded distress calls. Reloading between calls retains the eight-second spacing. Nine relevant tests passed. The two voices are installed in the existing bank and still need listening review. The reference hull, fitting, munition and mission file lines are linked in the campaign rebuild.
+
+The normal-input replay from the Foundry landing-pad save cleared the eight-ship rescue in 204.2 seconds with six kills credited to Rook, 67 hull entering and leaving, no deaths and no retries. The ledger is in `/private/tmp/rook-cinder-two-wings`. This flight preceded the five active turrets. The fully armed flight starts from its recorded step 7 save under `/private/tmp/rook-armed-cinder-flight`. Check its ledger before marking that run complete. On a fresh machine, start the campaign driver with `--chapters 1 --checkpoint-every-step` and use its saved chapter-01-step-07.json. Recreate the current cockpit image with `npm run previews -- --only cinder-transport --output /tmp/rook-cinder` and repeat with `--canvas`.
+
+The earlier compact-window flight completed Chapter 1 from the Foundry pad in 12.6 minutes with zero retries. The convoy/neck test suite passed 912/912 on the fitted-freighter build. Both renderers recorded the new six-second rescue-beacon movie. Each showed 45 frames during breakup and 46 with the sections more than 5 m apart. The suite on `881388f` is logging to `/private/tmp/rook-rowan-release-suite.log`.
+
 ## December 5 · Foundry rescue beacons and small-window departure
 
 Rowan’s sixtieth projectile hit during the initial ambush lights her 2.5-second breakup. Once the first pursuit pair arrives, ordinary hull damage still applies. Three turret carriages come loose, flashes and audio follow the failure along the ship, the bridge goes at 1.75 seconds and the bow and stern separate at 2.475 seconds. Their shapes, positions and rescue beacons persist on a return flight. A mid-breakup save resumes the current event. Replaying the checkpoint removes wrecks from the discarded attempt. Entering the restored lane independently more than 2 km ahead of Alder costs the flagship. Inside the perimeter, Rook can fly ahead and the transports follow.

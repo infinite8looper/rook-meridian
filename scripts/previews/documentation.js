@@ -405,7 +405,7 @@ function documentationPreview(scene,pointShip){
   p.mission={source:'story',index:p.chapter,step:def.steps.indexOf(stage),system:p.system,n:0};
   const revision=['foundry','ashby','willard',null,null,null,'krell','yard','arch','kessel','rescue','lair','evac'][p.chapter];
   if(revision)p.mission[revision+'Revision']=1;
-  if(p.chapter===0)p.mission.foundryRevision=4;
+  if(p.chapter===0)p.mission.foundryRevision=currentFoundryRevision;
   if(p.chapter===1)p.mission.ashbyRevision=12;
   if(p.chapter===8)p.mission.archRevision=2;
   if(p.chapter===9)p.mission.kesselRevision=2;
@@ -702,6 +702,10 @@ function documentationPreview(scene,pointShip){
    const aim=mountToWorld([-.57,-.06,.04],subject.pos,basis,subject.scale);
    launchBolt(V.sub(aim,V.mul(basis[0],spec.projectileSpeed*.60)),V.mul(basis[0],spec.projectileSpeed),
      {source:shooter.id,who:'enemy',victim:subject.id,weaponKind:spec.kind,weaponIndex:shooter.gunIndex,damage:spec.damage,col:spec.color,ttl:1});
+  }else if(subject?.prisonBatteries){
+   if(npcWeaponMounts(subject).length!==5||vesselHullMesh(subject)!==Landmarks.prisonTransport())throw Error('Missing Cinder pressure hull or gun crew');
+   const basis=V.basis(subject.yaw,subject.pitch);
+   look(subject,mountToWorld([93,34,-54],[0,0,0],basis,1),V.mul(basis[1],-11));
   }else if(subject?.convoy&&subject.freighters){
    const seats=subject.freighters.map(e=>vesselHullMesh(e).podSeats?.length);
    if(seats.join()!=='4,2,2'||npcWeaponMounts(subject).length!==5)throw Error('Missing Foundry convoy pods or turrets');

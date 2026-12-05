@@ -9,7 +9,13 @@ function damageEscort(e,damage,shieldDamage=damage,kind,player=false){
   e.shield-=absorbed;damage*=incoming>0?1-absorbed/incoming:1;
  }
  // The opening convoy's flagship can limp to Foundry after the ambush.
- const hullFloor=e.freightSlot===0&&!player?Math.min(e.health,e.maxHealth*.09):0;
+ let hullFloor=e.freightSlot===0&&!player?Math.min(e.health,e.maxHealth*.09):0;
+ if(e.prisonTransport&&p.mission?.foundryRevision>=5&&!player){
+  // Preserve the approach until Rook gets the mayday. Under attack the
+  // pressure hull can fall through the original 4% and 2% distress marks.
+  const minimum=(p.mission.rescueEngaged||e.awaitingRepair) ? .005 : .05;
+  hullFloor=Math.min(e.health,e.maxHealth*minimum);
+ }
  e.health=Math.max(hullFloor,e.health-damage);
  if(e.strikeRole==='support'){(p.mission.strike.ships.support??={}).health=e.health}else if(e.courierRole)(p.mission.courier.hulls??={})[e.courierRole]=e.health;else if(e.bomber!==undefined)p.mission.assault.bomberHull[e.bomber]=e.health;else if(e.freightSlot!==undefined)p.mission.convoy.hulls[e.freightSlot]=e.health;else if(e.rescue)p.mission.rescueHull=e.health;else rememberEscort(e);if(e.health>0){effect3D('shield',e.pos,10);return true}
  if(e.freightPods&&e.freightSlot!==undefined){igniteFoundryTransport(e);return true}

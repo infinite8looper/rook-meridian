@@ -2194,11 +2194,11 @@ test('the Foundry payment and conversation survive reload and change the next br
  run("while(step().kind==='sweep'){flight.pos=obj().pos.slice();updateLocalWorld(.1)}");
  assert.equal(run('step().kind'),'rescue');
  run("let rescue=obj();flight.pos=V.add(rescue.pos,[0,0,-500]);updateLocalWorld(.01);damageEscort(rescue,37);let enemy=obj();hurt(enemy,9999);stored=JSON.stringify(p);startPilot('classic')");
- assert.equal(run('world.find(e=>e.rescue).health'),143);
- assert.equal(run('world.filter(e=>e.rescueAttacker&&!e.dead).length'),1);
- run("hurt(obj(),9999)");assert.equal(run('world.filter(e=>e.rescueAttacker&&!e.dead).length'),3);
- run("damageEscort(world.find(e=>e.rescue),9999)");assert.equal(run('p.mission.n'),0);
- assert.equal(run('world.find(e=>e.rescue).health'),180);assert.equal(run('p.credits>=before+1500'),true);
+ assert.equal(run('world.find(e=>e.rescue).health'),run('cinderBurningHull-37'));
+ assert.equal(run('world.filter(e=>e.rescueAttacker&&!e.dead).length'),3);
+ run("hurt(obj(),9999)");assert.equal(run('world.filter(e=>e.rescueAttacker&&!e.dead).length'),6);
+ run("damageEscort(world.find(e=>e.rescue),9999,9999,'laser',true)");assert.equal(run('p.mission.n'),0);
+ assert.equal(run('world.find(e=>e.rescue).health'),run('cinderBurningHull'));assert.equal(run('p.credits>=before+1500'),true);
  run("startMission('story',1)");assert.ok(run("ashbyDialogue('bar').some(([speaker,line])=>speaker==='Ward'&&line===wardReplies.crew.callback)"));
 });
 
@@ -2685,6 +2685,75 @@ test('Cinder transmits before contact, the wing preserves its diversion and a se
  assert.equal(run("world.find(e=>e.rescueSlot===0).fittingHealth['0']"),3);
  run(`flight.pos=V.add(start,[0,0,-250]);damageEscort(world.find(e=>e.rescue),1e5);`);
  assert.ok(run('p.mission.rescueEngaged&&!p.mission.intercept.reserve&&p.mission.intercept.checkpoint&&dist(flight.pos,mergePoint)===0&&world.filter(e=>e.rescueAttacker&&!e.dead).length===2'));
+});
+
+test('the burning Cinder holds five percent hull and the second four-ship wing deploys after two kills',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');spawnLocal();enterFlight();
+ p.mission={source:'story',index:0,step:7,n:0,system:p.system,foundryRevision:5,patrol:{outerSweep:true,ships:{}}};buildStage(false);
+ let craft=world.find(e=>e.rescue);const live=()=>world.filter(e=>e.rescueAttacker&&!e.dead);
+ const start=live().map(e=>V.sub(e.pos,craft.pos)),first=live()[0];
+ const leaderFit=npcWeaponMounts(first).map(m=>U.guns[m.index].registry),wingFit=npcWeaponMounts(live()[1]).map(m=>U.guns[m.index].registry);
+ hurt(first,1e5,1e5,undefined,false);damageEscort(craft,1e5);const shieldedApproach=craft.health===cinderBurningHull&&!first.dead;
+ flight.pos=V.add(craft.pos,[200,50,-350]);updateRescueCraft(craft,420,.1);
+ for(let i=0;i<260;i++)updateRescueCraft(craft,420,.1);
+ const before=live().length;hurt(first,1e5,1e5);const afterOne=live().length;
+ hurt(live()[0],1e5,1e5);const reserves=live().filter(e=>e.rescueSlot>=4);
+ const entry=V.sub(reserves[0].pos,craft.pos);
+ damageEscort(craft,1e5);const floor=craft.health;save();let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');
+ craft=world.find(e=>e.rescue);const restored=craft.health===floor&&craft.maxHealth===10395&&live().length===6&&p.mission.n===2;
+ damageEscort(craft,1e5,1e5,'laser',true);`);
+ assert.ok(run('shieldedApproach&&start.length===4&&dist(start[0],[173,-29,-9])<.001'));
+ assert.ok(run("leaderFit.join()==='Azrael,Azrael,Drail,Zaphiel Turret'&&wingFit.join()==='Azrael,Azrael,Azrael'&&first.maxHealth===285*.53365"));
+ assert.ok(run('before===4&&afterOne===3&&reserves.length===4&&dist(entry,[2417,1836,3916])<.001'));
+ assert.ok(run('floor===10395*.005&&restored&&p.mission.n===0&&live().length===4'));
+ run(`for(let i=0;i<8;i++)hurt(live()[0],1e5,1e5);const survivor=patrolActor('cinder');
+ save();stored=JSON.stringify(p);startPilot('classic');`);
+ assert.ok(run("step().kind==='relief'&&survivor.maxHealth===10395&&patrolActor('cinder').maxHealth===10395"));
+});
+
+test('Cinder’s two damage calls follow the actual pressure hull and resume between calls',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');spawnLocal();enterFlight();
+ p.mission={source:'story',index:0,step:7,n:0,system:p.system,foundryRevision:5};buildStage(false);
+ let liner=world.find(e=>e.rescue);const calls=[];patrolCall=key=>calls.push(key);
+ updateRescueCraft(liner,300,.1);damageEscort(liner,50);updateRescueCraft(liner,300,.1);
+ const undamaged=calls.join()==='break';
+ damageEscort(liner,270);updateRescueCraft(liner,300,.1);
+ const first=calls.join()==='break,bulkhead';save();const data=JSON.stringify(p);readStore=()=>JSON.parse(data);startPilot('classic');
+ liner=world.find(e=>e.rescue);updateRescueCraft(liner,300,7);const held=calls.length===2;
+ updateRescueCraft(liner,300,1.1);updateRescueCraft(liner,300,10);`);
+ assert.ok(run("undamaged&&first&&held&&calls.join()==='break,bulkhead,bridgeAir'"));
+});
+
+test('a Cinder save from the five-ship fight keeps its wing and both health readings when upgraded',()=>{
+ const run=game();
+ run(`p=newPilot('classic');spawnLocal();enterFlight();
+ p.mission={source:'story',index:0,step:7,n:1,system:p.system,foundryRevision:4,patrol:{outerSweep:true,ships:{}},
+ rescueEngaged:true,rescueHull:90,rescueContacts:{0:{lost:true}},
+ intercept:{age:36,merged:19,craft:{health:90,maxHealth:180},checkpoint:{intercept:{craft:{health:150,maxHealth:180}}}}};
+ const saved=JSON.stringify(p);readStore=()=>JSON.parse(saved);startPilot('classic');const m=p.mission,e=world.find(e=>e.rescue);`);
+ assert.ok(run('m.foundryRevision===5&&m.cinderOldWing&&step().count===5&&m.n===1&&m.rescueContacts[0].lost'));
+ assert.ok(run('Math.abs(e.health-cinderBurningHull*.5)<.001&&e.maxHealth===10395&&Math.abs(m.intercept.checkpoint.intercept.craft.health-cinderBurningHull*150/180)<.001'));
+});
+
+test('Cinder’s five guns are seated on the pressure hull, track the actual raiders and appear in her manifest',()=>{
+ const run=game();
+ run(`p=newPilot('classic');spawnLocal();enterFlight();
+ p.mission={source:'story',index:0,step:7,n:0,system:p.system,foundryRevision:5};buildStage(false);
+ const liner=world.find(e=>e.rescue),raider=world.find(e=>e.rescueAttacker),hull=Landmarks.prisonTransport(),mounts=npcWeaponMounts(liner);
+ flight.pos=V.add(liner.pos,[90,0,0]);scanShip(liner);const book=Object.values(p.notebook).find(e=>e.prisonBatteries);
+ const seats=mounts.map(m=>turretSocket(liner.model,m.slot,hull));
+ const attached=seats.every(s=>{const hit=meshContact(hull,V.add(s.surface,V.mul(s.normal,.08)),V.mul(s.normal,-1),.09);return hit&&Math.abs(hit.distance-.08)<.002});
+ world=[liner,raider];liner.pos=[0,0,0];liner.yaw=liner.pitch=liner.roll=0;flight.pos=[500,0,0];raider.vel=[0,0,0];
+ const hullHit=weaponRayContact([0,0,-150],[0,0,1],liner,200),clear=weaponRayContact([0,35,-150],[0,0,1],liner,200);
+ const marked=new Set();for(const side of [1,-1]){
+  raider.pos=[0,side*150,255];for(let i=0;i<100;i++){advanceNpcWeapons(liner,.05);fireTransportCarriages(liner,raider,.05)}
+  for(const b of bolts)marked.add(b.mount);
+ }`);
+ assert.ok(run("book&&liner.scanReport.ship==='Prison liner'&&liner.scanReport.faction==='Liberty Police, Inc.'&&liner.scanReport.weapons.length===5"));
+ assert.ok(run("mounts.length===5&&mounts.every(m=>U.guns[m.index].registry==='Prison liner turret')&&attached&&new Set(seats.map(s=>s.surface.join())).size===5"));
+ assert.ok(run("marked.size>=3&&bolts.every(b=>b.source===liner.id&&b.damage===40.8*.15)&&hullHit&&!clear"));
 });
 
 test('Kestrel crosses the search course with pursuers and resumes the same turn after reloading',()=>{

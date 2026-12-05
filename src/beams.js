@@ -24,6 +24,7 @@ function vesselSurfaceContact(e,from,axis,limit){
 }
 function weaponRayContact(from,axis,e,limit,margin=0){
  if(e.walkerGas&&e.rechargeAt>(p.walkerGasTime||0))return null;
+ if(e.prisonBatteries)return vesselSurfaceContact(e,from,axis,limit);
  if(e.spherePart)return sphereContact(e,from,axis,limit);
  if(e.arrayInstallation&&e.shield<=0){
   const entry=raySphere(from,axis,e.pos,e.r+4);if(entry===null||entry>limit)return null;
