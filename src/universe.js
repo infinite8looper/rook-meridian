@@ -248,7 +248,7 @@ Dublin Duster Mk III|neutron|7|4
 Eliminator|tachyon|7|3.03
 Flamecurse Mk II|plasma|7|2
 Fury 2|photon|7|5.88
-Heavy Flashpoint|laser|7|8.33
+Heavy Flashpoint|laser|8|8.33
 Katana|laser|7|8.33
 Luger Type B|tachyon|7|3.3
 Rapier|pulse|7|4
