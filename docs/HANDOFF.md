@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 5 · Forward gun ballistics
+
+The 144 forward guns in `src/universe.js` use the original refire delays, muzzle speeds and projectile lifetimes. Fifteen class-ten wreck prototypes now have their own output, power cost and valuation. The two Choir guns keep their saved indices. Regular gun damage, prices and the hull-specific power plants still need a separate balance pass. Weapon energy is currently expressed against a 100-point cockpit gauge.
+
+Run `node scripts/play-driver.mjs --scenario scripts/play/prototype-range.mjs --output /tmp/rook-gun-range`. With a real trigger on Apple M2 Max Chrome the Waylark hit at 500 m and missed at 660 m. The class-ten Prometheus hit at 660 m and missed at 755 m. Four screenshots and telemetry are written under the output folder.
+
 ## December 5 · Drift wreck ordnance
 
 Deep Pocket and Pressed Flower now carry all of their surveyed launcher, mine and countermeasure equipment. Loadouts are in `src/frontier-wrecks.js`. The manifest appends fittings and cartridges so the old save bit for each gun keeps its meaning. Saved partial ammunition stacks keep the unclaimed count at the wreck. An earlier fully looted gun cradle releases only the newly added equipment. The hardware dealer takes spare dispensers, and the launcher dealer can sell a duplicate while its twin stays mounted.

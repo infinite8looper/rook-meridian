@@ -145,150 +145,151 @@ Tau-37|Falkland Base~C6~IMG~0|Freeport 10~F4~Zoners~0
 Texas|Battleship Atchafalaya~F4~Navy~0|Beaumont Base~D3~Junkers~0|LPI Huntsville~F4~Police~0|LPI Sugarland~F5~Police~0|Houston~F4~Police~1
 Unknown Gamma|Gammu~F6~Robots~1|Primus~C5~Monkeys~1`;
 
-  const gunSurvey = `Justice Mk I|laser|1|8.33
-Azrael|laser|1|8.33
-Lavablade Mk I|plasma|1|2
-Starbeam|laser|1|8.33
-Adv. Starbeam|laser|2|8.33
-Barrager Mk I|photon|2|8.33
-Brave Mk I|particle|2|4
-Gunslinger Mk I|laser|2|8.33
-Justice Mk II|laser|2|8.33
-Lavablade Mk II|plasma|2|2
-Scorpion|particle|2|4
-Stunpulse|pulse|2|4
-Adv. Scorpion|particle|3|4
-Adv. Stunpulse|pulse|3|4
-Avenger|photon|3|5.88
-Drail|laser|3|8.33
-Heavy Starbeam|laser|3|8.33
-Helios|photon|3|5.88
-Justice Mk III|laser|3|8.33
-Lavablade Mk III|plasma|3|2
-Masterthief 1|tachyon|3|4
-Avenger Type B|photon|4|5.88
-Barrager Mk II|photon|4|8.33
-Brave Mk II|particle|4|4
-Dragoon Type 1|tachyon|4|3.03
-Gunslinger Mk II|laser|4|8.33
-Helios 2|photon|4|5.88
-Hellflurry Mk I|tachyon|4|4
-Magma Hammer Mk I|plasma|4|2
-Masterthief 2|tachyon|4|4
-Protector Mk I|neutron|4|4
-Pyros Type 1|particle|4|4
-Raphael|laser|4|8.33
-Ripper|tachyon|4|4
-Skyrail|particle|4|4
-Suncannon A|photon|4|5.88
-Vengeance Mk I|laser|4|8.33
-Vulture|neutron|4|3.03
-Adv. Ripper|tachyon|5|4
-Adv. Skyrail|particle|5|4
-Angelito Mk I|neutron|5|4
-Borroco|pulse|5|4
-Death's Hand Mk I|laser|5|8.33
-Devastator|tachyon|5|3.03
-Dragoon Type 2|tachyon|5|3.03
-Dublin Duster Mk I|neutron|5|4
-Gaia's Savior|photon|5|5.88
-Hellflurry Mk II|tachyon|5|4
-Magma Hammer Mk II|plasma|5|2
-Natter|laser|5|5.88
-Pyros Type 2|particle|5|4
-Reaper Mk I|neutron|5|4
-Scrambler 1|neutron|5|4
-Sunfury 1|photon|5|8.33
-Tanto|laser|5|8.33
-Tarantula|particle|5|4
-Usiel|laser|5|8.33
-Vengeance Mk II|laser|5|8.33
-Vulture 2|neutron|5|3.03
-Adv. Devastator|tachyon|6|3.03
-Adv. Tarantula|particle|6|4
-Angelito Mk II|neutron|6|4
-Barrager Mk III|photon|6|8.33
-Death's Hand Mk II|laser|6|8.33
-Dissolver|tachyon|6|4
-Dragoon Type 3|tachyon|6|3.03
-Drake Type A|plasma|6|2
-Dublin Duster Mk II|neutron|6|4
-Flamecurse Mk I|plasma|6|2
-Flashpoint|laser|6|8.33
-Fury|photon|6|5.88
-Gaia's Savior Type B|photon|6|5.88
-Hellflurry Mk III|tachyon|6|4
-Luger Type A|tachyon|6|3.03
-Magma Hammer Mk III|plasma|6|2
-Natter Zwei|laser|6|5.88
-Protector Mk II|neutron|6|4
-Pyros Type 3|particle|6|4
-Reaper Mk II|neutron|6|4
-Scrambler 2|neutron|6|4
-Stealthblade Mk I|tachyon|6|5.88
-Sunblast A|photon|6|8.33
-Suncannon B|photon|6|5.88
-Sunfury 2|photon|6|8.33
-Sunrail|particle|6|4
-Vampire 1|tachyon|6|4
-Vengeance Mk III|laser|6|8.33
-Vulture 3|neutron|6|3.03
-Wakizashi|laser|6|8.33
-Warrior Mk I|particle|6|4
-Winchester Mk I|laser|6|8.33
-Adv. Dissolver|tachyon|7|4
-Adv. Flashpoint|laser|7|8.33
-Adv. Sunrail|particle|7|4
-Angelito Mk III|neutron|7|4
-Death's Hand Mk III|laser|7|8.33
-Debilitator|pulse|7|4
-Disinfector 1|neutron|7|4
-Drake Type B|plasma|7|4
-Dublin Duster Mk III|neutron|7|4
-Eliminator|tachyon|7|3.03
-Flamecurse Mk II|plasma|7|2
-Fury 2|photon|7|5.88
-Heavy Flashpoint|laser|8|8.33
-Katana|laser|7|8.33
-Luger Type B|tachyon|7|3.3
-Rapier|pulse|7|4
-Reaper Mk III|neutron|7|4
-RoterBlitz|laser|7|5.88
-StealthBlade Mk II|tachyon|7|5.88
-Sunblast B|photon|7|8.33
-Sunfrenzy 1|photon|7|8.33
-Vampire 2|tachyon|7|4
-Vassago|laser|7|8.33
-Warrior Mk II|particle|7|4
-Winchester Mk II|laser|7|8.33
-Adv. Debilitator|pulse|8|4
-Adv. Eliminator|tachyon|8|3.3
-Disinfector 2|neutron|8|4
-Drake Type C|plasma|8|4
-FireKiss Mk I|plasma|8|2
-Fury 3|photon|8|5.88
-Gendaito|laser|8|8.33
-HornViper Mk I|tachyon|8|5.88
-Kraken Type 1|particle|8|4
-Luger Type C|tachyon|8|3.3
-Natterturn|laser|8|5.88
-Protector Mk III|neutron|8|4
-Reaver Mk I|laser|8|8.33
-Salamanca 1|neutron|8|4
-Skyblast A|photon|8|8.33
-Suncannon C|photon|8|5.88
-Sunfrenzy 2|photon|8|8.33
-Vampire 3|tachyon|8|4
-Wyrm Type 1|tachyon|8|3.03
-Buckshot|particle|9|4
-Firekiss Mk II|plasma|9|2
-HornViper Mk II|tachyon|9|5.88
-Kraken Type 2|particle|9|4
-Reaver Mk II|laser|9|8.33
-Salamanca Mk II|neutron|9|4
-Skyblast B|photon|9|8.33
-Tizona del Cid|pulse|9|4
-Wyrm Type 2|tachyon|9|3.03`;
+  // Registry key, family, hardpoint class, seconds per shot, muzzle m/s and projectile lifetime in seconds.
+  const gunSurvey = `Justice Mk I|laser|1|0.12|750|0.8
+Azrael|laser|1|0.12|750|0.8
+Lavablade Mk I|plasma|1|0.5|500|1.2
+Starbeam|laser|1|0.12|750|0.8
+Adv. Starbeam|laser|2|0.12|750|0.8
+Barrager Mk I|photon|2|0.12|600|1
+Brave Mk I|particle|2|0.25|650|1
+Gunslinger Mk I|laser|2|0.12|700.400024|0.928
+Justice Mk II|laser|2|0.12|750|0.8
+Lavablade Mk II|plasma|2|0.5|500|1.2
+Scorpion|particle|2|0.25|699.700012|0.786
+Stunpulse|pulse|2|0.25|750|0.8
+Adv. Scorpion|particle|3|0.25|699.700012|0.786
+Adv. Stunpulse|pulse|3|0.25|750|0.8
+Avenger|photon|3|0.17|750|0.8
+Drail|laser|3|0.12|750|0.8
+Heavy Starbeam|laser|3|0.12|750|0.8
+Helios|photon|3|0.17|700.400024|0.928
+Justice Mk III|laser|3|0.12|750|0.8
+Lavablade Mk III|plasma|3|0.5|500|1.2
+Masterthief 1|tachyon|3|0.25|700|1
+Avenger Type B|photon|4|0.17|750|0.8
+Barrager Mk II|photon|4|0.12|600|1
+Brave Mk II|particle|4|0.25|650|1
+Dragoon Type 1|tachyon|4|0.33|700|1
+Gunslinger Mk II|laser|4|0.12|700.400024|0.928
+Helios 2|photon|4|0.17|700.400024|0.928
+Hellflurry Mk I|tachyon|4|0.25|700|1
+Magma Hammer Mk I|plasma|4|0.5|500|1.2
+Masterthief 2|tachyon|4|0.25|700|1
+Protector Mk I|neutron|4|0.25|600.400024|0.916
+Pyros Type 1|particle|4|0.25|600|1
+Raphael|laser|4|0.12|750|0.8
+Ripper|tachyon|4|0.25|700|1
+Skyrail|particle|4|0.25|600|1
+Suncannon A|photon|4|0.17|750|0.8
+Vengeance Mk I|laser|4|0.12|750|0.8
+Vulture|neutron|4|0.33|600.400024|0.916
+Adv. Ripper|tachyon|5|0.25|700|1
+Adv. Skyrail|particle|5|0.25|600|1
+Angelito Mk I|neutron|5|0.25|600|1
+Borroco|pulse|5|0.25|600|1
+Death's Hand Mk I|laser|5|0.12|750|0.8
+Devastator|tachyon|5|0.33|700|1
+Dragoon Type 2|tachyon|5|0.33|700|1
+Dublin Duster Mk I|neutron|5|0.25|600.400024|0.916
+Gaia's Savior|photon|5|0.17|750|0.8
+Hellflurry Mk II|tachyon|5|0.25|700|1
+Magma Hammer Mk II|plasma|5|0.5|500|1.2
+Natter|laser|5|0.17|750|0.8
+Pyros Type 2|particle|5|0.25|600|1
+Reaper Mk I|neutron|5|0.25|600.400024|0.916
+Scrambler 1|neutron|5|0.25|600.400024|0.916
+Sunfury 1|photon|5|0.12|600|1
+Tanto|laser|5|0.12|750|0.8
+Tarantula|particle|5|0.25|699.700012|0.786
+Usiel|laser|5|0.12|750.299988|0.933
+Vengeance Mk II|laser|5|0.12|750|0.8
+Vulture 2|neutron|5|0.33|600.400024|0.916
+Adv. Devastator|tachyon|6|0.33|700|1
+Adv. Tarantula|particle|6|0.25|699.700012|0.786
+Angelito Mk II|neutron|6|0.25|600|1
+Barrager Mk III|photon|6|0.12|600|1
+Death's Hand Mk II|laser|6|0.12|750|0.8
+Dissolver|tachyon|6|0.25|700|1
+Dragoon Type 3|tachyon|6|0.33|700|1
+Drake Type A|plasma|6|0.25|550|1
+Dublin Duster Mk II|neutron|6|0.25|600.400024|0.916
+Flamecurse Mk I|plasma|6|0.5|500|1.2
+Flashpoint|laser|6|0.12|750|0.8
+Fury|photon|6|0.17|700.400024|0.928
+Gaia's Savior Type B|photon|6|0.17|750|0.8
+Hellflurry Mk III|tachyon|6|0.25|700|1
+Luger Type A|tachyon|6|0.33|700|1
+Magma Hammer Mk III|plasma|6|0.5|500|1.2
+Natter Zwei|laser|6|0.17|750|0.8
+Protector Mk II|neutron|6|0.25|600.400024|0.916
+Pyros Type 3|particle|6|0.25|600|1
+Reaper Mk II|neutron|6|0.25|600.400024|0.916
+Scrambler 2|neutron|6|0.25|600.400024|0.916
+Stealthblade Mk I|tachyon|6|0.17|700|1
+Sunblast A|photon|6|0.12|750|0.8
+Suncannon B|photon|6|0.17|750|0.8
+Sunfury 2|photon|6|0.12|600|1
+Sunrail|particle|6|0.25|600|1
+Vampire 1|tachyon|6|0.25|700|1
+Vengeance Mk III|laser|6|0.12|750|0.8
+Vulture 3|neutron|6|0.33|600.400024|0.916
+Wakizashi|laser|6|0.12|750|0.8
+Warrior Mk I|particle|6|0.25|650|1
+Winchester Mk I|laser|6|0.12|700.400024|0.928
+Adv. Dissolver|tachyon|7|0.25|700|1
+Adv. Flashpoint|laser|7|0.12|750|0.8
+Adv. Sunrail|particle|7|0.25|600|1
+Angelito Mk III|neutron|7|0.25|600|1
+Death's Hand Mk III|laser|7|0.12|750|0.8
+Debilitator|pulse|7|0.25|750|0.8
+Disinfector 1|neutron|7|0.25|600.400024|0.916
+Drake Type B|plasma|7|0.25|550|1
+Dublin Duster Mk III|neutron|7|0.25|600.400024|0.916
+Eliminator|tachyon|7|0.33|700|1
+Flamecurse Mk II|plasma|7|0.5|500|1.2
+Fury 2|photon|7|0.17|700.400024|0.928
+Heavy Flashpoint|laser|8|0.12|750|0.8
+Katana|laser|7|0.12|750|0.8
+Luger Type B|tachyon|7|0.33|700|1
+Rapier|pulse|7|0.25|600|1
+Reaper Mk III|neutron|7|0.25|600.400024|0.916
+RoterBlitz|laser|7|0.17|750|0.8
+StealthBlade Mk II|tachyon|7|0.17|700|1
+Sunblast B|photon|7|0.12|750|0.8
+Sunfrenzy 1|photon|7|0.12|600|1
+Vampire 2|tachyon|7|0.25|700|1
+Vassago|laser|7|0.12|750.299988|0.933
+Warrior Mk II|particle|7|0.25|750|1
+Winchester Mk II|laser|7|0.12|700.400024|0.928
+Adv. Debilitator|pulse|8|0.25|750|0.8
+Adv. Eliminator|tachyon|8|0.33|700|1
+Disinfector 2|neutron|8|0.25|600.400024|0.916
+Drake Type C|plasma|8|0.25|550|1
+FireKiss Mk I|plasma|8|0.5|500|1.2
+Fury 3|photon|8|0.17|700.400024|0.928
+Gendaito|laser|8|0.12|750|0.8
+HornViper Mk I|tachyon|8|0.17|700|1
+Kraken Type 1|particle|8|0.25|700|1
+Luger Type C|tachyon|8|0.33|700|1
+Natterturn|laser|8|0.17|750|0.8
+Protector Mk III|neutron|8|0.25|600.400024|0.916
+Reaver Mk I|laser|8|0.12|700.400024|0.928
+Salamanca 1|neutron|8|0.25|600|1
+Skyblast A|photon|8|0.12|750|0.8
+Suncannon C|photon|8|0.17|750|0.8
+Sunfrenzy 2|photon|8|0.12|600|1
+Vampire 3|tachyon|8|0.25|700|1
+Wyrm Type 1|tachyon|8|0.33|700|1
+Buckshot|particle|9|0.25|750|1
+Firekiss Mk II|plasma|9|0.5|500|1.2
+HornViper Mk II|tachyon|9|0.17|700|1
+Kraken Type 2|particle|9|0.25|700|1
+Reaver Mk II|laser|9|0.12|700.400024|0.928
+Salamanca Mk II|neutron|9|0.25|600|1
+Skyblast B|photon|9|0.12|750|0.8
+Tizona del Cid|pulse|9|0.25|600|1
+Wyrm Type 2|tachyon|9|0.33|700|1`;
   const systems = systemRows.map(([name,house,planet,base,x,y,color,description]) =>
     ({name,house,planet,base,x,y,color,description,links:[],ports:[]}));
   const atlas = new Map(systems.map(s => [s.name,s]));
@@ -396,34 +397,46 @@ Wyrm Type 2|tachyon|9|3.03`;
 
   const colors = {laser:"#80d9ff",photon:"#ffe5a0",particle:"#ffad76",pulse:"#6affee",
     tachyon:"#b48fff",neutron:"#8cffa6",plasma:"#ff806d",nomad:"#a99bff",prototype:"#d5e8ff"};
-  const muzzle = {laser:760,photon:750,particle:670,pulse:710,tachyon:700,neutron:600,plasma:510,nomad:660,prototype:685};
   const guns = gunSurvey.split("\n").map((row,index) => {
-    const [name,kind,level,refire] = row.split("|");
+    const [name,kind,level,delay,muzzle,lifetime] = row.split("|");
     const tier = +level;
-    const rate = +refire;
+    const rate = 1/Number(delay);
+    const projectileSpeed = Number(muzzle);
     const variation = [...name].reduce((a,c) => (a*31+c.charCodeAt(0))%97,0)/97;
     const power = 40 + tier*8 + tier*tier*0.9 + variation*4;
     const damage = Math.round(power / rate * (kind === "pulse" ? 0.36 : 1));
     const shieldDamage = kind === "pulse" ? Math.round(power/rate*2.3) : Math.round(damage*0.82);
     const energy = +(1.8+0.23*damage+0.16*tier).toFixed(1);
     const price = index === 0 ? 0 : Math.round((240 + 180*tier*tier)*(0.93+0.15*variation)/10)*10;
-    return {name:Registry.guns[name],registry:name,kind,tier,damage,shieldDamage,energy,rate,price,color:colors[kind],projectileSpeed:muzzle[kind],range:kind === "tachyon" ? 960 : 800};
+    return {name:Registry.guns[name],registry:name,kind,tier,damage,shieldDamage,energy,rate,price,color:colors[kind],projectileSpeed,range:projectileSpeed*Number(lifetime)};
   });
-  const prototypes = ["ARCHANGEL","BLOODSTONE","BLUE BLAZE","CERBERUS","DARK BLOSSOM","DIAMONDBACK","GOLDEN BLADE",
-    "GUARDIAN","IRON HAMMER","JADE","ONYX","PROMETHEUS","SILVER FIRE","THOR'S HAMMER","WILDFIRE","Nomad Energy Blaster","Nomad Energy Cannon"];
-  for (const [index,name] of prototypes.entries()) {
-    const kind = name.startsWith("Nomad") ? "nomad" : "prototype";
-    if(kind==='nomad'){
-      const blaster=name==='Nomad Energy Blaster',yieldPoints=blaster?635.700012:847.599976;
-      guns.push({name:Registry.guns[name],registry:name,kind,tier:10,damage:yieldPoints*.15,shieldDamage:yieldPoints*.075,
-        energy:0,rate:blaster?4:1/.33,price:14460,color:colors.nomad,projectileSpeed:600.299988,range:600.299988*1.166,
-        missionLoot:true,yards:[]});
-      continue;
-    }
-    const rate = name==="BLUE BLAZE" ? 2 : [2,3.03,4][index%3];
-    const damage = Math.round((207+index*1.9)/rate);
-    guns.push({name:Registry.guns[name],registry:name,kind,tier:10,damage,shieldDamage:Math.round(damage*0.91),energy:kind === "nomad" ? 0 : Math.round(7+damage*0.22),
-      rate,price:21000+index*460,color:colors[kind],projectileSpeed:muzzle[kind],range:880});
+  // The order of the wreck prototypes and Choir guns is part of the pilot save format.
+  const prototypes = [
+    ["ARCHANGEL",0.5,978,268.950012],
+    ["BLOODSTONE",0.5,880.200012,220.050003],
+    ["BLUE BLAZE",0.5,1075.800049,244.5],
+    ["CERBERUS",0.5,1173.599976,293.399994],
+    ["DARK BLOSSOM",0.5,978,268.950012],
+    ["DIAMONDBACK",0.5,1173.599976,293.399994],
+    ["GOLDEN BLADE",0.5,782.400024,195.600006],
+    ["GUARDIAN",0.5,1075.800049,268.950012],
+    ["IRON HAMMER",0.5,880.200012,220.050003],
+    ["JADE",0.33,652,163],
+    ["ONYX",0.5,1075.800049,268.950012],
+    ["PROMETHEUS",0.33,586.799988,146.699997],
+    ["SILVER FIRE",0.33,717.200012,179.300003],
+    ["THOR'S HAMMER",0.5,880.200012,244.5],
+    ["WILDFIRE",0.5,1075.800049,220.050003]
+  ];
+  for (const [name,delay,hullYield,powerDraw] of prototypes) {
+    guns.push({name:Registry.guns[name],registry:name,kind:"prototype",tier:10,
+      damage:hullYield*.15,shieldDamage:hullYield*.075,energy:powerDraw*.1,
+      rate:1/delay,price:115660,color:colors.prototype,projectileSpeed:600.299988,range:600.299988*1.166});
+  }
+  for (const [name,delay,hullYield] of [["Nomad Energy Blaster",.25,635.700012],["Nomad Energy Cannon",.33,847.599976]]) {
+    guns.push({name:Registry.guns[name],registry:name,kind:"nomad",tier:10,damage:hullYield*.15,shieldDamage:hullYield*.075,
+      energy:0,rate:1/delay,price:14460,color:colors.nomad,projectileSpeed:600.299988,range:600.299988*1.166,
+      missionLoot:true,yards:[]});
   }
 
   const secondaries = [

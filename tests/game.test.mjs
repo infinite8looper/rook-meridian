@@ -10791,6 +10791,29 @@ function nativeWreckChecks(system,count,gunModels){
  return run;
 }
 
+test('forward guns use their ammunition flight time and wreck prototypes keep their individual yields and saved slots',()=>{
+ const run=game();
+ for(const [registry,interval,speed,life] of [
+  ['Justice Mk I',.12,750,.8],['Drake Type A',.25,550,1],['Luger Type B',.33,700,1],
+  ['Luger Type C',.33,700,1],['Adv. Eliminator',.33,700,1],['Masterthief 2',.25,700,1],
+  ['Salamanca 1',.25,600,1],['Wyrm Type 1',.33,700,1],
+ ]){
+  const gun=run('U.guns.find(g=>g.registry==='+JSON.stringify(registry)+')');
+  assert.deepEqual([gun.rate,gun.projectileSpeed,gun.range],[1/interval,speed,speed*life],registry);
+ }
+ const prototypes=run("U.guns.slice(144,159)");
+ assert.equal(prototypes[0].registry,'ARCHANGEL');assert.equal(prototypes[14].registry,'WILDFIRE');
+ for(const gun of prototypes){
+  const rapid=['JADE','PROMETHEUS','SILVER FIRE'].includes(gun.registry);
+  assert.equal(gun.rate,rapid?1/.33:2,gun.registry);
+  assert.equal(gun.projectileSpeed,600.299988);assert.equal(gun.range,600.299988*1.166);
+  assert.equal(gun.shieldDamage,gun.damage/2);assert.equal(gun.price,115660);
+ }
+ assert.equal(prototypes[3].damage,1173.599976*.15);assert.equal(prototypes[11].energy,146.699997*.1);
+ assert.ok(prototypes[2].damage===prototypes[14].damage&&prototypes[2].energy>prototypes[14].energy);
+ assert.equal(run("U.guns[159].registry"),'Nomad Energy Blaster');
+});
+
 test('the two Veil-17 wrecks keep their chart fixes, five freighter turrets, twenty flasks and the blue prototype pair',()=>{
  const run=nativeWreckChecks('Sigma-17',2,4);
  // Retail special_gun08: refire_delay = 0.500000.
@@ -10801,7 +10824,7 @@ test('the two Veil-17 wrecks keep their chart fixes, five freighter turrets, twe
 test('the three Veil-19 wrecks keep their chart fixes from the liner, with Nightbloom, artifacts and three paired racks',()=>{
  const run=nativeWreckChecks('Sigma-19',3,6);assert.ok(run('anchored'));
  // Retail fc_ou_gun01_mark04: refire_delay = 0.330000.
- assert.ok(run("U.guns.find(g=>g.registry==='Wyrm Type 1').rate===3.03"));
+ assert.ok(run("U.guns.find(g=>g.registry==='Wyrm Type 1').rate===1/.33"));
  fixedWreckGates('Sigma-19',3);
 });
 
