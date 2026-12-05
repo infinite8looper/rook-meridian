@@ -536,6 +536,8 @@ function renderCustodyDeck(){
   const port=receivingShip(),basis=V.basis(),parked=Landmarks.custodyPad;
   if(port)shutterLeaves(port,{mouth:Landmarks.custodyMouth,basis:[[-1,0,0],[0,1,0],[0,0,-1]],scale:1},(mesh,pos,axes,size)=>r.mesh('custody-shutter',mesh,pos,size,axes,9));
   drawCustodyGear(parked,basis,1);
+  const steps=boardingSteps(shipMesh(ship().model),parked[1],1);
+  if(steps)r.mesh(steps.key,steps.mesh,V.add([parked[0],0,parked[2]],steps.at),1,basis);
   drawShip(ship().model,parked,2.25,basis,ship().livery||null,0);
   renderPlayerEquipment({pos:parked,direction:basis});
   drawTransferCart(r,[0,0,z],basis,1,walk);

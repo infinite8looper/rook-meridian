@@ -45,8 +45,20 @@ function drawShip(index,pos,scale,basis,tint,plume=1,r=renderer,portDriveOut=fal
  }
 }
 const pilotHullScale=2.25;
+function drawManeuverJets(r,craft,hull){
+ if(!hull.maneuverPorts||!r.jets)return;
+ const {pos,direction,sideThrust,turnThrust}=craft;
+ for(const port of hull.maneuverPorts){
+  const effort=clamp(-port.side*(sideThrust+(port.fore?turnThrust:-turnThrust)),0,1);
+  if(effort<.04)continue;
+  const mouth=mountToWorld(port.pos,pos,direction,pilotHullScale),axis=V.mul(direction[0],port.side);
+  const phase=worldClock*20+port.side+(port.fore?2:0);
+  queueDriveJet(r,mouth,axis,port.r*pilotHullScale,effort*2,[.52*effort,.81*effort,.94*effort],phase);
+ }
+}
 function drawPilotHull(r){
  drawShip(ship().model,flight.pos,pilotHullScale,flight.direction,ship().livery||null,(mode==='station'||flight.sequence?.kind==='launch'&&flight.sequence.mooring&&flight.sequence.t<=freightLatchTime)?0:flight.cruise?3.5:flight.boost?2.8:flight.engineKill?0:1+.35*flight.throttle,r,false,simTime<(flight.signalUntil||0));renderPlayerEquipment();
+ if(mode==='flight'&&(flight.sideThrust||flight.turnThrust))drawManeuverJets(r,flight,shipMesh(ship().model));
   const approach=flight.sequence;
   if(approach&&hasSideReceivingLock(approach.port)){
     const pad=approach.berthRoute?.frame.inside||approach.start;

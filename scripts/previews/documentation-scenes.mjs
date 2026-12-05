@@ -99,7 +99,7 @@ export const documentationScenes={
  'cinder-repair-tender':story(0,'relief',null,{tender:true,offset:[18,16,-95]}),
  'meridian-flight':flight(), 'flight-reserves':flight({controls:'boost'}),
  'waystation-concourse':flight({tab:'concourse'}), 'waystation-cargo':flight({tab:'market'}),
- 'external-equipment':flight({view:'chase'}), 'pilot-checkpoints':flight({controls:'saves'}),
+ 'external-equipment':flight({view:'chase',controls:'strafe'}), 'pilot-checkpoints':flight({controls:'saves'}),
  'waystation-course':flight({map:true}), 'distant-course':flight({map:true,deep:true}),
  'tractor-recovery':flight({controls:'tractor'}), 'red-mesa-hole':flight({system:'Colorado',subject:'hole',view:'chase'}),
  'bounty-dispatch':contract('Bounty',{board:true,title:'Broken formation'}), 'bounty-sector':contract('Bounty'),

@@ -6148,6 +6148,34 @@ test('Eisenmark keeps interrupted calls, remembers consent and files a recovered
  assert.equal(run('p.kesselClaimFiled&&p.kesselLetterRead'),true);assert.equal(run('kesselVisit()'),null);
 });
 
+test('fighter maneuver jets have open exhaust paths and respond to turning, strafe and braking',()=>{
+ const run=game();const result=run(`(()=>{
+   let count=0;const blocked=[];
+   for(let i=0;i<Models.names.length;i++){
+     const hull=Models.ship(i);if(!hull.maneuverPorts)continue;
+     for(const port of hull.maneuverPorts){
+       const axis=[port.side,0,0],from=V.add(port.pos,V.mul(axis,.001));
+       const obstruction=meshContact(hull,from,axis,.46),throat=meshContact(hull,from,V.mul(axis,-1),.05);
+       if(obstruction||!throat||throat.distance<.019)blocked.push([Models.names[i],port.side,port.fore,obstruction?.distance,throat?.distance]);
+     }
+     count++;
+   }
+   const hull=Models.ship(0),r={gl:{},jets:[],cam:{eye:[8,2,-10],basis:V.basis()},project:()=>({z:8})};
+   function fire(slide,yaw){
+     r.jets=[];drawManeuverJets(r,{pos:[0,0,0],direction:V.basis(),sideThrust:slide,turnThrust:yaw},hull);
+     return r.jets.map(j=>[Math.sign(j.origin[2]),Math.sign(j.axis[0])]);
+   }
+   world=[];flight.throttle=0;flight.vel=[0,0,0];keys.add('KeyD');updateFlight(.1);
+   const push=flight.sideThrust;keys.delete('KeyD');updateFlight(.1);const brake=flight.sideThrust;
+   return {count,blocked,push,brake,slide:fire(1,0),yaw:fire(0,1),idle:fire(0,0).length};
+ })()`);
+ assert.ok(result.count>=20);assert.deepEqual(Array.from(result.blocked),[]);
+ assert.ok(result.push>.9&&result.brake<-.1);
+ assert.deepEqual(JSON.parse(JSON.stringify(result.slide)).sort(),[[-1,-1],[1,-1]]);
+ assert.deepEqual(JSON.parse(JSON.stringify(result.yaw)).sort(),[[-1,1],[1,-1]]);
+ assert.equal(result.idle,0);
+});
+
 test('drive exhaust follows each live nozzle, opens the Lintel cuffs under power and leaves a dead drive dark',()=>{
  const run=game();run(`const pos=[4,5,6],basis=V.basis(.47,-.28,.1),index=44,model=Models.ship(index),calls=[];
  const render={cam:{eye:[8,10,-40]},project:()=>({x:.5,y:.5,z:45}),gl:{},jets:[],cache:new Map(),glow(){},
@@ -10196,6 +10224,30 @@ test('landing gear touches each hull and fitted ship footprints fit the photogra
   }
   return true;
  })()`),true);
+});
+
+test('civilian boarding stairs stand on the deck and clear the nose on either side of the cockpit',()=>{
+ const run=game();const result=run(`(()=>{
+   let gap=Infinity,orientations=0;
+   for(const i of [0,1]){
+     const hull=Models.ship(i);
+     for(const side of [-1,1])for(const clearance of [1.45,1.8]){
+       const {at,mesh}=boardingSteps(hull,clearance,side);
+       if(Math.abs(contactTree(mesh).lo[1])>.003)throw Error('Stair wheel clear of floor');
+       const sill=V.mul(hull.boardingSill,pilotHullScale),top=clearance+sill[1]-.45;
+       const tread=meshContact(mesh,[0,top+.25,.28],[0,-1,0],.4);
+       if(!tread||Math.abs(tread.distance-.25)>.001)throw Error('Landing height');
+       for(let j=0;j<mesh.p.length;j+=9){
+         const local=V.mul(V.sub(V.add(at,mesh.p.slice(j,j+3)),[0,clearance,0]),1/pilotHullScale);
+         const hit=meshContact(hull,[side*3,local[1],local[2]],[-side,0,0],3);
+         if(hit)gap=Math.min(gap,(side*local[0]-(3-hit.distance))*pilotHullScale);
+       }
+       orientations++;
+     }
+   }
+   return {gap,orientations};
+ })()`);
+ assert.equal(result.orientations,8);assert.ok(result.gap>.025&&result.gap<.4,JSON.stringify(result));
 });
 
 test('Eisenmark has eight surveyed lines, a separate landing ring and a safe entry outside the primary',()=>{

@@ -125,6 +125,11 @@ function parkedGearSockets(mesh){
  }
  gearSockets.set(mesh,sockets);return sockets;
 }
+function boardingSteps(hull,clearance,side){
+ if(!hull.boardingSill)return null;
+ const [x,y,z]=V.mul(hull.boardingSill,pilotHullScale),height=clearance+y-.45;
+ return {mesh:Landmarks.boardingStair(height,side),at:[side*(x+.43),0,z],key:'boarding steps '+height.toFixed(3)+' '+side};
+}
 function parkedEnvelope(direction){
  let lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
  function include(mesh,origin,k,axes){
@@ -139,7 +144,9 @@ function parkedEnvelope(direction){
  visitPlayerEquipment(craft,{mesh(key,build,pos,k,axes){include(build(),pos,k,axes)}});
  const clearance=Math.max(1.45,.58-lo[1]);
  lo[1]+=clearance;hi[1]+=clearance;
- return {lo,hi,clearance};
+ const steps=boardingSteps(shipMesh(ship().model),clearance,direction[0][2]>0?-1:1);
+ if(steps)include(steps.mesh,mountToWorld(steps.at,[0,0,0],direction,1),1,direction);
+ return {lo,hi,clearance,steps};
 }
 function parkedLayout(v,aspect){
  const {plan}=v,pad=hangarDeckOnScreen(plan,aspect);
@@ -198,6 +205,7 @@ function drawHangarShadow(canvas,r,placement,sockets,light){
   }
  }
  cast(shipMesh(ship().model),pos,pilotHullScale,direction);
+ if(envelope.steps)cast(envelope.steps.mesh,mountToWorld(envelope.steps.at,floor,direction,1),1,direction);
  const {service}=placement,cart=V.add(floor,service.offset);
  cast(service.mesh,cart,1,V.basis());
  visitPlayerEquipment({pos,direction},{mesh(key,build,p,k,axes){cast(build(),p,k,axes)}});
@@ -246,6 +254,10 @@ function drawHangarInterior(v){
  r.begin(cam,null,'#778998',prefs.quality,null,{pos:V.add(cam.eye,light),directional:true});
  const {service}=placement;
  r.mesh('apron service '+service.type+service.finish,service.mesh,V.add(floor,service.offset),1,V.basis());
+ if(envelope.steps){
+  const steps=envelope.steps;
+  r.mesh(steps.key,steps.mesh,mountToWorld(steps.at,floor,direction,1),1,direction);
+ }
  const sockets=parkedGearSockets(shipMesh(ship().model));
  if(service.type==='power'){
   const cable=apronPowerLead(service,sockets,direction);

@@ -841,6 +841,10 @@ function documentationPreview(scene,pointShip){
  }
  look(body,scene.offset||[32,25,-Math.max(115,body.r*2.8)]);
  flight.view=scene.view||'cockpit';
+ if(scene.controls==='strafe'){
+  keys.add('KeyD');updateFlight(.06);keys.delete('KeyD');
+  if(flight.sideThrust<.5||!shipMesh(ship().model).maneuverPorts)throw Error('Missing active lateral jets');
+ }
  if(scene.controls==='boost'){
   if(flight.view==='turret'){flight.turretYaw=.7;flight.turretPitch=.52;}
   keys.add('Tab');for(let i=0;i<70;i++)updateFlight(1/120);
