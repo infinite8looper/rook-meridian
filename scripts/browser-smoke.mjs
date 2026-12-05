@@ -227,7 +227,13 @@ try{
      click('skip');
      const audio=await fetch(VoiceBank.clips[VoiceBank.key(hearthMeetings.bar[0][1],'Bartender')]);
      const pcm=await new OfflineAudioContext(1,1,24000).decodeAudioData(await audio.arrayBuffer());
-     click('hearth:skip');click('hearth:lonner');click('dock:outfit');
+     for(const place of ['counter','aisle','booth']){
+       click('hearth:next');
+       if(hearthBarVisit.place!==place)throw Error('Could not reach '+place+' from the bar door');
+     }
+     click('hearth:window');
+     if(!p.recruitment.watchingWard)throw Error('Ward window unavailable from booth');
+     click('hearth:window');click('hearth:skip');click('hearth:lonner');click('dock:outfit');
      const room=new Image();room.src=Art.url('art/hearth-handover.webp');await room.decode();
      click('hearth:skip');click('hearth:next');click('hearth:accept');
      const docked=mode==='station'&&p.port==='Manhattan'&&!p.recruitment;

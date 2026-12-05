@@ -2893,7 +2893,7 @@ test('Hearth attendants hold both rails, the family keep their hands together an
 });
 test('Hearth speech opens only the speaking face and the lower lip returns to its photograph',()=>{
  const run=game();const state=run(`(()=>{
-   const mesh=Landmarks.deckHead('doctor'),skin=new DeckNeckSkin(mesh),rot=[0,0,0,1];
+   const mesh=Landmarks.deckHead('doctor'),skin=new DeckJointSkin(mesh),rot=[0,0,0,1];
    const f=hearthArrivalFrames.find(f=>f.speaker==='Sima Ilyan');let peak=0,other=0;
    for(let t=f.at;t<f.at+f.seconds;t+=.035){
     peak=Math.max(peak,arrivalSpeech(t,'doctor'));other=Math.max(other,arrivalSpeech(t,'rook'),arrivalSpeech(t,'kez'));
@@ -2904,6 +2904,27 @@ test('Hearth speech opens only the speaking face and the lower lip returns to it
  })()`);
  assert.ok(state.peak>.85&&state.other===0&&state.quiet===0,JSON.stringify(state));
  assert.ok(state.gap>.010&&state.gap<.013&&state.rest<1e-6,JSON.stringify(state));
+});
+
+test('Hearth saves the walk across the bar and the window overlooks the actual ward doors',()=>{
+ const run=game();
+ run(`p=newPilot('classic');spawnLocal();beginHearthRecruitment();
+   hearthAction('next');hearthAction('next');renderHearthBar(3.2);
+   let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic')`);
+ assert.ok(run("hearthBarVisit.place==='aisle'&&hearthBarVisit.age===3.2&&hearthBarVisit.clock===3.2"));
+ run(`hearthAction('next');let spoken=0;AudioDeck.speak=()=>spoken++;
+   hearthAction('window');let toggleTime=hearthBarVisit.lineAge`);
+ assert.ok(run('p.recruitment.watchingWard&&hearthBarVisit.place==="booth"&&p.recruitment.bar===1&&spoken===0'));
+ const obstruction=run(`(()=>{
+   const eye=renderer.cam.eye,target=[0,1.48,21.80],axis=V.unit(V.sub(target,eye)),limit=dist(eye,target);
+   return [meshContact(Landmarks.hearthArrivalHall(),eye,axis,limit),
+    meshContact(Landmarks.hearthBarRoom(),V.sub(eye,hearthBarOrigin),axis,limit)];
+ })()`);
+ assert.ok(obstruction.every(x=>x===null),JSON.stringify(obstruction));
+ run(`stored=JSON.stringify(p);startPilot('classic');hearthAction('window');hearthAction('next');`);
+ assert.ok(run("hearthBarVisit.place==='booth'&&p.recruitment.bar===2&&!p.recruitment.watchingWard"));
+ run(`delete p.recruitment.barPlace;delete p.recruitment.barMoment;stored=JSON.stringify(p);startPilot('classic')`);
+ assert.ok(run("hearthBarVisit.place==='booth'&&p.recruitment.bar===2"));
 });
 
 test('both Hearth recruitment conversations survive reload and lead to a docked ship handover',()=>{
@@ -3785,7 +3806,7 @@ test('the light on the bent neck follows the actual moving skin surface',()=>{
     const point=(angle,level)=>[.061*Math.sin(angle),level,.061*Math.cos(angle)];
     const vertices=[point(a,y),point(a-delta,y),point(a+delta,y),point(a,y-delta),point(a,y+delta)];
     const normal=V.unit([Math.sin(a),0,Math.cos(a)]);
-    const posed=new DeckNeckSkin({p:vertices.flat(),n:vertices.flatMap(()=>normal)}).pose(rotation);
+    const posed=new DeckJointSkin({p:vertices.flat(),n:vertices.flatMap(()=>normal)}).pose(rotation);
     const p=i=>Array.from(posed.p.slice(i*3,i*3+3));
     const geometric=V.unit(V.cross(V.sub(p(2),p(1)),V.sub(p(4),p(3))));
     worst=Math.max(worst,1-V.dot(geometric,posed.n.slice(0,3)));
@@ -3796,11 +3817,39 @@ test('the light on the bent neck follows the actual moving skin surface',()=>{
  assert.ok(error<.00001,'neck shading differs from the posed surface by '+error);
 });
 
+test('the sewn shoulder stays with the coat while a raised sleeve and its cuff follow the arm',()=>{
+ const run=game();const result=run(`(()=>{
+   let seam=0,cuff=0,turn=0,sewn=0;
+   for(const t of [32,85,87]){
+    const cart=hearthStretcherPose(t),parts={};
+    renderer.mesh=(key,mesh,pos,size,axes,material)=>{parts[key]={axes,mesh,material}};
+    for(const actor of hearthArrivalCast(t,cart)){
+     arrivalActor(actor,t);
+     for(const side of [-1,1]){
+      const sleeve=parts['arrival sleeve '+actor.role+side],torso=parts['arrival uniform '+actor.role];
+      const mesh=typeof sleeve.mesh==='function'?sleeve.mesh():sleeve.mesh;
+      const posed=new DeckJointSkin(mesh).pose(sleeve.material.shoulder);
+      for(let i=0;i<mesh.p.length;i+=3){
+       const local=mesh.p.slice(i,i+3),world=worldWeaponAxis(Array.from(posed.p.slice(i,i+3)),sleeve.axes);
+       if(local[1]>=shoulderEnd){seam=Math.max(seam,dist(world,worldWeaponAxis(local,torso.axes)));sewn++}
+       if(local[1]<-.20){
+        cuff=Math.max(cuff,dist(world,worldWeaponAxis(local,sleeve.axes)));
+        turn=Math.max(turn,dist(world,worldWeaponAxis(local,torso.axes)));
+       }
+      }
+     }
+    }
+   }
+   return {seam,cuff,turn,sewn};
+ })()`);
+ assert.ok(result.seam<1e-6&&result.cuff<1e-6&&result.turn>.10&&result.sewn>100,JSON.stringify(result));
+});
+
 test('the lower neck stays in the collar and the skin turns progressively toward the jaw',()=>{
  const run=game();const sample=run(`(()=>{
    const heights=[-.04,-.006,.015,.033,.055,.072,.11];
    const rest={p:heights.flatMap(y=>[.045,y,-.032]),n:heights.flatMap(()=>[0,0,-1])};
-   const skin=new DeckNeckSkin(rest);
+   const skin=new DeckJointSkin(rest);
    let baseError=0,jawError=0,lengthError=0,normalError=0,turns=0;
    for(const deckAge of [4.7,5.9,13.4,15.1]){
     const parts={};renderer.mesh=(key,make,pos,scale,axes,mode)=>{parts[key]={axes,mode}};
@@ -3836,7 +3885,7 @@ test('the chin and lower lip stay with the face when the medic looks down at the
  const result=run(`(()=>{
   let rotation;renderer.mesh=(key,build,pos,scale,basis,mode)=>{if(key==='custody-head-medic')rotation=mode.neck};
   cinema={deckAge:11.8};renderCustodyDeck();
-  const mesh=Landmarks.deckHead('medic'),posed=new DeckNeckSkin(mesh).pose(rotation);
+  const mesh=Landmarks.deckHead('medic'),posed=new DeckJointSkin(mesh).pose(rotation);
   let jawError=0,chin=0,lip=0;
   for(let i=0;i<mesh.p.length;i+=3){
    const [x,y,z]=mesh.p.slice(i,i+3);

@@ -1,6 +1,14 @@
 // These pilots run inside the browser capture tab. All drawing and HUD updates
 // belong to the shipped game. No screenshot pixels are inputs to these recipes.
 function documentationPreview(scene,pointShip){
+ if(scene.hearthBar){
+  p=newPilot('classic');spawnLocal();beginHearthRecruitment();
+  const actions={entrance:0,counter:1,aisle:2,booth:4}[scene.hearthBar];
+  for(let n=0;n<actions;n++)hearthAction('next');
+  if(mode!=='station'||hearthBarVisit?.place!==scene.hearthBar)throw Error('Hearth bar visit did not reach '+scene.hearthBar);
+  if(scene.watchWard){hearthAction('window');if(!p.recruitment.watchingWard)throw Error('Booth window unavailable')}
+  renderHearthBar(scene.age||0);return ()=>renderHearthBar(0);
+ }
  if(scene.hearthArrival!=null){
   p=newPilot('classic');p.hearthArrival={at:scene.hearthArrival};spawnLocal();beginHearthArrival();
   if(cinema?.frames[cinema.index].shot!=='arrival')throw Error('Hearth medical arrival missing');

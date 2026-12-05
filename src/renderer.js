@@ -13,7 +13,7 @@ const V = {
 };
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // Row 33 of the fitted head crosses the seam between the lips, in head coordinates.
-const crewLipY=1.335+.346*33/90-1.392;
+const crewLipY=1.335+.346*29/90-1.392;
 function crewJawWeight(x,y,z,edge){
  if(y>crewLipY+.001||Math.abs(y-crewLipY)<.001&&edge!==-3)return 0;
  return smoothStep(clamp((z-.053)/.042,0,1))*(1-smoothStep(clamp((Math.abs(x)-.018)/.032,0,1)))*
@@ -43,6 +43,7 @@ function sphereMesh(lon=44,lat=26){
 // Heights are local to the crew's neck pivot. Both renderers keep the skin
 // at the collar with the torso and apply the full head turn above the jaw.
 const collarHeight=-.006,jawHeight=.072,chinHeight=.008,jawBack=.013,jawFront=.075;
+const shoulderStart=-.095,shoulderEnd=.030;
 const commonGL=`
 precision highp float;
 uniform vec3 eye,vr,vu,vf; uniform vec2 lens;
@@ -174,10 +175,10 @@ class SpaceRenderer{
   }`;
   this.geo=program(commonGL+`
   attribute vec3 aP,aN,aC; attribute float aE; attribute vec2 aUV; varying vec2 surfaceUV; uniform mat3 orient; uniform vec3 pos,scale; varying vec3 normal,col,loc,fromEye,localN; varying float em;
-  uniform vec4 fault,grain,collarRotation;uniform float rockVein,jawOpen;
+  uniform vec4 fault,grain,jointRotation;uniform float rockVein,jawOpen,sleeveJoint;
   void main(){
    vec3 point=aP,n=aN;col=aC;surfaceUV=aUV;
-   if(collarRotation.w>0.&&aP.y<${jawHeight}){
+   if(jointRotation.w>0.&&(sleeveJoint>.5?aP.y>${shoulderStart}:aP.y<${jawHeight})){
     // The jaw descends towards the chin. The lips and the projecting chin
     // must stay on the skull even at the height of the back of the collar.
     float f=clamp((aP.z-${jawBack})/${jawFront-jawBack},0.,1.);
@@ -185,13 +186,18 @@ class SpaceRenderer{
     float span=roof-(${collarHeight});
     float t=clamp((aP.y-(${collarHeight}))/span,0.,1.);
     float weight=1.-t*t*(3.-2.*t);
-    vec4 blend=mix(vec4(0.,0.,0.,1.),collarRotation,weight);
-    vec4 q=normalize(blend);
     // The rotation changes along the neck. Carry the lighting normal with
     // both surface tangents as the head turns over the fixed collar.
     float roofSlope=${(chinHeight-jawHeight)*6/(jawFront-jawBack)}*f*(1.-f);
     vec3 gradient=(-6.*t*(1.-t)/span)*vec3(0.,1.,-t*roofSlope);
-    vec3 flex=cross(collarRotation.xyz,aP)*(2./dot(blend,blend));
+    if(sleeveJoint>.5){
+     t=clamp((aP.y-(${shoulderStart}))/${shoulderEnd-shoulderStart},0.,1.);
+     weight=t*t*(3.-2.*t);
+     gradient=vec3(0.,6.*t*(1.-t)/${shoulderEnd-shoulderStart},0.);
+    }
+    vec4 blend=mix(vec4(0.,0.,0.,1.),jointRotation,weight);
+    vec4 q=normalize(blend);
+    vec3 flex=cross(jointRotation.xyz,aP)*(2./dot(blend,blend));
     n=normalize((1.+dot(gradient,flex))*n-dot(flex,n)*gradient);
     point+=2.*cross(q.xyz,cross(q.xyz,point)+q.w*point);
     n+=2.*cross(q.xyz,cross(q.xyz,n)+q.w*n);
@@ -350,6 +356,30 @@ class SpaceRenderer{
       result*=floorLight.r;
      }
     }
+   }
+   else if(mode==26){
+    // Surfaces in the arrivals bar receive cool apron light through its
+    // east windows and warm, local illumination from its six pendants.
+    bool mapped=surfaceUV.x>=0.&&atlasReady>0.;
+    vec3 paint=mapped?texture2D(surfaceAtlas,surfaceUV).rgb:col;
+    bool wood=mapped&&surfaceUV.x<.5&&surfaceUV.y<.5;
+    bool hide=mapped&&surfaceUV.x>.5&&surfaceUV.y<.5;
+    bool brass=mapped&&surfaceUV.x<.5&&surfaceUV.y>.5;
+    vec3 albedo=pow(max(paint,vec3(.001)),vec3(2.2));
+    float windowFalloff=clamp((loc.x+5.)*.10,0.,1.);
+    vec3 daylight=vec3(.17,.23,.31)*(.29+.71*windowFalloff)*(.6+.4*max(nn.x,0.));
+    vec3 linear=albedo*(vec3(.15,.125,.11)+daylight);
+    float gloss=brass?.30:hide?.036:wood?.105:.084;
+    for(int j=0;j<3;j++)for(int i=0;i<2;i++){
+     vec3 lightAt=vec3(i==0?-1.34:3.,.84,j==0?-4.03:(j==1?-.22:4.06));
+     vec3 delta=lightAt-loc,ray=normalize(delta);
+     float d2=dot(delta,delta),nd=max(0.,dot(nn,ray));
+     float h=max(0.,dot(nn,normalize(ray+view)));
+     float spec=gloss*pow(h,brass?75.:wood?48.:28.);
+     linear+=vec3(1.,.70,.39)*(albedo*(.07+.93*nd)+spec*nd)*1.55/(1.+.66*d2);
+    }
+    linear+=albedo*max(0.,em)*3.2;
+    result=pow(clamp(linear,0.,1.),vec3(1./2.2));
    }
    else if(mode==25){
     float facing=dot(nn,view);if(facing<=0.)discard;
@@ -749,7 +779,7 @@ class SpaceRenderer{
   return result;
  }
  mesh(key,build,pos,scale=1,basis=null,mode=0,color='#ffffff',texture=null,deckLight=null,revealZ=null,paintCenter=null,geology=null){
-  const material=typeof mode==='object'?mode:null,neck=material?.neck,eyes=material?.eyes,jaw=material?.jaw||0;
+  const material=typeof mode==='object'?mode:null,rotation=material?.neck||material?.shoulder,eyes=material?.eyes,jaw=material?.jaw||0;
   if(material)mode=material.mode;
   if((mode===15||mode===25)&&this.gl&&this.ringMeshes){
    this.ringMeshes.push([key,build,pos,scale,basis,mode]);return;
@@ -786,11 +816,13 @@ class SpaceRenderer{
    revealAxis=basis.map((axis,i)=>V.dot(axis,plane.axis)*scale[i]/plane.scale);
    revealZ=V.dot(V.sub(plane.origin,pos),plane.axis)/plane.scale;
   }
-  if(!gl){this.faces.push({obj,owner:this.canvasBody,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,deckLight,revealZ,revealAxis,neck,eyes,jaw});return}
+  if(!gl){this.faces.push({obj,owner:this.canvasBody,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,deckLight,revealZ,revealAxis,rotation,eyes,jaw});return}
   const p=this.geo;
-  if(neck||this.flexedNeck){
-   gl.uniform4fv(this.loc(p,'collarRotation'),neck||[0,0,0,0]);this.flexedNeck=!!neck;
+  if(rotation||this.flexedJoint){
+   gl.uniform4fv(this.loc(p,'jointRotation'),rotation||[0,0,0,0]);this.flexedJoint=!!rotation;
   }
+  const sleeveJoint=!!material?.shoulder;
+  if(sleeveJoint!==this.sleeveJoint){gl.uniform1f(this.loc(p,'sleeveJoint'),Number(sleeveJoint));this.sleeveJoint=sleeveJoint}
   if(eyes||this.movingEyes){gl.uniform2fv(this.loc(p,'pupilShift'),eyes||[0,0]);this.movingEyes=!!eyes}
   if(jaw||this.movingJaw){gl.uniform1f(this.loc(p,'jawOpen'),jaw);this.movingJaw=jaw}
   const materialScale=obj.m.materialScale||1;

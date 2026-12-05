@@ -4,6 +4,8 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Human motion and scene detail
 
+- [ ] Compare the Hearth bar with `hearth-bar.webp` and `hearth-last-booth.webp` from the seated, counter and doorway views. Inspect the mugs, wear on the equipment, contact shadows, window frames, practical lamps and neighboring tables at actual play distance. Review Rook and Kade in motion before final sign-off.
+
 - [ ] Obtain Jeremy’s final sign-off on the receiving walk and valve check. Review the medic and both escorts from launch of the shot to release and save fresh WebGL and Canvas footage.
 - [ ] Audit every setting against its illustrated reference. Check foreground objects, middle-distance activities, background architecture, model profiles, surface relief, material wear, object contact and lighting. Record remaining differences for each location.
 - [ ] Evaluate a properly rigged and redistributable human base against the existing cast, including head and hair deformation, finger curl, shoulder roll and foot planting. Compare motion in the browser before adopting it.

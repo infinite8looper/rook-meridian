@@ -1261,6 +1261,18 @@ The relief boat reaches Hearth’s eastern apron. Kez accompanies the stretcher,
 | --- | --- |
 | ![Rook reaches for the admissions reader across from Doctor Ilyan](https://infinite8looper.github.io/rook-meridian/previews/hearth-ward-admission.webp) | ![The party separates as the stretcher proceeds to the ward](https://infinite8looper.github.io/rook-meridian/previews/hearth-ward-departure.webp) |
 
+Inside the arrivals bar, the bartender works the counter while Kade waits at the last booth. Walk across the room to join her. The window overlooks the same ward doors the rescue team used.
+
+| Entering from the apron | At the brass taps |
+| --- | --- |
+| ![The Hearth bar from its street door](https://infinite8looper.github.io/rook-meridian/previews/hearth-bar-entrance.webp) | ![Rook at the working bar counter](https://infinite8looper.github.io/rook-meridian/previews/hearth-working-counter.webp) |
+
+| Crossing to Kade | The window table |
+| --- | --- |
+| ![Rook crossing the occupied bar](https://infinite8looper.github.io/rook-meridian/previews/hearth-through-the-bar.webp) | ![Meeting Kade at the last booth](https://infinite8looper.github.io/rook-meridian/previews/hearth-window-table.webp) |
+
+From the booth, select **Look out at admissions** to see the ward from Rook’s seat. [Look through the bar window](https://infinite8looper.github.io/rook-meridian/previews/hearth-bar-ward-window.webp)
+
 In free flight or after the Hearth reunion, fly about 17.5 km east-northeast from Glass Gate Station in Veil-17. Thirteen pieces of the station are still there, from the customs watch and passenger quarters to the water plant and the freight lift. Approach a piece and use **O** to read its section plates. Rook’s notebook keeps the fix, his recollection and a model you can turn to inspect the exposed decks.
 
 | The receiving hall | Lift crew quarters |
