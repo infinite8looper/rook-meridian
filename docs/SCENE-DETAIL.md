@@ -2,7 +2,7 @@
 
 Jeremy wants the live scene to hold up beside its illustrated counterpart. Check a wide shot at normal play distance, an occupant’s view of the room, and the closest approach to a used object. Watch the transition between them. Move the camera far enough sideways to see whether a part has thickness, how it attaches and what is visible behind it. Follow a character’s hand to the contact point. Compare a real browser capture with the indicated image in `assets/art/`. Keep the visual review open until the geometry, movement, lighting and population all hold up in play. [Player brief](PLAYER-BRIEF.md#human-movement-and-scene-construction) · [Campaign sequence](CAMPAIGN-REBUILD.md)
 
-The columns below describe what to build or inspect. An illustration in this register identifies a reference. Registration of a screenshot establishes that the game can capture a view. Neither establishes Jeremy’s visual approval. The opening, Hearth medical arrival, bar, motor pool, Slate handover and Beckford lab have live capture evidence in the handoff. Verify each later set through its own gameplay route. [Current handoff](HANDOFF.md) · [Registered gameplay captures](../scripts/previews/scenes.mjs)
+The columns below describe what to build or inspect. An illustration in this register identifies a reference. Registration of a screenshot establishes that the game can capture a view. Neither establishes Jeremy’s visual approval. The opening, Hearth medical arrival, bar, motor pool, Slate handover and Beckford lab have live capture evidence in the handoff. Verify each later set through its own gameplay route. [Current handoff](HANDOFF.md) · [Gameplay capture generator](../scripts/generate-previews.mjs)
 
 ## Arrival and early contracts
 

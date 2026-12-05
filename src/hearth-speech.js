@@ -76,6 +76,42 @@ const hearthSpeech={
   "seconds": 4.4,
   "envelope": "##+bbbVS6]b\\/#*MbU)##NW?##,G>1)########:ObY_K:\\S2>ZXQIMA,#NYHI`X4#NHA_bU>###H[O(@WK&####"
  },
+ "Mair Bell\nShe counts us twice. Four cutters and two visitors tonight. If she asks your names, tell her I already know them.": {
+  "seconds": 7.76,
+  "envelope": "##########a,*b`^?#aY0###LaWE?##################WbbM,A^PX_\\P.#LVH#UbHObAF]LZ?###QVWTOG############X6##bbZS3####U_XZbbaZVV.#####I\\ZXWWYUWa_ZL^VZ]ZJHKD?=/#####"
+ },
+ "Mair Bell\nYou can keep your sidearm. Could one of you hold this bolt while I get the socket on it?": {
+  "seconds": 4.8,
+  "envelope": "#########Eb_5SbH#bQ#VI##WXSCDA@>=.##########\\VC9Y`b_>@UU26WX6)bI##GYZL-8GJJLG#V)?3#9RM2BKSTWZVL#"
+ },
+ "Kade\nHere. That pilot you mentioned outside. Did he ever get home?": {
+  "seconds": 3.121,
+  "envelope": "######_b]<&####VX#*8[bb[>Qb^WM&?KNOC##DHCA7#LKRPWCN:WBEOMNJC*##"
+ },
+ "Mair Bell\nNo. His daughter lived with us that winter. She’s at the traffic desk now. She knows which ships I used to run with.": {
+  "seconds": 7.76,
+  "envelope": "####7Oa]ZYSB2*############\\=#O`Z[ZbRDbI##V@5QM*#JSE/IQO0/F?9###########JbH_M#X-#+_XU19Q##DWO7###SSOONMG6###########;bbb]^\\/3Ib7###Qb###IRRHO?##HHMPNPMMJC###"
+ },
+ "Elias Rook\nI wondered who was flashing that little lamp when we came in.": {
+  "seconds": 3.12,
+  "envelope": "#########2CUVTObDbbX_3##b`TV9#RNJIC35F>E<;@<;<5#4ACB/#KRNOJA4$#"
+ },
+ "Mair Bell\nShe counts us twice. Tonight she has all three cutters and the pair of you. I’ll leave your names out of the book.": {
+  "seconds": 6.64,
+  "envelope": "#########NJ-babI4_3###AbZO?###############_bb[V6##&b]=,&`bP##NbH((JTAXVR/<TR*'>Y\\XXA#F\\ZM=+#######9DJDOP@9XTYYZWH#SR@I/#M1MZQ4$######"
+ },
+ "Mair Bell\nShe still has a lamp lit for the cutters we lost. I’ll go up and sit with her when we’ve got your seat straight.": {
+  "seconds": 6,
+  "envelope": "#########Q;##bbVI^Q8Z_bTRO2+X[/#2UF=(4YLVY=#KXGMFB>)#############2T[M4b_bZN#DS?#2b;@\\0#UVWRNRPTR'#VZNBH(##QB###2UI9#####"
+ },
+ "Kade\nLook at the new warrant. A million credits for a piece of stone and the people who touched it. We need to find Quill.": {
+  "seconds": 6,
+  "envelope": "#4[CIRbbbPbbbY[H,######/?GKSWVZ\\^WE&$GMHK1###AD/#5E#8/###NRQOJ:/'0>D&J;=E<E$3GC###71###########=LRP&9#=EN=#)#TOG=/*#####"
+ },
+ "Mair Bell\nYou can have the Greyhaven and Scholar’s Reach fixes. Browse the racks, mend what you can, then come up on my channel outside.": {
+  "seconds": 7.68,
+  "envelope": "#######6a^CbbbaF1U1E^X^`IM`a;b_ZL###N^Y[_bG#1Qbb####\\J###VD##########RYYYP/'ZK]XVP4#######HS_ZJ<[J>YA)7PPOMF1######EbW;?]YbM#YRMVP##LXQSQQUS8##FVSRNF'####"
+ },
  "Bartender\nThe woman by the window is Kade. Take your change with you, pilot. Last man who left money on my counter never came back for it.": {
   "seconds": 8.48,
   "envelope": "###8bNZbY^XSH\\YF_KUbVVP\\UTH##'2NZUMI<'########U^:#Sa(#3abXTBAY;#:GTM2#6FEB<;1######Ub_[U:##=UUSSID>QG\\S'##JT[WTU]MXNOQOD#(0KNO<@PG5######JbbbVQbL#2T_SF'WO<###AE=91#######"

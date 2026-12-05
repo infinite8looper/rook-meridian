@@ -166,6 +166,13 @@ async function openingSound(hearth){
   tickSoundtrack(1/30);
  },()=>{AudioDeck.setVoice(true);startPilot('classic');if(hearth)advanceScene(true)});
 }
+async function workshopVisitSound(room){
+ return recordGameSound(workshopVisits[room].seconds*30,i=>{
+   if(i===0)workshopVisitBegin(room);
+   else (room==='lantern'?advanceLanternPress:advanceBeckfordBench)(1/30);
+   workshopVisitInput(room,i,30);tickSoundtrack(1/30);
+ },()=>AudioDeck.setVoice(true));
+}
 async function barVisitSound(){
  return recordGameSound(38*30,i=>{barVisitInput(i,30);tickSoundtrack(1/30)},()=>{
   AudioDeck.setVoice(true);p=newPilot('classic');spawnLocal();beginHearthRecruitment();

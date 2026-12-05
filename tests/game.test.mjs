@@ -5037,6 +5037,43 @@ test('Beckford’s collector station takes two physical hits from the lead cruis
  assert.ok(run("ignored&&intact&&shot==='final'&&held&&before&&p.beckfordDestroyed&&pieces===4"));
 });
 
+test('Mair keeps hold of the ratchet and Kade steadies its clamp through every loaded and return stroke',()=>{
+ const run=game(true);run(`p=newPilot('classic');p.chapter=3;p.system='Magellan';p.port='Mactan Base';p.wayfarerSurvey=1;
+ p.mission={source:'story',index:3,step:allStory()[3].steps.findIndex(s=>s.refugeRoom==='lantern'),n:0,departureRevision:2,system:p.system,refugeLine:1};
+ spawnLocal();let person='',slip=0,pressGap=0,operators=new Set(),lastRotation=-1;
+ renderer.mesh=(k,build,at,scale,axes)=>{
+   if(typeof k!=='string')return;
+   if(k.startsWith('arrival uniform '))person=k.slice(16);
+   const pose=lanternPressPose(p.mission.seatPress);
+   if(k.startsWith('tool grip ')){
+     const goal=person==='mair'?pose.hand:V.add(lanternBench.clamp,[0,-.04,0]);
+     slip=Math.max(slip,dist(mountToWorld([0,-.035,.09],at,axes,1),goal));operators.add(person);
+   }
+   if(k==='Lantern pressure screw'){
+     pressGap=Math.max(pressGap,Math.abs(at[1]-.153-lanternRailHeight(.5,pose.compression)-.005));
+   }
+ };
+ showOutlawRoom();outlawRoomAction('inspect');outlawRoomAction('stroke');renderLanternWorkshop(.21);outlawRoomAction('stroke');
+ const s=p.mission.seatPress,locked=s.target===1&&s.travel>0&&s.travel<1;
+ const serialized=JSON.stringify(p);readStore=()=>JSON.parse(serialized);startPilot('classic');
+ const restored=lastPortTab==='refuge'&&p.mission.seatPress.inside&&p.mission.seatPress.travel===s.travel;
+ let reversed=false,observedReturn=false,previous=0,priorAngle=0;
+ for(let stage=1;stage<=3;stage++){
+   if(stage>1)outlawRoomAction('stroke');
+   for(let j=0;j<40;j++){
+     renderLanternWorkshop(.1);const pose=lanternPressPose(p.mission.seatPress);
+     reversed||=pose.rotation<lastRotation-1e-7;
+     observedReturn||=pose.angle<priorAngle&&Math.abs(previous-pose.rotation)<1e-7;
+     previous=lastRotation=pose.rotation;priorAngle=pose.angle;
+   }
+ }
+ const entry=p.notebook[JSON.stringify(['consignment','lantern-ejector-seat'])],view=notebookModel(entry,renderer);
+ const held=p.mission.refugeLine;outlawRoomAction('next');const retained=p.mission.refugeLine===held;
+ outlawRoomAction('inspect');outlawRoomAction('next');`);
+ assert.ok(run("locked&&restored&&operators.size===2&&slip<.001&&pressGap<.0001&&!reversed&&observedReturn"));
+ assert.ok(run("retained&&p.mission.refugeLine===2&&p.mission.seatPress.travel===3&&view.mesh===Landmarks.lanternSeat()&&notebookNote(entry).includes('eighteen millimetres')"));
+});
+
 test('Beckford gate requests wait for Kade to fly through and manual flight cancels a queued crossing',()=>{
  const run=surveyedCollectorFlight();
  run(`s.open=true;p.beckfordDestroyed=true;u.atGate=true;u.gaveUp=true;u.heard.push('firstThrough');

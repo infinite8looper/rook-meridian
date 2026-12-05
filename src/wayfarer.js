@@ -324,15 +324,21 @@ function showOutlawRoom(){
  const line=p.mission.refugeLine||0,keys=roomDialogue(room),[speaker,spoken]=wayfarerTalk[keys[line]];
  const lantern=room==='lantern',choosing=!lantern&&line===3;
  mode='station';page='station';lastPortTab='refuge';
- setBackdrop('dock');backdrop.style.backgroundImage='linear-gradient(0deg,#051018 0%,transparent 42%),url("'+Art.url('art/'+(lantern?'lantern-workshop':'tobin-workshop')+'.webp')+'")';
+ if(lantern)beginLanternWorkshop(line,speaker,spoken);
+ else{setBackdrop('dock');backdrop.style.backgroundImage='linear-gradient(0deg,#051018 0%,transparent 42%),url("'+Art.url('art/tobin-workshop.webp')+'")'}
  const buttons=choosing?button('Tell him about Van Esch','refuge:tell','act primary')+button('Ask him for a minute','refuge:quiet','act'):
   button(line===keys.length-1?(lantern?'Stay and refit':'Open the equipment counter'):'Continue','refuge:next','act primary');
- ui.className='hearth-meeting';ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+(lantern?'Lantern Anchor':'Greyhaven')+'</span><h1>'+(lantern?'The repair press':'Tobin’s equipment shop')+'</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header><section class="hearth-dialogue"><span class="eyebrow">'+esc(speaker)+'</span><p>'+esc(spoken)+'</p><div class="actions">'+buttons+'</div></section>';
+ ui.className='hearth-meeting';ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+(lantern?'Lantern Anchor':'Greyhaven')+'</span><h1>'+(lantern?'The repair press':'Tobin’s equipment shop')+'</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header><section class="hearth-dialogue">'+(lantern?'<strong class="hearth-inspection-readout">Seat runner</strong>':'')+'<span class="eyebrow">'+esc(speaker)+'</span><p>'+esc(spoken)+'</p><div class="actions">'+buttons+'</div></section>';
+ if(lantern){
+   lanternPressControls();
+ }
  ensurePadFocus();AudioDeck.speak(spoken,speaker);save();
 }
 function outlawRoomAction(key){
  const room=outlawRoom();if(!room||lastPortTab!=='refuge'||mode!=='station')return;
  const m=p.mission,line=m.refugeLine||0;
+ if(room==='lantern'&&['inspect','stroke'].includes(key)){lanternPressAction(key);return}
+ if(room==='lantern'&&m.seatPress?.inside)return;
  if(room==='tobin'&&line===3){if(!['tell','quiet'].includes(key))return;p.tobinReply=key}
  else if(key!=='next')return;
  if(line<roomDialogue(room).length-1){m.refugeLine=line+1;showOutlawRoom();return}

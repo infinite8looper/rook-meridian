@@ -227,7 +227,7 @@ class DeckRaster {
       q[8]+=Math.max(0,cosine)*1.5*lamp[3]/(1+(mode===27?.55:.030)*d2);
      }
     }
-    if(actor&&camera.enclosedLab){q[5]*=.74;q[8]*=.48}
+    if(actor&&camera.enclosedWorkroom){q[5]*=.74;q[8]*=.48}
     if(mode===27){
      q[5]=.27+.15*Math.max(0,bounce)+Math.max(0,e[k])*1.45;
     }

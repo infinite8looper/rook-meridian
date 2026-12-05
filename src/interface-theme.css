@@ -143,6 +143,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .hearth-inspecting .actions:not(.beckford-controls)>button:not([data-action^="hearth:view-"]){display:none}
 .hearth-inspecting .hearth-inspection-readout{display:block;color:var(--amber);margin-bottom:.4rem}
 .hearth-inspecting .actions{gap:.3rem}
+.hearth-inspecting .actions button[hidden]{display:none}
 .hearth-inspecting .actions button{padding:.35rem .55rem}
 @media(pointer:coarse){.hearth-inspecting .actions button{min-height:42px}}
 @media(prefers-reduced-motion:reduce){.story-camera{transform:none;transition:none}}

@@ -110,6 +110,17 @@ async function preparePreview(scene){
   pointShip(V.unit(V.sub(V.mix(red.pos,wing.pos,.42),flight.pos)));flight.view='cockpit';focusId=red.id;
   queueFlightOrders(s.academyRun,'contact');radio=null;playFlightOrders(s.academyRun,escapeRadio);
   paint=()=>{renderFlightFrame(1/30);updateHUD()};
+ }else if(scene.kind==='workshopFilm'){
+  workshopVisitBegin(scene.visit);paint=()=>scene.visit==='lantern'?renderLanternWorkshop(0):renderBeckfordLab(0);
+ }else if(scene.kind==='lanternWorkshop'){
+  mission(3,'refugeRoom','lantern');p.wayfarerSurvey=1;spawnLocal();showOutlawRoom();
+  const click=key=>ui.querySelector('[data-action="refuge:'+key+'"]').click();
+  click('next');if(outlawRoom()!=='lantern'||p.mission.refugeLine!==1)throw Error('Mair has not received the seat');
+  if(scene.gauge){
+    click('inspect');click('stroke');for(let i=0;i<24;i++)renderLanternWorkshop(.1);
+    if(!p.mission.seatPress.inside||p.mission.seatPress.travel<.6)throw Error('Repair press did not move');
+  }
+  paint=()=>renderLanternWorkshop(0);
  }else if(scene.kind==='beckfordLab'){
   mission(3,'labMeeting',true);p.port='Beckford Research Station';spawnLocal();
   p.mission.labLine=beckfordTalk.door.length+1;showBeckford();

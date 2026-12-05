@@ -152,6 +152,7 @@ const catalog={
  'Landmarks.deckTempleHair':range('Landmarks.deckTempleHair','-1,1'),
  'Landmarks.restingCrewHand':range('Landmarks.restingCrewHand','-1,1'),
  'Landmarks.cartHub':range('Landmarks.cartHub','-1,1'),
+ 'Landmarks.lanternToolHand':range('Landmarks.lanternToolHand','-1,1'),
  'Landmarks.beckfordStone':range('Landmarks.beckfordStone','0,6,12,18,36,72'),
  'Landmarks.beckfordBulletin':range('Landmarks.beckfordBulletin','false,true'),
  'Landmarks.deckHead':range('Landmarks.deckHead',`'medic','port watch','guard','rook','doctor','kez','patient','orderly','porter','father','daughter','kade','bartender','van-esch'`),

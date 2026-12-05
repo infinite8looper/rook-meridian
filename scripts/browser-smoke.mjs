@@ -272,6 +272,25 @@ try{
    }finally{save=write}
  })()`);
  assert.ok(bench.dark&&bench.observed&&bench.views>.8&&bench.returned&&bench.line===8,'Laboratory controls '+JSON.stringify(bench));
+ const press=await evaluate(`(()=>{
+   const write=save;
+   try{
+     save=()=>{};p=newPilot('classic');p.chapter=3;p.system='Magellan';p.port='Mactan Base';p.wayfarerSurvey=1;
+     p.mission={source:'story',index:3,step:allStory()[3].steps.findIndex(s=>s.refugeRoom==='lantern'),n:0,departureRevision:2,system:p.system};
+     spawnLocal();showOutlawRoom();
+     const click=k=>ui.querySelector('[data-action="refuge:'+k+'"]').click();
+     click('next');click('inspect');click('stroke');renderLanternWorkshop(.2);
+     const mid=ui.querySelector('[data-action="refuge:stroke"]').disabled;
+     for(let i=0;i<3;i++){
+       if(i)click('stroke');
+       renderLanternWorkshop(4);
+     }
+     const aligned=ui.querySelector('.hearth-inspection-readout').textContent.includes('aligned');
+     if(renderer.gl?.getError())throw Error('Lantern seat press WebGL error');
+     click('inspect');click('next');return {mid,aligned,returned:p.mission.refugeLine===2&&!p.mission.seatPress.inside};
+   }finally{save=write}
+ })()`);
+ assert.deepEqual(press,{mid:true,aligned:true,returned:true});
  // A real hit test catches regressions in the warped glass and its touch capture.
  await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
  await send('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:1,mobile:true});

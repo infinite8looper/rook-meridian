@@ -2,6 +2,10 @@
 
 Jeremy flagged the medic’s upper arm spinning and her head facing away from the task during the Slate valve check. The reference action is a person pushing a loaded trolley, releasing one hand, turning a small pressure valve, reading the dial and taking the handle again. The original medical inspection and receiving-deck sequence remain subject to Jeremy’s visual sign-off. A grip-position test alone misses both defects he identified.
 
+## Mair on the seat press
+
+Compare the wide working stance and side-on grip with `assets/art/lantern-workshop.webp`. In the film `lantern-seat-repair`, Mair takes the socket through fifteen loaded arcs. The grip follows the outer handle and the driver stays seated when the pawl returns. Kade keeps the head of the bolt braced. Watch Mair’s eyes move from the tool to Kade when she answers. Compare knuckles, shoulder rotation, sleeve deformation, feet under the body, the heads’ silhouettes and the transition into the neck in the wide view. Their working hands use the same CC0 donor as the Hearth cast. Rebuild Mair’s fitted skin with `python3.11 scripts/fit-hearth-heads.py /path/to/base.obj --role mair`. The pinned source and license are below. Jeremy’s final sign-off on this performance is open.
+
 ## Van Esch, Kade and Rook in the collection lab
 
 Jeremy’s sign-off is open. Compare Van Esch’s profile, shoulder, wrist and thumb with `assets/art/beckford-lab.webp` while listening to his explanation under the work lamp. Check the look at Kade, the stone and the arrest receiver. The loupe is on an articulated stand. At working distance his eye is within three millimetres of the designed sightline and his fingertip touches the upper rim of the adjusting knob. During the camera move the hand settles on the bench and clears the stage. Check that the movement reads as deliberate and that the faces, sleeves, gloves and contact shadows remain convincing at both distances. Inspect the other two characters’ palms and shoulder armor when they lean on the bench.

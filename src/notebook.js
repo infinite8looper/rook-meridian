@@ -168,6 +168,7 @@ function notebookNote(e){
  if(e.type==='installation')return e.result||'I took my bearing off the installation itself. The listening buoy is several kilometres back along the approach.';
  if(e.type==='capital')return 'I drew the profile from outside the hull. Its length makes the nearest gun a better range mark than the center of the contact.';
  if(e.choirGate)return 'Three ridges divide the gate mouth. The little lights travel along the green inner edge even when no ships are crossing. Night Ferry had to stay behind.';
+ if(e.id==='lantern-ejector-seat')return 'A runner can look straight to the eye and still be eighteen millimetres out. Kade held the clamp while Bell took the bend out of ours. Her hands knew when the ratchet would catch.';
  if(e.type==='consignment'&&e.criticalId){
   const marking=e.criticalId<32?'Amber marks a disposal order.':'The pale bars identify a bonded archive.';
   return 'I copied seal '+e.criticalId+' from the blue transit case. '+marking+' '+criticalFreight[e.criticalId][1];
@@ -325,6 +326,7 @@ function notebookModel(e,r){
  else if(e.type==='gun'||e.type==='launcher')mesh=Items.weapon(item);
  else if(e.type==='goods')mesh=Items.commodity(item);
  else if(e.id==='golden-anchor-panels'){mesh=Landmarks.senetPanels();mode=13;texture='art/material-canyon.webp'}
+ else if(e.id==='lantern-ejector-seat'){mesh=Landmarks.lanternSeat();mode=17}
  else if(e.id==='kez-stone'){mesh=Landmarks.beckfordStone(0,true);mode=17}
  else if(e.type==='artifact')mesh=Items.commodity({name:e.name,artifact:true});
  else if(e.type==='consignment')mesh=e.criticalId?Landmarks.criticalCase(e.criticalId):e.shape==='assay'?Landmarks.assayBottle():e.shape==='disposal'?disposalMesh(e.variant):e.shape==='drum'?Landmarks.dispatchDrum():e.shape==='pod'?Landmarks.rescuePod():e.shape==='timing'?Landmarks.timingRecorder():Landmarks.recoveryCase(e.variant);

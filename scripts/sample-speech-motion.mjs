@@ -6,7 +6,9 @@ import {createHash} from 'node:crypto';
 import vm from 'node:vm';
 const labLines=vm.runInNewContext(fs.readFileSync('src/beckford.js','utf8')+
  '\nObject.values(beckfordTalk).flatMap(group=>typeof group[0]==="string"?[group]:group).map(([s,line])=>s+"\\n"+line)');
-const lab=new Set(labLines);
+const wayfarer=fs.readFileSync('src/wayfarer.js','utf8').match(/const wayfarerTalk=([\s\S]+?\n});/)[1];
+const lanternLines=vm.runInNewContext('('+wayfarer+')');
+const lab=new Set([...labLines,...['door','bolt','child','lamp','lost','daughter','daughterFour','price','routes'].map(key=>lanternLines[key].join('\n'))]);
 const records=JSON.parse(fs.readFileSync('assets/voice-catalog.json','utf8')).filter(r=>r.scene==='hearth-arrival'||r.scene==='hearth'||lab.has(r.key));
 const voices={};
 for(const {key} of records){

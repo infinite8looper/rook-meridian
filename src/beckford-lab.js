@@ -332,9 +332,8 @@ function beginBeckfordView(i,speaker,line){
    Art.cache('art/'+art+'.webp');
  setBackdrop('');overlay.style.display='none';renderBeckfordLab(0);
 }
-function renderBeckfordLab(dt){
- if(!beckfordVisit||!atBeckford())return;
- const v=beckfordVisit,m=p.mission,stone=beckfordBench.stone;
+function advanceBeckfordBench(dt){
+ const v=beckfordVisit,m=p.mission;
  v.clock+=dt;v.age+=dt;m.labMoment={line:v.i,age:v.age,clock:v.clock};
  const view=m.labBench||{},inspection=view.inspecting&&v.i>=beckfordTalk.door.length;
  const lit=view.light!==false,goal=view.target||0,current=view.position??0;
@@ -349,10 +348,15 @@ function renderBeckfordLab(dt){
  const stop=((Math.round(turn)%beckfordStoneStops)+beckfordStoneStops)%beckfordStoneStops;
  const blend=clamp((view.approach??0)+(inspection?1:-1)*dt/.78,0,1);
  if(m.labBench)view.approach=blend;
- const travel=smoothStep(blend);
+ return {turn,stop,lit,travel:smoothStep(blend)};
+}
+function renderBeckfordLab(dt){
+ if(!beckfordVisit||!atBeckford())return;
+ const v=beckfordVisit,stone=beckfordBench.stone;
+ const {turn,stop,lit,travel}=advanceBeckfordBench(dt);
  const camera=lookAt(V.mix([.22,1.34,1.28],[.30,1.217,.281],travel),
    V.mix([.03,1.205,-.50],stone,travel),.96-.45*travel);
- camera.enclosedLab=true;camera.workLamps=[[...beckfordBench.lamp,lit?1.12:.03],[-1.56,2.18,.22,.55]];
+ camera.enclosedWorkroom=true;camera.workLamps=[[...beckfordBench.lamp,lit?1.12:.03],[-1.56,2.18,.22,.55]];
  const r=renderer,up=V.basis(),loc=laneRoutePort('Beckford Research Station');
  r.fog=null;r.spaceDust=null;r.begin(camera,'art/sky-'+regionArt()+'.webp','#64757c',prefs.quality,null,{pos:[-3000,5000,-6500],directional:true});
  // Translate the actual flight-scale collecting arms into the lab's frame.

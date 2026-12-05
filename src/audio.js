@@ -542,6 +542,12 @@
           t(i*.14,'sine',pitch*.51,pitch,4.7-i*.45,.14,.96,[-.3,.15,.42][i]);
         break;
       case 'jump': n(0,'bandpass',140,4200,1.05,.50,1.2,.78);t(0,'sawtooth',34,245,.97,.17,.62,p,1400);n(.81,'lowpass',6000,170,.78,.56);t(.86,'sine',177,29,.71,.34);break;
+      case 'ratchet':
+        if(!samples?.play('chain',effects,at,1.78,.12*volume,.056,p,.002,5700))n(0,'highpass',2100,3800,.025,.063,1,.002);
+        t(0,'triangle',1180,520,.019,.041,.001);break;
+      case 'lamp-switch':
+        if(!samples?.play('rack',effects,at,1.65,.10*volume,.075,p,.002,3700))n(0,'bandpass',2200,930,.040,.061,1.4,.002);
+        t(0,'triangle',620,340,.031,.033,.002);break;
       case 'select': t(0,'sine',525,635,.065,.088,.004,0);break;
       case 'reward': [62,65,69,76].forEach((v,i)=>t(i*.115,'sine',hz(v),hz(v),.43,.13,.012,(i-1.5)*.13));break;
       case 'mine': t(0,'triangle',120,48,.22,.17);n(0,'bandpass',1150,450,.27,.2);t(.25,'sine',740,580,.15,.095);break;

@@ -62,7 +62,7 @@ function beckfordAction(key){
    const bench=p.mission.labBench??={};
    if(key==='bench')bench.inspecting=!bench.inspecting;
    else if(!bench.inspecting)return;
-   else if(key==='lamp')bench.light=bench.light===false;
+   else if(key==='lamp'){bench.light=bench.light===false;AudioDeck.cue('lamp-switch',-.18)}
    else if(key==='left'||key==='right'){
      bench.target=(bench.target||0)+(key==='left'?-12:12);
    }else return;
