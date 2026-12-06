@@ -91,4 +91,10 @@ A 3344 × 1882 browser screenshot previously contained a software room drawn at 
 
 Browser build `7ca17a4698d99045` produced all six updated captures. Both films passed their 156-frame decode checks. The 3344 × 1882 film had a maximum stationary background error of 0.10 levels out of 255 against its same-run still, with visible head movement on 24 consecutive-frame comparisons.
 
+### Check the pixels delivered to the reviewer
+
+The comparison page previously selected a 1672-pixel compressed image on ordinary desktop screens. It now opens the 3344 × 1882 lossless game frame with the native-detail inspector already on Senet’s face. Both the source file and the crop’s physical pixel count matter. Chrome’s emulated 3× phone reported CSS pixels for its device-pixel content box, stretching a 374-pixel crop across more than 1,100 display pixels. The inspector now checks that box against the two physical pixel edges of the canvas.
+
+Browser build `2d61ce73ee75f083` produced the six fresh deliverables. Both films passed all 156 decoded frames. With the updated inspector, desktop Chrome displayed a 648 × 185 crop and a 390 CSS-pixel phone displayed a 1124 × 608 crop. Every pixel in each crop matched the corresponding native PNG pixel. The reference still shows deeper sleeve folds and warmer reflections under the quay lamps. Leave those differences visible for the art review.
+
 **Review status** Jeremy’s decision on this scene is pending. The rest of the cinematic refresh is held for his feedback. Gameplay parity proceeds independently.

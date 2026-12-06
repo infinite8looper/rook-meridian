@@ -78,29 +78,29 @@ details{margin:1rem 0}summary{cursor:pointer}.crop-pair{display:grid;grid-templa
 @media(max-width:36rem){.crop-pair{grid-template-columns:1fr}}
 input{vertical-align:middle;width:min(30em,75vw)}figcaption{margin-top:.5rem}small{color:#bdc6c4}
 </style><h1>Senet at Tobin’s service door</h1>
-<figure><div><img src="reference.webp" alt="Painted reference"><img id="live" LIVE_SOURCES src="study-senet-door.webp" alt="Current three-dimensional game frame"><span id="rule"></span></div>
+<figure><div><img src="reference.webp" alt="Painted reference"><img id="live" src="LIVE_STILL" alt="Current three-dimensional game frame"><span id="rule"></span></div>
 <figcaption><label>Game on the left, painting on the right <input id="wipe" type="range" value="50" min="0" max="100" aria-label="Width of live game image"></label></figcaption></figure>
 DETAIL_INSPECTOR
-<p><a href="comparison.webp">Side by side · game on the left</a> · <a href="study-senet-door.webp">Native game frame</a> DETAIL_LINK· <a href="study-senet-detail-canvas.png">3344 × 1882 lossless Canvas frame</a> · <a href="reference.webp">Original painting</a> · <a href="tobin-back-door-phone.webp">Phone with controls</a></p>
+<p><a href="comparison.webp">Side by side · game on the left</a> · <a href="study-senet-door.webp">Smaller game frame</a> DETAIL_LINK· <a href="study-senet-detail-canvas.png">3344 × 1882 lossless Canvas frame</a> · <a href="reference.webp">Original painting</a> · <a href="tobin-back-door-phone.webp">Phone with controls</a></p>
 <video src="TURN_MOVIE" controls playsinline preload="metadata" aria-label="Senet watches the yard and turns toward Rook"></video>
 <p><small>RECEIPT. The 6.5-second movement study runs at 24 frames per second and has no audio track.</small></p>
 <script>const wipe=document.querySelector('#wipe');wipe.oninput=()=>{document.querySelector('#live').style.clipPath='inset(0 '+(100-wipe.value)+'% 0 0)';document.querySelector('#rule').style.left=wipe.value+'%'}</script></html>"""
     if canvas:
-        sources=""
+        still="study-senet-detail-canvas.png"
         detail_link=""
         inspector=""
         movie="study-senet-turn.mp4"
     else:
-        sources='srcset="study-senet-door.webp 1672w, study-senet-detail.png 3344w" sizes="min(96vw, 110rem)"'
+        still="study-senet-detail.png"
         detail_link='· <a href="study-senet-detail.png">3344 × 1882 lossless game render</a> · <a href="native-material-crops.png">Face, sleeve and paving at capture resolution</a> · <a href="study-senet-detail-turn.mp4">3344 × 1882 film</a> · <a href="study-senet-turn.mp4">Smaller film</a> '
         movie="study-senet-detail-turn.mp4"
         shutil.copyfile(root/"scripts/senet-detail-inspector.js",work/"senet-detail-inspector.js")
-        inspector='''<details id="detail-inspector"><summary>Inspect the lossless render at native resolution</summary>
+        inspector='''<details id="detail-inspector" open><summary>Inspect the lossless render at native resolution</summary>
 <p>Select a region in the image above, or focus the image and use the arrow keys.</p>
 <div class="crop-pair"><figure><figcaption>Game · one capture pixel per display pixel</figcaption><canvas aria-label="Native-resolution game crop"></canvas></figure>
 <figure><figcaption>Painting · same framing</figcaption><canvas aria-label="Corresponding painting crop"></canvas></figure></div><output></output></details>
 <script defer src="senet-detail-inspector.js"></script>'''
-    page=page.replace("RECEIPT",receipt).replace("LIVE_SOURCES",sources).replace("DETAIL_LINK",detail_link).replace("TURN_MOVIE",movie).replace("DETAIL_INSPECTOR",inspector)
+    page=page.replace("RECEIPT",receipt).replace("LIVE_STILL",still).replace("DETAIL_LINK",detail_link).replace("TURN_MOVIE",movie).replace("DETAIL_INSPECTOR",inspector)
     (work/"index.html").write_text(page,encoding="utf-8")
 
 

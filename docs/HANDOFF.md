@@ -1,5 +1,9 @@
 # Rook Meridian handoff
 
+## December 6 · Greyhaven resolution review
+
+Open `dist/review/senet-door/index.html` for Jeremy’s single-scene review. Browser build `2d61ce73ee75f083` supplied six new files, including two lossless 3344 × 1882 renders and a native movie. Both movies passed the 156-frame motion and framing checks. The review now opens the lossless source automatically. The inspector’s default face crop matched source pixels at desktop and 3× phone densities. Compare the garment, neck turn and reflections against the painting before applying this scene process elsewhere. [Process and measurements](SENET-DOOR-STUDY.md#check-the-pixels-delivered-to-the-reviewer)
+
 ## December 6 · House wrecks, Rift-5 berths and Chapter Eleven
 
 Greyhaven and Scholar’s Reach now have all four original wrecks. Both browser renderers flew the 670 m approach, fired on Walking Wages and Two Signatures, and recovered a fitting from the transport. Its other five loose turrets and the gold case survived reload. Independent Chrome checks covered all four wrecks and a campaign pilot, including partial fuse damage and the stripped wings’ collision surfaces. The four cockpit screenshots are in `dist/review/house-wrecks/`. Run `node --test tests/house-wrecks.test.mjs tests/lens-wrecks.test.mjs`. [Chart and loadouts](RESEARCH.md#greyhaven-and-scholars-reach-wrecks)
