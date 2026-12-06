@@ -55,3 +55,14 @@ test('a prior in-flight pilot keeps the unsurveyed station until returning throu
  !laneRoutePort('Cadiz Base').rift5Docks&&!p.rift5BaseSurvey&&dist(flight.pos,old)<.001`));
  assert.ok(run("arrive('Omega-41');arrive('Omega-5');p.rift5BaseSurvey&&laneRoutePort('Cadiz Base').rift5Docks==='cadiz'"));
 });
+
+test('both discovered ice bases retain their own dock geometry in the notebook',()=>{
+ const run=visit();
+ for(const key of ['cadiz','ronneburg']){
+  assert.ok(run(`(()=>{const base=world.find(e=>e.rift5Docks==='${key}');observeContact(base,'Pilot scan');
+   const entry=Object.values(p.notebook).find(e=>e.rift5Docks==='${key}');
+   const view=notebookModel(entry,{mesh(){}});
+   return view.mesh===Landmarks.rift5Base('${key}','ice')&&view.fieldOnly&&typeof view.extra==='function';
+  })()`));
+ }
+});

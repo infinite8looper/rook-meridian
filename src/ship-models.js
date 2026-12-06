@@ -286,7 +286,16 @@
     }
     (m.maneuverPorts??=[]).push({pos:point(.039,0,0),side,fore,r:.036});
   }
-  function fighter(family,level,faction) {
+  function tornWingRoot(m,s,x,hull){
+    // Exposed flanges and shear pins on the outboard face of the engine casing.
+    for(const [z,reach] of [[-.63,.18],[-.19,.10],[.26,.14]]){
+      slab(m,[[s*(x-.10),.055,z-.10],[s*(x+reach),.035,z-.065],
+        [s*(x+reach*.8),.057,z+.04],[s*(x-.10),.076,z+.13]],.036,hull,'steel');
+      tube(m,[s*(x-.06),.005,z],[s*(x+reach*.76),-.023,z+.018],.038,.031,'gun',8);
+      tube(m,[s*(x+reach*.59),.033,z],[s*(x+reach*.59),.074,z],.019,.018,'edge',8);
+    }
+  }
+  function fighter(family,level,faction,strippedWings=false) {
     const m=mesh(),[span,tip,slope,h,defaultHull,defaultStripe]=families[family];
     const hull=faction?mix(defaultHull,faction,.18):rgb(defaultHull), accent=faction||defaultStripe;
     const width=.43+level*.076+(family==='rhein'?.12:0),height=h+level*.034;
@@ -323,7 +332,8 @@
     }
     for(const s of [-1,1]) {
       const podX=s*(pairDist+level*.04);
-      const [outer,gunPos]=wing(m,s,span+level*.12,tip+level*.06,slope,level,hull,accent,level*.055);
+      const panel=strippedWings?null:wing(m,s,span+level*.12,tip+level*.06,slope,level,hull,accent,level*.055);
+      if(strippedWings)tornWingRoot(m,s,Math.abs(podX)+radius*.98,hull);
       const cowling=[[back,radius*.93,radius*.87,.035],[back+.30,radius*1.16,radius*1.02,.035],[-.51,radius*1.32,radius*1.12,.036],[.05,radius*1.14,radius*.94,.04],[.52+level*.10,radius*.57,radius*.59,.04],[.77+level*.08,radius*.23,radius*.25,.035]];
       const skin=curvedShell(m,podX,cowling,false,(station,k,n)=>k>n*.53?mix(hull,'gun',.55):k===0||k===n/2?mix(hull,'steel',.48):station===0?mix(hull,'gun',.32):hull);
       if(family==='star')civilianDrivePanels(m,podX,s,cowling,skin,hull);
@@ -342,9 +352,10 @@
       box(m,[podX,.04+radius*1.13,-.38],[radius*.72,.019,.30],accent);
       box(m,[podX,.04+radius*1.13,-.17],[radius*.72,.019,.034],'edge');
       engine(m,podX,.037,back,radius*.97,hull,family==='rhein'?'amber':'ice');
-      gun(m,gunPos[0],gunPos[1],gunPos[2]+.27,.86+level*.10);
-      if(level>0||family==='border'||family==='breton') gun(m,s*width*.94,-.085,.58,level?.96:.76);
-      if(family==='kusari'||family==='breton'||family==='border') {
+      if(panel){const gunPos=panel[1];gun(m,gunPos[0],gunPos[1],gunPos[2]+.27,.86+level*.10)}
+      if(strippedWings||level>0||family==='border'||family==='breton') gun(m,s*width*.94,-.085,.58,level?.96:.76);
+      if(panel&&(family==='kusari'||family==='breton'||family==='border')) {
+        const outer=panel[0];
         const pz=outer[2];
         body(m,outer[0],[[pz-.45,.055,.061,outer[1]],[pz-.17,.083,.082,outer[1]],[pz+.46+level*.15,.046,.047,outer[1]+.045],[pz+.68+level*.15,.011,.018,outer[1]+.065]],hull,accent,'dark');
       }
@@ -352,8 +363,8 @@
         const x=podX, start=-.64, top=.50+(family==='liberty'?.16:0)+level*.08, spread=family==='kusari'?.35:.14;
         fin(m,[[x,.13,start],[x+s*spread*.76,top,start-.44],[x+s*spread,top+.06,-1.69],[x,.13,-1.45]],.057,hull,accent);
       }
-      if(family==='corsair'||family==='rhein') {
-        const p=outer;
+      if(panel&&(family==='corsair'||family==='rhein')) {
+        const p=panel[0];
         fin(m,[[p[0]*.86,p[1]-.07,p[2]+.58],[p[0]*1.02,p[1]+.44,p[2]+.24],[p[0]*1.05,p[1]+.36,p[2]-.26],[p[0]*.86,p[1]-.07,p[2]-.18]],.099,hull,accent);
       }
       if(family==='bird'||family==='kusari'||family==='order'){
@@ -1395,10 +1406,14 @@
   function wreckTransport(model,paint,empty){
     return cached('wreck-transport-'+model+'-'+paint+'-'+empty,()=>utilityTransport(specifications[model][1],null,empty?'empty':'complete',paint));
   }
+  function strippedFighter(model){
+    const [family,level]=specifications[model];
+    return cached('stripped-fighter-'+model,()=>fighter(family,level,null,true));
+  }
   function transportPod(side,paint){
     return cached('loose-transport-pod-'+side+'-'+paint,()=>{
       const m=mesh();freightContainer(m,0,0,-.565,.61,.59,1.13,side,paint,'#d2b77e',0);return m;
     });
   }
-  globalThis.Models=Object.freeze({names:Object.freeze(names),shipIndex,ship,transportPart,wreckTransport,transportPod,wreckTrain:loaded=>cached('broken-train-'+loaded,()=>cargo(9,null,loaded)),trainPod:side=>cached('blue-train-pod-'+side,()=>{const m=mesh();freightContainer(m,0,0,-.555,.50,.4,1.11,side,'#355f87','#7dabb7',0);return m}),cabinStripe,nozzleCuff:()=>cached('nozzle-cuff',nozzleCuff),galleryCar:()=>cached('galleryCar',galleryCar),station:(k=0)=>cached('st'+k,()=>station(k)),gate:()=>cached('gate',gate),choirGate:()=>cached('choir-gate',choirGate),tradeLane:()=>cached('tradeLane',tradeLane),gateRotor:()=>cached('gateRotor',gateRotor),rock:(seed=1,ice=false,tailings=false,greenstone=false,geology='')=>cached('r'+seed+geology+(greenstone?'v':ice?'i':tailings?'c':''),()=>rock(seed,ice,tailings,greenstone,geology)),buoy:()=>cached('buoy',buoy)});
+  globalThis.Models=Object.freeze({names:Object.freeze(names),shipIndex,ship,strippedFighter,transportPart,wreckTransport,transportPod,wreckTrain:loaded=>cached('broken-train-'+loaded,()=>cargo(9,null,loaded)),trainPod:side=>cached('blue-train-pod-'+side,()=>{const m=mesh();freightContainer(m,0,0,-.555,.50,.4,1.11,side,'#355f87','#7dabb7',0);return m}),cabinStripe,nozzleCuff:()=>cached('nozzle-cuff',nozzleCuff),galleryCar:()=>cached('galleryCar',galleryCar),station:(k=0)=>cached('st'+k,()=>station(k)),gate:()=>cached('gate',gate),choirGate:()=>cached('choir-gate',choirGate),tradeLane:()=>cached('tradeLane',tradeLane),gateRotor:()=>cached('gateRotor',gateRotor),rock:(seed=1,ice=false,tailings=false,greenstone=false,geology='')=>cached('r'+seed+geology+(greenstone?'v':ice?'i':tailings?'c':''),()=>rock(seed,ice,tailings,greenstone,geology)),buoy:()=>cached('buoy',buoy)});
 })();

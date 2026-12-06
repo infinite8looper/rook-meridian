@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 6 · House wrecks, Rift-5 berths and Chapter Eleven
+
+Greyhaven and Scholar’s Reach now have all four original wrecks. Both browser renderers flew the 670 m approach, fired on Walking Wages and Two Signatures, and recovered a fitting from the transport. Its other five loose turrets and the gold case survived reload. Independent Chrome checks covered all four wrecks and a campaign pilot, including partial fuse damage and the stripped wings’ collision surfaces. The four cockpit screenshots are in `dist/review/house-wrecks/`. Run `node --test tests/house-wrecks.test.mjs tests/lens-wrecks.test.mjs`. [Chart and loadouts](RESEARCH.md#greyhaven-and-scholars-reach-wrecks)
+
+The two Rift-5 bases have nine working berths in `d45ad41`. Chapter Eleven’s early jump clearance and mid-passage saves went into `5d63d7a`. The bases’ thirteen guns and the optional Texas trade lanes are being checked separately. Development backups are on `expansion/beams-and-discoveries`. Check the current Pages workflow and capture receipts before announcing a release.
+
 ## December 6 · Loose freight containers
 
 Jettisoned and salvaged commercial cargo now uses the seven container colours assigned in the original equipment records. A closer approach reveals the lifting handles, latches, wear marks, skids and service hatch. Shield batteries and nanobots ship in grey cases. Markings survive saving during recovery. Compare `dist/review/freight-cases/webgl.png` and `canvas.png`. Both show the same three lots ejected from the pilot’s hold. Run `node --test tests/salvage-tractor.test.mjs tests/cargo-jettison-quantity.test.mjs tests/guided-blast-objects.test.mjs`. [Original commodity assignments](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/select_equip.ini) · [Repair supply assignments](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/misc_equip.ini)

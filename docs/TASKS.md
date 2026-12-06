@@ -452,7 +452,8 @@ Browser note: native Chrome automation follows the active window. Keep the game 
   - [x] Copperfield (5), Ashenwald (1), Wayfarer (1), Solstice (1). All eight fly at their chart fixes with their loadouts. [Copperfield](RESEARCH.md#copperfield-wrecks) · [Ashenwald](RESEARCH.md#ashenwald-wrecks) · [Wayfarer](RESEARCH.md#wayfarer-wrecks) · [Solstice](RESEARCH.md#solstice-wrecks)
   - [ ] Chart Copperfield, Ashenwald, Veil-19 and Solstice in retail coordinates with their lanes, so their wrecks also keep the chart's bearings from the gates, holes and other stations. Today each keeps its bearing from the main base only.
   - [ ] Four Winds (2), Azure Coast (2), Heartwater (2, one found), Winter Lotus (4, one found)
-  - [ ] Crownwell (3, one found), Scholar’s Reach (2, one found), Greyhaven (2), Greenwater (2, one found), Cinder Reach (3, one found)
+  - [x] Greyhaven and Scholar’s Reach have all four retail wrecks. Each fitting and freight case can be recovered separately. [Positions and manifests](RESEARCH.md#greyhaven-and-scholars-reach-wrecks)
+  - [ ] Crownwell (3, one found), Greenwater (2, one found), Cinder Reach (3, one found)
   - [x] Pair the four independent systems the jump-link match could not tell apart. Base positions settle them. [Pairing](RESEARCH.md#the-four-independent-systems)
   - [x] Far Passage's Hawk wreck carries its two particle guns. Northwake has no native wrecks.
   - [x] Recover the six independent freight pods and armored transport stores from Aster’s three wrecks. [Freight manifests](RESEARCH.md#aster-shipping-lanes-defense-stations-and-freight-wrecks)

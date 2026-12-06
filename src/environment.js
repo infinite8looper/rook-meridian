@@ -51,7 +51,7 @@ function zoneDepth(z,pos){
   exposed=Math.min(exposed,smoothStep(1+gap/(e.r*e.edge)));
  }
  if(z.height)return Math.abs(pos[1]-z.pos[1])<=z.height/2&&Math.hypot(pos[0]-z.pos[0],pos[2]-z.pos[2])<=z.r?1:0;
- if(!z.axes)return clamp((z.r-dist(pos,z.pos))/(z.r*.3),0,1);
+ if(!z.axes)return clamp((z.r-dist(pos,z.pos))/(z.r*(z.kind==='sensor interference'?(z.edge??.3):.3)),0,1);
  const x=pos[0]-z.pos[0],y=pos[1]-z.pos[1],dz=pos[2]-z.pos[2];
  const radius=Math.hypot((z.cos*x+z.sin*dz)/z.axes[0],y/z.axes[1],(-z.sin*x+z.cos*dz)/z.axes[2]);
  return exposed*smoothStep(clamp((1-radius)/.25,0,1));

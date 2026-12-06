@@ -142,3 +142,26 @@ registerNativeWrecks('Galileo',{
   rumor:'“Look east of the northern rock berth for two red medicine pods. The Night Dispensary filed a separate claim ticket for each one.”',
   note:'Each red pod has its own cold-chain recorder. The clocks stopped five minutes apart. Ten cases in each, all stamped for the same ward.'}
 ]);
+
+// The two house charts already use native coordinates, including the altitude
+// of the traffic plane. A pilot can follow these leads between story orders.
+registerNativeWrecks('Leeds',{needs:'greyhavenSurvey',campaignWrecks:true,individualFittings:true,wreckFuseDamage:retailGunDamage(10).damage},[
+ {name:'Walking Wages',strippedWings:true,hull:'Dagger',pos:[-25288,-500,47727],angles:[-5,-16,60],gun:'Dragoon Type 2',turret:['Dragoon Type 1 Turret',1],
+  interference:{pos:[-25288,-500,47728],r:1000,loss:.7},
+  rumor:'“Look between the two folds in the west smog, half a kilometre below their plane. When the receiver goes quiet, start looking out the glass.”',
+  note:'A brass pay token hangs from the empty throttle grip. The number stamped through its middle matches the number on both gun sleeves.'},
+ {name:'Borrowed Sunday',strippedWings:true,hull:'Dagger',pos:[-38188,700,-70465],angles:[-27,-12,-5],gun:'Pyros Type 2',turret:['Dragoon Type 1 Turret',1],cargo:['Cardamine',20],
+  interference:{pos:[-38713,0,-67918],r:8000,loss:.7},
+  rumor:'“The stack surveyors came back from beyond LD-14 with black film badges and a photograph of a fighter. Her belly was seven hundred metres above the plane.”',
+  note:'The twenty packets are numbered in two different hands. Someone has drawn a little Sunday dinner on the last one. My dose badge had already turned while I was reading it.'}
+]);
+registerNativeWrecks('Cambridge',{needs:'scholarsReachSurvey',campaignWrecks:true,individualFittings:true,wreckFuseDamage:retailGunDamage(10).damage},[
+ {name:'Errata',strippedWings:true,hull:'Legionnaire',pos:[30968,-500,51574],angles:[83,42,80],gun:'Angelito Mk I',cargo:['Artifacts',20],
+  interference:{pos:[30968,-500,51575],r:2000,loss:.7,edge:.2},
+  rumor:'“An archivist had a Privateer bring her twenty pieces. He went missing about twelve kilometres from the Rift-5 fold, five hundred metres low.”',
+  note:'Every piece has a catalogue slip. Someone went through them with a red pencil and corrected the dates. Whoever hired this pilot knew exactly what she was buying.'},
+ {name:'Two Signatures',hull:'Armored Transport',scale:15,pos:[43680,1000,30171],angles:[-55,-6,-77],turret:['Starbeam Turret',6],fixedTurrets:3,cargo:['Gold',10],
+  interference:{pos:[43686,1000,30175],r:1000,loss:.7},
+  rumor:'“The bank wrote off ten bars with the armoured courier. Put the Rift-5 fold behind you and fly sixteen kilometres toward the battleship. Look a kilometre up.”',
+  note:'There are two locks on the assay chest. One key was still tied to the captain’s belt loop. The other was taped under the lid.'}
+]);

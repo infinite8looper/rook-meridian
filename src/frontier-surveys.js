@@ -79,7 +79,7 @@ function placeNativeWreckChart(){
 }
 function placeOuterWrecks(restore,arrival){
  const surveys=frontierSurveys[p.system],native=nativeWreckCharts[p.system];
- if(!surveys||(p.slot!=='free'&&p.chapter<13))return;
+ if(!surveys||(!native?.campaignWrecks&&p.slot!=='free'&&p.chapter<13))return;
  if(native?.needs&&!p[native.needs])return;
  // A contract accepted on the older chart is flown on that chart.
  if(!chartedOuterWrecks()&&native?.ports.length&&(p.mission||native.legacyPort&&p.port===native.legacyPort))return;
@@ -129,6 +129,10 @@ function outerWreckManifest(wreck,gunLot){
    const item=cartridges.get(cartridge);
    lots.push({name:item.spec.name,kind:'mount',cartridge,count:1},{name:item.name,kind:'rounds',cartridge,count});
   }
+  if(nativeWreckCharts[wreck.system||p.system]?.individualFittings){
+   return lots.flatMap(lot=>Number.isInteger(lot.index)
+    ?Array.from({length:lot.count},(_,mountSlot)=>({...lot,count:1,mountSlot})):lot);
+  }
   return lots;
  }
  if(site.legacy){
@@ -145,8 +149,8 @@ function placeOuterWreckFields(){
  const fields=p.system==='Omicron Beta'?[finchCloud]:frontierSurveys[p.system];
  for(const site of fields){
   if(site.interference){
-   const {pos,r,loss}=site.interference;
-   hazardZones.push({name:'Local signal loss',kind:'sensor interference',hiddenChart:true,pos:nativeWreckPoint(p.system,pos),r,loss});
+   const {pos,r,loss,edge}=site.interference;
+   hazardZones.push({name:'Local signal loss',kind:'sensor interference',hiddenChart:true,pos:nativeWreckPoint(p.system,pos),r,loss,edge});
   }
   if(!site.field)continue;
   const angle=(site.angle||0)*Math.PI/180;

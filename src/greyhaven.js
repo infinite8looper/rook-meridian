@@ -45,6 +45,7 @@ function placeGreyhavenHorizon(restore,arrival){
  placeChartedPlanet(laneRoutePort('Leeds'),48000,1.06,-.22);
 }
 function placeGreyhavenSmog(){
+ if(chartedOuterWrecks())hazardZones.push({name:'LD-14 waste ground',kind:'radiation',pos:[-38713,0,-67918],r:8000,dose:.96});
  hazardZones.push({name:'East Greyhaven smog',kind:'smog',pos:[48525,0,59572],axes:[25000,10000,20000],
   cos:Math.cos(30*Math.PI/180),sin:Math.sin(30*Math.PI/180),color:'#44210f',visibility:2000,
   pockets:[{pos:[34583,0,57636],r:2500,edge:.2,visibility:9000},

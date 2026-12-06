@@ -926,3 +926,18 @@ The commodity lights use the original low and high price multipliers from `goods
 ## Cargo manifest quantity control
 
 The original inventory allowed the pilot to choose how many units to eject using a quantity slider. The Rook manifest now exposes this control beside each stack. Ejecting a lot produces one physical canister carrying that quantity and its existing spoilage clock. Zero quantities, fractional units, stale requests exceeding the hold and docked ejections do not move cargo. [Original game manual, acquiring and discarding commodities](https://download.wcnews.com/files/manuals/Freelancer%20-%20Manual.pdf#page=8) · [Contemporary inventory control description](https://arstechnica.com/civis/threads/freelancer-demo-is-out.713145/page-6)
+
+## Greyhaven and Scholar’s Reach wrecks
+
+The surveyed Greyhaven and Scholar’s Reach charts already use the original coordinate frame. Campaign pilots can follow local rumours between orders, and the wrecks remain available in free flight. Previously saved flights acquire the additions on a fresh visit or launch.
+
+| Site | Position in metres | Recoverable stores |
+| --- | --- | --- |
+| Walking Wages (San Vicente) | −25,288, −500, 47,727 | Two Red Spur Type 2 guns and one Red Spur Type 1 turret |
+| Borrowed Sunday (Lorenzo) | −38,188, 700, −70,465 | Two Cresset Type 2 guns, one Red Spur Type 1 turret and twenty Cardamine |
+| Errata (Caraz) | 30,968, −500, 51,574 | Two Lucero Mk I guns and twenty Artifacts |
+| Two Signatures (Henry Jones) | 43,680, 1,000, 30,171 | Six Lucent turrets and ten Gold. The remaining three turrets stay mounted. |
+
+Both original Daggers and the Legionnaire lose their port and starboard wings. The flight hull, projectile collision surface and notebook model expose the same torn roots. The armoured transport keeps its main hull. Its loot fuse releases the first six of the nine turret hardpoints. Each turret has an individual claim that survives saving and reloading. [Leeds chart](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BR04/br04.ini#L4989-L5020) · [Cambridge chart](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BR03/br03.ini#L4192-L4233) · [Dagger fittings](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts.ini#L1856-L1870) · [Legionnaire fittings](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts.ini#L7302-L7308) · [Armoured transport fittings](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts_utility.ini#L1106-L1118)
+
+All four have 70% local signal loss, reducing scanner range to 750 m at each hull. Borrowed Sunday sits in an 8 km radiation pocket. Around Errata the interference eases through the outer fifth of its 2 km sphere, where the South Campus ice can become the tighter range limit.
