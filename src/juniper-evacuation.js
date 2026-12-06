@@ -128,6 +128,19 @@ function enterHearthReunion(){
  p.mission.arrivalsPardon=true;
  log('Solitary Star awarded · presidential pardon issued on Hearth.');
 }
+// M13 files history 31325 on entering the bar. The pardon and completed
+// chapter are durable even after ordinary flight-history lines age out.
+function hearthReunionLog(){
+ if(p.slot!=='classic'||(!p.pardonGranted&&p.chapter<13))return '';
+ const lines=[
+  'Ward put his Solitary Star on the table next to mine. Kade kept hers pinned to her coat. Ivers signed all three pardons. Ward asked the barman for an envelope before he put his back in his pocket.',
+  'Hasumi went home to help open the ports again. Tobin is out of the service. I can send his next letter straight to the shop. There’s still no word from von Kessel. I’ve seen him get out of worse places.',
+  'The last Choir ships went through the gate. Orrel left people on watch there.'
+ ];
+ if(p.orderContact===true)lines.push('I took Orrel’s number. If a pilot comes to me about a missing ship, we can call him together.');
+ if(p.orderContact===false)lines.push('I left Orrel’s number at the bar. The barman knows where to find it if I ask.');
+ return '<details class="section"><summary>Hearth · After the watch</summary><p class="dim">Elias Rook · Personal flight log</p>'+lines.map(line=>'<p>'+esc(line)+'</p>').join('')+'</details>';
+}
 function evacuationLines(room){
  if(room==='home')return ['bulletin','pardon','toast','change','window','neither','wardBar','medal','glance','coat','recovery','terms',p.orderContact?'keep':'later',p.orderContact?'replyKeep':'replyLater','envoy','introduction','free'];
  if(room==='offer')return [...(p.evacDeferred?['secondLook']:['map',p.lairReading==='tape'?'benchTape':'benchPhoto','pin','bearing','walk','counter']),
