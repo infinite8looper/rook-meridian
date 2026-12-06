@@ -20,9 +20,9 @@ function keyFlight(code,e){
 
 }
 document.addEventListener('keydown',e=>{if($('#aboutDialog[open]')||e.target?.matches?.('input,textarea,select')||e.target?.closest?.('.flight-console button,.police-demand button')&&['Space','Enter'].includes(e.code)||e.metaKey||e.ctrlKey||e.altKey)return;let code=e.code;
- // Let the browser focus and activate both visible cinematic buttons, including
- // keyboard Pause. An unfocused Enter still takes the film shortcut.
- if(mode==='flight'&&activeSphereFilm()&&(code==='Tab'||['Enter','Space'].includes(code)&&e.target?.closest?.('.flight-broadcast button')))return;
+ // Tab moves between broadcast controls. A focused button handles Enter or
+ // Space itself, while an unfocused Enter keeps the finale's skip shortcut.
+ if(mode==='flight'&&(code==='Tab'||['Enter','Space'].includes(code)&&e.target?.closest?.('.flight-broadcast button'))&&flightBroadcastName())return;
  if(mode==='flight'){if(/^Numpad[0-9]$/.test(code)||code==='Backquote'||['Tab','Space','Escape','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','F1','F2','F3','F4','F5','F6'].includes(code))e.preventDefault();keys.add(code);stick.active=false;if(!e.repeat){AudioDeck.unlock();keyFlight(code,e)}}
  else if(mode==='approach'){if(code==='Escape'||code==='Enter'){e.preventDefault();finishApproach()}}else if(mode==='cine'){if(code==='Enter'||code==='Space'||code==='Escape'){e.preventDefault();if(!e.repeat)advanceScene(code==='Escape')}}
  else if(code==='Escape'){e.preventDefault();if(!e.repeat)back()}else if(['ArrowDown','ArrowRight','ArrowLeft','ArrowUp'].includes(code)){e.preventDefault();moveMenu(['ArrowUp','ArrowLeft'].includes(code)?-1:1)}else if(code==='Enter'&&!items().includes(document.activeElement)){e.preventDefault();focusedClick()}

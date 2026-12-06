@@ -61,6 +61,8 @@ Meridian uses the objective and marked city generators as its watch list. A capt
 
 In Chrome, the selection controls preserved formation in cockpit and chase at 1280 × 800 with mouse and keyboard, and at 390 × 844 and 844 × 390 with emulated touch. On the two phone layouts, the Controls switch and tested commands measured at least 44 CSS pixels tall.
 
+During mission flybys, **Pause** or F1 freezes the camera, ships and mission clock. **Resume** continues the same shot. **Return to flight** ends the flyby early and hands the camera back to the pilot. The `mission-broadcast-pause` browser walk covers Ward’s departure with touch and keyboard input.
+
 The combat console reports remaining stores and socket arming. Maneuver lamps track autopilot state and destination eligibility. Touch-only pilots completed a survey in landscape and a cross-system medical delivery in both landscape and portrait Chrome emulation. The medical clock stays within reach after rotation and camera changes. [Portrait cockpit capture](https://infinite8looper.github.io/rook-meridian/previews/mobile-courier-clock.webp?capture=2898fc93a131a225)
 
 Remaining mobile checks follow.

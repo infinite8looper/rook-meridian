@@ -51,7 +51,10 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .flight-broadcast{display:none}
 #ui.flight[data-broadcast="true"] + #toast{opacity:0}
 .flight[data-broadcast="true"] > :not(.flight-broadcast):not(.comms){visibility:hidden}
-.flight[data-broadcast="true"] .flight-broadcast{display:flex;position:absolute;inset:1rem 1.5rem auto;align-items:center;justify-content:space-between;color:#e4eff4;font:600 .8rem var(--mono,monospace);text-shadow:0 1px 3px #000;pointer-events:auto}
+.flight[data-broadcast="true"] .flight-broadcast{display:flex;position:absolute;inset:1rem 1.5rem auto;align-items:center;justify-content:flex-end;gap:.6rem;color:#e4eff4;font:600 .8rem var(--mono,monospace);text-shadow:0 1px 3px #000;pointer-events:auto}
+.flight-broadcast span{margin-inline-end:auto}
+.flight-broadcast button{flex-shrink:0}
+@media(pointer:coarse){.flight-broadcast button{min-width:44px;min-height:44px}}
 .flight[data-broadcast="true"] .comms{top:auto;bottom:max(5%,env(safe-area-inset-bottom));left:50%;right:auto;width:min(650px,84vw);max-width:none;transform:translateX(-50%)}
 
 #ui.hearth-meeting{pointer-events:auto;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(18px,4vw,64px);overflow:auto}
@@ -537,8 +540,3 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
   height:min(100%,54.0541vw);
   transform:translate(-50%,-50%);
 }
-
-.flight-broadcast .film-pause {display:none}
-.flight[data-sphere-film="true"] .flight-broadcast {justify-content:end;gap:.6rem}
-.flight[data-sphere-film="true"] .flight-broadcast span {margin-inline-end:auto}
-.flight[data-sphere-film="true"] .film-pause {display:inline-block}

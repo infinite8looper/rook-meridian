@@ -596,4 +596,43 @@ export const screens=[
   await t.shot('texas-shipyard-report');
  }},
 
+{name:'mission-broadcast-pause',about:'Pause Ward’s departure flyby, resume the same shot, then return to the pilot’s view',
+ shots:['mission-broadcast-controls'],
+ async run(t){
+  const w=t.w,touch=Math.min(w.width,w.height)<=600;
+  await w.tab.send('Emulation.setTouchEmulationEnabled',{enabled:touch});
+  const press=async selector=>{
+   if(!touch)return w.click(selector);
+   const at=await w.reach(selector),[x,y]=at.hit;
+   await w.tab.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+   await w.tab.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  };
+  try{
+   await w.js(`p=newPilot('classic');Object.assign(p,{chapter:1,port:'Manhattan',ashbyClearance:true,
+    mission:{source:'story',index:1,step:ClassicStory[1].steps.findIndex(s=>s.kind==='crossing'),system:homeSys,n:0,ashbyRevision:3}});
+    spawnLocal();launch();finishApproach();flight.view=${q(w.canvas?'chase':'cockpit')};`);
+   await w.wait("departureCameraActive()&&p.mission.outbound.age>.5&&ui.dataset.broadcast==='true'");
+   await t.shot('mission-broadcast-controls');
+   const pause='.flight-broadcast [data-action="pause"]';
+   if(touch){
+    await expect(t,"Array.from(document.querySelectorAll('.flight-broadcast button')).every(b=>b.offsetWidth>=44&&b.offsetHeight>=44)",'both broadcast controls to be at least 44 pixels on a touch screen');
+    await press(pause);
+   }else{
+    await w.key('Tab');await w.key('Tab');
+    await expect(t,"document.activeElement.matches('.flight-broadcast [data-action=pause]')",'Tab to reach the visible Pause control');
+    await w.key('Space');
+   }
+   await w.wait("page==='pause'&&mode==='menu'");
+   const shot="JSON.stringify([p.mission.outbound.age,flight.pos,flight.auto,flightCamera(0).eye])";
+   const paused=await w.js(shot),age=await w.js('p.mission.outbound.age');
+   await w.frames(8);
+   if(await w.js(shot)!==paused)throw Error('The mission or its camera advanced while paused');
+   await press('[data-action="back"].primary');
+   await w.wait("mode==='flight'&&departureCameraActive()&&p.mission.outbound.age>"+age);
+   await w.key('F1');await w.wait("page==='pause'&&mode==='menu'");await press('[data-action="back"].primary');
+   await press('.flight-broadcast [data-action="resumeflightview"]');
+   await w.wait("mode==='flight'&&!departureCameraActive()&&p.mission.outbound.manualCamera");
+  }finally{await w.tab.send('Emulation.setTouchEmulationEnabled',{enabled:false})}
+ }},
+
 ];
