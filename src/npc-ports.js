@@ -47,6 +47,16 @@ function setNpcBerthRoute(e,port,s){
  reserveShutters(port,route.duration,route.frame.slot);
  Object.assign(s,{berthRoute:route,axis:route.frame.axis,start:e.pos.slice(),end:route.frame.inside,duration:route.duration});return true;
 }
+function savedNpcBerth(e){
+ const visit=e.npcPort;if(!visit)return null;
+ return {...visit,port:undefined,berthRoute:visit.berthRoute?{...visit.berthRoute,frame:undefined}:undefined};
+}
+function restoreNpcBerth(e,hub,port){
+ e.npcPort={...port,port:hub.id};portQueueTicket=Math.max(portQueueTicket,port.ticket||0);
+ if(port.berthRoute)e.npcPort.berthRoute={...port.berthRoute,frame:berthFrame(hub,e)};
+ if(port.phase==='approach'||port.phase==='launch')reserveShutters(hub,Math.max(0,port.duration-port.age),e.harborBay);
+ e.docked=['docked','launchqueue'].includes(port.phase);
+}
 function startNpcPortVisit(e,port){
  if(e.patrol||e.mission&&!e.lanternGuide||!['station','planet'].includes(port.kind))return false;
  return queueNpcBerth(e,port);
@@ -78,7 +88,8 @@ function updateNpcPort(e,dt){
   if(s.phase==='docked'){if(s.age<s.duration)return true;s.phase='launchqueue';s.ticket=++portQueueTicket;}
   if(portCorridorBusy(port,e))return true;
   e.cargo=null;e.cargoAge={};e.cargoReleased=false;e.routeLeg=(e.routeLeg||0)+1;
-  if(e.walkerPacket)e.cargo=walkerPacketManifest(e.packetSlot,true,packetRoute(e));
+  if(e.asterCobalt){loadAsterHoleFreight(e);e.asterDestination='Colorado'}
+  else if(e.walkerPacket)e.cargo=walkerPacketManifest(e.packetSlot,true,packetRoute(e));
   else if(e.shelfRole==='trader')e.cargo=shelfFreight(e.shelfSlot,U.ships[e.hullIndex].cargo,true);
   else npcCargo(e);
   const berth=s.berthRoute?.frame,start=berth?berth.inside:V.add(port.pos,V.mul(s.axis,port.r*.25));Object.assign(s,{phase:'launch',age:0,duration:3,start,end:berth?berth.exit:V.add(port.pos,V.mul(s.axis,port.r+145)),velocity:[0,0,0],yaw:Math.atan2(s.axis[0],s.axis[2]),pitch:Math.asin(s.axis[1]),roll:berth?deckRoll(berth.basis):0});if(hasShutters(port)){s.launchDelay=shutterTravelTime*(1-shutterOpening(port,berth?.slot));s.duration+=s.launchDelay;reserveShutters(port,s.duration,berth?.slot);}

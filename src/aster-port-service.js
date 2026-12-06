@@ -52,7 +52,7 @@ function approachAsterFix(e,point,dt){
  return steerPatrol(e,detour?V.add(e.pos,V.mul(detour,160)):point,Math.min(160,Math.max(18,gap*.7)),dt)&&!detour;
 }
 function loadAsterFreight(e,port){
- if(e.asterTrade==='hole-trader'){loadAsterHacker(e);return}
+ if(e.asterTrade==='hole-trader'){loadAsterHoleFreight(e);return}
  if(!['freighter','transport'].includes(e.asterTrade))return;
  const stock=CommodityMarkets.stock(p.system,port.name)||[],goods=asterFreightGoods[asterCarriers.indexOf(e.faction)].filter(g=>stock.includes(g));
  e.cargo={};e.cargoAge={};

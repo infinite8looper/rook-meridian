@@ -6,7 +6,7 @@ function visit(){
  const {run}=game();
  run(`arrive('Kepler');p.rep['Lane Hackers']=0;flight.pos=V.add(asterGalileoCenter,[0,500,0]);flight.vel=[0,0,0];flight.throttle=0;
  const hackers=()=>world.filter(e=>e.asterHacker&&!e.dead),reload=()=>{save();startPilot('free')};
- const draw=(values,dt=10)=>{const orig=Math.random;Math.random=()=>values.shift()??.83;try{updateAsterGalileo(dt)}finally{Math.random=orig}};
+ const draw=(values,dt=10)=>{const orig=Math.random;Math.random=()=>values.shift()??.83;try{updateAsterHoleTraffic(dt)}finally{Math.random=orig}};
  const hole=()=>laneRoutePort('hole:Galileo'),port=()=>laneRoutePort('Ames Research Station');
  const snap=e=>[e.pos,e.vel,e.health,e.disruptorStock,e.cmStock,e.mineStock,e.fittingHealth,e.cargo,e.asterLeg,e.asterDestination];
  const move=(e,dt)=>flyAsterTrade(e,dt);`);
