@@ -1,0 +1,1004 @@
+'use strict';
+
+// The tool tin, lid, removable tray and stamped receipt share one hinge frame.
+// The front of the tin faces the pilot. Dimensions below are in metres.
+const tobinCounterHeight=.872;
+function buildApprenticeTin(part,{mesh,box,tube,quad,join,cap}){
+ const m=mesh(),steel='#969486',oxide='#57564b',brass='#a38e64',dark='#4b4435';
+ m.surfaceAtlas='art/greyhaven-counter-materials.webp';
+ const rod=(a,b,r,c,n=12)=>tube(m,a,b,r,r,c,n);
+ const cornerRing=(w,d,r,y,z=0)=>{
+   const ring=[];
+   for(const [k,x,s] of [[0,1,1],[1,-1,1],[2,-1,-1],[3,1,-1]]){
+     for(let j=0;j<=7;j++){
+       const a=(k+j/7)*Math.PI/2;
+       ring.push([x*(w/2-r)+r*Math.cos(a),y,z+s*(d/2-r)+r*Math.sin(a)]);
+     }
+   }
+   return ring;
+ };
+ function shell(profiles,slot=1){
+   const rings=profiles.map(([w,d,r,y,z])=>cornerRing(w,d,r,y,z)),start=m.p.length;
+   for(let j=1;j<rings.length;j++){
+     const prev=profiles[j-1],next=profiles[j];
+     if(next[3]<prev[3]&&next[0]<prev[0])lip(rings[j-1],rings[j]);
+     else join(m,rings[j-1],rings[j],steel);
+   }
+   mapSurfaceTriangles(m,start,m.p.length,(x,y,z,c)=>{
+     const fore=Math.abs(c[2])/.13>Math.abs(c[0])/.217;
+     return atlasQuarter(slot,.5+(fore?x*1.77:z*2.9),.70-.99*y+.2*z);
+   });
+   return rings;
+ }
+ function lip(A,B){
+   for(let i=0;i<A.length;i++){
+     const k=(i+1)%A.length;
+     quad(m,A[i],A[k],B[k],B[i],steel,0,[A[i][0],A[i][1]-.02,A[i][2]]);
+   }
+ }
+ function seam(ring,color,r){
+   for(let i=0;i<ring.length;i++)rod(ring[i],ring[(i+1)%ring.length],r,color,7);
+ }
+ if(part==='box'){
+   const [floor,,,,rim]=shell([[.421,.259,.018,.005],[.434,.267,.023,.014],[.434,.267,.023,.141],
+     [.431,.265,.021,.145],[.425,.259,.020,.142]]);
+   cap(m,floor,dark,0,[0,.04,0]);
+   const inside=cornerRing(.422,.256,.019,.141),bottom=cornerRing(.402,.242,.018,.018);
+   // Rolled sheet metal shows its tinned inside once the lid is up.
+   for(let j=0;j<inside.length;j++){
+     const k=(j+1)%inside.length,mid=V.mix(inside[j],bottom[k],.5);
+     quad(m,inside[j],inside[k],bottom[k],bottom[j],oxide,0,V.add(mid,[mid[0]*.13,0,mid[2]*.13]));
+   }
+   lip(rim,inside);cap(m,bottom,oxide,0,[0,.010,0]);seam(rim,steel,.0021);
+   for(const s of [-1,1]){
+     for(const z of [-.072,.076]){
+       box(m,[s*.211,.104,z],[.006,.012,.026],oxide);
+       tube(m,[s*.213,.104,z],[s*.219,.104,z],.0038,.0036,brass,12);
+     }
+     // The raised lands hold the shallow tray above the receipt.
+     box(m,[s*.199,.076,0],[.012,.008,.211],brass);
+   }
+   for(const x of [-.17,-.11,.11,.17])tube(m,[x-.010,.144,-.133],[x+.010,.144,-.133],.005,.005,steel,14);
+   // The catch is on the apprentice's short end. The seated pilot can
+   // reach its lip while keeping his wrist outside the closed lid.
+   box(m,[.237,.110,.084],[.044,.029,.047],brass);
+   for(const z of [.068,.100])rod([.259,.110,z],[.270,.124,z],.0056,steel);
+   rod([.270,.124,.062],[.270,.124,.106],.0031,brass);
+ }
+ if(part==='lid'){
+   // Pivot at the rear piano hinge. The lid first lifts clear of the front hasp.
+   const rings=shell([[.440,.272,.022,0,.134],[.442,.274,.022,.008,.134],[.432,.264,.021,.034,.134],[.415,.248,.020,.041,.134]]);
+   const start=m.p.length;cap(m,rings.at(-1),steel,0,[0,.012,.133]);cap(m,rings[0],oxide,0,[0,.020,.133]);
+   mapSurfaceTriangles(m,start,m.p.length,(x,y,z)=>atlasQuarter(1,.48+1.87*x,.43+1.54*(z-.13)));
+   seam(rings[0],oxide,.0021);
+   for(const x of [-.057,.057]){
+     box(m,[x,.044,.129],[.025,.007,.032],oxide);
+     rod([x,.049,.13],[x,.078,.13],.0058,brass);
+   }
+   rod([-.057,.078,.13],[.057,.078,.13],.006,brass,16);
+   // An outboard lifting bow lets the pilot swing the cover from its
+   // short end. The rigid bow and its two brazed shoes move with the lid.
+   for(const z of [.128,.211]){
+     box(m,[.214,.020,z],[.018,.019,.018],oxide);
+     rod([.216,.020,z],[.274,.026,z],.0053,brass);
+   }
+   rod([.274,.026,.128],[.274,.026,.211],.0057,brass,16);
+   rod([.214,.016,.204],[.270,.012,.204],.0027,brass);
+   rod([.214,.016,.231],[.270,.012,.231],.0027,brass);
+   rod([.270,.012,.204],[.270,.012,.231],.0027,brass);
+   for(const x of [-.134,.134])tube(m,[x-.009,0,0],[x+.009,0,0],.0058,.0058,brass,16);
+ }
+ if(part==='latch'){
+   for(const x of [-.014,.014])rod([x,0,0],[x,.028,.005],.0025,brass,10);
+   rod([-.014,.028,.005],[.014,.028,.005],.0032,brass);
+   box(m,[0,.009,.003],[.023,.014,.006],oxide);
+ }
+ if(part==='tray'){
+   const rings=shell([[.384,.227,.015,.003],[.407,.247,.017,.044],[.405,.245,.017,.048]]);
+   cap(m,rings[0],oxide,0,[0,.012,0]);
+   const inside=cornerRing(.402,.242,.015,.048),floor=cornerRing(.378,.221,.013,.006);
+   lip(rings[2],inside);
+   for(let j=0;j<inside.length;j++){
+     const k=(j+1)%inside.length,mid=V.mix(inside[j],floor[k],.5);
+     quad(m,inside[j],inside[k],floor[k],floor[j],oxide,0,[2*mid[0],mid[1],2*mid[2]]);
+   }
+   cap(m,floor,oxide,0,[0,0,0]);seam(rings[1],brass,.0023);
+   // Bail over the empty end compartment. Its pins pass through both ears.
+   for(const z of [.015,.090]){
+     box(m,[.117,.046,z],[.023,.012,.015],oxide);
+     rod([.117,.044,z],[.117,.083,z],.0042,brass);
+   }
+   rod([.117,.083,.015],[.117,.083,.090],.0056,brass,14);
+   for(const x of [-.08,.086])box(m,[x,.023,0],[.005,.039,.23],steel);
+   for(let i=0;i<9;i++){
+     const x=-.157+.012*(i%3),z=-.067+.036*Math.floor(i/3),y=.009;
+     tube(m,[x,y,z],[x+.035,y,z+.010],.005,.006,oxide,10);
+     tube(m,[x,y,z],[x+.006,y,z+.0017],.009,.009,brass,6);
+   }
+   for(let j=0;j<4;j++){
+     const a=[-.061+.019*j,.01,-.067],b=V.add(a,[.005,.003,.133]);
+     tube(m,a,b,.0045,.0028,steel,12);
+   }
+   for(let i=0;i<24;i++){
+     const a=i*Math.PI/12,b=(i+1)*Math.PI/12,point=t=>[.133+.031*Math.cos(t),.012,.020+.047*Math.sin(t)];
+     rod(point(a),point(b),.0036,brass,8);
+   }
+ }
+ if(part==='receipt'||part==='nameplate'){
+   m.surfaceAtlas='art/tobin-receipt.webp';
+   function print(start,rect,horizontal,center,w,h){
+     const [l,t,r,b]=rect;
+     mapSurfaceTriangles(m,start,m.p.length,(x,y,z)=>[
+       (l+1+(r-l-2)*(.5-(x-center[0])/w))/768,
+       (t+1+(b-t-2)*(.5+(horizontal?z-center[2]:center[1]-y)/h))/768]);
+   }
+   if(part==='receipt'){
+     for(let j=0;j<3;j++)box(m,[-.029+j*.001,.019+j*.0013,-.004],[.240,.0014,.158],'#bdad8e');
+     const x=-.027,z=-.004,w=.240,d=.158,y=.023;
+     const start=m.p.length;
+     quad(m,[x-w/2,y,z-d/2],[x+w/2,y,z-d/2],[x+w/2,y,z+d/2],[x-w/2,y,z+d/2],'#d5c7a6',0,[x,y-.01,z]);
+     print(start,[0,0,768,460],true,[x,y,z],w,d);
+     for(let j=0;j<2;j++){
+       const at=[.141,.022,-.044+j*.091],w=.092,d=.057;
+       box(m,at,[w,.004,d],brass);
+       const first=m.p.length,[X,Y,Z]=at;
+       quad(m,[X-w/2,Y+.0021,Z-d/2],[X+w/2,Y+.0021,Z-d/2],[X+w/2,Y+.0021,Z+d/2],[X-w/2,Y+.0021,Z+d/2],steel,0,at);
+       print(first,[384*j,470,384*j+384,642],true,at,w,d);
+     }
+   }else{
+     const at=[-.107,.081,.135],w=.156,h=.026;
+     box(m,at,[w+.006,h+.005,.003],brass);
+     const [x,y,z]=at,start=m.p.length,Z=z+.0017;
+     quad(m,[x-w/2,y-h/2,Z],[x+w/2,y-h/2,Z],[x+w/2,y+h/2,Z],[x-w/2,y+h/2,Z],brass,0,at);
+     print(start,[0,650,768,768],false,at,w,h);
+     for(const dx of [-.075,.075])rod([x+dx,y,Z],[x+dx,y,Z+.001],.0021,steel,8);
+   }
+ }
+ return m;
+}
+
+function buildTobinShop({mesh,box,tube,quad,cap,panel}){
+ const m=mesh(),wood='#775c42',iron='#363b38',brass='#a68c60',steel='#828984',amber='#d8ad69';
+ m.surfaceAtlas='art/greyhaven-counter-materials.webp';m.closedSolids=true;
+ const timber=(p,size)=>panel(m,p,size,wood,0),metal=(p,size)=>panel(m,p,size,steel,1);
+ const rod=(a,b,r,c,n=12)=>tube(m,a,b,r,r,c,n);
+ // The yard glass is a real opening in a brick and iron wall. It is wide
+ // enough for both people to be silhouetted against the working quay.
+ const back=-2.42,base=.70,spring=1.41,rx=2.05,ry=1.53,roof=3.09;
+ for(let i=0;i<5;i++)for(let j=0;j<6;j++)timber([-3.20+i*1.60,-.042,-2.12+j*1.03],[1.594,.084,1.026]);
+ for(let k=0;k<7;k++){
+   timber([0,3.18,-2.39+k*.97],[8.08,.09,.972]);
+   timber([0,3.09,-2.39+k*.97],[8.08,.15,.083]);
+ }
+ for(const side of [-1,1]){
+   for(let j=0;j<6;j++){
+     if(j===2){
+       metal([side*3.97,2.66,-2.12+j*1.03],[.12,.78,1.025]);
+     }else if(side<0&&j===1){
+       // The service door sidelight is open to the yard behind its sash.
+       // The earlier full-height steel panel blocked both glass and daylight.
+       const z=-1.09,x=-3.97;
+       metal([x,.36,z],[.12,.72,1.025]);metal([x,2.64,z],[.12,.85,1.025]);
+       for(const Z of [z-.48,z+.48])timber([x,1.46,Z],[.14,1.50,.060]);
+       for(const y of [.75,1.40,2.18])timber([x,y,z],[.15,.046,.96]);
+       for(const Z of [z-.163,z+.163])rod([x,.75,Z],[x,2.18,Z],.014,iron);
+       const drips=seeded('service door sidelight');
+       for(let n=0;n<165;n++){
+         const Z=z+(drips()-.50)*.89,Y=.79+drips()*1.34,length=.004+.034*drips()**3;
+         rod([x+.017,Y,Z],[x+.017,Y+length,Z+.001],.0008,'#a5b6bd',5);
+       }
+     }else metal([side*3.97,1.52,-2.12+j*1.03],[.12,3.10,1.025]);
+   }
+   timber([side*2.97,1.56,back],[1.83,3.12,.18]);
+   rod([side*rx,base,back],[side*rx,spring,back],.053,iron,18);
+ }
+ timber([0,base*.5,back],[2*rx,base,.18]);
+ const arc=(t,d=0,z=back)=>[(rx+d)*Math.cos(t),spring+(ry+d)*Math.sin(t),z];
+ for(let i=0;i<64;i++){
+   const a=i*Math.PI/64,b=(i+1)*Math.PI/64,A=arc(a),B=arc(b),U=[A[0],roof,back],W=[B[0],roof,back];
+   const shift=[0,0,-.17],mid=V.mix(V.mix(A,W,.5),V.add(A,shift),.09);
+   quad(m,A,B,W,U,'#655e50',0,mid);
+   const rear=[A,B,W,U].map(q=>V.add(q,shift));
+   quad(m,...rear,iron,0,mid);quad(m,A,B,rear[1],rear[0],iron,0,U);
+   rod(A,B,.058,iron,18);rod(arc(a,.10,back+.018),arc(b,.10,back+.018),.025,brass,12);
+   if(i%4===1)tube(m,arc(a,.105,back+.018),arc(a,.105,back+.042),.013,.012,iron,6);
+ }
+ for(const x of [-1.47,-.97,-.49,0,.49,.97,1.47]){
+   const top=spring+ry*Math.sqrt(1-(x/rx)**2);
+   rod([x,base,back],[x,top,back],.014,iron);
+ }
+ for(const y of [.96,1.49,2.01,2.48]){
+   const span=rx*Math.sqrt(1-(Math.max(0,y-spring)/ry)**2);
+   rod([-span,y,back+.009],[span,y,back+.009],.015,iron);
+ }
+ timber([0,base+.021,back+.09],[4.36,.073,.26]);
+ // The front and back counter edges have bullnose nosings. The pilaster and
+ // stringer support the near edge even when the tray is lifted from the tin.
+ const y=tobinCounterHeight;
+ for(let j=0;j<4;j++)timber([0,y-.041,-.313+j*.216],[2.18,.082,.215]);
+ for(const z of [-.423,.446])rod([-1.094,y-.026,z],[1.094,y-.026,z],.021,'#66503d',20);
+ for(const x of [-.864,.864])for(const z of [-.253,.31]){
+   timber([x,.384,z],[.095,.766,.105]);timber([x,.048,z],[.132,.096,.148]);
+   timber([x,.739,z],[.128,.078,.134]);
+ }
+ for(const z of [-.252,.309])timber([0,.257,z],[1.73,.088,.056]);
+ timber([0,.726,.311],[1.81,.167,.064]);
+ // The secondary bench and its drawers remain visible below the cast.
+ for(let j=0;j<3;j++)timber([-.014,.583,.74+j*.104],[2.96,.057,.102]);
+ for(const x of [-1.425,1.397])for(const z of [.726,.958])timber([x,.292,z],[.074,.584,.074]);
+ for(let j=0;j<6;j++){
+   const x=-1.19+j*.465;timber([x,.497,.890],[.449,.128,.208]);
+   box(m,[x,.507,1.001],[.112,.041,.008],brass);
+   rod([x-.048,.483,1.017],[x+.048,.483,1.017],.005,iron,8);
+ }
+ // At the near bench the pilot can see inside the boiler fittings, gaskets
+ // and locknuts. Nothing on the front lip hangs over the work surface.
+ function collar(x,Y,z,outer,inner,h,col,n=20){
+   const at=(r,y,j)=>[x+r*Math.cos(j*2*Math.PI/n),y,z+r*Math.sin(j*2*Math.PI/n)];
+   for(let j=0;j<n;j++){
+     for(const [r,R,dy,DY,mid] of [[outer,outer,0,h,[x,Y+h/2,z]],[inner,inner,h,0,at(outer,Y+h/2,j+.5)],
+       [inner,outer,h,h,[x,Y,z]],[outer,inner,0,0,[x,Y+h,z]]])
+       quad(m,at(r,Y+dy,j),at(r,Y+dy,j+1),at(R,Y+DY,j+1),at(R,Y+DY,j),col,0,mid);
+   }
+ }
+ for(let k=0;k<8;k++){
+   const x=.56+.083*(k%3),z=.787+.071*Math.floor(k/3),h=.612;
+   collar(x,h,z,.032+.004*(k%2),.019,.011+(k%3)*.004,k%3?brass:iron,k%3?24:6);
+ }
+ // Oil can with flanged base, gooseneck, trigger hinge and wire handle.
+ const oil=[-1.03,.614,.865],at=(x,y,z)=>V.add(oil,[x,y,z]);
+ for(const [lo,hi,a,b] of [[0,.014,.069,.075],[.014,.12,.070,.063],[.12,.148,.063,.029],[.148,.169,.027,.025]])
+   tube(m,at(0,lo,0),at(0,hi,0),a,b,brass,28);
+ for(const [a,b,r,R] of [[[0,.161,0],[-.066,.207,0],.016,.009],[[-.066,.207,0],[-.113,.292,0],.009,.005],[[-.113,.292,0],[-.142,.31,0],.005,.004]])
+   tube(m,at(...a),at(...b),r,R,steel,14);
+ for(const [a,b] of [[ [.053,.056,0],[.099,.068,0]],[[.099,.068,0],[.092,.132,0]],[[.092,.132,0],[.05,.127,0]]])
+   rod(at(...a),at(...b),.005,iron);
+ for(let i=0;i<4;i++){
+   const x=-.80+i*.066,z=.872,y=.615;
+   tube(m,[x,y+.005,z],[x+.054,y+.005,z-.117],.004,.004,steel,10);
+   tube(m,[x+.054,y+.012,z-.117],[x+.074,y+.012,z-.17],.008,.012,wood,14);
+ }
+ // The visitor-side bench light casts the fill across faces. It clears the
+ // counter edge on articulated arms attached to the right wall.
+ rod([2.61,1.61,.89],[2.36,2.23,.89],.016,iron);
+ rod([2.36,2.23,.89],[.49,2.14,.89],.011,brass);
+ // Near-side vise: bolted shoe, screw boss, fixed and sliding jaw and
+ // an actual sliding tommy bar with a ball stop at each end.
+ metal([.94,.624,.90],[.209,.026,.161]);metal([.94,.691,.90],[.12,.116,.112]);
+ for(const x of [.862,1.018])for(const z of [.845,.955])
+   tube(m,[x,.635,z],[x,.645,z],.011,.010,iron,6);
+ for(const z of [.813,.897]){
+   metal([.94,.736,z],[.132,.069,.060]);
+   box(m,[.94,.759,z],[.148,.026,.061],iron);
+   for(let j=0;j<12;j++)rod([.875+.011*j,.773,z-.022],[.883+.011*j,.773,z+.022],.0012,steel,5);
+ }
+ tube(m,[.94,.693,.90],[.94,.693,1.025],.017,.017,iron,16);
+ rod([.845,.669,1.008],[1.014,.71,1.008],.005,brass,12);
+ for(const [x,h] of [[.845,.669],[1.014,.71]])tube(m,[x-.004,h,1.008],[x+.004,h,1.008],.009,.009,steel,12);
+ // The adjustable lamp and each of its cage guards are independent forms.
+ // A spun enamel shade has a white inside lip and a wired lampholder.
+ const lamp=[0,1.934,-.89];
+ rod([0,3.15,-.89],[0,2.132,-.89],.007,iron,10);
+ function lampShade(center,radius,height){
+   const [x,y,z]=center,point=(r,h,t)=>[x+r*radius*Math.cos(t),y+h*height,z+r*radius*Math.sin(t)];
+   for(let j=0;j<48;j++){
+     const a=j*Math.PI/24,b=(j+1)*Math.PI/24;
+     for(const [r,h,R,H,swatch] of [[.16,1,.34,.86,3],[.34,.86,.60,.64,3],[.60,.64,.83,.36,3],
+       [.83,.36,1,0,3],[1,0,1,-.033,1],[1,-.033,.97,-.048,1],[.97,-.048,.70,.34,-1],[.70,.34,.18,.79,-1]]){
+       const start=m.p.length,mid=(a+b)/2;
+       quad(m,point(r,h,a),point(r,h,b),point(R,H,b),point(R,H,a),swatch<0?'#d6bf91':steel,0,
+         swatch<0?point(1.35,.5,mid):[x,y+height*.35,z]);
+       if(swatch>=0)mapSurfaceTriangles(m,start,m.p.length,(X,Y,Z)=>atlasQuarter(swatch,.48+.32*(X-x)/radius,.48+.35*(Z-z)/radius));
+     }
+   }
+   tube(m,[x,y+.11*height,z],[x,y+.68*height,z],radius*.14,radius*.081,'#ffdda2',24,.90);
+   tube(m,[x,y+height,z],[x,y+height*1.19,z],radius*.155,radius*.107,brass,24);
+ }
+ lampShade(lamp,.241,.173);lampShade([.49,1.96,.89],.15,.15);lampShade([-1.95,1.65,-1.03],.121,.117);
+ rod([-2.40,1.36,-1.03],[-2.24,1.89,-1.03],.013,brass,12);
+ rod([-2.24,1.89,-1.03],[-1.95,1.789,-1.03],.011,brass,12);
+ // Drawer banks, spools of magnet wire, specimen jars, rolled plans, chisel
+ // racks, cut pipe and machine oiler occupy both sides of the front window.
+ for(const side of [-1,1]){
+   const x=side*2.61,z=-1.61;
+   timber([x,.395,z],[.96,.79,1.02]);
+   for(const X of [-.485,.485])for(const Z of [-.415,.455])rod([x+X,.772,z+Z],[x+X,2.89,z+Z],.019,iron,12);
+   for(let j=0;j<4;j++){
+     const h=.815+j*.525;timber([x,h,z],[1.05,.044,.92]);
+     for(let i=0;i<5;i++){
+       const X=x-.403+i*.199,Z=z+.20-.138*((i+j)%2),floor=h+.022,kind=(i+2*j+(side>0?2:0))%5;
+       if(kind===0){
+         for(let k=0;k<2;k++){
+           const base=floor+k*.072;metal([X,base+.036,Z],[.17,.068,.198]);
+           box(m,[X,base+.043,Z+.102],[.078,.027,.006],brass);
+           rod([X-.032,base+.024,Z+.112],[X+.032,base+.024,Z+.112],.004,iron,8);
+         }
+       }else if(kind===1){
+         for(const dy of [.009,.175])tube(m,[X,floor+dy,Z],[X,floor+dy+.009,Z],.077,.077,wood,22);
+         tube(m,[X,floor+.017,Z],[X,floor+.176,Z],.059,.060,'#8a6243',24);
+         for(let k=0;k<19;k++)tube(m,[X,floor+.020+k*.008,Z],[X,floor+.023+k*.008,Z],.061,.061,k%4?'#925d3f':'#aa7955',18);
+       }else if(kind===2){
+         for(let k=0;k<4;k++){
+           const X0=X-.046+.031*k,Y=floor+.044+.031*(k%2);
+           tube(m,[X0,Y,Z-.145],[X0+.015,Y,Z+.123],.027,.025,'#bbab86',16);
+           rod([X0+.011,Y,Z+.123],[X0+.012,Y,Z+.124],.018,wood,14);
+         }
+       }else if(kind===3){
+         for(const [h,H,r,R,col] of [[0,.012,.053,.062,iron],[.012,.156,.062,.062,'#796449'],[.156,.185,.062,.037,'#806d50'],[.185,.20,.034,.034,brass],[.20,.220,.040,.040,steel]])
+           tube(m,[X,floor+h,Z],[X,floor+H,Z],r,R,col,24);
+         box(m,[X,floor+.097,Z+.060],[.078,.052,.007],'#c0b18b');
+       }else{
+         tube(m,[X,floor,Z],[X,floor+.076,Z],.048,.052,brass,18);
+         for(let k=0;k<6;k++){
+           const a=k*Math.PI/3,tip=[X+.054*Math.cos(a),floor+.197+.016*(k%3),Z+.054*Math.sin(a)];
+           rod([X+.022*Math.cos(a),floor+.043,Z+.022*Math.sin(a)],tip,.0045,steel,8);
+           rod(tip,V.add(tip,[.004,.026,.002]),.006,wood,10);
+         }
+       }
+     }
+   }
+ }
+ // The yard door has its own opening, jambs, latch, hinges and glazed top.
+ for(const z of [-.574,.452])timber([-3.94,1.138,z],[.19,2.275,.083]);
+ timber([-3.94,2.24,-.061],[.19,.087,1.10]);
+ for(const h of [.25,1.05,1.88])tube(m,[-3.922,h,.395],[-3.922,h+.084,.395],.014,.014,brass,16);
+ // The pressure lines and the caged lamp are on the dry side of the jamb.
+ for(let j=0;j<3;j++){
+   const x=-3.81+.055*j,z=.60+.058*j;
+   rod([x,.06,z],[x,2.78,z],.024,brass);
+   for(const y of [.34,.85,1.48,2.03,2.55])tube(m,[x,y,z],[x,y+.037,z],.033,.033,iron,16);
+ }
+ for(const z of [.88,1.22]){
+   const x=-3.68,y=1.46+(z-1)*.9;
+   tube(m,[x-.062,y,z],[x,y,z],.104,.10,brass,36);
+   tube(m,[x+.001,y,z],[x+.005,y,z],.083,.084,'#bead84',40);
+   for(let i=0;i<25;i++){
+     const a=(-.74+1.48*i/24)*Math.PI;
+     rod([x+.007,y+.069*Math.cos(a),z+.069*Math.sin(a)],[x+.007,y+.077*Math.cos(a),z+.077*Math.sin(a)],.0016,iron,5);
+   }
+   rod([x+.012,y,z],[x+.012,y+.053,z-.037],.0027,iron,6);
+   rod([x-.042,y-.22,z],[x-.042,y-.10,z],.015,brass);
+ }
+ const cage=[-3.69,1.85,.65];
+ for(const [lo,hi,r,R,c,glow] of [[-.10,-.084,.05,.074,brass,0],[-.084,.09,.057,.057,'#ffcb7a',.8],[.09,.12,.080,.055,brass,0],[.12,.15,.055,.036,iron,0]])
+   tube(m,V.add(cage,[0,lo,0]),V.add(cage,[0,hi,0]),r,R,c,24,glow);
+ for(let j=0;j<8;j++){
+   const a=j*Math.PI/4,X=.068*Math.cos(a),Z=.068*Math.sin(a);
+   rod(V.add(cage,[X,-.085,Z]),V.add(cage,[X,.101,Z]),.0037,iron);
+ }
+ for(const z of [-.575,.455])timber([3.95,1.135,z],[.18,2.27,.083]);
+ timber([3.95,2.25,-.06],[.18,.084,1.12]);
+ for(const h of [.25,1.05,1.88])tube(m,[3.925,h,.404],[3.925,h+.084,.404],.016,.016,brass,16);
+ // Rook's stool and the worn brass foot hoop underneath the seat.
+ const seat=[.73,.652,-.49];
+ tube(m,seat,V.add(seat,[0,.041,0]),.224,.225,wood,40);
+ tube(m,V.add(seat,[0,.042,0]),V.add(seat,[0,.054,0]),.226,.213,'#614a38',40);
+ for(let i=0;i<4;i++){
+   const a=(i+.5)*Math.PI/2;
+   rod([seat[0]+.206*Math.cos(a),.014,seat[2]+.206*Math.sin(a)],
+       [seat[0]+.15*Math.cos(a),seat[1]+.002,seat[2]+.15*Math.sin(a)],.021,iron);
+ }
+ for(let i=0;i<32;i++){
+   const pt=j=>[seat[0]+.19*Math.cos(j*Math.PI/16),.19,seat[2]+.19*Math.sin(j*Math.PI/16)];
+   rod(pt(i),pt(i+1),.009,brass,8);
+ }
+ // Mat on the public counter. The hand-ground bevel and actual wrinkles
+ // catch grazing light around the raised cloth edge.
+ const matAt=(u,v,h)=>[(u-.5)*1.42,y+.003+h+.0016*Math.sin(u*38+v*6)*Math.cos(v*12),-.30+v*.62];
+ const first=m.p.length;
+ for(let i=0;i<12;i++)for(let j=0;j<8;j++){
+   const p=[matAt(i/12,j/8,0),matAt((i+1)/12,j/8,0),matAt((i+1)/12,(j+1)/8,0),matAt(i/12,(j+1)/8,0)];
+   quad(m,...p,wood,0,[0,y-.03,0]);
+ }
+ mapSurfaceTriangles(m,first,m.p.length,(x,Y,z)=>atlasQuarter(2,.5+x*.66,.52+z*1.46));
+ return m;
+}
+
+function buildTobinDoor({mesh,box,tube,panel}){
+ const m=mesh();m.surfaceAtlas='art/greyhaven-counter-materials.webp';m.closedSolids=true;
+ // Hinge axis at the back of the leaf. The lower two panels are fielded,
+ // while the upper panes open the view onto the shopfront passage.
+ for(const z of [-.908,0])panel(m,[0,1.10,z],[.055,2.17,.082],'#775741',0);
+ for(const [y,h] of [[.09,.155],[.99,.099],[1.29,.075],[2.145,.079]])
+   panel(m,[0,y,-.451],[.056,h,.84],'#775741',0);
+ for(const z of [-.653,-.25]){
+   panel(m,[0,.535,z],[.034,.77,.365],'#826a4b',0);
+   panel(m,[-.018,.535,z],[.012,.67,.302],'#826a4b',0);
+ }
+ for(const z of [-.606,-.317])tube(m,[0,1.335,z],[0,2.106,z],.011,.011,'#494942',10);
+ box(m,[-.033,1.018,-.864],[.012,.15,.067],'#907b51');
+ tube(m,[-.045,1.034,-.864],[-.095,1.034,-.864],.011,.011,'#b0986b',14);
+ tube(m,[-.095,1.034,-.864],[-.095,1.028,-.761],.011,.009,'#ad9668',14);
+ return m;
+}
+function buildTobinQuay({mesh,box,tube,panel}){
+ const m=mesh();m.surfaceAtlas='art/greyhaven-counter-materials.webp';m.closedSolids=true;
+ const steel='#66757a',iron='#43515a',rust='#706657',light='#eab876';
+ const rod=(a,b,r,c,n=8)=>tube(m,a,b,r,r,c,n);
+ // The ship pad is one level below the shop. Raised strips, curbs and
+ // rain channels divide it from the running rails of the overhead crane.
+ for(let x=-3;x<=3;x++)for(let k=0;k<8;k++)
+   panel(m,[x*7.2,-1.72,-5.7-k*5.6],[7.18,.40,5.58],steel,1);
+ for(const x of [-16.5,16.5]){
+   for(const h of [-1.41,-1.32])box(m,[x,h,-23],[h<-1.4?.23:.13,.11,40],iron);
+   for(let i=0;i<19;i++)box(m,[x,-1.46,-4-i*2.1],[.65,.10,.22],rust);
+ }
+ for(let i=0;i<14;i++){
+   const x=-15+i*2.2;rod([x,-1.50,-7.6],[x,-.37,-7.6],.044,iron);
+   if(i<13)for(const h of [-.76,-.39])rod([x,h,-7.6],[x+2.2,h,-7.6],.027,steel);
+ }
+ // A travelling bridge carries the hoist trolley and floods. The far
+ // buildings have clerestories, buttresses, steam mains and glazed bays.
+ for(const x of [-14,14]){
+   for(const z of [-28,-32]){
+     box(m,[x,4.15,z],[.36,11.34,.42],iron);
+     box(m,[x,-1.34,z],[.92,.35,.95],rust);
+     rod([x,-.3,z],[x+(x<0?2:-2),7.85,z],.13,iron);
+   }
+   for(let k=0;k<5;k++){
+     const y=-.5+k*1.84;
+     rod([x,y,-28],[x,y+1.84,-32],.095,rust);
+     rod([x,y,-32],[x,y+1.84,-28],.095,rust);
+   }
+ }
+ for(const z of [-28,-32]){
+   for(const h of [7.9,10.1])box(m,[0,h,z],[29.0,.31,.27],iron);
+   for(let i=0;i<14;i++){
+     const x=-14+i*2;
+     rod([x,7.9,z],[x+2,10.1,z],.102,rust);
+     rod([x,10.1,z],[x+2,7.9,z],.102,steel);
+   }
+ }
+ box(m,[0,7.96,-30],[28.5,.22,4.1],steel);
+ box(m,[-4.8,7.41,-30],[2.7,1.03,2.1],rust);
+ for(const x of [-5.28,-4.32])rod([x,7.22,-30],[x,4.37,-30],.031,iron);
+ box(m,[-4.8,4.31,-30],[1.38,.28,.52],steel);
+ for(let i=0;i<9;i++){
+   const x=(i-4)*9,z=-54-(i%3)*6,h=5.8+(i*7%5)*1.9;
+   box(m,[x,h/2-1.52,z],[8.86,h,5.6],i%2?iron:rust);
+   box(m,[x,h-1.47,z],[9.04,.22,5.88],steel);
+   for(let k=0;k<4;k++){
+     const X=x-3.25+k*2.14;box(m,[X,h*.52-1.45,z+2.84],[.16,h*.97,.18],iron);
+     for(let j=0;j<2;j++){
+       box(m,[X+.89,h*.48+j*1.82-1.36,z+2.83],[1.44,.82,.08],(i+k+j)%4?'#827e6d':light,(i+k+j)%4?.14:.55);
+       box(m,[X+.89,h*.48+j*1.82-1.36,z+2.89],[.055,.82,.05],iron);
+     }
+   }
+   if(i%2===0){
+     const top=h+4+(i%3)*2;
+     tube(m,[x+1.95,h-1.54,z],[x+1.95,top,z],.64,.42,'#716e65',20);
+     for(let j=0;j<3;j++)tube(m,[x+1.95,top-j*.69,z],[x+1.95,top+.098-j*.69,z],.47,.47,iron,20);
+   }
+ }
+ return m;
+}
+
+// Sliding the tin, releasing its hasp, opening its lid and lifting the tray
+// are separate movements. The tray clears the box vertically before crossing
+// the rim and is supported on the counter after it is set down.
+function buildTobinRain({mesh,tube}){
+ const m=mesh(),random=seeded('Greyhaven rain curtain');
+ // Drops form a physical curtain beyond the window. The depth buffer
+ // clips them against the mullions, cranes, ship and warehouse roofs.
+ for(let j=0;j<225;j++){
+   const x=(random()-.5)*15,y=random()*3.6,z=-2.72-random()*15;
+   const h=.031+.092*random(),r=.0008+.0028*random();
+   tube(m,[x,y,z],[x-.19*h,y+h,z+.03*h],r,r*.43,'#829498',4,.23);
+ }
+ return m;
+}
+function tobinTinPose(slide,travel){
+ const ease=(v,a,b)=>smoothStep(clamp((v-a)/(b-a),0,1));
+ const at=[-.27+.47*smoothStep(slide),tobinCounterHeight+.005,-.068];
+ const lift=ease(travel,1.12,1.36),across=ease(travel,1.36,1.67),lower=ease(travel,1.67,1.85);
+ return {at,latch:1.22*ease(travel,.10,.24),lid:1.91*ease(travel,.39,.85),
+   tray:V.add(at,[.468*across,.081+.152*lift-.233*lower,0]),lift,across,lower};
+}
+
+function tobinCatchPose(pose){
+ const axes=V.basis(Math.PI/2,-pose.latch);
+ const at=V.add(pose.at,[.270,.124,.084]);
+ return {at,axes,grasp:mountToWorld([0,.028,.005],at,axes,1)};
+}
+let tobinTableLight;
+function tobinShadowMap(){
+ if(!tobinTableLight){
+   const density=112,w=264,h=104,pixels=new Uint8Array(w*h),base=new Uint8Array(w*h).fill(255);
+   tobinTableLight={w,h,density,x0:-1.17,z0:-.445,base,pixels,revision:0,planeY:tobinCounterHeight+.002,layer:'Greyhaven counter'};
+ }
+ return tobinTableLight;
+}
+function tobinCounterShadows(pose){
+ const map=tobinShadowMap(),move=[pose.at[0],...pose.tray].map(x=>Math.round(x*140)).join('/');
+ if(map.state!==move){
+   map.state=move;map.pixels.set(map.base);map.revision++;
+   const shade=(...args)=>shadeDeckFootprint(map,map.pixels,...args);
+   for(let j=0;j<5;j++){
+     shade(pose.at[0]-.164+j*.082,pose.at[2]+.007,.105,.165,.36);
+     if(pose.across>.55){
+       const h=pose.tray[1]-tobinCounterHeight;
+       shade(pose.tray[0]-.151+j*.075,pose.tray[2]+.14*h,.094+h*.28,.139+h*.30,.36/(1+9*h));
+     }
+   }
+ }
+ return map;
+}
+function tobinReceivingShadows(rack,heading,coat){
+ const map=tobinShadowMap(),state='receiving/'+[...rack,heading,...coat].map(x=>Math.round(x*100)).join('/');
+ if(map.state!==state){
+   map.state=state;map.pixels.set(map.base);map.revision++;
+   for(let i=-3;i<=3;i++){
+     const dx=i*.084;
+     shadeDeckFootprint(map,map.pixels,rack[0]+dx*Math.cos(heading),rack[2]-dx*Math.sin(heading),.08,.098,.33);
+   }
+   const lift=coat[1]-tobinCounterHeight;
+   shadeDeckFootprint(map,map.pixels,coat[0],coat[2],.218+.18*lift,.15+.18*lift,.52/(1+8*lift));
+   shadeDeckFootprint(map,map.pixels,rackDocketAt[0],rackDocketAt[2],.113,.079,.17);
+ }
+ return map;
+}
+let tobinVisit;
+function prepareTobinRoom(){
+ const m=p.mission;
+ const port=world.find(e=>e.name===p.port&&e.kind==='planet')||{name:p.port,kind:'planet',texture:'greyhaven'};
+ if(tobinVisit?.mission!==m){
+   const direction=V.basis(-1.08),envelope=parkedEnvelope(direction);
+   tobinVisit={mission:m,direction,envelope,plan:portVistaPlan(sys(),port),camera:{eye:[0,0,-4],basis:V.basis(Math.PI)}};
+ }
+ for(const art of ['greyhaven-counter-materials','greyhaven-door-materials','greyhaven-shipwright','tobin-receipt','tobin-skin','arrival-workwear','arrival-faces','rook-skin','horizon-industrial'])Art.cache('art/'+art+'.webp');
+ return tobinVisit;
+}
+function beginTobinWorkshop(line,speaker,spoken){
+ const m=p.mission,s=m.tobinBench??={},key=roomDialogue('tobin')[line];
+ if(s.line!==line)s.age=0;
+ s.entry??=line>1?5.1:0;
+ s.line=line;
+ if(key==='box'||key==='loan'||key==='gift')s.offered=true;
+ if(key==='loan'||key==='gift')s.target=2;
+ prepareTobinRoom();
+ Object.assign(tobinVisit,{speaker,spoken,key});
+ setBackdrop('');overlay.style.display='none';renderTobinWorkshop(0);
+}
+function tobinTinControls(){
+ const s=p.mission.tobinBench,actions=ui.querySelector('.hearth-dialogue .actions');
+ if(!actions)return;
+ ui.className='hearth-meeting motor-pool-visit'+(s.inside?' hearth-inspecting':'');
+ if(!s.offered)return;
+ if(!s.inside){actions.innerHTML+=button('Examine the tool tin','refuge:tin','smallBtn');return}
+ actions.className='actions beckford-controls';
+ actions.innerHTML=button('Release the hasp','refuge:lift','smallBtn')+button('Back to Tobin','refuge:tin','act primary');
+ updateTobinTinReadout();
+}
+function updateTobinTinReadout(){
+ const s=p.mission.tobinBench,move=ui.querySelector('[data-action="refuge:lift"]'),read=ui.querySelector('.hearth-inspection-readout');
+ const v=s.travel||0;
+ if(move){move.hidden=v>=2;move.disabled=(s.target||0)>v+.0001;move.textContent=v<1?'Release the hasp':'Lift the parts tray'}
+ if(read)read.textContent=v>=2?'First engine rebuild · Rook’s share · 25,000 credits':v>=1?'Apprentice tool tin · removable parts tray':'Apprentice tool tin · hinged brass hasp';
+}
+function tobinTinAction(key){
+ const s=p.mission.tobinBench;if(!s?.offered)return;
+ if(key==='tin'){s.inside=!s.inside;showOutlawRoomControls()}
+ else if(key==='lift'&&s.inside&&(s.travel||0)>=(s.target||0)-.0001&&(s.target||0)<2)s.target=(s.target||0)+1;
+ else return;
+ renderTobinWorkshop(0);save();ensurePadFocus();
+}
+function tobinEntrance(t){
+ const lift=arrivalEase(t,0,.36)*(1-arrivalEase(t,.9,1.5));
+ const door=1.31*arrivalEase(t,.08,.78)*(1-arrivalEase(t,1.15,2.34));
+ const route=[[3.98,0,-.04],[3.40,0,-.70],[1.0,0,-.70]];
+ const first=dist(route[0],route[1]),length=first+dist(route[1],route[2]),along=length*arrivalEase(t,.59,3.56);
+ const move=along<first?V.mix(route[0],route[1],along/first):V.mix(route[1],route[2],(along-first)/(length-first));
+ const sit=arrivalEase(t,3.58,4.60),settle=arrivalEase(t,4.03,4.96);
+ const pos=V.mix(V.mix(move,[.92,0,-.66],sit),[.73,0,-.49],settle);
+ const yaw=-1.57-.69*(1-arrivalEase(t,1.11,1.64))+.43*arrivalEase(t,3.30,4.09);
+ return {pos,yaw,sit,along,length,door,lift,ready:arrivalEase(t,4.28,5.1)};
+}
+function advanceTobinBench(dt){
+ const s=p.mission.tobinBench;
+ const prior=s.travel||0;
+ s.entry=Math.min(5.1,s.entry+dt*(s.offered?2:1));
+ s.age=(s.age||0)+dt;s.clock=(s.clock||0)+dt;
+ s.slide=clamp((s.slide||0)+(s.offered?dt/1.5:0),0,1);
+ s.travel=Math.min(s.target||0,prior+dt/1.72);
+ s.approach=clamp((s.approach||0)+(s.inside?1:-1)*dt/.93,0,1);
+ if(prior<.19&&s.travel>=.19)AudioDeck.cue('ratchet',0);
+ if(prior<2&&s.travel>=2){recordObservation('consignment','greyhaven-tool-tin','Apprentice tool tin','Tobin’s equipment shop');save()}
+ if(s.inside&&prior!==s.travel)updateTobinTinReadout();
+}
+function drawTobinRoom(cam,clock,entry,backDoor,shadow){
+ const r=renderer,v=tobinVisit,up=V.basis();
+ cam.enclosedWorkroom=true;cam.wetYardTime=backDoor?clock:null;
+ cam.surfacePan=v.plan.pan;cam.surfaceZoom=v.plan.zoom;
+ cam.workLamps=[[0,1.947,-.89,1.00],backDoor?[-5.55,2.25,-.92,1.55]:[.49,1.96,.89,1.02],[-3.56,1.60,-.59,backDoor*.79]];
+ r.spaceDust=null;r.fog=null;r.begin(cam,backDoor?'art/greyhaven-rain-sky.webp':v.plan.horizon,'#8a999f',prefs.quality,null,{pos:[-510,850,-1050],directional:true});
+ r.mesh('Greyhaven quay and travelling bridge',Landmarks.tobinQuay,[0,0,0],1,up,27);
+ drawSurfaceTraffic(r,{plan:v.plan,camera:v.camera,elapsed:clock});
+ const floor=[1.2,-1.52,-21.4],pos=V.add(floor,[0,v.envelope.clearance,0]),model=ship().model;
+ r.mesh('Greyhaven parked gear '+model,()=>Landmarks.parkedUndercarriage(parkedGearSockets(shipMesh(model)),v.envelope.clearance),floor,1,v.direction);
+ drawShip(model,pos,pilotHullScale,v.direction,ship().livery||null,0,r);visitPlayerEquipment({pos,direction:v.direction},r);
+ const fall=clock*3.25%3.6;
+ for(const y of [-1.52,2.08,5.68])r.mesh('Greyhaven descending rain',Landmarks.tobinRain,[0,y-fall,0],1,up,27);
+ r.mesh('Tobin equipment counter',Landmarks.tobinWorkshop,[0,0,0],1,up,27,'#ffffff',null,shadow);
+ r.mesh('Greyhaven public door',Landmarks.tobinDoor,[3.925,.013*(entry?.lift||0),.404],1,V.basis(entry?.door||0),27);
+ r.mesh('Greyhaven service door',Landmarks.tobinDoor,[-3.965,0,.395],1,V.basis(backDoor),27);
+ r.mesh('Greyhaven shop side passage',Landmarks.tobinPassage,[0,0,0],1,up,27);
+ for(const y of [-1.52,2.08,5.68])r.mesh('Greyhaven descending rain',Landmarks.tobinRain,[-2,y-fall,0],1,V.basis(Math.PI/2),27);
+}
+function renderTobinWorkshop(dt){
+ const v=tobinVisit,s=p.mission?.tobinBench;if(v?.mission!==p.mission||!s)return;
+ advanceTobinBench(dt);
+ const pose=tobinTinPose(s.slide,s.travel),up=V.basis(),r=renderer,close=smoothStep(s.approach);
+ const catchPose=tobinCatchPose(pose);
+ const arrival=tobinEntrance(s.entry),wide=smoothStep(clamp((s.entry-.35)/3.9,0,1));
+ const eye=V.mix(V.mix([1.64,1.45,1.68],[.035,1.28,1.44],wide),[.54,1.74,.60],close);
+ const aim=V.mix(V.mix([3.32,1.30,-.19],[.02,1.17,-.32],wide),[.370,.936,-.061],close);
+ const cam=lookAt(eye,aim,.99-.20*close);
+ drawTobinRoom(cam,s.clock,arrival,0,tobinCounterShadows(pose));
+ for(const [part,at,basis] of [
+   ['box',pose.at,up],['nameplate',pose.at,up],['receipt',pose.at,up],['tray',pose.tray,up],
+   ['lid',V.add(pose.at,[0,.144,-.133]),V.basis(0,pose.lid)],
+   ['latch',catchPose.at,catchPose.axes]])
+   r.mesh('Apprentice tin '+part,()=>Landmarks.tobinTin(part),at,1,basis,27);
+ const jaw=recordedJaw(hearthSpeech[VoiceBank.key(v.spoken,v.speaker)],s.age);
+ const handY=tobinCounterHeight+.026,handling=s.offered?smoothStep(s.slide):0;
+ const tobinPos=[-.69,0,-.49],rookPos=arrival.pos,travel=s.travel;
+ const handAt=(from,to,a,b)=>V.mix(from,to,smoothStep(clamp((travel-a)/(b-a),0,1)));
+ const catchAt=catchPose.grasp;
+ const handle=mountToWorld([.274,.026,.170],V.add(pose.at,[0,.144,-.133]),V.basis(0,pose.lid),1);
+ const bail=V.add(pose.tray,[.117,.083,.049]);
+ const rest=[.60,handY+.028,-.359],hover=V.add(bail,[.019,.088,-.045]);
+ const raised=V.add(catchAt,[.025,.062,.012]);
+ let grasp=handAt(catchAt,raised,.24,.305);grasp=handAt(grasp,handle,.305,.39);
+ const lidRoll=pose.lid*(1-arrivalEase(travel,.85,1));
+ const wristBasis=[[0,Math.sin(lidRoll),Math.cos(lidRoll)],[0,Math.cos(lidRoll),-Math.sin(lidRoll)],[-1,0,0]];
+ const clearEnd=V.add(pose.at,[.292,.321,.045]);
+ grasp=handAt(grasp,clearEnd,.85,1.01);grasp=handAt(grasp,bail,1.01,1.12);
+ grasp=handAt(grasp,hover,1.85,1.92);grasp=handAt(grasp,rest,1.92,2);
+ const casting=[
+   {role:'tobin',pos:tobinPos,yaw:.91,phase:.43,seatLean:-.48,restHands:true,
+    elbowAt:side=>[-.73+.085*side,1.055,-.28+.077*side],
+    grips:side=>side<0?[-.76,handY,-.37]:V.mix(V.add(pose.at,[-.207,.096,-.038]),[-.49,handY,-.274],smoothStep(clamp((s.age-1.5)/.68,0,1))*(s.offered?1:0)),
+    look:s.offered&&(s.inside||s.age<2.8)?pose.at:V.add(rookPos,[0,1.38,0]),jaw:v.speaker==='Tobin'?jaw:0},
+   {role:'rook',pos:rookPos,yaw:arrival.yaw,along:arrival.along,distance:arrival.length,phase:.68,seated:arrival.sit,seatHeight:.72,gripWeight:arrival.ready,fixedToolRoll:true,seatLean:-.37-.12*handling*(1-pose.lower),restHands:arrival.sit>0,
+    elbowAt:arrival.sit>0?side=>[.84+.13*side,1.19+(side>0?.24*arrivalEase(travel,.91,.96)*(1-arrivalEase(travel,1,1.1)):0),-.47+.044*side]:null,
+    grips:side=>side>0?V.mix([.65,handY,-.323],grasp,handling):[.83,handY+.017,-.39],
+    toolHands:side=>side>0&&handling>.01&&travel<1.99?wristBasis:null,
+    look:s.offered?pose.at:arrival.sit>0?V.add(tobinPos,[0,1.53,0]):[.79,1.15,-.62],jaw:v.speaker==='Elias Rook'?jaw:0}
+ ];
+ for(const actor of casting)arrivalActor(actor,s.clock);
+ r.finish(true);
+}
+
+
+function buildTobinPassage({mesh,box,tube,panel}){
+ const m=mesh(),iron='#4e575a',rust='#887566',light='#cca16b';
+ m.closedSolids=true;m.surfaceAtlas='art/greyhaven-counter-materials.webp';
+ const rod=(a,b,r,c,n=10)=>tube(m,a,b,r,r,c,n);
+ // The door opens onto a grated service way one storey above the ship pad.
+ for(let j=0;j<14;j++){
+   const z=1.18-j*1.16;panel(m,[-5.15,-.078,z],[2.51,.15,1.15],iron,1);
+   for(let k=0;k<13;k++)box(m,[-5.11,-.002,z-.53+.085*k],[1.85,.008,.019],'#434c50');
+   rod([-6.34,.008,z],[-6.34,.97,z],.025,iron);
+   for(const y of [.53,.94])rod([-6.34,y,z],[-6.34,y,z-1.16],.018,rust);
+ }
+ for(const z of [.65,-4.12,-8.89,-13.66]){
+   tube(m,[-6.35,-1.51,z],[-6.35,2.17,z],.065,.046,iron,16);
+   rod([-6.35,2.17,z],[-6.02,2.32,z],.032,iron);
+   tube(m,[-6.02,2.18,z],[-6.02,2.32,z],.137,.056,rust,24);
+   tube(m,[-6.02,2.168,z],[-6.02,2.18,z],.122,.135,light,24,.65);
+ }
+ for(const j of [0,1,4]){
+   const x=-29.3-(j%2)*.8,z=-1.55-j*5.47;
+   panel(m,[x,-.76,z],[2.22,1.55,3.74],rust,1);
+   panel(m,[x,1.56,z],[2.20,3.15,3.72],iron,1);
+   for(let k=0;k<10;k++)box(m,[x+1.124,1.58,z-1.68+k*.375],[.07,3.15,.038],rust);
+   for(let k=0;k<3;k++)box(m,[x+1.17,2.67,z-1.07+k*1.09],[.034,.38,.84],'#a09b87',.34);
+   for(const h of [.25,.38])rod([x+1.25,h,z-1.85],[x+1.25,h,z+1.85],.039,iron,12);
+ }
+ // A weather bridge carries the upper pipe mains across the loading cut.
+ // Looking past Senet reveals the truss depth, expansion joints and downpipes.
+ for(const side of [-1,1]){
+   const z=-4.6+side*.42;
+   for(const y of [2.78,3.39])rod([-12.2,y,z],[-6.47,y,z],.047,iron,12);
+   for(let i=0;i<9;i++){
+     const x=-12.2+i*.635;
+     rod([x,2.78,z],[x+.635,3.39,z],.027,rust);
+     rod([x,2.78,z],[x,3.39,z],.025,iron);
+     box(m,[x,2.795,z],[.14,.14,.035],iron);
+   }
+ }
+ for(const z of [-4.82,-4.40]){
+   tube(m,[-12.25,3.02,z],[-6.47,3.02,z],.10,.10,iron,24);
+   for(const x of [-11.6,-10.3,-9.0,-7.7,-6.58])tube(m,[x,3.02,z],[x+.07,3.02,z],.127,.127,rust,20);
+ }
+ for(const x of [-8.95,-6.48]){
+   for(const z of [-5.02,-4.18])rod([x,-1.52,z],[x,2.78,z],.067,iron,16);
+   for(const y of [-1.01,.06,1.13,2.20])rod([x,y,-5.02],[x,y+.55,-4.18],.031,iron);
+ }
+ return m;
+}
+
+function buildTobinPanelCart({mesh,box,tube}){
+ const m=mesh(),steel='#85867c',iron='#4b514c',brass='#ac9365',wood='#735b43';
+ const rod=(a,b,r,c,n=12)=>tube(m,a,b,r,r,c,n);
+ for(const x of [-.285,.285])for(const z of [-.17,.17]){
+   rod([x,.10,z],[x,.846,z],.014,steel);
+   box(m,[x,.131,z],[.071,.017,.066],iron);
+   for(const s of [-1,1])box(m,[x,.082,z+.026*s],[.059,.084,.009],steel);
+   rod([x,.053,z-.035],[x,.053,z+.035],.012,brass);
+ }
+ for(const x of [-.284,.284])rod([x,.19,-.17],[x,.19,.17],.015,steel);
+ for(const z of [-.17,.17]){
+   rod([-.284,.19,z],[.284,.19,z],.015,steel);
+   rod([-.315,.245,z],[-.36,1.018,z],.013,steel);
+ }
+ rod([-.36,1.018,-.17],[-.36,1.018,.17],.020,wood,18);
+ for(let i=0;i<6;i++)box(m,[0,.217,-.153+i*.061],[.57,.028,.058],wood);
+ box(m,[0,tobinCounterHeight-.023,0],[.748,.049,.46],wood);
+ for(let i=0;i<14;i++){
+   const x=-.343+i*.051;
+   tube(m,[x,tobinCounterHeight+.001,-.203],[x,tobinCounterHeight+.001,.203],.005,.005,steel,12);
+ }
+ return m;
+}
+
+function buildTobinCastor({mesh,tube}){
+ const m=mesh(),n=32;
+ tube(m,[-.022,0,0],[.022,0,0],.053,.053,'#42443f',n);
+ for(const side of [-1,1]){
+   const x=side*.023;
+   tube(m,[x,0,0],[x+side*.0015,0,0],.036,.033,'#797970',n);
+   for(let j=0;j<5;j++){
+     const a=j*2*Math.PI/5,c=Math.cos(a),s=Math.sin(a);
+     tube(m,[x+side*.002,.012*c,.012*s],[x+side*.002,.029*c,.029*s],.0026,.0034,'#54594f',7);
+   }
+ }
+ for(let j=0;j<n;j++){
+   const a=j*2*Math.PI/n,b=a+.034;
+   tube(m,[-.017,.053*Math.cos(a),.053*Math.sin(a)],[.017,.053*Math.cos(b),.053*Math.sin(b)],.0012,.0012,'#53574f',5);
+ }
+ return m;
+}
+function buildTobinLoanCoat({mesh,tube,quad}){
+ const m=mesh();m.surfaceAtlas='art/arrival-workwear.webp';
+ // Four folds lie on top of one another. Each is joined along its turned
+ // outside hem. The cuffs are rolled tubes with a lining at both mouths.
+ for(let k=0;k<4;k++){
+   const length=.345-.024*k,width=.245-.009*k,offset=.009*k;
+   const at=(u,v,under)=>[(u-.5)*length+.016*Math.sin(v*4+k)*u+offset,
+     .009+k*.012+.007*Math.sin(Math.PI*v)+.005*Math.sin(u*7+v*3+k)-.009*under,(v-.5)*width+.003*Math.sin(u*11)];
+   const first=m.p.length;
+   for(let i=0;i<10;i++)for(let j=0;j<7;j++){
+     const a=i/10,b=(i+1)/10,c=j/7,d=(j+1)/7;
+     for(const side of [0,1])quad(m,at(a,c,side),at(b,c,side),at(b,d,side),at(a,d,side),'#665447',0,at((a+b)/2,(c+d)/2,.5));
+     if(j===0||j===6){
+       const v=j===0?c:d;quad(m,at(a,v,0),at(b,v,0),at(b,v,1),at(a,v,1),'#5e493b',0,at(a,.5,.5));
+     }
+     if(i===0||i===9){
+       const u=i===0?a:b;quad(m,at(u,c,0),at(u,d,0),at(u,d,1),at(u,c,1),'#5e493b',0,at(.5,c,.5));
+     }
+   }
+   mapSurfaceTriangles(m,first,m.p.length,(x,y,z)=>atlasQuarter(0,.41+.40*x,.61+.64*z));
+ }
+ for(const side of [-1,1]){
+   const start=m.p.length;
+   for(let j=0;j<24;j++){
+     const point=(t,u,r)=>[side*(.101+.047*Math.cos(t)*r)+.024*(u-.5),.057+.032*Math.sin(t)*r,.093-.16*u+.013*Math.cos(t)];
+     const a=j*Math.PI/12,b=(j+1)*Math.PI/12;
+     const center=[side*.10,.057,.011];
+     quad(m,point(a,0,1),point(b,0,1),point(b,1,.78),point(a,1,.78),'#665447',0,center);
+     for(const [u,r] of [[0,1],[1,.78]])quad(m,point(a,u,r),point(b,u,r),point(b,u,r-.14),point(a,u,r-.14),'#806747',0,center);
+     quad(m,point(a,0,.86),point(b,0,.86),point(b,1,.64),point(a,1,.64),'#4a423c',0,point((a+b)/2,.5,1.3));
+   }
+   mapSurfaceTriangles(m,start,m.p.length,(x,y,z)=>atlasQuarter(0,.37+.46*x,.65+.65*z));
+   tube(m,[.103*side,.085,-.018],[.103*side,.088,-.018],.007,.007,'#9d8865',14);
+ }
+ return m;
+}
+function buildTobinDocket({mesh,box,quad}){
+ const m=mesh();m.surfaceAtlas='art/tobin-panel-docket.webp';
+ box(m,[0,.002,0],[.203,.004,.147],'#705742');
+ const x=.097,z=.069,y=.005,start=m.p.length;
+ quad(m,[-x,y,-z],[x,y,-z],[x,y,z],[-x,y,z],'#cfc3a9',0,[0,0,0]);
+ mapSurfaceTriangles(m,start,m.p.length,(X,Y,Z)=>[.5-X/(2*x),.5+Z/(2*z)]);
+ for(const X of [-.086,.086])box(m,[X,.006,-.060],[.012,.003,.012],'#8b846c');
+ return m;
+}
+
+const rackDocketAt=[.508,tobinCounterHeight+.006,.105];
+function senetSignature(t){
+ // One continuous pencil stroke underneath the custody receipt.
+ const points=[[-.042,.004],[-.033,-.006],[-.035,.003],[-.020,-.004],[-.021,.003],[-.006,-.008],[-.010,.001],
+   [.001,-.004],[.005,.000],[.014,-.005],[.013,-.001],[.024,-.006],[.021,.000],[.037,-.003]];
+ const v=clamp(t,0,1)*(points.length-1),k=Math.min(points.length-2,Math.floor(v));
+ const q=V.mix(points[k],points[k+1],v-k);
+ return V.add(rackDocketAt,[q[0],.00565,.033+q[1]]);
+}
+function renderTobinHome(dt){
+ const m=p.mission,v=m.shopVisit,key=tobinHomeLines[m.quillLine||0],line=m.quillLine||0;
+ const [actor,words]=quillTalk[key],clock=v.clock||0,r=renderer,up=V.basis(),paper=key==='shopRack';
+ // The visitors use the side passage. Senet checks the yard before wheeling
+ // the samples inside. The wheels stop beside the counter before the rack moves.
+ const target=line>5?1:0;
+ v.walk=clamp((v.walk??target)+dt*target/4.1,0,1);
+ v.rackSlide=clamp((v.rackSlide??(line>10?1:0))+(line>=10&&v.walk===1?dt/2.5:0),0,1);
+ // Pause with the point just above the docket until the player signs.
+ const delivered=p.senetPanels==='delivered',penLimit=delivered?3.9:line>=11?1:0;
+ v.penTravel=Math.min(penLimit,(v.penTravel??(delivered?(line>12?3.9:1.36+(v.signature||0)*1.45):0))+(v.aisle===1?dt:0));
+ v.signature=clamp((v.penTravel-1.36)/1.45,0,1);
+ v.coat=clamp((v.coat??(line>17?1:0))+(line>=16?dt/2.14:0),0,1);
+ const walk=arrivalEase(v.walk,.23,1),slide=smoothStep(v.rackSlide),door=1.36*(1-arrivalEase(v.walk,.20,.57));
+ const cart=V.mix([-2.60,0,-.074],[-1.475,0,-.074],walk),bench=[-.066,tobinCounterHeight+.007,-.042];
+ const rackFloor=V.mix(V.add(cart,[0,tobinCounterHeight+.007,0]),bench,slide),rackScale=.225;
+ const rack=V.add(rackFloor,[0,1.14*rackScale,0]),heading=v.heading??-.16;
+ const aperture=key==='shopClear'?1:0,atBench=paper||delivered&&v.penTravel<3.72?1:0;
+ v.doorCamera=clamp((v.doorCamera??aperture)+(aperture?1:-1)*dt/.90,0,1);
+ v.rackCamera=clamp((v.rackCamera??atBench)+(atBench?1:-1)*dt/.90,0,1);
+ const d=smoothStep(v.doorCamera),close=smoothStep(v.rackCamera);
+ const aspect=(r.canvas.clientWidth||1280)/(r.canvas.clientHeight||800);
+ const tilt=clamp(v.tilt??.37,.12,.97),range=1.27/Math.min(1,Math.max(.45,aspect)/1.09)/(v.zoom||1);
+ const rackAim=V.mix(rack,[.16,1.06,.014],slide);
+ const narrow=smoothStep(clamp((1.1-aspect)/.65,0,1));
+ const doorEye=V.mix([-3.12,1.53,.81],[-2.99,1.57,1.01],narrow);
+ const doorAim=V.mix([-3.80,1.295,-.064],[-3.69,1.37,-.095],narrow);
+ const eye=V.mix(V.mix([.06,1.45,1.97],doorEye,d),V.add(rackAim,[.12,Math.sin(tilt)*range,Math.cos(tilt)*range]),close);
+ const aim=V.mix(V.mix([-.05,1.23,-.42],doorAim,d),rackAim,close);
+ const cam=lookAt(eye,aim,1.02-(.33-.19*narrow)*d*(1-close)-.14*close);
+ cam.closeupDetail=true;
+ const folded=V.mix([-.60,tobinCounterHeight+.008,.165],[.146,tobinCounterHeight+.008,-.215],smoothStep(v.coat));
+ folded[1]+=.145*Math.sin(Math.PI*v.coat);
+ drawTobinRoom(cam,clock,null,door,tobinReceivingShadows(rackFloor,heading,folded));
+ r.mesh('Greyhaven yard receiving fittings',Landmarks.tobinYardFittings,[0,0,0],1,up,27);
+ r.glow([-3.56,1.635,-.59],'#ffcb81',.079);
+ const courier=Models.names.indexOf('Sounder'),berth=[-26.1,-1.52,-11.8],headingOnPad=V.basis(2.66);
+ const datum=.56-pilotHullScale*contactTree(shipMesh(courier)).lo[1];
+ r.mesh('Greyhaven packet landing gear '+courier,()=>Landmarks.parkedUndercarriage(parkedGearSockets(shipMesh(courier)),datum),berth,1,headingOnPad);
+ drawShip(courier,V.add(berth,[0,datum,0]),pilotHullScale,headingOnPad,'#974c3d',0,r);
+ r.mesh('Greyhaven panel cart',Landmarks.tobinPanelCart,cart,1,up,27);
+ const angle=(cart[0]+2.60)/.053,wheelAxes=[[0,0,1],[Math.sin(angle),Math.cos(angle),0],[-Math.cos(angle),Math.sin(angle),0]];
+ // Axles run transversely to the direction of travel. The rubber rolls the
+ // surveyed distance along the planks while the brackets stay on the cart.
+ for(const x of [-.285,.285])for(const z of [-.17,.17])
+   r.mesh('Greyhaven panel cart wheel',Landmarks.tobinCastor,V.add(cart,[x,.053,z]),1,wheelAxes,27);
+ r.mesh('Nell’s excavation rack',Landmarks.senetPanels,rack,rackScale,V.basis(heading),27);
+ r.mesh('Greyhaven transfer docket',Landmarks.tobinDocket,rackDocketAt,1,up,27);
+ r.mesh('Rook’s folded field coat',Landmarks.tobinLoanCoat,folded,1,up,27);
+ const reachCart=arrivalEase(v.walk,.02,.23);
+ const field=V.mix([-3.69,0,-.089],V.add(cart,[-.69,0,-.015]),reachCart);
+ v.aisle=clamp((v.aisle??(line>7?1:0))+(line>=7&&v.walk===1?dt/3.9:0),0,1);
+ const aisle=smoothStep(v.aisle),path=[field,[-1.76,0,-.87],[-1.48,0,-1.24],[.46,0,-1.29],[.63,0,-.43]];
+ const lengths=path.slice(1).map((q,i)=>dist(q,path[i])),length=lengths.reduce((a,b)=>a+b,0);
+ let k=0,remaining=aisle*length;
+ while(k<lengths.length-1&&remaining>lengths[k])remaining-=lengths[k++];
+ const senet=V.mix(path[k],path[k+1],remaining/lengths[k]);
+ const tangent=V.sub(path[k+1],path[k]);
+ const travel=v.penTravel,signing=travel>0&&travel<3.9,atDesk=aisle>.93;
+ const tip=senetSignature(v.signature),axis=V.unit([-.54,.81,-.18]),flat=V.unit([.98,.028,.19]);
+ const pickup=arrivalEase(travel,0,1),lower=arrivalEase(travel,1,1.36),park=arrivalEase(travel,2.81,3.72);
+ const horizontal=V.add(rackDocketAt,[-.040,.010,-.047]),atPaper=pickup*(1-park);
+ const pencilAt=V.mix(horizontal,tip,atPaper);
+ pencilAt[1]+=.042*atPaper*(1-lower)+.058*Math.sin(park*Math.PI)+.027*Math.sin(pickup*Math.PI);
+ const pencilUp=V.unit(V.mix(flat,axis,atPaper)),pencilX=V.unit(V.cross(pencilUp,[0,0,1]));
+ r.mesh('Lantern tally pencil',Landmarks.lanternPencil,pencilAt,1,[pencilX,pencilUp,V.cross(pencilX,pencilUp)],27);
+ for(let i=0;i<13&&i/13<v.signature;i++){
+   const a=senetSignature(i/13),b=senetSignature(Math.min((i+1)/13,v.signature)),span=V.sub(b,a);
+   if(V.len(span)<.00001)continue;
+   const y=V.unit(span),x=[0,1,0];r.mesh('Senet pencil stroke',Landmarks.tobinInk,a,[1,V.len(span),1],[x,y,V.cross(x,y)],27);
+ }
+ const jaw=recordedJaw(hearthSpeech[VoiceBank.key(words,actor)],v.age),point=(pos,h)=>V.add(pos,[0,h,0]);
+ const tobin=[-.83,0,-.45],kade=[-.13,0,-.50],rook=[1.14,0,-.64];
+ const pencilGrip=V.add(pencilAt,V.mul(pencilUp,.044)),robe=point(folded,.039);
+ const fellows={'Mara Senet':senet,'Elias Rook':rook,Kade:kade,Tobin:tobin},turn=point(fellows[actor]||senet,1.48);
+ const shifting=v.rackSlide>0&&v.rackSlide<1;
+ const rackEdge=side=>mountToWorld([side*1.31,-.74,.21],rack,V.basis(heading),rackScale);
+ const group=[
+   {role:'rook',pos:rook,yaw:-.86,phase:.61,seatLean:-.12,look:actor==='Elias Rook'?point(tobin,1.49):turn},
+   {role:'tobin',pos:tobin,yaw:.55,phase:.24,seatLean:-.23,restHands:true,look:line===16?robe:actor==='Tobin'?point(kade,1.48):turn,
+    grips:side=>shifting&&v.rackSlide<.72?V.add(rackEdge(v.rackSlide<.47?1:-1),[0,.012,.052*side]):line>=16&&v.coat<.82?V.add(robe,[-.111,.02,.052*side]):[-.74+side*.16,tobinCounterHeight+.026,-.21+.053*side]},
+   {role:'kade',pos:kade,yaw:.13,phase:.73,seatLean:-.23,restHands:true,look:v.coat>0?robe:line>=10?rack:point(tobin,1.5),
+    grips:side=>shifting&&v.rackSlide>.47?V.add(rackEdge(1),[0,.014,.047*side]):line>=16?V.add(robe,[.093+.063*side,.037,-.069]):[-.082+.14*side,tobinCounterHeight+.026,-.25]},
+   {role:'senet',pos:senet,chestTurn:.28*(1-arrivalEase(v.walk,.02,.23)),headTilt:-.115*d*arrivalEase(v.age,.55,1.64),eyeLead:key==='shopClear',neckLimit:.94,yaw:v.walk<1||v.aisle===0?-.94+2.51*arrivalEase(v.walk,0,.23):v.aisle<1?Math.atan2(tangent[0],tangent[2]):-.43,phase:.35,along:v.walk<1?.40*reachCart+1.125*walk:aisle*length,
+    distance:v.walk<1?1.525:length,seatLean:signing?-.48:-.17+.12*d,restHands:atDesk||v.walk>0&&v.walk<1,gripWeight:atDesk?arrivalEase(aisle,.93,1):arrivalEase(v.walk,.03,.23),
+    toolHands:v.walk>0&&v.walk<1?()=>[[0,0,-1],[0,1,0],[1,0,0]]:null,fixedToolRoll:v.walk>0&&v.walk<1,
+    writingHand:atDesk&&travel<3.9?1:null,grips:atDesk?side=>side>0?V.mix(pencilGrip,[.60,tobinCounterHeight+.039,-.117],arrivalEase(travel,3.72,3.9)):[.384,tobinCounterHeight+.027,.012]:
+     v.walk<1?side=>V.add(cart,[-.36,1.02,-side*.127]):null,
+    look:key==='shopClear'?V.mix([-5.59,1.38,-2.87],[-2.61,1.52,.65],arrivalEase(v.age,.55,1.64)):signing?tip:v.walk<1?cart:actor==='Mara Senet'?rack:turn}
+ ];
+ for(const human of group){human.jaw=fellows[actor]===human.pos?jaw:0;arrivalActor(human,clock)}
+ r.finish(true);
+}
+
+// Drawer cases, conduit and enamel are mounted on the workshop side of the
+// bulkhead. The service walk and apron remain accessible beyond the threshold.
+function buildTobinYardFittings({mesh,box,tube,quad,panel}){
+ const m=mesh(),bronze='#93724d',steel='#5f6360',dark='#403c35';
+ m.surfaceAtlas='art/greyhaven-door-materials.webp';m.closedSolids=true;
+ const rod=(a,b,r,color,n=12)=>tube(m,a,b,r,r,color,n);
+ for(const z of [-.574,.452])panel(m,[-3.855,1.116,z],[.034,2.219,.065],bronze,0);
+ const x=-3.17,z=-.86;
+ panel(m,[x,.65,z],[.62,1.3,.25],dark,1);
+ panel(m,[x,1.309,z],[.658,.027,.277],steel,1);
+ for(let j=0;j<7;j++)for(let i=0;i<3;i++){
+   const X=x+(i-1)*.196,y=.126+.177*j,Z=z+.139;
+   panel(m,[X,y,Z],[.187,.167,.036],steel,1);
+   // Stamped card holders are open at the top for replacement tally cards.
+   box(m,[X,y+.032,Z+.020],[.089,.032,.006],'#71634e');
+   box(m,[X,y+.032,Z+.024],[.072,.020,.003],'#b8a483');
+   for(const dx of [-.041,.041])rod([X+dx,y-.018,Z+.02],[X+dx,y-.025,Z+.038],.0038,bronze);
+   rod([X-.042,y-.025,Z+.038],[X+.042,y-.025,Z+.038],.0044,bronze);
+ }
+ // A flared glass lamp has spun brass caps, an incandescent core, cage
+ // uprights and two guards. All parts clear the door leaf and cart.
+ const C=[-3.56,1.60,-.59],P=(x,y,z)=>V.add(C,[x,y,z]);
+ for(const [a,b,r,R,col,e] of [[-.105,-.091,.028,.057,bronze,0],[-.091,-.076,.057,.066,dark,0],
+  [-.076,-.052,.026,.020,'#aa7e4e',.15],[.050,.072,.018,.031,'#c3985e',.27],
+  [.072,.087,.068,.072,bronze,0],[.087,.108,.072,.050,bronze,0],[.108,.135,.04,.025,steel,0]]){
+  tube(m,P(0,a,0),P(0,b,0),r,R,col,36,e);
+ }
+ // The fine suspension wires and zigzag filament sit inside a pear-shaped
+ // envelope. A narrow reflected strip on glass leaves the hot coils visible.
+ for(const side of [-1,1]){
+   const pin=P(side*.012,-.051,0),lead=P(side*.015,-.021,0);
+   rod(pin,lead,.0015,bronze,7);
+   rod(lead,P(side*.015,.035,0),.0011,'#f3b867',7);
+ }
+ for(let k=0;k<28;k++){
+   const coil=i=>P(-.015+i*.030/28,.035+.003*Math.cos(i*Math.PI*.79),.0024*Math.sin(i*Math.PI*.79));
+   tube(m,coil(k),coil(k+1),.00155,.00155,'#ffe2a2',7,1.22);
+ }
+ const edge=[[.011,-.065],[.025,-.049],[.040,-.022],[.044,.017],[.039,.041],[.022,.058],[.015,.065]];
+ for(const a of [-1.96,-.11,1.88]){
+   const pt=([R,y],t)=>P(R*Math.cos(t),y,R*Math.sin(t));
+   for(let k=1;k<edge.length;k++)rod(pt(edge[k-1],a),pt(edge[k],a+.018),.00125,'#e8bd82',6);
+ }
+ for(let i=0;i<12;i++){
+   const phi=i*Math.PI/6,rad=(r,y)=>P(r*Math.cos(phi),y,r*Math.sin(phi));
+   rod(rad(.038,-.105),rad(.060,-.074),.0024,bronze);
+   rod(rad(.060,-.074),rad(.065,.073),.0024,bronze);
+ }
+ for(const h of [-.035,.057])for(let i=0;i<36;i++){
+   const at=i=>P(.063*Math.cos(i*Math.PI/18),h,.063*Math.sin(i*Math.PI/18));
+   rod(at(i),at(i+1),.0027,bronze,8);
+ }
+ rod(P(0,.133,0),P(0,.188,0),.016,bronze);
+ rod(P(0,.188,0),P(0,.188,-.205),.015,bronze);
+ for(const X of [-3.61,-3.53,-3.455]){
+   const Z=-.819;
+   rod([X,.095,Z],[X,2.28,Z],.016,bronze,18);
+   rod([X,2.28,Z],[X,2.325,Z-.044],.016,bronze,18);
+   rod([X,2.325,Z-.044],[X,2.325,-1.51],.016,bronze,18);
+   for(const h of [.26,.81,1.48,2.07]){
+     box(m,[X,h,Z-.019],[.067,.019,.016],dark);
+     for(const dx of [-.026,.026])rod([X+dx,h,Z-.013],[X+dx,h,Z-.006],.004,bronze,6);
+   }
+   for(const h of [1.39,1.48,1.77,1.83,2.07])tube(m,[X,h,Z],[X,h+.024,Z],.024,.024,bronze,16);
+ }
+ // Beside the grated strip, successive stone courses have real drainage
+ // joints. A receding wet highlight belongs to each slab in world space.
+ for(let i=0;i<22;i++)for(let j=0;j<3;j++){
+   const X=-4.45-j*.61,Z=.38-i*.68+(j%2)*.23;
+   panel(m,[X,.011,Z],[.603,.023,.674],steel,2);
+ }
+ // The crane bridge connects to the repair galleries across the parked
+ // packet. Recessed glazing, travelling gear and stack crowns break the skyline.
+ panel(m,[-30,-1.74,-13],[25,.44,29],steel,2);
+ for(const x of [-25,-39])for(const z of [-14,-15.1]){
+   rod([x,-1.52,z],[x,3.1,z],.085,steel);
+   for(let i=0;i<4;i++)rod([x,-1.50+i*1.10,z],[x,-.48+i*1.10,z===-14?-15.1:-14],.044,dark);
+ }
+ for(const z of [-14,-15.1]){
+   for(const h of [2.28,3.14])box(m,[-32,h,z],[14.2,.104,.101],steel);
+   for(let i=0;i<14;i++){
+     const x=-39+i;
+     rod([x,2.28,z],[x+1,3.14,z],.042,steel);
+     rod([x,3.14,z],[x+1,2.28,z],.040,dark);
+   }
+ }
+ for(let j=0;j<7;j++){
+   const x=-42-j%3*4,z=-31+j*4.1,top=1.3+(j*8%5)*.45;
+   box(m,[x,(top-1.52)/2,z],[4.2,top+1.52,4.37],'#6d7c86');
+   tube(m,[x,top-.12,z],[x,top+1.08+(j%3)*.92,z],.36,.23,'#71818a',16);
+   for(let i=0;i<4;i++)box(m,[x+2.13,top-.39,z-1.48+i*.95],[.035,.36,.67],'#b2ac97',.15);
+ }
+ return m;
+}

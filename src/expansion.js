@@ -121,7 +121,7 @@ Universe.ships.push({...Universe.ships[12],name:'Lintel',registry:'Lintel',model
  yards:['Kyoto Base','Ryuku Base'],hull:425,shield:235,speed:98,turn:1.22,cargo:32,mounts:4,turrets:1,weaponClass:7,
  repairCapacity:22,price:52800,livery:'#ac623e',expansion:true,
  description:'Silver Spire pilots built their strike craft around two armored engine beds. The low center cockpit and split nose give the pilot a view between the forward rails on a steep launch approach.'});
-Universe.secondaries.push({name:'Keystone',registry:'Keystone',kind:'torpedo',tier:6,damage:248,tracking:.21,ammoPrice:270,price:4320,
+Universe.secondaries.push({name:'Keystone',registry:'Keystone',kind:'torpedo',tier:6,hitPoints:1405,damage:248,tracking:.21,ammoPrice:270,price:4320,
  yards:['Kyoto Base','Ryuku Base'],expansion:true,description:'A Silver Spire strike torpedo for exposed power feeds and large, slow targets. Its heavy casing trades turning ability for a harder impact.'});
 
 Universe.ships.push({...Universe.ships[7],name:'Bale',mooring:'medium',registry:'Bale',model:45,maker:'Eisenmark Water Board',role:'Utility freighter',
@@ -177,27 +177,27 @@ registerRetailTurrets(Universe.guns);
 
 // Integral interceptor hardware can be identified by the scanner. Only the
 // two portable Choir guns in the hold can survive a frontier engagement.
-Universe.guns.push({registry:'Nomad Laser D19',name:'Choir strike emitter',kind:'nomad',tier:10,
+Universe.guns.push({registry:'Nomad Laser D19',hitPoints:6752,name:'Choir strike emitter',kind:'nomad',tier:10,
  npcOnly:true,missionLoot:true,yards:[],price:0,energy:0,rate:1,
  damage:1956*.15,shieldDamage:1956*.075,color:'#998bff',range:600,projectileSpeed:750,
  description:'Three emitters share the interceptor’s hull. Each releases one violet bolt per second.'});
 
-Universe.guns.push({registry:'Freight train turret',name:'Foundry carriage turret',kind:'laser',tier:5,turret:true,
+Universe.guns.push({registry:'Freight train turret',hitPoints:4800,name:'Foundry carriage turret',kind:'laser',tier:5,turret:true,
  npcOnly:true,missionLoot:true,yards:[],price:0,energy:0,rate:2,
  damage:81.5*.15,shieldDamage:81.5*.075,color:'#f2c78a',range:1200,projectileSpeed:1000,turnRate:Math.PI/2,
  description:'A permanently fitted twin-axis weapon fed by the train’s industrial power bus.'});
 
-Universe.guns.push({registry:'Transport U3 turret',name:'Foundry pursuit carriage',kind:'laser',tier:5,turret:true,
+Universe.guns.push({registry:'Transport U3 turret',hitPoints:4800,name:'Foundry pursuit carriage',kind:'laser',tier:5,turret:true,
  npcOnly:true,missionLoot:true,yards:[],price:0,energy:0,rate:2,turnRate:Math.PI/2,
  damage:40.8*.15,shieldDamage:40.8*.075,color:'#f2c78a',range:1222.2*.9,projectileSpeed:1222.2,
  description:'The fifth transport mount fires a lighter, faster bolt from the same industrial power bus.'});
 
-Universe.guns.push({registry:'Prison liner turret',name:'Cinder watch turret',kind:'laser',tier:5,turret:true,
+Universe.guns.push({registry:'Prison liner turret',hitPoints:4800,name:'Cinder watch turret',kind:'laser',tier:5,turret:true,
  npcOnly:true,missionLoot:true,yards:[],price:0,energy:0,rate:2,turnRate:Math.PI/2,
  damage:40.8*.15,shieldDamage:40.8*.075,color:'#ffbe81',range:1222.2*.9,projectileSpeed:1222.2,
  description:'A fixed installation on the prison liner. Its gun crew covers the pressure decks and the stern approach.'});
 
-Universe.guns.push({registry:'Liberty platform turret',name:'Foundry perimeter turret',kind:'laser',tier:5,turret:true,
+Universe.guns.push({registry:'Liberty platform turret',hitPoints:4800,name:'Foundry perimeter turret',kind:'laser',tier:5,turret:true,
  npcOnly:true,missionLoot:true,yards:[],price:0,energy:0,rate:2,turnRate:Math.PI/2,
  damage:81.5*.15,shieldDamage:81.5*.075,color:'#ffc48b',range:1222.2*.9,projectileSpeed:1222.2,
  description:'A powered yard gun with an armored rotary carriage. Each crew covers one side of the platform.'});

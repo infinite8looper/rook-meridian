@@ -72,23 +72,71 @@ function npcWeaponMounts(e,includeDestroyed=false){
  if(!e.structure&&!e.capital&&(e.turretLoadout||turrets.length))for(let slot=0;slot<turretCount;slot++)mounts.push({index:e.turretLoadout?.[slot]??e.turretIndex??turrets[(seed+slot)%turrets.length],slot,key:'t'+slot,turret:true,label:'Turret '+(slot+1)});
  return includeDestroyed||!e.fittingHealth?mounts:mounts.filter(m=>e.fittingHealth[m.key]!==0);
 }
+// Surveyed loadouts identify the launcher separately from its magazine. The two
+// racks stay on distinct sockets even when the opposite case is destroyed.
+function npcLauncherMounts(e,includeDestroyed=false){
+ const mounts=[];
+ if(e.depotTube){
+  if(includeDestroyed||e.fittingHealth?.depotTube!==0)mounts.push({key:'depotTube',index:depotTorpedoIndex,label:'Keel torpedo tube',launcher:true});
+  return mounts;
+ }
+ if(e.launcherIndex==null&&e.disruptorIndex==null)return mounts;
+ for(const [key,index,label] of [['launcher',e.launcherIndex,'Secondary launcher'],['disruptor',e.disruptorIndex,'Cruise disruptor']]){
+  if(U.secondaries[index]&&(includeDestroyed||e.fittingHealth?.[key]!==0))mounts.push({key,index,label,launcher:true});
+ }
+ return mounts;
+}
+function npcLauncherRack(e,key){
+ if(key==='depotTube')return depotTorpedoRack(e);
+ const side=key==='disruptor'&&U.secondaries[e.launcherIndex]?true:'starboard';
+ return hullMissileRack(e.model,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,side);
+}
+function npcFittingStrength(mount){
+ return mount.launcher?U.secondaries[mount.index].hitPoints*.15:fittingStrength(mount.index);
+}
+function npcFittingConditionScale(mount){
+ return mount.launcher?npcFittingStrength(mount):gunConditionScale(mount.index);
+}
 function hasTargetableFittings(e){
- return (e.kind==='enemy'||e.kind==='traffic')&&isFlightVessel(e)&&
+ return (e.kind==='enemy'||e.kind==='traffic'||e.kind==='escort'&&e.depotTube)&&isFlightVessel(e)&&
   !e.capital&&!e.prisonTransport&&!e.kesselHull&&!twinBatteryShip(e)&&!!U.ships[e.model];
 }
-function fittingStrength(index){
+// Existing saves, salvage canisters and mission snapshots express a gun's
+// wear in these units. A given fraction has the same meaning on any hull.
+function gunConditionScale(index){
  return 12+4*U.guns[index].tier;
+}
+function fittingStrength(index){
+ const hp=U.guns[index].hitPoints;
+ return hp===undefined?gunConditionScale(index):hp*.15;
+}
+function pilotGunStrength(index){
+ const hp=U.guns[index].hitPoints;
+ return hp===undefined?gunConditionScale(index):pilotHullUnits(hp);
+}
+function ceilCaseReading(value){
+ // Case conversion can turn an exact percentage or credit into the next float.
+ const nearest=Math.round(value);
+ return nearest>0&&Math.abs(value-nearest)<=16*Number.EPSILON*value?nearest:Math.ceil(value);
+}
+function caseAfterImpact(remaining,damage,capacity){
+ // Converting a partially damaged case through save units can leave a few
+ // ulps on an exact final shot. Zero ends the mount's firing and salvage.
+ const after=remaining-damage;
+ return Math.abs(after)<=capacity*1e-12?0:after;
 }
 function hitNpcFitting(e,mount,damage,point,playerCredit){
  if(!mount||e.shield>0||damage<=0)return damage;
  const condition=e.fittingHealth??={};
- const before=condition[mount.key]??fittingStrength(mount.index);
+ const capacity=npcFittingStrength(mount),scale=npcFittingConditionScale(mount);
+ const unit=capacity/scale,before=condition[mount.key]==null?capacity:condition[mount.key]*unit;
  if(before<=0)return damage;
- condition[mount.key]=Math.max(0,before-damage);
+ const after=caseAfterImpact(before,damage,capacity);
+ condition[mount.key]=Math.max(0,after)/unit;
  burst(point,'#ffb879',condition[mount.key]?4:12,19);
  if(!condition[mount.key]&&e.trackedGun===mount.key)delete e.trackedGun;
  if(!condition[mount.key]&&playerCredit)notify(e.name+' · '+mount.label+' destroyed');
- return Math.max(0,damage-before);
+ return Math.max(0,-after);
 }
 function updateNpcEquipment(e,axis,dt,targetShip=null){
  if((!['enemy','traffic'].includes(e.kind)&&e.freightSlot===undefined&&e.depotFlight==null&&!e.prisonBatteries)||e.structure||e.capital)return;
@@ -124,6 +172,7 @@ function npcWeaponRecharge(e){
  return hull?reactorRechargePercent(hull):13+2*npcCombatTier(e);
 }
 function advanceNpcWeapons(e,dt){
+ if(e.rackFeed>0)e.rackFeed=Math.max(0,e.rackFeed-dt);
  const bank=e.weaponBank;if(!bank)return;
  bank.time+=dt;
  bank.recharge=npcWeaponRecharge(e);
@@ -184,17 +233,17 @@ function fireCombatSalvo(e,aimPoint,victim,dt){
  }
  const starting=bank?.triggerUntil===undefined;
  const fittedDisruptor=U.secondaries[e.disruptorIndex];
- const disrupt=starting&&!victim&&!e.structure&&!e.capital&&range<=(fittedDisruptor?secondaryLockRange(fittedDisruptor):1200)&&(flight.cruise||flight.charge>0)&&(e.disruptorStock??3)>0;
- const missile=disrupt||starting&&!e.structure&&victim?.kind!=='lane'&&range<560&&(e.missileStock??1)>0&&Math.random()<.10;
+ const disrupt=e.fittingHealth?.disruptor!==0&&starting&&!victim&&!e.structure&&!e.capital&&range<=(fittedDisruptor?secondaryLockRange(fittedDisruptor):1200)&&(flight.cruise||flight.charge>0)&&(e.disruptorStock??3)>0;
+ const missile=disrupt||e.fittingHealth?.launcher!==0&&starting&&!e.structure&&victim?.kind!=='lane'&&range<560&&(e.missileStock??1)>0&&Math.random()<.10;
  if(missile){
   const index=disrupt?e.disruptorIndex:e.launcherIndex,launcher=U.secondaries[index];
   const fitted=launcher&&(e.siltRole||e.shelfRole||e.walkerPacket||e.claimEscort||e.saffronPatrol),surveyed=launcher?.muzzle!==undefined,speed=fitted&&!surveyed?secondarySpeed(launcher):disrupt?700:190;
   const damage=fitted?launcher.damage:disrupt?2:launcher?.damage??12+tier*1.8;
   let origin=e.pos,heading=axis;
   if(launcher){
-   const rack=hullMissileRack(e.model,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,'starboard');
+   const rack=npcLauncherRack(e,disrupt?'disruptor':'launcher');
    if(V.dot(rack.basis[2],axis)<Math.max(.65,surveyed?secondarySeekerCos(launcher):0))return;
-   origin=rack.pos;heading=rack.basis[2];if(!disrupt)e.missileStock--;e.rackFeed=1.4;
+   origin=rack.pos;heading=rack.basis[2];if(!disrupt){e.missileStock--;e.rackFeed=1.4}
   }
   if(disrupt)e.disruptorStock=(e.disruptorStock??3)-1;
   const flown=surveyed?missileFlight(launcher,heading,e.vel):{vel:V.mul(heading,speed),speed,ttl:fitted?Math.max(6.5,secondaryLockRange(launcher)/speed+.25):4};

@@ -1,6 +1,14 @@
 // These pilots run inside the browser capture tab. All drawing and HUD updates
 // belong to the shipped game. No screenshot pixels are inputs to these recipes.
 function documentationPreview(scene,pointShip){
+ if(scene.hearthBar){
+  p=newPilot('classic');spawnLocal();beginHearthRecruitment();
+  const actions={entrance:0,counter:1,aisle:2,booth:4}[scene.hearthBar];
+  for(let n=0;n<actions;n++)hearthAction('next');
+  if(mode!=='station'||hearthBarVisit?.place!==scene.hearthBar)throw Error('Hearth bar visit did not reach '+scene.hearthBar);
+  if(scene.watchWard){hearthAction('window');if(!p.recruitment.watchingWard)throw Error('Booth window unavailable')}
+  renderHearthBar(scene.age||0);return ()=>renderHearthBar(0);
+ }
  if(scene.hearthArrival!=null){
   p=newPilot('classic');p.hearthArrival={at:scene.hearthArrival};spawnLocal();beginHearthArrival();
   if(cinema?.frames[cinema.index].shot!=='arrival')throw Error('Hearth medical arrival missing');
@@ -70,7 +78,14 @@ function documentationPreview(scene,pointShip){
   return ()=>viewerFrame(.016);
  }
  if(scene.repairs){p.gunWear={[p.gun]:[Math.round(fittingStrength(p.gun)*.28)]};armTab='upgrades';stationPage('outfit');return ()=>{}}
- if(scene.recruit){p=newPilot('classic');beginHearthRecruitment();p.hearthConcern=Object.keys(hearthConcerns)[0];p.recruitment.outfit=hearthMeetings.outfit.length;stationPage('outfit');return ()=>{}}
+ if(scene.recruit){
+  p=newPilot('classic');spawnLocal();beginHearthRecruitment();hearthAction('skip');hearthAction('lonner');stationPage('outfit');
+  for(let i=0;i<(scene.line??hearthMeetings.outfit.length);i++)hearthAction('next');
+  if(scene.view)hearthAction('view-'+scene.view);
+  renderMotorPool(scene.age??3.5);
+  if(mode!=='station'||lastPortTab!=='outfit'||!motorPoolVisit)throw Error('Motor pool unavailable');
+  return ()=>renderMotorPool(0);
+ }
  if(scene.caseRoom){p=newPilot('classic');p.chapter=1;p.port='Manhattan';p.mission={source:'story',index:1,step:0,n:0,system:p.system,ashbyRevision:9,ashby:{room:scene.caseRoom,line:scene.caseRoom==='bar'?2:0}};spawnLocal();showAshbyRoom();return ()=>{}}
  if(scene.tab){stationPage(scene.tab);return ()=>{viewerFrame(.016)}}
  const look=(entity,offset,aimOffset=[0,0,0])=>{
@@ -592,7 +607,7 @@ function documentationPreview(scene,pointShip){
   }
   if(scene.leg==='rescueEscape'){
    p.prisonSurvey=1;p.port='Prison Station Mitchell';p.iversAboard=true;
-   p.ship=U.ships.findIndex(hull=>hull.registry==='Anubis');p.hull=maxHull();p.shield=maxShield();p.bats=10;p.bots=10;
+   p.ship=U.ships.findIndex(hull=>hull.registry==='Anubis');p.shipyardFittings=true;p.hull=maxHull();p.shield=maxShield();p.bats=p.bots=ship().repairCapacity;
    p.mission.prisonWing=Object.fromEntries(['strider','tender','kade','ward','cruiserEscort0','cruiserEscort1','cruiserEscort2','selvedge0','selvedge1','selvedge2','selvedge3'].map(role=>[role,{}]));
    spawnLocal();stationPage('concourse');AudioDeck.setVoice(false);launch();finishApproach();
    const lead=expeditionShip('strider');maneuver('formation',lead);
@@ -601,8 +616,16 @@ function documentationPreview(scene,pointShip){
    if(scene.gateShot){
     const run=expeditionState().prisonEscape;
     for(let i=0;i<5300;i++){
-     if(run.ramAt==null&&(flight.autoMode!=='formation'||getE(flight.auto)!==lead))maneuver('formation',lead);
-     if(run.ramAt!=null&&getE(flight.auto)===lead){flight.auto=null;flight.throttle=0;flight.cruise=false}
+     if(run.blockedAt==null){
+      if(flight.autoMode!=='formation'||getE(flight.auto)!==lead)maneuver('formation',lead);
+     }else{
+      // Fly a holding pattern above the battle. The pursuit follows the player.
+      flight.auto=null;flight.autoMode=null;
+      if(!flight.cruise&&!flight.charge&&!(p.cruiseDisabled>0))toggleCruise();
+      const bearing=Math.atan2(flight.pos[2]-lead.pos[2],flight.pos[0]-lead.pos[0])+.32;
+      const next=V.add(lead.pos,[4200*Math.cos(bearing),2100,4200*Math.sin(bearing)]);
+      pointShip(V.unit(V.sub(next,flight.pos)));flight.throttle=1;
+     }
      updateFlight(.05);
      if(mode==='dead')throw Error('Camera ship lost at the Frostline blockade');
      if(p.shield<maxShield()*.5&&p.bats)useSupply('bat');

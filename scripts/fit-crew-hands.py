@@ -1,0 +1,135 @@
+"""Extract an open hand for supported gestures from the pinned MPFB CC0 body.
+
+python3.11 scripts/fit-crew-hands.py base.obj
+Requires numpy. The game mirrors this mesh for the other hand.
+"""
+import argparse
+import hashlib
+from pathlib import Path
+
+import numpy as np
+
+
+def unit(a):
+    return a/np.linalg.norm(a)
+
+
+def pack_mesh(xyz, faces):
+    normals=np.zeros_like(xyz)
+    a,b,c=xyz[faces].transpose(1,0,2)
+    face_n=np.cross(b-a,c-a)
+    for k in range(3):
+        np.add.at(normals,faces[:,k],face_n)
+    normals/=np.maximum(np.linalg.norm(normals,axis=1)[:,None],1.e-12)
+    return np.column_stack((np.rint(xyz*10000),np.rint(normals*1000))).astype(int)
+
+
+def writing_pose(vertices, chains):
+    # Centrelines in metres for an opposed thumb and index on an 8 mm pencil.
+    # Preserve each phalanx's donor length. The middle finger supports the
+    # shaft from below, and the two remaining fingertips rest on the page.
+    targets=[[-.040,-.037,.117],[-.022,-.035,.119],[-.016,-.050,.116],
+             [.020,-.061,.095],[.041,-.059,.088]]
+    bends=[[-.054,-.035,.093],[-.026,.007,.136],[.004,-.008,.138],
+           [.025,-.011,.123],[.043,-.012,.111]]
+    poses=[]; weights=[]
+    for joints,target,bend in zip(chains,targets,bends):
+        lengths=np.linalg.norm(np.diff(joints,axis=0),axis=1)
+        q=joints.copy();q[1]=bend
+        for _ in range(32):
+            q[-1]=target
+            for i in range(2,-1,-1):
+                q[i]=q[i+1]+lengths[i]*unit(q[i]-q[i+1])
+            q[0]=joints[0]
+            for i in range(3):
+                q[i+1]=q[i]+lengths[i]*unit(q[i+1]-q[i])
+        for i in range(3):
+            a,b=joints[i:i+2];u=unit(b-a);v=unit(q[i+1]-q[i])
+            angle=np.cross(u,v);x,y,z=angle
+            skew=np.array([[0,-z,y],[z,0,-x],[-y,x,0]])
+            rotation=np.eye(3)+skew+skew@skew/(1+np.dot(u,v))
+            poses.append((vertices-a)@rotation.T+q[i])
+            along=np.clip((vertices-a)@u,0,lengths[i])
+            distance=np.linalg.norm(vertices-a-along[:,None]*u,axis=1)
+            weights.append(np.exp(-.5*(distance/.008)**2))
+    influence=np.asarray(weights)
+    wrist=np.clip((.089-vertices[:,2])/.051,0,1)
+    # A soft palm anchor supports the roots while leaving each distal
+    # chain free to turn. Normalize only across joints near that vertex.
+    weights=np.vstack([influence,.001+.70*wrist**2])
+    return np.einsum("ij,ijk->jk",weights/weights.sum(axis=0),np.stack([*poses,vertices]))
+
+
+def build(path):
+    if hashlib.sha256(path.read_bytes()).hexdigest()!="8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c":
+        raise ValueError("Use the hm08 body revision in docs/HUMAN-ANIMATION-RESEARCH.md")
+    vertices, groups = [], {}
+    for line in path.read_text().splitlines():
+        s=line.split()
+        if not s:
+            continue
+        if s[0]=="v":
+            vertices.append(list(map(float,s[1:4])))
+        elif s[0]=="g":
+            faces=groups.setdefault(s[1],[])
+        elif s[0]=="f":
+            faces.append([int(t.split("/")[0])-1 for t in s[1:]])
+    pts=np.array(vertices)
+    def joint(name):
+        return pts[np.unique(groups["joint-r-"+name])].mean(axis=0)
+    wrist=joint("hand")
+    along=unit(joint("finger-3-1")-wrist)
+    across=joint("finger-5-1")-joint("finger-2-1")
+    across=unit(across-along*(along@across))
+    up=-np.cross(along,across)
+    xyz=(pts-wrist)@np.vstack([across,up,along]).T*.10
+    joint_space=np.vstack([across,up,along]).T*.10
+    chains=np.array([[(joint(f"finger-{finger}-{link}")-wrist)@joint_space
+                      for link in range(1,5)] for finger in range(1,6)])
+    # Keep the natural topology and silhouette of individual nails, knuckles
+    # and thumb web. The forearm continues under the cuff for a short overlap.
+    mask=(xyz[:,2]>-.047)&(xyz[:,2]<.21)&(np.abs(xyz[:,0])<.091)&(np.abs(xyz[:,1])<.078)
+    polygons=[p for p in groups["body"] if np.all(mask[p])]
+    # Pronation relaxes the tendons and spreads the thumb pad against the oak.
+    # Compress only the lowermost soft tissue touched by the supporting plane.
+    neutral=xyz.copy()
+    xyz[:,1]+= .007*np.exp(-((xyz[:,2]-.095)/.035)**2)
+    xyz[:,1]=-.025+.003*np.logaddexp(0,(xyz[:,1]+.025)/.003)
+    faces=np.array([[p[0],p[j+1],p[j]] for p in polygons for j in range(1,len(p)-1)])
+    unique,remap=np.unique(faces.flatten(),return_inverse=True)
+    faces=remap.reshape(faces.shape)
+    xyz=xyz[unique]
+    # The wrist cut is inside the sleeve. Close and flatten that opening so
+    # the complete hand can also be viewed independently in either renderer.
+    from collections import Counter
+    edges=Counter(tuple(sorted((a,b))) for face in faces for a,b in zip(face,np.roll(face,-1)))
+    rim=set(q for edge,n in edges.items() if n==1 for q in edge)
+    if any(xyz[i,2]>0 for i in rim):
+        raise ValueError("Cut intersects visible skin")
+    center=len(xyz)
+    xyz=np.vstack([xyz,np.mean(xyz[list(rim)],axis=0)])
+    end=[]
+    for face in faces:
+        for a,b in zip(face,np.roll(face,-1)):
+            if edges[tuple(sorted((a,b)))]==1:
+                end.append([b,a,center])
+    faces=np.vstack([faces,end])
+    neutral=neutral[unique]
+    neutral=np.vstack([neutral,np.mean(neutral[sorted(rim)],axis=0)])
+    rows=pack_mesh(xyz,faces)
+    writing=pack_mesh(writing_pose(neutral,chains),faces)
+    with Path("src/crew-hand-anatomy.js").open("w") as out:
+        out.write("// Generated by scripts/fit-crew-hands.py from MakeHuman Community's CC0 hm08.\n")
+        for name,values in [("crewHandVertices",rows),("crewHandFaces",faces),("crewWritingHand",writing)]:
+            out.write("const "+name+"=[\n")
+            flat=values.ravel().tolist()
+            for i in range(0,len(flat),24):
+                out.write(" "+",".join(map(str,flat[i:i+24]))+",\n")
+            out.write("];\n")
+    print(len(xyz),"hand vertices,",len(faces),"triangles")
+
+
+if __name__=="__main__":
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("obj",type=Path)
+    build(parser.parse_args().obj)

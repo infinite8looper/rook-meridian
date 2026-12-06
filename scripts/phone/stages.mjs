@@ -227,6 +227,20 @@ const notebook=[
 
 const deckSeconds=19;
 const cinematic=[
+ {id:'hearth-arrival-playback',run:async ctx=>{
+  // Follow the family crossing, the moving trolley, the close hand contact
+  // and the ward departure at the actual phone viewport and pixel ratio.
+  for(const scene of ['hearth-rescue-apron','hearth-ambulance-team','hearth-ward-admission','hearth-ward-departure']){
+   await ctx.recipe(scene);await ctx.thaw();
+   const timing=await ctx.ev(`(async()=>{
+    const start=hearthArrivalElapsed();
+    const pace=await __survey.pace(()=>!cinema?.chapter.hearthArrival||hearthArrivalElapsed()>=start+2,30000);
+    return {...pace,from:start,to:cinema?.chapter.hearthArrival?hearthArrivalElapsed():119};
+   })()`);
+   ctx.check(scene,timing);await ctx.shot(scene);
+   if(!timing.finished)throw Error(scene+' did not advance two seconds during playback');
+  }
+ }},
  {id:'slate-gate-receiving',run:ctx=>recipeShot(ctx,'slate-gate-receiving')},
  {id:'slate-medical-inspection',run:ctx=>recipeShot(ctx,'slate-medical-inspection')},
  {id:'slate-custody-transfer',run:ctx=>recipeShot(ctx,'slate-custody-transfer')},

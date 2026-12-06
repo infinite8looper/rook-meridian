@@ -3,7 +3,18 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-const records=JSON.parse(fs.readFileSync('assets/voice-catalog.json','utf8')).filter(r=>r.scene==='hearth-arrival');
+import vm from 'node:vm';
+const labLines=vm.runInNewContext(fs.readFileSync('src/beckford.js','utf8')+
+ '\nObject.values(beckfordTalk).flatMap(group=>typeof group[0]==="string"?[group]:group).map(([s,line])=>s+"\\n"+line)');
+const wayfarer=fs.readFileSync('src/wayfarer.js','utf8').match(/const wayfarerTalk=([\s\S]+?\n});/)[1];
+const wayfarerLines=vm.runInNewContext('('+wayfarer+')');
+const lab=new Set([...labLines,...['door','bolt','child','lamp','lost','daughter','daughterFour','price','routes',
+ 'knock','hinge','welcome','case','tell','quiet','answer','kettle','ledger','name','box','loan','gift'].map(key=>wayfarerLines[key].join('\n'))]);
+const expedition=fs.readFileSync('src/quill-expedition.js','utf8').match(/const quillTalk=([\s\S]+?\n});/)[1];
+const quillLines=vm.runInNewContext('('+expedition+')');
+const shopLines=vm.runInNewContext(fs.readFileSync('src/greyhaven.js','utf8').match(/const tobinHomeLines=(\[[^;]+\]);/)[1]);
+for(const key of shopLines)lab.add(quillLines[key].join('\n'));
+const records=JSON.parse(fs.readFileSync('assets/voice-catalog.json','utf8')).filter(r=>r.scene==='hearth-arrival'||r.scene==='hearth'||lab.has(r.key));
 const voices={};
 for(const {key} of records){
  const name=createHash('sha256').update(key).digest('hex').slice(0,20)+'.mp3';

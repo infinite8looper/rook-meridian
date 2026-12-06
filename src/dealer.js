@@ -12,7 +12,54 @@ function refitTurret(index){
 }
 function inventoryCounts(){if(!p.gunStock){p.gunStock={};for(const i of p.gunOwned||[0])p.gunStock[i]=Math.max(1,mountedGuns().filter(n=>n===i).length)}return p.gunStock}
 const ownership=type=>type==='ship'?[p.ship]:type==='goods'?Object.keys(p.cargo).filter(n=>p.cargo[n]>0).map(n=>U.goods.findIndex(g=>g.name===n)).filter(n=>n>=0):type==='gun'?Object.keys(inventoryCounts()).filter(i=>p.gunStock[i]>0).map(Number):[...new Set(p.launcherOwned)];
-function dealerStock(type){return Regions.dealer(sys(),campaignPortRecords().find(o=>o.name===p.port)||p.port)[({ship:'ships',gun:'guns',goods:'goods',launcher:'secondaries'})[type]]||[]}
+function standardDealerStock(type){return Regions.dealer(sys(),campaignPortRecords().find(o=>o.name===p.port)||p.port)[({ship:'ships',gun:'guns',goods:'goods',launcher:'secondaries'})[type]]||[]}
+function visitBuybackLots(){
+ const visit=p.commodityBuyback;
+ if(!p.port||visit?.port!==p.port||visit.system!==p.system)return null;
+ return visit.lots&&typeof visit.lots==='object'&&!Array.isArray(visit.lots)?visit.lots:null;
+}
+function buybackLot(good){
+ const lot=visitBuybackLots()?.[good.name];
+ return Number.isSafeInteger(lot?.count)&&lot.count>0&&Number.isSafeInteger(lot.price)&&lot.price>0?lot:null;
+}
+function dealerStock(type){
+ const regular=standardDealerStock(type);
+ if(type!=='goods'||!p.commodityBuyback)return regular;
+ return regular.concat(U.goods.flatMap((g,i)=>!regular.includes(i)&&buybackLot(g)?[i]:[]));
+}
+function counterQuote(good){
+ const quote=quoteAt(good),lot=buybackLot(good);
+ return lot?{buy:lot.price,sell:quote.sell}:quote;
+}
+function tradeCommodity(index,quantity,selling){
+ if(!Number.isSafeInteger(quantity)||quantity<=0||!p.port)return false;
+ const good=U.goods[index],name=good.name,aboard=p.cargo[name]||0;
+ const regular=standardDealerStock('goods').includes(index),lot=regular?null:buybackLot(good);
+ const quote=counterQuote(good),price=selling?quote.sell:quote.buy;
+ if(selling){
+  if(quantity>aboard)return false;
+  if(!regular){
+   if(!visitBuybackLots())p.commodityBuyback={system:p.system,port:p.port,lots:{}};
+   p.commodityBuyback.lots[name]={count:(lot?.count||0)+quantity,price};
+  }
+  p.cargo[name]=aboard-quantity;
+  if(!p.cargo[name]&&p.cargoAge)delete p.cargoAge[name];
+  p.credits+=quantity*price;
+ }else{
+  if((!regular&&quantity>(lot?.count||0))||quantity>holdSize()-load()||p.credits<quantity*price)return false;
+  if(lot){
+   lot.count-=quantity;
+   if(!lot.count)delete p.commodityBuyback.lots[name];
+   if(!Object.keys(p.commodityBuyback.lots).length)delete p.commodityBuyback;
+  }
+  if(!aboard&&p.cargoAge)delete p.cargoAge[name];
+  p.basis=p.basis||{};
+  p.basis[name]=((p.basis[name]??price)*aboard+quantity*price)/(aboard+quantity);
+  p.credits-=quantity*price;p.cargo[name]=aboard+quantity;
+ }
+ log((selling?'Sold ':'Bought ')+quantity+' × '+name+' · '+num(quantity*price)+' cr');
+ return true;
+}
 function quoteAt(g,s=sys(),port=p.port||s.base){
  const posted=CommodityMarkets.price(s.name,typeof port==='string'?port:port.name,g.name);
  if(posted!=null)return {buy:posted,sell:posted};
@@ -34,7 +81,7 @@ function refitBank(index,slot=0){let bank=(p.mounts||[p.gun]).slice(),stocks=inv
  bank[slot]=index;p.mounts=bank;p.gun=bank.find(Number.isInteger)??0;p.weaponStandby={};return true;
 }
 function gunRepairCost(index,wear){
- return Math.ceil((U.guns[index].price||160)*.5*wear/fittingStrength(index));
+ return ceilCaseReading((U.guns[index].price||160)*.5*wear/gunConditionScale(index));
 }
 function spareGunPrice(index,used){
  return Math.max(0,Math.floor((U.guns[index].price||160)*.6)-gunRepairCost(index,gunWear(index,used)));
@@ -47,7 +94,7 @@ function gunRepairRows(){
   wear.forEach((damage,copy)=>{
    if(!(damage>0)||copy>=(stock[index]||0))return;
    const cost=gunRepairCost(index,damage),location=fitted[copy]?.label||'Locker '+(copy-fitted.length+1);
-   const health=Math.ceil(100*(1-damage/fittingStrength(index)));
+   const health=ceilCaseReading(100*(1-damage/gunConditionScale(index)));
    rows.push('<div class="equiprow"><span>'+esc(location+' · '+U.guns[index].name)+' · '+health+'% integrity</span>'+
     button('Repair · '+num(cost)+' cr','repairgun:'+index+':'+copy,'smallBtn','',p.credits<cost)+'</div>');
   });
@@ -63,17 +110,53 @@ function repairGun(index,copy){
  p.credits-=cost;p.gunWear[index][copy]=0;
  save();sound('select');return true;
 }
+function launcherRepairCost(copy){
+ return Math.ceil(U.secondaries[p.launcherOwned[copy]].price*.5*launcherWear(copy));
+}
+function launcherResale(copy){
+ const spec=U.secondaries[p.launcherOwned[copy]];
+ return spec?Math.max(0,Math.floor(spec.price*.6)-launcherRepairCost(copy)):0;
+}
+function launcherRepairRows(){
+ const rows=[];
+ for(const [copy,index] of p.launcherOwned.entries()){
+  const wear=launcherWear(copy);if(!wear)continue;
+  const fitted=index===p.secondary&&copy===p.launcherOwned.indexOf(index);
+  const label=(fitted?'Fitted':'Locker')+' · '+U.secondaries[index].name+' · '+Math.ceil(100*(1-wear))+'% integrity';
+  const cost=launcherRepairCost(copy);
+  rows.push('<div class="equiprow"><span>'+esc(label)+'</span>'+
+   button('Repair · '+num(cost)+' cr','repairlauncher:'+copy,'smallBtn','',p.credits<cost)+'</div>');
+ }
+ return rows.length?'<h2>Launcher repairs</h2>'+rows.join(''):'';
+}
+function repairLauncher(copy){
+ if(!p.port||!Number.isInteger(copy)||!U.secondaries[p.launcherOwned[copy]]||!launcherWear(copy))return false;
+ const cost=launcherRepairCost(copy);if(p.credits<cost)return false;
+ p.credits-=cost;p.launcherWear[copy]=0;save();sound('select');return true;
+}
 function counterBody(type){counter.type=type;const store=dealerStock(type),own=ownership(type),held=counter.stock==='hold',indices=held?own:store;
  let idx=counter.selected[type];if(!indices.includes(idx))idx=indices.includes(type==='ship'?p.ship:type==='gun'?p.gun:-1)?(type==='ship'?p.ship:p.gun):indices[0];counter.selected[type]=idx;let list=wares(type),o=list[idx],tname=({ship:'Ship dealer',goods:'Commodity exchange',gun:'Energy weapons',launcher:'Secondary launchers'})[type];
  const selector='<div class="countertabs">'+button('Dealer stock','stock:dealer','tab '+(!held?'active':''))+button(type==='goods'?'Cargo hold':'Your inventory','stock:hold','tab '+(held?'active':''))+'</div>';
  const prefix=type==='gun'||type==='launcher'?'<div class="tabs">'+[['guns','Guns'],['secondary','Launchers'],['ammo','Ammunition'],['hardware','Ship hardware'],['upgrades','Systems & supplies']].map(([id,n])=>button(n,'armtab:'+id,'smallBtn '+(armTab===id?'active':''))).join('')+'</div>':'';
  const no='<div class="glasscard"><h2>'+esc(tname)+'</h2><p>'+esc(held?'No items in this inventory.':'This port has no stock in this category.')+'</p></div>';
- let left='<aside class="catalog"><div class="eyebrow">'+esc(tname)+'</div>'+selector+'<div class="catalogList">'+indices.map(i=>{let a=list[i];let val=type==='goods'?(held?p.cargo[a.name]+' units':num(quoteAt(a).buy)+' cr'):type==='ship'?a.role:type==='gun'?'Class '+a.tier+' · '+a.kind:a.kind;return '<button class="catalogItem '+(idx===i?'active':'')+'" data-action="pickware:'+i+'"><b>'+esc(a.name)+'</b><small>'+esc(val)+'</small></button>'}).join('')+'</div></aside>';
+ const rows=indices.map(i=>{
+  const item=list[i];
+  let detail=type==='ship'?item.role:type==='gun'?'Class '+item.tier+' · '+item.kind:item.kind;
+  if(type==='goods'){
+   const quote=counterQuote(item),price=held?quote.sell:quote.buy,lot=buybackLot(item);
+   const label=CommodityMarkets.rating(item,price,held);
+   detail='<span class="commodity-rating '+label+(held?' selling':' buying')+'">'+label[0].toUpperCase()+label.slice(1)+' '+(held?'bid':'price')+'</span> · '+num(price)+' cr';
+   if(held)detail+=' · '+p.cargo[item.name]+' units';
+   else if(lot)detail+=' · '+lot.count+' left';
+  }else detail=esc(detail);
+  return '<button class="catalogItem '+(idx===i?'active':'')+'" data-action="pickware:'+i+'"><b>'+esc(item.name)+'</b><small>'+detail+'</small></button>';
+ }).join('');
+ let left='<aside class="catalog"><div class="eyebrow">'+esc(tname)+'</div>'+selector+'<div class="catalogList">'+rows+'</div></aside>';
  if(!o)return prefix+'<div class="retail">'+left+no+'</div>';
  const block=modelViewerControls();
  observeWare(type,idx,'Dealer inspection');
  let actions='',notes='',restriction=type==='goods'?'':marketRestriction(type,o);
- if(type==='goods'){let q=quoteAt(o),capacity=holdSize()-load(),max=held?(p.cargo[o.name]||0):Math.min(capacity,Math.floor(p.credits/q.buy));counter.qty=clamp(counter.qty,1,Math.max(1,max));
+ if(type==='goods'){let q=counterQuote(o),capacity=holdSize()-load(),max=held?(p.cargo[o.name]||0):Math.min(capacity,Math.floor(p.credits/q.buy),buybackLot(o)?.count??Infinity);counter.qty=clamp(counter.qty,1,Math.max(1,max));
  let cost=held?q.sell:q.buy;let avg=p.basis?.[o.name];actions='<div class="tradequote"><span>'+ (held?'Dealer pays':'Unit price')+'</span><b>'+num(cost)+' cr</b></div><div class="lot"><label for="amount">Units</label>'+button('−','lot:-1','smallBtn')+'<input id="amount" type="range" min="1" max="'+Math.max(1,max)+'" value="'+counter.qty+'" '+(!max?'disabled':'')+'><b id="lotNumber">'+counter.qty+'</b>'+button('+','lot:1','smallBtn')+button('Max','lot:max','smallBtn')+'</div>'+button((held?'Sell ':'Buy ')+counter.qty+' · '+num(cost*counter.qty)+' cr','transact','act primary','',max<1);
  notes=perishableInfo(o.name,p.cargoAge?.[o.name])+'<p class="small">Hold '+load()+' / '+holdSize()+' · Aboard '+(p.cargo[o.name]||0)+(Number.isFinite(avg)?' · Average paid '+num(avg)+' cr':'')+'</p>';
  let rates=[];for(let n of p.visited){let ss=systemByName(n);if(!ss)continue;for(let station of ss.ports||[]){const pp=station.name;if(pp===p.port&&n===p.system)continue;const qq=quoteAt(o,ss,pp);rates.push({n,pp,v:qq.sell})}}rates.sort((a,b)=>b.v-a.v);if(rates.length)notes+='<p class="small">Best surveyed bid · '+esc(rates[0].pp)+' ('+esc(rates[0].n)+') · '+num(rates[0].v)+' cr</p>'
@@ -81,8 +164,17 @@ function counterBody(type){counter.type=type;const store=dealerStock(type),own=o
  else if(type==='gun'){let g=o,stock=inventoryCounts()[idx]||0,bank=p.mounts||[p.gun],used=mountedGuns().filter(i=>i===idx).length,locked=g.tier>ship().weaponClass,cost=g.price;let cannot=(!held&&(p.credits<cost||!!restriction)),spare=stock-used;
  const swapPrimary=bank[0]===idx&&spare>0&&gunWear(idx,0)!==gunWear(idx,used);
  actions='<div class="actions">'+(!held?button('Buy to locker · '+num(cost)+' cr','transact','act primary','',cannot):'')+(g.turret?button('Mount turret','fit:turret','act','',locked||spare<1||nextGunSocket(p.turretMounts||[])>=(ship().turrets||0)):button(swapPrimary?'Swap primary with spare':bank[0]===idx?'Primary equipped':'Mount as primary','fit:primary','act','',locked||spare<1||(bank[0]===idx&&!swapPrimary))+button('Add to bank','fit:add','act','',locked||spare<1||nextGunSocket(bank)>=ship().mounts))+(held?button('Sell spare · '+num(spareGunPrice(idx,used))+' cr','sellware','smallBtn','',spare<=0):'')+(used&&(g.turret||bank.length>1)?button('Unmount one','unfit','smallBtn'):'')+'</div>';
- notes='<p class="small">Owned '+stock+' · Mounted '+used+' · '+(g.turret?p.turretMounts||[]:bank).filter(Number.isInteger).length+' / '+(g.turret?(ship().turrets||0):ship().mounts)+(g.turret?' turret hardpoints':' gun hardpoints')+(spare>0&&gunWear(idx,used)>0?' · Next spare '+Math.ceil(100*(1-gunWear(idx,used)/fittingStrength(idx)))+'% integrity':'')+(locked?' · Requires a class '+g.tier+' hull.':'')+'</p>'
- }else{const copies=p.launcherOwned.filter(i=>i===idx).length,owned=copies>0,equipped=p.secondary===idx;actions='<div class="actions">'+button(equipped?'Equipped':owned?'Equip launcher':'Buy & equip · '+num(o.price)+' cr','transact','act primary','',equipped||(!owned&&(p.credits<o.price||!!restriction)))+(held&&copies>Number(equipped)?button('Sell launcher · '+num(Math.floor(o.price*.6))+' cr','sellware','smallBtn'):'')+'</div>';notes='<p class="small">Magazine '+(p.secondary===idx?p.missiles:p.ammo?.[idx]||0)+' rounds · Reload '+num(o.ammoPrice)+' cr / round</p>'}
+ notes='<p class="small">Owned '+stock+' · Mounted '+used+' · '+(g.turret?p.turretMounts||[]:bank).filter(Number.isInteger).length+' / '+(g.turret?(ship().turrets||0):ship().mounts)+(g.turret?' turret hardpoints':' gun hardpoints')+(spare>0&&gunWear(idx,used)>0?' · Next spare '+ceilCaseReading(100*(1-gunWear(idx,used)/gunConditionScale(idx)))+'% integrity':'')+(locked?' · Requires a class '+g.tier+' hull.':'')+'</p>'
+ }else{
+  const copy=p.launcherOwned.indexOf(idx),owned=copy>=0,equipped=p.secondary===idx,spare=spareLauncherCopy(idx);
+  const swap=equipped&&spare>=0&&launcherWear(spare)!==launcherWear(copy);
+  const label=swap?'Fit spare launcher':equipped?'Equipped':owned?'Equip launcher':'Buy & equip · '+num(o.price)+' cr';
+  const disabled=equipped&&!swap||!owned&&(p.credits<o.price||!!restriction);
+  actions='<div class="actions">'+button(label,'transact','act primary','',disabled)+
+   (held&&spare>=0?button('Sell launcher · '+num(launcherResale(spare))+' cr','sellware','smallBtn'):'')+'</div>';
+  notes='<p class="small">Magazine '+(equipped?p.missiles:p.ammo?.[idx]||0)+' rounds · Reload '+num(o.ammoPrice)+' cr / round'+
+   (owned?' · '+Math.ceil(100*(1-launcherWear(copy)))+'% integrity':'')+'</p>';
+ }
  if(o.missionLoot)notes+='<p class="small">Recovered equipment · Unavailable from dealers</p>';
  else if(type!=='goods')notes+='<p class="small">'+esc(marketRequirementText(type,o))+(restriction?' · '+esc(restriction):' · Cleared for purchase')+'</p>';
  return prefix+'<div class="retail">'+left+'<article class="product"><div class="prodhead"><div class="eyebrow">'+esc(type==='goods'?'Trade good':o.maker||o.kind||'Equipment')+'</div><h2>'+esc(o.name)+'</h2></div>'+block+'<p>'+esc(infoFor(type,o))+'</p>'+displayMetrics(type,o)+notes+actions+'</article></div>'
@@ -107,6 +199,9 @@ function bindViewerPointers(el){
  };
  el.onpointerup=el.onpointercancel=e=>{held.delete(e.pointerId)};
 }
+function bindModelControls(el){
+ bindViewerPointers(el);el.onwheel=e=>{e.preventDefault();counter.zoom=clamp(counter.zoom*(e.deltaY<0?1.1:.91),.65,1.85)};el.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code))return;e.preventDefault();e.stopPropagation();counter.spin=false;if(e.code==='ArrowUp'||e.code==='ArrowDown')counter.tilt=clamp(counter.tilt+(e.code==='ArrowUp'?.12:-.12),-1.37,1.37);else counter.heading+=e.code==='ArrowRight'?.18:-.18};
+}
 function mountViewer(entry=null){let el=$('#modelbox');if(!el){counter.view=null;return}if(!modelCanvas){modelCanvas=document.createElement('canvas');modelCanvas.id='displaymodel';modelRenderer=new SpaceRenderer(modelCanvas,true);modelRenderer.showroom=true}el.prepend(modelCanvas);
  if(!entry&&el.closest?.('[data-ammo-inspection]')){entry={type:'cartridge',id:ammoDesk.id};bindRoundQuantity()}
  if(!entry&&el.closest?.('[data-hardware-inspection]'))entry={type:hardwareInventory==='ammo'?'cartridge':'hardware',hardwareType:hardwareSection,id:hardwareSection+'/'+inspectedHardware};
@@ -130,8 +225,8 @@ function mountViewer(entry=null){let el=$('#modelbox');if(!el){counter.view=null
   view.orbitCenterY=(Math.min(...heights.map(s=>s.low))+Math.max(...heights.map(s=>s.high)))/2;
  }
  if(modelRenderer.cache.size>6)modelRenderer.clearMeshes();
- bindViewerPointers(el);el.onwheel=e=>{e.preventDefault();counter.zoom=clamp(counter.zoom*(e.deltaY<0?1.1:.91),.65,1.85)};el.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code))return;e.preventDefault();e.stopPropagation();counter.spin=false;if(e.code==='ArrowUp'||e.code==='ArrowDown')counter.tilt=clamp(counter.tilt+(e.code==='ArrowUp'?.12:-.12),-1.37,1.37);else counter.heading+=e.code==='ArrowRight'?.18:-.18};
- let amount=$('#amount');if(amount)amount.oninput=()=>{counter.qty=Number(amount.value);$('#lotNumber').textContent=counter.qty;const o=U.goods[counter.selected.goods],q=quoteAt(o),held=counter.stock==='hold';ui.querySelector('[data-action="transact"]').textContent=(held?'Sell ':'Buy ')+counter.qty+' · '+num((held?q.sell:q.buy)*counter.qty)+' cr'};
+ bindModelControls(el);
+ let amount=$('#amount');if(amount)amount.oninput=()=>{counter.qty=Number(amount.value);$('#lotNumber').textContent=counter.qty;const o=U.goods[counter.selected.goods],q=counterQuote(o),held=counter.stock==='hold';ui.querySelector('[data-action="transact"]').textContent=(held?'Sell ':'Buy ')+counter.qty+' · '+num((held?q.sell:q.buy)*counter.qty)+' cr'};
  viewerFrame(.016)
 }
 // Fit a full turn at this tilt. The cylindrical bound keeps the camera still
@@ -151,7 +246,7 @@ function inspectionRange(view,cosTilt){
  }
  return Math.max(nearest+.35,fit/counter.zoom);
 }
-function viewerFrame(dt){const cv=counter.view;if(!cv||!cv.el.isConnected||mode!=='station'&&page!=='notebook')return;if(counter.spin)counter.heading+=dt*.22;if(cv.workbench){drawTobinRack(cv);return}const ct=Math.cos(counter.tilt),rad=cv.orbitEnvelope?inspectionRange(cv,ct):6.05/counter.zoom,centerY=cv.orbitCenterY||0,eye=[Math.sin(counter.heading)*ct*rad,centerY+Math.sin(counter.tilt)*rad,Math.cos(counter.heading)*ct*rad];let cam=lookAt(eye,[0,centerY,0],.84);const r=modelRenderer;r.begin(cam,'art/sky-'+regionArt()+'.webp','#152634',.88);if(!cv.fieldOnly)r.mesh(cv.key,cv.mesh,cv.position||[0,0,0],cv.size||1,null,cv.mode||0,cv.mode===13&&cv.raking?'#ffd29a':'#ffffff',cv.texture);if(cv.mesh?.exhaust?.some(socket=>socket.cuff))drawDriveCollars(r,cv.mesh,cv.position||[0,0,0],cv.size||1,V.basis(),0);cv.extra?.();r.finish()}
+function viewerFrame(dt){const cv=counter.view;if(!cv||!cv.el.isConnected||mode!=='station'&&page!=='notebook')return;if(counter.spin)counter.heading+=dt*.22;const ct=Math.cos(counter.tilt),rad=cv.orbitEnvelope?inspectionRange(cv,ct):6.05/counter.zoom,centerY=cv.orbitCenterY||0,eye=[Math.sin(counter.heading)*ct*rad,centerY+Math.sin(counter.tilt)*rad,Math.cos(counter.heading)*ct*rad];let cam=lookAt(eye,[0,centerY,0],.84);const r=modelRenderer;r.begin(cam,'art/sky-'+regionArt()+'.webp','#152634',.88);if(!cv.fieldOnly)r.mesh(cv.key,cv.mesh,cv.position||[0,0,0],cv.size||1,null,cv.mode||0,cv.mode===13&&cv.raking?'#ffd29a':'#ffffff',cv.texture);if(cv.mesh?.exhaust?.some(socket=>socket.cuff))drawDriveCollars(r,cv.mesh,cv.position||[0,0,0],cv.size||1,V.basis(),0);cv.extra?.();r.finish()}
 function refreshCounter(){let y=$('.catalogList')?.scrollTop||0,h=$('.panelmain')?.scrollTop||0;stationPage(lastPortTab);if($('.catalogList'))$('.catalogList').scrollTop=y;if($('.panelmain'))$('.panelmain').scrollTop=h}
 function checkout(a,k){const type=counter.type,idx=counter.selected[type],o=wares(type)[idx],held=counter.stock==='hold',stocks=inventoryCounts();switch(a){
  case 'stock':counter.stock=k;counter.qty=1;refreshCounter();return true;case 'pickware':counter.selected[type]=+k;counter.qty=1;refreshCounter();setFocusAction('pickware:'+k);return true;
@@ -159,11 +254,11 @@ function checkout(a,k){const type=counter.type,idx=counter.selected[type],o=ware
  case 'orbit':if(k==='spin'){counter.spin=!counter.spin;const toggle=ui.querySelector('[data-action="orbit:spin"]');if(toggle)toggle.textContent=counter.spin?'Ⅱ':'▷'}else if(k==='left'||k==='right'){counter.spin=false;counter.heading+=k==='left'?-.32:.32}else counter.zoom=clamp(counter.zoom*(k==='in'?1.17:.855),.65,1.85);return true;
  case 'fit':if(o){if(k==='turret')refitTurret(idx);else refitBank(idx,k==='primary'?0:nextGunSocket(p.mounts||[p.gun]))};break;
  case 'unfit':{p.weaponStandby={};if(o?.turret){let n=(p.turretMounts||[]).lastIndexOf(idx);if(n>=0)p.turretMounts.splice(n,1);break}let bank=(p.mounts||[p.gun]).slice(),n=bank.lastIndexOf(idx);if(n<0||bank.length<=1)return true;bank.splice(n,1);p.mounts=bank;p.gun=bank.find(Number.isInteger)??0;break}
- case 'sellware':if(type==='gun'){const used=mountedGuns().filter(i=>i===idx).length;if((stocks[idx]||0)<=used)return true;p.credits+=spareGunPrice(idx,used);removeGunCopy(idx,used)}else if(type==='launcher'&&p.launcherOwned.filter(i=>i===idx).length>Number(p.secondary===idx)){p.launcherOwned.splice(p.launcherOwned.indexOf(idx),1);p.credits+=Math.floor(o.price*.6)}break;
- case 'transact':if(!o)return true;if(!held&&!dealerStock(type).includes(idx))return true;if(type==='goods'){let q=quoteAt(o),n=Math.floor(counter.qty);if(n<=0)return true;if(held){if((p.cargo[o.name]||0)<n)return true;p.cargo[o.name]-=n;if(!p.cargo[o.name]&&p.cargoAge)delete p.cargoAge[o.name];p.credits+=n*q.sell}else{if(n>holdSize()-load()||p.credits<n*q.buy)return true;const old=p.cargo[o.name]||0;if(!old&&p.cargoAge)delete p.cargoAge[o.name];p.basis=p.basis||{};p.basis[o.name]=((p.basis[o.name]??q.buy)*old+n*q.buy)/(old+n);p.credits-=n*q.buy;p.cargo[o.name]=old+n}log((held?'Sold ':'Bought ')+n+' × '+o.name+' · '+num(n*(held?q.sell:q.buy))+' cr')}
+ case 'sellware':if(type==='gun'){const used=mountedGuns().filter(i=>i===idx).length;if((stocks[idx]||0)<=used)return true;p.credits+=spareGunPrice(idx,used);removeGunCopy(idx,used)}else if(type==='launcher'){const copy=spareLauncherCopy(idx);if(copy<0)return true;p.credits+=launcherResale(copy);removeLauncherCopy(copy)}break;
+ case 'transact':if(!o)return true;if(!held&&!dealerStock(type).includes(idx))return true;if(type==='goods'){if(!tradeCommodity(idx,counter.qty,held))return true}
  else if(type==='ship'){selectedShip=idx;purchaseShip();return true}
  else if(type==='gun'){if(held||o.missionLoot)return true;if(marketRestriction(type,o)){notify(marketRestriction(type,o));return true}const cost=o.price;if(p.credits<cost)return true;p.credits-=cost;stocks[idx]=(stocks[idx]||0)+1;if(!p.gunOwned.includes(idx))p.gunOwned.push(idx);log('Bought · '+o.name)}
- else{if(!p.launcherOwned.includes(idx)){if(marketRestriction(type,o)){notify(marketRestriction(type,o));return true}if(p.credits<o.price)return true;p.credits-=o.price;p.launcherOwned.push(idx)}p.ammo=p.ammo||{};p.ammo[p.secondary]=p.missiles;p.secondary=idx;p.missiles=p.ammo[idx]||0}break;
+ else{if(!p.launcherOwned.includes(idx)){if(marketRestriction(type,o)){notify(marketRestriction(type,o));return true}if(p.credits<o.price)return true;p.credits-=o.price;p.launcherOwned.push(idx)}equipLauncherCopy(idx)}break;
  default:return false}
  save();sound('select');refreshCounter();return true
 }

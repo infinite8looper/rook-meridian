@@ -6,6 +6,8 @@ Created by [infinite8looper studios](https://infinite8looper.github.io/). Rook M
 
 [**Play Rook Meridian in your browser**](https://infinite8looper.github.io/rook-meridian/)
 
+The MakeHuman Community’s CC0 human mesh supplies the underlying anatomy for the Hearth bar cast. The character portraits, costumes and performances were made for Rook Meridian. [Cast sources and adaptation notes](docs/HUMAN-ANIMATION-RESEARCH.md#fitted-heads-and-hands-at-the-hearth-bar)
+
 ## Play locally
 
 Use Python 3 to serve the repository:
@@ -523,6 +525,8 @@ Once the ring opens, take the academy lane with Ward and Kade. Twelve fighters a
 
 At the academy, cross 3.42 km between lane entrances. Seven rings carry you 45 km into Cresset. Select the outer dust fix and press **F2** to follow three navigation marks through the clouds. Visibility opens from one kilometre to five near **Beckford Research Station**. Select the station and press **F3** for its berth. Kade identifies both ships on the private channel and Van Esch clears them to the lower collar. Van Esch once ran a fuel-collection experiment here. He still keeps the crew’s cups above his workbench. The Navy bulletin reaches him while you are in the room. [Beckford from the cockpit](https://infinite8looper.github.io/rook-meridian/previews/beckford-approach.webp?capture=f037de6c9d854c9a)
 
+Van Esch keeps an optical bench beside the collector window. Turn the stone under its lamp to enter Rook’s observation in the notebook. [Watch the laboratory examination](https://infinite8looper.github.io/rook-meridian/previews/beckford-stone-examination.mp4) · [Examine Kez’s stone at the bench](https://infinite8looper.github.io/rook-meridian/previews/beckford-optical-bench.webp)
+
 ![Van Esch examining Kez’s stone in the collection laboratory](https://infinite8looper.github.io/rook-meridian/previews/beckford-examination.webp?capture=641908098366a325)
 
 Six inspection fighters are waiting outside Beckford. Behind them, the **Inquest** brings two sister cruisers and twelve more fighters through the dust. Take Kade’s wing with **F4**, or fly cover while she tries to reach Van Esch. Watch the collectors when the Inquest opens fire. Van Esch has time for one last call after her second shell hits.
@@ -543,13 +547,15 @@ Lantern Anchor is cut into the ice. Look for the ore lift above the paired galle
 
 ![Kade and Mair at the repair press aboard Lantern Anchor](https://infinite8looper.github.io/rook-meridian/previews/lantern-repair.webp?capture=3b2f17f6cd3a01b5)
 
+In Mair’s workshop, choose **Inspect seat press** to watch the bent runner, socket and gauge from the bench. Three sets of five ratchet pulls bring the runner to gauge while Kade supports the clamp. At the traffic desk, the lookout checks the return tally against her signal board. Return to Mair to continue the conversation. [Visit the lookout](https://infinite8looper.github.io/rook-meridian/previews/lantern-traffic-desk.webp) · [Watch Mair and Kade repair the seat](https://infinite8looper.github.io/rook-meridian/previews/lantern-seat-repair.mp4) · [The seat press under load](https://infinite8looper.github.io/rook-meridian/previews/lantern-press-gauge.webp)
+
 The Wayfarer hole opens 24 km from **Greyhaven’s landing ring**. Kade calls as you leave the eastern smog, then again within five kilometres of the orbital district. The planet has a 48 km radius. Five commercial lanes cross the system through 45 physical rings. On longer journeys, select Greyhaven on the local chart and choose **Plot best path**. From the Drift-31 gate, taking two lanes cut the 109 km trip from 209 seconds to 88 in a flight test.
 
 | Kade clears the approach from Wayfarer | Greyhaven from the Highfell lane |
 | --- | --- |
 | ![Greyhaven’s industrial coastline from Rook’s cockpit during Kade’s clearance call](https://infinite8looper.github.io/rook-meridian/previews/greyhaven-approach.webp?capture=063c24b35c16fa1a) | ![Orbital machinery and Greyhaven’s horizon as the Highfell lane reaches the planet](https://infinite8looper.github.io/rook-meridian/previews/greyhaven-orbital-lane.webp?capture=1b7b13f5dbb9a21f) |
 
-Visit Tobin’s equipment counter to collect the 25,000 credits he kept for Rook. You can tell him about Van Esch or ask for a moment, then spend the money in his shop or keep it. Leaving the counter closes the chapter. Kade has a new lead when you reach rank 9.
+Visit Tobin’s equipment counter to collect the 25,000 credits he kept for Rook. You can tell him about Van Esch or ask for a moment, then spend the money in his shop or keep it. When he passes the old tool tin, choose **Examine the tool tin**, release the hasp and lift the tray. The number on the first work order is still 001. Leaving the counter closes the chapter. Kade has a new lead when you reach rank 9. [Watch Tobin pass the tin to Rook](https://infinite8looper.github.io/rook-meridian/previews/tobin-tool-tin.mp4) · [Inside Rook’s apprentice tin](https://infinite8looper.github.io/rook-meridian/previews/tobin-apprentice-wages.webp)
 
 ![Tobin asking Rook why he waited so long to come home](https://infinite8looper.github.io/rook-meridian/previews/tobin-reunion.webp?capture=96fcf8f8b85baff1)
 
@@ -631,9 +637,11 @@ On the Greyhaven side of the hole, Voll turns toward the Crown patrol while Sene
 
 ![Senet checking the service yard from Tobin’s back entrance](https://infinite8looper.github.io/rook-meridian/previews/tobin-back-door.webp?capture=4ba431862efc7132)
 
-Rotate Nell’s panel rack on the repair mat to see the order of the cuts. Sign it over to Senet before you leave. Kade stays to trace Quill while you take paying work.
+Senet wheels Nell’s panels in through the service entrance. Turn the rack under the bench lamps to find the extra cut inside the third crescent. Sign it over and watch Senet put her name on the docket. Tobin lends Kade Rook’s old field coat while she stays behind to trace Quill.
 
 ![The excavation rack on Tobin’s workbench before Senet signs the receipt](https://infinite8looper.github.io/rook-meridian/previews/tobin-panel-receipt.webp?capture=2a903b77c862144e)
+
+![Senet writing the custody receipt for Nell’s finds](https://infinite8looper.github.io/rook-meridian/previews/tobin-senet-signature.webp)
 
 ### Hollis’s Wager
 
@@ -1260,6 +1268,20 @@ The relief boat reaches Hearth’s eastern apron. Kez accompanies the stretcher,
 | Signing the ward register | Watching the stretcher leave |
 | --- | --- |
 | ![Rook reaches for the admissions reader across from Doctor Ilyan](https://infinite8looper.github.io/rook-meridian/previews/hearth-ward-admission.webp) | ![The party separates as the stretcher proceeds to the ward](https://infinite8looper.github.io/rook-meridian/previews/hearth-ward-departure.webp) |
+
+Inside the arrivals bar, the bartender works the counter while Kade waits at the last booth. Walk across the room to join her. The window overlooks the same ward doors the rescue team used.
+
+| Entering from the apron | At the brass taps |
+| --- | --- |
+| ![The Hearth bar from its street door](https://infinite8looper.github.io/rook-meridian/previews/hearth-bar-entrance.webp) | ![Rook at the working bar counter](https://infinite8looper.github.io/rook-meridian/previews/hearth-working-counter.webp) |
+
+| Crossing to Kade | The window table |
+| --- | --- |
+| ![Rook crossing the occupied bar](https://infinite8looper.github.io/rook-meridian/previews/hearth-through-the-bar.webp) | ![Meeting Kade at the last booth](https://infinite8looper.github.io/rook-meridian/previews/hearth-window-table.webp) |
+
+From the booth, select **Look out at admissions** to see the ward from Rook’s seat. [Look through the bar window](https://infinite8looper.github.io/rook-meridian/previews/hearth-bar-ward-window.webp) · [Watch the 38-second bar visit with game audio](https://infinite8looper.github.io/rook-meridian/previews/hearth-first-bar-visit.mp4)
+
+At Equipment, Kade offers Rook a motor-pool Waylark. Walk around the parked ship, inspect its fitted gun or look at the ignition tag on the workbench before taking the assignment. [The motor-pool berth](https://infinite8looper.github.io/rook-meridian/previews/hearth-loaner-airframe.webp) · [The fitted gun](https://infinite8looper.github.io/rook-meridian/previews/hearth-loaner-gun.webp) · [The loaner tag](https://infinite8looper.github.io/rook-meridian/previews/hearth-loaner-tag.webp)
 
 In free flight or after the Hearth reunion, fly about 17.5 km east-northeast from Glass Gate Station in Veil-17. Thirteen pieces of the station are still there, from the customs watch and passenger quarters to the water plant and the freight lift. Approach a piece and use **O** to read its section plates. Rook’s notebook keeps the fix, his recollection and a model you can turn to inspect the exposed decks.
 

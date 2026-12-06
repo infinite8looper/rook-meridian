@@ -24,7 +24,7 @@ const foundryFreighters = [
   {name:'USV Rowan', model:32, side:-36, aft:71},
   {name:'USV Larch', model:7, side:39, aft:99}
 ];
-const currentFoundryRevision=5,foundryTransportHull=450;
+const currentFoundryRevision=6,foundryTransportHull=450;
 // Distance upstream of ring 34 where the 33–34 lane first enters the
 // 2,000 m encounter sphere around (28465, 165, -64500).
 const foundryAmbushRange=8672.51,foundryHoldingRange=2200;
@@ -45,6 +45,8 @@ const foundryPursuitBearings=[[25,2400],[330,2500],[95,2600],[40,3000],[115,2500
 
 function foundryRings(){
   const route='Fort Bush → Pittsburgh';
+  const terminal=gridRing([route,0]);
+  if(terminal)return [terminal,getE(terminal.gridRings[4])];
   return world.filter(e=>e.laneRoute===route&&e.name.startsWith(route)).sort((a,b)=>a.laneLeg-b.laneLeg);
 }
 
@@ -83,6 +85,7 @@ function foundryState(stage,first,relay,escapeRing){
     state.checkpointRowanHits=state.rowanHits||0;
     state.leg=stage.kind==='escape'?1:0;
     state.phase=stage.kind==='escort'?'form':stage.kind==='kill'?'jam':'evade';
+    if(stage.kind==='escape'&&m.foundryRevision>=6&&first.gridRings)state.pittsburghArrival={};
     if(!state.pos&&stage.kind==='escort'&&m.foundryRevision>=4){
       const approach=V.unit(V.sub(relay.pos,first.pos));
       state.pos=V.sub(first.pos,V.mul(approach,230));
@@ -202,9 +205,15 @@ function buildFoundryConvoy(stage){
   const delta=approaching?V.sub(rings[1].pos,state.pos):null;
   foundryPose(leader,state.pos,delta&&V.len(delta)>.01?V.unit(delta):axis,
     approaching?Math.min(foundryApproachSpeed,foundryBraking*foundryTimeToHold(V.len(delta)-foundryHoldingRange)):0);
+  if(state.ride){
+    state.ride.entry=entry.id;state.ride.exit=entry.mate;
+    const pose=npcLanePose(state.ride,state.ride.age);
+    foundryPose(leader,pose.pos,axis,V.len(pose.vel));
+  }
   leader.npcLane=state.ride;
   if(p.mission.foundryRevision>=4&&stage.kind!=='escort')buildFoundryWard(leader,state);
   if(stage.kind==='kill')setFoundryJammer(leader,true);
+  if(stage.kind==='escort'&&first.gridRings)setFoundryJammer(leader,!!state.relayDisabled);
   if(stage.kind==='escape'){
     setFoundryJammer(leader,false);
     if(p.mission.foundryRevision>=4)deployFoundryPursuit(state,0,state.deployed);
@@ -317,20 +326,41 @@ function advanceFoundryBreakup(ship,dt){
 
 function foundryEarlyLane(entry){
   const state=p.mission?.convoy;
-  if(!(p.mission?.foundryRevision>=4)||state?.stage!=='escape'||state.leg!==1||!['evade','couple'].includes(state.phase))return;
+  if(state?.stage==='escort'&&entry.gridIndex===0&&entry.laneRoute==='Fort Bush → Pittsburgh'){
+    state.jamDelay??=1;
+  }
+  if(!(p.mission?.foundryRevision>=4)||state?.stage!=='escape'||state.leg!==1)return;
   const leader=world.find(e=>e.convoy&&!e.dead);
   if(leader?.rings[1]!==entry)return;
-  if(dist(leader.pos,entry.pos)<=2000){state.pilotCleared=true;return}
-  state.leftConvoy=true;
-  notify('Alder is still outside the lane perimeter · convoy cover lost');
-  igniteFoundryTransport(leader);
+  if(!['evade','couple'].includes(state.phase))return getE(entry.mate);
+  if(dist(leader.pos,entry.pos)<=2000)state.pilotCleared=true;
+  else{
+    state.leftConvoy=true;
+    notify('Alder is still outside the lane perimeter · convoy cover lost');
+    igniteFoundryTransport(leader);
+  }
+  return getE(entry.mate);
 }
 
 function setFoundryJammer(leader,jammed){
+  if(leader.rings[0].gridRings){
+    leader.rings[1].convoyJammed=jammed;
+    return;
+  }
   for(const entry of leader.rings.slice(0,2)){
     entry.convoyJammed=jammed;
     const exit=getE(entry.mate);if(exit)exit.convoyJammed=jammed;
   }
+}
+
+function foundryJammedAhead(entry,axis,pos){
+  if(entry?.laneRoute!=='Fort Bush → Pittsburgh'||!entry.gridRings)return false;
+  const relay=getE(entry.gridRings[4]);
+  if(!relay?.convoyJammed||V.dot(V.sub(relay.pos,entry.pos),axis)<=0)return false;
+  // Outbound ships reach the ambush sphere. Inbound traffic loses the
+  // next lane segment at ring 35, the last working relay before the jam.
+  const cutoff=entry.gridIndex<4?foundryAmbushRange:dist(relay.pos,getE(entry.gridRings[5]).pos);
+  return V.dot(V.sub(relay.pos,pos),axis)<=cutoff;
 }
 
 function spawnConvoyPursuers(state,relay,axis){
@@ -372,11 +402,16 @@ function saveFoundryFlight(){
   if(!state||p.system!==p.mission.system)return;
   state.linked=!!(transit?.formation&&getE(transit.formation)?.convoy);
   if(state.linked)state.slot=getE(transit.follow)?.freightSlot??0;
+  if(step()?.convoy&&transit?.gridRide&&!transit.formation&&transit.e.laneRoute==='Fort Bush → Pittsburgh'){
+    const {e,gate,...motion}=transit;
+    state.pilotRide={entry:gridKey(e),motion};
+  }else delete state.pilotRide;
   for(const enemy of world){
     if(!enemy.foundryWard&&enemy.ambushSlot===undefined&&enemy.pursuer===undefined)continue;
     const flightState=enemy.dead?{lost:true}:{pos:enemy.pos.slice(),vel:enemy.vel.slice(),yaw:enemy.yaw,
       pitch:enemy.pitch,roll:enemy.roll,health:enemy.health,shield:enemy.shield,fire:enemy.fire,
       cmStock:enemy.cmStock,pass:enemy.pass?.slice()};
+    if(!enemy.dead&&enemy.fittingHealth)flightState.fittingHealth={...enemy.fittingHealth};
     if(!enemy.dead&&enemy.foundryPass!==undefined&&enemy.weaponBank)
       flightState.weaponBank={...enemy.weaponBank,ready:{...enemy.weaponBank.ready}};
     if(enemy.foundryWard)state.ward={...flightState,npcLane:enemy.npcLane?{...enemy.npcLane}:null};
@@ -386,6 +421,12 @@ function saveFoundryFlight(){
 }
 
 function resumeFoundryFormation(){
+  const state=p.mission?.convoy;
+  if(state?.pilotRide&&step()?.convoy&&p.system===p.mission.system){
+    const ring=gridRing(state.pilotRide.entry);
+    if(ring)transit={...state.pilotRide.motion,e:ring,gate:ring.id};
+    return;
+  }
   const leader=world.find(e=>e.convoy&&e.npcLane);
   if(!leader||!p.mission?.convoy?.linked)return;
   flight.auto=(leader.freighters.find(ship=>ship.freightSlot===p.mission.convoy.slot)||leader).id;flight.autoMode='formation';
@@ -408,12 +449,18 @@ function coupleFreighter(leader,entry){
 
 function beginFoundryRide(leader,state,entry){
   if(laneOffline(entry))return;
-  const end=getE(entry.mate).pos.slice(),axis=V.unit(V.sub(end,entry.pos));
+  const exit=getE(entry.mate),axis=V.unit(V.sub(exit.pos,entry.pos));
+  const end=entry.gridRings?V.add(exit.pos,V.mul(axis,70)):exit.pos.slice();
   const ride={entry:entry.id,exit:entry.mate,axis,start:leader.pos.slice(),end,
     startYaw:leader.yaw,startPitch:leader.pitch,startSpeed:V.len(leader.vel),
     duration:2+dist(leader.pos,end)/(p.juniperGrid?1800:135),age:0};
+  if(entry.gridRings){
+    ride.gridRide=gridLaneRide(entry,leader.pos,leader.vel,end,axis,90);
+    ride.duration=ride.gridRide.duration;
+  }
   state.ride=leader.npcLane=ride;state.phase='ride';
   coupleFreighter(leader,entry);
+  if(entry.gridRings&&state.leg===0&&transit?.formation===leader.id)state.jamDelay??=1;
   if(state.leg===0){
     if(state.hulls.every(h=>h>0))foundryRadio('roll');
   }else if(state.hulls[2]>0)foundryRadio('switch');
@@ -431,6 +478,21 @@ function steerFoundry(leader,state,point,dt,speed){
 
 function advanceFoundryConvoy(leader,dt){
   const state=p.mission.convoy,entry=leader.rings[state.leg];
+  const arrival=state.pittsburghArrival;
+  if(arrival&&!arrival.atDockRing&&['ride','arrive'].includes(state.phase)&&transit?.formation!==leader.id){
+    const ring=laneRoutePort('Pittsburgh')?.landingRing;
+    if(ring&&dist(flight.pos,ring)<=3800)arrival.atDockRing=true;
+  }
+  if(entry.gridRings&&state.stage==='escort'&&!state.relayDisabled){
+    if(state.jamDelay==null&&state.ride){
+      const second=getE(entry.gridRings[1]);
+      if(V.dot(V.sub(leader.pos,second.pos),state.ride.axis)>=0)state.jamDelay=1;
+    }
+    if(state.jamDelay!=null){
+      state.jamDelay=Math.max(0,state.jamDelay-dt);
+      if(!state.jamDelay){state.relayDisabled=true;setFoundryJammer(leader,true)}
+    }
+  }
   if(state.breakups?.[0]!=null||['arrive','report'].includes(state.phase)&&Object.keys(state.breakups||{}).length)return;
   if(state.phase==='jam'){
     if(p.mission.foundryRevision>=4){
@@ -453,7 +515,8 @@ function advanceFoundryConvoy(leader,dt){
     updateFoundryPursuit(state,dist(leader.pos,entry.pos),dt);
   if(state.phase==='form'){
     const follow=getE(flight.auto);
-    if(flight.autoMode==='formation'&&leader.freighters.includes(follow)&&dist(flight.pos,follow.pos)<145)
+    const pilotEntered=entry.gridRings&&transit?.e===entry;
+    if(pilotEntered||flight.autoMode==='formation'&&leader.freighters.includes(follow)&&dist(flight.pos,follow.pos)<145)
       beginFoundryRide(leader,state,entry);
     return;
   }
@@ -462,7 +525,7 @@ function advanceFoundryConvoy(leader,dt){
     return;
   }
   if(state.phase==='couple'){
-    if(state.pilotCleared||dist(flight.pos,leader.pos)<360)beginFoundryRide(leader,state,entry);
+    if(arrival||state.pilotCleared||dist(flight.pos,leader.pos)<360)beginFoundryRide(leader,state,entry);
     return;
   }
   if(state.phase==='ride'){
@@ -500,7 +563,7 @@ function advanceFoundryConvoy(leader,dt){
     else state.phase='arrive';
     save();return;
   }
-  if(state.phase==='arrive'&&dist(flight.pos,leader.pos)<480){
+  if(state.phase==='arrive'&&(arrival?.atDockRing||dist(flight.pos,leader.pos)<480)){
     state.phase='report';state.time=0;
     const lost=foundryFreighters.filter((ship,i)=>state.hulls[i]<=0).map(ship=>ship.name);
     p.mission.foundryMissing=lost;
@@ -545,6 +608,7 @@ function retryFoundryConvoy(name){
   }
   delete p.mission.foundryMissing;
   delete state.pilotCleared;
+  if(step().kind==='escort'){delete state.relayDisabled;delete state.jamDelay}
   state.hulls=state.checkpoint.slice();
   for(const name of Object.keys(p.foundryWrecks||{}))if(!state.checkpointWrecks?.includes(name)){
     world=world.filter(e=>e.foundryWreck!==name);delete p.foundryWrecks[name];

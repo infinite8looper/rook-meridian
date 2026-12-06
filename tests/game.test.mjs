@@ -2893,17 +2893,164 @@ test('Hearth attendants hold both rails, the family keep their hands together an
 });
 test('Hearth speech opens only the speaking face and the lower lip returns to its photograph',()=>{
  const run=game();const state=run(`(()=>{
-   const mesh=Landmarks.deckHead('doctor'),skin=new DeckNeckSkin(mesh),rot=[0,0,0,1];
+   const mesh=Landmarks.deckHead('doctor'),skin=new DeckJointSkin(mesh),rot=[0,0,0,1];
    const f=hearthArrivalFrames.find(f=>f.speaker==='Sima Ilyan');let peak=0,other=0;
    for(let t=f.at;t<f.at+f.seconds;t+=.035){
     peak=Math.max(peak,arrivalSpeech(t,'doctor'));other=Math.max(other,arrivalSpeech(t,'rook'),arrivalSpeech(t,'kez'));
    }
-   const mouth=mesh.e.findIndex((e,j)=>e===-3&&Math.abs(mesh.p[j*3])<.005&&mesh.p[j*3+2]>.09)*3+1;
-   skin.pose(rot,1);const gap=mesh.p[mouth]-skin.p[mouth];skin.pose(rot,0);
-   return {peak,other,gap,rest:Math.abs(mesh.p[mouth]-skin.p[mouth]),quiet:arrivalSpeech(f.at+f.seconds+.1,'doctor')};
+   // Probe the top of the lower lip, the opposing upper lip and the nose
+   // on the actual donor surface. All coordinates are local to its neck.
+   const at=(y,z)=>{
+     let best=0,distance=Infinity;
+     for(let i=0;i<mesh.speechShape.length/2;i+=3){
+       const d=Math.hypot(mesh.p[i],mesh.p[i+1]-y,mesh.p[i+2]-z);
+       if(d<distance){best=i;distance=d}
+     }
+     return best;
+   };
+   const mouth=at(.057,.118)+1,upper=at(.071,.128)+1,nose=at(.106,.138)+1;
+   skin.pose(rot,1);const gap=mesh.p[mouth]-skin.p[mouth],upperMove=Math.abs(mesh.p[upper]-skin.p[upper]),noseMove=Math.abs(mesh.p[nose]-skin.p[nose]);skin.pose(rot,0);
+   return {peak,other,gap,upperMove,noseMove,rest:Math.abs(mesh.p[mouth]-skin.p[mouth]),quiet:arrivalSpeech(f.at+f.seconds+.1,'doctor')};
  })()`);
  assert.ok(state.peak>.85&&state.other===0&&state.quiet===0,JSON.stringify(state));
- assert.ok(state.gap>.010&&state.gap<.013&&state.rest<1e-6,JSON.stringify(state));
+ assert.ok(state.gap>.008&&state.gap<.020&&state.upperMove<.003&&state.noseMove<.0004&&state.rest<1e-6,JSON.stringify(state));
+});
+
+test('Senet closes her lips over the teeth and opens them over articulated crowns and tongue',()=>{
+ const run=game();
+ const views=run(`(()=>{
+   const head=Landmarks.deckHead('senet'),skin=new DeckJointSkin(head);
+   const headEnd=hearthHeadFaces.length,mouthEnd=headEnd+crewMouthFaces.length;
+   function inspect(jaw){
+     const points=skin.pose([0,0,0,1],jaw).p,counts=[0,0,0];
+     // Cast a narrow grid of frontal rays through both lips. Only the foremost
+     // triangle on each ray contributes, including the skin and inner lips.
+     for(const x of [-.018,-.009,.001,.010,.019]){
+       const layers=new Float32Array(160).fill(-Infinity),surface=new Int8Array(160).fill(-1);
+       for(let at=0;at<mouthEnd;at+=3){
+         const i=at*3,ax=points[i],bx=points[i+3],cx=points[i+6];
+         if(x<Math.min(ax,bx,cx)||x>Math.max(ax,bx,cx))continue;
+         const ay=points[i+1],by=points[i+4],cy=points[i+7];
+         const det=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax);
+         if(det<=1e-10)continue;
+         const low=Math.max(0,Math.ceil((Math.min(ay,by,cy)-.040)/.00025));
+         const high=Math.min(159,Math.floor((Math.max(ay,by,cy)-.040)/.00025));
+         for(let j=low;j<=high;j++){
+           const y=.040+j*.00025;
+           const b=((x-ax)*(cy-ay)-(y-ay)*(cx-ax))/det;
+           const c=((bx-ax)*(y-ay)-(by-ay)*(x-ax))/det;
+           if(b<0||c<0||b+c>1)continue;
+           const z=points[i+2]+b*(points[i+5]-points[i+2])+c*(points[i+8]-points[i+2]);
+           if(z<=layers[j])continue;
+           layers[j]=z;
+           surface[j]=at<headEnd?-1:crewMouthVertices[13*crewMouthFaces[at-headEnd]+12];
+         }
+       }
+       for(const material of surface)if(material>=0)counts[material]++;
+     }
+     return counts;
+   }
+   const closed=inspect(0),open=inspect(.83);
+   const motion=[0,1,2].map(material=>{
+     let best=-1;
+     for(let at=headEnd;at<mouthEnd;at++){
+       if(crewMouthVertices[13*crewMouthFaces[at-headEnd]+12]!==material)continue;
+       if(best<0||head.p[3*at+2]>head.p[3*best+2])best=at;
+     }
+     return head.p[3*best+1]-skin.p[3*best+1];
+   });
+   return [closed,open,inspect(0),motion];
+ })()`);
+ const [closed,open,closedAgain,[upper,lower,tongue]]=Array.from(views,v=>Array.from(v));
+ assert.deepEqual(closed,[0,0,0]);
+ assert.ok(open.every(n=>n>0),JSON.stringify(open));
+ assert.ok(Math.abs(upper)<1e-6&&lower>.008&&tongue>.007&&Math.abs(tongue-lower)<.004);
+ assert.deepEqual(closedAgain,closed);
+});
+
+test('Hearth saves the walk across the bar and the window overlooks the actual ward doors',()=>{
+ const run=game();
+ run(`p=newPilot('classic');spawnLocal();beginHearthRecruitment();
+   hearthAction('next');hearthAction('next');renderHearthBar(3.2);
+   let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic')`);
+ assert.ok(run("hearthBarVisit.place==='aisle'&&hearthBarVisit.age===3.2&&hearthBarVisit.clock===3.2"));
+ run(`hearthAction('next');let spoken=0;AudioDeck.speak=()=>spoken++;
+   hearthAction('window');let toggleTime=hearthBarVisit.lineAge`);
+ assert.ok(run('p.recruitment.watchingWard&&hearthBarVisit.place==="booth"&&p.recruitment.bar===1&&spoken===0'));
+ const obstruction=run(`(()=>{
+   const eye=renderer.cam.eye,target=[0,1.48,21.80],axis=V.unit(V.sub(target,eye)),limit=dist(eye,target);
+   return [meshContact(Landmarks.hearthArrivalHall(),eye,axis,limit),
+    meshContact(Landmarks.hearthBarRoom(),V.sub(eye,hearthBarOrigin),axis,limit)];
+ })()`);
+ assert.ok(obstruction.every(x=>x===null),JSON.stringify(obstruction));
+ run(`stored=JSON.stringify(p);startPilot('classic');hearthAction('window');hearthAction('next');`);
+ assert.ok(run("hearthBarVisit.place==='booth'&&p.recruitment.bar===2&&!p.recruitment.watchingWard"));
+ run(`delete p.recruitment.barPlace;delete p.recruitment.barMoment;stored=JSON.stringify(p);startPilot('classic')`);
+ assert.ok(run("hearthBarVisit.place==='booth'&&p.recruitment.bar===2"));
+});
+
+test('the bartender and seated patrons rest their open hands on the cloth and table',()=>{
+ const run=game();
+ const check=run(`(()=>{
+  let clearance=Infinity,high=0,seam=0,strokes=[];
+  const palms=[-1,1].map(s=>Landmarks.restingCrewHand(s));
+  for(const time of [3,3.6,4.2,5]){
+   const room=hearthBarParty('booth',time,'Kade','',0,time);
+   for(const actor of room.cast.filter(a=>a.restHands)){
+    const parts={};renderer.mesh=(key,build,pos,scale,basis)=>{parts[key]={pos,basis,scale}};
+    arrivalActor(actor,time);
+    for(const [i,side] of [-1,1].entries()){
+     const palm=parts['resting hand '+side],arm=parts['arrival forearm '+actor.role+side];
+     seam=Math.max(seam,dist(palm.pos,mountToWorld([0,-.241,0],arm.pos,arm.basis,arm.scale)));
+     const floor=actor.role==='bartender'?(side===1?1.088:1.081):.780;
+     const points=palms[i].p;let lowest=Infinity;
+     for(let j=1;j<points.length;j+=3)lowest=Math.min(lowest,palm.pos[1]+points[j]*palm.scale);
+     clearance=Math.min(clearance,lowest-floor);high=Math.max(high,lowest-floor);
+     if(actor.role==='bartender'&&side===1)strokes.push({p:palm.pos,cloth:room.rag});
+    }
+   }
+  }
+  const drag=strokes.at(-1).p[2]-strokes[0].p[2],cloth=strokes.at(-1).cloth[2]-strokes[0].cloth[2];
+  return {clearance,high,seam,drag,cloth};
+ })()`);
+ assert.ok(check.clearance>=-.001&&check.high<.007&&check.seam<1e-6,JSON.stringify(check));
+ assert.ok(Math.abs(check.cloth)>.05&&Math.abs(check.drag-check.cloth)<1e-5,JSON.stringify(check));
+});
+
+test('motor pool inspections follow the fitted weapon and preserve the moving handover on reload',()=>{
+ const run=game();
+ run(`p=newPilot('classic');spawnLocal();beginHearthRecruitment();
+   hearthAction('skip');hearthAction('lonner');stationPage('outfit');hearthAction('skip');
+   renderMotorPool(1.85);let speaks=0;AudioDeck.speak=()=>speaks++;
+   hearthAction('view-gun');`);
+ const view=run(`(()=>{
+   const room=motorPoolParty(p.recruitment,motorPoolVisit),gun=weaponMounts()[0];
+   const socket=playerMountPose(+gun.key,false,U.guns[gun.index],room);
+   return {aim:V.dot(renderer.cam.basis[2],V.unit(V.sub(socket.center,renderer.cam.eye))),speaks,
+     view:p.recruitment.bayView,age:motorPoolVisit.age,position:room.tag};
+ })()`);
+ assert.ok(view.aim>.999999&&view.speaks===0&&view.view==='gun',JSON.stringify(view));
+ run(`hearthAction('view-tag');let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic')`);
+ assert.equal(run('p.recruitment.bayView'),'tag');
+ assert.equal(run('motorPoolVisit.age'),view.age);
+ assert.deepEqual(run('motorPoolParty(p.recruitment,motorPoolVisit).tag'),view.position);
+ const check=run(`(()=>{
+   const record=p.recruitment,moment=motorPoolVisit,track=[];
+   for(const time of [1.18,1.83,2.48,3.55,11.4]){
+     const room=motorPoolParty(record,{...moment,age:time,clock:time});
+     const actor=room.cast.find(a=>a.role==='fitter'),hands={};
+     renderer.mesh=(key,m,pos,scale,basis)=>{hands[key]={pos,basis}};
+     arrivalActor(actor,time);
+     const error=Math.max(...[-1,1].map(side=>{
+       const arm=hands['arrival forearm fitter'+side];
+       return dist(actor.grips(side),mountToWorld([0,-.295,0],arm.pos,arm.basis,1));
+     }));
+     track.push({tag:room.tag[2],cart:room.battery[0],error});
+   }
+   return track;
+ })()`);
+ assert.ok(check.every(f=>f.error<1e-6),JSON.stringify(check));
+ assert.ok(check[0].tag-check[2].tag>.36&&check[0].cart-check[4].cart>5.8);
 });
 
 test('both Hearth recruitment conversations survive reload and lead to a docked ship handover',()=>{
@@ -3785,7 +3932,7 @@ test('the light on the bent neck follows the actual moving skin surface',()=>{
     const point=(angle,level)=>[.061*Math.sin(angle),level,.061*Math.cos(angle)];
     const vertices=[point(a,y),point(a-delta,y),point(a+delta,y),point(a,y-delta),point(a,y+delta)];
     const normal=V.unit([Math.sin(a),0,Math.cos(a)]);
-    const posed=new DeckNeckSkin({p:vertices.flat(),n:vertices.flatMap(()=>normal)}).pose(rotation);
+    const posed=new DeckJointSkin({p:vertices.flat(),n:vertices.flatMap(()=>normal)}).pose(rotation);
     const p=i=>Array.from(posed.p.slice(i*3,i*3+3));
     const geometric=V.unit(V.cross(V.sub(p(2),p(1)),V.sub(p(4),p(3))));
     worst=Math.max(worst,1-V.dot(geometric,posed.n.slice(0,3)));
@@ -3796,11 +3943,39 @@ test('the light on the bent neck follows the actual moving skin surface',()=>{
  assert.ok(error<.00001,'neck shading differs from the posed surface by '+error);
 });
 
+test('the sewn shoulder stays with the coat while a raised sleeve and its cuff follow the arm',()=>{
+ const run=game();const result=run(`(()=>{
+   let seam=0,cuff=0,turn=0,sewn=0;
+   for(const t of [32,85,87]){
+    const cart=hearthStretcherPose(t),parts={};
+    renderer.mesh=(key,mesh,pos,size,axes,material)=>{parts[key]={axes,mesh,material}};
+    for(const actor of hearthArrivalCast(t,cart)){
+     arrivalActor(actor,t);
+     for(const side of [-1,1]){
+      const sleeve=parts['arrival sleeve '+actor.role+side],torso=parts['arrival uniform '+actor.role];
+      const mesh=typeof sleeve.mesh==='function'?sleeve.mesh():sleeve.mesh;
+      const posed=new DeckJointSkin(mesh).pose(sleeve.material.shoulder);
+      for(let i=0;i<mesh.p.length;i+=3){
+       const local=mesh.p.slice(i,i+3),world=worldWeaponAxis(Array.from(posed.p.slice(i,i+3)),sleeve.axes);
+       if(local[1]>=shoulderEnd){seam=Math.max(seam,dist(world,worldWeaponAxis(local,torso.axes)));sewn++}
+       if(local[1]<-.20){
+        cuff=Math.max(cuff,dist(world,worldWeaponAxis(local,sleeve.axes)));
+        turn=Math.max(turn,dist(world,worldWeaponAxis(local,torso.axes)));
+       }
+      }
+     }
+    }
+   }
+   return {seam,cuff,turn,sewn};
+ })()`);
+ assert.ok(result.seam<1e-6&&result.cuff<1e-6&&result.turn>.10&&result.sewn>100,JSON.stringify(result));
+});
+
 test('the lower neck stays in the collar and the skin turns progressively toward the jaw',()=>{
  const run=game();const sample=run(`(()=>{
    const heights=[-.04,-.006,.015,.033,.055,.072,.11];
    const rest={p:heights.flatMap(y=>[.045,y,-.032]),n:heights.flatMap(()=>[0,0,-1])};
-   const skin=new DeckNeckSkin(rest);
+   const skin=new DeckJointSkin(rest);
    let baseError=0,jawError=0,lengthError=0,normalError=0,turns=0;
    for(const deckAge of [4.7,5.9,13.4,15.1]){
     const parts={};renderer.mesh=(key,make,pos,scale,axes,mode)=>{parts[key]={axes,mode}};
@@ -3836,7 +4011,7 @@ test('the chin and lower lip stay with the face when the medic looks down at the
  const result=run(`(()=>{
   let rotation;renderer.mesh=(key,build,pos,scale,basis,mode)=>{if(key==='custody-head-medic')rotation=mode.neck};
   cinema={deckAge:11.8};renderCustodyDeck();
-  const mesh=Landmarks.deckHead('medic'),posed=new DeckNeckSkin(mesh).pose(rotation);
+  const mesh=Landmarks.deckHead('medic'),posed=new DeckJointSkin(mesh).pose(rotation);
   let jawError=0,chin=0,lip=0;
   for(let i=0;i<mesh.p.length;i+=3){
    const [x,y,z]=mesh.p.slice(i,i+3);
@@ -4812,6 +4987,47 @@ test('Cresset survivors and personal evidence reach Beckford without exposing a 
  assert.ok(run("hidden&&blocked&&reportNote(report).includes('Kez Marr')&&approach&&queued&&atBeckford()&&mentions"));
 });
 
+test('the Beckford optical bench restores a turn mid-motion and records only a lit examination',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');p.chapter=3;p.system='New York';p.port='Beckford Research Station';
+ p.mission={source:'story',index:3,step:allStory()[3].steps.findIndex(s=>s.labMeeting),n:0,departureRevision:2,system:p.system};
+ spawnLocal();showBeckford();beckfordAction('bench');
+ const locked=!p.mission.labBench;
+ for(let i=0;i<beckfordTalk.door.length;i++)beckfordAction('next');
+ beckfordAction('bench');beckfordAction('lamp');beckfordAction('left');renderBeckfordLab(.12);
+ const partial=p.mission.labBench.position,age=beckfordVisit.age,slot=JSON.stringify(p);
+ readStore=()=>JSON.parse(slot);startPilot('classic');
+ const restored=lastPortTab==='beckford'&&p.mission.labBench.inspecting&&p.mission.labBench.position===partial&&beckfordVisit.age===age;
+ renderBeckfordLab(1);beckfordAction('next');
+ const stayed=p.mission.labLine===beckfordTalk.door.length&&p.mission.labBench.position===-12&&!p.mission.labBench.watched;
+ beckfordAction('lamp');beckfordAction('right');renderBeckfordLab(.10);
+ const key=JSON.stringify(['artifact','kez-stone']),early=!p.notebook[key];
+ renderBeckfordLab(.35);const entry=p.notebook[key];beckfordAction('right');renderBeckfordLab(1);
+ beckfordAction('bench');beckfordAction('next');`);
+ assert.ok(run("locked&&partial<0&&partial>-12&&restored&&stayed&&early&&p.notebook[key]===entry&&entry.source==='Examined at Beckford'"));
+ assert.ok(run("p.mission.labLine===beckfordTalk.door.length+1&&notebookNote(entry).includes('dark edge')"));
+});
+
+test('Van Esch sights along the loupe and withdraws his measuring hand before Rook takes the stage',()=>{
+ const run=game();
+ run(`p=newPilot('classic');p.chapter=3;p.system='New York';p.port='Beckford Research Station';
+ p.mission={source:'story',index:3,step:allStory()[3].steps.findIndex(s=>s.labMeeting),n:0,departureRevision:2,system:p.system,labLine:8};
+ spawnLocal();let scientist=false,tip,eye;
+ renderer.mesh=(key,mesh,at,scale,axes)=>{
+   if(key.startsWith('arrival uniform '))scientist=key==='arrival uniform van-esch';
+   if(key==='arrival head van-esch')eye=mountToWorld([.0405,.144,.102],at,axes,scale);
+   if(scientist&&key==='resting hand -1')tip=mountToWorld([-.007,-.0098,.1763],at,axes,1);
+ };
+ showBeckford();const measured=tip.slice(),before=eye.slice();
+ const focusRadius=Math.hypot(tip[1]-1.056,tip[2]+.155);
+ beckfordAction('bench');renderBeckfordLab(1);
+ const jaws=Landmarks.beckfordStage(),clear=Math.hypot(tip[0]-.19,tip[2]-.03)>.096&&tip[1]>.82;
+ const notes=['ticket','ladder'].map(e=>{p.havenStone={evidence:e};return beckfordLines().some(row=>row===beckfordTalk[e])});
+ `);
+ assert.ok(run("Math.abs(focusRadius-.020)<.003&&measured[0]>.285&&measured[0]<.315&&clear&&dist(tip,measured)>.20"));
+ assert.ok(run("dist(before,[.422,1.217,-.365])<.003&&notes.every(Boolean)&&jaws.p.length>0"));
+});
+
 test('a pilot berthed early at Beckford restores at the intake with unfinished dialogue and crew intact',()=>{
  const run=game(true);blockadePilot(run,'dust');run(`escapeState().cue=2;escapeState().age=35;
  escapeState().boats=[{aboard:true}];p.port='Beckford Research Station';
@@ -4881,6 +5097,74 @@ test('Beckford’s collector station takes two physical hits from the lead cruis
  restored.age+=.01;updateCollectorAssault(restored,.1);updateCollectorAssault(restored,.1);
  const pieces=world.filter(e=>e.collectorFragment).length;`);
  assert.ok(run("ignored&&intact&&shot==='final'&&held&&before&&p.beckfordDestroyed&&pieces===4"));
+});
+
+test('Mair keeps hold of the ratchet and Kade steadies its clamp through every loaded and return stroke',()=>{
+ const run=game(true);run(`p=newPilot('classic');p.chapter=3;p.system='Magellan';p.port='Mactan Base';p.wayfarerSurvey=1;
+ p.mission={source:'story',index:3,step:allStory()[3].steps.findIndex(s=>s.refugeRoom==='lantern'),n:0,departureRevision:2,system:p.system,refugeLine:1};
+ spawnLocal();let person='',slip=0,pressGap=0,operators=new Set(),lastRotation=-1;
+ renderer.mesh=(k,build,at,scale,axes)=>{
+   if(typeof k!=='string')return;
+   if(k.startsWith('arrival uniform '))person=k.slice(16);
+   const pose=lanternPressPose(p.mission.seatPress);
+   if(k.startsWith('tool grip ')){
+     const goal=person==='mair'?pose.hand:V.add(lanternBench.clamp,[0,-.04,0]);
+     slip=Math.max(slip,dist(mountToWorld([0,-.035,.09],at,axes,scale),goal));operators.add(person);
+   }
+   if(k==='Lantern pressure screw'){
+     pressGap=Math.max(pressGap,Math.abs(at[1]-.153-lanternRailHeight(.5,pose.compression)-.005));
+   }
+ };
+ showOutlawRoom();outlawRoomAction('inspect');outlawRoomAction('stroke');renderLanternWorkshop(.21);outlawRoomAction('stroke');
+ const s=p.mission.seatPress,locked=s.target===1&&s.travel>0&&s.travel<1;
+ const serialized=JSON.stringify(p);readStore=()=>JSON.parse(serialized);startPilot('classic');
+ const restored=lastPortTab==='refuge'&&p.mission.seatPress.inside&&p.mission.seatPress.travel===s.travel;
+ let reversed=false,observedReturn=false,previous=0,priorAngle=0;
+ for(let stage=1;stage<=3;stage++){
+   if(stage>1)outlawRoomAction('stroke');
+   for(let j=0;j<40;j++){
+     renderLanternWorkshop(.1);const pose=lanternPressPose(p.mission.seatPress);
+     reversed||=pose.rotation<lastRotation-1e-7;
+     observedReturn||=pose.angle<priorAngle&&Math.abs(previous-pose.rotation)<1e-7;
+     previous=lastRotation=pose.rotation;priorAngle=pose.angle;
+   }
+ }
+ const entry=p.notebook[JSON.stringify(['consignment','lantern-ejector-seat'])],view=notebookModel(entry,renderer);
+ const held=p.mission.refugeLine;outlawRoomAction('next');const retained=p.mission.refugeLine===held;
+ outlawRoomAction('inspect');outlawRoomAction('next');`);
+ assert.ok(run("locked&&restored&&operators.size===2&&slip<.001&&pressGap<.0001&&!reversed&&observedReturn"));
+ assert.ok(run("retained&&p.mission.refugeLine===2&&p.mission.seatPress.travel===3&&view.mesh===Landmarks.lanternSeat()&&notebookNote(entry).includes('eighteen millimetres')"));
+});
+
+test('the Lantern lookout tallies individual cutters and both unnamed visitors at the same desk after a reload',()=>{
+ const run=game(true);run(`p=newPilot('classic');p.chapter=3;p.system='Magellan';p.port='Mactan Base';p.wayfarerSurvey=1;
+ p.mission={source:'story',index:3,step:allStory()[3].steps.findIndex(s=>s.refugeRoom==='lantern'),n:0,departureRevision:2,system:p.system,refugeLine:2};
+ spawnLocal();showOutlawRoom();
+ const legacy=lanternTrafficReturns();p.lanternFour=true;p.lanternMissing=['cutter1'];
+ const lamps=lanternTrafficReturns(),signals=new Set(),marks=[],hands=[];
+ let pencil,axis,knuckles,maxSlip=0;
+ renderer.mesh=(key,m,pos,scale,axes)=>{
+   if(key==='Lantern tally pencil'){pencil=pos;axis=axes[1]}
+   if(key==='ledger writing hand 1')knuckles=mountToWorld([-.031,-.037,.117],pos,axes,scale);
+   if(key.startsWith?.('Lantern crew lamp '))signals.add(key.slice('Lantern crew lamp '.length));
+   if(key.startsWith?.('Lantern register '))marks.push(key.slice(17));
+ };
+ outlawRoomAction('desk');renderLanternWorkshop(.7);outlawRoomAction('next');
+ const serial=JSON.stringify(p),near=p.mission.seatPress.deskApproach;
+ readStore=()=>JSON.parse(serial);startPilot('classic');const restored=p.mission.seatPress.atDesk&&p.mission.seatPress.deskApproach===near;
+ const retained=p.mission.refugeLine===2;marks.length=0;
+ for(let i=0;i<16;i++){
+   renderLanternWorkshop(.45);hands.push(pencil[1]);maxSlip=Math.max(maxSlip,dist(knuckles,V.add(pencil,V.mul(axis,.044))));
+ }
+ const tally=marks.slice(-6),desk=renderer.cam.eye.slice();outlawRoomAction('desk');renderLanternWorkshop(2);
+ const visit=dist(desk,renderer.cam.eye);
+ outlawRoomAction('next');`);
+ assert.deepEqual([...run('legacy')],['home','home','home','off','home','home']);
+ assert.deepEqual([...run('lamps')],['home','missing','home','home','home','home']);
+ assert.ok(run("signals.has('missing')"));
+ assert.deepEqual([...run('tally')],['home','missing','home','home','visitor','visitor']);
+ assert.ok(run('restored&&retained&&visit>2&&p.mission.refugeLine===3&&Math.max(...hands)-Math.min(...hands)>.018'));
+ assert.ok(run('maxSlip<.001'),'The pencil must stay between thumb and index');
 });
 
 test('Beckford gate requests wait for Kade to fly through and manual flight cancels a queued crossing',()=>{
@@ -5277,6 +5561,61 @@ test('Greyhaven reports the warrant two kilometres from the inlet, clears the ri
  const browsing=p.mission.greyhavenArrival.counter&&p.chapter===3&&lastPortTab==='outfit'&&p.credits===before+25000;
  stationPage('concourse');const settled=p.chapter===4&&!p.mission&&p.rep['Lane Hackers']===30;`);
  for(const expr of ['silent&&first&&waiting&&cleared','unpaid&&paid&&remembered&&browsing&&settled'])assert.ok(run(expr),expr);
+});
+
+test('the old apprentice tin opens in two stages, clears its rim and restores the tray and wages across reload',()=>{
+ const run=game(true);run(`p=newPilot('classic');Object.assign(p,{system:'Leeds',chapter:3,port:'Leeds',greyhavenSurvey:1});
+ p.mission={source:'story',index:3,step:allStory()[3].steps.findIndex(s=>s.refugeRoom==='tobin'),system:'Leeds',n:0,departureRevision:2,greyhavenArrival:{calls:[],heard:[]}};
+ const initial=p.credits;spawnLocal();showOutlawRoom();
+ for(let i=0;i<3;i++)outlawRoomAction('next');outlawRoomAction('tell');
+ while(!p.mission.tobinBench.offered)outlawRoomAction('next');
+ const line=p.mission.refugeLine;outlawRoomAction('tin');outlawRoomAction('lift');renderTobinWorkshop(.36);outlawRoomAction('lift');
+ const first=p.mission.tobinBench.travel,inFlight=p.mission.tobinBench.target===1;
+ const serialized=JSON.stringify(p);readStore=()=>JSON.parse(serialized);startPilot('classic');
+ const restored=outlawRoom()==='tobin'&&p.mission.tobinBench.inside&&p.mission.tobinBench.travel===first;
+ renderTobinWorkshop(2);outlawRoomAction('lift');
+ let crossed=false,clear=true;
+ for(let i=0;i<48;i++){
+   renderTobinWorkshop(.05);
+   const s=p.mission.tobinBench,pose=tobinTinPose(s.slide,s.travel);
+   if(pose.across>0&&pose.across<1){crossed=true;clear&&=pose.tray[1]>pose.at[1]+.15&&pose.lid>Math.PI/2}
+ }
+ const s=p.mission.tobinBench,pose=tobinTinPose(s.slide,s.travel),entry=p.notebook[JSON.stringify(['consignment','greyhaven-tool-tin'])];
+ const onMat=Math.abs(pose.tray[1]-pose.at[1])<.0001;
+ outlawRoomAction('next');const held=line===p.mission.refugeLine;
+ outlawRoomAction('tin');outlawRoomAction('next');const progressed=line+1===p.mission.refugeLine;
+ const view=notebookModel(entry,renderer);view.extra();`);
+ for(const condition of ['restored&&inFlight&&first>0','clear&&crossed&&onMat&&held&&progressed','view.mesh===Landmarks.tobinTin("box")&&p.credits===initial+25000'])assert.ok(run(condition),condition);
+});
+
+test('Rook keeps hold of the working hasp, lid and tray with both sleeves above the counter',()=>{
+ const run=game();run(`p=newPilot('classic');Object.assign(p,{chapter:3,system:'Leeds',port:'Leeds'});
+ p.mission={source:'story',index:3,step:allStory()[3].steps.findIndex(s=>s.refugeRoom==='tobin'),n:0,departureRevision:2,refugeLine:6,system:p.system};
+ spawnLocal();showOutlawRoom();const s=p.mission.tobinBench;s.slide=1;s.target=2;s.age=4;s.offered=true;
+ let person,grip,slip=0,penetration=0,released=true,clearLid=true;
+ renderer.mesh=(key,build,at,k,axes)=>{
+   if(typeof key!=='string')return;
+   if(key.startsWith('arrival uniform '))person=key.slice(16);
+   if(person==='rook'&&key==='tool grip 1')grip=mountToWorld([0,-.035,.09],at,axes,1);
+   if(!/^(resting hand |tool grip |arrival forearm )/.test(key))return;
+   const m=typeof build==='function'?build():build,pose=tobinTinPose(s.slide,s.travel);
+   for(let j=0;j<m.p.length;j+=18){
+     const v=mountToWorld(m.p.slice(j,j+3),at,axes,k);
+     if(Math.abs(v[0])<1.09&&v[2]>-.421&&v[2]<.442)penetration=Math.max(penetration,tobinCounterHeight-v[1]);
+     const lid=V.basis(0,pose.lid).map(axis=>V.dot(axis,V.sub(v,V.add(pose.at,[0,.144,-.133]))));
+     if(Math.abs(lid[0])<.212&&lid[2]>.002&&lid[2]<.261&&lid[1]>.001&&lid[1]<.040)clearLid=false;
+     if(s.travel<=.39&&Math.abs(v[0]-pose.at[0])<.213&&Math.abs(v[2]-pose.at[2])<.128&&v[1]<pose.at[1]+.144)clearLid=false;
+     if(s.travel===2&&Math.abs(v[0]-pose.tray[0])<.201&&Math.abs(v[2]-pose.tray[2])<.121&&v[1]<pose.tray[1]+.049)released=false;
+   }
+ };
+ for(let i=0;i<=250;i++){
+   const t=i/125;s.travel=t;renderTobinWorkshop(0);const q=tobinTinPose(1,t);
+   const point=t<=.24?tobinCatchPose(q).grasp:
+     t>=.39&&t<=.85?mountToWorld([.274,.026,.170],V.add(q.at,[0,.144,-.133]),V.basis(0,q.lid),1):
+     t>=1.12&&t<=1.85?V.add(q.tray,[.117,.083,.049]):null;
+   if(point)slip=Math.max(slip,dist(grip,point));
+ }`);
+ assert.ok(run('slip<.001&&penetration<.003&&released&&clearLid'),JSON.stringify(run('({slip,penetration,released,clearLid})')));
 });
 
 test('the university summons plots public gates after the transmission and respects a previously discovered shortcut',()=>{
@@ -8040,7 +8379,8 @@ test('enemy fire strips one exposed pilot gun while shields protect fitted equip
   const wear=gunSocketWear(mount);const fullHull=p.hull;save();
   const saved=readStore(slotKey(p.slot),null);p=JSON.parse(JSON.stringify(saved));
   flight.weaponPanel=true;const shown=weaponBankHTML();
-  shot.damage=30;const second=projectileImpact(shot,from,to);applyProjectileImpact(shot,second);
+  const expectedOverflow=5;shot.damage=(pilotGunStrength(0)+expectedOverflow)/.78-shot.damage;
+  const second=projectileImpact(shot,from,to);applyProjectileImpact(shot,second);
   const survivors=[];visitPlayerEquipment(flight,{fitting(name){survivors.push(name)},mesh(){}});
   firePrimary('0');const emptyFire=bolts.length;firePrimary('1');`);
  assert.equal(run('protectedGun'),true);assert.equal(run('first.mount.key'),'0');
@@ -8048,7 +8388,7 @@ test('enemy fire strips one exposed pilot gun while shields protect fitted equip
  assert.equal(run('p.gunStock[0]'),1);assert.deepEqual([...run('p.mounts')],[null,0]);
  assert.ok(run('!survivors.includes("Gun 1")&&survivors.includes("Gun 2")'));
  assert.equal(run('emptyFire'),0);assert.equal(run('bolts.length'),1);
- assert.ok(Math.abs(run('p.hull-(100-(38*.78-fittingStrength(0)))'))<1e-6);
+ assert.ok(Math.abs(run('p.hull-(fullHull-expectedOverflow)'))<1e-6);
 });
 
 test('damaged duplicate guns follow refits, locker sales, jettison and repair transactions',()=>{
@@ -9546,6 +9886,68 @@ test('Tobin keeps the excavation rack aboard until signed and resumes the worksh
  const home=p.senetSheltered&&p.chapter===5&&p.rank>=10&&p.rep['Bounty Hunters Guild']===-70&&p.rep['Bretonia Police']===0&&p.rep['Liberty Navy']===-90;`);
  assert.equal(run('count'),21);
  for(const name of ['legacy','held','restored','signed','onward','home'])assert.ok(run(name),name);
+});
+
+test('Senet turns from her chest and eyes and puts both hands on the cart before the wheels travel',()=>{
+ const run=game();run(`p=newPilot('classic');Object.assign(p,{system:'Leeds',port:'Leeds',chapter:4,senetPanels:'aboard'});
+ p.mission={source:'story',index:4,step:ClassicStory[4].steps.findIndex(s=>s.quillRoom==='shop'),n:0,system:p.system,wickPassage:true};
+ spawnLocal();showExpeditionRoom();for(let i=0;i<tobinHomeLines.indexOf('shopClear');i++)expeditionRoomAction('next');
+ let chest,head,eyes,cart,role='',grips={};
+ renderer.mesh=(key,build,pos,scale,axes,material)=>{
+  if(key.startsWith('arrival uniform '))role=key.slice('arrival uniform '.length);
+  if(key==='arrival uniform senet')chest=axes[2];
+  if(key==='arrival head senet'){head=axes[2];eyes=material.eyes}
+  if(key==='Greyhaven panel cart')cart=pos.slice();
+  if(role==='senet'&&key.startsWith('tool grip ')){
+   const side=Number(key.split(' ').at(-1));grips[side]=mountToWorld([0,-.035,.09],pos,axes,scale);
+  }
+ };
+ const visit=p.mission.shopVisit,yaw=axis=>Math.atan2(axis[0],axis[2]);
+ let ext=0,eyeLead=0;
+ for(let i=0;i<=42;i++){visit.age=i/20;renderTobinHome(0);ext=Math.max(ext,Math.abs(normAngle(yaw(head)-yaw(chest))));eyeLead=Math.max(eyeLead,Math.abs(eyes[0]))}
+ const parked=cart.slice();expeditionRoomAction('next');let early=0,contact=0,seen=0;
+ for(let i=1;i<99;i++){
+  visit.walk=i/100;renderTobinHome(0);
+  if(visit.walk<=.23)early=Math.max(early,dist(cart,parked));
+  if(visit.walk>=.23)for(const side of [-1,1])if(grips[side]){
+   contact=Math.max(contact,dist(grips[side],V.add(cart,[-.36,1.02,-side*.127])));seen++;
+  }
+ }`);
+ assert.ok(run("ext<=.941&&ext>.7&&eyeLead>.20"),run('[ext,eyeLead].join()'));
+ assert.ok(run("early<.00001&&cart[0]-parked[0]>1.1&&seen>145&&contact<.008"),run('[early,seen,contact].join()'));
+});
+
+test('Senet writes the saved custody signature with the pencil held between her fingers',()=>{
+ const run=game(true);
+ run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ p=newPilot('classic');Object.assign(p,{system:'Leeds',port:'Leeds',chapter:4,senetPanels:'aboard'});
+ p.mission={source:'story',index:4,step:ClassicStory[4].steps.findIndex(s=>s.quillRoom==='shop'),n:0,system:p.system,quillRevision:1,wickPassage:true};
+ spawnLocal();showExpeditionRoom();
+ for(let i=0;i<tobinHomeLines.indexOf('shopRack');i++){updateTobinHome(2.8);expeditionRoomAction('next')}
+ const visit=p.mission.shopVisit;let role='',grip,tip,actual,ink=0,miss=0,onPaper=0;
+ renderer.mesh=(key,build,at,size,axes)=>{
+   if(typeof key!=='string')return;
+   if(key.startsWith('arrival uniform '))role=key.slice(16);
+   if(key==='Lantern tally pencil'){tip=at;grip=mountToWorld([0,.044,0],at,axes,size)}
+   if(key==='ledger writing hand 1'&&role==='senet')actual=mountToWorld([-.031,-.037,.117],at,axes,size);
+   if(key==='Senet pencil stroke')ink++;
+ };
+ updateTobinHome(4);const poised=visit.walk===1&&visit.aisle===1&&visit.rackSlide===1&&visit.signature===0&&p.senetPanels==='aboard'&&tip[1]>rackDocketAt[1]+.04;
+ counter.heading=.75;counter.zoom=1.5;counter.tilt=.56;updateTobinHome(.02);save();startPilot('classic');
+ const rotated=p.mission.shopVisit.heading===.75&&counter.zoom===1.5&&counter.tilt===.56;
+ expeditionRoomAction('receipt');let restoredStroke=false,last=0,backtrack=false;
+ for(let i=0;i<135;i++){
+   const v=p.mission.shopVisit;ink=0;renderTobinHome(.02);
+   if(v.penTravel<3.72)miss=Math.max(miss,dist(actual,grip));
+   if(v.signature>0&&v.signature<1){onPaper++;miss=Math.max(miss,dist(tip,senetSignature(v.signature)))}
+   if(v.signature<last)backtrack=true;last=v.signature;
+   if(i===48){save();startPilot('classic');restoredStroke=p.mission.shopVisit.signature===last&&last>0&&last<1}
+ }
+ const marks=ink;renderTobinHome(.45);const complete=p.mission.shopVisit.signature===1&&marks===13;
+ const stowed=tip[1]<rackDocketAt[1]+.011&&p.senetPanels==='delivered';
+ `);
+ for(const k of ['poised','rotated','restoredStroke','complete','stowed'])assert.ok(run(k),k);
+ assert.ok(run('miss')<.001);assert.ok(run('onPaper')>60);assert.equal(run('backtrack'),false);
 });
 
 test('Hollis dispatch keeps the launch clearance for twelve seconds and plots the known route after Kade signs off',()=>{

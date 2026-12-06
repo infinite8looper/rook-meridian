@@ -72,6 +72,7 @@ const range=(name,values,extra='')=>`[${values}].map(v=>[${JSON.stringify(name)}
 const upTo=(count,from=0)=>`...Array.from({length:${count}},(unused,i)=>i+${from})`;
 const sockets=`[...new Set(U.ships.filter(o=>o.mooring).map(o=>freightSocket({model:o.model}).length).concat(freightSocket({model:Models.names.indexOf('Train'),scale:32}).length))]`;
 const catalog={
+ 'Landmarks.tobinTin':range('Landmarks.tobinTin',"'box','nameplate','receipt','lid','latch','tray'"),
  // src/gloaming-station.js: furnaceWatch:i+1 for three posts. Returns {skin,works,seat}.
  'Landmarks.furnaceWatch':`[1,2,3].flatMap(v=>[['Landmarks.furnaceWatch('+v+').skin',Landmarks.furnaceWatch(v).skin],['Landmarks.furnaceWatch('+v+').works',Landmarks.furnaceWatch(v).works]])`,
  // src/pale-reach-defense.js reads turret seats from this builder: it returns
@@ -150,11 +151,20 @@ const catalog={
  'Landmarks.apronCable':range('Landmarks.apronCable','false,true'),
  'Landmarks.boardingStair':`[-1,1].map(side=>['Landmarks.boardingStair(1.5,'+side+')',Landmarks.boardingStair(1.5,side)])`,
  'Landmarks.deckTempleHair':range('Landmarks.deckTempleHair','-1,1'),
- 'Landmarks.deckHead':range('Landmarks.deckHead',`'medic','port watch','guard','rook','doctor','kez','patient','orderly','porter','father','daughter'`),
+ 'Landmarks.restingCrewHand':range('Landmarks.restingCrewHand','-1,1'),
+ 'Landmarks.cartHub':range('Landmarks.cartHub','-1,1'),
+ 'Landmarks.ledgerWritingHand':range('Landmarks.ledgerWritingHand','-1,1'),
+ 'Landmarks.lanternRegister':range('Landmarks.lanternRegister',"'home','missing','visitor'"),
+ 'Landmarks.lanternToolHand':range('Landmarks.lanternToolHand','-1,1'),
+ 'Landmarks.beckfordStone':range('Landmarks.beckfordStone','0,6,12,18,36,72'),
+ 'Landmarks.beckfordBulletin':range('Landmarks.beckfordBulletin','false,true'),
+ 'Landmarks.deckHead':range('Landmarks.deckHead',`'medic','port watch','guard','rook','doctor','kez','patient','orderly','porter','father','daughter','kade','bartender','van-esch','mair','lookout','tobin','senet'`),
  'Landmarks.admissionReader':range('Landmarks.admissionReader',`'waiting','reading','signed'`),
- 'Landmarks.hearthCoat':range('Landmarks.hearthCoat',`'rook','doctor','kez','father','daughter'`),
- 'Landmarks.hearthSleeve':`['sleeve','forearm'].flatMap(part=>['rook','doctor','kez','father','daughter'].flatMap(role=>[-1,1].flatMap(side=>{const m=Landmarks.hearthSleeve(part,role,side),id='Landmarks.hearthSleeve('+[part,role,side].join(',')+')';return part==='forearm'?[[id,m],[id+' hand',m.hand]]:[[id,m]]})))`,
+ 'Landmarks.hearthCoat':range('Landmarks.hearthCoat',`'rook','doctor','kez','father','daughter','kade','bartender','van-esch','mair','lookout','tobin','senet'`),
+ 'Landmarks.crewTrousers':`['pelvis','thigh','shin','boot'].flatMap(part=>(part==='pelvis'?[1]:[-1,1]).map(side=>['Landmarks.crewTrousers('+part+','+side+')',Landmarks.crewTrousers(part,side,0)]))`,
+ 'Landmarks.hearthSleeve':`['sleeve','forearm'].flatMap(part=>['rook','doctor','kez','father','daughter','kade','bartender','van-esch','mair','lookout','tobin','senet'].flatMap(role=>[-1,1].flatMap(side=>{const m=Landmarks.hearthSleeve(part,role,side),id='Landmarks.hearthSleeve('+[part,role,side].join(',')+')';return part==='forearm'&&role!=='tobin'?[[id,m],[id+' hand',m.hand]]:[[id,m]]})))`,
  'Landmarks.hearthStretcher':`[['Landmarks.hearthStretcher()',Landmarks.hearthStretcher()],['Landmarks.hearthStretcher().bedding',Landmarks.hearthStretcher().bedding]]`,
+ 'Landmarks.hearthMotorPool':`['structure','floor','bench'].map(k=>{const room=Landmarks.hearthMotorPool();return ['Landmarks.hearthMotorPool().'+k,k==='structure'?room:room[k]]})`,
  'Landmarks.havenDome':`[0,1,2].flatMap(i=>[false,true].map(broken=>['Landmarks.havenDome('+i+','+broken+')',Landmarks.havenDome(i,broken)]))`,
  'Landmarks.havenBridge':`havenDomes.map((pos,i)=>{const length=V.len(pos)-(i===2?66:161)-[115,123,108][i]*.84;return ['Landmarks.havenBridge('+i+')',Landmarks.havenBridge(length)]})`,
  'Landmarks.havenRemnant':`havenRemains.map(([,kind],i)=>['Landmarks.havenRemnant('+kind+','+(i+1)+')',Landmarks.havenRemnant(kind,i+1)])`,

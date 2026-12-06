@@ -16,7 +16,7 @@ function pilotWorth(){let value=p.credits+hullAllowance();const stock=inventoryC
   const resale=Math.floor((U.guns[id]?.price||0)*.6);value+=resale*count;
   if(U.guns[id]&&p.gunWear?.[id])for(const damage of p.gunWear[id])if(damage>0)value-=Math.min(resale,gunRepairCost(id,damage));
  }
- for(const id of p.launcherOwned||[])value+=Math.floor((U.secondaries[id]?.price||0)*.6);
+ for(const copy of (p.launcherOwned||[]).keys())value+=launcherResale(copy);
  for(const [type,ids] of Object.entries(p.hardwareOwned||{}))for(const id of new Set(ids))value+=Math.floor((Hardware[type]?.find(o=>o.id===id)?.price||0)*.6);
  for(const [id,count] of Object.entries(p.hardwareSpares||{}))value+=count*Math.floor(((Hardware.mine.find(o=>o.id===id)||Hardware.countermeasure.find(o=>o.id===id))?.price||0)*.6);
  for(const item of cartridges.values())value+=roundsAboard(item)*item.price;

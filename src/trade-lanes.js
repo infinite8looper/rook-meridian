@@ -62,6 +62,11 @@ function setupAuthoredLanes(){
    const entry=add('lane',from.name+' → '+to.name+' · '+(i+1),start,{r:radius,scale,yaw,pitch,laneRoute:route,laneLeg:i,laneForward:true}),exit=add('lane',to.name+' → '+from.name+' · '+(i+1),end,{r:radius,scale,yaw,pitch,laneRoute:route,laneLeg:i});entry.mate=exit.id;exit.mate=entry.id;
    // Survey endpoints are rounded to metres. Each original relay spans 7.5 km.
    if(rings){entry.surveyedPath=exit.surveyedPath=true;addLaneRelays(entry,exit,rings.length,rings)}
+   else if(grid&&p.foundryReturnSurvey&&route==='Fort Bush → Pittsburgh'){
+    const fixes=[[8145,-53071],[14655,-56794],[21165,-60518],[27676,-64242],[34186,-67965],[40696,-71689],[47207,-75413]];
+    entry.surveyedPath=exit.surveyedPath=true;
+    addLaneRelays(entry,exit,fixes.length,fixes.map(([x,z])=>slateSurveyPoint(x,0,z)));
+   }
    else if(grid&&p.borderSurvey&&route===passageRoute)addLaneRelays(entry,exit,borderRings.length,borderRings.map(([x,z])=>copperSurveyPoint(x,z)));
    else if(grid&&p.cressetSurvey&&route===escapeRoutes[1])addLaneRelays(entry,exit,cressetRings.length,cressetRings.map(([x,z])=>slateSurveyPoint(x,0,z)));
    else if(grid)addLaneRelays(entry,exit,1+Math.round(dist(start,end)/7500));

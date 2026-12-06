@@ -322,17 +322,28 @@ function showOutlawRoom(){
  if(room==='tobin'&&greyhavenApproach()){greyhavenApproach().entered=true;payTobinWages()}
  clearTimeout(notify.timer);$('#toast').classList.remove('show');
  const line=p.mission.refugeLine||0,keys=roomDialogue(room),[speaker,spoken]=wayfarerTalk[keys[line]];
- const lantern=room==='lantern',choosing=!lantern&&line===3;
+ const lantern=room==='lantern';
  mode='station';page='station';lastPortTab='refuge';
- setBackdrop('dock');backdrop.style.backgroundImage='linear-gradient(0deg,#051018 0%,transparent 42%),url("'+Art.url('art/'+(lantern?'lantern-workshop':'tobin-workshop')+'.webp')+'")';
+ if(lantern)beginLanternWorkshop(line,speaker,spoken);
+ else beginTobinWorkshop(line,speaker,spoken);
+ showOutlawRoomControls();ensurePadFocus();AudioDeck.speak(spoken,speaker);save();
+}
+function showOutlawRoomControls(){
+ const room=outlawRoom(),line=p.mission.refugeLine||0,keys=roomDialogue(room),[speaker,spoken]=wayfarerTalk[keys[line]];
+ const lantern=room==='lantern',choosing=!lantern&&line===3;
  const buttons=choosing?button('Tell him about Van Esch','refuge:tell','act primary')+button('Ask him for a minute','refuge:quiet','act'):
   button(line===keys.length-1?(lantern?'Stay and refit':'Open the equipment counter'):'Continue','refuge:next','act primary');
- ui.className='hearth-meeting';ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+(lantern?'Lantern Anchor':'Greyhaven')+'</span><h1>'+(lantern?'The repair press':'Tobin’s equipment shop')+'</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header><section class="hearth-dialogue"><span class="eyebrow">'+esc(speaker)+'</span><p>'+esc(spoken)+'</p><div class="actions">'+buttons+'</div></section>';
- ensurePadFocus();AudioDeck.speak(spoken,speaker);save();
+ ui.className='hearth-meeting';ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+(lantern?'Lantern Anchor':'Greyhaven')+'</span><h1>'+(lantern?'The repair press':'Tobin’s equipment shop')+'</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header><section class="hearth-dialogue">'+'<strong class="hearth-inspection-readout">'+(lantern?'Seat runner':'Apprentice tool tin')+'</strong>'+'<span class="eyebrow">'+esc(speaker)+'</span><p>'+esc(spoken)+'</p><div class="actions">'+buttons+'</div></section>';
+ if(lantern)lanternPressControls();
+ else tobinTinControls();
 }
 function outlawRoomAction(key){
  const room=outlawRoom();if(!room||lastPortTab!=='refuge'||mode!=='station')return;
  const m=p.mission,line=m.refugeLine||0;
+ if(room==='lantern'&&['inspect','stroke','desk'].includes(key)){lanternPressAction(key);return}
+ if(room==='lantern'&&(m.seatPress?.inside||m.seatPress?.atDesk))return;
+ if(room==='tobin'&&['tin','lift'].includes(key)){tobinTinAction(key);return}
+ if(room==='tobin'&&m.tobinBench?.inside)return;
  if(room==='tobin'&&line===3){if(!['tell','quiet'].includes(key))return;p.tobinReply=key}
  else if(key!=='next')return;
  if(line<roomDialogue(room).length-1){m.refugeLine=line+1;showOutlawRoom();return}
@@ -343,7 +354,7 @@ function outlawRoomAction(key){
   settleTobinStanding();
  }
  if(room==='lantern')recordLanternDeparture();
- if(room==='lantern')log('Lantern Anchor · Bell’s daughter counted us in. Bell gave us two ways out of the field.');
+ if(room==='lantern')log('Lantern Anchor · The lookout counted us in. Bell gave us two ways out of the field.');
  progressStage();stationPage(room==='lantern'?'concourse':'outfit');save();
 }
 

@@ -15,7 +15,18 @@ async function preparePreview(scene){
   flight.direction=V.basis(flight.yaw,flight.pitch);flight.cam=null;
  }
  let paint;
- if(scene.kind==='meshProbe'){
+ if(scene.kind==='castProbe'){
+  mission(4,'quillRoom','shop');p.senetPanels='aboard';p.mission.wickPassage=true;spawnLocal();showExpeditionRoom();
+  ui.style.visibility='hidden';overlay.style.display='none';
+  const full=scene.view==='full',profile=scene.view==='profile';
+  const camera=lookAt(full?[.12,1.05,3.05]:profile?[1.63,1.54,.26]:[.32,1.58,1.60],full?[0,.89,0]:[0,1.55,0],full?.67:.285);
+  camera.workLamps=[[.72,2.24,1.42,.62],[-1.24,1.75,.49,.52]];camera.enclosedWorkroom=true;
+  paint=()=>{
+    renderer.begin(camera,null,'#36393b',prefs.quality,null,{pos:[-4,8,4],directional:true});
+    arrivalActor({role:scene.role,pos:[0,0,0],yaw:0,phase:.2,look:[0,1.60,5],jaw:scene.view==='speech'?.83:0},0);
+    renderer.finish(true);
+  };
+ }else if(scene.kind==='meshProbe'){
   // One mesh builder alone in front of the camera, drawn by the game's own
   // renderer. Used to compare WebGL with the Canvas back-face cull.
   p.system='New York';p.port=null;spawnLocal();enterFlight();
@@ -110,11 +121,42 @@ async function preparePreview(scene){
   pointShip(V.unit(V.sub(V.mix(red.pos,wing.pos,.42),flight.pos)));flight.view='cockpit';focusId=red.id;
   queueFlightOrders(s.academyRun,'contact');radio=null;playFlightOrders(s.academyRun,escapeRadio);
   paint=()=>{renderFlightFrame(1/30);updateHUD()};
+ }else if(scene.kind==='workshopFilm'){
+  workshopVisitBegin(scene.visit);paint=()=>scene.visit==='tobin'?renderTobinWorkshop(0):scene.visit==='lantern'?renderLanternWorkshop(0):renderBeckfordLab(0);
+ }else if(scene.kind==='lanternWorkshop'){
+  mission(3,'refugeRoom','lantern');p.wayfarerSurvey=1;spawnLocal();showOutlawRoom();
+  const click=key=>ui.querySelector('[data-action="refuge:'+key+'"]').click();
+  click('next');if(outlawRoom()!=='lantern'||p.mission.refugeLine!==1)throw Error('Mair has not received the seat');
+  if(scene.desk){
+    click('desk');for(let i=0;i<20;i++)renderLanternWorkshop(.1);
+    if(!p.mission.seatPress.atDesk||p.mission.seatPress.deskApproach<1)throw Error('Did not reach the traffic desk');
+  }
+  if(scene.gauge){
+    click('inspect');click('stroke');for(let i=0;i<24;i++)renderLanternWorkshop(.1);
+    if(!p.mission.seatPress.inside||p.mission.seatPress.travel<.6)throw Error('Repair press did not move');
+  }
+  paint=()=>renderLanternWorkshop(0);
+ }else if(scene.kind==='tobinWorkshop'){
+  mission(3,'refugeRoom','tobin');spawnLocal();showOutlawRoom();
+  for(let i=0;i<26;i++)advanceTobinBench(.2);
+  const click=key=>ui.querySelector('[data-action="refuge:'+key+'"]').click();
+  click('next');click('next');click('next');
+  if(scene.inspect){
+   click('tell');click('next');click('next');click('next');click('tin');
+   click('lift');for(let i=0;i<10;i++)renderTobinWorkshop(.2);
+   click('lift');for(let i=0;i<10;i++)renderTobinWorkshop(.2);
+   if(!p.mission.tobinBench.inside||p.mission.tobinBench.travel!==2)throw Error('Missing tool tin receipt');
+  }
+  paint=()=>renderTobinWorkshop(0);
  }else if(scene.kind==='beckfordLab'){
   mission(3,'labMeeting',true);p.port='Beckford Research Station';spawnLocal();
   p.mission.labLine=beckfordTalk.door.length+1;showBeckford();
   if(lastPortTab!=='beckford')throw Error('Laboratory meeting did not open');
-  paint=()=>{};
+  if(scene.inspect){
+    beckfordAction('bench');beckfordAction('right');for(let i=0;i<20;i++)renderBeckfordLab(.05);
+    if(!p.mission.labBench.observed)throw Error('Missing optical examination');
+  }
+  paint=()=>renderBeckfordLab(0);
  }else if(scene.kind==='iceChallenge'){
   mission(3,'wayfarer','hunters');p.wayfarerSurvey=1;p.port=null;spawnLocal();enterFlight();
   const gate=laneRoutePort('gate:New York');flight.pos=V.add(gate.pos,[200,0,0]);
@@ -424,9 +466,18 @@ async function preparePreview(scene){
   paint=()=>{renderWorld(flightCamera(1/30),true);resizeOverlay();updateHUD()};
  }else if(scene.kind==='tobinHome'){
   mission(4,'quillRoom','shop');p.senetPanels='aboard';p.mission.wickPassage=true;spawnLocal();showExpeditionRoom();
-  p.mission.quillLine=tobinHomeLines.indexOf(scene.cue);showTobinHome();
+  const wanted=tobinHomeLines.indexOf(scene.cue);
+  if(wanted<0)throw Error('Unknown workshop cue '+scene.cue);
+  while((p.mission.quillLine||0)<wanted){
+    const current=tobinHomeLines[p.mission.quillLine||0];
+    updateTobinHome(3);
+    const key=current==='shopRack'?'receipt':'next';
+    ui.querySelector('[data-action="expedition:'+key+'"]').click();
+  }
+  if(tobinHomeLines[p.mission.quillLine||0]!==scene.cue)throw Error('Wrong Greyhaven conversation');
   if(!p.mission.shopVisit||!ui.querySelector(scene.cue==='shopRack'?'[data-action="expedition:receipt"]':'.hearth-dialogue'))throw Error('Missing workshop action');
-  paint=()=>{if(scene.cue==='shopRack')viewerFrame(0);else drawTobinRain(4.7)};
+  for(let i=0;i<(scene.elapsed??12);i++)updateTobinHome(.2);
+  paint=()=>renderTobinHome(0);
  }else if(scene.kind==='goldenGround'){
   mission(4,'quillRoom','dig');p.riftSurvey=1;p.mission.universityOffer=true;spawnLocal();
   beginGoldenVisit();const visit=p.mission.goldenVisit;
@@ -1104,6 +1155,9 @@ async function preparePreview(scene){
  // Art.opacity fades freshly decoded maps in over 450 ms of wall time.
  await new Promise(resolve=>setTimeout(resolve,500));
  paint();if(dockVista)renderPortVista();await document.fonts.ready;
+ if(scene.cleanFrame){
+  for(const layer of [ui,overlay,backdrop,document.getElementById('toast')])layer.style.visibility='hidden';
+ }
  if(scene.signal){
   for(const control of [...ui.deck.lamps,ui.deck.throttle]){
    const b=control.getBoundingClientRect();

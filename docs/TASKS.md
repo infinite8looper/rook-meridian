@@ -4,6 +4,24 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Human motion and scene detail
 
+For each location compare the illustrated establishing shot, an eye-level view from the player’s position and a close interaction. Record what gives the space its scale, which objects have a modeled profile when seen from the side, what the occupants actually do and where they touch their surroundings. Capture each angle from gameplay. Repeat the movement at normal speed with both renderers.
+
+The [scene construction register](SCENE-DETAIL.md) lists the reference pictures, physical actions and background activity to inspect for the opening, later visits, final campaign and free exploration.
+
+| Location and art reference | Next comparison in the real game |
+| --- | --- |
+| Hearth equipment bay · `hearth-handover.webp` | Inspect both ends of the loaner, the fitted gun, the removed drive, Kade’s fingers and the key, the mechanic’s wheels and floor shadows. Check at phone size. |
+| Hearth medical arrivals · `hearth-kez-arrival.webp` | Follow the gurney past the exterior and into the ward. Check the blankets against the patient, the scanner against Rook’s wrist and the occupants visible beyond the door. |
+| Slate · `slate-receiving-deck.webp` | Walk alongside the stretcher, follow the guard’s sightline and inspect the valve, drive housings and trolley at arm’s length. Jeremy’s final sign-off remains open. |
+| Krell refuge · `krell-hangar.webp`, `krell-chart-room.webp` | Follow the route from the berth into the chart room. Construct the intervening fittings, a stocked station and working crew where the scene still uses an illustration. |
+| Beckford · `beckford-lab.webp` | Live room, forty mugs, work lamp, loupe, rotating stage, warrant broadcast and physical collector window are in place. Verify the lean and grip, Kade’s shoulder plates, skin under the lamp, the contact of the hands and the visible collecting arm against the painting. Review the camera movement in both renderers. |
+| Lantern Anchor · `lantern-workshop.webp` | The playable press, shaped seat, hand tools, returning cutter lamps and working mine lift are in place. Compare both grips in motion, the loaded seat against its rear stop and Mair’s sleeve. Visit the working lookout, check the six individually labeled signals, the pencil against the paper and the numbered indicator face in motion. |
+| Greyhaven · `tobin-workshop.webp` and the four later shop paintings | Follow Rook through the door to his stool and inspect the hasp, hinged lid, removable parts tray and 001 work order. Compare the facial landmarks, hair mass, folded leather, bare forearms and both wrist contacts in the recording. Carry this exact layout into the signed excavation rack handoff, search and alley watch. |
+| Cedar · `cedar-receiving-corridor.webp` | Inspect full-length figures standing and walking through the receiving lock. Check shin length, deck contact, layered fittings and the view through the lift. |
+| Remaining campaign and repeatable port rooms | Use the story camera and art registrations to enumerate every location, including later returns and post-campaign ports. Keep each outstanding location open until its wide shot and interaction have been compared. |
+
+- [ ] Compare the Hearth bar with `hearth-bar.webp` and `hearth-last-booth.webp` from the seated, counter and doorway views. Inspect the mugs, wear on the equipment, contact shadows, window frames, practical lamps and neighboring tables at actual play distance. Review Rook and Kade in motion before final sign-off.
+
 - [ ] Obtain Jeremy’s final sign-off on the receiving walk and valve check. Review the medic and both escorts from launch of the shot to release and save fresh WebGL and Canvas footage.
 - [ ] Audit every setting against its illustrated reference. Check foreground objects, middle-distance activities, background architecture, model profiles, surface relief, material wear, object contact and lighting. Record remaining differences for each location.
 - [ ] Evaluate a properly rigged and redistributable human base against the existing cast, including head and hair deformation, finger curl, shoulder roll and foot planting. Compare motion in the browser before adopting it.

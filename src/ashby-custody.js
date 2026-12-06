@@ -388,9 +388,12 @@ function swingDeckBone(parent,up){
     V.dot(parent[0],up)/Math.max(.00001,1+V.dot(parent[1],up))));
   return [right,up,V.unit(V.cross(right,up))];
 }
-function deckNeckCounterRotation(localHead){
-  const [right,up,forward]=localHead,w=Math.sqrt(1+right[0]+up[1]+forward[2])*.5;
+function deckCounterRotation(localAxes){
+  const [right,up,forward]=localAxes,w=Math.sqrt(1+right[0]+up[1]+forward[2])*.5;
   return [(forward[1]-up[2])/(4*w),(right[2]-forward[0])/(4*w),(up[0]-right[1])/(4*w),w];
+}
+function sleeveMaterial(axes,body){
+  return {mode:24,shoulder:deckCounterRotation(axes.map(axis=>body.map(parent=>V.dot(axis,parent))))};
 }
 // Segment lengths in metres follow the CC0 MakeHuman game rig. Segment
 // origins share a knuckle so opening a glove preserves the finger lengths.
@@ -442,7 +445,7 @@ function renderDeckCrew(actor,cart,walk,time,check){
   const meshLimb=(part,at,axes,side)=>{
     const handedness=side??1;
     const sleeve=part==='sleeve';
-    r.mesh('custody-'+part+'-'+role+handedness,()=>Landmarks.deckLimb(part,medic,handedness),at,1,axes,24,'#ffffff',sleeve?'art/deck-uniforms.webp':'art/deck-workwear.webp');
+    r.mesh('custody-'+part+'-'+role+handedness,()=>Landmarks.deckLimb(part,medic,handedness),at,1,axes,sleeve?sleeveMaterial(axes,body):24,'#ffffff',sleeve?'art/deck-uniforms.webp':'art/deck-workwear.webp');
   };
   const limb=(part,at,angle,side)=>meshLimb(part,at,V.basis(0,angle),side);
   r.mesh('custody-uniform-'+role,()=>Landmarks.deckUniform(role),origin,1,body,24,'#ffffff','art/deck-uniforms.webp');
@@ -465,7 +468,7 @@ function renderDeckCrew(actor,cart,walk,time,check){
   const axes=localHead.map(axis=>worldWeaponAxis(axis,body));
   // The neck base follows the jacket. Undo the head's rotation there,
   // with progressively less correction up the cervical spine.
-  const neckSkin=deckNeckCounterRotation(localHead);
+  const neckSkin=deckCounterRotation(localHead);
   // The pupils acquire the instrument before the head settles toward it.
   // Preserve the residual glance that the neck's share of the turn leaves.
   let glance=body[2];

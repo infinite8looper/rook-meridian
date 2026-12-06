@@ -131,6 +131,21 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 #backdrop{overflow:hidden}
 .story-camera{position:absolute;inset:0;background-size:cover;background-position:center;transform-origin:var(--subject,50%) 44%;transform:scale(var(--framing,1.035));transition:transform 5s ease-out,transform-origin 3s ease-in-out}
 #ui.hearth-meeting .hearth-dialogue{background:linear-gradient(110deg,rgba(7,16,23,.95),rgba(12,25,33,.81));box-shadow:0 12px 45px #050a1280}
+.hearth-inspection-readout{display:none}
+#ui.motor-pool-visit{padding-bottom:max(8px,env(safe-area-inset-bottom),1.3vh)}
+.motor-pool-visit .hearth-dialogue{width:min(100%,920px);padding:9px 14px}
+.motor-pool-visit .hearth-dialogue p{margin:.18rem 0 .42rem}
+.motor-pool-visit .actions button{padding:.35rem .65rem}
+.motor-pool-visit [data-action="hearth:view-bench"]:disabled{display:none}
+#ui.hearth-inspecting{padding:clamp(10px,2.3vw,32px)}
+.hearth-inspecting .hearth-dialogue{align-self:flex-start;width:fit-content;max-width:100%;padding:.6rem .9rem}
+.hearth-inspecting .hearth-dialogue>p,.hearth-inspecting .hearth-dialogue>.eyebrow,
+.hearth-inspecting .actions:not(.beckford-controls)>button:not([data-action^="hearth:view-"]){display:none}
+.hearth-inspecting .hearth-inspection-readout{display:block;color:var(--amber);margin-bottom:.4rem}
+.hearth-inspecting .actions{gap:.3rem}
+.hearth-inspecting .actions button[hidden]{display:none}
+.hearth-inspecting .actions button{padding:.35rem .55rem}
+@media(pointer:coarse){.hearth-inspecting .actions button{min-height:42px}}
 @media(prefers-reduced-motion:reduce){.story-camera{transform:none;transition:none}}
 
 
@@ -359,12 +374,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .wick-receive{left:79.6%;top:60%}
 .wick-print{left:67%;top:51%}
 
-.tobin-rain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-
 #ui.tobin-inspection{display:flex;isolation:isolate}
 .tobin-inspection .modelbox{position:absolute;inset:0;width:100%;height:100%;max-height:none;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;z-index:-1}
-.tobin-inspection .modelbox canvas{background:transparent}
-.tobin-inspection .modelbox::before{content:'';position:absolute;left:50%;top:var(--rack-base,64%);width:var(--rack-width,30%);height:5%;border-radius:50%;background:radial-gradient(ellipse,rgba(25,18,12,.81) 12%,rgba(32,23,16,.48) 44%,transparent 72%);transform:translate(-46%,-48%);pointer-events:none}
+.tobin-inspection .modelbox{pointer-events:auto;touch-action:none}
 .tobin-inspection .vlabel{display:none}
 .tobin-inspection .viewCmd{top:22%;bottom:auto;right:3%}
 .tobin-inspection .hearth-dialogue,.tobin-inspection .hearth-top{pointer-events:auto}
@@ -493,3 +505,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  #ui.flight>.external-instruments>.flight-console[data-open=false]{position:absolute;top:-45px;right:250px}
  #ui.flight>.gear small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
+
+.commodity-rating::before{content:"";display:inline-block;width:.55em;height:.55em;border:1px solid currentColor;background:currentColor;margin-right:.4em;vertical-align:.08em}
+.commodity-rating.selling::before{border-radius:50%}
+.commodity-rating.good{color:#90d69b}
+.commodity-rating.average{color:#e9cb7e}
+.commodity-rating.poor{color:#f09688}

@@ -1,5 +1,46 @@
 'use strict';
 const launcherLockRange=1150;
+// Ownership order identifies individual copies. The first copy of the selected
+// model is mounted. Older pilots and newly salvaged copies have zero wear.
+function launcherWear(copy){return p.launcherWear?.[copy]||0}
+function spareLauncherCopy(index){
+ const fitted=p.secondary===index?p.launcherOwned.indexOf(index):-1;
+ return p.launcherOwned.indexOf(index,fitted+1);
+}
+function removeLauncherCopy(copy){
+ p.launcherOwned.splice(copy,1);
+ p.launcherWear?.splice(copy,1);
+}
+function equipLauncherCopy(index){
+ if(p.secondary===index){
+  const spare=spareLauncherCopy(index),fitted=p.launcherOwned.indexOf(index);
+  if(spare>=0&&p.launcherWear){
+   [p.launcherWear[fitted],p.launcherWear[spare]]=[launcherWear(spare),launcherWear(fitted)];
+  }
+  return;
+ }
+ const ammo=p.ammo??={};
+ if(p.secondary!=null)ammo[p.secondary]=p.missiles;
+ p.secondary=index;p.missiles=ammo[index]||0;
+ delete flight.rackShot;flight.rackNext=0;
+}
+function damagePilotLauncher(mount,damage,point){
+ const index=p.secondary,copy=p.launcherOwned.indexOf(index);
+ if(!(damage>0)||index!==mount.index||copy<0)return damage;
+ const spec=U.secondaries[index],capacity=pilotHullUnits(spec.hitPoints);
+ const wear=launcherWear(copy),remaining=capacity*(1-wear);
+ if(damage<remaining){
+  (p.launcherWear??=[])[copy]=wear+damage/capacity;
+ }else{
+  removeLauncherCopy(copy);
+  (p.ammo??={})[index]=p.missiles;
+  p.secondary=null;p.missiles=0;
+  delete flight.rackShot;flight.rackNext=0;
+  notify('Launcher destroyed · '+spec.name);
+ }
+ burst(point,'#ffb879',damage>=remaining?12:4,19);
+ return Math.max(0,damage-remaining);
+}
 function secondaryLockRange(spec){
  if(spec.seekerRange)return spec.seekerRange;
  if(spec.expansion)return launcherLockRange;
@@ -37,7 +78,7 @@ function burnMissileMotor(b,dt){
 function disruptPlayerCruise(){flight.cruise=false;flight.charge=0;p.cruiseDisabled=5;notify('Cruise disrupted · drive restart in 5 seconds',3000);sound('alert')}
 
 function canLockMissile(e){return isHostile(e)||customsDriveTarget(e)&&U.secondaries[p.secondary]?.kind==='disruptor'}
-function missileReadiness(target){if(!canLockMissile(target)||!sensorVisible(target))return 'NO HOSTILE TARGET';const offset=V.sub(target.pos,flight.pos),range=V.len(offset);if(range>secondaryLockRange(U.secondaries[p.secondary]))return 'OUT OF RANGE';if(V.dot(V.unit(offset),flight.direction[2])<Math.max(.5,secondarySeekerCos(U.secondaries[p.secondary])))return 'AIM FORWARD';
+function missileReadiness(target){if(!U.secondaries[p.secondary])return 'NO LAUNCHER FITTED';if(!canLockMissile(target)||!sensorVisible(target))return 'NO HOSTILE TARGET';const offset=V.sub(target.pos,flight.pos),range=V.len(offset);if(range>secondaryLockRange(U.secondaries[p.secondary]))return 'OUT OF RANGE';if(V.dot(V.unit(offset),flight.direction[2])<Math.max(.5,secondarySeekerCos(U.secondaries[p.secondary])))return 'AIM FORWARD';
  const origin=forwardPoint(9),ray=V.unit(V.sub(target.pos,origin)),distance=dist(origin,target.pos);for(const e of world){if(e===target||e.dead||!e.veilPart&&!e.veilFighter&&!['station','planet','rock','kesselFrame','kesselWreck'].includes(e.kind))continue;const hit=e.veilPart||e.veilFighter?weaponRayContact(origin,ray,e,distance)?.distance??null:entityRayHit(origin,ray,e);if(hit!==null&&hit<distance)return 'TARGET OBSCURED'}return 'MISSILE READY'}
 function missileTarget(){const selected=target();if(canLockMissile(selected))return selected;return nearest(world.filter(e=>missileReadiness(e)==='MISSILE READY'))}
 function guideMissile(b,dt){if(!b.track)return;let prey=b.decoy?getE(b.decoy):b.who==='player'?getE(b.lock):b.victim?getE(b.victim):{pos:flight.pos};if(!prey||prey.dead){b.track=0;return}

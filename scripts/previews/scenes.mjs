@@ -52,10 +52,15 @@ export const scenes={
  'academy-rearguard':{kind:'academyFlight'},
  'beckford-inspection':{kind:'beckfordSiege',shot:'opening'},
  'beckford-examination':{kind:'beckfordLab'},
+ 'beckford-optical-bench':{kind:'beckfordLab',inspect:true},
  'wayfarer-warrant':{kind:'iceChallenge'},
  'wayfarer-ice':{kind:'lanternWing'},
  'lantern-gallery-fire':{kind:'lanternRaid'},
- 'lantern-repair':room(3,'refuge','lantern','bolt'),
+ 'lantern-seat-repair':{kind:'workshopFilm',visit:'lantern',motion:{frames:576,hz:18},viewport:{width:1080,height:676}},
+ 'beckford-stone-examination':{kind:'workshopFilm',visit:'beckford',motion:{frames:486,hz:18},viewport:{width:1080,height:676}},
+ 'lantern-repair':{kind:'lanternWorkshop'},
+ 'lantern-traffic-desk':{kind:'lanternWorkshop',desk:true},
+ 'lantern-press-gauge':{kind:'lanternWorkshop',gauge:true},
  'golden-anchor-decloak-portrait':{kind:'digWing',viewport:portrait},
  'golden-anchor-decloak':{kind:'digWing'},
  'glass-anchor-hold':{kind:'glassHold'},
@@ -63,7 +68,9 @@ export const scenes={
  'scholars-border-patrol':{kind:'scholarsPatrol'},
  'greyhaven-approach':{kind:'greyhavenArrival'},
  'university-offer':room(4,'quill','pub','offer'),
- 'tobin-reunion':room(3,'refuge','tobin','case'),
+ 'tobin-reunion':{kind:'tobinWorkshop'},
+ 'tobin-tool-tin':{kind:'workshopFilm',visit:'tobin',motion:{frames:540,hz:18},viewport:{width:1080,height:676}},
+ 'tobin-apprentice-wages':{kind:'tobinWorkshop',inspect:true},
  'lantern-ice-berth':{kind:'lanternMine'},
  'lantern-signal-portrait':{kind:'lanternMine',signal:true,viewport:portrait},
  'beckford-broadside':{kind:'beckfordSiege',shot:'final'},
@@ -175,6 +182,7 @@ export const scenes={
  'voll-torpedo-run':{kind:'vollTorpedoes'},
  'tobin-back-door':{kind:'tobinHome',cue:'shopClear'},
  'tobin-panel-receipt':{kind:'tobinHome',cue:'shopRack'},
+ 'tobin-senet-signature':{kind:'tobinHome',cue:'notes',elapsed:6},
  'tobin-back-door-phone':{kind:'tobinHome',cue:'shopClear',viewport:portrait},
  'margravine-breakup':{kind:'margravineBreakup'},
  'amber-crossing-hail':{kind:'vollHail'},
@@ -186,5 +194,16 @@ export const scenes={
 };
 
 // Mesh probes are captured only when named with --only. They are not part of the gallery.
-export const recipes={...scenes,...meshProbes};
+const castProbes={};
+for(const role of ['senet','rook','kade','tobin','doctor','mair','lookout','van-esch','bartender']){
+ for(const view of ['front','profile','full','speech']){
+  castProbes['cast-'+role+'-'+view]={kind:'castProbe',role,view,viewport:{width:480,height:590}};
+ }
+}
+// A clean frame of the normal doorway conversation at the illustration's
+// native aspect ratio. The public screenshot keeps its gameplay controls.
+const senetDoorStudy={...scenes['tobin-back-door'],cleanFrame:true,viewport:{width:1672,height:941}};
+const senetDetailStudy={...senetDoorStudy,viewport:{width:3344,height:1882}};
+const senetTurnStudy={...senetDoorStudy,elapsed:0,viewport:{width:1672,height:942},motion:{frames:156,hz:24}};
+export const recipes={...scenes,...meshProbes,...castProbes,'study-senet-door':senetDoorStudy,'study-senet-detail':senetDetailStudy,'study-senet-turn':senetTurnStudy};
 export function previewFilename(name){return name+(recipes[name].motion?'.mp4':'.webp')}

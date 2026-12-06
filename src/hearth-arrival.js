@@ -58,8 +58,12 @@ function arrivalSpeech(t,role){
  if(!speaker)return 0;
  const frame=hearthArrivalFrames.findLast(f=>f.at<=t);
  if(frame?.speaker!==speaker||t-frame.at>=frame.seconds)return 0;
- const sample=(t-frame.at)*20,i=Math.floor(sample);
- const read=j=>((frame.envelope.charCodeAt(j)||35)-35)/63;
+ return recordedJaw(frame,t-frame.at);
+}
+function recordedJaw(take,elapsed){
+ if(!take||elapsed<0||elapsed>=take.seconds)return 0;
+ const sample=elapsed*20,i=Math.floor(sample);
+ const read=j=>((take.envelope.charCodeAt(j)||35)-35)/63;
  return read(i)+(read(i+1)-read(i))*(sample-i);
 }
 const admissionPad=[-2.56,1.086,4.87];
@@ -80,65 +84,116 @@ function arrivalThumb(elbow,forearm,sign){
    renderer.mesh('Rook thumb '+i,Landmarks.admissionThumb,points[i],[radius,len,radius],axes,24,'#ffffff','art/arrival-faces.webp');
  }
 }
+// Head width in the shared mesh was fitted at 0.124 m per donor unit.
+// The body is about 1.75 m tall (0.105 m per unit). Fit around the neck
+// hinge and place the shoulder joint under the individual coat's armhole.
+const arrivalBuilds={
+ rook:{stature:1,chest:1,depth:1,head:.915},kade:{stature:.984,chest:.946,depth:.97,head:.895},
+ senet:{stature:.976,chest:.908,depth:.94,head:.896},tobin:{stature:1,chest:.978,depth:.98,head:.906},
+ doctor:{stature:.988,chest:.927,depth:.97,head:.90},mair:{stature:1,chest:.967,depth:.98,head:.904},
+ lookout:{stature:1.018,chest:.933,depth:.965,head:.896},'van-esch':{stature:1,chest:.952,depth:.97,head:.91},
+ bartender:{stature:1.014,chest:1.02,depth:1.035,head:.92}
+};
 function arrivalActor(actor,t){
- const {role,pos,yaw,along=0,distance=1,phase=0,scale=1,look}=actor;
+ const {role,pos,yaw,along=0,distance=1,phase=0,look}=actor,fit=arrivalBuilds[role];
+ const scale=(actor.scale??1)*(fit?.stature??1),chest=fit?.chest??1;
  const r=renderer,root=V.basis(yaw),world=local=>mountToWorld(local,pos,root,scale);
  const worldAxes=local=>local.map(a=>worldWeaponAxis(a,root));
+ const seated=Number(actor.seated)||0;
  const feet=[custodyFoot(along,phase+.65,distance),custodyFoot(along,phase,distance)];
+ for(let i=0;i<2;i++){feet[i].lift*=1-seated;feet[i].reach+=(.32+.07*i-feet[i].reach)*seated}
  const gait=clamp(Math.min(along,distance-along)/.42,0,1);
  const weight=gait*Math.sin((along+phase)*Math.PI*2/1.3);
- const hip=Math.min(.924+.009*weight,...feet.map(f=>f.lift+.13+Math.sqrt(Math.max(0,.80**2-f.reach**2))));
- const lateral=weight*.025,lean=role==='porter'?-.095:-.022,breath=.0023*Math.sin(t*1.56+phase*4);
- const body=V.basis(weight*.035,lean,weight*.012),waist=[lateral,hip+.034+breath,0];
+ const highHip=Math.min(.924+.009*weight,...feet.map(f=>f.lift+.13+Math.sqrt(Math.max(0,.80**2-f.reach**2))));
+ const hip=highHip+((actor.seatHeight??.60)-highHip)*seated;
+ const lateral=weight*.025,lean=(role==='porter'?-.095:-.022)+(actor.seatLean||0),breath=.0023*Math.sin(t*1.56+phase*4);
+ const body=V.basis(weight*.035+(actor.chestTurn||0),lean,weight*.012),waist=[lateral,hip+.034+breath,0];
  const origin=V.sub(waist,V.mul(body[1],.88)),neck=mountToWorld([0,1.392,0],origin,body,1);
  const family=role==='father'||role==='daughter';
- const skin='art/deck-heads.webp',civil=role==='rook'||role==='doctor',tailored=civil||role==='kez'||family;
- const clothes=role==='kez'||family?'art/arrival-travelwear.webp':civil?'art/arrival-workwear.webp':'art/deck-uniforms.webp';
- const portrait=family?'art/arrival-family.webp':civil?'art/arrival-faces.webp':role==='kez'?'art/arrival-survivors.webp':skin;
+ const pub=role==='kade'||role==='bartender';
+ const lookout=role==='lookout',shipwright=role==='tobin',fieldworker=role==='senet';
+ const skin='art/deck-heads.webp',scientist=role==='van-esch',fitter=role==='mair',civil=role==='rook'||role==='doctor'||scientist||fitter||lookout||shipwright||fieldworker,tailored=civil||role==='kez'||family||pub;
+ const clothes=fieldworker?'art/senet-garment-materials.webp':shipwright?'art/greyhaven-shipwright.webp':lookout?'art/lantern-lookout.webp':fitter?'art/lantern-fitter.webp':scientist?'art/beckford-researcher.webp':pub?'art/hearth-bar-workwear.webp':role==='kez'||family?'art/arrival-travelwear.webp':civil?'art/arrival-workwear.webp':'art/deck-uniforms.webp';
+ const portrait=fieldworker?'art/senet-fieldwork.webp':scientist||fitter||lookout||shipwright?clothes:pub?'art/hearth-bar-cast.webp':family?'art/arrival-family.webp':civil?'art/arrival-faces.webp':role==='kez'?'art/arrival-survivors.webp':skin;
+ const headTexture=pub||civil?'art/'+role+'-skin.webp':family?'art/family-head-wrap.webp':role==='kez'?'art/survivor-head-wrap.webp':portrait;
  const clinical=role==='doctor'||role==='porter'||role==='orderly',medicalMesh=role==='rook'||!civil&&clinical;
  const color=role==='kez'?'#a8a77d':role==='porter'?'#b1c4bc':role==='orderly'?'#c8bcaa':'#ffffff';
- r.mesh('arrival uniform '+role,()=>tailored?Landmarks.hearthCoat(role):Landmarks.deckUniform(medicalMesh?'medic':'guard'),world(origin),scale,worldAxes(body),24,color,clothes);
+ r.mesh('arrival uniform '+role,()=>tailored?Landmarks.hearthCoat(role):Landmarks.deckUniform(medicalMesh?'medic':'guard'),world(origin),fit?[scale*chest,scale,scale*fit.depth]:scale,worldAxes(body),24,color,clothes);
  const eye=world(V.add(neck,[0,.143,.07])),delta=V.sub(look,eye);
- const neckYaw=clamp(Math.atan2(V.dot(delta,root[0]),V.dot(delta,root[2])),-1.08,1.08);
+ const torsoYaw=weight*.035+(actor.chestTurn||0),neckLimit=actor.neckLimit??1.08;
+ const neckYaw=torsoYaw+clamp(normAngle(Math.atan2(V.dot(delta,root[0]),V.dot(delta,root[2]))-torsoYaw),-neckLimit,neckLimit);
  const pitch=clamp(Math.atan2(delta[1],Math.hypot(delta[0],delta[2])),-.57,.36);
- const head=V.basis(neckYaw,pitch,.01*weight);
- const neckSkin=deckNeckCounterRotation(head.map(axis=>body.map(parent=>V.dot(axis,parent))));
- r.mesh('arrival head '+role,()=>Landmarks.deckHead(role),world(neck),scale*(role==='daughter'?1.16:1),worldAxes(head),{mode:24,neck:neckSkin,jaw:arrivalSpeech(t,role)},'#ffffff',portrait);
+ const head=V.basis(neckYaw,pitch,.01*weight+(actor.headTilt||0));
+ const eyes=actor.eyeLead?[clamp(normAngle(Math.atan2(V.dot(delta,root[0]),V.dot(delta,root[2]))-neckYaw),-.42,.42),
+   clamp(Math.atan2(delta[1],Math.hypot(delta[0],delta[2]))-pitch,-.20,.20)]:null;
+ const neckSkin=deckCounterRotation(head.map(axis=>body.map(parent=>V.dot(axis,parent))));
+ const headOrigin=fit?V.add(neck,V.mul(body[1],fieldworker?.003:.018)):neck;
+ r.mesh('arrival head '+role,()=>Landmarks.deckHead(role),world(headOrigin),scale*(fit?.head??(role==='daughter'?1.16:1)),worldAxes(head),{mode:24,neck:neckSkin,eyes,jaw:actor.jaw??arrivalSpeech(t,role)},'#ffffff',headTexture);
+ const trouserTile=['senet','mair','van-esch','doctor','lookout'].includes(role)?0:1;
+ const workHips=fit?.chest??1;
+ if(fit)r.mesh('arrival trouser seat '+role,()=>Landmarks.crewTrousers('pelvis',1,trouserTile),
+    world([lateral,hip,0]),[scale*workHips,scale,scale],root,24,'#ffffff','art/deck-workwear.webp');
  const limb=(part,at,basis,side)=>{
+   if(fit&&['thigh','shin','boot'].includes(part)){
+     r.mesh('arrival '+part+' '+role+side,()=>Landmarks.crewTrousers(part,side,trouserTile),
+       world(at),scale,worldAxes(basis),24,'#ffffff','art/deck-workwear.webp');return;
+   }
    const jacket=part==='sleeve';
+   const material=jacket?sleeveMaterial(basis,body):24;
    if(tailored&&(jacket||part==='forearm')){
      const key='arrival '+part+' '+role+side;
      const sleeve=Landmarks.hearthSleeve(part,role,side);
-     r.mesh(key,sleeve,world(at),scale,worldAxes(basis),24,'#ffffff',clothes);
-     if(!jacket)r.mesh(key+' hand',sleeve.hand,world(at),scale,worldAxes(basis),24,'#ffffff',portrait);
+     r.mesh(key,sleeve,world(at),scale,worldAxes(basis),material,'#ffffff',clothes);
+     if(!jacket&&!actor.restHands)r.mesh(key+' hand',sleeve.hand,world(at),scale,worldAxes(basis),24,'#ffffff',portrait);
      return;
    }
    r.mesh('arrival '+part+' '+role+side,()=>Landmarks.deckLimb(part,jacket?medicalMesh:false,side),
-     world(at),scale,worldAxes(basis),24,color,jacket?clothes:'art/deck-workwear.webp');
+     world(at),scale,worldAxes(basis),material,color,jacket?clothes:'art/deck-workwear.webp');
  };
  for(const side of [-1,1]){
-   const f=feet[side<0?0:1],thigh=[side*.108+lateral,hip,0],ankle=[side*.108,.13+f.lift,f.reach];
+   const f=feet[side<0?0:1],thigh=[side*.108*workHips+lateral,hip,0],ankle=[side*.108*workHips,.13+f.lift,f.reach];
    const [a,b]=deckJointAngles(hip-ankle[1],f.reach,.405,1);
    const tilt=V.basis(0,0,-Math.atan2(lateral,hip-ankle[1]));
    const leg=angle=>V.basis(0,angle).map(axis=>worldWeaponAxis(axis,tilt));
    const upper=leg(a),knee=mountToWorld([0,-.405,0],thigh,upper,1);
    limb('thigh',thigh,upper,side);limb('shin',knee,leg(b),side);limb('boot',ankle,V.basis(),side);
-   const shoulder=mountToWorld([side*.211,1.319,0],origin,body,1);
+   const shoulder=mountToWorld([side*(tailored?.185*chest:.211),1.319,0],origin,body,1);
    let hand=[side*.248,shoulder[1]-.54,.075-.45*f.reach];
+   // The wrist and the palm have distinct orientations when a hand rests
+   // on the table. Solve to the heel and let the fingers lie along the wood.
+   const tool=actor.toolHands?.(side),writing=actor.writingHand===side;
+   let palmBasis=writing?V.basis():tool?tool.map(axis=>root.map(parent=>V.dot(axis,parent))):V.basis(-side*(role==='bartender'?.12:.18));
    if(actor.grips){
      const local=V.sub(actor.grips(side),pos);
-     hand=root.map(axis=>V.dot(axis,local)/scale);
+     let target=root.map(axis=>V.dot(axis,local)/scale);
+     if(tool&&!actor.fixedToolRoll){
+       // A socket handle constrains the grip along its shaft but the operator
+       // rolls her hand around it. Aim the knuckles away from the bent elbow.
+       const shaft=palmBasis[0],elbowHint=V.add(shoulder,[side*.045,-.26,-.035]);
+       const reach=V.sub(target,elbowHint),across=V.sub(reach,V.mul(shaft,V.dot(reach,shaft)));
+       if(V.len(across)>.01){
+         const forward=V.unit(across);
+         palmBasis=[shaft,V.cross(forward,shaft),forward];
+       }
+     }
+     if(actor.restHands)target=V.sub(target,writing?[-side*.031,-.037,.117]:tool?mountToWorld([0,-.035,.09],[0,0,0],palmBasis,1):V.mul(palmBasis[2],.085));
+     hand=V.mix(hand,target,actor.gripWeight??1);
    }else if(actor.hand&&side===actor.hand.side){
      const local=V.sub(actor.hand.at,pos);
      hand=V.mix(hand,root.map(axis=>V.dot(axis,local)/scale),actor.hand.weight);
    }
-   const axis=V.unit(V.sub(hand,shoulder)),span=Math.min(.59,dist(shoulder,hand));
-   const pole=[side*.35,-.77,-.50],outside=V.unit(V.sub(pole,V.mul(axis,V.dot(pole,axis))));
-   const elbow=V.add(V.add(shoulder,V.mul(axis,span*.5)),V.mul(outside,Math.sqrt(Math.max(0,.295**2-(span*.5)**2))));
+   const lower=actor.restHands?.241:.295;
+   const axis=V.unit(V.sub(hand,shoulder)),span=clamp(dist(shoulder,hand),.295-lower+.00001,.295+lower);
+   const hint=actor.elbowAt?.(side),pole=hint?V.sub(root.map(parent=>V.dot(parent,V.sub(hint,pos))/scale),shoulder):[side*.35,-.77,-.50];
+   const outside=V.unit(V.sub(pole,V.mul(axis,V.dot(pole,axis))));
+   const projection=(span*span+.295**2-lower**2)/(2*span);
+   const elbow=V.add(V.add(shoulder,V.mul(axis,projection)),V.mul(outside,Math.sqrt(Math.max(0,.295**2-projection**2))));
    const wrist=V.add(shoulder,V.mul(axis,span));
    const [sleeve,forearm]=arrivalLimbAxes(body,shoulder,elbow,wrist);
    limb('sleeve',shoulder,sleeve,side);limb('forearm',elbow,forearm,side);
-   if(role==='rook'&&side<0)arrivalThumb(world(elbow),worldAxes(forearm),actor.hand.weight);
+   if(actor.restHands)r.mesh((writing?'ledger writing hand ':tool?'tool grip ':'resting hand ')+side,()=>writing?Landmarks.ledgerWritingHand(side):tool?Landmarks.lanternToolHand(side):Landmarks.restingCrewHand(side),world(wrist),scale,
+     worldAxes(palmBasis),24,'#ffffff',portrait);
+   else if(role==='rook'&&side<0)arrivalThumb(world(elbow),worldAxes(forearm),actor.hand?.weight||0);
  }
 }
 let arrivalFloorLight;
@@ -186,19 +241,27 @@ function hearthApronLight(t,cart,actors){
  }
  map.revision++;return map;
 }
-function renderHearthArrival(t){
- const r=renderer,cart=hearthStretcherPose(t),z=cart.z,camera=hearthArrivalCamera(t,z),up=V.basis();
- const actors=hearthArrivalCast(t,cart);
+function renderHearthArrival(t,bar=null){
+ const r=renderer,cart=hearthStretcherPose(t),z=cart.z,camera=bar?.camera||hearthArrivalCamera(t,z),up=V.basis();
+ const actors=hearthArrivalCast(t,cart).filter(actor=>!bar||!bar.occupants.has(actor.role));
  camera.surfacePan=clamp(.47+Math.atan2(camera.basis[2][0],camera.basis[2][2])*.14,0,1);camera.surfaceZoom=.78;
- camera.workLamps=[[-1.85,3.30,3.6,.68],[1.50,3.8,6.6,.52]];
+ camera.workLamps=bar?.lamps||[[-1.85,3.30,3.6,.68],[1.50,3.8,6.6,.52]];
  r.fog=null;r.spaceDust=null;r.begin(camera,'art/horizon-capital.webp','#a5aeae',prefs.quality,null,{pos:[6000,10500,-4800],directional:true});
  r.mesh('Hearth eastern apron',Landmarks.hearthArrivalHall,[0,0,0],1,up,5,'#ffffff',null,hearthApronLight(t,cart,actors));
+ r.mesh('Hearth arrivals bar',Landmarks.hearthBarRoom,hearthBarOrigin,1,up,26,'#ffffff',null,bar&&!bar.motorPool&&hearthBarFurnitureLight(bar));
+ r.mesh('Hearth motor pool',Landmarks.hearthMotorPool,motorPoolOrigin,1,up,17);
+ r.mesh('Hearth motor pool deck',()=>Landmarks.hearthMotorPool().floor,motorPoolOrigin,1,up,5,'#ffffff',null,motorPoolFloorLight(bar?.motorPool?bar:null));
+ r.mesh('Hearth loaner bench',()=>Landmarks.hearthMotorPool().bench,motorPoolOrigin,1,up,17);
  const reader=t<84.7?'waiting':t<86.4?'reading':'signed';
  r.mesh('Hearth reader '+reader,()=>Landmarks.admissionReader(reader),[0,0,0],1,up,24);
  if(reader==='reading')r.glow([-2.56,1.088,4.87+.059*Math.sin((t-84.7)*8)],'#efc581',.021);
- const boat=Landmarks.havenBoat(),bottom=contactTree(boat).lo[1];
- r.mesh('haven relief boat',boat,[26,-bottom-.016,-5],1,V.basis(-.28),17);
- const shuttle=havenTrack([64,16,68],[120,23,-80],2.7,t);
+ const boat=Landmarks.havenBoat(),boatPos=[26,-contactTree(boat).lo[1]-.016,-5],boatAxes=V.basis(-.28);
+ r.mesh('haven relief boat',boat,boatPos,1,boatAxes,17);
+ const stepHeight=boatPos[1]-1.63;
+ const stair=mountToWorld([-6.58,0,5.62],boatPos,boatAxes,1);
+ stair[1]=0;
+ r.mesh('Hearth rescue boarding stair',()=>Landmarks.boardingStair(stepHeight,1),stair,1,boatAxes,17);
+ const shuttle=bar?hearthApronTraffic(bar.age):havenTrack([64,16,68],[120,23,-80],2.7,t);
  drawShip(5,shuttle.pos,1.65,shuttle.basis,'#948f79',.28,r);
  for(const [i,[x,d]] of [[6.1,-9],[6.7,-6.3],[-6.4,17]].entries()){
    const type=i?'samples':'bottles';
@@ -211,8 +274,21 @@ function renderHearthArrival(t){
  for(const x of [-.338,.338])for(const dz of [-.83,.83])
    r.mesh('custody-wheel',Landmarks.custodyWheel,[x,.138,z+dz],.60,V.basis(0,-cart.travel/.138));
  // The supine patient faces the canopy, with the raised pillow under his occiput.
- r.mesh('arrival head patient',()=>Landmarks.deckHead('patient'),[0,1.008,z-.666],1,V.basis(0,Math.PI/2),24,'#ffffff','art/arrival-survivors.webp');
+ r.mesh('arrival head patient',()=>Landmarks.deckHead('patient'),[0,1.008,z-.666],1,V.basis(0,Math.PI/2),24,'#ffffff','art/survivor-head-wrap.webp');
  for(const actor of actors)arrivalActor(actor,t);
+ if(bar?.motorPool)drawMotorPool(bar);
+ else{
+   // The parked ship can be seen from the apron through both workshop doors.
+   const towardBay=V.sub([85.36,2,-.78],camera.eye);
+   if(camera.eye[0]<79.45&&V.dot(camera.basis[2],towardBay)>0){
+     const entry=V.add(camera.eye,V.mul(towardBay,(79.45-camera.eye[0])/towardBay[0]));
+     if(Math.abs(entry[2])<9.2&&entry[1]<8)drawParkedLoaner(parkedLoaner());
+   }
+   if(bar){
+     r.mesh('Hearth counter cloth',Landmarks.hearthBarTowel,[bar.rag[0],1.081,bar.rag[2]],1,up,11,'#ffffff','art/deck-twill.webp');
+     for(const actor of bar.cast)arrivalActor(actor,bar.age);
+   }
+ }
  r.finish(true);
 }
 function hearthArrivalCast(t,cart){
@@ -254,7 +330,7 @@ function beginHearthArrival(){
  if(t===hearthArrivalEnd){finish();return}
  const index=hearthArrivalFrames.findLastIndex(f=>f.at<=t);
  p.port='Manhattan';p.hearthArrival={at:t};
- for(const art of ['arrival-faces','arrival-survivors','arrival-family','arrival-workwear','arrival-travelwear','hearth-apron-materials','horizon-capital','deck-heads','deck-uniforms','deck-workwear','deck-bay-materials'])Art.cache('art/'+art+'.webp');
+ for(const art of ['rook-skin','doctor-skin','family-head-wrap','survivor-head-wrap','arrival-faces','arrival-survivors','arrival-family','arrival-workwear','arrival-travelwear','hearth-apron-materials','horizon-capital','deck-heads','deck-uniforms','deck-workwear','deck-bay-materials'])Art.cache('art/'+art+'.webp');
  playScene(hearthArrivalFrames,{title:'The east apron',location:'Hearth',hearthArrival:true},finish,{index,age:t-hearthArrivalFrames[index].at});
  save();
 }

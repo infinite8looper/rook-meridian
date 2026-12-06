@@ -39,12 +39,37 @@ function showBeckford(){
  }
  clearTimeout(notify.timer);$('#toast').classList.remove('show');
  mode='station';page='station';lastPortTab='beckford';const lines=beckfordLines(),i=p.mission.labLine||0,[speaker,line]=lines[i];
- setBackdrop('dock');backdrop.style.backgroundImage='linear-gradient(0deg,#051018 0%,transparent 42%),url("'+Art.url('art/beckford-lab.webp')+'")';ui.className='hearth-meeting';
- ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Beckford Research Station</span><h1>Collection laboratory</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header><section class="hearth-dialogue"><span class="eyebrow">'+esc(speaker)+'</span><p>'+esc(line)+'</p><div class="actions">'+button(i===lines.length-1?'Take the lower collar':'Continue','beckford:next','act primary')+'</div></section>';
+ beginBeckfordView(i,speaker,line);beckfordControls(i,lines,speaker,line);
  ensurePadFocus();AudioDeck.speak(line,speaker);save();
 }
+function beckfordControls(i,lines,speaker,line){
+ const bench=p.mission.labBench,exam=i>=beckfordTalk.door.length&&i<lines.length-beckfordTalk.alarm.length;
+ const close=exam&&bench?.inspecting;
+ ui.className='hearth-meeting motor-pool-visit'+(close?' hearth-inspecting':'');
+ const actions=close?button('Turn left','beckford:left','smallBtn')+button('Turn right','beckford:right','smallBtn')+
+   button(bench.light===false?'Light the lamp':'Dim the lamp','beckford:lamp','smallBtn')+button('Return to Van Esch','beckford:bench','act primary'):
+   button(i===lines.length-1?'Take the lower collar':'Continue','beckford:next','act primary')+
+   (exam?button('Examine the stone','beckford:bench','smallBtn'):'');
+ ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Beckford Research Station</span><h1>Collection laboratory</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header><section class="hearth-dialogue">'+
+   (close?'<strong class="hearth-inspection-readout">Kez Marr’s stone · Optical bench</strong>':'<span class="eyebrow">'+esc(speaker)+'</span><p>'+esc(line)+'</p>')+
+   '<div class="actions beckford-controls">'+actions+'</div></section>';
+}
 function beckfordAction(key){
- if(!atBeckford()||mode!=='station'||lastPortTab!=='beckford'||key!=='next')return;
+ if(!atBeckford()||mode!=='station'||lastPortTab!=='beckford')return;
+ const i=p.mission.labLine||0,lines=beckfordLines();
+ if(key!=='next'){
+   if(i<beckfordTalk.door.length||i>=lines.length-beckfordTalk.alarm.length)return;
+   const bench=p.mission.labBench??={};
+   if(key==='bench')bench.inspecting=!bench.inspecting;
+   else if(!bench.inspecting)return;
+   else if(key==='lamp'){bench.light=bench.light===false;AudioDeck.cue('lamp-switch',-.18)}
+   else if(key==='left'||key==='right'){
+     bench.target=(bench.target||0)+(key==='left'?-12:12);
+   }else return;
+   if(key==='bench'||key==='lamp'){beckfordControls(i,lines,...lines[i]);ensurePadFocus()}
+   renderBeckfordLab(0);save();return;
+ }
+ if(p.mission.labBench?.inspecting)return;
  if((p.mission.labLine||0)<beckfordLines().length-1){p.mission.labLine=(p.mission.labLine||0)+1;showBeckford();return}
  if(p.cressetSurvey)p.mission.collectorSurvey=true;
  p.beckfordReferral=true;log('Beckford · Van Esch referred us to Rowan Quill. He opened the old survey route into Wayfarer.');AudioDeck.stopVoice();progressStage();save();launch();

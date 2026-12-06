@@ -79,15 +79,17 @@ function furnaceAreaRoute(key){
  const anchor=[+x,+y,+z];
  if(!area||!wing||!anchor.every(Number.isFinite))return null;
  const rand=seeded(key),points=[],height=Array.isArray(area.size)?Math.min(area.size[1],320):320;
- const clear=point=>dist(point,furnaceSun.lethalCenter)>furnaceSun.lethalRadius+260;
+ const clearLeg=(a,b)=>segmentGap(a,b,furnaceSun.lethalCenter)>furnaceSun.lethalRadius+260&&
+  !furnacePorts.some(([name])=>{const port=laneRoutePort(name);return port&&segmentGap(a,b,port.pos)<(port.r||60)+420});
  for(let i=0;i<4;i++){
   let chosen=null;
   for(let attempt=0;attempt<60&&!chosen;attempt++){
    const reach=(attempt<40?1500+rand()*2300:500+rand()*900),turn=(i+rand()*.8)*Math.PI/2+attempt*.37;
    const point=V.add(anchor,[Math.sin(turn)*reach,(rand()-.5)*height,Math.cos(turn)*reach]),from=points.at(-1)||anchor;
-   if(attempt<50&&!insideFurnaceArea(area,point)||!clear(point))continue;
-   if(segmentGap(from,point,furnaceSun.lethalCenter)<=furnaceSun.lethalRadius+260)continue;
-   if(furnacePorts.some(([name])=>{const port=laneRoutePort(name);return port&&segmentGap(from,point,port.pos)<(port.r||60)+420}))continue;
+   if(attempt<50&&!insideFurnaceArea(area,point))continue;
+   // The anchor is the fallback waypoint. Keep that leg and the eventual
+   // closing leg flyable even if a later search exhausts its candidates.
+   if(!clearLeg(anchor,point)||(i>0&&!clearLeg(from,point))||(i===3&&!clearLeg(point,points[0])))continue;
    chosen=point;
   }
   points.push(chosen||anchor.slice());

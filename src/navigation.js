@@ -52,7 +52,7 @@ function gateRunIn(gate,axis,from){
  const clearance=offset>gate.scale*1.45?gate.scale*.72+8:0;
  return clamp(depth*.68,clearance,gate.scale*2.9+18);
 }
-function transitStart(e){if(transit||warp)return;const restriction=concordGateRestriction(e);if(restriction){flight.auto=null;notify(restriction);return}if(holdWagerCall(e)||borderLaneHold(e)||holdReturnPort(e)||holdRecoveryDeparture(e)||holdBell(e)||holdExpedition(e)||holdOutlawRoute(e)||holdAtAshbyGate(e)||holdBlockadeLane(e))return;rememberLocation(e);if(laneOffline(e)){flight.auto=null;notify(e.convoyJammed?'Lane jammed · raider signal active':'Lane offline · awaiting automatic repair');return}if(e.kind==='lane')foundryEarlyLane(e);flight.cruise=false;flight.charge=0;flight.auto=null;flight.engineKill=false;flight.controlBank=0;const lane=e.kind==='lane',hole=e.kind==='hole';const mate=coupledExit(e,V.sub(e.pos,flight.pos)),approach=V.unit(V.sub(lane&&mate?mate.pos:e.pos,lane&&mate?e.pos:flight.pos));
+function transitStart(e){if(transit||warp)return;const restriction=concordGateRestriction(e);if(restriction){flight.auto=null;notify(restriction);return}if(holdWagerCall(e)||borderLaneHold(e)||holdReturnPort(e)||holdRecoveryDeparture(e)||holdBell(e)||holdExpedition(e)||holdOutlawRoute(e)||holdAtAshbyGate(e)||holdBlockadeLane(e))return;rememberLocation(e);if(laneOffline(e)){flight.auto=null;notify(e.convoyJammed?'Lane jammed · raider signal active':'Lane offline · awaiting automatic repair');return}const convoyExit=e.kind==='lane'&&foundryEarlyLane(e);flight.cruise=false;flight.charge=0;flight.auto=null;flight.engineKill=false;flight.controlBank=0;const lane=e.kind==='lane',hole=e.kind==='hole';const mate=convoyExit||coupledExit(e,V.sub(e.pos,flight.pos)),approach=V.unit(V.sub(lane&&mate?mate.pos:e.pos,lane&&mate?e.pos:flight.pos));
  const motion=Math.abs(V.dot(flight.vel,V.basis(e.yaw,e.pitch,e.roll)[2]))>.01?flight.vel:flight.direction[2];
  const d=e.kind==='gate'||e.chartedFold?gateTravelAxis(e,V.sub(e.pos,flight.pos),motion):approach;
  const from=flight.pos.slice(),to=lane&&mate?mate.pos:e.pos,pre=V.sub(e.pos,V.mul(d,lane?19:hole?22:gateRunIn(e,d,from)));
@@ -236,6 +236,11 @@ function updateTargetPanel(){
 
 function aimSolution(e,speed=gun().projectileSpeed||600,origin=flight.pos,instant=!!gun().beam){
  if(e?.trackedGun!=null){
+  const launcher=npcLauncherMounts(e).find(m=>m.key===e.trackedGun);
+  if(launcher){
+   const pos=npcLauncherRack(e,launcher.key).pos;
+   return instant?pos:intercept({pos,vel:e.vel},speed,origin);
+  }
   const mounts=npcWeaponMounts(e),mount=mounts.find(m=>m.key===e.trackedGun);
   if(mount){
    const pose=npcMountPose(e,mount,mounts),pos=V.mix(pose.center,pose.muzzle,.55);
@@ -259,7 +264,7 @@ function drawLead(w,h,g=pen){
  g.setLineDash([]);g.strokeStyle='#ffe4a7';g.lineWidth=1.35;
  g.beginPath();g.arc(x,y,6,0,Math.PI*2);g.stroke();
  g.beginPath();g.moveTo(x-11,y);g.lineTo(x-7,y);g.moveTo(x+7,y);g.lineTo(x+11,y);g.stroke();
- const label=e.trackedGun!=null&&e.scanReport?.weapons?.find(m=>m.key===e.trackedGun)?.label;
+ const label=e.trackedGun!=null&&(e.scanReport?.weapons?.find(m=>m.key===e.trackedGun)||e.scanReport?.launchers?.find(m=>m.key===e.trackedGun))?.label;
  if(label){
   g.font='600 11px ui-monospace, monospace';g.textAlign='left';
   const width=g.measureText(label).width,left=x+width+20>w?x-width-16:x+14;
@@ -665,6 +670,7 @@ function updatePlayerLane(dt){
  const t=transit,f=flight;t.age=Math.min(t.duration,t.age+dt);const pose=t.gridRide?gridLanePose(t.gridRide,t.age):playerLanePose(t,t.age),blend=smoothStep(Math.min(1,t.age/.7));
  f.pos=pose.pos;f.vel=pose.vel;f.speed=V.len(f.vel);
  f.yaw=t.startYaw+normAngle(Math.atan2(t.axis[0],t.axis[2])-t.startYaw)*blend;f.pitch=t.startPitch+(Math.asin(clamp(t.axis[1],-1,1))-t.startPitch)*blend;f.roll=t.startRoll*(1-blend);f.direction=V.basis(f.yaw,f.pitch,f.roll);f.boost=true;
+ if(foundryJammedAhead(t.e,t.axis,f.pos)){releaseDisruptedLane();return true}
  if(step()?.krell&&expeditionLeg()==='iceRun'&&expeditionState().phase==='divert'&&t.e===krellLane()&&cedarLaneBreak(t)){interruptKrellLane(t.e);return true}
  if(t.age>=t.duration){transit=null;f.boost=false;f.throttle=clamp(60/ship().speed,0,1);if(exitBorderLane(t.e))return true;save();if(exitAshbyLane(t.e)||finishIsarLane(t.e)||exitCustodyLane(t.e)||exitEscapeLane(t.e)||exitExpeditionLane(t.e)||exitWagerApproach(t.e)||exitYardApproach(t.e)||exitBellLane(t.e))return true;if(f.localCourse){f.localCourse.used.push(t.e.id,t.e.mate);advanceLocalCourse()}else say('Lane release confirmed. You have the controls.','Lane control');}
  return true;

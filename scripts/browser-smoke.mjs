@@ -227,16 +227,108 @@ try{
      click('skip');
      const audio=await fetch(VoiceBank.clips[VoiceBank.key(hearthMeetings.bar[0][1],'Bartender')]);
      const pcm=await new OfflineAudioContext(1,1,24000).decodeAudioData(await audio.arrayBuffer());
-     click('hearth:skip');click('hearth:lonner');click('dock:outfit');
-     const room=new Image();room.src=Art.url('art/hearth-handover.webp');await room.decode();
+     for(const place of ['counter','aisle','booth']){
+       click('hearth:next');
+       if(hearthBarVisit.place!==place)throw Error('Could not reach '+place+' from the bar door');
+     }
+     click('hearth:window');
+     if(!p.recruitment.watchingWard)throw Error('Ward window unavailable from booth');
+     click('hearth:window');click('hearth:skip');click('hearth:lonner');click('dock:outfit');
+     const views=new Set(),roomLine=motorPoolVisit.line;
+     for(const view of ['airframe','gun','tag','bench']){
+       click('hearth:view-'+view);
+       if(p.recruitment.bayView!==view||motorPoolVisit.line!==roomLine)throw Error('Lost handover during '+view);
+       if(view!=='bench'&&!ui.querySelector('.hearth-inspection-readout').getClientRects().length)throw Error('Missing inspection readout');
+       const glError=renderer.gl?.getError();
+       if(glError)throw Error('Motor pool '+view+' WebGL error '+glError);
+       views.add(renderer.cam.eye.join(','));
+     }
      click('hearth:skip');click('hearth:next');click('hearth:accept');
      const docked=mode==='station'&&p.port==='Manhattan'&&!p.recruitment;
      click('launch');finishApproach();
-     return {docked,mission:step().kind,mode,choice:p.hearthConcern,width:room.naturalWidth,duration:pcm.duration};
+     return {docked,mission:step().kind,mode,choice:p.hearthConcern,views:views.size,duration:pcm.duration};
    }finally{readStore=read;save=write}
  })()`);
- assert.ok(handover.docked&&handover.width>1200&&handover.duration>1);
+ assert.ok(handover.docked&&handover.views===4&&handover.duration>1);
  assert.equal(handover.mode,'flight');assert.equal(handover.mission,'meet');assert.equal(handover.choice,'lonner');
+ const bench=await evaluate(`(()=>{
+   const write=save;
+   try{
+     save=()=>{};p=newPilot('classic');p.chapter=3;p.system='New York';p.port='Beckford Research Station';
+     p.mission={source:'story',index:3,step:allStory()[3].steps.findIndex(s=>s.labMeeting),n:0,departureRevision:2,system:p.system};
+     spawnLocal();showBeckford();
+     const click=id=>{
+       const b=ui.querySelector('[data-action="beckford:'+id+'"]');
+       if(!b||!b.getClientRects().length)throw Error('Unreachable laboratory control '+id);
+       b.click();
+     };
+     while(p.mission.labLine!==beckfordTalk.door.length)click('next');
+     const wide=renderer.cam.eye.slice();click('bench');click('lamp');click('left');renderBeckfordLab(1);
+     const dark=!p.mission.labBench.observed;
+     click('lamp');click('right');renderBeckfordLab(1);const near=renderer.cam.eye.slice();
+     if(renderer.gl?.getError())throw Error('Optical bench WebGL error');
+     click('bench');renderBeckfordLab(1);click('next');
+     return {dark,observed:p.mission.labBench.observed,views:dist(wide,near),returned:dist(wide,renderer.cam.eye)<.001,line:p.mission.labLine};
+   }finally{save=write}
+ })()`);
+ assert.ok(bench.dark&&bench.observed&&bench.views>.8&&bench.returned&&bench.line===8,'Laboratory controls '+JSON.stringify(bench));
+ const press=await evaluate(`(()=>{
+   const write=save;
+   try{
+     save=()=>{};p=newPilot('classic');p.chapter=3;p.system='Magellan';p.port='Mactan Base';p.wayfarerSurvey=1;
+     p.mission={source:'story',index:3,step:allStory()[3].steps.findIndex(s=>s.refugeRoom==='lantern'),n:0,departureRevision:2,system:p.system};
+     spawnLocal();showOutlawRoom();
+     const click=k=>ui.querySelector('[data-action="refuge:'+k+'"]').click();
+     click('next');click('inspect');click('stroke');renderLanternWorkshop(.2);
+     const mid=ui.querySelector('[data-action="refuge:stroke"]').disabled;
+     for(let i=0;i<3;i++){
+       if(i)click('stroke');
+       renderLanternWorkshop(4);
+     }
+     const aligned=ui.querySelector('.hearth-inspection-readout').textContent.includes('aligned');
+     if(renderer.gl?.getError())throw Error('Lantern seat press WebGL error');
+     click('inspect');click('next');click('desk');renderLanternWorkshop(2);
+     const counted=ui.querySelector('.hearth-inspection-readout').textContent.includes('5 home');
+     click('desk');renderLanternWorkshop(2);
+     return {mid,aligned,counted,returned:p.mission.refugeLine===2&&!p.mission.seatPress.inside&&!p.mission.seatPress.atDesk};
+   }finally{save=write}
+ })()`);
+ assert.deepEqual(press,{mid:true,aligned:true,counted:true,returned:true});
+ const tin=await evaluate(`(()=>{
+   const write=save;
+   try{
+     save=()=>{};p=newPilot('classic');Object.assign(p,{chapter:3,system:'Leeds',port:'Leeds',greyhavenSurvey:1});
+     p.mission={source:'story',index:3,step:allStory()[3].steps.findIndex(s=>s.refugeRoom==='tobin'),n:0,departureRevision:2,system:p.system,greyhavenArrival:{calls:[],heard:[]}};
+     const before=p.credits;spawnLocal();showOutlawRoom();
+     const click=k=>ui.querySelector('[data-action="refuge:'+k+'"]').click();
+     renderTobinWorkshop(5.2);click('next');click('next');click('next');click('quiet');click('next');click('next');click('tin');
+     click('lift');renderTobinWorkshop(.45);const held=ui.querySelector('[data-action="refuge:lift"]').disabled;
+     renderTobinWorkshop(2);click('lift');renderTobinWorkshop(2);
+     const receipt=ui.querySelector('.hearth-inspection-readout').textContent.includes('25,000');
+     click('tin');click('next');
+     if(renderer.gl?.getError())throw Error('Greyhaven tool tin WebGL error');
+     return {held,receipt,paid:p.credits-before,returned:roomDialogue('tobin')[p.mission.refugeLine]==='loan'};
+   }finally{save=write}
+ })()`);
+ assert.deepEqual(tin,{held:true,receipt:true,paid:25000,returned:true});
+ const panels=await evaluate(`(()=>{
+   const write=save;
+   try{
+     save=()=>{};p=newPilot('classic');Object.assign(p,{chapter:4,system:'Leeds',port:'Leeds',senetPanels:'aboard'});
+     p.mission={source:'story',index:4,step:ClassicStory[4].steps.findIndex(s=>s.quillRoom==='shop'),n:0,system:p.system,quillRevision:1,wickPassage:true};
+     spawnLocal();showExpeditionRoom();const click=action=>ui.querySelector('[data-action="'+action+'"]').click();
+     while(tobinHomeLines[p.mission.quillLine||0]!=='shopRack'){updateTobinHome(2.8);click('expedition:next')}
+     updateTobinHome(2);const visit=p.mission.shopVisit,held=p.senetPanels==='aboard'&&!counter.view;
+     const angle=visit.heading,zoom=visit.zoom;click('orbit:right');click('orbit:in');updateTobinHome(.02);
+     const turned=visit.heading>angle&&visit.zoom>zoom;
+     click('orbit:spin');updateTobinHome(.10);const spinning=visit.spin;
+     click('expedition:receipt');updateTobinHome(1.1);const writing=visit.signature>0&&visit.signature<1;
+     updateTobinHome(2);const signed=p.senetPanels==='delivered'&&visit.signature===1;
+     if(renderer.gl?.getError())throw Error('Greyhaven receiving WebGL error');
+     return {held,turned,spinning,writing,signed};
+   }finally{save=write}
+ })()`);
+ assert.deepEqual(panels,{held:true,turned:true,spinning:true,writing:true,signed:true});
  // A real hit test catches regressions in the warped glass and its touch capture.
  await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
  await send('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:1,mobile:true});

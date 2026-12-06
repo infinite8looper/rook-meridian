@@ -8,7 +8,7 @@ function npcCargo(e){
  return e.cargo;
 }
 function npcCargoText(e){const entries=Object.entries(npcCargo(e));return entries.length?entries.map(([name,count])=>count+' × '+name).join(', '):'Empty commodity hold'}
-function hasShipManifest(e){return !!e&&(e.freightSlot!==undefined||e.prisonBatteries||e.shelfBerth||e.boardHauler||e.boardTender||['enemy','traffic'].includes(e.kind))}
+function hasShipManifest(e){return !!e&&(e.depotTube||e.freightSlot!==undefined||e.prisonBatteries||e.shelfBerth||e.boardHauler||e.boardTender||['enemy','traffic'].includes(e.kind))}
 function canScanShip(e){return hasShipManifest(e)&&!e.dead&&!e.docked&&e.watchArrival==null&&sensorVisible(e)&&!transit&&!warp&&dist(e.pos,flight.pos)<=700+e.r}
 function scanCargoText(report){const rows=Object.entries(report.cargo);return rows.length?rows.map(([name,count])=>count+' × '+name).join(', '):'Empty commodity hold'}
 function scanShip(e){
@@ -20,11 +20,19 @@ function scanShip(e){
  const weapons=npcWeaponMounts(e,true).map(m=>{
   const g=U.guns[m.index],rate=heavy?Number((1/batteryRefireTime(e,g)).toFixed(2)):g.rate;
   const remaining=e.fittingHealth?.[m.key];
-  return {key:m.key,label:m.label,index:m.index,name:g.name,tier:g.tier,rate,range:g.range,condition:remaining==null?undefined:Math.ceil(100*remaining/fittingStrength(m.index))};
+  return {key:m.key,label:m.label,index:m.index,name:g.name,tier:g.tier,rate,range:g.range,condition:remaining==null?undefined:ceilCaseReading(100*remaining/gunConditionScale(m.index))};
  });
  const gun=weapons.find(m=>m.condition!==0);
  e.scanStarted=simTime;e.scanned=true;e.scanReport={time:simTime,weapons,capacitor:heavy?null:Math.round(e.weaponBank?.energy??100),cargo:{...npcCargo(e)},ship:heavy?e.vesselClass||e.name:hull?.name||e.name,role:e.structure?'Installation':e.capital?'Capital ship':hull?.role||'Ship',faction:e.faction||'Unidentified',weapon:gun?.name||'No operational guns',weaponClass:gun?.tier,shield:e.shield||0,shieldType:e.shieldType||'Unidentified',hull:e.health,maxHull:e.maxHealth};
+ if(hasTargetableFittings(e)){
+  e.scanReport.launchers=npcLauncherMounts(e,true).map(m=>{
+   const spec=U.secondaries[m.index],strength=npcFittingStrength(m),hp=e.fittingHealth?.[m.key]??strength;
+   observeWare('launcher',m.index,'Ship scan');
+   return {key:m.key,index:m.index,name:spec.name,label:m.label,tier:spec.tier,condition:ceilCaseReading(100*hp/strength)};
+  });
+ }
  if(e.siltRole||e.shelfRole||e.walkerPacket||e.claimEscort)inspectPatrolStores(e,e.walkerPacket||e.claimEscort?'mooring':e.shelfMineType||siltFleets[e.siltRole].mine);
+ if(e.depotTube)e.scanReport.magazines=e.torpedoStock+' × '+cartridges.get('launcher/'+depotTorpedoIndex).name;
  if(e.saffronPatrol){
   inspectPatrolStores(e,'mooring');const route=currentPatrolRoute(e.saffronPatrol);
   e.scanReport.destination=route.area?furnaceAreaLabel(route.area):route.name+' · leg '+(e.patrolLeg+1)+'/'+route.legs.length;
@@ -73,7 +81,7 @@ function scanReportBody(e){
  if(report.destination)rows.push(['Declared destination',report.destination]);
  if(report.magazines)rows.push(['Ammunition aboard',report.magazines]);
  if(report.borderPermit)rows.push(['Border permit',report.borderPermit]);
- for(const m of report.weapons||[{label:'Weapon',name:report.weapon,tier:report.weaponClass}]){
+ for(const m of [...(report.weapons||[{label:'Weapon',name:report.weapon,tier:report.weaponClass}]),...(report.launchers||[])]){
   const details=[m.name];
   if(m.tier)details.push('class '+m.tier);
   if(m.rate)details.push(Number(m.rate.toFixed(2))+'/s',Math.round(m.range)+' m');

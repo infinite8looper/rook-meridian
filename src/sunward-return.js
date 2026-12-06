@@ -139,12 +139,20 @@ function returnCall(key){const [speaker,line]=returnCalls[key];say(line,speaker,
 const shortcutSeconds={departure:7.28,launch:5.68,commander:7.6,charge:7.12,missing:7.28,ward:6.16,answer:5.6,contact:5.36,hail:6.88,repeat:5.84,clear:4.4,manifest:7.44,link:5.76,stones:6.72,captain:8.48,land:3.84,kept:5.04,filed:6.64};
 function shortcutCheckpoint(){
  const stores=Object.fromEntries(['hull','shield','missiles','mines','cm','bots','bats'].map(key=>[key,p[key]]));
+ Object.assign(stores,{secondary:p.secondary,launcherOwned:p.launcherOwned.slice(),launcherWear:(p.launcherWear||[]).slice(),ammo:{...p.ammo}});
  return {pos:flight.pos.slice(),yaw:flight.yaw,pitch:flight.pitch,roll:flight.roll,stores};
+}
+function restoreShortcutStores(stores){
+ // Checkpoints can be replayed repeatedly. Keep their copies and magazines independent of live inventory.
+ Object.assign(p,stores);
+ if(stores.launcherOwned){
+  p.launcherOwned=stores.launcherOwned.slice();p.launcherWear=stores.launcherWear.slice();p.ammo={...stores.ammo};
+ }else if(p.secondary===null)p.missiles=0;
 }
 function restoreShortcutPilot(point){
  if(!point)return;
  Object.assign(flight,{pos:point.pos.slice(),yaw:point.yaw,pitch:point.pitch,roll:point.roll,vel:[0,0,0],speed:0,throttle:0,auto:null,autoMode:null,cruise:false,charge:0,cam:null});
- flight.direction=V.basis(point.yaw,point.pitch,point.roll);Object.assign(p,point.stores);
+ flight.direction=V.basis(point.yaw,point.pitch,point.roll);restoreShortcutStores(point.stores);
 }
 function startReturnShortcut(s,receipt){
  Object.assign(s,{shortcut:true,phase:'crossing',age:0,line:0,poses:{},calls:['departure','launch'],air:null,wait:0,routeGiven:false});

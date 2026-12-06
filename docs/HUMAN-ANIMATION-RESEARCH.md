@@ -2,6 +2,18 @@
 
 Jeremy flagged the medic’s upper arm spinning and her head facing away from the task during the Slate valve check. The reference action is a person pushing a loaded trolley, releasing one hand, turning a small pressure valve, reading the dial and taking the handle again. The original medical inspection and receiving-deck sequence remain subject to Jeremy’s visual sign-off. A grip-position test alone misses both defects he identified.
 
+## Mair on the seat press
+
+Compare the wide working stance and side-on grip with `assets/art/lantern-workshop.webp`. In the film `lantern-seat-repair`, Mair takes the socket through fifteen loaded arcs. The grip follows the outer handle and the driver stays seated when the pawl returns. Kade keeps the head of the bolt braced. Watch Mair’s eyes move from the tool to Kade when she answers. Compare knuckles, shoulder rotation, sleeve deformation, feet under the body, the heads’ silhouettes and the transition into the neck in the wide view. Their working hands use the same CC0 donor as the Hearth cast. Rebuild Mair’s fitted skin with `python3.11 scripts/fit-hearth-heads.py /path/to/base.obj --role mair`. The pinned source and license are below. Jeremy’s final sign-off on this performance is open.
+
+## The traffic lookout’s writing hand
+
+The fourth actor works under the shelf lamp, checking the board between six passes along her ledger. Inspect at the desk and from Mair’s bench. Her thumb and index close on the pencil, the middle finger supports it, and the palm’s heel follows the sweep. The writing pose in `scripts/fit-crew-hands.py` preserves phalanx lengths from the pinned donor and blends their transforms into the wrist. The regression measures the written line, pencil lift and hand contact through a reload. The face, collar, turn of the head and weight of the resting arm still need Jeremy’s sign-off. Compare the head and uniform to the original atlas `assets/art/lantern-lookout.webp`.
+
+## Van Esch, Kade and Rook in the collection lab
+
+Jeremy’s sign-off is open. Compare Van Esch’s profile, shoulder, wrist and thumb with `assets/art/beckford-lab.webp` while listening to his explanation under the work lamp. Check the look at Kade, the stone and the arrest receiver. The loupe is on an articulated stand. At working distance his eye is within three millimetres of the designed sightline and his fingertip touches the upper rim of the adjusting knob. During the camera move the hand settles on the bench and clears the stage. Check that the movement reads as deliberate and that the faces, sleeves, gloves and contact shadows remain convincing at both distances. Inspect the other two characters’ palms and shoulder armor when they lean on the bench.
+
 ## The valve performance
 
 | Beat | What to watch in the delivered shot |
@@ -77,5 +89,29 @@ The first campaign landing stages eight people on one apron. Recreate the full p
 | Waiting family | At 7–33 s the girl follows the yellow lane markings, glances up at her father and crosses with him. Their shared grip accommodates their different heights. Check foot support as they stop by the benches. | Awaiting sign-off |
 | Kez Marr | Kez keeps his wrapped hand clear of the stretcher, remembers the boot catching underneath and watches Rook after the stretcher leaves. Inspect his eye line, weight and coat against his chapter-four portrait. | Awaiting sign-off |
 | Rook and Doctor Ilyan | From 44 s watch each speaker’s face, the silent listener, Rook’s downward glance and the left thumb touching glass at 85–89 s. The visible reader changes state and the other fingers stay above the glass. | Awaiting sign-off |
+| Hearth bartender | Check the cloth under his working hand through a complete stroke. Inspect shoulder roll, the profile under the jaw and the direction of his gaze when Rook approaches. | Awaiting sign-off |
+| Rook and Kade in the bar | Follow the approach between occupied booths and look across the table at the officer. Check seat support, leg position, forearm support, hand shapes and conversational eye contact. | Awaiting sign-off |
 
 Rook, Kez and Ilyan open their jaws from envelopes measured at 20 Hz from their installed recordings. Rebuild after changing a take with `node scripts/sample-speech-motion.mjs`. Lip aperture follows voiced energy. Consonant-specific tongue shapes, independent blinks and shoulder deformation under clothing still need visual work.
+
+### Fitted heads and hands at the Hearth bar
+
+Kade, the bartender, Rook and Doctor Ilyan use the MakeHuman Community's CC0 hm08 skin, including the cheek, lips, eye sockets, eyeballs and ears. Their portraits are fitted to the actual UV islands from front and profile references. The scalp surface guides each character's comb direction and hairline. All four wear original costumes. Rook, Kez, Kade and the bartender use the same anatomical hand fitted separately to their wrists when they sit or work. The elbow can bend while the heel of the hand stays planted. The bartender's supporting hand stays at the counter while the other one follows the cloth. Base anatomy by the MakeHuman Community, adapted by infinite8looper studios. [Source OBJ and its CC0 notice](https://github.com/makehumancommunity/mpfb2/blob/3dd4b202ab5c2f1ac47e391d89302e0258ca3803/src/mpfb/data/3dobjs/base.obj)
+
+From the project root, run `python3.11 scripts/fit-hearth-heads.py /path/to/base.obj` and `python3.11 scripts/fit-crew-hands.py /path/to/base.obj`. Both verify the source checksum above. The head bake uses NumPy, SciPy and Pillow with WebP support. It writes indexed geometry and four fitted skin maps. The hand bake uses NumPy and writes the single hand the game mirrors. The generated files ship with the game on Pages. The front and profile references are in `assets/art/hearth-bar-cast.webp` and `assets/art/arrival-faces.webp`.
+
+For review, capture `hearth-first-bar-visit` with the normal preview command. At 2 seconds watch the counter wipe. At 12 seconds follow Rook between the booths. At 20 seconds inspect the approach to the seat, weight transfer and hands arriving on the table. At 28 seconds watch Kade's reply. At 34 seconds Rook looks through the window and at 36 seconds returns to her. Keep this review open for Jeremy, including the hair silhouette, skin at the jaw hinge, sleeve bulk and contact with the tabletop.
+
+## Greyhaven shipwright fitting and performance
+
+Tobin’s face uses the same CC0 MakeHuman topology as the other Hearth actors. The fit combines the MPFB head-age target, eye bags, cheekbones, ears and nasal depth before recomputing normals. The baked displacement retains the vertex order used by the neck and lips. Mair and Van Esch use partial weights. The source files and upstream CC0 text are in `scripts/cast-shapes/`. Rebuild the shape and skin with `python3.11 scripts/fit-hearth-heads.py /path/to/base.obj --role tobin`. The parent directory names in MPFB are `head`, `cheek`, `eyes`, `ears` and `nose`. [Pinned upstream tools and asset license](https://github.com/makehumancommunity/mpfb2/tree/3dd4b202ab5c2f1ac47e391d89302e0258ca3803)
+
+Rook walks in, lowers onto the shop stool and brings his hands to the counter. During the offer his grasp follows the hasp, lid handle and removable tray bail. The fixed shaft orientation keeps his wrist above the tray. His left and right elbows have separate targets. His speech and Tobin’s use the amplitude envelopes of their installed recordings. Review the skin and hair against the older man in `tobin-workshop.webp`, the join between sleeve, forearm and palm, and both actors' sightlines in the ordinary reunion and at the receipt. Jeremy’s final performance and likeness sign-off remains open.
+
+### Reviewing frontal, profile and speaking fits
+
+The nine fitted adults use the donor’s neck through the collar and the archived CC0 mouth-open expression. The frontal camera registers the two pupils separately for each portrait. The profile registers the ear canal, pupil and nose. A depth test prevents the opposite cheek or nose from receiving a second copy of an eye. The torso, head and shoulders have separate measured scale factors. Senet’s open shirt, collar, harness and sleeves follow her rig. Civilian trousers and boots follow sections through the donor’s hips, kneecaps, calves and ankles. [Upstream expression](https://github.com/makehumancommunity/mpfb2/blob/3dd4b202ab5c2f1ac47e391d89302e0258ca3803/src/mpfb/data/targets/expression/units/caucasian/mouth-open.target.gz)
+
+The opt-in live capture recipes are `cast-<role>-front`, `-profile`, `-speech` and `-full`. Use the normal capture command with `--only`. Normal story shots remain the public documentation imagery. Inspect speech shape at rest and peak, portrait alignment in profile, the hairline, head-to-shoulder scale, coat hem and knees. The supporting family and Slate crew still need individual fittings. Jeremy retains final sign-off on likenesses, proportions and performances.
+
+The Greyhaven doorway’s speaking cast includes twenty separately shaped front crowns and the donor tongue. The upper arch stays fixed to the skull; the lower arch and tongue follow the recorded jaw. To reproduce the fit download MakeHuman’s April 2024 CC0 system assets, extract `teeth_base.obj` and `teeth_base.mhclo`, then run `python3.11 scripts/fit-hearth-heads.py /path/to/base.obj --dentition /path/to/teeth_base.obj /path/to/teeth_base.mhclo`. The script verifies its source files. The [single-shot review](SENET-DOOR-STUDY.md) records the closed-lip error in the first fit and the visual checks on both renderers. [Upstream asset pack](https://files.makehumancommunity.org/asset_packs/)

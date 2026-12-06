@@ -42,10 +42,13 @@ function openTargetStatus(id){
 }
 function schematicMounts(e){
  if(!hasTargetableFittings(e)||!e.scanReport?.weapons)return [];
- const mounts=npcWeaponMounts(e,true);
- return mounts.filter(m=>e.scanReport.weapons.some(row=>row.key===m.key)).map((m,i)=>{
-  const hp=e.fittingHealth?.[m.key]??fittingStrength(m.index);
-  return {...m,number:i+1,integrity:Math.ceil(100*hp/fittingStrength(m.index)),anchor:npcMountPose(e,m,mounts).anchor};
+ const guns=npcWeaponMounts(e,true),rows=[...e.scanReport.weapons,...(e.scanReport.launchers||[])];
+ const mounts=[...guns,...npcLauncherMounts(e,true)];
+ return mounts.filter(m=>rows.some(row=>row.key===m.key)).map((m,i)=>{
+  const strength=npcFittingConditionScale(m),hp=e.fittingHealth?.[m.key]??strength;
+  const anchor=m.launcher?npcLauncherRack(e,m.key).pos:npcMountPose(e,m,guns).anchor;
+  const name=(m.launcher?U.secondaries:U.guns)[m.index].name;
+  return {...m,name,number:i+1,integrity:ceilCaseReading(100*hp/strength),anchor};
  });
 }
 function statusFrame(compact=false){
@@ -55,7 +58,7 @@ function targetStatusPage(){
  const e=getE(navChoice);if(!e||!sensorVisible(e)){shell('Target status','Signal lost','<p>This contact has dropped off sensors.</p>');return}
  const mounts=schematicMounts(e);
  const headings=['Oblique','Plan','Profile'].map(name=>'<button data-action="statusview:'+name+'" aria-pressed="'+(name===statusProjection)+'">'+name+'</button>').join('');
- const parts=mounts.map(m=>'<button class="status-part" data-action="trackgun:'+e.id+':'+m.key+'" '+(m.integrity===0?'disabled':'')+'><span>'+m.number+'</span><b>'+esc(m.label)+'</b><small>'+esc(U.guns[m.index].name)+'</small><strong>'+(m.integrity?m.integrity+'%':'Lost')+'</strong></button>').join('');
+ const parts=mounts.map(m=>'<button class="status-part" data-action="trackgun:'+e.id+':'+m.key+'" '+(m.integrity===0?'disabled':'')+'><span>'+m.number+'</span><b>'+esc(m.label)+'</b><small>'+esc(m.name)+'</small><strong>'+(m.integrity?m.integrity+'%':'Lost')+'</strong></button>').join('');
  const report=e.scanReport;
  const readings=[['Range',displayDistance(dist(e.pos,flight.pos))],['Contact',isHostile(e)?'Hostile':isFriendly(e)?'Friendly':'Neutral']];
  if(report?.faction)readings.push(['Faction',report.faction]);
@@ -125,7 +128,7 @@ function paintTargetStatus(host,e,projection,mounts){
   side.forEach(({m,x:px,y:py},i)=>{
    const endX=w*(left?.085:.915),endY=h*(i+1)/(side.length+1);
    g.strokeStyle=m.integrity===0?'#ed8a76':e.trackedGun===m.key?'#ffc979':'#73d7bd';g.fillStyle=g.strokeStyle;g.lineWidth=compact?.95:1.65;g.beginPath();g.moveTo(px,py);g.lineTo(endX+(left?1:-1)*w*.04,endY);g.lineTo(endX,endY);g.stroke();g.beginPath();g.arc(px,py,compact?1.8:3.5,0,Math.PI*2);g.fill();
-   const pin=document.createElement('button');pin.className='status-pin';pin.textContent=m.number;pin.title=m.label+' · '+U.guns[m.index].name+' · '+m.integrity+'%';pin.setAttribute('aria-label','Track '+pin.title);pin.dataset.action='trackgun:'+e.id+':'+m.key;pin.setAttribute('aria-pressed',String(e.trackedGun===m.key));pin.disabled=!m.integrity;pin.style.left=endX/w*100+'%';pin.style.top=endY/h*100+'%';pins.appendChild(pin);
+   const pin=document.createElement('button');pin.className='status-pin';pin.textContent=m.number;pin.title=m.label+' · '+m.name+' · '+m.integrity+'%';pin.setAttribute('aria-label','Track '+pin.title);pin.dataset.action='trackgun:'+e.id+':'+m.key;pin.setAttribute('aria-pressed',String(e.trackedGun===m.key));pin.disabled=!m.integrity;pin.style.left=endX/w*100+'%';pin.style.top=endY/h*100+'%';pins.appendChild(pin);
   });
  }
 }

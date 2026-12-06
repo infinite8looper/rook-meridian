@@ -1,13 +1,20 @@
 // Depth-buffered opaque geometry for the Canvas receiving-deck camera.
 // A single wall can run behind the ship and in front of its far wing at the same time.
-// Vertices at the same height and depth share a skin weight. Cache them
-// together so software playback only updates the flexible neck.
-class DeckNeckSkin {
+// Vertices with the same joint influence share one matrix in software playback.
+class DeckJointSkin {
  constructor(mesh){
   this.rest=mesh;this.p=Float32Array.from(mesh.p);this.n=Float32Array.from(mesh.n);
   const bands=new Map();
   for(let i=0;i<mesh.p.length;i+=3){
-   const y=mesh.p[i+1],z=mesh.p[i+2];if(y>=jawHeight)continue;
+   const y=mesh.p[i+1],z=mesh.p[i+2];
+   if(mesh.shoulderSleeve){
+    const t=clamp((y-shoulderStart)/(shoulderEnd-shoulderStart),0,1);
+    if(t===0)continue;
+    const key=t===1?'seam':y;
+    if(!bands.has(key))bands.set(key,{weight:t*t*(3-2*t),gy:6*t*(1-t)/(shoulderEnd-shoulderStart),gz:0,indices:[]});
+    bands.get(key).indices.push(i);continue;
+   }
+   if(y>=jawHeight)continue;
    const f=clamp((z-jawBack)/(jawFront-jawBack),0,1);
    const roof=jawHeight+(chinHeight-jawHeight)*f*f*(3-2*f),span=roof-collarHeight;
    const t=clamp((y-collarHeight)/span,0,1);if(t===1)continue;
@@ -17,7 +24,12 @@ class DeckNeckSkin {
    bands.get(key).indices.push(i);
   }
   this.bands=Array.from(bands.values());
-  if(mesh.speechSeam){
+  if(mesh.speechShape){
+   this.speech=[];
+   for(let j=0;j<mesh.speechShape.length;j+=6){
+    if(mesh.speechShape.slice(j,j+6).some(v=>v!==0))this.speech.push(j/2);
+   }
+  }else if(mesh.speechSeam){
    this.lip=[];
    for(let i=0;i<mesh.p.length;i+=3){
     const w=crewJawWeight(mesh.p[i],mesh.p[i+1],mesh.p[i+2],mesh.e[i/3]);
@@ -29,6 +41,9 @@ class DeckNeckSkin {
   if(this.previous&&this.lastJaw===jaw&&rotation.every((v,i)=>v===this.previous[i]))return this;
   if(this.lastJaw&&this.lip)for(const [i] of this.lip){
    this.p[i+1]=this.rest.p[i+1];this.p[i+2]=this.rest.p[i+2];
+  }
+  if(this.lastJaw&&this.speech)for(const i of this.speech)for(let k=0;k<3;k++){
+   this.p[i+k]=this.rest.p[i+k];this.n[i+k]=this.rest.n[i+k];
   }
   this.previous=rotation.slice();
   for(const {weight,gy,gz,indices} of this.bands){
@@ -50,6 +65,15 @@ class DeckNeckSkin {
     this.n[i]=(xx*nx+xy*ny+xz*nz)*inv;this.n[i+1]=(yx*nx+yy*ny+yz*nz)*inv;this.n[i+2]=(zx*nx+zy*ny+zz*nz)*inv;
    }
   }
+  if(jaw&&this.speech){
+   const d=this.rest.speechShape;
+   for(const i of this.speech){
+    const a=i*2;
+    for(let k=0;k<3;k++){this.p[i+k]+=jaw*d[a+k];this.n[i+k]+=jaw*d[a+3+k]}
+    const length=Math.hypot(this.n[i],this.n[i+1],this.n[i+2])||1;
+    for(let k=0;k<3;k++)this.n[i+k]/=length;
+   }
+  }
   if(jaw&&this.lip)for(const [i,w] of this.lip){
    this.p[i+1]-=.012*jaw*w;this.p[i+2]-=.003*jaw*w;
   }
@@ -60,14 +84,14 @@ class DeckNeckSkin {
 // hangar is still submitted. Test small contiguous parts before lighting
 // their vertices. Bounds enclose every pose of the articulated neck.
 const deckBlockSize=64*9;
-function deckBlockBounds(positions,flexible){
+function deckBlockBounds(positions,flexible,sleeve=false){
  const blocks=[];
  for(let at=0;at<positions.length;at+=deckBlockSize){
   let xmin=Infinity,ymin=Infinity,zmin=Infinity,xmax=-Infinity,ymax=-Infinity,zmax=-Infinity;
   const end=Math.min(positions.length,at+deckBlockSize);
   for(let i=at;i<end;i+=3){
    const x=positions[i],y=positions[i+1],z=positions[i+2];
-   if(flexible&&y<jawHeight){
+   if(flexible&&(sleeve?y>shoulderStart:y<jawHeight)){
     const r=Math.hypot(x,y,z);
     xmin=Math.min(xmin,-r);ymin=Math.min(ymin,-r);zmin=Math.min(zmin,-r);
     xmax=Math.max(xmax,r);ymax=Math.max(ymax,r);zmax=Math.max(zmax,r);
@@ -102,13 +126,15 @@ class DeckRaster {
   this.tile=orbitalTile(width,height);this.ctx=this.tile.getContext('2d');
   this.frame=this.ctx.createImageData(width,height);
   this.depth=new Float32Array(width*height);
-  this.materials=new WeakMap();this.necks=new WeakMap();this.blocks=new WeakMap();
+  this.materials=new WeakMap();this.joints=new WeakMap();this.blocks=new WeakMap();
   this.vertices=Array.from({length:3},()=>new Float64Array(9));
  }
  texture(image){
   if(!image)return null;
   let levels=this.materials.get(image);if(levels)return levels;
-  levels=[];const ratio=Math.min(1,1024/Math.max(image.width,image.height));
+  // Only the large, near-camera field uniform needs its full weave map.
+  const maxSide=(image.currentSrc||'').endsWith('/senet-garment-materials.webp')?2048:1024;
+  levels=[];const ratio=Math.min(1,maxSide/Math.max(image.width,image.height));
   let w=Math.max(1,Math.round(image.width*ratio)),h=Math.max(1,Math.round(image.height*ratio));
   let source=image;
   while(true){
@@ -137,11 +163,11 @@ class DeckRaster {
  }
  mesh(obj,camera){
   const mesh=obj.obj.m,{c,e,uv,surfaceAtlas}=mesh,{basis,scale,mode}=obj;
-  this.eyes=obj.eyes;
+  this.eyes=obj.eyes;this.fittedEyes=!!mesh.speechShape;
   let shape=mesh;
-  if(obj.neck){
-   if(!this.necks.has(mesh))this.necks.set(mesh,new DeckNeckSkin(mesh));
-   shape=this.necks.get(mesh).pose(obj.neck,obj.jaw);
+  if(obj.rotation){
+   if(!this.joints.has(mesh))this.joints.set(mesh,new DeckJointSkin(mesh));
+   shape=this.joints.get(mesh).pose(obj.rotation,obj.jaw);
   }
   const {p,n}=shape;
   const relative=V.sub(obj.pos,camera.eye),off=camera.basis.map(axis=>V.dot(axis,relative));
@@ -160,7 +186,7 @@ class DeckRaster {
   const planes=p.length>=deckBlockSize?deckClipPlanes(matrix,off,this.width/(2*this.sx),this.height/(2*this.sy),near):null;
   let blocks=null;
   if(planes){
-   if(!this.blocks.has(mesh))this.blocks.set(mesh,deckBlockBounds(mesh.p,!!obj.neck));
+   if(!this.blocks.has(mesh))this.blocks.set(mesh,deckBlockBounds(mesh.p,!!obj.rotation,mesh.shoulderSleeve));
    blocks=this.blocks.get(mesh);
   }
   for(let i=0;i<p.length;i+=9){
@@ -170,19 +196,40 @@ class DeckRaster {
    // Cull the back wall of each solid tile before shading the floor
    // visible above it. Open fabric, glass and interior shells stay two-sided.
    if(localEye&&n[i]*(localEye[0]-p[i])+n[i+1]*(localEye[1]-p[i+1])+n[i+2]*(localEye[2]-p[i+2])<0)continue;
-   const mapped=uv?.[2*i/3]>=0;
-   const floor=mode===5&&Math.max(p[i+1],p[i+4],p[i+7])<.07?obj.deckLight:null;
-   const grain=!mapped&&e[i/3]<=0&&(metal||mode===12||cloth&&e[i/3]<0)?detail:null;
-   // Project in local coordinates so the plate and twill grain follow moving parts.
-   const vertical=Math.abs(n[i+1])>.55,side=!vertical&&Math.abs(n[i])>.55;
-   const repeat=(cloth?2.4:mode===12?1.34:mode===5?.13:mode===9?.043:.92)*(mesh.materialScale||1);
    let behind=0;
    for(let v=0;v<3;v++){
-    const j=i+v*3,x=p[j],y=p[j+1],z=p[j+2],q=frustum[v],k=j/3;
+    const j=i+v*3,x=p[j],y=p[j+1],z=p[j+2],q=frustum[v];
     q[0]=off[0]+rx[0]*x+rx[1]*y+rx[2]*z;
     q[1]=off[1]+ry[0]*x+ry[1]*y+ry[2]*z;
     q[2]=off[2]+rz[0]*x+rz[1]*y+rz[2]*z;
     if(q[2]<near)behind++;
+   }
+   if(behind===3)continue;
+   if(!behind){
+    // Hair, garment seams and distant rivets often fall between two sample
+    // centres. Use the scan converter's exact half-open coverage before
+    // evaluating either work lamp. A subpixel edge crossing a sample survives.
+    const [a,b,c]=frustum,za=1/a[2],zb=1/b[2],zc=1/c[2];
+    const offsetY=this.height*.5-.5;
+    const ay=Math.ceil(offsetY-this.sy*a[1]*za),by=Math.ceil(offsetY-this.sy*b[1]*zb),cy=Math.ceil(offsetY-this.sy*c[1]*zc);
+    if(Math.max(ay,by,cy)<=Math.max(0,Math.min(ay,by,cy))||Math.min(ay,by,cy)>=this.height)continue;
+    const offsetX=this.width*.5-.5;
+    const ax=Math.ceil(offsetX+this.sx*a[0]*za),bx=Math.ceil(offsetX+this.sx*b[0]*zb),cx=Math.ceil(offsetX+this.sx*c[0]*zc);
+    if(Math.max(ax,bx,cx)<=Math.max(0,Math.min(ax,bx,cx))||Math.min(ax,bx,cx)>=this.width)continue;
+   }
+   const mapped=uv?.[2*i/3]>=0;
+   let floor=mode===5&&Math.max(p[i+1],p[i+4],p[i+7])<.07?obj.deckLight:null;
+   if(mode===27&&obj.deckLight&&n[i+1]>.35&&Math.abs(p[i+1]-(obj.deckLight.planeY??.820))<.0045)floor=obj.deckLight;
+   if(mode===26&&obj.deckLight&&n[i+1]>.35){
+     const height=p[i+1]+2.2;
+     if(height>.49&&height<.526||height>.778&&height<.782||height>1.078&&height<1.084)floor=obj.deckLight;
+   }
+   const grain=!mapped&&e[i/3]<=0&&(metal||mode===12||cloth&&e[i/3]<0)?detail:null;
+   // Project in local coordinates so the plate and twill grain follow moving parts.
+   const vertical=Math.abs(n[i+1])>.55,side=!vertical&&Math.abs(n[i])>.55;
+   const repeat=(cloth?2.4:mode===12?1.34:mode===5?.13:mode===9?.043:.92)*(mesh.materialScale||1);
+   for(let v=0;v<3;v++){
+    const j=i+v*3,x=p[j],y=p[j+1],z=p[j+2],q=frustum[v],k=j/3;
     q[3]=grain?(side?z:x)*repeat:uv?.[2*k]??-1;
     q[4]=grain?(vertical?z:y)*repeat:uv?.[2*k+1]??0;
     const nx=n[j],ny=n[j+1],nz=n[j+2];
@@ -196,12 +243,41 @@ class DeckRaster {
      for(const lamp of lamps){
       const lx=lamp[0]-x*scale[0],ly=lamp[1]-y*scale[1],lz=lamp[2]-z*scale[2],d2=lx*lx+ly*ly+lz*lz;
       const cosine=(lx*nx*invScale[0]+ly*ny*invScale[1]+lz*nz*invScale[2])*norm/Math.sqrt(d2||1);
-      q[8]+=Math.max(0,cosine)*1.5*lamp[3]/(1+.030*d2);
+      q[8]+=Math.max(0,cosine)*1.5*lamp[3]/(1+(mode===27?.55:.030)*d2);
+     }
+    }
+    if(actor&&camera.enclosedWorkroom){q[5]*=.74;q[8]*=.48}
+    if(mode===27){
+     q[5]=.27+.15*Math.max(0,bounce)+Math.max(0,e[k])*1.45;
+     if(camera.wetYardTime!=null){
+      const X=obj.pos[0]+basis[0][0]*x*scale[0]+basis[1][0]*y*scale[1]+basis[2][0]*z*scale[2];
+      const Z=obj.pos[2]+basis[0][2]*x*scale[0]+basis[1][2]*y*scale[1]+basis[2][2]*z*scale[2];
+      const outside=smoothStep(clamp(Math.max(-3.98-X,-2.55-Z)/.27,0,1));
+      q[5]+=outside*(.38+.25*Math.max(ny,0));q[8]*=1-outside;
+     }
+    }
+    if(mode===26){
+     // The software path shades the same six fixed pendants at vertices.
+     // Daylight enters from the window along the positive X wall.
+     q[5]=.38+.15*clamp((x+5)*.10,0,1)*(.6+.4*Math.max(0,nx))+Math.max(0,e[k])*1.15;
+     q[8]=0;
+     for(const lz of [-4.03,-.22,4.06])for(const lx of [-1.34,3]){
+      const dx=lx-x,dy=.84-y,dz=lz-z,d2=dx*dx+dy*dy+dz*dz;
+      const light=Math.max(0,(nx*dx+ny*dy+nz*dz)/Math.sqrt(d2||1));
+      q[8]+=(.045+.40*light)/(1+.46*d2);
+     }
+     if(e[k]===-4||e[k]===-5){
+      const ex=localEye[0]-x,ey=localEye[1]-y,ez=localEye[2]-z,length=Math.hypot(ex,ey,ez)||1;
+      const nd=2*(nx*ex+ny*ey+nz*ez)/length,ry=ny*nd-ey/length,rx=nx*nd-ex/length,rz=nz*nd-ez/length;
+      q[8]+=.42*Math.max(0,1-Math.abs(ry-.35))**9;
+      if(rx>.025){
+       const s=(4.82-x)/rx,windowY=y+s*ry,windowZ=z+s*rz,bay=((windowZ+6.99)%7+7)%7-3.5;
+       if(windowY>-1.34&&windowY<1.20&&Math.abs(windowZ)<6.94&&Math.abs(bay)<3.06&&Math.abs(bay)>.038)q[5]+=.48;
+      }
      }
     }
     if(floor){q[6]=(x-floor.x0)*floor.density;q[7]=(z-floor.z0)*floor.density}
    }
-   if(behind===3)continue;
    const levels=mapped?material:grain;
    const polished=floor&&mapped&&uv[2*i/3]>.5;
    let opacity=1;
@@ -299,7 +375,10 @@ class DeckRaster {
      pixels[at]=red*matLight;pixels[at+1]=green*matLight;pixels[at+2]=blue*matLight;
     }else if(map){
      let su=u*invZ,sv=v*invZ;
-     if(this.eyes&&sv>.19&&sv<.24){
+     if(this.eyes&&this.fittedEyes&&su>.819&&sv>.51&&sv<.70){
+      const side=su<.905?1:-1,[x,y]=this.eyes;
+      su-=.14*(.0487*x-.0512*side*y);sv-=.14*(-.1194*side*x-.1141*y);
+     }else if(this.eyes&&!this.fittedEyes&&sv>.19&&sv<.24){
       const px=su*2-Math.floor(su*2),side=px<.5?-1:1,x=(px-(side<0?.432:.561))/.034;
       const y=(sv*2*.346/.279-(su<.5?.521:.512)+side*.004*x)/.022;
       const mask=1-smoothStep(clamp((x*x+y*y-.35)/.65,0,1));
