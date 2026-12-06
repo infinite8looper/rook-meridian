@@ -219,6 +219,7 @@ async function capture(name,url,take){
     await evaluate('frostlineFlight().then(f=>globalThis.previewFlight=f)');
     const samples=new Set(),stills=new Set();
     for(let i=0;i<movieFrames;i++){
+     if(i%120===0)console.log(name+' frame '+(i+1)+' / '+movieFrames);
      const moment=await evaluate('previewFlight.step(true)');
      if(moment)stills.add(moment);
      const {data}=await send('Page.captureScreenshot',{format:'jpeg',quality:95});
@@ -261,6 +262,7 @@ async function capture(name,url,take){
    const film=scenes[name].kind==='tobinHome'?senetTurnFilm(evaluate):visit?await workshopFilm(evaluate,visit,hz):bar?await barFilm(evaluate):hearth?await hearthFilm(evaluate):haven?await havenFilm(evaluate):scenes[name].depot?depotFilm(evaluate):scenes[name].foundryCasualty?foundryFilm(evaluate):scenes[name].kind==='custody'?valveFilm(evaluate,scenes[name].shot==='trolley'):await projectorFilm(evaluate);
    const lossless=!!scenes[name].losslessFrames,imageExt=lossless?'png':'jpg';
    for(let i=0;i<frames;i++){
+    if(i===0||i%120===0)console.log(name+' frame '+(i+1)+' / '+frames);
     if(!opening||i)await evaluate('gameLoop(lastRender+1000/'+hz+')');
     await film.frame(i);
     if(verifyPixels)await checkDrawingBuffer();
