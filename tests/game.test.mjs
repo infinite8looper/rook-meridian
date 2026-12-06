@@ -4387,8 +4387,10 @@ test('the Sunward patrol leader drops one recoverable turret that survives a sav
  const first=shots();simTime+=.119;firePrimary();const cooling=shots();simTime+=.002;firePrimary();
  const shot=first===1&&cooling===1&&shots()===2;
  p.turretMounts=[];const jettisoned=jettisonEquipment(index)&&!inventoryCounts()[index];
- const loose=world.find(e=>!e.dead&&e.equipmentIndex===index);interact(loose);restoreRellTurret();
- const recaptured=inventoryCounts()[index]===1&&!crate();
+ const loose=world.find(e=>!e.dead&&e.equipmentIndex===index);interact(loose);
+ const reeling=!!loose.tractor&&!inventoryCounts()[index];
+ updateSalvageTractor(2);restoreRellTurret();
+ const recaptured=reeling&&loose.dead&&inventoryCounts()[index]===1&&!crate();
  `);
  for(const check of ['intact','dropped','restored','collected','stillRecovered','fits','inBank','partialTurn>0&&partialTurn<=Math.PI/4+.00001','shot','powerPaid','jettisoned','recaptured','gunSpec.tier===3&&gunSpec.range===700&&gunSpec.rate===1/.12'])assert.ok(run(check),check);
 });
