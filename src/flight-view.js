@@ -451,6 +451,7 @@ function renderFlightFrame(dt){
 function overlayFlight(){
  const canopy=flight.view==='cockpit',[w,h]=resizeOverlay(canopy);
  if(!w||!h)return;
+ if(chartedGammaStars())drawGammaLens(renderer,pen,w,h);
  screenEffects(w,h);portalVFX(w,h);drawCoreLock(w,h);drawSphereLockMist(w,h);
  const frame=canopy?pilotPlateFrame(w,h):null;
  const labelProgress=canopy?(projectorOnline()?(projectorIgnition()?.labels??1):0):1;
