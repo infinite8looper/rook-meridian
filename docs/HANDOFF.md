@@ -1,4 +1,9 @@
 # Rook Meridian handoff
+## December 6 · Rift-41 stellar remnant and deep watches
+
+Rift-41 now has its 800 m neutron star, displaced and tilted accretion ring, 7 km heat volume, two sheltered berths, the six-piece fragment cubes, two armed minefields and three deep Corsair watches. Native flight approached from 9.8 km and held at 7.82 km on Go To. The freighter wreck sits 17 m outside the heat boundary. Depth-tested, procedurally painted bands and a 1024 × 512 crust are shared by the exterior and notebook. Inspect the three exterior camera angles in both renderers under `dist/review/rift41/`. The live market also filters retired ports after a pilot receives the new chart.
+
+Run `node --test tests/rift41-star.test.mjs tests/rift41-lookouts.test.mjs tests/rift41-minefields.test.mjs`. Check the Stellar Grave section of `docs/RESEARCH.md` for source dimensions and the band radius interpretation. The separate distant asteroid layer and local patrols are still open. Greyhaven remains the single scene awaiting Jeremy’s visual review. Its full-size PNG and 24 fps film are linked from `dist/review/senet-door/index.html`.
 
 ## December 6 · Lens Reach docking and defense
 

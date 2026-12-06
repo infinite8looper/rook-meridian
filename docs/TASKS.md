@@ -443,7 +443,8 @@ Browser note: native Chrome automation follows the active window. Keep the game 
   - [x] Veil-17 (2), Veil-19 (3), Drift-23 (2), Drift-31 (2). All nine fly at their chart fixes with their loadouts from `src/frontier-wrecks.js`. [Veil-17](RESEARCH.md#veil-17-wrecks) · [Veil-19](RESEARCH.md#veil-19-wrecks) · [Drift-23](RESEARCH.md#drift-23-wrecks) · [Drift-31](RESEARCH.md#drift-31-wrecks)
   - [x] Recover the cruise disruptor, mine dropper, countermeasure dropper and their rounds from the Drift-23 hunter, and the countermeasure dropper and flares from the Drift-31 fighter. Each fitting and magazine releases as a separate selectable object. Existing pilots can revisit an emptied gun rack for the added stores.
   - [x] Verify all fifteen class-10 prototype refire delays against their retail records. Jade, Prometheus and Silver Fire cycle every 0.33 seconds. The other twelve cycle every 0.5 seconds. The forward-gun regression also checks saved slot order, range and individual yields.
-  - [ ] Restore the Rift-5 minefield and ice field around its wrecks, and the Rift-41 neutron star, lethal sphere and two minefields. The wrecks sit in open space today.
+  - [ ] Restore the Rift-5 minefield and ice field around its wrecks.
+  - [x] Survey the Rift-41 neutron star and its accretion ring, 7 km heat boundary, radioactive fragment field, two sheltered berths and two armed minefields. [Stellar Grave](RESEARCH.md#stellar-grave)
   - [x] Copperfield (5), Ashenwald (1), Wayfarer (1), Solstice (1). All eight fly at their chart fixes with their loadouts. [Copperfield](RESEARCH.md#copperfield-wrecks) · [Ashenwald](RESEARCH.md#ashenwald-wrecks) · [Wayfarer](RESEARCH.md#wayfarer-wrecks) · [Solstice](RESEARCH.md#solstice-wrecks)
   - [ ] Chart Copperfield, Ashenwald, Veil-19 and Solstice in retail coordinates with their lanes, so their wrecks also keep the chart's bearings from the gates, holes and other stations. Today each keeps its bearing from the main base only.
   - [ ] Four Winds (2), Azure Coast (2), Heartwater (2, one found), Winter Lotus (4, one found)
@@ -462,7 +463,8 @@ Browser note: native Chrome automation follows the active window. Keep the game 
   - [x] Bring inbound freighters and their escorts through Ames’s four berths and its paired medium moors. Preserve the service queue, transfer cargo and regroup for departure. [Freeport traffic](RESEARCH.md#aster-freeport-traffic)
 - [x] Dock at the two fighter berths and external medium moor on each Lens Reach station. Both factions operate their four measured defensive turrets. [Station sources and ship clearance](RESEARCH.md#lens-reach-fragment-stations)
 - [x] Survey the six Lens Reach rock lookouts on their original chart. Each rival base has three with its faction and both physically targetable guns.
-- [ ] Place the three charted Rift-41 platforms and verify nearby traffic and fields against the system chart.
+- [x] Fit the three charted Rift-41 deep watches with their single independently targetable guns and verify fire arcs and damage across reload.
+- [ ] Restore the nearby Rift-41 patrols and traffic against the system chart.
 - [x] Restore Wayfarer’s three 657.34-hull ice batteries and Drift-23’s three 1,231.79-hull outlaw rock lookouts with their charted dorsal and ventral mounts, selectable gun cases, converging twin rounds, collision and persistent damage to individual guns.
 - [x] Restore Drift-23’s seven 1,052.81-hull company platforms with eight independently aimed cannon, two unlimited missile launchers, chart headings and ten physical weapon seats. Save case damage, pilot firing intervals and rounds in flight. [Survey and combat sources](RESEARCH.md#drift-23-company-weapons-platforms)
 - [ ] Compare patrol-path flights in the remaining frontier systems. `scripts/research/platform-census.mjs` lists each chart’s path labels.

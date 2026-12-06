@@ -92,6 +92,10 @@ function contactFix(e){return e.cedarRetreat?cedarLock(e):e.landingRing||e.pos}
 // Authored encounters use the published sector coordinates for the port.
 function chartOrigin(e){return e.orbitalChart?.origin||e.pos}
 function navigationPoint(e){
+ if(e.neutronStar){
+  const star=rift41Star,axis=V.unit(V.sub(flight.pos,star.lethalCenter));
+  return V.add(star.lethalCenter,V.mul(V.len(axis)?axis:[0,1,0],star.lethalRadius+800));
+ }
  if(e.gasGiant||e.uninhabited){const radial=V.unit(V.sub(flight.pos,e.pos));return V.add(e.pos,V.mul(radial,e.r+1100))}
  if(e.oreFrame!==undefined&&bellLeg()==='station'&&e===bellLane())return oreApproachPoint(e);
  if(e.strikeCore){

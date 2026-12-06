@@ -96,7 +96,7 @@ registerNativeWrecks('Omega-5',{offset:[7687,50,-9965],ports:[
 ]);
 
 // Rift-41. The offset keeps Cedar Gate on its existing berth.
-registerNativeWrecks('Omega-41',{offset:[-10913,50,-5422],ports:[
+registerNativeWrecks('Omega-41',{offset:[-10913,50,-5422],legacyPort:'Omega-41 I',ports:[
  ['Freeport 5',10739,6042,0],['Leon Base',-7599,14227,0],
  ['hole:Omicron Theta',17057,-4618,110],['hole:Omega-11',-3712,-16723,180],['hole:Omicron Gamma',10814,13879,70],['hole:Omega-5',-17089,1242,-90]
 ]},[

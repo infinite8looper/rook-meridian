@@ -67,7 +67,7 @@ function registerNativeWrecks(system,chart,wrecks){
  if(frontierSurveys[system])throw Error('Wreck table already registered for '+system);
  nativeWreckCharts[system]={offset:[0,0,0],ports:[],...chart};frontierSurveys[system]=wrecks;
 }
-function frontierPrimary(){return chartedOuterWrecks()?nativeWreckCharts[p.system]?.primary:null}
+function frontierPrimary(){return chartedRift41()?rift41Star:chartedOuterWrecks()?nativeWreckCharts[p.system]?.primary:null}
 function nativeWreckPoint(system,pos){return V.add(pos,nativeWreckCharts[system].offset)}
 function placeNativeWreckChart(){
  for(const [name,x,z,yaw] of nativeWreckCharts[p.system].ports){

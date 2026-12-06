@@ -495,6 +495,18 @@ class SpaceRenderer{
     vec2 skyUV=vec2(atan(reflection.x,reflection.z)/6.283185+.5,.5-asin(clamp(reflection.y,-1.,1.))/3.14159);
     result=col*.57+.71*texture2D(envTex,skyUV).rgb;
    }
+   else if(mode==28){
+    vec3 p=normalize(loc);
+    float ridges=sin(p.x*47.+8.*sin(p.y*9.+p.z*4.))*cos(p.z*37.-5.*sin(p.x*7.));
+    float limb=pow(1.-max(0.,dot(nn,view)),2.);
+    vec3 crust=atlasReady>0.?texture2D(surfaceAtlas,surfaceUV).rgb:col;
+    result=mix(crust*(.98+.02*ridges),vec3(1.,.94,.82),limb*.7);
+   }
+   else if(mode==29){
+    float r=length(loc.xz),a=atan(loc.z,loc.x);
+    float strands=sin(39.*r+3.*sin(5.*a+7.*r))+.4*sin(109.*r-8.*a);
+    result=(atlasReady>0.?texture2D(surfaceAtlas,surfaceUV).rgb:col)*(.98+.02*strands);
+   }
    else if(mode==15){
     float radius=length(loc.xz);
     float lines=.80+.13*sin(radius*520.)+.07*sin(radius*1220.);
@@ -609,7 +621,7 @@ class SpaceRenderer{
    if(revealDistance<0.)discard;
    result+=vec3(.30,.67,.94)*(1.-smoothstep(0.,.15,revealDistance));
    if(fogDensity>0.)result=mix(cloudLight(envTex,-view,eye,fogColor,length(fromEye)),result,exp(-fogDensity*.65*cloudPath(-view,length(fromEye))));
-   float alpha=mode==25?.16+.57*pow(1.-clamp(dot(nn,view),0.,1.),3.):mode==15?.12+.42*col.r:1.;
+   float alpha=mode==25?.16+.57*pow(1.-clamp(dot(nn,view),0.,1.),3.):mode==29?(atlasReady>0.?texture2D(surfaceAtlas,surfaceUV).a:em):mode==15?.12+.42*col.r:1.;
    gl_FragColor=vec4(result,alpha);}`);
   this.sky=program(`attribute vec2 uv;varying vec2 xy;void main(){xy=uv;gl_Position=vec4(uv,1.,1.);}`,
   commonGL+`varying vec2 xy;uniform sampler2D tex,throughSky,districtMap;uniform vec4 plateRect;uniform float skyExposure,portalRadius,portalZ,districtMix,cityHere,cityThrough,atmospheric,stellarRadius,giantPhase;uniform vec3 stellarAxis,stellarColor,spaceDust;uniform vec3 tint,fogColor;uniform float hasTex,fogDensity;
@@ -905,7 +917,15 @@ class SpaceRenderer{
      const x=point.x*w,y=point.y*h,radius=Math.min(w*2,star.radius*h/(2*this.lens[1]*point.z));
      const light=c.createRadialGradient(x,y,0,x,y,radius*4);
      light.addColorStop(0,star.giant?'#ffbb68':star.color?'#f5fff2':'#f4faff');light.addColorStop(.236,star.color||'#e4efff');
-     light.addColorStop(.262,star.color?star.color+'aa':'#aacaf3aa');light.addColorStop(.53,star.color?star.color+'4f':'#7eacf74f');light.addColorStop(1,star.color?star.color+'00':'#619ef000');
+     if(star.neutronStar){
+      // Match the flight shader's exponential halo outside the opaque crust.
+      for(const fraction of [.25,.32,.43,.56,.75,1]){
+       const opacity=.30*Math.exp(-Math.max(0,4*fraction-.85)*1.85);
+       light.addColorStop(fraction,'rgba(255,193,100,'+opacity+')');
+      }
+     }else{
+      light.addColorStop(.262,star.color?star.color+'aa':'#aacaf3aa');light.addColorStop(.53,star.color?star.color+'4f':'#7eacf74f');light.addColorStop(1,star.color?star.color+'00':'#619ef000');
+     }
      c.fillStyle=light;c.fillRect(x-radius*4,y-radius*4,radius*8,radius*8);
     }
    }
@@ -947,7 +967,7 @@ class SpaceRenderer{
  mesh(key,build,pos,scale=1,basis=null,mode=0,color='#ffffff',texture=null,deckLight=null,revealZ=null,paintCenter=null,geology=null){
   const material=typeof mode==='object'?mode:null,rotation=material?.neck||material?.shoulder,eyes=material?.eyes,jaw=material?.jaw||0;
   if(material)mode=material.mode;
-  if((mode===15||mode===25)&&this.gl&&this.ringMeshes){
+  if((mode===15||mode===25||mode===29)&&this.gl&&this.ringMeshes){
    this.ringMeshes.push([key,build,pos,scale,basis,mode]);return;
   }
   if(!Array.isArray(scale))scale=[scale,scale,scale];basis=basis||V.basis();const proj=this.project(pos);
@@ -1232,7 +1252,7 @@ class SpaceRenderer{
   // pass only settles the cached pictures, the second adds its triangles.
   if(body?.phase===1&&!tile)return true;
   const joined=body&&!tile,slot=joined?body.parts.length:0;
-  const tint=o.mode===2?rgb(o.color):null,p=m.p,n=m.n,c=m.c,ring=o.mode===15,reveal=o.revealZ!=null;
+  const tint=o.mode===2?rgb(o.color):null,p=m.p,n=m.n,c=m.c,ring=o.mode===15||o.mode===29,reveal=o.revealZ!=null;
   // One record per visible triangle goes into shared typed arrays. A hull
   // facing the camera would otherwise allocate five arrays and an object per
   // triangle on every frame.
@@ -1275,21 +1295,26 @@ class SpaceRenderer{
     depth/=points;clear=polygon.every(v=>v[2]>near+.01);
    }
    const normalLength=Math.hypot(nx/scale[0],ny/scale[1],nz/scale[2])||1;
-   const brightness=ring?1:.38+inspection+.82*Math.max(0,(nx*light[0]+ny*light[1]+nz*light[2])/normalLength)+Math.max(0,m.e[i/3]||0);
+   const brightness=ring||o.mode===28?1:.38+inspection+.82*Math.max(0,(nx*light[0]+ny*light[1]+nz*light[2])/normalLength)+Math.max(0,m.e[i/3]||0);
    let red=clamp((tint?tint[0]:c[i])*brightness,0,1),green=clamp((tint?tint[1]:c[i+1])*brightness,0,1),blue=clamp((tint?tint[2]:c[i+2])*brightness,0,1);
    if(o.mode===10){const lit=brightness-.38;red=clamp(c[i]*canvasIce.albedo[0]*(canvasIce.ambient[0]+lit),0,1);green=clamp(c[i+1]*canvasIce.albedo[1]*(canvasIce.ambient[1]+lit),0,1);blue=clamp(c[i+2]*canvasIce.albedo[2]*(canvasIce.ambient[2]+lit),0,1)}
    const uvAt=i/3*2,mapped=material&&m.uv[uvAt]>=0&&m.uv[uvAt+2]>=0&&m.uv[uvAt+4]>=0;
+   let sampledAlpha=1;
    if(mapped){
     const u=(m.uv[uvAt]+m.uv[uvAt+2]+m.uv[uvAt+4])/3,v=(m.uv[uvAt+1]+m.uv[uvAt+3]+m.uv[uvAt+5])/3;
     const index=4*(clamp(Math.floor(64*v),0,63)*64+clamp(Math.floor(64*u),0,63));
     red=clamp(material.samples[index]*brightness/255,0,1);green=clamp(material.samples[index+1]*brightness/255,0,1);blue=clamp(material.samples[index+2]*brightness/255,0,1);
+    sampledAlpha=material.samples[index+3]/255;
    }
    if(fog){red=fog[0]+(red-fog[0])*visibility;green=fog[1]+(green-fog[1])*visibility;blue=fog[2]+(blue-fog[2])*visibility}
    red=Math.round(red*255);green=Math.round(green*255);blue=Math.round(blue*255);
    first[total]=at;size[total]=points;depths[total]=depth;shade[total]=brightness;part[total]=slot;
    textureAt[total]=mapped&&visibility>.04&&points===3&&clear&&(maxX-minX)*(maxY-minY)>45?uvAt:-1;
    // A packed colour is only usable for whole channel values; anything else keeps the text form.
-   if(ring||!(red>=0&&red<=255&&green>=0&&green<=255&&blue>=0&&blue<=255)){ink[total]=-1;styles[total]=ring?'rgba('+red+','+green+','+blue+','+(.12+.42*c[i])+')':'rgb('+red+','+green+','+blue+')'}
+   if(ring||!(red>=0&&red<=255&&green>=0&&green<=255&&blue>=0&&blue<=255)){
+    const alpha=o.mode===29?(mapped?(textureAt[total]>=0?0:sampledAlpha):(m.e[i/3]+m.e[i/3+1]+m.e[i/3+2])/3):.12+.42*c[i];
+    ink[total]=-1;styles[total]=ring?'rgba('+red+','+green+','+blue+','+alpha+')':'rgb('+red+','+green+','+blue+')';
+   }
    else ink[total]=red<<16|green<<8|blue;
    if(!(depth>0))positive=false;
    at+=2*points;total++;

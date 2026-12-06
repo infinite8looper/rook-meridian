@@ -12358,6 +12358,7 @@ const nativeWreckSpecs={
   ports:[['Freeport 5',10739,0,6042],['Leon Base',-7599,0,14227],['hole:Omicron Theta',17057,0,-4618],['hole:Omega-11',-3712,0,-16723],
    ['hole:Omicron Gamma',10814,0,13879],['hole:Omega-5',-17089,0,1242]],
   wrecks:[[-13446,100,-7547,-20,30,20],[-115,-100,-6826,40,-60,30]],hulls:['Sabre','Clydesdale'],
+  fields:[['Stellar Grave fragments · radiation','Western minefield · minefield'],['Stellar Grave fragments · radiation','Stellar Grave fragments · asteroid field']],
   loot:{0:[['ARCHANGEL',2],['Null Letter warheads',10]],1:[['Heavy Starbeam',2],['Flashpoint Turret',4],['Diamonds',20]]},
   guns:{'ARCHANGEL':[10,.5,false],'Heavy Starbeam':[3,.12,false],'Flashpoint Turret':[7,.12,true]}},
  'Sigma-17':{offset:[12200,50,13028],base:'Atka Research Station',ship:'Humpback',
