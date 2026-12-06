@@ -458,7 +458,7 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Compare fixed weapon platforms in every frontier system. Rift-5 (25), Hollow Dawn (4) and Hollow Crown (4) now stand at their charted fixes, and Hollow Dusk’s two carry the charted hull.
 - [x] Far Passage's two Unioners platforms guard the miners' own base on the surveyed shipping chart. Both gates, both holes and the freeport share its coordinate system, including all thirteen lane rings.
 - [x] Place Northwake’s six defended rock platforms, two rival berths, four jump openings and twelve orbital relays on the original chart. [Source and flight geometry](RESEARCH.md#northwake-shipping-lanes-and-base-defenses)
-- [x] Restore Aster's two fortified stations, two Xenos pickets, eleven active and nine broken lane rings and three dark-matter clouds. Both shipping lanes carry the four corporate fleets. The northern lane also carries escorted Zoner freighters. The three clouds have distinct moving puff volumes, directional flashes, blue dust and exclusion boundaries. Their chart-fixed silhouettes and dark cores are visible on approach. Port populations and patrol schedules remain open. [Source chart](RESEARCH.md#aster-shipping-lanes-defense-stations-and-freight-wrecks)
+- [x] Restore Aster's two fortified stations, two Xenos pickets, eleven active and nine broken lane rings and three dark-matter clouds. Both shipping lanes carry the four corporate fleets. The northern lane also carries escorted Zoner freighters. The three clouds have distinct moving puff volumes, directional flashes, blue dust and exclusion boundaries. Their chart-fixed silhouettes and dark cores are visible on approach. The freeport guard and outbound freight use their own source population table. Inbound docking, the gate populations, Cobalt Anchor traffic and patrol schedules remain open. [Source chart](RESEARCH.md#aster-shipping-lanes-defense-stations-and-freight-wrecks)
 - [ ] Place the remaining charted platforms in Lens Reach (6) and Rift-41 (3). Lens Reach uses a generated layout where the charted offsets put a platform beside a rival port. The Rift-41 three sit 10 km below the plane, inside the enlarged world.
 - [ ] Correct the platform hulls and guns that still differ: Drift-23 has ten batteries at 520 points against seven eight-gun company platforms at 1,052.81 and three outlaw rocks at 1,231.79, and Wayfarer’s three have 520 against 657.34.
 - [ ] Compare patrol-path flights in the remaining frontier systems. `scripts/research/platform-census.mjs` lists each chart’s path labels.
@@ -560,7 +560,8 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Show spare weapons in the manifest and allow jettison/tractor recovery.
 - [x] Protect mounted copies and preserve recovered inventory across save/reload.
 - [x] Fit the fixed and turret gun feet against the actual plating on all 59 player hulls and verify smaller NPCs in the exterior camera.
-- [ ] Visually check launcher placements, pickup tethers and manifest controls.
+- [x] Seat the ordinary player and NPC guided rails and check the physical path of each loaded missile.
+- [ ] Verify mission-specific launcher placements, pickup tethers and manifest controls.
 - [x] Audit equipment cargo volume. Every retail gun, launcher, generator, thruster, dropper, round and canister a pilot can carry has volume 0, and none takes hold space in the game.
 - [ ] Audit remaining faction drop tables. The four frontier Choir encounters use the original worth-dependent gun drops.
 
@@ -639,7 +640,8 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Add finite NPC fighter/escort countermeasure stock and cooldown.
 - [x] Resolve missile impact against its lure and stop guidance on lure expiry.
 - [x] Compare original seeker attraction, duration, stock and deployment against the data. The three retail flares match on chance, reach, burn, cycle and the 50-round limit, and now slow under their 0.5 drag.
-- [ ] Compare flare behavior against footage. Give NPC ships the flare counts of their retail loadouts in place of three launches and a five-second cooldown. The dispenser's 1.88 power draw per launch is not modelled.
+- [x] Verify the six stock personality blocks and the complete Fort Bush–Pittsburgh convoy. Ward and the ambush and pursuit Rogues can use their 20 basic flares throughout the fight. Saves retain their individual magazine, refire time and weapon bank.
+- [ ] Compare flare behavior against footage and audit the dispenser and magazine on remaining NPC loadouts. Unspecified ships use three rounds.
 - [ ] Inspect flare visibility and missile diversion in the browser; dedicated host unavailable at last attempt.
 
 ## Repair-store fidelity pass

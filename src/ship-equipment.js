@@ -271,7 +271,8 @@ function playerMountPose(slot,turret,spec,craft=flight){
  const center=V.sub(anchor,V.mul(axis,recoil));return {shoe,anchor,center,axis,muzzle:V.add(center,V.mul(axis,spec?.splitBeam ? .48 : .72)),socketBasis:basis,basis:equipmentAimBasis(axis,basis,turret&&slot%2===1)};
 }
 function missileRackFrame(craft=flight){
- return hullMissileRack(ship().model,craft.pos,craft.direction,pilotHullScale,true);
+ const spec=U.secondaries[p.secondary];
+ return spec?portableRackFrame(ship().model,craft.pos,craft.direction,pilotHullScale,true,.36,spec,.22,true):hullMissileRack(ship().model,craft.pos,craft.direction,pilotHullScale,true);
 }
 function hullMissileRack(model,pos,direction,scale,side){
  const socket=fixedSocket(model,0,side),surface=mountToWorld(socket.surface,pos,direction,scale);
@@ -282,8 +283,8 @@ function hullMissileRack(model,pos,direction,scale,side){
 }
 function missileRackPosition(craft=flight){return missileRackFrame(craft).pos}
 function missileRackCapacity(){const spec=U.secondaries[p.secondary];return spec?(spec.kind==='torpedo'?1:4):0}
-function missileSlotOffset(slot){return missileRackCapacity()===1?[0,0,0]:[slot%2?.115:-.115,slot<2?0:.19,0]}
-function missileSlotPosition(slot,feed=1,craft=flight){const local=missileSlotOffset(slot);local[2]-=(1-feed)*.85;const rack=missileRackFrame(craft);return mountToWorld(local,rack.pos,rack.basis,1)}
+function missileSlotOffset(slot,rack=missileRackFrame()){return missileRackCapacity()===1?[0,0,0]:[slot%2?.115:-.115,slot<2?0:rack.rowHeight,0]}
+function missileSlotPosition(slot,feed=1,craft=flight){const rack=missileRackFrame(craft),local=missileSlotOffset(slot,rack);local[2]-=(1-feed)*.85;return mountToWorld(local,rack.pos,rack.basis,1)}
 function missileLaunchPosition(){return missileSlotPosition((flight.rackNext||0)%missileRackCapacity())}
 function missileRackRounds(craft=flight){
  const capacity=missileRackCapacity(),next=(craft.rackNext||0)%capacity,rounds=[];
@@ -345,7 +346,7 @@ function visitPlayerEquipment(craft,r){
    r.glow(nozzle,'#b6dfff',.52);
   }
  }
- const spec=U.secondaries[p.secondary];if(spec){const rack=missileRackFrame(craft);r.fitting?.('Launcher',{key:'launcher',index:p.secondary,label:'Launcher'});r.mesh('mounted-launcher-'+p.secondary,()=>Items.launcherRack(spec),rack.pos,.36,rack.basis);for(const round of missileRackRounds(craft))r.mesh('rack-round-'+p.secondary,()=>Items.projectile(spec),round.pos,.22,rack.basis);}
+ const spec=U.secondaries[p.secondary];if(spec){const rack=missileRackFrame(craft);r.fitting?.('Launcher',{key:'launcher',index:p.secondary,label:'Launcher'});r.mesh(rack.key,rack.model,rack.pos,.36,rack.basis);for(const round of missileRackRounds(craft))r.mesh('rack-round-'+p.secondary,()=>Items.projectile(spec),round.pos,.22,rack.basis);}
 }
 function missileBody(kind='missile'){return Items.projectile({name:kind,kind})}
 function drawRocketPlume(r,pos,axis,mesh,size,kind,burn){
@@ -429,8 +430,7 @@ function visitNpcEquipment(e,r){
   }
   const disrupt=mount.key==='disruptor',spec=U.secondaries[mount.index],rack=npcLauncherRack(e,mount.key);
   r.fitting?.(mount);
-  const rackModel=disrupt?'disruptor-rail':spec.kind==='torpedo'?'npc-torpedo-rail':'badlands-missile-rail';
-  r.mesh(rackModel,()=>Items.launcherRack(spec),rack.pos,.39,rack.basis);
+  r.mesh(rack.key,rack.model,rack.pos,.39,rack.basis);
   const stock=disrupt?e.disruptorStock:e.missileStock,delay=disrupt?0:e.rackFeed||0;
   if(stock>0&&delay<=1.1){
    const feed=clamp(delay/1.1,0,1),pos=V.add(rack.pos,V.mul(rack.basis[2],-.72*feed));

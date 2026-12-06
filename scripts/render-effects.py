@@ -130,6 +130,33 @@ def engine(layer):
     return np.stack(channels,axis=1)
 
 
+def dark_matter():
+    """Stretch recorded bowed and struck material into a quiet stereo hull resonance."""
+    random = np.random.default_rng(80351)
+    t = times(26.5)
+    floor = signal.sosfilt(signal.butter(3, [42, 170], btype='bandpass', fs=RATE, output='sos'),
+                           random.normal(size=len(t)))
+    floor = floor / np.std(floor)
+    bed = np.column_stack([floor, floor]) * .038
+    for sample, speed, grain_seconds, interval, gain in [
+        ('cello-c1', .73, 1.9, .61, .33), ('rack', .23, 1.3, .83, .24), ('glass', .36, .9, 1.07, .13)
+    ]:
+        take = field(sample, speed)
+        take /= max(.001, np.max(np.abs(take)))
+        n = min(len(take), round(RATE * grain_seconds))
+        window = np.hanning(n)
+        for at in np.arange(-grain_seconds, t[-1], interval):
+            start = random.integers(0, len(take)-n+1)
+            grain = take[start:start+n] * window * gain
+            offset = round((at + random.uniform(0, interval*.25))*RATE)
+            lo, hi = max(0, -offset), min(n, len(t)-offset)
+            if lo >= hi:
+                continue
+            pan = random.uniform(-.8, .8)
+            bed[offset+lo:offset+hi] += grain[lo:hi,None]*np.sqrt([(1-pan)/2, (1+pan)/2])
+    return signal.sosfilt(signal.butter(3, [34, 1650], btype='bandpass', fs=RATE, output='sos'), bed, axis=0)
+
+
 if __name__=='__main__':
     (ROOT/'effects').mkdir(exist_ok=True)
     for size,label in enumerate(['fighter','freighter','capital']):
@@ -138,3 +165,4 @@ if __name__=='__main__':
     for kind in ['laser','pulse','plasma','beam','particle']:record(kind,discharge(kind))
     for kind in ['gate','lane','hole']:record(kind,crossing(kind))
     for layer in ['idle','thrust','boost','cruise']:record(layer,engine(layer),loop=True)
+    record('dark-matter', dark_matter(), loop=True)

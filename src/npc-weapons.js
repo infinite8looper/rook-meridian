@@ -92,7 +92,8 @@ function npcLauncherRack(e,key){
  if(e.cedarMissileBattery)return cedarTurretPose(e,cedarMissileMounts.find(m=>m.key===key));
  if(key==='depotTube')return depotTorpedoRack(e);
  const side=key==='disruptor'&&U.secondaries[e.launcherIndex]?true:'starboard';
- return hullMissileRack(e.model,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,side);
+ const spec=U.secondaries[key==='disruptor'?e.disruptorIndex:e.launcherIndex];
+ return portableRackFrame(e.model,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,side,.39,spec,.26,false,vesselHullMesh(e));
 }
 function npcFittingStrength(mount){
  if(mount.spec)return mount.spec.hitPoints*.15;
@@ -256,7 +257,7 @@ function fireCombatSalvo(e,aimPoint,victim,dt){
   }
   if(disrupt)e.disruptorStock=(e.disruptorStock??3)-1;
   const flown=surveyed?missileFlight(launcher,heading,e.vel):{vel:V.mul(heading,speed),speed,ttl:fitted?Math.max(6.5,secondaryLockRange(launcher)/speed+.25):4};
-  launchBolt(origin,flown.vel,{who:'enemy',...(fitted?{missileModel:true,missileIndex:index}:{}),radius:3,...flown,disrupt,damage,shieldDamage:launcher?.shieldDamage,missileKind:disrupt?'disruptor':launcher?.kind||'missile',col:'#ef9355',weaponKind:launcher?.kind==='emp'?'emp':'explosive',lanternRaidLeader:e.raidPilot&&e.outlawRole==='wing0',track:disrupt&&!surveyed?2.6:launcher?.tracking??.8,victim:victim?.id,source:e.id});
+  launchBolt(origin,flown.vel,{who:'enemy',...(fitted?{missileModel:true,missileIndex:index,roundScale:.26}:{}),radius:3,...flown,disrupt,damage,shieldDamage:launcher?.shieldDamage,missileKind:disrupt?'disruptor':launcher?.kind||'missile',col:'#ef9355',weaponKind:launcher?.kind==='emp'?'emp':'explosive',lanternRaidLeader:e.raidPilot&&e.outlawRole==='wing0',track:disrupt&&!surveyed?2.6:launcher?.tracking??.8,victim:victim?.id,source:e.id});
   soundAt('missile',e.pos,{kind:disrupt?'disruptor':launcher?.kind||'missile'});
   if(!victim){
    const warning='Incoming missile. Deploy countermeasures.';

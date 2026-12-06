@@ -201,7 +201,10 @@ function sweepHullSphere(hull,from,to,basis,scale,center,radius){
    const t=Math.max(0,(Math.sign(signed)*r-signed)/speed);
    if(t<=time){
     const at=V.add(origin,V.mul(delta,t)),pt=V.sub(at,V.mul(n,V.dot(V.sub(at,a),n)));
-    if(points.every((p,i)=>V.dot(V.cross(V.sub(points[(i+1)%3],p),V.sub(pt,p)),cross)>=-1e-8))record(t,pt);
+    // This edge test is a barycentric numerator. Its tolerance must shrink
+    // with the squared face area on small machined details.
+    const tolerance=1e-9*V.dot(cross,cross);
+    if(points.every((p,i)=>V.dot(V.cross(V.sub(points[(i+1)%3],p),V.sub(pt,p)),cross)>=-tolerance))record(t,pt);
    }
   }
   for(let i=0;i<3;i++){

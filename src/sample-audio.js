@@ -45,6 +45,22 @@ class SampleAudio {
   const take=choices.reduce((best,take)=>Math.abs(take.note-note)<Math.abs(best.note-note)?take:best);
   return this.play(take.file,to,at,2**((note-take.note)/12),volume,duration,position,attack);
  }
+ cloudAmbience(to,strength){
+  const ctx=this.ctx,now=ctx.currentTime;
+  if(!this.cloudLoop){
+   if(!strength)return;
+   const buffer=this.buffers.get('effects/dark-matter');
+   if(!buffer){this.load('effects/dark-matter');return}
+   const source=ctx.createBufferSource(),env=ctx.createGain();
+   source.buffer=buffer;source.loop=true;env.gain.value=0;
+   source.connect(env);env.connect(to);source.start(now,now%buffer.duration);
+   this.cloudLoop={source,env,last:now};
+  }
+  const loop=this.cloudLoop;
+  if(strength)loop.last=now;
+  if(now-loop.last>3){loop.source.stop();loop.source.disconnect();loop.env.disconnect();this.cloudLoop=null;return}
+  loop.env.gain.setTargetAtTime(.23*strength,now,.45);
+ }
  flyby(to,state){
   const ctx=this.ctx;
   if(!this.flybyBus){

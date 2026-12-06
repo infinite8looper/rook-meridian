@@ -164,6 +164,8 @@ function flyFoundryWard(ward,dt){
   if(!leader||updateNpcLane(ward,dt))return;
   const state=p.mission.convoy,entry=leader.rings[state.leg];
   if(leader.npcLane&&dist(ward.pos,entry.pos)<450&&startNpcLane(ward,entry,getE(entry.mate)))return;
+  // King's countermeasure_handicap_3 stays enabled for the whole 3 s cycle.
+  updateNpcCountermeasures(ward,dt);
   const enemy=nearest(world.filter(e=>(e.ambushSlot!==undefined||e.pursuer!==undefined)&&!e.dead&&!e.fleeing),ward.pos);
   if(!enemy||leader.npcLane||dist(enemy.pos,leader.pos)>3500){followWingSlot(ward,dt,[-95,40,-110],leader);return;}
   prepareNpc(ward);ward.fire-=dt;
@@ -198,7 +200,7 @@ function buildFoundryConvoy(stage){
     return existing||add('escort',spec.name,state.pos.slice(),{
       mission:true,convoy:i===0,freightSlot:i,health:state.hulls[i],maxHealth:foundryTransportHull,
       model,hullIndex:spec.model,...(surveyed?{vesselClass,freightPods:i===0?4:2,faction:'Deep Space Engineering'}:{}),
-      r:surveyed?(i===0?59:32):13,scale,gunSlots:0,turretLoadout:[carriage,carriage,carriage,carriage,pursuit],
+      r:surveyed?(i===0?59:32):13,scale,gunSlots:0,turretLoadout:[carriage,carriage,carriage,carriage,pursuit],cmStock:0,
       cargo:i===0?{'Food Rations':2000,Pharmaceuticals:2000}:{'Food Rations':2000}
     });
   }).filter(Boolean);
@@ -415,9 +417,9 @@ function saveFoundryFlight(){
     if(!enemy.foundryWard&&enemy.ambushSlot===undefined&&enemy.pursuer===undefined)continue;
     const flightState=enemy.dead?{lost:true}:{pos:enemy.pos.slice(),vel:enemy.vel.slice(),yaw:enemy.yaw,
       pitch:enemy.pitch,roll:enemy.roll,health:enemy.health,shield:enemy.shield,fire:enemy.fire,
-      cmStock:enemy.cmStock,pass:enemy.pass?.slice()};
+      cmStock:enemy.cmStock,cmCooldown:enemy.cmCooldown,pass:enemy.pass?.slice()};
     if(!enemy.dead&&enemy.fittingHealth)flightState.fittingHealth={...enemy.fittingHealth};
-    if(!enemy.dead&&enemy.foundryPass!==undefined&&enemy.weaponBank)
+    if(!enemy.dead&&(enemy.foundryWard||enemy.foundryPass!==undefined)&&enemy.weaponBank)
       flightState.weaponBank={...enemy.weaponBank,ready:{...enemy.weaponBank.ready}};
     if(enemy.foundryWard)state.ward={...flightState,npcLane:enemy.npcLane?{...enemy.npcLane}:null};
     else if(enemy.ambushSlot!==undefined)state.ambush[enemy.ambushSlot]=flightState;

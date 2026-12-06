@@ -496,7 +496,7 @@
       smooth(engineTone.frequency,f,.11);smooth(engineOvertone.frequency,f*(2.006+driveBoost*.027),.15);
       smooth(engineFilter.frequency,104+290*enginePower+365*driveBoost+138*cruise,.17);
       smooth(engineRush.gain,.11+.36*enginePower+1.17*driveBoost+.39*cruise,.21);
-      samples?.flyby(effects,state.passing);sceneAmbience(state,mode,now);
+      samples?.flyby(effects,state.passing);samples?.cloudAmbience(effects,mode==='flight'?state.darkMatter||0:0);sceneAmbience(state,mode,now);
       mediaTick(now,mode,combat);
     }
     if(!musicOn || playing?.ready) { nextBeat=0; return; }

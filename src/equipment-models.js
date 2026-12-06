@@ -434,8 +434,26 @@
     return normalize(m);
   }
   function launcherRack(item){const m=fresh(),heavy=item.kind==='torpedo';block(m,[0,-.48,0],[heavy?.9:1.35,.18,2.7],steel);for(const x of (heavy?[0]:[-.32,.32])){block(m,[x,-.34,0],[.1,.1,3],dark);for(const z of [-.9,.9])block(m,[x,-.22,z],[.36,.18,.14],silver);}block(m,[0,-.58,-.5],[.5,.15,.8],dark);return m;}
+  function launcherGuides(projectile,size,roundSize,rows){
+    const m=fresh(),bounds=contactTree(projectile),tip=Math.max(-bounds.lo[0],bounds.hi[0])*roundSize;
+    const trackX=rows ? .115 : 0,postX=trackX+tip+.006,postWidth=.012;
+    // Outer cheeks clear the diagonal fins. Their horizontal shoes meet the
+    // cylindrical casing at its equator. Both rounds can slide forward.
+    for(const z of [-.22,.10])for(const side of [-1,1]){
+      const from=[side*(tip/roundSize+.1),0,z/roundSize],hit=meshContact(projectile,from,[-side,0,0]);
+      if(!hit)continue;
+      const edge=trackX+(Math.abs(from[0])-hit.distance)*roundSize;
+      const y0=-.48*size,y1=rows+.010;
+      block(m,[side*postX/size,(y0+y1)/(2*size),z/size],[postWidth/size,(y1-y0)/size,.055/size],steel);
+      for(const y of rows?[0,rows]:[0]){
+        const width=postX-edge+.003;
+        block(m,[side*(postX-width/2)/size,y/size,z/size],[width/size,.014/size,.055/size],silver);
+      }
+    }
+    return m;
+  }
   function mountBase(){const m=fresh();block(m,[0,-.5,0],[1.25,.18,1.05],dark);ytube(m,0,0,-.41,-.22,.46,.46,steel,12);ytube(m,0,0,-.24,-.16,.48,.48,silver,12);return m;}
   function mountYoke(){const m=fresh();for(const side of [-1,1]){block(m,[side*.43,-.08,0],[.13,.45,.48],steel);frustum(m,[side*.35,0,0],[side*.55,0,0],.13,.13,gold,8);}return m;}
   const modelCache=new Map();function cached(type,item,build){const k=type+'|'+(typeof item==='string'?item:[item?.name,item?.kind,item?.tier,item?.color].join('|'));if(!modelCache.has(k)){if(modelCache.size>=28)modelCache.delete(modelCache.keys().next().value);modelCache.set(k,build(item));}return modelCache.get(k);}
-  globalThis.Items=Object.freeze({flare:spec=>cached('flare-body',spec,flareBody),mine:spec=>cached('mine-body',spec,mineBody),hardware:(item,type)=>cached('hardware-'+type,item,i=>hardwareModel(i,type)),launcherRack:i=>cached('launcher-rack',i,launcherRack),mountBase:()=>cached('mount-base','base',mountBase),mountYoke:()=>cached('mount-yoke','yoke',mountYoke),mountedWeapon:i=>cached('mounted-weapon',i,()=>weapon({...i,mounted:true})),projectile:i=>cached('projectile',i,projectile),commodity:i=>cached('good',i,commodity),weapon:i=>cached('weapon',i,weapon),description:(type,i)=>{const name=typeof i==='string'?i:i?.name;return itemLines[name]||familyNotes[i?.kind||name]||'';}});
+  globalThis.Items=Object.freeze({launcherGuides,flare:spec=>cached('flare-body',spec,flareBody),mine:spec=>cached('mine-body',spec,mineBody),hardware:(item,type)=>cached('hardware-'+type,item,i=>hardwareModel(i,type)),launcherRack:i=>cached('launcher-rack',i,launcherRack),mountBase:()=>cached('mount-base','base',mountBase),mountYoke:()=>cached('mount-yoke','yoke',mountYoke),mountedWeapon:i=>cached('mounted-weapon',i,()=>weapon({...i,mounted:true})),projectile:i=>cached('projectile',i,projectile),commodity:i=>cached('good',i,commodity),weapon:i=>cached('weapon',i,weapon),description:(type,i)=>{const name=typeof i==='string'?i:i?.name;return itemLines[name]||familyNotes[i?.kind||name]||'';}});
 })();
