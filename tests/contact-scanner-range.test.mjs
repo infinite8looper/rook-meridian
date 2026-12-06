@@ -39,6 +39,17 @@ test('radar separates contacts across the outer 1.5 km and keeps distant broadca
  assert.equal(run('echo(9000)'),1);
 });
 
+test('long-range seekers distinguish an ordinary contact from a transmitted objective',()=>{
+ const {run}=game();
+ run(`world=[];hazardZones=[];flight.pos=[0,0,0];flight.direction=V.basis();
+  p.secondary=U.secondaries.findIndex(s=>s.registry==='Hornet');
+  const contact=makeEnemy([0,0,2980]);const passive=missileReadiness(contact);
+  objectiveId=contact.id;const transmitted=missileReadiness(contact);
+  contact.pos[2]=3001;const beyond=missileReadiness(contact);`);
+ assert.equal(run('passive'),'NO HOSTILE TARGET');
+ assert.equal(run('transmitted'),'MISSILE READY');assert.equal(run('beyond'),'OUT OF RANGE');
+});
+
 test('losing an ordinary formation leader releases the autopilot and stale contact controls cannot follow it',()=>{
  const {run}=game();
  run(`world=[];hazardZones=[];flight.pos=[0,0,0];

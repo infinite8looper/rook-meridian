@@ -1215,11 +1215,12 @@ test('seventeen surveyed launchers keep their seeker, motor, fuse, cycle and pri
   const row=JSON.parse(run(`(()=>{const s=U.secondaries.find(s=>s.registry==='${registry}'),i=U.secondaries.indexOf(s);
    return JSON.stringify([secondaryLockRange(s),s.seekerFov,s.tracking,secondaryRefire(s),s.muzzle,s.motorAccel,s.motorBurn,s.lifetime,s.fuse,s.blast,s.price,cartridges.get('launcher/'+i).price,secondarySpeed(s)])})()`));
   assert.deepEqual(row,[range,cone,turn,cycle,muzzle,motor,burn,life,fuse,blast,price,Math.round(round),top],registry);
-  // Launch from a ship moving at 50 m/s, then fly the round out at three frame rates.
+  // A transmitted target fix lets the two long-range seekers exercise their full
+  // range beyond the ship's ordinary 2.5 km receiver. Test both launch speeds.
   for(const hz of [30,60,144]){
    run(`world=[];bolts=[];flight.pos=[0,0,0];flight.direction=V.basis();flight.vel=[0,0,0];flight.missileCD=0;flight.cruise=false;flight.charge=0;
     p.secondary=U.secondaries.findIndex(s=>s.registry==='${registry}');p.missiles=2;
-    var mark=makeEnemy([0,0,${range-20}]);focusId=mark.id;secondary();var shot=bolts.at(-1);shot.track=0;shot.pos=[0,5000,0];
+    var mark=makeEnemy([0,0,${range-20}]);objectiveId=mark.id;focusId=mark.id;secondary();var shot=bolts.at(-1);shot.track=0;shot.pos=[0,5000,0];
     var launch={speed:shot.speed,ttl:shot.ttl,radius:shot.radius,cone:shot.seekerCos,turn:U.secondaries[p.secondary].tracking,x:shot.vel[0]};
     for(let i=0;i<${Math.ceil(life*hz)+2};i++)updateProjectile(shot,1/${hz});
     flight.vel=[0,0,50];flight.missileCD=0;secondary();var moving=bolts.at(-1).speed`);
@@ -1236,7 +1237,9 @@ test('seventeen surveyed launchers keep their seeker, motor, fuse, cycle and pri
   var wide=makeEnemy([Math.sin(40*Math.PI/180)*400,0,Math.cos(40*Math.PI/180)*400]),near=makeEnemy([Math.sin(30*Math.PI/180)*400,0,Math.cos(30*Math.PI/180)*400])`);
  assert.equal(run('missileReadiness(wide)'),'AIM FORWARD');assert.equal(run('missileReadiness(near)'),'MISSILE READY');
  run("p.secondary=U.secondaries.findIndex(s=>s.registry==='Wasp')");assert.equal(run('missileReadiness(wide)'),'MISSILE READY');
- run("p.secondary=U.secondaries.findIndex(s=>s.registry==='Sunslayer');wide.pos=[0,0,2600]");assert.equal(run('missileReadiness(wide)'),'MISSILE READY');
+ run("p.secondary=U.secondaries.findIndex(s=>s.registry==='Sunslayer');wide.pos=[0,0,2600]");
+ assert.equal(run('missileReadiness(wide)'),'NO HOSTILE TARGET');
+ assert.equal(run('objectiveId=wide.id;missileReadiness(wide)'),'MISSILE READY');
  // The Silver Spire torpedo is not a surveyed model and keeps its own flight.
  assert.deepEqual(JSON.parse(run("(()=>{const s=U.secondaries.find(s=>s.registry==='Keystone');return JSON.stringify([s.muzzle===undefined,secondaryLockRange(s),secondaryRefire(s),secondarySpeed(s),s.tracking])})()")),[true,1150,1.4,165,.21]);
 });
