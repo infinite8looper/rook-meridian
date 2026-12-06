@@ -6,7 +6,9 @@ function crossing(difficulty='Normal'){
  const {run}=game();
  run(`prefs.difficulty=${JSON.stringify(difficulty)};p.system='Omicron Gamma';spawnLocal();enterFlight();
   flight.pos=laneRoutePort('hole:Unknown Gamma').pos.slice();Math.random=()=>.1;
-  updateFrontierPatrol(25);const leader=()=>world.find(e=>e.frontierSlot===0);
+  updateFrontierPatrol(3);for(const member of world.filter(e=>e.frontierSlot!=null)){
+   member.pos=member.wanderOrder.point.slice();flyFrontierPatrol(member,.01);
+  }const leader=()=>world.find(e=>e.frontierSlot===0);
   const reopen=()=>{save();startPilot('free')};`);
  return run;
 }

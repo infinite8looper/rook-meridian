@@ -56,9 +56,16 @@ function cityPatrolClear(from,to,solids,clearance,exterior=false){
 function cityCruiseFormation(s,arrival,random,request=flight){
  const exterior=!!s.outerFlight,r=exterior?s.outerFlight:s.innerFlight;
  const fits=exterior?point=>outerPatrolPlacement(r,point):point=>V.len(point)<=80000;
- const buzzFirst=arrival&&Math.floor(random()*9)===8;
  const clearance=contactTree(shipMesh(38)).radius*3;
  const ships=expeditionShips().filter(isFlightVessel),solids=world.filter(e=>!e.dead&&e.spherePart);
+ const course=cruiseFormationCourse(arrival,request,random,fits,ships,(from,to)=>cityPatrolClear(from,to,solids,clearance,exterior));
+ if(!course)return false;
+ const waves=r.raids??=[];
+ const group={...course,id:waves.length,count:4,joined:[],health:sphereInterceptorHull()};
+ waves.push(group);buildCityPatrol(s,group);return true;
+}
+function cruiseFormationCourse(arrival,request,random,fits,ships,clear){
+ const buzzFirst=arrival&&Math.floor(random()*9)===8;
  // On single-player system entry the request has zero velocity and permits
  // both cruise and flyby placement. If the first has no clear route, try the other.
  for(const buzz of arrival?[buzzFirst,!buzzFirst]:[false]){
@@ -78,12 +85,9 @@ function cityCruiseFormation(s,arrival,random,request=flight){
     if(cityPatrolSeats.some(seat=>{
      const pos=mountToWorld(seat,at,basis,1);
      return !fits(pos)||ships.some(e=>dist(e.pos,pos)<Math.hypot(300,e.r||0))||
-      !cityPatrolClear(pos,mountToWorld(seat,goal,basis,1),solids,clearance,exterior);
+      !clear(pos,mountToWorld(seat,goal,basis,1));
     }))continue;
-    const waves=r.raids??=[];
-    const group={id:waves.length,count:4,at,yaw,goal,flyby:buzz,joined:[],
-     health:sphereInterceptorHull()};
-    waves.push(group);buildCityPatrol(s,group);return true;
+    return {at,yaw,goal,flyby:buzz};
    }
   }
  }

@@ -11886,9 +11886,9 @@ test('the Hollow Crown trial holds survive partial tractors, separate graveyards
 test('frontier crossings bring one four-ship wing with three working emitters and keep attrition on reload',()=>{
  const run=game();run(`p.system='Omicron Gamma';spawnLocal();enterFlight();
  const gate=laneRoutePort('hole:Unknown Gamma');flight.pos=gate.pos.slice();Math.random=()=>.1;
- updateFrontierPatrol(24);const quiet=world.every(e=>e.frontierSlot==null);updateFrontierPatrol(1);
+ updateFrontierPatrol(2.99);const quiet=world.every(e=>e.frontierSlot==null);updateFrontierPatrol(.011);
  const wing=world.filter(e=>e.frontierSlot!=null),leader=wing[0],guns=npcWeaponMounts(leader);
- const axis=V.basis(leader.yaw)[2];advanceNpcWeapons(leader,.016);fireNpcGuns(leader,axis,null,false,V.add(leader.pos,V.mul(axis,300)),.016);
+ leader.pos=leader.wanderOrder.point.slice();flyFrontierPatrol(leader,.016);const axis=V.basis(leader.yaw)[2];advanceNpcWeapons(leader,.016);fireNpcGuns(leader,axis,null,false,V.add(leader.pos,V.mul(axis,300)),.016);
  const volleys=bolts.filter(b=>b.source===leader.id);flight.pos=V.add(leader.pos,[0,0,-50]);scanShip(leader);
  leader.health-=54;wing[2].dead=true;saveFrontierPatrol();p=JSON.parse(JSON.stringify(p));
  spawnLocal(true);const survivors=world.filter(e=>e.frontierSlot!=null);updateFrontierPatrol(42);`);
@@ -11902,8 +11902,8 @@ test('frontier crossings bring one four-ship wing with three working emitters an
 });
 
 test('alien weapon recovery rolls independently by net worth and the two prizes persist until tractored',()=>{
- const run=game();run(`p.system='Omicron Alpha';spawnLocal();enterFlight();flight.pos=[27325,0,-7711];
- Math.random=()=>.1;updateFrontierPatrol(25);const actor=world.find(e=>e.frontierSlot===0);
+ const run=game();run(`p.system='Omicron Alpha';spawnLocal();enterFlight();flight.pos=[27325,0,-5911];
+ Math.random=()=>.1;updateFrontierPatrol(3);const actor=world.find(e=>e.frontierSlot===0);
  const funds=p.credits,baseline=pilotWorth();p.credits+=646965-baseline;
  const ineligible=releaseFrontierWeapons(actor,()=>0);
  p.credits+=646964;const below=releaseFrontierWeapons(actor,()=>0);p.credits++;
