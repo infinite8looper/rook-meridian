@@ -85,6 +85,7 @@ function foundryState(stage,first,relay,escapeRing){
     state.checkpointRowanHits=state.rowanHits||0;
     state.leg=stage.kind==='escape'?1:0;
     state.phase=stage.kind==='escort'?'form':stage.kind==='kill'?'jam':'evade';
+    if(stage.kind==='escape'&&m.foundryRevision>=6&&first.gridRings)state.pittsburghArrival={};
     if(!state.pos&&stage.kind==='escort'&&m.foundryRevision>=4){
       const approach=V.unit(V.sub(relay.pos,first.pos));
       state.pos=V.sub(first.pos,V.mul(approach,230));
@@ -476,6 +477,11 @@ function steerFoundry(leader,state,point,dt,speed){
 
 function advanceFoundryConvoy(leader,dt){
   const state=p.mission.convoy,entry=leader.rings[state.leg];
+  const arrival=state.pittsburghArrival;
+  if(arrival&&!arrival.atDockRing&&['ride','arrive'].includes(state.phase)&&transit?.formation!==leader.id){
+    const ring=laneRoutePort('Pittsburgh')?.landingRing;
+    if(ring&&dist(flight.pos,ring)<=3800)arrival.atDockRing=true;
+  }
   if(entry.gridRings&&state.stage==='escort'&&!state.relayDisabled){
     if(state.jamDelay==null&&state.ride){
       const second=getE(entry.gridRings[1]);
@@ -518,7 +524,7 @@ function advanceFoundryConvoy(leader,dt){
     return;
   }
   if(state.phase==='couple'){
-    if(state.pilotCleared||dist(flight.pos,leader.pos)<360)beginFoundryRide(leader,state,entry);
+    if(arrival||state.pilotCleared||dist(flight.pos,leader.pos)<360)beginFoundryRide(leader,state,entry);
     return;
   }
   if(state.phase==='ride'){
@@ -556,7 +562,7 @@ function advanceFoundryConvoy(leader,dt){
     else state.phase='arrive';
     save();return;
   }
-  if(state.phase==='arrive'&&dist(flight.pos,leader.pos)<480){
+  if(state.phase==='arrive'&&(arrival?.atDockRing||dist(flight.pos,leader.pos)<480)){
     state.phase='report';state.time=0;
     const lost=foundryFreighters.filter((ship,i)=>state.hulls[i]<=0).map(ship=>ship.name);
     p.mission.foundryMissing=lost;
