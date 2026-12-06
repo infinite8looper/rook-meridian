@@ -12424,7 +12424,8 @@ const nativeWreckSpecs={
   wrecks:[[20785,0,-2621,40,0,20],[13065,0,16750,143,10,57]],hulls:['Rhino','Hammerhead'],
   loot:{0:[['Heavy Starbeam',2],['Adv. Starbeam Turret',5],['Alien Organisms',20]],1:[['BLUE BLAZE',2],['Gunslinger Mk I Turret',1],['Null Letter warheads',10]]},
   guns:{'Heavy Starbeam':[3,.12,false],'Adv. Starbeam Turret':[3,.12,true],'BLUE BLAZE':[10,.5,false],'Gunslinger Mk I Turret':[2,.12,true,750]}},
- 'Sigma-19':{offset:[-460,50,-16392],base:'Luxury Liner Laniakea',ship:'Humpback',ports:[],anchor:['Luxury Liner Laniakea',286,0,17012],
+ 'Sigma-19':{offset:[-460,50,-16392],base:'Luxury Liner Laniakea',ship:'Humpback',anchor:['Luxury Liner Laniakea',286,0,17012],
+  ports:[['hole:Sigma-17',22587,0,26793],['hole:Omicron Beta',5653,0,-19754],['hole:Sigma-13',-22453,0,10793],['hole:Honshu',-25702,0,-1184]],
   wrecks:[[-15952,200,-21049,45,0,30],[8672,0,-24758,40,35,-30],[20803,0,20244,30,0,30]],hulls:['Stiletto','Falcon','Centurion'],
   loot:{0:[['Wyrm Type 1',2],['Dragoon Type 1 Turret',1],['Cardamine',20]],1:[['Sunblast B',2],['Skyblast A Turret',1]],2:[['Angelito Mk II',2],['Angelito Mk I Turret',1],['Artifacts',20]]},
   guns:{'Wyrm Type 1':[8,.33,false],'Dragoon Type 1 Turret':[4,.25,true,701.799988],'Sunblast B':[7,.12,false],'Skyblast A Turret':[8,.12,true],
@@ -12439,20 +12440,23 @@ const nativeWreckSpecs={
   wrecks:[[-2591,0,-15716,30,0,20],[-10213,0,-28016,30,30,20]],hulls:['Rhino','Hawk'],
   loot:{0:[['Heavy Starbeam',2],['Adv. Starbeam Turret',5],['Construction Machinery',20]],1:[['Suncannon B',2],['Spangle dispenser',1],['Spangle decoy',20]]},
   guns:{'Heavy Starbeam':[3,.12,false],'Adv. Starbeam Turret':[3,.12,true],'Suncannon B':[6,.17,false]}},
- 'Stuttgart':{offset:[41203,50,37199],base:'Freiburg Station',ship:'Humpback',ports:[],anchor:['Freiburg Station',-41377,0,-36579],
+ 'Stuttgart':{offset:[41203,50,37199],base:'Freiburg Station',ship:'Humpback',anchor:['Freiburg Station',-41377,0,-36579],
+  ports:[['hole:Omega-11',-34280,0,59175],['hole:Dresden',75983,0,-8068]],
   wrecks:[[-28557,500,42245,30,45,50],[-27468,2000,40234,20,60,40],[62235,-1000,11231,30,45,70],[-51484,0,52389,-56,61,118],[77324,0,-19531,20,0,30]],
   hulls:['Banshee','Banshee','Armored Transport','Stiletto','Transport'],
   loot:{0:[['StealthBlade Mk II',2]],1:[['Stealthblade Mk I',2]],2:[['Starbeam Turret',6],['Luxury Consumer Goods',10]],
    3:[['Natter',2],['Natter Turret',1],['Light Arms',20]],4:[['Luxury Food',20]]},
   guns:{'StealthBlade Mk II':[7,.17,false],'Stealthblade Mk I':[6,.17,false],'Starbeam Turret':[1,.12,true],'Natter':[5,.17,false],'Natter Turret':[5,.17,true]}},
- 'Dresden':{offset:[19458,50,-18863],base:'Leipzig Station',ship:'Humpback',ports:[],anchor:['Leipzig Station',-19632,0,19483],
+ 'Dresden':{offset:[19458,50,-18863],base:'Leipzig Station',ship:'Humpback',anchor:['Leipzig Station',-19632,0,19483],
+  ports:[['hole:New Berlin',-13996,0,-29868],['hole:Omega-11',-32019,0,-5900],['hole:Stuttgart',-19726,0,-27448],['hole:Frankfurt',36455,0,-1101]],
   wrecks:[[-6314,0,-31379,20,0,10]],hulls:['Humpback'],
   loot:{0:[['Adv. Starbeam',2],['Adv. Starbeam Turret',4],['Diamonds',20]]},
   guns:{'Adv. Starbeam':[2,.12,false],'Adv. Starbeam Turret':[3,.12,true]}},
  'Magellan':{offset:[0,0,0],base:'Freeport 4',ship:'Humpback',ports:[],needs:'wayfarerSurvey',anchor:['Freeport 4',6366,0,3462],
   fields:[['Lantern ice field · ice','Local signal loss · sensor interference']],
   wrecks:[[-25659,3000,38036,0,0,0]],hulls:['Transport'],loot:{0:[['Gate/Lane Parts',13]]},guns:{}},
- 'Cortez':{fields:[['Local signal loss · sensor interference','Longnight Bank · ice field']],offset:[-3092,50,-23138],base:'Montezuma Base',ship:'Humpback',ports:[],anchor:['Montezuma Base',2918,0,23758],
+ 'Cortez':{fields:[['Local signal loss · sensor interference','Longnight Bank · ice field']],offset:[-3092,50,-23138],base:'Montezuma Base',ship:'Humpback',anchor:['Montezuma Base',2918,0,23758],
+  ports:[['hole:Magellan',8809,0,29755],['hole:California',33437,0,13384]],
   wrecks:[[-27337,-2000,9704,10,0,20]],hulls:['Armored Transport'],
   loot:{0:[['Starbeam Turret',6],['Gold',10]]},guns:{'Starbeam Turret':[1,.12,true]}}
 };
@@ -12471,7 +12475,7 @@ function nativeWreckAudit(system){
  // Every wreck keeps its retail offset from every listed base and fold, so also from the nearest.
  const bearings=hulls.every((w,i)=>spec.ports.every(([name,x,y,z])=>dist(V.sub(w.pos,laneRoutePort(name).pos),V.sub(spec.wrecks[i].slice(0,3),[x,y,z]))<1e-9));
  const models=hulls.map(w=>Models.names[w.model]);
- // Where no port moves, the main base stays on its berth and that berth is its retail fix under the offset.
+ // The established berth anchors the retail coordinates of these wrecks.
  const anchored=!!spec.anchor&&dist(laneRoutePort(spec.anchor[0]).pos,at(spec.anchor.slice(1)))<1e-9&&
   hulls.every((w,i)=>dist(V.sub(w.pos,laneRoutePort(spec.anchor[0]).pos),V.sub(spec.wrecks[i].slice(0,3),spec.anchor.slice(1)))<1e-9);
  const bodies=world.filter(e=>['station','planet','hole','gate','rock','hazard','lane'].includes(e.kind));
@@ -12561,16 +12565,18 @@ test('the two Rift-41 wrecks keep their chart fixes, the unmarked guns, ten warh
  nativeWreckGates('Omega-41','Freeport 5',2);
 });
 
-// A table that moves no port: the chapter rule and the in-flight save rule still hold, every port
-// stays where the older chart had it, a contract in the system does not hide the hulls, and a
-// chart that needs a survey flag stays shut without it.
+// A wreck survey keeps the established ports. The separate post-campaign hole
+// survey places its listed mouths in the same retail frame as the wrecks.
 function fixedWreckGates(system,count){
  const spec=nativeWreckSpecs[system],start=`p.system=${JSON.stringify(system)};p.port=${JSON.stringify(spec.base)};`;
- const fixes=`JSON.stringify(world.filter(e=>['station','hole','gate','planet'].includes(e.kind)).map(e=>[e.name,e.pos]))`;
+ const fixes=`JSON.stringify(world.filter(e=>['station','hole','gate','planet'].includes(e.kind)).map(e=>[e.kind==='hole'?'hole:'+e.destination:e.name,e.pos]))`;
  const story=game();story(`p=newPilot('free');p.slot='classic';p.chapter=12;${start}spawnLocal();
  const early=world.filter(e=>e.outerWreck).length,before=${fixes};p.chapter=13;spawnLocal();
  const late=world.filter(e=>e.outerWreck&&e.kind==='wreck').length,after=${fixes};`);
- assert.equal(story('early'),0);assert.equal(story('late'),count);assert.equal(story('after'),story('before'));
+ assert.equal(story('early'),0);assert.equal(story('late'),count);
+ const holes=new Map(spec.ports.map(([key,...raw])=>[key,raw.map((v,i)=>v+spec.offset[i])]));
+ const expected=JSON.parse(story('before')).map(([key,old])=>[key,holes.get(key)??old]);
+ assert.deepEqual(JSON.parse(story('after')),expected);
  const old=game();old(`p=newPilot('free');p.system=${JSON.stringify(system)};p.port=null;p.loc={pos:[850,120,-900]};spawnLocal(true);
  const adrift=world.filter(e=>e.outerWreck).length;p.port=${JSON.stringify(spec.base)};p.loc=null;spawnLocal();
  const docked=world.filter(e=>e.outerWreck&&e.kind==='wreck').length;`);
