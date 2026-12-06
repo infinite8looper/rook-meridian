@@ -92,7 +92,7 @@ function buildOuterSphere(s){
  }
  if(r.wingsAt!=null)for(const [g,fix] of outerWatches.entries()){
   const form=surveyFormation(fix,ridgeHeading,(x,y,z)=>[x,y,z]);
-  for(const [i,offset] of [[-25,0,0],[25,0,0],[0,25,0]].entries()){
+  for(const [i,offset] of sphereGuardSeats.entries()){
    const guard=rescueActor('outer'+g+'-'+i,'Choir barrier wing '+(g+1)+' · '+(i+1),38,form.position(offset),r.guardHull,true,
     {outerGuard:g,passSlot:i,npcHull:cityPatrolHull,pilotLevel:13,gunSlots:3,gunIndex:pulse,gunLoadout:[pulse,pulse,pulse],
      turretLoadout:[],cmStock:0,mineStock:0,missileStock:0,disruptorStock:0,cargo:{},guardBots:4,
@@ -132,6 +132,7 @@ function outerGuardReport(e){
   magazines:sphereInterceptorStores(e)};
 }
 function updateSphereInterceptor(e,dt){
+ if(sphereInterceptor(e))updateSphereFormationDamage(e,dt);
  const bank=npcWeaponBank(e),control=bank.guard??={
   range:600*1.1*(.7+.6*Math.random()),aimTime:0,
   slots:Array.from({length:3},()=>({burst:1+2*Math.random(),rest:.5+Math.random(),period:0,phase:0}))
@@ -174,6 +175,7 @@ function moveOuterActor(e,s,dt){
  if(r.wingsAt==null){steerPatrol(e,V.add(outerMoonFix,e.outerSlot),285,dt);return true}
  if(e.expeditionRole==='kade'&&!r.centre){steerPatrol(e,[0,880,0],315,dt);return true}
  const victim=outerVictim(e,s);
+ if(e.outerGuard!=null&&flySphereCombatStation(e,victim,dt))return true;
  if(victim&&dist(e.pos,victim.pos)>580){
   steerPatrol(e,victim.pos,e.expeditionFoe?285:330,dt);
   if(e.outerGuard!=null&&dist(e.pos,victim.pos)<e.weaponBank.guard.range){

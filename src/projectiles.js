@@ -8,7 +8,9 @@ function combatAttackerId(ship){
  return ship.damageId;
 }
 function recordCombatDamage(ship,attacker,amount){
- if(!attacker||!(amount>0)||!Number.isFinite(amount))return;
+ if(!(amount>0)||!Number.isFinite(amount))return;
+ if(sphereInterceptor(ship))recordSphereWingDamage(ship,amount);
+ if(!attacker)return;
  const totals=ship.damageContributors??=[],previous=totals.find(row=>row[0]===attacker);
  if(previous)previous[1]+=amount;
  else totals.push([attacker,amount]);

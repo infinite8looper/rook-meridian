@@ -225,7 +225,7 @@ function fireSphereEscortGuns(e,victim,dt){
 // Resolve the live owner, target and decoy IDs after the sector is rebuilt.
 // A shot whose target has died keeps coasting until contact or expiry.
 function saveSphereEscortFire(run){
- const rounds=bolts.filter(b=>b.escortRound&&b.age<b.ttl);
+ const rounds=bolts.filter(b=>(b.escortRound||b.sphereLockRole)&&b.age<b.ttl);
  run.escortRounds=rounds.map(({source,victim,...b})=>({...b,pos:b.pos.slice(),vel:b.vel.slice()}));
  const diverted=new Set(rounds.map(b=>b.decoy).filter(Boolean));
  run.escortFlares=world.filter(e=>!e.dead&&e.flareSpec&&(e.ownerEntity?.escortFit||e.escortOwnerRole||diverted.has(e.id))).map(e=>({
@@ -246,7 +246,11 @@ function restoreSphereEscortFire(run){
   flares.set(f.id,flare.id);
  }
  for(const b of run.escortRounds||[]){
-  const victim=b.escortTarget&&expeditionShip(b.escortTarget),decoy=flares.get(b.decoy);
+  const role=b.sphereLockRole||b.escortTarget,victim=role&&expeditionShip(role),decoy=flares.get(b.decoy);
+  if(b.sphereLockRole){
+   bolts.push({...b,pos:b.pos.slice(),vel:b.vel.slice(),lock:victim?.id??-1,decoy,track:(b.decoy?decoy:victim)?b.track:0});
+   continue;
+  }
   const tracking=(b.decoy?decoy:victim)?b.track:0;
   bolts.push({...b,pos:b.pos.slice(),vel:b.vel.slice(),source:expeditionShip(b.escortRound)?.id??'sphere/'+b.escortRound,
    victim:victim?.id??-1,decoy,track:tracking});

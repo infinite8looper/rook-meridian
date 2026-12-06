@@ -156,6 +156,7 @@ function moveInnerActor(e,s,dt){
   if(flyCityPatrolArrival(e,s,dt))return true;
  }
  const victim=innerVictim(e,s);
+ if(e.cityPatrol&&flySphereCombatStation(e,victim,dt))return true;
  if(r.split&&(e.expeditionRole==='kade'||e.expeditionRole==='ward')){
   // Both escort orders name the same port-aft point on the player's ship.
   // Leave one hull-width of clearance on each side while both are alive.

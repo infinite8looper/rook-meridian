@@ -906,7 +906,7 @@ function secondary(){if(mode!=='flight'||warp||transit||flight.cruise||flight.ch
  launchBolt(launchPosition,vel,{
   missileModel:true,missileIndex:p.secondary,missileKind:spec.kind,
   col:spec.kind==='emp'?'#9aedff':'#ffa664',radius:3.6,damage:spec.damage,shieldDamage:spec.shieldDamage,
-  weaponKind:spec.kind==='emp'?'emp':'explosive',track:spec.tracking,lock:t.id,patrolCrossfire:aimingAtFoundryEnemy(launchPosition,null,spec,t),
+  weaponKind:spec.kind==='emp'?'emp':'explosive',track:spec.tracking,lock:t.id,...(sphereInterceptor(t)?{sphereLockRole:t.expeditionRole}:{}),patrolCrossfire:aimingAtFoundryEnemy(launchPosition,null,spec,t),
   disrupt:spec.kind==='disruptor',...flown
  });sound('missile',{kind:spec.kind,pan:slot%2?.36:-.36})
 }

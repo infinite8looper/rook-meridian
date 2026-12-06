@@ -45,6 +45,7 @@ function moveOuterPatrol(e,s,dt){
  updateSphereInterceptor(e,dt);
  if(flyCityPatrolArrival(e,s,dt))return true;
  const victim=outerVictim(e,s);
+ if(flySphereCombatStation(e,victim,dt))return true;
  if(victim){
   if(dist(e.pos,victim.pos)<550)return false;
   steerPatrol(e,victim.pos,325,dt);
