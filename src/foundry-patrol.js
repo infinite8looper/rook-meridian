@@ -78,7 +78,7 @@ function buildRescue(stage) {
 function fitCinderBatteries(craft){
   if(!craft||craft.prisonBatteries)return;
   const gun=U.guns.findIndex(g=>g.registry==='Prison liner turret');
-  Object.assign(craft,{prisonBatteries:true,shield:0,gunSlots:0,gunIndex:gun,turretLoadout:Array(5).fill(gun),
+  Object.assign(craft,{prisonBatteries:true,pilotLevel:10,shield:0,gunSlots:0,gunIndex:gun,turretLoadout:Array(5).fill(gun),
     faction:'Liberty Police, Inc.',vesselClass:'Prison liner'});
 }
 

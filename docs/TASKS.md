@@ -642,7 +642,8 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [ ] Verify service-bay controls, salvage effects and ship trade feedback visually.
 - [x] Match original prices and carry limits. Both canisters cost 200 credits and all 31 hulls carry the retail limit.
 - [x] Restore 600 original hull points per nanobot and 300 original shield points per battery. A single press uses the number actually needed, up to the pilot’s reserve. Check starter and heavy hull conversions, armour upgrades and a partially recharged collapsed shield.
-- [ ] Match original drop distributions. Retail lists each canister separately by toughness level: nanobots 8 to 19%, batteries 27 to 44%, one each at low levels up to six to ten at level 19. The game makes one roll (12% nanobots, 30% batteries) for one to three.
+- [x] Use all 38 rank-based repair drops, including independent supply rolls, inclusive counts, the rank-100 upper boundary and the Nomad exemption.
+- [ ] Replace the gun-class rank fallback with surveyed original spawn grades as individual campaign and independent encounters are reconstructed. Check the nine commodity families listed separately under PhantomLoot.
 
 ## Shield recovery pass
 

@@ -124,7 +124,7 @@ function buildSiltPilot(role,slot,pos){
  const turret=U.guns.findIndex(g=>g.registry===spec.turret),e=makeEnemy(pos,false,slot,{model:hull.model});
  const difficulty=prefs.difficulty==='Cadet'?.68:prefs.difficulty==='Ace'?1.35:1;
  const hp=Math.round(spec.hullPoints*1.873887*.04*difficulty),shield=Math.round(10127*.15*difficulty);
- return Object.assign(e,{siltRole:role,siltSlot:slot,name:(role==='scout'?'Castaway sounder ':'Guild survey wing ')+(slot+1),
+ return Object.assign(e,{siltRole:role,pilotLevel:18,siltSlot:slot,name:(role==='scout'?'Castaway sounder ':'Guild survey wing ')+(slot+1),
   faction:spec.faction,hullIndex:U.ships.indexOf(hull),vesselClass:hull.name,shield,maxShield:shield,health:hp,maxHealth:hp,
   gunSlots:spec.guns,gunIndex:gun,gunLoadout:Array(spec.guns).fill(gun),turretLoadout:[turret],fitClass:10,
   missileStock:role==='scout'?20:0,launcherIndex:role==='scout'?U.secondaries.findIndex(w=>w.registry==='Catapult'):undefined,
@@ -173,21 +173,26 @@ function updateSiltPatrol(dt){
  for(let i=0;i<Math.min(count,4-wing.length);i++){
   const pos=V.add(lead,V.add(V.mul(side,i*77),[0,i*16,0]));
   if(!zoneDepth(siltSound,pos)||world.some(q=>!q.dead&&['planet','station','hole','gate','rock'].includes(q.kind)&&dist(q.pos,pos)<q.r+60))continue;
-  const e=buildSiltPilot(role,state.nextSlot++,pos);e.raidGroup=raidGroup;e.yaw=Math.atan2(-course[0],-course[2]);e.vel=V.mul(course,-130);
+  const e=buildSiltPilot(role,state.nextSlot++,pos);if(role==='hunter'&&raidGroup!=='silt/'+e.siltSlot)e.pilotLevel=17;
+  e.raidGroup=raidGroup;e.yaw=Math.atan2(-course[0],-course[2]);e.vel=V.mul(course,-130);
  }
  return true;
 }
 function saveSiltPatrol(){
  const state=p.siltPatrol;if(!state)return;
  if(!chartedDawnWorlds()||p.port){delete p.siltPatrol;return}
- state.ships=world.filter(e=>e.siltRole&&!e.dead).map(e=>({...combatShipSnapshot(e),role:e.siltRole,slot:e.siltSlot,raidGroup:e.raidGroup,
+ state.ships=world.filter(e=>e.siltRole&&!e.dead).map(e=>({...combatShipSnapshot(e),role:e.siltRole,slot:e.siltSlot,pilotLevel:e.pilotLevel,raidGroup:e.raidGroup,
   missileStock:e.missileStock,mineStock:e.mineStock,mineDelay:e.mineDelay,retaliating:e.retaliating,aggressed:e.aggressed}));
  state.mines=world.filter(e=>e.siltMine&&!e.dead).map(e=>({id:e.siltMine,owner:e.siltOwner,pos:e.pos.slice(),vel:e.vel.slice(),life:e.life,safe:Math.max(0,e.safeUntil-simTime)}));
 }
 function restoreSiltPatrol(restore,arrival){
  const state=p.siltPatrol;if(!state)return;
  if(!chartedDawnWorlds()||!restore||arrival||p.port){delete p.siltPatrol;return}
- for(const {role,slot,...saved} of state.ships||[])if(siltFleets[role]&&saved.pos?.every(Number.isFinite))Object.assign(buildSiltPilot(role,slot,saved.pos),saved);
+ for(const {role,slot,...saved} of state.ships||[]){
+  if(!siltFleets[role]||!saved.pos?.every(Number.isFinite))continue;
+  const e=Object.assign(buildSiltPilot(role,slot,saved.pos),saved);
+  if(saved.pilotLevel==null&&role==='hunter'&&saved.raidGroup&&saved.raidGroup!=='silt/'+slot)e.pilotLevel=17;
+ }
  for(const mine of state.mines||[]){
   const spec=Hardware.mine.find(m=>m.id===mine.id);if(spec)patrolMine(spec,mine.pos,mine.vel,mine.life,mine.safe,mine.owner);
  }

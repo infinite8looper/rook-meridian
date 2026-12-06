@@ -1374,7 +1374,48 @@ test('guns, launchers, generators, thrusters, droppers, rounds and canisters tak
  run('p.cargo.Water=holdSize()');assert.equal(run('load()'),run('holdSize()'));
 });
 test('downsizing rejects excess repair supplies without charging or discarding them',()=>{const run=game();run(`mountViewer=()=>{};p.ship=26;p.bots=11;p.bats=5;p.credits=1000000;p.port=world[0].name;selectedShip=0;purchaseShip()`);assert.equal(run('p.ship'),26);assert.equal(run('p.credits'),1000000);assert.equal(run('p.bots'),11);run(`sellRepairSupply('bots');purchaseShip()`);assert.equal(run('p.ship'),0);assert.equal(run('p.bots'),10);});
-test('combat repair drops exclude structures and retain their supply type',()=>{const run=game();run(`world=[];let e=makeEnemy([0,0,100]);let bots=dropRepairSupplies(e,.05),bats=dropRepairSupplies(e,.2);e.structure=true;let none=dropRepairSupplies(e,0)`);assert.equal(run('bots.repairSupply'),'bots');assert.equal(run('bats.repairSupply'),'bats');assert.equal(run('none'),null);});
+test('destroyed pilot rank selects independent repair rolls with inclusive stack sizes',()=>{
+ const run=game(true);
+ run(`world=[];const e=makeEnemy([0,0,100]);Object.assign(e,{model:0,faction:'Bounty Hunters Guild',pilotLevel:6});
+  function drops(values){let i=0;return dropRepairSupplies(e,()=>values[i++]).map(pod=>[pod.repairSupply,pod.amount])}`);
+ const check=(code,expected)=>assert.deepEqual(JSON.parse(run('JSON.stringify('+code+')')),expected);
+ check('drops([.119,0,.269,.99999])',[['bots',1],['bats',2]]);
+ check('drops([.12,.27])',[]);
+ run('e.pilotLevel=19;p.credits=0');
+ check('drops([.11999,.9999,.37999,0])',[['bots',10],['bats',6]]);
+ run('e.pilotLevel=100;p.credits=999999999');
+ check('drops([.12,.379,.59])',[['bats',8]]);
+ for(const record of [{pilotLevel:101},{pilotLevel:-1},{pilotLevel:1,structure:true},{pilotLevel:1,structure:false,faction:'Nomads'}]){
+  run('Object.assign(e,'+JSON.stringify(record)+')');check('drops([0,0,0,0])',[]);
+ }
+ run("Object.assign(e,{pilotLevel:0,capital:true,faction:'Liberty Navy'})");
+ check('drops([0,0,.36])',[['bots',1]]);
+});
+
+test('chart crews keep their spawn grades in both patrol seats and freight holds',()=>{
+ const run=game(),from=code=>JSON.parse(run('JSON.stringify('+code+')'));
+ run(`const levels=(r,fleet)=>[0,1].map(seat=>npcSalvageRank(createSaffronPatroller(r,fleet,seat,0,seat,0,false,[0,0,100])));
+  const survey=(system)=>frontierPatrolSurveys.get(system).routes[0];`);
+ assert.deepEqual(from("levels(survey('Omicron Gamma'),'hunter')"),[18,17]);
+ assert.deepEqual(from("levels(survey('Tau-23'),'hunter')"),[11,10]);
+ assert.deepEqual(from("levels(saffronPatrolRoutes[0],'assay')"),[11,10]);
+ assert.deepEqual(from("levels(furnaceRoutes[0],'corsair')"),[13,12]);
+ assert.deepEqual(from("levels(furnaceRoutes.find(r=>r.fleet==='furnace'),'furnace')"),[12,11]);
+ assert.deepEqual(from("walkerPacketRoutes.map(r=>npcSalvageRank(walkerPacket(r,0,[0,0,100],0,true)))"),[12,12]);
+ assert.equal(run("npcSalvageRank({shelfLevel:15,gunIndex:0})"),15);
+ run(`p.system='Omicron Alpha';p.dawnWorldSurvey=1;p.port=null;
+  p.siltPatrol={ships:[0,1,2].map(slot=>({role:'hunter',slot,raidGroup:'silt/0',pos:[0,0,100+slot]}))};
+  restoreSiltPatrol(true,false);`);
+ assert.deepEqual(from("world.filter(e=>e.siltRole).map(npcSalvageRank)"),[18,17,17]);
+ for(let index=0;index<13;index++){
+  run("p.mission={source:'story',index:"+index+"}");
+  assert.equal(run("npcSalvageRank(add('enemy','Squadron fighter',[0,0,100],{model:5,mission:true,gunIndex:0}))"),index+1);
+ }
+ run("p.mission={source:'story',index:2};const promoted=returnActor('pilot0','Directorate heavy fighter',15,[0,0,200],150,{returnPilot:true,gunIndex:6})");
+ assert.equal(run("npcSalvageRank(promoted)"),3);
+ run("p.mission={source:'job',index:10}");
+ assert.equal(run("add('enemy','Board target',[0,0,100],{model:5,mission:true,gunIndex:0}).pilotLevel"),undefined);
+});
 test('all 31 surveyed hulls carry their nanobot and battery limits and both canisters cost 200 credits',()=>{
  const run=game();
  // registry, nanobot limit (the battery limit is the same on every source hull)

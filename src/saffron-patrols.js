@@ -88,7 +88,7 @@ const saffronPatrolRoutes = [
    [9519, 2099, 92, 12569],
    [5732, 6175, -67, 21910],
   ]},
-].map(route=>chartPatrolRoute(route));
+].map(route=>chartPatrolRoute({...route,leaderLevel:['assay','furnace','guild'].includes(route.fleet)?11:12}));
 function chartPatrolRoute(route,translate){
  const lines=route.zones.map(([x,z,bearing,length])=>{
   const center=translate?translate([x,0,z]):[x,0,z],axis=V.basis(bearing*Math.PI/180)[2],half=V.mul(axis,length/2);
@@ -146,7 +146,7 @@ function createSaffronPatroller(route,fleet,slot,group,place,leg,reverse,pos){
  const fit=fleet==='assay'||fleet==='furnace'?'company':fleet==='hessian'&&place?'hessianWing':fleet;
  const spec=route.fitting||(route.area?furnaceAreaFitting(fleet,route.level,!route.flat&&place>0):route.key.startsWith('bw04/')?furnacePatrolFitting(fleet,place):saffronFittings[fit]);
  const e=fitSaffronFighter(fit,saffronFactions[fleet],pos,slot,spec);
- return Object.assign(e,{saffronPatrol:route.key,patrolFleet:fleet,patrolSlot:slot,patrolGroup:group,patrolPlace:place,
+ return Object.assign(e,{saffronPatrol:route.key,pilotLevel:(route.leaderLevel??route.level)-(place>0&&!route.flat?1:0),patrolFleet:fleet,patrolSlot:slot,patrolGroup:group,patrolPlace:place,
   patrolLeg:leg,patrolReverse:reverse,name:route.name+' '+(group+1)+'–'+(place+1)});
 }
 function saffronWingOffset(place,route){

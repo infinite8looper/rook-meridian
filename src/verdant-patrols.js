@@ -15,5 +15,5 @@ registerFrontierPatrolSurvey('Tau-23',()=>p.verdantSurvey&&(p.slot==='free'||p.c
   zones:[[10631, -95, -42, 16686], [5092, 13692, 0, 15132], [-5004, 22085, -85, 20299], [-4983, 14476, 130, 26375]]},
  {key:'bw08/outcasts5',name:'Verdant mining patrol',fleet:'outcast',closed:true,order:[1, 2, 3, 4, 5, -2, -1],
   zones:[[16165, 2205, 3, 17355], [14916, 13014, -38, 5398], [13168, 17910, -2, 5514], [11024, 20792, -86, 4087], [11107, 17994, 144, 7228]]}
-].map(route=>({...route,cruiseArrival:true,playerSlot:[0,-50,-105],
+].map(route=>({...route,leaderLevel:11,cruiseArrival:true,playerSlot:[0,-50,-105],
  wingOffsets:[[0,0,0],[-45,0,-14],[45,0,-14],[-90,0,-26]],fitting:verdantPatrolFittings[route.fleet]})));

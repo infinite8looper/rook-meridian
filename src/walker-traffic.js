@@ -18,7 +18,7 @@ function walkerPacketManifest(slot,outbound,route){
 }
 function walkerPacket(route,slot,pos,leg,outbound,fleet='hessian'){
  const e=fitSaffronFighter(fleet,saffronFactions[fleet],pos,slot,route.id.startsWith('bw04/')?furnacePatrolFitting(fleet,0):saffronFittings[fleet]);
- return Object.assign(e,{walkerPacket:route.id,packetFleet:fleet,packetSlot:slot,packetLeg:leg,packetOutbound:outbound,
+ return Object.assign(e,{walkerPacket:route.id,pilotLevel:route.id.startsWith('bw04/')?13:12,packetFleet:fleet,packetSlot:slot,packetLeg:leg,packetOutbound:outbound,
   name:route.name+' '+(slot+1),personality:'merchant',cargo:walkerPacketManifest(slot,outbound,route)});
 }
 function localPacketRoutes(){return chartedFurnace()?furnacePackets:walkerPacketRoutes}
