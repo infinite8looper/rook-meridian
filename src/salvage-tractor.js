@@ -31,11 +31,12 @@ function tractorOrigin(pos=flight.pos){
  return mountToWorld(socket.surface,pos,flight.direction,pilotHullScale);
 }
 function wreckSalvage(e){return e?.kind==='salvage'&&Number.isInteger(e.burialSlot)}
-function tractorSalvage(e){return ordinarySalvage(e)||wreckSalvage(e)||Number.isInteger(e?.recoveryCase)||!!e?.courierPacket||!!e?.physicalPod||Number.isInteger(e?.boatIndex)}
+function tractorSalvage(e){return !!e?.artifactCase||ordinarySalvage(e)||wreckSalvage(e)||Number.isInteger(e?.recoveryCase)||!!e?.courierPacket||!!e?.physicalPod||Number.isInteger(e?.boatIndex)}
 function inTractorRange(e){
  return tractorSalvage(e)?dist(tractorOrigin(),e.pos)<=tractorReach:dist(flight.pos,e.pos)<=fieldRange(e);
 }
 function tractorRoom(e){
+ if(e.artifactCase)return !p.artifacts?.[e.artifactCase]&&load()<holdSize();
  if(e.boatIndex!==undefined){
   const boat=p.mission?.escapeFlight?.boats?.[e.boatIndex];
   return step()?.escapeFlight&&boat&&!boat.aboard;
@@ -56,6 +57,7 @@ function tractorRoom(e){
  return U.goods.some(g=>g.name===e.good)&&load()<holdSize();
 }
 function takeLooseSalvage(e,elapsed){
+ if(e.artifactCase)return collectArtifact(e);
  if(e.boatIndex!==undefined)return rescueResoluteBoat(e);
  if(e.physicalPod)return collectAshbyPod(e,elapsed);
  if(e.courierPacket)return collectCourier(e);
@@ -109,9 +111,11 @@ function updateSalvageTractor(dt,worldStep=false){
   if(step>0&&wreckSalvage(e))e.reeledFromWreck=true;
   if(step>0&&(e.recoveryCase!==undefined||e.courierPacket))e.towedCase=true;
   e.pos=V.mix(e.pos,origin,step/pull.haul);pull.haul-=step;
+  if(e.artifactCase)p.looseArtifacts[e.artifactCase]=e.pos.slice();
   if(pull.haul>1e-9)continue;
   e.pos=origin.slice();targets.delete(e);delete e.tractor;
   if(tractorRoom(e)&&prisonerTow?.pod!==e)takeLooseSalvage(e,dt-time+step);
+  else if(e.artifactCase)notify('Cargo hold full · artifact remains outside.');
  }
  return prisonerTow;
 }
@@ -120,12 +124,13 @@ function drawSalvageTractor(r){
  const origin=tractorOrigin();
  for(const e of targets){
   const pull=e.tractor;if(!pull||e.dead||!world.includes(e))continue;
-  const distance=dist(origin,e.pos);if(!distance){r.glow(origin,tractorColor,2);continue}
+  const color=e.artifactCase?'#e2a2ff':tractorColor;
+  const distance=dist(origin,e.pos);if(!distance){r.glow(origin,color,2);continue}
   const tip=pull.haul===null?V.mix(origin,e.pos,Math.min(1,pull.reach/distance)):e.pos;
   if(dist(tip,origin)<.05)continue;
-  r.beam(origin,tip,tractorColor,.65,true);
-  r.glow(tip,tractorColor,2);
-  if(pull.haul!==null)for(let i=0;i<7;i++)r.glow(V.mix(tip,origin,(simTime*1.7+i/7)%1),tractorColor,1.5);
+  r.beam(origin,tip,color,.65,true);
+  r.glow(tip,color,2);
+  if(pull.haul!==null)for(let i=0;i<7;i++)r.glow(V.mix(tip,origin,(simTime*1.7+i/7)%1),color,1.5);
  }
 }
 // Loose cargo and inventory settle in the same pilot snapshot. Named field rewards
@@ -139,6 +144,10 @@ function saveLooseSalvage(){
  for(const e of world){
   if(e.dead)continue;
   const wreckLot=wreckSalvage(e);
+  if(e.artifactCase){
+   if(e.tractor&&!transit&&!warp)items.push({artifactCase:e.artifactCase,pos:e.pos.slice(),tractor:{...e.tractor},selected:focusId===e.id});
+   continue;
+  }
   if(!wreckLot&&!ordinarySalvage(e))continue;
   if(wreckLot&&!e.reeledFromWreck&&!e.tractor)continue;
   const item={name:e.name,pos:e.pos.slice(),r:e.r,scale:e.scale};
@@ -166,7 +175,10 @@ function restoreLooseSalvage(restore,arrival){
   if(!item||!Array.isArray(item.pos)||item.pos.length!==3||!item.pos.every(Number.isFinite))continue;
   const {name,pos,tractor}=item;
   let e;
-  if(Number.isInteger(item.burialSlot)){
+  if(item.artifactCase){
+   e=world.find(q=>q.artifactCase===item.artifactCase);
+   if(e&&item.selected)focusId=e.id;
+  }else if(Number.isInteger(item.burialSlot)){
    // The wreck ledger creates the surviving lots, including the remainder of
    // a partially emptied case. Restore only how far this one has travelled.
    e=world.find(q=>wreckSalvage(q)&&q.burialSerial===item.burialSerial&&q.burialSlot===item.burialSlot);
