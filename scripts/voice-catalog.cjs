@@ -19,6 +19,7 @@ for(const [key,line] of Object.entries(furnaceCrew))if(key!=='speaker'){
 for(const line of ['Radiation detected.','High radiation. Find cover.','Stellar heat. Turn back.']){
  add(line,'Ship computer');lines.find(entry=>entry.key===VoiceBank.key(line,'Ship computer')).scene='dosimeter';
 }
+add('Sensor range reduced.','Ship computer');
 const furnaceWatch=vm.runInNewContext(fs.readFileSync('src/gloaming-station.js','utf8')+'\n({speaker:furnaceWatchCaptain,lines:[...furnaceWatchPosts.map(e=>e.call),furnaceWatchHostile]})');
 for(const line of furnaceWatch.lines){
  add(line,furnaceWatch.speaker);lines.find(entry=>entry.key===VoiceBank.key(line,furnaceWatch.speaker)).scene='furnace-watch';

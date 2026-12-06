@@ -25468,5 +25468,15 @@
     "text": "The bar has windows onto this door. Last table along, you can see them coming.",
     "reference_sha256": "e08171ae315a0fd3fd8bcbc6827a7481f1477f3ed963ac6966604cb28496a823",
     "reference_text": "They took everyone else off the rescue list. Take what's in my pocket. Don't let them put you in that transport."
+  },
+  "e914d0eda635851a36b1.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3910455533,
+    "speaker": "Ship computer",
+    "text": "Sensor range reduced.",
+    "reference_sha256": "d3c3a1b37056ef85d90ae9b583f067ffe04e62ec9d55defeffc26720ce29cf2a",
+    "reference_text": "Incoming missile. Deploy countermeasures."
   }
 }

@@ -12,6 +12,7 @@ registerNativeWrecks('Bering',{offset:[-21397,50,-223],orientStations:true,ports
  {from:'gate:Texas',to:'Freeport 2',rings:[[-3006,-38227],[909,-31830],[4823,-25432],[8738,-19035],[12652,-12638],[16567,-6240],[20481,157]]}
 ]},[
  {name:'Thumbprint',hull:'Hawk',pos:[-21322,1000,26467],angles:[54,58,49],gun:'Adv. Tarantula',
+  interference:{pos:[-21320,1000,26468],r:1000,loss:.5},
   rumor:'“Try the southern side of the miners’ rock, a kilometre above the shipping plane. Thumbprint used to go quiet there while the patrol passed.”',
   note:'There’s a greasy whorl on the inside of the canopy. The pilot left both particle guns on their rails. Someone took the seat cushion.'}
 ]);
@@ -93,6 +94,7 @@ registerNativeWrecks('Dresden',{offset:[19458,50,-18863]},[
 // Wayfarer. The surveyed chart is already in retail coordinates.
 registerNativeWrecks('Magellan',{needs:'wayfarerSurvey'},[
  {name:'Spare Ring',hull:'Transport',scale:20,pos:[-25659,3000,38036],angles:[0,0,0],cargo:['Gate/Lane Parts',13],
+  interference:{pos:[-25640,3000,38045],r:800,loss:.6},
   rumor:'“A transport with thirteen cases of lane parts climbed three kilometres over the plane to get round the ice. South-west of Slate Anchor. She never came back down.”',
   note:'Thirteen cases, and each holds part of one lane ring. Somebody laid a whole ring out on the pod floor to see what was missing. There is a gap the width of two cases.'}
 ]);
@@ -100,6 +102,7 @@ registerNativeWrecks('Magellan',{needs:'wayfarerSurvey'},[
 // Solstice. The offset puts the retail position of Juniper Anchor Station on its existing berth. No port moves.
 registerNativeWrecks('Cortez',{offset:[-3092,50,-23138]},[
  {name:'Sinking Fund',hull:'Armored Transport',scale:15,pos:[-27337,-2000,9704],angles:[10,0,20],turret:['Starbeam Turret',6],cargo:['Gold',10],
+  interference:{pos:[-27337,-2000,9708],r:1000,loss:.5},
   rumor:'“Ten bars of gold went west in an armoured lighter, and the insurers paid out inside the week. She is west of Juniper Anchor and north of its line, two kilometres under the plane.”',
   note:'Ten bars in a strongroom, and the door is standing open. Nothing was taken. Six turrets came off their collars when I asked. Three would not.'}
 ]);

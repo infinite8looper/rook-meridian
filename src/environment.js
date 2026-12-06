@@ -194,6 +194,10 @@ function environmentAt(pos){const result={density:0,color:'#243b45',sensorRange:
   result.cloudScatter=true;result.skyFogPath=3200;continue;
  }
  const sheltered=z.shelter&&dist(pos,z.shelter.pos)<=z.shelter.r||z.prisonCloud&&z.pockets.some(p=>dist(pos,p.pos)<p.r*(1-p.edge));if(!sheltered)result.labels.push(z.name+' · '+z.kind);
+ if(z.kind==='sensor interference'){
+  result.sensorRange=Math.min(result.sensorRange,shipContactRange*(1-depth*z.loss));
+  continue;
+ }
  if(z.sheet){
   result.sheet=z.sheet;result.sheetEye=sheetVector(z.sheet,V.sub(pos,z.pos));
  }
@@ -302,12 +306,15 @@ function explodeHazard(e){if(!e||e.dead||e.walkerGas&&e.rechargeAt>(p.walkerGasT
 function updateEnvironment(dt){if(p.system==='Omicron Alpha'){updateAlboradaDrift(dt);updateSiltSound(dt)}if(chartedOuterWrecks()){updateOuterWreckFields();if(chartedFurnace()){p.furnaceShiftTime=(p.furnaceShiftTime||0)+dt;updateFurnaceDrift(dt);updateWalkerCutters(dt)}if(chartedWalker()){p.walkerGasTime=(p.walkerGasTime||0)+dt;updateWalkerDrift(dt);updateWalkerPods(dt);updateWalkerCutters(dt)}if(p.system==='Omicron Beta')updateFinchDrift(dt)}const frostline=hazardZones.find(z=>z.frostline);if(frostline)updateFrostlineMines(frostline);if(chartedPrison()){updatePrisonIce();updatePrisonDrift(dt)}if(chartedVeil())updateVeilOxygen();if(chartedBrassSpire())updateSpireRocks();if(surveyedSilentArch())updateSilverRocks();if(chartedJuniper())updateJuniperRocks();if(innerSphereActive())updateInnerDebris(dt);updateFrontierMining(dt);environment=environmentAt(flight.pos);
  const reading=radiationReading();
  radiationAlarm(reading);
- const label=environment.labels.filter(s=>!s.endsWith(' · radiation')&&s!=='Planetary radiation shadow'&&
+ const label=environment.labels.filter(s=>!s.endsWith(' · sensor interference')&&!s.endsWith(' · radiation')&&s!=='Planetary radiation shadow'&&
   (!chartedFurnace()||!s.endsWith(' · asteroid field')&&!s.endsWith(' · stellar atmosphere'))).join(' / ');
- if(label!==lastHazard){
+ const signalOnly=!label&&!reading.band&&environment.labels.some(s=>s.endsWith(' · sensor interference'));
+ const alertState=label||(signalOnly?'sensor interference':'');
+ if(alertState!==lastHazard){
   if(environment.sheet&&environment.labels.length===1)notify('Entering '+siltSound.name+' · dust field');
   else if(label)say('Caution. '+label+'. Check the local chart and watch your hull.','Ship computer');
-  lastHazard=label;
+  else if(signalOnly)say('Sensor range reduced.','Ship computer');
+  lastHazard=alertState;
  }
  hullExposure(dt*reading.loss);
  if(mode!=='flight')return;

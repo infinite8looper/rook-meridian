@@ -4069,6 +4069,24 @@
     "scene": "dosimeter"
   },
   {
+    "key": "Ship computer\nSensor range reduced.",
+    "line": "Sensor range reduced.",
+    "speaker": "Ship computer",
+    "text": "Sensor range reduced.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    }
+  },
+  {
     "key": "Ilse Dahn\nBrindle Eye. See the white windows under the gun? Turn wide. My father still sleeps down there between shifts.",
     "line": "Brindle Eye. See the white windows under the gun? Turn wide. My father still sleeps down there between shifts.",
     "speaker": "Ilse Dahn",

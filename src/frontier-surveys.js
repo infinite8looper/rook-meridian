@@ -143,6 +143,10 @@ function placeOuterWreckFields(){
  if(chartedFurnace()){placeFurnaceFields();return}
  const fields=p.system==='Omicron Beta'?[finchCloud]:frontierSurveys[p.system];
  for(const site of fields){
+  if(site.interference){
+   const {pos,r,loss}=site.interference;
+   hazardZones.push({name:'Local signal loss',kind:'sensor interference',hiddenChart:true,pos:nativeWreckPoint(p.system,pos),r,loss});
+  }
   if(!site.field)continue;
   const angle=(site.angle||0)*Math.PI/180;
   const bounds={name:site.field,pos:site.center,axes:site.axes,r:Math.max(...site.axes),cos:Math.cos(angle),sin:Math.sin(angle)};

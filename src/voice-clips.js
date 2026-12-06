@@ -233,6 +233,7 @@ Object.assign(VoiceBank.clips,{
   "Ship computer\nRadiation detected.": "assets/voices/b6ca9bd4c9b7b94c4fa7.mp3",
   "Ship computer\nHigh radiation. Find cover.": "assets/voices/8ed6412aeb1f3e557055.mp3",
   "Ship computer\nStellar heat. Turn back.": "assets/voices/9c586f8a6c3eb22af77e.mp3",
+  "Ship computer\nSensor range reduced.": "assets/voices/e914d0eda635851a36b1.mp3",
   "Ilse Dahn\nBrindle Eye. See the white windows under the gun? Turn wide. My father still sleeps down there between shifts.": "assets/voices/bc27b1676863b823a6d8.mp3",
   "Ilse Dahn\nLast Stitch here. My brother stitched the two halves of this rock together. He comes back every winter to listen to the bolts.": "assets/voices/b286529a6f46d354d931.mp3",
   "Ilse Dahn\nSixpence Watch. Keep the lit tower on your left going in. We moved the antenna after the last freighter clipped it.": "assets/voices/0dd30fcedbcc617aa970.mp3",
