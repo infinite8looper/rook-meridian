@@ -43,3 +43,23 @@ function drawGammaStar(r,key,pos,radius){
  }
  r.mesh('Twin Beacon '+key,()=>gammaPhotosphere(key),pos,radius,V.basis(),28);
 }
+
+// engine_light resolves a dynamic directional light at the receiving object's
+// position. igraph maps distance/range onto its full five-interval FLOAT graph.
+const gammaLightGraph=[1,.96,.84,.64,.36,0];
+const gammaLighting={
+ ambient:[20/255,60/255,60/255],
+ sources:[
+  {pos:gammaStars.primary.pos,color:[1,50/255,0],range:100000},
+  {pos:gammaStars.companion.pos,color:[0,174/255,50/255],range:260000}
+ ],
+ sample(pos){
+  const rays=this.sources.map(source=>{
+   const toward=V.sub(source.pos,pos),length=V.len(toward);
+   const x=clamp(5*length/source.range,0,5),i=Math.min(4,Math.floor(x));
+   const intensity=gammaLightGraph[i]+(x-i)*(gammaLightGraph[i+1]-gammaLightGraph[i]);
+   return {axis:length?V.mul(toward,1/length):[0,0,0],rgb:V.mul(source.color,intensity)};
+  });
+  return {rays,ambient:this.ambient};
+ }
+};

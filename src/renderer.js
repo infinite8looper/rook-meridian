@@ -82,12 +82,12 @@ function canvasFacingNormals(mesh){
  canvasFacingCache.set(mesh,faces);return faces;
 }
 const canvasFaces={xy:new Float64Array(0),first:new Int32Array(0),size:new Uint8Array(0),depth:new Float64Array(0),bits:null,ink:new Int32Array(0),
- textureAt:new Int32Array(0),shade:new Float64Array(0),part:new Uint16Array(0),order:new Int32Array(0),spare:new Int32Array(0),styles:[],bins:new Int32Array(256),
+ textureAt:new Int32Array(0),lightInk:new Int32Array(0),shade:new Float64Array(0),part:new Uint16Array(0),order:new Int32Array(0),spare:new Int32Array(0),styles:[],bins:new Int32Array(256),
  low:new Uint8Array(new Uint32Array([1]).buffer)[0]===1?0:1};
 function growCanvasFaces(count){
  const f=canvasFaces,room=Math.max(256,Math.ceil(count*1.25));
  f.xy=new Float64Array(room*10);f.first=new Int32Array(room);f.size=new Uint8Array(room);f.depth=new Float64Array(room);f.bits=new Uint32Array(f.depth.buffer);
- f.ink=new Int32Array(room);f.textureAt=new Int32Array(room);f.part=new Uint16Array(room);f.shade=new Float64Array(room);f.order=new Int32Array(room);f.spare=new Int32Array(room);
+ f.ink=new Int32Array(room);f.textureAt=new Int32Array(room);f.lightInk=new Int32Array(room);f.part=new Uint16Array(room);f.shade=new Float64Array(room);f.order=new Int32Array(room);f.spare=new Int32Array(room);
 }
 const canvasHex=Array.from({length:256},(_,i)=>(i<16?'0':'')+i.toString(16));
 const canvasInk=colour=>'#'+canvasHex[colour>>16]+canvasHex[colour>>8&255]+canvasHex[colour&255];
@@ -263,7 +263,7 @@ class SpaceRenderer{
    }
    vec3 w=pos+orient*(point*scale);localN=n;normal=normalize(orient*(n/scale));em=aE<=-16.?0.:aE;loc=point;fromEye=eye-w;gl_Position=project(w);
   }`,
-  (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec2 surfaceUV;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief,surfaceAtlas;uniform float atlasReady;uniform float hasTex,hasRelief,fogDensity;uniform vec4 deckLightUV;uniform vec4 revealPlane;uniform vec3 fogColor,sceneLight;uniform float roomLight;uniform mat3 orient;
+  (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec2 surfaceUV;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief,surfaceAtlas;uniform float atlasReady;uniform float hasTex,hasRelief,fogDensity;uniform vec4 deckLightUV;uniform vec4 revealPlane;uniform vec3 fogColor,sceneLight;uniform vec4 systemAmbient;uniform vec3 starRay[2],starRGB[2];uniform float roomLight;uniform mat3 orient;
   uniform float meshDissolve;uniform vec3 eye;uniform vec2 pupilShift;uniform float fittedSpeech;uniform float enclosedWorkroom,workSurfaceY,wetYardTime;uniform vec4 workLamps[3];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
   ${cloudLight}
   vec4 sphereSample(sampler2D source,vec2 uv){${planetSampling}}
@@ -299,8 +299,19 @@ class SpaceRenderer{
     return mix(base,painted,closeness*hasRelief);
   }
   vec3 detail(vec3 p,vec3 n){vec3 w=pow(abs(n),vec3(5.));w/=max(.001,w.x+w.y+w.z);return texture2D(tex,fract(p.zy)).rgb*w.x+texture2D(tex,fract(p.xz)).rgb*w.y+texture2D(tex,fract(p.xy)).rgb*w.z;}
+  vec3 systemDiffuse(vec3 n){
+   return starRGB[0]*max(0.,dot(n,starRay[0]))+starRGB[1]*max(0.,dot(n,starRay[1]));
+  }
   void main(){vec3 nn=normalize(normal);vec3 view=normalize(fromEye);vec3 light=normalize(sceneLight);float nd=dot(nn,light);vec3 result;
-   if(mode==1){if(stellarOffset.w>0.){light=normalize(stellarOffset.xyz+fromEye);nd=dot(nn,light);}vec3 l=normalize(loc);vec2 uv=vec2(atan(l.x,l.z)/6.283185+.5,.5-asin(clamp(l.y,-1.,1.))/3.14159);vec3 base=mix(tint,sphereSample(tex,uv).rgb,hasTex);float nearSurface=1.-smoothstep(.18,1.9,length(fromEye)/max(surfaceRadius,1.));
+   if(mode==1){
+     if(systemAmbient.a>0.){
+      // Relief samples one tangent direction. Combine the lights which reach this face.
+      vec3 weights=vec3(.2126,.7152,.0722);
+      vec3 ray=starRay[0]*dot(starRGB[0],weights)*max(0.,dot(nn,starRay[0]))+
+               starRay[1]*dot(starRGB[1],weights)*max(0.,dot(nn,starRay[1]));
+      light=ray/max(.000001,length(ray));nd=dot(nn,light);
+     }else if(stellarOffset.w>0.){light=normalize(stellarOffset.xyz+fromEye);nd=dot(nn,light);}
+     vec3 l=normalize(loc);vec2 uv=vec2(atan(l.x,l.z)/6.283185+.5,.5-asin(clamp(l.y,-1.,1.))/3.14159);vec3 base=mix(tint,sphereSample(tex,uv).rgb,hasTex);float nearSurface=1.-smoothstep(.18,1.9,length(fromEye)/max(surfaceRadius,1.));
      if(nearSurface>0.&&hasRelief>0.)base=lowOrbit(base,l,nearSurface,light);
      if(cloudCover>0.){
        vec2 wind=vec2(cloudPhase+.014*sin(6.283185*cloudPhase+uv.y*11.),0.);
@@ -335,7 +346,11 @@ class SpaceRenderer{
        float lit=town*(.15+.85*road)*(.58+.42*sin(grid.y*.16+sin(grid.x*.07)));
        base=mix(base,vec3(.57,.49,.38),cloud*.31);
        result=base*(.22+.89*max(0.,nd))+haze*rim*.46+vec3(.88,.53,.22)*lit*(1.-smoothstep(-.46,.22,nd))*(1.-cloud*.65);
-     }else result=base*(.11+.99*max(0.,nd))+haze*rim*(.25+.75*max(nd,0.));}
+     }else result=base*(.11+.99*max(0.,nd))+haze*rim*(.25+.75*max(nd,0.));
+     if(systemAmbient.a>0.){
+      vec3 irradiance=systemAmbient.rgb+systemDiffuse(nn);
+      result=base*irradiance+haze*rim*irradiance*.65;
+     }}
    else if(mode==13){
     float grazing=step(.1,tint.r-tint.b);
     vec3 lamp=normalize(mix(vec3(.10,1.,.65),vec3(-.95,.05,.46),grazing));
@@ -578,10 +593,25 @@ class SpaceRenderer{
     vec3 spec=D*G*F/max(.004,4.*nl*nv),diffuse=(1.-F)*(1.-metal)*albedo/3.14159;
     float rim=pow(1.-nv,4.),bounce=max(dot(n2,normalize(vec3(.7,-.1,.3))),0.);
     vec3 linear=(diffuse+spec)*vec3(4.1,3.55,2.85)*nl+albedo*(vec3(.08,.105,.15)+vec3(.055,.085,.12)*bounce)*ao;
+    if(systemAmbient.a>0.){
+     linear=albedo*systemAmbient.rgb*ao;
+     for(int i=0;i<2;i++){
+      vec3 ray=starRay[i],halfVec=normalize(ray+view);
+      float incidence=max(dot(n2,ray),0.),gloss=max(dot(n2,halfVec),0.),vh2=max(dot(view,halfVec),0.);
+      float den2=gloss*gloss*(a2-1.)+1.,dist2=a2/(3.14159*den2*den2);
+      float geom=(nv/(nv*(1.-k)+k))*(incidence/(incidence*(1.-k)+k));
+      vec3 fresnel=f0+(1.-f0)*pow(1.-vh2,5.);
+      vec3 reflectance=(1.-fresnel)*(1.-metal)*albedo/3.14159+dist2*geom*fresnel/max(.004,4.*incidence*nv);
+      linear+=reflectance*starRGB[i]*3.14159*incidence;
+     }
+    }
     linear+=env*(f0+(1.-f0)*rim)*(.5+.5*(1.-rough))*(1.-rock*.85)+albedo*max(em,0.)*3.;
     if(em<-.5){
      float fresnel=.09+.85*pow(1.-nv,3.);
-     linear=albedo*(.20+.32*nl)+env*(.20+fresnel)+vec3(.98,.90,.78)*pow(nh,180.)*.78;
+     if(systemAmbient.a>0.){
+      linear=albedo*(systemAmbient.rgb+systemDiffuse(n2)*.32)+env*(.20+fresnel);
+      for(int i=0;i<2;i++)linear+=starRGB[i]*pow(max(dot(n2,normalize(starRay[i]+view)),0.),180.)*.78;
+     }else linear=albedo*(.20+.32*nl)+env*(.20+fresnel)+vec3(.98,.90,.78)*pow(nh,180.)*.78;
     }
     if(mode==22||mode==23){
      // Backscatter from the amber bank and the pilot's close inspection lamp.
@@ -867,7 +897,7 @@ class SpaceRenderer{
   }
   this.ctx.drawImage(view.canvas,0,0,w,h);
  }
- begin(camera,sky,tint,quality=1,portal=null,star=null,skyExposure=1){this.distantMines=[];this.stellar=star;this.cam=camera;this.resize(quality);this.particles=[];this.cards=[];this.fields=[];this.rays=[];this.jets=[];this.ringMeshes=[];let gl=this.gl,tex=this.tex(sky);
+ begin(camera,sky,tint,quality=1,portal=null,star=null,skyExposure=1,systemLighting=null){this.systemLighting=systemLighting;this.distantMines=[];this.stellar=star;this.cam=camera;this.resize(quality);this.particles=[];this.cards=[];this.fields=[];this.rays=[];this.jets=[];this.ringMeshes=[];let gl=this.gl,tex=this.tex(sky);
   const clearPlate=this.showroom&&sky===null;
   const image=camera.surfacePan!=null?Art.image(sky):null;
   const photoAspect=image?image.width/image.height:3,screenAspect=this.canvas.width/this.canvas.height;
@@ -1062,8 +1092,17 @@ class SpaceRenderer{
    revealZ=V.dot(V.sub(plane.origin,pos),plane.axis)/plane.scale;
   }
   const finish=material?.hullFinish;
-  if(!gl){this.faces.push({obj,finish,owner:this.canvasBody,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,deckLight,revealZ,revealAxis,rotation,eyes,jaw});return}
+  const lights=this.systemLighting&&[0,1,3,7,10,14].includes(mode)?this.systemLighting.sample(pos):null;
+  if(!gl){this.faces.push({obj,finish,lights,owner:this.canvasBody,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,deckLight,revealZ,revealAxis,rotation,eyes,jaw});return}
   const p=this.geo;
+  if(lights){
+   gl.uniform4f(this.loc(p,'systemAmbient'),...lights.ambient,1);
+   for(let i=0;i<2;i++){
+    gl.uniform3fv(this.loc(p,'starRay['+i+']'),lights.rays[i].axis);
+    gl.uniform3fv(this.loc(p,'starRGB['+i+']'),lights.rays[i].rgb);
+   }
+  }else if(this.systemLightsActive)gl.uniform4f(this.loc(p,'systemAmbient'),0,0,0,0);
+  this.systemLightsActive=!!lights;
   if(finish||this.hullFinishActive){gl.uniform2f(this.loc(p,'hullFinish'),finish?.[0]||0,finish?.[1]||0);this.hullFinishActive=!!finish}
   if(rotation||this.flexedJoint){
    gl.uniform4fv(this.loc(p,'jointRotation'),rotation||[0,0,0,0]);this.flexedJoint=!!rotation;
@@ -1248,7 +1287,7 @@ class SpaceRenderer{
   material={image,samples:g.getImageData(0,0,64,64).data,pattern:this.ctx.createPattern(image,'no-repeat')};
   this.mappedMaterials.set(image,material);return material;
  }
- paintCanvasMaterial(ctx,material,xy,uv,at,brightness,haze){
+ paintCanvasMaterial(ctx,material,xy,uv,at,brightness,haze,lightInk){
   const {image,pattern}=material;
   const u0=uv[at]*image.width,v0=uv[at+1]*image.height;
   const u1=uv[at+2]*image.width-u0,v1=uv[at+3]*image.height-v0;
@@ -1258,7 +1297,9 @@ class SpaceRenderer{
   const a=(dx1*v2-dx2*v1)/det,b=(dy1*v2-dy2*v1)/det,c=(dx2*u1-dx1*u2)/det,d=(dy2*u1-dy1*u2)/det;
   pattern.setTransform({a,b,c,d,e:xy[0]-a*u0-c*v0,f:xy[1]-b*u0-d*v0});
   ctx.fillStyle=pattern;ctx.fill();
-  if(brightness<.98){ctx.fillStyle='rgba(0,0,0,'+(1-brightness)+')';ctx.fill()}
+  if(lightInk>=0){
+   ctx.globalCompositeOperation='multiply';ctx.fillStyle='#'+lightInk.toString(16).padStart(6,'0');ctx.fill();ctx.globalCompositeOperation='source-over';
+  }else if(brightness<.98){ctx.fillStyle='rgba(0,0,0,'+(1-brightness)+')';ctx.fill()}
   if(haze){ctx.fillStyle=haze;ctx.fill()}
  }
  drawCanvasMesh(o,body=null){
@@ -1269,6 +1310,8 @@ class SpaceRenderer{
   const relative=V.sub(pos,this.cam.eye),eye=basis.map((axis,i)=>-V.dot(relative,axis)/scale[i]);
   const offset=this.cam.basis.map(axis=>V.dot(relative,axis)),matrix=this.cam.basis.map(axis=>basis.map((b,i)=>V.dot(axis,b)*scale[i]));
   const lamp=o.mode===13?(o.color==='#ffffff'?[.1,.83,.54]:[-.90,.05,.44]):this.stellar?V.unit(V.sub(this.stellar.lightPos||this.stellar.pos,pos)):[-.52,.69,-.49];
+  const lighting=o.lights;
+  const sourceAxes=lighting?.rays.map(ray=>basis.map((axis,i)=>V.dot(axis,ray.axis)/scale[i]));
   const light=basis.map((axis,i)=>V.dot(axis,lamp)/scale[i]),sx=w/(2*this.lens[0]),sy=h/(2*this.lens[1]);
   const fog=this.fog?.density?rgb(this.fog.color):null;
   let fogDistance=V.len(relative);
@@ -1297,8 +1340,8 @@ class SpaceRenderer{
    const factor=obj.radius*focal/depth;
    const shape=matrix.flat().map(v=>v*factor);
    shape.push(extent*offset[0]/depth,extent*offset[1]/depth,...V.unit(eye).map(v=>v*3));
-   const beam=basis.map(axis=>V.dot(axis,lamp));
-   const tint=o.mode+'/'+o.color+'/'+(fog?this.fog.color:'')+'/'+!!material+'/'+(o.finish||'');
+   const beam=lighting?lighting.rays.flatMap((ray,i)=>[...sourceAxes[i],...ray.rgb]):basis.map(axis=>V.dot(axis,lamp));
+   const tint=o.mode+'/'+o.color+'/'+(fog?this.fog.color:'')+'/'+!!material+'/'+(o.finish||'')+'/'+!!lighting;
    const cached=views.get(obj);
    if(cached&&cached.tint===tint&&Math.abs(cached.visibility-visibility)<.004&&
     beam.every((v,i)=>Math.abs(v-cached.beam[i])<.013)&&shape.every((v,i)=>Math.abs(v-cached.shape[i])<.21)){
@@ -1356,20 +1399,32 @@ class SpaceRenderer{
    }
    const normalLength=Math.hypot(nx/scale[0],ny/scale[1],nz/scale[2])||1;
    const brightness=ring||o.mode===28?1:.38+inspection+.82*Math.max(0,(nx*light[0]+ny*light[1]+nz*light[2])/normalLength)+Math.max(0,m.e[i/3]||0);
-   let red=clamp((tint?tint[0]:c[i])*brightness,0,1),green=clamp((tint?tint[1]:c[i+1])*brightness,0,1),blue=clamp((tint?tint[2]:c[i+2])*brightness,0,1);
+   let redLight=brightness,greenLight=brightness,blueLight=brightness;
+   if(lighting){
+    const a=sourceAxes[0],b=sourceAxes[1],rays=lighting.rays;
+    const first=Math.max(0,(nx*a[0]+ny*a[1]+nz*a[2])/normalLength);
+    const second=Math.max(0,(nx*b[0]+ny*b[1]+nz*b[2])/normalLength);
+    const emission=Math.max(0,m.e[i/3]||0);
+    redLight=lighting.ambient[0]+first*rays[0].rgb[0]+second*rays[1].rgb[0]+emission;
+    greenLight=lighting.ambient[1]+first*rays[0].rgb[1]+second*rays[1].rgb[1]+emission;
+    blueLight=lighting.ambient[2]+first*rays[0].rgb[2]+second*rays[1].rgb[2]+emission;
+   }
+   let red=clamp((tint?tint[0]:c[i])*redLight,0,1),green=clamp((tint?tint[1]:c[i+1])*greenLight,0,1),blue=clamp((tint?tint[2]:c[i+2])*blueLight,0,1);
    const tag=o.finish&&m.wearFaces?.[i/9];
    if(tag){
     const tone=hullFinishTones[hullPlateTone(tag,o.finish)];
-    red=clamp(c[i]*tone[0]*brightness,0,1);green=clamp(c[i+1]*tone[1]*brightness,0,1);blue=clamp(c[i+2]*tone[2]*brightness,0,1);
+    red=clamp(c[i]*tone[0]*redLight,0,1);green=clamp(c[i+1]*tone[1]*greenLight,0,1);blue=clamp(c[i+2]*tone[2]*blueLight,0,1);
    }
-   if(o.mode===10){const lit=brightness-.38;red=clamp(c[i]*canvasIce.albedo[0]*(canvasIce.ambient[0]+lit),0,1);green=clamp(c[i+1]*canvasIce.albedo[1]*(canvasIce.ambient[1]+lit),0,1);blue=clamp(c[i+2]*canvasIce.albedo[2]*(canvasIce.ambient[2]+lit),0,1)}
+   if(o.mode===10&&!lighting){const lit=brightness-.38;red=clamp(c[i]*canvasIce.albedo[0]*(canvasIce.ambient[0]+lit),0,1);green=clamp(c[i+1]*canvasIce.albedo[1]*(canvasIce.ambient[1]+lit),0,1);blue=clamp(c[i+2]*canvasIce.albedo[2]*(canvasIce.ambient[2]+lit),0,1)}
    const uvAt=i/3*2,mapped=material&&m.uv[uvAt]>=0&&m.uv[uvAt+2]>=0&&m.uv[uvAt+4]>=0;
    let sampledAlpha=1;
+   faces.lightInk[total]=-1;
    if(mapped){
     const u=(m.uv[uvAt]+m.uv[uvAt+2]+m.uv[uvAt+4])/3,v=(m.uv[uvAt+1]+m.uv[uvAt+3]+m.uv[uvAt+5])/3;
     const index=4*(clamp(Math.floor(64*v),0,63)*64+clamp(Math.floor(64*u),0,63));
-    red=clamp(material.samples[index]*brightness/255,0,1);green=clamp(material.samples[index+1]*brightness/255,0,1);blue=clamp(material.samples[index+2]*brightness/255,0,1);
+    red=clamp(material.samples[index]*redLight/255,0,1);green=clamp(material.samples[index+1]*greenLight/255,0,1);blue=clamp(material.samples[index+2]*blueLight/255,0,1);
     sampledAlpha=material.samples[index+3]/255;
+    if(lighting)faces.lightInk[total]=Math.min(255,Math.round(255*redLight))<<16|Math.min(255,Math.round(255*greenLight))<<8|Math.min(255,Math.round(255*blueLight));
    }
    if(fog){red=fog[0]+(red-fog[0])*visibility;green=fog[1]+(green-fog[1])*visibility;blue=fog[2]+(blue-fog[2])*visibility}
    red=Math.round(red*255);green=Math.round(green*255);blue=Math.round(blue*255);
@@ -1407,7 +1462,7 @@ class SpaceRenderer{
    if(colour<0){paint.fillStyle=styles[t];inked=-1}
    else if(colour!==inked){paint.fillStyle=canvasInk(colour);inked=colour}
    paint.beginPath();paint.moveTo(xy[from],xy[from+1]);for(let j=from+2;j<to;j+=2)paint.lineTo(xy[j],xy[j+1]);paint.closePath();paint.fill();
-   if(textureAt[t]>=0){const mesh=parts[part[t]];this.paintCanvasMaterial(paint,mesh.material,[xy[from],xy[from+1],xy[from+2],xy[from+3],xy[from+4],xy[from+5]],mesh.uv,textureAt[t],shade[t],mesh.haze);inked=-1}
+   if(textureAt[t]>=0){const mesh=parts[part[t]];this.paintCanvasMaterial(paint,mesh.material,[xy[from],xy[from+1],xy[from+2],xy[from+3],xy[from+4],xy[from+5]],mesh.uv,textureAt[t],shade[t],mesh.haze,canvasFaces.lightInk[t]);inked=-1}
   }
  }
  // The hull, fittings and turrets of one body overlap in depth, so no order of

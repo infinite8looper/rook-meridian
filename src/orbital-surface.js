@@ -155,18 +155,50 @@ function orbitalLimb(eye,center,radius){
   return V.add(origin,V.add(V.mul(right,ringRadius*Math.cos(a)),V.mul(up,ringRadius*Math.sin(a))));
  });
 }
+// The planet's material is painted first. A projected light map multiplies it
+// by the two coloured directional terms through the same clipped silhouette.
+function paintOrbitalLightMap(renderer,o,box){
+ const {ctx,canvas,cam,lens}=renderer,w=canvas.width,h=canvas.height;
+ const x0=clamp(Math.floor(box[0]),0,w),y0=clamp(Math.floor(box[1]),0,h);
+ const width=clamp(Math.ceil(box[2]),0,w)-x0,height=clamp(Math.ceil(box[3]),0,h)-y0;
+ if(width<=0||height<=0)return;
+ const size=96,tile=renderer.orbitalLightTile??=orbitalTile(size,size);
+ const paint=tile.getContext('2d'),image=renderer.orbitalLightPixels??=paint.createImageData(size,size);
+ const relative=V.sub(o.pos,cam.eye),center=cam.basis.map(axis=>V.dot(axis,relative));
+ const rr=o.scale[0]**2,offset=V.dot(center,center)-rr;
+ const axes=o.lights.rays.map(ray=>cam.basis.map(axis=>V.dot(axis,ray.axis)));
+ const [a,b]=axes,[warm,green]=o.lights.rays,ambient=o.lights.ambient;
+ for(let row=0;row<size;row++){
+  const dy=(1-2*(y0+(row+.5)*height/size)/h)*lens[1];
+  for(let col=0;col<size;col++){
+   const dx=(2*(x0+(col+.5)*width/size)/w-1)*lens[0];
+   const norm=1+dx*dx+dy*dy,dot=dx*center[0]+dy*center[1]+center[2];
+   // At a limb pixel outside the sphere, extend its tangent colour to the clip.
+   const t=(dot-Math.sqrt(Math.max(0,dot*dot-norm*offset)))/norm;
+   const nx=t*dx-center[0],ny=t*dy-center[1],nz=t-center[2],len=Math.hypot(nx,ny,nz)||1;
+   const first=Math.max(0,(nx*a[0]+ny*a[1]+nz*a[2])/len),second=Math.max(0,(nx*b[0]+ny*b[1]+nz*b[2])/len);
+   const at=4*(row*size+col);
+   for(let k=0;k<3;k++)image.data[at+k]=255*(ambient[k]+warm.rgb[k]*first+green.rgb[k]*second);
+   image.data[at+3]=255;
+  }
+ }
+ paint.putImageData(image,0,0);
+ ctx.save();ctx.globalCompositeOperation='multiply';ctx.drawImage(tile,x0,y0,width,height);ctx.restore();
+}
 function drawCanvasGlobe(renderer,o){
  const ctx=renderer.ctx,w=renderer.canvas.width,h=renderer.canvas.height,radius=o.scale[0];
  const eye=renderer.cam.eye,delta=V.sub(o.pos,eye),distance=V.len(delta);
  const x=o.proj.x*w,y=o.proj.y*h,projected=Math.max(.55,radius*h/(2*renderer.lens[1]*Math.max(.2,o.proj.z)));
  const near=distance>radius&&distance<radius*5;
  if(!near&&o.proj.z<=.2)return;
+ let bounds=[x-projected,y-projected,x+projected,y+projected];
  ctx.save();ctx.beginPath();
  if(near){
   const limb=orbitalLimb(eye,o.pos,radius);
   const points=renderer.clipFace(limb,limb.map(v=>renderer.project(v).z),.21);
   if(points.length<3){ctx.restore();return}
-  points.forEach((v,i)=>{const p=renderer.project(v);ctx[i?'lineTo':'moveTo'](p.x*w,p.y*h)});ctx.closePath();
+  if(o.lights)bounds=[w,h,0,0];
+  points.forEach((v,i)=>{const p=renderer.project(v);if(o.lights){bounds[0]=Math.min(bounds[0],p.x*w);bounds[1]=Math.min(bounds[1],p.y*h);bounds[2]=Math.max(bounds[2],p.x*w);bounds[3]=Math.max(bounds[3],p.y*h)}ctx[i?'lineTo':'moveTo'](p.x*w,p.y*h)});ctx.closePath();
  }else ctx.arc(x,y,projected,0,2*Math.PI);
  ctx.clip();
  // Paint all layers inside this same silhouette, including the fog at the limb.
@@ -182,6 +214,7 @@ function drawCanvasGlobe(renderer,o){
  }
  if(im&&opacity>0&&o.proj.z>.2){ctx.globalAlpha=opacity;ctx.drawImage(im,x-projected,y-projected,2*projected,2*projected);ctx.globalAlpha=1}
  drawCanvasPlanetSurface(renderer,o);
+ if(o.lights)paintOrbitalLightMap(renderer,o,bounds);
  if(renderer.fog?.density){
   let pathLength=Math.max(0,distance-radius);
   if(renderer.fog.sheet)pathLength=Math.min(pathLength,dustColumn(renderer.fog,V.mul(delta,1/distance)));
@@ -192,14 +225,14 @@ function drawCanvasGlobe(renderer,o){
 }
 function drawCanvasPlanetSurface(renderer,o){
  const camera=renderer.cam,delta=V.sub(camera.eye,o.pos),distance=V.len(delta),radius=o.scale[0],ratio=distance/radius;
- const mat=orbitalMaterials[o.texture];if(!mat||ratio<=1||ratio>=2.65&&mat[1]!==5&&!worldMaps.has(o.texture))return;
+ const mat=orbitalMaterials[o.texture];if(!mat||ratio<=1||!o.lights&&ratio>=2.65&&mat[1]!==5&&!worldMaps.has(o.texture))return;
  const base=orbitalPaint(renderer,o.texture,false),terrain=orbitalPaint(renderer,mat[0],true);
  if(!base)return;
  const weather=mat[1]===0||mat[1]===5?orbitalPaint(renderer,'art/orbital-weather.webp',true):null;
  const repeats=Math.max(10,radius/1050);
  const detail=smoothStep(clamp((2.65-ratio)/1.05,0,1));
  const atmosphere=mat[2]?orbitalPaint(renderer,mat[2],false):null;
- const opacity=worldMaps.has(o.texture)||mat[1]===5?Art.opacity(o.texture):detail*Art.opacity(mat[0]);
+ const opacity=o.lights||worldMaps.has(o.texture)||mat[1]===5?Art.opacity(o.texture):detail*Art.opacity(mat[0]);
  if(opacity<.005)return;
  const c=renderer.ctx,w=renderer.canvas.width,h=renderer.canvas.height,toward=V.mul(delta,1/distance);
  const [right,up]=lookAt([0,0,0],toward).basis,limb=Math.acos(1/ratio);
@@ -239,6 +272,7 @@ function drawCanvasPlanetSurface(renderer,o){
    const cloudUV=uv.map(([u,v])=>[u+phase+.014*Math.sin(2*Math.PI*phase+v*11),v]);
    orbitalTriangle(c,atmosphere,p,cloudUV,opacity*mat[3]);
   }
+  if(o.lights)return;
   // Interpolate light through the triangle for a continuous terminator.
   const light=p.map(v=>v.lit),dx=b.x-a.x,dy=b.y-a.y,ex=d.x-a.x,ey=d.y-a.y,area=dx*ey-ex*dy;
   if(Math.abs(area)<.01)return;
