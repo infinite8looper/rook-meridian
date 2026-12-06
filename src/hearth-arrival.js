@@ -125,18 +125,22 @@ function arrivalActor(actor,t){
   const delta=V.sub(target,eye);
   const yaw=normAngle(Math.atan2(V.dot(delta,root[0]),V.dot(delta,root[2]))-torsoYaw);
   const elevation=Math.atan2(delta[1],Math.hypot(delta[0],delta[2]));
-  return [clamp(yaw,-neckLimit,neckLimit),clamp(elevation,-.57,.36),
-   clamp(yaw,-neckLimit-.42,neckLimit+.42),clamp(elevation,-.77,.56)];
+  return {headYaw:clamp(yaw,-neckLimit,neckLimit),headPitch:clamp(elevation,-.57,.36),
+   gazeYaw:clamp(yaw,-neckLimit-.42,neckLimit+.42),gazePitch:clamp(elevation,-.77,.56)};
  }
  const aim=sight(look);
  if(actor.lookFrom){
   // Across two rearward targets a world-space chord can cross the neck's
   // angle wrap. Carry each reachable endpoint through the front of the chest.
   const start=sight(actor.lookFrom);
-  for(let i=0;i<4;i++)aim[i]=start[i]+(aim[i]-start[i])*(i<2?actor.lookTravel:actor.eyeTravel);
+  const blend=(from,to,t)=>from+(to-from)*t;
+  aim.headYaw=blend(start.headYaw,aim.headYaw,actor.lookTravel);
+  aim.headPitch=blend(start.headPitch,aim.headPitch,actor.lookTravel);
+  aim.gazeYaw=blend(start.gazeYaw,aim.gazeYaw,actor.eyeTravel);
+  aim.gazePitch=blend(start.gazePitch,aim.gazePitch,actor.eyeTravel);
  }
- const head=V.basis(torsoYaw+aim[0],aim[1],.01*weight+(actor.headTilt||0));
- const eyes=actor.eyeLead?[clamp(aim[2]-aim[0],-.42,.42),clamp(aim[3]-aim[1],-.20,.20)]:null;
+ const head=V.basis(torsoYaw+aim.headYaw,aim.headPitch,.01*weight+(actor.headTilt||0));
+ const eyes=actor.eyeLead?[clamp(aim.gazeYaw-aim.headYaw,-.42,.42),clamp(aim.gazePitch-aim.headPitch,-.20,.20)]:null;
  const neckSkin=deckCounterRotation(head.map(axis=>body.map(parent=>V.dot(axis,parent))));
  const headOrigin=fit?V.add(neck,V.mul(body[1],fieldworker?.003:.018)):neck;
  r.mesh('arrival head '+role,()=>Landmarks.deckHead(role),world(headOrigin),scale*(fit?.head??(role==='daughter'?1.16:1)),worldAxes(head),{mode:24,neck:neckSkin,eyes,jaw:actor.jaw??arrivalSpeech(t,role)},'#ffffff',headTexture);

@@ -30,6 +30,7 @@ def verify_doorway_film(movie, still, expected_frames=156):
         raise ValueError(f"{movie.name} decoded {len(pixels)} bytes, expected {expected_frames} frames")
     maximum_error=0
     head_motion=0
+    face_steps=[]
     for i in range(expected_frames):
         frame=Image.frombytes("L",size,pixels[i*stride:(i+1)*stride])
         for box,patch in zip(walls,fixed):
@@ -40,15 +41,30 @@ def verify_doorway_film(movie, still, expected_frames=156):
             maximum_error=max(maximum_error,error)
         # The turn begins in the first second. Compare later frames to the
         # opening face so an unchanging doorway still cannot pass as a film.
+        current_face=frame.crop(face)
         if i==0:
-            first_face=frame.crop(face)
-        elif i<48:
-            head_motion=max(head_motion,mean_error(first_face,frame.crop(face)))
+            first_face=current_face
+        else:
+            face_steps.append(mean_error(previous_face,current_face))
+            if i<48:
+                head_motion=max(head_motion,mean_error(first_face,current_face))
+        previous_face=current_face
     if head_motion<7:
         raise ValueError(f"{movie.name} has insufficient head motion in its opening two seconds "
                          f"(peak mean luma change {head_motion:.2f}/255)")
+    # Calibrate against the turn in this film. The old neck snap put about 90%
+    # of its total opening-face difference in one frame; the smooth turn used 25%.
+    peak_step=max(face_steps)
+    moving=sum(step>head_motion*.07 for step in face_steps[:47])
+    if peak_step>.5*head_motion:
+        frame_number=1+face_steps.index(peak_step)
+        raise ValueError(f"{movie.name} frame {frame_number} jumps {peak_step/head_motion:.0%} "
+                         "of the opening face change in one frame")
+    if moving<12:
+        raise ValueError(f"{movie.name} spreads the turn across only {moving} moving frame pairs")
     print(f"Verified {movie.name} across {expected_frames} decoded doorway frames "
-          f"(maximum background error {maximum_error:.2f}/255, head motion {head_motion:.2f}/255)",flush=True)
+          f"(maximum background error {maximum_error:.2f}/255, head motion {head_motion:.2f}/255, "
+          f"peak step {peak_step:.2f}/255, {moving} moving pairs)",flush=True)
 
 
 def write_review_page(work,receipt,canvas):

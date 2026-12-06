@@ -9978,11 +9978,13 @@ test('Senet turns from her chest and eyes and puts both hands on the cart before
   }
  };
  const visit=p.mission.shopVisit,yaw=axis=>Math.atan2(axis[0],axis[2]);
- let ext=0,eyeLead=0,previousYaw,maxStep=0,moving=0;const chestTrace=[];
+ // Sample both sides of the dialogue change as well as the held shot.
+ p.mission.quillLine--;renderTobinHome(0);const waitingYaw=yaw(head);p.mission.quillLine++;
+ let ext=0,eyeLead=0,previousYaw=waitingYaw,maxStep=0,moving=0;const chestTrace=[];
  for(let i=0;i<=72;i++){
   visit.age=i/24;renderTobinHome(0);const current=yaw(head);
   ext=Math.max(ext,Math.abs(normAngle(current-yaw(chest))));eyeLead=Math.max(eyeLead,Math.abs(eyes[0]));
-  if(i){const step=Math.abs(normAngle(current-previousYaw));maxStep=Math.max(maxStep,step);if(step>.02)moving++}
+  const step=Math.abs(normAngle(current-previousYaw));maxStep=Math.max(maxStep,step);if(step>.02)moving++;
   previousYaw=current;chestTrace.push(yaw(chest));
  }
  const parked=cart.slice();expeditionRoomAction('next');let early=0,contact=0,seen=0;

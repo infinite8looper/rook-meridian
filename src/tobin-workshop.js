@@ -892,7 +892,7 @@ function renderTobinHome(dt){
  const shifting=v.rackSlide>0&&v.rackSlide<1;
  const rackEdge=side=>mountToWorld([side*1.31,-.74,.21],rack,V.basis(heading),rackScale);
  // Let the camera arrive before Senet turns from the yard to Rook.
- const returnLook=arrivalEase(v.age,1.20,2.29);
+ const yardLook=[-5.59,1.38,-2.87],returnLook=arrivalEase(v.age,1.20,2.29);
  const shoulderCheck=line<5?1:key==='shopClear'?1-returnLook:0;
  const group=[
    {role:'rook',pos:rook,yaw:-.86,phase:.61,seatLean:-.12,look:actor==='Elias Rook'?point(tobin,1.49):turn},
@@ -905,8 +905,8 @@ function renderTobinHome(dt){
     toolHands:v.walk>0&&v.walk<1?()=>[[0,0,-1],[0,1,0],[1,0,0]]:null,fixedToolRoll:v.walk>0&&v.walk<1,
     writingHand:atDesk&&travel<3.9?1:null,grips:atDesk?side=>side>0?V.mix(pencilGrip,[.60,tobinCounterHeight+.039,-.117],arrivalEase(travel,3.72,3.9)):[.384,tobinCounterHeight+.027,.012]:
      v.walk<1?side=>V.add(cart,[-.36,1.02,-side*.127]):null,
-    lookFrom:key==='shopClear'?[-5.59,1.38,-2.87]:null,lookTravel:returnLook,eyeTravel:arrivalEase(v.age,1.10,2.13),
-    look:key==='shopClear'?[-2.61,1.52,.65]:signing?tip:v.walk<1?cart:actor==='Mara Senet'?rack:turn}
+    lookFrom:key==='shopClear'?yardLook:null,lookTravel:returnLook,eyeTravel:arrivalEase(v.age,1.10,2.13),
+    look:line<5?yardLook:key==='shopClear'?[-2.61,1.52,.65]:signing?tip:v.walk<1?cart:actor==='Mara Senet'?rack:turn}
  ];
  for(const human of group){human.jaw=fellows[actor]===human.pos?jaw:0;arrivalActor(human,clock)}
  r.finish(true);

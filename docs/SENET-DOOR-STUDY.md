@@ -4,7 +4,7 @@ Jeremy requested a one-scene review before a wider visual rollout. We chose the 
 
 ## Reproduce the comparison
 
-From the project root run `python3.11 scripts/review-senet-door.py` with Pillow, Node 22, Chrome and FFmpeg available. Open `dist/review/senet-door/index.html`. The command builds the current game, enters the real Greyhaven visit and advances its dialogue controls. It captures a full-resolution frame at the painting's aspect ratio, a separately rendered 3344 × 1882 WebGL detail frame and matching 156-frame film, a smaller copy of the turn and a phone screenshot with normal controls. Use the slider to inspect registration, open the full-size pair to inspect texture detail, and watch the turn. To compare the software renderer, add `--canvas --output /private/tmp/senet-door-canvas`. The output page records the source bundle digest. The generator always takes new footage.
+From the project root run `python3.11 scripts/review-senet-door.py` with Pillow, Node 22, Chrome and FFmpeg available. Open `dist/review/senet-door/index.html`. The command builds the current game, enters the real Greyhaven visit and advances its dialogue controls. It captures a full-resolution frame at the painting's aspect ratio, a separately rendered 3344 × 1882 WebGL detail frame and matching 156-frame film, an independent 1672 × 942 recording of the turn and a phone screenshot with normal controls. Use the slider to inspect registration, open the full-size pair to inspect texture detail, and watch the turn. To compare the software renderer, add `--canvas --output /private/tmp/senet-door-canvas`. The output page records the source bundle digest. The generator always takes new footage.
 
 ## What to measure before modeling
 
@@ -62,5 +62,25 @@ The doorway painting supplies the folds and wear. Its few dozen pixels across th
 In the live recapture from bundle `f502dfded50c161f`, the near sleeve shows fine diagonal yarn where the old frame had smeared highlights. The fastening remains separate geometry. The 3344 × 1882 film contains 156 distinct frames at 24 fps. At the same camera position, inspect the sleeve at 100%, then watch the full turn. The public README capture uses the normal game interface at 1440 × 900 CSS pixels and renders 2880 × 1800 scene pixels. The capture script checks the drawing buffer before taking the screenshot.
 
 Independent review found that the face and paving crops matched the preceding frame pixel for pixel. Fine local contrast more than doubled in a 190 × 180 sample of the sleeve. Twelve native-size film excerpts showed no conspicuous moiré or flashing in the held close-up. The H.264 film loses some fine threads visible in the PNG. Compared with the painting, the shoulder and rolled cuff need deeper folds. The teeth and lip edges still look angular, and the paving lacks the warm lamp reflections.
+
+### Inspect the current capture at native resolution
+
+Open `dist/review/senet-door/index.html`, expand **Inspect the lossless render at native resolution**, then click, drag or tap on the overview. The left panel reads pixels directly from the full PNG. The right panel shows the same area of the 1672 × 941 painting at matching framing. Focus the overview and use the arrow keys for eight-pixel steps, or hold Shift for 64 pixels. Canvas fallback studies default to a separate output directory.
+
+### Keep the review film on the action
+
+The earlier film from bundle `7b0d0414e86dbe1d` opened on the shop counter and returned there halfway through. Its receipt counted the correct number of pixels and frames. The preview script had advanced the dialogue before Senet finished speaking. The revised recipe advances the live scene for one second while the camera moves to the door, then records her line continuously. Senet starts turning after the camera settles. The trolley movement belongs to the next line.
+
+For another scene, pick stationary background features on both sides of the actor and a separate region containing the moving subject. Decode the exported film and compare every background region with the corresponding still from the same browser run. Measure the movement in the actor's region separately. For Greyhaven, use the jamb and the yard at opposite edges of a 256 × 144 luminance image. The earlier wide shot differed from the doorway by about 45 levels on a 0–255 scale. A stationary replacement frame would retain the background perfectly but fail the movement check.
+
+### Check the turn between frames
+
+A film can show the right starting and ending pose and still contain a broken turn. Reading Senet’s actual head transform on consecutive frames exposed a 107.7° jump at 24 fps. The old animation interpolated between two points behind her shoulders. When the sightline crossed the back of her head, the neck went straight from one rotation limit to the other.
+
+The animator now computes both reachable poses relative to her chest and moves through the forward arc. The eyes start first, the shoulders contribute about 11°, and the feet stay planted. Senet watches the yard through the preceding dialogue, so the cut to the door starts on the same pose. The largest head step in the doorway turn is 6.8° at 24 fps. Check the line before the shot as well as the transition to pushing the trolley. Run `node --test --test-name-pattern='Senet turns from' tests/game.test.mjs`.
+
+### Keep detail at an oblique viewing angle
+
+The paving and near sleeve both occupy many screen pixels but their textures run away from the camera at an angle. A native Chrome comparison at 1672 × 941 used a double-resolution render of the identical moment as a reference. Four-sample anisotropic filtering reduced mean RMS luminance error in ten moving paving crops from 3.27 to 0.96 levels out of 255. Sleeve error fell from 1.42 to 1.11. The two Greyhaven material atlases request up to 4× where the GPU supports it. Compare the wet paving and rolled sleeve in the native-resolution inspector. The response of the wet surface to warm lamps still needs art direction.
 
 **Review status** Jeremy’s decision on this scene is pending. The rest of the cinematic refresh is held for his feedback. Gameplay parity proceeds independently.
