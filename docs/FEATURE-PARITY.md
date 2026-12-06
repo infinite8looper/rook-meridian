@@ -43,6 +43,8 @@ Tilt steering now reads accelerometer data after a pilot opts in. Center resets 
 
 The center display and chase HUD both provide these flight controls.
 
+For a rescue pod or neutral ship, open **Nav → Pick on windshield**, then tap the contact itself. A successful pick preserves the current flight course and leaves the guns silent. An empty patch of space leaves the selector active. **Cancel pick** restores ordinary trigger taps.
+
 | Instrument | Pilot actions |
 | --- | --- |
 | Helm | Set throttle, boost, reverse, cut engines, strafe, ascend, descend, engage cruise or return to manual flight. Touch devices also offer tilt and recentering. |

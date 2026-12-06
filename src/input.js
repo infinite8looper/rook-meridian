@@ -54,10 +54,14 @@ ui.addEventListener('pointerdown',e=>{
  if(e.target.closest('.flight-console')||e.button!==2&&e.target.closest(flightControl))return;
  if(e.pointerType==='touch'&&e.target.closest('.deck-terminal,.deck-center,.deck-keys,.gear,.targetpanel,.hudtop,.tele,.obj,.maneuvers,.touch-helm,.comms,.flight-broadcast'))return;
  if(flightPointer!==null){
-  if(e.pointerType==='touch'&&touchPress&&!secondTouch&&windshieldAt(e)){
+  if(e.pointerType==='touch'&&touchPress&&!flight.pickingContact&&!secondTouch&&windshieldAt(e)){
    e.preventDefault();secondTouch={id:e.pointerId,x:e.clientX,y:e.clientY,tap:true};ui.setPointerCapture(e.pointerId);
   }
   return;
+ }
+ if(flight.pickingContact&&e.pointerType!=='touch'){
+  if(e.button===0&&windshieldAt(e))pickWindshieldContact(e);
+  e.preventDefault();return;
  }
  mousePointer=e.pointerType==='mouse';
  // Keep native mouse button transitions available during a captured drag.
