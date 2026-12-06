@@ -8,6 +8,7 @@ function guidedLootShell(e){
  return e.good==='Toxic Waste'||e.good==='MOX'?25:250;
 }
 function guidedBlastObjectHandled(e){
+ if(e?.outerBattery!=null||e?.cityGun!=null)return true;
  if(!e||e.mission)return false;
  return !!(e.texasDepot||guidedLootShell(e)||e.kind==='mine'&&e.mineSpec?.cartridge||
   e.kind==='decoy'&&e.flareSpec?.cartridge||guidedDefenseBattery(e)||
@@ -80,6 +81,17 @@ function areaBlastObjects(event,contacts){
    continue;
   }
   if(e.texasDepot){blastColdStore(event,e);continue}
+  if(e.outerBattery!=null||e.cityGun!=null){
+   if(dist(center,e.pos)<=e.r+event.radius){
+    areaSolarCaseDamage(event,e);
+    if(e.cityGun!=null){
+     const bounds=blastPartSphere(sphereGeometry(e),e.pos,e.scale,spherePartBasis(e));
+     const band=areaBlastStrength(center,bounds.center,bounds.radius,event.radius);
+     if(band)resolveProjectileContact({...b,damage:b.damage*band},{entity:e,point:center});
+    }
+   }
+   continue;
+  }
   if(!guidedBlastObjectHandled(e))continue;
   if(e.companyPlatform||e.rockPlatform){areaPlatformDamage(event,e);continue}
   // Field asteroids and field mines have empty retail explosion handlers.

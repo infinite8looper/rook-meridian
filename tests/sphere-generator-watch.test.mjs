@@ -17,6 +17,68 @@ function outerFlight(){
  return run;
 }
 
+test('outer generators retain the damaged fraction of the former hull scale exactly once',()=>{
+ const run=outerFlight();
+ assert.deepEqual(Array.from(run("expeditionShips().filter(e=>e.feedIndex!=null).map(e=>e.health)")),[7500,7500,7500,7500]);
+ run(`lose(0);hurt(expeditionShip('feed1'),3000);reload();`);
+ assert.equal(run("expeditionShip('feed1').health"),4500);
+ run(`const old=JSON.parse(localStorage.getItem('sirius.pilot.3.classic'));
+  delete old.mission.expeditionState.outerFlight.generatorHull;
+  for(const [role,record] of Object.entries(old.mission.expeditionState.ships)){
+   if(/^feed[0-3]$/.test(role))record.health=role==='feed1'?167.5:670;
+  }
+  localStorage.setItem('sirius.pilot.3.classic',JSON.stringify(old));startPilot('classic');`);
+ assert.equal(run("expeditionShip('feed1').health"),1875);
+ run('reload()');
+ assert.ok(run("!expeditionShip('feed0')&&expeditionShip('feed1').health===1875&&expeditionShip('feed2').health===7500"));
+});
+
+test('a wall turret acquires at 1320 m, opens fire below 1100 m and keeps its own clock on reload',()=>{
+ const run=outerFlight();
+ run(`const tower=()=>expeditionShip('outerBattery0'),t=tower();t.pos=[0,9000,0];
+  const {b}=defenseMount(t,0),direction=V.unit(V.add(b[2],V.mul(b[1],2)));
+  t.batteries=[direction];const p0=defenseBatteryPose(t,0).muzzle;
+  const place=d=>{flight.pos=V.add(p0,V.mul(direction,d));flight.vel=[0,0,0]};
+  const fire=n=>{for(let j=0;j<n;j++)moveOuterActor(tower(),expeditionState(),.02)};
+  const shots=()=>bolts.filter(q=>q.source===tower().id);
+  place(1300);fire(100);const acquired=t.sphereGunnery.slots[0].target==='pilot',noFire=shots().length===0;
+  const before=JSON.stringify(t.sphereGunnery);reload();const restored=JSON.stringify(tower().sphereGunnery);
+  place(1000);fire(480);const indoors=shots(),first=indoors[0];`);
+ assert.ok(run('acquired&&noFire&&before===restored'));
+ assert.ok(run('indoors.length>=6&&indoors.length<=23'));
+ assert.ok(run('first.gunSpec.munitionHull===176.699997&&Math.abs(first.shieldDamage-176.699997*.075)<1e-6'));
+ assert.ok(run('Math.abs(V.len(first.vel)-1509.400024)<1e-6&&first.ttl===2.65'));
+ run(`const count=shots().length;flight.pos=V.sub(tower().pos,V.mul(b[1],750));fire(200)`);
+ assert.ok(run('!tower().sphereGunnery.slots[0].target&&shots().length===count'),'behind the mounting plane');
+});
+
+test('a direct hit can disarm the slanted wall gun while the unlabeled plinth stays in place',()=>{
+ const run=outerFlight();
+ run(`const tower=()=>expeditionShip('outerBattery0'),gunPose=()=>defenseBatteryPose(tower(),0);
+  const src=V.add(gunPose().muzzle,V.mul(gunPose().axis,12)),axis=V.mul(gunPose().axis,-1);
+  const hit=()=>weaponRayContact(src,axis,tower(),120),shoot=d=>{const contact=hit();
+   resolveProjectileContact({who:'player',damage:d,shieldDamage:d*.5,weaponKind:'laser'},
+     {entity:tower(),mount:contact.mount,point:V.add(src,V.mul(axis,contact.distance))})};
+  const identified=hit()?.mount?.key;shoot(2000);reload();const damaged=tower().fittingHealth.t0;
+  shoot(damaged);const gunGone=hit()?.mount==null;
+  const oldHull=tower().health;hurt(tower(),1e7);reload();`);
+ assert.equal(run('identified'),'t0');
+ assert.equal(run('damaged'),50580*.15-2000);
+ assert.ok(run("gunGone&&tower().fittingHealth.t0===0&&tower().health===oldHull&&!sensorVisible(tower())"));
+});
+
+test('old damage to a wall turret stays on its gun and a destroyed tower returns with an empty seat',()=>{
+ const run=outerFlight();
+ run(`save();const old=JSON.parse(localStorage.getItem('sirius.pilot.3.classic')),state=old.mission.expeditionState;
+  delete state.outerFlight.permanentPlatforms;state.lost.push('outerBattery0');delete state.ships.outerBattery0;
+  state.ships.outerBattery1.health=315;
+  localStorage.setItem('sirius.pilot.3.classic',JSON.stringify(old));startPilot('classic');
+  const condition=()=>[0,1].map(i=>{const e=expeditionShip('outerBattery'+i);return [e.health,e.fittingHealth.t0]});
+  const original=JSON.stringify(condition());reload();`);
+ assert.equal(run('JSON.stringify(condition())'),run('original'));
+ assert.ok(run('condition()[0][0]===outerTowerHull&&condition()[0][1]===0&&condition()[1][1]===50580*.15/2'));
+});
+
 test('a first watched loss before Kade locates the lock skips her assignment and still lets her arrive',()=>{
  const run=outerFlight();
  run(`moon();lose(2);reload();center();`);

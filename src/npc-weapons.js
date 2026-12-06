@@ -54,6 +54,8 @@ function npcSalvoDamage(e,weapon,count){
  return weapon.damage*output/Math.sqrt(Math.max(1,count)*.65+.35);
 }
 function npcWeaponMounts(e,includeDestroyed=false){
+ if(e.cityGun!=null||e.outerBattery!=null)return Array.from({length:defenseGunCount(e)},(_,i)=>sphereEmitterMount(e,i))
+  .filter(m=>includeDestroyed||e.fittingHealth?.[m.key]!==0);
  if(e.rift5Docks)return rift5StationMounts(e,includeDestroyed);
  if(e.companyPlatform)return companyPlatformMounts(e,false,includeDestroyed);
  if(e.rockPlatform)return rockGunMounts.filter(m=>m.slot<defenseGunCount(e)&&(includeDestroyed||e.fittingHealth?.[m.key]!==0));
@@ -109,6 +111,7 @@ function npcFittingConditionScale(mount){
  return mount.spec||mount.launcher?npcFittingStrength(mount):gunConditionScale(mount.index);
 }
 function hasTargetableFittings(e){
+ if(e.cityGun!=null)return true;
  if(e.tidalPursuit||e.companyPlatform||e.rift5Docks)return true;
  if(e.rockPlatform)return true;
  return (e.kind==='enemy'||e.kind==='traffic'||e.kind==='escort'&&e.depotTube)&&isFlightVessel(e)&&
@@ -171,6 +174,10 @@ function updateNpcEquipment(e,axis,dt,targetShip=null){
  }
 }
 function npcMountPose(e,mount,mounts,fallback){
+ if(e.cityGun!=null||e.outerBattery!=null){
+  const pose=defenseBatteryPose(e,mount.slot);
+  return {...pose,center:pose.breech,targetPoint:V.mix(pose.breech,pose.muzzle,.55),socketBasis:pose.b};
+ }
  if(e.rift5Docks)return rift5StationGunPose(e,mount);
  if(e.companyPlatform)return companyGunPose(e,mount);
  if(e.rockPlatform)return rockGunPose(e,mount);

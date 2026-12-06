@@ -117,15 +117,64 @@ function sphereSeals(){
   if(!on&&field)world=world.filter(e=>e!==field);
  }
 }
+function spherePartBasis(e){return e.outerBattery!=null?outerBatteryBasis(e.outerBattery):e.cityGun!=null?cityPlatformBasis(e):V.basis(e.yaw,e.pitch,e.roll)}
+function updateSphereBattery(e,dt,spec){
+ // Neither solar has an assigned pilot. The default autoturret manager scans
+ // at 1,320 m and can squeeze the trigger below 1,100 m, measured from a barrel.
+ const count=defenseGunCount(e);
+ if(!e.sphereGunnery){
+  const slots=Array.from({length:count},()=>{
+   const burst=2.8+2.4*Math.random(),rest=1.4+1.2*Math.random(),period=.375+.25*Math.random();
+   return {burst,rest,period,phase:period*(Math.random()-1),cooldown:0,sinceShot:1};
+  });
+  e.sphereGunnery={scan:Math.random(),slots};
+ }
+ const g=e.sphereGunnery;g.scan+=dt;
+ const rescan=g.scan>1;if(rescan)g.scan%=1;
+ let candidates;
+ if(rescan){
+  candidates=expeditionShips().filter(q=>!q.expeditionFoe&&!q.docked&&!q.cloak&&dist(e.pos,q.pos)<=1320+e.r);
+  if(dist(flight.pos,e.pos)<=1320+e.r)candidates.push(flight);
+ }
+ e.batteries??=[];
+ for(let i=0;i<count;i++){
+  const s=g.slots[i];s.sinceShot=Math.min(1,s.sinceShot+dt);
+  s.cooldown=Math.max(0,s.cooldown-dt);
+  const opportunity=companyFireTick(s,false,dt);
+  if(e.fittingHealth?.['t'+i]===0)continue;
+  if(rescan&&!candidates.length){delete s.target;continue}
+  if(!rescan&&!s.target)continue;
+  const pose=defenseBatteryPose(e,i),{b,anchor,yawLimit}=defenseMount(e,i);
+  if(rescan){
+   const found=cedarTurretTarget(candidates,pose.muzzle,1320,q=>sphereGunCanTrain(V.unit(V.sub(q.pos,anchor)),b,yawLimit,.3));
+   s.target=found===flight?'pilot':found?.expeditionRole;
+  }
+  const victim=s.target==='pilot'?flight:s.target&&expeditionShip(s.target);if(!victim)continue;
+  const lead=intercept(victim,spec.projectileSpeed,pose.muzzle)||victim.pos,desired=V.unit(V.sub(lead,pose.breech));
+  e.batteries[i]=trackRockTurret(pose.axis,desired,b,dt,-.17454,yawLimit);
+  if(!opportunity||s.cooldown>1e-8)continue;
+  const aimed=defenseBatteryPose(e,i),delta=V.sub(lead,aimed.muzzle),axis=V.unit(delta);
+  if(dist(aimed.muzzle,victim.pos)>=1100||V.dot(aimed.axis,axis)<Math.cos(Math.PI/60))continue;
+  if(orientedMeshContact(sphereGeometry(e),e.pos,spherePartBasis(e),e.scale,aimed.muzzle,axis,V.len(delta)))continue;
+  const blocker=projectileImpact({who:'enemy',source:e.id},aimed.muzzle,victim.pos);
+  if(blocker&&(blocker.player?victim!==flight:blocker.entity!==victim))continue;
+  const point=companyAimPoint(e,victim,lead,.05,aimed.muzzle),course=V.unit(V.sub(point,aimed.muzzle));
+  launchBolt(aimed.muzzle,V.mul(course,spec.projectileSpeed),{who:'enemy',source:e.id,victim:victim.id,mount:'t'+i,
+   gunSpec:spec,damage:spec.damage,shieldDamage:spec.shieldDamage,weaponKind:spec.kind,col:spec.color,radius:1.3,ttl:spec.range/spec.projectileSpeed});
+  soundAt('laser',aimed.muzzle,{kind:spec.kind});
+  s.cooldown=spec.refire;s.sinceShot=0;
+ }
+}
 function visitSphereHardware(e,contact){
- const b=V.basis(e.yaw,e.pitch,e.roll);
+ const b=spherePartBasis(e);
  let hit=contact(sphereGeometry(e),e.pos,b,e.scale);
  if(e.outerBattery!=null||e.cityGun!=null)for(let i=0;i<defenseGunCount(e);i++){
   const pose=defenseBatteryPose(e,i);
-  for(const [mesh,point,axes] of [[Landmarks.choirGunSocket(),pose.anchor,b],[Landmarks.choirGunEmitter(),pose.breech,pose.aim]]){
-   const gun=contact(mesh,point,axes,pose.size);
-   if(gun&&(!hit||gun.distance<hit.distance))hit=gun;
-  }
+  const seat=contact(Landmarks.choirGunSocket(),pose.anchor,pose.b,pose.seatSize||pose.size);
+  if(seat&&(!hit||seat.distance<hit.distance))hit=seat;
+  if(e.fittingHealth?.['t'+i]===0)continue;
+  const gun=contact(Landmarks.choirGunEmitter(),pose.breech,pose.aim,pose.size);
+  if(gun&&(!hit||gun.distance<hit.distance))hit={...gun,mount:sphereEmitterMount(e,i)};
  }
  return hit;
 }
@@ -254,9 +303,9 @@ function updateSphereFlight(dt){
   finishExpeditionLeg();
  }
 }
-function sphereGeometry(e){if(e.innerCrystal!=null)return Landmarks.cityPowerSupply(e.innerCrystal);if(e.outerBattery!=null)return Landmarks.outerBattery(e.outerBattery<8);return e.spherePart==='outerSphereGenerator'?Landmarks.outerSphereGenerator(e.feedIndex):Landmarks[e.spherePart]()}
+function sphereGeometry(e){if(e.innerCrystal!=null)return Landmarks.cityPowerSupply(e.innerCrystal);if(e.cityGun!=null)return cityPlatformMesh();if(e.outerBattery!=null)return Landmarks.outerBattery(e.outerBattery<8);return e.spherePart==='outerSphereGenerator'?Landmarks.outerSphereGenerator(e.feedIndex):Landmarks[e.spherePart]()}
 function drawSpherePart(e,r,t){
- const part=e.spherePart,b=V.basis(e.yaw,e.pitch,e.roll),field=part==='cityField'||part==='sphereSeal'||part==='outerDome';
+ const part=e.spherePart,b=spherePartBasis(e),field=part==='cityField'||part==='sphereSeal'||part==='outerDome';
  const ceramic=e.innerCrystal!=null||e.cityGun!=null;
  r.mesh(part+(e.outerBattery!=null?String(e.outerBattery<8):e.innerCrystal??e.feedIndex??''),()=>sphereGeometry(e),e.pos,e.scale,b,field?0:ceramic?20:8,'#ffffff',field?null:ceramic?'art/material-choir.webp':'art/material-dyson.webp');
  if(part==='sphereShell'&&!outerSphereActive()&&expeditionLeg()==='sphereBarrier'){

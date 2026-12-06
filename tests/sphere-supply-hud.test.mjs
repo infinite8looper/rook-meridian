@@ -31,6 +31,43 @@ test('all five marked supplies reach Contacts and radar while the pilot keeps an
  assert.equal(run('markedRows()'),0);assert.equal(run("bandContacts('Important').filter(e=>e.innerCrystal!=null).length"),3);
 });
 
+test('a city scan records its eight physical guns, interactive survey model and damaged fitting after reopening',()=>{
+ const run=city();
+ run(`const platform=()=>expeditionShip('cityGun0'),emitter=sphereTowerGuns.city,scan=()=>scanShip(platform());
+  flight.pos=V.add(platform().pos,[0,950,0]);focusId=platform().id;
+  platform().fittingHealth={t2:0};const ok=scan(),report=platform().scanReport;
+  const book=()=>p.notebook[JSON.stringify(['installation',[p.system,platform().name]])];
+  const entry=book(),rows=[],collector={mesh:(key,build,pos,size)=>rows.push([key,build(),size])};
+  notebookModel(entry,collector).extra();
+  const gunEntry=()=>p.notebook[JSON.stringify(['gun',emitter.index])],captured=gunEntry().name;
+  save();const old=JSON.parse(localStorage.getItem('sirius.pilot.3.classic'));
+  old.mission.expeditionState.ships.cityGun0.scanReport.weapons.length=2;
+  delete old.notebook[JSON.stringify(['gun',emitter.index])];
+  localStorage.setItem('sirius.pilot.3.classic',JSON.stringify(old));startPilot('classic');`);
+ assert.ok(run("ok&&report.ship===platform().name&&report.launchers.length===0&&captured===emitter.name&&gunEntry().name===emitter.name"));
+ assert.ok(run("report.weapons.length===8&&report.weapons.every((m,i)=>m.key==='t'+i&&m.name===emitter.name&&m.range===3000)"));
+ assert.ok(run("rows.length===17&&rows[0][1]===cityPlatformMesh()&&rows.filter(row=>row[0]==='choir-emitter').length===8"));
+ assert.ok(run("platform().scanReport.weapons.length===8&&schematicMounts(platform()).length===8&&schematicMounts(platform())[2].integrity===0"));
+ assert.ok(run("notebookModel(gunEntry(),{}).mesh===Landmarks.choirGunEmitter()"));
+});
+
+test('guided warheads and mines each damage the city hull and nearby cases once even before the gunners acquire a target',()=>{
+ const run=city();
+ run(`const e=expeditionShip('cityGun0'),mount=sphereEmitterMount(e,0),limit=npcFittingStrength(mount);
+  delete e.sphereGunnery;flight.pos=V.add(e.pos,[0,1800,0]);
+  const [first]=guidedFittingSpheres(e,e.pos).values(),center=first.center.slice(),hull=e.health;
+  const warhead=U.secondaries.find(w=>w.kind==='torpedo'&&w.blast&&w.munitionHull);
+  const rocket={who:'player',warhead,pos:center,vel:[0,0,40],damage:warhead.damage,shieldDamage:warhead.shieldDamage};
+  detonateGuidedRound(rocket,{entity:e,point:center,mount},flight.pos,1);
+  const firstHull=hull-e.health,firstCase=limit-e.fittingHealth.t0;
+  const mine=Hardware.mine.find(m=>m.cartridge),device={owner:'player',mineSpec:mine,pos:center};
+  detonateMine(device);const secondHull=hull-firstHull-e.health,secondCase=limit-firstCase-e.fittingHealth.t0;
+  const intact=npcWeaponMounts(e,true).filter(m=>e.fittingHealth[m.key]==null).length;`);
+ for(const damage of run('[firstCase,firstHull]'))assert.ok(Math.abs(damage-run('warhead.damage'))<1e-8);
+ for(const damage of run('[secondCase,secondHull]'))assert.ok(Math.abs(damage-run('mine.damage'))<1e-8);
+ assert.ok(run('device.dead&&intact>0'));
+});
+
 test('the cockpit projector highlights a distant supply but respects its glass mask and planetary occlusion',()=>{
  const run=city();
  run(`updateSphereFlight(60);const testSupply=crystal(2),savedWorld=world;world=[testSupply];

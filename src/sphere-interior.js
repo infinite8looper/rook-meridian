@@ -86,8 +86,17 @@ function buildInnerSphere(s){
  }
  for(const [i,pos] of innerCrystals.entries())rescueActor('crystal'+i,'City power crystal '+(i+1),39,pos.slice(),innerCrystalHull,true,
   {innerCrystal:i,spherePart:'cityPowerSupply',r:485,scale:1,structure:true,shield:0,faction:'Nomads'});
- for(const [i,pos] of innerPlatforms.entries())rescueActor('cityGun'+i,'Choir gun platform '+(i+1),39,pos.slice(),innerPlatformHull,true,
-  {cityGun:i,spherePart:'cityGun',r:276,scale:1,structure:true,shield:0,blockadeFoe:true,faction:'Nomads',gunIndex:reliefGunIndex(true)});
+ for(const [i,pos] of innerPlatforms.entries()){
+  const platform=rescueActor('cityGun'+i,'Choir gun platform '+(i+1),39,pos.slice(),innerPlatformHull,true,
+   {cityGun:i,spherePart:'cityGun',r:470,scale:1,structure:true,shield:0,blockadeFoe:true,faction:'Nomads',gunIndex:sphereTowerGuns.city.index});
+  if(platform?.scanReport&&platform.scanReport.weapons?.length!==8){
+   const weapons=scanWeaponRows(platform),active=weapons.find(row=>row.condition!==0);
+   Object.assign(platform.scanReport,{weapons,weapon:active?.name||'No operational guns',weaponClass:active?.tier,
+    launchers:[],ship:platform.name,capacitor:null,shieldType:'No shield fitted'});
+   observeWare('gun',platform.gunIndex,'Ship scan');
+   observeContact(platform,'Ship scan');
+  }
+ }
  for(const wave of r.raids||[]){
   if(wave.goal){buildCityPatrol(s,wave);continue}
   const gun=U.guns.findIndex(g=>g.name==='Ghost Current');
@@ -139,8 +148,7 @@ function innerVictim(e,s){
 function moveInnerActor(e,s,dt){
  const r=s.innerFlight;
  if(e.cityGun!=null){
-  const victim=innerVictim(e,s);
-  if(victim&&dist(victim.pos,e.pos)<3200)updateDefenseBattery(e,victim,dt);
+  if(r.bearing&&r.opened==null)updateSphereBattery(e,dt,sphereTowerGuns.city);
   return true;
  }
  if(e.spherePart)return true;

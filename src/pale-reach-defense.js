@@ -203,8 +203,11 @@ function defenseMount(e,i){
  }
  if(e.furnaceWatch)return {b,anchor:mountToWorld(Landmarks.furnaceWatch(e.furnaceWatch).seat,e.pos,b,1)};
  if(e.shelfBattery||e.shelfBerth)return {b,anchor:mountToWorld(Landmarks.gloamingSeats(!!e.shelfBerth)[i],e.pos,b,1)};
- if(e.cityGun!=null){const a=i*Math.PI/4;return {b,anchor:mountToWorld([92*Math.cos(a),19,92*Math.sin(a)],e.pos,b,e.scale)}}
- if(e.outerBattery!=null)return {b,anchor:V.add(e.pos,[0,e.outerBattery<8?167:92,0])};
+ if(e.cityGun!=null)return cityPlatformFrame(e,i);
+ if(e.outerBattery!=null){
+  const base=outerBatteryBasis(e.outerBattery);
+  return {b:[V.mul(base[0],-1),base[1],V.mul(base[2],-1)],anchor:mountToWorld([.20759,11.861127,-.017501],e.pos,base,1),yawLimit:Math.PI};
+ }
  if(e.lanternMine)return {b,anchor:mountToWorld([i?-51:51,11,-122],e.pos,b,1)};
  if(e.collectorBattery)return {b,anchor:mountToWorld([i?-.18:.18,.50,i?-.12:.10],e.pos,b,e.r*.82)};
  if(e.plasmaBattery)return {b,anchor:mountToWorld([i?-.43:.43,.42,i?-.32:.32],e.pos,b,e.scale)};
@@ -217,7 +220,15 @@ function defenseMount(e,i){
  return {b,anchor};
 }
 function defenseBatteryPose(e,i,barrel=e.batteryTube?.[i]??i,age=simTime-(e.batteryFlash?.[i]??-10)){
- const {anchor,b}=defenseMount(e,i),axis=e.batteries?.[i]||b[2],size=e.rockPlatform?3.2:e.asterFreeport?2.5:e.furnaceWatch?8.3:e.walkerPlatform?2.1:e.walkerRig!=null?1.6:e.shelfBerth?5.5:e.shelfBattery?2.5:e.cityGun!=null?13:e.outerBattery!=null?12:e.scale*.27;
+ if(e.outerBattery!=null||e.cityGun!=null){
+  age=e.sphereGunnery?.slots[i]?.sinceShot??age;
+  const {anchor,b}=defenseMount(e,i),wall=e.outerBattery!=null,axis=e.batteries?.[i]||b[2];
+  const aim=equipmentAimBasis(axis,b),size=(wall?59.173:57.993)/1.65,seatSize=27.84/1.06;
+  const pivot=mountToWorld([-.00854,wall?9.127254:9.023407,wall?.061262:.061524],anchor,b,1);
+  const breech=mountToWorld([wall?.23282:.918245,.0217,wall?-9.07*Math.max(0,1-age/.17):0],pivot,aim,1);
+  return {anchor,b,axis,size,seatSize,aim,age,breech,muzzle:mountToWorld([0,0,1.65],breech,aim,size)};
+ }
+ const {anchor,b}=defenseMount(e,i),axis=e.batteries?.[i]||b[2],size=e.rockPlatform?3.2:e.asterFreeport?2.5:e.furnaceWatch?8.3:e.walkerPlatform?2.1:e.walkerRig!=null?1.6:e.shelfBerth?5.5:e.shelfBattery?2.5:e.scale*.27;
  let aim=equipmentAimBasis(axis,b);
  if(e.rockPlatform){
   const side=V.cross(b[1],axis);
@@ -225,18 +236,19 @@ function defenseBatteryPose(e,i,barrel=e.batteryTube?.[i]??i,age=simTime-(e.batt
  }
  const recoil=Math.max(0,1-age/.36);
  const breech=V.add(anchor,V.mul(axis,-size*.23*recoil));
- const bore=e.evacHeavy||e.plasmaBattery||e.outerBattery!=null||e.cityGun!=null?[0,0,1.65]:[barrel ? .24 : -.24,.19,1.66];
+ const bore=e.evacHeavy||e.plasmaBattery?[0,0,1.65]:[barrel ? .24 : -.24,.19,1.66];
  const muzzles=e.rockPlatform?[mountToWorld([-.24,.19,1.66],breech,aim,size),mountToWorld([.24,.19,1.66],breech,aim,size)]:null;
  const muzzle=muzzles?muzzles[barrel?1:0]:mountToWorld(bore,breech,aim,size);
  return {anchor,b,axis,size,aim,age,breech,muzzle,muzzles};
 }
 // The platform's yaw joint and its limited barrel elevation move independently.
-function trackRockTurret(from,to,b,dt,minElevation=-.349069983){
+function trackRockTurret(from,to,b,dt,minElevation=-.349069983,yawLimit=Math.PI){
  const bearing=(v)=>Math.atan2(V.dot(v,b[0]),V.dot(v,b[2])),elevation=(v)=>Math.asin(clamp(V.dot(v,b[1]),-1,1));
  const rate=dt*Math.PI/2,yaw=bearing(from),pitch=elevation(from);
  const targetYaw=Math.hypot(V.dot(to,b[0]),V.dot(to,b[2]))<1e-8?yaw:bearing(to);
  const targetPitch=clamp(elevation(to),minElevation,1.570779920);
- const az=yaw+clamp(normAngle(targetYaw-yaw),-rate,rate);
+ const turn=yawLimit<Math.PI?clamp(targetYaw,-yawLimit,yawLimit)-yaw:normAngle(targetYaw-yaw);
+ const az=clamp(normAngle(yaw+clamp(turn,-rate,rate)),-yawLimit,yawLimit);
  const el=pitch+clamp(targetPitch-pitch,-rate,rate);
  const level=V.add(V.mul(b[2],Math.cos(az)),V.mul(b[0],Math.sin(az)));
  return V.add(V.mul(level,Math.cos(el)),V.mul(b[1],Math.sin(el)));
@@ -251,6 +263,14 @@ function trackBatteryAxis(from,to,basis,dt,rate=0){
  return V.unit(V.add(V.mul(from,Math.cos(step)),V.mul(V.unit(tangent),Math.sin(step))));
 }
 function defenseGunCount(e){if(e.rockPlatform)return rockEmplacements[e.rockPlatform].seats.length;return e.stationGuns?.length||(e.foundryBattery?4:e.furnaceWatch||e.picket===1?1:e.walkerPlatform?7:e.walkerRig!=null?10:e.shelfBerth?4:e.cityGun!=null?8:e.outerBattery!=null?1:2)}
+function sphereEmitterMount(e,i){
+ const spec=e.outerBattery!=null?sphereTowerGuns.wall:sphereTowerGuns.city;
+ return {key:'t'+i,label:'Emitter '+(i+1),turret:true,slot:i,spec,index:spec.index};
+}
+function sphereGunCanTrain(desired,b,yawLimit=Math.PI,tolerance=0){
+ const legal=trackRockTurret(b[2],desired,b,8,-.17454,yawLimit);
+ return V.dot(desired,legal)>=Math.cos(tolerance)-1e-8;
+}
 function batteryRefireTime(e,weapon){if(e.foundryBattery)return 1/weapon.rate;if(isWalkerRig(e)||e.stationGuns||e.shelfBattery||e.shelfBerth||e.cityGun!=null)return .5;return Math.max(1/weapon.rate,e.gunboat?2.1:3.1)}
 function updateDefenseBattery(e,victim,dt){
  if(e.lensDocks){updateLensBaseGuns(e,victim,dt);return}
@@ -298,7 +318,8 @@ function drawDefenseBattery(e,r,t,cut=null){
  for(let i=0;i<defenseGunCount(e);i++){
   const gun=defenseBatteryPose(e,i),{anchor,breech,size,aim,b}=gun;
   if(e.evacHeavy||e.plasmaBattery||e.outerBattery!=null||e.cityGun!=null){
-   r.mesh('choir-socket',Landmarks.choirGunSocket,anchor,size,b,7,'#ffffff','art/material-choir.webp',0,cut);
+   r.mesh('choir-socket',Landmarks.choirGunSocket,anchor,gun.seatSize||size,b,7,'#ffffff','art/material-choir.webp',0,cut);
+   if((e.outerBattery!=null||e.cityGun!=null)&&e.fittingHealth?.['t'+i]===0)continue;
    r.mesh('choir-emitter',Landmarks.choirGunEmitter,gun.breech,size,aim,7,'#ffffff','art/material-choir.webp',0,cut);
    if(!choirBatteryDark(e,i)&&(!cut||V.dot(V.sub(gun.muzzle,cut.origin),cut.axis)>=0))r.glow(gun.muzzle,'#87dae1',size*(gun.age<.12?.46:.10));continue;
   }

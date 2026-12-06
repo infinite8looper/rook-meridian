@@ -131,13 +131,13 @@ function companyFireTick(state,launcher,dt){
  return state.phase>=0&&wrapped;
 }
 function companyTargetKey(target){return target===flight?'pilot':combatAttackerId(target)}
-function companyAimPoint(e,target,lead){
+function companyAimPoint(e,target,lead,angle=(e.pilotLevel===10?5:4)*Math.PI/180,origin=e.pos){
  const speedSq=V.dot(target.vel||[0,0,0],target.vel||[0,0,0]);
  if(target===flight&&speedSq<10)return lead;
- const spread=Math.random()**(target===flight?1.1:6)*(e.pilotLevel===10?5:4)*Math.PI/180;
+ const spread=Math.random()**(target===flight?1.1:6)*angle;
  if(spread<=.01)return lead;
- const dir=V.sub(lead,e.pos),bearing=Math.random()*2*Math.PI;
- const frame=lookAt(e.pos,lead).basis,off=V.add(V.mul(frame[0],Math.cos(bearing)),V.mul(frame[1],Math.sin(bearing)));
+ const dir=V.sub(lead,origin),bearing=Math.random()*2*Math.PI;
+ const frame=lookAt(origin,lead).basis,off=V.add(V.mul(frame[0],Math.cos(bearing)),V.mul(frame[1],Math.sin(bearing)));
  return V.add(lead,V.mul(off,V.len(dir)*Math.tan(spread)));
 }
 function updateCompanyPlatform(e,dt){

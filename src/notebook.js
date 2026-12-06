@@ -61,6 +61,7 @@ function recordPilotInventory(){
 }
 function observeContact(e,source,system=p.system){
  if(!e||e.dead||e.docked)return false;
+ if(e.cityGun!=null)return recordObservation('installation',[system,e.name],e.name,source,{cityGun:e.cityGun},system);
  if(e.walkerWreck&&e.burialSerial===1&&p.claimStory?.fix&&system==='Omega-7')confirmFreightWreck(e);
  if(e.foundryBattery)return recordObservation('installation',[system,e.name],e.name,source,{foundryBattery:true,gunIndex:e.gunIndex},system);
  if(e.prisonBatteries){
@@ -147,6 +148,7 @@ function notebookReconcile(){
  }
 }
 function notebookNote(e){
+ if(e.cityGun!=null)return 'I counted four towers from above. Under the spars I found another gun looking straight down at me.';
  if(e.texasDepot)return e.rackOpen?'The fourth arm of the cross is empty.':'Only the fourth arm of the cross carries anything. Its green enamel is scraped away at the mounting collar.';
  if(e.gammaStar)return gammaStars[e.gammaStar].note;
  if(e.texasSun)return 'The white disk was still small in the glass when the hull alarm sounded. I took the reading from fifteen kilometres out.';
@@ -315,6 +317,12 @@ function isLanternNotebookEntry(e){
  return e.type==='station'&&e.system==='Magellan'&&e.name==='Mactan Base'&&p.wayfarerSurvey;
 }
 function notebookModel(e,r){
+ if(e.cityGun!=null){
+  const size=.005,platform={...e,spherePart:'cityGun',scale:1,pos:[0,0,0]};
+  const visitor={mesh:(key,make,pos,k,basis,...material)=>r.mesh(key,make,V.mul(pos,size),k*size,basis,...material),
+   glow:(pos,color,k)=>r.glow?.(V.mul(pos,size),color,k*size)};
+  return {mesh:cityPlatformMesh(),size,position:platform.pos,fieldOnly:true,extra:()=>drawSpherePart(platform,visitor,gameClock)};
+ }
  if(e.gammaStar)return {key:'Twin Beacon '+e.gammaStar,mesh:gammaPhotosphere(e.gammaStar),size:2,position:[0,0,0],mode:28};
  if(e.texasSun)return {key:'Cinder Reach photosphere',mesh:texasPhotosphere(),size:2,position:[0,0,0],mode:28};
  if(e.neutronStar)return {mesh:r.sphere,fieldOnly:true,size:.35,position:[0,0,0],extra:()=>drawRift41Star(r,[0,0,0],.35,gameClock)};
@@ -419,6 +427,7 @@ function notebookModel(e,r){
   if(finish&&mesh.wearFaces)mode={mode:0,hullFinish:finish};
  }
  else if(e.type==='encounterHull')mesh=shipMesh(e.model);
+ else if(e.type==='gun'&&(item===sphereTowerGuns.wall||item===sphereTowerGuns.city)){mesh=Landmarks.choirGunEmitter();mode=7;texture='art/material-choir.webp'}
  else if(e.type==='gun'||e.type==='launcher')mesh=Items.weapon(item);
  else if(e.type==='goods')mesh=Items.commodity(item);
  else if(e.id==='golden-anchor-panels'){mesh=Landmarks.senetPanels();mode=13;texture='art/material-canyon.webp'}

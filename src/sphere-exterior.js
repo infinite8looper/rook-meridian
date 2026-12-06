@@ -4,12 +4,16 @@ const outerGateFix=[9493,7100,10625],outerMoonFix=[5430,3500,5290],outerLockFix=
 const outerFeeds=[[1000,-150,1000],[-1000,-150,1000],[1000,-150,-1000],[-1000,-150,-1000]];
 const outerWatches=[[-1689,500,-1586],[2127,100,2066],[-1732,500,2081],[1955,500,-1887]];
 const outerBatterySites=[
- [-700,-300,-700,45],[700,-300,-700,-45],[-700,-300,700,45],[700,-300,700,-45],
- [-1300,-300,-1300,-45],[1300,-300,-1300,45],[-1300,-300,1300,-45],[1300,-300,1300,45],
- [-225,-225,925,160],[225,-225,-925,-160],[-225,-225,-1085,160],[-926,-225,-225,70],
- [-1085,-225,235,-70],[235,-225,1085,-160],[925,-225,225,-70],[1085,-225,-235,70]
+ [-700,-300,-700,-90,45,0],[700,-300,-700,-90,-45,0],[-700,-300,700,90,45,180],[700,-300,700,90,-45,180],
+ [-1300,-300,-1300,90,-45,180],[1300,-300,-1300,90,45,180],[-1300,-300,1300,-90,-45,0],[1300,-300,1300,-90,45,0],
+ [-225,-225,925,160,0,90],[225,-225,-925,-160,0,-90],[-225,-225,-1085,160,0,90],[-926,-225,-225,70,0,90],
+ [-1085,-225,235,-70,0,-90],[235,-225,1085,-160,0,-90],[925,-225,225,-70,0,-90],[1085,-225,-235,70,0,90]
 ];
+const outerBatteryFrames=[];
+function outerBatteryBasis(i){return outerBatteryFrames[i]??=riftRockBasis(outerBatterySites[i].slice(3))}
 const outerStar={pos:[-32480,12000,-6630],radius:2000,lightPos:[-32480,12000,-6630]};
+const outerGeneratorHull=50000*.15;
+const outerTowerHull=1e35;
 const outerSeconds={...sphereLossSeconds,outerSight:8.08,outerWall:8.64,outerWay:4.24,outerCourse:7.76,outerLock:8.32,outerAssign:9.12,outerOne:2.72,outerTwo:6.32,
  outerThree:6.56,outerDrop:4.16,outerDoor:6.48,outerReply:1.84,outerLostAmber:3.68,outerLostKiln:4.08,outerLostLantern:3.84};
 function outerSphereActive(){return p?.system==='Omicron Major'&&expeditionLeg()==='sphereBarrier'&&!!p.mission?.sphereWing}
@@ -32,6 +36,24 @@ function outerSphereSeals(s){
 }
 function buildOuterSphere(s){
  const r=s.outerFlight,wing=p.mission.sphereWing,gun=U.guns.findIndex(g=>g.name==='Lucero Mk II'),pulse=U.guns.findIndex(g=>g.name==='Ghost Current');
+ if(!r.generatorHull){
+  for(const [role,record] of Object.entries(s.ships)){
+   if(/^feed[0-3]$/.test(role)&&Number.isFinite(record.health))record.health=record.health/670*outerGeneratorHull;
+  }
+  r.generatorHull=true;
+ }
+ if(!r.permanentPlatforms){
+  // Old flight records put all damage on the plinth. Keep it on the fitted emitter.
+  for(let i=0;i<outerBatterySites.length;i++){
+   const role='outerBattery'+i,old=s.ships[role],lost=s.lost.indexOf(role);
+   if(lost>=0){s.lost.splice(lost,1);s.ships[role]={fittingHealth:{t0:0}}}
+   else if(Number.isFinite(old?.health)){
+    (old.fittingHealth??={}).t0=clamp(old.health/630,0,1)*sphereTowerGuns.wall.hitPoints*.15;
+    delete old.health;
+   }
+  }
+  r.permanentPlatforms=true;
+ }
  outerSphereSeals(s);
  const entry=s.origin??=flight.pos.slice();
  for(const [role,name,,type,slot] of sortieOfficers)spawnWing(role,name,type,slot);
@@ -45,14 +67,14 @@ function buildOuterSphere(s){
   rescueActor(role,name,Models.shipIndex(type),pos,group==null?990:group===0?970:680,false,
    {outerSlot:slot,outerPair:group,passSlot,gunIndex:gun,gunLoadout:[gun,gun,gun],...(group===0?{launcherIndex:U.secondaries.findIndex(w=>w.kind==='torpedo')}:{}),...equipment});
  }
- for(const [i,[x,y,z,bearing]] of outerBatterySites.entries()){
-  rescueActor('outerBattery'+i,'Outer wall turret '+(i+1),39,[x,y,z],630,true,{
-   outerBattery:i,spherePart:'outerBattery',yaw:bearing*Math.PI/180,r:205,scale:1,structure:true,
-   gunIndex:pulse,shield:0,faction:'Nomads',blockadeFoe:true
+ for(const [i,site] of outerBatterySites.entries()){
+  rescueActor('outerBattery'+i,'Outer wall turret '+(i+1),39,site.slice(0,3),outerTowerHull,true,{
+   outerBattery:i,spherePart:'outerBattery',r:205,scale:1,structure:true,
+   gunIndex:sphereTowerGuns.wall.index,shield:0,faction:'Nomads',blockadeFoe:true
   });
  }
  for(const [i,fix] of outerFeeds.entries()){
-  rescueActor('feed'+i,'Entrance generator '+(i+1),39,fix.slice(),670,true,{spherePart:'outerSphereGenerator',feedIndex:i,r:197,scale:1,structure:true,faction:'Nomads',shield:0});
+  rescueActor('feed'+i,'Entrance generator '+(i+1),39,fix.slice(),outerGeneratorHull,true,{spherePart:'outerSphereGenerator',feedIndex:i,r:197,scale:1,structure:true,faction:'Nomads',shield:0});
  }
  if(r.wingsAt!=null)for(const [g,fix] of outerWatches.entries()){
   const form=surveyFormation(fix,ridgeHeading,(x,y,z)=>[x,y,z]);
@@ -86,11 +108,7 @@ function outerVictim(e,s){
 }
 function moveOuterActor(e,s,dt){
  if(e.outerBattery!=null){
-  const r=s.outerFlight;
-  if(r.wingsAt!=null){
-   const nearestShip=nearest([flight,...expeditionShips().filter(q=>!q.expeditionFoe)],e.pos);
-   if(nearestShip&&dist(nearestShip.pos,e.pos)<1250)updateDefenseBattery(e,nearestShip,dt);
-  }
+  updateSphereBattery(e,dt,sphereTowerGuns.wall);
   return true;
  }
  if(e.spherePart)return true;

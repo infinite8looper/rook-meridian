@@ -21,6 +21,13 @@ const cargoScannerRange=2000;
 function inInspectionRange(e){return dist(e.pos,flight.pos)<=700+e.r}
 function canScanShip(e){return hasShipManifest(e)&&!e.dead&&!e.docked&&e.watchArrival==null&&sensorVisible(e)&&!transit&&!warp&&dist(e.pos,flight.pos)<=cargoScannerRange+e.r}
 function scanCargoText(report){const rows=Object.entries(report.cargo);return rows.length?rows.map(([name,count])=>count+' × '+name).join(', '):'Empty commodity hold'}
+function scanWeaponRows(e,heavy=twinBatteryShip(e)){
+ return npcWeaponMounts(e,true).map(m=>{
+  const g=m.spec||U.guns[m.index],rate=m.spec?1/g.refire:heavy?Number((1/batteryRefireTime(e,g)).toFixed(2)):g.rate;
+  const remaining=e.fittingHealth?.[m.key];
+  return {key:m.key,label:m.label,index:m.index,name:g.name,tier:g.tier,rate,range:g.range,condition:remaining==null?undefined:ceilCaseReading(100*remaining/npcFittingConditionScale(m))};
+ });
+}
 function scanShip(e){
  if(!canScanShip(e)){notify('Scan unavailable · select a ship within '+displayDistance(cargoScannerRange));return false}
  if(isWalkerRig(e))return scanWalkerRig(e);
@@ -28,11 +35,7 @@ function scanShip(e){
  if(!e.tidalGuns)prepareNpc(e);
  const hull=npcHullSpec(e);
  const heavy=twinBatteryShip(e);
- const weapons=npcWeaponMounts(e,true).map(m=>{
-  const g=m.spec||U.guns[m.index],rate=m.spec?1/g.refire:heavy?Number((1/batteryRefireTime(e,g)).toFixed(2)):g.rate;
-  const remaining=e.fittingHealth?.[m.key];
-  return {key:m.key,label:m.label,index:m.index,name:g.name,tier:g.tier,rate,range:g.range,condition:remaining==null?undefined:ceilCaseReading(100*remaining/npcFittingConditionScale(m))};
- });
+ const weapons=scanWeaponRows(e,heavy);
  const gun=weapons.find(m=>m.condition!==0);
  e.scanStarted=simTime;e.scanned=true;e.scanReport={time:simTime,weapons,capacitor:heavy?null:Math.round(e.weaponBank?.energy??100),cargo:{...npcCargo(e)},ship:isCedarDestroyer(e)?e.name+' · Naval destroyer':heavy?e.vesselClass||e.name:hull?.name||e.name,role:e.structure?'Installation':e.capital?'Capital ship':hull?.role||'Ship',faction:e.faction||'Unidentified',weapon:gun?.name||'No operational guns',weaponClass:gun?.tier,shield:e.shield||0,shieldType:e.shieldType||'Unidentified',hull:e.health,maxHull:e.maxHealth};
  if(hasTargetableFittings(e)||cedarGunLayout(e)){
@@ -73,6 +76,7 @@ function scanShip(e){
  if(e.freightPods)Object.assign(e.scanReport,{ship:e.vesselClass,role:e.convoy||e.freightSlot!==undefined?'Convoy transport':'Freight transport',destination:DisplayNames.text(getE(e.routeDestination)?.name||'Pittsburgh')});
  if(e.freightCrew)e.scanReport.pilot=freightCrews[e.freightCrew].speaker;
  if(e.walkerPacket)e.scanReport.destination=e.packetOutbound||e.npcPort?.phase==='launch'?laneRoutePort(packetRoute(e).fold)?.name:packetRoute(e).hub;
+ if(e.cityGun!=null)Object.assign(e.scanReport,{ship:e.name,shieldType:'No shield fitted',capacitor:null});
  if(e.cityPatrol)Object.assign(e.scanReport,{role:e.passSlot?'Assault wing':'Assault leader',activity:(e.cruise?'Cruise approach':'City defense')+' · D10',magazines:'7 shield batteries · 4 repair nanobots'});
  if(e.frontierSlot!=null){
   Object.assign(e.scanReport,{ship:'Choir interceptor',role:'Assault fighter',shieldType:'No shield fitted'});
