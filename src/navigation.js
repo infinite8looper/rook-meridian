@@ -715,7 +715,7 @@ function autopilotObstacle(auto,f,goal=auto.pos){
   if(hasFixedBerth(e)&&dist(f.pos,e.pos)<horizon+berthOuterRadius(e)){
    const b=berthFrame(e);if(b.mesh)skirt(b.mouth,b.bound,(from,axis,limit)=>berthHardwareContact(e,b,from,axis,limit));
   }else if(e.oreAid||e.kind==='gate'||e.kind==='lane'){
-   skirt(e.pos,e.scale*(e.kind==='lane'?2.22:2.7),(from,axis,limit)=>transitFrameContact(e,from,axis,limit),sweep=>transitPilotContact(e,sweep));
+   skirt(e.pos,surveyedBuiltGate(e)?e.r:e.scale*(e.kind==='lane'?2.22:2.7),(from,axis,limit)=>transitFrameContact(e,from,axis,limit),sweep=>transitPilotContact(e,sweep));
   }
  }
  if(crossing){f.trafficHold=crossing.id;f.orbitalDetour=false;return waypoint||goal;}

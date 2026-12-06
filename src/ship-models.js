@@ -1137,6 +1137,80 @@
     }
     return m;
   }
+  // Rebuilt jump infrastructure uses metre-sized parts. Its armour panels,
+  // seams and cable looms are authored around the measured transit clearance.
+  function builtGate(part){
+    const m=mesh(),steel='#56616a',dark='#283039',panel='#848681',edge='#a9aba0',copper='#886e52';
+    function spar(rows,point,colors){
+      const sections=rows.map(([z,inner,outer,half])=>[
+        point(-half,inner,z),point(half,inner,z),point(half,outer,z),point(-half,outer,z)]);
+      for(let i=1;i<sections.length;i++){
+        const a=sections[i-1],b=sections[i],inside=mean([...a,...b]);
+        for(let k=0;k<4;k++)quad(m,a[k],a[(k+1)%4],b[(k+1)%4],b[k],colors[k],0,inside);
+      }
+      cap(m,sections[0],colors[0],0,mean(sections[1]));
+      cap(m,sections.at(-1),colors[0],0,mean(sections.at(-2)));
+    }
+    if(part==='leaf'){
+      const xyz=(x,y,z)=>[x,y,z];
+      spar([[4,-7,8,57],[80,-12,8,65],[142,-23,-4,60],[210,-119,-103,31],[223,-143,-134,20]],xyz,[dark,steel,panel,steel]);
+      for(const side of [-1,1]){
+        const seat=(x,y,z)=>[side*44+x,y,z];
+        spar([[12,8,12,5],[83,8,12,5],[132,-2,2,4]],seat,[steel,edge,panel,dark]);
+        tube(m,[side*51,4,102],[side*20,-128,213],3.5,2,copper,7);
+      }
+      for(let z=22;z<79;z+=14){
+        for(const side of [-1,1]){
+          const rail=(x,y,s)=>[x+side*22,y,s];
+          spar([[z,8,10,13],[z+7,8,10,13]],rail,[dark,copper,'#a27657',copper]);
+        }
+      }
+      tube(m,[-65,0,0],[65,0,0],10,10,dark,12);
+      for(const side of [-1,1])tube(m,[side*65,0,0],[side*68,0,0],8,8,edge,12);
+      return m;
+    }
+    if(part==='rotor'){
+      // One deep, open annular drum. The face is faceted, with inset axial seams.
+      for(let i=0;i<24;i++){
+        const a=i*TAU/24,b=(i+1)*TAU/24,sector=(i%3===0?panel:steel);
+        ring(m,310,82,68,1,sector,'z',[0,0,0],a,b);
+        for(const sign of [-1,1]){
+          ring(m,303,75,15,1,dark,'z',[0,0,sign*39],a,b);
+          ring(m,291,65,13,1,steel,'z',[0,0,sign*52],a,b);
+          ring(m,241,8,5,1,edge,'z',[0,0,sign*60],a+.007,b-.007);
+          const mark=(radius,angle)=>[Math.cos(angle)*radius,Math.sin(angle)*radius,sign*61.5];
+          quad(m,mark(242,a+.012),mark(265,a+.052),mark(265,a+.133),mark(242,a+.093),'#c4a441',0,[0,0,0]);
+        }
+        const x=Math.cos(a),y=Math.sin(a);
+        tube(m,[309*x,309*y,-32],[309*x,309*y,32],2,2,copper,6);
+      }
+      return m;
+    }
+    for(const z of [-240,121])ring(m,276,16,12,24,steel,'z',[0,0,z]);
+    for(let i=0;i<4;i++){
+      const a=Math.PI/4+i*Math.PI/2,rx=Math.cos(a),ry=Math.sin(a);
+      const at=(t,r,z)=>[rx*r-ry*t,ry*r+rx*t,z];
+      // Four segmented longitudinal decks around the through-bore.
+      spar([[-483,149,179,35],[-386,146,238,65],[-246,146,249,66],[-192,146,206,57],
+        [-145,146,181,49],[64,146,181,49],[109,146,217,61],[166,157,210,58],[290,185,202,47],[342,193,203,40]],at,[dark,steel,panel,steel]);
+      for(const [z,run,r] of [[-449,49,192],[-375,55,238],[-310,52,248],[-240,37,247],[-138,56,182],[-69,58,182],[3,52,182],[114,37,218],[229,47,204]]){
+        for(const side of [-1,1]){
+          const vane=(x,y,s)=>at(x+side*29,y,s);
+          spar([[z,r-3,r+2,10],[z+run*.83,r-3,r+4,10],[z+run,r-3,r+1,8]],vane,[dark,steel,i%2?panel:edge,steel]);
+        }
+      }
+      for(const z of [-240,121]){
+        const r=z<0?404:329;
+        tube(m,at(0,207,z),at(0,r,z),10,2.5,steel,6);
+        tube(m,at(-52,201,z),at(0,r-40,z),4,2.5,panel,6);
+        tube(m,at(52,201,z),at(0,r-40,z),4,2.5,panel,6);
+      }
+      tube(m,at(0,399,-240),at(0,325,121),3,3,edge,6);
+      for(const side of [-1,1])tube(m,at(side*57,192,-380),at(side*45,170,145),3.2,3.2,copper,6);
+    }
+    return m;
+  }
+
   function gate() {
     const m=mesh(),metal='#9da9ad';
     for(const z of [-.25,.25]) {
@@ -1430,5 +1504,5 @@
       const m=mesh();freightContainer(m,0,0,-.565,.61,.59,1.13,side,paint,'#d2b77e',0);return m;
     });
   }
-  globalThis.Models=Object.freeze({names:Object.freeze(names),shipIndex,ship,strippedFighter,transportPart,wreckTransport,transportPod,wreckTrain:loaded=>cached('broken-train-'+loaded,()=>cargo(9,null,loaded)),trainPod:side=>cached('blue-train-pod-'+side,()=>{const m=mesh();freightContainer(m,0,0,-.555,.50,.4,1.11,side,'#355f87','#7dabb7',0);return m}),cabinStripe,nozzleCuff:()=>cached('nozzle-cuff',nozzleCuff),galleryCar:()=>cached('galleryCar',galleryCar),station:(k=0)=>cached('st'+k,()=>station(k)),gate:()=>cached('gate',gate),choirGate:()=>cached('choir-gate',choirGate),tradeLane:()=>cached('tradeLane',tradeLane),gateRotor:()=>cached('gateRotor',gateRotor),rock:(seed=1,ice=false,tailings=false,greenstone=false,geology='')=>cached('r'+seed+geology+(greenstone?'v':ice?'i':tailings?'c':''),()=>rock(seed,ice,tailings,greenstone,geology)),buoy:()=>cached('buoy',buoy)});
+  globalThis.Models=Object.freeze({names:Object.freeze(names),shipIndex,ship,strippedFighter,transportPart,wreckTransport,transportPod,wreckTrain:loaded=>cached('broken-train-'+loaded,()=>cargo(9,null,loaded)),trainPod:side=>cached('blue-train-pod-'+side,()=>{const m=mesh();freightContainer(m,0,0,-.555,.50,.4,1.11,side,'#355f87','#7dabb7',0);return m}),cabinStripe,nozzleCuff:()=>cached('nozzle-cuff',nozzleCuff),galleryCar:()=>cached('galleryCar',galleryCar),station:(k=0)=>cached('st'+k,()=>station(k)),gate:()=>cached('gate',gate),choirGate:()=>cached('choir-gate',choirGate),tradeLane:()=>cached('tradeLane',tradeLane),gateRotor:()=>cached('gateRotor',gateRotor),builtGate:part=>cached('builtGate-'+part,()=>builtGate(part)),rock:(seed=1,ice=false,tailings=false,greenstone=false,geology='')=>cached('r'+seed+geology+(greenstone?'v':ice?'i':tailings?'c':''),()=>rock(seed,ice,tailings,greenstone,geology)),buoy:()=>cached('buoy',buoy)});
 })();

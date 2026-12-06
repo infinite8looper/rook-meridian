@@ -119,7 +119,7 @@ function observeContact(e,source,system=p.system){
   return added;
  }
  if(e.artifact||!['planet','station','wreck','gate','hole','lane'].includes(e.kind))return false;
- const details={model:e.model||0};if(e.texasRing)details.texasRing=true;if(e.choirGate)details.choirGate=true;
+ const details={model:e.model||0};if(surveyedBuiltGate(e))details.builtGateId=e.builtGate.id;if(e.texasRing)details.texasRing=true;if(e.choirGate)details.choirGate=true;
  if(e.neutronStar)details.neutronStar=true;
  if(e.texasSun)details.texasSun=true;
  if(e.gammaStar)details.gammaStar=e.gammaStar;
@@ -344,6 +344,11 @@ function isLanternNotebookEntry(e){
  return e.type==='station'&&e.system==='Magellan'&&e.name==='Mactan Base'&&p.wayfarerSurvey;
 }
 function notebookModel(e,r){
+ if(e.builtGateId){
+  const size=4.4/935,position=[0,0,124*size];
+  const solar={builtGate:{id:e.builtGateId},pos:position,builtScale:size,yaw:0,pitch:0,roll:0};
+  return {mesh:Models.builtGate('body'),size,position,fieldOnly:true,extra:()=>drawBuiltGate(solar,r,gameClock)};
+ }
  if(e.cityGun!=null){
   const size=.005,platform={...e,spherePart:'cityGun',scale:1,pos:[0,0,0]};
   const visitor={mesh:(key,make,pos,k,basis,...material)=>r.mesh(key,make,V.mul(pos,size),k*size,basis,...material),

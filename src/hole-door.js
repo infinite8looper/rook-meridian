@@ -58,17 +58,22 @@ function insideHoleDock(hole,pos){
  return dist(pilotHoleDockPoint(pos),holeDockMount(hole))<holeDockSphereRadius;
 }
 function holdHoleTerminal(hole,position){
+ if(surveyedBuiltGate(hole)){holdBuiltGate(hole,position);return}
  if(hole?.kind!=='hole'||dist(position,holeDockMount(hole))>=2500)return;
  const door=hole.holeDoor??={openedAt:worldClock,closeAt:0};
  door.closeAt=worldClock+5;
 }
 function pilotHoleTerminal(){
+ const gate=transit?.e;
+ if(surveyedBuiltGate(gate)){if(transit.passagePhase!=='in')holdBuiltGate(gate,flight.pos);return}
  if(transit?.hole){if(transit.holePhase==='in')return;holdHoleTerminal(transit.e,flight.pos);return}
  if(!flight.auto||flight.autoMode!=='dock'&&flight.autoMode!=='use')return;
  const target=getE(flight.auto);
  // Scripted crossings grant clearance at the mission handler. Do not open a
  // sealed campaign mouth while the wing is still waiting on its orders.
- if(target?.kind!=='hole'||concordGateRestriction(target))return;
+ if(!target||concordGateRestriction(target))return;
+ if(surveyedBuiltGate(target)){holdBuiltGate(target,flight.pos);return}
+ if(target.kind!=='hole')return;
  if(p.mission?.source==='story'&&!expeditionCrossing(target)&&!outlawCrossing(target)&&!bellCrossing(target)&&!ashbyCrossing(target))return;
  holdHoleTerminal(target,flight.pos);
 }

@@ -157,8 +157,9 @@ function gateRotorBasis(e,field){
 }
 function navigationFrameMesh(e){return e.texasRing?Landmarks.texasRelay():e.choirGate?Models.choirGate():e.constructionFrame?Landmarks.constructionCoil(e.constructionStage):e.sparIndex!==undefined?Landmarks.brokenOreCoil(e.brokenVariant):e.channelLamp?Landmarks.channelBeacon():e.kind==='lane'?Models.tradeLane():Models.gate();}
 function transitFrameContact(e,from,axis,limit=Infinity){
- const lane=e.kind==='lane',bound=e.scale*(e.choirGate?3.15:lane?2.22:2.7);
+ const lane=e.kind==='lane',bound=surveyedBuiltGate(e)?e.r:e.scale*(e.choirGate?3.15:lane?2.22:2.7);
  const entry=raySphere(from,axis,e.pos,bound);if(entry===null||entry>limit)return null;
+ if(surveyedBuiltGate(e))return builtGateContact(e,(mesh,pos,basis,scale)=>orientedMeshContact(mesh,pos,basis,scale,from,axis,limit));
  const basis=V.basis(e.yaw,e.pitch,e.roll);
  const frame=orientedMeshContact(navigationFrameMesh(e),e.pos,basis,e.scale,from,axis,limit);
  if(lane||e.oreAid||e.choirGate)return frame;
@@ -166,6 +167,7 @@ function transitFrameContact(e,from,axis,limit=Infinity){
  return orientedMeshContact(Models.gateRotor(),e.pos,rotor,e.scale,from,axis,frame?.distance??limit)||frame;
 }
 function transitPilotContact(e,sweep){
+ if(surveyedBuiltGate(e))return builtGateContact(e,sweep.mesh);
  const basis=V.basis(e.yaw,e.pitch,e.roll);
  if(e.kind==='lane'||e.oreAid||e.choirGate)return sweep.mesh(navigationFrameMesh(e),e.pos,basis,e.scale);
  const frame=sweep.mesh(Models.gate(),e.pos,basis,e.scale);
