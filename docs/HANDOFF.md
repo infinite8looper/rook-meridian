@@ -1,5 +1,9 @@
 # Rook Meridian handoff
 
+## December 6 · Navigation computer controls
+
+The map now offers Labels and Your ship on both charts. Your ship centers the local map even while inspecting another system. Discovered bases lists inhabited planets and stations from the pilot’s notebook, grouped by system. Opening a base brings up its model and Rook’s notes. Escape returns to the chart. The selected contact gets label space before nearby hazard names. Hazard outlines, clickable symbols and numbered route marks remain usable with labels off. The scale sits clear of the filter bar. Compare the compact Waystation Nine capture in `dist/review/chart-labels/800x600/084-chart-local.png`. Run `node --test tests/chart-labels.test.mjs tests/native-render-resolution.test.mjs` and `node scripts/menu-walk.mjs --only chart-sector,chart-local --sizes 1366x768,800x600`. The two sizes exercised mouse and keyboard inputs in both views. The original map has additional mining, patrol and political overlays. [Freelancer manual, pages 32–33](https://download.wcnews.com/files/manuals/Freelancer%20-%20Manual.pdf#page=18)
+
 ## December 6 · Greyhaven review and high-density charts
 
 Start the human review at `dist/review/senet-door/index.html`, or regenerate from the checkout with `/opt/homebrew/bin/python3.11 scripts/review-senet-door.py`. The current six-file packet is from browser build `1275e3ddbd6a3102`. The 3344 × 1882 lossless frames show the actual WebGL and software close-ups. The phone view with dialogue renders at 1170 × 2532. Both films passed 156 decoded frames. Compare shoulder height, exposed neck, the hair silhouette and reflected quay lighting with the painting. Further cinematic work awaits Jeremy’s review of this one scene. [Review process and measured differences](SENET-DOOR-STUDY.md)

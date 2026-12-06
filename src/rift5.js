@@ -39,7 +39,7 @@ const rift5Fields=[
   driftSpeed:.2,driftSpin:.3}
 ];
 
-function drawRift5Chart(g,coord,scale,zone){
+function drawRift5Chart(g,coord,scale,zone,labelZone){
  const mines=zone.kind==='minefield';
  const outline=(at,rx,rz,angle=0)=>{
   const [x,y]=coord({pos:rift5Point(at)});
@@ -57,8 +57,7 @@ function drawRift5Chart(g,coord,scale,zone){
  g.fillStyle=mines?'#ed685820':'#769e9a20';g.fill('evenodd');
  g.strokeStyle=mines?'#ed685888':'#769e9a88';g.setLineDash([4,4]);g.stroke();
  if(mines){
-  const [x,y]=coord({pos:rift5Point(rift5Clearing)});g.font='10px ui-monospace,monospace';
-  g.fillStyle='#eed8bc';g.fillText('Silent Front clearing',x-46,y-5);
+  const [x,y]=coord({pos:rift5Point(rift5Clearing)});labelZone('Silent Front clearing',x,y);
  }
  g.restore();
 }

@@ -265,6 +265,10 @@ export const screens=[
   await w.key('Tab');await keyOpen(t,{action:'map'},'page==="map"');
   if(!await w.focus())await w.key('Tab');
   await w.arrowTo({action:'navzoom:+'});await w.key('Enter');await w.frames(3);await t.shot('chart-sector-kb');
+  await w.click('#chartBases summary');await w.click({actionPrefix:'navbase:'});
+  await w.wait("page==='notebook'&&['station','planet'].includes(notebookGroup)",5000,'the discovered base notebook entry');
+  await w.key('Escape');await w.wait("page==='map'");await w.click({action:'navship'});
+  await w.wait("chart.level==='local'&&mapChoice===p.system",4000,'the pilot location on the local chart');
  }},
 {name:'chart-local',about:'Local chart in flight: markers, filters, hidden wrecks, a waypoint, best path and clear course',
  shots:['chart-local','chart-local-transit','chart-local-directory','chart-local-waypoint','chart-local-course','chart-local-cleared','chart-local-kb'],
@@ -274,6 +278,8 @@ export const screens=[
   const hidden=await w.js('world.filter(e=>discoveryContact(e)&&!e.dead&&!chartContactVisible(e)).map(e=>e.name)');
   t.note('Undiscovered contacts left off the local chart: '+(hidden.join(', ')||'none'));
   await t.shot('chart-local');
+  await w.click({action:'navlabels'});await expect(t,"!chart.labels&&__walk.find({action:'navlabels'}).getAttribute('aria-pressed')==='false'",'chart labels hidden');
+  await w.key('Enter');await expect(t,"chart.labels&&__walk.find({action:'navlabels'}).getAttribute('aria-pressed')==='true'",'chart labels restored from the keyboard');
   await w.click({action:'navfilter:transit'});await w.frames(3);await t.shot('chart-local-transit');
   await w.click({action:'navfilter:all'});await w.click('.navside summary');await w.wait('chart.listOpen&&!!__walk.find({css:".navlist button",text:"Cobalt Reach Station"})',4000,'the contact directory to open');await w.click({css:'.navlist button',text:'Cobalt Reach Station'});await w.frames(3);await t.shot('chart-local-directory');
   await w.click({action:'waypointplace'});
