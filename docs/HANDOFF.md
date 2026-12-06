@@ -1,5 +1,12 @@
 # Rook Meridian handoff
 
+## December 6 · Senet at native resolution
+
+The playable Greyhaven scene is backed up in `41bafcf`. Open `dist/review/senet-door/index.html`. The reviewer can select either actual renderer and inspect the face, sleeve or rail reflection at native pixel size. Sixteen weathered stone surfaces are fitted to 66 individual paving blocks. Both renderers project the mounted rail lights across their joints. Senet’s face now samples its original front and profile portraits into a 2048 × 2048 atlas. Independent review found smoother moving texture in the software close-up and little additional detail in the already filtered WebGL face. The source eyes, hair ribbons, visible dental geometry, low shoulder and exposed neck are the next items for Jeremy’s sign-off. Keep the cinematic review on this shot while gameplay work continues. [Capture, reconstruction and source material](SENET-DOOR-STUDY.md)
+
+The patrol map in `1102f3a` uses 167 individual corridors in five active systems. Field discoveries and seeing a particular patrol corridor are separate pilot records. Texas Guild flyers now also roam inside East Dallas away from routes (`2dc63ca`). North, South and West Dallas field fleets and the political map are in active development. The Pages workflow for `f7aaa51` is running the split gallery after the previous single job timed out at six hours. Verify the actual public receipt before reporting a deployment. A following candidate can be recreated by merging `41bafcf` into `f7aaa51`; the isolated integration produced matching runtime files without conflicts.
+
+
 ## December 6 · Patrol paths on the local chart
 
 Open **Patrol paths** on the local chart and choose **Neutral**, **Hostile** or **Friendly**. The chart draws each physically discovered segment separately. A system survey bought at the bar reveals every active segment in that system. Older pilots begin with their existing purchased surveys and can record individual crossings on their next flight. Their saved chart version still determines which routes exist. Selecting **Mineable zones** switches the same map back to resource fields.

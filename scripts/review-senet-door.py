@@ -74,7 +74,7 @@ def write_review_page(work,receipt,canvas):
 figure{margin:1rem 0}figure div{position:relative}img,video{display:block;width:100%;height:auto}
 #live{position:absolute;inset:0;clip-path:inset(0 50% 0 0)}#rule{position:absolute;top:0;bottom:0;left:50%;width:2px;background:white;pointer-events:none}
 .select-detail{cursor:crosshair;touch-action:none}.detail-marker{position:absolute;border:1px solid #f5d9a2;box-shadow:0 0 0 1px #182323;pointer-events:none}
-details{margin:1rem 0}summary{cursor:pointer}.crop-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.crop-pair canvas{width:100%;height:clamp(8rem,24vh,16rem);display:block}.crop-pair figure{margin:.3rem 0}.crop-pair figcaption{margin-bottom:.4rem}
+details{margin:1rem 0}.crop-tools{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.crop-tools button,.crop-tools select{min-height:2.75rem;padding:.4rem .7rem;background:#263030;color:#ece3d7;border:1px solid #546661;font:inherit}.crop-tools select{margin-left:.4rem}summary{cursor:pointer}.crop-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.crop-pair canvas{width:100%;height:clamp(8rem,24vh,16rem);display:block}.crop-pair figure{margin:.3rem 0}.crop-pair figcaption{margin-bottom:.4rem}
 @media(max-width:36rem){.crop-pair{grid-template-columns:1fr}}
 input{vertical-align:middle;width:min(30em,75vw)}figcaption{margin-top:.5rem}small{color:#bdc6c4}
 </style><h1>Senet at Tobin’s service door</h1>
@@ -92,11 +92,13 @@ DETAIL_INSPECTOR
         movie="study-senet-turn.mp4"
     else:
         still="study-senet-detail.png"
-        detail_link='· <a href="study-senet-detail.png">3344 × 1882 lossless game render</a> · <a href="native-material-crops.png">Face, sleeve and paving at capture resolution</a> · <a href="study-senet-detail-turn.mp4">3344 × 1882 film</a> · <a href="study-senet-turn.mp4">Smaller film</a> '
+        detail_link='· <a href="study-senet-detail.png">3344 × 1882 lossless game render</a> · <a href="native-material-crops.png">Face, sleeve, paving and rail reflection at capture resolution</a> · <a href="study-senet-detail-turn.mp4">3344 × 1882 film</a> · <a href="study-senet-turn.mp4">Smaller film</a> '
         movie="study-senet-detail-turn.mp4"
         shutil.copyfile(root/"scripts/senet-detail-inspector.js",work/"senet-detail-inspector.js")
         inspector='''<details id="detail-inspector" open><summary>Inspect the lossless render at native resolution</summary>
 <p>Select a region in the image above, or focus the image and use the arrow keys.</p>
+<div class="crop-tools"><label>Renderer<select id="study-renderer"><option value="study-senet-detail.png">WebGL</option><option value="study-senet-detail-canvas.png">Canvas</option></select></label>
+<button type="button" data-centre="1540,575">Face</button><button type="button" data-centre="1421,1244">Sleeve</button><button type="button" data-centre="1956,1582">Rail reflection</button></div>
 <div class="crop-pair"><figure><figcaption>Game · one capture pixel per display pixel</figcaption><canvas aria-label="Native-resolution game crop"></canvas></figure>
 <figure><figcaption>Painting · same framing</figcaption><canvas aria-label="Corresponding painting crop"></canvas></figure></div><output></output></details>
 <script defer src="senet-detail-inspector.js"></script>'''
@@ -138,7 +140,7 @@ def main():
                     raise ValueError(f"Incorrect native detail dimensions {detail.size}")
                 # Keep the live camera pixels intact so a reviewer can distinguish
                 # missing material detail from downsampling in the full-scene view.
-                regions=[(1370,440),(1255,1100),(2290,1340)]
+                regions=[(1370,440),(1255,1100),(2290,1340),(1790,1438)]
                 crops=Image.new("RGB",(332*len(regions),288))
                 for i,(x,y) in enumerate(regions):
                     crops.paste(detail.crop((x,y,x+332,y+288)),(i*332,0))

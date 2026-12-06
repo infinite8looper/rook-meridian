@@ -43,6 +43,13 @@
   if(panel.open){overview.tabIndex=0;draw()}
   else overview.removeAttribute('tabindex');
  }
+ panel.querySelector('#study-renderer').addEventListener('change',event=>{game.src=event.target.value});
+ for(const button of panel.querySelectorAll('[data-centre]')){
+  button.addEventListener('click',()=>{
+   const [cx,cy]=button.dataset.centre.split(',').map(Number);
+   x=cx/3344;y=cy/1882;draw();
+  });
+ }
  panel.addEventListener('toggle',setOpen);
  setOpen();
  overview.addEventListener('pointerdown',event=>{
