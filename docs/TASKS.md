@@ -596,7 +596,8 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [ ] Visually verify chart styling, hidden details and survey broker menus.
 - [x] Add persistent wreck, artifact-signal and jump-hole discovery.
 - [x] Audit original scanner and tractor ranges. Every retail hull package carries the same scanner (2,500 m contacts, 2,000 m cargo scan) and tractor (1,500 m reach, 2,000 m/s).
-- [ ] Decide whether to adopt them. The game scans cargo at 700 m and tractors at 115 m beyond the object's radius, shows contacts at any range outside clouds. Thirteen checks use the 700 m scan distance and thirteen scripts use the pickup distance, several of them contested recoveries.
+- [x] Give ordinary ship manifests the 2,000 m scan through the flight control, contact list and targeting console. Close-range permits, seals and serials retain their mission-specific 700 m readers.
+- [ ] Implement the original contact range and tractor reach. Audit the 115 m recovery interactions individually, including contested cargo, and check navigation beacons and scripted mission markers separately from sensor contacts.
 - [ ] Audit original broker offerings.
 
 ## Local discovery pass

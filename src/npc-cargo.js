@@ -9,10 +9,14 @@ function npcCargo(e){
 }
 function npcCargoText(e){const entries=Object.entries(npcCargo(e));return entries.length?entries.map(([name,count])=>count+' × '+name).join(', '):'Empty commodity hold'}
 function hasShipManifest(e){return !!e&&(e.depotTube||e.freightSlot!==undefined||e.prisonBatteries||e.shelfBerth||e.boardHauler||e.boardTender||['enemy','traffic'].includes(e.kind))}
-function canScanShip(e){return hasShipManifest(e)&&!e.dead&&!e.docked&&e.watchArrival==null&&sensorVisible(e)&&!transit&&!warp&&dist(e.pos,flight.pos)<=700+e.r}
+// Both original scanner models read ship cargo at 2,000 m. Contract instruments
+// that authenticate a permit, seal or drive serial still require a close reading.
+const cargoScannerRange=2000;
+function inInspectionRange(e){return dist(e.pos,flight.pos)<=700+e.r}
+function canScanShip(e){return hasShipManifest(e)&&!e.dead&&!e.docked&&e.watchArrival==null&&sensorVisible(e)&&!transit&&!warp&&dist(e.pos,flight.pos)<=cargoScannerRange+e.r}
 function scanCargoText(report){const rows=Object.entries(report.cargo);return rows.length?rows.map(([name,count])=>count+' × '+name).join(', '):'Empty commodity hold'}
 function scanShip(e){
- if(!canScanShip(e)){notify('Scan unavailable · select a ship within 700 m');return false}
+ if(!canScanShip(e)){notify('Scan unavailable · select a ship within '+displayDistance(cargoScannerRange));return false}
  if(isWalkerRig(e))return scanWalkerRig(e);
  if(e.shelfBattery||e.shelfBerth)return scanShelfWorks(e);
  prepareNpc(e);const hull=U.ships[e.hullIndex??e.model];
@@ -53,8 +57,8 @@ function scanShip(e){
    e.scanReport.cargo[U.guns[index].name]=1;observeWare('gun',index,'Scanned interceptor hold');
   }
  }
- if(e.arrestRole==='subject'&&p.mission?.arrest?.phase==='contact'&&arrestJob().variant===1)e.scanReport.cargo['Occupied custody capsule']=1;
- if(e.disposalRole&&p.mission?.disposal?.phase==='carrier'&&e.disposalRole===p.mission.disposal.owner){
+ if(inInspectionRange(e)&&e.arrestRole==='subject'&&p.mission?.arrest?.phase==='contact'&&arrestJob().variant===1)e.scanReport.cargo['Occupied custody capsule']=1;
+ if(inInspectionRange(e)&&e.disposalRole&&p.mission?.disposal?.phase==='carrier'&&e.disposalRole===p.mission.disposal.owner){
   e.scanReport.cargo[disposalItem(step())]=1;
   if(step().variant===1)e.scanReport.cargo.Pharmaceuticals=(e.scanReport.cargo.Pharmaceuticals||0)+1;
  }
@@ -62,20 +66,22 @@ function scanShip(e){
  if(e.huntRole==='freight0'&&reachPatrol())e.scanReport.locator='Verdant Reach tug · one short pulse, two long';
  for(const m of weapons)observeWare('gun',m.index,'Ship scan');
  for(const name of Object.keys(e.scanReport.cargo))observeCargo(name,'Cargo scan');
- if(scanBorderShip(e))return true;
- if(scanWarrantShip(e))return true;
- if(e.recoveryRole==='carrier'){
-  const st=step();
-  p.mission.recovery.identified=true;recoveryCall('challenge');notify('Matched '+st.units+' contract seals · '+e.name);save();return true;
+ if(inInspectionRange(e)){
+  if(scanBorderShip(e))return true;
+  if(scanWarrantShip(e))return true;
+  if(e.recoveryRole==='carrier'){
+   const st=step();
+   p.mission.recovery.identified=true;recoveryCall('challenge');notify('Matched '+st.units+' contract seals · '+e.name);save();return true;
+  }
+  if(step()?.barrera&&e.passageRole==='wing'){p.passageScanned=true;save()}
+  if(scanWatchShip(e))return true;
  }
- if(step()?.barrera&&e.passageRole==='wing'){p.passageScanned=true;save()}
- if(scanWatchShip(e))return true;
- say('Cargo: '+scanCargoText(e.scanReport)+'. Weapon: '+e.scanReport.weapon+'. Shield strength '+Math.ceil(e.scanReport.shield)+'.','Scanner');notify('Scan complete · '+scanCargoText(e.scanReport),5000);clearEscortInspection(e);return true;
+ say('Cargo: '+scanCargoText(e.scanReport)+'. Weapon: '+e.scanReport.weapon+'. Shield strength '+Math.ceil(e.scanReport.shield)+'.','Scanner');notify('Scan complete · '+scanCargoText(e.scanReport),5000);if(inInspectionRange(e))clearEscortInspection(e);return true;
 }
 function scanReportBody(e){
  if(!hasShipManifest(e))return '';
  const report=e.scanReport,control=button(report?'Refresh scan':'Scan cargo / equipment','contactscan:'+e.id,'smallBtn','O · Scan selected ship',!canScanShip(e));
- if(!report)return '<div class="section"><h3>Cargo scanner</h3><p>Scan within 700 m to identify cargo and combat equipment.</p>'+control+'</div>';
+ if(!report)return '<div class="section"><h3>Cargo scanner</h3><p>Scan within '+displayDistance(cargoScannerRange)+' to identify cargo and combat equipment.</p>'+control+'</div>';
  const rows=[['Hull',report.ship+' · '+report.role],['Faction',report.faction]];
  if(report.pilot)rows.push(['Pilot',report.pilot]);
  if(report.destination)rows.push(['Declared destination',report.destination]);

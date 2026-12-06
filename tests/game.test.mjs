@@ -2120,8 +2120,22 @@ test('scan reports retain actual cargo and equipment until refreshed in range',(
  assert.equal(run('e.scanReport.cargo.Water'),7);assert.equal(run('weapon'),run('U.guns[3].name'));assert.match(run('oldText'),/7 × Water/);assert.equal(run('e.scanReport.shield===1'),false);
  run('scanShip(e)');assert.equal(run('e.scanReport.cargo.Water'),2);assert.equal(run('e.scanReport.weapon'),run('U.guns[4].name'));assert.equal(run('e.scanReport.shield'),1);
 });
+test('flight and contact controls resolve ordinary manifests at two kilometres while permit checks require a closer approach',()=>{
+ const run=game();run(`world=[];flight.pos=[0,0,0];const vessel=makeEnemy([0,0,1900]);
+  focusId=vessel.id;vessel.cargo={Water:3};scanTarget();const atRange=vessel.scanReport?.cargo.Water;
+  vessel.cargo.Water=6;vessel.pos=[0,0,2000+vessel.r];scanTarget();const atEdge=vessel.scanReport.cargo.Water;
+  vessel.cargo.Water=9;vessel.pos[2]+=.1;scanTarget();
+  const outside=vessel.scanReport.cargo.Water;vessel.pos[2]=1200;vessel.boardHauler=true;
+  const hauler=scanShip(vessel)&&vessel.scanReport.cargo.Water===9;
+  vessel.recoveryRole='carrier';p.mission={source:'job',recovery:{identified:false}};scanShip(vessel);
+  const unsealed=!p.mission.recovery.identified&&!inInspectionRange(vessel);
+  vessel.pos[2]=700+vessel.r;const near=inInspectionRange(vessel);delete vessel.scanReport;
+  const ordinary=scanReportBody(vessel);`);
+ assert.equal(run('atRange'),3);assert.equal(run('atEdge'),6);assert.equal(run('outside'),6);
+ assert.ok(run('hauler&&unsealed&&near'));assert.match(run('ordinary'),/within 2.0 km/);
+});
 test('remote, docked and transit scans cannot reveal changed manifests',()=>{
- const run=game();run(`world=[];flight.pos=[0,0,0];let e=makeEnemy([0,0,100]);e.cargo={Water:7};scanShip(e);e.cargo.Water=20;e.pos=[0,0,2000]`);assert.equal(run('scanShip(e)'),false);assert.equal(run('e.scanReport.cargo.Water'),7);
+ const run=game();run(`world=[];flight.pos=[0,0,0];let e=makeEnemy([0,0,100]);e.cargo={Water:7};scanShip(e);e.cargo.Water=20;e.pos=[0,0,2001+e.r]`);assert.equal(run('scanShip(e)'),false);assert.equal(run('e.scanReport.cargo.Water'),7);
  run('e.pos=[0,0,100];e.docked=true');assert.equal(run('scanShip(e)'),false);run('e.docked=false;transit={lane:true}');assert.equal(run('scanShip(e)'),false);assert.equal(run('e.scanReport.cargo.Water'),7);
 });
 

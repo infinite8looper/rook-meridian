@@ -181,7 +181,7 @@ function sensorAction(e,d){
  if(e.borderSlot!==undefined&&p.mission?.border?.phase!=='report'){
   const s=p.mission.border,matched=e.borderSlot===s.flag;
   if(matched&&['shadow','listen'].includes(s.phase))return ['sensorcmd:trail','Trail at 900 m',locked];
-  return s.inspected[e.borderSlot]?['sensorcmd:KeyP',matched?'Challenge permit':'Hail cleared ship',locked||d>700+e.r]:['sensorcmd:KeyO','Read cargo permit',locked||!canScanShip(e)];
+  return s.inspected[e.borderSlot]?['sensorcmd:KeyP',matched?'Challenge permit':'Hail cleared ship',locked||d>700+e.r]:['sensorcmd:KeyO','Read cargo permit',locked||!canScanShip(e)||!inInspectionRange(e)];
  }
  if(e.arrestPod&&e.stowed)return ['tractortarget','Collar engaged',true];
  if(e.arrestLead)return ['sensorcmd:KeyO','Read flight record',locked||d>700+e.r];
@@ -195,7 +195,7 @@ function sensorAction(e,d){
   const c=p.mission.disposal.cases[e.disposalCase];
   if(!c.read||!c.protected)return ['sensorcmd:KeyO',c.medical?'Read carton seal':'Inspect freight',locked||d>700+e.r];
  }
- if(e.warrantRole==='wing'&&p.mission?.warrant?.phase==='inspect')return ['sensorcmd:KeyO','Read drive serial',locked||!canScanShip(e)];
+ if(e.warrantRole==='wing'&&p.mission?.warrant?.phase==='inspect')return ['sensorcmd:KeyO','Read drive serial',locked||!canScanShip(e)||!inInspectionRange(e)];
  if(e.strikeRole==='support'&&p.mission?.strike?.variant===0&&!p.mission.strike.cleared)return ['sensorcmd:KeyP','Call shift launch',locked||d>700];
  if(e.strikeCore&&e.variant===1&&p.mission?.strike?.phase==='clearance'&&!p.mission.strike.cleared)return ['sensorcmd:KeyO','Designate depot',locked||d>550];
  if(e.strikeBearing||e.strikeCore)return ['sensorcmd:KeyO',e.strikeBearing?'Read bearing':'Scan installation',locked||d>550];
