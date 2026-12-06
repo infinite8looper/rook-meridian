@@ -468,11 +468,21 @@ function snapshotExpedition(){
   ...((s.amberDefense||s.tidalFlight)&&e.npcPort?{pressBerth:escortPortVisit(e)}:{}),
   ...((s.veilFleet||s.tidalFlight||s.vigilArray||s.prisonArrival||s.prisonEscape||s.prisonReturn||s.plasmaWatch||s.colonyRescue||s.ridgeFlight||s.liftRun||s.gateSortie||s.outerFlight||s.innerFlight)&&(e.capital||e.yardBattery||e.plasmaBattery||e.outerBattery!=null||e.cityGun!=null)?{batteries:e.batteries,batteryReload:e.batteryReload,batteryTube:e.batteryTube}:{}),
   pendingLane:e.pendingLane?{...e.pendingLane}:null,lane:e.npcLane?{...e.npcLane,...escortLaneMarker(getE(e.npcLane.entry)),exitIndex:getE(e.npcLane.exit)?.gridIndex}:null};
- if(transit?.lane&&!transit.formation){const {e,gate,...motion}=transit;s.transit={motion,...escortLaneMarker(e)}}
+ if(s.vigilDeparture&&transit?.hole&&transit.e===rescuePortal()){
+  const {e,gate,...motion}=transit;
+  s.transit={motion,mouth:e.rescueMouth,velocity:flight.vel.slice()};
+ }else if(transit?.lane&&!transit.formation){const {e,gate,...motion}=transit;s.transit={motion,...escortLaneMarker(e)}}
  else delete s.transit;
 }
 function resumeExpeditionLane(){
- const state=p.mission?.expeditionState,vigil=state?.vigilDeparture||state?.vigilAmbush||state?.vigilFold||state?.vigilArray||state?.prisonArrival||state?.prisonEscape||state?.prisonReturn||state?.plasmaWatch||state?.colonyRescue||state?.ridgeFlight||state?.liftRun||state?.gateSortie||state?.outerFlight||state?.innerFlight;if(vigil)resumeFieldHelm(vigil);
+ const state=p.mission?.expeditionState;
+ if(state?.vigilDeparture&&state.transit?.mouth==='departure'){
+  const t=state.transit,e=rescueMouth(t.mouth);if(e){
+   transit={...t.motion,e,gate:e.id};flight.vel=t.velocity.slice();flight.speed=V.len(flight.vel);
+   flight.boost=transit.age>=transit.align;return;
+  }
+ }
+ const vigil=state?.vigilDeparture||state?.vigilAmbush||state?.vigilFold||state?.vigilArray||state?.prisonArrival||state?.prisonEscape||state?.prisonReturn||state?.plasmaWatch||state?.colonyRescue||state?.ridgeFlight||state?.liftRun||state?.gateSortie||state?.outerFlight||state?.innerFlight;if(vigil)resumeFieldHelm(vigil);
  const watch=p.mission?.expeditionState?.eisenmarkApproach||p.mission?.expeditionState?.eisenmarkInspection||p.mission?.expeditionState?.forgeConvoy||p.mission?.expeditionState?.amberDefense||p.mission?.expeditionState?.forgeSortie||p.mission?.expeditionState?.tidalFlight;if(watch)resumeFieldHelm(watch);
  const veil=p.mission?.expeditionState?.veilDeparture||p.mission?.expeditionState?.veilFleet;if(veil)resumeFieldHelm(veil);
  if(p.mission?.expeditionState?.cedarEscort)resumeFieldHelm(p.mission.expeditionState.cedarEscort);
@@ -608,6 +618,10 @@ function protectExpeditionHull(){
  for(const role of ['senet','kade','defector0','defector1','quill','tobin','shear0','onda','heron','serpent0','serpent1','serpent2','hasumi','marta','otto','anja','ward','strider','tender']){const e=expeditionShip(role);if(e)m.expeditionHull[role]=Math.max(1,e.health)}
 }
 function finishExpeditionLeg(){
+ const departure=p.mission?.expeditionState?.vigilDeparture;
+ if(departure)for(const key of departure.calls){
+  const [speaker,line]=rescueTalk[key];recordTransmission(line,speaker);
+ }
  const sortie=p.mission?.expeditionState?.gateSortie;
  if(sortie){
   for(const key of sortie.calls){const [actor,line]=evacuationTalk[key];recordTransmission(line,actor)}
@@ -649,7 +663,7 @@ function expeditionCrossing(e){
  const s=expeditionState();
  if(step()?.evac)return leg==='choirIngress'&&s.phase==='open'&&e===evacGate();
  if(step()?.lair)return s.phase==='open'&&leg==='cellRaid'&&e===cellPortal();
- if(step()?.president)return s.phase==='open'&&e===rescuePortal();
+ if(step()?.president)return vigilHoleUnlocked(s)&&e===rescuePortal();
  if(step()?.kessel)return s.phase==='open'&&e===kesselPortal();
  if(step()?.arch)return s.phase==='open'&&['archDeparture','archEscape'].includes(leg)&&e===archPortal()&&(!s.archDeparture||archDepartureReady())&&(!s.cedarEscort||!cedarLateShips().length);
  if(step()?.yard)return s.phase==='open'&&e===yardPortal()&&(!s.serpentFlight||serpentWingAtHole())&&(!s.heronEscort||heronWingAtHole());

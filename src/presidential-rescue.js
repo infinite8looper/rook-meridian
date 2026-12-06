@@ -525,10 +525,14 @@ const vigilCallSeconds={wake:5.12,hole:8.48,carbon:2.88,steam:6.64,cap:7.6,peak:
 function vigilWingReady(hole){
  return ['kade','ward'].every(role=>{const e=expeditionShip(role);return e&&dist(e.pos,hole.pos)<350});
 }
+function vigilHoleUnlocked(s){
+ return s.phase==='open'||!!s.vigilDeparture?.heard.includes('parcel');
+}
 function holdVigilCrossing(s,hole){
- if(!inInteractionRange(hole,flight.pos)||s.phase==='open'&&vigilWingReady(hole))return false;
+ if(!inInteractionRange(hole,flight.pos))return false;
  const r=s.vigilDeparture||s.vigilFold;
- if(!r.waiting)notify(s.phase==='open'?'Waiting for Kade and Ward to form up.':'Hold for the far beacon.');
+ if(vigilHoleUnlocked(s)&&vigilWingReady(hole)){delete r.waiting;return false}
+ if(!r.waiting)notify(vigilHoleUnlocked(s)?'Waiting for Kade and Ward to form up.':'Hold for the far beacon.');
  r.waiting=true;flight.auto=null;flight.throttle=0;flight.charge=0;flight.cruise=false;save();return true;
 }
 function updateVigilDeparture(s,dt){
@@ -540,10 +544,10 @@ function updateVigilDeparture(s,dt){
  }
  if(r.heard.includes('steam')&&r.answeredAt==null){r.answeredAt=r.clock;save()}
  if(r.answeredAt!=null&&r.clock-r.answeredAt>=5)queueFlightOrders(r,'cap','peak','parcel','bearing');
- if(r.heard.includes('parcel')&&dist(flight.pos,hole.pos)<=5000)queueFlightOrders(r,'lip','three');
  playFlightOrders(r,rescueTalk,vigilCallSeconds);
+ if(r.heard.includes('parcel')&&dist(flight.pos,hole.pos)<=5000)queueFlightOrders(r,'lip','three');
  if(s.phase!=='open'&&r.heard.includes('three'))rescuePhase('open');
- if(r.waiting&&s.phase==='open'&&vigilWingReady(hole)){
+ if(r.waiting&&vigilHoleUnlocked(s)&&vigilWingReady(hole)){
   delete r.waiting;if(inInteractionRange(hole,flight.pos))maneuver('dock',hole);save();
  }
 }
