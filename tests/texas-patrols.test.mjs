@@ -5,7 +5,7 @@ import {game} from '../scripts/play/seed-chapter.mjs';
 function visit(){
  const {run}=game();
  run(`arrive('Texas');const routes=activePatrolRoutes(),group=()=>world.filter(e=>e.saffronPatrol&&!e.dead);
- const at=(n,i=0,t=.5)=>{flight.pos=V.mix(...routes[n].legs[i],t);flight.vel=[0,0,0];flight.throttle=flight.speed=0};`);
+ const at=(n,i=0,t=n===0?.2:.5)=>{flight.pos=V.mix(...routes[n].legs[i],t);flight.vel=[0,0,0];flight.throttle=flight.speed=0};`);
  return run;
 }
 test('the eight Texas warrant routes retain all original volume centres, labels, joins and open ends',()=>{

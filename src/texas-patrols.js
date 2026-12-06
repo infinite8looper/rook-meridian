@@ -40,19 +40,29 @@ function updateTexasGuildPatrols(routes,state,dt){
  const near=world.filter(e=>isFlightVessel(e)&&dist(e.pos,flight.pos)<3750);
  const foes=near.filter(isHostile).length;
  state.guildRelief=foes?30:Math.max(0,(state.guildRelief||0)-dt);
+ state.dallasRelief=foes?35:Math.max(0,(state.dallasRelief||0)-dt);
  const stroke=(state.guildHeartbeat??3)-dt;
  state.guildHeartbeat=stroke>0?stroke:3+stroke%3;
- let inside=false,spawned=false;
+ const field=insideMining(eastDallasAssault.field,flight.pos),zones=[];
  for(const route of routes){
-  for(const leg of route.populationLegs){
-   if(!insideSaffronLeg(route.legs[leg],flight.pos))continue;
-   inside=true;
-   if(stroke>0||spawned||near.length>=3||foes>=4||(!foes&&state.guildRelief>0))continue;
-   if(Math.random()>=(3-near.length)/90||near.some(e=>e.saffronPatrol))continue;
-   const count=2+Math.floor(Math.random()*2);
-   const lawful=near.filter(e=>!pirateScanGoods[e.faction]).length;
-   if(lawful+count<=4)spawned=placeSaffronWing(route,leg,state,count);
-  }
+  for(const leg of route.populationLegs)if(insideSaffronLeg(route.legs[leg],flight.pos))zones.push({route,leg});
  }
- return inside;
+ if(stroke>0)return field||zones.length>0;
+ if(field){
+  const slot=zones.length?Math.floor(Math.random()*(zones.length+1)):0;
+  zones.splice(slot,0,{route:eastDallasAssault});
+ }
+ const limit=field?5:3;
+ if(near.length>=limit||foes>=4)return zones.length>0;
+ for(const {route,leg} of zones){
+  const wander=route===eastDallasAssault;
+  if(!foes&&(wander?state.dallasRelief:state.guildRelief)>0)continue;
+  if(Math.random()>=(limit-near.length)/(wander?20:90))continue;
+  if(wander){if(spawnEastDallasAssault(state))break;continue}
+  if(near.some(e=>e.saffronPatrol&&e.saffronPatrol!==eastDallasAssault.key))continue;
+  const count=2+Math.floor(Math.random()*2);
+  const lawful=near.filter(e=>!pirateScanGoods[e.faction]).length;
+  if(lawful+count<=4&&placeSaffronWing(route,leg,state,count))break;
+ }
+ return zones.length>0;
 }

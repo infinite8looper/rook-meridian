@@ -234,8 +234,11 @@ function flySaffronPatrol(e,dt){
  let point,waypoint;
  if(leader){
   e.patrolLeg=leader.patrolLeg;e.patrolReverse=leader.patrolReverse;
+  if(route.wander)e.wanderOrder=leader.wanderOrder;
   point=mountToWorld(saffronWingOffset(e.patrolPlace,route),leader.pos,V.basis(leader.yaw,leader.pitch,leader.roll),1);
   waypoint=leader.id;
+ }else if(route.wander){
+  point=route.wander(e,dt);if(!point)return;waypoint=route.key;
  }else{
   point=(route.guideLegs||route.legs)[e.patrolLeg][e.patrolReverse?0:1];
   if(dist(e.pos,point)<(route.waypointRange??85)){
@@ -261,6 +264,7 @@ function saveSaffronPatrols(){
  state.follow=flight.autoMode==='formation'?getE(flight.auto)?.patrolSlot??null:null;
  state.ships=world.filter(e=>e.saffronPatrol&&!e.dead).map(e=>({...combatShipSnapshot(e),route:e.saffronPatrol,fleet:e.patrolFleet,
   slot:e.patrolSlot,group:e.patrolGroup,place:e.patrolPlace,leg:e.patrolLeg,reverse:e.patrolReverse,
+  ...(e.wanderOrder?{wanderOrder:e.wanderOrder}:{}),
   mineStock:e.mineStock,mineDelay:e.mineDelay,missileStock:e.missileStock,retaliating:e.retaliating,aggressed:e.aggressed,fleeing:!!e.fleeing,cruise:e.cruise,cruiseCharge:e.cruiseCharge}));
  state.mines=world.filter(e=>e.saffronMine&&!e.dead).map(e=>({slot:e.patrolOwner,...mineFlightRecord(e)}));
 }
@@ -269,7 +273,7 @@ function restoreSaffronPatrols(restore,arrival){
  if((state.system||'Omega-7')!==p.system||!activePatrolRoutes()||arrival||!restore){delete p.saffronPatrols;return}
  for(const {route:key,fleet,slot,group,place,leg,reverse,...data} of state.ships||[]){
   const route=currentPatrolRoute(key);
-  if(!route?.legs[leg]||!saffronFactions[fleet]||!data.pos?.every(Number.isFinite))continue;
+  if(!route||(!route.wander&&!route.legs[leg])||!saffronFactions[fleet]||!data.pos?.every(Number.isFinite))continue;
   Object.assign(createSaffronPatroller(route,fleet,slot,group,place,leg,reverse,data.pos),data);
  }
  const mine=Hardware.mine.find(m=>m.id==='mooring');
