@@ -4,7 +4,7 @@ function npcCargo(e){
  e.cargo={};if(!['enemy','traffic'].includes(e.kind)||e.structure||e.capital||e.patrol)return e.cargo;
  const exports=(localProfile.exports||[]).map(name=>U.goods.find(g=>g.name===name)).filter(g=>g&&!g.artifact),pool=exports.length?exports:U.goods.filter(g=>!g.artifact);
  const seed=hash(p.system+'/'+e.name+'/'+(e.routeLeg||0)),good=pool[seed%pool.length],hull=U.ships[e.hullIndex??e.model],capacity=hull?.cargo||20;
- if(good)e.cargo[good.name]=Math.min(capacity,e.personality==='merchant'?8+seed%17:1+seed%4);
+ if(good){e.cargo[good.name]=Math.min(capacity,e.personality==='merchant'?8+seed%17:1+seed%4);e.generatedCargo=true}
  return e.cargo;
 }
 function npcCargoText(e){const entries=Object.entries(npcCargo(e));return entries.length?entries.map(([name,count])=>count+' × '+name).join(', '):'Empty commodity hold'}
@@ -111,7 +111,35 @@ function scanReportBody(e){
  return '<div class="section"><h3>Scan report</h3><p>Recorded '+Math.max(0,Math.floor(simTime-report.time))+' flight seconds ago. Refresh within range for current readings.</p>'+contents+control+'</div>';
 }
 
-function dropNpcCargo(e){if(e.cargoReleased)return;e.cargoReleased=true;let offset=0;for(const [good,count] of Object.entries(npcCargo(e))){if(count<=0)continue;add('salvage',good+' canister',V.add(e.pos,[offset*8,0,0]),{good,amount:count,r:3,scale:2,cargoAge:e.cargoAge?.[good]||0});offset++}e.cargo={}}
+// mLootProps gives all 38 trade goods one initial unit and one more per
+// interval of nearby pilot worth, up to 150 units or the actual manifest.
+const freightDropWorth={
+ 'Food Rations':2963,Water:1852,Oxygen:741,'H-Fuel':8424,Pharmaceuticals:5260,'Consumer Goods':3432,
+ 'Scrap Metal':185,'Hull Panels':2222,'Engine Components':6250,Optronics:4667,'Mining Machinery':4167,
+ 'Construction Machinery':2778,Diamonds:10476,Niobium:5926,Gold:7870,Silver:5185,Copper:741,
+ Cobalt:3333,Beryllium:3333,Boron:3333,'Basic Alloy':1111,'Super Alloy':2222,'High-Temperature Alloy':1778,
+ Hydrocarbons:1111,Superconductors:2222,Polymers:1667,'Optical Chips':2222,'Gate/Lane Parts':3889,
+ 'Light Arms':7671,'Luxury Consumer Goods':4000,'Luxury Food':4444,Fertilizer:1111,'Terraforming Gases':139,
+ MOX:5333,'Toxic Waste':56,'Alien Organisms':1587,Artifacts:8571,Cardamine:11905
+};
+function survivingFreight(good,carried,worth){
+ const interval=freightDropWorth[good];
+ return interval&&worth>=0?Math.min(carried,150,1+Math.floor(worth/interval)):0;
+}
+function dropNpcCargo(e,eligible=playerEarnedPhantomLoot(e)){
+ if(e.cargoReleased)return;
+ e.cargoReleased=true;
+ const contents=npcCargo(e);e.cargo={};
+ if(!eligible)return;
+ const worth=e.salvageWorth??nearbyPilotWorth(e);
+ let offset=0;
+ for(const [good,carried] of Object.entries(contents)){
+  const amount=survivingFreight(good,carried,worth);
+  if(amount<=0)continue;
+  add('salvage',good+' canister',V.add(e.pos,[offset*8,0,0]),{good,amount,r:3,scale:2,cargoAge:e.cargoAge?.[good]||0});
+  offset++;
+ }
+}
 function recoverCommodity(e,instant=true){if(e.dead||!U.goods.some(g=>g.name===e.good))return false;const available=e.amount??1,count=Math.min(available,Math.max(0,holdSize()-load()));if(!count){notify('Cargo hold full');return false}
  if(PERISHABLE_SECONDS[e.good]){p.cargoAge=p.cargoAge||{};p.cargoAge[e.good]=Math.max(p.cargo[e.good]>0?p.cargoAge[e.good]||0:0,e.cargoAge||0)}
  if(instant)tractorEffect(e);p.cargo[e.good]=(p.cargo[e.good]||0)+count;e.amount=available-count;e.dead=e.amount===0;

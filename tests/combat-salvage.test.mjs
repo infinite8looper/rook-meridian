@@ -34,3 +34,23 @@ test('an earned D10 parcel survives mid-tractor reload and a partial hold withou
  assert.equal(run('siblings'),1);assert.equal(run('remainder'),3);
  assert.equal(run('silver().amount'),3);assert.equal(run('p.cargo.Silver'),3);
 });
+
+test('ordinary freight survival uses the pre-bounty worth within five kilometres and the winning contributor',()=>{
+ const {run}=game();run(`world=[];flight.pos=[0,0,0];pilotWorth=()=>p.credits;
+  Math.random=()=>.99;
+  const fight=(distance,worth,wins)=>{
+   const target=makeEnemy([0,0,distance]);target.cargo={Water:160};target.shield=0;target.health=100;
+   p.credits=worth;
+   hurt(target,wins?60:40,0,'kinetic',true);hurt(target,1000,0,'kinetic',false,false,75);
+   const amount=world.find(e=>e.good==='Water'&&!e.dead)?.amount||0;
+   world=[];return amount;
+  };`);
+ for(const [distance,worth,wins,amount] of [[5000,1851,true,1],[5000,1852,true,2],[5000.01,1852,true,1],
+  [10,1852*170,true,150],[10,5e6,false,0]]){
+  assert.equal(run('fight('+[distance,worth,wins].join(',')+')'),amount);
+ }
+ run(`p.credits=1840;const e=makeEnemy([0,0,300]);e.cargo={Water:20};e.shield=0;e.health=2;hurt(e,5,0,'kinetic')`);
+ assert.ok(run('p.credits>1852'));assert.equal(run("world.find(q=>q.good==='Water').amount"),1);
+ assert.equal(run('U.goods.filter(g=>g.standardCommodity).every(g=>freightDropWorth[g.name]>0)'),true);
+ assert.equal(run('Object.keys(freightDropWorth).length'),38);
+});

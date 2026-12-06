@@ -235,7 +235,7 @@ References: [pilot manual](https://download.wcnews.com/files/manuals/Freelancer%
 
 ## NPC manifests and cargo salvage
 
-Scanning a fighter or civilian now records and displays its actual commodity manifest instead of choosing an unrelated commodity from its name. Destroyed ships release that same cargo, once. Generated merchant cargo favors local exports, stays within the hull's capacity and excludes unique artifacts; patrols begin with empty commodity holds. Cargo amounts and guaranteed survival of these canisters are provisional economy tuning, not original drop-probability parity.
+Scanning a fighter or civilian now records and displays its actual commodity manifest instead of choosing an unrelated commodity from its name. When the pilot contributes the most damage, the destroyed ship can release a surviving portion of each scanned commodity. Generated merchant cargo favors local exports, stays within the hull's capacity and excludes unique artifacts; patrols begin with empty commodity holds. The recovered quantity follows the 38 original wealth intervals and the 150-unit ceiling. Generated merchant loading quantities still need an economy comparison. [Cargo survival audit](RESEARCH.md#repair-canister-audit)
 
 Loose commodity canisters now carry quantities. Tractor recovery fills available hold space, leaves the remaining units in space and prevents repeat recovery after the container empties. Existing one-unit fragments and mission-specific cargo retain their behavior. Tests cover scan/drop consistency, duplicate destruction/recovery, partial holds and cargo validity across every system. The flight scanner now also reads fitted equipment. Fuller visual inspection remains open.
 

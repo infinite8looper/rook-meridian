@@ -18,6 +18,7 @@ function npcSalvageRank(e){
  // Bespoke pilots without a surveyed spawn level use the class of their fitted gun.
  return e.pilotLevel??e.shelfLevel??campaignPilotLevel(e)??(2*(U.guns[e.gunIndex]?.tier||1)-1);
 }
+function nearbyPilotWorth(e){return dist(flight.pos,e.pos)<=5000?pilotWorth():0}
 function phantomLootRank(e){
  if(e.structure||e.faction==='Nomads'||(!e.faction&&(e.model===38||e.model===39)))return null;
  const rank=npcSalvageRank(e);

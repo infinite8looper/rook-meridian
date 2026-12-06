@@ -40,7 +40,7 @@ function visitFrontier(restore,arrival){
   Object.assign(buildChoirInterceptor(ship.frontierSlot,ship.pos.slice()),ship);
  }
  for(const round of saved.cargo||[]){
-  const pod=equipmentCanister(round.index,round.pos);if(pod)pod.frontierPrize=true;
+  const pod=equipmentCanister(round.index,round.pos,round.wear??0);if(pod)pod.frontierPrize=true;
  }
 }
 function saveFrontierPatrol(){
@@ -50,7 +50,7 @@ function saveFrontierPatrol(){
   frontierSlot:e.frontierSlot,pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,
   damageId:e.damageId,damageContributors:e.damageContributors,fire:e.fire,health:e.health,maxHealth:e.maxHealth,fittingHealth:e.fittingHealth,weaponBank:e.weaponBank
  }));
- state.cargo=world.filter(e=>e.frontierPrize&&!e.dead).map(e=>({index:e.equipmentIndex,pos:e.pos.slice()}));
+ state.cargo=world.filter(e=>e.frontierPrize&&!e.dead).map(e=>({index:e.equipmentIndex,pos:e.pos.slice(),wear:e.weaponWear}));
 }
 function updateFrontierPatrol(dt){
  const area=frontierArea();
@@ -71,15 +71,13 @@ function updateFrontierPatrol(dt){
  return true;
 }
 function releaseFrontierWeapons(e,roll=Math.random){
- // Each D19 interceptor carries one of each recoverable gun. The retail
- // wealth ramp reaches a 10% roll for each at twice the minimum worth.
- const chance=.10*clamp((pilotWorth()-646965)/646965,0,1);
+ // Each D19 interceptor carries one copy of each portable alien gun.
+ const worth=e.salvageWorth??nearbyPilotWorth(e);
  let first=null;
  for(const [i,registry] of ['Nomad Energy Blaster','Nomad Energy Cannon'].entries()){
-  if(roll()>=chance)continue;
   const index=U.guns.findIndex(g=>g.registry===registry);
-  const pod=equipmentCanister(index,V.add(e.pos,[i?9:-9,4,0]));
-  pod.frontierPrize=true;first??=pod;
+  const pod=survivingGun(index,1,worth,roll,V.add(e.pos,[i?9:-9,4,0]));
+  if(pod){pod.frontierPrize=true;first??=pod}
  }
  return first;
 }

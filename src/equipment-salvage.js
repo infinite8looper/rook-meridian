@@ -14,20 +14,24 @@ function weaponDropChance(gun,carried=1,worth=pilotWorth()){
  const counted=Math.min(Math.floor((worth-figure)/figure),carried,2);
  return counted*(gun.kind==='nomad'?.10:gun.kind==='prototype'?.25:.08);
 }
+function survivingGun(index,count,worth,random,pos){
+ if(random()>=weaponDropChance(U.guns[index],count,worth))return null;
+ // The explosion sets surviving equipment to 50–80% condition.
+ const status=.5+.3*Math.floor(random()*32768)/32768;
+ return equipmentCanister(index,pos,(1-status)*gunConditionScale(index));
+}
 function dropShipEquipment(e,roll){
- if(e.frontierSlot!=null)return releaseFrontierWeapons(e,roll==null?Math.random:()=>roll);
- if(e.model===38&&e.mission)return null;
- if(e.structure||e.capital)return null;
+ const random=typeof roll==='number'?()=>roll:roll??Math.random;
+ if(e.frontierSlot!=null)return releaseFrontierWeapons(e,random);
+ if(e.model===38&&e.mission||e.structure||e.capital)return null;
  const kinds=new Map();
- for(const mount of npcWeaponMounts(e)){
-  if(U.guns[mount.index].npcOnly)continue;
-  const entry=kinds.get(mount.index)||{mount,count:0};entry.count++;kinds.set(mount.index,entry);
+ for(const {index} of npcWeaponMounts(e)){
+  if(!U.guns[index].npcOnly)kinds.set(index,(kinds.get(index)||0)+1);
  }
- const worth=pilotWorth();let first=null,released=0;
- for(const {mount,count} of kinds.values()){
-  if((roll??Math.random())>=weaponDropChance(U.guns[mount.index],count,worth))continue;
-  const max=gunConditionScale(mount.index),remaining=e.fittingHealth?.[mount.key]??max;
-  const pod=equipmentCanister(mount.index,V.add(e.pos,[12+9*released++,4,0]),max-remaining);first??=pod;
+ const worth=e.salvageWorth??nearbyPilotWorth(e);let first=null,offset=12;
+ for(const [index,count] of kinds){
+  const pod=survivingGun(index,count,worth,random,V.add(e.pos,[offset,4,0]));
+  if(pod){first??=pod;offset+=9}
  }
  return first;
 }

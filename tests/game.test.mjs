@@ -1462,7 +1462,14 @@ test('engine kill preserves cruise momentum while turning and allows weapons',()
 test('throttle and strafe reengage engines instead of adding unlimited drift velocity',()=>{for(const key of ['KeyW','KeyS','KeyA','KeyD','KeyI','KeyK']){const run=game();run(`world=[];flight.engineKill=true;flight.vel=[0,0,565];keys.add('${key}');updateFlight(.1)`);assert.equal(run('flight.engineKill'),false,key);assert.ok(run('V.len(flight.vel)')<565,key);}});
 test('reverse and afterburner redirect engine-kill drift without ending it',()=>{for(const key of ['KeyX','Tab']){const run=game();run(`world=[];flight.engineKill=true;flight.vel=[0,0,200];flight.yaw=Math.PI/2;keys.add('${key}');for(let i=0;i<120;i++)updateFlight(1/120)`);assert.equal(run('flight.engineKill'),true,key);assert.ok(Math.abs(run('flight.vel[0]'))>20,key);assert.ok(run('flight.vel[2]')<25,key);run(`keys.clear();let before=flight.vel.slice();for(let i=0;i<120;i++)updateFlight(1/120)`);assert.ok(run('dist(before,flight.vel)')<1e-8,key);}});
 
-test('NPC cargo scans and destruction use the same manifest without duplicate drops',()=>{const run=game();run(`world=[];let e=makeEnemy([0,0,100]);e.cargo={Water:7,Food:2};focusId=e.id;flight.pos=[0,0,0];scanTarget();let scanned=npcCargoText(e);e.shield=0;hurt(e,10000);let drops=world.filter(o=>o.good);dropNpcCargo(e)`);assert.equal(run('e.scanned'),true);assert.equal(run('scanned'),'7 × Water, 2 × Food');assert.equal(run('drops.find(o=>o.good==="Water").amount'),7);assert.equal(run('drops.find(o=>o.good==="Food").amount'),2);assert.equal(run('world.filter(o=>o.good).length'),2);});
+test('NPC cargo scans identify the full hold before combat yields the surviving portion once',()=>{
+ const run=game();run(`world=[];let e=makeEnemy([0,0,100]);e.cargo={Water:7,'Food Rations':2};focusId=e.id;flight.pos=[0,0,0];
+  scanTarget();const scanned=npcCargoText(e);pilotWorth=()=>3704;Math.random=()=>.99;e.shield=0;hurt(e,10000);
+  const drops=world.filter(o=>o.good);dropNpcCargo(e)`);
+ assert.ok(run('e.scanned'));assert.equal(run('scanned'),'7 × Water, 2 × Food Rations');
+ assert.equal(run('drops.find(o=>o.good==="Water").amount'),3);assert.equal(run('drops.find(o=>o.good==="Food Rations").amount'),2);
+ assert.equal(run('world.filter(o=>o.good).length'),2);
+});
 test('commodity canisters preserve excess units and cannot be recovered twice',()=>{const run=game();run(`world=[];p.cargo={Water:holdSize()-2};let pod=add('salvage','Water canister',flight.pos,{good:'Water',amount:7});interact(pod);updateSalvageTractor(2)`);assert.equal(run('pod.amount'),5);assert.equal(run('pod.dead'),false);run('interact(pod)');assert.equal(run('pod.amount'),5);assert.equal(run('flight.tractorTargets.size'),0);run('p.cargo={};interact(pod);interact(pod);updateSalvageTractor(2)');assert.equal(run('p.cargo.Water'),5);assert.equal(run('pod.dead'),true);assert.equal(run('flight.tractorTargets.size'),0);});
 test('generated NPC cargo excludes artifacts, respects capacity and keeps patrol holds empty',()=>{const run=game();assert.equal(run(`systems.every(s=>{p.system=s.name;spawnLocal();return world.filter(e=>e.kind==='traffic').every(e=>{const cargo=npcCargo(e);return Object.entries(cargo).every(([name,n])=>U.goods.some(g=>g.name===name&&!g.artifact)&&n>0)&&Object.values(cargo).reduce((a,b)=>a+b,0)<=(U.ships[e.model]?.cargo||20)&&(!e.patrol||!Object.keys(cargo).length)})})`),true);});
 
@@ -11818,17 +11825,20 @@ test('alien weapon recovery rolls independently by net worth and the two prizes 
  Math.random=()=>.1;updateFrontierPatrol(25);const actor=world.find(e=>e.frontierSlot===0);
  const funds=p.credits,baseline=pilotWorth();p.credits+=646965-baseline;
  const ineligible=releaseFrontierWeapons(actor,()=>0);
- p.credits+=323483;let chances=[.049,.051];releaseFrontierWeapons(actor,()=>chances.shift());
+ p.credits+=646964;const below=releaseFrontierWeapons(actor,()=>0);p.credits++;
+ let chances=[.099,0,.1];releaseFrontierWeapons(actor,()=>chances.shift());
  const first=world.filter(e=>e.frontierPrize);p.credits+=646965;
- chances=[.099,.099];releaseFrontierWeapons(actor,()=>chances.shift());
+ chances=[.099,.99999,.099,.25];releaseFrontierWeapons(actor,()=>chances.shift());
  saveFrontierPatrol();p=JSON.parse(JSON.stringify(p));spawnLocal(true);
  const prizes=world.filter(e=>e.frontierPrize);
  p.cargo.Water=holdSize();const cargo=prizes[0];flight.pos=V.add(cargo.pos,[0,0,-12]);focusId=cargo.id;collect(true);updateSalvageTractor(2);
  saveFrontierPatrol();spawnLocal(true);
  const smuggled=U.guns.filter(g=>g.registry==='Nomad Energy Blaster'||g.registry==='Nomad Energy Cannon');`);
- assert.equal(run('ineligible'),null);assert.equal(run('first.length'),1);
+ assert.equal(run('ineligible'),null);assert.equal(run('below'),null);assert.equal(run('first.length'),1);
  assert.equal(run('U.guns[first[0].equipmentIndex].registry'),'Nomad Energy Blaster');
  assert.equal(run('prizes.length'),3);assert.equal(run('world.filter(e=>e.frontierPrize).length'),2);
+ assert.equal(run('cargo.weaponWear/gunConditionScale(cargo.equipmentIndex)'),.5);
+ assert.ok(run('prizes[1].weaponWear/gunConditionScale(prizes[1].equipmentIndex)>.20&&prizes[1].weaponWear/gunConditionScale(prizes[1].equipmentIndex)<.201'));
  assert.equal(run('smuggled.every(g=>g.energy===0&&g.missionLoot&&g.yards.length===0)'),true);
  assert.equal(run('inventoryCounts()[cargo.equipmentIndex]'),1);
  assert.ok(run('p.cargo.Water===holdSize()&&load()===holdSize()'));
