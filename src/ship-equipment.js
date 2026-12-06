@@ -280,11 +280,6 @@ function depotTorpedoRack(e){
  return hullMissileRack(e.model,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,true);
 }
 function visitNpcEquipment(e,r){
- if(e.depotTube){
-  const rack=depotTorpedoRack(e);
-  r.mesh('kiln-torpedo-rail',()=>Items.launcherRack({kind:'torpedo'}),rack.pos,.47,rack.basis);
-  if(e.torpedoStock>0)r.mesh('rack-missile-torpedo',()=>missileBody('torpedo'),rack.pos,.34,rack.basis);
- }
  if(e.claimTrain)visitFreightPanels(e,r);
  if(e.claimTrain&&!e.claimArmored){
   const b=V.basis(e.yaw,e.pitch,e.roll),socket=freightSocket(e),seat=mountToWorld(socket.seat,e.pos,b,1);
@@ -301,6 +296,12 @@ function visitNpcEquipment(e,r){
   if(!p.mission?.expeditionState?.salvo?.[e.expeditionRole])r.mesh('rack-missile-torpedo',()=>missileBody('torpedo'),rack.pos,.52,rack.basis);
  }
  for(const mount of npcLauncherMounts(e)){
+  if(mount.key==='depotTube'){
+   const rack=depotTorpedoRack(e),spec=U.secondaries[mount.index];r.fitting?.(mount);
+   r.mesh('kiln-torpedo-rail',()=>Items.launcherRack(spec),rack.pos,.47,rack.basis);
+   if(e.torpedoStock>0)r.mesh('kiln-starkiller-round',()=>Items.projectile(spec),rack.pos,.34,rack.basis);
+   continue;
+  }
   const disrupt=mount.key==='disruptor',spec=U.secondaries[mount.index],rack=npcLauncherRack(e,mount.key);
   r.fitting?.(mount);
   const rackModel=disrupt?'disruptor-rail':spec.kind==='torpedo'?'npc-torpedo-rail':'badlands-missile-rail';

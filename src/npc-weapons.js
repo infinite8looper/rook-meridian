@@ -76,6 +76,10 @@ function npcWeaponMounts(e,includeDestroyed=false){
 // racks stay on distinct sockets even when the opposite case is destroyed.
 function npcLauncherMounts(e,includeDestroyed=false){
  const mounts=[];
+ if(e.depotTube){
+  if(includeDestroyed||e.fittingHealth?.depotTube!==0)mounts.push({key:'depotTube',index:depotTorpedoIndex,label:'Keel torpedo tube',launcher:true});
+  return mounts;
+ }
  if(e.launcherIndex==null&&e.disruptorIndex==null)return mounts;
  for(const [key,index,label] of [['launcher',e.launcherIndex,'Secondary launcher'],['disruptor',e.disruptorIndex,'Cruise disruptor']]){
   if(U.secondaries[index]&&(includeDestroyed||e.fittingHealth?.[key]!==0))mounts.push({key,index,label,launcher:true});
@@ -83,6 +87,7 @@ function npcLauncherMounts(e,includeDestroyed=false){
  return mounts;
 }
 function npcLauncherRack(e,key){
+ if(key==='depotTube')return depotTorpedoRack(e);
  const side=key==='disruptor'&&U.secondaries[e.launcherIndex]?true:'starboard';
  return hullMissileRack(e.model,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,side);
 }
@@ -90,7 +95,7 @@ function npcFittingStrength(mount){
  return mount.launcher?U.secondaries[mount.index].hitPoints*.15:fittingStrength(mount.index);
 }
 function hasTargetableFittings(e){
- return (e.kind==='enemy'||e.kind==='traffic')&&isFlightVessel(e)&&
+ return (e.kind==='enemy'||e.kind==='traffic'||e.kind==='escort'&&e.depotTube)&&isFlightVessel(e)&&
   !e.capital&&!e.prisonTransport&&!e.kesselHull&&!twinBatteryShip(e)&&!!U.ships[e.model];
 }
 function fittingStrength(index){

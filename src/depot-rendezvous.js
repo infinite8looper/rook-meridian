@@ -2,6 +2,7 @@
 
 // Positions relative to Foundry, fixed across saves and independent of the pilot.
 const depotFieldOffset=[-16700,3100,-15500],depotRendezvousOffset=[-9800,1750,-9300];
+const depotTorpedoIndex=Universe.secondaries.findIndex(spec=>spec.registry==='Starkiller');
 const depotPatrols=[
  ['Slate Lead',5,[3800,1400,-10800]],['Slate Two',5,[3900,1420,-10890]],
  ['Kiln Lead',6,[4400,-1800,6300]],['Kiln Two',6,[4520,-1770,6190]],['Slate Three',6,null]
@@ -171,8 +172,7 @@ function depotRallyLoss(e){
  const s=p.mission?.assault;
  if(!s?.rally||e.depotFlight===undefined)return false;
  s.rally.ships['wing'+e.depotFlight]={lost:true};
- if(e.depotTube)snapshot.torpedoStock=e.torpedoStock;
-   if(e.bomber!==undefined)s.bomberHull[e.bomber]=0;
+ if(e.bomber!==undefined)s.bomberHull[e.bomber]=0;
  save();return true;
 }
 

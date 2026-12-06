@@ -1,9 +1,10 @@
 'use strict';
 function escortState(){const m=p.mission;if(!m)return {health:150,progress:0};const key=m.step+':'+m.n;if(m.escortState?.key!==key)m.escortState={key,health:150,progress:0};return m.escortState}
 function rememberEscort(e){if(!e.mission||step()?.kind!=='escort')return;Object.assign(escortState(),{health:e.health,progress:e.progress})}
-function damageEscort(e,damage,shieldDamage=damage,kind,player=false){
+function damageEscort(e,damage,shieldDamage=damage,kind,player=false,mount=null,point=null){
  if(!e||e.dead||e.docked||!world.includes(e))return false;
  if(e.freightSlot!==undefined&&p.mission?.convoy?.breakups?.[e.freightSlot]!=null)return true;
+ if(mount&&e.depotTube)damage=hitNpcFitting(e,mount,damage,point,player);
  if(e.rescueDeflector&&e.shield>0){
   const incoming=shieldDamage*shieldFactor(e.shieldType,kind),absorbed=Math.min(e.shield,incoming);
   e.shield-=absorbed;damage*=incoming>0?1-absorbed/incoming:1;

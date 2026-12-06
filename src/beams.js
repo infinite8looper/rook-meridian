@@ -7,7 +7,7 @@ function raySphere(origin,axis,center,radius){const q=V.sub(origin,center),b=V.d
 // purpose-built weapon surface of its own.
 function plainVesselHull(e){
  // Kind first: this runs for every shot against every entity, most of them rocks and rings.
- return (e.kind==='enemy'||e.kind==='traffic'||e.kind==='escort'&&e.freightPods)&&e.health!=null&&isFlightVessel(e)&&!e.evacHeavy&&!e.plasmaBattery&&!e.archCruiser&&!e.prisonTransport&&
+ return (e.kind==='enemy'||e.kind==='traffic'||e.kind==='escort'&&(e.freightPods||e.depotTube))&&e.health!=null&&isFlightVessel(e)&&!e.evacHeavy&&!e.plasmaBattery&&!e.archCruiser&&!e.prisonTransport&&
   !e.lairFeed&&!e.coreChamber&&!e.oreAid&&e.special!=='arch'&&!hasFixedBerth(e);
 }
 function hullWreck(e){return e.kind==='wreck'&&e.model!=null&&!e.alborada&&!e.collectorFragment&&!e.supplyArm&&!e.veilPart}
@@ -144,7 +144,7 @@ function fireBeam(origin,axis,spec,mount,right=flight.direction[0],commanded=nul
  else if(hit?.courierPacket)damageCourierPacket(hit,spec.damage);
  else if(hit?.recoveryCase!==undefined)damageRecoveryCase(hit,spec.damage);
  if(hit?.surveySite||hit?.surveyRecorder)damageSurveyHardware(hit,spec.damage);
- if(hit?.kind==='escort'){foundryProjectileHit(hit,spec.damage);damageEscort(hit,spec.damage,spec.shieldDamage??spec.damage,spec.kind,true);}
+ if(hit?.kind==='escort'){foundryProjectileHit(hit,spec.damage);damageEscort(hit,spec.damage,spec.shieldDamage??spec.damage,spec.kind,true,fitting,end);}
  if(hit?.burialSerial&&hit.kind==='wreck')openDawnStores(hit,end);
  if(hit?.torpedoSerial)clearDefenseTorpedo(hit);
  if(hit?.bellCharge)detonateBellCharge(hit);
