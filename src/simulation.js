@@ -460,7 +460,7 @@ function startMission(source,index,def){const d=source==='story'?allStory()[inde
    setCampaignStandings([['Liberty Security Force',-90],['Liberty Police, Inc.',-90],['Liberty Navy',-90],
     ['Corrupt Liberty Navy',-90],['Corrupt Rheinland Military',-90],['The Order',60],['Liberty Rogues',60]],'The Vigil’s presidential dispatch');
   }
-  delete p.rescueCourse;delete p.rescueBookmark;routeEnd=null;rescueSector();showPresidentialRoom();return;
+  delete p.rescueCourse;delete p.rescueBookmark;delete p.rescueOfferOpen;routeEnd=null;rescueSector();showPresidentialRoom();return;
  }
  if(d.steps[0]?.briefing==='kessel'){
   p.mission.kesselRevision=p.brassSpireSurvey?2:1;p.mission.kesselLine='passport';
@@ -586,7 +586,7 @@ function progressStage(){const m=p.mission,st=step(),d=currentDef();if(!m||!st||
  const end=()=>{
   const receipt=balance?'Mission complete · '+num(balance)+' credits':st.archRoom==='home'?'Meridian Folio delivered':'Mission complete · account settled';
   notify(wasStory&&p.rank>previousRank?receipt+' · Advanced to pilot rank '+p.rank:receipt,4500);
-  if(p.port)stationPage(st.evacRoom==='home'?'concourse':'dispatch');else if(st.kind==='boardDisposal')enterFlight(true,true,true);else if(st.kind==='standDown')enterFlight(true,true);else enterFlight()};
+  if(tidalDelivery)showPresidentialRoom();else if(p.port)stationPage(st.evacRoom==='home'?'concourse':'dispatch');else if(st.kind==='boardDisposal')enterFlight(true,true,true);else if(st.kind==='standDown')enterFlight(true,true);else enterFlight()};
  if(wasStory&&d.outro?.length&&!st.ashbyHandoff&&st.kind!=='standDown')playScene([...unheard,...d.outro],d,end);else end()
 }
 function enterFlight(keepCamera=false,preserveManeuver=false,continuousInput=false){Art.cache(cockpitFit(ship()).path);mode='flight';page='';delete p.commodityBuyback;p.port=null;if(!preserveManeuver){flight.auto=null;flight.autoMode=null;flight.localCourse=null;flight.dockingWait=null;flight.portRequest=null;}if(!continuousInput){releaseInputs();mouse.x=mouse.y=0;}if(!keepCamera)flight.cam=null;showHUD()}
@@ -789,7 +789,7 @@ function launch(borderCleared=false){
  if(p.copperWork&&!p.mission)resumeCopperAssignment();
  if((step()?.evacRoom||p.evacDeferred)&&evacuationRoom()){showEvacuationRoom();return}
  if(step()?.lairRoom&&lairRoom()){showLairRoom();return}
- if(step()?.rescueRoom&&presidentialRoom()){showPresidentialRoom();return}
+ if(vigilOfferPlaying()||step()?.rescueRoom&&presidentialRoom()){showPresidentialRoom();return}
  if(step()?.kesselRoom&&kesselRoom()){showKesselRoom();return}
  if(step()?.archRoom&&archRoom()){showArchRoom();return}
  if(step()?.yardRoom&&yardRoom()){showYardRoom();return}

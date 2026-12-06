@@ -200,6 +200,19 @@ function presidentialRoom(){
  if(!p.mission)return p.chapter===10&&p.system===rescueOriginSystem()&&p.port===ferryName?'brief':null;
  const st=step();return st?.rescueRoom&&p.system===st.system&&p.port===st.targetName?st.rescueRoom:null;
 }
+function vigilOfferPlaying(){
+ if(!p?.ferryCrossed||presidentialRoom()!=='brief')return false;
+ if(p.mission)return p.mission.rescueLine==='lead';
+ // Older saves used the same bookmark for the decision and an explicit refit.
+ return p.rescueOfferOpen??(p.rescueBookmark!=='offer');
+}
+function vigilRescueLog(){
+ const signed=p.mission?.source==='story'&&p.mission.index===10;
+ if(p.slot!=='classic'||(!signed&&p.chapter<11))return '';
+ return '<details class="section"><summary>Night Ferry · The presidential dispatch</summary><p class="dim">Elias Rook · Personal flight log</p>'+
+  '<p>The last time I came back to Concord I kept the fare for the Hearth shuttle in my boot. Today Kade laid a prison laundry ticket on the chart table. Ivers signed it. Her name was on the warrants they put out for us, too.</p>'+
+  '<p>We fly for the Badlands when Ward is ready. I want to hear what the president has to say for herself. First we have to bring her home.</p></details>';
+}
 function rescueLines(room){
  const scenes={
   brief:['bunk','ashore','proof','live','terms','question','promise','roster','alive','sail','offer','lead'],
@@ -212,6 +225,7 @@ function rescueLines(room){
 function rescueLine(room){return p.mission?.rescueLine||p.rescueBookmark||rescueLines(room)[0]}
 function showPresidentialRoom(){
  const room=presidentialRoom();if(!room)return;
+ if(room==='brief'&&!p.mission&&p.ferryCrossed)p.rescueOfferOpen=true;
  const lines=rescueLines(room),key=rescueLine(room);
  const act=(label,action,primary=false)=>button(label,'president:'+action,primary?'act primary':'act');
  let actions=act(key===lines.at(-1)?'Return to the concourse':'Continue','next',true);
@@ -230,7 +244,7 @@ function presidentialAction(action){
  const room=presidentialRoom();if(!room||mode!=='station'||lastPortTab!=='president')return;
  const key=rescueLine(room),m=p.mission;
  if(key==='offer'){
-  if(action==='later'){p.rescueBookmark=key;AudioDeck.stopVoice();stationPage('concourse');save()}
+  if(action==='later'){p.rescueOfferOpen=false;p.rescueBookmark=key;AudioDeck.stopVoice();stationPage('concourse');save()}
   if(action==='sign')startMission('story',10,{signed:true});return;
  }
  if(key==='choose'){if(!['aunt','ticket'].includes(action))return;p.plateQuestion=action}

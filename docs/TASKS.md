@@ -119,7 +119,8 @@ The [scene construction register](SCENE-DETAIL.md) lists the reference pictures,
 - [x] Rebuild the pursuit on the Hamburg side, the destroyed vessel, Hasumi’s rendezvous, and the docking and transfer aboard Night Ferry. Fly from the working strike through the carrier landing.
 
 - [x] Carry Rook and both signed prints to the carrier’s next anchorage. Verify the 10,000-credit settlement and access to the next briefing after reloading.
-- [ ] Compare Chapter Eleven’s carrier offer, launch clearances, Texas transit and meeting in the Badlands against the mission and playthrough.
+- [x] Follow the Chapter Ten carrier transfer into the automatic Chapter Eleven offer. Restore the saved line, allow the pilot to defer and refit, and verify the signed launch and clearance at the Badlands hole.
+- [ ] Compare the Badlands arrival and meeting at the repair berth against the mission and playthrough.
 
 ## Docked interiors and visual continuity
 
