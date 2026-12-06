@@ -749,7 +749,29 @@ class SpaceRenderer{
     void main(){st=uv;gl_Position=project(center+uv.x*axisX+uv.y*axisY);}`,
     `precision highp float;varying vec2 st;uniform float phase,charge,kind,hasFilaments;uniform sampler2D filaments;
     void main(){float r=length(st);if(r>1.)discard;
-     float a=atan(st.y,st.x),t=phase;vec3 hue=kind>2.5?vec3(.58,.93,.78):kind>1.5?vec3(.49,.22,.91):kind>.5?vec3(.09,.69,.6):vec3(.15,.43,.94);
+     float a=atan(st.y,st.x),t=phase;
+     if(kind>4.5){
+      float ripple=.029*sin(6.*a+t*.86)+.017*cos(9.*a-1.22*t);
+      float surface=pow(max(0.,1.-r*r),.53);
+      vec2 flow=vec2(a/6.283185+.5+surface*.41-t*.034,surface*.72+r*.28+t*.041);
+      float cloud=texture2D(filaments,fract(flow)).b;
+      float fold=exp(-abs(r-.81-ripple+sin(a*3.+t*.46)*.055)*(19.+cloud*18.));
+      float eddy=pow(.5+.5*cos(19.*surface+a*3.+2.9*sin(a*4.-t*.76)+cloud*4.),5.);
+      float haze=pow(r,1.55)*(.85*fold+.38*eddy+.60*cloud)*(1.-smoothstep(.85,1.,r));
+      vec3 plasma=mix(vec3(.25,.08,.64),vec3(.78,.69,1.),fold*cloud+.40*eddy);
+      gl_FragColor=vec4(plasma*(haze+.36*fold)*charge,0.);return;
+     }
+     if(kind>3.5){
+      vec2 p=abs(st);float flicker=.95+.05*sin(5.3*t);
+      float knots=texture2D(filaments,vec2(fract(a/6.283185+t*.016),fract(r*1.7-t*.045))).g;
+      float rim=exp(-abs(r-.58-.018*sin(7.*a+t))*(42.+14.*sin(a*3.)))*(.24+.63*knots);
+      float mist=exp(-r*r*6.)*(.15+.28*knots);
+      float spike=exp(-p.y*(52.+240.*p.x))*exp(-3.8*p.x)+exp(-p.x*(47.+220.*p.y))*exp(-4.*p.y);
+      float core=exp(-r*r*136.)+.68*exp(-r*12.);
+      vec3 light=vec3(.15,.86,.56)*(rim+mist)+vec3(.43,1.,.81)*spike+vec3(.97,1.,.93)*core;
+      gl_FragColor=vec4(light*flicker*(.4+.6*charge)*(1.-smoothstep(.78,1.,r)),0.);return;
+     }
+     vec3 hue=kind>2.5?vec3(.58,.93,.78):kind>1.5?vec3(.49,.22,.91):kind>.5?vec3(.09,.69,.6):vec3(.15,.43,.94);
      float swirl=kind>1.5?8.:3.,b=a+swirl*r-.28*t+.14*sin(13.*r-.68*t);
      float warp=.024*sin(5.*a+t*.8)+.012*sin(11.*a-.7*t);
      float rim=exp(-abs(r-.87-warp)*38.)+.58*exp(-abs(r-.96+.3*warp)*86.);
@@ -1188,13 +1210,13 @@ class SpaceRenderer{
   if(!this.fields.length)return;
   const gl=this.gl,p=this.portal;this.use(p);gl.bindBuffer(gl.ARRAY_BUFFER,this.unit);this.attr(p,'uv',2,0,0);
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
-  const material=this.fields.some(f=>f.kind==='hole'||f.kind==='hypergate')?this.tex('art/transit-filaments.webp'):null;
+  const material=this.fields.some(f=>f.kind==='hole'||f.kind==='hypergate'||f.kind==='cityDischarge'||f.kind==='folioCorona')?this.tex('art/transit-filaments.webp'):null;
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,material||this.white);
   gl.uniform1f(this.loc(p,'hasFilaments'),material?Art.opacity('art/transit-filaments.webp'):0);
   for(const f of this.fields){
    gl.uniform3fv(this.loc(p,'center'),f.pos);gl.uniform3fv(this.loc(p,'axisX'),V.mul(f.basis[0],f.radius));
    gl.uniform3fv(this.loc(p,'axisY'),V.mul(f.basis[1],f.radius));gl.uniform1f(this.loc(p,'phase'),f.phase);
-   gl.uniform1f(this.loc(p,'kind'),f.kind==='hypergate'?3:f.kind==='hole'?2:f.kind==='lane'?1:0);gl.uniform1f(this.loc(p,'charge'),f.charge);
+   gl.uniform1f(this.loc(p,'kind'),f.kind==='folioCorona'?5:f.kind==='cityDischarge'?4:f.kind==='hypergate'?3:f.kind==='hole'?2:f.kind==='lane'?1:0);gl.uniform1f(this.loc(p,'charge'),f.charge);
    gl.drawArrays(gl.TRIANGLES,0,6);
   }
   gl.depthMask(true);gl.disable(gl.BLEND);

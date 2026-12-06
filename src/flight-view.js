@@ -19,29 +19,30 @@ function hullSignalSockets(mesh){
  }
  return signalSockets.get(mesh);
 }
-function drawShip(index,pos,scale,basis,tint,plume=1,r=renderer,portDriveOut=false,signal=false){let k='h'+index+(tint||'');const importedMesh=imported?.meshes?.get(Models.names[index]?.toLowerCase());
+function drawShip(index,pos,scale,basis,tint,plume=1,r=renderer,portDriveOut=false,signal=false,clock=worldClock,socketPower=null){let k='h'+index+(tint||'');const importedMesh=imported?.meshes?.get(Models.names[index]?.toLowerCase());
  r.mesh(k,()=>importedMesh||Models.ship(index,tint||undefined),pos,scale,basis);
  const cached=r.cache.get(k)?.m;if(!cached)return;
  if(dist(r.cam.eye,pos)<scale*340){
   for(const lamp of signal?hullSignalSockets(cached):cached.runningLights||[]){
-   const cycle=((worldClock+(index%7)*.13)%2.4),strobe=cycle<.08||cycle>.18&&cycle<.24;
+   const cycle=((clock+(index%7)*.13)%2.4),strobe=cycle<.08||cycle>.18&&cycle<.24;
    r.glow(mountToWorld(lamp.pos,pos,basis,scale),signal?'#fff2ca':lamp.color||(lamp.side>0?'#67e4ab':'#ff7663'),scale*(signal?.9:strobe?.24:.065));
   }
  }
  if(index===41&&!importedMesh&&dist(r.cam.eye,pos)<scale*180){
-  const reading=.5+.5*Math.cos(worldClock*2.4);
+  const reading=.5+.5*Math.cos(clock*2.4);
   r.glow(mountToWorld([1.28,.535,.15],pos,basis,scale),plume>0?'#83d4ec':'#ff9362',scale*(.08+.14*reading));
  }
  if(cached.exhaust?.some(socket=>socket.cuff))drawDriveCollars(r,cached,pos,scale,basis,plume,portDriveOut);
  if(plume<=0)return;
  const sockets=cached.exhaust?.length?cached.exhaust:[{x:-.55,y:0,z:-1.7,r:.12},{x:.55,y:0,z:-1.7,r:.12}];
  const axis=V.mul(basis[2],-1),eye=V.sub(r.cam.eye,pos),rear=V.dot(V.unit(eye),axis);
- for(const socket of sockets){
-  if(portDriveOut&&socket.x<0)continue;
+ for(const [slot,socket] of sockets.entries()){
+  const strength=socketPower?socketPower(slot,sockets):plume;
+  if(strength<=0||portDriveOut&&socket.x<0)continue;
   const radius=(socket.r||.12)*scale,origin=mountToWorld([socket.x,socket.y,socket.z],pos,basis,scale);
-  const fuel=socket.fuel||[.96,.48,.22],phase=worldClock*9+socket.x*2.4+index;
-  if(r.jets)queueDriveJet(r,origin,axis,radius,plume,fuel,phase);
-  if(rear>-.12)r.glow(origin,fuel,radius*(2+1.5*Math.max(0,rear))*Math.min(1,Math.sqrt(plume)));
+  const fuel=socket.fuel||[.96,.48,.22],phase=clock*9+socket.x*2.4+index;
+  if(r.jets)queueDriveJet(r,origin,axis,radius,strength,fuel,phase);
+  if(rear>-.12)r.glow(origin,fuel,radius*(2+1.5*Math.max(0,rear))*Math.min(1,Math.sqrt(strength)));
  }
 }
 const pilotHullScale=2.25;
@@ -364,8 +365,8 @@ function resizeOverlay(cockpit=false){
  pen.clearRect(0,0,w,h);return [w,h];
 }
 function displayDistance(d){return d>=1000?(d/1000).toFixed(1)+' km':num(d)+' m'}
-function showHUD(){setBackdrop('');ui.className='flight';ui.innerHTML=policeDemandPanel()+'<div class="flight-broadcast"><span></span>'+button('Return to flight','resumeflightview','smallBtn')+'</div><div class="hudtop hudband"><div class="hudlocation"><span class="minilabel">'+esc(sys().house)+' space</span><b>'+esc(p.system)+'</b></div>'+touchControls()+(p.mission?.def?.steps[0]?.kind==='boardTrial'?'<button type="button" class="courier-clock" data-action="console:Timing" title="Open race timing card" hidden></button>':p.mission?.courier?.variant===1?'<button type="button" class="courier-clock" data-action="flightcmd:cargo" title="Open the medical waybill" hidden></button>':'')+'<div class="util">'+button('Contacts','contacts','iconbtn')+button('Nav map','map','iconbtn')+button('Ⅱ','pause','iconbtn','Pause')+button('Skip approach','skipapproach','iconbtn skip-approach','Skip docking or launch sequence')+'</div></div><div class="obj"><div id="objectivebox"></div><button id="archroute" class="smallBtn" data-action="archroute" hidden>Plot lower service bore</button></div><div class="tele"><div class="shipname">'+esc(ship().name)+'</div>'+['shield','hull','power','thruster'].map(k=>'<div class="meter '+k+'"><span>'+(k==='thruster'?'THRUST':k.toUpperCase())+'</span><span class="bar" id="'+k+'meter" role="progressbar" aria-label="'+k+' reserve" aria-valuemin="0" aria-valuemax="100"><i id="'+k+'bar"></i></span><b id="'+k+'val"></b></div>').join('')+'<button type="button" class="dosimeter" id="dosimeter" data-action="decklamp:caution" hidden></button><div class="speed" id="speedline"></div></div>'+maneuverStrip()+'<div class="external-instruments"><div class="targetpanel" id="sensortarget"></div><section class="flight-console" aria-label="Flight controls"></section></div><div class="gear"><span class="minilabel">Active armament</span><b id="activeGun"></b><small id="missiles"></small><div id="weaponbank"></div></div><div class="comms hidden" id="comms"></div>';updateHUD();if(navigator.maxTouchPoints>0)updateTouchControls()}
-function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))return;updateCourierClock();updateManeuverStrip();const broadcast=flightBroadcastName();ui.dataset.broadcast=String(!!broadcast);if(broadcast){leaveDeck();ui.querySelector('.flight-broadcast span').textContent=broadcast;}const st=step(),off=p.mission&&p.mission.system!==p.system;
+function showHUD(){ui.dataset.sphereFilm=String(!!activeSphereFilm());setBackdrop('');ui.className='flight';ui.innerHTML=policeDemandPanel()+'<div class="flight-broadcast"><span></span>'+button('Return to flight','resumeflightview','smallBtn')+button('Pause','pause','smallBtn film-pause')+'</div><div class="hudtop hudband"><div class="hudlocation"><span class="minilabel">'+esc(sys().house)+' space</span><b>'+esc(p.system)+'</b></div>'+touchControls()+(p.mission?.def?.steps[0]?.kind==='boardTrial'?'<button type="button" class="courier-clock" data-action="console:Timing" title="Open race timing card" hidden></button>':p.mission?.courier?.variant===1?'<button type="button" class="courier-clock" data-action="flightcmd:cargo" title="Open the medical waybill" hidden></button>':'')+'<div class="util">'+button('Contacts','contacts','iconbtn')+button('Nav map','map','iconbtn')+button('Ⅱ','pause','iconbtn','Pause')+button('Skip approach','skipapproach','iconbtn skip-approach','Skip docking or launch sequence')+'</div></div><div class="obj"><div id="objectivebox"></div><button id="archroute" class="smallBtn" data-action="archroute" hidden>Plot lower service bore</button></div><div class="tele"><div class="shipname">'+esc(ship().name)+'</div>'+['shield','hull','power','thruster'].map(k=>'<div class="meter '+k+'"><span>'+(k==='thruster'?'THRUST':k.toUpperCase())+'</span><span class="bar" id="'+k+'meter" role="progressbar" aria-label="'+k+' reserve" aria-valuemin="0" aria-valuemax="100"><i id="'+k+'bar"></i></span><b id="'+k+'val"></b></div>').join('')+'<button type="button" class="dosimeter" id="dosimeter" data-action="decklamp:caution" hidden></button><div class="speed" id="speedline"></div></div>'+maneuverStrip()+'<div class="external-instruments"><div class="targetpanel" id="sensortarget"></div><section class="flight-console" aria-label="Flight controls"></section></div><div class="gear"><span class="minilabel">Active armament</span><b id="activeGun"></b><small id="missiles"></small><div id="weaponbank"></div></div><div class="comms hidden" id="comms"></div>';updateHUD();if(navigator.maxTouchPoints>0)updateTouchControls()}
+function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))return;updateCourierClock();updateManeuverStrip();const broadcast=flightBroadcastName();ui.dataset.broadcast=String(!!broadcast);if(broadcast){leaveDeck();ui.querySelector('.flight-broadcast span').textContent=broadcast;const skip=ui.querySelector('.flight-broadcast button');if(skip)skip.textContent=activeSphereFilm()?'Skip scene':'Return to flight';}const st=step(),off=p.mission&&p.mission.system!==p.system;
  for(let [k,v] of [['shield',100*p.shield/maxShield()],['hull',100*p.hull/maxHull()],['power',flight.energy],['thruster',flight.thruster]]){let n=Math.ceil(clamp(v,0,100));$('#'+k+'bar').style.width=n+'%';$('#'+k+'meter').setAttribute('aria-valuenow',String(n));$('#'+k+'meter').setAttribute('data-low',String(n<15));$('#'+k+'val').textContent=k==='shield'&&p.shieldRecovery>0?Math.ceil(p.shieldRecovery)+'s':n+'%'}
  updatePolicePanel();updateDosimeter();$('#speedline').innerHTML=num(flight.speed)+' m/s <small>'+esc(flightDriveStatus())+'</small>'+environmentHUD();
  updateTargetPanel();updateWeaponHUD();updateFlightConsole();
@@ -409,7 +410,8 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  $('#objectivebox').innerHTML='<span class="minilabel">'+esc(p.mission?currentDef().title:'Navigation')+'</span><b>'+esc(text)+'</b><small>'+esc(hint)+'</small>';
  const boreButton=$('#archroute');boreButton.hidden=st?.expedition!=='archAttack'||expeditionState().phase!=='siege';
  if(!boreButton.hidden)boreButton.textContent=expeditionState().boreLeg==null?'Plot lower service bore':'Return to generators';
- let cm=$('#comms');if(radio&&radio.time>0){cm.classList.remove('hidden');cm.innerHTML='<span class="minilabel">COMMS / '+esc(radio.speaker)+'</span>'+esc(radio.line)}else cm.classList.add('hidden')
+ const film=activeSphereFilm(),message=film?sphereFilmCaption(film.age):radio?.time>0?radio:null;
+ let cm=$('#comms');if(message){cm.classList.remove('hidden');cm.innerHTML='<span class="minilabel">COMMS / '+esc(message.speaker)+'</span>'+esc(message.line)}else cm.classList.add('hidden')
 }
 let canopyProjection=null;
 function windshieldInk(w,h){
@@ -441,6 +443,7 @@ function exposeWindshield(w,h,frame,progress){
 // Shared by the animation loop and footage capture. A remote camera has its
 // own caption and cuts away from the seat, instruments and projected contacts.
 function renderFlightFrame(dt){
+ const film=activeSphereFilm();if(film){if(ui.dataset.sphereFilm!=='true')ui.dataset.sphereFilm='true';renderSphereFilm(film);return}
  const broadcast=!!flightBroadcastName();
  renderWorld(flightCamera(dt),broadcast);
  if(broadcast)resizeOverlay();else overlayFlight();

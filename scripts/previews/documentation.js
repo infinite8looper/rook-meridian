@@ -488,6 +488,9 @@ function documentationPreview(scene,pointShip){
     const platform=expeditionShip('cityGun0');look(platform,[436,160,-365],[0,-87,0]);
     for(let i=0;i<18;i++)updateFlight(.05);
    }else if(scene.subject==='Hypergate transfer'){
+    // Start the still's live run on the last attack pass. Both damaged crystals
+    // still own their hull, sockets, destruction event and the surviving wing.
+    for(const slot of [3,2])expeditionShip('crystal'+slot).health=innerCrystalHull*.04;
     for(const slot of [3,2]){
      const feed=expeditionShip('crystal'+slot);
      look(feed,[0,170,-530],[0,65,0]);flight.speed=0;mouse.inside=false;
@@ -499,8 +502,11 @@ function documentationPreview(scene,pointShip){
      }
      if(!feed.dead)throw Error('Supply '+slot+' remained at '+feed.health+' hull, mode '+mode+', distance '+Math.round(dist(feed.pos,flight.pos))+', guns '+p.mounts+', energy '+flight.energy+', time '+r.clock);
     }
-    for(let i=0;i<3400&&(s.phase!=='stream'||s.age<11);i++)updateFlight(.05);
-    if(s.phase!=='stream')throw Error('The hypergate did not draw power');
+    for(let i=0;i<3400&&!activeSphereFilm();i++)updateFlight(.05);
+    if(!activeSphereFilm())throw Error('The city acknowledgment did not start the Hypergate scene');
+    // The published image shows Rook discharging the mounted core in shot four.
+    updateFlight(30.45-s.age);
+    if(sphereFilmCamera(s.age).shot!=='Cam_4_Trent_Fires_HJ')throw Error('Missed the core discharge');
     return frame;
    }else throw Error('Unknown inner sphere subject '+scene.subject);
    flight.speed=0;flight.view='cockpit';updateEnvironment(0);return frame;

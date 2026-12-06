@@ -1126,6 +1126,7 @@ function steerPilot(f,yaw,pitch,bank,dt){
  f.direction=V.basis(f.yaw,f.pitch,f.roll);
 }
 function updateFlight(dt){
+ if(activeSphereFilm()){updateSphereFlight(dt);return}
  flight.sideThrust=0;flight.turnThrust=0;
  const firePressed=mouse.firePressed;mouse.firePressed=false;
  if(jumpArrival){jumpArrival.age+=dt;if(jumpArrival.age>=1)jumpArrival=null;}

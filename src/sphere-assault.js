@@ -292,7 +292,8 @@ function drawSpherePart(e,r,t){
  }
  if(part==='sphereCrystal'||part==='sphereGenerator')r.glow(mountToWorld([0,part==='sphereCrystal'?30:62,0],e.pos,b,1),'#a6e4e5',12+3*Math.sin(e.id+t*2));
  if(part==='sphereCity'&&innerSphereActive()&&expeditionState().innerFlight){
-  const s=expeditionState();drawCityPowerBeams(r,s);drawCityWormhole(r,s);
+  const s=expeditionState();if(s.phase==='portalFilm')return;
+  drawCityPowerBeams(r,s);drawCityWormhole(r,s);
   if(s.phase==='stream'){r.beam(flight.pos,innerCoupling,'#efe5cf',4);drawCityTransferTrails(r,s)}
   return;
  }

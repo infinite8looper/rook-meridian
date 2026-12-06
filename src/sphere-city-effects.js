@@ -92,11 +92,17 @@ function drawCityPowerBeams(r,s){
 function drawCityWormhole(r,s){
  const state=s.innerFlight,start=state.wormholeAt??state.opened;
  if(start==null)return;
- const age=Math.max(0,state.clock-start),eye=r.cam.eye;
+ const age=Math.max(0,state.clock-start);
+ drawCityAperture(r,age,5,9.9);
+ drawCityLiftedDebris(r,age-9.9);
+}
+function drawCityAperture(r,age,openAt,stableAt){
+ if(age<0)return;
+ const eye=r.cam.eye;
  cityEffectBeam(r,cityCreationEmitter,cityWormhole,'#98ebce',10+3*Math.sin(age*3));
  r.glow(cityCreationEmitter,'#d2ffdb',160);
- if(age<5)return;
- const opening=clamp((age-5)/4.9,0,1),radius=200+850*smoothStep(opening);
+ if(age<openAt)return;
+ const opening=clamp((age-openAt)/(stableAt-openAt),0,1),radius=200+850*smoothStep(opening);
  const basis=lookAt(cityWormhole,eye).basis;
  r.field({pos:cityWormhole,basis,radius:radius*.72,kind:'hypergate',phase:age*.85,charge:opening});
  r.glow(cityWormhole,'#95f8d9',radius*1.3);
@@ -111,10 +117,13 @@ function drawCityWormhole(r,s){
   const core=V.mul(reach,.25);
   cityEffectBeam(r,V.sub(cityWormhole,core),V.add(cityWormhole,core),'#dcfff4',8+5*opening);
  }
- if(age<9.9)return;
+ if(age<stableAt)return;
  r.glow(cityWormhole,'#e7fff3',radius*.51);
+}
+function drawCityLiftedDebris(r,age){
+ if(age<0)return;
  for(let i=0;i<20;i++){
-  const elapsed=age-9.9-i*.12;if(elapsed<0)continue;
+  const elapsed=age-i*.12;if(elapsed<0)continue;
   const travel=elapsed*(.14+.015*(i%5))%1;
   const theta=i*2.39996+travel*.75,spread=(80+195*(i%4))*travel;
   const pos=V.add(cityCreationEmitter,[Math.cos(theta)*spread,2350*travel,Math.sin(theta)*spread]);

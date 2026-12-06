@@ -50,6 +50,28 @@ function drawCanvasField(r,f){
  const axis=k=>r.project(V.add(f.pos,V.mul(f.basis[k],f.radius)));
  const x=axis(0),y=axis(1);if(x.z<.2||y.z<.2)return;
  ctx.save();ctx.setTransform((x.x-center.x)*w,(x.y-center.y)*h,(y.x-center.x)*w,(y.y-center.y)*h,center.x*w,center.y*h);
+ if(f.kind==='folioCorona'){
+  ctx.globalCompositeOperation='screen';
+  const glow=ctx.createRadialGradient(0,0,0,0,0,1);
+  for(const [at,color] of [[0,'#000'],[.46,'#08031a'],[.72,'#201044'],[.83,'#4d3d79'],[1,'#000']])glow.addColorStop(at,color);
+  ctx.fillStyle=glow;ctx.globalAlpha=f.charge;ctx.fillRect(-1,-1,2,2);
+  for(let j=0;j<18;j++){
+   const angle=j*2.39996+f.phase*.11,rad=.72+.09*Math.sin(angle*3+f.phase*.4);
+   ctx.save();ctx.rotate(angle);ctx.translate(rad,0);ctx.scale(.12,.25);ctx.fillStyle=glow;ctx.fillRect(-1,-1,2,2);ctx.restore();
+  }
+  ctx.restore();return;
+ }
+ if(f.kind==='cityDischarge'){
+  ctx.globalCompositeOperation='screen';
+  const exposure=.4+.6*f.charge;
+  const cloud=ctx.createRadialGradient(0,0,0,0,0,1);
+  for(const [stop,color] of [[0,'#fbfff6'],[.08,'#b1ffe6'],[.2,'#31896e'],[.43,'#123c30'],[.57,'#275749'],[.61,'#143d30'],[1,'#000']])cloud.addColorStop(stop,color);
+  ctx.globalAlpha=exposure;ctx.fillStyle=cloud;ctx.fillRect(-1,-1,2,2);
+  for(let i=0;i<2;i++){
+   ctx.save();ctx.rotate(i*Math.PI/2);ctx.scale(1,.043);ctx.fillStyle=cloud;ctx.fillRect(-1,-1,2,2);ctx.restore();
+  }
+  ctx.restore();return;
+ }
  if(f.kind==='hole'){
   const shade=ctx.createRadialGradient(0,0,.05,0,0,.94);
   shade.addColorStop(0,'rgba(4,2,13,.78)');shade.addColorStop(.6,'rgba(22,9,38,.45)');shade.addColorStop(1,'transparent');

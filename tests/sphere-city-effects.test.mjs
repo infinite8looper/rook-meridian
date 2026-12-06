@@ -67,13 +67,13 @@ test('surviving interceptors cross the elevated aperture separately, with a cont
   state().raids=[{id:0,at:V.add(innerCity,[2300,460,-5200]),count:3}];buildInnerSphere(s());
   hurt(raider(1),1e6);lose(0);lose(1);
   const tick=dt=>{updateSphereFlight(dt);updateRadio(dt)};
-  for(let i=0;i<300&&s().phase!=='stream';i++)tick(1);
-  if(s().phase!=='stream')throw Error('The core did not reach the coupling');
-  const tracks=state().transferShips;
+  for(let i=0;i<300&&s().phase!=='portalFilm';i++)tick(1);
+  if(s().phase!=='portalFilm')throw Error('The core did not reach the coupling');
+  tick(37.631);const tracks=state().transferShips;
   const initial=raider(0).pos.slice(),waiting=raider(2).pos.slice();
   tick(.90);const before=dist(initial,raider(0).pos);
   tick(4.031);const midpoint=raider(0).pos.slice(),radius=dist(initial,cityWormhole);
-  const trailing=effects().rays.some(ray=>ray.color==='#ad9ad7'&&dist(ray.b,midpoint)<.01);
+  const originalCue=tracks[0].start;
   const poseBefore=[raider(0).yaw,raider(0).pitch,raider(0).roll];
   reopen();tick(0);const poseAfter=[raider(0).yaw,raider(0).pitch,raider(0).roll];
   const restored=dist(midpoint,raider(0).pos),otherWaited=dist(waiting,raider(2).pos);
@@ -83,7 +83,7 @@ test('surviving interceptors cross the elevated aperture separately, with a cont
   reopen();tick(6);const gone=!raider(2)&&!raider(1);
   const losses=s().lost.filter(k=>k.startsWith('innerRaid0-'));`);
  assert.deepEqual(JSON.parse(run('JSON.stringify(tracks.map(t=>t.role))')),['innerRaid0-0','innerRaid0-2']);
- assert.ok(run("before<.001&&otherWaited<.001&&trailing"));
+ assert.ok(run("before<.001&&otherWaited<.001&&Math.abs(originalCue-38.562)<.0001"));
  assert.ok(run("Math.abs(dist(initial,midpoint)/radius-.25)<.0001&&restored<.001"));
  assert.ok(run("poseBefore.every((v,i)=>Math.abs(v-poseAfter[i])<.0001)"));
  assert.ok(run("firstThrough&&gone&&new Set(losses).size===3&&jumps.length===2&&jumps.every(at=>dist(at,cityWormhole)<.001)"));
@@ -122,4 +122,32 @@ test('a crowded city transfer uses the four late fighter paths before scheduling
   const arrivals=r.transferShips.map(ship=>Math.round((37.631+ship.start)*1000));`);
  assert.deepEqual(JSON.parse(run('JSON.stringify(arrivals.slice(8,13))')),[49187,50437,51430,54027,56624]);
  assert.ok(run('arrivals.length===16&&arrivals.every((v,i)=>i===0||v>arrivals[i-1])'));
+});
+
+test('the film freezes the battle, delivers the mounted core on impact and resumes at the saved frame',()=>{
+ const run=city();
+ run(`const m=p.mission;
+  mountViewer=()=>{};lose(1);lose(4);state().heard.push('innerSecond');updateFlight(.1);
+  const s=activeSphereFilm();if(!s)throw Error('Expected a film after the second acknowledgment');
+  const clock=state().clock,health=p.hull,ammo=p.missiles;
+  updateFlight(29.093);const deliveredEarly=!p.folioMounted;
+  updateFlight(1.624);const cell=p.cellCustody;
+  updateFlight(18.5);const at=s.age,shot=sphereFilmCamera(at).shot,caption=sphereFilmCaption(at);
+  reopen();const restored=activeSphereFilm();
+  const same=at===restored.age&&shot===sphereFilmCamera(restored.age).shot&&JSON.stringify(caption)===JSON.stringify(sphereFilmCaption(restored.age));
+  const frozen=clock===state().clock&&health===p.hull&&ammo===p.missiles;
+  const opening=restored.age;updateFlight(86.499-opening);const finalFrame=!!activeSphereFilm();
+  updateFlight(.002);const home=p.mission.step;finishSphereFilm(restored);reopen();`);
+ assert.ok(run('!deliveredEarly&&same&&frozen&&finalFrame'));
+ assert.equal(run('cell'),'Hypergate');
+ assert.ok(run("home===8&&p.mission.step===home&&p.port==='Manhattan'&&!activeSphereFilm()&&p.cellCustody==='Hypergate'"));
+});
+
+test('skipping directly from the warning empties the cradle and reaches the same home bulletin',()=>{
+ const run=city();
+ run(`mountViewer=()=>{};lose(0);lose(2);state().heard.push('innerSecond');updateSphereFlight(.1);
+  const film=activeSphereFilm();updateFlight(8);const before=p.credits;
+  leaveFlightBroadcast();const after=p.credits;finishSphereFilm(film);reopen();`);
+ assert.ok(run("!p.folioMounted&&p.cellCustody==='Hypergate'&&p.port==='Manhattan'&&evacuationRoom()==='home'"));
+ assert.ok(run("before===after&&after===p.credits&&evacuationLine('home')==='bulletin'"));
 });

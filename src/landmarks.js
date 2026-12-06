@@ -2254,8 +2254,36 @@
   function sphereCity(){
     const m=mesh(),rng=grow(7653);
     // Terraced decks and branch avenues join the four districts to a hollow central quay.
-    disc(m,-630,-320,570,1340,'#393f4c',32);disc(m,-320,-185,1340,1680,'#4b535b',40);
-    disc(m,-185,-130,1680,1590,'#667572',40);
+    // The arrival cameras see the underside. Split the suspended districts
+    // with deep channels so the emitter and inner sky read between their keels.
+    const shell='#627771',underside='#525f60';
+    for(let wing=0;wing<5;wing++){
+      const axis=wing*TAU/5+.18;
+      for(let row=0;row<3;row++)for(let bay=0;bay<7;bay++){
+        const lo=axis+(bay-3.5)*.135+.022,hi=lo+.119;
+        const inner=185+row*415,outer=inner+394;
+        const depth=-405+row*66+45*Math.cos((bay-3)*.65);
+        const lower=[radial(lo,inner,depth-45),radial(hi,inner,depth-45),radial(hi,outer,depth),radial(lo,outer,depth)];
+        const upper=[radial(lo,inner,-148),radial(hi,inner,-148),radial(hi,outer,-128),radial(lo,outer,-128)];
+        join(m,lower,upper,shell);const centre=midway(mean(lower),mean(upper));
+        quad(m,...lower,shade(underside,1+.13*Math.cos(bay+row*3)),.10,centre);
+        quad(m,...upper,shell,.02,centre);
+        const mid=(hi+lo)/2;
+        tube(m,radial(mid,inner+5,depth-50),radial(mid,outer,depth-7),11,6,'#829e91',7,.21);
+        if((row+bay)%3===0){
+          const foot=radial(mid,outer-80,depth+20),tip=radial(mid+.028,outer-110,depth-145-55*row);
+          tube(m,foot,tip,42+row*9,3,'#71867d',8,.11);
+          tube(m,radial(mid,outer-50,depth-10),tip,8,2,'#c6b697',6,.40);
+        }
+      }
+      for(let side of [-1,1]){
+        const a=axis+side*.49;
+        tube(m,radial(axis,240,-375),radial(a,1660,-153),26,13,'#718a83',9,.10);
+        tube(m,radial(a,780,-332),radial(a,1650,-166),8,6,'#99baa4',6,.34);
+      }
+    }
+    disc(m,-472,-180,163,370,'#49575a',32);
+    for(let y=-443;y< -210;y+=46)ring(m,190+(y+443)*.65,9,y,32,'#92c3b0',.38);
     for(let district=0;district<4;district++){
       const bearing=district*TAU/4+.29;
       const root=radial(bearing,460,-140),edge=radial(bearing,1920,-75);

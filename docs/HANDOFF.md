@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 6 · the playable Hypergate film
+
+After the second city generator falls, let Kade finish the acknowledgment. The film runs for 86.5 seconds and ends at the two-weeks-later bulletin in Hearth. The nine cameras photograph the fitted player hull and surviving cast, a capital ship, the fighter fly-through and the formation’s return. The pilot can pause, reload during a shot or skip to the bulletin. The single-scene Senet art review remains available below for Jeremy’s sign-off.
+
+Start with [the source study and reproduction recipe](SPHERE-FINALE-STUDY.md). Run `node scripts/review-sphere-finale.mjs` for both native Chrome renderers. It builds a fresh static site and captures nine landscape frames per renderer and one portrait frame each under `dist/review/sphere-finale/`. The ship, render size, caption, camera and final room come from the running game. The review script checks a keyboard pause and real save/reopen at 49.7 s. `npm run previews -- --only sphere-transfer` regenerates the separate README image through the fitted Anubis’s two-generator attack. Existing pilots already committed to the previous coupling or stream retain their older ending. Flight physics, kills and awards stay with the pilot while the film samples its own camera and effects clock.
+
+The 1,462-test full run through the earlier frozen development revision `068ced8` passed. The director adds dedicated camera, hull, sound, traffic and mission state cases. The complete post-integration suite writes to `/private/tmp/rook-finale-full-suite.log`. Check its final count and the hosted Pages workflow separately. Next, audit the homecoming log, faction and reward settlement and the transition into open play. Preserve the user’s single-scene art review and continue gameplay work after compaction.
+
 ## December 6 · review the doorway at full resolution
 
 The frame and sleeve beside Senet have been rebuilt after Jeremy’s report of poor resolution. Check the live frame and native film at `dist/review/senet-door/index.html`. Select **Sleeve** or **Door jamb** to examine the fabric and paint at display-pixel scale. The review recipe now requests a true 3840 × 2160 film, a 5016 × 2823 WebGL still and a separate 3344 × 1882 software still. Exact reproduction commands, UV scale, material construction and test measurements are in the [single-scene study](SENET-DOOR-STUDY.md#december-6-close-up-texture-density-and-4k-movement-study). Independent native WebGL and Canvas captures verified the fabric, steel slot and chipped enamel. The face and yard remain open visual work. Jeremy’s sign-off on this scene precedes a wider refresh. Continue gameplay work independently, including after compaction.
@@ -12,7 +20,7 @@ The Juniper wing hull adjustments are on development at `a3b36f7`, the five city
 
 The live transfer is on development at `0d6d639`. Commit `068ced8` includes the four later fighter entrances from the 86.5-second film. After Orrel’s split call Kade and Ward now keep Rook’s port quarter in contact. Native Chrome found both 32 m apart after a reload with an interceptor present. A regression exercises forward fire, turning with the pilot, and taking damage. Use `node --test tests/sphere-city-escort.test.mjs` and inspect `dist/review/sphere-city-escort/`.
 
-The full frozen `856cb6b` suite passed all 1,440 tests. A full follow-up suite for frozen development commit `068ced8` is running with output at `/private/tmp/rook-validation-068ced8.log`. Check the final tally before reporting it. Later gameplay changes have targeted tests and native Chrome flights. Pages capture recovery is under verification on its own QA branch. Do not infer a public deployment from development commits.
+The full frozen `856cb6b` suite passed all 1,440 tests. The full follow-up suite for frozen development commit `068ced8` passed all 1,462 tests. Its output is at `/private/tmp/rook-validation-068ced8.log`. Later gameplay changes have targeted tests and native Chrome flights. Pages capture recovery is under verification on its own QA branch. Do not infer a public deployment from development commits.
 
 ## December 6 · review Senet’s side-on turn
 

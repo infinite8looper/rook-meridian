@@ -185,6 +185,7 @@ function innerOrders(s){
  return [r.bearing?'Fly to Ward’s coordinates.':'Listen to the flight over the receiving lock.',innerObjective(s)?.name||''];
 }
 function updateInnerSphere(s,dt){
+ if(s.phase==='portalFilm'){advanceSphereFilm(s,dt);return}
  const r=s.innerFlight;r.clock+=dt;
  if(!s.innerCheckpoint&&mode==='flight'){save();s.innerCheckpoint=JSON.parse(JSON.stringify(p));save()}
  const destroyed=innerSupplyLosses(s);
@@ -209,9 +210,7 @@ function updateInnerSphere(s,dt){
  if(s.phase==='start'&&r.heard.includes('innerFive'))expeditionPhase('feeds',true);
  if(mode==='flight')playFlightOrders(r,sphereTalk,innerSeconds);
  if(s.phase==='commit'&&r.heard.includes('innerSecond')){
-  r.entry=flight.pos.slice();r.entryYaw=flight.yaw;r.entryPitch=flight.pitch;
-  flight.auto=null;flight.cruise=false;flight.charge=0;flight.throttle=0;flight.vel=[0,0,0];
-  queueFlightOrders(r,'rise','hot','hold','committed');expeditionPhase('coupling');
+  beginSphereFilm(s);return;
  }
  if(s.phase==='coupling'){
   const t=smoothStep(clamp(s.age/27,0,1)),top=V.add(innerCoupling,[0,270,0]);
