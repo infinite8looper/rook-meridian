@@ -7,7 +7,7 @@
 // 5. Each row needs an original name, rumor and note. Gating, saves, salvage, bar leads and the notebook follow from the table.
 
 // Rift-5. The offset keeps Crimson Anchor on its existing berth.
-registerNativeWrecks('Omega-5',{offset:[7687,50,-9965],ports:[
+registerNativeWrecks('Omega-5',{offset:[7687,50,-9965],legacyPort:'Omega-5 I',fieldRevision:'rift5FieldSurvey',ports:[
  ['Cadiz Base',-7861,10585,0],['Ronneburg Base',11560,-4979,0],
  ['hole:Omega-3',-9094,-15706,-140],['hole:Cambridge',-15991,8815,-90],['hole:Omega-41',-1324,17110,45],
  ['hole:Omega-11',17622,-4038,90],['hole:Omega-7',-6082,-16123,140]
@@ -96,7 +96,7 @@ registerNativeWrecks('Omega-5',{offset:[7687,50,-9965],ports:[
 ]);
 
 // Rift-41. The offset keeps Cedar Gate on its existing berth.
-registerNativeWrecks('Omega-41',{offset:[-10913,50,-5422],legacyPort:'Omega-41 I',ports:[
+registerNativeWrecks('Omega-41',{offset:[-10913,50,-5422],legacyPort:'Omega-41 I',fieldRevision:'rift41FieldSurvey',ports:[
  ['Freeport 5',10739,6042,0],['Leon Base',-7599,14227,0],
  ['hole:Omicron Theta',17057,-4618,110],['hole:Omega-11',-3712,-16723,180],['hole:Omicron Gamma',10814,13879,70],['hole:Omega-5',-17089,1242,-90]
 ]},[

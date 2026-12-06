@@ -68,7 +68,7 @@ function bestSurveyedBid(good){
  let best=null;
  for(const name of p.visited){
   const system=systemByName(name);if(!system)continue;
-  const chart=nativeWreckCharts[name],retired=name==='Omega-41'?p.rift41FieldSurvey:p.outerWreckSurveys?.[name];
+  const chart=nativeWreckCharts[name],retired=chart?.fieldRevision?p[chart.fieldRevision]:p.outerWreckSurveys?.[name];
   for(const port of system.ports||[]){
    if(name===p.system&&port.name===p.port||retired&&port.name===chart?.legacyPort)continue;
    const price=quoteAt(good,system,port.name).sell;

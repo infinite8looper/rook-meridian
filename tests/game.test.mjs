@@ -12342,6 +12342,7 @@ test('the ten Rift-11 wrecks retain their own stores, empty hulls and the legacy
 // fields lists the hazard labels a retail fix lies in, and needs is the survey flag of the chart.
 const nativeWreckSpecs={
  'Omega-5':{offset:[7687,50,-9965],base:'Cadiz Base',
+  fields:Array.from({length:27},(_,i)=>[0,3,7,8,9,13,14,23].includes(i)?['Silent Front · minefield']:[]),
   ports:[['Cadiz Base',-7861,0,10585],['Ronneburg Base',11560,0,-4979],['hole:Omega-3',-9094,0,-15706],['hole:Cambridge',-15991,0,8815],
    ['hole:Omega-41',-1324,0,17110],['hole:Omega-11',17622,0,-4038],['hole:Omega-7',-6082,0,-16123]],
   wrecks:[[1335,0,-4994,0,0,0],[3959,0,564,0,0,0],[6605,0,1941,0,0,0],[7340,0,-924,0,0,0],[9565,0,3222,0,0,0],[7688,300,3298,70,0,0],

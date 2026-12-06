@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 6 · Silent Front ice and mines
+
+Rift-5’s two physical fields now fill the space around its 27 charted wrecks. Eight are in the minefield and 19 in the 6 km clearing. Normal WebGL and Canvas renders at Salt Rind showed the wreck among spikes and ice, with no console errors. The local chart draws the tilted field and its clearing. Run `node --test tests/rift5-fields.test.mjs tests/rift41-minefields.test.mjs` and the Rift-5/41 wreck cases in `tests/game.test.mjs`. The research table covers source dimensions, saves and the model-space mine trigger. Both new camera views are in `dist/review/rift5/`.
+
+The Rift-41 distant layer passed a separate browser review. The Rift-5 comparison exposed flat-shaded ice on the Canvas fallback. Recheck the fallback in the same camera pose after the shading change. Distant ice and both horizon bands are in progress. Chapter Ten’s Night Ferry handoff, 10,000-credit payment and carrier transfer now support both legacy and surveyed active pilots. The Pages release rehearsal passed 1,261 tests; its gallery check caught a delayed first bar voice, so publication still needs a fresh verified media run.
+
 ## December 6 · Hollis’s open heat and the Brass Spire settlement
 
 At Battleship Wager, free-flight pilots and returning campaign pilots can sign up at the concourse for a repeatable 20.53 km duel. There are 21 physical rings. The opening frame is also the finish. Chrome flew a 68.133 s lap with the ordinary virtual-stick inputs and cruise at the shipped 120 Hz physics step. A centre-line run lost to Hollis. The return to Dispatch awarded 4,200 credits once and recorded the best time. Save/reload preserved the rival's position and velocity. Independent flight checks put his finish at 73.480615 s across four frame rates. Run `node --test tests/hollis-open.test.mjs`. Human desktop and phone race-balance review remains open.
