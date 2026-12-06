@@ -79,16 +79,31 @@ function recoveryActors(st,s){
 }
 function rememberRecovery(){
  const m=p?.mission,s=m?.recovery;if(!s||m.system!==p.system)return;
- for(const e of world)if(e.recoveryRole&&!e.dead)s.ships[e.recoveryRole]=combatShipSnapshot(e);
+ for(const e of world){
+  if(e.dead)continue;
+  if(e.recoveryRole)s.ships[e.recoveryRole]=combatShipSnapshot(e);
+  if(e.recoveryCase===undefined)continue;
+  const slot=e.recoveryCase;
+  if(e.towedCase||e.tractor){
+   const record={pos:e.pos.slice(),towed:!!e.towedCase};
+   if(e.tractor&&!p.port&&!warp&&!transit)record.tractor={...e.tractor};
+   (s.looseCases??={})[slot]=record;
+  }else if(s.looseCases)delete s.looseCases[slot];
+ }
 }
-function recoveryCratePose(s,i){
- const a=i*Math.PI*2/s.units+.38,drift=14*(1-Math.exp(-s.age/14)),radius=12+drift*(7+i);
+function recoveryCratePose(s,i,age=s.age){
+ const a=i*Math.PI*2/s.units+.38,drift=14*(1-Math.exp(-age/14)),radius=12+drift*(7+i);
  return V.add(s.release,V.add(V.mul(s.axes[0],Math.cos(a)*radius),V.add(V.mul(s.axes[1],(i%2?1:-1)*radius*.38),V.mul(s.axes[2],Math.sin(a)*radius+10*drift))));
 }
 function spawnRecoveryCrates(st,s){
  const pods=[];
  for(let i=0;i<st.units;i++)if(!s.aboard.includes(i)){
   const e=add('salvage',recoveryItem(st)+' · seal '+(i+1),recoveryCratePose(s,i),{recoveryCase:i,criticalId:st.criticalId,variant:st.variant,r:5,scale:3,mission:true,health:s.condition[i],yaw:i+.07*s.age,pitch:.15*i,roll:.05*s.age});
+  const record=s.looseCases?.[i];
+  if(Array.isArray(record?.pos)&&record.pos.length===3&&record.pos.every(Number.isFinite)){
+   e.pos=record.pos.slice();e.towedCase=record.towed;
+   if(!p.port)restoreTractorPull(e,record.tractor);
+  }
   pods.push(e);
  }
  return pods;
@@ -150,7 +165,7 @@ function collectRecovery(e){
  const m=p.mission,s=m?.recovery,i=e.recoveryCase;
  if(!s||s.phase!=='pickup'||e.dead||s.aboard.includes(i))return;
  if(!step().criticalId&&load()>=holdSize()){notify('Cargo hold full · make room for one sealed case');return}
- observeContact(e,'Tractor recovery');s.aboard.push(i);tractorEffect(e);e.dead=true;sound('tractor');
+ observeContact(e,'Tractor recovery');s.aboard.push(i);if(s.looseCases)delete s.looseCases[i];e.dead=true;sound('tractor');
  if(flight.auto===e.id){flight.auto=null;flight.autoMode=null}
  if(s.aboard.length===s.units){
   for(const ship of world)if(ship.recoveryRole&&!ship.dead){ship.mission=false;ship.fleeing=true;delete ship.recoveryRole}
@@ -178,10 +193,15 @@ function updateRecovery(dt){
   const ships=recoveryActors(st,s);focusId=objectiveId=ships[0].id;recoveryCall('contact');save();return;
  }
  if(s.phase!=='pickup')return;
- s.age+=dt;
+ const previousAge=s.age;s.age+=dt;
  if(st.variant===1&&s.age>=180){failContract('The unrecovered graft cultures lost refrigeration.');return}
  for(const e of world)if(e.recoveryCase!==undefined&&!e.dead){
-  e.pos=recoveryCratePose(s,e.recoveryCase);e.yaw=e.recoveryCase+.07*s.age;e.roll=.05*s.age;
+  if(e.tractor?.haul==null){
+   const current=recoveryCratePose(s,e.recoveryCase);
+   // A released load keeps drifting from the place the tractor let go.
+   e.pos=e.towedCase?V.add(e.pos,V.sub(current,recoveryCratePose(s,e.recoveryCase,previousAge))):current;
+  }
+  e.yaw=e.recoveryCase+.07*s.age;e.roll=.05*s.age;
  }
 }
 function recoveryOrders(){

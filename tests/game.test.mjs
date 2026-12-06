@@ -8771,7 +8771,7 @@ function takeRecovery(run,variant){
  startMission('job',0,offer);finishApproach();
  const state=()=>p.mission?.recovery,actor=r=>world.find(e=>e.recoveryRole===r&&!e.dead),cases=()=>world.filter(e=>e.recoveryCase!==undefined&&!e.dead);
  const approach=()=>{flight.pos=V.add(obj().pos,[0,0,-300]);focusId=obj().id;scanTarget();flight.pos=V.add(obj().pos,[0,0,-1800]);updateRecovery(.1)};
- const pull=e=>{focusId=e.id;flight.pos=V.add(e.pos,[0,0,-42]);collect(true)};
+ const pull=e=>{focusId=e.id;flight.pos=V.add(e.pos,[0,0,-42]);collect(true);updateSalvageTractor(2)};
  const kill=e=>hurt(e,1e6,1e6,'laser');`);
 }
 test('freight recovery reads a specific wreck, identifies the carrier, and releases a sealed load on surrender',()=>{
@@ -8791,6 +8791,25 @@ test('freight recovery reads a specific wreck, identifies the carrier, and relea
  assert.ok(run("atFreightDesk()&&lastPortTab==='dispatch'&&state().heardReply&&radio.speaker==='Merrit Fenn'&&p.credits===credits"));
  run("doAction('recoveryhandoff:deliver');doAction('recoveryhandoff:deliver')");
  assert.ok(run('!p.mission&&recoveryLoad()===0&&load()===0&&p.credits===credits+offer.reward&&p.contracts===contracts+1'));
+});
+test('contract freight drifts during beam extension, restores an interrupted haul, and respects the last free cargo unit',()=>{
+ const run=game(true);
+ run(`const storage=new Map();localStorage.setItem=(k,v)=>storage.set(k,v);localStorage.getItem=k=>storage.get(k)??null;`);
+ takeRecovery(run,0);
+ run(`approach();kill(actor('escort'));kill(actor('carrier'));p.cargo.Water=holdSize()-1;
+ const sealed=i=>cases().find(e=>e.recoveryCase===i);const origin=sealed(0).pos.slice();
+ flight.pos=V.sub(origin,[0,0,1100]);focusId=sealed(0).id;collect(true);updateRecovery(.2);updateSalvageTractor(.2);
+ const extended=sealed(0).tractor.reach===400&&dist(origin,sealed(0).pos)>0&&!recoveryLoad();
+ save();startPilot('free');const restoredExtension=sealed(0).tractor.reach===400&&sealed(0).tractor.haul===null;
+ updateRecovery(.7);updateSalvageTractor(.7);const point=sealed(0).pos.slice(),time=sealed(0).tractor.haul;
+ save();startPilot('free');const resumed=dist(point,sealed(0).pos)<1e-8&&sealed(0).tractor.haul===time;
+ flight.pos=V.add(point,[0,0,-1700]);updateSalvageTractor(.01);updateRecovery(.01);
+ const interrupted=!sealed(0).tractor&&dist(point,sealed(0).pos)<1&&!recoveryLoad();
+ save();startPilot('free');const coasted=dist(point,sealed(0).pos)<1;
+ flight.pos=V.add(point,[0,0,-70]);collect();updateSalvageTractor(2);const left=cases().length;
+ save();startPilot('free');`);
+ assert.ok(run('extended&&restoredExtension&&time>0&&time<1&&resumed&&interrupted&&coasted'));
+ assert.ok(run('recoveryLoad()===1&&load()===holdSize()&&left===state().units-1&&cases().length===left'));
 });
 test('carrier destruction releases freight immediately while its surviving escort retains damage',()=>{
  const run=game();takeRecovery(run,2);

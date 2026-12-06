@@ -1,10 +1,16 @@
 # Rook Meridian handoff
 
+## December 6 · Texas survey and freight recovery
+
+On the development branch, Texas now has its charted primary, Houston, Abilene, Laredo and the red world. Chrome flights visited all five entries in both renderers, docked at Houston and flew the direct and optional Chapter Eleven routes. Run `node --test tests/texas-worlds.test.mjs tests/vigil-texas-lanes.test.mjs`. The chart and its caller first ship together in `34545a9`.
+
+Board freight recoveries now reel each individually sealed case into the ship. In both renderers, Shift+B started a pickup at 808 m. A save and reload restored the case at 439 m with the same 0.54 s of haul left. Only that seal entered the manifest. The test also snaps the beam, follows the loose case and fills the last ordinary cargo slot with two competing hauls. Check `tests/game.test.mjs` under “contract freight drifts” and `tests/salvage-tractor.test.mjs`. Review captures live under `dist/review/contract-freight/`. The courier loading tender and other mission-specific pods still need separate checks.
+
 ## December 6 · Azure Coast and Heartwater
 
 All four charted fighter wrecks have their separate recoverable guns, missing wings and local signal loss. Eight browser flights covered the four wrecks in WebGL and Canvas. The final scanner ranges at the wrecks were 1,572, 750, 1,250 and 500 m. Independent Chrome checks matched each wreck’s nose and canopy against its original rotation, fired on the hull, recovered a fitting, and reloaded the remaining salvage. Review captures are in `dist/review/coast-wrecks/`. The four preceding Greyhaven and Scholar’s Reach poses and images were also corrected. Saved pilots beside those earlier hulls retain their original pose until the next visit. [Survey, loadouts and orientation](RESEARCH.md#azure-coast-and-heartwater-wrecks)
 
-The Chapter Eleven wing can now fly all three optional Texas routes (`b728505`). Both Rift-5 bases have their full complement of four and nine station guns (`f43b2af`, dispatch ordering `fe16088`). For a fresh session, run `node --test tests/house-wrecks.test.mjs tests/native-render-resolution.test.mjs tests/rift5-station-guns.test.mjs tests/vigil-texas-lanes.test.mjs`. Check the live Pages workflow before publishing. The Texas star and moons, older wreck attitudes and remaining mission-specific tractor targets are open. Greyhaven is still the only cinematic awaiting visual approval.
+The Chapter Eleven wing can now fly all three optional Texas routes (`b728505`). Both Rift-5 bases have their full complement of four and nine station guns (`f43b2af`, dispatch ordering `fe16088`). For a fresh session, run `node --test tests/house-wrecks.test.mjs tests/native-render-resolution.test.mjs tests/rift5-station-guns.test.mjs tests/vigil-texas-lanes.test.mjs`. Check the live Pages workflow before publishing. See the newer entries above for the Texas chart and mission-specific tractor targets. Greyhaven is still the only cinematic awaiting visual approval.
 
 ## December 6 · Wreck tractor recovery
 

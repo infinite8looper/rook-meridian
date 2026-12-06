@@ -30,11 +30,12 @@ function tractorOrigin(pos=flight.pos){
  return mountToWorld(socket.surface,pos,flight.direction,pilotHullScale);
 }
 function wreckSalvage(e){return e?.kind==='salvage'&&Number.isInteger(e.burialSlot)}
-function tractorSalvage(e){return ordinarySalvage(e)||wreckSalvage(e)}
+function tractorSalvage(e){return ordinarySalvage(e)||wreckSalvage(e)||Number.isInteger(e?.recoveryCase)}
 function inTractorRange(e){
  return tractorSalvage(e)?dist(tractorOrigin(),e.pos)<=tractorReach:dist(flight.pos,e.pos)<=fieldRange(e);
 }
 function tractorRoom(e){
+ if(e.recoveryCase!==undefined)return p.mission?.recovery?.phase==='pickup'&&(!!e.criticalId||load()<holdSize());
  if(wreckSalvage(e)){
   if(e.lotKind==='freight')return load()<holdSize();
   if(['mines','warheads','rounds'].includes(e.lotKind)){
@@ -48,6 +49,7 @@ function tractorRoom(e){
  return U.goods.some(g=>g.name===e.good)&&load()<holdSize();
 }
 function takeLooseSalvage(e){
+ if(e.recoveryCase!==undefined)return collectRecovery(e);
  if(wreckSalvage(e))return collectDawnStore(e);
  if(e.repairSupply)return recoverRepairSupply(e,false);
  if(Number.isInteger(e.equipmentIndex))return recoverEquipment(e,false);
@@ -77,6 +79,7 @@ function updateSalvageTractor(dt){
   // Spending remaining frame time here makes arrival independent of frame rate.
   const step=Math.min(time,pull.haul);
   if(step>0&&wreckSalvage(e))e.reeledFromWreck=true;
+  if(step>0&&e.recoveryCase!==undefined)e.towedCase=true;
   e.pos=V.mix(e.pos,origin,step/pull.haul);pull.haul-=step;
   if(pull.haul>1e-9)continue;
   e.pos=origin.slice();targets.delete(e);delete e.tractor;
@@ -87,7 +90,7 @@ function drawSalvageTractor(r){
  const targets=flight.tractorTargets;if(!targets?.size)return;
  const origin=tractorOrigin();
  for(const e of targets){
-  const pull=e.tractor;if(!pull||e.dead)continue;
+  const pull=e.tractor;if(!pull||e.dead||!world.includes(e))continue;
   const distance=dist(origin,e.pos);if(!distance){r.glow(origin,tractorColor,2);continue}
   const tip=pull.haul===null?V.mix(origin,e.pos,Math.min(1,pull.reach/distance)):e.pos;
   if(dist(tip,origin)<.05)continue;
@@ -157,9 +160,11 @@ function restoreLooseSalvage(restore,arrival){
   e.pos=pos.slice();
   if(Number.isInteger(item.caseFinish))e.caseFinish=item.caseFinish&7;
   if(Number.isFinite(item.blastHitPoints))e.blastHitPoints=item.blastHitPoints;
-  if(tractor&&Number.isFinite(tractor.reach)&&tractor.reach>=0&&
-     (tractor.haul===null||tractor.haul>0&&tractor.haul<=1)){
-   e.tractor={reach:tractor.reach,haul:tractor.haul};(flight.tractorTargets??=new Set()).add(e);
-  }
+  restoreTractorPull(e,tractor);
  }
+}
+function restoreTractorPull(e,tractor){
+ if(!tractor||!Number.isFinite(tractor.reach)||tractor.reach<0||
+    !(tractor.haul===null||Number.isFinite(tractor.haul)&&tractor.haul>0&&tractor.haul<=1))return;
+ e.tractor={reach:tractor.reach,haul:tractor.haul};(flight.tractorTargets??=new Set()).add(e);
 }
