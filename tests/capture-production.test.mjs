@@ -1,0 +1,52 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {game} from '../scripts/game-vm.mjs';
+import {scenes} from '../scripts/previews/scenes.mjs';
+import {CaptureCommandTimeout,captureStill} from '../scripts/previews/browser-retry.mjs';
+
+test('the Lantern stills advance the press and desk controls before drawing their settled view',async()=>{
+ const source=readFileSync(new URL('../scripts/previews/setup.js',import.meta.url),'utf8');
+ for(const [name,controls,ticks] of [['lantern-press-gauge',['next','inspect','stroke'],24],['lantern-traffic-desk',['next','desk'],20]]){
+  const run=game();
+  run(source);
+  run(`
+   Art.images.clear();loadFlightArt=()=>{};document.fonts={ready:Promise.resolve()};document.getAnimations=()=>[];
+   Image.prototype.decode=async()=>{};setTimeout=callback=>callback();
+   const clicks=[],steps=[],draws=[],advance=advanceLanternPress,render=renderLanternWorkshop,lookup=ui.querySelector.bind(ui);
+   advanceLanternPress=dt=>{if(dt)steps.push(dt);return advance(dt)};
+   renderLanternWorkshop=dt=>{draws.push(dt);return render(dt)};
+   ui.querySelector=selector=>{
+    const button=lookup(selector),match=selector.match(/data-action="refuge:([^"]+)"/);
+    if(match)button.click=()=>{clicks.push(match[1]);outlawRoomAction(match[1])};
+    return button;
+   };
+  `);
+  await run('preparePreview('+JSON.stringify(scenes[name])+')');
+  assert.deepEqual(Array.from(run('clicks')),controls);
+  assert.deepEqual(Array.from(run('steps')),Array(ticks).fill(.1));
+  assert.ok(run('draws.length>=2&&draws.every(dt=>dt===0)'));
+  if(name==='lantern-press-gauge')assert.ok(run('p.mission.seatPress.travel>.63&&p.mission.seatPress.inside'));
+  else assert.equal(run('p.mission.seatPress.deskApproach'),1);
+ }
+});
+
+test('a stalled still gets one new browser while failed content checks and external browsers keep their error',async()=>{
+ const timeout=new CaptureCommandTimeout('example','Runtime.evaluate');
+ const calls=[];
+ const result=await captureStill(()=>{
+  calls.push('take');
+  if(calls.length===1)throw timeout;
+  return 'capture';
+ },()=>calls.push('restart'));
+ assert.equal(result,'capture');
+ assert.deepEqual(calls,['take','restart','take']);
+ let restarts=0;
+ const restart=()=>{restarts++};
+ const rejected=new Error('Missing recorded phrase');
+ await assert.rejects(captureStill(()=>{throw rejected},restart),error=>error===rejected);
+ await assert.rejects(captureStill(()=>{throw timeout}),error=>error===timeout);
+ assert.equal(restarts,0);
+ await assert.rejects(captureStill(()=>{throw timeout},restart),error=>error===timeout);
+ assert.equal(restarts,1);
+});

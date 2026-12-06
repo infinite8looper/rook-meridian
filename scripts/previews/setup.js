@@ -129,11 +129,11 @@ async function preparePreview(scene){
   const click=key=>ui.querySelector('[data-action="refuge:'+key+'"]').click();
   click('next');if(outlawRoom()!=='lantern'||p.mission.refugeLine!==1)throw Error('Mair has not received the seat');
   if(scene.desk){
-    click('desk');for(let i=0;i<20;i++)renderLanternWorkshop(.1);
+    click('desk');for(let i=0;i<20;i++)advanceLanternPress(.1);
     if(!p.mission.seatPress.atDesk||p.mission.seatPress.deskApproach<1)throw Error('Did not reach the traffic desk');
   }
   if(scene.gauge){
-    click('inspect');click('stroke');for(let i=0;i<24;i++)renderLanternWorkshop(.1);
+    click('inspect');click('stroke');for(let i=0;i<24;i++)advanceLanternPress(.1);
     if(!p.mission.seatPress.inside||p.mission.seatPress.travel<.6)throw Error('Repair press did not move');
   }
   paint=()=>renderLanternWorkshop(0);
@@ -466,11 +466,11 @@ async function preparePreview(scene){
   if(!collarCameraActive()||!p.digRingLost||expeditionHostiles().length!==8)throw Error('Missing collar evacuation');
   paint=()=>{renderWorld(flightCamera(1/30),true);resizeOverlay();updateHUD()};
  }else if(scene.kind==='tobinHome'){
-  // The signature still plays twelve dialogue advances before the receipt.
-  // Keep actor and cart updates running without queueing the unseen meshes.
+  // Keep the actors, camera and dialogue moving while staging the signature
+  // and portrait stills. Submit the actual room when the final pose is ready.
   const submit=renderer.mesh;
   try{
-   if(scene.cue==='notes')renderer.mesh=()=>{};
+   if(scene.cue==='notes'||(scene.viewport?.mobile&&!scene.motion))renderer.mesh=()=>{};
    mission(4,'quillRoom','shop');p.senetPanels='aboard';p.mission.wickPassage=true;spawnLocal();showExpeditionRoom();
    const wanted=tobinHomeLines.indexOf(scene.cue);
    if(wanted<0)throw Error('Unknown workshop cue '+scene.cue);

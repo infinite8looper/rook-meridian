@@ -46,3 +46,13 @@ test('the doorway study continues to draw its lead-in cues',async()=>{
  await run('preparePreview('+JSON.stringify(scenes['tobin-back-door'])+')');
  assert.equal(run("submitted.has('shopWait')&&submitted.has('shopClear')"),true);
 });
+
+test('the portrait doorway still reaches the same camera and submits the visible pose',async()=>{
+ const run=workshopPreview();
+ await run('preparePreview('+JSON.stringify(scenes['tobin-back-door-phone'])+')');
+ assert.deepEqual(Array.from(run('clicked')),Array(5).fill('next'));
+ assert.deepEqual(Array.from(run('submitted')),['shopClear']);
+ assert.equal(run('p.mission.shopVisit.doorCamera'),1);
+ assert.equal(run('p.mission.shopVisit.age'),2.4);
+ assert.equal(run('renderer.mesh===draw'),true);
+});
