@@ -39,11 +39,11 @@ const rift5Fields=[
   driftSpeed:.2,driftSpin:.3}
 ];
 
-function drawRift5Chart(g,coord,w,h,zoom,zone){
- const sx=(w-52)*zoom/7400,sy=(h-78)*zoom/7400,mines=zone.kind==='minefield';
+function drawRift5Chart(g,coord,scale,zone){
+ const mines=zone.kind==='minefield';
  const outline=(at,rx,rz,angle=0)=>{
   const [x,y]=coord({pos:rift5Point(at)});
-  g.save();g.translate(x,y);g.scale(sx,sy);g.rotate(angle);
+  g.save();g.translate(x,y);g.scale(scale,scale);g.rotate(angle);
   g.moveTo(rx,0);g.ellipse(0,0,rx,rz,0,0,2*Math.PI);g.restore();
  };
  const mineEdge=()=>outline(rift5MineCenter,16000,9000,-50*Math.PI/180);

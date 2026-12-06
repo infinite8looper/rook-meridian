@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 6 · Greyhaven native review and Silent Front chart
+
+For Jeremy’s scene review open `dist/review/senet-door/index.html`. The six-image-and-film packet from browser build `7ca17a4698d99045` includes matching 3344 × 1882 lossless WebGL and Canvas captures. The software room now uses a full-size depth buffer in Native mode. Both films passed checks across all 156 frames. The notes in `docs/SENET-DOOR-STUDY.md` explain how to reproduce the camera, inspect the wardrobe and neck turn, and compare face, cloth and paving against the painting. This is the sole cinematic awaiting Jeremy’s visual sign-off. Continue gameplay work through compaction.
+
+The Rift-5 exterior and inner ice belts, two 600-fragment distant fields and physical ice cubes passed WebGL and Canvas flight checks. Both generated texture atlases reproduce byte for byte. The system chart now uses one metres-per-pixel scale in both axes and includes the pilot’s distant position, known jump holes, wrecks and waypoints in its overview. Chrome navigator checks at 1280 × 800 and 430 × 800 framed the outer passage and measured identical east and north distances for a 35-pixel step. Screenshots are in `dist/review/rift5/chart-1280.png` and `chart-430.png`. For tests run `node --test tests/chart-extent.test.mjs tests/rift5-debris.test.mjs`.
+
 ## December 6 · Canvas ice detail
 
 Rift-5’s software fallback previously painted the nearest ice slabs one flat colour per triangle. It now interpolates their vertex lighting, projects the live orbital-ice material onto the physical mesh and caches shaded views at up to 512 pixels for nearby rocks. The same shader serves other physical ice cards. Compare `dist/review/rift5/canvas-wreck.png` with `webgl-wreck.png`. The development camera benchmark at 1440 × 900 measured median 7.7 ms and 95th percentile 16.7 ms over 89 warm draws; two submission stalls were inside the Canvas finish path. This timing loop submits those draws without waiting for a browser animation frame. Run `node --test tests/ice-card-material.test.mjs` and the existing ice regressions.

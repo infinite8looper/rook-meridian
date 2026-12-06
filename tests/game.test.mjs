@@ -1938,7 +1938,7 @@ test('player waypoints persist per system and restore with stable coordinates',(
  run(`p.system='Colorado';spawnLocal()`);assert.equal(run(`world.some(e=>e.kind==='waypoint')`),false);run(`p.system='New York';spawnLocal()`);assert.equal(run(`world.filter(e=>e.kind==='waypoint').length`),1);
 });
 test('map waypoint coordinates invert pan and zoom and preserve flight altitude',()=>{
- const run=game();run(`chart.zoom=2;chart.offset=[80,-30];flight.pos[1]=77;let point=chartWaypointPosition(580,270,1000,600)`);assert.equal(run('point.join()'),'0,77,0');run('point=chartWaypointPosition(580+948,270-522,1000,600)');assert.equal(run('point.join()'),'3700,77,3700');
+ const run=game();run(`chart.zoom=2;chart.offset=[80,-30];flight.pos[1]=77;let point=chartWaypointPosition(580,270,1000,600)`);assert.equal(run('point.join()'),'0,77,0');run('point=chartWaypointPosition(580+522,270-522,1000,600)');assert.equal(run('point.join()'),'3700,77,3700');
 });
 test('waypoint limits and invalid save records cannot create nonfinite contacts',()=>{
  const run=game();assert.equal(run('createWaypoint([NaN,0,0])'),null);assert.equal(run('createWaypoint([1e100,0,0])'),null);run('for(let i=0;i<8;i++)createWaypoint([i*100,0,0])');assert.equal(run('createWaypoint([900,0,0])'),null);assert.equal(run(`world.filter(e=>e.kind==='waypoint').length`),8);
