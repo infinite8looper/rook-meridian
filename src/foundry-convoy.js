@@ -88,6 +88,7 @@ function foundryState(stage,first,relay,escapeRing){
     if(stage.kind==='escape'&&m.foundryRevision>=6&&first.gridRings){
       state.pittsburghArrival={};
       m.pittsburghCargo={ships:[]};
+      if(m.foundryBounty!=='paid')delete m.foundryBounty;
     }
     if(!state.pos&&stage.kind==='escort'&&m.foundryRevision>=4){
       const approach=V.unit(V.sub(relay.pos,first.pos));
@@ -464,6 +465,8 @@ function beginFoundryRide(leader,state,entry){
   }
   state.ride=leader.npcLane=ride;state.phase='ride';
   coupleFreighter(leader,entry);
+  if(state.pittsburghArrival&&state.leg===1)
+    p.mission.foundryBounty??=transit?.formation===leader.id?'closed':'watch';
   if(entry.gridRings&&state.leg===0&&transit?.formation===leader.id)state.jamDelay??=1;
   if(state.leg===0){
     if(state.hulls.every(h=>h>0))foundryRadio('roll');
@@ -726,4 +729,18 @@ function finishPittsburghCargo(){
   if(!p.mission?.pittsburghCargo)return;
   for(const e of world)if(e.pittsburghSlot!=null)delete e.pittsburghSlot;
   delete p.mission.pittsburghCargo;
+}
+
+function updateFoundryBounty(landed=false){
+  const m=p.mission;
+  if(!m||!['watch','earned'].includes(m.foundryBounty)||m.system!==p.system)return;
+  const ring=laneRoutePort('Pittsburgh')?.landingRing;if(!ring)return;
+  const range=landed?0:dist(flight.pos,ring);
+  if(m.foundryBounty==='watch'){
+    if(m.convoy?.down.length>=3)m.foundryBounty='earned';
+    else if(range<=3800)m.foundryBounty='closed';
+  }
+  if(m.foundryBounty!=='earned'||range>500)return;
+  m.foundryBounty='paid';p.credits+=750;
+  log('Pittsburgh convoy pursuit bounty · 750 cr');notify('Convoy pursuit bounty · 750 credits');sound('reward');save();
 }

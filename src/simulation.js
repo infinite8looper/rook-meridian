@@ -532,6 +532,7 @@ function progressStage(){const m=p.mission,st=step(),d=currentDef();if(!m||!st||
  }else buildStage(false);
  save();return}
  if(st.kind==='escape'){
+  updateFoundryBounty();
   for(const e of world){
    if((e.freightSlot!==undefined||e.foundryWard)&&!e.dead){delete e.foundryWard;releasePatrolShip(e,st);}
    if(e.pursuer!==undefined){e.mission=false;e.fleeing=true;delete e.pursuer}
@@ -547,7 +548,7 @@ function progressStage(){const m=p.mission,st=step(),d=currentDef();if(!m||!st||
  }
  if(st.convoyStop&&m.passage){delete m.passage.landingRadio;delete m.passage.berthShips;delete m.passage.resumeDock}
  if(st.landingBrief){
-  if(st.landingBrief==='alder')finishPittsburghCargo();
+  if(st.landingBrief==='alder'){updateFoundryBounty(true);finishPittsburghCargo()}
   m.landingBrief=st.landingBrief;
   m.advancePaid=st.installment;
   p.credits+=st.installment;
@@ -1128,7 +1129,7 @@ function updateFlight(dt){
 
 // Shared simulation for normal flight and transit; coupling changes player motion, not world time.
 function updateLocalWorld(dt,playerFrom){
- const f=flight,scene=world,traffic=[];advancePittsburghCargo(dt);updateMineWatch(dt);updateLanternClearance(dt);updateGreyhavenArrival();
+ const f=flight,scene=world,traffic=[];updateFoundryBounty();advancePittsburghCargo(dt);updateMineWatch(dt);updateLanternClearance(dt);updateGreyhavenArrival();
  if(p.system==='Omega-3'&&p.digFractureAge<16){
   p.digFractureAge=Math.min(16,p.digFractureAge+dt);
   for(const e of world)if(e.digQuarter!==undefined)positionDigCollar(e);
