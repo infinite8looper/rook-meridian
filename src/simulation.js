@@ -1184,7 +1184,7 @@ function updateFlight(dt){
  }
  if(auto){const stationary=f.autoMode==='goto',dock=f.autoMode==='dock',port=guildMoor(auto)||auto.kind==='station'||auto.kind==='planet';
  const builtDock=(dock||f.autoMode==='use')&&surveyedBuiltGate(auto);
- let intended=builtDock?builtGateApproachPoint(auto):f.autoMode==='trail'?borderTrailPoint(auto):navigationPoint(auto);
+ let intended=builtDock?builtGateApproachPoint(auto,dt):f.autoMode==='trail'?borderTrailPoint(auto):navigationPoint(auto);
  const originalGoal=intended,flagshipSlot=f.autoMode==='formation'&&auto.returnCruiser===1&&p.mission?.sunwardFlight?.squadron;
  const heronSlot=f.autoMode==='formation'&&auto.expeditionRole==='heron'&&(p.mission?.expeditionState?.heronEscort||p.mission?.expeditionState?.spireArrival);
  const patrolSlot=f.autoMode==='formation'&&(auto.asterTrade?asterPlayerSeat(auto):auto.saffronPatrol&&currentPatrolRoute(auto.saffronPatrol)?.playerSlot);

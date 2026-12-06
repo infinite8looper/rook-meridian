@@ -477,7 +477,8 @@ function exposeWindshield(w,h,frame,progress){
 // Shared by the animation loop and footage capture. A remote camera has its
 // own caption and cuts away from the seat, instruments and projected contacts.
 function renderFlightFrame(dt){
- const exteriorPassage=!!transit?.passagePhase&&flight.view!=='cockpit';
+ const gateLead=drawBuiltGateCinema();
+ const exteriorPassage=gateLead||!!transit?.passagePhase&&flight.view!=='cockpit';
  if(exteriorPassage){if(!ui.dataset.holeExterior)ui.dataset.holeExterior='true'}
  else if(ui.dataset.holeExterior)delete ui.dataset.holeExterior;
  const white=solarSwitchWhite(transit);

@@ -34,7 +34,7 @@ function newBuiltGateApproach(gate){
  path.push(builtGateDockMount);
  return {gate:gate.builtGate.id,points:path,at:0};
 }
-function builtGateApproachPoint(gate){
+function builtGateApproachPoint(gate,dt=0){
  let route=flight.builtApproach;
  if(route?.gate!==gate.builtGate.id)route=flight.builtApproach=newBuiltGateApproach(gate);
  let point=builtGatePoint(gate,route.points[route.at]);
@@ -44,5 +44,6 @@ function builtGateApproachPoint(gate){
    route.at++;point=builtGatePoint(gate,route.points[route.at]);
   }
  }
+ advanceGateLocation(gate,route,dt);
  return point;
 }

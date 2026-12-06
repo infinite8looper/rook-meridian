@@ -66,6 +66,7 @@ function transitStart(e){if(transit||warp)return;const restriction=concordGateRe
  if(surveyedHolePassage(e)||surveyedBuiltGate(e)){
   Art.cache('art/transit-filaments.webp');
   transit=solarPassage(e,hole?'out':'launch');
+  if(!hole&&flight.builtApproach?.gate===e.builtGate.id)transit.captionLead=flight.builtApproach.captionAge||0;
   flight.speed=0;flight.vel=[0,0,0];flight.throttle=0;flight.boost=false;delete flight.holeArrivalRest;
  }else if(!lane){
   Art.cache('art/transit-filaments.webp');
@@ -226,6 +227,7 @@ function updateSolarPassage(t,dt){
   placeGateLaunchPilot(t);
   if(t.age>=gateJumpLaunch-1e-10){
    transit=solarPassage(t.e,'out',null,t.tunnelSeed);
+   transit.captionLead=t.captionLead;
    flight.speed=flight.throttle=0;flight.vel=[0,0,0];
    const extra=Math.max(0,t.age-gateJumpLaunch);
    if(extra>0)updateSolarPassage(transit,extra);
@@ -250,7 +252,7 @@ function savedSolarPassage(){
  const record={slot:p.slot,system:p.system,phase:t.passagePhase,age:t.age,end:t.end,tunnelSeed:t.tunnelSeed};
  if(t.hole)return {holePassage:{...record,source:t.e.holeChart.nickname}};
  if(t.passagePhase==='launch'){record.from=t.from;record.orientation=t.orientation}
- return {gatePassage:{...record,source:t.e.builtGate.id}};
+ return {gatePassage:{...record,source:t.e.builtGate.id,captionLead:t.captionLead}};
 }
 function restoreSolarPassage(){
  const built=p.loc?.gatePassage,s=built||p.loc?.holePassage;
@@ -264,6 +266,7 @@ function restoreSolarPassage(){
  flight.direction=V.basis(flight.yaw,flight.pitch,flight.roll);
  const t=solarPassage(e,s.phase,s.end,s.tunnelSeed);
  if(s.age>=t.duration)return;
+ if(built&&Number.isFinite(s.captionLead))t.captionLead=clamp(s.captionLead,0,8);
  t.age=s.age;transit=t;flight.speed=flight.throttle=0;flight.vel=[0,0,0];
  if(t.passagePhase==='in')placeReceivingPilot(t);
  if(t.passagePhase==='launch'){t.from=s.from;t.orientation=s.orientation;placeGateLaunchPilot(t)}

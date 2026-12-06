@@ -1,0 +1,6 @@
+#gate-cinema{display:none;position:absolute;inset:0;z-index:92;pointer-events:none}
+#game:has(> #ui.flight[data-gate-cinema]) > #gate-cinema{display:block}
+#gate-cinema::before,#gate-cinema::after{content:"";position:absolute;left:0;right:0;height:var(--gate-bar,0px);background:#000}
+#gate-cinema::before{top:0}
+#gate-cinema::after{bottom:0}
+#gate-location{position:absolute;top:var(--gate-caption-top,7%);left:6.2%;right:5%;font:500 clamp(11px,2.6vh,26px)/1.1 "Arial Narrow",Arial,sans-serif;color:#b3dcb3;text-shadow:0 1px 2px #09180a;letter-spacing:.015em}
