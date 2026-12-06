@@ -85,6 +85,11 @@ function observeContact(e,source,system=p.system){
   return recordObservation('consignment',[shape,name],name,source,{shape,variant:e.variant??0,...(e.criticalId?{criticalId:e.criticalId}:{})},system);
  }
  if(e.capital||e.gunboat||e.krellFlag||e.evacHeavy||e.prisonTransport){
+  if(isCedarDestroyer(e)){
+   const legacy=p.notebook?.[JSON.stringify(['capital',['hull',e.model,'']])];
+   if(legacy?.name===e.name){legacy.design='cedarDestroyer';return false}
+   return recordObservation('capital',['cedarDestroyer',e.model],e.name,source,{design:'cedarDestroyer',model:e.model},system);
+  }
   const design=e.veilFlagship?'division':e.krellFlag?'sundial':e.evacHeavy?(e.gunboat?'choirGunboat':'choir'):e.prisonTransport?'prison':e.expeditionRole==='flag'?'flag':e.gunboat?'gunboat':'hull';
   return recordObservation('capital',[design,e.model??0,e.veilFlagship?e.name:e.vesselClass||''],e.veilFlagship?e.name:e.vesselClass||e.name,source,{design,model:e.model??0},system);
  }
@@ -261,6 +266,11 @@ function isLanternNotebookEntry(e){
  return e.type==='station'&&e.system==='Magellan'&&e.name==='Mactan Base'&&p.wayfarerSurvey;
 }
 function notebookModel(e,r){
+ if(e.type==='capital'&&(e.design==='cedarDestroyer'||e.name==='JFS Crown Finch'&&e.model===37)){
+  const hull=Landmarks.cedarDestroyer(),bounds=contactTree(hull),size=1.04,position=V.mul(V.mix(bounds.lo,bounds.hi,.5),-size);
+  const actor={cedarDefense:true,expeditionRole:'escortCruiser',pos:position,scale:size,yaw:0,pitch:0,roll:0};
+  return {mesh:hull,key:'crown-finch',size,position,texture:'art/material-hull.webp',extra:()=>visitCedarGunTurrets(actor,r)};
+ }
  if(e.alborada)return {mesh:Landmarks.alborada(),key:'notebook-alborada',mode:21,size:.0044};
  if(e.foundryBattery){
   const size=1.35,hull=Landmarks.foundryBattery(),actor={...e,pos:[0,0,0],scale:size,yaw:0,pitch:0,roll:0,

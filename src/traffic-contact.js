@@ -16,6 +16,7 @@ function vesselHullMesh(e){
  if(e.veilFlagship)return Landmarks.veilFlagship(e.name);
  if(e.krellFlag)return Landmarks.sundial();
  if(e.expeditionRole==='flag')return Landmarks.margravine();
+ if(isCedarDestroyer(e))return Landmarks.cedarDestroyer();
  if(e.gunboat)return Landmarks.directorateGunboat(e.name);
  return shipMesh(e.kesselHull||e.capital&&/nomad/i.test(e.name)?39:e.model);
 }

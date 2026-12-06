@@ -211,6 +211,7 @@ function drawContact(e,r,camera,t){
   for(const z of [-1.2,-.6,0,.6,1.2])r.glow(mountToWorld([.13,.24,z],e.pos,rot,e.scale),'#a7a1fd',e.scale*(.08+.024*Math.sin(t*2+z)));
   break;
  }
+ if(isCedarDestroyer(e)){r.mesh('crown-finch',Landmarks.cedarDestroyer,e.pos,e.scale,rot,0,'#ffffff','art/material-hull.webp');drawDefenseBattery(e,r,t);break}
  if(e.veilFlagship){r.mesh('veil-flagship-'+e.name,()=>Landmarks.veilFlagship(e.name),e.pos,e.scale,rot,18);drawDefenseBattery(e,r,t);break}
  if(e.cellGunboat||e.rescueCapital||e.kesselCapital||e.collarCruiser||e.archCruiser){if(e.expeditionRole==='strider'&&(chartedFrostline()||chartedPrison()))drawFrostlineRangeLights(e,r,t);drawShip(e.model,e.pos,e.scale,rot,'#8e715d',.25,r);drawDefenseBattery(e,r,t);if(e.rescueCapital)drawPrisonHullFires(e,r,rot,t);break}
  if(isWalkerRig(e)){visitWalkerRig(e,r,rot);break}

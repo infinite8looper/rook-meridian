@@ -40,7 +40,7 @@ function cedarBatteryMounts(e,all=false){
 const cedarBarrelShapes=new WeakMap();
 function cedarBarrelShape(spec){
  if(cedarBarrelShapes.has(spec))return cedarBarrelShapes.get(spec);
- const body=Items.mountedWeapon({...spec,kind:spec.blast?'plasma':'laser',splitBeam:spec===cedarDefenseGun,turret:true});
+ const body=Items.mountedWeapon({...spec,kind:spec.meshKind||(spec.blast?'plasma':'laser'),splitBeam:spec===cedarDefenseGun,turret:true});
  const tip=contactTree(body).hi[2],vertices=body.p,groups=spec===cedarDefenseGun?[[],[]]:[[]];
  for(let i=0;i<vertices.length;i+=3){
   if(vertices[i+2]<tip-.0001)continue;
@@ -132,6 +132,9 @@ function updateCedarGunBattery(e,engaged,dt){
   const lead=cedarGunLead(e,mount,pose,victim),want=lead&&cedarGunBearing(mount,pose,lead);
   if(!want)continue;
   const step=spec.turnRate*dt;
+  // With unrestricted traverse the closest bearing may cross the -π/+π seam.
+  if(mount.yaw[0]<=-180&&mount.yaw[1]>=180)
+   want.yaw=state.yaw+Math.atan2(Math.sin(want.yaw-state.yaw),Math.cos(want.yaw-state.yaw));
   state.yaw+=clamp(want.yaw-state.yaw,-step,step);state.pitch+=clamp(want.pitch-state.pitch,-step,step);
   if(state.reload>1e-9||Math.abs(want.yaw-state.yaw)>.015||Math.abs(want.pitch-state.pitch)>.015)continue;
   const aim=cedarGunPose(e,mount);if(!cedarGunClear(e,aim,lead))continue;
