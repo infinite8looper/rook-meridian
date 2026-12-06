@@ -53,12 +53,28 @@ function tickReturnFlight(dt){
   const s=p.mission.patrol;
   s.homeTime=(s.homeTime||0)+dt;
   wreckPatrolOrders(s);
+  const route=s.wardReturn;
+  if(route?.arriving&&!s.wardArrived){
+    const ward=patrolActor('ward');
+    if(ward?.npcPort?.phase==='docked'){
+      delete ward.patrolRole;ward.mission=false;s.wardArrived=true;
+      delete route.ride;delete route.berth;save();
+    }
+  }
   const i=s.homeHeard||0,call=homewardCalls[i];
-  if(!call||s.homeTime<call[0])return;
+  if(!call)return;
+  if(route&&route.debriefAt==null){
+    const port=laneRoutePort('Pittsburgh');
+    if(s.homeTime<3||!port||dist(flight.pos,port.pos)>24000)return;
+    route.debriefAt=Math.max(homewardCalls[0][0],s.homeTime);
+  }
+  const delay=route?route.debriefAt-homewardCalls[0][0]:0;
+  if(s.homeTime<call[0]+delay)return;
   s.homeHeard=i+1;
   say(call[2],call[1]);
   if(call[3]==='divert'){
     s.wardDiverted=true;
+    if(route)route.leg=foundryRings().filter(e=>e.laneForward).at(-1)?.laneLeg??-1;
     const ward=patrolActor('ward'),port=obj();
     if(ward&&port){
       if(flight.auto===ward.id&&flight.autoMode==='formation')maneuver('goto',port);
@@ -137,6 +153,10 @@ function savePatrol(){
     }
     if(!e.patrolRole)continue;
     state.ships[e.patrolRole]={pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,health:e.health,shield:e.shield};
+    if(e.patrolRole==='ward'&&state.wardReturn){
+      state.wardReturn.ride=e.npcLane?{...e.npcLane,entry:undefined,exit:undefined}:null;
+      state.wardReturn.berth=e.npcPort?{...e.npcPort,port:undefined}:null;
+    }
     if(e.wreckGuard!=null){
       state.ships[e.patrolRole]=combatShipSnapshot(e);
       if(e.depotTube)state.ships[e.patrolRole].torpedoStock=e.torpedoStock;
@@ -184,7 +204,17 @@ function buildPatrol(stage){
   for(const [i,[role,name,model]] of patrolFighters.entries()){
     if(role==='ward'&&state.wardArrived)continue;
     const pos=V.add(start,[i*52,12*i,-45*i]);
-    patrolShip(role,name,model,pos,{vesselClass:'Search patrol'});
+    const e=patrolShip(role,name,model,pos,{vesselClass:'Search patrol'});
+    const route=state.wardReturn;
+    if(role==='ward'&&e&&route?.ride&&!e.npcLane){
+      const exit=escortRing(['Fort Bush → Pittsburgh',route.leg,true]);
+      if(exit)e.npcLane={...route.ride,entry:exit.mate,exit:exit.id};
+    }
+    if(role==='ward'&&e&&route?.berth&&!e.npcPort){
+      const port=laneRoutePort(route.arriving?'Newark Station':'Fort Bush');
+      e.npcPort={...route.berth,port:port.id,ticket:++portQueueTicket};
+      e.docked=['docked','launchqueue'].includes(e.npcPort.phase);
+    }
   }
   if(state.transport){
     const spec=allStory()[0].steps.find(s=>s.prison);
@@ -220,6 +250,22 @@ function steerPatrol(e,point,speed,dt){
   return distance<=travel;
 }
 
+function flyWardReturnLane(e,route,dt){
+  if(!(route?.leg>=0))return false;
+  const exit=escortRing(['Fort Bush → Pittsburgh',route.leg,true]),entry=getE(exit?.mate);
+  if(!entry||!exit){route.leg=-1;return false}
+  if(route.coupled){
+    // A disabled relay ejects traffic short of its exit. Fly the remainder.
+    const end=V.add(exit.pos,V.mul(V.unit(V.sub(exit.pos,entry.pos)),70));
+    if(dist(e.pos,end)<=5||depotCourse(e,end,330,dt)){
+      route.leg--;delete route.coupled;
+    }
+  }else if(depotCourse(e,entry.pos,330,dt)){
+    route.coupled=startNpcLane(e,entry,exit);
+  }
+  return true;
+}
+
 function movePatrolActor(e,dt){
   const state=p.mission.patrol,st=step(),ward=patrolActor('ward'),craft=patrolActor('cinder');
   if(e.patrolRole==='cinder'||e.patrolRole==='kestrel')return;
@@ -230,13 +276,21 @@ function movePatrolActor(e,dt){
     return;
   }
   if(st.homeward&&e===ward){
-    const port=world.find(q=>q.name===(state.wardDiverted?'Newark Station':'Pittsburgh'));
+    if(state.wardDiverted&&flyWardReturnLane(e,state.wardReturn,dt))return;
+    const stopover=state.wardDiverted&&state.wardReturn&&!state.wardReturn.fortVisit;
+    const port=laneRoutePort(stopover?'Fort Bush':state.wardDiverted?'Newark Station':'Pittsburgh');
     const approach=V.add(port.pos,V.mul(V.unit(V.sub(e.pos,port.pos)),port.r+110));
     const arrived=state.wreckWatch?depotCourse(e,approach,330,dt):steerPatrol(e,approach,state.wardDiverted?150:45,dt);
-    if(arrived&&state.wardDiverted){
-      delete e.patrolRole;e.mission=false;
-      startNpcPortVisit(e,port);
-      state.wardArrived=true;save();
+    if(arrived&&state.wardDiverted&&state.wardReturn){
+      if(queueNpcBerth(e,port,true)){
+        if(stopover)state.wardReturn.fortVisit=true;
+        else state.wardReturn.arriving=true;
+      }
+    }else if(arrived&&state.wardDiverted){
+      e.mission=false;
+      if(startNpcPortVisit(e,port)){
+        delete e.patrolRole;state.wardArrived=true;save();
+      }else e.mission=true;
     }
     return;
   }
