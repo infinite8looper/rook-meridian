@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 5 · Aster weather and fleet release checks
+
+Fly into Denko, Matsuo or Kuryo from either shipping lane. Dark grey puffs drift past the ship, and cyan-white flashes pick out gas in different directions. Very near hulls retain their local colour. At the mining berth and the western jump hole the clouds clear over the last tenth of the shelter radius. Chrome rendered three phases in each cloud through WebGL and Canvas. The Aster chart tests exercise the optical depth, drift, independent fields, dust and shelters. Exterior silhouettes remain open. [Aster weather settings](RESEARCH.md#aster-dark-matter-clouds)
+
+The expansion branch includes the fleet guns at `26423a7` and the countermeasure changes at `64167e0`. Full tests at release candidate `15a49cb` passed 1,161 of 1,162 checks. Its single failure was the moving-wing test already corrected at `ad675b2`. The following release candidate `923275e` includes the corrected test and the fleet guns. Its full suite was started in the isolated release worktree, with output at `/private/tmp/rook-pages-fleet-26423a7.log`. Check the current Pages receipt separately before releasing.
+
 ## December 5 · Morning Bell at Cedar Spire and deployed mines
 
 The full gameplay suite at `87388bb` passed 1,140 of 1,141 tests. In the remaining case twelve bolts crossed a moving fighter wing. The test read the fighter’s position at the end of each frame, after the impact had already happened. Measuring both objects at the instant of contact puts all twelve hits on the leading edge. The corrected test and three neighboring collision tests pass. Include that assertion update in the next release candidate.

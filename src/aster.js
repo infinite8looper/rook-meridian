@@ -72,11 +72,11 @@ nativeWreckCharts.Kepler.rockFields={chart:chartedAster,fields:asterClouds.map(c
   cells:[400,1300,.3],rock:'ore',stencil:c.stencil,mobile:c.mobile,excluded:(pos,r)=>clear.some(g=>dist(g.pos,pos)<r+g.r)};
 })};
 function placeAsterClouds(){
- const haven={pos:asterPoint([-34552,0,19906]),r:1000},hole={pos:asterPoint([-33431,0,23553]),r:500};
+ const haven={pos:asterPoint([-34552,0,19906]),r:1000,edge:.1},hole={pos:asterPoint([-33431,0,23553]),r:500,edge:.1};
  for(const cloud of asterClouds){
   const angle=-cloud.yaw*Math.PI/180,bounds={name:cloud.name,pos:asterPoint(cloud.center),axes:cloud.axes,
    r:Math.max(...cloud.axes),cos:Math.cos(angle),sin:Math.sin(angle)},west=cloud.name==='Denko Cloud';
-  hazardZones.push({...bounds,kind:'nebula',color:'#1e1e1e',visibility:2000,cloudScatter:true,pockets:[],exclusions:west?[haven,hole]:[]},
+  hazardZones.push({...bounds,kind:'nebula',asterCloud:cloud.name,color:'#1e1e1e',visibility:2000,cloudScatter:true,pockets:[],exclusions:west?[haven,hole]:[]},
    {...bounds,kind:'radiation',dose:.6,exclusions:west?[haven]:[]},
    {...bounds,kind:'sensor interference',loss:.7,hiddenChart:true});
  }
