@@ -607,7 +607,7 @@ function documentationPreview(scene,pointShip){
   }
   if(scene.leg==='rescueEscape'){
    p.prisonSurvey=1;p.port='Prison Station Mitchell';p.iversAboard=true;
-   p.ship=U.ships.findIndex(hull=>hull.registry==='Anubis');p.hull=maxHull();p.shield=maxShield();p.bats=10;p.bots=10;
+   p.ship=U.ships.findIndex(hull=>hull.registry==='Anubis');p.shipyardFittings=true;p.hull=maxHull();p.shield=maxShield();p.bats=p.bots=ship().repairCapacity;
    p.mission.prisonWing=Object.fromEntries(['strider','tender','kade','ward','cruiserEscort0','cruiserEscort1','cruiserEscort2','selvedge0','selvedge1','selvedge2','selvedge3'].map(role=>[role,{}]));
    spawnLocal();stationPage('concourse');AudioDeck.setVoice(false);launch();finishApproach();
    const lead=expeditionShip('strider');maneuver('formation',lead);
@@ -616,8 +616,16 @@ function documentationPreview(scene,pointShip){
    if(scene.gateShot){
     const run=expeditionState().prisonEscape;
     for(let i=0;i<5300;i++){
-     if(run.ramAt==null&&(flight.autoMode!=='formation'||getE(flight.auto)!==lead))maneuver('formation',lead);
-     if(run.ramAt!=null&&getE(flight.auto)===lead){flight.auto=null;flight.throttle=0;flight.cruise=false}
+     if(run.blockedAt==null){
+      if(flight.autoMode!=='formation'||getE(flight.auto)!==lead)maneuver('formation',lead);
+     }else{
+      // Fly a holding pattern above the battle. The pursuit follows the player.
+      flight.auto=null;flight.autoMode=null;
+      if(!flight.cruise&&!flight.charge&&!(p.cruiseDisabled>0))toggleCruise();
+      const bearing=Math.atan2(flight.pos[2]-lead.pos[2],flight.pos[0]-lead.pos[0])+.32;
+      const next=V.add(lead.pos,[4200*Math.cos(bearing),2100,4200*Math.sin(bearing)]);
+      pointShip(V.unit(V.sub(next,flight.pos)));flight.throttle=1;
+     }
      updateFlight(.05);
      if(mode==='dead')throw Error('Camera ship lost at the Frostline blockade');
      if(p.shield<maxShield()*.5&&p.bats)useSupply('bat');
