@@ -125,7 +125,7 @@ function caseAfterImpact(remaining,damage,capacity){
  const after=remaining-damage;
  return Math.abs(after)<=capacity*1e-12?0:after;
 }
-function hitNpcFitting(e,mount,damage,point,playerCredit){
+function hitNpcFitting(e,mount,damage,point,playerCredit,attacker=playerCredit?'player':null){
  if(!mount||e.shield>0||damage<=0)return damage;
  const condition=e.fittingHealth??={};
  const capacity=npcFittingStrength(mount),scale=npcFittingConditionScale(mount);
@@ -133,6 +133,7 @@ function hitNpcFitting(e,mount,damage,point,playerCredit){
  if(before<=0)return damage;
  const after=caseAfterImpact(before,damage,capacity);
  condition[mount.key]=Math.max(0,after)/unit;
+ recordCombatDamage(e,attacker,before-Math.max(0,after));
  burst(point,'#ffb879',condition[mount.key]?4:12,19);
  if(!condition[mount.key]&&e.trackedGun===mount.key)delete e.trackedGun;
  if(!condition[mount.key]&&playerCredit)notify(e.name+' · '+mount.label+' destroyed');

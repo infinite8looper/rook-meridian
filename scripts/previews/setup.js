@@ -1,6 +1,7 @@
 // This file runs in the capture browser only.
 async function preparePreview(scene){
  p=newPilot('classic');
+ if(scene.nativePixels)prefs.quality='native';
  Object.assign(p,{rank:22,credits:83000,havenStone:{evidence:'ticket'},concordClearance:true});
  AudioDeck.setVoice(false);
  const wager='Battleship Wager';

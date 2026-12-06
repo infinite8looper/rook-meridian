@@ -57,22 +57,43 @@ function retryAshbyRecovery(){
   spawnLocal(true);enterFlight();resumeFieldFlight();save();
   notify('Flight recorder restored · intercept Ashby');
 }
+// M02 ejects one full-health escape_pod commodity. Guns use 0.15 game hull per retail point.
+const ashbyPodMaxHull=250*.15;
+function rescuePodBasis(e,time){
+  const s=e.rescuePod&&recoveringAshby()&&p.mission.hunt;
+  if(!s?.ejectAxes)return V.basis(time*.16,.35,.22);
+  const [yaw,pitch,roll]=s.ejectAxes;
+  return V.basis(yaw+s.recoveryTime*.05,pitch+s.recoveryTime*.023,roll);
+}
+function damageAshbyPod(e,damage,point){
+  const s=p.mission?.hunt;
+  if(e.dead||!s||s.phase!=='pod'||s.recoveryFailed||!(damage>0))return;
+  e.health=s.podHull=Math.max(0,e.health-damage);
+  if(e.health>0){burst(point,'#e0bc80',5,12);return}
+  effect3D('detonation',e.pos,16);soundAt('explosion',e.pos,{size:16});
+  failPodRecovery(e,'destroyed');
+}
+function failPodRecovery(pod,reason){
+  const s=p.mission.hunt;s.recoveryFailed=true;s.podLoss=reason;
+  if(pod)pod.dead=true;
+  say(ashbyPodRadio.lost[1],ashbyPodRadio.lost[0],2);podLossPage();save();
+}
 function podLossPage(){
   mode='menu';page='podLoss';flight.auto=null;releaseInputs();
-  shell('Mission failed','Recovery beacon lost','<article class="leftcard"><h2>Ashby’s reserve air ran out.</h2><p>The last flight recording begins at the interception. Resume it to bring him in alive.</p>'+button('Retry interception','retryashbypod','act primary')+'</article>');
+  const cause=p.mission.hunt.podLoss==='destroyed'?'Ashby’s escape pod was destroyed.':'Ashby’s reserve air ran out.';
+  shell('Mission failed','Recovery beacon lost','<article class="leftcard"><h2>'+cause+'</h2><p>The last flight recording begins at the interception. Resume it to bring him in alive.</p>'+button('Retry interception','retryashbypod','act primary')+'</article>');
 }
 function updatePodRecovery(dt){
   const s=p.mission.hunt;if(!s||s.recoveryFailed)return;
   playFieldChannel(s);s.recoveryTime+=dt;
   if(s.recoveryTime>=180){
-    s.recoveryTime=180;s.recoveryFailed=true;const pod=obj();if(pod)pod.dead=true;
-    say(ashbyPodRadio.lost[1],ashbyPodRadio.lost[0],2);podLossPage();save();return;
+    s.recoveryTime=180;failPodRecovery(obj(),'air');return;
   }
   if(s.recoveryTime>=60)fieldTransmission(s,'minute');
   if(s.recoveryTime>=120)fieldTransmission(s,'reserve');
 }
 function ashbyEjection(e){
-  const m=p.mission,s=m.hunt;s.phase='pod';s.recoveryTime=0;
+  const m=p.mission,s=m.hunt;s.phase='pod';s.recoveryTime=0;s.podHull=ashbyPodMaxHull;
   m.casePod=mountToWorld([50,0,0],e.pos,V.basis(e.yaw,e.pitch,e.roll),1);
   s.ejectAxes=[e.yaw,e.pitch,e.roll];s.channel=[];
   burst(m.casePod,'#e5d8bd',8,9);huntCall('ejected');progressStage();

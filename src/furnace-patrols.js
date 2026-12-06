@@ -29,7 +29,7 @@ const furnaceRoutes=[
   zones:[[-17572, -4282, -10, 22061], [-15801, 11575, 36, 12344]]},
  {key:'bw04/daumann3',name:'Long shift',fleet:'furnace',closed:true,order:[1, 2, 3, 4, 5, 6, 7, 8],
   zones:[[-15446, -11879, 7, 8633], [-17058, -1418, -19, 13056], [-17122, 8697, 28, 8887], [-15014, 15136, 1, 5000], [-17309, 13968, -147, 8711], [-21472, 1578, -168, 17818], [-21419, -11275, 156, 9065], [-17642, -15699, 99, 3863]]}
-].map(route=>chartPatrolRoute(route,furnacePoint));
+].map(route=>chartPatrolRoute({...route,leaderLevel:route.fleet==='furnace'?12:13},furnacePoint));
 
 // Packet legs run from the base to a fold. Hush freight lists the incoming direction first on the original chart.
 const furnacePackets=[

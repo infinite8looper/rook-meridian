@@ -681,7 +681,7 @@
     for(let j=0;j<=row%3;j++)box(m,[outer+side*.009,y,z+d*(.38+j*.07)],[.009,h*.24,.014],'white');
     box(m,[outer+side*.012,y+.026,z+d*.78],[.020,.019,.032],'amber',.62);
   }
-  function utilityTransport(bays,livery,part='complete'){
+  function utilityTransport(bays,livery,part='complete',podPaint){
     const m=mesh(),paint=mix('#aaa89d',livery||'#796f52',.18),end=-.76-bays*1.22;
     const cut=-.53,bow=part==='bow',stern=part==='stern',cab=part==='bridge';
     if(cab){cockpit(m,0,.43,1.60,.58,'glass',true);return m;}
@@ -709,7 +709,7 @@
         if(bow&&bay>0||stern&&bay===0)continue;
         const z=.74-1.22*(bay+1),d=1.13;
         const medical=bays===2&&bay===1,mark=medical?'#c4cfb9':'#d2b77e';
-        freightContainer(m,x,-.06,z,.61,.59,d,side,medical?'#7c4c43':'#9f5545',mark,bay);
+        if(part!=='empty')freightContainer(m,x,-.06,z,.61,.59,d,side,podPaint||(medical?'#7c4c43':'#9f5545'),mark,bay);
         m.podSeats.push([x,-.06,z+d/2]);
         for(const dz of [.09,d-.09]){
           const at=z+dz;
@@ -719,7 +719,7 @@
           box(m,[side*.78,.257,at],[.093,.081,.106],'orange');
         }
         const outer=x+side*.325;
-        if(medical){
+        if(medical&&!podPaint&&part!=='empty'){
           box(m,[outer,-.045,z+.63],[.015,.13,.040],mark);
           box(m,[outer,-.045,z+.63],[.016,.044,.125],mark);
         }
@@ -1392,5 +1392,13 @@
   function transportPart(model,part,livery){
     return cached('transport-'+model+'-'+part+'-'+(livery||''),()=>utilityTransport(specifications[model][1],livery,part));
   }
-  globalThis.Models=Object.freeze({names:Object.freeze(names),shipIndex,ship,transportPart,wreckTrain:loaded=>cached('broken-train-'+loaded,()=>cargo(9,null,loaded)),trainPod:side=>cached('blue-train-pod-'+side,()=>{const m=mesh();freightContainer(m,0,0,-.555,.50,.4,1.11,side,'#355f87','#7dabb7',0);return m}),cabinStripe,nozzleCuff:()=>cached('nozzle-cuff',nozzleCuff),galleryCar:()=>cached('galleryCar',galleryCar),station:(k=0)=>cached('st'+k,()=>station(k)),gate:()=>cached('gate',gate),choirGate:()=>cached('choir-gate',choirGate),tradeLane:()=>cached('tradeLane',tradeLane),gateRotor:()=>cached('gateRotor',gateRotor),rock:(seed=1,ice=false,tailings=false,greenstone=false,geology='')=>cached('r'+seed+geology+(greenstone?'v':ice?'i':tailings?'c':''),()=>rock(seed,ice,tailings,greenstone,geology)),buoy:()=>cached('buoy',buoy)});
+  function wreckTransport(model,paint,empty){
+    return cached('wreck-transport-'+model+'-'+paint+'-'+empty,()=>utilityTransport(specifications[model][1],null,empty?'empty':'complete',paint));
+  }
+  function transportPod(side,paint){
+    return cached('loose-transport-pod-'+side+'-'+paint,()=>{
+      const m=mesh();freightContainer(m,0,0,-.565,.61,.59,1.13,side,paint,'#d2b77e',0);return m;
+    });
+  }
+  globalThis.Models=Object.freeze({names:Object.freeze(names),shipIndex,ship,transportPart,wreckTransport,transportPod,wreckTrain:loaded=>cached('broken-train-'+loaded,()=>cargo(9,null,loaded)),trainPod:side=>cached('blue-train-pod-'+side,()=>{const m=mesh();freightContainer(m,0,0,-.555,.50,.4,1.11,side,'#355f87','#7dabb7',0);return m}),cabinStripe,nozzleCuff:()=>cached('nozzle-cuff',nozzleCuff),galleryCar:()=>cached('galleryCar',galleryCar),station:(k=0)=>cached('st'+k,()=>station(k)),gate:()=>cached('gate',gate),choirGate:()=>cached('choir-gate',choirGate),tradeLane:()=>cached('tradeLane',tradeLane),gateRotor:()=>cached('gateRotor',gateRotor),rock:(seed=1,ice=false,tailings=false,greenstone=false,geology='')=>cached('r'+seed+geology+(greenstone?'v':ice?'i':tailings?'c':''),()=>rock(seed,ice,tailings,greenstone,geology)),buoy:()=>cached('buoy',buoy)});
 })();

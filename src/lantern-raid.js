@@ -63,7 +63,7 @@ function buildLanternRaid(s){
 function saveLanternRaid(s){
  const ships=raidShips(),port=raidPort();if(!ships.length||!port)return;
  for(const e of ships){
-  s.ships[e.outlawRole]={pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,pass:e.pass,docked:!!e.docked,
+  s.ships[e.outlawRole]={...storyCombatCondition(e),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,pass:e.pass,docked:!!e.docked,
    ...(e.npcPort?{visit:{...e.npcPort,port:undefined}}:{})};
  }
  const shutter=port.shutterCycle;

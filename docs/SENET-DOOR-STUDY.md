@@ -4,7 +4,7 @@ Jeremy requested a one-scene review before a wider visual rollout. We chose the 
 
 ## Reproduce the comparison
 
-From the project root run `python3.11 scripts/review-senet-door.py` with Pillow, Node 22, Chrome and FFmpeg available. Open `dist/review/senet-door/index.html`. The command builds the current game, enters the real Greyhaven visit and advances its dialogue controls. It captures a full-resolution frame at the painting's aspect ratio, a separately rendered 3344 × 1882 WebGL detail frame, a 156-frame turn and a phone screenshot with normal controls. Use the slider to inspect registration, open the full-size pair to inspect texture detail, and watch the turn. To compare the software renderer, add `--canvas --output /private/tmp/senet-door-canvas`. The output page records the source bundle digest. The generator always takes new footage.
+From the project root run `python3.11 scripts/review-senet-door.py` with Pillow, Node 22, Chrome and FFmpeg available. Open `dist/review/senet-door/index.html`. The command builds the current game, enters the real Greyhaven visit and advances its dialogue controls. It captures a full-resolution frame at the painting's aspect ratio, a separately rendered 3344 × 1882 WebGL detail frame and matching 156-frame film, a smaller copy of the turn and a phone screenshot with normal controls. Use the slider to inspect registration, open the full-size pair to inspect texture detail, and watch the turn. To compare the software renderer, add `--canvas --output /private/tmp/senet-door-canvas`. The output page records the source bundle digest. The generator always takes new footage.
 
 ## What to measure before modeling
 
@@ -30,6 +30,37 @@ Identify which details must change with viewpoint or motion. Here they include t
 4. Add load-bearing structures, working mechanisms, wardrobe construction and surface maps. Sample textures in their own plane. Inspect at native pixel size for duplicated features, gray backing, stretching and geometry crossing another surface. Relight the shot from its practical lamps and the local exterior.
 5. Animate the accepted blocking. Keep feet, grips, sleeves and the moved object together. Capture the launch into movement and the settling pose as well as the still. Test a saved visit, native WebGL, the Canvas fallback and a phone viewport. Record remaining differences and route to independent review, then Jeremy’s final visual sign-off.
 
-The first review delivered to Jeremy used source bundle `0e3e925f8bb8523e`. Its full-size comparison is 3344 × 941 with both images at native resolution. The separate 3344 × 1882 game render uses a second camera render at that viewport size. The movement film is 1672 × 942, 24 fps and 6.5 seconds. The phone capture is 780 × 1688. The independent wardrobe review compared front and back, located a rectangular seam and a second collar in the first fit, and checked their removal. The opt-in study hides the interface after navigating the real conversation. The phone shot retains it.
+The first review delivered to Jeremy used source bundle `0e3e925f8bb8523e`. Its full-size comparison is 3344 × 941 with both images at native resolution. The separate 3344 × 1882 game render uses a second camera render at that viewport size. The initial film is 1672 × 942, 24 fps and 6.5 seconds. The high-resolution review now renders the same 156 frames again at 3344 × 1882, with lossless intermediate frames. The review page plays this film by default and selects the still-image source according to viewport and display density. The live game is on the left in both comparisons. The phone capture is 780 × 1688. The independent wardrobe review compared front and back, located a rectangular seam and a second collar in the first fit, and checked their removal. The opt-in study hides the interface after navigating the real conversation. The phone shot retains it.
+
+At native size, check the eye and eyelid edges, the transition from the jaw into the collar, and the coat weave across the shoulder. The reference also has small pools of warm light on the wet quay that are missing from the live exterior. Those are material and lighting differences that persist at double resolution. Both the high-resolution still and every film frame must use a WebGL drawing buffer of 3344 × 1882. The generator checks the finished streams for their dimensions, frame count and rate. A distinct 1672-pixel movie remains available for lower-bandwidth playback.
+
+The 3344 × 1882 still preserves the browser screenshot directly as a lossless PNG. In the December 5 capture the fine strands against the forehead and the jacket stitching read clearly. The teeth have angular silhouettes during speech, the collar has stepped edges, and the distant wet yard lacks pools of warm light and recognizable surface wear. Review these at 100% against the painting. The film uses H.264 for browser playback. On macOS the high-resolution study uses Chrome’s Metal backend. During ordinary play, Options → Render resolution → Native gives the scene and flight HUD one drawing pixel per physical display pixel up to the renderer’s size limit. High, Medium and Low remain available. Native Chrome checks covered 2× and 3× display density in both renderers.
+
+## Measuring the native frame
+
+Generate the study as above, then open `study-senet-detail.png` at 100% with image fitting disabled. The capture script also writes `native-material-crops.png` directly from each new lossless frame. For the December 5 framing, the following ImageMagick command independently extracts the eye and cheek, near sleeve, and paving from left to right. Crop coordinates are relative to the top left of the 3344 × 1882 game image. Compare framing separately against the full 1672 × 941 painting. Compare material detail in the lossless still, then play the film through the look back and turn.
+
+```sh
+cd dist/review/senet-door
+magick \
+  '(' study-senet-detail.png -crop 332x288+1370+440 +repage ')' \
+  '(' study-senet-detail.png -crop 332x288+1255+1100 +repage ')' \
+  '(' study-senet-detail.png -crop 332x288+2290+1340 +repage ')' \
+  +append native-material-crops.png
+```
+
+| Surface | Observation in the first native study, before the sleeve correction |
+| --- | --- |
+| Face | Individual pores, strands crossing the cheek, and the upper lid edge resolve. A narrow bright rim outlines the dark eyes. Individual tooth tips form angular, separated patches in this open-mouth frame. The shared fitted head data contains 9,136 triangles. |
+| Near sleeve | The buckle outline is sharp. Beside it, the shoulder shows stretched bright specks and an abrupt diagonal tonal change. The 1,536-square garment atlas holds 768-square panels. In the sleeve baker, `outer` takes values 22, 46, 63 and 53 source pixels. Each side samples that width from the doorway painting with `sin(πu)` and mirrors it across the sleeve. Enlarging the output preserves the missing weave between those samples. The upper sleeve has 40 segments around its girth and 39 intervals along its length. [Sleeve material bake](../scripts/print-senet-cloth.py) · [Sleeve geometry](../src/field-shirt.js) |
+| Quay | The paving joints and railing silhouettes resolve, but broad groups of slabs share a blurred, mottled surface. The reference has alternating lamp reflections and dark wet joints leading back toward the ship. The door atlas assigns one 512-square tile to paving. Its baker retains 48% of the sampled fine contrast and 16% of the broader variation. Those figures describe the material bake. The missing pools of light also depend on scene lighting. [Paving material bake](../scripts/print-greyhaven-door-materials.py) |
+
+### Sleeve correction and repeatable review
+
+The doorway painting supplies the folds and wear. Its few dozen pixels across the shoulder cannot supply individual threads for this close-up. The cloth baker now removes that fine painted grain before unwrapping the folds, then wraps the high-frequency detail from the game's twill swatch around the entire sleeve. The two pattern pieces follow opposite angular directions so the weave joins at the seam. The garment atlas now measures 2048 × 2048. Its power-of-two dimensions enable the existing WebGL mip filters when Senet recedes.
+
+In the live recapture from bundle `f502dfded50c161f`, the near sleeve shows fine diagonal yarn where the old frame had smeared highlights. The fastening remains separate geometry. The 3344 × 1882 film contains 156 distinct frames at 24 fps. At the same camera position, inspect the sleeve at 100%, then watch the full turn. The public README capture uses the normal game interface at 1440 × 900 CSS pixels and renders 2880 × 1800 scene pixels. The capture script checks the drawing buffer before taking the screenshot.
+
+Independent review found that the face and paving crops matched the preceding frame pixel for pixel. Fine local contrast more than doubled in a 190 × 180 sample of the sleeve. Twelve native-size film excerpts showed no conspicuous moiré or flashing in the held close-up. The H.264 film loses some fine threads visible in the PNG. Compared with the painting, the shoulder and rolled cuff need deeper folds. The teeth and lip edges still look angular, and the paving lacks the warm lamp reflections.
 
 **Review status** Jeremy’s decision on this scene is pending. The rest of the cinematic refresh is held for his feedback. Gameplay parity proceeds independently.

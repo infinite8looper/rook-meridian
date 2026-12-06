@@ -117,7 +117,7 @@ function miningShift(anchor){
 function placeFrontierMining(){
  liveMining=[];miningCorridors=[];
  delete flight.miningDrift;delete flight.miningCellKey;flight.miningCells=new Set();
- const set=frontierMining[p.system];
+ const set=frontierMining[p.system]||(chartedOuterWrecks()&&nativeWreckCharts[p.system]?.rockFields);
  if(!set||p.mission?.source==='story'||!set.chart())return;
  for(const f of set.fields){
   if(f.by)continue;
@@ -152,7 +152,7 @@ function updateMiningCells(){
  const active=new Set(),previous=flight.miningCells||new Set();
  let solids=null;
  for(const f of fields){
-  const [size,fill,empty]=f.cells,reach=Math.min(fill,1600),kind=miningRock[f.rock];
+  const [size,fill,empty]=f.cells,reach=f.yield?Math.min(fill,1600):fill,kind=miningRock[f.rock];
   if(dist(flight.pos,f.pos)>f.r+reach)continue;
   solids??=world.filter(e=>!e.dead&&(['planet','station','gate','hole','wreck','lane'].includes(e.kind)||e.yardBattery||e.shelfBattery));
   const origin=flight.pos.map(n=>Math.floor(n/size)),depth=Math.ceil(reach/size);
@@ -163,10 +163,10 @@ function updateMiningCells(){
    if(previous.has(id))continue;
    const rand=seeded(id);if(rand()<empty)continue;
    const turn=Math.floor(rand()*4)*Math.PI/2,cos=Math.cos(turn),sin=Math.sin(turn);
-   for(const [index,diameter] of kind.stencil){
+   for(const [index,diameter] of f.stencil||kind.stencil){
     const [x,y,z]=outerRockOffsets[index],pos=V.add(center,[(cos*x-sin*z)*size/2,y*size/2,(sin*x+cos*z)*size/2]);
     const r=diameter/2,model=Math.floor(rand()*(f.rock==='ore'?24:12)),yaw=rand()*6.28,pitch=rand()*6.28,roll=rand()*6.28;
-    if(!miningClear(pos,r,solids))continue;
+    if(f.excluded?.(pos,r)||!miningClear(pos,r,solids))continue;
     add('rock',f.field+' '+kind.noun,pos,{miningCell:id,fieldRock:true,r,scale:r,model,yaw,shelfPitch:pitch,roll,spin:0,ore:0,good:f.good,...kind.look});
    }
   }
@@ -185,12 +185,15 @@ function updateFrontierMining(dt){
   const pieces=driftingFragments(old.slice(),dt,site.field,...site.mobile);
   for(const [i,piece] of pieces.entries()){
    if(piece===old[i]){
-    if(piece.entity&&!piece.entity.dead){piece.entity.pos=piece.pos;piece.entity.shelfPitch=piece.roll}
+    if(piece.entity&&!piece.entity.dead){
+     if(site.excluded?.(piece.pos,piece.size))piece.entity.dead=true;
+     else{piece.entity.pos=piece.pos;piece.entity.shelfPitch=piece.roll}
+    }
     continue;
    }
    if(old[i]?.entity)old[i].entity.dead=true;
-   if(!insideMining(site,piece.pos)||world.some(e=>!e.dead&&['wreck','station','gate','hole','rock','planet','lane'].includes(e.kind)&&dist(e.pos,piece.pos)<e.r+piece.size+2))continue;
-   const rand=seeded(site.field+'/'+piece.pos.join('/')),rich=rand()<1/site.difficulty;
+   if(!insideMining(site,piece.pos)||site.excluded?.(piece.pos,piece.size)||world.some(e=>!e.dead&&['wreck','station','gate','hole','rock','planet','lane'].includes(e.kind)&&dist(e.pos,piece.pos)<e.r+piece.size+2))continue;
+   const rand=seeded(site.field+'/'+piece.pos.join('/')),rich=site.yield&&rand()<1/site.difficulty;
    const ore=rich?site.yield[0]+Math.floor(rand()*(site.yield[1]-site.yield[0]+1)):0;
    piece.entity=add('rock',ore?kind.rich:kind.barren,piece.pos,{miningDrifter:site.field,fieldRock:true,model:(i+3*piece.cycle)%(site.rock==='ore'?24:12),
     r:piece.size,scale:piece.size,yaw:piece.yaw,shelfPitch:piece.roll,roll:0,ore,good:site.good,...kind.look});

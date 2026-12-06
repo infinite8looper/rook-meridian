@@ -73,11 +73,10 @@ function cockpitRadar(g,x,y,r,fit){
  }
  g.beginPath();g.moveTo(-r,0);g.lineTo(r,0);g.moveTo(0,-r);g.lineTo(0,r);g.stroke();
  g.fillStyle='#baf3e8';g.beginPath();g.moveTo(0,-3);g.lineTo(2.5,3);g.lineTo(-2.5,3);g.fill();
- const locked=target(),range=1000;
+ const locked=target();
  for(const e of world){
   if(!sensorVisible(e)||!['enemy','traffic','escort','salvage','torpedo'].includes(e.kind)&&e!==locked)continue;
-  const rel=V.sub(contactFix(e),flight.pos),scale=r/Math.max(range,V.len(rel));
-  const dx=V.dot(rel,flight.direction[0])*scale,dy=-V.dot(rel,flight.direction[2])*scale;
+  const [right,forward]=radarPosition(e),dx=right*r,dy=forward*r;
   g.fillStyle=isHostile(e)?'#ff9377':e===locked?'#ffcb7c':'#82bdb4';g.fillRect(dx-1.3,dy-1.3,2.6,2.6);
   if(e===locked){g.strokeStyle=g.fillStyle;g.strokeRect(dx-3,dy-3,6,6)}
  }
@@ -119,7 +118,7 @@ function cockpitConsole(g,hull,fit){
   const water=p.cargo.Water||0;value=water+' / '+holdSize();detail='WATER ABOARD';fraction=water/holdSize();
  }else if(fit.role==='tow'){
   const beam=beamShots.find(s=>s.tractor&&simTime-s.born<s.life),e=target(),recoverable=e&&['salvage','wreck'].includes(e.kind);
-  value=beam?'HAULING':recoverable?displayDistance(dist(contactFix(e),f.pos)):'STANDBY';detail='HOLD FREE '+(holdSize()-load());fraction=beam?1-clamp((simTime-beam.born)/beam.life,0,1):load()/holdSize();
+  value=f.tractorTargets?.size||beam?'HAULING':recoverable?displayDistance(dist(contactFix(e),f.pos)):'STANDBY';detail='HOLD FREE '+(holdSize()-load());fraction=beam?1-clamp((simTime-beam.born)/beam.life,0,1):load()/holdSize();
  }else if(fit.role==='race'){
   value=Math.round(f.speed)+' m/s';detail=wagerIsRunning()?'GATES '+wagerState().passed+' / 22':'THRUST RESERVE '+Math.round(f.thruster)+'%';fraction=clamp(f.speed/hull.speed,0,1);
   if(p.mission?.trial){const s=p.mission.trial;value=(s.finish??s.elapsed).toFixed(1)+' s';detail='GATES '+s.passed+' / '+s.gates.length;fraction=s.passed/s.gates.length}
@@ -330,9 +329,9 @@ function drawDeckDisplays(fit,w,h,width,height,left,top,roll){
   deckPage(deck.pages.port);deckPage(deck.pages.starboard);
  }
  deck.stage.style.transform='translate('+w/2+'px,'+h/2+'px) rotate('+roll+'rad) translate('+left+'px,'+top+'px) scale('+width/1000+','+height/600+')';
- // Glass units that make a 44 px touch target at this seat position, and how far an open
- // console may rise out of the glass before it takes more than three fifths of the screen.
- const unit=Math.max(1e-3,deck.glassHeight*height/200),touch=Math.round(44/unit),room=Math.round(.6*h/unit);
+ // Allow two screen pixels for perspective at the far edge of a 44 px touch target.
+ // The open console can rise over at most three fifths of the viewport.
+ const unit=Math.max(1e-3,deck.glassHeight*height/200),touch=Math.ceil(46/unit),room=Math.round(.6*h/unit);
  if(deck.touch!==touch||deck.room!==room){deck.touch=touch;deck.room=room;deck.stage.style.setProperty('--deck-touch',touch+'px');deck.stage.style.setProperty('--deck-room',room+'px')}
  const throttle=Math.round(flight.throttle*100);if(deck.throttle.valueAsNumber!==throttle)deck.throttle.value=String(throttle);
  deck.throttle.disabled=mode!=='flight'||!!(transit||warp||flight.sequence);

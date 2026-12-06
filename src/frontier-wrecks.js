@@ -1,6 +1,28 @@
 'use strict';
 
-// Native wrecks of eight more systems. See the how-to at the top of rift-wrecks.js.
+// Frontier wreck records. See rift-wrecks.js for the source chart convention.
+
+// Translate the whole Far Passage chart together to preserve its freeport berth.
+registerNativeWrecks('Bering',{offset:[-21397,50,-223],orientStations:true,ports:[
+ ['Freeport 2',21223,843,90],['Pacifica Base',-21391,7246,0],
+ ['gate:Hamburg',3814,38026,-20],['gate:Texas',-4180,-40330,-145],
+ ['hole:Hamburg',-12284,23611,0],['hole:Hudson',-26302,-8154,-90]
+],lanes:[
+ {from:'gate:Hamburg',to:'Freeport 2',rings:[[4876,35808],[8017,28997],[11158,22187],[14298,15376],[17439,8565],[20580,1755]]},
+ {from:'gate:Texas',to:'Freeport 2',rings:[[-3006,-38227],[909,-31830],[4823,-25432],[8738,-19035],[12652,-12638],[16567,-6240],[20481,157]]}
+]},[
+ {name:'Thumbprint',hull:'Hawk',pos:[-21322,1000,26467],angles:[54,58,49],gun:'Adv. Tarantula',
+  interference:{pos:[-21320,1000,26468],r:1000,loss:.5},
+  rumor:'“Try the southern side of the miners’ rock, a kilometre above the shipping plane. Thumbprint used to go quiet there while the patrol passed.”',
+  note:'There’s a greasy whorl on the inside of the canopy. The pilot left both particle guns on their rails. Someone took the seat cushion.'}
+]);
+
+// The dust exclusion is a population boundary. Only the inner 6 km harms a hull.
+nativeWreckCharts.Bering.primary={
+ name:'Far Passage primary',pos:nativeWreckPoint('Bering',[0,0,0]),radius:1000,color:'#ffe5a8',
+ atmosphere:6000,lethalCenter:nativeWreckPoint('Bering',[9,0,28]),lethalRadius:6000,damage:100
+};
+
 // needs names the survey flag of a system whose chart is already in retail coordinates.
 
 // Veil-17. The offset keeps Glass Gate Station on its existing berth. The folds and the gate move with it.
@@ -78,6 +100,7 @@ registerNativeWrecks('Dresden',{offset:[19458,50,-18863]},[
 // Wayfarer. The surveyed chart is already in retail coordinates.
 registerNativeWrecks('Magellan',{needs:'wayfarerSurvey'},[
  {name:'Spare Ring',hull:'Transport',scale:20,pos:[-25659,3000,38036],angles:[0,0,0],cargo:['Gate/Lane Parts',13],
+  interference:{pos:[-25640,3000,38045],r:800,loss:.6},
   rumor:'“A transport with thirteen cases of lane parts climbed three kilometres over the plane to get round the ice. South-west of Slate Anchor. She never came back down.”',
   note:'Thirteen cases, and each holds part of one lane ring. Somebody laid a whole ring out on the pod floor to see what was missing. There is a gap the width of two cases.'}
 ]);
@@ -85,6 +108,7 @@ registerNativeWrecks('Magellan',{needs:'wayfarerSurvey'},[
 // Solstice. The offset puts the retail position of Juniper Anchor Station on its existing berth. No port moves.
 registerNativeWrecks('Cortez',{offset:[-3092,50,-23138]},[
  {name:'Sinking Fund',hull:'Armored Transport',scale:15,pos:[-27337,-2000,9704],angles:[10,0,20],turret:['Starbeam Turret',6],cargo:['Gold',10],
+  interference:{pos:[-27337,-2000,9708],r:1000,loss:.5},
   rumor:'“Ten bars of gold went west in an armoured lighter, and the insurers paid out inside the week. She is west of Juniper Anchor and north of its line, two kilometres under the plane.”',
   note:'Ten bars in a strongroom, and the door is standing open. Nothing was taken. Six turrets came off their collars when I asked. Three would not.'}
 ]);

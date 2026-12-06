@@ -113,12 +113,13 @@ function launchShelfEncounter(area,role,slots,state){
   lead=candidate;
  }
  if(!lead)return;
+ const raidGroup='shelf/'+state.next;
  let leg=0;
  if(area.segments){const gaps=area.segments.map(([a,b])=>segmentGap(a,b,lead));leg=gaps.indexOf(Math.min(...gaps))}
  for(let i=0;i<count;i++){
   const pos=positions[i];
   const level=area.level-(i&&role!=='scout'?1:0),e=buildShelfPilot(role,level,state.next++,area,pos);
-  e.shelfLeg=leg;e.shelfHome=lead.slice();e.shelfOutbound=role==='trader'&&area.id==='berth';
+  e.raidGroup=raidGroup;e.shelfLeg=leg;e.shelfHome=lead.slice();e.shelfOutbound=role==='trader'&&area.id==='berth';
   e.yaw=Math.atan2(-away[0],-away[2]);e.vel=V.mul(away,-90);
  }
 }
@@ -145,10 +146,10 @@ function updateShelfTraffic(dt){
 function saveShelfTraffic(){
  const state=p.shelfTraffic;if(!state)return;
  if(p.system!=='Omicron Beta'||p.port){delete p.shelfTraffic;return}
- state.ships=world.filter(e=>e.shelfRole&&!e.dead).map(e=>({...combatShipSnapshot(e),role:e.shelfRole,slot:e.shelfSlot,level:e.shelfLevel,
+ state.ships=world.filter(e=>e.shelfRole&&!e.dead).map(e=>({...combatShipSnapshot(e),role:e.shelfRole,slot:e.shelfSlot,level:e.shelfLevel,raidGroup:e.raidGroup,
   area:e.shelfArea,leg:e.shelfLeg,home:e.shelfHome,outbound:e.shelfOutbound,cargo:{...e.cargo},missileStock:e.missileStock,mineStock:e.mineStock,
   mineDelay:e.mineDelay,aggressed:e.aggressed,retaliating:e.retaliating,port:e.npcPort?{...e.npcPort,port:undefined,berthRoute:e.npcPort.berthRoute?{...e.npcPort.berthRoute,frame:undefined}:undefined}:null}));
- state.mines=world.filter(e=>e.shelfMine&&!e.dead).map(e=>({type:e.shelfMine,slot:e.shelfOwner,pos:e.pos.slice(),vel:e.vel.slice(),life:e.life,safe:Math.max(0,e.safeUntil-simTime)}));
+ state.mines=world.filter(e=>e.shelfMine&&!e.dead).map(e=>({type:e.shelfMine,slot:e.shelfOwner,damageOwner:e.damageOwner,pos:e.pos.slice(),vel:e.vel.slice(),life:e.life,safe:Math.max(0,e.safeUntil-simTime)}));
 }
 function restoreShelfTraffic(restore,arrival){
  const state=p.shelfTraffic;if(!state)return;
@@ -164,5 +165,5 @@ function restoreShelfTraffic(restore,arrival){
    if(['launch','approach'].includes(port.phase))reserveShutters(hub,Math.max(0,port.duration-port.age));
   }
  }
- for(const m of state.mines||[]){const spec=Hardware.mine.find(s=>s.id===m.type);if(spec)patrolMine(spec,m.pos,m.vel,m.life,m.safe,m.slot,true)}
+ for(const m of state.mines||[]){const spec=Hardware.mine.find(s=>s.id===m.type);if(spec)patrolMine(spec,m.pos,m.vel,m.life,m.safe,m.slot,true,m.damageOwner)}
 }

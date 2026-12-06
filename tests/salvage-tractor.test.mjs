@@ -1,0 +1,65 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {game} from '../scripts/play/seed-chapter.mjs';
+
+function rig(){
+ const {run}=game();run(`world=[];p.cargo={};flight.pos=[0,0,0];flight.direction=V.basis();
+  const at=d=>V.add(tractorOrigin(),[0,0,d]);
+  const drop=(name,n,d)=>add('salvage',name,at(d),{r:3,good:name,amount:n});
+  const select=e=>{focusId=e.id;collect(true)};
+  const trace=()=>{const lines=[];drawSalvageTractor({beam:(from,to,color)=>lines.push({from,to,color}),glow:()=>{}});return lines};`);return run;
+}
+
+test('the retail tractor extends to its exact range and hauls only the selected canister into the moving emitter',()=>{
+ const run=rig();run(`const drift=drop('Water',3,1500),far=drop('Food Rations',1,1500.01),start=drift.pos.slice();
+  select(far);const rejected=!far.tractor;select(drift);select(drift);const one=flight.tractorTargets.size;
+  updateSalvageTractor(.25);const outgoing=trace()[0],reach=dist(outgoing.from,outgoing.to);
+  updateSalvageTractor(.5);const caught=dist(drift.pos,start)===0&&!p.cargo.Water;
+  updateSalvageTractor(.25);const hauling=trace()[0],remaining=dist(hauling.from,hauling.to);
+  flight.pos=[6,4,8];flight.direction=V.basis(.3,.1,.4);updateSalvageTractor(.75);`);
+ assert.equal(run('rejected&&one===1&&caught'),true);
+ assert.equal(run('reach'),500);assert.equal(run('remaining'),1125);
+ assert.equal(run('outgoing.color'), '#b3b3ff');assert.ok(run('dist(drift.pos,tractorOrigin())<1e-9'));
+ assert.equal(run('drift.dead&&p.cargo.Water===3&&!far.dead&&!far.tractor&&trace().length===0'),true);
+});
+
+test('collect all rechecks cargo and repair room on contact and keeps the exact wear of a gun',()=>{
+ const run=rig();run(`p.cargo.Water=holdSize()-1;p.bats=ship().repairCapacity-1;
+  const food=drop('Food Rations',3,500),water=drop('Water',4,500),repair=repairSupplyCanister('bats',3,at(500));
+  const guns=inventoryCounts()[0],gunPod=equipmentCanister(0,at(500),5);collect();collect();
+  const count=flight.tractorTargets.size;updateSalvageTractor(2);collect();updateSalvageTractor(2);`);
+ assert.equal(run('count'),4);assert.equal(run('food.amount'),2);assert.equal(run('water.amount'),4);
+ assert.equal(run('p.cargo["Food Rations"]===1&&p.bats===ship().repairCapacity&&repair.amount===2'),true);
+ assert.equal(run('gunPod.dead&&inventoryCounts()[0]===guns+1&&gunWear(0,guns)===5'),true);
+ assert.equal(run('trace().length'),0);
+});
+
+test('loading mid-haul restores one live canister and settles the partial inventory snapshot exactly once',()=>{
+ const run=rig();run(`p.cargo.Water=holdSize()-2;const can=drop('Food Rations',5,1000);
+  select(can);updateSalvageTractor(.8);const midway=can.pos.slice();save();startPilot('free');
+  const restored=world.filter(e=>e.good==='Food Rations'&&e.kind==='salvage');
+  const wasRestored=restored.length===1&&dist(midway,restored[0].pos)<1e-9&&flight.tractorTargets.size===1;
+  updateSalvageTractor(1);startPilot('free');const left=world.filter(e=>e.good==='Food Rations'&&e.kind==='salvage');
+  const partial=p.cargo['Food Rations']===2&&left.length===1&&left[0].amount===3&&!left[0].tractor;
+  p.cargo.Water-=3;select(left[0]);updateSalvageTractor(2);startPilot('free');`);
+ assert.equal(run('wasRestored&&partial'),true);
+ assert.equal(run('p.cargo["Food Rations"]'),5);
+ assert.equal(run('world.some(e=>e.good==="Food Rations"&&e.kind==="salvage")'),false);
+});
+
+test('broken, spoiled and mission-specific contacts leave the pilot inventory alone',()=>{
+ const run=rig();run(`const selected=drop('Water',1,1000),food=drop('Luxury Food',1,900);
+  const stowed=add('salvage','Packet',at(900),{r:4,mission:true,courierPacket:true,stowed:true});
+  select(selected);select(food);select(stowed);updatePerishables(100);flight.pos=[0,0,-900];
+  updateSalvageTractor(2);const broken=!selected.tractor&&!selected.dead&&food.dead&&!stowed.tractor;
+  flight.pos=[0,0,0];select(selected);transit={};updateSalvageTractor(.1);transit=null;updateSalvageTractor(2);`);
+ assert.equal(run('broken&&!selected.dead&&!selected.tractor&&!load()'),true);
+});
+
+test('a canister touching the emitter and a partial remainder both require the full pickup time',()=>{
+ const run=rig();run(`const can=drop('Water',2,0);p.cargo.Water=holdSize()-1;select(can);
+  updateSalvageTractor(.999);const first=can.amount;updateSalvageTractor(.001);
+  p.cargo.Water-=1;select(can);updateSalvageTractor(.999);const second=can.amount;updateSalvageTractor(.001);`);
+ assert.equal(run('first'),2);assert.equal(run('second'),1);
+ assert.equal(run('can.dead&&p.cargo.Water===holdSize()'),true);
+});

@@ -49,7 +49,9 @@ async function launchCaptureBrowser(bin){
  let lastError;
  for(let attempt=1;attempt<=2;attempt++){
   const dir=await mkdtemp(path.join(profile,'browser-'));
-  const child=spawn(bin,['--headless=new','--no-first-run','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--remote-debugging-port=0','--user-data-dir='+dir,'about:blank'],{stdio:['ignore','ignore','pipe']});
+  const nativeStudy=process.platform==='darwin'&&!values.canvas&&names.some(name=>scenes[name]?.requireNativeWebGL||scenes[name]?.nativePixels);
+  const gpu=nativeStudy?['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist']:['--use-angle=swiftshader','--enable-unsafe-swiftshader'];
+  const child=spawn(bin,['--headless=new','--no-first-run','--disable-dev-shm-usage','--use-gl=angle',...gpu,'--remote-debugging-port=0','--user-data-dir='+dir,'about:blank'],{stdio:['ignore','ignore','pipe']});
   let tail='',launchError;
   child.stderr.setEncoding('utf8');child.stderr.on('data',chunk=>{tail=(tail+chunk).slice(-3500)});
   child.on('error',err=>{launchError=err});
@@ -163,6 +165,7 @@ function valveFilm(evaluate,fullWalk){
 async function capture(name,url,take){
  const page=await(await fetch(endpoint+'/json/new?about:blank',{method:'PUT',signal:AbortSignal.timeout(20000)})).json();
  const ws=new WebSocket(page.webSocketDebuggerUrl),jobs=new Map(),errors=[];
+ let captureError;
  try{
   await new Promise((resolve,reject)=>{ws.onopen=resolve;ws.onerror=reject});
   let sequence=0;
@@ -174,7 +177,7 @@ async function capture(name,url,take){
    if(msg.error)job.reject(Error(msg.error.message));else job.resolve(msg.result);
   };
   const send=(method,params={})=>new Promise((resolve,reject)=>{
-   const id=++sequence,timer=setTimeout(()=>reject(Error('Timeout '+name+' '+method)),take?300000:90000);
+   const id=++sequence,timer=setTimeout(()=>reject(Error('Timeout '+name+' '+method)),take||scenes[name]?.nativePixels?300000:90000);
    jobs.set(id,{resolve,reject,timer});ws.send(JSON.stringify({id,method,params}));
   });
   const evaluate=async expression=>{
@@ -241,34 +244,53 @@ async function capture(name,url,take){
   await evaluate('preparePreview('+JSON.stringify(scenes[name])+')');
   if(errors.length)throw Error(name+' '+errors.join('\n'));
   if(await evaluate("mode==='menu'&&page==='pause'"))throw Error(name+' lost focus before capture');
+  async function checkDrawingBuffer(){
+   const scene=scenes[name],viewport=scene.viewport,density=viewport.deviceScaleFactor||1;
+   const expectedWidth=Math.round(viewport.width*density),expectedHeight=Math.round(viewport.height*density);
+   const [width,height,webgl]=await evaluate('renderer.gl?[renderer.gl.drawingBufferWidth,renderer.gl.drawingBufferHeight,true]:[renderer.canvas.width,renderer.canvas.height,false]');
+   if(scene.requireNativeWebGL&&!webgl)throw Error(name+' requires WebGL');
+   if(width!==expectedWidth||height!==expectedHeight)
+    throw Error(name+' requires '+expectedWidth+'×'+expectedHeight+' scene pixels, got '+width+'×'+height);
+  }
+  const verifyPixels=scenes[name].nativePixels||scenes[name].requireNativeWebGL;
+  if(verifyPixels&&!scenes[name].motion)await checkDrawingBuffer();
   if(scenes[name].motion){
    const {frames,hz}=scenes[name].motion,dir=path.join(drafts,name);
    await mkdir(dir);
    const haven=scenes[name].havenOpening!=null,hearth=scenes[name].hearthArrival!=null,bar=!!scenes[name].hearthBar,visit=scenes[name].visit,opening=haven||hearth||bar||!!visit;
    const film=scenes[name].kind==='tobinHome'?senetTurnFilm(evaluate,hz):visit?await workshopFilm(evaluate,visit,hz):bar?await barFilm(evaluate):hearth?await hearthFilm(evaluate):haven?await havenFilm(evaluate):scenes[name].depot?depotFilm(evaluate):scenes[name].foundryCasualty?foundryFilm(evaluate):scenes[name].kind==='custody'?valveFilm(evaluate,scenes[name].shot==='trolley'):await projectorFilm(evaluate);
+   const lossless=!!scenes[name].losslessFrames,imageExt=lossless?'png':'jpg';
    for(let i=0;i<frames;i++){
     if(!opening||i)await evaluate('gameLoop(lastRender+1000/'+hz+')');
     await film.frame(i);
-    const {data}=await send('Page.captureScreenshot',{format:'jpeg',quality:93});
-    await writeFile(path.join(dir,String(i).padStart(3,'0')+'.jpg'),Buffer.from(data,'base64'));
+    if(verifyPixels)await checkDrawingBuffer();
+    const {data}=await send('Page.captureScreenshot',lossless?{format:'png'}:{format:'jpeg',quality:93});
+    await writeFile(path.join(dir,String(i).padStart(3,'0')+'.'+imageExt),Buffer.from(data,'base64'));
    }
    const result=await film.finish();
    if(errors.length)throw Error(errors.join('\n'));
    if(opening)await capture(name,url,visit?'workshopSound':bar?'barSound':hearth?'hearthSound':'havenSound');
    const audio=opening?['-i',path.join(drafts,name+'.wav'),'-map','0:v','-map','1:a','-c:a','aac','-b:a','160k','-af','apad','-t',String(frames/hz)]:['-an'];
-   execFileSync('ffmpeg',['-nostdin','-loglevel','error','-framerate',String(hz),'-i','%03d.jpg',...audio,'-c:v','libx264','-crf','18','-pix_fmt','yuv420p','-movflags','+faststart',path.join(drafts,previewFilename(name))],{cwd:dir});
+   execFileSync('ffmpeg',['-nostdin','-loglevel','error','-framerate',String(hz),'-i','%03d.'+imageExt,...audio,'-c:v','libx264','-crf',lossless?'15':'18','-pix_fmt','yuv420p','-movflags','+faststart',path.join(drafts,previewFilename(name))],{cwd:dir});
    if(opening)verifyRecordedLines(path.join(drafts,previewFilename(name)),root,film.radio);
    console.log('Recorded '+name+' across '+frames+' live frames ('+result+')');return;
   }
   const selector=scenes[name].clip;
   const clip=selector&&await evaluate(`(()=>{const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();return {x:Math.floor(r.left)-14,y:Math.floor(r.top)-12,width:Math.ceil(r.width)+28,height:Math.ceil(r.height)+24,scale:1}})()`);
-  const shot=await send('Page.captureScreenshot',{format:'webp',quality:90,...(clip?{clip}:{})});
+  const stillFormat=scenes[name].losslessStill?{format:'png'}:{format:'webp',quality:90};
+  const shot=await send('Page.captureScreenshot',{...stillFormat,...(clip?{clip}:{})});
   const pixels=Buffer.from(shot.data,'base64');
-  const framePath=path.join(drafts,name+'.webp');await writeFile(framePath,pixels);
+  const framePath=path.join(drafts,previewFilename(name));await writeFile(framePath,pixels);
   const sample=execFileSync('ffmpeg',['-nostdin','-loglevel','error','-threads','1','-i',framePath,'-vf','scale=32:20','-frames:v','1','-pix_fmt','gray','-f','rawvideo','pipe:1'],{timeout:15000});
   if(Math.max(...sample)-Math.min(...sample)<16)throw Error(name+' captured a blank or covered frame');
   console.log('Captured '+name);
- }finally{for(const job of jobs.values())clearTimeout(job.timer);ws.close();await fetch(endpoint+'/json/close/'+page.id,{signal:AbortSignal.timeout(10000)})}
+ }catch(error){captureError=error;throw error}
+ finally{
+  for(const job of jobs.values())clearTimeout(job.timer);
+  ws.close();
+  try{await fetch(endpoint+'/json/close/'+page.id,{signal:AbortSignal.timeout(10000)})}
+  catch(closeError){if(!captureError)throw closeError}
+ }
 }
 try{
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});

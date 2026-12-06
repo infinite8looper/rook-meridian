@@ -3,7 +3,7 @@ let localProfile=null,portMotion=null,radioTimer=0,transit=null,customsTimer=0,j
 function standing(faction){return factionStanding(faction)}
 function systemRadio(role,event){let faction=role==='hostile'?localProfile.rival:role==='merchant'?'merchant':role==='port'?'port':localProfile.faction;
  return Voices.line(sys(),faction,event,standing(faction),Math.floor(simTime*.2)+p.visited.length)}
-function resetRegion(){localProfile=Regions.profile(sys());AudioDeck.setSystem(p.system,sys().house,localProfile);radioTimer=12+hash(p.system)%11;customsTimer=39}
+function resetRegion(){localProfile=Regions.profile(sys());AudioDeck.setSystem(p.system,sys().house,localProfile);radioTimer=12+hash(p.system)%11;customsTimer=1}
 // Routine civilian flights carry the colours of a port in the system. A port held by a
 // faction that opens fire on a new pilot (an outlaw base) is passed over for the next
 // lawful owner, so a freighter beside the launch berth is not an attacker. Where every
@@ -18,7 +18,9 @@ function regionalTraffic(){
  if(p.system==='Omicron Beta'&&p.shelfWorksChart&&!p.mission)world=world.filter(e=>!['Police patrol','Independent merchant','Freight convoy','Courier flight','Trade escort'].includes(e.name));
  const l=localProfile,random=seeded(p.system+' traffic'),faction=l.faction||sys().house;let turns=0;
  for(let e of world.filter(c=>c.kind==='traffic'&&!c.shelfRole&&!c.claimTrain&&!c.claimEscort&&!c.saffronPatrol&&!c.walkerPacket&&!c.gateWatch&&!c.structure&&!c.silverSupply&&!c.spireFreighter&&!c.cedarMail)){const patrol=turns%3===0,ids=patrol?l.policeModels:l.civilianModels,mi=ids?.length?ids[turns%ids.length]:e.model;
- e.patrol=patrol;e.faction=patrol?faction:civilianOperator(turns);e.model=mi;e.name=(patrol?faction:(U.ships[mi]?.role==='Freighter'?'Freight convoy':'Civilian flight'))+' '+(['One','Three','Six','Eight','Nine'][turns%5]);
+ e.regionalSlot=turns;e.patrol=patrol;e.faction=patrol?faction:civilianOperator(turns);e.model=mi;e.name=(patrol?faction:(U.ships[mi]?.role==='Freighter'?'Freight convoy':'Civilian flight'))+' '+(['One','Three','Six','Eight','Nine'][turns%5]);
+ if(patrol&&!e.mission&&Object.hasOwn(policeScanGoods,faction))e.policeSlot=turns;
+ if(patrol&&!e.mission&&pirateScanGoods[faction])e.pirateSlot='regional/'+turns;
  if(!e.mission&&U.ships[mi]){
   const tier=regionalCombatProfile().tier;
   if(!patrol)e.fitClass=Math.max(1,tier-2);
@@ -32,9 +34,9 @@ function regionalTraffic(){
 // Patrols and armed flights speak for their faction; only haulers use the merchant voice,
 // whose hostile line is a freighter's mayday.
 function hailVoice(e){return e.patrol||e.faction&&e.personality!=='merchant'&&(e.saffronPatrol||isHostile(e))?e.faction:'merchant'}
-function ambient(dt){if(inLairCore()||!localProfile||mode!=='flight'||warp||transit)return;const l=localProfile;radioTimer-=dt;customsTimer-=dt;
+function ambient(dt){if(inLairCore()||!localProfile||mode!=='flight'||warp||transit)return;radioTimer-=dt;updatePoliceInspection(dt);
  if(radioTimer<0){radioTimer=29+Math.random()*26;if(!p.mission&&(!radio||radio.time<=0)&&!AudioDeck.isSpeaking()){let e=nearest(world.filter(e=>e.kind==='traffic'));if(e&&dist(e.pos,flight.pos)<900)say(Voices.line(sys(),hailVoice(e),'hail',standing(e.faction),Math.floor(simTime/13)),e.name)}}
- if(customsTimer<0){customsTimer=55+Math.random()*27;if(!p.mission&&l.security>.65){let police=world.find(e=>e.kind==='traffic'&&e.patrol&&dist(e.pos,flight.pos)<400);if(police){let contraband=p.cargo.Cardamine||0;if(contraband>0){const fine=Math.min(p.credits,90+contraband*34);p.credits-=fine;p.cargo.Cardamine=0;changeReputation(l.faction,-6,'Customs seizure');log('Customs seized '+contraband+' Cardamine · '+num(fine)+' cr');say('Customs inspection. Cardamine seized. Fine of '+num(fine)+' credits entered against your transponder.',police.name);save()}else if((!radio||radio.time<=0)&&!AudioDeck.isSpeaking())say(Voices.line(sys(),police.faction,'scan',standing(police.faction),Math.floor(simTime/9)),police.name)}}}
+
 }
 function gateName(e){return e.kind==='hole'?'Jump hole':e.kind==='lane'?'Trade lane':'Jump gate'}
 // Within the plane itself, momentum (or the nose of a stationary ship) chooses the face.
@@ -171,7 +173,7 @@ function portalVFX(w,h){const g=pen;g.save();
  if(transit){const phase=clamp((transit.age-transit.align)/transit.duration,0,1),alpha=Math.sin(Math.PI*phase);g.translate(w*.5,h*.47);const rad=Math.hypot(w,h)*.65;for(let i=0;i<62;i++){const a=i*2.39996,c=(i*.317+phase*1.4)%1,r=rad*c*c;g.lineWidth=.5+3*c;g.strokeStyle='rgba('+(transit.lane?'99,212,235':'184,173,255')+','+alpha*(.15+.7*c)+')';g.beginPath();g.moveTo(Math.cos(a)*r*.75,Math.sin(a)*r*.75);g.lineTo(Math.cos(a)*(r+12),Math.sin(a)*(r+12));g.stroke()}}
  g.restore();
 }
-function sensorReadout(){let e=target();if(!e||!sensorVisible(e))return '';const hostile=isHostile(e),d=dist(contactFix(e),flight.pos),s=hostile?Math.ceil(e.shield||0):null,h=(hostile||striderAlly(e)||e.kind==='escort')&&Number.isFinite(e.health)?Math.round(100*e.health/(e.maxHealth||e.health||1)):null;
+function sensorReadout(){let e=target();if(!e||!sensorVisible(e))return '';const hostile=isHostile(e),d=dist(contactFix(e),flight.pos),s=hostile?Math.ceil(e.shield||0):null,h=(hostile||striderAlly(e)||e.kind==='escort'||e.ashbyPod)&&Number.isFinite(e.health)?Math.round(100*e.health/(e.maxHealth||e.health||1)):null;
  return '<span class="minilabel">'+esc(hostile?'Combat tracking':contactClass(e))+'</span><b>'+esc(e.name)+'</b><small>'+esc(displayDistance(d))+(e.saffronTerminal&&(flight.auto===e.id||flight.sequence?.port===e)?' · Bay '+(saffronBaySlot(e)+1):'')+(concordGateRestriction(e)?' · '+esc(concordGateRestriction(e)):'')+(hostile?' · '+missileReadiness(e):'')+(e.rescuePod&&recoveringAshby()?' · AIR '+podAirClock():'')+'</small>'+arrestVitals(e)+(e.scanReport?.borderPermit?'<small>PERMIT · '+esc(e.scanReport.borderPermit)+'</small>':'')+(e.serial&&e.borderRelay!==undefined?'<small>SERIAL · '+esc(e.serial)+'</small>':'')+(e.scanReport?.driveSerial?'<small>DRIVE · '+esc(e.scanReport.driveSerial)+'</small>':'')+(e.scanReport?.activity?'<small>'+esc(e.scanReport.activity)+'</small><small>'+e.scanReport.weapons.length+' EMPLACEMENTS</small>':e.scanReport&&(e.shelfBattery||e.shelfBerth)?'<small>'+e.scanReport.weapons.length+(e.scanReport.weapons.length===1?' EMPLACEMENT · ':' EMPLACEMENTS · ')+e.scanReport.weapons[0].range+' m</small>':e.scanReport?'<small>SCANNED CARGO · '+esc(scanCargoText(e.scanReport))+'</small>':'')+(e.fleeing?'<small>'+esc(e.cruiseDisabled>0?'CRUISE DISRUPTED · '+Math.ceil(e.cruiseDisabled)+'s':e.cruise?'FLEEING · CRUISE':e.cruiseCharge>0?'FLEEING · CHARGING':'BREAKING OFF')+'</small>':'')+(e.salvaged?'<small>SALVAGE RECOVERED</small>':'')+(e.convoyJammed?'<small>OFFLINE · JAMMING SIGNAL</small>':laneOffline(e)?'<small>OFFLINE · REPAIR '+Math.ceil((Math.max(e.disabledUntil||0,getE(e.mate)?.disabledUntil||0)-simTime))+'s</small>':'')+(h==null?'':'<small>'+(s==null?'':'SHIELD '+s+' &nbsp; ')+'HULL '+h+'%</small>')}
 function sensorAction(e,d){
  const locked=!!(transit||warp||flight.sequence),s=p.mission?.courier;
@@ -181,7 +183,7 @@ function sensorAction(e,d){
  if(e.borderSlot!==undefined&&p.mission?.border?.phase!=='report'){
   const s=p.mission.border,matched=e.borderSlot===s.flag;
   if(matched&&['shadow','listen'].includes(s.phase))return ['sensorcmd:trail','Trail at 900 m',locked];
-  return s.inspected[e.borderSlot]?['sensorcmd:KeyP',matched?'Challenge permit':'Hail cleared ship',locked||d>700+e.r]:['sensorcmd:KeyO','Read cargo permit',locked||!canScanShip(e)];
+  return s.inspected[e.borderSlot]?['sensorcmd:KeyP',matched?'Challenge permit':'Hail cleared ship',locked||d>700+e.r]:['sensorcmd:KeyO','Read cargo permit',locked||!canScanShip(e)||!inInspectionRange(e)];
  }
  if(e.arrestPod&&e.stowed)return ['tractortarget','Collar engaged',true];
  if(e.arrestLead)return ['sensorcmd:KeyO','Read flight record',locked||d>700+e.r];
@@ -195,7 +197,7 @@ function sensorAction(e,d){
   const c=p.mission.disposal.cases[e.disposalCase];
   if(!c.read||!c.protected)return ['sensorcmd:KeyO',c.medical?'Read carton seal':'Inspect freight',locked||d>700+e.r];
  }
- if(e.warrantRole==='wing'&&p.mission?.warrant?.phase==='inspect')return ['sensorcmd:KeyO','Read drive serial',locked||!canScanShip(e)];
+ if(e.warrantRole==='wing'&&p.mission?.warrant?.phase==='inspect')return ['sensorcmd:KeyO','Read drive serial',locked||!canScanShip(e)||!inInspectionRange(e)];
  if(e.strikeRole==='support'&&p.mission?.strike?.variant===0&&!p.mission.strike.cleared)return ['sensorcmd:KeyP','Call shift launch',locked||d>700];
  if(e.strikeCore&&e.variant===1&&p.mission?.strike?.phase==='clearance'&&!p.mission.strike.cleared)return ['sensorcmd:KeyO','Designate depot',locked||d>550];
  if(e.strikeBearing||e.strikeCore)return ['sensorcmd:KeyO',e.strikeBearing?'Read bearing':'Scan installation',locked||d>550];
@@ -203,7 +205,7 @@ function sensorAction(e,d){
  if(e.alborada)return ['sensorcmd:KeyO','Survey colony ship',locked||d>e.r+700];
  if(['salvage','wreck'].includes(e.kind)){
   const clamped=e.courierPacket&&(e.stowed||s?.releaseAge<.7);
-  return ['tractortarget',clamped?'Clamps engaged':'Tractor target',locked||d>fieldRange(e)||!!e.salvaged||clamped];
+  return ['tractortarget',clamped?'Clamps engaged':'Tractor target',locked||!inTractorRange(e)||!!e.tractor||!!e.salvaged||clamped];
  }
  if(!s)return;
  if(e.courierRole==='loader'&&!s.release)return ['sensorcmd:KeyP','Request case release',locked||d>700];
@@ -348,6 +350,7 @@ function stationTransition(kind,port,done){if(!port||flight.sequence)return;if(k
  const f=flight,berth=hasFixedBerth(port)?berthFrame(port):null,axis=berth?berth.axis:V.len(V.sub(f.pos,port.pos))>1?V.unit(V.sub(f.pos,port.pos)):[0,0,-1],dock=kind==='dock';
  const route=dock&&berth?dockingRoute(port,f):null;
  if(dock&&berth&&!route){f.auto=null;f.throttle=0;f.cruise=false;f.charge=0;notify('Hull clearance too tight · move away from the gantry and request docking again');return;}
+ if(dock&&p.policeWatch?.order)clearPoliceOrder();
  if(dock&&!silentPrison(port))say(port.kind==='planet'?'Entry corridor confirmed. Landing control has your approach.':'Docking clearance granted. Proceed to the marked berth.',port.name);
  const near=berth?berth.inside:V.add(port.pos,V.mul(axis,port.r+18)),far=berth?berth.exit:V.add(port.pos,V.mul(axis,port.r+145));
  const heading=V.mul(axis,dock?-1:1),endYaw=Math.atan2(heading[0],heading[2]),endPitch=Math.asin(clamp(heading[1],-1,1));
@@ -424,7 +427,20 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;if(guildMoor(s.p
  transitionCover(s.mooring?0:1-smoothStep(clamp(timeToHandoff/.8,0,1)));
  if(q>=1)finishApproach();
 }
+function patrolFormationLeader(member){
+ if(member.asterTrade)return asterTradeLeader(member);
+ if(!member.saffronPatrol||!currentPatrolRoute(member.saffronPatrol)?.playerSlot)return;
+ return world.find(q=>q.saffronPatrol===member.saffronPatrol&&q.patrolGroup===member.patrolGroup&&!q.dead&&!q.docked);
+}
+function releasePatrolLeader(member){
+ if(flight.auto!==member.id||flight.autoMode!=='formation'||!(member.asterTrade||member.saffronPatrol&&currentPatrolRoute(member.saffronPatrol)?.playerSlot))return;
+ const lead=patrolFormationLeader(member);
+ flight.auto=lead&&!isHostile(lead)?lead.id:null;
+ if(focusId===member.id)focusId=flight.auto;
+ if(flight.auto==null)flight.autoMode=null;
+}
 function maneuver(kind,e=target(),keepCourse=false){
+ if(e&&scannerContact(e)&&!sensorVisible(e)){notify('Contact is outside sensor range');return}
  if(p.mission?.expeditionState?.fieldDeparture?.waiting&&(kind!=='dock'||e!==krellPortal()))delete p.mission.expeditionState.fieldDeparture.waiting;
  const state=p.mission?.expeditionState,berthQueue=state?.hollowFlight||state?.verdantApproach||state?.azureFlight;
  const dispatch=state?.vigilDeparture||state?.vigilFold;
@@ -451,6 +467,7 @@ function maneuver(kind,e=target(),keepCourse=false){
  if(kind==='dock'&&!guildMoor(e)&&!['station','planet','lane','gate','hole'].includes(e.kind)){notify('Docking requires a port, trade lane, jump gate or jump hole.');return}
  if(kind==='formation'&&e.outlawRole==='kade'&&p.mission?.outlaw?.raid&&p.mission.outlaw.open){notify('Kade has a separate jump clearance');return}
  if(kind==='formation'&&(isWalkerRig(e)||e.shelfBattery||!['traffic','escort','racer'].includes(e.kind))){notify('Select a friendly ship to join formation.');return}
+ if(kind==='formation')e=patrolFormationLeader(e)||e;
  if(kind==='formation'&&dispatch&&['kade','ward'].includes(e.expeditionRole)){notify('You lead this flight. Kade and Ward will follow you.');return}
  if(flight.portRequest&&(kind!=='dock'||flight.portRequest.port!==e.id))clearPortRequest();
  if(!keepCourse)flight.localCourse=null;
@@ -531,6 +548,7 @@ function autopilotObstacle(auto,f,goal=auto.pos){
   waypoint=tangentFlightPoint(center,radius,f.pos,forward,padding,globe);
   first=entry;f.orbitalDetour=globe;
  }
+ const primary=frontierPrimary();if(primary)skirt(primary.lethalCenter||primary.pos,primary.atmosphere,null,null,true);
  if(chartedFurnace())skirt(furnaceSun.lethalCenter,furnaceSun.lethalRadius+80,null,null,true);
  if(chartedDawnWorlds())skirt(dawnSun.pos,dawnSun.atmosphere,null,null,true);
  if(chartedTidehaven())skirt(tidehavenSun.pos,tidehavenSun.atmosphere,null,null,true);
@@ -581,7 +599,10 @@ function autopilotObstacle(auto,f,goal=auto.pos){
    skirt(e.pos,berthBodyRadius(e),(from,axis,limit)=>berthSurface(e,from,axis,limit),sweep=>berthBodyContact(e,sweep.mesh));
   }else if(e===auto&&e.kind==='station'&&hasFixedBerth(e)){
    skirt(e.pos,berthBodyRadius(e),(from,axis,limit)=>berthSurface(e,from,axis,limit));
-  }else if(e.kind==='rock'||e.kind==='station'||e.kind==='planet')skirt(e.pos,hasFixedBerth(e)?berthBodyRadius(e):e.r,null,null,e.kind==='planet'&&e.r>10000);
+  }else if(e.kind==='rock'||e.kind==='station'||e.kind==='planet'){
+   const radius=e.avoidRadius||(hasFixedBerth(e)?berthBodyRadius(e):e.r);
+   skirt(e.pos,radius,null,null,e.kind==='planet'&&(e.avoidRadius||e.r>10000));
+  }
   if(hasFixedBerth(e)&&dist(f.pos,e.pos)<horizon+berthOuterRadius(e)){
    const b=berthFrame(e);if(b.mesh)skirt(b.mouth,b.bound,(from,axis,limit)=>berthHardwareContact(e,b,from,axis,limit));
   }else if(e.oreAid||e.kind==='gate'||e.kind==='lane'){

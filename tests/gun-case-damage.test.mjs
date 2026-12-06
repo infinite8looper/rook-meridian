@@ -39,9 +39,9 @@ test('a legacy damaged turret keeps its condition and repair quote after changin
  assert.ok(Math.abs(run('excess')-5)<1e-9);
 });
 
-test('legacy NPC cases absorb their remaining retail damage and retain the same wear in salvage',()=>{
+test('legacy NPC cases absorb remaining retail damage and surviving salvage receives its post-explosion condition',()=>{
  const {run}=game();
- run(`world=[];p.credits=2000000;
+ run(`world=[];flight.pos=[0,0,0];p.credits=2000000;
   const e=makeEnemy([0,0,100]);Object.assign(e,{model:0,hullIndex:0,gunSlots:1,turretSlots:0,
    gunIndex:0,gunLoadout:[0],shield:0,health:200,maxHealth:200,fittingHealth:{'0':8}});
   const mount=npcWeaponMounts(e)[0],half=hitNpcFitting(e,mount,15,e.pos,true);
@@ -51,7 +51,7 @@ test('legacy NPC cases absorb their remaining retail damage and retain the same 
   applyProjectileImpact(impact,{entity:e,mount,point:e.pos});`);
  assert.equal(run('half'),0);
  assert.equal(run('scanned&&e.scanReport.weapons[0].condition===25'),true);
- assert.equal(run('recovered&&gunRepairCost(0,gunWear(0,copy))===Math.ceil(U.guns[0].price*.375)'),true);
+ assert.equal(run('recovered&&gunRepairCost(0,gunWear(0,copy))===Math.ceil(U.guns[0].price*.25)'),true);
  assert.equal(run('e.health'),197);
  assert.equal(run("e.fittingHealth['0']"),0);
 });

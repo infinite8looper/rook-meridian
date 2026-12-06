@@ -85,7 +85,11 @@ function foundryState(stage,first,relay,escapeRing){
     state.checkpointRowanHits=state.rowanHits||0;
     state.leg=stage.kind==='escape'?1:0;
     state.phase=stage.kind==='escort'?'form':stage.kind==='kill'?'jam':'evade';
-    if(stage.kind==='escape'&&m.foundryRevision>=6&&first.gridRings)state.pittsburghArrival={};
+    if(stage.kind==='escape'&&m.foundryRevision>=6&&first.gridRings){
+      state.pittsburghArrival={};
+      m.pittsburghCargo={ships:[]};
+      if(m.foundryBounty!=='paid')delete m.foundryBounty;
+    }
     if(!state.pos&&stage.kind==='escort'&&m.foundryRevision>=4){
       const approach=V.unit(V.sub(relay.pos,first.pos));
       state.pos=V.sub(first.pos,V.mul(approach,230));
@@ -398,6 +402,7 @@ function updateFoundryPursuit(state,range,dt){
 }
 
 function saveFoundryFlight(){
+  savePittsburghCargo();
   const state=p.mission?.convoy;
   if(!state||p.system!==p.mission.system)return;
   state.linked=!!(transit?.formation&&getE(transit.formation)?.convoy);
@@ -460,6 +465,8 @@ function beginFoundryRide(leader,state,entry){
   }
   state.ride=leader.npcLane=ride;state.phase='ride';
   coupleFreighter(leader,entry);
+  if(state.pittsburghArrival&&state.leg===1)
+    p.mission.foundryBounty??=transit?.formation===leader.id?'closed':'watch';
   if(entry.gridRings&&state.leg===0&&transit?.formation===leader.id)state.jamDelay??=1;
   if(state.leg===0){
     if(state.hulls.every(h=>h>0))foundryRadio('roll');
@@ -560,7 +567,14 @@ function advanceFoundryConvoy(leader,dt){
     if(ride.age<ride.duration)return;
     leader.npcLane=state.ride=null;
     if(state.leg+1<leader.rings.length){state.leg++;state.phase='evade';}
-    else state.phase='arrive';
+    else{
+      state.phase='arrive';
+      const cargo=p.mission.pittsburghCargo;
+      if(cargo){
+        cargo.age=0;
+        for(const ship of leader.freighters)ship.pittsburghSlot=ship.freightSlot;
+      }
+    }
     save();return;
   }
   if(state.phase==='arrive'&&(arrival?.atDockRing||dist(flight.pos,leader.pos)<480)){
@@ -631,4 +645,102 @@ function foundryHint(){
     evade:'Cover Alder until she is within 2 km of the ring · F4 joins formation',couple:'Regroup at the ring · F4 joins formation',
     arrive:'Rendezvous with the convoy at Foundry',report:'Monitor the convoy channel'};
   return (orders[state.phase]||'Protect the transports')+' · hull '+state.hulls.map(h=>h>0?Math.ceil(h/state.hullCapacity*100)+'%':'lost').join(' / ');
+}
+
+// Original M01a orders for the surviving transport formation and the one
+// heavy lifter actually spawned by escortpitts_init.
+function savePittsburghCargo(){
+  const cargo=p.mission?.pittsburghCargo;
+  if(!cargo||p.system!==p.mission.system)return;
+  for(const e of world){
+    if(e.pittsburghSlot==null)continue;
+    cargo.ships[e.pittsburghSlot]=e.dead?{lost:true}:{
+      ...combatShipSnapshot(e),name:e.name,r:e.r,scale:e.scale,hullIndex:e.hullIndex,
+      faction:e.faction,vesselClass:e.vesselClass,freightPods:e.freightPods,
+      gunSlots:e.gunSlots,turretSlots:e.turretSlots,turretLoadout:e.turretLoadout,cargo:e.cargo,cargoAge:e.cargoAge
+    };
+  }
+}
+
+function restorePittsburghCargo(){
+  const cargo=p.mission?.pittsburghCargo;
+  if(!cargo||p.system!==p.mission.system)return;
+  for(let slot=0;slot<=3;slot++){
+    const saved=cargo.ships[slot];
+    if(saved?.lost||slot<3&&!saved)continue;
+    let e=world.find(q=>!q.dead&&(q.pittsburghSlot===slot||q.freightSlot===slot));
+    if(e?.pittsburghSlot===slot)continue;
+    if(!e&&saved)e=add('traffic',saved.name,saved.pos.slice(),saved);
+    if(!e&&slot===3){
+      e=add('traffic','Foundry cargo lifter',slateSurveyPoint(50153,-300,-77896),{
+        model:Models.names.indexOf('CSV'),faction:'Deep Space Engineering',vesselClass:'Heavy lifter',scale:4,r:12,
+        health:240,maxHealth:240,shield:0,gunSlots:0,turretSlots:0,cargo:{},yaw:2.43-20*Math.PI/180
+      });
+    }
+    if(e){
+      if(saved&&e.freightSlot!=null)Object.assign(e,saved);
+      e.pittsburghSlot=slot;
+    }
+  }
+}
+
+function flyPittsburghApproach(e,fix,radius,speed,dt){
+  const delta=V.sub(e.pos,fix),range=V.len(delta);
+  if(range<=radius){e.vel=[0,0,0];return true}
+  return steerPatrol(e,V.add(fix,V.mul(delta,(radius-.1)/range)),speed,dt);
+}
+
+function advancePittsburghCargo(dt){
+  const cargo=p.mission?.pittsburghCargo;
+  if(cargo?.age==null||p.system!==p.mission.system)return;
+  cargo.age+=dt;
+  const members=world.filter(e=>e.pittsburghSlot!=null&&!e.dead);
+  const lead=members.find(e=>e.pittsburghSlot===0),lifter=members.find(e=>e.pittsburghSlot===3);
+  if(!lead)return;
+  const prep=slateSurveyPoint(49662,-200,-75732),stand=slateSurveyPoint(50285,-200,-76300);
+  const elapsed=cargo.age-(cargo.prepAt??Infinity);
+  if(elapsed<8)flyPittsburghApproach(lead,prep,500,160,dt);
+  else if(elapsed<11)lead.vel=[0,0,0];
+  else flyPittsburghApproach(lead,stand,500,20,dt);
+  if(cargo.prepAt==null&&dist(lead.pos,prep)<=1500)cargo.prepAt=cargo.age;
+  const basis=V.basis(lead.yaw,lead.pitch);
+  for(const e of members){
+    if(e===lead||e===lifter)continue;
+    const slot=foundryFreighters[e.pittsburghSlot];
+    // The named second transport reforms in the retail transport2_liberty
+    // slot. Meridian's third freighter keeps its outer wing.
+    const offset=elapsed>=8&&e.pittsburghSlot===1?[0,-50,-300]:[slot.side,0,-slot.aft];
+    const position=mountToWorld(offset,lead.pos,basis,1);
+    steerPatrol(e,position,Math.max(90,V.len(lead.vel)+50),dt);
+  }
+  if(p.mission.convoy)p.mission.convoy.pos=lead.pos.slice();
+  if(!lifter||cargo.age<2)return;
+  if(!cargo.meeting){
+    flyPittsburghApproach(lifter,stand,500,15,dt);
+    if(dist(lifter.pos,lead.pos)<=1000)cargo.meeting=true;
+  }else if(cargo.serviceAt==null){
+    if(flyPittsburghApproach(lifter,lead.pos,300,6,dt))cargo.serviceAt=cargo.age;
+  }else if(cargo.age-cargo.serviceAt>=90){
+    flyPittsburghApproach(lifter,slateSurveyPoint(50017,-900,-79016),500,5,dt);
+  }else lifter.vel=[0,0,0];
+}
+
+function finishPittsburghCargo(){
+  if(!p.mission?.pittsburghCargo)return;
+  for(const e of world)if(e.pittsburghSlot!=null)delete e.pittsburghSlot;
+  delete p.mission.pittsburghCargo;
+}
+
+function updateFoundryBounty(landed=false){
+  const m=p.mission;
+  if(!m||!['watch','earned'].includes(m.foundryBounty)||m.system!==p.system)return;
+  const ring=laneRoutePort('Pittsburgh')?.landingRing;if(!ring)return;
+  const range=landed?0:dist(flight.pos,ring);
+  if(m.foundryBounty==='watch'){
+    if(m.convoy?.down.length>=3)m.foundryBounty='earned';
+    else if(range<=3800)m.foundryBounty='closed';
+  }
+  if(m.foundryBounty!=='earned'||range>500)return;
+  m.foundryBounty='paid';p.credits+=750;
+  log('Pittsburgh convoy pursuit bounty · 750 cr');notify('Convoy pursuit bounty · 750 credits');sound('reward');save();
 }

@@ -180,7 +180,7 @@ export const scenes={
  'gallery-car-approach':{kind:'galleryCar',shot:'approach'},
  'gallery-car':{kind:'galleryCar',shot:'close'},
  'voll-torpedo-run':{kind:'vollTorpedoes'},
- 'tobin-back-door':{kind:'tobinHome',cue:'shopClear'},
+ 'tobin-back-door':{kind:'tobinHome',cue:'shopClear',nativePixels:true,viewport:{width:1440,height:900,deviceScaleFactor:2}},
  'tobin-panel-receipt':{kind:'tobinHome',cue:'shopRack'},
  'tobin-senet-signature':{kind:'tobinHome',cue:'notes',elapsed:6},
  'tobin-back-door-phone':{kind:'tobinHome',cue:'shopClear',viewport:portrait},
@@ -203,7 +203,12 @@ for(const role of ['senet','rook','kade','tobin','doctor','mair','lookout','van-
 // A clean frame of the normal doorway conversation at the illustration's
 // native aspect ratio. The public screenshot keeps its gameplay controls.
 const senetDoorStudy={...scenes['tobin-back-door'],cleanFrame:true,viewport:{width:1672,height:941}};
-const senetDetailStudy={...senetDoorStudy,viewport:{width:3344,height:1882}};
+const senetDetailStudy={...senetDoorStudy,requireNativeWebGL:true,losslessStill:true,viewport:{width:3344,height:1882}};
 const senetTurnStudy={...senetDoorStudy,elapsed:0,viewport:{width:1672,height:942},motion:{frames:156,hz:24}};
-export const recipes={...scenes,...meshProbes,...castProbes,'study-senet-door':senetDoorStudy,'study-senet-detail':senetDetailStudy,'study-senet-turn':senetTurnStudy};
-export function previewFilename(name){return name+(recipes[name].motion?'.mp4':'.webp')}
+const senetDetailTurn={...senetTurnStudy,viewport:senetDetailStudy.viewport,requireNativeWebGL:true,losslessFrames:true};
+export const recipes={...scenes,...meshProbes,...castProbes,'study-senet-door':senetDoorStudy,'study-senet-detail':senetDetailStudy,'study-senet-turn':senetTurnStudy,'study-senet-detail-turn':senetDetailTurn};
+export function previewFilename(name){
+ const scene=recipes[name];
+ if(scene.motion)return name+'.mp4';
+ return name+(scene.losslessStill?'.png':'.webp');
+}

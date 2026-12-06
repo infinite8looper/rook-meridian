@@ -360,7 +360,7 @@ function snapshotBell(){
  rememberMineWatch();
  const s=p?.mission?.bellFlight;if(!s||(s.leg!==bellLeg()&&!bellLandingFlight())||p.system!==p.mission.system)return;
  const live=world.filter(e=>e.bellRole&&!e.dead);if(!live.length&&!bellPort()?.bellActive)return;
- for(const e of live)s.ships[e.bellRole]={pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,bellDeparture:e.bellDeparture,dispatch:bellDispatchSave(e),pendingLane:e.pendingLane||null,
+ for(const e of live)s.ships[e.bellRole]={...storyCombatCondition(e),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,bellDeparture:e.bellDeparture,dispatch:bellDispatchSave(e),pendingLane:e.pendingLane||null,
   lane:e.npcLane?{...e.npcLane,...escortLaneMarker(getE(e.npcLane.entry)),exitIndex:getE(e.npcLane.exit)?.gridIndex}:null};
  if(bellPort()&&s.leg==='station'&&s.phase==='battle')s.station=[bellPort().health,bellPort().shield];
  if(transit?.lane){const {e,gate,...motion}=transit;s.transit={motion,...escortLaneMarker(e)}}else delete s.transit;
@@ -682,7 +682,7 @@ const mineHailCalls=['mayday','demand','refuseBoarding','help','openFire'];
 const mineRecorderFields=['gun','mounts','turretMounts','gunStock','gunOwned','gunWear','kills','cargo','clearedBellCharges','rep','credits'];
 function retryGreyhavenConvoy(){
  const point=p.mission.bellFlight.returnEntry;
- p=Registry.pilot(JSON.parse(JSON.stringify(point)));p.mission.bellFlight.returnEntry=point;
+ p=restoreStoryCombatPilot(point);p.mission.bellFlight.returnEntry=point;
  p.port=null;p.loc=null;AudioDeck.stopVoice();radio=null;warp=null;stack.length=0;
  spawnLocal();enterFlight();
  const hole=laneRoutePort('hole:Dublin');flight.pos=V.add(hole.pos,[40,200,100]);
@@ -690,7 +690,7 @@ function retryGreyhavenConvoy(){
 }
 function retryBellWindow(){
  const point=p.mission.bellFlight.windowEntry;
- p=Registry.pilot(JSON.parse(JSON.stringify(point)));p.mission.bellFlight.windowEntry=point;
+ p=restoreStoryCombatPilot(point);p.mission.bellFlight.windowEntry=point;
  // This retry begins at the cleared hole. Replay its two orders, even if the
  // checkpoint was written while a transmission from the fight was on air.
  const s=p.mission.bellFlight;delete s.onAir;delete s.completedCall;
@@ -811,7 +811,10 @@ function bellLoss(e,credit){
   }
  }
  const key=s.leg+'/'+role,paid=p.mission.paidBell??=[];
- if(credit&&e.bellFoe&&!paid.includes(key)){paid.push(key);p.kills++;dropShipEquipment(e);dropRepairSupplies(e)}
+ if(e.bellFoe){
+  dropStorySalvage(e,'bell',key);
+  if(credit&&!paid.includes(key)){paid.push(key);p.kills++}
+ }
  if(focusId===e.id||objectiveId===e.id)selectBell();save();return true;
 }
 function updateBell(dt,from){

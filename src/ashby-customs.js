@@ -115,8 +115,8 @@ function resumeWatchReceiver(){
 function snapshotCustoms(){
   const s=p.mission?.customs;if(!s||p.system!=='Colorado')return;
   for(const e of world)if(e.watchRole&&!e.dead){
-    s.ships[e.watchRole]={pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,
-      health:e.health,shield:e.shield,leg:e.leg||0,fire:e.fire,pass:e.pass,scanReport:e.scanReport,scanned:e.scanned,watchArrival:e.watchArrival};
+    s.ships[e.watchRole]={...storyCombatCondition(e),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,
+      health:e.health,shield:e.shield,leg:e.leg||0,fire:e.fire,pass:e.pass,watchArrival:e.watchArrival};
   }
 }
 function spawnWatchShip(role,kind,name,model,pos,extra){

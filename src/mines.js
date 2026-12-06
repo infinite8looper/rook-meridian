@@ -5,8 +5,9 @@ function mineOwnerSafe(mine,target){
 }
 function mineClearance(pos,target,threshold){
  const delta=V.sub(target.pos,pos),distance=V.len(delta),pilot=target.kind==='player';
- const radius=pilot?pilotModelRadius():target.r||0;
+ const radius=pilot?pilotModelRadius():target.ashbyPod?contactTree(Landmarks.rescuePod()).radius*target.scale:target.r||0;
  if(distance>threshold+radius||distance<.001)return distance;
+ if(target.ashbyPod)return weaponRayContact(pos,V.mul(delta,1/distance),target,distance)?.distance??distance;
  const mesh=shipMesh(pilot?ship().model:target.model??0),basis=pilot?flight.direction:V.basis(target.yaw||0,target.pitch||0,target.roll||0);
  const hit=orientedMeshContact(mesh,target.pos,basis,pilot?pilotHullScale:target.scale||pilotHullScale,pos,V.mul(delta,1/distance),distance);
  return hit?hit.distance:distance;
@@ -17,14 +18,20 @@ function detonateMine(mine){
  const spec=mine.mineSpec||Hardware.mine[0];
  burst(mine.pos,'#ffb15b',24,65);soundAt('explosion',mine.pos,{size:40});
  if(spec.cartridge)effect3D('detonation',mine.pos,spec.radius);
- for(const target of mineTargets()){
+ const pod=obj(),targets=mineTargets();
+ if(pod?.ashbyPod&&!pod.dead)targets.push(pod);
+ for(const target of targets){
   if(mineOwnerSafe(mine,target))continue;
   const distance=spec.cartridge?mineClearance(mine.pos,target,spec.radius):dist(target.pos,mine.pos);
   if(distance>=spec.radius)continue;
   const falloff=Math.max(.35,1-distance/spec.radius),damage=spec.damage*falloff,shield=(spec.shieldDamage??spec.damage)*falloff;
   if(target.kind==='player')takeHit(damage,'explosive',shield);
+  else if(target.ashbyPod)damageAshbyPod(target,damage,target.pos);
   else if(target.kind==='escort')damageEscort(target,damage,shield,'explosive',mine.owner==='player');
-  else if(world.includes(target))hurt(target,damage,shield,'explosive',mine.owner!=='npc');
+  else if(world.includes(target)){
+   const attacker=mine.owner==='player'?'player':mine.damageOwner??combatAttackerId(getE(mine.ownerId));
+   hurt(target,damage,shield,'explosive',mine.owner!=='npc',false,attacker);
+  }
  }
  return true;
 }

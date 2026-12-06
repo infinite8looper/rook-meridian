@@ -40,3 +40,7 @@ a{color:#a5def0;text-decoration-thickness:1px;text-underline-offset:3px}a.smallB
 #saveName{min-height:40px;width:min(360px,100%);padding:9px 12px;background:#091722;color:var(--text,#f3f3ef);border:1px solid #78909b75;border-radius:3px}#saveName::placeholder{color:#a8bdc9}
 
 .meter.thruster .bar i{background:#c7a1fa}.speed>small{display:block;margin-top:4px;line-height:1.45;overflow-wrap:anywhere}
+
+.police-demand{position:absolute;z-index:12;top:20%;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;padding:9px 14px;color:#ecf6ff;background:#0b1926f2;border:1px solid #7496a5;pointer-events:auto}
+.police-demand[hidden]{display:none}.police-demand p{margin:3px 0}.police-demand span{font-size:12px}.police-demand button{min-height:36px;margin:5px 6px 0 0}
+@media(pointer:coarse){.police-demand button{min-height:44px}}

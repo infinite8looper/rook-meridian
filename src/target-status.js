@@ -66,10 +66,10 @@ function targetStatusPage(){
  if(report)readings.push(['Shield',Math.ceil(e.shield||0)+' · '+report.shieldType]);
  if(e.destination)readings.push(['Destination',DisplayNames.text(e.destination)]);
  const readout=readings.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('');
- const controls=button('Target hull','lock:'+e.id,'smallBtn')+(hasShipManifest(e)?button(report?'Refresh scan':'Scan cargo / equipment','contactscan:'+e.id,'smallBtn','Scan selected contact within 700 m',!canScanShip(e)):'');
+ const controls=button('Target hull','lock:'+e.id,'smallBtn')+(hasShipManifest(e)?button(report?'Refresh scan':'Scan cargo / equipment','contactscan:'+e.id,'smallBtn','Scan selected contact within '+displayDistance(cargoScannerRange),!canScanShip(e)):'');
  const installation=e.shelfBerth||e.shelfBattery;
  const details=report&&installation?'<section class="status-manifest"><h3>Gun emplacements</h3>'+report.weapons.map(m=>'<p>'+esc(m.label+' · '+m.name+' · '+m.range+' m')+'</p>').join('')+'</section>':report?'<section class="status-manifest"><h3>Cargo manifest</h3><p>'+esc(scanCargoText(report))+'</p>'+[['Magazines',report.magazines],['Permit',report.borderPermit],['Drive registration',report.driveSerial],['Customs seal',report.bond]].filter(([,value])=>value).map(([label,value])=>'<p>'+label+' · '+esc(value)+'</p>').join('')+'</section>':'';
- shell('Target status / '+p.system,e.name,'<div class="status-layout"><section class="status-instrument"><header><span>'+esc(report?.ship||contactClass(e))+'</span><nav class="contact-bands" aria-label="Schematic projection">'+headings+'</nav></header>'+statusFrame()+'<dl class="status-readings">'+readout+'</dl></section><aside class="status-equipment"><h2>'+(mounts.length?'Track fitting':'Contact information')+'</h2>'+parts+(!report&&hasShipManifest(e)?'<p>Scan within 700 m to resolve the fittings and read the hold.</p>':'')+details+'<div class="actions">'+controls+'</div></aside></div>');
+ shell('Target status / '+p.system,e.name,'<div class="status-layout"><section class="status-instrument"><header><span>'+esc(report?.ship||contactClass(e))+'</span><nav class="contact-bands" aria-label="Schematic projection">'+headings+'</nav></header>'+statusFrame()+'<dl class="status-readings">'+readout+'</dl></section><aside class="status-equipment"><h2>'+(mounts.length?'Track fitting':'Contact information')+'</h2>'+parts+(!report&&hasShipManifest(e)?'<p>Scan within '+displayDistance(cargoScannerRange)+' to resolve the fittings and read the hold.</p>':'')+details+'<div class="actions">'+controls+'</div></aside></div>');
  const host=ui.querySelector('.status-plot');if(host)paintTargetStatus(host,e,statusProjection,mounts);
 }
 
@@ -146,9 +146,9 @@ function updateLiveReturns(host){
   const readout=host.querySelector('.watch-readout'),scan=host.querySelector('[data-action="flightcmd:KeyO"]');
   if(readout&&scan){
    const eligible=contact?.watchRole&&!contact.watchRaider&&contact.watchArrival==null;
-   const message=eligible?(contact.scanReport?scanCargoText(contact.scanReport):'Unread declaration · '+displayDistance(dist(flight.pos,contact.pos))):'Select an arriving ship · scanner range 700 m';
+   const message=eligible?(contact.scanReport?.bond?scanCargoText(contact.scanReport):'Unread declaration · '+displayDistance(dist(flight.pos,contact.pos))):'Select an arriving ship · scanner range 700 m';
    if(readout.textContent!==message)readout.textContent=message;
-   scan.disabled=!eligible||!canScanShip(contact);
+   scan.disabled=!eligible||!canScanShip(contact)||!inInspectionRange(contact);
   }
  }
  if(list.band===band&&list.selected===selected&&worldClock-list.lastUpdate<.4)return;

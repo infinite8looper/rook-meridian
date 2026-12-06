@@ -18,7 +18,7 @@ function walkerPacketManifest(slot,outbound,route){
 }
 function walkerPacket(route,slot,pos,leg,outbound,fleet='hessian'){
  const e=fitSaffronFighter(fleet,saffronFactions[fleet],pos,slot,route.id.startsWith('bw04/')?furnacePatrolFitting(fleet,0):saffronFittings[fleet]);
- return Object.assign(e,{walkerPacket:route.id,packetFleet:fleet,packetSlot:slot,packetLeg:leg,packetOutbound:outbound,
+ return Object.assign(e,{walkerPacket:route.id,pilotLevel:route.id.startsWith('bw04/')?13:12,packetFleet:fleet,packetSlot:slot,packetLeg:leg,packetOutbound:outbound,
   name:route.name+' '+(slot+1),personality:'merchant',cargo:walkerPacketManifest(slot,outbound,route)});
 }
 function localPacketRoutes(){return chartedFurnace()?furnacePackets:walkerPacketRoutes}
@@ -102,7 +102,7 @@ function saveWalkerPackets(){
   passage:e.packetPassage,harborBay:e.harborBay,returned:e.routePrevious===laneRoutePort(packetRoute(e).hub)?.id,cargo:{...e.cargo},mineStock:e.mineStock,mineDelay:e.mineDelay,
   aggressed:e.aggressed,retaliating:e.retaliating,cruise:e.cruise,cruiseCharge:e.cruiseCharge,
   port:e.npcPort?{...e.npcPort,port:undefined,berthRoute:e.npcPort.berthRoute?{...e.npcPort.berthRoute,frame:undefined}:undefined}:null}));
- s.mines=world.filter(e=>e.packetMine&&!e.dead).map(e=>({type:e.packetMine,slot:e.packetOwner,pos:e.pos.slice(),vel:e.vel.slice(),life:e.life,safe:Math.max(0,e.safeUntil-simTime)}));
+ s.mines=world.filter(e=>e.packetMine&&!e.dead).map(e=>({type:e.packetMine,slot:e.packetOwner,damageOwner:e.damageOwner,pos:e.pos.slice(),vel:e.vel.slice(),life:e.life,safe:Math.max(0,e.safeUntil-simTime)}));
 }
 function restoreWalkerPackets(restore,arrival){
  const state=p.walkerTraffic;if(!state)return;
@@ -118,7 +118,7 @@ function restoreWalkerPackets(restore,arrival){
    e.docked=['docked','launchqueue'].includes(port.phase);
   }
  }
- for(const m of state.mines||[]){const spec=Hardware.mine.find(s=>s.id===m.type);if(spec)patrolMine(spec,m.pos,m.vel,m.life,m.safe,m.slot,'packet')}
+ for(const m of state.mines||[]){const spec=Hardware.mine.find(s=>s.id===m.type);if(spec)patrolMine(spec,m.pos,m.vel,m.life,m.safe,m.slot,'packet',m.damageOwner)}
 }
 
 function resumePacketFormation(){

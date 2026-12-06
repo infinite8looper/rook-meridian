@@ -328,6 +328,7 @@ The [scene construction register](SCENE-DETAIL.md) lists the reference pictures,
 - [x] Fly and settle the medical courier in a portrait phone viewport. Keep the waybill switch reachable after rotating the phone and switching between cockpit and chase cameras.
 - [x] Put the courier release, relay, formation, witness and tractor commands on the target display in both views. Keep the switch under the pilot’s finger while range and health readings refresh.
 - [x] Connect the center radar, hull diagram and hull-specific readout to Contacts, ship controls and the matching instrument page.
+- [x] Provide previous and next contact, previous and next hostile, nearest hostile and clear-target controls in both cockpit and chase views. Verify touch hit areas and preserve the active maneuver when selecting a return.
 - [ ] Review all cockpit artwork for unlabeled or inert switches and lamps. Give each usable control a legible symbol, press feedback and a ship function. Keep an action-by-action inventory for each hull and both camera views. Every pilot command, including situational mission actions, must be reachable by touch. Toggle switches must show their actual state. Warning lamps must acknowledge or inspect the underlying condition.
 
 ## After the storyline · navigation and presentation
@@ -448,14 +449,21 @@ Browser note: native Chrome automation follows the active window. Keep the game 
   - [ ] Four Winds (2), Azure Coast (2), Heartwater (2, one found), Winter Lotus (4, one found)
   - [ ] Crownwell (3, one found), Scholar’s Reach (2, one found), Greyhaven (2), Greenwater (2, one found), Cinder Reach (3, one found)
   - [x] Pair the four independent systems the jump-link match could not tell apart. Base positions settle them. [Pairing](RESEARCH.md#the-four-independent-systems)
-  - [ ] Far Passage (1), Aster (3), Lens Reach (2). Northwake has none.
+  - [x] Far Passage's Hawk wreck carries its two particle guns. Northwake has no native wrecks.
+  - [x] Recover the six independent freight pods and armored transport stores from Aster’s three wrecks. [Freight manifests](RESEARCH.md#aster-shipping-lanes-defense-stations-and-freight-wrecks)
+  - [ ] Lens Reach (2).
 - [x] Complete the native mining tables of the frontier systems. All 39 charted frontier fields are minable with the charted yield range, difficulty and mobile rocks.
 - [ ] Mine the 30 remaining house fields: Crownwell 1, Ironmere 3, Greenwater 5, Highfell 3, Meridian 5, Sunward 3, Red Mesa 2, Cinder Reach 6 and Ashenwald 2. These systems still fly generated layouts, so each needs its surveyed chart first. Gold, Silver, Copper, Cobalt and Diamonds fields need a rock look. Scholar’s Reach, Greyhaven and Eisenmark are done.
 - [ ] Bring the older fields’ static rock into line. The charts give static rock no yield, but Drift-23 veins, Hollow Dusk drift, Drift-37 and Hollow Lantern cells and Hollow Dawn fragments still release ore, and the Rift-7 seams use their own figures.
 - [x] Compare fixed weapon platforms in every frontier system. Rift-5 (25), Hollow Dawn (4) and Hollow Crown (4) now stand at their charted fixes, and Hollow Dusk’s two carry the charted hull.
-- [ ] Place the remaining charted platforms: Far Passage 2, Northwake 6, Aster 2, Lens Reach 6 and Rift-41 3. The first four systems fly generated layouts where the charted offsets put a platform beside a rival port. The Rift-41 three sit 10 km below the plane, inside the enlarged world.
+- [x] Far Passage's two Unioners platforms guard the miners' own base on the surveyed shipping chart. Both gates, both holes and the freeport share its coordinate system, including all thirteen lane rings.
+- [x] Place Northwake’s six defended rock platforms, two rival berths, four jump openings and twelve orbital relays on the original chart. [Source and flight geometry](RESEARCH.md#northwake-shipping-lanes-and-base-defenses)
+- [x] Restore Aster's two fortified stations, two Xenos pickets, eleven active and nine broken lane rings and three dark-matter clouds. The southern shipping lane now carries all four original corporate fleets. The independent northern lane and port populations, patrol schedules and cloud lightning remain open. [Source chart](RESEARCH.md#aster-shipping-lanes-defense-stations-and-freight-wrecks)
+- [ ] Place the remaining charted platforms in Lens Reach (6) and Rift-41 (3). Lens Reach uses a generated layout where the charted offsets put a platform beside a rival port. The Rift-41 three sit 10 km below the plane, inside the enlarged world.
 - [ ] Correct the platform hulls and guns that still differ: Drift-23 has ten batteries at 520 points against seven eight-gun company platforms at 1,052.81 and three outlaw rocks at 1,231.79, and Wayfarer’s three have 520 against 657.34.
-- [ ] Compare patrol-path flights in the remaining frontier systems. Only Rift-7, Rift-11 and the four systems with the outsider patrol have charted flights. `scripts/research/platform-census.mjs` lists each chart’s path labels.
+- [ ] Compare patrol-path flights in the remaining frontier systems. `scripts/research/platform-census.mjs` lists each chart’s path labels.
+  - [x] Fly the eastern Warrant Guild circuit and three Castaway routes from Verdant Gate in Drift-23. [Patrol records](RESEARCH.md#drift-23-patrols)
+  - [x] Fly Hollow Crown’s three-leg Guild warrant patrol in the Trial Cloud. Twelve other Hi02 patrol paths remain. [Patrol records](RESEARCH.md#hollow-crown-warrant-patrol)
 - [x] Trade individual missile, mine and countermeasure rounds, keep their bins and resale value across refits and saves, and record cartridge models in the notebook.
 - [x] Retain purchased hardware while enforcing hull equipment class.
 - [x] Add cargo manifest, jettison, and recovery without duplication.
@@ -596,7 +604,9 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [ ] Visually verify chart styling, hidden details and survey broker menus.
 - [x] Add persistent wreck, artifact-signal and jump-hole discovery.
 - [x] Audit original scanner and tractor ranges. Every retail hull package carries the same scanner (2,500 m contacts, 2,000 m cargo scan) and tractor (1,500 m reach, 2,000 m/s).
-- [ ] Decide whether to adopt them. The game scans cargo at 700 m and tractors at 115 m beyond the object's radius, shows contacts at any range outside clouds. Thirteen checks use the 700 m scan distance and thirteen scripts use the pickup distance, several of them contested recoveries.
+- [x] Give ordinary ship manifests the 2,000 m scan through the flight control, contact list and targeting console. Close-range permits, seals and serials retain their mission-specific 700 m readers.
+- [x] Apply the 2,500 m scanner to ordinary ships, loose cargo, mines and torpedoes. Retain navigation markers and old chart fixes. Drop live locks and formation tracking on contact loss. Check both radar scales and interference at each endpoint.
+- [ ] Implement and verify the original tractor reach and extension speed. Audit the 115 m recovery interactions individually, including contested cargo.
 - [ ] Audit original broker offerings.
 
 ## Local discovery pass
@@ -635,7 +645,10 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [ ] Verify service-bay controls, salvage effects and ship trade feedback visually.
 - [x] Match original prices and carry limits. Both canisters cost 200 credits and all 31 hulls carry the retail limit.
 - [x] Restore 600 original hull points per nanobot and 300 original shield points per battery. A single press uses the number actually needed, up to the pilot’s reserve. Check starter and heavy hull conversions, armour upgrades and a partially recharged collapsed shield.
-- [ ] Match original drop distributions. Retail lists each canister separately by toughness level: nanobots 8 to 19%, batteries 27 to 44%, one each at low levels up to six to ten at level 19. The game makes one roll (12% nanobots, 30% batteries) for one to three.
+- [x] Apply the original carried-cargo survival intervals to all 38 trade goods and the 5,000 m player-worth radius. Preserve the surviving portion and its age through the tractor.
+- [x] Implement the 86 additional rank-based freight rolls, inclusive quantities, exact recovery and partial-hold reload.
+- [x] Use all 38 rank-based repair drops, including independent supply rolls, inclusive counts, the rank-100 upper boundary and the Nomad exemption.
+- [ ] Replace the gun-class rank fallback with surveyed original spawn grades as individual campaign and independent encounters are reconstructed.
 
 ## Shield recovery pass
 

@@ -258,9 +258,9 @@ globalThis.Registry = (() => {
     "Rika Sato": "Ena Senda",
     "Rika": "Ena",
     "Sato": "Senda",
-    "Aster Chain": "Aster Chain",
     "Marta Aster": "Marta Yarrow",
-    "Aster": "Yarrow"
+    "Ms Aster": "Ms Yarrow",
+    "Ms. Aster": "Ms. Yarrow"
   };
   const vessels = {
     "Battleship Missouri": "Battleship Platte",

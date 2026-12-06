@@ -1,20 +1,30 @@
 'use strict';
 function npcCargo(e){
+ if(storyUsesAssignedCargo(e)){
+  // Preserve manifests seen in older pilots. A new scripted fighter with only ammunition has an empty trade hold.
+  if(!e.cargo||e.generatedCargo&&!e.scanReport?.cargo)e.cargo={...e.scanReport?.cargo};
+  delete e.generatedCargo;
+  return e.cargo;
+ }
  if(e.cargo)return e.cargo;
  e.cargo={};if(!['enemy','traffic'].includes(e.kind)||e.structure||e.capital||e.patrol)return e.cargo;
  const exports=(localProfile.exports||[]).map(name=>U.goods.find(g=>g.name===name)).filter(g=>g&&!g.artifact),pool=exports.length?exports:U.goods.filter(g=>!g.artifact);
  const seed=hash(p.system+'/'+e.name+'/'+(e.routeLeg||0)),good=pool[seed%pool.length],hull=U.ships[e.hullIndex??e.model],capacity=hull?.cargo||20;
- if(good)e.cargo[good.name]=Math.min(capacity,e.personality==='merchant'?8+seed%17:1+seed%4);
+ if(good){e.cargo[good.name]=Math.min(capacity,e.personality==='merchant'?8+seed%17:1+seed%4);e.generatedCargo=true}
  return e.cargo;
 }
 function npcCargoText(e){const entries=Object.entries(npcCargo(e));return entries.length?entries.map(([name,count])=>count+' × '+name).join(', '):'Empty commodity hold'}
-function hasShipManifest(e){return !!e&&(e.depotTube||e.freightSlot!==undefined||e.prisonBatteries||e.shelfBerth||e.boardHauler||e.boardTender||['enemy','traffic'].includes(e.kind))}
-function canScanShip(e){return hasShipManifest(e)&&!e.dead&&!e.docked&&e.watchArrival==null&&sensorVisible(e)&&!transit&&!warp&&dist(e.pos,flight.pos)<=700+e.r}
+function hasShipManifest(e){return !!e&&(e.depotTube||e.freightSlot!==undefined||e.prisonBatteries||e.stationGuns||e.shelfBerth||e.boardHauler||e.boardTender||['enemy','traffic'].includes(e.kind))}
+// Both original scanner models read ship cargo at 2,000 m. Contract instruments
+// that authenticate a permit, seal or drive serial still require a close reading.
+const cargoScannerRange=2000;
+function inInspectionRange(e){return dist(e.pos,flight.pos)<=700+e.r}
+function canScanShip(e){return hasShipManifest(e)&&!e.dead&&!e.docked&&e.watchArrival==null&&sensorVisible(e)&&!transit&&!warp&&dist(e.pos,flight.pos)<=cargoScannerRange+e.r}
 function scanCargoText(report){const rows=Object.entries(report.cargo);return rows.length?rows.map(([name,count])=>count+' × '+name).join(', '):'Empty commodity hold'}
 function scanShip(e){
- if(!canScanShip(e)){notify('Scan unavailable · select a ship within 700 m');return false}
+ if(!canScanShip(e)){notify('Scan unavailable · select a ship within '+displayDistance(cargoScannerRange));return false}
  if(isWalkerRig(e))return scanWalkerRig(e);
- if(e.shelfBattery||e.shelfBerth)return scanShelfWorks(e);
+ if(e.stationGuns||e.shelfBattery||e.shelfBerth)return scanShelfWorks(e);
  prepareNpc(e);const hull=U.ships[e.hullIndex??e.model];
  const heavy=twinBatteryShip(e);
  const weapons=npcWeaponMounts(e,true).map(m=>{
@@ -37,7 +47,10 @@ function scanShip(e){
   inspectPatrolStores(e,'mooring');const route=currentPatrolRoute(e.saffronPatrol);
   e.scanReport.destination=route.area?furnaceAreaLabel(route.area):route.name+' · leg '+(e.patrolLeg+1)+'/'+route.legs.length;
   e.scanReport.activity=route.area?({scavenger:'Working the wreck field',scout:'Scouting',hunterScout:'Scouting'})[route.kind]||(e.patrolPlace?'Area wing':'Area leader'):e.patrolPlace?'Patrol wing':'Patrol leader';
+  e.scanReport.activity+=' · D'+e.pilotLevel;
  }
+ if(e.asterTrade&&e.asterTrade!=='transport')inspectPatrolStores(e,'mooring');
+ if(e.asterTrade)Object.assign(e.scanReport,{ship:e.vesselClass,role:e.asterTrade==='transport'?'Freight transport':'Trade escort',destination:asterTradeGate(e).name,activity:'Shipping lane · D'+e.pilotLevel});
  if(e.claimTrain){
   e.scanReport.ship=e.claimArmored?'Armored transport':e.largeTrain?'Long freight train':'Freight train';e.scanReport.role=e.claimArmored?'Bonded cargo carrier':'Ore carrier';e.scanReport.destination=claimFreightPort(e)?.name;
   const phase=e.claimVisit?.phase;e.scanReport.activity=phase?({dock:e.claimArmored?'Entering receiving bay':'Coupling',unload:'Discharging cargo',load:'Taking on cargo',release:e.claimArmored?'Backing out of receiving bay':'Clearing the moor'})[phase]:e.claimPassage?'Crossing the jump gate':'Hauling on the claim route';
@@ -53,8 +66,8 @@ function scanShip(e){
    e.scanReport.cargo[U.guns[index].name]=1;observeWare('gun',index,'Scanned interceptor hold');
   }
  }
- if(e.arrestRole==='subject'&&p.mission?.arrest?.phase==='contact'&&arrestJob().variant===1)e.scanReport.cargo['Occupied custody capsule']=1;
- if(e.disposalRole&&p.mission?.disposal?.phase==='carrier'&&e.disposalRole===p.mission.disposal.owner){
+ if(inInspectionRange(e)&&e.arrestRole==='subject'&&p.mission?.arrest?.phase==='contact'&&arrestJob().variant===1)e.scanReport.cargo['Occupied custody capsule']=1;
+ if(inInspectionRange(e)&&e.disposalRole&&p.mission?.disposal?.phase==='carrier'&&e.disposalRole===p.mission.disposal.owner){
   e.scanReport.cargo[disposalItem(step())]=1;
   if(step().variant===1)e.scanReport.cargo.Pharmaceuticals=(e.scanReport.cargo.Pharmaceuticals||0)+1;
  }
@@ -62,20 +75,22 @@ function scanShip(e){
  if(e.huntRole==='freight0'&&reachPatrol())e.scanReport.locator='Verdant Reach tug · one short pulse, two long';
  for(const m of weapons)observeWare('gun',m.index,'Ship scan');
  for(const name of Object.keys(e.scanReport.cargo))observeCargo(name,'Cargo scan');
- if(scanBorderShip(e))return true;
- if(scanWarrantShip(e))return true;
- if(e.recoveryRole==='carrier'){
-  const st=step();
-  p.mission.recovery.identified=true;recoveryCall('challenge');notify('Matched '+st.units+' contract seals · '+e.name);save();return true;
+ if(inInspectionRange(e)){
+  if(scanBorderShip(e))return true;
+  if(scanWarrantShip(e))return true;
+  if(e.recoveryRole==='carrier'){
+   const st=step();
+   p.mission.recovery.identified=true;recoveryCall('challenge');notify('Matched '+st.units+' contract seals · '+e.name);save();return true;
+  }
+  if(step()?.barrera&&e.passageRole==='wing'){p.passageScanned=true;save()}
+  if(scanWatchShip(e))return true;
  }
- if(step()?.barrera&&e.passageRole==='wing'){p.passageScanned=true;save()}
- if(scanWatchShip(e))return true;
- say('Cargo: '+scanCargoText(e.scanReport)+'. Weapon: '+e.scanReport.weapon+'. Shield strength '+Math.ceil(e.scanReport.shield)+'.','Scanner');notify('Scan complete · '+scanCargoText(e.scanReport),5000);clearEscortInspection(e);return true;
+ say('Cargo: '+scanCargoText(e.scanReport)+'. Weapon: '+e.scanReport.weapon+'. Shield strength '+Math.ceil(e.scanReport.shield)+'.','Scanner');notify('Scan complete · '+scanCargoText(e.scanReport),5000);if(inInspectionRange(e))clearEscortInspection(e);return true;
 }
 function scanReportBody(e){
  if(!hasShipManifest(e))return '';
  const report=e.scanReport,control=button(report?'Refresh scan':'Scan cargo / equipment','contactscan:'+e.id,'smallBtn','O · Scan selected ship',!canScanShip(e));
- if(!report)return '<div class="section"><h3>Cargo scanner</h3><p>Scan within 700 m to identify cargo and combat equipment.</p>'+control+'</div>';
+ if(!report)return '<div class="section"><h3>Cargo scanner</h3><p>Scan within '+displayDistance(cargoScannerRange)+' to identify cargo and combat equipment.</p>'+control+'</div>';
  const rows=[['Hull',report.ship+' · '+report.role],['Faction',report.faction]];
  if(report.pilot)rows.push(['Pilot',report.pilot]);
  if(report.destination)rows.push(['Declared destination',report.destination]);
@@ -104,10 +119,38 @@ function scanReportBody(e){
  return '<div class="section"><h3>Scan report</h3><p>Recorded '+Math.max(0,Math.floor(simTime-report.time))+' flight seconds ago. Refresh within range for current readings.</p>'+contents+control+'</div>';
 }
 
-function dropNpcCargo(e){if(e.cargoReleased)return;e.cargoReleased=true;let offset=0;for(const [good,count] of Object.entries(npcCargo(e))){if(count<=0)continue;add('salvage',good+' canister',V.add(e.pos,[offset*8,0,0]),{good,amount:count,r:3,scale:2,cargoAge:e.cargoAge?.[good]||0});offset++}e.cargo={}}
-function recoverCommodity(e){if(e.dead||!U.goods.some(g=>g.name===e.good))return false;const available=e.amount??1,count=Math.min(available,Math.max(0,holdSize()-load()));if(!count){notify('Cargo hold full');return false}
+// mLootProps gives all 38 trade goods one initial unit and one more per
+// interval of nearby pilot worth, up to 150 units or the actual manifest.
+const freightDropWorth={
+ 'Food Rations':2963,Water:1852,Oxygen:741,'H-Fuel':8424,Pharmaceuticals:5260,'Consumer Goods':3432,
+ 'Scrap Metal':185,'Hull Panels':2222,'Engine Components':6250,Optronics:4667,'Mining Machinery':4167,
+ 'Construction Machinery':2778,Diamonds:10476,Niobium:5926,Gold:7870,Silver:5185,Copper:741,
+ Cobalt:3333,Beryllium:3333,Boron:3333,'Basic Alloy':1111,'Super Alloy':2222,'High-Temperature Alloy':1778,
+ Hydrocarbons:1111,Superconductors:2222,Polymers:1667,'Optical Chips':2222,'Gate/Lane Parts':3889,
+ 'Light Arms':7671,'Luxury Consumer Goods':4000,'Luxury Food':4444,Fertilizer:1111,'Terraforming Gases':139,
+ MOX:5333,'Toxic Waste':56,'Alien Organisms':1587,Artifacts:8571,Cardamine:11905
+};
+function survivingFreight(good,carried,worth){
+ const interval=freightDropWorth[good];
+ return interval&&worth>=0?Math.min(carried,150,1+Math.floor(worth/interval)):0;
+}
+function dropNpcCargo(e,eligible=playerEarnedPhantomLoot(e)){
+ if(e.cargoReleased)return;
+ e.cargoReleased=true;
+ const contents=npcCargo(e);e.cargo={};
+ if(!eligible)return;
+ const worth=e.salvageWorth??nearbyPilotWorth(e);
+ let offset=0;
+ for(const [good,carried] of Object.entries(contents)){
+  const amount=survivingFreight(good,carried,worth);
+  if(amount<=0)continue;
+  add('salvage',good+' canister',V.add(e.pos,[offset*8,0,0]),{good,amount,r:3,scale:2,cargoAge:e.cargoAge?.[good]||0});
+  offset++;
+ }
+}
+function recoverCommodity(e,instant=true){if(e.dead||!U.goods.some(g=>g.name===e.good))return false;const available=e.amount??1,count=Math.min(available,Math.max(0,holdSize()-load()));if(!count){notify('Cargo hold full');return false}
  if(PERISHABLE_SECONDS[e.good]){p.cargoAge=p.cargoAge||{};p.cargoAge[e.good]=Math.max(p.cargo[e.good]>0?p.cargoAge[e.good]||0:0,e.cargoAge||0)}
- tractorEffect(e);p.cargo[e.good]=(p.cargo[e.good]||0)+count;e.amount=available-count;e.dead=e.amount===0;
+ if(instant)tractorEffect(e);p.cargo[e.good]=(p.cargo[e.good]||0)+count;e.amount=available-count;e.dead=e.amount===0;
  if(e.furnaceVein&&e.dead){delete p.furnaceDiamonds[e.furnaceVein];observeCargo(e.good,'Cinder Assay prospecting')}
  sound('tractor');notify('Tractored · '+count+' × '+e.good);save();return true;
 }
