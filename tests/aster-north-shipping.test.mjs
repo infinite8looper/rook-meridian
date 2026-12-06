@@ -56,8 +56,8 @@ test('Zoner freighters scan as peaceful traders with the D8 and D7 guns, magazin
 
 test('northern and southern arrivals coexist, share nearby traffic density and keep separate group names and ownership through reload',()=>{
  const run=survey();
- run("flight.pos=asterLaneEnd(true,false).pos;draw(true,[.1,.8,.1,.9,.2,.1]);const southern=ships();flight.pos=asterLaneEnd(false,false).pos;");
- assert.ok(run("for(let i=0;i<32;i++)advance(southern,.1);southern.length===2&&southern.every(e=>e.asterLeg==='cross')"));
+ run("const inner=asterLaneEnd(true,false),along=V.unit(V.sub(asterLaneEnd(true,true).pos,inner.pos));flight.pos=V.add(inner.pos,V.mul(along,5200));draw(true,[.1,.8,.1,.9,.2,.1]);const southern=ships();flight.pos=asterLaneEnd(false,false).pos;");
+ assert.ok(run("for(let i=0;i<300&&southern.some(e=>e.asterLeg!=='cross');i++)advance(southern,.1);southern.length===2&&southern.every(e=>e.asterLeg==='cross')"));
  // Fill all but one berth in the local traffic budget with existing vessels.
  run("const traffic=nearby();for(let i=traffic.length;i<5;i++)add('traffic','Local traffic '+i,V.add(flight.pos,[0,300,i*90]),{r:8});");
  assert.ok(run("nearby().length===5&&draw(false,[.24,.9,.1,.9,.1])&&ships().length===2"));

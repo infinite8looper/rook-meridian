@@ -23,6 +23,59 @@ function insideAsterTrade(pos,south=true){
  const yaw=south?asterTradeYaw:asterNorthYaw,[x,y,z]=V.sub(pos,south?asterTradeCenter:asterNorthCenter),c=Math.cos(yaw),s=Math.sin(yaw);
  return Math.abs(x*c-z*s)<=260&&Math.abs(y)<=260&&Math.abs(x*s+z*c)<=(south?19010:15260);
 }
+const asterFreeportCenter=asterPoint([-9584,0,-2415]);
+function insideAsterFreeport(pos){return dist(pos,asterFreeportCenter)<=4000}
+function asterGuardPoint(group,leg){
+ const rand=seeded('Aster freeport guard '+group),phase=rand()*Math.PI*2,tilt=rand()*.8-.4;
+ const angle=phase+leg*Math.PI/2,radius=1650+rand()*650;
+ return V.add(asterFreeportCenter,[Math.sin(angle)*radius,260+Math.sin(angle+tilt)*310,Math.cos(angle)*radius]);
+}
+function spawnAsterGuard(state,capacity){
+ const count=2+Math.floor(Math.random()*2);
+ if(count>capacity)return;
+ const group=state.next,port=laneRoutePort('Ames Research Station');
+ for(let start=0;start<4;start++){
+  const home=asterGuardPoint(group,start),next=(start+1)%4,direction=V.unit(V.sub(asterGuardPoint(group,next),home));
+  const yaw=Math.atan2(direction[0],direction[2]),pitch=Math.asin(direction[1]),basis=V.basis(yaw,pitch);
+  const seats=Array.from({length:count},(_,i)=>i?mountToWorld(asterZonerSeats[i-1],home,basis,1):home);
+  if(seats.some(pos=>dist(pos,flight.pos)<750||world.some(e=>!e.dead&&dist(e.pos,pos)<(e.r||0)+100)))continue;
+  state.next++;
+  for(const [slot,pos] of seats.entries()){
+   const e=createAsterTrader(4,slot?'wing':'escort',slot,group,false,false,pos);
+   Object.assign(e,{asterLeg:'guard',guardLeg:next,yaw,pitch,roll:0,vel:V.mul(direction,75),
+    name:port.name+' guard '+(group+1)+'–'+(slot+1)});
+  }
+  return;
+ }
+}
+function updateAsterFreeport(dt){
+ if(!chartedAster()||p.port||p.mission||warp||transit||flight.sequence||!insideAsterFreeport(flight.pos)||insideAsterTrade(flight.pos,false))return false;
+ const state=p.asterTraffic??={wait:15,next:0};state.portWait=(state.portWait??10)-dt;
+ if(state.portWait<=0){
+  const near=world.filter(e=>isFlightVessel(e)&&!e.dead&&!e.docked&&insideAsterFreeport(e.pos));
+  state.portWait=near.some(isHostile)?20:10;
+  if(near.length<9){
+   const roll=Math.random(),capacity=9-near.length;
+   if(roll<.04)spawnAsterGuard(state,capacity);
+   else if(roll<.26)spawnAsterPortFreight(state,capacity,false);
+   else if(roll<.36)spawnAsterPortFreight(state,capacity,true);
+  }
+ }
+ return true;
+}
+function flyAsterGuard(e,dt){
+ const leader=asterTradeLeader(e);let point;
+ if(leader&&leader!==e){
+  point=mountToWorld(asterZonerSeats[e.asterSlot-1],leader.pos,V.basis(leader.yaw,leader.pitch,leader.roll),1);
+  e.guardLeg=leader.guardLeg;
+ }else{
+  point=asterGuardPoint(e.asterGroup,e.guardLeg);
+  if(dist(e.pos,point)<95){e.guardLeg=(e.guardLeg+1)%4;point=asterGuardPoint(e.asterGroup,e.guardLeg)}
+ }
+ const delta=V.sub(point,e.pos),gap=V.len(delta),detour=npcSceneryDetour(e,null,V.unit(delta),gap);
+ const speed=leader===e?75:Math.min(115,V.len(leader?.vel||[0,0,0])+.65*gap);
+ steerPatrol(e,detour?V.add(e.pos,V.mul(detour,160)):point,speed,dt);
+}
 function asterLaneEnd(south,gateward){
  const name=(south?'gate:Colorado':'gate:Shikoku')+' → Ames Research Station';
  const start=world.find(e=>e.laneRoute===name&&e.laneForward);
@@ -59,13 +112,38 @@ function asterWingSeat(e){
  if(e.asterDouble&&e.asterSlot===1)return [0,-50,-300];
  return asterFreightSeats[e.asterSlot-(e.asterDouble?2:1)];
 }
-// Existing pilot saves use outbound=true for Colorado, regardless of the current lane.
-function spawnAsterTrade(state,capacity,south=true,zoner=false){
+function asterTradeManifest(zoner){
  const pick=zoner?1:Math.random(),fleet=zoner?4:pick<.26?0:pick<.42?1:pick<.68?2:3;
- const double=!zoner&&Math.random()>=5/8,outbound=Math.random()<.5,gateward=south===outbound;
+ const double=!zoner&&Math.random()>=5/8,outbound=Math.random()<.5;
  const roles=zoner?['freighter']:double?['transport','transport']:['transport'];
  if(Math.random()<.5)roles.push('escort');
  const wings=Math.floor(Math.random()*(double?2:3));for(let i=0;i<wings;i++)roles.push('wing');
+ return {fleet,double,outbound,roles};
+}
+function spawnAsterPortFreight(state,capacity,zoner){
+ const {fleet,double,outbound,roles}=asterTradeManifest(zoner);
+ if(roles.length>capacity)return;
+ const port=laneRoutePort('Ames Research Station'),ring=asterLaneEnd(outbound,false);
+ const frame=berthFrame(port),axis=V.unit(V.sub(ring.pos,frame.exit)),yaw=Math.atan2(axis[0],axis[2]);
+ const pitch=Math.asin(axis[1]),basis=V.basis(yaw,pitch);
+ // Clear the occupied docking fairway before mixing with the departing
+ // freighters. A pilot in formation can follow them to either jump gate.
+ for(let trySeat=0;trySeat<8;trySeat++){
+  const spread=(trySeat%2?-1:1)*(200+110*trySeat);
+  const center=mountToWorld([spread,220+70*trySeat,900+130*trySeat],frame.exit,basis,1);
+  const seats=roles.map((role,slot)=>slot?mountToWorld(asterWingSeat({faction:asterCarriers[fleet],asterSlot:slot,asterDouble:double}),center,basis,1):center);
+  if(seats.some(pos=>dist(flight.pos,pos)<750||!insideAsterFreeport(pos)||world.some(e=>!e.dead&&!e.docked&&dist(e.pos,pos)<(e.r||0)+140)))continue;
+  const group=state.next++;
+  for(const [slot,pos] of seats.entries()){
+   const e=createAsterTrader(fleet,roles[slot],slot,group,double,outbound,pos);
+   Object.assign(e,{asterLeg:'cross',yaw,pitch,vel:V.mul(axis,90)});
+  }
+  return;
+ }
+}
+// Existing pilot saves use outbound=true for Colorado, regardless of the current lane.
+function spawnAsterTrade(state,capacity,south=true,zoner=false){
+ const {fleet,double,outbound,roles}=asterTradeManifest(zoner),gateward=south===outbound;
  if(roles.length>capacity)return;
  const entry=asterLaneEnd(south,!gateward),exit=asterLaneEnd(south,gateward);
  if(!entry||!exit)return;
@@ -101,7 +179,7 @@ function spawnAsterTrade(state,capacity,south=true,zoner=false){
  }
 }
 function updateAsterTrade(dt,south=true){
- if(!chartedAster()||p.port||p.mission||warp||transit&&!transit.lane||flight.sequence||!insideAsterTrade(flight.pos,south))return false;
+ if(!chartedAster()||p.port||p.mission||warp||transit&&!transit.lane||flight.sequence||!insideAsterTrade(flight.pos,south)||south&&!transit&&insideAsterFreeport(flight.pos))return false;
  const state=p.asterTraffic??={wait:15,next:0},clock=south?'wait':'northWait';
  state[clock]=(state[clock]??15)-dt;
  if(state[clock]<=0){
@@ -117,6 +195,7 @@ function updateAsterTrade(dt,south=true){
 }
 function asterTradeGate(e){return laneRoutePort(e.asterOutbound?'gate:Colorado':'gate:Shikoku')}
 function flyAsterTrade(e,dt){
+ if(e.asterLeg==='guard'){flyAsterGuard(e,dt);return}
  const gate=asterTradeGate(e),south=e.asterLeg==='south',cross=e.asterLeg==='cross';
  const gateward=south===e.asterOutbound,end=cross?asterLaneEnd(e.asterOutbound,true):asterLaneEnd(south,gateward);
  let target=gate;
@@ -165,7 +244,7 @@ function saveAsterTrade(){
  state.ships=world.filter(e=>e.asterTrade&&!e.dead).map(e=>{
   const lane=e.npcLane;
   return {...combatShipSnapshot(e),fleet:asterCarriers.indexOf(e.faction),role:e.asterTrade,slot:e.asterSlot,group:e.asterGroup,double:e.asterDouble,outbound:e.asterOutbound,
-   asterLeg:e.asterLeg,cargo:{...npcCargo(e)},cargoAge:e.cargoAge,retaliating:e.retaliating,aggressed:e.aggressed,fleeing:e.fleeing,cruise:e.cruise,missileStock:e.missileStock,mineStock:e.mineStock,mineDelay:e.mineDelay,
+   asterLeg:e.asterLeg,guardLeg:e.guardLeg,cargo:{...npcCargo(e)},cargoAge:e.cargoAge,retaliating:e.retaliating,aggressed:e.aggressed,fleeing:e.fleeing,cruise:e.cruise,missileStock:e.missileStock,mineStock:e.mineStock,mineDelay:e.mineDelay,
    npcLane:lane?{...lane,entry:gridKey(getE(lane.entry)),exit:gridKey(getE(lane.exit))}:null};
  });
  state.mines=world.filter(e=>e.asterMine&&!e.dead).map(e=>({serial:e.asterOwner,...mineFlightRecord(e)}));
@@ -179,6 +258,7 @@ function restoreAsterTrade(restore,arrival){
  for(const {fleet,role,slot,group,double,outbound,npcLane,...data} of state.ships||[]){
   const e=createAsterTrader(fleet,role,slot,group,double,outbound,data.pos);
   Object.assign(e,data);
+  if(e.asterLeg==='guard')e.name=laneRoutePort('Ames Research Station').name+' guard '+(group+1)+'–'+(slot+1);
   if(npcLane){
    const entry=gridRing(npcLane.entry),exit=gridRing(npcLane.exit);
    if(entry&&exit)e.npcLane={...npcLane,entry:entry.id,exit:exit.id};

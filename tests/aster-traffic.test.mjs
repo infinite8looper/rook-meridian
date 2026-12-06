@@ -86,3 +86,40 @@ test('the Hawk can lay its fitted mine, and an active mine retains its owner and
  assert.ok(run("const active=world.find(e=>e.asterMine);!!active&&hawk.mineStock===19&&active.ownerId===hawk.id&&active.damageOwner===hawk.damageId"));
  assert.ok(run("const minePos=active.pos.slice(),remaining=active.life;save();startPilot('free');const mine=world.find(e=>e.asterMine),owner=getE(mine.ownerId);owner.asterTrade==='escort'&&owner.mineStock===19&&owner.retaliating&&mine.damageOwner===owner.damageId&&dist(mine.pos,minePos)===0&&remaining===mine.life"));
 });
+
+test('the freeport calls its D8 Zoner guard and lower-level wings on the local clock and keeps their route through reload',()=>{
+ const run=survey();run(`flight.pos=V.add(asterFreeportCenter,[0,900,0]);const guard=()=>world.filter(e=>e.asterLeg==='guard'&&!e.dead);
+  const tickGuard=(dt,roll)=>{const random=Math.random;let i=0;Math.random=()=>roll[i++]??.5;
+   try{return updateAsterFreeport(dt)}finally{Math.random=random}};
+ `);
+ assert.ok(run('insideAsterFreeport(V.add(asterFreeportCenter,[4000,0,0]))&&!insideAsterFreeport(V.add(asterFreeportCenter,[4001,0,0]))'));
+ assert.ok(run('tickGuard(9.9,[0])&&!guard().length&&tickGuard(.11,[.36])&&!guard().length'));
+ assert.ok(run('tickGuard(10,[.01,.9])&&guard().length===3'));
+ assert.deepEqual(json(run,'guard().map(e=>[e.pilotLevel,U.ships[e.hullIndex].registry,e.faction])'),
+  [[8,'Hawk','Zoners'],[7,'Startracker','Zoners'],[7,'Startracker','Zoners']]);
+ assert.ok(run(`const oldPos=guard()[0].pos.slice();
+  for(let i=0;i<200;i++)for(const e of guard())flyAsterTrade(e,.05);
+  dist(oldPos,guard()[0].pos)>500&&guard().every(e=>insideAsterFreeport(e.pos))`));
+ assert.ok(run(`const pos=guard()[1].pos.slice(),leg=guard()[1].guardLeg,label=guard()[1].name;
+  guard()[0].cmStock=6;const wait=p.asterTraffic.portWait;save();startPilot('free');
+  guard().length===3&&guard()[0].cmStock===6&&guard()[1].name===label&&guard()[1].guardLeg===leg&&dist(guard()[1].pos,pos)<.001&&p.asterTraffic.portWait===wait`));
+ assert.ok(run('guard()[0].dead=true;const survivor=guard()[0],before=survivor.pos.slice();flyAsterTrade(survivor,.1);dist(survivor.pos,before)>5'));
+});
+
+test('freeport trade rolls feed four corporate carriers or Zoner freight into the working gate routes',()=>{
+ const run=survey();run(`flight.pos=V.add(asterFreeportCenter,[0,910,0]);
+  const area=(rolls)=>{const orig=Math.random;Math.random=()=>rolls.shift()??.9;
+   try{return updateAsterFreeport(10)}finally{Math.random=orig}};
+  const atPort=()=>world.filter(e=>e.asterTrade&&!e.dead);
+  const depart=(group)=>{for(let i=0;i<1400&&!group.every(e=>e.dead);i++)for(const e of group)if(!e.dead&&!updateNpcLane(e,.1))flyAsterTrade(e,.1)};
+ `);
+ for(const [pick,fleet] of [[.25,0],[.26,1],[.42,2],[.68,3]]){
+  assert.ok(run(`area([.04,${pick},.2,.15,.9,.1]);const grp${fleet}=atPort();grp${fleet}.length===1&&grp${fleet}[0].faction===asterCarriers[${fleet}]&&grp${fleet}[0].asterLeg==='cross'&&npcCargo(grp${fleet}[0])`));
+  assert.ok(run(`depart(grp${fleet});grp${fleet}.every(e=>e.dead&&dist(e.pos,asterTradeGate(e).pos)<22)`));
+ }
+ assert.ok(run("area([.26,.9,.1,.85]);const zoners=atPort();zoners.map(e=>e.asterTrade).join()==='freighter,escort,wing,wing'&&zoners.every(e=>!e.asterOutbound)"));
+ assert.ok(run("for(const e of zoners)flyAsterTrade(e,.1);save();startPilot('free');const restored=atPort();restored.length===4&&restored.every(e=>e.asterLeg==='cross');"));
+ assert.ok(run("depart(restored);restored.every(e=>e.dead&&dist(e.pos,laneRoutePort('gate:Shikoku').pos)<22)"));
+ assert.ok(run("flight.pos=asterLaneEnd(true,false).pos;!updateAsterTrade(15,true)&&updateAsterFreeport(.1)"));
+ assert.ok(run("flight.pos=asterLaneEnd(false,false).pos;!updateAsterFreeport(20)&&updateAsterTrade(.1,false)"));
+});
