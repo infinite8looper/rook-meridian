@@ -127,6 +127,7 @@ function entityRayHit(from,axis,e,margin=0){
 function fractureRock(rock,good){
  if(rock.dead)return;
  rock.dead=true;
+ if(rock.texasDrifter)rock.ore=texasScrapYield();
  if(rock.spireStone)(p.spireMined??={})[rock.spireStone]=true;
  if(rock.furnaceFragment&&rock.ore)releaseFurnaceDiamond(rock);
  else for(let i=0;i<(rock.ore??1);i++){

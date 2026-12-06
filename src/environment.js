@@ -73,6 +73,7 @@ function setupEnvironment(){hazardZones=(EnvironmentZones[p.system]||[]).map(([n
  const primary=frontierPrimary();
  if(primary)hazardZones.push({name:primary.name,kind:'stellar atmosphere',pos:primary.lethalCenter||primary.pos,r:primary.atmosphere,star:primary});
  if(chartedTexasWorlds())placeTexasAtmospheres();
+ if(chartedTexasFields())placeNegraClouds();
  if(chartedNorthwake())hazardZones.push({name:'Atka',kind:'planetary atmosphere',pos:northwakeAtmosphere.pos,r:2100,star:northwakeAtmosphere});
  if(p.system==='Omicron Alpha'&&p.dawnBurialChart){
   const angle=20*Math.PI/180,bounds={pos:[26207,0,-9522],r:25000,axes:[15000,10000,25000],cos:Math.cos(angle),sin:Math.sin(angle)};
@@ -236,7 +237,8 @@ function environmentAt(pos){const result={density:0,color:'#243b45',sensorRange:
   if(z.site===finchCloud)result.shelfWeather=shelfWeather(worldClock,depth*1500/far);
   // Five per cent of a hull's contrast remains at the published fog limit.
   result.density=Math.max(result.density,depth*Math.log(20)/(.65*(far-(z.fogNear||0))));
-  result.sensorRange=Math.min(result.sensorRange,far/depth);result.color=z.color;
+  if(!z.opticalOnly)result.sensorRange=Math.min(result.sensorRange,far/depth);
+  result.color=z.color;
   if(z.fogNear){result.voidRadius=z.fogNear;result.voidOffset=[0,0,0];result.skyFogPath=(far-z.fogNear)*.65}
   if(z.cloudScatter)result.cloudScatter=true;
   else if(z.barrier){result.barrier=depth;result.crystals=depth}else if(z.visibility&&z.kind!=='ice')result.cressetDust=depth*z.visibility/far;else result.crystals=depth*(z.visibility||1750)/far;

@@ -17,6 +17,7 @@ function placeTexasWorlds(restore,arrival){
  if(p.system!=='Texas'||!p.texasLaneSurvey)return;
  if(!p.texasWorldSurvey&&(p.mission||restore&&p.loc&&!p.port&&!arrival))return;
  p.texasWorldSurvey=1;
+ placeTexasFields(restore,arrival);
  const hub=laneRoutePort('Beaumont Base').pos;
  // The existing local traffic, mining and relic encounter were laid out about
  // the old system origin. Keep them together outside the restored photosphere.
