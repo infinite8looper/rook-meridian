@@ -2178,20 +2178,28 @@ test('drive HUD distinguishes low thruster reserve from cruise and lane travel',
  const run=game();run('flight.thruster=8;flight.boost=true');assert.match(run('flightDriveStatus()'),/AFTERBURNER.*LOW THRUST/);run('flight.cruise=true');assert.equal(run('flightDriveStatus()'),'CRUISE');run(`transitStart(world.find(e=>e.kind==='lane'))`);assert.equal(run('flightDriveStatus()'),'TRADE LANE');
 });
 
-test('jump entry preserves incoming motion and joins the portal passage continuously',()=>{
- for(const kind of ['gate','hole']){const run=game();run(`let portal=world.find(e=>e.kind==='gate');portal.kind='${kind}';flight.pos=V.add(portal.pos,[10,5,-90]);flight.vel=[12,-3,72];flight.yaw=.6;flight.pitch=.2;flight.roll=.3;let initial=flight.pos.slice();transitStart(portal);let path=transit;updateTransit(0)`);
+// An airborne pre-survey pilot completes the original local visit first.
+function legacyPassageGame(){
+ const run=game();
+ run(`delete p.builtGateSurveys;delete p.jumpHoleSurveys;
+  p.loc={pos:flight.pos.slice(),yaw:flight.yaw,pitch:flight.pitch,roll:flight.roll};spawnLocal(true);`);
+ return run;
+}
+
+test('legacy jump entry preserves incoming motion and joins the portal passage continuously',()=>{
+ for(const kind of ['gate','hole']){const run=legacyPassageGame();run(`let portal=world.find(e=>e.kind==='${kind}'&&e.destination==='Colorado');flight.pos=V.add(portal.pos,[10,5,-90]);flight.vel=[12,-3,72];flight.yaw=.6;flight.pitch=.2;flight.roll=.3;let initial=flight.pos.slice();transitStart(portal);let path=transit;updateTransit(0)`);
  assert.ok(run('dist(initial,flight.pos)')<1e-10);assert.ok(run('dist(flight.vel,[12,-3,72])')<1e-10);assert.equal(run('flight.yaw'),.6);
  assert.ok(run('dist(playerLanePose(path.entry,path.align).pos,playerLanePose(path.passage,0).pos)')<1e-10);assert.ok(run('dist(playerLanePose(path.entry,path.align).vel,playerLanePose(path.passage,0).vel)')<1e-10);
  run('updateTransit(path.align-1e-6);let before=flight.vel.slice();updateTransit(2e-6)');assert.ok(run('dist(before,flight.vel)')<.001);assert.equal(run(finite),true);
  }
 });
-test('jump passage velocity matches rendered movement and destination release points outward',()=>{
- const run=game();run(`let portal=world.find(e=>e.kind==='gate');flight.pos=V.add(portal.pos,[0,0,-90]);transitStart(portal);let path=transit;let error=Math.max(...[path.entry,path.passage].map(part=>{let age=part.duration*.4,e=1e-5;return dist(playerLanePose(part,age).vel,V.mul(V.sub(playerLanePose(part,age+e).pos,playerLanePose(part,age-e).pos),1/(2*e)))}));let destination=portal.destination;updateTransit(path.align+path.duration)`);
+test('legacy jump passage velocity matches rendered movement and destination release points outward',()=>{
+ const run=legacyPassageGame();run(`let portal=world.find(e=>e.kind==='gate'&&e.destination==='Colorado');flight.pos=V.add(portal.pos,[0,0,-90]);transitStart(portal);let path=transit;let error=Math.max(...[path.entry,path.passage].map(part=>{let age=part.duration*.4,e=1e-5;return dist(playerLanePose(part,age).vel,V.mul(V.sub(playerLanePose(part,age+e).pos,playerLanePose(part,age-e).pos),1/(2*e)))}));let destination=portal.destination;updateTransit(path.align+path.duration)`);
  assert.ok(run('error')<1e-5);assert.equal(run('p.system'),run('destination'));assert.equal(run('transit'),null);assert.equal(run('flight.speed'),60);assert.ok(run('V.dot(flight.vel,flight.direction[2])')>59.9);assert.equal(run(finite),true);
 });
 
-test('jump tunnel stays opaque and phase-continuous through the system handoff',()=>{
- const run=game();run(`let portal=world.find(e=>e.kind==='gate');flight.pos=V.add(portal.pos,[0,0,-90]);transitStart(portal);let duration=transit.align+transit.duration;let entryOpacity=jumpPresentation().opacity;updateTransit(duration-1e-6);let before=jumpPresentation();updateTransit(1e-6);let after=jumpPresentation()`);
+test('legacy jump tunnel stays opaque and phase-continuous through the system handoff',()=>{
+ const run=legacyPassageGame();run(`let portal=world.find(e=>e.kind==='gate'&&e.destination==='Colorado');flight.pos=V.add(portal.pos,[0,0,-90]);transitStart(portal);let duration=transit.align+transit.duration;let entryOpacity=jumpPresentation().opacity;updateTransit(duration-1e-6);let before=jumpPresentation();updateTransit(1e-6);let after=jumpPresentation()`);
  assert.equal(run('entryOpacity'),0);assert.equal(run('before.opacity'),1);assert.equal(run('after.opacity'),1);assert.ok(run('Math.abs(before.phase-after.phase)')<.00001);
  run('updateFlight(.15)');assert.equal(run('jumpPresentation().opacity'),1);run('updateFlight(.425)');assert.ok(Math.abs(run('jumpPresentation().opacity')-.5)<1e-8);run('updateFlight(.425)');assert.equal(run('jumpPresentation()'),null);
 });
@@ -7686,9 +7694,9 @@ test('an upright handset keeps the whole center glass and switch rail of every f
  const wide=run("(()=>{p.ship=0;const fit=cockpitFit(ship()),f=pilotPlateFrame(1280,800);return [f.width/f.height,f.left+f.width*(.5+fit.seat)]})()");
  assert.ok(Math.abs(wide[0]-1.6)<1e-9&&Math.abs(wide[1])<1e-9);
 });
-test('both gate faces align to the bore and keep the arrival tunnel continuous',()=>{
+test('both legacy gate faces align to the bore and keep the arrival tunnel continuous',()=>{
  for(const side of [-1,1]){
-  const run=game();run(`const gate=world.find(e=>e.kind==='gate'&&e.destination==='California');
+  const run=legacyPassageGame();run(`const gate=world.find(e=>e.kind==='gate'&&e.destination==='California');
   const b=V.basis(gate.yaw,gate.pitch,gate.roll);
   flight.pos=mountToWorld([1.3,.7,${side}*3.4],gate.pos,b,gate.scale);transitStart(gate);
   const duration=transit.duration;updateTransit(transit.align);`);
@@ -7729,9 +7737,9 @@ test('maneuver controls follow the selected contact, coupling, cancellation and 
  assert.equal(run('currentManeuver()'),'manual');assert.equal(run("pilotControlState('wing',target(),'manual').available"),false);
 });
 
-test('oblique jumps from either face cross on the signed normal with matching chase and hull axes',()=>{
+test('oblique legacy jumps from either face cross on the signed normal with matching chase and hull axes',()=>{
  for(const side of [-1,1]){
-  const run=game();run(`const gate=world.find(e=>e.kind==='gate');gate.yaw=.93;gate.pitch=.34;gate.roll=-.47;
+  const run=legacyPassageGame();run(`const gate=world.find(e=>e.kind==='gate');gate.yaw=.93;gate.pitch=.34;gate.roll=-.47;
   const b=V.basis(gate.yaw,gate.pitch,gate.roll),sign=${side};
   flight.pos=mountToWorld([1.95,.64,sign*.35],gate.pos,b,gate.scale);
   flight.vel=V.mul(b[2],-sign*145);flight.yaw=2.4;flight.roll=.47;
@@ -7745,8 +7753,8 @@ test('oblique jumps from either face cross on the signed normal with matching ch
   assert.equal(run('crossed&&!early'),true);assert.ok(run('worst')<1e-8);assert.ok(run('skew')<1e-10);
  }
 });
-test('in-plane gate entry honors forward or reverse momentum and uses the nose at rest',()=>{
- const run=game();run(`const gate=world.find(e=>e.kind==='gate');gate.yaw=1.12;gate.pitch=.26;const b=V.basis(gate.yaw,gate.pitch);
+test('in-plane legacy gate entry honors forward or reverse momentum and uses the nose at rest',()=>{
+ const run=legacyPassageGame();run(`const gate=world.find(e=>e.kind==='gate');gate.yaw=1.12;gate.pitch=.26;const b=V.basis(gate.yaw,gate.pitch);
  flight.pos=mountToWorld([1,0,0],gate.pos,b,gate.scale);flight.direction=b;`);
  for(const speed of [-24,0,10]){
   run(`transit=null;flight.vel=V.mul(b[2],${speed});transitStart(gate)`);
@@ -7918,12 +7926,12 @@ test('an inverted pilot reloads with the same orientation and can yaw at the zen
 });
 
 test('the Leeds gate releases outside the Waterloo lane hardware with steering and throttle available',()=>{
- const run=game();run(`p.system='Leeds';spawnLocal();enterFlight();const gate=world.find(e=>e.destination==='New London');
-  flight.pos=V.sub(gate.pos,[0,0,65]);flight.mouseFlight=true;keys.add('KeyW');
-  transitStart(gate);updateTransit(transit.align+transit.duration+.01);
+ const run=game();run(`p.system='Leeds';spawnLocal();enterFlight();const gate=world.find(e=>e.kind==='gate'&&e.destination==='New London');
+  flight.pos=builtGatePoint(gate,builtGateDockMount);flight.mouseFlight=true;keys.add('KeyW');
+  maneuver('dock',gate);while(transit)updateTransit(.05);const stopped=flight.speed===0&&flight.throttle===0;
   const release=flight.pos.slice(),axis=flight.direction[2];mouse.inside=false;
-  for(let i=0;i<240;i++)updateFlight(1/120);`);
- assert.ok(run("p.system==='New London'&&!transit&&flight.mouseFlight&&keys.has('KeyW')"));
+  for(let i=0;i<360;i++)updateFlight(1/120);`);
+ assert.ok(run("p.system==='New London'&&!transit&&stopped&&flight.mouseFlight&&keys.has('KeyW')"));
  assert.ok(run('flight.speed>70&&V.dot(V.sub(flight.pos,release),axis)>125&&flight.lastHit<0'));
 });
 
