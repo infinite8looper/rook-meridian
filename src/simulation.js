@@ -570,9 +570,13 @@ function progressStage(){const m=p.mission,st=step(),d=currentDef();if(!m||!st||
  if(m.step<d.steps.length){flight.auto=null;buildStage(!m.landingBrief&&!st.briefing&&!['hunt','bounty'].includes(st.kind));save();return}
  const deduction=st.kind==='standDown'&&(m.defense?.lost.includes('guard')||m.sunwardFlight?.lost.some(role=>role.startsWith('cruiser')))?1000:0;
  if(m.evacRevision&&p.folioMounted){p.folioMounted=false;p.cellCustody='Hypergate'}
- const previousRank=p.rank||1,folioDelivered=st.archRoom==='home'&&m.archRevision>=2;
+ const previousRank=p.rank||1,folioDelivered=st.archRoom==='home'&&m.source==='story'&&m.index===8;
  const tidalDelivery=st.kesselRoom==='deck'&&m.tidalBoarded;
- const wasStory=m.source==='story',bonus=st.ashbyHandoff?800:0,reward=m.legacyReward??(folioDelivered||tidalDelivery?10000:m.willardRevision&&m.willardRevision<5?7100:d.reward),balance=reward+bonus-deduction-(m.advancePaid||0)-(m.balancePaid||0);
+ const paid=(m.advancePaid||0)+(m.balancePaid||0);
+ const promised=m.legacyReward??(tidalDelivery?10000:m.willardRevision&&m.willardRevision<5?7100:d.reward);
+ const reward=folioDelivered?Math.max(folioDeliveryPayment,promised,paid):promised,bonus=st.ashbyHandoff?800:0;
+ const balance=reward+bonus-deduction-paid,wasStory=m.source==='story';
+ if(folioDelivered)p.folioCommission=reward;
  const unheard=st.homeward?homewardCalls.slice(m.patrol?.homeHeard||0).map(([,speaker,line])=>({speaker,line,shot:speaker==='Ward'?'ship':'station'})):[];
  if(st.ashbyHandoff)settleAshbyBounty(m,d,bonus);
  else if(st.homeward){payPatrolBalance();p.homewardRecorded=true}else p.credits+=balance;
@@ -677,8 +681,9 @@ function startPilot(slot){let stored=readStore(slotKey(slot),null);p=Registry.pi
   if(!p.port&&p.system==='Honshu')p.loc={pos:s.checkpoint.slice(),yaw:0,pitch:0};
   if(old===2)s.origin=s.checkpoint.slice();m.n=0;delete m.escortState;learnMissionRoutes();
  }
+ if(stored&&slot==='classic')restoreFolioCommission();
  if(stored&&slot==='classic'&&p.mission?.source==='story'&&p.mission.index===8&&!p.mission.archRevision){
-  const m=p.mission,old=m.step;m.step=2;m.system='Tohoku';m.archRevision=1;m.legacyReward=15000;
+  const m=p.mission,old=m.step;m.step=2;m.system='Tohoku';m.archRevision=1;m.legacyReward??=15000;
   const s=expeditionState();s.phase=['patrol','siege','berth'][old]||'patrol';
   const prefix=old===0?'advance':'feed',count=old===2?4:Math.min(m.n||0,old===1?4:3);
   for(let i=0;i<count;i++)s.lost.push(prefix+i);
