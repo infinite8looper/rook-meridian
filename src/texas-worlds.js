@@ -12,10 +12,12 @@ const texasWorlds=[
  {name:'Brazos',pos:[42517,0,18517],radius:1000,atmosphere:1150,lethalRadius:1075,texture:'cobalt',
   note:'From the Sugarland berth I could see blue cloud bands on the eastern horizon. White streaks curl around the gas planet above the waste ships.'}
 ];
+// Older board jobs can hold rendezvous positions generated against the previous chart.
+function texasCivilianFlight(){return !p.mission||p.mission.source==='job'&&p.mission.texasFieldTraffic===true}
 function chartedTexasWorlds(){return p.system==='Texas'&&!!p.texasWorldSurvey}
 function placeTexasWorlds(restore,arrival){
  if(p.system!=='Texas'||!p.texasLaneSurvey)return;
- if(!p.texasWorldSurvey&&(p.mission||restore&&p.loc&&!p.port&&!arrival))return;
+ if(!p.texasWorldSurvey&&(!texasCivilianFlight()||restore&&p.loc&&!p.port&&!arrival))return;
  p.texasWorldSurvey=1;
  placeTexasFields(restore,arrival);
  // The first visit acquires its native world chart after the shared wreck pass.

@@ -459,7 +459,9 @@ function startMission(source,index,def){const d=source==='story'?allStory()[inde
   p.juniperGrid=p.slateSurvey=p.foundryReturnSurvey=1;spawnLocal(true);
  }
  p.mission={source,index,employer:d.employer||portOwner(p.port),step:0,n:0,system:d.steps[0]?.system||d.system,def:source==='job'?d:null};
- if(source==='job'&&surveyPilotEligible()&&(p.port||p.builtGateSurveys?.[p.system]||p.jumpHoleSurveys?.[p.system]))p.mission.surveyedPassages=true;
+ if(source==='job'&&surveyPilotEligible()&&(p.port||p.builtGateSurveys?.[p.system]||p.jumpHoleSurveys?.[p.system])){
+  p.mission.surveyedPassages=true;p.mission.texasFieldTraffic=true;
+ }
  if(d.steps[0]?.kind==='courierLoad')courierState();if(d.steps[0]?.kind==='boardStrike')strikeState();if(d.recoverySeed)recoveryState(d.steps[0]);if(d.bountySeed)p.mission.bounty={sites:bountyLayout(d)};if(source==='story'&&index===0&&p.slot==='classic')p.mission.foundryRevision=currentFoundryRevision;if(d.steps[0]?.briefing!=='wager')learnMissionRoutes();if(!['departure','wager'].includes(d.steps[0]?.briefing))log('Accepted · '+d.title);if(p.mission.courier)routeEnd=null;else if(p.system!==d.system)routeEnd=d.system;
  if(d.steps[0]?.briefing==='evac'){
   p.mission.evacRevision=2;p.mission.sphereRevision=1;p.mission.orbitChart=1;p.juniperSurvey=1;p.evacFerryMoored=true;p.mission.evacLine='sign';delete p.evacBookmark;delete p.evacDeferred;delete p.evacCourse;routeEnd=null;stationFerry(p.system);evacuationSector();showEvacuationRoom();save();return;

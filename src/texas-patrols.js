@@ -35,9 +35,31 @@ registerFrontierPatrolSurvey('Texas',()=>chartedTexasFields()&&p.mission?.source
   playerSlot:[0,-50,-105],wingOffsets:[[0,0,0],[-45,0,-14],[45,0,-14]]};
  }),updateTexasGuildPatrols);
 
+// The retail vignette arms a local exclusion as the pilot reaches each combat
+// objective. Several Meridian jobs first send the pilot to a peaceful clue.
+const texasBattleJobs={
+ boardStrike:['strike','bearing'],boardWarrant:['warrant','lead'],boardPrisoner:['arrest','lead'],
+ freightRecovery:['recovery','log']
+};
+function texasBattleExclusions(){
+ const m=p.mission;if(!m?.texasFieldTraffic)return [];
+ const st=step(),job=texasBattleJobs[st?.kind],caseState=job&&m[job[0]];
+ if(m.system===p.system){
+  const disposal=m.disposal;
+  const site=st?.kind==='bounty'?m.bounty?.sites?.[st.leg]:
+   st?.kind==='boardDisposal'&&disposal?disposal.sites[['outbound','hold'].includes(disposal.phase)?0:1]:
+   caseState&&caseState.phase!==job[1]?caseState.sites?.[1]:null;
+  if(site&&dist(flight.pos,site)<10000){
+   const zones=m.texasBattleSites??=[];
+   if(!zones.some(center=>dist(center,site)<.01))zones.push(site.slice());
+  }
+ }
+ return m.texasBattleSites||[];
+}
 // SpacePop checks the occupied route volumes on a three-second heartbeat.
 // Each of these zones has just one weighted encounter, patrolp_bh_assault.
 function updateTexasGuildPatrols(routes,state,dt){
+ const exclusions=texasBattleExclusions();
  const near=world.filter(e=>isFlightVessel(e)&&dist(e.pos,flight.pos)<3750);
  const foes=near.filter(isHostile).length;
  state.guildRelief=foes?30:Math.max(0,(state.guildRelief||0)-dt);
@@ -54,15 +76,15 @@ function updateTexasGuildPatrols(routes,state,dt){
   zones.splice(slot,0,{field});
  }
  const limit=field?5:3;
- if(near.length>=limit||foes>=4)return zones.length>0;
+ if(near.length>=limit||foes>=4||exclusions.some(center=>dist(flight.pos,center)<10000))return zones.length>0;
  for(const {route,leg,field:wander} of zones){
   if(!foes&&(wander?state.dallasRelief:state.guildRelief)>0)continue;
   if(Math.random()>=(limit-near.length)/(wander?20:90))continue;
-  if(wander){if(spawnDallasEncounter(wander,state))break;continue}
+  if(wander){if(spawnDallasEncounter(wander,state,exclusions))break;continue}
   if(near.some(e=>e.saffronPatrol&&!currentPatrolRoute(e.saffronPatrol)?.wander))continue;
   const count=2+Math.floor(Math.random()*2);
   const lawful=near.filter(e=>!pirateScanGoods[e.faction]).length;
-  if(lawful+count<=4&&placeSaffronWing(route,leg,state,count))break;
+  if(lawful+count<=4&&placeSaffronWing(route,leg,state,count,exclusions))break;
  }
  return zones.length>0;
 }

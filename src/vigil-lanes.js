@@ -9,7 +9,7 @@ const texasLanes=[
 function placeTexasLanes(restore,arrival){
  if(p.system!=='Texas')return;
  if(!p.texasLaneSurvey){
-  if(p.mission||restore&&!arrival&&!p.port||!(p.slot==='free'||p.ferryCrossed||p.chapter>=13))return;
+  if(!texasCivilianFlight()||restore&&!arrival&&!p.port||!(p.slot==='free'||p.ferryCrossed||p.chapter>=13))return;
   p.texasLaneSurvey=1;
  }
  placeSurveyPorts([['gate:New York',12436,-91073,-160],['gate:Bering',82875,25331,45],['gate:Hudson',22864,86710,-10],

@@ -39,12 +39,12 @@ function dallasWeighted(entries){
  for(const entry of entries)if((roll-=entry.weight)<=0)return entry;
  return entries.at(-1);
 }
-function spawnDallasEncounter(pop,state){
+function spawnDallasEncounter(pop,state,exclusions=[]){
  const pool=pop.entries.slice();
  while(pool.length){
   const encounter=dallasWeighted(pool),route=dallasWeighted(encounter.factions).route;
   const count=route.kind==='scout'?(Math.random()<3/7?1:2):route.kind==='scavenger'?1:2+Math.floor(Math.random()*2);
-  if(spawnDallasWing(route,state,count))return true;
+  if(spawnDallasWing(route,state,count,exclusions))return true;
   pool.splice(pool.indexOf(encounter),1);
  }
  return false;
@@ -53,7 +53,7 @@ function spawnDallasEncounter(pop,state){
 // Patrols respect a player's active tractor and goods already offered to an inspector.
 function updateDallasScavengers(dt){
  if(!chartedTexasFields())return;
- if(p.mission){
+ if(!texasCivilianFlight()){
   for(const q of world)if(q.dallasTow)delete q.dallasTow;
   return;
  }
@@ -149,7 +149,7 @@ const dallasSpawnDirections=Array.from({length:256},(_,i)=>{
  const polar=(i%16)*Math.PI/16,azimuth=Math.floor(i/16)*Math.PI/8;
  return [Math.sin(polar)*Math.cos(azimuth),Math.sin(polar)*Math.sin(azimuth),Math.cos(polar)];
 });
-function dallasArrival(field,buzz){
+function dallasArrival(field,buzz,exclusions){
  const vel=flight.vel||[0,0,0],speed=V.len(vel),direction=speed?V.mul(vel,1/speed):[0,0,0];
  let center=V.add(flight.pos,V.mul(vel,5)),look=V.add(flight.pos,V.mul(vel,7)),radius=2500+50*Math.random();
  const halfHeight=buzz?25:250,cylinder=buzz?50:2000;
@@ -168,7 +168,7 @@ function dallasArrival(field,buzz){
  const bodies=dallasObstacles();
  while(candidates.length){
   const pick=Math.round(Math.random()*(candidates.length-1)),pos=candidates.splice(pick,1)[0];
-  if(world.some(q=>!q.dead&&dist(pos,q.pos)<(q.r||0)+40))continue;
+  if(exclusions.some(center=>dist(pos,center)<10000)||world.some(q=>!q.dead&&dist(pos,q.pos)<(q.r||0)+40))continue;
   for(let attempt=0;attempt<2;attempt++){
    const theta=Math.random()*Math.PI*2,offset=cylinder*Math.sqrt(Math.random());
    const dest=[look[0]+offset*Math.sin(theta),pos[1],look[2]+offset*Math.cos(theta)];
@@ -178,12 +178,12 @@ function dallasArrival(field,buzz){
  }
  return null;
 }
-function spawnDallasWing(route,state,count){
+function spawnDallasWing(route,state,count,exclusions=[]){
  // These in-space arrivals try another method when the area has no usable dock.
  let method=Math.floor(Math.random()*9);
  if(method<7)method=Math.floor(Math.random()*9);
  const buzz=method===8;
- const arrival=dallasArrival(route.field,buzz)||dallasArrival(route.field,!buzz);if(!arrival)return false;
+ const arrival=dallasArrival(route.field,buzz,exclusions)||dallasArrival(route.field,!buzz,exclusions);if(!arrival)return false;
  const {pos,dest}=arrival,axis=V.unit(V.sub(dest,pos)),yaw=Math.atan2(axis[0],axis[2]),basis=V.basis(yaw);
  const seats=Array.from({length:count},(_,n)=>mountToWorld(saffronWingOffset(n,route),pos,basis,1));
  if(arrival.buzz)seats[0]=V.add(seats[0],[0,50,0]);

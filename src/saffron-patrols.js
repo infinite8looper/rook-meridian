@@ -170,7 +170,7 @@ function spawnSaffronPatrol(route,leg,state,near){
  if(near.length+count>4)return;
  return placeSaffronWing(route,leg,state,count);
 }
-function placeSaffronWing(route,leg,state,count){
+function placeSaffronWing(route,leg,state,count,exclusions=[]){
  const furnace=route.key.startsWith('bw04/');
  const [from,to]=(route.guideLegs||route.legs)[leg],delta=V.sub(to,from),length=V.len(delta),axis=V.mul(delta,1/length);
  const reverse=Math.random()<.5,along=V.dot(V.sub(flight.pos,from),axis),direction=V.mul(axis,reverse?-1:1);
@@ -180,6 +180,7 @@ function placeSaffronWing(route,leg,state,count){
   const d=clamp(along+(attempt%2?-1:1)*(950+attempt*70),220,length-220);
   const center=V.add(V.add(from,V.mul(axis,d)),V.mul(basis[0],(attempt%3-1)*170));
   const seats=Array.from({length:count},(_,i)=>mountToWorld(saffronWingOffset(i,route),center,basis,1));
+  if(exclusions.some(site=>dist(site,center)<10000))continue;
   if(seats.some(pos=>dist(pos,flight.pos)<500||furnace&&dist(pos,furnaceSun.lethalCenter)<furnaceSun.lethalRadius+80||world.some(q=>!q.dead&&dist(pos,q.pos)<(q.r||0)+40)))continue;
   const group=state.next;
   for(const [place,pos] of seats.entries()){
@@ -197,7 +198,8 @@ function insideSaffronLeg(line,pos){
 }
 function updateSaffronPatrols(dt){
  const routes=activePatrolRoutes();
- if(!routes||p.port||p.mission||transit||warp||flight.sequence)return false;
+ if(!routes||p.port||transit||warp||flight.sequence)return false;
+ if(p.mission&&(p.system!=='Texas'||!texasCivilianFlight()))return false;
  const state=p.saffronPatrols??={system:p.system,next:0,wait:{}};
  for(const e of world)if(e.saffronPatrol&&!e.dead){
   if(dist(e.pos,flight.pos)>22500){e.dead=true;releasePatrolLeader(e)}

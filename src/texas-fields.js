@@ -49,7 +49,7 @@ const texasDebrisFields=[
 function chartedTexasFields(){return chartedTexasWorlds()&&!!p.texasFieldSurvey}
 frontierMining.Texas={chart:chartedTexasFields,fields:texasDebrisFields.map(f=>({...f,rock:'scrap',good:'Scrap Metal',yield:[1,1],duringStory:true}))};
 function placeTexasFields(restore,arrival){
- if(!p.texasFieldSurvey&&(p.mission||restore&&p.loc&&!p.port&&!arrival))return;
+ if(!p.texasFieldSurvey&&(!texasCivilianFlight()||restore&&p.loc&&!p.port&&!arrival))return;
  p.texasFieldSurvey=1;
  world=world.filter(e=>e.kind!=='rock'||!/^Asteroid \d+$/.test(e.name));
 }
