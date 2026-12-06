@@ -76,3 +76,15 @@ test('the cruiser keeps its own destroyed case and airborne round across a campa
  assert.ok(run('expeditionShip("capital").fittingHealth?.k101!==0'));
  assert.equal(run('bolts.length-before'),0);
 });
+
+test('the inspection plates use the Meridian material atlas and the three nozzle throats sit behind their lips',()=>{
+ const {run}=game();
+ run(`const body=Landmarks.cedarDestroyer(),mapped=body.uv.filter(Number.isFinite);
+  const depths=[[6.4,-40.72],[2.6,-41.08],[-1.25,-40.72]].map(([y,end])=>{
+   const hit=x=>meshContact(body,[x/18,y/18,(end-2)/18],[0,0,1],.4);
+   return (hit(0).distance-hit(1.83).distance)*18;
+  });`);
+ assert.equal(run('body.surfaceAtlas'),'art/deck-bay-materials.webp');
+ assert.ok(run('mapped.length>300&&mapped.every(n=>n>=0&&n<=1)'));
+ assert.ok(run('depths.every(d=>d>1.2&&d<1.7)'),run('depths.join()'));
+});

@@ -579,7 +579,8 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Fit both Chapter 9 Morning Bell missile turrets. The station assault supports scanning, disarming either case, saving a round in flight and the landing ceasefire. [Source and flight check](RESEARCH.md#cedar-spire-battleship-missile-turrets)
 - [x] Restore Morning Bell’s sixteen guns and two flak mounts and Midwatch’s three turrets and fixed cannon. Scan individual mounts, observe the barrel positions during combat, and verify ceasefire on landing.
 - [x] Restore Crown Finch’s destroyer hull and thirteen guns across flight, scanning and older notebooks.
-- [ ] Refine surface and structural detail on Crown Finch and match the remaining capital ships and platforms to their own loadouts.
+- [x] Add recessed armor, engine bells, exposed hydraulics and a weathered surface to Crown Finch. Verify the new geometry in both renderers and on all thirteen mount seats.
+- [ ] Match the remaining capital ships and platforms to their own loadouts.
 
 ## Projectile collision audit
 
