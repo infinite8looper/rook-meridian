@@ -1,4 +1,9 @@
 // This file runs in the capture browser only.
+function withoutPreviewMeshes(stage){
+ const submit=renderer.mesh;
+ renderer.mesh=()=>{};
+ try{stage()}finally{renderer.mesh=submit}
+}
 async function preparePreview(scene){
  p=newPilot('classic');
  if(scene.nativePixels)prefs.quality='native';
@@ -138,16 +143,18 @@ async function preparePreview(scene){
   }
   paint=()=>renderLanternWorkshop(0);
  }else if(scene.kind==='tobinWorkshop'){
-  mission(3,'refugeRoom','tobin');spawnLocal();showOutlawRoom();
-  for(let i=0;i<26;i++)advanceTobinBench(.2);
-  const click=key=>ui.querySelector('[data-action="refuge:'+key+'"]').click();
-  click('next');click('next');click('next');
-  if(scene.inspect){
-   click('tell');click('next');click('next');click('next');click('tin');
-   click('lift');for(let i=0;i<10;i++)renderTobinWorkshop(.2);
-   click('lift');for(let i=0;i<10;i++)renderTobinWorkshop(.2);
-   if(!p.mission.tobinBench.inside||p.mission.tobinBench.travel!==2)throw Error('Missing tool tin receipt');
-  }
+  withoutPreviewMeshes(()=>{
+   mission(3,'refugeRoom','tobin');spawnLocal();showOutlawRoom();
+   for(let i=0;i<26;i++)advanceTobinBench(.2);
+   const click=key=>ui.querySelector('[data-action="refuge:'+key+'"]').click();
+   click('next');click('next');click('next');
+   if(scene.inspect){
+    click('tell');click('next');click('next');click('next');click('tin');
+    click('lift');for(let i=0;i<10;i++)advanceTobinBench(.2);
+    click('lift');for(let i=0;i<10;i++)advanceTobinBench(.2);
+    if(!p.mission.tobinBench.inside||p.mission.tobinBench.travel!==2)throw Error('Missing tool tin receipt');
+   }
+  });
   paint=()=>renderTobinWorkshop(0);
  }else if(scene.kind==='beckfordLab'){
   mission(3,'labMeeting',true);p.port='Beckford Research Station';spawnLocal();
@@ -466,11 +473,11 @@ async function preparePreview(scene){
   if(!collarCameraActive()||!p.digRingLost||expeditionHostiles().length!==8)throw Error('Missing collar evacuation');
   paint=()=>{renderWorld(flightCamera(1/30),true);resizeOverlay();updateHUD()};
  }else if(scene.kind==='tobinHome'){
-  // Keep the actors, camera and dialogue moving while staging the signature
-  // and portrait stills. Submit the actual room when the final pose is ready.
+  // Step the actual dialogue and poses before submitting a gallery still.
+  // The clean study and all moving footage also draw the lead-in.
   const submit=renderer.mesh;
   try{
-   if(scene.cue==='notes'||(scene.viewport?.mobile&&!scene.motion))renderer.mesh=()=>{};
+   if(!scene.cleanFrame&&!scene.motion)renderer.mesh=()=>{};
    mission(4,'quillRoom','shop');p.senetPanels='aboard';p.mission.wickPassage=true;spawnLocal();showExpeditionRoom();
    const wanted=tobinHomeLines.indexOf(scene.cue);
    if(wanted<0)throw Error('Unknown workshop cue '+scene.cue);

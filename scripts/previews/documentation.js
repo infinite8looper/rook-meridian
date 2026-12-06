@@ -19,6 +19,16 @@ function documentationPreview(scene,pointShip){
   if(cinema?.frames[cinema.index].shot!=='haven')throw Error('Haven Seven opening missing');
   return ()=>updateHavenOpening(0);
  }
+ if(scene.recruit){
+  withoutPreviewMeshes(()=>{
+   p=newPilot('classic');spawnLocal();beginHearthRecruitment();hearthAction('skip');hearthAction('lonner');stationPage('outfit');
+   for(let i=0;i<(scene.line??hearthMeetings.outfit.length);i++)hearthAction('next');
+   if(scene.view)hearthAction('view-'+scene.view);
+   renderMotorPool(scene.age??3.5);
+   if(mode!=='station'||lastPortTab!=='outfit'||!motorPoolVisit)throw Error('Motor pool unavailable');
+  });
+  return ()=>renderMotorPool(0);
+ }
  const frame=()=>{renderFlightFrame(1/60);updateHUD()};
  const at=scene.port||'Newark Station';
  p=newPilot('free');p.port=at;p.system=scene.system||'New York';p.rank=22;
@@ -78,14 +88,6 @@ function documentationPreview(scene,pointShip){
   return ()=>viewerFrame(.016);
  }
  if(scene.repairs){p.gunWear={[p.gun]:[Math.round(fittingStrength(p.gun)*.28)]};armTab='upgrades';stationPage('outfit');return ()=>{}}
- if(scene.recruit){
-  p=newPilot('classic');spawnLocal();beginHearthRecruitment();hearthAction('skip');hearthAction('lonner');stationPage('outfit');
-  for(let i=0;i<(scene.line??hearthMeetings.outfit.length);i++)hearthAction('next');
-  if(scene.view)hearthAction('view-'+scene.view);
-  renderMotorPool(scene.age??3.5);
-  if(mode!=='station'||lastPortTab!=='outfit'||!motorPoolVisit)throw Error('Motor pool unavailable');
-  return ()=>renderMotorPool(0);
- }
  if(scene.caseRoom){p=newPilot('classic');p.chapter=1;p.port='Manhattan';p.mission={source:'story',index:1,step:0,n:0,system:p.system,ashbyRevision:9,ashby:{room:scene.caseRoom,line:scene.caseRoom==='bar'?2:0}};spawnLocal();showAshbyRoom();return ()=>{}}
  if(scene.tab){stationPage(scene.tab);return ()=>{viewerFrame(.016)}}
  const look=(entity,offset,aimOffset=[0,0,0])=>{

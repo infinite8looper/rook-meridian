@@ -50,3 +50,42 @@ test('a stalled still gets one new browser while failed content checks and exter
  await assert.rejects(captureStill(()=>{throw timeout},restart),error=>error===timeout);
  assert.equal(restarts,1);
 });
+
+test('the apprentice still lifts the tool tin twice and records its receipt before drawing',async()=>{
+ const run=game();
+ run(readFileSync(new URL('../scripts/previews/setup.js',import.meta.url),'utf8'));
+ run(`
+  Art.images.clear();loadFlightArt=()=>{};document.fonts={ready:Promise.resolve()};document.getAnimations=()=>[];
+  Image.prototype.decode=async()=>{};setTimeout=callback=>callback();
+  const controls=[],draws=[],lookup=ui.querySelector.bind(ui),render=renderTobinWorkshop;
+  renderTobinWorkshop=dt=>{draws.push(dt);return render(dt)};
+  ui.querySelector=selector=>{
+   const button=lookup(selector),match=selector.match(/data-action="refuge:([^"]+)"/);
+   if(match)button.click=()=>{controls.push(match[1]);outlawRoomAction(match[1])};return button;
+  };
+ `);
+ await run('preparePreview('+JSON.stringify(scenes['tobin-apprentice-wages'])+')');
+ assert.deepEqual(Array.from(run('controls')),['next','next','next','tell','next','next','next','tin','lift','lift']);
+ assert.equal(run('p.mission.tobinBench.travel'),2);
+ assert.ok(run('p.mission.tobinBench.inside&&draws.length>=2&&draws.every(dt=>dt===0)'));
+});
+
+test('the four loaner stills reach the selected bay view through the actual handover',async()=>{
+ const files=['documentation.js','setup.js'].map(file=>readFileSync(new URL('../scripts/previews/'+file,import.meta.url),'utf8'));
+ for(const name of ['hearth-loaner-airframe','hearth-loaner-gun','hearth-loaner-tag','hearth-handover']){
+  const run=game();
+  for(const file of files)run(file);
+  run(`
+   Art.images.clear();loadFlightArt=()=>{};document.fonts={ready:Promise.resolve()};document.getAnimations=()=>[];
+   Image.prototype.decode=async()=>{};setTimeout=callback=>callback();
+   const views=[],draw=renderer.mesh;
+   renderer.mesh=(...args)=>{if(motorPoolVisit&&p.recruitment?.room==='outfit')views.push(p.recruitment.bayView||'bench');draw(...args)};
+  `);
+  const scene=scenes[name];
+  await run('preparePreview('+JSON.stringify(scene)+')');
+  const wanted=scene.view||'bench';
+  assert.deepEqual([...new Set(run('views'))],[wanted]);
+  assert.equal(run("p.recruitment.bayView||'bench'"),wanted);
+  assert.equal(run('p.recruitment.bayMoment.age'),3.5);
+ }
+});
