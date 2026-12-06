@@ -180,7 +180,8 @@ function placeBuiltGates(candidates){
   const center=chartJumpHolePoint(pos),angle=yaw*Math.PI/180;
   if(e.pos===initial||dist(e.pos,center)<1e-5){
    const axis=V.basis(angle)[2],ahead=chartJumpHolePoint(V.add(pos,V.mul(axis,100)));
-   e.pos=center;e.yaw=Math.atan2(ahead[0]-center[0],ahead[2]-center[2]);
+   const local=V.unit(V.sub(ahead,center));
+   e.pos=center;e.yaw=dist(local,axis)<1e-8?angle:Math.atan2(local[0],local[2]);
   }
   e.r=650;
   const known=p.localDiscoveries?.[locationKey(e)];

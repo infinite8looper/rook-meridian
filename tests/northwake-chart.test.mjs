@@ -23,14 +23,14 @@ test('Northwake holds both rock bases, an uninhabited ice world and four recipro
  assert.equal(run("world.filter(e=>e.kind==='wreck').length"),0);
  for(const [neighbor,kind] of [['Bering','hole'],['Texas','hole'],['Texas','gate'],['Hamburg','gate']]){
   const [system,offset,nose]=json(run,`(()=>{arrive('${neighbor}');const e=world.find(q=>q.destination==='Hudson'&&q.kind==='${kind}');
-   flight.pos=V.add(e.pos,[0,0,40]);transitStart(e);while(transit)updateTransit(.12);
+   flight.pos=e.kind==='gate'?builtGatePoint(e,builtGateDockMount):holeDockMount(e);
+   maneuver('dock',e);while(transit)updateTransit(.12);
    const destination=port('${kind}:${neighbor}'),basis=V.basis(destination.yaw,destination.pitch,destination.roll);
    return [p.system,localWeaponAxis(V.sub(flight.pos,destination.pos),basis),V.dot(flight.direction[2],basis[2])];})()`);
   assert.equal(system,'Hudson');
-  if(kind==='hole'){
-   assert.ok(Math.abs(Math.hypot(offset[0],offset[1])-500)<1e-7);
-   assert.ok(Math.abs(offset[2]+350)<1e-7&&nose<-.999999);
-  }else assert.ok(Math.hypot(...offset)>55&&Math.hypot(...offset)<500);
+  assert.ok(Math.abs(Math.hypot(offset[0],offset[1])-500)<1e-7);
+  assert.ok(Math.abs(offset[2]+350)<1e-7&&nose<-.999999);
+  assert.equal(run('flight.speed'),0);
  }
 });
 
