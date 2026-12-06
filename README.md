@@ -1033,7 +1033,9 @@ Two weeks later, Rook returns to the bar where he first met Kade. Orrel offers h
 
 Natural jump holes have local dust, smoke and electrical activity. You can see the cloud narrow as you pass it sideways. Rook records the observed entrance in the notebook, so you can compare it with the far side after crossing.
 
-![A green jump hole seen through the cockpit windshield](https://infinite8looper.github.io/rook-meridian/previews/green-jump-hole.webp)
+| Approaching a green jump hole | Crossing from Texas in chase view |
+| --- | --- |
+| ![A green jump hole seen through the cockpit windshield](https://infinite8looper.github.io/rook-meridian/previews/green-jump-hole.webp) | ![The ship flying between the blue walls of a natural jump tunnel](https://infinite8looper.github.io/rook-meridian/previews/natural-jump-tunnel.webp) |
 
 From Hollow Lantern, Golden Hollow used to span 24° of sky on arrival. It now spans 132°. Its orbital ring is still 4.3 km from the jump exit. Amber Beacon fills 160° of sky as you enter Uncharted Dawn from Hollow Dawn. Select the ring and engage **Dock** to land.
 

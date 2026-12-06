@@ -749,6 +749,7 @@ class SpaceRenderer{
    if(opacity<.001)discard;
    gl_FragColor=vec4(c.rgb*max(1.,intensity),opacity);
   }`);
+  this.holeWall=program(holeTunnelVertexShader,holeTunnelFragmentShader);this.holeWallBuffer=gl.createBuffer();
   this.tunnel=program(`attribute vec2 uv;varying vec2 point;void main(){point=uv;gl_Position=vec4(uv,1.,1.);}`,
     `precision highp float;varying vec2 point;uniform float phase,opacity,hole,aspect,materialMix;uniform sampler2D tex;
     vec3 mist(vec2 uv){
@@ -838,7 +839,7 @@ class SpaceRenderer{
  const img=path.startsWith('art/sky-')?Art.panorama(path):Art.image(path);if(!img)return null;if(!this.gl)return img;const gl=this.gl,t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);const powerOfTwo=(img.width&(img.width-1))===0&&(img.height&(img.height-1))===0;
   const globe=path.includes('planet-')||path.startsWith('art/worlds/');
   if(powerOfTwo&&globe)gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
-  if(powerOfTwo&&path!=='art/transit-filaments.webp'&&(!globe||this.planetGradients)){if(path==='art/nebula-filaments.webp'){gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);}else if(path==='art/sphere-district.webp'||path==='art/deck-twill.webp'||path.startsWith('art/orbital-')){
+  if(powerOfTwo&&path!=='art/transit-filaments.webp'&&(!globe||this.planetGradients)){if(path==='art/nebula-filaments.webp'||holeTunnelWalls.some(layer=>layer.material===path)){gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);}else if(path==='art/sphere-district.webp'||path==='art/deck-twill.webp'||path.startsWith('art/orbital-')){
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.MIRRORED_REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.MIRRORED_REPEAT);
   }gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
    if(this.surfaceAnisotropy>1&&(path==='art/greyhaven-counter-materials.webp'||path==='art/greyhaven-wet-stone.webp'||path==='art/greyhaven-jamb-enamel.webp'||path==='art/senet-garment-materials.webp'||path==='art/senet-sleeve-twill.webp'))
@@ -1248,6 +1249,10 @@ class SpaceRenderer{
  }
  drawJumpSpace(state){
   if(!state||state.opacity<=0)return false;
+  if(state.ordinaryHole){const frame=holeTunnelFrame(state);
+   if(this.gl)drawHoleTunnelGL(this,state,frame);else drawHoleTunnelCanvas(this,state,frame);
+   return true;
+  }
   if(!this.gl){drawCanvasJumpTunnel(this.ctx,this.canvas.width,this.canvas.height,state);return true;}
   const gl=this.gl,p=this.tunnel,path='art/transit-filaments.webp',tex=this.tex(path);
   this.use(p);gl.bindBuffer(gl.ARRAY_BUFFER,this.quad);this.attr(p,'uv',2,0,0);

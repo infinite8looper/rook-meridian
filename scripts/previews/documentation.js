@@ -25,6 +25,15 @@ function documentationPreview(scene,pointShip){
   const mouth=world.find(e=>e.kind==='hole'&&e.destination===scene.holeDestination);
   if(!mouth)throw Error('Missing jump hole to '+scene.holeDestination);
   const field=gateFieldState(mouth,worldClock);
+  if(scene.tunnelAge!=null){
+   flight.pos=mountToWorld([0,0,-210],mouth.pos,V.basis(mouth.yaw,mouth.pitch,mouth.roll),1);
+   pointShip(V.unit(V.sub(mouth.pos,flight.pos)));flight.speed=flight.throttle=0;flight.vel=[0,0,0];
+   if(flight.view!=='chase')changeView();
+   focusId=mouth.id;maneuver('dock',mouth);
+   for(let i=0;i<1500&&!(transit?.holePhase==='out'&&transit.age>=scene.tunnelAge);i++)updateFlight(1/120);
+   if(transit?.holePhase!=='out'||transit.age<scene.tunnelAge)throw Error('Pilot did not enter the natural jump tunnel');
+   return frame;
+  }
   if(field.holeVariant!=='green')throw Error('Incorrect local jump-hole effect');
   flight.pos=mountToWorld([105,64,780],field.pos,field.basis,1);
   pointShip(V.unit(V.sub(field.pos,flight.pos)));flight.view='cockpit';
