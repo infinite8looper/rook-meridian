@@ -257,12 +257,11 @@ function finishPortalTransit(t){
   if(ward){ward.pos=forwardPoint(75,35,8);ward.vel=flight.vel.slice();ward.yaw=flight.yaw;ward.pitch=flight.pitch;}
   save();
 }
-function portalVFX(w,h){const g=pen;g.save();
- if(transit?.holePhase){
-  const age=transit.age,white=transit.holePhase==='out'?(age-holeJumpOut+1.5)/1.5:1-age/1.5;
-  if(white>0){g.fillStyle='rgba(255,255,255,'+clamp(white,0,1)+')';g.fillRect(0,0,w,h)}
-  g.restore();return;
- }
+function holeSwitchWhite(t){
+ if(!t?.holePhase)return 0;
+ return clamp(t.holePhase==='out'?(t.age-holeJumpOut+1.5)/1.5:1-t.age/1.5,0,1);
+}
+function portalVFX(w,h){if(transit?.holePhase)return;const g=pen;g.save();
  if(transit){const phase=clamp((transit.age-transit.align)/transit.duration,0,1),alpha=Math.sin(Math.PI*phase);g.translate(w*.5,h*.47);const rad=Math.hypot(w,h)*.65;for(let i=0;i<62;i++){const a=i*2.39996,c=(i*.317+phase*1.4)%1,r=rad*c*c;g.lineWidth=.5+3*c;g.strokeStyle='rgba('+(transit.lane?'99,212,235':'184,173,255')+','+alpha*(.15+.7*c)+')';g.beginPath();g.moveTo(Math.cos(a)*r*.75,Math.sin(a)*r*.75);g.lineTo(Math.cos(a)*(r+12),Math.sin(a)*(r+12));g.stroke()}}
  g.restore();
 }

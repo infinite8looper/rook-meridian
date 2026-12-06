@@ -443,10 +443,19 @@ function exposeWindshield(w,h,frame,progress){
 // Shared by the animation loop and footage capture. A remote camera has its
 // own caption and cuts away from the seat, instruments and projected contacts.
 function renderFlightFrame(dt){
+ const exteriorPassage=!!transit?.holePhase&&flight.view!=='cockpit';
+ if(exteriorPassage){if(!ui.dataset.holeExterior)ui.dataset.holeExterior='true'}
+ else if(ui.dataset.holeExterior)delete ui.dataset.holeExterior;
+ const white=holeSwitchWhite(transit);
+ if(white>0){
+  ui.dataset.holeWash='true';$('#game').style.setProperty('--hole-switch-white',String(white));
+ }else if(ui.dataset.holeWash){
+  delete ui.dataset.holeWash;$('#game').style.setProperty('--hole-switch-white','0');
+ }
  const film=activeSphereFilm();if(film){if(ui.dataset.sphereFilm!=='true')ui.dataset.sphereFilm='true';renderSphereFilm(film);return}
  const broadcast=!!flightBroadcastName();
  renderWorld(flightCamera(dt),broadcast);
- if(broadcast)resizeOverlay();else overlayFlight();
+ if(broadcast||exteriorPassage)resizeOverlay();else overlayFlight();
 }
 function overlayFlight(){
  const canopy=flight.view==='cockpit',[w,h]=resizeOverlay(canopy);

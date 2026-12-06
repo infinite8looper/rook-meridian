@@ -66,3 +66,26 @@ test('an obstruction behind the receiving plane changes the azimuth so the whole
  assert.ok(run('dist(end,actual)>1&&segmentGap(from,actual,moon.pos)>moon.r+pilotModelRadius()'));
  assert.ok(run('Math.abs(dist(actual,mouth.pos)-Math.hypot(350,500))<1e-7'));
 });
+
+test('the system switch fades through white over both 1.5 second intervals',()=>{
+ const run=departure();
+ assert.deepEqual(JSON.parse(run(`JSON.stringify([
+  ...[5,5.5,6.25,7].map(age=>holeSwitchWhite({holePhase:'out',age})),
+  ...[0,.75,1.5,3].map(age=>holeSwitchWhite({holePhase:'in',age})),
+  holeSwitchWhite(null),holeSwitchWhite({hole:true,age:1})])`)),[0,0,.5,1,1,.5,0,0,0,0]);
+});
+
+test('the chase HUD withdraws during the passage and returns on release or an earlier airborne save',()=>{
+ const run=departure();
+ run(`let layers=[];renderWorld=()=>{};flightCamera=()=>({});overlayFlight=()=>layers.push('pilot');
+  resizeOverlay=()=>layers.push('clear');flight.view=prefs.pilotView='chase';renderFlightFrame(0);`);
+ assert.ok(run("ui.dataset.holeExterior==='true'&&layers.at(-1)==='clear'"));
+ run("updateTransit(6.25);save();startPilot('free');renderFlightFrame(0)");
+ assert.ok(run("ui.dataset.holeExterior==='true'&&ui.dataset.holeWash==='true'&&layers.at(-1)==='clear'"));
+ run("flight.view='cockpit';renderFlightFrame(0)");
+ assert.ok(run("!ui.dataset.holeExterior&&ui.dataset.holeWash==='true'&&layers.at(-1)==='pilot'"));
+ run("flight.view='chase';updateTransit(5.75);renderFlightFrame(0)");
+ assert.ok(run("!transit&&!ui.dataset.holeExterior&&!ui.dataset.holeWash&&layers.at(-1)==='pilot'"));
+ run("save();const older=readStore(slotKey('free'));delete older.loc.holePassage;delete older.loc.holeArrivalRest;localStorage.setItem(slotKey('free'),JSON.stringify(older));startPilot('free');renderFlightFrame(0)");
+ assert.ok(run("!transit&&!ui.dataset.holeExterior&&!ui.dataset.holeWash&&layers.at(-1)==='pilot'"));
+});
