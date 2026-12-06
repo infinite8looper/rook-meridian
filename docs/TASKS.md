@@ -254,6 +254,7 @@ The [scene construction register](SCENE-DETAIL.md) lists the reference pictures,
 - [x] Rebuild the Azure Coast flight from the far jump hole, past Kade’s childhood landmarks and through the correct depot relay line to the capital’s orbital ring. Verify the planet arrival, ferry conversation, payment, faction consequences and independent-work interval.
 - [ ] Survey Azure Coast’s optional wrecks, station stock, patrols and hazards outside the ferry corridor.
 - [x] Recover the six individual gun mounts on the three Navy Dragons in Hokkaido’s Kayo Cloud (Ku05), reached through the Brass Spire or Azure Coast fold. Verify the two asteroid pockets, fog clearings, broken hulls, and a selected gun through an airborne reload.
+- [x] Find the Thomas Morrel in Unyo Cloud and recover its four blue Gate/Lane Parts pods. Verify the destroyed control tower and engines, three surviving utility turrets, the saved ten-point cargo fuse and a partly filled hold after a mid-tow reload.
 - [ ] Finish the off-route Drift-23 mining works, cargo depots, discoverable wrecks, patrol paths and the two controlled approaches to its working gate. Compare trade stock and equipment at each port.
 
 ## Chapter Eight flight review

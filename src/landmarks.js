@@ -7438,6 +7438,7 @@
     return m;
   }
   globalThis.Landmarks=Object.freeze({
+    unyoTransport:part=>cache['Unyo transport '+part]??=buildUnyoTransport(part,{mesh,box,tube,quad,tri}),
     coldStore:part=>cache['cold-store-'+part]??=buildColdStore(part,{mesh,box,tube}),
     texasRelay:()=>cache.texasRelay??=buildTexasRelay({mesh,box,tube}),
     rift5Base:(type,part)=>cache['Rift-5 base '+type+' '+part]??=buildRift5Base(type,part,{mesh,tri,quad,box,tube}),

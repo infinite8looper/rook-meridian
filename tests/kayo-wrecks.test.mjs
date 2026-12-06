@@ -70,7 +70,7 @@ test('older airborne pilots finish their original visit, and a fresh passage res
  const {run}=game();
  run(`p=newPilot('free');Object.assign(p,{system:'Hokkaido',port:null,loc:{pos:[3950,45,0],yaw:0,pitch:0}});
   spawnLocal(true);enterFlight();const oldGate=laneRoutePort('hole:Chugoku').pos.slice(),
-  count=()=>world.filter(e=>e.outerWreck&&e.kind==='wreck').length,old=count();
+  count=()=>world.filter(e=>e.outerWreck&&e.kind==='wreck'&&Models.names[e.model]==='Dragon').length,old=count();
   save();startPilot('free');const kept=count()===0&&dist(oldGate,laneRoutePort('hole:Chugoku').pos)===0;
   arrive('Chugoku');arrive('Hokkaido');const fresh=count();save();startPilot('free');`);
  assert.ok(run('old===0&&kept&&fresh===3&&count()===3&&p.outerWreckSurveys.Hokkaido===2'));

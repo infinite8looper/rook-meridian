@@ -46,6 +46,7 @@ function placeWalkerChart(restore,arrival){
 function drawFixedWreckTurrets(e,r,basis){
  const site=frontierSurveys[e.system||p.system][e.burialSerial-1];
  if(!site.fixedTurrets)return;
+ if(site.transport){site.transport.drawGuns(e,r,basis);return}
  const index=U.guns.findIndex(g=>g.registry==='Starbeam Turret');
  const start=site.turret?.[1]||0;
  for(let j=0;j<site.fixedTurrets;j++){

@@ -65,7 +65,7 @@ function chartedOuterWrecks(){return !!p.outerWreckSurveys?.[p.system]}
 const nativeWreckCharts={};
 function registerNativeWrecks(system,chart,wrecks){
  if(frontierSurveys[system])throw Error('Wreck table already registered for '+system);
- nativeWreckCharts[system]={offset:[0,0,0],ports:[],...chart};frontierSurveys[system]=wrecks;
+ nativeWreckCharts[system]={offset:[0,0,0],ports:[],hasTransportPods:wrecks.some(w=>w.podPaint),...chart};frontierSurveys[system]=wrecks;
 }
 function frontierPrimary(){return chartedGammaStars()?gammaStars.primary:chartedTexasWorlds()?texasSun:chartedRift41()?rift41Star:chartedOuterWrecks()?nativeWreckCharts[p.system]?.primary:null}
 function nativeWreckPoint(system,pos){return V.add(pos,nativeWreckCharts[system].offset)}
@@ -110,6 +110,7 @@ function placeOuterWrecks(restore,arrival){
  if(native){placeNativeWreckChart();native.place?.(restore,arrival)}
  placeHavenRemains(restore,arrival);
  for(const [index,site] of surveys.entries()){
+  if(site.needs&&!p[site.needs])continue;
   const model=Models.names.indexOf(site.hull);
   const [pitch,yaw,roll]=solarPose?solarWreckAttitude(site.angles,native.reflectEast):site.angles.map(n=>n*Math.PI/180);
   const wreck=addBurialShip(site.name,chartedFurnace()?furnacePoint(site.pos):native?nativeWreckPoint(p.system,site.pos):site.pos.slice(),model,index+1,site.gun||site.turret?.[0]||site.cargo?.[0],{outerWreck:true,wreckFuseDamage:native?.wreckFuseDamage,podPaint:site.podPaint,fixedTurrets:site.fixedTurrets,walkerWreck:chartedWalker(),scale:site.scale||pilotHullScale,pitch,yaw,roll});
@@ -162,7 +163,7 @@ function outerWreckManifest(wreck,gunLot){
  return lots;
 }
 function placeOuterWreckFields(){
- if(p.system==='Hokkaido'){placeKayoCloud();return}
+ if(p.system==='Hokkaido'){placeHokkaidoClouds();return}
  if(chartedWalker()){placeWalkerFields();return}
  if(chartedFurnace()){placeFurnaceFields();return}
  const fields=p.system==='Omicron Beta'?[finchCloud]:frontierSurveys[p.system];
