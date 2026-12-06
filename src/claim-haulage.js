@@ -274,7 +274,7 @@ function saveClaimTraffic(){
  }
  state.trains=world.filter(e=>(e.claimTrain||e.claimEscort)&&!e.dead).map(e=>({...combatShipSnapshot(e),route:e.claimRoute,slot:e.haulSlot,group:e.haulGroup,toFace:e.toFace,place:e.escortPlace,senior:e.escortSenior,large:!!e.largeTrain,claimLeg:e.claimLeg,missileStock:e.missileStock,mineStock:e.mineStock,mineDelay:e.mineDelay,
   cargo:{...e.cargo},armored:!!e.claimArmored,freightCrew:e.freightCrew||null,haulTrip:e.haulTrip,claimVisit:e.claimVisit,claimPassage:e.claimPassage,retaliating:e.retaliating,aggressed:e.aggressed,cruise:e.cruise,cruiseCharge:e.cruiseCharge}));
- state.mines=world.filter(e=>e.claimMine&&!e.dead).map(e=>({slot:e.claimOwner,damageOwner:e.damageOwner,pos:e.pos.slice(),vel:e.vel.slice(),life:e.life,safe:Math.max(0,e.safeUntil-simTime)}));
+ state.mines=world.filter(e=>e.claimMine&&!e.dead).map(e=>({slot:e.claimOwner,...mineFlightRecord(e)}));
 }
 function restoreClaimTraffic(restore,arrival){
  const state=p.claimTraffic;if(!state)return;
@@ -289,7 +289,7 @@ function restoreClaimTraffic(restore,arrival){
   (port.harborCycles??={})[door.slot]={from:door.from,start:worldClock-door.elapsed,until:worldClock+door.remaining};
  }
  const mine=Hardware.mine.find(m=>m.id==='mooring');
- for(const m of state.mines||[])patrolMine(mine,m.pos,m.vel,m.life,m.safe,m.slot,'claim',m.damageOwner);
+ for(const m of state.mines||[])restorePatrolMine(mine,m,m.slot,'claim');
 }
 
 function resumeClaimFormation(){

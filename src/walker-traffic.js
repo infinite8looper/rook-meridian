@@ -102,7 +102,7 @@ function saveWalkerPackets(){
   passage:e.packetPassage,harborBay:e.harborBay,returned:e.routePrevious===laneRoutePort(packetRoute(e).hub)?.id,cargo:{...e.cargo},mineStock:e.mineStock,mineDelay:e.mineDelay,
   aggressed:e.aggressed,retaliating:e.retaliating,cruise:e.cruise,cruiseCharge:e.cruiseCharge,
   port:e.npcPort?{...e.npcPort,port:undefined,berthRoute:e.npcPort.berthRoute?{...e.npcPort.berthRoute,frame:undefined}:undefined}:null}));
- s.mines=world.filter(e=>e.packetMine&&!e.dead).map(e=>({type:e.packetMine,slot:e.packetOwner,damageOwner:e.damageOwner,pos:e.pos.slice(),vel:e.vel.slice(),life:e.life,safe:Math.max(0,e.safeUntil-simTime)}));
+ s.mines=world.filter(e=>e.packetMine&&!e.dead).map(e=>({type:e.packetMine,slot:e.packetOwner,...mineFlightRecord(e)}));
 }
 function restoreWalkerPackets(restore,arrival){
  const state=p.walkerTraffic;if(!state)return;
@@ -118,7 +118,7 @@ function restoreWalkerPackets(restore,arrival){
    e.docked=['docked','launchqueue'].includes(port.phase);
   }
  }
- for(const m of state.mines||[]){const spec=Hardware.mine.find(s=>s.id===m.type);if(spec)patrolMine(spec,m.pos,m.vel,m.life,m.safe,m.slot,'packet',m.damageOwner)}
+ for(const m of state.mines||[]){const spec=Hardware.mine.find(s=>s.id===m.type);if(spec)restorePatrolMine(spec,m,m.slot,'packet')}
 }
 
 function resumePacketFormation(){

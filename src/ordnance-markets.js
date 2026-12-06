@@ -99,8 +99,8 @@ const OrdnanceMarkets=(()=>{
   for(const [id,title,price,rank,standing,roundPrice,ammoRank,yieldPoints,speed] of mines){
    const homing=speed===80;
    hardware.mine.push({id,name:title+(homing?' homing dropper':' mine dropper'),cartridge:title+' mine',tier:1,price,rank,standing,roundPrice,ammoRank,
-    damage:yieldPoints*.15,shieldDamage:yieldPoints*.075,radius:16,trigger:4,speed,seek:400,accel:200,drag:.4,ownerSafe:4,lifetime:10,refire:1,
-    description:'Follows a ship within 400 m at up to '+speed+' m/s. The owner interlock lasts four seconds.'});
+    munitionHull:yieldPoints,damage:yieldPoints*.15,shieldDamage:yieldPoints*.075,radius:16,trigger:4,speed,seek:400,accel:200,drag:.4,mass:.1,ejection:20,ownerSafe:4,lifetime:10,refire:1,
+    description:'Seeks the nearest ship or installation surface within 400 m at up to '+speed+' m/s. The owner interlock lasts four seconds.'});
   }
   for(const [id,title,price,rank,standing,roundPrice,ammoRank,chance] of flares){
    hardware.countermeasure.push({id,name:title+' dispenser',cartridge:title+' decoy',tier:1,price,rank,standing,roundPrice,ammoRank,
