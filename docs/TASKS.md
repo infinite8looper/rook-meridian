@@ -457,7 +457,8 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Far Passage's two Unioners platforms guard the miners' own base on the surveyed shipping chart. Both gates, both holes and the freeport share its coordinate system, including all thirteen lane rings.
 - [ ] Place the remaining charted platforms in Northwake (6), Aster (2), Lens Reach (6) and Rift-41 (3). The first three systems fly generated layouts where the charted offsets put a platform beside a rival port. The Rift-41 three sit 10 km below the plane, inside the enlarged world.
 - [ ] Correct the platform hulls and guns that still differ: Drift-23 has ten batteries at 520 points against seven eight-gun company platforms at 1,052.81 and three outlaw rocks at 1,231.79, and Wayfarer’s three have 520 against 657.34.
-- [ ] Compare patrol-path flights in the remaining frontier systems. Only Rift-7, Rift-11 and the four systems with the outsider patrol have charted flights. `scripts/research/platform-census.mjs` lists each chart’s path labels.
+- [ ] Compare patrol-path flights in the remaining frontier systems. `scripts/research/platform-census.mjs` lists each chart’s path labels.
+  - [x] Fly the eastern Warrant Guild circuit and three Castaway routes from Verdant Gate in Drift-23. [Patrol records](RESEARCH.md#drift-23-patrols)
 - [x] Trade individual missile, mine and countermeasure rounds, keep their bins and resale value across refits and saves, and record cartridge models in the notebook.
 - [x] Retain purchased hardware while enforcing hull equipment class.
 - [x] Add cargo manifest, jettison, and recovery without duplication.

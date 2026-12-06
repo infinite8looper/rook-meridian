@@ -98,9 +98,30 @@ function chartPatrolRoute(route,translate){
  return {...route,legs};
 }
 
+// Frontier systems already laid out in retail coordinates can share the native
+// cylinder, formation and save logic without moving legacy campaign charts.
+const frontierPatrolSurveys=new Map();
+function registerFrontierPatrolSurvey(system,enabled,records){
+ const routes=records.map(record=>{
+  const route=chartPatrolRoute(record);
+  // A return traversal reuses the same cylinder. Each distinct volume runs its own clock.
+  const physicalLegs=route.order.map(Math.abs);
+  route.populationLegs=route.zones.map((_,i)=>physicalLegs.indexOf(i+1));
+  return route;
+ });
+ frontierPatrolSurveys.set(system,{enabled,routes,byKey:new Map(routes.map(r=>[r.key,r]))});
+}
+function activePatrolRoutes(){
+ const survey=frontierPatrolSurveys.get(p.system);
+ if(survey?.enabled())return survey.routes;
+ if(chartedFurnace())return furnaceRoutes;
+ if(chartedWalker()&&p.saffronTerminalChart)return saffronPatrolRoutes;
+ return null;
+}
+
 const saffronFactions={
  assay:'Kruger Minerals',furnace:'Daumann Heavy Construction',guild:'Independent Miners Guild',
- hunter:'Bounty Hunters Guild',hessian:'Red Hessians',corsair:'Corsairs'
+ hunter:'Bounty Hunters Guild',outcast:'Outcasts',hessian:'Red Hessians',corsair:'Corsairs'
 };
 const saffronFittings={
  company:{hull:'Hawk',frame:3300,armor:1.601613,shield:1539,type:'Graviton',guns:[['Adv. Flashpoint',4]],mines:20},
@@ -117,23 +138,33 @@ function fitSaffronFighter(fit,faction,pos,slot,spec=saffronFittings[fit]){
  const health=Math.round(spec.frame*spec.armor*.04*scale),shield=Math.round(spec.shield*.15*scale);
  return Object.assign(e,{kind:'traffic',model:hull.model,faction,vesselClass:hull.name,hullIndex:U.ships.indexOf(hull),health,maxHealth:health,
   shield,maxShield:shield,shieldType:spec.type,gunSlots:guns.length,gunIndex:guns[0],gunLoadout:guns,turretLoadout:spec.turret?[U.guns.findIndex(w=>w.registry===spec.turret)]:[],fitClass:Math.max(7,...guns.map(i=>U.guns[i].tier)),
-  launcherIndex:spec.launcher?U.secondaries.findIndex(w=>w.registry===spec.launcher):null,missileStock:spec.launcher?20:0,
+  launcherIndex:spec.launcher?U.secondaries.findIndex(w=>w.registry===spec.launcher):null,missileStock:spec.launcher?(spec.missiles??20):0,
   disruptorIndex:spec.noDisruptor?null:U.secondaries.findIndex(w=>w.registry==='Wasp'),disruptorStock:spec.noDisruptor?0:5,mineStock:spec.mines,mineDelay:8,cmStock:20,
   cargo:{},aggressed:false,retaliating:false,laneTarget:null});
 }
 function createSaffronPatroller(route,fleet,slot,group,place,leg,reverse,pos){
  const fit=fleet==='assay'||fleet==='furnace'?'company':fleet==='hessian'&&place?'hessianWing':fleet;
- const spec=route.area?furnaceAreaFitting(fleet,route.level,!route.flat&&place>0):route.key.startsWith('bw04/')?furnacePatrolFitting(fleet,place):saffronFittings[fit];
+ const spec=route.fitting||(route.area?furnaceAreaFitting(fleet,route.level,!route.flat&&place>0):route.key.startsWith('bw04/')?furnacePatrolFitting(fleet,place):saffronFittings[fit]);
  const e=fitSaffronFighter(fit,saffronFactions[fleet],pos,slot,spec);
  return Object.assign(e,{saffronPatrol:route.key,patrolFleet:fleet,patrolSlot:slot,patrolGroup:group,patrolPlace:place,
   patrolLeg:leg,patrolReverse:reverse,name:route.name+' '+(group+1)+'–'+(place+1)});
 }
-function saffronWingOffset(place){
+function saffronWingOffset(place,route){
+ if(route?.wingOffsets)return route.wingOffsets[place];
  return place===0?[0,0,0]:[(place%2?-1:1)*(45+11*place),8+4*place,-49-27*place];
 }
 function spawnSaffronPatrol(route,leg,state,near){
  const furnace=route.key.startsWith('bw04/');
- if(near.length>=3||near.some(e=>furnace?e.saffronPatrol===route.key:e.saffronPatrol))return;
+ if(near.length>=3)return;
+ if(frontierPatrolSurveys.has(p.system)){
+  // Only the lead ship carries class_patroller. A surviving wing takes its place.
+  const occupied=new Set();
+  for(const e of world){
+   if(!e.saffronPatrol||e.dead||occupied.has(e.patrolGroup))continue;
+   occupied.add(e.patrolGroup);
+   if(insideSaffronLeg(route.legs[leg],e.pos))return;
+  }
+ }else if(near.some(e=>furnace?e.saffronPatrol===route.key:e.saffronPatrol))return;
  const count=(route.fleet==='hunter'?2:3)+Math.floor(Math.random()*2);
  if(near.length+count>4)return;
  const [from,to]=route.legs[leg],delta=V.sub(to,from),length=V.len(delta),axis=V.mul(delta,1/length);
@@ -143,12 +174,12 @@ function spawnSaffronPatrol(route,leg,state,near){
  for(let attempt=0;attempt<12;attempt++){
   const d=clamp(along+(attempt%2?-1:1)*(950+attempt*70),220,length-220);
   const center=V.add(V.add(from,V.mul(axis,d)),V.mul(basis[0],(attempt%3-1)*170));
-  const seats=Array.from({length:count},(_,i)=>mountToWorld(saffronWingOffset(i),center,basis,1));
+  const seats=Array.from({length:count},(_,i)=>mountToWorld(saffronWingOffset(i,route),center,basis,1));
   if(seats.some(pos=>dist(pos,flight.pos)<500||furnace&&dist(pos,furnaceSun.lethalCenter)<furnaceSun.lethalRadius+80||world.some(q=>!q.dead&&dist(pos,q.pos)<(q.r||0)+40)))continue;
   const group=state.next;
   for(const [place,pos] of seats.entries()){
    const e=createSaffronPatroller(route,fleet,state.next++,group,place,leg,reverse,pos);
-   e.yaw=yaw;e.pitch=0;e.roll=0;e.vel=V.mul(direction,75);
+   e.yaw=yaw;e.pitch=0;e.roll=0;e.cruise=!!route.cruiseArrival;e.vel=V.mul(direction,e.cruise?565:75);
   }
   break;
  }
@@ -159,27 +190,34 @@ function insideSaffronLeg(line,pos){
  return t>=0&&t<=1&&V.len(V.sub(ap,V.mul(ab,t)))<=750;
 }
 function updateSaffronPatrols(dt){
- const furnace=chartedFurnace();
- if(!(furnace||chartedWalker()&&p.saffronTerminalChart)||p.port||p.mission||transit||warp||flight.sequence)return false;
+ const routes=activePatrolRoutes();
+ if(!routes||p.port||p.mission||transit||warp||flight.sequence)return false;
  const state=p.saffronPatrols??={system:p.system,next:0,wait:{}};
  for(const e of world)if(e.saffronPatrol&&!e.dead){
   if(dist(e.pos,flight.pos)>22500)e.dead=true;
   else layPatrolMine(e,dt,'mooring');
  }
  let inside=false;
- for(const route of furnace?furnaceRoutes:saffronPatrolRoutes){
-  const leg=route.legs.findIndex(line=>insideSaffronLeg(line,flight.pos));
-  if(leg<0)continue;
-  inside=true;state.wait[route.key]=(state.wait[route.key]??90)-dt;
-  if(state.wait[route.key]>0)continue;
-  const near=world.filter(e=>isFlightVessel(e)&&dist(e.pos,flight.pos)<3000);
-  state.wait[route.key]=near.some(isHostile)?30:90;
-  if(Math.random()<(route.fleet==='hunter'?.4:.29))spawnSaffronPatrol(route,leg,state,near);
+ for(const route of routes){
+  const legs=route.populationLegs?route.populationLegs.filter(i=>insideSaffronLeg(route.legs[i],flight.pos)):
+   [route.legs.findIndex(line=>insideSaffronLeg(line,flight.pos))];
+  for(const leg of legs){
+   if(leg<0)continue;
+   inside=true;
+   const timer=route.populationLegs?route.key+'/'+Math.abs(route.order[leg]):route.key;
+   state.wait[timer]=(state.wait[timer]??90)-dt;
+   if(state.wait[timer]>0)continue;
+   const near=world.filter(e=>isFlightVessel(e)&&dist(e.pos,flight.pos)<3000);
+   state.wait[timer]=near.some(isHostile)?30:90;
+   if(Math.random()<(route.fleet==='hunter'?.4:.29))spawnSaffronPatrol(route,leg,state,near);
+  }
  }
  return inside;
 }
 const saffronRouteByKey=new Map(saffronPatrolRoutes.map(r=>[r.key,r]));
 function currentPatrolRoute(key){
+ const survey=frontierPatrolSurveys.get(p.system);
+ if(survey?.enabled())return survey.byKey.get(key);
  if(!chartedFurnace())return saffronRouteByKey.get(key);
  return furnaceRouteByKey.get(key)||(String(key).startsWith('bw04/area/')?furnaceAreaRoute(key):undefined);
 }
@@ -189,7 +227,7 @@ function flySaffronPatrol(e,dt){
  let point,waypoint;
  if(leader){
   e.patrolLeg=leader.patrolLeg;e.patrolReverse=leader.patrolReverse;
-  point=mountToWorld(saffronWingOffset(e.patrolPlace),leader.pos,V.basis(leader.yaw,leader.pitch,leader.roll),1);
+  point=mountToWorld(saffronWingOffset(e.patrolPlace,route),leader.pos,V.basis(leader.yaw,leader.pitch,leader.roll),1);
   waypoint=leader.id;
  }else{
   point=route.legs[e.patrolLeg][e.patrolReverse?0:1];
@@ -212,7 +250,7 @@ function flySaffronPatrol(e,dt){
  steerPatrol(e,avoid?V.add(e.pos,V.mul(avoid,150)):point,Math.min(e.cruise?650:220,V.len(leader.vel)+gap*.85),dt);
 }
 function saveSaffronPatrols(){
- const state=p.saffronPatrols;if(!state||!(chartedWalker()||chartedFurnace()))return;
+ const state=p.saffronPatrols;if(!state||!activePatrolRoutes())return;
  state.follow=flight.autoMode==='formation'?getE(flight.auto)?.patrolSlot??null:null;
  state.ships=world.filter(e=>e.saffronPatrol&&!e.dead).map(e=>({...combatShipSnapshot(e),route:e.saffronPatrol,fleet:e.patrolFleet,
   slot:e.patrolSlot,group:e.patrolGroup,place:e.patrolPlace,leg:e.patrolLeg,reverse:e.patrolReverse,
@@ -221,7 +259,7 @@ function saveSaffronPatrols(){
 }
 function restoreSaffronPatrols(restore,arrival){
  const state=p.saffronPatrols;if(!state)return;
- if((state.system||'Omega-7')!==p.system||!(chartedFurnace()||chartedWalker()&&p.saffronTerminalChart)||arrival||!restore){delete p.saffronPatrols;return}
+ if((state.system||'Omega-7')!==p.system||!activePatrolRoutes()||arrival||!restore){delete p.saffronPatrols;return}
  for(const {route:key,fleet,slot,group,place,leg,reverse,...data} of state.ships||[]){
   const route=currentPatrolRoute(key);
   if(!route?.legs[leg]||!saffronFactions[fleet]||!data.pos?.every(Number.isFinite))continue;
@@ -233,6 +271,7 @@ function restoreSaffronPatrols(restore,arrival){
 
 const saffronCompanyEnemies=['Bundschuh','Red Hessians','Xenos','Nomads'];
 const saffronEnemies={
+ outcast:factionRivals('Outcasts'),
  assay:[...saffronCompanyEnemies,'Gas Miners Guild'],furnace:saffronCompanyEnemies,guild:['Corsairs','Outcasts','Nomads'],
  hunter:['Blood Dragons','Bundschuh','Corsairs','Gaians','Golden Chrysanthemums','Lane Hackers','Liberty Rogues','LWB','Mollys','Outcasts','Red Hessians','Unioners','Xenos','Nomads'],
  hessian:['Bretonia Armed Forces','Bretonia Police','Rheinland Military','Rheinland Police','Daumann Heavy Construction','Kruger Minerals','Corsairs','Outcasts','Xenos','Gas Miners Guild','Nomads','Liberty Navy','Kusari Naval Forces','Bounty Hunters Guild'],
@@ -245,7 +284,7 @@ function saffronOpponent(e,fleet){
 
 function resumeSaffronFormation(){
  const follow=p.saffronPatrols?.follow;
- if(follow==null||!(chartedWalker()||chartedFurnace()))return;
+ if(follow==null||!activePatrolRoutes())return;
  const leader=world.find(e=>e.saffronPatrol&&e.patrolSlot===follow&&!e.dead);
  if(leader&&!isHostile(leader))maneuver('formation',leader);
 }
