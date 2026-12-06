@@ -192,3 +192,31 @@ test('saved early docking clearance starts the alignment only after the entrance
   for(let i=0;i<165&&expeditionLeg()==='sphereBarrier';i++)tick(.05);`);
  assert.ok(run("waiting&&started&&expeditionLeg()==='sphereCity'"));
 });
+
+test('Kade gives the pilot four voiced airlock warnings only after twenty-second intervals of insufficient progress',()=>{
+ const run=outerFlight();
+ run(`const state=()=>r().dockReminder;
+  for(let i=0;i<4;i++)lose(i);flight.pos=[0,1600,0];tick(.01);
+  const poll=seconds=>{r().clock+=seconds;return updateOuterDockReminder(r())};
+  const finishLine=()=>{radio.time=0;return poll(.01)};
+  radio=null;poll(19.99);const early=state().calls.length===0;
+  poll(.02);const first=radio?.flightOrder==='ridgeCross'&&!state().heard.length;
+  reload();radio=null;poll(.01);const replay=radio?.flightOrder==='ridgeCross'&&!state().heard.length;
+  finishLine();poll(20);const second=radio?.flightOrder==='run';finishLine();reload();
+  radio=null;poll(20);const third=radio?.flightOrder==='outerReply';finishLine();
+  poll(20);const fourth=radio?.flightOrder==='ridgeCross'&&state().heard.length===3;
+  const failed=finishLine();`);
+ assert.ok(run("early&&first&&replay&&second&&third&&fourth&&failed&&r().cutAt==null&&expeditionShip('feed0').health===7500"));
+});
+
+test('airlock reminders reset on approach, suppress formation calls and stay off after reaching the door',()=>{
+ const run=outerFlight();
+ run(`for(let i=0;i<4;i++)lose(i);const poll=seconds=>{r().clock+=seconds;return updateOuterDockReminder(r())};
+  flight.pos=[0,4000,0];poll(0);radio=null;poll(20);radio.time=0;poll(.01);
+  flight.pos=[0,3100,0];poll(20);const progress=!r().dockReminder.heard.length&&r().dockReminder.checkAt==null;
+  poll(.01);flight.auto=expeditionShip('kade').id;flight.autoMode='formation';poll(20);
+  const grouped=!r().dockReminder.calls.length;flight.auto=null;flight.autoMode=null;
+  flight.pos=[0,1500,0];poll(20);const inside=r().dockReminder.checkAt==null;
+  flight.pos=[0,200,0];poll(.01);reload();flight.pos=[0,4000,0];poll(120);`);
+ assert.ok(run('progress&&grouped&&inside&&r().dockReminderOff&&!r().dockReminder'));
+});

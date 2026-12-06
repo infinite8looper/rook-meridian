@@ -16,6 +16,8 @@ const outerGeneratorHull=50000*.15;
 const outerTowerHull=1e35;
 const outerSeconds={...sphereLossSeconds,outerSight:8.08,outerWall:8.64,outerWay:4.24,outerCourse:7.76,outerLock:8.32,outerAssign:9.12,outerOne:2.72,outerTwo:6.32,
  outerThree:6.56,outerDrop:4.16,outerDoor:6.48,outerReply:1.84,outerLostAmber:3.68,outerLostKiln:4.08,outerLostLantern:3.84};
+const outerDockCalls={ridgeCross:evacuationTalk.ridgeCross,run:evacuationTalk.run,outerReply:sphereTalk.outerReply};
+const outerDockCallSeconds={ridgeCross:3.84,run:5.44,outerReply:1.84};
 function outerSphereActive(){return p?.system==='Omicron Major'&&expeditionLeg()==='sphereBarrier'&&!!p.mission?.sphereWing}
 function placeOuterSphere(){
  const gate=expeditionPortal('gate','Omicron Minor');
@@ -211,6 +213,37 @@ function recordOuterGeneratorLoss(s){
  r.disabled=total;
  if(total===4&&r.cutAt==null){r.cutAt=r.clock;selectExpedition()}
 }
+// The airlock radio checks progress toward the door every twenty seconds.
+// The fourth *completed* call fails the order. Pausing a line or reloading
+// an unfinished transmission must not spend one of the four warnings.
+function updateOuterDockReminder(r){
+ if(r.cutAt==null||r.dockReminderOff)return false;
+ const range=dist(flight.pos,outerLockFix);
+ if(range<300){r.dockReminderOff=true;delete r.dockReminder;return false}
+ if(!r.dockReminder&&range<=1500)return false;
+ const nag=r.dockReminder??={calls:[],heard:[]};
+ if(nag.heard.length>=4)return missedOuterRendezvous();
+ if(nag.checkAt==null){
+  if(range>1500){nag.from=range;nag.checkAt=r.clock+20}
+ }else if(r.clock>=nag.checkAt){
+  const slow=range>1500&&nag.from-range<900;
+  if(!slow){
+   delete nag.checkAt;nag.heard.length=0;
+   if(radio?.orderBook!==nag)nag.calls.length=0;
+  }else{
+   nag.checkAt=r.clock+20;nag.from=range;
+   const kade=expeditionShip('kade'),withKade=kade&&flight.autoMode==='formation'&&flight.auto===kade.id;
+   if(!withKade&&!nag.calls.length)nag.calls.push(['ridgeCross','run','outerReply','ridgeCross'][nag.heard.length]);
+  }
+ }
+ if(nag.calls.length){
+  playFlightOrders(nag,outerDockCalls,outerDockCallSeconds);
+ }
+ return nag.heard.length>=4&&missedOuterRendezvous();
+}
+function missedOuterRendezvous(){
+ retryExpeditionFlight('outerCheckpoint');notify('Missed the airlock rendezvous · flight recorder restored');return true;
+}
 function updateOuterSphere(s,dt){
  const r=s.outerFlight;r.clock+=dt;
  // A save from the previous build can contain a kill recorded before its next flight step.
@@ -218,6 +251,7 @@ function updateOuterSphere(s,dt){
  if(!s.outerCheckpoint&&mode==='flight'){save();s.outerCheckpoint=JSON.parse(JSON.stringify(p));save()}
  if(dist(flight.pos,outerLockFix)>18000){retryExpeditionFlight('outerCheckpoint');notify('Left the sphere operation · flight recorder restored');return}
  queueFlightOrders(r,'outerSight','outerWall','outerWay','outerCourse');
+ if(updateOuterDockReminder(r))return;
  if(r.lock){flyOuterLock(s,dt);return}
  if(r.heard.includes('outerCourse')&&!r.course){r.course=true;selectExpedition();save()}
  if(r.wingsAt==null&&expeditionShips().some(e=>!e.expeditionFoe&&dist(e.pos,outerMoonFix)<2000)){
