@@ -4,3 +4,13 @@
 #gate-cinema::before{top:0}
 #gate-cinema::after{bottom:0}
 #gate-location{position:absolute;top:var(--gate-caption-top,7%);left:6.2%;right:5%;font:500 clamp(11px,2.6vh,26px)/1.1 "Arial Narrow",Arial,sans-serif;color:#b3dcb3;text-shadow:0 1px 2px #09180a;letter-spacing:.015em}
+
+#gate-free-flight{display:none}
+@media (pointer:coarse){
+ #game:has(> #ui.flight[data-gate-cinema="approach"][data-hole-exterior]) #gate-free-flight{
+  display:block;position:absolute;z-index:1;right:max(12px,env(safe-area-inset-right));
+  bottom:max(8px,env(safe-area-inset-bottom));min-height:44px;padding:0 14px;
+  color:#dcece9;background:#102329ed;border:1px solid #6a888e;border-radius:4px;
+  font:600 13px var(--sans);pointer-events:auto;touch-action:manipulation
+ }
+}

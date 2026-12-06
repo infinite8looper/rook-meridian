@@ -19,6 +19,7 @@ test('letterbox interpolates aspect over a third of a second at each viewport si
  assert.deepEqual(Array.from(run('[0,.5,1].map(a=>gateCinemaBar(480,360,a))')),[0,29,50]);
  assert.equal(run('gateCinemaBar(1920,1080,1)'),21);
  assert.equal(run('gateCinemaBar(844,390,1)'),0);
+ assert.equal(run('gateCinemaBar(390,844,1)'),118);
 });
 
 test('granted chase approach types a localized caption, cancels, and restores its exact progress',()=>{

@@ -48,6 +48,9 @@ function resetFlightPointer(keepPress=false){
  const id=flightPointer;flightPointer=null;mousePointer=false;mouse.steer=false;mouse.fire=false;
  if(id!==null&&ui.hasPointerCapture(id))ui.releasePointerCapture(id);
 }
+$('#gate-free-flight').addEventListener('click',()=>{
+ if(!transit&&builtGateCinemaState()?.hideHud)pilotCommand('manual');
+});
 ui.addEventListener('pointerdown',e=>{
  AudioDeck.unlock();
  if(mode!=='flight'||activeSphereFilm()||!(e.buttons&3))return;

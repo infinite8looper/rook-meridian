@@ -11,8 +11,9 @@ function advanceGateLocation(gate,route,dt){
 // space_letterbox.cpp interpolates the aspect, then rounds each black border.
 function gateCinemaBar(width,height,amount){
  if(!width||!height)return 0;
- const aspect=width/height,to=aspect+(1.85-aspect)*clamp(amount,0,1);
- return Math.max(0,Math.round((height-width/to)/2));
+ // Preserve the original 4:3 bar depth on narrower phone screens.
+ const aspect=Math.max(4/3,width/height),to=aspect+(1.85-aspect)*clamp(amount,0,1);
+ return Math.max(0,Math.round(height*(1-aspect/to)/2));
 }
 function builtGateCinemaState(){
  if(flight.view!=='chase')return null;
@@ -43,7 +44,7 @@ function drawBuiltGateCinema(){
   if(ui.dataset.gateCinema)delete ui.dataset.gateCinema;
   return false;
  }
- ui.dataset.gateCinema='true';
+ ui.dataset.gateCinema=transit?'passage':'approach';
  const layer=$('#gate-cinema'),label=$('#gate-location');
  const height=layer.clientHeight,width=layer.clientWidth,bar=gateCinemaBar(width,height,state.border);
  layer.style.setProperty('--gate-bar',bar+'px');
