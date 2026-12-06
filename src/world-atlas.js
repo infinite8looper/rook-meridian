@@ -26,6 +26,8 @@ function worldAtlasPainter(identity,kind,weather,width,height){
   terran:[[9,31,65],[21,71,104],[47,116,133],[176,154,104],[60,91,63],[92,104,74],[129,117,96],[213,220,215]],
   ocean:[[5,23,49],[11,47,80],[23,80,113],[52,133,149],[98,174,172],[174,156,105],[79,111,75],[149,147,130]],
   crater:[[37,39,45],[65,64,68],[92,90,92],[118,116,112],[150,148,141],[194,192,182]],
+  redMoon:[[38,21,25],[68,37,35],[109,54,44],[145,76,56],[176,98,72],[207,144,98]],
+  blueMoon:[[29,33,54],[47,55,78],[71,82,111],[98,110,141],[140,151,178],[182,192,209]],
   ice:[[30,61,91],[54,102,125],[104,157,180],[175,200,207],[224,234,233],[121,159,180],[227,239,237]],
   desert:[[78,49,47],[144,81,52],[190,113,68],[216,164,110],[161,104,71],[132,89,68],[224,182,132]],
   volcanic:[[30,26,34],[61,49,47],[91,64,54],[52,46,49],[117,81,64],[154,114,88]],
@@ -49,7 +51,7 @@ function worldAtlasPainter(identity,kind,weather,width,height){
  for(let i=0;i<width;i++){const lon=((i+.5)/width-.5)*2*Math.PI;cos[i]=Math.cos(lon);sin[i]=Math.sin(lon)}
  // Bin spherical impact caps by latitude. A scanline touches only the
  // longitude spans occupied by a crater, including caps across the seam.
- const impacts=kind==='crater'?Array.from({length:height},()=>[]):null;
+ const impacts=(kind==='crater'||kind==='blueMoon')?Array.from({length:height},()=>[]):null;
  const ejecta=impacts?new Float32Array(width):null;
  if(impacts){
   for(let i=0;i<850;i++){
@@ -117,6 +119,11 @@ function worldAtlasPainter(identity,kind,weather,width,height){
    const hill=noise(a*11+7,b*11+13,c*11-3),ridge=noise(a*34,b*34+15,c*34+9);
    const grain=noise(a*105+7,b*105-4,c*105),fine=noise(a*302,b*302,c*302+9);
    const relief=hill*.26+ridge*.13+grain*.055+fine*.022;
+   if(kind==='whiteStar'){
+    const hot=unit(.66+plate*.12+hill*.09+ridge*.13+grain*.09+fine*.05);
+    pixels[index]=178+74*hot;pixels[index+1]=204+49*hot;pixels[index+2]=234+21*hot;
+    pixels[index+3]=255;continue;
+   }
    if(kind==='neutron'){
     const fissure=Math.exp(-12*Math.abs(plate+.30*hill+.07*ridge));
     const heat=unit(.70+.22*plate+.15*hill+.12*ridge+.07*grain+.20*fissure);
@@ -138,7 +145,7 @@ function worldAtlasPainter(identity,kind,weather,width,height){
    h=unit(h);let stop=1;while(stop<stops.length-1&&h>stops[stop])stop++;
    const mix=unit((h-stops[stop-1])/(stops[stop]-stops[stop-1]));
    const snow=kind==='terran'||kind==='ocean'?unit((Math.abs(y)-polarIce+.06*hill)*11):0;
-   const lava=kind==='volcanic'||kind==='dyson'?Math.exp(-120*Math.abs(plate+.36*hill+.1*ridge))*unit(hill+.31):0;
+   const lava=kind==='volcanic'||kind==='dyson'||kind==='redMoon'?Math.exp(-120*Math.abs(plate+.36*hill+.1*ridge))*unit(hill+.31):0;
    const detail=(1+(.08*grain+.045*fine)*((kind==='terran'&&h<.45||kind==='ocean'&&h<.75)?.2:1));
    for(let k=0;k<3;k++){
     const color=blend(palette[stop-1][k],palette[stop][k],mix)*grading[k]*detail;

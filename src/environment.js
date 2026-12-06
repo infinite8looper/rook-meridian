@@ -72,6 +72,7 @@ function setupEnvironment(){hazardZones=(EnvironmentZones[p.system]||[]).map(([n
  if(chartedRift5())hazardZones=hazardZones.filter(z=>z.name!=='Silent Front');
  const primary=frontierPrimary();
  if(primary)hazardZones.push({name:primary.name,kind:'stellar atmosphere',pos:primary.lethalCenter||primary.pos,r:primary.atmosphere,star:primary});
+ if(chartedTexasWorlds())placeTexasAtmospheres();
  if(chartedNorthwake())hazardZones.push({name:'Atka',kind:'planetary atmosphere',pos:northwakeAtmosphere.pos,r:2100,star:northwakeAtmosphere});
  if(p.system==='Omicron Alpha'&&p.dawnBurialChart){
   const angle=20*Math.PI/180,bounds={pos:[26207,0,-9522],r:25000,axes:[15000,10000,25000],cos:Math.cos(angle),sin:Math.sin(angle)};

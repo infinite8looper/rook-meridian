@@ -156,8 +156,8 @@ function drawContact(e,r,camera,t){
  case 'kesselWreck':drawShip(e.model,e.pos,e.scale,rot,'#716956',0,r);break;
  case 'decoy':if(e.flareSpec)r.mesh('decoy-'+e.flareSpec.id,()=>Items.flare(e.flareSpec),e.pos,.22,rot);
  r.glow(e.pos,'#dcf9ff',3+Math.sin(t*24));r.glow(V.sub(e.pos,V.mul(V.unit(e.vel),5)),'#88dfff',2);break;
- case 'planet':{if(e.neutronStar){drawRift41Star(r,e.pos,e.r,t);break}if(e.gasGiant)drawVesperRings(e,r);
-  const large=r.gl&&e.r>10000,daily=V.basis(e.spin+t*.001);
+ case 'planet':{if(e.texasSun){r.mesh('Cinder Reach photosphere',texasPhotosphere,e.pos,e.r,V.basis(),28);break}if(e.neutronStar){drawRift41Star(r,e.pos,e.r,t);break}if(e.gasGiant)drawVesperRings(e,r);
+  const large=r.gl&&e.r>10000,daily=V.basis(e.spin+t*(e.spinRate??.001));
   const globe=e.polarBasis?daily.map(axis=>mountToWorld(axis,[0,0,0],e.polarBasis,1)):daily;
   r.mesh(large?'large-planet':'sphere',large?()=>sphereMesh(144,96):r.sphere,e.pos,e.scale,globe,1,sys().color||'#5e839e',planetSurfacePath(e,p.system));break}
  case 'torpedo':r.mesh('flying-missile-torpedo',()=>missileBody('torpedo'),e.pos,e.scale,rot);r.glow(V.sub(e.pos,V.mul(rot[2],2.7)),'#ffab62',3.4);break;

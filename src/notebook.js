@@ -9,6 +9,7 @@ function recordObservation(type,id,name,source,details={},system=p.system){
   const entry=book[key];if(source==='Landing clearance')entry.landed=true;
   if(type==='station'&&details.carrier){entry.carrier=true;entry.model=details.model}
   if(details.choirGate)entry.choirGate=true;
+  if(details.texasWorld)entry.texasWorld=true;
   if(details.cedarRetreat)entry.cedarRetreat=true;
   if(details.shelfBerth)entry.shelfBerth=true;
   if(details.lensDocks)entry.lensDocks=details.lensDocks;
@@ -109,6 +110,8 @@ function observeContact(e,source,system=p.system){
  if(e.artifact||!['planet','station','wreck','gate','hole','lane'].includes(e.kind))return false;
  const details={model:e.model||0};if(e.texasRing)details.texasRing=true;if(e.choirGate)details.choirGate=true;
  if(e.neutronStar)details.neutronStar=true;
+ if(e.texasSun)details.texasSun=true;
+ if(e.texasWorld)details.texasWorld=true;
  if(e.kind==='planet'){
   const known=p.notebook?.[JSON.stringify(['planet',[system,e.name]])];
   if(known&&e.texture)known.texture=e.texture;
@@ -123,7 +126,7 @@ function updateNotebookSightings(){
  flight.notebookCheck=worldClock+1;
  for(const e of world){
   if(e.dead||e.docked||!e.veilPart&&!notebookGroups[e.kind]&&e.kind!=='salvage'&&!isFlightVessel(e))continue;
-  const range=e.neutronStar?9200:e.kind==='planet'?e.r+1300:Math.max(850,(e.r||0)+400);
+  const range=e.surveyRange??(e.neutronStar?9200:e.kind==='planet'?e.r+1300:Math.max(850,(e.r||0)+400));
   const inRange=dist(flight.pos,e.pos)<=Math.min(range,environment.sensorRange);
   const atRing=e.landingRing&&dist(flight.pos,e.landingRing)<=Math.min(1300,environment.sensorRange);
   if((inRange||atRing)&&sensorVisible(e))observeContact(e,'Visual identification');
@@ -138,6 +141,10 @@ function notebookReconcile(){
  }
 }
 function notebookNote(e){
+ if(e.texasSun)return 'The white disk was still small in the glass when the hull alarm sounded. I took the reading from fifteen kilometres out.';
+ if(e.texasWorld){
+  const body=texasWorlds.find(w=>w.name===e.name);if(body)return body.note;
+ }
  if(e.neutronStar)return 'From Cedar Gate the ring looks thin enough to scrape off the glass. Fly south of it and you can see daylight through the middle. The hull counter started ticking well before we reached its rim.';
  if(e.havenSection)return havenSection(e)[3];
  if(e.uninhabited){
@@ -275,6 +282,7 @@ function isLanternNotebookEntry(e){
  return e.type==='station'&&e.system==='Magellan'&&e.name==='Mactan Base'&&p.wayfarerSurvey;
 }
 function notebookModel(e,r){
+ if(e.texasSun)return {key:'Cinder Reach photosphere',mesh:texasPhotosphere(),size:2,position:[0,0,0],mode:28};
  if(e.neutronStar)return {mesh:r.sphere,fieldOnly:true,size:.35,position:[0,0,0],extra:()=>drawRift41Star(r,[0,0,0],.35,gameClock)};
  if(e.type==='capital'&&(e.design==='cedarDestroyer'||e.name==='JFS Crown Finch'&&e.model===37)){
   const hull=Landmarks.cedarDestroyer(),bounds=contactTree(hull),size=1.04,position=V.mul(V.mix(bounds.lo,bounds.hi,.5),-size);

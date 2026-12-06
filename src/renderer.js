@@ -930,11 +930,12 @@ class SpaceRenderer{
      const x=point.x*w,y=point.y*h,radius=Math.min(w*2,star.radius*h/(2*this.lens[1]*point.z));
      const light=c.createRadialGradient(x,y,0,x,y,radius*4);
      light.addColorStop(0,star.giant?'#ffbb68':star.color?'#f5fff2':'#f4faff');light.addColorStop(.236,star.color||'#e4efff');
-     if(star.neutronStar){
-      // Match the flight shader's exponential halo outside the opaque crust.
+     if(star.neutronStar||star.photosphere){
+      // Match the flight shader's exponential halo outside an opaque stellar surface.
+      const corona=star.neutronStar?'255,193,100':rgb(star.color).map(v=>Math.round(255*v*v)).join(',');
       for(const fraction of [.25,.32,.43,.56,.75,1]){
        const opacity=.30*Math.exp(-Math.max(0,4*fraction-.85)*1.85);
-       light.addColorStop(fraction,'rgba(255,193,100,'+opacity+')');
+       light.addColorStop(fraction,'rgba('+corona+','+opacity+')');
       }
      }else{
       light.addColorStop(.262,star.color?star.color+'aa':'#aacaf3aa');light.addColorStop(.53,star.color?star.color+'4f':'#7eacf74f');light.addColorStop(1,star.color?star.color+'00':'#619ef000');

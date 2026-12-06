@@ -161,7 +161,7 @@ function spawnLocal(restore=false,arrival=null){
   add('wreck','Cresset Relay',relaySite,{cressetRelay:true,supplyArm:true,entry:'New York/Cresset Relay',salvaged:!!p.discovered['New York/Cresset Relay'],loot:'Scrap Metal',amount:4,r:55,scale:17});
   if(p.slot==='classic'&&p.chapter>=3&&!p.beckfordDestroyed)add('station','Beckford Research Station',beckfordSite(),{beckford:true,collectorBerth:!!p.cressetSurvey,r:83,scale:32,model:2});
  }
- placeJuniperPorts();placeWayfarerPorts();placeHearthOrbit();placeRedMesaGate();placeBeckfordWreck();expeditionSector();wagerSector();bellSector();krellSector();yardSector();archSector();kesselSector();placeTexasLanes(restore,arrival);placeFerryAnchorage();rescueSector();populateSilvertonField();setupPassage();placeCopperRoad();placeGreyhavenPorts();setupAuthoredLanes();if(restore)restoreTexasRings();restoreRellTurret();restoreWaypoints();regionalTraffic();restoreMineWatch();placeLanternBatteries();restoreWitnessDeparture();spawnArtifacts();setupEnvironment();restoreIsarWreck();restoreFoundryWrecks();setupLairSector();evacuationSector();sphereSector();for(const record of p.strikeSites||[])if(record.system===p.system)restoreStrikeSite(record);
+ placeJuniperPorts();placeWayfarerPorts();placeHearthOrbit();placeRedMesaGate();placeBeckfordWreck();expeditionSector();wagerSector();bellSector();krellSector();yardSector();archSector();kesselSector();placeTexasLanes(restore,arrival);placeFerryAnchorage();rescueSector();populateSilvertonField();setupPassage();placeCopperRoad();placeGreyhavenPorts();setupAuthoredLanes();if(restore)restoreTexasRings();restoreRellTurret();restoreWaypoints();regionalTraffic();restoreMineWatch();placeLanternBatteries();restoreWitnessDeparture();spawnArtifacts();placeTexasWorlds(restore,arrival);setupEnvironment();restoreIsarWreck();restoreFoundryWrecks();setupLairSector();evacuationSector();sphereSector();for(const record of p.strikeSites||[])if(record.system===p.system)restoreStrikeSite(record);
  placeHearthHorizon(restore,arrival);placeGreyhavenHorizon(restore,arrival);placeFrontierHorizon(restore,arrival);
  if(restore&&p.loc?.pos?.every(Number.isFinite)){flight.pos=p.loc.pos.slice();flight.yaw=p.loc.yaw||0;flight.pitch=p.loc.pitch||0;flight.roll=p.loc.roll||0;flight.controlBank=p.loc.controlBank||0;if(Number.isFinite(p.loc.energy))flight.energy=clamp(p.loc.energy,0,100);if(p.loc.mineFeed)flight.mineFeed=p.loc.mineFeed;if(p.loc.mineReload>0)flight.mineReady=simTime+p.loc.mineReload}
  if(s.name==='Omega-3'&&p.riftSurvey){
@@ -856,7 +856,7 @@ function interact(e=target()||obj(),auto=false){if(requestOuterLock(e))return;if
   return;
  }
  if(e.uninhabited||e.gasGiant){
-  if(d>(e.neutronStar?9200:e.r+1350)){if(!auto)maneuver('goto',e);return}
+  if(d>(e.surveyRange??(e.neutronStar?9200:e.r+1350))){if(!auto)maneuver('goto',e);return}
   observeContact(e,'Orbital survey');notify(e.name+' surveyed · open Rook’s notebook');return;
  }
  if(e.beckfordFix){if(!auto)maneuver('goto',e);return}

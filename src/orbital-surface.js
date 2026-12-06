@@ -15,9 +15,9 @@ const worldMaps=new Map(),activeWorldArt=new Set();
 function planetSurfacePath(body,system){
  const kind=body.texture||'terran',identity=JSON.stringify([system,body.name]);
  const root='art/worlds/generated/'+encodeURIComponent(kind)+'/'+encodeURIComponent(identity);
- const surface=root+'/terrain',weather=kind==='crater'?null:root+'/weather';
+ const surface=root+'/terrain',airless=['crater','redMoon','blueMoon','whiteStar'].includes(kind),weather=airless?null:root+'/weather';
  if(!worldMaps.has(surface)){
-  const material=kind==='crater'?['art/orbital-stone.webp',6]:orbitalMaterials['art/planet-'+(kind==='dyson'?'volcanic':kind)+'.webp']||orbitalMaterials['art/planet-terran.webp'];
+  const material=airless?['art/orbital-stone.webp',6]:orbitalMaterials['art/planet-'+(kind==='dyson'?'volcanic':kind)+'.webp']||orbitalMaterials['art/planet-terran.webp'];
   orbitalMaterials[surface]=[...material,weather,planetWeatherOpacity[kind]??.29,.00008+(hash(identity+'|wind')/4294967296)*.00012];
   worldMaps.set(surface,{identity,kind,weather:false,width:2048,height:1024});
   if(weather)worldMaps.set(weather,{identity,kind,weather:true,width:1024,height:512});
