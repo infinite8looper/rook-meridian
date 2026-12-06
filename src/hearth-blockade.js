@@ -112,6 +112,13 @@ function escapeLane(route,leg=0){return world.find(e=>e.laneForward&&e.laneRoute
 function escapeShips(){return world.filter(e=>e.escapeRole&&!e.dead)}
 function snapshotEscape(){
  const s=p?.mission?.escapeFlight;if(!s||p.system!=='New York'||!escapeShips().length)return;
+ if(s.boats){
+  s.boatFocus=target()?.boatIndex;
+  for(const e of world)if(e.boatIndex!==undefined&&!e.dead){
+   const boat=s.boats[e.boatIndex];boat.pos=e.pos.slice();boat.spin=e.boatSpin;
+   if(e.tractor&&!transit&&!warp&&!p.port)boat.tractor={...e.tractor};else delete boat.tractor;
+  }
+ }
  for(const e of escapeShips())s.ships[e.escapeRole]={...storyCombatCondition(e),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,
   health:e.health,shield:e.shield,fire:e.fire,pass:e.pass,departureRing:e.departureRing,
   ...(e.academyWing?{drawingFire:Math.max(0,(e.returnFireUntil||0)-simTime)}:{}),
@@ -143,7 +150,11 @@ function resumeEscapeLane(){
   if(goal)maneuver(h.mode,goal);
   Object.assign(flight,{berthQueued:h.queued,vel:h.vel.slice(),speed:V.len(h.vel),throttle:h.throttle,cruise:h.cruise,charge:h.charge});
  }
- if(!t)return;
+ if(!t){
+  const boat=s.boatFocus!==undefined&&world.find(e=>e.boatIndex===s.boatFocus&&!e.dead);
+  if(boat)focusId=boat.id;
+  return;
+ }
  const entry=escapeLane(t.route,t.leg);if(!entry||!t.motion?.lane)return;
  const leader=t.leader&&escapeShip(t.leader);
  if(t.leader&&!leader?.npcLane)return;
@@ -234,7 +245,7 @@ function buildEscape(){
  if(s.boats&&['rescue','academy'].includes(s.phase))restoreResoluteBoats(s);
  return escapeObjective();
 }
-function selectEscapeObjective(){const e=escapeObjective();objectiveId=e?.id;if(!target()||!isHostile(target()))focusId=e?.id}
+function selectEscapeObjective(){const e=escapeObjective(),selected=target();objectiveId=e?.id;if(!selected||selected.boatIndex===undefined&&!isHostile(selected))focusId=e?.id}
 function markBeckfordApproach(s){
  const fix=beckfordApproach[s.approachFix||0],old=world.find(e=>e.beckfordFix);
  if(!fix){if(old)world=world.filter(e=>e!==old);return}
@@ -352,14 +363,18 @@ function protectCordonHull(e){
 }
 function rescueResoluteBoat(e){
  const s=p.mission?.escapeFlight,boat=s?.boats?.[e.boatIndex];
- if(!boat||e.dead||boat.aboard||dist(flight.pos,e.pos)>fieldRange(e))return;
- boat.aboard=true;e.dead=true;flight.auto=null;tractorEffect(e);sound('tractor');
+ if(!boat||e.dead||boat.aboard)return;
+ boat.aboard=true;delete boat.tractor;e.dead=true;
+ if(flight.auto===e.id)flight.auto=null;
+ if(focusId===e.id)focusId=objectiveId;
+ sound('tractor');
  log('Resolute · recovered the crew of boat '+(e.boatIndex+1)+'.');notify('Survivors aboard');save();
 }
 function restoreResoluteBoats(s){
  for(const [i,boat] of (s.boats||[]).entries()){
   if(!boat.aboard&&!world.some(e=>e.boatIndex===i&&!e.dead)){
-   add('salvage','Resolute · lifeboat '+(i+1),boat.pos.slice(),{boatIndex:i,rescuePod:true,mission:true,r:4,scale:2.6});
+   const e=add('salvage','Resolute · lifeboat '+(i+1),boat.pos.slice(),{boatIndex:i,rescuePod:true,mission:true,r:4,scale:2.6,vel:boat.vel.slice(),boatSpin:boat.spin??simTime});
+   restoreTractorPull(e,boat.tractor);
   }
  }
 }
@@ -486,7 +501,10 @@ function exitEscapeLane(entry){
 function updateEscapeFlight(dt){
  const s=escapeState();s.age+=dt;
  if(s.boats&&['rescue','academy'].includes(s.phase)){
-  for(const e of world)if(e.boatIndex!==undefined&&!e.dead){const boat=s.boats[e.boatIndex];boat.pos=V.add(boat.pos,V.mul(boat.vel,dt));e.pos=boat.pos}
+  for(const e of world)if(e.boatIndex!==undefined&&!e.dead){
+   if(e.tractor?.haul==null)e.pos=V.add(e.pos,V.mul(e.vel,dt));
+   const boat=s.boats[e.boatIndex];boat.pos=e.pos.slice();boat.spin=e.boatSpin+=dt;
+  }
  }
  if(s.academyRun){updateAcademyRun(s,dt);if(mode==='dead')return}
  if(cordonCheckpoint()){
@@ -569,6 +587,8 @@ function escapeOrders(){
  }
  if(phase==='launch')return ['Depart Hearth with Kade.','Head for the Juniper trade lane.'];
  if(phase==='siege')return ['Survive the naval cordon.','The Resolute is blocking the academy ring.'];
+ if((phase==='rescue'||phase==='academy')&&s.boats?.some(b=>!b.aboard))
+  return [phase==='academy'?'Escape through the academy lane.':'Break the blockade with Strider.','Optional · tractor the drifting lifeboats within 1.5 km.'];
  if(phase==='rescue')return ['Break the blockade with Strider.','Attack the Resolute or draw fighters away from the cruisers.'];
  if(phase==='academy')return ['Escape through the academy lane.','Dock with the marked ring. Ward and Kade will follow.'];
  if(phase==='relay')return ['Take the Cresset trade lane.','Cover the flank ships or run for the old relay.'];

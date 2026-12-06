@@ -4939,7 +4939,7 @@ test('Kade closes the lane at two kilometres and relief orders follow the ships 
  lead.pos=V.add(flag.pos,[1450,0,0]);call();const rescue=s.phase;
  s.age=30;call();call();hurt(flag,1e6);const limit=flag.health/flag.maxHealth;
  call();const mayday=radio.line;call();updateEscapeFlight(3.1);const order=radio.line;
- const boats=world.filter(e=>e.boatIndex!==undefined);flight.pos=boats[0].pos.slice();interact(boats[0]);
+ const boats=world.filter(e=>e.boatIndex!==undefined);flight.pos=boats[0].pos.slice();interact(boats[0]);updateSalvageTractor(1.1);
  save();const secondSave=JSON.stringify(p);readStore=()=>JSON.parse(secondSave);startPilot('classic');s=escapeState();call();
  const replay=radio.line;call();call();`);
  assert.ok(run('held&&first&&score'));assert.equal(run('Math.round(initial)'),9211);

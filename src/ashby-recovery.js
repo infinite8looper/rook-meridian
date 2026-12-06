@@ -61,7 +61,7 @@ function retryAshbyRecovery(){
 const ashbyPodMaxHull=250*.15;
 function rescuePodBasis(e,time){
   const s=e.rescuePod&&recoveringAshby()&&p.mission.hunt;
-  if(!s?.ejectAxes)return V.basis(time*.16,.35,.22);
+  if(!s?.ejectAxes)return V.basis((e.boatSpin??time)*.16,.35,.22);
   const [yaw,pitch,roll]=s.ejectAxes;
   return V.basis(yaw+s.recoveryTime*.05,pitch+s.recoveryTime*.023,roll);
 }

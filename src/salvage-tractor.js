@@ -30,11 +30,15 @@ function tractorOrigin(pos=flight.pos){
  return mountToWorld(socket.surface,pos,flight.direction,pilotHullScale);
 }
 function wreckSalvage(e){return e?.kind==='salvage'&&Number.isInteger(e.burialSlot)}
-function tractorSalvage(e){return ordinarySalvage(e)||wreckSalvage(e)||Number.isInteger(e?.recoveryCase)||!!e?.courierPacket||!!e?.physicalPod}
+function tractorSalvage(e){return ordinarySalvage(e)||wreckSalvage(e)||Number.isInteger(e?.recoveryCase)||!!e?.courierPacket||!!e?.physicalPod||Number.isInteger(e?.boatIndex)}
 function inTractorRange(e){
  return tractorSalvage(e)?dist(tractorOrigin(),e.pos)<=tractorReach:dist(flight.pos,e.pos)<=fieldRange(e);
 }
 function tractorRoom(e){
+ if(e.boatIndex!==undefined){
+  const boat=p.mission?.escapeFlight?.boats?.[e.boatIndex];
+  return step()?.escapeFlight&&boat&&!boat.aboard;
+ }
  if(e.physicalPod)return !!step()?.livePod&&!p.mission.hunt?.recoveryFailed;
  if(e.courierPacket)return !courierPickupBlock(e);
  if(e.recoveryCase!==undefined)return p.mission?.recovery?.phase==='pickup'&&(!!e.criticalId||load()<holdSize());
@@ -51,6 +55,7 @@ function tractorRoom(e){
  return U.goods.some(g=>g.name===e.good)&&load()<holdSize();
 }
 function takeLooseSalvage(e,elapsed){
+ if(e.boatIndex!==undefined)return rescueResoluteBoat(e);
  if(e.physicalPod)return collectAshbyPod(e,elapsed);
  if(e.courierPacket)return collectCourier(e);
  if(e.recoveryCase!==undefined)return collectRecovery(e);
@@ -65,6 +70,13 @@ function startSalvageTractor(e){
  if(e.repairSupply||Number.isInteger(e.equipmentIndex))flight.auto=null;
  e.tractor={reach:0,haul:null};(flight.tractorTargets??=new Set()).add(e);
 }
+function lifeboatBeamTime(e,origin,reach){
+ // The beam front expands from the hull socket while the boat coasts outward.
+ const offset=V.sub(e.pos,origin),gap=V.dot(offset,offset)-reach*reach;
+ if(gap<=0)return 0;
+ const speed=tractorReachSpeed,closing=speed*speed-V.dot(e.vel,e.vel),radial=V.dot(offset,e.vel)-reach*speed;
+ return (radial+Math.sqrt(radial*radial+closing*gap))/closing;
+}
 function updateSalvageTractor(dt,worldStep=false){
  const targets=flight.tractorTargets;if(!targets?.size)return;
  const origin=tractorOrigin();
@@ -76,9 +88,14 @@ function updateSalvageTractor(dt,worldStep=false){
   }
   let time=dt;
   if(pull.haul===null){
-   const gap=Math.max(0,distance-pull.reach);
-   if(gap>time*tractorReachSpeed){pull.reach+=time*tractorReachSpeed;continue}
-   time-=gap/tractorReachSpeed;pull.reach=distance;pull.haul=1;
+   const boat=e.boatIndex!==undefined,reachTime=boat?lifeboatBeamTime(e,origin,pull.reach):Math.max(0,distance-pull.reach)/tractorReachSpeed;
+   if(reachTime>time){pull.reach+=time*tractorReachSpeed;continue}
+   if(boat){
+    const contact=V.add(e.pos,V.mul(e.vel,reachTime));
+    if(dist(origin,contact)>tractorReach){delete e.tractor;targets.delete(e);continue}
+    e.pos=contact;
+   }
+   time-=reachTime;pull.reach=boat?dist(origin,e.pos):distance;pull.haul=1;
   }
   // Once the beam touches the canister, reel it into the changing hull socket.
   // Spending remaining frame time here makes arrival independent of frame rate.
