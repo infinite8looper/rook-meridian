@@ -81,7 +81,7 @@ input{vertical-align:middle;width:min(30em,75vw)}figcaption{margin-top:.5rem}sma
 <figure><div><img src="reference.webp" alt="Painted reference"><img id="live" src="LIVE_STILL" alt="Current three-dimensional game frame"><span id="rule"></span></div>
 <figcaption><label>Game on the left, painting on the right <input id="wipe" type="range" value="50" min="0" max="100" aria-label="Width of live game image"></label></figcaption></figure>
 DETAIL_INSPECTOR
-<p><a href="comparison.webp">Side by side · game on the left</a> · <a href="study-senet-door.webp">Smaller game frame</a> DETAIL_LINK· <a href="study-senet-detail-canvas.png">3344 × 1882 lossless Canvas frame</a> · <a href="reference.webp">Original painting</a> · <a href="tobin-back-door-phone.webp">Phone with controls</a></p>
+<p><a href="comparison.webp">Side by side · game on the left</a> · <a href="study-senet-door.webp">Smaller game frame</a> DETAIL_LINK· <a href="study-senet-detail-canvas.png">3344 × 1882 lossless Canvas frame</a> · <a href="reference.webp">Original painting</a> · <a href="tobin-back-door-phone.webp">1170 × 2532 phone frame with controls</a></p>
 <video src="TURN_MOVIE" controls playsinline preload="metadata" aria-label="Senet watches the yard and turns toward Rook"></video>
 <p><small>RECEIPT. The 6.5-second movement study runs at 24 frames per second and has no audio track.</small></p>
 <script>const wipe=document.querySelector('#wipe');wipe.oninput=()=>{document.querySelector('#live').style.clipPath='inset(0 '+(100-wipe.value)+'% 0 0)';document.querySelector('#rule').style.left=wipe.value+'%'}</script></html>"""
@@ -127,6 +127,9 @@ def main():
         with Image.open(work/"study-senet-detail-canvas.png") as software:
             if software.size!=(3344,1882):
                 raise ValueError(f"Incorrect software close-up dimensions {software.size}")
+        with Image.open(work/"tobin-back-door-phone.webp") as phone:
+            if phone.size!=(1170,2532):
+                raise ValueError(f"Incorrect portrait capture dimensions {phone.size}")
         films={"study-senet-turn.mp4":(1672,942)}
         if not args.canvas:
             films["study-senet-detail-turn.mp4"]=(3344,1882)
