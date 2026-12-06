@@ -1,9 +1,44 @@
 'use strict';
-// Lures remain physical targets until impact or expiry. Numeric tuning is provisional.
-// An NPC's generic lure diverts each guided round with the 70% chance of the basic retail flare. A certain lure
-// meant a pilot's missile could only strike a ship that still carried one by flying through the ship on its way.
+// The three workshop dispensers and the scripted Ashby pursuit retain their own lures.
 const npcLureChance=.7;
 function countermeasureThreat(b,owner){return b.age<b.ttl&&b.track>0&&!b.decoy&&(owner?(b.who==='player'?b.lock===owner.id:b.victim===owner.id):b.who==='enemy')}
+function flareShooterMatches(b,e){
+ return e.ownerEntity?b.source===e.ownerEntity.id:b.who==='player';
+}
+// The same-owner collision group lasts two seconds even though a flare can
+// never divert its own shooter's guidance. Check both clocks along the sweep.
+function retailFlareImpact(b,e,from,to,pilotFraction,travel){
+ const duration=travel>0&&pilotFraction>0?travel/pilotFraction:0,start=simTime-duration;
+ const after=flareShooterMatches(b,e)?e.safeUntil:e.ejectedAt,until=e.ejectedAt+e.flareSpec.lifetime;
+ if(start+travel<after||start>=until)return null;
+ const first=travel?clamp((after-start)/travel,0,1):0,last=travel?clamp((until-start)/travel,0,1):1;
+ if(last<first)return null;
+ const previous=vesselStepOrigins?.get(e)||e.pos;
+ const movingUntil=Math.min(simTime,until),movingFrom=Math.max(start,e.ejectedAt);
+ const relative=fraction=>{
+  const moved=movingUntil>movingFrom?clamp((start+travel*fraction-movingFrom)/(movingUntil-movingFrom),0,1):1;
+  return V.sub(V.mix(from,to,fraction),V.mix(previous,e.pos,moved));
+ };
+ const fuse=guidedWarhead(b)?.fuse||0;
+ const contact=guidedSphereFraction(relative(first),relative(last),[0,0,0],e.r+fuse);
+ if(contact===null)return null;
+ const fraction=first+(last-first)*contact;
+ return {entity:e,fraction,point:V.mix(from,to,fraction),proximity:fuse>0};
+}
+function divertRetailMissiles(flare){
+ const spec=flare.flareSpec;
+ let candidates=0;
+ for(const b of bolts){
+  const turn=guidedWarhead(b)?.tracking||b.track;
+  if(b.age>=b.ttl||!turn||dist(b.pos,flare.pos)>spec.radius)continue;
+  if(++candidates>30)break;
+  if(flareShooterMatches(b,flare))continue;
+  // Retail maps the 15-bit rand() to integers 0–99 and includes the threshold.
+  const roll=Math.floor(Math.floor(Math.random()*32768)*100/32768);
+  if(roll>Math.round(spec.chance*100))continue;
+  b.track=turn;b.decoy=flare.id;
+ }
+}
 function attractMissiles(decoy){
  for(const b of bolts){
   if(!countermeasureThreat(b,decoy.ownerEntity)||dist(b.pos,decoy.pos)>decoy.coverage)continue;
@@ -15,13 +50,35 @@ function attractMissiles(decoy){
  }
 }
 function deployCountermeasure(owner,spec=Hardware.countermeasure[0],rack=null){
- const position=owner?owner.pos:flight.pos,axis=owner?V.basis(owner.yaw||0,owner.pitch||0)[2]:flight.direction[2],velocity=owner?owner.vel:flight.vel;
- const pos=rack?rack.outlet:V.add(position,V.mul(axis,-12)),vel=rack?V.add(velocity,V.mul(rack.aft,10)):V.add(V.mul(velocity||[0,0,0],.4),V.mul(axis,-35));
- const decoy=add('decoy',spec.cartridge||'Countermeasure',pos,{ownerEntity:owner,flareSpec:spec.cartridge?spec:null,vel,life:spec.lifetime||4,coverage:spec.radius,r:4,chance:spec.chance,tested:spec.chance?new WeakSet():null});
- attractMissiles(decoy);burst(decoy.pos,'#dcf9ff',12,35);return decoy;
+ const position=owner?owner.pos:flight.pos,basis=owner?V.basis(owner.yaw,owner.pitch,owner.roll):flight.direction,axis=basis[2],velocity=(owner?owner.vel:flight.vel)||[0,0,0];
+ const pos=rack?rack.outlet:V.add(position,V.mul(axis,-12)),aft=rack?rack.aft:V.mul(axis,-1);
+ const vel=spec.cartridge?V.add(velocity,V.mul(aft,spec.ejection)):V.add(V.mul(velocity,.4),V.mul(aft,35));
+ const decoy=add('decoy',spec.cartridge||'Countermeasure',pos,{ownerEntity:owner,flareSpec:spec.cartridge?spec:null,vel,life:spec.lifetime||4,coverage:spec.radius,r:4,chance:spec.chance,ejectedAt:simTime,safeUntil:simTime+(spec.ownerSafe||0),tested:!spec.cartridge&&spec.chance?new WeakSet():null});
+ if(spec.cartridge)divertRetailMissiles(decoy);else attractMissiles(decoy);
+ burst(decoy.pos,'#dcf9ff',12,35);return decoy;
 }
-function updateCountermeasure(e,dt){e.life-=dt;if(e.life<=0){e.dead=true;return}
- const drag=e.flareSpec?.drag||0,glide=drag?(1-Math.exp(-drag*dt))/drag:dt;
- e.pos=V.add(e.pos,V.mul(e.vel,glide));if(drag)e.vel=V.mul(e.vel,Math.exp(-drag*dt));attractMissiles(e)}
-function updateNpcCountermeasures(e,dt,chance=npcLureChance){if(!['enemy','traffic','escort'].includes(e.kind)||e.dead||e.structure||e.capital)return;e.cmStock=e.cmStock??3;e.cmCooldown=Math.max(0,(e.cmCooldown||0)-dt);if(!e.cmStock||e.cmCooldown)return;
- if(!bolts.some(b=>countermeasureThreat(b,e)&&dist(b.pos,e.pos)<250))return;e.cmStock--;e.cmCooldown=5;deployCountermeasure(e,{...Hardware.countermeasure[0],chance})}
+function updateCountermeasure(e,dt){
+ const duration=Math.min(dt,Math.max(0,e.life));
+ e.life-=dt;
+ const drag=e.flareSpec?.drag||0,glide=drag?-Math.expm1(-drag*duration)/drag:duration;
+ e.pos=V.add(e.pos,V.mul(e.vel,glide));if(drag)e.vel=V.mul(e.vel,Math.exp(-drag*duration));
+ if(e.life<=0){e.dead=true;e.expired=true}else if(!e.flareSpec)attractMissiles(e);
+}
+function updateNpcCountermeasures(e,dt,chance=npcLureChance){
+ if(!['enemy','traffic','escort'].includes(e.kind)||e.dead||e.structure||e.capital)return;
+ e.cmStock??=3;e.cmCooldown=Math.max(0,(e.cmCooldown||0)-dt);
+ if(!e.cmStock||e.cmCooldown)return;
+ const scripted=chance===1,spec=scripted?{...Hardware.countermeasure[0],chance}:Hardware.countermeasure.find(x=>x.id==='spangle');
+ const incoming=bolts.some(b=>{
+  if(!countermeasureThreat(b,e))return false;
+  const gap=dist(b.pos,e.pos);
+  return scripted?gap<250:gap<spec.aiRange&&gap<=Math.min(environmentAt(e.pos).sensorRange,environmentAt(b.pos).sensorRange);
+ });
+ if(!incoming)return;
+ if(!scripted){
+  const bank=npcWeaponBank(e),cost=gunPowerPercent(spec,npcWeaponHull(e)||U.ships[0]);
+  if(bank.energy<cost)return;
+  bank.energy-=cost;
+ }
+ e.cmStock--;e.cmCooldown=scripted?5:spec.refire;deployCountermeasure(e,spec);
+}

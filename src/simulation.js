@@ -905,6 +905,10 @@ function useSupply(k){
  const type=k==='cm'?'countermeasure':'mine',field=ordnanceFields[type],spec=hardwareSpec(type);
  if(!p[field]){notify(k==='cm'?'Countermeasures empty':'Mine bay empty');return}
  if(simTime<(flight[type+'Ready']||0))return;
+ if(k==='cm'&&spec.cartridge&&(transit||warp)){notify('Dispenser unavailable during transit');return}
+ const draw=spec.powerUsage?gunPowerPercent(spec,ship()):0;
+ if(flight.energy<draw){notify('Insufficient weapon energy');return}
+ flight.energy-=draw;
  const rack=spec.cartridge?ordnanceRack(type):null;
  p[field]--;flight[type+'Ready']=simTime+(spec.refire||0);
  if(rack)flight[type+'Feed']=(flight[type+'Feed']||0)+1;
@@ -1176,7 +1180,7 @@ function updateFlight(dt){
 // Shared simulation for normal flight and transit; coupling changes player motion, not world time.
 function updateLocalWorld(dt,playerFrom){
  updateSalvageTractor(dt);updateAsterTrade(dt);updateAsterTrade(dt,false);
- const f=flight,scene=world,traffic=[],retailMines=[];updateFoundryBounty();advancePittsburghCargo(dt);updateMineWatch(dt);updateLanternClearance(dt);updateGreyhavenArrival();
+ const f=flight,scene=world,traffic=[],retailMines=[],flyingFlares=[];updateFoundryBounty();advancePittsburghCargo(dt);updateMineWatch(dt);updateLanternClearance(dt);updateGreyhavenArrival();
  if(p.system==='Omega-3'&&p.digFractureAge<16){
   p.digFractureAge=Math.min(16,p.digFractureAge+dt);
   for(const e of world)if(e.digQuarter!==undefined)positionDigCollar(e);
@@ -1315,7 +1319,7 @@ function updateLocalWorld(dt,playerFrom){
   else if(e.kind==='racer'){let ring=world.find(q=>q.kind==='ring'&&q.seq>=e.seq);if(ring){let v=V.sub(ring.pos,e.pos),l=V.len(v);e.vel=V.mul(V.unit(v),37);e.pos=V.add(e.pos,V.mul(e.vel,dt));e.yaw=Math.atan2(v[0],v[2]);e.pitch=Math.asin(clamp(v[1]/(l||1),-1,1));if(l<32)e.seq++}else e.vel=[0,0,0]}
   else if(e.kind==='ring'&&e.wagerGate===undefined&&e.wagerSurveyGate===undefined&&step()?.kind==='race'&&e.seq===p.mission?.n&&(e.courierGate?passedCourierGate(e,playerFrom,f.pos):range<e.r)){e.dead=true;sound('scan');progressStage();break}
   else if(e.kind==='mine'){if(e.mineSpec?.cartridge)retailMines.push(e);else updateMine(e,dt)}
-  else if(e.kind==='decoy')updateCountermeasure(e,dt);
+  else if(e.kind==='decoy'){if(e.flareSpec)flyingFlares.push([e,e.pos.slice()]);updateCountermeasure(e,dt)}
   if(!transit&&e.special==='arch'&&!e.cedarRetreat&&range<900)collideArchRock(e);
   if(!transit&&((e.kind==='station'&&!hasFixedBerth(e)&&range<e.r+3)||(e.kind==='planet'&&range<e.r))){let normal=range>0?V.mul(delta,1/range):[0,1,0];f.pos=V.add(e.pos,V.mul(normal,e.r+5));const impact=V.dot(f.vel,normal);if(impact<0){f.vel=V.sub(f.vel,V.mul(normal,impact*1.5));if(f.speed>35&&simTime-f.lastHit>1.4)takeHit(Math.min(18,f.speed*.07))}}
  }
@@ -1351,6 +1355,7 @@ function updateLocalWorld(dt,playerFrom){
  }
  // A scripted jump or respawn has no path through the intervening space.
  vesselStepOrigins=new Map(traffic.filter(([e,before])=>{const moved=dist(e.pos,before);return moved>1e-9&&moved<=40+dt*(100+V.len(e.vel))*1.6}));
+ for(const [flare,origin] of flyingFlares)vesselStepOrigins.set(flare,origin);
  try{
   for(const mine of retailMines)if(!mine.dead&&mode==='flight'&&(scene===world||world.includes(mine)))updateMine(mine,dt,playerFrom);
   for(const b of bolts)updateProjectile(b,dt,playerFrom);

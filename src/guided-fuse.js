@@ -102,7 +102,7 @@ function guidedFuseImpact(b,from,to,pilotFrom,pilotFraction,travel){
    nearest={...(e===flight?{player:true}:{entity:e}),fraction,point:V.mix(from,to,fraction),proximity:true};
   }
  }
- for(const e of world)if(!e.dead&&!e.docked)check(e,vesselStepOrigins?.get(e),e.id===b.source);
+ for(const e of world)if(!e.dead&&!e.docked&&!e.flareSpec)check(e,vesselStepOrigins?.get(e),e.id===b.source);
  check(flight,pilotFrom,b.who==='player');
  return nearest;
 }

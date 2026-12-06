@@ -134,7 +134,7 @@ function fractureRock(rock,good){
  notify(rock.ore===0?'Rock fractured · no recoverable ore':'Ore released · B to tractor');
 }
 function fireBeam(origin,axis,spec,mount,right=flight.direction[0],commanded=null){let hit=null,fitting=null,range=spec.range;
- for(const e of world){if(e.dead||e.docked||(!e.strikeCore&&!e.veilPart&&!isBorderHardware(e)&&!isFreightCase(e)&&!e.ashbyPod&&!e.surveySite&&!e.surveyRecorder&&!e.oreAid&&!e.contraband&&!['escort','enemy','rock','traffic','station','planet','wreck','lairHull','kesselFrame','kesselWreck','gate','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;const contact=weaponRayContact(origin,axis,e,range);if(contact&&contact.distance<range){range=contact.distance;hit=e;fitting=contact.mount}}
+ for(const e of world){if(e.dead||e.docked||(e.flareSpec&&!e.ownerEntity&&simTime<e.safeUntil)||(!e.flareSpec&&!e.strikeCore&&!e.veilPart&&!isBorderHardware(e)&&!isFreightCase(e)&&!e.ashbyPod&&!e.surveySite&&!e.surveyRecorder&&!e.oreAid&&!e.contraband&&!['escort','enemy','rock','traffic','station','planet','wreck','lairHull','kesselFrame','kesselWreck','gate','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;const contact=weaponRayContact(origin,axis,e,range);if(contact&&contact.distance<range){range=contact.distance;hit=e;fitting=contact.mount}}
  const end=V.add(origin,V.mul(axis,range));beamShots.push({from:origin.slice(),to:end,born:simTime,life:spec.beamLife,color:spec.color,width:spec.beamWidth,split:spec.splitBeam?right.slice():null,mount});
  if(hit&&isWalkerRig(hit)){burst(end,spec.color,4,12);angerWalkerRig(hit);return}
  if(hit&&strikeImpact(hit,spec.damage))return;
@@ -151,6 +151,7 @@ function fireBeam(origin,axis,spec,mount,right=flight.direction[0],commanded=nul
  if(hit?.torpedoSerial)clearDefenseTorpedo(hit);
  if(hit?.bellCharge)detonateBellCharge(hit);
  if(hit?.bellStation&&hitBellStation(hit,spec.damage,spec.shieldDamage,spec.kind,true,end))return;
+ if(hit?.flareSpec){resolveProjectileContact({who:'player'},{entity:hit,point:end});return}
  if(hit?.kind==='mine')detonateMine(hit);
  if(hit?.contraband)damageContraband(hit,spec.damage);
  if(hit?.kind==='lane')damageLane(hit,spec.damage);

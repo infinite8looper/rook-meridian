@@ -201,9 +201,9 @@ On a quick return to a system, ordinary deployed cartridges coast for the interv
 
 ## Countermeasure fidelity pass
 
-Countermeasures now release a moving four-second lure instead of instantly clearing missile guidance. Covered missiles track the lure; impact consumes it, and expiry leaves diverted missiles unguided. Fighters and escorts carry three defensive launches with a five-second cooldown, triggered only by a guided missile targeting them within 250 m. Structures and capital ships do not receive this fighter behavior. Decoys render as blue-white flares without contact-list clutter.
+A retail cartridge burns for three seconds. Ejection spends one round and 1.88 reactor units and gives each nearby guided round belonging to another ship one diversion roll. A later flare can retarget it again. A missile that reaches the flare's physical trigger suppresses its own blast. The flare stays available for another intercept until a direct hit destroys it or its burn ends. Its two-second owner interlock allows other ships to shoot it immediately. [Countermeasure audit](RESEARCH.md#countermeasure-audit)
 
-The [original pilot manual](https://download.wcnews.com/files/manuals/Freelancer%20-%20Manual.pdf) describes countermeasures as false guidance targets. The three retail flares use their source reach, burn time, drag, cycle and diversion chance. The workshop dispensers and NPC stock/cooldown are provisional Rook Meridian tuning, not verified original parameters. NPC nanobot/battery use has not been added. Automated tests cover coverage, target ownership, depletion, expiry and interception; visual inspection remains pending because the dedicated browser host is unavailable.
+NPC dispensers respond to a scanned missile aimed at their own ship inside 999 m. They can cycle every 0.25 seconds and use their recorded magazine count or a three-round fallback. Workshop dispensers retain their four-second lures. Ashby retains the guaranteed diversion of Ward's disruptor.
 
 ## Repair-store capacity and salvage
 
