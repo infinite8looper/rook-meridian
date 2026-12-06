@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 6 · Salt Rind approach and gallery recording
+
+Go To treated a fixed field mine as a 30 m obstacle even though its sensor extends 80 m in the Silent Front and 100 m in the Stellar Grave. On the 1.35 km approach from the south to Salt Rind, the previous flight lost its shields and hull. The autopilot now allows for the active sensor and the pilot hull when skirting a spike or stopping beside a selected one. Chrome completed the approach in 10.61 s at the live 120 Hz physics step with full shields and hull. The closest spike was 94.78 m from the pilot centre. Inspect `dist/review/rift5/salt-rind-go-to.png`. The corresponding regression flies the route at 30 Hz.
+
+Two documentation captures also changed. The bar film passed its original audio checks with all three recorded voices within 1 ms of their authored cues. The tractor frame now shows the actual ship drawing in a jettisoned Scrap Metal canister in chase view. The recording checks for movement and an active haul before saving the frame. The full Pages candidate and gallery are being verified separately from these individual captures.
+
 ## December 6 · Greyhaven native review and Silent Front chart
 
 For Jeremy’s scene review open `dist/review/senet-door/index.html`. The six-image-and-film packet from browser build `7ca17a4698d99045` includes matching 3344 × 1882 lossless WebGL and Canvas captures. The software room now uses a full-size depth buffer in Native mode. Both films passed checks across all 156 frames. The notes in `docs/SENET-DOOR-STUDY.md` explain how to reproduce the camera, inspect the wardrobe and neck turn, and compare face, cloth and paving against the painting. This is the sole cinematic awaiting Jeremy’s visual sign-off. Continue gameplay work through compaction.

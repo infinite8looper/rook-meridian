@@ -1139,6 +1139,7 @@ function updateFlight(dt){
   const frame=V.basis(f.yaw,f.pitch,f.roll-(f.controlBank||0)),[yd,pd]=pilotAimError(frame,to);
   yawInput=clamp(yd*3,-1.8,1.8);pitchInput=clamp(pd*3,-1.8,1.8);let stop=auto.kind==='escort'||auto.kind==='traffic'?70:auto.kind==='enemy'?110:auto.kind==='ring'?0:auto.r+16;
   if(stationary)stop=auto.archRoute||auto.lairFix?5:auto.r+56;if(stationary&&auto.wagerGrid&&surveyedWagerStart())stop=34;if(stationary&&auto.witnessFix)stop=12;if(dock&&f.dockingWait===auto.id)stop=fieldRange(auto)-5;
+  if(stationary&&auto.riftSpike)stop=riftMineTriggerRadius(auto)+pilotModelRadius()+56;
   if(port||auto.oreAid)stop=stationary?6:0;
   if(f.autoMode==='formation')stop=0;
   desiredSpeed=clamp(((f.autoMode==='formation'?aimD:d)-stop)*1.1,0,d>680?570:model.speed*1.55)*clamp(1-Math.abs(yd)*.42-Math.abs(pd)*.3,.15,1);

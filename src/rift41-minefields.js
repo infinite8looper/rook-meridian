@@ -133,6 +133,7 @@ function riftMobileRocks(dt){
  }
  flight.riftDust=pieces;
 }
+function riftMineTriggerRadius(mine){return mine.rift5Field?80:100}
 function riftMineIntruder(e,center,radius=100){
  const pilot=e===flight,gap=dist(e.pos,center);
  if(gap<radius)return true;
@@ -157,7 +158,7 @@ function updateRift41Minefields(dt){
  if(!flight.riftMines.size||mode!=='flight')return;
  for(const mine of flight.riftMines){
   let inside;
-  for(const e of ships)if(riftMineIntruder(e,mine.pos,mine.rift5Field?80:100)){
+  for(const e of ships)if(riftMineIntruder(e,mine.pos,riftMineTriggerRadius(mine))){
    const id=e===flight?'pilot':combatAttackerId(e);(inside??=[]).push(id);
    if(!mine.inside?.includes(id))mine.lastEntry=V.unit(V.sub(e.pos,mine.pos));
   }
