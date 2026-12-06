@@ -63,7 +63,11 @@ function transitStart(e){if(transit||warp)return;const restriction=concordGateRe
   if(e.gridRings){transit.gridRide=gridLaneRide(e,from,flight.vel,transit.end,d,60);transit.duration=transit.gridRide.duration}
  }
  if(lane)enterBorderLane(e);
- if(!lane){
+ if(hole&&surveyedHolePassage(e)){
+  Art.cache('art/transit-filaments.webp');
+  transit=holePassage(e,'out');
+  flight.speed=0;flight.vel=[0,0,0];flight.throttle=0;flight.boost=false;delete flight.holeArrivalRest;
+ }else if(!lane){
   Art.cache('art/transit-filaments.webp');
   if(!hole)transit.align=Math.max(1.05,dist(from,pre)/65);
   transit.startYaw=flight.yaw;transit.startPitch=flight.pitch;transit.startRoll=flight.roll;
@@ -104,7 +108,7 @@ function transitStart(e){if(transit||warp)return;const restriction=concordGateRe
 }
 // Keep the entire initial manual flight leg clear. Several reciprocal gates
 // have a trade-lane frame almost exactly at the old fixed release distance.
-function portalReleaseDistance(port,axis,origin,distance,hole=false){
+function portalReleaseDistance(port,axis,origin,distance,hole=false,behind=0){
  const cruiseOut=180,margin=Math.max(12,pilotModelRadius()+5);
  const blocked=[];
  function block(center,radius){
@@ -112,7 +116,7 @@ function portalReleaseDistance(port,axis,origin,distance,hole=false){
   const cross=V.len(V.sub(offset,V.mul(axis,depth))),safe=radius+margin;
   if(cross>=safe)return;
   const half=Math.sqrt(safe*safe-cross*cross);
-  blocked.push([depth-half-cruiseOut,depth+half]);
+  blocked.push([depth-half-cruiseOut,depth+half+behind]);
  }
  for(const e of world){
   if(e===port||e.dead||e.docked)continue;
@@ -133,26 +137,26 @@ function portalReleaseDistance(port,axis,origin,distance,hole=false){
 function portalReleasePosition(port,axis){
  return V.add(port.pos,V.mul(axis,portalReleaseDistance(port,axis,port.pos,port.r+145)));
 }
-function jumpHoleReleasePosition(port,basis){
+function jumpHoleReleasePosition(port,basis,behind=0){
  const angle=Math.random()*2*Math.PI,axis=V.mul(basis[2],-1);
  let best=null,least=Infinity;
  // Keep the native ring whenever a different azimuth has a clear run ahead.
  for(let i=0;i<24;i++){
   const a=angle+i*Math.PI/12;
   const start=mountToWorld([500*Math.cos(a),500*Math.sin(a),-350],port.pos,basis,1);
-  const shift=portalReleaseDistance(port,axis,start,0,true);
+  const shift=portalReleaseDistance(port,axis,start,0,true,behind);
   if(shift===0)return start;
   if(shift<least){least=shift;best=V.add(start,V.mul(axis,shift))}
  }
  return best;
 }
-function placeJumpArrival({e,previous,axis}){
+function placeJumpArrival({e,previous,axis,holePassage=false}){
  const reciprocal=e.rescueMouth==='shortIn'?rescueMouth('shortOut'):e.rescueMouth==='shortOut'?rescueMouth('shortIn'):
   world.find(g=>g.destination===previous&&g.portalIndex===e.portalIndex);
  if(!reciprocal)return;
  if(reciprocal.holeChart&&p.jumpHoleSurveys?.[p.system]&&!p.mission){
   const basis=V.basis(reciprocal.yaw,reciprocal.pitch,reciprocal.roll);
-  flight.pos=jumpHoleReleasePosition(reciprocal,basis);
+  flight.pos=jumpHoleReleasePosition(reciprocal,basis,holePassage?2000*holeBrake:0);
   // The native ship looks down local -Z. Rook's nose is +Z.
   flight.yaw=normAngle((reciprocal.yaw||0)+Math.PI);flight.pitch=-(reciprocal.pitch||0);flight.roll=-(reciprocal.roll||0);
   flight.direction=V.basis(flight.yaw,flight.pitch,flight.roll);
@@ -170,11 +174,64 @@ function placeJumpArrival({e,previous,axis}){
  flight.vel=V.mul(heading,60);flight.speed=60;flight.throttle=clamp(60/ship().speed,0,1);
  placeWitnessArrival(previous);
 }
-function updateTransit(dt){const t=transit;if(!t)return false;if(t.formation)return updateFormationLane(dt);if(t.lane&&laneOffline(t.e)){releaseDisruptedLane();return true}if(t.lane)return updatePlayerLane(dt);t.age+=dt;let f=flight,d=t.axis;
+// Client JumpShipEffect: a hole (0x800) has zero external departure time.
+// Seven seconds in the outgoing tunnel precede three in the receiving system.
+// JumpInAction then brakes for one second. The controls unlock one second later.
+const holeJumpOut=7,holeTunnelIn=3,holeBrake=1,holeClear=1;
+function surveyedHolePassage(e){return !!e?.holeChart&&!!p.jumpHoleSurveys?.[p.system]&&!p.mission}
+function holePassage(e,phase,end=null,tunnelSeed=hash(e.holeChart.nickname)){
+ return {e,gate:e.id,hole:true,holePhase:phase,tunnelSeed,age:0,align:0,
+  duration:phase==='out'?holeJumpOut:holeTunnelIn+holeBrake+holeClear,
+  axis:flight.direction[2].slice(),end};
+}
+function placeReceivingPilot(t){
+ const elapsed=clamp(t.age-holeTunnelIn,0,holeBrake),remaining=1-elapsed/holeBrake;
+ // PhySys beams an invulnerable ship from +solar Z towards its release position.
+ flight.pos=V.sub(t.end,V.mul(t.axis,2000*holeBrake*remaining*remaining));
+ flight.speed=t.age>=holeTunnelIn?4000*remaining:0;
+ flight.vel=V.mul(t.axis,flight.speed);
+ flight.throttle=0;
+}
+function updateHolePassage(t,dt){
+ const previousAge=t.age;t.age+=dt;
+ if(t.holePhase==='in'){
+  placeReceivingPilot(t);
+  if(previousAge<holeTunnelIn+holeBrake&&t.age>=holeTunnelIn+holeBrake)
+   say('Jump complete. '+p.system+' traffic control online.');
+  if(t.age>=t.duration-1e-10){
+   transit=null;flight.holeArrivalRest=true;flight.boost=false;save();
+  }
+ }else if(t.age>=t.duration-1e-10){
+  const extra=Math.max(0,t.age-t.duration);
+  finishPortalTransit(t);
+  if(transit?.holePhase==='in'&&extra>0)updateHolePassage(transit,extra);
+ }
+ return true;
+}
+function savedHolePassage(){
+ const t=transit;
+ if(!t?.holePhase)return {};
+ return {holePassage:{slot:p.slot,system:p.system,source:t.e.holeChart.nickname,phase:t.holePhase,age:t.age,end:t.end,tunnelSeed:t.tunnelSeed}};
+}
+function restoreHolePassage(){
+ const s=p.loc?.holePassage;
+ if(!s||s.slot!==p.slot||s.system!==p.system||!['in','out'].includes(s.phase)||!Number.isFinite(s.age)||s.age<0)return;
+ const e=world.find(q=>q.holeChart?.nickname===s.source&&q.kind==='hole');
+ if(!surveyedHolePassage(e)||s.phase==='in'&&(!Array.isArray(s.end)||s.end.length!==3||!s.end.every(Number.isFinite)))return;
+ flight.direction=V.basis(flight.yaw,flight.pitch,flight.roll);
+ const t=holePassage(e,s.phase,s.end,s.tunnelSeed);
+ if(s.age>=t.duration)return;
+ t.age=s.age;transit=t;flight.speed=flight.throttle=0;flight.vel=[0,0,0];
+ if(t.holePhase==='in')placeReceivingPilot(t);
+}
+function updateTransit(dt){const t=transit;if(!t)return false;if(t.holePhase)return updateHolePassage(t,dt);if(t.formation)return updateFormationLane(dt);if(t.lane&&laneOffline(t.e)){releaseDisruptedLane();return true}if(t.lane)return updatePlayerLane(dt);t.age+=dt;let f=flight,d=t.axis;
  const withdraw=t.withdraw?.duration||0;
  const pose=t.age<withdraw?playerLanePose(t.withdraw,t.age):t.age<t.align?playerLanePose(t.entry,t.age-withdraw):playerLanePose(t.passage,t.age-t.align),blend=smoothStep(clamp(t.age/(t.align*(t.hole?1:.72)),0,1));
  f.pos=pose.pos;f.vel=pose.vel;f.speed=V.len(f.vel);f.yaw=t.startYaw+normAngle(Math.atan2(d[0],d[2])-t.startYaw)*blend;f.pitch=t.startPitch+(Math.asin(clamp(d[1],-1,1))-t.startPitch)*blend;f.roll=t.startRoll*(1-blend);f.direction=V.basis(f.yaw,f.pitch,f.roll);f.boost=t.age>=t.align;
- if(t.age>=t.align+t.duration){transit=null;f.boost=false;const previous=p.system;
+ if(t.age>=t.align+t.duration)finishPortalTransit(t);
+ return true}
+function finishPortalTransit(t){
+  transit=null;flight.boost=false;const previous=p.system;
   if(t.e.destination==='Leeds'&&(p.slot==='free'||outlawStage()==='raid'&&p.mission.outlaw?.raid&&outlawCrossing(t.e))){
    p.greyhavenSurvey=1;
    if(outlawStage()==='raid')p.mission.greyhavenArrival={calls:[],heard:[]};
@@ -190,14 +247,22 @@ function updateTransit(dt){const t=transit;if(!t)return false;if(t.formation)ret
   if(t.e.destination==='Omega-3')p.riftSurvey=1;
   if(t.e.destination==='Cambridge')p.scholarsReachSurvey=1;
   if(t.e.destination==='Magellan'&&(p.slot==='free'||p.mission?.outlaw?.collector?.cleared))p.wayfarerSurvey=1;
-  if(bellCrossing(t.e))finishBellLeg();else if(expeditionCrossing(t.e))finishExpeditionLeg();else if(ashbyCrossing(t.e)||outlawCrossing(t.e))progressStage();arrive(t.e.destination,{e:t.e,previous,axis:t.axis});
-  jumpArrival={age:0,phase:t.duration,hole:t.hole};
+  if(bellCrossing(t.e))finishBellLeg();else if(expeditionCrossing(t.e))finishExpeditionLeg();else if(ashbyCrossing(t.e)||outlawCrossing(t.e))progressStage();arrive(t.e.destination,{e:t.e,previous,axis:t.axis,holePassage:t.holePhase==='out'});
+  const receiving=t.holePhase==='out'&&world.find(e=>e.kind==='hole'&&e.destination===previous&&e.portalIndex===t.e.portalIndex);
+  if(surveyedHolePassage(receiving)){
+   transit=holePassage(receiving,'in',flight.pos.slice(),t.tunnelSeed);
+   delete flight.holeArrivalRest;placeReceivingPilot(transit);
+  }else jumpArrival={age:0,phase:t.duration,hole:t.hole};
   const ward=world.find(q=>q.caseWing);
   if(ward){ward.pos=forwardPoint(75,35,8);ward.vel=flight.vel.slice();ward.yaw=flight.yaw;ward.pitch=flight.pitch;}
   save();
- }
- return true}
+}
 function portalVFX(w,h){const g=pen;g.save();
+ if(transit?.holePhase){
+  const age=transit.age,white=transit.holePhase==='out'?(age-holeJumpOut+1.5)/1.5:1-age/1.5;
+  if(white>0){g.fillStyle='rgba(255,255,255,'+clamp(white,0,1)+')';g.fillRect(0,0,w,h)}
+  g.restore();return;
+ }
  if(transit){const phase=clamp((transit.age-transit.align)/transit.duration,0,1),alpha=Math.sin(Math.PI*phase);g.translate(w*.5,h*.47);const rad=Math.hypot(w,h)*.65;for(let i=0;i<62;i++){const a=i*2.39996,c=(i*.317+phase*1.4)%1,r=rad*c*c;g.lineWidth=.5+3*c;g.strokeStyle='rgba('+(transit.lane?'99,212,235':'184,173,255')+','+alpha*(.15+.7*c)+')';g.beginPath();g.moveTo(Math.cos(a)*r*.75,Math.sin(a)*r*.75);g.lineTo(Math.cos(a)*(r+12),Math.sin(a)*(r+12));g.stroke()}}
  g.restore();
 }
@@ -746,6 +811,12 @@ function localCourseGuides(){
 
 
 function jumpPresentation(){
+ if(transit?.holePhase){
+  const incoming=transit.holePhase==='in',age=transit.age;
+  // The tunnel effect companion is removed 0.6s before the one-second brake ends.
+  const opacity=incoming?clamp(1-(age-holeTunnelIn)/(.4*holeBrake),0,1):1;
+  return {opacity,phase:age+(incoming?holeJumpOut:0),hole:true,ordinaryHole:true,tunnelSeed:transit.tunnelSeed};
+ }
  if(transit&&!transit.lane){const age=Math.max(0,transit.age-transit.align);const threshold=transit.threshold||0;return {opacity:smoothStep(clamp((age-threshold)/((transit.duration-threshold)*.63),0,1)),phase:age,hole:transit.hole};}
  if(jumpArrival)return {opacity:1-smoothStep(clamp((jumpArrival.age-.15)/.85,0,1)),phase:jumpArrival.phase+jumpArrival.age,hole:jumpArrival.hole};
  return null;
