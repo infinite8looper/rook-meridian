@@ -1,0 +1,93 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {game} from '../scripts/play/seed-chapter.mjs';
+
+const point=(a,b,tolerance=.01)=>b.forEach((v,i)=>assert.ok(Math.abs(a[i]-v)<tolerance,`${a[i]} versus ${v}`));
+const dot=(a,b)=>a.reduce((sum,x,i)=>sum+x*b[i],0);
+
+test('the cast and each native path keep their actor slot and independent timing through a seek',()=>{
+ const {run}=game({startFree:false});
+ const keys=run('Object.keys(filmTrafficTracks)');
+ assert.equal(keys.filter(k=>k.startsWith('fighter')).length,12);
+ assert.equal(keys.filter(k=>k.startsWith('far')).length,8);
+ assert.equal(keys.length,23);
+ run("var roster={innerFlight:{transferShips:[{role:'innerRaider7'},{role:'innerRaider2'}]}}");
+ const pose=(name,t)=>run(`sphereFilmTrafficPose('${name}',${t},roster)`);
+ assert.equal(pose('fighter5',38.5619),null);
+ const birth=pose('fighter5',38.562),cam=t=>run(`sphereFilmEntityPose('Cam_6a',${t})`);
+ const local=[47.566982,16.641666,21.460083],basis=[[-.895967,.312734,.315342],[.215325,.926888,-.307430],[-.388431,-.207546,-.897801]];
+ const bind=cam(36.590),now=cam(38.562);
+ const world=local.map((_,i)=>dot(local,basis.map(row=>row[i])));
+ const relative=bind.nativeBasis.map(row=>dot(row,world));
+ point(birth.pos,now.pos.map((x,i)=>x+dot(relative,now.nativeBasis.map(row=>row[i]))));
+ point(pose('fighter5',48.561).pos,pose('fighter5',46.563).pos);
+ assert.equal(pose('fighter5',48.562),null);
+ assert.equal(pose('fighter5',38.562).role,'innerRaider7');assert.equal(pose('fighter7',42.992).role,'innerRaider2');
+ assert.equal(pose('fighter3',49).role,null);assert.equal(pose('far4',49).role,null);
+ assert.equal(pose('battleship',42.6249),null);point(pose('battleship',42.625).pos,[0,-5768.727,0]);
+ point(pose('battleship',53.4371).pos,pose('battleship',60.1249).pos);assert.equal(pose('battleship',60.125),null);
+ point(pose('special',48.687).pos,pose('specialBurst',48.687).pos);
+ const ship=pose('special',54.277),flash=pose('specialBurst',54.277);
+ assert.ok(Math.hypot(...ship.pos.map((x,i)=>x-flash.pos[i]))>1000);
+ point(pose('special',83).pos,pose('special',57).pos);
+ point(pose('special',54.277).pos,ship.pos);
+});
+
+test('the three backdrop markers and explosions redraw without changing a single surviving ship or gameplay receipt',()=>{
+ const {run}=game({startFree:false});
+ run(`var renderCalls=[],recorded={cam:{eye:[0,0,-200000],basis:[[1,0,0],[0,1,0],[0,0,1]]},
+  mesh:(key,make,pos)=>renderCalls.push([key,pos]),beam:(a,b)=>renderCalls.push(['beam',a,b]),glow:(at)=>renderCalls.push(['glow',at])};
+  var cast={innerFlight:{transferShips:[{role:'x',start:33,origin:[1,2,3]}],transferred:[]},kills:2};
+  var draw=t=>{renderCalls=[];drawSphereFilmTraffic(recorded,t,cast);return JSON.stringify(renderCalls)};
+  var serialized=JSON.stringify(cast)`);
+ const draw=t=>JSON.parse(run(`draw(${t})`)),count=(calls,key)=>calls.filter(a=>a[0]===key).length;
+ const opening=draw(0),center=draw(36.812),end=draw(79.166);
+ for(const shot of [opening,center,end]){
+  assert.equal(count(shot,'City film 10'),13);assert.equal(count(shot,'City film 30'),11);assert.equal(count(shot,'City film 60'),28);
+ }
+ assert.notDeepEqual(opening[0],center[0]);assert.notDeepEqual(center[0],end[0]);
+ assert.equal(count(draw(42.625),'beam'),1);
+ const before=draw(48.1869),after=draw(48.188);
+ assert.equal(count(after,'glow')-count(before,'glow'),8);
+ const mid=draw(50.971);assert.ok(count(mid,'City film fighter')>=7);assert.ok(count(mid,'City film far')>=3);
+ assert.equal(count(mid,'City film battleship'),1);
+ assert.deepEqual(draw(50.971),mid);assert.equal(run('JSON.stringify(cast)===serialized'),true);
+});
+
+test('model fits preserve the original rotation pivots and the camera admits only intersecting traffic volumes',()=>{
+ const {run}=game({startFree:false});
+ for(const [kind,depth] of [['fighter',17.223825],['far',18.098774],['battleship',1254.145935]]){
+  const [minimum,maximum]=run(`(()=>{const fit=sphereTrafficMeshFit('${kind}'),p=fit.build().p;
+   let lo=Infinity,hi=-Infinity;for(let i=2;i<p.length;i+=3){const z=p[i]*fit.scale[2]+fit.offset[2];lo=Math.min(z,lo);hi=Math.max(z,hi)}return [lo,hi]})()`);
+  assert.ok(minimum<0&&maximum>0);assert.ok(Math.abs(maximum-minimum-depth)<.0001);
+ }
+ run('var viewing={cam:{eye:[0,0,0],basis:[[1,0,0],[0,1,0],[0,0,1]],near:100,far:300},lens:[1,.5]}');
+ const visible=(x,y,z,r)=>run(`sphereTrafficInView(viewing,[${x},${y},${z}],${r})`);
+ assert.equal(visible(0,0,90,10),true);assert.equal(visible(0,0,89.99,10),false);
+ assert.equal(visible(0,0,310,10),true);assert.equal(visible(0,0,310.01,10),false);
+ assert.equal(visible(210,0,200,10),true);assert.equal(visible(215,0,200,10),false);
+ assert.equal(visible(0,110,200,10),true);assert.equal(visible(0,112,200,10),false);
+});
+
+
+test('the first city survivor starts, saves and crosses with fighter five before its decorative tail clears',()=>{
+ const {run}=game({startFree:false});
+ run(`p=newPilot('classic');Object.assign(p,{chapter:12,system:'Omicron Major',port:null,folioMounted:true,mission:{
+  source:'story',index:12,step:7,n:0,system:'Omicron Major',evacRevision:1,sphereRevision:1,insideWall:true,sphereWing:{}}});
+  spawnLocal();enterFlight();updateFlight(.05);
+  hurt(expeditionShip('crystal0'),1e6);hurt(expeditionShip('crystal2'),1e6);
+  expeditionState().innerFlight.heard.push('innerSecond');updateFlight(.05);
+  const film=()=>activeSphereFilm(),first=film().innerFlight.transferShips[0].role;
+  const sample=()=>sphereFilmTrafficPose('fighter5',film().age,film());
+  const go=t=>updateFlight(t-film().age);
+  go(38.561);`);
+ assert.equal(run('sample()'),null);
+ run('go(38.563)');
+ assert.equal(run('sample().role===first&&!!expeditionShip(first)'),true);
+ run(`go(44.125);var expected=JSON.stringify([sample(),expeditionShip(first).pos,film().innerFlight.transferShips]);save();startPilot('classic')`);
+ assert.equal(run('expected===JSON.stringify([sample(),expeditionShip(first).pos,film().innerFlight.transferShips])'),true);
+ run('go(46.563)');
+ assert.equal(run('sample().role===null&&!expeditionShip(first)&&film().lost.filter(role=>role===first).length===1'),true);
+ run("save();startPilot('classic')");
+ assert.equal(run('sample().role===null&&!expeditionShip(first)&&film().lost.filter(role=>role===first).length===1'),true);
+});
