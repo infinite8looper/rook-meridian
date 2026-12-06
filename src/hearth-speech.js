@@ -112,6 +112,58 @@ const hearthSpeech={
   "seconds": 7.68,
   "envelope": "#######6a^CbbbaF1U1E^X^`IM`a;b_ZL###N^Y[_bG#1Qbb####\\J###VD##########RYYYP/'ZK]XVP4#######HS_ZJ<[J>YA)7PPOMF1######EbW;?]YbM#YRMVP##LXQSQQUS8##FVSRNF'####"
  },
+ "Tobin\nWhoever you are, give the door a lift before you push. That hinge has been hanging since my apprentice left.": {
+  "seconds": 5.28,
+  "envelope": "#####PbaHWNZb^[ZNA(#####WA=R;ba]\\ZWb@###<(Ab]^@#(bS1*,-#######LT=3SWS;K=$ZSA=UQORB#@@(DNKG#,UQ1D.#=@:.####"
+ },
+ "Elias Rook\nIt hung like that when your apprentice arrived. There’s a washer under the cash drawer you kept meaning to put in.": {
+  "seconds": 6.400125,
+  "envelope": "#########0#.WbbbbaYH$<bWH.@RPUYYD#+]\\L%A4#3:9>;698,##################7K=aXbb[K.0X^\\RHP?D#6TSM9###9>BCA6<?#)MF(*ENHGB-4#6JCPKC8###"
+ },
+ "Tobin\nWell, look what the weather’s dragged in. Turn round, Elias. You’re bleeding through that jacket. Sit down.": {
+  "seconds": 5.36,
+  "envelope": "######5ESRV#TABJT_UYH,#RRH17\\SA,########%[bbbbbNEKV]WMK4#######:P6Lbb]LC%JTH[L-)\\QC#;'########F9#CSE=2######"
+ },
+ "Tobin\nThe harbour watch came twice today. I kept thinking, if my boy’s in that much trouble, why hasn’t he come home?": {
+  "seconds": 6.24,
+  "envelope": "######5>H^UJ]QbbL##&TUD)<b`F##J:@4)########094R-#EbT%MC8(#######0&KI<._bbG6UMTE(KD###8bN=J='############DIEDSE@ORA,KJCRXZC1##"
+ },
+ "Elias Rook\nA man put a stone in my hand and died before he could tell me why. A friend let us out through his back door. He died there, too.": {
+  "seconds": 7.76,
+  "envelope": "#############7`bbbbDAWI<###VbbbZSNF;36<;64051$#HTPMJ4/4##?BA.52#8POOLE@NMGB:0%###########8$#]bXQ\\IL)=ZQJ##?IB*#>H@3##8:62+&#########F2QVQV7E\\SH##)@=7,######"
+ },
+ "Elias Rook\nI’ve brought trouble to two people who opened a door for me. Give me a minute before I tell you the rest.": {
+  "seconds": 6.08,
+  "envelope": "################8SQ/YbR0#-bbHOS(=,#%VbG#Tb]#/G<:HO]_O&HD;:.JZTQ:#27:4*###############b\\[b`YOMC>4#85#BPNL@#6IHDE<==HJA3####"
+ },
+ "Tobin\nTell me the man’s name, then. You don’t have to tell me what the thing does. We can at least put the kettle on for somebody by name.": {
+  "seconds": 6,
+  "envelope": "######[WObR[a\\ZQ5D^VI2######BNNHB#######<Ub]S#K.?bZbbb/DE#^bP@^^YJ;#######7<:RRME`K###bHD<#I`]``VSG6?H#KDLEJCTMKZ[WP<,##"
+ },
+ "Tobin\nTake all night. I used to sit on that same step after the yard shut down. You’d bring me a cold cup because you weren’t tall enough to reach the stove.": {
+  "seconds": 7.6,
+  "envelope": "#####Y]-WTOU]XH2############<OSZW(#J2#^^aZXV>##TbXN###b\\>#QS,?OMHbZZD#(TW.#X[MA=.##########;7,TbYYb^Q#7Vb]@*#2XR#H2Q<=TSbU3##.XbbTSJ,#5ERK&##5##CXOE8###"
+ },
+ "Tobin\nLift the tray in your old tool tin. Twenty-five thousand. That’s your half of the shop’s first engine rebuild. I never could get a forwarding address.": {
+  "seconds": 7.36,
+  "envelope": "#####;_2#G@#+bb]ZXO]bbbb`?-#DaW:#*baQ@)##,\\]S#b]J%#P\\_\\=66'#####GK#+R9H\\Z.C;DH#A]\\/###^\\2#2LNCZOMM=2OC8###########-<LYCF#PL2_HH)#W\\][DN=E9)CNC+#####"
+ },
+ "Elias Rook\nYou wrote my name in the book for that? All I did was scrape the gasket.": {
+  "seconds": 4.64,
+  "envelope": "##############D\\YbbR;^_ZYabb[O[ST<.bL##IIW]RN@#############9NRXPI/LYC0D(##0ZU4#5;6OHF;##1.###"
+ },
+ "Tobin\nFor three days, Elias. Buy another ship if you want to change your silhouette. Or fix the one you love. Your money, your call.": {
+  "seconds": 6.8,
+  "envelope": "##DH##`bNTbZSC'##########?SbbUE3##########J][UXb^ON##bKA86LNI@?#&UTK8J*#TYXT]QB+#######%EF+#WE##VT\\RLJIUb[H/####2QRbaM:#####/>#3]`ZB,###"
+ },
+ "Elias Rook\nHis name was Van Esch. I brought the station log out. Forty names on the first page, then his signature every day for eleven years.": {
+  "seconds": 8.08,
+  "envelope": "#########*@0-XbbbbbbN+-b][VWTQ>#########(76#KRI1#8##8JF5#8<97=:71983+##########.bbYb_`_][SFIZOK@#;XS(##GOF9/#######P_`\\RU=##XZ5F>##DHIJ>6B-<HIE.#5=<CA5=??EE=4*###"
+ },
+ "Elias Rook\nDoctor Van Esch. I never asked his first name. I thought we’d go back for those coats.": {
+  "seconds": 5.12,
+  "envelope": "#############U`O#`JbbbbM1#####+;KW\\Lb^]\\P2#-8##BKA##>JD>5*#############.#\\aKbGN\\8Cb]M#,C4@9##(EA3######"
+ },
  "Bartender\nThe woman by the window is Kade. Take your change with you, pilot. Last man who left money on my counter never came back for it.": {
   "seconds": 8.48,
   "envelope": "###8bNZbY^XSH\\YF_KUbVVP\\UTH##'2NZUMI<'########U^:#Sa(#3abXTBAY;#:GTM2#6FEB<;1######Ub_[U:##=UUSSID>QG\\S'##JT[WTU]MXNOQOD#(0KNO<@PG5######JbbbVQbL#2T_SF'WO<###AE=91#######"

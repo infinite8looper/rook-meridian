@@ -555,7 +555,7 @@ The Wayfarer hole opens 24 km from **Greyhaven’s landing ring**. Kade calls as
 | --- | --- |
 | ![Greyhaven’s industrial coastline from Rook’s cockpit during Kade’s clearance call](https://infinite8looper.github.io/rook-meridian/previews/greyhaven-approach.webp?capture=e414ac7939b6c447) | ![Orbital machinery and Greyhaven’s horizon as the Highfell lane reaches the planet](https://infinite8looper.github.io/rook-meridian/previews/greyhaven-orbital-lane.webp?capture=46ebb9622cad3f2c) |
 
-Visit Tobin’s equipment counter to collect the 25,000 credits he kept for Rook. You can tell him about Van Esch or ask for a moment, then spend the money in his shop or keep it. Leaving the counter closes the chapter. Kade has a new lead when you reach rank 9.
+Visit Tobin’s equipment counter to collect the 25,000 credits he kept for Rook. You can tell him about Van Esch or ask for a moment, then spend the money in his shop or keep it. When he passes the old tool tin, choose **Examine the tool tin**, release the hasp and lift the tray. The number on the first work order is still 001. Leaving the counter closes the chapter. Kade has a new lead when you reach rank 9. [Watch Tobin pass the tin to Rook](https://infinite8looper.github.io/rook-meridian/previews/tobin-tool-tin.mp4) · [Inside Rook’s apprentice tin](https://infinite8looper.github.io/rook-meridian/previews/tobin-apprentice-wages.webp)
 
 ![Tobin asking Rook why he waited so long to come home](https://infinite8looper.github.io/rook-meridian/previews/tobin-reunion.webp?capture=96fcf8f8b85baff1)
 

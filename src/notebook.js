@@ -168,6 +168,7 @@ function notebookNote(e){
  if(e.type==='installation')return e.result||'I took my bearing off the installation itself. The listening buoy is several kilometres back along the approach.';
  if(e.type==='capital')return 'I drew the profile from outside the hull. Its length makes the nearest gun a better range mark than the center of the contact.';
  if(e.choirGate)return 'Three ridges divide the gate mouth. The little lights travel along the green inner edge even when no ships are crossing. Night Ferry had to stay behind.';
+ if(e.id==='greyhaven-tool-tin')return 'I scraped the gasket on our first engine rebuild. Tobin wrote my name on the work order anyway. The brass chits were still under my old parts tray when I came home.';
  if(e.id==='lantern-ejector-seat')return 'A runner can look straight to the eye and still be eighteen millimetres out. Kade held the clamp while Bell took the bend out of ours. Her hands knew when the ratchet would catch.';
  if(e.type==='consignment'&&e.criticalId){
   const marking=e.criticalId<32?'Amber marks a disposal order.':'The pale bars identify a bonded archive.';
@@ -326,6 +327,7 @@ function notebookModel(e,r){
  else if(e.type==='gun'||e.type==='launcher')mesh=Items.weapon(item);
  else if(e.type==='goods')mesh=Items.commodity(item);
  else if(e.id==='golden-anchor-panels'){mesh=Landmarks.senetPanels();mode=13;texture='art/material-canyon.webp'}
+ else if(e.id==='greyhaven-tool-tin'){mesh=Landmarks.tobinTin('box');mode=17}
  else if(e.id==='lantern-ejector-seat'){mesh=Landmarks.lanternSeat();mode=17}
  else if(e.id==='kez-stone'){mesh=Landmarks.beckfordStone(0,true);mode=17}
  else if(e.type==='artifact')mesh=Items.commodity({name:e.name,artifact:true});
@@ -346,6 +348,14 @@ function notebookModel(e,r){
  else mesh=Models.gate();
  const {lo,hi}=contactTree(mesh),center=V.mix(lo,hi,.5),scale=4.4/Math.max(.01,...V.sub(hi,lo));
  const view={mesh,key:'notebook-'+JSON.stringify([e.type,e.id])+(e.walkerWreck&&e.model===34?(e.rackOpen?'-empty':'-loaded'):''),size:scale,position:V.mul(center,-scale),mode,texture};
+ if(e.id==='greyhaven-tool-tin'){
+  view.extra=()=>{
+   for(const [part,at,basis] of [['nameplate',[0,0,0],V.basis()],['receipt',[0,0,0],V.basis()],['tray',[0,.081,0],V.basis()],
+     ['lid',[0,.144,-.133],V.basis(0,1.91)],['latch',[0,.124,.14],V.basis(0,-1.22)]]){
+     r.mesh('Apprentice tin '+part,()=>Landmarks.tobinTin(part),V.add(view.position,V.mul(at,scale)),scale,basis,17);
+   }
+  };
+ }
  if(e.id==='golden-anchor-panels')view.raking=true;
  if(e.walkerWreck){
   const site=walkerWrecks[e.burialSerial-1],physical=site.scale||pilotHullScale,ratio=scale/physical;

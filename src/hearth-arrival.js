@@ -94,16 +94,16 @@ function arrivalActor(actor,t){
  const gait=clamp(Math.min(along,distance-along)/.42,0,1);
  const weight=gait*Math.sin((along+phase)*Math.PI*2/1.3);
  const highHip=Math.min(.924+.009*weight,...feet.map(f=>f.lift+.13+Math.sqrt(Math.max(0,.80**2-f.reach**2))));
- const hip=highHip+(.60-highHip)*seated;
+ const hip=highHip+((actor.seatHeight??.60)-highHip)*seated;
  const lateral=weight*.025,lean=(role==='porter'?-.095:-.022)+(actor.seatLean||0),breath=.0023*Math.sin(t*1.56+phase*4);
  const body=V.basis(weight*.035,lean,weight*.012),waist=[lateral,hip+.034+breath,0];
  const origin=V.sub(waist,V.mul(body[1],.88)),neck=mountToWorld([0,1.392,0],origin,body,1);
  const family=role==='father'||role==='daughter';
  const pub=role==='kade'||role==='bartender';
- const lookout=role==='lookout';
- const skin='art/deck-heads.webp',scientist=role==='van-esch',fitter=role==='mair',civil=role==='rook'||role==='doctor'||scientist||fitter||lookout,tailored=civil||role==='kez'||family||pub;
- const clothes=lookout?'art/lantern-lookout.webp':fitter?'art/lantern-fitter.webp':scientist?'art/beckford-researcher.webp':pub?'art/hearth-bar-workwear.webp':role==='kez'||family?'art/arrival-travelwear.webp':civil?'art/arrival-workwear.webp':'art/deck-uniforms.webp';
- const portrait=scientist||fitter||lookout?clothes:pub?'art/hearth-bar-cast.webp':family?'art/arrival-family.webp':civil?'art/arrival-faces.webp':role==='kez'?'art/arrival-survivors.webp':skin;
+ const lookout=role==='lookout',shipwright=role==='tobin';
+ const skin='art/deck-heads.webp',scientist=role==='van-esch',fitter=role==='mair',civil=role==='rook'||role==='doctor'||scientist||fitter||lookout||shipwright,tailored=civil||role==='kez'||family||pub;
+ const clothes=shipwright?'art/greyhaven-shipwright.webp':lookout?'art/lantern-lookout.webp':fitter?'art/lantern-fitter.webp':scientist?'art/beckford-researcher.webp':pub?'art/hearth-bar-workwear.webp':role==='kez'||family?'art/arrival-travelwear.webp':civil?'art/arrival-workwear.webp':'art/deck-uniforms.webp';
+ const portrait=scientist||fitter||lookout||shipwright?clothes:pub?'art/hearth-bar-cast.webp':family?'art/arrival-family.webp':civil?'art/arrival-faces.webp':role==='kez'?'art/arrival-survivors.webp':skin;
  const headTexture=pub||civil?'art/'+role+'-skin.webp':family?'art/family-head-wrap.webp':role==='kez'?'art/survivor-head-wrap.webp':portrait;
  const clinical=role==='doctor'||role==='porter'||role==='orderly',medicalMesh=role==='rook'||!civil&&clinical;
  const color=role==='kez'?'#a8a77d':role==='porter'?'#b1c4bc':role==='orderly'?'#c8bcaa':'#ffffff';
@@ -143,7 +143,7 @@ function arrivalActor(actor,t){
    if(actor.grips){
      const local=V.sub(actor.grips(side),pos);
      let target=root.map(axis=>V.dot(axis,local)/scale);
-     if(tool){
+     if(tool&&!actor.fixedToolRoll){
        // A socket handle constrains the grip along its shaft but the operator
        // rolls her hand around it. Aim the knuckles away from the bent elbow.
        const shaft=palmBasis[0],elbowHint=V.add(shoulder,[side*.045,-.26,-.035]);
@@ -161,7 +161,8 @@ function arrivalActor(actor,t){
    }
    const lower=actor.restHands?.241:.295;
    const axis=V.unit(V.sub(hand,shoulder)),span=clamp(dist(shoulder,hand),.295-lower+.00001,.295+lower);
-   const pole=[side*.35,-.77,-.50],outside=V.unit(V.sub(pole,V.mul(axis,V.dot(pole,axis))));
+   const hint=actor.elbowAt?.(side),pole=hint?V.sub(root.map(parent=>V.dot(parent,V.sub(hint,pos))/scale),shoulder):[side*.35,-.77,-.50];
+   const outside=V.unit(V.sub(pole,V.mul(axis,V.dot(pole,axis))));
    const projection=(span*span+.295**2-lower**2)/(2*span);
    const elbow=V.add(V.add(shoulder,V.mul(axis,projection)),V.mul(outside,Math.sqrt(Math.max(0,.295**2-projection**2))));
    const wrist=V.add(shoulder,V.mul(axis,span));

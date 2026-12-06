@@ -5501,6 +5501,58 @@ test('Greyhaven reports the warrant two kilometres from the inlet, clears the ri
  for(const expr of ['silent&&first&&waiting&&cleared','unpaid&&paid&&remembered&&browsing&&settled'])assert.ok(run(expr),expr);
 });
 
+test('the old apprentice tin opens in two stages, clears its rim and restores the tray and wages across reload',()=>{
+ const run=game(true);run(`p=newPilot('classic');Object.assign(p,{system:'Leeds',chapter:3,port:'Leeds',greyhavenSurvey:1});
+ p.mission={source:'story',index:3,step:allStory()[3].steps.findIndex(s=>s.refugeRoom==='tobin'),system:'Leeds',n:0,departureRevision:2,greyhavenArrival:{calls:[],heard:[]}};
+ const initial=p.credits;spawnLocal();showOutlawRoom();
+ for(let i=0;i<3;i++)outlawRoomAction('next');outlawRoomAction('tell');
+ while(!p.mission.tobinBench.offered)outlawRoomAction('next');
+ const line=p.mission.refugeLine;outlawRoomAction('tin');outlawRoomAction('lift');renderTobinWorkshop(.36);outlawRoomAction('lift');
+ const first=p.mission.tobinBench.travel,inFlight=p.mission.tobinBench.target===1;
+ const serialized=JSON.stringify(p);readStore=()=>JSON.parse(serialized);startPilot('classic');
+ const restored=outlawRoom()==='tobin'&&p.mission.tobinBench.inside&&p.mission.tobinBench.travel===first;
+ renderTobinWorkshop(2);outlawRoomAction('lift');
+ let crossed=false,clear=true;
+ for(let i=0;i<48;i++){
+   renderTobinWorkshop(.05);
+   const s=p.mission.tobinBench,pose=tobinTinPose(s.slide,s.travel);
+   if(pose.across>0&&pose.across<1){crossed=true;clear&&=pose.tray[1]>pose.at[1]+.15&&pose.lid>Math.PI/2}
+ }
+ const s=p.mission.tobinBench,pose=tobinTinPose(s.slide,s.travel),entry=p.notebook[JSON.stringify(['consignment','greyhaven-tool-tin'])];
+ const onMat=Math.abs(pose.tray[1]-pose.at[1])<.0001;
+ outlawRoomAction('next');const held=line===p.mission.refugeLine;
+ outlawRoomAction('tin');outlawRoomAction('next');const progressed=line+1===p.mission.refugeLine;
+ const view=notebookModel(entry,renderer);view.extra();`);
+ for(const condition of ['restored&&inFlight&&first>0','clear&&crossed&&onMat&&held&&progressed','view.mesh===Landmarks.tobinTin("box")&&p.credits===initial+25000'])assert.ok(run(condition),condition);
+});
+
+test('Rook keeps hold of the working hasp, lid and tray with both sleeves above the counter',()=>{
+ const run=game();run(`p=newPilot('classic');Object.assign(p,{chapter:3,system:'Leeds',port:'Leeds'});
+ p.mission={source:'story',index:3,step:allStory()[3].steps.findIndex(s=>s.refugeRoom==='tobin'),n:0,departureRevision:2,refugeLine:6,system:p.system};
+ spawnLocal();showOutlawRoom();const s=p.mission.tobinBench;s.slide=1;s.target=2;s.age=4;s.offered=true;
+ let person,grip,slip=0,penetration=0,released=true;
+ renderer.mesh=(key,build,at,k,axes)=>{
+   if(typeof key!=='string')return;
+   if(key.startsWith('arrival uniform '))person=key.slice(16);
+   if(person==='rook'&&key==='tool grip 1')grip=mountToWorld([0,-.035,.09],at,axes,1);
+   if(!/^(resting hand |tool grip |arrival forearm )/.test(key))return;
+   const m=typeof build==='function'?build():build,pose=tobinTinPose(s.slide,s.travel);
+   for(let j=0;j<m.p.length;j+=18){
+     const v=mountToWorld(m.p.slice(j,j+3),at,axes,k);
+     if(Math.abs(v[0])<1.09&&v[2]>-.421&&v[2]<.442)penetration=Math.max(penetration,tobinCounterHeight-v[1]);
+     if(s.travel===2&&Math.abs(v[0]-pose.tray[0])<.201&&Math.abs(v[2]-pose.tray[2])<.121&&v[1]<pose.tray[1]+.049)released=false;
+   }
+ };
+ for(let i=0;i<=100;i++){
+   const t=i/50;s.travel=t;renderTobinWorkshop(0);const q=tobinTinPose(1,t);
+   const point=t<=.24?mountToWorld([0,.028,.005],V.add(q.at,[0,.124,.14]),V.basis(0,-q.latch),1):
+     t>=.39&&t<=.85?mountToWorld([.027,.078,.13],V.add(q.at,[0,.144,-.133]),V.basis(0,q.lid),1):
+     t>=1.12&&t<=1.85?V.add(q.tray,[.117,.083,-.083]):null;
+   if(point)slip=Math.max(slip,dist(grip,point));
+ }`);
+ assert.ok(run('slip<.001&&penetration<.003&&released'),JSON.stringify(run('({slip,penetration,released})')));
+});
+
 test('the university summons plots public gates after the transmission and respects a previously discovered shortcut',()=>{
  const run=game(true);run(`mountViewer=()=>{};p=newPilot('classic');
  Object.assign(p,{system:'Edinburgh',chapter:4,rank:9,tobinGift:true,kadeCheckedIn:true,port:null,knownPassages:{},storyWork:{chapter:4,earned:true}});

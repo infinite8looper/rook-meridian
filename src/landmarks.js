@@ -4487,14 +4487,16 @@
     return m;
   }
   function hearthFittedHead(role){
-    const m=mesh(),skin=rgb('#a37c62'),kade=role==='kade',pilot=role==='rook',doctor=role==='doctor',scientist=role==='van-esch',fitter=role==='mair',lookout=role==='lookout';
+    const m=mesh(),skin=rgb('#a37c62'),kade=role==='kade',pilot=role==='rook',doctor=role==='doctor',scientist=role==='van-esch',fitter=role==='mair',lookout=role==='lookout',shipwright=role==='tobin';
     const width=pilot?1.04:doctor?.96:lookout?.96:fitter?.97:kade?.95:1.06,depth=doctor?.96:pilot?1.035:1;
+    const age=shipwright?1:fitter?.77:scientist?.49:0;
     m.uv=[];m.speechSeam=true;
     for(const index of hearthHeadFaces){
       const at=index*8,v=hearthHeadVertices;
-      const x=v[at]*.0001,y=v[at+1]*.0001,z=v[at+2]*.0001;
+      const edit=index*6,shape=crewAgedFace;
+      const x=(v[at]+age*shape[edit])*.0001,y=(v[at+1]+age*shape[edit+1])*.0001,z=(v[at+2]+age*shape[edit+2])*.0001;
       m.p.push(x*width,y,z*depth);
-      m.n.push(...unit([v[at+3]/width,v[at+4],v[at+5]/depth]));
+      m.n.push(...unit([(v[at+3]+age*shape[edit+3])/width,v[at+4]+age*shape[edit+4],(v[at+5]+age*shape[edit+5])/depth]));
       m.uv.push(v[at+6]*.0001,v[at+7]*.0001);
       m.c.push(...skin);m.e.push(y<=crewLipY&&z>.053?-3:0);
     }
@@ -4514,7 +4516,7 @@
       tri(m,[0,-.062,centerZ],hem[j],hem[i],'#846249');
     }
     while(m.uv.length<m.p.length/3*2)m.uv.push(-1,0);
-    const random=grow(kade?7182:pilot?9461:doctor?872:fitter?18327:lookout?63241:scientist?39251:13074);
+    const random=grow(kade?7182:pilot?9461:doctor?872:shipwright?32145:fitter?18327:lookout?63241:scientist?39251:13074);
     function scalp(angle,y){
       const a=((angle/TAU%1+1)%1)*80,h=clamp((y-1.455)/.224*40,0,39.999);
       const i=Math.floor(a),j=Math.floor(h),u=a-i,v=h-j;
@@ -4525,19 +4527,19 @@
     // The fringe sweeps from Kade's part across her brow. The bartender's
     // shorter waves follow the temples. Tips finish against the photographed
     // hairline and stack in thin layers over the curved scalp.
-    for(let i=0;i<(pilot?154:lookout?124:fitter?147:scientist?135:kade?118:90);i++){
+    for(let i=0;i<(pilot?154:lookout?124:shipwright?153:fitter?147:scientist?135:kade?118:90);i++){
       const a=i*2.39996+random()*.23,front=(1+Math.cos(a))*.5;
       const end=(pilot?1.450+.181*front**2.1-.039*Math.sin(a)*front:
         kade?1.461+.165*front**1.8-.042*Math.sin(a)*front:
-        scientist?1.448+.183*front**1.5:lookout?1.491+.151*front**1.8-.037*Math.sin(a)*front:1.466+.149*front)+.015*random();
+        shipwright?1.448+.202*front**1.65:scientist?1.448+.183*front**1.5:lookout?1.491+.151*front**1.8-.037*Math.sin(a)*front:1.466+.149*front)+.015*random();
       const start=1.653+.023*random(),phase=random()*TAU;
       const thick=(kade?.0016:.00125)*(.7+.5*random()),wide=(kade?.0061:.0045)*(.72+.55*random());
       const shift=pilot?.90*Math.sin(a+.64):doctor||fitter?-.83*Math.sin(a):lookout?(.50+.71*front)*Math.sin(a-.7):kade?(.65+.46*front)*Math.sin(a-.52):.19*Math.sin(a+.9);
       const rows=Array.from({length:13},(_,j)=>{
-        const t=j/12,y=start+(end-start)*t,az=a+(1-t)*shift+(pilot?.12:scientist||fitter||lookout?.17:.026)*Math.sin(phase+(scientist?9:6)*t);
+        const t=j/12,y=start+(end-start)*t,az=a+(1-t)*shift+(pilot?.12:scientist||fitter||lookout||shipwright?.17:.026)*Math.sin(phase+(scientist?9:6)*t);
         const out=unit([Math.sin(az),clamp((y-1.561)/.085,-.2,1.5),Math.cos(az)]);
         const full=.06+.94*Math.sin(Math.PI*t)**.63;
-        const volume=pilot?.016*(.62+.38*Math.sin(phase+4*t)**2):scientist||fitter||lookout?.013+.005*Math.cos(phase+9*t):kade?.006:doctor?.001:.002;
+        const volume=pilot?.016*(.62+.38*Math.sin(phase+4*t)**2):scientist||fitter||lookout||shipwright?.013+.005*Math.cos(phase+9*t):kade?.006:doctor?.001:.002;
         return {p:add(scalp(az,y),scale(out,.0007+(thick+volume)*full)),out,soft:.67,
           w:(pilot?1.65:kade?1.20:1)*wide*full,d:thick*full};
       });
@@ -4560,7 +4562,7 @@
     return m;
   }
   function deckHead(role){
-    if(['kade','bartender','rook','doctor','van-esch','mair','lookout'].includes(role))return hearthFittedHead(role);
+    if(['kade','bartender','rook','doctor','van-esch','mair','lookout','tobin'].includes(role))return hearthFittedHead(role);
     const portrait=['rook','doctor','kez','patient','father','daughter','kade','bartender'].includes(role),helmet=role==='guard'||role==='port watch';
     const m=mesh(),medic=role==='medic'||role==='porter',skin=medic?'#ad795e':role==='port watch'?'#835e47':'#976d54';
     const form=(center,rows,tone,n)=>deckContour(m,center,rows,tone,n);
@@ -4659,7 +4661,7 @@
     deckContour(m,[0,0,0],rows,base,40,true);
     const uv=(x,y,z,c)=>{
       const front=c[2]>=0,angle=Math.atan2(x,Math.abs(z));
-      if(scientist||role==='mair'||role==='lookout'){
+      if(scientist||role==='mair'||role==='lookout'||role==='tobin'){
         const level=clamp((1.379-y)/(1.379-hem),0,1);
         return atlasQuarter(front?1:3,.5+(front?-1:1)*.235*Math.sin(angle),.027+(role==='mair'?.65:role==='lookout'?.84:.925)*level);
       }
@@ -4774,7 +4776,7 @@
       }
       pocketLayer(x,py,.108,.129,false);pocketLayer(x,py+.054,.113,.039,true);
       tube(m,breast(x,py+.049,.016),breast(x,py+.049,.022),.006,.005,pilot?'#a98e62':trim,12);
-      if((doctor||scientist)&&s<0){
+      if((doctor||scientist||role==='tobin')&&s<0){
         tube(m,breast(x+.027,py+.067,.010),breast(x+.027,py+.113,.010),.004,.004,'#b0a175',10);
         tube(m,breast(x+.027,py+.108,.010),breast(x+.032,py+.064,.020),.002,.002,titanium,8);
       }
@@ -4790,7 +4792,23 @@
       tube(m,[.004,y,.12],[.004,y,.131],.008,.008,'#969b85',10);
     return m;
   }
+  function shipwrightForearm(side){
+    const m=mesh(),skin='#ac8467',fabric='#756c60';
+    const rows=[[-.248,.028,.028,.005],[-.232,.034,.030,.004],[-.195,.041,.034],
+      [-.148,.050,.043,-.003],[-.102,.056,.049,-.006],[-.071,.057,.050,-.007],
+      [-.045,.053,.046,-.006],[-.031,.051,.044],[.004,.049,.045],[.026,.039,.037]];
+    deckContour(m,[0,0,0],rows,skin,32);
+    mapSurfaceTriangles(m,0,m.p.length,(x,y,z)=>atlasQuarter(0,.346+.037*Math.atan2(x*side,z)/Math.PI,.475-.39*y));
+    // The rolled chambray twists at the elbow. Its pale cut edge has two
+    // exposed turns while the skin of the forearm tapers into the hand.
+    const start=m.p.length;
+    deckContour(m,[0,0,0],[[-.075,.053,.048,-.007],[-.073,.061,.053,-.006],[-.061,.064,.055,-.006],[-.053,.059,.052,-.004],
+      [-.048,.064,.056,-.003],[-.031,.062,.052],[-.014,.059,.050],[.016,.050,.047],[.029,.040,.041]],fabric,32,true);
+    mapSurfaceTriangles(m,start,m.p.length,(x,y,z)=>atlasQuarter(1,.857+.020*Math.atan2(x*side,z)/Math.PI,.329-.57*y));
+    m.hand=mesh();return m;
+  }
   function hearthSleeve(part,role,side){
+    if(role==='tobin'&&part==='forearm')return shipwrightForearm(side);
     const jacket=role==='rook'||role==='kez'||role==='kade'?0:2,source=deckLimb(part,false,side);
     const m=mesh(),hand=mesh();m.hand=hand;m.shoulderSleeve=part==='sleeve';
     for(let i=0;i<source.p.length;i+=9){
@@ -4813,7 +4831,8 @@
         const u=pub?.795+.097*sleeveV+.03*Math.atan2(x*side,z)/Math.PI:.67+.087*Math.atan2(x*side,z)/Math.PI;
         const mairV=part==='sleeve'?.12+.23*clamp(-py/.295,0,1):.35+.155*clamp(-py/.245,0,1);
         const clerkV=(part==='sleeve'?.17:.56)+clamp(-py/(part==='sleeve'?.295:.245),0,1)*(part==='sleeve'?.39:.32);
-        const uv=role==='lookout'&&!palm?atlasQuarter(1,.683+.26*clerkV+.024*Math.atan2(x*side,z)/Math.PI,clerkV):
+        const uv=role==='tobin'?atlasQuarter(1,.710+.145*clamp(-py/.30,0,1)+.025*Math.atan2(x*side,z)/Math.PI,.12+.24*clamp(-py/.30,0,1)):
+          role==='lookout'&&!palm?atlasQuarter(1,.683+.26*clerkV+.024*Math.atan2(x*side,z)/Math.PI,clerkV):
           role==='mair'&&!palm?atlasQuarter(1,.613+.39*mairV+.016*Math.atan2(x*side,z)/Math.PI,mairV):
           role==='van-esch'||role==='mair'?(palm?atlasQuarter(0,.62+.57*x,.49+.18*z):atlasQuarter(1,.807+.068*sleeveV+.024*Math.atan2(x*side,z)/Math.PI,sleeveV)):
           palm?atlasQuarter(role==='rook'||role==='kez'||role==='father'||role==='kade'?0:1,.477+x*.57,.731+(py+.28)*.41+z*.17):atlasQuarter(jacket+(pub?0:1),u,sleeveV);
@@ -7251,7 +7270,13 @@
     }
     return m;
   }
-  globalThis.Landmarks=Object.freeze({lanternSeat:()=>cache.lanternSeat??=buildLanternSeat({mesh,tube,box,quad,join,cap,panel:mappedRoomPanel}),
+  globalThis.Landmarks=Object.freeze({
+    tobinWorkshop:()=>cache.tobinWorkshop??=buildTobinShop({mesh,box,tube,quad,cap,panel:mappedRoomPanel}),
+    tobinDoor:()=>cache.tobinDoor??=buildTobinDoor({mesh,box,tube,panel:mappedRoomPanel}),
+    tobinRain:()=>cache.tobinRain??=buildTobinRain({mesh,tube}),
+    tobinQuay:()=>cache.tobinQuay??=buildTobinQuay({mesh,box,tube,panel:mappedRoomPanel}),
+    tobinTin:part=>cache['apprentice tin '+part]??=buildApprenticeTin(part,{mesh,box,tube,quad,join,cap}),
+    lanternSeat:()=>cache.lanternSeat??=buildLanternSeat({mesh,tube,box,quad,join,cap,panel:mappedRoomPanel}),
     lanternWorkshop:()=>cache.lanternWorkshop??=buildLanternWorkshop({mesh,box,tube,quad,panel:mappedRoomPanel}),
     lanternRatchet:()=>cache.lanternRatchet??=buildLanternRatchet({mesh,tube,join,cap}),
     lanternPressScrew:()=>cache.lanternPressScrew??=buildLanternPressScrew({mesh,tube}),

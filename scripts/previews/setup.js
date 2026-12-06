@@ -111,7 +111,7 @@ async function preparePreview(scene){
   queueFlightOrders(s.academyRun,'contact');radio=null;playFlightOrders(s.academyRun,escapeRadio);
   paint=()=>{renderFlightFrame(1/30);updateHUD()};
  }else if(scene.kind==='workshopFilm'){
-  workshopVisitBegin(scene.visit);paint=()=>scene.visit==='lantern'?renderLanternWorkshop(0):renderBeckfordLab(0);
+  workshopVisitBegin(scene.visit);paint=()=>scene.visit==='tobin'?renderTobinWorkshop(0):scene.visit==='lantern'?renderLanternWorkshop(0):renderBeckfordLab(0);
  }else if(scene.kind==='lanternWorkshop'){
   mission(3,'refugeRoom','lantern');p.wayfarerSurvey=1;spawnLocal();showOutlawRoom();
   const click=key=>ui.querySelector('[data-action="refuge:'+key+'"]').click();
@@ -125,6 +125,18 @@ async function preparePreview(scene){
     if(!p.mission.seatPress.inside||p.mission.seatPress.travel<.6)throw Error('Repair press did not move');
   }
   paint=()=>renderLanternWorkshop(0);
+ }else if(scene.kind==='tobinWorkshop'){
+  mission(3,'refugeRoom','tobin');spawnLocal();showOutlawRoom();
+  for(let i=0;i<26;i++)advanceTobinBench(.2);
+  const click=key=>ui.querySelector('[data-action="refuge:'+key+'"]').click();
+  click('next');click('next');click('next');
+  if(scene.inspect){
+   click('tell');click('next');click('next');click('next');click('tin');
+   click('lift');for(let i=0;i<10;i++)renderTobinWorkshop(.2);
+   click('lift');for(let i=0;i<10;i++)renderTobinWorkshop(.2);
+   if(!p.mission.tobinBench.inside||p.mission.tobinBench.travel!==2)throw Error('Missing tool tin receipt');
+  }
+  paint=()=>renderTobinWorkshop(0);
  }else if(scene.kind==='beckfordLab'){
   mission(3,'labMeeting',true);p.port='Beckford Research Station';spawnLocal();
   p.mission.labLine=beckfordTalk.door.length+1;showBeckford();

@@ -183,18 +183,18 @@ async function workshopVisitSound(room){
  // The audio pass runs the real controls, clock and mixer at wall-clock
  // speed. Drawing the shop a second time can delay the opening voice while
  // the GPU compiles the room materials. The picture pass draws every frame.
- const drawLab=renderBeckfordLab,drawShop=renderLanternWorkshop;
+ const drawLab=renderBeckfordLab,drawShop=renderLanternWorkshop,drawTobin=renderTobinWorkshop;
  try{
-  renderBeckfordLab=renderLanternWorkshop=()=>{};
+  renderBeckfordLab=renderLanternWorkshop=renderTobinWorkshop=()=>{};
   return await recordGameSound(workshopVisits[room].seconds*30,i=>{
-    if(i===0)(room==='lantern'?showOutlawRoom:showBeckford)();
-    else (room==='lantern'?advanceLanternPress:advanceBeckfordBench)(1/30);
+    if(i===0)(room==='beckford'?showBeckford:showOutlawRoom)();
+    else (room==='tobin'?advanceTobinBench:room==='lantern'?advanceLanternPress:advanceBeckfordBench)(1/30);
     workshopVisitInput(room,i,30);tickSoundtrack(1/30);
   },()=>{
     AudioDeck.setVoice(false);workshopVisitBegin(room);AudioDeck.setVoice(true);
-  },(room==='lantern'?['door','bolt','child'].map(k=>wayfarerTalk[k]):beckfordTalk.stone.slice(0,3))
+  },workshopVisitLines(room)
     .map(([speaker,line])=>VoiceBank.clips[VoiceBank.key(line,speaker)]));
- }finally{renderBeckfordLab=drawLab;renderLanternWorkshop=drawShop}
+ }finally{renderBeckfordLab=drawLab;renderLanternWorkshop=drawShop;renderTobinWorkshop=drawTobin}
 }
 async function barVisitSound(){
  return recordGameSound(38*30,i=>{barVisitInput(i,30);tickSoundtrack(1/30)},()=>{

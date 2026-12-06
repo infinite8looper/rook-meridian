@@ -294,6 +294,23 @@ try{
    }finally{save=write}
  })()`);
  assert.deepEqual(press,{mid:true,aligned:true,counted:true,returned:true});
+ const tin=await evaluate(`(()=>{
+   const write=save;
+   try{
+     save=()=>{};p=newPilot('classic');Object.assign(p,{chapter:3,system:'Leeds',port:'Leeds',greyhavenSurvey:1});
+     p.mission={source:'story',index:3,step:allStory()[3].steps.findIndex(s=>s.refugeRoom==='tobin'),n:0,departureRevision:2,system:p.system,greyhavenArrival:{calls:[],heard:[]}};
+     const before=p.credits;spawnLocal();showOutlawRoom();
+     const click=k=>ui.querySelector('[data-action="refuge:'+k+'"]').click();
+     renderTobinWorkshop(5.2);click('next');click('next');click('next');click('quiet');click('next');click('next');click('tin');
+     click('lift');renderTobinWorkshop(.45);const held=ui.querySelector('[data-action="refuge:lift"]').disabled;
+     renderTobinWorkshop(2);click('lift');renderTobinWorkshop(2);
+     const receipt=ui.querySelector('.hearth-inspection-readout').textContent.includes('25,000');
+     click('tin');click('next');
+     if(renderer.gl?.getError())throw Error('Greyhaven tool tin WebGL error');
+     return {held,receipt,paid:p.credits-before,returned:roomDialogue('tobin')[p.mission.refugeLine]==='loan'};
+   }finally{save=write}
+ })()`);
+ assert.deepEqual(tin,{held:true,receipt:true,paid:25000,returned:true});
  // A real hit test catches regressions in the warped glass and its touch capture.
  await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
  await send('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:1,mobile:true});

@@ -200,7 +200,7 @@ class DeckRaster {
    }
    const mapped=uv?.[2*i/3]>=0;
    let floor=mode===5&&Math.max(p[i+1],p[i+4],p[i+7])<.07?obj.deckLight:null;
-   if(mode===27&&obj.deckLight&&n[i+1]>.35&&Math.abs(p[i+1]-.820)<.002)floor=obj.deckLight;
+   if(mode===27&&obj.deckLight&&n[i+1]>.35&&Math.abs(p[i+1]-(obj.deckLight.planeY??.820))<.0045)floor=obj.deckLight;
    if(mode===26&&obj.deckLight&&n[i+1]>.35){
      const height=p[i+1]+2.2;
      if(height>.49&&height<.526||height>.778&&height<.782||height>1.078&&height<1.084)floor=obj.deckLight;
