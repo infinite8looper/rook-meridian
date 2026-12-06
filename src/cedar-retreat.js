@@ -65,8 +65,8 @@ function drawCedarCurtain(port,r,t){
 }
 const cedarDefenseGroups=[
  {role:'capital',name:'JFS Morning Bell',at:[-38764,3000,20756],model:36,hull:6400,size:72},
- {role:'gunship',name:'Jade gunboat Midwatch',at:[-38411,3000,21552],model:35,hull:1050,size:15},
- {role:'escortCruiser',name:'JFS Crown Finch',at:[-39907,2000,17128],model:37,hull:3150,size:40}
+ {role:'gunship',name:'Jade gunboat Midwatch',at:[-38411,3000,21552],model:35,hull:1050,size:15,level:12},
+ {role:'escortCruiser',name:'JFS Crown Finch',at:[-39907,2000,17128],model:37,hull:3150,size:40,level:14}
 ];
 const cedarScreenSlots=[[0,0,0],[-78,22,-76],[78,22,-76],[0,-42,-134]];
 // MSN09_Kusari_Battleship carries two KM launch turrets and infinite power.
@@ -74,13 +74,25 @@ const cedarMissile={name:'Morning Bell guided battery',kind:'missile',hitPoints:
  muzzle:66.699997,motorAccel:71.111099,motorBurn:1.875,lifetime:9.375,tracking:2.90333,
  seekerRange:1500,seekerFov:35,refire:4,turnRate:Math.PI/2,fuse:4,blast:16,warheadEnergy:0,
  ...retailGunDamage(1264)};
-const cedarMissileMounts=['Port','Starboard'].map((side,i)=>({key:'km'+(i+1),slot:i,
- label:side+' missile turret',launcher:true,spec:cedarMissile}));
+const cedarMissileMounts=[
+ {key:'km1',slot:0,label:'Port missile turret',origin:[-28.024,-39.580,148.758],up:[-1,0,0],forward:[0,0,1]},
+ {key:'km2',slot:1,label:'Starboard missile turret',origin:[28.013,-39.580,148.758],up:[1,0,0],forward:[0,0,-1]}
+].map(mount=>({...mount,foot:[.625*.055,.525*.055],launcher:true,spec:cedarMissile}));
 function cedarTurretPose(e,mount){
  const hull=V.basis(e.yaw,e.pitch,e.roll),size=e.scale*.055;
- const socket=turretSocket(e.model,2+mount.slot*2),base=socket.basis.map(axis=>worldWeaponAxis(axis,hull));
+ const socket=cedarHullSeat(e.model,cedarCapitalBounds,mount);
+ const base=socket.basis.map(axis=>worldWeaponAxis(axis,hull));
  const foot=mountToWorld(socket.surface,e.pos,hull,e.scale),pos=V.add(foot,V.mul(base[1],size*.55));
- const axis=worldWeaponAxis(e.cedarRails?.[mount.slot]?.axis||[0,0,1],base);
+ const state=e.cedarRails?.[mount.slot];
+ let localAxis=state?.axis||[0,0,1];
+ if(state&&!state.flank){
+  // Older saves expressed the rail heading relative to an upper-deck socket.
+  const oldSocket=turretSocket(e.model,2+mount.slot*2);
+  const direction=worldWeaponAxis(localAxis,oldSocket.basis);
+  localAxis=localWeaponAxis(direction,socket.basis);
+  if(localAxis[1]<0)localAxis=[0,0,1];
+ }
+ const axis=worldWeaponAxis(localAxis,base);
  const basis=equipmentAimBasis(axis,base);
  const rail=V.add(pos,V.mul(basis[1],size*.32));
  return {pos,axis,basis,base,size,rail,roundScale:size*.6,muzzle:V.add(rail,V.mul(axis,.28*size))};
@@ -101,14 +113,39 @@ function visitCedarMissileTurrets(e,r){
   }
  }
 }
-function updateCedarMissiles(e,victim,dt){
+function cedarTurretTarget(contacts,barrel,range,canPoint){
+ let chosen=null;
+ for(const candidate of contacts){
+  const distance=dist(candidate.pos,barrel);
+  if(distance>range||chosen&&distance===range||!canPoint(candidate))continue;
+  range=distance;chosen=candidate;
+ }
+ return chosen;
+}
+function updateCedarMissiles(e,engaged,dt){
  const states=e.cedarRails??=[];
- let fired=false;
+ const hull=V.basis(e.yaw,e.pitch,e.roll);
+ e.cedarScan=engaged?(e.cedarScan||0)+dt:0;
+ const scan=engaged&&e.cedarScan>1;
+ if(scan)e.cedarScan%=1;
+ const contacts=scan?[flight,...expeditionShips().filter(q=>!q.expeditionFoe&&!q.docked&&!q.cloak)]:[];
+ let warned=false;
  for(const mount of npcLauncherMounts(e)){
-  const state=states[mount.slot]??={axis:[0,0,1],reload:0};
+  const state=states[mount.slot]??={axis:[0,0,1],flank:true,reload:0};
   state.reload=Math.max(0,state.reload-dt);
-  if(!victim)continue;
-  const {pos,axis,base}=cedarTurretPose(e,mount),delta=V.sub(victim.pos,pos);
+  if(!engaged){delete state.target;continue}
+  const {pos,axis,base,muzzle:barrel}=cedarTurretPose(e,mount);
+  if(!state.flank){state.axis=localWeaponAxis(axis,base);state.flank=true}
+  if(scan){
+   const chosen=cedarTurretTarget(contacts,barrel,cedarMissile.seekerRange,candidate=>{
+    const bearing=V.unit(V.sub(candidate.pos,pos));
+    return V.dot(bearing,base[1])>=0&&!orientedMeshContact(vesselHullMesh(e),e.pos,hull,e.scale,pos,bearing);
+   });
+   state.target=chosen===flight?'pilot':chosen?.expeditionRole;
+  }
+  const victim=state.target==='pilot'?flight:state.target&&expeditionShip(state.target);
+  if(!victim||victim.docked||victim.cloak)continue;
+  const delta=V.sub(victim.pos,pos);
   if(V.len(delta)>cedarMissile.seekerRange)continue;
   const desired=V.unit(delta);
   if(V.dot(desired,base[1])<0)continue;
@@ -116,15 +153,14 @@ function updateCedarMissiles(e,victim,dt){
   state.axis=localWeaponAxis(aimed,base);
   if(state.reload>0||V.dot(aimed,desired)<.995)continue;
   const {muzzle,roundScale}=cedarTurretPose(e,mount);
-  const hullAxes=V.basis(e.yaw,e.pitch,e.roll);
-  if(orientedMeshContact(vesselHullMesh(e),e.pos,hullAxes,e.scale,pos,aimed))continue;
+  if(orientedMeshContact(vesselHullMesh(e),e.pos,hull,e.scale,pos,aimed))continue;
   const {vel,...motion}=missileFlight(cedarMissile,aimed,e.vel);
   launchBolt(muzzle,vel,{...motion,who:'enemy',source:e.id,mount:mount.key,victim:victim.id,
    warhead:cedarMissile,roundScale,missileKind:'missile',weaponKind:'explosive',col:'#ffa664',
    track:cedarMissile.tracking,damage:cedarMissile.damage,shieldDamage:cedarMissile.shieldDamage});
-  soundAt('missile',muzzle,{kind:'missile'});state.reload=cedarMissile.refire;fired=true;
+  soundAt('missile',muzzle,{kind:'missile'});state.reload=cedarMissile.refire;warned||=victim===flight;
  }
- if(fired&&victim===flight)sound('alert');
+ if(warned)sound('alert');
 }
 function snapshotCedarMissiles(battle){
  battle.rounds=bolts.filter(b=>b.warhead===cedarMissile&&b.age<b.ttl).map(b=>{
@@ -154,7 +190,8 @@ function buildRetreatDefenders(s){
  for(const [index,group] of cedarDefenseGroups.entries()){
   const gunboat=group.role==='gunship';
   archActor(group.role,group.name,group.model,group.at.slice(),group.hull,{foe:true,cedarDefense:true,cedarPost:group.at,capital:true,blockadeFoe:true,
-   archCruiser:!gunboat,gunboat,cedarMissileBattery:group.role==='capital',scale:group.size,r:group.size*1.7,yaw:.87,gunIndex:reliefGunIndex(true)});
+   archCruiser:!gunboat,gunboat,cedarMissileBattery:group.role==='capital',scale:group.size,r:group.size*1.7,yaw:.87,gunIndex:reliefGunIndex(true),
+   pilotLevel:group.level,...(gunboat?{cargo:{...(s.ships[group.role]?.scanReport?.cargo||{'H-Fuel':50})}}:{})});
   if(!index)continue;
   for(let i=0;i<2;i++){
    const at=V.add(group.at,[(i?1:-1)*130,48,-150]);
@@ -197,7 +234,8 @@ function cedarFleetVictim(e){
 }
 function moveCedarDefender(e,s,dt){
  const b=s.silverFlight.battle;
- if(e.cedarMissileBattery)updateCedarMissiles(e,b.landing||!b.sighted&&dist(flight.pos,e.cedarPost)>3200?null:cedarFleetVictim(e)||flight,dt);
+ const engaged=!b.landing&&(b.sighted||e.cedarPost&&dist(flight.pos,e.cedarPost)<=3200);
+ if(e.cedarMissileBattery)updateCedarMissiles(e,engaged,dt);
  if(b.landing){e.vel=[0,0,0];return true}
  if(e.cedarPost&&!b.sighted&&dist(flight.pos,e.cedarPost)>3200){e.vel=[0,0,0];return true}
  const victim=cedarFleetVictim(e)||flight,gap=dist(e.pos,victim.pos);
