@@ -428,11 +428,12 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;if(guildMoor(s.p
  if(q>=1)finishApproach();
 }
 function patrolFormationLeader(member){
+ if(member.asterTrade)return asterTradeLeader(member);
  if(!member.saffronPatrol||!currentPatrolRoute(member.saffronPatrol)?.playerSlot)return;
  return world.find(q=>q.saffronPatrol===member.saffronPatrol&&q.patrolGroup===member.patrolGroup&&!q.dead&&!q.docked);
 }
 function releasePatrolLeader(member){
- if(!member.saffronPatrol||flight.auto!==member.id||flight.autoMode!=='formation'||!currentPatrolRoute(member.saffronPatrol)?.playerSlot)return;
+ if(flight.auto!==member.id||flight.autoMode!=='formation'||!(member.asterTrade||member.saffronPatrol&&currentPatrolRoute(member.saffronPatrol)?.playerSlot))return;
  const lead=patrolFormationLeader(member);
  flight.auto=lead&&!isHostile(lead)?lead.id:null;
  if(focusId===member.id)focusId=flight.auto;

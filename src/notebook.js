@@ -57,6 +57,7 @@ function observeContact(e,source,system=p.system){
  if(e.prisonBatteries){
   return recordObservation('encounterHull','Cinder 19',e.name,source,{model:e.model,prisonBatteries:true,scale:e.scale,turretLoadout:e.turretLoadout},system);
  }
+ if(e.asterTrade==='transport')return recordObservation('encounterHull','aster-corporate-transport',e.vesselClass,source,{asterTrade:e.asterTrade,model:e.model,scale:e.scale,turretLoadout:e.turretLoadout},system);
  if(e.freightPods){
   const details={model:e.model,hullIndex:e.hullIndex,freightPods:e.freightPods,scale:e.scale,turretLoadout:e.turretLoadout};
   return recordObservation('encounterHull',e.vesselClass,e.vesselClass,source,details,system);
@@ -193,6 +194,7 @@ function notebookNote(e){
  }
  if(e.foundryBattery)return 'Two upper carriages swept the cloud. When I dropped below the deck, the other two came around under the hull.';
  if(e.prisonBatteries)return 'Five gun crews stayed at their posts while someone below the window line flashed a hand lamp at us. The whole lower deck was dark.';
+ if(e.asterTrade==='transport')return 'Four cargo pods and five turret mounts. The corporate ships run in single file through the lane rings and form up again in open space.';
  if(e.freightPods===4)return 'Alder carries her medicine aft, in the two pods with pale crosses on their sides. I could still make them out after I lost sight of the bridge.';
  if(e.freightPods===2)return 'Rowan and Larch each carry one pod either side of the keel. There is a gun under that keel. Best to give the crew a wide berth when they turn.';
  if(e.type==='encounterHull')return 'The scope showed bare hull on all four returns. Three emitters up front, all on the same one-second beat. The two guns in the hold gave different readings.';
@@ -286,8 +288,8 @@ function notebookModel(e,r){
   const visitor={mesh:(key,build,pos,k,axes,...mat)=>r.mesh(key,build,V.mul(pos,size),k*size,axes,...mat)};
   return {mesh:Landmarks.saffronHarbor(spec),size,position:[0,0,0],fieldOnly:true,extra:()=>visitSaffronTerminal(entity,visitor,gameClock)};
  }
- if(e.claimTrain||e.freightPods||e.prisonBatteries){
-  const gun=U.guns.findIndex(w=>w.registry===(e.claimArmored?'Adv. Starbeam Turret':'Freight train turret')),scale=e.freightPods||e.prisonBatteries?e.scale:e.claimArmored?15:32,size=(e.prisonBatteries ? .78 : 1.7)/scale;
+ if(e.claimTrain||e.freightPods||e.prisonBatteries||e.asterTrade){
+  const gun=U.guns.findIndex(w=>w.registry===(e.claimArmored?'Adv. Starbeam Turret':'Freight train turret')),scale=e.freightPods||e.prisonBatteries||e.asterTrade?e.scale:e.claimArmored?15:32,size=(e.prisonBatteries ? .78 : 1.7)/scale;
   const turrets=e.turretLoadout||Array(6).fill(gun);if(e.claimArmored)turrets.push(...Array(3).fill(U.guns.findIndex(w=>w.registry==='Starbeam Turret')));
   const train={...e,kind:'traffic',id:-1,pos:[0,0,0],yaw:0,pitch:0,roll:0,scale,gunSlots:0,gunIndex:gun,turretLoadout:turrets};
   const visitor={mesh:(key,build,pos,k,axes,...mat)=>r.mesh(key,build,V.mul(pos,size),k*size,axes,...mat)};

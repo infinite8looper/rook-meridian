@@ -142,8 +142,8 @@ function inspectPatrolStores(e,mine){
  e.scanReport.magazines=rows.join(', ');
 }
 function patrolMine(spec,pos,vel,life,safe,ownerSlot,group=false,damageOwner=null){
- const saffron=group==='saffron',claim=group==='claim',packet=group==='packet',owner=world.find(e=>(saffron?e.patrolSlot:claim?e.haulSlot:packet?e.packetSlot:group?e.shelfSlot:e.siltSlot)===ownerSlot&&!e.dead);
- const record=saffron?{saffronMine:spec.id,patrolOwner:ownerSlot}:claim?{claimMine:spec.id,claimOwner:ownerSlot}:packet?{packetMine:spec.id,packetOwner:ownerSlot}:group?{shelfMine:spec.id,shelfOwner:ownerSlot}:{siltMine:spec.id,siltOwner:ownerSlot};
+ const saffron=group==='saffron',claim=group==='claim',packet=group==='packet',aster=group==='aster',owner=world.find(e=>(aster?e.asterSerial:saffron?e.patrolSlot:claim?e.haulSlot:packet?e.packetSlot:group?e.shelfSlot:e.siltSlot)===ownerSlot&&!e.dead);
+ const record=aster?{asterMine:spec.id,asterOwner:ownerSlot}:saffron?{saffronMine:spec.id,patrolOwner:ownerSlot}:claim?{claimMine:spec.id,claimOwner:ownerSlot}:packet?{packetMine:spec.id,packetOwner:ownerSlot}:group?{shelfMine:spec.id,shelfOwner:ownerSlot}:{siltMine:spec.id,siltOwner:ownerSlot};
  return add('mine',spec.cartridge,pos,{...record,owner:'npc',ownerId:owner?.id,damageOwner:damageOwner??combatAttackerId(owner),vel,r:1.2,scale:.65,
   life,mineSpec:spec,armedAt:simTime,safeUntil:simTime+safe});
 }
@@ -154,7 +154,7 @@ function layPatrolMine(e,dt,mine){
  const axis=V.basis(e.yaw,e.pitch,e.roll)[2],delta=V.sub(enemy.pos,e.pos),range=V.len(delta);
  if(range<52||range>155||V.dot(axis,delta)>-.72*range)return;
  const spec=Hardware.mine.find(m=>m.id===mine);
- patrolMine(spec,V.sub(e.pos,V.mul(axis,18)),V.sub(V.mul(e.vel,.3),V.mul(axis,spec.speed)),spec.lifetime,spec.ownerSafe,e.patrolSlot??e.haulSlot??e.packetSlot??e.shelfSlot??e.siltSlot,e.saffronPatrol?'saffron':e.claimEscort?'claim':e.walkerPacket?'packet':!!e.shelfRole);
+ patrolMine(spec,V.sub(e.pos,V.mul(axis,18)),V.sub(V.mul(e.vel,.3),V.mul(axis,spec.speed)),spec.lifetime,spec.ownerSafe,e.asterSerial??e.patrolSlot??e.haulSlot??e.packetSlot??e.shelfSlot??e.siltSlot,e.asterTrade?'aster':e.saffronPatrol?'saffron':e.claimEscort?'claim':e.walkerPacket?'packet':!!e.shelfRole);
  e.mineStock--;e.mineDelay=12;soundAt('mine',e.pos);
 }
 function updateSiltPatrol(dt){

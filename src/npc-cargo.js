@@ -49,6 +49,8 @@ function scanShip(e){
   e.scanReport.activity=route.area?({scavenger:'Working the wreck field',scout:'Scouting',hunterScout:'Scouting'})[route.kind]||(e.patrolPlace?'Area wing':'Area leader'):e.patrolPlace?'Patrol wing':'Patrol leader';
   e.scanReport.activity+=' · D'+e.pilotLevel;
  }
+ if(e.asterTrade&&e.asterTrade!=='transport')inspectPatrolStores(e,'mooring');
+ if(e.asterTrade)Object.assign(e.scanReport,{ship:e.vesselClass,role:e.asterTrade==='transport'?'Freight transport':'Trade escort',destination:asterTradeGate(e).name,activity:'Shipping lane · D'+e.pilotLevel});
  if(e.claimTrain){
   e.scanReport.ship=e.claimArmored?'Armored transport':e.largeTrain?'Long freight train':'Freight train';e.scanReport.role=e.claimArmored?'Bonded cargo carrier':'Ore carrier';e.scanReport.destination=claimFreightPort(e)?.name;
   const phase=e.claimVisit?.phase;e.scanReport.activity=phase?({dock:e.claimArmored?'Entering receiving bay':'Coupling',unload:'Discharging cargo',load:'Taking on cargo',release:e.claimArmored?'Backing out of receiving bay':'Clearing the moor'})[phase]:e.claimPassage?'Crossing the jump gate':'Hauling on the claim route';
