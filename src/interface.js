@@ -391,6 +391,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='ashby'){ashbyAction(k);return}
  if(a==='hearth'){hearthAction(k);return}
  if(a==='wardreply'){answerWard(k);return}
+ if(a==='buyfix'){if(buyPassageTip(k))stationPage('bar');return}
  if(a==='buychart'){buyChart(decodeURIComponent(k));stationPage('bar');return}if(a==='reconcile'){reconcileFaction(decodeURIComponent(k));stationPage('bar');return}if(a==='hardwaresection'&&Object.hasOwn(hardwareSections,k)){hardwareSection=k;hardwareInventory='dealer';inspectedHardware=null;stationPage('outfit');setFocusAction(action);return}if(a==='hardwarestock'&&['dealer','ammo','workshop','locker'].includes(k)){hardwareInventory=k;inspectedHardware=null;stationPage('outfit');setFocusAction(action);return}if(a==='inspecthardware'){inspectedHardware=k;refreshCounter();setFocusAction(action);return}if(a==='nullround'){nullRoundTrade(k==='sell');return}if(a==='sellhardware'){
   const [type,id]=k.split('/'),spec=Hardware[type]?.find(o=>o.id===id);
   if(mode==='station'&&spec&&p.hardwareSpares?.[id]>0){p.hardwareSpares[id]--;p.credits+=Math.floor(spec.price*.6);save();refreshStation()}return

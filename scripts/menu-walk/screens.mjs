@@ -513,4 +513,40 @@ export const screens=[
   await w.click({action:'navaffiliation:neutral'});await expect(t,"knownPoliticalZones().length===23&&chart.political&&!chart.mining&&!chart.patrol",'the complete 23-area political survey');
   await t.shot('chart-political-survey');
  }},
+{name:'texas-passage-tip',about:'Buy the Hudson hole fix from the Beaumont scout, reopen the pilot and fly the passage',
+ shots:['texas-passage-offer','texas-passage-chart','texas-passage-crossing'],
+ async run(t){
+  const w=t.w;
+  const berth={system:'Texas',port:'Beaumont Base',credits:2600},pilot={visited:['Texas'],charted:{},knownPassages:{}};
+  await t.stage({...berth,pilot:{...pilot,rep:{Junkers:0,'Liberty Rogues':0}}});await tab(t,'bar');
+  await expect(t,"!document.querySelector('[data-action^=buyfix]')",'no passage price quoted to a neutral pilot');
+  await t.stage({...berth,pilot:{...pilot,rep:{Junkers:20,'Liberty Rogues':40}}});
+  await tab(t,'bar');
+  await expect(t,"!locationKnown(world.find(e=>e.kind==='hole'&&e.destination==='Hudson'))",'the unknown Hudson aperture');
+  for(let i=0;i<4;i++)await w.click({action:'rumor'});
+  const sale={action:'buyfix:li0404_rogues_002_m'};
+  await w.arrowTo(sale);await w.frames(2);await t.shot('texas-passage-offer');await w.key('Enter');
+  await expect(t,"p.credits===100&&!localPassageOffer()&&!p.charted?.Texas",'a single 2,500-credit fix purchase');
+  await w.click({action:'pause'});await w.click({action:'home'});await w.wait("mode==='home'");await w.click({action:'slot:free'});
+  await w.wait("mode==='station'&&p.port==='Beaumont Base'");await w.click({action:'map'});await w.click({action:'navlevel:local'});
+  const name=await w.js("world.find(e=>e.kind==='hole'&&e.destination==='Hudson').name");
+  await chartNode(t,name);
+  await expect(t,"getE(chart.selected)?.kind==='hole'&&getE(chart.selected)?.destination==='Hudson'&&!locationKnown(world.find(e=>e.kind==='hole'&&e.destination==='California'))",'only the purchased local aperture');
+  await t.shot('texas-passage-chart');await w.click({actionPrefix:'chartgoto:'});
+  await w.click({action:'launch'});await w.wait("mode==='flight'&&!flight.sequence",15000,'clear the port');
+  await expect(t,"target()?.kind==='hole'&&target().destination==='Hudson'",'the purchased aperture selected after launch');
+  await w.key('KeyM');await w.wait("page==='map'");await w.click({actionPrefix:'localcourse:'});
+  await w.wait("mode==='flight'&&!!flight.localCourse",3500,'engage the hole’s selected best path');
+  for(let batch=0;batch<105;batch++){
+   const approach=await w.js("(()=>{for(let i=0;i<200&&mode==='flight'&&flight.localCourse;i++)updateFlight(.04);return mode==='flight'&&!!flight.localCourse})()");
+   if(!approach)break;
+  }
+  await expect(t,"mode==='flight'&&target()?.kind==='hole'&&target().destination==='Hudson'&&dist(flight.pos,target().pos)<1000",'complete the approach to the hole');
+  if(await w.js("flight.view==='cockpit'"))await w.key('F5');
+  await w.frames(3);await t.shot('texas-passage-crossing');await w.key('F3');
+  for(let batch=0;batch<10;batch++){
+   if(await w.js("(()=>{for(let i=0;i<200&&mode==='flight'&&p.system==='Texas';i++)updateFlight(.04);return p.system==='Hudson'})()"))break;
+  }
+  await expect(t,"mode==='flight'&&p.system==='Hudson'&&p.visited.includes('Hudson')",'emerge in Hudson through the bought aperture');
+ }},
 ];
