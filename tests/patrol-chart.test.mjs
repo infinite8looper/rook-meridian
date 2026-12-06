@@ -51,9 +51,9 @@ test('mixed population uses the two zone weights even when only one faction spaw
  assert.equal(run('mixed.length'),5);
  for(const [red,corsair,band] of [[-100,-20,'hostile'],[-100,-19,'neutral'],[100,19,'neutral'],[100,20,'friendly']]){
   run(`p.rep['Red Hessians']=${red};p.rep.Corsairs=${corsair}`);
-  assert.equal(run('patrolAffiliation(mixed[0].weights)'),band);
+  assert.equal(run('chartAffiliation(mixed[0].weights)'),band);
  }
- assert.equal(run("patrolAffiliation([['Red Hessians',1],['Corsairs',3]])"),'neutral');
+ assert.equal(run("chartAffiliation([['Red Hessians',1],['Corsairs',3]])"),'neutral');
 });
 
 test('patrol and mining modes switch independently of labels; the selected band draws one footprint per known volume',()=>{
@@ -63,10 +63,10 @@ test('patrol and mining modes switch independently of labels; the selected band 
  const chartProject=o=>[o.pos[0],-o.pos[2]];
  paintChart=()=>{};navigationAction('navpatrol');drawChartPatrols(inkLog,chartProject,1);`);
  assert.ok(run("chart.patrol&&!chart.mining&&drawn.length===138&&drawn.every((path,i)=>path.length===(i%3?16:4))&&Math.abs(Math.hypot(drawn[0][3][0]-drawn[0][0][0],drawn[0][3][1]-drawn[0][0][1])-1500)<1e-6"));
- run("navigationAction('navpatrolband','hostile');drawn=[];drawChartPatrols(inkLog,chartProject,1)");
+ run("navigationAction('navaffiliation','hostile');drawn=[];drawChartPatrols(inkLog,chartProject,1)");
  assert.equal(run('drawn.length'),0);
  run("p.rep['Bounty Hunters Guild']=-60;drawChartPatrols(inkLog,chartProject,1);navigationAction('navmining');");
  assert.ok(run('drawn.length===138&&!chart.patrol&&chart.mining&&chart.labels'));
  run("navigationAction('navpatrol');navigationAction('navlabels');navigationAction('navpatrol')");
- assert.ok(run("!chart.patrol&&!chart.mining&&!chart.labels&&chart.patrolBand==='hostile'"));
+ assert.ok(run("!chart.patrol&&!chart.mining&&!chart.labels&&chart.affiliationBand==='hostile'"));
 });

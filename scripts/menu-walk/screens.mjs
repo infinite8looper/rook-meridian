@@ -483,16 +483,34 @@ export const screens=[
   await w.key('KeyW',{hold:700});await w.wait("knownPatrolSegments().length===1",8000,'throttle into a Guild corridor');
   await w.js("save();startPilot('free');true");
   await w.key('KeyM');await w.wait("page==='map'");await w.click({action:'navlevel:local'});await w.click({action:'navpatrol'});
-  await expect(t,"document.querySelector('#chartPatrolStatus').textContent==='1 neutral of 1 surveyed patrol segment'",'only the flown segment after reload');
+  await expect(t,"document.querySelector('#chartAffiliationStatus').textContent==='1 neutral of 1 surveyed patrol segment'",'only the flown segment after reload');
   await t.shot('chart-patrol-segment');
   await w.js("p.rep['Bounty Hunters Guild']=-60;true");
-  await keyOpen(t,{action:'navpatrolband:hostile'},"chart.patrolBand==='hostile'");
-  await expect(t,"document.querySelector('#chartPatrolStatus').textContent.startsWith('1 hostile')",'the hostile threshold');
+  await keyOpen(t,{action:'navaffiliation:hostile'},"chart.affiliationBand==='hostile'");
+  await expect(t,"document.querySelector('#chartAffiliationStatus').textContent.startsWith('1 hostile')",'the hostile threshold');
   await w.click({action:'navmining'});await expect(t,"chart.mining&&!chart.patrol",'switch back to the mining map');
   await t.stage(docked(HOME_PLANET));await tab(t,'bar');await w.click({action:'buychart:Texas'});
   await w.js("arrive('Texas');true");await w.key('KeyM');await w.wait("page==='map'");await w.click({action:'navlevel:local'});
-  await w.click({action:'navpatrol'});await w.click({action:'navpatrolband:neutral'});
-  await expect(t,"document.querySelector('#chartPatrolStatus').textContent==='46 neutral of 46 surveyed patrol segments'",'the broker’s 46 physical corridors');
+  await w.click({action:'navpatrol'});await w.click({action:'navaffiliation:neutral'});
+  await expect(t,"document.querySelector('#chartAffiliationStatus').textContent==='46 neutral of 46 surveyed patrol segments'",'the broker’s 46 physical corridors');
   await t.shot('chart-patrol-survey');
+ }},
+{name:'chart-political',about:'Discover the North Dallas population under engine power and inspect the paid Texas political survey',
+ shots:['chart-political-field','chart-political-survey'],
+ async run(t){
+  const w=t.w;await t.stage(flying());await w.js(`arrive('Texas');const north=texasPoliticalZones.find(z=>z.key.includes('North_Dallas'));
+   flight.pos=V.add(north.pos,[0,10020,0]);flight.vel=[0,0,0];flight.throttle=flight.speed=flight.roll=flight.pitch=0;
+   p.rep['Liberty Rogues']=90;p.rep['Bounty Hunters Guild']=90;p.rep.Junkers=0;true`);
+  await expect(t,"!knownPoliticalZones().some(z=>z.key.includes('North_Dallas'))",'the undiscovered volume above its upper limit');
+  await w.key('KeyK',{hold:1400});await w.wait("knownPoliticalZones().some(z=>z.key.includes('North_Dallas'))",8000,'descent into the population');
+  await w.js("save();startPilot('free');true");await w.key('KeyM');await w.wait("page==='map'");await w.click({action:'navlevel:local'});
+  await w.click({action:'navpolitical'});await keyOpen(t,{action:'navaffiliation:friendly'},"chart.affiliationBand==='friendly'");
+  await expect(t,"chart.political&&document.querySelector('#chartAffiliationStatus').textContent.startsWith('1 friendly')&&!knownPatrolSegments().length",'one friendly field and no visit to a patrol corridor');
+  await t.shot('chart-political-field');await w.click({action:'navpatrol'});
+  await expect(t,"chart.patrol&&!chart.political&&chart.affiliationBand==='friendly'",'retain affiliation when changing layers');
+  await t.stage(docked(HOME_PLANET));await tab(t,'bar');await w.click({action:'buychart:Texas'});await w.js("arrive('Texas');true");
+  await w.key('KeyM');await w.wait("page==='map'");await w.click({action:'navlevel:local'});await w.click({action:'navpolitical'});
+  await w.click({action:'navaffiliation:neutral'});await expect(t,"knownPoliticalZones().length===23&&chart.political&&!chart.mining&&!chart.patrol",'the complete 23-area political survey');
+  await t.shot('chart-political-survey');
  }},
 ];

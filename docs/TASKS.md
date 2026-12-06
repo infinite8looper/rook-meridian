@@ -625,7 +625,8 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Restore the map label switch, pilot location and universe-wide discovered base list. Keep the selected base readable where cloud labels overlap. Link recorded ports to their notebook models and landings.
 - [x] Restore the mineable-zones overlay for the active chart’s surveyed fields and scanner returns. Retain individual field discoveries at flight altitude and recognize purchased surveys. Fly from a charted East Dallas waypoint into the ten moving pieces of scrap.
 - [x] Chart the 167 distinct patrol cylinders flown by the active routes in Cinder Reach, Rift-7, Rift-11, Drift-23 and Hollow Crown. Discover individual segments in flight or buy a survey, and filter their weighted affiliations as Neutral, Hostile or Friendly. [Survey sources](RESEARCH.md#navigation-map-surveys-and-affiliation)
-- [ ] Restore the political map for populated areas without patrol paths, using their actual boundaries and faction weights.
+- [x] Chart the 23 original Cinder Reach political areas and their 125 population entries. Record overlapping three-dimensional visits and compare the same neutral, hostile and friendly filters with patrol and mining surveys. [Zone reader and chart](RESEARCH.md#texas-political-map)
+- [ ] Extend the political overlay to other original system surveys after verifying their active chart geometry and population tables.
 - [x] Inspect the sector chart, hidden wrecks and the survey broker in Chrome at 1366 × 768 and 800 × 600. Verify native chart pixels and picking after scrolling on 2× and 3× displays.
 - [x] Add persistent wreck, artifact-signal and jump-hole discovery.
 - [x] Audit original scanner and tractor ranges. Every retail hull package carries the same scanner (2,500 m contacts, 2,000 m cargo scan) and tractor (1,500 m reach, 2,000 m/s).
