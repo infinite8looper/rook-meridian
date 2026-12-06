@@ -20,6 +20,7 @@ function regionalTraffic(){
  for(let e of world.filter(c=>c.kind==='traffic'&&!c.shelfRole&&!c.claimTrain&&!c.claimEscort&&!c.saffronPatrol&&!c.walkerPacket&&!c.gateWatch&&!c.structure&&!c.silverSupply&&!c.spireFreighter&&!c.cedarMail)){const patrol=turns%3===0,ids=patrol?l.policeModels:l.civilianModels,mi=ids?.length?ids[turns%ids.length]:e.model;
  e.patrol=patrol;e.faction=patrol?faction:civilianOperator(turns);e.model=mi;e.name=(patrol?faction:(U.ships[mi]?.role==='Freighter'?'Freight convoy':'Civilian flight'))+' '+(['One','Three','Six','Eight','Nine'][turns%5]);
  if(patrol&&!e.mission&&Object.hasOwn(policeScanGoods,faction))e.policeSlot=turns;
+ if(patrol&&!e.mission&&pirateScanGoods[faction])e.pirateSlot='regional/'+turns;
  if(!e.mission&&U.ships[mi]){
   const tier=regionalCombatProfile().tier;
   if(!patrol)e.fitClass=Math.max(1,tier-2);

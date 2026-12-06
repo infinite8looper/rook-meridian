@@ -20,11 +20,15 @@ The full suite at `2bfdcba` found one older launcher test that expected an unmar
 
 The Crown warrant patrol now flies the three original legs of `bounty1`. To meet it, enter Hollow Crown from Hollow Lantern in independent flight, then approach the Trial Cloud. The middle of the first leg is at (−7,643, 0, −28,621). A patrol can appear after 90 seconds inside the cylinder. Scan the Mako leader or join it with F4. The [route ledger](RESEARCH.md#hollow-crown-warrant-patrol) records the remaining Hi02 work. Run `node --test tests/crown-guild-patrol.test.mjs` to check both circuits, encounter limits, saved formations and the Choir patrol near the fold.
 
+## December 5 · Pirate cargo demands
+
+In independent flight, leave the New London departure area with gold aboard to encounter a neutral Junker. A successful scan opens a 30-second demand while the pilot keeps flying. Use F7 to release the requested lot, select a smaller quantity in the cargo manifest, or decline with F8. The [parity ledger](FEATURE-PARITY.md#pirate-cargo-demands) covers the sixteen source lists, squad pursuit and saved encounters. Run `node --test tests/pirate-demands.test.mjs tests/police-inspections.test.mjs` for both kinds of cargo demand.
+
 ## December 5 · Independent-flight police inspections
 
 Free-flight patrols can now demand a physical stack of contraband. F7 or the Jettison button drops the requested quantity. F8, Decline, or an unanswered 30-second demand starts a local pursuit. A pilot can reach a lane or secure docking clearance first. An officer who retrieves a canister carries its contents on the ship’s scannable manifest. The [police cargo ledger](FEATURE-PARITY.md#police-cargo-demands) gives all nine factions’ rules and distinguishes the original scan settings from Meridian’s timing choices.
 
-Run `node --test tests/police-inspections.test.mjs tests/cargo-jettison-quantity.test.mjs tests/salvage-tractor.test.mjs` for the 13 combined checks. Separate New York flights verified refusal, timeout, allied berth denial, escape, a save during surrender, the recorded clearance and scripted customs isolation. Chrome touch checks operated both buttons at 390 × 844 and 844 × 390. Pirate demands remain open.
+Run `node --test tests/police-inspections.test.mjs tests/cargo-jettison-quantity.test.mjs tests/salvage-tractor.test.mjs` for the 13 combined checks. Separate New York flights verified refusal, timeout, allied berth denial, escape, a save during surrender, the recorded clearance and scripted customs isolation. Chrome touch checks operated both buttons at 390 × 844 and 844 × 390.
 
 ## December 5 · Cargo recovery and jettison
 

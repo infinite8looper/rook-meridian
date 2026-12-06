@@ -1,0 +1,106 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {game} from '../scripts/play/seed-chapter.mjs';
+
+function london(cargo={Gold:5,Water:3},rep=0,chance=.23){
+ const {run}=game();
+ run(`p.system='New London';spawnLocal();enterFlight();p.cargo=${JSON.stringify(cargo)};
+  p.rep.Junkers=${rep};Math.random=()=>${chance};radio=null;
+  flight.pos=V.add(world[0].pos,[2700,160,130]);flight.throttle=0;spawnClock=.01;
+  const fly=n=>{for(let i=0;i<Math.round(20*n);i++)updateFlight(.05)};
+  const order=()=>p.policeWatch?.order,caller=()=>flight.inspector;
+  const raider=()=>world.find(e=>e.ambientRaider&&!e.dead);
+  const reload=()=>{save();startPilot('free')};
+  const lot=name=>U.goods.findIndex(g=>g.name===name);
+  const credit=p.credits;fly(1.15);`);
+ return run;
+}
+test('sixteen silent scan lists and the normal neutral Junkers flight use priority, stock, standing and the encounter roll',()=>{
+ const run=london();
+ assert.ok(run("Object.keys(pirateScanGoods).length===16&&Object.values(pirateScanGoods).flat().length===205&&Object.values(pirateScanGoods).flat().every(name=>U.goods.some(g=>g.name===name))"));
+ assert.ok(run("order()?.phase==='demand'&&order().count===5&&order().good==='Gold'&&caller()===raider()&&radio.line.includes('Drop')&&!isHostile(caller())"));
+ assert.equal(london({Water:2})('order()?.good'),'Water');
+ assert.equal(london({Copper:2})('order()'),undefined);
+ assert.equal(london({Gold:1},40)('order()'),undefined);
+ assert.ok(london({Gold:1},-40)('!order()&&isHostile(raider())'));
+ assert.equal(london({Gold:1},0,.30)('order()'),undefined);
+ const limited=london({});limited(`raider().cargo={Water:U.ships[raider().model].cargo-2};raider().policeSeen=false;
+    p.cargo={Gold:7};radio=null;fly(1.1);`);
+ assert.equal(limited('order()?.count'),2);
+});
+test('manifest drops, a recovered offer and the F7 balance settle once on the pirate’s scannable ship through reload',()=>{
+ const run=london();
+ run(`const pos=caller().pos.slice(),remaining=order().remaining,original=JSON.stringify(npcCargo(caller()));
+  reload();const resumed=order().remaining===remaining&&dist(pos,caller().pos)===0;
+  jettison(lot('Water'),1);const wrong=order().parcels.length===0;
+  jettison(lot('Gold'),2);const first=pirateParcels(order())[0];recoverCommodity(first);
+  fly(.1);const unpaid=pirateOutstanding(order())===5;
+  jettison(lot('Gold'),2);const paidName=order().parcels[0];reload();
+  const pending=pirateParcels(order())[0].name===paidName&&p.cargo.Gold===3;
+  fly(.1);const partial=order().received===2&&pirateOutstanding(order())===3;
+  keyFlight('F7',{});doAction('police:drop');const parcel=pirateParcels(order())[0];
+  const final=parcel.amount===3&&order().phase==='collect';reload();fly(.1);reload();
+  scanShip(raider());
+  const durable=raider().scanReport.cargo.Gold===(JSON.parse(original).Gold||0)+5;
+  hurt(raider(),1e6,1e6,'kinetic',false);reload();`);
+ assert.ok(run('resumed&&wrong&&unpaid&&pending&&partial&&final&&durable'));
+ assert.ok(run("!order()&&!raider()&&!p.cargo.Gold&&p.cargo.Water===2&&p.credits===credit&&p.rep.Junkers===0&&world.filter(e=>!e.dead&&e.good==='Gold').reduce((s,e)=>s+e.amount,0)===(JSON.parse(original).Gold||0)+5"));
+});
+test('rejection and timeout cause a local armed pursuit that ends on escape and leaves lawful ports open',()=>{
+ for(const timed of [false,true]){
+  const run=london();run(`const port=world.find(e=>e.kind==='station'&&dockingAllowed(e));const before=order().remaining;
+   ${timed?"updatePoliceInspection(before-.01);const waited=order().phase==='demand';updatePoliceInspection(.011)":"const waited=true;keyFlight('F8',{})"}
+   const refused=isHostile(caller())&&order().phase==='hostile'&&dockingAllowed(port);
+   caller().fittingHealth={launcher:0};caller().missileStock=2;reload();const same=isHostile(caller())&&caller().fittingHealth.launcher===0&&caller().missileStock===2;
+   fly(5);const armed=Object.keys(caller().weaponBank.ready).length>0;
+   const actor=caller();flight.pos=V.add(actor.pos,[5000,0,0]);fly(.05);`);
+  assert.ok(run('waited&&refused&&same&&armed&&!order()&&!isHostile(actor)&&p.cargo.Gold===5&&p.credits===credit&&p.rep.Junkers===0'));
+ }
+});
+test('an active job, missing pirate, lane or accepted berth ends its demand without moving freight',()=>{
+ for(const close of ['mission','death','dock','lane']){
+  const run=london();run(`const e=caller();`);
+  if(close==='mission')run("p.mission={source:'job',def:{system:p.system,steps:[{kind:'visit',targetName:'New London'}]},step:0};ambient(.05)");
+  if(close==='death')run("hurt(e,1e6,1e6,'kinetic',false);doAction('police:drop')");
+  if(close==='dock')run("const base=world.find(e=>e.kind==='station'&&dockingAllowed(e));flight.pos=navigationPoint(base);e.pos=V.add(flight.pos,[300,0,0]);interact(base)");
+  if(close==='lane')run("const relay=world.find(e=>e.kind==='lane'&&!laneOffline(e));flight.pos=relay.pos.slice();transitStart(relay);fly(.05)");
+  assert.ok(run('!order()&&p.cargo.Gold===5&&p.rep.Junkers===0'),close);
+ }
+});
+
+test('a charted Outcast squad continues its temporary pursuit after losing its caller, independent of other groups',()=>{
+ const {run}=game();
+ run(`arrive('Tau-23');const route=currentPatrolRoute('bw08/outcasts3'),crew=()=>world.filter(e=>!e.dead&&e.saffronPatrol===route.key);
+  Math.random=()=>.1;p.rep.Outcasts=0;p.cargo={Gold:2};flight.pos=V.mix(...route.legs[1],.5);updateSaffronPatrols(90);
+  const leader=crew()[0],wing=crew()[1];flight.pos=V.add(leader.pos,[0,60,200]);radio=null;customsTimer=0;ambient(.05);
+  const requested=p.policeWatch?.order?.good;
+  respondPoliceOrder('decline');const all=crew().every(isHostile);
+  const other=createSaffronPatroller(route,'outcast',150,149,1,1,false,V.add(flight.pos,[0,800,0]));
+  const outside=!isHostile(other);hurt(leader,1e6,1e6,'energy',false);save();startPilot('free');
+  const inherited=flight.inspector?.patrolSlot===wing.patrolSlot&&isHostile(flight.inspector);
+  const remaining=crew().filter(q=>q.patrolGroup===wing.patrolGroup);flight.pos=V.add(flight.pos,[12000,0,0]);updatePoliceInspection(.1);`);
+ assert.ok(run("requested==='Gold'&&all&&outside&&inherited&&remaining.length===2&&remaining.every(e=>!isHostile(e))&&!p.policeWatch.order&&p.rep.Outcasts===0"));
+});
+
+test('Silt and Shelf encounter batches retain separate wings across a saved demand and the caller’s loss',()=>{
+ for(const system of ['Omicron Alpha','Omicron Beta']){
+  const {run}=game();
+  run(`p.system=${JSON.stringify(system)};p.port=null;p.dawnWorldSurvey=1;p.shelfWorksChart=1;
+   spawnLocal();enterFlight();p.rep.Outcasts=0;p.cargo={Gold:3};Math.random=()=>.5;
+   const silt=p.system==='Omicron Alpha';
+   if(silt){
+    flight.pos=siltSound.pos.slice();p.siltPatrol={wait:0,nextSlot:0};updateSiltPatrol(.05);
+    flight.pos=V.add(flight.pos,[0,600,0]);p.siltPatrol.wait=0;updateSiltPatrol(.05);
+   }else{
+    const area=shelfAreas[0];flight.pos=area.center.slice();p.shelfTraffic={next:0,wait:{}};
+    launchShelfEncounter(area,'guard',4,p.shelfTraffic);
+    flight.pos=V.add(flight.pos,[0,600,0]);launchShelfEncounter(area,'guard',4,p.shelfTraffic);
+   }
+   const ships=()=>world.filter(e=>!e.dead&&(silt?e.siltRole==='scout':e.shelfRole==='guard'));
+   const groups=new Set(ships().map(e=>e.raidGroup));const captain=ships()[0];flight.pos=V.add(captain.pos,[0,0,100]);
+   Math.random=()=>.2;radio=null;customsTimer=0;ambient(.05);save();startPilot('free');
+   const order=p.policeWatch.order,caller=flight.inspector,squad=caller.raidGroup;keyFlight('F8',{});
+   const attacked=ships().filter(isHostile);hurt(caller,1e6,1e6,'energy',false);save();startPilot('free');`);
+  assert.ok(run('groups.size===2&&attacked.length>=2&&attacked.every(e=>e.raidGroup===squad)&&flight.inspector.raidGroup===squad&&ships().every(e=>isHostile(e)===(e.raidGroup===squad))'),system);
+ }
+});

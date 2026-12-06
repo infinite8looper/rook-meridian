@@ -19,10 +19,13 @@ function savePoliceWatch(){
  const watch=p.policeWatch;if(!watch)return;
  if(p.port||p.mission||watch.system!==p.system){delete p.policeWatch;return}
  if(transit||warp||flight.sequence?.kind==='dock')clearPoliceOrder();
+ else keepPiratePursuit(watch.order);
  for(const [slot,record] of Object.entries(watch.ships)){
-  const e=world.find(q=>q.policeSlot===Number(slot));
-  if(!e||e.dead){record.gone=true;delete record.cargo;if(watch.order?.slot===Number(slot))clearPoliceOrder();continue}
-  if(watch.order?.slot===e.policeSlot&&(e.docked||e.npcPort||e.npcLane))clearPoliceOrder();
+  const e=world.find(q=>String(cargoDemandSlot(q))===slot);
+  if(!e||e.dead){record.gone=true;delete record.cargo;if(String(watch.order?.slot)===slot)clearPoliceOrder();continue}
+  if(watch.order?.slot===cargoDemandSlot(e)&&(e.docked||e.npcPort||e.npcLane))clearPoliceOrder();
+  if(e.ambientRaider)record.raider=combatShipSnapshot(e);
+  record.cargoAge={...e.cargoAge};
   record.fittingHealth={...e.fittingHealth};record.missileStock=e.missileStock;record.disruptorStock=e.disruptorStock;
   Object.assign(record,{pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,
    seen:e.policeSeen,health:e.health,shield:e.shield,aggressed:e.aggressed,retaliating:e.retaliating,cargo:{...npcCargo(e)}});
@@ -31,15 +34,20 @@ function savePoliceWatch(){
 function restorePoliceWatch(restore,arrival){
  const watch=p.policeWatch;if(!watch)return;
  if(!restore||arrival||p.port||p.mission||watch.system!==p.system){delete p.policeWatch;return}
- for(const e of world){
-  const record=watch.ships[e.policeSlot];if(!record)continue;
-  if(record.gone){e.dead=true;continue}
+ for(const [slot,record] of Object.entries(watch.ships)){
+  let e=world.find(q=>String(cargoDemandSlot(q))===slot);
+  if(record.gone){if(e)e.dead=true;continue}
+  if(!e&&record.raider){
+   e=makeEnemy(record.pos,false,0,{model:record.raider.model});
+   Object.assign(e,record.raider,{ambientRaider:true,pirateSlot:slot});
+  }
+  if(!e)continue;
   Object.assign(e,{pos:record.pos.slice(),vel:record.vel.slice(),yaw:record.yaw,pitch:record.pitch,roll:record.roll,
-   policeSeen:record.seen,health:record.health,shield:record.shield,aggressed:record.aggressed,retaliating:record.retaliating,cargo:{...record.cargo}});
+   policeSeen:record.seen,health:record.health,shield:record.shield,aggressed:record.aggressed,retaliating:record.retaliating,cargo:{...record.cargo},cargoAge:{...record.cargoAge}});
   e.fittingHealth={...record.fittingHealth};
   if(record.missileStock!=null)e.missileStock=record.missileStock;
   if(record.disruptorStock!=null)e.disruptorStock=record.disruptorStock;
-  if(watch.order?.slot===e.policeSlot)flight.inspector=e;
+  if(watch.order?.slot===cargoDemandSlot(e))flight.inspector=e;
  }
  if(!flight.inspector)clearPoliceOrder();
 }
@@ -56,17 +64,26 @@ function startPoliceScan(e){
 function findPoliceScan(){
  if(radio?.time>0||AudioDeck.isSpeaking())return;
  for(const e of world){
-  if(e.policeSlot==null||e.dead||e.mission)continue;
+  const pirate=pirateScanGoods[e.faction];
+  if(e.dead||e.mission||cargoDemandSlot(e)==null&&!(pirate&&e.ambientRaider))continue;
   if(!policeReach(e,shipContactRange)){e.policeSeen=false;continue}
   if(e.policeSeen||isHostile(e)||!policeReach(e,cargoScannerRange)||e.fleeing)continue;
+  if(pirate&&(factionStanding(e.faction)>=40||npcOpponent(e)||seniorPirate(e)))continue;
   const watch=p.policeWatch??={system:p.system,ships:{}};
-  watch.ships[e.policeSlot]??={};e.policeSeen=true;
-  if(Math.random()<.30){startPoliceScan(e);break}
+  if(e.ambientRaider&&!e.pirateSlot){watch.nextRaider=(watch.nextRaider||0)+1;e.pirateSlot='raider/'+watch.nextRaider}
+  watch.ships[cargoDemandSlot(e)]??={};e.policeSeen=true;
+  if(Math.random()>=.30)continue;
+  if(!pirate){startPoliceScan(e);break}
+  if(startPirateDemand(e,watch))break;
  }
 }
 function refusePoliceOrder(){
  const order=p.policeWatch.order,e=flight.inspector;
  order.phase='hostile';delete order.remaining;
+ if(order.pirate){
+  order.pursuers=world.filter(q=>!q.dead&&!q.docked&&(q===e||pirateWingmate(q,e))).map(cargoDemandSlot);
+  for(const slot of order.pursuers)p.policeWatch.ships[slot]??={};
+ }
  say(Voices.line(sys(),e.faction,'hostile',standing(e.faction)),e.name,1);
  log('Cargo demand refused · '+e.name);save();
 }
@@ -74,9 +91,13 @@ function respondPoliceOrder(choice){
  const order=p.policeWatch?.order,e=flight.inspector;
  if(mode!=='flight'||p.mission||order?.phase!=='demand'||!e||!['drop','decline'].includes(choice))return;
  if(!world.includes(e)||!policeReach(e,shipContactRange)||transit||warp||flight.sequence){clearPoliceOrder();save();return}
- const count=Math.min(order.count,p.cargo[order.good]||0);
+ const count=Math.min(order.pirate?pirateOutstanding(order):order.count,p.cargo[order.good]||0);
  if(count<=0){clearPoliceOrder();save();return}
  if(choice==='decline'){refusePoliceOrder();return}
+ if(order.pirate){
+  const parcel=ejectCommodity(order.good,count);if(!parcel)return;
+  offerPirateParcel(parcel);log('Jettisoned '+count+' × '+order.good+' for '+e.name);save();return;
+ }
  const watch=p.policeWatch;watch.receipt=(watch.receipt||0)+1;
  const name=e.name+' · evidence '+watch.receipt+' · '+order.good;
  const canister=ejectCommodity(order.good,count,name);if(!canister)return;
@@ -84,20 +105,25 @@ function respondPoliceOrder(choice){
  flight.policeCanister=canister;
  log('Surrendered '+count+' × '+order.good+' to '+e.name);save();
 }
+function takeDemandParcel(e,parcel,limit=parcel.amount){
+ const cargo=npcCargo(e),taken=Math.min(parcel.amount,limit,demandHoldSpace(e));if(taken<=0)return 0;
+ if(PERISHABLE_SECONDS[parcel.good]){
+  e.cargoAge??={};e.cargoAge[parcel.good]=Math.max(cargo[parcel.good]>0?e.cargoAge[parcel.good]||0:0,parcel.cargoAge||0);
+ }
+ cargo[parcel.good]=(cargo[parcel.good]||0)+taken;parcel.amount-=taken;if(!parcel.amount)parcel.dead=true;
+ beamShots.push({from:e.pos.slice(),to:parcel.pos.slice(),born:simTime,life:.7,color:'#b3b3ff',width:.65,tractor:true});
+ return taken;
+}
 function flyPoliceOrder(e,dt){
  const order=p.policeWatch?.order;
- if(e!==flight.inspector||!order||order.phase==='hostile'||e.aggressed||e.retaliating)return false;
- if(order.phase==='collect'){
+ if(p.mission||e!==flight.inspector||!order||order.phase==='hostile'||e.aggressed||e.retaliating)return false;
+ if(order.pirate&&order.parcels.length&&collectPirateOffer(e,order,dt))return true;
+ if(!order.pirate&&order.phase==='collect'){
   const parcel=flight.policeCanister||world.find(q=>!q.dead&&q.kind==='salvage'&&q.good===order.good&&q.name===order.canister);
   if(!parcel||parcel.dead){clearPoliceOrder();return false}
   flight.policeCanister=parcel;
   if(dist(e.pos,parcel.pos)>1500){steerPatrol(e,parcel.pos,110,dt);return true}
-  const cargo=npcCargo(e),occupied=Object.values(cargo).reduce((sum,n)=>sum+n,0);
-  const taken=Math.min(parcel.amount,Math.max(0,U.ships[e.model].cargo-occupied));
-  if(taken>0){
-   cargo[order.good]=(cargo[order.good]||0)+taken;parcel.amount-=taken;if(!parcel.amount)parcel.dead=true;
-   beamShots.push({from:e.pos.slice(),to:parcel.pos.slice(),born:simTime,life:.7,color:'#b3b3ff',width:.65,tractor:true});
-  }
+  takeDemandParcel(e,parcel);
   clearPoliceOrder();save();return false;
  }
  const away=V.unit(V.sub(e.pos,flight.pos)),point=V.add(flight.pos,V.mul(away,230));
@@ -106,14 +132,16 @@ function flyPoliceOrder(e,dt){
 function updatePoliceInspection(dt){
  if(p.mission||transit||warp||p.port){if(p.policeWatch?.order)clearPoliceOrder();return}
  const order=p.policeWatch?.order;
+ if(order?.pirate&&order.phase==='hostile'){keepPiratePursuit(order);return}
  if(!order){customsTimer-=dt;if(customsTimer<=0){customsTimer=1;findPoliceScan()}return}
  const e=flight.inspector;
  if(!e||!world.includes(e)||!policeReach(e,shipContactRange)||order.phase==='scan'&&!policeReach(e,cargoScannerRange)){
   clearPoliceOrder();return;
  }
- if(order.phase==='collect'||order.phase==='hostile')return;
- if(isHostile(e)){clearPoliceOrder();return}
- if(order.phase==='demand'&&!(p.cargo[order.good]>0)){clearPoliceOrder();save();return}
+ if(order.phase==='hostile')return;
+ if(isHostile(e)||order.pirate&&factionStanding(e.faction)>=40){clearPoliceOrder();return}
+ if(order.phase==='collect')return;
+ if(order.phase==='demand'&&!(p.cargo[order.good]>0)&&!(order.pirate&&pirateParcels(order).length)){clearPoliceOrder();save();return}
  order.remaining=Math.max(0,order.remaining-dt);
  if(order.remaining>0)return;
  if(order.phase==='demand'){refusePoliceOrder();return}
@@ -128,11 +156,11 @@ function updatePoliceInspection(dt){
 }
 function policeHostileTo(faction){
  const order=p?.policeWatch?.order;
- if(p?.mission||order?.phase!=='hostile'||!flight.inspector||!policeReach(flight.inspector,shipContactRange))return false;
+ if(p?.mission||order?.pirate||order?.phase!=='hostile'||!flight.inspector||!policeReach(flight.inspector,shipContactRange))return false;
  return faction===order.faction||factionFamilies[faction]?.includes(order.faction)||factionAccord(order.faction,faction)>=65;
 }
 function policeDemandPanel(){
- return '<section class="police-demand" id="policeDemand" aria-label="Patrol cargo demand" hidden><b class="police-caller"></b><p class="police-cargo"></p><span class="police-time"></span><div>'+
+ return '<section class="police-demand" id="policeDemand" aria-label="Cargo demand" hidden><b class="police-caller"></b><p class="police-cargo"></p><span class="police-time"></span><div>'+
   button('Jettison · F7','police:drop','smallBtn')+button('Decline · F8','police:decline','smallBtn')+'</div></section>';
 }
 function updatePolicePanel(){
@@ -140,6 +168,6 @@ function updatePolicePanel(){
  const order=p.policeWatch?.order;
  panel.hidden=mode!=='flight'||order?.phase!=='demand';if(panel.hidden)return;
  panel.querySelector('.police-caller').textContent=DisplayNames.text(flight.inspector?.name||order.faction);
- panel.querySelector('.police-cargo').textContent='Jettison '+Math.min(order.count,p.cargo[order.good]||0)+' × '+DisplayNames.text(order.good);
+ panel.querySelector('.police-cargo').textContent='Jettison '+Math.min(order.pirate?pirateOutstanding(order):order.count,p.cargo[order.good]||0)+' × '+DisplayNames.text(order.good);
  panel.querySelector('.police-time').textContent=Math.ceil(order.remaining)+' s to respond';
 }

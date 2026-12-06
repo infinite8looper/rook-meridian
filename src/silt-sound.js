@@ -169,18 +169,18 @@ function updateSiltPatrol(dt){
  if(!role)return true;
  const count=role==='scout'?(Math.random()<3/7?1:2):2+Math.floor(Math.random()*2);
  const theta=Math.random()*Math.PI*2,course=[Math.cos(theta),0,Math.sin(theta)],side=[-course[2],0,course[0]];
- const lead=V.add(flight.pos,V.mul(course,1400));
+ const lead=V.add(flight.pos,V.mul(course,1400)),raidGroup='silt/'+state.nextSlot;
  for(let i=0;i<Math.min(count,4-wing.length);i++){
   const pos=V.add(lead,V.add(V.mul(side,i*77),[0,i*16,0]));
   if(!zoneDepth(siltSound,pos)||world.some(q=>!q.dead&&['planet','station','hole','gate','rock'].includes(q.kind)&&dist(q.pos,pos)<q.r+60))continue;
-  const e=buildSiltPilot(role,state.nextSlot++,pos);e.yaw=Math.atan2(-course[0],-course[2]);e.vel=V.mul(course,-130);
+  const e=buildSiltPilot(role,state.nextSlot++,pos);e.raidGroup=raidGroup;e.yaw=Math.atan2(-course[0],-course[2]);e.vel=V.mul(course,-130);
  }
  return true;
 }
 function saveSiltPatrol(){
  const state=p.siltPatrol;if(!state)return;
  if(!chartedDawnWorlds()||p.port){delete p.siltPatrol;return}
- state.ships=world.filter(e=>e.siltRole&&!e.dead).map(e=>({...combatShipSnapshot(e),role:e.siltRole,slot:e.siltSlot,
+ state.ships=world.filter(e=>e.siltRole&&!e.dead).map(e=>({...combatShipSnapshot(e),role:e.siltRole,slot:e.siltSlot,raidGroup:e.raidGroup,
   missileStock:e.missileStock,mineStock:e.mineStock,mineDelay:e.mineDelay,retaliating:e.retaliating,aggressed:e.aggressed}));
  state.mines=world.filter(e=>e.siltMine&&!e.dead).map(e=>({id:e.siltMine,owner:e.siltOwner,pos:e.pos.slice(),vel:e.vel.slice(),life:e.life,safe:Math.max(0,e.safeUntil-simTime)}));
 }

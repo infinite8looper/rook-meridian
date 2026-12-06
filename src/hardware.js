@@ -175,7 +175,9 @@ function ejectCommodity(name,quantity,canisterName){
  return pod;
 }
 function jettison(index,quantity=1){
- const good=U.goods[index];if(!good||!ejectCommodity(good.name,quantity))return false;
+ const good=U.goods[index];if(!good)return false;
+ const parcel=ejectCommodity(good.name,quantity);if(!parcel)return false;
+ offerPirateParcel(parcel);
  log('Jettisoned · '+quantity+' × '+good.name);save();return true;
 }
 
