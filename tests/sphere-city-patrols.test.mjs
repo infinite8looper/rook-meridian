@@ -84,10 +84,42 @@ test('the alternate entry flyby uses a raised seat and a 401 m breakoff, then fi
   leader.pos=V.sub(formation.goal,V.mul(axis,402));const arriving=flyCityPatrolArrival(leader,state(),.01);
   const joined=flyCityPatrolArrival(leader,state(),.01);
   flight.pos=V.add(leader.pos,V.mul(axis,400));
-  const n=fireNpcGuns(leader,axis,flight,false,flight.pos);
-  const shots=bolts.filter(b=>b.source===leader.id);
-  const early=fireNpcGuns(leader,axis,flight);advanceNpcWeapons(leader,.33);
-  const again=fireNpcGuns(leader,axis,flight);`);
+  const fire=dt=>{advanceNpcWeapons(leader,dt);moveInnerActor(leader,state(),dt);fireCombatSalvo(leader,flight.pos,null,dt)};
+  const fired=()=>bolts.filter(b=>b.source===leader.id).length;
+  fire(.01);const shots=bolts.filter(b=>b.source===leader.id),n=shots.length;
+  fire(.02);const early=fired()-n;
+  fire(.32);const again=fired()-n-early;`);
  assert.ok(run('formation.flyby&&housingBlocks&&dist(formation.goal,innerInlet)<650&&elevated===50&&sweep<=Math.hypot(50,25)&&arriving&&!joined&&!leader.cruise'));
  assert.ok(run('n===3&&early===0&&again===3&&shots.length===3&&new Set(shots.map(b=>b.mount)).size===3&&shots.every(b=>Math.abs(b.damage-232.300003*.15)<1e-7&&Math.abs(V.len(b.vel)-750)<1e-7&&b.ttl===.8)'));
+});
+
+test('a city patrol saves its remaining repair canisters, repair delay and three separately fired rounds',()=>{
+ const run=innerFlight();
+ run(`delete r().population.arrival;cityCruiseFormation(state(),true,rng);
+  const group=r().raids[0],e=wings()[0],role=e.expeditionRole,get=()=>expeditionShip(role);
+  e.health=.2*e.maxHealth;scanShip(e);
+  moveInnerActor(e,state(),.02);moveInnerActor(e,state(),.10);
+  const full=e.guardBots,delay=e.weaponBank.guard.repairDelay;reopen();
+  const hull=get().health;moveInnerActor(get(),state(),.11);
+  const healed=get().health,stock=get().guardBots,reading=get().scanReport.magazines;
+  r().raids[0].joined.push(0);get().cruise=false;
+  get().pos=V.sub(flight.pos,[0,0,785]);get().yaw=get().pitch=get().roll=0;flight.vel=[0,0,0];
+  const bank=get().weaponBank;bank.guard.range=800;
+  innerVictim(get(),state());r().clock+=1.01;
+  bank.guard.slots.forEach(slot=>{slot.phase=0;slot.burst=2;slot.rest=1});
+  for(let n=0;n<18&&bolts.filter(b=>b.emitterRole===role).length<3;n++){
+   r().clock+=.02;advanceNpcWeapons(get(),.02);moveInnerActor(get(),state(),.02);
+  }
+  const pulses=bolts.filter(b=>b.emitterRole===role),sample=pulses[0];
+  for(const pulse of pulses)updateProjectile(pulse,.015);
+  if(!sample)throw Error('City patrol failed to fire during closing approach');
+  const at=sample.pos.slice(),vel=sample.vel.slice();reopen();
+  const resumed=bolts.filter(b=>b.emitterRole===role);
+  const same=resumed.find(b=>b.mount===sample.mount);
+  const delta=dist(same.pos,at)+dist(same.vel,vel),owner=same.source===get().id,age=same.age;
+  const index=same.weaponIndex,restored=get().guardBots;
+  hurt(expeditionShip('crystal0'),1e6);hurt(expeditionShip('crystal1'),1e6);
+  moveInnerActor(get(),state(),1);const frozen=bolts.filter(b=>b.emitterRole===role).length;`);
+ assert.ok(run("full===4&&Math.abs(delay-.1)<1e-9&&healed===hull+.15*get().maxHealth&&stock===3&&reading==='7 shield batteries · 3 repair nanobots'"));
+ assert.ok(run("resumed.length===3&&frozen===3&&restored===3&&delta===0&&owner&&age===.015&&U.guns[index].registry==='Nomad Laser D10'"));
 });

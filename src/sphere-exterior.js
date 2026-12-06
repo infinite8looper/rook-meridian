@@ -132,7 +132,7 @@ function outerVictim(e,s){
  if(e.expeditionRole==='kade'&&!s.outerFlight.centre)return null;
  return nearest(expeditionHostiles().filter(q=>(q.outerGuard!=null||q.outerRaid!=null)&&dist(q.pos,e.pos)<900),e.pos);
 }
-function sphereInterceptor(e){return e.outerGuard!=null||e.outerRaid!=null}
+function sphereInterceptor(e){return e.outerGuard!=null||!!e.cityPatrol}
 function sphereInterceptorStores(e){return '7 shield batteries · '+e.guardBots+' repair nanobots'}
 function outerGuardReport(e){
  return {role:e.passSlot?'Assault wing':'Assault leader',activity:'Generator defense · D13',

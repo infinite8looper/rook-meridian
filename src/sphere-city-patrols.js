@@ -96,7 +96,7 @@ function buildCityPatrol(s,group){
  for(const [i,seat] of cityPatrolSeats.entries()){
   const role=prefix+group.id+'-'+i,arriving=!group.joined.includes(i);
   rescueActor(role,(exterior?'Choir wall patrol ':'Choir city interceptor ')+(group.id+1)+' · '+(i+1),38,mountToWorld(seat,group.at,basis,1),group.health,true,
-   {...(exterior?{outerRaid:group.id,guardBots:4}:{innerRaid:group.id}),cityPatrol:true,passSlot:i,pilotLevel:10,yaw:group.yaw,vel:arriving?V.mul(basis[2],300):[0,0,0],
+   {...(exterior?{outerRaid:group.id}:{innerRaid:group.id}),cityPatrol:true,guardBots:4,passSlot:i,pilotLevel:10,yaw:group.yaw,vel:arriving?V.mul(basis[2],300):[0,0,0],
     cruise:arriving,npcHull:cityPatrolHull,shield:0,maxShield:0,shieldType:'No shield fitted',faction:'Nomads',gunSlots:3,gunIndex:gun,gunLoadout:[gun,gun,gun],
     turretLoadout:[],cmStock:0,mineStock:0,missileStock:0,disruptorStock:0,cargo:{}});
  }
