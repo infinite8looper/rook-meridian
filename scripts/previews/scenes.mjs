@@ -180,7 +180,7 @@ export const scenes={
  'gallery-car-approach':{kind:'galleryCar',shot:'approach'},
  'gallery-car':{kind:'galleryCar',shot:'close'},
  'voll-torpedo-run':{kind:'vollTorpedoes'},
- 'tobin-back-door':{kind:'tobinHome',cue:'shopClear'},
+ 'tobin-back-door':{kind:'tobinHome',cue:'shopClear',nativePixels:true,viewport:{width:1440,height:900,deviceScaleFactor:2}},
  'tobin-panel-receipt':{kind:'tobinHome',cue:'shopRack'},
  'tobin-senet-signature':{kind:'tobinHome',cue:'notes',elapsed:6},
  'tobin-back-door-phone':{kind:'tobinHome',cue:'shopClear',viewport:portrait},

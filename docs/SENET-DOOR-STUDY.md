@@ -38,7 +38,7 @@ The 3344 × 1882 still preserves the browser screenshot directly as a lossless P
 
 ## Measuring the native frame
 
-Generate the study as above, then open `study-senet-detail.png` at 100% with image fitting disabled. For the December 5 frame, the following ImageMagick command extracts the eye and cheek, near sleeve, and paving from left to right. Crop coordinates are relative to the top left of the 3344 × 1882 game image. Compare framing separately against the full 1672 × 941 painting. Compare material detail in the lossless still, then play the film through the look back and turn.
+Generate the study as above, then open `study-senet-detail.png` at 100% with image fitting disabled. The capture script also writes `native-material-crops.png` directly from each new lossless frame. For the December 5 framing, the following ImageMagick command independently extracts the eye and cheek, near sleeve, and paving from left to right. Crop coordinates are relative to the top left of the 3344 × 1882 game image. Compare framing separately against the full 1672 × 941 painting. Compare material detail in the lossless still, then play the film through the look back and turn.
 
 ```sh
 cd dist/review/senet-door
@@ -49,10 +49,18 @@ magick \
   +append native-material-crops.png
 ```
 
-| Surface | Observation at one game pixel per display pixel |
+| Surface | Observation in the first native study, before the sleeve correction |
 | --- | --- |
 | Face | Individual pores, strands crossing the cheek, and the upper lid edge resolve. A narrow bright rim outlines the dark eyes. Individual tooth tips form angular, separated patches in this open-mouth frame. The shared fitted head data contains 9,136 triangles. |
 | Near sleeve | The buckle outline is sharp. Beside it, the shoulder shows stretched bright specks and an abrupt diagonal tonal change. The 1,536-square garment atlas holds 768-square panels. In the sleeve baker, `outer` takes values 22, 46, 63 and 53 source pixels. Each side samples that width from the doorway painting with `sin(πu)` and mirrors it across the sleeve. Enlarging the output preserves the missing weave between those samples. The upper sleeve has 40 segments around its girth and 39 intervals along its length. [Sleeve material bake](../scripts/print-senet-cloth.py) · [Sleeve geometry](../src/field-shirt.js) |
 | Quay | The paving joints and railing silhouettes resolve, but broad groups of slabs share a blurred, mottled surface. The reference has alternating lamp reflections and dark wet joints leading back toward the ship. The door atlas assigns one 512-square tile to paving. Its baker retains 48% of the sampled fine contrast and 16% of the broader variation. Those figures describe the material bake. The missing pools of light also depend on scene lighting. [Paving material bake](../scripts/print-greyhaven-door-materials.py) |
+
+### Sleeve correction and repeatable review
+
+The doorway painting supplies the folds and wear. Its few dozen pixels across the shoulder cannot supply individual threads for this close-up. The cloth baker now removes that fine painted grain before unwrapping the folds, then wraps the high-frequency detail from the game's twill swatch around the entire sleeve. The two pattern pieces follow opposite angular directions so the weave joins at the seam. The garment atlas now measures 2048 × 2048. Its power-of-two dimensions enable the existing WebGL mip filters when Senet recedes.
+
+In the live recapture from bundle `f502dfded50c161f`, the near sleeve shows fine diagonal yarn where the old frame had smeared highlights. The fastening remains separate geometry. The 3344 × 1882 film contains 156 distinct frames at 24 fps. At the same camera position, inspect the sleeve at 100%, then watch the full turn. The public README capture uses the normal game interface at 1440 × 900 CSS pixels and renders 2880 × 1800 scene pixels. The capture script checks the drawing buffer before taking the screenshot.
+
+Independent review found that the face and paving crops matched the preceding frame pixel for pixel. Fine local contrast more than doubled in a 190 × 180 sample of the sleeve. Twelve native-size film excerpts showed no conspicuous moiré or flashing in the held close-up. The H.264 film loses some fine threads visible in the PNG. Compared with the painting, the shoulder and rolled cuff need deeper folds. The teeth and lip edges still look angular, and the paving lacks the warm lamp reflections.
 
 **Review status** Jeremy’s decision on this scene is pending. The rest of the cinematic refresh is held for his feedback. Gameplay parity proceeds independently.

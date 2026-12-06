@@ -33,6 +33,13 @@ with tempfile.TemporaryDirectory(prefix="senet-door-study-") as temp:
         with Image.open(work/"study-senet-detail.png") as detail:
             if detail.size!=(3344,1882):
                 raise ValueError(f"Incorrect native detail dimensions {detail.size}")
+            # Keep the live camera pixels intact so a reviewer can distinguish
+            # missing material detail from downsampling in the full-scene view.
+            regions=[(1370,440),(1255,1100),(2290,1340)]
+            crops=Image.new("RGB",(332*len(regions),288))
+            for i,(x,y) in enumerate(regions):
+                crops.paste(detail.crop((x,y,x+332,y+288)),(i*332,0))
+            crops.save(work/"native-material-crops.png")
     for filename,dimensions in films.items():
         probe=subprocess.check_output(["ffprobe","-v","error","-select_streams","v:0",
             "-show_entries","stream=width,height,nb_frames,avg_frame_rate","-of","json",str(work/filename)])
@@ -66,7 +73,7 @@ input{vertical-align:middle;width:min(30em,75vw)}figcaption{margin-top:.5rem}sma
         movie="study-senet-turn.mp4"
     else:
         sources='srcset="study-senet-door.webp 1672w, study-senet-detail.png 3344w" sizes="min(96vw, 110rem)"'
-        detail_link='· <a href="study-senet-detail.png">3344 × 1882 lossless game render</a> · <a href="study-senet-detail-turn.mp4">3344 × 1882 film</a> · <a href="study-senet-turn.mp4">Smaller film</a> '
+        detail_link='· <a href="study-senet-detail.png">3344 × 1882 lossless game render</a> · <a href="native-material-crops.png">Face, sleeve and paving at capture resolution</a> · <a href="study-senet-detail-turn.mp4">3344 × 1882 film</a> · <a href="study-senet-turn.mp4">Smaller film</a> '
         movie="study-senet-detail-turn.mp4"
     page=page.replace("RECEIPT",receipt).replace("LIVE_SOURCES",sources).replace("DETAIL_LINK",detail_link).replace("TURN_MOVIE",movie)
     (work/"index.html").write_text(page,encoding="utf-8")

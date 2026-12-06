@@ -11,7 +11,8 @@ door = Image.open(art/"tobin-back-door.webp").convert("RGB")
 half = source.width//2
 front = source.crop((half,0,2*half,half))
 back = source.crop((half,half,2*half,2*half))
-size = 768
+# Power-of-two pages also give the WebGL 1 renderer a complete mip chain.
+size = 1024
 atlas = Image.new("RGB",(2*size,2*size))
 u = np.linspace(0,1,size)[None,:]
 v = np.linspace(0,1,size)[:,None]
@@ -100,6 +101,9 @@ atlas.paste(torso(front,False),(0,0))
 atlas.paste(torso(back,True),(size,0))
 forearms = [np.asarray(sleeve(photo,back_view),float)
             for photo,back_view in ((front,False),(back,True))]
+door_folds = door.filter(ImageFilter.GaussianBlur(2.1))
+twill = Image.open(art/"deck-twill.webp").convert("L")
+yarn = np.asarray(twill,dtype=float)-np.asarray(twill.filter(ImageFilter.GaussianBlur(3)),dtype=float)
 for i,photo in enumerate(forearms):
     # Both sides of the deltoid meet in the middle of the uninterrupted sleeve
     # in the doorway painting. Unwrap it across the seam, then return to the
@@ -109,7 +113,10 @@ for i,photo in enumerate(forearms):
     mid=np.interp(t[:,0],[0,.2,.6,1],[810,792,761,740])[:,None]
     outer=np.interp(t[:,0],[0,.2,.6,1],[22,46,63,53])[:,None]
     x=mid+(1 if i==0 else -1)*outer*np.sin(np.pi*u)
-    paint_photo=print_photo(sample(door,x,h-7*np.sin(np.pi*u)))
+    # The perspective view contains only a few dozen pixels across the cap.
+    # Keep its folds at cloth scale. Sampling its highlights as individual
+    # threads stretched them along the arm.
+    paint_photo=print_photo(sample(door_folds,x,h-7*np.sin(np.pi*u)))
     paint=np.asarray(paint_photo,float)
     broad=np.asarray(paint_photo.filter(ImageFilter.GaussianBlur(44)),float)
     # Remove the deep cast shadow under the painted bent elbow. The elbow and
@@ -124,7 +131,16 @@ for i,photo in enumerate(forearms):
     shared=np.clip((.11-np.minimum(u,1-u))/.11,0,1)[:,:,None]
     base=photo*(1-shared)+(forearms[0]+forearms[1])*.5*shared
     result=paint*(1-original[:,:,None])+base*original[:,:,None]
-    tile=Image.fromarray(result.astype('uint8')).resize((size//2,size),Image.Resampling.LANCZOS)
+    # Lay a continuous twill around the circumference with the grain running
+    # down the arm. The two atlas halves run in opposite angular directions.
+    # Two full fabric repeats meet at both seams and filter with the folds.
+    around = u if i==0 else 2-u
+    warp = 4*np.sin(2*np.pi*around+13*v)
+    weft = 6*np.sin(np.pi*around)*np.sin(10*v)
+    coords=np.broadcast_arrays(2*twill.height*v+weft,twill.width*around+warp)
+    thread=map_coordinates(yarn,coords,order=1,mode="grid-wrap")
+    result*=1+.014*thread[:,:,None]
+    tile=Image.fromarray(np.uint8(np.clip(result,0,255))).resize((size//2,size),Image.Resampling.LANCZOS)
     atlas.paste(tile,(i*size//2,size))
 
 # The fourth quarter stores independent regions for the fittings applied over

@@ -49,7 +49,7 @@ async function launchCaptureBrowser(bin){
  let lastError;
  for(let attempt=1;attempt<=2;attempt++){
   const dir=await mkdtemp(path.join(profile,'browser-'));
-  const nativeStudy=process.platform==='darwin'&&!values.canvas&&names.some(name=>scenes[name]?.requireNativeWebGL);
+  const nativeStudy=process.platform==='darwin'&&!values.canvas&&names.some(name=>scenes[name]?.requireNativeWebGL||scenes[name]?.nativePixels);
   const gpu=nativeStudy?['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist']:['--use-angle=swiftshader','--enable-unsafe-swiftshader'];
   const child=spawn(bin,['--headless=new','--no-first-run','--disable-dev-shm-usage','--use-gl=angle',...gpu,'--remote-debugging-port=0','--user-data-dir='+dir,'about:blank'],{stdio:['ignore','ignore','pipe']});
   let tail='',launchError;
@@ -165,6 +165,7 @@ function valveFilm(evaluate,fullWalk){
 async function capture(name,url,take){
  const page=await(await fetch(endpoint+'/json/new?about:blank',{method:'PUT',signal:AbortSignal.timeout(20000)})).json();
  const ws=new WebSocket(page.webSocketDebuggerUrl),jobs=new Map(),errors=[];
+ let captureError;
  try{
   await new Promise((resolve,reject)=>{ws.onopen=resolve;ws.onerror=reject});
   let sequence=0;
@@ -176,7 +177,7 @@ async function capture(name,url,take){
    if(msg.error)job.reject(Error(msg.error.message));else job.resolve(msg.result);
   };
   const send=(method,params={})=>new Promise((resolve,reject)=>{
-   const id=++sequence,timer=setTimeout(()=>reject(Error('Timeout '+name+' '+method)),take?300000:90000);
+   const id=++sequence,timer=setTimeout(()=>reject(Error('Timeout '+name+' '+method)),take||scenes[name]?.nativePixels?300000:90000);
    jobs.set(id,{resolve,reject,timer});ws.send(JSON.stringify({id,method,params}));
   });
   const evaluate=async expression=>{
@@ -244,12 +245,15 @@ async function capture(name,url,take){
   if(errors.length)throw Error(name+' '+errors.join('\n'));
   if(await evaluate("mode==='menu'&&page==='pause'"))throw Error(name+' lost focus before capture');
   async function checkDrawingBuffer(){
-   const [width,height]=await evaluate('[renderer.gl?.drawingBufferWidth,renderer.gl?.drawingBufferHeight]');
-   const expected=scenes[name].viewport;
-   if(width!==expected.width||height!==expected.height)
-    throw Error(name+' requires native WebGL '+expected.width+'×'+expected.height+', got '+width+'×'+height);
+   const scene=scenes[name],viewport=scene.viewport,density=viewport.deviceScaleFactor||1;
+   const expectedWidth=Math.round(viewport.width*density),expectedHeight=Math.round(viewport.height*density);
+   const [width,height,webgl]=await evaluate('renderer.gl?[renderer.gl.drawingBufferWidth,renderer.gl.drawingBufferHeight,true]:[renderer.canvas.width,renderer.canvas.height,false]');
+   if(scene.requireNativeWebGL&&!webgl)throw Error(name+' requires WebGL');
+   if(width!==expectedWidth||height!==expectedHeight)
+    throw Error(name+' requires '+expectedWidth+'×'+expectedHeight+' scene pixels, got '+width+'×'+height);
   }
-  if(scenes[name].requireNativeWebGL&&!scenes[name].motion)await checkDrawingBuffer();
+  const verifyPixels=scenes[name].nativePixels||scenes[name].requireNativeWebGL;
+  if(verifyPixels&&!scenes[name].motion)await checkDrawingBuffer();
   if(scenes[name].motion){
    const {frames,hz}=scenes[name].motion,dir=path.join(drafts,name);
    await mkdir(dir);
@@ -259,7 +263,7 @@ async function capture(name,url,take){
    for(let i=0;i<frames;i++){
     if(!opening||i)await evaluate('gameLoop(lastRender+1000/'+hz+')');
     await film.frame(i);
-    if(scenes[name].requireNativeWebGL)await checkDrawingBuffer();
+    if(verifyPixels)await checkDrawingBuffer();
     const {data}=await send('Page.captureScreenshot',lossless?{format:'png'}:{format:'jpeg',quality:93});
     await writeFile(path.join(dir,String(i).padStart(3,'0')+'.'+imageExt),Buffer.from(data,'base64'));
    }
@@ -280,7 +284,13 @@ async function capture(name,url,take){
   const sample=execFileSync('ffmpeg',['-nostdin','-loglevel','error','-threads','1','-i',framePath,'-vf','scale=32:20','-frames:v','1','-pix_fmt','gray','-f','rawvideo','pipe:1'],{timeout:15000});
   if(Math.max(...sample)-Math.min(...sample)<16)throw Error(name+' captured a blank or covered frame');
   console.log('Captured '+name);
- }finally{for(const job of jobs.values())clearTimeout(job.timer);ws.close();await fetch(endpoint+'/json/close/'+page.id,{signal:AbortSignal.timeout(10000)})}
+ }catch(error){captureError=error;throw error}
+ finally{
+  for(const job of jobs.values())clearTimeout(job.timer);
+  ws.close();
+  try{await fetch(endpoint+'/json/close/'+page.id,{signal:AbortSignal.timeout(10000)})}
+  catch(closeError){if(!captureError)throw closeError}
+ }
 }
 try{
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
