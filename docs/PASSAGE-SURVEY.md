@@ -56,6 +56,14 @@ In the external view around 5:12:32 the fighter’s dark wings stand out against
 
 When the receiving brake begins at ten seconds, the original ship starts a short-lived flare. Its emission rate falls from about 225 per second to zero in 0.4 s. The particles begin 59–90 m from the emitter, grow paler as they age, and disperse under a short burst of airflow. Compare Session 2 at 5:12:40–42. The two bright lateral lobes remain visible after the tunnel walls have gone. The Rook renderer projects the individual 40 m light cards in both views. Their layout on the ship’s flight plane was chosen by comparing the rendered chase view with the footage. A pilot loading during the brake sees the same particles at the same ages. [Original arrival effect](https://github.com/HeIIoween/opensirius/blob/59ea961ad227433e8b51f8dff6d39c17fcba8250/DATA/FX/MISC/gf_tradelaneendsplash.ale) · [Original attachment to the receiving ship](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/freelancer/Client/jump_effect.cpp#L750-L778)
 
+The chase camera follows the receiving ship through the brake. In an earlier recording the hull momentarily shrank because the camera lagged over 55 m behind its usual seat. WebGL and Canvas now maintain the 15.91 m camera offset across the brake and control release. The regression repeats the flight at 24, 30 and 60 fps, including a saved flight opened during the brake.
+
+To repeat the comparison in real time with game sound, run the following command. Each take flies the current bundle with F3. The movie has 420 frames at 30 fps and a 48 kHz stereo mix. Use the final three seconds to compare the ship's size and the flare on each side of its keel.
+
+```sh
+node scripts/generate-previews.mjs --only natural-jump-tunnel,texas-hole-crossing --output dist/review/jump-hole-clouds/documentation
+```
+
 ## Reproduce the survey
 
 Use a decoded copy of the pinned charts and run the following command from the repository root. It compares the passages actually spawned by the shipped game with the named objects and destinations in the independent chart tree. A discrepancy exits with a failing status and prints the local system and the differing passages.
