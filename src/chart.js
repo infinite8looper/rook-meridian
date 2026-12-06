@@ -35,7 +35,15 @@ function drawChartScale(g,w,h,scale){
 }
 function paintChart(){
  const known=knownSystems();
- const canvas=$('#chart');if(!canvas)return;const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,1.75),w=r.width,h=r.height;if(w<1||h<1)return;canvas.width=w*d;canvas.height=h*d;const g=canvas.getContext('2d');g.scale(d,d);const local=chart.level==='local',cx=w/2+chart.offset[0],cy=h/2+chart.offset[1],zoom=chart.zoom,rand=seeded('chart '+(local?p.system:'all'));
+ const canvas=$('#chart');if(!canvas)return;
+ const {width:w,height:h}=canvas.getBoundingClientRect();if(w<1||h<1)return;
+ const density=Math.min(devicePixelRatio||1,4096/w,4096/h);
+ const width=Math.max(1,Math.round(w*density)),height=Math.max(1,Math.round(h*density));
+ if(canvas.width!==width)canvas.width=width;
+ if(canvas.height!==height)canvas.height=height;
+ const g=canvas.getContext('2d');
+ g.save();g.setTransform(width/w,0,0,height/h,0,0);
+ const local=chart.level==='local',cx=w/2+chart.offset[0],cy=h/2+chart.offset[1],zoom=chart.zoom,rand=seeded('chart '+(local?p.system:'all'));
  g.fillStyle='#07121e';g.fillRect(0,0,w,h);const neb=Art.image('art/sky-'+regionArt()+'.webp');if(neb){g.globalAlpha=.18;g.drawImage(neb,0,0,w,h);g.globalAlpha=1}
  for(let i=0;i<115;i++){g.fillStyle=i%8?'#8eb0d345':'#cbe8f395';g.fillRect(rand()*w,rand()*h,i%12?1:1.5,1)}
  const X=systems.map(s=>s.x),Y=systems.map(s=>s.y),minX=Math.min(...X),maxX=Math.max(...X),minY=Math.min(...Y),maxY=Math.max(...Y);
@@ -64,11 +72,15 @@ function paintChart(){
  if(!sel&&drawn.some(b=>b[0]<box[2]&&b[2]>box[0]&&b[1]<box[3]&&b[3]>box[1]))continue;drawn.push(box);g.strokeStyle='#07121eee';g.lineWidth=3;g.strokeText(label,tx,ty);g.fillStyle=sel?'#ffcb91':'#cbd9df';g.fillText(label,tx,ty)}
  if(local){g.save();g.font='600 11px ui-monospace,monospace';g.textAlign='center';g.textBaseline='middle';for(const guide of localCourseGuides()){const [x,y]=coord(guide.point?{pos:guide.point}:guide.entity),bx=x-15,by=y+16;if(bx<12||bx>w-12||by<12||by>h-12)continue;g.fillStyle='#101126';g.strokeStyle='#c99aff';g.lineWidth=1.5;g.beginPath();g.moveTo(bx,by-11);g.lineTo(bx+11,by);g.lineTo(bx,by+11);g.lineTo(bx-11,by);g.closePath();g.fill();g.stroke();g.fillStyle='#e1caff';g.fillText(String(guide.number),bx,by);}g.restore();}
  if(local)drawChartScale(g,w,h,metric);
+ g.restore();
  let drag=null;canvas.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,dx:0,dy:0};canvas.setPointerCapture(e.pointerId)};canvas.onpointermove=e=>{if(!drag)return;drag.dx=e.clientX-drag.x;drag.dy=e.clientY-drag.y;canvas.style.transform='translate('+drag.dx+'px,'+drag.dy+'px)'};
- canvas.onpointerup=e=>{if(!drag)return;canvas.style.transform='';if(Math.abs(drag.dx)+Math.abs(drag.dy)>7){chart.offset[0]+=drag.dx;chart.offset[1]+=drag.dy;drag=null;paintChart();return}drag=null;let mx=e.clientX-r.left,my=e.clientY-r.top;if(local&&chart.placingWaypoint){let waypoint=createWaypoint(chartWaypointPosition(mx,my,w,h));if(waypoint){chart.selected=waypoint.id;chart.placingWaypoint=false;}chartPanel();return}let q=projectedNodes.map(n=>({n,d:Math.hypot(mx-n.pt[0],my-n.pt[1])})).sort((a,b)=>a.d-b.d)[0];if(q?.d<22){if(local)chart.selected=q.n.e.id;else mapChoice=q.n.e.name;chartPanel()}};
+ canvas.onpointerup=e=>{if(!drag)return;canvas.style.transform='';if(Math.abs(drag.dx)+Math.abs(drag.dy)>7){chart.offset[0]+=drag.dx;chart.offset[1]+=drag.dy;drag=null;paintChart();return}drag=null;const bounds=canvas.getBoundingClientRect(),mx=e.clientX-bounds.left,my=e.clientY-bounds.top;if(local&&chart.placingWaypoint){let waypoint=createWaypoint(chartWaypointPosition(mx,my,w,h));if(waypoint){chart.selected=waypoint.id;chart.placingWaypoint=false;}chartPanel();return}let q=projectedNodes.map(n=>({n,d:Math.hypot(mx-n.pt[0],my-n.pt[1])})).sort((a,b)=>a.d-b.d)[0];if(q?.d<22){if(local)chart.selected=q.n.e.id;else mapChoice=q.n.e.name;chartPanel()}};
  canvas.onwheel=e=>{e.preventDefault();chart.zoom=clamp(chart.zoom*(e.deltaY<0?1.16:.86),Math.min(.7,chartOverviewZoom()),3.5);paintChart()}
 }
-function navigationAction(a,k){switch(a){case 'navship':{const canvas=$('#chart'),r=canvas?.getBoundingClientRect();if(chart.level==='local'&&r){chart.zoom=Math.max(chart.zoom,1);chart.offset=chartShipOffset(r.width,r.height);paintChart()}return true;}case 'waypointplace':chart.placingWaypoint=!chart.placingWaypoint;chartPanel();return true;case 'waypointremove':removeWaypoint(+k);chartPanel();return true;case 'navlevel':chart.placingWaypoint=false;chart.level=k;chart.zoom=chartOverviewZoom();chart.offset=[0,0];chart.query='';chart.selected=target()?.id;chartPanel();return true;case 'navzoom':chart.zoom=k==='reset'?chartOverviewZoom():clamp(chart.zoom*(k==='+'?1.3:1/1.3),Math.min(.7,chartOverviewZoom()),3.5);if(k==='reset')chart.offset=[0,0];paintChart();return true;case 'navfilter':chart.filter=k;chartPanel();return true;case 'navsystem':if(!knownSystems().has(k))return true;mapChoice=k;chartPanel();setFocusAction('navsystem:'+k);return true;case 'navcontact':chart.selected=+k;chartPanel();setFocusAction('navcontact:'+k);return true;case 'chartgoto':{let e=getE(+k);if(!chartContactVisible(e))return true;if(p.port){p.launchTarget=e.name;save();back();notify('Launch target · '+e.name)}else{stack.length=0;enterFlight();navigate(e)}return true}default:return false}}
+function navigationAction(a,k){switch(a){case 'navship':{const canvas=$('#chart'),r=canvas?.getBoundingClientRect();if(chart.level==='local'&&r){chart.zoom=Math.max(chart.zoom,1);chart.offset=chartShipOffset(r.width,r.height);paintChart()}return true;}case 'waypointplace':chart.placingWaypoint=!chart.placingWaypoint;chartPanel();return true;case 'waypointremove':removeWaypoint(+k);chartPanel();return true;case 'navlevel':chart.placingWaypoint=false;chart.level=k;chart.zoom=chartOverviewZoom();chart.offset=[0,0];chart.query='';chart.selected=target()?.id;chartPanel();return true;case 'navzoom':chart.zoom=k==='reset'?chartOverviewZoom():clamp(chart.zoom*(k==='+'?1.3:1/1.3),Math.min(.7,chartOverviewZoom()),3.5);if(k==='reset')chart.offset=[0,0];paintChart();return true;case 'navfilter':{
+  const action='navfilter:'+k,restore=padActive||document.activeElement?.dataset?.action===action;
+  chart.filter=k;chartPanel();setFocusAction(action,restore);return true;
+ }case 'navsystem':if(!knownSystems().has(k))return true;mapChoice=k;chartPanel();setFocusAction('navsystem:'+k);return true;case 'navcontact':chart.selected=+k;chartPanel();setFocusAction('navcontact:'+k);return true;case 'chartgoto':{let e=getE(+k);if(!chartContactVisible(e))return true;if(p.port){p.launchTarget=e.name;save();back();notify('Launch target · '+e.name)}else{stack.length=0;enterFlight();navigate(e)}return true}default:return false}}
 
 function chartOverviewZoom(){
  if(chart.level!=='local')return 1;

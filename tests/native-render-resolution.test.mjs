@@ -43,3 +43,22 @@ test('the default close-up uses the display density and shares the software samp
  assert.ok(run('landscape[0]===portrait[1]&&landscape[1]===portrait[0]'));
  assert.deepEqual(JSON.parse(run('JSON.stringify([native,low,flightSize])')),[[2532,1170],[912,421],[1519,702]]);
 });
+
+test('the chart renders at display density and a scrolled map still picks the visible system',()=>{
+ const {run}=game();
+ run(`devicePixelRatio=3;
+  const canvas=document.querySelector('#chart');
+  let top=140;
+  canvas.getBoundingClientRect=()=>({left:20,top,width:351,height:360.90625});
+  canvas.setPointerCapture=()=>{};
+  const ctx=new Proxy({}, {get:(_,k)=>k==='createRadialGradient'?()=>({addColorStop(){}}):
+   k==='measureText'?()=>({width:28}):()=>{}});
+  canvas.getContext=()=>ctx;
+  mapChoice=p.system;chart.level='sector';paintChart();
+  const node=projectedNodes.find(n=>n.e.name==='Colorado');
+  top-=90;
+  const tap={pointerId:1,clientX:20+node.pt[0],clientY:top+node.pt[1]};
+  canvas.onpointerdown(tap);canvas.onpointerup(tap);`);
+ assert.equal(run('mapChoice'),'Colorado');
+ assert.deepEqual(JSON.parse(run('JSON.stringify([canvas.width,canvas.height])')),[1053,1083]);
+});
