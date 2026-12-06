@@ -1,5 +1,12 @@
 'use strict';
+const sphereLossSeconds={lostAmberLead:3.52,lostAmberTwo:3.6,lostKilnLead:2.8,lostKilnTwo:3.6,lostLanternLead:3.52,lostLanternTwo:3.28};
 const sphereTalk={
+ lostAmberLead:['Nami Kade','Amber Lead, do you copy? I have your last position.'],
+ lostAmberTwo:['Nami Kade','Amber Two is off my board. Ward, I have the last position. Keep flying.'],
+ lostKilnLead:['Nami Kade','Kiln Lead just broke up. Give the wreckage room.'],
+ lostKilnTwo:['Nami Kade','I lost Kiln Two in that flash. I’m logging his last fix.'],
+ lostLanternLead:['Nami Kade','There goes Lantern Lead. Rescue channel is open if anyone got out.'],
+ lostLanternTwo:['Nami Kade','Lantern Two is off the scope. Keep that channel clear a moment.'],
  innerRoof:['Ellis Ward','There are streets above us. I turned over to check. There are streets on the other side too.'],
  innerLight:['Nami Kade','I see a green light straight ahead. That is a sun, Ellis. There is a shadow from our ship on the inside of the lock.'],
  innerShell:['Orrel','The whole thing encloses it. Even the part behind us. All the light that sun has ever given off had somewhere to go.'],

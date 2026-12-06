@@ -7849,6 +7849,108 @@
     }
   },
   {
+    "key": "Nami Kade\nAmber Lead, do you copy? I have your last position.",
+    "line": "Amber Lead, do you copy? I have your last position.",
+    "speaker": "Nami Kade",
+    "text": "Amber Lead, do you copy? I have your last position.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Nami Kade\nAmber Two is off my board. Ward, I have the last position. Keep flying.",
+    "line": "Amber Two is off my board. Ward, I have the last position. Keep flying.",
+    "speaker": "Nami Kade",
+    "text": "Amber Two is off my board. Ward, I have the last position. Keep flying.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Nami Kade\nKiln Lead just broke up. Give the wreckage room.",
+    "line": "Kiln Lead just broke up. Give the wreckage room.",
+    "speaker": "Nami Kade",
+    "text": "Kiln Lead just broke up. Give the wreckage room.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Nami Kade\nI lost Kiln Two in that flash. I’m logging his last fix.",
+    "line": "I lost Kiln Two in that flash. I’m logging his last fix.",
+    "speaker": "Nami Kade",
+    "text": "I lost Kiln Two in that flash. I’m logging his last fix.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Nami Kade\nThere goes Lantern Lead. Rescue channel is open if anyone got out.",
+    "line": "There goes Lantern Lead. Rescue channel is open if anyone got out.",
+    "speaker": "Nami Kade",
+    "text": "There goes Lantern Lead. Rescue channel is open if anyone got out.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Nami Kade\nLantern Two is off the scope. Keep that channel clear a moment.",
+    "line": "Lantern Two is off the scope. Keep that channel clear a moment.",
+    "speaker": "Nami Kade",
+    "text": "Lantern Two is off the scope. Keep that channel clear a moment.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
     "key": "Ellis Ward\nThere are streets above us. I turned over to check. There are streets on the other side too.",
     "line": "There are streets above us. I turned over to check. There are streets on the other side too.",
     "speaker": "Ellis Ward",
@@ -9757,23 +9859,6 @@
     "line": "One light left, right on the spine. Go on, Elias.",
     "speaker": "Nami Kade",
     "text": "One light left, right on the spine. Go on, Elias.",
-    "profile": {
-      "names": [
-        "Samantha",
-        "Google US English"
-      ],
-      "rate": 1.04,
-      "pitch": 1.05,
-      "id": "Nami Kade",
-      "slot": 1,
-      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
-    }
-  },
-  {
-    "key": "Nami Kade\nAmber Two is off my board. Ward, I have the last position. Keep flying.",
-    "line": "Amber Two is off my board. Ward, I have the last position. Keep flying.",
-    "speaker": "Nami Kade",
-    "text": "Amber Two is off my board. Ward, I have the last position. Keep flying.",
     "profile": {
       "names": [
         "Samantha",

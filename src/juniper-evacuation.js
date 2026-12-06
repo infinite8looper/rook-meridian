@@ -386,11 +386,16 @@ function repairEvacuationWing(){
 }
 function evacuationCasualty(e){
  const s=expeditionState(),role=e.expeditionRole;
- if(s.outerFlight){
-  const call=[null,'outerLostKiln','outerLostLantern','outerLostAmber'][e.outerPair];
-  if(call)queueFlightOrders(s.outerFlight,call);
+ if(s.gateSortie||s.outerFlight||s.innerFlight){
+  if(s.lost.includes(role))return true;
+  // The approach watches begin on entry. Inside, the breakout transmission
+  // arms a fresh set two seconds after entry. A reserve bomber has no call.
+  if(s.outerFlight||s.innerFlight?.intro){
+   const wing=[null,'Kiln','Lantern','Amber'][e.outerPair??e.innerGroup];
+   if(wing&&expeditionShip('kade'))queueFlightOrders(s.outerFlight||s.innerFlight,'lost'+wing+(e.passSlot?'Two':'Lead'));
+  }
+  s.lost.push(role);delete s.ships[role];save();return true;
  }
- if(s.gateSortie||s.outerFlight||s.innerFlight){s.lost.push(role);delete s.ships[role];save();return true}
  if(s.liftRun){
   if(e.evacTransport&&s.liftCheckpoint){retryExpeditionFlight('liftCheckpoint');notify('The survey lighter was lost · flight recorder restored');return true}
   s.lost.push(role);delete s.ships[role];save();return true;

@@ -237,3 +237,7 @@ Eight new flight recordings join Voll’s existing surrender call. Sixteen new w
 ### Wager refusal and return visit
 
 Four new Qwen3 recordings give Rook his refusal and the bartender, Rook and Hollis their return exchange. Hollis’s existing reply closes the refusal. In Chrome, all five clips reached their media endings at normal speed with device speech disabled. These additions bring the bank to 1,767 recordings across 55 identities.
+
+### Final assault wing reports
+
+The exterior and city battles use six individual Nami Kade calls for Amber, Kiln and Lantern. Amber Two uses the existing recording from over the ice. The other five use the Kade natural reference and the same Qwen3 Base revision as her finale dialogue. On the listening page, open Nami Kade and search the wing name. The reference, text, model revision and seed for each take are in the installed voice metadata. The game fetches the local MP3 when the call reaches the front of the flight radio queue. [Installed recordings](voice-review.html) · [Kade reference](voice-auditions/kade-natural/nami-kade.mp3)

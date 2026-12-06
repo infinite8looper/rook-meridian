@@ -10,7 +10,7 @@ const outerBatterySites=[
  [-1085,-225,235,-70],[235,-225,1085,-160],[925,-225,225,-70],[1085,-225,-235,70]
 ];
 const outerStar={pos:[-32480,12000,-6630],radius:2000,lightPos:[-32480,12000,-6630]};
-const outerSeconds={outerSight:8.08,outerWall:8.64,outerWay:4.24,outerCourse:7.76,outerLock:8.32,outerAssign:9.12,outerOne:2.72,outerTwo:6.32,
+const outerSeconds={...sphereLossSeconds,outerSight:8.08,outerWall:8.64,outerWay:4.24,outerCourse:7.76,outerLock:8.32,outerAssign:9.12,outerOne:2.72,outerTwo:6.32,
  outerThree:6.56,outerDrop:4.16,outerDoor:6.48,outerReply:1.84,outerLostAmber:3.68,outerLostKiln:4.08,outerLostLantern:3.84};
 function outerSphereActive(){return p?.system==='Omicron Major'&&expeditionLeg()==='sphereBarrier'&&!!p.mission?.sphereWing}
 function placeOuterSphere(){
