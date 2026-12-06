@@ -42,7 +42,7 @@ test('a legacy pilot at the old sector centre keeps that visit and upgrades on t
   spawnLocal(true);enterFlight();save();startPilot('classic');`);
  assert.equal(run("!chartedGammaStars()&&!world.some(e=>e.gammaStar)&&!V.len(flight.pos)&&!environmentAt(flight.pos).stellarDamage"),true);
  run(`function cross(to){const door=world.find(e=>e.destination===to);flight.pos=door.pos.slice();focusId=door.id;keyFlight('F3',{});
-   for(let i=0;i<1600&&p.system!==to;i++)updateFlight(.05);if(p.system!==to)throw Error('Crossing failed: '+to)}
+   for(let i=0;i<1600&&(transit||p.system!==to);i++)updateFlight(.05);if(transit||p.system!==to)throw Error('Crossing failed: '+to)}
   cross('Omicron Gamma');cross('Unknown Gamma');`);
  assert.equal(run("chartedGammaStars()&&world.filter(e=>e.gammaStar).length===2&&!environmentAt(flight.pos).stellarDamage"),true);
  assert.equal(run("['Gammu','Primus'].every(name=>laneRoutePort(name).landingRing)&&frontierArea().radius===50000"),true);
