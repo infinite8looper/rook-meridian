@@ -44,7 +44,54 @@ function renderGateField(e,r,t){
   }
  }
 }
+function drawCanvasAirlockRim(r,f){
+ const ctx=r.ctx,{width,height}=r.canvas;
+ // The camera may be metres from the rim. Project every segment in the
+ // plane of the hatch and clip the light to the physical opening in the sill.
+ function trace(points){
+  const depths=points.map(p=>V.dot(V.sub(p,r.cam.eye),r.cam.basis[2]));
+  const visible=depths.some(z=>z<.21)?r.clipFace(points,depths,.21):points;
+  for(let i=0;i<visible.length;i++){
+   const q=r.project(visible[i]);
+   if(i)ctx.lineTo(q.x*width,q.y*height);else ctx.moveTo(q.x*width,q.y*height);
+  }
+  if(visible.length)ctx.closePath();
+ }
+ ctx.save();
+ if(r.cam.eye[1]>f.sill[0][1]){
+  ctx.beginPath();trace(f.sill);ctx.clip();
+ }
+ ctx.globalCompositeOperation='screen';ctx.globalAlpha=f.charge;
+ const stops=[[.48,'#000000'],[.55,'#080701'],[.61,'#181403'],[.66,'#372d05'],[.70,'#65530b'],[.73,'#a38416'],
+  [.75,'#e7bb26'],[.77,'#d7b323'],[.79,'#977a14'],[.82,'#65530b'],[.85,'#372d05'],[.89,'#181403'],[.94,'#080701'],[.98,'#000000']];
+ const point=(a,rad)=>{
+  const wave=.009*Math.sin(10*a-f.phase*1.3)+.007*Math.cos(3*a+f.phase*.64);
+  return [f.pos[0]+Math.cos(a)*(rad+wave)*f.radius,f.pos[1],f.pos[2]+Math.sin(a)*(rad+wave)*f.radius];
+ };
+ const screen=p=>{const q=r.project(p);return [q.x*width,q.y*height,q.z]};
+ // Each sector interpolates continuously in screen space along its normal.
+ // Its inner and outer edge keep their own perspective and move as the eye descends.
+ for(let i=0;i<80;i++){
+  const a=i*Math.PI/40,b=(i+1)*Math.PI/40,mid=(a+b)/2;
+  const inner=point(mid,.48),outer=point(mid,.98),start=screen(inner),end=screen(outer);
+  if(start[2]<=.21&&end[2]<=.21)continue;
+  const left=screen(point(a,.76)),right=screen(point(b,.76));
+  const tangent=[right[0]-left[0],right[1]-left[1]],length=Math.hypot(...tangent);
+  if(length<1e-6)continue;
+  const normal=[-tangent[1]/length,tangent[0]/length],span=(end[0]-start[0])*normal[0]+(end[1]-start[1])*normal[1];
+  if(Math.abs(span)<.01)continue;
+  const gradient=ctx.createLinearGradient(start[0],start[1],start[0]+span*normal[0],start[1]+span*normal[1]);
+  for(const [rad,color] of stops){
+   const q=screen(point(mid,rad)),distance=(q[0]-start[0])*normal[0]+(q[1]-start[1])*normal[1];
+   gradient.addColorStop(clamp(distance/span,0,1),color);
+  }
+  ctx.beginPath();trace([point(a,.48),point(a,.98),point(b,.98),point(b,.48)]);
+  ctx.fillStyle=gradient;ctx.fill();
+ }
+ ctx.restore();
+}
 function drawCanvasField(r,f){
+ if(f.kind==='airlockRim'){drawCanvasAirlockRim(r,f);return}
  const ctx=r.ctx,w=r.canvas.width,h=r.canvas.height,center=r.project(f.pos);
  if(center.z<.2)return;
  const axis=k=>r.project(V.add(f.pos,V.mul(f.basis[k],f.radius)));

@@ -185,6 +185,10 @@ function restoreSphereEmitterRounds(run){
 function visitSphereHardware(e,contact){
  const b=spherePartBasis(e);
  let hit=contact(sphereGeometry(e),e.pos,b,e.scale);
+ if(e.exteriorAirlock)visitOuterDoor(e,(part,pos,basis)=>{
+  const door=contact(Landmarks[part](),pos,basis,1);
+  if(door&&(!hit||door.distance<hit.distance))hit=door;
+ });
  if(e.outerBattery!=null||e.cityGun!=null)for(let i=0;i<defenseGunCount(e);i++){
   const pose=defenseBatteryPose(e,i);
   const seat=contact(Landmarks.choirGunSocket(),pose.anchor,pose.b,pose.seatSize||pose.size);
@@ -375,6 +379,10 @@ function drawSpherePart(e,r,t){
  const part=e.spherePart,b=spherePartBasis(e),field=part==='cityField'||part==='sphereSeal'||part==='outerDome';
  const ceramic=e.innerCrystal!=null||e.cityGun!=null;
  r.mesh(part+(e.outerBattery!=null?String(e.outerBattery<8):e.innerCrystal??e.feedIndex??''),()=>sphereGeometry(e),e.pos,e.scale,b,field?0:ceramic?20:8,'#ffffff',field?null:ceramic?'art/material-choir.webp':'art/material-dyson.webp');
+ if(e.exteriorAirlock){
+  visitOuterDoor(e,(piece,pos,basis)=>r.mesh(piece,Landmarks[piece],pos,1,basis,8,'#ffffff','art/material-dyson.webp'));
+  drawOuterDoorLight(r,expeditionState());
+ }
  if(part==='sphereShell'&&!outerSphereActive()&&expeditionLeg()==='sphereBarrier'){
   const s=expeditionState();
   for(let i=0;i<sphereFeedSites.length;i++)if(!s.lost.includes('feed'+i)){

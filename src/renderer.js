@@ -755,6 +755,13 @@ class SpaceRenderer{
     `precision highp float;varying vec2 st;uniform float phase,charge,kind,hasFilaments;uniform sampler2D filaments;
     void main(){float r=length(st);if(r>1.)discard;
      float a=atan(st.y,st.x),t=phase;
+     if(kind>5.5){
+      float rim=.76+.009*sin(10.*a-t*1.3)+.007*cos(3.*a+t*.64);
+      float d=r-rim,core=exp(-d*d*1080.),vapor=exp(-d*d*83.);
+      float wisps=.5+.5*cos(31.*a+4.*sin(9.*a-t*.71)+11.*d-t*.51);
+      vec3 emission=vec3(.96,.77,.17)*core+vec3(.57,.46,.07)*vapor*(.46+.47*wisps);
+      gl_FragColor=vec4(emission*(1.-smoothstep(.92,1.,r))*charge,0.);return;
+     }
      if(kind>4.5){
       float ripple=.029*sin(6.*a+t*.86)+.017*cos(9.*a-1.22*t);
       float surface=pow(max(0.,1.-r*r),.53);
@@ -1223,7 +1230,7 @@ class SpaceRenderer{
   for(const f of this.fields){
    gl.uniform3fv(this.loc(p,'center'),f.pos);gl.uniform3fv(this.loc(p,'axisX'),V.mul(f.basis[0],f.radius));
    gl.uniform3fv(this.loc(p,'axisY'),V.mul(f.basis[1],f.radius));gl.uniform1f(this.loc(p,'phase'),f.phase);
-   gl.uniform1f(this.loc(p,'kind'),f.kind==='folioCorona'?5:f.kind==='cityDischarge'?4:f.kind==='hypergate'?3:f.kind==='hole'?2:f.kind==='lane'?1:0);gl.uniform1f(this.loc(p,'charge'),f.charge);
+   gl.uniform1f(this.loc(p,'kind'),f.kind==='airlockRim'?6:f.kind==='folioCorona'?5:f.kind==='cityDischarge'?4:f.kind==='hypergate'?3:f.kind==='hole'?2:f.kind==='lane'?1:0);gl.uniform1f(this.loc(p,'charge'),f.charge);
    gl.drawArrays(gl.TRIANGLES,0,6);
   }
   gl.depthMask(true);gl.disable(gl.BLEND);

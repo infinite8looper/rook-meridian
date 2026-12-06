@@ -529,7 +529,20 @@ function documentationPreview(scene,pointShip){
     }
     if(r.centre){
      if(scene.subject==='Entrance generator 1')look(expeditionShip('feed0'),[380,225,-300],[0,-90,0]);
-     else if(scene.subject==='Outer airlock')look(world.find(e=>e.spherePart==='outerAirlock'),[710,580,-500],[0,-210,0]);
+     else if(scene.subject==='Outer airlock'){
+      const lock=world.find(e=>e.exteriorAirlock);
+      pilotCommand('manual');look(lock,[0,12500,-90]);
+      for(let n=0;n<4;n++)hurt(expeditionShip('feed'+n),1e6);
+      // Give the crew time to report the four losses and clear the approach.
+      for(let n=0;n<2200&&radio?.flightOrder!=='outerDoor';n++){
+       updateFlight(.05);
+       if(mode!=='flight')throw Error('Lost the airlock pilot before clearance');
+      }
+      if(radio?.flightOrder!=='outerDoor')throw Error('Missing airlock clearance transmission');
+      look(lock,[76,332,-91]);pilotCommand('dock');
+      for(let n=0;n<38;n++)updateFlight(.05);
+      if(!r.lock||r.doorTravel<1.85||r.doorTravel>1.95)throw Error('Expected physical mid-stroke airlock');
+     }
      else if(scene.subject==='Outer wall turret 1')look(expeditionShip('outerBattery0'),[105,207,-70],[0,127,0]);
      else throw Error('Unknown outer sphere subject '+scene.subject);
      break;

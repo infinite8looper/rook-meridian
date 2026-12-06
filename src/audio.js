@@ -544,6 +544,14 @@
       case 'shield': t(0,'sine',470,205,.19,.14);t(.01,'triangle',745,318,.24,.14,.009,-p,1700);n(0,'bandpass',3500,660,.16,.18,2.2);break;
       case 'explosion': t(0,'sine',105,22,.88,.50);n(0,'lowpass',5200,160,.9,.69,.5);n(.10,'bandpass',1000,220,1.04,.32,1.9);break;
       case 'scan': [0,1,2].forEach((s)=>{t(s*.11,'sine',590+s*195,655+s*200,.20,.1,.013,(s-1)*.35);});n(0,'bandpass',740,2550,.45,.075,4,.085);break;
+      case 'pressureOpen':
+      case 'pressureClose': {
+        const opening=name==='pressureOpen';
+        samples?.play(opening?'rack':'chain',effects,at,opening?.63:.52,.48*volume,.7,p,.003,1900);
+        n(0,'bandpass',opening?410:160,opening?135:380,.95,.40,.71,.045);
+        t(.04,'triangle',opening?42:61,opening?65:39,1.4,.23,.17,p,270);
+        break;
+      }
       case 'dock': t(0,'sine',160,54,.23,.25);n(0,'lowpass',2100,200,.29,.28);t(.24,'sine',369,369,.35,.085);t(.37,'sine',554,554,.5,.105);break;
       case 'hypergate':
         samples?.play('effects/hole',effects,at,.71,.4,5,-.23);

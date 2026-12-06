@@ -27,9 +27,66 @@ function placeOuterSphere(){
   {name:'Ochre moon atmosphere',kind:'heat',pos:[9336,3500,4509],r:800,star:{lethalRadius:800}}];
  add('planet','Ochre moon',[9336,3500,4509],{r:600,scale:600,spin:.02,texture:'desert',uninhabited:true});
  add('lairHull','Outer surface of the sphere',[0,-175,0],{spherePart:'sphereShell',r:96000});
- add('lairHull','Outer airlock',outerLockFix.slice(),{spherePart:'outerAirlock',r:650});
+ add('lairHull','Outer airlock',outerLockFix.slice(),{spherePart:'outerAirlock',exteriorAirlock:true,r:650});
  flight.pos=[9425,7093,10460];const axis=V.unit(V.sub(outerMoonFix,flight.pos));
  flight.yaw=Math.atan2(axis[0],axis[2]);flight.pitch=Math.asin(axis[1]);
+}
+// Seven measured hinge keys from the original ten-leaf pressure door.
+const outerDoorKeys=[[0,0],[.7,.37682],[7/6,.61602],[1.6,.82560],[31/15,1.03779],[2.6,1.26622],[10/3,1.56628]];
+const outerDoorDuration=outerDoorKeys.at(-1)[0];
+function outerDoorAngle(time){
+ for(let i=1;i<outerDoorKeys.length;i++){
+  const [end,angle]=outerDoorKeys[i],[start,previous]=outerDoorKeys[i-1];
+  if(time<=end)return previous+(angle-previous)*clamp((time-start)/(end-start),0,1);
+ }
+ return outerDoorKeys.at(-1)[1];
+}
+function outerDoorTravel(s){
+ const r=s.outerFlight;
+ // Older saves had an unobstructed passage as soon as the shield dropped.
+ // A ship already approaching or inside must retain clearance on its first frame.
+ return r.doorTravel??(s.phase==='cross'&&(r.lock||dist(flight.pos,outerLockFix)<=600)?outerDoorDuration:0);
+}
+function updateOuterDoor(s,dt){
+ const r=s.outerFlight,travel=outerDoorTravel(s);
+ // The casing has a 650 m bounding radius. Keep a 50 m margin
+ // outside the activation radius so drifting across it won't chatter the latch.
+ const near=dist(flight.pos,outerLockFix)<=(r.doorOpening?650:600);
+ const opening=!!((r.cutAt!=null||s.phase==='cross')&&(near||r.lock));
+ const next=clamp(travel+(opening?dt:-dt),0,outerDoorDuration);
+ if(next!==travel&&opening!==r.doorOpening)soundAt(opening?'pressureOpen':'pressureClose',outerLockFix);
+ r.doorOpening=opening;r.doorTravel=next;
+}
+let outerDoorLastTime,outerDoorPoses;
+function visitOuterDoor(e,visit){
+ const time=outerDoorTravel(expeditionState());
+ if(time!==outerDoorLastTime){
+  const angle=outerDoorAngle(time),c=Math.cos(angle),s=Math.sin(angle);
+  outerDoorPoses=Array.from({length:10},(_,i)=>{
+   const az=i*Math.PI/5,x=Math.sin(az),z=Math.cos(az);
+   return {hinge:[129.142*x,22.996,129.142*z],basis:[[z,0,-x],[-s*x,c,-s*z],[c*x,s,c*z]]};
+  });
+  outerDoorLastTime=time;
+ }
+ // The exterior root has the system's identity orientation and metre scale.
+ visit('outerPressureSeat',e.pos,spherePartBasis(e));
+ for(const {hinge,basis} of outerDoorPoses)visit('outerPressureLeaf',V.add(e.pos,hinge),basis);
+}
+const outerDoorFieldBasis=[[1,0,0],[0,0,1],[0,-1,0]];
+const outerDoorSill=Array.from({length:10},(_,i)=>{
+ const angle=(i+.5)*Math.PI/5,r=129.142/Math.cos(Math.PI/10);
+ return [Math.sin(angle)*r,22.996,Math.cos(angle)*r];
+});
+function drawOuterDoorLight(r,s){
+ if(s.phase!=='cross')return;
+ const travel=outerDoorTravel(s),intensity=smoothStep(clamp((outerDoorAngle(travel)-1.05)/.51628,0,1));
+ if(!intensity)return;
+ // Both lights sit on the original door's own two effect sockets.
+ // The clear centre leaves the folded panels and the descending ship visible.
+ for(const [depth,radius,gain] of [[0,165,1],[-129.556,130,.5]]){
+  r.field?.({kind:'airlockRim',pos:[0,depth,0],basis:outerDoorFieldBasis,radius,
+   charge:intensity*gain,phase:s.outerFlight.clock,sill:outerDoorSill});
+ }
 }
 function outerSphereSeals(s){
  const shield=world.find(e=>e.spherePart==='outerDome');
@@ -246,6 +303,7 @@ function updateOuterSphere(s,dt){
  if(!s.outerCheckpoint&&mode==='flight'){save();s.outerCheckpoint=JSON.parse(JSON.stringify(p));save()}
  if(dist(flight.pos,outerLockFix)>18000){retryExpeditionFlight('outerCheckpoint');notify('Left the sphere operation · flight recorder restored');return}
  queueFlightOrders(r,'outerSight','outerWall','outerWay','outerCourse');
+ updateOuterDoor(s,dt);
  if(updateOuterDockReminder(r))return;
  if(r.lock){flyOuterLock(s,dt);return}
  if(r.heard.includes('outerCourse')&&!r.course){r.course=true;selectExpedition();save()}
@@ -307,6 +365,7 @@ function startOuterLock(r){
 }
 function flyOuterLock(s,dt){
  const r=s.outerFlight,lock=r.lock;lock.age+=dt;
+ if(outerDoorTravel(s)<outerDoorDuration)lock.age=Math.min(lock.age,2.4);
  const align=smoothStep(clamp(lock.age/2.4,0,1)),entry=[0,Math.min(330,lock.from[1]),0];
  const descent=clamp((lock.age-2.4)/5,0,1);
  poseCoreLock(V.add(V.mix(lock.from,entry,align),[0,(-440-entry[1])*descent,0]),lock.yaw,lock.pitch+(-Math.PI/2-lock.pitch)*align,lock.roll*(1-align));
