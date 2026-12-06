@@ -468,16 +468,16 @@ function snapshotExpedition(){
   ...((s.amberDefense||s.tidalFlight)&&e.npcPort?{pressBerth:escortPortVisit(e)}:{}),
   ...((s.veilFleet||s.tidalFlight||s.vigilArray||s.prisonArrival||s.prisonEscape||s.prisonReturn||s.plasmaWatch||s.colonyRescue||s.ridgeFlight||s.liftRun||s.gateSortie||s.outerFlight||s.innerFlight)&&(e.capital||e.yardBattery||e.plasmaBattery||e.outerBattery!=null||e.cityGun!=null)?{batteries:e.batteries,batteryReload:e.batteryReload,batteryTube:e.batteryTube}:{}),
   pendingLane:e.pendingLane?{...e.pendingLane}:null,lane:e.npcLane?{...e.npcLane,...escortLaneMarker(getE(e.npcLane.entry)),exitIndex:getE(e.npcLane.exit)?.gridIndex}:null};
- if(s.vigilDeparture&&transit?.hole&&transit.e===rescuePortal()){
+ if(s.vigilDeparture&&transit&&(transit.hole&&transit.e===rescuePortal()||transit.lane&&transit.e.texasRing)){
   const {e,gate,...motion}=transit;
-  s.transit={motion,mouth:e.rescueMouth,velocity:flight.vel.slice()};
+  s.transit={motion,...(transit.hole?{mouth:e.rescueMouth}:escortLaneMarker(e)),velocity:flight.vel.slice()};
  }else if(transit?.lane&&!transit.formation){const {e,gate,...motion}=transit;s.transit={motion,...escortLaneMarker(e)}}
  else delete s.transit;
 }
 function resumeExpeditionLane(){
  const state=p.mission?.expeditionState;
- if(state?.vigilDeparture&&state.transit?.mouth==='departure'){
-  const t=state.transit,e=rescueMouth(t.mouth);if(e){
+ if(state?.vigilDeparture&&state.transit?.velocity){
+  const t=state.transit,e=t.mouth?rescueMouth(t.mouth):resolveEscortLane(t);if(e){
    transit={...t.motion,e,gate:e.id};flight.vel=t.velocity.slice();flight.speed=V.len(flight.vel);
    flight.boost=transit.age>=transit.align;return;
   }
@@ -683,6 +683,7 @@ function holdExpedition(e){
  if(step()?.evac)return holdEvacuation(e);
  if(step()?.lair)return holdLairCourse(e);
  if(step()?.president){
+  if(expeditionState().vigilDeparture&&e.texasRing)return false;
   if(expeditionState().prisonReturn&&e===rescueBerth())return false;
   if(expeditionState().prisonEscape&&expeditionCrossing(e))return false;
   if(expeditionState().prisonArrival&&e.prisonWard){
@@ -773,7 +774,8 @@ function holdExpedition(e){
  }
  return false;
 }
-function boardExpeditionLane(e){
+function boardExpeditionLane(e,exit){
+ if(e.texasRing&&p.mission?.expeditionState?.vigilDeparture){queueTexasWingLane(e,exit);return}
  if(!expeditionLeg()||e!==expeditionEntrance())return;
  const s=expeditionState();
  if(s.eisenmarkInspection)s.eisenmarkInspection.rode=true;
@@ -865,8 +867,10 @@ function moveExpedition(e,dt){
  if(e.npcLane&&updateNpcLane(e,dt))return true;
  if(e.pendingLane){
   const entry=resolveEscortLane(e.pendingLane);
-  if(entry&&dist(e.pos,entry.pos)>140){steerPatrol(e,entry.pos,525,dt);return true}
-  delete e.pendingLane;if(entry&&startNpcLane(e,entry))return true;
+  const exit=entry&&getE(entry.gridRings?.[e.pendingLane.exitIndex]);
+  const mouth=entry?.texasRing&&exit?texasLaneBore(entry,V.sub(exit.pos,entry.pos)):entry?.pos;
+  if(entry&&(!entry.texasRing||!laneOffline(entry))&&dist(e.pos,mouth)>140){steerPatrol(e,mouth,525,dt);return true}
+  delete e.pendingLane;if(entry&&startNpcLane(e,entry,exit))return true;
  }
  if(step()?.sphere)return moveSphereShip(e,dt);
  if(step()?.evac)return moveEvacuationShip(e,dt);

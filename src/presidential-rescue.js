@@ -536,7 +536,7 @@ function holdVigilCrossing(s,hole){
  r.waiting=true;flight.auto=null;flight.throttle=0;flight.charge=0;flight.cruise=false;save();return true;
 }
 function updateVigilDeparture(s,dt){
- const r=s.vigilDeparture,hole=rescuePortal();if(mode!=='flight'||transit||!hole)return;
+ const r=s.vigilDeparture,hole=rescuePortal();if(mode!=='flight'||transit&&!transit.e?.texasRing||!hole)return;
  r.clock+=dt;
  if(r.clock>=10)queueFlightOrders(r,'wake');
  if(s.phase==='start'&&r.heard.includes('wake')){

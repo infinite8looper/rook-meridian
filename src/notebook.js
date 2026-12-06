@@ -107,7 +107,7 @@ function observeContact(e,source,system=p.system){
   return added;
  }
  if(e.artifact||!['planet','station','wreck','gate','hole','lane'].includes(e.kind))return false;
- const details={model:e.model||0};if(e.choirGate)details.choirGate=true;
+ const details={model:e.model||0};if(e.texasRing)details.texasRing=true;if(e.choirGate)details.choirGate=true;
  if(e.neutronStar)details.neutronStar=true;
  if(e.kind==='planet'){
   const known=p.notebook?.[JSON.stringify(['planet',[system,e.name]])];
@@ -391,7 +391,7 @@ function notebookModel(e,r){
  else if(e.type==='station')mesh=e.prisonWard?Landmarks.prisonWard():isResearchBerth(e)?Landmarks.researchLab(false):e.bellStation?Landmarks.bellOreWorks():e.yardGantry?Landmarks.quietLandingYard():e.wick?Landmarks.wickSurvey():e.beckford?Landmarks.collectionStation(-1):e.carrier?shipMesh(e.model):Models.station(e.model);
  else if(e.havenSection){mesh=havenMesh(e);mode=23}
  else if(e.type==='wreck')mesh=e.foundryPart?Models.transportPart(e.model,e.foundryPart,e.paint):e.burialSerial?dawnWreckHull(e):e.supplyArm?Landmarks.abandonedLoadingArm():e.collectorFragment?Landmarks.collectionStation(-1):shipMesh(e.model);
- else if(e.type==='lane')mesh=Models.tradeLane();
+ else if(e.type==='lane')mesh=e.texasRing?Landmarks.texasRelay():Models.tradeLane();
  else if(e.type==='hole'){mesh=r.sphere;mode=1;texture='art/sky-plasma.webp'}
  else if(e.choirGate){mesh=Models.choirGate();mode=7;texture='art/material-choir.webp'}
  else mesh=Models.gate();
