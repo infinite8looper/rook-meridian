@@ -1164,14 +1164,14 @@ function updateFlight(dt){
  for(const code of keys){const mount=triggerNumber(code);if(mount!==null)firePrimary(mount)}
  updateLocalWorld(dt,oldPosition);if(mode!=='flight')return;
  const workingClaim=updateClaimTraffic(dt),patrolArea=updateSaffronPatrols(dt),packetRun=updateWalkerPackets(dt),nativeArea=updateFurnaceAreas(dt);
- if(!(chartedAster()&&insideAsterTrade(flight.pos))&&!packetRun&&!workingClaim&&!patrolArea&&!nativeArea&&!updateShelfTraffic(dt)&&!updateSiltPatrol(dt)&&!updateFrontierPatrol(dt)&&spawnClock<0&&!p.mission&&world.filter(e=>e.kind==='enemy'&&e.wagerPlatform===undefined).length<2&&dist(f.pos,world[0].pos)>260){spawnClock=32+localProfile.security*59+Math.random()*42;const en=makeEnemy(forwardPoint(450,185,40));en.ambientRaider=true;if(isHostile(en)){if(!target()||target().kind==='traffic')focusId=en.id;say(systemRadio('hostile','hostile'),localProfile.rival)}}
+ if(!(chartedAster()&&(insideAsterTrade(flight.pos)||insideAsterTrade(flight.pos,false)))&&!packetRun&&!workingClaim&&!patrolArea&&!nativeArea&&!updateShelfTraffic(dt)&&!updateSiltPatrol(dt)&&!updateFrontierPatrol(dt)&&spawnClock<0&&!p.mission&&world.filter(e=>e.kind==='enemy'&&e.wagerPlatform===undefined).length<2&&dist(f.pos,world[0].pos)>260){spawnClock=32+localProfile.security*59+Math.random()*42;const en=makeEnemy(forwardPoint(450,185,40));en.ambientRaider=true;if(isHostile(en)){if(!target()||target().kind==='traffic')focusId=en.id;say(systemRadio('hostile','hostile'),localProfile.rival)}}
  if(p.quillPlotPending&&mode==='flight')contactFromWayfarer();
  if((saveTime+=dt)>8&&mode==='flight'){saveTime=0;sendAshbyInvitation();contactFromKade();contactFromWayfarer();prepareWagerCall(false);sendYardInvitation();save()}
 }
 
 // Shared simulation for normal flight and transit; coupling changes player motion, not world time.
 function updateLocalWorld(dt,playerFrom){
- updateSalvageTractor(dt);updateAsterTrade(dt);
+ updateSalvageTractor(dt);updateAsterTrade(dt);updateAsterTrade(dt,false);
  const f=flight,scene=world,traffic=[];updateFoundryBounty();advancePittsburghCargo(dt);updateMineWatch(dt);updateLanternClearance(dt);updateGreyhavenArrival();
  if(p.system==='Omega-3'&&p.digFractureAge<16){
   p.digFractureAge=Math.min(16,p.digFractureAge+dt);
@@ -1273,7 +1273,7 @@ function updateLocalWorld(dt,playerFrom){
   if(updateNpcPort(e,dt))continue;
   if(updateNpcLane(e,dt))continue;
   updateNpcCountermeasures(e,dt);
-  if(e.asterTrade==='escort')layPatrolMine(e,dt,'mooring');
+  if(e.asterTrade==='escort'||e.asterTrade==='freighter')layPatrolMine(e,dt,'mooring');
   if(e.claimTrain||e.asterTrade==='transport'){
    const victim=npcOpponent(e)||(isHostile(e)&&range<1400?flight:null);
    const axis=victim?V.unit(V.sub(victim.pos,e.pos)):null;updateNpcEquipment(e,axis,dt,victim);
