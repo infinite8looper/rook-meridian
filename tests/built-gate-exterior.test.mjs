@@ -40,3 +40,16 @@ test('an active previous-format pilot keeps its layout until the next visit and 
  p.mission={source:'job'};const during=openBuiltGateChart(false,null),active=world.some(e=>surveyedBuiltGate(e));`);
  assert.ok(run('!old&&fresh>0&&!during&&!active'));
 });
+
+test('the visible casing, rotor and movable doors carry a complete material map for the native renderers',()=>{
+ const {run}=game();
+ const parts=JSON.parse(run(`JSON.stringify(['body','rotor','leaf'].map(part=>{
+  const model=Models.builtGate(part),mapped=model.uv.filter((u,i)=>!(i%2)&&u>=0).length;
+  return {part,atlas:model.surfaceAtlas,complete:model.uv.length===model.p.length/3*2,
+   finite:model.uv.every(u=>u===-1||u>=0&&u<=1),mappedFaces:mapped/3};
+ }))`));
+ for(const mesh of parts){
+  assert.equal(mesh.atlas,'art/built-gate-cladding.webp');
+  assert.ok(mesh.complete&&mesh.finite&&mesh.mappedFaces>=40,mesh.part);
+ }
+});

@@ -210,6 +210,7 @@ globalThis.SIRIUS_ART={
   "art/hearth-handover.webp": "assets/art/hearth-handover.webp",
   "art/hovis.webp": "assets/art/hovis.webp",
   "art/material-hull-surface.webp": "assets/art/material-hull-surface.webp",
+  "art/built-gate-cladding.webp": "assets/art/built-gate-cladding.webp",
   "art/material-hull.webp": "assets/art/material-hull.webp",
   "art/material-rock-surface.webp": "assets/art/material-rock-surface.webp",
   "art/material-choir.webp": "assets/art/material-choir.webp",
