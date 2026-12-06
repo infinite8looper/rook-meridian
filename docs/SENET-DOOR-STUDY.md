@@ -4,6 +4,14 @@ Jeremy requested a one-scene review before a wider visual rollout. We chose the 
 
 ## Reproduce the comparison
 
+### December 6 close-up texture density and 4K movement study
+
+At the same camera and pose, compare the right-hand post, the ochre sleeve, the face and a fixed patch of quay. The original post took its safety enamel from a patch only 22–29 pixels across in the 680-wide composition survey. Mapping that patch over both broad faces and narrow edges stretched its chips into streaks. Its replacement unwraps the 2.275 m jamb around its actual bevelled section. Two half-height courses, with neighboring texels in the gutters, share a 2048-square local material. The baked enamel, oxide, chip lips and handling scratches have their own physical scale. The screws have domed steel shoulders, a cut slot with inward-facing walls, and a darker slot floor. In the Canvas capture the slot only became legible when the inner walls faced the recess and the unpolished floor kept its own material. Run `python3.11 scripts/print-greyhaven-jamb.py` with NumPy and Pillow to reproduce the map.
+
+Senet’s two sleeve pieces previously had 512 × 1024 texels each in the shared uniform map. Each now has 1024 × 2048 on a separate 2K page. The same underlying folds and dye wear carry a two-over-one twill, laid out for an approximately 18 cm half-girth and 65 cm sleeve length. Run `python3.11 scripts/print-senet-cloth.py` to bake it. The WebGL material uses mipmaps and up to 4× anisotropic filtering. The software raster keeps the 2K textures. Independent matched captures showed a 56% increase in local horizontal contrast along a fixed WebGL sleeve patch and 57% in Canvas. Face, paving, drawer and window control patches were pixel-identical. These figures describe the tested patch and lighting.
+
+The review page opens on the 5016 × 2823 lossless frame. Use **Sleeve** and **Door jamb** for a one-to-one crop on the current display. The high-resolution film now renders 3840 × 2160 scene pixels for each of 156 frames. The capture script checks the drawing buffer, encodes the live frames and decodes the result to verify continuity. The original user feedback about the fit of the collar, teeth, hair silhouette and the sparsely equipped quay remains open for visual review.
+
 ### December 6 doorway stance and fabric detail
 
 Jeremy reported that the outfit looked backwards, the head pointed in an impossible direction and the render looked low-resolution. Check the pose first with the camera and lighting locked. Identify the shirt opening, rear yoke, near sleeve and two sides of the harness on the painting and in a frame of the speaking actor. In the earlier game frame, the camera looked at the shirt from 64° off its front axis. The near arm hid the strap on Senet’s back. A separate browser comparison rotating the actor with the wardrobe and camera untouched brought the rear strap into view.

@@ -120,3 +120,24 @@ test('a moving iris passes under the stationary shadow cast by the eyelid',()=>{
  })())`));
  assert.deepEqual(values,[[100,5],[100,95]]);
 });
+
+test('the Greyhaven jamb wrap keeps the paint scale around the section and through the mid-height joint',()=>{
+ const {run}=game();
+ const measurements=JSON.parse(run(`(()=>{
+  const mesh=Landmarks.tobinYardJambs(),widths=[],heights=[];
+  for(let i=0;i<mesh.p.length;i+=9){
+   for(let edge=0;edge<3;edge++){
+    const a=i/3+edge,b=i/3+(edge+1)%3;
+    const delta=[0,1,2].map(k=>mesh.p[3*a+k]-mesh.p[3*b+k]);
+    const px=Math.abs(mesh.uv[2*a]-mesh.uv[2*b])*2048;
+    const py=Math.abs(mesh.uv[2*a+1]-mesh.uv[2*b+1])*2048;
+    if(py>1800&&px<.001)heights.push(py/Math.abs(delta[1]));
+    if(px>65&&py<.001&&Math.abs(delta[1])<.001)widths.push(px/Math.hypot(delta[0],delta[2]));
+   }
+  }
+  return JSON.stringify({widths,heights})
+ })()`));
+ assert.ok(measurements.widths.length>=16&&measurements.heights.length>=32);
+ const densities=[...measurements.widths,...measurements.heights];
+ assert.ok(Math.min(...densities)>1600&&Math.max(...densities)/Math.min(...densities)<1.15);
+});

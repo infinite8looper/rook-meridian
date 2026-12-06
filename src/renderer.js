@@ -776,7 +776,7 @@ class SpaceRenderer{
   if(powerOfTwo&&path!=='art/transit-filaments.webp'&&(!globe||this.planetGradients)){if(path==='art/nebula-filaments.webp'){gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);}else if(path==='art/sphere-district.webp'||path==='art/deck-twill.webp'||path.startsWith('art/orbital-')){
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.MIRRORED_REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.MIRRORED_REPEAT);
   }gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
-   if(this.surfaceAnisotropy>1&&(path==='art/greyhaven-counter-materials.webp'||path==='art/greyhaven-wet-stone.webp'||path==='art/senet-garment-materials.webp'))
+   if(this.surfaceAnisotropy>1&&(path==='art/greyhaven-counter-materials.webp'||path==='art/greyhaven-wet-stone.webp'||path==='art/greyhaven-jamb-enamel.webp'||path==='art/senet-garment-materials.webp'||path==='art/senet-sleeve-twill.webp'))
     gl.texParameterf(gl.TEXTURE_2D,this.anisotropicFilter.TEXTURE_MAX_ANISOTROPY_EXT,this.surfaceAnisotropy);
   }trimOrbitalCache(this.images,path,old=>gl.deleteTexture(old));this.images.set(path,t);return t}
  loc(p,name,attr=false){const key=(p===this.riftBandShader?'z':p===this.riftBill?'a':p===this.mineShader?'m':p===this.tunnel?'t':p===this.portal?'p':p===this.geo?'g':p===this.sky?'s':p===this.bill?'b':p===this.ray?'r':p===this.jetShader?'j':'f')+name;if(!this.locations.has(key))this.locations.set(key,attr?this.gl.getAttribLocation(p,name):this.gl.getUniformLocation(p,name));return this.locations.get(key)}

@@ -166,7 +166,7 @@ function arrivalActor(actor,t){
    if(tailored&&(jacket||part==='forearm')){
      const key='arrival '+part+' '+role+side;
      const sleeve=Landmarks.hearthSleeve(part,role,side);
-     r.mesh(key,sleeve,world(at),scale,worldAxes(basis),material,'#ffffff',clothes);
+     r.mesh(key,sleeve,world(at),scale,worldAxes(basis),material,'#ffffff',fieldworker?'art/senet-sleeve-twill.webp':clothes);
      if(!jacket&&!actor.restHands)r.mesh(key+' hand',sleeve.hand,world(at),scale,worldAxes(basis),24,'#ffffff',portrait);
      return;
    }

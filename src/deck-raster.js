@@ -133,7 +133,7 @@ class DeckRaster {
   if(!image)return null;
   let levels=this.materials.get(image);if(levels)return levels;
   // The close-up resolves the individual threads and mineral grains.
-  const maxSide=/\/(senet-skin|senet-garment-materials|greyhaven-wet-stone)\.webp$/.test(image.currentSrc||'')?2048:1024;
+  const maxSide=/\/(senet-skin|senet-garment-materials|senet-sleeve-twill|greyhaven-wet-stone|greyhaven-jamb-enamel)\.webp$/.test(image.currentSrc||'')?2048:1024;
   levels=[];const ratio=Math.min(1,maxSide/Math.max(image.width,image.height));
   let w=Math.max(1,Math.round(image.width*ratio)),h=Math.max(1,Math.round(image.height*ratio));
   let source=image;

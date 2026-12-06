@@ -92,13 +92,13 @@ DETAIL_INSPECTOR
         movie="study-senet-turn.mp4"
     else:
         still="study-senet-detail.png"
-        detail_link='· <a href="study-senet-detail.png">5016 × 2823 lossless game render</a> · <a href="native-material-crops.png">Face, sleeve, paving and rail reflection at capture resolution</a> · <a href="study-senet-detail-turn.mp4">3344 × 1882 film</a> · <a href="study-senet-turn.mp4">Smaller film</a> '
+        detail_link='· <a href="study-senet-detail.png">5016 × 2823 lossless game render</a> · <a href="native-material-crops.png">Face, sleeve, paving and rail reflection at capture resolution</a> · <a href="study-senet-detail-turn.mp4">3840 × 2160 film</a> · <a href="study-senet-turn.mp4">Smaller film</a> '
         movie="study-senet-detail-turn.mp4"
         shutil.copyfile(root/"scripts/senet-detail-inspector.js",work/"senet-detail-inspector.js")
         inspector='''<details id="detail-inspector" open><summary>Inspect the lossless render at native resolution</summary>
 <p>Select a region in the image above, or focus the image and use the arrow keys.</p>
 <div class="crop-tools"><label>Renderer<select id="study-renderer"><option value="study-senet-detail.png">WebGL</option><option value="study-senet-detail-canvas.png">Canvas</option></select></label>
-<button type="button" data-centre="1490,495">Eyes</button><button type="button" data-centre="1540,575">Face</button><button type="button" data-centre="1310,969">Collar and harness</button><button type="button" data-centre="1421,1244">Sleeve</button><button type="button" data-centre="1956,1582">Rail reflection</button></div>
+<button type="button" data-centre="1490,495">Eyes</button><button type="button" data-centre="1540,575">Face</button><button type="button" data-centre="1310,969">Collar and harness</button><button type="button" data-centre="1421,1244">Sleeve</button><button type="button" data-centre="3040,1030">Door jamb</button><button type="button" data-centre="1956,1582">Rail reflection</button></div>
 <div class="crop-pair"><figure><figcaption>Game · one capture pixel per display pixel</figcaption><canvas aria-label="Native-resolution game crop"></canvas></figure>
 <figure><figcaption>Painting · same framing</figcaption><canvas aria-label="Corresponding painting crop"></canvas></figure></div><output></output></details>
 <script defer src="senet-detail-inspector.js"></script>'''
@@ -134,7 +134,7 @@ def main():
                 raise ValueError(f"Incorrect portrait capture dimensions {phone.size}")
         films={"study-senet-turn.mp4":(1672,942)}
         if not args.canvas:
-            films["study-senet-detail-turn.mp4"]=(3344,1882)
+            films["study-senet-detail-turn.mp4"]=(3840,2160)
             with Image.open(work/"study-senet-detail.png") as detail:
                 if detail.size!=(5016,2823):
                     raise ValueError(f"Incorrect native detail dimensions {detail.size}")

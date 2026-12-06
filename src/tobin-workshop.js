@@ -339,7 +339,6 @@ function buildTobinShop({mesh,box,tube,quad,cap,panel}){
    }
  }
  // The yard door has its own opening, jambs, latch, hinges and glazed top.
- for(const z of [-.574,.452])timber([-3.94,1.138,z],[.19,2.275,.083]);
  timber([-3.94,2.24,-.061],[.19,.087,1.10]);
  for(const h of [.25,1.05,1.88])tube(m,[-3.922,h,.395],[-3.922,h+.084,.395],.014,.014,brass,16);
  // The pressure lines and the caged lamp are on the dry side of the jamb.
@@ -545,7 +544,7 @@ function prepareTobinRoom(){
    const direction=V.basis(-1.08),envelope=parkedEnvelope(direction);
    tobinVisit={mission:m,direction,envelope,plan:portVistaPlan(sys(),port),camera:{eye:[0,0,-4],basis:V.basis(Math.PI)}};
  }
- for(const art of ['greyhaven-counter-materials','greyhaven-door-materials','greyhaven-wet-stone','greyhaven-shipwright','tobin-receipt','tobin-skin','arrival-workwear','arrival-faces','rook-skin','horizon-industrial'])Art.cache('art/'+art+'.webp');
+ for(const art of ['greyhaven-counter-materials','greyhaven-door-materials','greyhaven-jamb-enamel','greyhaven-wet-stone','greyhaven-shipwright','tobin-receipt','tobin-skin','arrival-workwear','arrival-faces','rook-skin','horizon-industrial'])Art.cache('art/'+art+'.webp');
  return tobinVisit;
 }
 function beginTobinWorkshop(line,speaker,spoken){
@@ -619,6 +618,7 @@ function drawTobinRoom(cam,clock,entry,backDoor,shadow){
  const fall=clock*3.25%3.6;
  for(const y of [-1.52,2.08,5.68])r.mesh('Greyhaven descending rain',Landmarks.tobinRain,[0,y-fall,0],1,up,27);
  r.mesh('Tobin equipment counter',Landmarks.tobinWorkshop,[0,0,0],1,up,27,'#ffffff',null,shadow);
+ r.mesh('Greyhaven enamel jambs',Landmarks.tobinYardJambs,[0,0,0],1,up,27);
  r.mesh('Greyhaven public door',Landmarks.tobinDoor,[3.925,.013*(entry?.lift||0),.404],1,V.basis(entry?.door||0),27);
  r.mesh('Greyhaven service door',Landmarks.tobinDoor,[-3.965,0,.395],1,V.basis(backDoor),27);
  r.mesh('Greyhaven shop side passage',Landmarks.tobinPassage,[0,0,0],1,up,27);
@@ -941,11 +941,70 @@ function renderTobinHome(dt){
 
 // Drawer cases, conduit and enamel are mounted on the workshop side of the
 // bulkhead. The service walk and apron remain accessible beyond the threshold.
+function buildTobinYardJambs({mesh,tube,quad,cap}){
+ const m=mesh(),height=2.275,paint='#99682f',steel='#534638';
+ m.surfaceAtlas='art/greyhaven-jamb-enamel.webp';m.closedSolids=true;
+ // Unfold around the section so paint chips keep their physical width as
+ // they cross the corner. Each half-height course occupies half the page.
+ const rim=[[-.095,-.039],[.095,-.039],[.099,-.035],[.099,.035],[.095,.039],
+  [-.095,.039],[-.099,.035],[-.099,-.035]];
+ const distances=[0];
+ for(const [i,a] of rim.entries()){
+  const b=rim[(i+1)%rim.length];distances.push(distances[i]+Math.hypot(b[0]-a[0],b[1]-a[1]));
+ }
+ for(const [post,z] of [-.574,.452].entries()){
+  const center=[-3.94,height/2,z],point=(v,y)=>[center[0]+v[0],y,z+v[1]];
+  for(let i=0;i<rim.length;i++){
+   const a=rim[i],b=rim[(i+1)%rim.length],du=b[0]-a[0],dv=b[1]-a[1],length=distances[i+1]-distances[i];
+   for(let course=0;course<2;course++){
+    const y0=height*course/2,y1=y0+height/2,start=m.p.length;
+    quad(m,point(a,y0),point(b,y0),point(b,y1),point(a,y1),paint,0,center);
+    mapSurfaceTriangles(m,start,m.p.length,(x,y,depth)=>{
+     const along=((x-center[0]-a[0])*du+(depth-z-a[1])*dv)/length;
+     const around=(distances[i]+along)/distances.at(-1);
+     const strip=post?course:1-course,down=post?(y-y0)/(y1-y0):(y1-y)/(y1-y0);
+     return [(strip*1024+3+1018*(post?1-around:around))/2048,(128+3+1914*down)/2048];
+    });
+   }
+  }
+  for(const y of [0,height])cap(m,rim.map(v=>point(v,y)),steel,0,center);
+  // Countersunk machine screws fix the folded face to the concealed framing.
+  for(const [index,y] of [.18,.63,1.02,1.43,1.76,2.13].entries()){
+   const face=center[0]+.099;
+   const radius=.0070,slot=.00068,angle=index*.71+post*1.56;
+   const inner=[face-.001,y,z];
+   tube(m,inner,[face+.00025,y,z],radius+.0004,radius,'#302b26',48);
+   const start=m.p.length;
+   // Two domed segments above the slot floor. A driver contacts the actual
+   // vertical walls, visible below the rounded lip when viewed obliquely.
+   for(const sign of [-1,1]){
+    const lipInterior=[face,y-sign*.003*Math.sin(angle),z+sign*.003*Math.cos(angle)];
+    let prior;
+    for(const r of [slot,.0017,.0036,.0054,.0064,radius]){
+     const edge=Math.asin(slot/r),crown=.00034+.0015*(1-(r/radius)**2);
+     const row=Array.from({length:25},(_,k)=>{
+      const a=angle+sign*(edge+(Math.PI-2*edge)*k/24);
+      return [face+crown,y+r*Math.cos(a),z+r*Math.sin(a)];
+     });
+     if(prior){
+      for(let k=1;k<row.length;k++)quad(m,prior[k-1],row[k-1],row[k],prior[k],steel,0,inner);
+      for(const k of [0,24]){
+       const a=prior[k],b=row[k];
+       quad(m,a,b,[face+.00025,b[1],b[2]],[face+.00025,a[1],a[2]],steel,0,lipInterior);
+      }
+     }
+     prior=row;
+    }
+   }
+   mapSurfaceTriangles(m,start,m.p.length,(x,Y,Z)=>[(64+55*(Y-y)/radius)/2048,(64+55*(Z-z)/radius)/2048]);
+  }
+ }
+ return m;
+}
 function buildTobinYardFittings({mesh,box,tube,quad,panel}){
  const m=mesh(),bronze='#93724d',steel='#5f6360',dark='#403c35';
  m.surfaceAtlas='art/greyhaven-door-materials.webp';m.closedSolids=true;
  const rod=(a,b,r,color,n=12)=>tube(m,a,b,r,r,color,n);
- for(const z of [-.574,.452])panel(m,[-3.855,1.116,z],[.034,2.219,.065],bronze,0);
  const x=-3.17,z=-.86;
  panel(m,[x,.65,z],[.62,1.3,.25],dark,1);
  panel(m,[x,1.309,z],[.658,.027,.277],steel,1);

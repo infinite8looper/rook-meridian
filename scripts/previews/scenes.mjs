@@ -206,7 +206,7 @@ const senetDoorStudy={...scenes['tobin-back-door'],cleanFrame:true,viewport:{wid
 const senetDetailStudy={...senetDoorStudy,requireNativeWebGL:true,losslessStill:true,viewport:{...senetDoorStudy.viewport,deviceScaleFactor:3}};
 const senetCanvasStudy={...senetDoorStudy,canvas:true,losslessStill:true,viewport:{width:3344,height:1882}};
 const senetTurnStudy={...senetDoorStudy,elapsed:5,viewport:{width:1672,height:942},motion:{frames:156,hz:24}};
-const senetDetailTurn={...senetTurnStudy,viewport:senetCanvasStudy.viewport,requireNativeWebGL:true,losslessFrames:true};
+const senetDetailTurn={...senetTurnStudy,viewport:{width:1920,height:1080,deviceScaleFactor:2},requireNativeWebGL:true,losslessFrames:true};
 export const recipes={...scenes,...meshProbes,...castProbes,'study-senet-door':senetDoorStudy,'study-senet-detail':senetDetailStudy,'study-senet-detail-canvas':senetCanvasStudy,'study-senet-turn':senetTurnStudy,'study-senet-detail-turn':senetDetailTurn};
 export function previewFilename(name){
  const scene=recipes[name];

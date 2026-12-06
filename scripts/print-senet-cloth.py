@@ -113,6 +113,7 @@ def surface_grain(box):
 
 shoulder_grain=surface_grain((776,600,846,713))
 elbow_grain=surface_grain((713,694,792,790))
+sleeve_atlas=Image.new("RGB",(2048,2048))
 for i,photo in enumerate(forearms):
     # Both sides of the deltoid meet in the middle of the uninterrupted sleeve
     # in the doorway painting. Unwrap it across the seam, then return to the
@@ -157,8 +158,25 @@ for i,photo in enumerate(forearms):
         gy=650*v+offset+14*np.sin(2*np.pi*around+v)
         grain+=weight*map_coordinates(swatch,np.broadcast_arrays(gy,gx),order=1,mode="reflect")
     result+=grain[:,:,None]
-    tile=Image.fromarray(np.uint8(np.clip(result,0,255))).resize((size//2,size),Image.Resampling.LANCZOS)
+    dyed=Image.fromarray(np.uint8(np.clip(result,0,255)))
+    tile=dyed.resize((size//2,size),Image.Resampling.LANCZOS)
     atlas.paste(tile,(i*size//2,size))
+    # A half sleeve is about 18 cm around and 65 cm long. Lay the individual
+    # threads in garment coordinates, continuous along both cut-piece edges.
+    # In a 2/1 twill the warp floats over two picks before passing under one.
+    cloth=np.asarray(dyed.resize((1024,2048),Image.Resampling.BICUBIC),dtype=float)
+    y,x=np.mgrid[:2048,:1024]
+    circ=(x+.5)/1024 if i==0 else 2-(x+.5)/1024
+    down=(y+.5)/2048
+    warp=225*circ+.42*np.sin(22*down+2*np.pi*circ)+.16*np.sin(71*down)
+    pick=808*down+.24*np.sin(4*np.pi*circ+19*down)
+    over=((np.floor(warp)+np.floor(pick))%3)!=0
+    # Rounded yarn crowns catch a narrow highlight. A dark interstice stays
+    # at each crossing even where a neighbouring thread comes to the surface.
+    ridge=np.where(over,np.sin(np.pi*(warp%1)),np.sin(np.pi*(pick%1)))
+    loft=.96+.095*(ridge-.50)+.012*np.cos(2*np.pi*(pick/17+warp/13))
+    sleeve_atlas.paste(Image.fromarray(np.uint8(np.clip(cloth*loft[:,:,None],0,255))),(1024*i,0))
+sleeve_atlas.save(art/"senet-sleeve-twill.webp",quality=96,method=6)
 
 # The fourth quarter stores independent regions for the fittings applied over
 # the shirt. Keep gutters so smaller mip levels cannot sample a neighboring trim.

@@ -252,9 +252,9 @@ function buildFieldSleeve(part,side,{mesh,tube,deckContour,fitCrewGarment,restin
   for(const [row,col] of vertices){
    const k=col%segments,a=k*Math.PI*2/segments;
    const length=1-row/levels,t=upper?.009+.553*length:.524+.467*length;
-   const u=(back?.5:0)+.008+.484*Math.acos(clamp(Math.cos(a),-1,1))/Math.PI;
+   const u=(back?.5:0)+(.5+1023*Math.acos(clamp(Math.cos(a),-1,1))/Math.PI)/2048;
    m.p.push(...rings[row][k]);m.n.push(...normals[row][k]);m.c.push(.57,.42,.27);m.e.push(-1);
-   m.uv.push(...atlasQuarter(2,u,t));
+   m.uv.push(u,t);
   }
  }
  // Cover the small upper and lower openings with the same fabric. The cuff
@@ -265,7 +265,7 @@ function buildFieldSleeve(part,side,{mesh,tube,deckContour,fitCrewGarment,restin
    const k=(i+1)%segments,verts=(j===0)===(side>0)?[center,row[i],row[k]]:[center,row[k],row[i]];
    for(const p of verts){
     m.p.push(...p);m.n.push(0,j===0?-1:1,0);m.c.push(.50,.36,.22);m.e.push(-1);
-    m.uv.push(...atlasQuarter(2,.21,upper?.09:.82));
+    m.uv.push(.21,upper?.09:.82);
    }
   }
  }
@@ -277,7 +277,7 @@ function buildFieldSleeve(part,side,{mesh,tube,deckContour,fitCrewGarment,restin
   deckContour(m,[0,0,0],[[-.247,.037,.035],[-.243,.038,.036],[-.218,.040,.038],[-.213,.038,.037]],cloth,32);
   mapSurfaceTriangles(m,start,m.p.length,(x,y,z,c)=>{
    const angle=Math.atan2(z,side*x),u=(c[2]<0?.5:0)+.25-.239*Math.cos(angle);
-   return atlasQuarter(2,u,.879+.111*clamp((-.213-y)/.034,0,1));
+   return [u,.879+.111*clamp((-.213-y)/.034,0,1)];
   });
   tube(m,[side*.036,-.232,.008],[side*.040,-.232,.009],.0036,.0036,'#65523f',10);
  }
