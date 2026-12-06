@@ -45,7 +45,7 @@ function moveOuterPatrol(e,s,dt){
  updateSphereInterceptor(e,dt);
  if(flyCityPatrolArrival(e,s,dt))return true;
  const victim=outerVictim(e,s);
- if(victim&&dist(e.pos,victim.pos)<2500){
+ if(victim){
   if(dist(e.pos,victim.pos)<550)return false;
   steerPatrol(e,victim.pos,325,dt);
   if(!e.cruise&&dist(e.pos,victim.pos)<e.weaponBank.guard.range){

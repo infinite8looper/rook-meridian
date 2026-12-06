@@ -116,13 +116,8 @@ function outerObjective(s){
  return r.course?expeditionMark('Approach beyond the ochre moon',outerMoonFix):null;
 }
 function outerVictim(e,s){
- if(e.outerRaid!=null)return nearest([flight,...expeditionShips().filter(q=>!q.expeditionFoe)],e.pos);
+ if(e.outerRaid!=null||e.outerGuard!=null)return sphereFighterTarget(e,s.outerFlight);
  if(e.spherePart||s.phase==='cross'&&s.aligned&&!e.expeditionFoe)return null;
- const g=e.outerGuard;
- if(g!=null){
-  if(!e.passSlot&&g<3)return flight;
-  const paired=[3,0,2,1][g];return expeditionShip('sortie'+paired+'-'+(e.passSlot===2?1:0))||expeditionShip('orrel');
- }
  if(e.outerPair!=null){
   const sector=[1,3,2,0][e.outerPair];
   return nearest(expeditionHostiles().filter(q=>q.outerGuard===sector),e.pos);

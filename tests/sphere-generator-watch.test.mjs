@@ -168,7 +168,9 @@ test('the patrols arriving after all four losses leave an already open airlock u
  const run=outerFlight();
  run(`for(let i=0;i<4;i++)lose(i);tick(5.01);moon();reload();tick(.02);`);
  assert.ok(run("expeditionState().phase==='cross'&&r().moonLosses===4&&!lines().some(k=>['outerOne','outerTwo','outerDrop'].includes(k))&&!world.some(e=>e.spherePart==='outerDome')"));
- assert.ok(run("outerVictim(expeditionShip('outer0-0'),expeditionState())===flight"));
+ run(`const guard=expeditionShip('outer0-0');flight.pos=V.add(guard.pos,[0,120,0]);
+  outerVictim(guard,expeditionState());tick(1.01);`);
+ assert.ok(run("outerVictim(guard,expeditionState())===flight"));
 });
 
 test('the pilot can request docking during the five-second discharge, cancel, and return after scouting the opening',()=>{

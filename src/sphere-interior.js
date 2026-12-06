@@ -135,11 +135,7 @@ function innerVictim(e,s){
   if(!r.bearing)return null;
   return nearest([flight,...expeditionShips().filter(q=>!q.expeditionFoe)],e.pos);
  }
- if(e.innerRaid!=null){
-  const attacking=expeditionHostiles().filter(q=>q.innerRaid!=null&&q.passSlot<3).slice(0,3);
-  if(attacking.includes(e))return flight;
-  return expeditionShip(e.passSlot%2?'ward':'kade');
- }
+ if(e.innerRaid!=null)return sphereFighterTarget(e,r);
  return nearest(expeditionHostiles().filter(q=>q.innerRaid!=null&&dist(q.pos,e.pos)<1800),e.pos);
 }
 function moveInnerActor(e,s,dt){

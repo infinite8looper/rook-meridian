@@ -195,6 +195,56 @@ function visitSphereHardware(e,contact){
  }
  return hit;
 }
+// Both sides of the sphere set PlayerEnemyClamp to 3,4. Each fighter keeps
+// its own one-second target timer and remembers its pilot across save/load.
+function sphereFighterTarget(e,run,random=Math.random){
+ const bank=npcWeaponBank(e),clock=run.clock;
+ const watch=bank.targetWatch??={next:clock+1-random(),role:null};
+ const resolve=role=>role==='pilot'?flight:role?expeditionShip(role)||null:null;
+ const previous=resolve(watch.role);
+ if(clock<=watch.next)return previous?.docked?null:previous;
+ watch.next+=1+Math.floor(clock-watch.next);
+ let contacts=[];
+ const members=[];
+ let targeters=0;
+ if(p.hull>0&&dist(e.pos,flight.pos)<5000)contacts.push(flight);
+ const wing=e.outerGuard!=null?'outerGuard':e.outerRaid!=null?'outerRaid':'innerRaid';
+ for(const ship of world){
+  if(!ship.expeditionRole||!isFlightVessel(ship))continue;
+  if(ship.expeditionFoe){
+   if(ship.weaponBank?.targetWatch?.role==='pilot')targeters++;
+   if(ship[wing]===e[wing]&&!ship.cruise)members.push(ship);
+  }else if(dist(e.pos,ship.pos)<5000)contacts.push(ship);
+ }
+ const leader=members.reduce((first,ship)=>ship.passSlot<first.passSlot?ship:first,e);
+ const ordered=resolve(leader.weaponBank?.targetWatch?.role);
+ // Ambient assault wingmen wait for a target and operate inside a shorter
+ // radius around their leader. The scripted moon guards have a 10 km leash.
+ const leaderRange=e.cityPatrol?2500:10000;
+ if(leader!==e){
+  if(e.cityPatrol&&!ordered)return previous?.docked?null:previous;
+  contacts=contacts.filter(candidate=>dist(leader.pos,candidate.pos)<=leaderRange);
+ }
+ if(contacts.length>16)contacts.length=16;
+ let selected=null;
+ if(contacts.length){
+  const hasPilot=contacts[0]===flight;
+  if(hasPilot&&targeters>4&&contacts.length>1)contacts.shift();
+  const pick=contacts[Math.floor(random()*contacts.length)];
+  if(hasPilot&&targeters<3)selected=flight;
+  else selected=contacts.includes(previous)?previous:pick;
+ }
+ // The story fighter profile orders an intact formation onto its leader's
+ // target. A lost lead passes command to the next surviving slot.
+ if(selected&&leader!==e)selected=ordered?.docked?null:ordered;
+ watch.role=selected===flight?'pilot':selected?.expeditionRole||null;
+ if(selected&&leader===e)for(const member of members){
+  if(member===e)continue;
+  const follower=npcWeaponBank(member);
+  (follower.targetWatch??={next:clock+1-random()}).role=watch.role;
+ }
+ return selected;
+}
 function sphereContact(e,from,axis,limit=Infinity){
  if(e.spherePart==='cityField'){
   // The visible meridians mark the continuous hemispherical force field.
