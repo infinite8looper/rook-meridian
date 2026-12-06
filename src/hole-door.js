@@ -92,9 +92,12 @@ function savedHoleDoorStates(){
  }
  const record=Object.keys(active).length?{holeDoors:active}:{};
  const goal=getE(flight.auto);
- if(!transit&&surveyedHolePassage(goal)&&(flight.autoMode==='dock'||flight.autoMode==='use')){
-  record.holeApproach={key:locationKey(goal),mode:flight.autoMode,vel:flight.vel.slice(),
+ const built=surveyedBuiltGate(goal);
+ if(!transit&&(built||surveyedHolePassage(goal))&&(flight.autoMode==='dock'||flight.autoMode==='use')){
+  const approach={key:locationKey(goal),mode:flight.autoMode,vel:flight.vel.slice(),
    throttle:flight.throttle,cruise:flight.cruise,charge:flight.charge};
+  if(built){record.builtApproach=approach;if(flight.builtApproach?.gate===goal.builtGate.id)approach.route=flight.builtApproach}
+  else record.holeApproach=approach;
  }
  return record;
 }
@@ -112,11 +115,15 @@ function restoreHoleDoorStates(){
 }
 
 function resumeHoleApproach(){
- const saved=p.loc?.holeApproach;
+ const built=p.loc?.builtApproach,saved=built||p.loc?.holeApproach;
  if(!saved||transit||saved.mode!=='dock'&&saved.mode!=='use'||!Array.isArray(saved.vel)||
     saved.vel.length!==3||!saved.vel.every(Number.isFinite))return;
- const goal=world.find(e=>surveyedHolePassage(e)&&locationKey(e)===saved.key);
+ const goal=world.find(e=>(built?surveyedBuiltGate(e):surveyedHolePassage(e))&&locationKey(e)===saved.key);
  if(!goal)return;
+ const route=built?.route;
+ if(route&&route.gate===goal.builtGate.id&&Array.isArray(route.points)&&route.points.length<=6&&
+    Number.isInteger(route.at)&&route.at>=0&&route.at<route.points.length&&
+    route.points.every(point=>Array.isArray(point)&&point.length===3&&point.every(Number.isFinite)))flight.builtApproach=route;
  flight.auto=goal.id;flight.autoMode=saved.mode;flight.engineKill=false;focusId=goal.id;
  flight.vel=saved.vel.slice();flight.speed=V.len(flight.vel);
  flight.throttle=clamp(saved.throttle||0,0,1);flight.cruise=!!saved.cruise;flight.charge=saved.charge||0;
