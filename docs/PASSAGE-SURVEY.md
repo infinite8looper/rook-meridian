@@ -36,6 +36,12 @@ Once the terminal accepts a free or post-campaign pilot, a natural hole keeps th
 
 Rook Meridian checks both the braking path and the next 180 metres of manual travel. An obstructed approach can use a different point on the same circle. The clearance check samples 24 azimuths before considering a displacement along the same axis. All 136 charted mouths had an unobstructed on-ring option in the geographic survey.
 
+### The tunnel heard from the ship
+
+A surveyed free-flight hole starts the ship’s departure cue and a centred wind on admission. The wind continues through the system switch at seven seconds. The arrival cue starts at ten seconds, and the wind stops at 10.4 seconds while the ship is braking. The arrival sound cuts off when the pilot regains control at twelve seconds. The original ship descriptor supplies two crossing cues. Its travel effect loops and its 1.5-second white flash changes only the picture. [Original jump descriptors](https://github.com/HeIIoween/opensirius/blob/59ea961ad227433e8b51f8dff6d39c17fcba8250/DATA/FX/jumpeffect.ini) · [Effect bindings](https://github.com/HeIIoween/opensirius/blob/59ea961ad227433e8b51f8dff6d39c17fcba8250/DATA/FX/effects.ini) · [Ship effect lifetime](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/freelancer/Client/jump_effect.cpp#L601-L617) · [Wind cutoff](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/freelancer/Client/jump_effect.cpp#L822-L859)
+
+Rook Meridian synthesizes its own mono wind and crossing sounds. The mix uses the saved passage clock, so reopening a slot or resuming after a pause plays the remaining audio. Master volume controls the effect independently of music and voice.
+
 ### The tunnel seen from the ship
 
 Compare the Texas–New York crossing in Session 2 at 5:12:30.509, 5:12:31.510 and 5:12:34.513. In the first frame the icy eye fills about a quarter of the gameplay width. In the second, a broken white arc spreads toward the pilot and a warmer sheet passes on the left. The walls darken in the third. The system switch whites out both ship and sky around 5:12:36.5. The receiving tunnel is visible again around 5:12:39. Record the chase camera with F5, select the Texas hole to New York and engage Dock. The flight HUD returns when manual flight unlocks. The cockpit view retains the physical windshield frame through the crossing. [Original gameplay](https://archive.org/details/sinatar_Freelancer_2003)

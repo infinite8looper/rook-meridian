@@ -104,7 +104,8 @@ function transitStart(e){if(transit||warp)return;const restriction=concordGateRe
  }
  if(hole)holdHoleTerminal(e,flight.pos);
  say(lane?'Lane coupling confirmed. Maintain formation.':hole?'Gravitational shear stable. Hold this heading.':'You are clear to jump. Line up on the blue lights.',hole?'Ship computer':'Lane control');
- sound('jump',{transit:lane?'lane':hole?'hole':'gate'});notify(lane?'Trade lane coupling':hole?'Jump hole synchronized':'Jump clearance granted')
+ if(!transit.holePhase)sound('jump',{transit:lane?'lane':hole?'hole':'gate'});
+ notify(lane?'Trade lane coupling':hole?'Jump hole synchronized':'Jump clearance granted')
 }
 // Keep the entire initial manual flight leg clear. Several reciprocal gates
 // have a trade-lane frame almost exactly at the old fixed release distance.
