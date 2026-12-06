@@ -94,7 +94,7 @@ function buildBeckfordLab({mesh,box,tube,quad,join,cap,panel}){
  // Conduit runs, a fluted ceramic socket and a pull paddle hang inside the shade.
  for(let i=0;i<5;i++)tube(m,bell(0,.007-i*.006,0),bell(0,.011-i*.006,0),.029,.029,ivory,24);
  bar(bell(.082,-.047,2.1),bell(.082,-.096,2.1),.002,steel,8);
- const eye=[.416,1.212,-.368],lensA=V.mix(beckfordBench.stone,eye,.36),lensB=V.mix(beckfordBench.stone,eye,.65);
+ const eye=[.422,1.217,-.365],lensA=V.mix(beckfordBench.stone,eye,.36),lensB=V.mix(beckfordBench.stone,eye,.65);
  bar([.43,top,-.075],[.43,1.10,-.075],.012,steel);
  bar([.43,1.10,-.075],lensB,.012,bronze);
  tube(m,lensA,lensB,.030,.037,iron,32);

@@ -2916,6 +2916,58 @@ test('Hearth speech opens only the speaking face and the lower lip returns to it
  assert.ok(state.gap>.008&&state.gap<.020&&state.upperMove<.003&&state.noseMove<.0004&&state.rest<1e-6,JSON.stringify(state));
 });
 
+test('Senet closes her lips over the teeth and opens them over articulated crowns and tongue',()=>{
+ const run=game();
+ const views=run(`(()=>{
+   const head=Landmarks.deckHead('senet'),skin=new DeckJointSkin(head);
+   const headEnd=hearthHeadFaces.length,mouthEnd=headEnd+crewMouthFaces.length;
+   function inspect(jaw){
+     const points=skin.pose([0,0,0,1],jaw).p,counts=[0,0,0];
+     // Cast a narrow grid of frontal rays through both lips. Only the foremost
+     // triangle on each ray contributes, including the skin and inner lips.
+     for(const x of [-.018,-.009,.001,.010,.019]){
+       const layers=new Float32Array(160).fill(-Infinity),surface=new Int8Array(160).fill(-1);
+       for(let at=0;at<mouthEnd;at+=3){
+         const i=at*3,ax=points[i],bx=points[i+3],cx=points[i+6];
+         if(x<Math.min(ax,bx,cx)||x>Math.max(ax,bx,cx))continue;
+         const ay=points[i+1],by=points[i+4],cy=points[i+7];
+         const det=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax);
+         if(det<=1e-10)continue;
+         const low=Math.max(0,Math.ceil((Math.min(ay,by,cy)-.040)/.00025));
+         const high=Math.min(159,Math.floor((Math.max(ay,by,cy)-.040)/.00025));
+         for(let j=low;j<=high;j++){
+           const y=.040+j*.00025;
+           const b=((x-ax)*(cy-ay)-(y-ay)*(cx-ax))/det;
+           const c=((bx-ax)*(y-ay)-(by-ay)*(x-ax))/det;
+           if(b<0||c<0||b+c>1)continue;
+           const z=points[i+2]+b*(points[i+5]-points[i+2])+c*(points[i+8]-points[i+2]);
+           if(z<=layers[j])continue;
+           layers[j]=z;
+           surface[j]=at<headEnd?-1:crewMouthVertices[13*crewMouthFaces[at-headEnd]+12];
+         }
+       }
+       for(const material of surface)if(material>=0)counts[material]++;
+     }
+     return counts;
+   }
+   const closed=inspect(0),open=inspect(.83);
+   const motion=[0,1,2].map(material=>{
+     let best=-1;
+     for(let at=headEnd;at<mouthEnd;at++){
+       if(crewMouthVertices[13*crewMouthFaces[at-headEnd]+12]!==material)continue;
+       if(best<0||head.p[3*at+2]>head.p[3*best+2])best=at;
+     }
+     return head.p[3*best+1]-skin.p[3*best+1];
+   });
+   return [closed,open,inspect(0),motion];
+ })()`);
+ const [closed,open,closedAgain,[upper,lower,tongue]]=Array.from(views,v=>Array.from(v));
+ assert.deepEqual(closed,[0,0,0]);
+ assert.ok(open.every(n=>n>0),JSON.stringify(open));
+ assert.ok(Math.abs(upper)<1e-6&&lower>.008&&tongue>.007&&Math.abs(tongue-lower)<.004);
+ assert.deepEqual(closedAgain,closed);
+});
+
 test('Hearth saves the walk across the bar and the window overlooks the actual ward doors',()=>{
  const run=game();
  run(`p=newPilot('classic');spawnLocal();beginHearthRecruitment();
@@ -4963,7 +5015,7 @@ test('Van Esch sights along the loupe and withdraws his measuring hand before Ro
  spawnLocal();let scientist=false,tip,eye;
  renderer.mesh=(key,mesh,at,scale,axes)=>{
    if(key.startsWith('arrival uniform '))scientist=key==='arrival uniform van-esch';
-   if(key==='arrival head van-esch')eye=mountToWorld([.031,.144,.09],at,axes,1);
+   if(key==='arrival head van-esch')eye=mountToWorld([.0405,.144,.102],at,axes,scale);
    if(scientist&&key==='resting hand -1')tip=mountToWorld([-.007,-.0098,.1763],at,axes,1);
  };
  showBeckford();const measured=tip.slice(),before=eye.slice();
@@ -4973,7 +5025,7 @@ test('Van Esch sights along the loupe and withdraws his measuring hand before Ro
  const notes=['ticket','ladder'].map(e=>{p.havenStone={evidence:e};return beckfordLines().some(row=>row===beckfordTalk[e])});
  `);
  assert.ok(run("Math.abs(focusRadius-.020)<.003&&measured[0]>.285&&measured[0]<.315&&clear&&dist(tip,measured)>.20"));
- assert.ok(run("dist(before,[.416,1.212,-.368])<.003&&notes.every(Boolean)&&jaws.p.length>0"));
+ assert.ok(run("dist(before,[.422,1.217,-.365])<.003&&notes.every(Boolean)&&jaws.p.length>0"));
 });
 
 test('a pilot berthed early at Beckford restores at the intake with unfinished dialogue and crew intact',()=>{
@@ -9833,6 +9885,35 @@ test('Tobin keeps the excavation rack aboard until signed and resumes the worksh
  const home=p.senetSheltered&&p.chapter===5&&p.rank>=10&&p.rep['Bounty Hunters Guild']===-70&&p.rep['Bretonia Police']===0&&p.rep['Liberty Navy']===-90;`);
  assert.equal(run('count'),21);
  for(const name of ['legacy','held','restored','signed','onward','home'])assert.ok(run(name),name);
+});
+
+test('Senet turns from her chest and eyes and puts both hands on the cart before the wheels travel',()=>{
+ const run=game();run(`p=newPilot('classic');Object.assign(p,{system:'Leeds',port:'Leeds',chapter:4,senetPanels:'aboard'});
+ p.mission={source:'story',index:4,step:ClassicStory[4].steps.findIndex(s=>s.quillRoom==='shop'),n:0,system:p.system,wickPassage:true};
+ spawnLocal();showExpeditionRoom();for(let i=0;i<tobinHomeLines.indexOf('shopClear');i++)expeditionRoomAction('next');
+ let chest,head,eyes,cart,role='',grips={};
+ renderer.mesh=(key,build,pos,scale,axes,material)=>{
+  if(key.startsWith('arrival uniform '))role=key.slice('arrival uniform '.length);
+  if(key==='arrival uniform senet')chest=axes[2];
+  if(key==='arrival head senet'){head=axes[2];eyes=material.eyes}
+  if(key==='Greyhaven panel cart')cart=pos.slice();
+  if(role==='senet'&&key.startsWith('tool grip ')){
+   const side=Number(key.split(' ').at(-1));grips[side]=mountToWorld([0,-.035,.09],pos,axes,scale);
+  }
+ };
+ const visit=p.mission.shopVisit,yaw=axis=>Math.atan2(axis[0],axis[2]);
+ let ext=0,eyeLead=0;
+ for(let i=0;i<=42;i++){visit.age=i/20;renderTobinHome(0);ext=Math.max(ext,Math.abs(normAngle(yaw(head)-yaw(chest))));eyeLead=Math.max(eyeLead,Math.abs(eyes[0]))}
+ const parked=cart.slice();expeditionRoomAction('next');let early=0,contact=0,seen=0;
+ for(let i=1;i<99;i++){
+  visit.walk=i/100;renderTobinHome(0);
+  if(visit.walk<=.23)early=Math.max(early,dist(cart,parked));
+  if(visit.walk>=.23)for(const side of [-1,1])if(grips[side]){
+   contact=Math.max(contact,dist(grips[side],V.add(cart,[-.36,1.02,-side*.127])));seen++;
+  }
+ }`);
+ assert.ok(run("ext<=.941&&ext>.7&&eyeLead>.20"),run('[ext,eyeLead].join()'));
+ assert.ok(run("early<.00001&&cart[0]-parked[0]>1.1&&seen>145&&contact<.008"),run('[early,seen,contact].join()'));
 });
 
 test('Senet writes the saved custody signature with the pencil held between her fingers',()=>{

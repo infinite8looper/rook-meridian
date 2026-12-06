@@ -200,5 +200,10 @@ for(const role of ['senet','rook','kade','tobin','doctor','mair','lookout','van-
   castProbes['cast-'+role+'-'+view]={kind:'castProbe',role,view,viewport:{width:480,height:590}};
  }
 }
-export const recipes={...scenes,...meshProbes,...castProbes};
+// A clean frame of the normal doorway conversation at the illustration's
+// native aspect ratio. The public screenshot keeps its gameplay controls.
+const senetDoorStudy={...scenes['tobin-back-door'],cleanFrame:true,viewport:{width:1672,height:941}};
+const senetDetailStudy={...senetDoorStudy,viewport:{width:3344,height:1882}};
+const senetTurnStudy={...senetDoorStudy,elapsed:0,viewport:{width:1672,height:942},motion:{frames:156,hz:24}};
+export const recipes={...scenes,...meshProbes,...castProbes,'study-senet-door':senetDoorStudy,'study-senet-detail':senetDetailStudy,'study-senet-turn':senetTurnStudy};
 export function previewFilename(name){return name+(recipes[name].motion?'.mp4':'.webp')}

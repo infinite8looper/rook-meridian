@@ -116,6 +116,17 @@ function foundryFilm(evaluate){
   return burning+' breakup frames, '+separated+' separated hull frames';
  }};
 }
+function senetTurnFilm(evaluate,hz){
+ let glance=false,returned=false,walked=false;
+ return {async frame(i){
+   if(i===Math.round(2.55*hz))await evaluate("ui.querySelector('[data-action=\"expedition:next\"]').click()");
+   const [key,age,walk]=await evaluate("(()=>{const s=p.mission.shopVisit;return [s.key,s.age,s.walk]})()");
+   glance||=key==='shopClear'&&age>.55;returned||=key==='shopClear'&&age>1.75;walked||=key==='intro'&&walk>.64;
+ },finish(){
+   if(!glance||!returned||!walked)throw Error('Doorway study missed the glance, return look or trolley walk');
+   return 'look to yard, look to pilot and first trolley movement';
+ }};
+}
 function depotFilm(evaluate){
  let approaching=false,cameraFrames=0,burning=0,wreck=0;
  return {async frame(){
@@ -234,7 +245,7 @@ async function capture(name,url,take){
    const {frames,hz}=scenes[name].motion,dir=path.join(drafts,name);
    await mkdir(dir);
    const haven=scenes[name].havenOpening!=null,hearth=scenes[name].hearthArrival!=null,bar=!!scenes[name].hearthBar,visit=scenes[name].visit,opening=haven||hearth||bar||!!visit;
-   const film=visit?await workshopFilm(evaluate,visit,hz):bar?await barFilm(evaluate):hearth?await hearthFilm(evaluate):haven?await havenFilm(evaluate):scenes[name].depot?depotFilm(evaluate):scenes[name].foundryCasualty?foundryFilm(evaluate):scenes[name].kind==='custody'?valveFilm(evaluate,scenes[name].shot==='trolley'):await projectorFilm(evaluate);
+   const film=scenes[name].kind==='tobinHome'?senetTurnFilm(evaluate,hz):visit?await workshopFilm(evaluate,visit,hz):bar?await barFilm(evaluate):hearth?await hearthFilm(evaluate):haven?await havenFilm(evaluate):scenes[name].depot?depotFilm(evaluate):scenes[name].foundryCasualty?foundryFilm(evaluate):scenes[name].kind==='custody'?valveFilm(evaluate,scenes[name].shot==='trolley'):await projectorFilm(evaluate);
    for(let i=0;i<frames;i++){
     if(!opening||i)await evaluate('gameLoop(lastRender+1000/'+hz+')');
     await film.frame(i);

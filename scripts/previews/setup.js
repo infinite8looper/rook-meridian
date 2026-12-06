@@ -1155,6 +1155,9 @@ async function preparePreview(scene){
  // Art.opacity fades freshly decoded maps in over 450 ms of wall time.
  await new Promise(resolve=>setTimeout(resolve,500));
  paint();if(dockVista)renderPortVista();await document.fonts.ready;
+ if(scene.cleanFrame){
+  for(const layer of [ui,overlay,backdrop,document.getElementById('toast')])layer.style.visibility='hidden';
+ }
  if(scene.signal){
   for(const control of [...ui.deck.lamps,ui.deck.throttle]){
    const b=control.getBoundingClientRect();

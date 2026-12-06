@@ -132,7 +132,9 @@ class DeckRaster {
  texture(image){
   if(!image)return null;
   let levels=this.materials.get(image);if(levels)return levels;
-  levels=[];const ratio=Math.min(1,1024/Math.max(image.width,image.height));
+  // Only the large, near-camera field uniform needs its full weave map.
+  const maxSide=(image.currentSrc||'').endsWith('/senet-garment-materials.webp')?2048:1024;
+  levels=[];const ratio=Math.min(1,maxSide/Math.max(image.width,image.height));
   let w=Math.max(1,Math.round(image.width*ratio)),h=Math.max(1,Math.round(image.height*ratio));
   let source=image;
   while(true){
@@ -161,7 +163,7 @@ class DeckRaster {
  }
  mesh(obj,camera){
   const mesh=obj.obj.m,{c,e,uv,surfaceAtlas}=mesh,{basis,scale,mode}=obj;
-  this.eyes=obj.eyes;
+  this.eyes=obj.eyes;this.fittedEyes=!!mesh.speechShape;
   let shape=mesh;
   if(obj.rotation){
    if(!this.joints.has(mesh))this.joints.set(mesh,new DeckJointSkin(mesh));
@@ -247,6 +249,12 @@ class DeckRaster {
     if(actor&&camera.enclosedWorkroom){q[5]*=.74;q[8]*=.48}
     if(mode===27){
      q[5]=.27+.15*Math.max(0,bounce)+Math.max(0,e[k])*1.45;
+     if(camera.wetYardTime!=null){
+      const X=obj.pos[0]+basis[0][0]*x*scale[0]+basis[1][0]*y*scale[1]+basis[2][0]*z*scale[2];
+      const Z=obj.pos[2]+basis[0][2]*x*scale[0]+basis[1][2]*y*scale[1]+basis[2][2]*z*scale[2];
+      const outside=smoothStep(clamp(Math.max(-3.98-X,-2.55-Z)/.27,0,1));
+      q[5]+=outside*(.38+.25*Math.max(ny,0));q[8]*=1-outside;
+     }
     }
     if(mode===26){
      // The software path shades the same six fixed pendants at vertices.
@@ -367,7 +375,10 @@ class DeckRaster {
      pixels[at]=red*matLight;pixels[at+1]=green*matLight;pixels[at+2]=blue*matLight;
     }else if(map){
      let su=u*invZ,sv=v*invZ;
-     if(this.eyes&&sv>.19&&sv<.24){
+     if(this.eyes&&this.fittedEyes&&su>.819&&sv>.51&&sv<.70){
+      const side=su<.905?1:-1,[x,y]=this.eyes;
+      su-=.14*(.0487*x-.0512*side*y);sv-=.14*(-.1194*side*x-.1141*y);
+     }else if(this.eyes&&!this.fittedEyes&&sv>.19&&sv<.24){
       const px=su*2-Math.floor(su*2),side=px<.5?-1:1,x=(px-(side<0?.432:.561))/.034;
       const y=(sv*2*.346/.279-(su<.5?.521:.512)+side*.004*x)/.022;
       const mask=1-smoothStep(clamp((x*x+y*y-.35)/.65,0,1));

@@ -14,6 +14,17 @@ from PIL import Image
 from scipy.ndimage import binary_closing, distance_transform_edt, label, map_coordinates
 
 
+def head_coordinates(raw):
+    xyz = raw.copy()
+    xyz[:,0] *= .124
+    xyz[:,1] = np.interp(raw[:,1], [5.18,5.87,6.20,6.47,6.56,6.909,7.284,7.46,7.70,8.4967],
+                         [1.264,1.335,1.414,1.439,1.450,1.498,1.536,1.555,1.582,1.681])
+    xyz[:,2] = .123*raw[:,2]-.069
+    # Ease the lower, flared edge of the neck into the existing uniform collar.
+    xyz[:,2] += .031*np.clip((6.22-raw[:,1])/.35, 0, 1)
+    return xyz
+
+
 def read_head(path,shape=None):
     if hashlib.sha256(path.read_bytes()).hexdigest() != "8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c":
         raise ValueError("Use the MPFB source pinned in docs/HUMAN-ANIMATION-RESEARCH.md")
@@ -80,14 +91,7 @@ def read_head(path,shape=None):
         q = uv[selected]
         u, v = ((q-q.min(axis=0))/np.ptp(q, axis=0)).T
         uv[selected] = np.column_stack((box[0]+(box[2]-box[0])*u, box[1]+(box[3]-box[1])*(1-v)))
-    xyz = raw.copy()
-    xyz[:,0] *= .124
-    xyz[:,1] = np.interp(raw[:,1], [5.18,5.87,6.20,6.47,6.56,6.909,7.284,7.46,7.70,8.4967],
-                         [1.264,1.335,1.414,1.439,1.450,1.498,1.536,1.555,1.582,1.681])
-    xyz[:,2] = .123*raw[:,2]-.069
-    # Ease the lower, flared edge of the neck into the existing uniform collar.
-    neck = np.clip((6.22-raw[:,1])/.35, 0, 1)
-    xyz[:,2] += .031*neck
+    xyz = head_coordinates(raw)
     faces = np.array(triangles)
     a,b,c = xyz[faces].transpose(1,0,2)
     normals = np.zeros_like(points)
@@ -199,6 +203,128 @@ def write_speech_shape(path, rest):
         for i in use:
             out.write(" "+",".join(map(str,[i,*delta[i],*normal[i]]))+",\n")
         out.write("];for(let i=0;i<edits.length;i+=7)crewSpeechShape.set(edits.slice(i+1,i+7),edits[i]*6)}\n")
+
+
+def write_mouth(path, teeth_obj, teeth_fit):
+    """Use teeth/teeth_base from the April 2024 CC0 MakeHuman system assets.
+
+    https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip
+    """
+    for source, sha in [
+        (path, "8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c"),
+        (teeth_obj, "f55198069e55d360c4b4cc7ecb1cc292b2c7665753ab8b65eabf46a8783f2875"),
+        (teeth_fit, "9edc3deff3bb97a95c791878064dd069a74a38f95ea6d9707a9ba68d888b3b5c"),
+    ]:
+        if hashlib.sha256(source.read_bytes()).hexdigest() != sha:
+            raise ValueError(f"Unexpected MakeHuman source: {source}")
+
+    def face_ids(line):
+        return [int(token.split("/")[0])-1 for token in line.split()[1:]]
+
+    helpers = {name: [] for name in ("helper-upper-teeth", "helper-lower-teeth", "helper-tongue")}
+    body, group = [], ""
+    for line in path.read_text().splitlines():
+        if line.startswith("v "):
+            body.append(line.split()[1:4])
+        elif line.startswith("g "):
+            group = line.split()[1]
+        elif line.startswith("f ") and group in helpers:
+            helpers[group].append(face_ids(line))
+    body = np.asarray(body, float)
+    jaw = np.zeros_like(body)
+    target = np.loadtxt(Path(__file__).with_name("cast-shapes")/"mouth-open.target.gz")
+    jaw[target[:,0].astype(int)] = .38*target[:,1:]
+    lower = np.unique(helpers["helper-lower-teeth"])
+    upper = np.unique(helpers["helper-upper-teeth"])
+
+    # The offsets in the proxy were authored on a differently proportioned hm08.
+    # Apply the per-axis scaling declared in its binding file before articulation.
+    lines = teeth_fit.read_text().splitlines()
+    scales = []
+    for axis, letter in enumerate("xyz"):
+        a, b, span = next(line.split()[1:] for line in lines if line.startswith(letter+"_scale "))
+        scales.append(abs(body[int(a),axis]-body[int(b),axis])/float(span))
+    fit = np.loadtxt(lines[lines.index("verts 0")+1:])
+    anchors, weights = fit[:,:3].astype(int), fit[:,3:6]
+    if not np.isin(anchors, np.r_[upper,lower]).all():
+        raise ValueError("Dental mesh includes unexpected helpers")
+    tooth_rest = np.einsum("ij,ijk->ik", weights, body[anchors])+fit[:,6:9]*scales
+    tooth_delta = np.einsum("ij,ijk->ik", weights, jaw[anchors])
+    # Rotate each offset about its three cage anchors as the mandible opens.
+    closed, opened = body[lower], body[lower]+jaw[lower]
+    left, _, right = np.linalg.svd((closed-closed.mean(0)).T@(opened-opened.mean(0)))
+    rotation = left@right
+    on_jaw = np.isin(anchors, lower).all(axis=1)
+    offsets = fit[on_jaw,6:9]*scales
+    tooth_delta[on_jaw] += offsets@rotation-offsets
+
+    # The donor has a connected gum and palate plus 32 separate crown islands.
+    # Keep crowns through the second premolars, the extent visible through the lips.
+    tooth_faces = [face_ids(line) for line in teeth_obj.read_text().splitlines() if line.startswith("f ")]
+    adjacency = {i:set() for i in range(len(fit))}
+    for face in tooth_faces:
+        for i in face:
+            adjacency[i].update(face)
+    crowns = set()
+    while adjacency:
+        stack, island = [next(iter(adjacency))], set()
+        while stack:
+            i = stack.pop()
+            if i in adjacency:
+                island.add(i)
+                stack.extend(adjacency.pop(i))
+        ids = list(island)
+        single_arch = on_jaw[ids].all() or np.isin(anchors[ids],upper).all()
+        if single_arch and tooth_rest[ids,2].mean()>1.26:
+            crowns.update(island)
+    selected = sorted(crowns)
+    order = {v:i for i,v in enumerate(selected)}
+    faces = [[order[i] for i in f] for f in tooth_faces if f[0] in order]
+    materials = on_jaw[selected].astype(int)
+    # Seat both arches against the fitted lips. The source crowns overlap at
+    # closure; the upper front edge extends below the relaxed upper lip.
+    tooth_rest[:,1] -= np.where(on_jaw,.041,.029)
+    tooth_rest[:,2] -= np.where(on_jaw,.024,.012)
+
+    # The tongue rests on the moving floor of the mouth. Carry the dorsum with
+    # the jaw and fade its translation toward the pharynx, retaining the donor's
+    # own small deformations of the tongue surface.
+    tongue_ids = np.unique(helpers["helper-tongue"])
+    tongue = body[tongue_ids].copy()
+    # In this neutral speech pose the tip rests inside the lower incisors.
+    settle = smooth((tongue[:,2]-.94)/.40)
+    tongue[:,1] -= .052*settle
+    tongue[:,2] -= .037*settle
+    follow = smooth((tongue[:,2]-.71)/.56)
+    jaw_tongue = (tongue-closed.mean(0))@rotation+opened.mean(0)-tongue
+    tongue_delta = follow[:,None]*jaw_tongue+jaw[tongue_ids]
+    order = {v:len(selected)+i for i,v in enumerate(tongue_ids)}
+    faces.extend([order[i] for i in f] for f in helpers["helper-tongue"])
+    materials = np.r_[materials,np.full(len(tongue),2)]
+    triangles = np.array([[f[0],f[i],f[i+1]] for f in faces for i in range(1,len(f)-1)])
+    raw = np.vstack((tooth_rest[selected],tongue))
+    rest = head_coordinates(raw)
+    posed = head_coordinates(raw+np.vstack((tooth_delta[selected],tongue_delta)))
+
+    def normals(points):
+        a,b,c = points[triangles].transpose(1,0,2)
+        area = np.cross(b-a,c-a)
+        result = np.zeros_like(points)
+        for i in range(3):
+            np.add.at(result, triangles[:,i], area)
+        return result/np.maximum(1e-12,np.linalg.norm(result,axis=1)[:,None])
+
+    n = normals(rest)
+    rows = np.column_stack(((rest-[0,1.392,0])*10000,n*1000,(posed-rest)*10000,
+                            (normals(posed)-n)*1000,materials))
+    with Path("src/crew-mouth-anatomy.js").open("w") as out:
+        out.write("// Pinned CC0 MakeHuman Teeth_Base and hm08 tongue, fitted by scripts/fit-hearth-heads.py --dentition.\n")
+        for name, data in (("crewMouthVertices",rows),("crewMouthFaces",triangles)):
+            out.write("const "+name+"=[\n")
+            for row in np.array_split(np.rint(data).astype(int).flatten(),
+                                      np.arange(26,data.size,26)):
+                out.write(" "+",".join(map(str,row))+",\n")
+            out.write("];\n")
 
 
 def smooth(x):
@@ -346,6 +472,14 @@ def bake(raw, uv, faces, charts, only=None):
         # Keep the photographed skin across the jaw hinge and onto the neck.
         neck_skin=sample(front,.516+.074*np.clip(x/.69,-1,1),
                          front_marks[0]+.033+.026*np.clip((6.25-y)/.32,0,1))
+        if role=="senet":
+            # Register the real neck below the jaw. A single frontal patch
+            # concealed the tendon that runs from the ear into the collar.
+            down=np.clip((6.24-y)/.66,0,1)
+            front_neck=sample(front,.553-.133*np.clip(x/.64,-1,1),.752+.096*down)
+            side_neck=sample(profile,.495+.120*np.clip((z-.45)/.65,-1,1),.684+.128*down)
+            flank=smooth((np.abs(x)-.27)/.29)
+            neck_skin=front_neck+(side_neck-front_neck)*flank[:,None]
         under=smooth((6.53-y)/.34)*smooth((1.36-z)/.44)
         rgb+=under[:,None]*(neck_skin-rgb)
         rgb[names=="mouth"]=[70,41,40]
@@ -382,8 +516,13 @@ def bake_warrant_screen():
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("obj",type=Path)
+    parser.add_argument("--dentition",nargs=2,type=Path,metavar=("TEETH_OBJ","TEETH_MHCLO"),
+                        help="Fit the CC0 MakeHuman system assets teeth_base.obj and teeth_base.mhclo")
     parser.add_argument("--role",choices=["rook","doctor","bartender","kade","van-esch","mair","lookout","tobin","senet"])
     args=parser.parse_args()
+    if args.dentition:
+        write_mouth(args.obj,*args.dentition)
+        raise SystemExit(0)
     raw,xyz,normals,uv,faces,charts=read_head(args.obj)
     if not args.role or args.role=="tobin":
         write_aged_face(args.obj,(raw,xyz,normals,uv,faces,charts))

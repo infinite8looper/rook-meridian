@@ -221,7 +221,7 @@ class SpaceRenderer{
    vec3 w=pos+orient*(point*scale);localN=n;normal=normalize(orient*(n/scale));em=aE;loc=point;fromEye=eye-w;gl_Position=project(w);
   }`,
   (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec2 surfaceUV;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief,surfaceAtlas;uniform float atlasReady;uniform float hasTex,hasRelief,fogDensity;uniform vec4 deckLightUV;uniform vec4 revealPlane;uniform vec3 fogColor,sceneLight;uniform float roomLight;uniform mat3 orient;
-  uniform vec3 eye;uniform vec2 pupilShift;uniform float enclosedWorkroom,workSurfaceY;uniform vec4 workLamps[3];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
+  uniform vec3 eye;uniform vec2 pupilShift;uniform float fittedSpeech;uniform float enclosedWorkroom,workSurfaceY,wetYardTime;uniform vec4 workLamps[3];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
   ${cloudLight}
   vec4 sphereSample(sampler2D source,vec2 uv){${planetSampling}}
   vec3 orbitalTile(sampler2D map,vec3 p,vec3 w){
@@ -329,7 +329,13 @@ class SpaceRenderer{
     }
     float bounce=.5+.5*nn.y;
     vec2 atlas=surfaceUV;
-    if((pupilShift.x!=0.||pupilShift.y!=0.)&&atlas.y<.24&&atlas.y>.19){
+    if(fittedSpeech>.5&&atlas.x>.819&&atlas.y>.51&&atlas.y<.70){
+     // The two eyeball UV islands are mirrored and tilted. This Jacobian is
+     // measured at each pupil on the fitted mesh; lids and cheeks stay still.
+     float side=atlas.x<.905?1.:-1.;
+     atlas-=.14*vec2(.0487*pupilShift.x-.0512*side*pupilShift.y,
+                    -.1194*side*pupilShift.x-.1141*pupilShift.y);
+    }else if(fittedSpeech<.5&&(pupilShift.x!=0.||pupilShift.y!=0.)&&atlas.y<.24&&atlas.y>.19){
      vec2 patch=vec2(fract(atlas.x*2.),atlas.y*2.*.346/.279);
      float side=patch.x<.5?-1.:1.,x=(patch.x-(side<0.?.432:.561))/.034;
      float y=(patch.y-(atlas.x<.5?.521:.512)+side*.004*x)/.022;
@@ -381,6 +387,22 @@ class SpaceRenderer{
     if(hasRelief>.5&&nn.y>.35&&abs(loc.y-workSurfaceY)<.0045){
      vec2 uv=deckLightUV.xy+loc.xz*deckLightUV.zw;
      result*=texture2D(relief,clamp(uv,0.,1.)).r;
+    }
+    if(wetYardTime>=0.){
+     vec3 worldAt=eye-fromEye;
+     float outside=smoothstep(0.,.27,max(-3.98-worldAt.x,-2.55-worldAt.z));
+     // A wet surface reflects more of the overcast at grazing angles.
+     // A small dispersing ring perturbs the reflection after each drop.
+     float top=smoothstep(.76,.96,nn.y),rainFilm=top*step(worldAt.y,.065);
+     vec2 cell=worldAt.xz*3.7;
+     float seed=fract(sin(dot(floor(cell),vec2(31.7,71.1)))*4375.9);
+     float age=fract(wetYardTime*.85+seed);
+     float ring=sin(63.*(length(fract(cell)-.5)-age*.56))*exp(-18.*abs(length(fract(cell)-.5)-age*.56))*(1.-age);
+     float fresnel=.07+.53*pow(1.-max(dot(view,nn),0.),3.);
+     vec3 yard=paint*(vec3(.58,.66,.73)+vec3(.26,.28,.30)*max(nn.y,0.));
+     yard=mix(yard,vec3(.40,.49,.56),clamp(rainFilm*(fresnel+.05*ring),0.,.52));
+     yard=mix(yard,vec3(.50,.61,.70),.64*(1.-exp(-.032*length(fromEye))));
+     result=mix(result,yard,outside);
     }
     result+=paint*max(em,0.)*1.45;
    }
@@ -816,6 +838,7 @@ class SpaceRenderer{
    const lamps=camera.workLamps?.flatMap(point=>[point[0]-camera.eye[0],point[1]-camera.eye[1],point[2]-camera.eye[2],point[3]??1])||[];
    while(lamps.length<12)lamps.push(0,0,0,0);
    gl.uniform1f(this.loc(this.geo,'enclosedWorkroom'),camera.enclosedWorkroom?1:0);
+   gl.uniform1f(this.loc(this.geo,'wetYardTime'),camera.wetYardTime??-1);
    gl.uniform4fv(this.loc(this.geo,'workLamps[0]'),lamps);this.hadWorkLamps=!!camera.workLamps;
   }
   gl.uniform1i(this.loc(this.geo,'envTex'),1);gl.activeTexture(gl.TEXTURE0)
@@ -1259,7 +1282,8 @@ class SpaceRenderer{
  }
  finish(opaqueDeck=false){const gl=this.gl;
  if(!gl&&opaqueDeck){
-  const ratio=Math.min(1,960/this.canvas.width,720/this.canvas.height);
+  const maxWidth=this.cam.closeupDetail?1920:960,maxHeight=this.cam.closeupDetail?1080:720;
+  const ratio=Math.min(1,maxWidth/this.canvas.width,maxHeight/this.canvas.height);
   const w=Math.max(1,Math.round(this.canvas.width*ratio)),h=Math.max(1,Math.round(this.canvas.height*ratio));
   if(!this.deckRaster||this.deckRaster.width!==w||this.deckRaster.height!==h)this.deckRaster=new DeckRaster(w,h);
   this.deckRaster.draw(this);

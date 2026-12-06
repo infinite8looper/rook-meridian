@@ -4494,24 +4494,43 @@
     for(const index of hearthHeadFaces){
       const at=index*8,v=hearthHeadVertices;
       const edit=index*6,shape=crewAgedFace,speech=crewSpeechShape;
-      m.speechShape.push(speech[edit]*.0001*width,speech[edit+1]*.0001,speech[edit+2]*.0001*depth,
-        speech[edit+3]*.001/width,speech[edit+4]*.001,speech[edit+5]*.001/depth);
       const x=(v[at]+age*shape[edit])*.0001,y=(v[at+1]+age*shape[edit+1])*.0001,z=(v[at+2]+age*shape[edit+2])*.0001;
-      m.p.push(x*width,y,z*depth);
+      // Bring the relaxed lower vermilion into contact with the upper lip.
+      // The donor's full opening and the fixed upper lip retain their shape.
+      const seal=.0017*clamp((-speech[edit+1]-50)/65,0,1)*clamp((z-.098)/.012,0,1)
+        *clamp(1-Math.abs(y-.063)/.008,0,1);
+      m.speechShape.push(speech[edit]*.0001*width,speech[edit+1]*.0001-seal,speech[edit+2]*.0001*depth,
+        speech[edit+3]*.001/width,speech[edit+4]*.001,speech[edit+5]*.001/depth);
+      // The flared base ends below the turned-up collar in every head pose.
+      const collar=fieldworker?smoothStep(clamp(-y/.092,0,1)):0;
+      m.p.push(x*width*(1-.32*collar),y+seal-.030*collar,z*depth*(1-.20*collar));
       m.n.push(...unit([(v[at+3]+age*shape[edit+3])/width,v[at+4]+age*shape[edit+4],(v[at+5]+age*shape[edit+5])/depth]));
       m.uv.push(v[at+6]*.0001,v[at+7]*.0001);
       m.c.push(...skin);m.e.push(y<=crewLipY&&z>.053?-3:0);
     }
-    const rim=hearthNeckHem.map(index=>hearthHeadVertices.slice(index*8,index*8+3).map((q,i)=>q*.0001*[width,1,depth][i]));
-    // The triangular cut where the shoulders were removed doubles back at
-    // the tendons. Loft those edges onto a continuous collar opening.
-    // The cut edge now lies beneath the collar, including around the nape.
-    // Cap it in place rather than pulling a flared neck through a narrow
-    // cylinder, which exposed alternating dark triangles on bare skin.
+    const mouthTones=['#bcad9b','#9f8978','#714247'].map(rgb);
+    for(const index of crewMouthFaces){
+      const v=crewMouthVertices,i=index*13;
+      m.p.push(v[i]*.0001*width,v[i+1]*.0001,v[i+2]*.0001*depth);
+      m.n.push(...unit([v[i+3]/width,v[i+4],v[i+5]/depth]));
+      m.speechShape.push(v[i+6]*.0001*width,v[i+7]*.0001,v[i+8]*.0001*depth,
+        v[i+9]*.001/width,v[i+10]*.001,v[i+11]*.001/depth);
+      // Light reaches the projecting incisors before the back of the arch or
+      // tongue. Both renderers shade these occluded surfaces with the scene lamps.
+      const front=clamp((v[i+2]-770)/300,0,1),tissue=v[i+12];
+      const light=tissue===2?.32+.38*front:.43+.53*front;
+      m.c.push(...scale(mouthTones[tissue],light));m.e.push(0);m.uv.push(-1,0);
+    }
+    const rim=hearthNeckHem.map(index=>{
+      const at=index*8,v=hearthHeadVertices,y=v[at+1]*.0001,c=fieldworker?smoothStep(clamp(-y/.092,0,1)):0;
+      return [v[at]*.0001*width*(1-.32*c),y-.030*c,v[at+2]*.0001*depth*(1-.20*c)];
+    });
+    // The donor skin traverses each hem edge from j to i. Close it in the
+    // opposite order, including where the cut doubles back at the tendons.
     const neckCenter=mean(rim);
     for(let i=0;i<rim.length;i++){
       const j=(i+1)%rim.length;
-      tri(m,neckCenter,rim[j],rim[i],'#846249',0,add(neckCenter,[0,.10,0]));
+      tri(m,neckCenter,rim[i],rim[j],'#846249');
     }
     while(m.uv.length<m.p.length/3*2)m.uv.push(-1,0);
     const random=grow(kade?7182:pilot?9461:doctor?872:fieldworker?42231:shipwright?32145:fitter?18327:lookout?63241:scientist?39251:13074);
@@ -4546,10 +4565,10 @@
     if(fieldworker){
       // The bun is pinned above the occiput. Curved locks overlap a small
       // continuous core, with thinner wisps unwinding toward the temples.
-      const center=[.003,.265,-.079],first=m.p.length;
+      const center=[.022,.241,-.094],first=m.p.length;
       deckContour(m,center,[[-.063,.023,.021],[-.050,.047,.041],[-.025,.065,.053],
         [0,.071,.059],[.028,.064,.053],[.049,.044,.037],[.060,.018,.016]],'#332a25',36);
-      mapSurfaceTriangles(m,first,m.p.length,(x,y,z)=>[.909+x*.88,.954+(y-.265)*.42]);
+      mapSurfaceTriangles(m,first,m.p.length,(x,y,z)=>[.909+x*.88,.954+(y-.241)*.42]);
       for(let i=0;i<54;i++){
         const phase=i*2.39996,r=.98+.066*random();
         const rows=Array.from({length:20},(_,j)=>{
@@ -4559,6 +4578,22 @@
           return {p:add(center,[r*.071*out[0],r*.064*out[1],r*.059*out[2]]),out,w:.0039*full,d:.0018*full};
         });
         deckHairLock(m,rows,3,[.653,.83+.10*random(),.30],5);
+      }
+      // Loose coils catch the window light around the pinned hair. They
+      // turn back into the same bun at both ends instead of floating off it.
+      for(let i=0;i<42;i++){
+        const a=i*2.39996,lat=-.48+random()*1.64,phase=random()*TAU;
+        const axis=unit([Math.cos(a)*Math.cos(lat),Math.sin(lat),Math.sin(a)*Math.cos(lat)]);
+        const along=unit(cross(axis,[0,1,0])),across=cross(axis,along);
+        const root=add(center,[.065*axis[0],.058*axis[1],.054*axis[2]]);
+        const height=.004+.013*random(),sweep=.014+.016*random();
+        const rows=Array.from({length:17},(_,j)=>{
+          const t=j/16,arch=Math.sin(Math.PI*t),wave=phase+t*5.4;
+          const q=add(root,add(scale(along,(t-.5)*sweep),add(scale(axis,arch*height),scale(across,.0065*arch*Math.sin(wave)))));
+          const radius=.00033+.00065*arch;
+          return {p:q,out:axis,w:radius,d:radius*.65};
+        });
+        deckHairLock(m,rows,3,[.650,.847+.093*random(),.30],4);
       }
       for(const side of [-1,1])for(let i=0;i<5;i++){
         const start=side*(.64+.104*i),phase=random()*TAU;
@@ -7262,6 +7297,7 @@
     return m;
   }
   globalThis.Landmarks=Object.freeze({
+    tobinYardFittings:()=>cache.tobinYardFittings??=buildTobinYardFittings({mesh,box,tube,quad,panel:mappedRoomPanel}),
     tobinWorkshop:()=>cache.tobinWorkshop??=buildTobinShop({mesh,box,tube,quad,cap,panel:mappedRoomPanel}),
     tobinCastor:()=>cache.tobinCastor??=buildTobinCastor({mesh,tube}),
     tobinPanelCart:()=>cache.tobinPanelCart??=buildTobinPanelCart({mesh,box,tube}),

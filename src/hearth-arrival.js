@@ -107,25 +107,28 @@ function arrivalActor(actor,t){
  const highHip=Math.min(.924+.009*weight,...feet.map(f=>f.lift+.13+Math.sqrt(Math.max(0,.80**2-f.reach**2))));
  const hip=highHip+((actor.seatHeight??.60)-highHip)*seated;
  const lateral=weight*.025,lean=(role==='porter'?-.095:-.022)+(actor.seatLean||0),breath=.0023*Math.sin(t*1.56+phase*4);
- const body=V.basis(weight*.035,lean,weight*.012),waist=[lateral,hip+.034+breath,0];
+ const body=V.basis(weight*.035+(actor.chestTurn||0),lean,weight*.012),waist=[lateral,hip+.034+breath,0];
  const origin=V.sub(waist,V.mul(body[1],.88)),neck=mountToWorld([0,1.392,0],origin,body,1);
  const family=role==='father'||role==='daughter';
  const pub=role==='kade'||role==='bartender';
  const lookout=role==='lookout',shipwright=role==='tobin',fieldworker=role==='senet';
  const skin='art/deck-heads.webp',scientist=role==='van-esch',fitter=role==='mair',civil=role==='rook'||role==='doctor'||scientist||fitter||lookout||shipwright||fieldworker,tailored=civil||role==='kez'||family||pub;
- const clothes=fieldworker?'art/senet-fieldwork.webp':shipwright?'art/greyhaven-shipwright.webp':lookout?'art/lantern-lookout.webp':fitter?'art/lantern-fitter.webp':scientist?'art/beckford-researcher.webp':pub?'art/hearth-bar-workwear.webp':role==='kez'||family?'art/arrival-travelwear.webp':civil?'art/arrival-workwear.webp':'art/deck-uniforms.webp';
- const portrait=scientist||fitter||lookout||shipwright||fieldworker?clothes:pub?'art/hearth-bar-cast.webp':family?'art/arrival-family.webp':civil?'art/arrival-faces.webp':role==='kez'?'art/arrival-survivors.webp':skin;
+ const clothes=fieldworker?'art/senet-garment-materials.webp':shipwright?'art/greyhaven-shipwright.webp':lookout?'art/lantern-lookout.webp':fitter?'art/lantern-fitter.webp':scientist?'art/beckford-researcher.webp':pub?'art/hearth-bar-workwear.webp':role==='kez'||family?'art/arrival-travelwear.webp':civil?'art/arrival-workwear.webp':'art/deck-uniforms.webp';
+ const portrait=fieldworker?'art/senet-fieldwork.webp':scientist||fitter||lookout||shipwright?clothes:pub?'art/hearth-bar-cast.webp':family?'art/arrival-family.webp':civil?'art/arrival-faces.webp':role==='kez'?'art/arrival-survivors.webp':skin;
  const headTexture=pub||civil?'art/'+role+'-skin.webp':family?'art/family-head-wrap.webp':role==='kez'?'art/survivor-head-wrap.webp':portrait;
  const clinical=role==='doctor'||role==='porter'||role==='orderly',medicalMesh=role==='rook'||!civil&&clinical;
  const color=role==='kez'?'#a8a77d':role==='porter'?'#b1c4bc':role==='orderly'?'#c8bcaa':'#ffffff';
  r.mesh('arrival uniform '+role,()=>tailored?Landmarks.hearthCoat(role):Landmarks.deckUniform(medicalMesh?'medic':'guard'),world(origin),fit?[scale*chest,scale,scale*fit.depth]:scale,worldAxes(body),24,color,clothes);
  const eye=world(V.add(neck,[0,.143,.07])),delta=V.sub(look,eye);
- const neckYaw=clamp(Math.atan2(V.dot(delta,root[0]),V.dot(delta,root[2])),-1.08,1.08);
+ const torsoYaw=weight*.035+(actor.chestTurn||0),neckLimit=actor.neckLimit??1.08;
+ const neckYaw=torsoYaw+clamp(normAngle(Math.atan2(V.dot(delta,root[0]),V.dot(delta,root[2]))-torsoYaw),-neckLimit,neckLimit);
  const pitch=clamp(Math.atan2(delta[1],Math.hypot(delta[0],delta[2])),-.57,.36);
- const head=V.basis(neckYaw,pitch,.01*weight);
+ const head=V.basis(neckYaw,pitch,.01*weight+(actor.headTilt||0));
+ const eyes=actor.eyeLead?[clamp(normAngle(Math.atan2(V.dot(delta,root[0]),V.dot(delta,root[2]))-neckYaw),-.42,.42),
+   clamp(Math.atan2(delta[1],Math.hypot(delta[0],delta[2]))-pitch,-.20,.20)]:null;
  const neckSkin=deckCounterRotation(head.map(axis=>body.map(parent=>V.dot(axis,parent))));
- const headOrigin=fit?V.add(neck,V.mul(body[1],.018)):neck;
- r.mesh('arrival head '+role,()=>Landmarks.deckHead(role),world(headOrigin),scale*(fit?.head??(role==='daughter'?1.16:1)),worldAxes(head),{mode:24,neck:neckSkin,jaw:actor.jaw??arrivalSpeech(t,role)},'#ffffff',headTexture);
+ const headOrigin=fit?V.add(neck,V.mul(body[1],fieldworker?.003:.018)):neck;
+ r.mesh('arrival head '+role,()=>Landmarks.deckHead(role),world(headOrigin),scale*(fit?.head??(role==='daughter'?1.16:1)),worldAxes(head),{mode:24,neck:neckSkin,eyes,jaw:actor.jaw??arrivalSpeech(t,role)},'#ffffff',headTexture);
  const trouserTile=['senet','mair','van-esch','doctor','lookout'].includes(role)?0:1;
  const workHips=fit?.chest??1;
  if(fit)r.mesh('arrival trouser seat '+role,()=>Landmarks.crewTrousers('pelvis',1,trouserTile),
