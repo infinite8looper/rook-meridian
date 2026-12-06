@@ -192,7 +192,7 @@ function renderBeams(r){
    const span=dist(seat,b.to),grow=Math.min(seatedBeamTaper,span*.5)/span;
    for(let i=0;i<seatedBeamSteps;i++)r.beam(V.mix(seat,b.to,grow*i/seatedBeamSteps),V.mix(seat,b.to,grow*(i+1)/seatedBeamSteps),b.color,b.width*fade*(i+1)/(seatedBeamSteps+1));
    r.beam(V.mix(seat,b.to,grow),b.to,b.color,b.width*fade);
-  }else r.beam(from,b.to,b.color,b.width*fade);
+  }else r.beam(from,b.to,b.color,b.width*fade,!!b.tractor);
   if(b.tractor){for(let i=0;i<7;i++){const t=(age*1.7+i/7)%1;r.glow(V.mix(b.to,from,t),b.color,1.5+2*t)}r.glow(b.to,b.color,4*fade)}else{if(!seat)r.glow(from,b.color,2.5*fade);r.glow(b.to,b.color,2*fade)}
  }
 }

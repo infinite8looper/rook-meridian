@@ -1002,12 +1002,43 @@ class SpaceRenderer{
   gl.activeTexture(gl.TEXTURE0);gl.drawArrays(gl.TRIANGLES,0,obj.count)
  }
  glow(p,color,size){this.particles.push(...p,...(typeof color==='string'?rgb(color):color),size)}
- beam(from,to,color,width=.3){if(!this.rays)this.rays=[];this.rays.push({from,to,color,width})}
+ beam(from,to,color,width=.3,tractor=false){if(!this.rays)this.rays=[];this.rays.push({from,to,color,width,tractor})}
  clipBeam(b){const near=.21,depth=q=>V.dot(V.sub(q,this.cam.eye),this.cam.basis[2]),a=depth(b.from),z=depth(b.to);if(a<near&&z<near)return null;
   let from=b.from,to=b.to;if(a<near)from=V.mix(b.from,b.to,(near-a)/(z-a));else if(z<near)to=V.mix(b.from,b.to,(near-a)/(z-a));return {...b,from,to};
  }
+ drawCanvasTractor(b,a,z){
+  const c=this.ctx,{width:w,height:h}=this.canvas,density=h/(this.canvas.clientHeight||h);
+  const dx=(z.x-a.x)*w,dy=(z.y-a.y)*h,length=Math.hypot(dx,dy);
+  if(length<.5*density)return; // The tip and travelling lights still mark a head-on pull.
+  const nx=-dy/length,ny=dx/length,focal=h/(2*this.lens[1]);
+  const nearWidth=Math.min(18*density,Math.min(w,h)*.025),farWidth=Math.min(nearWidth,2.4*density);
+  const start=focal*b.width/a.z,end=focal*b.width/z.z;
+  // Projected physical width varies linearly along the screen segment. Keep the
+  // two depth transitions so an off-screen clipped emitter cannot erase the taper.
+  const cuts=[0,1];
+  for(const boundary of [nearWidth,farWidth]){
+   const t=(boundary-start)/(end-start);
+   if(t>0&&t<1)cuts.push(t);
+  }
+  const sections=cuts.sort((x,y)=>x-y).map(t=>({
+   x:a.x*w+dx*t,y:a.y*h+dy*t,r:Math.max(farWidth,Math.min(nearWidth,start+(end-start)*t))
+  }));
+  c.save();c.globalCompositeOperation='screen';
+  for(const [scale,alpha,color] of [[1,.17,b.color],[.66,.30,b.color],[.35,.53,b.color],[.15,.74,'#fff']]){
+   c.fillStyle=color;c.globalAlpha=alpha;c.beginPath();
+   for(const [i,s] of sections.entries()){
+    const x=s.x+nx*s.r*scale,y=s.y+ny*s.r*scale;
+    if(i===0)c.moveTo(x,y);else c.lineTo(x,y);
+   }
+   for(let i=sections.length-1;i>=0;i--){const s=sections[i];c.lineTo(s.x-nx*s.r*scale,s.y-ny*s.r*scale)}
+   c.closePath();c.fill();
+  }
+  c.restore();
+ }
  drawBeams(){const gl=this.gl;if(!this.rays?.length)return;const rays=this.rays.map(b=>this.clipBeam(b)).filter(Boolean);if(!rays.length)return;
-  if(!gl){const c=this.ctx;for(const b of rays){const a=this.project(b.from),z=this.project(b.to);c.save();c.globalCompositeOperation='screen';c.strokeStyle=b.color;c.shadowColor=b.color;c.shadowBlur=8;c.lineWidth=Math.max(2,b.width*5);c.beginPath();c.moveTo(a.x*this.canvas.width,a.y*this.canvas.height);c.lineTo(z.x*this.canvas.width,z.y*this.canvas.height);c.stroke();c.restore()}return}
+  if(!gl){const c=this.ctx;for(const b of rays){const a=this.project(b.from),z=this.project(b.to);
+   if(b.tractor){this.drawCanvasTractor(b,a,z);continue}
+   c.save();c.globalCompositeOperation='screen';c.strokeStyle=b.color;c.shadowColor=b.color;c.shadowBlur=8;c.lineWidth=Math.max(2,b.width*5);c.beginPath();c.moveTo(a.x*this.canvas.width,a.y*this.canvas.height);c.lineTo(z.x*this.canvas.width,z.y*this.canvas.height);c.stroke();c.restore()}return}
   const data=[];for(const b of rays){const axis=V.unit(V.sub(b.to,b.from)),view=V.unit(V.sub(this.cam.eye,V.mix(b.from,b.to,.5)));let side=V.cross(axis,view);if(V.len(side)<.001)side=this.cam.basis[0];side=V.unit(side);const ends=[b.from,b.to],colors=rgb(b.color),vertices=[];
    for(let i=0;i<2;i++){const width=Math.max(b.width,Math.max(.1,this.project(ends[i]).z)*this.lens[1]*2/this.canvas.height*2);for(const sign of [-1,1])vertices.push([...V.add(ends[i],V.mul(side,width*sign)),...colors,sign]);}
    for(const i of [0,1,2,2,1,3])data.push(...vertices[i]);

@@ -45,7 +45,7 @@ Physical phone checks still include motion permission, neutral calibration in ha
 
 ## Beam and docking observations
 
-Chrome WebGL captures at 1440 × 900 now confirm:
+Earlier Chrome WebGL captures at 1440 × 900 recorded these flight and docking observations.
 
 - Actual collection removes the loose canister, adds one Scrap Metal unit, and draws a turquoise tether with traveling particles.
 - Normal repeated Ionshear firing draws a cyan beam from the ship toward the aim point.
@@ -56,15 +56,17 @@ Chrome WebGL captures at 1440 × 900 now confirm:
 
 ![A fitted energy weapon firing from the player’s ship](https://infinite8looper.github.io/rook-meridian/previews/weapon-volley.webp?capture=8e9220d77605e9d5)
 
-Cockpit/turret views, near-camera beam clipping in live flight, Canvas fallback, launch motion and full-speed transition smoothness still need separate visual verification.
+The cockpit and Canvas checks below follow up on these captures. Full-speed docking transition smoothness still needs visual verification.
 
 ## Cockpit and turret follow-up
 
-Near-camera tractor fixtures were inspected in cockpit and rear-facing turret views; both retain a visible tether. A cockpit departure exposed an 18.59-world-unit camera jump from the external approach camera to the normal cockpit camera. Departure now uses the selected flight view throughout, including the cockpit overlay. The same live-browser measurement is now zero. Automated checks verify matching eye, orientation and field of view at launch handoff for chase, cockpit and turret views. Full-speed animation assessment and Canvas fallback remain open.
+Near-camera tractor fixtures retained a visible tether in cockpit and rear-facing turret views. A cockpit departure exposed an 18.59-world-unit camera jump from the external approach camera to the normal cockpit camera. Departure now uses the selected flight view throughout, including the cockpit overlay. The same live-browser measurement is now zero. Automated checks verify matching eye, orientation and field of view at launch handoff for chase, cockpit and turret views.
 
 ## Canvas renderer
 
 `node scripts/browser-smoke.mjs --canvas` disables WebGL in its own disposable tab before the game loads. It runs the same flight, tractor pixel-difference, timed docking and dealer checks using Canvas pixel reads. Both renderer modes pass.
+
+Paired Chrome captures showed weapon fire and cargo recovery in cockpit, chase and aft views with both renderers. A direct incoming shot appeared as a point in the aft window. A second NPC firing across that window exposed the length of its beam. In moving Canvas flights at 1000 × 750 and emulated 390 × 844 (2× density), the revised tractor shaft remained visible in all three views at about 110 m and 1.35 km. An 844 × 390 landscape run also showed the extending tip and the shortening shaft during retrieval at 39–42 m/s.
 
 The software path previously enlarged 192-pixel cached ship images and rounded viewing angles to 1/16 radian. It now projects mesh triangles continuously, including bank and nonuniform scale, clips polygons at the near plane, and sorts faces for drawing. Tests cover small-angle motion, scale and near-plane clipping. It retains simpler lighting, planet discs and approximate painter ordering; heavy scenes and slower machines still need performance assessment.
 

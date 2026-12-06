@@ -458,7 +458,7 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Compare fixed weapon platforms in every frontier system. Rift-5 (25), Hollow Dawn (4) and Hollow Crown (4) now stand at their charted fixes, and Hollow Dusk’s two carry the charted hull.
 - [x] Far Passage's two Unioners platforms guard the miners' own base on the surveyed shipping chart. Both gates, both holes and the freeport share its coordinate system, including all thirteen lane rings.
 - [x] Place Northwake’s six defended rock platforms, two rival berths, four jump openings and twelve orbital relays on the original chart. [Source and flight geometry](RESEARCH.md#northwake-shipping-lanes-and-base-defenses)
-- [x] Restore Aster's two fortified stations, two Xenos pickets, eleven active and nine broken lane rings and three dark-matter clouds. The southern shipping lane now carries all four original corporate fleets. The independent northern lane and port populations, patrol schedules and cloud lightning remain open. [Source chart](RESEARCH.md#aster-shipping-lanes-defense-stations-and-freight-wrecks)
+- [x] Restore Aster's two fortified stations, two Xenos pickets, eleven active and nine broken lane rings and three dark-matter clouds. Both shipping lanes carry the four corporate fleets. The northern lane also carries escorted Zoner freighters. The port populations, patrol schedules and cloud lightning remain open. [Source chart](RESEARCH.md#aster-shipping-lanes-defense-stations-and-freight-wrecks)
 - [ ] Place the remaining charted platforms in Lens Reach (6) and Rift-41 (3). Lens Reach uses a generated layout where the charted offsets put a platform beside a rival port. The Rift-41 three sit 10 km below the plane, inside the enlarged world.
 - [ ] Correct the platform hulls and guns that still differ: Drift-23 has ten batteries at 520 points against seven eight-gun company platforms at 1,052.81 and three outlaw rocks at 1,231.79, and Wayfarer’s three have 520 against 657.34.
 - [ ] Compare patrol-path flights in the remaining frontier systems. `scripts/research/platform-census.mjs` lists each chart’s path labels.
@@ -702,7 +702,7 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 
 - [x] Clip camera-crossing beam segments instead of discarding the entire fallback beam.
 - [x] Verify clipping in both directions and fallback draw calls.
-- [ ] Visually inspect weapon/tractor beams in cockpit, chase and rear views in WebGL and Canvas fallback.
+- [x] Visually inspect weapon and tractor beams in cockpit, chase and rear views in WebGL and Canvas. Verify the Canvas tractor taper in moving near- and long-range pulls on desktop and emulated phones in both orientations.
 
 ## Launch handoff
 
