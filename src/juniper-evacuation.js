@@ -378,6 +378,12 @@ function moveEvacuationShip(e,dt){
  const slot=role==='kade'?[88,35,110]:role==='ward'?[-90,30,84]:role==='otto'?[170,60,-70]:role==='orrel'?[-170,45,-70]:[(Number(role.slice(-1))-1)*115,-55,-200];
  followWingSlot(e,dt,slot);return true;
 }
+// M13 Act_AdjHealth adds three quarters of maximum hull to each surviving allied mission ship.
+function repairEvacuationWing(){
+ for(const ally of expeditionShips())if(!ally.expeditionFoe){
+  ally.health=Math.min(ally.maxHealth,ally.health+.75*ally.maxHealth);
+ }
+}
 function evacuationCasualty(e){
  const s=expeditionState(),role=e.expeditionRole;
  if(s.outerFlight){

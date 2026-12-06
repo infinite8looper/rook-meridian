@@ -116,9 +116,7 @@ function recordOuterGeneratorLoss(s){
   const watched=n-(r.moonLosses||0);
   if(watched<1)continue;
   if(watched===1&&!r.centre)r.earlyStrike=true;
-  if(watched===2||watched===4)for(const ally of expeditionShips().filter(e=>!e.expeditionFoe)){
-   ally.health=Math.min(ally.maxHealth,ally.health+.75*ally.maxHealth);
-  }
+  if(watched===2||watched===4)repairEvacuationWing();
   queueFlightOrders(r,lines[watched-1]);
   if(watched===4)queueFlightOrders(r,'outerDoor','outerReply');
  }

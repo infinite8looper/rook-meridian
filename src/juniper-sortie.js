@@ -103,7 +103,7 @@ function updateGateSortie(s,dt){
  }
  if(s.phase==='guard'&&r.clock-r.ambushAt>=2&&!r.marked){r.marked=true;selectExpedition();save()}
  if(s.phase==='guard'&&s.lost.includes('gateCapital')){
-  for(const ally of expeditionShips().filter(e=>!e.expeditionFoe))ally.health=Math.max(ally.health,ally.maxHealth*.75);
+  repairEvacuationWing();
   queueFlightOrders(r,'gateCross');expeditionPhase('open');
  }
  if(mode==='flight')playFlightOrders(r,evacuationTalk,sortieCallSeconds);
