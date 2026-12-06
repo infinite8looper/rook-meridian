@@ -61,7 +61,15 @@
  overview.addEventListener('keydown',event=>{
   const step=event.shiftKey?64:8,offset={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[event.key];
   if(!panel.open||!game.naturalWidth||!offset)return;
-  event.preventDefault();x=Math.max(0,Math.min(1,x+offset[0]/game.naturalWidth));y=Math.max(0,Math.min(1,y+offset[1]/game.naturalHeight));draw();
+  event.preventDefault();
+  // A near-edge preset can place the focus beyond the centre of the last
+  // possible crop. Pan from the rectangle the reviewer is actually seeing.
+  const width=canvases[0].width,height=canvases[0].height;
+  const move=(focus,span,limit,delta)=>{
+   const start=Math.min(limit-span,Math.max(0,Math.round(focus*limit-span/2)));
+   return (Math.min(limit-span,Math.max(0,start+delta))+span/2)/limit;
+  };
+  x=move(x,width,game.naturalWidth,offset[0]);y=move(y,height,game.naturalHeight,offset[1]);draw();
  });
  game.addEventListener('load',draw);painting.addEventListener('load',draw);
  const resize=new ResizeObserver(([entry])=>{deviceBox=entry.devicePixelContentBoxSize?.[0];draw()});
