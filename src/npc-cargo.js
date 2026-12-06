@@ -77,7 +77,8 @@ function scanShip(e){
  if(e.freightCrew)e.scanReport.pilot=freightCrews[e.freightCrew].speaker;
  if(e.walkerPacket)e.scanReport.destination=e.packetOutbound||e.npcPort?.phase==='launch'?laneRoutePort(packetRoute(e).fold)?.name:packetRoute(e).hub;
  if(e.cityGun!=null)Object.assign(e.scanReport,{ship:e.name,shieldType:'No shield fitted',capacitor:null});
- if(e.cityPatrol)Object.assign(e.scanReport,{role:e.passSlot?'Assault wing':'Assault leader',activity:(e.cruise?'Cruise approach':'City defense')+' · D10',magazines:'7 shield batteries · 4 repair nanobots'});
+ if(e.cityPatrol)Object.assign(e.scanReport,{role:e.passSlot?'Assault wing':'Assault leader',activity:(e.cruise?'Cruise approach':e.outerRaid!=null?'Outer sphere patrol':'City defense')+' · D10',magazines:'7 shield batteries · '+(e.guardBots??4)+' repair nanobots'});
+ if(e.outerGuard!=null)Object.assign(e.scanReport,outerGuardReport(e));
  if(e.frontierSlot!=null){
   Object.assign(e.scanReport,{ship:'Choir interceptor',role:'Assault fighter',shieldType:'No shield fitted'});
   for(const registry of ['Nomad Energy Blaster','Nomad Energy Cannon']){

@@ -110,6 +110,38 @@ test('a first watched loss before Kade locates the lock skips her assignment and
  assert.equal(run('sphereOrders()[1]'),'Entrance shield draining');
 });
 
+test('the moon encounter fields twelve D13 fighters with three independent guns and four single-use hull kits',()=>{
+ const run=outerFlight();
+ run(`moon();const guards=()=>expeditionShips().filter(q=>q.outerGuard!=null),leader=()=>expeditionShip('outer0-0'),e=leader();
+  e.yaw=e.roll=e.pitch=0;e.vel=[0,0,0];flight.pos=V.add(e.pos,[0,0,275]);flight.vel=[0,0,0];scanShip(e);
+  const ready=()=>{advanceNpcWeapons(e,.02);updateSphereInterceptor(e,.02);fireCombatSalvo(e,flight.pos,null,.02)};
+  ready();const first=bolts.filter(b=>b.source===e.id);const control=e.weaponBank.guard;
+  const ranges=control.range>=462&&control.range<858,clocks=control.slots.every(k=>k.burst>=1&&k.burst<3&&k.rest>=.5&&k.rest<1.5);
+  control.slots[1].phase=-1.3;for(let n=0;n<18;n++)ready();
+  const follow=bolts.filter(b=>b.source===e.id).slice(3).map(b=>b.mount);
+  const health=e.maxHealth;e.health=.2*health+.001;updateSphereInterceptor(e,.1);const high=e.guardBots===4&&!control.repairing;
+  e.health=.2*health;updateSphereInterceptor(e,.02);updateSphereInterceptor(e,.19);const waiting=e.health===.2*health&&e.guardBots===4;
+  const prior=JSON.stringify(control.slots);reload();const resumed=leader(),clockMatch=JSON.stringify(resumed.weaponBank.guard.slots)===prior;
+  updateSphereInterceptor(resumed,.01);const healed=resumed.health===.35*health&&resumed.guardBots===3;
+  resumed.health=1;updateSphereInterceptor(resumed,1.49);const resting=resumed.health===1&&resumed.guardBots===3;
+  updateSphereInterceptor(resumed,.02);updateSphereInterceptor(resumed,.02);updateSphereInterceptor(resumed,.2);reload();`);
+ assert.ok(run("guards().length===12&&guards().every(q=>q.pilotLevel===13&&npcWeaponMounts(q).length===3&&q.shield===0&&q.missileStock===0)"));
+ assert.ok(run("first.length===3&&new Set(first.map(b=>b.mount)).size===3&&first.every(b=>b.damage===232.300003*.15&&b.ttl===.8&&Math.abs(V.len(b.vel)-750)<1e-8)"));
+ assert.deepEqual(Array.from(run('follow')),['0','2']);
+ assert.ok(run('ranges&&clocks&&high&&waiting&&clockMatch&&healed&&resting'));
+ assert.ok(run("leader().guardBots===2&&leader().health===1+.15*health&&leader().scanReport.magazines==='7 shield batteries · 2 repair nanobots'"));
+});
+
+test('a pre-refit moon guard preserves its hull fraction and known loadout on repeated reloads',()=>{
+ const run=outerFlight();
+ run(`moon();const guard=()=>expeditionShip('outer1-0');flight.pos=V.add(guard().pos,[0,0,200]);scanShip(guard());save();
+  const old=JSON.parse(localStorage.getItem('sirius.pilot.3.classic')),state=old.mission.expeditionState;
+  delete state.outerFlight.guardHull;const before=state.ships['outer1-0'];before.health=110;delete before.guardBots;
+  before.scanReport.activity=undefined;before.scanReport.weapons=[{name:'Ghost Current'}];
+  localStorage.setItem('sirius.pilot.3.classic',JSON.stringify(old));startPilot('classic');reload();`);
+ assert.ok(run("near(guard().health,guard().maxHealth*.4)&&guard().guardBots===4&&guard().scanReport.weapons.length===3&&guard().scanReport.activity.endsWith('D13')"));
+});
+
 test('the total on entry opens the lock even when an earlier loss was outside the moon watchers',()=>{
  const run=outerFlight();
  run(`lose(0);reload();moon();ward().health=12;lose(1);`);
@@ -136,4 +168,5 @@ test('the patrols arriving after all four losses leave an already open airlock u
  const run=outerFlight();
  run(`for(let i=0;i<4;i++)lose(i);tick(5.01);moon();reload();tick(.02);`);
  assert.ok(run("expeditionState().phase==='cross'&&r().moonLosses===4&&!lines().some(k=>['outerOne','outerTwo','outerDrop'].includes(k))&&!world.some(e=>e.spherePart==='outerDome')"));
+ assert.ok(run("outerVictim(expeditionShip('outer0-0'),expeditionState())===flight"));
 });

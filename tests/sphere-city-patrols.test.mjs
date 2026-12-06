@@ -26,7 +26,7 @@ test('entry seeds four-seat D10 cruise formations at the receiving lock before t
   const bearing=r().bearing;moveInnerActor(resumed,state(),.25);`);
  assert.ok(run('count>=4&&count%4===0&&placed&&!bearing&&dist(flight.pos,innerInlet)<6000'));
  assert.ok(run("report.weapons.length===3&&report.weapons.every(w=>w.name===emitter.name)&&report.role.startsWith('Assault')&&report.activity.includes('D10')&&report.shield===0"));
- assert.ok(run('emitter.hitPoints===2632&&emitter.projectileSpeed===750&&emitter.range===600&&Math.abs(emitter.rate-1/.33)<1e-8&&report.maxHull===Math.round(4000*.04*(prefs.difficulty==="Cadet"?.68:prefs.difficulty==="Ace"?1.35:1))'));
+ assert.ok(run('emitter.hitPoints===2632&&emitter.projectileSpeed===750&&emitter.range===600&&Math.abs(emitter.rate-1/.33)<1e-8&&report.maxHull===Math.round(4000*.15*(prefs.difficulty==="Cadet"?.68:prefs.difficulty==="Ace"?1.35:1))'));
  assert.ok(run('saved<1e-8&&dist(first,at)>70&&resumed.health===hp&&dist(vel,resumed.vel)<1e-8&&dist(resumed.pos,at)>70&&r().raids.length===count/4'));
 });
 

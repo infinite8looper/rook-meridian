@@ -35,7 +35,21 @@ function outerSphereSeals(s){
  if(s.phase==='cross'&&shield)world=world.filter(e=>e!==shield);
 }
 function buildOuterSphere(s){
- const r=s.outerFlight,wing=p.mission.sphereWing,gun=U.guns.findIndex(g=>g.name==='Lucero Mk II'),pulse=U.guns.findIndex(g=>g.name==='Ghost Current');
+ const r=s.outerFlight,wing=p.mission.sphereWing,gun=U.guns.findIndex(g=>g.name==='Lucero Mk II'),pulse=U.guns.findIndex(g=>g.registry==='Nomad Laser D10');
+ const oldDifficulty={109:'Cadet',160:'Normal',216:'Ace'}[r.guardHull];
+ if(!r.guardHull||oldDifficulty){
+  const oldHull=r.guardHull||275;
+  r.guardHull=sphereInterceptorHull(oldDifficulty);
+  for(const [role,ship] of Object.entries(s.ships)){
+   if(!/^outer[0-3]-[0-2]$/.test(role)||!Number.isFinite(ship.health))continue;
+   ship.health=r.guardHull*clamp(ship.health/oldHull,0,1);
+   if(ship.maxHealth!=null)ship.maxHealth=r.guardHull;
+   const report=ship.scanReport;
+   if(report?.maxHull>0){
+    report.hull=r.guardHull*clamp(report.hull/report.maxHull,0,1);report.maxHull=r.guardHull;
+   }
+  }
+ }
  if(!r.generatorHull){
   for(const [role,record] of Object.entries(s.ships)){
    if(/^feed[0-3]$/.test(role)&&Number.isFinite(record.health))record.health=record.health/670*outerGeneratorHull;
@@ -79,10 +93,19 @@ function buildOuterSphere(s){
  if(r.wingsAt!=null)for(const [g,fix] of outerWatches.entries()){
   const form=surveyFormation(fix,ridgeHeading,(x,y,z)=>[x,y,z]);
   for(const [i,offset] of [[-25,0,0],[25,0,0],[0,25,0]].entries()){
-   rescueActor('outer'+g+'-'+i,'Choir barrier wing '+(g+1)+' · '+(i+1),38,form.position(offset),275,true,
-    {outerGuard:g,passSlot:i,gunIndex:pulse,gunLoadout:[pulse,pulse,pulse],shield:0,faction:'Nomads',yaw:form.yaw,pitch:form.pitch});
+   const guard=rescueActor('outer'+g+'-'+i,'Choir barrier wing '+(g+1)+' · '+(i+1),38,form.position(offset),r.guardHull,true,
+    {outerGuard:g,passSlot:i,npcHull:cityPatrolHull,pilotLevel:13,gunSlots:3,gunIndex:pulse,gunLoadout:[pulse,pulse,pulse],
+     turretLoadout:[],cmStock:0,mineStock:0,missileStock:0,disruptorStock:0,cargo:{},guardBots:4,
+     shield:0,maxShield:0,shieldType:'No shield fitted',faction:'Nomads',yaw:form.yaw,pitch:form.pitch});
+   if(guard?.scanReport&&!guard.scanReport.activity?.endsWith('D13')){
+    const weapons=scanWeaponRows(guard),active=weapons.find(row=>row.condition!==0);
+    Object.assign(guard.scanReport,{weapons,weapon:active?.name||'No operational guns',weaponClass:active?.tier,
+     launchers:[],ship:cityPatrolHull.name,shieldType:guard.shieldType,...outerGuardReport(guard)});
+    observeWare('gun',pulse,'Ship scan');
+   }
   }
  }
+ for(const group of r.raids||[])buildCityPatrol(s,group);
  return outerObjective(s);
 }
 function outerObjective(s){
@@ -93,7 +116,8 @@ function outerObjective(s){
  return r.course?expeditionMark('Approach beyond the ochre moon',outerMoonFix):null;
 }
 function outerVictim(e,s){
- if(e.spherePart||s.phase==='cross')return null;
+ if(e.outerRaid!=null)return nearest([flight,...expeditionShips().filter(q=>!q.expeditionFoe)],e.pos);
+ if(e.spherePart||s.phase==='cross'&&s.aligned&&!e.expeditionFoe)return null;
  const g=e.outerGuard;
  if(g!=null){
   if(!e.passSlot&&g<3)return flight;
@@ -104,9 +128,48 @@ function outerVictim(e,s){
   return nearest(expeditionHostiles().filter(q=>q.outerGuard===sector),e.pos);
  }
  if(e.expeditionRole==='kade'&&!s.outerFlight.centre)return null;
- return nearest(expeditionHostiles().filter(q=>q.outerGuard!=null&&dist(q.pos,e.pos)<900),e.pos);
+ return nearest(expeditionHostiles().filter(q=>(q.outerGuard!=null||q.outerRaid!=null)&&dist(q.pos,e.pos)<900),e.pos);
+}
+function sphereInterceptor(e){return e.outerGuard!=null||e.outerRaid!=null}
+function sphereInterceptorStores(e){return '7 shield batteries · '+e.guardBots+' repair nanobots'}
+function outerGuardReport(e){
+ return {role:e.passSlot?'Assault wing':'Assault leader',activity:'Generator defense · D13',
+  magazines:sphereInterceptorStores(e)};
+}
+function updateSphereInterceptor(e,dt){
+ const bank=npcWeaponBank(e),control=bank.guard??={
+  range:600*1.1*(.7+.6*Math.random()),aimTime:0,
+  slots:Array.from({length:3},()=>({burst:1+2*Math.random(),rest:.5+Math.random(),period:0,phase:0}))
+ };
+ control.aimTime-=dt;
+ for(const slot of control.slots)slot.ready=companyFireTick(slot,false,dt);
+ // One canister mends 600 of the original 4,000 hull points.
+ if(control.repairDelay!=null){
+  control.repairDelay-=dt;
+  if(control.repairDelay>1e-8)return;
+  if(control.repairing){
+   e.health=Math.min(e.maxHealth,e.health+.15*e.maxHealth);e.guardBots--;
+   if(e.scanReport)e.scanReport.magazines=sphereInterceptorStores(e);
+   delete control.repairing;control.repairDelay=1.5;
+  }else delete control.repairDelay;
+ }else if(e.guardBots>0&&e.health<=.2*e.maxHealth){control.repairing=true;control.repairDelay=.2}
+}
+function fireSphereInterceptor(e,victim,dt){
+ const control=e.weaponBank?.guard;if(!control||dist(e.pos,victim.pos)>=control.range)return;
+ const targetKey=victim===flight?'pilot':victim.expeditionRole||victim.id;
+ const basis=victim===flight?flight.direction:V.basis(victim.yaw,victim.pitch,victim.roll);
+ const lead=intercept(victim,750,e.pos)||victim.pos;
+ if(control.aimTime<=0||control.target!==targetKey){
+  const point=companyAimPoint(e,victim,lead,Math.PI/60,e.pos,.7);
+  control.offset=basis.map(axis=>V.dot(V.sub(point,lead),axis));
+  control.target=targetKey;control.aimTime=.3;
+ }
+ const point=mountToWorld(control.offset,lead,basis,1);
+ fireNpcGuns(e,V.unit(V.sub(point,e.pos)),victim===flight?null:victim,false,point,dt);
 }
 function moveOuterActor(e,s,dt){
+ if(e.outerRaid!=null)return moveOuterPatrol(e,s,dt);
+ if(e.outerGuard!=null)updateSphereInterceptor(e,dt);
  if(e.outerBattery!=null){
   updateSphereBattery(e,dt,sphereTowerGuns.wall);
   return true;
@@ -116,7 +179,14 @@ function moveOuterActor(e,s,dt){
  if(r.wingsAt==null){steerPatrol(e,V.add(outerMoonFix,e.outerSlot),285,dt);return true}
  if(e.expeditionRole==='kade'&&!r.centre){steerPatrol(e,[0,880,0],315,dt);return true}
  const victim=outerVictim(e,s);
- if(victim&&dist(e.pos,victim.pos)>580){steerPatrol(e,victim.pos,e.expeditionFoe?285:330,dt);return true}
+ if(victim&&dist(e.pos,victim.pos)>580){
+  steerPatrol(e,victim.pos,e.expeditionFoe?285:330,dt);
+  if(e.outerGuard!=null&&dist(e.pos,victim.pos)<e.weaponBank.guard.range){
+   updateNpcEquipment(e,V.unit(V.sub(victim.pos,e.pos)),dt,victim);
+   fireSphereInterceptor(e,victim,dt);
+  }
+  return true;
+ }
  if(victim)return false;
  if(e.expeditionFoe)return true;
  if(s.phase==='cross'){steerPatrol(e,V.add([0,480,0],e.outerSlot),320,dt);return true}
@@ -176,7 +246,7 @@ function updateOuterSphere(s,dt){
   Object.assign(flight,release,{pos:exit});expeditionState().receivingMist=1.3;
   enterFlight(true,true,true);save();return;
  }
- if(mode==='flight')playFlightOrders(r,sphereTalk,outerSeconds);
+ if(mode==='flight'){updateOuterPatrols(s);playFlightOrders(r,sphereTalk,outerSeconds)}
 }
 
 function outerLockTarget(e){
