@@ -12643,8 +12643,9 @@ test('a weapon pays its actual power units against the hull plant and the same m
  fireNpcGuns(npc,[0,0,1],null);const npcCost=100-npc.weaponBank.energy;
  npc.weaponBank.energy=15;npc.weaponBank.recharge=99;advanceNpcWeapons(npc,1);
  const restored=npc.weaponBank.energy;
- const metrics=Codex.metrics('gun',justice,heavy),rated=U.guns.filter(g=>g.powerUsage!=null);`);
+ const metrics=Codex.metrics('gun',justice,heavy),rated=U.guns.filter(g=>!g.npcOnly&&g.powerUsage!=null);`);
  assert.equal(run('rated.length'),144+15+2+78+1);
+ assert.ok(run('weapon("Nomad Laser D10").npcOnly&&weapon("Nomad Laser D10").powerUsage===0'));
  assert.ok(run('Math.abs(early-.509)<1e-9&&Math.abs(later-5.09*100/10400)<1e-9&&Math.abs(wreck-146.699997*100/10400)<1e-9'));
  assert.ok(run('Math.abs(npcCost-wreck)<1e-9&&restored===25'));
  assert.ok(run('reactorRechargePercent(starter)===9.5&&reactorRechargePercent(heavy)===10&&reactorRechargePercent(refit)===9.5'));

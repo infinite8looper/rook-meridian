@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 6 · optional systems and campaign handoff
+
+Unknown Gamma's primary and companion stars are charted in `c4a4e83`. Both can be approached under autopilot and identified in the notebook. The expanded planet Gammu naturally eclipses the companion from the incoming hole. The three Kayo Cloud fighter wrecks landed in `28aa48a`. Each has two individually recoverable guns. WebGL and Canvas pilots flew the folds, approached and surveyed the sites, and reloaded in flight. The selected tractor pull recovered one gun and left the other on its wreck. See [regional source and validation notes](RESEARCH.md).
+
+The city escort regression now advances the weapon clocks while the officers maneuver, positions the four-ship patrol clear of the test contact, and identifies a new shot aimed at the approaching raider. Previously, a nearer patrol could legitimately draw Kade's fire or the short observation could fall between bursts. Run `node --test tests/sphere*.test.mjs tests/planet-atmospheres.test.mjs tests/hearth-homecoming.test.mjs tests/twin-suns.test.mjs tests/kayo-wrecks.test.mjs` to reproduce the 56 combined regressions.
+
+The development full suite finished with 1,475 of 1,476 passing. The reactor census had counted the new NPC-only Choir patrol emitter together with player guns. It now verifies the 240 rated player weapons and checks the patrol emitter's zero draw separately. Its targeted rerun passed. The earlier full output is `/private/tmp/rook-finale-full-suite.log`. Check the fresh post-fix run for a full result.
+
+The next campaign repair is the Chapter Ten handoff to the Chapter Eleven deck offer. A pilot could launch from Night Ferry before the first briefing and leave Texas without the wing. To reproduce, complete Chapter Ten, select Launch from the first carrier concourse and fly the Meridian hole. In the original, the mission handoff places the pilot on the carrier's Deck2 set and plays the offer there. Compare M11 `m011_s067a_iw02_03_offer.ini` with that transition. The separate transport in Hokkaido and procedural wear on individual ships are also in progress. Keep Senet available for visual sign-off before broadening the scene refresh.
+
 ## December 6 · homecoming, open flight and film audio
 
 Senet's single-scene review is ready for Jeremy at `dist/review/senet-door/index.html`. Keep the wider human-scene refresh on hold for his feedback. Work on flight and campaign parity continues independently.
