@@ -151,6 +151,10 @@ Prisoner recovery also requires travel and a return to the named berth. The rank
 
 The Hollow Choir uses post-payment net worth for its seven independent-work intervals. The pilot log shows the remaining amount until the next private dispatch. Story handoffs have their own ranks. Free flight and post-campaign play use forty retained wealth milestones. Valuation includes cash, hull trade-in, individual owned guns, launchers, hardware, cargo, repair supplies and upgrades. The dealer checks rank and seller standing for purchases. Dispatch checks rank and employer standing. The market restrictions and free-flight wealth table still need comparison with the original. [Campaign thresholds and sources](CAMPAIGN-REBUILD.md#independent-work-between-story-assignments)
 
+## Ship exchange
+
+The ship dealer transfers commodities into the new hold and offers any overflow to the dealer. Before completing the exchange, the pilot can change how many units of each commodity to keep or sell. The quote shows local bids, the applied hull allowance, the net payment and the resulting credit balance. Cancel leaves the ship and cargo intact. Rook reserves space for mission freight first, then fills the remaining hold in manifest order. [Freelancer manual, printed page 11](https://download.wcnews.com/files/manuals/Freelancer%20-%20Manual.pdf#page=7)
+
 ## Campaign flow audit
 
 Automated tests advance all objectives in both thirteen-chapter campaigns through scan, salvage, combat, escort, race and docking handlers, checking chapter advancement and payment. Movement and damage are simulated and cinematics skipped: this is progression validation, not evidence of balanced or visually faithful play. The audit found that the Night Ferry rendezvous had been satisfied by an unrelated station. That encounter now creates a persistent dockable carrier with its own capital-ship mesh, owner and ship stock; save/reload and departure use the same berth. Missing named story destinations no longer silently fall back to another station. The earlier unnamed custody handoff remains a generic local berth pending encounter research.

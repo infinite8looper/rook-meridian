@@ -45,7 +45,7 @@ function shell(label,title,body,foot='',tabs='',bg='menu'){setBackdrop(bg);ui.cl
 function descriptor(){return mode==='station'?'station:'+lastPortTab:mode==='menu'?page:mode}
 function openPage(key,push=true){if(push)stack.push(descriptor());if(mode==='flight'){save();if(radio?.orderBook&&radio.orderVoiced&&AudioDeck.isSpeaking())radio=null}resetFlightPointer();AudioDeck.stopVoice();mode='menu';page=key;
  if(key==='saves')pilotSavesPage();else if(key==='cargo')cargoPage();else if(key==='campaigns')campaignPage();else if(key==='pause')pausePage();else if(key==='manual')manualPage();else if(key==='options')optionsPage();else if(key==='map'){mapChoice=mapChoice&&systemByName(mapChoice)?mapChoice:routeEnd||p.system;mapPage()}else if(key==='targetstatus')targetStatusPage();else if(key==='contacts'){if(push){navChoice=target()?.id||world[0]?.id;contactBand='All'}contactsPage()}else if(key==='notebook')notebookPage();else if(key==='recorder'){if(push)recorderOffset=0;recorderPage()}else if(key==='log')logPage();else if(key==='about'||key==='references')referencePage()}
-function back(){if(page==='wagerStart'){acceptWagerStart();return}if(page==='podLoss'){showHome();return}if(mode==='cine'){advanceScene(true);return}if(mode==='flight'){openPage('pause');return}if(mode==='station'){if(lastPortTab!=='concourse')stationPage('concourse');else openPage('pause');return}if(mode==='dead'){respawn();return}let prev=stack.pop()||'home';if(prev==='flight'){enterFlight(true,true);return}if(prev==='home'){showHome();return}if(prev.startsWith('station:')){stationPage(prev.slice(8));return}openPage(prev,false)}
+function back(){if(page==='shipExchange'){stationPage('ships');return}if(page==='wagerStart'){acceptWagerStart();return}if(page==='podLoss'){showHome();return}if(mode==='cine'){advanceScene(true);return}if(mode==='flight'){openPage('pause');return}if(mode==='station'){if(lastPortTab!=='concourse')stationPage('concourse');else openPage('pause');return}if(mode==='dead'){respawn();return}let prev=stack.pop()||'home';if(prev==='flight'){enterFlight(true,true);return}if(prev==='home'){showHome();return}if(prev.startsWith('station:')){stationPage(prev.slice(8));return}openPage(prev,false)}
 function campaignPage(){let parts=[['classic','The Hollow Choir','Elias Rook survives Freeport 7 and takes a job on Manhattan. Follow Ward’s convoy to Pittsburgh, race Hollis in Dublin, and carry the artifact into the Dyson sphere.'],['register','The Second Register','A dead tug captain calls Kade to collect on a drink. Trace a fleet of vanished ships through a new thirteen-chapter mystery.']];
  shell('Pilot records','Campaigns','<div class="cards">'+parts.map(([id,name,brief])=>{let slot=readStore(slotKey(id),null);return '<article class="card"><div class="eyebrow">'+(id==='classic'?'Elias Rook':'Kojo Vale')+'</div><h2>'+esc(name)+'</h2><p>'+esc(brief)+'</p><p class="small">'+(slot?'Pilot saved · '+esc(slot.system)+' · '+num(slot.credits)+' cr':'13 chapters · separate pilot save')+'</p>'+button(slot?'Continue campaign':'Begin campaign','slot:'+id,'act '+(id==='classic'?'primary':''))+'</article>'}).join('')+'</div>',button('About Rook Meridian','about','smallBtn'))}
 function pausePage(){let object=p?.mission?currentDef().title:p?.system;const body='<div class="leftcard"><span class="eyebrow">'+esc(p?.port||p?.system||'Pilot')+'</span><h2>'+esc(object||'Flight deck')+'</h2><p>'+esc(p?.mission?step()?.text:'Your pilot record saves automatically at checkpoints.')+'</p><div class="actions">'+button('Resume','back','act primary')+button('Nav map','map')+button('Pilot log','log')+button('Cargo manifest','cargo')+button('Flight manual','manual')+button('Options','options')+button('Saved pilots','saves')+button('Export pilot','export')+button('Save & main menu','home')+'</div></div>';shell('Flight suspended','Paused',body)}
@@ -67,7 +67,7 @@ function stationTabs(){
  const wrench=repairs?button('🔧︎ Repairs','service','tab','Open repair service for damaged hull or weapons'):'';
  return '<div class="tabs">'+tabs+wrench+'</div>';
 }
-function stationPage(tab){const moor=dockedWalkerRig();if(moor){showWalkerMoor(moor,tab);return}if(tab!=='outfit'&&finishGreyhavenShop())return;mode='station';page='station';lastPortTab=tab;sendAshbyInvitation();resetFlightPointer();flight.auto=null;let body='';
+function stationPage(tab){hullExchange=null;const moor=dockedWalkerRig();if(moor){showWalkerMoor(moor,tab);return}if(tab!=='outfit'&&finishGreyhavenShop())return;mode='station';page='station';lastPortTab=tab;sendAshbyInvitation();resetFlightPointer();flight.auto=null;let body='';
  if(p.kesselAtTable&&!['bar','kessel'].includes(tab)){delete p.kesselAtTable;AudioDeck.stopVoice();save()}
  if(p.mission?.departure?.onApron&&tab!=='departure'){delete p.mission.departure.onApron;AudioDeck.stopVoice();save()}
  if(p.mission?.captainSeated&&tab!=='captain'){delete p.mission.captainSeated;AudioDeck.stopVoice();save()}
@@ -201,7 +201,15 @@ function hullListPrice(i){
 }
 function hullAllowance(){return Math.floor((p.discountedHull===p.ship?1100:ship().price)*.62)}
 function shipCost(i){return Math.max(0,hullListPrice(i)-hullAllowance())}
-function purchaseShip(){let s=U.ships[selectedShip],cost=shipCost(selectedShip);inventoryCounts();if(marketRestriction('ship',s)){notify(marketRestriction('ship',s));return}if(!repairStoresFit(s)){notify('Sell excess nanobots or shield batteries before changing hulls.');return}if(p.credits<cost||p.ship===selectedShip||load()>s.cargo+6*p.up.hold)return;p.credits-=cost;if(hullListPrice(selectedShip)<s.price)p.discountedHull=selectedShip;else delete p.discountedHull;p.ship=selectedShip;p.shipyardFittings=true;p.weaponStandby={};p.turretMounts=(p.turretMounts||[]).filter(i=>U.guns[i]?.turret&&U.guns[i].tier<=s.weaponClass).slice(0,s.turrets||0);p.mounts=(p.mounts||[p.gun]).filter(i=>U.guns[i]&&U.guns[i].tier<=s.weaponClass).slice(0,s.mounts);if(!p.mounts.length){p.mounts=[0];p.gunStock=p.gunStock||{};p.gunStock[0]=Math.max(1,p.gunStock[0]||0);if(!p.gunOwned.includes(0))p.gunOwned.push(0)}p.gun=p.mounts[0];p.hull=maxHull();p.projectorIntegrity=1;p.shield=maxShield();p.shieldRecovery=0;if(p.slot==='classic'&&p.chapter===4&&p.tobinGift&&!p.warrantHullChanged){
+function purchaseShip(exchange=null){
+ const s=U.ships[selectedShip],cost=shipCost(selectedShip),restriction=marketRestriction('ship',s);
+ if(restriction){notify(restriction);return}
+ if(!repairStoresFit(s)){notify('Sell excess nanobots or shield batteries before changing hulls.');return}
+ const quote=exchange||hullExchangeQuote(selectedShip,{});
+ if(p.ship===selectedShip||hullExchangeProblem(quote,s))return;
+ for(const line of quote.lines)if(line.sell)tradeCommodity(line.id,line.sell,true);
+ inventoryCounts();p.credits-=cost;
+ if(hullListPrice(selectedShip)<s.price)p.discountedHull=selectedShip;else delete p.discountedHull;p.ship=selectedShip;p.shipyardFittings=true;p.weaponStandby={};p.turretMounts=(p.turretMounts||[]).filter(i=>U.guns[i]?.turret&&U.guns[i].tier<=s.weaponClass).slice(0,s.turrets||0);p.mounts=(p.mounts||[p.gun]).filter(i=>U.guns[i]&&U.guns[i].tier<=s.weaponClass).slice(0,s.mounts);if(!p.mounts.length){p.mounts=[0];p.gunStock=p.gunStock||{};p.gunStock[0]=Math.max(1,p.gunStock[0]||0);if(!p.gunOwned.includes(0))p.gunOwned.push(0)}p.gun=p.mounts[0];p.hull=maxHull();p.projectorIntegrity=1;p.shield=maxShield();p.shieldRecovery=0;if(p.slot==='classic'&&p.chapter===4&&p.tobinGift&&!p.warrantHullChanged){
  p.warrantHullChanged=true;if(factionStanding('Bounty Hunters Guild')<0)p.rep['Bounty Hunters Guild']=0;
  log('New hull registered · the Warrant Guild no longer recognizes my ship.');
  }log('Acquired · '+s.name);save();sound('reward');stationPage('ships')}
@@ -369,6 +377,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='arch'){archRoomAction(k);return}
  if(a==='yard'){yardRoomAction(k);return}
  if(a==='krell'){krellRoomAction(k);return}
+ if(['exchangeless','exchangemore','exchangecancel','exchangecomplete'].includes(a)){hullExchangeAction(a,k);return}
  if(a==='bell'){bellRoomAction(k);return}
  if(a==='wager'){wagerRoomAction(k);return}
  if(a==='expedition'){expeditionRoomAction(k);return}

@@ -511,3 +511,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .commodity-rating.good{color:#90d69b}
 .commodity-rating.average{color:#e9cb7e}
 .commodity-rating.poor{color:#f09688}
+
+.exchange-card .exchange-details{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(240px,1fr);gap:clamp(24px,5vw,72px);width:100%;align-items:start}
+.exchange-details .equiprow{width:100%;box-sizing:border-box}
+.exchange-details [data-exchange-line]{grid-column:1/-1}
+.exchange-details #exchangeProblem:not(:empty){margin-top:12px;color:var(--amber)}
+@media(max-width:760px){.exchange-card .exchange-details{grid-template-columns:minmax(0,1fr);gap:14px}}
