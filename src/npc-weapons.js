@@ -172,6 +172,9 @@ function npcWeaponRecharge(e){
  const hull=npcWeaponHull(e);
  return hull?reactorRechargePercent(hull):13+2*npcCombatTier(e);
 }
+function npcWeaponBank(e){
+ return e.weaponBank??={time:0,ready:{},energy:100,recharge:npcWeaponRecharge(e),first:0};
+}
 function advanceNpcWeapons(e,dt){
  if(e.rackFeed>0)e.rackFeed=Math.max(0,e.rackFeed-dt);
  const bank=e.weaponBank;if(!bank)return;
@@ -181,7 +184,7 @@ function advanceNpcWeapons(e,dt){
 }
 function fireNpcGuns(e,axis,victim,turretsOnly=false,aimPoint=null,dt=0){
  if(e.dead||e.docked||e.cruise||e.cruiseCharge>0)return 0;
- const bank=e.weaponBank??={time:0,ready:{},energy:100,recharge:npcWeaponRecharge(e),first:0};
+ const bank=npcWeaponBank(e);
  const hull=npcWeaponHull(e),mounts=npcWeaponMounts(e,true),basis=V.basis(e.yaw,e.pitch||0,e.roll||0);
  let fired=0,firstWeapon,waiting=null;
  for(let n=0;n<mounts.length;n++){
@@ -238,7 +241,7 @@ function fireCombatSalvo(e,aimPoint,victim,dt){
  const missile=disrupt||e.fittingHealth?.launcher!==0&&starting&&!e.structure&&victim?.kind!=='lane'&&range<560&&(e.missileStock??1)>0&&Math.random()<.10;
  if(missile){
   const index=disrupt?e.disruptorIndex:e.launcherIndex,launcher=U.secondaries[index];
-  const fitted=launcher&&(e.siltRole||e.shelfRole||e.walkerPacket||e.claimEscort||e.saffronPatrol),surveyed=launcher?.muzzle!==undefined,speed=fitted&&!surveyed?secondarySpeed(launcher):disrupt?700:190;
+  const surveyed=launcher?.muzzle!==undefined,fitted=launcher&&(surveyed||e.siltRole||e.shelfRole||e.walkerPacket||e.claimEscort||e.saffronPatrol),speed=fitted&&!surveyed?secondarySpeed(launcher):disrupt?700:190;
   const damage=fitted?launcher.damage:disrupt?2:launcher?.damage??12+tier*1.8;
   let origin=e.pos,heading=axis;
   if(launcher){

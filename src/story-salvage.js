@@ -2,6 +2,7 @@
 
 function storyCombatCondition(e){
  return {damageId:e.damageId,damageContributors:e.damageContributors,fittingHealth:e.fittingHealth,
+  weaponBank:e.weaponBank&&{...e.weaponBank,ready:{...e.weaponBank.ready}},
   cargo:e.cargo,cargoAge:e.cargoAge,generatedCargo:e.generatedCargo,scanned:e.scanned,scanReport:e.scanReport};
 }
 

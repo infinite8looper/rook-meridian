@@ -137,7 +137,17 @@ globalThis.Codex = (() => {
     const [table,r]=resolve(type,item); if(!r) return [];
     if(table==='ships') return [reading('Hull integrity',r.hull,416),reading('Shield capacity',Math.round(ShieldMarkets.kit(r)?.shieldPoints??r.shield),1100),reading('Top speed',r.speed,110,' m/s'),reading('Turn rate',r.turn,2.03,' rad/s'),reading('Cargo capacity',r.cargo,275,' units'),text('Weapon capacitor',ShieldMarkets.reactor(r).toLocaleString('en-US')+' units'),text('Weapon recharge',ShieldMarkets.powerPlant(r).recharge+' units/s'),text('Gun mounts',`${r.mounts} · class ${r.weaponClass}`),text('Nanobots / batteries',`${r.repairCapacity} each`),text('Docking fittings',r.mooring?'Berth and '+r.mooring+' freight moor':'Berth')];
     if(table==='goods') return [text('Reference value',`${r.base} cr / unit`),text('Space per unit','1 hold unit'),text('Supply regions',r.supply.join(', ')),text('Demand regions',r.demand.join(', '))];
-    if(table==='secondaries') return [text('Launcher class',r.tier),reading('Hull per round',r.damage,350),...(r.shieldDamage?[reading('Shield per round',r.shieldDamage,350)]:[]),text('Tracking',({missile:'Standard',homing:'Enhanced',torpedo:'Low',disruptor:'High',emp:'Standard'})[r.kind]||r.kind),text('Launch lock range',secondaryLockRange(r).toLocaleString('en-US')+' m'),text('Projectile speed',secondarySpeed(r)+' m/s'),text('Price per round',`${r.ammoPrice} cr`)];
+    if(table==='secondaries'){
+      const hullMax=Math.max(...Universe.secondaries.map(s=>s.damage));
+      const shieldMax=Math.max(...Universe.secondaries.map(s=>s.shieldDamage??s.damage));
+      const typeName={missile:'Standard',homing:'Enhanced',torpedo:'Low',disruptor:'High',emp:'Standard'};
+      return [text('Launcher class',r.tier),reading('Hull per round',r.damage,hullMax),
+        reading('Shield per round',r.shieldDamage??r.damage,shieldMax),
+        ...(r.blast?[text('Proximity fuse',r.fuse+' m'),text('Blast radius',r.blast+' m')]:[]),
+        ...(r.warheadEnergy?[text('Capacitor drain',r.warheadEnergy.toLocaleString('en-US')+' units')]:[]),
+        text('Tracking',typeName[r.kind]||r.kind),text('Launch lock range',secondaryLockRange(r).toLocaleString('en-US')+' m'),
+        text('Projectile speed',secondarySpeed(r)+' m/s'),text('Price per round',r.ammoPrice+' cr')];
+    }
     const draw=gunPowerPercent(r,hull);
     return [reading('Hull per hit',r.damage,130),reading('Shield per hit',r.shieldDamage,190),text('Fire rate',`${+r.rate.toFixed(2)} shots/s`),...(r.turret&&r.turnRate?[text('Traverse',Math.round(r.turnRate*180/Math.PI)+'°/s')]:[]),text('Reactor draw',`${+draw.toFixed(2)}% / shot`),text('Range',`${+r.range.toFixed(1)} m`),text('Projectile speed',`${+r.projectileSpeed.toFixed(1)} m/s`),text('Hull output',`${+(r.damage*r.rate).toFixed(1)} / s`),text('Draw at full fire',`${+(draw*r.rate).toFixed(1)}% / s`)];
   }

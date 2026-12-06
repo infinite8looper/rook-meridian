@@ -420,7 +420,8 @@ function updateDepotAssault(dt) {
     if(ship.depotTube)ship.torpedoStock--;
     launchBolt(muzzle,V.mul(axis,125),{
       who:'ally',source:ship.id,bomberSlot:ship.bomber,kilnSortie:ship.kilnSortie||0,victim:depot.id,missileModel:true,missileKind:'torpedo',...(ship.depotTube?{missileIndex:depotTorpedoIndex}:{}),
-      radius:2.4,col:'#ffce80',ttl:8,damage:90,weaponKind:'explosive',depotTorpedo:true
+      radius:2.4,col:'#ffce80',ttl:8,damage:ship.depotTube?U.secondaries[depotTorpedoIndex].damage:90,
+      shieldDamage:ship.depotTube?U.secondaries[depotTorpedoIndex].shieldDamage:undefined,weaponKind:'explosive',depotTorpedo:true
     });
     s.nextVolley[ship.bomber]=s.runTime+12;
     caller??=ship.name;

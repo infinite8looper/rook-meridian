@@ -572,8 +572,9 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Verify turning consistency at 30, 60 and 144 updates per second.
 - [ ] Visually compare missile launch, turn rates and evasions against reference footage.
 - [x] Audit original missile velocity, lifetime, seeker-angle and countermeasure tables. The seventeen surveyed launchers fly on their retail muzzle speed, motor, flight time, seeker range and cone, turn rate, fuse, cycle and price.
-- [ ] Decide the warhead scale. Missile and torpedo yields follow this game's compressed hull curve (retail 489 to 4,890 against 45 to 171 here), while mines use 0.15 of the retail yield (326 to 3,912 against 48.9 to 586.8). A top mine now outdamages a top missile three to one. Retail has it at two to three.
-- [ ] Add blast damage to missiles. Retail warheads damage everything within 16 m (missiles), 25 m (torpedoes) or 50 m (disruptors). The game applies a direct hit only and records the radius on each launcher.
+- [x] Apply original hull and energy yields to all seventeen fitted retail launcher warheads. The shield gauge uses the same conversion as gun and mine records. Pilot hull damage uses the flown hull’s historical conversion.
+- [x] Restore proximity and area damage for the seventeen fitted retail launchers. Nearby ships, shielding and exposed equipment use the original damage bands at 16, 25 or 50 m. A decoy can intercept the missile before detonation. See the [detonation audit](RESEARCH.md#guided-projectile-detonation) for verified flight outcomes.
+- [ ] Extend blast interactions to airborne ordnance and audit the remaining campaign-specific save formats, installation collision groups and mine damage bands.
 - [ ] Fit capital and platform missile turrets from the retail records: 1,500 m seeker, 35° cone, 66.7 m/s muzzle, 71.1 m/s² for 1.875 s, 9.375 s flight.
 
 ## Projectile collision audit

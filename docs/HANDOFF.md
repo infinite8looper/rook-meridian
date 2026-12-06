@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 5 · Guided weapons, northern shipping and tractor visibility
+
+All seventeen retail launchers now carry their original hull, energy, proximity and explosion records. A round can catch a wing or an external gun on its path, strike several ships in its own damage bands, expire in flight or be caught by a countermeasure. Mounted fittings and capacitors on exposed ships can be damaged independently. Read [the detonation audit](RESEARCH.md#guided-projectile-detonation) for sources, two-renderer flight measurements and remaining work. Run `node --test tests/guided*.test.mjs tests/foundry-torpedo-tube.test.mjs`. The saved Silt patrol and Chapter 3 interceptor both preserved their damaged fittings and remaining charge. Missile-to-missile blast chains, the mine area model and bespoke campaign actor serializers still need work.
+
+Aster’s northern corporate and Zoner freighters are backed up at `be12a03`. Both Chrome renderers saw a freighter in the normal lane, and separate four-ship voyages passed both gates. The Canvas tractor now follows the hull socket and tapers toward the moving pod, with independent near/far flight checks in all three cameras (`13e4ca7`). Physical phone testing remains open.
+
+The prepared release at `751b2ae` passed 1,108 of 1,110 tests. Both failures expected the old confiscated-cargo recovery. Their corrected tests passed at `eba41bb`. The next pre-missile Pages candidate is `38bf16310c4760616437e6b6d56f19c2049e8f49`, in `/private/tmp/rook-claude-pages-release`. Its full test output is `/private/tmp/rook-pages-38bf163.log`. Check the preceding Pages workflow `47595582028` and its public capture receipt before pushing another main revision. Greyhaven remains the sole visual study pending Jeremy’s sign-off.
+
 ## December 5 · Greyhaven sleeve, native screenshot and campaign salvage
 
 The visual checkpoint is backed up at `62f31fc`. Its 2880 × 1800 public screenshot recipe passed Chrome using Metal WebGL, SwiftShader WebGL and the Canvas renderer. The next Pages candidate is the local merge `751b2ae50d7ce35a5e862677af06ed3c80dad84a` in `/private/tmp/rook-claude-pages-release`. Its full suite writes `/private/tmp/rook-next-pages-native.log`. The candidate has both branches’ mobile documentation and the prior published capture link. Refresh any newer Pages stamp, confirm tests and the preceding public receipt, then publish the candidate. Northern Aster shipping and the Canvas tractor improvements are proceeding separately. The next missile parity task has original trigger, damage-band, shield and countermeasure source references in [the detonation audit](RESEARCH.md#guided-projectile-detonation).

@@ -624,10 +624,12 @@ test('an EMP rocket hits the shield from its rack, then leaves exposed armor lar
  const run=game();run(`world=[];flight.pos=[0,0,0];flight.direction=V.basis();p.secondary=U.secondaries.findIndex(s=>s.registry==='Eraser');
  const targetShip=makeEnemy([0,0,150]);focusId=targetShip.id;targetShip.health=targetShip.maxHealth=500;targetShip.shield=100;targetShip.shieldType='graviton';
  const shoot=()=>{flight.missileCD=0;secondary();const shot=bolts.at(-1);for(let i=0;i<300&&shot.age<shot.ttl;i++)updateProjectile(shot,1/60);return shot};
- const shot=shoot(),shieldAfter=targetShip.shield,hullAfter=targetShip.health;targetShip.shield=0;shoot();`);
+ const shot=shoot(),shieldAfter=targetShip.shield,hullAfter=targetShip.health;
+ const shieldBand=guidedBlastStrength(shot.pos,targetShip.pos,targetShip.r,p.secondary);
+ targetShip.shield=0;const bare=shoot(),hullBand=guidedBlastStrength(bare.pos,targetShip.pos,guidedBlastHullRadius(targetShip),p.secondary);`);
  assert.equal(run('shot.missileKind'),'emp');assert.equal(run('flight.missileCD'),1);
- assert.ok(run('hullAfter===500&&Math.abs(shieldAfter-(100-shot.shieldDamage))<.001'));
- assert.ok(run('Math.abs(targetShip.health-(500-shot.damage))<.001&&eventsFX.some(f=>f.type==="emp")'));
+ assert.ok(run('shieldBand>0&&hullAfter===500&&Math.abs(shieldAfter-Math.max(0,100-shot.shieldDamage*shieldBand))<.001'));
+ assert.ok(run('hullBand>0&&Math.abs(targetShip.health-(500-bare.damage*hullBand))<.001&&eventsFX.some(f=>f.type==="emp")'));
  assert.equal(run("secondaryLockRange(U.secondaries.find(s=>s.registry==='Hornet'))"),3000);
 });
 

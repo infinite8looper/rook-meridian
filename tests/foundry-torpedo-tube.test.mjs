@@ -118,3 +118,29 @@ test('a surveyed save with both old loss records restores its group once, and an
  assert.equal(run('repaired'),true);
  assert.equal(run('legacy'),false);
 });
+
+test('Kiln Two’s first torpedo triggers the depot on its normal oblique approach',()=>{
+ const run=foundryStrike();
+ run(`r.runJoined=true;s.runTime=8;const fired=[],onStrike=strikeDepot;
+  strikeDepot=(depot,bolt)=>{fired.push({depot,bolt});return onStrike(depot,bolt)};
+  for(let i=0;i<1300&&r.impactAt==null;i++){
+   simTime+=.05;advanceNpcWeapons(lead,.05);updateDepotAssault(.05);
+   for(const bolt of bolts)updateProjectile(bolt,.05);bolts=bolts.filter(b=>b.age<b.ttl);
+  }`);
+ assert.ok(run('r.impactAt!=null&&fired.length===1&&carrier.torpedoStock===1'));
+ assert.ok(run('fired[0].depot.depot&&fired[0].bolt.depotTorpedo&&fired[0].bolt.source===carrier.id&&fired[0].bolt.victim===fired[0].depot.id'));
+});
+
+test('a nearby canister intercepts a Kiln Two torpedo without triggering the depot objective',()=>{
+ const run=foundryStrike();
+ run(`r.runJoined=true;s.runTime=8;
+  for(let i=0;i<700&&!bolts.some(b=>b.depotTorpedo);i++)updateDepotAssault(.05);
+  const round=bolts.find(b=>b.depotTorpedo),axis=V.unit(round.vel);
+  const final=V.add(round.pos,V.mul(round.vel,round.ttl)),aligned=projectileImpact(round,round.pos,final);
+  if(!aligned?.entity?.depot)throw Error('Expected an unobstructed approach to the depot');
+  const can=add('salvage','Water canister',V.sub(aligned.point,V.mul(axis,2)),{good:'Water',r:2,scale:2,amount:1});
+  const blocked=projectileImpact(round,round.pos,final);
+  for(let i=0;i<200&&round.age<round.ttl;i++)updateProjectile(round,.05);`);
+ assert.ok(run('blocked.entity===can&&can.dead&&round.age===round.ttl'));
+ assert.ok(run('dist(round.pos,aligned.point)<U.secondaries[round.missileIndex].blast&&r.impactAt==null&&!s.destroyed'));
+});
