@@ -131,7 +131,7 @@ export const giveAmmo=(play,stock={})=>play.stage(stock=>{
   if(hardwareSpec(type).id!==stock[type])throw Error(stock[type]+' does not fit '+ship().name);
  }
  flight.missileCD=0;
- return {missiles:p.missiles,mines:p.mines,cm:p.cm,bots:p.bots,bats:p.bats,secondary:U.secondaries[p.secondary].name,mine:hardwareSpec('mine').id,countermeasure:hardwareSpec('countermeasure').id,thruster:hardwareSpec('thruster').id};
+ return {missiles:p.missiles,mines:p.mines,cm:p.cm,bots:p.bots,bats:p.bats,secondary:U.secondaries[p.secondary]?.name??null,mine:hardwareSpec('mine').id,countermeasure:hardwareSpec('countermeasure').id,thruster:hardwareSpec('thruster').id};
 },stock);
 
 /** Set the player's condition as fractions of the maximum: {hull:0..1, shield:0..1, energy:0..1}. */

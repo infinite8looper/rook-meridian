@@ -157,7 +157,7 @@ function hullMissileRack(model,pos,direction,scale,side){
  return {pos:V.add(surface,V.mul(up,.20)),surface,basis};
 }
 function missileRackPosition(craft=flight){return missileRackFrame(craft).pos}
-function missileRackCapacity(){return U.secondaries[p.secondary].kind==='torpedo'?1:4}
+function missileRackCapacity(){const spec=U.secondaries[p.secondary];return spec?(spec.kind==='torpedo'?1:4):0}
 function missileSlotOffset(slot){return missileRackCapacity()===1?[0,0,0]:[slot%2?.115:-.115,slot<2?0:.19,0]}
 function missileSlotPosition(slot,feed=1,craft=flight){const local=missileSlotOffset(slot);local[2]-=(1-feed)*.85;const rack=missileRackFrame(craft);return mountToWorld(local,rack.pos,rack.basis,1)}
 function missileLaunchPosition(){return missileSlotPosition((flight.rackNext||0)%missileRackCapacity())}
@@ -221,7 +221,7 @@ function visitPlayerEquipment(craft,r){
    r.glow(nozzle,'#b6dfff',.52);
   }
  }
- const spec=U.secondaries[p.secondary];if(spec){const rack=missileRackFrame(craft);r.fitting?.('Launcher');r.mesh('mounted-launcher-'+p.secondary,()=>Items.launcherRack(spec),rack.pos,.36,rack.basis);for(const round of missileRackRounds(craft))r.mesh('rack-round-'+p.secondary,()=>Items.projectile(spec),round.pos,.22,rack.basis);}
+ const spec=U.secondaries[p.secondary];if(spec){const rack=missileRackFrame(craft);r.fitting?.('Launcher',{key:'launcher',index:p.secondary,label:'Launcher'});r.mesh('mounted-launcher-'+p.secondary,()=>Items.launcherRack(spec),rack.pos,.36,rack.basis);for(const round of missileRackRounds(craft))r.mesh('rack-round-'+p.secondary,()=>Items.projectile(spec),round.pos,.22,rack.basis);}
 }
 function missileBody(kind='missile'){return Items.projectile({name:kind,kind})}
 function drawRocketPlume(r,pos,axis,mesh,size,kind,burn){

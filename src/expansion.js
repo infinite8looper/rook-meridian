@@ -121,7 +121,7 @@ Universe.ships.push({...Universe.ships[12],name:'Lintel',registry:'Lintel',model
  yards:['Kyoto Base','Ryuku Base'],hull:425,shield:235,speed:98,turn:1.22,cargo:32,mounts:4,turrets:1,weaponClass:7,
  repairCapacity:22,price:52800,livery:'#ac623e',expansion:true,
  description:'Silver Spire pilots built their strike craft around two armored engine beds. The low center cockpit and split nose give the pilot a view between the forward rails on a steep launch approach.'});
-Universe.secondaries.push({name:'Keystone',registry:'Keystone',kind:'torpedo',tier:6,damage:248,tracking:.21,ammoPrice:270,price:4320,
+Universe.secondaries.push({name:'Keystone',registry:'Keystone',kind:'torpedo',tier:6,hitPoints:1405,damage:248,tracking:.21,ammoPrice:270,price:4320,
  yards:['Kyoto Base','Ryuku Base'],expansion:true,description:'A Silver Spire strike torpedo for exposed power feeds and large, slow targets. Its heavy casing trades turning ability for a harder impact.'});
 
 Universe.ships.push({...Universe.ships[7],name:'Bale',mooring:'medium',registry:'Bale',model:45,maker:'Eisenmark Water Board',role:'Utility freighter',

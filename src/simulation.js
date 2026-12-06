@@ -679,6 +679,8 @@ function startPilot(slot){let stored=readStore(slotKey(slot),null);p=Registry.pi
  if(stored&&slot==='classic'&&p.mission?.source==='story'&&p.mission.index===12&&p.mission.evacRevision===1)p.mission.legacyReward??=30000;
  if(stored&&slot==='classic'&&p.mission?.source==='story'&&p.mission.index===12&&!p.mission.sphereRevision)migrateSphere();
  if(stored&&slot==='classic'&&p.mission?.source==='story'&&p.mission.index===11&&!p.mission.lairRevision)migrateLairContract();
+ if(p.secondary===undefined)p.secondary=0;
+ p.launcherOwned??=p.secondary===null?[]:[p.secondary];
  routeEnd=p.route;spawnLocal(!!stored);if(slot==='classic'&&p.hearthArrival){beginHearthArrival();return}if(slot==='classic'&&(!stored||p.havenOpening)){beginHavenOpening();return}if(!stored&&slot!=='free'){startMission('story',0);return}
  if(stored&&p.chapter===2&&p.willardInvited&&!p.willardCourse&&!p.willardBookmark&&!p.mission&&!routeEnd){
   plotKadeMeeting();save();
@@ -867,7 +869,7 @@ function firePrimary(singleMount=null,settled=false){if(flight.cruise||flight.ch
  markMountFired(flight,key);flight.energy-=draw;timers[key]=simTime+1/g.rate;const speed=g.projectileSpeed||600;
  if(g.beam)fireBeam(origin,axis,g,key,mountPose.basis[0],desired);else launchBolt(origin,V.mul(axis,speed),{patrolCrossfire:aimingAtFoundryEnemy(origin,axis,g,null,desired),ttl:g.range/speed,col:g.color,damage:g.damage,shieldDamage:g.shieldDamage,weaponKind:g.kind,radius:1.55,endpoint:V.add(origin,V.mul(axis,g.range))});firedSounds.add(weaponSound(g))}}
  if(firedSounds.size){for(const kind of firedSounds)sound(kind==='plasma'?'plasma':'laser',{kind,voices:firedSounds.size});wagerWeaponDischarge()}return firedSounds.size>0}
-function secondary(){if(mode!=='flight'||warp||transit||flight.cruise||flight.charge>0||flight.missileCD>0)return;if(!p.missiles){notify('Missile rack empty');return}const spec=U.secondaries[p.secondary],t=missileTarget(),status=missileReadiness(t);if(status!=='MISSILE READY'){notify(status);return}
+function secondary(){if(mode!=='flight'||warp||transit||flight.cruise||flight.charge>0||flight.missileCD>0)return;if(!U.secondaries[p.secondary]){notify('No launcher fitted');return}if(!p.missiles){notify('Missile rack empty');return}const spec=U.secondaries[p.secondary],t=missileTarget(),status=missileReadiness(t);if(status!=='MISSILE READY'){notify(status);return}
  const launchPosition=missileLaunchPosition(),slot=(flight.rackNext||0)%missileRackCapacity(),reload=secondaryRefire(spec);
  flight.rackShot={slot,time:simTime,secondary:p.secondary,reload};flight.rackNext=(slot+1)%missileRackCapacity();
  p.missiles--;wagerWeaponDischarge();flight.missileCD=reload;
@@ -916,7 +918,10 @@ function takeHit(n,kind,shieldPower=n,contact=null){
  p.shield=Math.max(0,was-shieldDamage);shieldCollapsed(was);
  const hullFraction=was<=0?1:shieldDamage>was?1-was/shieldDamage:0;
  const damage=n*gain*hullFraction;
- const hullDamage=contact?.mount&&was<=0?damagePilotGun(contact.mount,damage,contact.point):damage;
+ let hullDamage=damage;
+ if(contact?.mount&&was<=0){
+  hullDamage=contact.mount.key==='launcher'?damagePilotLauncher(contact.mount,damage,contact.point):damagePilotGun(contact.mount,damage,contact.point);
+ }
  if(was>p.shield||hullDamage>0)flight.projectorHitAt=simTime;
  if(hullDamage>0)p.projectorIntegrity=Math.max(0,projectorIntegrity()-1.3*hullDamage/maxHull());
  p.hull=Math.max(0,p.hull-hullDamage);

@@ -63,7 +63,7 @@ function changeOption(k){let lists={sens:[.75,1,1.25,1.5],difficulty:['Cadet','P
 function stationTabs(){
  const destinations=[['concourse','Concourse'],['dispatch','Dispatch'],['market','Commodity market'],['ships','Ship dealer'],['outfit','Equipment'],['bar','Bar'],['news','News']];
  const tabs=destinations.map(([id,n])=>button(n,'dock:'+id,'tab '+(id===lastPortTab?'active':''))).join('');
- const repairs=p.hull<maxHull()-.1||Object.values(p.gunWear||{}).some(copies=>copies.some(damage=>damage>0));
+ const repairs=p.hull<maxHull()-.1||Object.values(p.gunWear||{}).some(copies=>copies.some(damage=>damage>0))||p.launcherWear?.some(wear=>wear>0);
  const wrench=repairs?button('🔧︎ Repairs','service','tab','Open repair service for damaged hull or weapons'):'';
  return '<div class="tabs">'+tabs+wrench+'</div>';
 }
@@ -208,7 +208,7 @@ function purchaseShip(){let s=U.ships[selectedShip],cost=shipCost(selectedShip);
 const upgrades={armor:['Armor plating','22% additional hull resilience',900],shield:['Shield generator','26% additional shield capacity',950],drive:['Drive tuning','13% additional engine speed',750],reactor:['Power plant','4 more energy units per second',850],hold:['Cargo expansion','6 extra units of cargo space',640]};
 function outfitBody(){const tabs='<div class="tabs">'+[['guns','Guns'],['secondary','Launchers'],['ammo','Ammunition'],['hardware','Ship hardware'],['upgrades','Systems & supplies']].map(([id,n])=>button(n,'armtab:'+id,'smallBtn '+(id===armTab?'active':''))).join('')+'</div>';let body='';
  if(armTab==='upgrades'){body='<div class="section">'+Object.entries(upgrades).map(([k,[label,detail,c]])=>{const lvl=p.up[k],price=c*(lvl+1);return '<div class="equiprow"><div><b>'+label+' · '+lvl+' / 5</b><div class="small">'+detail+'</div></div>'+button(lvl>=5?'Maximum':num(price)+' cr','upgrade:'+k,'smallBtn','',lvl>=5||price>p.credits)+'</div>'}).join('')+'</div><h2>Service bay</h2>'+Object.entries(supplies()).map(([k,[name,price,reason]])=>'<div class="equiprow"><span>'+name+(reason?' · '+esc(reason):'')+'</span>'+button(num(price)+' cr','supply:'+k,'smallBtn','',!!reason||p.credits<price||(['bots','bats'].includes(k)&&repairSupplyOffer(k).count===0)||(k==='repair'&&price===0))+(['bots','bats'].includes(k)?button('Sell one · '+repairSupplyPrice[k]+' cr','sellsupply:'+k,'smallBtn','',!p[k]):'')+'</div>').join('')}
- if(armTab==='upgrades')body=gunRepairRows()+body+nullRoundCounter();
+ if(armTab==='upgrades')body=gunRepairRows()+launcherRepairRows()+body+nullRoundCounter();
  if(armTab==='hardware')body=hardwareBody();
  if(armTab==='ammo')body=ammunitionBody();
  return '<h2>Equipment dealer</h2>'+tabs+body}
@@ -224,7 +224,9 @@ function magazineSupply(type){
  return [offer.count+' rounds · '+spec.cartridge+' ('+p[field]+' aboard)',offer.price,offer.restriction,offer.count];
 }
 function missileSupply(){
- const item=cartridges.get('launcher/'+p.secondary),count=Math.min(4,Math.max(0,roundLimit-roundsAboard(item)));
+ const item=cartridges.get('launcher/'+p.secondary);
+ if(!item)return ['Launcher ammunition',0,'No launcher fitted',0];
+ const count=Math.min(4,Math.max(0,roundLimit-roundsAboard(item)));
  return [count+' rounds · '+item.spec.name+' ('+p.missiles+' aboard)',item.price*count,ammoRestriction(item.spec)||(count?'':'Magazine full'),count];
 }
 function supplies(){return {repair:['Repair hull and cockpit projector',Math.max(0,Math.ceil((maxHull()-p.hull)*2+(1-projectorIntegrity())*120))],missiles:missileSupply(),mines:magazineSupply('mine'),cm:magazineSupply('countermeasure'),bots:repairSupplyRow('bots'),bats:repairSupplyRow('bats')}}
@@ -420,6 +422,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
   if(!mount){notify('Fitting lost · refresh scan');return}
   if(mode!=='flight'){stack.length=0;flight.consolePage=null;enterFlight(true,true)}focusId=e.id;e.trackedGun=key;notify('Tracking '+mount.label+' · '+U.guns[mount.index].name);return;
  }
+ if(a==='repairlauncher'){if(repairLauncher(Number(k)))refreshStation();return}
  if(a==='repairgun'){const [index,copy]=k.split(':').map(Number);if(repairGun(index,copy))refreshStation();return}
  if(a==='contactscan'){const e=getE(+k);if(scanShip(e))sound('scan');if(page==='targetstatus')targetStatusPage();else contactsPage();return}
  if(a==='contact'){selectContact(k);return}if(a==='contactdock'||a==='contactwing'){stack.length=0;enterFlight();maneuver(a==='contactdock'?'dock':'formation',getE(+k));return}if(a==='goto'||a==='lock'){stack.length=0;enterFlight(true,a==='lock');let e=getE(+k);focusId=e?.id;if(e)delete e.trackedGun;if(a==='goto'&&e)maneuver('goto',e);return}

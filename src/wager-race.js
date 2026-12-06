@@ -543,7 +543,7 @@ function wagerLose(foul=false,expired=false){
 }
 function retryWagerEntry(){
  const entry=wagerState().entry;
- Object.assign(p,entry.stores);p.wagerRangeWrecks=entry.wrecks.slice();
+ restoreShortcutStores(entry.stores);p.wagerRangeWrecks=entry.wrecks.slice();
  delete p.mission.wagerRace;p.loc=null;p.port='Battleship Wager';
  AudioDeck.stopVoice();radio=null;releaseInputs();spawnLocal();stationPage('concourse');save();
 }
