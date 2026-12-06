@@ -124,8 +124,9 @@ registerNativeWrecks('Galileo',{
   {from:'gate:Colorado',to:'South Lens interchange',rings:[[836,35141],[5176,29024],[9515,22907],[13855,16790],[18195,10673]]},
   {from:'South Lens interchange',to:'North Lens interchange',rings:[[18135,9034],[13432,3192],[8728,-2650],[4025,-8492],[-679,-14333],[-5383,-20175]]},
   {from:'gate:Shikoku',to:'North Lens interchange',rings:[[9024,-47983],[5368,-41434],[1712,-34886],[-1944,-28337],[-5600,-21789]]}
- ],place(){
+ ],place(restore,arrival){
   world=world.filter(e=>e.name!=='Galileo I');
+  setupLensBases(restore,arrival);
   placeLensLookouts();
   for(const [name,x,z] of [['South Lens interchange',18165,9853.5],['North Lens interchange',-5491.5,-20982]]){
    add('beacon',name,nativeWreckPoint('Galileo',[x,0,z]),{laneJunction:true,r:9,scale:3});

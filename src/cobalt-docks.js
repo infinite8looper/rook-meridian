@@ -6,8 +6,10 @@ const cobaltHardpoints=[
  {mount:[46.949,-12.282,-1.697],p1:[89.610,-49.937,9.858],p2:[113.781,-71.515,16.412],up:[.640436,.756915,.130084],out:[.731178,-.652736,.198280]},
  {mount:[-124.162,3.066,5.615],p1:[-374.403,2.487,4.599],p2:[-425.112,2.370,4.393],up:[-.002205,.999640,-.026744],out:[-.999989,-.002315,-.004060]}
 ];
+function isFragmentDock(port){return !!(port?.cobaltDocks||port?.lensDocks)}
 const cobaltSocketSeats=[];
-function cobaltSocketSeat(i){
+function cobaltSocketSeat(i,type){
+ if(type)return lensDockSeat(i);
  if(cobaltSocketSeats[i])return cobaltSocketSeats[i];
  const h=cobaltHardpoints[i],basis=lookAt([0,0,0],h.out,1,h.up).basis,skin=Landmarks.gloamingShell(true);
  // Seat the gallery against this fragment's actual rock across its whole width.
@@ -24,7 +26,7 @@ function cobaltBaySlot(craft=flight){
  return (craft===flight?p.cobaltBay:craft.harborBay)===1?1:0;
 }
 function cobaltDockFrame(port,i,craft=flight){
- const h=cobaltHardpoints[i],seat=cobaltSocketSeat(i),rot=V.basis(port.yaw,port.pitch,port.roll);
+ const h=cobaltHardpoints[i],seat=cobaltSocketSeat(i,port.lensDocks),rot=V.basis(port.yaw,port.pitch,port.roll);
  const basis=seat.basis.map(v=>worldWeaponAxis(v,rot)),axis=basis[2],mount=mountToWorld(seat.local,port.pos,rot,1);
  const moor=i===2,body=port.r,mouth=moor?mount:V.add(mount,V.mul(axis,19));
  let offset=[0,0,0];
@@ -37,7 +39,7 @@ function cobaltDockFrame(port,i,craft=flight){
  // The orbit must clear the fragment before it turns onto the outer approach ray.
  const radius=V.dot(V.sub(exit,port.pos),axis),origin=V.sub(exit,V.mul(axis,radius));
  return {planet:false,basis,axis,body,origin,mouthRadius:radius,mouth,inside,entry,exit,mount,slot:i,
-  scale:1,bound:moor?6:66,mesh:null,key:'Cobalt '+('ABC'[i]),trigger:moor?5:2.5};
+  scale:1,bound:moor?6:66,mesh:null,key:(port.lensDocks?port.name:'Cobalt')+' '+('ABC'[i]),trigger:moor?5:2.5};
 }
 function cobaltBayOccupied(port,slot,craft){
  if(craft!==flight&&(flight.sequence?.port===port||flight.portRequest?.port===port.id||p.port===port.name)&&cobaltBaySlot()===slot)return true;
@@ -98,11 +100,11 @@ function cobaltMoorCamera(port){
 }
 
 function saveCobaltClearance(){
- const port=chartedAster()&&laneRoutePort('Nome Base');
- if(!port?.cobaltDocks){delete p.cobaltClearance;return}
+ const port=flight.sequence?.port||getE(flight.portRequest?.port??flight.auto);
+ if(!isFragmentDock(port)){delete p.cobaltClearance;return}
  const s=flight.sequence?.port===port?flight.sequence:null,r=flight.portRequest?.port===port.id?flight.portRequest:null;
  if(!s&&!r&&!(flight.auto===port.id&&flight.autoMode==='dock')){delete p.cobaltClearance;return}
- const record={bay:cobaltBaySlot(),kind:s?.kind||r?.kind||'dock',pos:flight.pos.slice(),vel:flight.vel.slice(),
+ const record={system:p.system,portName:port.name,bay:cobaltBaySlot(),kind:s?.kind||r?.kind||'dock',pos:flight.pos.slice(),vel:flight.vel.slice(),
   yaw:flight.yaw,pitch:flight.pitch,roll:flight.roll,ticket:r?.ticket};
  if(s){
   const {port,done,berthRoute,...sequence}=s;
@@ -111,7 +113,7 @@ function saveCobaltClearance(){
  p.cobaltClearance=record;
 }
 function resumeCobaltClearance(){
- const r=p.cobaltClearance,port=r&&chartedAster()&&laneRoutePort('Nome Base');if(!port?.cobaltDocks)return false;
+ const r=p.cobaltClearance,port=r&&(!r.system||r.system===p.system)&&laneRoutePort(r.portName||'Nome Base');if(!isFragmentDock(port))return false;
  p.cobaltBay=r.bay;
  if(r.kind==='dock')enterFlight();else if(!r.sequence)stationPage('concourse');
  Object.assign(flight,{pos:r.pos,vel:r.vel,yaw:r.yaw,pitch:r.pitch,roll:r.roll,direction:V.basis(r.yaw,r.pitch,r.roll)});
@@ -129,23 +131,23 @@ function resumeCobaltClearance(){
  return true;
 }
 function saveCobaltDoors(port){
- if(!port?.cobaltDocks||!port.harborCycles)return;
+ if(!isFragmentDock(port)||!port.harborCycles)return;
  return Object.fromEntries(Object.entries(port.harborCycles).map(([slot,c])=>[slot,{from:c.from,start:c.start-worldClock,until:c.until-worldClock}]));
 }
 function restoreCobaltDoors(port,records){
- if(!port?.cobaltDocks||!records)return;
+ if(!isFragmentDock(port)||!records)return;
  port.harborCycles=Object.fromEntries(Object.entries(records).map(([slot,c])=>[slot,{from:c.from,start:worldClock+c.start,until:worldClock+c.until}]));
 }
 
 function saveCobaltVisitors(port){
- if(!port?.cobaltDocks)return [];
+ if(!isFragmentDock(port))return [];
  return world.filter(e=>!e.dead&&!e.asterTrade&&e.regionalSlot!=null&&e.npcPort?.port===port.id).map(e=>({
   slot:e.regionalSlot,visit:savedNpcBerth(e),actor:{...combatShipSnapshot(e),harborBay:e.harborBay,routeLeg:e.routeLeg,
    cargo:e.cargo,cargoAge:e.cargoAge,aggressed:e.aggressed,retaliating:e.retaliating,missileStock:e.missileStock,mineStock:e.mineStock}
  }));
 }
 function restoreCobaltVisitors(port,records){
- if(!port?.cobaltDocks)return;
+ if(!isFragmentDock(port))return;
  for(const {slot,visit,actor} of records||[]){
   const e=world.find(q=>q.regionalSlot===slot);
   if(e){Object.assign(e,actor);restoreNpcBerth(e,port,visit)}

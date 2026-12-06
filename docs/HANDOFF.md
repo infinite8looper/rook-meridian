@@ -1,5 +1,9 @@
 # Rook Meridian handoff
 
+## December 6 · Lens Reach docking and defense
+
+Both rock bases have three distinct docking paths. Fly a fighter to a pressure berth or take a medium freighter to the exterior coupler. Reopening a saved flight preserves the selected berth, heading and approach. At Leiden the four guns appeared on a scan. A round saved 15 ms after launch restored at the same position, retained the station as its owner and took 12.3318 points off the pilot's shield. Run `node --test tests/lens-bases.test.mjs`. The native Frostline crossing recorder also finished all 360 frames at 1440 × 900 with in-game audio.
+
 ## December 6 · Parallel Pages footage generation
 
 The previous single-runner Pages capture was still recording the main revision `3bae4e1` when this change was made. The preceding run spent about 105 minutes on the medical arrival film and another 33 on Haven. The expanded gallery contains 6,615 motion frames across 407 recipes, plus a separate 360-frame gate movie, two gate stills and two audio excerpts. The new workflow puts the five gallery groups, crossing and audio on seven independent runners at the same workflow revision. Every runner builds and records the game afresh. Assembly verifies ownership, completeness, revision, bundle and actual media bytes before producing the existing `previews/captures.json` and publishing. A retry of deployment reuses the specific verified artifact chosen by the successful build attempt. The README hashes still update after deployment.

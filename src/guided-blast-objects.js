@@ -12,7 +12,7 @@ function guidedBlastObjectHandled(e){
  return !!(guidedLootShell(e)||e.kind==='mine'&&e.mineSpec?.cartridge||
   e.kind==='decoy'&&e.flareSpec?.cartridge||guidedDefenseBattery(e)||
   e.kind==='wreck'&&e.burialSerial&&e.wreckFuseDamage||
-  e.kind==='station'&&e.stationGuns&&chartedAster()||
+  e.kind==='station'&&e.stationGuns&&(chartedAster()||e.lensDocks)||
   !p.mission&&(e.kind==='lane'||e.kind==='rock'||e.hazardType==='minefield'));
 }
 function guidedDefenseBattery(e){
