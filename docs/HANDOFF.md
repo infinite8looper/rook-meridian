@@ -1,10 +1,14 @@
 # Rook Meridian handoff
 
+## December 6 · Canvas ice detail
+
+Rift-5’s software fallback previously painted the nearest ice slabs one flat colour per triangle. It now interpolates their vertex lighting, projects the live orbital-ice material onto the physical mesh and caches shaded views at up to 512 pixels for nearby rocks. The same shader serves other physical ice cards. Compare `dist/review/rift5/canvas-wreck.png` with `webgl-wreck.png`. The development camera benchmark at 1440 × 900 measured median 7.7 ms and 95th percentile 16.7 ms over 89 warm draws; two submission stalls were inside the Canvas finish path. This timing loop submits those draws without waiting for a browser animation frame. Run `node --test tests/ice-card-material.test.mjs` and the existing ice regressions.
+
 ## December 6 · Silent Front ice and mines
 
 Rift-5’s two physical fields now fill the space around its 27 charted wrecks. Eight are in the minefield and 19 in the 6 km clearing. Normal WebGL and Canvas renders at Salt Rind showed the wreck among spikes and ice, with no console errors. The local chart draws the tilted field and its clearing. Run `node --test tests/rift5-fields.test.mjs tests/rift41-minefields.test.mjs` and the Rift-5/41 wreck cases in `tests/game.test.mjs`. The research table covers source dimensions, saves and the model-space mine trigger. Both new camera views are in `dist/review/rift5/`.
 
-The Rift-41 distant layer passed a separate browser review. The Rift-5 comparison exposed flat-shaded ice on the Canvas fallback. Recheck the fallback in the same camera pose after the shading change. Distant ice and both horizon bands are in progress. Chapter Ten’s Night Ferry handoff, 10,000-credit payment and carrier transfer now support both legacy and surveyed active pilots. The Pages release rehearsal passed 1,261 tests; its gallery check caught a delayed first bar voice, so publication still needs a fresh verified media run.
+The Rift-41 distant layer passed a separate browser review. The Rift-5 comparison exposed flat-shaded ice on the Canvas fallback. The newer ice-detail entry records the correction. Distant ice and both horizon bands are in progress. Chapter Ten’s Night Ferry handoff, 10,000-credit payment and carrier transfer now support both legacy and surveyed active pilots. The Pages release rehearsal passed 1,261 tests; its gallery check caught a delayed first bar voice, so publication still needs a fresh verified media run.
 
 ## December 6 · Hollis’s open heat and the Brass Spire settlement
 
