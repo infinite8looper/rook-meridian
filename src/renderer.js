@@ -263,7 +263,7 @@ class SpaceRenderer{
    }
    vec3 w=pos+orient*(point*scale);localN=n;normal=normalize(orient*(n/scale));em=aE<=-16.?0.:aE;loc=point;fromEye=eye-w;gl_Position=project(w);
   }`,
-  (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec2 surfaceUV;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief,surfaceAtlas;uniform float atlasReady;uniform float hasTex,hasRelief,fogDensity;uniform vec4 deckLightUV;uniform vec4 revealPlane;uniform vec3 fogColor,sceneLight;uniform vec4 systemAmbient;uniform vec3 starRay[2],starRGB[2];uniform float roomLight;uniform mat3 orient;
+  (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec2 surfaceUV;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief,surfaceAtlas;uniform float atlasReady;uniform float hasTex,hasRelief,fogDensity;uniform vec4 deckLightUV;uniform vec4 revealPlane;uniform vec3 fogColor,sceneLight;uniform vec4 systemAmbient;uniform float jumpHull;uniform vec3 starRay[2],starRGB[2];uniform float roomLight;uniform mat3 orient;
   uniform float meshDissolve;uniform vec3 eye;uniform vec2 pupilShift;uniform float fittedSpeech;uniform float enclosedWorkroom,workSurfaceY,wetYardTime;uniform vec4 workLamps[3];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
   ${cloudLight}
   vec4 sphereSample(sampler2D source,vec2 uv){${planetSampling}}
@@ -581,6 +581,7 @@ class SpaceRenderer{
     if(mode==14)albedo=pow(col*(.40+1.40*mat),vec3(2.2));
     if(surfaceUV.x>=0.&&atlasReady>0.)albedo=pow(texture2D(surfaceAtlas,surfaceUV).rgb*(.91+.13*mat),vec3(2.2));
     vec3 refl=reflect(-view,n2);vec2 envUV=vec2(atan(refl.x,refl.z)/6.283185+.5,.5-asin(clamp(refl.y,-1.,1.))/3.14159);vec3 env=pow(texture2D(envTex,envUV).rgb,vec3(2.2));
+    if(jumpHull>0.)env=mix(env,vec3(.012,.022,.063)+vec3(.38,.59,1.)*pow(max(dot(refl,starRay[0]),0.),18.),jumpHull);
     if(roomLight!=0.){
      vec2 wallUV=vec2(.5+.495*refl.x*sign(roomLight),.5-.49*refl.y);
      vec4 room=texture2D(envTex,wallUV);
@@ -594,6 +595,7 @@ class SpaceRenderer{
     float rim=pow(1.-nv,4.),bounce=max(dot(n2,normalize(vec3(.7,-.1,.3))),0.);
     vec3 linear=(diffuse+spec)*vec3(4.1,3.55,2.85)*nl+albedo*(vec3(.08,.105,.15)+vec3(.055,.085,.12)*bounce)*ao;
     if(systemAmbient.a>0.){
+     vec3 sectorLit=linear;
      linear=albedo*systemAmbient.rgb*ao;
      for(int i=0;i<2;i++){
       vec3 ray=starRay[i],halfVec=normalize(ray+view);
@@ -604,14 +606,17 @@ class SpaceRenderer{
       vec3 reflectance=(1.-fresnel)*(1.-metal)*albedo/3.14159+dist2*geom*fresnel/max(.004,4.*incidence*nv);
       linear+=reflectance*starRGB[i]*3.14159*incidence;
      }
+     linear=mix(sectorLit,linear,systemAmbient.a);
     }
     linear+=env*(f0+(1.-f0)*rim)*(.5+.5*(1.-rough))*(1.-rock*.85)+albedo*max(em,0.)*3.;
     if(em<-.5){
      float fresnel=.09+.85*pow(1.-nv,3.);
+     vec3 sectorGlass=albedo*(.20+.32*nl)+env*(.20+fresnel)+vec3(.98,.90,.78)*pow(nh,180.)*.78;
      if(systemAmbient.a>0.){
       linear=albedo*(systemAmbient.rgb+systemDiffuse(n2)*.32)+env*(.20+fresnel);
       for(int i=0;i<2;i++)linear+=starRGB[i]*pow(max(dot(n2,normalize(starRay[i]+view)),0.),180.)*.78;
-     }else linear=albedo*(.20+.32*nl)+env*(.20+fresnel)+vec3(.98,.90,.78)*pow(nh,180.)*.78;
+      linear=mix(sectorGlass,linear,systemAmbient.a);
+     }else linear=sectorGlass;
     }
     if(mode==22||mode==23){
      // Backscatter from the amber bank and the pilot's close inspection lamp.
@@ -729,12 +734,16 @@ class SpaceRenderer{
     gl_Position=project(pose.xyz+basis*aP*pose.w);}`,`precision mediump float;varying vec3 col;void main(){gl_FragColor=vec4(col,1.);}`);
   this.fx=program(commonGL+`attribute vec3 aP,aC;attribute float aE;varying vec3 col;uniform float px;void main(){gl_Position=project(aP);gl_PointSize=clamp(aE*px/max(gl_Position.w,.5),1.0,110.0);col=aC;}`,`precision mediump float; varying vec3 col;void main(){float r=length(gl_PointCoord-.5)*2.;if(r>1.)discard;float b=exp(-r*r*4.6);gl_FragColor=vec4(col*(.75+1.6*b),b);}`);
   this.ray=program(commonGL+`attribute vec3 aP,aC;attribute float aE;varying vec3 col;varying float edge;void main(){gl_Position=project(aP);col=aC;edge=aE;}`,`precision mediump float;varying vec3 col;varying float edge;void main(){float a=pow(max(0.,1.-abs(edge)),1.4);gl_FragColor=vec4(mix(col,vec3(1.),pow(a,5.)*.8),a);}`);
-  this.jetShader=program(commonGL+`attribute vec3 aP,aC;attribute vec2 profile;varying vec3 fuel;varying vec2 section;
-   void main(){gl_Position=project(aP);fuel=aC;section=profile;}`,`precision mediump float;varying vec3 fuel;varying vec2 section;
+  this.jetShader=program(commonGL+`attribute vec3 aP,aC;attribute vec3 profile;varying vec3 fuel,section;
+   void main(){gl_Position=project(aP);fuel=aC;section=profile;}`,`precision mediump float;varying vec3 fuel,section;uniform float corePass;
    void main(){float t=section.y,radial=exp(-4.8*section.x*section.x)*(1.-smoothstep(.77,1.,abs(section.x)));
     float compression=.78+.22*cos(32.*t)*exp(-3.*t);
     vec3 heat=mix(fuel,vec3(.90,.96,1.),.77*exp(-7.*t)*radial);
-    gl_FragColor=vec4(heat,radial*pow(1.-t,1.17)*compression);}`);
+    if(corePass>0.){
+     float hot=exp(-18.*section.x*section.x)*(1.-smoothstep(.12,.70,t));
+     gl_FragColor=vec4(mix(fuel,vec3(1.,.82,.85),hot*.83),clamp(section.z*2.,0.,1.)*radial*(1.-smoothstep(.60,1.,t)));
+    }
+    else gl_FragColor=vec4(heat,radial*pow(1.-t,1.17)*compression);}`);
   this.jetBuf=gl.createBuffer();
   this.rayBuf=gl.createBuffer();
   this.makeRiftBand=()=>riftBandProgram(program,commonGL);
@@ -1104,13 +1113,15 @@ class SpaceRenderer{
   if(!gl){this.faces.push({obj,finish,lights,owner:this.canvasBody,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,deckLight,revealZ,revealAxis,rotation,eyes,jaw});return}
   const p=this.geo;
   if(lights){
-   gl.uniform4f(this.loc(p,'systemAmbient'),...lights.ambient,1);
+   gl.uniform4f(this.loc(p,'systemAmbient'),...lights.ambient,lights.weight??1);
    for(let i=0;i<2;i++){
     gl.uniform3fv(this.loc(p,'starRay['+i+']'),lights.rays[i].axis);
     gl.uniform3fv(this.loc(p,'starRGB['+i+']'),lights.rays[i].rgb);
    }
   }else if(this.systemLightsActive)gl.uniform4f(this.loc(p,'systemAmbient'),0,0,0,0);
   this.systemLightsActive=!!lights;
+  const jumpHull=lights?.jumpHull||0;
+  if(jumpHull!==(this.jumpHull||0)){gl.uniform1f(this.loc(p,'jumpHull'),jumpHull);this.jumpHull=jumpHull}
   if(finish||this.hullFinishActive){gl.uniform2f(this.loc(p,'hullFinish'),finish?.[0]||0,finish?.[1]||0);this.hullFinishActive=!!finish}
   if(rotation||this.flexedJoint){
    gl.uniform4fv(this.loc(p,'jointRotation'),rotation||[0,0,0,0]);this.flexedJoint=!!rotation;
@@ -1352,7 +1363,7 @@ class SpaceRenderer{
    const factor=obj.radius*focal/depth;
    const shape=matrix.flat().map(v=>v*factor);
    shape.push(extent*offset[0]/depth,extent*offset[1]/depth,...V.unit(eye).map(v=>v*3));
-   const beam=lighting?lighting.rays.flatMap((ray,i)=>[...sourceAxes[i],...ray.rgb]):basis.map(axis=>V.dot(axis,lamp));
+   const beam=lighting?[...lighting.rays.flatMap((ray,i)=>[...sourceAxes[i],...ray.rgb]),...lighting.ambient,lighting.weight??1]:basis.map(axis=>V.dot(axis,lamp));
    const tint=o.mode+'/'+o.color+'/'+(fog?this.fog.color:'')+'/'+!!material+'/'+(o.finish||'')+'/'+!!lighting;
    const cached=views.get(obj);
    if(cached&&cached.tint===tint&&Math.abs(cached.visibility-visibility)<.004&&
@@ -1420,6 +1431,11 @@ class SpaceRenderer{
     redLight=lighting.ambient[0]+first*rays[0].rgb[0]+second*rays[1].rgb[0]+emission;
     greenLight=lighting.ambient[1]+first*rays[0].rgb[1]+second*rays[1].rgb[1]+emission;
     blueLight=lighting.ambient[2]+first*rays[0].rgb[2]+second*rays[1].rgb[2]+emission;
+    if(lighting.weight<1){
+     redLight=brightness+(redLight-brightness)*lighting.weight;
+     greenLight=brightness+(greenLight-brightness)*lighting.weight;
+     blueLight=brightness+(blueLight-brightness)*lighting.weight;
+    }
    }
    let red=clamp((tint?tint[0]:c[i])*redLight,0,1),green=clamp((tint?tint[1]:c[i+1])*greenLight,0,1),blue=clamp((tint?tint[2]:c[i+2])*blueLight,0,1);
    const tag=o.finish&&m.wearFaces?.[i/9];

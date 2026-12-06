@@ -19,7 +19,7 @@ function hullSignalSockets(mesh){
  }
  return signalSockets.get(mesh);
 }
-function drawShip(index,pos,scale,basis,tint,plume=1,r=renderer,portDriveOut=false,signal=false,clock=worldClock,socketPower=null,hullFinish=null){let k='h'+index+(tint||'');const importedMesh=imported?.meshes?.get(Models.names[index]?.toLowerCase());
+function drawShip(index,pos,scale,basis,tint,plume=1,r=renderer,portDriveOut=false,signal=false,clock=worldClock,socketPower=null,hullFinish=null,jumpDrive=0){let k='h'+index+(tint||'');const importedMesh=imported?.meshes?.get(Models.names[index]?.toLowerCase());
  r.mesh(k,()=>importedMesh||Models.ship(index,tint||undefined),pos,scale,basis,hullFinish&&!importedMesh?{mode:0,hullFinish}:0);
  const cached=r.cache.get(k)?.m;if(!cached)return;
  if(dist(r.cam.eye,pos)<scale*340){
@@ -41,7 +41,11 @@ function drawShip(index,pos,scale,basis,tint,plume=1,r=renderer,portDriveOut=fal
   if(strength<=0||portDriveOut&&socket.x<0)continue;
   const radius=(socket.r||.12)*scale,origin=mountToWorld([socket.x,socket.y,socket.z],pos,basis,scale);
   const fuel=socket.fuel||[.96,.48,.22],phase=clock*9+socket.x*2.4+index;
-  if(r.jets)queueDriveJet(r,origin,axis,radius,strength,fuel,phase);
+  if(r.jets){
+   // The passage stretches the running drive, even while the helm reads zero thrust.
+   const trail=jumpDrive?V.mix(fuel,[1,.055,.17],.91*jumpDrive):fuel;
+   queueDriveJet(r,origin,axis,radius,strength+5.6*jumpDrive,trail,phase,1+.52*jumpDrive);
+  }
   if(rear>-.12)r.glow(origin,fuel,radius*(2+1.5*Math.max(0,rear))*Math.min(1,Math.sqrt(strength)));
  }
 }
@@ -57,8 +61,33 @@ function drawManeuverJets(r,craft,hull){
   queueDriveJet(r,mouth,axis,port.r*pilotHullScale,effort*2,[.52*effort,.81*effort,.94*effort],phase);
  }
 }
-function drawPilotHull(r){
- drawShip(ship().model,flight.pos,pilotHullScale,flight.direction,ship().livery||null,(mode==='station'||flight.sequence?.kind==='launch'&&flight.sequence.mooring&&flight.sequence.t<=freightLatchTime)?0:flight.cruise?3.5:flight.boost?2.8:flight.engineKill?0:1+.35*flight.throttle,r,false,simTime<(flight.signalUntil||0),worldClock,null,pilotHullFinish());renderPlayerEquipment();
+function passageShipLighting(ordinary,basis,weight,linear){
+ // The aperture is forward of the ship. The weaker side reflection reveals the panel edges.
+ const ray=(x,y,z)=>V.unit(mountToWorld([x,y,z],[0,0,0],basis,1));
+ const rays=[{axis:ray(.15,.15,1),rgb:[.36,.51,.83]},{axis:ray(-1,.31,.36),rgb:[.15,.22,.39]}];
+ // Canvas modulates display colours. The WebGL hull pass evaluates irradiance in linear space.
+ const intensity=v=>linear?v**2.2:v;
+ const ambient=[25/255,25/255,50/255].map(intensity);
+ if(linear)for(const ray of rays)ray.rgb=ray.rgb.map(intensity);
+ return {sample(pos){
+  const sector=ordinary?.sample(pos);
+  if(!sector||weight===1)return {ambient,rays,weight,jumpHull:weight};
+  return {jumpHull:weight,ambient:V.mix(sector.ambient,ambient,weight),rays:rays.map((r,i)=>({
+   axis:V.unit(V.mix(sector.rays[i].axis,r.axis,weight)),rgb:V.mix(sector.rays[i].rgb,r.rgb,weight)
+  }))};
+ }};
+}
+function drawExternalPilot(r,jump){
+ const drive=jump?.ordinaryHole?smoothStep(jump.opacity):0,sector=r.systemLighting;
+ if(drive)r.systemLighting=passageShipLighting(sector,flight.direction,drive,!!r.gl);
+ r.canvasBody=r.gl?null:flight;drawPilotHull(r,drive);r.canvasBody=null;r.systemLighting=sector;
+}
+function drawPilotHull(r,jumpDrive=0){
+ const moored=mode==='station'||flight.sequence?.kind==='launch'&&flight.sequence.mooring&&flight.sequence.t<=freightLatchTime;
+ const engine=moored?0:flight.cruise?3.5:flight.boost?2.8:flight.engineKill?0:1+.35*flight.throttle;
+ drawShip(ship().model,flight.pos,pilotHullScale,flight.direction,ship().livery||null,Math.max(engine,jumpDrive),r,false,
+  simTime<(flight.signalUntil||0),worldClock,null,pilotHullFinish(),jumpDrive);
+ renderPlayerEquipment();
  if(mode==='flight'&&(flight.sideThrust||flight.turnThrust))drawManeuverJets(r,flight,shipMesh(ship().model));
   const approach=flight.sequence;
   if(approach&&hasSideReceivingLock(approach.port)){
@@ -302,11 +331,11 @@ function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=
  if(flight.speed>155&&!cinematic){const b=flight.direction,seed=simTime*(flight.cruise?2:1);for(let i=0;i<44;i++){let angle=i*2.39994,rad=6+(i*7.17)%32,z=(70-((i*4.39+seed*63)%96));let q=V.add(flight.pos,V.add(V.mul(b[0],Math.sin(angle)*rad),V.add(V.mul(b[1],Math.cos(angle)*rad),V.mul(b[2],z))));for(let j=0;j<3;j++)r.glow(V.add(q,V.mul(b[2],j*1.2)),'#91b4cf',.15)}}
  const external=mode!=='station'&&(flight.view!=='cockpit'||cinematic&&dist(camera.eye,flight.pos)>8);
  const jump=jumpPresentation();
- if(external&&!(jump?.opacity>0)){r.canvasBody=r.gl?null:flight;drawPilotHull(r);r.canvasBody=null}
+ if(external&&!(jump?.opacity>0))drawExternalPilot(r,jump);
  if(camera.opaqueDeck&&!r.gl&&r.beginForeground){r.finish();r.beginForeground()}
  if(foreground){const lights=r.systemLighting;r.systemLighting=null;foreground(r);r.systemLighting=lights}
  r.finish(!!camera.opaqueDeck);r.jumpDrawn=r.drawJumpSpace?.(jump)||false;
- if(external&&r.jumpDrawn){r.beginForeground();r.canvasBody=r.gl?null:flight;drawPilotHull(r);r.canvasBody=null;r.finish()}
+ if(external&&r.jumpDrawn){r.beginForeground();drawExternalPilot(r,jump);r.finish()}
 }
 function chaseCam(dt){const f=flight,bank=f.controlBank||0,base=V.basis(f.yaw,f.pitch,f.roll-bank),rear=lookingBack(),forward=base[2];if(f.view==='turret'){const yaw=f.turretYaw||0,pitch=f.turretPitch||0,dir=V.unit(V.add(V.mul(base[2],Math.cos(yaw)*Math.cos(pitch)),V.add(V.mul(base[0],Math.sin(yaw)*Math.cos(pitch)),V.mul(base[1],Math.sin(pitch)))));const eye=V.add(f.pos,V.add(V.mul(dir,-17),V.mul(base[1],4)));return lookAt(eye,V.add(f.pos,V.mul(dir,100)),1.08,base[1])}if(f.view==='cockpit'){
  if(rear){
