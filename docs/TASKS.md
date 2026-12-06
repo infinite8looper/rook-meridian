@@ -628,6 +628,7 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Give ordinary ship manifests the 2,000 m scan through the flight control, contact list and targeting console. Close-range permits, seals and serials retain their mission-specific 700 m readers.
 - [x] Apply the 2,500 m scanner to ordinary ships, loose cargo, mines and torpedoes. Retain navigation markers and old chart fixes. Drop live locks and formation tracking on contact loss. Check both radar scales and interference at each endpoint.
 - [x] Apply the 1.5 km, 2 km/s physical tractor beam to ordinary salvage and loose wreck fittings, ammunition and freight pods. Verify cargo limits, simultaneous hauls and mid-haul saves.
+- [x] Retrieve the weighbill, theatre roster and deposition from their loading tenders with the physical tractor. Preserve clamp release, damaged cargo, broken hauls and the receiving desk’s signature.
 - [ ] Audit the remaining mission-specific and contested cargo recovery interactions, including their approach and engagement ranges.
 - [ ] Audit original broker offerings.
 

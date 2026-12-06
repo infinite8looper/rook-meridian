@@ -30,11 +30,12 @@ function tractorOrigin(pos=flight.pos){
  return mountToWorld(socket.surface,pos,flight.direction,pilotHullScale);
 }
 function wreckSalvage(e){return e?.kind==='salvage'&&Number.isInteger(e.burialSlot)}
-function tractorSalvage(e){return ordinarySalvage(e)||wreckSalvage(e)||Number.isInteger(e?.recoveryCase)}
+function tractorSalvage(e){return ordinarySalvage(e)||wreckSalvage(e)||Number.isInteger(e?.recoveryCase)||!!e?.courierPacket}
 function inTractorRange(e){
  return tractorSalvage(e)?dist(tractorOrigin(),e.pos)<=tractorReach:dist(flight.pos,e.pos)<=fieldRange(e);
 }
 function tractorRoom(e){
+ if(e.courierPacket)return !courierPickupBlock(e);
  if(e.recoveryCase!==undefined)return p.mission?.recovery?.phase==='pickup'&&(!!e.criticalId||load()<holdSize());
  if(wreckSalvage(e)){
   if(e.lotKind==='freight')return load()<holdSize();
@@ -49,6 +50,7 @@ function tractorRoom(e){
  return U.goods.some(g=>g.name===e.good)&&load()<holdSize();
 }
 function takeLooseSalvage(e){
+ if(e.courierPacket)return collectCourier(e);
  if(e.recoveryCase!==undefined)return collectRecovery(e);
  if(wreckSalvage(e))return collectDawnStore(e);
  if(e.repairSupply)return recoverRepairSupply(e,false);
@@ -57,7 +59,7 @@ function takeLooseSalvage(e){
 }
 function startSalvageTractor(e){
  if(mode!=='flight'||transit||warp||e.dead||e.tractor||!inTractorRange(e))return;
- if(!tractorRoom(e)){notify(e.repairSupply?'Repair stores full':wreckSalvage(e)&&e.lotKind!=='freight'?'Magazine full':'Cargo hold full');return}
+ if(!tractorRoom(e)){notify(e.courierPacket?courierPickupBlock(e):e.repairSupply?'Repair stores full':wreckSalvage(e)&&e.lotKind!=='freight'?'Magazine full':'Cargo hold full');return}
  if(e.repairSupply||Number.isInteger(e.equipmentIndex))flight.auto=null;
  e.tractor={reach:0,haul:null};(flight.tractorTargets??=new Set()).add(e);
 }
@@ -79,7 +81,7 @@ function updateSalvageTractor(dt){
   // Spending remaining frame time here makes arrival independent of frame rate.
   const step=Math.min(time,pull.haul);
   if(step>0&&wreckSalvage(e))e.reeledFromWreck=true;
-  if(step>0&&e.recoveryCase!==undefined)e.towedCase=true;
+  if(step>0&&(e.recoveryCase!==undefined||e.courierPacket))e.towedCase=true;
   e.pos=V.mix(e.pos,origin,step/pull.haul);pull.haul-=step;
   if(pull.haul>1e-9)continue;
   e.pos=origin.slice();targets.delete(e);delete e.tractor;

@@ -8917,7 +8917,7 @@ function acceptCourier(run,variant){
   startMission('job',0,offer);finishApproach();
   const state=()=>p.mission?.courier,packet=()=>world.find(e=>e.courierPacket&&!e.dead);
   const near=e=>{flight.pos=V.add(e.pos,[0,0,-45]);focusId=e.id};
-  const cross=()=>{updateCourier(1);near(packet());collect(true);arrive(offer.system);enterFlight();};`);
+  const cross=()=>{updateCourier(1);near(packet());collect(true);updateSalvageTractor(1.1);arrive(offer.system);enterFlight();};`);
 }
 
 test('a bonded weighbill ejects once, retains its damage and needs the correct receiving register',()=>{

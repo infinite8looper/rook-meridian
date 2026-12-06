@@ -65,11 +65,25 @@ function addCourierVessel(name,role,pos,model){
 }
 function freightCaseMesh(e){return e.podPaint?Models.transportPod(e.trainBay%2?1:-1,e.podPaint):e.trainBay!==undefined?Models.trainPod(e.trainBay%2?1:-1):e.criticalId?Landmarks.criticalCase(e.criticalId):e.borderSample?Landmarks.assayBottle():e.arrestPod?Landmarks.rescuePod():e.disposalCase!==undefined?disposalMesh(e.variant):e.warrantDrum?Landmarks.dispatchDrum():Landmarks.recoveryCase(e.variant)}
 function isFreightCase(e){return e.trainBay!==undefined||e.borderSample||e.arrestPod||e.disposalCase!==undefined||e.warrantDrum||e.recoveryCase!==undefined||e.courierPacket||e.strikeEvidence}
-function positionCourierPacket(e,s){
- const age=Math.max(0,s.releaseAge-.7),travel=38*(1-Math.exp(-age/3.6));
- e.pos=V.add(s.release,V.mul(s.ejectAxis,travel));
+function courierDrift(age){return 38*(1-Math.exp(-Math.max(0,age-.7)/3.6))}
+function positionCourierPacket(e,s,previousAge=s.releaseAge){
+ const age=Math.max(0,s.releaseAge-.7),travel=courierDrift(s.releaseAge);
+ if(e.tractor?.haul==null){
+  // After a snapped tow the remaining ejection drift starts at the release
+  // point of the tractor, wherever the pilot let the case go.
+  e.pos=e.towedCase?V.add(e.pos,V.mul(s.ejectAxis,travel-courierDrift(previousAge))):V.add(s.release,V.mul(s.ejectAxis,travel));
+ }
  e.vel=V.mul(s.ejectAxis,age?38/3.6*Math.exp(-age/3.6):0);
  e.roll=.38*(1-Math.exp(-age*.7));e.yaw=s.releaseYaw+age*.09;e.pitch=s.releasePitch;
+}
+function rememberCourierPacket(detaching=false){
+ const s=p.mission?.courier;
+ if(!s?.release||step()?.kind!=='courierLoad'||p.system!==p.mission.system)return;
+ const e=world.find(q=>q.courierPacket&&!q.dead);
+ if(!e)return;
+ if(!e.towedCase&&!e.tractor){delete s.packetMotion;return}
+ s.packetMotion={pos:e.pos.slice(),towed:!!e.towedCase};
+ if(e.tractor&&!detaching&&!p.port&&!transit&&!warp)s.packetMotion.tractor={...e.tractor};
 }
 function fitCourierRack(loader){
  const basis=V.basis(loader.yaw,loader.pitch,loader.roll),local=[5,-.06,-.45],mesh=shipMesh(loader.model);
@@ -81,7 +95,15 @@ function fitCourierRack(loader){
 function courierPacket(loader,s){
  const loose=!!s.release;
  const e=add('salvage',courierJobs[s.variant].item+' · seal '+s.seal,loader.cradle.slice(),{courierPacket:true,stowed:!loose,variant:s.variant,r:4,scale:2.7,mission:true,health:s.condition??36,yaw:loader.yaw,pitch:loader.pitch});
- if(loose)positionCourierPacket(e,s);return e;
+ if(loose){
+  positionCourierPacket(e,s);
+  const record=s.packetMotion;
+  if(Array.isArray(record?.pos)&&record.pos.length===3&&record.pos.every(Number.isFinite)){
+   e.pos=record.pos.slice();e.towedCase=!!record.towed;
+   if(!p.port)restoreTractorPull(e,record.tractor);
+  }
+ }
+ return e;
 }
 function drawCourierRack(loader,r,basis){
  const s=p.mission?.courier;if(!s||!loader.rack)return;
@@ -140,12 +162,19 @@ function hailCourier(e){
  }
  return true;
 }
+function courierPickupBlock(e){
+ const s=p.mission?.courier;
+ if(!s||step()?.kind!=='courierLoad'||p.system!==p.mission.system||s.aboard||e.dead)return 'Dispatch case unavailable';
+ if(e.stowed||!s.release)return 'Loading clamps engaged · hail the dispatch lighter';
+ if(s.releaseAge<.7)return 'Loading clamps opening';
+ if(load()>=holdSize())return 'Make room for one bonded cargo unit';
+ return null;
+}
 function collectCourier(e){
- const s=p.mission?.courier;if(!s||step()?.kind!=='courierLoad'||s.aboard||e.dead)return;
- if(e.stowed||!s.release){notify('Loading clamps engaged · hail the dispatch lighter');return}
- if(s.releaseAge<.7){notify('Loading clamps opening');return}
- if(load()>=holdSize()){notify('Make room for one bonded cargo unit');return}
- observeContact(e,'Tractor recovery');tractorEffect(e);e.dead=true;s.aboard=true;s.release=null;s.elapsed=0;sound('tractor');log(courierJobs[s.variant].item+' · seal '+s.seal+' loaded');progressStage();
+ if(courierPickupBlock(e))return;
+ const s=p.mission.courier;
+ observeContact(e,'Tractor recovery');e.dead=true;s.aboard=true;s.release=null;s.elapsed=0;delete s.packetMotion;
+ sound('tractor');log(courierJobs[s.variant].item+' · seal '+s.seal+' loaded');progressStage();
 }
 function damageCourierPacket(e,damage){
  const s=p.mission?.courier;if(!s||e.dead)return;
@@ -207,7 +236,7 @@ function updateCourier(dt){
  const m=p.mission,s=m?.courier,st=step();if(!s||mode!=='flight'||p.port||flight.sequence)return;
  if(st.kind==='courierLoad'&&s.release&&m.system===p.system){
   const packet=world.find(e=>e.courierPacket&&!e.dead);
-  if(packet){s.releaseAge+=dt;positionCourierPacket(packet,s)}
+  if(packet){const previousAge=s.releaseAge;s.releaseAge+=dt;positionCourierPacket(packet,s,previousAge)}
  }
  advanceCourierClock(dt);if(m!==p.mission)return;
  if(st.kind!=='courierCheck'||p.system!==m.system)return;
