@@ -85,3 +85,65 @@ function guideMissile(b,dt){if(!b.track)return;let prey=b.decoy?getE(b.decoy):b.
  const delta=V.sub(prey.pos,b.pos);if(V.len(delta)<.001)return;const desired=V.unit(delta),axis=V.unit(b.vel),cos=clamp(V.dot(axis,desired),-1,1);if(cos<(b.seekerCos??-.5)){b.track=0;return}
  const angle=Math.acos(cos),step=Math.min(angle,b.track*dt);let direction=desired;if(angle>1e-6&&step<angle){const normal=V.unit(V.sub(desired,V.mul(axis,cos)));direction=V.add(V.mul(axis,Math.cos(step)),V.mul(normal,Math.sin(step)))}b.vel=V.mul(direction,b.speed||V.len(b.vel));
 }
+
+// The original ship damage passes compare squared distances after subtracting
+// the receiving part's squared radius. Equality belongs to the weaker band.
+function guidedBlastStrength(center,position,targetRadius,index){
+ const radius=U.secondaries[index]?.blast;
+ if(!(radius>0))return 0;
+ const r2=Math.fround(radius*radius),delta=V.sub(center,position);
+ const d2=Math.max(0,V.dot(delta,delta)-targetRadius*targetRadius);
+ if(d2<Math.fround(r2*Math.fround(1/9)))return 1;
+ if(d2<Math.fround(r2*Math.fround(4/9)))return 2/3;
+ return d2<r2?1/3:0;
+}
+function guidedBlastHullRadius(ship){
+ if(ship===flight)return pilotModelRadius();
+ if(plainVesselHull(ship)&&ship.scale>0)return contactTree(vesselHullMesh(ship)).radius*ship.scale;
+ return ship.r||0;
+}
+function guidedBlastVessel(e){
+ return ['traffic','enemy','escort'].includes(e?.kind)&&isFlightVessel(e);
+}
+function guidedBlastShip(b,e,center,position,primary){
+ const pilot=e===flight,spec=U.secondaries[b.missileIndex];
+ const shield=pilot?p.shield:e.shield;
+ const radius=shield>0?(pilot?pilotModelRadius()+.8:e.r||0):guidedBlastHullRadius(e);
+ const band=guidedBlastStrength(center,position,radius,b.missileIndex);
+ // An exposed gun can be inside the blast when the hull centre is outside.
+ // Use a coarse bound here; the fitting pass measures each mounted part.
+ if(!band&&(shield>0||dist(center,position)>radius+spec.blast+(pilot?4:vesselReach(e))||
+     !guidedBlastTouchesFittings(b,e,center,position)))return;
+ const factor=b.damage/spec.damage;
+ const hull=shield>0?0:band*(pilot?pilotHullUnits(spec.munitionHull*factor):b.damage);
+ const shieldDamage=(b.shieldDamage??spec.shieldDamage*factor)*band;
+ const impact={...b,guidedExplosion:true,guidedCollateral:!primary,damage:hull,shieldDamage,disrupt:b.disrupt&&band>0,
+  exposedBlast:shield>0?null:()=>guidedBlastFittings(b,e,center,position)};
+ const hit=primary?{...primary,mount:null}:{entity:e,player:pilot,point:center};
+ resolveProjectileContact(impact,hit);
+}
+function detonateGuidedRound(b,hit,pilotFrom,stepFraction){
+ const center=b.pos,primary=hit?.player?flight:hit?.entity;
+ // Nothing from a destroyed ship can be struck by the blast which created it.
+ const contacts=world.slice();
+ const position=e=>{
+  const before=e===flight?pilotFrom:vesselStepOrigins?.get(e);
+  return before?V.mix(before,e.pos,stepFraction):e.pos;
+ };
+ const shipHit=primary===flight||guidedBlastVessel(primary);
+ if(shipHit)guidedBlastShip(b,primary,center,position(primary),hit);
+ else if(primary&&!guidedBlastObjectHandled(primary)){
+  // A nearby mission prop can trigger a round. Preserve scripted direct-hit
+  // cues only if the round was actually heading into the prop's surface.
+  const origin=V.add(center,V.sub(primary.pos,position(primary)));
+  const assignedDepot=b.depotTorpedo&&primary.depot&&b.victim===primary.id;
+  if(!hit.proximity||assignedDepot||weaponRayContact(origin,V.unit(b.vel),primary,U.secondaries[b.missileIndex].fuse+.001))
+   resolveProjectileContact(b,hit);
+ }
+ for(const e of contacts){
+  if(e===primary||e.dead||e.docked||!guidedBlastVessel(e))continue;
+  guidedBlastShip(b,e,center,position(e),null);
+ }
+ if(primary!==flight&&mode==='flight')guidedBlastShip(b,flight,center,position(flight),null);
+ guidedBlastObjects(b,center,primary,contacts);
+}

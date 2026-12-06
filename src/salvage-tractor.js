@@ -1,6 +1,6 @@
 'use strict';
 const tractorReach=1500,tractorReachSpeed=2000,tractorColor='#b3b3ff';
-const looseCargoFields=['good','amount','cargoAge','repairSupply','equipmentIndex','weaponWear','furnaceVein','frontierPrize'];
+const looseCargoFields=['good','amount','cargoAge','repairSupply','equipmentIndex','weaponWear','furnaceVein','frontierPrize','blastHitPoints'];
 function ordinarySalvage(e){
  return e?.kind==='salvage'&&!e.mission&&e.burialSlot===undefined&&!e.rellTurret&&
   (!!e.good||Number.isInteger(e.equipmentIndex)||!!e.repairSupply);
@@ -102,6 +102,7 @@ function restoreLooseSalvage(restore,arrival){
   }
   if(!e)continue;
   e.pos=pos.slice();
+  if(Number.isFinite(item.blastHitPoints))e.blastHitPoints=item.blastHitPoints;
   if(tractor&&Number.isFinite(tractor.reach)&&tractor.reach>=0&&
      (tractor.haul===null||tractor.haul>0&&tractor.haul<=1)){
    e.tractor={reach:tractor.reach,haul:tractor.haul};(flight.tractorTargets??=new Set()).add(e);

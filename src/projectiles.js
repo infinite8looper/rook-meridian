@@ -42,7 +42,7 @@ function pilotShotContact(from,to,pilotFrom,pilotFraction=1){
 // while that step's projectiles advance, so a shot is swept against the ship's
 // whole movement in the step and not just its final position.
 let vesselStepOrigins=null;
-function projectileImpact(b,from,to,pilotFrom=null,pilotFraction=1){const delta=V.sub(to,from),length=V.len(delta);if(length<1e-8)return null;const axis=V.mul(delta,1/length);let nearest=null,best=length+1e-7;
+function projectileImpact(b,from,to,pilotFrom=null,pilotFraction=1,travel=0){const fuse=guidedFuseImpact(b,from,to,pilotFrom,pilotFraction,travel);const delta=V.sub(to,from),length=V.len(delta);if(length<1e-8)return fuse;const axis=V.mul(delta,1/length);let nearest=fuse,best=fuse?fuse.fraction*length:length+1e-7;
  for(const e of world){if(e.dead||e.docked||e.id===b.source||(b.decoy!==e.id&&!e.strikeCore&&!e.veilPart&&!isBorderHardware(e)&&!isFreightCase(e)&&!e.ashbyPod&&!e.surveySite&&!e.surveyRecorder&&!e.oreAid&&!e.contraband&&!['enemy','traffic','escort','rock','planet','station','wreck','lairHull','kesselFrame','kesselWreck','gate','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;
   const margin=b.who==='player'&&['enemy','traffic'].includes(e.kind)?(prefs.assist?3:1):0;
   const origin=vesselStepOrigins?.get(e);
@@ -51,20 +51,33 @@ function projectileImpact(b,from,to,pilotFrom=null,pilotFraction=1){const delta=
    const motion=V.sub(e.pos,origin),start=V.add(from,motion),relative=V.sub(V.add(to,V.mul(motion,1-pilotFraction)),start),reach=V.len(relative);
    if(reach<1e-8)continue;
    const course=V.mul(relative,1/reach),hit=weaponRayContact(start,course,e,reach*Math.min(1,best/length),margin),along=hit?hit.distance/reach*length:Infinity;
-   if(along<best){best=along;nearest={entity:e,mount:hit.mount,point:V.add(start,V.mul(course,hit.distance))}}
+   if(along<best){best=along;nearest={entity:e,mount:hit.mount,fraction:hit.distance/reach,point:V.mix(from,to,hit.distance/reach)}}
    continue;
   }
-  const hit=weaponRayContact(from,axis,e,Math.min(length,best),margin);if(hit&&hit.distance<best){best=hit.distance;nearest={entity:e,mount:hit.mount,point:V.add(from,V.mul(axis,best))}}
+  const hit=weaponRayContact(from,axis,e,Math.min(length,best),margin);if(hit&&hit.distance<best){best=hit.distance;nearest={entity:e,mount:hit.mount,fraction:best/length,point:V.mix(from,to,best/length)}}
  }
- if(b.who==='enemy'){const hit=pilotShotContact(from,to,pilotFrom,pilotFraction);if(hit&&hit.fraction*length<best)nearest={player:true,mount:hit.mount,point:V.mix(from,to,hit.fraction)}}
+ if(b.who==='enemy'){const hit=pilotShotContact(from,to,pilotFrom,pilotFraction);if(hit&&hit.fraction*length<best)nearest={player:true,mount:hit.mount,fraction:hit.fraction,point:V.mix(from,to,hit.fraction)}}
  return nearest;
 }
-function applyProjectileImpact(b,hit){b.age=b.ttl;b.pos=hit.point.slice();if(b.who==='enemy'&&p.mission?.assault?.rally?.wings)reportDepotScoutHit(b,hit.player?flight:hit.entity);if(b.missileKind==='emp'){effect3D('emp',b.pos,27);soundAt('laser',b.pos,{kind:'pulse'})}else if(b.missileModel||b.track){const size=b.missileKind==='torpedo'?55:19;effect3D('detonation',b.pos,size);soundAt('explosion',b.pos,{size})}if(hit.player){
+function applyProjectileImpact(b,hit,pilotFrom=null,stepFraction=1){
+ b.age=b.ttl;
+ if(hit)b.pos=hit.point.slice();
+ if(hit&&b.who==='enemy'&&p.mission?.assault?.rally?.wings)reportDepotScoutHit(b,hit.player?flight:hit.entity);
+ const spec=U.secondaries[b.missileIndex];
+ if(spec?.blast&&hit?.entity?.kind==='decoy'){resolveProjectileContact(b,hit);return}
+ if(b.missileKind==='emp'){effect3D('emp',b.pos,spec?.blast||27);soundAt('laser',b.pos,{kind:'pulse'})}
+ else if(b.missileModel||b.track){const size=spec?.blast||(b.missileKind==='torpedo'?55:19);effect3D('detonation',b.pos,size);soundAt('explosion',b.pos,{size})}
+ if(spec?.blast)detonateGuidedRound(b,hit,pilotFrom,stepFraction);
+ else if(hit)resolveProjectileContact(b,hit);
+}
+function resolveProjectileContact(b,hit){
+ if(hit.player){
   if(b.disrupt)disruptPlayerCruise();
   const gun=U.guns[b.weaponIndex],hullDamage=gun?.munitionHull>0?pilotHullUnits(gun.munitionHull*b.damage/gun.damage):b.damage;
-  takeHit(hullDamage,b.weaponKind,b.shieldDamage??b.damage,hit);return
+  takeHit(hullDamage,b.weaponKind,b.shieldDamage??b.damage,hit,b.exposedBlast);return
  }const e=hit.entity,player=b.who==='player';
  const attacker=player?'player':b.damageOwner??combatAttackerId(getE(b.source));
+ if(b.guidedCollateral){resolveVesselProjectile(b,hit,player,attacker);return}
  if(isWalkerRig(e)){burst(hit.point,'#f4bf85',5,18);if(player)angerWalkerRig(e);return}
  if(e.burialSerial&&e.kind==='wreck'&&(player||e.wreckFuseDamage)){damageDawnStores(e,hit.point,b.damage);return}
  if(e.driftBreach&&getE(b.source)?.driftGallery)markDriftBreach(e,hit.point);
@@ -98,8 +111,7 @@ function applyProjectileImpact(b,hit){b.age=b.ttl;b.pos=hit.point.slice();if(b.w
  if(player&&e.stationGuns)angerAsterStation(e);
  if(e.kind==='station'){hitWatchPort(e,b.damage,getE(b.source),b.missileModel,hit.point);defenseImpact(e,b.damage,!!b.missileModel)}
  if(witnessMissileImpact(e,b))return;
- if(e.kind==='enemy'||e.kind==='traffic'){if(e.colonyWatch!=null&&applyKesselHit(e,b))return;if(e.recoveryCapital)carrierHullStrike(e,b,hit.point);if(player&&e.watchRole==='survey'&&hitSurveyDrive(e,b.damage,V.unit(b.vel),b.disrupt,player))return;if(b.disrupt)disruptNpcCruise(e);hurt(e,hitNpcFitting(e,hit.mount,b.damage,hit.point,player,attacker),b.shieldDamage,b.weaponKind,player,b.patrolCrossfire,attacker);return}
- if(e.kind==='escort'){foundryProjectileHit(e,b.damage);damageEscort(e,b.damage,b.shieldDamage??b.damage,b.weaponKind,player,hit.mount,hit.point);return}
+ if(['enemy','traffic','escort'].includes(e.kind)){resolveVesselProjectile(b,hit,player,attacker);return}
  if(e.kind==='rock'&&player){
   e.hp=(e.hp??26)-b.damage;burst(hit.point,'#bf9877',5,21);
   if(e.hp<=0)fractureRock(e,(U.goods.find(v=>v.name===e.good)||U.goods[0]).name);
@@ -107,4 +119,27 @@ function applyProjectileImpact(b,hit){b.age=b.ttl;b.pos=hit.point.slice();if(b.w
  }
  burst(hit.point,b.col||'#9edcff',3,10);
 }
-function updateProjectile(b,dt,pilotFrom=null){if(b.age>=b.ttl)return;const travel=Math.min(dt,b.ttl-b.age),old=b.pos.slice();const mean=burnMissileMotor(b,travel);guideMissile(b,travel);b.age+=travel;b.pos=b.endpoint&&b.age>=b.ttl?b.endpoint.slice():V.add(old,V.mul(b.vel,travel*mean));const hit=projectileImpact(b,old,b.pos,pilotFrom,dt>0?travel/dt:1);if(hit)applyProjectileImpact(b,hit);if(b.ashbyDisruptor&&b.age>=b.ttl)resolveWardMissile(hit)}
+function resolveVesselProjectile(b,hit,player,attacker){
+ const e=hit.entity;
+ if(e.kind==='escort'){
+  foundryProjectileHit(e,b.damage);
+  damageEscort(e,b.damage,b.shieldDamage??b.damage,b.weaponKind,player,hit.mount,hit.point,b);
+  return;
+ }
+ if(e.colonyWatch!=null&&applyKesselHit(e,b))return;
+ if(e.recoveryCapital&&!b.guidedCollateral)carrierHullStrike(e,b,hit.point);
+ if(player&&!b.guidedCollateral&&e.watchRole==='survey'&&hitSurveyDrive(e,b.damage,V.unit(b.vel),b.disrupt,player))return;
+ if(b.disrupt)disruptNpcCruise(e);
+ const hull=hitNpcFitting(e,hit.mount,b.damage,hit.point,player,attacker);
+ hurt(e,hull,b.shieldDamage,b.weaponKind,player,b.patrolCrossfire,attacker,b.exposedBlast);
+}
+function updateProjectile(b,dt,pilotFrom=null){
+ if(b.age>=b.ttl)return;
+ const travel=Math.min(dt,b.ttl-b.age),fraction=dt>0?travel/dt:1,old=b.pos.slice();
+ const mean=burnMissileMotor(b,travel);guideMissile(b,travel);b.age+=travel;
+ b.pos=b.endpoint&&b.age>=b.ttl?b.endpoint.slice():V.add(old,V.mul(b.vel,travel*mean));
+ const hit=projectileImpact(b,old,b.pos,pilotFrom,fraction,travel);
+ if(hit||b.age>=b.ttl&&U.secondaries[b.missileIndex]?.blast)
+  applyProjectileImpact(b,hit,pilotFrom,fraction*(hit?.fraction??1));
+ if(b.ashbyDisruptor&&b.age>=b.ttl)resolveWardMissile(hit);
+}
