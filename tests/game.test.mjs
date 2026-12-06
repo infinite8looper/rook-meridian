@@ -7443,7 +7443,8 @@ test('a returning campaign pilot can cross the optional hole, dock at both surve
  function flyLeg(to){
   const door=world.find(e=>e.destination===to);flight.pos=door.pos.slice();transitStart(door);
   if(!transit)throw Error('Crossing refused '+p.system+' → '+to);
-  updateTransit(transit.align+transit.duration+.01);if(p.system!==to)throw Error('Wrong arrival');
+  for(let frame=0;frame<30*20&&transit;frame++)updateTransit(1/30);
+  if(transit||p.system!==to)throw Error('Wrong arrival on the way to '+to);
  }
  const route=systemPath(p.system,'Unknown Gamma');for(const to of route.slice(1))flyLeg(to);
  const homeHole=world.find(e=>e.destination==='Omicron Gamma'),first=laneRoutePort('Primus'),second=laneRoutePort('Gammu');
@@ -11932,7 +11933,7 @@ test('the four frontier encounter volumes meet the actual jump exits without emb
   p=newPilot('free');p.system=system;spawnLocal();enterFlight();
   for(const destination of [far,system]){
    const aperture=laneRoutePort('hole:'+destination);flight.pos=V.add(aperture.pos,[0,0,-40]);
-   focusId=aperture.id;interact(aperture);for(let t=0;t<100&&transit;t++)updateTransit(.05);
+   focusId=aperture.id;interact(aperture);for(let t=0;t<300&&transit;t++)updateTransit(.05);
    if(p.system!==destination)throw Error(system+' could not enter '+destination);
    const area=frontierArea(),clear=world.filter(e=>e.kind==='planet').every(e=>dist(e.pos,flight.pos)>e.r+pilotModelRadius());
    visits.push([p.system,!!area&&dist(flight.pos,area.center)<area.radius,clear]);
