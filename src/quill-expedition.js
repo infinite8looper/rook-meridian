@@ -356,7 +356,7 @@ function expeditionState(){
  const m=p.mission,leg=expeditionLeg();
  if(m.expeditionState?.leg!==leg){
   m.expeditionState={leg,phase:'start',age:0,route:0,section:0,ships:{},lost:[],heard:[]};
-  if(leg==='sphereCity'&&m.insideWall)m.expeditionState.innerFlight={clock:0,calls:[],heard:[]};
+  if(leg==='sphereCity'&&m.insideWall)m.expeditionState.innerFlight={clock:0,calls:[],heard:[],population:{arrival:true,contacts:[],hostiles:0,nextBeat:3}};
   if(leg==='sphereBarrier'&&m.sphereWing)m.expeditionState.outerFlight={clock:0,calls:[],heard:[]};
   if(leg==='choirIngress'&&m.sortieChart)m.expeditionState.gateSortie={clock:0,calls:[],heard:[]};
   if(leg==='juniperLift'&&m.liftChart)m.expeditionState.liftRun={clock:0,calls:[],heard:[]};

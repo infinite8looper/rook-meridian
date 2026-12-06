@@ -201,3 +201,7 @@ Universe.guns.push({registry:'Liberty platform turret',hitPoints:4800,name:'Foun
  npcOnly:true,missionLoot:true,yards:[],price:0,energy:0,rate:2,turnRate:Math.PI/2,
  damage:81.5*.15,shieldDamage:81.5*.075,color:'#ffc48b',range:1222.2*.9,projectileSpeed:1222.2,
  description:'A powered yard gun with an armored rotary carriage. Each crew covers one side of the platform.'});
+
+Universe.guns.push({registry:'Nomad Laser D10',name:'Choir patrol emitter',kind:'nomad',tier:7,npcOnly:true,missionLoot:true,yards:[],price:0,
+ hitPoints:2632,powerUsage:0,energy:0,rate:1/.33,...retailGunDamage(232.300003),color:'#a8a1ff',range:600,projectileSpeed:750,turnRate:Math.PI/2,
+ description:'The city patrol fits three of these emitters. Each fires a violet pulse from a fixed hull socket.'});

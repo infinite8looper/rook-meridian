@@ -2,11 +2,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {game} from '../scripts/play/seed-chapter.mjs';
 
-function city(){
+function city(legacyPatrols=false){
  const {run}=game({startFree:false});
  run(`p=newPilot('classic');Object.assign(p,{chapter:12,system:'Omicron Major',port:null,folioMounted:true,mission:{
   source:'story',index:12,step:7,n:0,system:'Omicron Major',evacRevision:1,sphereRevision:1,insideWall:true,sphereWing:{}}});
-  spawnLocal();enterFlight();updateSphereFlight(2);const state=()=>expeditionState().innerFlight;
+  spawnLocal();enterFlight();const state=()=>expeditionState().innerFlight;
+  if(${legacyPatrols})delete state().population;updateSphereFlight(2);
   const cityBody=()=>world.find(q=>q.spherePart==='sphereCity');
   function effects(){
    const v={cam:cityStreamCamera(0),rays:[],lights:[],fields:[],mesh(){},
@@ -61,7 +62,7 @@ test('the fallback projects distant city beams at their physical widths',()=>{
 });
 
 test('surviving interceptors cross the elevated aperture separately, with a continuous path after reloading mid-flight',()=>{
- const run=city();
+ const run=city(true);
  run(`const s=()=>expeditionState(),raider=i=>expeditionShip('innerRaid0-'+i);
   state().raids=[{id:0,at:V.add(innerCity,[2300,460,-5200]),count:3}];buildInnerSphere(s());
   hurt(raider(1),1e6);lose(0);lose(1);
@@ -89,7 +90,7 @@ test('surviving interceptors cross the elevated aperture separately, with a cont
 });
 
 test('an old mid-stream save starts each remaining transfer from its live position',()=>{
- const run=city();
+ const run=city(true);
  run(`const s=expeditionState(),r=state();
   r.raids=[{id:0,at:V.add(innerCity,[6500,870,-3500]),count:1}];buildInnerSphere(s);
   const at=expeditionShip('innerRaid0-0').pos.slice();
@@ -114,7 +115,7 @@ test('an early strike keeps descriptions of the intact city shield out of the tr
 });
 
 test('a crowded city transfer uses the four late fighter paths before scheduling additional survivors',()=>{
- const run=city();
+ const run=city(true);
  run(`const s=expeditionState(),r=state();
   r.raids=Array.from({length:4},(_,id)=>({id,at:V.add(innerCity,[1200*id,100,-3200]),count:4}));
   buildInnerSphere(s);beginCityTransfer(s,0);

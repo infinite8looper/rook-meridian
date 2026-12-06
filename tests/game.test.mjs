@@ -7352,7 +7352,7 @@ test('the surveyed inner city has five independent supplies and three eight-gun 
  run("flight.pos=V.add(innerCity,[0,8500,0]);tick(.1);tick(59.8)");
  assert.ok(run('r.near!=null&&!r.city&&!r.marked'));
  run('tick(.3);flight.pos=V.add(innerCity,[0,7700,0]);tick(.1)');
- assert.ok(run('r.marked&&r.city&&expeditionHostiles().filter(q=>q.innerRaid!=null).length<=8'));
+ assert.ok(run('r.marked&&r.city'));
  run("hurt(supply(4),1e6);tick(.1);save();startPilot('classic');");
  assert.ok(run("expeditionState().innerFlight.first&&!supply(4)&&supply(1)&&world.some(q=>q.spherePart==='cityField')"));
  run("hurt(supply(1),1e6);tick(.1)");

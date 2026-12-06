@@ -89,6 +89,7 @@ function buildInnerSphere(s){
  for(const [i,pos] of innerPlatforms.entries())rescueActor('cityGun'+i,'Choir gun platform '+(i+1),39,pos.slice(),innerPlatformHull,true,
   {cityGun:i,spherePart:'cityGun',r:276,scale:1,structure:true,shield:0,blockadeFoe:true,faction:'Nomads',gunIndex:reliefGunIndex(true)});
  for(const wave of r.raids||[]){
+  if(wave.goal){buildCityPatrol(s,wave);continue}
   const gun=U.guns.findIndex(g=>g.name==='Ghost Current');
   for(let i=0;i<wave.count;i++){
    const role='innerRaid'+wave.id+'-'+i;
@@ -149,6 +150,7 @@ function moveInnerActor(e,s,dt){
   }else followWingSlot(e,dt,e.innerSlot);
   return true;
  }
+ if(e.cityPatrol&&flyCityPatrolArrival(e,s,dt))return true;
  const victim=innerVictim(e,s);
  if(r.split&&(e.expeditionRole==='kade'||e.expeditionRole==='ward')){
   // Both escort orders name the same port-aft point on the player's ship.
@@ -191,15 +193,7 @@ function updateInnerSphere(s,dt){
  if(!r.depart&&r.heard.includes('innerFleet')){r.depart=true;save()}
  if(!r.split&&r.heard.includes('innerSplit')){r.split=true;save()}
  const range=dist(flight.pos,innerCity);
- if(r.opened==null&&r.bearing&&dist(flight.pos,innerInlet)>6000&&r.clock>=(r.nextRaid||0)){
-  const live=expeditionHostiles().filter(q=>q.innerRaid!=null).length;
-  r.nextRaid=r.clock+22;
-  if(live<6){
-   r.raids??=[];const id=r.raids.length,angle=id*2.399+1.1;
-   r.raids.push({id,at:V.add(flight.pos,[1320*Math.cos(angle),350*Math.sin(angle*.6),1320*Math.sin(angle)]),count:Math.min(8-live,3+id%3)});
-   buildInnerSphere(s);save();
-  }
- }
+ updateCityPatrols(s);
  if(range<9000&&r.near==null){r.near=r.clock;save()}
  if(destroyed<2&&r.opened==null&&range<8000&&!r.city){r.city=true;queueFlightOrders(r,'innerStreets','innerGlass');save()}
  // Recover a hit saved between its damage event and the next flight update.
