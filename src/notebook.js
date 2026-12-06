@@ -11,6 +11,7 @@ function recordObservation(type,id,name,source,details={},system=p.system){
   if(details.choirGate)entry.choirGate=true;
   if(details.cedarRetreat)entry.cedarRetreat=true;
   if(details.shelfBerth)entry.shelfBerth=true;
+  if(details.lensDocks)entry.lensDocks=details.lensDocks;
   if(details.rockPlatform)Object.assign(entry,{shelfBattery:true,rockPlatform:details.rockPlatform,rockSerial:details.rockSerial});
   if(details.fixedTurrets){entry.fixedTurrets=details.fixedTurrets;entry.rackOpen=details.rackOpen}
   if(details.podPaint)entry.podPaint=details.podPaint;
@@ -109,7 +110,7 @@ function observeContact(e,source,system=p.system){
   const known=p.notebook?.[JSON.stringify(['planet',[system,e.name]])];
   if(known&&e.texture)known.texture=e.texture;
  }
- for(const field of ['texture','uninhabited','gasGiant','carrier','wagerShip','prisonWard','yardGantry','shipyardHub','cedarRetreat','shelfBerth','saffronTerminal','badlandsQuay','amberRest','brassSpire','silverSpire','slateLanding','verdantGate','hollowRelay','bellStation','alborada','havenSection','outerWreck','fixedTurrets','podPaint','walkerWreck','crownGrave','hunterWreck','burialSerial','collectorFragment','supplyArm','veilPart','veilFighter','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
+ for(const field of ['texture','uninhabited','gasGiant','carrier','wagerShip','prisonWard','yardGantry','shipyardHub','cedarRetreat','shelfBerth','lensDocks','saffronTerminal','badlandsQuay','amberRest','brassSpire','silverSpire','slateLanding','verdantGate','hollowRelay','bellStation','alborada','havenSection','outerWreck','fixedTurrets','podPaint','walkerWreck','crownGrave','hunterWreck','burialSerial','collectorFragment','supplyArm','veilPart','veilFighter','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
  if(e.foundryWreck){details.foundryPart=e.foundryPart;details.paint=e.paint;}
  if(e.walkerWreck||e.fixedTurrets)details.rackOpen=!!graveState(e)?.open;
  return recordObservation(e.kind,[system,e.laneRoute||e.name],e.laneRoute||e.name,source,details,system);
@@ -326,6 +327,11 @@ function notebookModel(e,r){
   const visitor={mesh:(key,build,pos,scale,axes,...material)=>r.mesh(key,build,V.mul(pos,size),scale*size,axes,...material)};
   return {mesh:Landmarks.rockEmplacement(type,serial).skin,size,position:[0,0,0],fieldOnly:true,
    extra:()=>visitRockEmplacement(entity,visitor,V.basis(),gameClock)};
+ }
+ if(e.lensDocks){
+  const size=.014,port={...e,id:-1,kind:'station',pos:[0,0,0],r:lensBaseTypes[e.lensDocks].radius,scale:1,yaw:0,pitch:0,roll:0};
+  const visitor={mesh:(key,build,pos,k,axes,...material)=>r.mesh(key,build,V.mul(pos,size),k*size,axes,...material)};
+  return {mesh:Landmarks.lensFragment(e.lensDocks),size,position:[0,0,0],fieldOnly:true,extra:()=>visitLensBase(port,visitor,V.basis())};
  }
  if(e.shelfBattery||e.shelfBerth){
   const base=!!e.shelfBerth,size=e.furnaceWatch?.018:base?.014:.105,entity={...e,kind:base?'station':'traffic',r:base?215:32,scale:1,pos:[0,0,0],yaw:0,pitch:0,roll:0};

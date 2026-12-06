@@ -1,5 +1,19 @@
 # Rook Meridian handoff
 
+## December 6 · Lens Reach docking and defense
+
+Both rock bases have three distinct docking paths. Fly a fighter to a pressure berth or take a medium freighter to the exterior coupler. Reopening a saved flight preserves the selected berth, heading and approach. At Leiden the four guns appeared on a scan. A round saved 15 ms after launch restored at the same position, retained the station as its owner and took 12.3318 points off the pilot's shield. Run `node --test tests/lens-bases.test.mjs`. The native Frostline crossing recorder also finished all 360 frames at 1440 × 900 with in-game audio.
+
+## December 6 · Parallel Pages footage generation
+
+The previous single-runner Pages capture was still recording the main revision `3bae4e1` when this change was made. The preceding run spent about 105 minutes on the medical arrival film and another 33 on Haven. The expanded gallery contains 6,615 motion frames across 407 recipes, plus a separate 360-frame gate movie, two gate stills and two audio excerpts. The new workflow puts the five gallery groups, crossing and audio on seven independent runners at the same workflow revision. Every runner builds and records the game afresh. Assembly verifies ownership, completeness, revision, bundle and actual media bytes before producing the existing `previews/captures.json` and publishing. A retry of deployment reuses the specific verified artifact chosen by the successful build attempt. The README hashes still update after deployment.
+
+Run `actionlint .github/workflows/pages.yml`, `node --test tests/preview-assembly.test.mjs` and `node scripts/generate-previews.mjs --parts`. A native Chrome worker recorded both audio samples, and the crossing probe reached Alaska with all three phases and the projected cockpit visible. Full standalone and seven-worker outputs were also compared using a deterministic test fixture. A full hosted run of the new workflow remains to be verified. The green detached release candidate through the six ice/ore lookouts was `46fce1d` (1,229 tests). Later development backups need their own release candidate. Check current remote state and handoff updates before publishing.
+
+## December 6 · Lens Reach cloud banks
+
+The three fragment clouds now affect visibility, sensors and radiation and have separate lightning, moving fragments and rock clearings. Independent WebGL and Canvas flights verified the three interiors and five fog shelters. Kiln Ash has ten exterior banks, Courier Veil twelve and Warden Bank twelve. Current cockpit captures are in `dist/review/lens-clouds/`. Run `node --test tests/lens-clouds.test.mjs`. Ambient patrols and traffic schedules still need a separate survey.
+
 ## December 6 · Lens Reach’s six rock defenses
 
 The northern three lookouts belong to the Lane Hackers and the southern three to the Liberty Rogues. All use their own original rock2 hull and dorsal/ventral turret sockets, distinct from Wayfarer ice and Drift-23 ore. Run `node --test tests/lens-rock-lookouts.test.mjs tests/lens-wrecks.test.mjs`. Use the commit that includes `placeLensLookouts` in `src/rock-emplacements.js` or a descendant for a complete standalone Lens chart. The preceding chart commit already calls this helper.

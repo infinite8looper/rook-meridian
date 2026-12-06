@@ -10,31 +10,74 @@ concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  build:
+  validate:
     runs-on: ubuntu-latest
+    outputs:
+      parts: ${{ steps.plan.outputs.parts }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Check FFmpeg for voice validation and footage capture
-        run: |
-          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
-            sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update -qq
-            sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y --no-install-recommends ffmpeg
-          fi
-          ffmpeg -version
-          ffprobe -version
+      - run: bash scripts/ci/check-ffmpeg.sh
       - run: npm test
-      - run: npm run build
-      - name: Capture documentation images, footage and audio from the current game
-        run: npm run previews
+      - id: plan
+        run: echo "parts=$(node scripts/generate-previews.mjs --parts)" >> "$GITHUB_OUTPUT"
+  capture:
+    needs: validate
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.validate.outputs.parts) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: bash scripts/ci/check-ffmpeg.sh
+      - name: Record this part from the current game
+        env:
+          PART: ${{ matrix.part }}
+        run: npm run previews -- --part "$PART" --output capture-output
       - uses: actions/upload-artifact@v4
         with:
-          name: capture-receipt
+          name: capture-${{ matrix.part }}
+          path: capture-output/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+          overwrite: true
+  build:
+    needs: capture
+    runs-on: ubuntu-latest
+    outputs:
+      receipt: ${{ steps.names.outputs.receipt }}
+      site: ${{ steps.names.outputs.site }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: bash scripts/ci/check-ffmpeg.sh
+      - run: npm run build
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: capture-*
+          path: capture-parts
+      - name: Verify and assemble the complete capture from this build
+        run: node scripts/assemble-previews.mjs capture-parts dist
+      - id: names
+        run: |
+          echo "receipt=verified-receipt-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+          echo "site=pages-site-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.names.outputs.receipt }}
           path: dist/previews/captures.json
       - uses: actions/upload-pages-artifact@v3
         with:
+          name: ${{ steps.names.outputs.site }}
           path: dist
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -51,10 +94,12 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ needs.build.outputs.site }}
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: capture-receipt
+          name: ${{ needs.build.outputs.receipt }}
           path: dist/previews
       - name: Update documentation image URLs to the published capture hashes
         run: |

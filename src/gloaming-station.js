@@ -47,6 +47,7 @@ function placeShelfWatch(){
  }
 }
 function visitShelfWorks(e,r,basis,t=worldClock){
+ if(e.lensDocks){visitLensBase(e,r,basis);return}
  if(e.rockPlatform){visitRockEmplacement(e,r,basis,t);return}
  if(e.furnaceWatch){visitFurnaceWatch(e,r,basis,t);return}
  const base=!!e.shelfBerth,key=base?'shelf mining berth':'shelf passage watch';
@@ -92,7 +93,7 @@ function shelfCanTrain(e,anchor,axis){
 }
 
 function scanShelfWorks(e){
- const base=!!e.shelfBerth,spec=shelfWeapon(e,U.guns[e.gunIndex]),count=defenseGunCount(e),name=e.rockPlatform?'Fragment turret Mk III':e.asterFreeport?'Freeport turret Mk III':e.stationGuns?'Quarry turrets Mk II and III':e.furnaceWatch?'Fragment turret Mk III':base?'Quarry turret Mk III':e.picket?'Picket turret Mk III':'Fold turret Mk III';
+ const base=!!e.shelfBerth,spec=shelfWeapon(e,U.guns[e.gunIndex]),count=defenseGunCount(e),name=e.lensDocks==='A'?'Quarry turret Mk III':e.rockPlatform?'Fragment turret Mk III':e.asterFreeport?'Freeport turret Mk III':e.stationGuns?'Quarry turrets Mk II and III':e.furnaceWatch?'Fragment turret Mk III':base?'Quarry turret Mk III':e.picket?'Picket turret Mk III':'Fold turret Mk III';
  const weapons=Array.from({length:count},(_,i)=>({key:'t'+i,label:'Emplacement '+(i+1),name:e.shelfBerth&&e.stationGuns?'Quarry turret Mk '+(e.stationGuns[i]===2?'II':'III'):name,rate:2,range:Math.round(spec.range)}));
  if(e.rockPlatform)for(const [i,row] of weapons.entries()){
   const mount=rockGunMounts[i],hp=e.fittingHealth?.[mount.key],capacity=npcFittingStrength(mount);

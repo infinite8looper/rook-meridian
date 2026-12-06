@@ -231,11 +231,11 @@ function defenseBatteryPose(e,i,barrel=e.batteryTube?.[i]??i,age=simTime-(e.batt
  return {anchor,b,axis,size,aim,age,breech,muzzle,muzzles};
 }
 // The platform's yaw joint and its limited barrel elevation move independently.
-function trackRockTurret(from,to,b,dt){
+function trackRockTurret(from,to,b,dt,minElevation=-.349069983){
  const bearing=(v)=>Math.atan2(V.dot(v,b[0]),V.dot(v,b[2])),elevation=(v)=>Math.asin(clamp(V.dot(v,b[1]),-1,1));
  const rate=dt*Math.PI/2,yaw=bearing(from),pitch=elevation(from);
  const targetYaw=Math.hypot(V.dot(to,b[0]),V.dot(to,b[2]))<1e-8?yaw:bearing(to);
- const targetPitch=clamp(elevation(to),-.349069983,1.570779920);
+ const targetPitch=clamp(elevation(to),minElevation,1.570779920);
  const az=yaw+clamp(normAngle(targetYaw-yaw),-rate,rate);
  const el=pitch+clamp(targetPitch-pitch,-rate,rate);
  const level=V.add(V.mul(b[2],Math.cos(az)),V.mul(b[0],Math.sin(az)));
@@ -253,6 +253,7 @@ function trackBatteryAxis(from,to,basis,dt,rate=0){
 function defenseGunCount(e){return e.stationGuns?.length||(e.foundryBattery?4:e.furnaceWatch||e.picket===1?1:e.walkerPlatform?7:e.walkerRig!=null?10:e.shelfBerth?4:e.cityGun!=null?8:e.outerBattery!=null?1:2)}
 function batteryRefireTime(e,weapon){if(e.foundryBattery)return 1/weapon.rate;if(isWalkerRig(e)||e.stationGuns||e.shelfBattery||e.shelfBerth||e.cityGun!=null)return .5;return Math.max(1/weapon.rate,e.gunboat?2.1:3.1)}
 function updateDefenseBattery(e,victim,dt){
+ if(e.lensDocks){updateLensBaseGuns(e,victim,dt);return}
  e.fire=Math.max(0,(e.fire??1)-dt);e.batteries??=[];
  e.batteryReload??=[0,0];e.batteryFlash??=[];e.batteryTube??=[0,1];
  const industrial=isWalkerRig(e),base=U.guns[e.gunIndex],defaultWeapon=e.shelfBattery||e.shelfBerth||e.stationGuns?shelfWeapon(e,base):e.cityGun!=null?{...base,range:3000,projectileSpeed:1500}:base;

@@ -103,7 +103,7 @@ function asterCloudBanks(cloud,bounds){
  return banks;
 }
 function drawAsterCloudBanks(r,camera,t){
- if(!chartedAster())return;
+ if(!chartedAster()&&!chartedLens())return;
  const right=camera.basis[0],up=camera.basis[1],depth=r.fog?.density||0;
  for(const zone of hazardZones){
   if(!zone.banks)continue;

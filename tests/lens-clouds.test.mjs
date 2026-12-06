@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {game} from '../scripts/play/seed-chapter.mjs';
+
+test('each Lens cloud has its charted fog depth, separate weather, barren fragments and berth or fold cuts',()=>{
+ const {run}=game();
+ run(`arrive('Galileo');const snapshots=[],shelters=[];
+ for(const c of lensClouds){
+  flight.pos=lensPoint(c.center);updateEnvironment(.1);
+  const fog=hazardZones.find(z=>z.asterCloud===c.name),weather=environment.shelfWeather;
+  const rock=world.filter(e=>e.miningCell&&!e.dead),drift=world.filter(e=>e.miningDrifter&&!e.dead);
+  snapshots.push([fog.visibility,weather.key,environment.density,environment.radiation,environment.sensorRange,
+   fog.banks.length,rock.length,drift.length,rock.concat(drift).every(e=>e.ore===0)]);
+  for(const [isBerth,cut] of [...c.folds.map(v=>[false,v]),...(c.berth?[[true,c.berth]]:[])]){
+   const at=lensShelter(cut);flight.pos=at.pos;updateEnvironment(.1);
+   shelters.push({clear:!environment.shelfWeather,radiation:environment.radiation,isBerth,
+    empty:!world.some(e=>!e.dead&&(e.miningCell||e.miningDrifter)&&dist(e.pos,at.pos)<at.r+e.r)});
+  }
+ }
+ flight.pos=[-1e5,5e4,8e4];updateEnvironment(.1);
+ `);
+ const rows=JSON.parse(run('JSON.stringify(snapshots)'));
+ for(const [i,[visibility,key,density,dose,sensor,banks,rocks,drift,barren]] of rows.entries()){
+  assert.equal(visibility,[1600,2000,2000][i]);assert.equal(key,['Kiln Ash','Courier Veil','Warden Bank'][i]);
+  assert.ok(Math.abs(density-Math.log(20)/(.65*visibility))<1e-10);
+  assert.equal(dose,.6);assert.ok(Math.abs(sensor-750)<1e-7);
+  assert.ok(banks>=9&&banks<=15&&rocks>0&&drift>0&&drift<=20&&barren);
+ }
+ assert.ok(run('shelters.length===5&&shelters.every(s=>s.clear&&s.empty&&(!s.isBerth||Math.abs(s.radiation-.0012)<1e-8))'));
+ assert.ok(run('!world.some(e=>!e.dead&&(e.miningCell||e.miningDrifter))&&!environment.shelfWeather'));
+});
