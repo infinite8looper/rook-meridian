@@ -328,6 +328,7 @@ The [scene construction register](SCENE-DETAIL.md) lists the reference pictures,
 - [x] Fly and settle the medical courier in a portrait phone viewport. Keep the waybill switch reachable after rotating the phone and switching between cockpit and chase cameras.
 - [x] Put the courier release, relay, formation, witness and tractor commands on the target display in both views. Keep the switch under the pilot’s finger while range and health readings refresh.
 - [x] Connect the center radar, hull diagram and hull-specific readout to Contacts, ship controls and the matching instrument page.
+- [x] Provide previous and next contact, previous and next hostile, nearest hostile and clear-target controls in both cockpit and chase views. Verify touch hit areas and preserve the active maneuver when selecting a return.
 - [ ] Review all cockpit artwork for unlabeled or inert switches and lamps. Give each usable control a legible symbol, press feedback and a ship function. Keep an action-by-action inventory for each hull and both camera views. Every pilot command, including situational mission actions, must be reachable by touch. Toggle switches must show their actual state. Warning lamps must acknowledge or inspect the underlying condition.
 
 ## After the storyline · navigation and presentation

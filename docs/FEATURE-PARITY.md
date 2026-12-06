@@ -46,10 +46,14 @@ The center display and chase HUD both provide these flight controls.
 | Instrument | Pilot actions |
 | --- | --- |
 | Helm | Set throttle, boost, reverse, cut engines, strafe, ascend, descend, engage cruise or return to manual flight. Touch devices also offer tilt and recentering. |
-| Combat | Fire the armed bank, launch a secondary weapon, release a mine or decoy, deploy a battery or nanobots, select the nearest hostile, and operate the turret camera on equipped hulls. |
-| Nav | Select the contact under the nose, cycle contacts, select the mission objective, approach, dock, form up, interact, scan, hail or tractor one or all items. Plot or cancel a course for bounty, freight recovery and courier jobs. Operate the field receiver on survey jobs. |
+| Combat | Fire the armed bank, launch a secondary weapon, release a mine or decoy, deploy a battery or nanobots, select the nearest hostile or cycle through hostiles in either direction, and operate the turret camera on equipped hulls. |
+| Nav | Select the contact under the nose, cycle contacts in either direction, clear the current target, select the mission objective, approach, dock, form up, interact, scan, hail or tractor one or all items. Plot or cancel a course for bounty, freight recovery and courier jobs. Operate the field receiver on survey jobs. |
 | Ship | Open contacts, map, cargo, pilot log, manual or pause. Change cockpit or chase view, look aft or toggle mouse flight. |
 | Mounts | Arm or place individual guns on standby. Tap a mount to fire once, or hold it for repeated fire. |
+
+In both views, Nav’s Previous contact and Next contact use the current sensor returns. Combat cycles hostiles separately and can select the closest enemy by distance. Changing or clearing the selected return preserves the pilot’s active maneuver and objective. The keyboard uses T and Shift+T for contacts, R for the closest hostile and Shift+R for the previous one. Period selects the next hostile and Delete clears the target, keeping the browser’s reload and new-tab shortcuts available. [Original targeting keys](https://download.wcnews.com/files/manuals/Freelancer%20-%20Manual.pdf#page=12)
+
+In Chrome, the selection controls preserved formation in cockpit and chase at 1280 × 800 with mouse and keyboard, and at 390 × 844 and 844 × 390 with emulated touch. On the two phone layouts, the Controls switch and tested commands measured at least 44 CSS pixels tall.
 
 The combat console reports remaining stores and socket arming. Maneuver lamps track autopilot state and destination eligibility. Touch-only pilots completed a survey in landscape and a cross-system medical delivery in both landscape and portrait Chrome emulation. The medical clock stays within reach after rotation and camera changes. [Portrait cockpit capture](https://infinite8looper.github.io/rook-meridian/previews/mobile-courier-clock.webp?capture=2898fc93a131a225)
 

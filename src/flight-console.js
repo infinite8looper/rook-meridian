@@ -4,8 +4,8 @@
 // controls retain each finger separately so releasing one leaves the others held.
 const consolePages={
  Helm:[['Boost','Tab',true],['Reverse','KeyX',true],['Engine kill','KeyZ'],['Strafe left','KeyA',true],['Strafe right','KeyD',true],['Lift','KeyI',true],['Descend','KeyK',true],['Cruise','KeyC'],['Free flight','manual']],
- Combat:[['Fire bank','KeyJ',true],['Launcher','KeyQ'],['Mine','KeyH'],['Decoy','KeyY'],['Shield battery','KeyF'],['Nanobots','KeyG'],['Nearest hostile','KeyR'],['Turret view','KeyU']],
- Nav:[['Sight contact','sight'],['Next contact','KeyT'],['Objective','KeyN'],['Go To','F2'],['Dock','F3'],['Formation','F4'],['Interact','KeyE'],['Scan','KeyO'],['Hail','KeyP'],['Signal lamp','BracketRight'],['Tractor target','tractorone'],['Tractor all','KeyB']],
+ Combat:[['Fire bank','KeyJ',true],['Launcher','KeyQ'],['Mine','KeyH'],['Decoy','KeyY'],['Shield battery','KeyF'],['Nanobots','KeyG'],['Nearest hostile','KeyR'],['Previous hostile','prevhostile'],['Next hostile','Period'],['Turret view','KeyU']],
+ Nav:[['Sight contact','sight'],['Previous contact','prevcontact'],['Next contact','KeyT'],['Clear target','Delete'],['Objective','KeyN'],['Go To','F2'],['Dock','F3'],['Formation','F4'],['Interact','KeyE'],['Scan','KeyO'],['Hail','KeyP'],['Signal lamp','BracketRight'],['Tractor target','tractorone'],['Tractor all','KeyB']],
  Ship:[['Contacts','KeyL'],['Nav map','KeyM'],['Cargo','cargo'],['Change view','F5'],['Look back','rear'],['Projector check','Backslash'],['Mouse flight','Space'],['Pilot log','log'],['Notebook','notebook'],['Flight manual','Slash'],['Pause','F1']],
  Mounts:[]
 };
@@ -65,6 +65,7 @@ function consoleCommand(code){
  else if(code==='manual')pilotCommand('manual');
  else if(code==='log'||code==='cargo'||code==='notebook')openPage(code);
  else if(code==='tractorone')collect(true);
+ else if(code==='prevcontact'||code==='prevhostile')findTarget(code==='prevhostile',-1);
  else if(code.startsWith('bank/'))toggleWeapon(code.slice(5));
  else if(Object.values(consolePages).some(rows=>rows.some(row=>row[1]===code&&!row[2])))keyFlight(code,{shiftKey:false});
  updateFlightConsole();
@@ -138,6 +139,7 @@ function updateFlightConsole(){
    const state=pilotControlState(maneuvers[key],selection,active);
    control.disabled=!state.available;control.setAttribute('aria-pressed',String(state.selected));
   }else if(Object.hasOwn(selected,key))control.setAttribute('aria-pressed',String(!!selected[key]));
+  if(key==='Delete')control.disabled=!selection;
   if(Object.hasOwn(stocks,key)){control.dataset.stock=String(stocks[key]);control.disabled=!stocks[key]}
   if(key==='KeyF'||key==='KeyG'){
    const hull=key==='KeyG',{count,needed}=repairDischarge(hull);

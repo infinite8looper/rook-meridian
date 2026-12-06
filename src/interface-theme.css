@@ -242,7 +242,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 /* Clip the off-screen side instruments at the viewport during a seat change. */
 #ui.flight{overflow:clip}
 @media(pointer:coarse){
- .deck-center .console-open{font-size:24px;padding:6px 14px}
+ .deck-center .console-open{min-height:var(--deck-touch,44px);font-size:24px;padding:6px 14px}
 }
 @media(orientation:portrait){
  .deck-center .flight-console[data-open=false]{right:50%;transform:translateX(50%)}
@@ -460,6 +460,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  #ui.flight>.tele .shipname,#ui.flight>.gear>.minilabel{display:none}
  #ui.flight>.external-instruments>.flight-console[data-open=true]{background:#07191c;max-height:min(68vh,calc(100dvh - 88px));display:flex;flex-direction:column}
  #ui.flight>.external-instruments .console-grid{max-height:none;min-height:0;flex:1}
+ .flight-console .console-grid button[data-discharge]::after{display:block;white-space:normal;pointer-events:none}
  /* An open console owns the side of the screen it covers. */
  #ui.flight:has(>.external-instruments>.flight-console[data-open=true])>:is(.obj,.gear){visibility:hidden}
  /* Looking aft: the mode strip and status panels stand clear of the sill and its return switch. */

@@ -1026,7 +1026,19 @@ function respawn(){if(p.mission?.expeditionState?.innerCheckpoint){retryExpediti
  }
  buildStage(true);save();notify('Rescue complete · 250 cr recovery fee')}
 function toggleCruise(){if(warp||transit||mode!=='flight')return;if(p.cruiseDisabled>0){notify('Cruise offline · '+Math.ceil(p.cruiseDisabled)+' seconds');return}flight.auto=null;flight.engineKill=false;if(flight.cruise||flight.charge){flight.cruise=false;flight.charge=0;notify('Cruise disengaged')}else{flight.charge=1.75;notify('Charging cruise engines')}}
-function findTarget(enemyOnly=false){let contacts=world.filter(e=>sensorVisible(e)&&(enemyOnly?isHostile(e):e.kind!=='rock'));if(!contacts.length){notify('Sensors clear');return}if(enemyOnly){let t=nearest(contacts);focusId=t.id}else{let i=contacts.findIndex(e=>e.id===focusId);focusId=contacts[(i+1)%contacts.length].id}flight.auto=null;notify(target().name,1200)}
+function findTarget(enemyOnly=false,direction=enemyOnly?0:1){
+ const contacts=world.filter(e=>sensorVisible(e)&&(enemyOnly?isHostile(e):e.kind!=='rock'));
+ if(!contacts.length){notify('Sensors clear');return}
+ let selected;
+ if(direction===0)selected=nearest(contacts);
+ else{
+  const current=contacts.findIndex(e=>e.id===focusId);
+  const next=current<0?(direction>0?0:contacts.length-1):(current+direction+contacts.length)%contacts.length;
+  selected=contacts[next];
+ }
+ focusId=selected.id;notify(selected.name,1200);
+}
+function clearFlightTarget(){focusId=null;notify('Target cleared',1200)}
 function scanTarget(){
  const t=target();if(!t){notify('Select a contact first');return}
  if(!hasShipManifest(t)||inInspectionRange(t)){
