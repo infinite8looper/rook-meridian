@@ -458,9 +458,9 @@ function snapshotExpedition(){
  if(s.wickAssault?.formation&&mode==='flight')s.wickAssault.following=flight.autoMode==='formation'&&getE(flight.auto)?.expeditionRole==='kade';
  if(s.escapeCollar?.formation&&mode==='flight')s.escapeCollar.following=flight.autoMode==='formation'&&getE(flight.auto)?.expeditionRole==='kade';
  if(s.boreLeg!=null)s.boreDriving=!!getE(flight.auto)?.archRoute;
- for(const e of ships)s.ships[e.expeditionRole]={pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,cloak:e.cloak,
-  ...((s.vigilAmbush||s.vigilFold||s.vigilArray||s.prisonArrival||s.prisonEscape||s.prisonReturn||s.plasmaWatch||s.colonyRescue||s.ridgeFlight||s.liftRun||s.gateSortie||s.outerFlight||s.innerFlight)&&e.gunLoadout?{missileStock:e.missileStock,mineStock:e.mineStock,torpedoStock:e.torpedoStock,disruptorStock:e.disruptorStock,nextMine:e.nextMine,cmStock:e.cmStock,cmCooldown:e.cmCooldown,rackFeed:e.rackFeed,fittingHealth:e.fittingHealth}:{}),
-  ...(s.liftRun&&e.evacTransport?{cruise:!!e.cruise,cruiseCharge:e.cruiseCharge||0,cruiseDisabled:e.cruiseDisabled||0,weaponBank:e.weaponBank,mountAim:e.mountAim,fittingHealth:e.fittingHealth}:{}),
+ for(const e of ships)s.ships[e.expeditionRole]={...storyCombatCondition(e),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,cloak:e.cloak,
+  ...((s.vigilAmbush||s.vigilFold||s.vigilArray||s.prisonArrival||s.prisonEscape||s.prisonReturn||s.plasmaWatch||s.colonyRescue||s.ridgeFlight||s.liftRun||s.gateSortie||s.outerFlight||s.innerFlight)&&e.gunLoadout?{missileStock:e.missileStock,mineStock:e.mineStock,torpedoStock:e.torpedoStock,disruptorStock:e.disruptorStock,nextMine:e.nextMine,cmStock:e.cmStock,cmCooldown:e.cmCooldown,rackFeed:e.rackFeed}:{}),
+  ...(s.liftRun&&e.evacTransport?{cruise:!!e.cruise,cruiseCharge:e.cruiseCharge||0,cruiseDisabled:e.cruiseDisabled||0,weaponBank:e.weaponBank,mountAim:e.mountAim}:{}),
   ...((s.amberDefense||s.tidalFlight)&&e.npcPort?{pressBerth:escortPortVisit(e)}:{}),
   ...((s.veilFleet||s.tidalFlight||s.vigilArray||s.prisonArrival||s.prisonEscape||s.prisonReturn||s.plasmaWatch||s.colonyRescue||s.ridgeFlight||s.liftRun||s.gateSortie||s.outerFlight||s.innerFlight)&&(e.capital||e.yardBattery||e.plasmaBattery||e.outerBattery!=null||e.cityGun!=null)?{batteries:e.batteries,batteryReload:e.batteryReload,batteryTube:e.batteryTube}:{}),
   pendingLane:e.pendingLane?{...e.pendingLane}:null,lane:e.npcLane?{...e.npcLane,...escortLaneMarker(getE(e.npcLane.entry)),exitIndex:getE(e.npcLane.exit)?.gridIndex}:null};
@@ -923,7 +923,8 @@ function expeditionLoss(e,credit){
   selectExpedition();save();notify(e.name+' lost · expedition checkpoint restored');return true;
  }
  s.lost.push(role);delete s.ships[role];const paid=p.mission.expeditionPaid??=[],key=s.leg+'/'+role;
- if(credit&&!paid.includes(key)){paid.push(key);p.kills++;dropShipEquipment(e);dropPhantomLoot(e)}
+ dropStorySalvage(e,'expedition',key);
+ if(credit&&!paid.includes(key)){paid.push(key);p.kills++}
  if(e.plasmaGuard&&s.plasmaWatch)reinforcePlasmaSector(e,s);
  if(e.lairFeed&&s.plasmaWatch)for(const role of ['ward','kade']){
   const wing=expeditionShip(role);if(wing)wing.health=Math.max(wing.health,wing.maxHealth*.9);
@@ -1033,7 +1034,7 @@ function updateDigApproach(state){
 function retryDigApproach(){retryExpeditionFlight('digCheckpoint')}
 function retryExpeditionFlight(key){
  const point=p.mission.expeditionState[key];
- p=Registry.pilot(JSON.parse(JSON.stringify(point)));
+ p=restoreStoryCombatPilot(point);
  p.mission.expeditionState[key]=point;
  radio=null;AudioDeck.stopVoice();warp=null;stack.length=0;routeEnd=p.route;
  spawnLocal(true);enterFlight();if(key==='innerCheckpoint'||key==='outerCheckpoint'||key==='sortieCheckpoint'||key==='liftCheckpoint'||key==='ridgeCheckpoint'||key==='colonyCheckpoint'||key==='coreCheckpoint'||key==='homeCheckpoint'||key==='prisonCheckpoint'||key==='frostlineCheckpoint'||key==='tidalCheckpoint'||key==='forgeCheckpoint'||key==='amberCheckpoint'||key==='veilBattleCheckpoint'||key==='veilCheckpoint'||key==='cedarEscapeCheckpoint'||key==='silverCheckpoint'||key==='hollowCheckpoint'||key==='fieldCheckpoint'||key==='verdantCheckpoint'||key==='serpentCheckpoint'||key==='heartwaterCheckpoint')resumeExpeditionLane();selectExpedition();save();

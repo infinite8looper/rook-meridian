@@ -15,7 +15,7 @@ function combat(){
   const initialKills=p.kills,initialCredits=p.credits;`);
  return run;
 }
-test('repair salvage follows each individual’s applied damage while normal gun, cargo and kill accounting keep their own rules',()=>{
+test('guns and repair salvage follow individual damage while every hold is settled and the final shot counts the kill',()=>{
  for(const [rounds,earned,kill] of [
   [['player:40','a:31','b:4000'],true,false],
   [['a:70','player:4000'],false,true],
@@ -28,7 +28,8 @@ test('repair salvage follows each individual’s applied damage while normal gun
   assert.equal(run('enemy.dead&&playerEarnedPhantomLoot(enemy)'),earned,rounds.join(', '));
   assert.equal(run('repairPods()>0'),earned);
   assert.equal(run('p.kills===initialKills+1&&p.credits>initialCredits'),kill);
-  assert.ok(run('guns===1&&manifest===1'));
+  assert.equal(run('guns'),Number(earned));
+  assert.equal(run('manifest'),1);
  }
 });
 test('shields, exposed fittings and the remaining hull contribute once, and zero-source hazards do not take credit',()=>{

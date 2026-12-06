@@ -87,7 +87,7 @@ function buildDefense(){
 }
 function saveDefense(){
  const d=p?.mission?.defense;if(!d||p.system!=='California')return;
- for(const e of world)if(e.defenseRole&&!e.dead)d.ships[e.defenseRole]={pos:e.pos.slice(),vel:e.vel.slice(),health:e.health,shield:e.shield,yaw:e.yaw,pitch:e.pitch,fire:e.fire,torpCooldown:e.torpCooldown,pass:e.pass,scanned:e.scanned,scanReport:e.scanReport};
+ for(const e of world)if(e.defenseRole&&!e.dead)d.ships[e.defenseRole]={...storyCombatCondition(e),pos:e.pos.slice(),vel:e.vel.slice(),health:e.health,shield:e.shield,yaw:e.yaw,pitch:e.pitch,fire:e.fire,torpCooldown:e.torpCooldown,pass:e.pass};
  for(const e of world)if(e.torpedoSerial&&!e.dead){const t=d.torpedoes.find(q=>q.serial===e.torpedoSerial);if(t)t.pos=e.pos.slice()}
 }
 function defenseTarget(){
@@ -110,8 +110,12 @@ function defenseLoss(e,credit){
   d.lost.push(e.defenseRole);
   if(e.defenseRole==='guard'&&step()?.kind==='stationDefense'&&sunwardFlight().squadron)sunwardFlight().calls.push('guardDown');
  }
- delete d.ships[e.defenseRole];if(e.defenseFoe&&credit&&!d.paid.includes(e.defenseRole)){
-  d.paid.push(e.defenseRole);p.kills++;p.credits+=90;dropShipEquipment(e);dropPhantomLoot(e);dropNpcCargo(e);
+ delete d.ships[e.defenseRole];
+ if(e.defenseFoe){
+  dropStorySalvage(e,'defense',e.defenseRole);
+  if(credit&&!d.paid.includes(e.defenseRole)){
+   d.paid.push(e.defenseRole);p.kills++;p.credits+=90;
+  }
  }
  if(e.id===focusId||e.id===objectiveId){if(step()?.stationDefense)focusId=objectiveId=defenseTarget()?.id||defenseStation().id;else focusId=objectiveId}
  save();return true;

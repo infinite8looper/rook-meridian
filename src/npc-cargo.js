@@ -1,5 +1,11 @@
 'use strict';
 function npcCargo(e){
+ if(storyUsesAssignedCargo(e)){
+  // Preserve manifests seen in older pilots. A new scripted fighter with only ammunition has an empty trade hold.
+  if(!e.cargo||e.generatedCargo&&!e.scanReport?.cargo)e.cargo={...e.scanReport?.cargo};
+  delete e.generatedCargo;
+  return e.cargo;
+ }
  if(e.cargo)return e.cargo;
  e.cargo={};if(!['enemy','traffic'].includes(e.kind)||e.structure||e.capital||e.patrol)return e.cargo;
  const exports=(localProfile.exports||[]).map(name=>U.goods.find(g=>g.name===name)).filter(g=>g&&!g.artifact),pool=exports.length?exports:U.goods.filter(g=>!g.artifact);

@@ -112,7 +112,7 @@ function escapeLane(route,leg=0){return world.find(e=>e.laneForward&&e.laneRoute
 function escapeShips(){return world.filter(e=>e.escapeRole&&!e.dead)}
 function snapshotEscape(){
  const s=p?.mission?.escapeFlight;if(!s||p.system!=='New York'||!escapeShips().length)return;
- for(const e of escapeShips())s.ships[e.escapeRole]={pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,
+ for(const e of escapeShips())s.ships[e.escapeRole]={...storyCombatCondition(e),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,
   health:e.health,shield:e.shield,fire:e.fire,pass:e.pass,departureRing:e.departureRing,
   ...(e.academyWing?{drawingFire:Math.max(0,(e.returnFireUntil||0)-simTime)}:{}),
   lane:e.npcLane?{...e.npcLane,route:getE(e.npcLane.entry)?.laneRoute,leg:getE(e.npcLane.entry)?.laneLeg}:null};
@@ -419,8 +419,9 @@ function escapeLoss(e,credit){
    (s.reserves??=[]).push(next[0]);buildSurveyedCordon(s);
   }
  }
- if(e.blockadeFoe&&credit&&!s.paid.includes(role)){
-  s.paid.push(role);p.kills++;dropShipEquipment(e);dropPhantomLoot(e);
+ if(e.blockadeFoe){
+  dropStorySalvage(e,'blockade',role);
+  if(credit&&!s.paid.includes(role)){s.paid.push(role);p.kills++}
  }
  if(s.academyRun)academyWingLost(e,s);
  if(role==='flag'){log('Hearth blockade · the Resolute went down at the academy ring.');effect3D('detonation',e.pos,165)}

@@ -217,7 +217,7 @@ function savePassage(){
  if(surveyedBorder()&&kade){const lane=kade.npcLane;
   if(lane)s.kadeRide={...lane,entry:gridKey(getE(lane.entry)),exit:gridKey(getE(lane.exit))};else delete s.kadeRide;
  }
- for(const e of world)if(e.passageRole&&!e.dead)s.poses[e.passageRole]={pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,health:e.health,shield:e.shield,scanned:e.scanned,scanReport:e.scanReport};
+ for(const e of world)if(e.passageRole&&!e.dead)s.poses[e.passageRole]={...storyCombatCondition(e),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,health:e.health,shield:e.shield};
 }
 function restorePaleTraffic(s){
  if(flight.paleTrafficLoaded||p.port||!s.berthShips)return;
@@ -311,13 +311,17 @@ function passageLoss(e,credit){
   delete p.mission.passage;if(checkpoint){Object.assign(passageState(),JSON.parse(checkpoint));passageState().checkpoint=checkpoint}
   buildStage(false);save();notify((role==='lead'?'Transport leader':'Kade’s escort')+' lost · checkpoint restored.',4500);return true;
  }
+ if(role==='wing')dropStorySalvage(e,'passage',role,false);
  s.lost.push(role);delete s.poses[role];
  if(role==='wing'){
   s.calls=s.calls.filter(key=>barreraRadio[key][0]!=='Iona');
   if(s.convoyOrders&&s.phase==='fight'&&!s.mineGone)s.mineArmed=true;
-  passageCall('loss');dropNpcCargo(e);
+  passageCall('loss');
  }
- if(e.passageFoe&&credit&&!(p.mission.passageBounties||=[]).includes(role)){p.mission.passageBounties.push(role);p.kills++;p.credits+=85;dropShipEquipment(e);dropPhantomLoot(e);dropNpcCargo(e)}
+ if(e.passageFoe){
+  dropStorySalvage(e,'passage',role);
+  if(credit&&!(p.mission.passageBounties||=[]).includes(role)){p.mission.passageBounties.push(role);p.kills++;p.credits+=85}
+ }
  if(e.id===objectiveId)objectiveId=passageTarget()?.id;
  if(e.id===focusId)focusId=objectiveId;
  save();return true;

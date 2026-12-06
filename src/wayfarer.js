@@ -114,7 +114,7 @@ function snapshotOutlaws(){
  }
  if(s.leg!==outlawStage())return;
  if(s.raid){saveLanternRaid(s);return}
- for(const e of outlawGroup())s.ships[e.outlawRole]={pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,...(e.collectorCruiser?{batteries:e.batteries,batteryReload:e.batteryReload,batteryTube:e.batteryTube}:{}),pass:e.pass};
+ for(const e of outlawGroup())s.ships[e.outlawRole]={...storyCombatCondition(e),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,...(e.collectorCruiser?{batteries:e.batteries,batteryReload:e.batteryReload,batteryTube:e.batteryTube}:{}),pass:e.pass};
  if(s.collector&&mode==='flight')rememberCollectorHelm(s.collector);
  if(s.ice&&outlawShip('kade'))saveIceHelm(s.ice);
 }
@@ -225,7 +225,10 @@ function outlawLoss(e,credit){
  }
  s.lost.push(role);delete s.ships[role];
  const receipts=p.mission.wayfarerKills??=[];const key=s.leg+'/'+role;
- if(credit&&e.outlawFoe&&!receipts.includes(key)){receipts.push(key);p.kills++;dropShipEquipment(e);dropPhantomLoot(e)}
+ if(e.outlawFoe){
+  dropStorySalvage(e,'outlaw',key);
+  if(credit&&!receipts.includes(key)){receipts.push(key);p.kills++}
+ }
  if(e.id===objectiveId||e.id===focusId)selectOutlawObjective();save();return true;
 }
 function outlawOrders(){

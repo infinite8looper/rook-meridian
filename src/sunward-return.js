@@ -77,7 +77,7 @@ function rememberReturnShips(){
   if(kade){s.moonBerth=kade.npcPort?{pose:escortShipPose(kade),visit:escortPortVisit(kade)}:null;
    s.moonDock=flight.auto===moon.id&&flight.autoMode==='dock'||flight.portRequest?.port===moon.id&&flight.portRequest.kind==='dock'}
  }
- for(const e of world)if(e.returnRole&&!e.dead)s.poses[e.returnRole]={pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,pass:e.pass,scanned:e.scanned,scanReport:e.scanReport};
+ for(const e of world)if(e.returnRole&&!e.dead)s.poses[e.returnRole]={...storyCombatCondition(e),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,pass:e.pass};
 }
 const crossingPilots=['Oriel','Brant','Merle'];
 const cruiserNames=['Greyfin','Downriver','Mercer'];
@@ -321,7 +321,10 @@ function returnLoss(e,playerCredit){
   if(s.squadron&&step().kind==='stationDefense'&&e.returnCruiser)s.calls.push(s.lost.filter(role=>role.startsWith('cruiser')).length===1?'cruiserDown':'lastEscort');
  }
  delete s.poses[e.returnRole];
- if(e.returnPilot&&playerCredit&&!s.paid.includes(e.returnRole)){s.paid.push(e.returnRole);p.kills++;p.credits+=85;dropShipEquipment(e);dropPhantomLoot(e)}
+ if(e.returnPilot){
+  dropStorySalvage(e,'return',e.returnRole);
+  if(playerCredit&&!s.paid.includes(e.returnRole)){s.paid.push(e.returnRole);p.kills++;p.credits+=85}
+ }
  if(e.id===objectiveId||e.id===focusId)focusId=objectiveId=returnFighters()[0]?.id||returnShip('kade')?.id;
  save();return true;
 }

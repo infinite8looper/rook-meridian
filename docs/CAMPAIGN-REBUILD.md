@@ -27,6 +27,14 @@ The implementation needs stable character and scene identifiers, separate campai
 
 Acceptance requires watching and playing these interactions in sequence, checking motivation and continuity as well as technical triggers. These are requirements for the rebuild, not features already present in the current script.
 
+## Salvage from campaign pilots
+
+When a named hostile goes down in the Verdant Reach station defense, Barrera convoy, Sunward patrol, Pale Reach defense, Hearth blockade, Wayfarer, Bellwether or Quill expedition, the pilot who dealt the most damage determines whether the wreck can scatter repair stores and trade goods. Rook can earn that roll even when a wingmate fires the final shot. The campaign still uses the finishing shot for its kill counter and bounties where the encounter awards them. The winning pilot can also recover surviving fitted weapons and freight from the ship’s own hold. Iona’s loaded convoy ship has a freight-only receipt. [Original destruction event](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/Content/SpaceSupport.cpp#L1026-L1045) · [Original damage ranking](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/Content/BehaviorCmds.cpp#L123-L167)
+
+The three hostile fighters on Sunward’s shortcut have only ammunition in their cargo loadouts. Their trade holds scan empty. Other named fighters in the blockade, Wayfarer, Bellwether and Quill encounters carry trade goods only when their encounter assigns them, or an older pilot save already recorded a manifest. [Mission 3 fighter loadouts](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts.ini#L4021-L4083) · [Mission 3 ship assignments](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/MISSIONS/M03/npcships.ini#L65-L82)
+
+The original destruction event evaluates one ship lifetime. Meridian’s checkpoint replay rule remembers one earned roll for each named hostile in its encounter, including a roll that produced no canisters. A pilot who lost the damage contest can earn salvage on a later attempt. A full-pilot retry restores the stores and loose cargo present at the checkpoint. Earlier saves count previously paid kills as spent rolls and begin damage attribution on the next hit. Verdant Reach’s old defense log marked every first raider loss, and the convoy recorded Iona’s lost freight when her ship went down. Both logs migrate as spent rolls. Run `node --test tests/story-phantom-loot.test.mjs` for the Verdant Reach, Pale Reach and Margravine flights.
+
 ## Mission 1 progress
 
 ### Haven Seven and the Hearth arrival
