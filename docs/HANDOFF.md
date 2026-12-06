@@ -6,7 +6,7 @@ Shift+B and the HUD’s Tractor Target now send the live tractor beam after a se
 
 ## December 6 · Greyhaven resolution review
 
-Open `dist/review/senet-door/index.html` for Jeremy’s single-scene review. Browser build `2d61ce73ee75f083` supplied six new files, including two lossless 3344 × 1882 renders and a native movie. Both movies passed the 156-frame motion and framing checks. The review now opens the lossless source automatically. The inspector’s default face crop matched source pixels at desktop and 3× phone densities. Compare the garment, neck turn and reflections against the painting before applying this scene process elsewhere. [Process and measurements](SENET-DOOR-STUDY.md#check-the-pixels-delivered-to-the-reviewer)
+Open `dist/review/senet-door/index.html` for Jeremy’s single-scene review. Browser build `0fb7c42baa818358` supplied six new files, including two lossless 3344 × 1882 renders and a native movie. Both movies passed the 156-frame motion and framing checks. The default live close-up in Chrome’s 390 × 844 phone emulation drew 1170 × 2532 in WebGL and 979 × 2118 in Canvas. The review opens the lossless source automatically. The inspector’s default face crop matched source pixels at desktop and 3× phone densities. Compare the garment, neck turn and reflections against the painting before applying this scene process elsewhere. [Process and measurements](SENET-DOOR-STUDY.md#check-the-pixels-delivered-to-the-reviewer)
 
 ## December 6 · House wrecks, Rift-5 berths and Chapter Eleven
 

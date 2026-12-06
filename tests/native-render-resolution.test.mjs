@@ -29,3 +29,17 @@ test('the projected HUD tracks both dimensions of a hardware-limited portrait bu
  assert.deepEqual(JSON.parse(run('JSON.stringify(first)')),[575,4096]);
  assert.deepEqual(JSON.parse(run('JSON.stringify([overlay.width,overlay.height])')),[680,4096]);
 });
+
+test('the default close-up uses the display density and shares the software sample budget across portrait and landscape',()=>{
+ const {run}=game();
+ run(`devicePixelRatio=3;const surface={cam:{fov:1,closeupDetail:true},canvas:{clientWidth:390,clientHeight:844},
+  gl:{MAX_VIEWPORT_DIMS:1,MAX_RENDERBUFFER_SIZE:2,getParameter:k=>k===1?[8192,8192]:8192}};
+  const size=q=>{SpaceRenderer.prototype.resize.call(surface,q);return [surface.canvas.width,surface.canvas.height]};
+  const hardware=size(1);surface.gl=null;delete surface.nativeLimits;const portrait=size(1);
+  Object.assign(surface.canvas,{clientWidth:844,clientHeight:390});const landscape=size(1),native=size('native');
+  const low=size(.6);surface.cam.closeupDetail=false;const flightSize=size(1);`);
+ assert.deepEqual(JSON.parse(run('JSON.stringify(hardware)')),[1170,2532]);
+ assert.ok(run('portrait[1]>2100&&Math.abs(portrait[0]*portrait[1]-1920*1080)<2000'));
+ assert.ok(run('landscape[0]===portrait[1]&&landscape[1]===portrait[0]'));
+ assert.deepEqual(JSON.parse(run('JSON.stringify([native,low,flightSize])')),[[2532,1170],[912,421],[1519,702]]);
+});

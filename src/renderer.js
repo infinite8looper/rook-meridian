@@ -775,8 +775,9 @@ class SpaceRenderer{
  resize(q=1){
   const c=this.canvas,dpr=devicePixelRatio||1;
   this.nativePixels=q==='native';
+  this.displayCloseup=q===1&&this.cam.closeupDetail;
   let density;
-  if(this.nativePixels){
+  if(this.nativePixels||this.displayCloseup){
    if(!this.nativeLimits){
     const gl=this.gl;
     if(gl){
@@ -784,7 +785,11 @@ class SpaceRenderer{
      this.nativeLimits=[Math.min(buffer,viewport[0]),Math.min(buffer,viewport[1])];
     }else this.nativeLimits=[4096,4096];
    }
-   density=Math.min(dpr,this.nativeLimits[0]/Math.max(1,c.clientWidth),this.nativeLimits[1]/Math.max(1,c.clientHeight));
+   const width=Math.max(1,c.clientWidth),height=Math.max(1,c.clientHeight);
+   density=Math.min(dpr,this.nativeLimits[0]/width,this.nativeLimits[1]/height);
+   // Keep the software close-up's existing pixel budget in either orientation.
+   // Native remains available for a full-size lossless frame on this path.
+   if(this.displayCloseup&&!this.gl)density=Math.min(density,Math.sqrt(1920*1080/(width*height)));
   }else density=Math.min(dpr,1.8)*q;
   const w=Math.max(1,Math.round(c.clientWidth*density)),h=Math.max(1,Math.round(c.clientHeight*density));
   if(c.width!==w||c.height!==h){c.width=w;c.height=h}
@@ -1443,7 +1448,7 @@ class SpaceRenderer{
  finish(opaqueDeck=false){const gl=this.gl;
  if(!gl&&opaqueDeck){
   const maxWidth=this.cam.closeupDetail?1920:960,maxHeight=this.cam.closeupDetail?1080:720;
-  const ratio=this.cam.closeupDetail&&this.nativePixels?1:Math.min(1,maxWidth/this.canvas.width,maxHeight/this.canvas.height);
+  const ratio=this.cam.closeupDetail&&(this.nativePixels||this.displayCloseup)?1:Math.min(1,maxWidth/this.canvas.width,maxHeight/this.canvas.height);
   const w=Math.max(1,Math.round(this.canvas.width*ratio)),h=Math.max(1,Math.round(this.canvas.height*ratio));
   if(!this.deckRaster||this.deckRaster.width!==w||this.deckRaster.height!==h)this.deckRaster=new DeckRaster(w,h);
   this.deckRaster.draw(this);

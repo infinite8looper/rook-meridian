@@ -97,4 +97,8 @@ The comparison page previously selected a 1672-pixel compressed image on ordinar
 
 Browser build `2d61ce73ee75f083` produced the six fresh deliverables. Both films passed all 156 decoded frames. With the updated inspector, desktop Chrome displayed a 648 × 185 crop and a 390 CSS-pixel phone displayed a 1124 × 608 crop. Every pixel in each crop matched the corresponding native PNG pixel. The reference still shows deeper sleeve folds and warmer reflections under the quay lamps. Leave those differences visible for the art review.
 
+### Test the live conversation at the default quality
+
+Run `node --test tests/native-render-resolution.test.mjs`, then check the real dialogue with the controls visible. At 390 × 844 CSS pixels and 3× display density, the High setting rendered the tagged close-up at 1170 × 2532 on WebGL. The earlier 1.8× limit supplied only 702 × 1519. The Canvas fallback now spends its existing 1920 × 1080 pixel budget in the shape of the actual viewport. Its depth buffer was 979 × 2118 in portrait, up from roughly 499 × 1080. Native still uses the full supported surface in the software renderer. Record the camera cue, UI visibility, canvas dimensions and depth-buffer dimensions in addition to the dimensions of the exported PNG. These checks used Chrome phone emulation. The fresh six-file review from browser build `0fb7c42baa818358` passed both 156-frame film checks.
+
 **Review status** Jeremy’s decision on this scene is pending. The rest of the cinematic refresh is held for his feedback. Gameplay parity proceeds independently.
