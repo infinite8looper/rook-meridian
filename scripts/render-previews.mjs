@@ -241,22 +241,31 @@ async function capture(name,url,take){
   await evaluate('preparePreview('+JSON.stringify(scenes[name])+')');
   if(errors.length)throw Error(name+' '+errors.join('\n'));
   if(await evaluate("mode==='menu'&&page==='pause'"))throw Error(name+' lost focus before capture');
+  async function checkDrawingBuffer(){
+   const [width,height]=await evaluate('[renderer.gl?.drawingBufferWidth,renderer.gl?.drawingBufferHeight]');
+   const expected=scenes[name].viewport;
+   if(width!==expected.width||height!==expected.height)
+    throw Error(name+' requires native WebGL '+expected.width+'×'+expected.height+', got '+width+'×'+height);
+  }
+  if(scenes[name].requireNativeWebGL&&!scenes[name].motion)await checkDrawingBuffer();
   if(scenes[name].motion){
    const {frames,hz}=scenes[name].motion,dir=path.join(drafts,name);
    await mkdir(dir);
    const haven=scenes[name].havenOpening!=null,hearth=scenes[name].hearthArrival!=null,bar=!!scenes[name].hearthBar,visit=scenes[name].visit,opening=haven||hearth||bar||!!visit;
    const film=scenes[name].kind==='tobinHome'?senetTurnFilm(evaluate,hz):visit?await workshopFilm(evaluate,visit,hz):bar?await barFilm(evaluate):hearth?await hearthFilm(evaluate):haven?await havenFilm(evaluate):scenes[name].depot?depotFilm(evaluate):scenes[name].foundryCasualty?foundryFilm(evaluate):scenes[name].kind==='custody'?valveFilm(evaluate,scenes[name].shot==='trolley'):await projectorFilm(evaluate);
+   const lossless=!!scenes[name].losslessFrames,imageExt=lossless?'png':'jpg';
    for(let i=0;i<frames;i++){
     if(!opening||i)await evaluate('gameLoop(lastRender+1000/'+hz+')');
     await film.frame(i);
-    const {data}=await send('Page.captureScreenshot',{format:'jpeg',quality:93});
-    await writeFile(path.join(dir,String(i).padStart(3,'0')+'.jpg'),Buffer.from(data,'base64'));
+    if(scenes[name].requireNativeWebGL)await checkDrawingBuffer();
+    const {data}=await send('Page.captureScreenshot',lossless?{format:'png'}:{format:'jpeg',quality:93});
+    await writeFile(path.join(dir,String(i).padStart(3,'0')+'.'+imageExt),Buffer.from(data,'base64'));
    }
    const result=await film.finish();
    if(errors.length)throw Error(errors.join('\n'));
    if(opening)await capture(name,url,visit?'workshopSound':bar?'barSound':hearth?'hearthSound':'havenSound');
    const audio=opening?['-i',path.join(drafts,name+'.wav'),'-map','0:v','-map','1:a','-c:a','aac','-b:a','160k','-af','apad','-t',String(frames/hz)]:['-an'];
-   execFileSync('ffmpeg',['-nostdin','-loglevel','error','-framerate',String(hz),'-i','%03d.jpg',...audio,'-c:v','libx264','-crf','18','-pix_fmt','yuv420p','-movflags','+faststart',path.join(drafts,previewFilename(name))],{cwd:dir});
+   execFileSync('ffmpeg',['-nostdin','-loglevel','error','-framerate',String(hz),'-i','%03d.'+imageExt,...audio,'-c:v','libx264','-crf',lossless?'15':'18','-pix_fmt','yuv420p','-movflags','+faststart',path.join(drafts,previewFilename(name))],{cwd:dir});
    if(opening)verifyRecordedLines(path.join(drafts,previewFilename(name)),root,film.radio);
    console.log('Recorded '+name+' across '+frames+' live frames ('+result+')');return;
   }

@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 5 · Native-resolution sign-off and release candidate
+
+The single Greyhaven doorway proof is ready in `dist/review/senet-door/index.html`. Regenerate with `python3.11 scripts/review-senet-door.py` in an environment with Pillow and Chrome. Jeremy can watch every frame at 3344 × 1882 or use the smaller 1672 × 942 film. The generator checks the WebGL drawing buffer and the finished video. The checked high-resolution output from source bundle `c4ebae4c90067471` contains 156 distinct frames, 24 fps, 6.5 seconds, and no audio. The native side-by-side and wipe both put the game on the left. Inspect the face, hair and collar during the turn. Continue mechanics while awaiting Jeremy’s sign-off for any wider artistic rollout. The isolated full suite on the original visual checkpoint `ad83b89` passed 985/985.
+
+Pages is now building release candidate `3bae4e1d0aec20b781fcde0fdd4ceb809c371f20`, including the recaptured blockade and apron fixes. Both WebGL and Canvas browser smoke passes succeeded on the merged checkout. Track [workflow 47595582028](https://github.com/infinite8looper/rook-meridian/actions/runs/47595582028) and verify that exact revision’s published receipt. Subsequent feature-branch checkpoints include Pittsburgh’s 90-second cargo handover (`1c9b610`), trading down to a smaller cargo hold (`b1d8d48`), and the optional 750-credit detached-pilot pursuit bounty (`61e8487`). The lifter still uses the local unarmed CSV exterior in place of the source’s dedicated heavy lifter and five special turrets.
+
 ## December 5 · Opening convoy, market and Pages recovery
 
 Work from `expansion/beams-and-discoveries`. The seven-ring convoy is `5a2ece6`, its solo arrival at Pittsburgh is `0666816`, finite commodity buyback is `36fcf97`, and case durability for 244 guns and turrets is `59a30b9`. Exact lethal hits and save/load of the opening ambush were verified independently. For the gun tests use `node --test tests/gun-case-damage.test.mjs`. The market additionally displays buy and sell signals using each of the 38 commodities’ original price thresholds. An independent decimal comparison checked 976 side/price combinations.
