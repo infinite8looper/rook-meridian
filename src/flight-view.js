@@ -109,6 +109,7 @@ function drawContact(e,r,camera,t){
  if(e.silverSpire){visitSilverSpire(e,r,rot);return}
  if(e.badlandsQuay){visitBadlandsQuay(e,r,rot,t);return}
  if(e.amberRest){visitAmberRest(e,r,rot);return}
+ if(e.rift5Docks){visitRift5Base(e,r,rot);return}
  if(e.shelfBerth){visitShelfWorks(e,r,rot);return}
  if(e.brassSpire){visitBrassSpire(e,r,rot);return}
  if(e.verdantGate){visitVerdantGate(e,r,rot);return}

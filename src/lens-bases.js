@@ -25,7 +25,7 @@ function lensDockSeat(i){
 
 // Excavate the authored stone around each measured mouth. Return the surviving
 // polygons, the cut walls and the receiving face; these same faces take contact.
-function cutLensPocket(faces,origin,basis,width,height,back){
+function cutLensPocket(faces,origin,basis,width,height,back,wall='#766e64',floorColor='#554f4b'){
  const planes=[[basis[0],-width],[V.mul(basis[0],-1),-width],[basis[1],-height],[V.mul(basis[1],-1),-height],[basis[2],back]];
  const out=[],depth=v=>V.dot(V.sub(v,origin),basis[2]),floor=v=>V.add(v,V.mul(basis[2],back-depth(v)));
  for(const [polygon,color] of faces){
@@ -41,11 +41,11 @@ function cutLensPocket(faces,origin,basis,width,height,back){
    points=inside;if(points.length<3)break;
   }
   if(points.length<3)continue;
-  out.push([points.map(floor),'#554f4b']);
+  out.push([points.map(floor),floorColor]);
   for(let i=0;i<points.length;i++){
    const a=points[i],b=points[(i+1)%points.length];
    if(planes.slice(0,4).some(([n,d])=>Math.abs(V.dot(V.sub(a,origin),n)-d)<1e-5&&Math.abs(V.dot(V.sub(b,origin),n)-d)<1e-5))
-    out.push([[a,b,floor(b),floor(a)],'#766e64']);
+    out.push([[a,b,floor(b),floor(a)],wall]);
   }
  }
  return out;

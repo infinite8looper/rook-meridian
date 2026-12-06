@@ -6,7 +6,7 @@ const cobaltHardpoints=[
  {mount:[46.949,-12.282,-1.697],p1:[89.610,-49.937,9.858],p2:[113.781,-71.515,16.412],up:[.640436,.756915,.130084],out:[.731178,-.652736,.198280]},
  {mount:[-124.162,3.066,5.615],p1:[-374.403,2.487,4.599],p2:[-425.112,2.370,4.393],up:[-.002205,.999640,-.026744],out:[-.999989,-.002315,-.004060]}
 ];
-function isFragmentDock(port){return !!(port?.cobaltDocks||port?.lensDocks)}
+function isFragmentDock(port){return !!(port?.cobaltDocks||port?.lensDocks||port?.rift5Docks)}
 const cobaltSocketSeats=[];
 function cobaltSocketSeat(i,type){
  if(type)return lensDockSeat(i);
@@ -21,14 +21,21 @@ function cobaltSocketSeat(i,type){
  const local=V.add(h.mount,V.mul(basis[2],(Number.isFinite(surface)?surface:0)+(i===2?18:14)));
  return cobaltSocketSeats[i]={local,basis};
 }
-function cobaltBaySlot(craft=flight){
- if((craft===flight?ship():craft).mooring==='medium')return 2;
- return (craft===flight?p.cobaltBay:craft.harborBay)===1?1:0;
+function fighterBayCount(port){return port?.rift5Docks?rift5Bases[port.rift5Docks].bays:2}
+function externalBay(port,slot){return slot>=fighterBayCount(port)}
+function fragmentShutterTime(port){return port.rift5Docks==='cadiz'?8:10/3}
+function cobaltBaySlot(craft=flight,port=null){
+ const count=fighterBayCount(port),mooring=(craft===flight?ship():craft).mooring;
+ if(mooring==='medium')return count;
+ if(mooring==='large'&&port?.rift5Docks)return count+1;
+ const slot=craft===flight?p.cobaltBay:craft.harborBay;
+ return Number.isInteger(slot)&&slot>=0&&slot<count?slot:0;
 }
 function cobaltDockFrame(port,i,craft=flight){
- const h=cobaltHardpoints[i],seat=cobaltSocketSeat(i,port.lensDocks),rot=V.basis(port.yaw,port.pitch,port.roll);
+ const h=port.rift5Docks?rift5Bases[port.rift5Docks].docks[i]:cobaltHardpoints[i];
+ const seat=port.rift5Docks?{local:h.mount,basis:h.basis}:cobaltSocketSeat(i,port.lensDocks),rot=V.basis(port.yaw,port.pitch,port.roll);
  const basis=seat.basis.map(v=>worldWeaponAxis(v,rot)),axis=basis[2],mount=mountToWorld(seat.local,port.pos,rot,1);
- const moor=i===2,body=port.r,mouth=moor?mount:V.add(mount,V.mul(axis,19));
+ const moor=externalBay(port,i),body=port.r,mouth=moor?mount:V.add(mount,V.mul(axis,port.rift5Docks?h.depth:19));
  let offset=[0,0,0];
  if(moor&&craft){
   const s=freightSocket(craft===flight?ship():craft);
@@ -39,42 +46,43 @@ function cobaltDockFrame(port,i,craft=flight){
  // The orbit must clear the fragment before it turns onto the outer approach ray.
  const radius=V.dot(V.sub(exit,port.pos),axis),origin=V.sub(exit,V.mul(axis,radius));
  return {planet:false,basis,axis,body,origin,mouthRadius:radius,mouth,inside,entry,exit,mount,slot:i,
-  scale:1,bound:moor?6:66,mesh:null,key:(port.lensDocks?port.name:'Cobalt')+' '+('ABC'[i]),trigger:moor?5:2.5};
+  scale:1,bound:moor?6:66,mesh:null,key:(port.lensDocks||port.rift5Docks?port.name:'Cobalt')+' '+('ABCDE'[i]),trigger:moor?(i===fighterBayCount(port)?5:10):2.5};
 }
 function cobaltBayOccupied(port,slot,craft){
- if(craft!==flight&&(flight.sequence?.port===port||flight.portRequest?.port===port.id||p.port===port.name)&&cobaltBaySlot()===slot)return true;
- return world.some(e=>e!==craft&&!e.dead&&e.npcPort?.port===port.id&&cobaltBaySlot(e)===slot);
+ if(craft!==flight&&(flight.sequence?.port===port||flight.portRequest?.port===port.id||p.port===port.name)&&cobaltBaySlot(flight,port)===slot)return true;
+ return world.some(e=>e!==craft&&!e.dead&&e.npcPort?.port===port.id&&cobaltBaySlot(e,port)===slot);
 }
 function assignCobaltBay(port,craft){
  if(craft!==flight&&craft.npcPort||craft===flight&&(flight.portRequest?.port===port.id||flight.sequence?.port===port||p.port===port.name))return;
- let slot=cobaltBaySlot(craft);
- if(slot!==2){
+ let slot=cobaltBaySlot(craft,port);
+ if(!externalBay(port,slot)){
   const score=i=>dist(craft.pos,cobaltDockFrame(port,i,craft).exit)+(cobaltBayOccupied(port,i,craft)?1e6:0);
-  slot=score(1)<score(0)?1:0;
+  slot=0;let best=score(0);
+  for(let i=1;i<fighterBayCount(port);i++){const cost=score(i);if(cost<best){slot=i;best=cost}}
  }
  if(craft===flight)p.cobaltBay=slot;else craft.harborBay=slot;
 }
 function cobaltCorridorBusy(port,craft){
- const pilot=!craft,slot=cobaltBaySlot(craft||flight),req=flight.portRequest;
+ const pilot=!craft,slot=cobaltBaySlot(craft||flight,port),req=flight.portRequest;
  // An occupied external clamp must release its resident before an earlier arrival can move.
- const vacatingMoor=slot===2&&(pilot?p.port===port.name:craft.npcPort?.phase==='launchqueue');
+ const vacatingMoor=externalBay(port,slot)&&(pilot?p.port===port.name:craft.npcPort?.phase==='launchqueue');
  const ticket=pilot?req?.ticket:craft.npcPort?.ticket;
- if(!pilot&&cobaltBaySlot()===slot){
-  if(flight.sequence?.port===port||slot===2&&p.port===port.name)return true;
+ if(!pilot&&cobaltBaySlot(flight,port)===slot){
+  if(flight.sequence?.port===port||externalBay(port,slot)&&p.port===port.name)return true;
   if(!vacatingMoor&&req?.port===port.id&&req.ticket<(ticket??Infinity))return true;
  }
  return world.some(e=>{
-  const s=e.npcPort;if(e===craft||e.dead||s?.port!==port.id||cobaltBaySlot(e)!==slot)return false;
-  return s.phase==='approach'||s.phase==='launch'||slot===2&&['docked','launchqueue'].includes(s.phase)||!vacatingMoor&&['queue','launchqueue'].includes(s.phase)&&s.ticket<(ticket??Infinity);
+  const s=e.npcPort;if(e===craft||e.dead||s?.port!==port.id||cobaltBaySlot(e,port)!==slot)return false;
+  return s.phase==='approach'||s.phase==='launch'||externalBay(port,slot)&&['docked','launchqueue'].includes(s.phase)||!vacatingMoor&&['queue','launchqueue'].includes(s.phase)&&s.ticket<(ticket??Infinity);
  });
 }
-function cobaltJawClosure(port){
+function cobaltJawClosure(port,slot=2){
  const s=flight.sequence;
- if(cobaltBaySlot()===2){
+ if(cobaltBaySlot(flight,port)===slot){
   if(s?.port===port)return smoothStep(clamp((s.kind==='dock'?s.t-s.berthRoute.duration:freightLatchTime-s.t)/freightLatchTime,0,1));
   if(mode==='station'&&p.port===port.name)return 1;
  }
- const e=world.find(q=>!q.dead&&q.npcPort?.port===port.id&&q.npcPort.phase!=='queue'&&cobaltBaySlot(q)===2);
+ const e=world.find(q=>!q.dead&&q.npcPort?.port===port.id&&q.npcPort.phase!=='queue'&&cobaltBaySlot(q,port)===slot);
  if(!e)return 0;
  const v=e.npcPort;
  if(v.phase==='approach')return smoothStep(clamp((v.age-v.berthRoute.duration)/freightLatchTime,0,1));
@@ -95,7 +103,7 @@ function visitCobaltDocks(port,r){
  visitFreightJaws(r,'Cobalt medium jaw',c.mount,c.basis,3.8,cobaltJawClosure(port));
 }
 function cobaltMoorCamera(port){
- const b=cobaltDockFrame(port,2);
+ const b=cobaltDockFrame(port,cobaltBaySlot(flight,port));
  return lookAt(mountToWorld([44,18,55],b.mount,b.basis,1),V.add(b.mount,V.mul(b.axis,13)),.98,b.basis[1]);
 }
 
@@ -104,7 +112,7 @@ function saveCobaltClearance(){
  if(!isFragmentDock(port)){delete p.cobaltClearance;return}
  const s=flight.sequence?.port===port?flight.sequence:null,r=flight.portRequest?.port===port.id?flight.portRequest:null;
  if(!s&&!r&&!(flight.auto===port.id&&flight.autoMode==='dock')){delete p.cobaltClearance;return}
- const record={system:p.system,portName:port.name,bay:cobaltBaySlot(),kind:s?.kind||r?.kind||'dock',pos:flight.pos.slice(),vel:flight.vel.slice(),
+ const record={system:p.system,portName:port.name,bay:cobaltBaySlot(flight,port),kind:s?.kind||r?.kind||'dock',pos:flight.pos.slice(),vel:flight.vel.slice(),
   yaw:flight.yaw,pitch:flight.pitch,roll:flight.roll,ticket:r?.ticket};
  if(s){
   const {port,done,berthRoute,...sequence}=s;

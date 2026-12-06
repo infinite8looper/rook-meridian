@@ -46,7 +46,7 @@ function setNpcBerthRoute(e,port,s){
  const route=dockingRoute(port,e);
  if(!route){e.npcPort=null;e.routePrevious=port.id;e.routeDestination=null;e.routeWait=0;return false;}
  reserveShutters(port,route.duration,route.frame.slot);
- Object.assign(s,{berthRoute:route,axis:route.frame.axis,start:e.pos.slice(),end:route.frame.inside,duration:route.duration+(isFragmentDock(port)&&route.frame.slot===2?freightLatchTime:0)});return true;
+ Object.assign(s,{berthRoute:route,axis:route.frame.axis,start:e.pos.slice(),end:route.frame.inside,duration:route.duration+(isFragmentDock(port)&&externalBay(port,route.frame.slot)?freightLatchTime:0)});return true;
 }
 function savedNpcBerth(e){
  const visit=e.npcPort;if(!visit)return null;
@@ -56,7 +56,7 @@ function restoreNpcBerth(e,hub,port){
  e.npcPort={...port,port:hub.id};portQueueTicket=Math.max(portQueueTicket,port.ticket||0);
  if(port.berthRoute)e.npcPort.berthRoute={...port.berthRoute,frame:berthFrame(hub,e)};
  if(port.phase==='approach'||port.phase==='launch')reserveShutters(hub,Math.max(0,port.duration-port.age),e.harborBay);
- e.docked=!(isFragmentDock(hub)&&cobaltBaySlot(e)===2)&&['docked','launchqueue'].includes(port.phase);
+ e.docked=!(isFragmentDock(hub)&&externalBay(hub,cobaltBaySlot(e,hub)))&&['docked','launchqueue'].includes(port.phase);
 }
 function startNpcPortVisit(e,port){
  if(e.patrol||e.mission&&!e.lanternGuide||!['station','planet'].includes(port.kind))return false;
@@ -65,7 +65,7 @@ function startNpcPortVisit(e,port){
 function queueNpcBerth(e,port,committed=false){
  if(port.bellStation&&bellLeg()==='station')return false;
  const axis=V.unit(V.sub(e.pos,port.pos));if(V.len(axis)<.1)return false;
- if(isFragmentDock(port)){if(e.mooring==='large')return false;assignCobaltBay(port,e)}
+ if(isFragmentDock(port)){if(e.mooring==='large'&&!port.rift5Docks)return false;assignCobaltBay(port,e)}
  if(port.saffronTerminal)assignSaffronBay(port,e);
  e.npcPort={ticket:++portQueueTicket,port:port.id,committed,phase:'approach',age:0,duration:3.5,axis,start:e.pos.slice(),end:V.add(port.pos,V.mul(axis,port.r*.25)),velocity:(e.vel||[0,0,0]).slice(),yaw:e.yaw||0,pitch:e.pitch||0,roll:e.roll||0};
  if(portCorridorBusy(port,e))e.npcPort.phase='queue';else if(!setNpcBerthRoute(e,port,e.npcPort))return false;
@@ -94,11 +94,11 @@ function updateNpcPort(e,dt){
   else if(e.walkerPacket)e.cargo=walkerPacketManifest(e.packetSlot,true,packetRoute(e));
   else if(e.shelfRole==='trader')e.cargo=shelfFreight(e.shelfSlot,U.ships[e.hullIndex].cargo,true);
   else npcCargo(e);
-  const berth=s.berthRoute?.frame,start=berth?berth.inside:V.add(port.pos,V.mul(s.axis,port.r*.25));Object.assign(s,{phase:'launch',age:0,duration:3,start,end:berth?berth.exit:V.add(port.pos,V.mul(s.axis,port.r+145)),velocity:[0,0,0],yaw:Math.atan2(s.axis[0],s.axis[2]),pitch:Math.asin(s.axis[1]),roll:berth?deckRoll(berth.basis):0});if(hasShutters(port)){s.launchDelay=(isFragmentDock(port)?10/3:shutterTravelTime)*(1-shutterOpening(port,berth?.slot));s.duration+=s.launchDelay;reserveShutters(port,s.duration,berth?.slot);}
-  if(isFragmentDock(port)&&cobaltBaySlot(e)===2){s.duration=7.15+freightLatchTime;s.yaw+=Math.PI;s.pitch=-s.pitch;s.roll=-s.roll}
+  const berth=s.berthRoute?.frame,start=berth?berth.inside:V.add(port.pos,V.mul(s.axis,port.r*.25));Object.assign(s,{phase:'launch',age:0,duration:3,start,end:berth?berth.exit:V.add(port.pos,V.mul(s.axis,port.r+145)),velocity:[0,0,0],yaw:Math.atan2(s.axis[0],s.axis[2]),pitch:Math.asin(s.axis[1]),roll:berth?deckRoll(berth.basis):0});if(hasShutters(port)){s.launchDelay=(isFragmentDock(port)?fragmentShutterTime(port):shutterTravelTime)*(1-shutterOpening(port,berth?.slot));s.duration+=s.launchDelay;reserveShutters(port,s.duration,berth?.slot);}
+  if(isFragmentDock(port)&&externalBay(port,cobaltBaySlot(e,port))){s.duration=7.15+freightLatchTime;s.yaw+=Math.PI;s.pitch=-s.pitch;s.roll=-s.roll}
   e.pos=start;e.yaw=s.yaw;e.pitch=s.pitch;e.roll=s.roll;e.docked=false;return true;
  }
- if(isFragmentDock(port)&&cobaltBaySlot(e)===2&&s.phase==='launch'){
+ if(isFragmentDock(port)&&externalBay(port,cobaltBaySlot(e,port))&&s.phase==='launch'){
   const b=s.berthRoute.frame,q=clamp((s.age-freightLatchTime)/(s.duration-freightLatchTime),0,1),turn=smoothStep(clamp((q-.36)/.5,0,1));
   e.pos=V.mix(s.start,s.end,smoothStep(q));e.vel=V.mul(V.sub(s.end,s.start),6*q*(1-q)/(s.duration-freightLatchTime));
   e.yaw=Math.atan2(-b.axis[0],-b.axis[2])+Math.PI*turn;e.pitch=Math.asin(b.axis[1])*(2*turn-1);e.roll=(2*turn-1)*deckRoll(b.basis);
@@ -109,6 +109,6 @@ function updateNpcPort(e,dt){
  const pose=npcPortPose(s,s.age),heading=V.mul(s.axis,s.phase==='approach'?-1:1),blend=smoothStep(Math.min(1,s.age/1.5));
  e.pos=pose.pos;e.vel=pose.vel;e.yaw=s.yaw+normAngle(Math.atan2(heading[0],heading[2])-s.yaw)*blend;e.pitch=s.pitch+(Math.asin(clamp(heading[1],-1,1))-s.pitch)*blend;e.roll=s.phase==='launch'?s.roll:s.roll*(1-blend);
  }
- if(s.age>=s.duration){if(s.phase==='approach'){s.phase='docked';s.age=0;s.duration=6;e.docked=!(isFragmentDock(port)&&cobaltBaySlot(e)===2);e.vel=[0,0,0];if(focusId===e.id)focusId=null;if(flight.auto===e.id)manualFlight();}else{e.npcPort=null;e.routeWait=0;e.routePrevious=port.id;e.routeDestination=null;e.routeLaneUsed=[];}}
+ if(s.age>=s.duration){if(s.phase==='approach'){s.phase='docked';s.age=0;s.duration=6;e.docked=!(isFragmentDock(port)&&externalBay(port,cobaltBaySlot(e,port)));e.vel=[0,0,0];if(focusId===e.id)focusId=null;if(flight.auto===e.id)manualFlight();}else{e.npcPort=null;e.routeWait=0;e.routePrevious=port.id;e.routeDestination=null;e.routeLaneUsed=[];}}
  return true;
 }

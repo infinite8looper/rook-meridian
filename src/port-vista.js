@@ -25,7 +25,7 @@ function portVistaPlan(system,port,record={}){
  const near=47+rand()*28;
  return {structure,surface,role,frame,pan,zoom,face,mirror,frameScale,frameX,handed,
   horizon:surfaceType==='sphere'&&surface?'art/sky-dyson.webp':surface?'art/horizon-'+surfaceType+'.webp':null,plate:'art/apron-'+frame+'.webp',
-  ship:fleet[Math.floor(rand()*fleet.length)],berthNumber:isFragmentDock(port)?cobaltBaySlot()+1:port.saffronTerminal?saffronBaySlot(port)+1:1+Math.floor(rand()*68),shipZ:near+rand()*12,trafficPhase:rand()};
+  ship:fleet[Math.floor(rand()*fleet.length)],berthNumber:isFragmentDock(port)?cobaltBaySlot(flight,port)+1:port.saffronTerminal?saffronBaySlot(port)+1:1+Math.floor(rand()*68),shipZ:near+rand()*12,trafficPhase:rand()};
 }
 
 function portApronCamera(port,plan){
@@ -66,7 +66,7 @@ function openPortVista(){
  backdrop.appendChild(frame);
  const sign=document.createElement('span');sign.className='apron-stencil';
  const registry=DisplayNames.text(port.name).replace(/^Battleship /,'').split(/[ ’'-]+/).map(word=>word[0]).join('').slice(0,3).toUpperCase();
- sign.textContent=registry+' / '+(isFragmentDock(port)?'ABC'[cobaltBaySlot()]:String(plan.berthNumber).padStart(2,'0'));
+ sign.textContent=registry+' / '+(isFragmentDock(port)?'ABCDE'[cobaltBaySlot(flight,port)]:String(plan.berthNumber).padStart(2,'0'));
  sign.setAttribute('aria-hidden','true');backdrop.appendChild(sign);
  backdrop.style.setProperty('--hangar-exposure',plan.surface?'.92':plan.structure==='asteroid'?'.73':'.81');
  const shadows=document.createElement('canvas');shadows.className='apron-shadows';backdrop.appendChild(shadows);
@@ -275,7 +275,7 @@ function drawHangarInterior(v){
 }
 function renderPortVista(){
  const v=dockVista;if(!v||!renderer)return;
- if(isFragmentDock(v.port)&&cobaltBaySlot()===2){
+ if(isFragmentDock(v.port)&&externalBay(v.port,cobaltBaySlot(flight,v.port))){
   const b=berthFrame(v.port),inward=V.mul(b.axis,-1);
   Object.assign(flight,{pos:b.inside.slice(),yaw:Math.atan2(inward[0],inward[2]),pitch:Math.asin(inward[1]),roll:-deckRoll(b.basis),
    direction:[V.mul(b.basis[0],-1),b.basis[1],inward],vel:[0,0,0],speed:0});

@@ -4,7 +4,7 @@ const rift5Point=pos=>nativeWreckPoint('Omega-5',pos);
 function chartedRift5(){return p.system==='Omega-5'&&!!p.rift5FieldSurvey&&chartedOuterWrecks()}
 nativeWreckCharts['Omega-5'].place=(restore,arrival)=>{
  if(!p.rift5FieldSurvey&&(p.mission||p.port===sys().planet||restore&&p.loc&&!p.port&&!arrival))return;
- p.rift5FieldSurvey=1;
+ p.rift5FieldSurvey=1;setupRift5Bases(restore,arrival);
  world=world.filter(e=>e.kind!=='planet'&&(e.kind!=='rock'||!/^Asteroid \d+$/.test(e.name)));
 };
 

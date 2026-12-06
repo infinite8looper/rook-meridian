@@ -7410,6 +7410,7 @@
     return m;
   }
   globalThis.Landmarks=Object.freeze({
+    rift5Base:(type,part)=>cache['Rift-5 base '+type+' '+part]??=buildRift5Base(type,part,{mesh,tri,quad,box,tube}),
     tobinYardFittings:()=>cache.tobinYardFittings??=buildTobinYardFittings({mesh,box,tube,quad,panel:mappedRoomPanel}),
     tobinWorkshop:()=>cache.tobinWorkshop??=buildTobinShop({mesh,box,tube,quad,cap,panel:mappedRoomPanel}),
     tobinCastor:()=>cache.tobinCastor??=buildTobinCastor({mesh,tube}),
