@@ -240,7 +240,25 @@ function drawPassageIce(r,camera,t){
   r.glow([eye[0]+dx,eye[1]+dy,eye[2]+dz],[.65*light,.78*light,light],.9);
  }
 }
-function sensorVisible(e){if(!e||e.dead||e.docked||(e.silverPatrol!=null||e.heronPursuer||e.yardScreen||e.sundialScreen||e.cedarFleet||e.digInterdictor||e.plasmaGuard||e.colonyWatch!=null||e.ridgePatrol!=null||e.liftRaid!=null||e.gateRaid!=null||e.evacHeavy&&(p.mission?.expeditionState?.ridgeFlight||p.mission?.expeditionState?.liftRun||p.mission?.expeditionState?.gateSortie)||e.greyhavenExaminer||e.tidalPursuit||e.hiddenDefector||e.bellFoe||e.arrayAce||e.arrayEscort||e.prisonContact!=null)&&e.cloak>=.99||e.kind==='decoy')return false;if(e.prisonIceCell||e.juniperCell||e.mantleCell||e.outerRockCell)return dist(e.pos,flight.pos)<=Math.min(environment.sensorRange,e.id===focusId?2400:260+e.r);if(e.frostlineCell)return dist(e.pos,flight.pos)<=Math.min(environment.sensorRange,e.id===focusId?1200:260);if(e.mission||e.id===objectiveId||['station','planet','gate','lane','waypoint'].includes(e.kind))return true;if(discoveryContact(e)&&!locationKnown(e)&&dist(e.pos,flight.pos)>discoveryRange(e))return false;const radius=Math.min(environment.sensorRange,environmentAt(e.pos).sensorRange);return dist(e.pos,flight.pos)<=radius}
+// Every retail ship package carries scanner 01. Public navigation signals
+// and mission markers also guide the pilot outside the receiver's 2.5 km range.
+const shipContactRange=2500;
+function scannerContact(e){return isFlightVessel(e)||['salvage','mine','torpedo'].includes(e.kind)}
+function radarPosition(e){
+ const delta=V.sub(contactFix(e),flight.pos),scale=1/Math.max(shipContactRange,V.len(delta));
+ return [V.dot(delta,flight.direction[0])*scale,-V.dot(delta,flight.direction[2])*scale];
+}
+function sensorVisible(e){
+ if(!e||e.dead||e.docked||e.kind==='decoy')return false;
+ if(e.cloak>=.99&&(e.silverPatrol!=null||e.heronPursuer||e.yardScreen||e.sundialScreen||e.cedarFleet||e.digInterdictor||e.plasmaGuard||e.colonyWatch!=null||e.ridgePatrol!=null||e.liftRaid!=null||e.gateRaid!=null||e.evacHeavy&&(p.mission?.expeditionState?.ridgeFlight||p.mission?.expeditionState?.liftRun||p.mission?.expeditionState?.gateSortie)||e.greyhavenExaminer||e.tidalPursuit||e.hiddenDefector||e.bellFoe||e.arrayAce||e.arrayEscort||e.prisonContact!=null))return false;
+ const distance=dist(e.pos,flight.pos);
+ if(e.prisonIceCell||e.juniperCell||e.mantleCell||e.outerRockCell)return distance<=Math.min(environment.sensorRange,e.id===focusId?2400:260+e.r);
+ if(e.frostlineCell)return distance<=Math.min(environment.sensorRange,e.id===focusId?1200:260);
+ if(e.mission||e.id===objectiveId||['station','planet','gate','lane','waypoint'].includes(e.kind))return true;
+ if(scannerContact(e)&&distance>shipContactRange+(e.r||0))return false;
+ if(discoveryContact(e)&&!locationKnown(e)&&distance>discoveryRange(e))return false;
+ return distance<=Math.min(environment.sensorRange,environmentAt(e.pos).sensorRange);
+}
 // The receiver measures the incident field. Shielding changes the hull loss
 // shown on its second scale, even while the field-strength band stays steady.
 function radiationReading(env=environment){
@@ -296,6 +314,11 @@ function updateEnvironment(dt){if(p.system==='Omicron Alpha'){updateAlboradaDrif
  const hostiles=world.filter(e=>e.kind==='enemy'&&!e.dead);
  for(const e of world){if(e.kind!=='hazard'||e.dead||e.walkerGas&&e.rechargeAt>(p.walkerGasTime||0))continue;if(dist(e.pos,flight.pos)<e.trigger||hostiles.some(q=>!q.dead&&dist(q.pos,e.pos)<e.trigger))explodeHazard(e)}
  if(target()&&!sensorVisible(target()))focusId=null;
+ const tracked=getE(flight.auto);
+ if(tracked&&scannerContact(tracked)&&!sensorVisible(tracked)){
+  flight.auto=null;flight.autoMode=null;flight.localCourse=null;flight.cruise=false;flight.charge=0;
+  flight.throttle=clamp(flight.speed/ship().speed,0,1);notify('Contact lost · manual flight');
+ }
 }
 function laneOffline(e){return e?.kind==='lane'&&(cordonClosed(e)||e.convoyJammed===true||e.gridRings?.some(id=>getE(id)?.disabledUntil>simTime)||Math.max(e.disabledUntil||0,getE(e.mate)?.disabledUntil||0)>simTime)}
 function damageLane(e,damage){if(!e||e.kind!=='lane'||laneOffline(e)||protectedWatchRing(e))return;e.laneHull=(e.laneHull??180)-damage;if(e.laneHull>0)return;e.disabledUntil=simTime+30;e.laneHull=0;notify('Trade lane disrupted · repair crews responding',4500);sound('alert')}

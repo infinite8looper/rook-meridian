@@ -73,11 +73,10 @@ function cockpitRadar(g,x,y,r,fit){
  }
  g.beginPath();g.moveTo(-r,0);g.lineTo(r,0);g.moveTo(0,-r);g.lineTo(0,r);g.stroke();
  g.fillStyle='#baf3e8';g.beginPath();g.moveTo(0,-3);g.lineTo(2.5,3);g.lineTo(-2.5,3);g.fill();
- const locked=target(),range=1000;
+ const locked=target();
  for(const e of world){
   if(!sensorVisible(e)||!['enemy','traffic','escort','salvage','torpedo'].includes(e.kind)&&e!==locked)continue;
-  const rel=V.sub(contactFix(e),flight.pos),scale=r/Math.max(range,V.len(rel));
-  const dx=V.dot(rel,flight.direction[0])*scale,dy=-V.dot(rel,flight.direction[2])*scale;
+  const [right,forward]=radarPosition(e),dx=right*r,dy=forward*r;
   g.fillStyle=isHostile(e)?'#ff9377':e===locked?'#ffcb7c':'#82bdb4';g.fillRect(dx-1.3,dy-1.3,2.6,2.6);
   if(e===locked){g.strokeStyle=g.fillStyle;g.strokeRect(dx-3,dy-3,6,6)}
  }

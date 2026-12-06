@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 5 · Contact range and release verification
+
+An independent full-flight check confirmed the 2,500 m standard receiver for ordinary ships, cargo and ordnance. The pilot lost the live lock and formation when a freighter left range. Neither the contact menu nor the docked chart could reacquire the moving ship from stale entries. Charted wrecks remain navigable by their recorded position. Both cockpit and external radar now spread contacts across the full receiver range. Run `node --test tests/contact-scanner-range.test.mjs` to check these behaviors.
+
+The isolated full release suite for `3bae4e1` passed 1,000/1,000 locally. Check the GitHub workflow below before claiming publication. M02’s occupied escape pod is now physically vulnerable through pickup on the gameplay branch at `818d94b`. Ongoing work covers the tractor’s live travel and police cargo demands. The single Greyhaven doorway trial remains open for Jeremy’s assessment.
+
 ## December 5 · Native-resolution sign-off and release candidate
 
 The single Greyhaven doorway proof is ready in `dist/review/senet-door/index.html`. Regenerate with `python3.11 scripts/review-senet-door.py` in an environment with Pillow and Chrome. Jeremy can watch every frame at 3344 × 1882 or use the smaller 1672 × 942 film. The generator checks the WebGL drawing buffer and the finished video. The checked high-resolution output from source bundle `c4ebae4c90067471` contains 156 distinct frames, 24 fps, 6.5 seconds, and no audio. The native side-by-side and wipe both put the game on the left. Inspect the face, hair and collar during the turn. Continue mechanics while awaiting Jeremy’s sign-off for any wider artistic rollout. The isolated full suite on the original visual checkpoint `ad83b89` passed 985/985.

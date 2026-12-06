@@ -425,6 +425,7 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;if(guildMoor(s.p
  if(q>=1)finishApproach();
 }
 function maneuver(kind,e=target(),keepCourse=false){
+ if(e&&scannerContact(e)&&!sensorVisible(e)){notify('Contact is outside sensor range');return}
  if(p.mission?.expeditionState?.fieldDeparture?.waiting&&(kind!=='dock'||e!==krellPortal()))delete p.mission.expeditionState.fieldDeparture.waiting;
  const state=p.mission?.expeditionState,berthQueue=state?.hollowFlight||state?.verdantApproach||state?.azureFlight;
  const dispatch=state?.vigilDeparture||state?.vigilFold;

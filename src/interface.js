@@ -435,7 +435,13 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='repairlauncher'){if(repairLauncher(Number(k)))refreshStation();return}
  if(a==='repairgun'){const [index,copy]=k.split(':').map(Number);if(repairGun(index,copy))refreshStation();return}
  if(a==='contactscan'){const e=getE(+k);if(scanShip(e))sound('scan');if(page==='targetstatus')targetStatusPage();else contactsPage();return}
- if(a==='contact'){selectContact(k);return}if(a==='contactdock'||a==='contactwing'){stack.length=0;enterFlight();maneuver(a==='contactdock'?'dock':'formation',getE(+k));return}if(a==='goto'||a==='lock'){stack.length=0;enterFlight(true,a==='lock');let e=getE(+k);focusId=e?.id;if(e)delete e.trackedGun;if(a==='goto'&&e)maneuver('goto',e);return}
+ if(a==='contact'){selectContact(k);return}
+ if(a==='contactdock'||a==='contactwing'||a==='goto'||a==='lock'){
+  const e=getE(+k);if(!e||!(a==='goto'?chartContactVisible(e):sensorVisible(e))){notify('Contact is outside sensor range');return}
+  stack.length=0;
+  if(a==='contactdock'||a==='contactwing'){enterFlight();maneuver(a==='contactdock'?'dock':'formation',e);return}
+  enterFlight(true,a==='lock');focusId=e.id;delete e.trackedGun;if(a==='goto')maneuver('goto',e);return;
+ }
 }
 ui.addEventListener('click',e=>{let b=e.target.closest('button[data-action]');if(b&&!b.disabled){if(!['next','skip','musichome'].includes(b.dataset.action))sound('select');doAction(b.dataset.action)}});
 
