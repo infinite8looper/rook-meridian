@@ -60,6 +60,7 @@ function visitShelfWorks(e,r,basis,t=worldClock){
   r.mesh('shelf survey dish',Landmarks.hollowTrackingDish,mountToWorld([-94,87,-186],e.pos,basis,1),14,local.map(axis=>worldWeaponAxis(axis,basis)),17);
  }
  drawDefenseBattery(e,r,t);
+ if(e.cobaltDocks)visitCobaltDocks(e,r);
  if(base&&r.glow){
   const pts=[[-83,11,-175],[83,11,-175],[-56,-20,-184],[56,-20,-184]];
   pts.forEach((q,i)=>{const beat=(t+(i>>1)*.34)%2.8;if(beat<.18||beat>.28&&beat<.41)r.glow(mountToWorld(q,e.pos,basis,1),i%2?'#addafb':'#ec8172',1.5)});

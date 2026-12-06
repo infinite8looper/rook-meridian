@@ -240,18 +240,19 @@ function flyAsterTrade(e,dt){
  steerPatrol(e,course,point===target.pos?speed:Math.min(speed*1.2,V.len(leader.vel)+dist(e.pos,point)*.8),dt);
 }
 function saveAsterTrade(){
- if(!chartedAster())return;
+ saveCobaltClearance();if(!chartedAster())return;
  const damaged=world.filter(e=>e.gridRings&&e.laneHull!=null&&e.laneHull<180);
- if(!p.asterTraffic&&!damaged.length)return;
+ const cobalt=laneRoutePort('Nome Base'),doors=saveCobaltDoors(cobalt),visitors=saveCobaltVisitors(cobalt);
+ if(!p.asterTraffic&&!damaged.length&&!doors&&!visitors.length)return;
  const state=p.asterTraffic??={wait:15,next:0};
- state.rings=damaged.map(e=>({key:gridKey(e),hull:e.laneHull,remaining:Math.max(0,(e.disabledUntil||0)-simTime)}));
+ state.cobaltDoors=doors;state.cobaltVisitors=visitors;state.rings=damaged.map(e=>({key:gridKey(e),hull:e.laneHull,remaining:Math.max(0,(e.disabledUntil||0)-simTime)}));
  const followed=getE(transit?.formation??(flight.autoMode==='formation'?flight.auto:null));
  state.follow=followed?.asterTrade?[followed.asterGroup,followed.asterSlot]:null;
  state.coupled=!!(state.follow&&transit?.formation);
  state.ships=world.filter(e=>e.asterTrade&&!e.dead).map(e=>{
   const lane=e.npcLane;
   return {...combatShipSnapshot(e),fleet:asterCarriers.indexOf(e.faction),role:e.asterTrade,slot:e.asterSlot,group:e.asterGroup,double:e.asterDouble,outbound:e.asterOutbound,
-   asterGate:e.asterGate,asterLeg:e.asterLeg,asterDestination:e.asterDestination,asterHackerGood:e.asterHackerGood,cobaltGood:e.cobaltGood,cobaltBerth:e.asterCobalt&&e.npcPort?savedNpcBerth(e):undefined,asterVisit:e.asterVisit?{...e.asterVisit}:undefined,guardLeg:e.guardLeg,cargo:{...npcCargo(e)},cargoAge:e.cargoAge,retaliating:e.retaliating,aggressed:e.aggressed,fleeing:e.fleeing,cruise:e.cruise,missileStock:e.missileStock,mineStock:e.mineStock,mineDelay:e.mineDelay,
+   asterGate:e.asterGate,asterLeg:e.asterLeg,asterDestination:e.asterDestination,asterHackerGood:e.asterHackerGood,cobaltGood:e.cobaltGood,harborBay:e.harborBay,cobaltBerth:e.npcPort&&getE(e.npcPort.port)?.name==='Nome Base'?savedNpcBerth(e):undefined,asterVisit:e.asterVisit?{...e.asterVisit}:undefined,guardLeg:e.guardLeg,cargo:{...npcCargo(e)},cargoAge:e.cargoAge,retaliating:e.retaliating,aggressed:e.aggressed,fleeing:e.fleeing,cruise:e.cruise,missileStock:e.missileStock,mineStock:e.mineStock,mineDelay:e.mineDelay,
    npcLane:lane?{...lane,entry:gridKey(getE(lane.entry)),exit:gridKey(getE(lane.exit))}:null};
  });
  state.mines=world.filter(e=>e.asterMine&&!e.dead).map(e=>({serial:e.asterOwner,...mineFlightRecord(e)}));
@@ -273,6 +274,8 @@ function restoreAsterTrade(restore,arrival){
    if(entry&&exit)e.npcLane={...npcLane,entry:entry.id,exit:exit.id};
   }
  }
+ const cobalt=laneRoutePort('Nome Base');
+ restoreCobaltVisitors(cobalt,state.cobaltVisitors);restoreCobaltDoors(cobalt,state.cobaltDoors);
  const mine=Hardware.mine.find(m=>m.id==='mooring');
  for(const m of state.mines||[])restorePatrolMine(mine,m,m.serial,'aster');
 }

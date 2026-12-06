@@ -60,12 +60,12 @@ test('an incoming Xeno physically uses Cobalt Anchor, saves in the berth, and ca
  assert.ok(run("reload();!contacts().length"));
 });
 
-test('a pilot with clearance can queue behind a Xeno trader, land at the actual base, and buy from its market',()=>{
+test('a pilot with clearance can use the second berth during a trader arrival, land, and buy from the base market',()=>{
  const run=anchor();run("renderer.card=()=>{};mountViewer=()=>{counter.view=null};draw([.4,.1]);Math.random=()=>.99;let trader=contacts()[0];for(let i=0;i<450&&!trader.npcPort;i++)fly(1);");
  assert.ok(run("trader.npcPort?.phase==='approach'"));
  run("flight.pos=berthFrame(home()).exit.slice();focusId=home().id;p.rep.Xenos=-45;keyFlight('F3',{});");
  assert.ok(run("!dockingAllowed(home())&&!flight.portRequest&&!flight.sequence"));
- assert.ok(run("p.rep.Xenos=0;keyFlight('F3',{});flight.dockingWait===home().id&&mode==='flight'"));
+ assert.ok(run("p.rep.Xenos=0;keyFlight('F3',{});mode==='approach'&&flight.sequence.berthRoute.frame.slot!==trader.harborBay"));
  assert.ok(run("for(let i=0;i<900&&mode==='flight';i++)fly(1);mode==='approach'&&flight.sequence.port===home()"));
  assert.ok(run("finishApproach();p.port==='Nome Base'&&mode==='station'"));
  assert.ok(run("const oxygen=U.goods.findIndex(g=>g.name==='Oxygen'),before=p.credits;tradeCommodity(oxygen,1,false)&&p.cargo.Oxygen===1&&p.credits<before"));

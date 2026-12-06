@@ -8,7 +8,7 @@ registerNativeWrecks('Kepler',{offset:[10255,50,3225],wreckFuseDamage:retailGunD
 ],lanes:[
  {from:'gate:Colorado',to:'Ames Research Station',rings:[[-775,34771],[-2566,27488],[-4357,20205],[-6147,12922],[-7938,5639],[-9729,-1644]]},
  {from:'gate:Shikoku',to:'Ames Research Station',rings:[[-6384,-33299],[-7242,-25848],[-8100,-18397],[-8958,-10946],[-9816,-3496]]}
-],place(){
+],place(restore,arrival){
  world=world.filter(e=>e.name!=='Kepler I'&&(e.kind!=='rock'||!/^Asteroid \d+$/.test(e.name)));
  const freeport=laneRoutePort('Ames Research Station'),mine=laneRoutePort('Nome Base');
  Object.assign(freeport,{asterFreeport:true,stationGuns:[3,3,3,3,3,3]});
@@ -17,7 +17,8 @@ registerNativeWrecks('Kepler',{offset:[10255,50,3225],wreckFuseDamage:retailGunD
   const roof=meshContact(Models.station(freeport.model),[x,3,z],[0,-1,0],4);
   return [x,3-roof.distance+.006,z];
  });
- Object.assign(mine,{shelfBerth:true,scale:1,r:215,stationGuns:[2,3,2,3]});
+ if(!restore||arrival)p.cobaltDockLayout=1;
+ Object.assign(mine,{cobaltDocks:!!p.cobaltDockLayout,shelfBerth:true,scale:1,r:215,stationGuns:[2,3,2,3]});
  for(const port of [freeport,mine]){
   port.faction=portOwner(port);port.gunIndex=reliefGunIndex(true);
   port.aggressed=!!p.loc?.alertPorts?.includes(port.name);
