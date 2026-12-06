@@ -121,7 +121,7 @@ function activePatrolRoutes(){
 
 const saffronFactions={
  assay:'Kruger Minerals',furnace:'Daumann Heavy Construction',guild:'Independent Miners Guild',
- hunter:'Bounty Hunters Guild',outcast:'Outcasts',hessian:'Red Hessians',corsair:'Corsairs'
+ rogue:'Liberty Rogues',xeno:'Xenos',junker:'Junkers',hunter:'Bounty Hunters Guild',outcast:'Outcasts',hessian:'Red Hessians',corsair:'Corsairs'
 };
 const saffronFittings={
  company:{hull:'Hawk',frame:3300,armor:1.601613,shield:1539,type:'Graviton',guns:[['Adv. Flashpoint',4]],mines:20},
@@ -132,11 +132,12 @@ const saffronFittings={
  hessianWing:{hull:'Stiletto',frame:4900,armor:1.17,shield:2884,type:'Positron',guns:[['RoterBlitz',1],['Natter Zwei',5]],mines:20}
 };
 function fitSaffronFighter(fit,faction,pos,slot,spec=saffronFittings[fit]){
- const hull=U.ships.find(h=>h.registry===spec.hull);
+ const hull=spec.utilityHull||U.ships.find(h=>h.registry===spec.hull);
+ const fittedHull=spec.powerPlant?{...hull,powerPlant:spec.powerPlant}:spec.utilityHull;
  const guns=spec.guns.flatMap(([name,n])=>Array(n).fill(U.guns.findIndex(w=>w.registry===name)));
  const e=makeEnemy(pos,false,slot%4,{model:hull.model}),scale=prefs.difficulty==='Cadet'?.68:prefs.difficulty==='Ace'?1.35:1;
  const health=Math.round(spec.frame*spec.armor*.04*scale),shield=Math.round(spec.shield*.15*scale);
- return Object.assign(e,{kind:'traffic',model:hull.model,faction,vesselClass:hull.name,hullIndex:U.ships.indexOf(hull),health,maxHealth:health,
+ return Object.assign(e,{kind:'traffic',model:hull.model,...(fittedHull?{npcHull:fittedHull}:{}),faction,vesselClass:hull.name,hullIndex:U.ships.indexOf(hull),health,maxHealth:health,
   shield,maxShield:shield,shieldType:spec.type,gunSlots:guns.length,gunIndex:guns[0],gunLoadout:guns,turretLoadout:spec.turret?[U.guns.findIndex(w=>w.registry===spec.turret)]:[],fitClass:Math.max(7,...guns.map(i=>U.guns[i].tier)),
   launcherIndex:spec.launcher?U.secondaries.findIndex(w=>w.registry===spec.launcher):null,missileStock:spec.launcher?(spec.missiles??20):0,
   disruptorIndex:spec.noDisruptor?null:U.secondaries.findIndex(w=>w.registry==='Wasp'),disruptorStock:spec.noDisruptor?0:5,mineStock:spec.mines,mineDelay:8,cmStock:20,
@@ -264,7 +265,7 @@ function saveSaffronPatrols(){
  state.follow=flight.autoMode==='formation'?getE(flight.auto)?.patrolSlot??null:null;
  state.ships=world.filter(e=>e.saffronPatrol&&!e.dead).map(e=>({...combatShipSnapshot(e),route:e.saffronPatrol,fleet:e.patrolFleet,
   slot:e.patrolSlot,group:e.patrolGroup,place:e.patrolPlace,leg:e.patrolLeg,reverse:e.patrolReverse,
-  ...(e.wanderOrder?{wanderOrder:e.wanderOrder}:{}),
+  ...(e.wanderOrder?{wanderOrder:e.wanderOrder}:{}),...(e.saffronPatrol.startsWith('li04/')&&e.cargo?{cargo:{...e.cargo},cargoAge:{...e.cargoAge}}:{}),
   mineStock:e.mineStock,mineDelay:e.mineDelay,missileStock:e.missileStock,retaliating:e.retaliating,aggressed:e.aggressed,fleeing:!!e.fleeing,cruise:e.cruise,cruiseCharge:e.cruiseCharge}));
  state.mines=world.filter(e=>e.saffronMine&&!e.dead).map(e=>({slot:e.patrolOwner,...mineFlightRecord(e)}));
 }
@@ -289,7 +290,7 @@ const saffronEnemies={
  corsair:['Liberty Navy','Liberty Security Force','Liberty Police, Inc.','Bretonia Armed Forces','Bretonia Police','Kusari Naval Forces','Kusari State Police','Rheinland Military','Rheinland Police','Farmers Alliance','LWB','Mollys','Outcasts','Red Hessians','Unioners','Xenos','Gas Miners Guild','Nomads','Independent Miners Guild','Bounty Hunters Guild']
 };
 function saffronOpponent(e,fleet){
- const rivals=saffronEnemies[fleet];
+ const rivals=saffronEnemies[fleet]||factionRivals(e.faction);
  return nearest(world.filter(q=>isFlightVessel(q)&&rivals.includes(q.faction)&&dist(q.pos,e.pos)<1200),e.pos)||null;
 }
 

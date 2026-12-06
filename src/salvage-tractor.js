@@ -1,6 +1,6 @@
 'use strict';
 const tractorReach=1500,tractorReachSpeed=2000,tractorColor='#b3b3ff';
-const looseCargoFields=['good','amount','cargoAge','repairSupply','equipmentIndex','weaponWear','furnaceVein','frontierPrize','rellTurret','blastHitPoints'];
+const looseCargoFields=['good','amount','cargoAge','repairSupply','equipmentIndex','weaponWear','furnaceVein','frontierPrize','rellTurret','blastHitPoints','dallasTow'];
 function ordinarySalvage(e){
  return e?.kind==='salvage'&&!e.mission&&e.burialSlot===undefined&&
   (!!e.good||Number.isInteger(e.equipmentIndex)||!!e.repairSupply);
@@ -18,6 +18,7 @@ const looseCasePaint={
 const enamelByGood=new Map(Object.entries(looseCasePaint).flatMap(([color,names])=>names.map(name=>[name,color])));
 function looseCaseFinish(e){return (e.caseFinish??e.id)&7}
 function drawLooseCase(e,r,t,range){
+ if(e.dallasTow)drawDallasTractor(e,r);
  const enamel=e.repairSupply?'#808993':enamelByGood.get(e.good)||'#858064';
  const finish=looseCaseFinish(e);
  const distant=range>150,basis=V.basis(t*.22+finish*.72,.5,finish*.17);
@@ -65,7 +66,7 @@ function takeLooseSalvage(e,elapsed){
  return recoverCommodity(e,false);
 }
 function startSalvageTractor(e){
- if(mode!=='flight'||transit||warp||e.dead||e.tractor||!inTractorRange(e))return;
+ if(mode!=='flight'||transit||warp||e.dead||e.tractor||e.dallasTow||!inTractorRange(e))return;
  if(!tractorRoom(e)){notify(e.courierPacket?courierPickupBlock(e):e.repairSupply?'Repair stores full':wreckSalvage(e)&&e.lotKind!=='freight'?'Magazine full':'Cargo hold full');return}
  if(e.repairSupply||Number.isInteger(e.equipmentIndex))flight.auto=null;
  e.tractor={reach:0,haul:null};(flight.tractorTargets??=new Set()).add(e);

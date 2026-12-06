@@ -4,7 +4,7 @@ import {game} from '../scripts/play/seed-chapter.mjs';
 
 function fieldFlight(){
  const {run}=game();
- run(`arrive('Texas');const route=eastDallasAssault,field=route.field,state={system:'Texas',next:0,wait:{}},routes=activePatrolRoutes();
+ run(`arrive('Texas');const pop=dallasPopulations[2],route=pop.entries[0].factions[0].route,field=route.field,state={system:'Texas',next:0,wait:{}},routes=activePatrolRoutes();
  const fieldShips=()=>world.filter(e=>e.saffronPatrol===route.key&&!e.dead);
  const tick=dt=>updateTexasGuildPatrols(routes,state,dt),at=()=>{flight.pos=V.add(field.pos,[0,1200,0]);flight.vel=[0,0,0];flight.throttle=flight.speed=0};
  at();`);
@@ -37,10 +37,10 @@ test('the ellipsoid excludes its edge, counts field and corridor roles separatel
 test('both retail in-space arrivals clear existing ships and switch to actual wander orders',()=>{
  for(const [draw,buzz] of [[.17,false],[.93,true]]){
   const run=fieldFlight();
-  run(`Math.random=()=>${draw};spawnEastDallasAssault(state);var crew=fieldShips(),lead=crew[0],start=lead.pos.slice(),incoming=lead.wanderOrder;
+  run(`Math.random=()=>${draw};spawnDallasEncounter(pop,state);var crew=fieldShips(),lead=crew[0],start=lead.pos.slice(),incoming=lead.wanderOrder;
    const gap=dist(V.sub(start,[0,${buzz?50:0},0]),flight.pos);
    const offsets=crew.map(e=>dist(e.pos,mountToWorld(saffronWingOffset(e.patrolPlace,route),V.sub(start,[0,${buzz?50:0},0]),V.basis(lead.yaw),1)));
-   const clean=eastDallasClear(start,incoming.point,eastDallasObstacles());lead.pos=incoming.point.slice();flySaffronPatrol(lead,.01);
+   const clean=dallasClear(start,incoming.point,dallasObstacles());lead.pos=incoming.point.slice();flySaffronPatrol(lead,.01);
    const next=lead.wanderOrder;`);
   assert.ok(run(`crew.length===${buzz?3:2}&&gap>=2500-1e-7&&gap<2550&&offsets.slice(1).every(v=>v<1e-8)&&clean&&incoming.range===${buzz?401:100}`));
   assert.ok(run('next.range===500&&next.point[1]===500&&insideMining(field,next.point)&&Math.hypot(next.point[0]-incoming.point[0],next.point[2]-incoming.point[2])>=1499'));
@@ -63,12 +63,12 @@ test('wandering pilots scan, hand off formation, save their active directive and
 
 test('the field guide flies clear of a nearby object and retries an unreachable zone before returning toward its center',()=>{
  const run=fieldFlight();
- run(`var pos=V.add(field.pos,[0,1500,0]),craft={pos,vel:[0,0,0],yaw:0};
- var object=add('rock','Drifting panel',V.add(pos,[33,0,0]),{r:5});eastDallasWander(craft,.05);
+ run(`var pos=V.add(field.pos,[0,1500,0]),craft={saffronPatrol:route.key,pos,vel:[0,0,0],yaw:0};
+ var object=add('rock','Drifting panel',V.add(pos,[33,0,0]),{r:5});dallasWander(craft,.05);
  var escaped=dist(craft.wanderOrder.point,V.sub(pos,[200,0,0]))<1e-6&&craft.wanderOrder.range===100;object.dead=true;
- craft.pos=V.add(field.pos,[31000,500,0]);delete craft.wanderOrder;eastDallasWander(craft,.05);
- var waiting=craft.wanderOrder.min===750&&craft.wanderOrder.delay===.5;eastDallasWander(craft,.25);
- var held=craft.wanderOrder.delay===.25;for(let i=0;i<6&&!craft.wanderOrder.point;i++)eastDallasWander(craft,.5);
+ craft.pos=V.add(field.pos,[31000,500,0]);delete craft.wanderOrder;dallasWander(craft,.05);
+ var waiting=craft.wanderOrder.min===750&&craft.wanderOrder.delay===.5;dallasWander(craft,.25);
+ var held=craft.wanderOrder.delay===.25;for(let i=0;i<6&&!craft.wanderOrder.point;i++)dallasWander(craft,.5);
  var home=craft.wanderOrder;`);
  assert.ok(run('escaped&&waiting&&held&&home.range===250&&Math.abs(dist(home.point,craft.pos)-1000)<1e-7&&dist(home.point,field.pos)<dist(craft.pos,field.pos)'));
 });

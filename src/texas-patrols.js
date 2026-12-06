@@ -1,6 +1,7 @@
 'use strict';
 
-const texasGuildScout={hull:'Piranha',frame:1800,armor:.854701,shield:821,type:'Molecular',
+const texasNpcPower={capacity:50000,recharge:50000};
+const texasGuildScout={powerPlant:texasNpcPower,hull:'Piranha',frame:1800,armor:.854701,shield:821,type:'Molecular',
  guns:[['Gunslinger Mk I',3],['Gunslinger Mk II',1]],turret:'Gunslinger Mk I Turret',noDisruptor:true};
 const texasGuildLead={...texasGuildScout,armor:1.3689,shield:1124,
  guns:[['Winchester Mk I',1],['Gunslinger Mk I',1],['Gunslinger Mk II',2]]};
@@ -43,23 +44,22 @@ function updateTexasGuildPatrols(routes,state,dt){
  state.dallasRelief=foes?35:Math.max(0,(state.dallasRelief||0)-dt);
  const stroke=(state.guildHeartbeat??3)-dt;
  state.guildHeartbeat=stroke>0?stroke:3+stroke%3;
- const field=insideMining(eastDallasAssault.field,flight.pos),zones=[];
+ const field=dallasPopulations.find(pop=>insideMining(pop.field,flight.pos)),zones=[];
  for(const route of routes){
   for(const leg of route.populationLegs)if(insideSaffronLeg(route.legs[leg],flight.pos))zones.push({route,leg});
  }
- if(stroke>0)return field||zones.length>0;
+ if(stroke>0)return !!field||zones.length>0;
  if(field){
   const slot=zones.length?Math.floor(Math.random()*(zones.length+1)):0;
-  zones.splice(slot,0,{route:eastDallasAssault});
+  zones.splice(slot,0,{field});
  }
  const limit=field?5:3;
  if(near.length>=limit||foes>=4)return zones.length>0;
- for(const {route,leg} of zones){
-  const wander=route===eastDallasAssault;
+ for(const {route,leg,field:wander} of zones){
   if(!foes&&(wander?state.dallasRelief:state.guildRelief)>0)continue;
   if(Math.random()>=(limit-near.length)/(wander?20:90))continue;
-  if(wander){if(spawnEastDallasAssault(state))break;continue}
-  if(near.some(e=>e.saffronPatrol&&e.saffronPatrol!==eastDallasAssault.key))continue;
+  if(wander){if(spawnDallasEncounter(wander,state))break;continue}
+  if(near.some(e=>e.saffronPatrol&&!currentPatrolRoute(e.saffronPatrol)?.wander))continue;
   const count=2+Math.floor(Math.random()*2);
   const lawful=near.filter(e=>!pirateScanGoods[e.faction]).length;
   if(lawful+count<=4&&placeSaffronWing(route,leg,state,count))break;

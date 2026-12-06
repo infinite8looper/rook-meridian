@@ -83,7 +83,7 @@ function updateNpcRoute(e,dt,assignedPort=null){
  if(clearance<(entry?24:20)){if(entry){startNpcLane(e,entry);return true;}if(destination.escortCheckpoint){e.vel=[0,0,0];return true}if(assignedPort?queueNpcBerth(e,destination,true):startNpcPortVisit(e,destination))return true;e.routeWait=e.patrol?2:6;e.cruise=false;e.cruiseCharge=0;return true;}
  let direction=V.unit(delta);const obstacle=npcSceneryDetour(e,destination,direction,distance);
  if(obstacle)direction=obstacle;
- const normal=U.ships[e.hullIndex??e.model]?.speed||90;
+ const normal=npcHullSpec(e)?.speed||90;
  const detour=civilianTrafficCourse(e,direction,Math.max(normal,V.len(e.vel)),clearance);
  if(detour)direction=detour;
  const yaw=Math.atan2(direction[0],direction[2]),pitch=Math.atan2(direction[1],Math.hypot(direction[0],direction[2])),error=normAngle(yaw-e.yaw);

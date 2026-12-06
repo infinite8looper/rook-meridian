@@ -26,7 +26,7 @@ function scanShip(e){
  if(isWalkerRig(e))return scanWalkerRig(e);
  if(e.stationGuns||e.shelfBattery||e.shelfBerth)return scanShelfWorks(e);
  if(!e.tidalGuns)prepareNpc(e);
- const hull=U.ships[e.hullIndex??e.model];
+ const hull=npcHullSpec(e);
  const heavy=twinBatteryShip(e);
  const weapons=npcWeaponMounts(e,true).map(m=>{
   const g=m.spec||U.guns[m.index],rate=m.spec?1/g.refire:heavy?Number((1/batteryRefireTime(e,g)).toFixed(2)):g.rate;

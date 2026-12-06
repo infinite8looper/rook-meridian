@@ -61,7 +61,7 @@ function npcWeaponMounts(e,includeDestroyed=false){
  if(e.foundryBattery)return Landmarks.foundryBattery().seats.map((seat,slot)=>({index:e.gunIndex,slot,key:'t'+slot,turret:true,
   label:(seat[1]>0?'Upper':'Keel')+' carriage '+(slot+1)}));
  if(twinBatteryShip(e))return [0,1].map(slot=>({index:e.gunIndex,slot,key:'t'+slot,turret:true,label:slot?'Port battery':'Starboard battery'}));
- const hull=U.ships[e.hullIndex??e.model],count=e.structure||e.capital?1:e.gunSlots===0?0:Math.max(1,Math.min(e.gunSlots??Infinity,hull?.mounts||1)),primary=U.guns[e.gunIndex||0]?e.gunIndex||0:0;
+ const hull=npcHullSpec(e),count=e.structure||e.capital?1:e.gunSlots===0?0:Math.max(1,Math.min(e.gunSlots??Infinity,hull?.mounts||1)),primary=U.guns[e.gunIndex||0]?e.gunIndex||0:0;
  const pool=localCombatGuns(e,hull);
  const seed=hash(e.loadoutName||e.name),indices=Array.from({length:count},(_,slot)=>e.gunLoadout?.[slot]??(slot===0||!pool.length?primary:pool[(seed+slot)%pool.length]));
  const mounts=indices.map((index,slot)=>({index,slot,key:String(slot),turret:false,label:'Gun '+(slot+1)}));
@@ -112,7 +112,7 @@ function hasTargetableFittings(e){
  if(e.tidalPursuit||e.companyPlatform||e.rift5Docks)return true;
  if(e.rockPlatform)return true;
  return (e.kind==='enemy'||e.kind==='traffic'||e.kind==='escort'&&e.depotTube)&&isFlightVessel(e)&&
-  !e.capital&&!e.prisonTransport&&!e.kesselHull&&!twinBatteryShip(e)&&!!U.ships[e.model];
+  !e.capital&&!e.prisonTransport&&!e.kesselHull&&!twinBatteryShip(e)&&!!(e.npcHull||U.ships[e.model]);
 }
 // Existing saves, salvage canisters and mission snapshots express a gun's
 // wear in these units. A given fraction has the same meaning on any hull.
@@ -182,8 +182,9 @@ function npcMountPose(e,mount,mounts,fallback){
 }
 // Weapon timers use elapsed simulation time, including time spent out of arc,
 // in transit or away from combat. Idle ships need no weapon state.
+function npcHullSpec(e){return e.npcHull||U.ships[e.hullIndex??e.model]}
 function npcWeaponHull(e){
- return e.structure||e.capital?null:U.ships[e.hullIndex??e.model];
+ return e.structure||e.capital?null:npcHullSpec(e);
 }
 function npcWeaponRecharge(e){
  const hull=npcWeaponHull(e);
