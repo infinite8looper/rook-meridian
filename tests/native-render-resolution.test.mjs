@@ -63,6 +63,25 @@ test('the chart renders at display density and a scrolled map still picks the vi
  assert.deepEqual(JSON.parse(run('JSON.stringify([canvas.width,canvas.height])')),[1053,1083]);
 });
 
+test('a parked ship repaints at the new display density and when its visible missile rack changes',()=>{
+ const {run}=game();
+ const sizes=JSON.parse(run(`JSON.stringify((()=>{
+  p=newPilot('free');p.secondary=0;p.missiles=4;prefs.quality=1;devicePixelRatio=1;
+  spawnLocal();
+  const samples=[],v={plan:portVistaPlan(sys(),world.find(e=>e.kind==='planet')),shadows:{}};
+  hangarRenderer={canvas:{clientWidth:800,clientHeight:450,style:{}},nativeLimits:[8192,8192],
+   gl:{},begin(camera,sky,tint,quality){this.cam=camera;SpaceRenderer.prototype.resize.call(this,quality)},
+   mesh(){},finish(){samples.push([this.canvas.width,this.canvas.height])}};
+  drawShip=()=>{};drawHangarShadow=()=>{};
+  drawHangarInterior(v);drawHangarInterior(v);
+  devicePixelRatio=3;drawHangarInterior(v);
+  p.missiles=3;drawHangarInterior(v);drawHangarInterior(v);
+  p.missiles=50;drawHangarInterior(v);p.missiles=49;drawHangarInterior(v);
+  return samples;
+ })())`));
+ assert.deepEqual(sizes,[[800,450],[2400,1350],[2400,1350],[2400,1350]]);
+});
+
 test('Greyhaven projects the mounted rail lamp onto the raised walk as the camera changes position',()=>{
  const {run}=game();
  const samples=JSON.parse(run(`JSON.stringify((()=>{

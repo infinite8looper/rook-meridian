@@ -242,13 +242,20 @@ function apronPowerLead(service,sockets,basis){
 function drawHangarInterior(v){
  const r=hangarRenderer;if(!r)return;
  const width=r.canvas.clientWidth,height=r.canvas.clientHeight;if(!width||!height)return;
- const key=[width,height,p.ship,prefs.quality,Art.image(v.plan.plate)!=null,Art.image('art/material-hull-surface.webp')!=null,Art.image('art/material-hull.webp')!=null,Art.image('art/deck-engineering.webp')!=null].join('/');
+ // The static foreground can survive a display change while the CSS size
+ // stays fixed. Repaint its fittings, shadow and wear together after a refit.
+ const finish=pilotHullFinish();
+ const key=JSON.stringify([width,height,devicePixelRatio,prefs.quality,p.ship,finish,
+  p.mounts||[p.gun],p.turretMounts,p.secondary,Math.min(p.missiles,missileRackCapacity()),
+  p.hardware,Art.image(v.plan.plate)!=null,Art.image('art/material-hull-surface.webp')!=null,
+  Art.image('art/material-hull.webp')!=null,Art.image('art/deck-engineering.webp')!=null]);
  if(v.interiorKey===key)return;
  v.interiorKey=key;
  const placement=parkedLayout(v,width/height);
  if(!placement){r.canvas.style.visibility='hidden';v.shadows.width=1;return}
  r.canvas.style.visibility='visible';v.parked=placement;
  const {cam,floor,direction,envelope}=placement,up=V.add(floor,[0,envelope.clearance,0]);
+ cam.closeupDetail=true;
  r.roomPlate=v.plan.plate;
  const side=v.plan.mirror?-1:1,light=[side*-8,15,-3];r.roomLight=side*(v.plan.surface?2:1);
  r.begin(cam,null,'#778998',prefs.quality,null,{pos:V.add(cam.eye,light),directional:true});
@@ -269,7 +276,7 @@ function drawHangarInterior(v){
  }
  const gearKey='landed-'+ship().model+'-'+envelope.clearance.toFixed(3);
  r.mesh(gearKey,()=>Landmarks.parkedUndercarriage(sockets,envelope.clearance),floor,1,direction);
- drawShip(ship().model,up,pilotHullScale,direction,ship().livery||null,0,r,false,false,worldClock,null,pilotHullFinish());
+ drawShip(ship().model,up,pilotHullScale,direction,ship().livery||null,0,r,false,false,worldClock,null,finish);
  visitPlayerEquipment({pos:up,direction},r);
  drawHangarShadow(v.shadows,r,placement,sockets,light);r.finish();
 }
