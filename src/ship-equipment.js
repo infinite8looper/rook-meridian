@@ -407,7 +407,7 @@ function depotTorpedoRack(e){
 function visitNpcEquipment(e,r){
  if(cedarGunLayout(e)){if(e.cedarMissileBattery)visitCedarMissileTurrets(e,r);visitCedarGunTurrets(e,r);return}
  if(e.claimTrain)visitFreightPanels(e,r);
- if(e.claimTrain&&!e.claimArmored){
+ if(e.claimTrain&&!e.claimArmored||e.asterTrade==='transport'){
   const b=V.basis(e.yaw,e.pitch,e.roll),socket=freightSocket(e),seat=mountToWorld(socket.seat,e.pos,b,1);
   r.mesh('bow coupler '+socket.length,()=>Landmarks.freightCoupler(socket.length),seat,1,b);
  }

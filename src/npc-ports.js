@@ -1,6 +1,7 @@
 'use strict';
 let portQueueTicket=0;
 function portCorridorBusy(port,ship=null){
+ if(port.asterFreeport&&asterPortHasVisitor(port,'A'))return true;
  if(!ship&&guildMoor(port)&&pilotMoorOccupied(port))return true;
  const slot=port.saffronTerminal?saffronBaySlot(port,ship||flight):null;
  if(slot!=null&&world.some(e=>e!==ship&&!e.dead&&e.claimArmored&&e.claimVisit?.port===port.name&&e.claimVisit.slot===slot))return true;
@@ -29,6 +30,7 @@ function updatePortDeparture(dt){
  for(const npc of world){
   if(npc.dead||npc.mineWatchSlot!=null)continue;
   if(npc.spireFreighter){unloadSpireFreighter(npc,dt);continue}
+  if(npc.asterLeg==='port-inbound'){flyAsterPortVisit(npc,dt);continue}
   if(npc.saffronPatrol){flySaffronPatrol(npc,dt);continue}
   if(npc.claimTrain||npc.claimEscort){advanceParkedClaim(npc,dt);continue}
   if(npc.paleRepairRole&&!npc.retaliating){moveRepairTraffic(npc,dt);continue}
