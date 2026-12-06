@@ -9978,8 +9978,13 @@ test('Senet turns from her chest and eyes and puts both hands on the cart before
   }
  };
  const visit=p.mission.shopVisit,yaw=axis=>Math.atan2(axis[0],axis[2]);
- let ext=0,eyeLead=0;
- for(let i=0;i<=42;i++){visit.age=i/20;renderTobinHome(0);ext=Math.max(ext,Math.abs(normAngle(yaw(head)-yaw(chest))));eyeLead=Math.max(eyeLead,Math.abs(eyes[0]))}
+ let ext=0,eyeLead=0,previousYaw,maxStep=0,moving=0;const chestTrace=[];
+ for(let i=0;i<=72;i++){
+  visit.age=i/24;renderTobinHome(0);const current=yaw(head);
+  ext=Math.max(ext,Math.abs(normAngle(current-yaw(chest))));eyeLead=Math.max(eyeLead,Math.abs(eyes[0]));
+  if(i){const step=Math.abs(normAngle(current-previousYaw));maxStep=Math.max(maxStep,step);if(step>.02)moving++}
+  previousYaw=current;chestTrace.push(yaw(chest));
+ }
  const parked=cart.slice();expeditionRoomAction('next');let early=0,contact=0,seen=0;
  for(let i=1;i<99;i++){
   visit.walk=i/100;renderTobinHome(0);
@@ -9988,6 +9993,7 @@ test('Senet turns from her chest and eyes and puts both hands on the cart before
    contact=Math.max(contact,dist(grips[side],V.add(cart,[-.36,1.02,-side*.127])));seen++;
   }
  }`);
+ assert.ok(run("maxStep<.14&&moving>18&&Math.abs(chestTrace.at(-1)-chestTrace[0])>.15"),run('[maxStep,moving].join()'));
  assert.ok(run("ext<=.941&&ext>.7&&eyeLead>.20"),run('[ext,eyeLead].join()'));
  assert.ok(run("early<.00001&&cart[0]-parked[0]>1.1&&seen>145&&contact<.008"),run('[early,seen,contact].join()'));
 });

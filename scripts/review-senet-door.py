@@ -5,9 +5,50 @@ import shutil
 import subprocess
 import tempfile
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageChops, ImageStat
 
 root=Path(__file__).resolve().parents[1]
+
+
+def verify_doorway_film(movie, still, expected_frames=156):
+    # Sample both files in the same luma space. These two fixed patches span
+    # the workshop wall and the yard beyond the door, clear of Senet's turn.
+    size=(256,144)
+    walls=((4,20,64,116),(187,20,252,116))
+    face=(76,7,127,68)
+    def decode(path):
+        return subprocess.check_output(["ffmpeg","-nostdin","-v","error","-i",str(path),
+            "-map","0:v:0","-vf","scale=256:144:flags=area","-pix_fmt","gray","-f","rawvideo","pipe:1"])
+    def mean_error(first,second):
+        return ImageStat.Stat(ImageChops.difference(first,second)).mean[0]
+
+    reference=Image.frombytes("L",size,decode(still))
+    fixed=[reference.crop(box) for box in walls]
+    pixels=decode(movie)
+    stride=size[0]*size[1]
+    if len(pixels)!=expected_frames*stride:
+        raise ValueError(f"{movie.name} decoded {len(pixels)} bytes, expected {expected_frames} frames")
+    maximum_error=0
+    head_motion=0
+    for i in range(expected_frames):
+        frame=Image.frombytes("L",size,pixels[i*stride:(i+1)*stride])
+        for box,patch in zip(walls,fixed):
+            error=mean_error(frame.crop(box),patch)
+            if error>6:
+                raise ValueError(f"{movie.name} frame {i} leaves the doorway framing "
+                                 f"(background patch {box}, mean luma error {error:.2f}/255)")
+            maximum_error=max(maximum_error,error)
+        # The turn begins in the first second. Compare later frames to the
+        # opening face so an unchanging doorway still cannot pass as a film.
+        if i==0:
+            first_face=frame.crop(face)
+        elif i<48:
+            head_motion=max(head_motion,mean_error(first_face,frame.crop(face)))
+    if head_motion<7:
+        raise ValueError(f"{movie.name} has insufficient head motion in its opening two seconds "
+                         f"(peak mean luma change {head_motion:.2f}/255)")
+    print(f"Verified {movie.name} across {expected_frames} decoded doorway frames "
+          f"(maximum background error {maximum_error:.2f}/255, head motion {head_motion:.2f}/255)",flush=True)
 
 
 def write_review_page(work,receipt,canvas):
@@ -86,6 +127,8 @@ def main():
             stream=json.loads(probe)["streams"][0]
             if (stream["width"],stream["height"])!=dimensions or stream["nb_frames"]!="156" or stream["avg_frame_rate"]!="24/1":
                 raise ValueError(f"Unexpected video stream in {filename}: {stream}")
+            still="study-senet-detail.png" if filename=="study-senet-detail-turn.mp4" else "study-senet-door.webp"
+            verify_doorway_film(work/filename,work/still)
         shutil.copyfile(root/"assets/art/tobin-back-door.webp",work/"reference.webp")
         with Image.open(work/"reference.webp") as reference, Image.open(work/"study-senet-door.webp") as live:
             if reference.size!=live.size:
