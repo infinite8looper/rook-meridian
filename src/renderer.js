@@ -738,6 +738,7 @@ class SpaceRenderer{
   this.jetBuf=gl.createBuffer();
   this.rayBuf=gl.createBuffer();
   this.makeRiftBand=()=>riftBandProgram(program,commonGL);
+  this.makeHoleCloudProgram=()=>holeCloudProgram(program,commonGL);
   this.makeRiftBill=()=>riftCardProgram(program,commonGL);
   this.bill=program(commonGL+`attribute vec2 uv;uniform vec3 wp;uniform vec2 extent,rotation;varying vec2 tc;uniform float flip;
   void main(){vec2 a=uv*extent;vec2 turned=vec2(rotation.x*a.x-rotation.y*a.y,rotation.y*a.x+rotation.x*a.y);gl_Position=project(wp+vr*turned.x+vu*turned.y);tc=vec2((uv.x*flip+1.)*.5,(1.-uv.y)*.5);}`,
@@ -813,7 +814,7 @@ class SpaceRenderer{
       vec3 light=vec3(.15,.86,.56)*(rim+mist)+vec3(.43,1.,.81)*spike+vec3(.97,1.,.93)*core;
       gl_FragColor=vec4(light*flicker*(.4+.6*charge)*(1.-smoothstep(.78,1.,r)),0.);return;
      }
-     vec3 hue=kind>2.5?vec3(.58,.93,.78):kind>1.5?vec3(.49,.22,.91):kind>.5?vec3(.09,.69,.6):vec3(.15,.43,.94);
+     vec3 hue=kind>2.5?vec3(.58,.93,.78):kind>.5?vec3(.09,.69,.6):vec3(.15,.43,.94);
      float swirl=kind>1.5?8.:3.,b=a+swirl*r-.28*t+.14*sin(13.*r-.68*t);
      float warp=.024*sin(5.*a+t*.8)+.012*sin(11.*a-.7*t);
      float rim=exp(-abs(r-.87-warp)*38.)+.58*exp(-abs(r-.96+.3*warp)*86.);
@@ -825,7 +826,7 @@ class SpaceRenderer{
      if(kind>1.5){
       vec2 coords=vec2(.35/(.15+r)-t*.07,a/6.283185+.5+r*.62-t*.018);
       vec3 dust=texture2D(filaments,fract(coords)).rgb;
-      emission+=hasFilaments*dust.brg*mix(vec3(.98,.50,1.1),vec3(.87,1.35,1.12),step(2.5,kind))*(.26+.52*rim)*smoothstep(.07,.40,r)*(1.-smoothstep(.70,1.,r));
+      emission+=hasFilaments*dust.brg*vec3(.87,1.35,1.12)*(.26+.52*rim)*smoothstep(.07,.40,r)*(1.-smoothstep(.70,1.,r));
      }
      float absorb=kind>1.5?.7*(1.-smoothstep(.1,.91,r)):0.;
      gl_FragColor=vec4(emission,absorb);}`);
@@ -843,7 +844,13 @@ class SpaceRenderer{
    if(this.surfaceAnisotropy>1&&(path==='art/greyhaven-counter-materials.webp'||path==='art/greyhaven-wet-stone.webp'||path==='art/greyhaven-jamb-enamel.webp'||path==='art/senet-garment-materials.webp'||path==='art/senet-sleeve-twill.webp'))
     gl.texParameterf(gl.TEXTURE_2D,this.anisotropicFilter.TEXTURE_MAX_ANISOTROPY_EXT,this.surfaceAnisotropy);
   }trimOrbitalCache(this.images,path,old=>gl.deleteTexture(old));this.images.set(path,t);return t}
- loc(p,name,attr=false){const key=(p===this.riftBandShader?'z':p===this.riftBill?'a':p===this.mineShader?'m':p===this.tunnel?'t':p===this.portal?'p':p===this.geo?'g':p===this.sky?'s':p===this.bill?'b':p===this.ray?'r':p===this.jetShader?'j':'f')+name;if(!this.locations.has(key))this.locations.set(key,attr?this.gl.getAttribLocation(p,name):this.gl.getUniformLocation(p,name));return this.locations.get(key)}
+ loc(program,name,attribute=false){
+  let cache=this.locations.get(program);
+  if(!cache){cache={attributes:new Map(),uniforms:new Map()};this.locations.set(program,cache)}
+  const bindings=attribute?cache.attributes:cache.uniforms;
+  if(!bindings.has(name))bindings.set(name,attribute?this.gl.getAttribLocation(program,name):this.gl.getUniformLocation(program,name));
+  return bindings.get(name);
+ }
  attr(p,name,size,stride,off){const gl=this.gl,i=this.loc(p,name,true);if(i<0)return;gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,size,gl.FLOAT,false,stride,off)}
  use(p){let gl=this.gl;for(let i=0;i<7;i++)gl.disableVertexAttribArray(i);this.speechInputs=false;gl.useProgram(p);if(p===this.sky||p===this.geo)bindShelfWeather(this,p);for(let [name,value] of [['eye',this.cam.eye],['vr',this.cam.basis[0]],['vu',this.cam.basis[1]],['vf',this.cam.basis[2]]])gl.uniform3fv(this.loc(p,name),value);gl.uniform2fv(this.loc(p,'lens'),this.lens);gl.uniform3fv(this.loc(p,'sceneLight'),this.stellar?V.unit(V.sub(this.stellar.lightPos||this.stellar.pos,this.cam.eye)):[-.52,.68,-.49]);gl.uniform1f(this.loc(p,'fogDensity'),this.fog?.density||0);gl.uniform1f(this.loc(p,'skyFogPath'),this.fog?.skyFogPath||1200);gl.uniform1f(this.loc(p,'cloudScatter'),this.fog?.cloudScatter?1:0);if(this.fog?.sheet){gl.uniformMatrix3fv(this.loc(p,'sheet'),false,this.fog.sheet);gl.uniform4f(this.loc(p,'sheetEye'),...this.fog.sheetEye,1)}else gl.uniform4f(this.loc(p,'sheetEye'),0,0,0,0);gl.uniform4f(this.loc(p,'clearPocket'),...(this.fog?.voidOffset||[0,0,0]),this.fog?.voidRadius||0);gl.uniform3fv(this.loc(p,'fogColor'),rgb(this.fog?.color||'#243b45'))}
  resize(q=1){
@@ -897,7 +904,7 @@ class SpaceRenderer{
   }
   this.ctx.drawImage(view.canvas,0,0,w,h);
  }
- begin(camera,sky,tint,quality=1,portal=null,star=null,skyExposure=1,systemLighting=null){this.systemLighting=systemLighting;this.distantMines=[];this.stellar=star;this.cam=camera;this.resize(quality);this.particles=[];this.cards=[];this.fields=[];this.rays=[];this.jets=[];this.ringMeshes=[];let gl=this.gl,tex=this.tex(sky);
+ begin(camera,sky,tint,quality=1,portal=null,star=null,skyExposure=1,systemLighting=null){this.systemLighting=systemLighting;this.distantMines=[];this.stellar=star;this.cam=camera;this.resize(quality);this.particles=[];this.cards=[];this.fields=[];this.holeCloudQuads=[];this.rays=[];this.jets=[];this.ringMeshes=[];let gl=this.gl,tex=this.tex(sky);
   const clearPlate=this.showroom&&sky===null;
   const image=camera.surfacePan!=null?Art.image(sky):null;
   const photoAspect=image?image.width/image.height:3,screenAspect=this.canvas.width/this.canvas.height;
@@ -1263,13 +1270,13 @@ class SpaceRenderer{
   if(!this.fields.length)return;
   const gl=this.gl,p=this.portal;this.use(p);gl.bindBuffer(gl.ARRAY_BUFFER,this.unit);this.attr(p,'uv',2,0,0);
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
-  const material=this.fields.some(f=>f.kind==='hole'||f.kind==='hypergate'||f.kind==='cityDischarge'||f.kind==='folioCorona')?this.tex('art/transit-filaments.webp'):null;
+  const material=this.fields.some(f=>f.kind==='hypergate'||f.kind==='cityDischarge'||f.kind==='folioCorona')?this.tex('art/transit-filaments.webp'):null;
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,material||this.white);
   gl.uniform1f(this.loc(p,'hasFilaments'),material?Art.opacity('art/transit-filaments.webp'):0);
   for(const f of this.fields){
    gl.uniform3fv(this.loc(p,'center'),f.pos);gl.uniform3fv(this.loc(p,'axisX'),V.mul(f.basis[0],f.radius));
    gl.uniform3fv(this.loc(p,'axisY'),V.mul(f.basis[1],f.radius));gl.uniform1f(this.loc(p,'phase'),f.phase);
-   gl.uniform1f(this.loc(p,'kind'),f.kind==='airlockRim'?6:f.kind==='folioCorona'?5:f.kind==='cityDischarge'?4:f.kind==='hypergate'?3:f.kind==='hole'?2:f.kind==='lane'?1:0);gl.uniform1f(this.loc(p,'charge'),f.charge);
+   gl.uniform1f(this.loc(p,'kind'),f.kind==='airlockRim'?6:f.kind==='folioCorona'?5:f.kind==='cityDischarge'?4:f.kind==='hypergate'?3:f.kind==='lane'?1:0);gl.uniform1f(this.loc(p,'charge'),f.charge);
    gl.drawArrays(gl.TRIANGLES,0,6);
   }
   gl.depthMask(true);gl.disable(gl.BLEND);
@@ -1504,6 +1511,7 @@ class SpaceRenderer{
   }
  }
  drawCanvasCard(o,deck=null){
+  if(o.holeCloud)return paintCanvasHoleCloud(this,o);
   if(o.proj.z<=.15||o.intensity<=0)return;
   const g=this.ctx,w=this.canvas.width,h=this.canvas.height,cx=o.proj.x*w,cy=o.proj.y*h;
   const dw=o.width*h/(2*this.lens[1]*o.proj.z),dh=dw*o.img.height/o.img.width;
@@ -1562,7 +1570,7 @@ class SpaceRenderer{
   for(let i=this.faces.length-1;i>=0;i--)if(this.faces[i].card)this.drawCanvasCard(this.faces[i],this.deckRaster);
   this.drawCanvasGlows(this.deckRaster);this.drawBeams();return;
  }
- if(!gl){this.faces.sort((a,b)=>b.proj.z-a.proj.z);this.groupCanvasBodies();for(let o of this.faces){if(o.riftBand){paintRiftBandPanel(this,o);continue}if(o.jet){drawCanvasDriveJet(this,o.jet);continue}if(o.field){drawCanvasField(this,o.field);continue}if(o.proj.z<.2&&o.card)continue;
+ if(!gl){this.faces.sort((a,b)=>b.proj.z-a.proj.z);this.groupCanvasBodies();for(let o of this.faces){if(o.riftBand){paintRiftBandPanel(this,o);continue}if(o.jet){drawCanvasDriveJet(this,o.jet);continue}if(o.field){drawCanvasField(this,o.field);continue}if(o.proj.z<.2&&o.card&&!o.holeCloud)continue;
   if(o.card){this.drawCanvasCard(o);continue}
   if(o.mode===1){drawCanvasGlobe(this,o);continue}
   if(o.joined)continue;
@@ -1578,7 +1586,9 @@ class SpaceRenderer{
   }
   if(this.riftBands?.length)paintRift5Layers(this);
   if(this.riftBatch?.length)paintRiftCardBatch(this);
-  this.drawFields();drawDriveJets(this);
+  this.drawFields();
+  if(this.holeCloudQuads?.length)paintHoleCloudQuads(this);
+  drawDriveJets(this);
   if(this.cards.length){this.use(this.bill);gl.bindBuffer(gl.ARRAY_BUFFER,this.unit);this.attr(this.bill,'uv',2,0,0);gl.enable(gl.BLEND);gl.depthMask(false);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);this.cards.sort((a,b)=>b.proj.z-a.proj.z);for(let q of this.cards){let tex=this.tex(q.path);if(!tex)continue;gl.blendFunc(gl.SRC_ALPHA,q.additive?gl.ONE:gl.ONE_MINUS_SRC_ALPHA);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform3fv(this.loc(this.bill,'wp'),q.pos);gl.uniform2fv(this.loc(this.bill,'extent'),[q.width*.5,q.width*.5*q.img.height/q.img.width]);gl.uniform2fv(this.loc(this.bill,'rotation'),[Math.cos(q.angle),Math.sin(q.angle)]);gl.uniform1f(this.loc(this.bill,'flip'),q.flip);gl.uniform1f(this.loc(this.bill,'intensity'),q.intensity);gl.drawArrays(gl.TRIANGLES,0,6)}gl.depthMask(true);gl.disable(gl.BLEND)}
   this.drawBeams();
   if(!this.particles.length)return;this.use(this.fx);gl.bindBuffer(gl.ARRAY_BUFFER,this.fxBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(this.particles),gl.DYNAMIC_DRAW);this.attr(this.fx,'aP',3,28,0);this.attr(this.fx,'aC',3,28,12);this.attr(this.fx,'aE',1,28,24);gl.uniform1f(this.loc(this.fx,'px'),this.canvas.height/(2*this.lens[1]));gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);gl.drawArrays(gl.POINTS,0,this.particles.length/7);gl.depthMask(true);gl.disable(gl.BLEND)

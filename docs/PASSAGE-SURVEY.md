@@ -1,0 +1,30 @@
+# Jump holes in the original system charts
+
+The post-campaign survey follows a chapter-13 pilot into each of the 47 ordinary systems. The 220 directed intersystem mouths comprise 84 constructed gates and 136 natural holes. A gate and a hole can lead to the same destination. Hamburg and Frankfurt each have two separate holes to the other system. New York’s locked, same-system Badlands pair belongs to the presidential rescue mission. The finale’s story instances and the additional Rook Meridian routes sit outside this count. [Original system charts](https://github.com/Makeshift/freelancer_binis/tree/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS)
+
+The local solar loadout determines what the pilot sees. Leeds to Magellan is amber, and Magellan to Leeds is pale. Omicron Gamma to Unknown Gamma has green dust, and the return entrance has rust-coloured dust with blue smoke. Rook’s notebook keeps the observed end when the pilot crosses into the other system. Earlier entries can recover their destination from the stored contact name. [Solar archetypes](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SOLAR/solararch.ini#L933-L1010)
+
+| Local effect | Mouths | Broad dust tint | Smoke tint | Peak dust / smoke opacity |
+| --- | ---: | --- | --- | --- |
+| Standard | 68 | #984b41 | #5555ff | .298 / .217 |
+| Light | 37 | #dbb3ac | #e6e6ff | .155 / .164 |
+| Red | 13 | #984b41 | #ff5559 | .235 / .226 |
+| Orange | 13 | #9a7a3f | #ffc855 | .268 / .250 |
+| Green | 5 | #499841 | #fbff55 | .619 / .066 |
+
+Each source ALE pairs four emitters with four rectangular particle appearances. Broad dust emits about ten times per second and lives for three seconds. Smoke emits fifteen times per second. A lightning sprite and a short-lived dust flash have variable emission rates. Each particle travels radially in the local plane. The long side of its card follows that direction, while the transverse side depends on the observer. A pilot passing abeam sees a thinner, broken cloud. The quoted colours multiply the underlying particle texture, so the resulting screenshot also depends on texture and background brightness. The game generates its own dust, smoke and lightning artwork. [Original space effects](https://github.com/HeIIoween/opensirius/tree/59ea961ad227433e8b51f8dff6d39c17fcba8250/DATA/FX/SPACE) · [ALE structure reader](https://github.com/Librelancer/Librelancer/blob/cb80ee68da7da9ef22f2a79aaee957c9ccead6e3/src/LibreLancer/Utf/Ale/AlchemyNodeLibrary.cs)
+
+The phantom hull has separate hardpoints for graphics and navigation. The particle socket is at (−1.168, −0.438, −58.248) metres and reverses local Y and Z. The dock mount is at (0.146, −0.438, −28.158) inside a 150-metre docking sphere. The next two approach points are at Z = −168.776 and −330.645 metres. The exit origin is at Z = +52.276 metres. When checking an oblique flight capture, centre the camera on the particle socket. [Original jump hole geometry](https://github.com/HeIIoween/opensirius/blob/59ea961ad227433e8b51f8dff6d39c17fcba8250/DATA/SOLAR/DOCKABLE/jump_hole.3db)
+
+## Spatial survey
+
+In a chapter-13 before-and-after comparison, 37 mouths in 15 systems had previously been placed on a generated circle 1.91 or 2.50 km from the origin. These now use their surveyed coordinates in the applicable local chart frame. The other 99 kept their existing positions. The closest solid to any moved mouth was 3.94 km away in Dublin. A pilot already airborne in the older layout can load at the same saved position and adopt the survey on a clean return. A previously recorded chart mark then follows its own mouth. The source nickname distinguishes the two ports at each end of the Hamburg–Frankfurt pair. It also preserves the ordinary gate beside a natural crossing to the same system.
+
+## Reproduce the survey
+
+Use a decoded copy of the pinned charts and run the following command from the repository root. It compares the passages actually spawned by the shipped game with the named objects and destinations in the independent chart tree. A discrepancy exits with a failing status and prints the local system and the differing passages.
+
+```sh
+node scripts/audit-retail-passages.mjs /path/to/fl_release/DATA
+node --test tests/passage-survey.test.mjs
+```

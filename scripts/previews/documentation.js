@@ -20,6 +20,17 @@ function documentationPreview(scene,pointShip){
   return ()=>updateHavenOpening(0);
  }
  const frame=()=>{renderFlightFrame(1/60);updateHUD()};
+ if(scene.holeDestination){
+  p=newPilot('classic');p.chapter=13;spawnLocal();enterFlight();arrive(scene.system);
+  const mouth=world.find(e=>e.kind==='hole'&&e.destination===scene.holeDestination);
+  if(!mouth)throw Error('Missing jump hole to '+scene.holeDestination);
+  const field=gateFieldState(mouth,worldClock);
+  if(field.holeVariant!=='green')throw Error('Incorrect local jump-hole effect');
+  flight.pos=mountToWorld([105,64,780],field.pos,field.basis,1);
+  pointShip(V.unit(V.sub(field.pos,flight.pos)));flight.view='cockpit';
+  flight.speed=0;flight.vel=[0,0,0];focusId=mouth.id;updateEnvironment(0);
+  return frame;
+ }
  const at=scene.port||'Newark Station';
  p=newPilot('free');p.port=at;p.system=scene.system||'New York';p.rank=22;
  spawnLocal();stationPage('concourse');

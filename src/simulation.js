@@ -119,7 +119,10 @@ function spawnLocal(restore=false,arrival=null){
  let planetName=primary?.name||s.planet||s.name+' I';add('planet',planetName,[1270,-850,3650],{r:1140,scale:1140,texture:s.name==='New York'?'terran':typeFor(0),spin:rand()*6});
  const remaining=ports.filter(o=>o.name!==deck.name&&o.name!==planetName);
  for(let [i,o] of remaining.entries()){let theta=i*2.399+rand()*.3+.8,R=2050+i*165,planet=(o.type||o.kind)==='planet',q=[Math.sin(theta)*R,(rand()-.5)*(planet?950:470),Math.cos(theta)*R];const grid=String(o.sector||'').match(/^([A-H])([1-8])$/);if(grid){q=[(grid[1].charCodeAt(0)-68.5)*630+rand()*140-70,q[1],(4.5-Number(grid[2]))*630+rand()*140-70];if(V.len(q)<350)q[2]+=420}if(Array.isArray(o.pos)&&o.pos.length===3&&V.len(o.pos)>10){const f=V.unit(o.pos);q=V.mul(f,R)}add(planet?'planet':'station',o.name,q,{r:planet?180+i*9:o.carrier?65:46,scale:planet?180+i*9:18,model:o.carrier?37:i%3,carrier:!!o.carrier,owner:o.owner,texture:typeFor(i+1),spin:rand()*6})}
+ const holeSurvey=jumpHoleSurveyOpen(restore,arrival),unplacedHoles=[];
  for(const [i,name] of s.links.entries()){
+  const holes=jumpHoleCharts[s.name]?.filter(row=>row.destination===name)||[];
+  let holeNumber=0;
   const key=[s.name,name].sort().join('|'),link=PassageDetails[key],angle=2*Math.PI*i/s.links.length+.33;
   for(const [j,port] of link.portals.entries()){
    const t=angle+j*.21,R=j?1910:2500,twin=link.portals.filter(q=>q.kind===port.kind).length>1;
@@ -129,8 +132,10 @@ function spawnLocal(restore=false,arrival=null){
    if(port.kind==='gate'&&s.name==='Colorado'&&name==='New York')distance=64000;
    if(port.kind==='gate'&&s.name==='New York'&&name==='Colorado')distance=46000;
    const surveyPos=surveyPositions[s.name+'|'+name];
-   add(port.kind,name+' jump '+port.kind+suffix,surveyPos||[Math.sin(t)*distance,140*Math.sin(t*1.7)+j*96,Math.cos(t)*distance],
-    {destination:name,r:55,scale:25,yaw:t,passage:link.physical,portalIndex:j,controlled:port.restricted});
+   const holeChart=port.kind==='hole'?holes[holeNumber++]:null;
+   const e=add(port.kind,name+' jump '+port.kind+suffix,surveyPos||[Math.sin(t)*distance,140*Math.sin(t*1.7)+j*96,Math.cos(t)*distance],
+    {destination:name,r:55,scale:25,yaw:holeSurvey&&holeChart?holeChart.yawDegrees*Math.PI/180:t,passage:link.physical,portalIndex:j,controlled:port.restricted});
+   if(holeChart){e.holeChart=holeChart;if(holeSurvey&&!surveyPos)unplacedHoles.push([e,e.pos])}
   }
  }
  if(s.name==='Tohoku'){const arch=world.find(e=>/arch/i.test(e.name));if(arch){arch.special='arch';arch.scale=76;arch.r=132}}
@@ -162,8 +167,12 @@ function spawnLocal(restore=false,arrival=null){
   add('wreck','Cresset Relay',relaySite,{cressetRelay:true,supplyArm:true,entry:'New York/Cresset Relay',salvaged:!!p.discovered['New York/Cresset Relay'],loot:'Scrap Metal',amount:4,r:55,scale:17});
   if(p.slot==='classic'&&p.chapter>=3&&!p.beckfordDestroyed)add('station','Beckford Research Station',beckfordSite(),{beckford:true,collectorBerth:!!p.cressetSurvey,r:83,scale:32,model:2});
  }
- placeJuniperPorts();placeWayfarerPorts();placeHearthOrbit();placeRedMesaGate();placeBeckfordWreck();expeditionSector();wagerSector();bellSector();krellSector();yardSector();archSector();kesselSector();placeTexasLanes(restore,arrival);placeFerryAnchorage();rescueSector();populateSilvertonField();setupPassage();placeCopperRoad();placeGreyhavenPorts();setupAuthoredLanes();if(restore)restoreTexasRings();restoreRellTurret();restoreWaypoints();regionalTraffic();restoreMineWatch();placeLanternBatteries();restoreWitnessDeparture();spawnArtifacts();placeGammaStars(restore,arrival);placeTexasWorlds(restore,arrival);setupEnvironment();restoreIsarWreck();restoreFoundryWrecks();setupLairSector();evacuationSector();sphereSector();for(const record of p.strikeSites||[])if(record.system===p.system)restoreStrikeSite(record);
+ placeJuniperPorts();placeWayfarerPorts();placeHearthOrbit();placeRedMesaGate();placeBeckfordWreck();expeditionSector();wagerSector();bellSector();krellSector();yardSector();archSector();kesselSector();placeTexasLanes(restore,arrival);placeFerryAnchorage();rescueSector();populateSilvertonField();setupPassage();placeCopperRoad();placeGreyhavenPorts();placeGenericJumpHoles(unplacedHoles);setupAuthoredLanes();if(restore)restoreTexasRings();restoreRellTurret();restoreWaypoints();regionalTraffic();restoreMineWatch();placeLanternBatteries();restoreWitnessDeparture();spawnArtifacts();placeGammaStars(restore,arrival);placeTexasWorlds(restore,arrival);setupEnvironment();restoreIsarWreck();restoreFoundryWrecks();setupLairSector();evacuationSector();sphereSector();for(const record of p.strikeSites||[])if(record.system===p.system)restoreStrikeSite(record);
  placeHearthHorizon(restore,arrival);placeGreyhavenHorizon(restore,arrival);placeFrontierHorizon(restore,arrival);
+ for(const [hole] of unplacedHoles){
+  const discovery=p.localDiscoveries?.[locationKey(hole)];
+  if(discovery)discovery.position=hole.pos.slice();
+ }
  if(restore&&p.loc?.pos?.every(Number.isFinite)){flight.pos=p.loc.pos.slice();flight.yaw=p.loc.yaw||0;flight.pitch=p.loc.pitch||0;flight.roll=p.loc.roll||0;flight.controlBank=p.loc.controlBank||0;if(Number.isFinite(p.loc.energy))flight.energy=clamp(p.loc.energy,0,100);if(p.loc.mineFeed)flight.mineFeed=p.loc.mineFeed;if(p.loc.mineReload>0)flight.mineReady=simTime+p.loc.mineReload}
  if(s.name==='Omega-3'&&p.riftSurvey){
   // Pilots without a saved position used to spawn at the centre of this system.

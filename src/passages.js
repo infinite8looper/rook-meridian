@@ -12,59 +12,60 @@
   const types = {}, details = {};
   // G = constructed gate, H = natural hole, ! = campaign-locked portal.
   // A plus sign identifies a second physical portal of the same type.
+  // The optional last two columns are the local hole effects at the named endpoints.
   const routes = `Alaska|New York|G!
-Bering|Hamburg|G,H
-Bering|Hudson|H
+Bering|Hamburg|G,H|orange|standard
+Bering|Hudson|H|orange|orange
 Bering|Texas|G
-California|Cortez|G,H
+California|Cortez|G,H|light|light
 California|Magellan|G
 California|New York|G
 California|Texas|H
 Cambridge|Leeds|H!
-Cambridge|New London|G,H
-Cambridge|Omega-3|G,H!
-Cambridge|Omega-5|H
-Chugoku|Hokkaido|H
-Chugoku|Honshu|H
+Cambridge|New London|G,H|red|red
+Cambridge|Omega-3|G,H!|light|light
+Cambridge|Omega-5|H|light|standard
+Chugoku|Hokkaido|H|light|light
+Chugoku|Honshu|H|light|light
 Chugoku|Sigma-13|H!
-Chugoku|Tohoku|H!
+Chugoku|Tohoku|H!|light|standard
 Colorado|Galileo|G,H
 Colorado|Kepler|G,H
 Colorado|New York|G,H
-Cortez|Magellan|H
+Cortez|Magellan|H|light|light
 Cortez|Manchester|G
-Dresden|Frankfurt|H
-Dresden|New Berlin|G,H
+Dresden|Frankfurt|H|orange|standard
+Dresden|New Berlin|G,H|orange|standard
 Dresden|Omega-11|H
-Dresden|Stuttgart|H
-Dublin|Leeds|H!
-Dublin|New London|G,H
-Edinburgh|Leeds|G,H
-Edinburgh|Tau-31|H
+Dresden|Stuttgart|H|orange|orange
+Dublin|Leeds|H!|red|red
+Dublin|New London|G,H|red|red
+Edinburgh|Leeds|G,H|red|red
+Edinburgh|Tau-31|H|light|light
 Frankfurt|Hamburg|H+!
 Frankfurt|New Berlin|G
-Frankfurt|Sigma-13|G,H
+Frankfurt|Sigma-13|G,H|standard|light
 Galileo|Kepler|H
-Galileo|Shikoku|G,H
+Galileo|Shikoku|G,H|standard|light
 Hamburg|Hudson|G
 Hamburg|New Berlin|G,H
-Hokkaido|Kyushu|H
+Hokkaido|Kyushu|H|light|light
 Hokkaido|New Tokyo|G
-Hokkaido|Tohoku|H!
-Honshu|New Tokyo|G,H
-Honshu|Sigma-13|G,H
-Honshu|Sigma-19|G,H
-Hudson|Texas|G,H
+Hokkaido|Tohoku|H!|light|standard
+Honshu|New Tokyo|G,H|light|standard
+Honshu|Sigma-13|G,H|light|light
+Honshu|Sigma-19|G,H|light|light
+Hudson|Texas|G,H|orange|standard
 Kepler|Shikoku|G
-Kyushu|New Tokyo|G,H
-Kyushu|Shikoku|H
-Kyushu|Tau-23|H
+Kyushu|New Tokyo|G,H|light|standard
+Kyushu|Shikoku|H|light|light
+Kyushu|Tau-23|H|light|standard
 Kyushu|Tau-29|G
-Leeds|Magellan|H!
-Leeds|Manchester|H
-Leeds|New London|G,H
+Leeds|Magellan|H!|orange|light
+Leeds|Manchester|H|red|red
+Leeds|New London|G,H|red|red
 Leeds|Tau-31|G
-Magellan|Manchester|G,H
+Magellan|Manchester|G,H|light|red
 Magellan|New York|G!
 Manchester|New London|G
 New Berlin|Sigma-13|H!
@@ -73,33 +74,33 @@ New Tokyo|Shikoku|G
 New York|Texas|G,H
 Omega-11|Omega-41|H
 Omega-11|Omega-5|H
-Omega-11|Omega-7|H
-Omega-11|Stuttgart|G,H
+Omega-11|Omega-7|H|standard|orange
+Omega-11|Stuttgart|G,H|standard|orange
 Omega-3|Omega-5|H
 Omega-3|Omega-7|G
 Omega-41|Omega-5|H
-Omega-41|Omicron Gamma|H
+Omega-41|Omicron Gamma|H|standard|orange
 Omega-41|Omicron Theta|H
-Omega-5|Omega-7|H
+Omega-5|Omega-7|H|standard|orange
 Omega-7|Stuttgart|G
 Omicron Alpha|Omicron Beta|H
-Omicron Alpha|Omicron Theta|H
-Omicron Alpha|Tau-37|H
-Omicron Alpha|Unknown Alpha|H
+Omicron Alpha|Omicron Theta|H|green|green
+Omicron Alpha|Tau-37|H|standard|light
+Omicron Alpha|Unknown Alpha|H|green|standard
 Omicron Beta|Omicron Major|H!
 Omicron Beta|Omicron Minor|H!
-Omicron Beta|Sigma-19|H
+Omicron Beta|Sigma-19|H|standard|light
 Omicron Gamma|Omicron Theta|H
-Omicron Gamma|Unknown Gamma|H
+Omicron Gamma|Unknown Gamma|H|green|standard
 Omicron Major|Omicron Minor|G!
-Omicron Theta|Sigma-17|H
-Sigma-13|Sigma-17|H
-Sigma-13|Sigma-19|H
+Omicron Theta|Sigma-17|H|standard|green
+Sigma-13|Sigma-17|H|light|standard
+Sigma-13|Sigma-19|H|light|light
 Sigma-17|Sigma-19|G,H
 Tau-23|Tau-29|H
 Tau-23|Tau-31|G
-Tau-23|Tau-37|H
-Tau-29|Tau-31|G,H`;
+Tau-23|Tau-37|H|standard|light
+Tau-29|Tau-31|G,H|standard|light`;
   const adapted = {
     "Omicron Beta|Omicron Major":"Open-flight shortcut. The normal Omicron Beta map has no connection to the Dyson sphere.",
     "Omicron Beta|Omicron Minor":"Campaign route consolidated into one map. The original departs from the separate Nomad Lair instance of Omicron Beta."
@@ -110,7 +111,7 @@ Tau-29|Tau-31|G,H`;
     "Omicron Major|Omicron Minor":"The Order's passage to the final system uses an alien jump gate."
   };
   for(const row of routes.split('\n')){
-    const [a,b,spec] = row.split('|');
+    const [a,b,spec,fromA,fromB] = row.split('|');
     const key = [a,b].sort().join('|');
     const portals = [];
     for (const token of spec.split(',')){
@@ -123,6 +124,7 @@ Tau-29|Tau-31|G,H`;
     const isAdapted=Object.hasOwn(adapted,key);
     types[key]=restricted?'restricted':physical;
     details[key]={physical,portals,restricted,adapted:isAdapted,
+      ...(fromA?{holeEffects:{[a]:fromA,[b]:fromB}}:{}),
       restriction:restricted?'campaign':portals.some(p=>p.restricted)?'partial':'open',
       note:adapted[key]||storyNote[key]||''};
   }

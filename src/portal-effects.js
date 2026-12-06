@@ -1,18 +1,28 @@
 'use strict';
+function localHoleVariant(system,destination){
+ return passage(system,destination)?.holeEffects?.[system]||'standard';
+}
 // Field geometry stays in the gate's coordinate frame as the pilot banks or flies past.
 function gateFieldState(e,t){
  const engaged=transit?.e===e,charging=engaged?smoothStep(clamp(transit.age/Math.max(.45,transit.align),0,1)):0;
  const npcCharge=clamp(((e.chargedUntil||0)-t)/.6,0,1);
- return {pos:e.pos,basis:V.basis(e.yaw,e.pitch,e.roll),radius:e.scale*(e.choirGate?1.22:e.kind==='hole'?2.7:e.kind==='lane'?1.45:1.94),
+ const basis=V.basis(e.yaw,e.pitch,e.roll);
+ const field={pos:e.pos,basis,radius:e.scale*(e.choirGate?1.22:e.kind==='hole'?2.7:e.kind==='lane'?1.45:1.94),
   kind:e.choirGate?'hypergate':e.kind,phase:t+e.id*.731,charge:Math.max(charging,npcCharge),offline:e.kind==='lane'&&laneOffline(e)};
+ if(e.kind==='hole'){
+  field.holeVariant=localHoleVariant(e.system||p?.system,e.destination);
+  // The FX socket on the phantom hull sits on its approach side, with local Y and Z reversed.
+  field.pos=mountToWorld([-1.1679,-.438,-58.2482],e.pos,basis,e.scale/25);
+  field.basis=[basis[0],V.mul(basis[1],-1),V.mul(basis[2],-1)];
+ }
+ return field;
 }
 function renderGateField(e,r,t){
  if(e.kind==='ring'||dist(r.cam.eye,e.pos)>e.scale*790)return;
  const field=gateFieldState(e,t);
  if(field.offline)return;
- if(e.kind==='hole')field.basis=lookAt(e.pos,r.cam.eye).basis;
+ if(e.kind==='hole'){renderHoleCloud(r,e,field);return}
  r.field?.(field);
- if(e.kind==='hole')return;
  if(e.choirGate){
   r.mesh('choir-jump-frame',Models.choirGate,e.pos,e.scale,field.basis,7,'#ffffff','art/material-choir.webp');
   for(let k=0;k<24;k++){
@@ -119,18 +129,13 @@ function drawCanvasField(r,f){
   }
   ctx.restore();return;
  }
- if(f.kind==='hole'){
-  const shade=ctx.createRadialGradient(0,0,.05,0,0,.94);
-  shade.addColorStop(0,'rgba(4,2,13,.78)');shade.addColorStop(.6,'rgba(22,9,38,.45)');shade.addColorStop(1,'transparent');
-  ctx.fillStyle=shade;ctx.fillRect(-1,-1,2,2);
- }
  ctx.globalCompositeOperation='screen';
- const hue=f.kind==='hypergate'?155:f.kind==='hole'?263:f.kind==='lane'?173:209;
+ const hue=f.kind==='hypergate'?155:f.kind==='lane'?173:209;
  const grad=ctx.createRadialGradient(0,0,0,0,0,1);
  for(const [at,alpha] of [[0,.07],[.35,.015],[.69,.1],[.87,.34],[1,0]])grad.addColorStop(at,'hsla('+hue+',76%,64%,'+alpha*(.65+f.charge*.7)+')');
  ctx.fillStyle=grad;ctx.fillRect(-1,-1,2,2);
  for(let k=0;k<14;k++){const a=k*.449+f.phase*.17;
-  ctx.beginPath();for(let j=0;j<29;j++){const q=j/28,rad=.18+q*.76,angle=a+q*(f.kind==='hole'?3.8:.85)+.06*Math.sin(q*14+f.phase);
+  ctx.beginPath();for(let j=0;j<29;j++){const q=j/28,rad=.18+q*.76,angle=a+q*.85+.06*Math.sin(q*14+f.phase);
    const px=rad*Math.cos(angle),py=rad*Math.sin(angle);if(j)ctx.lineTo(px,py);else ctx.moveTo(px,py)}
   ctx.lineWidth=.004+.004*f.charge;ctx.strokeStyle='hsla('+hue+',80%,74%,'+(.18+.14*Math.cos(k+f.phase))+')';ctx.stroke();
  }

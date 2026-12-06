@@ -11,6 +11,7 @@ function recordObservation(type,id,name,source,details={},system=p.system){
   if(type==='station'&&details.carrier){entry.carrier=true;entry.model=details.model}
   if(details.hullFinish)entry.hullFinish=details.hullFinish;
   if(details.emitterScan)entry.emitterScan=details.emitterScan;
+  if(type==='hole'&&details.destination)entry.destination=details.destination;
   if(details.choirGate)entry.choirGate=true;
   if(details.texasWorld)entry.texasWorld=true;
   if(details.texasDepot)entry.texasDepot=true;
@@ -152,6 +153,10 @@ function notebookReconcile(){
   if(!live?.artifact&&!e.name.startsWith('Uncharted signal'))observeContact(live||{...e,model:27},'Survey log',e.system);
  }
 }
+function notebookHoleDestination(e){
+ // The earliest notebooks stored the system and contact name in the observation key.
+ return e.destination||e.name?.match(/^(.+) jump hole(?: [AB])?$/)?.[1];
+}
 function notebookNote(e){
  if(e.cityGun!=null){
   const note='I counted four towers from above. Under the spars I found another gun looking straight down at me.';
@@ -278,7 +283,18 @@ function notebookNote(e){
  }
  if(e.type==='wreck')return 'I kept the silhouette and the system fix. The empty hull will still be here after someone takes the cargo.';
  if(e.type==='lane')return 'I traced this stretch of freight rings. The far end stays on the chart if I have to break out halfway.';
- return e.type==='hole'?'There is no traffic control on this crossing. I recorded the exit toward '+(e.destination||'the far side')+'.':'The outbound face takes me toward '+(e.destination||'the next system')+'. I marked the ring axis on the chart.';
+ if(e.type==='hole'){
+  const destination=notebookHoleDestination(e),variant=localHoleVariant(e.system||e.id?.[0],destination);
+  const sighting={
+   standard:'Blue smoke shows through the rust-coloured dust.',
+   light:'Pale pink dust at the edges. The smoke inside it looks almost white.',
+   red:'There’s red in the smoke as well as in the dust. The white flashes are easier to see from the side.',
+   orange:'Amber dust hangs across the approach. I can see stars between the wisps.',
+   green:'I marked the green dust on my chart. The brief glints inside it are yellow.'
+  };
+  return sighting[variant]+' I recorded the exit toward '+(destination||'the far side')+'.';
+ }
+ return 'The outbound face takes me toward '+(e.destination||'the next system')+'. I marked the ring axis on the chart.';
 }
 function notebookHardware(e){const kind=e.hardwareType;return Hardware[kind]?.find(h=>kind+'/'+h.id===e.id)||shieldFallback}
 function notebookMarketReport(e){
@@ -492,7 +508,8 @@ function notebookModel(e,r){
   };
  }
  if(['gate','lane','hole'].includes(e.type)){
-  const passage={kind:e.type,id:1,pos:[0,0,0],scale:e.type==='hole'?.65:scale};
+  const destination=e.type==='hole'?notebookHoleDestination(e):e.destination;
+  const passage={kind:e.type,id:1,system:e.system||e.id?.[0],destination,pos:[0,0,0],scale:e.type==='hole'?.14:scale};
   view.fieldOnly=e.type==='hole';view.extra=()=>renderGateField(passage,r,gameClock);
  }
  if(e.type==='installation'&&e.variant===3){
