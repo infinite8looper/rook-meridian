@@ -258,7 +258,7 @@ class SpaceRenderer{
    vec3 w=pos+orient*(point*scale);localN=n;normal=normalize(orient*(n/scale));em=aE;loc=point;fromEye=eye-w;gl_Position=project(w);
   }`,
   (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec2 surfaceUV;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief,surfaceAtlas;uniform float atlasReady;uniform float hasTex,hasRelief,fogDensity;uniform vec4 deckLightUV;uniform vec4 revealPlane;uniform vec3 fogColor,sceneLight;uniform float roomLight;uniform mat3 orient;
-  uniform vec3 eye;uniform vec2 pupilShift;uniform float fittedSpeech;uniform float enclosedWorkroom,workSurfaceY,wetYardTime;uniform vec4 workLamps[3];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
+  uniform float meshDissolve;uniform vec3 eye;uniform vec2 pupilShift;uniform float fittedSpeech;uniform float enclosedWorkroom,workSurfaceY,wetYardTime;uniform vec4 workLamps[3];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
   ${cloudLight}
   vec4 sphereSample(sampler2D source,vec2 uv){${planetSampling}}
   vec3 orbitalTile(sampler2D map,vec3 p,vec3 w){
@@ -619,6 +619,11 @@ class SpaceRenderer{
    }
    float revealDistance=dot(loc,revealPlane.xyz)-revealPlane.w;
    if(revealDistance<0.)discard;
+   if(meshDissolve>0.){
+    vec2 a=mod(floor(gl_FragCoord.xy),2.),b=mod(floor(gl_FragCoord.xy*.5),2.);
+    float threshold=(4.*(2.*a.x+3.*a.y-4.*a.x*a.y)+2.*b.x+3.*b.y-4.*b.x*b.y+.5)/16.;
+    if(threshold<meshDissolve)discard;
+   }
    result+=vec3(.30,.67,.94)*(1.-smoothstep(0.,.15,revealDistance));
    if(fogDensity>0.)result=mix(cloudLight(envTex,-view,eye,fogColor,length(fromEye)),result,exp(-fogDensity*.65*cloudPath(-view,length(fromEye))));
    float alpha=mode==25?.16+.57*pow(1.-clamp(dot(nn,view),0.,1.),3.):mode==29?(atlasReady>0.?texture2D(surfaceAtlas,surfaceUV).a:em):mode==15?.12+.42*col.r:1.;
@@ -687,6 +692,7 @@ class SpaceRenderer{
     gl_FragColor=vec4(heat,radial*pow(1.-t,1.17)*compression);}`);
   this.jetBuf=gl.createBuffer();
   this.rayBuf=gl.createBuffer();
+  this.makeRiftBill=()=>riftCardProgram(program,commonGL);
   this.bill=program(commonGL+`attribute vec2 uv;uniform vec3 wp;uniform vec2 extent,rotation;varying vec2 tc;uniform float flip;
   void main(){vec2 a=uv*extent;vec2 turned=vec2(rotation.x*a.x-rotation.y*a.y,rotation.y*a.x+rotation.x*a.y);gl_Position=project(wp+vr*turned.x+vu*turned.y);tc=vec2((uv.x*flip+1.)*.5,(1.-uv.y)*.5);}`,
   `precision mediump float;uniform sampler2D tex;varying vec2 tc;uniform float intensity;
@@ -762,7 +768,7 @@ class SpaceRenderer{
    if(this.surfaceAnisotropy>1&&(path==='art/greyhaven-counter-materials.webp'||path==='art/senet-garment-materials.webp'))
     gl.texParameterf(gl.TEXTURE_2D,this.anisotropicFilter.TEXTURE_MAX_ANISOTROPY_EXT,this.surfaceAnisotropy);
   }trimOrbitalCache(this.images,path,old=>gl.deleteTexture(old));this.images.set(path,t);return t}
- loc(p,name,attr=false){const key=(p===this.mineShader?'m':p===this.tunnel?'t':p===this.portal?'p':p===this.geo?'g':p===this.sky?'s':p===this.bill?'b':p===this.ray?'r':p===this.jetShader?'j':'f')+name;if(!this.locations.has(key))this.locations.set(key,attr?this.gl.getAttribLocation(p,name):this.gl.getUniformLocation(p,name));return this.locations.get(key)}
+ loc(p,name,attr=false){const key=(p===this.riftBill?'a':p===this.mineShader?'m':p===this.tunnel?'t':p===this.portal?'p':p===this.geo?'g':p===this.sky?'s':p===this.bill?'b':p===this.ray?'r':p===this.jetShader?'j':'f')+name;if(!this.locations.has(key))this.locations.set(key,attr?this.gl.getAttribLocation(p,name):this.gl.getUniformLocation(p,name));return this.locations.get(key)}
  attr(p,name,size,stride,off){const gl=this.gl,i=this.loc(p,name,true);if(i<0)return;gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,size,gl.FLOAT,false,stride,off)}
  use(p){let gl=this.gl;for(let i=0;i<7;i++)gl.disableVertexAttribArray(i);this.speechInputs=false;gl.useProgram(p);if(p===this.sky||p===this.geo)bindShelfWeather(this,p);for(let [name,value] of [['eye',this.cam.eye],['vr',this.cam.basis[0]],['vu',this.cam.basis[1]],['vf',this.cam.basis[2]]])gl.uniform3fv(this.loc(p,name),value);gl.uniform2fv(this.loc(p,'lens'),this.lens);gl.uniform3fv(this.loc(p,'sceneLight'),this.stellar?V.unit(V.sub(this.stellar.lightPos||this.stellar.pos,this.cam.eye)):[-.52,.68,-.49]);gl.uniform1f(this.loc(p,'fogDensity'),this.fog?.density||0);gl.uniform1f(this.loc(p,'skyFogPath'),this.fog?.skyFogPath||1200);gl.uniform1f(this.loc(p,'cloudScatter'),this.fog?.cloudScatter?1:0);if(this.fog?.sheet){gl.uniformMatrix3fv(this.loc(p,'sheet'),false,this.fog.sheet);gl.uniform4f(this.loc(p,'sheetEye'),...this.fog.sheetEye,1)}else gl.uniform4f(this.loc(p,'sheetEye'),0,0,0,0);gl.uniform4f(this.loc(p,'clearPocket'),...(this.fog?.voidOffset||[0,0,0]),this.fog?.voidRadius||0);gl.uniform3fv(this.loc(p,'fogColor'),rgb(this.fog?.color||'#243b45'))}
  resize(q=1){
@@ -1409,7 +1415,12 @@ class SpaceRenderer{
   }
   g.translate(cx,cy);g.rotate(-o.angle);g.scale(o.flip,1);
   if(o.additive)g.globalCompositeOperation='screen';
-  g.globalAlpha=clamp(o.intensity,0,1);g.drawImage(o.img,-dw/2,-dh/2,dw,dh);g.restore();
+  g.globalAlpha=clamp(o.intensity,0,1);
+  if(o.riftTile!=null){
+   const side=o.img.width/8;
+   g.drawImage(o.img,(o.riftTile%8)*side,Math.floor(o.riftTile/8)*side,side,side,-dw/2,-dh/2,dw,dh);
+  }else g.drawImage(o.img,-dw/2,-dh/2,dw,dh);
+  g.restore();
  }
  drawCanvasGlows(opaqueDepth=null){
   if(!this.particles.length)return;
@@ -1451,6 +1462,7 @@ class SpaceRenderer{
    for(const args of rings)this.mesh(...args);
    gl.depthMask(true);gl.disable(gl.BLEND);
   }
+  if(this.riftBatch?.length)paintRiftCardBatch(this);
   this.drawFields();drawDriveJets(this);
   if(this.cards.length){this.use(this.bill);gl.bindBuffer(gl.ARRAY_BUFFER,this.unit);this.attr(this.bill,'uv',2,0,0);gl.enable(gl.BLEND);gl.depthMask(false);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);this.cards.sort((a,b)=>b.proj.z-a.proj.z);for(let q of this.cards){let tex=this.tex(q.path);if(!tex)continue;gl.blendFunc(gl.SRC_ALPHA,q.additive?gl.ONE:gl.ONE_MINUS_SRC_ALPHA);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform3fv(this.loc(this.bill,'wp'),q.pos);gl.uniform2fv(this.loc(this.bill,'extent'),[q.width*.5,q.width*.5*q.img.height/q.img.width]);gl.uniform2fv(this.loc(this.bill,'rotation'),[Math.cos(q.angle),Math.sin(q.angle)]);gl.uniform1f(this.loc(this.bill,'flip'),q.flip);gl.uniform1f(this.loc(this.bill,'intensity'),q.intensity);gl.drawArrays(gl.TRIANGLES,0,6)}gl.depthMask(true);gl.disable(gl.BLEND)}
   this.drawBeams();

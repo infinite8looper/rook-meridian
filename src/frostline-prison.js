@@ -235,12 +235,12 @@ function shadePrisonIce(mesh,frame,sun,size,ice=false){
  }
  ctx.putImageData(image,0,0);return sheet;
 }
-function drawPrisonIceCard(e,r,range){
+function drawPrisonIceCard(e,r,range,visibility=1){
  const q=r.project(e.pos),size=e.r,axes=asteroidBasis(e);
  if(r.projectorContacts&&(e.id===focusId||range<260+size))r.projectorContacts.set(e,{mesh:asteroidMesh(e,true),basis:axes,scale:[size,size,size],radius:size});
  if(range<1.2*size)return false;
  if(q.z<=0||Math.abs(q.x-.5)>.51+size/(r.lens[0]*q.z)||Math.abs(q.y-.5)>.51+size/(r.lens[1]*q.z))return true;
- const opacity=Math.exp(-.65*(r.fog?.density||0)*Math.max(0,range-size));
+ const opacity=visibility*Math.exp(-.65*(r.fog?.density||0)*Math.max(0,range-size));
  if(opacity<.014)return true;
  const projected=size*r.canvas.height/(r.lens[1]*q.z),density=Math.min(192,Math.max(24,2**Math.ceil(Math.log2(projected))));
  const dir=V.unit(V.sub(e.pos,r.cam.eye)),axis=axes.map(v=>V.dot(dir,v));

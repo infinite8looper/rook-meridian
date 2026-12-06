@@ -183,9 +183,7 @@ function drawContact(e,r,camera,t){
  case 'isarContact':drawShip(e.model,e.pos,e.scale,rot,null,.8,r);break;
  case 'isarWreck':r.mesh('isar-fracture-'+e.half,()=>isarHalfMesh(e.half),e.pos,e.scale,rot);break;
  case 'rock':{
-  if(e.riftFixed&&range>1600)break;
-  if(e.riftFixed&&fallback&&drawPrisonIceCard(e,r,range))break;
-  if(e.riftSpike){r.mesh('rift mine spike',Landmarks.riftSpike,e.pos,e.scale,e.riftAxes,17);break}
+  if(e.riftFixed){drawRiftFixedRock(e,r,camera,r.riftDetail||riftDebrisQuality(prefs.quality));break}
   if(e.colonyPlate){if(range<2050)r.mesh('alborada-scrap-'+e.model,()=>Landmarks.alboradaScrap(e.model),e.pos,e.scale,asteroidBasis(e),0);break}
   if(e.fieldRock&&range>(fallback?2800:8500))break;
   if((e.prisonIceCell||e.mantleCell||e.outerRockCell)&&fallback&&drawPrisonIceCard(e,r,range))break;
@@ -268,6 +266,7 @@ function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=
  r.begin(camera,'art/sky-'+sky+'.webp',sys().color||'#3b769c',prefs.quality,portal,frontierPrimary()||(chartedFurnace()?furnaceSun:chartedWalker()?walkerLight:chartedDawnWorlds()?dawnSun:innerSphereActive()?innerSun:outerSphereActive()?outerStar:chartedJuniper()?juniperSun:chartedPrison()?frostlineStar:p.system==='Omega-3'&&p.riftSurvey?riftSun:p.system==='Kyushu'&&p.azureSurvey?azureSuns[0]:p.system==='New Tokyo'&&p.hoshinSurvey?hoshinSun:chartedHeartwater()?heartwaterSun:chartedTidehaven()?tidehavenSun:chartedForge()?forgeSun:chartedEisenmark()?eisenmarkSun:chartedVeil()?veilSuns[0]:surveyedSilentArch()?silverSun:chartedBrassSpire()?spireLight:p.system==='Omicron Beta'&&chartedOuterWrecks()?duskLight:null),chartedFurnace() ? .53 : chartedBrassSpire() ? .24 : chartedHeartwater() ? .40 : p.system==='New Tokyo'&&p.hoshinSurvey ? .62 : p.system==='Kyushu'&&p.azureSurvey ? .23 : p.system==='Tau-29'&&p.hollowSurvey ? .40 : 1);
  const scan=flight.view==='cockpit'&&!cinematic&&projectorOnline();
  r.projectorContacts=scan?new Map():null;
+ r.riftDetail=chartedRift41()?riftDebrisQuality(prefs.quality):null;
  for(const e of world){
   if(e===camera.interiorPort)continue;
   r.projectorContact=scan?e:null;r.canvasBody=r.gl?null:e;
@@ -278,6 +277,7 @@ function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=
  if(p.system==='Kyushu'&&p.azureSurvey){const companion=azureSuns[1];r.glow(companion.pos,'#ffe6c0',companion.radius*2.8)}
  if(chartedPrison())drawPrisonDrift(r);if(innerSphereActive())drawInnerDrift(r);
  drawAsterCloudBanks(r,camera,t);drawSiltSound(r,camera,t);drawPassageIce(r,camera,t);
+ if(r.riftDetail)drawRiftDebris(r,camera);
  drawCressetDust(r,camera,t);drawBarrierVapour(r,camera,t);
  renderDetonations(r);drawExpeditionSalvo(r);drawIsarSalvo(r);renderBeams(r);
  for(let b of bolts){const a=V.unit(b.vel);if(b.missileModel){

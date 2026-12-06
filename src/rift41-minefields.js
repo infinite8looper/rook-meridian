@@ -30,6 +30,13 @@ function rift41Cube(center,empty=.2){
  return {id,basis:riftRockBasis([draw()>>>13,draw()>>>13,draw()>>>13].map(n=>90*n))};
 }
 const riftRowAxes=rift41Stencil.map(row=>riftRockBasis(row[1]));
+function riftFixedPiece(field,cube,center,key,i){
+ const diameter=field.sizes[i],r=diameter?diameter/2:30.41;
+ const pos=V.add(center,mountToWorld(rift41Stencil[i][0],[0,0,0],cube.basis,200));
+ return {name:diameter?'Planetary fragment':'Mined-out spike',kind:'rock',pos,riftFixed:true,riftGlobalRock:!!field.global,
+  riftCubeKey:key,riftCubeCenter:center,riftAxes:riftRowAxes[i].map(axis=>worldWeaponAxis(axis,cube.basis)),
+  riftSpike:diameter?undefined:cube.id+'/'+i,fieldRock:true,ore:0,hp:Infinity,r,scale:r,model:(cube.id+i)%24};
+}
 function buildRiftMineSpike({mesh,tube}){
  const spike=mesh(),axes=V.basis();
  // Six radial points span the measured 60.8 m. The small dark core and
@@ -75,12 +82,10 @@ function populateRiftMineCells(ships=[flight,...world.filter(isFlightVessel)]){
    const cube=rift41Cube(center,field.global ? .5 : .2),entities=[];cells.set(key,entities);
    if(!cube)continue;
    for(let i=0;i<field.sizes.length;i++){
-    const pos=V.add(worldCenter,mountToWorld(rift41Stencil[i][0],[0,0,0],cube.basis,200));
-    const diameter=field.sizes[i],basis=riftRowAxes[i].map(axis=>worldWeaponAxis(axis,cube.basis));
-    const e=add('rock',diameter?'Planetary fragment':'Mined-out spike',pos,{riftFixed:true,riftGlobalRock:!!field.global,riftCubeKey:key,riftAxes:basis,fieldRock:true,ore:0,hp:Infinity,
-     r:diameter?diameter/2:30.41,scale:diameter?diameter/2:30.41,model:(cube.id+i)%24});
-    if(!diameter){
-     e.riftSpike=cube.id+'/'+i;e.damageId='rock/Omega-41/'+e.riftSpike;flight.riftMines.add(e);
+    const row=riftFixedPiece(field,cube,worldCenter,key,i);
+    const e=add('rock',row.name,row.pos,row);
+    if(!field.sizes[i]){
+     e.damageId='rock/Omega-41/'+e.riftSpike;flight.riftMines.add(e);
      const saved=p.riftMineState?.[e.riftSpike];
      if(saved){e.nextPulse=flight.riftResumeAt+saved.wait;e.lastEntry=saved.axis;e.inside=saved.inside}
     }
