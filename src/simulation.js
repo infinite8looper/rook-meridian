@@ -999,9 +999,9 @@ function hurt(e,damage,shieldDamage,kind,playerCredit=true,patrolCrossfire=false
  if(e.spireFreighter)recordSpireFreighter(e);
  if(e.shelfBattery&&!e.rockPlatform)(p.shelfBatteries??={})[e.name]=e.health<=0?{down:true}:{health:e.health,aggressed:e.aggressed,retaliating:e.retaliating};
  if(e.spireBattery)(p.spireBatteries??={})[e.spireBattery]=e.health<=0?{down:true}:{health:e.health,shield:e.shield};
- if(e.verdantBattery)(p.verdantBatteries??={})[e.verdantBattery]=e.health<=0?{down:true}:{health:e.health,shield:e.shield,aggressed:e.aggressed,retaliating:e.retaliating};
+ if(e.verdantBattery)(p.verdantBatteries??={})[e.verdantBattery]=e.health<=0?{down:true}:{health:e.health,shield:e.shield,aggressed:e.aggressed,retaliating:e.retaliating,...(e.fittingHealth&&{fittingHealth:{...e.fittingHealth}})};
  if(e.frostlinePlatform!=null)(p.frostlinePlatforms??={})[e.frostlinePlatform]=e.health<=0?{down:true}:{health:e.health,shield:e.shield};
- if(e.iceBattery!==undefined)(p.lanternBatteries??={})[e.iceBattery]=e.health<=0?{down:true}:{health:e.health,aggressed:e.aggressed,retaliating:e.retaliating};
+ if(e.iceBattery!==undefined)(p.lanternBatteries??={})[e.iceBattery]=e.health<=0?{down:true}:{health:e.health,aggressed:e.aggressed,retaliating:e.retaliating,...(e.fittingHealth&&{fittingHealth:{...e.fittingHealth}})};
  if(e.raidPilot&&e.outlawRole==='kade')e.health=Math.max(e.health,e.maxHealth*.1);
  if(e.icePilot&&(e.outlawRole==='kade'||e.outlawRole==='cutter0'||!e.outlawFoe&&!p.mission?.outlaw?.ice?.joined))e.health=Math.max(e.health,e.maxHealth*.10);
  if(p.riftSurvey&&p.mission?.expeditionState?.leg==='field'&&p.mission.expeditionState.glassContact&&e.expeditionRole==='kade')e.health=Math.max(e.health,e.maxHealth*.10);

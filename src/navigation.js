@@ -245,7 +245,7 @@ function aimSolution(e,speed=gun().projectileSpeed||600,origin=flight.pos,instan
   }
   const mounts=npcWeaponMounts(e),mount=mounts.find(m=>m.key===e.trackedGun);
   if(mount){
-   const pose=npcMountPose(e,mount,mounts),pos=V.mix(pose.center,pose.muzzle,.55);
+   const pose=npcMountPose(e,mount,mounts),pos=pose.targetPoint||V.mix(pose.center,pose.muzzle,.55);
    return instant?pos:intercept({pos,vel:e.vel},speed,origin);
   }
  }

@@ -54,6 +54,7 @@ function npcSalvoDamage(e,weapon,count){
  return weapon.damage*output/Math.sqrt(Math.max(1,count)*.65+.35);
 }
 function npcWeaponMounts(e,includeDestroyed=false){
+ if(e.rockPlatform)return rockGunMounts.filter(m=>includeDestroyed||e.fittingHealth?.[m.key]!==0);
  if(cedarGunLayout(e))return cedarBatteryMounts(e,includeDestroyed);
  if(e.foundryBattery)return Landmarks.foundryBattery().seats.map((seat,slot)=>({index:e.gunIndex,slot,key:'t'+slot,turret:true,
   label:(seat[1]>0?'Upper':'Keel')+' carriage '+(slot+1)}));
@@ -103,6 +104,7 @@ function npcFittingConditionScale(mount){
  return mount.spec||mount.launcher?npcFittingStrength(mount):gunConditionScale(mount.index);
 }
 function hasTargetableFittings(e){
+ if(e.rockPlatform)return true;
  return (e.kind==='enemy'||e.kind==='traffic'||e.kind==='escort'&&e.depotTube)&&isFlightVessel(e)&&
   !e.capital&&!e.prisonTransport&&!e.kesselHull&&!twinBatteryShip(e)&&!!U.ships[e.model];
 }
@@ -163,6 +165,7 @@ function updateNpcEquipment(e,axis,dt,targetShip=null){
  }
 }
 function npcMountPose(e,mount,mounts,fallback){
+ if(e.rockPlatform)return rockGunPose(e,mount);
  if(mount.spec&&cedarGunLayout(e))return cedarGunPose(e,mount);
  const basis=V.basis(e.yaw,e.pitch||0,e.roll||0),socket=npcSocket(e,mount,basis),state=e.mountAim?.[mount.key];
  const axis=state?worldWeaponAxis(state.axis,socket.basis):fallback||e.mountAxes?.[mount.key]||socket.basis[2];

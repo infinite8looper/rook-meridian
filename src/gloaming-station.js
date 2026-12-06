@@ -94,6 +94,10 @@ function shelfCanTrain(e,anchor,axis){
 function scanShelfWorks(e){
  const base=!!e.shelfBerth,spec=shelfWeapon(e,U.guns[e.gunIndex]),count=defenseGunCount(e),name=e.rockPlatform?'Fragment turret Mk III':e.asterFreeport?'Freeport turret Mk III':e.stationGuns?'Quarry turrets Mk II and III':e.furnaceWatch?'Fragment turret Mk III':base?'Quarry turret Mk III':e.picket?'Picket turret Mk III':'Fold turret Mk III';
  const weapons=Array.from({length:count},(_,i)=>({key:'t'+i,label:'Emplacement '+(i+1),name:e.shelfBerth&&e.stationGuns?'Quarry turret Mk '+(e.stationGuns[i]===2?'II':'III'):name,rate:2,range:Math.round(spec.range)}));
+ if(e.rockPlatform)for(const [i,row] of weapons.entries()){
+  const mount=rockGunMounts[i],hp=e.fittingHealth?.[mount.key],capacity=npcFittingStrength(mount);
+  row.label=mount.label;row.condition=hp==null?100:ceilCaseReading(100*hp/capacity);
+ }
  e.scanned=true;e.scanStarted=simTime;e.scanReport={time:simTime,weapons,weapon:name,ship:e.name,
   role:e.rockPlatform?e.vesselClass:e.asterFreeport?'Freeport':e.furnaceWatch?'Armed fragment watch':base?'Excavated mining berth':e.picket?e.vesselClass:'Armed fold watch',faction:e.faction,shield:0,shieldType:e.rockPlatform==='ice'?'Ice and structural armour':'Stone armouring',
   hull:e.health,maxHull:e.maxHealth,cargo:{}};

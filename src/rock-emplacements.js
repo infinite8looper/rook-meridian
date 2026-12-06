@@ -11,12 +11,23 @@ const rockEmplacements={
   [[1.653,-11.374,.005],[.069688,-.996195,-.052327],[.997564,.069748,.000685]]]}
 };
 
+const rockGunCase={name:'Fragment turret Mk III',hitPoints:23076};
+const rockGunMounts=['Dorsal turret','Ventral turret'].map((label,slot)=>({
+ key:'t'+slot,slot,label,turret:true,spec:rockGunCase
+}));
+function rockGunPose(e,mount){
+ const gun=defenseBatteryPose(e,mount.slot);
+ // The midpoint of the twin bores is empty space. Track the armored breech.
+ const targetPoint=mountToWorld([0,.23,-.17],gun.breech,gun.aim,gun.size);
+ return {...gun,center:gun.breech,targetPoint};
+}
 function rockEmplacementFit(type,serial,saved){
  const maxHealth=batteryHull(rockEmplacements[type].armor);
  // Legacy visits stored remaining hull as an absolute value and a shield.
  return {shelfBattery:true,rockPlatform:type,rockSerial:serial,structure:true,yardBattery:true,model:0,
   r:46,scale:1,yaw:0,vesselClass:type==='ice'?'Ice-mounted lookout':'Ore-mounted lookout',
-  gunIndex:reliefGunIndex(true),...saved,maxHealth,health:clamp(saved?.health??maxHealth,0,maxHealth),shield:0};
+  gunIndex:reliefGunIndex(true),...saved,...(saved?.fittingHealth&&{fittingHealth:{...saved.fittingHealth}}),
+  maxHealth,health:clamp(saved?.health??maxHealth,0,maxHealth),shield:0};
 }
 function rockTurretMount(e,i,basis){
  const [position,normal,facing]=rockEmplacements[e.rockPlatform].seats[i];

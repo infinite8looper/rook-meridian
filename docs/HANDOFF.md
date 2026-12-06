@@ -1,5 +1,9 @@
 # Rook Meridian handoff
 
+## December 6 · Individually targetable lookout guns
+
+At the three Wayfarer ice lookouts and three Drift-23 ore lookouts, scan the structure, open Target Status, and click Dorsal turret or Ventral turret. The lock follows the moving breech. Beams and ordinary rounds can destroy one gun, leaving the other firing and both cradles attached. Individual case damage survives a pilot save, system rebuild and reload. A real Chrome click-through on WebGL and Canvas disabled the dorsal gun on each type in 73 Brandmal Mk I shots, with 0.99 damage overflowing to hull. Target Status showed Lost and 100% after reload. Evidence is in `dist/review/fragment-lookouts/*-fitting-status.png`. Both visible barrels now flash and shoot toward a common lead point. See `tests/rock-emplacements.test.mjs`, `tests/rock-turret-volley.test.mjs` and the research section on these two sites. Greyhaven cinematic expansion still awaits Jeremy's approval of the native review film.
+
 ## December 6 · Wayfarer and Drift-23 rock batteries
 
 Visit Lantern battery 1 at Wayfarer or Verdant lookout 1 at Drift-23. Scan from 220 m, then pass above and below the rock. In Chrome both WebGL and Canvas showed a different tracking gun on each pass and those guns damaged the pilot. The old notebook entries open their correct models. A Javelin detonated 5.5 m before a direct ice hit and 4.3 m before the corresponding ore hit. Damage survived reload. Run `node --test tests/rock-emplacements.test.mjs`. Source records, intentional procedural model choices and the remaining seven manufactured platforms are documented in [the platform audit](RESEARCH.md#wayfarer-and-drift-23-rock-emplacements).

@@ -108,7 +108,12 @@ function strikeContact(e,against){
  if(isWalkerRig(e))return walkerRigContact(e,against);
  const basis=V.basis(e.yaw,e.pitch,e.roll);
  if(e.shelfBattery){
-  let first=null;visitShelfWorks(e,{mesh:(key,build,pos,size,axes)=>{const hit=against(build(),pos,axes,size);if(hit&&(!first||hit.distance<first.distance))first=hit}},basis);return first;
+  let first=null,mount=null;
+  visitShelfWorks(e,{fitting(value){mount=value},mesh(key,build,pos,size,axes){
+   const hit=against(build(),pos,axes,size);
+   if(hit&&(!first||hit.distance<first.distance))first=mount?{...hit,mount}:hit;
+  }},basis);
+  return first;
  }
  if(e.havenSection)return against(havenMesh(e),e.pos,basis,1);
  if(e.alborada)return against(Landmarks.alborada(),e.pos,basis,1);
