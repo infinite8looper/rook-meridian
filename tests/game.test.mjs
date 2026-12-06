@@ -12524,7 +12524,11 @@ function nativeWreckGates(system,base,count){
  const old=game();old(`p=newPilot('free');p.system=${JSON.stringify(system)};p.port=null;p.loc={pos:[850,120,-900]};spawnLocal(true);
  const adrift=world.filter(e=>e.outerWreck).length,oldChart=!chartedOuterWrecks()&&world.filter(e=>e.kind==='hole').every(e=>V.len(e.pos)<3000);
  spawnLocal(false,{e:{kind:'hole',portalIndex:0},previous:sys().links[0],axis:[0,0,1]});enterFlight();
- const arrived=world.filter(e=>e.outerWreck&&e.kind==='wreck').length,atFold=dist(flight.pos,laneRoutePort('hole:'+sys().links[0]).pos)<600;`);
+ const arrived=world.filter(e=>e.outerWreck&&e.kind==='wreck').length,fold=laneRoutePort('hole:'+sys().links[0]);
+ const offset=V.sub(flight.pos,fold.pos),axes=V.basis(fold.yaw,fold.pitch,fold.roll);
+ const atFold=fold.holeChart&&p.jumpHoleSurveys?.[p.system]
+  ?Math.abs(Math.hypot(V.dot(offset,axes[0]),V.dot(offset,axes[1]))-500)<1e-6&&Math.abs(V.dot(offset,axes[2])+350)<1e-6
+  :V.len(offset)<600;`);
  assert.equal(old('adrift'),0);assert.ok(old('oldChart&&atFold'));assert.equal(old('arrived'),count);
  const job=game();job(`p=newPilot('free');p.system=${JSON.stringify(system)};p.port=${JSON.stringify(base)};
  p.mission={source:'job',index:0,step:0,n:0,system:p.system,def:{title:'Test sweep',reward:1000,steps:[{kind:'scan',count:3,text:'Scan three'}]}};spawnLocal();
