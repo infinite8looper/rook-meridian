@@ -453,6 +453,7 @@ Browser note: native Chrome automation follows the active window. Keep the game 
   - [ ] Chart Copperfield, Ashenwald, Veil-19 and Solstice in retail coordinates with their lanes, so their wrecks also keep the chart's bearings from the gates, holes and other stations. Today each keeps its bearing from the main base only.
   - [x] Azure Coast (2) and Heartwater (2), including the mirrored Coast chart, all four hull attitudes and cloud interference. [Four fighter wrecks](RESEARCH.md#azure-coast-and-heartwater-wrecks)
   - [ ] Check the original solar-object rotation and model nose direction on older wreck charts. The eight surveyed Greyhaven, Scholar’s Reach, Azure Coast and Heartwater wrecks use verified nose and canopy vectors.
+    - [x] Verified the 27 Silent Front and two Stellar Grave wrecks against their original nose and canopy axes, including airborne saves with loose salvage.
   - [ ] Four Winds (2), Winter Lotus (4, one found)
   - [x] Greyhaven and Scholar’s Reach have all four retail wrecks. Each fitting and freight case can be recovered separately. [Positions and manifests](RESEARCH.md#greyhaven-and-scholars-reach-wrecks)
   - [ ] Crownwell (3, one found), Greenwater (2, one found), Cinder Reach (3, one found)
