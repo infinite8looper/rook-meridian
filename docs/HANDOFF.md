@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 5 · Morning Bell at Cedar Spire and deployed mines
+
+At the Chapter 9 assault, approach JFS Morning Bell from above, scan the ship and track either missile turret. On the exposed hull each case takes damage separately and can be disabled. Its partner continues to train and fire. A save preserves both the moving rounds and each surviving rail’s aim and reload clock. The [source and flight measurements](RESEARCH.md#cedar-spire-battleship-missile-turrets) identify the two missile seats and the remaining sixteen conventional and two flak guns. The other two ships guarding the compound have separate loadouts. Run `node --test tests/cedar-missile-turrets.test.mjs`.
+
+The ten retail mine types share the guidance, damage and save code backed up at `114ed8d`. Independent Chrome flights checked these paths. H deployed one mine. A Wirefin followed an Aster trade-lane casing from 98.23 m and triggered 4 m from the metal after a save and reload. A separate visit verified a coasting mine survived a short hop out of its system with its remaining life and casing damage. Mines can trigger neighboring explosives and damage the pilot as well as another ship. The original owner interlock controls which ship can *trigger* a mine. Run `node --test tests/mine-area-blast.test.mjs tests/mine-flight.test.mjs tests/deployed-mines.test.mjs`.
+
+Portable missile work is backed up at `87388bb`. The previous integrated Pages candidate `38bf163` passed all 1,117 tests. The next local integration is `195d486` under `/private/tmp/rook-claude-pages-release`; all 30 guided/fuse and Foundry tests passed there. Check workflow `47595582028` and its public capture receipt before advancing main. The Greyhaven scene’s native still and animated turn remain the visual review checkpoint. Jeremy’s sign-off on that scene is pending.
+
 ## December 5 · Guided weapons, northern shipping and tractor visibility
 
 All seventeen retail launchers now carry their original hull, energy, proximity and explosion records. A round can catch a wing or an external gun on its path, strike several ships in its own damage bands, expire in flight or be caught by a countermeasure. Mounted fittings and capacitors on exposed ships can be damaged independently. Read [the detonation audit](RESEARCH.md#guided-projectile-detonation) for sources, two-renderer flight measurements and remaining work. Run `node --test tests/guided*.test.mjs tests/foundry-torpedo-tube.test.mjs`. The saved Silt patrol and Chapter 3 interceptor both preserved their damaged fittings and remaining charge. Missile-to-missile blast chains, the mine area model and bespoke campaign actor serializers still need work.

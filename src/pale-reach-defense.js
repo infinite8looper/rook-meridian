@@ -261,6 +261,7 @@ function updateDefenseBattery(e,victim,dt){
  }
 }
 function drawDefenseBattery(e,r,t,cut=null){
+ if(e.cedarMissileBattery){visitCedarMissileTurrets(e,r);r.fitting?.(null)}
  for(let i=0;i<defenseGunCount(e);i++){
   const gun=defenseBatteryPose(e,i),{anchor,breech,size,aim,b}=gun;
   if(e.evacHeavy||e.plasmaBattery||e.outerBattery!=null||e.cityGun!=null){
