@@ -1,10 +1,14 @@
 # Rook Meridian handoff
 
+## December 5 · Exterior gun mounting
+
+The original footprint audit found a corner hanging at least a metre off the hull or missing nearby support on 90 of 325 player gun seats. Changing the central attachment and four corners still left 10–14 cm gaps where a shoe crossed stepped armor. The fitter now clips the actual exterior triangles to the footprint and builds the cast lower flange from those faces. Independent sampling checked the full castings on 325 player seats and 18 smaller NPC fittings. Native exterior flights covered the starter Waylark and a 1.3-scale Nightjar. A projectile that hit the new flange damaged its gun while leaving the NPC hull intact. Run `node --test tests/gun-shoe-seating.test.mjs`. Compare `dist/review/gun-shoes/webgl-waylark-close-before.png` and `webgl-waylark-close-after.png` at full size. Missile racks and other fitting types remain separate review items.
+
 ## December 5 · Aster weather and fleet release checks
 
 Fly into Denko, Matsuo or Kuryo from either shipping lane. Dark grey puffs drift past the ship, and cyan-white flashes pick out gas in different directions. Very near hulls retain their local colour. At the mining berth and the western jump hole the clouds clear over the last tenth of the shelter radius. Chrome rendered three phases in each cloud through WebGL and Canvas. The Aster chart tests exercise the optical depth, drift, independent fields, dust and shelters. Exterior silhouettes remain open. [Aster weather settings](RESEARCH.md#aster-dark-matter-clouds)
 
-The expansion branch includes the fleet guns at `26423a7` and the countermeasure changes at `64167e0`. Full tests at release candidate `15a49cb` passed 1,161 of 1,162 checks. Its single failure was the moving-wing test already corrected at `ad675b2`. The following release candidate `923275e` includes the corrected test and the fleet guns. Its full suite was started in the isolated release worktree, with output at `/private/tmp/rook-pages-fleet-26423a7.log`. Check the current Pages receipt separately before releasing.
+The expansion branch includes the fleet guns at `26423a7` and the countermeasure changes at `64167e0`. Full tests at release candidate `15a49cb` passed 1,161 of 1,162 checks. Its single failure was the moving-wing test already corrected at `ad675b2`. The following release candidate `923275e` includes the corrected test and the fleet guns. All 1,174 tests passed in the isolated release worktree. The full output is at `/private/tmp/rook-pages-fleet-26423a7.log`. Check the current Pages receipt separately before releasing.
 
 ## December 5 · Morning Bell at Cedar Spire and deployed mines
 

@@ -352,6 +352,8 @@ Remaining work includes per-hull hardpoint review, mounted thrusters/mines/count
 
 The mounted variant of each gun omits its dealer-display mounting shoe. A separate pedestal stays aligned with the hull, a yoke turns in the hull plane, and the barrel follows the firing solution and recoils independently. Ventral mounts invert their mounting orientation. A banked or vertically aiming ship retains a finite orthonormal weapon basis. Dealer inspection models retain their complete static assembly.
 
+Each fixed gun and turret on the 59 flyable hulls seats its 45 × 37.8 cm shoe against the actual exterior plating. Where an existing location overhangs a wing or cargo panel, the fitter searches nearby plating and casts a lower flange to the supporting triangles at the ship’s rendered scale. The flange belongs to the gun for scanning, projectile contact and damage. The pilot, ordinary NPCs, imported hulls and mounted wreck guns use the same fitting path. The original Meridian layout left 194 of 325 mounts with over 10 cm of clearance at a sampled corner. All 325 now meet that tolerance before fitting the flange. The retail hardpoint locations and traverse limits still need a hull-by-hull comparison.
+
 ## Smooth player weapon tracking
 
 Player mounts now track in hull-relative yaw/pitch using time-based damping. Forward mounts stay inside their existing 60-degree cone; dorsal/ventral turrets retain their existing hemisphere limits. Rear-heading wrap takes the short turn, and pitch bases remain well-defined near vertical aim. Projectiles and beams use the current rendered barrel axis rather than instantly pointing at the desired target while the mesh catches up. Tracking state advances with flight simulation and pauses with menus.

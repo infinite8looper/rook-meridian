@@ -559,7 +559,8 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Add combat weapon drops using the defeated ship’s actual gun.
 - [x] Show spare weapons in the manifest and allow jettison/tractor recovery.
 - [x] Protect mounted copies and preserve recovered inventory across save/reload.
-- [ ] Visually check floating weapon meshes, pickup tethers and manifest controls.
+- [x] Fit the fixed and turret gun feet against the actual plating on all 59 player hulls and verify smaller NPCs in the exterior camera.
+- [ ] Visually check launcher placements, pickup tethers and manifest controls.
 - [x] Audit equipment cargo volume. Every retail gun, launcher, generator, thruster, dropper, round and canister a pilot can carry has volume 0, and none takes hold space in the game.
 - [ ] Audit remaining faction drop tables. The four frontier Choir encounters use the original worth-dependent gun drops.
 

@@ -1,5 +1,126 @@
 'use strict';
 // Locate the deck and keel on the same mesh used to draw and collide with the ship.
+// The mounting shoe spans 1.25 by 1.05 model units at the gun's .36 metre scale.
+const gunShoeCorners=[[-1,-1],[1,1],[-1,1],[1,-1],[0,-1],[0,1],[-1,0],[1,0],[0,0]];
+function gunShoeError(mesh,seat,scale,limit=.15){
+ let error=0;
+ const inward=V.mul(seat.normal,-1),lift=.18/scale;
+ for(const [x,z] of gunShoeCorners){
+  const point=mountToWorld([x*.225/scale,0,z*.189/scale],seat.surface,seat.basis,1);
+  const hit=meshContact(mesh,V.add(point,V.mul(seat.normal,lift)),inward,lift+limit/scale);
+  if(!hit)return Infinity;
+  error=Math.max(error,Math.abs(hit.distance-lift)*scale);
+  if(error>limit)return Infinity;
+ }
+ return error;
+}
+function gunShoeSeat(mesh,seat,side,previous=[],turret=false){
+ let closest=seat,bestFit=gunShoeError(mesh,seat,pilotHullScale);
+ if(bestFit<=.022)return seat;
+ // Keep a turret's original fore/aft firing lines when moving its foot onto a
+ // broader panel. An adjoining cargo pod can mask the same bearing a few cm away.
+ const bearings=turret?[pilotHullScale,3].flatMap(scale=>[-1,1].map(z=>{
+  const direction=[0,0,z],pivot=V.add(seat.surface,V.mul(seat.normal,.19/scale));
+  return {scale,direction,blocked:!!meshContact(mesh,pivot,direction)};
+ })):[];
+ const bounds=contactTree(mesh),startY=side>0?bounds.hi[1]+1:bounds.lo[1]-1,down=[0,-side,0];
+ for(const radius of [.045,.09,.15,.22,.31,.42]){
+  let best=null,bestCost=Infinity;
+  for(let i=0;i<12;i++){
+   const a=i*Math.PI/6,start=[seat.surface[0]+Math.cos(a)*radius,startY,seat.surface[2]+Math.sin(a)*radius];
+   const hit=meshContact(mesh,start,down);if(!hit)continue;
+   const surface=V.add(start,V.mul(down,hit.distance)),normal=hit.normal;
+   const alignment=V.dot(normal,seat.normal),cost=dist(surface,seat.surface)+.3*(1-alignment);
+   if(alignment<.78||cost>=bestCost||previous.some(p=>dist(surface,p)<.20))continue;
+   const up=V.mul(normal,side),reference=Math.abs(up[2])>.97?[1,0,0]:[0,0,1];
+   const right=V.unit(V.cross(up,reference)),candidate={surface,normal,basis:[right,up,V.cross(right,up)]};
+   const gap=gunShoeError(mesh,candidate,pilotHullScale);
+   if(!Number.isFinite(gap)||meshContact(mesh,V.add(surface,V.mul(normal,.001)),normal))continue;
+   if(bearings.some(({scale,direction,blocked})=>!!meshContact(mesh,V.add(surface,V.mul(normal,.19/scale)),direction)!==blocked))continue;
+   if(gap<=.022){best=candidate;bestCost=cost}
+   else if(gap+cost*.04<bestFit){closest=candidate;bestFit=gap+cost*.04}
+  }
+  if(best)return best;
+ }
+ return closest;
+}
+// Clip the actual hull triangles to the rectangular shoe. Keeping each lower
+// face on its own panel preserves sharp steps and openings between wing ribs.
+const gunShoeCastings=new WeakMap();
+let gunShoeSerial=0;
+function clipGunShoePolygon(polygon,axis,sign,limit){
+ const clipped=[];
+ for(let i=0;i<polygon.length;i++){
+  const a=polygon[i],b=polygon[(i+1)%polygon.length],da=limit-sign*a[axis],db=limit-sign*b[axis];
+  if(da>=0)clipped.push(a);
+  if((da<0)!==(db<0))clipped.push(V.mix(a,b,da/(da-db)));
+ }
+ return clipped;
+}
+function gunShoeCasting(mesh,seat,scale,ventral){
+ let byScale=gunShoeCastings.get(seat);if(!byScale){byScale=new Map();gunShoeCastings.set(seat,byScale)}
+ if(byScale.has(scale))return byScale.get(scale);
+ const basis=[V.mul(seat.basis[0],ventral?-1:1),seat.normal,seat.basis[2]];
+ const halfX=.225,halfZ=.189,reach=.43/scale,panels=[];
+ const low=[Infinity,Infinity,Infinity],high=[-Infinity,-Infinity,-Infinity];
+ let singleFlatPanel=false;
+ function visit(node){
+  if(node.lo.some((v,i)=>v>seat.surface[i]+reach||node.hi[i]<seat.surface[i]-reach))return;
+  if(node.children){for(const child of node.children)visit(child);return}
+  for(const face of node.faces){
+   if(face.lo.some((v,i)=>v>seat.surface[i]+reach||face.hi[i]<seat.surface[i]-reach))continue;
+   let polygon=face.map(point=>{const delta=V.sub(point,seat.surface);return basis.map(axis=>scale*V.dot(delta,axis))});
+   for(const [axis,limit] of [[0,halfX],[2,halfZ]]){
+    polygon=clipGunShoePolygon(clipGunShoePolygon(polygon,axis,1,limit),axis,-1,limit);
+    if(!polygon.length)break;
+   }
+   polygon=clipGunShoePolygon(clipGunShoePolygon(polygon,1,1,.035),1,-1,.21);
+   let area=0;
+   for(let i=0;i<polygon.length;i++){const a=polygon[i],b=polygon[(i+1)%polygon.length];area+=a[0]*b[2]-a[2]*b[0]}
+   if(Math.abs(area)<1e-9)continue;
+   const center=V.mul(polygon.reduce((sum,point)=>V.add(sum,point),[0,0,0]),1/polygon.length);
+   const outside=mountToWorld(V.add(center,[0,.0003,0]),seat.surface,basis,1/scale);
+   if(meshContact(mesh,outside,seat.normal,(.22-center[1])/scale))continue;
+   // Keep the metal lip just inside its supporting panel at hard silhouette edges.
+   if(area<0)polygon.reverse();
+   const foot=polygon.map(v=>V.mix(v,center,.0005));
+   if(Math.abs(area)>.999999*8*halfX*halfZ&&polygon.every(point=>point[1]>=-.021&&point[1]<.035))singleFlatPanel=true;
+   for(const point of polygon)for(let k=0;k<3;k++){
+    low[k]=Math.min(low[k],point[k]);high[k]=Math.max(high[k],point[k]);
+   }
+   panels.push({polygon,foot});
+  }
+ }
+ visit(contactTree(mesh));
+ let casting=null;
+ if(panels.length&&!singleFlatPanel){
+  const base=Items.mountBase(),fitted={p:base.p.slice(),n:base.n.slice(),c:base.c.slice(),e:base.e.slice()};
+  const rise=Math.max(0,high[1]-.004),pivot=.19+rise;
+  const bottom=v=>[v[0]/.36,(v[1]-pivot-.012)/.36,v[2]/.36];
+  // A narrow strut meets the full shoe by widening towards the top flange.
+  const top=v=>[v[0]*.625/Math.max(.001,v[0]<0?-low[0]:high[0]),-.54,
+                v[2]*.525/Math.max(.001,v[2]<0?-low[2]:high[2])];
+  function triangle(a,b,c){
+   const normal=V.unit(V.cross(V.sub(b,a),V.sub(c,a)));if(V.len(normal)<.9)return;
+   fitted.p.push(...a,...b,...c);fitted.n.push(...normal,...normal,...normal);
+   for(let vertex=0;vertex<3;vertex++){fitted.c.push(.24,.29,.32);fitted.e.push(0)}
+  }
+  const perimeter=new Map(),pointKey=v=>v.map(n=>Math.round(n*1e6)).join(',');
+  for(const {polygon,foot} of panels){
+   for(let i=1;i<foot.length-1;i++)triangle(bottom(foot[0]),bottom(foot[i]),bottom(foot[i+1]));
+   for(let i=0;i<foot.length;i++){
+    const j=(i+1)%foot.length,ka=pointKey(polygon[i]),kb=pointKey(polygon[j]);
+    const key=ka<kb?ka+'/'+kb:kb+'/'+ka;
+    if(perimeter.has(key))perimeter.delete(key);else perimeter.set(key,[foot[i],foot[j]]);
+   }
+  }
+  for(const [a,b] of perimeter.values()){
+   triangle(top(a),bottom(b),bottom(a));triangle(top(a),top(b),bottom(b));
+  }
+  casting={key:'fitted-gun-shoe-'+(++gunShoeSerial),model:()=>fitted,rise};
+ }
+ byScale.set(scale,casting);return casting;
+}
 const turretSockets=new WeakMap();
 function turretSocket(model,slot,mesh=shipMesh(model)){
  if(!turretSockets.has(mesh))turretSockets.set(mesh,[]);
@@ -27,11 +148,11 @@ function turretSocket(model,slot,mesh=shipMesh(model)){
  }
  const up=V.mul(best.normal,side),reference=Math.abs(up[2])>.97?[1,0,0]:[0,0,1];
  const right=V.unit(V.cross(up,reference));
- return sockets[slot]={surface:best.surface,normal:best.normal,basis:[right,up,V.cross(right,up)]};
+ return sockets[slot]=gunShoeSeat(mesh,{surface:best.surface,normal:best.normal,basis:[right,up,V.cross(right,up)]},side,[],true);
 }
 const fixedSockets=new WeakMap();
-function fixedSocket(model,slot,launcher=false){
- const mesh=shipMesh(model),id=launcher||slot;
+function fixedSocket(model,slot,launcher=false,mesh=shipMesh(model)){
+ const id=launcher||slot;
  let sockets=fixedSockets.get(mesh);if(!sockets){sockets=new Map();fixedSockets.set(mesh,sockets)}
  if(sockets.has(id))return sockets.get(id);
  const {lo,hi}=contactTree(mesh),width=hi[0]-lo[0],depth=hi[2]-lo[2];
@@ -42,7 +163,7 @@ function fixedSocket(model,slot,launcher=false){
  const sign=launcher?-1:1,down=[0,-sign,0];let best=null;
  // A ventral rack on a thin wing still needs clearance from the gun feet above it.
  const gunCount=launcher?Math.max(0,...U.ships.filter(h=>h.model===model).map(h=>h.mounts)):slot;
- const previous=Array.from({length:gunCount},(_,i)=>fixedSocket(model,i).surface);
+ const previous=Array.from({length:gunCount},(_,i)=>fixedSocket(model,i,false,mesh).surface);
  if(launcher==='mine'||launcher==='countermeasure')previous.push(fixedSocket(model,0,'shield').surface);
  if(launcher==='shield'||launcher==='mine'||launcher==='countermeasure')previous.push(fixedSocket(model,0,'thruster').surface,fixedSocket(model,0,true).surface,turretSocket(model,1).surface);
  function probe(px,pz){
@@ -70,26 +191,29 @@ function fixedSocket(model,slot,launcher=false){
   }
  }
  const up=best.normal,right=V.unit(V.cross(up,Math.abs(up[2])>.98?[0,1,0]:[0,0,1]));
- const socket={surface:best.surface,normal:up,basis:[right,up,V.cross(right,up)]};sockets.set(id,socket);return socket;
+ const base={surface:best.surface,normal:up,basis:[right,up,V.cross(right,up)]};
+ const socket=launcher?base:gunShoeSeat(mesh,base,1,previous);sockets.set(id,socket);return socket;
 }
 function mountToWorld(local,pos,basis,scale){return V.add(pos,V.add(V.mul(basis[0],local[0]*scale),V.add(V.mul(basis[1],local[1]*scale),V.mul(basis[2],local[2]*scale))))}
 function weaponSocketFrame(model,slot,turret,pos,basis,scale,mesh){
- const socket=turret?turretSocket(model,slot,mesh):fixedSocket(model,slot),deck=mountToWorld(socket.surface,pos,basis,scale);
+ const body=mesh||shipMesh(model),socket=turret?turretSocket(model,slot,body):fixedSocket(model,slot,false,body);
+ const shoe=gunShoeCasting(body,socket,scale,turret&&slot%2===1),deck=mountToWorld(socket.surface,pos,basis,scale);
  // The socket is the barrel pivot. The underside of the mount sits on the deck.
- return {anchor:V.add(deck,V.mul(worldWeaponAxis(socket.normal,basis),.19)),basis:socket.basis.map(axis=>worldWeaponAxis(axis,basis))};
+ return {shoe,anchor:V.add(deck,V.mul(worldWeaponAxis(socket.normal,basis),.19+(shoe?.rise||0))),basis:socket.basis.map(axis=>worldWeaponAxis(axis,basis))};
 }
 function turretHullMask(model,slot,scale,localAxis,distance=Infinity,mesh=shipMesh(model)){
- const socket=turretSocket(model,slot,mesh),pivot=V.add(socket.surface,V.mul(socket.normal,.19/scale));
+ const socket=turretSocket(model,slot,mesh),shoe=gunShoeCasting(mesh,socket,scale,slot%2===1);
+ const pivot=V.add(socket.surface,V.mul(socket.normal,(.19+(shoe?.rise||0))/scale));
  return !!meshContact(mesh,pivot,localAxis,distance/scale);
 }
 function playerSocket(slot,turret,craft=flight){return weaponSocketFrame(ship().model,slot,turret,craft.pos,craft.direction,pilotHullScale)}
 function equipmentAimBasis(axis,hullBasis,ventral=false){
  const up=V.mul(hullBasis[1],ventral?-1:1);let right=V.cross(up,axis);if(V.len(right)<.001)right=hullBasis[0];right=V.unit(right);return [right,V.unit(V.cross(axis,right)),axis];
 }
-function renderArticulatedWeapon(index,anchor,axis,center,hullBasis,ventral=false,r=renderer){
+function renderArticulatedWeapon(index,anchor,axis,center,hullBasis,ventral=false,r=renderer,shoe=null){
  const up=V.mul(hullBasis[1],ventral?-1:1),planar=V.sub(axis,V.mul(up,V.dot(axis,up))),yawAxis=V.len(planar)>.001?V.unit(planar):hullBasis[2];
  const base=ventral?[V.mul(hullBasis[0],-1),up,hullBasis[2]]:hullBasis;
- r.mesh('equipment-base',Items.mountBase,anchor,.36,base);
+ r.mesh(shoe?.key||'equipment-base',shoe?.model||Items.mountBase,anchor,.36,base);
  r.mesh('equipment-yoke',Items.mountYoke,anchor,.36,equipmentAimBasis(yawAxis,hullBasis,ventral));
  r.mesh('mounted-gun-'+index,()=>Items.mountedWeapon(U.guns[index]),center,.36,equipmentAimBasis(axis,hullBasis,ventral));
 }
@@ -142,9 +266,9 @@ function updatePlayerEquipment(dt){
  }
 }
 function playerMountPose(slot,turret,spec,craft=flight){
- const {anchor,basis}=playerSocket(slot,turret,craft),state=craft.mountAim?.[turret?'t'+slot:String(slot)],axis=worldWeaponAxis(state?.axis||[0,0,1],basis);
+ const {anchor,basis,shoe}=playerSocket(slot,turret,craft),state=craft.mountAim?.[turret?'t'+slot:String(slot)],axis=worldWeaponAxis(state?.axis||[0,0,1],basis);
  const key=turret?'t'+slot:String(slot),recoil=mountRecoil(craft,key);
- const center=V.sub(anchor,V.mul(axis,recoil));return {anchor,center,axis,muzzle:V.add(center,V.mul(axis,spec?.splitBeam ? .48 : .72)),socketBasis:basis,basis:equipmentAimBasis(axis,basis,turret&&slot%2===1)};
+ const center=V.sub(anchor,V.mul(axis,recoil));return {shoe,anchor,center,axis,muzzle:V.add(center,V.mul(axis,spec?.splitBeam ? .48 : .72)),socketBasis:basis,basis:equipmentAimBasis(axis,basis,turret&&slot%2===1)};
 }
 function missileRackFrame(craft=flight){
  return hullMissileRack(ship().model,craft.pos,craft.direction,pilotHullScale,true);
@@ -190,7 +314,7 @@ function visitPlayerEquipment(craft,r){
  }
  for(const mount of weaponMounts()){const turret=mount.key.startsWith('t'),slot=turret?+mount.key.slice(1):+mount.key,spec=U.guns[mount.index],pose=playerMountPose(slot,turret,spec,craft);
  r.fitting?.(mount.label,mount);
- renderArticulatedWeapon(mount.index,pose.anchor,pose.axis,pose.center,pose.socketBasis,turret&&slot%2===1,r);
+ renderArticulatedWeapon(mount.index,pose.anchor,pose.axis,pose.center,pose.socketBasis,turret&&slot%2===1,r,pose.shoe);
  const age=simTime-(craft.mountFired?.[mount.key]??-100);if(age>=0&&age<.09)r.glow?.(pose.muzzle,spec.color,1.4*(1-age/.09));
  }
  const generator=hardwareSpec('shield');
@@ -322,11 +446,11 @@ function visitNpcEquipment(e,r){
    const t=breakup-releasedAt,normal=pose.socketBasis[2];
    const offset=V.add(V.mul(normal,3.8*t),V.mul(pose.socketBasis[0],.9*t));
    const axis=V.unit(V.add(V.mul(pose.axis,Math.cos(t*.72)),V.mul(pose.socketBasis[1],Math.sin(t*.72))));
-   renderArticulatedWeapon(mount.index,V.add(pose.anchor,offset),axis,V.add(pose.center,offset),pose.socketBasis,mount.slot%2===1,r);
+   renderArticulatedWeapon(mount.index,V.add(pose.anchor,offset),axis,V.add(pose.center,offset),pose.socketBasis,mount.slot%2===1,r,pose.shoe);
    continue;
   }
  }
  r.fitting?.(mount);
- renderArticulatedWeapon(mount.index,pose.anchor,pose.axis,pose.center,pose.socketBasis,mount.turret&&mount.slot%2===1,r);if(age>=0&&age<.09)r.glow?.(pose.muzzle,spec.color,1.4*(1-age/.09));
+ renderArticulatedWeapon(mount.index,pose.anchor,pose.axis,pose.center,pose.socketBasis,mount.turret&&mount.slot%2===1,r,pose.shoe);if(age>=0&&age<.09)r.glow?.(pose.muzzle,spec.color,1.4*(1-age/.09));
  }
 }
