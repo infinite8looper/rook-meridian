@@ -199,21 +199,33 @@ function builtGateDoorTime(e,t=worldClock){
 function holdBuiltGate(e,position,t=worldClock){
  if(!surveyedBuiltGate(e)||dist(position,builtGatePoint(e,builtGateDockMount))>=2500)return;
  const clock=builtGateDoorTime(e,t);
- if(!e.builtDoor||t>e.builtDoor.closeAt)e.builtDoor={start:t-clock,closeAt:t+5};
+ if(!e.builtDoor||t>e.builtDoor.closeAt){
+  const last=e.builtDoor;
+  e.builtDoor={start:t-clock,closeAt:t+5};
+  // Reversing the hinges leaves the old effect running with its stage clock stopped.
+  if(last&&clock>0){
+   e.builtDoor.lightStart=last.lightStart??last.start;
+   e.builtDoor.lightStop=last.lightStop??last.closeAt;
+  }
+ }
  else e.builtDoor.closeAt=t+5;
 }
 function savedBuiltGateDoors(){
  const active={};
  for(const e of world){
   if(!e.builtDoor||worldClock>=e.builtDoor.closeAt+builtGateMotion)continue;
-  active[e.builtGate.id]=[worldClock-e.builtDoor.start,e.builtDoor.closeAt-worldClock];
+  const times=[worldClock-e.builtDoor.start,e.builtDoor.closeAt-worldClock];
+  if(e.builtDoor.lightStop!=null)times.push(worldClock-e.builtDoor.lightStart,worldClock-e.builtDoor.lightStop);
+  active[e.builtGate.id]=times;
  }
  return Object.keys(active).length?{builtGateDoors:active}:{};
 }
 function restoreBuiltGateDoors(){
  for(const e of world){
   const saved=e.builtGate&&p.loc?.builtGateDoors?.[e.builtGate.id];
-  if(saved?.length===2&&saved.every(Number.isFinite))e.builtDoor={start:worldClock-saved[0],closeAt:worldClock+saved[1]};
+  if(!Array.isArray(saved)||![2,4].includes(saved.length)||!saved.every(Number.isFinite))continue;
+  const door=e.builtDoor={start:worldClock-saved[0],closeAt:worldClock+saved[1]};
+  if(saved.length===4){door.lightStart=worldClock-saved[2];door.lightStop=worldClock-saved[3]}
  }
 }
 const builtGateDoorAngles=[[0,0],[3.2,.42334],[4.33333,.56326],[4.66667,.59517],[4.93333,.60943],[5.13333,.60933],[5.36667,.59405],[builtGateMotion,.54977]];
@@ -242,6 +254,7 @@ function visitBuiltGate(e,t,visit){
  }
 }
 function drawBuiltGate(e,r,t){
+ drawBuiltGateGlow(e,r,t);
  visitBuiltGate(e,t,(part,pos,basis,scale)=>r.mesh('built-jump-gate-'+part,()=>Models.builtGate(part),pos,scale,basis));
  const basis=V.basis(e.yaw,e.pitch,e.roll),scale=e.builtScale??1;
  // SlowLargeWhite's 3 s lit interval fills its jittered 2 s period. The

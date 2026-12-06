@@ -6,24 +6,27 @@ const holeActivationImages=new Map();
 function holeActivationImage(path){
  if(holeActivationImages.has(path))return holeActivationImages.get(path);
  const name=path.slice('hole-activation/'.length);
+ if(name==='gate-vortex'){const img=gateVortexImage();holeActivationImages.set(path,img);return img}
  if(name.startsWith('exit-')){const img=emergenceCard(name);holeActivationImages.set(path,img);return img}
  if(name==='atlas'){
-  const atlas=document.createElement('canvas');atlas.width=256;atlas.height=128;
+  const atlas=document.createElement('canvas');atlas.width=256;atlas.height=256;
   const ctx=atlas.getContext('2d');
   ctx.drawImage(holeActivationImage('hole-activation/flash'),0,0);
   ctx.drawImage(holeActivationImage('hole-activation/dyson-0'),64,0);
   ctx.drawImage(holeActivationImage('hole-activation/exit-8'),128,0);
+  ctx.drawImage(holeActivationImage('hole-activation/gate-vortex'),0,128);
   holeActivationImages.set(path,atlas);return atlas;
  }
  const lavender=/^dyson-([0-8])$/.exec(name);
- if(!lavender&&name!=='flash'&&name!=='ring')return null;
+ const gate=/^gate-([0-8])$/.exec(name);
+ if(!lavender&&!gate&&name!=='flash'&&name!=='ring')return null;
  const img=document.createElement('canvas');img.width=img.height=64;
  const ctx=img.getContext('2d'),pixels=ctx.createImageData(64,64);
  // Measured radial falloff of the two 64-pixel lights. Draw new, irregular
  // diffraction rays and a faint magenta rim around the blue-violet light.
  const levels=lavender?[[248,248,248],[231,213,240],[182,162,222],[117,108,175],[71,75,140],[57,63,121],[27,45,89],[12,28,56],[4,13,26],[0,4,8],[0,0,0]]:
   [[242,247,245],[192,199,205],[125,130,140],[84,87,92],[55,57,61],[38,40,42],[25,26,28],[14,15,16],[7,7,8],[3,3,4],[0,0,0]];
- const tint=lavender?[1-.26667*(+lavender[1])/8,1-.26667*(+lavender[1])/8,1]:
+ const tint=gate?[165,165,218].map(c=>(c+(255-c)*Number(gate[1])/8)/255):lavender?[1-.26667*(+lavender[1])/8,1-.26667*(+lavender[1])/8,1]:
   name==='ring'?[245/255,245/255,192/255]:[1,1,1];
  for(let y=0;y<64;y++)for(let x=0;x<64;x++){
   const u=(x-31.5)/32,v=(y-31.5)/32,r=Math.hypot(u,v),angle=Math.atan2(v,u);
@@ -111,10 +114,10 @@ function renderHoleActivation(r,e,f){
  }
 }
 
-function submitHoleActivationCard(r,tile,pos,width,alpha){
- if(!r.gl){r.card('hole-activation/'+tile,pos,width,0,1,alpha,'lighter');return}
+function submitHoleActivationCard(r,tile,pos,width,alpha,axes=null){
+ if(!r.gl){r.card('hole-activation/'+tile,pos,width,0,1,alpha,'lighter',axes);return}
  if(V.dot(V.sub(pos,r.cam.eye),r.cam.basis[2])<=0)return;
- (r.holeActivationQuads??=[]).push({tile,pos,width,alpha});
+ (r.holeActivationQuads??=[]).push({tile,pos,width,alpha,axes});
 }
 
 // The solar and receiving-ship lights share one atlas. Colour and opacity vary by vertex so a
@@ -127,16 +130,18 @@ function paintHoleActivationQuads(r){
   r.holeActivationVertices=new Float32Array(2**Math.ceil(Math.log2(size)));
  const data=r.holeActivationVertices,[right,up]=r.cam.basis;
  let cursor=0;
- for(const {tile,pos,width,alpha} of cards){
+ for(const {tile,pos,width,alpha,axes} of cards){
   const dyson=tile.startsWith('dyson-'),tint=dyson?1-(68/255)*Number(tile.slice(6))/8:1;
   const exit=tile.startsWith('exit-');
-  const red=exit ? .4902+.5098*Number(tile.slice(5))/8 : tile==='ring'?245/255:tint;
-  const blue=tile==='ring'?192/255:1;
-  const origin=exit?128:dyson?64:0,extent=exit?127:63;
+  const vortex=tile==='gate-vortex',gate=tile.startsWith('gate-')&&!vortex,fade=gate?Number(tile.slice(5))/8:0;
+  const red=gate?(165+90*fade)/255:exit ? .4902+.5098*Number(tile.slice(5))/8 : tile==='ring'?245/255:tint;
+  const blue=gate?(218+37*fade)/255:tile==='ring'?192/255:1;
+  const origin=exit?128:dyson?64:0,top=vortex?128:0,extent=exit||vortex?127:63;
+  const horizontal=axes?axes[0]:right,vertical=axes?axes[1]:up;
   for(const [x,y] of holeCloudCorners){
-   for(let axis=0;axis<3;axis++)data[cursor++]=pos[axis]+.5*width*(x*right[axis]+y*up[axis]);
+   for(let axis=0;axis<3;axis++)data[cursor++]=pos[axis]+.5*width*(x*horizontal[axis]+y*vertical[axis]);
    data[cursor++]=(origin+.5+(x+1)*extent/2)/256;
-   data[cursor++]=(.5+(1-y)*extent/2)/128;
+   data[cursor++]=(top+.5+(1-y)*extent/2)/256;
    data[cursor++]=red;data[cursor++]=red;data[cursor++]=blue;data[cursor++]=alpha;
   }
  }
