@@ -22,7 +22,7 @@ function game(withSaving=false,preferences=null){
  run(`AudioDeck={setSystem(){},speak(){},cue(){},stopVoice(){},setVolume(){},setMusic(){},setVoice(){},setVoiceFallback(){},isSpeaking(){return false}};
  showHUD=()=>{};updateHUD=()=>{};notify=()=>{};${withSaving?"":"save=()=>{};"}
  p=newPilot('free');spawnLocal();enterFlight();
- renderer={cam:{eye:[0,5,-15],basis:V.basis(),fov:1.05},lens:[1,.6],canvas:{},project(q){return {x:.5+q[0]/2000,y:.5-q[1]/2000,z:q[2]+15}},cache:new Map(),begin(c){this.cam=c},mesh(){},beam(){},glow(){},card(){throw Error('World billboard used')},finish(){}};`);
+ renderer={cam:{eye:[0,5,-15],basis:V.basis(),fov:1.05},lens:[1,.6],canvas:{},project(q){return {x:.5+q[0]/2000,y:.5-q[1]/2000,z:q[2]+15}},cache:new Map(),begin(c){this.cam=c},mesh(){},beam(){},glow(){},card(path){if(!['0','1','2','3','core'].some(i=>path==='art/aster-cloud-'+i+'.webp'))throw Error('Unexpected world billboard '+path)},finish(){}};`);
  return run;
 }
 const finite='flight.pos.every(Number.isFinite)&&flight.vel.every(Number.isFinite)&&Number.isFinite(flight.speed)';
@@ -123,7 +123,8 @@ test('hazard zones have valid systems and leave initial launch position safe',()
    continue;
   }
   assert.equal(launch.radiation,0,name);
-  assert.deepEqual(Array.from(launch.labels),name==='Omega-3'?['Lampblack Reach · carbon field']:[],name);
+  const berthFields={'Omega-3':['Lampblack Reach · carbon field'],Texas:['North Dallas debris field · debris field']};
+  assert.deepEqual(Array.from(launch.labels),berthFields[name]||[],name);
  }
 });
 test('turret fitting respects hardpoints, class and physical inventory',()=>{const run=game();run(`let ti=U.guns.findIndex(g=>g.turret),high=U.guns.findIndex(g=>g.turret&&g.tier===9);p.gunStock={[ti]:1,[high]:1,0:1};p.gunOwned=[0,ti,high]`);assert.equal(run('refitTurret(ti)'),false);run('p.ship=7');assert.equal(run('refitBank(ti,1)'),false);assert.equal(run('refitTurret(high)'),false);assert.equal(run('refitTurret(ti)'),true);assert.equal(run('refitTurret(ti)'),false);assert.equal(run('mountedGuns().filter(i=>i===ti).length'),1);});
@@ -7394,7 +7395,8 @@ test('every charted planet has reproducible individual geography and weather in 
    observeContact(body,'Visual identification');
    const entry=Object.values(p.notebook).find(e=>e.type==='planet'&&e.name===body.name&&e.system===p.system);
    const path=planetSurfacePath(body,p.system);
-   if(!entry||notebookModel(entry,{sphere:sphereMesh()}).texture!==path)throw Error('Notebook geography differs for '+body.name);
+   const model=entry&&notebookModel(entry,{sphere:sphereMesh()});
+   if((model?.mesh?.surfaceAtlas||model?.texture)!==path)throw Error('Notebook geography differs for '+body.name);
    return [worldMaps.get(path),worldMaps.get(orbitalMaterials[path][2])];
   });
  })`);
@@ -7410,7 +7412,7 @@ test('every charted planet has reproducible individual geography and weather in 
  }
  for(const layer of [0,1]){
   const active=records.filter(([surface,weather])=>{
-   assert.equal(!!weather,surface.kind!=='crater');
+   assert.equal(!!weather,!['crater','redMoon','blueMoon','whiteStar'].includes(surface.kind));
    return layer===0||weather;
   });
   const hashes=active.map(pair=>digest(pair[layer]));
@@ -12441,7 +12443,12 @@ function nativeWreckAudit(system){
  run(`const spec=${JSON.stringify(spec)},system=${JSON.stringify(system)},rad=Math.PI/180,at=q=>V.add(q,spec.offset);
  p=newPilot('free');if(spec.ship)p.ship=U.ships.findIndex(h=>h.registry===spec.ship);p.system=system;p.port=spec.base;spawnLocal();enterFlight();
  const hulls=world.filter(e=>e.outerWreck&&e.kind==='wreck'),table=frontierSurveys[system];
- const fixes=hulls.map((w,i)=>dist(w.pos,at(spec.wrecks[i].slice(0,3)))<1e-9&&[w.pitch,w.yaw,w.roll].every((a,j)=>Math.abs(a-spec.wrecks[i][3+j]*rad)<1e-12));
+ const fixes=hulls.map((w,i)=>{
+  const row=spec.wrecks[i],angles=row.slice(3),solar=system==='Omega-5'||system==='Omega-41';
+  // The independent axis audit checks the original solar rotation for both Rift systems.
+  const expected=solar?solarWreckAttitude(angles):angles.map(a=>a*rad);
+  return dist(w.pos,at(row.slice(0,3)))<1e-9&&[w.pitch,w.yaw,w.roll].every((a,j)=>Math.abs(a-expected[j])<1e-12);
+ });
  const ports=spec.ports.map(([name,x,y,z])=>{const e=laneRoutePort(name);return !!e&&dist(e.pos,at([x,y,z]))<1e-9});
  // Every wreck keeps its retail offset from every listed base and fold, so also from the nearest.
  const bearings=hulls.every((w,i)=>spec.ports.every(([name,x,y,z])=>dist(V.sub(w.pos,laneRoutePort(name).pos),V.sub(spec.wrecks[i].slice(0,3),[x,y,z]))<1e-9));
