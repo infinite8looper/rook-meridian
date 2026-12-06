@@ -18,7 +18,7 @@ function recordSphereWingDamage(e,loss){
  state.damage=(state.damage||0)+loss;
 }
 
-function sphereIncomingTime(e){
+function sphereIncomingMissile(e){
  let nearest=1000,incoming;
  for(const round of bolts){
   if(round.age>=round.ttl||!Number.isInteger(round.missileIndex)||
@@ -28,9 +28,13 @@ function sphereIncomingTime(e){
   const delta=V.sub(e.pos,round.pos),range=V.len(delta);
   if(range<nearest&&V.dot(delta,round.vel)>0){nearest=range;incoming=round}
  }
- if(!incoming)return Infinity;
+ if(!incoming)return null;
  const speed=V.len(incoming.vel),closing=speed-V.dot(e.vel,incoming.vel)/speed;
- return closing>0?nearest/closing:Infinity;
+ return closing>0?{round:incoming,time:nearest/closing}:null;
+}
+
+function sphereIncomingTime(e){
+ return sphereIncomingMissile(e)?.time??Infinity;
 }
 
 function updateSphereFormationDamage(e,dt){
@@ -47,16 +51,21 @@ function updateSphereFormationDamage(e,dt){
 function flySphereCombatStation(e,victim,dt){
  const bank=npcWeaponBank(e),state=bank.formation??={};
  const leader=sphereCombatLead(e);
- if(leader===e){delete state.breakTime;delete state.returning;return false}
- const breaking=state.hitTime!=null||sphereIncomingTime(e)<=2;
+ if(leader===e){delete state.breakTime;delete state.returning;delete state.evade;return false}
+ const incoming=sphereIncomingMissile(e);
+ const breaking=state.hitTime!=null||incoming?.time<=2;
  if(breaking)state.breakTime=(state.breakTime||0)+dt;
  else delete state.breakTime;
  if(breaking&&state.breakTime<15){
-  // This profile leaves formation_exit_mode at its native default (5).
-  // The follower omits station steering and keeps its current course.
-  e.pos=V.add(e.pos,V.mul(e.vel,dt));
+  // Default formation exit mode 5 omits station steering. A close missile
+  // may independently qualify for personal evade steering during that break.
+  if(!flySphereMissileEvade(e,state,incoming,dt)){
+   delete state.evade;
+   e.pos=V.add(e.pos,V.mul(e.vel,dt));
+  }
   state.returning=true;
  }else{
+  delete state.evade;
   if(!victim&&!state.returning)return false;
   const seats=e.cityPatrol?cityPatrolSeats:sphereGuardSeats;
   const offset=V.sub(seats[e.passSlot],seats[leader.passSlot]);
