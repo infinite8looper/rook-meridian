@@ -255,7 +255,7 @@ function saveSaffronPatrols(){
  state.ships=world.filter(e=>e.saffronPatrol&&!e.dead).map(e=>({...combatShipSnapshot(e),route:e.saffronPatrol,fleet:e.patrolFleet,
   slot:e.patrolSlot,group:e.patrolGroup,place:e.patrolPlace,leg:e.patrolLeg,reverse:e.patrolReverse,
   mineStock:e.mineStock,mineDelay:e.mineDelay,missileStock:e.missileStock,retaliating:e.retaliating,aggressed:e.aggressed,fleeing:!!e.fleeing,cruise:e.cruise,cruiseCharge:e.cruiseCharge}));
- state.mines=world.filter(e=>e.saffronMine&&!e.dead).map(e=>({slot:e.patrolOwner,pos:e.pos,vel:e.vel,life:e.life,safe:Math.max(0,e.safeUntil-simTime)}));
+ state.mines=world.filter(e=>e.saffronMine&&!e.dead).map(e=>({slot:e.patrolOwner,damageOwner:e.damageOwner,pos:e.pos,vel:e.vel,life:e.life,safe:Math.max(0,e.safeUntil-simTime)}));
 }
 function restoreSaffronPatrols(restore,arrival){
  const state=p.saffronPatrols;if(!state)return;
@@ -266,7 +266,7 @@ function restoreSaffronPatrols(restore,arrival){
   Object.assign(createSaffronPatroller(route,fleet,slot,group,place,leg,reverse,data.pos),data);
  }
  const mine=Hardware.mine.find(m=>m.id==='mooring');
- for(const m of state.mines||[])patrolMine(mine,m.pos,m.vel,m.life,m.safe,m.slot,'saffron');
+ for(const m of state.mines||[])patrolMine(mine,m.pos,m.vel,m.life,m.safe,m.slot,'saffron',m.damageOwner);
 }
 
 const saffronCompanyEnemies=['Bundschuh','Red Hessians','Xenos','Nomads'];

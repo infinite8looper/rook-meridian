@@ -27,8 +27,8 @@ function buildBadlandsWatch(s){
   rescueActor('watch'+i,'Border picket '+(i+1),U.ships[patrol.hullIndex].model,wing.position(slot),235,true,{...patrol,passSlot:i,yaw:wing.yaw,pitch:wing.pitch});
  }
 }
-function addBadlandsMine({key,pos,vel,life,arm}){
- return add('mine','Picket proximity mine',pos.slice(),{owner:'npc',badlandsMine:key,vel:vel.slice(),scale:1.8,r:4,life,
+function addBadlandsMine({key,pos,vel,life,arm,damageOwner}){
+ return add('mine','Picket proximity mine',pos.slice(),{owner:'npc',badlandsMine:key,damageOwner,vel:vel.slice(),scale:1.8,r:4,life,
   mineSpec:Hardware.mine[0],armedAt:simTime+arm});
 }
 function releaseBadlandsMine(e,r){
@@ -37,12 +37,12 @@ function releaseBadlandsMine(e,r){
    if(r.clock>=(e.nextMine??8)&&range>52&&range<155&&V.dot(axis,behind)<-.72*range){
     const spec=Hardware.mine[0];e.mineStock--;e.nextMine=r.clock+12;
     const pos=V.sub(e.pos,V.mul(axis,18)),vel=V.add(V.mul(e.vel,.3),V.mul(axis,-45));
-    addBadlandsMine({key:e.expeditionRole+'/'+e.mineStock,pos,vel,life:spec.lifetime,arm:spec.arming});soundAt('mine',pos);
+    addBadlandsMine({damageOwner:combatAttackerId(e),key:e.expeditionRole+'/'+e.mineStock,pos,vel,life:spec.lifetime,arm:spec.arming});soundAt('mine',pos);
    }
   }
 }
 function saveBadlandsStores(r){
- r.mines=world.filter(e=>e.badlandsMine&&!e.dead).map(e=>({key:e.badlandsMine,pos:e.pos.slice(),vel:e.vel.slice(),life:e.life,arm:Math.max(0,e.armedAt-simTime)}));
+ r.mines=world.filter(e=>e.badlandsMine&&!e.dead).map(e=>({key:e.badlandsMine,damageOwner:e.damageOwner,pos:e.pos.slice(),vel:e.vel.slice(),life:e.life,arm:Math.max(0,e.armedAt-simTime)}));
 }
 function badlandsOrders(s){
  const r=s.vigilAmbush;

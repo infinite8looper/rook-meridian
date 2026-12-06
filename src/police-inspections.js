@@ -25,6 +25,7 @@ function savePoliceWatch(){
   if(!e||e.dead){record.gone=true;delete record.cargo;if(String(watch.order?.slot)===slot)clearPoliceOrder();continue}
   if(watch.order?.slot===cargoDemandSlot(e)&&(e.docked||e.npcPort||e.npcLane))clearPoliceOrder();
   if(e.ambientRaider)record.raider=combatShipSnapshot(e);
+  record.damageId=e.damageId;record.damageContributors=e.damageContributors;
   record.cargoAge={...e.cargoAge};
   record.fittingHealth={...e.fittingHealth};record.missileStock=e.missileStock;record.disruptorStock=e.disruptorStock;
   Object.assign(record,{pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,
@@ -43,7 +44,7 @@ function restorePoliceWatch(restore,arrival){
   }
   if(!e)continue;
   Object.assign(e,{pos:record.pos.slice(),vel:record.vel.slice(),yaw:record.yaw,pitch:record.pitch,roll:record.roll,
-   policeSeen:record.seen,health:record.health,shield:record.shield,aggressed:record.aggressed,retaliating:record.retaliating,cargo:{...record.cargo},cargoAge:{...record.cargoAge}});
+   damageId:record.damageId,damageContributors:record.damageContributors,policeSeen:record.seen,health:record.health,shield:record.shield,aggressed:record.aggressed,retaliating:record.retaliating,cargo:{...record.cargo},cargoAge:{...record.cargoAge}});
   e.fittingHealth={...record.fittingHealth};
   if(record.missileStock!=null)e.missileStock=record.missileStock;
   if(record.disruptorStock!=null)e.disruptorStock=record.disruptorStock;

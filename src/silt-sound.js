@@ -141,10 +141,10 @@ function inspectPatrolStores(e,mine){
  }
  e.scanReport.magazines=rows.join(', ');
 }
-function patrolMine(spec,pos,vel,life,safe,ownerSlot,group=false){
+function patrolMine(spec,pos,vel,life,safe,ownerSlot,group=false,damageOwner=null){
  const saffron=group==='saffron',claim=group==='claim',packet=group==='packet',owner=world.find(e=>(saffron?e.patrolSlot:claim?e.haulSlot:packet?e.packetSlot:group?e.shelfSlot:e.siltSlot)===ownerSlot&&!e.dead);
  const record=saffron?{saffronMine:spec.id,patrolOwner:ownerSlot}:claim?{claimMine:spec.id,claimOwner:ownerSlot}:packet?{packetMine:spec.id,packetOwner:ownerSlot}:group?{shelfMine:spec.id,shelfOwner:ownerSlot}:{siltMine:spec.id,siltOwner:ownerSlot};
- return add('mine',spec.cartridge,pos,{...record,owner:'npc',ownerId:owner?.id,vel,r:1.2,scale:.65,
+ return add('mine',spec.cartridge,pos,{...record,owner:'npc',ownerId:owner?.id,damageOwner:damageOwner??combatAttackerId(owner),vel,r:1.2,scale:.65,
   life,mineSpec:spec,armedAt:simTime,safeUntil:simTime+safe});
 }
 function layPatrolMine(e,dt,mine){
@@ -183,7 +183,7 @@ function saveSiltPatrol(){
  if(!chartedDawnWorlds()||p.port){delete p.siltPatrol;return}
  state.ships=world.filter(e=>e.siltRole&&!e.dead).map(e=>({...combatShipSnapshot(e),role:e.siltRole,slot:e.siltSlot,pilotLevel:e.pilotLevel,raidGroup:e.raidGroup,
   missileStock:e.missileStock,mineStock:e.mineStock,mineDelay:e.mineDelay,retaliating:e.retaliating,aggressed:e.aggressed}));
- state.mines=world.filter(e=>e.siltMine&&!e.dead).map(e=>({id:e.siltMine,owner:e.siltOwner,pos:e.pos.slice(),vel:e.vel.slice(),life:e.life,safe:Math.max(0,e.safeUntil-simTime)}));
+ state.mines=world.filter(e=>e.siltMine&&!e.dead).map(e=>({id:e.siltMine,owner:e.siltOwner,damageOwner:e.damageOwner,pos:e.pos.slice(),vel:e.vel.slice(),life:e.life,safe:Math.max(0,e.safeUntil-simTime)}));
 }
 function restoreSiltPatrol(restore,arrival){
  const state=p.siltPatrol;if(!state)return;
@@ -194,6 +194,6 @@ function restoreSiltPatrol(restore,arrival){
   if(saved.pilotLevel==null&&role==='hunter'&&saved.raidGroup&&saved.raidGroup!=='silt/'+slot)e.pilotLevel=17;
  }
  for(const mine of state.mines||[]){
-  const spec=Hardware.mine.find(m=>m.id===mine.id);if(spec)patrolMine(spec,mine.pos,mine.vel,mine.life,mine.safe,mine.owner);
+  const spec=Hardware.mine.find(m=>m.id===mine.id);if(spec)patrolMine(spec,mine.pos,mine.vel,mine.life,mine.safe,mine.owner,false,mine.damageOwner);
  }
 }

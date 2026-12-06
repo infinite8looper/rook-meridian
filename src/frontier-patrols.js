@@ -48,7 +48,7 @@ function saveFrontierPatrol(){
  if(p.port){delete p.frontierPatrol;return}
  state.ships=world.filter(e=>e.frontierSlot!=null&&!e.dead).map(e=>({
   frontierSlot:e.frontierSlot,pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,
-  fire:e.fire,health:e.health,maxHealth:e.maxHealth,fittingHealth:e.fittingHealth,weaponBank:e.weaponBank
+  damageId:e.damageId,damageContributors:e.damageContributors,fire:e.fire,health:e.health,maxHealth:e.maxHealth,fittingHealth:e.fittingHealth,weaponBank:e.weaponBank
  }));
  state.cargo=world.filter(e=>e.frontierPrize&&!e.dead).map(e=>({index:e.equipmentIndex,pos:e.pos.slice()}));
 }

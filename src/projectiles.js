@@ -1,4 +1,25 @@
 'use strict';
+// Retail keeps one running damage total per ship, in first-hit order. A saved
+// attacker needs the same identity after sector actors receive new runtime IDs.
+function combatAttackerId(ship){
+ if(!ship)return null;
+ if(ship.regionalSlot!=null)return 'regional/'+p.system+'/'+ship.regionalSlot;
+ if(ship.damageId==null){p.nextDamageId=(p.nextDamageId||0)+1;ship.damageId=p.nextDamageId}
+ return ship.damageId;
+}
+function recordCombatDamage(ship,attacker,amount){
+ if(!attacker||!(amount>0)||!Number.isFinite(amount))return;
+ const totals=ship.damageContributors??=[],previous=totals.find(row=>row[0]===attacker);
+ if(previous)previous[1]+=amount;
+ else totals.push([attacker,amount]);
+}
+function playerEarnedPhantomLoot(ship){
+ let winner=null,highest=0;
+ for(const [attacker,amount] of ship.damageContributors||[]){
+  if(amount>=highest){highest=amount;winner=attacker}
+ }
+ return winner==='player'&&highest>0;
+}
 // Sweep each travel segment and resolve the nearest surface, independent of world insertion order.
 function pilotShotContact(from,to,pilotFrom,pilotFraction=1){
  const motion=pilotFrom?V.sub(flight.pos,pilotFrom):[0,0,0];
@@ -43,6 +64,7 @@ function applyProjectileImpact(b,hit){b.age=b.ttl;b.pos=hit.point.slice();if(b.w
   const gun=U.guns[b.weaponIndex],hullDamage=gun?.munitionHull>0?pilotHullUnits(gun.munitionHull*b.damage/gun.damage):b.damage;
   takeHit(hullDamage,b.weaponKind,b.shieldDamage??b.damage,hit);return
  }const e=hit.entity,player=b.who==='player';
+ const attacker=player?'player':b.damageOwner??combatAttackerId(getE(b.source));
  if(isWalkerRig(e)){burst(hit.point,'#f4bf85',5,18);if(player)angerWalkerRig(e);return}
  if(player&&e.burialSerial&&e.kind==='wreck'){openDawnStores(e,hit.point);return}
  if(e.driftBreach&&getE(b.source)?.driftGallery)markDriftBreach(e,hit.point);
@@ -63,7 +85,7 @@ function applyProjectileImpact(b,hit){b.age=b.ttl;b.pos=hit.point.slice();if(b.w
   return;
  }
  if(e.depotSlot>=5&&finishDepotHit(e)){
-  hurt(e,1e6,1e6,'explosive',player);return;
+  hurt(e,1e6,1e6,'explosive',player,false,attacker);return;
  }
  if(e.kind==='decoy'){e.dead=true;burst(e.pos,'#dcf9ff',8,25);return}
  if(e.torpedoSerial){clearDefenseTorpedo(e);return}
@@ -75,7 +97,7 @@ function applyProjectileImpact(b,hit){b.age=b.ttl;b.pos=hit.point.slice();if(b.w
  if(e.kind==='hazard'){e.health-=b.damage;if(e.health<=0)explodeHazard(e);return}
  if(e.kind==='station'){hitWatchPort(e,b.damage,getE(b.source),b.missileModel,hit.point);defenseImpact(e,b.damage,!!b.missileModel)}
  if(witnessMissileImpact(e,b))return;
- if(e.kind==='enemy'||e.kind==='traffic'){if(e.colonyWatch!=null&&applyKesselHit(e,b))return;if(e.recoveryCapital)carrierHullStrike(e,b,hit.point);if(player&&e.watchRole==='survey'&&hitSurveyDrive(e,b.damage,V.unit(b.vel),b.disrupt,player))return;if(b.disrupt)disruptNpcCruise(e);hurt(e,hitNpcFitting(e,hit.mount,b.damage,hit.point,player),b.shieldDamage,b.weaponKind,player,b.patrolCrossfire);return}
+ if(e.kind==='enemy'||e.kind==='traffic'){if(e.colonyWatch!=null&&applyKesselHit(e,b))return;if(e.recoveryCapital)carrierHullStrike(e,b,hit.point);if(player&&e.watchRole==='survey'&&hitSurveyDrive(e,b.damage,V.unit(b.vel),b.disrupt,player))return;if(b.disrupt)disruptNpcCruise(e);hurt(e,hitNpcFitting(e,hit.mount,b.damage,hit.point,player,attacker),b.shieldDamage,b.weaponKind,player,b.patrolCrossfire,attacker);return}
  if(e.kind==='escort'){foundryProjectileHit(e,b.damage);damageEscort(e,b.damage,b.shieldDamage??b.damage,b.weaponKind,player,hit.mount,hit.point);return}
  if(e.kind==='rock'&&player){
   e.hp=(e.hp??26)-b.damage;burst(hit.point,'#bf9877',5,21);

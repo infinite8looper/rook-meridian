@@ -28,7 +28,10 @@ function detonateMine(mine){
   if(target.kind==='player')takeHit(damage,'explosive',shield);
   else if(target.ashbyPod)damageAshbyPod(target,damage,target.pos);
   else if(target.kind==='escort')damageEscort(target,damage,shield,'explosive',mine.owner==='player');
-  else if(world.includes(target))hurt(target,damage,shield,'explosive',mine.owner!=='npc');
+  else if(world.includes(target)){
+   const attacker=mine.owner==='player'?'player':mine.damageOwner??combatAttackerId(getE(mine.ownerId));
+   hurt(target,damage,shield,'explosive',mine.owner!=='npc',false,attacker);
+  }
  }
  return true;
 }

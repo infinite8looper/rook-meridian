@@ -149,7 +149,7 @@ function saveShelfTraffic(){
  state.ships=world.filter(e=>e.shelfRole&&!e.dead).map(e=>({...combatShipSnapshot(e),role:e.shelfRole,slot:e.shelfSlot,level:e.shelfLevel,raidGroup:e.raidGroup,
   area:e.shelfArea,leg:e.shelfLeg,home:e.shelfHome,outbound:e.shelfOutbound,cargo:{...e.cargo},missileStock:e.missileStock,mineStock:e.mineStock,
   mineDelay:e.mineDelay,aggressed:e.aggressed,retaliating:e.retaliating,port:e.npcPort?{...e.npcPort,port:undefined,berthRoute:e.npcPort.berthRoute?{...e.npcPort.berthRoute,frame:undefined}:undefined}:null}));
- state.mines=world.filter(e=>e.shelfMine&&!e.dead).map(e=>({type:e.shelfMine,slot:e.shelfOwner,pos:e.pos.slice(),vel:e.vel.slice(),life:e.life,safe:Math.max(0,e.safeUntil-simTime)}));
+ state.mines=world.filter(e=>e.shelfMine&&!e.dead).map(e=>({type:e.shelfMine,slot:e.shelfOwner,damageOwner:e.damageOwner,pos:e.pos.slice(),vel:e.vel.slice(),life:e.life,safe:Math.max(0,e.safeUntil-simTime)}));
 }
 function restoreShelfTraffic(restore,arrival){
  const state=p.shelfTraffic;if(!state)return;
@@ -165,5 +165,5 @@ function restoreShelfTraffic(restore,arrival){
    if(['launch','approach'].includes(port.phase))reserveShutters(hub,Math.max(0,port.duration-port.age));
   }
  }
- for(const m of state.mines||[]){const spec=Hardware.mine.find(s=>s.id===m.type);if(spec)patrolMine(spec,m.pos,m.vel,m.life,m.safe,m.slot,true)}
+ for(const m of state.mines||[]){const spec=Hardware.mine.find(s=>s.id===m.type);if(spec)patrolMine(spec,m.pos,m.vel,m.life,m.safe,m.slot,true,m.damageOwner)}
 }
