@@ -451,7 +451,7 @@ Browser note: native Chrome automation follows the active window. Keep the game 
   - [x] Pair the four independent systems the jump-link match could not tell apart. Base positions settle them. [Pairing](RESEARCH.md#the-four-independent-systems)
   - [x] Far Passage's Hawk wreck carries its two particle guns. Northwake has no native wrecks.
   - [x] Recover the six independent freight pods and armored transport stores from Aster’s three wrecks. [Freight manifests](RESEARCH.md#aster-shipping-lanes-defense-stations-and-freight-wrecks)
-  - [ ] Lens Reach (2).
+  - [x] Both Lens Reach wrecks, including the two independently recoverable pharmaceutical pods and the three loose gun fittings. [Chart and manifests](RESEARCH.md#lens-reach-lanes-and-wrecks)
 - [x] Complete the native mining tables of the frontier systems. All 39 charted frontier fields are minable with the charted yield range, difficulty and mobile rocks.
 - [ ] Mine the 30 remaining house fields: Crownwell 1, Ironmere 3, Greenwater 5, Highfell 3, Meridian 5, Sunward 3, Red Mesa 2, Cinder Reach 6 and Ashenwald 2. These systems still fly generated layouts, so each needs its surveyed chart first. Gold, Silver, Copper, Cobalt and Diamonds fields need a rock look. Scholar’s Reach, Greyhaven and Eisenmark are done.
 - [x] Restore zero yield to charted fixed rock and the Alborada’s hull plates. Verify beam impacts in Drift-23, Hollow Dusk, Drift-37, Hollow Lantern, Hollow Dawn and Rift-7, plus loaded mobile cultures and scrap. [Frontier mining census](RESEARCH.md#frontier-mining-census)

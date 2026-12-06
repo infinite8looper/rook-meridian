@@ -112,3 +112,32 @@ registerNativeWrecks('Cortez',{offset:[-3092,50,-23138]},[
   rumor:'“Ten bars of gold went west in an armoured lighter, and the insurers paid out inside the week. She is west of Juniper Anchor and north of its line, two kilometres under the plane.”',
   note:'Ten bars in a strongroom, and the door is standing open. Nothing was taken. Six turrets came off their collars when I asked. Three would not.'}
 ]);
+
+// The two interchanges in Iw06 are open space between consecutive lane ends.
+registerNativeWrecks('Galileo',{
+ offset:[43073,50,34281],orientStations:true,legacyPort:'Galileo I',wreckFuseDamage:retailGunDamage(10).damage,
+ ports:[
+  ['Leiden Base',-43247,-33661,0],['Padua Base',-20375,22166,0],
+  ['gate:Colorado',-638,37264,-35],['gate:Shikoku',10194,-50276,151],
+  ['hole:Colorado',-16788,24596,0],['hole:Kepler',-42308,-28758,90],['hole:Shikoku',-43012,-41995,180]
+ ],lanes:[
+  {from:'gate:Colorado',to:'South Lens interchange',rings:[[836,35141],[5176,29024],[9515,22907],[13855,16790],[18195,10673]]},
+  {from:'South Lens interchange',to:'North Lens interchange',rings:[[18135,9034],[13432,3192],[8728,-2650],[4025,-8492],[-679,-14333],[-5383,-20175]]},
+  {from:'gate:Shikoku',to:'North Lens interchange',rings:[[9024,-47983],[5368,-41434],[1712,-34886],[-1944,-28337],[-5600,-21789]]}
+ ],place(){
+  world=world.filter(e=>e.name!=='Galileo I');
+  placeLensLookouts();
+  for(const [name,x,z] of [['South Lens interchange',18165,9853.5],['North Lens interchange',-5491.5,-20982]]){
+   add('beacon',name,nativeWreckPoint('Galileo',[x,0,z]),{laneJunction:true,r:9,scale:3});
+  }
+  for(const e of world)if(e.kind==='hole')e.chartedFold=true;
+ }
+},[
+ // The solar archetype references co_fighter.cmp. The similarly named loot record uses pi_freighter.
+ {name:'Counterweight',hull:'Legionnaire',pos:[-15553,300,9164],angles:[20,0,20],gun:'Vassago',turret:['Badariel Turret',1],cargo:['Artifacts',20],
+  rumor:'“The Counterweight never made her turn for the Colorado hole. Her last call put her above the traffic plane, northeast of the southern rock berth.”',
+  note:'A brass weight hangs over the pilot’s chart. They used it to hold the paper down. The cargo seals are still intact.'},
+ {name:'Night Dispensary',hull:'Two-pod Transport',scale:18,pos:[-22457,600,-29901],angles:[20,0,80],podPaint:'#975449',fixedTurrets:5,pods:[10,10],cargo:['Pharmaceuticals',20],
+  rumor:'“Look east of the northern rock berth for two red medicine pods. The Night Dispensary filed a separate claim ticket for each one.”',
+  note:'Each red pod has its own cold-chain recorder. The clocks stopped five minutes apart. Ten cases in each, all stamped for the same ward.'}
+]);

@@ -1,5 +1,9 @@
 # Rook Meridian handoff
 
+## December 6 · Lens Reach salvage and chart
+
+The postcampaign and free-flight Lens Reach survey covers two rock bases, two gates, three hidden passages, three lane segments with sixteen rings, and both source wrecks. The home berth stays at its existing coordinates. In a live Chrome flight each lane worked in both directions, with the pilot exiting 95 m beyond the far ring. Surface fire on Counterweight released two Matins, one Tollkeeper turret and its artifact hold. Night Dispensary’s two medicine pods survived independent recovery and pilot reload. Run `node --test tests/lens-wrecks.test.mjs`. System-specific clouds, rock defenses, docking hardware and ambient traffic are separate items.
+
 ## December 6 · Drift-23 company platforms and blast damage
 
 Seven corporate guard platforms now have eight independently tracked guns and two missile mounts at their original sockets, with a separate mass-produced hull. Normal browser flight verified all ten weapons, targetable launchers and missiles that retain owner, speed, position and flight time after reload. An explosion can damage a platform gun outside the hull’s damage radius. Check `tests/company-platforms.test.mjs` and the Drift-23 company entry in `docs/RESEARCH.md`. Independent geometry checks covered twelve blast locations across the ice, ore and manufactured platforms.
