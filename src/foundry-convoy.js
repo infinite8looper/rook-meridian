@@ -411,6 +411,7 @@ function saveFoundryFlight(){
     const flightState=enemy.dead?{lost:true}:{pos:enemy.pos.slice(),vel:enemy.vel.slice(),yaw:enemy.yaw,
       pitch:enemy.pitch,roll:enemy.roll,health:enemy.health,shield:enemy.shield,fire:enemy.fire,
       cmStock:enemy.cmStock,pass:enemy.pass?.slice()};
+    if(!enemy.dead&&enemy.fittingHealth)flightState.fittingHealth={...enemy.fittingHealth};
     if(!enemy.dead&&enemy.foundryPass!==undefined&&enemy.weaponBank)
       flightState.weaponBank={...enemy.weaponBank,ready:{...enemy.weaponBank.ready}};
     if(enemy.foundryWard)state.ward={...flightState,npcLane:enemy.npcLane?{...enemy.npcLane}:null};

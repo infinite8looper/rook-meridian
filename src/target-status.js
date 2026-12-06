@@ -45,10 +45,10 @@ function schematicMounts(e){
  const guns=npcWeaponMounts(e,true),rows=[...e.scanReport.weapons,...(e.scanReport.launchers||[])];
  const mounts=[...guns,...npcLauncherMounts(e,true)];
  return mounts.filter(m=>rows.some(row=>row.key===m.key)).map((m,i)=>{
-  const strength=npcFittingStrength(m),hp=e.fittingHealth?.[m.key]??strength;
+  const strength=npcFittingConditionScale(m),hp=e.fittingHealth?.[m.key]??strength;
   const anchor=m.launcher?npcLauncherRack(e,m.key).pos:npcMountPose(e,m,guns).anchor;
   const name=(m.launcher?U.secondaries:U.guns)[m.index].name;
-  return {...m,name,number:i+1,integrity:Math.ceil(100*hp/strength),anchor};
+  return {...m,name,number:i+1,integrity:ceilCaseReading(100*hp/strength),anchor};
  });
 }
 function statusFrame(compact=false){

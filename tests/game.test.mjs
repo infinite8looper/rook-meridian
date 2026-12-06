@@ -8379,7 +8379,8 @@ test('enemy fire strips one exposed pilot gun while shields protect fitted equip
   const wear=gunSocketWear(mount);const fullHull=p.hull;save();
   const saved=readStore(slotKey(p.slot),null);p=JSON.parse(JSON.stringify(saved));
   flight.weaponPanel=true;const shown=weaponBankHTML();
-  shot.damage=30;const second=projectileImpact(shot,from,to);applyProjectileImpact(shot,second);
+  const expectedOverflow=5;shot.damage=(pilotGunStrength(0)+expectedOverflow)/.78-shot.damage;
+  const second=projectileImpact(shot,from,to);applyProjectileImpact(shot,second);
   const survivors=[];visitPlayerEquipment(flight,{fitting(name){survivors.push(name)},mesh(){}});
   firePrimary('0');const emptyFire=bolts.length;firePrimary('1');`);
  assert.equal(run('protectedGun'),true);assert.equal(run('first.mount.key'),'0');
@@ -8387,7 +8388,7 @@ test('enemy fire strips one exposed pilot gun while shields protect fitted equip
  assert.equal(run('p.gunStock[0]'),1);assert.deepEqual([...run('p.mounts')],[null,0]);
  assert.ok(run('!survivors.includes("Gun 1")&&survivors.includes("Gun 2")'));
  assert.equal(run('emptyFire'),0);assert.equal(run('bolts.length'),1);
- assert.ok(Math.abs(run('p.hull-(100-(38*.78-fittingStrength(0)))'))<1e-6);
+ assert.ok(Math.abs(run('p.hull-(fullHull-expectedOverflow)'))<1e-6);
 });
 
 test('damaged duplicate guns follow refits, locker sales, jettison and repair transactions',()=>{

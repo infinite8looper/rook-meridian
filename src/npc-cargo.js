@@ -20,7 +20,7 @@ function scanShip(e){
  const weapons=npcWeaponMounts(e,true).map(m=>{
   const g=U.guns[m.index],rate=heavy?Number((1/batteryRefireTime(e,g)).toFixed(2)):g.rate;
   const remaining=e.fittingHealth?.[m.key];
-  return {key:m.key,label:m.label,index:m.index,name:g.name,tier:g.tier,rate,range:g.range,condition:remaining==null?undefined:Math.ceil(100*remaining/fittingStrength(m.index))};
+  return {key:m.key,label:m.label,index:m.index,name:g.name,tier:g.tier,rate,range:g.range,condition:remaining==null?undefined:ceilCaseReading(100*remaining/gunConditionScale(m.index))};
  });
  const gun=weapons.find(m=>m.condition!==0);
  e.scanStarted=simTime;e.scanned=true;e.scanReport={time:simTime,weapons,capacitor:heavy?null:Math.round(e.weaponBank?.energy??100),cargo:{...npcCargo(e)},ship:heavy?e.vesselClass||e.name:hull?.name||e.name,role:e.structure?'Installation':e.capital?'Capital ship':hull?.role||'Ship',faction:e.faction||'Unidentified',weapon:gun?.name||'No operational guns',weaponClass:gun?.tier,shield:e.shield||0,shieldType:e.shieldType||'Unidentified',hull:e.health,maxHull:e.maxHealth};
@@ -28,7 +28,7 @@ function scanShip(e){
   e.scanReport.launchers=npcLauncherMounts(e,true).map(m=>{
    const spec=U.secondaries[m.index],strength=npcFittingStrength(m),hp=e.fittingHealth?.[m.key]??strength;
    observeWare('launcher',m.index,'Ship scan');
-   return {key:m.key,index:m.index,name:spec.name,label:m.label,tier:spec.tier,condition:Math.ceil(100*hp/strength)};
+   return {key:m.key,index:m.index,name:spec.name,label:m.label,tier:spec.tier,condition:ceilCaseReading(100*hp/strength)};
   });
  }
  if(e.siltRole||e.shelfRole||e.walkerPacket||e.claimEscort)inspectPatrolStores(e,e.walkerPacket||e.claimEscort?'mooring':e.shelfMineType||siltFleets[e.siltRole].mine);

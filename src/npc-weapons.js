@@ -94,23 +94,49 @@ function npcLauncherRack(e,key){
 function npcFittingStrength(mount){
  return mount.launcher?U.secondaries[mount.index].hitPoints*.15:fittingStrength(mount.index);
 }
+function npcFittingConditionScale(mount){
+ return mount.launcher?npcFittingStrength(mount):gunConditionScale(mount.index);
+}
 function hasTargetableFittings(e){
  return (e.kind==='enemy'||e.kind==='traffic'||e.kind==='escort'&&e.depotTube)&&isFlightVessel(e)&&
   !e.capital&&!e.prisonTransport&&!e.kesselHull&&!twinBatteryShip(e)&&!!U.ships[e.model];
 }
-function fittingStrength(index){
+// Existing saves, salvage canisters and mission snapshots express a gun's
+// wear in these units. A given fraction has the same meaning on any hull.
+function gunConditionScale(index){
  return 12+4*U.guns[index].tier;
+}
+function fittingStrength(index){
+ const hp=U.guns[index].hitPoints;
+ return hp===undefined?gunConditionScale(index):hp*.15;
+}
+function pilotGunStrength(index){
+ const hp=U.guns[index].hitPoints;
+ return hp===undefined?gunConditionScale(index):pilotHullUnits(hp);
+}
+function ceilCaseReading(value){
+ // Case conversion can turn an exact percentage or credit into the next float.
+ const nearest=Math.round(value);
+ return nearest>0&&Math.abs(value-nearest)<=16*Number.EPSILON*value?nearest:Math.ceil(value);
+}
+function caseAfterImpact(remaining,damage,capacity){
+ // Converting a partially damaged case through save units can leave a few
+ // ulps on an exact final shot. Zero ends the mount's firing and salvage.
+ const after=remaining-damage;
+ return Math.abs(after)<=capacity*1e-12?0:after;
 }
 function hitNpcFitting(e,mount,damage,point,playerCredit){
  if(!mount||e.shield>0||damage<=0)return damage;
  const condition=e.fittingHealth??={};
- const before=condition[mount.key]??npcFittingStrength(mount);
+ const capacity=npcFittingStrength(mount),scale=npcFittingConditionScale(mount);
+ const unit=capacity/scale,before=condition[mount.key]==null?capacity:condition[mount.key]*unit;
  if(before<=0)return damage;
- condition[mount.key]=Math.max(0,before-damage);
+ const after=caseAfterImpact(before,damage,capacity);
+ condition[mount.key]=Math.max(0,after)/unit;
  burst(point,'#ffb879',condition[mount.key]?4:12,19);
  if(!condition[mount.key]&&e.trackedGun===mount.key)delete e.trackedGun;
  if(!condition[mount.key]&&playerCredit)notify(e.name+' · '+mount.label+' destroyed');
- return Math.max(0,damage-before);
+ return Math.max(0,-after);
 }
 function updateNpcEquipment(e,axis,dt,targetShip=null){
  if((!['enemy','traffic'].includes(e.kind)&&e.freightSlot===undefined&&e.depotFlight==null&&!e.prisonBatteries)||e.structure||e.capital)return;

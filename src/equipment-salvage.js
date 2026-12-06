@@ -26,7 +26,7 @@ function dropShipEquipment(e,roll){
  const worth=pilotWorth();let first=null,released=0;
  for(const {mount,count} of kinds.values()){
   if((roll??Math.random())>=weaponDropChance(U.guns[mount.index],count,worth))continue;
-  const max=fittingStrength(mount.index),remaining=e.fittingHealth?.[mount.key]??max;
+  const max=gunConditionScale(mount.index),remaining=e.fittingHealth?.[mount.key]??max;
   const pod=equipmentCanister(mount.index,V.add(e.pos,[12+9*released++,4,0]),max-remaining);first??=pod;
  }
  return first;
@@ -54,7 +54,7 @@ function equipmentCargoBody(){
  for(const [key,count] of Object.entries(stock)){
   const index=Number(key),used=gunCopies(mounted,index),spare=count-used;
   if(spare<=0)continue;
-  const wear=gunWear(index,used),condition=wear?' · Next spare '+Math.ceil(100*(1-wear/fittingStrength(index)))+'% integrity':'';
+  const wear=gunWear(index,used),condition=wear?' · Next spare '+ceilCaseReading(100*(1-wear/gunConditionScale(index)))+'% integrity':'';
   rows.push('<div class="equiprow"><div><b>'+esc(U.guns[index].name)+'</b><div class="small">'+spare+' spare · class '+U.guns[index].tier+condition+'</div></div>'+
    button('Jettison one','jettisongun:'+index,'smallBtn','',!!p.port)+'</div>');
  }

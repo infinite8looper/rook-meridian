@@ -39,10 +39,12 @@ function damagePilotGun(mount,damage,point){
  const turret=mount.key.startsWith('t'),slot=Number(turret?mount.key.slice(1):mount.key);
  const bank=turret?p.turretMounts:(p.mounts??=[p.gun]);
  if(bank?.[slot]!==mount.index)return damage;
- const index=mount.index,copy=gunCopies(bank,index,slot),capacity=fittingStrength(index);
- const remaining=capacity-gunWear(index,copy);
- if(damage<remaining){
-  p.gunWear??={};(p.gunWear[index]??=[])[copy]=capacity-remaining+damage;
+ const index=mount.index,copy=gunCopies(bank,index,slot),scale=gunConditionScale(index);
+ const capacity=pilotGunStrength(index),wear=gunWear(index,copy);
+ const remaining=capacity*(1-wear/scale);
+ const after=caseAfterImpact(remaining,damage,capacity);
+ if(after>0){
+  p.gunWear??={};(p.gunWear[index]??=[])[copy]=wear+damage*scale/capacity;
  }else{
   removeGunCopy(index,copy);
   bank[slot]=null;
@@ -52,8 +54,8 @@ function damagePilotGun(mount,damage,point){
   if(p.weaponStandby)delete p.weaponStandby[mount.key];
   notify(mount.label+' destroyed · '+U.guns[index].name);
  }
- burst(point,'#ffb879',damage>=remaining?12:4,19);
- return Math.max(0,damage-remaining);
+ burst(point,'#ffb879',after<=0?12:4,19);
+ return Math.max(0,-after);
 }
 function hardpointKey(number){
  const slot=number-1;
@@ -84,7 +86,7 @@ function weaponBankHTML(){
  const rows=mounts.map(m=>{
   const armed=weaponEnabled(m.key),limit=flight.mountAim?.[m.key]?.limit;
   const classes='weapon-mount '+(armed?'armed':'standby')+(limit?' limited':'');
-  const wear=gunSocketWear(m),condition=wear?' · '+Math.ceil(100*(1-wear/fittingStrength(m.index)))+'% integrity':'';
+  const wear=gunSocketWear(m),condition=wear?' · '+ceilCaseReading(100*(1-wear/gunConditionScale(m.index)))+'% integrity':'';
   const hint=mountTriggerHint(m);
   return '<button class="'+classes+'" data-action="weapon:'+m.key+'" aria-pressed="'+armed+'" title="'+esc(m.label+' · '+m.shortcut+hint)+'"><span>'+
    esc(m.label+' · '+U.guns[m.index].name)+'</span><small>'+esc(m.shortcut)+' · '+weaponMountStatus(m.key)+condition+hint+'</small></button>';
