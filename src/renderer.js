@@ -160,7 +160,7 @@ class SpaceRenderer{
     float density=smoothstep(.014,.22,dot(color,vec3(.23,.59,.18)));
     return color*(1.+(filaments-.5)*1.9*density*interstellarMix);
   }
-  vec3 cloudLight(sampler2D atlas, vec3 dir, vec3 observer, vec3 tint){
+  vec3 cloudLight(sampler2D atlas, vec3 dir, vec3 observer, vec3 tint,float sight){
     if(sheetEye.w>0.)return tint*(.84+.12*dir.y);
     vec3 q=normalize(dir+sin(observer*.00028)*.14);
     vec2 uv=vec2(.5+atan(q.x,q.z)/6.283185,.5-asin(clamp(q.y,-1.,1.))/3.14159);
@@ -171,7 +171,7 @@ class SpaceRenderer{
       // Blend the distant sky and every hull on the same sightline toward that light.
       float bank=.5+.24*sin(dot(q,vec3(2.3,3.1,2.6)))+.16*sin(dot(q,vec3(-4.2,2.1,.7))+.55);
       vec3 ambient=tint*(.40+.47*bank+.19*light)+dust*vec3(.035,.045,.065);
-      return shelfAir.x>0.?shelfCloud(ambient,dir,observer):ambient;
+      return shelfAir.x>0.?shelfCloud(ambient,dir,observer,sight):ambient;
     }
     return nebulaLight(tint*(.28+1.85*light)+dust*vec3(.48,.44,.37),dir);
   }`;
@@ -571,7 +571,7 @@ class SpaceRenderer{
    float revealDistance=dot(loc,revealPlane.xyz)-revealPlane.w;
    if(revealDistance<0.)discard;
    result+=vec3(.30,.67,.94)*(1.-smoothstep(0.,.15,revealDistance));
-   if(fogDensity>0.)result=mix(cloudLight(envTex,-view,eye,fogColor),result,exp(-fogDensity*.65*cloudPath(-view,length(fromEye))));
+   if(fogDensity>0.)result=mix(cloudLight(envTex,-view,eye,fogColor,length(fromEye)),result,exp(-fogDensity*.65*cloudPath(-view,length(fromEye))));
    float alpha=mode==25?.16+.57*pow(1.-clamp(dot(nn,view),0.,1.),3.):mode==15?.12+.42*col.r:1.;
    gl_FragColor=vec4(result,alpha);}`);
   this.sky=program(`attribute vec2 uv;varying vec2 xy;void main(){xy=uv;gl_Position=vec4(uv,1.,1.);}`,
@@ -602,7 +602,7 @@ class SpaceRenderer{
   if(city>.5&&stellarColor.g>0.)sky=mix(sky,vec3(.80,1.,.77)*dot(sky,vec3(.27,.62,.11)),.54);
   float sun=max(dot(d,normalize(vec3(-.52,.68,-.49))),0.);
   if(stellarRadius==0.)sky+=vec3(1.,.75,.49)*(.18*pow(sun,85.)+1.35*pow(sun,2600.));
-  if(fogDensity>0.)sky=mix(cloudLight(tex,d,eye,fogColor),sky,exp(-fogDensity*(sheetEye.w>0.?.65*cloudPath(d,1.e7):skyFogPath)));
+  if(fogDensity>0.)sky=mix(cloudLight(tex,d,eye,fogColor,1.e7),sky,exp(-fogDensity*(sheetEye.w>0.?.65*cloudPath(d,1.e7):skyFogPath)));
   if(stellarRadius>0.){
    float radial=length(d-stellarAxis)/stellarRadius;
    vec3 surface=normalize(d-stellarAxis+stellarAxis*stellarRadius*sqrt(max(0.,1.-radial*radial)));
@@ -1117,7 +1117,7 @@ class SpaceRenderer{
   const light=basis.map((axis,i)=>V.dot(axis,lamp)/scale[i]),sx=w/(2*this.lens[0]),sy=h/(2*this.lens[1]);
   const fog=this.fog?.density?rgb(this.fog.color):null;
   let fogDistance=V.len(relative);
-  if(fog&&this.fog.shelfWeather&&fogDistance>0){const change=shelfScatter(this.fog.shelfWeather,this.cam.eye,V.mul(relative,1/fogDistance));for(let k=0;k<3;k++)fog[k]=clamp(fog[k]*.65+change[k],0,1)}
+  if(fog&&this.fog.shelfWeather&&fogDistance>0){const change=shelfScatter(this.fog.shelfWeather,this.cam.eye,V.mul(relative,1/fogDistance),fogDistance);for(let k=0;k<3;k++)fog[k]=clamp(fog[k]*.65+change[k],0,1)}
   if(fog&&this.fog.sheet&&fogDistance>0)fogDistance=Math.min(fogDistance,dustColumn(this.fog,V.mul(relative,1/fogDistance)));
   if(fog&&this.fog.voidRadius&&fogDistance>0){
    const center=this.fog.voidOffset,along=V.dot(center,relative)/fogDistance;

@@ -42,8 +42,17 @@ function pilotShotContact(from,to,pilotFrom,pilotFraction=1){
 // while that step's projectiles advance, so a shot is swept against the ship's
 // whole movement in the step and not just its final position.
 let vesselStepOrigins=null;
-function projectileImpact(b,from,to,pilotFrom=null,pilotFraction=1,travel=0){const fuse=guidedFuseImpact(b,from,to,pilotFrom,pilotFraction,travel);const delta=V.sub(to,from),length=V.len(delta);if(length<1e-8)return fuse;const axis=V.mul(delta,1/length);let nearest=fuse,best=fuse?fuse.fraction*length:length+1e-7;
- for(const e of world){if(e.dead||e.docked||e.id===b.source||(b.decoy!==e.id&&!e.strikeCore&&!e.veilPart&&!isBorderHardware(e)&&!isFreightCase(e)&&!e.ashbyPod&&!e.surveySite&&!e.surveyRecorder&&!e.oreAid&&!e.contraband&&!['enemy','traffic','escort','rock','planet','station','wreck','lairHull','kesselFrame','kesselWreck','gate','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;
+function projectileImpact(b,from,to,pilotFrom=null,pilotFraction=1,travel=0){
+ let nearest=guidedFuseImpact(b,from,to,pilotFrom,pilotFraction,travel);
+ const delta=V.sub(to,from),length=V.len(delta),axis=length>=1e-8?V.mul(delta,1/length):null;
+ let best=nearest?nearest.fraction*length:length+1e-7;
+ for(const e of world){
+  if(e.flareSpec){
+   const hit=(!e.dead||e.expired)&&retailFlareImpact(b,e,from,to,pilotFraction,travel);
+   if(hit&&(!nearest||hit.fraction<nearest.fraction)){nearest=hit;best=hit.fraction*length}
+   continue;
+  }
+  if(!axis||e.dead||e.docked||e.id===b.source||(b.decoy!==e.id&&!e.strikeCore&&!e.veilPart&&!isBorderHardware(e)&&!isFreightCase(e)&&!e.ashbyPod&&!e.surveySite&&!e.surveyRecorder&&!e.oreAid&&!e.contraband&&!['enemy','traffic','escort','rock','planet','station','wreck','lairHull','kesselFrame','kesselWreck','gate','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;
   const margin=b.who==='player'&&['enemy','traffic'].includes(e.kind)?(prefs.assist?3:1):0;
   const origin=vesselStepOrigins?.get(e);
   if(origin){
@@ -56,7 +65,7 @@ function projectileImpact(b,from,to,pilotFrom=null,pilotFraction=1,travel=0){con
   }
   const hit=weaponRayContact(from,axis,e,Math.min(length,best),margin);if(hit&&hit.distance<best){best=hit.distance;nearest={entity:e,mount:hit.mount,fraction:best/length,point:V.mix(from,to,best/length)}}
  }
- if(b.who==='enemy'){const hit=pilotShotContact(from,to,pilotFrom,pilotFraction);if(hit&&hit.fraction*length<best)nearest={player:true,mount:hit.mount,fraction:hit.fraction,point:V.mix(from,to,hit.fraction)}}
+ if(axis&&b.who==='enemy'){const hit=pilotShotContact(from,to,pilotFrom,pilotFraction);if(hit&&hit.fraction*length<best)nearest={player:true,mount:hit.mount,fraction:hit.fraction,point:V.mix(from,to,hit.fraction)}}
  return nearest;
 }
 function applyProjectileImpact(b,hit,pilotFrom=null,stepFraction=1){
@@ -64,7 +73,10 @@ function applyProjectileImpact(b,hit,pilotFrom=null,stepFraction=1){
  if(hit)b.pos=hit.point.slice();
  if(hit&&b.who==='enemy'&&p.mission?.assault?.rally?.wings)reportDepotScoutHit(b,hit.player?flight:hit.entity);
  const spec=guidedWarhead(b);
- if(spec?.blast&&hit?.entity?.kind==='decoy'){resolveProjectileContact(b,hit);return}
+ if(spec?.blast&&hit?.entity?.kind==='decoy'){
+  if(!hit.entity.flareSpec||!hit.proximity)resolveProjectileContact(b,hit);
+  return;
+ }
  if(b.missileKind==='emp'){effect3D('emp',b.pos,spec?.blast||27);soundAt('laser',b.pos,{kind:'pulse'})}
  else if(b.missileModel||b.track){const size=spec?.blast||(b.missileKind==='torpedo'?55:19);effect3D('detonation',b.pos,size);soundAt('explosion',b.pos,{size})}
  if(spec?.blast)detonateGuidedRound(b,hit,pilotFrom,stepFraction);
@@ -100,7 +112,7 @@ function resolveProjectileContact(b,hit){
  if(e.depotSlot>=5&&finishDepotHit(e)){
   hurt(e,1e6,1e6,'explosive',player,false,attacker);return;
  }
- if(e.kind==='decoy'){e.dead=true;burst(e.pos,'#dcf9ff',8,25);return}
+ if(e.kind==='decoy'){e.dead=true;delete e.expired;burst(e.pos,'#dcf9ff',8,25);return}
  if(e.torpedoSerial){clearDefenseTorpedo(e);return}
  if(e.bellCharge){detonateBellCharge(e);return}
  if(hitBellStation(e,b.damage,b.shieldDamage,b.weaponKind,player,hit.point))return;

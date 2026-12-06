@@ -104,7 +104,7 @@ const OrdnanceMarkets=(()=>{
   }
   for(const [id,title,price,rank,standing,roundPrice,ammoRank,chance] of flares){
    hardware.countermeasure.push({id,name:title+' dispenser',cartridge:title+' decoy',tier:1,price,rank,standing,roundPrice,ammoRank,
-    radius:1000,chance:chance/100,lifetime:3,refire:.25,drag:.5,description:'Each new decoy has a '+chance+'% chance to divert an incoming guided round within 1,000 m.'});
+    radius:1000,aiRange:999,chance:chance/100,lifetime:3,refire:.25,drag:.5,ejection:10,ownerSafe:2,powerUsage:1.88,shellHitPoints:2,description:'On ejection, challenges other ships’ guided rounds within 1,000 m. Diversion rating '+chance+'.'});
   }
  }
  return {stock,register};

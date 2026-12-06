@@ -222,7 +222,7 @@ function drawWreckFittings(wreck,r,basis,includePods=true){
   const turret=!!U.guns[lot.index].turret;
   for(let slot=0;slot<lot.count;slot++){
    const socket=weaponSocketFrame(wreck.model,slot,turret,wreck.pos,basis,wreck.scale);
-   renderArticulatedWeapon(lot.index,socket.anchor,socket.basis[2],socket.anchor,socket.basis,turret&&slot%2===1,r);
+   renderArticulatedWeapon(lot.index,socket.anchor,socket.basis[2],socket.anchor,socket.basis,turret&&slot%2===1,r,socket.shoe);
   }
  }
 }

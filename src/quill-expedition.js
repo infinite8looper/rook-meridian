@@ -994,9 +994,9 @@ function vollCamera(chase){
 function drawPhasingShip(e,r,b){
  if(e.cloak>=1)return;
  const flag=e.expeditionRole==='flag',tint=skinFor(e);
- const key=e.krellFlag?'sundial-battleship':flag?'ids-margravine':e.gunboat?'directorate-gunboat':'h'+e.model+(tint||'');
+ const key=isCedarDestroyer(e)?'crown-finch':e.krellFlag?'sundial-battleship':flag?'ids-margravine':e.gunboat?'directorate-gunboat':'h'+e.model+(tint||'');
  let hull=r.cache.get(key)?.m;
- if(!hull)hull=e.krellFlag?Landmarks.sundial():flag?Landmarks.margravine():e.gunboat?Landmarks.directorateGunboat(e.name):imported?.meshes?.get(Models.names[e.model]?.toLowerCase())||Models.ship(e.model,tint||undefined);
+ if(!hull)hull=isCedarDestroyer(e)?Landmarks.cedarDestroyer():e.krellFlag?Landmarks.sundial():flag?Landmarks.margravine():e.gunboat?Landmarks.directorateGunboat(e.name):imported?.meshes?.get(Models.names[e.model]?.toLowerCase())||Models.ship(e.model,tint||undefined);
  const bounds=contactTree(hull),cut=bounds.lo[2]+(bounds.hi[2]-bounds.lo[2])*smoothStep(clamp(e.cloak,0,1));
  r.mesh(key,hull,e.pos,e.scale,b,0,'#ffffff',null,0,cut);
  if(e.sundialScreen){drawCloakBand(e,r,b,hull,cut,e.cloak,'#bb83ff','#eee4ff');return}

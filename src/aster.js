@@ -59,11 +59,11 @@ function asterStationOpponent(port){
 }
 
 const asterClouds=[
- {name:'Denko Cloud',center:[-27080,0,8783],axes:[15000,15000,20000],yaw:0,
+ {name:'Denko Cloud',bitRadius:8000,movingFraction:.5,center:[-27080,0,8783],axes:[15000,15000,20000],yaw:0,
   stencil:[[0,10],[1,10],[2,10],[3,30],[4,30],[5,60]],mobile:[20,150,40,3],clear:[[-9858,-2701,1000],[-36379,5584,600],[-26323,-1779,600]]},
- {name:'Matsuo Cloud',center:[13840,0,-21872],axes:[15000,15000,20000],yaw:-90,
+ {name:'Matsuo Cloud',bitRadius:12000,movingFraction:.75,center:[13840,0,-21872],axes:[15000,15000,20000],yaw:-90,
   stencil:[[0,10],[1,60],[2,10],[3,30],[4,90],[5,60]],mobile:[10,150,15,3],clear:[]},
- {name:'Kuryo Cloud',center:[23481,0,16666],axes:[20000,15000,25000],yaw:-90,
+ {name:'Kuryo Cloud',bitRadius:7000,movingFraction:.75,center:[23481,0,16666],axes:[20000,15000,25000],yaw:-90,
   stencil:[[0,10],[1,60],[2,10],[3,30],[4,90],[5,60]],mobile:[10,150,15,3],clear:[[8354,22849,600]]}
 ];
 nativeWreckCharts.Kepler.rockFields={chart:chartedAster,fields:asterClouds.map(c=>{
@@ -72,13 +72,62 @@ nativeWreckCharts.Kepler.rockFields={chart:chartedAster,fields:asterClouds.map(c
   cells:[400,1300,.3],rock:'ore',stencil:c.stencil,mobile:c.mobile,excluded:(pos,r)=>clear.some(g=>dist(g.pos,pos)<r+g.r)};
 })};
 function placeAsterClouds(){
- const haven={pos:asterPoint([-34552,0,19906]),r:1000},hole={pos:asterPoint([-33431,0,23553]),r:500};
+ const haven={pos:asterPoint([-34552,0,19906]),r:1000,edge:.1},hole={pos:asterPoint([-33431,0,23553]),r:500,edge:.1};
  for(const cloud of asterClouds){
   const angle=-cloud.yaw*Math.PI/180,bounds={name:cloud.name,pos:asterPoint(cloud.center),axes:cloud.axes,
    r:Math.max(...cloud.axes),cos:Math.cos(angle),sin:Math.sin(angle)},west=cloud.name==='Denko Cloud';
-  hazardZones.push({...bounds,kind:'nebula',color:'#1e1e1e',visibility:2000,cloudScatter:true,pockets:[],exclusions:west?[haven,hole]:[]},
+  hazardZones.push({...bounds,kind:'nebula',asterCloud:cloud.name,banks:asterCloudBanks(cloud,bounds),color:'#1e1e1e',visibility:2000,cloudScatter:true,pockets:[],exclusions:west?[haven,hole]:[]},
    {...bounds,kind:'radiation',dose:.6,exclusions:west?[haven]:[]},
    {...bounds,kind:'sensor interference',loss:.7,hiddenChart:true});
  }
  hazardZones.push({...haven,name:'Cobalt Anchor shielding',kind:'radiation',dose:.0012});
+}
+
+// Three layers of cloud banks remain fixed in chart space as the pilot circles
+// the field. Only the marked lobes drift, within a small part of their radius.
+function asterCloudBanks(cloud,bounds){
+ const rand=seeded(cloud.name+' exterior'),banks=[];
+ for(let slice=-1;slice<=1;slice++){
+  const count=3+Math.floor(rand()*3),turn=rand()*Math.PI*2;
+  for(let i=0;i<count;i++){
+   const theta=turn+2*Math.PI*(i+.20*(rand()-.5))/count;
+   const y=(slice*.38+(rand()-.5)*.16)*cloud.axes[1],radial=(.76+.18*rand())*Math.sqrt(1-(y/cloud.axes[1])**2);
+   const x=cloud.axes[0]*radial*Math.cos(theta),z=cloud.axes[2]*radial*Math.sin(theta);
+   const center=V.add(bounds.pos,[bounds.cos*x-bounds.sin*z,y,bounds.sin*x+bounds.cos*z]);
+   const outward=V.unit(V.sub(center,bounds.pos)),side=V.unit(V.cross([0,1,0],outward));
+   banks.push({center,outward,up:V.cross(outward,side),radius:cloud.bitRadius*(.8+.4*rand()),variant:Math.floor(rand()*4),roll:(rand()-.5)*.9,
+    flip:rand()<.5?-1:1,drift:rand()<cloud.movingFraction?rand()*.8+.2:0,phase:rand()*2*Math.PI});
+  }
+ }
+ return banks;
+}
+function drawAsterCloudBanks(r,camera,t){
+ if(!chartedAster())return;
+ const right=camera.basis[0],up=camera.basis[1],depth=r.fog?.density||0;
+ for(const zone of hazardZones){
+  if(!zone.banks)continue;
+  const delta=V.sub(camera.eye,zone.pos),distance=V.len(delta);
+  if(distance>zone.r*.45){
+   const x=(zone.cos*delta[0]+zone.sin*delta[2])/zone.axes[0],y=delta[1]/zone.axes[1],
+    z=(-zone.sin*delta[0]+zone.cos*delta[2])/zone.axes[2];
+   const radius=Math.sqrt(zone.axes[0]*zone.axes[1]*zone.axes[2]*Math.hypot(x,y,z)/distance);
+   const fade=smoothStep(clamp((distance/zone.r-.45)/.45,0,1))*Math.exp(-depth*.65*Math.max(0,distance-radius));
+   if(fade>.004)r.card('art/aster-cloud-core.webp',zone.pos,2*radius,0,1,fade);
+  }
+  for(const bank of zone.banks){
+   const drift=bank.radius*.05*bank.drift,phase=bank.phase+t*.002;
+   const pos=drift?V.add(bank.center,[drift*Math.sin(phase),drift*.25*Math.cos(phase),drift*Math.cos(phase)]):bank.center;
+   const range=dist(camera.eye,pos),near=smoothStep(clamp((range/bank.radius-.9)/1.25,0,1));
+   if(!near)continue;
+   const view=V.mul(V.sub(camera.eye,pos),1/range),cosine=V.dot(bank.outward,view);
+   const back=smoothStep(clamp((cosine+.98)/.16,0,1));
+   const opacity=.91*near*back*Math.exp(-depth*.65*Math.max(0,range-bank.radius));
+   if(opacity<=.004)continue;
+   // Transport the bank's own vertical to its viewing plane. Passing the
+   // ship's zenith keeps the chart orientation. The far cap dissolves.
+   const vertical=V.sub(bank.up,V.mul(V.add(bank.outward,view),V.dot(bank.up,view)/(1+cosine)));
+   const roll=Math.atan2(-V.dot(vertical,right),V.dot(vertical,up));
+   r.card('art/aster-cloud-'+bank.variant+'.webp',pos,bank.radius*2,roll+bank.roll,bank.flip,opacity);
+  }
+ }
 }

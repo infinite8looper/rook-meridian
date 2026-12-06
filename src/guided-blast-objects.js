@@ -64,7 +64,7 @@ function areaBlastObjects(event,contacts){
   if(shell||e.kind==='mine'||e.kind==='decoy'){
    // Deployed retail mines and countermeasure cartridges each have two HP.
    if(shell)cargoChanged=true;
-   e.blastHitPoints=Math.max(0,(e.blastHitPoints??(shell||2))-hull);
+   e.blastHitPoints=Math.max(0,(e.blastHitPoints??(shell||e.flareSpec?.shellHitPoints||2))-hull);
    if(e.blastHitPoints>0)continue;
    if(!shell){resolveProjectileContact(b,{entity:e,point:e.pos});continue}
    e.dead=true;

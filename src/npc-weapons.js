@@ -166,7 +166,7 @@ function npcMountPose(e,mount,mounts,fallback){
  const basis=V.basis(e.yaw,e.pitch||0,e.roll||0),socket=npcSocket(e,mount,basis),state=e.mountAim?.[mount.key];
  const axis=state?worldWeaponAxis(state.axis,socket.basis):fallback||e.mountAxes?.[mount.key]||socket.basis[2];
  const center=V.sub(socket.anchor,V.mul(axis,mountRecoil(e,mount.key)));
- return {anchor:socket.anchor,center,axis,muzzle:V.add(center,V.mul(axis,.72)),socketBasis:socket.basis};
+ return {shoe:socket.shoe,anchor:socket.anchor,center,axis,muzzle:V.add(center,V.mul(axis,.72)),socketBasis:socket.basis};
 }
 // Weapon timers use elapsed simulation time, including time spent out of arc,
 // in transit or away from combat. Idle ships need no weapon state.

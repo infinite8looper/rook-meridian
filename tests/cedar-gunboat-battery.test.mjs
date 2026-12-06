@@ -28,7 +28,7 @@ test('Midwatch fits three K4 swivel guns and a hull-aligned fixed K5 to the miss
  assert.ok(run('positions[0][0]<0&&positions[1][0]>0&&positions[2][2]<0&&positions[3][2]>0'));
  assert.ok(run('layout.mounts.slice(0,3).every(m=>m.spec.hitPoints===23076&&m.spec.munitionHull===263.5&&m.spec.muzzle===1222.199951&&m.spec.refire===.5)'));
  assert.ok(run('layout.mounts[3].fixed&&layout.mounts[3].spec.munitionHull===815&&layout.mounts[3].spec.hitPoints===81024&&layout.mounts[3].spec.range===1000'));
- assert.ok(run("!cedarGunLayout({gunboat:true,expeditionRole:'gunship'})&&!cedarGunLayout(finch())"));
+ assert.ok(run("!cedarGunLayout({gunboat:true,expeditionRole:'gunship'})&&cedarGunLayout(finch())!==layout"));
 });
 
 test('each Midwatch gun fires through its own muzzle and the fixed bow gun holds its heading',()=>{

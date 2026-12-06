@@ -458,7 +458,7 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Compare fixed weapon platforms in every frontier system. Rift-5 (25), Hollow Dawn (4) and Hollow Crown (4) now stand at their charted fixes, and Hollow Dusk’s two carry the charted hull.
 - [x] Far Passage's two Unioners platforms guard the miners' own base on the surveyed shipping chart. Both gates, both holes and the freeport share its coordinate system, including all thirteen lane rings.
 - [x] Place Northwake’s six defended rock platforms, two rival berths, four jump openings and twelve orbital relays on the original chart. [Source and flight geometry](RESEARCH.md#northwake-shipping-lanes-and-base-defenses)
-- [x] Restore Aster's two fortified stations, two Xenos pickets, eleven active and nine broken lane rings and three dark-matter clouds. Both shipping lanes carry the four corporate fleets. The northern lane also carries escorted Zoner freighters. The port populations, patrol schedules and cloud lightning remain open. [Source chart](RESEARCH.md#aster-shipping-lanes-defense-stations-and-freight-wrecks)
+- [x] Restore Aster's two fortified stations, two Xenos pickets, eleven active and nine broken lane rings and three dark-matter clouds. Both shipping lanes carry the four corporate fleets. The northern lane also carries escorted Zoner freighters. The three clouds have distinct moving puff volumes, directional flashes, blue dust and exclusion boundaries. Their chart-fixed silhouettes and dark cores are visible on approach. Port populations and patrol schedules remain open. [Source chart](RESEARCH.md#aster-shipping-lanes-defense-stations-and-freight-wrecks)
 - [ ] Place the remaining charted platforms in Lens Reach (6) and Rift-41 (3). Lens Reach uses a generated layout where the charted offsets put a platform beside a rival port. The Rift-41 three sit 10 km below the plane, inside the enlarged world.
 - [ ] Correct the platform hulls and guns that still differ: Drift-23 has ten batteries at 520 points against seven eight-gun company platforms at 1,052.81 and three outlaw rocks at 1,231.79, and Wayfarer’s three have 520 against 657.34.
 - [ ] Compare patrol-path flights in the remaining frontier systems. `scripts/research/platform-census.mjs` lists each chart’s path labels.
@@ -559,7 +559,8 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Add combat weapon drops using the defeated ship’s actual gun.
 - [x] Show spare weapons in the manifest and allow jettison/tractor recovery.
 - [x] Protect mounted copies and preserve recovered inventory across save/reload.
-- [ ] Visually check floating weapon meshes, pickup tethers and manifest controls.
+- [x] Fit the fixed and turret gun feet against the actual plating on all 59 player hulls and verify smaller NPCs in the exterior camera.
+- [ ] Visually check launcher placements, pickup tethers and manifest controls.
 - [x] Audit equipment cargo volume. Every retail gun, launcher, generator, thruster, dropper, round and canister a pilot can carry has volume 0, and none takes hold space in the game.
 - [ ] Audit remaining faction drop tables. The four frontier Choir encounters use the original worth-dependent gun drops.
 
@@ -577,7 +578,9 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [ ] Extend blast interactions to airborne ordnance and audit the remaining campaign-specific save formats and installation collision groups.
 - [x] Fit both Chapter 9 Morning Bell missile turrets. The station assault supports scanning, disarming either case, saving a round in flight and the landing ceasefire. [Source and flight check](RESEARCH.md#cedar-spire-battleship-missile-turrets)
 - [x] Restore Morning Bell’s sixteen guns and two flak mounts and Midwatch’s three turrets and fixed cannon. Scan individual mounts, observe the barrel positions during combat, and verify ceasefire on landing.
-- [ ] Restore Crown Finch’s destroyer hull and thirteen guns. Match the remaining capital ships and platforms to their own loadouts and refire intervals.
+- [x] Restore Crown Finch’s destroyer hull and thirteen guns across flight, scanning and older notebooks.
+- [x] Add recessed armor, engine bells, exposed hydraulics and a weathered surface to Crown Finch. Verify the new geometry in both renderers and on all thirteen mount seats.
+- [ ] Match the remaining capital ships and platforms to their own loadouts.
 
 ## Projectile collision audit
 

@@ -41,12 +41,18 @@ function zoneDepth(z,pos){
   const gap=dist(pos,z.pos);
   return gap>=z.r||insideForgePassage(pos)?0:clamp((z.r-gap)/(z.r*.05),0,1);
  }
- if(z.exclusions?.some(e=>dist(e.pos,pos)<e.r))return 0;
+ let exposed=1;
+ if(z.exclusions)for(const e of z.exclusions){
+  const gap=dist(e.pos,pos)-e.r;
+  if(gap>=0)continue;
+  if(!e.edge||gap<=-e.r*e.edge)return 0;
+  exposed=Math.min(exposed,smoothStep(1+gap/(e.r*e.edge)));
+ }
  if(z.height)return Math.abs(pos[1]-z.pos[1])<=z.height/2&&Math.hypot(pos[0]-z.pos[0],pos[2]-z.pos[2])<=z.r?1:0;
  if(!z.axes)return clamp((z.r-dist(pos,z.pos))/(z.r*.3),0,1);
  const x=pos[0]-z.pos[0],y=pos[1]-z.pos[1],dz=pos[2]-z.pos[2];
  const radius=Math.hypot((z.cos*x+z.sin*dz)/z.axes[0],y/z.axes[1],(-z.sin*x+z.cos*dz)/z.axes[2]);
- return smoothStep(clamp((1-radius)/.25,0,1));
+ return exposed*smoothStep(clamp((1-radius)/.25,0,1));
 }
 function passageVisibility(z,pos){
  const base=z.visibility||1750;let visibility=base;
@@ -217,6 +223,7 @@ function environmentAt(pos){const result={density:0,color:'#243b45',sensorRange:
  if(z.clearIce){result.crystals=Math.max(result.crystals||0,depth);continue}
  if(z.pockets){
   const far=passageVisibility(z,pos);
+  if(z.asterCloud)result.shelfWeather=asterCloudWeather(worldClock,depth,z.asterCloud);
   if(z===walkerCloud)result.shelfWeather=shelfWeather(worldClock,depth*1700/far,true);
   if(z.site===finchCloud)result.shelfWeather=shelfWeather(worldClock,depth*1500/far);
   // Five per cent of a hull's contrast remains at the published fog limit.
@@ -245,13 +252,14 @@ function drawCressetDust(r,camera,t){
  }
 }
 function drawPassageIce(r,camera,t){
- const opacity=r.fog.crystals;if(!opacity)return;
+ const radioactive=r.fog.shelfWeather?.key,opacity=radioactive?r.fog.shelfWeather.strength:r.fog.crystals;if(!opacity)return;
  const wrap=v=>v-1000*Math.floor((v+500)/1000),eye=camera.eye;
- for(const [x,y,z,phase] of passageIceDust){
+ for(let i=0,count=radioactive?50:passageIceDust.length;i<count;i++){
+  const [x,y,z,phase]=passageIceDust[i];
   const dx=wrap(x-eye[0]+t*.8),dy=wrap(y-eye[1]+t*.2),dz=wrap(z-eye[2]+t*.5);
   const range=Math.hypot(dx,dy,dz);if(range>=500||range<4)continue;
   const light=opacity*(1-smoothStep(clamp((range-300)/200,0,1)))*Math.min(1,(range-4)/20)*(.35+.15*Math.sin(t*.4+phase));
-  r.glow([eye[0]+dx,eye[1]+dy,eye[2]+dz],[.65*light,.78*light,light],.9);
+  r.glow([eye[0]+dx,eye[1]+dy,eye[2]+dz],radioactive?[.22*light,.48*light,light]:[.65*light,.78*light,light],.9);
  }
 }
 // Every retail ship package carries scanner 01. Public navigation signals

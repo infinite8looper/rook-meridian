@@ -56,7 +56,7 @@ function drawFixedWreckTurrets(e,r,basis){
    r.mesh('train utility turret base',Items.mountBase,socket.anchor,1.35,seat);
    r.mesh('train utility turret cradle',Items.mountYoke,socket.anchor,1.35,seat);
    r.mesh('train utility turret gun',()=>Items.mountedWeapon(U.guns[index]),socket.anchor,1.35,seat);
-  }else renderArticulatedWeapon(index,socket.anchor,socket.basis[2],socket.anchor,socket.basis,ventral,r);
+  }else renderArticulatedWeapon(index,socket.anchor,socket.basis[2],socket.anchor,socket.basis,ventral,r,socket.shoe);
  }
 }
 
