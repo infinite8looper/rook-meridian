@@ -12336,9 +12336,9 @@ const nativeWreckSpecs={
   loot:{0:[['Adv. Starbeam',2],['Adv. Starbeam Turret',4],['Diamonds',20]]},
   guns:{'Adv. Starbeam':[2,.12,false],'Adv. Starbeam Turret':[3,.12,true]}},
  'Magellan':{offset:[0,0,0],base:'Freeport 4',ship:'Humpback',ports:[],needs:'wayfarerSurvey',anchor:['Freeport 4',6366,0,3462],
-  fields:[['Lantern ice field · ice']],
+  fields:[['Lantern ice field · ice','Local signal loss · sensor interference']],
   wrecks:[[-25659,3000,38036,0,0,0]],hulls:['Transport'],loot:{0:[['Gate/Lane Parts',13]]},guns:{}},
- 'Cortez':{fields:[['Longnight Bank · ice field']],offset:[-3092,50,-23138],base:'Montezuma Base',ship:'Humpback',ports:[],anchor:['Montezuma Base',2918,0,23758],
+ 'Cortez':{fields:[['Local signal loss · sensor interference','Longnight Bank · ice field']],offset:[-3092,50,-23138],base:'Montezuma Base',ship:'Humpback',ports:[],anchor:['Montezuma Base',2918,0,23758],
   wrecks:[[-27337,-2000,9704,10,0,20]],hulls:['Armored Transport'],
   loot:{0:[['Starbeam Turret',6],['Gold',10]]},guns:{'Starbeam Turret':[1,.12,true]}}
 };

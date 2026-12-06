@@ -37,3 +37,28 @@ test('the recorded receiver warning plays once and gives way to a minefield aler
  assert.doesNotMatch(run('calls.at(-1)[0]'),/Local signal loss/);
  assert.ok(run("VoiceBank.clips['Ship computer\\nSensor range reduced.']"));
 });
+
+for(const [system,good,units,turrets] of [['Magellan','Gate/Lane Parts',13,0],['Cortez','Gold',10,6]]){
+ test(system+' wreck can be discovered, identified and salvaged inside its interference pocket',()=>{
+  const {run}=game();
+  run(`arrive(${JSON.stringify(system)});const wreck=world.find(e=>e.outerWreck&&e.kind==='wreck');
+   const approach=d=>{flight.pos=V.add(wreck.pos,[0,0,-d]);updateEnvironment(0);flight.notebookCheck=0;updateDiscoveries()};
+   const key=JSON.stringify(['wreck',[p.system,wreck.name]]),cargo=${JSON.stringify(good)};
+   approach(901);const unseen=!locationKnown(wreck)&&!sensorVisible(wreck)&&!p.notebook[key];
+   approach(899);const found=locationKnown(wreck)&&sensorVisible(wreck)&&!p.notebook[key];
+   approach(849);const note=p.notebook[key],surveyed=notebookNote(note)===frontierSurveys[p.system][0].note;
+   approach(120);const bore=V.basis(wreck.yaw,wreck.pitch,wreck.roll)[2],from=V.sub(wreck.pos,V.mul(bore,120)),end=V.add(wreck.pos,V.mul(bore,80));
+   const shot={who:'player',damage:12,vel:V.mul(bore,700)},hit=projectileImpact(shot,from,end);
+   if(hit?.entity!==wreck)throw Error('Shot missed the transport');applyProjectileImpact(shot,hit);
+   const stores=()=>world.filter(e=>!e.dead&&e.burialSlot!=null&&e.outerWreck),n=stores().length;
+   const goods=stores().find(e=>e.good===cargo);focusId=goods.id;
+   flight.pos=V.add(goods.pos,[0,fieldRange(goods)+1,0]);collect(true);const tooFar=!p.cargo[cargo]&&stores().length===n;
+   const g=U.guns.findIndex(g=>g.registry==='Starbeam Turret'),before=inventoryCounts()[g]||0;
+   for(const pod of stores()){flight.pos=V.add(pod.pos,[0,0,-60]);focusId=pod.id;collect(true)}
+   save();startPilot('free');const fresh=world.find(e=>e.outerWreck&&e.kind==='wreck');`);
+  assert.ok(run('unseen&&found&&surveyed&&tooFar'));
+  assert.equal(run('n'),turrets?2:1);assert.equal(run('p.cargo[cargo]'),units);
+  assert.equal(run('(inventoryCounts()[g]||0)-before'),turrets);
+  assert.ok(run("!stores().length&&fresh.salvaged&&locationKnown(fresh)&&p.notebook[key].name===fresh.name"));
+ });
+}
