@@ -210,6 +210,7 @@ function concordGateRestriction(e){
 }
 
 function buildAshbyWing(){
+  if(p.mission.slateDiverted==='juniper')return;
   if(outboundAshby())prepareAshbyTraffic();
   if(world.some(e=>e.caseWing&&!e.dead))return;
   const stored=p.mission.ashbyWing;
