@@ -54,22 +54,5 @@ function moveOuterPatrol(e,s,dt){
   }
   return true;
  }
- const group=s.outerFlight.raids[e.outerRaid],members=expeditionShips().filter(q=>q.outerRaid===e.outerRaid);
- const leader=members.reduce((first,q)=>q.passSlot<first.passSlot?q:first,e);
- if(leader!==e){
-  const offset=V.sub(cityPatrolSeats[e.passSlot],cityPatrolSeats[leader.passSlot]);
-  steerPatrol(e,mountToWorld(offset,leader.pos,V.basis(leader.yaw,leader.pitch,leader.roll),1),300,dt);return true;
- }
- if(!group.wander||dist(e.pos,group.wander)<500){
-  const solids=world.filter(q=>q.spherePart&&!q.dead),clearance=contactTree(shipMesh(e.model)).radius*e.scale;
-  const start=Math.floor(Math.random()*16);
-  for(let i=0;i<16;i++){
-   const theta=(start+i)*Math.PI/8,span=1500+1500*Math.random();
-   const point=[e.pos[0]+Math.cos(theta)*span,500,e.pos[2]+Math.sin(theta)*span];
-   if(outerPopulationDistance(point)||!cityPatrolClear(e.pos,point,solids,clearance,true))continue;
-   group.wander=point;break;
-  }
- }
- if(group.wander)steerPatrol(e,group.wander,300,dt);
- return true;
+ return flySpherePatrolWander(e,s,dt);
 }

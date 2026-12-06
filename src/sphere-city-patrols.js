@@ -39,16 +39,22 @@ function spherePatrolContacts(r){
  }else if(pop.contacts.length){pop.hostiles=0;pop.calmAt=r.clock}
  pop.contacts=near;
 }
-function cityPatrolClear(from,to,solids,clearance,exterior=false){
+function cityPatrolClear(from,to,solids,clearance,exterior=false,underway=false){
  const delta=V.sub(to,from);
+ const avoids=(pos,radius)=>underway?spherePatrolBodyClear(from,to,pos,radius+clearance):segmentGap(from,to,pos)>=radius+clearance;
  if(exterior){
   const moon=world.find(q=>q.kind==='planet');
-  if(moon&&segmentGap(from,to,moon.pos)<800+clearance)return false;
- }else if(segmentGap(from,to,innerSun.pos)<innerSun.radius+clearance)return false;
+  if(moon&&!avoids(moon.pos,800))return false;
+ }else if(!avoids(innerSun.pos,innerSun.radius))return false;
  for(const e of solids){
   if(segmentGap(from,to,e.pos)>e.r+clearance)continue;
   if(e.spherePart==='cityField'){
    if(sphereContact(e,from,V.unit(delta),V.len(delta))||from[1]>=e.pos[1]&&dist(from,e.pos)<e.r)return false;
+   if(underway&&Math.max(from[1],to[1])>=e.pos[1]-clearance){
+    const level=e.pos[1]-clearance,cut=delta[1]?clamp((level-from[1])/delta[1],0,1):0;
+    const a=from[1]<level?V.mix(from,to,cut):from,b=to[1]<level?V.mix(from,to,cut):to;
+    if(segmentGap(a,b,e.pos)<e.r+clearance)return false;
+   }
   }else if(visitSphereHardware(e,(mesh,pos,axes,scale)=>sweepHullSphere(mesh,pos,V.sub(pos,delta),axes,scale,from,clearance)))return false;
  }
  return true;
@@ -111,6 +117,58 @@ function flyCityPatrolArrival(e,s,dt){
  const goal=mountToWorld(cityPatrolSeats[e.passSlot],group.goal,V.basis(group.yaw),1);
  if(dist(e.pos,goal)<=(group.flyby?401:100)){group.joined.push(e.passSlot);e.cruise=false;return false}
  steerPatrol(e,goal,300,dt);return true;
+}
+// ge_nf_engine_01's 48,000 force and 599 drag, plus the fighter's one drag.
+const spherePatrolEngineSpeed=48000/(599+1);
+function spherePatrolBodyClear(from,to,center,radius){
+ return segmentGap(from,to,center)>=radius||
+  dist(from,center)<radius&&V.dot(V.sub(from,center),V.sub(to,from))>=0;
+}
+function flySpherePatrolWander(e,s,dt){
+ const outer=e.outerRaid!=null,run=outer?s.outerFlight:s.innerFlight,key=outer?'outerRaid':'innerRaid';
+ const group=run.raids[e[key]],members=expeditionShips().filter(q=>q.cityPatrol&&q[key]===e[key]);
+ const lead=members.reduce((first,q)=>q.passSlot<first.passSlot?q:first,e);
+ // Older exterior saves already have a chosen destination in world space.
+ if(group.wander){group.wanderOrder??={point:group.wander,range:500};delete group.wander}
+ const center=outer?outerPopulationCenter:innerSun.pos;
+ const inZone=outer?point=>outerPatrolPlacement(run,point):point=>dist(point,center)<=80000;
+ const solids=world.filter(q=>q.spherePart&&!q.dead),rocks=world.filter(q=>q.kind==='rock'&&!q.dead);
+ const clearance=contactTree(shipMesh(e.model)).radius*e.scale;
+ const hazard=hazardZones.find(z=>z.star?.lethalRadius);
+ function clear(from,to){
+  if(!cityPatrolClear(from,to,solids,clearance,outer,true))return false;
+  if(hazard&&!spherePatrolBodyClear(from,to,hazard.pos,hazard.star.lethalRadius+clearance))return false;
+  if(outer&&run.wingsAt!=null&&!spherePatrolBodyClear(from,to,outerLockFix,700+clearance))return false;
+  return rocks.every(q=>spherePatrolBodyClear(from,to,q.pos,q.r+clearance));
+ }
+ function offset(ship,point,basis){
+  return mountToWorld(V.sub(cityPatrolSeats[ship.passSlot],cityPatrolSeats[lead.passSlot]),point,basis,1);
+ }
+ let point;
+ if(e===lead){
+  const routeClear=goal=>{
+   const diff=V.sub(goal,e.pos),basis=V.basis(Math.atan2(diff[0],diff[2]),Math.atan2(diff[1],Math.hypot(diff[0],diff[2])));
+   return members.every(q=>{
+    const end=offset(q,goal,basis);
+    return (inZone(end)||!inZone(q.pos)&&dist(end,center)<dist(q.pos,center))&&clear(q.pos,end);
+   });
+  };
+  const obstacles=()=>hazard?[...dallasObstacles(),{kind:'sun',pos:hazard.pos,r:hazard.star.lethalRadius}]:dallasObstacles();
+  point=fieldWanderPoint(e,dt,center,inZone,{guide:group,clear:routeClear,obstacles});
+ }else{
+  point=offset(e,lead.pos,V.basis(lead.yaw,lead.pitch,lead.roll));
+ }
+ if(!point)return true;
+ // A combat pass or a newly streamed mantle rock may have cut into the saved
+ // approach. Sweep the actual ship's next step before advancing it.
+ const delta=V.sub(point,e.pos),length=V.len(delta);
+ const end=length?V.mix(e.pos,point,Math.min(1,dt*spherePatrolEngineSpeed/length)):point;
+ if(length&&(!clear(e.pos,end)||inZone(e.pos)&&!inZone(end))){
+  if(e===lead)group.wanderOrder={delay:.5};
+  e.vel=[0,0,0];return true;
+ }
+ steerPatrol(e,point,spherePatrolEngineSpeed,dt);
+ return true;
 }
 function updateCityPatrols(s,random=Math.random){
  const r=s.innerFlight;

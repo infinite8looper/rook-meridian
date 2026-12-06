@@ -181,6 +181,7 @@ function moveInnerActor(e,s,dt){
   }
   return false;
  }
+ if(e.cityPatrol)return flySpherePatrolWander(e,s,dt);
  if(e.innerRaid!=null)return true;
  if(r.depart&&e.expeditionRole!=='kade'&&e.expeditionRole!=='ward'){
   const dir=V.unit(V.sub(innerInlet,innerCity)),goal=V.add(innerCity,V.add(V.mul(dir,4900),e.innerSlot));

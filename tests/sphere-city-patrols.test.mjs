@@ -84,7 +84,8 @@ test('the alternate entry flyby uses a raised seat and a 401 m breakoff, then fi
   leader.pos=V.sub(formation.goal,V.mul(axis,402));const arriving=flyCityPatrolArrival(leader,state(),.01);
   const joined=flyCityPatrolArrival(leader,state(),.01);
   flight.pos=V.add(leader.pos,V.mul(axis,400));
-  const fire=dt=>{advanceNpcWeapons(leader,dt);moveInnerActor(leader,state(),dt);fireCombatSalvo(leader,flight.pos,null,dt)};
+  innerVictim(leader,state());r().clock+=1.01;
+  const fire=dt=>{r().clock+=dt;advanceNpcWeapons(leader,dt);moveInnerActor(leader,state(),dt);fireCombatSalvo(leader,flight.pos,null,dt)};
   const fired=()=>bolts.filter(b=>b.source===leader.id).length;
   fire(.01);const shots=bolts.filter(b=>b.source===leader.id),n=shots.length;
   fire(.02);const early=fired()-n;

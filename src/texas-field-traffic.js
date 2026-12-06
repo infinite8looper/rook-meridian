@@ -110,14 +110,14 @@ function dallasWander(e,dt){
  const route=currentPatrolRoute(e.saffronPatrol),field=route.field;
  return fieldWanderPoint(e,dt,field.pos,point=>insideMining(field,point));
 }
-function fieldWanderPoint(e,dt,center,contains){
- const order=e.wanderOrder;
+function fieldWanderPoint(e,dt,center,contains,{guide=e,clear,obstacles=dallasObstacles}={}){
+ const order=guide.wanderOrder;
  if(order?.point&&dist(e.pos,order.point)>=order.range)return order.point;
  if(order?.delay>0){
   order.delay=Math.max(0,order.delay-dt);
   if(order.delay>0){e.vel=[0,0,0];e.cruise=false;return null}
  }
- const bodies=dallasObstacles();
+ const bodies=obstacles();
  const close=bodies.filter(q=>dist(e.pos,q.pos)<(q.r||0)+75+(q.kind==='planet'||q.kind==='sun'?400:0));
  let point,range=500;
  if(close.length){
@@ -133,15 +133,16 @@ function fieldWanderPoint(e,dt,center,contains){
   for(let i=0;i<16&&!point;i++){
    let pick=Math.floor(Math.random()*16);while(!points[pick])pick=(pick+1)%16;
    const candidate=points[pick];points[pick]=null;
-   if(contains(candidate)&&dallasClear(e.pos,candidate,bodies))point=candidate;
+   if(contains(candidate)&&(clear?clear(candidate):dallasClear(e.pos,candidate,bodies)))point=candidate;
   }
-  if(!point&&min>100){e.wanderOrder={min:min/2,delay:.5};e.vel=[0,0,0];e.cruise=false;return null}
+  if(!point&&min>100){guide.wanderOrder={min:min/2,delay:.5};e.vel=[0,0,0];e.cruise=false;return null}
   if(!point){
    const gap=dist(e.pos,center);
    point=gap>1000?V.mix(e.pos,center,1000/gap):center.slice();range=250;
   }
  }
- e.wanderOrder={point,range};return point;
+ if(clear&&range!==500&&!clear(point)){guide.wanderOrder={delay:.5};e.vel=[0,0,0];e.cruise=false;return null}
+ guide.wanderOrder={point,range};return point;
 }
 // The original placement table is a 16 by 16 sphere, with its polar axis along Z.
 const dallasSpawnDirections=Array.from({length:256},(_,i)=>{
