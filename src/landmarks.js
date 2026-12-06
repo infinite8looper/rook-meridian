@@ -2138,20 +2138,82 @@
     return m;
   }
   function sphereShell(){
-    const m=mesh(), profile=[[275,0],[310,34],[420,18],[570,5],[2800,0],[12000,-100],[38000,-900],[95000,-5200],[95000,-5440],[38000,-1140],[12000,-340],[2800,-240],[510,-240],[310,-264],[275,-240],[275,0]];
+    const m=mesh(),deck=71,channel=-120,floor=-235.7;
+    const panel=(a,b,c,d,color)=>quad(m,a,b,c,d,color,0,[0,-100000,0]);
+    // Each 2 km quadrant contains one well. Two sectors join the channels
+    // leading to the next wells; the remaining fourteen meet the upper deck.
+    const edge=[[0,2000,1000],[1,2000,1414],[2,2000,2000],[3,1414,2000],[4,1000,2000],[5,586,2000],
+      [6,0,2000],[7,0,1168],[8,0,1000],[9,0,832]];
+    for(let i=0;i<=16;i++){
+      const angle=i*Math.PI/32;
+      edge.push([9.5+i/16,465*Math.sin(angle),465*Math.cos(angle)]);
+    }
+    edge.push([11,832,0],[12,1000,0],[13,1168,0],[14,2000,0],[15,2000,586],[16,2000,1000]);
+    for(const sx of [-1,1])for(const sz of [-1,1]){
+      const point=(x,y,z)=>[sx*x,y,sz*z];
+      function lip(step,y){
+        const a=Math.floor(step)*Math.PI/8,b=a+Math.PI/8,t=step-Math.floor(step);
+        return point(1000+440*((1-t)*Math.cos(a)+t*Math.cos(b)),y,1000+440*((1-t)*Math.sin(a)+t*Math.sin(b)));
+      }
+      for(let i=0;i<edge.length-1;i++){
+        const [a,x,z]=edge[i],[b,u,v]=edge[i+1],angle=(a+b)/2;
+        const inChannel=(angle>7&&angle<9)||(angle>11&&angle<13),h=inChannel?channel:deck;
+        const foot=lip(a,floor),nextFoot=lip(b,floor),rim=lip(a,h),nextRim=lip(b,h);
+        const wallBack=point(1000+540*Math.cos(angle*Math.PI/8),h,1000+540*Math.sin(angle*Math.PI/8));
+        tri(m,point(1000,floor,1000),foot,nextFoot,'#626e74',0,[0,-100000,0]);
+        quad(m,foot,nextFoot,nextRim,rim,shade('#68747b',.90+.12*Math.cos(a*3)),0,wallBack);
+        panel(rim,nextRim,point(u,h,v),point(x,h,z),inChannel?'#707f83':shade('#a4a9a3',.96+.04*Math.cos(a*5)));
+        if([7,9,11,13].includes(a)){
+          const solid=point(x+(a===7?0:a===9?0:a===11?-35:35),channel,z+(a===7?35:a===9?-35:0));
+          quad(m,lip(a,channel),point(x,channel,z),point(x,deck,z),lip(a,deck),'#67767b',0,solid);
+        }
+      }
+      // Counterforts carry the eight transverse gun sockets on the channel
+      // walls. Each one slopes from roof height to its narrower nose.
+      for(const acrossX of [true,false]){
+        const outward=acrossX?sx*sz:-sx*sz;
+        const at=(s,y,t)=>acrossX?point(s,y,1000+t*outward):point(1000+t*outward,y,s);
+        const bottom=[at(199,channel,168),at(387,channel,168),at(331,channel,0),at(255,channel,0)];
+        const top=[at(199,deck,168),at(387,deck,168),at(331,-3,0),at(255,-3,0)];
+        const inside=at(294,-59,83);
+        for(let i=1;i<4;i++)quad(m,bottom[i],bottom[(i+1)%4],top[(i+1)%4],top[i],'#596970',0,inside);
+        panel(...top,'#949e9c');
+      }
+    }
+    // A low cockpit can straddle a whole plate. Split the nearby plating so
+    // its texture remains visible right up to the Canvas camera's near plane.
+    const plating={...m};
+    Object.assign(m,mesh());
+    function tile(a,b,c,color){
+      const ab=sub(a,b),bc=sub(b,c),ca=sub(c,a);
+      const d=[dot(ab,ab),dot(bc,bc),dot(ca,ca)],longest=Math.max(...d);
+      if(longest<=155*155){tri(m,a,b,c,color);return}
+      if(d[1]===longest){const t=a;a=b;b=c;c=t}
+      else if(d[2]===longest){const t=c;c=b;b=a;a=t}
+      const middle=midway(a,b);
+      tile(a,middle,c,color);tile(middle,b,c,color);
+    }
+    for(let i=0;i<plating.p.length;i+=9)tile(plating.p.slice(i,i+3),plating.p.slice(i+3,i+6),plating.p.slice(i+6,i+9),plating.c.slice(i,i+3));
+    // Keep the pressure collar and its open throat clear on both sides.
+    const collar=[[275,0],[310,34],[420,18],[465,deck]],outside=[[3200,0],[12000,-100],[38000,-900],[95000,-5200],[95000,-5515],[38000,-1215],[12000,-415],[2800,-315],[275,-315],[275,0]];
     for(let i=0;i<64;i++){
       const a=TAU*i/64,b=TAU*(i+1)/64;
-      for(let j=0;j<profile.length-1;j++){
-        const [r,h]=profile[j],[r2,h2]=profile[j+1];
-        quad(m,radial(a,r,h),radial(b,r,h),radial(b,r2,h2),radial(a,r2,h2),shade(j===13?'#515d68':'#a1a59e',.94+.025*Math.cos(i*13+j*7)));
+      for(const profile of [collar,outside])for(let j=0;j<profile.length-1;j++){
+        const [r,h]=profile[j],[s,k]=profile[j+1];
+        quad(m,radial(a,r,h),radial(b,r,h),radial(b,s,k),radial(a,s,k),shade('#9ca39e',.94+.025*Math.cos(i*13+j*7)));
       }
+      const square=a=>radial(a,2000/Math.max(Math.abs(Math.sin(a)),Math.abs(Math.cos(a))),deck);
+      panel(square(a),square(b),radial(b,3200,0),radial(a,3200,0),'#929a96');
       if(i%2===0)tube(m,radial(a,276,-237),radial(a,276,-2),3,3,ice,5,.65);
-      if(i%4===0){
-        const pt=radial(a,485,65);
-        tube(m,radial(a,500,0),pt,30,17,steel,8);
-        tube(m,pt,radial(a,471,90),17,5,titanium,8);
-      }
-      if(i%16===0)tube(m,radial(a,440,12),radial(a,2460,10),8,14,'#888e8a',8);
+    }
+    // The four high spires flank the lock outside the channel. Their ribs
+    // stand on the roof, clear of the accessible floor and the gun sockets.
+    for(let i=0;i<4;i++){
+      const a=TAU*i/4,p=radial(a,1433,deck);
+      tube(m,p,add(p,[0,613,0]),91,86,'#626d72',6);
+      tube(m,add(p,[0,613,0]),add(p,[0,628,0]),86,48,'#a5b0ac',6);
+      tube(m,add(p,[0,628,0]),add(p,[0,914,0]),46,35,'#7d888a',6);
+      tube(m,add(p,[0,914,0]),add(p,[0,940,0]),35,19,'#aeb9b9',6);
     }
     const rng=grow(820);
     for(let i=0;i<140;i++){
@@ -2163,6 +2225,20 @@
       tube(m,add(base,[0,h,0]),add(base,[0,h*1.04,0]),width*.49,width*.42,'#b3d1cd',8,.18);
       if(i%4===0)tube(m,add(base,[0,h,0]),add(base,[0,h*1.55,0]),width*.32,5,'#8f9c9e',8);
     }
+    // The CPU renderer samples the same surface plate as the orbital shader.
+    // Mirror the plate coordinates at each quadrant and at the distant rings.
+    m.uv=[];
+    for(let i=0;i<m.p.length;i+=9){
+      const [nx,ny,nz]=m.n.slice(i,i+3).map(Math.abs);
+      const mapped=!m.e[i/3];
+      const uv=v=>1-Math.abs(Math.abs(v/2000)%2-1);
+      for(let j=i;j<i+9;j+=3){
+        const [x,y,z]=m.p.slice(j,j+3);
+        if(!mapped)m.uv.push(-1,0);
+        else if(ny>=nx&&ny>=nz)m.uv.push(uv(x),uv(z));
+        else m.uv.push(uv(nx>nz?z:x),Math.min(1,Math.max(0,(y+315)/1350)));
+      }
+    }
     return m;
   }
   function sphereGenerator(){
@@ -2172,36 +2248,42 @@
     return m;
   }
   function outerSphereGenerator(seed){
-    const m=mesh(),random=grow(131+seed*379),segments=48;
-    const at=(a,angle,offset=0)=>radial(a,(171+offset)*Math.cos(angle),-2+(144+offset)*Math.sin(angle));
-    disc(m,-45,-16,148,183,'#444d53',48);disc(m,-16,0,183,170,'#84898b',48);
-    for(let j=0;j<14;j++)for(let k=0;k<segments;k++){
-      const a=TAU*k/segments,b=a+TAU/segments,lo=j*Math.PI/28,hi=(j+1)*Math.PI/28;
-      const band=j===3||j===4,c=band?'#d9b85a':j%4===0?'#606b72':'#8d9292';
-      quad(m,at(a,lo),at(b,lo),at(b,hi),at(a,hi),shade(c,.80+.20*random()),band?.44:0,[0,-8,0]);
-      if(!band&&j<13){
-        const gap=TAU/segments*.06;
-        quad(m,at(a+gap,lo+.006,.55),at(b-gap,lo+.006,.55),at(b-gap,hi-.008,.55),at(a+gap,hi-.008,.55),shade(c,.84+.22*random()),0,[0,-8,0]);
+    // Suspended above the floor. Both poles are visible from inside the well.
+    const m=mesh(),random=grow(131+seed*379),sides=40;
+    const profile=[[0,-82.14],[48,-69],[74,-48],[92,-36],[99,-22],[100.6,-18],
+      [107.88,1],[107.88,8],[107.88,12],[107.88,21],[100,40],[99.5,42],[98.1,46],
+      [92,59],[74,72],[48,92],[0,104.70]];
+    m.uv=[];
+    for(let j=0;j<profile.length-1;j++){
+      const [r,y]=profile[j],[s,v]=profile[j+1],band=[4,7,11].includes(j);
+      for(let k=0;k<sides;k++){
+        const a=TAU*k/sides,b=TAU*(k+1)/sides,start=m.p.length;
+        const lit=band&&k%10!==0,metal=k%5===0?'#646e72':j%3===0?'#9b9d92':'#828c8c';
+        quad(m,radial(a,r,y),radial(b,r,y),radial(b,s,v),radial(a,s,v),lit?'#d7bc6a':shade(metal,.87+.14*random()),lit?.58:0,[0,10,0]);
+        for(let i=start;i<m.p.length;i+=3){
+          const [x,h,z]=m.p.slice(i,i+3),angle=Math.atan2(z,x)/TAU;
+          let u=angle<0?angle+1:angle;
+          if(k===sides-1&&u<.01)u=1;
+          m.uv.push(lit?-1:u,(104.70-h)/186.84);
+        }
       }
     }
-    for(let k=0;k<16;k++){
-      const a=k*TAU/16+seed*.06;
-      tube(m,radial(a,181,-22),radial(a,155,44),4.1,2.2,'#535e60',8);
-      tube(m,radial(a,176,-14),radial(a,183,-9),5,3.5,'#b4a481',8);
-    }
-    disc(m,137,143,27,17,'#5d686a',40);disc(m,143,146,17,12,'#ffdf82',32,.46);
     return m;
   }
-  function outerBattery(tall){
-    const m=mesh(),deck=tall?167:92;
-    for(const [bottom,top,r0,r1,tint] of [[0,deck-33,51,39,'#555f5c'],[deck-33,deck-22,49,57,'#808c83'],[deck-22,deck-9,57,48,'#767c75'],[deck-9,deck,48,24,'#8c948a']]){
-      disc(m,bottom,top,r0,r1,tint,40);
-    }
-    for(let i=0;i<12;i++){
-      const a=i*TAU/12,joint=radial(a+.06,54,deck-24);
-      tube(m,radial(a,68,0),joint,5.2,4.1,'#4a5857',8);
-      tube(m,joint,radial(a+.12,28,deck+1),4.1,1.6,'#abb4a1',8);
-      if(i%3===0)tube(m,radial(a,48,deck-10),radial(a+.10,46,deck-8),1.1,1.1,'#a3d7be',8,.4);
+  function outerBattery(){
+    // All sixteen St03 stations use this local +Y-facing hexagonal mounting.
+    const m=mesh();
+    const courses=[[.01,-22.79],[10,-19],[28,-13],[36,-11],[49.745,4.8],[36.3,11.86]];
+    for(let i=0;i<6;i++){
+      const a=TAU*i/6+Math.PI/2,b=a+TAU/6;
+      for(let j=0;j<courses.length-1;j++){
+        const [r,y]=courses[j],[s,v]=courses[j+1];
+        quad(m,radial(a,r,y),radial(b,r,y),radial(b,s,v),radial(a,s,v),['#4b5b61','#657178','#7c8785','#58696b','#87948d'][j],0,[0,0,0]);
+      }
+      tri(m,[0,11.86,0],radial(a,36.3,11.86),radial(b,36.3,11.86),'#808e89',0,[0,0,0]);
+      const foot=radial(a,28,-12),elbow=radial(a,47,4),head=radial(a,35,10);
+      tube(m,foot,elbow,1.2,1.5,'#97a39b',6);
+      tube(m,elbow,head,1.5,1.0,'#55666a',6);
     }
     return m;
   }
