@@ -17,3 +17,15 @@ test('native rendering follows display density, respects both GPU limits, and ke
  ]);
  assert.ok(Math.abs(run('surface.lens[0]/surface.lens[1]')-2)<1e-9);
 });
+
+test('the projected HUD tracks both dimensions of a hardware-limited portrait buffer',()=>{
+ const {run}=game();
+ run(`prefs.quality='native';devicePixelRatio=3;
+  renderer={canvas:{clientWidth:281,clientHeight:2001,width:575,height:4096}};
+  overlay.clientWidth=281;overlay.clientHeight=2001;
+  resizeOverlay(true);const first=[overlay.width,overlay.height];
+  renderer.canvas.clientWidth=overlay.clientWidth=332;renderer.canvas.width=680;
+  resizeOverlay(true);`);
+ assert.deepEqual(JSON.parse(run('JSON.stringify(first)')),[575,4096]);
+ assert.deepEqual(JSON.parse(run('JSON.stringify([overlay.width,overlay.height])')),[680,4096]);
+});

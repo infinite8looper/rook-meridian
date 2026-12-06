@@ -49,7 +49,9 @@ async function launchCaptureBrowser(bin){
  let lastError;
  for(let attempt=1;attempt<=2;attempt++){
   const dir=await mkdtemp(path.join(profile,'browser-'));
-  const child=spawn(bin,['--headless=new','--no-first-run','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--remote-debugging-port=0','--user-data-dir='+dir,'about:blank'],{stdio:['ignore','ignore','pipe']});
+  const nativeStudy=process.platform==='darwin'&&!values.canvas&&names.some(name=>scenes[name]?.requireNativeWebGL);
+  const gpu=nativeStudy?['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist']:['--use-angle=swiftshader','--enable-unsafe-swiftshader'];
+  const child=spawn(bin,['--headless=new','--no-first-run','--disable-dev-shm-usage','--use-gl=angle',...gpu,'--remote-debugging-port=0','--user-data-dir='+dir,'about:blank'],{stdio:['ignore','ignore','pipe']});
   let tail='',launchError;
   child.stderr.setEncoding('utf8');child.stderr.on('data',chunk=>{tail=(tail+chunk).slice(-3500)});
   child.on('error',err=>{launchError=err});
