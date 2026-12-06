@@ -118,7 +118,7 @@ function cockpitConsole(g,hull,fit){
   const water=p.cargo.Water||0;value=water+' / '+holdSize();detail='WATER ABOARD';fraction=water/holdSize();
  }else if(fit.role==='tow'){
   const beam=beamShots.find(s=>s.tractor&&simTime-s.born<s.life),e=target(),recoverable=e&&['salvage','wreck'].includes(e.kind);
-  value=beam?'HAULING':recoverable?displayDistance(dist(contactFix(e),f.pos)):'STANDBY';detail='HOLD FREE '+(holdSize()-load());fraction=beam?1-clamp((simTime-beam.born)/beam.life,0,1):load()/holdSize();
+  value=f.tractorTargets?.size||beam?'HAULING':recoverable?displayDistance(dist(contactFix(e),f.pos)):'STANDBY';detail='HOLD FREE '+(holdSize()-load());fraction=beam?1-clamp((simTime-beam.born)/beam.life,0,1):load()/holdSize();
  }else if(fit.role==='race'){
   value=Math.round(f.speed)+' m/s';detail=wagerIsRunning()?'GATES '+wagerState().passed+' / 22':'THRUST RESERVE '+Math.round(f.thruster)+'%';fraction=clamp(f.speed/hull.speed,0,1);
   if(p.mission?.trial){const s=p.mission.trial;value=(s.finish??s.elapsed).toFixed(1)+' s';detail='GATES '+s.passed+' / '+s.gates.length;fraction=s.passed/s.gates.length}

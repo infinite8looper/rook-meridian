@@ -166,7 +166,7 @@ function fireBeam(origin,axis,spec,mount,right=flight.direction[0],commanded=nul
  if(hit?.kind==='station'){hitWatchPort(hit,spec.damage,null,false,end);defenseImpact(hit,spec.damage)}
  if(hit?.kind==='traffic'&&!hitSurveyDrive(hit,spec.damage,axis,false,true))hurt(hit,hitNpcFitting(hit,fitting,spec.damage,end,true),spec.shieldDamage,spec.kind,true,aimingAtFoundryEnemy(origin,axis,spec,null,commanded));
 }
-function tractorEffect(e){beamShots.push({from:flight.pos.slice(),to:e.pos.slice(),born:simTime,life:1.4,color:e.artifact?'#e2a2ff':'#66f4e1',width:.65,tractor:true});}
+function tractorEffect(e){const loose=ordinarySalvage(e);beamShots.push({loose,from:loose?tractorOrigin():flight.pos.slice(),to:e.pos.slice(),born:simTime,life:1.4,color:loose?tractorColor:e.artifact?'#e2a2ff':'#66f4e1',width:.65,tractor:true});}
 // From the pilot's seat the wing muzzles sit beside and behind the eye. A beam
 // drawn from there fills the side windows with a band several metres wide, so
 // it is picked up a short way ahead, where it enters the windshield, widens to
@@ -179,9 +179,10 @@ function seatedBeamStart(r,from,to){
  return V.mix(from,to,Math.min(.6,seatedBeamLead/span));
 }
 function renderBeams(r){
+ drawSalvageTractor(r);
  // Longer, depth-tested tracers make projectile weapons readable in motion.
  for(const b of bolts){const speed=V.len(b.vel),length=Math.min(speed*b.age,b.track?20:Math.max(25,speed*.055));if(length>0)r.beam(V.sub(b.pos,V.mul(V.unit(b.vel),length)),b.pos,b.col,b.track?.4:.22);}
- for(const b of beamShots){const age=simTime-b.born;if(age>=b.life)continue;const fade=Math.min(1,(b.life-age)*8),seat=b.tractor?null:seatedBeamStart(r,b.from,b.to),from=b.tractor?forwardPoint(3):seat||b.from;if(b.split){
+ for(const b of beamShots){const age=simTime-b.born;if(age>=b.life)continue;const fade=Math.min(1,(b.life-age)*8),seat=b.tractor?null:seatedBeamStart(r,b.from,b.to),from=b.loose?tractorOrigin():b.tractor?forwardPoint(3):seat||b.from;if(b.split){
    const delta=V.sub(b.to,from),distance=V.len(delta),bend=V.add(from,V.mul(delta,Math.min(.36,34/Math.max(1,distance))));
    for(const side of [-1,1]){
     const tip=V.add(from,V.mul(b.split,side*.162)),arc=V.add(bend,V.mul(b.split,side*Math.min(2.2,distance*.03)));

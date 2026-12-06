@@ -31,7 +31,7 @@ function dropShipEquipment(e,roll){
  }
  return first;
 }
-function recoverEquipment(e){
+function recoverEquipment(e,instant=true){
  const index=e.equipmentIndex;
  if(e.dead||!Number.isInteger(index)||!addEquipment(index))return false;
  if(e.weaponWear>0){
@@ -39,7 +39,7 @@ function recoverEquipment(e){
  }
  observeWare('gun',index,'Tractor recovery');
  if(e.rellTurret)p.rellTurret.recovered=true;
- e.dead=true;tractorEffect(e);flight.auto=null;sound('tractor');notify('Recovered '+U.guns[index].name+' · equipment locker');save();return true;
+ e.dead=true;if(instant){tractorEffect(e);flight.auto=null}sound('tractor');notify('Recovered '+U.guns[index].name+' · equipment locker');save();return true;
 }
 function jettisonEquipment(index){
  if(!['flight','menu'].includes(mode)||p.port||!U.guns[index])return false;

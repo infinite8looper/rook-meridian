@@ -203,7 +203,7 @@ function sensorAction(e,d){
  if(e.alborada)return ['sensorcmd:KeyO','Survey colony ship',locked||d>e.r+700];
  if(['salvage','wreck'].includes(e.kind)){
   const clamped=e.courierPacket&&(e.stowed||s?.releaseAge<.7);
-  return ['tractortarget',clamped?'Clamps engaged':'Tractor target',locked||d>fieldRange(e)||!!e.salvaged||clamped];
+  return ['tractortarget',clamped?'Clamps engaged':'Tractor target',locked||!inTractorRange(e)||!!e.tractor||!!e.salvaged||clamped];
  }
  if(!s)return;
  if(e.courierRole==='loader'&&!s.release)return ['sensorcmd:KeyP','Request case release',locked||d>700];
