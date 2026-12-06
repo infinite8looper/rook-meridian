@@ -294,17 +294,17 @@ function missileRackRounds(craft=flight){
  }
  return rounds;
 }
-function ordnanceRack(type,craft=flight){
- const spec=hardwareSpec(type),mesh=Items.hardware(spec,type),size=type==='mine'?.28:.23;
- const socket=fixedSocket(ship().model,0,type),basis=socket.basis.map(a=>worldWeaponAxis(a,craft.direction));
- const foot=mountToWorld(socket.surface,craft.pos,craft.direction,pilotHullScale);
+function ordnanceRack(type,craft=flight,spec=hardwareSpec(type),model=ship().model,scale=pilotHullScale,hull=shipMesh(model)){
+ const mesh=Items.hardware(spec,type),size=type==='mine'?.28:.23;
+ const socket=fixedSocket(model,0,type,hull),basis=socket.basis.map(a=>worldWeaponAxis(a,craft.direction));
+ const foot=mountToWorld(socket.surface,craft.pos,craft.direction,scale);
  // The attachment shoe is the positive-Y face of the dispenser. Its tubes
  // eject aft along the hull axis while the shoe seats against the keel.
  const aft=V.mul(craft.direction[2],-1),right=V.unit(V.cross(V.mul(basis[1],-1),craft.direction[2]));
  const axes=[right,V.cross(craft.direction[2],right),craft.direction[2]];
  const center=V.add(foot,V.mul(basis[1],contactTree(mesh).hi[1]*size-.018));
  const index=(craft[type+'Feed']||0)%mesh.feedPorts.length;
- return {spec,mesh,center,size,axes,aft,outlet:mountToWorld(mesh.feedPorts[index],center,axes,size)};
+ return {spec,mesh,center,size,axes,aft,normal:basis[1],outlet:mountToWorld(mesh.feedPorts[index],center,axes,size)};
 }
 function renderPlayerEquipment(craft=flight){visitPlayerEquipment(craft,renderer)}
 function visitPlayerEquipment(craft,r){

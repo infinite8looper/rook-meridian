@@ -295,7 +295,8 @@
       tube(m,[s*(x+reach*.59),.033,z],[s*(x+reach*.59),.074,z],.019,.018,'edge',8);
     }
   }
-  function fighter(family,level,faction,strippedWings=false) {
+  function fighter(family,level,faction,damage) {
+    const strippedWings=damage==='wings',strippedFins=damage==='fins';
     const m=mesh(),[span,tip,slope,h,defaultHull,defaultStripe]=families[family];
     const hull=faction?mix(defaultHull,faction,.18):rgb(defaultHull), accent=faction||defaultStripe;
     const width=.43+level*.076+(family==='rhein'?.12:0),height=h+level*.034;
@@ -359,7 +360,7 @@
         const pz=outer[2];
         body(m,outer[0],[[pz-.45,.055,.061,outer[1]],[pz-.17,.083,.082,outer[1]],[pz+.46+level*.15,.046,.047,outer[1]+.045],[pz+.68+level*.15,.011,.018,outer[1]+.065]],hull,accent,'dark');
       }
-      if(!['outlaw','corsair','border','rhein'].includes(family)){
+      if(!strippedFins&&!['outlaw','corsair','border','rhein'].includes(family)){
         const x=podX, start=-.64, top=.50+(family==='liberty'?.16:0)+level*.08, spread=family==='kusari'?.35:.14;
         fin(m,[[x,.13,start],[x+s*spread*.76,top,start-.44],[x+s*spread,top+.06,-1.69],[x,.13,-1.45]],.057,hull,accent);
       }
@@ -374,7 +375,7 @@
       if(family==='rhein'){
         for(let j=0;j<4;j++)box(m,[podX+s*.16,.10,-.70+j*.20],[.19,.14,.14],'steel');
       }
-      if(family==='outlaw') {
+      if(family==='outlaw'&&!strippedFins) {
         fin(m,[[s*.22,.10,-.10],[s*.49,.91,-.67],[s*.55,.86,-1.26],[s*.32,.12,-1.33]],.09,mix(hull,'gun',.26),accent);
       }
     }
@@ -1406,9 +1407,9 @@
   function wreckTransport(model,paint,empty){
     return cached('wreck-transport-'+model+'-'+paint+'-'+empty,()=>utilityTransport(specifications[model][1],null,empty?'empty':'complete',paint));
   }
-  function strippedFighter(model){
+  function strippedFighter(model,damage='wings'){
     const [family,level]=specifications[model];
-    return cached('stripped-fighter-'+model,()=>fighter(family,level,null,true));
+    return cached('stripped-fighter-'+model+'-'+damage,()=>fighter(family,level,null,damage));
   }
   function transportPod(side,paint){
     return cached('loose-transport-pod-'+side+'-'+paint,()=>{

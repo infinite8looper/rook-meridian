@@ -18,6 +18,8 @@ function placeTexasWorlds(restore,arrival){
  if(!p.texasWorldSurvey&&(p.mission||restore&&p.loc&&!p.port&&!arrival))return;
  p.texasWorldSurvey=1;
  placeTexasFields(restore,arrival);
+ // The first visit acquires its native world chart after the shared wreck pass.
+ if(!chartedOuterWrecks())placeOuterWrecks(restore,arrival);
  const hub=laneRoutePort('Beaumont Base').pos;
  // The existing local traffic, mining and relic encounter were laid out about
  // the old system origin. Keep them together outside the restored photosphere.
@@ -48,3 +50,20 @@ function texasPhotosphere(){
  for(let i=0;i<mesh.c.length;i+=3){mesh.c[i]=.88;mesh.c[i+1]=.94;mesh.c[i+2]=1}
  return mesh;
 }
+
+// Li04's two fighter slots precede its transport in the persistent salvage ledger.
+registerNativeWrecks('Texas',{needs:'texasWorldSurvey',solarAttitude:true,campaignWrecks:true,individualFittings:true,wreckFuseDamage:retailGunDamage(10).damage},[
+ {name:'Last Writ',hull:'Piranha',strippedFins:true,pos:[-40071,-500,-32779],angles:[-27,45,9],
+  gun:'Winchester Mk I',turret:['Gunslinger Mk I Turret',1],ordnance:[['launcher/Catapult',10,'port'],['launcher/Catapult',10,'starboard'],['countermeasure/spangle',20,'countermeasure']],
+  rumor:'“A Guild pilot took two loaded rails into the northwest debris. The warrant came back to the office. The pilot never did.”',
+  note:'The docket number is punched into both launcher housings. I found the same number on a brass seal tied to the empty seat.'},
+ {name:'Glass Dividend',hull:'Bloodhound',strippedFins:true,pos:[-32268,-500,-45867],angles:[0,0,0],
+  gun:'Usiel',turret:['Vengeance Turret',1],cargo:['Diamonds',20],ordnance:[['launcher/Wasp',5,'port'],['mine/mooring',5,'mine'],['countermeasure/spangle',20,'countermeasure']],
+  rumor:'“The stone sorter at Beaumont remembers twenty diamonds. She heard the Rogue go quiet in the northern debris, five hundred metres below the plane.”',
+  note:'A folded velvet sheet still has twenty little dents in it. The stones were repacked for flight in an ordinary steel chest.'},
+ // The two blue cargo pods each carry ten parts on a separate clamp.
+ {name:'Switch Tender',hull:'Two-pod Transport',scale:18,pos:[-35705,1000,59671],angles:[-6,-20,15],
+  podPaint:'#3f6484',fixedTurrets:5,pods:[10,10],cargo:['Gate/Lane Parts',20],
+  rumor:'“Our replacement field coils never made it past the southern debris field. Last time the Tender called, she was a kilometre above the traffic plane.”',
+  note:'There are two blue pods. Someone painted ten white ticks beside each latch and drew a line through the tenth. The grease pencil is still on its string.'}
+]);

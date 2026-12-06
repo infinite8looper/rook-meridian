@@ -113,6 +113,9 @@ function spawnDawnStores(wreck){
    const mount=turret?turretSocket(wreck.model,lot.mountSlot,body):fixedSocket(wreck.model,lot.mountSlot,false,body);
    const surface=mountToWorld(mount.surface,wreck.pos,axes,wreck.scale);
    pos=V.add(surface,V.mul(worldWeaponAxis(mount.normal,axes),6));
+  }else if(lot.socket){
+   const rack=wreckOrdnanceFrame(wreck,axes,lot);
+   pos=V.add(rack.pos,V.mul(rack.normal,6));
   }else if(lot.kind==='freight'&&nativeWreckCharts[p.system]?.individualFittings){
    // Release the chest clear of the rolled hull, including a full-sized armoured transport.
    pos=V.add(wreck.pos,V.mul(axes[1],wreck.r+4));
@@ -209,6 +212,15 @@ function hasNullLetterRack(wreck){
 function nullLetterRack(wreck,basis){
  return portableRackFrame(wreck.model,wreck.pos,basis,wreck.scale,'starboard',.39,{kind:'emp',tier:10},.26);
 }
+function wreckOrdnanceFrame(wreck,basis,lot){
+ const item=cartridges.get(lot.cartridge),body=wreckContactMesh(wreck);
+ if(item.type==='launcher'){
+  const size=.36,rack=portableRackFrame(wreck.model,wreck.pos,basis,wreck.scale,lot.socket==='starboard'?'starboard':true,size,item.spec,.22,false,body);
+  return {key:rack.key,model:rack.model,pos:rack.pos,size,axes:rack.basis,normal:rack.basis[1]};
+ }
+ const rack=ordnanceRack(item.type,{pos:wreck.pos,direction:basis},item.spec,wreck.model,wreck.scale,body);
+ return {key:'wreck-'+lot.cartridge,model:()=>rack.mesh,pos:rack.center,size:rack.size,axes:rack.axes,normal:rack.normal};
+}
 function drawWreckFittings(wreck,r,basis,includePods=true){
  if(!wreck.burialWeapon)return;
  if(includePods&&wreck.podPaint&&!(wreck.type==='wreck'?wreck.rackOpen:graveState(wreck)?.open)){
@@ -235,6 +247,10 @@ function drawWreckFittings(wreck,r,basis,includePods=true){
  }
  if(wreck.salvaged||(wreck.type==='wreck'?wreck.rackOpen:graveState(wreck)?.open))return;
  for(const lot of lots){
+  if(lot.socket){
+   const rack=wreckOrdnanceFrame(wreck,basis,lot);
+   r.mesh(rack.key,rack.model,rack.pos,rack.size,rack.axes);
+  }
   if(!Number.isInteger(lot.index))continue;
   const turret=!!U.guns[lot.index].turret;
   for(let slot=0;slot<lot.count;slot++){
@@ -246,10 +262,12 @@ function drawWreckFittings(wreck,r,basis,includePods=true){
  }
 }
 function strippedWreck(wreck){
- return !!(wreck.outerWreck&&frontierSurveys[wreck.system||p.system]?.[wreck.burialSerial-1]?.strippedWings);
+ const site=wreck.outerWreck&&frontierSurveys[wreck.system||p.system]?.[wreck.burialSerial-1];
+ return site?.strippedWings?'wings':site?.strippedFins?'fins':null;
 }
 function wreckContactMesh(wreck){
- if(strippedWreck(wreck))return Models.strippedFighter(wreck.model);
+ const damage=strippedWreck(wreck);
+ if(damage)return Models.strippedFighter(wreck.model,damage);
  if(wreck.podPaint)return Models.wreckTransport(wreck.model,wreck.podPaint,!!(wreck.type==='wreck'?wreck.rackOpen:graveState(wreck)?.open));
  if(wreck.walkerWreck&&wreck.model===34)return Models.wreckTrain(!(wreck.type==='wreck'?wreck.rackOpen:graveState(wreck)?.open));
  return shipMesh(wreck.model);

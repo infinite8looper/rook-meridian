@@ -141,11 +141,11 @@ function outerWreckManifest(wreck,gunLot){
   }else if(site.cargo)lots.push({name:site.cargo[0],count:site.cargo[1],kind:'freight'});
   if(site.warheads)lots.push({name:'Null Letter warheads',count:site.warheads,kind:'warheads'});
   // Append to the manifest. Old saves use the slot number as the claim bit.
-  for(const [key,count] of site.ordnance||[]){
+  for(const [key,count,socket] of site.ordnance||[]){
    const [type,id]=key.split('/');
    const cartridge=type==='launcher'?'launcher/'+U.secondaries.findIndex(g=>g.registry===id):key;
    const item=cartridges.get(cartridge);
-   lots.push({name:item.spec.name,kind:'mount',cartridge,count:1},{name:item.name,kind:'rounds',cartridge,count});
+   lots.push({name:item.spec.name,kind:'mount',cartridge,count:1,socket},{name:item.name,kind:'rounds',cartridge,count});
   }
   if(nativeWreckCharts[wreck.system||p.system]?.individualFittings){
    return lots.flatMap(lot=>Number.isInteger(lot.index)
