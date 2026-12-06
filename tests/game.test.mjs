@@ -825,6 +825,11 @@ for(let chapter=0;chapter<allStory().length;chapter++){
     updateCustoms(1);
    }
   }
+  else if(stage.livePod){
+   flight.pos=V.add(objective.pos,[0,30,0]);focusId=objective.id;keyFlight('KeyB',{shiftKey:true});
+   if(!objective.tractor)throw Error('Ashby’s pod failed to attach');
+   for(let i=0;i<40&&step()===stage;i++)updateFlight(.05);
+  }
   else if(stage.kind==='scan'||stage.kind==='salvage'){flight.pos=objective.pos.slice();interact(objective)}
   else if(stage.kind==='dock'){if(stage.refugeRoom==='lantern'&&p.mission.outlaw?.ice){
    const guide=world.find(e=>e.lanternGuide==='kade');guide.pos=V.add(objective.pos,[0,0,2200]);
@@ -3485,8 +3490,10 @@ test('both Lonner leads survive a saved conversation and change Kade’s prisone
   run(`finishRoom();ashbyAction('follow');finishRoom();ashbyAction('leave');
    let atPad=p.port==='Manhattan'&&step().kind==='crossing';
    const st=currentDef().steps;p.mission.step=st.findIndex(s=>s.livePod);p.system='Colorado';p.port=null;spawnLocal();enterFlight();
-   const pod=obj();p.cargo.Water=holdSize();flight.pos=pod.pos.slice();interact(pod);
-   const carried=p.cargo.Water===holdSize()&&load()===holdSize()&&p.mission.prisoner;
+   const pod=obj();p.cargo.Water=holdSize();flight.pos=V.add(pod.pos,[0,35,0]);focusId=pod.id;keyFlight('KeyB',{shiftKey:true});
+   const hauling=!!pod.tractor&&!p.mission.prisoner;
+   for(let i=0;i<40&&step()?.livePod;i++)updateFlight(.05);
+   const carried=hauling&&p.cargo.Water===holdSize()&&load()===holdSize()&&p.mission.prisoner;
    flight.pos=obj().pos.slice();for(let i=0;i<140;i++)updateAshbyGate(1);
    progressStage();arrive('New York');flight.pos=custodyFort().pos.slice();
    for(let i=0;i<20;i++)updateCustodyEscort(1);

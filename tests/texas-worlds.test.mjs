@@ -61,7 +61,9 @@ test('prior Texas pilots keep their current flight, with old discoveries moved t
  assert.ok(run("!p.texasWorldSurvey&&V.len(flight.pos)===0&&!frontierPrimary()&&world.filter(e=>e.texasRing).length===33"));
  run("arrive('Bering');arrive('Texas');var recovered=world.find(e=>e.artifact);");
  assert.ok(run("chartedTexasWorlds()&&V.len(flight.pos)>14000&&V.len(recovered.pos)>14000&&dist(p.localDiscoveries[k].position,recovered.pos)===0"));
- run("flight.pos=V.add(recovered.pos,[0,0,20]);focusId=recovered.id;keyFlight('KeyE',{})");
+ run("flight.pos=V.add(recovered.pos,[0,0,90]);focusId=recovered.id;keyFlight('KeyE',{});updateFlight(.2)");
+ assert.ok(run("target()?.artifactCase===recovered.artifact&&target().tractor.haul>0&&!p.cargo['Choir Seed']"));
+ run("save();startPilot('free');for(let i=0;i<30&&target()?.tractor;i++)updateFlight(.05)");
  assert.ok(run("p.cargo['Choir Seed']===1"));
  run("save();startPilot('free')");
  assert.ok(run("p.texasWorldSurvey&&!world.some(e=>e.artifact)&&p.cargo['Choir Seed']===1"));
