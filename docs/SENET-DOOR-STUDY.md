@@ -36,4 +36,23 @@ At native size, check the eye and eyelid edges, the transition from the jaw into
 
 The 3344 × 1882 still preserves the browser screenshot directly as a lossless PNG. In the December 5 capture the fine strands against the forehead and the jacket stitching read clearly. The teeth have angular silhouettes during speech, the collar has stepped edges, and the distant wet yard lacks pools of warm light and recognizable surface wear. Review these at 100% against the painting. The film uses H.264 for browser playback. On macOS the high-resolution study uses Chrome’s Metal backend. During ordinary play, Options → Render resolution → Native gives the scene and flight HUD one drawing pixel per physical display pixel up to the renderer’s size limit. High, Medium and Low remain available. Native Chrome checks covered 2× and 3× display density in both renderers.
 
+## Measuring the native frame
+
+Generate the study as above, then open `study-senet-detail.png` at 100% with image fitting disabled. For the December 5 frame, the following ImageMagick command extracts the eye and cheek, near sleeve, and paving from left to right. Crop coordinates are relative to the top left of the 3344 × 1882 game image. Compare framing separately against the full 1672 × 941 painting. Compare material detail in the lossless still, then play the film through the look back and turn.
+
+```sh
+cd dist/review/senet-door
+magick \
+  '(' study-senet-detail.png -crop 332x288+1370+440 +repage ')' \
+  '(' study-senet-detail.png -crop 332x288+1255+1100 +repage ')' \
+  '(' study-senet-detail.png -crop 332x288+2290+1340 +repage ')' \
+  +append native-material-crops.png
+```
+
+| Surface | Observation at one game pixel per display pixel |
+| --- | --- |
+| Face | Individual pores, strands crossing the cheek, and the upper lid edge resolve. A narrow bright rim outlines the dark eyes. Individual tooth tips form angular, separated patches in this open-mouth frame. The shared fitted head data contains 9,136 triangles. |
+| Near sleeve | The buckle outline is sharp. Beside it, the shoulder shows stretched bright specks and an abrupt diagonal tonal change. The 1,536-square garment atlas holds 768-square panels. In the sleeve baker, `outer` takes values 22, 46, 63 and 53 source pixels. Each side samples that width from the doorway painting with `sin(πu)` and mirrors it across the sleeve. Enlarging the output preserves the missing weave between those samples. The upper sleeve has 40 segments around its girth and 39 intervals along its length. [Sleeve material bake](../scripts/print-senet-cloth.py) · [Sleeve geometry](../src/field-shirt.js) |
+| Quay | The paving joints and railing silhouettes resolve, but broad groups of slabs share a blurred, mottled surface. The reference has alternating lamp reflections and dark wet joints leading back toward the ship. The door atlas assigns one 512-square tile to paving. Its baker retains 48% of the sampled fine contrast and 16% of the broader variation. Those figures describe the material bake. The missing pools of light also depend on scene lighting. [Paving material bake](../scripts/print-greyhaven-door-materials.py) |
+
 **Review status** Jeremy’s decision on this scene is pending. The rest of the cinematic refresh is held for his feedback. Gameplay parity proceeds independently.
