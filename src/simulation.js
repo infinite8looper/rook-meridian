@@ -965,6 +965,7 @@ function hurt(e,damage,shieldDamage,kind,playerCredit=true,patrolCrossfire=false
  if(e.rescueAttacker&&e.foundryPass!==undefined&&!p.mission?.rescueEngaged)return;
  if(e.yardBattery&&e.depotSlot!=null&&p.mission?.assault?.rally?.surveyed&&!p.mission.assault.engaged)return;
  if(isWalkerRig(e)){if(playerCredit)angerWalkerRig(e);return}
+ const selectedHostile=focusId===e.id&&isHostile(e);
  const priorHull=e.health;if(e.dead||e.docked||(e.plasmaGuard||e.colonyWatch!=null||e.ridgePatrol!=null||e.liftRaid!=null||e.gateRaid!=null||e.evacHeavy&&(p.mission?.expeditionState?.ridgeFlight||p.mission?.expeditionState?.liftRun||p.mission?.expeditionState?.gateSortie))&&e.cloak>=.99||(e.plasmaBattery||e.lairFeed&&p.mission?.lairChart)&&!isHostile(e)||e.prisonContact!=null&&e.cloak>=.99||(e.frostlineGuard||e.arrayInstallation&&e.frostlinePlatform==null||e.arrayAce)&&!isHostile(e)||e.silverPatrol!=null&&!silverContactHostile(e)||(e.yardScreen||e.heartwaterPlatform)&&!isHostile(e)||e.cobaltInterceptor&&e.krellLeaving||(e.sundialScreen||e.cedarFleet||e.digInterdictor||e.greyhavenExaminer)&&!isHostile(e)&&kind!=='shear-torpedo')return;if(playerCredit&&e.eisenmarkWatch&&(p.mission?.expeditionState?.eisenmarkApproach||p.mission?.expeditionState?.eisenmarkInspection||p.mission?.expeditionState?.forgeConvoy)){
  const approach=p.mission.expeditionState.eisenmarkApproach||p.mission.expeditionState.eisenmarkInspection||p.mission.expeditionState.forgeConvoy;
  if(!approach.challenged){approach.challenged=true;for(const contact of expeditionShips())if(contact.eisenmarkWatch)contact.retaliating=true}
@@ -1024,6 +1025,12 @@ function hurt(e,damage,shieldDamage,kind,playerCredit=true,patrolCrossfire=false
  if((e.witnessRole==='navy0'||e.witnessDeparture==='navy0')&&e.health<=e.maxHealth*.98){e.health=0;if(e.witnessDeparture)dropRellTurret(e)}
  recordCombatDamage(e,attacker,Math.max(0,shield-e.shield)+Math.max(0,hull-Math.max(0,e.health)));
  if(e.health>0){effect3D('shield',e.pos,12);burst(e.pos,'#9ee4ff',3,18);return}
+ const selected=target(),oldObjective=objectiveId,hostile=selected===e?selectedHostile:isHostile(e),mission=p.mission,previousStep=mission?.step;
+ destroyShip(e,playerCredit);
+ if(hostile&&mode==='flight'&&p.mission===mission&&mission?.step===previousStep)
+  handOffLostTarget(e,selected,oldObjective);
+}
+function destroyShip(e,playerCredit){
  if(e.pittsburghSlot!=null&&p.mission?.pittsburghCargo)p.mission.pittsburghCargo.ships[e.pittsburghSlot]={lost:true};
  // Cargo is valued at destruction, before a bounty or a mission payout changes the pilot’s worth.
  if(playerEarnedPhantomLoot(e))e.salvageWorth=nearbyPilotWorth(e);
@@ -1034,7 +1041,8 @@ function hurt(e,damage,shieldDamage,kind,playerCredit=true,patrolCrossfire=false
   if(playerCredit){p.kills++;p.credits+=85+p.chapter*12}
   if(!e.watchRaider)dropNpcCargo(e);
  }
- if(e.rescueAttacker&&p.mission?.rescueContacts)p.mission.rescueContacts[e.rescueSlot]={lost:true};if(huntLoss(e)||watchRaiderLost(e)||custodyLoss(e))return;if(e.patrolRole)patrolLoss(e);else if(e.pursuer!==undefined&&p.mission?.convoy){p.mission.convoy.down.push(e.pursuer);save()}else if(e.isarKey)recordIsarLoss(e);else if(depotRallyLoss(e))return;else if(e.searchWing&&p.mission?.assault){p.mission.assault.wingLost=true;save()}else if(Number.isInteger(e.depotSlot))recordDepotLoss(e);else if(borderLoss(e)||arrestLoss(e,playerCredit)||disposalLoss(e)||warrantLoss(e,playerCredit)||strikeLoss(e)||recoveryLoss(e)||bountyLoss(e)||contractTargetDestroyed(e)){}else if(e.mission&&(step()?.kind==='kill'||e.rescueAttacker&&step()?.kind==='rescue'))progressStage();else if(e.id===focusId){focusId=nearest(world.filter(v=>v.kind==='enemy'&&!v.dead))?.id||objectiveId} }
+ if(e.rescueAttacker&&p.mission?.rescueContacts)p.mission.rescueContacts[e.rescueSlot]={lost:true};if(huntLoss(e)||watchRaiderLost(e)||custodyLoss(e))return;if(e.patrolRole)patrolLoss(e);else if(e.pursuer!==undefined&&p.mission?.convoy){p.mission.convoy.down.push(e.pursuer);save()}else if(e.isarKey)recordIsarLoss(e);else if(depotRallyLoss(e))return;else if(e.searchWing&&p.mission?.assault){p.mission.assault.wingLost=true;save()}else if(Number.isInteger(e.depotSlot))recordDepotLoss(e);else if(borderLoss(e)||arrestLoss(e,playerCredit)||disposalLoss(e)||warrantLoss(e,playerCredit)||strikeLoss(e)||recoveryLoss(e)||bountyLoss(e)||contractTargetDestroyed(e)){}else if(e.mission&&(step()?.kind==='kill'||e.rescueAttacker&&step()?.kind==='rescue'))progressStage();
+}
 function segmentGap(a,b,point){const ab=V.sub(b,a),q=clamp(V.dot(V.sub(point,a),ab)/(V.dot(ab,ab)||1),0,1);return dist(V.add(a,V.mul(ab,q)),point)}
 function respawn(){if(p.mission?.expeditionState?.innerCheckpoint){retryExpeditionFlight('innerCheckpoint');return}if(p.mission?.expeditionState?.outerCheckpoint){retryExpeditionFlight('outerCheckpoint');return}if(p.mission?.expeditionState?.sortieCheckpoint){retryExpeditionFlight('sortieCheckpoint');return}if(p.mission?.expeditionState?.liftCheckpoint){retryExpeditionFlight('liftCheckpoint');return}if(p.mission?.expeditionState?.ridgeCheckpoint){retryExpeditionFlight('ridgeCheckpoint');return}if(p.mission?.expeditionState?.colonyCheckpoint){retryExpeditionFlight('colonyCheckpoint');return}if(p.mission?.expeditionState?.coreCheckpoint){retryExpeditionFlight('coreCheckpoint');return}if(p.mission?.expeditionState?.homeCheckpoint){retryExpeditionFlight('homeCheckpoint');return}if(p.mission?.expeditionState?.prisonCheckpoint){retryExpeditionFlight('prisonCheckpoint');return}if(p.mission?.expeditionState?.frostlineCheckpoint){retryExpeditionFlight('frostlineCheckpoint');return}if(p.mission?.expeditionState?.tidalCheckpoint){retryExpeditionFlight('tidalCheckpoint');return}if(p.mission?.expeditionState?.forgeCheckpoint){retryExpeditionFlight('forgeCheckpoint');return}if(p.mission?.expeditionState?.amberCheckpoint){retryExpeditionFlight('amberCheckpoint');return}if(p.mission?.expeditionState?.inspectionCheckpoint){retryExpeditionFlight('inspectionCheckpoint');return}if(p.mission?.expeditionState?.eisenmarkCheckpoint){retryExpeditionFlight('eisenmarkCheckpoint');return}if(p.mission?.expeditionState?.veilBattleCheckpoint){retryExpeditionFlight('veilBattleCheckpoint');return}if(p.mission?.expeditionState?.veilCheckpoint){retryExpeditionFlight('veilCheckpoint');return}if(p.mission?.expeditionState?.cedarEscapeCheckpoint){retryExpeditionFlight('cedarEscapeCheckpoint');return}if(p.mission?.expeditionState?.silverCheckpoint){retryExpeditionFlight('silverCheckpoint');return}if(p.mission?.expeditionState?.heartwaterCheckpoint){retryExpeditionFlight('heartwaterCheckpoint');return}if(p.mission?.expeditionState?.serpentCheckpoint){retryExpeditionFlight('serpentCheckpoint');return}if(p.mission?.expeditionState?.verdantCheckpoint){retryExpeditionFlight('verdantCheckpoint');return}if(p.mission?.expeditionState?.fieldCheckpoint){retryExpeditionFlight('fieldCheckpoint');return}if(p.mission?.expeditionState?.hollowCheckpoint){retryExpeditionFlight('hollowCheckpoint');return}if(p.mission?.expeditionState?.cedarCheckpoint){retryExpeditionFlight('cedarCheckpoint');return}if(p.mission?.expeditionState?.driftCheckpoint){retryExpeditionFlight('driftCheckpoint');return}if(p.mission?.bellFlight?.returnEntry&&(bellLeg()==='inbound'||bellLandingFlight())){retryGreyhavenConvoy();return}if(p.mission?.bellFlight?.windowEntry){retryBellWindow();return}if(bellLeg()==='station'&&p.mission.bellFlight?.recorder){retryMineApproach();return}if(wagerIsRunning()&&wagerState().closed){retryWagerEntry();return}if(wagerIsRunning()&&wagerState().payout){retryWagerPayout();return}if(p.mission?.expeditionState?.margravineCheckpoint){retryExpeditionFlight('margravineCheckpoint');return}if(p.mission?.expeditionState?.wickCheckpoint){retryExpeditionFlight('wickCheckpoint');return}if(p.mission?.expeditionState?.digCheckpoint){retryDigApproach();return}if(outlawStage()==='raid'&&p.mission.outlaw?.raid){retryLanternRaid();return}if(outlawStage()==='hunters'&&p.mission.outlaw?.ice?.checkpoint){retryIceInterception();return}if(outlawStage()==='siege'&&p.mission.outlaw?.collector?.checkpoint){retryCollectorSiege();return}if(step()?.escapeFlight&&p.mission.escapeFlight?.academyCheckpoint){retryAcademy();return}if(cordonCheckpoint()){retryCordon();return}if(step()?.kind==='stationDefense'&&p.mission?.defense?.entryPilot){restartDefense('Pilot recovered');return}if(step()?.kind==='cruiserRun'&&p.mission.sunwardFlight?.squadron){retryStriderFlight();return}if(surveyedPursuit()&&p.mission.recoveryCheckpoint){retryAshbyRecovery();return}if(borderActive()||p.mission?.border?.result)failContract('The patrol lost its inspection record.');if(arrestInDanger())failContract('The arrest flight lost its pilot.');if(disposalActive())failContract('The disposal commission lost its pilot.');if(warrantInDanger()||p.mission?.warrant?.aboard)failContract('The warrant evidence was lost with its pilot.');if(strikeActive()||p.mission?.strike?.book)failContract('The installation commission was lost with its pilot.');if(courierLoad())failContract('The insured dispatch was lost with its ship.');if(boardEscortActive())failContract('The convoy lost its escort.');if(recoveryInDanger()||p.mission?.recovery?.aboard?.length)failContract('The recovery ship was lost.');if(p.mission?.bounty?.active)failContract('Pilot incapacitated during the intercept.');if(['assassinate','capture'].includes(step()?.kind)||p.mission?.prisoner)failContract('Pilot incapacitated. Warrant cancelled.');p.hull=maxHull();p.projectorIntegrity=1;p.shield=maxShield();p.shieldRecovery=0;p.credits=Math.max(0,p.credits-250);p.loc=null;p.port=null;const rescueRace=wagerIsRunning()&&wagerState().phase!=='won';
  if(rescueRace){const s=wagerState();if(s.phase==='lap')s.attempt++;s.phase='retry';s.time=0;delete s.motion;delete s.rivalPos}
@@ -1045,16 +1053,42 @@ function respawn(){if(p.mission?.expeditionState?.innerCheckpoint){retryExpediti
  }
  buildStage(true);save();notify('Rescue complete · 250 cr recovery fee')}
 function toggleCruise(){if(warp||transit||mode!=='flight')return;if(p.cruiseDisabled>0){notify('Cruise offline · '+Math.ceil(p.cruiseDisabled)+' seconds');return}flight.auto=null;flight.engineKill=false;if(flight.cruise||flight.charge){flight.cruise=false;flight.charge=0;notify('Cruise disengaged')}else{flight.charge=1.75;notify('Charging cruise engines')}}
+function sensedHostiles(){
+ return world.filter(e=>isHostile(e)&&!(e.cloak>=.99)&&sensorVisible(e));
+}
+function nearestCombatTarget(contacts=sensedHostiles()){
+ return nearest(contacts.filter(contactObjective))||nearest(contacts.filter(isFlightVessel));
+}
+function handOffLostTarget(lost,selected,oldObjective){
+ const assigned=target();
+ let next;
+ if(selected===lost){
+  // A mission can explicitly select a new contact, including an ejected pilot.
+  const valid=assigned&&!(assigned.cloak>=.99)&&sensorVisible(assigned);
+  if(valid&&assigned.id!==oldObjective)return;
+  next=nearestCombatTarget()||(valid?assigned:null);
+ }else{
+  // Some kill counters also assign their next enemy to the target display.
+  // Keep a separate manual selection (or a cleared display) during that fight.
+  if(assigned===selected||assigned&&assigned.id!==oldObjective&&!isHostile(assigned))return;
+  if(selected&&(getE(selected.id)!==selected||selected.cloak>=.99||!chartContactVisible(selected)))return;
+  next=selected;
+ }
+ const id=next?.id??null;
+ if(focusId===id)return;
+ focusId=id;
+ if(p.mission)save();
+}
 function findTarget(enemyOnly=false,direction=enemyOnly?0:1){
- const contacts=world.filter(e=>sensorVisible(e)&&(enemyOnly?isHostile(e):e.kind!=='rock'));
- if(!contacts.length){notify('Sensors clear');return}
+ const contacts=enemyOnly?sensedHostiles():world.filter(e=>e.kind!=='rock'&&sensorVisible(e));
  let selected;
- if(direction===0)selected=nearest(contacts);
- else{
+ if(direction===0)selected=enemyOnly?nearestCombatTarget(contacts):nearest(contacts);
+ else if(contacts.length){
   const current=contacts.findIndex(e=>e.id===focusId);
   const next=current<0?(direction>0?0:contacts.length-1):(current+direction+contacts.length)%contacts.length;
   selected=contacts[next];
  }
+ if(!selected){notify('Sensors clear');return}
  focusId=selected.id;notify(selected.name,1200);
 }
 function clearFlightTarget(){focusId=null;notify('Target cleared',1200)}

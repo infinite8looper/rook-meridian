@@ -477,10 +477,6 @@ function snapshotExpedition(){
 }
 function resumeExpeditionLane(){
  const state=p.mission?.expeditionState;
- if(state?.innerFlight?.focus){
-  const selected=world.find(e=>!e.dead&&!e.docked&&(e.expeditionRole===state.innerFlight.focus||e.spherePart===state.innerFlight.focus));
-  if(selected)focusId=selected.id;
- }
  if(state?.vigilDeparture&&state.transit?.velocity){
   const t=state.transit,e=t.mouth?rescueMouth(t.mouth):resolveEscortLane(t);if(e){
    transit={...t.motion,e,gate:e.id};flight.vel=t.velocity.slice();flight.speed=V.len(flight.vel);
@@ -488,6 +484,12 @@ function resumeExpeditionLane(){
   }
  }
  const vigil=state?.vigilDeparture||state?.vigilAmbush||state?.vigilFold||state?.vigilArray||state?.prisonArrival||state?.prisonEscape||state?.prisonReturn||state?.plasmaWatch||state?.colonyRescue||state?.ridgeFlight||state?.liftRun||state?.gateSortie||state?.outerFlight||state?.innerFlight;if(vigil)resumeFieldHelm(vigil);
+ // Formation restores its leader to the helm. The pilot may be aiming elsewhere.
+ if(state?.innerFlight&&Object.hasOwn(state.innerFlight,'focus')){
+  const key=state.innerFlight.focus;
+  const selected=key&&world.find(e=>(e.expeditionRole===key||e.spherePart===key)&&!(e.cloak>=.99)&&sensorVisible(e));
+  focusId=selected?.id??null;
+ }
  const watch=p.mission?.expeditionState?.eisenmarkApproach||p.mission?.expeditionState?.eisenmarkInspection||p.mission?.expeditionState?.forgeConvoy||p.mission?.expeditionState?.amberDefense||p.mission?.expeditionState?.forgeSortie||p.mission?.expeditionState?.tidalFlight;if(watch)resumeFieldHelm(watch);
  const veil=p.mission?.expeditionState?.veilDeparture||p.mission?.expeditionState?.veilFleet;if(veil)resumeFieldHelm(veil);
  if(p.mission?.expeditionState?.cedarEscort)resumeFieldHelm(p.mission.expeditionState.cedarEscort);
