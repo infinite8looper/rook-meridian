@@ -1147,7 +1147,10 @@ function updateFlight(dt){
   desiredSpeed=clamp(((f.autoMode==='formation'?aimD:d)-stop)*1.1,0,d>680?570:model.speed*1.55)*clamp(1-Math.abs(yd)*.42-Math.abs(pd)*.3,.15,1);
   if(!port&&(auto.kind==='escort'||auto.kind==='traffic')&&d<=110)desiredSpeed=V.len(auto.vel);
   if(f.autoMode==='formation'||f.autoMode==='trail'){desiredSpeed=V.len(auto.vel)+aimD*.7;if(aimD<15){if(f.cruise||V.len(auto.vel)<=model.speed*1.55)f.vel=V.mix(f.vel,auto.vel,Math.min(1,dt*4));const [yaw,pitch]=pilotAimError(frame,V.basis(auto.yaw,auto.pitch)[2]);yawInput=clamp(yaw*2,-1,1);pitchInput=clamp(pitch*2,-1,1);desiredSpeed=V.len(auto.vel)}}
-  if(stationary&&d<stop+18&&!avoid){f.auto=null;f.autoMode=null;f.throttle=0;desiredSpeed=0;const routed=!!f.localCourse;f.localCourse=null;notify((routed?'Best path complete · ':'Go To complete · ')+auto.name)}
+  // At a surveyed wreck's stand-off point the ship is already in position. Debris
+  // between this point and the centre of the hull can still obstruct the longer ray.
+  const atWreck=auto.kind==='wreck'&&locationKnown(auto)&&d>=auto.r;
+  if(stationary&&d<stop+18&&(!avoid||atWreck)){f.auto=null;f.autoMode=null;f.throttle=0;desiredSpeed=0;const routed=!!f.localCourse;f.localCourse=null;notify((routed?'Best path complete · ':'Go To complete · ')+auto.name)}
   if(avoid&&!f.orbitalDetour)desiredSpeed=Math.min(desiredSpeed,f.trafficHold?0:170);
   if(auto.witnessFix)desiredSpeed=Math.min(desiredSpeed,54);
   if(flyingPatrolCourse(auto))desiredSpeed=Math.min(desiredSpeed,patrolCruiseSpeed);

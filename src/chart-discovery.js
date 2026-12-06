@@ -8,44 +8,52 @@ function chartedPath(a,b){const dispatch=dispatchCourse(a,b);if(dispatch)return 
 function chartOffers(){const known=knownSystems();return systems.filter(s=>!systemSurveyed(s.name)&&s.name!==p.system&&(known.has(s.name)||s.links.some(n=>known.has(n)))).sort((a,b)=>a.name.localeCompare(b.name))}
 function chartPrice(name){return 450+Math.max(1,systemPath(p.system,name).length-1)*250}
 function buyChart(name){if(mode!=='station'||!p.port||!chartOffers().some(s=>s.name===name))return false;const price=chartPrice(name);if(p.credits<price)return false;const path=systemPath(p.system,name);if(!path.length)return false;p.credits-=price;learnPassagePath(path);p.charted=p.charted||{};for(const stop of path)p.charted[stop]=true;log('Purchased survey · '+name);save();return true}
-// The named GF_NPC records at these four Texas bars quote different prices
-// for the same passage. Each sells the fix of one jump hole on this chart.
-const texasPassageAgents={
+// A bar contact can sell a passage, a wreck fix or both. The second quotation
+// has its own reputation threshold, distinct from the price of the passage.
+const texasBarAgents={
  Houston:[
-  ['li0401_bounty_001_f','Bounty Hunters Guild',40,'Guild escort pilot','California',7000],
-  ['li0401_bounty_002_m','Bounty Hunters Guild',40,'Guild warrant pilot','New York',7500]],
+  ['li0401_bounty_001_f','Bounty Hunters Guild','Guild escort pilot',['California',7000,40],['Last Writ',7000]],
+  ['li0401_bounty_002_m','Bounty Hunters Guild','Guild warrant pilot',['New York',7500,40]]],
+ 'LPI Huntsville':[['li0402_bounty_002_m','Bounty Hunters Guild','Guild warrant clerk',null,['Last Writ',6000]]],
  'Battleship Atchafalaya':[
-  ['li0403_bounty_001_m','Bounty Hunters Guild',40,'Guild patrol pilot','Hudson',7000],
-  ['li0403_bounty_002_m','Bounty Hunters Guild',40,'Guild scout','Hudson',6500]],
+  ['li0403_bounty_001_m','Bounty Hunters Guild','Guild patrol pilot',['Hudson',7000,40],['Switch Tender',8000]],
+  ['li0403_bounty_002_m','Bounty Hunters Guild','Guild scout',['Hudson',6500,40],['Last Writ',5000]]],
  'Beaumont Base':[
-  ['li0404_junkers_001_m','Junkers',20,'Salvage foreman','Hudson',5000],
-  ['li0404_junkers_002_m','Junkers',20,'Salvage tug pilot','Hudson',4500],
-  ['li0404_junkers_003_m','Junkers',20,'Wreck surveyor','Hudson',5500],
-  ['li0404_rogues_001_m','Liberty Rogues',40,'Freebooter courier','Hudson',3000],
-  ['li0404_rogues_002_m','Liberty Rogues',40,'Freebooter scout','Hudson',2500],
-  ['li0404_rogues_003_m','Liberty Rogues',40,'Freebooter hauler','Hudson',3100]],
- 'LPI Sugarland':[['li0405_bounty_001_f','Bounty Hunters Guild',40,'Guild transfer pilot','Hudson',8000]]
+  ['li0404_junkers_001_m','Junkers','Salvage foreman',['Hudson',5000,20]],
+  ['li0404_junkers_002_m','Junkers','Salvage tug pilot',['Hudson',4500,20]],
+  ['li0404_junkers_003_m','Junkers','Wreck surveyor',['Hudson',5500,20],['Glass Dividend',8000]],
+  ['li0404_rogues_001_m','Liberty Rogues','Freebooter courier',['Hudson',3000,40],['Glass Dividend',5000]],
+  ['li0404_rogues_002_m','Liberty Rogues','Freebooter scout',['Hudson',2500,40]],
+  ['li0404_rogues_003_m','Liberty Rogues','Freebooter hauler',['Hudson',3100,40],['Glass Dividend',4000]]],
+ 'LPI Sugarland':[['li0405_bounty_001_f','Bounty Hunters Guild','Guild transfer pilot',['Hudson',8000,40]]]
 };
-function localPassageOffer(){
- if(p.system!=='Texas'||!p.port)return null;
- const rows=texasPassageAgents[p.port];
- if(!rows)return null;
- const [id,faction,minStanding,speaker,destination,price]=rows[barIndex%rows.length];
- if(factionStanding(faction)<minStanding)return null;
- const hole=world.find(e=>e.kind==='hole'&&!e.dead&&e.destination===destination);
- return hole&&!locationKnown(hole)?{id,speaker,price,hole}:null;
+function barCoordinateOffers(){
+ const agents=p.system==='Texas'&&texasBarAgents[p.port];if(!agents)return [];
+ const [id,faction,speaker,passage,wreck]=agents[barIndex%agents.length],standing=factionStanding(faction),offers=[];
+ if(passage&&standing>=passage[2]){
+  const contact=world.find(e=>e.kind==='hole'&&!e.dead&&e.destination===passage[0]);
+  if(contact&&!locationKnown(contact))offers.push({id,speaker,price:passage[1],contact});
+ }
+ if(wreck&&standing>=60){
+  const contact=world.find(e=>e.kind==='wreck'&&e.outerWreck&&!e.dead&&e.name===wreck[0]);
+  if(contact&&!locationKnown(contact))offers.push({id:id+'/wreck',speaker,price:wreck[1],contact});
+ }
+ return offers;
 }
 function passageTipBody(){
- const offer=localPassageOffer();if(!offer)return '';
- return '<div class="section"><h3>Passage coordinates</h3><b>'+esc(offer.speaker)+'</b><p>'+esc(offer.hole.name)+
-  '</p>'+button('Buy coordinates · '+num(offer.price)+' cr','buyfix:'+offer.id,'smallBtn','',p.credits<offer.price)+'</div>';
+ return barCoordinateOffers().map(({id,speaker,price,contact})=>'<div class="section"><h3>'+
+  (contact.kind==='hole'?'Passage coordinates':'Salvage coordinates')+'</h3><b>'+esc(speaker)+'</b><p>'+esc(contact.name)+
+  '</p>'+button('Buy coordinates · '+num(price)+' cr','buyfix:'+id,'smallBtn','',p.credits<price)+'</div>').join('');
 }
 function buyPassageTip(id){
- const offer=localPassageOffer();
- if(mode!=='station'||lastPortTab!=='bar'||!offer||offer.id!==id||p.credits<offer.price)return false;
- if(!rememberLocation(offer.hole,'Purchased coordinates'))return false;
- p.credits-=offer.price;observeContact(offer.hole,'Purchased coordinates');save();
- notify('Navigation computer updated · '+offer.hole.name);return true;
+ if(mode!=='station'||lastPortTab!=='bar')return false;
+ const offer=barCoordinateOffers().find(o=>o.id===id);
+ if(!offer||p.credits<offer.price||!rememberLocation(offer.contact,'Purchased coordinates'))return false;
+ p.credits-=offer.price;
+ // A wreck's exact position is on the chart now. Its fittings and Rook's
+ // inspection notes appear in the notebook when the pilot actually sees it.
+ if(offer.contact.kind==='hole')observeContact(offer.contact,'Purchased coordinates');
+ save();notify('Navigation computer updated · '+offer.contact.name);return true;
 }
 function chartBrokerBody(){const offers=chartOffers();return passageTipBody()+'<div class="section"><h3>Survey broker</h3><p>Buy surveyed system information and its connecting route. Transit beacons alone do not reveal local resources or hazards.</p>'+offers.map(s=>'<div class="equiprow"><b>'+esc(s.name)+'</b>'+button(num(chartPrice(s.name))+' cr','buychart:'+encodeURIComponent(s.name),'smallBtn','',p.credits<chartPrice(s.name))+'</div>').join('')+(offers.length?'':'<p>No additional surveys available here.</p>')+'</div>'}
 

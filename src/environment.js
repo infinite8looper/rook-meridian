@@ -348,7 +348,7 @@ function updateEnvironment(dt){if(p.system==='Omicron Alpha')updateSiltSound(dt)
  if(mode!=='flight')return;
  const hostiles=world.filter(e=>e.kind==='enemy'&&!e.dead);
  for(const e of world){if(e.kind!=='hazard'||e.dead||e.walkerGas&&e.rechargeAt>(p.walkerGasTime||0))continue;if(dist(e.pos,flight.pos)<e.trigger||hostiles.some(q=>!q.dead&&dist(q.pos,e.pos)<e.trigger))explodeHazard(e)}
- if(target()&&!sensorVisible(target()))focusId=null;
+ if(target()&&!chartContactVisible(target()))focusId=null;
  const tracked=getE(flight.auto);
  if(tracked&&scannerContact(tracked)&&!sensorVisible(tracked)){
   flight.auto=null;flight.autoMode=null;flight.localCourse=null;flight.cruise=false;flight.charge=0;

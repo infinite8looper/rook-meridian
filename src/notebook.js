@@ -135,7 +135,7 @@ function updateNotebookSightings(){
 function notebookReconcile(){
  recordPilotInventory();
  if(p.port)observeContact(world.find(e=>e.name===p.port),'Landing clearance');
- for(const e of Object.values(p.localDiscoveries||{}))if(e.kind==='hole'||e.kind==='wreck'){
+ for(const e of Object.values(p.localDiscoveries||{}))if(!e.bearingOnly&&(e.kind==='hole'||e.kind==='wreck')){
   const live=e.system===p.system&&world.find(q=>q.kind===e.kind&&q.name===e.name);
   if(!live?.artifact&&!e.name.startsWith('Uncharted signal'))observeContact(live||{...e,model:27},'Survey log',e.system);
  }

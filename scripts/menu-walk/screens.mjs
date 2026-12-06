@@ -526,7 +526,7 @@ export const screens=[
   for(let i=0;i<4;i++)await w.click({action:'rumor'});
   const sale={action:'buyfix:li0404_rogues_002_m'};
   await w.arrowTo(sale);await w.frames(2);await t.shot('texas-passage-offer');await w.key('Enter');
-  await expect(t,"p.credits===100&&!localPassageOffer()&&!p.charted?.Texas",'a single 2,500-credit fix purchase');
+  await expect(t,"p.credits===100&&!barCoordinateOffers().length&&!p.charted?.Texas",'a single 2,500-credit fix purchase');
   await w.click({action:'pause'});await w.click({action:'home'});await w.wait("mode==='home'");await w.click({action:'slot:free'});
   await w.wait("mode==='station'&&p.port==='Beaumont Base'");await w.click({action:'map'});await w.click({action:'navlevel:local'});
   const name=await w.js("world.find(e=>e.kind==='hole'&&e.destination==='Hudson').name");
@@ -549,4 +549,32 @@ export const screens=[
   }
   await expect(t,"mode==='flight'&&p.system==='Hudson'&&p.visited.includes('Hudson')",'emerge in Hudson through the bought aperture');
  }},
+{name:'texas-wreck-tip',about:'Follow purchased salvage coordinates from the battleship bar to the missing lane tender',
+ shots:['texas-wreck-offer','texas-wreck-inspection'],
+ async run(t){
+  const w=t.w;
+  await t.stage({system:'Texas',port:'Battleship Atchafalaya',credits:8000,pilot:{visited:['Texas'],bots:10,rep:{'Bounty Hunters Guild':60}}});
+  await tab(t,'bar');const sale={action:'buyfix:li0403_bounty_001_m/wreck'};
+  await w.arrowTo(sale);await t.shot('texas-wreck-offer');await w.key('Enter');
+  await expect(t,"p.credits===0&&!p.charted?.Texas&&!Object.values(p.notebook).some(e=>e.name==='Switch Tender')",'a paid single wreck bearing before visual identification');
+  await w.click({action:'pause'});await w.click({action:'home'});await w.wait("mode==='home'");await w.click({action:'slot:free'});
+  await w.wait("mode==='station'");await w.click({action:'log'});await w.click({action:'notebook'});
+  await expect(t,"!Object.values(p.notebook).some(e=>e.name==='Switch Tender')",'the notebook still awaits a firsthand sighting after reload');
+  await w.key('Escape');await w.key('Escape');await w.wait("mode==='station'");
+  await w.click({action:'map'});await w.click({action:'navlevel:local'});await chartNode(t,'Switch Tender');
+  await w.click({actionPrefix:'chartgoto:'});await w.click({action:'launch'});await w.wait("mode==='flight'&&!flight.sequence",15000,'clear the battleship');
+  await expect(t,"target()?.name==='Switch Tender'",'the purchased wreck as launch target');
+  await w.key('KeyM');await w.wait("page==='map'");await w.click({actionPrefix:'localcourse:'});
+  await w.wait("mode==='flight'&&!!flight.localCourse",3500,'engage the wreck approach');
+  for(let batch=0;batch<150;batch++){
+   const flightState=await w.js("(()=>{for(let i=0;i<200&&mode==='flight'&&flight.localCourse;i++)updateFlight(.04);return {underway:mode==='flight'&&!!flight.localCourse,needsRepair:p.hull<65&&p.bots>0}})()");
+   if(!flightState.underway)break;
+   if(flightState.needsRepair)await w.key('KeyG');
+  }
+  const arrival=await w.js("(()=>{const wreck=world.find(e=>e.name==='Switch Tender'&&e.kind==='wreck');return {range:Math.round(dist(flight.pos,wreck.pos)),underway:!!flight.localCourse,lock:target()?.name,seen:Object.values(p.notebook).some(e=>e.type==='wreck'&&e.name===wreck.name),hull:p.hull}})()");
+  if(arrival.underway||arrival.hull<=0||arrival.range>=1000||arrival.lock!=='Switch Tender'||!arrival.seen)throw Error('Failed wreck approach '+JSON.stringify(arrival));
+  t.note('Visually identified the tender at '+arrival.range+' m');
+  await w.frames(3);await t.shot('texas-wreck-inspection');
+ }},
+
 ];

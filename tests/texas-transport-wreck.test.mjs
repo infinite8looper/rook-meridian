@@ -32,3 +32,15 @@ test('a damaged freight clamp resumes before release and each gate-parts bay set
  run(`delete p.cargo.Water;keyFlight('KeyB',{});updateSalvageTractor(3);save();startPilot('free');`);
  assert.ok(run('p.cargo["Gate/Lane Parts"]===20&&!pod(0)&&!pod(1)&&wreck().salvaged'));
 });
+
+test('a safe stand-off beside a charted derelict completes the course with debris between the pilot and the hull',()=>{
+ const {run}=game();
+ run(`arrive('Texas');const hull=world.find(e=>e.name==='Switch Tender');
+  flight.pos=V.sub(hull.pos,[0,0,hull.r+60]);flight.vel=[0,0,0];flight.speed=flight.throttle=0;
+  const obstacle=add('rock','Loose plating',V.sub(hull.pos,[0,0,hull.r+10]),{r:6,scale:6});
+  rememberLocation(hull);plotLocalCourse(hull);
+  const obstruction=autopilotObstacle(hull,flight,navigationPoint(hull));
+  const range=dist(hull.pos,flight.pos);updateFlight(.04);`);
+ assert.ok(run('obstruction&&range>hull.r+56&&range<hull.r+74'));
+ assert.ok(run('!flight.auto&&!flight.localCourse&&target()===hull&&p.hull>0'));
+});
