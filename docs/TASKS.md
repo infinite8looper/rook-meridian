@@ -448,12 +448,14 @@ Browser note: native Chrome automation follows the active window. Keep the game 
   - [ ] Four Winds (2), Azure Coast (2), Heartwater (2, one found), Winter Lotus (4, one found)
   - [ ] Crownwell (3, one found), Scholar’s Reach (2, one found), Greyhaven (2), Greenwater (2, one found), Cinder Reach (3, one found)
   - [x] Pair the four independent systems the jump-link match could not tell apart. Base positions settle them. [Pairing](RESEARCH.md#the-four-independent-systems)
-  - [ ] Far Passage (1), Aster (3), Lens Reach (2). Northwake has none.
+  - [x] Far Passage's Hawk wreck carries its two particle guns. Northwake has no native wrecks.
+  - [ ] Aster (3) and Lens Reach (2).
 - [x] Complete the native mining tables of the frontier systems. All 39 charted frontier fields are minable with the charted yield range, difficulty and mobile rocks.
 - [ ] Mine the 30 remaining house fields: Crownwell 1, Ironmere 3, Greenwater 5, Highfell 3, Meridian 5, Sunward 3, Red Mesa 2, Cinder Reach 6 and Ashenwald 2. These systems still fly generated layouts, so each needs its surveyed chart first. Gold, Silver, Copper, Cobalt and Diamonds fields need a rock look. Scholar’s Reach, Greyhaven and Eisenmark are done.
 - [ ] Bring the older fields’ static rock into line. The charts give static rock no yield, but Drift-23 veins, Hollow Dusk drift, Drift-37 and Hollow Lantern cells and Hollow Dawn fragments still release ore, and the Rift-7 seams use their own figures.
 - [x] Compare fixed weapon platforms in every frontier system. Rift-5 (25), Hollow Dawn (4) and Hollow Crown (4) now stand at their charted fixes, and Hollow Dusk’s two carry the charted hull.
-- [ ] Place the remaining charted platforms: Far Passage 2, Northwake 6, Aster 2, Lens Reach 6 and Rift-41 3. The first four systems fly generated layouts where the charted offsets put a platform beside a rival port. The Rift-41 three sit 10 km below the plane, inside the enlarged world.
+- [x] Far Passage's two Unioners platforms guard the miners' own base on the surveyed shipping chart. Both gates, both holes and the freeport share its coordinate system, including all thirteen lane rings.
+- [ ] Place the remaining charted platforms in Northwake (6), Aster (2), Lens Reach (6) and Rift-41 (3). The first three systems fly generated layouts where the charted offsets put a platform beside a rival port. The Rift-41 three sit 10 km below the plane, inside the enlarged world.
 - [ ] Correct the platform hulls and guns that still differ: Drift-23 has ten batteries at 520 points against seven eight-gun company platforms at 1,052.81 and three outlaw rocks at 1,231.79, and Wayfarer’s three have 520 against 657.34.
 - [ ] Compare patrol-path flights in the remaining frontier systems. Only Rift-7, Rift-11 and the four systems with the outsider patrol have charted flights. `scripts/research/platform-census.mjs` lists each chart’s path labels.
 - [x] Trade individual missile, mine and countermeasure rounds, keep their bins and resale value across refits and saves, and record cartridge models in the notebook.

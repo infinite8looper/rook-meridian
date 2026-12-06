@@ -1,6 +1,21 @@
 'use strict';
 
-// Native wrecks of eight more systems. See the how-to at the top of rift-wrecks.js.
+// Frontier wreck records. See rift-wrecks.js for the source chart convention.
+
+// Translate the whole Far Passage chart together to preserve its freeport berth.
+registerNativeWrecks('Bering',{offset:[-21397,50,-223],orientStations:true,ports:[
+ ['Freeport 2',21223,843,90],['Pacifica Base',-21391,7246,0],
+ ['gate:Hamburg',3814,38026,-20],['gate:Texas',-4180,-40330,-145],
+ ['hole:Hamburg',-12284,23611,0],['hole:Hudson',-26302,-8154,-90]
+],lanes:[
+ {from:'gate:Hamburg',to:'Freeport 2',rings:[[4876,35808],[8017,28997],[11158,22187],[14298,15376],[17439,8565],[20580,1755]]},
+ {from:'gate:Texas',to:'Freeport 2',rings:[[-3006,-38227],[909,-31830],[4823,-25432],[8738,-19035],[12652,-12638],[16567,-6240],[20481,157]]}
+]},[
+ {name:'Thumbprint',hull:'Hawk',pos:[-21322,1000,26467],angles:[54,58,49],gun:'Adv. Tarantula',
+  rumor:'“Try the southern side of the miners’ rock, a kilometre above the shipping plane. Thumbprint used to go quiet there while the patrol passed.”',
+  note:'There’s a greasy whorl on the inside of the canopy. The pilot left both particle guns on their rails. Someone took the seat cushion.'}
+]);
+
 // needs names the survey flag of a system whose chart is already in retail coordinates.
 
 // Veil-17. The offset keeps Glass Gate Station on its existing berth. The folds and the gate move with it.

@@ -474,7 +474,7 @@ Every rock platform carries one or two of the same gun: 131.8 hull damage, a 0.5
 | Ew03 | Rift-41 | 3 | outlaws | 1 | 14.426456 | 2,308.23 | none, open |
 | Hi01 | Hollow Dawn | 4 | outlaws | 1 | 14.426456 | 2,308.23 | 4, added |
 | Hi02 | Hollow Crown | 4 | outlaws | 2 | 14.426456 | 2,308.23 | 4, added |
-| Iw01 | Far Passage | 2 | outlaws | 2 | 7.698679 | 1,231.79 | none, open |
+| Iw01 | Far Passage | 2 | Unioners | 2 | 7.698679 | 1,231.79 | 2 near the miners’ berth |
 | Iw02 | Northwake | 6 | 3 and 3 | 2 | 7.698679 | 1,231.79 | none, open |
 | Iw03 | Wayfarer | 3 | outlaws | 2 | 4.1084 | 657.34 | 3 at 520, open |
 | Iw05 | Aster | 2 | outlaws | 1 | 4.1084 | 657.34 | none, open |
@@ -485,6 +485,8 @@ The other frontier charts hold no weapon platform. Rift-5 flies a generated layo
 The patrol-path comparison is not done. The census script prints each chart’s path labels and how many carry a combat encounter, from 2 in Hollow Dusk to 14 in Rift-7 and none in the two uncharted systems.
 
 ### The four independent systems
+
+Far Passage uses the Iw01 station, gate and hole coordinates on the flight chart. One shared translation keeps the freeport on its existing berth. Six physical relays lead from the southern gate to the freeport and seven from the northern gate. The Unioners defend their own base about 43 km away. The Hawk wreck Thumbprint sits another 19 km south of their berth and 1 km above the plane. It has the two fitted particle guns from its source equipment record. Older mid-flight saves and active contracts on the generated chart retain that chart until the next eligible visit. The source chart also describes a sun, wreck interference and three connected industrial domes near the freeport. These remain future work. [Original system chart](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/IW01/iw01.ini) · [Original ship loadouts](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts.ini)
 
 Bering and Hudson share one set of jump links, and so do Kepler and Galileo, so the link match left the retail charts Iw01, Iw02, Iw05 and Iw06 unpaired. Their bases settle it. Each retail base position was converted to a chart cell (34,000 m divided by the system's `NavMapScale` of 2 per cell) and compared with the cell the game's base survey gives each port.
 

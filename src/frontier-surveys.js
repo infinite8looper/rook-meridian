@@ -72,7 +72,7 @@ function placeNativeWreckChart(){
  for(const [name,x,z,yaw] of nativeWreckCharts[p.system].ports){
   const port=laneRoutePort(name);if(!port)continue;
   port.pos=nativeWreckPoint(p.system,[x,0,z]);
-  if(port.kind!=='station')port.yaw=yaw*Math.PI/180;
+  if(port.kind!=='station'||nativeWreckCharts[p.system].orientStations)port.yaw=yaw*Math.PI/180;
   const known=p.localDiscoveries?.[locationKey(port)];if(known)known.position=port.pos.slice();
  }
 }

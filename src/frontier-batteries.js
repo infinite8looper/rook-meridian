@@ -7,6 +7,9 @@
 // surveyed fix and the whole group is carried by that one translation.
 const batteryArmor={13:7.698679,17:14.426456};
 const frontierBatteries={
+ 'Bering':{chart:chartedOuterWrecks,anchor:[['Pacifica Base',[-21391,0,7246]]],groups:[
+  {name:'Spindle watch',faction:'Unioners',armor:13,guns:2,fixes:[[-19705,0,8512],[-21372,0,4597]]}
+ ]},
  'Omega-5':{chart:()=>true,anchor:[['Cadiz Base',[-7861,0,10585]],['Ronneburg Base',[11560,0,-4979]]],groups:[
   {name:'Silent Front west picket',faction:'Corsairs',armor:13,guns:2,fixes:[[1654,0,13695],[-1001,0,11669],[-2908,0,10107],[-4317,0,8151],[-5523,0,5803],
    [-6561,0,3609],[-6116,0,4735],[-6877,0,2643],[-5004,0,7048],[-3673,0,9270],[-2080,0,10922],[256,0,12733]]},

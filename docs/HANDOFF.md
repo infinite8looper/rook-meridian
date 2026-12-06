@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 5 · Far Passage and contact verification
+
+Far Passage’s freeport, miners’ berth, two gates, two holes, thirteen lane rings, two staffed defenses and Thumbprint’s salvage all share the original system geometry. The independent browser pilot completed all four rides, landed and launched at the rotated freeport, drew fire from both barrels of both platforms, and recovered the wreck’s two guns through a save and reload. Use `node --test tests/far-passage-chart.test.mjs` for routing and old-pilot compatibility. Original chart sources and outstanding industrial scenery, stellar and interference work are in `docs/RESEARCH.md`.
+
+The full suite at `2bfdcba` found one older launcher test that expected an unmarked ship to remain targetable at 2.6 km. At `3618384` the regression exercises both the 2.5 km passive receiver and long-range transmitted objective fixes, including flight of all seventeen launcher types. The focused checks pass.
+
 ## December 5 · Independent-flight police inspections
 
 Free-flight patrols can now demand a physical stack of contraband. F7 or the Jettison button drops the requested quantity. F8, Decline, or an unanswered 30-second demand starts a local pursuit. A pilot can reach a lane or secure docking clearance first. An officer who retrieves a canister carries its contents on the ship’s scannable manifest. The [police cargo ledger](FEATURE-PARITY.md#police-cargo-demands) gives all nine factions’ rules and distinguishes the original scan settings from Meridian’s timing choices.
