@@ -13577,8 +13577,18 @@ test('frontier pickets stand at their surveyed fixes with the charted owner, hul
    }
   }
  }
- // Only the lower Ochre platform needs lifting clear of the enlarged world.
- assert.equal(run(`p.system='Omicron Gamma';spawnLocal();world.filter(e=>e.picket&&world.some(b=>b.kind==='planet'&&Math.abs(dist(b.pos,e.pos)-b.r-132)<1e-6)).map(e=>e.name).join()`),'Ochre watch 2');
+ // Both pairs now clear Crete on the surveyed chart. Retain the earlier
+ // surface lift on an airborne save until the pilot makes a clean return.
+ run(`const liftedPosts=()=>world.filter(e=>e.picket&&world.some(b=>b.kind==='planet'&&Math.abs(dist(b.pos,e.pos)-b.r-132)<1e-6)).map(e=>e.name).join();
+  const thetaOffset=()=>V.sub(world.find(e=>e.name==='Lanternside watch 1').pos,laneRoutePort('hole:Omicron Theta').pos);
+  p.system='Omicron Gamma';spawnLocal();`);
+ assert.equal(run('liftedPosts()'),'');
+ assert.deepEqual(Array.from(run('thetaOffset()')),[-350,0,669]);
+ run(`delete p.jumpHoleSurveys;p.port=null;p.loc={pos:[2000,300,6000]};spawnLocal(true);`);
+ assert.equal(run('liftedPosts()'),'Ochre watch 2');
+ assert.ok(run('dist(thetaOffset(),[-350,0,669])<1e-6'));
+ run(`p.port='Tripoli Shipyard';p.loc=null;spawnLocal();`);
+ assert.equal(run('liftedPosts()'),'');assert.deepEqual(Array.from(run('thetaOffset()')),[-350,0,669]);
  // Hollow Dusk's two fold watches carry the same grade-seventeen hull at their charted fixes.
  run(`p=newPilot('free');p.system='Omicron Beta';p.port=null;spawnLocal();enterFlight();`);
  assert.deepEqual(JSON.parse(run(`JSON.stringify(world.filter(e=>e.shelfBattery).map(e=>[e.name,e.pos,defenseGunCount(e),Math.round(e.maxHealth*1e6)/1e6]))`)),
