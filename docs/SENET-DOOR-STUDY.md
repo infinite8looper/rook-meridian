@@ -4,6 +4,16 @@ Jeremy requested a one-scene review before a wider visual rollout. We chose the 
 
 ## Reproduce the comparison
 
+### December 6 doorway stance and fabric detail
+
+Jeremy reported that the outfit looked backwards, the head pointed in an impossible direction and the render looked low-resolution. Check the pose first with the camera and lighting locked. Identify the shirt opening, rear yoke, near sleeve and two sides of the harness on the painting and in a frame of the speaking actor. In the earlier game frame, the camera looked at the shirt from 64° off its front axis. The near arm hid the strap on Senet’s back. A separate browser comparison rotating the actor with the wardrobe and camera untouched brought the rear strap into view.
+
+In the revised shot Senet plants her feet across the doorway. At the end of the glance the camera views her chest from 86° and her face from 26°. Her shoulders contribute about 18° during the turn. The head turns up to 61° relative to the chest, with the eyes leading. The front placket and rear strap appear on opposite sides of the near sleeve. Check those landmarks again when the dialogue advances into the cart reach. The regression exercises the handoff, both grips and the settled shirt angle.
+
+Inspect the sleeve under the same side light. Four oblique creases give the upper arm a changing silhouette from the shoulder to the elbow. The raised shoulder pad, stitch runs and buckles sit on the moving strap. The fabric bake samples two unscaled patches from the illustrated sleeve for scuffs and damp speckling, removes their broad illumination, and wraps that detail over the existing twill. To reproduce the atlas, run `python3.11 scripts/print-senet-cloth.py` with NumPy, SciPy and Pillow installed.
+
+Run `python3.11 scripts/review-senet-door.py` for the full shot. The default view now opens on the complete game frame, with the comparison slider at its right edge. The WebGL still uses a 1672 × 941 CSS viewport at 3× density, producing 5016 × 2823 scene pixels. The software still and the larger movement study use 3344 × 1882. The generator checks each drawing buffer and decodes both recordings. At native scale, compare the edges and texture of the shoulder against the broad, still under-detailed surfaces across the yard. Jeremy’s review covers this scene before another scene receives the same treatment.
+
 ### December 6 portrait and wardrobe revision
 
 The front of Senet’s face now comes from a 1254 × 1254 source. The side of the head still comes from the 627 × 627 wardrobe profile. The live skin atlas is 2048 × 2048. Register the two views independently. The front landmarks in the bake include the two pupil centres, the mouth seam, the nasal tip and the chin. Keep the original at full resolution until the final UV bake. Both source images and the finished atlases are in version control. [Front portrait](../scripts/art/senet-front.webp) · [Wardrobe sheet](../assets/art/senet-fieldwork.webp)

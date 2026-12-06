@@ -72,14 +72,14 @@ def write_review_page(work,receipt,canvas):
 <title>Senet at the service door · shot review</title><style>
 *{box-sizing:border-box}body{margin:auto;max-width:110em;padding:1rem 2vw 3rem;background:#141818;color:#ece3d7;font:1rem/1.45 system-ui}h1{font-size:1.6rem}a{color:#b2d8da}
 figure{margin:1rem 0}figure div{position:relative}img,video{display:block;width:100%;height:auto}
-#live{position:absolute;inset:0;clip-path:inset(0 50% 0 0)}#rule{position:absolute;top:0;bottom:0;left:50%;width:2px;background:white;pointer-events:none}
+#live{position:absolute;inset:0;clip-path:inset(0)}#rule{position:absolute;top:0;bottom:0;left:100%;width:2px;background:white;pointer-events:none}
 .select-detail{cursor:crosshair;touch-action:none}.detail-marker{position:absolute;border:1px solid #f5d9a2;box-shadow:0 0 0 1px #182323;pointer-events:none}
 details{margin:1rem 0}.crop-tools{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.crop-tools button,.crop-tools select{min-height:2.75rem;padding:.4rem .7rem;background:#263030;color:#ece3d7;border:1px solid #546661;font:inherit}.crop-tools select{margin-left:.4rem}summary{cursor:pointer}.crop-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.crop-pair canvas{width:100%;height:clamp(8rem,24vh,16rem);display:block}.crop-pair figure{margin:.3rem 0}.crop-pair figcaption{margin-bottom:.4rem}
 @media(max-width:36rem){.crop-pair{grid-template-columns:1fr}}
 input{vertical-align:middle;width:min(30em,75vw)}figcaption{margin-top:.5rem}small{color:#bdc6c4}
 </style><h1>Senet at Tobin’s service door</h1>
 <figure><div><img src="reference.webp" alt="Painted reference"><img id="live" src="LIVE_STILL" alt="Current three-dimensional game frame"><span id="rule"></span></div>
-<figcaption><label>Game on the left, painting on the right <input id="wipe" type="range" value="50" min="0" max="100" aria-label="Width of live game image"></label></figcaption></figure>
+<figcaption><label>Slide to compare the game (left) and painting (right) <input id="wipe" type="range" value="100" min="0" max="100" aria-label="Width of live game image"></label></figcaption></figure>
 DETAIL_INSPECTOR
 <p><a href="comparison.webp">Side by side · game on the left</a> · <a href="study-senet-door.webp">Smaller game frame</a> DETAIL_LINK· <a href="study-senet-detail-canvas.png">3344 × 1882 lossless Canvas frame</a> · <a href="reference.webp">Original painting</a> · <a href="tobin-back-door-phone.webp">1170 × 2532 phone frame with controls</a></p>
 <video src="TURN_MOVIE" controls playsinline preload="metadata" aria-label="Senet watches the yard and turns toward Rook"></video>
@@ -92,7 +92,7 @@ DETAIL_INSPECTOR
         movie="study-senet-turn.mp4"
     else:
         still="study-senet-detail.png"
-        detail_link='· <a href="study-senet-detail.png">3344 × 1882 lossless game render</a> · <a href="native-material-crops.png">Face, sleeve, paving and rail reflection at capture resolution</a> · <a href="study-senet-detail-turn.mp4">3344 × 1882 film</a> · <a href="study-senet-turn.mp4">Smaller film</a> '
+        detail_link='· <a href="study-senet-detail.png">5016 × 2823 lossless game render</a> · <a href="native-material-crops.png">Face, sleeve, paving and rail reflection at capture resolution</a> · <a href="study-senet-detail-turn.mp4">3344 × 1882 film</a> · <a href="study-senet-turn.mp4">Smaller film</a> '
         movie="study-senet-detail-turn.mp4"
         shutil.copyfile(root/"scripts/senet-detail-inspector.js",work/"senet-detail-inspector.js")
         inspector='''<details id="detail-inspector" open><summary>Inspect the lossless render at native resolution</summary>
@@ -136,13 +136,17 @@ def main():
         if not args.canvas:
             films["study-senet-detail-turn.mp4"]=(3344,1882)
             with Image.open(work/"study-senet-detail.png") as detail:
-                if detail.size!=(3344,1882):
+                if detail.size!=(5016,2823):
                     raise ValueError(f"Incorrect native detail dimensions {detail.size}")
                 # Keep the live camera pixels intact so a reviewer can distinguish
                 # missing material detail from downsampling in the full-scene view.
                 regions=[(1370,440),(1255,1100),(2290,1340),(1790,1438)]
                 crops=Image.new("RGB",(332*len(regions),288))
                 for i,(x,y) in enumerate(regions):
+                    # Regions were surveyed in the 2x renderer. Keep their
+                    # centres on the same features in the new 3x capture.
+                    x=round((x+166)*1.5)-166
+                    y=round((y+144)*1.5)-144
                     crops.paste(detail.crop((x,y,x+332,y+288)),(i*332,0))
                 crops.save(work/"native-material-crops.png")
         for filename,dimensions in films.items():

@@ -10013,10 +10013,10 @@ test('Senet turns from her chest and eyes and puts both hands on the cart before
  const run=game();run(`p=newPilot('classic');Object.assign(p,{system:'Leeds',port:'Leeds',chapter:4,senetPanels:'aboard'});
  p.mission={source:'story',index:4,step:ClassicStory[4].steps.findIndex(s=>s.quillRoom==='shop'),n:0,system:p.system,wickPassage:true};
  spawnLocal();showExpeditionRoom();for(let i=0;i<tobinHomeLines.indexOf('shopTease');i++)expeditionRoomAction('next');
- let chest,headFrame,eyes,cart,role='',grips={};
+ let chest,shirtPoint,headFrame,eyes,cart,role='',grips={};
  renderer.mesh=(key,build,pos,scale,axes,material)=>{
   if(key.startsWith('arrival uniform '))role=key.slice('arrival uniform '.length);
-  if(key==='arrival uniform senet')chest=axes[2];
+  if(key==='arrival uniform senet'){chest=axes[2];shirtPoint=mountToWorld([0,1.22,0],pos,axes,scale[1])}
   if(key==='arrival head senet'){headFrame=axes;eyes=material.eyes||[0,0]}
   if(key==='Greyhaven panel cart')cart=pos.slice();
   if(role==='senet'&&key.startsWith('tool grip ')){
@@ -10035,6 +10035,8 @@ test('Senet turns from her chest and eyes and puts both hands on the cart before
   const step=angularStep(previous,current);maxStep=Math.max(maxStep,step);if(step>.02)moving++;
   previous=current;chestTrace.push(yaw(chest));
  }
+ const view=V.sub(renderer.cam.eye,shirtPoint);view[1]=0;
+ const shirtFacing=V.dot(V.unit([chest[0],0,chest[2]]),V.unit(view));
  const parked=cart.slice(),held=pose();expeditionRoomAction('next');const exit=pose();
  let early=0,contact=0,seen=0;
  for(let i=1;i<99;i++){
@@ -10049,7 +10051,8 @@ test('Senet turns from her chest and eyes and puts both hands on the cart before
   assert.ok(head<.015&&pupils<.015,`${after} changed head or pupil orientation by ${head}, ${pupils} radians`);
  }
  assert.ok(run("maxStep<.14&&moving>18&&Math.abs(chestTrace.at(-1)-chestTrace[0])>.15"),run('[maxStep,moving].join()'));
- assert.ok(run("ext<=.941&&ext>.7&&eyeLead>.20"),run('[ext,eyeLead].join()'));
+ assert.ok(run("Math.abs(shirtFacing)<.18"),"the camera should see the front and rear straps around the near sleeve");
+ assert.ok(run("ext<=1.07&&ext>.7&&eyeLead>.20"),run('[ext,eyeLead].join()'));
  assert.ok(run("early<.00001&&cart[0]-parked[0]>1.1&&seen>145&&contact<.008"),run('[early,seen,contact].join()'));
 });
 

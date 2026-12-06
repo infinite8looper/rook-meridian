@@ -105,6 +105,14 @@ forearms = [np.asarray(sleeve(photo,back_view),float)
 door_folds = door.filter(ImageFilter.GaussianBlur(2.1))
 twill = Image.open(art/"deck-twill.webp").convert("L")
 yarn = np.asarray(twill,dtype=float)-np.asarray(twill.filter(ImageFilter.GaussianBlur(3)),dtype=float)
+# Patches wholly inside the ochre sleeve. Preserve the rain marks and worn
+# dye at their original scale, without burning the painted folds into the arm.
+def surface_grain(box):
+    swatch=door.crop(box).convert("L")
+    return np.asarray(swatch,dtype=float)-np.asarray(swatch.filter(ImageFilter.GaussianBlur(3.4)),dtype=float)
+
+shoulder_grain=surface_grain((776,600,846,713))
+elbow_grain=surface_grain((713,694,792,790))
 for i,photo in enumerate(forearms):
     # Both sides of the deltoid meet in the middle of the uninterrupted sleeve
     # in the doorway painting. Unwrap it across the seam, then return to the
@@ -141,6 +149,14 @@ for i,photo in enumerate(forearms):
     coords=np.broadcast_arrays(2*twill.height*v+weft,twill.width*around+warp)
     thread=map_coordinates(yarn,coords,order=1,mode="grid-wrap")
     result*=1+.014*thread[:,:,None]
+    grain=np.zeros(result.shape[:2])
+    for weight,swatch,repeats,offset in [(.70,shoulder_grain,4,0),(.46,elbow_grain,3,37)]:
+        # An integer number of reflected swatches around the sleeve leaves its
+        # two sewn sides continuous. Offset the grain tracks along the bias.
+        gx=around*repeats*swatch.shape[1]+offset+8*np.sin(13*v+np.pi*around)
+        gy=650*v+offset+14*np.sin(2*np.pi*around+v)
+        grain+=weight*map_coordinates(swatch,np.broadcast_arrays(gy,gx),order=1,mode="reflect")
+    result+=grain[:,:,None]
     tile=Image.fromarray(np.uint8(np.clip(result,0,255))).resize((size//2,size),Image.Resampling.LANCZOS)
     atlas.paste(tile,(i*size//2,size))
 

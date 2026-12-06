@@ -159,8 +159,30 @@ function buildFieldShirt({mesh,quad,tube,cap,havenPlate}){
     panel(leather,[prev.l,prev.r,r.r,r.l],r.a,r.h,0,s,1,s+.1,hide);
    }
   }
+  // The shoulder is padded from the breast to the shoulder blade. Its
+  // rolled edges and recessed stitching follow the strap over the clavicle.
+  const edgeRow=[];
+  for(let j=13;j<=40;j++){
+   const r=strap[j],along=(j-13)/27;
+   const taper=smoothStep(clamp(Math.min(along,1-along)*9,0,1));
+   const half=V.mul(V.sub(r.r,r.l),.49+.27*taper);
+   const section=[-1,-.88,-.72,0,.72,.88,1].map((across,k)=>
+    V.add(V.add(r.p,V.mul(half,across)),V.mul(r.n,.001+taper*[0,.0030,.0019,.0042,.0019,.0030,0][k])));
+   edgeRow.push(section);
+   if(j===13)continue;
+   const prev=edgeRow.at(-2),s=((j-14)%8)/8;
+   for(let k=0;k<section.length-1;k++)
+    panel(leather,[prev[k],prev[k+1],section[k+1],section[k]],r.a,r.h,k/6,s,(k+1)/6,s+.125,hide);
+   for(const k of [1,5]){
+    const a=prev[k],b=section[k],count=Math.max(1,Math.round(dist(a,b)/.0042));
+    for(let n=0;n<count;n++)tube(m,V.mix(a,b,(n+.1)/count),V.mix(a,b,(n+.74)/count),
+      .00048,.00048,'#a58b69',5);
+   }
+  }
   for(const j of [6,24,35,46]){
-   const r=strap[j];buckle(r.l,r.r,r.t,r.n,.017);
+   const r=strap[j],pad=j===24||j===35,span=V.mul(V.sub(r.r,r.l),pad?.77:.50);
+   const center=V.add(r.p,V.mul(r.n,pad?.005:0));
+   buckle(V.sub(center,span),V.add(center,span),r.t,r.n,.017);
   }
  }
  // The belt covers strap ends and carries the survey notebook on her left hip.
@@ -190,7 +212,7 @@ function buildFieldSleeve(part,side,{mesh,tube,deckContour,fitCrewGarment,restin
   [-.042,.067,.065],[-.010,.062,.058],[.012,.051,.047],[.026,.036,.036],[.036,.013,.016]]:
   [[-.246,.033,.032],[-.228,.035,.033],[-.211,.036,.035],[-.188,.040,.037],[-.151,.043,.044],
    [-.107,.050,.050],[-.077,.052,.054],[-.049,.052,.052],[-.017,.050,.049],[.012,.047,.046],[.024,.044,.041],[.041,.023,.025]];
- const bottom=rows[0][0],top=rows.at(-1)[0],segments=40;
+ const bottom=rows[0][0],top=rows.at(-1)[0],segments=upper?60:40;
  const surface=(a,y,extra=0)=>{
   const j=y>=top?rows.length-1:Math.max(1,rows.findIndex(r=>r[0]>=y)),p=rows[j-1],q=rows[j];
   const f=clamp((y-p[0])/(q[0]-p[0]),0,1),c=Math.cos(a),s=Math.sin(a);
@@ -202,10 +224,21 @@ function buildFieldSleeve(part,side,{mesh,tube,deckContour,fitCrewGarment,restin
   const elbow=gather*(.0062*ridge((upper?-.24:-.065)+.023*Math.cos(a+.52),.011)
      -.0037*ridge((upper?-.222:-.051)+.022*Math.cos(a+.52),.009)
      +.0043*ridge((upper?-.281:-.099)+.018*Math.cos(a-.68),.010));
-  return [side*((w+drape+elbow+extra)*c-.023*crown),
-    y-.010*crown*c,(d+drape+elbow+extra)*s-.003*gather];
+  // The outer shoulder pulls the canvas taut. On the inside the cloth
+  // buckles, and on the elbow two compressed folds overlap obliquely.
+  let wrinkles=0;
+  if(upper){
+   const outer=.5+.5*c,back=.5-.5*s,inner=1-outer;
+   const crease=(line,width)=>ridge(line,width)-.65*ridge(line+.012,width*.72);
+   wrinkles+=.009*(.3+.7*inner)*crease(-.091+.043*c+.017*s,.014);
+   wrinkles+=.007*back*crease(-.155+.053*s-.018*c,.011);
+   wrinkles+=.012*(.25+.75*outer)*crease(-.243+.028*c+.029*s,.013);
+   wrinkles+=.010*(.27+.73*back)*crease(-.278-.022*c+.013*s,.010);
+  }
+  const relief=drape+elbow+wrinkles+extra;
+  return [side*((w+relief)*c-.023*crown),y-.010*crown*c,(d+relief)*s-.003*gather];
  };
- const levels=upper?39:31;
+ const levels=upper?72:31;
  const rings=Array.from({length:levels+1},(_,j)=>Array.from({length:segments},(_,i)=>
   surface(i*Math.PI*2/segments,bottom+(top-bottom)*j/levels)));
  const normals=rings.map((ring,j)=>ring.map((p,i)=>V.mul(V.unit(V.cross(
