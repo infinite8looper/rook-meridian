@@ -47,6 +47,19 @@ function worldAtlasPainter(identity,kind,weather,width,height){
   const lat=(random()-.5)*2.1,lon=random()*Math.PI*2,cl=Math.cos(lat);
   return {x:cl*Math.cos(lon),y:Math.sin(lat),z:cl*Math.sin(lon),size:9+random()*18,spin:random()>.5?1:-1};
  });
+ // Seed each storm's tangent frame on the sphere. Longitude wrapping and
+ // latitude foreshortening then follow from the dot products, even at a pole.
+ const cloudTint=({desert:[226,178,122],volcanic:[169,153,143],dyson:[172,165,171],jade:[192,222,181],
+  cobalt:[175,204,239],amethyst:[210,188,232],gas:[231,210,178],greyhaven:[200,192,174],ice:[205,228,241]})[kind]||[236,244,246];
+ if(weather)for(const storm of storms){
+  const cosLat=Math.hypot(storm.x,storm.z);
+  storm.cosLon=storm.x/cosLat;storm.sinLon=storm.z/cosLat;storm.cosLat=cosLat;
+  storm.stretch=gaseous?1.5+.9*random():.83+.39*random();
+  storm.arms=2+Math.floor(random()*3);
+  storm.reach=(gaseous?.91:1.05)/Math.sqrt(storm.size);
+  const major=storm.reach*Math.max(1,storm.stretch);
+  storm.minFacing=Math.sqrt(1-major*major);
+ }
  const cos=new Float64Array(width),sin=new Float64Array(width);
  for(let i=0;i<width;i++){const lon=((i+.5)/width-.5)*2*Math.PI;cos[i]=Math.cos(lon);sin[i]=Math.sin(lon)}
  // Bin spherical impact caps by latitude. A scanline touches only the
@@ -66,7 +79,9 @@ function worldAtlasPainter(identity,kind,weather,width,height){
  function impactRow(j,y,cl){
   ejecta.fill(0);
   for(const c of impacts[j]){
-   const edge=(c.edge-y*c.sinLat)/(cl*c.cosLat);if(edge>=1)continue;
+   // Every longitude in a collapsed pole row is the same sample.
+   if(cl===0&&y*c.sinLat<c.edge)continue;
+   const edge=cl===0?-1:(c.edge-y*c.sinLat)/(cl*c.cosLat);if(edge>=1)continue;
    const arc=edge<=-1?Math.PI:Math.acos(edge);
    const pixel=(c.longitude/(2*Math.PI)+.5)*width-.5,half=arc*width/(2*Math.PI);
    const first=Math.ceil(pixel-half),last=Math.min(first+width-1,Math.floor(pixel+half));
@@ -83,7 +98,10 @@ function worldAtlasPainter(identity,kind,weather,width,height){
  }
  const pixels=new Uint8ClampedArray(width*height*4);
  function row(j){
-  const lat=(.5-(j+.5)/height)*Math.PI,y=Math.sin(lat),radius=Math.cos(lat);
+  // The GPU clamps at the top and bottom texels. Sampling their centres as
+  // latitude rings would project different colours onto a single polar point.
+  const pole=j===0||j===height-1;
+  const lat=(j===0?.5:j===height-1?-.5:.5-(j+.5)/height)*Math.PI,y=Math.sin(lat),radius=pole?0:Math.cos(lat);
   if(impacts)impactRow(j,y,radius);
   for(let i=0;i<width;i++){
    const x=radius*cos[i],z=radius*sin[i],index=(j*width+i)*4;
@@ -102,13 +120,26 @@ function worldAtlasPainter(identity,kind,weather,width,height){
    }
    const warp=noise(x*2+7,y*2+19,z*2+3),bend=noise(x*3-11,y*3+3,z*3+6);
    let a=x+.29*warp,b=y+.18*bend,c=z+.20*bend;
-   let band=0;
+   let band=0,stormBank=0,clearEye=0;
    if(weather||gaseous){
     let vortex=0;
     for(const storm of storms){
      const dx=x-storm.x,dy=y-storm.y,dz=z-storm.z;
      const r2=(dx*dx+dy*dy+dz*dz)*storm.size;
      if(r2<2)vortex+=storm.spin*(dy+.34*(dz*storm.x-dx*storm.z))*Math.exp(-3*r2);
+     if(weather&&x*storm.x+y*storm.y+z*storm.z>storm.minFacing){
+      const east=(z*storm.cosLon-x*storm.sinLon)/(storm.reach*storm.stretch);
+      const north=(y*storm.cosLat-storm.y*(x*storm.cosLon+z*storm.sinLon))/storm.reach;
+      const d=Math.hypot(east,north);
+      if(d<1){
+       const eye=1-smooth(unit((d-.055)/.09)),skirt=(1-smooth(unit((d-.56)/.44)))*(1-eye);
+       const spiral=storm.arms*(Math.atan2(north,east)+storm.spin*(d*5.8+.32*warp));
+       const arms=(.5+.5*Math.cos(spiral))**2;
+       const wall=Math.exp(-((d-.16)**2)/.004);
+       stormBank=Math.max(stormBank,skirt*(.10+.53*arms+.39*wall));
+       clearEye=Math.max(clearEye,eye);
+      }
+     }
     }
     const wind=1.15*Math.sin(3.7*lat+tilt)+warp*.24+vortex*5;
     const cw=Math.cos(wind),sw=Math.sin(wind);
@@ -131,8 +162,11 @@ function worldAtlasPainter(identity,kind,weather,width,height){
     pixels[index+3]=255;continue;
    }
    if(weather){
-    const bank=unit((plate*.55+hill*.55+ridge*.21+grain*.10+band*.13-.07)*2.2);
-    pixels[index]=240;pixels[index+1]=245;pixels[index+2]=246;pixels[index+3]=255*bank*bank;continue;
+    const front=unit((plate*.55+hill*.55+ridge*.21+grain*.10+band*.13-.07)*2.2);
+    const bank=unit((Math.max(front*.89,stormBank)+stormBank*(.16+.13*ridge))*(1-.91*clearEye));
+    const light=unit(.40+.32*bank+.18*hill+.10*fine);
+    for(let channel=0;channel<3;channel++)pixels[index+channel]=cloudTint[channel]*(.79+.21*light)+10*light;
+    pixels[index+3]=255*bank*bank;continue;
    }
    let h=.5+seaLevel+.55*plate+relief;
    if(impacts){

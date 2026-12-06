@@ -299,10 +299,9 @@ class SpaceRenderer{
      if(cloudCover>0.){
        vec2 wind=vec2(cloudPhase+.014*sin(6.283185*cloudPhase+uv.y*11.),0.);
        vec2 cloudUV=uv+wind;
-       float bank=sphereSample(cloudShell,cloudUV).a;
+       vec4 clouds=sphereSample(cloudShell,cloudUV);
        float shadow=sphereSample(cloudShell,cloudUV+vec2(.002,.001)).a;
-       vec3 vapour=surfaceType==2?vec3(.86,.72,.56):surfaceType==3?vec3(.59,.56,.54):vec3(.92,.95,.95);
-       base=mix(base*(1.-.24*shadow*cloudCover),vapour,bank*cloudCover);
+       base=mix(base*(1.-.24*shadow*cloudCover),clouds.rgb,clouds.a*cloudCover);
      }
      float rim=pow(1.-clamp(dot(nn,view),0.,1.),3.0);
      vec3 haze=vec3(.25,.58,1.);

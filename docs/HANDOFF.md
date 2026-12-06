@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 6 · cloud bands and polar texture joins
+
+Continue the single Senet art review and the independent gameplay work. The Hypergate director is backed up on the development branch at `d16d143`. Its official README preview was recaptured through the real guns on the fitted Anubis from a last-pass save condition. The local image is `dist/review/sphere-finale/sphere-transfer.webp`.
+
+Planet weather now gives dust, ash and gas giants visibly different cloud colors in both renderers. Seeded storm eyes and curved rainbands form in each storm's own frame on the sphere. The two outer texture rows collapse to the true poles. Earlier maps sampled a ring at each edge, leaving visible differences in opacity around the final point. Test with `node --test tests/planet-atmospheres.test.mjs` and `node --test --test-name-pattern='every charted planet' tests/game.test.mjs`. Local native Houston and Brazos orbital pictures for both backends at two weather times are under `dist/review/planet-weather/`. On-device frame time and a hand-flown polar pass remain open.
+
 ## December 6 · the playable Hypergate film
 
 After the second city generator falls, let Kade finish the acknowledgment. The film runs for 86.5 seconds and ends at the two-weeks-later bulletin in Hearth. The nine cameras photograph the fitted player hull and surviving cast, a capital ship, the fighter fly-through and the formation’s return. The pilot can pause, reload during a shot or skip to the bulletin. The single-scene Senet art review remains available below for Jeremy’s sign-off.
