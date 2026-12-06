@@ -12,7 +12,7 @@ function guidedBlastObjectHandled(e){
  return !!(guidedLootShell(e)||e.kind==='mine'&&e.mineSpec?.cartridge||
   e.kind==='decoy'&&e.flareSpec?.cartridge||guidedDefenseBattery(e)||
   e.kind==='wreck'&&e.burialSerial&&e.wreckFuseDamage||
-  e.kind==='station'&&e.stationGuns&&(chartedAster()||e.lensDocks)||
+  e.kind==='station'&&e.stationGuns&&(chartedAster()||e.lensDocks||e.rift5Docks)||
   !p.mission&&(e.kind==='lane'||e.kind==='rock'||e.hazardType==='minefield'));
 }
 function guidedDefenseBattery(e){
@@ -29,6 +29,13 @@ function areaPlatformDamage(event,e){
  if(dist(center,e.pos)>(e.r||rootRadius)+radius)return;
  const origin=mountToWorld(local,e.pos,V.basis(e.yaw,e.pitch,e.roll),1);
  const hullBand=areaBlastStrength(center,origin,rootRadius,radius);
+ const caseHit=areaSolarCaseDamage(event,e);
+ if((hullBand&&shot.damage>0)||caseHit)
+  resolveProjectileContact({...shot,damage:shot.damage*hullBand,shieldDamage:0},{entity:e,point:center});
+}
+
+function areaSolarCaseDamage(event,e){
+ const {shot,center,radius}=event;
  const attacker=shot.who==='player'?'player':shot.damageOwner??combatAttackerId(getE(shot.source));
  let caseHit=false;
  for(const [mount,sphere] of guidedFittingSpheres(e,e.pos)){
@@ -37,8 +44,7 @@ function areaPlatformDamage(event,e){
    hitNpcFitting(e,mount,shot.damage*band,sphere.center,shot.who==='player',attacker);caseHit=true;
   }
  }
- if((hullBand&&shot.damage>0)||caseHit)
-  resolveProjectileContact({...shot,damage:shot.damage*hullBand,shieldDamage:0},{entity:e,point:center});
+ return caseHit;
 }
 
 function areaObjectBand(event,e){
@@ -77,6 +83,8 @@ function areaBlastObjects(event,contacts){
   if(e.companyPlatform||e.rockPlatform){areaPlatformDamage(event,e);continue}
   // Field asteroids and field mines have empty retail explosion handlers.
   if(e.kind==='rock'||e.hazardType==='minefield')continue;
+  const caseHit=e.rift5Docks&&dist(center,e.pos)<e.r+event.radius&&areaSolarCaseDamage(event,e);
+  if(caseHit&&b.who==='player')angerAsterStation(e);
   const band=areaObjectBand(event,e);
   if(!band)continue;
   const hull=event.hull*band,shield=event.shieldDamage*band;

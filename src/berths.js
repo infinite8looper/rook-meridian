@@ -219,10 +219,10 @@ function berthBodyContact(port,against,includeHoists=true){
  if(port.wick)return wickHullContact(port,against);
  if(port.collectorBerth)return against(Landmarks.collectionStation(),port.pos,basis,port.r*.82);
  if(port.rift5Docks||port.saffronTerminal||port.cedarRetreat||port.yardGantry||port.bellStation||port.shelfBerth||port.slateLanding||port.lanternMine||port.hollowRelay||port.verdantGate||port.silverSpire||port.brassSpire||port.badlandsQuay||port.amberRest){
-  let first=null;
-  const visitor={mesh(key,build,pos,size,axes){
+  let first=null,fitting=null;
+  const visitor={fitting:mount=>{fitting=mount},mesh(key,build,pos,size,axes){
    const hit=against(build(),pos,axes,size);
-   if(hit&&(!first||hit.distance<first.distance))first=hit;
+   if(hit&&(!first||hit.distance<first.distance))first=fitting?{...hit,mount:fitting}:hit;
   }};
   if(port.rift5Docks)visitRift5Base(port,visitor,basis);
   else if(port.saffronTerminal)visitSaffronTerminal(port,visitor);

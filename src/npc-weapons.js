@@ -54,6 +54,7 @@ function npcSalvoDamage(e,weapon,count){
  return weapon.damage*output/Math.sqrt(Math.max(1,count)*.65+.35);
 }
 function npcWeaponMounts(e,includeDestroyed=false){
+ if(e.rift5Docks)return rift5StationMounts(e,includeDestroyed);
  if(e.companyPlatform)return companyPlatformMounts(e,false,includeDestroyed);
  if(e.rockPlatform)return rockGunMounts.filter(m=>m.slot<defenseGunCount(e)&&(includeDestroyed||e.fittingHealth?.[m.key]!==0));
  if(cedarGunLayout(e))return cedarBatteryMounts(e,includeDestroyed);
@@ -78,6 +79,7 @@ function npcWeaponMounts(e,includeDestroyed=false){
 // Surveyed loadouts identify the launcher separately from its magazine. The two
 // racks stay on distinct sockets even when the opposite case is destroyed.
 function npcLauncherMounts(e,includeDestroyed=false){
+ if(e.rift5Docks)return [];
  if(e.companyPlatform)return companyPlatformMounts(e,true,includeDestroyed);
  if(e.cedarMissileBattery)return cedarMissileMounts.filter(m=>includeDestroyed||e.fittingHealth?.[m.key]!==0);
  const mounts=[];
@@ -107,7 +109,7 @@ function npcFittingConditionScale(mount){
  return mount.spec||mount.launcher?npcFittingStrength(mount):gunConditionScale(mount.index);
 }
 function hasTargetableFittings(e){
- if(e.tidalPursuit||e.companyPlatform)return true;
+ if(e.tidalPursuit||e.companyPlatform||e.rift5Docks)return true;
  if(e.rockPlatform)return true;
  return (e.kind==='enemy'||e.kind==='traffic'||e.kind==='escort'&&e.depotTube)&&isFlightVessel(e)&&
   !e.capital&&!e.prisonTransport&&!e.kesselHull&&!twinBatteryShip(e)&&!!U.ships[e.model];
@@ -169,6 +171,7 @@ function updateNpcEquipment(e,axis,dt,targetShip=null){
  }
 }
 function npcMountPose(e,mount,mounts,fallback){
+ if(e.rift5Docks)return rift5StationGunPose(e,mount);
  if(e.companyPlatform)return companyGunPose(e,mount);
  if(e.rockPlatform)return rockGunPose(e,mount);
  if(mount.spec&&cedarGunLayout(e))return cedarGunPose(e,mount);

@@ -24,7 +24,7 @@ function vesselSurfaceContact(e,from,axis,limit){
 }
 function weaponRayContact(from,axis,e,limit,margin=0){
  if(e.walkerGas&&e.rechargeAt>(p.walkerGasTime||0))return null;
- if(e.tidalGuns)return berthSurface(e,from,axis,limit);
+ if(e.tidalGuns||e.rift5Docks)return berthSurface(e,from,axis,limit);
  if(e.prisonBatteries)return vesselSurfaceContact(e,from,axis,limit);
  if(e.spherePart)return sphereContact(e,from,axis,limit);
  if(e.arrayInstallation&&e.shield<=0){
@@ -165,7 +165,7 @@ function fireBeam(origin,axis,spec,mount,right=flight.direction[0],commanded=nul
   hit.hp=(hit.hp??26)-spec.damage;burst(end,spec.color,4,12);
   if(hit.hp<=0)fractureRock(hit,hit.good||'Scrap Metal');
  }
- if(hit?.kind==='station'){if(hit.tidalGuns&&fitting)hitNpcFitting(hit,fitting,spec.damage,end,true);angerAsterStation(hit);hitWatchPort(hit,spec.damage,null,false,end);defenseImpact(hit,spec.damage)}
+ if(hit?.kind==='station'){if((hit.tidalGuns||hit.rift5Docks)&&fitting)hitNpcFitting(hit,fitting,spec.damage,end,true);angerAsterStation(hit);hitWatchPort(hit,spec.damage,null,false,end);defenseImpact(hit,spec.damage)}
  if(hit?.kind==='traffic'&&!hitSurveyDrive(hit,spec.damage,axis,false,true))hurt(hit,hitNpcFitting(hit,fitting,spec.damage,end,true),spec.shieldDamage,spec.kind,true,aimingAtFoundryEnemy(origin,axis,spec,null,commanded));
 }
 function tractorEffect(e){const loose=ordinarySalvage(e);beamShots.push({loose,from:loose?tractorOrigin():flight.pos.slice(),to:e.pos.slice(),born:simTime,life:1.4,color:loose?tractorColor:e.artifact?'#e2a2ff':'#66f4e1',width:.65,tractor:true});}

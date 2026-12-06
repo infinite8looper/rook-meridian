@@ -39,22 +39,27 @@ function setupRift5Bases(restore,arrival){
  for(const [key,spec] of Object.entries(rift5Bases)){
   const port=laneRoutePort(spec.name);if(!port)continue;
   prepareRift5Docks(key);
-  Object.assign(port,{rift5Docks:key,scale:1,yaw:0,pitch:0,roll:0,r:spec.radius,faction:spec.faction});
+  Object.assign(port,{rift5Docks:key,scale:1,yaw:0,pitch:0,roll:0,r:spec.radius,faction:spec.faction,shield:0,damageId:'station/Omega-5/'+port.name,
+   stationGuns:rift5GunSeats[key].map(()=>3),gunIndex:reliefGunIndex(true)});
  }
 }
 function saveRift5Ports(){
  if(!chartedRift5()||!p.rift5BaseSurvey)return;
  p.rift5Ports={};
  for(const port of world.filter(e=>e.rift5Docks)){
-  p.rift5Ports[port.name]={doors:saveCobaltDoors(port),visitors:saveCobaltVisitors(port)};
+  p.rift5Ports[port.name]={doors:saveCobaltDoors(port),visitors:saveCobaltVisitors(port),...saveRift5Battery(port)};
  }
+ p.rift5GunRounds=bolts.filter(b=>b.iceGunSource&&b.age<b.ttl).map(({source,victim,gunSpec,...round})=>round);
 }
 function restoreRift5Ports(restore,arrival){
- if(!restore||arrival||!chartedRift5()||!p.rift5BaseSurvey)return;
+ const rounds=p.rift5GunRounds;delete p.rift5GunRounds;
+ if(!chartedRift5()||!p.rift5BaseSurvey)return;
  for(const port of world.filter(e=>e.rift5Docks)){
   const state=p.rift5Ports?.[port.name];if(!state)continue;
-  restoreCobaltVisitors(port,state.visitors);restoreCobaltDoors(port,state.doors);
+  restoreRift5Battery(port,state,restore&&!arrival);
+  if(restore&&!arrival){restoreCobaltVisitors(port,state.visitors);restoreCobaltDoors(port,state.doors)}
  }
+ if(restore&&!arrival)restoreRift5Rounds(rounds);
 }
 
 // Transverse profiles describe the high western shoulder and taper of the
@@ -65,6 +70,7 @@ const rift5IceProfiles={
 };
 function buildRift5Base(type,part,tools){
  const {mesh,tri,quad,box,tube}=tools,m=mesh(),spec=rift5Bases[type],big=type==='cadiz';
+ if(part==='gun mounts')return buildRift5GunFoundations(type,tools);
  if(part==='ice'){
   const [lo,hi]=spec.bounds,profile=rift5IceProfiles[type],sides=24,rings=[],points=[],palette=['#7896a4','#849fab','#8fa6ae','#93adb5','#76919e','#a0b7bd'];
   for(let j=0;j<=20;j++){
@@ -91,8 +97,12 @@ function buildRift5Base(type,part,tools){
    for(let k=0;k<sides;k++)faces.push([[cap,rings[j][(k+1)%sides],rings[j][k]],palette[(k+j)%palette.length]]);
   }
   for(const [i,h] of spec.docks.entries()){
-   const moor=i>=spec.bays,half=moor?(i===spec.bays?23:35):big?54:24;
-   faces=cutLensPocket(faces,h.mount,h.basis,half,moor?half:big?54:19,moor?-44:big?-38:-24,'#738c97','#566f7e');
+   const moor=i>=spec.bays,half=moor?(i===spec.bays?23:35):big?83:24;
+   faces=cutLensPocket(faces,h.mount,h.basis,half,moor?half:big?78:19,moor?-44:big?-38:-24,'#738c97','#566f7e');
+  }
+  if(!big)for(const [point,up,forward] of rift5GunSeats[type]){
+   const pad=lookAt([0,0,0],up,1,forward).basis;
+   faces=cutLensPocket(faces,point,pad,10,10,-2,'#738c97','#566f7e');
   }
   for(const [poly,color] of faces)for(let i=1;i+1<poly.length;i++)tri(m,poly[0],poly[i],poly[i+1],color,0,[0,0,0]);
   // The rock is drawn in metres. Give deep veins a geological scale on
@@ -172,4 +182,5 @@ function visitRift5Base(port,r,axes){
    visitFreightJaws(r,'Rift-5 mooring jaw',frame.mount,b,size,cobaltJawClosure(port,slot));
   }
  }
+ visitRift5StationGuns(port,r,axes);
 }
