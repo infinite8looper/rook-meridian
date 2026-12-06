@@ -59,7 +59,7 @@ function drawSalvageTractor(r){
   const distance=dist(origin,e.pos);if(!distance){r.glow(origin,tractorColor,2);continue}
   const tip=pull.haul===null?V.mix(origin,e.pos,Math.min(1,pull.reach/distance)):e.pos;
   if(dist(tip,origin)<.05)continue;
-  r.beam(origin,tip,tractorColor,.65);
+  r.beam(origin,tip,tractorColor,.65,true);
   r.glow(tip,tractorColor,2);
   if(pull.haul!==null)for(let i=0;i<7;i++)r.glow(V.mix(tip,origin,(simTime*1.7+i/7)%1),tractorColor,1.5);
  }

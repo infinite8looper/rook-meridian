@@ -267,7 +267,7 @@ The dedicated Chrome preview host was retried and remains unavailable. These mat
 
 ## Beam near-plane clipping
 
-The Canvas fallback previously discarded an entire weapon/tractor beam whenever either endpoint was behind the camera. Both renderer paths now clip the segment to the camera near plane without mutating the stored effect endpoints; fully hidden segments are skipped. This prevents the visible section disappearing when a tether crosses the camera. Tests exercise both segment directions and the actual fallback drawing method with a recording Canvas context. These are geometry/draw-call checks, not screenshots or proof of final beam visibility in WebGL; live inspection remains required.
+WebGL and Canvas clip weapon and tractor beams at the camera near plane. Both retain the visible part of a crossing segment and preserve its world endpoints. Ordinary cargo projects a violet tether from the moving hull socket to the extending tip, then to the canister as it comes aboard. Canvas uses the camera lens and depth along that line to taper the shaft. A faint outer band bounds its width beside the pilot, and a narrow bright core remains visible at long range. Geometry tests cover reversed endpoints, wholly hidden segments, the near and far width limits, and high-density rendering.
 
 ## Autopilot cruise state
 

@@ -702,7 +702,7 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 
 - [x] Clip camera-crossing beam segments instead of discarding the entire fallback beam.
 - [x] Verify clipping in both directions and fallback draw calls.
-- [ ] Visually inspect weapon/tractor beams in cockpit, chase and rear views in WebGL and Canvas fallback.
+- [x] Visually inspect weapon and tractor beams in cockpit, chase and rear views in WebGL and Canvas. Verify the Canvas tractor taper in moving near- and long-range pulls on desktop and emulated phones in both orientations.
 
 ## Launch handoff
 
