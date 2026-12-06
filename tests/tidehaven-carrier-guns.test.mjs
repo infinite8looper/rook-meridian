@@ -4,7 +4,7 @@ import {game} from '../scripts/play/seed-chapter.mjs';
 
 function tidalAmbush(){
  const {run}=game();
- run(`mountViewer=()=>{};p=newPilot('classic');p.system='Hamburg';p.port=null;p.chapter=9;
+ run(`Math.random=seeded('Night Ferry checkout');mountViewer=()=>{};p=newPilot('classic');p.system='Hamburg';p.port=null;p.chapter=9;
   p.mission={source:'story',index:9,system:p.system,step:11,n:0,kesselRevision:2};
   spawnLocal();enterFlight();
   const fly=n=>{for(let j=0;j<n;j++){if(radio)radio.time=0;updateFlight(.04)}};
@@ -29,13 +29,14 @@ test('the surveyed carrier exposes eight independent casings with the original a
  assert.ok(run(`const rotation=V.basis(carrier.yaw,carrier.pitch,carrier.roll);
   mounts.every(m=>{
    const q=tidalGunPose(carrier,m),native=worldWeaponAxis([m.up[0],m.up[1],-m.up[2]],rotation);
+   const before=carrier.fittingHealth[m.key]??npcFittingStrength(m);
    return V.dot(native,q.base[1])>1-1e-12&&npcFittingStrength(m)===720&&m.spec.refire===.5&&
     (m.type===4?Math.abs(dist(...q.muzzles)/q.size-8.7977)<.001:q.muzzles.length===1)&&
-    shoot(m,18)===m.key&&carrier.fittingHealth[m.key]===702;
+    shoot(m,18)===m.key&&carrier.fittingHealth[m.key]===before-18;
   })`));
  run('scan()');
  assert.ok(run(`carrier.scanReport.ship==='Vigil carrier'&&carrier.scanReport.weapons.length===8&&
-  carrier.scanReport.weapons.every(m=>m.condition===98&&m.rate===2)&&carrier.scanReport.launchers.length===0&&
+  carrier.scanReport.weapons.every(m=>m.condition===Math.ceil(100*carrier.fittingHealth[m.key]/720)&&m.rate===2)&&carrier.scanReport.launchers.length===0&&
   !carrier.shield&&Object.keys(carrier.scanReport.cargo).length===0&&schematicMounts(carrier).length===8`));
 });
 
@@ -48,12 +49,12 @@ test('the mission exchange respects each firing arc, advances paired rounds and 
   })`));
  run(`scan();doAction('trackgun:'+carrier.id+':o403');const lock=carrier.trackedGun;
   const lost=shoot(mounts.find(m=>m.key==='o403'),1000);
-  const worn=shoot(mounts[0],245);
+  const prior=carrier.fittingHealth.o101??720,worn=shoot(mounts[0],245);
   const snap=()=>bolts.filter(b=>b.tidalGun).map(b=>[b.mount,b.age,b.pos,b.vel]);
   for(let i=0;i<25&&!snap().length;i++)fly(1);
   const rounds=JSON.stringify(snap()),state=JSON.stringify(carrier.cedarGunStates),scanAt=carrier.cedarGunScan;
   reload();`);
- assert.ok(run(`lock==='o403'&&lost==='o403'&&worn==='o101'&&carrier.fittingHealth.o403===0&&carrier.fittingHealth.o101===475&&
+ assert.ok(run(`lock==='o403'&&lost==='o403'&&worn==='o101'&&carrier.fittingHealth.o403===0&&carrier.fittingHealth.o101===prior-245&&
   !carrier.trackedGun&&!carrier.dead&&rounds!=='[]'&&JSON.stringify(snap())===rounds&&JSON.stringify(carrier.cedarGunStates)===state&&
   carrier.cedarGunScan===scanAt&&bolts.filter(b=>b.tidalGun).every(b=>b.source===carrier.id&&b.victim===foe.id&&!!b.gunSpec)`));
  run(`const prev=salvo.length;fly(65);scan();`);

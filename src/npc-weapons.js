@@ -107,7 +107,7 @@ function npcFittingConditionScale(mount){
  return mount.spec||mount.launcher?npcFittingStrength(mount):gunConditionScale(mount.index);
 }
 function hasTargetableFittings(e){
- if(e.companyPlatform)return true;
+ if(e.tidalPursuit||e.companyPlatform)return true;
  if(e.rockPlatform)return true;
  return (e.kind==='enemy'||e.kind==='traffic'||e.kind==='escort'&&e.depotTube)&&isFlightVessel(e)&&
   !e.capital&&!e.prisonTransport&&!e.kesselHull&&!twinBatteryShip(e)&&!!U.ships[e.model];
