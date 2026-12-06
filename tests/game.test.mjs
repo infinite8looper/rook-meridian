@@ -4432,8 +4432,12 @@ test('the Sunward patrol leader drops one recoverable turret that survives a sav
  save();var stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');
  p.system='New York';spawnLocal();const absentAway=!crate();p.system='California';spawnLocal();restoreRellTurret();
  const restored=absentAway&&dist(crate().pos,at)<.001&&world.filter(e=>e.rellTurret&&!e.dead).length===1;
- flight.pos=V.add(crate().pos,[0,0,10]);interact(crate());
- const collected=p.rellTurret.recovered&&inventoryCounts()[index]===1;
+ flight.pos=V.add(crate().pos,[0,0,-850]);focusId=crate().id;collect(true);updateSalvageTractor(.75);
+ const halfway=crate().pos.slice(),clock=crate().tractor.haul;
+ save();stored=JSON.stringify(p);startPilot('classic');
+ const resumed=world.filter(e=>e.rellTurret&&!e.dead).length===1&&dist(crate().pos,halfway)<1e-8&&crate().tractor.haul===clock;
+ updateSalvageTractor(2);
+ const collected=resumed&&p.rellTurret.recovered&&inventoryCounts()[index]===1;
  save();stored=JSON.stringify(p);startPilot('classic');restoreRellTurret();
  const stillRecovered=!crate()&&p.notebook[JSON.stringify(['gun',index])].source==='Tractor recovery';
  p.ship=7;p.turretMounts=[];

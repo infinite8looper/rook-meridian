@@ -1,8 +1,8 @@
 'use strict';
 const tractorReach=1500,tractorReachSpeed=2000,tractorColor='#b3b3ff';
-const looseCargoFields=['good','amount','cargoAge','repairSupply','equipmentIndex','weaponWear','furnaceVein','frontierPrize','blastHitPoints'];
+const looseCargoFields=['good','amount','cargoAge','repairSupply','equipmentIndex','weaponWear','furnaceVein','frontierPrize','rellTurret','blastHitPoints'];
 function ordinarySalvage(e){
- return e?.kind==='salvage'&&!e.mission&&e.burialSlot===undefined&&!e.rellTurret&&
+ return e?.kind==='salvage'&&!e.mission&&e.burialSlot===undefined&&
   (!!e.good||Number.isInteger(e.equipmentIndex)||!!e.repairSupply);
 }
 // Loose commercial lots use the original seven crate liveries. The stamp and
@@ -110,6 +110,7 @@ function saveLooseSalvage(){
   if(!wreckLot&&!ordinarySalvage(e))continue;
   if(wreckLot&&!e.reeledFromWreck&&!e.tractor)continue;
   const item={name:e.name,pos:e.pos.slice(),r:e.r,scale:e.scale};
+  if(e.rellTurret&&p.rellTurret)p.rellTurret.pos=e.pos.slice();
   if(wreckLot){
    item.burialSerial=e.burialSerial;item.burialSlot=e.burialSlot;
    if(e.reeledFromWreck){
@@ -142,7 +143,8 @@ function restoreLooseSalvage(restore,arrival){
     if(e.trainBay!==undefined&&Array.isArray(item.podAngles)&&item.podAngles.length===3&&item.podAngles.every(Number.isFinite))
      [e.yaw,e.pitch,e.roll]=item.podAngles;
    }
-  }else if(item.furnaceVein)e=world.find(q=>q.furnaceVein===item.furnaceVein);
+  }else if(item.rellTurret)e=world.find(q=>q.rellTurret&&!q.dead);
+  else if(item.furnaceVein)e=world.find(q=>q.furnaceVein===item.furnaceVein);
   else if(item.frontierPrize){
    const i=frontier.findIndex(q=>q.equipmentIndex===item.equipmentIndex&&dist(q.pos,pos)<.001);
    if(i>=0)e=frontier.splice(i,1)[0];
