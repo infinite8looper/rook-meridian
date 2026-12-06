@@ -524,7 +524,7 @@
   function rockEmplacement(type,serial){
     const key=type+' lookout mesh '+serial;if(cache[key])return cache[key];
     const {lo,hi,seats}=rockEmplacements[type],ice=type==='ice',skin=mesh(),works=mesh();
-    const rows=24,cols=56,grid=[],phase=serial*1.973+(ice?.4:1.7);
+    const slab=type==='rock2',rows=slab?10:24,cols=slab?20:56,grid=[],phase=slab?2.9:serial*1.973+(ice?.4:1.7);
     const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
     for(let j=0;j<=rows;j++){
       const angle=Math.PI*j/rows,y=Math.cos(angle),ring=Math.sin(angle),row=[];
@@ -534,9 +534,10 @@
         const fracture=Math.exp(-14*Math.abs(Math.sin(4*bed+phase)));
         const radius=1+.12*Math.sin(4*x-2*z+phase)+.10*Math.cos(3*y+5*z)
           +.044*Math.cos(9*x-3*y+phase)*Math.sin(7*z+phase)-.043*fracture;
-        const point=[x*radius,y*radius,z*radius];
+        // The Galileo slab rises towards port, with its stern cut back on the opposite diagonal.
+        const point=slab?[(x-.42*z)*radius,Math.sign(y)*Math.pow(Math.abs(y),.56)*radius+.10*x,z*radius]:[x*radius,y*radius,z*radius];
         for(let k=0;k<3;k++){min[k]=Math.min(min[k],point[k]);max[k]=Math.max(max[k],point[k])}
-        const base=ice?[.51,.69,.79]:[.47,.43,.36],strata=.93+.08*Math.sin(9*bed+phase)-.21*fracture;
+        const base=ice?[.51,.69,.79]:slab?[.44,.46,.48]:[.47,.43,.36],strata=.93+.08*Math.sin(9*bed+phase)-.21*fracture;
         row.push({point,color:scale(base,strata)});
       }
       grid.push(row);
@@ -557,7 +558,11 @@
     }
     function face(a,b,c){
       if(dot(cross(sub(b.point,a.point),sub(c.point,a.point)),a.point)<0)[b,c]=[c,b];
-      for(const v of [a,b,c]){skin.p.push(...v.point);skin.n.push(...v.normal);skin.c.push(...v.color);skin.e.push(0)}
+      const facet=slab?unit(cross(sub(b.point,a.point),sub(c.point,a.point))):null;
+      for(const v of [a,b,c]){
+        skin.p.push(...v.point);skin.n.push(...(facet?unit(add(scale(v.normal,.35),scale(facet,.65))):v.normal));
+        skin.c.push(...v.color);skin.e.push(0);
+      }
     }
     for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
       const n=(i+1)%cols,a=grid[j][i],b=grid[j][n],c=grid[j+1][n],d=grid[j+1][i];

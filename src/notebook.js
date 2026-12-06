@@ -155,6 +155,7 @@ function notebookNote(e){
  if(e.furnaceWatch)return furnaceWatchPosts[e.furnaceWatch-1].note;
  if(e.picket)return frontierBatteryNote(e);
  if(e.rockPlatform==='ice'||e.iceBattery)return 'White fracture lines run between the steel anchors. I could see the second turret as soon as I dropped below the ice.';
+ if(e.rockPlatform==='rock2')return 'One barrel pair stands on the high shoulder of the grey slab. The other follows traffic below the rock.';
  if(e.rockPlatform==='ore'||e.verdantBattery&&e.name.startsWith('Verdant lookout'))return 'One gun above the ore, one below. Shear knew the voice from the upper station before the operator identified herself.';
  if(e.shelfBattery)return 'A pair of metal collars set into living-looking stone. I watched one barrel turn while its neighbour kept covering the fold.';
  if(e.silverSpire)return 'You can find Yae’s window by following the ore cage to the top of the rails. When the lift stops, the whole station seems to go quiet.';
