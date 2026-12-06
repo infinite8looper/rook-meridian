@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 6 · homecoming, open flight and film audio
+
+Senet's single-scene review is ready for Jeremy at `dist/review/senet-door/index.html`. Keep the wider human-scene refresh on hold for his feedback. Work on flight and campaign parity continues independently.
+
+The finale now keeps its three decoded audio tracks through a pause and releases them when the film ends. A real-time Chrome flight passed through all nine shots, paused during Kade's line and resumed within 10 ms of the picture before arriving naturally at Hearth. The automated pause test verifies that resuming needs no new audio fetch. In `7875d8c`, a reload restores the actual homecoming conversation and the pilot's decision persists in personal history. Both choices and all 17 conversation steps were exercised. After finishing, seven working departures serve five neighboring systems. Frostline stays open as an intentional post-campaign expansion. See [the campaign rebuild](CAMPAIGN-REBUILD.md) for the original and the Meridian sequence. Check the hosted Pages run separately from development backups.
+
 ## December 6 · cloud bands and polar texture joins
 
 Continue the single Senet art review and the independent gameplay work. The Hypergate director is backed up on the development branch at `d16d143`. Its official README preview was recaptured through the real guns on the fitted Anubis from a last-pass save condition. The local image is `dist/review/sphere-finale/sphere-transfer.webp`.

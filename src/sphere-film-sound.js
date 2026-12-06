@@ -42,14 +42,15 @@ function stopSphereFilmSources(session){
  }
  session.origin=null;
 }
-function stopSphereFilmSound(){
- if(!sphereFilmAudio)return;
+function stopSphereFilmSound(pause=false){
+ if(!sphereFilmAudio||pause&&sphereFilmAudio.paused)return;
  stopSphereFilmSources(sphereFilmAudio);
- sphereFilmAudio=null;
+ if(pause)sphereFilmAudio.paused=true;else sphereFilmAudio=null;
  AudioDeck.setFilmMix(false);
 }
 function updateSphereFilmSound(time,previousTime,resume=false){
- if(!Number.isFinite(time)||time<0||time>=86.5||document.hidden){stopSphereFilmSound();return}
+ if(!Number.isFinite(time)||time<0||time>=86.5){stopSphereFilmSound();return}
+ if(document.hidden){stopSphereFilmSound(true);return}
  const bus=AudioDeck.setFilmMix?.(true);
  if(!bus){stopSphereFilmSound();return}
  const {context,output}=bus;
@@ -66,7 +67,7 @@ function updateSphereFilmSound(time,previousTime,resume=false){
    }).catch(()=>{});
   }
  }
- const session=sphereFilmAudio;
+ const session=sphereFilmAudio;session.paused=false;
  // Each decoded stem joins the common clock as soon as it is ready.
  // Compare successive *film* times to detect a saved seek. Large divergence
  // from the sound clock is possible when a software frame takes unusually long.

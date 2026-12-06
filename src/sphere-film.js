@@ -15,9 +15,9 @@ function beginSphereFilm(s){
  beginCityTransfer(s,37.631);
  expeditionPhase('portalFilm',true);
 }
-function silenceSphereFilm(){
+function silenceSphereFilm(pause=false){
  if(!sphereFilmAudioOwner)return;
- stopSphereFilmSound();sphereFilmAudioOwner=null;
+ stopSphereFilmSound(pause);if(!pause)sphereFilmAudioOwner=null;
 }
 function playSphereFilmSound(s){
  const resume=s!==sphereFilmAudioOwner;

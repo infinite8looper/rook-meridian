@@ -80,3 +80,16 @@ test('abandoned async decodes cannot sound after skip, and a reopened film resum
  p.run('updateSphereFilmSound(86.5,86.48);stopSphereFilmSound()');
  assert.equal(p.stops.length,3);assert.equal(p.mix.at(-1),false);
 });
+
+test('pausing keeps decoded audio for immediate resume and leaving the film releases it',async()=>{
+ const p=player();p.run('updateSphereFilmSound(38,38,true)');
+ p.requests.splice(0).forEach(f=>f());await flush();
+ p.run('updateSphereFilmSound(38,38);stopSphereFilmSound(true);stopSphereFilmSound(true)');
+ assert.equal(p.starts.length,3);assert.equal(p.stops.length,3);
+ p.context.currentTime+=60;
+ p.run('updateSphereFilmSound(38,38,true)');
+ assert.equal(p.requests.length,0);assert.equal(p.starts.length,6);
+ assert.ok(p.starts.slice(-3).every(([,time,offset])=>time===70&&offset===38));
+ p.run('stopSphereFilmSound(true);stopSphereFilmSound()');
+ assert.equal(p.run('sphereFilmAudio'),null);assert.equal(p.stops.length,6);
+});
