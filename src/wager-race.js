@@ -309,8 +309,9 @@ function wagerLongPoint(i){
 }
 function wagerGate(i){
  if(i<0||i>=wagerGateCount)return null;
- return foundersRace()?world.find(e=>e.wagerSurveyGate===i%wagerSurvey.length):world.find(e=>e.wagerGate===i);
+ return foundersRace()?foundersGate(i):world.find(e=>e.wagerGate===i);
 }
+function foundersGate(i){return world.find(e=>e.wagerSurveyGate===i%wagerSurvey.length)}
 function wagerRival(){return world.find(e=>e.wagerRival)}
 function wagerIsRunning(){return step()?.kind==='wagerRace'&&p.mission.system===p.system}
 function surveyedWagerStart(){return wagerIsRunning()&&foundersRace()&&p.mission.wagerRevision>=3}
@@ -596,7 +597,7 @@ function foundersSpline(leg,start,end,t){
  return start.map((v,k)=>v*(1+2*t)*u*u+end[k]*(3-2*t)*t*t+tangent[k]*t*u*u-tangent[k+3]*u*t*t);
 }
 function foundersRivalLeg(leg){
- const apex=i=>{const gate=wagerGate(i);return V.add(gate.pos,V.mul(V.basis(gate.yaw,gate.pitch,gate.roll)[0],31))};
+ const apex=i=>{const gate=foundersGate(i);return V.add(gate.pos,V.mul(V.basis(gate.yaw,gate.pitch,gate.roll)[0],31))};
  const start=leg?apex(leg-1):wagerSurveyPosition([-10908,0,-11488]),end=apex(leg),lengths=[0];
  let previous=start;
  for(let sample=1;sample<=20;sample++){
@@ -604,20 +605,35 @@ function foundersRivalLeg(leg){
  }
  return {leg,start,end,lengths};
 }
+// Integrate the launch acceleration before applying each leg's cruise limit.
+function hollisDistanceAt(time,limit){
+ const ramp=Math.min(time,(limit-110)/65);
+ return (110+32.5*ramp)*ramp+limit*(time-ramp);
+}
+function hollisTimeAt(distance,limit){
+ const ramp=(limit-110)/65,accelerating=(110+limit)*ramp/2;
+ if(distance>=accelerating)return ramp+(distance-accelerating)/limit;
+ return 2*distance/(110+Math.sqrt(110*110+130*distance));
+}
 function flyFoundersRival(h,s,dt){
- const leg=s.rivalPassed;if(leg>=wagerGateCount)return;
- const path=h.racePath?.leg===leg?h.racePath:(h.racePath=foundersRivalLeg(leg));
- // Hollis lifts off cruise on the approach to the eighteenth crossing.
- const speed=Math.min(leg===17?150:300,110+s.time*65),length=path.lengths[20];
- const advance=(s.rivalArc||0)+speed*dt,distance=Math.min(advance,length);
- let section=1;while(section<20&&path.lengths[section]<distance)section++;
- const begin=path.lengths[section-1],fraction=(distance-begin)/(path.lengths[section]-begin);
- const pos=foundersSpline(leg,path.start,path.end,(section-1+fraction)/20),axis=V.unit(V.sub(pos,h.pos));
- h.pos=pos;h.vel=V.mul(axis,speed);h.yaw=Math.atan2(axis[0],axis[2]);h.pitch=Math.asin(clamp(axis[1],-1,1));
- s.rivalPos=pos.slice();s.rivalYaw=h.yaw;s.rivalPitch=h.pitch;s.rivalArc=distance;
- if(advance>=length){
-  s.rivalArc=0;s.rivalPassed++;
-  if(s.rivalPassed===wagerGateCount)s.rivalFinish=s.time-(advance-length)/speed;
+ let time=Math.max(0,(s.elapsed??s.time)-dt);
+ const end=time+dt;
+ while(time<end&&s.rivalPassed<wagerGateCount){
+  const leg=s.rivalPassed,limit=leg===17?150:300;
+  const path=h.racePath?.leg===leg?h.racePath:(h.racePath=foundersRivalLeg(leg));
+  const length=path.lengths[20],arc=s.rivalArc||0,from=hollisDistanceAt(time,limit);
+  const travel=hollisDistanceAt(end,limit)-from;
+  const crossed=travel>=length-arc;
+  const distance=crossed?length:arc+travel;
+  time=crossed?hollisTimeAt(from+length-arc,limit):end;
+  let section=1;while(section<20&&path.lengths[section]<distance)section++;
+  const begin=path.lengths[section-1],fraction=(distance-begin)/(path.lengths[section]-begin);
+  const t=(section-1+fraction)/20,at=u=>foundersSpline(leg,path.start,path.end,u);
+  const axis=V.unit(V.sub(at(Math.min(1,t+.0001)),at(Math.max(0,t-.0001))));
+  h.pos=at(t);h.vel=V.mul(axis,Math.min(limit,110+time*65));h.yaw=Math.atan2(axis[0],axis[2]);h.pitch=Math.asin(clamp(axis[1],-1,1));
+  s.rivalPos=h.pos.slice();s.rivalVel=h.vel.slice();s.rivalYaw=h.yaw;s.rivalPitch=h.pitch;
+  s.rivalArc=crossed?0:distance;
+  if(crossed&&++s.rivalPassed===wagerGateCount)s.rivalFinish=time;
  }
 }
 function flyWagerRival(h,s,dt){

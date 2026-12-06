@@ -116,7 +116,7 @@ function drawContact(e,r,camera,t){
  if(e.hollowRelay){visitHollowRelay(e,r,rot);return}
  if(e.bellStation){visitBellHardware(e,r,rot);bellApronLights(e,r,rot,t);return}
  if(e.wagerGate!==undefined||e.wagerSurveyGate!==undefined||e.trialGate!==undefined){
-  const active=e.trialGate!==undefined?e.id===objectiveId:wagerIsRunning()&&wagerState().phase==='lap'&&e.id===objectiveId;
+  const active=e.id===objectiveId&&(e.trialGate!==undefined||p.mission?.trial?.phase==='lap'||wagerIsRunning()&&wagerState().phase==='lap');
   if(range<8500||active){
    r.mesh('wager-race-frame',Landmarks.wagerFrame,e.pos,e.scale,rot);
    const face=V.dot(V.sub(camera.eye,e.pos),rot[2])>=0?.08:-.08;

@@ -1,4 +1,11 @@
 # Rook Meridian handoff
+
+## December 6 · Hollis’s open heat and the Brass Spire settlement
+
+At Battleship Wager, free-flight pilots and returning campaign pilots can sign up at the concourse for a repeatable 20.53 km duel. There are 21 physical rings. The opening frame is also the finish. Chrome flew a 68.133 s lap with the ordinary virtual-stick inputs and cruise at the shipped 120 Hz physics step. A centre-line run lost to Hollis. The return to Dispatch awarded 4,200 credits once and recorded the best time. Save/reload preserved the rival's position and velocity. Independent flight checks put his finish at 73.480615 s across four frame rates. Run `node --test tests/hollis-open.test.mjs`. Human desktop and phone race-balance review remains open.
+
+Chapter Nine now pays the remaining Folio commission after the Brass Spire receiving-room debrief and restores the original 23 faction orders. Older pilots with provable underpayment get the difference when loaded. Run `node --test tests/arch-home-settlement.test.mjs`. See the Chapter Nine table in `docs/CAMPAIGN-REBUILD.md` for the source and the room sequence.
+
 ## December 6 · Rift-41 stellar remnant and deep watches
 
 Rift-41 now has its 800 m neutron star, displaced and tilted accretion ring, 7 km heat volume, two sheltered berths, the six-piece fragment cubes, two armed minefields and three deep Corsair watches. Native flight approached from 9.8 km and held at 7.82 km on Go To. The freighter wreck sits 17 m outside the heat boundary. Depth-tested, procedurally painted bands and a 1024 × 512 crust are shared by the exterior and notebook. Inspect the three exterior camera angles in both renderers under `dist/review/rift41/`. The live market also filters retired ports after a pilot receives the new chart.

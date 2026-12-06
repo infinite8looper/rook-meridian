@@ -113,7 +113,7 @@ function stationPage(tab){hullExchange=null;const moor=dockedWalkerRig();if(moor
  if(tab==='concourse'&&surveyedSilentArch()&&p.port==='Ryuku Base')body=button('Visit the ore lift desk','dock:silverWindow-lift','act')+body;
  if(tab==='concourse'&&chartedBrassSpire()&&p.port==='Kyoto Base')body=button('Visit the watch gallery','dock:spireWindow-quay','act')+body;
  if(tab==='concourse'&&p.port==='Bellwether Mine')body=button('Visit the weighhouse','dock:bellWindow-hoist','act')+body;
- if(tab==='concourse'&&p.port==='Battleship Wager')body=wagerCourseDesk()+button('Visit the observation deck','dock:wagerWindow-grid','act')+body;
+ if(tab==='concourse'&&p.port==='Battleship Wager')body=wagerCourseDesk()+openHeatDesk()+button('Visit the observation deck','dock:wagerWindow-grid','act')+body;
  if(tab==='concourse'&&(canMeetHollis()||wagerRoom()))body='<article class="leftcard section"><h2>'+(wagerRoom()==='winner'?'Hollis is on the landing deck':'The Wager’s observation lounge')+'</h2>'+button(wagerRoom()==='winner'?'Meet Hollis beside his ship':'Visit the lounge bar','dock:wager','act primary')+'</article>'+body;
  if(tab==='concourse'&&(expeditionRoom()||canMeetVoss())){const room=quillRooms[expeditionRoom()||'pub'];body='<article class="leftcard section"><h2>'+esc(room.title)+'</h2>'+button('Visit '+room.title,'dock:expedition','act primary')+'</article>'+body}
  if(tab==='concourse'&&outlawRoom())body='<article class="leftcard section"><h2>'+(outlawRoom()==='tobin'?'Tobin left the shop door open':'Bell is working on Kade’s ejector seat')+'</h2>'+button(outlawRoom()==='tobin'?'Visit Tobin’s equipment shop':'Go to the repair press','dock:refuge','act primary')+'</article>'+body;
@@ -353,6 +353,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='arrestreceipt'){signArrestReceipt();return}
  if(a==='warrantreceipt'){fileWarrantDrum();return}
  if(a==='trialreceipt'){fileTrialReceipt();return}
+ if(a==='hollisheat'){enterOpenHeat();return}
  if(a==='strikereceipt'){strikeReceipt();return}
  if(a==='courierdesk'){courierDeskAction(k);return}
  if(a==='courierseal'){transmitCourierSeal();return}

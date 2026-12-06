@@ -228,7 +228,8 @@ The [scene construction register](SCENE-DETAIL.md) lists the reference pictures,
 - [x] Restore the convoy’s 5 km departure and 4 km combat and inbound separation calls. Fly the 1 km jump-hole rendezvous, the 20-second warning, the 2.3 km failure boundary, retry and return.
 - [x] Fly both gunboat survival branches, protect the transport with two escorts, send Pike against the gunboat, and apply the original relative hull adjustments. Check the radio order, lost wingmen and reloads.
 - [x] Restore the first-interceptor and drive-status calls, Greyhaven arrival dialogue, timed reflections, separate player and escort lane-exit orders and landing handoff at Tobin’s shop. Fly the transport home with Pike present and absent, follow the surviving watch to the return hole, recover the entry checkpoint after a transport loss and collect the 7,000-credit delivery payment once.
-- [ ] Compare race balance and range fire with a human pilot on desktop and a physical phone. Give returning pilots a repeatable event on Hollis’s grid after the campaign leaves Greenwater.
+- [x] Returning campaign and free-flight pilots can race Hollis on the original 21-ring circuit from Battleship Wager, record four split times and claim a repeatable 4,200-credit purse. Native flight verified a classified lap and an actual loss.
+- [ ] Compare race balance and range fire with a human pilot on desktop and a physical phone.
 - [ ] Compare the blockade and homeward flight at normal speed with a human-steered ship. Review shot timing, individual hull effects and difficulty. Animate the actors’ blocking and hand movements in Tobin’s shop.
 - [ ] Survey the remaining Rift-3 star, atmospheric hazards, mining fields, station attachments, traffic and patrols.
 - [ ] Finish the Scholar’s Reach mining fields, celestial bodies and atmospheric hazards, civilian traffic and patrols against the Cambridge survey.

@@ -1159,7 +1159,8 @@ function updateFlight(dt){
   if(f.thruster<=0)f.boostDrained=true;
   desiredSpeed=Math.max(230,model.speed*2.65*(1+p.up.drive*.1))*thrust.speed;
  }
- if(wagerIsRunning()&&foundersRace()&&wagerState().phase==='lap')desiredSpeed=Math.min(desiredSpeed,300);
+ const raceLimited=flyingOpenHeat()||wagerIsRunning()&&foundersRace()&&wagerState().phase==='lap';
+ if(raceLimited)desiredSpeed=Math.min(desiredSpeed,300);
  const rate=turn*dt*(f.cruise?.52:1);
  steerPilot(f,clamp(yawInput,-1.8,1.8)*rate,clamp(pitchInput,-1.8,1.8)*rate*.85,
   clamp(-yawInput*.47-strafe*.17,-.86,.86),dt);
@@ -1171,6 +1172,7 @@ function updateFlight(dt){
   f.vel=V.mix(f.vel,wish,1-Math.exp(-dt*(f.cruise?1.7:2.4)));
  }
  f.turnThrust=clamp(yawInput,-1,1)*(f.cruise?.52:1);
+ if(raceLimited&&V.len(f.vel)>300)f.vel=V.mul(V.unit(f.vel),300);
  const oldPosition=f.pos;f.pos=V.add(f.pos,V.mul(f.vel,dt));sweepFlightSolids(oldPosition,f.pos,dt);sweepLairHull(oldPosition,f.pos);if(step()?.sphere&&p.system===p.mission.system)sweepSphereFlight(oldPosition);updateEnvironment(dt);updateDiscoveries();if(mode!=='flight')return;f.speed=V.len(f.vel);f.energy=clamp(f.energy+dt*(reactorRechargePercent(ship())+4*p.up.reactor),0,100);
  updateShieldRecovery(dt);updatePlayerEquipment(dt);
  if(touchShot&&(simTime>=touchShot.expires||firePrimary(null,true)))touchShot=null;
