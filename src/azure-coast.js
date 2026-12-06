@@ -23,9 +23,12 @@ function placeAzureSurvey(){
  placeSurveyPorts(azurePorts);
  const coast=laneRoutePort('Kyushu');coast.r=coast.scale=2000;coast.landingRing=azureRing.slice();coast.texture='terran';
  placeChartedPlanet(coast,45000,.66,-.21);
- // The eastern and western relays skirt the illuminated northern limb.
- // Grow the physical globe away from its surveyed ring and both lane mouths.
- coast.pos=V.sub(coast.landingRing,V.mul(coast.orbitalChart.axis,coast.r+920));
+ // An airborne pilot saved below the traffic plane may occupy the new globe.
+ // Keep their previous orbit until a safe reload, landing or sector change.
+ const saved=p.loc?.pos;
+ if(!p.azureLowerOrbit&&!p.port&&saved?.length===3&&dist(saved,coast.pos)<=coast.r+pilotModelRadius()+5){
+  coast.pos=V.sub(coast.landingRing,V.mul(coast.orbitalChart.axis,coast.r+920));
+ }else p.azureLowerOrbit=1;
  add('planet','Vesper',vesperCenter.slice(),{gasGiant:true,polarBasis:vesperPole,texture:'amethyst',r:10800,scale:10800,spin:.65});
 }
 function placeAzureClouds(){
