@@ -26,13 +26,13 @@ test('arrival seeks a clear azimuth when an obstacle blocks the following 180 m,
  run(`p.slot='free';arrive('Hamburg');
   const port=world.find(e=>e.kind==='hole'&&e.destination==='Frankfurt'),basis=V.basis(port.yaw);
   world=[port];hazardZones=[];const random=Math.random;Math.random=()=>0;
-  const nose=V.mul(basis[2],-1),base=jumpHoleReleasePosition(port,basis);
+  const nose=V.mul(basis[2],-1),base=solarReleasePosition(port,basis);
   const blocker=add('planet','Test moon',V.add(base,V.mul(nose,150)),{r:40,scale:40,uninhabited:true});
-  const alternate=jumpHoleReleasePosition(port,basis);
+  const alternate=solarReleasePosition(port,basis);
   const beyond=V.add(alternate,V.mul(nose,180));
   const altClear=segmentGap(alternate,beyond,blocker.pos);
   world=[port];hazardZones=[{pos:port.pos,star:{lethalRadius:950,lethalCenter:port.pos}}];
-  const outside=jumpHoleReleasePosition(port,basis);
+  const outside=solarReleasePosition(port,basis);
   Math.random=random;`);
  assert.ok(run('dist(base,blocker.pos)>blocker.r+pilotModelRadius()&&dist(base,alternate)>1&&altClear>blocker.r+pilotModelRadius()'));
  assert.ok(run('Math.abs(dist(port.pos,alternate)-Math.hypot(500,350))<1e-7'));
@@ -47,7 +47,7 @@ test('the Tau-37 return clears the fitted rock gun beside its Omicron Alpha rele
   const intended=mountToWorld([500,0,-350],hole.pos,basis,1);
   const sweep=from=>strikeContact(watch,fittedPilotSweep(from,V.add(from,V.mul(nose,180))).mesh);
   const oldRandom=Math.random;Math.random=()=>0;
-  const actual=jumpHoleReleasePosition(hole,basis);Math.random=oldRandom;`);
+  const actual=solarReleasePosition(hole,basis);Math.random=oldRandom;`);
  assert.ok(run('sweep(intended)&&!sweep(actual)&&dist(actual,intended)>1'));
  assert.ok(run('Math.abs(dist(actual,hole.pos)-Math.hypot(350,500))<1e-7'));
 });

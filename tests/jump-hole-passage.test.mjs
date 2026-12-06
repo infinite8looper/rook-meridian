@@ -76,8 +76,8 @@ test('an obstruction behind the receiving plane changes the azimuth so the whole
  const run=departure();
  run(`transit=null;world=[mouth];hazardZones=[];const basis=V.basis(mouth.yaw,mouth.pitch,mouth.roll);
   const random=Math.random;Math.random=()=>0;
-  const end=jumpHoleReleasePosition(mouth,basis),moon=add('planet','Test moon',V.add(end,V.mul(basis[2],900)),{r:88,scale:88});
-  const actual=jumpHoleReleasePosition(mouth,basis,2000);Math.random=random;
+  const end=solarReleasePosition(mouth,basis),moon=add('planet','Test moon',V.add(end,V.mul(basis[2],900)),{r:88,scale:88});
+  const actual=solarReleasePosition(mouth,basis,2000);Math.random=random;
   const from=V.add(actual,V.mul(basis[2],2000));`);
  assert.ok(run('dist(end,actual)>1&&segmentGap(from,actual,moon.pos)>moon.r+pilotModelRadius()'));
  assert.ok(run('Math.abs(dist(actual,mouth.pos)-Math.hypot(350,500))<1e-7'));

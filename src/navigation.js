@@ -109,7 +109,7 @@ function transitStart(e){if(transit||warp)return;const restriction=concordGateRe
 }
 // Keep the entire initial manual flight leg clear. Several reciprocal gates
 // have a trade-lane frame almost exactly at the old fixed release distance.
-function portalReleaseDistance(port,axis,origin,distance,hole=false,behind=0){
+function portalReleaseDistance(port,axis,origin,distance,checkAllSolids=false,behind=0){
  const cruiseOut=180,margin=Math.max(12,pilotModelRadius()+5);
  const blocked=[];
  function block(center,radius){
@@ -121,16 +121,16 @@ function portalReleaseDistance(port,axis,origin,distance,hole=false,behind=0){
  }
  for(const e of world){
   if(e===port||e.dead||e.docked)continue;
-  if(hole&&e.kind==='planet')block(e.pos,Math.max(e.r,e.avoidRadius||0));
+  if(checkAllSolids&&e.kind==='planet')block(e.pos,Math.max(e.r,e.avoidRadius||0));
   if(hasFixedBerth(e)){
    const frame=berthFrame(e);block(e.pos,Math.max(e.r,frame.body));block(frame.mouth,frame.bound);
   }else if(e.kind==='gate'||e.kind==='lane')block(e.pos,Math.max(e.r,e.scale*(e.kind==='lane'?2.22:2.7)));
-  else if(hole&&hasStrikeGeometry(e))block(e.pos,strikeRadius(e));
+  else if(checkAllSolids&&hasStrikeGeometry(e))block(e.pos,strikeRadius(e));
   else if(e.kind==='rock')block(e.pos,e.scale*1.65);
-  else if(e.kind==='station'||hole&&(e.kind==='wreck'||e.kind==='ring'))block(e.pos,e.r);
+  else if(e.kind==='station'||checkAllSolids&&(e.kind==='wreck'||e.kind==='ring'))block(e.pos,e.r);
   else if(isFlightVessel(e))block(e.pos,vesselReach(e));
  }
- if(hole)for(const zone of hazardZones)if(zone.star?.lethalRadius)block(zone.star.lethalCenter||zone.pos,zone.star.lethalRadius);
+ if(checkAllSolids)for(const zone of hazardZones)if(zone.star?.lethalRadius)block(zone.star.lethalCenter||zone.pos,zone.star.lethalRadius);
  blocked.sort((a,b)=>a[0]-b[0]);
  for(const [near,far] of blocked){if(distance<near)break;if(distance<=far)distance=far+1;}
  return distance;
@@ -138,7 +138,8 @@ function portalReleaseDistance(port,axis,origin,distance,hole=false,behind=0){
 function portalReleasePosition(port,axis){
  return V.add(port.pos,V.mul(axis,portalReleaseDistance(port,axis,port.pos,port.r+145)));
 }
-function jumpHoleReleasePosition(port,basis,behind=0){
+// Solar::ChooseSystemArrivalLocation uses this ring for both JUMP_GATE and JUMP_HOLE.
+function solarReleasePosition(port,basis,behind=0){
  const angle=Math.random()*2*Math.PI,axis=V.mul(basis[2],-1);
  let best=null,least=Infinity;
  // Keep the native ring whenever a different azimuth has a clear run ahead.
@@ -155,12 +156,15 @@ function placeJumpArrival({e,previous,axis,holePassage=false}){
  const reciprocal=e.rescueMouth==='shortIn'?rescueMouth('shortOut'):e.rescueMouth==='shortOut'?rescueMouth('shortIn'):
   world.find(g=>g.destination===previous&&g.portalIndex===e.portalIndex);
  if(!reciprocal)return;
- if(reciprocal.holeChart&&p.jumpHoleSurveys?.[p.system]&&!p.mission){
+ const nativeHole=reciprocal.holeChart&&p.jumpHoleSurveys?.[p.system];
+ const nativeGate=e.builtGate&&reciprocal.builtGate&&e.kind==='gate'&&reciprocal.kind==='gate';
+ if(!p.mission&&(nativeHole||nativeGate)){
   const basis=V.basis(reciprocal.yaw,reciprocal.pitch,reciprocal.roll);
-  flight.pos=jumpHoleReleasePosition(reciprocal,basis,holePassage?2000*holeBrake:0);
+  flight.pos=solarReleasePosition(reciprocal,basis,holePassage?2000*holeBrake:0);
   // The native ship looks down local -Z. Rook's nose is +Z.
   flight.yaw=normAngle((reciprocal.yaw||0)+Math.PI);flight.pitch=-(reciprocal.pitch||0);flight.roll=-(reciprocal.roll||0);
   flight.direction=V.basis(flight.yaw,flight.pitch,flight.roll);
+  // Existing airborne saves use this bit to distinguish a stopped release from ordinary cruise.
   flight.speed=flight.throttle=0;flight.vel=[0,0,0];flight.holeArrivalRest=true;
   return;
  }
