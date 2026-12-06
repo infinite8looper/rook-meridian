@@ -811,7 +811,7 @@ function bellLoss(e,credit){
   }
  }
  const key=s.leg+'/'+role,paid=p.mission.paidBell??=[];
- if(credit&&e.bellFoe&&!paid.includes(key)){paid.push(key);p.kills++;dropShipEquipment(e);dropRepairSupplies(e)}
+ if(credit&&e.bellFoe&&!paid.includes(key)){paid.push(key);p.kills++;dropShipEquipment(e);dropPhantomLoot(e)}
  if(focusId===e.id||objectiveId===e.id)selectBell();save();return true;
 }
 function updateBell(dt,from){

@@ -321,7 +321,7 @@ function returnLoss(e,playerCredit){
   if(s.squadron&&step().kind==='stationDefense'&&e.returnCruiser)s.calls.push(s.lost.filter(role=>role.startsWith('cruiser')).length===1?'cruiserDown':'lastEscort');
  }
  delete s.poses[e.returnRole];
- if(e.returnPilot&&playerCredit&&!s.paid.includes(e.returnRole)){s.paid.push(e.returnRole);p.kills++;p.credits+=85;dropShipEquipment(e);dropRepairSupplies(e)}
+ if(e.returnPilot&&playerCredit&&!s.paid.includes(e.returnRole)){s.paid.push(e.returnRole);p.kills++;p.credits+=85;dropShipEquipment(e);dropPhantomLoot(e)}
  if(e.id===objectiveId||e.id===focusId)focusId=objectiveId=returnFighters()[0]?.id||returnShip('kade')?.id;
  save();return true;
 }

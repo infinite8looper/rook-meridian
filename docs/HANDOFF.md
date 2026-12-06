@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 5 · Combat salvage, Aster and the Greyhaven review
+
+Pirate cargo demands are backed up at `c2f6d91`. Aster’s two working freight routes, nine wrecked rings, three damaged transports, four entrances and two defended ports are in `775bdf3`. The 38 repair-supply drop records are in `2773ae2`, and the player’s share of actual combat damage is tracked at `f16b883`. All 86 additional freight rows have now been verified against the original records. An independent test exercised 876 probability and quantity boundaries and 2,244 combinations of simultaneous drops. In Chrome, a Justice Mk I kill yielded a 35-unit pharmaceutical pod. A save during the tractor pull preserved the three units the hold accepted and the 32 left in space. The local focused suite is `node --test tests/combat-salvage.test.mjs tests/phantom-loot-credit.test.mjs tests/aster-chart.test.mjs`. Rank bands, source links, fallback grades and remaining carried-cargo balance work are in [the salvage audit](RESEARCH.md#repair-canister-audit).
+
+The complete suite on `6a8ed57` passed 1,066 of 1,068. The two old Wayfarer and Solstice assertions omitted a verified interference-field label. Both were corrected at `e8ee600`; normal discovery and physical salvage across reloads also passed independently. Rerun the full suite on the integrated branch. The ongoing main build `3bae4e1` must finish fresh documentation capture and Pages verification before the next main push. Greyhaven remains the sole cinematic study pending Jeremy's review. Open `dist/review/senet-door/study-senet-detail.png` for the 3344 × 1882 lossless in-game still; the full-resolution film is beside it. Keep gameplay moving while the art study awaits sign-off.
+
 ## December 5 · Native display, reviewed frontier patrols and receiver warnings
 
 The native-resolution film was recaptured from browser bundle `38e5c252df2480ea`. It contains 156 distinct rendered frames at 3344 × 1882 and 24 fps. In the full suite at `b8d5ca2`, 1,040 of 1,041 tests passed. One legacy test expected an already recovered Sunward turret to teleport aboard on a second pickup. Its corrected regression checks the physical return to the emitter and passed together with the launcher tests. Recheck the complete follow-up run in `/private/tmp/rook-full-frontier-current.log`.

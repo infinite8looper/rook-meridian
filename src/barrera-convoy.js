@@ -317,7 +317,7 @@ function passageLoss(e,credit){
   if(s.convoyOrders&&s.phase==='fight'&&!s.mineGone)s.mineArmed=true;
   passageCall('loss');dropNpcCargo(e);
  }
- if(e.passageFoe&&credit&&!(p.mission.passageBounties||=[]).includes(role)){p.mission.passageBounties.push(role);p.kills++;p.credits+=85;dropShipEquipment(e);dropRepairSupplies(e);dropNpcCargo(e)}
+ if(e.passageFoe&&credit&&!(p.mission.passageBounties||=[]).includes(role)){p.mission.passageBounties.push(role);p.kills++;p.credits+=85;dropShipEquipment(e);dropPhantomLoot(e);dropNpcCargo(e)}
  if(e.id===objectiveId)objectiveId=passageTarget()?.id;
  if(e.id===focusId)focusId=objectiveId;
  save();return true;

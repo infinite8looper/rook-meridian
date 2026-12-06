@@ -420,7 +420,7 @@ function escapeLoss(e,credit){
   }
  }
  if(e.blockadeFoe&&credit&&!s.paid.includes(role)){
-  s.paid.push(role);p.kills++;dropShipEquipment(e);dropRepairSupplies(e);
+  s.paid.push(role);p.kills++;dropShipEquipment(e);dropPhantomLoot(e);
  }
  if(s.academyRun)academyWingLost(e,s);
  if(role==='flag'){log('Hearth blockade · the Resolute went down at the academy ring.');effect3D('detonation',e.pos,165)}

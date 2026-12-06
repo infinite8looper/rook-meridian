@@ -111,7 +111,7 @@ function defenseLoss(e,credit){
   if(e.defenseRole==='guard'&&step()?.kind==='stationDefense'&&sunwardFlight().squadron)sunwardFlight().calls.push('guardDown');
  }
  delete d.ships[e.defenseRole];if(e.defenseFoe&&credit&&!d.paid.includes(e.defenseRole)){
-  d.paid.push(e.defenseRole);p.kills++;p.credits+=90;dropShipEquipment(e);dropRepairSupplies(e);dropNpcCargo(e);
+  d.paid.push(e.defenseRole);p.kills++;p.credits+=90;dropShipEquipment(e);dropPhantomLoot(e);dropNpcCargo(e);
  }
  if(e.id===focusId||e.id===objectiveId){if(step()?.stationDefense)focusId=objectiveId=defenseTarget()?.id||defenseStation().id;else focusId=objectiveId}
  save();return true;

@@ -923,7 +923,7 @@ function expeditionLoss(e,credit){
   selectExpedition();save();notify(e.name+' lost · expedition checkpoint restored');return true;
  }
  s.lost.push(role);delete s.ships[role];const paid=p.mission.expeditionPaid??=[],key=s.leg+'/'+role;
- if(credit&&!paid.includes(key)){paid.push(key);p.kills++;dropShipEquipment(e);dropRepairSupplies(e)}
+ if(credit&&!paid.includes(key)){paid.push(key);p.kills++;dropShipEquipment(e);dropPhantomLoot(e)}
  if(e.plasmaGuard&&s.plasmaWatch)reinforcePlasmaSector(e,s);
  if(e.lairFeed&&s.plasmaWatch)for(const role of ['ward','kade']){
   const wing=expeditionShip(role);if(wing)wing.health=Math.max(wing.health,wing.maxHealth*.9);

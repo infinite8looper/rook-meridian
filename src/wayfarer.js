@@ -225,7 +225,7 @@ function outlawLoss(e,credit){
  }
  s.lost.push(role);delete s.ships[role];
  const receipts=p.mission.wayfarerKills??=[];const key=s.leg+'/'+role;
- if(credit&&e.outlawFoe&&!receipts.includes(key)){receipts.push(key);p.kills++;dropShipEquipment(e);dropRepairSupplies(e)}
+ if(credit&&e.outlawFoe&&!receipts.includes(key)){receipts.push(key);p.kills++;dropShipEquipment(e);dropPhantomLoot(e)}
  if(e.id===objectiveId||e.id===focusId)selectOutlawObjective();save();return true;
 }
 function outlawOrders(){
