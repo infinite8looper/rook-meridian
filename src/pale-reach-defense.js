@@ -250,7 +250,7 @@ function trackBatteryAxis(from,to,basis,dt,rate=0){
  const angle=Math.acos(cosine),step=rate?Math.min(angle,rate*dt):angle*(1-Math.exp(-2.7*dt));
  return V.unit(V.add(V.mul(from,Math.cos(step)),V.mul(V.unit(tangent),Math.sin(step))));
 }
-function defenseGunCount(e){return e.stationGuns?.length||(e.foundryBattery?4:e.furnaceWatch||e.picket===1?1:e.walkerPlatform?7:e.walkerRig!=null?10:e.shelfBerth?4:e.cityGun!=null?8:e.outerBattery!=null?1:2)}
+function defenseGunCount(e){if(e.rockPlatform)return rockEmplacements[e.rockPlatform].seats.length;return e.stationGuns?.length||(e.foundryBattery?4:e.furnaceWatch||e.picket===1?1:e.walkerPlatform?7:e.walkerRig!=null?10:e.shelfBerth?4:e.cityGun!=null?8:e.outerBattery!=null?1:2)}
 function batteryRefireTime(e,weapon){if(e.foundryBattery)return 1/weapon.rate;if(isWalkerRig(e)||e.stationGuns||e.shelfBattery||e.shelfBerth||e.cityGun!=null)return .5;return Math.max(1/weapon.rate,e.gunboat?2.1:3.1)}
 function updateDefenseBattery(e,victim,dt){
  if(e.lensDocks){updateLensBaseGuns(e,victim,dt);return}
@@ -292,6 +292,7 @@ function updateDefenseBattery(e,victim,dt){
  }
 }
 function drawDefenseBattery(e,r,t,cut=null){
+ if(e.tidalGuns){visitTidalGuns(e,r,cut);return}
  if(e.cedarMissileBattery){visitCedarMissileTurrets(e,r);r.fitting?.(null)}
  if(cedarGunLayout(e)){visitCedarGunTurrets(e,r);return}
  for(let i=0;i<defenseGunCount(e);i++){

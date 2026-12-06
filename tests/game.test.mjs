@@ -1938,7 +1938,7 @@ test('player waypoints persist per system and restore with stable coordinates',(
  run(`p.system='Colorado';spawnLocal()`);assert.equal(run(`world.some(e=>e.kind==='waypoint')`),false);run(`p.system='New York';spawnLocal()`);assert.equal(run(`world.filter(e=>e.kind==='waypoint').length`),1);
 });
 test('map waypoint coordinates invert pan and zoom and preserve flight altitude',()=>{
- const run=game();run(`chart.zoom=2;chart.offset=[80,-30];flight.pos[1]=77;let point=chartWaypointPosition(580,270,1000,600)`);assert.equal(run('point.join()'),'0,77,0');run('point=chartWaypointPosition(580+948,270-522,1000,600)');assert.equal(run('point.join()'),'3700,77,3700');
+ const run=game();run(`chart.zoom=2;chart.offset=[80,-30];flight.pos[1]=77;let point=chartWaypointPosition(580,270,1000,600)`);assert.equal(run('point.join()'),'0,77,0');run('point=chartWaypointPosition(580+522,270-522,1000,600)');assert.equal(run('point.join()'),'3700,77,3700');
 });
 test('waypoint limits and invalid save records cannot create nonfinite contacts',()=>{
  const run=game();assert.equal(run('createWaypoint([NaN,0,0])'),null);assert.equal(run('createWaypoint([1e100,0,0])'),null);run('for(let i=0;i<8;i++)createWaypoint([i*100,0,0])');assert.equal(run('createWaypoint([900,0,0])'),null);assert.equal(run(`world.filter(e=>e.kind==='waypoint').length`),8);
@@ -12342,6 +12342,7 @@ test('the ten Rift-11 wrecks retain their own stores, empty hulls and the legacy
 // fields lists the hazard labels a retail fix lies in, and needs is the survey flag of the chart.
 const nativeWreckSpecs={
  'Omega-5':{offset:[7687,50,-9965],base:'Cadiz Base',
+  fields:Array.from({length:27},(_,i)=>[0,3,7,8,9,13,14,23].includes(i)?['Silent Front · minefield']:[]),
   ports:[['Cadiz Base',-7861,0,10585],['Ronneburg Base',11560,0,-4979],['hole:Omega-3',-9094,0,-15706],['hole:Cambridge',-15991,0,8815],
    ['hole:Omega-41',-1324,0,17110],['hole:Omega-11',17622,0,-4038],['hole:Omega-7',-6082,0,-16123]],
   wrecks:[[1335,0,-4994,0,0,0],[3959,0,564,0,0,0],[6605,0,1941,0,0,0],[7340,0,-924,0,0,0],[9565,0,3222,0,0,0],[7688,300,3298,70,0,0],
@@ -12358,6 +12359,7 @@ const nativeWreckSpecs={
   ports:[['Freeport 5',10739,0,6042],['Leon Base',-7599,0,14227],['hole:Omicron Theta',17057,0,-4618],['hole:Omega-11',-3712,0,-16723],
    ['hole:Omicron Gamma',10814,0,13879],['hole:Omega-5',-17089,0,1242]],
   wrecks:[[-13446,100,-7547,-20,30,20],[-115,-100,-6826,40,-60,30]],hulls:['Sabre','Clydesdale'],
+  fields:[['Stellar Grave fragments · radiation','Western minefield · minefield'],['Stellar Grave fragments · radiation','Stellar Grave fragments · asteroid field']],
   loot:{0:[['ARCHANGEL',2],['Null Letter warheads',10]],1:[['Heavy Starbeam',2],['Flashpoint Turret',4],['Diamonds',20]]},
   guns:{'ARCHANGEL':[10,.5,false],'Heavy Starbeam':[3,.12,false],'Flashpoint Turret':[7,.12,true]}},
  'Sigma-17':{offset:[12200,50,13028],base:'Atka Research Station',ship:'Humpback',

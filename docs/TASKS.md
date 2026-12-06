@@ -228,7 +228,8 @@ The [scene construction register](SCENE-DETAIL.md) lists the reference pictures,
 - [x] Restore the convoy’s 5 km departure and 4 km combat and inbound separation calls. Fly the 1 km jump-hole rendezvous, the 20-second warning, the 2.3 km failure boundary, retry and return.
 - [x] Fly both gunboat survival branches, protect the transport with two escorts, send Pike against the gunboat, and apply the original relative hull adjustments. Check the radio order, lost wingmen and reloads.
 - [x] Restore the first-interceptor and drive-status calls, Greyhaven arrival dialogue, timed reflections, separate player and escort lane-exit orders and landing handoff at Tobin’s shop. Fly the transport home with Pike present and absent, follow the surviving watch to the return hole, recover the entry checkpoint after a transport loss and collect the 7,000-credit delivery payment once.
-- [ ] Compare race balance and range fire with a human pilot on desktop and a physical phone. Give returning pilots a repeatable event on Hollis’s grid after the campaign leaves Greenwater.
+- [x] Returning campaign and free-flight pilots can race Hollis on the original 21-ring circuit from Battleship Wager, record four split times and claim a repeatable 4,200-credit purse. Native flight verified a classified lap and an actual loss.
+- [ ] Compare race balance and range fire with a human pilot on desktop and a physical phone.
 - [ ] Compare the blockade and homeward flight at normal speed with a human-steered ship. Review shot timing, individual hull effects and difficulty. Animate the actors’ blocking and hand movements in Tobin’s shop.
 - [ ] Survey the remaining Rift-3 star, atmospheric hazards, mining fields, station attachments, traffic and patrols.
 - [ ] Finish the Scholar’s Reach mining fields, celestial bodies and atmospheric hazards, civilian traffic and patrols against the Cambridge survey.
@@ -268,7 +269,7 @@ The [scene construction register](SCENE-DETAIL.md) lists the reference pictures,
 - [x] Inspect the Lintel’s four mounts, moving engine collars and individual exhaust trails in exterior flight and the dealer. Check idle, boost and shutdown from three angles in both renderers.
 - [x] Fly the Veil-13 public gates and three relay routes, dock, reload, salvage a pair of prototypes from its radioactive anchorage and leave through an independent passage. Check the three oxygen fields, eleven pumps and full-shape collision with the capital wreckage.
 - [x] Fly the Veil-13 division, both reserve groups, the separate withdrawal conditions and the time-limited onward crossing.
-- [ ] Audit the Chapter Nine return, including its 10,000-credit end payment and original political consequences. Preserve existing commissions on earlier saves.
+- [x] Audit the Chapter Nine return, its 10,000-credit end payment and all 23 original faction orders. Earlier commissions and their paid installments are honored at the receiving-room exit.
 - [ ] Survey the Hoshin cargo platforms, salvage opportunities, trade stocks and off-route patrols. Check the optional routes on a pilot’s return after the campaign.
 
 ## Required end state — original baseline plus expansion
@@ -443,7 +444,9 @@ Browser note: native Chrome automation follows the active window. Keep the game 
   - [x] Veil-17 (2), Veil-19 (3), Drift-23 (2), Drift-31 (2). All nine fly at their chart fixes with their loadouts from `src/frontier-wrecks.js`. [Veil-17](RESEARCH.md#veil-17-wrecks) · [Veil-19](RESEARCH.md#veil-19-wrecks) · [Drift-23](RESEARCH.md#drift-23-wrecks) · [Drift-31](RESEARCH.md#drift-31-wrecks)
   - [x] Recover the cruise disruptor, mine dropper, countermeasure dropper and their rounds from the Drift-23 hunter, and the countermeasure dropper and flares from the Drift-31 fighter. Each fitting and magazine releases as a separate selectable object. Existing pilots can revisit an emptied gun rack for the added stores.
   - [x] Verify all fifteen class-10 prototype refire delays against their retail records. Jade, Prometheus and Silver Fire cycle every 0.33 seconds. The other twelve cycle every 0.5 seconds. The forward-gun regression also checks saved slot order, range and individual yields.
-  - [ ] Restore the Rift-5 minefield and ice field around its wrecks, and the Rift-41 neutron star, lethal sphere and two minefields. The wrecks sit in open space today.
+  - [x] Restore the physical Rift-5 minefield and ice field around its 27 wrecks, including the 6 km clearing, each mine’s trigger and blast, station and passage pockets, and the prior chart for existing pilots.
+  - [x] Render Rift-5’s two distant ice fields, exterior ice belt and Silent Front clearing band in WebGL and Canvas. [Field measurements](RESEARCH.md#rift-5-wrecks)
+  - [x] Survey the Rift-41 neutron star and its accretion ring, 7 km heat boundary, radioactive fragment field, two sheltered berths and two armed minefields. [Stellar Grave](RESEARCH.md#stellar-grave)
   - [x] Copperfield (5), Ashenwald (1), Wayfarer (1), Solstice (1). All eight fly at their chart fixes with their loadouts. [Copperfield](RESEARCH.md#copperfield-wrecks) · [Ashenwald](RESEARCH.md#ashenwald-wrecks) · [Wayfarer](RESEARCH.md#wayfarer-wrecks) · [Solstice](RESEARCH.md#solstice-wrecks)
   - [ ] Chart Copperfield, Ashenwald, Veil-19 and Solstice in retail coordinates with their lanes, so their wrecks also keep the chart's bearings from the gates, holes and other stations. Today each keeps its bearing from the main base only.
   - [ ] Four Winds (2), Azure Coast (2), Heartwater (2, one found), Winter Lotus (4, one found)
@@ -462,7 +465,8 @@ Browser note: native Chrome automation follows the active window. Keep the game 
   - [x] Bring inbound freighters and their escorts through Ames’s four berths and its paired medium moors. Preserve the service queue, transfer cargo and regroup for departure. [Freeport traffic](RESEARCH.md#aster-freeport-traffic)
 - [x] Dock at the two fighter berths and external medium moor on each Lens Reach station. Both factions operate their four measured defensive turrets. [Station sources and ship clearance](RESEARCH.md#lens-reach-fragment-stations)
 - [x] Survey the six Lens Reach rock lookouts on their original chart. Each rival base has three with its faction and both physically targetable guns.
-- [ ] Place the three charted Rift-41 platforms and verify nearby traffic and fields against the system chart.
+- [x] Fit the three charted Rift-41 deep watches with their single independently targetable guns and verify fire arcs and damage across reload.
+- [ ] Restore the nearby Rift-41 patrols and traffic against the system chart.
 - [x] Restore Wayfarer’s three 657.34-hull ice batteries and Drift-23’s three 1,231.79-hull outlaw rock lookouts with their charted dorsal and ventral mounts, selectable gun cases, converging twin rounds, collision and persistent damage to individual guns.
 - [x] Restore Drift-23’s seven 1,052.81-hull company platforms with eight independently aimed cannon, two unlimited missile launchers, chart headings and ten physical weapon seats. Save case damage, pilot firing intervals and rounds in flight. [Survey and combat sources](RESEARCH.md#drift-23-company-weapons-platforms)
 - [ ] Compare patrol-path flights in the remaining frontier systems. `scripts/research/platform-census.mjs` lists each chart’s path labels.

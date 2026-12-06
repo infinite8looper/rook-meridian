@@ -225,9 +225,9 @@ function sweepHullSphere(hull,from,to,basis,scale,center,radius){
 }
 
 const asteroidVariants=new WeakMap();
-function asteroidTemplate(e){if(e.siltStone)return Landmarks.siltShale(e.model);if(e.colonyPlate)return Landmarks.alboradaScrap(e.model);if(e.mantleCell||e.organicStone)return Landmarks.mantleFragment(e.model);if(e.prisonIceCell||e.outerRockCell&&e.ice)return Landmarks.prisonIce(e.model);return Models.rock((e.model??0)+11,e.ice,e.wagerTailings,e.verdantStone,e.walkerGeology)}
+function asteroidTemplate(e){if(e.riftSpike)return Landmarks.riftSpike();if(e.siltStone)return Landmarks.siltShale(e.model);if(e.colonyPlate)return Landmarks.alboradaScrap(e.model);if(e.mantleCell||e.organicStone)return Landmarks.mantleFragment(e.model);if(e.prisonIceCell||e.outerRockCell&&e.ice)return Landmarks.prisonIce(e.model);return Models.rock((e.model??0)+11,e.ice,e.wagerTailings,e.verdantStone,e.walkerGeology)}
 function asteroidVariant(e){
- if(e.geologySeed==null||e.colonyPlate)return null;
+ if(e.geologySeed==null||e.colonyPlate||e.riftSpike)return null;
  let variant=asteroidVariants.get(e);
  if(!variant){
   const rand=seeded('geology/'+e.geologySeed),angle=rand()*Math.PI*2,y=rand()*2-1,xz=Math.sqrt(1-y*y);
@@ -260,7 +260,7 @@ function asteroidMesh(e,coarse=false){
  }
  return v[key]={p,n,c,e:base.e};
 }
-function asteroidBasis(e){return V.basis(e.yaw+worldClock*(e.spin||0),e.shelfPitch??e.yaw*.5,e.walkerFace!=null||e.prisonIceCell||e.outerRockCell||e.colonyPlate?e.roll:0);}
+function asteroidBasis(e){return e.riftAxes||V.basis(e.yaw+worldClock*(e.spin||0),e.shelfPitch??e.yaw*.5,e.walkerFace!=null||e.prisonIceCell||e.outerRockCell||e.colonyPlate?e.roll:0);}
 // Prepare the current hull and yard hardware between frames while the pilot
 // is in the system. Collision still builds any missing tree on first use.
 function warmFlightContacts(craft){

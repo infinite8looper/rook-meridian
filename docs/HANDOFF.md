@@ -1,5 +1,33 @@
 # Rook Meridian handoff
 
+## December 6 · Greyhaven native review and Silent Front chart
+
+For Jeremy’s scene review open `dist/review/senet-door/index.html`. The six-image-and-film packet from browser build `7ca17a4698d99045` includes matching 3344 × 1882 lossless WebGL and Canvas captures. The software room now uses a full-size depth buffer in Native mode. Both films passed checks across all 156 frames. The notes in `docs/SENET-DOOR-STUDY.md` explain how to reproduce the camera, inspect the wardrobe and neck turn, and compare face, cloth and paving against the painting. This is the sole cinematic awaiting Jeremy’s visual sign-off. Continue gameplay work through compaction.
+
+The Rift-5 exterior and inner ice belts, two 600-fragment distant fields and physical ice cubes passed WebGL and Canvas flight checks. Both generated texture atlases reproduce byte for byte. The system chart now uses one metres-per-pixel scale in both axes and includes the pilot’s distant position, known jump holes, wrecks and waypoints in its overview. Chrome navigator checks at 1280 × 800 and 430 × 800 framed the outer passage and measured identical east and north distances for a 35-pixel step. Screenshots are in `dist/review/rift5/chart-1280.png` and `chart-430.png`. For tests run `node --test tests/chart-extent.test.mjs tests/rift5-debris.test.mjs`.
+
+## December 6 · Canvas ice detail
+
+Rift-5’s software fallback previously painted the nearest ice slabs one flat colour per triangle. It now interpolates their vertex lighting, projects the live orbital-ice material onto the physical mesh and caches shaded views at up to 512 pixels for nearby rocks. The same shader serves other physical ice cards. Compare `dist/review/rift5/canvas-wreck.png` with `webgl-wreck.png`. The development camera benchmark at 1440 × 900 measured median 7.7 ms and 95th percentile 16.7 ms over 89 warm draws; two submission stalls were inside the Canvas finish path. This timing loop submits those draws without waiting for a browser animation frame. Run `node --test tests/ice-card-material.test.mjs` and the existing ice regressions.
+
+## December 6 · Silent Front ice and mines
+
+Rift-5’s two physical fields now fill the space around its 27 charted wrecks. Eight are in the minefield and 19 in the 6 km clearing. Normal WebGL and Canvas renders at Salt Rind showed the wreck among spikes and ice, with no console errors. The local chart draws the tilted field and its clearing. Run `node --test tests/rift5-fields.test.mjs tests/rift41-minefields.test.mjs` and the Rift-5/41 wreck cases in `tests/game.test.mjs`. The research table covers source dimensions, saves and the model-space mine trigger. Both new camera views are in `dist/review/rift5/`.
+
+The Rift-41 distant layer passed a separate browser review. The Rift-5 comparison exposed flat-shaded ice on the Canvas fallback. The newer ice-detail entry records the correction. Distant ice and both horizon bands are in progress. Chapter Ten’s Night Ferry handoff, 10,000-credit payment and carrier transfer now support both legacy and surveyed active pilots. The Pages release rehearsal passed 1,261 tests; its gallery check caught a delayed first bar voice, so publication still needs a fresh verified media run.
+
+## December 6 · Hollis’s open heat and the Brass Spire settlement
+
+At Battleship Wager, free-flight pilots and returning campaign pilots can sign up at the concourse for a repeatable 20.53 km duel. There are 21 physical rings. The opening frame is also the finish. Chrome flew a 68.133 s lap with the ordinary virtual-stick inputs and cruise at the shipped 120 Hz physics step. A centre-line run lost to Hollis. The return to Dispatch awarded 4,200 credits once and recorded the best time. Save/reload preserved the rival's position and velocity. Independent flight checks put his finish at 73.480615 s across four frame rates. Run `node --test tests/hollis-open.test.mjs`. Human desktop and phone race-balance review remains open.
+
+Chapter Nine now pays the remaining Folio commission after the Brass Spire receiving-room debrief and restores the original 23 faction orders. Older pilots with provable underpayment get the difference when loaded. Run `node --test tests/arch-home-settlement.test.mjs`. See the Chapter Nine table in `docs/CAMPAIGN-REBUILD.md` for the source and the room sequence.
+
+## December 6 · Rift-41 stellar remnant and deep watches
+
+Rift-41 now has its 800 m neutron star, displaced and tilted accretion ring, 7 km heat volume, two sheltered berths, the six-piece fragment cubes, two armed minefields and three deep Corsair watches. Native flight approached from 9.8 km and held at 7.82 km on Go To. The freighter wreck sits 17 m outside the heat boundary. Depth-tested, procedurally painted bands and a 1024 × 512 crust are shared by the exterior and notebook. Inspect the three exterior camera angles in both renderers under `dist/review/rift41/`. The live market also filters retired ports after a pilot receives the new chart.
+
+Run `node --test tests/rift41-star.test.mjs tests/rift41-lookouts.test.mjs tests/rift41-minefields.test.mjs`. Check the Stellar Grave section of `docs/RESEARCH.md` for source dimensions and the band radius interpretation. The separate distant asteroid layer and local patrols are still open. Greyhaven remains the single scene awaiting Jeremy’s visual review. Its full-size PNG and 24 fps film are linked from `dist/review/senet-door/index.html`.
+
 ## December 6 · Lens Reach docking and defense
 
 Both rock bases have three distinct docking paths. Fly a fighter to a pressure berth or take a medium freighter to the exterior coupler. Reopening a saved flight preserves the selected berth, heading and approach. At Leiden the four guns appeared on a scan. A round saved 15 ms after launch restored at the same position, retained the station as its owner and took 12.3318 points off the pilot's shield. Run `node --test tests/lens-bases.test.mjs`. The native Frostline crossing recorder also finished all 360 frames at 1440 × 900 with in-game audio.

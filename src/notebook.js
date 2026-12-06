@@ -106,6 +106,7 @@ function observeContact(e,source,system=p.system){
  }
  if(e.artifact||!['planet','station','wreck','gate','hole','lane'].includes(e.kind))return false;
  const details={model:e.model||0};if(e.choirGate)details.choirGate=true;
+ if(e.neutronStar)details.neutronStar=true;
  if(e.kind==='planet'){
   const known=p.notebook?.[JSON.stringify(['planet',[system,e.name]])];
   if(known&&e.texture)known.texture=e.texture;
@@ -120,7 +121,7 @@ function updateNotebookSightings(){
  flight.notebookCheck=worldClock+1;
  for(const e of world){
   if(e.dead||e.docked||!e.veilPart&&!notebookGroups[e.kind]&&e.kind!=='salvage'&&!isFlightVessel(e))continue;
-  const range=e.kind==='planet'?e.r+1300:Math.max(850,(e.r||0)+400);
+  const range=e.neutronStar?9200:e.kind==='planet'?e.r+1300:Math.max(850,(e.r||0)+400);
   const inRange=dist(flight.pos,e.pos)<=Math.min(range,environment.sensorRange);
   const atRing=e.landingRing&&dist(flight.pos,e.landingRing)<=Math.min(1300,environment.sensorRange);
   if((inRange||atRing)&&sensorVisible(e))observeContact(e,'Visual identification');
@@ -135,6 +136,7 @@ function notebookReconcile(){
  }
 }
 function notebookNote(e){
+ if(e.neutronStar)return 'From Cedar Gate the ring looks thin enough to scrape off the glass. Fly south of it and you can see daylight through the middle. The hull counter started ticking well before we reached its rim.';
  if(e.havenSection)return havenSection(e)[3];
  if(e.uninhabited){
   const dawn=e.system==='Omicron Alpha'&&dawnWorlds.find(w=>w.name===e.name);if(dawn)return dawn.note;
@@ -156,6 +158,7 @@ function notebookNote(e){
  if(e.furnaceWatch)return furnaceWatchPosts[e.furnaceWatch-1].note;
  if(e.picket)return frontierBatteryNote(e);
  if(e.rockPlatform==='ice'||e.iceBattery)return 'White fracture lines run between the steel anchors. I could see the second turret as soon as I dropped below the ice.';
+ if(e.rockPlatform==='planetFrag')return 'One twin gun stands on the broad upper face. Below the mounting ring the stone tapers to a fractured point.';
  if(e.rockPlatform==='rock2')return 'One barrel pair stands on the high shoulder of the grey slab. The other follows traffic below the rock.';
  if(e.rockPlatform==='ore'||e.verdantBattery&&e.name.startsWith('Verdant lookout'))return 'One gun above the ore, one below. Shear knew the voice from the upper station before the operator identified herself.';
  if(e.shelfBattery)return 'A pair of metal collars set into living-looking stone. I watched one barrel turn while its neighbour kept covering the fold.';
@@ -270,6 +273,7 @@ function isLanternNotebookEntry(e){
  return e.type==='station'&&e.system==='Magellan'&&e.name==='Mactan Base'&&p.wayfarerSurvey;
 }
 function notebookModel(e,r){
+ if(e.neutronStar)return {mesh:r.sphere,fieldOnly:true,size:.35,position:[0,0,0],extra:()=>drawRift41Star(r,[0,0,0],.35,gameClock)};
  if(e.type==='capital'&&(e.design==='cedarDestroyer'||e.name==='JFS Crown Finch'&&e.model===37)){
   const hull=Landmarks.cedarDestroyer(),bounds=contactTree(hull),size=1.04,position=V.mul(V.mix(bounds.lo,bounds.hi,.5),-size);
   const actor={cedarDefense:true,expeditionRole:'escortCruiser',pos:position,scale:size,yaw:0,pitch:0,roll:0};

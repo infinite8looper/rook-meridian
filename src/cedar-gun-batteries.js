@@ -31,7 +31,7 @@ const cedarGunLayouts={capital:{bounds:cedarCapitalBounds,size:.042,mounts:[
  ['k309','K3-09',cedarDefenseGun,[-0.009,-48.941,-133.204],[0,-0.267,-0.964],[0,-0.964,0.267],[-20,20]],
  ['k310','K3-10',cedarDefenseGun,[-0.009,-65.611,-70.094],[0,-0.701,0.713],[0,-0.713,-0.701],[-20,20]]
 ].map(([key,label,spec,origin,up,forward,yaw])=>({key,label,spec,origin,up,forward,yaw,turret:true}))}};
-function cedarGunLayout(e){return e?.cedarDefense&&cedarGunLayouts[e.expeditionRole]}
+function cedarGunLayout(e){return e?.tidalGuns?tidalCarrierLayout:e?.cedarDefense&&cedarGunLayouts[e.expeditionRole]}
 
 
 function cedarBatteryMounts(e,all=false){
@@ -52,6 +52,7 @@ function cedarBarrelShape(spec){
  const shape={body,muzzles};cedarBarrelShapes.set(spec,shape);return shape;
 }
 function cedarGunPose(e,mount){
+ if(e.tidalGuns)return tidalGunPose(e,mount);
  const layout=cedarGunLayout(e),hull=V.basis(e.yaw,e.pitch,e.roll),seat=cedarHullSeat(e.model,layout.bounds,mount,vesselHullMesh(e));
  const size=e.scale*(mount.size??layout.size),base=seat.basis.map(a=>worldWeaponAxis(a,hull));
  const foot=mountToWorld(seat.surface,e.pos,hull,e.scale),anchor=V.add(foot,V.mul(base[1],size*.55));
@@ -113,14 +114,15 @@ function cedarGunLead(e,mount,pose,target){
  }
  return null;
 }
-function updateCedarGunBattery(e,engaged,dt){
+function updateCedarGunBattery(e,engaged,dt,assigned=null){
  const states=e.cedarGunStates??={};
  e.cedarGunScan=engaged?(e.cedarGunScan||0)+dt:0;
  const scan=e.cedarGunScan>1;if(scan)e.cedarGunScan%=1;
- const contacts=scan?[flight,...expeditionShips().filter(q=>!q.expeditionFoe&&!q.docked&&!q.cloak)]:[];
+ const contacts=!scan?[]:assigned?[assigned]:[flight,...expeditionShips().filter(q=>!q.expeditionFoe&&!q.docked&&!q.cloak)];
  for(const mount of cedarBatteryMounts(e)){
   const spec=mount.spec,state=states[mount.key]??={yaw:0,pitch:0,reload:0};
   state.reload=Math.max(0,state.reload-dt);state.flash=Math.max(0,(state.flash||0)-dt);
+  const fireTick=!assigned||tidalGunTick(state,dt);
   if(!engaged){delete state.target;continue}
   const pose=cedarGunPose(e,mount);
   if(scan){
@@ -136,12 +138,14 @@ function updateCedarGunBattery(e,engaged,dt){
   if(mount.yaw[0]<=-180&&mount.yaw[1]>=180)
    want.yaw=state.yaw+Math.atan2(Math.sin(want.yaw-state.yaw),Math.cos(want.yaw-state.yaw));
   state.yaw+=clamp(want.yaw-state.yaw,-step,step);state.pitch+=clamp(want.pitch-state.pitch,-step,step);
-  if(state.reload>1e-9||Math.abs(want.yaw-state.yaw)>.015||Math.abs(want.pitch-state.pitch)>.015)continue;
+  if(!fireTick||state.reload>1e-9||Math.abs(want.yaw-state.yaw)>.015||Math.abs(want.pitch-state.pitch)>.015)continue;
   const aim=cedarGunPose(e,mount);if(!cedarGunClear(e,aim,lead))continue;
-  const options={who:'enemy',source:e.id,mount:mount.key,cedarGun:true,cedarGunRole:e.expeditionRole,weaponKind:spec.blast?'explosive':spec.kind,col:spec.color,
+  const options={...(assigned?{who:'ally',victim:victim.id,tidalGun:true}:{who:'enemy',cedarGun:true,cedarGunRole:e.expeditionRole}),
+   source:e.id,mount:mount.key,weaponKind:spec.blast?'explosive':spec.kind,col:spec.color,
    ...(spec.blast?{}:{gunSpec:spec}),damage:spec.damage,shieldDamage:spec.shieldDamage,ttl:spec.lifetime};
   for(const muzzle of aim.muzzles){
    const direction=mount.fixed?aim.axis:V.unit(V.sub(lead,muzzle));
+   if(assigned&&orientedMeshContact(vesselHullMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,muzzle,direction,dist(muzzle,lead)))continue;
    if(spec.blast){
     const {vel,...motion}=missileFlight(spec,direction,e.vel);
     launchBolt(muzzle,vel,{...options,...motion,warhead:spec,missileModel:true,missileKind:'flak',roundScale:aim.size*.13});

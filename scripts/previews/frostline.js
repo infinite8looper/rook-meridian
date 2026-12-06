@@ -197,9 +197,16 @@ async function workshopVisitSound(room){
  }finally{renderBeckfordLab=drawLab;renderLanternWorkshop=drawShop;renderTobinWorkshop=drawTobin}
 }
 async function barVisitSound(){
- return recordGameSound(38*30,i=>{barVisitInput(i,30);tickSoundtrack(1/30)},()=>{
-  AudioDeck.setVoice(true);p=newPilot('classic');spawnLocal();beginHearthRecruitment();
- });
+ // The live bar buttons draw the next camera before speaking. Keep those
+ // controls on the mixer clock while the separate picture pass draws the room.
+ const draw=renderHearthBar;
+ try{
+  renderHearthBar=()=>{};
+  const takes=hearthMeetings.bar.slice(0,3).map(([speaker,line])=>VoiceBank.clips[VoiceBank.key(line,speaker)]);
+  return await recordGameSound(38*30,i=>{barVisitInput(i,30);tickSoundtrack(1/30)},()=>{
+   AudioDeck.setVoice(true);p=newPilot('classic');spawnLocal();beginHearthRecruitment();
+  },takes);
+ }finally{renderHearthBar=draw}
 }
 async function documentationSound(name){
  p=newPilot('free');spawnLocal();enterFlight();

@@ -55,7 +55,7 @@ function npcSalvoDamage(e,weapon,count){
 }
 function npcWeaponMounts(e,includeDestroyed=false){
  if(e.companyPlatform)return companyPlatformMounts(e,false,includeDestroyed);
- if(e.rockPlatform)return rockGunMounts.filter(m=>includeDestroyed||e.fittingHealth?.[m.key]!==0);
+ if(e.rockPlatform)return rockGunMounts.filter(m=>m.slot<defenseGunCount(e)&&(includeDestroyed||e.fittingHealth?.[m.key]!==0));
  if(cedarGunLayout(e))return cedarBatteryMounts(e,includeDestroyed);
  if(e.foundryBattery)return Landmarks.foundryBattery().seats.map((seat,slot)=>({index:e.gunIndex,slot,key:'t'+slot,turret:true,
   label:(seat[1]>0?'Upper':'Keel')+' carriage '+(slot+1)}));

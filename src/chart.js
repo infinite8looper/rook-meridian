@@ -7,7 +7,7 @@ function chartPanel(){const known=knownSystems();if(!known.has(mapChoice))mapCho
  function matches(n){return !chart.query||n.toLowerCase().includes(chart.query.toLowerCase())}
  let localList=world.filter(e=>chartContactVisible(e)&&['waypoint','installation','wreck','gate','hole','lane','planet','station','beacon','ring','traffic','escort','salvage','enemy'].includes(e.kind)&&(chart.filter==='all'||(chart.filter==='ports'?['planet','station'].includes(e.kind):chart.filter==='transit'?['gate','hole','lane'].includes(e.kind):e.mission))&&matches(e.name));
  let list=isSector?systems.filter(s=>known.has(s.name)&&matches(s.name)).sort((a,b)=>a.name.localeCompare(b.name)).map(s=>button(s.name,'navsystem:'+s.name,'listitem '+(s.name===mapChoice?'selected':''))).join(''):localList.map(e=>button(e.name,'navcontact:'+e.id,'listitem '+(local?.id===e.id?'selected':''))).join('');
- const contactId=local?.id||0,dockable=['station','planet','gate','hole','lane'].includes(local?.kind),friendly=['traffic','escort','racer'].includes(local?.kind);
+ const contactId=local?.id||0,dockable=!local?.uninhabited&&!local?.gasGiant&&['station','planet','gate','hole','lane'].includes(local?.kind),friendly=['traffic','escort','racer'].includes(local?.kind);
  let localActions=p.port?button('Set launch target','chartgoto:'+contactId,'act primary','',!local):button('Go To','goto:'+contactId,'act primary','Approach and hold range',!local);
  if(!p.port&&local&&['station','planet','gate','hole','beacon','installation','wreck','waypoint'].includes(local.kind))localActions+=button('Plot best path','localcourse:'+contactId,'smallBtn','Follow useful trade lanes, then approach the destination');
  if(!p.port&&dockable)localActions+=button(['station','planet'].includes(local.kind)?'Dock':'Enter transit','contactdock:'+contactId);
@@ -24,13 +24,23 @@ function chartPanel(){const known=knownSystems();if(!known.has(mapChoice))mapCho
  let d=ui.querySelector('details');if(d)d.ontoggle=()=>chart.listOpen=d.open;let input=$('#navfilter');if(input)input.oninput=()=>{chart.query=input.value;const val=chart.query.toLowerCase();ui.querySelectorAll('.navlist button').forEach(q=>q.style.display=q.textContent.toLowerCase().includes(val)?'':'none')};requestAnimationFrame(paintChart)
 }
 let projectedNodes=[];
+function chartPixelsPerMetre(width,height){return Math.max(1,Math.min(width-52,height-78))*chart.zoom/7400}
+function drawChartScale(g,w,h,scale){
+ const max=Math.min(110,w*.27)/scale,decade=10**Math.floor(Math.log10(max));
+ const metres=[5,2,1].find(n=>n*decade<=max)*decade,length=metres*scale;
+ const label=metres>=1000?metres/1000+' km':metres+' m';
+ g.save();g.translate(14,h-12);g.lineWidth=1.5;g.font='11px ui-monospace,monospace';
+ g.strokeStyle='#c3dbe2';g.fillStyle='#c3dbe2';g.shadowColor='#07121e';g.shadowBlur=3;
+ g.fillText(label,0,-6);g.beginPath();g.moveTo(0,-3);g.lineTo(0,0);g.lineTo(length,0);g.lineTo(length,-3);g.stroke();g.restore();
+}
 function paintChart(){
  const known=knownSystems();
  const canvas=$('#chart');if(!canvas)return;const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,1.75),w=r.width,h=r.height;if(w<1||h<1)return;canvas.width=w*d;canvas.height=h*d;const g=canvas.getContext('2d');g.scale(d,d);const local=chart.level==='local',cx=w/2+chart.offset[0],cy=h/2+chart.offset[1],zoom=chart.zoom,rand=seeded('chart '+(local?p.system:'all'));
  g.fillStyle='#07121e';g.fillRect(0,0,w,h);const neb=Art.image('art/sky-'+regionArt()+'.webp');if(neb){g.globalAlpha=.18;g.drawImage(neb,0,0,w,h);g.globalAlpha=1}
  for(let i=0;i<115;i++){g.fillStyle=i%8?'#8eb0d345':'#cbe8f395';g.fillRect(rand()*w,rand()*h,i%12?1:1.5,1)}
  const X=systems.map(s=>s.x),Y=systems.map(s=>s.y),minX=Math.min(...X),maxX=Math.max(...X),minY=Math.min(...Y),maxY=Math.max(...Y);
- const coord=local?(o=>[cx+o.pos[0]/7400*(w-52)*zoom,cy-o.pos[2]/7400*(h-78)*zoom]):(o=>[cx+((o.x-minX)/(maxX-minX)-.5)*(w-80)*zoom,cy+((o.y-minY)/(maxY-minY)-.5)*(h-98)*zoom]);
+ const metric=chartPixelsPerMetre(w,h);
+ const coord=local?(o=>[cx+o.pos[0]*metric,cy-o.pos[2]*metric]):(o=>[cx+((o.x-minX)/(maxX-minX)-.5)*(w-80)*zoom,cy+((o.y-minY)/(maxY-minY)-.5)*(h-98)*zoom]);
  g.save();g.strokeStyle='#61819b26';g.lineWidth=.8;let grid=Math.max(32,56*zoom);for(let i=cx%grid;i<w;i+=grid){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.stroke()}for(let j=cy%grid;j<h;j+=grid){g.beginPath();g.moveTo(0,j);g.lineTo(w,j);g.stroke()}g.restore();
  function line(a,b,color,dash=[],width=1){g.save();g.strokeStyle=color;g.lineWidth=width;g.setLineDash(dash);g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();g.restore()}
  const path=chartedPath(p.system,mapChoice),selectedLinks=new Set(path.slice(1).map((q,i)=>[path[i],q].sort().join('|')));let nodes=[];
@@ -40,8 +50,8 @@ function paintChart(){
  if(detail.physical==='both'){let dx=to[0]-from[0],dy=to[1]-from[1],len=Math.hypot(dx,dy)||1,ox=-dy/len*3,oy=dx/len*3;line([from[0]+ox,from[1]+oy],[to[0]+ox,to[1]+oy],selected?'#ffddae':'#bca1d8a4',[3,3],1)}
  }
  nodes=systems.filter(s=>known.has(s.name)).map(s=>({e:s,pt:coord(s),color:systemSurveyed(s.name)?s.color||'#d4e4ee':'#75818f',major:['New York','New London','New Tokyo','New Berlin','Omicron Alpha','Omicron Gamma'].includes(s.name),selected:s.name===mapChoice,self:s.name===p.system}));
- }else{for(const z of hazardZones){if(z.hiddenChart)continue;if(z.frostline){drawFrostlineChart(g,coord,w,h);continue}const [x,y]=coord(z),sx=(w-52)*zoom/7400,sy=(h-78)*zoom/7400,rx=(z.axes?.[0]??z.r)*sx,ry=(z.axes?.[2]??z.r)*sy;g.save();g.fillStyle=z.kind==='radiation'?'#e9a94b20':z.kind==='minefield'?'#ed685820':'#769e9a20';g.strokeStyle=z.kind==='radiation'?'#e9a94b88':z.kind==='minefield'?'#ed685888':'#769e9a88';g.setLineDash([4,4]);g.beginPath();if(z.axes){
-  g.save();g.translate(x,y);g.scale(sx,sy);g.rotate(-Math.atan2(z.sin,z.cos));g.ellipse(0,0,z.axes[0],z.axes[2],0,0,Math.PI*2);g.restore();
+ }else{for(const z of hazardZones){if(z.hiddenChart)continue;if(z.rift5Field){drawRift5Chart(g,coord,metric,z);continue}if(z.frostline){drawFrostlineChart(g,coord,w,h);continue}const [x,y]=coord(z),rx=(z.axes?.[0]??z.r)*metric,ry=(z.axes?.[2]??z.r)*metric;g.save();g.fillStyle=z.kind==='radiation'?'#e9a94b20':z.kind==='minefield'?'#ed685820':'#769e9a20';g.strokeStyle=z.kind==='radiation'?'#e9a94b88':z.kind==='minefield'?'#ed685888':'#769e9a88';g.setLineDash([4,4]);g.beginPath();if(z.axes){
+  g.save();g.translate(x,y);g.scale(metric,metric);g.rotate(-Math.atan2(z.sin,z.cos));g.ellipse(0,0,z.axes[0],z.axes[2],0,0,Math.PI*2);g.restore();
  }else g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill();g.stroke();g.font='10px ui-monospace,monospace';g.fillStyle='#eed8bc';g.fillText(z.name+' · '+z.kind,x-rx,y-ry-5);g.restore()}for(const entry of world.filter(e=>e.kind==='lane'&&!e.dead)){const exit=getE(entry.mate);if(exit&&entry.id<exit.id)line(coord(entry),coord(exit),laneOffline(entry)?'#ed6858aa':'#66dfe0aa',[7,3],2)}
  if(flight.localCourse){let cursor={pos:flight.pos};for(const id of flight.localCourse.itinerary){const entry=getE(id),exit=getE(entry?.mate);if(!entry||!exit)continue;if(transit?.e?.id!==id)line(coord(cursor),coord(entry),'#c99aff',[3,3],2);line(coord(transit?.e?.id===id?cursor:entry),coord(exit),'#c99aff',[],3);cursor=exit;}const destination=getE(flight.localCourse.destination);if(destination)line(coord(cursor),coord({pos:navigationPoint(destination)}),'#c99aff',[3,3],2)}
  nodes=world.filter(e=>chartContactVisible(e)&&(['waypoint','installation','wreck','station','planet','gate','hole','lane','enemy','beacon','ring','traffic','escort','salvage'].includes(e.kind))).filter(e=>chart.filter==='all'||(chart.filter==='ports'?['planet','station'].includes(e.kind):chart.filter==='transit'?['gate','hole','lane'].includes(e.kind):e.mission||e.id===objectiveId)).map(e=>({e,pt:coord(e),color:isHostile(e)?'#f78376':e.id===objectiveId?'#ffc67e':e.kind==='waypoint'?'#c99aff':e.kind==='planet'?'#78b4d8':e.kind==='hole'?'#c8a5fa':'#8bd1d1',major:e.kind==='planet'||e.id===objectiveId,selected:e.id===chart.selected}));
@@ -53,6 +63,7 @@ function paintChart(){
  if(!sel&&!n.major&&zoom<1.2)continue;let label=DisplayNames.text(n.e.name.replace(/ jump (gate|hole)$/,''));g.font=(sel?'600 ':'')+'11px ui-monospace,monospace';const tw=g.measureText(label).width,tx=x+10+tw<w?x+9:x-9-tw,ty=y-7,box=[tx-2,ty-10,tx+tw+2,ty+3];
  if(!sel&&drawn.some(b=>b[0]<box[2]&&b[2]>box[0]&&b[1]<box[3]&&b[3]>box[1]))continue;drawn.push(box);g.strokeStyle='#07121eee';g.lineWidth=3;g.strokeText(label,tx,ty);g.fillStyle=sel?'#ffcb91':'#cbd9df';g.fillText(label,tx,ty)}
  if(local){g.save();g.font='600 11px ui-monospace,monospace';g.textAlign='center';g.textBaseline='middle';for(const guide of localCourseGuides()){const [x,y]=coord(guide.point?{pos:guide.point}:guide.entity),bx=x-15,by=y+16;if(bx<12||bx>w-12||by<12||by>h-12)continue;g.fillStyle='#101126';g.strokeStyle='#c99aff';g.lineWidth=1.5;g.beginPath();g.moveTo(bx,by-11);g.lineTo(bx+11,by);g.lineTo(bx,by+11);g.lineTo(bx-11,by);g.closePath();g.fill();g.stroke();g.fillStyle='#e1caff';g.fillText(String(guide.number),bx,by);}g.restore();}
+ if(local)drawChartScale(g,w,h,metric);
  let drag=null;canvas.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,dx:0,dy:0};canvas.setPointerCapture(e.pointerId)};canvas.onpointermove=e=>{if(!drag)return;drag.dx=e.clientX-drag.x;drag.dy=e.clientY-drag.y;canvas.style.transform='translate('+drag.dx+'px,'+drag.dy+'px)'};
  canvas.onpointerup=e=>{if(!drag)return;canvas.style.transform='';if(Math.abs(drag.dx)+Math.abs(drag.dy)>7){chart.offset[0]+=drag.dx;chart.offset[1]+=drag.dy;drag=null;paintChart();return}drag=null;let mx=e.clientX-r.left,my=e.clientY-r.top;if(local&&chart.placingWaypoint){let waypoint=createWaypoint(chartWaypointPosition(mx,my,w,h));if(waypoint){chart.selected=waypoint.id;chart.placingWaypoint=false;}chartPanel();return}let q=projectedNodes.map(n=>({n,d:Math.hypot(mx-n.pt[0],my-n.pt[1])})).sort((a,b)=>a.d-b.d)[0];if(q?.d<22){if(local)chart.selected=q.n.e.id;else mapChoice=q.n.e.name;chartPanel()}};
  canvas.onwheel=e=>{e.preventDefault();chart.zoom=clamp(chart.zoom*(e.deltaY<0?1.16:.86),Math.min(.7,chartOverviewZoom()),3.5);paintChart()}
@@ -61,8 +72,13 @@ function navigationAction(a,k){switch(a){case 'navship':{const canvas=$('#chart'
 
 function chartOverviewZoom(){
  if(chart.level!=='local')return 1;
- let extent=0;
- for(const e of world)if(e.strikeResult||['station','planet','gate','lane'].includes(e.kind))extent=Math.max(extent,Math.abs(e.pos[0]),Math.abs(e.pos[2]));
+ let extent=Math.max(Math.abs(flight.pos[0]),Math.abs(flight.pos[2]));
+ for(const e of world){
+  if(e.dead)continue;
+  const infrastructure=['station','planet','gate','lane'].includes(e.kind);
+  const fix=e.strikeResult||e.id===objectiveId||['hole','wreck','waypoint','beacon','installation'].includes(e.kind);
+  if(infrastructure||fix&&chartContactVisible(e))extent=Math.max(extent,Math.abs(e.pos[0]),Math.abs(e.pos[2]));
+ }
  return extent>3500?3400/extent:1;
 }
-function chartShipOffset(width,height){return [-flight.pos[0]/7400*(width-52)*chart.zoom,flight.pos[2]/7400*(height-78)*chart.zoom]}
+function chartShipOffset(width,height){const scale=chartPixelsPerMetre(width,height);return [-flight.pos[0]*scale,flight.pos[2]*scale]}

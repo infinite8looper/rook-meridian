@@ -81,7 +81,7 @@ input{vertical-align:middle;width:min(30em,75vw)}figcaption{margin-top:.5rem}sma
 <figure><div><img src="reference.webp" alt="Painted reference"><img id="live" LIVE_SOURCES src="study-senet-door.webp" alt="Current three-dimensional game frame"><span id="rule"></span></div>
 <figcaption><label>Game on the left, painting on the right <input id="wipe" type="range" value="50" min="0" max="100" aria-label="Width of live game image"></label></figcaption></figure>
 DETAIL_INSPECTOR
-<p><a href="comparison.webp">Side by side · game on the left</a> · <a href="study-senet-door.webp">Native game frame</a> DETAIL_LINK· <a href="reference.webp">Original painting</a> · <a href="tobin-back-door-phone.webp">Phone with controls</a></p>
+<p><a href="comparison.webp">Side by side · game on the left</a> · <a href="study-senet-door.webp">Native game frame</a> DETAIL_LINK· <a href="study-senet-detail-canvas.png">3344 × 1882 lossless Canvas frame</a> · <a href="reference.webp">Original painting</a> · <a href="tobin-back-door-phone.webp">Phone with controls</a></p>
 <video src="TURN_MOVIE" controls playsinline preload="metadata" aria-label="Senet watches the yard and turns toward Rook"></video>
 <p><small>RECEIPT. The 6.5-second movement study runs at 24 frames per second and has no audio track.</small></p>
 <script>const wipe=document.querySelector('#wipe');wipe.oninput=()=>{document.querySelector('#live').style.clipPath='inset(0 '+(100-wipe.value)+'% 0 0)';document.querySelector('#rule').style.left=wipe.value+'%'}</script></html>"""
@@ -113,7 +113,7 @@ def main():
     out.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="senet-door-study-") as temp:
         work=Path(temp)
-        names=["study-senet-door","study-senet-turn","tobin-back-door-phone"]
+        names=["study-senet-door","study-senet-turn","tobin-back-door-phone","study-senet-detail-canvas"]
         if not args.canvas:
             names.extend(["study-senet-detail","study-senet-detail-turn"])
         result=subprocess.run(["node","scripts/generate-previews.mjs","--only",
@@ -124,6 +124,9 @@ def main():
         receipt=result.stdout.splitlines()[-1]
         if not receipt.startswith(f"Captured {len(names)} files from browser build "):
             raise RuntimeError("Missing capture receipt")
+        with Image.open(work/"study-senet-detail-canvas.png") as software:
+            if software.size!=(3344,1882):
+                raise ValueError(f"Incorrect software close-up dimensions {software.size}")
         films={"study-senet-turn.mp4":(1672,942)}
         if not args.canvas:
             films["study-senet-detail-turn.mp4"]=(3344,1882)

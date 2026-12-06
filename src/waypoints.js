@@ -16,4 +16,4 @@ function removeWaypoint(id){const entity=getE(id);if(entity?.kind!=='waypoint'||
  if(!p.waypoints||typeof p.waypoints!=='object'||Array.isArray(p.waypoints))p.waypoints={};p.waypoints[p.system]=waypointRecords().filter(w=>w.key!==entity.waypointKey);world=world.filter(e=>e!==entity);
  if(focusId===id)focusId=null;if(chart.selected===id)chart.selected=null;if(p.launchTarget===entity.name)p.launchTarget=null;save();return true;
 }
-function chartWaypointPosition(x,y,width,height){return [(x-width/2-chart.offset[0])*7400/((width-52)*chart.zoom),flight.pos[1],-(y-height/2-chart.offset[1])*7400/((height-78)*chart.zoom)]}
+function chartWaypointPosition(x,y,width,height){const scale=chartPixelsPerMetre(width,height);return [(x-width/2-chart.offset[0])/scale,flight.pos[1],-(y-height/2-chart.offset[1])/scale]}

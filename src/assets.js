@@ -1,4 +1,7 @@
 globalThis.SIRIUS_ART={
+  "art/rift5-ice.webp": "assets/art/rift5-ice.webp",
+  "art/rift5-icebelt.webp": "assets/art/rift5-icebelt.webp",
+  "art/rift41-fragments.webp": "assets/art/rift41-fragments.webp",
   "art/aster-cloud-core.webp": "assets/art/aster-cloud-core.webp",
   "art/aster-cloud-0.webp": "assets/art/aster-cloud-0.webp",
   "art/aster-cloud-1.webp": "assets/art/aster-cloud-1.webp",

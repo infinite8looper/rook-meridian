@@ -14,7 +14,7 @@ function npcCargo(e){
  return e.cargo;
 }
 function npcCargoText(e){const entries=Object.entries(npcCargo(e));return entries.length?entries.map(([name,count])=>count+' × '+name).join(', '):'Empty commodity hold'}
-function hasShipManifest(e){return !!e&&(e.depotTube||e.freightSlot!==undefined||e.prisonBatteries||e.stationGuns||e.shelfBerth||e.boardHauler||e.boardTender||['enemy','traffic'].includes(e.kind))}
+function hasShipManifest(e){return !!e&&(e.tidalGuns||e.depotTube||e.freightSlot!==undefined||e.prisonBatteries||e.stationGuns||e.shelfBerth||e.boardHauler||e.boardTender||['enemy','traffic'].includes(e.kind))}
 // Both original scanner models read ship cargo at 2,000 m. Contract instruments
 // that authenticate a permit, seal or drive serial still require a close reading.
 const cargoScannerRange=2000;
@@ -25,7 +25,8 @@ function scanShip(e){
  if(!canScanShip(e)){notify('Scan unavailable · select a ship within '+displayDistance(cargoScannerRange));return false}
  if(isWalkerRig(e))return scanWalkerRig(e);
  if(e.stationGuns||e.shelfBattery||e.shelfBerth)return scanShelfWorks(e);
- prepareNpc(e);const hull=U.ships[e.hullIndex??e.model];
+ if(!e.tidalGuns)prepareNpc(e);
+ const hull=U.ships[e.hullIndex??e.model];
  const heavy=twinBatteryShip(e);
  const weapons=npcWeaponMounts(e,true).map(m=>{
   const g=m.spec||U.guns[m.index],rate=m.spec?1/g.refire:heavy?Number((1/batteryRefireTime(e,g)).toFixed(2)):g.rate;
@@ -67,6 +68,7 @@ function scanShip(e){
   e.scanReport.ship=e.claimArmored?'Armored transport':e.largeTrain?'Long freight train':'Freight train';e.scanReport.role=e.claimArmored?'Bonded cargo carrier':'Ore carrier';e.scanReport.destination=claimFreightPort(e)?.name;
   const phase=e.claimVisit?.phase;e.scanReport.activity=phase?({dock:e.claimArmored?'Entering receiving bay':'Coupling',unload:'Discharging cargo',load:'Taking on cargo',release:e.claimArmored?'Backing out of receiving bay':'Clearing the moor'})[phase]:e.claimPassage?'Crossing the jump gate':'Hauling on the claim route';
  }
+ if(e.tidalGuns)Object.assign(e.scanReport,{ship:e.vesselClass,role:'Capital ship',shieldType:'No shield fitted',capacitor:null});
  if(e.prisonBatteries)Object.assign(e.scanReport,{ship:e.vesselClass,role:'Prison transport',shieldType:'No shield fitted'});
  if(e.freightPods)Object.assign(e.scanReport,{ship:e.vesselClass,role:e.convoy||e.freightSlot!==undefined?'Convoy transport':'Freight transport',destination:DisplayNames.text(getE(e.routeDestination)?.name||'Pittsburgh')});
  if(e.freightCrew)e.scanReport.pilot=freightCrews[e.freightCrew].speaker;

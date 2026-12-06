@@ -85,6 +85,19 @@ function worldAtlasPainter(identity,kind,weather,width,height){
   if(impacts)impactRow(j,y,radius);
   for(let i=0;i<width;i++){
    const x=radius*cos[i],z=radius*sin[i],index=(j*width+i)*4;
+   if(kind==='accretion'){
+    const u=(j+.5)/height,angle=2*Math.PI*i/width;
+    const ripple=noise(cos[i]*3,sin[i]*3,u*9);
+    const shear=angle+u*3+.09*ripple,dx=Math.cos(shear),dz=Math.sin(shear);
+    const cloud=noise(dx*3,dz*3,u*11)+.45*noise(dx*9+5,dz*9,u*24);
+    const fine=noise(dx*11+ripple,dz*11,u*100+.8*cloud)+.34*noise(dx*28,dz*28,u*210);
+    const thread=Math.exp(-8*Math.abs(fine+.4*cloud));
+    const heat=unit(.46+.33*cloud+.17*fine+.23*thread-.19*u);
+    const veil=smooth(unit(u/.30))*smooth(unit((1-u)/.20));
+    pixels[index]=157+98*heat;pixels[index+1]=59+177*heat;pixels[index+2]=43+155*heat*heat;
+    pixels[index+3]=204*veil*unit(.34+.42*cloud+.27*fine+.28*thread);
+    continue;
+   }
    const warp=noise(x*2+7,y*2+19,z*2+3),bend=noise(x*3-11,y*3+3,z*3+6);
    let a=x+.29*warp,b=y+.18*bend,c=z+.20*bend;
    let band=0;
@@ -104,6 +117,12 @@ function worldAtlasPainter(identity,kind,weather,width,height){
    const hill=noise(a*11+7,b*11+13,c*11-3),ridge=noise(a*34,b*34+15,c*34+9);
    const grain=noise(a*105+7,b*105-4,c*105),fine=noise(a*302,b*302,c*302+9);
    const relief=hill*.26+ridge*.13+grain*.055+fine*.022;
+   if(kind==='neutron'){
+    const fissure=Math.exp(-12*Math.abs(plate+.30*hill+.07*ridge));
+    const heat=unit(.70+.22*plate+.15*hill+.12*ridge+.07*grain+.20*fissure);
+    pixels[index]=245+10*heat;pixels[index+1]=143+110*heat;pixels[index+2]=69+163*heat;
+    pixels[index+3]=255;continue;
+   }
    if(weather){
     const bank=unit((plate*.55+hill*.55+ridge*.21+grain*.10+band*.13-.07)*2.2);
     pixels[index]=240;pixels[index+1]=245;pixels[index+2]=246;pixels[index+3]=255*bank*bank;continue;

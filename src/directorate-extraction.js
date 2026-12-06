@@ -261,7 +261,7 @@ function kesselRoomAction(action){
 }
 function migrateKesselContract(){
  const m=p.mission,old=m.step;
- m.kesselRevision=1;m.legacyReward=17000;
+ m.kesselRevision=1;m.legacyReward??=17000;
  if(old===3){m.step=12;m.kesselLegacyBerth=true;p.kesselPlans='Rook'}
  else if(old===0){m.step=8}
  else{
@@ -640,10 +640,6 @@ function kesselFrameContact(e,from,axis,limit=Infinity){
 }
 function rememberKesselCalls(){
  const m=p.mission,calls=(m.expeditionCalls||[]).slice();
- if(m.expeditionState?.tidalFlight){
-  m.tidalBoarded=true;
-  setCampaignStandings([['The Order',90]],'Landing aboard Night Ferry');
- }
  if(kesselFlightTalk[m.kesselOnAir]?.[1]===radio?.line&&AudioDeck.isSpeaking())calls.unshift(m.kesselOnAir);
  for(const key of m.expeditionState?.amberDefense?.calls||[])if(!calls.includes(key))calls.push(key);
  m.kesselRecalled=calls.map(key=>'radio/'+key);m.expeditionCalls=[];delete m.kesselOnAir;

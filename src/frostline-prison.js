@@ -203,17 +203,42 @@ function movePrisonEscort(e,s,dt){
 // In software, shade a distant spire once from its own cleaved geometry. Nearby
 // spires still pass through the normal clipping, lighting and physical mesh path.
 const prisonIceCards=new WeakMap();
-function shadePrisonIce(mesh,frame,sun,size,ice=false){
+const iceMaterialLevels=new Map(),iceSilhouettes=new WeakMap();
+const iceCardSizes=[24,32,48,64,96,128,192,256,384,512];
+function iceCardMaterial(size){
+ const source=Art.image('art/orbital-ice.webp');if(!source)return null;
+ const side=clamp(2**Math.round(Math.log2(size/2)),16,512);
+ let tile=iceMaterialLevels.get(side);
+ if(!tile||tile.source!==source){
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=side;
+  const g=canvas.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(source,0,0,side,side);
+  tile={source,side,pixels:g.getImageData(0,0,side,side).data};iceMaterialLevels.set(side,tile);
+ }
+ return tile;
+}
+function iceCardExtent(mesh){
+ let extent=iceSilhouettes.get(mesh);if(extent)return extent;
+ extent=1;
+ for(let i=0;i<mesh.p.length;i+=3)extent=Math.max(extent,Math.hypot(mesh.p[i],mesh.p[i+1],mesh.p[i+2]));
+ iceSilhouettes.set(mesh,extent);return extent;
+}
+function iceTexel(tile,u,v){
+ const side=tile.side,mask=side-1;
+ return 4*((Math.floor(v*side)&mask)*side+(Math.floor(u*side)&mask));
+}
+function shadePrisonIce(mesh,frame,sun,size,ice=false,tile=null,extent=1){
  const sheet=document.createElement('canvas');sheet.width=sheet.height=size;
  const ctx=sheet.getContext('2d',{willReadFrequently:true}),image=ctx.createImageData(size,size),zBuffer=new Float32Array(size*size).fill(Infinity);
  const half=size*.5,vertices=new Float64Array(9),{p:points,n:normals,c:colors}=mesh;
+ const planes=canvasFacingNormals(mesh),facing=planes||normals;
+ const litCorners=new Float32Array(9),blendX=new Float32Array(3),blendY=new Float32Array(3);
  for(let i=0;i<points.length;i+=9){
-  const nx=normals[i],ny=normals[i+1],nz=normals[i+2];
-  if(nx*frame[2][0]+ny*frame[2][1]+nz*frame[2][2]>=0)continue;
+  const nx=normals[i],ny=normals[i+1],nz=normals[i+2],j=planes?i/3:i;
+  if(facing[j]*frame[2][0]+facing[j+1]*frame[2][1]+facing[j+2]*frame[2][2]>=0)continue;
   for(let j=0;j<9;j+=3){
    const px=points[i+j],py=points[i+j+1],pz=points[i+j+2];
    for(let k=0;k<3;k++)vertices[j+k]=px*frame[k][0]+py*frame[k][1]+pz*frame[k][2];
-   vertices[j]=half*(1+vertices[j]);vertices[j+1]=half*(1-vertices[j+1]);
+   vertices[j]=half*(1+vertices[j]/extent);vertices[j+1]=half*(1-vertices[j+1]/extent);
   }
   const [ax,ay,az,bx,by,bz,cx,cy,cz]=vertices;
   const ux=bx-ax,uy=by-ay,vx=cx-ax,vy=cy-ay,area=ux*vy-uy*vx;
@@ -224,35 +249,59 @@ function shadePrisonIce(mesh,frame,sun,size,ice=false){
   // Ice cards take the same albedo and blue ambient as the Canvas ice mesh.
   const tone=ice?canvasIce.albedo.map((a,k)=>255*a*(canvasIce.ambient[k]*.54/.38+lit)):[light,light,light];
   const red=Math.min(255,colors[i]*tone[0]),green=Math.min(255,colors[i+1]*tone[1]),blue=Math.min(255,colors[i+2]*tone[2]);
+  if(tile)for(let corner=0;corner<3;corner++){
+   const idx=i+corner*3,x=normals[idx],y=normals[idx+1],z=normals[idx+2];
+   const wx=Math.abs(x)**5,wy=Math.abs(y)**5,wz=Math.abs(z)**5,sum=wx+wy+wz||1;
+   blendX[corner]=wx/sum;blendY[corner]=wy/sum;
+   const diffuse=.78*Math.sqrt(Math.max(0,x*sun[0]+y*sun[1]+z*sun[2]));
+   for(let c=0;c<3;c++)litCorners[3*corner+c]=colors[idx+c]*(canvasIce.ambient[c]+diffuse);
+  }
   for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){
    const dx=x+.5-ax,dy=y+.5-ay,u=(dx*vy-dy*vx)/area,v=(dy*ux-dx*uy)/area;
    if(u<0||v<0||u+v>1)continue;
    const at=y*size+x,z=az+u*(bz-az)+v*(cz-az);
    if(z>=zBuffer[at])continue;
    zBuffer[at]=z;const k=4*at;
-   image.data[k]=red;image.data[k+1]=green;image.data[k+2]=blue;image.data[k+3]=255;
+   image.data[k+3]=255;
+   if(!tile){image.data[k]=red;image.data[k+1]=green;image.data[k+2]=blue;continue}
+   const a=1-u-v;
+   const px=a*points[i]+u*points[i+3]+v*points[i+6],py=a*points[i+1]+u*points[i+4]+v*points[i+7],pz=a*points[i+2]+u*points[i+5]+v*points[i+8];
+   // Project the same ice image onto all three axes in model space. The
+   // normal weights preserve veins across faces and when a rock turns.
+   const wx=a*blendX[0]+u*blendX[1]+v*blendX[2],wy=a*blendY[0]+u*blendY[1]+v*blendY[2],wz=1-wx-wy;
+   const yz=iceTexel(tile,pz*.74,py*.74),xz=iceTexel(tile,px*.74,pz*.74),xy=iceTexel(tile,px*.74,py*.74);
+   const fine=wx>wy&&wx>wz?iceTexel(tile,pz*2.47+.71,py*2.47+.53):wy>wz?iceTexel(tile,px*2.47+.27,pz*2.47+.71):iceTexel(tile,px*2.47+.27,py*2.47+.53);
+   for(let c=0;c<3;c++){
+    const coarse=wx*tile.pixels[yz+c]+wy*tile.pixels[xz+c]+wz*tile.pixels[xy+c];
+    const material=.33*255+1.22*(.73*coarse+.27*tile.pixels[fine+c]);
+    const pigment=a*litCorners[c]+u*litCorners[c+3]+v*litCorners[c+6];
+    image.data[k+c]=pigment*material;
+   }
   }
  }
  ctx.putImageData(image,0,0);return sheet;
 }
-function drawPrisonIceCard(e,r,range){
+function drawPrisonIceCard(e,r,range,visibility=1){
  const q=r.project(e.pos),size=e.r,axes=asteroidBasis(e);
  if(r.projectorContacts&&(e.id===focusId||range<260+size))r.projectorContacts.set(e,{mesh:asteroidMesh(e,true),basis:axes,scale:[size,size,size],radius:size});
  if(range<1.2*size)return false;
  if(q.z<=0||Math.abs(q.x-.5)>.51+size/(r.lens[0]*q.z)||Math.abs(q.y-.5)>.51+size/(r.lens[1]*q.z))return true;
- const opacity=Math.exp(-.65*(r.fog?.density||0)*Math.max(0,range-size));
+ const opacity=visibility*Math.exp(-.65*(r.fog?.density||0)*Math.max(0,range-size));
  if(opacity<.014)return true;
- const projected=size*r.canvas.height/(r.lens[1]*q.z),density=Math.min(192,Math.max(24,2**Math.ceil(Math.log2(projected))));
+ const icy=!!(e.prisonIceCell||e.ice),projected=size*r.canvas.height/(r.lens[1]*q.z);
+ const density=icy?(iceCardSizes.find(n=>n>=projected*.94)||512):Math.min(192,Math.max(24,2**Math.ceil(Math.log2(projected))));
+ const tile=icy?iceCardMaterial(density):null;
  const dir=V.unit(V.sub(e.pos,r.cam.eye)),axis=axes.map(v=>V.dot(dir,v));
  let card=prisonIceCards.get(e);
- if(!card||card.density!==density||V.dot(card.axis,axis)<(projected>90?.9998:.996)){
+ if(!card||card.density!==density||card.tile!==tile||V.dot(card.axis,axis)<(projected>90?.9998:.996)){
   const yaw=Math.atan2(axis[0],axis[2]),pitch=Math.asin(clamp(axis[1],-1,1)),frame=V.basis(yaw,pitch);
-  const mesh=asteroidMesh(e,projected<180),light=e.outerRockCell?[-.45,.64,.62]:V.unit(V.sub(e.mantleCell?innerSun.pos:frostlineStar.lightPos,e.pos));
+  const mesh=asteroidMesh(e,projected<180),light=e.rift5Field?[-.259161,.431934,-.863868]:e.outerRockCell?[-.45,.64,.62]:V.unit(V.sub(e.riftFixed?rift41Star.pos:e.mantleCell?innerSun.pos:frostlineStar.lightPos,e.pos));
   const sun=axes.map(v=>V.dot(v,light));
-  const sheet=shadePrisonIce(mesh,frame,sun,density,!!(e.prisonIceCell||e.ice));
-  card={img:sheet,density,axis};prisonIceCards.set(e,card);
+  const extent=icy?iceCardExtent(mesh):1;
+  const sheet=shadePrisonIce(mesh,frame,sun,density,icy,tile,extent);
+  card={img:sheet,density,axis,tile,extent};prisonIceCards.set(e,card);
  }
  const angle=Math.atan2(-V.dot(axes[1],r.cam.basis[0]),V.dot(axes[1],r.cam.basis[1]));
- r.faces.push({card:true,img:card.img,proj:q,width:size*2,angle,flip:1,intensity:opacity});
+ r.faces.push({card:true,img:card.img,proj:q,width:size*2*card.extent,angle,flip:1,intensity:opacity});
  return true;
 }
