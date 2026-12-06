@@ -1,0 +1,121 @@
+'use strict';
+
+// A–D are faced in pairs. E/F receive a transport's bow. G is the large moor.
+function asterDockFrame(port,slot,craft){
+ const main=berthFrame(port),scale=port.scale/35,medium=slot==='E'||slot==='F',large=slot==='G';
+ const reverse=['B','D','E'].includes(slot),axis=V.mul(main.axis,reverse?-1:1);
+ const basis=reverse?[V.mul(main.basis[0],-1),main.basis[1],axis]:main.basis;
+ const side=['C','D'].includes(slot)?-54*scale:0,height=(medium?51:large?144:0)*scale;
+ const reach=medium||large?main.mouthRadius:main.mouthRadius+(side?-15*scale:0);
+ const mouth=V.add(port.pos,V.add(V.mul(main.basis[0],side),V.add(V.mul(basis[1],height),V.mul(axis,reach))));
+ const socket=medium&&craft?freightSocket(craft):null;
+ const offset=socket?V.sub(V.mul(basis[0],socket.seat[0]),V.mul(basis[1],socket.seat[1])):[0,0,0];
+ const inside=V.add(mouth,V.add(offset,V.mul(axis,socket?socket.reach:-16*scale)));
+ return {axis,basis,mouth,inside,exit:V.add(inside,V.mul(axis,socket?200:115)),scale};
+}
+function visitAsterDocks(port,r){
+ for(const slot of ['B','C','D','E','F','G']){
+  const b=asterDockFrame(port,slot);
+  if(slot<'E'){
+   r.mesh('berth-gallery',Landmarks.berthGallery,b.mouth,b.scale,b.basis,9);
+   const back=V.sub(b.mouth,V.mul(b.axis,32*b.scale)),core=V.mix(port.pos,back,.45);
+   const length=dist(core,back)/(5*b.scale);
+   r.mesh('Ames transfer neck '+slot,()=>Landmarks.freightCoupler(length),core,5*b.scale,lookAt(core,back).basis);
+   continue;
+  }
+  const root=mountToWorld([0,(slot==='G'?50:23)*b.scale,0],port.pos,b.basis,1);
+  const length=dist(root,b.mouth),axis=lookAt(root,b.mouth).basis;
+  r.mesh('Ames mooring boom '+slot,()=>Landmarks.freightCoupler(length/(3*b.scale)),root,3*b.scale,axis);
+  const occupant=world.find(e=>!e.dead&&e.asterVisit?.slot===slot&&e.asterVisit.phase==='service');
+  const width=slot==='G'?5:3;
+  visitFreightJaws(r,'Ames mooring jaw '+width,b.mouth,b.basis,width,occupant?1:0);
+ }
+}
+function asterServiceSlots(e){return e.asterTrade==='transport'?['E','F']:['A','B','C','D']}
+function asterPortHasVisitor(port,slot){
+ return world.some(e=>!e.dead&&e.asterVisit?.slot===slot);
+}
+function asterVisitSlot(port,e){
+ const slots=asterServiceSlots(e),v=e.asterVisit;
+ // Earlier requests of the same class get first choice of an open fitting.
+ if(world.some(q=>!q.dead&&q!==e&&q.asterVisit?.phase==='queue'&&q.asterVisit.ticket<v.ticket&&asterServiceSlots(q)[0]===slots[0]))return null;
+ return slots.filter(slot=>!asterPortHasVisitor(port,slot)&&(slot!=='A'||!portCorridorBusy(port,e)&&flight.portRequest?.port!==port.id))
+  .sort((a,b)=>dist(e.pos,asterDockFrame(port,a,e).exit)-dist(e.pos,asterDockFrame(port,b,e).exit))[0]||null;
+}
+function asterPortHolding(port,e){
+ const angle=(e.asterGroup*.71+e.asterSlot*.49)*Math.PI,level=(e.asterGroup%3)*135;
+ return V.add(port.pos,[760*Math.cos(angle),380+level,760*Math.sin(angle)]);
+}
+function approachAsterFix(e,point,dt){
+ const gap=dist(e.pos,point);if(gap<.1)return true;
+ const dir=V.unit(V.sub(point,e.pos)),detour=npcSceneryDetour(e,null,dir,gap);
+ return steerPatrol(e,detour?V.add(e.pos,V.mul(detour,160)):point,Math.min(160,Math.max(18,gap*.7)),dt)&&!detour;
+}
+function loadAsterFreight(e,port){
+ if(!['freighter','transport'].includes(e.asterTrade))return;
+ const stock=CommodityMarkets.stock(p.system,port.name)||[],goods=asterFreightGoods[asterCarriers.indexOf(e.faction)].filter(g=>stock.includes(g));
+ e.cargo={};e.cargoAge={};
+ if(goods.length){
+  const seed=hash(e.faction+'/'+e.asterGroup+'/'+e.asterSlot+'/Ames');
+  e.cargo[goods[seed%goods.length]]=64+seed%129;
+ }
+}
+function flyAsterPortVisit(e,dt){
+ const port=laneRoutePort('Ames Research Station'),v=e.asterVisit??={phase:'inbound'};
+ e.cruise=false;
+ if(v.phase==='ready'){
+  const members=world.filter(q=>q.asterGroup===e.asterGroup&&!q.dead);
+  if(members.every(q=>q.asterVisit?.phase==='ready'))for(const q of members){
+   q.asterLeg='cross';delete q.asterVisit;delete q.asterDestination;
+  }
+  return;
+ }
+ if(v.phase==='inbound'||v.phase==='rally'){
+  if(!approachAsterFix(e,asterPortHolding(port,e),dt))return;
+  e.vel=[0,0,0];
+  if(v.phase==='rally'){v.phase='ready';return}
+  v.phase='queue';v.ticket=p.asterTraffic.portTicket=(p.asterTraffic.portTicket||0)+1;
+ }
+ if(v.phase==='queue'){
+  const slot=asterVisitSlot(port,e);if(!slot)return;
+  v.slot=slot;v.phase='outer';
+ }
+ const b=asterDockFrame(port,v.slot,e);
+ if(v.phase==='outer'){
+  if(!approachAsterFix(e,b.exit,dt))return;
+  if(flight.auto===e.id&&flight.autoMode==='formation'){
+   manualFlight();flight.throttle=0;notify('Formation leader docking · hold clear');
+  }
+  v.phase='approach';e.vel=[0,0,0];
+ }
+ if(v.phase==='service'){
+  v.time=Math.max(0,v.time-dt);if(v.time>0)return;
+  loadAsterFreight(e,port);e.docked=false;v.phase='release';
+ }
+ const inward=V.mul(b.axis,-1);
+ e.yaw=Math.atan2(inward[0],inward[2]);e.pitch=Math.asin(inward[1]);e.roll=-deckRoll(b.basis);
+ const target=v.phase==='approach'?b.inside:b.exit,delta=V.sub(target,e.pos),gap=V.len(delta);
+ const travel=Math.min(gap,dt*(e.mooring?28:24));e.vel=gap&&dt?V.mul(delta,travel/(gap*dt)):[0,0,0];
+ e.pos=gap?V.add(e.pos,V.mul(delta,travel/gap)):target.slice();
+ if(travel<gap)return;
+ e.vel=[0,0,0];
+ if(v.phase==='approach'){
+  v.phase='service';v.time=6;e.docked=v.slot<'E';return;
+ }
+ delete v.slot;v.phase='rally';
+}
+function spawnAsterPortArrival(state,roles,fleet,double,outbound,port){
+ const ring=asterLaneEnd(!outbound,false),axis=V.unit(V.sub(port.pos,ring.pos));
+ const yaw=Math.atan2(axis[0],axis[2]),pitch=Math.asin(axis[1]),basis=V.basis(yaw,pitch);
+ for(const drift of [1,-1,2,-2]){
+  const lead=mountToWorld([drift*270,180,320],ring.pos,basis,1);
+  const places=roles.map((_,slot)=>slot?mountToWorld(asterWingSeat({faction:asterCarriers[fleet],asterSlot:slot,asterDouble:double}),lead,basis,1):lead);
+  if(places.some(pos=>dist(flight.pos,pos)<750||world.some(q=>!q.dead&&!q.docked&&dist(q.pos,pos)<(q.r||0)+120)))continue;
+  const group=state.next++;
+  for(const [slot,pos] of places.entries()){
+   const e=createAsterTrader(fleet,roles[slot],slot,group,double,outbound,pos);
+   Object.assign(e,{asterLeg:'port-inbound',yaw,pitch,vel:V.mul(axis,90)});
+  }
+  return;
+ }
+}

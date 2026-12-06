@@ -8,7 +8,7 @@ function selvedgeLoadout(heavy){
  const launcherIndex=U.secondaries.findIndex(a=>a.registry==='Slingshot');
  const hullIndex=U.ships.findIndex(h=>h.registry===(heavy?'Defender':'Patriot')),gunSlots=heavy?4:3;
  return {hullIndex,gunSlots,gunIndex:gun,gunLoadout:Array(gunSlots).fill(gun),launcherIndex,missileStock:5,cmStock:20,disruptorStock:0,
-  mineStock:heavy?20:5,torpedoStock:heavy?2:0,vesselClass:heavy?'Vigil heavy fighter':'Concord light fighter'};
+  mineStock:heavy?20:5,torpedoStock:heavy?2:0,selvedgeTube:heavy,vesselClass:heavy?'Vigil heavy fighter':'Concord light fighter'};
 }
 function buildBadlandsWatch(s){
  const watch=surveyFormation([25592,0,73980],[-.35,0,.85,0]),guard=selvedgeLoadout(true);

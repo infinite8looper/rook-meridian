@@ -119,13 +119,24 @@ function arrivalActor(actor,t){
  const clinical=role==='doctor'||role==='porter'||role==='orderly',medicalMesh=role==='rook'||!civil&&clinical;
  const color=role==='kez'?'#a8a77d':role==='porter'?'#b1c4bc':role==='orderly'?'#c8bcaa':'#ffffff';
  r.mesh('arrival uniform '+role,()=>tailored?Landmarks.hearthCoat(role):Landmarks.deckUniform(medicalMesh?'medic':'guard'),world(origin),fit?[scale*chest,scale,scale*fit.depth]:scale,worldAxes(body),24,color,clothes);
- const eye=world(V.add(neck,[0,.143,.07])),delta=V.sub(look,eye);
+ const eye=world(V.add(neck,[0,.143,.07]));
  const torsoYaw=weight*.035+(actor.chestTurn||0),neckLimit=actor.neckLimit??1.08;
- const neckYaw=torsoYaw+clamp(normAngle(Math.atan2(V.dot(delta,root[0]),V.dot(delta,root[2]))-torsoYaw),-neckLimit,neckLimit);
- const pitch=clamp(Math.atan2(delta[1],Math.hypot(delta[0],delta[2])),-.57,.36);
- const head=V.basis(neckYaw,pitch,.01*weight+(actor.headTilt||0));
- const eyes=actor.eyeLead?[clamp(normAngle(Math.atan2(V.dot(delta,root[0]),V.dot(delta,root[2]))-neckYaw),-.42,.42),
-   clamp(Math.atan2(delta[1],Math.hypot(delta[0],delta[2]))-pitch,-.20,.20)]:null;
+ function sight(target){
+  const delta=V.sub(target,eye);
+  const yaw=normAngle(Math.atan2(V.dot(delta,root[0]),V.dot(delta,root[2]))-torsoYaw);
+  const elevation=Math.atan2(delta[1],Math.hypot(delta[0],delta[2]));
+  return [clamp(yaw,-neckLimit,neckLimit),clamp(elevation,-.57,.36),
+   clamp(yaw,-neckLimit-.42,neckLimit+.42),clamp(elevation,-.77,.56)];
+ }
+ const aim=sight(look);
+ if(actor.lookFrom){
+  // Across two rearward targets a world-space chord can cross the neck's
+  // angle wrap. Carry each reachable endpoint through the front of the chest.
+  const start=sight(actor.lookFrom);
+  for(let i=0;i<4;i++)aim[i]=start[i]+(aim[i]-start[i])*(i<2?actor.lookTravel:actor.eyeTravel);
+ }
+ const head=V.basis(torsoYaw+aim[0],aim[1],.01*weight+(actor.headTilt||0));
+ const eyes=actor.eyeLead?[clamp(aim[2]-aim[0],-.42,.42),clamp(aim[3]-aim[1],-.20,.20)]:null;
  const neckSkin=deckCounterRotation(head.map(axis=>body.map(parent=>V.dot(axis,parent))));
  const headOrigin=fit?V.add(neck,V.mul(body[1],fieldworker?.003:.018)):neck;
  r.mesh('arrival head '+role,()=>Landmarks.deckHead(role),world(headOrigin),scale*(fit?.head??(role==='daughter'?1.16:1)),worldAxes(head),{mode:24,neck:neckSkin,eyes,jaw:actor.jaw??arrivalSpeech(t,role)},'#ffffff',headTexture);

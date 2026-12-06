@@ -25,10 +25,10 @@ function insideAsterTrade(pos,south=true){
 }
 const asterFreeportCenter=asterPoint([-9584,0,-2415]);
 function insideAsterFreeport(pos){return dist(pos,asterFreeportCenter)<=4000}
-function asterGuardPoint(group,leg){
+function asterGuardPoint(group,leg,center=asterFreeportCenter){
  const rand=seeded('Aster freeport guard '+group),phase=rand()*Math.PI*2,tilt=rand()*.8-.4;
  const angle=phase+leg*Math.PI/2,radius=1650+rand()*650;
- return V.add(asterFreeportCenter,[Math.sin(angle)*radius,260+Math.sin(angle+tilt)*310,Math.cos(angle)*radius]);
+ return V.add(center,[Math.sin(angle)*radius,260+Math.sin(angle+tilt)*310,Math.cos(angle)*radius]);
 }
 function spawnAsterGuard(state,capacity){
  const count=2+Math.floor(Math.random()*2);
@@ -69,8 +69,8 @@ function flyAsterGuard(e,dt){
   point=mountToWorld(asterZonerSeats[e.asterSlot-1],leader.pos,V.basis(leader.yaw,leader.pitch,leader.roll),1);
   e.guardLeg=leader.guardLeg;
  }else{
-  point=asterGuardPoint(e.asterGroup,e.guardLeg);
-  if(dist(e.pos,point)<95){e.guardLeg=(e.guardLeg+1)%4;point=asterGuardPoint(e.asterGroup,e.guardLeg)}
+  point=asterGuardPoint(e.asterGroup,e.guardLeg,asterGateZones[e.asterGate]?.center);
+  if(dist(e.pos,point)<95){e.guardLeg=(e.guardLeg+1)%4;point=asterGuardPoint(e.asterGroup,e.guardLeg,asterGateZones[e.asterGate]?.center)}
  }
  const delta=V.sub(point,e.pos),gap=V.len(delta),detour=npcSceneryDetour(e,null,V.unit(delta),gap);
  const speed=leader===e?75:Math.min(115,V.len(leader?.vel||[0,0,0])+.65*gap);
@@ -82,7 +82,7 @@ function asterLaneEnd(south,gateward){
  return gateward?start:getE(start?.mate);
 }
 function asterTradeLeader(e){return world.find(q=>q.asterTrade&&q.asterGroup===e.asterGroup&&!q.dead)}
-function asterPlayerSeat(e){return e.faction==='Zoners'?[0,-50,-105]:e.asterDouble?[26,50,-13]:[55,-40,-80]}
+function asterPlayerSeat(e){return e.asterTrade==='naval'||e.faction==='Zoners'?[0,-50,-105]:e.asterDouble?[26,50,-13]:[55,-40,-80]}
 function createAsterTrader(fleet,role,slot,group,double,outbound,pos){
  const faction=asterCarriers[fleet],zoner=faction==='Zoners',carrier=role==='transport';
  let e;
@@ -124,6 +124,7 @@ function spawnAsterPortFreight(state,capacity,zoner){
  const {fleet,double,outbound,roles}=asterTradeManifest(zoner);
  if(roles.length>capacity)return;
  const port=laneRoutePort('Ames Research Station'),ring=asterLaneEnd(outbound,false);
+ if(Math.random()<.5){spawnAsterPortArrival(state,roles,fleet,double,outbound,port);return}
  const frame=berthFrame(port),axis=V.unit(V.sub(ring.pos,frame.exit)),yaw=Math.atan2(axis[0],axis[2]);
  const pitch=Math.asin(axis[1]),basis=V.basis(yaw,pitch);
  // Clear the occupied docking fairway before mixing with the departing
@@ -179,7 +180,7 @@ function spawnAsterTrade(state,capacity,south=true,zoner=false){
  }
 }
 function updateAsterTrade(dt,south=true){
- if(!chartedAster()||p.port||p.mission||warp||transit&&!transit.lane||flight.sequence||!insideAsterTrade(flight.pos,south)||south&&!transit&&insideAsterFreeport(flight.pos))return false;
+ if(!chartedAster()||p.port||p.mission||warp||transit&&!transit.lane||flight.sequence||!insideAsterTrade(flight.pos,south)||!south&&asterGateAt(flight.pos)==='Shikoku'||south&&!transit&&insideAsterFreeport(flight.pos))return false;
  const state=p.asterTraffic??={wait:15,next:0},clock=south?'wait':'northWait';
  state[clock]=(state[clock]??15)-dt;
  if(state[clock]<=0){
@@ -195,13 +196,15 @@ function updateAsterTrade(dt,south=true){
 }
 function asterTradeGate(e){return laneRoutePort(e.asterOutbound?'gate:Colorado':'gate:Shikoku')}
 function flyAsterTrade(e,dt){
- if(e.asterLeg==='guard'){flyAsterGuard(e,dt);return}
+ if(e.asterLeg==='port-inbound'){flyAsterPortVisit(e,dt);return}
+ if(e.asterLeg==='gate-entry'){flyAsterGateEntry(e,dt);return}
+ if(e.asterLeg==='guard'||e.asterLeg==='gate-guard'){flyAsterGuard(e,dt);return}
  const gate=asterTradeGate(e),south=e.asterLeg==='south',cross=e.asterLeg==='cross';
  const gateward=south===e.asterOutbound,end=cross?asterLaneEnd(e.asterOutbound,true):asterLaneEnd(south,gateward);
  let target=gate;
  if(south||e.asterLeg==='north'){
   if(dist(e.pos,end.pos)<110){
-   e.asterLeg=gateward?'gate':'cross';
+   e.asterLeg=gateward?'gate':e.asterDestination==='freeport'?'port-inbound':'cross';
    return;
   }
   // A disabled ring released this ship early. Continue to the next healthy
@@ -244,7 +247,7 @@ function saveAsterTrade(){
  state.ships=world.filter(e=>e.asterTrade&&!e.dead).map(e=>{
   const lane=e.npcLane;
   return {...combatShipSnapshot(e),fleet:asterCarriers.indexOf(e.faction),role:e.asterTrade,slot:e.asterSlot,group:e.asterGroup,double:e.asterDouble,outbound:e.asterOutbound,
-   asterLeg:e.asterLeg,guardLeg:e.guardLeg,cargo:{...npcCargo(e)},cargoAge:e.cargoAge,retaliating:e.retaliating,aggressed:e.aggressed,fleeing:e.fleeing,cruise:e.cruise,missileStock:e.missileStock,mineStock:e.mineStock,mineDelay:e.mineDelay,
+   asterGate:e.asterGate,asterLeg:e.asterLeg,asterDestination:e.asterDestination,asterVisit:e.asterVisit?{...e.asterVisit}:undefined,guardLeg:e.guardLeg,cargo:{...npcCargo(e)},cargoAge:e.cargoAge,retaliating:e.retaliating,aggressed:e.aggressed,fleeing:e.fleeing,cruise:e.cruise,missileStock:e.missileStock,mineStock:e.mineStock,mineDelay:e.mineDelay,
    npcLane:lane?{...lane,entry:gridKey(getE(lane.entry)),exit:gridKey(getE(lane.exit))}:null};
  });
  state.mines=world.filter(e=>e.asterMine&&!e.dead).map(e=>({serial:e.asterOwner,...mineFlightRecord(e)}));
@@ -256,8 +259,9 @@ function restoreAsterTrade(restore,arrival){
   const ring=gridRing(key);if(ring){ring.laneHull=hull;ring.disabledUntil=remaining>0?simTime+remaining:0}
  }
  for(const {fleet,role,slot,group,double,outbound,npcLane,...data} of state.ships||[]){
-  const e=createAsterTrader(fleet,role,slot,group,double,outbound,data.pos);
+  const e=role==='naval'?createAsterNaval(data.asterGate,slot,group,data.pos):createAsterTrader(fleet,role,slot,group,double,outbound,data.pos);
   Object.assign(e,data);
+  if(e.asterVisit?.phase==='service')e.docked=e.asterVisit.slot<'E';
   if(e.asterLeg==='guard')e.name=laneRoutePort('Ames Research Station').name+' guard '+(group+1)+'–'+(slot+1);
   if(npcLane){
    const entry=gridRing(npcLane.entry),exit=gridRing(npcLane.exit);

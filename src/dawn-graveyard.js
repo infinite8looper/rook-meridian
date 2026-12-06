@@ -192,6 +192,13 @@ function nullRoundCounter(){
 }
 
 const burialHullCache=new WeakMap();
+function hasNullLetterRack(wreck){
+ return U.ships.find(h=>h.model===wreck.model)?.registry==='Hammerhead'&&
+  (wreck.sealedRack??=dawnManifest(wreck)).some(l=>l.kind==='warheads');
+}
+function nullLetterRack(wreck,basis){
+ return portableRackFrame(wreck.model,wreck.pos,basis,wreck.scale,'starboard',.39,{kind:'emp',tier:10},.26);
+}
 function drawWreckFittings(wreck,r,basis,includePods=true){
  if(!wreck.burialWeapon)return;
  if(includePods&&wreck.podPaint&&!(wreck.type==='wreck'?wreck.rackOpen:graveState(wreck)?.open)){
@@ -212,9 +219,9 @@ function drawWreckFittings(wreck,r,basis,includePods=true){
  if(wreck.fixedTurrets||wreck.walkerWreck)drawFixedWreckTurrets(wreck,r,basis);
  // The experimental launcher was bolted to the hunter. Its loose warheads
  // can be recovered even though the damaged launcher stays on the wreck.
- if(lots.some(l=>l.kind==='warheads')&&U.ships.find(h=>h.model===wreck.model)?.registry==='Hammerhead'){
-  const socket=hullMissileRack(wreck.model,wreck.pos,basis,wreck.scale,'starboard');
-  r.mesh('null-letter-wreck-rail',()=>Items.launcherRack({kind:'emp'}),socket.pos,.39,socket.basis);
+ if(hasNullLetterRack(wreck)){
+  const seat=nullLetterRack(wreck,basis);
+  r.mesh(seat.key,seat.model,seat.pos,.39,seat.basis);
  }
  if(wreck.salvaged||graveState(wreck)?.open)return;
  for(const lot of lots){
@@ -233,7 +240,7 @@ function wreckContactMesh(wreck){
 }
 function derelictSurface(e,against){
  const basis=V.basis(e.yaw,e.pitch,e.roll);
- if(!e.walkerWreck&&!e.fixedTurrets)return against(wreckContactMesh(e),e.pos,basis,e.scale);
+ if(!e.walkerWreck&&!e.fixedTurrets&&!hasNullLetterRack(e))return against(wreckContactMesh(e),e.pos,basis,e.scale);
  let first=against(wreckContactMesh(e),e.pos,basis,e.scale);
  const inspector={cam:{eye:e.pos},mesh(key,build,pos,scale,axes){
   const hit=against(build(),pos,axes,scale);

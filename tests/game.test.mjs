@@ -2455,8 +2455,8 @@ test('Slate and Kiln enter on their assigned bearings and Kiln Two launches from
  damageEscort(tube,1e5,1e5,'laser',false);const held=tube.health===216;
  r.runJoined=true;s.runTime=8;
  for(let i=0;i<700&&!bolts.some(b=>b.depotTorpedo);i++)updateDepotAssault(.05);
- const fish=bolts.find(b=>b.depotTorpedo),rack=depotTorpedoRack(tube);
- const onRail=fish.source===tube.id&&dist(fish.pos,V.add(rack.pos,rack.basis[2]))<1e-7&&tube.torpedoStock===1;
+ const fish=bolts.find(b=>b.depotTorpedo),rack=starkillerRack(tube);
+ const onRail=fish.source===tube.id&&dist(fish.pos,rack.pos)<1e-7&&V.dot(V.unit(fish.vel),rack.basis[2])>.999999&&fish.roundScale===.34&&tube.torpedoStock===1;
  save();const store=JSON.stringify(p);readStore=()=>JSON.parse(store);startPilot('classic');
  s=p.mission.assault;r=s.rally;const recovered=depotRallyShip(3).torpedoStock===1&&roster().length===5;
  const carrier=depotRallyShip(3);bolts=[];carrier.torpedoStock=0;updateDepotAssault(.01);
@@ -9559,7 +9559,7 @@ test('a saved Ward disruptor follows the same physical lure after the encounter 
  p.mission={source:'story',index:1,step:3,n:0,system:p.system,ashbyRevision:7,hunt:{phase:'chase',time:0,chaseTime:10.99,wardFireAt:11,fieldCalls:{charge:true},leg:0,ships:{},down:['guard0','guard1','guard2','guard3']}};
  spawnLocal();enterFlight();let s=p.mission.hunt,ash=huntShip('ashby'),ward=world.find(e=>e.caseWing);
  ward.pos=V.add(ash.pos,[0,0,-110]);const rail=wardMissileRail(ward),loaded=[];drawWardRail({mesh:k=>loaded.push(k)},ward);flyAshby(ash,.05);const first=bolts.find(b=>b.ashbyDisruptor);
- const empty=[];drawWardRail({mesh:k=>empty.push(k)},ward);const leftRail=dist(first.pos,rail.pos)<.001&&loaded.length===2&&empty.length===1;
+ const empty=[];drawWardRail({mesh:k=>empty.push(k)},ward);const solid=[];visitVesselSolids(ward,mesh=>solid.push(mesh));const leftRail=solid.includes(rail.model())&&dist(first.pos,rail.pos)<.001&&V.dot(V.unit(first.vel),rail.basis[2])>.999999&&loaded.includes(rail.key)&&empty.join()===rail.key;
  const flare=getE(first.decoy);snapshotHunt();saveAshbyWing();p=JSON.parse(JSON.stringify(p));spawnLocal(true);enterFlight();resumeFieldFlight();
  const second=bolts.find(b=>b.ashbyDisruptor),lure=getE(second.decoy);
  const restored=dist(second.pos,first.pos)===0&&second.age===first.age&&dist(flare.pos,lure.pos)===0&&lure.ownerEntity===huntShip('ashby');
@@ -9978,8 +9978,13 @@ test('Senet turns from her chest and eyes and puts both hands on the cart before
   }
  };
  const visit=p.mission.shopVisit,yaw=axis=>Math.atan2(axis[0],axis[2]);
- let ext=0,eyeLead=0;
- for(let i=0;i<=42;i++){visit.age=i/20;renderTobinHome(0);ext=Math.max(ext,Math.abs(normAngle(yaw(head)-yaw(chest))));eyeLead=Math.max(eyeLead,Math.abs(eyes[0]))}
+ let ext=0,eyeLead=0,previousYaw,maxStep=0,moving=0;const chestTrace=[];
+ for(let i=0;i<=72;i++){
+  visit.age=i/24;renderTobinHome(0);const current=yaw(head);
+  ext=Math.max(ext,Math.abs(normAngle(current-yaw(chest))));eyeLead=Math.max(eyeLead,Math.abs(eyes[0]));
+  if(i){const step=Math.abs(normAngle(current-previousYaw));maxStep=Math.max(maxStep,step);if(step>.02)moving++}
+  previousYaw=current;chestTrace.push(yaw(chest));
+ }
  const parked=cart.slice();expeditionRoomAction('next');let early=0,contact=0,seen=0;
  for(let i=1;i<99;i++){
   visit.walk=i/100;renderTobinHome(0);
@@ -9988,6 +9993,7 @@ test('Senet turns from her chest and eyes and puts both hands on the cart before
    contact=Math.max(contact,dist(grips[side],V.add(cart,[-.36,1.02,-side*.127])));seen++;
   }
  }`);
+ assert.ok(run("maxStep<.14&&moving>18&&Math.abs(chestTrace.at(-1)-chestTrace[0])>.15"),run('[maxStep,moving].join()'));
  assert.ok(run("ext<=.941&&ext>.7&&eyeLead>.20"),run('[ext,eyeLead].join()'));
  assert.ok(run("early<.00001&&cart[0]-parked[0]>1.1&&seen>145&&contact<.008"),run('[early,seen,contact].join()'));
 });
@@ -10210,12 +10216,13 @@ test('Shear torpedoes use their mounted rails and recover a mid-salvo save befor
  for(let i=0;i<500;i++)for(const e of expeditionShips().filter(e=>e.shearRail))moveFieldShip(e,s,.05);
  const meshes=[];visitNpcEquipment(lead,{mesh:key=>meshes.push(key)});const loaded=meshes.includes('rack-missile-torpedo');
  const rail=shearRack(lead),hull=flag.health; r.heard.push('shearPicket');fieldFight(s,.1);
- const launched=dist(rail.pos,s.salvo.shear0.from)<.001&&s.salvo.shear0.t>0&&!s.salvo.shear0.hit;
+ const surface=orientedMeshContact(vesselHullMesh(flag),flag.pos,V.basis(flag.yaw,flag.pitch,flag.roll),flag.scale,rail.pos,rail.basis[2],1600);
+ const launched=dist(rail.pos,s.salvo.shear0.from)<.001&&dist(s.salvo.shear0.to,V.add(rail.pos,V.mul(rail.basis[2],surface.distance)))<.00001&&s.salvo.shear0.t>0&&!s.salvo.shear0.hit;
  const body=missileBody('torpedo'),jet=[],scale=s.salvo.shear0.bodyScale;
  drawRocketPlume({beam:(a,b)=>jet.push([a,b]),glow:()=>{}},rail.pos,rail.basis[2],body,scale,'torpedo',1);
  const attached=scale===.52&&dist(jet[0][0],V.add(rail.pos,V.mul(rail.basis[2],contactTree(body).lo[2]*scale)))<.0001&&
   jet.slice(1).every(([a],i)=>dist(a,jet[i][1])<.0001);
- meshes.length=0;visitNpcEquipment(lead,{mesh:key=>meshes.push(key)});const bare=meshes.includes('shear-torpedo-rail')&&!meshes.includes('rack-missile-torpedo');
+ meshes.length=0;visitNpcEquipment(lead,{mesh:key=>meshes.push(key)});const bare=meshes.includes(rail.key)&&!meshes.includes('rack-missile-torpedo');
  const elapsed=s.salvo.shear0.t;save();startPilot('classic');s=expeditionState();r=s.fieldDeparture;flag=expeditionShip('sundial');
  const restore=s.salvo.shear0.t===elapsed&&expeditionShip('shear0').shearRail;
  const shot=s.salvo.shear0,chase=lookAt([0,0,0],[0,0,1]);shot.t=shot.duration-.001;
@@ -11243,10 +11250,11 @@ test('the Badlands picket and repair watch keep their separate loadouts, spent s
  assert.equal(run("expeditionHostiles().length===5&&expeditionShips().filter(e=>e.watchSlot!=null).length===4&&base.badlandsQuay&&dist(guard.pos,base.pos)<400"),true);
  assert.equal(run("U.ships[foe.hullIndex].registry==='Patriot'&&npcWeaponMounts(foe).length===3&&npcWeaponMounts(foe).every(m=>U.guns[m.index].registry==='Vengeance Mk III')"),true);
  assert.equal(run("U.ships[guard.hullIndex].registry==='Defender'&&npcWeaponMounts(guard).length===5&&guard.torpedoStock===2&&guard.mineStock===20"),true);
- run(`let gear=[];visitNpcEquipment(guard,{mesh:k=>gear.push(k),glow(){}});s.vigilAmbush.clock=10;foe.pos=V.add(hole.pos,[20,0,70]);foe.yaw=foe.pitch=0;flight.pos=V.sub(foe.pos,[0,0,105]);
+ run(`let gear=[];visitNpcEquipment(guard,{mesh:k=>gear.push(k),glow(){}});guard.torpedoStock=0;s.vigilAmbush.clock=10;foe.pos=V.add(hole.pos,[20,0,70]);foe.yaw=foe.pitch=0;flight.pos=V.sub(foe.pos,[0,0,105]);
  moveBadlandsPilot(foe,s,.05);let dropped=world.find(e=>e.badlandsMine);foe.missileStock=3;foe.cmStock=17;foe.fittingHealth={'1':0};save();startPilot('classic');
  s=expeditionState();foe=expeditionShip('watch0');guard=expeditionShip('selvedge1');`);
- assert.equal(run("gear.includes('selvedge-torpedo-rail')&&gear.includes(npcLauncherRack(guard,'launcher').key)&&U.secondaries[foe.launcherIndex].registry==='Slingshot'"),true);
+ assert.equal(run("gear.includes(starkillerRack(guard).key)&&gear.includes('selvedge-starkiller-round')&&gear.includes(npcLauncherRack(guard,'launcher').key)&&U.secondaries[foe.launcherIndex].registry==='Slingshot'"),true);
+ assert.ok(run("let dry=[];visitNpcEquipment(guard,{mesh:k=>dry.push(k)});guard.torpedoStock===0&&dry.includes(starkillerRack(guard).key)&&!dry.includes('selvedge-starkiller-round')"));
  assert.equal(run("foe.mineStock===4&&foe.cmStock===17&&foe.missileStock===3&&npcWeaponMounts(foe).length===2&&dist(world.find(e=>e.badlandsMine).pos,dropped.pos)<.01"),true);
  run("let floor=expeditionShip('selvedge0');hurt(floor,10000,10000,'laser',false);hurt(guard,10000,10000,'laser',false);save();startPilot('classic')");
  assert.equal(run("!expeditionShip('selvedge1')&&expeditionShip('selvedge0').health===.9*expeditionShip('selvedge0').maxHealth&&expeditionHostiles().length===5"),true);
@@ -12732,13 +12740,14 @@ test('the Finch convoy keeps both escorts, its partial specimen hold and the hun
  const fitted=w=>{const parts=[];drawWreckFittings(w,{cam:{eye:w.pos},mesh:(k)=>parts.push(k)},V.basis(w.yaw,w.pitch,w.roll));return parts};
  const loaded=fitted(finch),cold=fitted(petrel);openDawnStores(petrel,petrel.pos);const neverOpened=!graveState(petrel);
  openDawnStores(finch,finch.pos);p.cargo.Water=holdSize()-3;collectDawnStore(world.find(e=>e.burialSerial===1&&e.lotKind==='freight'));
- openDawnStores(hunter,hunter.pos);const empty=fitted(finch),rail=fitted(hunter);spawnLocal(true);
+ openDawnStores(hunter,hunter.pos);const empty=fitted(finch),rail=fitted(hunter),frame=nullLetterRack(hunter,V.basis(hunter.yaw,hunter.pitch,hunter.roll));
+ const solid=[];derelictSurface(hunter,mesh=>{solid.push(mesh)});spawnLocal(true);
  const left=world.find(e=>e.burialSerial===1&&e.lotKind==='freight');observeContact(petrel,'Pilot scan');
  const pilotNote=notebookNote(Object.values(p.notebook).find(e=>e.name===petrel.name));`);
  assert.deepEqual(Array.from(run('models')),['Drone','Eagle','Eagle','Hammerhead']);
  assert.equal(run('JSON.stringify(manifests)'),'[[2,4,20],[2],[],[2,1,10]]');
  assert.ok(run('dist(finch.pos,lark.pos)<150&&dist(lark.pos,petrel.pos)<200&&dist(finch.pos,hunter.pos)>11000'));
- assert.ok(run("neverOpened&&cold.length===0&&loaded.length>=12&&empty.length===0&&rail.join()==='null-letter-wreck-rail'"));
+ assert.ok(run("neverOpened&&cold.length===0&&loaded.length>=12&&empty.length===0&&rail.join()===frame.key&&solid.includes(frame.model())"));
  assert.ok(run("p.cargo['Alien Organisms']===3&&left.name==='Alien Organisms × 17'&&pilotNote.includes('crew chief')"));
 });
 

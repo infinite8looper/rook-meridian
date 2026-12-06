@@ -174,8 +174,11 @@ function positionDepotBomber(ship, center, elapsed) {
   const pos = [side * (115 + 80 * Math.cos(angle)), 115 + 80*Math.sin(angle), -420 + 480*Math.sin(angle)];
   ship.pos = V.add(center,pos);
   ship.vel = [-side*7.6*Math.sin(angle),7.6*Math.cos(angle),45.6*Math.cos(angle)];
-  ship.yaw = Math.atan2(ship.vel[0],ship.vel[2]);
-  ship.pitch = Math.atan2(ship.vel[1],Math.hypot(ship.vel[0],ship.vel[2]));
+  // Kiln Two points its fixed tube at the depot as it reaches the firing pass.
+  const lead=ship.depotTube?smoothStep(clamp((690-V.len(pos))/180,0,1))*smoothStep(clamp(ship.vel[2]/14,0,1)):0;
+  const facing=V.unit(V.mix(V.unit(ship.vel),V.unit(V.mul(pos,-1)),lead));
+  ship.yaw = Math.atan2(facing[0],facing[2]);
+  ship.pitch = Math.asin(clamp(facing[1],-1,1));
 }
 
 function buildDepotAssault(stage) {
@@ -414,12 +417,12 @@ function updateDepotAssault(dt) {
       continue;
     }
     if (!depot || depot.dead || ship.depotTube&&(ship.torpedoStock<=0||ship.fittingHealth?.depotTube===0) || s.rally?.impactAt!=null || s.runTime<s.nextVolley[ship.bomber] || ship.vel[2]<0 || dist(ship.pos,center)>480)continue;
-    const rack=ship.depotTube?depotTorpedoRack(ship):null;
-    const muzzle=rack?V.add(rack.pos,V.mul(rack.basis[2],1)):V.add(ship.pos,V.mul(V.unit(V.sub(center,ship.pos)),ship.r+3));
-    const axis=V.unit(V.sub(center,muzzle));
+    const rack=ship.depotTube?starkillerRack(ship):null;
+    const muzzle=rack?rack.pos:V.add(ship.pos,V.mul(V.unit(V.sub(center,ship.pos)),ship.r+3));
+    const axis=rack?rack.basis[2]:V.unit(V.sub(center,muzzle));
     if(ship.depotTube)ship.torpedoStock--;
     launchBolt(muzzle,V.mul(axis,125),{
-      who:'ally',source:ship.id,bomberSlot:ship.bomber,kilnSortie:ship.kilnSortie||0,victim:depot.id,missileModel:true,missileKind:'torpedo',...(ship.depotTube?{missileIndex:depotTorpedoIndex}:{}),
+      who:'ally',source:ship.id,bomberSlot:ship.bomber,kilnSortie:ship.kilnSortie||0,victim:depot.id,missileModel:true,missileKind:'torpedo',...(ship.depotTube?{missileIndex:depotTorpedoIndex,roundScale:.34}:{}),
       radius:2.4,col:'#ffce80',ttl:8,damage:ship.depotTube?U.secondaries[depotTorpedoIndex].damage:90,
       shieldDamage:ship.depotTube?U.secondaries[depotTorpedoIndex].shieldDamage:undefined,weaponKind:'explosive',depotTorpedo:true
     });

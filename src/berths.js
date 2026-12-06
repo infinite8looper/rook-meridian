@@ -239,6 +239,9 @@ function berthBodyContact(port,against,includeHoists=true){
  const car=galleryCarPose(port,worldClock);if(car){
   const hit=against(Models.galleryCar(),car.pos,car.basis,car.scale);if(hit&&(!body||hit.distance<body.distance))body=hit;
  }
+ if(port.asterFreeport)visitAsterDocks(port,{mesh(key,build,pos,size,axes){
+  const hit=against(build(),pos,axes,size);if(hit&&(!body||hit.distance<body.distance))body=hit;
+ }});
  if(!port.wagerShip)return body;
  const gallery=against(Landmarks.wagerGallery(),port.pos,basis,port.scale);
  return gallery&&(!body||gallery.distance<body.distance)?gallery:body;
@@ -248,7 +251,7 @@ function berthSurface(port,from,axis,limit=Infinity){
  const outer=raySphere(from,axis,port.pos,berthOuterRadius(port));
  if(outer===null||outer>limit)return null;
  const b=berthFrame(port);let solid=null;
- const bound=raySphere(from,axis,port.pos,b.body);
+ const bound=raySphere(from,axis,port.pos,port.asterFreeport?berthOuterRadius(port):b.body);
  if(bound!==null&&bound<=limit){
   if(b.planet){
    const point=V.add(from,V.mul(axis,bound));

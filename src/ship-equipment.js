@@ -361,7 +361,12 @@ function drawRocketPlume(r,pos,axis,mesh,size,kind,burn){
 }
 function npcSocket(e,mount,basis){return weaponSocketFrame(e.model,mount.slot,mount.turret,e.pos,basis,e.scale||pilotHullScale,e.prisonBatteries?Landmarks.prisonTransport():undefined)}
 function renderNpcEquipment(e,r=renderer){
- if(dist(r.cam.eye,e.pos)>(e.claimTrain?2200:650)||e.structure||e.capital)return;
+ if(e.structure||e.capital)return;
+ const range=dist(r.cam.eye,e.pos);
+ if(range>(e.claimTrain?2200:650)){
+  if(e.caseWing&&surveyedPursuit()&&range<1200)drawWardRail(r,e);
+  return;
+ }
  visitNpcEquipment(e,r);
 }
 const freightPanelSeats=new WeakMap();
@@ -401,30 +406,31 @@ function visitFreightPanels(e,r){
   for(let j=0;j<6*q;j++)r.glow(mountToWorld([-2.18+j*.61,.17,.42],pos,basis,size),visit?.phase==='unload'?'#deaf72':'#8bd7bf',.23*size);
  }
 }
-function depotTorpedoRack(e){
- return hullMissileRack(e.model,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,true);
+function starkillerRack(e){
+ return portableRackFrame(e.model,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,true,.47,U.secondaries[depotTorpedoIndex],.34,false,vesselHullMesh(e));
 }
 function visitNpcEquipment(e,r){
  if(cedarGunLayout(e)){if(e.cedarMissileBattery)visitCedarMissileTurrets(e,r);visitCedarGunTurrets(e,r);return}
+ if(e.caseWing&&surveyedPursuit())drawWardRail(r,e);
  if(e.claimTrain)visitFreightPanels(e,r);
- if(e.claimTrain&&!e.claimArmored){
+ if(e.claimTrain&&!e.claimArmored||e.asterTrade==='transport'){
   const b=V.basis(e.yaw,e.pitch,e.roll),socket=freightSocket(e),seat=mountToWorld(socket.seat,e.pos,b,1);
   r.mesh('bow coupler '+socket.length,()=>Landmarks.freightCoupler(socket.length),seat,1,b);
  }
- if(e.launcherIndex!=null&&e.torpedoStock>0){
-  const tube=hullMissileRack(e.model,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,true);
-  r.mesh('selvedge-torpedo-rail',()=>Items.launcherRack({kind:'torpedo'}),tube.pos,.47,tube.basis);
-  r.mesh('rack-missile-torpedo',()=>missileBody('torpedo'),tube.pos,.34,tube.basis);
+ if(e.launcherIndex!=null&&(e.selvedgeTube||e.torpedoStock>0)){
+  const tube=starkillerRack(e);
+  r.mesh(tube.key,tube.model,tube.pos,.47,tube.basis);
+  if(e.torpedoStock>0)r.mesh('selvedge-starkiller-round',()=>Items.projectile(U.secondaries[depotTorpedoIndex]),tube.pos,.34,tube.basis);
  }
  if(e.shearRail){
   const rack=shearRack(e);
-  r.mesh('shear-torpedo-rail',()=>Items.launcherRack({kind:'torpedo'}),rack.pos,.69,rack.basis);
+  r.mesh(rack.key,rack.model,rack.pos,.69,rack.basis);
   if(!p.mission?.expeditionState?.salvo?.[e.expeditionRole])r.mesh('rack-missile-torpedo',()=>missileBody('torpedo'),rack.pos,.52,rack.basis);
  }
  for(const mount of npcLauncherMounts(e)){
   if(mount.key==='depotTube'){
-   const rack=depotTorpedoRack(e),spec=U.secondaries[mount.index];r.fitting?.(mount);
-   r.mesh('kiln-torpedo-rail',()=>Items.launcherRack(spec),rack.pos,.47,rack.basis);
+   const rack=starkillerRack(e),spec=U.secondaries[mount.index];r.fitting?.(mount);
+   r.mesh(rack.key,rack.model,rack.pos,.47,rack.basis);
    if(e.torpedoStock>0)r.mesh('kiln-starkiller-round',()=>Items.projectile(spec),rack.pos,.34,rack.basis);
    continue;
   }

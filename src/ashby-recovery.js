@@ -168,10 +168,10 @@ function resolveWardMissile(hit){
 }
 
 function wardMissileRail(e){
-  return hullMissileRack(e.model,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,'starboard');
+  return portableRackFrame(e.model,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,'starboard',.36,{kind:'disruptor'},.22);
 }
 function drawWardRail(r,e){
-  const rail=wardMissileRail(e),disruptor=U.secondaries.find(spec=>spec.kind==='disruptor');
-  r.mesh('ward-disruptor-rail',()=>Items.launcherRack(disruptor),rail.pos,.36,rail.basis);
+  const rail=wardMissileRail(e);
+  r.mesh(rail.key,rail.model,rail.pos,.36,rail.basis);
   if(!p.mission.wardDisruptorSpent)r.mesh('rack-missile-disruptor',()=>missileBody('disruptor'),rail.pos,.22,rail.basis);
 }
