@@ -417,10 +417,11 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='hudschematic'&&mode==='flight'){flight.showSchematic=!flight.showSchematic;updateTargetPanel();const panel=$('#sensortarget');panel.scrollTop=0;const deck=panel.closest('.deck-scroll');if(deck)deck.scrollTop=0;return}
  if(a==='trackgun'){
   const [id,key]=k.split(':'),e=getE(+id);
-  if(!e||!sensorVisible(e)||!hasTargetableFittings(e)||!e.scanReport?.weapons?.some(m=>m.key===key))return;
-  const mount=npcWeaponMounts(e).find(m=>m.key===key);
-  if(!mount){notify('Fitting lost · refresh scan');return}
-  if(mode!=='flight'){stack.length=0;flight.consolePage=null;enterFlight(true,true)}focusId=e.id;e.trackedGun=key;notify('Tracking '+mount.label+' · '+U.guns[mount.index].name);return;
+  if(!e||!sensorVisible(e))return;
+  const mount=schematicMounts(e).find(m=>m.key===key);
+  if(!mount)return;
+  if(!mount.integrity){notify('Fitting lost · refresh scan');return}
+  if(mode!=='flight'){stack.length=0;flight.consolePage=null;enterFlight(true,true)}focusId=e.id;e.trackedGun=key;notify('Tracking '+mount.label+' · '+mount.name);return;
  }
  if(a==='repairlauncher'){if(repairLauncher(Number(k)))refreshStation();return}
  if(a==='repairgun'){const [index,copy]=k.split(':').map(Number);if(repairGun(index,copy))refreshStation();return}

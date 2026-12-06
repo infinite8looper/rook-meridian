@@ -53,7 +53,6 @@ function badlandsOrders(s){
  return ['Dock at the lower repair berth.','Selvedge Two has opened the landing lights.'];
 }
 function moveBadlandsPilot(e,s,dt){
- if(e.launcherIndex!=null)e.rackFeed=Math.max(0,(e.rackFeed||0)-dt);
  if(e.watchSlot!=null){
   if(dist(e.pos,e.watchPost)>10)steerPatrol(e,e.watchPost,85,dt);
   else e.vel=[0,0,0];

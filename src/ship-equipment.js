@@ -290,23 +290,26 @@ function visitNpcEquipment(e,r){
   const b=V.basis(e.yaw,e.pitch,e.roll),socket=freightSocket(e),seat=mountToWorld(socket.seat,e.pos,b,1);
   r.mesh('bow coupler '+socket.length,()=>Landmarks.freightCoupler(socket.length),seat,1,b);
  }
- if(e.launcherIndex!=null){
-  const spec=U.secondaries[e.launcherIndex],rack=hullMissileRack(e.model,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,'starboard');
-  r.mesh('badlands-missile-rail',()=>Items.launcherRack(spec),rack.pos,.39,rack.basis);
-  if(e.missileStock>0&&!(e.rackFeed>1.1)){
-   const feed=clamp((e.rackFeed||0)/1.1,0,1),pos=V.add(rack.pos,V.mul(rack.basis[2],-.72*feed));
-   r.mesh('rack-round-'+spec.registry,()=>Items.projectile(spec),pos,.26,rack.basis);
-  }
-  if(e.torpedoStock>0){
-   const tube=hullMissileRack(e.model,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,true);
-   r.mesh('selvedge-torpedo-rail',()=>Items.launcherRack({kind:'torpedo'}),tube.pos,.47,tube.basis);
-   r.mesh('rack-missile-torpedo',()=>missileBody('torpedo'),tube.pos,.34,tube.basis);
-  }
+ if(e.launcherIndex!=null&&e.torpedoStock>0){
+  const tube=hullMissileRack(e.model,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,true);
+  r.mesh('selvedge-torpedo-rail',()=>Items.launcherRack({kind:'torpedo'}),tube.pos,.47,tube.basis);
+  r.mesh('rack-missile-torpedo',()=>missileBody('torpedo'),tube.pos,.34,tube.basis);
  }
  if(e.shearRail){
   const rack=shearRack(e);
   r.mesh('shear-torpedo-rail',()=>Items.launcherRack({kind:'torpedo'}),rack.pos,.69,rack.basis);
   if(!p.mission?.expeditionState?.salvo?.[e.expeditionRole])r.mesh('rack-missile-torpedo',()=>missileBody('torpedo'),rack.pos,.52,rack.basis);
+ }
+ for(const mount of npcLauncherMounts(e)){
+  const disrupt=mount.key==='disruptor',spec=U.secondaries[mount.index],rack=npcLauncherRack(e,mount.key);
+  r.fitting?.(mount);
+  const rackModel=disrupt?'disruptor-rail':spec.kind==='torpedo'?'npc-torpedo-rail':'badlands-missile-rail';
+  r.mesh(rackModel,()=>Items.launcherRack(spec),rack.pos,.39,rack.basis);
+  const stock=disrupt?e.disruptorStock:e.missileStock,delay=disrupt?0:e.rackFeed||0;
+  if(stock>0&&delay<=1.1){
+   const feed=clamp(delay/1.1,0,1),pos=V.add(rack.pos,V.mul(rack.basis[2],-.72*feed));
+   r.mesh('rack-round-'+spec.registry,()=>Items.projectile(spec),pos,.26,rack.basis);
+  }
  }
  const mounts=npcWeaponMounts(e);
  for(const mount of mounts){const spec=U.guns[mount.index],pose=npcMountPose(e,mount,mounts),age=simTime-(e.mountFired?.[mount.key]??-100);

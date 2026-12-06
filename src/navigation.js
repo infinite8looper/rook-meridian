@@ -236,6 +236,11 @@ function updateTargetPanel(){
 
 function aimSolution(e,speed=gun().projectileSpeed||600,origin=flight.pos,instant=!!gun().beam){
  if(e?.trackedGun!=null){
+  const launcher=npcLauncherMounts(e).find(m=>m.key===e.trackedGun);
+  if(launcher){
+   const pos=npcLauncherRack(e,launcher.key).pos;
+   return instant?pos:intercept({pos,vel:e.vel},speed,origin);
+  }
   const mounts=npcWeaponMounts(e),mount=mounts.find(m=>m.key===e.trackedGun);
   if(mount){
    const pose=npcMountPose(e,mount,mounts),pos=V.mix(pose.center,pose.muzzle,.55);
@@ -259,7 +264,7 @@ function drawLead(w,h,g=pen){
  g.setLineDash([]);g.strokeStyle='#ffe4a7';g.lineWidth=1.35;
  g.beginPath();g.arc(x,y,6,0,Math.PI*2);g.stroke();
  g.beginPath();g.moveTo(x-11,y);g.lineTo(x-7,y);g.moveTo(x+7,y);g.lineTo(x+11,y);g.stroke();
- const label=e.trackedGun!=null&&e.scanReport?.weapons?.find(m=>m.key===e.trackedGun)?.label;
+ const label=e.trackedGun!=null&&(e.scanReport?.weapons?.find(m=>m.key===e.trackedGun)||e.scanReport?.launchers?.find(m=>m.key===e.trackedGun))?.label;
  if(label){
   g.font='600 11px ui-monospace, monospace';g.textAlign='left';
   const width=g.measureText(label).width,left=x+width+20>w?x-width-16:x+14;
