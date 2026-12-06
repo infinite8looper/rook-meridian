@@ -214,9 +214,15 @@ class SpaceRenderer{
   }`;
   this.geo=program(commonGL+`
   attribute vec3 aP,aN,aC,aSpeech,aSpeechN; attribute float aE; attribute vec2 aUV; varying vec2 surfaceUV; uniform mat3 orient; uniform vec3 pos,scale; varying vec3 normal,col,loc,fromEye,localN; varying float em;
-  uniform vec4 fault,grain,jointRotation;uniform float rockVein,jawOpen,sleeveJoint,fittedSpeech;
+  uniform vec2 hullFinish;uniform vec4 fault,grain,jointRotation;uniform float rockVein,jawOpen,sleeveJoint,fittedSpeech;
   void main(){
    vec3 point=aP,n=aN;col=aC;surfaceUV=aUV;
+   if(aE<=-16.&&hullFinish.x>0.){
+    float tag=-16.-aE,roll=mod(floor(tag*.5)*hullFinish.x+hullFinish.y,127.);
+    roll=mod(roll*roll,127.);
+    int tone=mod(tag,2.)>.5&&roll<47.?(roll<25.?5:4):roll<13.?1:roll<25.?2:roll<35.?3:0;
+    ${hullFinishTones.slice(1).map((v,i)=>'if(tone=='+(i+1)+')col*=vec3('+v.map(x=>x.toFixed(3)).join(',')+');').join(' ')}
+   }
    if(jointRotation.w>0.&&(sleeveJoint>.5?aP.y>${shoulderStart}:aP.y<${jawHeight})){
     // The jaw descends towards the chin. The lips and the projecting chin
     // must stay on the skull even at the height of the back of the collar.
@@ -255,7 +261,7 @@ class SpaceRenderer{
     float bed=cos(15.*d+2.*sin(aP.y*4.+grain.w)+grain.w);
     col=aC*(.89+.13*bed)+pow(max(0.,bed),6.)*rockVein+(d>0.?.035:0.);
    }
-   vec3 w=pos+orient*(point*scale);localN=n;normal=normalize(orient*(n/scale));em=aE;loc=point;fromEye=eye-w;gl_Position=project(w);
+   vec3 w=pos+orient*(point*scale);localN=n;normal=normalize(orient*(n/scale));em=aE<=-16.?0.:aE;loc=point;fromEye=eye-w;gl_Position=project(w);
   }`,
   (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec2 surfaceUV;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief,surfaceAtlas;uniform float atlasReady;uniform float hasTex,hasRelief,fogDensity;uniform vec4 deckLightUV;uniform vec4 revealPlane;uniform vec3 fogColor,sceneLight;uniform float roomLight;uniform mat3 orient;
   uniform float meshDissolve;uniform vec3 eye;uniform vec2 pupilShift;uniform float fittedSpeech;uniform float enclosedWorkroom,workSurfaceY,wetYardTime;uniform vec4 workLamps[3];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
@@ -1028,7 +1034,7 @@ class SpaceRenderer{
     const fields=m.speechShape?18:m.uv?12:10,data=new Float32Array(obj.count*fields);
     for(let i=0;i<obj.count;i++){
      const at=i*fields;data.set(m.p.slice(3*i,3*i+3),at);data.set(m.n.slice(3*i,3*i+3),at+3);
-     data.set(m.c.slice(3*i,3*i+3),at+6);data[at+9]=m.e[i]||0;
+     data.set(m.c.slice(3*i,3*i+3),at+6);const tag=m.wearFaces?.[Math.floor(i/3)];data[at+9]=tag?-16-tag:m.e[i]||0;
      if(m.speechShape&&6*i<m.speechShape.length)for(let k=0;k<6;k++)data[at+12+k]=m.speechShape[i*6+k];
      if(m.uv){data[at+10]=m.uv[2*i]??-1;data[at+11]=m.uv[2*i+1]??0}
     }
@@ -1048,8 +1054,10 @@ class SpaceRenderer{
    revealAxis=basis.map((axis,i)=>V.dot(axis,plane.axis)*scale[i]/plane.scale);
    revealZ=V.dot(V.sub(plane.origin,pos),plane.axis)/plane.scale;
   }
-  if(!gl){this.faces.push({obj,owner:this.canvasBody,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,deckLight,revealZ,revealAxis,rotation,eyes,jaw});return}
+  const finish=material?.hullFinish;
+  if(!gl){this.faces.push({obj,finish,owner:this.canvasBody,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,deckLight,revealZ,revealAxis,rotation,eyes,jaw});return}
   const p=this.geo;
+  if(finish||this.hullFinishActive){gl.uniform2f(this.loc(p,'hullFinish'),finish?.[0]||0,finish?.[1]||0);this.hullFinishActive=!!finish}
   if(rotation||this.flexedJoint){
    gl.uniform4fv(this.loc(p,'jointRotation'),rotation||[0,0,0,0]);this.flexedJoint=!!rotation;
   }
@@ -1283,7 +1291,7 @@ class SpaceRenderer{
    const shape=matrix.flat().map(v=>v*factor);
    shape.push(extent*offset[0]/depth,extent*offset[1]/depth,...V.unit(eye).map(v=>v*3));
    const beam=basis.map(axis=>V.dot(axis,lamp));
-   const tint=o.mode+'/'+o.color+'/'+(fog?this.fog.color:'')+'/'+!!material;
+   const tint=o.mode+'/'+o.color+'/'+(fog?this.fog.color:'')+'/'+!!material+'/'+(o.finish||'');
    const cached=views.get(obj);
    if(cached&&cached.tint===tint&&Math.abs(cached.visibility-visibility)<.004&&
     beam.every((v,i)=>Math.abs(v-cached.beam[i])<.013)&&shape.every((v,i)=>Math.abs(v-cached.shape[i])<.21)){
@@ -1342,6 +1350,11 @@ class SpaceRenderer{
    const normalLength=Math.hypot(nx/scale[0],ny/scale[1],nz/scale[2])||1;
    const brightness=ring||o.mode===28?1:.38+inspection+.82*Math.max(0,(nx*light[0]+ny*light[1]+nz*light[2])/normalLength)+Math.max(0,m.e[i/3]||0);
    let red=clamp((tint?tint[0]:c[i])*brightness,0,1),green=clamp((tint?tint[1]:c[i+1])*brightness,0,1),blue=clamp((tint?tint[2]:c[i+2])*brightness,0,1);
+   const tag=o.finish&&m.wearFaces?.[i/9];
+   if(tag){
+    const tone=hullFinishTones[hullPlateTone(tag,o.finish)];
+    red=clamp(c[i]*tone[0]*brightness,0,1);green=clamp(c[i+1]*tone[1]*brightness,0,1);blue=clamp(c[i+2]*tone[2]*brightness,0,1);
+   }
    if(o.mode===10){const lit=brightness-.38;red=clamp(c[i]*canvasIce.albedo[0]*(canvasIce.ambient[0]+lit),0,1);green=clamp(c[i+1]*canvasIce.albedo[1]*(canvasIce.ambient[1]+lit),0,1);blue=clamp(c[i+2]*canvasIce.albedo[2]*(canvasIce.ambient[2]+lit),0,1)}
    const uvAt=i/3*2,mapped=material&&m.uv[uvAt]>=0&&m.uv[uvAt+2]>=0&&m.uv[uvAt+4]>=0;
    let sampledAlpha=1;

@@ -35,6 +35,17 @@
     m.p.push(...a,...b,...c); m.n.push(...n,...n,...n); m.c.push(...col,...col,...col); m.e.push(emit,emit,emit);
   }
   function quad(m,a,b,c,d,col,em=0,inside=null) {tri(m,a,b,c,col,em,inside);tri(m,a,c,d,col,em,inside);}
+  function wearQuad(m,a,b,c,d,col,inside) {
+    // Cut a narrow chip out of the original first triangle. Both pieces stay
+    // on its plane, including on a tapered hatch with a nonplanar outer rim.
+    const panel=m.wearPanelCount=(m.wearPanelCount||0)+1;
+    const tags=m.wearFaces??=[],start=m.p.length/9;
+    const q=between(a,b,.39),r=between(a,c,.085);
+    tri(m,a,q,r,col,0,inside);
+    const cornerEnd=m.p.length/9;
+    tri(m,q,b,c,col,0,inside);tri(m,q,c,r,col,0,inside);tri(m,a,c,d,col,0,inside);
+    for(let i=start;i<m.p.length/9;i++)tags[i]=2*(1+(panel%126))+(i<cornerEnd?1:0);
+  }
   function cap(m,points,col,em,inside) {for(let i=1;i<points.length-1;i++)tri(m,points[0],points[i],points[i+1],col,em,inside);}
   function box(m,pos,size,col,em=0) {
     const [x,y,z]=pos,[w,h,d]=mul(size,.5), p=[[x-w,y-h,z-d],[x+w,y-h,z-d],[x+w,y+h,z-d],[x-w,y+h,z-d],[x-w,y-h,z+d],[x+w,y-h,z+d],[x+w,y+h,z+d],[x-w,y+h,z+d]];
@@ -74,7 +85,7 @@
     let normal=unit(cross(sub(b,a),sub(c,a)));if(dot(normal,sub(a,inside))<0)normal=mul(normal,-1);
     const at=(u,v,h)=>add(between(between(a,b,u),between(c,d,u),v),mul(normal,h));
     const plate=(u0,u1,v0,v1,h,col)=>quad(m,at(u0,v0,h),at(u1,v0,h),at(u1,v1,h),at(u0,v1,h),col,0,inside);
-    plate(.14,.85,.18,.78,.002,'seam');plate(.16,.83,.20,.76,.004,mix(color,'edge',.18));
+    plate(.14,.85,.18,.78,.002,'seam');wearQuad(m,at(.16,.20,.004),at(.83,.20,.004),at(.83,.76,.004),at(.16,.76,.004),mix(color,'edge',.18),inside);
     if((station+face)%2){
       // Gasketed maintenance hatch with a recessed latch and four captive fasteners.
       plate(.67,.75,.36,.57,.005,'gun');plate(.69,.72,.38,.53,.007,'edge');
@@ -89,9 +100,10 @@
       }
     }
   }
-  function slab(m,outline,thickness,top,side) {
+  function slab(m,outline,thickness,top,side,wear=false) {
     const lower=outline.map(p=>[p[0],p[1]-thickness,p[2]]), mid=add(mean(outline),[0,-thickness/2,0]);
-    cap(m,outline,top,0,mid); cap(m,lower,side,0,mid);
+    if(wear)wearQuad(m,...outline,top,mid);else cap(m,outline,top,0,mid);
+    cap(m,lower,side,0,mid);
     for(let i=0;i<outline.length;i++){const j=(i+1)%outline.length;quad(m,outline[i],outline[j],lower[j],lower[i],side,0,mid);}
   }
   // Vertical panels use three-dimensional outlines, allowing splayed rudders.
@@ -222,7 +234,7 @@
     const root=.34, length=w-root, y = t => innerY+slope*t;
     const front=t=>.77+zShift+(tipZ-.77)*t, back=t=>-1.15+zShift+(tipZ+.92)*t;
     const point=(t,chord,h=0)=>[s*(root+length*t),y(t)+h,back(t)+(front(t)-back(t))*chord];
-    const plate=(a,b,c,d,h,th,col,edge) => slab(m,[point(a,c,h),point(a,d,h),point(b,d,h),point(b,c,h)],th,col,edge);
+    const plate=(a,b,c,d,h,th,col,edge,wear=false) => slab(m,[point(a,c,h),point(a,d,h),point(b,d,h),point(b,c,h)],th,col,edge,wear);
     plate(0,1,0,1,0,.12,'dark','seam');
     // The leading-edge extrusion rolls from the upper skin into the lower
     // spar. Breaks between its sections line up with the removable panels.
@@ -235,8 +247,8 @@
     }
     // Separate upper-surface metal tiles leave real recessed panel gaps.
     for(const [a,b] of [[.01,.32],[.33,.57],[.58,.89],[.90,.987]]){
-      plate(a,b,.20,.956,.026,.03,b>.9?accent:hull,'gun');
-      plate(a,b,.025,.17,.012,.03,tint(hull,.66),'dark');
+      plate(a,b,.20,.956,.026,.03,b>.9?accent:hull,'gun',b<=.9);
+      plate(a,b,.025,.17,.012,.03,tint(hull,.66),'dark',true);
     }
     plate(.34,.57,.66,.78,.030,.008,accent,accent);
     plate(.59,.89,.66,.78,.030,.008,accent,accent);
@@ -880,7 +892,9 @@
     for(let row=0;row<bands;row++)for(let i=0;i<count;i++){
       const x0=(row+.035)/bands,x1=(row+.965)/bands,z0=(i+.025)/count,z1=(i+.975)/count;
       const mark=(i*7+face*3+row*5+Math.round(a[2]*13))&7;
-      plate(x0,x1,z0,z1,.007,mix(color,mark===2?'edge':'gun',.08+.055*mark));
+      const ceramic=mix(color,mark===2?'edge':'gun',.08+.055*mark);
+      if(mark===2||mark===5)wearQuad(m,at(x0,z0,.007),at(x1,z0,.007),at(x1,z1,.007),at(x0,z1,.007),ceramic,inside);
+      else plate(x0,x1,z0,z1,.007,ceramic);
       if(beveled){
         const rim=[[x0,z0],[x1,z0],[x1,z1],[x0,z1]],center=at((x0+x1)/2,(z0+z1)/2,.003);
         const lip=rim.map(([x,z])=>at(x,z,.007));

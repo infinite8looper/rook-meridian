@@ -230,8 +230,9 @@ function mountViewer(entry=null){let el=$('#modelbox');if(!el){counter.view=null
  if(!entry&&el.closest?.('[data-hardware-inspection]'))entry={type:hardwareInventory==='ammo'?'cartridge':'hardware',hardwareType:hardwareSection,id:hardwareSection+'/'+inspectedHardware};
  if(entry)counter.view={...notebookModel(entry,modelRenderer),el};else{
   const type=counter.type,i=counter.selected[type],o=wares(type)[i];if(!o)return;
-  const mesh=type==='ship'?(o.livery?Models.ship(o.model,o.livery):shipMesh(o.model)):type==='goods'?Items.commodity(o):Items.weapon(o);
-  counter.view={mesh,key:'catalog-'+type+'-'+i,el};
+  const mesh=type==='ship'?shipMesh(o.model,o.livery):type==='goods'?Items.commodity(o):Items.weapon(o);
+  const finish=type==='ship'&&i===p.ship&&mesh.wearFaces?pilotHullFinish():null;
+  counter.view={mesh,key:'catalog-'+type+'-'+i,el,mode:finish?{mode:0,hullFinish:finish}:0};
  }
  if(['ship','gun','launcher','hardware','cartridge'].includes(entry?entry.type:counter.type)){
   const view=counter.view,position=view.position||[0,0,0],size=view.size||1,points=view.mesh.p;

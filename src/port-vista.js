@@ -269,7 +269,7 @@ function drawHangarInterior(v){
  }
  const gearKey='landed-'+ship().model+'-'+envelope.clearance.toFixed(3);
  r.mesh(gearKey,()=>Landmarks.parkedUndercarriage(sockets,envelope.clearance),floor,1,direction);
- drawShip(ship().model,up,pilotHullScale,direction,ship().livery||null,0,r);
+ drawShip(ship().model,up,pilotHullScale,direction,ship().livery||null,0,r,false,false,worldClock,null,pilotHullFinish());
  visitPlayerEquipment({pos:up,direction},r);
  drawHangarShadow(v.shadows,r,placement,sockets,light);r.finish();
 }

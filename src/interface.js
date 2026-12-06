@@ -208,7 +208,7 @@ function purchaseShip(exchange=null){
  const quote=exchange||hullExchangeQuote(selectedShip,{});
  if(p.ship===selectedShip||hullExchangeProblem(quote,s))return;
  for(const line of quote.lines)if(line.sell)tradeCommodity(line.id,line.sell,true);
- inventoryCounts();p.credits-=cost;
+ inventoryCounts();p.credits-=cost;p.hullSerial=(p.hullSerial||0)+1;
  if(hullListPrice(selectedShip)<s.price)p.discountedHull=selectedShip;else delete p.discountedHull;p.ship=selectedShip;p.shipyardFittings=true;p.weaponStandby={};p.turretMounts=(p.turretMounts||[]).filter(i=>U.guns[i]?.turret&&U.guns[i].tier<=s.weaponClass).slice(0,s.turrets||0);p.mounts=(p.mounts||[p.gun]).filter(i=>U.guns[i]&&U.guns[i].tier<=s.weaponClass).slice(0,s.mounts);if(!p.mounts.length){p.mounts=[0];p.gunStock=p.gunStock||{};p.gunStock[0]=Math.max(1,p.gunStock[0]||0);if(!p.gunOwned.includes(0))p.gunOwned.push(0)}p.gun=p.mounts[0];p.hull=maxHull();p.projectorIntegrity=1;p.shield=maxShield();p.shieldRecovery=0;if(p.slot==='classic'&&p.chapter===4&&p.tobinGift&&!p.warrantHullChanged){
  p.warrantHullChanged=true;if(factionStanding('Bounty Hunters Guild')<0)p.rep['Bounty Hunters Guild']=0;
  log('New hull registered · the Warrant Guild no longer recognizes my ship.');

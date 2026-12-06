@@ -9,6 +9,7 @@ function recordObservation(type,id,name,source,details={},system=p.system){
   const entry=book[key];if(source==='Landing clearance')entry.landed=true;
   if(type==='station'&&entry.marketReport&&details.model!==undefined)Object.assign(entry,details);
   if(type==='station'&&details.carrier){entry.carrier=true;entry.model=details.model}
+  if(details.hullFinish)entry.hullFinish=details.hullFinish;
   if(details.choirGate)entry.choirGate=true;
   if(details.texasWorld)entry.texasWorld=true;
   if(details.texasDepot)entry.texasDepot=true;
@@ -36,7 +37,8 @@ function observeWare(type,index,source,system=p.system){
   const relic=U.artifacts.find(a=>a.name===item.name);if(!relic||!p.artifacts?.[relic.id])return false;
   return recordObservation('artifact',relic.id,item.name,source,{},system);
  }
- return recordObservation(type,index,item.name,source,{},system);
+ const details=type==='ship'&&index===p.ship&&source==='Pilot registry'?{hullFinish:pilotHullFinish()}:{};
+ return recordObservation(type,index,item.name,source,details,system);
 }
 function observeCargo(name,source){
  const index=U.goods.findIndex(g=>g.name===name);if(index>=0)return observeWare('goods',index,source);
@@ -411,7 +413,11 @@ function notebookModel(e,r){
   }};
  }
  const item=wares(e.type)?.[e.id];let mesh,mode=0,texture=null;
- if(e.type==='ship')mesh=item.livery?Models.ship(item.model,item.livery):shipMesh(item.model);
+ if(e.type==='ship'){
+  mesh=shipMesh(item.model,item.livery);
+  const finish=e.id===p.ship?pilotHullFinish():e.hullFinish;
+  if(finish&&mesh.wearFaces)mode={mode:0,hullFinish:finish};
+ }
  else if(e.type==='encounterHull')mesh=shipMesh(e.model);
  else if(e.type==='gun'||e.type==='launcher')mesh=Items.weapon(item);
  else if(e.type==='goods')mesh=Items.commodity(item);
