@@ -123,7 +123,7 @@ export const documentationScenes={
  'waystation-concourse':flight({tab:'concourse'}), 'waystation-cargo':flight({tab:'market'}),
  'external-equipment':flight({view:'chase',controls:'strafe'}), 'pilot-checkpoints':flight({controls:'saves'}),
  'waystation-course':flight({map:true}), 'distant-course':flight({map:true,deep:true}),
- 'tractor-recovery':flight({controls:'tractor'}), 'red-mesa-hole':flight({system:'Colorado',subject:'hole',view:'chase'}),
+ 'tractor-recovery':flight({controls:'tractor',view:'chase'}), 'red-mesa-hole':flight({system:'Colorado',subject:'hole',view:'chase'}),
  'bounty-dispatch':contract('Bounty',{board:true,title:'Broken formation'}), 'bounty-sector':contract('Bounty'),
  'border-patrol':contract('Border interdiction'), 'prisoner-flight':contract('Prisoner recovery',{title:'Prisoner transfer',state:'arrest',jobPhase:'contact'}),
  'bonded-case-flight':contract('Salvage',{criticalParcel:'pickup'}), 'bonded-case-notebook':contract('Salvage',{criticalParcel:'notebook'}),

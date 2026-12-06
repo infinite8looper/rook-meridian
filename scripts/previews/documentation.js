@@ -911,8 +911,13 @@ function documentationPreview(scene,pointShip){
   if(!flight.boost||flight.thruster>=100)throw Error('The preview pilot did not engage the afterburner');
  }
  if(scene.controls==='tractor'){
-  const salvage=add('salvage','Scrap Metal',mountToWorld([5,2,48],flight.pos,flight.direction,1),{good:U.goods[0].name,amount:1,r:2.5});
-  focusId=salvage.id;collect(true);if(!salvage.dead)throw Error('Salvage never entered the hold');
+  p.cargo['Scrap Metal']=1;
+  const salvage=ejectCommodity('Scrap Metal',1),start=salvage.pos.slice();
+  flight.pos=V.sub(start,mountToWorld([42,18,56],[0,0,0],flight.direction,1));
+  focusId=salvage.id;collect(true);
+  for(let i=0;i<42;i++)updateFlight(1/120);
+  if(!flight.tractorTargets?.has(salvage)||!(salvage.tractor?.haul>0&&salvage.tractor.haul<1)||dist(start,salvage.pos)<1)
+   throw Error('Recovery frame requires a moving cargo pod on the live tractor beam');
  }
  return frame;
 }
