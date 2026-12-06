@@ -121,22 +121,25 @@ function arrivalActor(actor,t){
  r.mesh('arrival uniform '+role,()=>tailored?Landmarks.hearthCoat(role):Landmarks.deckUniform(medicalMesh?'medic':'guard'),world(origin),fit?[scale*chest,scale,scale*fit.depth]:scale,worldAxes(body),24,color,clothes);
  const eye=world(V.add(neck,[0,.143,.07]));
  const torsoYaw=weight*.035+(actor.chestTurn||0),neckLimit=actor.neckLimit??1.08;
- function sight(target){
+ function sight(target,limit=neckLimit){
   const delta=V.sub(target,eye);
   const yaw=normAngle(Math.atan2(V.dot(delta,root[0]),V.dot(delta,root[2]))-torsoYaw);
   const elevation=Math.atan2(delta[1],Math.hypot(delta[0],delta[2]));
-  return {headYaw:clamp(yaw,-neckLimit,neckLimit),headPitch:clamp(elevation,-.57,.36),
-   gazeYaw:clamp(yaw,-neckLimit-.42,neckLimit+.42),gazePitch:clamp(elevation,-.77,.56)};
+  return {headYaw:clamp(yaw,-limit,limit),headPitch:clamp(elevation,-.57,.36),
+   gazeYaw:clamp(yaw,-limit-.42,limit+.42),gazePitch:clamp(elevation,-.77,.56)};
  }
- const aim=sight(look);
- if(actor.lookFrom){
+ const aim=sight(look,actor.lookPose?Infinity:neckLimit);
+ const start=actor.lookPose||(actor.lookFrom&&sight(actor.lookFrom));
+ if(start){
   // Across two rearward targets a world-space chord can cross the neck's
   // angle wrap. Carry each reachable endpoint through the front of the chest.
-  const start=sight(actor.lookFrom);
   const blend=(from,to,t)=>from+(to-from)*t;
-  aim.headYaw=blend(start.headYaw,aim.headYaw,actor.lookTravel);
+  // When the feet turn during a handoff, keep the starting gaze in the
+  // room's frame. Limit the interpolated neck turn against the moving chest.
+  const offset=actor.lookPose?start.bodyYaw-(yaw+torsoYaw):0;
+  aim.headYaw=clamp(blend(start.headYaw+offset,aim.headYaw,actor.lookTravel),-neckLimit,neckLimit);
   aim.headPitch=blend(start.headPitch,aim.headPitch,actor.lookTravel);
-  aim.gazeYaw=blend(start.gazeYaw,aim.gazeYaw,actor.eyeTravel);
+  aim.gazeYaw=clamp(blend(start.gazeYaw+offset,aim.gazeYaw,actor.eyeTravel),-neckLimit-.42,neckLimit+.42);
   aim.gazePitch=blend(start.gazePitch,aim.gazePitch,actor.eyeTravel);
  }
  const head=V.basis(torsoYaw+aim.headYaw,aim.headPitch,.01*weight+(actor.headTilt||0));
@@ -210,6 +213,8 @@ function arrivalActor(actor,t){
      worldAxes(palmBasis),24,'#ffffff',portrait);
    else if(role==='rook'&&side<0)arrivalThumb(world(elbow),worldAxes(forearm),actor.hand?.weight||0);
  }
+ aim.bodyYaw=yaw+torsoYaw;
+ return aim;
 }
 let arrivalFloorLight;
 function hearthApronLight(t,cart,actors){

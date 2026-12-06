@@ -77,7 +77,7 @@ For another scene, pick stationary background features on both sides of the acto
 
 A film can show the right starting and ending pose and still contain a broken turn. Reading Senet’s actual head transform on consecutive frames exposed a 107.7° jump at 24 fps. The old animation interpolated between two points behind her shoulders. When the sightline crossed the back of her head, the neck went straight from one rotation limit to the other.
 
-The animator now computes both reachable poses relative to her chest and moves through the forward arc. The eyes start first, the shoulders contribute about 11°, and the feet stay planted. Senet watches the yard through the preceding dialogue, so the cut to the door starts on the same pose. The largest head step in the doorway turn is 6.8° at 24 fps. Check the line before the shot as well as the transition to pushing the trolley. Run `node --test --test-name-pattern='Senet turns from' tests/game.test.mjs`.
+The animator now computes both reachable poses relative to her chest and moves through the forward arc. The eyes start first, the shoulders contribute about 11°, and the feet stay planted. Senet watches the yard through the preceding dialogue, so the cut to the door starts on the same pose. The largest head step in the doorway turn is 6.8° at 24 fps. Use the visible Continue control to leave the shot before, during and after the turn. The next cue carries her current head angle, pupils and shoulder pose into a look toward the trolley handle. Repeat after saving and reloading during the reach. Run `node --test --test-name-pattern='Senet turns from' tests/game.test.mjs`.
 
 ### Keep detail at an oblique viewing angle
 

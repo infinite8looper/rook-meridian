@@ -9966,28 +9966,31 @@ test('Tobin keeps the excavation rack aboard until signed and resumes the worksh
 test('Senet turns from her chest and eyes and puts both hands on the cart before the wheels travel',()=>{
  const run=game();run(`p=newPilot('classic');Object.assign(p,{system:'Leeds',port:'Leeds',chapter:4,senetPanels:'aboard'});
  p.mission={source:'story',index:4,step:ClassicStory[4].steps.findIndex(s=>s.quillRoom==='shop'),n:0,system:p.system,wickPassage:true};
- spawnLocal();showExpeditionRoom();for(let i=0;i<tobinHomeLines.indexOf('shopClear');i++)expeditionRoomAction('next');
- let chest,head,eyes,cart,role='',grips={};
+ spawnLocal();showExpeditionRoom();for(let i=0;i<tobinHomeLines.indexOf('shopTease');i++)expeditionRoomAction('next');
+ let chest,headFrame,eyes,cart,role='',grips={};
  renderer.mesh=(key,build,pos,scale,axes,material)=>{
   if(key.startsWith('arrival uniform '))role=key.slice('arrival uniform '.length);
   if(key==='arrival uniform senet')chest=axes[2];
-  if(key==='arrival head senet'){head=axes[2];eyes=material.eyes}
+  if(key==='arrival head senet'){headFrame=axes;eyes=material.eyes||[0,0]}
   if(key==='Greyhaven panel cart')cart=pos.slice();
   if(role==='senet'&&key.startsWith('tool grip ')){
    const side=Number(key.split(' ').at(-1));grips[side]=mountToWorld([0,-.035,.09],pos,axes,scale);
   }
  };
  const visit=p.mission.shopVisit,yaw=axis=>Math.atan2(axis[0],axis[2]);
- // Sample both sides of the dialogue change as well as the held shot.
- p.mission.quillLine--;renderTobinHome(0);const waitingYaw=yaw(head);p.mission.quillLine++;
- let ext=0,eyeLead=0,previousYaw=waitingYaw,maxStep=0,moving=0;const chestTrace=[];
- for(let i=0;i<=72;i++){
-  visit.age=i/24;renderTobinHome(0);const current=yaw(head);
-  ext=Math.max(ext,Math.abs(normAngle(current-yaw(chest))));eyeLead=Math.max(eyeLead,Math.abs(eyes[0]));
-  const step=Math.abs(normAngle(current-previousYaw));maxStep=Math.max(maxStep,step);if(step>.02)moving++;
-  previousYaw=current;chestTrace.push(yaw(chest));
+ const pose=()=>({frame:headFrame,pupils:eyes});
+ const angularStep=(a,b)=>Math.acos(clamp((a.frame.reduce((sum,axis,i)=>sum+V.dot(axis,b.frame[i]),0)-1)/2,-1,1));
+ const pupilStep=(a,b)=>Math.hypot(a.pupils[0]-b.pupils[0],a.pupils[1]-b.pupils[1]);
+ updateTobinHome(1/24);const waiting=pose();expeditionRoomAction('next');const entry=pose();
+ let ext=0,eyeLead=0,previous=entry,maxStep=0,moving=0;const chestTrace=[];
+ for(let i=0;i<72;i++){
+  updateTobinHome(1/24);const current=pose();
+  ext=Math.max(ext,Math.abs(normAngle(yaw(current.frame[2])-yaw(chest))));eyeLead=Math.max(eyeLead,Math.abs(eyes[0]));
+  const step=angularStep(previous,current);maxStep=Math.max(maxStep,step);if(step>.02)moving++;
+  previous=current;chestTrace.push(yaw(chest));
  }
- const parked=cart.slice();expeditionRoomAction('next');let early=0,contact=0,seen=0;
+ const parked=cart.slice(),held=pose();expeditionRoomAction('next');const exit=pose();
+ let early=0,contact=0,seen=0;
  for(let i=1;i<99;i++){
   visit.walk=i/100;renderTobinHome(0);
   if(visit.walk<=.23)early=Math.max(early,dist(cart,parked));
@@ -9995,6 +9998,10 @@ test('Senet turns from her chest and eyes and puts both hands on the cart before
    contact=Math.max(contact,dist(grips[side],V.add(cart,[-.36,1.02,-side*.127])));seen++;
   }
  }`);
+ for(const [before,after] of [['waiting','entry'],['held','exit']]){
+  const [head,pupils]=run(`[angularStep(${before},${after}),pupilStep(${before},${after})]`);
+  assert.ok(head<.015&&pupils<.015,`${after} changed head or pupil orientation by ${head}, ${pupils} radians`);
+ }
  assert.ok(run("maxStep<.14&&moving>18&&Math.abs(chestTrace.at(-1)-chestTrace[0])>.15"),run('[maxStep,moving].join()'));
  assert.ok(run("ext<=.941&&ext>.7&&eyeLead>.20"),run('[ext,eyeLead].join()'));
  assert.ok(run("early<.00001&&cart[0]-parked[0]>1.1&&seen>145&&contact<.008"),run('[early,seen,contact].join()'));
