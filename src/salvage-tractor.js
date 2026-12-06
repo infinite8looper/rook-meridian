@@ -29,22 +29,33 @@ function tractorOrigin(pos=flight.pos){
  const socket=fixedSocket(ship().model,0,'tractor');
  return mountToWorld(socket.surface,pos,flight.direction,pilotHullScale);
 }
+function wreckSalvage(e){return e?.kind==='salvage'&&Number.isInteger(e.burialSlot)}
+function tractorSalvage(e){return ordinarySalvage(e)||wreckSalvage(e)}
 function inTractorRange(e){
- return ordinarySalvage(e)?dist(tractorOrigin(),e.pos)<=tractorReach:dist(flight.pos,e.pos)<=fieldRange(e);
+ return tractorSalvage(e)?dist(tractorOrigin(),e.pos)<=tractorReach:dist(flight.pos,e.pos)<=fieldRange(e);
 }
 function tractorRoom(e){
+ if(wreckSalvage(e)){
+  if(e.lotKind==='freight')return load()<holdSize();
+  if(['mines','warheads','rounds'].includes(e.lotKind)){
+   const cartridge=cartridges.get(e.cartridge||(e.lotKind==='mines'?'mine/serration':'null-letter'));
+   return cartridge&&roundsAboard(cartridge)<roundLimit;
+  }
+  return true;
+ }
  if(e.repairSupply)return repairSupplyPrice[e.repairSupply]&&(p[e.repairSupply]||0)<ship().repairCapacity;
  if(Number.isInteger(e.equipmentIndex))return !!U.guns[e.equipmentIndex];
  return U.goods.some(g=>g.name===e.good)&&load()<holdSize();
 }
 function takeLooseSalvage(e){
+ if(wreckSalvage(e))return collectDawnStore(e);
  if(e.repairSupply)return recoverRepairSupply(e,false);
  if(Number.isInteger(e.equipmentIndex))return recoverEquipment(e,false);
  return recoverCommodity(e,false);
 }
 function startSalvageTractor(e){
  if(mode!=='flight'||transit||warp||e.dead||e.tractor||!inTractorRange(e))return;
- if(!tractorRoom(e)){notify(e.repairSupply?'Repair stores full':'Cargo hold full');return}
+ if(!tractorRoom(e)){notify(e.repairSupply?'Repair stores full':wreckSalvage(e)&&e.lotKind!=='freight'?'Magazine full':'Cargo hold full');return}
  if(e.repairSupply||Number.isInteger(e.equipmentIndex))flight.auto=null;
  e.tractor={reach:0,haul:null};(flight.tractorTargets??=new Set()).add(e);
 }
@@ -65,6 +76,7 @@ function updateSalvageTractor(dt){
   // Once the beam touches the canister, reel it into the changing hull socket.
   // Spending remaining frame time here makes arrival independent of frame rate.
   const step=Math.min(time,pull.haul);
+  if(step>0&&wreckSalvage(e))e.reeledFromWreck=true;
   e.pos=V.mix(e.pos,origin,step/pull.haul);pull.haul-=step;
   if(pull.haul>1e-9)continue;
   e.pos=origin.slice();targets.delete(e);delete e.tractor;
@@ -93,9 +105,18 @@ function saveLooseSalvage(){
  }
  const items=[];
  for(const e of world){
-  if(e.dead||!ordinarySalvage(e))continue;
+  if(e.dead)continue;
+  const wreckLot=wreckSalvage(e);
+  if(!wreckLot&&!ordinarySalvage(e))continue;
+  if(wreckLot&&!e.reeledFromWreck&&!e.tractor)continue;
   const item={name:e.name,pos:e.pos.slice(),r:e.r,scale:e.scale};
-  if(e.good||e.repairSupply)item.caseFinish=looseCaseFinish(e);
+  if(wreckLot){
+   item.burialSerial=e.burialSerial;item.burialSlot=e.burialSlot;
+   if(e.reeledFromWreck){
+    item.reeledFromWreck=true;
+    if(e.trainBay!==undefined)item.podAngles=[e.yaw,e.pitch,e.roll];
+   }
+  }else if(e.good||e.repairSupply)item.caseFinish=looseCaseFinish(e);
   for(const key of looseCargoFields){
    if(e[key]!==undefined)item[key]=e[key];
   }
@@ -112,7 +133,16 @@ function restoreLooseSalvage(restore,arrival){
   if(!item||!Array.isArray(item.pos)||item.pos.length!==3||!item.pos.every(Number.isFinite))continue;
   const {name,pos,tractor}=item;
   let e;
-  if(item.furnaceVein)e=world.find(q=>q.furnaceVein===item.furnaceVein);
+  if(Number.isInteger(item.burialSlot)){
+   // The wreck ledger creates the surviving lots, including the remainder of
+   // a partially emptied case. Restore only how far this one has travelled.
+   e=world.find(q=>wreckSalvage(q)&&q.burialSerial===item.burialSerial&&q.burialSlot===item.burialSlot);
+   if(e&&item.reeledFromWreck){
+    e.reeledFromWreck=true;
+    if(e.trainBay!==undefined&&Array.isArray(item.podAngles)&&item.podAngles.length===3&&item.podAngles.every(Number.isFinite))
+     [e.yaw,e.pitch,e.roll]=item.podAngles;
+   }
+  }else if(item.furnaceVein)e=world.find(q=>q.furnaceVein===item.furnaceVein);
   else if(item.frontierPrize){
    const i=frontier.findIndex(q=>q.equipmentIndex===item.equipmentIndex&&dist(q.pos,pos)<.001);
    if(i>=0)e=frontier.splice(i,1)[0];

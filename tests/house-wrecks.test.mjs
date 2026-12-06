@@ -36,7 +36,7 @@ test('detached racks, cargo and the three retained turrets survive a partial rec
   const points=new Set(turrets.map(e=>e.pos.join(','))).size;
   const sourceWeapon=turrets[0].burialGun,owned=inventoryCounts()[sourceWeapon]||0;
   const first=turrets[0].burialSlot;
-  flight.pos=turrets[0].pos.slice();focusId=turrets[0].id;collect(true);
+  flight.pos=turrets[0].pos.slice();focusId=turrets[0].id;collect(true);updateSalvageTractor(2);
   save();startPilot('free');const remaining=loose();
   `);
  assert.ok(run('shut&&all.length===7&&turrets.length===6&&points===6&&site().fixedTurrets===3'));

@@ -1,5 +1,9 @@
 # Rook Meridian handoff
 
+## December 6 · Wreck tractor recovery
+
+Shift+B and the HUD’s Tractor Target now send the live tractor beam after a selected loose wreck fitting or freight pod. The beam reaches 1.5 km, extends at 2 km/s and reels the object into the pilot’s moving emitter. A partial case stays beside the ship while untouched pods continue ejecting. Saving during the haul preserves its position and remaining travel time. WebGL and Canvas each recovered one Lucent turret at Two Signatures from 257.70 m. At 170.64 m remaining, a reload restored the exact pose and haul timer. The other five turrets and the gold case stayed at the wreck. Inspect `dist/review/house-wrecks/webgl-wreck-tractor.png` or its Canvas counterpart. The 35 focused tests span house, Aster and Lens wrecks, blast damage, local interference and cargo recovery. Mission-specific pods and contested cargo still need a separate range audit.
+
 ## December 6 · Greyhaven resolution review
 
 Open `dist/review/senet-door/index.html` for Jeremy’s single-scene review. Browser build `2d61ce73ee75f083` supplied six new files, including two lossless 3344 × 1882 renders and a native movie. Both movies passed the 156-frame motion and framing checks. The review now opens the lossless source automatically. The inspector’s default face crop matched source pixels at desktop and 3× phone densities. Compare the garment, neck turn and reflections against the painting before applying this scene process elsewhere. [Process and measurements](SENET-DOOR-STUDY.md#check-the-pixels-delivered-to-the-reviewer)

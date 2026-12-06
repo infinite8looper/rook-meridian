@@ -835,7 +835,7 @@ function finishLaunch(announce=false){delete flight.broadcastReturn;flight.vel=V
  saveCollarDeparture();saveWickDeparture();if(p.mission?.expeditionState?.prisonEscape)recordPrisonDeparture();
  if(freightCallback&&!leavingPale){p.heardFreightReceipt=true;const [speaker,line]=passageDeskLines[p.passageStatement==='read'?'filed':'kept'];say(line,speaker,1)}if(sunwardCall){roadCall.heardSunward=true;roadCall.copperOnContract=p.mission?.source==='job';say(ClassicStory[2].steps[1].radio,undefined,1)}if(p.launchTarget){focusId=world.find(e=>e.name===p.launchTarget&&chartContactVisible(e))?.id||focusId;p.launchTarget=null}save();sound('dock')}
 function inInteractionRange(e,pos){
- if(ordinarySalvage(e))return dist(tractorOrigin(pos),e.pos)<=tractorReach;
+ if(tractorSalvage(e))return dist(tractorOrigin(pos),e.pos)<=tractorReach;
  if(guildMoor(e)||e.wick)return nearBerthEntry(e,pos);
  if(e.cedarRetreat){
   const frame=berthFrame(e),local=localWeaponAxis(V.sub(pos,frame.mouth),frame.basis);
@@ -844,7 +844,7 @@ function inInteractionRange(e,pos){
  if(e.landingRing)return dist(pos,e.landingRing)<=150||nearBerthEntry(e,pos);
  return dist(pos,e.pos)<=fieldRange(e)||nearBerthEntry(e,pos);
 }
-function fieldRange(e){if(ordinarySalvage(e))return tractorReach;return e.r+(e.kind==='planet'?140:e.kind==='station'?85:e.kind==='gate'||e.kind==='hole'||e.kind==='lane'?75:e.kind==='salvage'?115:105)}
+function fieldRange(e){if(tractorSalvage(e))return tractorReach;return e.r+(e.kind==='planet'?140:e.kind==='station'?85:e.kind==='gate'||e.kind==='hole'||e.kind==='lane'?75:e.kind==='salvage'?115:105)}
 function navigate(e){if(!e)return;
  if(e.kind==='escort'||e.kind==='traffic')e=patrolFormationLeader(e)||e;
  if(flight.portRequest)clearPortRequest();flight.gateQueued=false;flight.berthQueued=false;flight.localCourse=null;if(e.kind==='enemy'||e.torpedoSerial){focusId=e.id;flight.autoMode='pursuit';flight.auto=flight.auto===e.id?null:e.id;notify(flight.auto?'Target pursuit engaged':'Manual flight');return}if(flight.auto===e.id){flight.auto=null;flight.autoMode=null;flight.cruise=false;notify('Manual flight');return}flight.auto=e.id;flight.autoMode=e.kind==='escort'||e.kind==='traffic'?'formation':'use';focusId=e.id;flight.engineKill=false;notify(e.kind==='escort'?'Joining formation':'Autopilot · '+e.name)}
@@ -873,7 +873,7 @@ function interact(e=target()||obj(),auto=false){if(requestOuterLock(e))return;if
  case 'gate':case 'hole':case 'lane':transitStart(e);break;
  case 'wreck':searchWreck(e);break;
  case 'beacon':sound('scan');flight.auto=null;if(e.laneJunction){notify(e.name+' · trade lane signal active');break}if(Number.isInteger(e.passageMark)){notify(e.name+' · navigation light operational');break}e.dead=true;if(e.mission&&step()?.kind==='scan')progressStage();break;
- case 'salvage':if(ordinarySalvage(e)){startSalvageTractor(e);break}if(e.burialSlot!==undefined){collectDawnStore(e);break}if(e.boatIndex!==undefined){rescueResoluteBoat(e);break}if(e.borderSample){takeBorderSample(e);break}if(e.arrestPod){takeArrestPod(e);break}if(e.disposalCase!==undefined){tractorDisposalCase(e);break}if(e.warrantDrum){recoverWarrantDrum(e);break}if(e.strikeEvidence){takeStrikeBook(e);break}if(e.courierPacket){collectCourier(e);break}if(e.recoveryCase!==undefined){collectRecovery(e);break}if(e.surveyRecorder){recoverSurveyRecorder(e);break}if(e.lairCell){recoverLairCell(e);break}if(e.yardPatient){recoverYardPatient(e);break}if(e.repairSupply){recoverRepairSupply(e);break}if(Number.isInteger(e.equipmentIndex)){recoverEquipment(e);break}if(e.contraband){notify('Destruction order · fire on marked contraband');break}if(e.prisoner){recoverPrisoner(e);break}if(e.mission){if(step()?.livePod){if(!e.rescuePod||recoveringAshby()&&!finishPodRecovery())return;p.mission.prisoner=true}tractorEffect(e);e.dead=true;flight.auto=null;sound('tractor');progressStage()}else recoverCommodity(e);break;
+ case 'salvage':if(tractorSalvage(e)){startSalvageTractor(e);break}if(e.boatIndex!==undefined){rescueResoluteBoat(e);break}if(e.borderSample){takeBorderSample(e);break}if(e.arrestPod){takeArrestPod(e);break}if(e.disposalCase!==undefined){tractorDisposalCase(e);break}if(e.warrantDrum){recoverWarrantDrum(e);break}if(e.strikeEvidence){takeStrikeBook(e);break}if(e.courierPacket){collectCourier(e);break}if(e.recoveryCase!==undefined){collectRecovery(e);break}if(e.surveyRecorder){recoverSurveyRecorder(e);break}if(e.lairCell){recoverLairCell(e);break}if(e.yardPatient){recoverYardPatient(e);break}if(e.repairSupply){recoverRepairSupply(e);break}if(Number.isInteger(e.equipmentIndex)){recoverEquipment(e);break}if(e.contraband){notify('Destruction order · fire on marked contraband');break}if(e.prisoner){recoverPrisoner(e);break}if(e.mission){if(step()?.livePod){if(!e.rescuePod||recoveringAshby()&&!finishPodRecovery())return;p.mission.prisoner=true}tractorEffect(e);e.dead=true;flight.auto=null;sound('tractor');progressStage()}else recoverCommodity(e);break;
  case 'traffic':case 'escort':case 'enemy':navigate(e);break;
  case 'rock':notify(e.ore===0?e.name+' · no recoverable ore':'Fire on the asteroid to release ore');break;
  case 'ring':if(!auto)navigate(e);break;

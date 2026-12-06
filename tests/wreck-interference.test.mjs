@@ -52,9 +52,9 @@ for(const [system,good,units,turrets] of [['Magellan','Gate/Lane Parts',13,0],['
    if(hit?.entity!==wreck)throw Error('Shot missed the transport');applyProjectileImpact(shot,hit);
    const stores=()=>world.filter(e=>!e.dead&&e.burialSlot!=null&&e.outerWreck),n=stores().length;
    const goods=stores().find(e=>e.good===cargo);focusId=goods.id;
-   flight.pos=V.add(goods.pos,[0,fieldRange(goods)+1,0]);collect(true);const tooFar=!p.cargo[cargo]&&stores().length===n;
+   flight.pos=V.sub(V.add(goods.pos,[0,tractorReach+1,0]),tractorOrigin([0,0,0]));collect(true);const tooFar=!goods.tractor&&!p.cargo[cargo]&&stores().length===n;
    const g=U.guns.findIndex(g=>g.registry==='Starbeam Turret'),before=inventoryCounts()[g]||0;
-   for(const pod of stores()){flight.pos=V.add(pod.pos,[0,0,-60]);focusId=pod.id;collect(true)}
+   for(const pod of stores()){flight.pos=V.add(pod.pos,[0,0,-60]);focusId=pod.id;collect(true);updateSalvageTractor(2)}
    save();startPilot('free');const fresh=world.find(e=>e.outerWreck&&e.kind==='wreck');`);
   assert.ok(run('unseen&&found&&surveyed&&tooFar'));
   assert.equal(run('n'),turrets?2:1);assert.equal(run('p.cargo[cargo]'),units);

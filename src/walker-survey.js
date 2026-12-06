@@ -142,7 +142,7 @@ function updateWalkerPods(dt){
  if(!state||state.bayReleaseAge==null||state.bayReleaseAge>=2)return;
  state.bayReleaseAge=Math.min(2,state.bayReleaseAge+dt);
  const wreck=world.find(e=>e.walkerWreck&&e.model===34);
- if(wreck)for(const pod of world)if(pod.trainBay!==undefined&&!pod.dead)poseWalkerPod(pod,wreck,state.bayReleaseAge);
+ if(wreck)for(const pod of world)if(pod.trainBay!==undefined&&!pod.dead&&!pod.reeledFromWreck)poseWalkerPod(pod,wreck,state.bayReleaseAge);
 }
 
 // Pick a visible gap in the entire group. Circling the tangent of one rock can

@@ -97,7 +97,7 @@ function updateTransportPods(dt){
   if(wreck.kind!=='wreck'||!wreck.podPaint)continue;
   const state=ledger[wreck.burialSerial];if(state?.bayReleaseAge==null||state.bayReleaseAge>=2)continue;
   state.bayReleaseAge=Math.min(2,state.bayReleaseAge+dt);
-  for(const pod of world)if(!pod.dead&&pod.trainBay!==undefined&&pod.burialSerial===wreck.burialSerial)
+  for(const pod of world)if(!pod.dead&&!pod.reeledFromWreck&&pod.trainBay!==undefined&&pod.burialSerial===wreck.burialSerial)
    poseTransportPod(pod,wreck,state.bayReleaseAge);
  }
 }
@@ -187,7 +187,7 @@ function collectDawnStore(pod){
   if(!complete)pod.name=lot.name+' × '+(remaining-count);
  }
  if(complete){state.claimed|=bit;pod.dead=true}
- tractorEffect(pod);sound('tractor');flight.auto=null;
+ sound('tractor');flight.auto=null;
  if(state.claimed===(1<<manifest.length)-1){wreck.salvaged=true;(p.discovered??={})[wreck.entry]=true}
  log('Recovered '+count+' × '+lot.name+' · '+wreck.name);notify(lot.name+' × '+count+' aboard');save();
 }
