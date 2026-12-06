@@ -66,7 +66,7 @@ function holdHoleTerminal(hole,position){
 function pilotHoleTerminal(){
  const gate=transit?.e;
  if(surveyedBuiltGate(gate)){if(transit.passagePhase!=='in')holdBuiltGate(gate,flight.pos);return}
- if(transit?.hole){if(transit.holePhase==='in')return;holdHoleTerminal(transit.e,flight.pos);return}
+ if(transit?.hole){if(transit.passagePhase==='in')return;holdHoleTerminal(transit.e,flight.pos);return}
  if(!flight.auto||flight.autoMode!=='dock'&&flight.autoMode!=='use')return;
  const target=getE(flight.auto);
  // Scripted crossings grant clearance at the mission handler. Do not open a

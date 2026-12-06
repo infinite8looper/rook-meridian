@@ -40,8 +40,8 @@ function documentationPreview(scene,pointShip){
    pointShip(V.unit(V.sub(mouth.pos,flight.pos)));flight.speed=flight.throttle=0;flight.vel=[0,0,0];
    if(flight.view!=='chase')changeView();
    focusId=mouth.id;maneuver('dock',mouth);
-   for(let i=0;i<1500&&!(transit?.holePhase==='out'&&transit.age>=scene.tunnelAge);i++)updateFlight(1/120);
-   if(transit?.holePhase!=='out'||transit.age<scene.tunnelAge)throw Error('Pilot did not enter the natural jump tunnel');
+   for(let i=0;i<1500&&!(transit?.passagePhase==='out'&&transit.age>=scene.tunnelAge);i++)updateFlight(1/120);
+   if(transit?.passagePhase!=='out'||transit.age<scene.tunnelAge)throw Error('Pilot did not enter the natural jump tunnel');
    return frame;
   }
   if(field.holeVariant!=='green')throw Error('Incorrect local jump-hole effect');

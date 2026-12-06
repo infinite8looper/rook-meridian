@@ -9,7 +9,7 @@ function departure(){
   flight.pos=V.add(mouth.pos,[23,-15,36]);flight.yaw=.85;flight.pitch=.61;flight.roll=-.48;
   flight.direction=V.basis(flight.yaw,flight.pitch,flight.roll);flight.vel=[16,23,50];
   const original=[...flight.pos,flight.yaw,flight.pitch,flight.roll];transitStart(mouth);const seed=jumpPresentation().tunnelSeed;
-  const pose=()=>JSON.stringify([flight.pos,flight.vel,flight.speed,flight.throttle,flight.yaw,flight.pitch,flight.roll,transit?.age,transit?.holePhase,transit?.e?.holeChart?.nickname,jumpPresentation()?.tunnelSeed]);`);
+  const pose=()=>JSON.stringify([flight.pos,flight.vel,flight.speed,flight.throttle,flight.yaw,flight.pitch,flight.roll,transit?.age,transit?.passagePhase,transit?.e?.holeChart?.nickname,jumpPresentation()?.tunnelSeed]);`);
  return run;
 }
 
@@ -18,7 +18,7 @@ test('a normal hole holds the accepted pose, changes system at seven seconds and
  run(`let calls=0;const oldSay=say;say=function(line){if(line.startsWith('Jump complete.'))calls++;return oldSay(...arguments)};updateFlight(6.988);`);
  assert.ok(run("p.system==='Hamburg'&&jumpPresentation().opacity===1&&JSON.stringify(original)===JSON.stringify([...flight.pos,flight.yaw,flight.pitch,flight.roll])"));
  run('updateFlight(.012);const port=transit.e,end=transit.end.slice(),axis=V.basis(port.yaw,port.pitch,port.roll)[2];');
- assert.ok(run("p.system==='Frankfurt'&&port.portalIndex===1&&jumpPresentation().ordinaryHole&&jumpPresentation().tunnelSeed===seed&&transit.holePhase==='in'&&Math.abs(jumpPresentation().phase-7)<1e-7"));
+ assert.ok(run("p.system==='Frankfurt'&&port.portalIndex===1&&jumpPresentation().ordinaryHole&&jumpPresentation().tunnelSeed===seed&&transit.passagePhase==='in'&&Math.abs(jumpPresentation().phase-7)<1e-7"));
  assert.ok(run('dist(flight.pos,V.add(end,V.mul(axis,2000)))<1e-6&&!port.holeDoor'));
  run('updateFlight(3);');
  assert.equal(run('flight.speed'),4000);assert.equal(run('calls'),0);
@@ -62,14 +62,14 @@ test('slot reopening rebinds the right mouth and continues each distinct stage, 
 
 test('wrong slot, changed mission and old flight records cannot restart an ordinary passage',()=>{
  const run=departure();
- run("updateFlight(.123);save();const record={...p.loc.holePassage};transit=null;p.loc.holePassage.slot='classic';restoreHolePassage();");
+ run("updateFlight(.123);save();const record={...p.loc.holePassage};transit=null;p.loc.holePassage.slot='classic';restoreSolarPassage();");
  assert.equal(run('transit'),null);
- run("p.loc.holePassage=record;p.mission={source:'job'};restoreHolePassage();");
+ run("p.loc.holePassage=record;p.mission={source:'job'};restoreSolarPassage();");
  assert.equal(run('transit'),null);
- run("p.mission=null;p.loc.holePassage.system='Frankfurt';restoreHolePassage();");
+ run("p.mission=null;p.loc.holePassage.system='Frankfurt';restoreSolarPassage();");
  assert.equal(run('transit'),null);
- run('delete p.loc.holePassage;restoreHolePassage();delete p.jumpHoleSurveys.Hamburg;transitStart(mouth);');
- assert.ok(run('!transit.holePhase&&transit.duration===2.15'));
+ run('delete p.loc.holePassage;restoreSolarPassage();delete p.jumpHoleSurveys.Hamburg;transitStart(mouth);');
+ assert.ok(run('!transit.passagePhase&&transit.duration===2.15'));
 });
 
 test('an obstruction behind the receiving plane changes the azimuth so the whole two-kilometre brake clears it',()=>{
@@ -86,9 +86,9 @@ test('an obstruction behind the receiving plane changes the azimuth so the whole
 test('the system switch fades through white over both 1.5 second intervals',()=>{
  const run=departure();
  assert.deepEqual(JSON.parse(run(`JSON.stringify([
-  ...[5,5.5,6.25,7].map(age=>holeSwitchWhite({holePhase:'out',age})),
-  ...[0,.75,1.5,3].map(age=>holeSwitchWhite({holePhase:'in',age})),
-  holeSwitchWhite(null),holeSwitchWhite({hole:true,age:1})])`)),[0,0,.5,1,1,.5,0,0,0,0]);
+  ...[5,5.5,6.25,7].map(age=>solarSwitchWhite({passagePhase:'out',age})),
+  ...[0,.75,1.5,3].map(age=>solarSwitchWhite({passagePhase:'in',age})),
+  solarSwitchWhite(null),solarSwitchWhite({hole:true,age:1})])`)),[0,0,.5,1,1,.5,0,0,0,0]);
 });
 
 test('the chase HUD withdraws during the passage and returns on release or an earlier airborne save',()=>{

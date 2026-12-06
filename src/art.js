@@ -84,7 +84,7 @@ function loadFlightArt(){
  for(const name of ['cockpit-courier','sky-liberty','material-hull','material-rock','material-hull-surface','material-rock-surface'])Art.cache('art/'+name+'.webp');
  if(!p)return;
  Art.cache('art/cockpit-aft-'+cockpitFit(ship()).frame+'.webp');
- if(world.some(body=>body.kind==='hole'&&body.holeChart))prefetchHoleTunnel();
+ if(world.some(body=>body.holeChart||body.builtGate))prefetchHoleTunnel();
  activeWorldArt.clear();
  for(const body of world)if(body.kind==='planet'){
   const path=planetSurfacePath(body,p.system),mat=orbitalMaterials[path];

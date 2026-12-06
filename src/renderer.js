@@ -1260,7 +1260,7 @@ class SpaceRenderer{
  }
  drawJumpSpace(state){
   if(!state||state.opacity<=0)return false;
-  if(state.ordinaryHole){const frame=holeTunnelFrame(state);
+  if(state.surveyedTunnel||state.ordinaryHole){const frame=holeTunnelFrame(state);
    if(this.gl)drawHoleTunnelGL(this,state,frame);else drawHoleTunnelCanvas(this,state,frame);
    return true;
   }

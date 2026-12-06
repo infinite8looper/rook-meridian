@@ -14,8 +14,8 @@ function naturalPassagePilot(){
    if(i===30)keyFlight('F3',{});
    for(let sub=0;sub<4;sub++)updateFlight(1/120);
    tickSoundtrack(1/30);
-   if(transit?.holePhase)seen.add(transit.holePhase);
-   if(transit?.holePhase==='in'&&transit.age>3&&transit.age<4)seen.add('brake');
+   if(transit?.passagePhase)seen.add(transit.passagePhase);
+   if(transit?.passagePhase==='in'&&transit.age>3&&transit.age<4)seen.add('brake');
    if(draw)this.draw();
   },
   finish(){

@@ -119,6 +119,19 @@ function prefetchHoleTunnel(){
  for(const layer of holeTunnelWalls)Art.cache(layer.material);
 }
 
+// The launch hardpoint is visible down the gate before the pilot reaches it.
+// Its light fronts occupy separate planes, so the cage and pilot can pass between them.
+function drawGateLaunchAperture(r,t){
+ const rise=smoothStep(clamp(t.age/.22,0,1));
+ if(!rise||!r.card)return;
+ const axis=t.axis,aperture=t.end;
+ r.card(holeTunnelAperture,V.add(aperture,V.mul(axis,44)),152,.14*t.age,1,rise,'lighter');
+ for(const [offset,diameter,speed] of [[12,116,.65],[46,88,-.51],[85,74,.73]]){
+  const angle=speed*t.age+offset*.38;
+  r.card(holeTunnelWave,V.add(aperture,V.mul(axis,offset)),diameter,angle,1,.48*rise,'lighter');
+ }
+}
+
 function drawHoleTunnelGL(r,state,frame){
  const gl=r.gl,program=r.holeWall,w=r.canvas.width,h=r.canvas.height,aspect=w/h;
  r.use(program);gl.bindBuffer(gl.ARRAY_BUFFER,r.holeWallBuffer);

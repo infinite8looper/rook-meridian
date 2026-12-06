@@ -78,7 +78,7 @@ function passageShipLighting(ordinary,basis,weight,linear){
  }};
 }
 function drawExternalPilot(r,jump){
- const drive=jump?.ordinaryHole?smoothStep(jump.opacity):0,sector=r.systemLighting;
+ const drive=(jump?.surveyedTunnel||jump?.ordinaryHole)?smoothStep(jump.opacity):0,sector=r.systemLighting;
  if(drive)r.systemLighting=passageShipLighting(sector,flight.direction,drive,!!r.gl);
  r.canvasBody=r.gl?null:flight;drawPilotHull(r,drive);r.canvasBody=null;r.systemLighting=sector;
 }
@@ -332,12 +332,13 @@ function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=
  if(flight.speed>155&&!cinematic){const b=flight.direction,seed=simTime*(flight.cruise?2:1);for(let i=0;i<44;i++){let angle=i*2.39994,rad=6+(i*7.17)%32,z=(70-((i*4.39+seed*63)%96));let q=V.add(flight.pos,V.add(V.mul(b[0],Math.sin(angle)*rad),V.add(V.mul(b[1],Math.cos(angle)*rad),V.mul(b[2],z))));for(let j=0;j<3;j++)r.glow(V.add(q,V.mul(b[2],j*1.2)),'#91b4cf',.15)}}
  const external=mode!=='station'&&(flight.view!=='cockpit'||cinematic&&dist(camera.eye,flight.pos)>8);
  const jump=jumpPresentation();
+ if(transit?.passagePhase==='launch')drawGateLaunchAperture(r,transit);
  if(!(jump?.opacity>0))renderHoleEmergence(r,transit);
  if(external&&!(jump?.opacity>0))drawExternalPilot(r,jump);
  if(camera.opaqueDeck&&!r.gl&&r.beginForeground){r.finish();r.beginForeground()}
  if(foreground){const lights=r.systemLighting;r.systemLighting=null;foreground(r);r.systemLighting=lights}
  r.finish(!!camera.opaqueDeck);r.jumpDrawn=r.drawJumpSpace?.(jump)||false;
- if(r.jumpDrawn&&(external||transit?.holePhase==='in'&&transit.age>holeTunnelIn)){
+ if(r.jumpDrawn&&(external||transit?.passagePhase==='in'&&transit.age>holeTunnelIn)){
   r.beginForeground();renderHoleEmergence(r,transit);if(external)drawExternalPilot(r,jump);r.finish();
  }
 }
@@ -354,7 +355,7 @@ function chaseCam(dt){const f=flight,bank=f.controlBank||0,base=V.basis(f.yaw,f.
   basis:[right,V.add(V.mul(up,c),V.mul(nose,s)),V.sub(V.mul(nose,c),V.mul(up,s))],fov};
  }
  const eye=V.add(f.pos,V.add(V.mul(forward,rear?17:-15.2),V.mul(base[1],4.7)));if(!f.cam||dist(eye,f.cam)>105)f.cam=eye;else f.cam=V.mix(f.cam,eye,1-Math.exp(-dt*14));
- f.fov=(f.fov||1.05)+((f.cruise?1.19:1.05)-(f.fov||1.05))*(1-Math.exp(-dt*3));let c=lookAt(f.cam,V.add(f.pos,V.add(V.mul(forward,rear?-32:40),V.mul(base[1],.5))),f.fov,base[1]);if(transit?.e.kind==='gate'&&!rear){
+ f.fov=(f.fov||1.05)+((f.cruise?1.19:1.05)-(f.fov||1.05))*(1-Math.exp(-dt*3));let c=lookAt(f.cam,V.add(f.pos,V.add(V.mul(forward,rear?-32:40),V.mul(base[1],.5))),f.fov,base[1]);if(transit?.e.kind==='gate'&&!transit.passagePhase&&!rear){
   const lock=smoothStep(clamp(transit.age/transit.align,0,1));
   const lockedEye=V.add(f.pos,V.add(V.mul(transit.axis,-16),V.mul(base[1],4.1)));
   c=blendCamera(c,{eye:lockedEye,basis:base,fov:f.fov},lock);f.cam=c.eye.slice();
@@ -476,10 +477,10 @@ function exposeWindshield(w,h,frame,progress){
 // Shared by the animation loop and footage capture. A remote camera has its
 // own caption and cuts away from the seat, instruments and projected contacts.
 function renderFlightFrame(dt){
- const exteriorPassage=!!transit?.holePhase&&flight.view!=='cockpit';
+ const exteriorPassage=!!transit?.passagePhase&&flight.view!=='cockpit';
  if(exteriorPassage){if(!ui.dataset.holeExterior)ui.dataset.holeExterior='true'}
  else if(ui.dataset.holeExterior)delete ui.dataset.holeExterior;
- const white=holeSwitchWhite(transit);
+ const white=solarSwitchWhite(transit);
  if(white>0){
   ui.dataset.holeWash='true';$('#game').style.setProperty('--hole-switch-white',String(white));
  }else if(ui.dataset.holeWash){

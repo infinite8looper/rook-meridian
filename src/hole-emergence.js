@@ -33,7 +33,7 @@ function emergenceMotion(time,field){
  return {speed:a.speed+(b.speed-a.speed)*(f-i),z:a.z+(b.z-a.z)*(f-i)};
 }
 function renderHoleEmergence(r,t){
- if(t?.holePhase!=='in'||!r.card)return;
+ if(t?.passagePhase!=='in'||!r.card)return;
  const clock=t.age-holeTunnelIn;if(clock<=0||clock>=2)return;
  const field=emergenceSamples(),now=emergenceMotion(clock,field);
  for(const [i,particle] of field.births.entries()){
