@@ -105,6 +105,7 @@ function visitStrikeCore(e,visit){
 function isStationRemnant(e){return !!(e.alborada||e.havenSection)}
 function hasStrikeGeometry(e){return isWalkerRig(e)||e.shelfBattery||isStationRemnant(e)||e.veilPart||e.veilFighter||e.strikeCore||e.depot||e.yardBattery&&(e.strikeRole||e.depotSlot!==undefined||e.iceBattery!==undefined||e.verdantBattery||e.spireBattery)}
 function strikeContact(e,against){
+ if(e.companyPlatform)return companyPlatformContact(e,against);
  if(isWalkerRig(e))return walkerRigContact(e,against);
  const basis=V.basis(e.yaw,e.pitch,e.roll);
  if(e.shelfBattery){
@@ -140,7 +141,7 @@ function strikeContact(e,against){
  }
  return first;
 }
-function strikeRadius(e){if(isWalkerRig(e)||e.shelfBattery||isStationRemnant(e)||e.veilPart)return e.r;if(e.veilFighter)return contactTree(shipMesh(e.model)).radius*e.scale;if(e.depot)return contactTree(Landmarks.freightDepot()).radius*e.scale;if(e.variant===3&&e.strikeCore)return e.scale*4.3;return e.strikeCore?contactTree(strikeCoreMesh(e.variant)).radius*e.scale:e.scale*2}
+function strikeRadius(e){if(e.companyPlatform)return e.r;if(isWalkerRig(e)||e.shelfBattery||isStationRemnant(e)||e.veilPart)return e.r;if(e.veilFighter)return contactTree(shipMesh(e.model)).radius*e.scale;if(e.depot)return contactTree(Landmarks.freightDepot()).radius*e.scale;if(e.variant===3&&e.strikeCore)return e.scale*4.3;return e.strikeCore?contactTree(strikeCoreMesh(e.variant)).radius*e.scale:e.scale*2}
 const strikeOutcomes=['Shift evacuated · civilian pump in service','Demolished · depot spine fractured','Recorder recovered · archive offline'];
 function restoreStrikeSite(record){
  return add('installation',record.name,record.pos.slice(),{strikeCore:true,strikeResult:true,siteKey:record.key,

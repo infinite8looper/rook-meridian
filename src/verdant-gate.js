@@ -29,8 +29,8 @@ function placeVerdantSurvey(){
    add('traffic',key,pos.slice(),{verdantBattery:key,faction,...rockEmplacementFit('ore',i+1,saved)});
    continue;
   }
-  add('traffic',key,pos.slice(),{verdantBattery:key,yardBattery:true,structure:true,scale:15,r:30,model:0,yaw:i*2.3,
-   faction,maxHealth:520,health:520,shield:110,gunIndex:reliefGunIndex(),...saved});
+  const index=name==='Construction guard'?i:i+5;
+  add('traffic',key,pos.slice(),{verdantBattery:key,faction,...companyPlatformFit(index,saved)});
  }
  const lamps=[[-12802,22787],[-9813,22539],[-6823,22290],[-3833,22042],[-844,21794],[2146,21546],[5136,21297],[8126,21049]];
  for(const [i,[x,z]] of lamps.entries())add('waypoint','Drift construction light '+(i+1),[x,0,z],{channelLamp:true,oreAid:true,scale:9,r:18});

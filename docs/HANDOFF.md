@@ -1,5 +1,9 @@
 # Rook Meridian handoff
 
+## December 6 · Drift-23 company platforms and blast damage
+
+Seven corporate guard platforms now have eight independently tracked guns and two missile mounts at their original sockets, with a separate mass-produced hull. Normal browser flight verified all ten weapons, targetable launchers and missiles that retain owner, speed, position and flight time after reload. An explosion can damage a platform gun outside the hull’s damage radius. Check `tests/company-platforms.test.mjs` and the Drift-23 company entry in `docs/RESEARCH.md`. Independent geometry checks covered twelve blast locations across the ice, ore and manufactured platforms.
+
 ## December 6 · Frontier bedrock and mobile mining
 
 In Drift-23 mineral seams, four crates used to fall from every fixed vein inside the radiation field. The environmental pass now respects the surveyed yield. The Gloaming Shelf’s drifting cultures have both barren and loaded specimens. Alborada’s one population of physical scrap plates uses the same geometry for rendering and hits. The extra decorative stream has been removed. Both free and active story flights in the surveyed sector retain the ten-piece stream and the ship’s exclusion. Across the six older systems, WebGL beam strikes fractured representative ice, ore and hull plates without releasing cargo. Three beam hits on a loaded drifting culture or hull plate released one crate each. Run the `surveyed fixed rocks`, `shoot a loaded mobile rock`, `colony debris follows` and `Gloaming Shelf shelters` cases in `tests/game.test.mjs`. Thirty house mining zones still depend on surveying their system layouts.
