@@ -218,9 +218,8 @@ function updateInnerSphere(s,dt){
  }else if(s.phase==='watch'&&r.heard.includes('home'))finishExpeditionLeg();
 }
 function innerFinalCamera(chase){
- const s=expeditionState(),angle=.65+s.age*.035,entry=s.phase==='coupling',after=s.phase==='watch';
- const aim=after?V.mix(flight.pos,expeditionShip('kade')?.pos||flight.pos,.4):entry?flight.pos:innerCoupling;
- const offset=entry?[180,75,-220]:after?[50,24,-73]:[Math.sin(angle)*1020,395,-Math.cos(angle)*1020];
- const view=lookAt(V.add(aim,offset),aim,.96);
- return blendCamera(chase,view,smoothStep(clamp(s.age/2.25,0,1)));
+ const s=expeditionState(),blend=smoothStep(clamp(s.age/2.25,0,1));
+ if(s.phase==='stream')return blendCamera(chase,cityStreamCamera(s.age),blend);
+ const after=s.phase==='watch',aim=after?V.mix(flight.pos,expeditionShip('kade')?.pos||flight.pos,.4):flight.pos;
+ return blendCamera(chase,lookAt(V.add(aim,after?[50,24,-73]:[180,75,-220]),aim,.96),blend);
 }

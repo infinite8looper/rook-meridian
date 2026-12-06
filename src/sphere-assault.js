@@ -262,7 +262,6 @@ function drawSpherePart(e,r,t){
   }
  }
  if(e.cityGun!=null||e.outerBattery!=null)drawDefenseBattery(e,r,t);
- if(e.innerCrystal!=null)r.glow(V.add(e.pos,[0,108,0]),'#76ddbb',44+5*Math.sin(t));
  if(part==='outerDome'){
   const latitude=.10+1.35*((t*.28)%1),radius=290*Math.cos(latitude),height=e.pos[1]+143*Math.sin(latitude);
   for(let i=0;i<48;i++){
@@ -285,15 +284,13 @@ function drawSpherePart(e,r,t){
   }
  }
  if(part==='sphereCrystal'||part==='sphereGenerator')r.glow(mountToWorld([0,part==='sphereCrystal'?30:62,0],e.pos,b,1),'#a6e4e5',12+3*Math.sin(e.id+t*2));
- if(part==='sphereCity'&&innerSphereActive()){
-  for(const generator of expeditionShips().filter(q=>q.innerCrystal!=null)){
-   const end=V.mix(innerCity,generator.pos,.58);end[1]+=145;
-   const start=V.add(generator.pos,[0,84,0]);r.beam(start,end,'#a6e9ca',4.1);
-   r.glow(V.mix(start,end,(t*.15+generator.innerCrystal*.33)%1),'#c9f4ce',18);
-  }
+ if(part==='sphereCity'&&innerSphereActive()&&expeditionState().innerFlight){
+  const s=expeditionState();drawCityPowerBeams(r,s);drawCityWormhole(r,s);
+  if(s.phase==='stream')r.beam(flight.pos,innerCoupling,'#efe5cf',4);
+  return;
  }
  if(part==='sphereCity'&&expeditionLeg()==='sphereCity'){
-  const s=expeditionState(),lock=s.innerFlight?innerCoupling:sphereLock;if(['commit','stream','watch','coupling'].includes(s.phase)){
+  const s=expeditionState(),lock=sphereLock;if(['commit','stream','watch','coupling'].includes(s.phase)){
    const stream=s.phase==='stream',ramp=stream?smoothStep(clamp(s.age/5,0,1))*smoothStep(clamp((24-s.age)/4,0,1)):0;
    r.glow(lock,'#fff2c6',32+ramp*104);r.beam(lock,V.add(lock,[0,180+ramp*4200,0]),'#a4e4da',2+ramp*16);
    if(stream){

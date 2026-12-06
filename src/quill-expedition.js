@@ -954,7 +954,7 @@ function expeditionLoss(e,credit){
  }
  s.lost.push(role);delete s.ships[role];const paid=p.mission.expeditionPaid??=[],key=s.leg+'/'+role;
  if(s.outerFlight&&e.feedIndex!=null)recordOuterGeneratorLoss(s);
- if(s.innerFlight&&e.innerCrystal!=null)recordInnerSupplyLoss(s);
+ if(s.innerFlight&&e.innerCrystal!=null){rememberCityBeamLoss(s,e.innerCrystal);recordInnerSupplyLoss(s)}
  dropStorySalvage(e,'expedition',key);
  if(credit&&!paid.includes(key)){paid.push(key);p.kills++}
  if(e.plasmaGuard&&s.plasmaWatch)reinforcePlasmaSector(e,s);
