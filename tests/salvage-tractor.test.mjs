@@ -63,3 +63,18 @@ test('a canister touching the emitter and a partial remainder both require the f
  assert.equal(run('first'),2);assert.equal(run('second'),1);
  assert.equal(run('can.dead&&p.cargo.Water===holdSize()'),true);
 });
+
+test('loose freight keeps its case markings through a mid-haul reload and shares its shell profile at distance',()=>{
+ const run=rig();
+ run(`const cargo=drop('Scrap Metal',3,52),water=drop('Water',2,44);
+  const inspect=(e,range)=>{let drawn;drawLooseCase(e,{mesh(key,build){drawn={key,shape:build()}},glow(){}},0,range);return drawn};
+  const near=inspect(cargo,30),far=inspect(cargo,200),stamp=looseCaseFinish(cargo);
+  const waterPaint=inspect(water,30);
+  select(cargo);updateSalvageTractor(.15);save();startPilot('free');
+  const restored=world.find(e=>e.good==='Scrap Metal'&&e.tractor);
+  const after=inspect(restored,30);`);
+ assert.ok(run('near.shape.p.length>far.shape.p.length*4&&near.shape.p.slice(0,far.shape.p.length).every((x,i)=>x===far.shape.p[i])'));
+ assert.ok(run("near.key.includes('#858064')&&waterPaint.key.includes('#c8c7b8')"));
+ assert.ok(run('looseCaseFinish(restored)===stamp&&near.key===after.key&&near.shape===after.shape'));
+ assert.ok(run('new Set(enamelByGood.values()).size===6'));
+});

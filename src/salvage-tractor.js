@@ -5,6 +5,26 @@ function ordinarySalvage(e){
  return e?.kind==='salvage'&&!e.mission&&e.burialSlot===undefined&&!e.rellTurret&&
   (!!e.good||Number.isInteger(e.equipmentIndex)||!!e.repairSupply);
 }
+// Loose commercial lots use the original seven crate liveries. The stamp and
+// worn edges belong to this particular canister and survive a partly hauled save.
+const looseCasePaint={
+ '#547a9e':['Optical Chips','Mining Machinery','Construction Machinery','Engine Components','Gate/Lane Parts'],
+ '#637f66':['Basic Alloy','Super Alloy','High-Temperature Alloy','Superconductors','Hull Panels','Polymers'],
+ '#c3a259':['Toxic Waste','MOX'],
+ '#9c574b':['Alien Organisms','Food Rations','Luxury Food','Pharmaceuticals','Consumer Goods','Luxury Consumer Goods','Cardamine','Artifacts'],
+ '#808993':['Gold','Silver','Niobium','Diamonds','Optronics','Light Arms'],
+ '#c8c7b8':['Oxygen','Water','H-Fuel','Terraforming Gases']
+};
+const enamelByGood=new Map(Object.entries(looseCasePaint).flatMap(([color,names])=>names.map(name=>[name,color])));
+function looseCaseFinish(e){return (e.caseFinish??e.id)&7}
+function drawLooseCase(e,r,t,range){
+ const enamel=e.repairSupply?'#808993':enamelByGood.get(e.good)||'#858064';
+ const finish=looseCaseFinish(e);
+ const distant=range>150,basis=V.basis(t*.22+finish*.72,.5,finish*.17);
+ r.mesh('loose-case-'+enamel+'-'+finish+'-'+distant,()=>Landmarks.looseCase(finish,enamel,distant),e.pos,e.scale,basis);
+ const light=mountToWorld([.47,.56,-.09],e.pos,basis,e.scale);
+ r.glow(light,'#a3ddd6',e.scale*(.13+.055*Math.sin(t*2.8+finish)));
+}
 function tractorOrigin(pos=flight.pos){
  const socket=fixedSocket(ship().model,0,'tractor');
  return mountToWorld(socket.surface,pos,flight.direction,pilotHullScale);
@@ -75,6 +95,7 @@ function saveLooseSalvage(){
  for(const e of world){
   if(e.dead||!ordinarySalvage(e))continue;
   const item={name:e.name,pos:e.pos.slice(),r:e.r,scale:e.scale};
+  if(e.good||e.repairSupply)item.caseFinish=looseCaseFinish(e);
   for(const key of looseCargoFields){
    if(e[key]!==undefined)item[key]=e[key];
   }
@@ -102,6 +123,7 @@ function restoreLooseSalvage(restore,arrival){
   }
   if(!e)continue;
   e.pos=pos.slice();
+  if(Number.isInteger(item.caseFinish))e.caseFinish=item.caseFinish&7;
   if(Number.isFinite(item.blastHitPoints))e.blastHitPoints=item.blastHitPoints;
   if(tractor&&Number.isFinite(tractor.reach)&&tractor.reach>=0&&
      (tractor.haul===null||tractor.haul>0&&tractor.haul<=1)){

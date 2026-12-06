@@ -1,5 +1,9 @@
 # Rook Meridian handoff
 
+## December 6 · Loose freight containers
+
+Jettisoned and salvaged commercial cargo now uses the seven container colours assigned in the original equipment records. A closer approach reveals the lifting handles, latches, wear marks, skids and service hatch. Shield batteries and nanobots ship in grey cases. Markings survive saving during recovery. Compare `dist/review/freight-cases/webgl.png` and `canvas.png`. Both show the same three lots ejected from the pilot’s hold. Run `node --test tests/salvage-tractor.test.mjs tests/cargo-jettison-quantity.test.mjs tests/guided-blast-objects.test.mjs`. [Original commodity assignments](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/select_equip.ini) · [Repair supply assignments](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/misc_equip.ini)
+
 ## December 6 · Salt Rind approach and gallery recording
 
 Go To treated a fixed field mine as a 30 m obstacle even though its sensor extends 80 m in the Silent Front and 100 m in the Stellar Grave. On the 1.35 km approach from the south to Salt Rind, the previous flight lost its shields and hull. The autopilot now allows for the active sensor and the pilot hull when skirting a spike or stopping beside a selected one. Chrome completed the approach in 10.61 s at the live 120 Hz physics step with full shields and hull. The closest spike was 94.78 m from the pilot centre. Inspect `dist/review/rift5/salt-rind-go-to.png`. The corresponding regression flies the route at 30 Hz.
