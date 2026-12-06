@@ -97,6 +97,7 @@ function resolveProjectileContact(b,hit){
  }const e=hit.entity,player=b.who==='player';
  const attacker=player?'player':b.damageOwner??combatAttackerId(getE(b.source));
  if(e.coldStoreCase!=null){hitColdStoreCase(e,Math.fround(b.damage/.15));return}
+ if(surveyedBuiltGate(e)){hitBuiltGateGun(e,hit.mount,b.damage,hit.point,player,attacker);return}
  if(e.texasDepot){if(hit.mount?.coldStorePod)hitColdStore(e,Math.fround(b.damage/.15),player,hit.point);return}
  if(b.guidedCollateral){resolveVesselProjectile(b,hit,player,attacker);return}
  if(isWalkerRig(e)){burst(hit.point,'#f4bf85',5,18);if(player)angerWalkerRig(e);return}

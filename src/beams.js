@@ -23,6 +23,7 @@ function vesselSurfaceContact(e,from,axis,limit){
  return nearest;
 }
 function weaponRayContact(from,axis,e,limit,margin=0){
+ if(surveyedBuiltGate(e))return transitFrameContact(e,from,axis,limit);
  if(e.texasDepot){
   const entry=raySphere(from,axis,e.pos,e.r);if(entry===null||entry>limit)return null;
   return coldStoreSurface(e,(mesh,pos,basis,scale)=>orientedMeshContact(mesh,pos,basis,scale,from,axis,limit));
@@ -148,6 +149,7 @@ function fireBeam(origin,axis,spec,mount,right=flight.direction[0],commanded=nul
  const end=V.add(origin,V.mul(axis,range));beamShots.push({from:origin.slice(),to:end,born:simTime,life:spec.beamLife,color:spec.color,width:spec.beamWidth,split:spec.splitBeam?right.slice():null,mount});
  if(hit&&isWalkerRig(hit)){burst(end,spec.color,4,12);angerWalkerRig(hit);return}
  if(hit?.coldStoreCase!=null){hitColdStoreCase(hit,spec.munitionHull??spec.damage/.15);return}
+ if(surveyedBuiltGate(hit)){hitBuiltGateGun(hit,fitting,spec.damage,end,true,'player');return}
  if(hit?.texasDepot){if(fitting?.coldStorePod)hitColdStore(hit,spec.munitionHull??spec.damage/.15,true,end);return}
  if(hit&&strikeImpact(hit,spec.damage))return;
  if(isBorderHardware(hit)||hit?.borderSample)damageBorderHardware(hit,spec.damage);
@@ -194,7 +196,15 @@ function seatedBeamStart(r,from,to){
 function renderBeams(r){
  drawSalvageTractor(r);
  // Longer, depth-tested tracers make projectile weapons readable in motion.
- for(const b of bolts){const speed=V.len(b.vel),length=Math.min(speed*b.age,b.track?20:Math.max(25,speed*.055));if(length>0)r.beam(V.sub(b.pos,V.mul(V.unit(b.vel),length)),b.pos,b.col,b.track?.4:.22);}
+ for(const b of bolts){
+  const tracer=b.builtGateSource&&b.gunSpec?.trail;
+  if(tracer){
+   if(tracer.length===2)continue;
+   const axis=V.unit(b.vel),tail=V.sub(b.pos,V.mul(axis,Math.min(tracer[3],V.len(b.vel)*b.age)));
+   const middle=V.mix(tail,b.pos,.45);
+   r.beam(tail,middle,tracer[2],.95);r.beam(middle,b.pos,tracer[1],1.55);continue;
+  }
+  const speed=V.len(b.vel),length=Math.min(speed*b.age,b.track?20:Math.max(25,speed*.055));if(length>0)r.beam(V.sub(b.pos,V.mul(V.unit(b.vel),length)),b.pos,b.col,b.track?.4:.22);}
  for(const b of beamShots){const age=simTime-b.born;if(age>=b.life)continue;const fade=Math.min(1,(b.life-age)*8),seat=b.tractor?null:seatedBeamStart(r,b.from,b.to),from=b.loose?tractorOrigin():b.tractor?forwardPoint(3):seat||b.from;if(b.split){
    const delta=V.sub(b.to,from),distance=V.len(delta),bend=V.add(from,V.mul(delta,Math.min(.36,34/Math.max(1,distance))));
    for(const side of [-1,1]){

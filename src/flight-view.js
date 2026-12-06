@@ -323,7 +323,10 @@ function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=
   r.mesh('flying-missile-'+(b.warhead?.name??b.missileIndex??b.missileKind),()=>body,b.pos,size,basis);
   drawRocketPlume(r,b.pos,a,body,size,b.missileKind,smoothStep(clamp((b.age-.055)/.12,0,1)));
   continue;
- }for(let i=0;i<5;i++)r.glow(V.sub(b.pos,V.mul(a,i*(b.track?1.1:1.6))),b.col,b.radius*(3.6-i*.35))}
+ }
+ const trail=b.builtGateSource&&b.gunSpec?.trail;
+ const glow=trail?.length===2?V.mix(rgb(trail[0]),rgb(trail[1]),clamp(b.age/(b.ttl*.551724),0,1)):b.col;
+ for(let i=0;i<5;i++)r.glow(V.sub(b.pos,V.mul(a,i*(b.track?1.1:1.6))),glow,b.radius*(3.6-i*.35))}
  for(const q of debris){
   const fade=1-q.age/q.ttl;
   if(q.streak)r.beam(q.pos,V.sub(q.pos,V.mul(q.vel,.035)),q.col,q.size*fade*.25);

@@ -106,9 +106,9 @@ function rift5GunBearing(type,to,base){
  if(pitch<0||pitch>1.57077992||type==='cadiz'&&(yaw< -1.22175002||yaw>1.22171998))return null;
  return {yaw,pitch};
 }
-function rift5FirePoint(pose,lead,target){
+function rift5FirePoint(pose,lead,target,cone=Math.PI/90){
  if(target===flight&&V.dot(flight.vel,flight.vel)<10)return lead;
- const spread=Math.random()**(target===flight?1.1:6)*Math.PI/90;
+ const spread=Math.random()**(target===flight?1.1:6)*cone;
  if(spread<=.01)return lead;
  const frame=lookAt(pose.center,lead).basis,a=Math.random()*Math.PI*2;
  const offset=V.add(V.mul(frame[0],Math.cos(a)),V.mul(frame[1],Math.sin(a)));

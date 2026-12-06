@@ -11,6 +11,8 @@ function recordObservation(type,id,name,source,details={},system=p.system){
   if(type==='station'&&details.carrier){entry.carrier=true;entry.model=details.model}
   if(details.hullFinish)entry.hullFinish=details.hullFinish;
   if(details.emitterScan)entry.emitterScan=details.emitterScan;
+  if(details.builtGateId)entry.builtGateId=details.builtGateId;
+  if(details.gateGunScan)entry.gateGunScan=details.gateGunScan;
   if(type==='hole'&&details.destination)entry.destination=details.destination;
   if(details.choirGate)entry.choirGate=true;
   if(details.texasWorld)entry.texasWorld=true;
@@ -119,7 +121,10 @@ function observeContact(e,source,system=p.system){
   return added;
  }
  if(e.artifact||!['planet','station','wreck','gate','hole','lane'].includes(e.kind))return false;
- const details={model:e.model||0};if(surveyedBuiltGate(e))details.builtGateId=e.builtGate.id;if(e.texasRing)details.texasRing=true;if(e.choirGate)details.choirGate=true;
+ const details={model:e.model||0};if(surveyedBuiltGate(e)){
+  details.builtGateId=e.builtGate.id;
+  if(e.scanned)details.gateGunScan=e.scanReport.weapons.map(w=>w.condition);
+ }if(e.texasRing)details.texasRing=true;if(e.choirGate)details.choirGate=true;
  if(e.neutronStar)details.neutronStar=true;
  if(e.texasSun)details.texasSun=true;
  if(e.gammaStar)details.gammaStar=e.gammaStar;
@@ -158,6 +163,10 @@ function notebookHoleDestination(e){
  return e.destination||e.name?.match(/^(.+) jump hole(?: [AB])?$/)?.[1];
 }
 function notebookNote(e){
+ if(e.builtGateId&&e.gateGunScan){
+  const lost=e.gateGunScan.flatMap((condition,i)=>condition===0?[i+1]:[]);
+  return 'My scan identified ten turret sockets on the gate.'+(lost.length?' Empty sockets: '+lost.join(', ')+'.':' All ten mounts were present.');
+ }
  if(e.cityGun!=null){
   const note='I counted four towers from above. Under the spars I found another gun looking straight down at me.';
   if(!e.emitterScan)return note;
@@ -346,7 +355,8 @@ function isLanternNotebookEntry(e){
 function notebookModel(e,r){
  if(e.builtGateId){
   const size=4.4/935,position=[0,0,124*size];
-  const solar={builtGate:{id:e.builtGateId},pos:position,builtScale:size,yaw:0,pitch:0,roll:0};
+  const loadout=builtGateCharts[e.system]?.find(row=>row[1]===e.builtGateId)?.[4];
+  const solar={builtGate:{id:e.builtGateId,loadout},fittingHealth:p.builtGateCases?.[e.builtGateId]?.health,pos:position,builtScale:size,yaw:0,pitch:0,roll:0};
   return {mesh:Models.builtGate('body'),size,position,fieldOnly:true,extra:()=>drawBuiltGate(solar,r,gameClock)};
  }
  if(e.cityGun!=null){

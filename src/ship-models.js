@@ -1139,6 +1139,37 @@
   }
   // Rebuilt jump infrastructure uses metre-sized parts. Its armour panels,
   // seams and cable looms are authored around the measured transit clearance.
+  function builtGateGun(part){
+    const m=mesh(),steel='#616e73',edge='#87918f',iron='#37434b';
+    if(part==='shoe'){
+      tube(m,[0,-.02,0],[0,.75,0],5.19,5.19,iron,18);
+      tube(m,[0,.75,0],[0,3.35,0],5.19,4.05,steel,18);
+      for(const x of [-2.25,2.25])box(m,[x,3.85,0],[1.8,3.3,5.6],edge);
+    }else if(part==='barrel'){
+      box(m,[0,0,-.65],[2.61,2.27,5.28],iron);
+      tube(m,[0,0,1.85],builtGateGunBore,.94,.49,steel,12);
+      tube(m,[0,0,7.8],[0,0,9.6],.80,.72,edge,12);
+    }else{
+      // The eight stern slots share four radial ribs. Their outer faces end
+      // at the original opposed mounting planes and their roots reach the spar.
+      for(let i=2;i<10;i+=2){
+        const [left]=builtGateGunSeats[i],[right]=builtGateGunSeats[i+1];
+        const mid=between(left,right,.5),out=unit([mid[0],mid[1],0]),across=unit(sub(right,left));
+        const at=(x,h,z)=>add(add(add(mid,mul(across,x)),mul(out,h)),[0,0,z]);
+        const w=Math.hypot(...sub(right,left))*.5;
+        const face=(half,h0,h1,z0,z1)=>[at(-half,h0,z0),at(half,h0,z0),at(half,h1,z1),at(-half,h1,z1)];
+        const fore=face(w,-54,8,-23,-7.5),aft=face(w,-54,8,34,8);
+        const inside=mean([...fore,...aft]);
+        for(let j=0;j<4;j++){const n=(j+1)%4;quad(m,fore[j],fore[n],aft[n],aft[j],j%2?steel:iron,0,inside)}
+        cap(m,fore,edge,0,inside);cap(m,aft,steel,0,inside);
+      }
+      for(let i=0;i<2;i++){
+        const [seat,up]=builtGateGunSeats[i];tube(m,add(seat,mul(up,-34)),seat,8.2,5.6,steel,12);
+      }
+    }
+    return m;
+  }
+
   function builtGate(part){
     const m=mesh(),steel='#56616a',dark='#283039',panel='#848681',edge='#a9aba0',copper='#886e52';
     // The gates are almost a kilometre long. Give each service bay its own
@@ -1563,5 +1594,5 @@
       const m=mesh();freightContainer(m,0,0,-.565,.61,.59,1.13,side,paint,'#d2b77e',0);return m;
     });
   }
-  globalThis.Models=Object.freeze({names:Object.freeze(names),shipIndex,ship,strippedFighter,transportPart,wreckTransport,transportPod,wreckTrain:loaded=>cached('broken-train-'+loaded,()=>cargo(9,null,loaded)),trainPod:side=>cached('blue-train-pod-'+side,()=>{const m=mesh();freightContainer(m,0,0,-.555,.50,.4,1.11,side,'#355f87','#7dabb7',0);return m}),cabinStripe,nozzleCuff:()=>cached('nozzle-cuff',nozzleCuff),galleryCar:()=>cached('galleryCar',galleryCar),station:(k=0)=>cached('st'+k,()=>station(k)),gate:()=>cached('gate',gate),choirGate:()=>cached('choir-gate',choirGate),tradeLane:()=>cached('tradeLane',tradeLane),gateRotor:()=>cached('gateRotor',gateRotor),builtGate:part=>cached('builtGate-'+part,()=>builtGate(part)),rock:(seed=1,ice=false,tailings=false,greenstone=false,geology='')=>cached('r'+seed+geology+(greenstone?'v':ice?'i':tailings?'c':''),()=>rock(seed,ice,tailings,greenstone,geology)),buoy:()=>cached('buoy',buoy)});
+  globalThis.Models=Object.freeze({names:Object.freeze(names),shipIndex,ship,strippedFighter,transportPart,wreckTransport,transportPod,wreckTrain:loaded=>cached('broken-train-'+loaded,()=>cargo(9,null,loaded)),trainPod:side=>cached('blue-train-pod-'+side,()=>{const m=mesh();freightContainer(m,0,0,-.555,.50,.4,1.11,side,'#355f87','#7dabb7',0);return m}),cabinStripe,nozzleCuff:()=>cached('nozzle-cuff',nozzleCuff),galleryCar:()=>cached('galleryCar',galleryCar),station:(k=0)=>cached('st'+k,()=>station(k)),gate:()=>cached('gate',gate),choirGate:()=>cached('choir-gate',choirGate),tradeLane:()=>cached('tradeLane',tradeLane),gateRotor:()=>cached('gateRotor',gateRotor),builtGateGun:part=>cached('built-gate-gun-'+part,()=>builtGateGun(part)),builtGate:part=>cached('builtGate-'+part,()=>builtGate(part)),rock:(seed=1,ice=false,tailings=false,greenstone=false,geology='')=>cached('r'+seed+geology+(greenstone?'v':ice?'i':tailings?'c':''),()=>rock(seed,ice,tailings,greenstone,geology)),buoy:()=>cached('buoy',buoy)});
 })();

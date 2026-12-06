@@ -14,7 +14,7 @@ function npcCargo(e){
  return e.cargo;
 }
 function npcCargoText(e){const entries=Object.entries(npcCargo(e));return entries.length?entries.map(([name,count])=>count+' × '+name).join(', '):'Empty commodity hold'}
-function hasShipManifest(e){return !!e&&(e.tidalGuns||e.depotTube||e.freightSlot!==undefined||e.prisonBatteries||e.stationGuns||e.shelfBerth||e.boardHauler||e.boardTender||['enemy','traffic'].includes(e.kind))}
+function hasShipManifest(e){return !!e&&(surveyedBuiltGate(e)||e.tidalGuns||e.depotTube||e.freightSlot!==undefined||e.prisonBatteries||e.stationGuns||e.shelfBerth||e.boardHauler||e.boardTender||['enemy','traffic'].includes(e.kind))}
 // Both original scanner models read ship cargo at 2,000 m. Contract instruments
 // that authenticate a permit, seal or drive serial still require a close reading.
 const cargoScannerRange=2000;
@@ -30,6 +30,7 @@ function scanWeaponRows(e,heavy=twinBatteryShip(e)){
 }
 function scanShip(e){
  if(!canScanShip(e)){notify('Scan unavailable · select a ship within '+displayDistance(cargoScannerRange));return false}
+ if(surveyedBuiltGate(e))return scanBuiltGate(e);
  if(isWalkerRig(e))return scanWalkerRig(e);
  if(e.stationGuns||e.shelfBattery||e.shelfBerth)return scanShelfWorks(e);
  if(!e.tidalGuns)prepareNpc(e);
