@@ -145,7 +145,7 @@ registerNativeWrecks('Galileo',{
 
 // The two house charts already use native coordinates, including the altitude
 // of the traffic plane. A pilot can follow these leads between story orders.
-registerNativeWrecks('Leeds',{needs:'greyhavenSurvey',campaignWrecks:true,individualFittings:true,wreckFuseDamage:retailGunDamage(10).damage},[
+registerNativeWrecks('Leeds',{needs:'greyhavenSurvey',solarAttitude:true,campaignWrecks:true,individualFittings:true,wreckFuseDamage:retailGunDamage(10).damage},[
  {name:'Walking Wages',strippedWings:true,hull:'Dagger',pos:[-25288,-500,47727],angles:[-5,-16,60],gun:'Dragoon Type 2',turret:['Dragoon Type 1 Turret',1],
   interference:{pos:[-25288,-500,47728],r:1000,loss:.7},
   rumor:'“Look between the two folds in the west smog, half a kilometre below their plane. When the receiver goes quiet, start looking out the glass.”',
@@ -155,7 +155,7 @@ registerNativeWrecks('Leeds',{needs:'greyhavenSurvey',campaignWrecks:true,indivi
   rumor:'“The stack surveyors came back from beyond LD-14 with black film badges and a photograph of a fighter. Her belly was seven hundred metres above the plane.”',
   note:'The twenty packets are numbered in two different hands. Someone has drawn a little Sunday dinner on the last one. My dose badge had already turned while I was reading it.'}
 ]);
-registerNativeWrecks('Cambridge',{needs:'scholarsReachSurvey',campaignWrecks:true,individualFittings:true,wreckFuseDamage:retailGunDamage(10).damage},[
+registerNativeWrecks('Cambridge',{needs:'scholarsReachSurvey',solarAttitude:true,campaignWrecks:true,individualFittings:true,wreckFuseDamage:retailGunDamage(10).damage},[
  {name:'Errata',strippedWings:true,hull:'Legionnaire',pos:[30968,-500,51574],angles:[83,42,80],gun:'Angelito Mk I',cargo:['Artifacts',20],
   interference:{pos:[30968,-500,51575],r:2000,loss:.7,edge:.2},
   rumor:'“An archivist had a Privateer bring her twenty pieces. He went missing about twelve kilometres from the Rift-5 fold, five hundred metres low.”',
@@ -164,4 +164,23 @@ registerNativeWrecks('Cambridge',{needs:'scholarsReachSurvey',campaignWrecks:tru
   interference:{pos:[43686,1000,30175],r:1000,loss:.7},
   rumor:'“The bank wrote off ten bars with the armoured courier. Put the Rift-5 fold behind you and fly sixteen kilometres toward the battleship. Look a kilometre up.”',
   note:'There are two locks on the assay chest. One key was still tied to the captain’s belt loop. The other was taped under the lid.'}
+]);
+
+// The Coast's ports and lanes reflect east/west. Reflect both the position
+// and the yaw/roll of its wrecks through that same plane.
+registerNativeWrecks('Kyushu',{needs:'azureSurvey',reflectEast:true,solarAttitude:true,campaignWrecks:true,individualFittings:true,wreckFuseDamage:retailGunDamage(10).damage},[
+ {name:'Seventh Bell',strippedWings:true,hull:'Dagger',pos:azurePoint(-79504,-500,-19443),angles:[35,-20,0],gun:'Wakizashi',turret:['Tanto Turret',1],
+  rumor:'“Come out of the Drift-23 fold and turn toward the western dust. The bell tender missed the next change of watch. Look half a kilometre below the traffic plane.”',
+  note:'The switch for the watch bell is polished bare. Somebody kept ringing it after the receiver went dead.'},
+ {name:'Kite String',strippedWings:true,hull:'Hawk',pos:azurePoint(-11213,0,-75383),angles:[-76,27,-62],gun:'Suncannon B',
+  rumor:'“A convoy escort lost both wings in the Lotus veil. Her last lamp check came from inside the cloud, west of the Hokkaido fold.”',
+  note:'Three escort lamps on the panel. She pencilled the names of the freighters under them. Two names have ticks.'}
+]);
+registerNativeWrecks('Honshu',{needs:'heartwaterSurvey',solarAttitude:true,campaignWrecks:true,individualFittings:true,wreckFuseDamage:retailGunDamage(10).damage},[
+ {name:'Blind Hem',strippedWings:true,hull:'Dagger',pos:[-43949,-1000,-57822],angles:[30,40,20],gun:'Tanto',turret:['Tanto Turret',1],
+  rumor:'“At the research station, ask about the courier that never cleared the night watch. Her transponder kept calling from one kilometre below the traffic plane.”',
+  note:'There is a sewing needle tucked into the lining of the seat. Someone patched the same split twice, first with black thread and then with blue.'},
+ {name:'Last Impression',strippedWings:true,hull:'Legionnaire',pos:[40956,600,69874],angles:[0,56,30],gun:'Angelito Mk II',
+  rumor:'“Leave the Veil-13 fold behind and follow the southern ice toward the thick interference. The fighter last reported six hundred metres high.”',
+  note:'The clearance stamp is still bolted to the desk. Its final impression is across the back of a glove. The ink must have been wet when the pilot took it off.'}
 ]);

@@ -59,3 +59,58 @@ test('a surveyed campaign pilot can find wrecks and its collision mesh agrees wi
  assert.ok(run('wing>reach*1.2&&missed&&crossed&&stripped.p===m.p&&model.mesh===stripped&&typeof model.extra==="function"'));
  assert.ok(run('oldFlight&&unsurveyed'));
 });
+
+test('Azure Coast and Heartwater retain their four hulls, independent fittings and navigable landmarks',()=>{
+ const {run}=game();
+ for(const [system,rows] of [
+  ['Kyushu',[
+   ['Seventh Bell','Dagger',[79504,-500,-19443],['Wakizashi','Wakizashi','Tanto Turret']],
+   ['Kite String','Hawk',[11213,0,-75383],['Suncannon B','Suncannon B']]]],
+  ['Honshu',[
+   ['Blind Hem','Dagger',[-43949,-1000,-57822],['Tanto','Tanto','Tanto Turret']],
+   ['Last Impression','Legionnaire',[40956,600,69874],['Angelito Mk II','Angelito Mk II']]]]
+ ]){
+  run(`arrive('${system}')`);
+  const actual=JSON.parse(run(`JSON.stringify(world.filter(w=>w.kind==='wreck'&&w.outerWreck).map(w=>[
+   w.name,Models.names[w.model],w.pos,dawnManifest(w).map(lot=>U.guns[lot.index].registry)]))`));
+  assert.deepEqual(actual,rows);
+  assert.ok(run(`world.filter(w=>w.kind==='wreck'&&w.outerWreck).every(w=>strippedWreck(w)&&
+   world.filter(e=>e.kind==='planet'||e.kind==='station').every(e=>dist(w.pos,e.pos)-e.r>1300))`));
+ }
+ assert.ok(run("world.some(e=>e.shorePunch||e.loot==='Night Watch Punch')"));
+ assert.equal(run("Math.round(environmentAt(world.find(e=>e.name==='Last Impression').pos).sensorRange)"),500);
+ run("p=newPilot('classic');p.system='Honshu';p.heartwaterSurvey=1;p.mission={source:'story',index:7,step:0,n:0,system:'Honshu',yardRevision:1}");
+ assert.ok(run("world=[];placeOuterWrecks(false,null);!chartedOuterWrecks()&&!world.length"));
+});
+
+test('surveyed wrecks face along the original nose and canopy axes, including mirrored Coast coordinates',()=>{
+ const {run}=game();
+ function rotated(vector,[x,y,z],east){
+  for(const [a,b,deg] of [[1,2,x],[2,0,y],[0,1,z]]){
+   const t=deg*Math.PI/180,c=Math.cos(t),s=Math.sin(t);
+   [vector[a],vector[b]]=[c*vector[a]-s*vector[b],s*vector[a]+c*vector[b]];
+  }
+  vector[0]*=east;return vector;
+ }
+ for(const system of ['Leeds','Cambridge','Kyushu','Honshu']){
+  run(`arrive('${system}')`);
+  const rows=JSON.parse(run(`JSON.stringify(world.filter(w=>w.kind==='wreck'&&w.outerWreck).map(w=>
+   [frontierSurveys[p.system][w.burialSerial-1].angles,V.basis(w.yaw,w.pitch,w.roll)]))`));
+  const east=system==='Kyushu'?-1:1;
+  for(const [angles,basis] of rows)for(const [i,unit] of [[1,[0,1,0]],[2,[0,0,-1]]])
+   assert.ok(rotated(unit,angles,east).every((v,k)=>Math.abs(v-basis[i][k])<1e-8));
+ }
+ run(`arrive('Leeds');save();p.outerWreckSurveys.Leeds=true;localStorage.setItem(slotKey('free'),JSON.stringify(p));startPilot('free');
+ const first=()=>world.find(w=>w.name==='Walking Wages');const legacyYaw=first().yaw;
+ arrive('Cambridge');arrive('Leeds');`);
+ assert.ok(run("Math.abs(legacyYaw+16*Math.PI/180)<1e-8&&Math.abs(first().yaw-legacyYaw)>1&&p.outerWreckSurveys.Leeds===2"));
+});
+
+test('the Coast and Heartwater clouds attenuate along their surveyed long axes',()=>{
+ const {run}=game();
+ run(`arrive('Kyushu');const field=(sys,name)=>hazardZones.find(z=>z.name===name&&z.kind==='sensor interference');
+ const west=field('Kyushu','Western ferry drift'),east=field('Kyushu','Eastern ferry drift');
+ const westDepth=zoneDepth(west,[61002.59,0,24474.13]);
+ arrive('Honshu');const south=field('Honshu','Southern veil'),southDepth=zoneDepth(south,[32050.16,0,75572.84]);`);
+ assert.ok(run('!east&&Math.abs(westDepth-.352)<.001&&Math.abs(southDepth-.352)<.001'));
+});

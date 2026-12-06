@@ -30,11 +30,13 @@ function placeAzureSurvey(){
 }
 function placeAzureClouds(){
  for(const [i,star] of azureSuns.entries())hazardZones.push({name:i?'Harbour companion':'Harbour sun',kind:'stellar atmosphere',pos:star.pos,r:star.atmosphere,star});
- const clouds=[['Western ferry drift',[-63748,0,-6906],[20000,8000,35000],5],
- ['Eastern ferry drift',[69517,0,7090],[25000,8000,40000],-25],['Lotus veil',[15229,0,-72650],[25000,20000,45000],90]];
- for(const [name,pos,axes,azimuth] of clouds){
-  const a=-azimuth*Math.PI/180;
-  hazardZones.push({name,kind:'mist',pos:azurePoint(...pos),axes,r:Math.max(...axes),cos:Math.cos(a),sin:Math.sin(a)});
+ const clouds=[['Western ferry drift',[-63748,0,-6906],[20000,8000,35000],5,.5],
+ ['Eastern ferry drift',[69517,0,7090],[25000,8000,40000],-25],['Lotus veil',[15229,0,-72650],[25000,20000,45000],90,.7]];
+ for(const [name,pos,axes,azimuth,loss] of clouds){
+  const a=(chartedOuterWrecks()?azimuth:-azimuth)*Math.PI/180;
+  const bounds={name,pos:azurePoint(...pos),axes,r:Math.max(...axes),cos:Math.cos(a),sin:Math.sin(a)};
+  hazardZones.push({...bounds,kind:'mist'});
+  if(loss&&chartedOuterWrecks())hazardZones.push({...bounds,kind:'sensor interference',loss,hiddenChart:true});
  }
  const rand=seeded('Azure Coast outer ferry drift'),entry=expeditionPortal('hole','Tau-23'),relay=gridRing([azureRelayCourses[0],6]);
  const side=V.unit(V.cross([0,1,0],V.sub(relay.pos,entry.pos)));

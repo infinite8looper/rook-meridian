@@ -67,7 +67,7 @@ function registerNativeWrecks(system,chart,wrecks){
  if(frontierSurveys[system])throw Error('Wreck table already registered for '+system);
  nativeWreckCharts[system]={offset:[0,0,0],ports:[],...chart};frontierSurveys[system]=wrecks;
 }
-function frontierPrimary(){return chartedRift41()?rift41Star:chartedOuterWrecks()?nativeWreckCharts[p.system]?.primary:null}
+function frontierPrimary(){return chartedTexasWorlds()?texasSun:chartedRift41()?rift41Star:chartedOuterWrecks()?nativeWreckCharts[p.system]?.primary:null}
 function nativeWreckPoint(system,pos){return V.add(pos,nativeWreckCharts[system].offset)}
 function placeNativeWreckChart(){
  for(const [name,x,z,yaw] of nativeWreckCharts[p.system].ports){
@@ -77,15 +77,33 @@ function placeNativeWreckChart(){
   const known=p.localDiscoveries?.[locationKey(port)];if(known)known.position=port.pos.slice();
  }
 }
+// The original solar-object rotation is Rz · Ry · Rx. Original fighter noses
+// point down −Z and Rook's point down +Z. Transform the nose and canopy up
+// vector together so a rolled wreck keeps the same side facing the pilot.
+function solarWreckAttitude(angles,reflectEast){
+ const [x,y,z]=angles.map(degrees=>degrees*Math.PI/180);
+ const sx=Math.sin(x),cx=Math.cos(x),sy=Math.sin(y),cy=Math.cos(y),sz=Math.sin(z),cz=Math.cos(z);
+ const east=reflectEast?-1:1;
+ const nose=[-east*(cz*sy*cx+sz*sx),cz*sx-sz*sy*cx,-cy*cx];
+ const up=[east*(cz*sy*sx-sz*cx),sz*sy*sx+cz*cx,cy*sx];
+ const yaw=Math.atan2(nose[0],nose[2]),pitch=Math.asin(clamp(nose[1],-1,1));
+ const level=V.basis(yaw,pitch);
+ return [pitch,yaw,Math.atan2(-V.dot(up,level[0]),V.dot(up,level[1]))];
+}
 function placeOuterWrecks(restore,arrival){
  const surveys=frontierSurveys[p.system],native=nativeWreckCharts[p.system];
  if(!surveys||(!native?.campaignWrecks&&p.slot!=='free'&&p.chapter<13))return;
  if(native?.needs&&!p[native.needs])return;
+ if(p.system==='Honshu'&&!chartedHeartwater())return;
  // A contract accepted on the older chart is flown on that chart.
  if(!chartedOuterWrecks()&&native?.ports.length&&(p.mission||native.legacyPort&&p.port===native.legacyPort))return;
  if(!chartedOuterWrecks()&&(p.system==='Omicron Beta'&&p.mission||['Omega-7','Omega-11'].includes(p.system)&&(p.mission||p.port===sys().planet)))return;
  if(!chartedOuterWrecks()&&restore&&p.loc&&!p.port&&!arrival)return;
- (p.outerWreckSurveys??={})[p.system]=true;
+ const charts=p.outerWreckSurveys??={};
+ // Keep a saved pilot beside the same hull surface until the next clean visit.
+ const legacyPose=charts[p.system]===true&&restore&&p.loc&&!p.port&&!arrival;
+ const solarPose=native?.solarAttitude&&!legacyPose;
+ charts[p.system]=solarPose?2:true;
  if(chartedWalker())placeWalkerChart(restore,arrival);
  if(chartedFurnace())placeFurnaceChart(restore,arrival);
  if(p.system==='Omicron Beta')placeFinchChart(restore,arrival);
@@ -93,7 +111,7 @@ function placeOuterWrecks(restore,arrival){
  placeHavenRemains(restore,arrival);
  for(const [index,site] of surveys.entries()){
   const model=Models.names.indexOf(site.hull);
-  const [pitch,yaw,roll]=site.angles.map(n=>n*Math.PI/180);
+  const [pitch,yaw,roll]=solarPose?solarWreckAttitude(site.angles,native.reflectEast):site.angles.map(n=>n*Math.PI/180);
   const wreck=addBurialShip(site.name,chartedFurnace()?furnacePoint(site.pos):native?nativeWreckPoint(p.system,site.pos):site.pos.slice(),model,index+1,site.gun||site.turret?.[0]||site.cargo?.[0],{outerWreck:true,wreckFuseDamage:native?.wreckFuseDamage,podPaint:site.podPaint,fixedTurrets:site.fixedTurrets,walkerWreck:chartedWalker(),scale:site.scale||pilotHullScale,pitch,yaw,roll});
   if(site.legacy){
    const oldKey=locationKey({entry:p.system+'/'+site.legacy});

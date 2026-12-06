@@ -451,7 +451,9 @@ Browser note: native Chrome automation follows the active window. Keep the game 
   - [x] Survey the Rift-41 neutron star and its accretion ring, 7 km heat boundary, radioactive fragment field, two sheltered berths and two armed minefields. [Stellar Grave](RESEARCH.md#stellar-grave)
   - [x] Copperfield (5), Ashenwald (1), Wayfarer (1), Solstice (1). All eight fly at their chart fixes with their loadouts. [Copperfield](RESEARCH.md#copperfield-wrecks) · [Ashenwald](RESEARCH.md#ashenwald-wrecks) · [Wayfarer](RESEARCH.md#wayfarer-wrecks) · [Solstice](RESEARCH.md#solstice-wrecks)
   - [ ] Chart Copperfield, Ashenwald, Veil-19 and Solstice in retail coordinates with their lanes, so their wrecks also keep the chart's bearings from the gates, holes and other stations. Today each keeps its bearing from the main base only.
-  - [ ] Four Winds (2), Azure Coast (2), Heartwater (2, one found), Winter Lotus (4, one found)
+  - [x] Azure Coast (2) and Heartwater (2), including the mirrored Coast chart, all four hull attitudes and cloud interference. [Four fighter wrecks](RESEARCH.md#azure-coast-and-heartwater-wrecks)
+  - [ ] Check the original solar-object rotation and model nose direction on older wreck charts. The eight surveyed Greyhaven, Scholar’s Reach, Azure Coast and Heartwater wrecks use verified nose and canopy vectors.
+  - [ ] Four Winds (2), Winter Lotus (4, one found)
   - [x] Greyhaven and Scholar’s Reach have all four retail wrecks. Each fitting and freight case can be recovered separately. [Positions and manifests](RESEARCH.md#greyhaven-and-scholars-reach-wrecks)
   - [ ] Crownwell (3, one found), Greenwater (2, one found), Cinder Reach (3, one found)
   - [x] Pair the four independent systems the jump-link match could not tell apart. Base positions settle them. [Pairing](RESEARCH.md#the-four-independent-systems)
