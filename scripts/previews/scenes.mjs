@@ -207,4 +207,8 @@ const senetDetailStudy={...senetDoorStudy,requireNativeWebGL:true,losslessStill:
 const senetTurnStudy={...senetDoorStudy,elapsed:0,viewport:{width:1672,height:942},motion:{frames:156,hz:24}};
 const senetDetailTurn={...senetTurnStudy,viewport:senetDetailStudy.viewport,requireNativeWebGL:true,losslessFrames:true};
 export const recipes={...scenes,...meshProbes,...castProbes,'study-senet-door':senetDoorStudy,'study-senet-detail':senetDetailStudy,'study-senet-turn':senetTurnStudy,'study-senet-detail-turn':senetDetailTurn};
-export function previewFilename(name){return name+(recipes[name].motion?'.mp4':'.webp')}
+export function previewFilename(name){
+ const scene=recipes[name];
+ if(scene.motion)return name+'.mp4';
+ return name+(scene.losslessStill?'.png':'.webp');
+}

@@ -276,10 +276,7 @@ async function capture(name,url,take){
   const stillFormat=scenes[name].losslessStill?{format:'png'}:{format:'webp',quality:90};
   const shot=await send('Page.captureScreenshot',{...stillFormat,...(clip?{clip}:{})});
   const pixels=Buffer.from(shot.data,'base64');
-  const framePath=path.join(drafts,name+'.webp');
-  if(scenes[name].losslessStill){
-   execFileSync('ffmpeg',['-nostdin','-loglevel','error','-i','pipe:0','-frames:v','1','-c:v','libwebp','-lossless','1','-pix_fmt','bgra',framePath],{input:pixels});
-  }else await writeFile(framePath,pixels);
+  const framePath=path.join(drafts,previewFilename(name));await writeFile(framePath,pixels);
   const sample=execFileSync('ffmpeg',['-nostdin','-loglevel','error','-threads','1','-i',framePath,'-vf','scale=32:20','-frames:v','1','-pix_fmt','gray','-f','rawvideo','pipe:1'],{timeout:15000});
   if(Math.max(...sample)-Math.min(...sample)<16)throw Error(name+' captured a blank or covered frame');
   console.log('Captured '+name);

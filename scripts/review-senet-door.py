@@ -30,7 +30,7 @@ with tempfile.TemporaryDirectory(prefix="senet-door-study-") as temp:
     films={"study-senet-turn.mp4":(1672,942)}
     if not args.canvas:
         films["study-senet-detail-turn.mp4"]=(3344,1882)
-        with Image.open(work/"study-senet-detail.webp") as detail:
+        with Image.open(work/"study-senet-detail.png") as detail:
             if detail.size!=(3344,1882):
                 raise ValueError(f"Incorrect native detail dimensions {detail.size}")
     for filename,dimensions in films.items():
@@ -65,8 +65,8 @@ input{vertical-align:middle;width:min(30em,75vw)}figcaption{margin-top:.5rem}sma
         detail_link=""
         movie="study-senet-turn.mp4"
     else:
-        sources='srcset="study-senet-door.webp 1672w, study-senet-detail.webp 3344w" sizes="min(96vw, 110rem)"'
-        detail_link='· <a href="study-senet-detail.webp">3344 × 1882 lossless game render</a> · <a href="study-senet-detail-turn.mp4">3344 × 1882 film</a> · <a href="study-senet-turn.mp4">Smaller film</a> '
+        sources='srcset="study-senet-door.webp 1672w, study-senet-detail.png 3344w" sizes="min(96vw, 110rem)"'
+        detail_link='· <a href="study-senet-detail.png">3344 × 1882 lossless game render</a> · <a href="study-senet-detail-turn.mp4">3344 × 1882 film</a> · <a href="study-senet-turn.mp4">Smaller film</a> '
         movie="study-senet-detail-turn.mp4"
     page=page.replace("RECEIPT",receipt).replace("LIVE_SOURCES",sources).replace("DETAIL_LINK",detail_link).replace("TURN_MOVIE",movie)
     (work/"index.html").write_text(page,encoding="utf-8")
