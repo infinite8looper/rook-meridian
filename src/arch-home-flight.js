@@ -156,22 +156,3 @@ function cedarLateShips(){
  const hole=archPortal();
  return expeditionShips().filter(e=>e.cedarPilot&&dist(e.pos,hole.pos)>1000);
 }
-
-const folioDeliveryPayment=10000;
-
-// Older completed pilots have a bounded log; only a saved settlement entry
-// establishes what the pilot actually received before the cash correction.
-function restoreFolioCommission(){
- if(p.chapter<9||p.folioCommission!=null)return;
- const chapter=ClassicStory[8],prefix='Completed · '+chapter.title+' · ';
- const record=p.log?.find(line=>typeof line==='string'&&line.startsWith(prefix));if(!record)return;
- const label=record.slice(prefix.length),cash=/^(\d{1,3}(?:,\d{3})+|\d+) cr$/.exec(label);
- if(!cash&&label!=='Meridian Folio recovered')return;
- const paid=cash?Number(cash[1].replaceAll(',','')):0;
- if(!Number.isSafeInteger(paid))return;
- p.folioCommission=Math.max(paid,folioDeliveryPayment);
- if(paid<folioDeliveryPayment){
-  const outstanding=folioDeliveryPayment-paid;
-  p.credits+=outstanding;log('Brass Spire · '+num(outstanding)+' cr received for the Folio delivery.');
- }
-}

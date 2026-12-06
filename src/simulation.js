@@ -571,12 +571,13 @@ function progressStage(){const m=p.mission,st=step(),d=currentDef();if(!m||!st||
  const deduction=st.kind==='standDown'&&(m.defense?.lost.includes('guard')||m.sunwardFlight?.lost.some(role=>role.startsWith('cruiser')))?1000:0;
  if(m.evacRevision&&p.folioMounted){p.folioMounted=false;p.cellCustody='Hypergate'}
  const previousRank=p.rank||1,folioDelivered=st.archRoom==='home'&&m.source==='story'&&m.index===8;
- const tidalDelivery=st.kesselRoom==='deck'&&m.tidalBoarded;
+ const tidalDelivery=st.kesselRoom==='deck'&&m.source==='story'&&m.index===9;
+ const delivery=folioDelivered||tidalDelivery?deliveryCommissions[m.index]:null;
  const paid=(m.advancePaid||0)+(m.balancePaid||0);
- const promised=m.legacyReward??(tidalDelivery?10000:m.willardRevision&&m.willardRevision<5?7100:d.reward);
- const reward=folioDelivered?Math.max(folioDeliveryPayment,promised,paid):promised,bonus=st.ashbyHandoff?800:0;
+ const promised=m.legacyReward??(m.willardRevision&&m.willardRevision<5?7100:d.reward);
+ const reward=delivery?Math.max(delivery.amount,promised,paid):promised,bonus=st.ashbyHandoff?800:0;
  const balance=reward+bonus-deduction-paid,wasStory=m.source==='story';
- if(folioDelivered)p.folioCommission=reward;
+ if(delivery)p[delivery.receipt]=reward;
  const unheard=st.homeward?homewardCalls.slice(m.patrol?.homeHeard||0).map(([,speaker,line])=>({speaker,line,shot:speaker==='Ward'?'ship':'station'})):[];
  if(st.ashbyHandoff)settleAshbyBounty(m,d,bonus);
  else if(st.homeward){payPatrolBalance();p.homewardRecorded=true}else p.credits+=balance;
@@ -681,7 +682,7 @@ function startPilot(slot){let stored=readStore(slotKey(slot),null);p=Registry.pi
   if(!p.port&&p.system==='Honshu')p.loc={pos:s.checkpoint.slice(),yaw:0,pitch:0};
   if(old===2)s.origin=s.checkpoint.slice();m.n=0;delete m.escortState;learnMissionRoutes();
  }
- if(stored&&slot==='classic')restoreFolioCommission();
+ if(stored&&slot==='classic')restoreDeliveryCommissions();
  if(stored&&slot==='classic'&&p.mission?.source==='story'&&p.mission.index===8&&!p.mission.archRevision){
   const m=p.mission,old=m.step;m.step=2;m.system='Tohoku';m.archRevision=1;m.legacyReward??=15000;
   const s=expeditionState();s.phase=['patrol','siege','berth'][old]||'patrol';
@@ -693,6 +694,7 @@ function startPilot(slot){let stored=readStore(slotKey(slot),null);p=Registry.pi
   m.n=0;learnMissionRoutes();
  }
  if(stored&&slot==='classic'&&p.mission?.source==='story'&&p.mission.index===9&&!p.mission.kesselRevision)migrateKesselContract();
+ if(stored&&slot==='classic'&&p.port===ferryName)boardNightFerry();
  if(stored&&slot==='classic'&&p.mission?.source==='story'&&p.mission.index===10&&!p.mission.rescueRevision)migratePresidentialRescue();
  if(stored&&slot==='classic'&&p.mission?.source==='story'&&p.mission.index===12&&!p.mission.evacRevision)migrateEvacuation();
  if(stored&&slot==='classic'&&p.mission?.source==='story'&&p.mission.index===12&&p.mission.evacRevision===1)p.mission.legacyReward??=30000;
@@ -747,7 +749,7 @@ function dockAt(e){if(wagerIsRunning()&&(wagerState().payout||wagerState().regri
  if(step()?.president&&e===rescueBerth())landRescueLeg();
  if(step()?.rescueRoom&&presidentialRoom()){stationPage('concourse');save();return}
  if(step()?.kessel&&e===kesselBerth()){rememberKesselCalls();finishExpeditionLeg()}
- if(kesselRoom()&&step()?.kesselRoom){stationPage('concourse');save();return}
+ if(kesselRoom()&&step()?.kesselRoom){boardNightFerry();stationPage('concourse');save();return}
  if(step()?.archRoom&&archRoom()){stationPage('concourse');save();return}
  if(step()?.yardRoom&&yardRoom()){stationPage('concourse');save();return}
  if(step()?.krell&&e===krellPort()&&['relayRun','refugeRun'].includes(expeditionLeg())&&krellArrived(e.pos,e.r+850))finishExpeditionLeg();

@@ -12,6 +12,29 @@ for(let rank=39;rank<=40;rank++){
  const previous=rankThresholds.at(-1);
  rankThresholds.push(previous+Math.floor(previous/8));
 }
+const deliveryCommissions={
+ 8:{receipt:'folioCommission',amount:10000,zero:'Meridian Folio recovered',place:'Brass Spire',goods:'the Folio delivery'},
+ 9:{receipt:'kesselCommission',amount:10000,place:'Night Ferry',goods:'the signed construction plans'}
+};
+// An old completion line records the entire commission, including advances.
+// Snapshot the log before adding a correction: it only keeps fifty entries.
+function restoreDeliveryCommissions(){
+ const entries=p.log?.slice()||[];
+ for(const [index,account] of Object.entries(deliveryCommissions)){
+  if(p.chapter<=Number(index)||p[account.receipt]!=null)continue;
+  const prefix='Completed · '+ClassicStory[index].title+' · ';
+  const record=entries.find(line=>typeof line==='string'&&line.startsWith(prefix));if(!record)continue;
+  const label=record.slice(prefix.length),cash=/^(\d{1,3}(?:,\d{3})+|\d+) cr$/.exec(label);
+  if(!cash&&label!==account.zero)continue;
+  const paid=cash?Number(cash[1].replaceAll(',','')):0;
+  if(!Number.isSafeInteger(paid))continue;
+  p[account.receipt]=Math.max(paid,account.amount);
+  if(paid<account.amount){
+   const outstanding=account.amount-paid;
+   p.credits+=outstanding;log(account.place+' · '+num(outstanding)+' cr received for '+account.goods+'.');
+  }
+ }
+}
 function pilotWorth(){let value=p.credits+hullAllowance();const stock=inventoryCounts();for(const [id,count] of Object.entries(stock)){
   const resale=Math.floor((U.guns[id]?.price||0)*.6);value+=resale*count;
   if(U.guns[id]&&p.gunWear?.[id])for(const damage of p.gunWear[id])if(damage>0)value-=Math.min(resale,gunRepairCost(id,damage));

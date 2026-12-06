@@ -118,6 +118,11 @@ function holdTidehavenBerth(s,e){
  r.waiting=true;flight.auto=null;flight.throttle=0;flight.cruise=false;save();return true;
 }
 
+function boardNightFerry(){
+ if(kesselRoom()!=='deck'||p.mission.tidalBoarded)return;
+ p.mission.tidalBoarded=true;
+ setCampaignStandings([['The Order',90]],'Landing aboard Night Ferry');
+}
 function transferNightFerry(){
  // Rook stays on the pressure deck as the carrier changes systems between the two missions.
  const ports=p.campaignPorts||[],berth=ports.find(port=>port.name===ferryName);
