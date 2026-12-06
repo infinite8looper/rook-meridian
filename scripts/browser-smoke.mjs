@@ -311,6 +311,24 @@ try{
    }finally{save=write}
  })()`);
  assert.deepEqual(tin,{held:true,receipt:true,paid:25000,returned:true});
+ const panels=await evaluate(`(()=>{
+   const write=save;
+   try{
+     save=()=>{};p=newPilot('classic');Object.assign(p,{chapter:4,system:'Leeds',port:'Leeds',senetPanels:'aboard'});
+     p.mission={source:'story',index:4,step:ClassicStory[4].steps.findIndex(s=>s.quillRoom==='shop'),n:0,system:p.system,quillRevision:1,wickPassage:true};
+     spawnLocal();showExpeditionRoom();const click=action=>ui.querySelector('[data-action="'+action+'"]').click();
+     while(tobinHomeLines[p.mission.quillLine||0]!=='shopRack'){updateTobinHome(2.8);click('expedition:next')}
+     updateTobinHome(2);const visit=p.mission.shopVisit,held=p.senetPanels==='aboard'&&!counter.view;
+     const angle=visit.heading,zoom=visit.zoom;click('orbit:right');click('orbit:in');updateTobinHome(.02);
+     const turned=visit.heading>angle&&visit.zoom>zoom;
+     click('orbit:spin');updateTobinHome(.10);const spinning=visit.spin;
+     click('expedition:receipt');updateTobinHome(1.1);const writing=visit.signature>0&&visit.signature<1;
+     updateTobinHome(2);const signed=p.senetPanels==='delivered'&&visit.signature===1;
+     if(renderer.gl?.getError())throw Error('Greyhaven receiving WebGL error');
+     return {held,turned,spinning,writing,signed};
+   }finally{save=write}
+ })()`);
+ assert.deepEqual(panels,{held:true,turned:true,spinning:true,writing:true,signed:true});
  // A real hit test catches regressions in the warped glass and its touch capture.
  await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
  await send('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:1,mobile:true});

@@ -182,6 +182,7 @@ export const scenes={
  'voll-torpedo-run':{kind:'vollTorpedoes'},
  'tobin-back-door':{kind:'tobinHome',cue:'shopClear'},
  'tobin-panel-receipt':{kind:'tobinHome',cue:'shopRack'},
+ 'tobin-senet-signature':{kind:'tobinHome',cue:'notes',elapsed:6},
  'tobin-back-door-phone':{kind:'tobinHome',cue:'shopClear',viewport:portrait},
  'margravine-breakup':{kind:'margravineBreakup'},
  'amber-crossing-hail':{kind:'vollHail'},

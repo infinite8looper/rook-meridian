@@ -219,7 +219,7 @@ class SpaceRenderer{
    vec3 w=pos+orient*(point*scale);localN=n;normal=normalize(orient*(n/scale));em=aE;loc=point;fromEye=eye-w;gl_Position=project(w);
   }`,
   (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec2 surfaceUV;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief,surfaceAtlas;uniform float atlasReady;uniform float hasTex,hasRelief,fogDensity;uniform vec4 deckLightUV;uniform vec4 revealPlane;uniform vec3 fogColor,sceneLight;uniform float roomLight;uniform mat3 orient;
-  uniform vec3 eye;uniform vec2 pupilShift;uniform float enclosedWorkroom,workSurfaceY;uniform vec4 workLamps[2];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
+  uniform vec3 eye;uniform vec2 pupilShift;uniform float enclosedWorkroom,workSurfaceY;uniform vec4 workLamps[3];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
   ${cloudLight}
   vec4 sphereSample(sampler2D source,vec2 uv){${planetSampling}}
   vec3 orbitalTile(sampler2D map,vec3 p,vec3 w){
@@ -299,7 +299,8 @@ class SpaceRenderer{
     vec3 fine=detail(loc*5.5+vec3(.41,.23,.09),nn);
     float relief=dot(grain-detail(loc*.72+lamp*.031,nn),vec3(.30,.53,.17));
     float edge=max(0.,dot(nn,lamp)+relief*1.65);
-    result=col*(.65+edge*.90)*(hasTex>0.?(.49+.72*grain+.42*fine):vec3(1.));
+    vec3 paint=surfaceUV.x>=0.&&atlasReady>0.?texture2D(surfaceAtlas,surfaceUV).rgb:col;
+    result=paint*(.65+edge*.90)*(hasTex>0.?(.49+.72*grain+.42*fine):vec3(1.));
     result+=grazing*max(0.,col.r-col.b)*.18*vec3(1.,.84,.62);
    }
    else if(mode==12){
@@ -338,10 +339,11 @@ class SpaceRenderer{
     result+=vec3(.12,.15,.17)*rim*(.48+.52*bounce);
     result*=mix(1.,.66,enclosedWorkroom);
     if(workLamps[0].w>0.){
-     for(int i=0;i<2;i++){
+     for(int i=0;i<3;i++){
+      if(workLamps[i].w<=0.)continue;
       vec3 delta=workLamps[i].xyz+fromEye;
       float lambert=max(dot(nn,normalize(delta)),0.);
-      vec3 lampColor=mix(vec3(.86,.72,.57),i==0?vec3(.91,.70,.51):vec3(.59,.69,.87),enclosedWorkroom);
+      vec3 lampColor=mix(vec3(.86,.72,.57),i!=1?vec3(.91,.70,.51):vec3(.59,.69,.87),enclosedWorkroom);
       result+=garment*lampColor*(.23+.78*lambert)*workLamps[i].w/(1.+mix(.11,.55,enclosedWorkroom)*dot(delta,delta));
      }
     }
@@ -367,10 +369,11 @@ class SpaceRenderer{
     vec3 paint=surfaceUV.x>=0.&&atlasReady>0.?texture2D(surfaceAtlas,surfaceUV).rgb:col;
     float sky=.5+.5*dot(nn,normalize(vec3(-.22,.54,-.81)));
     result=paint*(vec3(.22,.23,.24)+sky*vec3(.17,.20,.25));
-    for(int i=0;i<2;i++){
+    for(int i=0;i<3;i++){
+     if(workLamps[i].w<=0.)continue;
      vec3 offset=workLamps[i].xyz+fromEye,ray=normalize(offset);
      float facing=max(dot(nn,ray),0.),shine=pow(max(dot(nn,normalize(ray+view)),0.),38.);
-     vec3 tint=i==0?vec3(1.,.78,.55):vec3(.71,.83,1.);
+     vec3 tint=i!=1?vec3(1.,.78,.55):vec3(.71,.83,1.);
      result+=tint*(paint*(.12+1.62*facing)+.27*shine*facing)*workLamps[i].w/(1.+.55*dot(offset,offset));
     }
     if(hasRelief>.5&&nn.y>.35&&abs(loc.y-workSurfaceY)<.0045){
@@ -531,7 +534,8 @@ class SpaceRenderer{
      linear+=albedo*vec3(.38,.65,.9)*lamp*.68;
     }
     if(workLamps[0].w>0.){
-     for(int i=0;i<2;i++){
+     for(int i=0;i<3;i++){
+      if(workLamps[i].w<=0.)continue;
       vec3 delta=workLamps[i].xyz+fromEye,ray=normalize(delta);
       float diffuse=max(dot(n2,ray),0.),glint=pow(max(dot(n2,normalize(ray+view)),0.),mix(90.,12.,rough));
       linear+=vec3(1.,.79,.52)*(albedo*diffuse+(.045+.14*(1.-rough))*glint*diffuse)*3.2*workLamps[i].w/(1.+.030*dot(delta,delta));
@@ -807,7 +811,8 @@ class SpaceRenderer{
   gl.uniform3fv(this.loc(this.sky,'spaceDust'),this.spaceDust?rgb(this.spaceDust):[0,0,0]);
   gl.activeTexture(gl.TEXTURE0);gl.bindBuffer(gl.ARRAY_BUFFER,this.quad);this.attr(this.sky,'uv',2,0,0);gl.bindTexture(gl.TEXTURE_2D,tex||this.white);gl.uniform1f(this.loc(this.sky,'hasTex'),tex?1:0);gl.uniform3fv(this.loc(this.sky,'tint'),rgb(tint));if(!clearPlate)gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);this.use(this.geo);gl.uniform1i(this.loc(this.geo,'interstellarMap'),4);gl.uniform1f(this.loc(this.geo,'interstellarMix'),filamentMix);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex||this.white);if(this.roomPlate){const plateTexture=this.tex(this.roomPlate);gl.bindTexture(gl.TEXTURE_2D,plateTexture||this.white)}gl.uniform1f(this.loc(this.geo,'roomLight'),this.roomLight||0);
   if(camera.workLamps||this.hadWorkLamps){
-   const lamps=camera.workLamps?.flatMap(point=>[point[0]-camera.eye[0],point[1]-camera.eye[1],point[2]-camera.eye[2],point[3]??1])||[0,0,0,0,0,0,0,0];
+   const lamps=camera.workLamps?.flatMap(point=>[point[0]-camera.eye[0],point[1]-camera.eye[1],point[2]-camera.eye[2],point[3]??1])||[];
+   while(lamps.length<12)lamps.push(0,0,0,0);
    gl.uniform1f(this.loc(this.geo,'enclosedWorkroom'),camera.enclosedWorkroom?1:0);
    gl.uniform4fv(this.loc(this.geo,'workLamps[0]'),lamps);this.hadWorkLamps=!!camera.workLamps;
   }

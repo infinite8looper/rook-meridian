@@ -637,9 +637,11 @@ On the Greyhaven side of the hole, Voll turns toward the Crown patrol while Sene
 
 ![Senet checking the service yard from Tobin’s back entrance](https://infinite8looper.github.io/rook-meridian/previews/tobin-back-door.webp?capture=4ba431862efc7132)
 
-Rotate Nell’s panel rack on the repair mat to see the order of the cuts. Sign it over to Senet before you leave. Kade stays to trace Quill while you take paying work.
+Senet wheels Nell’s panels in through the service entrance. Turn the rack under the bench lamps to find the extra cut inside the third crescent. Sign it over and watch Senet put her name on the docket. Tobin lends Kade Rook’s old field coat while she stays behind to trace Quill.
 
 ![The excavation rack on Tobin’s workbench before Senet signs the receipt](https://infinite8looper.github.io/rook-meridian/previews/tobin-panel-receipt.webp?capture=2a903b77c862144e)
+
+![Senet writing the custody receipt for Nell’s finds](https://infinite8looper.github.io/rook-meridian/previews/tobin-senet-signature.webp)
 
 ### Hollis’s Wager
 

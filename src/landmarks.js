@@ -4487,8 +4487,8 @@
     return m;
   }
   function hearthFittedHead(role){
-    const m=mesh(),skin=rgb('#a37c62'),kade=role==='kade',pilot=role==='rook',doctor=role==='doctor',scientist=role==='van-esch',fitter=role==='mair',lookout=role==='lookout',shipwright=role==='tobin';
-    const width=pilot?1.04:doctor?.96:lookout?.96:fitter?.97:kade?.95:1.06,depth=doctor?.96:pilot?1.035:1;
+    const m=mesh(),skin=rgb('#a37c62'),kade=role==='kade',pilot=role==='rook',doctor=role==='doctor',scientist=role==='van-esch',fitter=role==='mair',lookout=role==='lookout',shipwright=role==='tobin',fieldworker=role==='senet';
+    const width=pilot?1.04:fieldworker?.96:doctor?.96:lookout?.96:fitter?.97:kade?.95:1.06,depth=doctor?.96:pilot?1.035:fieldworker?.97:1;
     const age=shipwright?1:fitter?.77:scientist?.49:0;
     m.uv=[];m.speechSeam=true;
     for(const index of hearthHeadFaces){
@@ -4516,7 +4516,7 @@
       tri(m,[0,-.062,centerZ],hem[j],hem[i],'#846249');
     }
     while(m.uv.length<m.p.length/3*2)m.uv.push(-1,0);
-    const random=grow(kade?7182:pilot?9461:doctor?872:shipwright?32145:fitter?18327:lookout?63241:scientist?39251:13074);
+    const random=grow(kade?7182:pilot?9461:doctor?872:fieldworker?42231:shipwright?32145:fitter?18327:lookout?63241:scientist?39251:13074);
     function scalp(angle,y){
       const a=((angle/TAU%1+1)%1)*80,h=clamp((y-1.455)/.224*40,0,39.999);
       const i=Math.floor(a),j=Math.floor(h),u=a-i,v=h-j;
@@ -4527,23 +4527,50 @@
     // The fringe sweeps from Kade's part across her brow. The bartender's
     // shorter waves follow the temples. Tips finish against the photographed
     // hairline and stack in thin layers over the curved scalp.
-    for(let i=0;i<(pilot?154:lookout?124:shipwright?153:fitter?147:scientist?135:kade?118:90);i++){
+    for(let i=0;i<(pilot?154:fieldworker?168:lookout?124:shipwright?153:fitter?147:scientist?135:kade?118:90);i++){
       const a=i*2.39996+random()*.23,front=(1+Math.cos(a))*.5;
       const end=(pilot?1.450+.181*front**2.1-.039*Math.sin(a)*front:
         kade?1.461+.165*front**1.8-.042*Math.sin(a)*front:
-        shipwright?1.448+.202*front**1.65:scientist?1.448+.183*front**1.5:lookout?1.491+.151*front**1.8-.037*Math.sin(a)*front:1.466+.149*front)+.015*random();
+        fieldworker?1.472+.149*front**2.1-.036*Math.sin(a+.40)*front:shipwright?1.448+.202*front**1.65:scientist?1.448+.183*front**1.5:lookout?1.491+.151*front**1.8-.037*Math.sin(a)*front:1.466+.149*front)+.015*random();
       const start=1.653+.023*random(),phase=random()*TAU;
       const thick=(kade?.0016:.00125)*(.7+.5*random()),wide=(kade?.0061:.0045)*(.72+.55*random());
-      const shift=pilot?.90*Math.sin(a+.64):doctor||fitter?-.83*Math.sin(a):lookout?(.50+.71*front)*Math.sin(a-.7):kade?(.65+.46*front)*Math.sin(a-.52):.19*Math.sin(a+.9);
+      const shift=pilot?.90*Math.sin(a+.64):doctor||fitter||fieldworker?-.83*Math.sin(a):lookout?(.50+.71*front)*Math.sin(a-.7):kade?(.65+.46*front)*Math.sin(a-.52):.19*Math.sin(a+.9);
       const rows=Array.from({length:13},(_,j)=>{
-        const t=j/12,y=start+(end-start)*t,az=a+(1-t)*shift+(pilot?.12:scientist||fitter||lookout||shipwright?.17:.026)*Math.sin(phase+(scientist?9:6)*t);
+        const t=j/12,y=start+(end-start)*t,az=a+(1-t)*shift+(pilot?.12:scientist||fitter||lookout||shipwright||fieldworker?.17:.026)*Math.sin(phase+(scientist?9:6)*t);
         const out=unit([Math.sin(az),clamp((y-1.561)/.085,-.2,1.5),Math.cos(az)]);
         const full=.06+.94*Math.sin(Math.PI*t)**.63;
-        const volume=pilot?.016*(.62+.38*Math.sin(phase+4*t)**2):scientist||fitter||lookout||shipwright?.013+.005*Math.cos(phase+9*t):kade?.006:doctor?.001:.002;
+        const volume=pilot?.016*(.62+.38*Math.sin(phase+4*t)**2):scientist||fitter||lookout||shipwright||fieldworker?.013+.005*Math.cos(phase+9*t):kade?.006:doctor?.001:.002;
         return {p:add(scalp(az,y),scale(out,.0007+(thick+volume)*full)),out,soft:.67,
           w:(pilot?1.65:kade?1.20:1)*wide*full,d:thick*full};
       });
       deckHairLock(m,rows,3,[.650,.859+.084*random(),.30],6);
+    }
+    if(fieldworker){
+      // The bun is pinned above the occiput. Curved locks overlap a small
+      // continuous core, with thinner wisps unwinding toward the temples.
+      const center=[.003,.185,-.092],first=m.p.length;
+      deckContour(m,center,[[-.063,.023,.021],[-.050,.047,.041],[-.025,.065,.053],
+        [0,.071,.059],[.028,.064,.053],[.049,.044,.037],[.060,.018,.016]],'#332a25',36);
+      mapSurfaceTriangles(m,first,m.p.length,(x,y,z)=>[.909+x*.88,.954+(y-.185)*.42]);
+      for(let i=0;i<54;i++){
+        const phase=i*2.39996,r=.98+.066*random();
+        const rows=Array.from({length:20},(_,j)=>{
+          const t=j/19,lat=(t-.5)*2.86,a=phase+2.72*t+.14*Math.sin(phase+12*t);
+          const out=[Math.cos(a)*Math.cos(lat),Math.sin(lat),Math.sin(a)*Math.cos(lat)];
+          const full=.16+.84*Math.sin(Math.PI*t);
+          return {p:add(center,[r*.071*out[0],r*.064*out[1],r*.059*out[2]]),out,w:.0039*full,d:.0018*full};
+        });
+        deckHairLock(m,rows,3,[.653,.83+.10*random(),.30],5);
+      }
+      for(const side of [-1,1])for(let i=0;i<9;i++){
+        const start=side*(.62+.062*i),phase=random()*TAU;
+        const rows=Array.from({length:18},(_,j)=>{
+          const t=j/17,az=start+side*(.17*t+.094*Math.sin(phase+t*7.4)),y=1.599-(.095+.045*(i%3)/2)*t;
+          const out=unit([Math.sin(az),.08,Math.cos(az)]),p=add(scalp(az,y),scale(out,.003+.004*t));
+          return {p,out,w:.0015*(1-.88*t),d:.0007*(1-.82*t)};
+        });
+        deckHairLock(m,rows,3,[.646,.846+.09*random(),.29],4);
+      }
     }
     if(doctor||fitter){
       const at=m.p.length;
@@ -4562,7 +4589,7 @@
     return m;
   }
   function deckHead(role){
-    if(['kade','bartender','rook','doctor','van-esch','mair','lookout','tobin'].includes(role))return hearthFittedHead(role);
+    if(['kade','bartender','rook','doctor','van-esch','mair','lookout','tobin','senet'].includes(role))return hearthFittedHead(role);
     const portrait=['rook','doctor','kez','patient','father','daughter','kade','bartender'].includes(role),helmet=role==='guard'||role==='port watch';
     const m=mesh(),medic=role==='medic'||role==='porter',skin=medic?'#ad795e':role==='port watch'?'#835e47':'#976d54';
     const form=(center,rows,tone,n)=>deckContour(m,center,rows,tone,n);
@@ -4661,8 +4688,12 @@
     deckContour(m,[0,0,0],rows,base,40,true);
     const uv=(x,y,z,c)=>{
       const front=c[2]>=0,angle=Math.atan2(x,Math.abs(z));
-      if(scientist||role==='mair'||role==='lookout'||role==='tobin'){
+      if(scientist||role==='mair'||role==='lookout'||role==='tobin'||role==='senet'){
         const level=clamp((1.379-y)/(1.379-hem),0,1);
+        if(role==='senet'||role==='tobin'){
+          const width=.096+.135*smoothStep(clamp(level/.32,0,1));
+          return atlasQuarter(front?1:3,.5+(front?-1:1)*width*Math.sin(angle),.110+.78*level);
+        }
         return atlasQuarter(front?1:3,.5+(front?-1:1)*.235*Math.sin(angle),.027+(role==='mair'?.65:role==='lookout'?.84:.925)*level);
       }
       if(role==='bartender'||role==='kade'){
@@ -4762,7 +4793,7 @@
         }
         continue;
       }
-      if(role==='kade'){
+      if(role==='kade'||role==='senet'){
         const strap=[];
         for(let i=0;i<=8;i++){
           const y=1.020+i*.038,x=s*(.10+.026*i/8);
@@ -4831,7 +4862,8 @@
         const u=pub?.795+.097*sleeveV+.03*Math.atan2(x*side,z)/Math.PI:.67+.087*Math.atan2(x*side,z)/Math.PI;
         const mairV=part==='sleeve'?.12+.23*clamp(-py/.295,0,1):.35+.155*clamp(-py/.245,0,1);
         const clerkV=(part==='sleeve'?.17:.56)+clamp(-py/(part==='sleeve'?.295:.245),0,1)*(part==='sleeve'?.39:.32);
-        const uv=role==='tobin'?atlasQuarter(1,.710+.145*clamp(-py/.30,0,1)+.025*Math.atan2(x*side,z)/Math.PI,.12+.24*clamp(-py/.30,0,1)):
+        const uv=role==='senet'&&!palm?atlasQuarter(1,.70+.23*clerkV+.022*Math.atan2(x*side,z)/Math.PI,.15+.67*clerkV):
+          role==='tobin'?atlasQuarter(1,.710+.145*clamp(-py/.30,0,1)+.025*Math.atan2(x*side,z)/Math.PI,.12+.24*clamp(-py/.30,0,1)):
           role==='lookout'&&!palm?atlasQuarter(1,.683+.26*clerkV+.024*Math.atan2(x*side,z)/Math.PI,clerkV):
           role==='mair'&&!palm?atlasQuarter(1,.613+.39*mairV+.016*Math.atan2(x*side,z)/Math.PI,mairV):
           role==='van-esch'||role==='mair'?(palm?atlasQuarter(0,.62+.57*x,.49+.18*z):atlasQuarter(1,.807+.068*sleeveV+.024*Math.atan2(x*side,z)/Math.PI,sleeveV)):
@@ -6803,47 +6835,7 @@
     return m;
   }
   function senetPanels(){
-    const m=mesh();
-    box(m,[0,-1.06,0],[2.95,.16,.85],steel);
-    for(const sign of [-1,1]){
-      const cx=sign*.69,front=.14;
-      const outline=[[-.61,-.91],[-.63,.69],[-.48,.98],[.37,1.02],[.58,.87],[.63,-.79],[.49,-.92]];
-      const grain=grow(sign>0?997:733),rim=[];
-      for(let i=0;i<outline.length;i++){
-        const a=outline[i],b=outline[(i+1)%outline.length];
-        for(let j=0;j<5;j++){
-          const t=j/5,w=1-grain()*.036;
-          rim.push([(a[0]+(b[0]-a[0])*t)*w,(a[1]+(b[1]-a[1])*t)*w]);
-        }
-      }
-      const rear=rim.map(([x,y])=>[cx+x*.95,y*.97,-.12]),edge=rim.map(([x,y])=>[cx+x,y,.08+grain()*.037]);
-      const face=rim.map(([x,y])=>[cx+x*.957,y*.972,front]);
-      join(m,rear,edge,'#59453a');join(m,edge,face,'#8c7059');
-      for(let i=0;i<face.length;i++){
-        const next=(i+1)%face.length;
-        tri(m,[cx,0,front],face[i],face[next],'#674e3e',0,[cx,0,0]);
-        tri(m,[cx,0,-.12],rear[next],rear[i],'#574338',0,[cx,0,0]);
-      }
-      for(let i=0;i<96;i++){
-        const x=cx+(grain()-.5)*1.03,y=(grain()-.5)*1.59,z=front+.001;
-        const chip=.006+grain()*.036;
-        tri(m,[x,y,z],[x+chip,y+.004,z],[x+chip*.35,y+chip*.48,z],shade('#735949',.72+grain()*.64),0,[cx,0,0]);
-      }
-      for(const [row,y] of [.50,.02,-.45].entries()){
-        const arc=(t,r)=>[cx+Math.cos(t)*r,y+Math.sin(t)*r,front+.014];
-        for(let i=0;i<19;i++)tube(m,arc(2.85+i*.18,.32),arc(3.03+i*.18,.32),.014,.014,'#c59d70',5);
-        if(row===1&&sign>0)tube(m,[cx-.29,y-.14,front+.018],[cx-.24,y-.08,front+.018],.013,.012,'#d7b180',6);
-        if(row===2&&sign>0)tube(m,[cx-.12,y-.2,front+.018],[cx+.15,y-.09,front+.018],.013,.009,'#e2bd8e',6);
-      }
-      for(const x of [-.52,.52]){
-        box(m,[cx+x,-.84,.02],[.16,.34,.47],'#916e53');
-        box(m,[cx+x,-.78,.27],[.13,.12,.046],'#665245');
-        for(const z of [-.18,.18])tube(m,[cx+x,-.92,z],[cx+x,-.89,z],.045,.042,steel,8);
-        tube(m,[cx+x,-.78,.286],[cx+x,-.78,.30],.032,.028,titanium,8);
-        box(m,[cx+x,-.98,.02],[.25,.11,.58],titanium);
-      }
-    }
-    return m;
+    return buildSenetPanels({mesh,box,tube,tri,quad,join,shade});
   }
   function surveyCollar(quarter){
     const key='survey-collar-'+(quarter??'whole');if(cache[key])return cache[key];
@@ -7272,6 +7264,12 @@
   }
   globalThis.Landmarks=Object.freeze({
     tobinWorkshop:()=>cache.tobinWorkshop??=buildTobinShop({mesh,box,tube,quad,cap,panel:mappedRoomPanel}),
+    tobinCastor:()=>cache.tobinCastor??=buildTobinCastor({mesh,tube}),
+    tobinPanelCart:()=>cache.tobinPanelCart??=buildTobinPanelCart({mesh,box,tube}),
+    tobinLoanCoat:()=>cache.tobinLoanCoat??=buildTobinLoanCoat({mesh,tube,quad}),
+    tobinDocket:()=>cache.tobinDocket??=buildTobinDocket({mesh,box,quad}),
+    tobinInk:()=>{if(!cache.tobinInk){const m=mesh();tube(m,[0,0,0],[0,1,0],.00062,.00062,'#514b44',6);cache.tobinInk=m}return cache.tobinInk},
+    tobinPassage:()=>cache.tobinPassage??=buildTobinPassage({mesh,box,tube,panel:mappedRoomPanel}),
     tobinDoor:()=>cache.tobinDoor??=buildTobinDoor({mesh,box,tube,panel:mappedRoomPanel}),
     tobinRain:()=>cache.tobinRain??=buildTobinRain({mesh,tube}),
     tobinQuay:()=>cache.tobinQuay??=buildTobinQuay({mesh,box,tube,panel:mappedRoomPanel}),

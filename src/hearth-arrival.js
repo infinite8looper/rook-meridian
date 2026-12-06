@@ -100,10 +100,10 @@ function arrivalActor(actor,t){
  const origin=V.sub(waist,V.mul(body[1],.88)),neck=mountToWorld([0,1.392,0],origin,body,1);
  const family=role==='father'||role==='daughter';
  const pub=role==='kade'||role==='bartender';
- const lookout=role==='lookout',shipwright=role==='tobin';
- const skin='art/deck-heads.webp',scientist=role==='van-esch',fitter=role==='mair',civil=role==='rook'||role==='doctor'||scientist||fitter||lookout||shipwright,tailored=civil||role==='kez'||family||pub;
- const clothes=shipwright?'art/greyhaven-shipwright.webp':lookout?'art/lantern-lookout.webp':fitter?'art/lantern-fitter.webp':scientist?'art/beckford-researcher.webp':pub?'art/hearth-bar-workwear.webp':role==='kez'||family?'art/arrival-travelwear.webp':civil?'art/arrival-workwear.webp':'art/deck-uniforms.webp';
- const portrait=scientist||fitter||lookout||shipwright?clothes:pub?'art/hearth-bar-cast.webp':family?'art/arrival-family.webp':civil?'art/arrival-faces.webp':role==='kez'?'art/arrival-survivors.webp':skin;
+ const lookout=role==='lookout',shipwright=role==='tobin',fieldworker=role==='senet';
+ const skin='art/deck-heads.webp',scientist=role==='van-esch',fitter=role==='mair',civil=role==='rook'||role==='doctor'||scientist||fitter||lookout||shipwright||fieldworker,tailored=civil||role==='kez'||family||pub;
+ const clothes=fieldworker?'art/senet-fieldwork.webp':shipwright?'art/greyhaven-shipwright.webp':lookout?'art/lantern-lookout.webp':fitter?'art/lantern-fitter.webp':scientist?'art/beckford-researcher.webp':pub?'art/hearth-bar-workwear.webp':role==='kez'||family?'art/arrival-travelwear.webp':civil?'art/arrival-workwear.webp':'art/deck-uniforms.webp';
+ const portrait=scientist||fitter||lookout||shipwright||fieldworker?clothes:pub?'art/hearth-bar-cast.webp':family?'art/arrival-family.webp':civil?'art/arrival-faces.webp':role==='kez'?'art/arrival-survivors.webp':skin;
  const headTexture=pub||civil?'art/'+role+'-skin.webp':family?'art/family-head-wrap.webp':role==='kez'?'art/survivor-head-wrap.webp':portrait;
  const clinical=role==='doctor'||role==='porter'||role==='orderly',medicalMesh=role==='rook'||!civil&&clinical;
  const color=role==='kez'?'#a8a77d':role==='porter'?'#b1c4bc':role==='orderly'?'#c8bcaa':'#ffffff';

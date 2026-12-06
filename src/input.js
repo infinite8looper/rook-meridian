@@ -194,7 +194,7 @@ function tickSoundtrack(dt){
 }
 function timedHearthPerformance(){
  return mode==='cine'&&(cinema?.chapter.haven||cinema?.chapter.hearthArrival)||mode==='station'&&(
-  (lastPortTab==='bar'||lastPortTab==='outfit')&&!!p?.recruitment||lastPortTab==='beckford'&&atBeckford()||lastPortTab==='refuge'&&!!outlawRoom());
+  (lastPortTab==='bar'||lastPortTab==='outfit')&&!!p?.recruitment||lastPortTab==='beckford'&&atBeckford()||lastPortTab==='refuge'&&!!outlawRoom()||lastPortTab==='expedition'&&!!p.mission?.shopVisit);
 }
 function gameLoop(now){
  const canvasWait=renderer.canvasFrameEnd==null?0:performance.now()-renderer.canvasFrameEnd;

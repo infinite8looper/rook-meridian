@@ -40,6 +40,17 @@ def print_receipt():
     draw.rounded_rectangle((5, 655, 762, 761), 12, outline=(180, 158, 117), width=3)
     draw.text((384, 707), "E. ROOK    /    APPRENTICE", font=font(49), fill=(224, 204, 163), anchor="mm")
     image.save(Path("assets/art/tobin-receipt.webp"), quality=95, method=6)
+    docket = Image.fromarray(np.uint8(np.clip(stock[:512], 0, 255)))
+    sheet = ImageDraw.Draw(docket)
+    sheet.rectangle((18, 16, 749, 496), outline=(146, 131, 98), width=3)
+    sheet.text((40, 32), "GOLDEN ANCHOR", fill=ink, font=font(51))
+    sheet.text((40, 111), "FIELD SAMPLE   /   TRANSFER", fill=ink, font=font(33))
+    sheet.line((40, 174, 725, 174), fill=ink, width=3)
+    sheet.text((40, 202), "N. IVES     •     CUTS 01 + 02", fill=ink, font=font(29))
+    sheet.text((40, 267), "RECEIVED AT GREYHAVEN", fill=ink, font=font(29))
+    sheet.line((44, 411, 715, 411), fill=ink, width=2)
+    sheet.text((42, 428), "RECEIVING SCIENTIST", fill=ink, font=font(22))
+    docket.save(Path("assets/art/tobin-panel-docket.webp"), quality=95, method=6)
 
 
 if __name__ == "__main__":

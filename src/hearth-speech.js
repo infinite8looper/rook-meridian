@@ -164,6 +164,90 @@ const hearthSpeech={
   "seconds": 5.12,
   "envelope": "#############U`O#`JbbbbM1#####+;KW\\Lb^]\\P2#-8##BKA##>JD>5*#############.#\\aKbGN\\8Cb]M#,C4@9##(EA3######"
  },
+ "Tobin\nYou said you’d be back after the university run. Every time that door rattled I set a second cup out. Where have you been, lad?": {
+  "seconds": 6.8,
+  "envelope": "#######6##bY4RC>R9VZS>&SI#LNUSbSRNbb9#=HL:HD?8%#######53B5$LMGIKD,,YUXIEZSSQW6########0,#PFA##VE8H8+LR#>9.##########K\\bLQbbASY=<;730####"
+ },
+ "Tobin\nNami Kade. The voice off my receiver. Tobin Vale, proprietor, night watchman and the only man in Greyhaven who can make that kettle work.": {
+  "seconds": 7.6,
+  "envelope": "######.X`Rb?$?bZXE-&#########M:bbb1#Z_E#INOV7##b[:;0#########XbMaNGIZSMA+##########JF#B^bZW^RJWVM1RZP$#6NHLHOWV^QZKWMMB/Lb[\\FUG5A;D-<CMN)#KE##;IIB7NI1##"
+ },
+ "Elias Rook\nHe gave me the bed over the shop when I was nine. Paid me to sort screws. Years later I found out he mixed them up again every night.": {
+  "seconds": 7.92,
+  "envelope": "##########DKJb_KR^FP?>baVbR>N95##b\\ZS%=SQQOK7#NTOLE=7-###########2[\\MATEI/##LNC###1KPF=5###############+bbCFbbZOYYR-#VQMKWZTS8DEKO1##FJNG#;41@?<889#7;;@@?7####"
+ },
+ "Kade\nHe must have run out of screws. Is that when you started taking ships apart?": {
+  "seconds": 4.48,
+  "envelope": "######LXWS1#D\\6AbbbbbRV.###.PZ[YYA##############CH'#b_X*N\\[V)#U`O`5#TZ#1S8#O&#F###FZRML###"
+ },
+ "Mara Senet\nI watched the last worker get on the tram. Nobody left the apron behind them. I came round the long way, just in case.": {
+  "seconds": 8.16,
+  "envelope": "#########H[TbbT####LP^b_G###4bbY8#7?1(F=HE>D###?HFA;3/+$#########+H_]@bL]DXU2##4>2Q[&##:6587.:FHGB334.+%###########7?#+Y_VZba^ZUYO_bbbYPO_aULJ6#0QH##BF8##=KD:######"
+ },
+ "Tobin\nDoctor Senet, is it? Let me get you away from that window. Elias had a talent for bringing strays home. First time one of them ever had a doctorate.": {
+  "seconds": 8.32,
+  "envelope": "########SR31Y.#Sb[\\SEbR7R5#########DKTH_`+AbbbbbR#KN[T<;bVJNC4########5SZRTSUP#$MEX2#;UUURJ.#?<1^XS\\U;##BbY`:+MYTD:.##############]Z'#F\\UQ]b[^=_LQXKaRIUI`7Q][?#.@9/###"
+ },
+ "Elias Rook\nThey burned her station, Tobin. I need somewhere she can sit down without giving a desk clerk her name.": {
+  "seconds": 6,
+  "envelope": "##############VbBTb_^B_O##ObbT'1KG0+CRJ5FJ:'#############>W[T6#Db`XYV+#F$LE#Ab9$T[VPHC;GH9#QQCMID/AWL'###<:-#(:DGMKFD9+#"
+ },
+ "Kade\nDoctor, you had those same marks on the field panels. With the stone here beside them, can you read what they say?": {
+  "seconds": 5.28,
+  "envelope": "###RI+#?<5#####CbNP`Bb`(##bbb_]\\@#5OLH##bbC#$@>:622###B#A'##VW\\ZMQP/D#EOP052..########0UY^DT_REO$YJ#:PLE9#"
+ },
+ "Mara Senet\nLet me have Nell’s rack the way she packed it. The order of the cuts matters. Hold it steady while I put my name on the receipt.": {
+  "seconds": 8.16,
+  "envelope": "########?b`&F\\ZIQ^`8HX^abbR/46?b^N4###IH2_]Q.#3A#)2C<###0,############K]bbb]R[VI+D@%.<I(##:JGH?20*$###########(Xbb[WK####LYWCC>4FEKPB#'?>/DDDENPPIBEA>@4D*##/E1#####"
+ },
+ "Kade\nThen we find Quill. If he had a regular pilot, somebody sold that pilot fuel. I can start with the Greenwater receipts.": {
+  "seconds": 6.96,
+  "envelope": "#####0bbY\\bF#WRQ8-$[[VXI<.##CGMFYIb\\0bbP#$5PRQXP@*#######DQRBS<#(bbTM]=###FKC<##5;74.)##################=4HN%#PYL5G<E(Q`b[YZRQGCD##<>5######"
+ },
+ "Elias Rook\nThat was my next question. I was rather hoping for an answer that involved staying dry.": {
+  "seconds": 6.16,
+  "envelope": "#######################bb]AbTZbbbb`L###&;L8##)5*###########DLF@'Lbba?TFB[M#BH>#+MDCGIHG;##6<95GAC@,INMC'##'JAD<1/AG><5.%####"
+ },
+ "Kade\nSenet needs time with the panels. I’ll go through the manifests. You know the local brokers, Elias. Find a paying flight. Eight people came off that freighter with nothing.": {
+  "seconds": 8.96,
+  "envelope": "#####XbbbBObb-##$@[\\VQP#G#(LUTRKG8#####:TZ9bZ,0PEHLJF@#22,###############C[bbaBb]aa1OK&MYS#580#972.,*'##########Q[]J[#-KSOL.#;JFC:####FU<##(K;0_^^;#-OOUTB#@K0##>SPLW:S3#?FA+#(%####"
+ },
+ "Tobin\nYou heard the lady. A bed upstairs I can give you. Eight breakfasts are going to make a sizable hole in my accounts.": {
+  "seconds": 5.84,
+  "envelope": "#####9`O`[5_RY]JO<######H=Tb^\\R/##8b\\XXGMI&VRIb:J:#########RX>#CbW+#KC##B[:^aUENGTU'O7#L^UN>CKbO@Yb]RDDGFC;#?J=1#####"
+ },
+ "Elias Rook\nThat was my coat you just gave her. You kept it all this time?": {
+  "seconds": 4.08,
+  "envelope": "###############=bbaB_bY&-5bbI+K;#N<##J^[T/;6)######2#3]/#SS_ba[>W:##/HMIGC.#######"
+ },
+ "Tobin\nKept the sleeve you burned on my soldering iron, too. I thought she might like to know what a careful pilot she’d hired.": {
+  "seconds": 5.36,
+  "envelope": "####^J#:6#0bbYBGH3Gbb]NXLMND##\\bbPaUPX]YRMI1#QbP7########*1#NH'#DNVQFUXG#>QVTY^KE#>\\N#O<#1Z`TQG##9K27F@890##"
+ },
+ "Elias Rook\nNext time I come home, I’m coming in through the back.": {
+  "seconds": 3.2,
+  "envelope": "#############aP##abWZR#\\bSVbbVE,#######->#^YWXZUH0MCH2OLA3######"
+ },
+ "Tobin\nElias, if you keep bringing people home in the rain I’ll need another row of hooks. Which one of you wants the kettle?": {
+  "seconds": 5.68,
+  "envelope": "####5RX_bbY-##&JB#N3#VL(MbbbY:N_5T^J]X[RNPObRRQGLLJLSLVNOTNVMXTJG5$QM2###################)\\/-ZbbTFUFUYH##D&)UNI>*#"
+ },
+ "Elias Rook\nTobin, this is Nami. That’s Doctor Senet. She needs a quiet place to work and we need to find an archaeologist who stopped writing home.": {
+  "seconds": 7.28,
+  "envelope": "############_bbCXO3##A]*JR<bb_ZOOF0####)UQ###bU=#<B##MXKE6##########BVQQ6;A)*bb`Z),abA#8TJZQC#CLOWZYP2A#KSPIOMSP6#KOPPME+:5##92##QK@#5QMDD<1?@@7-#"
+ },
+ "Mara Senet\nI can read part of this, with time. I still need Rowan Quill. Last time he disappeared for a field season he left his itinerary with a pilot out in Greenwater.": {
+  "seconds": 10,
+  "envelope": "#########6O_L'C]\\QbbU#.=QXFO.'F;##2@###,>MPJA;2(%##########6>###>\\VabaM4@bbbbQG'-BQPLG</###########I`^J###LVNRL>J#35#:OT2#5PK+##Fab`I###>C8#*3/,-BTb[+#F0WWJ##V[XQWPGCD<J8C##0@SUKD3JM3>C*AabbQ>CC5).###"
+ },
+ "Tobin\nThen work here. I’ll put your freighter down in the book as an engine job. Nami, there’s a dry coat on the end hook.": {
+  "seconds": 6.16,
+  "envelope": "#####/bUPXb]6%KbbJ/$#######9F#OZ&B@#@[UBY4YRPNQJP;1bbF#VB?NSWO?IIC?M?:&##########DUSJXC#######PZ9I:Bb]Q'.Y`YEMIIAPS[OC2GYL%#"
+ },
+ "Kade\nThat’s kind of you. Elias said the bed upstairs was his once. I can see why he wanted to come home.": {
+  "seconds": 5.52,
+  "envelope": "###7<#(F\\bbZUb^^K;'######%=BJMM<##TH)G9Y[SO###Vb`_;/Q1#TD:GTZP;%#############2'>P1#bbY`UN[YYYI#3-&PPGU^K;3#####"
+ },
  "Bartender\nThe woman by the window is Kade. Take your change with you, pilot. Last man who left money on my counter never came back for it.": {
   "seconds": 8.48,
   "envelope": "###8bNZbY^XSH\\YF_KUbVVP\\UTH##'2NZUMI<'########U^:#Sa(#3abXTBAY;#:GTM2#6FEB<;1######Ub_[U:##=UUSSID>QG\\S'##JT[WTU]MXNOQOD#(0KNO<@PG5######JbbbVQbL#2T_SF'WO<###AE=91#######"

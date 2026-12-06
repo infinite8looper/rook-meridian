@@ -351,7 +351,7 @@ function notebookModel(e,r){
  if(e.id==='greyhaven-tool-tin'){
   view.extra=()=>{
    for(const [part,at,basis] of [['nameplate',[0,0,0],V.basis()],['receipt',[0,0,0],V.basis()],['tray',[0,.081,0],V.basis()],
-     ['lid',[0,.144,-.133],V.basis(0,1.91)],['latch',[0,.124,.14],V.basis(0,-1.22)]]){
+     ['lid',[0,.144,-.133],V.basis(0,1.91)],['latch',[.270,.124,.084],V.basis(Math.PI/2,-1.22)]]){
      r.mesh('Apprentice tin '+part,()=>Landmarks.tobinTin(part),V.add(view.position,V.mul(at,scale)),scale,basis,17);
    }
   };

@@ -5530,7 +5530,7 @@ test('Rook keeps hold of the working hasp, lid and tray with both sleeves above 
  const run=game();run(`p=newPilot('classic');Object.assign(p,{chapter:3,system:'Leeds',port:'Leeds'});
  p.mission={source:'story',index:3,step:allStory()[3].steps.findIndex(s=>s.refugeRoom==='tobin'),n:0,departureRevision:2,refugeLine:6,system:p.system};
  spawnLocal();showOutlawRoom();const s=p.mission.tobinBench;s.slide=1;s.target=2;s.age=4;s.offered=true;
- let person,grip,slip=0,penetration=0,released=true;
+ let person,grip,slip=0,penetration=0,released=true,clearLid=true;
  renderer.mesh=(key,build,at,k,axes)=>{
    if(typeof key!=='string')return;
    if(key.startsWith('arrival uniform '))person=key.slice(16);
@@ -5540,17 +5540,20 @@ test('Rook keeps hold of the working hasp, lid and tray with both sleeves above 
    for(let j=0;j<m.p.length;j+=18){
      const v=mountToWorld(m.p.slice(j,j+3),at,axes,k);
      if(Math.abs(v[0])<1.09&&v[2]>-.421&&v[2]<.442)penetration=Math.max(penetration,tobinCounterHeight-v[1]);
+     const lid=V.basis(0,pose.lid).map(axis=>V.dot(axis,V.sub(v,V.add(pose.at,[0,.144,-.133]))));
+     if(Math.abs(lid[0])<.212&&lid[2]>.002&&lid[2]<.261&&lid[1]>.001&&lid[1]<.040)clearLid=false;
+     if(s.travel<=.39&&Math.abs(v[0]-pose.at[0])<.213&&Math.abs(v[2]-pose.at[2])<.128&&v[1]<pose.at[1]+.144)clearLid=false;
      if(s.travel===2&&Math.abs(v[0]-pose.tray[0])<.201&&Math.abs(v[2]-pose.tray[2])<.121&&v[1]<pose.tray[1]+.049)released=false;
    }
  };
- for(let i=0;i<=100;i++){
-   const t=i/50;s.travel=t;renderTobinWorkshop(0);const q=tobinTinPose(1,t);
-   const point=t<=.24?mountToWorld([0,.028,.005],V.add(q.at,[0,.124,.14]),V.basis(0,-q.latch),1):
-     t>=.39&&t<=.85?mountToWorld([.027,.078,.13],V.add(q.at,[0,.144,-.133]),V.basis(0,q.lid),1):
-     t>=1.12&&t<=1.85?V.add(q.tray,[.117,.083,-.083]):null;
+ for(let i=0;i<=250;i++){
+   const t=i/125;s.travel=t;renderTobinWorkshop(0);const q=tobinTinPose(1,t);
+   const point=t<=.24?tobinCatchPose(q).grasp:
+     t>=.39&&t<=.85?mountToWorld([.274,.026,.170],V.add(q.at,[0,.144,-.133]),V.basis(0,q.lid),1):
+     t>=1.12&&t<=1.85?V.add(q.tray,[.117,.083,.049]):null;
    if(point)slip=Math.max(slip,dist(grip,point));
  }`);
- assert.ok(run('slip<.001&&penetration<.003&&released'),JSON.stringify(run('({slip,penetration,released})')));
+ assert.ok(run('slip<.001&&penetration<.003&&released&&clearLid'),JSON.stringify(run('({slip,penetration,released,clearLid})')));
 });
 
 test('the university summons plots public gates after the transmission and respects a previously discovered shortcut',()=>{
@@ -9820,6 +9823,39 @@ test('Tobin keeps the excavation rack aboard until signed and resumes the worksh
  const home=p.senetSheltered&&p.chapter===5&&p.rank>=10&&p.rep['Bounty Hunters Guild']===-70&&p.rep['Bretonia Police']===0&&p.rep['Liberty Navy']===-90;`);
  assert.equal(run('count'),21);
  for(const name of ['legacy','held','restored','signed','onward','home'])assert.ok(run(name),name);
+});
+
+test('Senet writes the saved custody signature with the pencil held between her fingers',()=>{
+ const run=game(true);
+ run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ p=newPilot('classic');Object.assign(p,{system:'Leeds',port:'Leeds',chapter:4,senetPanels:'aboard'});
+ p.mission={source:'story',index:4,step:ClassicStory[4].steps.findIndex(s=>s.quillRoom==='shop'),n:0,system:p.system,quillRevision:1,wickPassage:true};
+ spawnLocal();showExpeditionRoom();
+ for(let i=0;i<tobinHomeLines.indexOf('shopRack');i++){updateTobinHome(2.8);expeditionRoomAction('next')}
+ const visit=p.mission.shopVisit;let role='',grip,tip,actual,ink=0,miss=0,onPaper=0;
+ renderer.mesh=(key,build,at,size,axes)=>{
+   if(typeof key!=='string')return;
+   if(key.startsWith('arrival uniform '))role=key.slice(16);
+   if(key==='Lantern tally pencil'){tip=at;grip=mountToWorld([0,.044,0],at,axes,size)}
+   if(key==='ledger writing hand 1'&&role==='senet')actual=mountToWorld([-.031,-.037,.117],at,axes,size);
+   if(key==='Senet pencil stroke')ink++;
+ };
+ updateTobinHome(4);const poised=visit.walk===1&&visit.aisle===1&&visit.rackSlide===1&&visit.signature===0&&p.senetPanels==='aboard'&&tip[1]>rackDocketAt[1]+.04;
+ counter.heading=.75;counter.zoom=1.5;counter.tilt=.56;updateTobinHome(.02);save();startPilot('classic');
+ const rotated=p.mission.shopVisit.heading===.75&&counter.zoom===1.5&&counter.tilt===.56;
+ expeditionRoomAction('receipt');let restoredStroke=false,last=0,backtrack=false;
+ for(let i=0;i<135;i++){
+   const v=p.mission.shopVisit;ink=0;renderTobinHome(.02);
+   if(v.penTravel<3.72)miss=Math.max(miss,dist(actual,grip));
+   if(v.signature>0&&v.signature<1){onPaper++;miss=Math.max(miss,dist(tip,senetSignature(v.signature)))}
+   if(v.signature<last)backtrack=true;last=v.signature;
+   if(i===48){save();startPilot('classic');restoredStroke=p.mission.shopVisit.signature===last&&last>0&&last<1}
+ }
+ const marks=ink;renderTobinHome(.45);const complete=p.mission.shopVisit.signature===1&&marks===13;
+ const stowed=tip[1]<rackDocketAt[1]+.011&&p.senetPanels==='delivered';
+ `);
+ for(const k of ['poised','rotated','restoredStroke','complete','stowed'])assert.ok(run(k),k);
+ assert.ok(run('miss')<.001);assert.ok(run('onPaper')>60);assert.equal(run('backtrack'),false);
 });
 
 test('Hollis dispatch keeps the launch clearance for twelve seconds and plots the known route after Kade signs off',()=>{

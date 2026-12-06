@@ -237,6 +237,7 @@ def bake(raw, uv, faces, charts, only=None):
         ("hearth-bar-cast",1,"bartender",[.698,.560,.487,.362,.308,.025],[.700,.568,.490,.368,.313,.025]),
         ("arrival-faces",0,"rook",[.688,.543,.471,.345,.294,.024],[.678,.550,.467,.344,.300,.027]),
         ("arrival-faces",1,"doctor",[.687,.545,.465,.346,.296,.031],[.682,.549,.472,.348,.300,.025]),
+        ("senet-fieldwork",0,"senet",[.727,.621,.534,.420,.374,.067],[.658,.559,.475,.376,.334,.062]),
         ("greyhaven-shipwright",0,"tobin",[.755,.624,.549,.405,.348,.013],[.734,.610,.540,.392,.346,.016]),
         ("lantern-lookout",0,"lookout",[.707,.577,.504,.380,.321,.010],[.659,.544,.473,.361,.316,.015]),
         ("lantern-fitter",0,"mair",[.701,.584,.492,.388,.335,.014],[.681,.569,.466,.367,.321,.019]),
@@ -250,12 +251,12 @@ def bake(raw, uv, faces, charts, only=None):
         def sample(tile,u,v):
             xy=np.vstack((v*(mid-1),u*(mid-1)))
             return np.stack([map_coordinates(tile[:,:,k].astype(float),xy,order=1,mode="nearest") for k in range(3)],axis=1)
-        f_u=(.523 if role=="van-esch" else .512)-.345*x
+        f_u=(.553 if role=="senet" else .523 if role=="van-esch" else .512)-.345*x
         neck=smooth((6.34-y)/.22)
         f_u=.512+(f_u-.512)*(1-.58*neck)
         front_v=np.interp(y,heights,front_marks)+.053*np.clip((6.2-y)/.28,0,1)
         side_v=np.interp(y,heights,profile_marks)+.054*np.clip((6.2-y)/.28,0,1)
-        side_u=(.476 if role=="tobin" else .486 if role=="lookout" else .511 if role=="mair" else .460 if role=="van-esch" else .427)+.241*z
+        side_u=(.524 if role=="senet" else .476 if role=="tobin" else .486 if role=="lookout" else .511 if role=="mair" else .460 if role=="van-esch" else .427)+.241*z
         # The underside of the chin occludes the far cheek in profile.
         # Below it, sample the photographed neck between collar and jaw.
         side_u=side_u*(1-neck)+(.490+.057*z)*neck
@@ -311,7 +312,7 @@ def bake_warrant_screen():
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("obj",type=Path)
-    parser.add_argument("--role",choices=["rook","doctor","bartender","kade","van-esch","mair","lookout","tobin"])
+    parser.add_argument("--role",choices=["rook","doctor","bartender","kade","van-esch","mair","lookout","tobin","senet"])
     args=parser.parse_args()
     raw,xyz,normals,uv,faces,charts=read_head(args.obj)
     if not args.role or args.role=="tobin":

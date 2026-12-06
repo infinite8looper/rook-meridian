@@ -455,9 +455,18 @@ async function preparePreview(scene){
   paint=()=>{renderWorld(flightCamera(1/30),true);resizeOverlay();updateHUD()};
  }else if(scene.kind==='tobinHome'){
   mission(4,'quillRoom','shop');p.senetPanels='aboard';p.mission.wickPassage=true;spawnLocal();showExpeditionRoom();
-  p.mission.quillLine=tobinHomeLines.indexOf(scene.cue);showTobinHome();
+  const wanted=tobinHomeLines.indexOf(scene.cue);
+  if(wanted<0)throw Error('Unknown workshop cue '+scene.cue);
+  while((p.mission.quillLine||0)<wanted){
+    const current=tobinHomeLines[p.mission.quillLine||0];
+    updateTobinHome(3);
+    const key=current==='shopRack'?'receipt':'next';
+    ui.querySelector('[data-action="expedition:'+key+'"]').click();
+  }
+  if(tobinHomeLines[p.mission.quillLine||0]!==scene.cue)throw Error('Wrong Greyhaven conversation');
   if(!p.mission.shopVisit||!ui.querySelector(scene.cue==='shopRack'?'[data-action="expedition:receipt"]':'.hearth-dialogue'))throw Error('Missing workshop action');
-  paint=()=>{if(scene.cue==='shopRack')viewerFrame(0);else drawTobinRain(4.7)};
+  for(let i=0;i<(scene.elapsed??12);i++)updateTobinHome(.2);
+  paint=()=>renderTobinHome(0);
  }else if(scene.kind==='goldenGround'){
   mission(4,'quillRoom','dig');p.riftSurvey=1;p.mission.universityOffer=true;spawnLocal();
   beginGoldenVisit();const visit=p.mission.goldenVisit;
