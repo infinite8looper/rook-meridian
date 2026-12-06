@@ -132,10 +132,10 @@ function companyFireTick(state,launcher,dt){
  return state.phase>=0&&state.fireTick;
 }
 function companyTargetKey(target){return target===flight?'pilot':combatAttackerId(target)}
-function companyAimPoint(e,target,lead,angle=(e.pilotLevel===10?5:4)*Math.PI/180,origin=e.pos,playerPower=1.1){
+function companyAimPoint(e,target,lead,angle=(e.pilotLevel===10?5:4)*Math.PI/180,origin=e.pos,playerPower=1.1,npcPower=6){
  const speedSq=V.dot(target.vel||[0,0,0],target.vel||[0,0,0]);
  if(target===flight&&speedSq<10)return lead;
- const spread=Math.random()**(target===flight?playerPower:6)*angle;
+ const spread=Math.random()**(target===flight?playerPower:npcPower)*angle;
  if(spread<=.01)return lead;
  const dir=V.sub(lead,origin),bearing=Math.random()*2*Math.PI;
  const frame=lookAt(origin,lead).basis,off=V.add(V.mul(frame[0],Math.cos(bearing)),V.mul(frame[1],Math.sin(bearing)));

@@ -54,7 +54,7 @@ function innerSeal(s){
  if(field&&s.innerFlight.opened!=null)world=world.filter(q=>q!==field);
 }
 function buildInnerSphere(s){
- const r=s.innerFlight,wing=p.mission.sphereWing,gun=U.guns.findIndex(g=>g.name==='Lucero Mk II');
+ const r=s.innerFlight,wing=p.mission.sphereWing;
  // Earlier saves could queue the first sight of the shield on the automated
  // approach, after Kade had already announced its collapse.
  if(r.opened!=null){
@@ -78,11 +78,8 @@ function buildInnerSphere(s){
   if(wing[role])pilots.push([role,name+(i?' Two':' Lead'),'Anubis',[-100,-50,-75,-25][group],group,i]);
  }
  for(const [role,name,type,height,group,i] of pilots){
-  const before=wing[role]||{},hardware={};
-  for(const key of ['health','shield','fittingHealth','missileStock','torpedoStock','mineStock','cmStock','disruptorStock','rackFeed'])if(before[key]!=null)hardware[key]=before[key];
   const slot=[group==null?0:group%2?65:-65,height,i?-60:0];
-  rescueActor(role,name,Models.shipIndex(type),V.add(innerInlet,V.add(slot,[0,0,540])),group==null?990:group===0?970:680,false,
-   {innerSlot:slot,innerGroup:group,passSlot:i||0,gunIndex:gun,gunLoadout:[gun,gun,gun],...(group===0?{launcherIndex:U.secondaries.findIndex(w=>w.kind==='torpedo')}:{}),...hardware});
+  spawnSphereEscort(role,name,type,V.add(innerInlet,V.add(slot,[0,0,540])),{innerSlot:slot,innerGroup:group,passSlot:i||0},wing[role]);
  }
  for(const [i,pos] of innerCrystals.entries())rescueActor('crystal'+i,'City power crystal '+(i+1),39,pos.slice(),innerCrystalHull,true,
   {innerCrystal:i,spherePart:'cityPowerSupply',r:485,scale:1,structure:true,shield:0,faction:'Nomads'});

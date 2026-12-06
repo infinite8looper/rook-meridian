@@ -37,7 +37,7 @@ function outerSphereSeals(s){
  if(s.phase==='cross'&&shield)world=world.filter(e=>e!==shield);
 }
 function buildOuterSphere(s){
- const r=s.outerFlight,wing=p.mission.sphereWing,gun=U.guns.findIndex(g=>g.name==='Lucero Mk II'),pulse=U.guns.findIndex(g=>g.registry==='Nomad Laser D10');
+ const r=s.outerFlight,wing=p.mission.sphereWing,pulse=U.guns.findIndex(g=>g.registry==='Nomad Laser D10');
  const oldDifficulty={109:'Cadet',160:'Normal',216:'Ace'}[r.guardHull];
  if(!r.guardHull||oldDifficulty){
   const oldHull=r.guardHull||275;
@@ -78,10 +78,8 @@ function buildOuterSphere(s){
   spawnWing(role,(g===0?'Reserve bomber · ':'')+name+(i?' Two':' Lead'),'Anubis',V.add(slot,[i*-45,0,i*14]),g,i);
  }
  function spawnWing(role,name,type,slot,group,passSlot=0){
-  const previous=wing[role]||{},pos=V.add(entry,V.add(slot,[role==='orrel'?75:0,65,40]));
-  const equipment={};for(const key of ['shield','health','fittingHealth','missileStock','torpedoStock','mineStock','cmStock','disruptorStock','rackFeed'])if(previous[key]!=null)equipment[key]=previous[key];
-  rescueActor(role,name,Models.shipIndex(type),pos,group==null?990:group===0?970:680,false,
-   {outerSlot:slot,outerPair:group,passSlot,gunIndex:gun,gunLoadout:[gun,gun,gun],...(group===0?{launcherIndex:U.secondaries.findIndex(w=>w.kind==='torpedo')}:{}),...equipment});
+  const pos=V.add(entry,V.add(slot,[role==='orrel'?75:0,65,40]));
+  spawnSphereEscort(role,name,type,pos,{outerSlot:slot,outerPair:group,passSlot},wing[role]);
  }
  for(const [i,site] of outerBatterySites.entries()){
   rescueActor('outerBattery'+i,'Outer wall turret '+(i+1),39,site.slice(0,3),outerTowerHull,true,{

@@ -430,6 +430,7 @@ function snapshotExpedition(){
  const s=p?.mission?.expeditionState;if(!s||s.leg!==expeditionLeg()||p.mission.system!==p.system)return;
  const surveyed=s.eisenmarkApproach||s.eisenmarkInspection||s.forgeConvoy||s.amberDefense||s.forgeSortie||s.tidalFlight||s.vigilDeparture||s.vigilAmbush||s.vigilFold||s.vigilArray||s.prisonArrival||s.prisonEscape||s.prisonReturn||s.plasmaWatch||s.colonyRescue||s.ridgeFlight||s.liftRun||s.gateSortie||s.outerFlight||s.innerFlight;if(surveyed)saveFieldHelm(surveyed);
  const sphere=s.innerFlight||s.outerFlight;if(sphere)sphere.emitterRounds=saveSphereEmitterRounds();
+ if(sphere||s.gateSortie)saveSphereEscortFire(sphere||s.gateSortie);
  const ships=expeditionShips();if(!ships.length)return;
  if(s.innerFlight&&mode==='flight'){const selected=target();s.innerFlight.focus=selected?.expeditionRole||selected?.spherePart||null}
  if(s.silverFlight?.battle)snapshotCedarMissiles(s.silverFlight.battle);
@@ -463,6 +464,7 @@ function snapshotExpedition(){
  if(s.escapeCollar?.formation&&mode==='flight')s.escapeCollar.following=flight.autoMode==='formation'&&getE(flight.auto)?.expeditionRole==='kade';
  if(s.boreLeg!=null)s.boreDriving=!!getE(flight.auto)?.archRoute;
  for(const e of ships)s.ships[e.expeditionRole]={...storyCombatCondition(e),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,cloak:e.cloak,
+  ...(e.escortFit?{escortFit:JSON.parse(JSON.stringify(e.escortFit)),mountAim:e.mountAim}:{}),
   ...(e.cedarGunStates?{cedarGunScan:e.cedarGunScan,cedarGunStates:e.cedarGunStates}:{}),
   ...(e.sphereGunnery?{sphereGunnery:e.sphereGunnery}:{}),
   ...(sphereInterceptor(e)?{guardBots:e.guardBots,mountAim:e.mountAim}:{}),
@@ -482,6 +484,7 @@ function snapshotExpedition(){
 function resumeExpeditionLane(){
  const state=p.mission?.expeditionState;
  const sphere=state?.innerFlight||state?.outerFlight;if(sphere)restoreSphereEmitterRounds(sphere);
+ if(sphere||state?.gateSortie)restoreSphereEscortFire(sphere||state.gateSortie);
  if(state?.vigilDeparture&&state.transit?.velocity){
   const t=state.transit,e=t.mouth?rescueMouth(t.mouth):resolveEscortLane(t);if(e){
    transit={...t.motion,e,gate:e.id};flight.vel=t.velocity.slice();flight.speed=V.len(flight.vel);
@@ -866,6 +869,7 @@ function expeditionVictim(e){
  return null;
 }
 function moveExpedition(e,dt){
+ if(e.escortFit)updateSphereEscort(e,dt);
  const s=expeditionState(),role=e.expeditionRole;
  if(moveMargravineContact(e,s,dt)||moveMargravineFlyby(e,s,dt))return true;
  if(moveWickPassageShip(e,s,dt))return true;

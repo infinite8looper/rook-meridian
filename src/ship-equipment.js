@@ -428,7 +428,12 @@ function visitNpcEquipment(e,r){
   r.mesh(rack.key,rack.model,rack.pos,.69,rack.basis);
   if(!p.mission?.expeditionState?.salvo?.[e.expeditionRole])r.mesh('rack-missile-torpedo',()=>missileBody('torpedo'),rack.pos,.52,rack.basis);
  }
- for(const mount of npcLauncherMounts(e)){
+ if(e.escortFit)for(const type of ['mine','countermeasure']){
+  const rack=sphereEscortDispenser(e,type);
+  r.mesh('dispenser-'+rack.spec.id,()=>rack.mesh,rack.center,rack.size,rack.axes);
+ }
+ const launchers=npcLauncherMounts(e);
+ for(const mount of launchers){
   if(mount.key==='depotTube'){
    const rack=starkillerRack(e),spec=U.secondaries[mount.index];r.fitting?.(mount);
    r.mesh(rack.key,rack.model,rack.pos,.47,rack.basis);
@@ -438,7 +443,8 @@ function visitNpcEquipment(e,r){
   const disrupt=mount.key==='disruptor',spec=U.secondaries[mount.index],rack=npcLauncherRack(e,mount.key);
   r.fitting?.(mount);
   r.mesh(rack.key,rack.model,rack.pos,.39,rack.basis);
-  const stock=disrupt?e.disruptorStock:e.missileStock,delay=disrupt?0:e.rackFeed||0;
+  const rail=e.escortFit?.rails[mount.key==='launcher'?0:1];
+  const stock=rail?e.missileStock-launchers.indexOf(mount):disrupt?e.disruptorStock:e.missileStock,delay=rail?rail.feed:disrupt?0:e.rackFeed||0;
   if(stock>0&&delay<=1.1){
    const feed=clamp(delay/1.1,0,1),pos=V.add(rack.pos,V.mul(rack.basis[2],-.72*feed));
    r.mesh('rack-round-'+spec.registry,()=>Items.projectile(spec),pos,.26,rack.basis);

@@ -13,17 +13,16 @@ const sortieOfficers=[
 ];
 const sortieCallSeconds={form:8,ferryGone:6,gateBearing:8.32,gateFeint:8.4,gateWager:7.28,gateStake:9.36,gateStone:8.32,gateSilence:6.88,gateLook:4.24,gateHeavy:5.04,gateVolley:7.44,gateCross:7.28};
 function buildGateSortie(s){
- const r=s.gateSortie,gun=U.guns.findIndex(g=>g.name==='Lucero Mk II'),pulse=U.guns.findIndex(g=>g.name==='Ghost Current');
+ const r=s.gateSortie,pulse=U.guns.findIndex(g=>g.name==='Ghost Current');
  for(const [role,name,fix,type,slot] of sortieOfficers){
-  rescueActor(role,name,Models.shipIndex(type),juniperFix(...fix),990,false,{sortieSlot:slot,gunIndex:gun,gunLoadout:[gun,gun,gun]});
+  spawnSphereEscort(role,name,type,juniperFix(...fix),{sortieSlot:slot});
  }
  for(const [group,[name,fix,slot]] of sortiePairs.entries()){
   const form=surveyFormation(fix,ridgeHeading,juniperFix);
   for(const [i,offset] of [[0,0,0],[-45,0,14]].entries()){
    const reserve=group===0;
-   rescueActor('sortie'+group+'-'+i,(reserve?'Reserve bomber · ':'')+name+(i?' Two':' Lead'),Models.shipIndex('Anubis'),form.position(offset),reserve?970:680,false,
-    {sortieSlot:V.add(slot,offset),sortiePair:group,passSlot:i,yaw:form.yaw,pitch:form.pitch,gunIndex:gun,gunLoadout:[gun,gun,gun],
-    ...(reserve?{launcherIndex:U.secondaries.findIndex(w=>w.kind==='torpedo'),torpedoStock:4,missileStock:0}:{})});
+   spawnSphereEscort('sortie'+group+'-'+i,(reserve?'Reserve bomber · ':'')+name+(i?' Two':' Lead'),'Anubis',form.position(offset),
+    {sortieSlot:V.add(slot,offset),sortiePair:group,passSlot:i,yaw:form.yaw,pitch:form.pitch});
   }
  }
  if(r.seenAt!=null)evacHeavy('gateCapital','Choir gate battleship',juniperFix(46199,0,-10737),{cloak:1});

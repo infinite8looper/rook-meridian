@@ -7290,7 +7290,7 @@ test('the gate escort reaches the ochre moon before four squadrons break over th
  const saved=new Map();localStorage.setItem=(k,v)=>saved.set(k,v);localStorage.getItem=k=>saved.get(k)||null;spawnLocal();enterFlight();updateSphereFlight(.1);
  const outerShot=(x,z)=>projectileImpact({who:'player'},[x,600,z],[x,-600,z])?.entity.spherePart;`);
  assert.equal(run('outerSphereActive()&&!sphereObjective()&&!world.some(e=>e.spherePart==="sphereCity")'),true);
- assert.equal(run("expeditionShip('sortie2-1').health===210&&!expeditionShip('sortie2-0')&&expeditionShip('sortie2-1').missileStock===1"),true);
+ assert.equal(run("Math.abs(expeditionShip('sortie2-1').health/expeditionShip('sortie2-1').maxHealth-210/680)<1e-9&&!expeditionShip('sortie2-0')&&expeditionShip('sortie2-1').missileStock===1"),true);
  assert.equal(run('outerShot(0,0)'),'outerDome');assert.equal(run('outerShot(760,550)'),'sphereShell');
  run('flight.pos=[0,-600,0];sweepSphereFlight([0,600,0])');assert.ok(run('flight.pos[1]>55'));
  run("flight.pos=[0,19000,0];updateSphereFlight(.1)");assert.ok(run('dist(flight.pos,outerGateFix)<300&&!!expeditionState().outerCheckpoint'));
@@ -7350,7 +7350,7 @@ test('the surveyed inner city has five independent supplies and three eight-gun 
  const tick=dt=>{updateSphereFlight(dt);updateRadio(dt)};
  updateSphereFlight(1);const emplacement=expeditionShip('cityGun0');`);
  assert.ok(run("!!expeditionState().innerCheckpoint&&expeditionShips().filter(q=>q.innerCrystal!=null).length===5&&expeditionShips().filter(q=>q.cityGun!=null).length===15"));
- assert.ok(run("dist(flight.pos,innerCity)>19000&&dist(innerInlet,flight.pos)<600&&expeditionShip('sortie2-0').health===90&&!expeditionShip('sortie2-1')"));
+ assert.ok(run("dist(flight.pos,innerCity)>19000&&dist(innerInlet,flight.pos)<600&&Math.abs(expeditionShip('sortie2-0').health/expeditionShip('sortie2-0').maxHealth-90/680)<1e-9&&!expeditionShip('sortie2-1')"));
  assert.equal(run('defenseGunCount(emplacement)'),8);
  assert.equal(run('new Set(Array.from({length:8},(_,i)=>defenseBatteryPose(emplacement,i).anchor.join(","))).size'),8);
  assert.equal(run("environmentAt(innerSun.pos).stellarDamage"),10000);
