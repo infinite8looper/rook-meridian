@@ -53,11 +53,14 @@ function hardwareSpec(type){
 }
 function shieldStrength(spec){return (spec.shieldPoints??(ship().shield*spec.capacity))*(1+.26*p.up.shield)}
 function shieldFactor(type,kind){const groups={graviton:[['laser','photon','pulse'],['plasma','particle']],molecular:[['plasma','particle'],['tachyon','neutron']],positron:[['tachyon','neutron'],['laser','photon','pulse']]},g=groups[type];return !g?1:g[0].includes(kind)?.8:g[1].includes(kind)?1.2:1}
-function localHardwareOffer(type,spec){
- if(spec.cartridge)return !!spec.rank&&OrdnanceMarkets.stock(p.system,p.port)?.has(spec.id)===true;
- if(type==='shield'&&spec.family)return !!spec.rank&&ShieldMarkets.stock(p.system,p.port)?.has(spec.family)===true;
+function localHardwareOffer(type,spec,system=p.system,port=p.port){
+ if(spec.cartridge)return !!spec.rank&&OrdnanceMarkets.stock(system,port)?.has(spec.id)===true;
+ if(type==='shield'&&spec.family)return !!spec.rank&&ShieldMarkets.stock(system,port)?.has(spec.family)===true;
  if(type!=='thruster'||!spec.jacket)return true;
- return ThrusterMarkets.stock(p.port)?.includes(spec.id)===true;
+ return ThrusterMarkets.stock(port)?.includes(spec.id)===true;
+}
+function dealerHardwareOffer(type,spec,system=p.system,port=p.port){
+ return (spec.family||spec.jacket||spec.cartridge)&&localHardwareOffer(type,spec,system,port);
 }
 const ordnanceFields={mine:'mines',countermeasure:'cm'};
 function cartridgeKey(spec){return spec.cartridge?spec.id:'workshop'}
@@ -142,7 +145,7 @@ function hardwareBody(){
   if(ammoOnly)return o.cartridge&&(OrdnanceMarkets.stock(p.system,p.port)?.size||ordnanceCount(type,o)>0);
   if(hardwareInventory==='locker')return equipped.id===o.id||issued===o.id||owned.includes(o.id);
   if(hardwareInventory==='workshop')return !o.family&&!o.jacket&&!o.cartridge;
-  return (o.family||o.jacket||o.cartridge)&&localHardwareOffer(type,o);
+  return dealerHardwareOffer(type,o);
  });
  const item=stock.find(o=>o.id===inspectedHardware)||stock.find(o=>o.id===equipped.id)||stock[0];
  const tabs=Object.entries(hardwareSections).map(([id,label])=>button(label,'hardwaresection:'+id,'smallBtn '+(id===type?'active':''))).join('');

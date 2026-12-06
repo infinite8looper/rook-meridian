@@ -7,6 +7,7 @@ function recordObservation(type,id,name,source,details={},system=p.system){
  const book=p.notebook??={},key=JSON.stringify([type,id]);
  if(Object.hasOwn(book,key)){
   const entry=book[key];if(source==='Landing clearance')entry.landed=true;
+  if(type==='station'&&entry.marketReport&&details.model!==undefined)Object.assign(entry,details);
   if(type==='station'&&details.carrier){entry.carrier=true;entry.model=details.model}
   if(details.choirGate)entry.choirGate=true;
   if(details.texasWorld)entry.texasWorld=true;
@@ -260,6 +261,29 @@ function notebookNote(e){
  return e.type==='hole'?'There is no traffic control on this crossing. I recorded the exit toward '+(e.destination||'the far side')+'.':'The outbound face takes me toward '+(e.destination||'the next system')+'. I marked the ring axis on the chart.';
 }
 function notebookHardware(e){const kind=e.hardwareType;return Hardware[kind]?.find(h=>kind+'/'+h.id===e.id)||shieldFallback}
+function notebookMarketReport(e){
+ if((e.type!=='station'&&e.type!=='planet')||(!e.marketReport&&!e.landed))return '';
+ const system=systemByName(e.system);
+ if(!system)return '';
+ const port=system.ports?.find(site=>site.name===e.name)||(p.campaignPorts||[]).find(site=>site.system===e.system&&site.name===e.name);
+ if(!port)return '';
+ const stock=Regions.dealer(system,port),offered=new Set(stock.goods);
+ const rows=(indices,bidsOnly)=>indices.map(i=>{
+  const good=U.goods[i],q=quoteAt(good,system,port);
+  return '<tr><th scope="row">'+esc(good.name)+'</th>'+(bidsOnly?'':'<td>'+num(q.buy)+'</td>')+'<td>'+num(q.sell)+'</td></tr>';
+ }).join('');
+ const prices=(heading,indices,bidsOnly)=>'<details class="section"><summary>'+heading+' ('+indices.length+')</summary><table><thead><tr><th scope="col">Commodity</th>'+
+  (bidsOnly?'':'<th scope="col">Buy · cr</th>')+'<th scope="col">Sell · cr</th></tr></thead><tbody>'+rows(indices,bidsOnly)+'</tbody></table></details>';
+ const listings=(heading,items)=>items.length?'<details class="section"><summary>'+heading+' ('+items.length+')</summary><p>'+items.map(item=>esc(item.name)).join(' · ')+'</p></details>':'<p class="small">'+heading+' · None listed</p>';
+ const bids=U.goods.flatMap((g,i)=>!offered.has(i)&&!g.artifact?[i]:[]);
+ const fittings=Object.entries(Hardware).flatMap(([type,specs])=>specs.filter(spec=>dealerHardwareOffer(type,spec,system.name,port.name)));
+ const location=[system.name,(e.sector||port.sector)&&'Sector '+(e.sector||port.sector),e.faction||port.owner].filter(Boolean);
+ return '<section aria-label="Base market report"><h3>Base market report</h3><p>'+location.map(esc).join(' · ')+'</p>'+
+  prices('Commodity exchange',stock.goods,false)+prices('Other cargo the dealer buys',bids,true)+
+  listings('Guns and turrets',stock.guns.map(i=>U.guns[i]))+listings('Launchers',stock.secondaries.map(i=>U.secondaries[i]))+
+  listings('Ship hardware',fittings)+listings('Ammunition',Array.from(cartridges.values()).filter(item=>cartridgeCounterOpen(item,system.name,port.name)))+
+  listings('Ships',stock.ships.map(i=>U.ships[i]))+'</section>';
+}
 function validNotebookEntry(e){
  if(!e||!Object.hasOwn(notebookGroups,e.type)||typeof e.name!=='string')return false;
  if(e.type==='consignment'&&e.shape==='critical')return Number.isInteger(e.criticalId)&&!!criticalFreight[e.criticalId];
@@ -273,8 +297,10 @@ function notebookPage(){
  const selected=notebookRows.find(([k])=>k===notebookChoice)||notebookRows.find(([,r])=>r.type==='ship'&&r.id===p.ship)||notebookRows[0];
  if(!selected)return;
  const [key,e]=selected;notebookChoice=key;
+ const firsthand=!(e.marketReport&&e.model===undefined&&!e.landed);
  const tabs=[['all','All'],...Object.entries(notebookGroups).filter(([type])=>entries.some(([,r])=>r.type===type))];
- const body='<div class="notebook-tabs">'+tabs.map(([id,label])=>button(label,'bookgroup:'+id,'smallBtn '+(notebookGroup===id?'active':''))).join('')+'</div><div class="retail notebook-layout"><aside class="catalog"><div class="eyebrow">'+notebookRows.length+' recorded</div><div class="catalogList">'+notebookRows.map(([k,r],i)=>'<button class="catalogItem '+(k===key?'active':'')+'" data-action="bookentry:'+i+'"><b>'+esc(r.name)+'</b><small>'+esc(notebookGroups[r.type])+'</small></button>').join('')+'</div></aside><article class="product"><div class="prodhead"><div class="eyebrow">'+esc(e.source)+' · '+esc(e.system)+'</div><h2>'+esc(e.name)+'</h2></div>'+modelViewerControls()+'<h3>Rook’s notes</h3><p>'+esc(notebookNote(e))+'</p>'+
+ const body='<div class="notebook-tabs">'+tabs.map(([id,label])=>button(label,'bookgroup:'+id,'smallBtn '+(notebookGroup===id?'active':''))).join('')+'</div><div class="retail notebook-layout"><aside class="catalog"><div class="eyebrow">'+notebookRows.length+' recorded</div><div class="catalogList">'+notebookRows.map(([k,r],i)=>'<button class="catalogItem '+(k===key?'active':'')+'" data-action="bookentry:'+i+'"><b>'+esc(r.name)+'</b><small>'+esc(notebookGroups[r.type])+'</small></button>').join('')+'</div></aside><article class="product"><div class="prodhead"><div class="eyebrow">'+esc(e.source)+' · '+esc(e.system)+'</div><h2>'+esc(e.name)+'</h2></div>'+notebookMarketReport(e)+
+ (firsthand?modelViewerControls()+'<h3>Rook’s notes</h3><p>'+esc(notebookNote(e))+'</p>':'')+
  (e.bellStation&&e.oreChart?hollisChartPlot(e.oreChart,true):'')+(e.bellStation?mineWatchNotes(e):'')+freightCorrespondence(e)+(wares(e.type)?'<p>'+esc(infoFor(e.type,wares(e.type)[e.id]))+'</p>':'')+'</article></div>';
  shell('Pilot log','Rook’s notebook',body);mountViewer(e);
 }
