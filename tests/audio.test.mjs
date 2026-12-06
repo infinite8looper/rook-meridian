@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import fs from 'node:fs';
 function audio(sampled=false){
- const noop=()=>{},spoken=[],recorded=[],notes=[],effects=[],drives=[];let clock;
+ const noop=()=>{},spoken=[],recorded=[],notes=[],effects=[],drives=[],clouds=[];let clock;
  const param=()=>({value:0,setTargetAtTime:noop,setValueAtTime:noop,exponentialRampToValueAtTime:noop,linearRampToValueAtTime:noop});
  const node=()=>({gain:param(),frequency:param(),Q:param(),pan:param(),delayTime:param(),connect:noop,disconnect:noop,start:noop,stop:noop});
  class Context{constructor(){clock=this}sampleRate=24000;currentTime=0;state='running';destination=node();createGain=node;createOscillator=node;createBiquadFilter=node;createStereoPanner=node;createDelay=node;createBufferSource=node;createDynamicsCompressor=()=>({...node(),threshold:param(),knee:param(),ratio:param(),attack:param(),release:param()});createBuffer=()=>({getChannelData:()=>new Float32Array(36000)});}
@@ -15,10 +15,11 @@ function audio(sampled=false){
   play(...args){effects.push(args);return true}
   drive(...args){drives.push(args);return true}
   flyby(){}
+  cloudAmbience(to,strength){clouds.push(strength)}
  }
  const c=vm.createContext({console,Audio,AudioContext:Context,...(sampled?{SampleAudio:Bank,fetch:noop}:{}),SpeechSynthesisUtterance:class{constructor(text){this.text=text}},speechSynthesis,document:{hidden:false,addEventListener(event,handler){this[event]=handler}},setTimeout:noop});
  for(const name of ['voice-bank','audio'])vm.runInContext(fs.readFileSync('src/'+name+'.js','utf8'),c);
- const run=s=>vm.runInContext(s,c);run('AudioDeck.unlock();AudioDeck.setVoice(true)');return {run,spoken,recorded,notes,effects,drives,advance:t=>clock.currentTime=t};
+ const run=s=>vm.runInContext(s,c);run('AudioDeck.unlock();AudioDeck.setVoice(true)');return {run,spoken,recorded,notes,effects,drives,clouds,advance:t=>clock.currentTime=t};
 }
 test('characters select distinct stable voices and release speaking state',()=>{const {run,spoken}=audio();run('AudioDeck.setVoiceFallback(true);AudioDeck.speak("Launch ready.","Kade")');assert.equal(spoken[0].voice.name,'Samantha');assert.equal(run('AudioDeck.isSpeaking()'),true);spoken[0].onend();assert.equal(run('AudioDeck.isSpeaking()'),false);run('AudioDeck.speak("Hold formation.","Ward")');assert.equal(spoken[1].voice.name,'Daniel');});
 test('recordings take priority and cancel cleanly',()=>{const {run,spoken,recorded}=audio();run('VoiceBank.clips[VoiceBank.key("Clearance granted.","Ward")]="assets/voices/test.mp3";AudioDeck.speak("Clearance granted.","Ward")');assert.equal(recorded.length,1);assert.equal(spoken.length,0);run('AudioDeck.stopVoice()');assert.equal(recorded[0].paused,true);assert.equal(run('AudioDeck.isSpeaking()'),false);});
@@ -141,4 +142,16 @@ test('Glass Hollow shares its three-note call between the shelf ensemble and the
   for(let i=0;i<760;i++){advance(i*.05);run(`AudioDeck.tick(.05,{mode:'${mode}',room:'${room}',gloaming:true})`)}
   const parts=new Set(notes.map(([voice])=>voice));for(const part of voices)assert.ok(parts.has(part),part);
  }
+});
+
+
+test('Aster field ambience follows the cloud boundary under music, combat and mute',()=>{
+ const {run,clouds,advance}=audio(true);
+ for(const [i,state] of [{mode:'flight',darkMatter:.3},{mode:'flight',darkMatter:1,combat:true},
+  {mode:'dock',darkMatter:1},{mode:'flight'}].entries()){
+  advance(1+i);run('AudioDeck.tick(.1,'+JSON.stringify(state)+')');
+ }
+ assert.deepEqual(clouds,[.3,1,0,0]);
+ run('AudioDeck.setMusic(false)');advance(6);run("AudioDeck.tick(.1,{mode:'flight',darkMatter:.7})");
+ assert.equal(clouds.at(-1),.7);
 });
