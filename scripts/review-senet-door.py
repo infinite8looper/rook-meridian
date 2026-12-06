@@ -66,7 +66,7 @@ input{vertical-align:middle;width:min(30em,75vw)}figcaption{margin-top:.5rem}sma
         movie="study-senet-turn.mp4"
     else:
         sources='srcset="study-senet-door.webp 1672w, study-senet-detail.webp 3344w" sizes="min(96vw, 110rem)"'
-        detail_link='· <a href="study-senet-detail.webp">3344 × 1882 game render</a> · <a href="study-senet-detail-turn.mp4">3344 × 1882 film</a> · <a href="study-senet-turn.mp4">Smaller film</a> '
+        detail_link='· <a href="study-senet-detail.webp">3344 × 1882 lossless game render</a> · <a href="study-senet-detail-turn.mp4">3344 × 1882 film</a> · <a href="study-senet-turn.mp4">Smaller film</a> '
         movie="study-senet-detail-turn.mp4"
     page=page.replace("RECEIPT",receipt).replace("LIVE_SOURCES",sources).replace("DETAIL_LINK",detail_link).replace("TURN_MOVIE",movie)
     (work/"index.html").write_text(page,encoding="utf-8")

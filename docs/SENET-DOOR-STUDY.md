@@ -34,4 +34,6 @@ The first review delivered to Jeremy used source bundle `0e3e925f8bb8523e`. Its 
 
 At native size, check the eye and eyelid edges, the transition from the jaw into the collar, and the coat weave across the shoulder. The reference also has small pools of warm light on the wet quay that are missing from the live exterior. Those are material and lighting differences that persist at double resolution. Both the high-resolution still and every film frame must use a WebGL drawing buffer of 3344 × 1882. The generator checks the finished streams for their dimensions, frame count and rate. A distinct 1672-pixel movie remains available for lower-bandwidth playback.
 
+The 3344 × 1882 still now preserves the browser screenshot losslessly in WebP. Inspect the still at 100% for individual pixels. The film uses H.264 for browser playback. During ordinary play, Options → Render resolution → Native gives the scene and flight HUD one drawing pixel per physical display pixel up to the renderer’s size limit. High, Medium and Low remain available. Native Chrome checks covered 2× and 3× display density in both renderers.
+
 **Review status** Jeremy’s decision on this scene is pending. The rest of the cinematic refresh is held for his feedback. Gameplay parity proceeds independently.
