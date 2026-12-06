@@ -107,15 +107,52 @@ function buildLanternSeat({mesh,tube,box,quad,join,cap,panel}){
  return m;
 }
 
-function buildLanternRatchet({mesh,box,tube}){
+function buildLanternRatchet({mesh,tube,join,cap}){
  const m=mesh(),steel='#a9aca1',dark='#4f5857';
- for(const [a,b,r,s,c] of [[-.058,-.031,.024,.024,dark],[-.031,-.022,.023,.019,steel],[-.022,.014,.016,.016,steel],[.014,.041,.032,.032,dark],[.041,.047,.032,.027,steel]]){
-   tube(m,[0,a,0],[0,b,0],r,s,c,32);
+ m.surfaceAtlas='art/lantern-seat-materials.webp';
+ // Pear-shaped drop forging with a recessed cover. The working square
+ // reaches down inside the socket while the change lever clears the cover.
+ const center=[.019,.03,0];
+ const perimeter=(y,size)=>Array.from({length:40},(_,i)=>{
+   const a=2*Math.PI*i/40,c=Math.cos(a),s=Math.sin(a);
+   return [.015+size*.050*c,y,size*.029*(1-.36*c)*s];
+ });
+ let prev;
+ for(const [y,k] of [[.014,.86],[.017,.98],[.021,1],[.038,1],[.043,.91]]){
+   const ring=perimeter(y,k);
+   if(prev)join(m,prev,ring,steel);else cap(m,ring,dark,0,center);
+   prev=ring;
  }
- tube(m,[0,.029,0],[.211,.031,0],.011,.010,steel,16);
- tube(m,[.178,.031,0],[.285,.031,0],.014,.016,dark,20);
- for(let i=0;i<17;i++)tube(m,[.182+i*.006,.031,0],[.184+i*.006,.031,0],.016,.016,steel,16);
- box(m,[.012,.049,0],[.025,.007,.011],dark);
+ cap(m,prev,steel,0,center);
+ mapSurfaceTriangles(m,0,m.p.length,(x,y,z)=>atlasQuarter(2,.46+2*x,.34+4*z));
+ for(const [a,b,r,R,n,c] of [[-.055,-.050,.022,.024,24,dark],[-.05,-.025,.024,.024,24,steel],
+   [-.025,-.019,.024,.021,24,dark],[-.019,.004,.021,.019,24,steel],[.003,.014,.014,.014,4,dark],
+   [.043,.045,.024,.024,32,dark],[.045,.047,.021,.021,32,steel],[.047,.049,.009,.009,20,dark]]){
+   tube(m,[0,a,0],[0,b,0],r,R,c,n);
+ }
+ tube(m,[0,.049,0],[.013,.051,-.012],.005,.006,dark,12);
+ for(const z of [-.012,.012])tube(m,[.031,.043,z],[.031,.045,z],.0035,.0034,dark,10);
+ // Oval sections give the handle a forged web, a thumb groove and a flared stop.
+ let last;
+ const start=m.p.length;
+ for(const [x,y,w,h] of [[.047,.028,.017,.010],[.065,.027,.013,.008],[.092,.025,.010,.006],[.143,.026,.009,.006],
+   [.169,.030,.010,.007],[.181,.031,.013,.011],[.193,.031,.014,.013],[.263,.031,.015,.014],
+   [.278,.031,.0155,.0145],[.285,.031,.013,.012],[.287,.031,.008,.008]]){
+   const ring=Array.from({length:24},(_,i)=>{const a=i*Math.PI/12;return [x,y+h*Math.cos(a),w*Math.sin(a)]});
+   if(last)join(m,last,ring,x<.181?steel:dark);else cap(m,ring,steel,0,[x+.01,y,0]);
+   last=ring;
+ }
+ cap(m,last,dark,0,[.26,.031,0]);
+ mapSurfaceTriangles(m,start,m.p.length,(x,y,z)=>atlasQuarter(x<.181?2:3,.1+2.6*x,.5+8*z));
+ // Fine opposing diagonal cuts catch the light across the cylindrical grip.
+ for(const winding of [-1,1])for(let j=0;j<6;j++){
+   let old;
+   for(let i=0;i<=16;i++){
+     const t=i/16,a=j*Math.PI/3+winding*t*2*Math.PI,r=.0131+.0012*t;
+     const q=[.196+.078*t,.031+r*Math.cos(a),(r+.0011)*Math.sin(a)];
+     if(old)tube(m,old,q,.00065,.00065,'#777a70',5);old=q;
+   }
+ }
  return m;
 }
 
@@ -144,6 +181,80 @@ function buildLanternPressScrew({mesh,tube}){
  return m;
 }
 
+function buildLanternWipingCloth({mesh,quad,tube}){
+ const m=mesh();m.surfaceAtlas='art/lantern-seat-materials.webp';
+ const rod=(a,b,r,c,n)=>tube(m,a,b,r,r,c,n);
+ // The oily wiping cloth lies across the top and falls over the near lip.
+ // Its folds run into the hanging half. Keep both the hem and the underside.
+ const cloth=(u,v)=>{
+   const fold=Math.sin(11*u+.7*Math.sin(4*v))+.51*Math.sin(20*u-3*v);
+   const x=-.924+.29*u+.024*v+.014*Math.sin(5*v+u);
+   if(v<.55)return [x,.824+.007*(1+fold)+.012*Math.sin(Math.PI*v/.60),.477+.335*v];
+   const a=(v-.55)/.45;
+   return [x,.828-.177*a+.007*fold,.660+.015*Math.sin(a*Math.PI)+.009*(1+fold)*Math.sin(Math.PI*a*.70)];
+ };
+ const fabric=m.p.length;
+ for(let i=0;i<18;i++)for(let j=0;j<16;j++){
+   const aa=cloth(i/18,j/16),bb=cloth((i+1)/18,j/16),cc=cloth((i+1)/18,(j+1)/16),dd=cloth(i/18,(j+1)/16);
+   const outer=V.unit(V.cross(V.sub(dd,aa),V.sub(bb,aa))),offset=V.mul(outer,-.0016),inside=V.add(aa,offset);
+   quad(m,aa,bb,cc,dd,'#967d5e',0,inside);
+   const under=[aa,bb,cc,dd].map(v=>V.add(v,offset));quad(m,...under,'#6e6251',0,aa);
+   if(!i||i===17||!j||j===15){
+     for(const [edge,seal] of [[0,j===0],[1,i===17],[2,j===15],[3,i===0]]){
+       if(!seal)continue;
+       const v=[aa,bb,cc,dd],next=(edge+1)%4;
+       quad(m,v[edge],v[next],under[next],under[edge],'#9a876a',0,V.mix(aa,cc,.5));
+     }
+   }
+ }
+ mapSurfaceTriangles(m,fabric,m.p.length,(x,y,z)=>atlasQuarter(1,.46+1.5*(x+.8),.52+1.6*(z-.55)-1.3*(y-.82)));
+ for(let i=0;i<42;i++){
+   const u=(i+.42)/42,a=cloth(u,1),length=.003+.007*(.5+.5*Math.sin(i*27.81));
+   rod(a,V.add(a,[.003*Math.sin(i),-length,.002*Math.cos(i)]),.0009,'#94856e',5);
+ }
+ return m;
+}
+
+function buildLanternInstrumentFaces({mesh,tube,quad,cap}){
+ const m=mesh();m.surfaceAtlas='art/lantern-instruments.webp';
+ const dial=[-.52,.961,.3034],radius=.052;
+ const rim=Array.from({length:72},(_,i)=>{
+   const a=i*Math.PI/36;return V.add(dial,[radius*Math.cos(a),radius*Math.sin(a),0]);
+ });
+ cap(m,rim,'#d2c6a3',0,V.add(dial,[0,0,-.01]));
+ mapSurfaceTriangles(m,0,m.p.length,(x,y)=>[(128-126*(x-dial[0])/radius)/512,(128-126*(y-dial[1])/radius)/512]);
+ const back=rim.map(q=>V.add(q,[0,0,-.00065]));
+ cap(m,back,'#766e5b',0,dial);
+ for(let i=0;i<rim.length;i++){
+   const j=(i+1)%rim.length;quad(m,rim[i],rim[j],back[j],back[i],'#9d9584',0,dial);
+ }
+ // The brass bezels have physical depth and screws. Only their engraved
+ // faces use the small color atlas; it can be reprinted in the bundled font.
+ function plaque(x,y,z,w,h,rect){
+   const front=[],back=[];
+   for(const [u,v] of [[-.48,-.5],[.48,-.5],[.5,-.42],[.5,.42],[.48,.5],[-.48,.5],[-.5,.42],[-.5,-.42]]){
+     front.push([x+u*w,y+v*h,z]);back.push([x+u*w,y+v*h,z-.002]);
+   }
+   const start=m.p.length;
+   cap(m,front,'#af9c78',0,[x,y,z-.01]);
+   const [l,t,r,b]=rect;
+   mapSurfaceTriangles(m,start,m.p.length,(X,Y)=>[(l+1+(r-l-2)*(.5-(X-x)/w))/512,(t+1+(b-t-2)*(.5-(Y-y)/h))/512]);
+   cap(m,back,'#675e4b',0,[x,y,z+.01]);
+   for(let i=0;i<front.length;i++){
+     const j=(i+1)%front.length;quad(m,front[i],front[j],back[j],back[i],'#948269',0,[x,y,z-.001]);
+   }
+   for(const dx of [-.473,.473]){
+     const a=[x+w*dx,y,z];tube(m,a,V.add(a,[0,0,.0014]),Math.min(.0028,h*.08),Math.min(.0024,h*.07),'#b7aa8e',10);
+   }
+ }
+ const wallZ=lanternBench.window[2]+.142;
+ plaque(-2.40,1.810,wallZ,.437,.041,[0,256,512,313]);
+ for(let i=0;i<6;i++)plaque(-2.54+(i%3)*.14,1.665-Math.floor(i/3)*.16,wallZ,.115,.035,[256,i*30,512,(i+1)*30]);
+ plaque(-2.37,.969,-2.145,.298,.024,[0,313,512,371]);
+ plaque(.48,.782,.666,.305,.029,[0,371,512,426]);
+ return m;
+}
+
 function buildLanternWorkshop({mesh,box,tube,quad,panel}){
  const m=mesh(),steel='#6c7878',iron='#374247',bronze='#92785a',paint='#59645c',cream='#d0c7b1';
  m.surfaceAtlas='art/hearth-motor-pool-metals.webp';m.closedSolids=true;
@@ -159,8 +270,13 @@ function buildLanternWorkshop({mesh,box,tube,quad,panel}){
  // The flange is continuous with the wall, including the inner reveal.
  const opening=(a,depth,w=.94,h=.69)=>[cx+w*Math.sign(Math.cos(a))*Math.abs(Math.cos(a))**.50,
    cy+h*Math.sign(Math.sin(a))*Math.abs(Math.sin(a))**.50,cz+depth];
- for(let i=0;i<72;i++){
-   const a=i*Math.PI/36,b=(i+1)*Math.PI/36;
+ // Include the exact four corners of the rectangular weld. A chord
+ // across a missed corner used to leak a triangle of sky into the shop.
+ const rays=Array.from({length:73},(_,i)=>i*Math.PI/36);
+ for(const x of [-1.22,1.22])for(const y of [-.96,.96])rays.push((Math.atan2(y,x)+2*Math.PI)%(2*Math.PI));
+ rays.sort((a,b)=>a-b);
+ for(let i=0;i<rays.length-1;i++){
+   const a=rays[i],b=rays[i+1];
    const frame=t=>{
      const x=Math.cos(t),y=Math.sin(t),r=Math.min(1.22/Math.max(.00001,Math.abs(x)),.96/Math.max(.00001,Math.abs(y)));
      return [cx+r*x,cy+r*y,cz];
@@ -279,15 +395,12 @@ function buildLanternWorkshop({mesh,box,tube,quad,panel}){
  const dial=[-.52,.961,.301];
  tube(m,V.add(dial,[0,0,-.032]),dial,.058,.060,iron,40);
  tube(m,dial,V.add(dial,[0,0,.002]),.053,.053,cream,40);
- for(let i=0;i<=26;i++){
-   const a=(-.75+i*1.5/26)*Math.PI,point=r=>V.add(dial,[Math.sin(a)*r,Math.cos(a)*r,.003]);
-   rod(point(i%2?.043:.037),point(.05),.0011,iron,5);
- }
- // A red witness mark and a small zero next to the aligned position.
- const zx=dial[0]+.045,zy=dial[1]-.042;
- for(let j=0;j<12;j++){
-   const a=j*Math.PI/6,at=t=>[zx+.003*Math.cos(t),zy+.0045*Math.sin(t),dial[2]+.004];
-   rod(at(a),at(a+Math.PI/6),.0008,iron,5);
+ // The removable dial face sits inside this rolled bezel. Its scale is
+ // graduated in millimetres to match the measured height of the runner.
+ for(let i=0;i<54;i++){
+   const a=i*Math.PI/27,b=(i+1)*Math.PI/27;
+   const pt=t=>V.add(dial,[.054*Math.cos(t),.054*Math.sin(t),.003]);
+   rod(pt(a),pt(b),.0026,steel,7);
  }
  // Spare sockets, a binned clevis, punched spacers, washers and the work mug.
  for(let j=0;j<7;j++){
@@ -318,6 +431,103 @@ function buildLanternWorkshop({mesh,box,tube,quad,panel}){
    }
  }
  tube(m,[lx,ly+.023,lz],[lx,ly-.043,lz],.024,.036,'#ffe4ae',28,.85);
+ // The lookout sits across the short side of her desk so she can see
+ // both the flight board and the lift through the pressure window.
+ sheet([-2.45,.766,-1.91],[.59,.057,1.04],steel,3);
+ for(const x of [-2.68,-2.22])for(const z of [-2.35,-1.45]){
+   rod([x,.018,z],[x,.738,z],.019,iron,14);
+   tube(m,[x,0,z],[x,.026,z],.033,.025,steel,16);
+ }
+ sheet([-2.46,.619,-2.16],[.42,.216,.432],paint,2);
+ for(let i=0;i<2;i++){
+   const y=.571+i*.098;
+   sheet([-2.685,y,-2.16],[.026,.084,.39],iron,1);
+   rod([-2.707,y,-2.23],[-2.707,y,-2.09],.009,bronze);
+ }
+ // Seat, backrest and foot ring of the swivel chair, with splayed feet.
+ const sx=-2.95,sz=-1.80;
+ tube(m,[sx,.08,sz],[sx,.453,sz],.028,.026,steel,24);
+ for(let i=0;i<5;i++){
+   const a=i*Math.PI*2/5,foot=[sx+.263*Math.cos(a),.035,sz+.263*Math.sin(a)];
+   rod([sx,.104,sz],foot,.015,steel);
+   tube(m,[foot[0],.01,foot[2]],foot,.026,.023,iron,16);
+ }
+ for(let j=0;j<32;j++){
+   const a=j*Math.PI/16,b=(j+1)*Math.PI/16,point=t=>[sx+.17*Math.cos(t),.181,sz+.17*Math.sin(t)];
+   rod(point(a),point(b),.008,steel,7);if(j%8===0)rod([sx,.181,sz],point(a),.006,iron,7);
+ }
+ sheet([sx,.470,sz],[.37,.058,.38],paint,3);
+ for(const z of [sz-.117,sz+.117])rod([sx-.142,.451,z],[sx-.206,.761,z],.010,steel,12);
+ sheet([sx-.202,.740,sz],[.053,.15,.36],paint,3);
+ // Handset has separate earpiece and microphone cups, a cradle, a hooked
+ // cable and a three-row patch field with live leads plugged into it.
+ const caseX=-2.37;
+ sheet([caseX,.894,-2.25],[.39,.19,.20],paint,2);
+ for(let i=0;i<9;i++)for(let j=0;j<3;j++){
+   const x=caseX-.15+i*.037,z=-2.143,y=.84+j*.051;
+   tube(m,[x,y,z-.010],[x,y,z],.012,.011,bronze,14);
+   tube(m,[x,y,z],[x,y,z+.002],.007,.007,iron,12);
+   if(j===i%3&&i%2){
+     rod([x,y,z],[x,y,z+.032],.010,iron);
+     rod([x,y,z+.032],[x+.014,y-.055,z+.051],.0035,'#765348',7);
+     rod([x+.014,y-.055,z+.051],[x+.036,.80,z+.037],.0035,'#765348',7);
+   }
+ }
+ rod([caseX-.13,1.006,-2.25],[caseX+.13,1.006,-2.25],.018,'#534f46',16);
+ for(const x of [caseX-.13,caseX+.13]){
+   tube(m,[x,1.012,-2.25],[x,.991,-2.224],.025,.033,iron,20);
+   tube(m,[x,.991,-2.224],[x,.986,-2.219],.035,.034,steel,20);
+ }
+ let cord;
+ for(let i=0;i<=92;i++){
+   const t=i/92,a=t*16*Math.PI,q=[-2.218+.013*Math.cos(a)+.043*Math.sin(Math.PI*t),.992-.191*t,-2.25+.013*Math.sin(a)];
+   if(cord)rod(cord,q,.0035,iron,6);cord=q;
+ }
+ // A clothbound traffic book with two curved paper stacks. The pencil
+ // follows the registration rows and the moving hand holds the shaft.
+ sheet([-2.52,.804,-1.802],[.318,.018,.335],iron,3);
+ for(let j=0;j<2;j++){
+   const x=-2.598+.15*j;
+   for(let k=0;k<4;k++)sheet([x,.816+.0028*k,-1.802],[.145,.0028,.315],k%2?'#b6aa8f':'#cebea0',3);
+   box(m,[x,.828,-1.802],[.142,.002,.311],cream);
+   for(let i=0;i<11;i++)box(m,[x,.8296,-1.94+i*.024],[.119,.0007,.0010],'#938d7d');
+   box(m,[x-.031,.8297,-1.802],[.0009,.0007,.297],'#96786b');
+ }
+ // The side wall holds shift books, the pneumatic message tube and the
+ // reading lamp. Their backs face the bulkhead and their latches face the desk.
+ for(const z of [-2.23,-1.55,-.87])for(const y of [1.43,1.82,2.21]){
+   rod([-3.65,y-.17,z],[-3.37,y,z],.010,steel);
+   sheet([-3.492,y,z+.16],[.329,.025,.65],paint,1);
+   for(let j=0;j<6;j++){
+     const h=.195+.064*(.5+.5*Math.sin(z*27+y*15+j*4.7)),tz=z-.102+j*.087;
+     if(j===3&&y>1.5)continue;
+     sheet([-3.49,y+.014+h/2,tz],[.235,h,.064],iron,3);
+     for(const dz of [-.034,.034])sheet([-3.484,y+.015+h/2,tz+dz],[.251,h+.012,.004],j%2?paint:bronze,2);
+     box(m,[-3.367,y+.014+h*.61,tz],[.007,.066,.05],j%3?cream:'#c39b73');
+     for(const dy of [.07,.084])box(m,[-3.361,y+dy,tz],[.003,.002,.042],iron);
+   }
+ }
+ const bend=[];
+ for(let j=0;j<=14;j++){const t=j*Math.PI/28;bend.push([-3.14+.146*(1-Math.cos(t)),2.65+.146*Math.sin(t),-2.21])}
+ for(const [a,b] of [[[ -3.14,1.13,-2.21],bend[0]],...bend.slice(1).map((b,i)=>[bend[i],b]),[bend.at(-1),[-2.46,2.796,-2.21]]])
+   rod(a,b,.040,bronze,20);
+ for(const h of [1.25,1.64,2.04,2.48]){
+   rod([-3.14,h,-2.43],[-3.14,h,-2.21],.012,iron,10);
+   tube(m,[-3.14,h-.012,-2.21],[-3.14,h+.012,-2.21],.048,.048,steel,20);
+ }
+ tube(m,[-3.14,1.01,-2.21],[-3.14,1.14,-2.21],.061,.045,steel,22);
+ rod([-3.14,1.048,-2.17],[-3.14,1.048,-2.10],.008,bronze);
+ rod([-3.16,1.048,-2.10],[-3.12,1.048,-2.10],.008,iron);
+ // The riveted reading light is the room's second practical light source.
+ rod([-3.66,1.97,-1.91],[-3.22,2.07,-1.91],.015,bronze,16);
+ rod([-3.22,2.07,-1.91],[-2.81,1.98,-1.91],.015,bronze,16);
+ for(const x of [-3.22,-2.81])tube(m,[x,x===-3.22?2.07:1.98,-1.935],[x,x===-3.22?2.07:1.98,-1.885],.023,.023,iron,16);
+ for(let i=0;i<30;i++){
+   const a=i*Math.PI/15,b=(i+1)*Math.PI/15,pt=(t,r,y)=>[-2.81+r*Math.cos(t),y,-1.91+r*Math.sin(t)];
+   for(const [r,y,R,Y,c] of [[.024,1.972,.104,1.914,paint],[.104,1.914,.103,1.907,bronze],[.103,1.907,.028,1.955,cream]])
+     quad(m,pt(a,r,y),pt(b,r,y),pt(b,R,Y),pt(a,R,Y),c,0,pt((a+b)/2,r===.103?.12:0,1.933));
+ }
+ tube(m,[-2.81,1.951,-1.91],[-2.81,1.919,-1.91],.018,.024,'#f6e7c8',18,.76);
  // Homecoming board to starboard of the window, with separate lamp sockets.
  sheet([-2.40,1.64,cz+.078],[.47,.43,.121],iron,1);
  for(let i=0;i<6;i++){
@@ -327,6 +537,38 @@ function buildLanternWorkshop({mesh,box,tube,quad,panel}){
  return m;
 }
 
+function lanternTrafficReturns(){
+ const four=!!(p.mission?.outlaw?.ice||p.lanternFour),missing=p.lanternMissing||[];
+ return ['cutter0','cutter1','cutter2','cutter3','kade','rook'].map(role=>
+   role==='cutter3'&&!four?'off':missing.includes(role)?'missing':'home');
+}
+function lanternLedgerPencil(t){
+ const index=Math.floor(t/1.45)%6,phase=t/1.45%1,write=Math.min(1,phase/.74);
+ const lift=phase>.74?Math.sin(Math.PI*(phase-.74)/.26):0;
+ const next=(index+1)%6,move=smoothStep(clamp((phase-.74)/.26,0,1));
+ const z=-1.918+.024*(index+(next-index)*move);
+ return [-2.614+.029*write*(1-move),.831+.002*Math.sin(write*Math.PI*5)**2+.024*lift,z+.002*Math.sin(write*Math.PI*4)];
+}
+let lanternTableMap;
+function lanternBenchShadows(){
+ if(lanternTableMap)return lanternTableMap;
+ const density=152,w=460,h=139,base=new Uint8Array(w*h).fill(255);
+ const map={w,h,x0:-1.50,z0:-.23,density,pixels:base,revision:1};
+ const shade=(...args)=>shadeDeckFootprint(map,base,...args);
+ // Mark the actual contact planes below the seat frame, jig feet, tools,
+ // mug, cloth and the four supporting palms. Dimensions are in bench metres.
+ for(const z of [-.236,.236])for(let i=0;i<10;i++){
+   const p=mountToWorld([-.31+i*.075,0,z],lanternBench.seat,lanternBench.seatAxes,1);
+   shade(p[0],p[2],.088,.047,.60);
+ }
+ for(const x of [-.94,-.14,.42])shade(x,.016,.108,.151,.71);
+ for(const z of [-.031,.165])shade(-.54,z,.072,.051,.59);
+ shade(-.52,.293,.088,.042,.68);shade(.82,.204,.221,.122,.65);
+ shade(-1.18,.47,.067,.071,.75);shade(-.783,.56,.18,.128,.57);
+ for(let j=0;j<7;j++)shade(.76+j*.046,.402+(j%2)*.044,.029,.030,.60);
+ for(const [x,z] of [[-.51,-.150],[.226,-.141],[.871,-.114],[1.151,-.072]])shade(x,z,.062,.081,.56);
+ return lanternTableMap=map;
+}
 let lanternWorkshopVisit;
 function beginLanternWorkshop(line,speaker,spoken){
  const m=p.mission,press=m.seatPress??={};
@@ -336,28 +578,33 @@ function beginLanternWorkshop(line,speaker,spoken){
  if(!press.inside)press.target=Math.max(press.target||0,Math.min(3,Math.max(0,line-2)));
  press.line=line;press.age=age;
  lanternWorkshopVisit={speaker,spoken};
- for(const art of ['lantern-fitter','mair-skin','lantern-seat-materials','hearth-motor-pool-metals','arrival-workwear','arrival-faces','rook-skin','hearth-bar-cast','hearth-bar-workwear','kade-skin'])Art.cache('art/'+art+'.webp');
+ for(const art of ['lantern-instruments','lantern-lookout','lookout-skin','lantern-fitter','mair-skin','lantern-seat-materials','hearth-motor-pool-metals','arrival-workwear','arrival-faces','rook-skin','hearth-bar-cast','hearth-bar-workwear','kade-skin'])Art.cache('art/'+art+'.webp');
  setBackdrop('');overlay.style.display='none';renderLanternWorkshop(0);
 }
 function lanternPressAction(key){
  const s=p.mission.seatPress;
  if(!s||outlawRoom()!=='lantern')return;
- if(key==='inspect')s.inside=!s.inside;
+ if(key==='inspect'&&!s.atDesk)s.inside=!s.inside;
+ else if(key==='desk'&&!s.inside)s.atDesk=!s.atDesk;
  else if(key==='stroke'&&s.inside&&(s.travel||0)>=(s.target||0)-.001&&(s.target||0)<3)s.target=(s.target||0)+1;
  else return;
  lanternPressControls();renderLanternWorkshop(0);save();ensurePadFocus();
 }
 function lanternPressControls(){
  const s=p.mission.seatPress;
- ui.className='hearth-meeting motor-pool-visit'+(s.inside?' hearth-inspecting':'');
+ ui.className='hearth-meeting motor-pool-visit'+(s.inside||s.atDesk?' hearth-inspecting':'');
  const actions=ui.querySelector('.hearth-dialogue .actions');
  if(!actions)return;
  actions.className='actions beckford-controls';
- if(s.inside){
+ if(s.atDesk){
+   const lamps=lanternTrafficReturns(),lost=lamps.filter(l=>l==='missing').length;
+   ui.querySelector('.hearth-inspection-readout').textContent='Traffic desk · '+lamps.filter(l=>l==='home').length+' home'+(lost?' · '+lost+' missing':'');
+   actions.innerHTML=button('Return to Mair','refuge:desk','act primary');
+ }else if(s.inside){
    actions.innerHTML=button('Take up slack','refuge:stroke','smallBtn')+button('Return to Mair','refuge:inspect','act primary');
    updateLanternReadout();
  }else actions.innerHTML=button(s.line===roomDialogue('lantern').length-1?'Stay and refit':'Continue','refuge:next','act primary')+
-   button('Inspect seat press','refuge:inspect','smallBtn');
+   button('Inspect seat press','refuge:inspect','smallBtn')+button('Visit traffic desk','refuge:desk','smallBtn');
 }
 function updateLanternReadout(){
  const s=p.mission.seatPress,stage=Math.min(3,Math.floor(s.travel||0)),done=stage===3;
@@ -386,6 +633,7 @@ function advanceLanternPress(dt){
  const s=p.mission.seatPress,target=s.target||0,prior=s.travel||0;
  s.age=(s.age||0)+dt;s.clock=(s.clock||0)+dt;
  s.travel=Math.min(target,prior+dt/3.80);
+ s.deskApproach=clamp((s.deskApproach||0)+(s.atDesk?1:-1)*dt/1.6,0,1);
  s.approach=clamp((s.approach||0)+(s.inside?1:-1)*dt/.82,0,1);
  // The pawl ticks on the free return, followed by a return to load.
  const clickIndex=v=>Math.floor(v*5)*4+Math.floor(4*clamp(((v*5)%1-.65)/.35,0,.9999));
@@ -394,18 +642,22 @@ function advanceLanternPress(dt){
  if(s.travel===3&&prior<3){
    recordObservation('consignment','lantern-ejector-seat','Lantern ejector seat','Lantern repair press');save();
  }
- return {target,prior};
+ return target;
 }
 function renderLanternWorkshop(dt){
  if(!lanternWorkshopVisit||outlawRoom()!=='lantern')return;
  const s=p.mission.seatPress,v=lanternWorkshopVisit,r=renderer,up=V.basis();
- const {target}=advanceLanternPress(dt);
+ const target=advanceLanternPress(dt);
  const travel=smoothStep(s.approach),pose=lanternPressPose(s);
- const eye=V.mix([.13,1.37,1.30],[-.76,1.28,.75],travel);
- const aim=V.mix([.015,1.265,-.18],[-.53,.998,.15],travel);
- const cam=lookAt(eye,aim,1.04-.42*travel);
+ let eye=V.mix([.13,1.37,1.30],[-.76,1.28,.75],travel);
+ let aim=V.mix([.015,1.265,-.18],[-.53,.998,.15],travel);
+ const desk=smoothStep(s.deskApproach),turn=smoothStep(clamp(desk/.52,0,1));
+ eye=V.mix(eye,[-1.77,1.52,.94],turn);
+ eye=V.mix(eye,[-1.70,1.39,-1.03],smoothStep(clamp((desk-.52)/.48,0,1)));
+ aim=V.mix(aim,[-2.66,1.235,-1.95],desk);
+ const cam=lookAt(eye,aim,1.04-.42*travel-.06*desk);
  cam.enclosedWorkroom=true;
- cam.workLamps=[[...lanternBench.lamp,.94],[-1.52,2.23,-1.65,.51]];
+ cam.workLamps=[[...lanternBench.lamp,.94],[-2.81,1.916,-1.91,.53]];
  r.fog=null;r.spaceDust=null;r.begin(cam,'art/sky-'+regionArt()+'.webp','#7c98ac',prefs.quality,null,{pos:[-1680,2100,-5200],directional:true});
  const window=lanternBench.window,basis=V.basis(-Math.PI/2),port=laneRoutePort('Mactan Base');
  // This workshop is in the mine's outward-facing gallery. Transform the
@@ -427,7 +679,9 @@ function renderLanternWorkshop(dt){
  }
  const cycle=s.clock%38,lift=cycle<4?0:cycle<18?smoothStep((cycle-4)/14):cycle<23?1:1-smoothStep((cycle-23)/15);
  r.mesh('lantern-ore-lift',Landmarks.lanternOreLift,mountToWorld([-43,10+78*lift,-136],origin,basis,1),1,basis,17);
- r.mesh('Lantern repair press shop',Landmarks.lanternWorkshop,[0,0,0],1,up,27);
+ r.mesh('Lantern repair press shop',Landmarks.lanternWorkshop,[0,0,0],1,up,27,'#ffffff',null,lanternBenchShadows());
+ r.mesh('Lantern instrument faces',Landmarks.lanternInstrumentFaces,[0,0,0],1,up,27);
+ r.mesh('Lantern wiping cloth',Landmarks.lanternWipingCloth,[0,0,0],1,up,27);
  r.mesh('Lantern portable crew seat',Landmarks.lanternSeat,lanternBench.seat,1,lanternBench.seatAxes,27);
  for(let i=0;i<12;i++){
    const at=t=>[-.965+.85*t,lanternRailHeight(t,pose.compression),.067],lo=at(i/12),hi=at((i+1)/12);
@@ -442,15 +696,28 @@ function renderLanternWorkshop(dt){
  r.mesh('Lantern gauge feeler',Landmarks.lanternGaugeFeeler,bearing,[1,V.len(lever),1],[leverX,leverY,V.cross(leverX,leverY)],27);
  const gauge=[-.52,.961,.307],gaugeAngle=(-.75+pose.compression*1.50)*Math.PI;
  r.mesh('Lantern runner indicator',Landmarks.lanternGauge,gauge,1,V.basis(0,0,-gaugeAngle),27);
- const count=(p.mission.outlaw?.ice?6:5)-(p.lanternMissing?.length||0);
- for(let i=0;i<6;i++){
-   const signal=i<count?'home':i<(p.mission.outlaw?.ice?6:5)?'missing':'off';
+ const lamps=lanternTrafficReturns();
+ for(const [i,signal] of lamps.entries()){
    r.mesh('Lantern crew lamp '+signal,()=>Landmarks.lanternLamp(signal),[-2.54+(i%3)*.14,1.72-Math.floor(i/3)*.16,window[2]+.166],1,up,27);
  }
+ for(const [i,state] of lamps.entries()){
+   if(state==='off')continue;
+   const z=-1.918+.024*i;
+   // Named cutters get a register mark. The two visitors are entered as
+   // tally strokes without names in keeping with Mair's promise.
+   r.mesh('Lantern register '+(i>=4?'visitor':state),()=>Landmarks.lanternRegister(i>=4?'visitor':state),
+     [-2.606,.830,z],1,up,27);
+ }
+ const pencil=lanternLedgerPencil(s.clock),pencilUp=V.unit([-.73,.68,-.046]);
+ const pencilX=V.unit(V.cross(pencilUp,[0,0,1])),pencilAxes=[pencilX,pencilUp,V.cross(pencilX,pencilUp)];
+ r.mesh('Lantern tally pencil',Landmarks.lanternPencil,pencil,1,pencilAxes,27);
  const wrist=pose.hand,clampGrip=V.add(lanternBench.clamp,[0,-.04,0]),mair=[-.81,0,-.40];
  const clampAxes=[[0,0,1],[0,1,0],[-1,0,0]];
  const jaw=recordedJaw(hearthSpeech[VoiceBank.key(v.spoken,v.speaker)],s.age);
  const cast=[
+   {role:'lookout',pos:[-2.95,0,-1.80],yaw:Math.PI*.48,phase:.21,seated:1,seatLean:-.19,restHands:true,writingHand:1,
+    grips:side=>side>0?V.add(pencil,V.mul(pencilUp,.044)):[-2.58,.856,-1.68],
+    look:s.clock%8<6?V.add(pencil,[0,0,.006]):[-2.40,1.64,-2.31],jaw:0},
    {role:'mair',pos:mair,yaw:.47,phase:.42,seatLean:-.32,restHands:true,
     grips:side=>side<0?wrist:[-.51,.846,-.150],toolHands:side=>side<0?pose.basis:null,
     look:V.mix(lanternBench.tool,[.45,1.45,-.34],s.travel<target||!s.line?0:smoothStep(clamp((s.age+.35)/1.35,0,1))),jaw:v.speaker==='Mair Bell'?jaw:0},

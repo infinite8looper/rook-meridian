@@ -5074,6 +5074,37 @@ test('Mair keeps hold of the ratchet and Kade steadies its clamp through every l
  assert.ok(run("retained&&p.mission.refugeLine===2&&p.mission.seatPress.travel===3&&view.mesh===Landmarks.lanternSeat()&&notebookNote(entry).includes('eighteen millimetres')"));
 });
 
+test('the Lantern lookout tallies individual cutters and both unnamed visitors at the same desk after a reload',()=>{
+ const run=game(true);run(`p=newPilot('classic');p.chapter=3;p.system='Magellan';p.port='Mactan Base';p.wayfarerSurvey=1;
+ p.mission={source:'story',index:3,step:allStory()[3].steps.findIndex(s=>s.refugeRoom==='lantern'),n:0,departureRevision:2,system:p.system,refugeLine:2};
+ spawnLocal();showOutlawRoom();
+ const legacy=lanternTrafficReturns();p.lanternFour=true;p.lanternMissing=['cutter1'];
+ const lamps=lanternTrafficReturns(),signals=new Set(),marks=[],hands=[];
+ let pencil,axis,knuckles,maxSlip=0;
+ renderer.mesh=(key,m,pos,scale,axes)=>{
+   if(key==='Lantern tally pencil'){pencil=pos;axis=axes[1]}
+   if(key==='ledger writing hand 1')knuckles=mountToWorld([-.031,-.037,.117],pos,axes,1);
+   if(key.startsWith?.('Lantern crew lamp '))signals.add(key.slice('Lantern crew lamp '.length));
+   if(key.startsWith?.('Lantern register '))marks.push(key.slice(17));
+ };
+ outlawRoomAction('desk');renderLanternWorkshop(.7);outlawRoomAction('next');
+ const serial=JSON.stringify(p),near=p.mission.seatPress.deskApproach;
+ readStore=()=>JSON.parse(serial);startPilot('classic');const restored=p.mission.seatPress.atDesk&&p.mission.seatPress.deskApproach===near;
+ const retained=p.mission.refugeLine===2;marks.length=0;
+ for(let i=0;i<16;i++){
+   renderLanternWorkshop(.45);hands.push(pencil[1]);maxSlip=Math.max(maxSlip,dist(knuckles,V.add(pencil,V.mul(axis,.044))));
+ }
+ const tally=marks.slice(-6),desk=renderer.cam.eye.slice();outlawRoomAction('desk');renderLanternWorkshop(2);
+ const visit=dist(desk,renderer.cam.eye);
+ outlawRoomAction('next');`);
+ assert.deepEqual([...run('legacy')],['home','home','home','off','home','home']);
+ assert.deepEqual([...run('lamps')],['home','missing','home','home','home','home']);
+ assert.ok(run("signals.has('missing')"));
+ assert.deepEqual([...run('tally')],['home','missing','home','home','visitor','visitor']);
+ assert.ok(run('restored&&retained&&visit>2&&p.mission.refugeLine===3&&Math.max(...hands)-Math.min(...hands)>.018'));
+ assert.ok(run('maxSlip<.001'),'The pencil must stay between thumb and index');
+});
+
 test('Beckford gate requests wait for Kade to fly through and manual flight cancels a queued crossing',()=>{
  const run=surveyedCollectorFlight();
  run(`s.open=true;p.beckfordDestroyed=true;u.atGate=true;u.gaveUp=true;u.heard.push('firstThrough');

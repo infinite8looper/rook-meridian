@@ -100,9 +100,10 @@ function arrivalActor(actor,t){
  const origin=V.sub(waist,V.mul(body[1],.88)),neck=mountToWorld([0,1.392,0],origin,body,1);
  const family=role==='father'||role==='daughter';
  const pub=role==='kade'||role==='bartender';
- const skin='art/deck-heads.webp',scientist=role==='van-esch',fitter=role==='mair',civil=role==='rook'||role==='doctor'||scientist||fitter,tailored=civil||role==='kez'||family||pub;
- const clothes=fitter?'art/lantern-fitter.webp':scientist?'art/beckford-researcher.webp':pub?'art/hearth-bar-workwear.webp':role==='kez'||family?'art/arrival-travelwear.webp':civil?'art/arrival-workwear.webp':'art/deck-uniforms.webp';
- const portrait=scientist||fitter?clothes:pub?'art/hearth-bar-cast.webp':family?'art/arrival-family.webp':civil?'art/arrival-faces.webp':role==='kez'?'art/arrival-survivors.webp':skin;
+ const lookout=role==='lookout';
+ const skin='art/deck-heads.webp',scientist=role==='van-esch',fitter=role==='mair',civil=role==='rook'||role==='doctor'||scientist||fitter||lookout,tailored=civil||role==='kez'||family||pub;
+ const clothes=lookout?'art/lantern-lookout.webp':fitter?'art/lantern-fitter.webp':scientist?'art/beckford-researcher.webp':pub?'art/hearth-bar-workwear.webp':role==='kez'||family?'art/arrival-travelwear.webp':civil?'art/arrival-workwear.webp':'art/deck-uniforms.webp';
+ const portrait=scientist||fitter||lookout?clothes:pub?'art/hearth-bar-cast.webp':family?'art/arrival-family.webp':civil?'art/arrival-faces.webp':role==='kez'?'art/arrival-survivors.webp':skin;
  const headTexture=pub||civil?'art/'+role+'-skin.webp':family?'art/family-head-wrap.webp':role==='kez'?'art/survivor-head-wrap.webp':portrait;
  const clinical=role==='doctor'||role==='porter'||role==='orderly',medicalMesh=role==='rook'||!civil&&clinical;
  const color=role==='kez'?'#a8a77d':role==='porter'?'#b1c4bc':role==='orderly'?'#c8bcaa':'#ffffff';
@@ -133,16 +134,26 @@ function arrivalActor(actor,t){
    const leg=angle=>V.basis(0,angle).map(axis=>worldWeaponAxis(axis,tilt));
    const upper=leg(a),knee=mountToWorld([0,-.405,0],thigh,upper,1);
    limb('thigh',thigh,upper,side);limb('shin',knee,leg(b),side);limb('boot',ankle,V.basis(),side);
-   const shoulder=mountToWorld([side*.211,1.319,0],origin,body,1);
+   const shoulder=mountToWorld([side*(tailored?.185:.211),1.319,0],origin,body,1);
    let hand=[side*.248,shoulder[1]-.54,.075-.45*f.reach];
    // The wrist and the palm have distinct orientations when a hand rests
    // on the table. Solve to the heel and let the fingers lie along the wood.
-   const tool=actor.toolHands?.(side);
-   const palmBasis=tool?tool.map(axis=>root.map(parent=>V.dot(axis,parent))):V.basis(-side*(role==='bartender'?.12:.18));
+   const tool=actor.toolHands?.(side),writing=actor.writingHand===side;
+   let palmBasis=writing?V.basis():tool?tool.map(axis=>root.map(parent=>V.dot(axis,parent))):V.basis(-side*(role==='bartender'?.12:.18));
    if(actor.grips){
      const local=V.sub(actor.grips(side),pos);
      let target=root.map(axis=>V.dot(axis,local)/scale);
-     if(actor.restHands)target=V.sub(target,tool?mountToWorld([0,-.035,.09],[0,0,0],palmBasis,1):V.mul(palmBasis[2],.085));
+     if(tool){
+       // A socket handle constrains the grip along its shaft but the operator
+       // rolls her hand around it. Aim the knuckles away from the bent elbow.
+       const shaft=palmBasis[0],elbowHint=V.add(shoulder,[side*.045,-.26,-.035]);
+       const reach=V.sub(target,elbowHint),across=V.sub(reach,V.mul(shaft,V.dot(reach,shaft)));
+       if(V.len(across)>.01){
+         const forward=V.unit(across);
+         palmBasis=[shaft,V.cross(forward,shaft),forward];
+       }
+     }
+     if(actor.restHands)target=V.sub(target,writing?[-side*.031,-.037,.117]:tool?mountToWorld([0,-.035,.09],[0,0,0],palmBasis,1):V.mul(palmBasis[2],.085));
      hand=V.mix(hand,target,actor.gripWeight??1);
    }else if(actor.hand&&side===actor.hand.side){
      const local=V.sub(actor.hand.at,pos);
@@ -156,7 +167,7 @@ function arrivalActor(actor,t){
    const wrist=V.add(shoulder,V.mul(axis,span));
    const [sleeve,forearm]=arrivalLimbAxes(body,shoulder,elbow,wrist);
    limb('sleeve',shoulder,sleeve,side);limb('forearm',elbow,forearm,side);
-   if(actor.restHands)r.mesh((tool?'tool grip ':'resting hand ')+side,()=>tool?Landmarks.lanternToolHand(side):Landmarks.restingCrewHand(side),world(wrist),scale,
+   if(actor.restHands)r.mesh((writing?'ledger writing hand ':tool?'tool grip ':'resting hand ')+side,()=>writing?Landmarks.ledgerWritingHand(side):tool?Landmarks.lanternToolHand(side):Landmarks.restingCrewHand(side),world(wrist),scale,
      worldAxes(palmBasis),24,'#ffffff',portrait);
    else if(role==='rook'&&side<0)arrivalThumb(world(elbow),worldAxes(forearm),actor.hand?.weight||0);
  }

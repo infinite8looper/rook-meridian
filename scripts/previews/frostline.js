@@ -115,15 +115,16 @@ function stereoWave(chunks,rate,length){
  let text='';for(let i=0;i<bytes.length;i+=16384)text+=String.fromCharCode(...bytes.subarray(i,i+16384));
  return btoa(text);
 }
-async function recordGameSound(frames,step,configure){
+async function recordGameSound(frames,step,configure,voiceTakes=[]){
  let output;
- const connect=AudioNode.prototype.connect,AudioElement=window.Audio;
+ const prepared=new Map(),connect=AudioNode.prototype.connect,AudioElement=window.Audio;
  AudioNode.prototype.connect=function(destination,...args){
   if(destination===this.context.destination){output??=this.context.createGain();connect.call(this,output)}
   return connect.call(this,destination,...args);
  };
  window.Audio=class extends AudioElement{
   constructor(src){
+   if(prepared.has(src)){const media=prepared.get(src);prepared.delete(src);return media}
    super(...arguments);
    if(src&&output){const source=output.context.createMediaElementSource(this);source.connect(output.context.destination)}
   }
@@ -138,6 +139,18 @@ async function recordGameSound(frames,step,configure){
   connect.call(output,tap);connect.call(tap,ctx.destination);
   // The tap outputs silence to the device while copying its stereo input.
   configure();
+  // The first HTML media decoder can take several hundred milliseconds to
+  // open on a cold browser. Prime the actual takes through the same graph,
+  // rewind, then hand each ready element to the game's ordinary speak call.
+  await Promise.all(voiceTakes.map(async src=>{
+   const el=new Audio(src);el.preload='auto';el.muted=true;
+   await el.play();
+   await new Promise(resolve=>setTimeout(resolve,140));
+   el.pause();
+   const rewound=new Promise((resolve,reject)=>{el.onseeked=resolve;el.onerror=()=>reject(Error('Could not prepare '+src))});
+   el.currentTime=0;await rewound;el.onseeked=el.onerror=null;
+   el.muted=false;prepared.set(src,el);
+  }));
   const chunks=[],completed=new Promise((resolve,reject)=>{
    tap.port.onmessage=({data})=>{chunks.push(data.block);if(data.end)resolve()};
    tap.onprocessorerror=()=>reject(Error('The game mixer capture stopped'));
@@ -167,11 +180,21 @@ async function openingSound(hearth){
  },()=>{AudioDeck.setVoice(true);startPilot('classic');if(hearth)advanceScene(true)});
 }
 async function workshopVisitSound(room){
- return recordGameSound(workshopVisits[room].seconds*30,i=>{
-   if(i===0)workshopVisitBegin(room);
-   else (room==='lantern'?advanceLanternPress:advanceBeckfordBench)(1/30);
-   workshopVisitInput(room,i,30);tickSoundtrack(1/30);
- },()=>AudioDeck.setVoice(true));
+ // The audio pass runs the real controls, clock and mixer at wall-clock
+ // speed. Drawing the shop a second time can delay the opening voice while
+ // the GPU compiles the room materials. The picture pass draws every frame.
+ const drawLab=renderBeckfordLab,drawShop=renderLanternWorkshop;
+ try{
+  renderBeckfordLab=renderLanternWorkshop=()=>{};
+  return await recordGameSound(workshopVisits[room].seconds*30,i=>{
+    if(i===0)(room==='lantern'?showOutlawRoom:showBeckford)();
+    else (room==='lantern'?advanceLanternPress:advanceBeckfordBench)(1/30);
+    workshopVisitInput(room,i,30);tickSoundtrack(1/30);
+  },()=>{
+    AudioDeck.setVoice(false);workshopVisitBegin(room);AudioDeck.setVoice(true);
+  },(room==='lantern'?['door','bolt','child'].map(k=>wayfarerTalk[k]):beckfordTalk.stone.slice(0,3))
+    .map(([speaker,line])=>VoiceBank.clips[VoiceBank.key(line,speaker)]));
+ }finally{renderBeckfordLab=drawLab;renderLanternWorkshop=drawShop}
 }
 async function barVisitSound(){
  return recordGameSound(38*30,i=>{barVisitInput(i,30);tickSoundtrack(1/30)},()=>{

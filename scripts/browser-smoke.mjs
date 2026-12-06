@@ -287,10 +287,13 @@ try{
      }
      const aligned=ui.querySelector('.hearth-inspection-readout').textContent.includes('aligned');
      if(renderer.gl?.getError())throw Error('Lantern seat press WebGL error');
-     click('inspect');click('next');return {mid,aligned,returned:p.mission.refugeLine===2&&!p.mission.seatPress.inside};
+     click('inspect');click('next');click('desk');renderLanternWorkshop(2);
+     const counted=ui.querySelector('.hearth-inspection-readout').textContent.includes('5 home');
+     click('desk');renderLanternWorkshop(2);
+     return {mid,aligned,counted,returned:p.mission.refugeLine===2&&!p.mission.seatPress.inside&&!p.mission.seatPress.atDesk};
    }finally{save=write}
  })()`);
- assert.deepEqual(press,{mid:true,aligned:true,returned:true});
+ assert.deepEqual(press,{mid:true,aligned:true,counted:true,returned:true});
  // A real hit test catches regressions in the warped glass and its touch capture.
  await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
  await send('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:1,mobile:true});

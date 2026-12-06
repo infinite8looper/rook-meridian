@@ -4,11 +4,12 @@ export async function workshopFilm(evaluate,room,hz){
  const radio=await evaluate(`(()=>{
    if(!lastRender)lastRender=performance.now();
    const o=globalThis.workshopRecording={cast:new Set(),lines:new Set(),surfaces:new Set(),close:false,returned:false,
-     high:-Infinity,low:Infinity,rotations:0,lastAngle:0,pulling:false,lit:false,dark:false};
+     deskSeen:false,atBenchAgain:false,pencil:false,high:-Infinity,low:Infinity,rotations:0,lastAngle:0,pulling:false,lit:false,dark:false};
    const mesh=renderer.mesh.bind(renderer);
    renderer.mesh=(key,build,pos,scale,basis,...args)=>{
      if(typeof key==='string'){
        if(key.startsWith('arrival head '))o.cast.add(key.slice(13));
+       if(key==='ledger writing hand 1')o.pencil=true;
        if(key.startsWith('Kez stone '))o.surfaces.add(key.split(' ')[2]);
        if(key.startsWith('Beckford task bulb ')){o.lit||=key.endsWith('true');o.dark||=key.endsWith('false')}
        if(key==='Lantern socket wrench'){
@@ -27,15 +28,16 @@ export async function workshopFilm(evaluate,room,hz){
  return {radio,async frame(i){
    await evaluate(`workshopVisitInput('${room}',${i},${hz});
      (()=>{const o=workshopRecording,m=p.mission,near=${lab?'m.labBench?.approach':'m.seatPress.approach'};
+       o.deskSeen||=m.seatPress?.deskApproach>=.99;if(o.deskSeen&&m.seatPress.deskApproach<=.01)o.atBenchAgain=true;
        o.close||=near>=.99;if(o.close&&near<.01)o.returned=true;o.lines.add(${lab?'m.labLine':'m.refugeLine||0'})})()`);
  },async finish(){
    const s=await evaluate(`(()=>{const o=workshopRecording;return {cast:[...o.cast],lines:o.lines.size,close:o.close,returned:o.returned,
-     angles:o.surfaces.size,switches:o.lit&&o.dark,stroke:o.high-o.low,cycles:o.rotations,
+     desk:o.deskSeen&&o.atBenchAgain&&o.pencil,angles:o.surfaces.size,switches:o.lit&&o.dark,stroke:o.high-o.low,cycles:o.rotations,
      note:Object.values(p.notebook).some(e=>e.id==='${lab?'kez-stone':'lantern-ejector-seat'}')}})()`);
    if(!s.cast.includes(lab?'van-esch':'mair')||!s.cast.includes('kade')||!s.cast.includes('rook')||s.lines!==3||
-      !s.close||!s.returned||!s.note||(lab?(!s.switches||s.angles<6):s.cycles!==15||Math.abs(s.stroke-.018)>.0001))
+      !s.close||!s.returned||!s.note||(lab?(!s.switches||s.angles<6):!s.desk||!s.cast.includes('lookout')||s.cycles!==15||Math.abs(s.stroke-.018)>.0001))
      throw Error('Incomplete '+room+' workshop recording '+JSON.stringify(s));
    return lab?'three spoken lines, illuminated and dim specimen turns, notebook discovery and return to Van Esch':
-     'three spoken lines, fifteen ratchet pulls, eighteen millimetres of runner correction and return to Mair';
+     'three spoken lines, fifteen ratchet pulls, eighteen millimetres of runner correction and the lookout marking the flight ledger';
  }};
 }

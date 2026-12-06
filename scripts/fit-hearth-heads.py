@@ -207,6 +207,7 @@ def bake(raw, uv, faces, charts, only=None):
         ("hearth-bar-cast",1,"bartender",[.698,.560,.487,.362,.308,.025],[.700,.568,.490,.368,.313,.025]),
         ("arrival-faces",0,"rook",[.688,.543,.471,.345,.294,.024],[.678,.550,.467,.344,.300,.027]),
         ("arrival-faces",1,"doctor",[.687,.545,.465,.346,.296,.031],[.682,.549,.472,.348,.300,.025]),
+        ("lantern-lookout",0,"lookout",[.707,.577,.504,.380,.321,.010],[.659,.544,.473,.361,.316,.015]),
         ("lantern-fitter",0,"mair",[.701,.584,.492,.388,.335,.014],[.681,.569,.466,.367,.321,.019]),
         ("beckford-researcher",0,"van-esch",[.719,.606,.530,.410,.362,.012],[.698,.585,.505,.389,.351,.012])]:
         if only and only != role:
@@ -223,7 +224,7 @@ def bake(raw, uv, faces, charts, only=None):
         f_u=.512+(f_u-.512)*(1-.58*neck)
         front_v=np.interp(y,heights,front_marks)+.053*np.clip((6.2-y)/.28,0,1)
         side_v=np.interp(y,heights,profile_marks)+.054*np.clip((6.2-y)/.28,0,1)
-        side_u=(.511 if role=="mair" else .460 if role=="van-esch" else .427)+.241*z
+        side_u=(.486 if role=="lookout" else .511 if role=="mair" else .460 if role=="van-esch" else .427)+.241*z
         # The underside of the chin occludes the far cheek in profile.
         # Below it, sample the photographed neck between collar and jaw.
         side_u=side_u*(1-neck)+(.490+.057*z)*neck
@@ -279,7 +280,7 @@ def bake_warrant_screen():
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("obj",type=Path)
-    parser.add_argument("--role",choices=["rook","doctor","bartender","kade","van-esch","mair"])
+    parser.add_argument("--role",choices=["rook","doctor","bartender","kade","van-esch","mair","lookout"])
     args=parser.parse_args()
     raw,xyz,normals,uv,faces,charts=read_head(args.obj)
     if not args.role:

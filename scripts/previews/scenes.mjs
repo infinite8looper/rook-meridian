@@ -59,6 +59,7 @@ export const scenes={
  'lantern-seat-repair':{kind:'workshopFilm',visit:'lantern',motion:{frames:576,hz:18},viewport:{width:1080,height:676}},
  'beckford-stone-examination':{kind:'workshopFilm',visit:'beckford',motion:{frames:486,hz:18},viewport:{width:1080,height:676}},
  'lantern-repair':{kind:'lanternWorkshop'},
+ 'lantern-traffic-desk':{kind:'lanternWorkshop',desk:true},
  'lantern-press-gauge':{kind:'lanternWorkshop',gauge:true},
  'golden-anchor-decloak-portrait':{kind:'digWing',viewport:portrait},
  'golden-anchor-decloak':{kind:'digWing'},

@@ -337,8 +337,8 @@ function showOutlawRoom(){
 function outlawRoomAction(key){
  const room=outlawRoom();if(!room||lastPortTab!=='refuge'||mode!=='station')return;
  const m=p.mission,line=m.refugeLine||0;
- if(room==='lantern'&&['inspect','stroke'].includes(key)){lanternPressAction(key);return}
- if(room==='lantern'&&m.seatPress?.inside)return;
+ if(room==='lantern'&&['inspect','stroke','desk'].includes(key)){lanternPressAction(key);return}
+ if(room==='lantern'&&(m.seatPress?.inside||m.seatPress?.atDesk))return;
  if(room==='tobin'&&line===3){if(!['tell','quiet'].includes(key))return;p.tobinReply=key}
  else if(key!=='next')return;
  if(line<roomDialogue(room).length-1){m.refugeLine=line+1;showOutlawRoom();return}
@@ -349,7 +349,7 @@ function outlawRoomAction(key){
   settleTobinStanding();
  }
  if(room==='lantern')recordLanternDeparture();
- if(room==='lantern')log('Lantern Anchor · Bell’s daughter counted us in. Bell gave us two ways out of the field.');
+ if(room==='lantern')log('Lantern Anchor · The lookout counted us in. Bell gave us two ways out of the field.');
  progressStage();stationPage(room==='lantern'?'concourse':'outfit');save();
 }
 

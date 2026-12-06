@@ -116,6 +116,10 @@ async function preparePreview(scene){
   mission(3,'refugeRoom','lantern');p.wayfarerSurvey=1;spawnLocal();showOutlawRoom();
   const click=key=>ui.querySelector('[data-action="refuge:'+key+'"]').click();
   click('next');if(outlawRoom()!=='lantern'||p.mission.refugeLine!==1)throw Error('Mair has not received the seat');
+  if(scene.desk){
+    click('desk');for(let i=0;i<20;i++)renderLanternWorkshop(.1);
+    if(!p.mission.seatPress.atDesk||p.mission.seatPress.deskApproach<1)throw Error('Did not reach the traffic desk');
+  }
   if(scene.gauge){
     click('inspect');click('stroke');for(let i=0;i<24;i++)renderLanternWorkshop(.1);
     if(!p.mission.seatPress.inside||p.mission.seatPress.travel<.6)throw Error('Repair press did not move');

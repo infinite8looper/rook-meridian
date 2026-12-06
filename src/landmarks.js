@@ -4462,12 +4462,12 @@
     const opening=smoothStep(clamp((y-1.38)/.030,0,1)),outer=smoothStep(clamp((gap+.011)/.022,0,1));
     return add(neck,scale(sub(skull,neck),opening*outer));
   }
-  function restingCrewHand(side,curled=false){
+  function restingCrewHand(side,curled=false,writing=false){
     const m=mesh(),tone=rgb('#bb896e');m.uv=[];
     for(let i=0;i<crewHandFaces.length;i+=3){
       const corners=side===1?[0,1,2]:[0,2,1];
       for(const k of corners){
-        const at=crewHandFaces[i+k]*6,v=crewHandVertices;
+        const at=crewHandFaces[i+k]*6,v=writing?crewWritingHand:crewHandVertices;
         const x=v[at]*.0001,y=v[at+1]*.0001,z=v[at+2]*.0001;
         let ny=v[at+4]*.001,nz=v[at+5]*.001;
         if(curled&&z>.09){
@@ -4487,8 +4487,8 @@
     return m;
   }
   function hearthFittedHead(role){
-    const m=mesh(),skin=rgb('#a37c62'),kade=role==='kade',pilot=role==='rook',doctor=role==='doctor',scientist=role==='van-esch',fitter=role==='mair';
-    const width=pilot?1.04:doctor?.96:fitter?.97:kade?.95:1.06,depth=doctor?.96:pilot?1.035:1;
+    const m=mesh(),skin=rgb('#a37c62'),kade=role==='kade',pilot=role==='rook',doctor=role==='doctor',scientist=role==='van-esch',fitter=role==='mair',lookout=role==='lookout';
+    const width=pilot?1.04:doctor?.96:lookout?.96:fitter?.97:kade?.95:1.06,depth=doctor?.96:pilot?1.035:1;
     m.uv=[];m.speechSeam=true;
     for(const index of hearthHeadFaces){
       const at=index*8,v=hearthHeadVertices;
@@ -4514,7 +4514,7 @@
       tri(m,[0,-.062,centerZ],hem[j],hem[i],'#846249');
     }
     while(m.uv.length<m.p.length/3*2)m.uv.push(-1,0);
-    const random=grow(kade?7182:pilot?9461:doctor?872:fitter?18327:scientist?39251:13074);
+    const random=grow(kade?7182:pilot?9461:doctor?872:fitter?18327:lookout?63241:scientist?39251:13074);
     function scalp(angle,y){
       const a=((angle/TAU%1+1)%1)*80,h=clamp((y-1.455)/.224*40,0,39.999);
       const i=Math.floor(a),j=Math.floor(h),u=a-i,v=h-j;
@@ -4525,19 +4525,19 @@
     // The fringe sweeps from Kade's part across her brow. The bartender's
     // shorter waves follow the temples. Tips finish against the photographed
     // hairline and stack in thin layers over the curved scalp.
-    for(let i=0;i<(pilot?154:fitter?147:scientist?135:kade?118:90);i++){
+    for(let i=0;i<(pilot?154:lookout?124:fitter?147:scientist?135:kade?118:90);i++){
       const a=i*2.39996+random()*.23,front=(1+Math.cos(a))*.5;
       const end=(pilot?1.450+.181*front**2.1-.039*Math.sin(a)*front:
         kade?1.461+.165*front**1.8-.042*Math.sin(a)*front:
-        scientist?1.448+.183*front**1.5:1.466+.149*front)+.015*random();
+        scientist?1.448+.183*front**1.5:lookout?1.491+.151*front**1.8-.037*Math.sin(a)*front:1.466+.149*front)+.015*random();
       const start=1.653+.023*random(),phase=random()*TAU;
       const thick=(kade?.0016:.00125)*(.7+.5*random()),wide=(kade?.0061:.0045)*(.72+.55*random());
-      const shift=pilot?.90*Math.sin(a+.64):doctor||fitter?-.83*Math.sin(a):kade?(.65+.46*front)*Math.sin(a-.52):.19*Math.sin(a+.9);
+      const shift=pilot?.90*Math.sin(a+.64):doctor||fitter?-.83*Math.sin(a):lookout?(.50+.71*front)*Math.sin(a-.7):kade?(.65+.46*front)*Math.sin(a-.52):.19*Math.sin(a+.9);
       const rows=Array.from({length:13},(_,j)=>{
-        const t=j/12,y=start+(end-start)*t,az=a+(1-t)*shift+(pilot?.12:scientist||fitter?.17:.026)*Math.sin(phase+(scientist?9:6)*t);
+        const t=j/12,y=start+(end-start)*t,az=a+(1-t)*shift+(pilot?.12:scientist||fitter||lookout?.17:.026)*Math.sin(phase+(scientist?9:6)*t);
         const out=unit([Math.sin(az),clamp((y-1.561)/.085,-.2,1.5),Math.cos(az)]);
         const full=.06+.94*Math.sin(Math.PI*t)**.63;
-        const volume=pilot?.016*(.62+.38*Math.sin(phase+4*t)**2):scientist||fitter?.013+.005*Math.cos(phase+9*t):kade?.006:doctor?.001:.002;
+        const volume=pilot?.016*(.62+.38*Math.sin(phase+4*t)**2):scientist||fitter||lookout?.013+.005*Math.cos(phase+9*t):kade?.006:doctor?.001:.002;
         return {p:add(scalp(az,y),scale(out,.0007+(thick+volume)*full)),out,soft:.67,
           w:(pilot?1.65:kade?1.20:1)*wide*full,d:thick*full};
       });
@@ -4560,7 +4560,7 @@
     return m;
   }
   function deckHead(role){
-    if(['kade','bartender','rook','doctor','van-esch','mair'].includes(role))return hearthFittedHead(role);
+    if(['kade','bartender','rook','doctor','van-esch','mair','lookout'].includes(role))return hearthFittedHead(role);
     const portrait=['rook','doctor','kez','patient','father','daughter','kade','bartender'].includes(role),helmet=role==='guard'||role==='port watch';
     const m=mesh(),medic=role==='medic'||role==='porter',skin=medic?'#ad795e':role==='port watch'?'#835e47':'#976d54';
     const form=(center,rows,tone,n)=>deckContour(m,center,rows,tone,n);
@@ -4659,9 +4659,9 @@
     deckContour(m,[0,0,0],rows,base,40,true);
     const uv=(x,y,z,c)=>{
       const front=c[2]>=0,angle=Math.atan2(x,Math.abs(z));
-      if(scientist||role==='mair'){
+      if(scientist||role==='mair'||role==='lookout'){
         const level=clamp((1.379-y)/(1.379-hem),0,1);
-        return atlasQuarter(front?1:3,.5+(front?-1:1)*.235*Math.sin(angle),.027+(role==='mair'?.65:.925)*level);
+        return atlasQuarter(front?1:3,.5+(front?-1:1)*.235*Math.sin(angle),.027+(role==='mair'?.65:role==='lookout'?.84:.925)*level);
       }
       if(role==='bartender'||role==='kade'){
         // The side of a torso meets the armhole in the photograph. Using
@@ -4800,15 +4800,21 @@
         const [x,py,z]=source.p.slice(j,j+3);
         // Leave the knuckles at their measured locations. A civilian cuff
         // and the top of the sleeve carry less padding than the guard's coat.
-        dest.p.push(x*(palm?1:.90),py,z*(palm?1:.92));
-        const normal=source.n.slice(j,j+3);
-        dest.n.push(...(palm?normal:unit([normal[0]/.90,normal[1],normal[2]/.92])));
+        // A civilian sleeve fits closer over the deltoid and has extra
+        // ease at the elbow. The taper joins the torso beneath the armhole.
+        const t=part==='sleeve'?clamp((py+.16)/.16,0,1):0,w=t*t*(3-2*t),dw=6*t*(1-t)/.16;
+        const sx=palm?1:.90-.13*w,sz=palm?1:.92-.095*w;
+        dest.p.push(x*sx,py,z*sz);
+        const n=source.n.slice(j,j+3),nx=n[0]/sx,nz=n[2]/sz;
+        dest.n.push(...(palm?n:unit([nx,n[1]+dw*(nx*.13*x+nz*.095*z),nz])));
         dest.c.push(...source.c.slice(j,j+3));dest.e.push(0);
         const pub=role==='kade'||role==='bartender';
         const sleeveV=(part==='sleeve'?(role==='kade'?.384:.25):.62)-py*(part==='sleeve'?.98:.85);
         const u=pub?.795+.097*sleeveV+.03*Math.atan2(x*side,z)/Math.PI:.67+.087*Math.atan2(x*side,z)/Math.PI;
         const mairV=part==='sleeve'?.12+.23*clamp(-py/.295,0,1):.35+.155*clamp(-py/.245,0,1);
-        const uv=role==='mair'&&!palm?atlasQuarter(1,.613+.39*mairV+.016*Math.atan2(x*side,z)/Math.PI,mairV):
+        const clerkV=(part==='sleeve'?.17:.56)+clamp(-py/(part==='sleeve'?.295:.245),0,1)*(part==='sleeve'?.39:.32);
+        const uv=role==='lookout'&&!palm?atlasQuarter(1,.683+.26*clerkV+.024*Math.atan2(x*side,z)/Math.PI,clerkV):
+          role==='mair'&&!palm?atlasQuarter(1,.613+.39*mairV+.016*Math.atan2(x*side,z)/Math.PI,mairV):
           role==='van-esch'||role==='mair'?(palm?atlasQuarter(0,.62+.57*x,.49+.18*z):atlasQuarter(1,.807+.068*sleeveV+.024*Math.atan2(x*side,z)/Math.PI,sleeveV)):
           palm?atlasQuarter(role==='rook'||role==='kez'||role==='father'||role==='kade'?0:1,.477+x*.57,.731+(py+.28)*.41+z*.17):atlasQuarter(jacket+(pub?0:1),u,sleeveV);
         (dest.uv??=[]).push(...uv);
@@ -7247,9 +7253,26 @@
   }
   globalThis.Landmarks=Object.freeze({lanternSeat:()=>cache.lanternSeat??=buildLanternSeat({mesh,tube,box,quad,join,cap,panel:mappedRoomPanel}),
     lanternWorkshop:()=>cache.lanternWorkshop??=buildLanternWorkshop({mesh,box,tube,quad,panel:mappedRoomPanel}),
-    lanternRatchet:()=>cache.lanternRatchet??=buildLanternRatchet({mesh,box,tube}),
+    lanternRatchet:()=>cache.lanternRatchet??=buildLanternRatchet({mesh,tube,join,cap}),
     lanternPressScrew:()=>cache.lanternPressScrew??=buildLanternPressScrew({mesh,tube}),
     lanternPressRail:()=>cache.lanternPressRail??=buildLanternRail({mesh,tube,panel:mappedRoomPanel}),
+    ledgerWritingHand:side=>cache['ledger hand '+side]??=restingCrewHand(side,false,true),
+    lanternPencil:()=>{if(!cache.lanternPencil){const m=mesh();
+      for(const [y,Y,r,R,color,n] of [[0,.0025,.0004,.0012,'#403e37',8],[.0025,.016,.0012,.0043,'#bc9861',6],[.016,.143,.0043,.0043,'#936333',6],[.143,.153,.0046,.0046,'#9e9c92',12],[.153,.157,.0041,.0034,'#a47e72',10]])
+        tube(m,[0,y,0],[0,Y,0],r,R,color,n);
+      cache.lanternPencil=m;
+    }return cache.lanternPencil},
+    lanternRegister:(state='home')=>{
+      const k='lantern register '+state;if(cache[k])return cache[k];
+      const m=mesh(),pen=state==='missing'?'#8c443b':'#514e45';
+      const stroke=(x,z,X,Z)=>tube(m,[x,0,z],[X,.0001,Z],.0008,.0008,pen,5);
+      if(state==='visitor')stroke(.012,.004,.018,-.005);
+      else if(state==='missing'){stroke(.008,-.005,.020,.006);stroke(.008,.006,.020,-.005)}
+      else{stroke(.006,0,.014,.004);stroke(.014,.004,.027,-.005)}
+      return cache[k]=m;
+    },
+    lanternInstrumentFaces:()=>cache.lanternInstrumentFaces??=buildLanternInstrumentFaces({mesh,tube,cap,quad}),
+    lanternWipingCloth:()=>cache.lanternWipingCloth??=buildLanternWipingCloth({mesh,quad,tube}),
     lanternGaugeFeeler:()=>{if(!cache.lanternGaugeFeeler){const m=mesh();tube(m,[0,0,0],[0,1,0],.0038,.0025,steel,10);cache.lanternGaugeFeeler=m}return cache.lanternGaugeFeeler},
     lanternGauge:()=>{if(!cache.lanternGauge){const m=mesh();tube(m,[0,-.007,0],[0,.047,0],.0024,.0011,'#8c3934',7);tube(m,[0,0,-.001],[0,0,.004],.005,.004,steel,16);cache.lanternGauge=m}return cache.lanternGauge},
     lanternLamp:(state='home')=>{const k='crew lamp '+state;if(!cache[k]){const m=mesh(),tone=state==='home'?'#a8d6ab':state==='missing'?'#eba55f':'#45474a';tube(m,[0,0,0],[0,0,.007],.024,.022,tone,20,state==='off'?0:.55);tube(m,[0,0,.007],[0,0,.012],.022,.012,tone,20,state==='off'?0:.72);cache[k]=m}return cache[k]},
