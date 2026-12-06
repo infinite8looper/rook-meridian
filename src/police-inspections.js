@@ -1,0 +1,145 @@
+'use strict';
+
+// faction_prop.ini lists goods in this order. Its 0/1/2 values are scan priorities.
+const policeScanGoods={
+ 'Liberty Navy':[1,2],'Liberty Security Force':[2,null],'Liberty Police, Inc.':[2,2],
+ 'Bretonia Armed Forces':[1,2],'Bretonia Police':[2,2],'Kusari Naval Forces':[1,2],
+ 'Kusari State Police':[1,2],'Rheinland Military':[1,2],'Rheinland Police':[2,2]
+};
+function policeGood(faction){
+ const [artifacts,cardamine]=policeScanGoods[faction];
+ if(cardamine&&p.cargo.Cardamine>0&&(!(p.cargo.Artifacts>0)||cardamine>artifacts))return 'Cardamine';
+ return artifacts&&p.cargo.Artifacts>0?'Artifacts':null;
+}
+function clearPoliceOrder(){
+ if(p.policeWatch)delete p.policeWatch.order;
+ delete flight.inspector;delete flight.policeCanister;
+}
+function savePoliceWatch(){
+ const watch=p.policeWatch;if(!watch)return;
+ if(p.port||p.mission||watch.system!==p.system){delete p.policeWatch;return}
+ if(transit||warp||flight.sequence?.kind==='dock')clearPoliceOrder();
+ for(const [slot,record] of Object.entries(watch.ships)){
+  const e=world.find(q=>q.policeSlot===Number(slot));
+  if(!e||e.dead){record.gone=true;delete record.cargo;if(watch.order?.slot===Number(slot))clearPoliceOrder();continue}
+  if(watch.order?.slot===e.policeSlot&&(e.docked||e.npcPort||e.npcLane))clearPoliceOrder();
+  record.fittingHealth={...e.fittingHealth};record.missileStock=e.missileStock;record.disruptorStock=e.disruptorStock;
+  Object.assign(record,{pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,
+   seen:e.policeSeen,health:e.health,shield:e.shield,aggressed:e.aggressed,retaliating:e.retaliating,cargo:{...npcCargo(e)}});
+ }
+}
+function restorePoliceWatch(restore,arrival){
+ const watch=p.policeWatch;if(!watch)return;
+ if(!restore||arrival||p.port||p.mission||watch.system!==p.system){delete p.policeWatch;return}
+ for(const e of world){
+  const record=watch.ships[e.policeSlot];if(!record)continue;
+  if(record.gone){e.dead=true;continue}
+  Object.assign(e,{pos:record.pos.slice(),vel:record.vel.slice(),yaw:record.yaw,pitch:record.pitch,roll:record.roll,
+   policeSeen:record.seen,health:record.health,shield:record.shield,aggressed:record.aggressed,retaliating:record.retaliating,cargo:{...record.cargo}});
+  e.fittingHealth={...record.fittingHealth};
+  if(record.missileStock!=null)e.missileStock=record.missileStock;
+  if(record.disruptorStock!=null)e.disruptorStock=record.disruptorStock;
+  if(watch.order?.slot===e.policeSlot)flight.inspector=e;
+ }
+ if(!flight.inspector)clearPoliceOrder();
+}
+function policeReach(e,radius){
+ return !e.dead&&!e.docked&&!e.npcLane&&!e.npcPort&&dist(e.pos,flight.pos)<=radius+e.r&&sensorVisible(e);
+}
+function startPoliceScan(e){
+ const watch=p.policeWatch;
+ watch.order={slot:e.policeSlot,faction:e.faction,phase:'scan',remaining:3};
+ flight.inspector=e;e.cruise=false;e.cruiseCharge=0;
+ say(Voices.line(sys(),e.faction,'scan',standing(e.faction)),e.name,1);
+ save();
+}
+function findPoliceScan(){
+ if(radio?.time>0||AudioDeck.isSpeaking())return;
+ for(const e of world){
+  if(e.policeSlot==null||e.dead||e.mission)continue;
+  if(!policeReach(e,shipContactRange)){e.policeSeen=false;continue}
+  if(e.policeSeen||isHostile(e)||!policeReach(e,cargoScannerRange)||e.fleeing)continue;
+  const watch=p.policeWatch??={system:p.system,ships:{}};
+  watch.ships[e.policeSlot]??={};e.policeSeen=true;
+  if(Math.random()<.30){startPoliceScan(e);break}
+ }
+}
+function refusePoliceOrder(){
+ const order=p.policeWatch.order,e=flight.inspector;
+ order.phase='hostile';delete order.remaining;
+ say(Voices.line(sys(),e.faction,'hostile',standing(e.faction)),e.name,1);
+ log('Cargo demand refused · '+e.name);save();
+}
+function respondPoliceOrder(choice){
+ const order=p.policeWatch?.order,e=flight.inspector;
+ if(mode!=='flight'||p.mission||order?.phase!=='demand'||!e||!['drop','decline'].includes(choice))return;
+ if(!world.includes(e)||!policeReach(e,shipContactRange)||transit||warp||flight.sequence){clearPoliceOrder();save();return}
+ const count=Math.min(order.count,p.cargo[order.good]||0);
+ if(count<=0){clearPoliceOrder();save();return}
+ if(choice==='decline'){refusePoliceOrder();return}
+ const watch=p.policeWatch;watch.receipt=(watch.receipt||0)+1;
+ const name=e.name+' · evidence '+watch.receipt+' · '+order.good;
+ const canister=ejectCommodity(order.good,count,name);if(!canister)return;
+ order.phase='collect';order.canister=name;delete order.remaining;
+ flight.policeCanister=canister;
+ log('Surrendered '+count+' × '+order.good+' to '+e.name);save();
+}
+function flyPoliceOrder(e,dt){
+ const order=p.policeWatch?.order;
+ if(e!==flight.inspector||!order||order.phase==='hostile'||e.aggressed||e.retaliating)return false;
+ if(order.phase==='collect'){
+  const parcel=flight.policeCanister||world.find(q=>!q.dead&&q.kind==='salvage'&&q.good===order.good&&q.name===order.canister);
+  if(!parcel||parcel.dead){clearPoliceOrder();return false}
+  flight.policeCanister=parcel;
+  if(dist(e.pos,parcel.pos)>1500){steerPatrol(e,parcel.pos,110,dt);return true}
+  const cargo=npcCargo(e),occupied=Object.values(cargo).reduce((sum,n)=>sum+n,0);
+  const taken=Math.min(parcel.amount,Math.max(0,U.ships[e.model].cargo-occupied));
+  if(taken>0){
+   cargo[order.good]=(cargo[order.good]||0)+taken;parcel.amount-=taken;if(!parcel.amount)parcel.dead=true;
+   beamShots.push({from:e.pos.slice(),to:parcel.pos.slice(),born:simTime,life:.7,color:'#b3b3ff',width:.65,tractor:true});
+  }
+  clearPoliceOrder();save();return false;
+ }
+ const away=V.unit(V.sub(e.pos,flight.pos)),point=V.add(flight.pos,V.mul(away,230));
+ steerPatrol(e,point,110,dt);return true;
+}
+function updatePoliceInspection(dt){
+ if(p.mission||transit||warp||p.port){if(p.policeWatch?.order)clearPoliceOrder();return}
+ const order=p.policeWatch?.order;
+ if(!order){customsTimer-=dt;if(customsTimer<=0){customsTimer=1;findPoliceScan()}return}
+ const e=flight.inspector;
+ if(!e||!world.includes(e)||!policeReach(e,shipContactRange)||order.phase==='scan'&&!policeReach(e,cargoScannerRange)){
+  clearPoliceOrder();return;
+ }
+ if(order.phase==='collect'||order.phase==='hostile')return;
+ if(isHostile(e)){clearPoliceOrder();return}
+ if(order.phase==='demand'&&!(p.cargo[order.good]>0)){clearPoliceOrder();save();return}
+ order.remaining=Math.max(0,order.remaining-dt);
+ if(order.remaining>0)return;
+ if(order.phase==='demand'){refusePoliceOrder();return}
+ const good=policeGood(e.faction);
+ if(!good){
+  if(AudioDeck.isSpeaking()||radio?.time>0&&radio.speaker!==e.name)return;
+  say('Those are the seals on my register. The receiving port has cleared the shipment. You can proceed.','Lane control',1);
+  clearPoliceOrder();save();return;
+ }
+ Object.assign(order,{phase:'demand',good,count:p.cargo[good],remaining:30});
+ say('Jettison the '+DisplayNames.text(good)+' in your hold.',e.name,1);save();
+}
+function policeHostileTo(faction){
+ const order=p?.policeWatch?.order;
+ if(p?.mission||order?.phase!=='hostile'||!flight.inspector||!policeReach(flight.inspector,shipContactRange))return false;
+ return faction===order.faction||factionFamilies[faction]?.includes(order.faction)||factionAccord(order.faction,faction)>=65;
+}
+function policeDemandPanel(){
+ return '<section class="police-demand" id="policeDemand" aria-label="Patrol cargo demand" hidden><b class="police-caller"></b><p class="police-cargo"></p><span class="police-time"></span><div>'+
+  button('Jettison · F7','police:drop','smallBtn')+button('Decline · F8','police:decline','smallBtn')+'</div></section>';
+}
+function updatePolicePanel(){
+ const panel=document.getElementById('policeDemand');if(!panel)return;
+ const order=p.policeWatch?.order;
+ panel.hidden=mode!=='flight'||order?.phase!=='demand';if(panel.hidden)return;
+ panel.querySelector('.police-caller').textContent=DisplayNames.text(flight.inspector?.name||order.faction);
+ panel.querySelector('.police-cargo').textContent='Jettison '+Math.min(order.count,p.cargo[order.good]||0)+' × '+DisplayNames.text(order.good);
+ panel.querySelector('.police-time').textContent=Math.ceil(order.remaining)+' s to respond';
+}

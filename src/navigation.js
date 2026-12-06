@@ -3,7 +3,7 @@ let localProfile=null,portMotion=null,radioTimer=0,transit=null,customsTimer=0,j
 function standing(faction){return factionStanding(faction)}
 function systemRadio(role,event){let faction=role==='hostile'?localProfile.rival:role==='merchant'?'merchant':role==='port'?'port':localProfile.faction;
  return Voices.line(sys(),faction,event,standing(faction),Math.floor(simTime*.2)+p.visited.length)}
-function resetRegion(){localProfile=Regions.profile(sys());AudioDeck.setSystem(p.system,sys().house,localProfile);radioTimer=12+hash(p.system)%11;customsTimer=39}
+function resetRegion(){localProfile=Regions.profile(sys());AudioDeck.setSystem(p.system,sys().house,localProfile);radioTimer=12+hash(p.system)%11;customsTimer=1}
 // Routine civilian flights carry the colours of a port in the system. A port held by a
 // faction that opens fire on a new pilot (an outlaw base) is passed over for the next
 // lawful owner, so a freighter beside the launch berth is not an attacker. Where every
@@ -19,6 +19,7 @@ function regionalTraffic(){
  const l=localProfile,random=seeded(p.system+' traffic'),faction=l.faction||sys().house;let turns=0;
  for(let e of world.filter(c=>c.kind==='traffic'&&!c.shelfRole&&!c.claimTrain&&!c.claimEscort&&!c.saffronPatrol&&!c.walkerPacket&&!c.gateWatch&&!c.structure&&!c.silverSupply&&!c.spireFreighter&&!c.cedarMail)){const patrol=turns%3===0,ids=patrol?l.policeModels:l.civilianModels,mi=ids?.length?ids[turns%ids.length]:e.model;
  e.patrol=patrol;e.faction=patrol?faction:civilianOperator(turns);e.model=mi;e.name=(patrol?faction:(U.ships[mi]?.role==='Freighter'?'Freight convoy':'Civilian flight'))+' '+(['One','Three','Six','Eight','Nine'][turns%5]);
+ if(patrol&&!e.mission&&Object.hasOwn(policeScanGoods,faction))e.policeSlot=turns;
  if(!e.mission&&U.ships[mi]){
   const tier=regionalCombatProfile().tier;
   if(!patrol)e.fitClass=Math.max(1,tier-2);
@@ -32,9 +33,9 @@ function regionalTraffic(){
 // Patrols and armed flights speak for their faction; only haulers use the merchant voice,
 // whose hostile line is a freighter's mayday.
 function hailVoice(e){return e.patrol||e.faction&&e.personality!=='merchant'&&(e.saffronPatrol||isHostile(e))?e.faction:'merchant'}
-function ambient(dt){if(inLairCore()||!localProfile||mode!=='flight'||warp||transit)return;const l=localProfile;radioTimer-=dt;customsTimer-=dt;
+function ambient(dt){if(inLairCore()||!localProfile||mode!=='flight'||warp||transit)return;radioTimer-=dt;updatePoliceInspection(dt);
  if(radioTimer<0){radioTimer=29+Math.random()*26;if(!p.mission&&(!radio||radio.time<=0)&&!AudioDeck.isSpeaking()){let e=nearest(world.filter(e=>e.kind==='traffic'));if(e&&dist(e.pos,flight.pos)<900)say(Voices.line(sys(),hailVoice(e),'hail',standing(e.faction),Math.floor(simTime/13)),e.name)}}
- if(customsTimer<0){customsTimer=55+Math.random()*27;if(!p.mission&&l.security>.65){let police=world.find(e=>e.kind==='traffic'&&e.patrol&&dist(e.pos,flight.pos)<400);if(police){let contraband=p.cargo.Cardamine||0;if(contraband>0){const fine=Math.min(p.credits,90+contraband*34);p.credits-=fine;p.cargo.Cardamine=0;changeReputation(l.faction,-6,'Customs seizure');log('Customs seized '+contraband+' Cardamine · '+num(fine)+' cr');say('Customs inspection. Cardamine seized. Fine of '+num(fine)+' credits entered against your transponder.',police.name);save()}else if((!radio||radio.time<=0)&&!AudioDeck.isSpeaking())say(Voices.line(sys(),police.faction,'scan',standing(police.faction),Math.floor(simTime/9)),police.name)}}}
+
 }
 function gateName(e){return e.kind==='hole'?'Jump hole':e.kind==='lane'?'Trade lane':'Jump gate'}
 // Within the plane itself, momentum (or the nose of a stationary ship) chooses the face.
@@ -348,6 +349,7 @@ function stationTransition(kind,port,done){if(!port||flight.sequence)return;if(k
  const f=flight,berth=hasFixedBerth(port)?berthFrame(port):null,axis=berth?berth.axis:V.len(V.sub(f.pos,port.pos))>1?V.unit(V.sub(f.pos,port.pos)):[0,0,-1],dock=kind==='dock';
  const route=dock&&berth?dockingRoute(port,f):null;
  if(dock&&berth&&!route){f.auto=null;f.throttle=0;f.cruise=false;f.charge=0;notify('Hull clearance too tight · move away from the gantry and request docking again');return;}
+ if(dock&&p.policeWatch?.order)clearPoliceOrder();
  if(dock&&!silentPrison(port))say(port.kind==='planet'?'Entry corridor confirmed. Landing control has your approach.':'Docking clearance granted. Proceed to the marked berth.',port.name);
  const near=berth?berth.inside:V.add(port.pos,V.mul(axis,port.r+18)),far=berth?berth.exit:V.add(port.pos,V.mul(axis,port.r+145));
  const heading=V.mul(axis,dock?-1:1),endYaw=Math.atan2(heading[0],heading[2]),endPitch=Math.asin(clamp(heading[1],-1,1));

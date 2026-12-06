@@ -332,6 +332,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
   clearPortRequest();if(a==='launch'){notify('Launch request canceled');return;}
  }
  if(mode==='approach'&&a!=='skipapproach'&&a!=='deckpage')return;
+ if(a==='police'){respondPoliceOrder(k);return}
  if(a==='resumeflightview'){leaveFlightBroadcast();return}
  if(a==='freightdesk'){passageDeskAction(k);return}
  if(a==='captain'){captainAction(k);return}

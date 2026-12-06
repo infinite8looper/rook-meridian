@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 5 · Independent-flight police inspections
+
+Free-flight patrols can now demand a physical stack of contraband. F7 or the Jettison button drops the requested quantity. F8, Decline, or an unanswered 30-second demand starts a local pursuit. A pilot can reach a lane or secure docking clearance first. An officer who retrieves a canister carries its contents on the ship’s scannable manifest. The [police cargo ledger](FEATURE-PARITY.md#police-cargo-demands) gives all nine factions’ rules and distinguishes the original scan settings from Meridian’s timing choices.
+
+Run `node --test tests/police-inspections.test.mjs tests/cargo-jettison-quantity.test.mjs tests/salvage-tractor.test.mjs` for the 13 combined checks. Separate New York flights verified refusal, timeout, allied berth denial, escape, a save during surrender, the recorded clearance and scripted customs isolation. Chrome touch checks operated both buttons at 390 × 844 and 844 × 390. Pirate demands remain open.
+
 ## December 5 · Cargo recovery and jettison
 
 The flight manifest has a quantity slider for each ordinary commodity. Each ejection creates one recoverable canister and carries the original spoilage clock through save, reload and tractor pickup. Native Chrome checks covered keyboard, mouse and phone touch, including three successive drops from one stack. Sealed mission cargo stays aboard. Run `node --test tests/cargo-jettison-quantity.test.mjs tests/salvage-tractor.test.mjs` to exercise the round trip. The tractor reaches 1,500 m, extends at 2,000 m/s and takes a second to bring cargo back to the hull. Its full native WebGL smoke passed on `c8c0823`.
