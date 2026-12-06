@@ -250,6 +250,12 @@ async function capture(name,url,take){
    const expectedWidth=Math.round(viewport.width*density),expectedHeight=Math.round(viewport.height*density);
    const [width,height,webgl]=await evaluate('renderer.gl?[renderer.gl.drawingBufferWidth,renderer.gl.drawingBufferHeight,true]:[renderer.canvas.width,renderer.canvas.height,false]');
    if(scene.requireNativeWebGL&&!webgl)throw Error(name+' requires WebGL');
+   if(scene.canvas&&webgl)throw Error(name+' requires the software renderer');
+   if(!webgl&&scene.nativePixels){
+    const raster=await evaluate('renderer.cam.closeupDetail ? [renderer.deckRaster?.width,renderer.deckRaster?.height] : null');
+    if(raster&&(raster[0]!==expectedWidth||raster[1]!==expectedHeight))
+     throw Error(name+' software close-up rendered internally at '+raster.join('×')+', expected '+expectedWidth+'×'+expectedHeight);
+   }
    if(width!==expectedWidth||height!==expectedHeight)
     throw Error(name+' requires '+expectedWidth+'×'+expectedHeight+' scene pixels, got '+width+'×'+height);
   }

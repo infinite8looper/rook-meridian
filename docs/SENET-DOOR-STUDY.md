@@ -85,4 +85,10 @@ The paving and near sleeve both occupy many screen pixels but their textures run
 
 The sign-off packet was captured from revision `f66d8c3`, browser build `3bf8226e1ca20062`. Both encodes passed all 156 decoded frames. The 3344 × 1882 film’s two fixed background patches differed from its same-run PNG by at most 0.09 luminance levels out of 255. The moving face exceeded the motion floor on 24 consecutive-frame comparisons. Six Chrome visits also covered advancing the dialogue at different times and reloading the turn toward the trolley.
 
+### Verify the internal software raster
+
+A 3344 × 1882 browser screenshot previously contained a software room drawn at roughly 1920 × 1080. Select Native in the game’s render-resolution options to use the full display resolution for this close-up. The capture script now checks both the browser drawing surface and the software depth raster before saving the lossless PNG. Every review packet includes an independently captured Canvas frame alongside the WebGL frame at the same camera position. Check the weave on the near shoulder and the edge of the door at 100%.
+
+Browser build `7ca17a4698d99045` produced all six updated captures. Both films passed their 156-frame decode checks. The 3344 × 1882 film had a maximum stationary background error of 0.10 levels out of 255 against its same-run still, with visible head movement on 24 consecutive-frame comparisons.
+
 **Review status** Jeremy’s decision on this scene is pending. The rest of the cinematic refresh is held for his feedback. Gameplay parity proceeds independently.
