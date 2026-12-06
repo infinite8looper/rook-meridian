@@ -291,6 +291,7 @@ function breakDepot(depot,s){
 function updateDepotAssault(dt) {
   const s = p.mission.assault, center=patrolAnchor(step());
   if(s.rally){
+    if(replaceLostKilnWing(s))save();
     const searching=s.approach!=='base';updateDepotRally(s,center,dt);
     if(searching)return;
     if(!s.rally.holdCall&&!s.inbound&&s.rally.age-s.rally.baseAt>=8){s.rally.holdCall=true;depotCall('hold')}
@@ -368,12 +369,12 @@ function updateDepotAssault(dt) {
   }
 
   const surveyedRun=!!s.rally?.wings?.support,carrier=surveyedRun&&depotRallyShip(3);
-  const disabled=carrier?.fittingHealth?.depotTube===0;
+  const disabled=surveyedRun&&(!carrier||carrier.fittingHealth?.depotTube===0);
   // Give Lead one complete attack orbit to score the physical hit accepted by
   // the original mission. Preserve a torpedo already flying toward the depot.
   if(disabled&&s.rally.runJoined)s.rally.gunRunUntil??=s.rally.age+2*Math.PI/.095;
   const retryDisabled=disabled&&(!depotRallyShip(2)||s.rally.age>=s.rally.gunRunUntil);
-  const spent=surveyedRun?(!carrier||retryDisabled||!disabled&&carrier.torpedoStock<=0):s.bomberHull.every(h=>h<=0);
+  const spent=surveyedRun?(retryDisabled||!disabled&&carrier.torpedoStock<=0):s.bomberHull.every(h=>h<=0);
   if (!s.destroyed && s.rally?.impactAt==null && spent && !bolts.some(b=>b.depotTorpedo&&b.age<b.ttl)) {
     s.runTime=0;s.nextVolley=[0,0];delete s.lastCall;
     if(surveyedRun){
@@ -409,7 +410,7 @@ function updateDepotAssault(dt) {
     const axis=V.unit(V.sub(center,muzzle));
     if(ship.depotTube)ship.torpedoStock--;
     launchBolt(muzzle,V.mul(axis,125),{
-      who:'ally',source:ship.id,bomberSlot:ship.bomber,victim:depot.id,missileModel:true,missileKind:'torpedo',...(ship.depotTube?{missileIndex:depotTorpedoIndex}:{}),
+      who:'ally',source:ship.id,bomberSlot:ship.bomber,kilnSortie:ship.kilnSortie||0,victim:depot.id,missileModel:true,missileKind:'torpedo',...(ship.depotTube?{missileIndex:depotTorpedoIndex}:{}),
       radius:2.4,col:'#ffce80',ttl:8,damage:90,weaponKind:'explosive',depotTorpedo:true
     });
     s.nextVolley[ship.bomber]=s.runTime+12;

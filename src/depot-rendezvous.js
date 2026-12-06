@@ -47,7 +47,7 @@ function restoreDepotFlights(s){
   const fit=support?depotSupportFit(i):{};
   add(kiln?'escort':'traffic',name,pos.slice(),{mission:true,model,depotFlight:i,freightTruce:true,searchWing:!kiln,
    vesselClass:kiln?'Torpedo flight':'Search patrol',scale:kiln?3.6:3,r:kiln?9:7,health:kiln?s.bomberHull[i-2]:120,
-   maxHealth:kiln?140:120,shield:kiln?0:45,fire:1.5,gunIndex:0,...fit,...(kiln?{bomber:i-2,health:s.bomberHull[i-2]}:{}),...old});
+   maxHealth:kiln?140:120,shield:kiln?0:45,fire:1.5,gunIndex:0,...fit,...(kiln?{bomber:i-2,health:s.bomberHull[i-2],kilnSortie:support?.sortie||0}:{}),...old});
  }
 }
 function depotSupportFit(slot){
@@ -63,7 +63,10 @@ function buildDepotRally(s,center){
   const objective=populateDepot(center,s),depot=world.find(e=>e.depot&&!e.dead);
   if(depot&&r.torpedoes?.length){
    bolts=bolts.filter(b=>!b.depotTorpedo);
-   for(const b of r.torpedoes)bolts.push({...b,pos:b.pos.slice(),vel:b.vel.slice(),victim:depot.id,source:depotRallyShip(b.bomberSlot+2)?.id});
+   for(const b of r.torpedoes){
+    const carrier=depotRallyShip(b.bomberSlot+2),sameSortie=carrier&&(carrier.kilnSortie||0)===(b.kilnSortie||0);
+    bolts.push({...b,pos:b.pos.slice(),vel:b.vel.slice(),victim:depot.id,source:sameSortie?carrier.id:undefined});
+   }
   }
   return objective;
  }
@@ -106,16 +109,33 @@ function moveDepotPatrols(s,center,dt){
     if(depotCourse(e,V.add(fix,offset),330,dt))(r.joined??={})[i]=true;
     continue;
    }
-   const foe=world.filter(q=>q.depotSlot!==undefined&&!q.dead&&dist(q.pos,e.pos)<850).sort((a,b)=>dist(a.pos,e.pos)-dist(b.pos,e.pos))[0];
+   const ordered=i===0&&r.wings?.support?.sortie>0;
+   if(ordered){
+    const support=r.wings.support,range=dist(e.pos,center);
+    if(!support.slateOnStation&&range<=500)support.slateOnStation=true;
+    if(!support.slateOnStation||range>1000){depotCourse(e,V.add(center,[0,300,-340]),225,dt);continue}
+   }
+   const foe=world.filter(q=>q.depotSlot!==undefined&&!q.dead&&dist(q.pos,e.pos)<850&&(!ordered||dist(q.pos,center)<=1000)).sort((a,b)=>dist(a.pos,e.pos)-dist(b.pos,e.pos))[0];
    if(foe){
     flyCombatPass(e,foe.pos,dt,i);
     e.fire=Math.max(0,e.fire-dt);
     const axis=V.unit(V.sub(foe.pos,e.pos));updateNpcEquipment(e,axis,dt,foe);
     if(e.fire<=0&&fireNpcGuns(e,axis,foe,false,foe.pos,dt))e.fire=2;
-   }else if(dist(flight.pos,e.pos)>520)depotCourse(e,mountToWorld(offset,flight.pos,flight.direction,1),Math.max(320,flight.speed+55),dt);
+   }else if(ordered)depotCourse(e,V.add(center,[0,300,-340]),120,dt);
+   else if(dist(flight.pos,e.pos)>520)depotCourse(e,mountToWorld(offset,flight.pos,flight.direction,1),Math.max(320,flight.speed+55),dt);
    else followWingSlot(e,dt,offset);
   }else{
    if(r.heard<3||r.runJoined)continue;
+   const support=r.wings?.support;
+   if(support?.forming){
+    const lead=depotRallyShip(2);
+    if(!lead||dist(lead.pos,center)<=500)support.forming=false;
+    else{
+     if(e===lead)depotCourse(e,center,225,dt);
+     else followWingSlot(e,dt,[-45,0,14],lead);
+     ready=false;continue;
+    }
+   }
    const point=s.inbound?depotRunEntry(center,i-2):V.add(center,[2100+140*(i-2),390+45*(i-2),2600-90*(i-2)]);
    if(!depotCourse(e,point,s.inbound?225:305,dt))ready=false;
   }
@@ -168,11 +188,27 @@ function updateDepotRally(s,center,dt){
   r.baseAt=r.age;if(!r.sighted)depotCall('bearing');save();
  }
 }
+function replaceLostKilnWing(s){
+ const r=s.rally,support=r?.wings?.support;
+ if(!s.inbound||!support||s.destroyed||r.impactAt!=null&&r.age-r.impactAt>=3)return false;
+ if(!r.ships.wing2?.lost||!r.ships.wing3?.lost)return false;
+ // The retail ALL trigger issues new player-relative spawns immediately.
+ // A torpedo released by the lost carrier remains live on its own course.
+ support.sortie=(support.sortie||0)+1;
+ support.kiln=depotContactOrigins([[180,2000],[185,2200]]);support.forming=true;support.slateOnStation=false;
+ delete r.ships.wing2;delete r.ships.wing3;delete r.gunRunUntil;delete r.gunsClear;
+ s.bomberHull=[240,240];s.nextVolley=[0,0];s.runTime=0;delete s.lastCall;
+ r.runJoined=false;restoreDepotFlights(s);
+ return true;
+}
 function depotRallyLoss(e){
  const s=p.mission?.assault;
  if(!s?.rally||e.depotFlight===undefined)return false;
  s.rally.ships['wing'+e.depotFlight]={lost:true};
- if(e.bomber!==undefined)s.bomberHull[e.bomber]=0;
+ if(e.bomber!==undefined){
+  s.bomberHull[e.bomber]=0;
+  replaceLostKilnWing(s);
+ }
  save();return true;
 }
 

@@ -52,19 +52,38 @@ test('Kiln Two exposes its single fitted Starkiller and Lead can finish a disarm
  assert.ok(run('realHits.some(b=>b.source===lead.id&&Number.isInteger(b.weaponIndex)&&!b.depotTorpedo)'));
 });
 
-test('a launched torpedo survives the loss of the two ships and an intercepted round permits a fresh carrier',()=>{
+test('losing both ships immediately reforms Kiln wing at the pilot’s current bearings while its old torpedo continues',()=>{
  const run=foundryStrike();
  run(`r.runJoined=true;s.runTime=8;
   for(let i=0;i<700&&!bolts.some(b=>b.depotTorpedo);i++)updateDepotAssault(.05);
   const shot=bolts.find(b=>b.depotTorpedo);carrier.shield=0;shootTube(1405*.15);
   damageEscort(lead,1e5,1e5,'laser',true);updateDepotAssault(.05);
   const unchanged=depotRallyShip(3)===carrier&&carrier.torpedoStock===1;
-  damageEscort(carrier,1e5,1e5,'laser',true);reload();updateDepotAssault(.05);
-  const restored=bolts.find(b=>b.depotTorpedo),held=!depotRallyShip(2)&&!depotRallyShip(3);
-  restored.age=restored.ttl;updateDepotAssault(.05);const replacement=depotRallyShip(3);`);
- assert.ok(run('shot.missileIndex===depotTorpedoIndex&&unchanged&&held'));
- assert.ok(run('replacement.torpedoStock===2&&!replacement.fittingHealth?.depotTube&&!r.runJoined'));
- assert.equal(run('depotRallyShip(2)'),undefined);
+  flight.pos=V.add(center,[1000,100,1000]);flight.yaw=1;flight.pitch=.12;flight.roll=.3;
+  const spawn=depotContactOrigins([[180,2000],[185,2200]]);
+  damageEscort(carrier,1e5,1e5,'laser',true);
+  const first=[2,3].map((slot,i)=>dist(depotRallyShip(slot).pos,spawn[i])),oldPos=shot.pos.slice();
+  reload();const restored=bolts.find(b=>b.depotTorpedo);
+  const distinct=restored.source==null&&dist(restored.pos,oldPos)===0&&restored.victim===world.find(e=>e.depot&&!e.dead).id;
+  const fresh=carrier.health===240&&lead.health===240&&carrier.torpedoStock===2;
+  updateDepotAssault(.05);const forming=carrier.slotLeader===lead.id;
+  const leadPos=lead.pos.slice();flight.pos=V.add(flight.pos,[0,0,3000]);
+  damageEscort(carrier,1e5,1e5,'laser',true);updateDepotAssault(.05);
+  const survivor=depotRallyShip(2)===lead&&!depotRallyShip(3)&&dist(lead.pos,leadPos)<25;
+  damageEscort(lead,1e5,1e5,'laser',true);const count=world.filter(e=>e.bomber!=null&&!e.dead).length;`);
+ assert.ok(run('shot.missileIndex===depotTorpedoIndex&&unchanged&&distinct&&fresh&&forming&&survivor'));
+ assert.ok(run('first.every(error=>error<1e-8)'));
+ assert.equal(run('count'),2);
+ assert.equal(run('r.wings.support.sortie'),2);
+});
+
+test('Kiln group replacement stops when the depot’s three-second fuse trigger fires',()=>{
+ for(const [elapsed,active] of [[2.99,true],[3,false]]){
+  const run=foundryStrike();
+  run(`r.impactAt=r.age;r.age+=${elapsed};damageEscort(lead,1e5,1e5,'laser',true);
+   damageEscort(carrier,1e5,1e5,'laser',true);reload();updateDepotAssault(.02);`);
+  assert.equal(run('!!depotRallyShip(3)&&!!depotRallyShip(2)'),active);
+ }
 });
 
 test('an unsuccessful saved gun pass restores Kiln Two alone at the end of the attack orbit',()=>{
@@ -76,4 +95,26 @@ test('an unsuccessful saved gun pass restores Kiln Two alone at the end of the a
  assert.ok(run('old===carrier&&fresh!==old&&fresh.torpedoStock===2&&fresh.fittingHealth?.depotTube!==0'));
  assert.equal(run('depotRallyShip(2).health'),219);
  assert.equal(run('r.runJoined'),false);
+});
+
+
+test('replacement orders bring both Kiln ships into an actual release and direct Slate Lead to the depot',()=>{
+ const run=foundryStrike();
+ run(`flight.pos=V.add(center,[0,0,-5400]);flight.yaw=.3;flight.pitch=flight.roll=0;
+  damageEscort(lead,1e5,1e5,'laser',true);damageEscort(carrier,1e5,1e5,'laser',true);
+  carrier=depotRallyShip(3);lead=depotRallyShip(2);
+  for(let i=0;i<2400&&!bolts.some(b=>b.depotTorpedo);i++)updateDepotAssault(.1);
+  const fish=bolts.find(b=>b.depotTorpedo),slate=depotRallyShip(0);`);
+ assert.ok(run('fish?.source===carrier.id&&fish.kilnSortie===1&&carrier.torpedoStock===1'));
+ assert.ok(run('r.wings.support.slateOnStation&&dist(slate.pos,center)<=1050'));
+});
+
+test('a surveyed save with both old loss records restores its group once, and an older layout keeps its own retry',()=>{
+ const run=foundryStrike();
+ run(`r.ships.wing2={lost:true};r.ships.wing3={lost:true};s.bomberHull=[0,0];carrier.dead=lead.dead=true;
+  delete r.wings.support.sortie;reload();updateDepotAssault(.01);reload();updateDepotAssault(.01);
+  const repaired=world.filter(e=>e.bomber!=null&&!e.dead).length===2&&r.wings.support.sortie===1;
+  delete r.wings;const legacy=replaceLostKilnWing(s);`);
+ assert.equal(run('repaired'),true);
+ assert.equal(run('legacy'),false);
 });
