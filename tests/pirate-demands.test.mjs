@@ -44,7 +44,8 @@ test('manifest drops, a recovered offer and the F7 balance settle once on the pi
   const durable=raider().scanReport.cargo.Gold===(JSON.parse(original).Gold||0)+5;
   hurt(raider(),1e6,1e6,'kinetic',false);reload();`);
  assert.ok(run('resumed&&wrong&&unpaid&&pending&&partial&&final&&durable'));
- assert.ok(run("!order()&&!raider()&&!p.cargo.Gold&&p.cargo.Water===2&&p.credits===credit&&p.rep.Junkers===0&&world.filter(e=>!e.dead&&e.good==='Gold').reduce((s,e)=>s+e.amount,0)===(JSON.parse(original).Gold||0)+5"));
+ assert.ok(run("!order()&&!raider()&&!p.cargo.Gold&&p.cargo.Water===2&&p.credits===credit&&p.rep.Junkers===0"));
+ assert.equal(run("world.filter(e=>!e.dead&&e.good==='Gold').length"),0,'uncredited destruction of the pirate releases no carried Gold');
 });
 test('rejection and timeout cause a local armed pursuit that ends on escape and leaves lawful ports open',()=>{
  for(const timed of [false,true]){

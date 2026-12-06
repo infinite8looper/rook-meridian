@@ -40,7 +40,8 @@ test('the living officer announces, conserves surrendered cargo, and restores bo
  assert.ok(run("order().phase==='collect'&&parcel().name===receipt&&parcel().amount===3&&p.cargo.Artifacts===0&&p.cargo.Cardamine===2"));
  run("const inspectorSlot=officer().policeSlot;fly(.05);save();startPilot('free');const seized=world.find(e=>e.policeSlot===inspectorSlot)");
  assert.ok(run("!parcel()&&!order()&&npcCargo(seized).Artifacts===3&&p.cargo.Water===1&&p.credits===credit&&Object.keys(p.rep).length===0"));
- run("hurt(seized,1e6,1e6,'kinetic',true);save();startPilot('free')");
+ // Two 8,571-credit intervals above the first surviving unit make all three recoverable.
+ run("p.credits+=17142;hurt(seized,1e6,1e6,'kinetic',true);save();startPilot('free')");
  assert.ok(run("world.filter(e=>!e.dead&&e.good==='Artifacts').reduce((n,e)=>n+(e.amount||1),0)===3&&!world.some(e=>!e.dead&&e.policeSlot===inspectorSlot)"));
 });
 
