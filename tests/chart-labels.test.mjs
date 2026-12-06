@@ -47,3 +47,20 @@ test('the universe base list uses the pilot’s recorded docking locations and w
  run("mountViewer=()=>{};p=JSON.parse(JSON.stringify(p));const key=chartBaseEntries().find(([,e])=>e.system==='Texas')[0];navigationAction('navbase',encodeURIComponent(key))");
  assert.equal(run("page==='notebook'&&notebookChoice===key&&p.notebook[key].name==='Beaumont Base'"),true);
 });
+
+test('the mining overlay follows the actual sector survey, clearing boundaries and local commodities',()=>{
+ const {run}=game();
+ run("mountViewer=()=>{};arrive('Texas');");
+ assert.equal(run("chartMiningFields().filter(f=>f.good==='Scrap Metal').length"),6);
+ assert.deepEqual(JSON.parse(run("JSON.stringify(chartMiningFields().find(f=>f.field.startsWith('North Dallas')).voids)")),
+  [{pos:[-2111,0,-48396],r:500}]);
+ run("delete p.texasFieldSurvey;p.loc={pos:flight.pos.slice()};spawnLocal(true)");
+ assert.equal(run('chartMiningFields().length'),0);
+ run("p.loc=null;arrive('Omega-7')");
+ assert.equal(run("chartMiningFields().filter(f=>f.good==='Silver').length"),2);
+ assert.ok(run("chartMiningFields().some(f=>f.field==='Copperwash pocket'&&f.good==='Copper'&&f.r===5000)"));
+ run("arrive('Omega-41')");
+ assert.ok(run("!chartMiningFields().some(f=>f.field==='Stellar Grave fragments')"));
+ run("arrive('Alaska')");
+ assert.ok(run("chartMiningFields().some(f=>f.good==='Water'&&f.voids.length===3)"));
+});

@@ -159,7 +159,7 @@
   Object.assign(p,{system:o.system||'New York',port:o.port||null,credits:o.credits??6500},o.pilot||{});
   routeEnd=null;mapChoice=null;navChoice=null;boardSeed=0;barIndex=0;armTab='guns';gunTier=1;marketBatch=1;
   Object.assign(counter,{stock:'dealer',qty:1,selected:{ship:null,goods:null,gun:null,launcher:null}});
-  Object.assign(chart,{level:'sector',zoom:1,offset:[0,0],filter:'all',selected:null,query:'',listOpen:false,placingWaypoint:false});
+  Object.assign(chart,{level:'sector',zoom:1,offset:[0,0],filter:'all',labels:true,mining:false,selected:null,query:'',listOpen:false,basesOpen:false,placingWaypoint:false});
   hardwareSection='shield';hardwareInventory='dealer';inspectedHardware=null;notebookGroup='all';notebookChoice='';contactBand='All';statusProjection='Oblique';
   document.querySelector('#toast').classList.remove('show');
   spawnLocal();

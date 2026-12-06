@@ -444,4 +444,29 @@ export const screens=[
    await w.js('padActive=false;prefs.assist=true;cfg();true').catch(()=>{});
   }
  }},
+{name:'chart-mining',about:'Chart a mining run into the East Dallas debris and plot its approach',
+ shots:['chart-mining','chart-mining-waypoint','chart-mining-arrival'],
+ async run(t){
+  const w=t.w;await t.stage({system:'Texas'});
+  await w.key('KeyM');await w.wait("page==='map'");await w.click({action:'navlevel:local'});
+  await w.click({action:'navmining'});
+  await expect(t,"chart.mining&&chartMiningFields().filter(f=>f.good==='Scrap Metal').length===6",'six active Texas scrap fields');
+  await t.shot('chart-mining');await w.click({action:'waypointplace'});await w.frames(3);
+  const at=await w.js(`(()=>{
+   const r=document.querySelector('#chart').getBoundingClientRect(),f=chartMiningFields().find(f=>f.field.startsWith('East Dallas'));
+   const scale=chartPixelsPerMetre(r.width,r.height);
+   return [r.left+r.width/2+chart.offset[0]+f.pos[0]*scale,r.top+r.height/2+chart.offset[1]-f.pos[2]*scale];
+  })()`);
+  await w.tab.clickAt(...at);await w.frames(3);
+  await expect(t,"getE(chart.selected)?.kind==='waypoint'&&insideMining(liveMining.find(f=>f.field.startsWith('East Dallas')),getE(chart.selected).pos)",'a waypoint inside East Dallas');
+  await t.shot('chart-mining-waypoint');
+  await w.click({actionPrefix:'localcourse:'});await w.wait("mode==='flight'&&!!flight.localCourse");
+  await expect(t,"flight.localCourse.destination===chart.selected",'the course to the marked mining field');
+  for(let batch=0;batch<48;batch++){
+   const approaching=await w.js("(()=>{for(let i=0;i<250&&mode==='flight'&&flight.localCourse;i++)updateFlight(.04);return !!flight.localCourse&&mode==='flight'})()");
+   if(!approaching)break;
+  }
+  await expect(t,"mode==='flight'&&!flight.localCourse&&insideMining(liveMining.find(f=>f.field.startsWith('East Dallas')),flight.pos)&&world.some(e=>e.texasDrifter&&!e.dead)",'arrival amongst the drifting East Dallas wreckage');
+  await w.frames(4);await t.shot('chart-mining-arrival');
+ }},
 ];

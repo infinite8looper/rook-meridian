@@ -39,9 +39,10 @@ function placePrisonSystem(){
 }
 
 const frostlineStar={pos:[0,0,0],radius:2000,lightPos:[2394,0,-66731]};
+const prisonIcePockets=[{pos:[64998,0,31092],r:5000,edge:.2,visibility:8000},{pos:[65149,0,14897],r:5000,edge:.2,visibility:10000}];
+const prisonIcePass={pos:[65180,0,23032],half:[500,500,3500]};
 function placePrisonCloud(){
- const pockets=[{pos:[64998,0,31092],r:5000,edge:.2,visibility:8000},{pos:[65149,0,14897],r:5000,edge:.2,visibility:10000}];
- hazardZones=[{name:'Frostline ice nebula',kind:'nebula',pos:[0,0,0],r:130000,visibility:1500,color:'#143c3c',cloudScatter:true,prisonCloud:true,pockets}];
+ hazardZones=[{name:'Frostline ice nebula',kind:'nebula',pos:[0,0,0],r:130000,visibility:1500,color:'#143c3c',cloudScatter:true,prisonCloud:true,pockets:prisonIcePockets}];
 }
 
 const prisonIceSlots=[
@@ -49,8 +50,8 @@ const prisonIceSlots=[
  [-.1,.4,.6,62.5,24,10,-5],[-.8,.9,-.4,25,31,5,10]
 ];
 function prisonIceClear(pos,r){
- if(V.len(pos)>130000||dist(pos,[64998,0,31092])<5000+r||dist(pos,[65149,0,14897])<5000+r)return false;
- return Math.abs(pos[0]-65180)>500+r||Math.abs(pos[1])>500+r||Math.abs(pos[2]-23032)>3500+r;
+ if(V.len(pos)>130000||prisonIcePockets.some(gap=>dist(pos,gap.pos)<gap.r+r))return false;
+ return prisonIcePass.half.some((span,i)=>Math.abs(pos[i]-prisonIcePass.pos[i])>span+r);
 }
 function updatePrisonIce(){
  const grid=flight.pos.map(v=>Math.floor(v/500)),key=grid.join('/');

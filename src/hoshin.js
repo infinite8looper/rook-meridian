@@ -61,7 +61,7 @@ function placeHoshinFields(){
   ['Winter Drift',[-54653,0,42303],[22000,10000,40000],35,'Kyushu']
  ];
  for(const [name,center,axes,yaw,destination] of belts){
-  const a=yaw*Math.PI/180,zone={name,kind:'asteroids',pos:center,axes,r:Math.max(...axes),cos:Math.cos(a),sin:Math.sin(a)};
+  const a=yaw*Math.PI/180,zone={name,kind:'asteroids',mineableGood:'Scrap Metal',pos:center,axes,r:Math.max(...axes),cos:Math.cos(a),sin:Math.sin(a)};
   hazardZones.push(zone);
   const rand=seeded(name),hole=expeditionPortal('hole',destination);
   for(let i=0;i<148;i++){

@@ -5,8 +5,9 @@ const innerInlet=[-25000,0,0],innerCity=[-18412,0,18955];
 const innerSun={pos:[0,0,0],radius:2000,color:'#c8ffbe'};
 const innerDebris={name:'Choir mantle',fragmentName:'Choir mantle fragment',pos:innerSun.pos,r:80000,reach:2000,empty:.5,ore:'Alien Organisms'};
 const innerFragments=[[.6,.2,-.2,90],[.2,.8,.3,60],[-.3,-.3,.8,30],[-.6,-.8,.7,10]];
+const innerDebrisOpenings=[{pos:innerCity,r:8000},{pos:innerInlet,r:300},{pos:innerSun.pos,r:10000}];
 function innerDebrisExcluded(pos,r){
- return dist(pos,innerCity)<8000+r||dist(pos,innerInlet)<300+r||V.len(pos)<10000+r;
+ return innerDebrisOpenings.some(gap=>dist(pos,gap.pos)<gap.r+r);
 }
 function updateInnerDebris(dt){
  streamSurveyStones('Choir sphere','mantleCell',[innerDebris],innerFragments,innerDebrisExcluded);
