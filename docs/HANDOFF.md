@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 6 · final assault and target receiver
+
+The Juniper wing hull adjustments are on development at `a3b36f7`, the five city power beams and raised wormhole at `780155d`, individual wing loss radio at `652037c` and hostile targeting at `56129b0`. Five new Kade recordings bring the catalogue to 2,493 available clips. The physical transfer after the city shield falls follows each surviving interceptor through the actual elevated aperture. An early strike no longer queues a description of the intact shield during the automatic approach. During browser verification a reload preserved the ship attitude, velocity and trail, and another reload between arrivals preserved the remaining interceptor. Local Chrome receipts are in `dist/review/sphere-city-transfer/` and `dist/review/sphere-wing-radio/`. Reproduce the state cases with `node --test tests/sphere-city-effects.test.mjs tests/target-loss.test.mjs`. The original 86.5-second portal film still needs the full camera, capital ships and audio reconstruction. Verify the reachable inner-system patrol population separately from the unused five-kill triggers. [Source and flight notes](CAMPAIGN-REBUILD.md#inside-the-sphere-and-homecoming)
+
+The full frozen `856cb6b` suite passed all 1,440 tests. The following gameplay changes have targeted tests and independent Chrome flights. Pages capture recovery is under verification on its own QA branch. Do not infer a public deployment from development commits.
+
 ## December 6 · review Senet’s side-on turn
 
 The latest cinematic review is `dist/review/senet-door/index.html`. The project changes are on the development branch at `1295e43`. Jeremy asked for a sharper render and reported a backwards outfit and impossible head angle. The shirt had its front fastenings in the correct place, but the old staging turned its chest toward the camera and concealed the rear strap. The revised turn shows both straps around the near sleeve, with a padded shoulder, geometric folds and wear from the reference. The collar still looks high and flat at the jaw, the teeth remain angular and the wet quay is sparsely detailed. Keep this one scene available for Jeremy’s visual sign-off before refreshing another cinematic. [Reconstruction and reproduction notes](SENET-DOOR-STUDY.md#december-6-doorway-stance-and-fabric-detail)

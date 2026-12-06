@@ -10,6 +10,38 @@ const cityGeneratorLamp=[.3018,3.11684,12.4331];
 const cityCreationEmitter=V.add(innerCity,[-.025,-570.583,28.862]);
 const cityWormhole=V.add(cityCreationEmitter,[0,10535,0]);
 
+// Eight foreground fighter paths in M13_Hypergate_Scene, in seconds from
+// the stable wormhole effect. Meridian carries the surviving combat actors
+// into the shot, so the starting position belongs to each actual ship.
+const cityFighterStarts=[38.562,42.992,44.061,44.867,46.090,46.625,47.687,48.250];
+function beginCityTransfer(s,epoch=s.age){
+ const r=s.innerFlight;
+ r.transferShips=expeditionHostiles().filter(q=>q.innerRaid!=null).map((e,i)=>({
+  role:e.expeditionRole,start:epoch+cityFighterStarts[i%cityFighterStarts.length]-37.631,
+  origin:e.pos.slice(),yaw:e.yaw,pitch:e.pitch||0,roll:e.roll||0
+ }));
+}
+function advanceCityTransfer(s){
+ const r=s.innerFlight;
+ // Old mid-stream saves stored only each ship's last physical pose.
+ if(!r.transferShips)beginCityTransfer(s);
+ let finished=true;
+ for(const [index,track] of r.transferShips.entries()){
+  const e=expeditionShip(track.role);if(!e)continue;
+  const t=clamp((s.age-track.start)/8,0,1);
+  const delta=V.sub(cityWormhole,track.origin),axis=V.unit(delta);
+  // Start with the existing attitude as the ship loses authority. Its drive
+  // and hull turn towards the opening while the gravitational pull increases.
+  const turn=smoothStep(Math.min(1,t*1.6)),travel=t*t;
+  e.pos=V.mix(track.origin,cityWormhole,travel);e.vel=V.mul(delta,t/4);
+  e.yaw=track.yaw+normAngle(Math.atan2(axis[0],axis[2])-track.yaw)*turn;
+  e.pitch=track.pitch+(Math.asin(clamp(axis[1],-1,1))-track.pitch)*turn;
+  e.roll=track.roll+(index%2?-1:1)*1.3*turn;
+  if(t<1){finished=false;continue}
+  effect3D('jump',e.pos,38);e.dead=true;s.lost.push(track.role);delete s.ships[track.role];
+ }
+ return finished;
+}
 function rememberCityBeamLoss(s,index){
  const r=s.innerFlight;
  (r.beamOffAt??={})[index]=r.clock;
@@ -23,6 +55,17 @@ function cityEffectBeam(r,a,b,color,width){
   if(depth>0)width=Math.min(2,width*r.canvas.height/(5*r.lens[1]*depth));
  }
  r.beam(a,b,color,width);
+}
+function drawCityTransferTrails(r,s){
+ const state=s.innerFlight;
+ for(const track of state.transferShips||[]){
+  const ship=expeditionShip(track.role);if(!ship)continue;
+  const elapsed=s.age-track.start;
+  if(elapsed<=0||elapsed>=8)continue;
+  const previous=Math.max(0,elapsed-.20)/8;
+  cityEffectBeam(r,V.mix(track.origin,cityWormhole,previous*previous),ship.pos,'#ad9ad7',6);
+  r.glow(ship.pos,'#c7b2f2',12+elapsed*2);
+ }
 }
 function drawCityPowerBeams(r,s){
  const clock=s.innerFlight.clock;

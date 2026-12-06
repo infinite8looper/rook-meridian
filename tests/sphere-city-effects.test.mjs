@@ -59,3 +59,56 @@ test('the fallback projects distant city beams at their physical widths',()=>{
  assert.equal(run('widths[1]'),.24);
  assert.equal(run('widths[2]'),10);
 });
+
+test('surviving interceptors cross the elevated aperture separately, with a continuous path after reloading mid-flight',()=>{
+ const run=city();
+ run(`const s=()=>expeditionState(),raider=i=>expeditionShip('innerRaid0-'+i);
+  state().raids=[{id:0,at:V.add(innerCity,[2300,460,-5200]),count:3}];buildInnerSphere(s());
+  hurt(raider(1),1e6);lose(0);lose(1);
+  const tick=dt=>{updateSphereFlight(dt);updateRadio(dt)};
+  for(let i=0;i<300&&s().phase!=='stream';i++)tick(1);
+  if(s().phase!=='stream')throw Error('The core did not reach the coupling');
+  const tracks=state().transferShips;
+  const initial=raider(0).pos.slice(),waiting=raider(2).pos.slice();
+  tick(.90);const before=dist(initial,raider(0).pos);
+  tick(4.031);const midpoint=raider(0).pos.slice(),radius=dist(initial,cityWormhole);
+  const trailing=effects().rays.some(ray=>ray.color==='#ad9ad7'&&dist(ray.b,midpoint)<.01);
+  const poseBefore=[raider(0).yaw,raider(0).pitch,raider(0).roll];
+  reopen();tick(0);const poseAfter=[raider(0).yaw,raider(0).pitch,raider(0).roll];
+  const restored=dist(midpoint,raider(0).pos),otherWaited=dist(waiting,raider(2).pos);
+  const jumps=[],makeEffect=effect3D;
+  effect3D=(kind,at,size)=>{if(kind==='jump'&&size===38)jumps.push(at.slice());return makeEffect(kind,at,size)};
+  tick(4.01);const firstThrough=!raider(0)&&!!raider(2);
+  reopen();tick(6);const gone=!raider(2)&&!raider(1);
+  const losses=s().lost.filter(k=>k.startsWith('innerRaid0-'));`);
+ assert.deepEqual(JSON.parse(run('JSON.stringify(tracks.map(t=>t.role))')),['innerRaid0-0','innerRaid0-2']);
+ assert.ok(run("before<.001&&otherWaited<.001&&trailing"));
+ assert.ok(run("Math.abs(dist(initial,midpoint)/radius-.25)<.0001&&restored<.001"));
+ assert.ok(run("poseBefore.every((v,i)=>Math.abs(v-poseAfter[i])<.0001)"));
+ assert.ok(run("firstThrough&&gone&&new Set(losses).size===3&&jumps.length===2&&jumps.every(at=>dist(at,cityWormhole)<.001)"));
+});
+
+test('an old mid-stream save starts each remaining transfer from its live position',()=>{
+ const run=city();
+ run(`const s=expeditionState(),r=state();
+  r.raids=[{id:0,at:V.add(innerCity,[6500,870,-3500]),count:1}];buildInnerSphere(s);
+  const at=expeditionShip('innerRaid0-0').pos.slice();
+  r.opened=0;s.phase='stream';s.age=23;r.heard.push('fold');
+  reopen();const current=expeditionState();updateSphereFlight(1);
+  const held=current.phase==='stream'&&dist(expeditionShip('innerRaid0-0').pos,at)<.001;
+  updateSphereFlight(10);`);
+ assert.ok(run("held&&current.phase==='watch'&&!expeditionShip('innerRaid0-0')"));
+});
+
+test('an early strike keeps descriptions of the intact city shield out of the transfer radio',()=>{
+ const run=city();
+ run(`const r=state();flight.pos=V.add(innerCity,[8050,0,0]);lose(0);lose(1);
+  updateSphereFlight(.1);flight.pos=V.add(innerCity,[7500,0,0]);updateSphereFlight(.1);
+  const atCity=r.calls.slice();
+  r.calls=['innerStreets','innerSecond','innerGlass','fold'];reopen();
+  const recovered=state().calls.slice();
+  state().heard.push('innerSecond');state().calls=['innerGlass','fold'];reopen();`);
+ assert.ok(run("!atCity.includes('innerStreets')&&!atCity.includes('innerGlass')"));
+ assert.deepEqual(JSON.parse(run('JSON.stringify(recovered)')),['innerStreets','innerSecond','fold']);
+ assert.deepEqual(JSON.parse(run('JSON.stringify(state().calls)')),['fold']);
+});

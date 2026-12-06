@@ -55,6 +55,12 @@ function innerSeal(s){
 }
 function buildInnerSphere(s){
  const r=s.innerFlight,wing=p.mission.sphereWing,gun=U.guns.findIndex(g=>g.name==='Lucero Mk II');
+ // Earlier saves could queue the first sight of the shield on the automated
+ // approach, after Kade had already announced its collapse.
+ if(r.opened!=null){
+  const collapse=r.calls.indexOf('innerSecond');
+  r.calls=r.calls.filter((key,i)=>i<collapse||!['innerStreets','innerGlass'].includes(key));
+ }
  if(!r.solarHull){
   // Older flight records saved current hull without a maximum. Keep the
   // fraction already destroyed, including in the entry checkpoint on retry.
@@ -139,8 +145,7 @@ function moveInnerActor(e,s,dt){
  if(e.spherePart)return true;
  if(r.opened!=null){
   if(e.innerRaid!=null){
-   if(s.phase==='stream')steerPatrol(e,innerCoupling,Math.min(1700,210+s.age*85),dt);
-   else e.vel=[0,0,0];
+   if(s.phase!=='stream')e.vel=[0,0,0];
   }else followWingSlot(e,dt,e.innerSlot);
   return true;
  }
@@ -183,7 +188,7 @@ function updateInnerSphere(s,dt){
   }
  }
  if(range<9000&&r.near==null){r.near=r.clock;save()}
- if(range<8000&&!r.city){r.city=true;queueFlightOrders(r,'innerStreets','innerGlass');save()}
+ if(destroyed<2&&r.opened==null&&range<8000&&!r.city){r.city=true;queueFlightOrders(r,'innerStreets','innerGlass');save()}
  // Recover a hit saved between its damage event and the next flight update.
  if(!r.first&&destroyed>(r.lossesAtBriefing||0))recordInnerSupplyLoss(s);
  if(r.opened==null&&r.near!=null&&!(r.briefingCancelled??r.first)&&!r.marked&&r.clock-r.near>=60){
@@ -208,13 +213,13 @@ function updateInnerSphere(s,dt){
   poseCoreLock(path,r.entryYaw+normAngle(Math.atan2(dir[0],dir[2])-r.entryYaw)*t,r.entryPitch+(Math.asin(dir[1])-r.entryPitch)*t,0);
   if(t===1&&r.heard.includes('committed')){
    p.folioMounted=false;p.cellCustody='Hypergate';sound('hypergate');effect3D('jump',innerCoupling,180);
-   queueFlightOrders(r,'light','network','fold');expeditionPhase('stream');
+   queueFlightOrders(r,'light','network','fold');beginCityTransfer(s,0);expeditionPhase('stream');
   }
- }else if(s.phase==='stream'&&s.age>=24&&r.heard.includes('fold')){
-  for(const e of expeditionHostiles().filter(q=>q.innerRaid!=null)){
-   effect3D('jump',e.pos,38);e.dead=true;s.lost.push(e.expeditionRole);delete s.ships[e.expeditionRole];
+ }else if(s.phase==='stream'){
+  const arrived=advanceCityTransfer(s);
+  if(arrived&&s.age>=24&&r.heard.includes('fold')){
+   queueFlightOrders(r,'still','watch','where','home');expeditionPhase('watch');
   }
-  queueFlightOrders(r,'still','watch','where','home');expeditionPhase('watch');
  }else if(s.phase==='watch'&&r.heard.includes('home'))finishExpeditionLeg();
 }
 function innerFinalCamera(chase){
