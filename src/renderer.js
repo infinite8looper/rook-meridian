@@ -119,6 +119,41 @@ function sortCanvasFaces(count,positive){
  }
  return order;
 }
+// The Canvas orbital backdrop samples the same world rays as the WebGL sky shader.
+// Interpolate short scanline spans except at the poles, where longitude is singular.
+function projectCanvasPanorama(source,sw,sh,output,w,h,basis,lens){
+ const [right,up,forward]=basis,dx=2*lens[0]/w,dy=2*lens[1]/h;
+ const latitude=sh/Math.PI,longitude=sw/(2*Math.PI),polarLimit=(Math.abs(dx)*32)**2;
+ // Interpolate packed red/blue and green separately; the panorama is opaque.
+ const mix=(a,b,t)=>{
+  const rb=a&0xff00ff,g=a&0xff00;
+  return ((rb+((((b&0xff00ff)-rb)*t)>>8))&0xff00ff)|((g+((((b&0xff00)-g)*t)>>8))&0xff00);
+ };
+ for(let y=0;y<h;y++){
+  const ny=(h-1-2*y)*dy*.5,centerX=forward[0]+up[0]*ny,centerY=forward[1]+up[1]*ny,centerZ=forward[2]+up[2]*ny;
+  let nx=(1-w)*dx*.5,rx=centerX+right[0]*nx,ry=centerY+right[1]*nx,rz=centerZ+right[2]*nx;
+  let horizontal=rx*rx+rz*rz;
+  let u=(Math.atan2(rx,rz)+Math.PI)*longitude-.5,v=(Math.PI/2-Math.atan2(ry,Math.sqrt(horizontal)))*latitude-.5;
+  let dest=y*w;
+  for(let x=0;x<w;){
+   const n=Math.min(horizontal<polarLimit?1:8,w-x);
+   nx=(2*(x+n)+1-w)*dx*.5;rx=centerX+right[0]*nx;ry=centerY+right[1]*nx;rz=centerZ+right[2]*nx;horizontal=rx*rx+rz*rz;
+   const nextU=(Math.atan2(rx,rz)+Math.PI)*longitude-.5,nextV=(Math.PI/2-Math.atan2(ry,Math.sqrt(horizontal)))*latitude-.5;
+   let span=nextU-u;
+   if(span>sw*.5)span-=sw;else if(span< -sw*.5)span+=sw;
+   const du=span/n,dv=(nextV-v)/n;
+   for(let j=0;j<n;j++,u+=du,v+=dv){
+    const wrapped=u<0?u+sw:u>=sw?u-sw:u,clamped=v<0?0:v>sh-1?sh-1:v;
+    const ix=Math.floor(wrapped),iy=Math.floor(clamped),ix1=ix+1===sw?0:ix+1;
+    const row=iy*sw,row1=iy+1===sh?row:row+sw,fx=(wrapped-ix)*256|0,fy=(clamped-iy)*256|0;
+    const top=mix(source[row+ix],source[row+ix1],fx),bottom=mix(source[row1+ix],source[row1+ix1],fx);
+    output[dest++]=0xff000000|mix(top,bottom,fy);
+   }
+   u=nextU;v=nextV;x+=n;
+  }
+ }
+}
+
 class SpaceRenderer{
  constructor(canvas,alpha=false){
   const options={alpha,antialias:true,powerPreference:'high-performance'};
@@ -730,6 +765,34 @@ class SpaceRenderer{
   if(c.width!==w||c.height!==h){c.width=w;c.height=h}
   this.lens=[Math.tan(this.cam.fov/2)*w/h,Math.tan(this.cam.fov/2)];
  }
+ drawCanvasPanorama(image){
+  const w=this.canvas.width,h=this.canvas.height;
+  // No more samples than the original painting supplies at the optical centre.
+  // Bound software work on native-density displays independently of the geometry/HUD.
+  const scale=Math.min(1,Math.max(image.width/(2*Math.PI),image.height/Math.PI)*2*this.lens[1]/h,Math.sqrt(480000/(w*h)));
+  const pw=Math.max(1,Math.round(w*scale)),ph=Math.max(1,Math.round(h*scale));
+  this.projectedSkies??=new Map();
+  let view=this.projectedSkies.get(image);
+  if(!view){
+   const source=image.getContext('2d').getImageData(0,0,image.width,image.height);
+   const canvas=document.createElement('canvas');
+   view={pixels:new Uint32Array(source.data.buffer),canvas,ctx:canvas.getContext('2d',{willReadFrequently:true})};
+   // Two skies may each have a plain and a detailed source during the
+   // aperture's short texture fade. Keep all four until the fade completes.
+   if(this.projectedSkies.size>=4)this.projectedSkies.delete(this.projectedSkies.keys().next().value);
+   this.projectedSkies.set(image,view);
+  }
+  const basis=this.cam.basis,key=[pw,ph,...this.lens,...basis[0],...basis[1],...basis[2]].join();
+  if(view.key!==key){
+   if(!view.frame||view.canvas.width!==pw||view.canvas.height!==ph){
+    view.canvas.width=pw;view.canvas.height=ph;view.frame=view.ctx.createImageData(pw,ph);
+    view.output=new Uint32Array(view.frame.data.buffer);
+   }
+   projectCanvasPanorama(view.pixels,image.width,image.height,view.output,pw,ph,basis,this.lens);
+   view.ctx.putImageData(view.frame,0,0);view.key=key;
+  }
+  this.ctx.drawImage(view.canvas,0,0,w,h);
+ }
  begin(camera,sky,tint,quality=1,portal=null,star=null,skyExposure=1){this.distantMines=[];this.stellar=star;this.cam=camera;this.resize(quality);this.particles=[];this.cards=[];this.fields=[];this.rays=[];this.jets=[];this.ringMeshes=[];let gl=this.gl,tex=this.tex(sky);
   const clearPlate=this.showroom&&sky===null;
   const image=camera.surfacePan!=null?Art.image(sky):null;
@@ -743,7 +806,7 @@ class SpaceRenderer{
   const filamentMix=filaments?Art.opacity(filamentPath):0;
   if(!gl){
    const c=this.ctx,w=this.canvas.width,h=this.canvas.height;
-   const paint=(image,city)=>{
+   const paint=(image,city,orbital)=>{
     // The orbital filament pattern is stationary in panorama coordinates. Bake it
     // once at full resolution instead of soft-light blending it every camera frame.
     let baked=null;
@@ -767,9 +830,11 @@ class SpaceRenderer{
      cy=clamp(image.height*(.5-Math.asin(clamp(camera.basis[2][1],-1,1))/Math.PI),sh/2,image.height-sh/2);
     const sx=image.width*w/sw,sy=image.height*h/sh,left=w/2-heading*sx,top=(sh/2-cy)*h/sh;
     const panorama=source=>{
+     if(orbital){this.drawCanvasPanorama(source);return}
      for(let j=-1;j<2;j++){const x=left+j*sx;if(x<w&&x+sx>0)c.drawImage(source,x,top,sx,sy)}
     };
-    if(!baked||filamentMix<1)panorama(image);
+    if((!baked||filamentMix<1)&&(!city||districtMix<1))panorama(image);
+    else this.projectedSkies?.delete(image);
     if(baked){c.save();c.globalAlpha=filamentMix;panorama(baked);c.restore()}
     if(city&&districtMix){
      if(!this.districtPattern){
@@ -780,9 +845,14 @@ class SpaceRenderer{
       }
       this.districtPattern=c.createPattern(tile,'repeat');
      }
-     const px=sx/(9*district.width),py=sy/(4*district.height);
-     c.save();c.translate(left,top);c.scale(px,py);c.globalAlpha=.19*districtMix;
-     c.fillStyle=this.districtPattern;c.fillRect(-left/px,-top/py,w/px,h/py);c.restore();
+     if(this.districtSky?.image!==image){
+      const layer=document.createElement('canvas');layer.width=image.width;layer.height=image.height;
+      const g=layer.getContext('2d',{willReadFrequently:true});g.drawImage(image,0,0);
+      g.scale(image.width/(9*district.width),image.height/(4*district.height));g.globalAlpha=.19;
+      g.fillStyle=this.districtPattern;g.fillRect(0,0,9*district.width,4*district.height);
+      this.districtSky={image,layer};
+     }
+     c.save();c.globalAlpha=districtMix;panorama(this.districtSky.layer);c.restore();
     }
    };
    if(plate){
@@ -791,11 +861,11 @@ class SpaceRenderer{
     this.faces=[];return;
    }
    if(clearPlate){c.clearRect(0,0,w,h);this.faces=[];return}
-   c.fillStyle='#050b16';c.fillRect(0,0,w,h);if(tex)paint(tex,cityHere);
+   c.fillStyle='#050b16';c.fillRect(0,0,w,h);if(tex)paint(tex,cityHere,!surfaceSky&&sky.startsWith('art/sky-'));
    if(other){
     const ring=Array.from({length:64},(_,i)=>[portal.radius*Math.cos(i*Math.PI/32),portal.radius*Math.sin(i*Math.PI/32),portal.z]);
     const pts=this.clipFace(ring,ring.map(pt=>this.project(pt).z),.01);
-    if(pts.length>=3){c.save();c.beginPath();pts.forEach((pt,i)=>{const v=this.project(pt);if(i)c.lineTo(v.x*w,v.y*h);else c.moveTo(v.x*w,v.y*h)});c.closePath();c.clip();paint(other,cityThrough);c.restore()}
+    if(pts.length>=3){c.save();c.beginPath();pts.forEach((pt,i)=>{const v=this.project(pt);if(i)c.lineTo(v.x*w,v.y*h);else c.moveTo(v.x*w,v.y*h)});c.closePath();c.clip();paint(other,cityThrough,portal.sky.startsWith('art/sky-')&&portal.sky!=='art/sky-golden-canyon.webp');c.restore()}
    }
    if(cityHere&&star?.color){c.save();c.globalCompositeOperation='color';c.globalAlpha=.40;c.fillStyle=star.color;c.fillRect(0,0,w,h);c.restore()}
    if(skyExposure<1){c.save();c.globalAlpha=1-skyExposure;c.fillStyle="#000";c.fillRect(0,0,w,h);c.restore()}
