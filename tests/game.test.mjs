@@ -9576,7 +9576,7 @@ test('Ashby holds at the surveyed intercept and the live pod survives reload wit
  const lost=mode==='menu'&&page==='podLoss'&&s.recoveryTime===180&&!p.mission.prisoner;
  startPilot('classic');const persisted=page==='podLoss'&&!world.some(e=>e.rescuePod&&!e.dead);
  retryAshbyRecovery();ash=huntShip('ashby');s=p.mission.hunt;const retry=s.phase==='duel'&&ash&&!p.cargo.Water&&mode==='flight';
- ash.shield=0;hurt(ash,ash.maxHealth);flight.pos=obj().pos.slice();focusId=objectiveId;p.cargo.Water=holdSize();collect(true);
+ ash.shield=0;hurt(ash,ash.maxHealth);flight.pos=obj().pos.slice();focusId=objectiveId;p.cargo.Water=holdSize();collect(true);updateSalvageTractor(1.1);
  const recovered=load()===holdSize()&&p.mission.prisoner&&step().custodyCrossing&&p.mission.slateReleased&&!p.mission.recoveryCheckpoint;
  `);
  assert.ok(Math.abs(run('first')-25608.874)<.01);assert.ok(Math.abs(run('second')-5410.882)<.01);assert.equal(run('count'),4);

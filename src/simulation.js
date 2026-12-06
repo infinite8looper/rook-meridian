@@ -298,7 +298,7 @@ function passedCourierGate(e,from,to){
 function buildStage(announce=true,freshWorld=false){
  rememberCourierPacket();snapshotStrike();rememberBoardEscort();rememberRecovery();snapshotBounty();rememberWarrant();rememberDisposal();rememberArrest();rememberBorder();rememberDepotRally();
  const continuingConvoy=step()?.convoy;
- if(step()?.kind==='hunt'||reachWingAtStation()||recoveringAshby())snapshotHunt();
+ if(step()?.kind==='hunt'||step()?.livePod||reachWingAtStation())snapshotHunt();
  if(step()?.bondedManifest)snapshotCustoms();
  if(step()?.kind==='custody')snapshotCustody();
  if(step()?.kind==='witness')saveWitness();
@@ -358,6 +358,7 @@ function buildStage(announce=true,freshWorld=false){
  if(recoveringAshby()){buildReachConvoy();fieldWing();buildAshbyReserves()}
  if(st.kind==='salvage'&&!m.hunt?.recoveryFailed){for(let i=0;i<Math.min(n,10);i++){let pod=add('salvage',st.targetName||'Mission cargo',st.livePod&&m.casePod?m.casePod.slice():forwardPoint(220+i*62,(i-1)*18,8),{r:5,scale:3,mission:true,rescuePod:!!st.livePod});
   if(st.livePod&&Number.isFinite(m.hunt?.podHull))Object.assign(pod,{ashbyPod:true,health:m.hunt.podHull,maxHealth:ashbyPodMaxHull});
+  if(st.livePod)restoreAshbyPod(pod);
   if(!e)e=pod}}
  if(st.kind==='escort'&&!convoy&&!st.barrera){const savedEscort=escortState();e=add('escort',st.targetName||'Convoy leader',forwardPoint(155,4,0),{r:13,scale:5.2,model:7,yaw:flight.yaw,pitch:flight.pitch,mission:true,health:savedEscort.health,maxHealth:150,progress:savedEscort.progress});e.axis=V.basis(e.yaw,e.pitch)[2];if(p.chapter>0||m.source==='job')makeEnemy(forwardPoint(310,90,35),true,1)}
  if(st.bellFlight&&(!p.port||st.bellFlight==='convoy'&&p.port==='Bellwether Mine')){world=world.filter(q=>!q.pastBell);e=buildBell()}
@@ -1192,7 +1193,8 @@ function updateFlight(dt){
 
 // Shared simulation for normal flight and transit; coupling changes player motion, not world time.
 function updateLocalWorld(dt,playerFrom){
- updateSalvageTractor(dt);updateAsterGateTraffic(dt);updateAsterHoleTraffic(dt);updateAsterFreeport(dt);updateAsterTrade(dt);updateAsterTrade(dt,false);
+ const prisonerTow=updateSalvageTractor(dt,true);
+ updateAsterGateTraffic(dt);updateAsterHoleTraffic(dt);updateAsterFreeport(dt);updateAsterTrade(dt);updateAsterTrade(dt,false);
  const f=flight,scene=world,traffic=[],retailMines=[],flyingFlares=[];updateFoundryBounty();advancePittsburghCargo(dt);updateMineWatch(dt);updateLanternClearance(dt);updateGreyhavenArrival();
  if(p.system==='Omega-3'&&p.digFractureAge<16){
   p.digFractureAge=Math.min(16,p.digFractureAge+dt);
@@ -1341,7 +1343,7 @@ function updateLocalWorld(dt,playerFrom){
   if(!transit&&((e.kind==='station'&&!hasFixedBerth(e)&&range<e.r+3)||(e.kind==='planet'&&range<e.r))){let normal=range>0?V.mul(delta,1/range):[0,1,0];f.pos=V.add(e.pos,V.mul(normal,e.r+5));const impact=V.dot(f.vel,normal);if(impact<0){f.vel=V.sub(f.vel,V.mul(normal,impact*1.5));if(f.speed>35&&simTime-f.lastHit>1.4)takeHit(Math.min(18,f.speed*.07))}}
  }
  if(step()?.kind==='hunt'&&p.system===p.mission.system)updateHunt(dt);
- if(recoveringAshby()){updatePodRecovery(dt);if(mode!=='flight')return}
+ if(recoveringAshby()&&!prisonerTow){updatePodRecovery(dt);if(mode!=='flight')return}
  if(step()?.bondedManifest&&p.system===p.mission.system)updateCustoms(dt);
  if(step()?.kind==='crossing')updateAshbyGate(dt);
  if(step()?.kind==='custody'&&p.mission.system===p.system)updateCustodyEscort(dt);
@@ -1373,9 +1375,14 @@ function updateLocalWorld(dt,playerFrom){
  // A scripted jump or respawn has no path through the intervening space.
  vesselStepOrigins=new Map(traffic.filter(([e,before])=>{const moved=dist(e.pos,before);return moved>1e-9&&moved<=40+dt*(100+V.len(e.vel))*1.6}));
  for(const [flare,origin] of flyingFlares)vesselStepOrigins.set(flare,origin);
+ if(prisonerTow)prisonerTow.pod.towStep=prisonerTow;
  try{
   for(const mine of retailMines)if(!mine.dead&&mode==='flight'&&(scene===world||world.includes(mine)))updateMine(mine,dt,playerFrom);
   for(const b of bolts)updateProjectile(b,dt,playerFrom);
- }finally{vesselStepOrigins=null}
+ }finally{vesselStepOrigins=null;if(prisonerTow)delete prisonerTow.pod.towStep}
+ if(prisonerTow&&mode==='flight'&&!prisonerTow.pod.dead){
+  if(prisonerTow.arrived)collectAshbyPod(prisonerTow.pod,prisonerTow.end);
+  else if(recoveringAshby())updatePodRecovery(dt);
+ }
  bolts=bolts.filter(b=>b.age<b.ttl);for(let q of debris){q.age+=dt;q.pos=V.add(q.pos,V.mul(q.vel,dt));q.vel=V.mul(q.vel,Math.exp(-dt*1.6))}debris=debris.filter(q=>q.age<q.ttl);world=world.filter(e=>!e.dead);
 }

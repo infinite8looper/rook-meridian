@@ -30,11 +30,12 @@ function tractorOrigin(pos=flight.pos){
  return mountToWorld(socket.surface,pos,flight.direction,pilotHullScale);
 }
 function wreckSalvage(e){return e?.kind==='salvage'&&Number.isInteger(e.burialSlot)}
-function tractorSalvage(e){return ordinarySalvage(e)||wreckSalvage(e)||Number.isInteger(e?.recoveryCase)||!!e?.courierPacket}
+function tractorSalvage(e){return ordinarySalvage(e)||wreckSalvage(e)||Number.isInteger(e?.recoveryCase)||!!e?.courierPacket||!!e?.physicalPod}
 function inTractorRange(e){
  return tractorSalvage(e)?dist(tractorOrigin(),e.pos)<=tractorReach:dist(flight.pos,e.pos)<=fieldRange(e);
 }
 function tractorRoom(e){
+ if(e.physicalPod)return !!step()?.livePod&&!p.mission.hunt?.recoveryFailed;
  if(e.courierPacket)return !courierPickupBlock(e);
  if(e.recoveryCase!==undefined)return p.mission?.recovery?.phase==='pickup'&&(!!e.criticalId||load()<holdSize());
  if(wreckSalvage(e)){
@@ -49,7 +50,8 @@ function tractorRoom(e){
  if(Number.isInteger(e.equipmentIndex))return !!U.guns[e.equipmentIndex];
  return U.goods.some(g=>g.name===e.good)&&load()<holdSize();
 }
-function takeLooseSalvage(e){
+function takeLooseSalvage(e,elapsed){
+ if(e.physicalPod)return collectAshbyPod(e,elapsed);
  if(e.courierPacket)return collectCourier(e);
  if(e.recoveryCase!==undefined)return collectRecovery(e);
  if(wreckSalvage(e))return collectDawnStore(e);
@@ -63,9 +65,10 @@ function startSalvageTractor(e){
  if(e.repairSupply||Number.isInteger(e.equipmentIndex))flight.auto=null;
  e.tractor={reach:0,haul:null};(flight.tractorTargets??=new Set()).add(e);
 }
-function updateSalvageTractor(dt){
+function updateSalvageTractor(dt,worldStep=false){
  const targets=flight.tractorTargets;if(!targets?.size)return;
  const origin=tractorOrigin();
+ let prisonerTow;
  for(const e of targets){
   const distance=dist(origin,e.pos),pull=e.tractor;
   if(!pull||e.dead||!world.includes(e)||transit||warp||distance>tractorReach){
@@ -80,13 +83,19 @@ function updateSalvageTractor(dt){
   // Once the beam touches the canister, reel it into the changing hull socket.
   // Spending remaining frame time here makes arrival independent of frame rate.
   const step=Math.min(time,pull.haul);
+  if(worldStep&&e.physicalPod&&step>0){
+   const start=dt-time,end=start+step,arrived=pull.haul-step<=1e-9;
+   const air=recoveringAshby()?180-p.mission.hunt.recoveryTime:Infinity;
+   prisonerTow={pod:e,from:e.pos,start,end,arrived,until:Math.min(end,air)};
+  }
   if(step>0&&wreckSalvage(e))e.reeledFromWreck=true;
   if(step>0&&(e.recoveryCase!==undefined||e.courierPacket))e.towedCase=true;
   e.pos=V.mix(e.pos,origin,step/pull.haul);pull.haul-=step;
   if(pull.haul>1e-9)continue;
   e.pos=origin.slice();targets.delete(e);delete e.tractor;
-  if(tractorRoom(e))takeLooseSalvage(e);
+  if(tractorRoom(e)&&prisonerTow?.pod!==e)takeLooseSalvage(e,dt-time+step);
  }
+ return prisonerTow;
 }
 function drawSalvageTractor(r){
  const targets=flight.tractorTargets;if(!targets?.size)return;

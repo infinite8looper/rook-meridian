@@ -75,7 +75,8 @@ function damageAshbyPod(e,damage,point){
 }
 function failPodRecovery(pod,reason){
   const s=p.mission.hunt;s.recoveryFailed=true;s.podLoss=reason;
-  if(pod)pod.dead=true;
+  if(pod){pod.dead=true;flight.tractorTargets?.delete(pod);delete pod.tractor}
+  delete p.mission.podTow;
   say(ashbyPodRadio.lost[1],ashbyPodRadio.lost[0],2);podLossPage();save();
 }
 function podLossPage(){
@@ -93,10 +94,60 @@ function updatePodRecovery(dt){
   if(s.recoveryTime>=120)fieldTransmission(s,'reserve');
 }
 function ashbyEjection(e){
-  const m=p.mission,s=m.hunt;s.phase='pod';s.recoveryTime=0;s.podHull=ashbyPodMaxHull;
+  const m=p.mission,s=m.hunt;s.phase='pod';s.recoveryTime=0;s.podHull=ashbyPodMaxHull;m.podTow={};
   m.casePod=mountToWorld([50,0,0],e.pos,V.basis(e.yaw,e.pitch,e.roll),1);
   s.ejectAxes=[e.yaw,e.pitch,e.roll];s.channel=[];
   burst(m.casePod,'#e5d8bd',8,9);huntCall('ejected');progressStage();
+}
+function restoreAshbyPod(pod){
+  const m=p.mission;
+  if(!m.podTow){
+    // An old save already inside the former 120 m pickup sphere may have less
+    // air than a complete new haul. Keep its last, still playable rescue.
+    const air=180-m.hunt?.recoveryTime;
+    if(recoveringAshby()&&air>0&&dist(pod.pos,flight.pos)<=115+pod.r&&air<=1+dist(pod.pos,tractorOrigin())/tractorReachSpeed)return;
+    m.podTow={};
+  }
+  pod.physicalPod=true;restoreTractorPull(pod,m.podTow.tractor);
+}
+function rememberAshbyPod(){
+  const m=p.mission;
+  if(!m?.podTow||!step()?.livePod||m.system!==p.system||m.hunt?.recoveryFailed)return;
+  const pod=world.find(e=>e.physicalPod&&!e.dead);
+  if(!pod)return;
+  m.casePod=pod.pos.slice();
+  if(pod.tractor&&!warp&&!transit&&!p.port)m.podTow.tractor={...pod.tractor};
+  else delete m.podTow.tractor;
+}
+function collectAshbyPod(pod,elapsed){
+  if(!step()?.livePod||p.mission.hunt?.recoveryFailed)return;
+  if(recoveringAshby()){
+    // Acquisition and the air deadline can fall within the same physics frame.
+    updatePodRecovery(elapsed);
+    if(!finishPodRecovery())return;
+  }
+  delete p.mission.podTow;
+  pod.dead=true;p.mission.prisoner=true;flight.auto=null;sound('tractor');progressStage();
+}
+// Sweep in the pod's frame. The projected beam can reach it partway through
+// a step. It then travels in a straight line until pickup or the end of the step.
+function ashbyTowImpact(pod,from,to,travel){
+  const tow=pod.towStep,limit=Math.min(travel,tow.until);
+  let time=0,position=tow.from;
+  for(const stop of [Math.min(tow.start,limit),limit]){
+    if(stop<=time)continue;
+    const after=stop<=tow.start?tow.from:V.mix(tow.from,pod.pos,(stop-tow.start)/(tow.end-tow.start));
+    const a=V.add(V.mix(from,to,time/travel),V.sub(pod.pos,position));
+    const z=V.add(V.mix(from,to,stop/travel),V.sub(pod.pos,after));
+    const delta=V.sub(z,a),length=V.len(delta);
+    const hit=length>1e-9&&weaponRayContact(a,V.mul(delta,1/length),pod,length);
+    if(hit){
+      const fraction=(time+(stop-time)*hit.distance/length)/travel;
+      return {entity:pod,fraction,point:V.mix(from,to,fraction)};
+    }
+    time=stop;position=after;
+  }
+  return null;
 }
 function finishPodRecovery(){
   const m=p.mission,s=m.hunt;

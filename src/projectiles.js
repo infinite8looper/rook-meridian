@@ -54,6 +54,11 @@ function projectileImpact(b,from,to,pilotFrom=null,pilotFraction=1,travel=0){
   }
   if(!axis||e.dead||e.docked||e.id===b.source||(b.decoy!==e.id&&!e.strikeCore&&!e.veilPart&&!isBorderHardware(e)&&!isFreightCase(e)&&!e.ashbyPod&&!e.surveySite&&!e.surveyRecorder&&!e.oreAid&&!e.contraband&&!['enemy','traffic','escort','rock','planet','station','wreck','lairHull','kesselFrame','kesselWreck','gate','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;
   const margin=b.who==='player'&&['enemy','traffic'].includes(e.kind)?(prefs.assist?3:1):0;
+  if(e.towStep&&travel>0){
+   const hit=ashbyTowImpact(e,from,to,travel);
+   if(hit&&hit.fraction*length<best){nearest=hit;best=hit.fraction*length}
+   continue;
+  }
   const origin=vesselStepOrigins?.get(e);
   if(origin){
    // As for the pilot: hold the vessel at its end pose and sweep the relative path.
