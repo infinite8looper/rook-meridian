@@ -58,6 +58,9 @@ function passageVisibility(z,pos){
 }
 function setupEnvironment(){hazardZones=(EnvironmentZones[p.system]||[]).map(([name,kind,pos,r])=>({name,kind,pos:pos.slice(),r}));lastHazard='';environment={density:0,color:'#243b45',sensorRange:Infinity,labels:[],radiation:0};
  if(chartedOuterWrecks())placeOuterWreckFields();
+ const primary=frontierPrimary();
+ if(primary)hazardZones.push({name:primary.name,kind:'stellar atmosphere',pos:primary.lethalCenter||primary.pos,r:primary.atmosphere,star:primary});
+ if(chartedNorthwake())hazardZones.push({name:'Atka',kind:'planetary atmosphere',pos:northwakeAtmosphere.pos,r:2100,star:northwakeAtmosphere});
  if(p.system==='Omicron Alpha'&&p.dawnBurialChart){
   const angle=20*Math.PI/180,bounds={pos:[26207,0,-9522],r:25000,axes:[15000,10000,25000],cos:Math.cos(angle),sin:Math.sin(angle)};
   hazardZones.push({...bounds,name:'Wake Cloud',kind:'nebula',color:'#285a50',visibility:1400,cloudScatter:true,
@@ -202,7 +205,13 @@ function environmentAt(pos){const result={density:0,color:'#243b45',sensorRange:
   result.sheet=z.sheet;result.sheetEye=sheetVector(z.sheet,V.sub(pos,z.pos));
  }
  if(z.site?.gas){if(z.site.field!=='Copperwash pocket')result.sensorRange=Math.min(result.sensorRange,1700/(1+depth));continue}
- if(z.star){if(dist(pos,z.star.lethalCenter||z.pos)<=z.star.lethalRadius)result.stellarDamage=10000;continue}
+ if(z.star){
+  if(dist(pos,z.star.lethalCenter||z.pos)<=z.star.lethalRadius){
+   result.stellarDamage=z.star.damage??10000;
+   if(z.kind==='planetary atmosphere')result.planetaryHeat=true;
+  }
+  continue;
+ }
  if(z.forgePerimeter){result.radiation+=depth*5;continue}
  if(z.clearIce){result.crystals=Math.max(result.crystals||0,depth);continue}
  if(z.pockets){
@@ -270,7 +279,7 @@ function radiationReading(env=environment){
  const shield=clamp(p.shield/Math.max(1,maxShield()),0,1);
  const loss=heat+dose*(1-.45*shield);
  const band=heat?3:dose>=1?2:dose>=.01?1:0;
- const label=heat?'STELLAR HEAT':env.launchScreen?'LAUNCH SCREEN':env.radiationShadow?'PLANET SHADOW':band===2?'HIGH RADIATION':band===1?'RADIATION':dose?'TRACE':'CLEAR';
+ const label=heat?(env.planetaryHeat?'ATMOSPHERIC ENTRY':'STELLAR HEAT'):env.launchScreen?'LAUNCH SCREEN':env.radiationShadow?'PLANET SHADOW':band===2?'HIGH RADIATION':band===1?'RADIATION':dose?'TRACE':'CLEAR';
  return {band,label,loss};
 }
 function radiationRate(loss){

@@ -546,6 +546,7 @@ function autopilotObstacle(auto,f,goal=auto.pos){
   waypoint=tangentFlightPoint(center,radius,f.pos,forward,padding,globe);
   first=entry;f.orbitalDetour=globe;
  }
+ const primary=frontierPrimary();if(primary)skirt(primary.lethalCenter||primary.pos,primary.atmosphere,null,null,true);
  if(chartedFurnace())skirt(furnaceSun.lethalCenter,furnaceSun.lethalRadius+80,null,null,true);
  if(chartedDawnWorlds())skirt(dawnSun.pos,dawnSun.atmosphere,null,null,true);
  if(chartedTidehaven())skirt(tidehavenSun.pos,tidehavenSun.atmosphere,null,null,true);
@@ -596,7 +597,10 @@ function autopilotObstacle(auto,f,goal=auto.pos){
    skirt(e.pos,berthBodyRadius(e),(from,axis,limit)=>berthSurface(e,from,axis,limit),sweep=>berthBodyContact(e,sweep.mesh));
   }else if(e===auto&&e.kind==='station'&&hasFixedBerth(e)){
    skirt(e.pos,berthBodyRadius(e),(from,axis,limit)=>berthSurface(e,from,axis,limit));
-  }else if(e.kind==='rock'||e.kind==='station'||e.kind==='planet')skirt(e.pos,hasFixedBerth(e)?berthBodyRadius(e):e.r,null,null,e.kind==='planet'&&e.r>10000);
+  }else if(e.kind==='rock'||e.kind==='station'||e.kind==='planet'){
+   const radius=e.avoidRadius||(hasFixedBerth(e)?berthBodyRadius(e):e.r);
+   skirt(e.pos,radius,null,null,e.kind==='planet'&&(e.avoidRadius||e.r>10000));
+  }
   if(hasFixedBerth(e)&&dist(f.pos,e.pos)<horizon+berthOuterRadius(e)){
    const b=berthFrame(e);if(b.mesh)skirt(b.mouth,b.bound,(from,axis,limit)=>berthHardwareContact(e,b,from,axis,limit));
   }else if(e.oreAid||e.kind==='gate'||e.kind==='lane'){

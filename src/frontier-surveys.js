@@ -67,6 +67,7 @@ function registerNativeWrecks(system,chart,wrecks){
  if(frontierSurveys[system])throw Error('Wreck table already registered for '+system);
  nativeWreckCharts[system]={offset:[0,0,0],ports:[],...chart};frontierSurveys[system]=wrecks;
 }
+function frontierPrimary(){return chartedOuterWrecks()?nativeWreckCharts[p.system]?.primary:null}
 function nativeWreckPoint(system,pos){return V.add(pos,nativeWreckCharts[system].offset)}
 function placeNativeWreckChart(){
  for(const [name,x,z,yaw] of nativeWreckCharts[p.system].ports){
@@ -81,14 +82,14 @@ function placeOuterWrecks(restore,arrival){
  if(!surveys||(p.slot!=='free'&&p.chapter<13))return;
  if(native?.needs&&!p[native.needs])return;
  // A contract accepted on the older chart is flown on that chart.
- if(!chartedOuterWrecks()&&native?.ports.length&&p.mission)return;
+ if(!chartedOuterWrecks()&&native?.ports.length&&(p.mission||native.legacyPort&&p.port===native.legacyPort))return;
  if(!chartedOuterWrecks()&&(p.system==='Omicron Beta'&&p.mission||['Omega-7','Omega-11'].includes(p.system)&&(p.mission||p.port===sys().planet)))return;
  if(!chartedOuterWrecks()&&restore&&p.loc&&!p.port&&!arrival)return;
  (p.outerWreckSurveys??={})[p.system]=true;
  if(chartedWalker())placeWalkerChart(restore,arrival);
  if(chartedFurnace())placeFurnaceChart(restore,arrival);
  if(p.system==='Omicron Beta')placeFinchChart(restore,arrival);
- if(native)placeNativeWreckChart();
+ if(native){placeNativeWreckChart();native.place?.()}
  placeHavenRemains(restore,arrival);
  for(const [index,site] of surveys.entries()){
   const model=Models.names.indexOf(site.hull);
