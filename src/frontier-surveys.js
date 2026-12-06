@@ -172,8 +172,9 @@ function updateFinchDrift(dt){
   }
   if(previous[i]?.entity)previous[i].entity.dead=true;
   if(insideFinchClearing(piece.pos,piece.size)||world.some(e=>!e.dead&&['planet','station','wreck','gate','hole','rock'].includes(e.kind)&&dist(e.pos,piece.pos)<e.r+piece.size+4))continue;
-  piece.entity=add('rock','Drifting culture nodule',piece.pos,{finchDrifter:true,organicStone:true,model:(i+3*piece.cycle)%24,
-   r:piece.size,scale:piece.size,yaw:piece.yaw,shelfPitch:piece.roll,ore:1,good:'Alien Organisms'});
+  const rich=seeded(finchCloud.field+'/'+piece.pos.join('/'))()<.5;
+  piece.entity=add('rock',rich?'Drifting culture nodule':'Drifting husk',piece.pos,{finchDrifter:true,organicStone:true,model:(i+3*piece.cycle)%24,
+   r:piece.size,scale:piece.size,yaw:piece.yaw,shelfPitch:piece.roll,ore:rich?1:0,good:'Alien Organisms'});
  }
  flight.finchDrift=pieces;
 }
@@ -210,7 +211,7 @@ function updateOuterWreckFields(){
     const stone=id+'/'+index,r=diameter/2,model=Math.floor(rand()*24),yaw=rand()*6.28,pitch=rand()*6.28,roll=rand()*6.28;
     if(site.cell&&furnaceClearing(site,pos,r)||site.radius&&insideWalkerClearing(site,pos,r)||p.spireMined?.[stone]||site===finchCloud&&insideFinchClearing(pos,r)||solids.some(e=>dist(e.pos,pos)<e.r+r+65))continue;
     add('rock',site.field+(site.pattern==='ice'?' ice crystal':' fragment'),pos,{outerRockCell:id,spireStone:stone,fieldRock:true,
-     r,scale:r,model,yaw,shelfPitch:pitch,roll,spin:0,ore:site===finchCloud||site.radius||site.cell?0:1,walkerGeology:site.cell?(site.lava?'lava':'ore'):site.radius?site.pattern:undefined,good:site.ore,ice:site.pattern==='ice',organicStone:!!site.dose});
+     r,scale:r,model,yaw,shelfPitch:pitch,roll,spin:0,ore:0,walkerGeology:site.cell?(site.lava?'lava':'ore'):site.radius?site.pattern:undefined,good:site.ore,ice:site.pattern==='ice',organicStone:!!site.dose});
    }
   }
  }

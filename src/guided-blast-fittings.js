@@ -36,7 +36,10 @@ function guidedFittingSpheres(e,position){
    cases.set(mount,{center:V.mix(prev.center,part.center,(radius-prev.radius)/gap),radius});
   }
  };
- if(pilot)visitPlayerEquipment(craft,visitor);else visitNpcEquipment(craft,visitor);
+ if(e.companyPlatform)visitCompanyPlatform(craft,visitor);
+ else if(e.rockPlatform)visitRockEmplacement(craft,visitor,V.basis(e.yaw,e.pitch,e.roll),worldClock);
+ else if(pilot)visitPlayerEquipment(craft,visitor);
+ else visitNpcEquipment(craft,visitor);
  return cases;
 }
 

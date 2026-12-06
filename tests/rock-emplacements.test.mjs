@@ -48,3 +48,50 @@ test('story emplacements retain direct surface hits without taking the independe
  p.mission={source:'story'};const hit=strikeContact(e,(mesh,pos,basis,scale)=>orientedMeshContact(mesh,pos,basis,scale,V.add(e.pos,[0,80,0]),[0,-1,0],160));`);
  assert.ok(run('before&&!guidedBlastObjectHandled(e)&&hit?.distance>0'));
 });
+
+for(const system of ['Magellan','Tau-23']){
+ test(system+' scan pins target real breeches, disable them independently and retain case damage after reload',()=>{
+  const {run}=game();
+  run(`arrive('${system}');const findPost=()=>world.find(q=>q.rockPlatform);
+   let e=findPost();const initial=e.health,hits=[],survivors=[],caseHP=23076*.15;
+   const manualScan=()=>{flight.pos=V.add(e.pos,[0,90,0]);focusId=e.id;scanTarget()};
+   manualScan();const labels=schematicMounts(e).map(m=>m.label);
+   function track(slot){
+    const mount=rockGunMounts[slot];doAction('trackgun:'+e.id+':'+mount.key);
+    const aim=aimSolution(e,900,flight.pos,true),up=defenseMount(e,slot).b[1];
+    const origin=V.add(aim,V.mul(up,110)),axis=V.unit(V.sub(aim,origin));
+    return {origin,axis,aim};
+   }
+   function shoot(slot,damage){
+    const {origin,axis,aim}=track(slot);
+    const hit=projectileImpact({who:'player'},origin,V.add(aim,V.mul(axis,3)));
+    hits.push(hit?.entity===e&&hit.mount?.key==='t'+slot);
+    resolveProjectileContact({who:'player',weaponKind:'laser',damage,vel:axis},hit);
+   }
+   shoot(0,caseHP*.25);const ventral=track(1);
+   const laser=U.guns.find(g=>g.beam);
+   fireBeam(ventral.origin,ventral.axis,laser,0);const beamDamage=caseHP-e.fittingHealth.t1;
+   save();startPilot('free');e=findPost();manualScan();
+   const restored=schematicMounts(e).map(m=>m.integrity);
+   shoot(0,caseHP*.75);const lockCleared=e.trackedGun==null,gunGone=npcWeaponMounts(e).length===1;
+   const pieces=[];visitRockEmplacement(e,{mesh:key=>pieces.push(key),glow(){}},V.basis(),0);
+   const sockets=pieces.filter(key=>key==='cruiser-gun-cradle').length;
+   const guns=pieces.filter(key=>key==='fragment watch turret').length;
+   for(const slot of [0,1]){
+    const {anchor,b}=defenseMount(e,slot);flight.pos=V.add(anchor,V.mul(b[1],300));
+    e.fire=0;e.batteries=[];e.batteryReload=[];bolts=[];
+    for(let i=0;i<180;i++){simTime+=1/90;updateDefenseBattery(e,flight,1/90)}
+    survivors.push(bolts.map(shot=>shot.mount));
+   }
+   save();startPilot('free');e=findPost();manualScan();const afterReload=schematicMounts(e);
+   const whole=e.health===initial,lootCount=()=>world.filter(o=>o.kind==='salvage').length;
+   const before=lootCount();hurt(e,2*initial,2*initial,'laser',true);const newLoot=lootCount()-before;
+  `);
+  assert.deepEqual(JSON.parse(run('JSON.stringify(labels)')),['Dorsal turret','Ventral turret']);
+  assert.ok(run('hits.every(Boolean)&&Math.abs(beamDamage-laser.damage)<1e-8'));
+  assert.ok(run('restored[0]===75&&restored[1]===ceilCaseReading(100*(caseHP-laser.damage)/caseHP)'));
+  assert.ok(run('lockCleared&&gunGone&&guns===1&&sockets===2&&whole&&newLoot===0'));
+  assert.ok(run('survivors[0].length===0&&survivors[1].length>0&&survivors[1].every(id=>id==="t1")'));
+  assert.ok(run('afterReload[0].integrity===0&&afterReload[1].integrity===restored[1]'));
+ });
+}

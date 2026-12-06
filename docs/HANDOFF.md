@@ -1,5 +1,21 @@
 # Rook Meridian handoff
 
+## December 6 · Lens Reach salvage and chart
+
+The postcampaign and free-flight Lens Reach survey covers two rock bases, two gates, three hidden passages, three lane segments with sixteen rings, and both source wrecks. The home berth stays at its existing coordinates. In a live Chrome flight each lane worked in both directions, with the pilot exiting 95 m beyond the far ring. Surface fire on Counterweight released two Matins, one Tollkeeper turret and its artifact hold. Night Dispensary’s two medicine pods survived independent recovery and pilot reload. Run `node --test tests/lens-wrecks.test.mjs`. System-specific clouds, rock defenses, docking hardware and ambient traffic are separate items.
+
+## December 6 · Drift-23 company platforms and blast damage
+
+Seven corporate guard platforms now have eight independently tracked guns and two missile mounts at their original sockets, with a separate mass-produced hull. Normal browser flight verified all ten weapons, targetable launchers and missiles that retain owner, speed, position and flight time after reload. An explosion can damage a platform gun outside the hull’s damage radius. Check `tests/company-platforms.test.mjs` and the Drift-23 company entry in `docs/RESEARCH.md`. Independent geometry checks covered twelve blast locations across the ice, ore and manufactured platforms.
+
+## December 6 · Frontier bedrock and mobile mining
+
+In Drift-23 mineral seams, four crates used to fall from every fixed vein inside the radiation field. The environmental pass now respects the surveyed yield. The Gloaming Shelf’s drifting cultures have both barren and loaded specimens. Alborada’s one population of physical scrap plates uses the same geometry for rendering and hits. The extra decorative stream has been removed. Both free and active story flights in the surveyed sector retain the ten-piece stream and the ship’s exclusion. Across the six older systems, WebGL beam strikes fractured representative ice, ore and hull plates without releasing cargo. Three beam hits on a loaded drifting culture or hull plate released one crate each. Run the `surveyed fixed rocks`, `shoot a loaded mobile rock`, `colony debris follows` and `Gloaming Shelf shelters` cases in `tests/game.test.mjs`. Thirty house mining zones still depend on surveying their system layouts.
+
+## December 6 · Individually targetable lookout guns
+
+At the three Wayfarer ice lookouts and three Drift-23 ore lookouts, scan the structure, open Target Status, and click Dorsal turret or Ventral turret. The lock follows the moving breech. Beams and ordinary rounds can destroy one gun, leaving the other firing and both cradles attached. Individual case damage survives a pilot save, system rebuild and reload. A real Chrome click-through on WebGL and Canvas disabled the dorsal gun on each type in 73 Brandmal Mk I shots, with 0.99 damage overflowing to hull. Target Status showed Lost and 100% after reload. Evidence is in `dist/review/fragment-lookouts/*-fitting-status.png`. Both visible barrels now flash and shoot toward a common lead point. See `tests/rock-emplacements.test.mjs`, `tests/rock-turret-volley.test.mjs` and the research section on these two sites. Greyhaven cinematic expansion still awaits Jeremy's approval of the native review film.
+
 ## December 6 · Wayfarer and Drift-23 rock batteries
 
 Visit Lantern battery 1 at Wayfarer or Verdant lookout 1 at Drift-23. Scan from 220 m, then pass above and below the rock. In Chrome both WebGL and Canvas showed a different tracking gun on each pass and those guns damaged the pilot. The old notebook entries open their correct models. A Javelin detonated 5.5 m before a direct ice hit and 4.3 m before the corresponding ore hit. Damage survived reload. Run `node --test tests/rock-emplacements.test.mjs`. Source records, intentional procedural model choices and the remaining seven manufactured platforms are documented in [the platform audit](RESEARCH.md#wayfarer-and-drift-23-rock-emplacements).

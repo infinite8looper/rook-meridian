@@ -20,6 +20,26 @@ function guidedDefenseBattery(e){
   (e.rockPlatform||e.verdantBattery||e.spireBattery||e.frostlinePlatform!=null));
 }
 
+// Native VMeshRef root extents. These three solar bodies have no collision groups.
+const platformBlastExtents={company:[[-.023565,.029100,.174766],20.786751],
+ ice:[[-1.975,-1.561,-4.265],34.212],ore:[[-.228,.359,-.606],31.021]};
+function areaPlatformDamage(event,e){
+ const {shot,center,radius}=event,[local,rootRadius]=platformBlastExtents[e.rockPlatform||'company'];
+ if(dist(center,e.pos)>(e.r||rootRadius)+radius)return;
+ const origin=mountToWorld(local,e.pos,V.basis(e.yaw,e.pitch,e.roll),1);
+ const hullBand=areaBlastStrength(center,origin,rootRadius,radius);
+ const attacker=shot.who==='player'?'player':shot.damageOwner??combatAttackerId(getE(shot.source));
+ let caseHit=false;
+ for(const [mount,sphere] of guidedFittingSpheres(e,e.pos)){
+  const band=areaBlastStrength(center,sphere.center,sphere.radius,radius);
+  if(band&&shot.damage>0){
+   hitNpcFitting(e,mount,shot.damage*band,sphere.center,shot.who==='player',attacker);caseHit=true;
+  }
+ }
+ if((hullBand&&shot.damage>0)||caseHit)
+  resolveProjectileContact({...shot,damage:shot.damage*hullBand,shieldDamage:0},{entity:e,point:center});
+}
+
 function areaObjectBand(event,e){
  const {center,radius:reach}=event;
  if(!['lane','station','wreck'].includes(e.kind)&&!guidedDefenseBattery(e))
@@ -53,6 +73,7 @@ function areaBlastObjects(event,contacts){
    continue;
   }
   if(!guidedBlastObjectHandled(e))continue;
+  if(e.companyPlatform||e.rockPlatform){areaPlatformDamage(event,e);continue}
   // Field asteroids and field mines have empty retail explosion handlers.
   if(e.kind==='rock'||e.hazardType==='minefield')continue;
   const band=areaObjectBand(event,e);

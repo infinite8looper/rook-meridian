@@ -12033,6 +12033,22 @@ test('every frontier system and three charted house systems carry their surveyed
   [['Omega-3',5,0],['Omega-7',4,4],['Omega-11',1,1],['Sigma-13',2,0],['Tau-23',4,0],['Tau-29',7,0],['Tau-31',1,0],['Tau-37',3,0],['Omicron Beta',1,1],
    ['Omicron Theta',3,0],['Omicron Alpha',1,0],['Omicron Gamma',2,0],['Magellan',2,0],['Cortez',3,0],['Cambridge',3,0],['Leeds',1,0],['New Berlin',1,0]]);
 });
+test('surveyed fixed rocks stay barren across mineral seams, radiation and debris fields',()=>{
+ const run=game();
+ const cases=[['Tau-23','e.verdantStone'],['Tau-37','e.outerRockCell'],['Omicron Theta','e.outerRockCell'],
+  ['Omicron Beta','e.outerRockCell'],['Omicron Alpha','e.colonyPlate&&!e.miningDrifter'],['Omega-7','e.outerRockCell']];
+ for(const [system,match] of cases){
+  const result=JSON.parse(run(`(()=>{arrive('${system}');const at=p.system==='Omega-7'?[8679,0,-16587]:world.find(e=>e.outerWreck&&e.kind==='wreck')?.pos;
+   if(at){flight.pos=V.add(at,[0,0,-55]);updateEnvironment(0)}
+   const bed=world.filter(e=>e.kind==='rock'&&(${match})),loose=()=>world.filter(e=>e.kind==='salvage').length;
+   const count=loose(),rock=bed.find(e=>e.good==='Beryllium')||bed[0];
+   resolveProjectileContact({who:'player',damage:100,weaponKind:'laser'}, {entity:rock,point:rock.pos});
+   return JSON.stringify({total:bed.length,barren:bed.every(e=>e.ore===0),cracked:rock.dead,drops:loose()-count})
+  })()`));
+  assert.ok(result.total>0&&result.barren&&result.cracked&&result.drops===0,system+' '+JSON.stringify(result));
+ }
+});
+
 test('a pilot can shoot a loaded mobile rock in every surveyed mining field and tractor a yield inside the surveyed range',()=>{
  const run=game();
  for(const [system,rows] of Object.entries(surveyedMining)){
@@ -12122,15 +12138,19 @@ test('colony debris follows its seeded metal field and legacy pilots retain thei
  spawnLocal(false);enterFlight();const plates=world.filter(e=>e.colonyPlate);
  const piece=plates[0],neighbors=plates.slice(1,7).map(e=>e.spireStone+' '+e.pos.join());
  const haze=environmentAt(alboradaSite);
- (p.spireMined??={})[piece.spireStone]=true;flight.pos=piece.pos.slice();updateAlboradaDrift(.01);
- const drifting=flight.alboradaDrift.length;
- flight.pos=alboradaSite.slice();updateAlboradaDrift(.01);
+ (p.spireMined??={})[piece.spireStone]=true;flight.pos=piece.pos.slice();updateFrontierMining(.01);
+ const drifting=world.filter(e=>e.miningDrifter==="Alborada debris"&&!e.dead);
+ flight.pos=alboradaSite.slice();updateFrontierMining(.01);
+ const clear=!world.some(e=>e.miningDrifter&&!e.dead&&dist(e.pos,alboradaSite)<545+e.r);
  p=JSON.parse(JSON.stringify(p));spawnLocal(true);
  const saved=world.filter(e=>e.colonyPlate);`);
  assert.ok(run('legacy<3000&&missing&&p.copperHorizon===1'));
- assert.ok(run('plates.length>100&&new Set(plates.map(e=>e.model)).size>=24&&plates.every(e=>e.good==="Scrap Metal")'));
+ assert.ok(run('plates.length>100&&new Set(plates.map(e=>e.model)).size>=24&&plates.every(e=>e.ore===0&&e.good==="Scrap Metal")'));
  assert.ok(run('haze.cloudScatter&&haze.density>0&&haze.sensorRange===Infinity&&!haze.labels.length'));
- assert.equal(run('drifting'),10);assert.ok(run('!flight.alboradaDrift'));
+ assert.ok(run('drifting.length>0&&drifting.length<=10&&drifting.every(e=>e.colonyPlate)&&clear'));
+ run(`p.mission={source:'story'};placeFrontierMining();flight.pos=V.add(alboradaSite,[900,0,0]);updateFrontierMining(0);
+ const storyPieces=world.filter(e=>e.miningDrifter&&!e.dead);`);
+ assert.ok(run("liveMining.length===1&&storyPieces.length>0&&storyPieces.length<=10&&storyPieces.every(e=>e.colonyPlate)"));
  assert.ok(run('!saved.some(e=>e.spireStone===piece.spireStone)&&neighbors.every((s,i)=>s===saved[i].spireStone+" "+saved[i].pos.join())'));
 });
 
@@ -12773,7 +12793,7 @@ test('Gloaming Shelf shelters the berth, clears both folds, and distinguishes cu
  flight.pos=north.pos.slice();updateEnvironment(0);const clean=!world.some(e=>e.finchDrifter||e.outerRockCell&&dist(north.pos,e.pos)<440+e.r);`);
  assert.ok(run("deferred&&body.texture==='crater'&&body.r===59000&&dist(finch.pos,body.pos)>body.r+2000"));
  assert.deepEqual(Array.from(run('fixes')),['617,0,-13978','2380,0,13642','1742,0,851']);
- assert.ok(run("gaps&&clean&&solids.length>100&&solids.every(e=>e.ore===0)&&pieces.length>=5&&pieces.every(e=>e.ore===1&&e.good==='Alien Organisms')&&speed>0&&speed<=10"));
+ assert.ok(run("gaps&&clean&&solids.length>100&&solids.every(e=>e.ore===0)&&pieces.length>=5&&pieces.every(e=>[0,1].includes(e.ore)&&e.good==='Alien Organisms')&&pieces.some(e=>e.ore)&&pieces.some(e=>!e.ore)&&speed>0&&speed<=10"));
  assert.ok(run("cloud.sensorRange===1500&&cloud.radiation===.6&&dockFog.radiation<.02&&dockFog.sensorRange>6500&&planetFog.sensorRange>6500"));
 });
 

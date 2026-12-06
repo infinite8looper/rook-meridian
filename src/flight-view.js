@@ -215,7 +215,7 @@ function drawContact(e,r,camera,t){
  if(e.veilFlagship){r.mesh('veil-flagship-'+e.name,()=>Landmarks.veilFlagship(e.name),e.pos,e.scale,rot,18);drawDefenseBattery(e,r,t);break}
  if(e.cellGunboat||e.rescueCapital||e.kesselCapital||e.collarCruiser||e.archCruiser){if(e.expeditionRole==='strider'&&(chartedFrostline()||chartedPrison()))drawFrostlineRangeLights(e,r,t);drawShip(e.model,e.pos,e.scale,rot,'#8e715d',.25,r);drawDefenseBattery(e,r,t);if(e.rescueCapital)drawPrisonHullFires(e,r,rot,t);break}
  if(isWalkerRig(e)){visitWalkerRig(e,r,rot);break}
- if(e.shelfBattery){visitShelfWorks(e,r,rot,t);break}if(e.yardBattery){r.mesh(e.foundryBattery?'foundry-battery':'yard-battery',e.foundryBattery?Landmarks.foundryBattery:Landmarks.yardBattery,e.pos,e.scale,rot);drawDefenseBattery(e,r,t);break}if(e.expeditionRole==='flag'||e.krellFlag){
+ if(e.companyPlatform){visitCompanyPlatform(e,r,t);break}if(e.shelfBattery){visitShelfWorks(e,r,rot,t);break}if(e.yardBattery){r.mesh(e.foundryBattery?'foundry-battery':'yard-battery',e.foundryBattery?Landmarks.foundryBattery:Landmarks.yardBattery,e.pos,e.scale,rot);drawDefenseBattery(e,r,t);break}if(e.expeditionRole==='flag'||e.krellFlag){
    const assault=e.expeditionRole==='flag'&&p.mission?.expeditionState;
    if(assault?.margravineRun?.fuseAt!=null){
     const age=assault.age-assault.margravineRun.fuseAt;
@@ -274,7 +274,7 @@ function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=
  if(chartedVeil())r.glow(veilSuns[1].pos,'#d3f4ff',veilSuns[1].radius*2.8);
  if(p.system==='Kyushu'&&p.azureSurvey){const companion=azureSuns[1];r.glow(companion.pos,'#ffe6c0',companion.radius*2.8)}
  if(chartedPrison())drawPrisonDrift(r);if(innerSphereActive())drawInnerDrift(r);
- drawAsterCloudBanks(r,camera,t);drawAlboradaDrift(r);drawSiltSound(r,camera,t);drawPassageIce(r,camera,t);
+ drawAsterCloudBanks(r,camera,t);drawSiltSound(r,camera,t);drawPassageIce(r,camera,t);
  drawCressetDust(r,camera,t);drawBarrierVapour(r,camera,t);
  renderDetonations(r);drawExpeditionSalvo(r);drawIsarSalvo(r);renderBeams(r);
  for(let b of bolts){const a=V.unit(b.vel);if(b.missileModel){

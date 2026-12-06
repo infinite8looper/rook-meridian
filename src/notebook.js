@@ -163,7 +163,7 @@ function notebookNote(e){
  if(e.brassSpire)return 'The watchtower is easier to find than the doors. Three lamps mean someone ashore has put the kettle on. The galleries disappear straight into a cut in the basalt.';
  if(e.spireBattery)return 'Two gun crews share each marked passage. I could see the footing below the barrels before I could see the crew windows in the mist.';
  if(e.verdantGate)return 'You can make out the amber line long before you see the doors. Krell’s people built those galleries out of an old mine. Rowan and Mara have both keys to the room above the dock.';
- if(e.verdantBattery)return 'The lookouts can train both guns separately. Shear knew the voice at the eastern station before the operator identified herself.';
+ if(e.verdantBattery)return 'Four cannon mounts on each wing. The port missile launcher sits above the deck, and the other one hangs below.';
  if(e.hollowRelay)return 'Rowan kept the last envelope this relay sent to his father. From outside, you can see the dish turning above the sorting decks. The little amber windows belong to the receiving gallery.';
  if(e.bellStation&&e.oreChart)return 'Denny drew this on a corner of the shift map. Follow the old copper rings to the ore tip, then pick up the channel light. The coils let rocks through. A Directorate gunboat went this way with its lights down.';
  if(e.veilPart==='Prison yard cradle')return 'You can see through six of these frames from the end of the yard. There are footsteps painted along one rail. From a ship they look like stitches.';
@@ -314,6 +314,11 @@ function notebookModel(e,r){
  }
  // Early notebook entries kept only the installation name and survey flag.
  const oldRock=e.iceBattery?'ice':e.verdantBattery&&e.name.startsWith('Verdant lookout')?'ore':null;
+ if(e.verdantBattery&&(/^(Construction|Beryllium) guard /.test(e.name))){
+  const size=.15,platform={pos:[0,0,0],yaw:0,pitch:0,roll:0};
+  const visitor={mesh:(key,make,pos,k,axes,...material)=>r.mesh(key,make,V.mul(pos,size),k*size,axes,...material)};
+  return {mesh:Landmarks.companyPlatform(),size,position:[0,0,0],fieldOnly:true,extra:()=>visitCompanyPlatform(platform,visitor,gameClock)};
+ }
  if(e.rockPlatform||oldRock){
   const type=e.rockPlatform||oldRock,serial=e.rockSerial||Number(e.name.split(' ').at(-1)),size=.08;
   const entity={rockPlatform:type,rockSerial:serial,shelfBattery:true,pos:[0,0,0],scale:1,yaw:0,pitch:0,roll:0};
