@@ -13699,7 +13699,10 @@ test('Rift-11 area flights take their size, hull and guns from the volume level 
  assert.ok(run("guns(raid[0]).startsWith('Natterturn')&&guns(raid[1]).startsWith('RoterBlitz,Natter Zwei')&&raid.every(e=>guns(e).endsWith('Natter Turret'))"));
  assert.equal(run("[...sweep,...belt,...made['stuttgart_gate/hunterDefend'],...made['solarius/defend']].map(hull).join()"),
   'Hammerhead,Hammerhead,Hammerhead,Hammerhead,Barracuda,Barracuda,Barracuda,Barracuda,Falcon,Hawk,Hawk');
- assert.ok(run("made['ambient/scout'].every(e=>guns(e)===guns(made['ambient/scout'][0]))&&picker.scanReport.destination==='furnace rim'&&picker.scanReport.activity==='Working the wreck field'&&picker.personality==='merchant'"));
+ assert.ok(run("made['ambient/scout'].every(e=>guns(e)===guns(made['ambient/scout'][0]))"));
+ assert.equal(run('picker.personality'),'merchant');
+ assert.equal(run('picker.scanReport.destination'),'furnace rim');
+ assert.equal(run('picker.scanReport.activity'),'Working the wreck field · D13');
  assert.ok(run('route.legs.length===4&&route.legs.every(([a,b],i)=>dist(b,route.legs[(i+1)%4][0])<.001&&segmentGap(a,b,furnaceSun.lethalCenter)>furnaceSun.lethalRadius+259)'));
  assert.ok(run('clear>100&&stray<6500&&legs.size>=3'),run('[clear,stray,legs.size].join()'));
 });
