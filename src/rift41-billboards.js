@@ -5,13 +5,14 @@ const riftDebrisRegions=[
  {name:rift41GlobalGrid.name,pos:rift41Fragments.pos,r:rift41Fragments.radius,cuts:rift41Cuts.slice(0,9)},
  ...rift41Fields.map(field=>({name:field.name,pos:rift41Point(field.pos),r:8000,cuts:[]}))
 ];
-function riftDebrisQuality(quality){
+function riftDebrisQuality(quality,{ice=false}={}){
  const detail=quality==='native'?1:clamp((quality-.6)/.4,0,1);
- const count=Math.round(400*(.25+.75*detail)),start=1200*(.75+.25*detail*detail);
+ const count=Math.round((ice?600:400)*(.25+.75*detail)),start=(ice?1000:1200)*(.75+.25*detail*detail);
  const tan=Math.tan(35*Math.PI/180),radius=start*tan/(1-tan),near=1400*(.65+.35*detail);
- return {count,radius,offset:start+radius,near,far:near+500};
+ return {ice,count,radius,offset:start+radius,near,far:near+500,fillScale:near/1400,fade:ice ? .35 : .5};
 }
 function inRiftDebrisRegion(region,pos){
+ if(region.contains)return region.contains(V.sub(pos,nativeWreckCharts['Omega-5'].offset));
  return dist(region.pos,pos)<region.r&&!region.cuts.some(cut=>dist(pos,cut.pos)<cut.r);
 }
 function placeRiftCard(card,pool,center,radius,scatter){
@@ -20,21 +21,23 @@ function placeRiftCard(card,pool,center,radius,scatter){
  card.pos=[center[0]+length*w*Math.cos(angle),center[1]+length*y,center[2]+length*w*Math.sin(angle)];
  card.visible=inRiftDebrisRegion(pool.region,card.pos);
 }
-function riftCardAlpha(depth,squared,settings){
- const {radius,offset,near,far}=settings;
- const band=radius*(.5+.25*clamp((depth-offset)/radius,0,1));
+function riftCardAlpha(depth,squared,settings,near=settings.near){
+ const {radius,offset,fade}=settings;
+ const band=radius*(fade+(1-fade)*.5*clamp((depth-offset)/radius,0,1));
  const radial=clamp((radius*radius-squared)/(band*band),0,1);
- return radial*clamp((depth-near)/(far-near),0,1);
+ return radial*clamp((depth-near)/500,0,1);
 }
 function visitRiftCards(pools,camera,settings,visit){
  const {count,radius,offset}=settings,center=V.add(camera.eye,V.mul(camera.basis[2],offset));
- for(const region of riftDebrisRegions){
-  if(dist(region.pos,camera.eye)>region.r+(offset+radius)*1.25){pools.delete(region);continue}
+ for(const region of settings.ice?rift5DebrisRegions:riftDebrisRegions){
+  const near=region.fill?region.fill*settings.fillScale:settings.near;
+  const excess=region.excess?region.excess(camera.eye):dist(region.pos,camera.eye)-region.r;
+  if(excess>(offset+radius)*1.25){pools.delete(region);continue}
   let pool=pools.get(region);
   const scatter=!pool||pool.cards.length!==count||dist(center,pool.center)>2*radius;
   if(scatter){
    const random=seeded(region.name+'/'+center.map(n=>Math.floor(n/400)).join('/'));
-   const cards=Array.from({length:count},()=>({width:40+70*random(),tile:Math.floor(64*random()),flip:random()<.5?-1:1}));
+   const cards=Array.from({length:count},()=>({width:settings.ice?90+20*random():40+70*random(),tile:Math.floor(64*random()),flip:random()<.5?-1:1}));
    pool={region,cards,random};pools.set(region,pool);
   }
   pool.center=center;
@@ -43,7 +46,7 @@ function visitRiftCards(pools,camera,settings,visit){
    const delta=V.sub(card.pos,center),squared=V.dot(delta,delta);
    if(squared>radius*radius+10){placeRiftCard(card,pool,center,radius,false);continue}
    if(!card.visible)continue;
-   const depth=offset+V.dot(delta,camera.basis[2]),alpha=riftCardAlpha(depth,squared,settings);
+   const depth=offset+V.dot(delta,camera.basis[2]),alpha=riftCardAlpha(depth,squared,settings,near);
    if(alpha>=.02)visit(card,alpha);
   }
  }
@@ -51,27 +54,27 @@ function visitRiftCards(pools,camera,settings,visit){
 // Keep the fixed cube scene continuous past the simulation's 1,400 m neighbourhood.
 // These outer pieces share its generator but never enter the contact or collision lists.
 function drawRiftCubeShell(r,camera,settings){
- const eye=V.sub(camera.eye,nativeWreckCharts['Omega-41'].offset),far=settings.near,margin=320;
+ const offset=nativeWreckCharts[settings.ice?'Omega-5':'Omega-41'].offset,eye=V.sub(camera.eye,offset),far=settings.near,margin=320;
  const corners=[eye];
  for(const x of [-1,1])for(const y of [-1,1]){
   corners.push(mountToWorld([x*r.lens[0]*far,y*r.lens[1]*far,far],eye,camera.basis,1));
  }
  const lo=eye.map((_,k)=>Math.floor((Math.min(...corners.map(c=>c[k]))-margin)/400));
  const hi=eye.map((_,k)=>Math.floor((Math.max(...corners.map(c=>c[k]))+margin)/400));
- const cache=r.riftOuterCubes??=new Map(),active=new Set();
+ if(r.riftShellIce!==settings.ice){r.riftOuterCubes=new Map();r.riftShellIce=settings.ice}
+ const cache=r.riftOuterCubes,active=new Set();
  for(let x=lo[0];x<=hi[0];x++)for(let y=lo[1];y<=hi[1];y++)for(let z=lo[2];z<=hi[2];z++){
   const local=[x,y,z].map(v=>(v+.5)*400),key=local.join('/');
   if(flight.riftCells?.has(key))continue;
-  const center=rift41Point(local),rel=V.sub(center,camera.eye),depth=V.dot(rel,camera.basis[2]);
+  const center=V.add(offset,local),rel=V.sub(center,camera.eye),depth=V.dot(rel,camera.basis[2]);
   if(depth< -margin||depth>=far||Math.abs(V.dot(rel,camera.basis[0]))>depth*r.lens[0]+margin||
    Math.abs(V.dot(rel,camera.basis[1]))>depth*r.lens[1]+margin)continue;
   active.add(key);
   let rows=cache.get(key);
   if(!rows){
-   const localField=rift41Fields.find(field=>dist(field.pos,local)<8000);
-   const field=localField||rift41GlobalGrid;
-   const eligible=localField||dist(field.pos,local)<rift41Fragments.radius&&!rift41Fragments.excluded(center,0);
-   const cube=eligible&&rift41Cube(local,field.global ? .5 : .2);
+   const field=settings.ice?rift5Fields.find(f=>f.contains(local)):
+    rift41Fields.find(f=>dist(f.pos,local)<8000)||(dist(rift41GlobalGrid.pos,local)<rift41Fragments.radius&&!rift41Fragments.excluded(center,0)?rift41GlobalGrid:null);
+   const cube=field&&rift41Cube(local,field.global ? .5 : .2);
    rows=cube?field.sizes.map((_,i)=>riftFixedPiece(field,cube,center,key,i)):[];cache.set(key,rows);
   }
   for(const row of rows)drawRiftFixedRock(row,r,camera,settings);
@@ -81,7 +84,8 @@ function drawRiftCubeShell(r,camera,settings){
 function drawRiftFixedRock(e,r,camera,settings){
  const depth=V.dot(V.sub(e.riftCubeCenter,camera.eye),camera.basis[2]);
  // Retail measures its cube plane from a point 500 m behind the eye.
- const opacity=clamp((settings.near-depth)/200,0,1);
+ const fill=e.riftFill?e.riftFill*settings.fillScale:settings.near;
+ const opacity=clamp((fill-depth)/200,0,1);
  if(opacity<=0)return;
  if(!r.gl&&drawPrisonIceCard(e,r,dist(camera.eye,e.pos),opacity))return;
  // Dither only the outer half-cube so background stars and more distant cards
@@ -95,15 +99,17 @@ function drawRiftFixedRock(e,r,camera,settings){
 function drawRiftDebris(r,camera){
  const settings=r.riftDetail;
  drawRiftCubeShell(r,camera,settings);
- const atlas=Art.image(riftFragmentAtlas);
+ if(settings.ice)drawRift5Bands(r,camera);
+ const path=settings.ice?riftIceAtlas:riftFragmentAtlas,atlas=Art.image(path);
  if(!atlas)return;
- const pools=r.riftCardPools??=new Map();
+ if(r.riftPoolIce!==settings.ice){r.riftCardPools=new Map();r.riftPoolIce=settings.ice}
+ const pools=r.riftCardPools;
  visitRiftCards(pools,camera,settings,(card,alpha)=>{
   const proj=r.project(card.pos),pad=card.width/proj.z;
   if(Math.abs(proj.x-.5)>.5+pad/r.lens[0]||Math.abs(proj.y-.5)>.5+pad/r.lens[1])return;
-  const sun=V.sub(rift41Star.pos,card.pos);
+  const sun=settings.ice?rift5LightAxis:V.sub(rift41Star.pos,card.pos);
   const angle=Math.atan2(V.dot(sun,camera.basis[1]),V.dot(sun,camera.basis[0]))+(card.flip<0?Math.PI:0);
-  const sprite={card:true,img:atlas,riftTile:card.tile,pos:card.pos,proj,width:card.width,angle,flip:card.flip,intensity:alpha};
+  const sprite={card:true,img:atlas,path,riftTile:card.tile,pos:card.pos,proj,width:card.width,angle,flip:card.flip,intensity:alpha};
   if(r.gl)(r.riftBatch??=[]).push(sprite);else r.faces.push(sprite);
  });
 }
@@ -115,9 +121,9 @@ function riftCardProgram(program,common){
  void main(){vec4 chip=texture2D(tex,tileUV);gl_FragColor=vec4(chip.rgb,chip.a*fade);}`);
 }
 const riftQuadCorners=[[-1,-1],[1,-1],[-1,1],[-1,1],[1,-1],[1,1]];
-function paintRiftCardBatch(r){
- const cards=r.riftBatch;if(!cards?.length)return;
- const gl=r.gl,atlas=r.tex(riftFragmentAtlas);
+function paintRiftCardBatch(r,cards=r.riftBatch){
+ if(!cards?.length)return;
+ const gl=r.gl,atlas=r.tex(cards[0].path);
  if(!atlas){cards.length=0;return}
  cards.sort((a,b)=>b.proj.z-a.proj.z);
  const count=cards.length*6,values=count*8;
