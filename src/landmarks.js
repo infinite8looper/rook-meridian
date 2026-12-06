@@ -2340,7 +2340,7 @@
       const finish=['#4e5048','#c9ad71','#7b8980','#536863','#697570','#909387','#555e58','#495053','#3b4443','#444c49'];
       for(let j=0;j<a.length-1;j++){
         const start=m.p.length/3;
-        quad(m,a[j],b[j],b[j+1],a[j+1],shade(finish[j],.95+.045*Math.cos(i*3+k)),j===1?.36:0,radial(angle(k+.5),166,-24));
+        quad(m,a[j],b[j],b[j+1],a[j+1],shade(finish[j],.95+.045*Math.cos(i*3+k)),j===1?.36:0);
         if(j===4||j===5)for(let v=start;v<m.p.length/3;v++){
           // One sector per texture patch, aligned with the bolts, including at the seam.
           const x=m.p[3*v],z=m.p[3*v+2];
