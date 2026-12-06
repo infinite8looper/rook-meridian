@@ -90,7 +90,7 @@ function npcLauncherMounts(e,includeDestroyed=false){
 }
 function npcLauncherRack(e,key){
  if(e.cedarMissileBattery)return cedarTurretPose(e,cedarMissileMounts.find(m=>m.key===key));
- if(key==='depotTube')return depotTorpedoRack(e);
+ if(key==='depotTube')return starkillerRack(e);
  const side=key==='disruptor'&&U.secondaries[e.launcherIndex]?true:'starboard';
  const spec=U.secondaries[key==='disruptor'?e.disruptorIndex:e.launcherIndex];
  return portableRackFrame(e.model,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,side,.39,spec,.26,false,vesselHullMesh(e));

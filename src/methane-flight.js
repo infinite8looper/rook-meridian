@@ -104,16 +104,21 @@ function buildFieldShear(s){
   krellActor(role,i?'Shear '+(i+1):'Shear One',22,at,[0,0,0],450,false,{passSlot:i,shearRail:i<4,gunIndex:U.guns.findIndex(g=>g.name==='Shear Repeater'),yaw:wing.yaw,pitch:wing.pitch});
  }
 }
-function shearRack(e){return hullMissileRack(e.model,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,true)}
+function shearRack(e){return portableRackFrame(e.model,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,true,.69,{kind:'torpedo'},.52)}
+function shearImpactPoint(flag,slot){return mountToWorld([-.79,.18,.88-slot*.36],flag.pos,V.basis(flag.yaw,flag.pitch,flag.roll),flag.scale)}
 function fieldSalvo(s,dt){
  const r=s.fieldDeparture,flag=expeditionShip('sundial');s.salvo??={};
  if(r.firing&&flag)for(let i=0;i<4;i++){
   const key='shear'+i,boat=expeditionShip(key);
   if(!boat||s.salvo[key]||s.age-r.interceptAt<1.4*i||dist(boat.pos,flag.pos)>1600)continue;
-  const basis=V.basis(flag.yaw,flag.pitch,flag.roll),to=mountToWorld([-.79,.18,.88-i*.36],flag.pos,basis,flag.scale);
+  const aim=shearImpactPoint(flag,i);
   const rack=shearRack(boat),from=rack.pos;
-  if(V.dot(rack.basis[2],V.unit(V.sub(to,from)))<.98)continue;
-  s.salvo[key]={from,to,t:0,bodyScale:.52,duration:Math.max(1.5,dist(from,to)/205)};
+  const axis=rack.basis[2];
+  if(V.dot(axis,V.unit(V.sub(aim,from)))<.9999)continue;
+  const hit=orientedMeshContact(vesselHullMesh(flag),flag.pos,V.basis(flag.yaw,flag.pitch,flag.roll),flag.scale,from,axis,2000);
+  if(!hit)continue;
+  const to=V.add(from,V.mul(axis,hit.distance));
+  s.salvo[key]={from,to,t:0,bodyScale:.52,duration:Math.max(1.5,hit.distance/205)};
   soundAt('missile',from,{kind:'torpedo'});
  }
  advanceExpeditionSalvo(s,dt,'sundial',145,'shear-torpedo');
@@ -196,7 +201,7 @@ function moveFieldShip(e,s,dt){
    const away=V.add(station,[side*780,420,280]);steerPatrol(e,away,190,dt);
   }else if(dist(e.pos,station)>8)steerPatrol(e,station,235,dt);
   else{
-   const dir=V.unit(V.sub(flag.pos,e.pos)),blend=1-Math.exp(-dt*2.3);
+   const dir=V.unit(V.sub(shearImpactPoint(flag,e.passSlot),shearRack(e).pos)),blend=1-Math.exp(-dt*2.3);
    e.vel=[0,0,0];e.yaw+=normAngle(Math.atan2(dir[0],dir[2])-e.yaw)*blend;e.pitch+=(Math.asin(dir[1])-e.pitch)*blend;
   }
   return true;

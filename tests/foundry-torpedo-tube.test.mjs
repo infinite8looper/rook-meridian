@@ -13,7 +13,7 @@ function foundryStrike(){
   updateDepotAssault(.01);updateDepotAssault(7.01);
   let carrier=depotRallyShip(3),lead=depotRallyShip(2);const hull=carrier.health;
   function shootTube(damage,beam=false){
-   const rack=depotTorpedoRack(carrier),axis=V.mul(rack.basis[1],-1);
+   const rack=starkillerRack(carrier),axis=V.mul(rack.basis[1],-1);
    const start=V.sub(rack.pos,V.mul(axis,40)),end=V.add(rack.pos,V.mul(axis,4));
    if(beam){fireBeam(start,axis,{...U.guns.find(g=>g.beam),damage},0);return}
    const shot={who:'player',damage,weaponKind:'laser',ttl:1},hit=projectileImpact(shot,start,end);

@@ -152,8 +152,8 @@ function flyAshby(e,dt){
   if(!s.fired&&(surveyedPursuit()?s.chaseTime>=s.wardFireAt:s.chaseTime>=11)){
     const ward=world.find(q=>q.caseWing&&!q.dead);
     if(ward&&(!surveyedPursuit()||dist(ward.pos,e.pos)<2900)){
-      const axis=V.unit(V.sub(e.pos,ward.pos));
-      const muzzle=surveyedPursuit()?wardMissileRail(ward).pos:V.add(ward.pos,V.mul(axis,ward.r+3));
+      const rail=surveyedPursuit()?wardMissileRail(ward):null,axis=rail?rail.basis[2]:V.unit(V.sub(e.pos,ward.pos));
+      const muzzle=rail?rail.pos:V.add(ward.pos,V.mul(axis,ward.r+3));
       if(surveyedPursuit())soundAt('missile',muzzle,{kind:'disruptor'});
       launchBolt(muzzle,V.mul(axis,710),{who:'enemy',victim:e.id,source:ward.id,track:2,speed:710,
         ashbyDisruptor:surveyedPursuit(),disrupt:true,missileModel:true,missileKind:'disruptor',damage:2,col:'#8adfff',ttl:4.5});
