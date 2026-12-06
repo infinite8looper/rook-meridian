@@ -143,7 +143,9 @@ function retrySlateApproach(){
 }
 function rememberJuniperFight(){
  const m=p.mission;if(m.juniperCheckpoint)return;
- save();const record=JSON.parse(JSON.stringify(p)),exit=escortLaneExit(0);
+ save();
+ const loc={...p.loc,pos:flight.pos.slice(),yaw:flight.yaw,pitch:flight.pitch,roll:flight.roll,controlBank:flight.controlBank,energy:flight.energy};
+ const record=JSON.parse(JSON.stringify({...p,loc,port:null})),exit=escortLaneExit(0);
  // An older airborne save may first acquire its recorder on the far side
  // of the sector. Give that pilot a reachable restart beside the junction.
  if(dist(record.loc.pos,exit.pos)>5000){

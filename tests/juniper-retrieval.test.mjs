@@ -55,3 +55,9 @@ test('an older in-flight fight restores at the junction with prior losses, damag
  assert.ok(run("mode==='flight'&&!transit&&p.mission.prisoner&&!custodyShip('pursuer3')&&custodyShip('pursuer1').health===23"));
  assert.ok(run('dist(flight.pos,escortLaneExit(0).pos)<1000&&dist(flight.pos,custodyShip("pursuer1").pos)<5000'));
 });
+
+test('the junction recorder uses the live ship position when the pilot still has an earlier berth on file',()=>{
+ const run=junction();
+ run("p.port='Manhattan';engage();");
+ assert.ok(run("s.phase==='ambush'&&p.mission.juniperCheckpoint.port===null&&dist(p.mission.juniperCheckpoint.loc.pos,flight.pos)<1"));
+});
