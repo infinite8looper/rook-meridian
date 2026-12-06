@@ -381,8 +381,7 @@ def visible_from(points, faces, samples, horizontal, depth_axis):
     return 1-smooth((front-sample_depth-.024)/.066)
 
 
-def bake(raw, uv, faces, charts, only=None):
-    size=1024
+def portrait_coordinates(raw, uv, faces, charts, size):
     # Reproject light-independent colour onto the actual facial topology.
     # Every texel inherits the anatomical position of its original UV triangle.
     position=np.zeros((size,size,3))
@@ -406,12 +405,17 @@ def bake(raw, uv, faces, charts, only=None):
     names=chart[valid]
     frontal_visibility=visible_from(raw,faces,position[valid],0,2)
     side_visibility=visible_from(raw,faces,position[valid],2,0)
+    nearest=distance_transform_edt(~valid,return_distances=False,return_indices=True)
+    return valid,x,y,z,names,frontal_visibility,side_visibility,nearest
+
+
+def bake(raw, uv, faces, charts, only=None):
+    coordinates={}
     # Portrait-space canal, pupil and nasal tip measured separately in profile.
     # A single affine scale misplaced the profile eye on the cheek in side view.
     profiles={"rook":(.45,.731,.851),"doctor":(.467,.750,.867),"kade":(.463,.723,.825),
               "bartender":(.450,.738,.858),"tobin":(.413,.746,.838),"senet":(.524,.762,.849),
               "mair":(.496,.783,.879),"lookout":(.454,.738,.838),"van-esch":(.467,.746,.850)}
-    nearest=distance_transform_edt(~valid,return_distances=False,return_indices=True)
     # Photographic landmarks in each camera: chin, lip line, nose tip, pupils,
     # brow and crown. Screen-left is anatomical right in the frontal portrait.
     heights=[6.17,6.611,6.909,7.284,7.46,8.4967]
@@ -432,6 +436,10 @@ def bake(raw, uv, faces, charts, only=None):
         ("beckford-researcher",0,"van-esch",[.719,.606,.530,.410,.362,.012],[.698,.585,.505,.389,.351,.012])]:
         if only and only != role:
             continue
+        size=2048 if role=="senet" else 1024
+        if size not in coordinates:
+            coordinates[size]=portrait_coordinates(raw,uv,faces,charts,size)
+        valid,x,y,z,names,frontal_visibility,side_visibility,nearest=coordinates[size]
         portrait=np.array(Image.open("assets/art/"+source+".webp").convert("RGB"))
         mid=portrait.shape[0]//2
         front=portrait[:mid,i*mid:(i+1)*mid]
@@ -489,9 +497,10 @@ def bake(raw, uv, faces, charts, only=None):
         # Take fibres wholly above the forehead. Suppress the portrait's baked
         # highlights here because separate moving locks receive light in-game.
         hair=Image.fromarray(front).crop((int(mid*.36),int(mid*.087),int(mid*.53),int(mid*.143)))
-        fibre=np.array(hair.resize((174,76),Image.Resampling.LANCZOS)).astype(float)
+        ratio=size//1024
+        fibre=np.array(hair.resize((174*ratio,76*ratio),Image.Resampling.LANCZOS)).astype(float)
         middle=np.median(fibre,axis=(0,1))
-        img[936:1012,840:1014]=np.clip(middle+.58*(fibre-middle),0,255).astype(np.uint8)
+        img[936*ratio:1012*ratio,840*ratio:1014*ratio]=np.clip(middle+.58*(fibre-middle),0,255).astype(np.uint8)
         Image.fromarray(img).save("assets/art/"+role+"-skin.webp",quality=93,method=6)
 
 

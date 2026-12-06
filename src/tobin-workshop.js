@@ -545,7 +545,7 @@ function prepareTobinRoom(){
    const direction=V.basis(-1.08),envelope=parkedEnvelope(direction);
    tobinVisit={mission:m,direction,envelope,plan:portVistaPlan(sys(),port),camera:{eye:[0,0,-4],basis:V.basis(Math.PI)}};
  }
- for(const art of ['greyhaven-counter-materials','greyhaven-door-materials','greyhaven-shipwright','tobin-receipt','tobin-skin','arrival-workwear','arrival-faces','rook-skin','horizon-industrial'])Art.cache('art/'+art+'.webp');
+ for(const art of ['greyhaven-counter-materials','greyhaven-door-materials','greyhaven-wet-stone','greyhaven-shipwright','tobin-receipt','tobin-skin','arrival-workwear','arrival-faces','rook-skin','horizon-industrial'])Art.cache('art/'+art+'.webp');
  return tobinVisit;
 }
 function beginTobinWorkshop(line,speaker,spoken){
@@ -681,7 +681,14 @@ function buildTobinPassage({mesh,box,tube,panel}){
    rod([-6.34,.008,z],[-6.34,.97,z],.025,iron);
    for(const y of [.53,.94])rod([-6.34,y,z],[-6.34,y,z-1.16],.018,rust);
  }
- for(const z of [.65,-4.12,-8.89,-13.66]){
+ // Shielded guide lights face the paving from the uprights of the handrail.
+ for(const z of tobinRailLampZ){
+  box(m,[-6.29,.63,z],[.12,.13,.086],iron);
+  tube(m,[-6.228,.627,z],[-6.192,.610,z],.048,.041,rust,18);
+  tube(m,[-6.193,.610,z],[-6.182,.605,z],.035,.030,'#ffd59a',18,.92);
+  box(m,[-6.216,.676,z],[.089,.010,.114],iron);
+ }
+ for(const z of tobinWalkLampZ){
    tube(m,[-6.35,-1.51,z],[-6.35,2.17,z],.065,.046,iron,16);
    rod([-6.35,2.17,z],[-6.02,2.32,z],.032,iron);
    tube(m,[-6.02,2.18,z],[-6.02,2.32,z],.137,.056,rust,24);
@@ -856,6 +863,7 @@ function renderTobinHome(dt){
  folded[1]+=.145*Math.sin(Math.PI*v.coat);
  drawTobinRoom(cam,clock,null,door,tobinReceivingShadows(rackFloor,heading,folded));
  r.mesh('Greyhaven yard receiving fittings',Landmarks.tobinYardFittings,[0,0,0],1,up,27);
+ r.mesh('Greyhaven wet paving',Landmarks.tobinWalk,[0,0,0],1,up,27,'#ffffff',null,tobinWalkReflections(cam.eye));
  r.glow([-3.56,1.635,-.59],'#ffcb81',.079);
  const courier=Models.names.indexOf('Sounder'),berth=[-26.1,-1.52,-11.8],headingOnPad=V.basis(2.66);
  const datum=.56-pilotHullScale*contactTree(shipMesh(courier)).lo[1];
@@ -993,12 +1001,6 @@ function buildTobinYardFittings({mesh,box,tube,quad,panel}){
    }
    for(const h of [1.39,1.48,1.77,1.83,2.07])tube(m,[X,h,Z],[X,h+.024,Z],.024,.024,bronze,16);
  }
- // Beside the grated strip, successive stone courses have real drainage
- // joints. A receding wet highlight belongs to each slab in world space.
- for(let i=0;i<22;i++)for(let j=0;j<3;j++){
-   const X=-4.45-j*.61,Z=.38-i*.68+(j%2)*.23;
-   panel(m,[X,.011,Z],[.603,.023,.674],steel,2);
- }
  // The crane bridge connects to the repair galleries across the parked
  // packet. Recessed glazing, travelling gear and stack crowns break the skyline.
  panel(m,[-30,-1.74,-13],[25,.44,29],steel,2);
@@ -1019,6 +1021,49 @@ function buildTobinYardFittings({mesh,box,tube,quad,panel}){
    box(m,[x,(top-1.52)/2,z],[4.2,top+1.52,4.37],'#6d7c86');
    tube(m,[x,top-.12,z],[x,top+1.08+(j%3)*.92,z],.36,.23,'#71818a',16);
    for(let i=0;i<4;i++)box(m,[x+2.13,top-.39,z-1.48+i*.95],[.035,.36,.67],'#b2ac97',.15);
+ }
+ return m;
+}
+
+// The mounted rail lights and overhead shades have a reflected image
+// on its rain-soaked surface. Both renderers sample this map in world metres.
+const tobinWalkLampZ=[.65,-4.12,-8.89,-13.66];
+const tobinRailLampZ=[3,6,9,12].map(i=>1.18-i*1.16);
+const tobinWalkLights=[...tobinWalkLampZ.map(z=>[-6.02,2.168,z,.122]),...tobinRailLampZ.map(z=>[-6.182,.605,z,.035])];
+const tobinWalkTop=.0225;
+let tobinWalkLight;
+function tobinWalkReflections(eye){
+ if(!tobinWalkLight){
+  const w=104,h=832;
+  tobinWalkLight={w,h,x0:-6.06,z0:-14.75,density:52,planeY:tobinWalkTop,
+   pixels:new Uint8Array(w*h).fill(255),revision:0,layer:'Greyhaven wet paving'};
+ }
+ reflectDeckLamps(tobinWalkLight,eye,tobinWalkLights,tobinWalkTop);
+ return tobinWalkLight;
+}
+function buildTobinWalk({mesh,quad,cap}){
+ const m=mesh(),stone='#505457',rng=seeded('Greyhaven quarried walkway');
+ m.surfaceAtlas='art/greyhaven-wet-stone.webp';m.closedSolids=true;
+ for(let i=0;i<22;i++)for(let j=0;j<3;j++){
+  const x=-4.45-j*.61,z=.38-i*.68+(j%2)*.23,halfX=.3015,halfZ=.337;
+  const chip=Array.from({length:4},()=>.004+.019*rng());
+  const edge=[[-halfX+chip[0],-halfZ],[halfX-chip[1],-halfZ],[halfX,-halfZ+chip[1]],
+   [halfX,halfZ-chip[2]],[halfX-chip[2],halfZ],[-halfX+chip[3],halfZ],[-halfX,halfZ-chip[3]],[-halfX,-halfZ+chip[0]]];
+  const inside=[x,0,z],ring=(y,f)=>edge.map(([dx,dz])=>[x+dx*f,y,z+dz*f]);
+  const low=ring(-.001,1),lip=ring(tobinWalkTop-.004,1),top=ring(tobinWalkTop,.984);
+  const first=m.p.length;
+  for(let k=0;k<8;k++){
+   const n=(k+1)%8;
+   quad(m,low[k],low[n],lip[n],lip[k],stone,0,inside);
+   quad(m,lip[k],lip[n],top[n],top[k],stone,0,inside);
+  }
+  cap(m,low,stone,0,inside);cap(m,top,stone,0,inside);
+  const tile=Math.floor(16*rng()),turn=Math.floor(4*rng());
+  mapSurfaceTriangles(m,first,m.p.length,(X,Y,Z)=>{
+   const u=.5+(X-x)/(2*halfX),v=.5+(Z-z)/(2*halfZ);
+   const U=[u,v,1-u,1-v][turn],V=[v,1-u,1-v,u][turn];
+   return [(tile%4+.004+.992*U)/4,(Math.floor(tile/4)+.004+.992*V)/4];
+  });
  }
  return m;
 }

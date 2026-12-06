@@ -292,17 +292,17 @@ let custodyFloorLight=null;
 function custodyLampFloor(map,eye){
  reflectDeckLamps(map,eye,[[-3.68,3.25,18.28],[3.68,3.25,18.28],[-14.79,2,11.35],[-14.79,2,15.65],[0,4.73,18.50,1.45]]);
 }
-function reflectDeckLamps(map,eye,lamps){
+function reflectDeckLamps(map,eye,lamps,planeY=-.01){
  if(map.lampEye?.every((v,i)=>Math.abs(v-eye[i])<.015))return;
  const {w,h,density,x0,z0}=map;
  const light=map.lamps??=new Uint8Array(w*h);
  light.fill(0);map.lampEye=eye.slice();map.revision++;
  for(const [x,y,z,radius=.29] of lamps){
-  const height=eye[1]+.01,part=height/(height+y+.01);
+  const height=eye[1]-planeY,lampHeight=y-planeY,part=height/(height+lampHeight);
   const dx=x-eye[0],dz=z-eye[2],range=Math.hypot(dx,dz)||1;
   const cx=eye[0]+dx*part,cz=eye[2]+dz*part,ax=dx/range,az=dz/range;
   const width=radius*part+.13+range*.012;
-  const length=width+.045*range+.23*range/(height+y+.01);
+  const length=width+.045*range+.23*range/(height+lampHeight);
   const ix=Math.min(w-1,Math.ceil((cx+length-x0)*density)),iz=Math.min(h-1,Math.ceil((cz+length-z0)*density));
   for(let j=Math.max(0,Math.floor((cz-length-z0)*density));j<=iz;j++){
    const pz=z0+(j+.5)/density-cz;

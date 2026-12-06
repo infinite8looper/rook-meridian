@@ -7412,6 +7412,7 @@
   globalThis.Landmarks=Object.freeze({
     texasRelay:()=>cache.texasRelay??=buildTexasRelay({mesh,box,tube}),
     rift5Base:(type,part)=>cache['Rift-5 base '+type+' '+part]??=buildRift5Base(type,part,{mesh,tri,quad,box,tube}),
+    tobinWalk:()=>cache.tobinWalk??=buildTobinWalk({mesh,quad,cap}),
     tobinYardFittings:()=>cache.tobinYardFittings??=buildTobinYardFittings({mesh,box,tube,quad,panel:mappedRoomPanel}),
     tobinWorkshop:()=>cache.tobinWorkshop??=buildTobinShop({mesh,box,tube,quad,cap,panel:mappedRoomPanel}),
     tobinCastor:()=>cache.tobinCastor??=buildTobinCastor({mesh,tube}),

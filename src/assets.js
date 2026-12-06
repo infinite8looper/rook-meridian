@@ -21,6 +21,7 @@ globalThis.SIRIUS_ART={
   "art/greyhaven-shipwright.webp": "assets/art/greyhaven-shipwright.webp",
   "art/senet-garment-materials.webp": "assets/art/senet-garment-materials.webp",
   "art/greyhaven-rain-sky.webp": "assets/art/greyhaven-rain-sky.webp",
+  "art/greyhaven-wet-stone.webp": "assets/art/greyhaven-wet-stone.webp",
   "art/greyhaven-door-materials.webp": "assets/art/greyhaven-door-materials.webp",
   "art/greyhaven-counter-materials.webp": "assets/art/greyhaven-counter-materials.webp",
   "art/golden-anchor-sample.webp": "assets/art/golden-anchor-sample.webp",

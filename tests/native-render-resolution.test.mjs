@@ -62,3 +62,39 @@ test('the chart renders at display density and a scrolled map still picks the vi
  assert.equal(run('mapChoice'),'Colorado');
  assert.deepEqual(JSON.parse(run('JSON.stringify([canvas.width,canvas.height])')),[1053,1083]);
 });
+
+test('Greyhaven projects the mounted rail lamp onto the raised walk as the camera changes position',()=>{
+ const {run}=game();
+ const samples=JSON.parse(run(`JSON.stringify((()=>{
+  const lamp=tobinWalkLights.find(v=>v[1]<1),eye=[-3.12,1.53,.81],second=[-2.5,1.53,.81];
+  function imagePoint(eye){
+   const distance=eye[1]-tobinWalkTop;
+   return V.mix(eye,lamp,distance/(distance+lamp[1]-tobinWalkTop));
+  }
+  const map=tobinWalkReflections(eye),first=imagePoint(eye);
+  const read=([x,,z])=>map.lamps[Math.floor((z-map.z0)*map.density)*map.w+Math.floor((x-map.x0)*map.density)];
+  const peak=read(first),revision=map.revision;
+  tobinWalkReflections(eye);const cached=revision===map.revision;
+  tobinWalkReflections(second);
+  const mesh=Landmarks.tobinWalk();
+  return {peak,cached,moved:map.revision>revision,newPeak:read(imagePoint(second)),oldPeak:read(first),
+   top:Math.max(...mesh.p.filter((_,i)=>i%3===1)),plane:map.planeY};
+ })())`));
+ assert.ok(samples.peak>200&&samples.newPeak>200);
+ assert.ok(samples.cached&&samples.moved&&samples.oldPeak<samples.peak/2);
+ assert.equal(samples.top,samples.plane);
+});
+
+test('software close-ups interpolate between adjacent texel centres and clamp the edge of the atlas',()=>{
+ const {run}=game();
+ const values=JSON.parse(run(`JSON.stringify((()=>{
+  const raster=Object.create(DeckRaster.prototype);
+  Object.assign(raster,{width:8,height:8,sx:4,sy:4,depth:new Float32Array(64),
+   frame:{data:new Uint8ClampedArray(256)},closeupDetail:true});
+  const uv=(x,y,u,v)=>[x,y,1,u,v,1,0,0,0];
+  const pixels=new Uint8ClampedArray([0,0,0,255,255,0,0,255,0,0,0,255,255,0,0,255]);
+  raster.triangle(uv(-1,1,0,0),uv(1,1,1,0),uv(-1,-1,0,1),[1,1,1],0,[{w:2,h:2,pixels}]);
+  return [0,3,4,6].map(x=>raster.frame.data[x*4]);
+ })())`));
+ assert.deepEqual(values,[0,96,159,255]);
+});

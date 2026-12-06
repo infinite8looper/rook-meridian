@@ -132,8 +132,8 @@ class DeckRaster {
  texture(image){
   if(!image)return null;
   let levels=this.materials.get(image);if(levels)return levels;
-  // Only the large, near-camera field uniform needs its full weave map.
-  const maxSide=(image.currentSrc||'').endsWith('/senet-garment-materials.webp')?2048:1024;
+  // The close-up resolves the individual threads and mineral grains.
+  const maxSide=/\/(senet-skin|senet-garment-materials|greyhaven-wet-stone)\.webp$/.test(image.currentSrc||'')?2048:1024;
   levels=[];const ratio=Math.min(1,maxSide/Math.max(image.width,image.height));
   let w=Math.max(1,Math.round(image.width*ratio)),h=Math.max(1,Math.round(image.height*ratio));
   let source=image;
@@ -147,6 +147,7 @@ class DeckRaster {
  }
  draw(renderer){
   this.depth.fill(0);this.frame.data.fill(0);this.workLights=!!renderer.cam.workLamps;
+  this.closeupDetail=renderer.cam.closeupDetail;
   this.sx=this.width/(2*renderer.lens[0]);this.sy=this.height/(2*renderer.lens[1]);
   // Draw nearby opaque surfaces first. The existing depth test can skip
   // hidden wall and deck pixels before their lighting and texture lookups.
@@ -279,14 +280,15 @@ class DeckRaster {
     if(floor){q[6]=(x-floor.x0)*floor.density;q[7]=(z-floor.z0)*floor.density}
    }
    const levels=mapped?material:grain;
-   const polished=floor&&mapped&&uv[2*i/3]>.5;
+   const wetWalk=mode===27&&!!floor?.lamps&&camera.wetYardTime!=null;
+   const polished=floor&&mapped&&(wetWalk||uv[2*i/3]>.5);
    let opacity=1;
    if(glass){
     const toward=V.unit([localEye[0]-p[i],localEye[1]-p[i+1],localEye[2]-p[i+2]]);
     const facing=clamp(toward[0]*n[i]+toward[1]*n[i+1]+toward[2]*n[i+2],0,1);
     opacity=.16+.57*(1-facing)**3;
    }
-   if(!behind){this.triangle(...frustum,c,i,levels,!!grain,floor,polished,opacity);continue}
+   if(!behind){this.triangle(...frustum,c,i,levels,!!grain,floor,polished,opacity,wetWalk);continue}
    // Clip every interpolant before projection, including texture coordinates.
    const clip=[];
    for(let v=0;v<3;v++){
@@ -297,10 +299,10 @@ class DeckRaster {
      clip.push(a.map((value,k)=>value+(b[k]-value)*t));
     }
    }
-   for(let v=2;v<clip.length;v++)this.triangle(clip[0],clip[v-1],clip[v],c,i,levels,!!grain,floor,polished,opacity);
+   for(let v=2;v<clip.length;v++)this.triangle(clip[0],clip[v-1],clip[v],c,i,levels,!!grain,floor,polished,opacity,wetWalk);
   }
  }
- triangle(a,b,c,colors,at,levels,grain=false,floor=null,polished=false,opacity=1){
+ triangle(a,b,c,colors,at,levels,grain=false,floor=null,polished=false,opacity=1,wetWalk=false){
   // Sort in projected Y (screen Y grows downward). The upper and lower spans
   // share one long edge and the same reciprocal-depth and material planes.
   if(a[1]/a[2]<b[1]/b[2])[a,b]=[b,a];
@@ -321,11 +323,12 @@ class DeckRaster {
   const work=this.workLights,wa=work?a[8]*za:0,wb=work?b[8]*zb:0,wc=work?c[8]*zc:0;
   const dwX=work?dx(wa,wb,wc):0,dwY=work?dy(wa,wb,wc):0;
   const ua=a[3]*za,va=a[4]*za;
-  let duX=0,duY=0,dvX=0,dvY=0,map=null;
+  let duX=0,duY=0,dvX=0,dvY=0,map=null,magnified=false;
   if(levels){
    const first=levels[0],texels=Math.abs((b[3]-a[3])*(c[4]-a[4])-(c[3]-a[3])*(b[4]-a[4]))*first.w*first.h;
    const lod=Math.min(levels.length-1,Math.max(0,Math.round(.5*Math.log2(Math.max(1,texels/Math.abs(area))))));
    map=levels[lod];
+   magnified=this.closeupDetail&&!grain&&texels<Math.abs(area);
    duX=dx(ua,b[3]*zb,c[3]*zc);duY=dy(ua,b[3]*zb,c[3]*zc);
    dvX=dx(va,b[4]*zb,c[4]*zc);dvY=dy(va,b[4]*zb,c[4]*zc);
   }
@@ -335,6 +338,7 @@ class DeckRaster {
    dfX=dx(fa,b[6]*zb,c[6]*zc);dfY=dy(fa,b[6]*zb,c[6]*zc);
    dgX=dx(ga,b[7]*zb,c[7]*zc);dgY=dy(ga,b[7]*zb,c[7]*zc);
   }
+  const shineR=wetWalk?.95:.38,shineG=wetWalk?.61:.23,shineB=wetWalk?.29:.09;
   const red=255*colors[at],green=255*colors[at+1],blue=255*colors[at+2];
   const slope=dxC/dyC,upper=dyB?dxB/dyB:0,lower=cy!==by?(cx-bx)/(cy-by):0;
   const last=Math.min(h,Math.ceil(cy-.5));
@@ -386,8 +390,20 @@ class DeckRaster {
      }
      const tx=Math.max(0,Math.min(map.w-1,Math.floor(su*map.w))),ty=Math.max(0,Math.min(map.h-1,Math.floor(sv*map.h)));
      const source=(ty*map.w+tx)*4;
-     if(shine)shine*=Math.max(.12,Math.min(1,4*map.pixels[source]/255-.38));
-     pixels[at]=map.pixels[source]*light+.38*shine;pixels[at+1]=map.pixels[source+1]*light+.23*shine;pixels[at+2]=map.pixels[source+2]*light+.09*shine;
+     if(shine)shine*=wetWalk?map.pixels[source+3]/255:Math.max(.12,Math.min(1,4*map.pixels[source]/255-.38));
+     if(magnified){
+      // Sample between texel centres at close range, with clamped edges.
+      const U=Math.max(0,Math.min(map.w-1,su*map.w-.5)),V=Math.max(0,Math.min(map.h-1,sv*map.h-.5));
+      const X=Math.floor(U),Y=Math.floor(V),fx=U-X,fy=V-Y;
+      const A=4*(Y*map.w+X),B=A+(X+1<map.w?4:0),C=A+(Y+1<map.h?4*map.w:0),D=C+(B-A);
+      const p=map.pixels;
+      for(let ch=0;ch<3;ch++){
+       const upper=p[A+ch]+fx*(p[B+ch]-p[A+ch]),lower=p[C+ch]+fx*(p[D+ch]-p[C+ch]);
+       pixels[at+ch]=(upper+fy*(lower-upper))*light+shine*(ch===0?shineR:ch===1?shineG:shineB);
+      }
+     }else{
+      pixels[at]=map.pixels[source]*light+shineR*shine;pixels[at+1]=map.pixels[source+1]*light+shineG*shine;pixels[at+2]=map.pixels[source+2]*light+shineB*shine;
+     }
     }else{
      pixels[at]=red*light;pixels[at+1]=green*light;pixels[at+2]=blue*light;
     }

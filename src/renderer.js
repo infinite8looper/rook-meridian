@@ -438,6 +438,13 @@ class SpaceRenderer{
      float fresnel=.07+.53*pow(1.-max(dot(view,nn),0.),3.);
      vec3 yard=paint*(vec3(.58,.66,.73)+vec3(.26,.28,.30)*max(nn.y,0.));
      yard=mix(yard,vec3(.40,.49,.56),clamp(rainFilm*(fresnel+.05*ring),0.,.52));
+     if(hasRelief>.5&&rainFilm>0.&&abs(loc.y-workSurfaceY)<.003){
+      vec2 uv=deckLightUV.xy+loc.xz*deckLightUV.zw;
+      float reflection=texture2D(relief,clamp(uv,0.,1.)).a;
+      float wetness=atlasReady>0.?texture2D(surfaceAtlas,surfaceUV).a:0.;
+      wetness=clamp(wetness*(1.+.22*ring),0.,1.);
+      yard+=vec3(.95,.61,.29)*reflection*wetness;
+     }
      yard=mix(yard,vec3(.50,.61,.70),.64*(1.-exp(-.032*length(fromEye))));
      result=mix(result,yard,outside);
     }
@@ -766,7 +773,7 @@ class SpaceRenderer{
   if(powerOfTwo&&path!=='art/transit-filaments.webp'&&(!globe||this.planetGradients)){if(path==='art/nebula-filaments.webp'){gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);}else if(path==='art/sphere-district.webp'||path==='art/deck-twill.webp'||path.startsWith('art/orbital-')){
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.MIRRORED_REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.MIRRORED_REPEAT);
   }gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
-   if(this.surfaceAnisotropy>1&&(path==='art/greyhaven-counter-materials.webp'||path==='art/senet-garment-materials.webp'))
+   if(this.surfaceAnisotropy>1&&(path==='art/greyhaven-counter-materials.webp'||path==='art/greyhaven-wet-stone.webp'||path==='art/senet-garment-materials.webp'))
     gl.texParameterf(gl.TEXTURE_2D,this.anisotropicFilter.TEXTURE_MAX_ANISOTROPY_EXT,this.surfaceAnisotropy);
   }trimOrbitalCache(this.images,path,old=>gl.deleteTexture(old));this.images.set(path,t);return t}
  loc(p,name,attr=false){const key=(p===this.riftBandShader?'z':p===this.riftBill?'a':p===this.mineShader?'m':p===this.tunnel?'t':p===this.portal?'p':p===this.geo?'g':p===this.sky?'s':p===this.bill?'b':p===this.ray?'r':p===this.jetShader?'j':'f')+name;if(!this.locations.has(key))this.locations.set(key,attr?this.gl.getAttribLocation(p,name):this.gl.getUniformLocation(p,name));return this.locations.get(key)}
