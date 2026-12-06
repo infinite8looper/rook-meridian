@@ -20,34 +20,44 @@ function guidedDefenseBattery(e){
   (e.verdantBattery||e.spireBattery||e.frostlinePlatform!=null));
 }
 
-function guidedObjectBand(b,center,e){
- const reach=U.secondaries[b.missileIndex].blast;
+function areaObjectBand(event,e){
+ const {center,radius:reach}=event;
  if(!['lane','station','wreck'].includes(e.kind)&&!guidedDefenseBattery(e))
-  return guidedBlastStrength(center,e.pos,e.r||0,b.missileIndex);
+  return areaBlastStrength(center,e.pos,e.r||0,reach);
  const bound=hasFixedBerth(e)?berthOuterRadius(e):vesselReach(e);
  if(dist(center,e.pos)>bound+reach)return 0;
  let band=0;
  function mesh(body,pos,basis,scale){
   if(band===1)return;
   const sphere=blastPartSphere(body,pos,scale,basis);
-  const strength=guidedBlastStrength(center,sphere.center,sphere.radius,b.missileIndex);
+  const strength=areaBlastStrength(center,sphere.center,sphere.radius,reach);
   if(strength>band&&guidedSphereTouchesMesh(body,pos,basis,scale,center,reach))band=strength;
  }
  if(e.kind==='wreck')derelictSurface(e,mesh);
- else visitGuidedFuseBody(e,mesh,(pos,r)=>{band=Math.max(band,guidedBlastStrength(center,pos,r,b.missileIndex))});
+ else visitGuidedFuseBody(e,mesh,(pos,r)=>{band=Math.max(band,areaBlastStrength(center,pos,r,reach))});
  return band;
 }
 
 function guidedBlastObjects(b,center,primary,contacts){
- const spec=U.secondaries[b.missileIndex],gain=b.damage/spec.damage;
+ areaBlastObjects(areaBlastEvent(b,guidedWarhead(b),center),contacts);
+}
+function areaBlastObjects(event,contacts){
+ const {shot:b,center}=event;
+ const pod=b.mineBlast?obj():null;
  let cargoChanged=false;
  for(const e of contacts){
-  if(e.dead||e.docked||e===b||b.id!=null&&e.id===b.id||!guidedBlastObjectHandled(e))continue;
+  if(e.dead||e.docked||e===b||b.id!=null&&e.id===b.id)continue;
+  if(e===pod&&e.ashbyPod){
+   const band=areaBlastStrength(center,e.pos,e.r||0,event.radius);
+   if(band)damageAshbyPod(e,b.damage*band,center);
+   continue;
+  }
+  if(!guidedBlastObjectHandled(e))continue;
   // Field asteroids and field mines have empty retail explosion handlers.
   if(e.kind==='rock'||e.hazardType==='minefield')continue;
-  const band=guidedObjectBand(b,center,e);
+  const band=areaObjectBand(event,e);
   if(!band)continue;
-  const hull=spec.munitionHull*gain*band,shield=(b.shieldDamage??spec.shieldDamage*gain)*band;
+  const hull=event.hull*band,shield=event.shieldDamage*band;
   if(e.kind==='lane'){damageLane(e,shield);continue}
   if(!(hull>0))continue;
   const shell=guidedLootShell(e);

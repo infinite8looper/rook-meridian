@@ -168,7 +168,7 @@ function saveAsterTrade(){
    asterLeg:e.asterLeg,cargo:{...npcCargo(e)},cargoAge:e.cargoAge,retaliating:e.retaliating,aggressed:e.aggressed,fleeing:e.fleeing,cruise:e.cruise,missileStock:e.missileStock,mineStock:e.mineStock,mineDelay:e.mineDelay,
    npcLane:lane?{...lane,entry:gridKey(getE(lane.entry)),exit:gridKey(getE(lane.exit))}:null};
  });
- state.mines=world.filter(e=>e.asterMine&&!e.dead).map(e=>({serial:e.asterOwner,damageOwner:e.damageOwner,pos:e.pos,vel:e.vel,life:e.life,safe:Math.max(0,e.safeUntil-simTime)}));
+ state.mines=world.filter(e=>e.asterMine&&!e.dead).map(e=>({serial:e.asterOwner,...mineFlightRecord(e)}));
 }
 function restoreAsterTrade(restore,arrival){
  const state=p.asterTraffic;if(!state)return;
@@ -185,7 +185,7 @@ function restoreAsterTrade(restore,arrival){
   }
  }
  const mine=Hardware.mine.find(m=>m.id==='mooring');
- for(const m of state.mines||[])patrolMine(mine,m.pos,m.vel,m.life,m.safe,m.serial,'aster',m.damageOwner);
+ for(const m of state.mines||[])restorePatrolMine(mine,m,m.serial,'aster');
 }
 function resumeAsterFormation(){
  const s=p.asterTraffic;if(!s?.follow)return;

@@ -430,6 +430,7 @@ function snapshotExpedition(){
  const s=p?.mission?.expeditionState;if(!s||s.leg!==expeditionLeg()||p.mission.system!==p.system)return;
  const surveyed=s.eisenmarkApproach||s.eisenmarkInspection||s.forgeConvoy||s.amberDefense||s.forgeSortie||s.tidalFlight||s.vigilDeparture||s.vigilAmbush||s.vigilFold||s.vigilArray||s.prisonArrival||s.prisonEscape||s.prisonReturn||s.plasmaWatch||s.colonyRescue||s.ridgeFlight||s.liftRun||s.gateSortie||s.outerFlight||s.innerFlight;if(surveyed)saveFieldHelm(surveyed);
  const ships=expeditionShips();if(!ships.length)return;
+ if(s.silverFlight?.battle)snapshotCedarMissiles(s.silverFlight.battle);
  if(s.liftRun){
   const lighter=expeditionShip('lighter'),port=laneRoutePort(ferryName);
   if(lighter?.npcPort)s.liftRun.berth=escortPortVisit(lighter);
@@ -459,6 +460,7 @@ function snapshotExpedition(){
  if(s.escapeCollar?.formation&&mode==='flight')s.escapeCollar.following=flight.autoMode==='formation'&&getE(flight.auto)?.expeditionRole==='kade';
  if(s.boreLeg!=null)s.boreDriving=!!getE(flight.auto)?.archRoute;
  for(const e of ships)s.ships[e.expeditionRole]={...storyCombatCondition(e),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,cloak:e.cloak,
+  ...(e.cedarRails?{cedarRails:e.cedarRails.map(state=>({...state,axis:state.axis.slice()}))}:{}),
   ...((s.vigilAmbush||s.vigilFold||s.vigilArray||s.prisonArrival||s.prisonEscape||s.prisonReturn||s.plasmaWatch||s.colonyRescue||s.ridgeFlight||s.liftRun||s.gateSortie||s.outerFlight||s.innerFlight)&&e.gunLoadout?{missileStock:e.missileStock,mineStock:e.mineStock,torpedoStock:e.torpedoStock,disruptorStock:e.disruptorStock,nextMine:e.nextMine,cmStock:e.cmStock,cmCooldown:e.cmCooldown,rackFeed:e.rackFeed}:{}),
   ...(s.liftRun&&e.evacTransport?{cruise:!!e.cruise,cruiseCharge:e.cruiseCharge||0,cruiseDisabled:e.cruiseDisabled||0,weaponBank:e.weaponBank,mountAim:e.mountAim}:{}),
   ...((s.amberDefense||s.tidalFlight)&&e.npcPort?{pressBerth:escortPortVisit(e)}:{}),

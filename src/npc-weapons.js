@@ -75,6 +75,7 @@ function npcWeaponMounts(e,includeDestroyed=false){
 // Surveyed loadouts identify the launcher separately from its magazine. The two
 // racks stay on distinct sockets even when the opposite case is destroyed.
 function npcLauncherMounts(e,includeDestroyed=false){
+ if(e.cedarMissileBattery)return cedarMissileMounts.filter(m=>includeDestroyed||e.fittingHealth?.[m.key]!==0);
  const mounts=[];
  if(e.depotTube){
   if(includeDestroyed||e.fittingHealth?.depotTube!==0)mounts.push({key:'depotTube',index:depotTorpedoIndex,label:'Keel torpedo tube',launcher:true});
@@ -87,12 +88,13 @@ function npcLauncherMounts(e,includeDestroyed=false){
  return mounts;
 }
 function npcLauncherRack(e,key){
+ if(e.cedarMissileBattery)return cedarTurretPose(e,cedarMissileMounts.find(m=>m.key===key));
  if(key==='depotTube')return depotTorpedoRack(e);
  const side=key==='disruptor'&&U.secondaries[e.launcherIndex]?true:'starboard';
  return hullMissileRack(e.model,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,side);
 }
 function npcFittingStrength(mount){
- return mount.launcher?U.secondaries[mount.index].hitPoints*.15:fittingStrength(mount.index);
+ return mount.launcher?(mount.spec||U.secondaries[mount.index]).hitPoints*.15:fittingStrength(mount.index);
 }
 function npcFittingConditionScale(mount){
  return mount.launcher?npcFittingStrength(mount):gunConditionScale(mount.index);

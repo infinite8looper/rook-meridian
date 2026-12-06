@@ -63,7 +63,7 @@ function applyProjectileImpact(b,hit,pilotFrom=null,stepFraction=1){
  b.age=b.ttl;
  if(hit)b.pos=hit.point.slice();
  if(hit&&b.who==='enemy'&&p.mission?.assault?.rally?.wings)reportDepotScoutHit(b,hit.player?flight:hit.entity);
- const spec=U.secondaries[b.missileIndex];
+ const spec=guidedWarhead(b);
  if(spec?.blast&&hit?.entity?.kind==='decoy'){resolveProjectileContact(b,hit);return}
  if(b.missileKind==='emp'){effect3D('emp',b.pos,spec?.blast||27);soundAt('laser',b.pos,{kind:'pulse'})}
  else if(b.missileModel||b.track){const size=spec?.blast||(b.missileKind==='torpedo'?55:19);effect3D('detonation',b.pos,size);soundAt('explosion',b.pos,{size})}
@@ -139,7 +139,7 @@ function updateProjectile(b,dt,pilotFrom=null){
  const mean=burnMissileMotor(b,travel);guideMissile(b,travel);b.age+=travel;
  b.pos=b.endpoint&&b.age>=b.ttl?b.endpoint.slice():V.add(old,V.mul(b.vel,travel*mean));
  const hit=projectileImpact(b,old,b.pos,pilotFrom,fraction,travel);
- if(hit||b.age>=b.ttl&&U.secondaries[b.missileIndex]?.blast)
+ if(hit||b.age>=b.ttl&&guidedWarhead(b)?.blast)
   applyProjectileImpact(b,hit,pilotFrom,fraction*(hit?.fraction??1));
  if(b.ashbyDisruptor&&b.age>=b.ttl)resolveWardMissile(hit);
 }

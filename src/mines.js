@@ -1,7 +1,11 @@
 'use strict';
 function mineTargets(){return [{kind:'player',pos:flight.pos},...world.filter(e=>!e.dead&&!e.docked&&['enemy','traffic','escort'].includes(e.kind))]}
-function mineOwnerSafe(mine,target){
- return simTime<(mine.safeUntil||0)&&(target.kind==='player'?mine.owner==='player':target.id===mine.ownerId);
+function mineOwnerSafe(mine,target,time=simTime){
+ if(time>=(mine.safeUntil||0))return false;
+ if(target===flight||target.kind==='player')return mine.owner==='player';
+ if(mine.owner!=='npc'||mine.ownerGone)return false;
+ if(mine.ownerId!=null)return target.id===mine.ownerId;
+ return mine.damageOwner!=null&&mineOwnerIdentity(target)===mine.damageOwner;
 }
 function mineClearance(pos,target,threshold){
  const delta=V.sub(target.pos,pos),distance=V.len(delta),pilot=target.kind==='player';
@@ -12,17 +16,27 @@ function mineClearance(pos,target,threshold){
  const hit=orientedMeshContact(mesh,target.pos,basis,pilot?pilotHullScale:target.scale||pilotHullScale,pos,V.mul(delta,1/distance),distance);
  return hit?hit.distance:distance;
 }
-function detonateMine(mine){
+function detonateMine(mine,contact=null){
  if(mine.dead)return false;
  mine.dead=true;
  const spec=mine.mineSpec||Hardware.mine[0];
  burst(mine.pos,'#ffb15b',24,65);soundAt('explosion',mine.pos,{size:40});
- if(spec.cartridge)effect3D('detonation',mine.pos,spec.radius);
+ if(spec.cartridge){
+  effect3D('detonation',mine.pos,spec.radius);
+  const shot={id:mine.id,who:mine.owner==='player'?'player':'enemy',source:mine.ownerId,damageOwner:mine.damageOwner,
+   pos:mine.pos,vel:mine.vel||[0,0,0],mineBlast:true,weaponKind:'explosive',damage:spec.damage};
+  const position=contact?e=>{
+   const from=e===flight?contact.playerFrom:vesselStepOrigins?.get(e);
+   return from?V.mix(from,e.pos,contact.fraction):e.pos;
+  }:null;
+  distributeAreaBlast(areaBlastEvent(shot,spec,mine.pos),null,position);
+  return true;
+ }
  const pod=obj(),targets=mineTargets();
  if(pod?.ashbyPod&&!pod.dead)targets.push(pod);
  for(const target of targets){
   if(mineOwnerSafe(mine,target))continue;
-  const distance=spec.cartridge?mineClearance(mine.pos,target,spec.radius):dist(target.pos,mine.pos);
+  const distance=dist(target.pos,mine.pos);
   if(distance>=spec.radius)continue;
   const falloff=Math.max(.35,1-distance/spec.radius),damage=spec.damage*falloff,shield=(spec.shieldDamage??spec.damage)*falloff;
   if(target.kind==='player')takeHit(damage,'explosive',shield);
@@ -35,26 +49,9 @@ function detonateMine(mine){
  }
  return true;
 }
-function guideRetailMine(mine,spec,dt){
- const targets=mineTargets().filter(t=>!mineOwnerSafe(mine,t));
- let prey=null,nearest=spec.seek;
- for(const target of targets){const d=dist(mine.pos,target.pos);if(d<nearest){nearest=d;prey=target}}
- const old=mine.pos,vel=mine.vel||[0,0,0];
- if(prey){
-  const desired=V.mul(V.unit(V.sub(prey.pos,old)),spec.speed),change=V.sub(desired,vel);
-  mine.vel=V.add(vel,V.mul(V.unit(change),Math.min(V.len(change),spec.accel*dt)));
- }else mine.vel=V.mul(vel,Math.exp(-spec.drag*dt));
- const travel=V.mul(V.add(vel,mine.vel),dt*.5),length2=V.dot(travel,travel);
- mine.pos=V.add(old,travel);
- for(const target of targets){
-  const fraction=length2?clamp(V.dot(V.sub(target.pos,old),travel)/length2,0,1):0;
-  const near=V.add(old,V.mul(travel,fraction));
-  if(mineClearance(near,target,spec.trigger)<=spec.trigger){mine.pos=near;detonateMine(mine);return}
- }
-}
-function updateMine(mine,dt){
+function updateMine(mine,dt,playerFrom=null){
  const active=Math.min(dt,mine.life);mine.life-=dt;
- if(mine.mineSpec?.cartridge){if(active>0)guideRetailMine(mine,mine.mineSpec,active);if(mine.life<=0)mine.dead=true;return}
+ if(mine.mineSpec?.cartridge){if(active>0)guideRetailMine(mine,mine.mineSpec,active,playerFrom,dt);if(mine.life<=0)mine.dead=true;return}
  if(mine.life<=0){mine.dead=true;return}if(simTime<(mine.armedAt||0)){if(mine.vel){mine.pos=V.add(mine.pos,V.mul(mine.vel,dt));mine.vel=V.mul(mine.vel,Math.exp(-dt*2))}return}
  const spec=mine.mineSpec||Hardware.mine[0],live=mineTargets().filter(e=>!mineOwnerSafe(mine,e)),targets=live.filter(e=>dist(e.pos,mine.pos)<240).sort((a,b)=>dist(a.pos,mine.pos)-dist(b.pos,mine.pos)),prey=targets[0];if(prey&&spec.speed){const delta=V.sub(prey.pos,mine.pos);mine.pos=V.add(mine.pos,V.mul(V.unit(delta),Math.min(V.len(delta),spec.speed*dt)))}if(live.some(e=>dist(e.pos,mine.pos)<spec.radius))detonateMine(mine);
 }

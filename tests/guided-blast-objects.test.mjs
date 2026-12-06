@@ -76,12 +76,12 @@ test('the native battery receives physical hull damage, the port responds, and o
 test('deployed cartridges react to blast while field objects, script-owned bodies and newly ejected loot keep their own rules',()=>{
  const run=range();
  run(`const at=[0,0,0],mineSpec=Hardware.mine.find(q=>q.cartridge);
- const mine=add('mine','Deployed',at,{r:1,mineSpec,owner:'npc'}),
- flare=add('decoy','Ejected',at,{r:1,flareSpec:{cartridge:'test'}}),
+ const mine=add('mine','Deployed',[12,0,0],{r:1,mineSpec,owner:'npc'}),
+ flare=add('decoy','Ejected',[-12,0,0],{r:1,flareSpec:{cartridge:'test'}}),
  rock=add('rock','Medium field rock',at,{r:6,scale:4,model:1,hp:22}),
  field=add('hazard','Abandoned field mine',at,{r:3,hazardType:'minefield',health:20}),
  scripted=add('salvage','Warrant',at,{warrantDrum:true,mission:true,health:20,r:2});
- const spec=round('Javelin',at),contacts=world.slice(),arrived=add('salvage','New Water',at,{good:'Water',amount:7,r:2});
+ const spec=round('Javelin',at),contacts=world.slice(),arrived=add('salvage','New Water',[-12,0,0],{good:'Water',amount:7,r:2});
  spec.id=flare.id;guidedBlastObjects(spec,at,null,contacts);
  const filtered=mine.dead&&!flare.dead&&arrived.blastHitPoints===undefined&&scripted.health===20;
  boom('Javelin',at,rock);boom('Javelin',at,field);`);

@@ -68,7 +68,7 @@ function visitGuidedFuseBody(e,mesh,sphere){
 }
 
 function guidedFuseImpact(b,from,to,pilotFrom,pilotFraction,travel){
- const spec=U.secondaries[b.missileIndex];
+ const spec=guidedWarhead(b);
  if(!(spec?.fuse>0))return null;
  const radius=spec.fuse;
  let nearest=null;

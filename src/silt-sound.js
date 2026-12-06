@@ -154,7 +154,7 @@ function layPatrolMine(e,dt,mine){
  const axis=V.basis(e.yaw,e.pitch,e.roll)[2],delta=V.sub(enemy.pos,e.pos),range=V.len(delta);
  if(range<52||range>155||V.dot(axis,delta)>-.72*range)return;
  const spec=Hardware.mine.find(m=>m.id===mine);
- patrolMine(spec,V.sub(e.pos,V.mul(axis,18)),V.sub(V.mul(e.vel,.3),V.mul(axis,spec.speed)),spec.lifetime,spec.ownerSafe,e.asterSerial??e.patrolSlot??e.haulSlot??e.packetSlot??e.shelfSlot??e.siltSlot,e.asterTrade?'aster':e.saffronPatrol?'saffron':e.claimEscort?'claim':e.walkerPacket?'packet':!!e.shelfRole);
+ patrolMine(spec,V.sub(e.pos,V.mul(axis,18)),V.sub(e.vel,V.mul(axis,spec.ejection)),spec.lifetime,spec.ownerSafe,e.asterSerial??e.patrolSlot??e.haulSlot??e.packetSlot??e.shelfSlot??e.siltSlot,e.asterTrade?'aster':e.saffronPatrol?'saffron':e.claimEscort?'claim':e.walkerPacket?'packet':!!e.shelfRole);
  e.mineStock--;e.mineDelay=12;soundAt('mine',e.pos);
 }
 function updateSiltPatrol(dt){
@@ -183,7 +183,7 @@ function saveSiltPatrol(){
  if(!chartedDawnWorlds()||p.port){delete p.siltPatrol;return}
  state.ships=world.filter(e=>e.siltRole&&!e.dead).map(e=>({...combatShipSnapshot(e),role:e.siltRole,slot:e.siltSlot,pilotLevel:e.pilotLevel,raidGroup:e.raidGroup,
   missileStock:e.missileStock,mineStock:e.mineStock,mineDelay:e.mineDelay,retaliating:e.retaliating,aggressed:e.aggressed}));
- state.mines=world.filter(e=>e.siltMine&&!e.dead).map(e=>({id:e.siltMine,owner:e.siltOwner,damageOwner:e.damageOwner,pos:e.pos.slice(),vel:e.vel.slice(),life:e.life,safe:Math.max(0,e.safeUntil-simTime)}));
+ state.mines=world.filter(e=>e.siltMine&&!e.dead).map(e=>({id:e.siltMine,owner:e.siltOwner,...mineFlightRecord(e)}));
 }
 function restoreSiltPatrol(restore,arrival){
  const state=p.siltPatrol;if(!state)return;
@@ -194,6 +194,6 @@ function restoreSiltPatrol(restore,arrival){
   if(saved.pilotLevel==null&&role==='hunter'&&saved.raidGroup&&saved.raidGroup!=='silt/'+slot)e.pilotLevel=17;
  }
  for(const mine of state.mines||[]){
-  const spec=Hardware.mine.find(m=>m.id===mine.id);if(spec)patrolMine(spec,mine.pos,mine.vel,mine.life,mine.safe,mine.owner,false,mine.damageOwner);
+  const spec=Hardware.mine.find(m=>m.id===mine.id);if(spec)restorePatrolMine(spec,mine,mine.owner,false);
  }
 }

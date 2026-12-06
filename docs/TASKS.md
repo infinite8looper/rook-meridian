@@ -574,8 +574,9 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Audit original missile velocity, lifetime, seeker-angle and countermeasure tables. The seventeen surveyed launchers fly on their retail muzzle speed, motor, flight time, seeker range and cone, turn rate, fuse, cycle and price.
 - [x] Apply original hull and energy yields to all seventeen fitted retail launcher warheads. The shield gauge uses the same conversion as gun and mine records. Pilot hull damage uses the flown hull’s historical conversion.
 - [x] Restore proximity and area damage for the seventeen fitted retail launchers. Nearby ships, shielding and exposed equipment use the original damage bands at 16, 25 or 50 m. A decoy can intercept the missile before detonation. See the [detonation audit](RESEARCH.md#guided-projectile-detonation) for verified flight outcomes.
-- [ ] Extend blast interactions to airborne ordnance and audit the remaining campaign-specific save formats, installation collision groups and mine damage bands.
-- [ ] Fit capital and platform missile turrets from the retail records: 1,500 m seeker, 35° cone, 66.7 m/s muzzle, 71.1 m/s² for 1.875 s, 9.375 s flight.
+- [ ] Extend blast interactions to airborne ordnance and audit the remaining campaign-specific save formats and installation collision groups.
+- [x] Fit both Chapter 9 Morning Bell missile turrets. The station assault supports scanning, disarming either case, saving a round in flight and the landing ceasefire. [Source and flight check](RESEARCH.md#cedar-spire-battleship-missile-turrets)
+- [ ] Restore Morning Bell’s sixteen gun and two flak mounts. Match the remaining capital ships and platforms to their own loadouts and refire intervals.
 
 ## Projectile collision audit
 

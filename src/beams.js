@@ -48,9 +48,9 @@ function weaponRayContact(from,axis,e,limit,margin=0){
   const entry=raySphere(from,axis,e.pos,vesselReach(e));
   if(entry===null||entry>limit)return null;
   let nearest=null;
-  visitVesselSolids(e,(mesh,pos,scale,basis)=>{
+  visitVesselSolids(e,(mesh,pos,scale,basis,mount)=>{
    const hit=orientedMeshContact(mesh,pos,basis,scale,from,axis,nearest?.distance??limit);
-   if(hit&&(!nearest||hit.distance<nearest.distance))nearest=hit;
+   if(hit&&(!nearest||hit.distance<nearest.distance))nearest=mount?{...hit,mount}:hit;
   });
   return nearest;
  }

@@ -20,7 +20,8 @@ function vesselHullMesh(e){
  return shipMesh(e.kesselHull||e.capital&&/nomad/i.test(e.name)?39:e.model);
 }
 function visitVesselSolids(e,part){
- const basis=V.basis(e.yaw,e.pitch,e.roll),r={glow(){},mesh(key,build,pos,scale,axes){part(build(),pos,scale,axes)}};
+ let fitting=null;
+ const basis=V.basis(e.yaw,e.pitch,e.roll),r={glow(){},fitting(value){fitting=value},mesh(key,build,pos,scale,axes){part(build(),pos,scale,axes,fitting)}};
  if(foundryBreakupAge(e)!=null){visitFoundryBreakup(e,r);return}
  const assault=e.expeditionRole==='flag'&&p.mission?.expeditionState;
  if(assault?.margravineRun?.fuseAt!=null){
