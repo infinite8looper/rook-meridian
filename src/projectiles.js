@@ -66,7 +66,7 @@ function applyProjectileImpact(b,hit){b.age=b.ttl;b.pos=hit.point.slice();if(b.w
  }const e=hit.entity,player=b.who==='player';
  const attacker=player?'player':b.damageOwner??combatAttackerId(getE(b.source));
  if(isWalkerRig(e)){burst(hit.point,'#f4bf85',5,18);if(player)angerWalkerRig(e);return}
- if(player&&e.burialSerial&&e.kind==='wreck'){openDawnStores(e,hit.point);return}
+ if(e.burialSerial&&e.kind==='wreck'&&(player||e.wreckFuseDamage)){damageDawnStores(e,hit.point,b.damage);return}
  if(e.driftBreach&&getE(b.source)?.driftGallery)markDriftBreach(e,hit.point);
  if(e.lanternMine)lanternGalleryHit(e,b);
  if(e.beckford&&collectorImpact(e,b,hit.point))return;
@@ -95,6 +95,7 @@ function applyProjectileImpact(b,hit){b.age=b.ttl;b.pos=hit.point.slice();if(b.w
  if(e.contraband){damageContraband(e,b.damage);return}
  if(e.kind==='lane'){damageLane(e,b.damage);return}
  if(e.kind==='hazard'){e.health-=b.damage;if(e.health<=0)explodeHazard(e);return}
+ if(player&&e.stationGuns)angerAsterStation(e);
  if(e.kind==='station'){hitWatchPort(e,b.damage,getE(b.source),b.missileModel,hit.point);defenseImpact(e,b.damage,!!b.missileModel)}
  if(witnessMissileImpact(e,b))return;
  if(e.kind==='enemy'||e.kind==='traffic'){if(e.colonyWatch!=null&&applyKesselHit(e,b))return;if(e.recoveryCapital)carrierHullStrike(e,b,hit.point);if(player&&e.watchRole==='survey'&&hitSurveyDrive(e,b.damage,V.unit(b.vel),b.disrupt,player))return;if(b.disrupt)disruptNpcCruise(e);hurt(e,hitNpcFitting(e,hit.mount,b.damage,hit.point,player,attacker),b.shieldDamage,b.weaponKind,player,b.patrolCrossfire,attacker);return}

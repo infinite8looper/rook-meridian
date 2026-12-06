@@ -70,12 +70,13 @@ function shelfOpponent(e){
  return nearest(world.filter(q=>q.shelfRole==='miner'&&!q.dead&&dist(q.pos,e.pos)<1300),e.pos)||npcOpponent(e);
 }
 function shelfWeapon(e,base){
- const station=!!e.shelfBerth,velocity=station?1000:1222.2;
+ const station=!!(e.shelfBerth||e.stationGuns),velocity=station?1000:1222.2;
  return {...base,rate:2,projectileSpeed:velocity,range:velocity*(station?1.2:.9)};
 }
 function shelfCanTrain(e,anchor,axis){
  // A gun mounted on one side of an inhabited rock cannot fire through it.
  const basis=V.basis(e.yaw,e.pitch,e.roll);
+ if(e.asterFreeport)return !orientedMeshContact(Models.station(e.model),e.pos,basis,e.scale,V.add(anchor,V.mul(axis,.2)),axis,e.r*3);
  if(e.furnaceWatch){
   const fort=Landmarks.furnaceWatch(e.furnaceWatch),origin=V.add(defenseBatteryPose(e,0).muzzle,V.mul(axis,.3));
   return ![fort.skin,fort.works].some(mesh=>orientedMeshContact(mesh,e.pos,basis,1,origin,axis,e.r*2));
@@ -84,10 +85,10 @@ function shelfCanTrain(e,anchor,axis){
 }
 
 function scanShelfWorks(e){
- const base=!!e.shelfBerth,spec=shelfWeapon(e,U.guns[e.gunIndex]),count=defenseGunCount(e),name=e.furnaceWatch?'Fragment turret Mk III':base?'Quarry turret Mk III':e.picket?'Picket turret Mk III':'Fold turret Mk III';
- const weapons=Array.from({length:count},(_,i)=>({key:'t'+i,label:'Emplacement '+(i+1),name,rate:2,range:Math.round(spec.range)}));
+ const base=!!e.shelfBerth,spec=shelfWeapon(e,U.guns[e.gunIndex]),count=defenseGunCount(e),name=e.asterFreeport?'Freeport turret Mk III':e.stationGuns?'Quarry turrets Mk II and III':e.furnaceWatch?'Fragment turret Mk III':base?'Quarry turret Mk III':e.picket?'Picket turret Mk III':'Fold turret Mk III';
+ const weapons=Array.from({length:count},(_,i)=>({key:'t'+i,label:'Emplacement '+(i+1),name:e.shelfBerth&&e.stationGuns?'Quarry turret Mk '+(e.stationGuns[i]===2?'II':'III'):name,rate:2,range:Math.round(spec.range)}));
  e.scanned=true;e.scanStarted=simTime;e.scanReport={time:simTime,weapons,weapon:name,ship:e.name,
-  role:e.furnaceWatch?'Armed fragment watch':base?'Excavated mining berth':e.picket?e.vesselClass:'Armed fold watch',faction:e.faction,shield:0,shieldType:'Stone armouring',
+  role:e.asterFreeport?'Freeport':e.furnaceWatch?'Armed fragment watch':base?'Excavated mining berth':e.picket?e.vesselClass:'Armed fold watch',faction:e.faction,shield:0,shieldType:'Stone armouring',
   hull:e.health,maxHull:e.maxHealth,cargo:{}};
  observeContact(e,'Installation scan');say(count+(count===1?' emplacement signature. ':' emplacement signatures. ')+name+'. Effective range '+Math.round(spec.range)+' metres.','Scanner');
  notify('Survey complete · '+count+(count===1?' turret · ':' turrets · ')+Math.round(spec.range)+' m',4200);save();return true;

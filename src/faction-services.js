@@ -41,6 +41,7 @@ function dockingAllowed(port){if(guildMoor(port))return !!ship().mooring&&!isHos
  if(p.slot==='classic'&&p.chapter===10&&!p.mission&&p.system===rescueOriginSystem()&&port.name===ferryName)return true;
  if((p.kesselCourse||p.slot==='classic'&&p.chapter===9&&!p.mission)&&p.system==='Chugoku'&&port===yardPort())return true;
  if(p.mission?.source==='story'&&port.id===objectiveId&&(step()?.kind==='dock'||step()?.evac&&port===evacBerth()||step()?.lair&&port===cellBerth()||step()?.president&&port===rescueBerth()||step()?.kessel&&port===kesselBerth()||step()?.arch&&port===archBerth()||step()?.krell&&port===krellPort()||step()?.yard&&expeditionState().phase==='berth'&&port===yardPort()))return true;
+ if(port.stationGuns&&isHostile(port))return false;
  return !policeHostileTo(portOwner(port))&&!wantedByConcord(portOwner(port))&&factionStanding(portOwner(port))>-40;
 }
 function checkDocking(port){if(guildMoor(port)&&!ship().mooring){flight.auto=null;notify('External freight moor requires a medium or large coupling');return false}if(port?.gasGiant||port?.uninhabited){flight.auto=null;notify('Orbital survey only · no landing facilities');return false}if(holdWagerBerth(port)||holdWagerCall(port)||holdLanternBerth(port)||borderLaneHold(port)||holdReturnPort(port)||holdBell(port)||holdExpedition(port)||holdOutlawRoute(port)||queuePassageBerth(port)||holdResearchBerth(port)||holdBeckfordBerth(port))return false;const restriction=concordGateRestriction(port);if(restriction){flight.auto=null;notify(restriction);return false}if(dockingAllowed(port))return true;flight.auto=null;flight.autoMode=null;say('Docking denied. Your transponder is flagged as hostile. Seek a broker at a neutral port.',port.name);notify('Hostile reputation · clearance denied');return false}
@@ -53,7 +54,7 @@ function isHostile(e){
  if(e&&piratePursuer(e))return true;
  if(e?.policeSlot!=null&&policeHostileTo(e.faction))return !e.dead&&!e.docked;
  if(e?.foundryWard)return false;
- if(e?.shelfBerth||e?.shelfBattery)return !e.dead&&(!!e.aggressed||!!e.retaliating||factionStanding(e.faction)<=-40);
+ if(e?.stationGuns||e?.shelfBerth||e?.shelfBattery)return !e.dead&&(!!e.aggressed||!!e.retaliating||factionStanding(e.faction)<=-40);
  if(e?.plasmaGuard||e?.ridgePatrol!=null||e?.evacHeavy&&p.mission?.expeditionState?.ridgeFlight)return !e.dead&&e.cloak<.99;
  if(e?.plasmaBattery)return !e.dead&&shellBatteryAwake(p.mission?.expeditionState?.plasmaWatch);
  if(e?.lairFeed&&p.mission?.lairChart)return !e.dead&&p.mission.expeditionState?.phase==='feeds';

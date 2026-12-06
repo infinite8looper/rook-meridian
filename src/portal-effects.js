@@ -76,7 +76,7 @@ function gateRotorBasis(e,field){
  const angle=field.phase*.12+field.charge*field.charge*1.4;
  return V.basis(e.yaw,e.pitch,(e.roll||0)+angle);
 }
-function navigationFrameMesh(e){return e.choirGate?Models.choirGate():e.constructionFrame?Landmarks.constructionCoil(e.constructionStage):e.sparIndex!==undefined?Landmarks.brokenOreCoil():e.channelLamp?Landmarks.channelBeacon():e.kind==='lane'?Models.tradeLane():Models.gate();}
+function navigationFrameMesh(e){return e.choirGate?Models.choirGate():e.constructionFrame?Landmarks.constructionCoil(e.constructionStage):e.sparIndex!==undefined?Landmarks.brokenOreCoil(e.brokenVariant):e.channelLamp?Landmarks.channelBeacon():e.kind==='lane'?Models.tradeLane():Models.gate();}
 function transitFrameContact(e,from,axis,limit=Infinity){
  const lane=e.kind==='lane',bound=e.scale*(e.choirGate?3.15:lane?2.22:2.7);
  const entry=raySphere(from,axis,e.pos,bound);if(entry===null||entry>limit)return null;

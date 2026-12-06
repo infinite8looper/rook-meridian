@@ -11,6 +11,8 @@ function recordObservation(type,id,name,source,details={},system=p.system){
   if(details.choirGate)entry.choirGate=true;
   if(details.cedarRetreat)entry.cedarRetreat=true;
   if(details.shelfBerth)entry.shelfBerth=true;
+  if(details.fixedTurrets){entry.fixedTurrets=details.fixedTurrets;entry.rackOpen=details.rackOpen}
+  if(details.podPaint)entry.podPaint=details.podPaint;
   if(details.walkerWreck){entry.walkerWreck=true;entry.rackOpen=details.rackOpen}
   if(details.havenSection)entry.havenSection=details.havenSection;
   if(details.silverSpire)entry.silverSpire=true;
@@ -100,9 +102,9 @@ function observeContact(e,source,system=p.system){
   const known=p.notebook?.[JSON.stringify(['planet',[system,e.name]])];
   if(known&&e.texture)known.texture=e.texture;
  }
- for(const field of ['texture','uninhabited','gasGiant','carrier','wagerShip','prisonWard','yardGantry','shipyardHub','cedarRetreat','shelfBerth','saffronTerminal','badlandsQuay','amberRest','brassSpire','silverSpire','slateLanding','verdantGate','hollowRelay','bellStation','alborada','havenSection','outerWreck','walkerWreck','crownGrave','hunterWreck','burialSerial','collectorFragment','supplyArm','veilPart','veilFighter','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
+ for(const field of ['texture','uninhabited','gasGiant','carrier','wagerShip','prisonWard','yardGantry','shipyardHub','cedarRetreat','shelfBerth','saffronTerminal','badlandsQuay','amberRest','brassSpire','silverSpire','slateLanding','verdantGate','hollowRelay','bellStation','alborada','havenSection','outerWreck','fixedTurrets','podPaint','walkerWreck','crownGrave','hunterWreck','burialSerial','collectorFragment','supplyArm','veilPart','veilFighter','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
  if(e.foundryWreck){details.foundryPart=e.foundryPart;details.paint=e.paint;}
- if(e.walkerWreck)details.rackOpen=!!graveState(e)?.open;
+ if(e.walkerWreck||e.fixedTurrets)details.rackOpen=!!graveState(e)?.open;
  return recordObservation(e.kind,[system,e.laneRoute||e.name],e.laneRoute||e.name,source,details,system);
 }
 function updateNotebookSightings(){
@@ -357,8 +359,8 @@ function notebookModel(e,r){
   };
  }
  if(e.id==='golden-anchor-panels')view.raking=true;
- if(e.walkerWreck){
-  const site=walkerWrecks[e.burialSerial-1],physical=site.scale||pilotHullScale,ratio=scale/physical;
+ if(e.walkerWreck||e.fixedTurrets){
+  const site=e.walkerWreck?walkerWrecks[e.burialSerial-1]:frontierSurveys[e.system][e.burialSerial-1],physical=site.scale||pilotHullScale,ratio=scale/physical;
   const actor={...e,pos:[0,0,0],scale:physical,burialWeapon:site.gun||site.turret?.[0]||site.cargo[0],salvaged:e.rackOpen};
   const visitor={cam:{eye:[0,0,0]},mesh:(key,build,pos,k,axes,...mat)=>r.mesh(key,build,V.add(view.position,V.mul(pos,ratio)),k*ratio,axes,...mat)};
   view.mode=22;view.extra=()=>drawWreckFittings(actor,visitor,V.basis());

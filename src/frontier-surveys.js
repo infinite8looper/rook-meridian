@@ -94,7 +94,7 @@ function placeOuterWrecks(restore,arrival){
  for(const [index,site] of surveys.entries()){
   const model=Models.names.indexOf(site.hull);
   const [pitch,yaw,roll]=site.angles.map(n=>n*Math.PI/180);
-  const wreck=addBurialShip(site.name,chartedFurnace()?furnacePoint(site.pos):native?nativeWreckPoint(p.system,site.pos):site.pos.slice(),model,index+1,site.gun||site.turret?.[0]||site.cargo?.[0],{outerWreck:true,walkerWreck:chartedWalker(),scale:site.scale||pilotHullScale,pitch,yaw,roll});
+  const wreck=addBurialShip(site.name,chartedFurnace()?furnacePoint(site.pos):native?nativeWreckPoint(p.system,site.pos):site.pos.slice(),model,index+1,site.gun||site.turret?.[0]||site.cargo?.[0],{outerWreck:true,wreckFuseDamage:native?.wreckFuseDamage,podPaint:site.podPaint,fixedTurrets:site.fixedTurrets,walkerWreck:chartedWalker(),scale:site.scale||pilotHullScale,pitch,yaw,roll});
   if(site.legacy){
    const oldKey=locationKey({entry:p.system+'/'+site.legacy});
    if(p.localDiscoveries?.[oldKey]){

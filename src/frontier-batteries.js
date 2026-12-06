@@ -5,7 +5,7 @@
 // grade of its loadout and whether a platform carries one gun or a pair. Where
 // a system keeps its generated port fixes, `anchor` pairs the game port with its
 // surveyed fix and the whole group is carried by that one translation.
-const batteryArmor={13:7.698679,17:14.426456};
+const batteryArmor={9:4.1084,13:7.698679,17:14.426456};
 const frontierBatteries={
  'Bering':{chart:chartedOuterWrecks,anchor:[['Pacifica Base',[-21391,0,7246]]],groups:[
   {name:'Spindle watch',faction:'Unioners',armor:13,guns:2,fixes:[[-19705,0,8512],[-21372,0,4597]]}

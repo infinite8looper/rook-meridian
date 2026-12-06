@@ -43,13 +43,13 @@ function placeWalkerChart(restore,arrival){
   walkerOutcrop:true,walkerGeology:i<3?'lava':'ore',ore:0,hp:Infinity,r,scale:r,model:i+2,spin:0,yaw:i*.81,roll:i*.62});
 
 }
-function walkerFixedTurrets(e,r,basis){
- const site=walkerWrecks[e.burialSerial-1];
+function drawFixedWreckTurrets(e,r,basis){
+ const site=frontierSurveys[e.system||p.system][e.burialSerial-1];
  if(!site.fixedTurrets)return;
  const index=U.guns.findIndex(g=>g.registry==='Starbeam Turret');
  const start=site.turret?.[1]||0;
  for(let j=0;j<site.fixedTurrets;j++){
-  const socket=weaponSocketFrame(e.model,start+j,true,e.pos,basis,e.scale,site.pods?Models.wreckTrain(false):undefined);
+  const socket=weaponSocketFrame(e.model,start+j,true,e.pos,basis,e.scale,site.pods?(e.podPaint?Models.wreckTransport(e.model,e.podPaint,true):Models.wreckTrain(false)):undefined);
   const ventral=(start+j)%2===1;
   if(site.pods){
    const seat=ventral?[V.mul(socket.basis[0],-1),V.mul(socket.basis[1],-1),socket.basis[2]]:socket.basis;
