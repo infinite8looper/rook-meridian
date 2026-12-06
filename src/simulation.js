@@ -702,7 +702,7 @@ function startPilot(slot){let stored=readStore(slotKey(slot),null);p=Registry.pi
  if(p.mission?.bellFlight?.transportLost||p.mission?.bellFlight?.windowLost||bellLeg()==='station'&&p.mission.bellFlight?.mineLost){mode='dead';deathPage();return}
  if(recoveringAshby()&&p.mission.hunt.recoveryFailed){podLossPage();return}
  if(p.mission?.slateDiverted){slateDiversionPage();return}
- if(stored&&restoreBeckfordClearance())return;
+ if(stored&&(restoreBeckfordClearance()||resumeCobaltClearance()))return;
  if(p.port&&wagerRoom()&&p.mission.wagerLine!=null){showWagerRoom();return}
  if(p.port){if(p.kesselAtTable&&kesselRoom()==='map'){showKesselRoom();return}if(p.mission?.cedarVisit&&archRoom()==='chamber'&&p.mission.archLine!=null){showArchRoom();return}if(bellRoom()==='mine'){showBellRoom();return}if(expeditionRoom()==='shop'&&p.mission.shopVisit){showTobinHome();return}if(expeditionRoom()==='darkroom'&&p.mission.wickVisit){showWickScene();return}if(expeditionRoom()==='dig'&&p.mission.goldenVisit){showGoldenScene();return}if(p.mission?.universityAtTable&&expeditionRoom()==='pub'){showExpeditionRoom();return}if(greyhavenApproach()?.counter){stationPage('outfit');return}if(greyhavenApproach()?.entered){showOutlawRoom();return}if(atDeparturePad()&&p.mission.departure?.onApron){showDeparturePad();return}if(atCaptainTable()&&p.mission.captainSeated){showCaptainTable();return}if(atBeckford()){showBeckford();return}if(outlawRoom()==='lantern'&&p.mission.seatPress||outlawRoom()==='tobin'&&p.mission.tobinBench){showOutlawRoom();return}if(step()?.ashbyHandoff&&p.mission.transferDeck&&p.port===step().targetName){beginCustodyHandoff();return}stationPage('concourse');return}enterFlight();if(stored){if(p.paleRepairs?.dock&&p.system==='California')maneuver('dock',defenseStation());resumeFieldFlight();resumeAshbyRide();resumeCopperRide();resumeReturnShortcut();resumeWitnessFollow();resumeHomebound();resumeWatchReceiver();resumePatrolFormation();resumeSaffronFormation();resumeAsterFormation();resumePacketFormation();resumeClaimFormation();resumeBorderTrail();resumeCourierFormation();resumeBoardEscort();resumeFoundryFormation();resumeEscapeLane();resumeCollectorHelm();resumeIceHelm();resumeExpeditionLane();resumeYardPassage();restoreArchRoute();resumeBellLane();restoreWagerMotion()}if(!stored){say('Manhattan traffic welcomes you. Dock at a station for contracts, or plot your own course.');save()}else if(p.mission){say('Flight log restored. '+step().text)}
 }
@@ -997,11 +997,11 @@ function hurt(e,damage,shieldDamage,kind,playerCredit=true,patrolCrossfire=false
  }
  if(e.cedarIndependentFeed!=null)(p.cedarFeedDamage??={})[e.cedarIndependentFeed]=e.health<=0?{down:true}:{health:e.health,shield:e.shield};
  if(e.spireFreighter)recordSpireFreighter(e);
- if(e.shelfBattery)(p.shelfBatteries??={})[e.name]=e.health<=0?{down:true}:{health:e.health,aggressed:e.aggressed,retaliating:e.retaliating};
+ if(e.shelfBattery&&!e.rockPlatform)(p.shelfBatteries??={})[e.name]=e.health<=0?{down:true}:{health:e.health,aggressed:e.aggressed,retaliating:e.retaliating};
  if(e.spireBattery)(p.spireBatteries??={})[e.spireBattery]=e.health<=0?{down:true}:{health:e.health,shield:e.shield};
- if(e.verdantBattery)(p.verdantBatteries??={})[e.verdantBattery]=e.health<=0?{down:true}:{health:e.health,shield:e.shield};
+ if(e.verdantBattery)(p.verdantBatteries??={})[e.verdantBattery]=e.health<=0?{down:true}:{health:e.health,shield:e.shield,aggressed:e.aggressed,retaliating:e.retaliating};
  if(e.frostlinePlatform!=null)(p.frostlinePlatforms??={})[e.frostlinePlatform]=e.health<=0?{down:true}:{health:e.health,shield:e.shield};
- if(e.iceBattery!==undefined)(p.lanternBatteries??={})[e.iceBattery]=e.health<=0?{down:true}:{health:e.health,shield:e.shield};
+ if(e.iceBattery!==undefined)(p.lanternBatteries??={})[e.iceBattery]=e.health<=0?{down:true}:{health:e.health,aggressed:e.aggressed,retaliating:e.retaliating};
  if(e.raidPilot&&e.outlawRole==='kade')e.health=Math.max(e.health,e.maxHealth*.1);
  if(e.icePilot&&(e.outlawRole==='kade'||e.outlawRole==='cutter0'||!e.outlawFoe&&!p.mission?.outlaw?.ice?.joined))e.health=Math.max(e.health,e.maxHealth*.10);
  if(p.riftSurvey&&p.mission?.expeditionState?.leg==='field'&&p.mission.expeditionState.glassContact&&e.expeditionRole==='kade')e.health=Math.max(e.health,e.maxHealth*.10);
@@ -1214,7 +1214,7 @@ function updateLocalWorld(dt,playerFrom){
    if(isHostile(e)&&dist(e.pos,flight.pos)<1500)updateDefenseBattery(e,flight,dt);
    continue;
   }
-  if(e.stationGuns||e.shelfBerth||e.shelfBattery){
+  if(e.stationGuns||e.shelfBerth||e.shelfBattery&&!e.rockPlatform){
    const victim=e.stationGuns?asterStationOpponent(e):shelfOpponent(e);
    if(e.furnaceWatch)e.watchShutter=clamp((e.watchShutter||0)+(victim?dt:-dt)*.8,0,1);
    if(victim)updateDefenseBattery(e,victim,dt);continue;

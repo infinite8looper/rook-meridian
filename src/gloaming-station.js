@@ -47,6 +47,7 @@ function placeShelfWatch(){
  }
 }
 function visitShelfWorks(e,r,basis,t=worldClock){
+ if(e.rockPlatform){visitRockEmplacement(e,r,basis,t);return}
  if(e.furnaceWatch){visitFurnaceWatch(e,r,basis,t);return}
  const base=!!e.shelfBerth,key=base?'shelf mining berth':'shelf passage watch';
  r.mesh(key+' stone',()=>Landmarks.gloamingShell(base),e.pos,1,basis,16,'#ffffff','art/orbital-stone.webp');
@@ -59,6 +60,7 @@ function visitShelfWorks(e,r,basis,t=worldClock){
   const local=V.basis(.48*Math.sin(t*.07),.52+.10*Math.cos(t*.08));
   r.mesh('shelf survey dish',Landmarks.hollowTrackingDish,mountToWorld([-94,87,-186],e.pos,basis,1),14,local.map(axis=>worldWeaponAxis(axis,basis)),17);
  }
+ if(e.cobaltDocks)visitCobaltDocks(e,r);
  drawDefenseBattery(e,r,t);
  if(base&&r.glow){
   const pts=[[-83,11,-175],[83,11,-175],[-56,-20,-184],[56,-20,-184]];
@@ -70,12 +72,17 @@ function shelfOpponent(e){
  return nearest(world.filter(q=>q.shelfRole==='miner'&&!q.dead&&dist(q.pos,e.pos)<1300),e.pos)||npcOpponent(e);
 }
 function shelfWeapon(e,base){
+ if(e.rockPlatform)return {...base,...retailGunDamage(131.800003),kind:'laser',color:'#f2ac92',rate:2,projectileSpeed:1222.199951,range:1222.199951*.9};
  const station=!!(e.shelfBerth||e.stationGuns),velocity=station?1000:1222.2;
  return {...base,rate:2,projectileSpeed:velocity,range:velocity*(station?1.2:.9)};
 }
 function shelfCanTrain(e,anchor,axis){
  // A gun mounted on one side of an inhabited rock cannot fire through it.
  const basis=V.basis(e.yaw,e.pitch,e.roll);
+ if(e.rockPlatform){
+  const fort=Landmarks.rockEmplacement(e.rockPlatform,e.rockSerial);
+  return ![fort.skin,fort.works].some(mesh=>orientedMeshContact(mesh,e.pos,basis,1,V.add(anchor,V.mul(axis,.2)),axis,e.r*2));
+ }
  if(e.asterFreeport)return !orientedMeshContact(Models.station(e.model),e.pos,basis,e.scale,V.add(anchor,V.mul(axis,.2)),axis,e.r*3);
  if(e.furnaceWatch){
   const fort=Landmarks.furnaceWatch(e.furnaceWatch),origin=V.add(defenseBatteryPose(e,0).muzzle,V.mul(axis,.3));
@@ -85,10 +92,10 @@ function shelfCanTrain(e,anchor,axis){
 }
 
 function scanShelfWorks(e){
- const base=!!e.shelfBerth,spec=shelfWeapon(e,U.guns[e.gunIndex]),count=defenseGunCount(e),name=e.asterFreeport?'Freeport turret Mk III':e.stationGuns?'Quarry turrets Mk II and III':e.furnaceWatch?'Fragment turret Mk III':base?'Quarry turret Mk III':e.picket?'Picket turret Mk III':'Fold turret Mk III';
+ const base=!!e.shelfBerth,spec=shelfWeapon(e,U.guns[e.gunIndex]),count=defenseGunCount(e),name=e.rockPlatform?'Fragment turret Mk III':e.asterFreeport?'Freeport turret Mk III':e.stationGuns?'Quarry turrets Mk II and III':e.furnaceWatch?'Fragment turret Mk III':base?'Quarry turret Mk III':e.picket?'Picket turret Mk III':'Fold turret Mk III';
  const weapons=Array.from({length:count},(_,i)=>({key:'t'+i,label:'Emplacement '+(i+1),name:e.shelfBerth&&e.stationGuns?'Quarry turret Mk '+(e.stationGuns[i]===2?'II':'III'):name,rate:2,range:Math.round(spec.range)}));
  e.scanned=true;e.scanStarted=simTime;e.scanReport={time:simTime,weapons,weapon:name,ship:e.name,
-  role:e.asterFreeport?'Freeport':e.furnaceWatch?'Armed fragment watch':base?'Excavated mining berth':e.picket?e.vesselClass:'Armed fold watch',faction:e.faction,shield:0,shieldType:'Stone armouring',
+  role:e.rockPlatform?e.vesselClass:e.asterFreeport?'Freeport':e.furnaceWatch?'Armed fragment watch':base?'Excavated mining berth':e.picket?e.vesselClass:'Armed fold watch',faction:e.faction,shield:0,shieldType:e.rockPlatform==='ice'?'Ice and structural armour':'Stone armouring',
   hull:e.health,maxHull:e.maxHealth,cargo:{}};
  observeContact(e,'Installation scan');say(count+(count===1?' emplacement signature. ':' emplacement signatures. ')+name+'. Effective range '+Math.round(spec.range)+' metres.','Scanner');
  notify('Survey complete · '+count+(count===1?' turret · ':' turrets · ')+Math.round(spec.range)+' m',4200);save();return true;

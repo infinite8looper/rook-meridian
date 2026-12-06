@@ -333,6 +333,7 @@ function approachPose(s,q){
 }
 function transitionCover(opacity){let cover=document.getElementById('transitionCover');if(!cover){cover=document.createElement('div');cover.id='transitionCover';cover.setAttribute('aria-hidden','true');document.getElementById('game').appendChild(cover)}cover.style.transition='none';cover.style.opacity=String(opacity);return cover}
 function stationTransition(kind,port,done){if(!port||flight.sequence)return;if(kind==='dock'&&(holdRecoveryDeparture(port)||holdCustodyBerth(port)||!checkDocking(port)))return;
+ if(port.cobaltDocks&&kind==='dock'&&flight.portRequest?.port!==port.id)assignCobaltBay(port,flight);
  if(flight.portRequest?.port!==port.id||flight.portRequest.kind!==kind)flight.portRequest={port:port.id,kind,ticket:++portQueueTicket};
  if(portCorridorBusy(port)){
   if(kind==='dock'){
@@ -354,7 +355,7 @@ function stationTransition(kind,port,done){if(!port||flight.sequence)return;if(k
  if(dock&&!silentPrison(port))say(port.kind==='planet'?'Entry corridor confirmed. Landing control has your approach.':'Docking clearance granted. Proceed to the marked berth.',port.name);
  const near=berth?berth.inside:V.add(port.pos,V.mul(axis,port.r+18)),far=berth?berth.exit:V.add(port.pos,V.mul(axis,port.r+145));
  const heading=V.mul(axis,dock?-1:1),endYaw=Math.atan2(heading[0],heading[2]),endPitch=Math.asin(clamp(heading[1],-1,1));
- const mooring=guildMoor(port)?(ship().mooring==='large'?1:-1):0,camera=renderer.cam;
+ const mooring=port.cobaltDocks&&cobaltBaySlot()===2?-1:guildMoor(port)?(ship().mooring==='large'?1:-1):0,camera=renderer.cam;
  if(!dock){f.projectorLaunchAt=simTime+(mooring?freightLatchTime:0);radio=null;AudioDeck.stopVoice();f.pos=near;f.yaw=mooring?Math.atan2(-axis[0],-axis[2]):endYaw;f.pitch=mooring?-endPitch:endPitch;f.roll=berth?(mooring?-1:1)*deckRoll(berth.basis):0;f.direction=V.basis(f.yaw,f.pitch,f.roll);f.cam=null;transitionCover(mooring?0:1)}
  if(!dock&&step()?.kind==='returnPatrol'&&p.mission.passage?.stationOrders&&port.name==='Willard Research Station'&&sunwardFlight().phase==='crossing'&&!sunwardFlight().routeGiven){
   const s=sunwardFlight();startReturnShortcut(s,!!p.passageStatement&&!p.heardFreightReceipt);shortcutRadio(s,0);
@@ -369,7 +370,7 @@ function stationTransition(kind,port,done){if(!port||flight.sequence)return;if(k
   if(dock)f.sequence.duration+=freightLatchTime;
   else{f.sequence.duration=7.15+freightLatchTime;f.sequence.launchDelay=freightLatchTime}
  }
- if(!dock&&hasShutters(port)){f.sequence.launchDelay=shutterTravelTime*(1-shutterOpening(port));f.sequence.duration+=f.sequence.launchDelay;}
+ if(!dock&&!mooring&&hasShutters(port)){f.sequence.launchDelay=(port.cobaltDocks?10/3:shutterTravelTime)*(1-shutterOpening(port));f.sequence.duration+=f.sequence.launchDelay;}
  // Long orbital climbs, shutter movements and mooring transfers already afford
  // enough time for the projector. Keep their surveyed departure timings.
  if(!dock)f.sequence.duration=Math.max(f.sequence.duration,projectorStartupSeconds);
@@ -415,7 +416,7 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;if(guildMoor(s.p
  let transfer=0;
  if(s.mooring){
   transfer=smoothStep(clamp(s.kind==='dock'?(s.t-s.berthRoute.duration+1.8)/1.8:1-(s.t-freightLatchTime)/1.8,0,1));
-  camera=blendCamera(camera,walkerTransferCamera(s.port),transfer);
+  camera=blendCamera(camera,s.port.cobaltDocks?cobaltMoorCamera(s.port):walkerTransferCamera(s.port),transfer);
   overlay.style.opacity=ui.style.opacity=String(1-transfer);
   if(projectorLayer)projectorLayer.style.opacity=String(1-transfer);
  }
@@ -463,6 +464,7 @@ function maneuver(kind,e=target(),keepCourse=false){
  if(!e||e.dead){notify('Select a contact first.');return}
  if(kind==='goto'&&outerSphereActive()&&!(state.outerFlight?.dockRequested&&outerLockTarget(e))){notify('Outer wall interference · fly manually or join formation');return}
  if(transit||flight.sequence)return;if(kind==='dock'&&requestOuterLock(e))return;if(kind==='dock'&&!checkDocking(e))return;
+ if(e.cobaltDocks&&['goto','dock'].includes(kind)&&flight.auto!==e.id)assignCobaltBay(e,flight);
  if(e.saffronTerminal&&['goto','dock'].includes(kind)&&flight.auto!==e.id)assignSaffronBay(e,flight);
  if(kind==='dock'&&!guildMoor(e)&&!['station','planet','lane','gate','hole'].includes(e.kind)){notify('Docking requires a port, trade lane, jump gate or jump hole.');return}
  if(kind==='formation'&&e.outlawRole==='kade'&&p.mission?.outlaw?.raid&&p.mission.outlaw.open){notify('Kade has a separate jump clearance');return}

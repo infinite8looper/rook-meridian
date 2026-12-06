@@ -176,8 +176,7 @@ function placeLanternBatteries(){
  if(p.system!=='Magellan'||!p.wayfarerSurvey)return;
  lanternBatteryFixes.forEach((pos,i)=>{
   const saved=p.lanternBatteries?.[i];if(saved?.down)return;
-  add('traffic','Lantern battery '+(i+1),pos.slice(),{iceBattery:i,yardBattery:true,structure:true,scale:15,r:29,model:0,yaw:i*2.2,
-   faction:'Lane Hackers',maxHealth:520,health:520,shield:100,gunIndex:reliefGunIndex(true),...saved});
+  add('traffic','Lantern battery '+(i+1),pos.slice(),{iceBattery:i,faction:'Lane Hackers',...rockEmplacementFit('ice',i+1,saved)});
  });
 }
 function moveLanternBattery(e,dt){
