@@ -6,11 +6,13 @@ const holeActivationImages=new Map();
 function holeActivationImage(path){
  if(holeActivationImages.has(path))return holeActivationImages.get(path);
  const name=path.slice('hole-activation/'.length);
+ if(name.startsWith('exit-')){const img=emergenceCard(name);holeActivationImages.set(path,img);return img}
  if(name==='atlas'){
-  const atlas=document.createElement('canvas');atlas.width=128;atlas.height=64;
+  const atlas=document.createElement('canvas');atlas.width=256;atlas.height=128;
   const ctx=atlas.getContext('2d');
   ctx.drawImage(holeActivationImage('hole-activation/flash'),0,0);
   ctx.drawImage(holeActivationImage('hole-activation/dyson-0'),64,0);
+  ctx.drawImage(holeActivationImage('hole-activation/exit-8'),128,0);
   holeActivationImages.set(path,atlas);return atlas;
  }
  const lavender=/^dyson-([0-8])$/.exec(name);
@@ -115,7 +117,7 @@ function submitHoleActivationCard(r,tile,pos,width,alpha){
  (r.holeActivationQuads??=[]).push({tile,pos,width,alpha});
 }
 
-// Both radial images share one atlas. Colour and opacity vary by vertex so a
+// The solar and receiving-ship lights share one atlas. Colour and opacity vary by vertex so a
 // fully developed pair of rings needs just one additive draw across all holes.
 function paintHoleActivationQuads(r){
  const cards=r.holeActivationQuads,gl=r.gl,atlas=r.tex('hole-activation/atlas');
@@ -127,11 +129,14 @@ function paintHoleActivationQuads(r){
  let cursor=0;
  for(const {tile,pos,width,alpha} of cards){
   const dyson=tile.startsWith('dyson-'),tint=dyson?1-(68/255)*Number(tile.slice(6))/8:1;
-  const red=tile==='ring'?245/255:tint,blue=tile==='ring'?192/255:1;
+  const exit=tile.startsWith('exit-');
+  const red=exit ? .4902+.5098*Number(tile.slice(5))/8 : tile==='ring'?245/255:tint;
+  const blue=tile==='ring'?192/255:1;
+  const origin=exit?128:dyson?64:0,extent=exit?127:63;
   for(const [x,y] of holeCloudCorners){
    for(let axis=0;axis<3;axis++)data[cursor++]=pos[axis]+.5*width*(x*right[axis]+y*up[axis]);
-   data[cursor++]=((dyson?64:0)+.5+(x+1)*31.5)/128;
-   data[cursor++]=(.5+(1-y)*31.5)/64;
+   data[cursor++]=(origin+.5+(x+1)*extent/2)/256;
+   data[cursor++]=(.5+(1-y)*extent/2)/128;
    data[cursor++]=red;data[cursor++]=red;data[cursor++]=blue;data[cursor++]=alpha;
   }
  }

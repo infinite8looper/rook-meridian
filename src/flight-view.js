@@ -331,11 +331,14 @@ function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=
  if(flight.speed>155&&!cinematic){const b=flight.direction,seed=simTime*(flight.cruise?2:1);for(let i=0;i<44;i++){let angle=i*2.39994,rad=6+(i*7.17)%32,z=(70-((i*4.39+seed*63)%96));let q=V.add(flight.pos,V.add(V.mul(b[0],Math.sin(angle)*rad),V.add(V.mul(b[1],Math.cos(angle)*rad),V.mul(b[2],z))));for(let j=0;j<3;j++)r.glow(V.add(q,V.mul(b[2],j*1.2)),'#91b4cf',.15)}}
  const external=mode!=='station'&&(flight.view!=='cockpit'||cinematic&&dist(camera.eye,flight.pos)>8);
  const jump=jumpPresentation();
+ if(!(jump?.opacity>0))renderHoleEmergence(r,transit);
  if(external&&!(jump?.opacity>0))drawExternalPilot(r,jump);
  if(camera.opaqueDeck&&!r.gl&&r.beginForeground){r.finish();r.beginForeground()}
  if(foreground){const lights=r.systemLighting;r.systemLighting=null;foreground(r);r.systemLighting=lights}
  r.finish(!!camera.opaqueDeck);r.jumpDrawn=r.drawJumpSpace?.(jump)||false;
- if(external&&r.jumpDrawn){r.beginForeground();drawExternalPilot(r,jump);r.finish()}
+ if(r.jumpDrawn&&(external||transit?.holePhase==='in'&&transit.age>holeTunnelIn)){
+  r.beginForeground();renderHoleEmergence(r,transit);if(external)drawExternalPilot(r,jump);r.finish();
+ }
 }
 function chaseCam(dt){const f=flight,bank=f.controlBank||0,base=V.basis(f.yaw,f.pitch,f.roll-bank),rear=lookingBack(),forward=base[2];if(f.view==='turret'){const yaw=f.turretYaw||0,pitch=f.turretPitch||0,dir=V.unit(V.add(V.mul(base[2],Math.cos(yaw)*Math.cos(pitch)),V.add(V.mul(base[0],Math.sin(yaw)*Math.cos(pitch)),V.mul(base[1],Math.sin(pitch)))));const eye=V.add(f.pos,V.add(V.mul(dir,-17),V.mul(base[1],4)));return lookAt(eye,V.add(f.pos,V.mul(dir,100)),1.08,base[1])}if(f.view==='cockpit'){
  if(rear){
