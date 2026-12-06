@@ -49,11 +49,12 @@ test('the seller checks their own faction standing at the moment of sale',()=>{
  }
 });
 
-test('seven contacts sell the individual wreck fixes at +60 without exposing other wrecks or their cargo',()=>{
+test('eight salvage contacts sell individual bearings at +60 without exposing other wrecks or their cargo',()=>{
  const {run}=game();
  run(`mountViewer=()=>{};arrive('Texas');p.visited=['Texas'];p.charted={};p.knownPassages={};mode='station';lastPortTab='bar';p.credits=8000;`);
  const records=[
-  ['Houston',0,'Bounty Hunters Guild','Last Writ',7000],['LPI Huntsville',0,'Bounty Hunters Guild','Last Writ',6000],
+  ['Houston',0,'Bounty Hunters Guild','Last Writ',7000],['Houston',1,'Bounty Hunters Guild','Cold Store',4000],
+  ['LPI Huntsville',0,'Bounty Hunters Guild','Last Writ',6000],
   ['Battleship Atchafalaya',0,'Bounty Hunters Guild','Switch Tender',8000],['Battleship Atchafalaya',1,'Bounty Hunters Guild','Last Writ',5000],
   ['Beaumont Base',2,'Junkers','Glass Dividend',8000],['Beaumont Base',3,'Liberty Rogues','Glass Dividend',5000],['Beaumont Base',5,'Liberty Rogues','Glass Dividend',4000]
  ];
@@ -76,4 +77,18 @@ test('seven contacts sell the individual wreck fixes at +60 without exposing oth
  assert.ok(run("!locationKnown(world.find(e=>e.kind==='hole'&&e.destination==='Hudson'))"));
  run("flight.pos=V.add(wreck().pos,[0,0,-200]);enterFlight();updateDiscoveries();notebookReconcile();save();startPilot('free')");
  assert.ok(run("!p.localDiscoveries[locationKey(wreck())].bearingOnly&&Object.values(p.notebook).some(e=>e.name===wreck().name&&e.podPaint)"));
+});
+
+test('Houston’s second Guild contact sells the Cold Store bearing once, leaving its cargo sealed',()=>{
+ const {run}=game();
+ run(`mountViewer=()=>{};arrive('Texas');mode='station';p.port='Houston';lastPortTab='bar';barIndex=1;
+  p.rep={'Bounty Hunters Guild':60};p.credits=3999;
+  const depot=()=>world.find(e=>e.texasDepot),id=barCoordinateOffers().find(o=>o.contact===depot()).id;`);
+ assert.equal(run('buyPassageTip(id)'),false);
+ run("p.credits=4000;barIndex=0");assert.equal(run('buyPassageTip(id)'),false);
+ run("barIndex=1;doAction('buyfix:'+id);notebookReconcile();save();startPilot('free');");
+ assert.ok(run("p.credits===0&&locationKnown(depot())&&p.localDiscoveries[locationKey(depot())].bearingOnly"));
+ assert.ok(run("depot().podHP===4000&&!p.cargo.Superconductors&&!Object.values(p.notebook).some(e=>e.texasDepot)"));
+ run("mode='station';lastPortTab='bar';barIndex=1;p.credits=4000");
+ assert.ok(run("!buyPassageTip(id)&&p.credits===4000"));
 });

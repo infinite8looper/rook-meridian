@@ -52,7 +52,7 @@ function projectileImpact(b,from,to,pilotFrom=null,pilotFraction=1,travel=0){
    if(hit&&(!nearest||hit.fraction<nearest.fraction)){nearest=hit;best=hit.fraction*length}
    continue;
   }
-  if(!axis||e.dead||e.docked||e.id===b.source||(b.decoy!==e.id&&!e.strikeCore&&!e.veilPart&&!isBorderHardware(e)&&!isFreightCase(e)&&!e.ashbyPod&&!e.surveySite&&!e.surveyRecorder&&!e.oreAid&&!e.contraband&&!['enemy','traffic','escort','rock','planet','station','wreck','lairHull','kesselFrame','kesselWreck','gate','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;
+  if(!axis||e.dead||e.docked||e.id===b.source||(b.decoy!==e.id&&!e.strikeCore&&!e.veilPart&&!isBorderHardware(e)&&!isFreightCase(e)&&!e.ashbyPod&&e.coldStoreCase==null&&!e.surveySite&&!e.surveyRecorder&&!e.oreAid&&!e.contraband&&!['enemy','traffic','escort','rock','planet','station','wreck','lairHull','kesselFrame','kesselWreck','gate','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;
   const margin=b.who==='player'&&['enemy','traffic'].includes(e.kind)?(prefs.assist?3:1):0;
   if(e.towStep&&travel>0){
    const hit=ashbyTowImpact(e,from,to,travel);
@@ -94,6 +94,8 @@ function resolveProjectileContact(b,hit){
   takeHit(hullDamage,b.weaponKind,b.shieldDamage??b.damage,hit,b.exposedBlast);return
  }const e=hit.entity,player=b.who==='player';
  const attacker=player?'player':b.damageOwner??combatAttackerId(getE(b.source));
+ if(e.coldStoreCase!=null){hitColdStoreCase(e,Math.fround(b.damage/.15));return}
+ if(e.texasDepot){if(hit.mount?.coldStorePod)hitColdStore(e,Math.fround(b.damage/.15),player,hit.point);return}
  if(b.guidedCollateral){resolveVesselProjectile(b,hit,player,attacker);return}
  if(isWalkerRig(e)){burst(hit.point,'#f4bf85',5,18);if(player)angerWalkerRig(e);return}
  if(e.burialSerial&&e.kind==='wreck'&&(player||e.wreckFuseDamage)){damageDawnStores(e,hit.point,b.damage);return}

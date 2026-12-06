@@ -1196,7 +1196,10 @@ function updateFlight(dt){
 
 // Shared simulation for normal flight and transit; coupling changes player motion, not world time.
 function updateLocalWorld(dt,playerFrom){
+ const depotCases=p.system==='Texas'&&p.coldStore?.cases?.some(lot=>lot.amount>0)
+  ?world.filter(e=>e.coldStoreCase!=null&&!e.dead).map(e=>[e,e.pos]):null;
  const prisonerTow=updateSalvageTractor(dt,true);
+ if(depotCases)updateColdStoreCases(dt,depotCases);
  if(p.system==='Texas')updateDallasScavengers(dt);
  updateAsterGateTraffic(dt);updateAsterHoleTraffic(dt);updateAsterFreeport(dt);updateAsterTrade(dt);updateAsterTrade(dt,false);
  const f=flight,scene=world,traffic=[],retailMines=[],flyingFlares=[];updateFoundryBounty();advancePittsburghCargo(dt);updateMineWatch(dt);updateLanternClearance(dt);updateGreyhavenArrival();
@@ -1379,6 +1382,7 @@ function updateLocalWorld(dt,playerFrom){
  // A scripted jump or respawn has no path through the intervening space.
  vesselStepOrigins=new Map(traffic.filter(([e,before])=>{const moved=dist(e.pos,before);return moved>1e-9&&moved<=40+dt*(100+V.len(e.vel))*1.6}));
  for(const [flare,origin] of flyingFlares)vesselStepOrigins.set(flare,origin);
+ if(depotCases)for(const [e,origin] of depotCases)vesselStepOrigins.set(e,origin);
  if(prisonerTow)prisonerTow.pod.towStep=prisonerTow;
  try{
   for(const mine of retailMines)if(!mine.dead&&mode==='flight'&&(scene===world||world.includes(mine)))updateMine(mine,dt,playerFrom);

@@ -458,6 +458,7 @@ Browser note: native Chrome automation follows the active window. Keep the game 
   - [x] Greyhaven and Scholar’s Reach have all four retail wrecks. Each fitting and freight case can be recovered separately. [Positions and manifests](RESEARCH.md#greyhaven-and-scholars-reach-wrecks)
   - [ ] Crownwell (3, one found), Greenwater (2, one found)
   - [x] Cinder Reach’s three wrecks have their original hull attitudes, damage fuses and recoverable stores. [Two fighter wrecks](RESEARCH.md#texas-fighter-wrecks) · [Freight tender](RESEARCH.md#texas-freight-transport-and-supply-depot)
+  - [x] Fly Houston’s purchased bearing to Cold Store, shoot its mounted green pod and recover the two Superconductor lots. Save partial casing damage and a moving tractor haul. [Original supply depot](RESEARCH.md#texas-freight-transport-and-supply-depot)
   - [x] Pair the four independent systems the jump-link match could not tell apart. Base positions settle them. [Pairing](RESEARCH.md#the-four-independent-systems)
   - [x] Far Passage's Hawk wreck carries its two particle guns. Northwake has no native wrecks.
   - [x] Recover the six independent freight pods and armored transport stores from Aster’s three wrecks. [Freight manifests](RESEARCH.md#aster-shipping-lanes-defense-stations-and-freight-wrecks)

@@ -341,7 +341,7 @@ function sweepFlightSolids(from,to,dt=0){
  for(const e of world){
   if(e.dead)continue;
   const port=hasFixedBerth(e),ring=e.oreAid||e.kind==='gate'||e.kind==='lane',rock=e.kind==='rock',slip=e.kind==='kesselFrame';
-  const strike=hasStrikeGeometry(e),receiver=e.surveySite||e.surveyRecorder,derelict=e.recoveryLog||e.burialSerial&&e.kind==='wreck';
+  const strike=hasStrikeGeometry(e),receiver=e.surveySite||e.surveyRecorder,derelict=e.texasDepot||e.recoveryLog||e.burialSerial&&e.kind==='wreck';
   const trial=e.trialGate!==undefined||e.wagerGate!==undefined||e.wagerSurveyGate!==undefined,collar=fracturedDigCollar(e);
   const wickPiece=e.wickPart!==undefined;
   if(!e.plasmaBattery&&!e.lairFeed&&!e.arrayInstallation&&!e.cedarGenerator&&!e.supplyArm&&!trial&&!collar&&!wickPiece&&!strike&&!port&&!ring&&!rock&&!slip&&!receiver&&!derelict&&!isBorderHardware(e)&&!isFreightCase(e))continue;

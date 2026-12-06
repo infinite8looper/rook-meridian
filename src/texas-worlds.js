@@ -20,6 +20,7 @@ function placeTexasWorlds(restore,arrival){
  placeTexasFields(restore,arrival);
  // The first visit acquires its native world chart after the shared wreck pass.
  if(!chartedOuterWrecks())placeOuterWrecks(restore,arrival);
+ placeColdStore(restore,arrival);
  const hub=laneRoutePort('Beaumont Base').pos;
  // The existing local traffic, mining and relic encounter were laid out about
  // the old system origin. Keep them together outside the restored photosphere.

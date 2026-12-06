@@ -17,11 +17,12 @@ const looseCasePaint={
 };
 const enamelByGood=new Map(Object.entries(looseCasePaint).flatMap(([color,names])=>names.map(name=>[name,color])));
 function looseCaseFinish(e){return (e.caseFinish??e.id)&7}
+function looseCaseBasis(finish,t){return V.basis(t*.22+finish*.72,.5,finish*.17)}
 function drawLooseCase(e,r,t,range){
  if(e.dallasTow)drawDallasTractor(e,r);
  const enamel=e.repairSupply?'#808993':enamelByGood.get(e.good)||'#858064';
  const finish=looseCaseFinish(e);
- const distant=range>150,basis=V.basis(t*.22+finish*.72,.5,finish*.17);
+ const distant=range>150,basis=looseCaseBasis(finish,t);
  r.mesh('loose-case-'+enamel+'-'+finish+'-'+distant,()=>Landmarks.looseCase(finish,enamel,distant),e.pos,e.scale,basis);
  const light=mountToWorld([.47,.56,-.09],e.pos,basis,e.scale);
  r.glow(light,'#a3ddd6',e.scale*(.13+.055*Math.sin(t*2.8+finish)));
@@ -73,7 +74,7 @@ function startSalvageTractor(e){
  if(e.repairSupply||Number.isInteger(e.equipmentIndex))flight.auto=null;
  e.tractor={reach:0,haul:null};(flight.tractorTargets??=new Set()).add(e);
 }
-function lifeboatBeamTime(e,origin,reach){
+function driftingCaseBeamTime(e,origin,reach){
  // The beam front expands from the hull socket while the boat coasts outward.
  const offset=V.sub(e.pos,origin),gap=V.dot(offset,offset)-reach*reach;
  if(gap<=0)return 0;
@@ -91,14 +92,14 @@ function updateSalvageTractor(dt,worldStep=false){
   }
   let time=dt;
   if(pull.haul===null){
-   const boat=e.boatIndex!==undefined,reachTime=boat?lifeboatBeamTime(e,origin,pull.reach):Math.max(0,distance-pull.reach)/tractorReachSpeed;
+   const drifting=e.boatIndex!==undefined||e.coldStoreCase!=null,reachTime=drifting?driftingCaseBeamTime(e,origin,pull.reach):Math.max(0,distance-pull.reach)/tractorReachSpeed;
    if(reachTime>time){pull.reach+=time*tractorReachSpeed;continue}
-   if(boat){
+   if(drifting){
     const contact=V.add(e.pos,V.mul(e.vel,reachTime));
     if(dist(origin,contact)>tractorReach){delete e.tractor;targets.delete(e);continue}
     e.pos=contact;
    }
-   time-=reachTime;pull.reach=boat?dist(origin,e.pos):distance;pull.haul=1;
+   time-=reachTime;pull.reach=drifting?dist(origin,e.pos):distance;pull.haul=1;
   }
   // Once the beam touches the canister, reel it into the changing hull socket.
   // Spending remaining frame time here makes arrival independent of frame rate.
@@ -136,6 +137,7 @@ function drawSalvageTractor(r){
 // Loose cargo and inventory settle in the same pilot snapshot. Named field rewards
 // have their own spawners; reconnect those records to their existing canisters.
 function saveLooseSalvage(){
+ if(p.system==='Texas'&&p.coldStore?.cases)for(const e of world)if(e.coldStoreCase!=null)recordColdStoreCase(e);
  if(p.port){
   for(const e of flight?.tractorTargets||[])delete e.tractor;
   flight?.tractorTargets?.clear();delete p.looseSalvage;return;
@@ -152,6 +154,7 @@ function saveLooseSalvage(){
   if(wreckLot&&!e.reeledFromWreck&&!e.tractor)continue;
   const item={name:e.name,pos:e.pos.slice(),r:e.r,scale:e.scale};
   if(e.rellTurret&&p.rellTurret)p.rellTurret.pos=e.pos.slice();
+  if(e.coldStoreCase!=null){item.coldStoreCase=e.coldStoreCase;item.selected=focusId===e.id}
   if(wreckLot){
    item.burialSerial=e.burialSerial;item.burialSlot=e.burialSlot;
    if(e.reeledFromWreck){
@@ -187,6 +190,10 @@ function restoreLooseSalvage(restore,arrival){
     if(e.trainBay!==undefined&&Array.isArray(item.podAngles)&&item.podAngles.length===3&&item.podAngles.every(Number.isFinite))
      [e.yaw,e.pitch,e.roll]=item.podAngles;
    }
+  }else if(item.coldStoreCase!=null){
+   e=world.find(q=>q.coldStoreCase===item.coldStoreCase&&!q.dead);
+   if(e&&item.selected)focusId=e.id;
+   if(e&&item.dallasTow)e.dallasTow={...item.dallasTow};
   }else if(item.rellTurret)e=world.find(q=>q.rellTurret&&!q.dead);
   else if(item.furnaceVein)e=world.find(q=>q.furnaceVein===item.furnaceVein);
   else if(item.frontierPrize){

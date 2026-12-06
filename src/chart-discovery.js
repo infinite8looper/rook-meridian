@@ -13,7 +13,7 @@ function buyChart(name){if(mode!=='station'||!p.port||!chartOffers().some(s=>s.n
 const texasBarAgents={
  Houston:[
   ['li0401_bounty_001_f','Bounty Hunters Guild','Guild escort pilot',['California',7000,40],['Last Writ',7000]],
-  ['li0401_bounty_002_m','Bounty Hunters Guild','Guild warrant pilot',['New York',7500,40]]],
+  ['li0401_bounty_002_m','Bounty Hunters Guild','Guild warrant pilot',['New York',7500,40],['Cold Store',4000]]],
  'LPI Huntsville':[['li0402_bounty_002_m','Bounty Hunters Guild','Guild warrant clerk',null,['Last Writ',6000]]],
  'Battleship Atchafalaya':[
   ['li0403_bounty_001_m','Bounty Hunters Guild','Guild patrol pilot',['Hudson',7000,40],['Switch Tender',8000]],
@@ -35,7 +35,7 @@ function barCoordinateOffers(){
   if(contact&&!locationKnown(contact))offers.push({id,speaker,price:passage[1],contact});
  }
  if(wreck&&standing>=60){
-  const contact=world.find(e=>e.kind==='wreck'&&e.outerWreck&&!e.dead&&e.name===wreck[0]);
+  const contact=world.find(e=>e.kind==='wreck'&&(e.outerWreck||e.texasDepot)&&!e.dead&&e.name===wreck[0]);
   if(contact&&!locationKnown(contact))offers.push({id:id+'/wreck',speaker,price:wreck[1],contact});
  }
  return offers;

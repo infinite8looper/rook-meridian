@@ -196,7 +196,7 @@ function drawContact(e,r,camera,t){
    e.ice?10:e.mantleCell||e.organicStone?7:e.wagerTailings?14:3,'#ffffff',e.ice?'art/orbital-ice.webp':e.mantleCell||e.organicStone?'art/material-choir.webp':null,0,null,null,gpu?variant:null);break;
  }
  case 'installation':visitStrikeCore(e,(key,mesh,pos,basis)=>r.mesh(key,mesh,pos,e.scale,basis));break;
- case 'wreck':if(e.foundryWreck){
+ case 'wreck':if(e.texasDepot){const part=e.podHP>0?'loaded':'frame';r.mesh('cold-store-'+part,()=>Landmarks.coldStore(part),e.pos,1,rot,22);break}if(e.foundryWreck){
   r.mesh('transport wreck '+e.model+e.foundryPart+e.paint,()=>vesselHullMesh(e),e.pos,e.scale,rot);
   const pulse=(t+(e.foundryPart==='bow'?0:.35))%2.4;
   if(pulse<.12||pulse>.24&&pulse<.36)r.glow(mountToWorld([0,.39,-.53],e.pos,rot,e.scale),'#ffbc73',1.9);
