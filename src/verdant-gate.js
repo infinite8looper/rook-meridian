@@ -119,7 +119,7 @@ function placeVerdantBelt(){
   if(paths.some(([a,b])=>segmentGap(a,b,pos)<r+120))return;
   if(world.some(e=>e.fieldRock&&dist(e.pos,pos)<r+e.r+18))return;
   add('rock',good?good+' vein':'Weathered greenstone',pos,{r,scale:r,model:Math.floor(rand()*24),fieldRock:true,verdantStone:true,
-   yaw:rand()*6,spin:(rand()-.5)*.025,shelfPitch:rand()*3,ore:good?4:2,good:good||'Copper'});
+   yaw:rand()*6,spin:(rand()-.5)*.025,shelfPitch:rand()*3,ore:0,good:good||'Copper'});
  }
  for(const [a,b] of paths){
   const side=V.unit(V.cross([0,1,0],V.sub(b,a)));

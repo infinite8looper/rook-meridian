@@ -57,7 +57,7 @@ const frontierMining={
   {field:'Reedmarsh',host:'Reedmarsh',zone:'zone_ew04_napo_asteroids',pos:[8237,0,19985],axes:[8000,8000,8000],angle:30,good:'Artifacts',yield:[1,1],difficulty:20,mobile:[20,150,10,2],rock:'organic'}
  ]},
  'Omicron Alpha':{chart:()=>!!p.dawnBurialChart,fields:[
-  {field:'Alborada debris',host:'Alborada debris',zone:'zone_hi01_hispania_debris_field',pos:[-7259,0,25722],axes:[1500,1000,3000],angle:70,good:'Scrap Metal',yield:[1,1],difficulty:4,mobile:[10,150,5,2],rock:'scrap'}
+  {field:'Alborada debris',host:'Alborada debris',duringStory:true,excluded:(pos,r)=>dist(pos,alboradaSite)<545+r,zone:'zone_hi01_hispania_debris_field',pos:[-7259,0,25722],axes:[1500,1000,3000],angle:70,good:'Scrap Metal',yield:[1,1],difficulty:4,mobile:[10,150,5,2],rock:'scrap'}
  ]},
  'Omicron Gamma':{chart:()=>!!p.crownBurialChart,fields:[
   {field:'Trial Cloud',host:'Trial Cloud',zone:'zone_hi02_malvada_asteroids',pos:[18178,0,-34037],axes:[22000,22000,45000],angle:60,good:'Artifacts',yield:[1,1],difficulty:4,mobile:[20,150,10,2],rock:'organic',cells:[400,1400,.2]},
@@ -118,9 +118,9 @@ function placeFrontierMining(){
  liveMining=[];miningCorridors=[];
  delete flight.miningDrift;delete flight.miningCellKey;flight.miningCells=new Set();
  const set=frontierMining[p.system]||(chartedOuterWrecks()&&nativeWreckCharts[p.system]?.rockFields);
- if(!set||p.mission?.source==='story'||!set.chart())return;
+ if(!set||!set.chart())return;
  for(const f of set.fields){
-  if(f.by)continue;
+  if(f.by||p.mission?.source==='story'&&!f.duringStory)continue;
   const pos=V.add(f.pos,miningShift(f.anchor||set.anchor)),angle=(f.angle||0)*Math.PI/180,r=f.radius||Math.max(...f.axes);
   if(f.host&&!hazardZones.some(z=>z.name===f.host&&dist(z.pos,pos)<1))continue;
   const site={...f,pos,r,cos:Math.cos(angle),sin:Math.sin(angle),volume:f.radius?f.radius**3:f.axes[0]*f.axes[1]*f.axes[2]};

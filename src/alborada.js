@@ -19,7 +19,7 @@ function placeAlborada(){
    const model=3*Math.floor(rand()*10)+i,yaw=rand()*Math.PI*2,roll=rand()*Math.PI*2;
    if(p.spireMined?.[stone]||dist(pos,wreck.pos)<wreck.r+45+r)continue;
    add('rock','Alborada hull fragment',pos,{colonyPlate:true,fieldRock:true,spireStone:stone,model,r,scale:r,yaw,roll,
-    shelfPitch:yaw*.8,spin:0,ore:1,good:'Scrap Metal'});
+    shelfPitch:yaw*.8,spin:0,ore:0,good:'Scrap Metal'});
   }
  }
 }
@@ -35,14 +35,6 @@ function inspectAlborada(wreck){
   notify('Berth register copied to Rook’s notebook.',5000);
  }else notify(inside?'The berth register is in your notebook.':'Drive bell open astern · survey the berth deck inside',5000);
  save();
-}
-
-function updateAlboradaDrift(dt){
- if(!inAlboradaField(flight.pos)||dist(flight.pos,alboradaSite)<545){delete flight.alboradaDrift;return}
- flight.alboradaDrift=driftingFragments(flight.alboradaDrift,dt,'Alborada scraps',10,150,5,2);
-}
-function drawAlboradaDrift(r){
- for(const p of flight.alboradaDrift||[])r.mesh('alborada-scrap-'+p.model,()=>Landmarks.alboradaScrap(p.model),p.pos,p.size,V.basis(p.yaw,0,p.roll),0);
 }
 
 // The rocky colony world keeps its surveyed ring in the traffic plane. Grow

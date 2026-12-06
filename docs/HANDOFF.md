@@ -1,5 +1,9 @@
 # Rook Meridian handoff
 
+## December 6 · Frontier bedrock and mobile mining
+
+In Drift-23 mineral seams, four crates used to fall from every fixed vein inside the radiation field. The environmental pass now respects the surveyed yield. The Gloaming Shelf’s drifting cultures have both barren and loaded specimens. Alborada’s one population of physical scrap plates uses the same geometry for rendering and hits. The extra decorative stream has been removed. Both free and active story flights in the surveyed sector retain the ten-piece stream and the ship’s exclusion. Across the six older systems, WebGL beam strikes fractured representative ice, ore and hull plates without releasing cargo. Three beam hits on a loaded drifting culture or hull plate released one crate each. Run the `surveyed fixed rocks`, `shoot a loaded mobile rock`, `colony debris follows` and `Gloaming Shelf shelters` cases in `tests/game.test.mjs`. Thirty house mining zones still depend on surveying their system layouts.
+
 ## December 6 · Individually targetable lookout guns
 
 At the three Wayfarer ice lookouts and three Drift-23 ore lookouts, scan the structure, open Target Status, and click Dorsal turret or Ventral turret. The lock follows the moving breech. Beams and ordinary rounds can destroy one gun, leaving the other firing and both cradles attached. Individual case damage survives a pilot save, system rebuild and reload. A real Chrome click-through on WebGL and Canvas disabled the dorsal gun on each type in 73 Brandmal Mk I shots, with 0.99 damage overflowing to hull. Target Status showed Lost and 100% after reload. Evidence is in `dist/review/fragment-lookouts/*-fitting-status.png`. Both visible barrels now flash and shoot toward a common lead point. See `tests/rock-emplacements.test.mjs`, `tests/rock-turret-volley.test.mjs` and the research section on these two sites. Greyhaven cinematic expansion still awaits Jeremy's approval of the native review film.
