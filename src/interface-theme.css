@@ -517,3 +517,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .exchange-details [data-exchange-line]{grid-column:1/-1}
 .exchange-details #exchangeProblem:not(:empty){margin-top:12px;color:var(--amber)}
 @media(max-width:760px){.exchange-card .exchange-details{grid-template-columns:minmax(0,1fr);gap:14px}}
+
+.manifest-eject{display:flex;align-items:center;justify-content:flex-end;gap:.6rem;flex-wrap:wrap}
+.manifest-eject input{width:clamp(5rem,15vw,12rem);accent-color:var(--amber)}
+.manifest-eject button{min-width:6rem}
+@media(pointer:coarse){.manifest-eject input,.manifest-eject button{min-height:44px}}

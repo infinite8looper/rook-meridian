@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 5 · Cargo recovery and jettison
+
+The flight manifest has a quantity slider for each ordinary commodity. Each ejection creates one recoverable canister and carries the original spoilage clock through save, reload and tractor pickup. Native Chrome checks covered keyboard, mouse and phone touch, including three successive drops from one stack. Sealed mission cargo stays aboard. Run `node --test tests/cargo-jettison-quantity.test.mjs tests/salvage-tractor.test.mjs` to exercise the round trip. The tractor reaches 1,500 m, extends at 2,000 m/s and takes a second to bring cargo back to the hull. Its full native WebGL smoke passed on `c8c0823`.
+
+Police inspection encounters are in development. The outstanding frontier patrol comparison is listed under free exploration in `docs/TASKS.md`. Jeremy’s next art review is the native-resolution Greyhaven doorway film linked below.
+
 ## December 5 · Contact range and release verification
 
 An independent full-flight check confirmed the 2,500 m standard receiver for ordinary ships, cargo and ordnance. The pilot lost the live lock and formation when a freighter left range. Neither the contact menu nor the docked chart could reacquire the moving ship from stale entries. Charted wrecks remain navigable by their recorded position. Both cockpit and external radar now spread contacts across the full receiver range. Run `node --test tests/contact-scanner-range.test.mjs` to check these behaviors.

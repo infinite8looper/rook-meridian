@@ -392,7 +392,11 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='buychart'){buyChart(decodeURIComponent(k));stationPage('bar');return}if(a==='reconcile'){reconcileFaction(decodeURIComponent(k));stationPage('bar');return}if(a==='hardwaresection'&&Object.hasOwn(hardwareSections,k)){hardwareSection=k;hardwareInventory='dealer';inspectedHardware=null;stationPage('outfit');setFocusAction(action);return}if(a==='hardwarestock'&&['dealer','ammo','workshop','locker'].includes(k)){hardwareInventory=k;inspectedHardware=null;stationPage('outfit');setFocusAction(action);return}if(a==='inspecthardware'){inspectedHardware=k;refreshCounter();setFocusAction(action);return}if(a==='nullround'){nullRoundTrade(k==='sell');return}if(a==='sellhardware'){
   const [type,id]=k.split('/'),spec=Hardware[type]?.find(o=>o.id===id);
   if(mode==='station'&&spec&&p.hardwareSpares?.[id]>0){p.hardwareSpares[id]--;p.credits+=Math.floor(spec.price*.6);save();refreshStation()}return
- }if(a==='ordnance'){const [type,id]=k.split('/');buyOrdnance(type,id);refreshStation();return}if(a==='hardware'){const [type,id]=k.split('/');fitHardware(type,id);refreshStation();return}if(a==='jettisongun'){jettisonEquipment(+k);cargoPage();return}if(a==='jettison'){jettison(+k);cargoPage();return}
+ }if(a==='ordnance'){const [type,id]=k.split('/');buyOrdnance(type,id);refreshStation();return}if(a==='hardware'){const [type,id]=k.split('/');fitHardware(type,id);refreshStation();return}if(a==='jettisongun'){jettisonEquipment(+k);cargoPage();return}if(a==='jettison'){
+  const index=Number(k);if(!Number.isInteger(index)||!U.goods[index])return;
+  const quantity=Number(document.getElementById('eject-quantity-'+index)?.value??1);
+  jettison(index,quantity);cargoPage();return;
+ }
  if(navigationAction(a,k))return;if(['stock','pickware','lot','orbit','fit','unfit','sellware','transact'].includes(a)&&mode==='station'){checkout(a,k);return}
  if(weaponBankAction(a,k))return;
  if(a==='savepilot'){createNamedPilotSave($('#saveName')?.value);pilotSavesPage();return}if(a==='loadpilot'){loadNamedPilotSave(k);return}if(a==='deletepilot'){deleteNamedPilotSave(k);pilotSavesPage();return}
