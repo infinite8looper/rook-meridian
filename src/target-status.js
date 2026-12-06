@@ -13,7 +13,7 @@ function bandContacts(band){
   if(band==='Formation')return e.id===leader||(simTime-e.slotTime<.6&&(e.slotLeader==='pilot'||leader!=null&&e.slotLeader===leader));
   if(band==='Important')return e.id===selected||contactObjective(e)||e.mission||isHostile(e)||e.kind==='waypoint';
   if(band==='Ships')return isFlightVessel(e)||e.carrier;
-  if(band==='Solars')return ['installation','station','planet','gate','hole','lane'].includes(e.kind);
+  if(band==='Solars')return ['installation','station','planet','gate','hole','lane'].includes(contactKind(e));
   if(band==='Loot')return e.kind==='salvage'||e.kind==='wreck'&&!e.salvaged;
   return true;
  }).sort((a,b)=>Number(innerSupplyMarked(b))-Number(innerSupplyMarked(a))||Number(!!b.mission)-Number(!!a.mission)||dist(a.pos,flight.pos)-dist(b.pos,flight.pos));

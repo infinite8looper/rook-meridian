@@ -34,16 +34,23 @@ test('all five marked supplies reach Contacts and radar while the pilot keeps an
 test('a city scan records its eight physical guns, interactive survey model and damaged fitting after reopening',()=>{
  const run=city();
  run(`const platform=()=>expeditionShip('cityGun0'),emitter=sphereTowerGuns.city,scan=()=>scanShip(platform());
-  flight.pos=V.add(platform().pos,[0,950,0]);focusId=platform().id;
+  flight.pos=V.add(platform().pos,[0,770,0]);focusId=platform().id;
+  flight.notebookCheck=0;updateNotebookSightings();
+  const optical=p.notebook[JSON.stringify(['installation',[p.system,platform().name]])];
+  const opticalSource=optical?.source,visualOnly=optical&&!optical.emitterScan;
+  const solar=bandContacts('Solars').includes(platform()),type=contactClass(platform());
   platform().fittingHealth={t2:0};const ok=scan(),report=platform().scanReport;
   const book=()=>p.notebook[JSON.stringify(['installation',[p.system,platform().name]])];
   const entry=book(),rows=[],collector={mesh:(key,build,pos,size)=>rows.push([key,build(),size])};
   notebookModel(entry,collector).extra();
   const gunEntry=()=>p.notebook[JSON.stringify(['gun',emitter.index])],captured=gunEntry().name;
+  doAction('trackgun:'+platform().id+':t3');
   save();const old=JSON.parse(localStorage.getItem('sirius.pilot.3.classic'));
   old.mission.expeditionState.ships.cityGun0.scanReport.weapons.length=2;
   delete old.notebook[JSON.stringify(['gun',emitter.index])];
   localStorage.setItem('sirius.pilot.3.classic',JSON.stringify(old));startPilot('classic');`);
+ assert.ok(run("solar&&type==='Installation'&&visualOnly&&opticalSource==='Visual identification'"));
+ assert.ok(run("platform().trackedGun==='t3'&&target()===platform()&&notebookNote(book()).includes('7 of 8')&&notebookNote(book()).includes('Emitter 3 lost')"));
  assert.ok(run("ok&&report.ship===platform().name&&report.launchers.length===0&&captured===emitter.name&&gunEntry().name===emitter.name"));
  assert.ok(run("report.weapons.length===8&&report.weapons.every((m,i)=>m.key==='t'+i&&m.name===emitter.name&&m.range===3000)"));
  assert.ok(run("rows.length===17&&rows[0][1]===cityPlatformMesh()&&rows.filter(row=>row[0]==='choir-emitter').length===8"));

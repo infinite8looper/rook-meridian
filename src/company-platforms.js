@@ -124,17 +124,18 @@ function companyTiming(e,m){
  return {yaw:0,pitch:0,reload:0,period,phase:period*(Math.random()-1),burst:.5+Math.random(),rest:1+2*Math.random()};
 }
 function companyFireTick(state,launcher,dt){
- const before=state.phase;state.phase+=dt;
- if(launcher)return state.phase>=0;
- const period=state.period,wrapped=before%period>state.phase%period;
- if(state.phase>state.burst)state.phase=-state.rest;
- return state.phase>=0&&wrapped;
+ const before=state.phase,next=before+dt;
+ // The controller records the opportunity before ending a burst. Ordinary
+ // fire control then checks the updated phase, including a newly started rest.
+ state.fireTick=launcher||!(state.period>0)||before%state.period>next%state.period;
+ state.phase=!launcher&&next>state.burst?-state.rest:next;
+ return state.phase>=0&&state.fireTick;
 }
 function companyTargetKey(target){return target===flight?'pilot':combatAttackerId(target)}
-function companyAimPoint(e,target,lead,angle=(e.pilotLevel===10?5:4)*Math.PI/180,origin=e.pos){
+function companyAimPoint(e,target,lead,angle=(e.pilotLevel===10?5:4)*Math.PI/180,origin=e.pos,playerPower=1.1){
  const speedSq=V.dot(target.vel||[0,0,0],target.vel||[0,0,0]);
  if(target===flight&&speedSq<10)return lead;
- const spread=Math.random()**(target===flight?1.1:6)*angle;
+ const spread=Math.random()**(target===flight?playerPower:6)*angle;
  if(spread<=.01)return lead;
  const dir=V.sub(lead,origin),bearing=Math.random()*2*Math.PI;
  const frame=lookAt(origin,lead).basis,off=V.add(V.mul(frame[0],Math.cos(bearing)),V.mul(frame[1],Math.sin(bearing)));

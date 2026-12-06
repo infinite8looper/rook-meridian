@@ -94,8 +94,8 @@ function buildInnerSphere(s){
    Object.assign(platform.scanReport,{weapons,weapon:active?.name||'No operational guns',weaponClass:active?.tier,
     launchers:[],ship:platform.name,capacitor:null,shieldType:'No shield fitted'});
    observeWare('gun',platform.gunIndex,'Ship scan');
-   observeContact(platform,'Ship scan');
   }
+  if(platform?.scanReport)observeContact(platform,'Ship scan');
  }
  for(const wave of r.raids||[]){
   if(wave.goal){buildCityPatrol(s,wave);continue}

@@ -10,6 +10,7 @@ function recordObservation(type,id,name,source,details={},system=p.system){
   if(type==='station'&&entry.marketReport&&details.model!==undefined)Object.assign(entry,details);
   if(type==='station'&&details.carrier){entry.carrier=true;entry.model=details.model}
   if(details.hullFinish)entry.hullFinish=details.hullFinish;
+  if(details.emitterScan)entry.emitterScan=details.emitterScan;
   if(details.choirGate)entry.choirGate=true;
   if(details.texasWorld)entry.texasWorld=true;
   if(details.texasDepot)entry.texasDepot=true;
@@ -61,7 +62,11 @@ function recordPilotInventory(){
 }
 function observeContact(e,source,system=p.system){
  if(!e||e.dead||e.docked)return false;
- if(e.cityGun!=null)return recordObservation('installation',[system,e.name],e.name,source,{cityGun:e.cityGun},system);
+ if(e.cityGun!=null){
+  const report=e.scanReport?.weapons,details={cityGun:e.cityGun};
+  if(report?.length===8)details.emitterScan=report.map(gun=>gun.condition??100);
+  return recordObservation('installation',[system,e.name],e.name,source,details,system);
+ }
  if(e.walkerWreck&&e.burialSerial===1&&p.claimStory?.fix&&system==='Omega-7')confirmFreightWreck(e);
  if(e.foundryBattery)return recordObservation('installation',[system,e.name],e.name,source,{foundryBattery:true,gunIndex:e.gunIndex},system);
  if(e.prisonBatteries){
@@ -132,7 +137,7 @@ function updateNotebookSightings(){
  if(flight.notebookCheck>worldClock&&flight.notebookCheck-worldClock<2)return;
  flight.notebookCheck=worldClock+1;
  for(const e of world){
-  if(e.dead||e.docked||!e.veilPart&&!notebookGroups[e.kind]&&e.kind!=='salvage'&&!isFlightVessel(e))continue;
+  if(e.dead||e.docked||!e.veilPart&&!notebookGroups[contactKind(e)]&&e.kind!=='salvage'&&!isFlightVessel(e))continue;
   const range=e.surveyRange??(e.neutronStar?9200:e.kind==='planet'?e.r+1300:Math.max(850,(e.r||0)+400));
   const inRange=dist(flight.pos,e.pos)<=Math.min(range,environment.sensorRange);
   const atRing=e.landingRing&&dist(flight.pos,e.landingRing)<=Math.min(1300,environment.sensorRange);
@@ -148,7 +153,13 @@ function notebookReconcile(){
  }
 }
 function notebookNote(e){
- if(e.cityGun!=null)return 'I counted four towers from above. Under the spars I found another gun looking straight down at me.';
+ if(e.cityGun!=null){
+  const note='I counted four towers from above. Under the spars I found another gun looking straight down at me.';
+  if(!e.emitterScan)return note;
+  const conditions=e.emitterScan.map((value,slot)=>value===100?null:'Emitter '+(slot+1)+' '+(value?value+'%':'lost')).filter(Boolean);
+  const working=e.emitterScan.filter(value=>value>0).length;
+  return note+' My last scan showed '+working+' of 8 '+sphereTowerGuns.city.name+'s operational.'+(conditions.length?' '+conditions.join(', ')+'.':'');
+ }
  if(e.texasDepot)return e.rackOpen?'The fourth arm of the cross is empty.':'Only the fourth arm of the cross carries anything. Its green enamel is scraped away at the mounting collar.';
  if(e.gammaStar)return gammaStars[e.gammaStar].note;
  if(e.texasSun)return 'The white disk was still small in the glass when the hull alarm sounded. I took the reading from fifteen kilometres out.';

@@ -464,6 +464,8 @@ function snapshotExpedition(){
  for(const e of ships)s.ships[e.expeditionRole]={...storyCombatCondition(e),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,cloak:e.cloak,
   ...(e.cedarGunStates?{cedarGunScan:e.cedarGunScan,cedarGunStates:e.cedarGunStates}:{}),
   ...(e.sphereGunnery?{sphereGunnery:e.sphereGunnery}:{}),
+  ...(e.outerGuard!=null?{guardBots:e.guardBots}:{}),
+  ...(e.cityGun!=null&&e.trackedGun?{trackedGun:e.trackedGun}:{}),
   ...(e.cedarRails?{cedarScan:e.cedarScan,cedarRails:e.cedarRails.map(state=>state&&{...state,axis:state.axis.slice()})}:{}),
   ...((s.vigilAmbush||s.vigilFold||s.vigilArray||s.prisonArrival||s.prisonEscape||s.prisonReturn||s.plasmaWatch||s.colonyRescue||s.ridgeFlight||s.liftRun||s.gateSortie||s.outerFlight||s.innerFlight)&&e.gunLoadout?{missileStock:e.missileStock,mineStock:e.mineStock,torpedoStock:e.torpedoStock,disruptorStock:e.disruptorStock,nextMine:e.nextMine,cmStock:e.cmStock,cmCooldown:e.cmCooldown,rackFeed:e.rackFeed}:{}),
   ...(s.liftRun&&e.evacTransport?{cruise:!!e.cruise,cruiseCharge:e.cruiseCharge||0,cruiseDisabled:e.cruiseDisabled||0,weaponBank:e.weaponBank,mountAim:e.mountAim}:{}),
