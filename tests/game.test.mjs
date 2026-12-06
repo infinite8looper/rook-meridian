@@ -2220,7 +2220,7 @@ test('visible player gun mount tracks aim and recoils back to its attachment',()
  const run=game();run(`flight.pos=[0,0,0];flight.direction=V.basis();aimAt=()=>({hit:[20,0,100]});updatePlayerEquipment(1);let spec=gun(),rest=playerMountPose(0,false,spec);flight.mountFired={'0':simTime};simTime+=.125;let kick=playerMountPose(0,false,spec);simTime+=.2;let settled=playerMountPose(0,false,spec)`);assert.ok(run('rest.axis[0]')>0);assert.ok(run('dist(rest.center,kick.center)')>.2);assert.ok(run('dist(rest.center,settled.center)')<1e-10);assert.ok(run('dist(rest.muzzle,V.add(rest.center,V.mul(rest.axis,.72)))')<1e-10);
 });
 test('external equipment rendering uses installed weapon identities and is absent inside cockpit',()=>{
- const run=game();run(`let rendered=[];renderer.mesh=(key)=>rendered.push(key);p.mounts=[0,1];flight.view='chase';renderWorld(chaseCam(0));let external=rendered.slice();rendered=[];flight.view='cockpit';renderWorld(chaseCam(0))`);assert.equal(run(`external.includes('mounted-gun-0')&&external.includes('mounted-gun-1')&&external.includes('mounted-launcher-'+p.secondary)`),true);assert.equal(run(`rendered.includes('mounted-launcher-'+p.secondary)`),false);
+ const run=game();run(`let rendered=[];renderer.mesh=(key)=>rendered.push(key);p.mounts=[0,1];flight.view='chase';renderWorld(chaseCam(0));let external=rendered.slice();rendered=[];flight.view='cockpit';renderWorld(chaseCam(0))`);assert.equal(run(`external.includes('mounted-gun-0')&&external.includes('mounted-gun-1')&&external.includes(missileRackFrame().key)`),true);assert.equal(run(`rendered.includes(missileRackFrame().key)`),false);
 });
 test('player missiles launch from the external rack and retain their projectile model',()=>{
  const run=game();run(`world=[];let e=makeEnemy(forwardPoint(200));focusId=e.id;let start=missileLaunchPosition();secondary()`);assert.ok(run('dist(bolts[0].pos,start)')<1e-10);assert.equal(run('bolts[0].missileModel'),true);assert.equal(run('bolts[0].missileKind'),run('U.secondaries[p.secondary].kind'));
@@ -8014,7 +8014,7 @@ test('the Waylark launcher catches a crane cable on a pass where its hull clears
   const contact=(part,anchor,axes,size)=>berthBodyContact(yard,(fixed,pos,basis,scale)=>
    sweepHullMesh(part,V.sub(anchor,[0,0,10]),anchor,axes,size,fixed,pos,basis,scale));
   const hull=contact(shipMesh(ship().model),end,flight.direction,pilotHullScale);
-  const launcher=contact(Items.launcherRack(U.secondaries[p.secondary]),missileRackPosition(),missileRackFrame().basis,.36);
+  const rack=missileRackFrame(),launcher=contact(rack.model(),rack.pos,rack.basis,.36);
   const fitted=berthBodyContact(yard,fittedPilotSweep(from,end).mesh);
   flight.vel=[0,0,120];const shield=p.shield;sweepFlightSolids(from,end);
   const stop=dist(from,flight.pos),damaged=p.shield<shield;
@@ -8023,7 +8023,9 @@ test('the Waylark launcher catches a crane cable on a pass where its hull clears
  assert.equal(run('hull'),null);assert.equal(run('sight'),null);assert.ok(run('!!avoid'));assert.ok(run('launcher.distance>8&&launcher.distance<10'));
  assert.ok(run("fitted.fitting==='Launcher'&&stop<=fitted.distance&&stop>fitted.distance-.6&&damaged"));
  assert.ok(run('dist(clear,flight.pos)<.0001&&sparks.length>0&&nearCable'));
- run(`flight.direction=V.basis();const gunStart=V.add(cable,[2.68,-.35,-9.5]);flight.pos=V.add(gunStart,[0,0,10]);
+ run(`flight.direction=V.basis();flight.pos=[0,0,0];flight.mountAim={0:{axis:[0,0,1]}};
+  const muzzle=playerMountPose(0,false,U.guns[0]).muzzle;
+  const gunStart=V.sub(V.add(cable,[.07,.25,-9.7]),muzzle);flight.pos=V.add(gunStart,[0,0,9.57]);
   const graze=()=>berthBodyContact(yard,fittedPilotSweep(gunStart,flight.pos).mesh);
   flight.mountAim={0:{axis:[0,0,1]}};const barrel=graze();
   flight.mountAim[0].axis=V.unit([.7,0,.714]);const slewed=graze();`);
@@ -11244,7 +11246,7 @@ test('the Badlands picket and repair watch keep their separate loadouts, spent s
  run(`let gear=[];visitNpcEquipment(guard,{mesh:k=>gear.push(k),glow(){}});s.vigilAmbush.clock=10;foe.pos=V.add(hole.pos,[20,0,70]);foe.yaw=foe.pitch=0;flight.pos=V.sub(foe.pos,[0,0,105]);
  moveBadlandsPilot(foe,s,.05);let dropped=world.find(e=>e.badlandsMine);foe.missileStock=3;foe.cmStock=17;foe.fittingHealth={'1':0};save();startPilot('classic');
  s=expeditionState();foe=expeditionShip('watch0');guard=expeditionShip('selvedge1');`);
- assert.equal(run("gear.includes('selvedge-torpedo-rail')&&gear.includes('badlands-missile-rail')&&U.secondaries[foe.launcherIndex].registry==='Slingshot'"),true);
+ assert.equal(run("gear.includes('selvedge-torpedo-rail')&&gear.includes(npcLauncherRack(guard,'launcher').key)&&U.secondaries[foe.launcherIndex].registry==='Slingshot'"),true);
  assert.equal(run("foe.mineStock===4&&foe.cmStock===17&&foe.missileStock===3&&npcWeaponMounts(foe).length===2&&dist(world.find(e=>e.badlandsMine).pos,dropped.pos)<.01"),true);
  run("let floor=expeditionShip('selvedge0');hurt(floor,10000,10000,'laser',false);hurt(guard,10000,10000,'laser',false);save();startPilot('classic')");
  assert.equal(run("!expeditionShip('selvedge1')&&expeditionShip('selvedge0').health===.9*expeditionShip('selvedge0').maxHealth&&expeditionHostiles().length===5"),true);

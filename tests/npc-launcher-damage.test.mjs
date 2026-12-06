@@ -57,7 +57,7 @@ test('a broken cruise disruptor leaves the conventional missile rack working and
  assert.equal(run('e.disruptorStock'),5);
  assert.equal(run('e.missileStock'),0);
  assert.deepEqual(Array.from(run('modes()')),['missile']);
- assert.equal(run("visibleMeshes.includes('badlands-missile-rail')&&!visibleMeshes.includes('disruptor-rail')"),true);
+ assert.equal(run("visibleMeshes.includes(npcLauncherRack(e,'launcher').key)&&!visibleMeshes.includes(npcLauncherRack(e,'disruptor').key)"),true);
  assert.equal(run('retained.mount.key'),'launcher');
  assert.equal(run('e.health'),run('hp'));
 });
