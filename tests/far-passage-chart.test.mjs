@@ -48,3 +48,27 @@ test('existing pilots keep their old flight position and contract layout until t
  assert.equal(run('world.filter(e=>e.picket).length'),2);
  assert.deepEqual(JSON.parse(run('JSON.stringify(flight.pos)')),[-42600,1050,26244]);
 });
+
+test('a trader can fly the direct cross-system order around the primary and reach the miners’ approach',()=>{
+ const {run}=game();run(`p.system='Bering';p.port=null;spawnLocal();enterFlight();
+  const star=frontierPrimary(),from=laneRoutePort('Freeport 2'),to=laneRoutePort('Pacifica Base');
+  const heat=d=>environmentAt(V.add(star.lethalCenter,[d,0,0])).stellarDamage||0;
+  const start=V.add(from.pos,[0,180,0]),axis=V.unit(V.sub(to.pos,start));
+  const direct=raySphere(start,axis,star.lethalCenter,star.lethalRadius);
+  const merchant={pos:start.slice(),r:8};
+  let npcClearance=Infinity;for(let i=0;i<6000&&dist(merchant.pos,to.pos)>400;i++){
+   const offset=V.sub(to.pos,merchant.pos),direction=V.unit(offset);
+   const course=npcSceneryDetour(merchant,to,direction,V.len(offset))||direction;
+   merchant.pos=V.add(merchant.pos,V.mul(course,12));npcClearance=Math.min(npcClearance,dist(merchant.pos,star.lethalCenter));
+  }
+  flight.pos=start;spawnClock=1e8;maneuver('goto',to);let minRange=Infinity;
+  for(let i=0;i<12000&&flight.auto&&mode==='flight';i++){
+   updateFlight(.05);minRange=Math.min(minRange,dist(flight.pos,star.lethalCenter));
+  }
+  const arrival=dist(flight.pos,to.pos);`);
+ assert.equal(run('star.radius'),1000);
+ assert.deepEqual(JSON.parse(run('JSON.stringify(star.lethalCenter)')),[-21388,50,-195]);
+ assert.equal(run('heat(5999)'),100);assert.equal(run('heat(6001)'),0);
+ assert.ok(run('direct!==null&&npcClearance>6000&&dist(merchant.pos,to.pos)<400'));
+ assert.ok(run('minRange>6000&&arrival<500'),run('JSON.stringify({minRange,arrival,mode})'));
+});

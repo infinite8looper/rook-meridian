@@ -17,6 +17,12 @@ registerNativeWrecks('Bering',{offset:[-21397,50,-223],orientStations:true,ports
   note:'There’s a greasy whorl on the inside of the canopy. The pilot left both particle guns on their rails. Someone took the seat cushion.'}
 ]);
 
+// The dust exclusion is a population boundary. Only the inner 6 km harms a hull.
+nativeWreckCharts.Bering.primary={
+ name:'Far Passage primary',pos:nativeWreckPoint('Bering',[0,0,0]),radius:1000,color:'#ffe5a8',
+ atmosphere:6000,lethalCenter:nativeWreckPoint('Bering',[9,0,28]),lethalRadius:6000,damage:100
+};
+
 // needs names the survey flag of a system whose chart is already in retail coordinates.
 
 // Veil-17. The offset keeps Glass Gate Station on its existing berth. The folds and the gate move with it.
