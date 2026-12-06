@@ -163,7 +163,7 @@ function setupEnvironment(){hazardZones=(EnvironmentZones[p.system]||[]).map(([n
   for(const e of world.filter(e=>e.kind==='rock'&&!e.verdantStone&&!e.colonyPlate&&dist(e.pos,z.pos)<z.r)){e.ore=4;if(z.kind==='radiation')e.good='Diamonds'}
  }
  placeFrontierMining();
- if(chartedRift41()||chartedRift5())setupRift41Minefields();
+ if(chartedRift41()||chartedRift5()||chartedOuterWrecks()&&nativeWreckCharts[p.system]?.fixedFields)setupRift41Minefields();
 }
 function populateWickIce(zone){
  const rand=seeded(zone.name);

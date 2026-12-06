@@ -34,7 +34,7 @@ function riftFixedPiece(field,cube,center,key,i){
  const diameter=field.sizes[i],r=diameter?diameter/2:30.41;
  const stone=field.stones?.[i],axes=stone?.axes||riftRowAxes[i];
  const pos=mountToWorld(stone?.offset||rift41Stencil[i][0],center,cube.basis,200);
- const name=diameter?(field.ice?'Glacial fragment':'Planetary fragment'):'Mined-out spike';
+ const name=diameter?(field.rockName||(field.ice?'Glacial fragment':'Planetary fragment')):'Mined-out spike';
  return {name,kind:'rock',pos,ice:!!diameter&&!!field.ice,rift5Field:!!field.ice,riftFill:field.fill,riftFixed:true,riftGlobalRock:!!field.global,
   riftCubeKey:key,riftCubeCenter:center,riftAxes:axes.map(axis=>worldWeaponAxis(axis,cube.basis)),
   riftSpike:diameter?undefined:cube.id+'/'+i,fieldRock:true,ore:0,hp:Infinity,r,scale:r,model:(cube.id+i)%24};
@@ -63,6 +63,8 @@ function setupRift41Minefields(){
   const mines=rift41Fields.map(field=>({name:field.name,kind:'minefield',rift41Field:field,spec:field,pos:V.add(field.pos,offset),r:8000}));
   hazardZones.push(...mines);
   flight.riftFieldZones=[...mines,{spec:rift41GlobalGrid,pos:rift41Fragments.pos,r:rift41Fragments.radius}];
+ }else if(chartedOuterWrecks()&&nativeWreckCharts[p.system].fixedFields){
+  flight.riftFieldZones=nativeWreckCharts[p.system].fixedFields.map(spec=>({spec,pos:V.add(spec.pos,offset),r:spec.r}));
  }else return;
  if(p.riftMineState&&(p.riftMineSystem||'Omega-41')!==p.system){delete p.riftMineState;delete p.riftMineSystem}
  flight.riftResumeAt=simTime;flight.riftCells=new Map();flight.riftMines=new Set();delete flight.riftCellKey;delete flight.riftDust;

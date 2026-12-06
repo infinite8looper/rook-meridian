@@ -162,6 +162,7 @@ function outerWreckManifest(wreck,gunLot){
  return lots;
 }
 function placeOuterWreckFields(){
+ if(p.system==='Hokkaido'){placeKayoCloud();return}
  if(chartedWalker()){placeWalkerFields();return}
  if(chartedFurnace()){placeFurnaceFields();return}
  const fields=p.system==='Omicron Beta'?[finchCloud]:frontierSurveys[p.system];

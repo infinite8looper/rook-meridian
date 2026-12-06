@@ -195,9 +195,9 @@ function fixedSocket(model,slot,launcher=false,mesh=shipMesh(model)){
  const socket=launcher?base:gunShoeSeat(mesh,base,1,previous);sockets.set(id,socket);return socket;
 }
 function mountToWorld(local,pos,basis,scale){return V.add(pos,V.add(V.mul(basis[0],local[0]*scale),V.add(V.mul(basis[1],local[1]*scale),V.mul(basis[2],local[2]*scale))))}
-function weaponSocketFrame(model,slot,turret,pos,basis,scale,mesh){
- const body=mesh||shipMesh(model),socket=turret?turretSocket(model,slot,body):fixedSocket(model,slot,false,body);
- const shoe=gunShoeCasting(body,socket,scale,turret&&slot%2===1),deck=mountToWorld(socket.surface,pos,basis,scale);
+function weaponSocketFrame(model,slot,turret,pos,basis,scale,mesh,mountedSocket){
+ const body=mesh||shipMesh(model),socket=mountedSocket||(turret?turretSocket(model,slot,body):fixedSocket(model,slot,false,body));
+ const shoe=gunShoeCasting(body,socket,scale,socket.ventral||turret&&slot%2===1),deck=mountToWorld(socket.surface,pos,basis,scale);
  // The socket is the barrel pivot. The underside of the mount sits on the deck.
  return {shoe,anchor:V.add(deck,V.mul(worldWeaponAxis(socket.normal,basis),.19+(shoe?.rise||0))),basis:socket.basis.map(axis=>worldWeaponAxis(axis,basis))};
 }

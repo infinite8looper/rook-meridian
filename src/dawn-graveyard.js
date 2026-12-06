@@ -110,7 +110,7 @@ function spawnDawnStores(wreck){
   if(lot.mountSlot!==undefined){
    const turret=!!U.guns[lot.index].turret;
    const body=wreckContactMesh(wreck);
-   const mount=turret?turretSocket(wreck.model,lot.mountSlot,body):fixedSocket(wreck.model,lot.mountSlot,false,body);
+   const mount=nativeWreckCharts[p.system]?.gunSockets?.[Models.names[wreck.model]]?.(body,lot.mountSlot)||(turret?turretSocket(wreck.model,lot.mountSlot,body):fixedSocket(wreck.model,lot.mountSlot,false,body));
    const surface=mountToWorld(mount.surface,wreck.pos,axes,wreck.scale);
    pos=V.add(surface,V.mul(worldWeaponAxis(mount.normal,axes),6));
   }else if(lot.socket){
@@ -255,14 +255,16 @@ function drawWreckFittings(wreck,r,basis,includePods=true){
   const turret=!!U.guns[lot.index].turret;
   for(let slot=0;slot<lot.count;slot++){
    const mount=lot.mountSlot??slot;
-   const socket=weaponSocketFrame(wreck.model,mount,turret,wreck.pos,basis,wreck.scale,
-    lot.mountSlot===undefined?undefined:wreckContactMesh(wreck));
-   renderArticulatedWeapon(lot.index,socket.anchor,socket.basis[2],socket.anchor,socket.basis,turret&&mount%2===1,r,socket.shoe);
+   const body=lot.mountSlot===undefined?undefined:wreckContactMesh(wreck);
+   const seat=body&&nativeWreckCharts[wreck.system||p.system]?.gunSockets?.[Models.names[wreck.model]]?.(body,mount);
+   const socket=weaponSocketFrame(wreck.model,mount,turret,wreck.pos,basis,wreck.scale,body,seat);
+   renderArticulatedWeapon(lot.index,socket.anchor,seat?basis[2]:socket.basis[2],socket.anchor,socket.basis,seat?.ventral||turret&&mount%2===1,r,socket.shoe);
   }
  }
 }
 function strippedWreck(wreck){
  const site=wreck.outerWreck&&frontierSurveys[wreck.system||p.system]?.[wreck.burialSerial-1];
+ if(site?.strippedWings&&site.strippedFins)return 'wingsAndTail';
  return site?.strippedWings?'wings':site?.strippedFins?'fins':null;
 }
 function wreckContactMesh(wreck){

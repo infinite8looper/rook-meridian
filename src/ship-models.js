@@ -296,7 +296,7 @@
     }
   }
   function fighter(family,level,faction,damage) {
-    const strippedWings=damage==='wings',strippedFins=damage==='fins';
+    const strippedWings=damage==='wings'||damage==='wingsAndTail',strippedFins=damage==='fins'||damage==='wingsAndTail';
     const m=mesh(),[span,tip,slope,h,defaultHull,defaultStripe]=families[family];
     const hull=faction?mix(defaultHull,faction,.18):rgb(defaultHull), accent=faction||defaultStripe;
     const width=.43+level*.076+(family==='rhein'?.12:0),height=h+level*.034;
