@@ -65,7 +65,7 @@ function buildOuterSphere(s){
 }
 function outerObjective(s){
  const r=s.outerFlight;
- if(s.phase==='cross')return expeditionMark(s.aligned?'Enter the airlock':'Outer airlock · approach',s.aligned?[0,-440,0]:[0,330,0]);
+ if(r.cutAt!=null||s.phase==='cross')return expeditionMark(s.aligned?'Enter the airlock':'Outer airlock · approach',s.aligned?[0,-440,0]:[0,330,0]);
  if(r.feedsMarked)return nearest(expeditionShips().filter(e=>e.feedIndex!=null),flight.pos)||expeditionMark('Outer airlock · approach',[0,330,0]);
  if(r.wingsAt!=null)return r.course?expeditionShip('kade'):null;
  return r.course?expeditionMark('Approach beyond the ochre moon',outerMoonFix):null;
@@ -105,29 +105,43 @@ function moveOuterActor(e,s,dt){
  if(e.outerPair==null)followWingSlot(e,dt,e.expeditionRole==='ward'?[25,20,-100]:e.outerSlot);
  return true;
 }
+// The four-loss airlock trigger is enabled on system entry. Its four radio
+// watchers begin later, when the first ally reaches the moon.
+function outerGeneratorCount(s){return s.lost.filter(role=>/^feed[0-3]$/.test(role)).length}
+function recordOuterGeneratorLoss(s){
+ const r=s.outerFlight,total=outerGeneratorCount(s),previous=r.disabled||0;
+ if(total<=previous)return;
+ const lines=['outerOne','outerTwo','outerThree','outerDrop'];
+ if(r.wingsAt!=null)for(let n=previous+1;n<=total;n++){
+  const watched=n-(r.moonLosses||0);
+  if(watched<1)continue;
+  if(watched===1&&!r.centre)r.earlyStrike=true;
+  if(watched===2||watched===4)for(const ally of expeditionShips().filter(e=>!e.expeditionFoe)){
+   ally.health=Math.min(ally.maxHealth,ally.health+.75*ally.maxHealth);
+  }
+  queueFlightOrders(r,lines[watched-1]);
+  if(watched===4)queueFlightOrders(r,'outerDoor','outerReply');
+ }
+ r.disabled=total;
+ if(total===4&&r.cutAt==null){r.cutAt=r.clock;selectExpedition()}
+}
 function updateOuterSphere(s,dt){
  const r=s.outerFlight;r.clock+=dt;
+ // A save from the previous build can contain a kill recorded before its next flight step.
+ if(outerGeneratorCount(s)>(r.disabled||0)){recordOuterGeneratorLoss(s);save()}
  if(!s.outerCheckpoint&&mode==='flight'){save();s.outerCheckpoint=JSON.parse(JSON.stringify(p));save()}
  if(dist(flight.pos,outerLockFix)>18000){retryExpeditionFlight('outerCheckpoint');notify('Left the sphere operation · flight recorder restored');return}
  queueFlightOrders(r,'outerSight','outerWall','outerWay','outerCourse');
  if(r.lock){flyOuterLock(s,dt);return}
  if(r.heard.includes('outerCourse')&&!r.course){r.course=true;selectExpedition();save()}
  if(r.wingsAt==null&&expeditionShips().some(e=>!e.expeditionFoe&&dist(e.pos,outerMoonFix)<2000)){
-  r.wingsAt=r.clock;expeditionPhase('approach');
+  r.moonLosses=outerGeneratorCount(s);r.wingsAt=r.clock;expeditionPhase(s.phase==='cross'?'cross':'approach');
  }
  const kade=expeditionShip('kade');
  if(!r.centre&&r.wingsAt!=null&&kade&&dist(kade.pos,outerLockFix)<3500){
-  r.centre=true;queueFlightOrders(r,'outerLock','outerAssign');save();
+  r.centre=true;if(!r.earlyStrike)queueFlightOrders(r,'outerLock','outerAssign');save();
  }
  if(!r.feedsMarked&&r.heard.includes('outerAssign')){r.feedsMarked=true;if(s.phase!=='cross')expeditionPhase('feeds')}
- const lost=s.lost.filter(role=>/^feed[0-3]$/.test(role)).length;
- const lines=['outerOne','outerTwo','outerThree','outerDrop'];
- if(lost>(r.disabled||0)){
-  if((r.disabled||0)<2&&lost>=2||lost===4)for(const ally of expeditionShips().filter(q=>!q.expeditionFoe))ally.health=Math.max(ally.health,ally.maxHealth*.75);
-  r.disabled=lost;queueFlightOrders(r,...lines.slice(0,lost));
-  if(lost===4){r.cutAt=r.clock;queueFlightOrders(r,'outerDoor','outerReply')}
-  save();
- }
  if(r.cutAt!=null&&r.clock>=r.cutAt+5&&s.phase!=='cross')expeditionPhase('cross');
  if(s.phase==='cross'&&!s.aligned&&dist(flight.pos,[0,330,0])<250){
   const guiding=!!flight.auto||r.dockRequested;

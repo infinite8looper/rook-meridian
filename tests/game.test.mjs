@@ -7295,7 +7295,7 @@ test('the gate escort reaches the ochre moon before four squadrons break over th
  assert.equal(run("expeditionState().phase==='feeds'&&sphereObjective().feedIndex!=null&&!pilotControlState('goto',sphereObjective(),'manual').available"),true);
  run("const ward=expeditionShip('ward');ward.health=110;hurt(expeditionShip('feed2'),1e5);updateSphereFlight(.1);hurt(expeditionShip('feed0'),1e5);updateSphereFlight(.1)");
  assert.equal(run('ward.health>=ward.maxHealth*.75'),true);
- run("hurt(expeditionShip('feed1'),1e5);hurt(expeditionShip('feed3'),1e5);updateSphereFlight(.1);updateSphereFlight(4.9)");
+ run("hurt(expeditionShip('feed1'),1e5);hurt(expeditionShip('feed3'),1e5);updateSphereFlight(.1);updateSphereFlight(4.89)");
  assert.equal(run('outerShot(0,0)'),'outerDome');run('updateSphereFlight(.11)');assert.equal(run('outerShot(0,0)'),undefined);
  run("flight.pos=[42,310,34];flight.pitch=.4;const lock=world.find(e=>e.spherePart==='outerAirlock');focusId=lock.id;pilotCommand('dock');updateFlight(3.4);save();const pos=flight.pos.slice();startPilot('classic');");
  assert.ok(run("expeditionState().outerFlight.lock.age>=3.4&&dist(pos,flight.pos)<.01&&flight.pitch< -1.45"));

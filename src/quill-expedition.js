@@ -945,6 +945,7 @@ function expeditionLoss(e,credit){
   selectExpedition();save();notify(e.name+' lost · expedition checkpoint restored');return true;
  }
  s.lost.push(role);delete s.ships[role];const paid=p.mission.expeditionPaid??=[],key=s.leg+'/'+role;
+ if(s.outerFlight&&e.feedIndex!=null)recordOuterGeneratorLoss(s);
  dropStorySalvage(e,'expedition',key);
  if(credit&&!paid.includes(key)){paid.push(key);p.kills++}
  if(e.plasmaGuard&&s.plasmaWatch)reinforcePlasmaSector(e,s);

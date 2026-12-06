@@ -199,8 +199,11 @@ function sphereOrders(){
  const s=expeditionState(),barrier=s.leg==='sphereBarrier',lost=s.lost.filter(k=>k.startsWith('feed')).length;
  if(s.innerFlight)return innerOrders(s);
  if(s.outerFlight){
-  const task=s.phase==='cross'?'Enter the outer airlock.':s.outerFlight.feedsMarked?'Destroy the four entrance generators.':s.outerFlight.wingsAt!=null?'Cover Kade as she locates the airlock.':'Follow the flight down past the ochre moon.';
-  return [task,s.phase==='feeds'?lost+' / 4 generators disabled':outerObjective(s)?.name];
+  const r=s.outerFlight;
+  if(s.phase==='cross')return ['Enter the outer airlock.',outerObjective(s)?.name];
+  if(r.cutAt!=null)return ['Approach the outer airlock.','Entrance shield draining'];
+  if(r.feedsMarked||r.earlyStrike)return ['Destroy the entrance generators.',lost+' / 4 generators disabled'];
+  return [r.wingsAt!=null?'Cover Kade as she locates the airlock.':'Follow the flight down past the ochre moon.',outerObjective(s)?.name];
  }
  return [({start:barrier?'Follow the four signals down to the sphere.':'Fly with Alpha to the city on the inner surface.',
   feeds:barrier?'Destroy the entrance generators.':'Break any two city power crystals.',
