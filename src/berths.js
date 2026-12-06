@@ -92,6 +92,7 @@ function contactFix(e){return e.cedarRetreat?cedarLock(e):e.landingRing||e.pos}
 // Authored encounters use the published sector coordinates for the port.
 function chartOrigin(e){return e.orbitalChart?.origin||e.pos}
 function navigationPoint(e){
+ if(surveyedHolePassage(e)&&flight.auto===e.id&&(flight.autoMode==='dock'||flight.autoMode==='use'))return holeDockMount(e);
  if(e.texasRing)return texasLaneApproach(e,flight.pos);
  if(e.texasSun||e.gammaStar){
   const atmosphere=e.gammaStar?gammaStars[e.gammaStar].atmosphere:texasSun.atmosphere;
