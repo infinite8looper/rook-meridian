@@ -204,7 +204,7 @@ for(const role of ['senet','rook','kade','tobin','doctor','mair','lookout','van-
 // native aspect ratio. The public screenshot keeps its gameplay controls.
 const senetDoorStudy={...scenes['tobin-back-door'],cleanFrame:true,viewport:{width:1672,height:941}};
 const senetDetailStudy={...senetDoorStudy,requireNativeWebGL:true,losslessStill:true,viewport:{width:3344,height:1882}};
-const senetTurnStudy={...senetDoorStudy,elapsed:0,viewport:{width:1672,height:942},motion:{frames:156,hz:24}};
+const senetTurnStudy={...senetDoorStudy,elapsed:5,viewport:{width:1672,height:942},motion:{frames:156,hz:24}};
 const senetDetailTurn={...senetTurnStudy,viewport:senetDetailStudy.viewport,requireNativeWebGL:true,losslessFrames:true};
 export const recipes={...scenes,...meshProbes,...castProbes,'study-senet-door':senetDoorStudy,'study-senet-detail':senetDetailStudy,'study-senet-turn':senetTurnStudy,'study-senet-detail-turn':senetDetailTurn};
 export function previewFilename(name){
