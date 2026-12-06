@@ -70,6 +70,25 @@ test('the apprentice still lifts the tool tin twice and records its receipt befo
  assert.ok(run('p.mission.tobinBench.inside&&draws.length>=2&&draws.every(dt=>dt===0)'));
 });
 
+test('the Beckford optical still observes the moving stone before submitting any room meshes',async()=>{
+ const run=game();
+ run(readFileSync(new URL('../scripts/previews/setup.js',import.meta.url),'utf8'));
+ run(`
+  Art.images.clear();loadFlightArt=()=>{};document.fonts={ready:Promise.resolve()};document.getAnimations=()=>[];
+  Image.prototype.decode=async()=>{};setTimeout=callback=>callback();
+  const steps=[],positions=[],advance=advanceBeckfordBench,draw=renderer.mesh;
+  advanceBeckfordBench=dt=>{if(dt)steps.push(dt);return advance(dt)};
+  renderer.mesh=(...args)=>{
+   if(args[0]==='Beckford stage')positions.push([p.mission.labBench.position,p.mission.labBench.approach,p.mission.labBench.observed]);
+   return draw(...args);
+  };
+ `);
+ await run('preparePreview('+JSON.stringify(scenes['beckford-optical-bench'])+')');
+ assert.deepEqual(Array.from(run('steps')),Array(20).fill(.05));
+ assert.ok(run('positions.length>=2&&positions.every(([position,approach,observed])=>position===12&&approach===1&&observed)'));
+ assert.equal(run("p.notebook[JSON.stringify(['artifact','kez-stone'])].source"),'Examined at Beckford');
+});
+
 test('the four loaner stills reach the selected bay view through the actual handover',async()=>{
  const files=['documentation.js','setup.js'].map(file=>readFileSync(new URL('../scripts/previews/'+file,import.meta.url),'utf8'));
  for(const name of ['hearth-loaner-airframe','hearth-loaner-gun','hearth-loaner-tag','hearth-handover']){

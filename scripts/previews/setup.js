@@ -157,13 +157,16 @@ async function preparePreview(scene){
   });
   paint=()=>renderTobinWorkshop(0);
  }else if(scene.kind==='beckfordLab'){
-  mission(3,'labMeeting',true);p.port='Beckford Research Station';spawnLocal();
-  p.mission.labLine=beckfordTalk.door.length+1;showBeckford();
-  if(lastPortTab!=='beckford')throw Error('Laboratory meeting did not open');
-  if(scene.inspect){
-    beckfordAction('bench');beckfordAction('right');for(let i=0;i<20;i++)renderBeckfordLab(.05);
+  withoutPreviewMeshes(()=>{
+   mission(3,'labMeeting',true);p.port='Beckford Research Station';spawnLocal();
+   p.mission.labLine=beckfordTalk.door.length+1;showBeckford();
+   if(lastPortTab!=='beckford')throw Error('Laboratory meeting did not open');
+   if(scene.inspect){
+    beckfordAction('bench');beckfordAction('right');
+    for(let i=0;i<20;i++)advanceBeckfordBench(.05);
     if(!p.mission.labBench.observed)throw Error('Missing optical examination');
-  }
+   }
+  });
   paint=()=>renderBeckfordLab(0);
  }else if(scene.kind==='iceChallenge'){
   mission(3,'wayfarer','hunters');p.wayfarerSurvey=1;p.port=null;spawnLocal();enterFlight();
