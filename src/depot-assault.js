@@ -353,7 +353,13 @@ function updateDepotAssault(dt) {
   const defenders=s.rally?.wings?s.rally.wings.lastSlot+1:depotDefenders.length;
   const clearSignal=!s.rally?.wings||s.rally.age-s.rally.impactAt>=24;
   if (s.destroyed && clearSignal&&s.down.length===defenders&&(!s.rally||cameraReleased&&!s.rally.calls?.length&&s.rally.age>=s.rally.voiceUntil)) {
+    if(s.rally?.wings?.support)p.mission.patrol.wreckPatrol={};
     for(const e of world.filter(e=>(e.bomber!==undefined||e.depotFlight!==undefined)&&!e.dead)){
+      if(p.mission.patrol?.wreckPatrol&&e.depotFlight!=null){
+        e.wreckGuard=e.depotFlight;e.patrolRole=depotGuardRoles[e.wreckGuard];e.kind='traffic';
+        delete e.bomber;delete e.depotFlight;delete e.searchWing;
+        continue;
+      }
       if(s.rally&&e.bomber!==undefined){
         e.patrolRole='kiln'+e.bomber;e.mission=true;e.kind='traffic';delete e.bomber;delete e.depotFlight;
         continue;

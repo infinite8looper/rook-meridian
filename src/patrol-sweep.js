@@ -52,6 +52,7 @@ function payPatrolBalance(){
 function tickReturnFlight(dt){
   const s=p.mission.patrol;
   s.homeTime=(s.homeTime||0)+dt;
+  wreckPatrolOrders(s);
   const i=s.homeHeard||0,call=homewardCalls[i];
   if(!call||s.homeTime<call[0])return;
   s.homeHeard=i+1;
@@ -68,6 +69,40 @@ function tickReturnFlight(dt){
   save();
 }
 
+// Retail M01b GotoVec fixes relative to the wreck at [57147,0,-52081].
+const depotGuardRoles=['slate0','slate1','kiln0','kiln1','slate2'];
+const depotGuardCourses={
+ clockwise:[[343,-100,861],[-1772,-100,606],[-1782,-100,-1254],[268,-100,-1339],[343,-100,861]],
+ counterclockwise:[[663,100,-279],[-802,150,-1914],[-2422,120,-289],[-802,100,1221],[663,150,-279]]
+};
+function wreckPatrolOrders(state){
+ const watch=state.wreckPatrol,time=state.homeTime||0;
+ if(!watch)return;
+ if(time>=3&&!watch.slate){
+  const lead=['slate0','slate1','slate2'].find(role=>patrolActor(role));
+  watch.slate={lead:lead||null,course:'clockwise',leg:0,order:0};
+ }
+ if(time>=8&&!watch.kiln)watch.kiln={lead:patrolActor('kiln0')?'kiln0':null,course:'clockwise',leg:0,order:0};
+ for(const [wing,start,originalLead,course] of [['slate',3,'slate0','clockwise'],['kiln',8,'kiln0','counterclockwise']]){
+  const patrol=watch[wing],cycle=Math.floor((time-start)/30);
+  if(!patrol||patrol.lead!==originalLead||!patrolActor(originalLead)||cycle<=patrol.order)continue;
+  patrol.order=cycle;patrol.course=course;patrol.leg=0;
+ }
+}
+function flyWreckPatrol(e,state,dt){
+ const kiln=e.wreckGuard===2||e.wreckGuard===3,patrol=state.wreckPatrol[kiln?'kiln':'slate'];
+ const lead=patrol?.lead&&patrolActor(patrol.lead);
+ if(!lead){e.cruise=false;e.vel=[0,0,0];return}
+ if(e!==lead){
+  const members=(kiln?['kiln0','kiln1']:['slate0','slate1','slate2']).filter(role=>patrolActor(role));
+  const place=members.indexOf(e.patrolRole);
+  followWingSlot(e,dt,place===1?[-45,0,14]:[45,0,14],lead);return;
+ }
+ const course=depotGuardCourses[patrol.course];
+ while(patrol.leg<course.length&&dist(e.pos,V.add(state.wreckWatch,course[patrol.leg]))<=600)patrol.leg++;
+ if(patrol.leg>=course.length){e.cruise=false;e.vel=[0,0,0];return}
+ depotCourse(e,V.add(state.wreckWatch,course[patrol.leg]),U.ships[e.model].speed,dt);
+}
 function homewardLogEntry(){
   const heard=p.homewardRecorded?homewardCalls.length:p.mission?.patrol?.homeHeard;
   if(!heard)return '';
@@ -102,6 +137,10 @@ function savePatrol(){
     }
     if(!e.patrolRole)continue;
     state.ships[e.patrolRole]={pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,health:e.health,shield:e.shield};
+    if(e.wreckGuard!=null){
+      state.ships[e.patrolRole]=combatShipSnapshot(e);
+      if(e.depotTube)state.ships[e.patrolRole].torpedoStock=e.torpedoStock;
+    }
     if(e.aggressed)state.ships[e.patrolRole].aggressed=true;
     if(e.retaliating)state.ships[e.patrolRole].retaliating=true;
   }
@@ -125,7 +164,13 @@ function buildPatrol(stage){
     delete mission.relievedCinder;
   }
   const start=patrolStart();
-  if(stage.homeward&&state.wreckWatch){
+  if(stage.homeward&&state.wreckPatrol){
+    for(const [slot,role] of depotGuardRoles.entries()){
+      const snapshot=state.ships[role];if(!snapshot||snapshot.lost)continue;
+      const [name,model]=depotPatrols[slot];
+      patrolShip(role,name,model,state.wreckWatch,{...depotSupportFit(slot),wreckGuard:slot});
+    }
+  }else if(stage.homeward&&state.wreckWatch){
     for(const [i,[name,model]] of depotPatrols.slice(2).entries()){
       if(state.ships['kiln'+i])patrolShip('kiln'+i,name,model,state.wreckWatch,{vesselClass:'Torpedo flight',maxHealth:140,scale:3.6,r:9});
     }
@@ -178,6 +223,7 @@ function steerPatrol(e,point,speed,dt){
 function movePatrolActor(e,dt){
   const state=p.mission.patrol,st=step(),ward=patrolActor('ward'),craft=patrolActor('cinder');
   if(e.patrolRole==='cinder'||e.patrolRole==='kestrel')return;
+  if(st.homeward&&state.wreckPatrol&&e.wreckGuard!=null){flyWreckPatrol(e,state,dt);return}
   if(st.homeward&&state.wreckWatch&&e.patrolRole.startsWith('kiln')){
     const angle=(state.homeTime||0)*.062+(e.patrolRole==='kiln0'?0:Math.PI);
     steerPatrol(e,V.add(state.wreckWatch,[380*Math.cos(angle),150,380*Math.sin(angle)]),85,dt);
