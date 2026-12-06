@@ -997,11 +997,11 @@ function hurt(e,damage,shieldDamage,kind,playerCredit=true,patrolCrossfire=false
  }
  if(e.cedarIndependentFeed!=null)(p.cedarFeedDamage??={})[e.cedarIndependentFeed]=e.health<=0?{down:true}:{health:e.health,shield:e.shield};
  if(e.spireFreighter)recordSpireFreighter(e);
- if(e.shelfBattery)(p.shelfBatteries??={})[e.name]=e.health<=0?{down:true}:{health:e.health,aggressed:e.aggressed,retaliating:e.retaliating};
+ if(e.shelfBattery&&!e.rockPlatform)(p.shelfBatteries??={})[e.name]=e.health<=0?{down:true}:{health:e.health,aggressed:e.aggressed,retaliating:e.retaliating};
  if(e.spireBattery)(p.spireBatteries??={})[e.spireBattery]=e.health<=0?{down:true}:{health:e.health,shield:e.shield};
- if(e.verdantBattery)(p.verdantBatteries??={})[e.verdantBattery]=e.health<=0?{down:true}:{health:e.health,shield:e.shield};
+ if(e.verdantBattery)(p.verdantBatteries??={})[e.verdantBattery]=e.health<=0?{down:true}:{health:e.health,shield:e.shield,aggressed:e.aggressed,retaliating:e.retaliating};
  if(e.frostlinePlatform!=null)(p.frostlinePlatforms??={})[e.frostlinePlatform]=e.health<=0?{down:true}:{health:e.health,shield:e.shield};
- if(e.iceBattery!==undefined)(p.lanternBatteries??={})[e.iceBattery]=e.health<=0?{down:true}:{health:e.health,shield:e.shield};
+ if(e.iceBattery!==undefined)(p.lanternBatteries??={})[e.iceBattery]=e.health<=0?{down:true}:{health:e.health,aggressed:e.aggressed,retaliating:e.retaliating};
  if(e.raidPilot&&e.outlawRole==='kade')e.health=Math.max(e.health,e.maxHealth*.1);
  if(e.icePilot&&(e.outlawRole==='kade'||e.outlawRole==='cutter0'||!e.outlawFoe&&!p.mission?.outlaw?.ice?.joined))e.health=Math.max(e.health,e.maxHealth*.10);
  if(p.riftSurvey&&p.mission?.expeditionState?.leg==='field'&&p.mission.expeditionState.glassContact&&e.expeditionRole==='kade')e.health=Math.max(e.health,e.maxHealth*.10);
@@ -1214,7 +1214,7 @@ function updateLocalWorld(dt,playerFrom){
    if(isHostile(e)&&dist(e.pos,flight.pos)<1500)updateDefenseBattery(e,flight,dt);
    continue;
   }
-  if(e.stationGuns||e.shelfBerth||e.shelfBattery){
+  if(e.stationGuns||e.shelfBerth||e.shelfBattery&&!e.rockPlatform){
    const victim=e.stationGuns?asterStationOpponent(e):shelfOpponent(e);
    if(e.furnaceWatch)e.watchShutter=clamp((e.watchShutter||0)+(victim?dt:-dt)*.8,0,1);
    if(victim)updateDefenseBattery(e,victim,dt);continue;

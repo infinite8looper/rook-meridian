@@ -533,20 +533,26 @@ Every rock platform carries one or two of the same gun: 131.8 hull damage, a 0.5
 |-|-|-|-|-|-|-|-|
 | Bw02 | Rift-5 | 25 | 12 and 13 on two sides | 2 | 7.698679 | 1,231.79 | 25, added |
 | Bw04 | Rift-11 | 3 | outlaws | 1 | 7.698679 | 1,231.79 | 3, existing |
-| Bw08 | Drift-23 | 10 | 7 company, 3 outlaw | 8 and 2 | 6.580067 and 7.698679 | 1,052.81 and 1,231.79 | 10 at 520, open |
+| Bw08 | Drift-23 | 10 | 7 company, 3 outlaw | 8 and 2 | 6.580067 and 7.698679 | 1,052.81 and 1,231.79 | Three ore lookouts restored. Seven company platforms still use the earlier fit. |
 | Ew02 | Hollow Dusk | 2 | outlaws | 2 | 14.426456 | 2,308.23 | 2, hull corrected from 680 |
 | Ew03 | Rift-41 | 3 | outlaws | 1 | 14.426456 | 2,308.23 | none, open |
 | Hi01 | Hollow Dawn | 4 | outlaws | 1 | 14.426456 | 2,308.23 | 4, added |
 | Hi02 | Hollow Crown | 4 | outlaws | 2 | 14.426456 | 2,308.23 | 4, added |
 | Iw01 | Far Passage | 2 | Unioners | 2 | 7.698679 | 1,231.79 | 2 near the miners’ berth |
 | Iw02 | Northwake | 6 | Xenos and Liberty Rogues | 2 | 7.698679 | 1,231.79 | Three at each faction’s berth |
-| Iw03 | Wayfarer | 3 | outlaws | 2 | 4.1084 | 657.34 | 3 at 520, open |
+| Iw03 | Wayfarer | 3 | outlaws | 2 | 4.1084 | 657.34 | Three ice-mounted batteries restored. |
 | Iw05 | Aster | 2 | Xenos | 1 | 4.1084 | 657.34 | Two at the fragment base |
 | Iw06 | Lens Reach | 6 | 3 and 3 | 2 | 4.1084 | 657.34 | none, open |
 
 The other frontier charts hold no weapon platform. Rift-5 flies a generated layout, so its 25 platforms are carried by one translation that centres the two outlaw bases on their charted midpoint. Hollow Crown’s four keep their charted offsets from the two jump holes they guard, and one is lifted 132 m clear of the enlarged world. Hollow Dawn’s four stand at the charted coordinates.
 
 The patrol-path comparison is not done. The census script prints each chart’s path labels and how many carry a combat encounter, from 2 in Hollow Dusk to 14 in Rift-7 and none in the two uncharted systems.
+
+### Wayfarer and Drift-23 rock emplacements
+
+At Wayfarer, all three Lane Hacker batteries use the ice platform and armour grade 9. The three Outcast lookouts at Drift-23 use the mineable rock and armour grade 13. The charts give no rotation for these six objects. The resulting flight hulls are 657.344 and 1,231.789 respectively. Neither fit lists a shield. Both carry a dorsal and a ventral Mk III turret. Each fires every 0.5 s, slews at 90° per second and sends a round at 1,222.20 m/s for 0.9 s. The original 131.8 hull yield uses the current combat conversion of 19.77 hull or 9.885 shield per hit. [Wayfarer chart](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/IW03/iw03.ini) · [Drift-23 chart](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BW08/bw08.ini) · [Solar loadouts](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SOLAR/loadouts.ini) · [Turret and munition](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/weapon_equip.ini#L24745-L24786)
+
+The archived 3DB files supplied the six envelope limits and both local mount positions and orientations per platform type. Rook generates the outcrop, anchors and service conduits for each installation. The ice example spans about 46 × 31 × 66 m and the ore example 59 × 24 × 45 m. The upward and downward bearings cover opposite hemispheres. The stationary structure blocks fire into its surface. Old saved damage retains the absolute remaining hull and a destroyed post stays absent. The seven company platforms use a separate manufactured hull, eight guns and two launchers. [Ice platform source blob](https://api.github.com/repos/HeIIoween/opensirius/git/blobs/ad5be26cbd5742cd1c7197beb16c1166fd0d7f42) · [Mineable platform source blob](https://api.github.com/repos/HeIIoween/opensirius/git/blobs/0e8022e50aa38c141f9a42d01bd1818b896dc9a9)
 
 ### Aster shipping lanes, defense stations and freight wrecks
 

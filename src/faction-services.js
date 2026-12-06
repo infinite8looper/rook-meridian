@@ -55,7 +55,7 @@ function isHostile(e){
  if(e&&piratePursuer(e))return true;
  if(e?.policeSlot!=null&&policeHostileTo(e.faction))return !e.dead&&!e.docked;
  if(e?.foundryWard)return false;
- if(e?.stationGuns||e?.shelfBerth||e?.shelfBattery)return !e.dead&&(!!e.aggressed||!!e.retaliating||factionStanding(e.faction)<=-40);
+ if(e?.stationGuns||e?.shelfBerth||e?.shelfBattery&&!e.rockPlatform)return !e.dead&&(!!e.aggressed||!!e.retaliating||factionStanding(e.faction)<=-40);
  if(e?.plasmaGuard||e?.ridgePatrol!=null||e?.evacHeavy&&p.mission?.expeditionState?.ridgeFlight)return !e.dead&&e.cloak<.99;
  if(e?.plasmaBattery)return !e.dead&&shellBatteryAwake(p.mission?.expeditionState?.plasmaWatch);
  if(e?.lairFeed&&p.mission?.lairChart)return !e.dead&&p.mission.expeditionState?.phase==='feeds';

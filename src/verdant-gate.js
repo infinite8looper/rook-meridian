@@ -25,6 +25,10 @@ function placeVerdantSurvey(){
  Object.assign(laneRoutePort('Cali Base'),{verdantGate:true,r:200});
  for(const [name,faction,positions] of verdantDefense)for(const [i,pos] of positions.entries()){
   const key=name+' '+(i+1),saved=p.verdantBatteries?.[key];if(saved?.down)continue;
+  if(faction==='Outcasts'){
+   add('traffic',key,pos.slice(),{verdantBattery:key,faction,...rockEmplacementFit('ore',i+1,saved)});
+   continue;
+  }
   add('traffic',key,pos.slice(),{verdantBattery:key,yardBattery:true,structure:true,scale:15,r:30,model:0,yaw:i*2.3,
    faction,maxHealth:520,health:520,shield:110,gunIndex:reliefGunIndex(),...saved});
  }

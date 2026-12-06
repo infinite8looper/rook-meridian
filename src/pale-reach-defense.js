@@ -191,6 +191,7 @@ function moveDefenseShip(e,dt){
 }
 function defenseMount(e,i){
  const b=V.basis(e.yaw,e.pitch||0,e.roll||0);
+ if(e.rockPlatform)return rockTurretMount(e,i,b);
  if(e.asterFreeport)return {b,anchor:mountToWorld(e.stationSeats[i],e.pos,b,e.scale)};
  if(e.foundryBattery){
   const seat=Landmarks.foundryBattery().seats[i];
@@ -216,7 +217,7 @@ function defenseMount(e,i){
  return {b,anchor};
 }
 function defenseBatteryPose(e,i){
- const {anchor,b}=defenseMount(e,i),axis=e.batteries?.[i]||b[2],size=e.asterFreeport?2.5:e.furnaceWatch?8.3:e.walkerPlatform?2.1:e.walkerRig!=null?1.6:e.shelfBerth?5.5:e.shelfBattery?2.5:e.cityGun!=null?13:e.outerBattery!=null?12:e.scale*.27,aim=equipmentAimBasis(axis,b);
+ const {anchor,b}=defenseMount(e,i),axis=e.batteries?.[i]||b[2],size=e.rockPlatform?3.2:e.asterFreeport?2.5:e.furnaceWatch?8.3:e.walkerPlatform?2.1:e.walkerRig!=null?1.6:e.shelfBerth?5.5:e.shelfBattery?2.5:e.cityGun!=null?13:e.outerBattery!=null?12:e.scale*.27,aim=equipmentAimBasis(axis,b);
  const age=simTime-(e.batteryFlash?.[i]??-10),recoil=Math.max(0,1-age/.36);
  const breech=V.add(anchor,V.mul(axis,-size*.23*recoil));
  const bore=e.evacHeavy||e.plasmaBattery||e.outerBattery!=null||e.cityGun!=null?[0,0,1.65]:[(e.batteryTube?.[i]??i) ? .24 : -.24,.19,1.66];
@@ -237,7 +238,7 @@ function updateDefenseBattery(e,victim,dt){
  e.fire=Math.max(0,(e.fire??1)-dt);e.batteries??=[];
  e.batteryReload??=[0,0];e.batteryFlash??=[];e.batteryTube??=[0,1];
  const industrial=isWalkerRig(e),base=U.guns[e.gunIndex],defaultWeapon=e.shelfBattery||e.shelfBerth||e.stationGuns?shelfWeapon(e,base):e.cityGun!=null?{...base,range:3000,projectileSpeed:1500}:base;
- const defaultDamage=e.foundryBattery?base.damage:e.shelfBerth?26.35:e.shelfBattery?13.18:e.cityGun!=null?15:e.escapeBattery&&!e.blockadeFoe?42:e.gunboat?7:10;
+ const defaultDamage=e.rockPlatform?defaultWeapon.damage:e.foundryBattery?base.damage:e.shelfBerth?26.35:e.shelfBattery?13.18:e.cityGun!=null?15:e.escapeBattery&&!e.blockadeFoe?42:e.gunboat?7:10;
 
  for(let i=0;i<defenseGunCount(e);i++){
   if(choirBatteryDark(e,i))continue;
@@ -245,8 +246,14 @@ function updateDefenseBattery(e,victim,dt){
   const {b,anchor}=defenseMount(e,i),lead=intercept(victim,weapon.projectileSpeed,anchor)||victim.pos;
   const desired=V.unit(V.sub(lead,anchor));
   if(e.cityGun!=null&&V.dot(V.unit(V.sub(anchor,e.pos)),desired)<-.05)continue;
-  const axis=e.batteries[i]=trackBatteryAxis(e.batteries[i]||b[2],desired,b,dt,e.foundryBattery?weapon.turnRate:e.furnaceWatch||e.stationGuns?Math.PI/2:0);
+  let tracking=desired;
+  if(e.rockPlatform&&V.dot(desired,b[1])<0){
+   const tangent=V.sub(desired,V.mul(b[1],V.dot(desired,b[1])));
+   tracking=V.len(tangent)>1e-6?V.unit(tangent):b[2];
+  }
+  const axis=e.batteries[i]=trackBatteryAxis(e.batteries[i]||b[2],tracking,b,dt,e.foundryBattery?weapon.turnRate:e.rockPlatform||e.furnaceWatch||e.stationGuns?Math.PI/2:0);
   e.batteryReload[i]=Math.max(0,(e.batteryReload[i]??0)-dt);
+  if(e.rockPlatform&&V.dot(desired,b[1])<0)continue;
   if(e.fire>0||e.batteryReload[i]>0||dist(anchor,victim.pos)>weapon.range||V.dot(desired,axis)<.96)continue;
   if((e.shelfBerth||e.shelfBattery||e.stationGuns)&&!shelfCanTrain(e,anchor,axis))continue;
   if(industrial&&!walkerClearBore(e,i,axis))continue;
@@ -271,7 +278,7 @@ function drawDefenseBattery(e,r,t,cut=null){
    if(!choirBatteryDark(e,i)&&(!cut||V.dot(V.sub(gun.muzzle,cut.origin),cut.axis)>=0))r.glow(gun.muzzle,'#87dae1',size*(gun.age<.12?.46:.10));continue;
   }
   r.mesh('cruiser-gun-cradle',Landmarks.cruiserCradle,anchor,size,b,0,'#ffffff',null,0,cut);
-  if(e.furnaceWatch)r.mesh('fragment watch turret',Landmarks.fragmentTurret,breech,size,aim,23,'#ffffff',null,0,cut);
+  if(e.rockPlatform||e.furnaceWatch)r.mesh('fragment watch turret',Landmarks.fragmentTurret,breech,size,aim,23,'#ffffff',null,0,cut);
   else r.mesh('cruiser-gun-barrels',Landmarks.cruiserBarrels,breech,size,aim,0,'#ffffff',null,0,cut);
   if(gun.age<.095&&(!cut||V.dot(V.sub(gun.muzzle,cut.origin),cut.axis)>=0))r.glow?.(gun.muzzle,'#ffdeb2',3);
  }

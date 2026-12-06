@@ -11,6 +11,7 @@ function recordObservation(type,id,name,source,details={},system=p.system){
   if(details.choirGate)entry.choirGate=true;
   if(details.cedarRetreat)entry.cedarRetreat=true;
   if(details.shelfBerth)entry.shelfBerth=true;
+  if(details.rockPlatform)Object.assign(entry,{shelfBattery:true,rockPlatform:details.rockPlatform,rockSerial:details.rockSerial});
   if(details.fixedTurrets){entry.fixedTurrets=details.fixedTurrets;entry.rackOpen=details.rackOpen}
   if(details.podPaint)entry.podPaint=details.podPaint;
   if(details.walkerWreck){entry.walkerWreck=true;entry.rackOpen=details.rackOpen}
@@ -72,7 +73,7 @@ function observeContact(e,source,system=p.system){
  if(isWalkerRig(e))return recordObservation('installation',[system,e.name],e.name,source,{walkerRig:e.walkerRig,furnaceMiner:e.furnaceMiner,walkerPlatform:e.walkerPlatform,walkerMineral:e.walkerMineral,cutterSeats:e.cutterSeats},system);
  if(e.walkerBuilding)return recordObservation('installation',[system,e.name],e.name,source,{veilPart:e.veilPart,walkerBuilding:true},system);
  if(e.veilPart&&e.kind!=='wreck')return recordObservation('installation',[system,e.name],e.name,source,{veilPart:e.veilPart},system);
- if(e.shelfBattery)return recordObservation('installation',[system,e.name],e.name,source,{shelfBattery:true,furnaceWatch:e.furnaceWatch,picket:e.picket},system);
+ if(e.shelfBattery)return recordObservation('installation',[system,e.name],e.name,source,{shelfBattery:true,furnaceWatch:e.furnaceWatch,picket:e.picket,rockPlatform:e.rockPlatform,rockSerial:e.rockSerial},system);
  if(e.spireBattery)return recordObservation('installation',[system,e.name],e.name,source,{spireBattery:true},system);
  if(e.verdantBattery)return recordObservation('installation',[system,e.name],e.name,source,{verdantBattery:true},system);
  if(e.iceBattery!==undefined)return recordObservation('installation',[system,e.name],e.name,source,{iceBattery:true},system);
@@ -153,6 +154,8 @@ function notebookNote(e){
  if(e.shelfBerth)return 'Someone put kitchens behind the amber windows on either side of the dock. Even from outside I could tell which shifts were home. The gun crews have separate stairs.';
  if(e.furnaceWatch)return furnaceWatchPosts[e.furnaceWatch-1].note;
  if(e.picket)return frontierBatteryNote(e);
+ if(e.rockPlatform==='ice'||e.iceBattery)return 'White fracture lines run between the steel anchors. I could see the second turret as soon as I dropped below the ice.';
+ if(e.rockPlatform==='ore'||e.verdantBattery&&e.name.startsWith('Verdant lookout'))return 'One gun above the ore, one below. Shear knew the voice from the upper station before the operator identified herself.';
  if(e.shelfBattery)return 'A pair of metal collars set into living-looking stone. I watched one barrel turn while its neighbour kept covering the fold.';
  if(e.silverSpire)return 'You can find Yae’s window by following the ore cage to the top of the rails. When the lift stops, the whole station seems to go quiet.';
  if(e.badlandsQuay)return "Two doors cut into the same rock. The red lamps lead under the crane. I saw Strider watching from the machine shop.";
@@ -163,7 +166,6 @@ function notebookNote(e){
  if(e.verdantBattery)return 'The lookouts can train both guns separately. Shear knew the voice at the eastern station before the operator identified herself.';
  if(e.hollowRelay)return 'Rowan kept the last envelope this relay sent to his father. From outside, you can see the dish turning above the sorting decks. The little amber windows belong to the receiving gallery.';
  if(e.bellStation&&e.oreChart)return 'Denny drew this on a corner of the shift map. Follow the old copper rings to the ore tip, then pick up the channel light. The coils let rocks through. A Directorate gunboat went this way with its lights down.';
- if(e.iceBattery)return 'The mine keeps three of these above the ice. Both pairs of barrels turn on their own cradles. The nearest one is almost two kilometres from the collar.';
  if(e.veilPart==='Prison yard cradle')return 'You can see through six of these frames from the end of the yard. There are footsteps painted along one rail. From a ship they look like stitches.';
  if(e.veilPart==='Prison laboratory')return 'Someone has etched the test pressure on each of the outer doors. The last figure is in a different hand.';
  if(e.veilPart==='Prison pressure works')return 'Every exposed pipe has two isolation valves. A long way to come for a spare washer.';
@@ -309,6 +311,15 @@ function notebookModel(e,r){
   const size=e.walkerPlatform?.048:e.cutterSeats?.022:.031,entity={...e,pos:[0,0,0],scale:1,yaw:0,pitch:0,roll:0};
   const visitor={mesh:(key,build,pos,k,axes,...material)=>r.mesh(key,build,V.mul(V.add(pos,[0,0,e.cutterSeats?48:0]),size),k*size,axes,...material)};
   return {mesh:e.walkerPlatform?Landmarks.walkerServiceDeck():Landmarks.walkerMiner(e.walkerRig),size,position:[0,0,0],fieldOnly:true,extra:()=>visitWalkerRig(entity,visitor,V.basis(),gameClock)};
+ }
+ // Early notebook entries kept only the installation name and survey flag.
+ const oldRock=e.iceBattery?'ice':e.verdantBattery&&e.name.startsWith('Verdant lookout')?'ore':null;
+ if(e.rockPlatform||oldRock){
+  const type=e.rockPlatform||oldRock,serial=e.rockSerial||Number(e.name.split(' ').at(-1)),size=.08;
+  const entity={rockPlatform:type,rockSerial:serial,shelfBattery:true,pos:[0,0,0],scale:1,yaw:0,pitch:0,roll:0};
+  const visitor={mesh:(key,build,pos,scale,axes,...material)=>r.mesh(key,build,V.mul(pos,size),scale*size,axes,...material)};
+  return {mesh:Landmarks.rockEmplacement(type,serial).skin,size,position:[0,0,0],fieldOnly:true,
+   extra:()=>visitRockEmplacement(entity,visitor,V.basis(),gameClock)};
  }
  if(e.shelfBattery||e.shelfBerth){
   const base=!!e.shelfBerth,size=e.furnaceWatch?.018:base?.014:.105,entity={...e,kind:base?'station':'traffic',r:base?215:32,scale:1,pos:[0,0,0],yaw:0,pitch:0,roll:0};
