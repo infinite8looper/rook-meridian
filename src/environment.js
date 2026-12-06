@@ -71,7 +71,8 @@ function setupEnvironment(){hazardZones=(EnvironmentZones[p.system]||[]).map(([n
  if(chartedRift41())placeRift41Radiation();
  if(chartedRift5())hazardZones=hazardZones.filter(z=>z.name!=='Silent Front');
  const primary=frontierPrimary();
- if(primary)hazardZones.push({name:primary.name,kind:'stellar atmosphere',pos:primary.lethalCenter||primary.pos,r:primary.atmosphere,star:primary});
+ if(chartedGammaStars())hazardZones.push({name:gammaStars.companion.name,kind:'stellar atmosphere',pos:gammaStars.companion.pos,r:gammaStars.companion.atmosphere,star:gammaStars.companion});
+ if(primary)hazardZones.push({name:primary.name,kind:'stellar atmosphere',pos:chartedGammaStars()?primary.pos:primary.lethalCenter||primary.pos,r:primary.atmosphere,star:primary});
  if(chartedTexasWorlds())placeTexasAtmospheres();
  if(chartedTexasFields())placeNegraClouds();
  if(chartedNorthwake())hazardZones.push({name:'Atka',kind:'planetary atmosphere',pos:northwakeAtmosphere.pos,r:2100,star:northwakeAtmosphere});

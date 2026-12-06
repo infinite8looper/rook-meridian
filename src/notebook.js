@@ -113,6 +113,7 @@ function observeContact(e,source,system=p.system){
  const details={model:e.model||0};if(e.texasRing)details.texasRing=true;if(e.choirGate)details.choirGate=true;
  if(e.neutronStar)details.neutronStar=true;
  if(e.texasSun)details.texasSun=true;
+ if(e.gammaStar)details.gammaStar=e.gammaStar;
  if(e.texasWorld)details.texasWorld=true;
  if(e.texasDepot){details.texasDepot=true;details.rackOpen=e.podHP===0}
  if(e.kind==='planet'){
@@ -145,6 +146,7 @@ function notebookReconcile(){
 }
 function notebookNote(e){
  if(e.texasDepot)return e.rackOpen?'The fourth arm of the cross is empty.':'Only the fourth arm of the cross carries anything. Its green enamel is scraped away at the mounting collar.';
+ if(e.gammaStar)return gammaStars[e.gammaStar].note;
  if(e.texasSun)return 'The white disk was still small in the glass when the hull alarm sounded. I took the reading from fifteen kilometres out.';
  if(e.texasWorld){
   const body=texasWorlds.find(w=>w.name===e.name);if(body)return body.note;
@@ -311,6 +313,7 @@ function isLanternNotebookEntry(e){
  return e.type==='station'&&e.system==='Magellan'&&e.name==='Mactan Base'&&p.wayfarerSurvey;
 }
 function notebookModel(e,r){
+ if(e.gammaStar)return {key:'Twin Beacon '+e.gammaStar,mesh:gammaPhotosphere(e.gammaStar),size:2,position:[0,0,0],mode:28};
  if(e.texasSun)return {key:'Cinder Reach photosphere',mesh:texasPhotosphere(),size:2,position:[0,0,0],mode:28};
  if(e.neutronStar)return {mesh:r.sphere,fieldOnly:true,size:.35,position:[0,0,0],extra:()=>drawRift41Star(r,[0,0,0],.35,gameClock)};
  if(e.type==='capital'&&(e.design==='cedarDestroyer'||e.name==='JFS Crown Finch'&&e.model===37)){

@@ -98,6 +98,15 @@ function worldAtlasPainter(identity,kind,weather,width,height){
  }
  const pixels=new Uint8ClampedArray(width*height*4);
  function row(j){
+  if(kind==='greenHalo'){
+   for(let i=0;i<width;i++){
+    const d=Math.hypot(2*(i+.5)/width-1,2*(j+.5)/height-1),at=(j*width+i)*4;
+    const halo=.55*Math.exp(-9*d)+.16*Math.exp(-((d-.24)**2)/.002);
+    pixels[at]=0;pixels[at+1]=230-26*d;pixels[at+2]=204-153*d;
+    pixels[at+3]=255*halo*(1-smooth(unit((d-.72)/.28)));
+   }
+   return;
+  }
   // The GPU clamps at the top and bottom texels. Sampling their centres as
   // latitude rings would project different colours onto a single polar point.
   const pole=j===0||j===height-1;
@@ -150,9 +159,15 @@ function worldAtlasPainter(identity,kind,weather,width,height){
    const hill=noise(a*11+7,b*11+13,c*11-3),ridge=noise(a*34,b*34+15,c*34+9);
    const grain=noise(a*105+7,b*105-4,c*105),fine=noise(a*302,b*302,c*302+9);
    const relief=hill*.26+ridge*.13+grain*.055+fine*.022;
-   if(kind==='whiteStar'){
+   if(kind==='whiteStar'||kind==='redStar'||kind==='blueStar'){
     const hot=unit(.66+plate*.12+hill*.09+ridge*.13+grain*.09+fine*.05);
-    pixels[index]=178+74*hot;pixels[index+1]=204+49*hot;pixels[index+2]=234+21*hot;
+    if(kind==='redStar'){
+     pixels[index]=209+46*hot;pixels[index+1]=46+97*hot;pixels[index+2]=13+48*hot;
+    }else if(kind==='blueStar'){
+     pixels[index]=150+100*hot;pixels[index+1]=178+75*hot;pixels[index+2]=239+16*hot;
+    }else{
+     pixels[index]=178+74*hot;pixels[index+1]=204+49*hot;pixels[index+2]=234+21*hot;
+    }
     pixels[index+3]=255;continue;
    }
    if(kind==='neutron'){

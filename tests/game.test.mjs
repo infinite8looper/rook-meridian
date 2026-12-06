@@ -7419,7 +7419,7 @@ test('every charted planet has reproducible individual geography and weather in 
  }
  for(const layer of [0,1]){
   const active=records.filter(([surface,weather])=>{
-   assert.equal(!!weather,!['crater','redMoon','blueMoon','whiteStar'].includes(surface.kind));
+   assert.equal(!!weather,!['crater','redMoon','blueMoon','whiteStar','redStar','blueStar'].includes(surface.kind));
    return layer===0||weather;
   });
   const hashes=active.map(pair=>digest(pair[layer]));

@@ -44,12 +44,7 @@ function placeTexasAtmospheres(){
   star:{lethalRadius:w.lethalRadius,damage:2000000}});
 }
 function texasPhotosphere(){
- const lon=72,lat=44,mesh=sphereMesh(lon,lat);
- mesh.surfaceAtlas=planetSurfacePath({name:texasSun.name,texture:'whiteStar'},'Texas');mesh.uv=[];
- for(let i=0;i<lon;i++)for(let j=0;j<lat;j++)
-  for(const [di,dj] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]])mesh.uv.push((i+di)/lon,1-(j+dj)/lat);
- for(let i=0;i<mesh.c.length;i+=3){mesh.c[i]=.88;mesh.c[i+1]=.94;mesh.c[i+2]=1}
- return mesh;
+ return stellarPhotosphere({name:texasSun.name,texture:'whiteStar'},'Texas',[.88,.94,1]);
 }
 
 // Li04's two fighter slots precede its transport in the persistent salvage ledger.

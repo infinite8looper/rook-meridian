@@ -15,7 +15,7 @@ const worldMaps=new Map(),activeWorldArt=new Set();
 function planetSurfacePath(body,system){
  const kind=body.texture||'terran',identity=JSON.stringify([system,body.name]);
  const root='art/worlds/generated/'+encodeURIComponent(kind)+'/'+encodeURIComponent(identity);
- const surface=root+'/terrain',airless=['crater','redMoon','blueMoon','whiteStar'].includes(kind),weather=airless?null:root+'/weather';
+ const surface=root+'/terrain',airless=['crater','redMoon','blueMoon','whiteStar','redStar','blueStar'].includes(kind),weather=airless?null:root+'/weather';
  if(!worldMaps.has(surface)){
   const material=airless?['art/orbital-stone.webp',6]:orbitalMaterials['art/planet-'+(kind==='dyson'?'volcanic':kind)+'.webp']||orbitalMaterials['art/planet-terran.webp'];
   orbitalMaterials[surface]=[...material,weather,planetWeatherOpacity[kind]??.29,.00008+(hash(identity+'|wind')/4294967296)*.00012];
@@ -23,6 +23,14 @@ function planetSurfacePath(body,system){
   if(weather)worldMaps.set(weather,{identity,kind,weather:true,width:1024,height:512});
  }
  return surface;
+}
+function stellarPhotosphere(star,system,color){
+ const lon=72,lat=44,mesh=sphereMesh(lon,lat);
+ mesh.surfaceAtlas=planetSurfacePath(star,system);mesh.uv=[];
+ for(let i=0;i<lon;i++)for(let j=0;j<lat;j++)
+  for(const [di,dj] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]])mesh.uv.push((i+di)/lon,1-(j+dj)/lat);
+ for(let i=0;i<mesh.c.length;i+=3){mesh.c[i]=color[0];mesh.c[i+1]=color[1];mesh.c[i+2]=color[2]}
+ return mesh;
 }
 let worldWorker=null,worldWorkerUnavailable=false,worldJob=0;
 const worldJobs=new Map();

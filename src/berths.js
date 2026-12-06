@@ -93,7 +93,11 @@ function contactFix(e){return e.cedarRetreat?cedarLock(e):e.landingRing||e.pos}
 function chartOrigin(e){return e.orbitalChart?.origin||e.pos}
 function navigationPoint(e){
  if(e.texasRing)return texasLaneApproach(e,flight.pos);
- if(e.texasSun){const axis=V.unit(V.sub(flight.pos,e.pos));return V.add(e.pos,V.mul(V.len(axis)?axis:[0,1,0],texasSun.atmosphere+800))}
+ if(e.texasSun||e.gammaStar){
+  const atmosphere=e.gammaStar?gammaStars[e.gammaStar].atmosphere:texasSun.atmosphere;
+  const axis=V.unit(V.sub(flight.pos,e.pos));
+  return V.add(e.pos,V.mul(V.len(axis)?axis:[0,1,0],atmosphere+800));
+ }
  if(e.neutronStar){
   const star=rift41Star,axis=V.unit(V.sub(flight.pos,star.lethalCenter));
   return V.add(star.lethalCenter,V.mul(V.len(axis)?axis:[0,1,0],star.lethalRadius+800));
