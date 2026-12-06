@@ -71,16 +71,41 @@ function drawBuiltGateGlow(e,r,t){
  }
 }
 
-function gateVortexImage(){
- const side=128,canvas=document.createElement('canvas');canvas.width=canvas.height=side;
- const ctx=canvas.getContext('2d'),pixels=ctx.createImageData(side,side);
- for(let y=0;y<side;y++)for(let x=0;x<side;x++){
-  const u=2*(x+.5)/side-1,v=2*(y+.5)/side-1,r=Math.hypot(u,v),a=Math.atan2(v,u);
-  const phase=3*a+10*r+1.3*Math.sin(7*u+3*v)+.7*Math.cos(13*v-4*u);
-  const arms=(.5+.5*Math.cos(phase))**4;
-  const grain=.5+.5*Math.sin(51*u-32*v+2*Math.cos(7*phase))*Math.cos(21*v+13*u);
-  const glow=Math.exp(-1.6*r*r)*clamp(1-r,0,1)**1.6*(.035+.7*arms*(.19+.81*grain));
-  const i=4*(y*side+x);pixels.data[i]=204;pixels.data[i+1]=204;pixels.data[i+2]=130;pixels.data[i+3]=255*glow;
+let gateVortexMaterial,gateVortexQueued=false;
+function gateVortexImage(rows=256){
+ const side=256;
+ if(!gateVortexMaterial){
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=side;
+  const ctx=canvas.getContext('2d');
+  gateVortexMaterial={canvas,ctx,pixels:ctx.createImageData(side,side),row:0};
  }
- ctx.putImageData(pixels,0,0);return canvas;
+ const material=gateVortexMaterial,{canvas,ctx,pixels}=material;
+ if(!pixels)return canvas;
+ const end=Math.min(side,material.row+rows);
+ for(let y=material.row;y<end;y++)for(let x=0;x<side;x++){
+  const u=2*(x+.5)/side-1,v=2*(y+.5)/side-1,r=Math.hypot(u,v),a=Math.atan2(v,u);
+  const twist=a+3.7*r+1.1*(holeNoise(4*u+3,4*v-7)-.5);
+  const xRing=r*Math.cos(twist),yRing=r*Math.sin(twist);
+  const cloud=holeCloudGrain(xRing*9+12,yRing*14-4);
+  const grit=holeNoise(xRing*39+11,yRing*58-17);
+  const knots=clamp((cloud+.21*grit-.42)*2.6,0,1);
+  const arms=(.5+.5*Math.cos(3*twist+7*cloud))**3;
+  const glow=Math.exp(-1.7*r*r)*clamp(1-r,0,1)**1.4*(.03+knots*knots*(.16+.68*arms));
+  // The emitter's yellow tint multiplies a pale blue-gray cloud texture.
+  const cool=clamp(1-r,0,1),i=4*(y*side+x);
+  pixels.data[i]=204*(1-.15*cool);pixels.data[i+1]=204*(1-.11*cool);
+  pixels.data[i+2]=130;pixels.data[i+3]=255*glow;
+ }
+ material.row=end;
+ if(end<side)return null;
+ ctx.putImageData(pixels,0,0);material.pixels=null;return canvas;
+}
+
+// Spread the texture bake across idle slices before an occupied terminal needs it.
+function warmGateVortex(){
+ if(gateVortexQueued||typeof HTMLCanvasElement==='undefined')return;
+ gateVortexQueued=true;
+ const schedule=typeof requestIdleCallback==='function'?fn=>requestIdleCallback(fn,{timeout:180}):fn=>setTimeout(fn,16);
+ const advance=()=>{if(!gateVortexImage(12))schedule(advance)};
+ schedule(advance);
 }

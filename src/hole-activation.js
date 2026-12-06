@@ -9,12 +9,12 @@ function holeActivationImage(path){
  if(name==='gate-vortex'){const img=gateVortexImage();holeActivationImages.set(path,img);return img}
  if(name.startsWith('exit-')){const img=emergenceCard(name);holeActivationImages.set(path,img);return img}
  if(name==='atlas'){
-  const atlas=document.createElement('canvas');atlas.width=256;atlas.height=256;
+  const atlas=document.createElement('canvas');atlas.width=256;atlas.height=512;
   const ctx=atlas.getContext('2d');
   ctx.drawImage(holeActivationImage('hole-activation/flash'),0,0);
   ctx.drawImage(holeActivationImage('hole-activation/dyson-0'),64,0);
   ctx.drawImage(holeActivationImage('hole-activation/exit-8'),128,0);
-  ctx.drawImage(holeActivationImage('hole-activation/gate-vortex'),0,128);
+  ctx.drawImage(holeActivationImage('hole-activation/gate-vortex'),0,256);
   holeActivationImages.set(path,atlas);return atlas;
  }
  const lavender=/^dyson-([0-8])$/.exec(name);
@@ -136,12 +136,12 @@ function paintHoleActivationQuads(r){
   const vortex=tile==='gate-vortex',gate=tile.startsWith('gate-')&&!vortex,fade=gate?Number(tile.slice(5))/8:0;
   const red=gate?(165+90*fade)/255:exit ? .4902+.5098*Number(tile.slice(5))/8 : tile==='ring'?245/255:tint;
   const blue=gate?(218+37*fade)/255:tile==='ring'?192/255:1;
-  const origin=exit?128:dyson?64:0,top=vortex?128:0,extent=exit||vortex?127:63;
+  const origin=exit?128:dyson?64:0,top=vortex?256:0,extent=vortex?255:exit?127:63;
   const horizontal=axes?axes[0]:right,vertical=axes?axes[1]:up;
   for(const [x,y] of holeCloudCorners){
    for(let axis=0;axis<3;axis++)data[cursor++]=pos[axis]+.5*width*(x*horizontal[axis]+y*vertical[axis]);
    data[cursor++]=(origin+.5+(x+1)*extent/2)/256;
-   data[cursor++]=(top+.5+(1-y)*extent/2)/256;
+   data[cursor++]=(top+.5+(1-y)*extent/2)/512;
    data[cursor++]=red;data[cursor++]=red;data[cursor++]=blue;data[cursor++]=alpha;
   }
  }

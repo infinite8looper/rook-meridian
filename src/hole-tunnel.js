@@ -115,6 +115,7 @@ function holeTunnelLoadingImage(){
  g.fillStyle=fog;g.fillRect(0,0,128,128);holeLoadingImage=canvas;return canvas;
 }
 function prefetchHoleTunnel(){
+ warmGateVortex();
  Art.cache(holeTunnelAperture);Art.cache(holeTunnelWave);Art.cache(holeTunnelStreak);
  for(const layer of holeTunnelWalls)Art.cache(layer.material);
 }
