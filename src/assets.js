@@ -1,4 +1,9 @@
 globalThis.SIRIUS_ART={
+  "art/aster-cloud-core.webp": "assets/art/aster-cloud-core.webp",
+  "art/aster-cloud-0.webp": "assets/art/aster-cloud-0.webp",
+  "art/aster-cloud-1.webp": "assets/art/aster-cloud-1.webp",
+  "art/aster-cloud-2.webp": "assets/art/aster-cloud-2.webp",
+  "art/aster-cloud-3.webp": "assets/art/aster-cloud-3.webp",
   "art/arrival-family.webp": "assets/art/arrival-family.webp",
   "art/arrival-travelwear.webp": "assets/art/arrival-travelwear.webp",
   "art/arrival-survivors.webp": "assets/art/arrival-survivors.webp",

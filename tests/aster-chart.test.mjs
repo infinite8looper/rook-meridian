@@ -179,3 +179,32 @@ test('Aster clouds drift independently and light the visible gas between the rec
   return grains.length>0&&grains.length<=50&&grains.every(([r,g,b])=>r<g&&g<b);
  })()`));
 });
+
+test('Aster’s exterior banks follow the three original field sizes and stay attached to the chart through camera roll',()=>{
+ const run=aster();
+ const rows=json(run,`hazardZones.filter(z=>z.banks).map(z=>{
+  const b=z.banks,profile=asterClouds.find(c=>c.name===z.name),repeat=asterCloudBanks(profile,z);
+  return [b.length,profile.bitRadius,b.every(k=>k.radius>=profile.bitRadius*.8&&k.radius<=profile.bitRadius*1.2),
+   new Set(b.map(k=>k.variant)).size,JSON.stringify(b)===JSON.stringify(repeat),b.some(k=>k.drift>0)];
+ })`);
+ assert.deepEqual(rows.map(row=>row[1]),[8000,12000,7000]);
+ assert.ok(rows.every(([count,,sizes,kinds,stable,moving])=>count>=9&&count<=15&&sizes&&kinds>=2&&stable&&moving));
+ const pictures=json(run,`[0,.75].map(roll=>{
+  const cards=[],camera={eye:[0,0,-90000],basis:V.basis(0,0,roll)};
+  drawAsterCloudBanks({fog:{density:0},card:(...args)=>cards.push(args)},camera,20);
+  return cards;
+ })`);
+ assert.ok(pictures[0].length>=20);
+ for(const [i,a] of pictures[0].entries()){
+  const b=pictures[1][i];assert.deepEqual(a.slice(0,3),b.slice(0,3));
+  if(a[0].endsWith('core.webp'))assert.equal(a[3],b[3]);
+  else assert.ok(Math.abs(Math.cos(a[3]-b[3])-Math.cos(.75))<1e-9);
+  assert.ok(a[5]>0&&a[5]<=1);
+ }
+ const pole=json(run,`[-.00001,.00001].map(offset=>{
+  const orientations=[],camera={eye:[0,-90000,0],basis:V.basis(0,Math.PI/2+offset,0)};
+  drawAsterCloudBanks({fog:{density:0},card:(path,pos,width,angle)=>orientations.push(angle)},camera,20);
+  return orientations;
+ })`);
+ assert.ok(pole[0].length>0&&pole[0].every((a,i)=>Math.cos(a-pole[1][i])>.999));
+});
