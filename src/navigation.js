@@ -159,7 +159,7 @@ function placeJumpArrival({e,previous,axis,holePassage=false}){
  if(!reciprocal)return;
  const nativeHole=reciprocal.holeChart&&p.jumpHoleSurveys?.[p.system];
  const nativeGate=e.builtGate&&reciprocal.builtGate&&e.kind==='gate'&&reciprocal.kind==='gate';
- if(!p.mission&&(nativeHole||nativeGate)){
+ if(independentPassageFlight()&&(nativeHole||nativeGate)){
   const basis=V.basis(reciprocal.yaw,reciprocal.pitch,reciprocal.roll);
   flight.pos=solarReleasePosition(reciprocal,basis,holePassage?2000*holeBrake:0);
   // The native ship looks down local -Z. Rook's nose is +Z.
@@ -184,7 +184,7 @@ function placeJumpArrival({e,previous,axis,holePassage=false}){
 // Seven seconds in the outgoing tunnel precede three in the receiving system.
 // JumpInAction then brakes for one second. The controls unlock one second later.
 const holeJumpOut=7,holeTunnelIn=3,holeBrake=1,holeClear=1;
-function surveyedHolePassage(e){return !!e?.holeChart&&!!p.jumpHoleSurveys?.[p.system]&&!p.mission}
+function surveyedHolePassage(e){return !!e?.holeChart&&!!p.jumpHoleSurveys?.[p.system]&&independentPassageFlight()}
 const gateJumpLaunch=1.5,gateJumpExit=[1.039,-.8785,215.8084];
 function solarPassage(e,phase,end=null,tunnelSeed=hash(e.holeChart?.nickname||locationKey(e))){
  if(phase==='launch'){

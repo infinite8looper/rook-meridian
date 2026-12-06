@@ -162,10 +162,10 @@ const builtGateCharts={
  ],
 };
 
-function surveyedBuiltGate(e){return !!e?.builtGate&&!p.mission}
+function surveyedBuiltGate(e){return !!e?.builtGate&&independentPassageFlight()}
 function builtGatePoint(e,point){return mountToWorld(point,e.pos,V.basis(e.yaw,e.pitch,e.roll),1)}
 function openBuiltGateChart(restore,arrival){
- if(!builtGateCharts[p.system]||p.mission||p.slot!=='free'&&(p.slot!=='classic'||p.chapter<13))return false;
+ if(!builtGateCharts[p.system]||!independentPassageFlight()||!surveyPilotEligible())return false;
  if(p.builtGateSurveys?.[p.system])return true;
  if(restore&&p.loc&&!p.port&&!arrival)return false;
  (p.builtGateSurveys??={})[p.system]=true;
