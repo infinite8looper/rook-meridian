@@ -170,3 +170,25 @@ test('the patrols arriving after all four losses leave an already open airlock u
  assert.ok(run("expeditionState().phase==='cross'&&r().moonLosses===4&&!lines().some(k=>['outerOne','outerTwo','outerDrop'].includes(k))&&!world.some(e=>e.spherePart==='outerDome')"));
  assert.ok(run("outerVictim(expeditionShip('outer0-0'),expeditionState())===flight"));
 });
+
+test('the pilot can request docking during the five-second discharge, cancel, and return after scouting the opening',()=>{
+ const run=outerFlight();
+ run(`const lock=()=>world.find(e=>e.spherePart==='outerAirlock'),clear=()=>pilotControlState('dock',lock(),'manual').available;
+  const blocked=!clear();for(let i=0;i<4;i++)lose(i);const canQueue=clear();
+  flight.pos=[40,330,20];focusId=lock().id;pilotCommand('dock');const queued=r().dockRequested&&!r().lock;
+  keyFlight('Escape',{});startPilot('classic');const cancelled=!r().dockRequested;
+  focusId=lock().id;pilotCommand('dock');pilotCommand('dock');startPilot('classic');tick(5.02);const flewThroughMarker=expeditionState().aligned&&!r().lock&&!r().dockRequested;
+  flight.pos=[0,900,950];focusId=lock().id;pilotCommand('dock');const approach=r().dockRequested&&flight.auto!=null;
+  flight.pos=[0,330,0];tick(.01);const automatic=!!r().lock;reload();`);
+ assert.ok(run('blocked&&canQueue&&queued&&cancelled&&flewThroughMarker&&approach&&automatic&&!!r().lock'));
+});
+
+test('saved early docking clearance starts the alignment only after the entrance shield has fallen',()=>{
+ const run=outerFlight();
+ run(`flight.pos=[45,320,30];for(let i=0;i<4;i++)lose(i);
+  const lock=world.find(e=>e.spherePart==='outerAirlock');focusId=lock.id;pilotCommand('dock');tick(3);reload();
+  tick(1.99);const waiting=!!r().dockRequested&&!r().lock&&world.some(e=>e.spherePart==='outerDome');
+  tick(.02);const started=!!r().lock&&!world.some(e=>e.spherePart==='outerDome');
+  for(let i=0;i<165&&expeditionLeg()==='sphereBarrier';i++)tick(.05);`);
+ assert.ok(run("waiting&&started&&expeditionLeg()==='sphereCity'"));
+});

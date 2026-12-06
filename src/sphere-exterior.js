@@ -228,10 +228,14 @@ function updateOuterSphere(s,dt){
   r.centre=true;if(!r.earlyStrike)queueFlightOrders(r,'outerLock','outerAssign');save();
  }
  if(!r.feedsMarked&&r.heard.includes('outerAssign')){r.feedsMarked=true;if(s.phase!=='cross')expeditionPhase('feeds')}
- if(r.cutAt!=null&&r.clock>=r.cutAt+5&&s.phase!=='cross')expeditionPhase('cross');
- if(s.phase==='cross'&&!s.aligned&&dist(flight.pos,[0,330,0])<250){
-  const guiding=!!flight.auto||r.dockRequested;
-  s.aligned=true;world=world.filter(e=>!e.expeditionMark);flight.auto=null;selectExpedition();if(guiding)startOuterLock(r);save();
+ if(r.cutAt!=null&&r.clock>=r.cutAt+5&&s.phase!=='cross'){
+  expeditionPhase('cross');
+  if(r.dockRequested)requestOuterLock(world.find(e=>e.spherePart==='outerAirlock'));
+ }
+ if(s.phase==='cross'&&!r.lock&&(!s.aligned||r.dockRequested)&&dist(flight.pos,[0,330,0])<250){
+  s.aligned=true;world=world.filter(e=>!e.expeditionMark);
+  if(r.dockRequested)startOuterLock(r);
+  selectExpedition();save();
  }
  if(s.crossed){
   for(const key of r.calls){const [actor,line]=sphereTalk[key];recordTransmission(line,actor)}
@@ -255,7 +259,10 @@ function outerLockTarget(e){
 function requestOuterLock(e){
  if(!outerLockTarget(e)||!outerSphereActive())return false;
  const s=expeditionState(),r=s.outerFlight;
- if(s.phase!=='cross'){notify('Outer airlock shield is still carrying current');return true}
+ if(s.phase!=='cross'){
+  if(r.cutAt==null){notify('Outer airlock shield is still carrying current');return true}
+  r.dockRequested=true;notify('Docking clearance received · waiting for shield discharge');save();return true;
+ }
  if(r.lock)return true;
  const point=[0,330,0];
  if(dist(point,flight.pos)<250||s.aligned&&Math.hypot(flight.pos[0],flight.pos[2])<195&&flight.pos[1]<330){

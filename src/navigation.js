@@ -473,6 +473,7 @@ function maneuver(kind,e=target(),keepCourse=false){
  if(kind==='formation')e=patrolFormationLeader(e)||e;
  if(kind==='formation'&&dispatch&&['kade','ward'].includes(e.expeditionRole)){notify('You lead this flight. Kade and Ward will follow you.');return}
  if(flight.portRequest&&(kind!=='dock'||flight.portRequest.port!==e.id))clearPortRequest();
+ if(state?.outerFlight?.dockRequested&&!outerLockTarget(e))delete state.outerFlight.dockRequested;
  if(!keepCourse)flight.localCourse=null;
  flight.gateQueued=false;flight.berthQueued=false;
  flight.auto=e.id;flight.trafficHold=null;flight.autoMode=kind;flight.cruise=false;flight.charge=0;flight.engineKill=false;focusId=e.id;
@@ -480,7 +481,9 @@ function maneuver(kind,e=target(),keepCourse=false){
  notify((kind==='dock'?'Docking approach':kind==='formation'?'Joining formation':'Go to')+' · '+e.name)
 }
 function manualFlight(){
- const outer=p.mission?.expeditionState?.outerFlight;if(outer){delete outer.dockRequested;if(outer.lock){delete outer.lock;save()}}
+ const outer=p.mission?.expeditionState?.outerFlight;
+ const cancelLock=outer?.dockRequested||outer?.lock;
+ if(cancelLock){delete outer.dockRequested;delete outer.lock}
  if(p.mission?.expeditionState?.forgeConvoy){
   if(transit?.lane){notify('Freight line coupled · manual flight at the last relay');return}
   delete p.mission.expeditionState.forgeConvoy.waiting;
@@ -506,7 +509,7 @@ function manualFlight(){
  if(wagerIsRunning()&&wagerState().regrid)wagerState().regrid.manual=true;
  if(transit?.lane&&expeditionLeg()==='homeward'&&p.mission.expeditionState?.homeFlight&&transit.e===greyhavenEscortRing(false)){notify('Planetary lane coupled · manual control at relay one');return}if(transit?.lane&&p.mission?.escapeFlight?.academyRun&&step()?.escapeFlight&&escapeRoutes.includes(transit.e.laneRoute)){notify('Escort flight coupled · manual control at the exit ring');return}if(surveyedBorder()&&passageState().phase==='border'&&transit?.e.laneRoute===passageRoute){notify('Coupled to border control · release at ring 51');return}if(p.mission?.escapeFlight?.academyRun)delete p.mission.escapeFlight.academyRun.pendingDock;
  if(p.mission?.outlaw?.ice)delete p.mission.outlaw.ice.waiting;
- if(p.mission?.outlaw?.collector)delete p.mission.outlaw.collector.waiting;flight.trafficHold=null;clearPortRequest();flight.gateQueued=false;flight.berthQueued=false;flight.dockingWait=null;flight.localCourse=null;if(transit){if(!transit.lane)return;transit=null;flight.boost=false;flight.vel=V.mul(flight.direction[2],ship().speed);say('Lane disengaged. Manual flight.','Ship computer')}flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=clamp(flight.speed/(ship().speed||90),0,1);notify('Manual flight')}
+ if(p.mission?.outlaw?.collector)delete p.mission.outlaw.collector.waiting;flight.trafficHold=null;clearPortRequest();flight.gateQueued=false;flight.berthQueued=false;flight.dockingWait=null;flight.localCourse=null;if(transit){if(!transit.lane)return;transit=null;flight.boost=false;flight.vel=V.mul(flight.direction[2],ship().speed);say('Lane disengaged. Manual flight.','Ship computer')}flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=clamp(flight.speed/(ship().speed||90),0,1);if(cancelLock)save();notify('Manual flight')}
 // Place a flight fix on the near limb. The whole segment to the fix must
 // clear the surface, including when the ship starts only metres above it.
 function tangentFlightPoint(center,radius,from,forward,padding,globe){

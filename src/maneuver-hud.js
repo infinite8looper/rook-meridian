@@ -31,7 +31,9 @@ function pilotControlState(id,selection,active){
  else if(available&&!cancelling&&!independent&&id!=='manual'){
   available=!!selection&&!selection.dead&&!selection.docked;
   if(available&&id==='goto'&&outerSphereActive())available=false;
-  if(available&&id==='dock'&&outerLockTarget(selection))available=p.mission?.expeditionState?.phase==='cross';
+  if(available&&id==='dock'&&outerLockTarget(selection)){
+   const s=p.mission?.expeditionState;available=s?.phase==='cross'||s?.outerFlight?.cutAt!=null;
+  }
   else if(available&&id==='dock')available=!selection.gasGiant&&!selection.uninhabited&&(guildMoor(selection)?dockingAllowed(selection):['station','planet','lane','gate','hole'].includes(selection.kind));
   if(available&&id==='wing'&&p.mission?.outlaw?.raid&&p.mission.outlaw.open&&selection?.outlawRole==='kade')return {selected:false,available:false};
   if(available&&id==='wing')available=!isWalkerRig(selection)&&!selection.shelfBattery&&['traffic','escort','racer'].includes(selection.kind)&&!isHostile(selection);
@@ -56,7 +58,7 @@ function pilotCommand(id){
  }
  if(id==='mouse'){flight.mouseFlight=!flight.mouseFlight;notify(flight.mouseFlight?'Mouse flight enabled':'Free aim enabled')}
  else if(id==='cruise')toggleCruise();
- else if(id==='manual'||state.selected&&(transit||!selection||selection.id===flight.auto))manualFlight();
+ else if(id==='manual'||state.selected&&(transit||!selection||selection.id===flight.auto||id==='dock'&&outerLockTarget(selection)))manualFlight();
  else maneuver(id==='wing'?'formation':id,selection);
  if(mode==='flight')updateManeuverStrip();
 }
