@@ -8,6 +8,7 @@ from scipy.ndimage import distance_transform_edt, map_coordinates
 art = Path(__file__).resolve().parents[1]/"assets"/"art"
 source = Image.open(art/"senet-fieldwork.webp").convert("RGB")
 door = Image.open(art/"tobin-back-door.webp").convert("RGB")
+portrait = Image.open(Path(__file__).resolve().parent/"art"/"senet-front.webp").convert("RGB")
 half = source.width//2
 front = source.crop((half,0,2*half,half))
 back = source.crop((half,half,2*half,2*half))
@@ -146,18 +147,34 @@ for i,photo in enumerate(forearms):
 # The fourth quarter stores independent regions for the fittings applied over
 # the shirt. Keep gutters so smaller mip levels cannot sample a neighboring trim.
 trim = Image.new("RGB",(size,size),(104,76,48))
-def patch(box,photo,quad):
+def patch(box,photo,quad,material=None):
     target = tuple(round(q*size) for q in box)
     w,h=target[2]-target[0],target[3]-target[1]
     tile=photo.transform((w,h),Image.Transform.QUAD,[v for p in quad for v in p],Image.Resampling.BICUBIC)
+    if material:
+        # A few centimetres of the portrait cover the entire unrolled trim.
+        # Retain its weathering at low contrast and give the canvas the same
+        # thread spacing as the sleeves; the edge stitching is on the mesh.
+        pixels=np.asarray(tile,dtype=float)
+        body=np.asarray(tile.filter(ImageFilter.GaussianBlur(12)),dtype=float)
+        if material=="canvas":
+            y,x=np.mgrid[:h,:w]
+            fibre=map_coordinates(yarn,[y*.85,x*.85],order=1,mode="grid-wrap")
+            rgb=[140,99,57]+.35*(body-np.median(body,axis=(0,1)))+.20*(pixels-body)+.72*fibre[:,:,None]
+        else:
+            rgb=[79,62,48]+.5*(body-np.median(body,axis=(0,1)))+.48*(pixels-body)
+        tile=Image.fromarray(np.clip(rgb,0,255).astype('uint8'))
     trim.paste(tile,target[:2])
 
-patch((.01,.01,.23,.99),front,[(204,217),(199,255),(220,259),(227,219)])  # punched leather and picked edge
+# The close portrait resolves the abraded grain and stitch holes between
+# the shoulder keeper and the reinforced harness edge. Exclude the buckle
+# from the swatch because its crossbars move with the actual 3D strap.
+patch((.01,.01,.23,.99),portrait,[(249,1055),(238,1101),(333,1081),(329,1025)],"leather")
 patch((.25,.01,.49,.31),front,[(341,177),(344,265),(394,274),(393,174)])  # chest pocket
 patch((.25,.33,.49,.50),front,[(341,178),(344,198),(394,215),(393,177)])  # angular flap
 patch((.51,.01,.80,.51),front,[(377,329),(375,437),(437,445),(448,328)])  # belt pouch
-patch((.25,.53,.79,.68),front,[(256,71),(247,103),(264,99),(274,65)])  # turned collar
-patch((.51,.71,.99,.98),source,[(276,499),(272,536),(340,547),(346,499)])  # neck skin from the reference
+patch((.25,.53,.79,.68),portrait,[(494,1090),(381,1186),(444,957),(473,946)],"canvas")  # collar leaf
+patch((.51,.71,.99,.98),portrait,[(570,942),(617,1150),(775,1150),(837,945)])  # throat above the open shirt
 patch((.82,.01,.98,.66),front,[(302,214),(302,250),(324,249),(324,213)])  # placket
 atlas.paste(trim,(size,size))
 atlas.save(art/"senet-garment-materials.webp",quality=93,method=6)

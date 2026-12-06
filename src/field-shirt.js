@@ -86,6 +86,14 @@ function buildFieldShirt({mesh,quad,tube,cap,havenPlate}){
    panel(collarCloth,[a[k],b[k],b[k+1],a[k+1]],angle,1.333,(j-1)/26,k/2,j/26,(k+1)/2);
   }
   seam(leaves.map(q=>q[2]),.00085,'#89633f');
+  // Topstitch just inside the pressed edge. Short runs leave a hole between
+  // stitches and follow the collar when the shoulder lifts.
+  const hem=leaves.map(q=>V.mix(q[2],q[1],.10));
+  for(let j=1;j<hem.length;j++){
+   const a=hem[j-1],b=hem[j],n=V.mul(outward(side*(.53+(Math.PI-.53)*(j-.5)/26),1.333),.0005);
+   const count=Math.max(1,Math.round(V.len(V.sub(b,a))/.0036));
+   for(let k=0;k<count;k++)tube(m,V.add(V.mix(a,b,k/count),n),V.add(V.mix(a,b,(k+.67)/count),n),.00033,.00033,'#a57c4d',5);
+  }
  }
  // The closed placket starts under the open collar. Each button sits forward
  // of the doubled facing and has a dark centre stitch.
@@ -139,18 +147,19 @@ function buildFieldShirt({mesh,quad,tube,cap,havenPlate}){
    const t=k/4,p=strapPath[j],q=strapPath[j+1];
    const a=side*(p[0]+(q[0]-p[0])*t),h=p[1]+(q[1]-p[1])*t;
    const thick=.0057+(side>0?.003:0)*Math.exp(-(((h-1.181)/.024)**2));
-   strap.push({a,h,n:outward(a,h),p:surface(a,h,thick)});
+   const n=outward(a,h);
+   strap.push({a,h,n,p:V.add(surface(a,h),V.mul(n,thick))});
   }
   for(let j=0;j<strap.length;j++){
    const r=strap[j],t=V.unit(V.sub(strap[Math.min(strap.length-1,j+1)].p,strap[Math.max(0,j-1)].p));
-   const across=V.mul(V.unit(V.cross(t,r.n)),.0155);
+   const across=V.mul(V.unit(V.cross(t,r.n)),.0155+.0035*smoothStep(clamp((r.h-1.24)/.08,0,1)));
    r.t=t;r.l=V.sub(r.p,across);r.r=V.add(r.p,across);
    if(j){
     const prev=strap[j-1],s=((j-1)%10)/10;
     panel(leather,[prev.l,prev.r,r.r,r.l],r.a,r.h,0,s,1,s+.1,hide);
    }
   }
-  for(const j of [6,18,35,46]){
+  for(const j of [6,24,35,46]){
    const r=strap[j];buckle(r.l,r.r,r.t,r.n,.017);
   }
  }

@@ -444,10 +444,17 @@ def bake(raw, uv, faces, charts, only=None):
         mid=portrait.shape[0]//2
         front=portrait[:mid,i*mid:(i+1)*mid]
         profile=portrait[mid:,i*mid:(i+1)*mid]
-        def sample(tile,u,v):
-            xy=np.vstack((v*(mid-1),u*(mid-1)))
-            return np.stack([map_coordinates(tile[:,:,k].astype(float),xy,order=1,mode="nearest") for k in range(3)],axis=1)
         eye_left,eye_right=eyes[role]
+        if role=="senet":
+            # The close-up has its own front plate. Register it independently
+            # of the wardrobe profile so the eyes sit on their moving helpers.
+            front=np.asarray(Image.open("scripts/art/senet-front.webp").convert("RGB"))
+            eye_left,eye_right=592/1253,805/1253
+            front_marks=np.array([903,776,678,534,482,83])/1253
+        def sample(tile,u,v):
+            height,width=tile.shape[:2]
+            xy=np.vstack((v*(height-1),u*(width-1)))
+            return np.stack([map_coordinates(tile[:,:,k].astype(float),xy,order=1,mode="nearest") for k in range(3)],axis=1)
         f_center=(eye_right+eye_left)*.5
         f_u=f_center-((eye_right-eye_left)/.616)*x
         neck=smooth((6.34-y)/.22)
@@ -490,17 +497,49 @@ def bake(raw, uv, faces, charts, only=None):
             neck_skin=front_neck+(side_neck-front_neck)*flank[:,None]
         under=smooth((6.53-y)/.34)*smooth((1.36-z)/.44)
         rgb+=under[:,None]*(neck_skin-rgb)
+        if role=="senet":
+            # A photograph sees only the exposed part of the globe. Projecting
+            # the entire portrait here made the upper lashes and the red lower
+            # lid turn with the pupil. The fitted eyelid has its own UV island.
+            globe=names=="eyes"
+            dx=(.308*np.sign(x[globe])-x[globe])/.055
+            dy=(7.284-y[globe])/.055
+            radius=np.hypot(dx,dy)
+            cx=np.where(x[globe]>0,592,805)
+            cy=np.where(x[globe]>0,533,530)
+            # Complete the limbus behind the upper lid from the clear lower
+            # half of the same iris. Keep the original catchlight at the pupil.
+            iris_y=np.where((dy<-.38)&(radius>.62),-dy,dy)
+            iris=sample(front,(cx+19*dx)/1253,(cy+17*iris_y)/1253)
+            # Sample the strip of sclera beside the photographed iris. The
+            # fitted globe exposes more of it when the actor glances sideways.
+            side=np.where(dx<0,-1,1)
+            sclera=sample(front,(cx+side*(24+3*np.minimum(abs(dx),2)))/1253,
+                          (cy+5+4*np.clip(dy,-1,1))/1253)
+            sclera=.68*sclera+.32*np.array([145.,128.,115.])
+            visible_iris=(1-smooth((radius-.91)/.12))*(z[globe]>1.28)
+            rgb[globe]=sclera+visible_iris[:,None]*(iris-sclera)
         rgb[names=="mouth"]=[70,41,40]
         img=np.zeros((size,size,3),dtype=np.uint8)
         img[valid]=np.clip(np.rint(rgb),0,255)
         img=img[nearest[0],nearest[1]]
         # Take fibres wholly above the forehead. Suppress the portrait's baked
         # highlights here because separate moving locks receive light in-game.
-        hair=Image.fromarray(front).crop((int(mid*.36),int(mid*.087),int(mid*.53),int(mid*.143)))
+        height,width=front.shape[:2]
+        hair=Image.fromarray(front).crop((int(width*.36),int(height*.087),int(width*.53),int(height*.143)))
         ratio=size//1024
         fibre=np.array(hair.resize((174*ratio,76*ratio),Image.Resampling.LANCZOS)).astype(float)
         middle=np.median(fibre,axis=(0,1))
         img[936*ratio:1012*ratio,840*ratio:1014*ratio]=np.clip(middle+.58*(fibre-middle),0,255).astype(np.uint8)
+        if role=="senet":
+            # Store the shadow under the lids at their unshifted UVs. During
+            # a glance the iris slides beneath this fixed, curved shadow.
+            lid=-.78+.15*np.minimum(dx*dx,4)
+            shade=.43+.57*smooth((dy-lid+.20)/1.22)
+            shade*=1-.16*smooth((dy-.58+.055*np.minimum(dx*dx,4))/.40)
+            alpha=np.full(valid.shape,255,dtype=np.uint8)
+            alpha[np.nonzero(valid)[0][globe],np.nonzero(valid)[1][globe]]=np.rint(255*shade)
+            img=np.dstack((img,alpha[nearest[0],nearest[1]]))
         Image.fromarray(img).save("assets/art/"+role+"-skin.webp",quality=93,method=6)
 
 

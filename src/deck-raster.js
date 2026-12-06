@@ -379,9 +379,13 @@ class DeckRaster {
      pixels[at]=red*matLight;pixels[at+1]=green*matLight;pixels[at+2]=blue*matLight;
     }else if(map){
      let su=u*invZ,sv=v*invZ;
-     if(this.eyes&&this.fittedEyes&&su>.819&&sv>.51&&sv<.70){
-      const side=su<.905?1:-1,[x,y]=this.eyes;
-      su-=.14*(.0487*x-.0512*side*y);sv-=.14*(-.1194*side*x-.1141*y);
+     if(this.fittedEyes&&su>.819&&sv>.51&&sv<.70){
+      const shade=(Math.floor(sv*map.h)*map.w+Math.floor(su*map.w))*4+3;
+      light*=map.pixels[shade]/255;
+      if(this.eyes){
+       const side=su<.905?1:-1,[x,y]=this.eyes;
+       su-=.14*(.0487*x-.0512*side*y);sv-=.14*(-.1194*side*x-.1141*y);
+      }
      }else if(this.eyes&&!this.fittedEyes&&sv>.19&&sv<.24){
       const px=su*2-Math.floor(su*2),side=px<.5?-1:1,x=(px-(side<0?.432:.561))/.034;
       const y=(sv*2*.346/.279-(su<.5?.521:.512)+side*.004*x)/.022;

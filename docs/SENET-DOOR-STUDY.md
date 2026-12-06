@@ -4,6 +4,20 @@ Jeremy requested a one-scene review before a wider visual rollout. We chose the 
 
 ## Reproduce the comparison
 
+### December 6 portrait and wardrobe revision
+
+The front of Senet’s face now comes from a 1254 × 1254 source. The side of the head still comes from the 627 × 627 wardrobe profile. The live skin atlas is 2048 × 2048. Register the two views independently. The front landmarks in the bake include the two pupil centres, the mouth seam, the nasal tip and the chin. Keep the original at full resolution until the final UV bake. Both source images and the finished atlases are in version control. [Front portrait](../scripts/art/senet-front.webp) · [Wardrobe sheet](../assets/art/senet-fieldwork.webp)
+
+To repeat the fit, run `python3.11 scripts/fit-hearth-heads.py /path/to/base.obj --role senet` with the pinned MakeHuman mesh, then `python3.11 scripts/print-senet-cloth.py`. The front plate also supplies the neck, leather abrasions and collar. Check the thread size against the neighboring sleeve. The first collar bake turned specks from the portrait into large flecks on the folded cloth. The revised bake retains the broader dye variation, restores the sleeve’s twill spacing and follows the pressed edge with individual stitches.
+
+During the turn, watch both eyes before and after the shoulders move. Each eyeball carries the portion of its original iris that appears in the portrait. The hidden part of the iris is reconstructed from its lower half. The eyelid shadow stays at its own coordinates as the iris moves beneath it. The harness follows the surface of the shoulder and the seam rises 25 mm while Senet stands at the door. Her chest supplies about 18° of the turn, with a maximum of 45° between the chest and head in yaw. The shoulder settles before her hands take the trolley. Check both renderers, then advance the line during the turn and reload during the reach. Inspect the open-mouth tooth edges, cheek-to-neck silhouette and the yard beyond the door before giving visual sign-off.
+
+The built-in image generation tool received the front-left portrait tile and this prompt:
+
+> Identity-preserve material source for a playable 3D character. Restore this exact straight-on portrait of Mara Senet as a very high resolution square master, 2048x2048 or larger. Her identity, sun-worn skin color, exact expression, asymmetry, eye color, nose/lips, near-black loose curly updo, ochre shirt and leather straps, level head facing directly forward, closed lips, anatomy, flat diffuse lighting, crop and plain grey backdrop must be preserved. Reconstruct convincing sharp fine detail of skin pores, eyelashes separating into individual hairs, dark brown radial iris fibres, eyebrow fibres, small freckles and fabric yarn. Same proportions and landmark positions relative to the image edges as the supplied full square. Natural unretouched portrait, subtle, no glamour grading, no sharpening outlines, no illustration look, no letters or text. Single full square portrait, not a comparison.
+
+### Capture the live scene
+
 From the project root run `python3.11 scripts/review-senet-door.py` with Pillow, Node 22, Chrome and FFmpeg available. On the current Mac, `/opt/homebrew/bin/python3.11` has Pillow installed. Open `dist/review/senet-door/index.html`. The command builds the current game, enters the real Greyhaven visit and advances its dialogue controls. It captures a full-resolution frame at the painting's aspect ratio, a separately rendered 3344 × 1882 WebGL detail frame and matching 156-frame film, an independent 1672 × 942 recording of the turn and a phone screenshot with normal controls. Use the slider to inspect registration, open the full-size pair to inspect texture detail, and watch the turn. To compare the software renderer, add `--canvas --output /private/tmp/senet-door-canvas`. The output page records the source bundle digest. The generator always takes new footage.
 
 ## What to measure before modeling

@@ -98,7 +98,7 @@ DETAIL_INSPECTOR
         inspector='''<details id="detail-inspector" open><summary>Inspect the lossless render at native resolution</summary>
 <p>Select a region in the image above, or focus the image and use the arrow keys.</p>
 <div class="crop-tools"><label>Renderer<select id="study-renderer"><option value="study-senet-detail.png">WebGL</option><option value="study-senet-detail-canvas.png">Canvas</option></select></label>
-<button type="button" data-centre="1540,575">Face</button><button type="button" data-centre="1421,1244">Sleeve</button><button type="button" data-centre="1956,1582">Rail reflection</button></div>
+<button type="button" data-centre="1490,495">Eyes</button><button type="button" data-centre="1540,575">Face</button><button type="button" data-centre="1310,969">Collar and harness</button><button type="button" data-centre="1421,1244">Sleeve</button><button type="button" data-centre="1956,1582">Rail reflection</button></div>
 <div class="crop-pair"><figure><figcaption>Game · one capture pixel per display pixel</figcaption><canvas aria-label="Native-resolution game crop"></canvas></figure>
 <figure><figcaption>Painting · same framing</figcaption><canvas aria-label="Corresponding painting crop"></canvas></figure></div><output></output></details>
 <script defer src="senet-detail-inspector.js"></script>'''

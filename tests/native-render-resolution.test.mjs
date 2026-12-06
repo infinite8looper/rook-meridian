@@ -98,3 +98,25 @@ test('software close-ups interpolate between adjacent texel centres and clamp th
  })())`));
  assert.deepEqual(values,[0,96,159,255]);
 });
+
+test('a moving iris passes under the stationary shadow cast by the eyelid',()=>{
+ const {run}=game();
+ const values=JSON.parse(run(`JSON.stringify((()=>{
+  const raster=Object.create(DeckRaster.prototype);
+  Object.assign(raster,{width:8,height:8,sx:4,sy:4,depth:new Float32Array(64),fittedEyes:true,
+   frame:{data:new Uint8ClampedArray(256)}});
+  const size=256,u=.87,v=.60,pixels=new Uint8ClampedArray(size*size*4);
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+   const i=(y*size+x)*4;
+   pixels.set([200,y===Math.floor(v*size)?10:190,0,y===Math.floor(v*size)?128:255],i);
+  }
+  const vertex=(x,y)=>[x,y,1,u,v,1,0,0,0];
+  function sample(eyes){
+   raster.eyes=eyes;raster.depth.fill(0);
+   raster.triangle(vertex(-1,1),vertex(1,1),vertex(-1,-1),[1,1,1],0,[{w:size,h:size,pixels}]);
+   return Array.from(raster.frame.data.slice(0,2));
+  }
+  return [sample(null),sample([.42,0])];
+ })())`));
+ assert.deepEqual(values,[[100,5],[100,95]]);
+});

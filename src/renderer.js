@@ -366,7 +366,9 @@ class SpaceRenderer{
     }
     float bounce=.5+.5*nn.y;
     vec2 atlas=surfaceUV;
+    float lidShade=1.;
     if(fittedSpeech>.5&&atlas.x>.819&&atlas.y>.51&&atlas.y<.70){
+     lidShade=texture2D(tex,atlas).a;
      // The two eyeball UV islands are mirrored and tilted. This Jacobian is
      // measured at each pupil on the fitted mesh; lids and cheeks stay still.
      float side=atlas.x<.905?1.:-1.;
@@ -380,6 +382,7 @@ class SpaceRenderer{
      atlas-=pupilShift*vec2(.5,.5*.279/.346)*mask;
     }
     vec3 garment=(mode==24&&surfaceUV.x>=0.&&hasTex>0.)?texture2D(tex,atlas).rgb:col;
+    garment*=lidShade;
     result=garment*fabric*(vec3(.30,.36,.41)+vec3(.12,.14,.16)*bounce+vec3(.80,.69,.55)*key+.24*fill);
     result+=vec3(.12,.15,.17)*rim*(.48+.52*bounce);
     result*=mix(1.,.66,enclosedWorkroom);
