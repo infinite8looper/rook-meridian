@@ -505,3 +505,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  #ui.flight>.external-instruments>.flight-console[data-open=false]{position:absolute;top:-45px;right:250px}
  #ui.flight>.gear small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
+
+.commodity-rating::before{content:"";display:inline-block;width:.55em;height:.55em;border:1px solid currentColor;background:currentColor;margin-right:.4em;vertical-align:.08em}
+.commodity-rating.selling::before{border-radius:50%}
+.commodity-rating.good{color:#90d69b}
+.commodity-rating.average{color:#e9cb7e}
+.commodity-rating.poor{color:#f09688}

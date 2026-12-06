@@ -139,7 +139,19 @@ function counterBody(type){counter.type=type;const store=dealerStock(type),own=o
  const selector='<div class="countertabs">'+button('Dealer stock','stock:dealer','tab '+(!held?'active':''))+button(type==='goods'?'Cargo hold':'Your inventory','stock:hold','tab '+(held?'active':''))+'</div>';
  const prefix=type==='gun'||type==='launcher'?'<div class="tabs">'+[['guns','Guns'],['secondary','Launchers'],['ammo','Ammunition'],['hardware','Ship hardware'],['upgrades','Systems & supplies']].map(([id,n])=>button(n,'armtab:'+id,'smallBtn '+(armTab===id?'active':''))).join('')+'</div>':'';
  const no='<div class="glasscard"><h2>'+esc(tname)+'</h2><p>'+esc(held?'No items in this inventory.':'This port has no stock in this category.')+'</p></div>';
- let left='<aside class="catalog"><div class="eyebrow">'+esc(tname)+'</div>'+selector+'<div class="catalogList">'+indices.map(i=>{let a=list[i];let val=type==='goods'?(held?p.cargo[a.name]+' units':num(counterQuote(a).buy)+' cr'+(buybackLot(a)?' · '+buybackLot(a).count+' left':'')):type==='ship'?a.role:type==='gun'?'Class '+a.tier+' · '+a.kind:a.kind;return '<button class="catalogItem '+(idx===i?'active':'')+'" data-action="pickware:'+i+'"><b>'+esc(a.name)+'</b><small>'+esc(val)+'</small></button>'}).join('')+'</div></aside>';
+ const rows=indices.map(i=>{
+  const item=list[i];
+  let detail=type==='ship'?item.role:type==='gun'?'Class '+item.tier+' · '+item.kind:item.kind;
+  if(type==='goods'){
+   const quote=counterQuote(item),price=held?quote.sell:quote.buy,lot=buybackLot(item);
+   const label=CommodityMarkets.rating(item,price,held);
+   detail='<span class="commodity-rating '+label+(held?' selling':' buying')+'">'+label[0].toUpperCase()+label.slice(1)+' '+(held?'bid':'price')+'</span> · '+num(price)+' cr';
+   if(held)detail+=' · '+p.cargo[item.name]+' units';
+   else if(lot)detail+=' · '+lot.count+' left';
+  }else detail=esc(detail);
+  return '<button class="catalogItem '+(idx===i?'active':'')+'" data-action="pickware:'+i+'"><b>'+esc(item.name)+'</b><small>'+detail+'</small></button>';
+ }).join('');
+ let left='<aside class="catalog"><div class="eyebrow">'+esc(tname)+'</div>'+selector+'<div class="catalogList">'+rows+'</div></aside>';
  if(!o)return prefix+'<div class="retail">'+left+no+'</div>';
  const block=modelViewerControls();
  observeWare(type,idx,'Dealer inspection');

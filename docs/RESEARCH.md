@@ -705,3 +705,5 @@ The 420-m firing comparison in `scripts/play/weapon-yields.mjs` uses the real tr
 ## Commodities sold back during a visit
 
 A pilot who sells cargo at a base that normally only buys it can purchase those units again until departure. The base lists the quantity on its side of the counter at its bid price. In Rook the temporary lot survives a change of room and a docked save. Leaving the port expires it. The regular inventory and inter-system price survey continue to use that base’s normal stock. [Freelancer base features](https://freelancer.fandom.com/wiki/Base_Features)
+
+The commodity lights use the original low and high price multipliers from `goods.ini` for all 38 regular commodities. Their meanings reverse on the cargo side of the counter. The posted price and a text label accompany each colored square or circle. Rook’s additional goods use 80% and 120% of their reference value as the boundaries. [Original game manual, commodity traders](https://download.wcnews.com/files/manuals/Freelancer%20-%20Manual.pdf#page=7)

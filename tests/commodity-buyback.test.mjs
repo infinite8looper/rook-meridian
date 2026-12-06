@@ -43,3 +43,21 @@ test('return lots respect the hold, credits and location, and expire on departur
  run("order(1,'hold',stocked[0])");
  assert.equal(run('p.commodityBuyback'),undefined);
 });
+
+test('commodity lights use each original cargo’s own price bands and reverse on the cargo side',()=>{
+ const run=exchange();
+ run(`const metal=U.goods.find(g=>g.name==='Scrap Metal'),gold=U.goods.find(g=>g.name==='Gold');
+ const known=[29,30,31,49,50,51].map(price=>[CommodityMarkets.rating(metal,price,false),CommodityMarkets.rating(metal,price,true)]);
+ const goldBids=[356,358,866,867].map(price=>CommodityMarkets.rating(gold,price,true));`);
+ assert.deepEqual(JSON.parse(run('JSON.stringify(known)')),[
+  ['good','poor'],['good','poor'],['average','average'],['average','average'],['poor','good'],['poor','good']
+ ]);
+ assert.deepEqual([...run('goldBids')],['poor','average','average','good']);
+ const fuel="U.goods.find(g=>g.name==='H-Fuel')";
+ assert.equal(run(`CommodityMarkets.rating(${fuel},123,false)`),'good');
+ assert.equal(run(`CommodityMarkets.rating(${fuel},123,true)`),'poor');
+ run("p.cargo[metal.name]=2;counter.stock='hold';const holds=counterBody('goods')");
+ assert.match(run('holds'),/commodity-rating poor selling">Poor bid<\/span> · 5 cr · 2 units/);
+ run("order(1,'hold',U.goods.indexOf(metal));counter.stock='dealer';const sales=counterBody('goods')");
+ assert.match(run('sales'),/commodity-rating good buying">Good price<\/span> · 5 cr · 1 left/);
+});

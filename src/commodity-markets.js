@@ -4,6 +4,31 @@
 // Unlisted standard cargo earns the default goods.ini price.
 globalThis.CommodityMarkets=(()=>{
  const basePrices=Object.fromEntries(Universe.goods.filter(g=>g.standardCommodity).map(g=>[g.name,g.base]));
+ // In goods.ini each commodity has its own low and high price multipliers.
+ // The same boundaries apply in opposite directions on the two sides of the counter.
+ const priceBands={
+  "Food Rations":[0.6,1.5], "Water":[0.47,2.1], "Oxygen":[0.6,2.5],
+  "H-Fuel":[0.41,1.04], "Pharmaceuticals":[1,2.55], "Consumer Goods":[2.5,5.1],
+  "Scrap Metal":[6,10], "Hull Panels":[2.5,5.1], "Engine Components":[1.66,3.4],
+  "Optronics":[1.328,3.4], "Mining Machinery":[1.33,3.4], "Construction Machinery":[3,5.1],
+  "Diamonds":[0.67,1.7], "Niobium":[1,2.55], "Gold":[0.84,2.04],
+  "Silver":[1,2.55], "Copper":[2.5,5], "Cobalt":[2,5.1],
+  "Beryllium":[2,5.1], "Boron":[1.5,4.1], "Basic Alloy":[1.5,4.1],
+  "Super Alloy":[1.5,4.1], "High-Temperature Alloy":[2.5,5.1], "Hydrocarbons":[3.1,5],
+  "Superconductors":[2,5.1], "Polymers":[2,5.1], "Optical Chips":[2.5,5.1],
+  "Gate/Lane Parts":[2,5.1], "Light Arms":[1,2.55], "Luxury Consumer Goods":[2,5.1],
+  "Luxury Food":[1.5,5.73], "Fertilizer":[2,5.1], "Terraforming Gases":[3,8],
+  "MOX":[1,2.55], "Toxic Waste":[30,51], "Alien Organisms":[5,10],
+  "Artifacts":[1,2.48], "Cardamine":[0.8,2.1]
+ };
+ function rating(good,unitPrice,selling){
+  const [low,high]=priceBands[good.name]||[.8,1.2];
+  // The finest original multiplier is 1.328. Compare thousandths to keep exact credit boundaries.
+  const price=unitPrice*1000;
+  if(price<=good.base*Math.round(low*1000))return selling?'poor':'good';
+  if(price>=good.base*Math.round(high*1000))return selling?'good':'poor';
+  return 'average';
+ }
  const counters={
   "Aberdeen Border Station":[
    {"H-Fuel":1.28, "Oxygen":3.5, "Water":0.6},
@@ -730,5 +755,5 @@ globalThis.CommodityMarkets=(()=>{
   const factor=desk[0][name]??desk[1][name]??1;
   return Math.max(1,Math.round(basePrices[name]*factor));
  }
- return {stock,price,external:(system,port)=>system==='Omega-7'&&Object.hasOwn(miners,port)};
+ return {stock,price,rating,external:(system,port)=>system==='Omega-7'&&Object.hasOwn(miners,port)};
 })();
