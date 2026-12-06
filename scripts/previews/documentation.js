@@ -30,6 +30,22 @@ function documentationPreview(scene,pointShip){
   return ()=>renderMotorPool(0);
  }
  const frame=()=>{renderFlightFrame(1/60);updateHUD()};
+ if(scene.gateDestination){
+  p=newPilot('free');p.system=scene.system;spawnLocal();enterFlight();
+  const gate=world.find(e=>e.builtGate&&e.destination===scene.gateDestination);
+  if(!gate)throw Error('Missing physical gate to '+scene.gateDestination);
+  flight.pos=builtGatePoint(gate,[130,65,-2390]);
+  pointShip(V.unit(V.sub(gate.pos,flight.pos)));flight.cam=null;flight.speed=flight.throttle=0;flight.vel=[0,0,0];
+  if(flight.view!=='chase')changeView();
+  focusId=gate.id;keyFlight('F3',{});
+  // Keep the production chase eye with the moving ship before photographing it.
+  for(let i=0;i<180;i++){
+   for(let step=0;step<4;step++)updateFlight(1/120);
+   chaseCam(1/30);
+  }
+  if(!gate.builtDoor||worldClock-gate.builtDoor.start<=5||transit)throw Error('Pilot missed the open gate approach');
+  return frame;
+ }
  if(scene.holeDestination){
   p=newPilot('classic');p.chapter=13;spawnLocal();enterFlight();arrive(scene.system);
   const mouth=world.find(e=>e.kind==='hole'&&e.destination===scene.holeDestination);
