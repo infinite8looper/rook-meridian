@@ -77,7 +77,7 @@ function cockpitRadar(g,x,y,r,fit){
  for(const e of world){
   if(!sensorVisible(e)||!['enemy','traffic','escort','salvage','torpedo'].includes(e.kind)&&e!==locked)continue;
   const [right,forward]=radarPosition(e),dx=right*r,dy=forward*r;
-  g.fillStyle=isHostile(e)?'#ff9377':e===locked?'#ffcb7c':'#82bdb4';g.fillRect(dx-1.3,dy-1.3,2.6,2.6);
+  g.fillStyle=innerSupplyMarked(e)?'#ffcb7c':isHostile(e)?'#ff9377':e===locked?'#ffcb7c':'#82bdb4';g.fillRect(dx-1.3,dy-1.3,2.6,2.6);
   if(e===locked){g.strokeStyle=g.fillStyle;g.strokeRect(dx-3,dy-3,6,6)}
  }
  g.restore();

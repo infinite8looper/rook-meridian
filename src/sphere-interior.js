@@ -36,6 +36,8 @@ const innerPlatforms=[
  [-25125.96,-28.65,19198.24],[-26330.45,-28.65,17316.49],[-24444.78,-28.65,16116.21],
  [-19720.0,-28.65,13294.49],[-18011.56,-28.65,11854.69],[-16575.42,-28.65,13567.56]
 ];
+// Solar archetype hit points, expressed on the same gauge as incoming rounds.
+const innerCrystalHull=75000*.15,innerPlatformHull=150000*.15;
 const innerSeconds={"innerRoof":6.72,"innerLight":5.84,"innerShell":7.6,"innerWork":10.0,"innerBearing":7.2,"innerFleet":8.32,"innerRadar":4.88,"innerWake":6.96,"innerSplit":6.64,"innerPair":3.36,"innerDebt":6.32,"innerStreets":5.52,"innerGlass":7.76,"innerBusy":7.6,"innerFive":7.76,"innerCover":7.52,"innerFirst":6.56,"innerSecond":5.6};
 const innerIntro=['innerRoof','innerLight','innerShell','innerWork','innerBearing','innerFleet','innerRadar','innerWake','innerSplit','innerPair','innerDebt'];
 function innerSphereActive(){return p?.system==='Omicron Major'&&expeditionLeg()==='sphereCity'&&!!p.mission.insideWall}
@@ -53,6 +55,16 @@ function innerSeal(s){
 }
 function buildInnerSphere(s){
  const r=s.innerFlight,wing=p.mission.sphereWing,gun=U.guns.findIndex(g=>g.name==='Lucero Mk II');
+ if(!r.solarHull){
+  // Older flight records saved current hull without a maximum. Keep the
+  // fraction already destroyed, including in the entry checkpoint on retry.
+  for(const [role,ship] of Object.entries(s.ships)){
+   if(!Number.isFinite(ship.health))continue;
+   if(/^crystal[0-4]$/.test(role))ship.health=ship.health/920*innerCrystalHull;
+   if(/^cityGun\d+$/.test(role))ship.health=ship.health/1500*innerPlatformHull;
+  }
+  r.solarHull=true;
+ }
  innerSeal(s);
  const pilots=[...sortieOfficers.map(([role,name,,model],i)=>[role,name,model,25*(i+1)])];
  for(const [group,[name]] of sortiePairs.entries())for(let i=0;i<2;i++){
@@ -66,9 +78,9 @@ function buildInnerSphere(s){
   rescueActor(role,name,Models.shipIndex(type),V.add(innerInlet,V.add(slot,[0,0,540])),group==null?990:group===0?970:680,false,
    {innerSlot:slot,innerGroup:group,passSlot:i||0,gunIndex:gun,gunLoadout:[gun,gun,gun],...(group===0?{launcherIndex:U.secondaries.findIndex(w=>w.kind==='torpedo')}:{}),...hardware});
  }
- for(const [i,pos] of innerCrystals.entries())rescueActor('crystal'+i,'City power crystal '+(i+1),39,pos.slice(),920,true,
+ for(const [i,pos] of innerCrystals.entries())rescueActor('crystal'+i,'City power crystal '+(i+1),39,pos.slice(),innerCrystalHull,true,
   {innerCrystal:i,spherePart:'cityPowerSupply',r:485,scale:1,structure:true,shield:0,faction:'Nomads'});
- for(const [i,pos] of innerPlatforms.entries())rescueActor('cityGun'+i,'Choir gun platform '+(i+1),39,pos.slice(),1500,true,
+ for(const [i,pos] of innerPlatforms.entries())rescueActor('cityGun'+i,'Choir gun platform '+(i+1),39,pos.slice(),innerPlatformHull,true,
   {cityGun:i,spherePart:'cityGun',r:276,scale:1,structure:true,shield:0,blockadeFoe:true,faction:'Nomads',gunIndex:reliefGunIndex(true)});
  for(const wave of r.raids||[]){
   const gun=U.guns.findIndex(g=>g.name==='Ghost Current');
@@ -83,8 +95,25 @@ function buildInnerSphere(s){
 function innerObjective(s){
  const r=s.innerFlight;
  if(r.opened!=null)return null;
- if(r.marked||r.first)return nearest(expeditionShips().filter(e=>e.innerCrystal!=null));
+ if(s.phase==='feeds')return nearest(expeditionShips().filter(e=>e.innerCrystal!=null));
  return r.bearing?world.find(e=>e.spherePart==='sphereCity'):null;
+}
+function innerSupplyMarked(e){
+ if(e?.innerCrystal==null||e.dead)return false;
+ const r=p?.mission?.expeditionState?.innerFlight;
+ return !!r?.marked&&r.opened==null;
+}
+function innerSupplyLosses(s){return s.lost.filter(k=>/^crystal[0-4]$/.test(k)).length}
+function recordInnerSupplyLoss(s){
+ const r=s.innerFlight;
+ if(!r.intro||r.first)return;
+ const total=innerSupplyLosses(s);
+ if(total<=(r.lossesAtBriefing||0))return;
+ r.first=true;
+ // Ward can cancel an armed timer. If Rook fires from outside the 9 km
+ // perimeter, crossing it later can still start the tactical briefing.
+ r.briefingCancelled=r.near!=null&&!r.marked;
+ queueFlightOrders(r,'innerFirst');
 }
 function innerVictim(e,s){
  const r=s.innerFlight;
@@ -132,14 +161,15 @@ const innerCoupling=V.add(innerCity,[0,520,0]);
 function innerOrders(s){
  const r=s.innerFlight;
  if(r.opened!=null)return ['Stand by on the core channel.',s.phase==='watch'?'Regroup with Kade':'Hypergate coupling'];
- if(r.marked||r.first)return ['Break two of the city’s power supplies.',(r.first?1:0)+' / 2 disabled'];
+ if(s.phase==='feeds')return ['Break two of the city’s power supplies.',innerSupplyLosses(s)+' / 2 disabled'];
  return [r.bearing?'Fly to Ward’s coordinates.':'Listen to the flight over the receiving lock.',innerObjective(s)?.name||''];
 }
 function updateInnerSphere(s,dt){
  const r=s.innerFlight;r.clock+=dt;
  if(!s.innerCheckpoint&&mode==='flight'){save();s.innerCheckpoint=JSON.parse(JSON.stringify(p));save()}
- if(r.clock>=2&&!r.intro){r.intro=true;queueFlightOrders(r,...innerIntro);save()}
- if(!r.bearing&&r.heard.includes('innerBearing')){r.bearing=true;selectExpedition();save()}
+ const destroyed=innerSupplyLosses(s);
+ if(r.clock>=2&&!r.intro){r.intro=true;r.lossesAtBriefing=destroyed;queueFlightOrders(r,...innerIntro);save()}
+ if(!r.bearing&&r.heard.includes('innerBearing')){r.bearing=true;selectExpedition(true);save()}
  if(!r.depart&&r.heard.includes('innerFleet')){r.depart=true;save()}
  if(!r.split&&r.heard.includes('innerSplit')){r.split=true;save()}
  const range=dist(flight.pos,innerCity);
@@ -154,15 +184,17 @@ function updateInnerSphere(s,dt){
  }
  if(range<9000&&r.near==null){r.near=r.clock;save()}
  if(range<8000&&!r.city){r.city=true;queueFlightOrders(r,'innerStreets','innerGlass');save()}
- const destroyed=s.lost.filter(k=>/^crystal[0-4]$/.test(k)).length;
- if(r.opened==null&&r.near!=null&&!r.first&&!r.marked&&r.clock-r.near>=60){
+ // Recover a hit saved between its damage event and the next flight update.
+ if(!r.first&&destroyed>(r.lossesAtBriefing||0))recordInnerSupplyLoss(s);
+ if(r.opened==null&&r.near!=null&&!(r.briefingCancelled??r.first)&&!r.marked&&r.clock-r.near>=60){
   r.marked=true;queueFlightOrders(r,'innerBusy','innerFive','innerCover');save()
  }
- if(!r.first&&destroyed){r.first=true;queueFlightOrders(r,'innerFirst');selectExpedition();save()}
  if(r.opened==null&&destroyed>=2){
-  r.opened=r.clock;queueFlightOrders(r,'innerSecond');expeditionPhase('commit');
+  r.opened=r.clock;queueFlightOrders(r,'innerSecond');expeditionPhase('commit',true);
  }
- if(s.phase==='start'&&(r.first||r.heard.includes('innerFive')))expeditionPhase('feeds');
+ // The five contacts are visible during the transmission. The attack order
+ // enters the nav computer only when Kade finishes speaking.
+ if(s.phase==='start'&&r.heard.includes('innerFive'))expeditionPhase('feeds',true);
  if(mode==='flight')playFlightOrders(r,sphereTalk,innerSeconds);
  if(s.phase==='commit'&&r.heard.includes('innerSecond')){
   r.entry=flight.pos.slice();r.entryYaw=flight.yaw;r.entryPitch=flight.pitch;

@@ -430,6 +430,7 @@ function snapshotExpedition(){
  const s=p?.mission?.expeditionState;if(!s||s.leg!==expeditionLeg()||p.mission.system!==p.system)return;
  const surveyed=s.eisenmarkApproach||s.eisenmarkInspection||s.forgeConvoy||s.amberDefense||s.forgeSortie||s.tidalFlight||s.vigilDeparture||s.vigilAmbush||s.vigilFold||s.vigilArray||s.prisonArrival||s.prisonEscape||s.prisonReturn||s.plasmaWatch||s.colonyRescue||s.ridgeFlight||s.liftRun||s.gateSortie||s.outerFlight||s.innerFlight;if(surveyed)saveFieldHelm(surveyed);
  const ships=expeditionShips();if(!ships.length)return;
+ if(s.innerFlight&&mode==='flight'){const selected=target();s.innerFlight.focus=selected?.expeditionRole||selected?.spherePart||null}
  if(s.silverFlight?.battle)snapshotCedarMissiles(s.silverFlight.battle);
  if(s.tidalFlight)saveTidalRounds(s.tidalFlight);
  if(s.liftRun){
@@ -476,6 +477,10 @@ function snapshotExpedition(){
 }
 function resumeExpeditionLane(){
  const state=p.mission?.expeditionState;
+ if(state?.innerFlight?.focus){
+  const selected=world.find(e=>!e.dead&&!e.docked&&(e.expeditionRole===state.innerFlight.focus||e.spherePart===state.innerFlight.focus));
+  if(selected)focusId=selected.id;
+ }
  if(state?.vigilDeparture&&state.transit?.velocity){
   const t=state.transit,e=t.mouth?rescueMouth(t.mouth):resolveEscortLane(t);if(e){
    transit={...t.motion,e,gate:e.id};flight.vel=t.velocity.slice();flight.speed=V.len(flight.vel);
@@ -600,9 +605,12 @@ function expeditionObjective(){
  if(s.phase==='intercept'||s.phase==='attack'||s.phase==='battle')return expeditionShip('flag')||expeditionHostiles()[0]||expeditionPortal('hole','Leeds');
  return expeditionPortal('hole','Leeds');
 }
-function selectExpedition(){const e=expeditionObjective();objectiveId=e?.id;if(!target()||!isHostile(target())||!expeditionHostiles().length)focusId=e?.id}
-function expeditionPhase(phase){
- const s=expeditionState();snapshotExpedition();s.phase=phase;s.age=0;buildExpedition();selectExpedition();save();
+function selectExpedition(keepTarget=false){
+ const e=expeditionObjective(),current=target();objectiveId=e?.id;
+ if(!current||!keepTarget&&(!isHostile(current)||!expeditionHostiles().length))focusId=e?.id;
+}
+function expeditionPhase(phase,keepTarget=false){
+ const s=expeditionState();snapshotExpedition();s.phase=phase;s.age=0;buildExpedition();selectExpedition(keepTarget);save();
 }
 function queueExpedition(...keys){
  const m=p.mission,s=expeditionState();m.expeditionCalls??=[];
@@ -946,6 +954,7 @@ function expeditionLoss(e,credit){
  }
  s.lost.push(role);delete s.ships[role];const paid=p.mission.expeditionPaid??=[],key=s.leg+'/'+role;
  if(s.outerFlight&&e.feedIndex!=null)recordOuterGeneratorLoss(s);
+ if(s.innerFlight&&e.innerCrystal!=null)recordInnerSupplyLoss(s);
  dropStorySalvage(e,'expedition',key);
  if(credit&&!paid.includes(key)){paid.push(key);p.kills++}
  if(e.plasmaGuard&&s.plasmaWatch)reinforcePlasmaSector(e,s);
@@ -961,7 +970,7 @@ function expeditionLoss(e,credit){
   repairKrellConvoy();krellCloakExit('agent');selectExpedition();
  }
  if(role==='flag'){effect3D('detonation',e.pos,140);log('IDS Margravine destroyed at the Greyhaven hole.')}
- if(e.id===objectiveId||e.id===focusId)selectExpedition();save();return true;
+ if(e.id===objectiveId||e.id===focusId)selectExpedition(!!s.innerFlight);save();return true;
 }
 function expeditionSalvo(s){
  const flag=expeditionShip('flag');if(!flag)return;

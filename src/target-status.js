@@ -4,18 +4,19 @@ const contactBands=['Important','Ships','Solars','Loot','All'];
 let contactBand='All',statusProjection='Oblique';
 function inspectionReceiver(){return surveyedRedMesa()&&step()?.bondedManifest&&p.mission.customs?.phase==='inspect'}
 function receiverBands(){return inspectionReceiver()?['Watch',...contactBands]:contactBands}
+function contactObjective(e){return e.id===objectiveId||innerSupplyMarked(e)}
 function bandContacts(band){
  const selected=target()?.id,leader=transit?.formation||(flight.autoMode==='formation'?flight.auto:null);
  return world.filter(e=>{
   if(!sensorVisible(e))return false;
   if(band==='Watch')return !!e.watchRole&&!e.watchRaider&&e.watchArrival==null;
   if(band==='Formation')return e.id===leader||(simTime-e.slotTime<.6&&(e.slotLeader==='pilot'||leader!=null&&e.slotLeader===leader));
-  if(band==='Important')return e.id===selected||e.id===objectiveId||e.mission||isHostile(e)||e.kind==='waypoint';
+  if(band==='Important')return e.id===selected||contactObjective(e)||e.mission||isHostile(e)||e.kind==='waypoint';
   if(band==='Ships')return isFlightVessel(e)||e.carrier;
   if(band==='Solars')return ['installation','station','planet','gate','hole','lane'].includes(e.kind);
   if(band==='Loot')return e.kind==='salvage'||e.kind==='wreck'&&!e.salvaged;
   return true;
- }).sort((a,b)=>Number(!!b.mission)-Number(!!a.mission)||dist(a.pos,flight.pos)-dist(b.pos,flight.pos));
+ }).sort((a,b)=>Number(innerSupplyMarked(b))-Number(innerSupplyMarked(a))||Number(!!b.mission)-Number(!!a.mission)||dist(a.pos,flight.pos)-dist(b.pos,flight.pos));
 }
 function selectContact(id){
  const e=getE(+id);if(!e||!sensorVisible(e))return;
@@ -33,7 +34,7 @@ function contactSummary(e){
 function contactsPage(){
  const list=bandContacts(contactBand),e=list.find(q=>q.id===navChoice)||list[0];if(e)navChoice=e.id;
  const tabs=contactBands.map(name=>'<button type="button" data-action="contactband:'+name+'" aria-pressed="'+(name===contactBand)+'">'+name+'</button>').join('');
- const rows=list.map(c=>'<button class="listitem" aria-pressed="'+(c===e)+'" data-action="contact:'+c.id+'">'+esc(c.name)+' <span class="small">'+esc(contactClass(c))+' · '+displayDistance(dist(c.pos,flight.pos))+(objectiveId===c.id?' · objective':'')+'</span></button>').join('');
+ const rows=list.map(c=>'<button class="listitem" aria-pressed="'+(c===e)+'" data-action="contact:'+c.id+'">'+esc(c.name)+' <span class="small">'+esc(contactClass(c))+' · '+displayDistance(dist(c.pos,flight.pos))+(contactObjective(c)?' · objective':'')+'</span></button>').join('');
  shell('Neural net / '+p.system,'Contacts','<div class="split"><div><h2>Sensor returns</h2><nav class="contact-bands" aria-label="Contact filters">'+tabs+'</nav><div class="listbox contact-returns">'+(rows||'<p>No matching returns.</p>')+'</div></div><article class="card contact-summary">'+(e?contactSummary(e):'')+'</article></div>');
 }
 function openTargetStatus(id){
@@ -163,7 +164,8 @@ function updateLiveReturns(host){
   prior.delete(action);
   if(list.children[i]!==row)list.insertBefore(row,list.children[i]||null);
   row.setAttribute('aria-pressed',String(e.id===selected));row.dataset.disposition=isHostile(e)?'hostile':'clear';
-  const distance=displayDistance(dist(e.pos,flight.pos));if(row.lastChild.textContent!==distance)row.lastChild.textContent=distance;
+  const reading=displayDistance(dist(e.pos,flight.pos))+(contactObjective(e)?' · objective':'');
+  if(row.lastChild.textContent!==reading)row.lastChild.textContent=reading;
  });
  for(const row of prior.values())row.remove();
  list.dataset.empty=String(!visible.length);
