@@ -34,7 +34,8 @@ test('the star can be surveyed outside the heat and retains its ring in the pilo
   const radial=[],vertical=[];for(let i=0;i<mesh.p.length;i+=3){radial.push(Math.hypot(mesh.p[i],mesh.p[i+2]));vertical.push(mesh.p[i+1])}
   const stop=navigationPoint(body);
   save();startPilot('free');`);
- assert.ok(run("entry&&notebookNote(entry).includes('Cedar Gate')&&Object.values(p.notebook).some(e=>e.neutronStar)"));
+ assert.ok(run("entry?.name==='Stellar Grave'&&entry.system==='Omega-41'&&notebookModel(entry,r).fieldOnly&&notebookNote(entry).includes('Cedar Gate')"));
+ assert.ok(run("Object.values(p.notebook).some(e=>e.neutronStar&&e.name===entry.name&&e.system===entry.system)"));
  assert.ok(run('Math.abs(dist(rift41Star.lethalCenter,stop)-7800)<1e-7&&!environmentAt(stop).stellarDamage'));
  assert.ok(run('calls.some(c=>c.mode===28)&&Math.abs(Math.min(...radial)-3)<1e-9&&Math.abs(Math.max(...radial)-5)<1e-9&&Math.max(...vertical)-Math.min(...vertical)===.5'));
 });

@@ -106,9 +106,16 @@ test('hazard zones have valid systems and leave initial launch position safe',()
  const run=game();
  for(const name of run('Object.keys(EnvironmentZones)')){
   const launch=run(`p.system=${JSON.stringify(name)};spawnLocal();
-    (()=>{const air=environmentAt(flight.pos);return {system:!!systemByName(p.system),labels:air.labels,
-      safe:!air.radiation&&!air.stellarDamage&&world.filter(e=>e.kind==='hazard').every(e=>dist(e.pos,flight.pos)>e.trigger)}})()`);
+    (()=>{const air=environmentAt(flight.pos);return {system:!!systemByName(p.system),labels:air.labels,radiation:air.radiation,
+      safe:!air.stellarDamage&&world.filter(e=>e.kind==='hazard').every(e=>dist(e.pos,flight.pos)>e.trigger)}})()`);
   assert.ok(launch.system&&launch.safe,name);
+  if(name==='Omega-41'){
+   assert.deepEqual(Array.from(launch.labels),['Berth shielding · radiation']);
+   assert.ok(launch.radiation>0&&launch.radiation<=.0012);
+   assert.ok(run('dist(flight.pos,rift41Shelters[0].pos)<800&&dist(flight.pos,rift41Star.lethalCenter)>7000'));
+   continue;
+  }
+  assert.equal(launch.radiation,0,name);
   assert.deepEqual(Array.from(launch.labels),name==='Omega-3'?['Lampblack Reach · carbon field']:[],name);
  }
 });
@@ -7372,7 +7379,7 @@ test('every charted planet has reproducible individual geography and weather in 
  const run=game(true);
  const records=run(`systems.flatMap(system=>{
   p.system=system.name;p.mission=null;spawnLocal();
-  return world.filter(e=>e.kind==='planet').map(body=>{
+  return world.filter(e=>e.kind==='planet'&&!e.neutronStar).map(body=>{
    observeContact(body,'Visual identification');
    const entry=Object.values(p.notebook).find(e=>e.type==='planet'&&e.name===body.name&&e.system===p.system);
    const path=planetSurfacePath(body,p.system);
