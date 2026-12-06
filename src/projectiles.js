@@ -73,7 +73,7 @@ function applyProjectileImpact(b,hit,pilotFrom=null,stepFraction=1){
 function resolveProjectileContact(b,hit){
  if(hit.player){
   if(b.disrupt)disruptPlayerCruise();
-  const gun=U.guns[b.weaponIndex],hullDamage=gun?.munitionHull>0?pilotHullUnits(gun.munitionHull*b.damage/gun.damage):b.damage;
+  const gun=b.gunSpec||U.guns[b.weaponIndex],hullDamage=gun?.munitionHull>0?pilotHullUnits(gun.munitionHull*b.damage/gun.damage):b.damage;
   takeHit(hullDamage,b.weaponKind,b.shieldDamage??b.damage,hit,b.exposedBlast);return
  }const e=hit.entity,player=b.who==='player';
  const attacker=player?'player':b.damageOwner??combatAttackerId(getE(b.source));

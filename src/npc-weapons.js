@@ -54,6 +54,7 @@ function npcSalvoDamage(e,weapon,count){
  return weapon.damage*output/Math.sqrt(Math.max(1,count)*.65+.35);
 }
 function npcWeaponMounts(e,includeDestroyed=false){
+ if(cedarGunLayout(e))return cedarBatteryMounts(e,includeDestroyed);
  if(e.foundryBattery)return Landmarks.foundryBattery().seats.map((seat,slot)=>({index:e.gunIndex,slot,key:'t'+slot,turret:true,
   label:(seat[1]>0?'Upper':'Keel')+' carriage '+(slot+1)}));
  if(twinBatteryShip(e))return [0,1].map(slot=>({index:e.gunIndex,slot,key:'t'+slot,turret:true,label:slot?'Port battery':'Starboard battery'}));
@@ -94,10 +95,11 @@ function npcLauncherRack(e,key){
  return hullMissileRack(e.model,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,side);
 }
 function npcFittingStrength(mount){
- return mount.launcher?(mount.spec||U.secondaries[mount.index]).hitPoints*.15:fittingStrength(mount.index);
+ if(mount.spec)return mount.spec.hitPoints*.15;
+ return mount.launcher?U.secondaries[mount.index].hitPoints*.15:fittingStrength(mount.index);
 }
 function npcFittingConditionScale(mount){
- return mount.launcher?npcFittingStrength(mount):gunConditionScale(mount.index);
+ return mount.spec||mount.launcher?npcFittingStrength(mount):gunConditionScale(mount.index);
 }
 function hasTargetableFittings(e){
  return (e.kind==='enemy'||e.kind==='traffic'||e.kind==='escort'&&e.depotTube)&&isFlightVessel(e)&&
@@ -160,6 +162,7 @@ function updateNpcEquipment(e,axis,dt,targetShip=null){
  }
 }
 function npcMountPose(e,mount,mounts,fallback){
+ if(mount.spec&&cedarGunLayout(e))return cedarGunPose(e,mount);
  const basis=V.basis(e.yaw,e.pitch||0,e.roll||0),socket=npcSocket(e,mount,basis),state=e.mountAim?.[mount.key];
  const axis=state?worldWeaponAxis(state.axis,socket.basis):fallback||e.mountAxes?.[mount.key]||socket.basis[2];
  const center=V.sub(socket.anchor,V.mul(axis,mountRecoil(e,mount.key)));

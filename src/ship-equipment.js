@@ -280,7 +280,7 @@ function depotTorpedoRack(e){
  return hullMissileRack(e.model,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,true);
 }
 function visitNpcEquipment(e,r){
- if(e.cedarMissileBattery){visitCedarMissileTurrets(e,r);return}
+ if(cedarGunLayout(e)){if(e.cedarMissileBattery)visitCedarMissileTurrets(e,r);visitCedarGunTurrets(e,r);return}
  if(e.claimTrain)visitFreightPanels(e,r);
  if(e.claimTrain&&!e.claimArmored){
   const b=V.basis(e.yaw,e.pitch,e.roll),socket=freightSocket(e),seat=mountToWorld(socket.seat,e.pos,b,1);
