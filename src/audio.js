@@ -9,6 +9,7 @@
   let tickTime = 0, nextBeat = 0, count = 0, panIndex = 0;
   let library = [], lastTrack = '', playing = null, mediaGroup = '', mediaToken = 0, tracksAccepted = false;
   let voiceAudio=null,voiceBusy=false,voicePlayAttempt=0;
+  let filmMix=false,filmOutput;
   let wantedGroup = '', groupSince = 0, retryAt = 0;
   const rejected = new Set();
 
@@ -59,7 +60,8 @@
     ctx=new AC();
     const limiter=ctx.createDynamicsCompressor(); limiter.threshold.value=-12; limiter.knee.value=16;
     limiter.ratio.value=5; limiter.attack.value=.004; limiter.release.value=.16; limiter.connect(ctx.destination);
-    mix=gain(masterLevel,limiter); music=gain(1,mix); synth=gain(musicOn ? .66:0,music); effects=gain(.8,mix);
+    filmOutput=gain(masterLevel,limiter);
+    mix=gain(filmMix?0:masterLevel,limiter); music=gain(1,mix); synth=gain(musicOn ? .66:0,music); effects=gain(.8,mix);
     const delay=ctx.createDelay(2), feedback=ctx.createGain(); delay.delayTime.value=.358; feedback.gain.value=.24;
     const low=filter('lowpass',1750,.45,feedback); feedback.connect(delay); delay.connect(low);
     echoSend=gain(.22,delay); delay.connect(synth);
@@ -92,10 +94,11 @@
   }
   function updateVolumes() {
     if(!ctx) return;
-    smooth(mix.gain,masterLevel,.045);
+    smooth(mix.gain,filmMix||document.hidden?0:masterLevel,.045);
+    smooth(filmOutput.gain,document.hidden?0:masterLevel,.045);
     smooth(music.gain,musicOn ? (duck ? .38 : .92)*targetQuiet:0,.45);
     smooth(synth.gain,playing?.ready ? 0:.66,.7);
-    if(playing && !playing.node) playing.el.volume=clamp(masterLevel*(musicOn ? (duck ? .13 : .32):0),0,1);
+    if(playing && !playing.node) playing.el.volume=clamp(masterLevel*(musicOn&&!filmMix ? (duck ? .13 : .32):0),0,1);
     if(!musicOn) nextBeat=0;
   }
   function setVolume(v) { const value=Number(v); if(Number.isFinite(value)) {masterLevel=clamp(value,0,1);updateVolumes();} }
@@ -125,7 +128,7 @@
     });
   }
   function speak(line,speaker='',offset=0) {
-    if(!voiceOn||!unlocked||!line)return;
+    if(!voiceOn||!unlocked||!line||filmMix)return;
     stopVoice();const token=speechToken;voiceBusy=true;
     const done=()=>{if(token===speechToken){voiceAudio=null;voiceBusy=false;duck=false;updateVolumes()}};
     const display=global.DisplayNames?.text||String;
@@ -478,8 +481,16 @@
       if(shot==='deck')samples?.play('chain',effects,now+.21,.80,.12,.54,.46,.04,1700);
     }
   }
+  function setFilmMix(active) {
+    if(active&&(!ctx||!unlocked||ctx.state!=='running'))return null;
+    if(filmMix!==active){
+      filmMix=active;
+      if(active)stopVoice();else updateVolumes();
+    }
+    return ctx&&unlocked&&ctx.state==='running'?{context:ctx,output:filmOutput}:null;
+  }
   function tick(dt,state={}) {
-    if(!ctx || !unlocked || ctx.state!=='running' || document.hidden) return;
+    if(filmMix||!ctx || !unlocked || ctx.state!=='running' || document.hidden) return;
     const now=ctx.currentTime, mode=String(state.mode||'').toLowerCase(), active=/flight|space|fly|combat|cruise|autopilot|travel|cutscene|cinematic/.test(mode);
     const combat=!!state.combat && active;
     const quiet=/map|menu|pause|reference|settings/.test(mode)?.69:/dock|station|bar/.test(mode)?.84:1;
@@ -558,9 +569,9 @@
   }
   if(global.document) document.addEventListener('visibilitychange',()=>{
     if(voiceAudio)syncRecordedVoice();else if(document.hidden)stopVoice();
-    if(ctx)smooth(mix.gain,document.hidden?0:masterLevel,.05);
+    updateVolumes();
     if(document.hidden) {if(playing) playing.el.pause(); if(ctx) smooth(engine.gain,0,.08);}
     else if(unlocked && playing && musicOn)attemptPlay(playing);
   });
-  global.AudioDeck={unlock,cue,tick,setVolume,setMusic,setVoice,setVoiceFallback,speak,stopVoice,setTracks,setSystem,isSpeaking:()=>voiceBusy};
+  global.AudioDeck={unlock,cue,tick,setFilmMix,setVolume,setMusic,setVoice,setVoiceFallback,speak,stopVoice,setTracks,setSystem,isSpeaking:()=>voiceBusy};
 })(globalThis);
