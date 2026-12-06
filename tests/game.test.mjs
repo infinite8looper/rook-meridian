@@ -1265,8 +1265,12 @@ test('shots sweep the whole step against a ship that is itself moving, so a fast
  for(let k=0;k<12;k++){launchBolt([x,line.y,e.pos[2]+30+k*.8],[0,0,-600],{ttl:1,damage:1,shieldDamage:1,weaponKind:'laser'});shots.push({bolt:bolts[bolts.length-1]})}
  var health=e.health,travelled=0;
  for(let i=0;i<24;i++){
+  const starts=shots.map(shot=>shot.bolt.pos[2]);
   const before=e.pos.slice();updateFlight(1/120);travelled=Math.max(travelled,dist(before,e.pos));
-  for(const shot of shots)if(shot.local===undefined&&shot.bolt.age>=shot.bolt.ttl)shot.local=shot.bolt.pos[2]-e.pos[2];
+  for(const [j,shot] of shots.entries())if(shot.local===undefined&&shot.bolt.age>=shot.bolt.ttl){
+   const fraction=(shot.bolt.pos[2]-starts[j])/(shot.bolt.vel[2]/120);
+   shot.local=shot.bolt.pos[2]-V.mix(before,e.pos,fraction)[2];
+  }
  }`);
  assert.ok(run('line.chord')>0&&run('line.chord')<3,'the test line crosses a thin part of the hull');
  assert.ok(run('travelled')>4,'the fighter covers more than four metres in one step');
