@@ -577,4 +577,23 @@ export const screens=[
   await w.frames(3);await t.shot('texas-wreck-inspection');
  }},
 
+{name:'texas-base-report',about:'Buy a remote shipyard report at the Houston commodity counter and read it from the chart',
+ shots:['texas-trader-contact','texas-shipyard-report'],
+ async run(t){
+  const w=t.w,offer={action:'buybaseinfo:li0401_republican_001_m/Oder Shipyard'};
+  await t.stage({system:'Texas',port:'Houston',credits:1600,pilot:{visited:['Texas'],rep:{'Republican Shipping':20}}});
+  await tab(t,'bar');await expect(t,"!document.querySelector('[data-action*=li0401_republican_001_m]')",'the shipyard contact works at the commodity counter');
+  await tab(t,'market');await w.arrowTo(offer);await t.shot('texas-trader-contact');await w.key('Enter');
+  await expect(t,"p.credits===100&&!p.visited.includes('New Berlin')&&knownSystems().has('New Berlin')",'one purchased remote base');
+  await w.click({action:'pause'});await w.click({action:'home'});await w.wait("mode==='home'");await w.click({action:'slot:free'});
+  await w.wait("mode==='station'");await w.click({action:'map'});await w.click('#chartBases summary');
+  const key=encodeURIComponent(JSON.stringify(['station',['New Berlin','Oder Shipyard']]));
+  await w.click({action:'navbase:'+key});await w.wait("page==='notebook'");
+  await expect(t,"p.notebook[notebookChoice]?.marketReport&&!p.notebook[notebookChoice]?.landed",'read the purchased shipyard report from the navigation directory');
+  await w.click({css:'section[aria-label="Base market report"] summary',text:'Commodity exchange'});
+  const prices=await w.js("(()=>{const table=document.querySelector('article.product section details[open] tbody');if(!table)return false;const system=systemByName('New Berlin'),stock=Regions.dealer(system,'Oder Shipyard').goods;return table.rows.length===stock.length&&stock.every((i,j)=>{const q=quoteAt(U.goods[i],system,'Oder Shipyard'),cells=table.rows[j].cells;return cells[1].textContent===num(q.buy)&&cells[2].textContent===num(q.sell)})})()");
+  if(!prices)throw Error('The purchased commodity table differs from the destination counter');
+  await t.shot('texas-shipyard-report');
+ }},
+
 ];

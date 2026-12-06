@@ -281,7 +281,7 @@ function notebookMarketReport(e){
  const bids=U.goods.flatMap((g,i)=>!offered.has(i)&&!g.artifact?[i]:[]);
  const fittings=Object.entries(Hardware).flatMap(([type,specs])=>specs.filter(spec=>dealerHardwareOffer(type,spec,system.name,port.name)));
  const location=[system.name,(e.sector||port.sector)&&'Sector '+(e.sector||port.sector),e.faction||port.owner].filter(Boolean);
- return '<section aria-label="Base market report"><h3>Base market report</h3><p>'+location.map(esc).join(' · ')+'</p>'+
+ return '<section class="notebook-market" aria-label="Base market report"><h3>Base market report</h3><p>'+location.map(esc).join(' · ')+'</p>'+
   prices('Commodity exchange',stock.goods,false)+prices('Other cargo the dealer buys',bids,true)+
   listings('Guns and turrets',stock.guns.map(i=>U.guns[i]))+listings('Launchers',stock.secondaries.map(i=>U.secondaries[i]))+
   listings('Ship hardware',fittings)+listings('Ammunition',Array.from(cartridges.values()).filter(item=>cartridgeCounterOpen(item,system.name,port.name)))+

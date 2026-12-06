@@ -66,11 +66,17 @@ function quoteAt(g,s=sys(),port=p.port||s.base){
  const delta=(p.rep[s.house]||0)*.0008,v=g.base*Regions.quote(s,port,g);return {buy:Math.max(1,Math.round(v*(1.06-delta))),sell:Math.max(1,Math.round(v*.89))}}
 function bestSurveyedBid(good){
  let best=null;
- for(const name of p.visited){
+ const visited=new Set(p.visited||[]),remote=new Map();
+ for(const entry of Object.values(p.notebook||{})){
+  if(!entry.marketReport||visited.has(entry.system))continue;
+  if(!remote.has(entry.system))remote.set(entry.system,new Set());
+  remote.get(entry.system).add(entry.name);
+ }
+ for(const name of [...visited,...remote.keys()]){
   const system=systemByName(name);if(!system)continue;
   const chart=nativeWreckCharts[name],retired=chart?.fieldRevision?p[chart.fieldRevision]:p.outerWreckSurveys?.[name];
   for(const port of system.ports||[]){
-   if(name===p.system&&port.name===p.port||retired&&port.name===chart?.legacyPort)continue;
+   if(remote.has(name)&&!remote.get(name).has(port.name)||name===p.system&&port.name===p.port||retired&&port.name===chart?.legacyPort)continue;
    const price=quoteAt(good,system,port.name).sell;
    if(!best||price>best.price)best={price,system:name,port:port.name};
   }

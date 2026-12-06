@@ -623,6 +623,7 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Distinguish visited/purchased surveys from transit-only knowledge.
 - [x] Reveal neighboring transits on arrival and retain accepted mission routes.
 - [x] Add station survey purchases with persisted route and system information.
+- [x] Restore all 36 Texas contact offers across the bars and Houston’s commodity counter. Check the 11 passage fixes, eight salvage bearings and 17 base reports against the original prices, rooms and faction standings. [Base information](RESEARCH.md#texas-base-information-contacts)
 - [x] Plot courses through known systems and preserve older saved courses.
 - [x] Restore the map label switch, pilot location and universe-wide discovered base list. Keep the selected base readable where cloud labels overlap. Link recorded ports to their notebook models and landings.
 - [x] Restore the mineable-zones overlay for the active chart’s surveyed fields and scanner returns. Retain individual field discoveries at flight altitude and recognize purchased surveys. Fly from a charted East Dallas waypoint into the ten moving pieces of scrap.

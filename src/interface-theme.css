@@ -288,6 +288,11 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .notebook-tabs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px}
 .notebook-tabs button.active{border-color:var(--signal);color:#fff1bc}
 .notebook-layout .modelbox{height:clamp(215px,42vh,540px)}
+.notebook-market summary{min-height:32px;line-height:32px;cursor:pointer}
+.notebook-market table{border-collapse:collapse}
+.notebook-market th,.notebook-market td{padding:3px 8px;text-align:right;font-variant-numeric:tabular-nums}
+.notebook-market th:first-child{text-align:left}
+@media(pointer:coarse){.notebook-market summary{min-height:44px;line-height:44px}}
 @media(max-height:480px){.notebook-layout .modelbox{height:195px}}
 .studio-credit{color:inherit;text-decoration:none}
 .studio-credit:hover,.studio-credit:focus-visible{text-decoration:underline;color:var(--signal)}

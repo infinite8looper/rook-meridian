@@ -6,7 +6,7 @@ test('Texas bar informants quote the eleven original prices for three physical p
  const {run}=game();
  run(`mountViewer=()=>{};arrive('Texas');p.knownPassages={};p.visited=['Texas'];p.rep={'Bounty Hunters Guild':40,'Liberty Rogues':40,Junkers:20};mode='station';lastPortTab='bar'`);
  const prices=JSON.parse(run(`JSON.stringify(Object.fromEntries(Object.entries(texasBarAgents).filter(([port])=>port!=='LPI Huntsville').map(([port,agents])=>{
-  p.port=port;return [port,agents.map((_,i)=>{barIndex=i;const offer=barCoordinateOffers()[0];return [offer.contact.destination,offer.price]})];
+  p.port=port;return [port,agents.flatMap((_,i)=>{barIndex=i;const offer=barCoordinateOffers()[0];return offer?[[offer.contact.destination,offer.price]]:[]})];
  })))`));
  assert.deepEqual(prices.Houston,[['California',7000],['New York',7500]]);
  assert.deepEqual(prices['Beaumont Base'].map(a=>a[1]),[5000,4500,5500,3000,2500,3100]);
