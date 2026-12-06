@@ -58,6 +58,35 @@ test('a city scan records its eight physical guns, interactive survey model and 
  assert.ok(run("notebookModel(gunEntry(),{}).mesh===Landmarks.choirGunEmitter()"));
 });
 
+test('a city volley keeps its victim and its damage credit if its platform is lost before reload',()=>{
+ const run=city();
+ run(`const shooter=expeditionShip('cityGun0'),defender=()=>expeditionShip('ward');
+  shooter.pos=[0,10000,0];Math.random=seeded('Ward at the citadel');const rail=defenseBatteryPose(shooter,3);
+  defender().pos=V.add(rail.muzzle,V.mul(rail.axis,800));defender().vel=[0,0,0];
+  flight.pos=V.add(shooter.pos,[0,4000,0]);
+  for(let j=0;j<600&&!bolts.some(b=>b.mount==='t3');j++)updateSphereBattery(shooter,.02,sphereTowerGuns.city);
+  const match=b=>b.emitterRole===shooter.expeditionRole&&b.mount==='t3';
+  const round=bolts.find(match);updateProjectile(round,.05);
+  const age=round.age,pos=round.pos.slice(),vel=round.vel.slice(),owner=round.damageOwner;
+  hurt(shooter,1e6);save();startPilot('classic');save();startPilot('classic');
+  const hits=bolts.filter(match),restored=hits[0],wardShip=defender(),shield=wardShip.shield;
+  const intact=hits.length===1&&!restored.source&&restored.victim===wardShip.id&&restored.damageOwner===owner&&
+   restored.gunSpec===sphereTowerGuns.city&&restored.age===age&&dist(restored.pos,pos)===0&&dist(restored.vel,vel)===0;
+  updateProjectile(restored,.6);`);
+ assert.ok(run('intact&&restored.age===restored.ttl&&shield>wardShip.shield'),run('JSON.stringify([intact,restored.age,restored.ttl,shield,wardShip.shield,dist(wardShip.pos,restored.pos)])'));
+});
+
+test('a saved fighter pulse retains its registered emitter alongside the city guns',()=>{
+ const run=city();
+ run(`const member=expeditionShips().find(e=>e.cityPatrol),spec=U.guns[member.gunIndex];
+  launchBolt(V.add(member.pos,[0,15,0]),[0,0,spec.projectileSpeed],
+   {source:member.id,who:'enemy',emitterRole:member.expeditionRole,emitterTarget:'pilot',weaponIndex:member.gunIndex,
+    weaponKind:spec.kind,damage:spec.damage,shieldDamage:spec.shieldDamage,ttl:spec.range/spec.projectileSpeed});
+  save();startPilot('classic');const revived=bolts.find(b=>b.emitterRole===member.expeditionRole);`);
+ assert.ok(run("revived.source===expeditionShip(member.expeditionRole).id&&revived.gunSpec===spec&&spec.registry==='Nomad Laser D10'"));
+ assert.ok(run("revived.ttl===.8&&revived.damage===spec.damage&&revived.vel[2]===750"));
+});
+
 test('guided warheads and mines each damage the city hull and nearby cases once even before the gunners acquire a target',()=>{
  const run=city();
  run(`const e=expeditionShip('cityGun0'),mount=sphereEmitterMount(e,0),limit=npcFittingStrength(mount);

@@ -52,6 +52,23 @@ test('a wall turret acquires at 1320 m, opens fire below 1100 m and keeps its ow
  assert.ok(run('!tower().sphereGunnery.slots[0].target&&shots().length===count'),'behind the mounting plane');
 });
 
+test('an incoming wall bolt resumes over the same remaining distance and hits the pilot once',()=>{
+ const run=outerFlight();
+ run(`const tower=()=>expeditionShip('outerBattery0'),e=tower();e.pos=[0,9000,0];
+  const post=defenseMount(e,0),axis=V.unit(V.add(post.b[2],V.mul(post.b[1],2)));
+  e.batteries=[axis];const bore=defenseBatteryPose(e,0);
+  flight.pos=V.add(bore.muzzle,V.mul(axis,860));flight.vel=[0,0,0];p.shield=200;
+  for(let j=0;j<500&&!bolts.length;j++)moveOuterActor(e,expeditionState(),.02);
+  const first=bolts.find(b=>b.emitterRole===e.expeditionRole);
+  updateProjectile(first,.093);const position=first.pos.slice(),velocity=first.vel.slice(),owner=first.damageOwner;
+  reload();const resumed=bolts.find(b=>b.emitterRole===e.expeditionRole),shield=p.shield;
+  const matches=resumed.age===.093&&dist(position,resumed.pos)===0&&dist(velocity,resumed.vel)===0&&
+   resumed.damageOwner===owner&&resumed.source===tower().id&&resumed.gunSpec===sphereTowerGuns.wall;
+  updateProjectile(resumed,.6);const loss=shield-p.shield,expected=sphereTowerGuns.wall.shieldDamage*pilotDamageGain()*shieldFactor(hardwareSpec('shield').technology,resumed.weaponKind);reload();`);
+ assert.ok(run('matches&&near(loss,expected)'));
+ assert.equal(run('bolts.filter(b=>b.emitterRole).length'),0);
+});
+
 test('a direct hit can disarm the slanted wall gun while the unlabeled plinth stays in place',()=>{
  const run=outerFlight();
  run(`const tower=()=>expeditionShip('outerBattery0'),gunPose=()=>defenseBatteryPose(tower(),0);

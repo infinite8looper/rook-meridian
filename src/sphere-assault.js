@@ -160,10 +160,27 @@ function updateSphereBattery(e,dt,spec){
   if(blocker&&(blocker.player?victim!==flight:blocker.entity!==victim))continue;
   const point=companyAimPoint(e,victim,lead,.05,aimed.muzzle),course=V.unit(V.sub(point,aimed.muzzle));
   launchBolt(aimed.muzzle,V.mul(course,spec.projectileSpeed),{who:'enemy',source:e.id,victim:victim.id,mount:'t'+i,
+   emitterRole:e.expeditionRole,emitterTarget:victim.expeditionRole,
    gunSpec:spec,damage:spec.damage,shieldDamage:spec.shieldDamage,weaponKind:spec.kind,col:spec.color,radius:1.3,ttl:spec.range/spec.projectileSpeed});
   soundAt('laser',aimed.muzzle,{kind:spec.kind});
   s.cooldown=spec.refire;s.sinceShot=0;
  }
+}
+function saveSphereEmitterRounds(){
+ return bolts.filter(b=>b.emitterRole&&b.age<b.ttl).map(b=>{
+  const {source,victim,gunSpec,...round}=b;
+  return {...round,pos:b.pos.slice(),vel:b.vel.slice()};
+ });
+}
+function restoreSphereEmitterRounds(run){
+ if(!run.emitterRounds)return;
+ const towerSpec=run===expeditionState().innerFlight?sphereTowerGuns.city:sphereTowerGuns.wall;
+ bolts=bolts.filter(b=>!b.emitterRole);
+ for(const round of run.emitterRounds){
+  const source=expeditionShip(round.emitterRole),victim=round.emitterTarget&&expeditionShip(round.emitterTarget);
+  bolts.push({...round,pos:round.pos.slice(),vel:round.vel.slice(),source:source?.id,victim:victim?.id,gunSpec:U.guns[round.weaponIndex]||towerSpec});
+ }
+ delete run.emitterRounds;
 }
 function visitSphereHardware(e,contact){
  const b=spherePartBasis(e);
