@@ -40,6 +40,7 @@ function weaponRayContact(from,axis,e,limit,margin=0){
   return strikeContact(e,(mesh,pos,basis,size)=>orientedMeshContact(mesh,pos,basis,size,from,axis,limit));
  }
  if(isBorderHardware(e))return orientedMeshContact(borderHardwareMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,from,axis,limit);
+ if(e.ashbyPod)return orientedMeshContact(Landmarks.rescuePod(),e.pos,rescuePodBasis(e,simTime),e.scale,from,axis,limit);
  if(isFreightCase(e))return orientedMeshContact(freightCaseMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,from,axis,limit);
  if(e.burialSerial&&e.kind==='wreck'&&raySphere(from,axis,e.pos,e.r+(e.walkerWreck?5:0))===null)return null;
  if(e.recoveryLog||e.burialSerial&&e.kind==='wreck')return derelictSurface(e,(m,pos,basis,scale)=>orientedMeshContact(m,pos,basis,scale,from,axis,limit));
@@ -133,11 +134,12 @@ function fractureRock(rock,good){
  notify(rock.ore===0?'Rock fractured · no recoverable ore':'Ore released · B to tractor');
 }
 function fireBeam(origin,axis,spec,mount,right=flight.direction[0],commanded=null){let hit=null,fitting=null,range=spec.range;
- for(const e of world){if(e.dead||e.docked||(!e.strikeCore&&!e.veilPart&&!isBorderHardware(e)&&!isFreightCase(e)&&!e.surveySite&&!e.surveyRecorder&&!e.oreAid&&!e.contraband&&!['escort','enemy','rock','traffic','station','planet','wreck','lairHull','kesselFrame','kesselWreck','gate','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;const contact=weaponRayContact(origin,axis,e,range);if(contact&&contact.distance<range){range=contact.distance;hit=e;fitting=contact.mount}}
+ for(const e of world){if(e.dead||e.docked||(!e.strikeCore&&!e.veilPart&&!isBorderHardware(e)&&!isFreightCase(e)&&!e.ashbyPod&&!e.surveySite&&!e.surveyRecorder&&!e.oreAid&&!e.contraband&&!['escort','enemy','rock','traffic','station','planet','wreck','lairHull','kesselFrame','kesselWreck','gate','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;const contact=weaponRayContact(origin,axis,e,range);if(contact&&contact.distance<range){range=contact.distance;hit=e;fitting=contact.mount}}
  const end=V.add(origin,V.mul(axis,range));beamShots.push({from:origin.slice(),to:end,born:simTime,life:spec.beamLife,color:spec.color,width:spec.beamWidth,split:spec.splitBeam?right.slice():null,mount});
  if(hit&&isWalkerRig(hit)){burst(end,spec.color,4,12);angerWalkerRig(hit);return}
  if(hit&&strikeImpact(hit,spec.damage))return;
  if(isBorderHardware(hit)||hit?.borderSample)damageBorderHardware(hit,spec.damage);
+ else if(hit?.ashbyPod)damageAshbyPod(hit,spec.damage,end);
  else if(hit?.arrestPod)damageArrestPod(hit,spec.damage);
  else if(hit?.disposalCase!==undefined)damageDisposalCase(hit,spec.damage,true);
  else if(hit?.warrantDrum)damageWarrantDrum(hit,spec.damage);

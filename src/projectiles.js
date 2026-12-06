@@ -22,7 +22,7 @@ function pilotShotContact(from,to,pilotFrom,pilotFraction=1){
 // whole movement in the step and not just its final position.
 let vesselStepOrigins=null;
 function projectileImpact(b,from,to,pilotFrom=null,pilotFraction=1){const delta=V.sub(to,from),length=V.len(delta);if(length<1e-8)return null;const axis=V.mul(delta,1/length);let nearest=null,best=length+1e-7;
- for(const e of world){if(e.dead||e.docked||e.id===b.source||(b.decoy!==e.id&&!e.strikeCore&&!e.veilPart&&!isBorderHardware(e)&&!isFreightCase(e)&&!e.surveySite&&!e.surveyRecorder&&!e.oreAid&&!e.contraband&&!['enemy','traffic','escort','rock','planet','station','wreck','lairHull','kesselFrame','kesselWreck','gate','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;
+ for(const e of world){if(e.dead||e.docked||e.id===b.source||(b.decoy!==e.id&&!e.strikeCore&&!e.veilPart&&!isBorderHardware(e)&&!isFreightCase(e)&&!e.ashbyPod&&!e.surveySite&&!e.surveyRecorder&&!e.oreAid&&!e.contraband&&!['enemy','traffic','escort','rock','planet','station','wreck','lairHull','kesselFrame','kesselWreck','gate','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;
   const margin=b.who==='player'&&['enemy','traffic'].includes(e.kind)?(prefs.assist?3:1):0;
   const origin=vesselStepOrigins?.get(e);
   if(origin){
@@ -50,6 +50,7 @@ function applyProjectileImpact(b,hit){b.age=b.ttl;b.pos=hit.point.slice();if(b.w
  if(e.beckford&&collectorImpact(e,b,hit.point))return;
  if(strikeImpact(e,b.damage,b))return;
  if(isBorderHardware(e)||e.borderSample){damageBorderHardware(e,b.damage,player);return}
+ if(e.ashbyPod){damageAshbyPod(e,b.damage,hit.point);return}
  if(e.arrestPod){damageArrestPod(e,b.damage);return}
  if(e.disposalCase!==undefined){damageDisposalCase(e,b.damage,player);return}
  if(e.warrantDrum){damageWarrantDrum(e,b.damage);return}

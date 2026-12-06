@@ -352,7 +352,9 @@ function buildStage(announce=true,freshWorld=false){
  }
  if(st.bondedManifest){e=buildCustoms()}else if(st.kind==='scan'){e=add('beacon',st.targetName||'Signal beacon',forwardPoint(410,10,6),{r:12,scale:5,mission:true})}
  if(recoveringAshby()){buildReachConvoy();fieldWing();buildAshbyReserves()}
- if(st.kind==='salvage'&&!m.hunt?.recoveryFailed){for(let i=0;i<Math.min(n,10);i++){let pod=add('salvage',st.targetName||'Mission cargo',st.livePod&&m.casePod?m.casePod.slice():forwardPoint(220+i*62,(i-1)*18,8),{r:5,scale:3,mission:true,rescuePod:!!st.livePod});if(!e)e=pod}}
+ if(st.kind==='salvage'&&!m.hunt?.recoveryFailed){for(let i=0;i<Math.min(n,10);i++){let pod=add('salvage',st.targetName||'Mission cargo',st.livePod&&m.casePod?m.casePod.slice():forwardPoint(220+i*62,(i-1)*18,8),{r:5,scale:3,mission:true,rescuePod:!!st.livePod});
+  if(st.livePod&&Number.isFinite(m.hunt?.podHull))Object.assign(pod,{ashbyPod:true,health:m.hunt.podHull,maxHealth:ashbyPodMaxHull});
+  if(!e)e=pod}}
  if(st.kind==='escort'&&!convoy&&!st.barrera){const savedEscort=escortState();e=add('escort',st.targetName||'Convoy leader',forwardPoint(155,4,0),{r:13,scale:5.2,model:7,yaw:flight.yaw,pitch:flight.pitch,mission:true,health:savedEscort.health,maxHealth:150,progress:savedEscort.progress});e.axis=V.basis(e.yaw,e.pitch)[2];if(p.chapter>0||m.source==='job')makeEnemy(forwardPoint(310,90,35),true,1)}
  if(st.bellFlight&&(!p.port||st.bellFlight==='convoy'&&p.port==='Bellwether Mine')){world=world.filter(q=>!q.pastBell);e=buildBell()}
  if(st.kind==='wagerRace')e=buildWagerRace();
