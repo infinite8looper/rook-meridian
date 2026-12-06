@@ -24,8 +24,14 @@ test('Aster connects four reciprocal jump openings and both working freight chai
  }))`));
  for(const [name] of locations.slice(2)){
   const [kind,system]=name.split(':');
-  assert.ok(run(`(()=>{arrive('${system}');const from=port('${kind}:Kepler');flight.pos=V.add(from.pos,[0,0,40]);
-   transitStart(from);while(transit)updateTransit(.12);return p.system==='Kepler'&&dist(flight.pos,port('${name}').pos)<500;})()`));
+  run(`arrive('${system}');{const from=port('${kind}:Kepler');flight.pos=V.add(from.pos,[0,0,40]);
+   transitStart(from);while(transit)updateTransit(.12)}`);
+  assert.equal(run('p.system'),'Kepler');
+  const offset=json(run,`localWeaponAxis(V.sub(flight.pos,port('${name}').pos),V.basis(port('${name}').yaw))`);
+  if(kind==='hole'){
+   assert.ok(Math.abs(Math.hypot(offset[0],offset[1])-500)<1e-7,name);
+   assert.ok(Math.abs(offset[2]+350)<1e-7,name);
+  }else assert.ok(Math.hypot(...offset)<500,name);
  }
 });
 
