@@ -101,7 +101,7 @@ function chartPatrolRoute(route,translate){
 // Frontier systems already laid out in retail coordinates can share the native
 // cylinder, formation and save logic without moving legacy campaign charts.
 const frontierPatrolSurveys=new Map();
-function registerFrontierPatrolSurvey(system,enabled,records){
+function registerFrontierPatrolSurvey(system,enabled,records,populate){
  const routes=records.map(record=>{
   const route=chartPatrolRoute(record);
   // A return traversal reuses the same cylinder. Each distinct volume runs its own clock.
@@ -109,7 +109,7 @@ function registerFrontierPatrolSurvey(system,enabled,records){
   route.populationLegs=route.zones.map((_,i)=>physicalLegs.indexOf(i+1));
   return route;
  });
- frontierPatrolSurveys.set(system,{enabled,routes,byKey:new Map(routes.map(r=>[r.key,r]))});
+ frontierPatrolSurveys.set(system,{enabled,populate,routes,byKey:new Map(routes.map(r=>[r.key,r]))});
 }
 function activePatrolRoutes(){
  const survey=frontierPatrolSurveys.get(p.system);
@@ -144,7 +144,7 @@ function fitSaffronFighter(fit,faction,pos,slot,spec=saffronFittings[fit]){
 }
 function createSaffronPatroller(route,fleet,slot,group,place,leg,reverse,pos){
  const fit=fleet==='assay'||fleet==='furnace'?'company':fleet==='hessian'&&place?'hessianWing':fleet;
- const spec=route.fitting||(route.area?furnaceAreaFitting(fleet,route.level,!route.flat&&place>0):route.key.startsWith('bw04/')?furnacePatrolFitting(fleet,place):saffronFittings[fit]);
+ const spec=(place&&route.wingFitting)||route.fitting||(route.area?furnaceAreaFitting(fleet,route.level,!route.flat&&place>0):route.key.startsWith('bw04/')?furnacePatrolFitting(fleet,place):saffronFittings[fit]);
  const e=fitSaffronFighter(fit,saffronFactions[fleet],pos,slot,spec);
  return Object.assign(e,{saffronPatrol:route.key,pilotLevel:(route.leaderLevel??route.level)-(place>0&&!route.flat?1:0),patrolFleet:fleet,patrolSlot:slot,patrolGroup:group,patrolPlace:place,
   patrolLeg:leg,patrolReverse:reverse,name:route.name+' '+(group+1)+'–'+(place+1)});
@@ -167,7 +167,11 @@ function spawnSaffronPatrol(route,leg,state,near){
  }else if(near.some(e=>furnace?e.saffronPatrol===route.key:e.saffronPatrol))return;
  const count=(route.fleet==='hunter'?2:3)+Math.floor(Math.random()*2);
  if(near.length+count>4)return;
- const [from,to]=route.legs[leg],delta=V.sub(to,from),length=V.len(delta),axis=V.mul(delta,1/length);
+ return placeSaffronWing(route,leg,state,count);
+}
+function placeSaffronWing(route,leg,state,count){
+ const furnace=route.key.startsWith('bw04/');
+ const [from,to]=(route.guideLegs||route.legs)[leg],delta=V.sub(to,from),length=V.len(delta),axis=V.mul(delta,1/length);
  const reverse=Math.random()<.5,along=V.dot(V.sub(flight.pos,from),axis),direction=V.mul(axis,reverse?-1:1);
  const yaw=Math.atan2(direction[0],direction[2]),basis=V.basis(yaw);
  const fleet=route.fleet==='mixed'?(Math.random()<.5?'corsair':'hessian'):route.fleet;
@@ -181,8 +185,9 @@ function spawnSaffronPatrol(route,leg,state,near){
    const e=createSaffronPatroller(route,fleet,state.next++,group,place,leg,reverse,pos);
    e.yaw=yaw;e.pitch=0;e.roll=0;e.cruise=!!route.cruiseArrival;e.vel=V.mul(direction,e.cruise?565:75);
   }
-  break;
+  return true;
  }
+ return false;
 }
 // Retail patrol volumes have flat end caps, including the two open-ended beats.
 function insideSaffronLeg(line,pos){
@@ -197,6 +202,8 @@ function updateSaffronPatrols(dt){
   if(dist(e.pos,flight.pos)>22500){e.dead=true;releasePatrolLeader(e)}
   else layPatrolMine(e,dt,'mooring');
  }
+ const populate=frontierPatrolSurveys.get(p.system)?.populate;
+ if(populate)return populate(routes,state,dt);
  let inside=false;
  for(const route of routes){
   const legs=route.populationLegs?route.populationLegs.filter(i=>insideSaffronLeg(route.legs[i],flight.pos)):
@@ -230,12 +237,12 @@ function flySaffronPatrol(e,dt){
   point=mountToWorld(saffronWingOffset(e.patrolPlace,route),leader.pos,V.basis(leader.yaw,leader.pitch,leader.roll),1);
   waypoint=leader.id;
  }else{
-  point=route.legs[e.patrolLeg][e.patrolReverse?0:1];
-  if(dist(e.pos,point)<85){
+  point=(route.guideLegs||route.legs)[e.patrolLeg][e.patrolReverse?0:1];
+  if(dist(e.pos,point)<(route.waypointRange??85)){
    const next=e.patrolLeg+(e.patrolReverse?-1:1);
    if(!route.closed&&(next<0||next>=route.legs.length))e.patrolReverse=!e.patrolReverse;
    else e.patrolLeg=(next+route.legs.length)%route.legs.length;
-   point=route.legs[e.patrolLeg][e.patrolReverse?0:1];
+   point=(route.guideLegs||route.legs)[e.patrolLeg][e.patrolReverse?0:1];
   }
   waypoint=route.key+'/'+e.patrolLeg+'/'+e.patrolReverse;
  }
