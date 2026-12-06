@@ -623,7 +623,7 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Add station survey purchases with persisted route and system information.
 - [x] Plot courses through known systems and preserve older saved courses.
 - [x] Restore the map label switch, pilot location and universe-wide discovered base list. Keep the selected base readable where cloud labels overlap. Link recorded ports to their notebook models and landings.
-- [x] Restore the mineable-zones overlay for the active chart’s surveyed fields and scanner returns. Fly from a charted East Dallas waypoint into the ten moving pieces of scrap.
+- [x] Restore the mineable-zones overlay for the active chart’s surveyed fields and scanner returns. Retain individual field discoveries at flight altitude and recognize purchased surveys. Fly from a charted East Dallas waypoint into the ten moving pieces of scrap.
 - [ ] Restore the political and patrol overlays and the friendly, neutral and hostile controls from the original navigation computer. Draw the physical resource fields and actual patrol routes, including chart-version differences on older saves.
 - [x] Inspect the sector chart, hidden wrecks and the survey broker in Chrome at 1366 × 768 and 800 × 600. Verify native chart pixels and picking after scrolling on 2× and 3× displays.
 - [x] Add persistent wreck, artifact-signal and jump-hole discovery.

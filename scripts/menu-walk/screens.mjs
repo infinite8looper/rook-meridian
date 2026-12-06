@@ -447,10 +447,13 @@ export const screens=[
 {name:'chart-mining',about:'Chart a mining run into the East Dallas debris and plot its approach',
  shots:['chart-mining','chart-mining-waypoint','chart-mining-arrival'],
  async run(t){
-  const w=t.w;await t.stage({system:'Texas'});
+  const w=t.w;await t.stage(docked(HOME_PLANET));
+  await tab(t,'bar');await w.click({action:'buychart:Texas'});
+  await expect(t,"p.charted.Texas",'the purchased Texas survey');
+  await w.js("arrive('Texas');true");await w.frames(3);
   await w.key('KeyM');await w.wait("page==='map'");await w.click({action:'navlevel:local'});
   await w.click({action:'navmining'});
-  await expect(t,"chart.mining&&chartMiningFields().filter(f=>f.good==='Scrap Metal').length===6",'six active Texas scrap fields');
+  await expect(t,"chart.mining&&knownMiningFields().filter(f=>f.good==='Scrap Metal').length===6",'six active Texas scrap fields');
   await t.shot('chart-mining');await w.click({action:'waypointplace'});await w.frames(3);
   const at=await w.js(`(()=>{
    const r=document.querySelector('#chart').getBoundingClientRect(),f=chartMiningFields().find(f=>f.field.startsWith('East Dallas'));

@@ -64,3 +64,24 @@ test('the mining overlay follows the actual sector survey, clearing boundaries a
  run("arrive('Alaska')");
  assert.ok(run("chartMiningFields().some(f=>f.good==='Water'&&f.voids.length===3)"));
 });
+
+test('a pilot charts a mining volume at its actual altitude and retains it independently of a bought survey',()=>{
+ const {run}=game();
+ run(`mountViewer=()=>{};arrive('Texas');p.charted={};
+  const east=activeMiningMapFields().find(f=>f.field.startsWith('East Dallas'));
+  const knowsEast=()=>knownMiningFields().some(f=>f.key===east.key);
+  flight.pos=V.add(east.pos,[0,3100,0]);updateDiscoveries()`);
+ assert.equal(run('knowsEast()'),false);
+ run('flight.pos=V.add(east.pos,[0,2900,0]);updateDiscoveries()');
+ assert.equal(run('knowsEast()'),true);
+ assert.equal(run('recordMiningDiscoveries()'),false);
+ run("p=JSON.parse(localStorage.getItem(slotKey(p.slot)));spawnLocal(true)");
+ assert.deepEqual(JSON.parse(run('JSON.stringify(knownMiningFields().map(f=>f.key))')),[run('east.key')]);
+ run(`const negra=activeMiningMapFields().find(f=>f.field==='Grande Negra');
+  flight.pos=V.add(negra.pos,[0,19000,0]);updateDiscoveries()`);
+ assert.ok(run("knownMiningFields().includes(negra)&&!insideMining(liveMining.find(f=>f.cloud&&f.pos[2]>0),flight.pos)"));
+ run("p.charted.Texas=true");
+ assert.equal(run('knownMiningFields().length'),6);
+ run("delete p.texasFieldSurvey;spawnLocal(true)");
+ assert.equal(run('knownMiningFields().length'),0);
+});
