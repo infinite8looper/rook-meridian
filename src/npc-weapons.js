@@ -47,7 +47,7 @@ function fitRegionalFighter(e,hull,difficulty,slot){
  const guns=localCombatGuns(e,hull);e.gunIndex=guns[(hash(e.name)+slot)%guns.length];
 }
 function npcSalvoDamage(e,weapon,count){
- if(e.foundryPass!==undefined||e.prisonBatteries||e.cityPatrol||e.outerGuard!=null)return weapon.damage;
+ if(e.foundryPass!==undefined||e.prisonBatteries||e.cityPatrol||e.outerGuard!=null||e.frontierSlot!=null)return weapon.damage;
  // Different guns retain their individual yield. Multiple mounts add firepower
  // while sharing the power supply of one ship.
  const output=Math.min(.88,.60+.030*npcCombatTier(e));
@@ -202,6 +202,7 @@ function npcWeaponBank(e){
 }
 function advanceNpcWeapons(e,dt){
  if(e.rackFeed>0)e.rackFeed=Math.max(0,e.rackFeed-dt);
+ if(e.frontierSlot!=null)updateSphereInterceptor(e,dt);
  const bank=e.weaponBank;if(!bank)return;
  bank.time+=dt;
  bank.recharge=npcWeaponRecharge(e);
@@ -218,7 +219,7 @@ function fireNpcGuns(e,axis,victim,turretsOnly=false,aimPoint=null,dt=0){
   if(!mount.turret&&(turretsOnly||!e.structure&&!e.capital&&V.dot(basis[2],axis)<Math.cos(Math.PI/5)))continue;
   const pose=npcMountPose(e,mount,mounts,axis),origin=pose.muzzle;
   let shotAxis=pose.axis;
-  if(sphereInterceptor(e)){
+  if(sphereInterceptor(e)||e.frontierSlot!=null){
    if(!aimPoint||!bank.guard?.slots[slot]?.ready)continue;
    const direction=V.unit(V.sub(aimPoint,origin));
    if(V.dot(shotAxis,direction)<Math.cos(Math.PI/60))continue;
@@ -248,6 +249,7 @@ function fireNpcGuns(e,axis,victim,turretsOnly=false,aimPoint=null,dt=0){
   markMountFired(e,mount.key);e.mountAxes=e.mountAxes||{};e.mountAxes[mount.key]=shotAxis.slice();
   const shot={who:'enemy',ttl:spec.range/spec.projectileSpeed,radius:1.6,damage,shieldDamage:damage*(spec.shieldDamage||spec.damage)/spec.damage,col:spec.color,weaponKind:spec.kind,victim:victim?.id,source:e.id,weaponIndex:mount.index,mount:mount.key};
   if(sphereInterceptor(e)){shot.emitterRole=e.expeditionRole;shot.emitterTarget=victim?.expeditionRole||'pilot'}
+  if(e.frontierSlot!=null)shot.frontierGunSlot=e.frontierSlot;
   if(e.raidPilot&&e.outlawRole==='wing0')shot.lanternRaidLeader=true;
   if(spec.beam){const end=V.add(origin,V.mul(shotAxis,spec.range)),hit=projectileImpact(shot,origin,end);beamShots.push({from:origin,to:hit?.point||end,born:simTime,life:spec.beamLife||.18,color:spec.color,width:spec.beamWidth||.3,split:spec.splitBeam?equipmentAimBasis(shotAxis,basis,mount.turret&&mount.slot%2===1)[0]:null,source:e.id,mount:mount.key});if(hit)applyProjectileImpact(shot,hit);}
   else launchBolt(origin,V.mul(shotAxis,spec.projectileSpeed),shot);
@@ -259,7 +261,7 @@ function fireNpcGuns(e,axis,victim,turretsOnly=false,aimPoint=null,dt=0){
 }
 
 function fireCombatSalvo(e,aimPoint,victim,dt){
- if(sphereInterceptor(e)){fireSphereInterceptor(e,victim||flight,dt);return}
+ if(sphereInterceptor(e)||e.frontierSlot!=null){fireSphereInterceptor(e,victim||flight,dt);return}
  if(e.fire>0)return;
  const vec=V.sub(aimPoint,e.pos),range=V.len(vec),axis=V.unit(vec),tier=npcCombatTier(e),bank=e.weaponBank;
  if(e.foundryPass!==undefined){fireFoundryBurst(e,axis,aimPoint,victim,dt);return}

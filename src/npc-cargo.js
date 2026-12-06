@@ -80,7 +80,7 @@ function scanShip(e){
  if(e.cityPatrol)Object.assign(e.scanReport,{role:e.passSlot?'Assault wing':'Assault leader',activity:(e.cruise?'Cruise approach':e.outerRaid!=null?'Outer sphere patrol':'City defense')+' · D10',magazines:'7 shield batteries · '+(e.guardBots??4)+' repair nanobots'});
  if(e.outerGuard!=null)Object.assign(e.scanReport,outerGuardReport(e));
  if(e.frontierSlot!=null){
-  Object.assign(e.scanReport,{ship:'Choir interceptor',role:'Assault fighter',shieldType:'No shield fitted'});
+  Object.assign(e.scanReport,{ship:'Choir interceptor',role:'Assault fighter',activity:'Frontier patrol · D19',magazines:'No shield batteries or repair nanobots',shieldType:'No shield fitted'});
   for(const registry of ['Nomad Energy Blaster','Nomad Energy Cannon']){
    const index=U.guns.findIndex(g=>g.registry===registry);
    e.scanReport.cargo[U.guns[index].name]=1;observeWare('gun',index,'Scanned interceptor hold');

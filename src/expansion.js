@@ -178,8 +178,8 @@ registerRetailTurrets(Universe.guns);
 // Integral interceptor hardware can be identified by the scanner. Only the
 // two portable Choir guns in the hold can survive a frontier engagement.
 Universe.guns.push({registry:'Nomad Laser D19',hitPoints:6752,name:'Choir strike emitter',kind:'nomad',tier:10,
- npcOnly:true,missionLoot:true,yards:[],price:0,energy:0,rate:1,
- damage:1956*.15,shieldDamage:1956*.075,color:'#998bff',range:600,projectileSpeed:750,
+ npcOnly:true,missionLoot:true,yards:[],price:0,powerUsage:0,energy:0,rate:1,turnRate:Math.PI/2,
+ ...retailGunDamage(1956),color:'#998bff',range:600,projectileSpeed:750,
  description:'Three emitters share the interceptor’s hull. Each releases one violet bolt per second.'});
 
 Universe.guns.push({registry:'Freight train turret',hitPoints:4800,name:'Foundry carriage turret',kind:'laser',tier:5,turret:true,

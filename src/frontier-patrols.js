@@ -13,12 +13,15 @@ function frontierArea(){
  const area=frontierPatrolAreas[p.system];
  return area&&p[area.chart]&&(p.slot==='free'||p.chapter>=13)&&!p.mission?area:null;
 }
+const frontierHullCapacity=factor=>Math.round(4000*4.1084*.15*factor);
+const olderFrontierHull=new Map([.68,1,1.35].map(factor=>[Math.round(4000*4.1084*.04*factor),frontierHullCapacity(factor)]));
 function buildChoirInterceptor(slot,pos){
  const gunIndex=choirStrikeIndex;
  // The interceptor is the D19 ship with the ninth armor multiplier and no shield.
- const hull=Math.round(4000*4.1084*.04*(prefs.difficulty==='Cadet'?.68:prefs.difficulty==='Ace'?1.35:1));
+ const hull=frontierHullCapacity(prefs.difficulty==='Cadet'?.68:prefs.difficulty==='Ace'?1.35:1);
  return add('enemy','Choir interceptor '+(slot+1),pos,{frontierSlot:slot,model:38,scale:3,r:9,
-  faction:'Nomads',aggressed:true,health:hull,maxHealth:hull,shield:0,maxShield:0,
+  faction:'Nomads',aggressed:true,health:hull,maxHealth:hull,shield:0,maxShield:0,shieldType:'No shield fitted',
+  pilotLevel:19,npcHull:{...cityPatrolHull,weaponClass:10,cargo:800},guardBots:0,
   gunIndex,gunSlots:3,gunLoadout:[gunIndex,gunIndex,gunIndex],turretLoadout:[],fitClass:10,
   cmStock:0,missileStock:0,disruptorStock:0,mineStock:0,cargo:{},t0:slot*1.7,fire:1+slot*.2});
 }
@@ -37,7 +40,19 @@ function visitFrontier(restore,arrival){
  if(!restore||p.port||arrival||saved?.system!==p.system||!frontierArea()){delete p.frontierPatrol;return}
  for(const ship of saved.ships||[]){
   if(!ship.pos?.every(Number.isFinite))continue;
-  Object.assign(buildChoirInterceptor(ship.frontierSlot,ship.pos.slice()),ship);
+  const e=Object.assign(buildChoirInterceptor(ship.frontierSlot,ship.pos.slice()),ship);
+  // Released saves retain their difficulty at spawn, even after a settings change.
+  const capacity=olderFrontierHull.get(ship.maxHealth);
+  if(capacity){
+   e.health=clamp(ship.health/ship.maxHealth,0,1)*capacity;e.maxHealth=capacity;
+   if(e.scanReport?.maxHull>0){
+    e.scanReport.hull=clamp(e.scanReport.hull/e.scanReport.maxHull,0,1)*capacity;e.scanReport.maxHull=capacity;
+   }
+  }
+ }
+ for(const round of saved.rounds||[]){
+  const shooter=world.find(e=>e.frontierSlot===round.frontierGunSlot&&e.damageId===round.damageOwner);
+  bolts.push({...round,pos:round.pos.slice(),vel:round.vel.slice(),source:shooter?.id,weaponIndex:choirStrikeIndex});
  }
  for(const round of saved.cargo||[]){
   const pod=equipmentCanister(round.index,round.pos,round.wear??0);if(pod)pod.frontierPrize=true;
@@ -48,8 +63,12 @@ function saveFrontierPatrol(){
  if(p.port){delete p.frontierPatrol;return}
  state.ships=world.filter(e=>e.frontierSlot!=null&&!e.dead).map(e=>({
   frontierSlot:e.frontierSlot,pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,
-  damageId:e.damageId,damageContributors:e.damageContributors,fire:e.fire,health:e.health,maxHealth:e.maxHealth,fittingHealth:e.fittingHealth,weaponBank:e.weaponBank
+  damageId:e.damageId,damageContributors:e.damageContributors,fire:e.fire,health:e.health,maxHealth:e.maxHealth,fittingHealth:e.fittingHealth,weaponBank:e.weaponBank,
+  pass:e.pass,slow:e.slow,mountAim:e.mountAim,scanned:e.scanned,scanReport:e.scanReport,trackedGun:e.trackedGun
  }));
+ state.rounds=bolts.filter(b=>b.frontierGunSlot!=null&&b.age<b.ttl).map(b=>{
+  const {source,victim,...round}=b;return {...round,pos:b.pos.slice(),vel:b.vel.slice()};
+ });
  state.cargo=world.filter(e=>e.frontierPrize&&!e.dead).map(e=>({index:e.equipmentIndex,pos:e.pos.slice(),wear:e.weaponWear}));
 }
 function updateFrontierPatrol(dt){
