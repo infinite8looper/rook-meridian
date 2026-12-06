@@ -256,7 +256,6 @@ function kesselRoomAction(action){
   AudioDeck.stopVoice();stationPage('concourse');save();return;
  }
  delete m.kesselLine;delete m.kesselRecalled;AudioDeck.stopVoice();
- if(room==='deck')p.rank=Math.max(18,p.rank||1);
  progressStage();if(room!=='deck')stationPage('concourse');save();
 }
 function migrateKesselContract(){

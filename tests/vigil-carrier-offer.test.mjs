@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {game} from '../scripts/play/seed-chapter.mjs';
 
-function landWithPlans(){
+function landWithPlans(rank=17){
  const {run}=game();
  run(`mountViewer=()=>{};renderer.card=()=>{};p=newPilot('classic');
- Object.assign(p,{chapter:9,system:'Hamburg',port:null,kesselPlans:'Rook',credits:3400});
+ Object.assign(p,{rank:${rank},chapter:9,system:'Hamburg',port:null,kesselPlans:'Rook',credits:3400});
  p.mission={source:'story',index:9,n:0,system:p.system,step:12,kesselRevision:2};
  save();startPilot('classic');const ferry=laneRoutePort(ferryName);
  flight.pos=berthFrame(ferry).exit.slice();flight.vel=[0,0,0];maneuver('dock',ferry);finishApproach();
@@ -15,6 +15,7 @@ function landWithPlans(){
 
 test('handing over the drawings autoplays the Texas carrier offer and keeps unaccepted lines on reload',()=>{
  const run=landWithPlans();
+ assert.equal(run('pilotRank()'),17);
  assert.ok(run("p.port===ferryName&&p.system==='Texas'&&lastPortTab==='president'&&rescueLine('brief')==='bunk'"));
  assert.equal(run("__spoken.filter(note=>note.line===rescueTalk.bunk[1]).length"),1);
  run("doAction('launch')");
@@ -30,6 +31,12 @@ test('handing over the drawings autoplays the Texas carrier offer and keeps unac
  assert.equal(run("p.rep['The Order']"),90);
  assert.equal(run('p.credits'),13400);
  assert.equal(run('vigilRescueLog()'),'');
+});
+
+test('the Chapter Ten handoff preserves an older pilot’s existing promotion',()=>{
+ const run=landWithPlans(19);
+ run("startPilot('classic')");
+ assert.equal(run('pilotRank()'),19);
 });
 
 test('refitting, returning to the decision and signing preserve cash, conditions and the first launch clearance',()=>{
