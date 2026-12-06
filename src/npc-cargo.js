@@ -51,8 +51,10 @@ function scanShip(e){
   e.scanReport.activity+=' · D'+e.pilotLevel;
  }
  if(e.asterTrade&&e.asterTrade!=='transport')inspectPatrolStores(e,'mooring');
- if(e.asterTrade)Object.assign(e.scanReport,{ship:e.vesselClass,role:e.asterTrade==='transport'?'Freight transport':e.asterTrade==='freighter'?'Freeport trader':'Trade escort',destination:asterTradeGate(e).name,activity:'Shipping lane · D'+e.pilotLevel});
- if(e.asterLeg==='port-inbound'||e.asterDestination==='freeport'){
+ if(e.asterHacker)Object.assign(e.scanReport,{ship:e.vesselClass,role:e.asterTrade==='hole-trader'?'Independent trader':'Hole defense',
+  destination:laneRoutePort(e.asterDestination==='freeport'?'Ames Research Station':'hole:Galileo').name,activity:(e.asterTrade==='hole-trader'?'Trading':'Wandering patrol')+' · D'+e.pilotLevel});
+ else if(e.asterTrade)Object.assign(e.scanReport,{ship:e.vesselClass,role:e.asterTrade==='transport'?'Freight transport':e.asterTrade==='freighter'?'Freeport trader':'Trade escort',destination:asterTradeGate(e).name,activity:'Shipping lane · D'+e.pilotLevel});
+ if(e.asterLeg==='port-inbound'||!e.asterHacker&&e.asterDestination==='freeport'){
   const v=e.asterVisit,phase=v?.phase,at=laneRoutePort('Ames Research Station');
   Object.assign(e.scanReport,{destination:at.name,activity:phase==='service'?'Cargo transfer · '+v.slot:phase==='queue'?'Waiting for docking clearance':phase==='outer'||phase==='approach'?'Docking approach · '+v.slot:phase==='release'||phase==='rally'||phase==='ready'?'Clearing the freeport':'Inbound freight formation'});
  }

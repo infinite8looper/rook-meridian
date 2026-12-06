@@ -34,7 +34,7 @@ function pirateWingmate(e,caller){
   e.saffronPatrol&&e.saffronPatrol===caller.saffronPatrol&&e.patrolGroup===caller.patrolGroup;
 }
 function seniorPirate(e){
- const seat=q=>q.patrolPlace??q.siltSlot??q.shelfSlot;
+ const seat=q=>q.patrolPlace??q.siltSlot??q.shelfSlot??q.asterSlot;
  return world.some(q=>!q.dead&&!q.docked&&pirateWingmate(q,e)&&seat(q)<seat(e));
 }
 function piratePursuer(e){
