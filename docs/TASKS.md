@@ -639,7 +639,8 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Add finite NPC fighter/escort countermeasure stock and cooldown.
 - [x] Resolve missile impact against its lure and stop guidance on lure expiry.
 - [x] Compare original seeker attraction, duration, stock and deployment against the data. The three retail flares match on chance, reach, burn, cycle and the 50-round limit, and now slow under their 0.5 drag.
-- [ ] Compare flare behavior against footage. Give NPC ships the flare counts of their retail loadouts in place of three launches and a five-second cooldown. The dispenser's 1.88 power draw per launch is not modelled.
+- [x] Verify the six stock personality blocks and the complete Fort Bush–Pittsburgh convoy. Ward and the ambush and pursuit Rogues can use their 20 basic flares throughout the fight. Saves retain their individual magazine, refire time and weapon bank.
+- [ ] Compare flare behavior against footage and audit the dispenser and magazine on remaining NPC loadouts. Unspecified ships use three rounds.
 - [ ] Inspect flare visibility and missile diversion in the browser; dedicated host unavailable at last attempt.
 
 ## Repair-store fidelity pass
