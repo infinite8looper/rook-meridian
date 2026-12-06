@@ -188,7 +188,10 @@ function holePassage(e,phase,end=null,tunnelSeed=hash(e.holeChart.nickname)){
 function placeReceivingPilot(t){
  const elapsed=clamp(t.age-holeTunnelIn,0,holeBrake),remaining=1-elapsed/holeBrake;
  // PhySys beams an invulnerable ship from +solar Z towards its release position.
- flight.pos=V.sub(t.end,V.mul(t.axis,2000*holeBrake*remaining*remaining));
+ const pos=V.sub(t.end,V.mul(t.axis,2000*holeBrake*remaining*remaining));
+ // During the forced brake the chase eye travels in the ship's reference frame.
+ if(flight.cam)flight.cam=V.add(flight.cam,V.sub(pos,flight.pos));
+ flight.pos=pos;
  flight.speed=t.age>=holeTunnelIn?4000*remaining:0;
  flight.vel=V.mul(t.axis,flight.speed);
  flight.throttle=0;

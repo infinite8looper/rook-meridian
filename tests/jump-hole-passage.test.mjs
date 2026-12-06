@@ -32,6 +32,22 @@ test('a normal hole holds the accepted pose, changes system at seven seconds and
  assert.ok(run('guarded&&!transit&&flight.holeArrivalRest&&dist(flight.pos,end)<1e-7&&flight.speed===0&&!port.holeDoor'));
 });
 
+test('the chase eye stays at its physical offset throughout the receiving brake at different frame rates',()=>{
+ for(const fps of [24,30,60]){
+  const run=departure();
+  const error=run(`flight.view=prefs.pilotView='chase';updateFlight(7);chaseCam(1/${fps});
+   let maxError=0;
+   for(let frame=0;frame<5*${fps};frame++){
+    if(frame===Math.floor(3.5*${fps})){save();startPilot('free')}
+    for(let step=0;step<120/${fps};step++)updateFlight(1/120);
+    const eye=chaseCam(1/${fps}).eye;
+    maxError=Math.max(maxError,Math.abs(dist(eye,flight.pos)-Math.hypot(15.2,4.7)));
+   }
+   maxError`);
+  assert.ok(error<1e-6,`chase camera drifted ${error} m at ${fps} fps`);
+ }
+});
+
 test('slot reopening rebinds the right mouth and continues each distinct stage, including the last control lock',()=>{
  const run=departure();
  for(const dt of [1.14,5.87,2.99,.21,.84]){
