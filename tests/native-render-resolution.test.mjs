@@ -141,3 +141,16 @@ test('the Greyhaven jamb wrap keeps the paint scale around the section and throu
  const densities=[...measurements.widths,...measurements.heights];
  assert.ok(Math.min(...densities)>1600&&Math.max(...densities)/Math.min(...densities)<1.15);
 });
+
+test('ship dealer and notebook honour the selected resolution while the model turns',()=>{
+ const {run}=game();
+ run(`mode='station';const frames=[];
+  counter.view={mesh:{},el:{isConnected:true},size:1};counter.spin=true;counter.heading=0;
+  modelRenderer={begin(cam,sky,tint,quality){frames.push([quality,cam.closeupDetail,...cam.eye])},mesh(){},finish(){}};
+  for(const quality of ['native',1,.8,.6]){prefs.quality=quality;viewerFrame(.5)}
+  mode='flight';page='notebook';viewerFrame(.5);`);
+ const frames=JSON.parse(run('JSON.stringify(frames)'));
+ assert.deepEqual(frames.map(f=>f[0]),['native',1,.8,.6,.6]);
+ assert.ok(frames.every(f=>f[1]));
+ assert.notDeepEqual(frames[0].slice(2),frames[4].slice(2));
+});
