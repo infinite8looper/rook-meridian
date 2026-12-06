@@ -22,7 +22,7 @@ function game(withSaving=false,preferences=null){
  run(`AudioDeck={setSystem(){},speak(){},cue(){},stopVoice(){},setVolume(){},setMusic(){},setVoice(){},setVoiceFallback(){},isSpeaking(){return false}};
  showHUD=()=>{};updateHUD=()=>{};notify=()=>{};${withSaving?"":"save=()=>{};"}
  p=newPilot('free');spawnLocal();enterFlight();
- renderer={cam:{eye:[0,5,-15],basis:V.basis(),fov:1.05},lens:[1,.6],canvas:{},project(q){return {x:.5+q[0]/2000,y:.5-q[1]/2000,z:q[2]+15}},cache:new Map(),begin(c){this.cam=c},mesh(){},beam(){},glow(){},card(path){if(!['0','1','2','3','core'].some(i=>path==='art/aster-cloud-'+i+'.webp'))throw Error('Unexpected world billboard '+path)},finish(){}};`);
+ renderer={cam:{eye:[0,5,-15],basis:V.basis(),fov:1.05},lens:[1,.6],canvas:{},project(q){return {x:.5+q[0]/2000,y:.5-q[1]/2000,z:q[2]+15}},cache:new Map(),begin(c){this.cam=c},mesh(){},beam(){},glow(){},card(path,pos,width,angle,flip,intensity,additive){if(path===gammaHalo&&additive===true)return;if(!['0','1','2','3','core'].some(i=>path==='art/aster-cloud-'+i+'.webp'))throw Error('Unexpected world billboard '+path)},finish(){}};`);
  return run;
 }
 const finite='flight.pos.every(Number.isFinite)&&flight.vel.every(Number.isFinite)&&Number.isFinite(flight.speed)';
@@ -2043,10 +2043,17 @@ test('late planet artwork fades from fallback to full texture without restarting
 });
 test('entering a system preloads its spherical surfaces and cloud maps for both renderers',()=>{
  const run=game();run("Art.images.clear();p.system='Unknown Gamma';p.port=null;spawnLocal();");
- assert.equal(run(`world.filter(e=>e.kind==='planet').every(body=>{
-  const path=planetSurfacePath(body,p.system),material=orbitalMaterials[path];
-  return Art.images.has(path)&&Art.images.has(material[0])&&Art.images.has(material[2]);
- })&&!Art.images.has('art/disc-terran.webp')&&Art.images.size<24`),true);
+ const cached=run(`world.filter(e=>e.kind==='planet').map(body=>{
+  const path=planetSurfacePath(body,p.system),[relief,,cloud]=orbitalMaterials[path];
+  return {name:body.name,surface:Art.images.has(path),relief:Art.images.has(relief),cloud,cloudReady:Art.images.has(cloud)};
+ })`);
+ assert.deepEqual(Array.from(cached,e=>e.name).sort(),['Gammu','Primus','Twin Beacon companion','Twin Beacon primary']);
+ for(const body of cached){
+  assert.ok(body.surface&&body.relief,body.name+' surface and relief');
+  if(['Gammu','Primus'].includes(body.name))assert.ok(body.cloud&&body.cloudReady,body.name+' weather');
+  else assert.equal(body.cloud,null,body.name+' photosphere');
+ }
+ assert.ok(run("!Art.images.has(null)&&!Art.images.has('art/disc-terran.webp')&&Art.images.size<24"));
 });
 
 
