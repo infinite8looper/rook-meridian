@@ -22,7 +22,8 @@ function guidedDefenseBattery(e){
 
 // Native VMeshRef root extents. These three solar bodies have no collision groups.
 const platformBlastExtents={company:[[-.023565,.029100,.174766],20.786751],
- ice:[[-1.975,-1.561,-4.265],34.212],ore:[[-.228,.359,-.606],31.021]};
+ ice:[[-1.975,-1.561,-4.265],34.212],ore:[[-.228,.359,-.606],31.021],
+ rock2:[[-1.966780,-1.204821,-1.350401],35.204437]};
 function areaPlatformDamage(event,e){
  const {shot,center,radius}=event,[local,rootRadius]=platformBlastExtents[e.rockPlatform||'company'];
  if(dist(center,e.pos)>(e.r||rootRadius)+radius)return;

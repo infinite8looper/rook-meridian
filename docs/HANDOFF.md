@@ -1,5 +1,9 @@
 # Rook Meridian handoff
 
+## December 6 · Lens Reach’s six rock defenses
+
+The northern three lookouts belong to the Lane Hackers and the southern three to the Liberty Rogues. All use their own original rock2 hull and dorsal/ventral turret sockets, distinct from Wayfarer ice and Drift-23 ore. Run `node --test tests/lens-rock-lookouts.test.mjs tests/lens-wrecks.test.mjs`. Use the commit that includes `placeLensLookouts` in `src/rock-emplacements.js` or a descendant for a complete standalone Lens chart. The preceding chart commit already calls this helper.
+
 ## December 6 · Lens Reach salvage and chart
 
 The postcampaign and free-flight Lens Reach survey covers two rock bases, two gates, three hidden passages, three lane segments with sixteen rings, and both source wrecks. The home berth stays at its existing coordinates. In a live Chrome flight each lane worked in both directions, with the pilot exiting 95 m beyond the far ring. Surface fire on Counterweight released two Matins, one Tollkeeper turret and its artifact hold. Night Dispensary’s two medicine pods survived independent recovery and pilot reload. Run `node --test tests/lens-wrecks.test.mjs`. System-specific clouds, rock defenses, docking hardware and ambient traffic are separate items.
