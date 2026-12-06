@@ -83,4 +83,6 @@ The animator now computes both reachable poses relative to her chest and moves t
 
 The paving and near sleeve both occupy many screen pixels but their textures run away from the camera at an angle. A native Chrome comparison at 1672 × 941 used a double-resolution render of the identical moment as a reference. Four-sample anisotropic filtering reduced mean RMS luminance error in ten moving paving crops from 3.27 to 0.96 levels out of 255. Sleeve error fell from 1.42 to 1.11. The two Greyhaven material atlases request up to 4× where the GPU supports it. Compare the wet paving and rolled sleeve in the native-resolution inspector. The response of the wet surface to warm lamps still needs art direction.
 
+The sign-off packet was captured from revision `f66d8c3`, browser build `3bf8226e1ca20062`. Both encodes passed all 156 decoded frames. The 3344 × 1882 film’s two fixed background patches differed from its same-run PNG by at most 0.09 luminance levels out of 255. The moving face exceeded the motion floor on 24 consecutive-frame comparisons. Six Chrome visits also covered advancing the dialogue at different times and reloading the turn toward the trolley.
+
 **Review status** Jeremy’s decision on this scene is pending. The rest of the cinematic refresh is held for his feedback. Gameplay parity proceeds independently.
