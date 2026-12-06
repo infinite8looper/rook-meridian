@@ -163,6 +163,7 @@ function updateCedarMissiles(e,engaged,dt){
  if(warned)sound('alert');
 }
 function snapshotCedarMissiles(battle){
+ snapshotCedarGunRounds(battle);
  battle.rounds=bolts.filter(b=>b.warhead===cedarMissile&&b.age<b.ttl).map(b=>{
   const {warhead,source,victim,decoy,...shot}=b;
   const role=victim==null?null:getE(victim)?.expeditionRole;
@@ -170,6 +171,7 @@ function snapshotCedarMissiles(battle){
  });
 }
 function restoreCedarMissiles(battle){
+ restoreCedarGunRounds(battle);
  if(!battle.rounds)return;
  bolts=bolts.filter(b=>b.warhead!==cedarMissile);
  const capital=expeditionShip('capital');
@@ -236,10 +238,11 @@ function moveCedarDefender(e,s,dt){
  const b=s.silverFlight.battle;
  const engaged=!b.landing&&(b.sighted||e.cedarPost&&dist(flight.pos,e.cedarPost)<=3200);
  if(e.cedarMissileBattery)updateCedarMissiles(e,engaged,dt);
+ if(cedarGunLayout(e))updateCedarGunBattery(e,engaged,dt);
  if(b.landing){e.vel=[0,0,0];return true}
  if(e.cedarPost&&!b.sighted&&dist(flight.pos,e.cedarPost)>3200){e.vel=[0,0,0];return true}
  const victim=cedarFleetVictim(e)||flight,gap=dist(e.pos,victim.pos);
- if(e.capital){if(gap<1800)updateDefenseBattery(e,victim,dt);return true}
+ if(e.capital){if(!cedarGunLayout(e)&&gap<1800)updateDefenseBattery(e,victim,dt);return true}
  if(e.cedarPost&&dist(victim.pos,e.cedarPost)>2400){
   steerPatrol(e,e.cedarPost,210,dt);return true;
  }

@@ -56,13 +56,13 @@ function guidedBlastFittings(b,e,center,position,apply=true){
 }
 function areaBlastFittings(event,e,position,apply=true){
  const {shot:b,center,radius}=event,pilot=e===flight,hull=pilot?ship():npcWeaponHull(e);
- if(!radius||!hull&&!e.cedarMissileBattery||(pilot?p.shield:e.shield)>0||!pilot&&!guidedBlastVessel(e))return false;
+ if(!radius||!hull&&!cedarGunLayout(e)||(pilot?p.shield:e.shield)>0||!pilot&&!guidedBlastVessel(e))return false;
  const gain=pilot?pilotDamageGain():1,player=b.who==='player';
  const damageOwner=()=>player?'player':b.damageOwner??combatAttackerId(getE(b.source));
  // The retail player's attached equipment has five times its nominal hit points.
  const caseDamage=pilot?pilotHullUnits(event.hull)*gain/5:b.damage;
  let damaged=false;
- if(caseDamage>0&&(pilot||e.cedarMissileBattery||!e.prisonTransport&&!e.kesselHull&&!twinBatteryShip(e)&&U.ships[e.model])){
+ if(caseDamage>0&&(pilot||cedarGunLayout(e)||!e.prisonTransport&&!e.kesselHull&&!twinBatteryShip(e)&&U.ships[e.model])){
   for(const [mount,shape] of guidedFittingSpheres(e,position)){
    const amount=caseDamage*areaBlastStrength(center,shape.center,shape.radius,radius);
    if(!(amount>0)||!guidedCaseIsLive(e,mount))continue;
@@ -73,7 +73,7 @@ function areaBlastFittings(event,e,position,apply=true){
    damaged=true;
   }
  }
- if(!(event.energy>0)||e.cedarMissileBattery)return damaged;
+ if(!(event.energy>0)||cedarGunLayout(e))return damaged;
  const strength=areaBlastStrength(center,position,guidedBlastHullRadius(e),radius);
  const capacity=ShieldMarkets.reactor(hull),before=pilot?flight.energy:e.weaponBank?.energy??100;
  const available=before*capacity/100,drain=Math.min(available,event.energy*gain*strength);

@@ -576,7 +576,8 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Restore proximity and area damage for the seventeen fitted retail launchers. Nearby ships, shielding and exposed equipment use the original damage bands at 16, 25 or 50 m. A decoy can intercept the missile before detonation. See the [detonation audit](RESEARCH.md#guided-projectile-detonation) for verified flight outcomes.
 - [ ] Extend blast interactions to airborne ordnance and audit the remaining campaign-specific save formats and installation collision groups.
 - [x] Fit both Chapter 9 Morning Bell missile turrets. The station assault supports scanning, disarming either case, saving a round in flight and the landing ceasefire. [Source and flight check](RESEARCH.md#cedar-spire-battleship-missile-turrets)
-- [ ] Restore Morning Bell’s sixteen gun and two flak mounts. Match the remaining capital ships and platforms to their own loadouts and refire intervals.
+- [x] Restore Morning Bell’s sixteen guns and two flak mounts and Midwatch’s three turrets and fixed cannon. Scan individual mounts, observe the barrel positions during combat, and verify ceasefire on landing.
+- [ ] Restore Crown Finch’s destroyer hull and thirteen guns. Match the remaining capital ships and platforms to their own loadouts and refire intervals.
 
 ## Projectile collision audit
 
