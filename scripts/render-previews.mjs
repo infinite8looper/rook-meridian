@@ -1,4 +1,5 @@
 import {workshopFilm} from './previews/workshop-films.mjs';
+import {CaptureCommandTimeout,captureStill} from './previews/browser-retry.mjs';
 import {havenFilm,hearthFilm,barFilm,verifyRecordedLines} from './previews/haven.mjs';
 // Capture the deployed build with a separate browser profile; Node 22, Chrome.
 import {spawn,execFileSync} from 'node:child_process';
@@ -177,7 +178,7 @@ async function capture(name,url,take){
    if(msg.error)job.reject(Error(msg.error.message));else job.resolve(msg.result);
   };
   const send=(method,params={})=>new Promise((resolve,reject)=>{
-   const id=++sequence,timer=setTimeout(()=>reject(Error('Timeout '+name+' '+method)),take||scenes[name]?.nativePixels?300000:90000);
+   const id=++sequence,timer=setTimeout(()=>reject(new CaptureCommandTimeout(name,method)),take||scenes[name]?.nativePixels?300000:90000);
    jobs.set(id,{resolve,reject,timer});ws.send(JSON.stringify({id,method,params}));
   });
   const evaluate=async expression=>{
@@ -313,9 +314,11 @@ async function capture(name,url,take){
 try{
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
  endpoint=process.env.ROOK_CDP_URL;
+ let restart;
  if(!endpoint){
   const bin=process.env.CHROME_BIN||(process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':'google-chrome');
-  endpoint=await launchCaptureBrowser(bin);
+  restart=async()=>{await closeCaptureBrowser(chrome);endpoint=await launchCaptureBrowser(bin)};
+  await restart();
  }
  const url='http://127.0.0.1:'+server.address().port+'/';
  if(values.audio){
@@ -338,7 +341,12 @@ try{
   console.log('Recorded '+movieSeconds+' seconds of cockpit flight and game audio');
  }
  const failed=[];
- for(const name of names){try{await capture(name,url)}catch(error){console.error(error.message);failed.push(name)}}
+ for(const name of names){
+  try{
+   if(scenes[name].motion)await capture(name,url);
+   else await captureStill(()=>capture(name,url),restart);
+  }catch(error){console.error(error.message);failed.push(name)}
+ }
  if(failed.length)throw Error('Incomplete gallery: '+failed.join(', '));
  await mkdir(values.output,{recursive:true});
  for(const name of names)await rename(path.join(drafts,previewFilename(name)),path.join(values.output,previewFilename(name)));

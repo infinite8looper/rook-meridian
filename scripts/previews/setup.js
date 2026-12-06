@@ -1,4 +1,9 @@
 // This file runs in the capture browser only.
+function withoutPreviewMeshes(stage){
+ const submit=renderer.mesh;
+ renderer.mesh=()=>{};
+ try{stage()}finally{renderer.mesh=submit}
+}
 async function preparePreview(scene){
  p=newPilot('classic');
  if(scene.nativePixels)prefs.quality='native';
@@ -131,34 +136,39 @@ async function preparePreview(scene){
   const click=key=>ui.querySelector('[data-action="refuge:'+key+'"]').click();
   click('next');if(outlawRoom()!=='lantern'||p.mission.refugeLine!==1)throw Error('Mair has not received the seat');
   if(scene.desk){
-    click('desk');for(let i=0;i<20;i++)renderLanternWorkshop(.1);
+    click('desk');for(let i=0;i<20;i++)advanceLanternPress(.1);
     if(!p.mission.seatPress.atDesk||p.mission.seatPress.deskApproach<1)throw Error('Did not reach the traffic desk');
   }
   if(scene.gauge){
-    click('inspect');click('stroke');for(let i=0;i<24;i++)renderLanternWorkshop(.1);
+    click('inspect');click('stroke');for(let i=0;i<24;i++)advanceLanternPress(.1);
     if(!p.mission.seatPress.inside||p.mission.seatPress.travel<.6)throw Error('Repair press did not move');
   }
   paint=()=>renderLanternWorkshop(0);
  }else if(scene.kind==='tobinWorkshop'){
-  mission(3,'refugeRoom','tobin');spawnLocal();showOutlawRoom();
-  for(let i=0;i<26;i++)advanceTobinBench(.2);
-  const click=key=>ui.querySelector('[data-action="refuge:'+key+'"]').click();
-  click('next');click('next');click('next');
-  if(scene.inspect){
-   click('tell');click('next');click('next');click('next');click('tin');
-   click('lift');for(let i=0;i<10;i++)renderTobinWorkshop(.2);
-   click('lift');for(let i=0;i<10;i++)renderTobinWorkshop(.2);
-   if(!p.mission.tobinBench.inside||p.mission.tobinBench.travel!==2)throw Error('Missing tool tin receipt');
-  }
+  withoutPreviewMeshes(()=>{
+   mission(3,'refugeRoom','tobin');spawnLocal();showOutlawRoom();
+   for(let i=0;i<26;i++)advanceTobinBench(.2);
+   const click=key=>ui.querySelector('[data-action="refuge:'+key+'"]').click();
+   click('next');click('next');click('next');
+   if(scene.inspect){
+    click('tell');click('next');click('next');click('next');click('tin');
+    click('lift');for(let i=0;i<10;i++)advanceTobinBench(.2);
+    click('lift');for(let i=0;i<10;i++)advanceTobinBench(.2);
+    if(!p.mission.tobinBench.inside||p.mission.tobinBench.travel!==2)throw Error('Missing tool tin receipt');
+   }
+  });
   paint=()=>renderTobinWorkshop(0);
  }else if(scene.kind==='beckfordLab'){
-  mission(3,'labMeeting',true);p.port='Beckford Research Station';spawnLocal();
-  p.mission.labLine=beckfordTalk.door.length+1;showBeckford();
-  if(lastPortTab!=='beckford')throw Error('Laboratory meeting did not open');
-  if(scene.inspect){
-    beckfordAction('bench');beckfordAction('right');for(let i=0;i<20;i++)renderBeckfordLab(.05);
+  withoutPreviewMeshes(()=>{
+   mission(3,'labMeeting',true);p.port='Beckford Research Station';spawnLocal();
+   p.mission.labLine=beckfordTalk.door.length+1;showBeckford();
+   if(lastPortTab!=='beckford')throw Error('Laboratory meeting did not open');
+   if(scene.inspect){
+    beckfordAction('bench');beckfordAction('right');
+    for(let i=0;i<20;i++)advanceBeckfordBench(.05);
     if(!p.mission.labBench.observed)throw Error('Missing optical examination');
-  }
+   }
+  });
   paint=()=>renderBeckfordLab(0);
  }else if(scene.kind==='iceChallenge'){
   mission(3,'wayfarer','hunters');p.wayfarerSurvey=1;p.port=null;spawnLocal();enterFlight();
@@ -468,11 +478,11 @@ async function preparePreview(scene){
   if(!collarCameraActive()||!p.digRingLost||expeditionHostiles().length!==8)throw Error('Missing collar evacuation');
   paint=()=>{renderWorld(flightCamera(1/30),true);resizeOverlay();updateHUD()};
  }else if(scene.kind==='tobinHome'){
-  // The signature still plays twelve dialogue advances before the receipt.
-  // Keep actor and cart updates running without queueing the unseen meshes.
+  // Step the actual dialogue and poses before submitting a gallery still.
+  // The clean study and all moving footage also draw the lead-in.
   const submit=renderer.mesh;
   try{
-   if(scene.cue==='notes')renderer.mesh=()=>{};
+   if(!scene.cleanFrame&&!scene.motion)renderer.mesh=()=>{};
    mission(4,'quillRoom','shop');p.senetPanels='aboard';p.mission.wickPassage=true;spawnLocal();showExpeditionRoom();
    const wanted=tobinHomeLines.indexOf(scene.cue);
    if(wanted<0)throw Error('Unknown workshop cue '+scene.cue);

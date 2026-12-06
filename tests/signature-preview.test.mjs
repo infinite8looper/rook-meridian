@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {game} from '../scripts/game-vm.mjs';
-import {scenes} from '../scripts/previews/scenes.mjs';
+import {scenes,recipes} from '../scripts/previews/scenes.mjs';
 
 const setup=readFileSync(new URL('../scripts/previews/setup.js',import.meta.url),'utf8');
 function workshopPreview(){
@@ -43,6 +43,16 @@ test('an interrupted signature setup restores the renderer',async()=>{
 
 test('the doorway study continues to draw its lead-in cues',async()=>{
  const run=workshopPreview();
- await run('preparePreview('+JSON.stringify(scenes['tobin-back-door'])+')');
+ await run('preparePreview('+JSON.stringify(recipes['study-senet-door'])+')');
  assert.equal(run("submitted.has('shopWait')&&submitted.has('shopClear')"),true);
+});
+
+for(const name of ['tobin-back-door','tobin-back-door-phone'])test(name+' reaches the same camera and submits its visible pose',async()=>{
+ const run=workshopPreview();
+ await run('preparePreview('+JSON.stringify(scenes[name])+')');
+ assert.deepEqual(Array.from(run('clicked')),Array(5).fill('next'));
+ assert.deepEqual(Array.from(run('submitted')),['shopClear']);
+ assert.equal(run('p.mission.shopVisit.doorCamera'),1);
+ assert.equal(run('p.mission.shopVisit.age'),2.4);
+ assert.equal(run('renderer.mesh===draw'),true);
 });
