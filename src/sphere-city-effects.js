@@ -10,16 +10,19 @@ const cityGeneratorLamp=[.3018,3.11684,12.4331];
 const cityCreationEmitter=V.add(innerCity,[-.025,-570.583,28.862]);
 const cityWormhole=V.add(cityCreationEmitter,[0,10535,0]);
 
-// Eight foreground fighter paths in M13_Hypergate_Scene, in seconds from
-// the stable wormhole effect. Meridian carries the surviving combat actors
+// Foreground fighter cues in seconds from the opening of M13_Hypergate_Scene.
+// The stable wormhole starts at 37.631. Meridian carries surviving combat actors
 // into the shot, so the starting position belongs to each actual ship.
-const cityFighterStarts=[38.562,42.992,44.061,44.867,46.090,46.625,47.687,48.250];
+const cityFighterStarts=[38.562,42.992,44.061,44.867,46.090,46.625,47.687,48.250,49.187,50.437,51.430,54.027];
 function beginCityTransfer(s,epoch=s.age){
  const r=s.innerFlight;
- r.transferShips=expeditionHostiles().filter(q=>q.innerRaid!=null).map((e,i)=>({
-  role:e.expeditionRole,start:epoch+cityFighterStarts[i%cityFighterStarts.length]-37.631,
-  origin:e.pos.slice(),yaw:e.yaw,pitch:e.pitch||0,roll:e.roll||0
- }));
+ r.transferShips=expeditionHostiles().filter(q=>q.innerRaid!=null).map((e,i)=>{
+  // If a larger battle has more survivors than the twelve authored flights,
+  // continue at the final pair's spacing rather than restarting the clock.
+  const extra=i-cityFighterStarts.length+1;
+  const cue=extra>0?cityFighterStarts.at(-1)+extra*(cityFighterStarts.at(-1)-cityFighterStarts.at(-2)):cityFighterStarts[i];
+  return {role:e.expeditionRole,start:epoch+cue-37.631,origin:e.pos.slice(),yaw:e.yaw,pitch:e.pitch||0,roll:e.roll||0};
+ });
 }
 function advanceCityTransfer(s){
  const r=s.innerFlight;

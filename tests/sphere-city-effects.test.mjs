@@ -112,3 +112,13 @@ test('an early strike keeps descriptions of the intact city shield out of the tr
  assert.deepEqual(JSON.parse(run('JSON.stringify(recovered)')),['innerStreets','innerSecond','fold']);
  assert.deepEqual(JSON.parse(run('JSON.stringify(state().calls)')),['fold']);
 });
+
+test('a crowded city transfer uses the four late fighter paths before scheduling additional survivors',()=>{
+ const run=city();
+ run(`const s=expeditionState(),r=state();
+  r.raids=Array.from({length:4},(_,id)=>({id,at:V.add(innerCity,[1200*id,100,-3200]),count:4}));
+  buildInnerSphere(s);beginCityTransfer(s,0);
+  const arrivals=r.transferShips.map(ship=>Math.round((37.631+ship.start)*1000));`);
+ assert.deepEqual(JSON.parse(run('JSON.stringify(arrivals.slice(8,13))')),[49187,50437,51430,54027,56624]);
+ assert.ok(run('arrivals.length===16&&arrivals.every((v,i)=>i===0||v>arrivals[i-1])'));
+});
