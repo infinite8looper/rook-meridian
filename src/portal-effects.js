@@ -10,6 +10,7 @@ function gateFieldState(e,t){
  const field={pos:e.pos,basis,radius:e.scale*(e.choirGate?1.22:e.kind==='hole'?2.7:e.kind==='lane'?1.45:1.94),
   kind:e.choirGate?'hypergate':e.kind,phase:t+e.id*.731,charge:Math.max(charging,npcCharge),offline:e.kind==='lane'&&laneOffline(e)};
  if(e.kind==='hole'){
+  field.holeActivationAge=holeActivationAge(e,t);
   field.holeVariant=localHoleVariant(e.system||p?.system,e.destination);
   // The FX socket on the phantom hull sits on its approach side, with local Y and Z reversed.
   field.pos=mountToWorld([-1.1679,-.438,-58.2482],e.pos,basis,e.scale/25);
@@ -21,7 +22,11 @@ function renderGateField(e,r,t){
  if(e.kind==='ring'||dist(r.cam.eye,e.pos)>e.scale*790)return;
  const field=gateFieldState(e,t);
  if(field.offline)return;
- if(e.kind==='hole'){renderHoleCloud(r,e,field);return}
+ if(e.kind==='hole'){
+  renderHoleCloud(r,e,field);
+  if(r.gl||r.faces)renderHoleActivation(r,e,field);
+  return;
+ }
  r.field?.(field);
  if(e.choirGate){
   r.mesh('choir-jump-frame',Models.choirGate,e.pos,e.scale,field.basis,7,'#ffffff','art/material-choir.webp');

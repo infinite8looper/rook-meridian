@@ -904,7 +904,7 @@ class SpaceRenderer{
   }
   this.ctx.drawImage(view.canvas,0,0,w,h);
  }
- begin(camera,sky,tint,quality=1,portal=null,star=null,skyExposure=1,systemLighting=null){this.systemLighting=systemLighting;this.distantMines=[];this.stellar=star;this.cam=camera;this.resize(quality);this.particles=[];this.cards=[];this.fields=[];this.holeCloudQuads=[];this.rays=[];this.jets=[];this.ringMeshes=[];let gl=this.gl,tex=this.tex(sky);
+ begin(camera,sky,tint,quality=1,portal=null,star=null,skyExposure=1,systemLighting=null){this.systemLighting=systemLighting;this.distantMines=[];this.stellar=star;this.cam=camera;this.resize(quality);this.particles=[];this.cards=[];this.fields=[];this.holeCloudQuads=[];this.holeActivationQuads=[];this.rays=[];this.jets=[];this.ringMeshes=[];let gl=this.gl,tex=this.tex(sky);
   const clearPlate=this.showroom&&sky===null;
   const image=camera.surfacePan!=null?Art.image(sky):null;
   const photoAspect=image?image.width/image.height:3,screenAspect=this.canvas.width/this.canvas.height;
@@ -1259,7 +1259,7 @@ class SpaceRenderer{
  }
  beginForeground(){
   // Keep the camera and the background already painted on its canvas.
-  this.particles=[];this.rays=[];this.jets=[];this.fields=[];this.cards=[];
+  this.particles=[];this.rays=[];this.jets=[];this.fields=[];this.cards=[];this.holeCloudQuads=[];this.holeActivationQuads=[];
   if(this.gl)this.use(this.geo);else this.faces=[];
  }
  field(f){
@@ -1536,7 +1536,7 @@ class SpaceRenderer{
    g.clip();
   }
   g.translate(cx,cy);g.rotate(-o.angle);g.scale(o.flip,1);
-  if(o.additive)g.globalCompositeOperation='screen';
+  if(o.additive)g.globalCompositeOperation=o.additive==='lighter'?'lighter':'screen';
   g.globalAlpha=clamp(o.intensity,0,1);
   if(o.riftTile!=null){
    const side=o.img.width/8;
@@ -1588,6 +1588,7 @@ class SpaceRenderer{
   if(this.riftBatch?.length)paintRiftCardBatch(this);
   this.drawFields();
   if(this.holeCloudQuads?.length)paintHoleCloudQuads(this);
+  if(this.holeActivationQuads?.length)paintHoleActivationQuads(this);
   drawDriveJets(this);
   if(this.cards.length){this.use(this.bill);gl.bindBuffer(gl.ARRAY_BUFFER,this.unit);this.attr(this.bill,'uv',2,0,0);gl.enable(gl.BLEND);gl.depthMask(false);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);this.cards.sort((a,b)=>b.proj.z-a.proj.z);for(let q of this.cards){let tex=this.tex(q.path);if(!tex)continue;gl.blendFunc(gl.SRC_ALPHA,q.additive?gl.ONE:gl.ONE_MINUS_SRC_ALPHA);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform3fv(this.loc(this.bill,'wp'),q.pos);gl.uniform2fv(this.loc(this.bill,'extent'),[q.width*.5,q.width*.5*q.img.height/q.img.width]);gl.uniform2fv(this.loc(this.bill,'rotation'),[Math.cos(q.angle),Math.sin(q.angle)]);gl.uniform1f(this.loc(this.bill,'flip'),q.flip);gl.uniform1f(this.loc(this.bill,'intensity'),q.intensity);gl.drawArrays(gl.TRIANGLES,0,6)}gl.depthMask(true);gl.disable(gl.BLEND)}
   this.drawBeams();

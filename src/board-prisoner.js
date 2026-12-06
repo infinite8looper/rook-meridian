@@ -120,6 +120,7 @@ function moveArrestShip(e,dt){
  if(st.variant!==2)return false;
  e.fleeing=true;
  const exit=world.find(q=>q.name===s.exit);if(!exit)return false;
+ holdHoleTerminal(exit,e.pos);
  if(!s.exitAxis)s.exitAxis=gateTravelAxis(exit,V.sub(exit.pos,e.pos),V.basis(e.yaw,e.pitch)[2]);
  const runIn=V.sub(exit.pos,V.mul(s.exitAxis,Math.max(200,exit.scale*4)));
  if(!s.finalApproach&&dist(e.pos,runIn)<=3)s.finalApproach=true;

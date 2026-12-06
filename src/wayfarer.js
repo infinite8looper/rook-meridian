@@ -195,6 +195,7 @@ function moveOutlaw(e,dt){
  if(s.leg==='siege'&&s.cue<3||s.leg==='hunters'&&s.engaged&&s.cue<2){if(e.outlawFoe)e.vel=[0,0,0];else followWingSlot(e,dt);return true}
  if(e.outlawRole==='kade'&&s.open){const gate=surveyGate(s.leg==='siege'?'Magellan':'Leeds');
   const goal=s.leg==='raid'?world.find(q=>q.kind==='hole'&&q.destination==='Manchester')||gate:gate;
+  if(!e.docked)holdHoleTerminal(goal,e.pos);
   if(dist(e.pos,goal.pos)>65)steerPatrol(e,goal.pos,420,dt);
   else if(!e.docked){effect3D('jump',e.pos,30);e.docked=true;s.departed=true;save()}return true;
  }

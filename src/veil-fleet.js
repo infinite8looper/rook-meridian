@@ -70,7 +70,7 @@ function moveVeilBattleShip(e,s,dt){
  const r=s.veilFleet,lead=expeditionShip('hasumi'),hole=kesselPortal();
  if(e.veilSlot!=null){
   if(r.turnHome&&e.veilSlot<=1){
-   const back=laneRoutePort('hole:Chugoku');steerPatrol(e,back.pos,515,dt);
+   const back=laneRoutePort('hole:Chugoku');holdHoleTerminal(back,e.pos);steerPatrol(e,back.pos,515,dt);
    if(dist(e.pos,back.pos)<55){effect3D('jump',back.pos,40);e.dead=true;r.homeward[e.expeditionRole]=true;delete s.ships[e.expeditionRole];save()}return true;
   }
   if(!r.engaged||r.recalled&&e.veilSlot<2){

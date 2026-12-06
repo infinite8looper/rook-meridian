@@ -98,6 +98,7 @@ function transitStart(e){if(transit||warp)return;const restriction=concordGateRe
    transit.threshold=hi;
   }
  }
+ if(hole)holdHoleTerminal(e,flight.pos);
  say(lane?'Lane coupling confirmed. Maintain formation.':hole?'Gravitational shear stable. Hold this heading.':'You are clear to jump. Line up on the blue lights.',hole?'Ship computer':'Lane control');
  sound('jump',{transit:lane?'lane':hole?'hole':'gate'});notify(lane?'Trade lane coupling':hole?'Jump hole synchronized':'Jump clearance granted')
 }

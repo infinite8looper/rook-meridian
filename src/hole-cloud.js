@@ -142,9 +142,9 @@ function renderHoleCloud(r,e,f){
  let seed=17;
  for(const ch of (e.name||e.destination||''))seed=Math.imul(seed,31)+ch.charCodeAt(0)|0;
  for(let layer=0;layer<4;layer++){
-  const material=materials[layer],charge=f.charge||0;
+  const material=materials[layer];
   visitHoleBirths(layer,f.phase,(i,age,lifetime)=>{
-   const t=age/lifetime,alphaT=material[4],alpha=fade*material[5]*smoothStep(t<=alphaT?t/alphaT:(1-t)/(1-alphaT))*(1+.3*charge);
+   const t=age/lifetime,alphaT=material[4],alpha=fade*material[5]*smoothStep(t<=alphaT?t/alphaT:(1-t)/(1-alphaT));
    if(alpha<=0)return;
    const n=seed+Math.imul(layer+1,103981)+Math.imul(i,1907);
    const angle=holeHash(n)*Math.PI*2,dir=V.add(V.mul(basis[0],Math.cos(angle)),V.mul(basis[1],Math.sin(angle)));

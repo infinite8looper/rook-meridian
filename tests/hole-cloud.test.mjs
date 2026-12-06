@@ -24,7 +24,7 @@ test('both renderers receive the same live radial layers on the translated, bank
   oblique.every((q,i)=>dist(gpu[i].pos,q.pos)<1e-7)`));
 });
 
-test('five endpoint palettes share the timed physical emission pattern, brighten smoothly and stop beyond sight',()=>{
+test('five endpoint palettes share the timed physical emission pattern, retain their resting brightness during activation and stop beyond sight',()=>{
  const run=fixture();
  assert.ok(run(`const poses=new Set(),colors=new Set();
   for(const kind of Object.keys(holeCloudMaterials)){
@@ -32,9 +32,9 @@ test('five endpoint palettes share the timed physical emission pattern, brighten
   }
   poses.size===1&&colors.size===5`));
  assert.ok(run(`const a=capture();f.charge=.5;const b=capture();
-  const brighter=b.every((q,i)=>Math.abs(q.alpha/a[i].alpha-1.15)<1e-6);
+  const same=JSON.stringify(b)===JSON.stringify(a);
   f.phase+=.025;const c=capture();
-  brighter&&JSON.stringify(a.map(q=>q.pos))!==JSON.stringify(c.map(q=>q.pos))&&
+  same&&JSON.stringify(a.map(q=>q.pos))!==JSON.stringify(c.map(q=>q.pos))&&
    !capture(true,[0,0,20001]).length`));
 });
 
