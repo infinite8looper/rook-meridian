@@ -150,12 +150,25 @@ function moveInnerActor(e,s,dt){
   return true;
  }
  const victim=innerVictim(e,s);
+ if(r.split&&(e.expeditionRole==='kade'||e.expeditionRole==='ward')){
+  // Both escort orders name the same port-aft point on the player's ship.
+  // Leave one hull-width of clearance on each side while both are alive.
+  const lead=e.expeditionRole==='kade',other=expeditionShip(lead?'ward':'kade');
+  const clearance=other?(e.r+other.r)*(lead?-1:1):0;
+  followWingSlot(e,dt,[-100+clearance,50,-200]);
+  if(victim){
+   prepareNpc(e);e.fire-=dt;
+   const aim=intercept(victim,U.guns[e.gunIndex].projectileSpeed,e.pos)||victim.pos;
+   updateNpcEquipment(e,V.unit(V.sub(aim,e.pos)),dt,victim);
+   fireCombatSalvo(e,aim,victim,dt);
+  }
+  return true;
+ }
  if(victim){
   if(dist(e.pos,victim.pos)>650){steerPatrol(e,victim.pos,e.innerRaid!=null?325:310,dt);return true}
   return false;
  }
  if(e.innerRaid!=null)return true;
- if((e.expeditionRole==='kade'||e.expeditionRole==='ward')&&r.split){followWingSlot(e,dt,[e.expeditionRole==='kade'?-100:100,50,-200]);return true}
  if(r.depart&&e.expeditionRole!=='kade'&&e.expeditionRole!=='ward'){
   const dir=V.unit(V.sub(innerInlet,innerCity)),goal=V.add(innerCity,V.add(V.mul(dir,4900),e.innerSlot));
   steerPatrol(e,goal,310,dt);
