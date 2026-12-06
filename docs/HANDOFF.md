@@ -6,6 +6,10 @@ Far Passage’s freeport, miners’ berth, two gates, two holes, thirteen lane r
 
 The full suite at `2bfdcba` found one older launcher test that expected an unmarked ship to remain targetable at 2.6 km. At `3618384` the regression exercises both the 2.5 km passive receiver and long-range transmitted objective fixes, including flight of all seventeen launcher types. The focused checks pass.
 
+## December 5 · Hollow Crown Guild triangle
+
+The Crown warrant patrol now flies the three original legs of `bounty1`. To meet it, enter Hollow Crown from Hollow Lantern in independent flight, then approach the Trial Cloud. The middle of the first leg is at (−7,643, 0, −28,621). A patrol can appear after 90 seconds inside the cylinder. Scan the Mako leader or join it with F4. The [route ledger](RESEARCH.md#hollow-crown-warrant-patrol) records the remaining Hi02 work. Run `node --test tests/crown-guild-patrol.test.mjs` to check both circuits, encounter limits, saved formations and the Choir patrol near the fold.
+
 ## December 5 · Independent-flight police inspections
 
 Free-flight patrols can now demand a physical stack of contraband. F7 or the Jettison button drops the requested quantity. F8, Decline, or an unanswered 30-second demand starts a local pursuit. A pilot can reach a lane or secure docking clearance first. An officer who retrieves a canister carries its contents on the ship’s scannable manifest. The [police cargo ledger](FEATURE-PARITY.md#police-cargo-demands) gives all nine factions’ rules and distinguishes the original scan settings from Meridian’s timing choices.

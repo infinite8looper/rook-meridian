@@ -426,6 +426,17 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;if(guildMoor(s.p
  transitionCover(s.mooring?0:1-smoothStep(clamp(timeToHandoff/.8,0,1)));
  if(q>=1)finishApproach();
 }
+function patrolFormationLeader(member){
+ if(!member.saffronPatrol||!currentPatrolRoute(member.saffronPatrol)?.playerSlot)return;
+ return world.find(q=>q.saffronPatrol===member.saffronPatrol&&q.patrolGroup===member.patrolGroup&&!q.dead&&!q.docked);
+}
+function releasePatrolLeader(member){
+ if(!member.saffronPatrol||flight.auto!==member.id||flight.autoMode!=='formation'||!currentPatrolRoute(member.saffronPatrol)?.playerSlot)return;
+ const lead=patrolFormationLeader(member);
+ flight.auto=lead&&!isHostile(lead)?lead.id:null;
+ if(focusId===member.id)focusId=flight.auto;
+ if(flight.auto==null)flight.autoMode=null;
+}
 function maneuver(kind,e=target(),keepCourse=false){
  if(e&&scannerContact(e)&&!sensorVisible(e)){notify('Contact is outside sensor range');return}
  if(p.mission?.expeditionState?.fieldDeparture?.waiting&&(kind!=='dock'||e!==krellPortal()))delete p.mission.expeditionState.fieldDeparture.waiting;
@@ -454,6 +465,7 @@ function maneuver(kind,e=target(),keepCourse=false){
  if(kind==='dock'&&!guildMoor(e)&&!['station','planet','lane','gate','hole'].includes(e.kind)){notify('Docking requires a port, trade lane, jump gate or jump hole.');return}
  if(kind==='formation'&&e.outlawRole==='kade'&&p.mission?.outlaw?.raid&&p.mission.outlaw.open){notify('Kade has a separate jump clearance');return}
  if(kind==='formation'&&(isWalkerRig(e)||e.shelfBattery||!['traffic','escort','racer'].includes(e.kind))){notify('Select a friendly ship to join formation.');return}
+ if(kind==='formation')e=patrolFormationLeader(e)||e;
  if(kind==='formation'&&dispatch&&['kade','ward'].includes(e.expeditionRole)){notify('You lead this flight. Kade and Ward will follow you.');return}
  if(flight.portRequest&&(kind!=='dock'||flight.portRequest.port!==e.id))clearPortRequest();
  if(!keepCourse)flight.localCourse=null;

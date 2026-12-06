@@ -459,6 +459,7 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [ ] Correct the platform hulls and guns that still differ: Drift-23 has ten batteries at 520 points against seven eight-gun company platforms at 1,052.81 and three outlaw rocks at 1,231.79, and Wayfarer’s three have 520 against 657.34.
 - [ ] Compare patrol-path flights in the remaining frontier systems. `scripts/research/platform-census.mjs` lists each chart’s path labels.
   - [x] Fly the eastern Warrant Guild circuit and three Castaway routes from Verdant Gate in Drift-23. [Patrol records](RESEARCH.md#drift-23-patrols)
+  - [x] Fly Hollow Crown’s three-leg Guild warrant patrol in the Trial Cloud. Twelve other Hi02 patrol paths remain. [Patrol records](RESEARCH.md#hollow-crown-warrant-patrol)
 - [x] Trade individual missile, mine and countermeasure rounds, keep their bins and resale value across refits and saves, and record cartridge models in the notebook.
 - [x] Retain purchased hardware while enforcing hull equipment class.
 - [x] Add cargo manifest, jettison, and recovery without duplication.

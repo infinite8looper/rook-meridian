@@ -41,6 +41,7 @@ function scanShip(e){
   inspectPatrolStores(e,'mooring');const route=currentPatrolRoute(e.saffronPatrol);
   e.scanReport.destination=route.area?furnaceAreaLabel(route.area):route.name+' · leg '+(e.patrolLeg+1)+'/'+route.legs.length;
   e.scanReport.activity=route.area?({scavenger:'Working the wreck field',scout:'Scouting',hunterScout:'Scouting'})[route.kind]||(e.patrolPlace?'Area wing':'Area leader'):e.patrolPlace?'Patrol wing':'Patrol leader';
+  if(route.leaderLevel)e.scanReport.activity+=' · D'+(route.leaderLevel-(e.patrolPlace?1:0));
  }
  if(e.claimTrain){
   e.scanReport.ship=e.claimArmored?'Armored transport':e.largeTrain?'Long freight train':'Freight train';e.scanReport.role=e.claimArmored?'Bonded cargo carrier':'Ore carrier';e.scanReport.destination=claimFreightPort(e)?.name;

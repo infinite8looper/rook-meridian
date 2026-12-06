@@ -194,7 +194,7 @@ function updateSaffronPatrols(dt){
  if(!routes||p.port||p.mission||transit||warp||flight.sequence)return false;
  const state=p.saffronPatrols??={system:p.system,next:0,wait:{}};
  for(const e of world)if(e.saffronPatrol&&!e.dead){
-  if(dist(e.pos,flight.pos)>22500)e.dead=true;
+  if(dist(e.pos,flight.pos)>22500){e.dead=true;releasePatrolLeader(e)}
   else layPatrolMine(e,dt,'mooring');
  }
  let inside=false;
