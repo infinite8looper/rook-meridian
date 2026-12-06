@@ -18,7 +18,7 @@ python3 -m http.server 8080 --bind 127.0.0.1
 
 Open **http://127.0.0.1:8080/** to play. The game starts at `index.html`. The original single-file prototype is available in [GitHub history](https://github.com/infinite8looper/rook-meridian/blob/9296e75/Rook-Meridian.html).
 
-For the highest rendering quality, use a WebGL-capable browser. Audio starts after your first interaction. Saves are stored locally in your browser; use **Flight menu → Export pilot** for a portable backup. Saves on localhost and GitHub Pages are separate, so export/import to move between them.
+In a WebGL-capable browser, choose **Options → Render resolution → Native** to draw the ship and station scenes at your display’s physical resolution. Audio starts after your first interaction. Saves are stored locally in your browser; use **Flight menu → Export pilot** for a portable backup. Saves on localhost and GitHub Pages are separate, so export/import to move between them.
 
 ## Flight controls
 

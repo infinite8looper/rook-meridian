@@ -207,8 +207,8 @@ function spawnLocal(restore=false,arrival=null){
  if(surveyedSilentArch())updateSilverRocks();if(chartedJuniper())updateJuniperRocks();if(innerSphereActive())updateInnerDebris(0);
  spawnClock=p.mission?60:44;flight.direction=V.basis(flight.yaw,flight.pitch,flight.roll);buildStage(false,true);if(!p.mission){const goal=routeTarget()||invitedPort();focusId=goal?.id||world[0].id;if((p.ashbyCourse||p.willardCourse||p.departureCourse||p.quillCourse||p.wagerCourse||p.krellCourse||p.yardCourse||p.ondaCourse||p.kesselCourse||p.rescueCourse||p.lairCourse)&&goal)objectiveId=goal.id;}
  if(p.copperWork&&witnessAssignment()===p.copperWork)buildWitness();
- restorePoliceWatch(restore,arrival);
- restoreRepairShips();restoreAsterTrade(restore,arrival);restoreLooseSalvage(restore,arrival);restoreDeployedMines(restore);warmFlightContacts(flight);loadFlightArt();
+ restoreAsterTrade(restore,arrival);restorePoliceWatch(restore,arrival);
+ restoreRepairShips();restoreLooseSalvage(restore,arrival);restoreDeployedMines(restore);warmFlightContacts(flight);loadFlightArt();
 }
 function currentDef(){if(!p?.mission)return null;return p.mission.source==='story'?allStory()[p.mission.index]:p.mission.def}
 function step(){
@@ -1172,14 +1172,14 @@ function updateFlight(dt){
  for(const code of keys){const mount=triggerNumber(code);if(mount!==null)firePrimary(mount)}
  updateLocalWorld(dt,oldPosition);if(mode!=='flight')return;
  const workingClaim=updateClaimTraffic(dt),patrolArea=updateSaffronPatrols(dt),packetRun=updateWalkerPackets(dt),nativeArea=updateFurnaceAreas(dt);
- if(!(chartedAster()&&(insideAsterTrade(flight.pos)||insideAsterTrade(flight.pos,false)||insideAsterFreeport(flight.pos)||asterGateAt(flight.pos)))&&!packetRun&&!workingClaim&&!patrolArea&&!nativeArea&&!updateShelfTraffic(dt)&&!updateSiltPatrol(dt)&&!updateFrontierPatrol(dt)&&spawnClock<0&&!p.mission&&world.filter(e=>e.kind==='enemy'&&e.wagerPlatform===undefined).length<2&&dist(f.pos,world[0].pos)>260){spawnClock=32+localProfile.security*59+Math.random()*42;const en=makeEnemy(forwardPoint(450,185,40));en.ambientRaider=true;if(isHostile(en)){if(!target()||target().kind==='traffic')focusId=en.id;say(systemRadio('hostile','hostile'),localProfile.rival)}}
+ if(!(chartedAster()&&(insideAsterTrade(flight.pos)||insideAsterTrade(flight.pos,false)||insideAsterFreeport(flight.pos)||asterGateAt(flight.pos)||insideAsterGalileo(flight.pos)||insideAsterCobalt(flight.pos)))&&!packetRun&&!workingClaim&&!patrolArea&&!nativeArea&&!updateShelfTraffic(dt)&&!updateSiltPatrol(dt)&&!updateFrontierPatrol(dt)&&spawnClock<0&&!p.mission&&world.filter(e=>e.kind==='enemy'&&e.wagerPlatform===undefined).length<2&&dist(f.pos,world[0].pos)>260){spawnClock=32+localProfile.security*59+Math.random()*42;const en=makeEnemy(forwardPoint(450,185,40));en.ambientRaider=true;if(isHostile(en)){if(!target()||target().kind==='traffic')focusId=en.id;say(systemRadio('hostile','hostile'),localProfile.rival)}}
  if(p.quillPlotPending&&mode==='flight')contactFromWayfarer();
  if((saveTime+=dt)>8&&mode==='flight'){saveTime=0;sendAshbyInvitation();contactFromKade();contactFromWayfarer();prepareWagerCall(false);sendYardInvitation();save()}
 }
 
 // Shared simulation for normal flight and transit; coupling changes player motion, not world time.
 function updateLocalWorld(dt,playerFrom){
- updateSalvageTractor(dt);updateAsterGateTraffic(dt);updateAsterFreeport(dt);updateAsterTrade(dt);updateAsterTrade(dt,false);
+ updateSalvageTractor(dt);updateAsterGateTraffic(dt);updateAsterHoleTraffic(dt);updateAsterFreeport(dt);updateAsterTrade(dt);updateAsterTrade(dt,false);
  const f=flight,scene=world,traffic=[],retailMines=[],flyingFlares=[];updateFoundryBounty();advancePittsburghCargo(dt);updateMineWatch(dt);updateLanternClearance(dt);updateGreyhavenArrival();
  if(p.system==='Omega-3'&&p.digFractureAge<16){
   p.digFractureAge=Math.min(16,p.digFractureAge+dt);
@@ -1282,7 +1282,7 @@ function updateLocalWorld(dt,playerFrom){
   if(updateNpcPort(e,dt))continue;
   if(updateNpcLane(e,dt))continue;
   updateNpcCountermeasures(e,dt);
-  if(e.asterTrade==='escort'||e.asterTrade==='freighter')layPatrolMine(e,dt,'mooring');
+  if(e.asterTrade==='escort'||e.asterTrade==='freighter'||(e.asterHacker||e.asterCobalt)&&e.mineStock)layPatrolMine(e,dt,'mooring');
   if(e.claimTrain||e.asterTrade==='transport'){
    const victim=npcOpponent(e)||(isHostile(e)&&range<1400?flight:null);
    const axis=victim?V.unit(V.sub(victim.pos,e.pos)):null;updateNpcEquipment(e,axis,dt,victim);

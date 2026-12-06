@@ -69,8 +69,9 @@ function flyAsterGuard(e,dt){
   point=mountToWorld(asterZonerSeats[e.asterSlot-1],leader.pos,V.basis(leader.yaw,leader.pitch,leader.roll),1);
   e.guardLeg=leader.guardLeg;
  }else{
-  point=asterGuardPoint(e.asterGroup,e.guardLeg,asterGateZones[e.asterGate]?.center);
-  if(dist(e.pos,point)<95){e.guardLeg=(e.guardLeg+1)%4;point=asterGuardPoint(e.asterGroup,e.guardLeg,asterGateZones[e.asterGate]?.center)}
+  const center=e.asterCobalt?asterCobaltCenter:e.asterHacker?asterGalileoCenter:asterGateZones[e.asterGate]?.center;
+  point=asterGuardPoint(e.asterGroup,e.guardLeg,center);
+  if(dist(e.pos,point)<95){e.guardLeg=(e.guardLeg+1)%4;point=asterGuardPoint(e.asterGroup,e.guardLeg,center)}
  }
  const delta=V.sub(point,e.pos),gap=V.len(delta),detour=npcSceneryDetour(e,null,V.unit(delta),gap);
  const speed=leader===e?75:Math.min(115,V.len(leader?.vel||[0,0,0])+.65*gap);
@@ -82,8 +83,10 @@ function asterLaneEnd(south,gateward){
  return gateward?start:getE(start?.mate);
 }
 function asterTradeLeader(e){return world.find(q=>q.asterTrade&&q.asterGroup===e.asterGroup&&!q.dead)}
-function asterPlayerSeat(e){return e.asterTrade==='naval'||e.faction==='Zoners'?[0,-50,-105]:e.asterDouble?[26,50,-13]:[55,-40,-80]}
+function asterPlayerSeat(e){return e.asterCobalt||e.asterHacker||e.asterTrade==='naval'||e.faction==='Zoners'?[0,-50,-105]:e.asterDouble?[26,50,-13]:[55,-40,-80]}
 function createAsterTrader(fleet,role,slot,group,double,outbound,pos){
+ if(role.startsWith('cobalt-'))return createAsterXeno(role,slot,group,pos);
+ if(role==='hole-trader'||role==='hole-guard')return createAsterHacker(role,slot,group,pos);
  const faction=asterCarriers[fleet],zoner=faction==='Zoners',carrier=role==='transport';
  let e;
  if(carrier){
@@ -198,7 +201,8 @@ function asterTradeGate(e){return laneRoutePort(e.asterOutbound?'gate:Colorado':
 function flyAsterTrade(e,dt){
  if(e.asterLeg==='port-inbound'){flyAsterPortVisit(e,dt);return}
  if(e.asterLeg==='gate-entry'){flyAsterGateEntry(e,dt);return}
- if(e.asterLeg==='guard'||e.asterLeg==='gate-guard'){flyAsterGuard(e,dt);return}
+ if(e.asterLeg==='hole-trade'){flyAsterHoleTrade(e,dt);return}
+ if(e.asterLeg==='guard'||e.asterLeg==='gate-guard'||e.asterLeg==='hole-guard'){flyAsterGuard(e,dt);return}
  const gate=asterTradeGate(e),south=e.asterLeg==='south',cross=e.asterLeg==='cross';
  const gateward=south===e.asterOutbound,end=cross?asterLaneEnd(e.asterOutbound,true):asterLaneEnd(south,gateward);
  let target=gate;
@@ -247,7 +251,7 @@ function saveAsterTrade(){
  state.ships=world.filter(e=>e.asterTrade&&!e.dead).map(e=>{
   const lane=e.npcLane;
   return {...combatShipSnapshot(e),fleet:asterCarriers.indexOf(e.faction),role:e.asterTrade,slot:e.asterSlot,group:e.asterGroup,double:e.asterDouble,outbound:e.asterOutbound,
-   asterGate:e.asterGate,asterLeg:e.asterLeg,asterDestination:e.asterDestination,asterVisit:e.asterVisit?{...e.asterVisit}:undefined,guardLeg:e.guardLeg,cargo:{...npcCargo(e)},cargoAge:e.cargoAge,retaliating:e.retaliating,aggressed:e.aggressed,fleeing:e.fleeing,cruise:e.cruise,missileStock:e.missileStock,mineStock:e.mineStock,mineDelay:e.mineDelay,
+   asterGate:e.asterGate,asterLeg:e.asterLeg,asterDestination:e.asterDestination,asterHackerGood:e.asterHackerGood,cobaltGood:e.cobaltGood,cobaltBerth:e.asterCobalt&&e.npcPort?savedNpcBerth(e):undefined,asterVisit:e.asterVisit?{...e.asterVisit}:undefined,guardLeg:e.guardLeg,cargo:{...npcCargo(e)},cargoAge:e.cargoAge,retaliating:e.retaliating,aggressed:e.aggressed,fleeing:e.fleeing,cruise:e.cruise,missileStock:e.missileStock,mineStock:e.mineStock,mineDelay:e.mineDelay,
    npcLane:lane?{...lane,entry:gridKey(getE(lane.entry)),exit:gridKey(getE(lane.exit))}:null};
  });
  state.mines=world.filter(e=>e.asterMine&&!e.dead).map(e=>({serial:e.asterOwner,...mineFlightRecord(e)}));
@@ -258,9 +262,10 @@ function restoreAsterTrade(restore,arrival){
  for(const {key,hull,remaining} of state.rings||[]){
   const ring=gridRing(key);if(ring){ring.laneHull=hull;ring.disabledUntil=remaining>0?simTime+remaining:0}
  }
- for(const {fleet,role,slot,group,double,outbound,npcLane,...data} of state.ships||[]){
+ for(const {fleet,role,slot,group,double,outbound,npcLane,cobaltBerth,...data} of state.ships||[]){
   const e=role==='naval'?createAsterNaval(data.asterGate,slot,group,data.pos):createAsterTrader(fleet,role,slot,group,double,outbound,data.pos);
   Object.assign(e,data);
+  if(cobaltBerth)restoreNpcBerth(e,laneRoutePort('Nome Base'),cobaltBerth);
   if(e.asterVisit?.phase==='service')e.docked=e.asterVisit.slot<'E';
   if(e.asterLeg==='guard')e.name=laneRoutePort('Ames Research Station').name+' guard '+(group+1)+'–'+(slot+1);
   if(npcLane){

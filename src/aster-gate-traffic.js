@@ -52,8 +52,11 @@ function updateAsterGateTraffic(dt){
  }
  // Relief follows the pilot between zones. The two population clocks are local.
  let state=p.asterTraffic;
- if(hostiles){state??=p.asterTraffic={wait:15,next:0};state.gateRelief=15}
- else if(state?.gateRelief)state.gateRelief=Math.max(0,state.gateRelief-dt);
+ if(hostiles){state??=p.asterTraffic={wait:15,next:0};state.gateRelief=15;state.cobaltRelief=20}
+ else if(state){
+  if(state.gateRelief)state.gateRelief=Math.max(0,state.gateRelief-dt);
+  if(state.cobaltRelief)state.cobaltRelief=Math.max(0,state.cobaltRelief-dt);
+ }
  if(!zone||key==='Colorado'&&insideAsterTrade(flight.pos))return;
  state??=p.asterTraffic={wait:15,next:0};
  const clocks=state.gates??={};
