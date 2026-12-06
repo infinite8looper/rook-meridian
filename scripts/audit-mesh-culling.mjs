@@ -161,6 +161,7 @@ const catalog={
  'Landmarks.deckHead':range('Landmarks.deckHead',`'medic','port watch','guard','rook','doctor','kez','patient','orderly','porter','father','daughter','kade','bartender','van-esch','mair','lookout','tobin','senet'`),
  'Landmarks.admissionReader':range('Landmarks.admissionReader',`'waiting','reading','signed'`),
  'Landmarks.hearthCoat':range('Landmarks.hearthCoat',`'rook','doctor','kez','father','daughter','kade','bartender','van-esch','mair','lookout','tobin','senet'`),
+ 'Landmarks.crewTrousers':`['pelvis','thigh','shin','boot'].flatMap(part=>(part==='pelvis'?[1]:[-1,1]).map(side=>['Landmarks.crewTrousers('+part+','+side+')',Landmarks.crewTrousers(part,side,0)]))`,
  'Landmarks.hearthSleeve':`['sleeve','forearm'].flatMap(part=>['rook','doctor','kez','father','daughter','kade','bartender','van-esch','mair','lookout','tobin','senet'].flatMap(role=>[-1,1].flatMap(side=>{const m=Landmarks.hearthSleeve(part,role,side),id='Landmarks.hearthSleeve('+[part,role,side].join(',')+')';return part==='forearm'&&role!=='tobin'?[[id,m],[id+' hand',m.hand]]:[[id,m]]})))`,
  'Landmarks.hearthStretcher':`[['Landmarks.hearthStretcher()',Landmarks.hearthStretcher()],['Landmarks.hearthStretcher().bedding',Landmarks.hearthStretcher().bedding]]`,
  'Landmarks.hearthMotorPool':`['structure','floor','bench'].map(k=>{const room=Landmarks.hearthMotorPool();return ['Landmarks.hearthMotorPool().'+k,k==='structure'?room:room[k]]})`,

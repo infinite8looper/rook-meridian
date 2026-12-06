@@ -2898,12 +2898,22 @@ test('Hearth speech opens only the speaking face and the lower lip returns to it
    for(let t=f.at;t<f.at+f.seconds;t+=.035){
     peak=Math.max(peak,arrivalSpeech(t,'doctor'));other=Math.max(other,arrivalSpeech(t,'rook'),arrivalSpeech(t,'kez'));
    }
-   const mouth=mesh.e.findIndex((e,j)=>e===-3&&Math.abs(mesh.p[j*3])<.005&&mesh.p[j*3+2]>.09)*3+1;
-   skin.pose(rot,1);const gap=mesh.p[mouth]-skin.p[mouth];skin.pose(rot,0);
-   return {peak,other,gap,rest:Math.abs(mesh.p[mouth]-skin.p[mouth]),quiet:arrivalSpeech(f.at+f.seconds+.1,'doctor')};
+   // Probe the top of the lower lip, the opposing upper lip and the nose
+   // on the actual donor surface. All coordinates are local to its neck.
+   const at=(y,z)=>{
+     let best=0,distance=Infinity;
+     for(let i=0;i<mesh.speechShape.length/2;i+=3){
+       const d=Math.hypot(mesh.p[i],mesh.p[i+1]-y,mesh.p[i+2]-z);
+       if(d<distance){best=i;distance=d}
+     }
+     return best;
+   };
+   const mouth=at(.057,.118)+1,upper=at(.071,.128)+1,nose=at(.106,.138)+1;
+   skin.pose(rot,1);const gap=mesh.p[mouth]-skin.p[mouth],upperMove=Math.abs(mesh.p[upper]-skin.p[upper]),noseMove=Math.abs(mesh.p[nose]-skin.p[nose]);skin.pose(rot,0);
+   return {peak,other,gap,upperMove,noseMove,rest:Math.abs(mesh.p[mouth]-skin.p[mouth]),quiet:arrivalSpeech(f.at+f.seconds+.1,'doctor')};
  })()`);
  assert.ok(state.peak>.85&&state.other===0&&state.quiet===0,JSON.stringify(state));
- assert.ok(state.gap>.010&&state.gap<.013&&state.rest<1e-6,JSON.stringify(state));
+ assert.ok(state.gap>.008&&state.gap<.020&&state.upperMove<.003&&state.noseMove<.0004&&state.rest<1e-6,JSON.stringify(state));
 });
 
 test('Hearth saves the walk across the bar and the window overlooks the actual ward doors',()=>{
@@ -2935,14 +2945,14 @@ test('the bartender and seated patrons rest their open hands on the cloth and ta
   for(const time of [3,3.6,4.2,5]){
    const room=hearthBarParty('booth',time,'Kade','',0,time);
    for(const actor of room.cast.filter(a=>a.restHands)){
-    const parts={};renderer.mesh=(key,build,pos,scale,basis)=>{parts[key]={pos,basis}};
+    const parts={};renderer.mesh=(key,build,pos,scale,basis)=>{parts[key]={pos,basis,scale}};
     arrivalActor(actor,time);
     for(const [i,side] of [-1,1].entries()){
      const palm=parts['resting hand '+side],arm=parts['arrival forearm '+actor.role+side];
-     seam=Math.max(seam,dist(palm.pos,mountToWorld([0,-.241,0],arm.pos,arm.basis,1)));
+     seam=Math.max(seam,dist(palm.pos,mountToWorld([0,-.241,0],arm.pos,arm.basis,arm.scale)));
      const floor=actor.role==='bartender'?(side===1?1.088:1.081):.780;
      const points=palms[i].p;let lowest=Infinity;
-     for(let j=1;j<points.length;j+=3)lowest=Math.min(lowest,palm.pos[1]+points[j]);
+     for(let j=1;j<points.length;j+=3)lowest=Math.min(lowest,palm.pos[1]+points[j]*palm.scale);
      clearance=Math.min(clearance,lowest-floor);high=Math.max(high,lowest-floor);
      if(actor.role==='bartender'&&side===1)strokes.push({p:palm.pos,cloth:room.rag});
     }
@@ -5047,7 +5057,7 @@ test('Mair keeps hold of the ratchet and Kade steadies its clamp through every l
    const pose=lanternPressPose(p.mission.seatPress);
    if(k.startsWith('tool grip ')){
      const goal=person==='mair'?pose.hand:V.add(lanternBench.clamp,[0,-.04,0]);
-     slip=Math.max(slip,dist(mountToWorld([0,-.035,.09],at,axes,1),goal));operators.add(person);
+     slip=Math.max(slip,dist(mountToWorld([0,-.035,.09],at,axes,scale),goal));operators.add(person);
    }
    if(k==='Lantern pressure screw'){
      pressGap=Math.max(pressGap,Math.abs(at[1]-.153-lanternRailHeight(.5,pose.compression)-.005));
@@ -5083,7 +5093,7 @@ test('the Lantern lookout tallies individual cutters and both unnamed visitors a
  let pencil,axis,knuckles,maxSlip=0;
  renderer.mesh=(key,m,pos,scale,axes)=>{
    if(key==='Lantern tally pencil'){pencil=pos;axis=axes[1]}
-   if(key==='ledger writing hand 1')knuckles=mountToWorld([-.031,-.037,.117],pos,axes,1);
+   if(key==='ledger writing hand 1')knuckles=mountToWorld([-.031,-.037,.117],pos,axes,scale);
    if(key.startsWith?.('Lantern crew lamp '))signals.add(key.slice('Lantern crew lamp '.length));
    if(key.startsWith?.('Lantern register '))marks.push(key.slice(17));
  };

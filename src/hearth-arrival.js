@@ -84,8 +84,19 @@ function arrivalThumb(elbow,forearm,sign){
    renderer.mesh('Rook thumb '+i,Landmarks.admissionThumb,points[i],[radius,len,radius],axes,24,'#ffffff','art/arrival-faces.webp');
  }
 }
+// Head width in the shared mesh was fitted at 0.124 m per donor unit.
+// The body is about 1.75 m tall (0.105 m per unit). Fit around the neck
+// hinge and place the shoulder joint under the individual coat's armhole.
+const arrivalBuilds={
+ rook:{stature:1,chest:1,depth:1,head:.915},kade:{stature:.984,chest:.946,depth:.97,head:.895},
+ senet:{stature:.976,chest:.908,depth:.94,head:.896},tobin:{stature:1,chest:.978,depth:.98,head:.906},
+ doctor:{stature:.988,chest:.927,depth:.97,head:.90},mair:{stature:1,chest:.967,depth:.98,head:.904},
+ lookout:{stature:1.018,chest:.933,depth:.965,head:.896},'van-esch':{stature:1,chest:.952,depth:.97,head:.91},
+ bartender:{stature:1.014,chest:1.02,depth:1.035,head:.92}
+};
 function arrivalActor(actor,t){
- const {role,pos,yaw,along=0,distance=1,phase=0,scale=1,look}=actor;
+ const {role,pos,yaw,along=0,distance=1,phase=0,look}=actor,fit=arrivalBuilds[role];
+ const scale=(actor.scale??1)*(fit?.stature??1),chest=fit?.chest??1;
  const r=renderer,root=V.basis(yaw),world=local=>mountToWorld(local,pos,root,scale);
  const worldAxes=local=>local.map(a=>worldWeaponAxis(a,root));
  const seated=Number(actor.seated)||0;
@@ -107,14 +118,23 @@ function arrivalActor(actor,t){
  const headTexture=pub||civil?'art/'+role+'-skin.webp':family?'art/family-head-wrap.webp':role==='kez'?'art/survivor-head-wrap.webp':portrait;
  const clinical=role==='doctor'||role==='porter'||role==='orderly',medicalMesh=role==='rook'||!civil&&clinical;
  const color=role==='kez'?'#a8a77d':role==='porter'?'#b1c4bc':role==='orderly'?'#c8bcaa':'#ffffff';
- r.mesh('arrival uniform '+role,()=>tailored?Landmarks.hearthCoat(role):Landmarks.deckUniform(medicalMesh?'medic':'guard'),world(origin),scale,worldAxes(body),24,color,clothes);
+ r.mesh('arrival uniform '+role,()=>tailored?Landmarks.hearthCoat(role):Landmarks.deckUniform(medicalMesh?'medic':'guard'),world(origin),fit?[scale*chest,scale,scale*fit.depth]:scale,worldAxes(body),24,color,clothes);
  const eye=world(V.add(neck,[0,.143,.07])),delta=V.sub(look,eye);
  const neckYaw=clamp(Math.atan2(V.dot(delta,root[0]),V.dot(delta,root[2])),-1.08,1.08);
  const pitch=clamp(Math.atan2(delta[1],Math.hypot(delta[0],delta[2])),-.57,.36);
  const head=V.basis(neckYaw,pitch,.01*weight);
  const neckSkin=deckCounterRotation(head.map(axis=>body.map(parent=>V.dot(axis,parent))));
- r.mesh('arrival head '+role,()=>Landmarks.deckHead(role),world(neck),scale*(role==='daughter'?1.16:1),worldAxes(head),{mode:24,neck:neckSkin,jaw:actor.jaw??arrivalSpeech(t,role)},'#ffffff',headTexture);
+ const headOrigin=fit?V.add(neck,V.mul(body[1],.018)):neck;
+ r.mesh('arrival head '+role,()=>Landmarks.deckHead(role),world(headOrigin),scale*(fit?.head??(role==='daughter'?1.16:1)),worldAxes(head),{mode:24,neck:neckSkin,jaw:actor.jaw??arrivalSpeech(t,role)},'#ffffff',headTexture);
+ const trouserTile=['senet','mair','van-esch','doctor','lookout'].includes(role)?0:1;
+ const workHips=fit?.chest??1;
+ if(fit)r.mesh('arrival trouser seat '+role,()=>Landmarks.crewTrousers('pelvis',1,trouserTile),
+    world([lateral,hip,0]),[scale*workHips,scale,scale],root,24,'#ffffff','art/deck-workwear.webp');
  const limb=(part,at,basis,side)=>{
+   if(fit&&['thigh','shin','boot'].includes(part)){
+     r.mesh('arrival '+part+' '+role+side,()=>Landmarks.crewTrousers(part,side,trouserTile),
+       world(at),scale,worldAxes(basis),24,'#ffffff','art/deck-workwear.webp');return;
+   }
    const jacket=part==='sleeve';
    const material=jacket?sleeveMaterial(basis,body):24;
    if(tailored&&(jacket||part==='forearm')){
@@ -128,13 +148,13 @@ function arrivalActor(actor,t){
      world(at),scale,worldAxes(basis),material,color,jacket?clothes:'art/deck-workwear.webp');
  };
  for(const side of [-1,1]){
-   const f=feet[side<0?0:1],thigh=[side*.108+lateral,hip,0],ankle=[side*.108,.13+f.lift,f.reach];
+   const f=feet[side<0?0:1],thigh=[side*.108*workHips+lateral,hip,0],ankle=[side*.108*workHips,.13+f.lift,f.reach];
    const [a,b]=deckJointAngles(hip-ankle[1],f.reach,.405,1);
    const tilt=V.basis(0,0,-Math.atan2(lateral,hip-ankle[1]));
    const leg=angle=>V.basis(0,angle).map(axis=>worldWeaponAxis(axis,tilt));
    const upper=leg(a),knee=mountToWorld([0,-.405,0],thigh,upper,1);
    limb('thigh',thigh,upper,side);limb('shin',knee,leg(b),side);limb('boot',ankle,V.basis(),side);
-   const shoulder=mountToWorld([side*(tailored?.185:.211),1.319,0],origin,body,1);
+   const shoulder=mountToWorld([side*(tailored?.185*chest:.211),1.319,0],origin,body,1);
    let hand=[side*.248,shoulder[1]-.54,.075-.45*f.reach];
    // The wrist and the palm have distinct orientations when a hand rests
    // on the table. Solve to the heel and let the fingers lie along the wood.

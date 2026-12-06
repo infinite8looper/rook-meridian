@@ -194,5 +194,11 @@ export const scenes={
 };
 
 // Mesh probes are captured only when named with --only. They are not part of the gallery.
-export const recipes={...scenes,...meshProbes};
+const castProbes={};
+for(const role of ['senet','rook','kade','tobin','doctor','mair','lookout','van-esch','bartender']){
+ for(const view of ['front','profile','full','speech']){
+  castProbes['cast-'+role+'-'+view]={kind:'castProbe',role,view,viewport:{width:480,height:590}};
+ }
+}
+export const recipes={...scenes,...meshProbes,...castProbes};
 export function previewFilename(name){return name+(recipes[name].motion?'.mp4':'.webp')}

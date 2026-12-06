@@ -176,8 +176,8 @@ class SpaceRenderer{
     return nebulaLight(tint*(.28+1.85*light)+dust*vec3(.48,.44,.37),dir);
   }`;
   this.geo=program(commonGL+`
-  attribute vec3 aP,aN,aC; attribute float aE; attribute vec2 aUV; varying vec2 surfaceUV; uniform mat3 orient; uniform vec3 pos,scale; varying vec3 normal,col,loc,fromEye,localN; varying float em;
-  uniform vec4 fault,grain,jointRotation;uniform float rockVein,jawOpen,sleeveJoint;
+  attribute vec3 aP,aN,aC,aSpeech,aSpeechN; attribute float aE; attribute vec2 aUV; varying vec2 surfaceUV; uniform mat3 orient; uniform vec3 pos,scale; varying vec3 normal,col,loc,fromEye,localN; varying float em;
+  uniform vec4 fault,grain,jointRotation;uniform float rockVein,jawOpen,sleeveJoint,fittedSpeech;
   void main(){
    vec3 point=aP,n=aN;col=aC;surfaceUV=aUV;
    if(jointRotation.w>0.&&(sleeveJoint>.5?aP.y>${shoulderStart}:aP.y<${jawHeight})){
@@ -204,7 +204,9 @@ class SpaceRenderer{
     point+=2.*cross(q.xyz,cross(q.xyz,point)+q.w*point);
     n+=2.*cross(q.xyz,cross(q.xyz,n)+q.w*n);
    }
-   if(jawOpen>0.&&aP.y<${crewLipY+.001}&&(abs(aP.y-${crewLipY})>.001||aE== -3.)){
+   if(jawOpen>0.&&fittedSpeech>.5){
+    point+=jawOpen*aSpeech;n=normalize(n+jawOpen*aSpeechN);
+   }else if(jawOpen>0.&&aP.y<${crewLipY+.001}&&(abs(aP.y-${crewLipY})>.001||aE== -3.)){
     float weight=smoothstep(.053,.095,aP.z)*(1.-smoothstep(.018,.050,abs(aP.x)))*smoothstep(-.012,.05,aP.y);
     point.yz-=vec2(.012,.003)*jawOpen*weight;
    }
@@ -688,7 +690,7 @@ class SpaceRenderer{
   }gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)}trimOrbitalCache(this.images,path,old=>gl.deleteTexture(old));this.images.set(path,t);return t}
  loc(p,name,attr=false){const key=(p===this.mineShader?'m':p===this.tunnel?'t':p===this.portal?'p':p===this.geo?'g':p===this.sky?'s':p===this.bill?'b':p===this.ray?'r':p===this.jetShader?'j':'f')+name;if(!this.locations.has(key))this.locations.set(key,attr?this.gl.getAttribLocation(p,name):this.gl.getUniformLocation(p,name));return this.locations.get(key)}
  attr(p,name,size,stride,off){const gl=this.gl,i=this.loc(p,name,true);if(i<0)return;gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,size,gl.FLOAT,false,stride,off)}
- use(p){let gl=this.gl;for(let i=0;i<5;i++)gl.disableVertexAttribArray(i);gl.useProgram(p);if(p===this.sky||p===this.geo)bindShelfWeather(this,p);for(let [name,value] of [['eye',this.cam.eye],['vr',this.cam.basis[0]],['vu',this.cam.basis[1]],['vf',this.cam.basis[2]]])gl.uniform3fv(this.loc(p,name),value);gl.uniform2fv(this.loc(p,'lens'),this.lens);gl.uniform3fv(this.loc(p,'sceneLight'),this.stellar?V.unit(V.sub(this.stellar.lightPos||this.stellar.pos,this.cam.eye)):[-.52,.68,-.49]);gl.uniform1f(this.loc(p,'fogDensity'),this.fog?.density||0);gl.uniform1f(this.loc(p,'skyFogPath'),this.fog?.skyFogPath||1200);gl.uniform1f(this.loc(p,'cloudScatter'),this.fog?.cloudScatter?1:0);if(this.fog?.sheet){gl.uniformMatrix3fv(this.loc(p,'sheet'),false,this.fog.sheet);gl.uniform4f(this.loc(p,'sheetEye'),...this.fog.sheetEye,1)}else gl.uniform4f(this.loc(p,'sheetEye'),0,0,0,0);gl.uniform4f(this.loc(p,'clearPocket'),...(this.fog?.voidOffset||[0,0,0]),this.fog?.voidRadius||0);gl.uniform3fv(this.loc(p,'fogColor'),rgb(this.fog?.color||'#243b45'))}
+ use(p){let gl=this.gl;for(let i=0;i<7;i++)gl.disableVertexAttribArray(i);this.speechInputs=false;gl.useProgram(p);if(p===this.sky||p===this.geo)bindShelfWeather(this,p);for(let [name,value] of [['eye',this.cam.eye],['vr',this.cam.basis[0]],['vu',this.cam.basis[1]],['vf',this.cam.basis[2]]])gl.uniform3fv(this.loc(p,name),value);gl.uniform2fv(this.loc(p,'lens'),this.lens);gl.uniform3fv(this.loc(p,'sceneLight'),this.stellar?V.unit(V.sub(this.stellar.lightPos||this.stellar.pos,this.cam.eye)):[-.52,.68,-.49]);gl.uniform1f(this.loc(p,'fogDensity'),this.fog?.density||0);gl.uniform1f(this.loc(p,'skyFogPath'),this.fog?.skyFogPath||1200);gl.uniform1f(this.loc(p,'cloudScatter'),this.fog?.cloudScatter?1:0);if(this.fog?.sheet){gl.uniformMatrix3fv(this.loc(p,'sheet'),false,this.fog.sheet);gl.uniform4f(this.loc(p,'sheetEye'),...this.fog.sheetEye,1)}else gl.uniform4f(this.loc(p,'sheetEye'),0,0,0,0);gl.uniform4f(this.loc(p,'clearPocket'),...(this.fog?.voidOffset||[0,0,0]),this.fog?.voidRadius||0);gl.uniform3fv(this.loc(p,'fogColor'),rgb(this.fog?.color||'#243b45'))}
  resize(q=1){const c=this.canvas,w=Math.max(1,Math.round(c.clientWidth*Math.min(devicePixelRatio||1,1.8)*q)),h=Math.max(1,Math.round(c.clientHeight*Math.min(devicePixelRatio||1,1.8)*q));if(c.width!==w||c.height!==h){c.width=w;c.height=h}this.lens=[Math.tan(this.cam.fov/2)*w/h,Math.tan(this.cam.fov/2)]}
  begin(camera,sky,tint,quality=1,portal=null,star=null,skyExposure=1){this.distantMines=[];this.stellar=star;this.cam=camera;this.resize(quality);this.particles=[];this.cards=[];this.fields=[];this.rays=[];this.jets=[];this.ringMeshes=[];let gl=this.gl,tex=this.tex(sky);
   const clearPlate=this.showroom&&sky===null;
@@ -844,10 +846,11 @@ class SpaceRenderer{
   if(!obj){let m=typeof build==='function'?build():build;if(!m||!m.p?.length)return;let radiusSquared=0;
    for(let i=0;i<m.p.length;i+=3)radiusSquared=Math.max(radiusSquared,m.p[i]**2+m.p[i+1]**2+m.p[i+2]**2);
    obj={m,count:m.p.length/3,radius:Math.sqrt(radiusSquared)};if(gl){
-    const fields=m.uv?12:10,data=new Float32Array(obj.count*fields);
+    const fields=m.speechShape?18:m.uv?12:10,data=new Float32Array(obj.count*fields);
     for(let i=0;i<obj.count;i++){
      const at=i*fields;data.set(m.p.slice(3*i,3*i+3),at);data.set(m.n.slice(3*i,3*i+3),at+3);
      data.set(m.c.slice(3*i,3*i+3),at+6);data[at+9]=m.e[i]||0;
+     if(m.speechShape&&6*i<m.speechShape.length)for(let k=0;k<6;k++)data[at+12+k]=m.speechShape[i*6+k];
      if(m.uv){data[at+10]=m.uv[2*i]??-1;data[at+11]=m.uv[2*i+1]??0}
     }
     obj.stride=fields*4;obj.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,obj.buf);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
@@ -885,6 +888,17 @@ class SpaceRenderer{
   }else if(this.rockUniform){gl.uniform4f(this.loc(p,'fault'),0,0,0,0);this.rockUniform=false}
   gl.bindBuffer(gl.ARRAY_BUFFER,obj.buf);
   this.attr(p,'aP',3,obj.stride,0);this.attr(p,'aN',3,obj.stride,12);this.attr(p,'aC',3,obj.stride,24);this.attr(p,'aE',1,obj.stride,36);
+  const fitted=!!obj.m.speechShape;
+  if(fitted||this.speechInputs){
+   for(const [name,offset] of [['aSpeech',48],['aSpeechN',60]]){
+    if(fitted)this.attr(p,name,3,obj.stride,offset);
+    else gl.disableVertexAttribArray(this.loc(p,name,true));
+   }
+   this.speechInputs=fitted;
+  }
+  if(fitted!==this.fittedSpeech){
+   gl.uniform1f(this.loc(p,'fittedSpeech'),Number(fitted));this.fittedSpeech=fitted;
+  }
   if(obj.m.uv)this.attr(p,'aUV',2,obj.stride,40);
   else {const uv=this.loc(p,'aUV',true);gl.disableVertexAttribArray(uv);gl.vertexAttrib2f(uv,-1,0)}
   gl.uniformMatrix3fv(this.loc(p,'orient'),false,basis.flat());gl.uniform3fv(this.loc(p,'scale'),scale);gl.uniform3fv(this.loc(p,'pos'),pos);gl.uniform1i(this.loc(p,'mode'),mode);gl.uniform4f(this.loc(p,'revealPlane'),revealAxis?.[0]??0,revealAxis?.[1]??0,revealAxis?.[2]??1,revealZ??-1e10);gl.uniform3fv(this.loc(p,'tint'),rgb(color));const t=this.tex(texture||(mode===0||mode===5||mode===9||mode===17||mode===18||mode===21||mode===22||mode===23?'art/material-hull.webp':mode===3||mode===14||mode===16||mode===19?'art/material-rock.webp':null));gl.bindTexture(gl.TEXTURE_2D,t||this.white);gl.uniform1f(this.loc(p,'hasTex'),t?(mode===1?Art.opacity(texture):1):0);gl.activeTexture(gl.TEXTURE2);
@@ -939,6 +953,8 @@ class SpaceRenderer{
     gl.uniform1f(this.loc(p,'cloudCover'),clouds?orbital[3]*Art.opacity(orbital[2]):0);
    }
   }
+  if(!obj.m.surfaceAtlas&&this.hadSurfaceAtlas)gl.uniform1f(this.loc(p,'atlasReady'),0);
+  this.hadSurfaceAtlas=!!obj.m.surfaceAtlas;
   if(obj.m.surfaceAtlas){
    gl.activeTexture(gl.TEXTURE6);const atlas=this.tex(obj.m.surfaceAtlas);
    gl.bindTexture(gl.TEXTURE_2D,atlas||this.white);gl.uniform1i(this.loc(p,'surfaceAtlas'),6);

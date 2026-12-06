@@ -24,7 +24,12 @@ class DeckJointSkin {
    bands.get(key).indices.push(i);
   }
   this.bands=Array.from(bands.values());
-  if(mesh.speechSeam){
+  if(mesh.speechShape){
+   this.speech=[];
+   for(let j=0;j<mesh.speechShape.length;j+=6){
+    if(mesh.speechShape.slice(j,j+6).some(v=>v!==0))this.speech.push(j/2);
+   }
+  }else if(mesh.speechSeam){
    this.lip=[];
    for(let i=0;i<mesh.p.length;i+=3){
     const w=crewJawWeight(mesh.p[i],mesh.p[i+1],mesh.p[i+2],mesh.e[i/3]);
@@ -36,6 +41,9 @@ class DeckJointSkin {
   if(this.previous&&this.lastJaw===jaw&&rotation.every((v,i)=>v===this.previous[i]))return this;
   if(this.lastJaw&&this.lip)for(const [i] of this.lip){
    this.p[i+1]=this.rest.p[i+1];this.p[i+2]=this.rest.p[i+2];
+  }
+  if(this.lastJaw&&this.speech)for(const i of this.speech)for(let k=0;k<3;k++){
+   this.p[i+k]=this.rest.p[i+k];this.n[i+k]=this.rest.n[i+k];
   }
   this.previous=rotation.slice();
   for(const {weight,gy,gz,indices} of this.bands){
@@ -55,6 +63,15 @@ class DeckJointSkin {
     const nx=det*normals[i],ny=det*normals[i+1]-gy*dot,nz=det*normals[i+2]-gz*dot;
     const inv=1/Math.sqrt(nx*nx+ny*ny+nz*nz||1);
     this.n[i]=(xx*nx+xy*ny+xz*nz)*inv;this.n[i+1]=(yx*nx+yy*ny+yz*nz)*inv;this.n[i+2]=(zx*nx+zy*ny+zz*nz)*inv;
+   }
+  }
+  if(jaw&&this.speech){
+   const d=this.rest.speechShape;
+   for(const i of this.speech){
+    const a=i*2;
+    for(let k=0;k<3;k++){this.p[i+k]+=jaw*d[a+k];this.n[i+k]+=jaw*d[a+3+k]}
+    const length=Math.hypot(this.n[i],this.n[i+1],this.n[i+2])||1;
+    for(let k=0;k<3;k++)this.n[i+k]/=length;
    }
   }
   if(jaw&&this.lip)for(const [i,w] of this.lip){

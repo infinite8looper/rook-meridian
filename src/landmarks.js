@@ -4490,10 +4490,12 @@
     const m=mesh(),skin=rgb('#a37c62'),kade=role==='kade',pilot=role==='rook',doctor=role==='doctor',scientist=role==='van-esch',fitter=role==='mair',lookout=role==='lookout',shipwright=role==='tobin',fieldworker=role==='senet';
     const width=pilot?1.04:fieldworker?.96:doctor?.96:lookout?.96:fitter?.97:kade?.95:1.06,depth=doctor?.96:pilot?1.035:fieldworker?.97:1;
     const age=shipwright?1:fitter?.77:scientist?.49:0;
-    m.uv=[];m.speechSeam=true;
+    m.uv=[];m.speechSeam=true;m.speechShape=[];
     for(const index of hearthHeadFaces){
       const at=index*8,v=hearthHeadVertices;
-      const edit=index*6,shape=crewAgedFace;
+      const edit=index*6,shape=crewAgedFace,speech=crewSpeechShape;
+      m.speechShape.push(speech[edit]*.0001*width,speech[edit+1]*.0001,speech[edit+2]*.0001*depth,
+        speech[edit+3]*.001/width,speech[edit+4]*.001,speech[edit+5]*.001/depth);
       const x=(v[at]+age*shape[edit])*.0001,y=(v[at+1]+age*shape[edit+1])*.0001,z=(v[at+2]+age*shape[edit+2])*.0001;
       m.p.push(x*width,y,z*depth);
       m.n.push(...unit([(v[at+3]+age*shape[edit+3])/width,v[at+4]+age*shape[edit+4],(v[at+5]+age*shape[edit+5])/depth]));
@@ -4503,17 +4505,13 @@
     const rim=hearthNeckHem.map(index=>hearthHeadVertices.slice(index*8,index*8+3).map((q,i)=>q*.0001*[width,1,depth][i]));
     // The triangular cut where the shoulders were removed doubles back at
     // the tendons. Loft those edges onto a continuous collar opening.
-    const travel=[0];
-    for(let i=0;i<rim.length;i++)travel.push(travel[i]+Math.hypot(rim[(i+1)%rim.length][0]-rim[i][0],rim[(i+1)%rim.length][2]-rim[i][2]));
-    const centerZ=-.015*depth,start=Math.atan2(rim[0][0],rim[0][2]-centerZ);
-    const hem=rim.map((p,i)=>{
-      const a=start+TAU*travel[i]/travel[rim.length];
-      return [.064*width*Math.sin(a),-.062,centerZ+.057*depth*Math.cos(a)];
-    });
+    // The cut edge now lies beneath the collar, including around the nape.
+    // Cap it in place rather than pulling a flared neck through a narrow
+    // cylinder, which exposed alternating dark triangles on bare skin.
+    const neckCenter=mean(rim);
     for(let i=0;i<rim.length;i++){
       const j=(i+1)%rim.length;
-      quad(m,hem[i],hem[j],rim[j],rim[i],'#846249');
-      tri(m,[0,-.062,centerZ],hem[j],hem[i],'#846249');
+      tri(m,neckCenter,rim[j],rim[i],'#846249',0,add(neckCenter,[0,.10,0]));
     }
     while(m.uv.length<m.p.length/3*2)m.uv.push(-1,0);
     const random=grow(kade?7182:pilot?9461:doctor?872:fieldworker?42231:shipwright?32145:fitter?18327:lookout?63241:scientist?39251:13074);
@@ -4531,15 +4529,15 @@
       const a=i*2.39996+random()*.23,front=(1+Math.cos(a))*.5;
       const end=(pilot?1.450+.181*front**2.1-.039*Math.sin(a)*front:
         kade?1.461+.165*front**1.8-.042*Math.sin(a)*front:
-        fieldworker?1.472+.149*front**2.1-.036*Math.sin(a+.40)*front:shipwright?1.448+.202*front**1.65:scientist?1.448+.183*front**1.5:lookout?1.491+.151*front**1.8-.037*Math.sin(a)*front:1.466+.149*front)+.015*random();
+        fieldworker?1.502+.124*front**2.1-.014*Math.sin(a+.40)*front:shipwright?1.448+.202*front**1.65:scientist?1.448+.183*front**1.5:lookout?1.491+.151*front**1.8-.037*Math.sin(a)*front:1.466+.149*front)+.015*random();
       const start=1.653+.023*random(),phase=random()*TAU;
       const thick=(kade?.0016:.00125)*(.7+.5*random()),wide=(kade?.0061:.0045)*(.72+.55*random());
-      const shift=pilot?.90*Math.sin(a+.64):doctor||fitter||fieldworker?-.83*Math.sin(a):lookout?(.50+.71*front)*Math.sin(a-.7):kade?(.65+.46*front)*Math.sin(a-.52):.19*Math.sin(a+.9);
+      const shift=fieldworker?.78*normAngle(Math.PI-a):pilot?.90*Math.sin(a+.64):doctor||fitter?-.83*Math.sin(a):lookout?(.50+.71*front)*Math.sin(a-.7):kade?(.65+.46*front)*Math.sin(a-.52):.19*Math.sin(a+.9);
       const rows=Array.from({length:13},(_,j)=>{
-        const t=j/12,y=start+(end-start)*t,az=a+(1-t)*shift+(pilot?.12:scientist||fitter||lookout||shipwright||fieldworker?.17:.026)*Math.sin(phase+(scientist?9:6)*t);
+        const t=j/12,y=start+(end-start)*t,az=a+(1-t)*shift+(fieldworker?.072:pilot?.12:scientist||fitter||lookout||shipwright?.17:.026)*Math.sin(phase+(scientist?9:6)*t);
         const out=unit([Math.sin(az),clamp((y-1.561)/.085,-.2,1.5),Math.cos(az)]);
         const full=.06+.94*Math.sin(Math.PI*t)**.63;
-        const volume=pilot?.016*(.62+.38*Math.sin(phase+4*t)**2):scientist||fitter||lookout||shipwright||fieldworker?.013+.005*Math.cos(phase+9*t):kade?.006:doctor?.001:.002;
+        const volume=pilot?.016*(.62+.38*Math.sin(phase+4*t)**2):fieldworker?.005+.002*Math.sin(phase+7*t):scientist||fitter||lookout||shipwright?.013+.005*Math.cos(phase+9*t):kade?.006:doctor?.001:.002;
         return {p:add(scalp(az,y),scale(out,.0007+(thick+volume)*full)),out,soft:.67,
           w:(pilot?1.65:kade?1.20:1)*wide*full,d:thick*full};
       });
@@ -4548,10 +4546,10 @@
     if(fieldworker){
       // The bun is pinned above the occiput. Curved locks overlap a small
       // continuous core, with thinner wisps unwinding toward the temples.
-      const center=[.003,.185,-.092],first=m.p.length;
+      const center=[.003,.265,-.079],first=m.p.length;
       deckContour(m,center,[[-.063,.023,.021],[-.050,.047,.041],[-.025,.065,.053],
         [0,.071,.059],[.028,.064,.053],[.049,.044,.037],[.060,.018,.016]],'#332a25',36);
-      mapSurfaceTriangles(m,first,m.p.length,(x,y,z)=>[.909+x*.88,.954+(y-.185)*.42]);
+      mapSurfaceTriangles(m,first,m.p.length,(x,y,z)=>[.909+x*.88,.954+(y-.265)*.42]);
       for(let i=0;i<54;i++){
         const phase=i*2.39996,r=.98+.066*random();
         const rows=Array.from({length:20},(_,j)=>{
@@ -4562,10 +4560,10 @@
         });
         deckHairLock(m,rows,3,[.653,.83+.10*random(),.30],5);
       }
-      for(const side of [-1,1])for(let i=0;i<9;i++){
-        const start=side*(.62+.062*i),phase=random()*TAU;
+      for(const side of [-1,1])for(let i=0;i<5;i++){
+        const start=side*(.64+.104*i),phase=random()*TAU;
         const rows=Array.from({length:18},(_,j)=>{
-          const t=j/17,az=start+side*(.17*t+.094*Math.sin(phase+t*7.4)),y=1.599-(.095+.045*(i%3)/2)*t;
+          const t=j/17,az=start+side*(.17*t+.094*Math.sin(phase+t*7.4)),y=1.609-(.073+.031*(i%3)/2)*t;
           const out=unit([Math.sin(az),.08,Math.cos(az)]),p=add(scalp(az,y),scale(out,.003+.004*t));
           return {p,out,w:.0015*(1-.88*t),d:.0007*(1-.82*t)};
         });
@@ -4678,6 +4676,7 @@
     return m;
   }
   function hearthCoat(role){
+    if(role==='senet')return buildFieldShirt({mesh,quad,tube,cap,havenPlate});
     const m=mesh(),pilot=role==='rook',doctor=role==='doctor',scientist=role==='van-esch',base=pilot?'#714c35':doctor?'#838e79':scientist?'#a38866':'#686852';
     const panel=pilot||role==='kez'||role==='kade'?0:2,trim=pilot?'#5d4434':'#737c69';
     // The pilot's jacket stops at the belt. The doctor's tunic has a longer,
@@ -4688,9 +4687,9 @@
     deckContour(m,[0,0,0],rows,base,40,true);
     const uv=(x,y,z,c)=>{
       const front=c[2]>=0,angle=Math.atan2(x,Math.abs(z));
-      if(scientist||role==='mair'||role==='lookout'||role==='tobin'||role==='senet'){
+      if(scientist||role==='mair'||role==='lookout'||role==='tobin'){
         const level=clamp((1.379-y)/(1.379-hem),0,1);
-        if(role==='senet'||role==='tobin'){
+        if(role==='tobin'){
           const width=.096+.135*smoothStep(clamp(level/.32,0,1));
           return atlasQuarter(front?1:3,.5+(front?-1:1)*width*Math.sin(angle),.110+.78*level);
         }
@@ -4793,7 +4792,7 @@
         }
         continue;
       }
-      if(role==='kade'||role==='senet'){
+      if(role==='kade'){
         const strap=[];
         for(let i=0;i<=8;i++){
           const y=1.020+i*.038,x=s*(.10+.026*i/8);
@@ -4839,6 +4838,7 @@
     m.hand=mesh();return m;
   }
   function hearthSleeve(part,role,side){
+    if(role==='senet')return buildFieldSleeve(part,side,{mesh,tube,deckContour,fitCrewGarment,restingCrewHand});
     if(role==='tobin'&&part==='forearm')return shipwrightForearm(side);
     const jacket=role==='rook'||role==='kez'||role==='kade'?0:2,source=deckLimb(part,false,side);
     const m=mesh(),hand=mesh();m.hand=hand;m.shoulderSleeve=part==='sleeve';
@@ -4862,8 +4862,7 @@
         const u=pub?.795+.097*sleeveV+.03*Math.atan2(x*side,z)/Math.PI:.67+.087*Math.atan2(x*side,z)/Math.PI;
         const mairV=part==='sleeve'?.12+.23*clamp(-py/.295,0,1):.35+.155*clamp(-py/.245,0,1);
         const clerkV=(part==='sleeve'?.17:.56)+clamp(-py/(part==='sleeve'?.295:.245),0,1)*(part==='sleeve'?.39:.32);
-        const uv=role==='senet'&&!palm?atlasQuarter(1,.70+.23*clerkV+.022*Math.atan2(x*side,z)/Math.PI,.15+.67*clerkV):
-          role==='tobin'?atlasQuarter(1,.710+.145*clamp(-py/.30,0,1)+.025*Math.atan2(x*side,z)/Math.PI,.12+.24*clamp(-py/.30,0,1)):
+        const uv=role==='tobin'?atlasQuarter(1,.710+.145*clamp(-py/.30,0,1)+.025*Math.atan2(x*side,z)/Math.PI,.12+.24*clamp(-py/.30,0,1)):
           role==='lookout'&&!palm?atlasQuarter(1,.683+.26*clerkV+.024*Math.atan2(x*side,z)/Math.PI,clerkV):
           role==='mair'&&!palm?atlasQuarter(1,.613+.39*mairV+.016*Math.atan2(x*side,z)/Math.PI,mairV):
           role==='van-esch'||role==='mair'?(palm?atlasQuarter(0,.62+.57*x,.49+.18*z):atlasQuarter(1,.807+.068*sleeveV+.024*Math.atan2(x*side,z)/Math.PI,sleeveV)):
@@ -7279,6 +7278,7 @@
     lanternRatchet:()=>cache.lanternRatchet??=buildLanternRatchet({mesh,tube,join,cap}),
     lanternPressScrew:()=>cache.lanternPressScrew??=buildLanternPressScrew({mesh,tube}),
     lanternPressRail:()=>cache.lanternPressRail??=buildLanternRail({mesh,tube,panel:mappedRoomPanel}),
+    crewTrousers:(part,side,tile)=>cache['crew trousers '+part+side+tile]??=buildCrewTrousers(part,side,tile,{mesh,deckContour,quad,cap,tube}),
     ledgerWritingHand:side=>cache['ledger hand '+side]??=restingCrewHand(side,false,true),
     lanternPencil:()=>{if(!cache.lanternPencil){const m=mesh();
       for(const [y,Y,r,R,color,n] of [[0,.0025,.0004,.0012,'#403e37',8],[.0025,.016,.0012,.0043,'#bc9861',6],[.016,.143,.0043,.0043,'#936333',6],[.143,.153,.0046,.0046,'#9e9c92',12],[.153,.157,.0041,.0034,'#a47e72',10]])

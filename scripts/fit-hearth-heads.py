@@ -31,7 +31,11 @@ def read_head(path,shape=None):
             group = fields[1]
         elif fields[0] == "f" and group in ("body", "helper-r-eye", "helper-l-eye"):
             face = [tuple(int(k)-1 for k in token.split("/")[:2]) for token in fields[1:]]
-            if min(vertices[i][1] for i, _ in face) >= 5.87:
+            # Carry the actual sternomastoid and nape below the shirt opening.
+            # The shoulder blades and chest outside the collar belong to the coat.
+            if all(vertices[i][1] >= 5.87 or
+                   (vertices[i][1] >= 5.18 and abs(vertices[i][0]) <= .98)
+                   for i, _ in face):
                 polygons.append(face)
     # Preserve the original eyelid, orbital socket, nostril, inner lip and
     # ear charts. Islands are classified by their original texture location.
@@ -78,8 +82,8 @@ def read_head(path,shape=None):
         uv[selected] = np.column_stack((box[0]+(box[2]-box[0])*u, box[1]+(box[3]-box[1])*(1-v)))
     xyz = raw.copy()
     xyz[:,0] *= .124
-    xyz[:,1] = np.interp(raw[:,1], [5.87,6.20,6.47,6.56,6.909,7.284,7.46,7.70,8.4967],
-                         [1.335,1.414,1.439,1.450,1.498,1.536,1.555,1.582,1.681])
+    xyz[:,1] = np.interp(raw[:,1], [5.18,5.87,6.20,6.47,6.56,6.909,7.284,7.46,7.70,8.4967],
+                         [1.264,1.335,1.414,1.439,1.450,1.498,1.536,1.555,1.582,1.681])
     xyz[:,2] = .123*raw[:,2]-.069
     # Ease the lower, flared edge of the neck into the existing uniform collar.
     neck = np.clip((6.22-raw[:,1])/.35, 0, 1)
@@ -182,6 +186,21 @@ def write_aged_face(path, rest):
         out.write("];for(let i=0;i<patches.length;i+=7)crewAgedFace.set(patches.slice(i+1,i+7),patches[i]*6)}\n")
 
 
+def write_speech_shape(path, rest):
+    # MPFB's open-mouth target separates the two actual lip loops and
+    # rotates the mandible. Keep ordinary speech well below a full gape.
+    _, posed, normals, *_ = read_head(path, {"mouth-open": .38})
+    delta = np.rint((posed - rest[1]) * 10000).astype(int)
+    normal = np.rint((normals - rest[2]) * 1000).astype(int)
+    use = np.flatnonzero(np.any(delta, axis=1) | np.any(normal, axis=1))
+    with Path("src/crew-speech-shape.js").open("w") as out:
+        out.write("// Generated from MPFB's CC0 mouth-open target by scripts/fit-hearth-heads.py.\n")
+        out.write(f"const crewSpeechShape=new Int16Array({len(delta)*6});\n{{const edits=[\n")
+        for i in use:
+            out.write(" "+",".join(map(str,[i,*delta[i],*normal[i]]))+",\n")
+        out.write("];for(let i=0;i<edits.length;i+=7)crewSpeechShape.set(edits.slice(i+1,i+7),edits[i]*6)}\n")
+
+
 def smooth(x):
     t = np.clip(x,0,1)
     return t*t*(3-2*t)
@@ -203,6 +222,37 @@ def portrait_without_backdrop(tile):
     inside &= ~wrong
     nearest=distance_transform_edt(~inside,return_distances=False,return_indices=True)
     return rgb[nearest[0],nearest[1]]
+
+
+def visible_from(points, faces, samples, horizontal, depth_axis):
+    """Orthographic depth test before projecting a portrait onto the skin."""
+    axes=[horizontal,1]
+    corner=points[:,axes].min(axis=0)-.02
+    scale=160
+    xy=(points[:,axes]-corner)*scale
+    w,h=np.ceil(xy.max(axis=0)).astype(int)+2
+    depth=np.full((h,w),-20.)
+    for face in faces:
+        a,b,c=xy[face]
+        lx,ly=np.floor(np.minimum.reduce([a,b,c])).astype(int)
+        hx,hy=np.ceil(np.maximum.reduce([a,b,c])).astype(int)
+        yy,xx=np.mgrid[ly:hy+1,lx:hx+1]
+        det=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])
+        if abs(det)<1e-9:
+            continue
+        u=((xx-a[0])*(c[1]-a[1])-(yy-a[1])*(c[0]-a[0]))/det
+        v=((b[0]-a[0])*(yy-a[1])-(b[1]-a[1])*(xx-a[0]))/det
+        keep=(u>=0)&(v>=0)&(u+v<=1)
+        z=points[face,depth_axis]
+        layer=z[0]+u*(z[1]-z[0])+v*(z[2]-z[0])
+        patch=depth[ly:hy+1,lx:hx+1]
+        np.maximum(patch,np.where(keep,layer,-20.),out=patch)
+    screen=((samples[:,axes]-corner)*scale).T[::-1]
+    front=map_coordinates(depth,screen,order=0,mode="nearest")
+    sample_depth=samples[:,depth_axis]
+    if depth_axis==0:
+        sample_depth=np.abs(sample_depth)
+    return 1-smooth((front-sample_depth-.024)/.066)
 
 
 def bake(raw, uv, faces, charts, only=None):
@@ -228,10 +278,22 @@ def bake(raw, uv, faces, charts, only=None):
     valid=chart!=""
     x,y,z=position[valid].T
     names=chart[valid]
+    frontal_visibility=visible_from(raw,faces,position[valid],0,2)
+    side_visibility=visible_from(raw,faces,position[valid],2,0)
+    # Portrait-space canal, pupil and nasal tip measured separately in profile.
+    # A single affine scale misplaced the profile eye on the cheek in side view.
+    profiles={"rook":(.45,.731,.851),"doctor":(.467,.750,.867),"kade":(.463,.723,.825),
+              "bartender":(.450,.738,.858),"tobin":(.413,.746,.838),"senet":(.524,.762,.849),
+              "mair":(.496,.783,.879),"lookout":(.454,.738,.838),"van-esch":(.467,.746,.850)}
     nearest=distance_transform_edt(~valid,return_distances=False,return_indices=True)
     # Photographic landmarks in each camera: chin, lip line, nose tip, pupils,
     # brow and crown. Screen-left is anatomical right in the frontal portrait.
-    heights=[6.20,6.535,6.909,7.284,7.46,8.4967]
+    heights=[6.17,6.611,6.909,7.284,7.46,8.4967]
+    # Measured pupil centres in the frontal wardrobe tiles. Map them onto the
+    # actual eye helper centres at ±0.308 donor units before blending profiles.
+    eyes={"rook":(.434,.606),"doctor":(.420,.600),"kade":(.431,.622),
+          "bartender":(.420,.605),"senet":(.466,.645),"tobin":(.417,.617),
+          "lookout":(.426,.613),"mair":(.428,.612),"van-esch":(.426,.612)}
     for source,i,role,front_marks,profile_marks in [
         ("hearth-bar-cast",0,"kade",[.701,.603,.523,.405,.347,.027],[.689,.585,.501,.383,.328,.024]),
         ("hearth-bar-cast",1,"bartender",[.698,.560,.487,.362,.308,.025],[.700,.568,.490,.368,.313,.025]),
@@ -251,17 +313,25 @@ def bake(raw, uv, faces, charts, only=None):
         def sample(tile,u,v):
             xy=np.vstack((v*(mid-1),u*(mid-1)))
             return np.stack([map_coordinates(tile[:,:,k].astype(float),xy,order=1,mode="nearest") for k in range(3)],axis=1)
-        f_u=(.553 if role=="senet" else .523 if role=="van-esch" else .512)-.345*x
+        eye_left,eye_right=eyes[role]
+        f_center=(eye_right+eye_left)*.5
+        f_u=f_center-((eye_right-eye_left)/.616)*x
         neck=smooth((6.34-y)/.22)
-        f_u=.512+(f_u-.512)*(1-.58*neck)
+        f_u=f_center+(f_u-f_center)*(1-.58*neck)
         front_v=np.interp(y,heights,front_marks)+.053*np.clip((6.2-y)/.28,0,1)
         side_v=np.interp(y,heights,profile_marks)+.054*np.clip((6.2-y)/.28,0,1)
-        side_u=(.524 if role=="senet" else .476 if role=="tobin" else .486 if role=="lookout" else .511 if role=="mair" else .460 if role=="van-esch" else .427)+.241*z
+        ear,eye,nose=profiles[role]
+        rear=ear-(eye-ear)*.87/.92
+        side_u=np.interp(z,[-.4,.47,1.39,1.681],[rear,ear,eye,nose])
         # The underside of the chin occludes the far cheek in profile.
         # Below it, sample the photographed neck between collar and jaw.
         side_u=side_u*(1-neck)+(.490+.057*z)*neck
         profile_weight=smooth((np.abs(x)-.43)/.32)
         profile_weight=np.maximum(profile_weight,1-smooth((z-.26)/.56))
+        front_score=(1-profile_weight)*frontal_visibility
+        side_score=profile_weight*side_visibility
+        total=front_score+side_score
+        profile_weight=np.divide(side_score,total,out=profile_weight.copy(),where=total>.001)
         profile_weight=np.where((names=="eyes")|(names=="orbit"),0,profile_weight)
         f=sample(portrait_without_backdrop(front),f_u,front_v)
         s=sample(portrait_without_backdrop(profile),side_u,side_v)
@@ -318,6 +388,7 @@ if __name__=="__main__":
     if not args.role or args.role=="tobin":
         write_aged_face(args.obj,(raw,xyz,normals,uv,faces,charts))
     if not args.role:
+        write_speech_shape(args.obj,(raw,xyz,normals,uv,faces,charts))
         write_geometry(xyz,normals,uv,faces)
         bake_warrant_screen()
     bake(raw,uv,faces,charts,args.role)

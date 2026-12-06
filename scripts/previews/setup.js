@@ -15,7 +15,18 @@ async function preparePreview(scene){
   flight.direction=V.basis(flight.yaw,flight.pitch);flight.cam=null;
  }
  let paint;
- if(scene.kind==='meshProbe'){
+ if(scene.kind==='castProbe'){
+  mission(4,'quillRoom','shop');p.senetPanels='aboard';p.mission.wickPassage=true;spawnLocal();showExpeditionRoom();
+  ui.style.visibility='hidden';overlay.style.display='none';
+  const full=scene.view==='full',profile=scene.view==='profile';
+  const camera=lookAt(full?[.12,1.05,3.05]:profile?[1.63,1.54,.26]:[.32,1.58,1.60],full?[0,.89,0]:[0,1.55,0],full?.67:.285);
+  camera.workLamps=[[.72,2.24,1.42,.62],[-1.24,1.75,.49,.52]];camera.enclosedWorkroom=true;
+  paint=()=>{
+    renderer.begin(camera,null,'#36393b',prefs.quality,null,{pos:[-4,8,4],directional:true});
+    arrivalActor({role:scene.role,pos:[0,0,0],yaw:0,phase:.2,look:[0,1.60,5],jaw:scene.view==='speech'?.83:0},0);
+    renderer.finish(true);
+  };
+ }else if(scene.kind==='meshProbe'){
   // One mesh builder alone in front of the camera, drawn by the game's own
   // renderer. Used to compare WebGL with the Canvas back-face cull.
   p.system='New York';p.port=null;spawnLocal();enterFlight();
