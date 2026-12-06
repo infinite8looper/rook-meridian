@@ -245,6 +245,12 @@ function berthBodyContact(port,against,includeHoists=true){
   return lab&&(!stone||lab.distance<stone.distance)?lab:stone;
  }
  let body=against(port.carrier?shipMesh(port.model):Models.station(port.model),port.pos,basis,port.scale);
+ if(port.tidalGuns){
+  let fitting=null;
+  visitTidalGuns(port,{fitting:value=>{fitting=value},mesh(key,build,pos,scale,axes){
+   const hit=against(build(),pos,axes,scale);if(hit&&(!body||hit.distance<body.distance))body={...hit,mount:fitting};
+  }},ferryCloakPlane(port));
+ }
  const car=galleryCarPose(port,worldClock);if(car){
   const hit=against(Models.galleryCar(),car.pos,car.basis,car.scale);if(hit&&(!body||hit.distance<body.distance))body=hit;
  }

@@ -60,7 +60,7 @@ function buildTidehavenFlight(s){
   if(foe)foe.cloak=clamp(1-(r.clock-4)/2,0,1);
  }
  if(r.clock>=10){
-  const carrier=makeKesselCarrier();
+  const carrier=makeKesselCarrier();fitTidalGuns(carrier,r);
   if(otto?.pressBerth){otto.npcPort={...otto.pressBerth,port:carrier.id,ticket:++portQueueTicket};delete otto.pressBerth}
   if(r.landed&&otto)otto.docked=true;
  }
@@ -103,7 +103,7 @@ function updateTidehavenFlight(s,dt){
  if(s.phase==='start'&&r.clock>=4){queueFlightOrders(r,'tidalTrap');kesselPhase('trap')}
  if(s.phase==='trap'&&r.clock>=10){queueFlightOrders(r,'tidalHail','tidalBerth');kesselPhase('reveal')}
  const carrier=laneRoutePort('Battleship Night Ferry'),enemy=expeditionShip('pursuit');
- if(carrier&&enemy&&r.clock>=12)updateDefenseBattery(carrier,enemy,dt);
+ if(carrier&&enemy&&r.clock>=12)updateCedarGunBattery(carrier,!enemy.dead,dt,enemy);
  playFlightOrders(r,kesselFlightTalk);
  if(s.phase==='reveal'&&r.heard.includes('tidalBerth'))kesselPhase('berth');
  if(r.waiting&&r.landed&&carrier){

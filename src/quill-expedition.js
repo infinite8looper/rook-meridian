@@ -431,6 +431,7 @@ function snapshotExpedition(){
  const surveyed=s.eisenmarkApproach||s.eisenmarkInspection||s.forgeConvoy||s.amberDefense||s.forgeSortie||s.tidalFlight||s.vigilDeparture||s.vigilAmbush||s.vigilFold||s.vigilArray||s.prisonArrival||s.prisonEscape||s.prisonReturn||s.plasmaWatch||s.colonyRescue||s.ridgeFlight||s.liftRun||s.gateSortie||s.outerFlight||s.innerFlight;if(surveyed)saveFieldHelm(surveyed);
  const ships=expeditionShips();if(!ships.length)return;
  if(s.silverFlight?.battle)snapshotCedarMissiles(s.silverFlight.battle);
+ if(s.tidalFlight)saveTidalRounds(s.tidalFlight);
  if(s.liftRun){
   const lighter=expeditionShip('lighter'),port=laneRoutePort(ferryName);
   if(lighter?.npcPort)s.liftRun.berth=escortPortVisit(lighter);
