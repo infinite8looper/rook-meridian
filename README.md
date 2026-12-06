@@ -1037,6 +1037,8 @@ Natural jump holes have local dust, smoke and electrical activity. You can see t
 | --- | --- |
 | ![A green jump hole seen through the cockpit windshield](https://infinite8looper.github.io/rook-meridian/previews/green-jump-hole.webp) | ![The ship flying between the blue walls of a natural jump tunnel](https://infinite8looper.github.io/rook-meridian/previews/natural-jump-tunnel.webp) |
 
+Listen to the tunnel wind through the system switch and watch the exhaust fade as the ship brakes at the far opening. [Texas–New York crossing with game audio](https://infinite8looper.github.io/rook-meridian/previews/texas-hole-crossing.mp4)
+
 From Hollow Lantern, Golden Hollow used to span 24° of sky on arrival. It now spans 132°. Its orbital ring is still 4.3 km from the jump exit. Amber Beacon fills 160° of sky as you enter Uncharted Dawn from Hollow Dawn. Select the ring and engage **Dock** to land.
 
 | Golden Hollow above its orbital ring | Amber Beacon in Uncharted Dawn |

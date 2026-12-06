@@ -4,6 +4,7 @@ const contract=(job,options)=>flight({job,...options});
 const story=(chapter,stage,subject,options)=>flight({chapter,stage,subject,...options});
 const expedition=(chapter,leg,subject,options)=>flight({chapter,leg,subject,...options});
 export const documentationScenes={
+ 'texas-hole-crossing':{kind:'naturalPassage',nativePixels:true,viewport:{width:1920,height:1080},motion:{frames:420,hz:30}},
  'natural-jump-tunnel':flight({system:'Texas',holeDestination:'New York',tunnelAge:3.05,nativePixels:true,viewport:{width:1920,height:1080}}),
  'green-jump-hole':flight({system:'Omicron Gamma',holeDestination:'Unknown Gamma',nativePixels:true,viewport:{width:1920,height:1080}}),
  'hearth-bar-entrance':flight({hearthBar:'entrance'}),
