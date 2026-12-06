@@ -10,8 +10,8 @@ const shelfProfiles=new Map([
 ]);
 // Twenty puffs per 300 m neighbourhood. The two integration points are the
 // density-weighted midpoints of the 125–200 m fade and the full 200–300 m band.
-for(const [i,name] of ['Denko Cloud','Matsuo Cloud','Kuryo Cloud'].entries()){
- shelfProfiles.set(name,{seed:name,tile:484,count:20,radius:100,depths:[175,250],offset:[0,1.17,2.31][i],tint:[.157,.157,.157]});
+for(const [i,name] of ['Denko Cloud','Matsuo Cloud','Kuryo Cloud','Kiln Ash','Courier Veil','Warden Bank'].entries()){
+ shelfProfiles.set(name,{seed:name,tile:484,count:20,radius:100,depths:[175,250],offset:[0,1.17,2.31,.61,1.79,2.73][i],tint:[.157,.157,.157]});
 }
 function shelfVolume(key=false){
  if(nebulaVolumes.has(key))return nebulaVolumes.get(key);

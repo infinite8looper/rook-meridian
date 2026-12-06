@@ -1,5 +1,9 @@
 # Rook Meridian handoff
 
+## December 6 · Lens Reach cloud banks
+
+The three fragment clouds now affect visibility, sensors and radiation and have separate lightning, moving fragments and rock clearings. Independent WebGL and Canvas flights verified the three interiors and five fog shelters. Kiln Ash has ten exterior banks, Courier Veil twelve and Warden Bank twelve. Current cockpit captures are in `dist/review/lens-clouds/`. Run `node --test tests/lens-clouds.test.mjs`. Ambient patrols and traffic schedules still need a separate survey.
+
 ## December 6 · Lens Reach’s six rock defenses
 
 The northern three lookouts belong to the Lane Hackers and the southern three to the Liberty Rogues. All use their own original rock2 hull and dorsal/ventral turret sockets, distinct from Wayfarer ice and Drift-23 ore. Run `node --test tests/lens-rock-lookouts.test.mjs tests/lens-wrecks.test.mjs`. Use the commit that includes `placeLensLookouts` in `src/rock-emplacements.js` or a descendant for a complete standalone Lens chart. The preceding chart commit already calls this helper.
