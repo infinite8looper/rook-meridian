@@ -472,4 +472,27 @@ export const screens=[
   await expect(t,"mode==='flight'&&!flight.localCourse&&insideMining(liveMining.find(f=>f.field.startsWith('East Dallas')),flight.pos)&&world.some(e=>e.texasDrifter&&!e.dead)",'arrival amongst the drifting East Dallas wreckage');
   await w.frames(4);await t.shot('chart-mining-arrival');
  }},
+{name:'chart-patrol',about:'Discover one Texas patrol corridor in flight, reload, filter by reputation, then buy the complete survey',
+ shots:['chart-patrol-segment','chart-patrol-survey'],
+ async run(t){
+  const w=t.w;await t.stage(flying());
+  await w.js(`arrive('Texas');const line=activePatrolRoutes()[0].legs[0],axis=V.unit(V.sub(line[1],line[0])),side=[axis[2],0,-axis[0]];
+   flight.pos=V.add(V.mix(...line,.2),V.mul(side,765));flight.yaw=Math.atan2(-side[0],-side[2]);flight.roll=flight.pitch=0;
+   flight.speed=flight.throttle=0;flight.vel=[0,0,0];flight.mouseFlight=false;true`);
+  await expect(t,"!knownPatrolSegments().length",'a blank sheet outside the surveyed corridor');
+  await w.key('KeyW',{hold:700});await w.wait("knownPatrolSegments().length===1",8000,'throttle into a Guild corridor');
+  await w.js("save();startPilot('free');true");
+  await w.key('KeyM');await w.wait("page==='map'");await w.click({action:'navlevel:local'});await w.click({action:'navpatrol'});
+  await expect(t,"document.querySelector('#chartPatrolStatus').textContent==='1 neutral of 1 surveyed patrol segment'",'only the flown segment after reload');
+  await t.shot('chart-patrol-segment');
+  await w.js("p.rep['Bounty Hunters Guild']=-60;true");
+  await keyOpen(t,{action:'navpatrolband:hostile'},"chart.patrolBand==='hostile'");
+  await expect(t,"document.querySelector('#chartPatrolStatus').textContent.startsWith('1 hostile')",'the hostile threshold');
+  await w.click({action:'navmining'});await expect(t,"chart.mining&&!chart.patrol",'switch back to the mining map');
+  await t.stage(docked(HOME_PLANET));await tab(t,'bar');await w.click({action:'buychart:Texas'});
+  await w.js("arrive('Texas');true");await w.key('KeyM');await w.wait("page==='map'");await w.click({action:'navlevel:local'});
+  await w.click({action:'navpatrol'});await w.click({action:'navpatrolband:neutral'});
+  await expect(t,"document.querySelector('#chartPatrolStatus').textContent==='46 neutral of 46 surveyed patrol segments'",'the broker’s 46 physical corridors');
+  await t.shot('chart-patrol-survey');
+ }},
 ];

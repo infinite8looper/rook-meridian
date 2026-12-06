@@ -1,5 +1,5 @@
 'use strict';
-const chart={level:'sector',zoom:1,offset:[0,0],filter:'all',labels:true,mining:false,selected:null,query:'',listOpen:false,basesOpen:false,prepared:false,placingWaypoint:false};
+const chart={level:'sector',zoom:1,offset:[0,0],filter:'all',labels:true,mining:false,patrol:false,patrolBand:'neutral',selected:null,query:'',listOpen:false,basesOpen:false,prepared:false,placingWaypoint:false};
 function passage(a,b){return PassageDetails[[a,b].sort().join('|')]}
 function localLabels(k){return ({installation:'Installation',waypoint:'Waypoint',gate:'Jump gate',hole:'Jump hole',lane:'Trade lane',planet:'Planet',station:'Station',traffic:'Civilian',escort:'Convoy',enemy:'Armed ship',rock:'Asteroid',wreck:'Derelict',hazard:'Environmental hazard',mine:'Proximity mine',beacon:'Beacon',ring:'Race ring',salvage:'Cargo'})[k]||k}
 function contactClass(e){return e?.vesselClass||(e?.patrol?'Patrol':localLabels(e?.kind||'Sensor'))}
@@ -35,11 +35,13 @@ function chartPanel(){const known=knownSystems();if(!known.has(mapChoice))mapCho
  if(!p.port&&friendly)localActions+=button('Join formation','contactwing:'+contactId);
  const details=isSector?'<div class="eyebrow">'+esc(s.house)+'</div><h2>'+esc(s.name)+'</h2><p>'+esc(systemSurveyed(s.name)?s.description:'Transit beacon only. Visit this system or purchase a survey to reveal its local resources and hazards.')+'</p><div class="navdata"><span>Authority</span><b>'+esc(profile.faction)+'</b><span>Industry</span><b>'+esc(systemSurveyed(s.name)?profile.industry:'Unsurveyed')+'</b><span>Resources</span><b>'+esc(systemSurveyed(s.name)?profile.ores.slice(0,3).join(', '):'Unsurveyed')+'</b><span>Transit</span><b>'+Math.max(0,path.length-1)+' jumps</b><span>Survey</span><b>'+esc(systemSurveyed(s.name)?(NavigationSurvey.landmarks[s.name]||[]).slice(0,3).join(' · '):'Unsurveyed')+'</b>'+(systemSurveyed(s.name)&&(NavigationSurvey.hazards[s.name]||[]).length?'<span>Hazards</span><b>'+esc(NavigationSurvey.hazards[s.name].map(h=>h[0]+' / '+h[1]).join(' · '))+'</b>':'')+'</div>'+button(s.name===p.system?'Current system':'Plot course','route','act primary','',s.name===p.system||!path.length):'<div class="eyebrow">'+esc(contactClass(local))+'</div><h2>'+esc(local?.name||'No contact')+'</h2><p>'+esc(local?displayDistance(dist(contactFix(local),flight.pos))+' from your ship':'No sensor returns.')+'</p><div class="navdata"><span>Location</span><b>'+esc(p.system)+'</b><span>Local control</span><b>'+esc(Regions.profile(sys()).faction)+'</b>'+(local?.controlled?'<span>Clearance</span><b>Authorized passage</b>':'')+'</div>'+'<div class="actions">'+localActions+'</div>';
  let opts='<div class="tabs">'+button('Sector chart','navlevel:sector','tab '+(isSector?'active':''))+button('Local system','navlevel:local','tab '+(!isSector?'active':''))+'</div>';
- if(!isSector)opts+='<div class="tabs"><button type="button" class="smallBtn" data-action="navmining" aria-pressed="'+chart.mining+'">Mineable zones</button>'+button(chart.placingWaypoint?'Click map to place · cancel':'Set waypoint','waypointplace','smallBtn '+(chart.placingWaypoint?'active':''),'Place a marker at your current flight altitude')+'</div>';
+ if(!isSector)opts+='<div class="tabs"><button type="button" class="smallBtn" data-action="navmining" aria-pressed="'+chart.mining+'">Mineable zones</button><button type="button" class="smallBtn" data-action="navpatrol" aria-pressed="'+chart.patrol+'">Patrol paths</button>'+button(chart.placingWaypoint?'Click map to place · cancel':'Set waypoint','waypointplace','smallBtn '+(chart.placingWaypoint?'active':''),'Place a marker at your current flight altitude')+'</div>';
  const count=isSector?0:knownMiningFields().length;
  const survey=isSector?'':'<p id="chartMiningStatus" role="status" '+(chart.mining?'':'hidden')+'>'+
   (count?count+' surveyed mining '+(count===1?'field':'fields'):'No mining fields charted. Fly through a field or buy a system survey.')+'</p>';
- const sidebar='<aside class="navside">'+details+survey+'<details id="chartDirectory" '+(chart.listOpen?'open':'')+'><summary>'+ (isSector?'System directory':'Contact directory')+'</summary><input type="search" id="navfilter" class="navsearch" placeholder="Find '+(isSector?'system':'contact')+'" value="'+esc(chart.query)+'" aria-label="Find '+(isSector?'system':'contact')+'"><div class="listbox navlist">'+list+'</div></details>'+chartBaseDirectory()+'</aside>';
+ const patrolControls=isSector?'':'<div id="chartPatrolFilters" '+(chart.patrol?'':'hidden')+'><div class="tabs" role="group" aria-label="Patrol affiliation">'+
+  patrolBands.map(band=>'<button type="button" class="smallBtn" data-action="navpatrolband:'+band+'" aria-pressed="'+(band===chart.patrolBand)+'">'+band[0].toUpperCase()+band.slice(1)+'</button>').join('')+'</div><p id="chartPatrolStatus" role="status">'+patrolMapStatus()+'</p></div>';
+ const sidebar='<aside class="navside">'+patrolControls+details+survey+'<details id="chartDirectory" '+(chart.listOpen?'open':'')+'><summary>'+ (isSector?'System directory':'Contact directory')+'</summary><input type="search" id="navfilter" class="navsearch" placeholder="Find '+(isSector?'system':'contact')+'" value="'+esc(chart.query)+'" aria-label="Find '+(isSector?'system':'contact')+'"><div class="listbox navlist">'+list+'</div></details>'+chartBaseDirectory()+'</aside>';
  let bars='<div class="chartTools">'+button('−','navzoom:-','smallBtn','Zoom out')+button('+','navzoom:+','smallBtn','Zoom in')+button('Center','navzoom:reset','smallBtn')+'<button type="button" data-action="navlabels" class="smallBtn" aria-pressed="'+chart.labels+'">Labels</button>'+button('Your ship','navship','smallBtn','Center the local chart on your ship')+'</div>';
  let legends=isSector?'<span class="legend"><i></i> Gate</span><span class="legend hole"><i></i> Jump hole</span><span class="legend course"><i></i> Course</span>':[['all','All'],['ports','Ports'],['transit','Transit'],['objectives','Objectives']].map(([k,n])=>button(n,'navfilter:'+k,'smallBtn '+(chart.filter===k?'active':''))).join('');
  let foot=isSector?'<span class="small">'+(path.length>1?'COURSE &nbsp; '+esc(path.join(' › ')):p.visited.length+' / '+systems.length+' systems visited')+'</span>':'<span class="small">SYSTEM CONTACTS &nbsp; '+localList.length+'</span>';
@@ -116,7 +118,9 @@ function paintChart(){
    const caption=z.name.toLowerCase().endsWith(z.kind.toLowerCase())?z.name:z.name+' · '+z.kind;
    labelZone(caption,x-rx,y-ry);
   }
-  g.restore()}for(const entry of world.filter(e=>e.kind==='lane'&&!e.dead)){const exit=getE(entry.mate);if(exit&&entry.id<exit.id)line(coord(entry),coord(exit),laneOffline(entry)?'#ed6858aa':'#66dfe0aa',[7,3],2)}
+  g.restore()}
+ if(chart.patrol)drawChartPatrols(g,coord,metric);
+ for(const entry of world.filter(e=>e.kind==='lane'&&!e.dead)){const exit=getE(entry.mate);if(exit&&entry.id<exit.id)line(coord(entry),coord(exit),laneOffline(entry)?'#ed6858aa':'#66dfe0aa',[7,3],2)}
  if(flight.localCourse){let cursor={pos:flight.pos};for(const id of flight.localCourse.itinerary){const entry=getE(id),exit=getE(entry?.mate);if(!entry||!exit)continue;if(transit?.e?.id!==id)line(coord(cursor),coord(entry),'#c99aff',[3,3],2);line(coord(transit?.e?.id===id?cursor:entry),coord(exit),'#c99aff',[],3);cursor=exit;}const destination=getE(flight.localCourse.destination);if(destination)line(coord(cursor),coord({pos:navigationPoint(destination)}),'#c99aff',[3,3],2)}
  if(chart.mining){
   const miningLabels=[];
@@ -147,12 +151,24 @@ function paintChart(){
  canvas.onpointerup=e=>{if(!drag)return;canvas.style.transform='';if(Math.abs(drag.dx)+Math.abs(drag.dy)>7){chart.offset[0]+=drag.dx;chart.offset[1]+=drag.dy;drag=null;paintChart();return}drag=null;const bounds=canvas.getBoundingClientRect(),mx=e.clientX-bounds.left,my=e.clientY-bounds.top;if(local&&chart.placingWaypoint){let waypoint=createWaypoint(chartWaypointPosition(mx,my,w,h));if(waypoint){chart.selected=waypoint.id;chart.placingWaypoint=false;}chartPanel();return}let q=projectedNodes.map(n=>({n,d:Math.hypot(mx-n.pt[0],my-n.pt[1])})).sort((a,b)=>a.d-b.d)[0];if(q?.d<22){if(local)chart.selected=q.n.e.id;else mapChoice=q.n.e.name;chartPanel()}};
  canvas.onwheel=e=>{e.preventDefault();chart.zoom=clamp(chart.zoom*(e.deltaY<0?1.16:.86),Math.min(.7,chartOverviewZoom()),3.5);paintChart()}
 }
-function navigationAction(a,k){switch(a){case 'navmining':case 'navlabels':{
-  const key=a==='navmining'?'mining':'labels';
-  chart[key]=!chart[key];
-  ui.querySelector('[data-action="'+a+'"]')?.setAttribute('aria-pressed',String(chart[key]));
-  const status=ui.querySelector('#chartMiningStatus');
-  if(key==='mining'&&status)status.hidden=!chart.mining;
+function navigationAction(a,k){switch(a){case 'navlabels':
+  chart.labels=!chart.labels;
+  ui.querySelector('[data-action="navlabels"]')?.setAttribute('aria-pressed',String(chart.labels));
+  paintChart();return true;
+ case 'navpatrolband':case 'navpatrol':case 'navmining':{
+  if(a==='navpatrolband'){
+   if(!patrolBands.includes(k))return true;
+   chart.patrolBand=k;
+  }else{
+   const patrol=a==='navpatrol';
+   chart.patrol=patrol&&!chart.patrol;chart.mining=!patrol&&!chart.mining;
+  }
+  for(const [key,value] of [['navmining',chart.mining],['navpatrol',chart.patrol],...patrolBands.map(b=>['navpatrolband:'+b,b===chart.patrolBand])])
+   ui.querySelector('[data-action="'+key+'"]')?.setAttribute('aria-pressed',String(value));
+  const status=ui.querySelector('#chartMiningStatus'),filters=ui.querySelector('#chartPatrolFilters'),patrolStatus=ui.querySelector('#chartPatrolStatus');
+  if(status)status.hidden=!chart.mining;
+  if(filters)filters.hidden=!chart.patrol;
+  if(patrolStatus)patrolStatus.textContent=patrolMapStatus();
   paintChart();return true;
  }case 'navbase':{
   const key=decodeURIComponent(k),base=chartBaseEntries().find(([id])=>id===key)?.[1];
