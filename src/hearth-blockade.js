@@ -271,6 +271,11 @@ function cordonClosed(e){
  if(e.laneRoute===escapeRoutes[1]&&escapeState().academyRun)return escapeState().phase==='academy'||escapeState().phase==='relay'&&!escapeState().academyRun.open;
  return e.laneRoute===escapeRoutes[0]&&['launch','siege','rescue'].includes(escapeState().phase);
 }
+function refuseWrongAcademyRing(e){
+ const run=p.mission?.escapeFlight;
+ if(e?.laneRoute!==escapeRoutes[1]||run?.phase!=='relay'||!run.academyRun||run.academyRun.open||e===escapeLane(escapeRoutes[1]))return false;
+ notify('Approach the academy entry ring for Kade’s clearance');return true;
+}
 function holdBlockadeLane(e){
  if(!step()?.escapeFlight||p.system!=='New York'||!e)return false;
  const s=escapeState();
@@ -279,6 +284,7 @@ function holdBlockadeLane(e){
  }
  if(!cordonClosed(e)&&(['dust','relay','academy'].includes(s.phase)||!['gate','hole','lane'].includes(e.kind)))return false;
  if(s.academyRun&&s.phase==='relay'&&e.laneRoute===escapeRoutes[1]){
+  if(refuseWrongAcademyRing(e))return true;
   s.academyRun.pendingDock=true;flight.throttle=0;flight.cruise=false;flight.auto=null;notify('Hold at the ring · waiting for Kade to clear the approach');return true;
  }
  flight.auto=null;flight.cruise=false;notify(e.laneRoute==='Manhattan → Fort Bush'?'Juniper lane sealed by the Navy':'Naval blockade · coupling authorization denied');return true;

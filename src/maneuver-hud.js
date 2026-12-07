@@ -11,26 +11,77 @@ function maneuverStrip(){
  return '<div class="maneuvers" role="group" aria-label="Flight modes">'+pilotControls.map(([id,label,key,,help])=>
   '<button type="button" data-action="hud'+id+'" data-mode="'+id+'" title="'+esc(help)+'" aria-label="'+esc(label)+'" aria-pressed="false"><i class="flight-glyph" aria-hidden="true"></i><span>'+label+'</span><kbd>'+key+'</kbd></button>').join('')+'</div>';
 }
-function frostlineDockHold(){
- const s=p.mission?.expeditionState;
- if(s?.prisonArrival?.waiting)return laneRoutePort('Prison Station Mitchell');
- if(s?.vigilArray?.requested&&s.phase==='codes')return rescueGate();
- return null;
+// Mission records keep the request across Continue. Resolve its current physical
+// endpoint only while that order is pending; a rebuilt world has different IDs.
+const expeditionDockOrders=[
+ ['vigilDeparture',()=>rescuePortal()],['vigilFold',()=>rescuePortal()],
+ ['vigilAmbush',()=>laneRoutePort('Buffalo Base')],['prisonArrival',()=>laneRoutePort('Prison Station Mitchell')],
+ ['driftBlockade',()=>krellPortal()],['fieldDeparture',()=>krellPortal()],['coastGuide',()=>krellPortal()],
+ ['cedarFlight',()=>krellLane()],['hollowFlight',()=>krellPort()],['verdantApproach',()=>krellPort()],['azureFlight',()=>krellPort()],
+ ['serpentFlight',()=>yardPortal()],['heronEscort',()=>yardPortal()],['archDeparture',()=>archPortal()],
+ ['cedarEscort',s=>s.leg==='archReturn'?yardPort():archPortal()],
+ ['veilDeparture',()=>kesselPortal()],['veilFleet',()=>kesselPortal()],['forgeConvoy',()=>kesselBerth()],
+ ['forgeSortie',()=>forgeEscapeHole()],['tidalFlight',()=>kesselBerth()]
+];
+function heldDockOrder(){
+ const m=p?.mission;if(!m)return null;
+ const s=m.expeditionState;
+ if(s){
+  if(s.vigilArray?.requested&&s.phase==='codes')return {record:s.vigilArray,key:'requested',target:rescueGate()};
+  for(let i=0;i<expeditionDockOrders.length;i++){
+   const entry=expeditionDockOrders[i],record=s[entry[0]];
+   if(record?.waiting)return {record,key:'waiting',target:entry[1](s)};
+  }
+ }
+ if(m.escapeFlight?.academyRun?.pendingDock)return {record:m.escapeFlight.academyRun,key:'pendingDock',target:escapeLane(escapeRoutes[1])};
+ if(m.outlaw?.ice?.waiting)return {record:m.outlaw.ice,key:'waiting',target:laneRoutePort('Mactan Base')};
+ if(m.outlaw?.collector?.waiting)return {record:m.outlaw.collector,key:'waiting',target:surveyGate('Magellan')};
+ if(flight.gateQueued&&step()?.kind==='crossing')return {record:flight,key:'gateQueued',target:world.find(ashbyCrossing)};
+ if(!flight.berthQueued)return null;
+ const st=step();let target;
+ if(st?.barrera||st?.stationDefense)target=defenseStation();
+ else if(st?.kind==='custody')target=receivingShip();
+ else if(st?.escapeFlight)target=laneRoutePort('Beckford Research Station');
+ else if(st?.kind==='returnPatrol')target=returnPorts().moon;
+ else if(wagerIsRunning())target=laneRoutePort('Battleship Wager');
+ return target?{record:flight,key:'berthQueued',target}:null;
 }
-function currentManeuver(){
- if(flight.sequence||p.mission?.expeditionState?.outerFlight?.lock||p.mission?.expeditionState?.outerFlight?.dockRequested||frostlineDockHold())return 'dock';
+// Early missions keep their docking flags on the live ship. The later
+// expedition holds already live in the saved mission itself.
+function savedFlightDock(){
+ if(!flight.gateQueued&&!flight.berthQueued)return {};
+ const hold=heldDockOrder(),m=p.mission;
+ if(hold?.record!==flight||!hold.target)return {};
+ return {queuedDock:{source:m.source,index:m.index,step:m.step,system:p.system,key:hold.key,name:hold.target.name}};
+}
+function restoreFlightDock(saved){
+ const m=p.mission;
+ if(!saved||!m||mode!=='flight'||flight.sequence||transit||p.system!==saved.system||
+    m.step!==saved.step||m.index!==saved.index||m.source!==saved.source||
+    (saved.key!=='gateQueued'&&saved.key!=='berthQueued'))return;
+ const prior=flight[saved.key];
+ flight[saved.key]=true;
+ if(heldDockOrder()?.target?.name!==saved.name)flight[saved.key]=prior;
+}
+function currentManeuver(hold=heldDockOrder()){
+ if(flight.sequence||p.mission?.expeditionState?.outerFlight?.lock||p.mission?.expeditionState?.outerFlight?.dockRequested||hold)return 'dock';
  if(transit)return transit.formation?'wing':'dock';
  const ship=flight.auto!=null&&getE(flight.auto);if(!ship)return 'manual';
  if(flight.autoMode==='formation')return 'wing';
  if(flight.autoMode==='dock'||flight.autoMode==='use'&&['station','planet','gate','hole','lane'].includes(ship.kind))return 'dock';
  return 'goto';
 }
-function pilotControlState(id,selection,active){
+function selectedManeuverTarget(id,selection,hold){
+ if(!selection)return true;
+ if(id==='dock'&&hold)return selection===hold.target;
+ return selection.id===flight.auto||id==='dock'&&outerLockTarget(selection);
+}
+function pilotControlState(id,selection,active,hold=heldDockOrder()){
  const independent=id==='cruise'||id==='mouse';
  const selected=id==='mouse'?flight.mouseFlight:id==='cruise'?!!(flight.cruise||flight.charge>0):id===active;
  const locked=!!warp||!!flight.sequence||!!transit&&!transit.lane;
  let available=!locked;
- const cancelling=selected&&(!selection||selection.id===flight.auto||id==='dock'&&selection===frostlineDockHold());
+ const cancelling=selected&&selectedManeuverTarget(id,selection,hold);
  if(available&&transit)available=id==='manual'||selected&&!independent;
  else if(available&&id==='cruise')available=!p.cruiseDisabled;
  else if(available&&id==='mouse')available=flight.view!=='turret';
@@ -47,16 +98,16 @@ function pilotControlState(id,selection,active){
  return {selected,available};
 }
 function updateManeuverStrip(){
- const active=currentManeuver(),selection=target(),buttons=ui.querySelectorAll('.maneuvers button');
+ const hold=heldDockOrder(),active=currentManeuver(hold),selection=target(),buttons=ui.querySelectorAll('.maneuvers button');
  for(let i=0;i<buttons.length;i++){
-  const button=buttons[i],[id,,key,pad]=pilotControls[i],state=pilotControlState(id,selection,active);
+  const button=buttons[i],[id,,key,pad]=pilotControls[i],state=pilotControlState(id,selection,active,hold);
   button.disabled=!state.available;button.setAttribute('aria-pressed',String(state.selected));
   const shortcut=stick.active&&pad?pad:key,kbd=button.querySelector('kbd');if(kbd.textContent!==shortcut)kbd.textContent=shortcut;
  }
 }
 function pilotCommand(id){
  if(mode!=='flight')return;
- const active=currentManeuver(),selection=target(),state=pilotControlState(id,selection,active);
+ const hold=heldDockOrder(),active=currentManeuver(hold),selection=target(),state=pilotControlState(id,selection,active,hold);
  if(!state.available){
   if(id==='cruise'&&p.cruiseDisabled&&!transit)toggleCruise();
   else if(!transit&&!warp)notify(id==='wing'?'Select a friendly ship to join formation.':id==='dock'?'Select a port, gate or lane to dock.':id==='goto'?'Select a contact first.':'Flight control unavailable');
@@ -64,7 +115,7 @@ function pilotCommand(id){
  }
  if(id==='mouse'){flight.mouseFlight=!flight.mouseFlight;notify(flight.mouseFlight?'Mouse flight enabled':'Free aim enabled')}
  else if(id==='cruise')toggleCruise();
- else if(id==='manual'||state.selected&&(transit||!selection||selection.id===flight.auto||id==='dock'&&(outerLockTarget(selection)||selection===frostlineDockHold())))manualFlight();
+ else if(id==='manual'||state.selected&&(transit||selectedManeuverTarget(id,selection,hold)))manualFlight();
  else maneuver(id==='wing'?'formation':id,selection);
  if(mode==='flight')updateManeuverStrip();
 }
@@ -76,8 +127,8 @@ function drawSteeringCue(g,w,h){
 }
 
 function drawManeuverDirector(w,h,g=pen){
- const e=transit?.e||(flight.auto!=null&&getE(flight.auto));if(!e||transit?.lane||jumpPresentation()?.opacity>.1)return;
- const active=currentManeuver();let point=e.pos;
+ const hold=heldDockOrder(),e=transit?.e||hold?.target||(flight.auto!=null&&getE(flight.auto));if(!e||transit?.lane||jumpPresentation()?.opacity>.1)return;
+ const active=currentManeuver(hold);let point=e.pos;
  if(active==='wing'){
   const basis=V.basis(e.yaw,e.pitch);point=mountToWorld([-36,0,-54],e.pos,basis,1);
  }else if(transit?.entry&&transit.age<transit.align)point=transit.pre;
