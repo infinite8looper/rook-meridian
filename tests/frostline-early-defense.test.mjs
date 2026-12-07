@@ -55,7 +55,7 @@ test('defender clearance cancels the pending seven-second warning before it is s
 
 test('a warning already transmitted earns Greyfin’s complete reply even if the last original dies during it',()=>{
  const run=enterGateDefense();
- run("until(()=>playing('fenceGlass'));const warningAt=r.clock;advance(.8);clear();const inProgress=playing('fenceGlass')&&radio.time>0&&!pending('fenceGuns');reopen();");
+ run("until(()=>playing('fenceGlass'));const warningAt=r.clock;advance(.8);r.calls.push('fenceGuns');clear();const inProgress=playing('fenceGlass')&&radio.time>0&&!pending('fenceGuns');reopen();");
  assert.ok(run('inProgress&&warningAt-r.breakAt>=7&&warningAt-r.breakAt<7.1'));
  run("advance(.05);until(()=>playing('fenceWire'));const hackFirst=r.heard.includes('fenceGlass')&&pending('fenceGuns');until(()=>playing('fenceGuns'));const replying=r.heard.includes('fenceGlass')&&!r.heard.includes('fenceGuns')&&radio.time>8;until(()=>s.phase==='open')");
  assert.ok(run('hackFirst&&replying'));

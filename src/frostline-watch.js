@@ -57,8 +57,9 @@ function updateFrostlineWatch(s,dt){
   r.sentryCalled=true;
   if(transmitter('gateWatch0'))queueFlightOrders(r,'fenceChallenge');
  }
- // Old saves put the reply in the queue before the first sentry had finished.
+ // Old saves queued both replies before the originating recording finished.
  if(!r.heard.includes('fenceChallenge')&&r.calls.includes('fenceReply'))r.calls=r.calls.filter(k=>k!=='fenceReply');
+ if(!r.heard.includes('fenceGlass')&&r.calls.includes('fenceGuns'))r.calls=r.calls.filter(k=>k!=='fenceGuns');
  // The sentry's completed transmission arms Kade's ten-second order.
  // Clearing the defenders starts the hack but does not cancel this timer.
  if(r.challengeEnded!=null&&!r.attackCalled&&r.clock-r.challengeEnded>=10){
