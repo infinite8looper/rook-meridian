@@ -26,7 +26,7 @@ search.addEventListener('input',()=>{
   }
   group.hidden=!visible;if(query&&visible)group.open=true;count+=visible;
  }
- document.querySelector('#matches').textContent=query?count+' matching recordings':'';
+ document.querySelector('#matches').textContent=query?count+' matching recording'+(count===1?'':'s'):'';
 });
 document.addEventListener('play',event=>{if(event.target.tagName==='AUDIO')for(const audio of document.querySelectorAll('audio'))if(audio!==event.target)audio.pause();},true);
 </script></html>`);

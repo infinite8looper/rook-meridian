@@ -78,7 +78,8 @@ async function frostlineFlight(){
    if(inTunnel)tunnelFrame??=frames;
    if(exited)arrivalFrame??=frames;
    frames++;
-   return {still,finished:exited&&frames-arrivalFrame>=45};
+   // Leave time for the destination recording after the receiving brake releases.
+   return {still,finished:exited&&frames-arrivalFrame>=105};
   },
   result(){return {entered,tunnel,exited,tunnelFrame,arrivalFrame,system:p.system,frames,diameter,terrain,rays,wireCoverage,fieldPixels,returnPixels}}
  };
@@ -171,17 +172,27 @@ async function recordGameSound(frames,step,configure,voiceTakes=[]){
   for(let i=0;i<frames;i++){
    const target=start/hz+i/30;
    while(ctx.currentTime<target)await new Promise(r=>setTimeout(r,Math.min(15,Math.max(1,(target-ctx.currentTime)*1000))));
-   step(i);
+   step(i,ctx.currentTime-start/hz);
   }
   await completed;tap.disconnect();output.disconnect();
   return stereoWave(chunks,hz,length);
  }finally{AudioNode.prototype.connect=connect;window.Audio=AudioElement}
 }
 async function frostlineSound(frames){
- const flight=frostlineAudioFlight;
- const sound=await recordGameSound(frames,()=>flight.step(false),()=>AudioDeck.setVoice(true));
+ const flight=frostlineAudioFlight,calls=new Map();
+ const voices=[VoiceBank.frostlineFog,VoiceBank.arrivalLine('Alaska')].map(line=>VoiceBank.key(line,'Ship computer'));
+ const sound=await recordGameSound(frames,(_frame,elapsed)=>{
+  flight.step(false);
+  for(const key of voices)rememberPreviewVoice(calls,key,elapsed);
+ },()=>AudioDeck.setVoice(true),voices.map(key=>VoiceBank.clips[key]));
  if(!flight.result().exited)throw Error('Audio pilot never reached Frostline');
- return sound;
+ if(calls.size!==voices.length)throw Error('Missing Frostline visibility or arrival recording');
+ return {wav:sound,radio:voices.map(key=>calls.get(key))};
+}
+function rememberPreviewVoice(calls,key,elapsed){
+ if(calls.has(key))return;
+ const playhead=AudioDeck.recordedTime(key);
+ if(playhead>.05)calls.set(key,{at:elapsed-playhead,path:VoiceBank.clips[key]});
 }
 async function openingSound(hearth){
  const frames=Math.round((hearth?hearthArrivalEnd:havenOpeningEnd)*30);
@@ -227,7 +238,7 @@ async function frostlineRadioPreview(){
   const [speaker,line]=rescueTalk[key];return VoiceBank.key(line,speaker);
  });
  const calls=new Map(),challengeNotes=new Set(),attackNotes=new Set();
- let orders,scoreState,started;
+ let orders,scoreState;
  const tick=AudioDeck.tick,note=SampleAudio.prototype.note;
  AudioDeck.tick=function(dt,state){
   scoreState=state;
@@ -242,13 +253,10 @@ async function frostlineRadioPreview(){
   return note.call(this,voice,bus,at,pitch,duration,...rest);
  };
  try{
-  const wav=await recordGameSound(32*30,()=>{
-   started??=performance.now();
+  const wav=await recordGameSound(32*30,(_frame,elapsed)=>{
    updateFlight(1/30);tickSoundtrack(1/30);
    const i=keys.indexOf(radio?.flightOrder);
-   if(i<0||calls.has(keys[i]))return;
-   const playhead=AudioDeck.recordedTime(voices[i]);
-   if(playhead>.05)calls.set(keys[i],{at:(performance.now()-started)/1000-playhead,path:VoiceBank.clips[voices[i]]});
+   if(i>=0)rememberPreviewVoice(calls,voices[i],elapsed);
   },()=>{
    AudioDeck.setVoice(false);
    p=newPilot('classic');Object.assign(p,{system:'New York',chapter:10,zone21Survey:1,vigilSurvey:1});
@@ -265,11 +273,11 @@ async function frostlineRadioPreview(){
    AudioDeck.setMusic(true);AudioDeck.setVoice(true);
   },voices.map(key=>VoiceBank.clips[key]));
   if(calls.size!==keys.length||orders.breakAt==null||!keys.every(key=>orders.heard.includes(key)))
-   throw Error('Gate recording missed the sentry, reply or attack order: '+Array.from(calls.keys()).join(', '));
+   throw Error('Gate recording missed the sentry, reply or attack order: '+voices.filter(key=>!calls.has(key)).join(', '));
   if(!['cello','viola','horn','upright'].every(voice=>challengeNotes.has(voice))||
      !['horn','spiccato','drum'].every(voice=>attackNotes.has(voice)))
    throw Error('Gate score missing challenge or battle instruments: '+JSON.stringify([[...challengeNotes],[...attackNotes]]));
-  return {wav,radio:keys.map(key=>calls.get(key))};
+  return {wav,radio:voices.map(key=>calls.get(key))};
  }finally{AudioDeck.tick=tick;SampleAudio.prototype.note=note}
 }
 async function documentationSound(name){

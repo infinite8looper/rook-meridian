@@ -10,6 +10,10 @@ For the original player requests, concrete implementation approaches and visual 
 - [x] Follow Strider and all four watch fighters to the 1,000 m Ithaca approach. Verify the observed hold, unobserved group expiry, Continue during both and independent F3. The original destination has no docking sphere. See `tests/badlands-relay.test.mjs`.
 - [x] Fly Kade and Ward’s two-ship attack formation. Check the live sentry’s 9 km boundary, the 1,000 m attack approach, Ward’s wing seat, the saved course and the 900 m hacking approach.
 - [x] Restore the separate 4 km attack and gate-hacking recalls (24196 and 24197). Check the 20-second grace, 900 m return, four completed warnings, formation and combat exceptions, saved radio and the 50-second hacking window. See `tests/frostline-recall.test.mjs`.
+- [x] Mark the two original sentries and six trials fighters on contact. Keep Rook’s separate target on Continue, preserve each ship’s individual brackets in a tight formation and show the count on radar, glass and in Contacts. See `tests/frostline-designations.test.mjs`.
+- [x] After Kade’s clearance, restore the gate-directed recall (24178). Verify progress toward the gate, F3, abort, four completed warnings, Continue during a recording and cancellation on actual system exit.
+- [x] Capture the free-flight crossing from the live game with Hearth’s limb, cockpit field, gate alignment and arrival in Frostline. Verify the gate encounter’s actual dialogue and battle score in the separate encoded radio preview.
+- [ ] Fly the complete Zone 21 gate engagement from its named checkpoint with ordinary guns and player controls. Record completion time, player hull, allied losses and retries.
 
 ## Visual review across the game
 

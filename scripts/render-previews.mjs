@@ -227,13 +227,14 @@ async function capture(name,url,take){
    }else if(take==='sound'){
     // The audio pass plays back at wall-clock speed, independent of GPU speed.
     await evaluate('frostlineFlight().then(f=>globalThis.frostlineAudioFlight=f)');
-    const data=await evaluate('frostlineSound('+crossing.frames+')');
+    const {wav,radio}=await evaluate('frostlineSound('+crossing.frames+')');
+    crossing.radio=radio;
     const soundState=await evaluate('frostlineAudioFlight.result()');
     for(const moment of ['tunnelFrame','arrivalFrame']){
      if(soundState[moment]==null||Math.abs(soundState[moment]-crossing[moment])>7)
       throw Error('Frostline sound and picture disagree at '+moment+': '+soundState[moment]+' / '+crossing[moment]);
     }
-    await writeFile(path.join(drafts,'audio.wav'),Buffer.from(data,'base64'));
+    await writeFile(path.join(drafts,'audio.wav'),Buffer.from(wav,'base64'));
    }else{
     await evaluate('frostlineFlight().then(f=>globalThis.previewFlight=f)');
     const samples=new Set(),stills=new Set();
@@ -351,6 +352,7 @@ try{
   await capture('frostline-crossing',url,'frames');await capture('frostline-crossing',url,'sound');
   const movieSeconds=crossing.frames/30;
   execFileSync('ffmpeg',['-loglevel','error','-y','-framerate','30','-i','%03d.jpg','-i','audio.wav','-map','0:v','-map','1:a','-c:v','libx264','-preset','medium','-crf','19','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-af','apad','-t',String(movieSeconds),'-movflags','+faststart','frostline-crossing.mp4'],{cwd:drafts,stdio:'inherit'});
+  verifyRecordedLines(path.join(drafts,'frostline-crossing.mp4'),root,crossing.radio,{maxCueOffset:.25});
   if(values.stills){
    await mkdir(values.stills,{recursive:true});
    for(const name of filmStills)await rename(path.join(drafts,name+'.webp'),path.join(values.stills,name+'.webp'));
