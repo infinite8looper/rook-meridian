@@ -414,14 +414,27 @@ function rescueOrigin(){
 }
 function rescueCameraActive(){
  const s=p?.mission?.expeditionState;return !!(step()?.president&&p.mission.system===p.system&&s&&!s.manualCamera&&
-  (s.phase==='sacrifice'&&(!s.prisonEscape||s.prisonEscape.fuseAt==null||s.prisonEscape.clock-s.prisonEscape.fuseAt<21)||s.phase==='reveal'&&(s.prisonReturn?!s.prisonReturn.heard.includes('carrierInvitation'):s.age<9)));
+  (s.phase==='sacrifice'&&(!s.prisonEscape||s.prisonEscape.fuseAt==null||s.prisonEscape.clock-s.prisonEscape.fuseAt<21)||s.phase==='reveal'&&(s.prisonReturn?s.prisonReturn.clock-s.prisonReturn.revealAt<20&&!s.prisonReturn.heard.includes('carrierInvitation'):s.age<9)));
+}
+// The flight monitor in the released carrier scene selects Cam_4a. It
+// interpolates to the second camera for four seconds and holds that framing.
+const recoveryCameraStart={eye:[64782.5,83.02621,17634.98],basis:[
+ [-.998454,0,.055580],[-.009985,.983731,-.179371],[-.054676,-.179649,-.982210]],fov:0};
+const recoveryCameraEnd={eye:[64773,174.2537,17593.22],basis:[
+ [-.996902,0,.078651],[.008809,.993708,.111652],[-.078156,.111998,-.990630]],fov:0};
+function recoveryRevealCamera(seconds,aspect){
+ const pose=blendCamera(recoveryCameraStart,recoveryCameraEnd,smoothStep(clamp(seconds/4,0,1)));
+ const surveyEye=slateSurveyPoint(...pose.eye);
+ const axes=pose.basis.map(row=>V.unit(V.sub(slateSurveyPoint(...V.add(pose.eye,row)),surveyEye)));
+ const eye=V.add(frostlineRecovery(),V.sub(surveyEye,slateSurveyPoint(64810,235,18400)));
+ return {eye,basis:[axes[0],axes[1],V.mul(axes[2],-1)],fov:2*Math.atan(Math.tan(35*Math.PI/180)/aspect)};
 }
 function rescueCamera(chase){
  const s=expeditionState(),sacrifice=s.phase==='sacrifice',length=sacrifice?16:9,at=sacrifice?s.impact:frostlineRecovery();
  if(sacrifice&&s.prisonEscape)return prisonRamCamera(s,chase);
  if(s.prisonReturn){
-  const ship=laneRoutePort(ferryName),axes=V.basis(ship.yaw),eye=mountToWorld([212,63,105-s.age*.8],ship.pos,axes,1);
-  return blendCamera(chase,lookAt(eye,ship.pos,.91),smoothStep(clamp(s.age/1.8,0,1)));
+  const c=renderer.canvas,aspect=(c.clientWidth||c.width||16)/(c.clientHeight||c.height||9);
+  return recoveryRevealCamera(s.prisonReturn.clock-s.prisonReturn.revealAt,aspect);
  }
  const subject=sacrifice&&expeditionShip('strider'),focus=subject?V.mix(subject.pos,at,clamp(s.age/length,0,1)):at;
  const eye=V.add(focus,sacrifice?[-300+s.age*3,103,-330]:[-180+s.age*5,68,-260]);

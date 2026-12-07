@@ -136,3 +136,18 @@ test('a carrier round starts a five-second sectional breakup that resumes withou
  const spans=[...run('spans')];assert.equal(spans.length,4);
  for(const [i,expected] of [1,1.5,2.5,4].entries())assert.ok(Math.abs(spans[i]-expected)<.101);
 });
+
+test('carrier reveal moves between the two surveyed camera poses and retains its horizontal lens',()=>{
+ const run=recoveryFlight();
+ run(`const shot=t=>recoveryRevealCamera(t,1.85),start=shot(0),end=shot(4),half=shot(2);
+ const source=pos=>slateSurveyPoint(...pos),near=(a,b)=>dist(a,b)<.005;
+ const axis=V.unit(V.sub(source([64773.078156,174.141702,17594.21063]),source([64773,174.2537,17593.22])));
+ flight.pos=V.add(mouth,[0,0,4000]);waitFor('carrierWake');const beforeSave=rescueCamera(chaseCam(.1));again();
+ const restored=rescueCamera(chaseCam(.1));`);
+ assert.ok(run('near(start.eye,source([64782.5,83.02621,17634.98]))&&near(end.eye,source([64773,174.2537,17593.22]))'));
+ assert.ok(run('near(half.eye,V.mix(start.eye,end.eye,.5))&&near(shot(12).eye,end.eye)&&V.dot(end.basis[2],axis)>.99999'));
+ assert.ok(run('Math.abs(2*Math.atan(Math.tan(start.fov/2)*1.85)-70*Math.PI/180)<1e-8&&near(restored.eye,beforeSave.eye)'));
+ run("const film=expeditionState().prisonReturn;film.clock=film.revealAt+19.99;");
+ assert.ok(run('rescueCameraActive()'));
+ run('film.clock+=.02');assert.equal(run('rescueCameraActive()'),false);
+});
