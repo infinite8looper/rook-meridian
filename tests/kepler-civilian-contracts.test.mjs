@@ -74,7 +74,7 @@ test('a lane convoy cannot materialize inside a battle sphere just across its bo
  p.mission={source:'job',system:'Kepler',asterFieldTraffic:true,step:0,def:{steps:[{kind:'courierCheck'}]},asterBattleSites:[edge]};
  const pilotClear=!asterBattleAtPilot()&&dist(flight.pos,edge)>10000;
  spawnAsterTrade(state,6,true);const denied=state.next===1&&!world.some(e=>e.asterTrade&&!e.dead);
- delete p.mission.asterBattleSites;spawnAsterTrade(state,6,true);const back=world.find(e=>e.asterTrade&&!e.dead);
+ delete p.mission.asterBattleSites;spawnAsterTrade(state,6,true);const resumedConvoy=world.find(e=>e.asterTrade&&!e.dead);
  `);
- assert.ok(run('pilotClear&&denied&&back?.npcLane&&dist(back.pos,lead.pos)<1e-8'));
+ assert.ok(run('pilotClear&&denied&&resumedConvoy?.npcLane&&dist(resumedConvoy.pos,lead.pos)<1e-8'));
 });
