@@ -797,45 +797,157 @@ function drawCockpitProjector(w,h,frame){
  clip(field,mask.field);g.save();g.globalAlpha=1-hit*.48;g.drawImage(projectorField,0,0);g.restore();
  if(boot&&boot.front<Math.PI)lightProjectorShell(g,projectorLayer,optics,boot);
 }
-// Rear warning lamp centers in the rolled frame's own axes, measured from mid-screen.
-function aftLampCenters(w,h,frame,lx,ly,size){
- const {width,height,left,top}=frame,reachX=Math.max(0,w/2-size*.55),reachY=Math.max(0,h/2-size*.55);
- return [lx,1-lx].map(u=>[clamp(left+width*u,-reachX,reachX),clamp(top+height*ly,-reachY,reachY)]);
+const aftSeatLayouts={
+ scout:{lamp:[.008,.456],size:.034,sill:.956},fighter:{lamp:[.10,.11],size:.08,sill:.92},
+ hauler:{lamp:[.105,.077],size:.08,sill:.926},courier:{lamp:[.053,.134],size:.08,sill:.923}
+};
+// Both lights repeat the same alarm on opposite sides of the rear glass.
+function aftSeatWarning(){
+ const nose=flight.direction[2];
+ const selected=target();
+ const selectedAft=selected&&sensorVisible(selected)&&V.dot(V.sub(contactFix(selected),flight.pos),nose)<0?selected:null;
+ let threat=null,closest=2700;
+ for(const e of world){
+  if(!isHostile(e))continue;
+  const delta=V.sub(e.pos,flight.pos),range=V.len(delta);
+  if(range>=closest||V.dot(delta,nose)>=0||!sensorVisible(e))continue;
+  // Mission contacts can stay marked beyond the receiver, including inside a cloud.
+  if(range>environment.sensorRange||range>environmentAt(e.pos).sensorRange||scannerContact(e)&&range>shipContactRange+(e.r||0))continue;
+  threat=e;closest=range;
+ }
+ const contact=threat||selectedAft;
+ const hit=flight.lastHit>simTime-1.4?flight.lastHit:null;
+ const ack=flight.aftAcknowledgement;
+ if(ack&&ack.threat!==threat?.id)ack.threat=null;
+ const active=!!threat||hit!==null;
+ const acknowledged=active&&(!threat||ack?.threat===threat.id)&&(hit===null||ack?.hit===hit);
+ return {contact,threat,hit,active,acknowledged};
+}
+function acknowledgeAftWarning(){
+ if(mode!=='flight'||flight.view!=='cockpit'||!lookingBack())return;
+ const {threat,hit,active}=aftSeatWarning();
+ if(!active)return;
+ flight.aftAcknowledgement={threat:threat?.id,hit};
+ const reasons=[];
+ if(threat)reasons.push(threat.name+' astern · '+displayDistance(dist(flight.pos,contactFix(threat))));
+ if(hit!==null)reasons.push('Impact · shield '+Math.round(100*p.shield/maxShield())+'%, hull '+Math.round(100*p.hull/maxHull())+'%');
+ notify('Warning acknowledged · '+reasons.join(' / '));
+}
+// Project the painted sockets into screen axes before fitting the full touch
+// target to the viewport. An occluding HUD control takes priority over the lamp.
+function aftLampCenters(w,h,frame,lx,ly,size,blocked=[]){
+ const {width,height,left,top,roll}=frame,margin=Math.max(22,size*.55);
+ const y=top+height*ly,c=Math.cos(roll),s=Math.sin(roll);
+ return [lx,1-lx].map((u,i)=>{
+  const x=left+width*u,xMin=i?22:-w/2+margin,xMax=i?w/2-margin:-22,yMin=-h/2+margin,yMax=h/2-margin;
+  const cx=clamp(x*c-y*s,xMin,xMax),cy=clamp(x*s+y*c,yMin,yMax);
+  const clear=(a,b)=>blocked.every(r=>a+22<=r.left||a-22>=r.right||b+22<=r.top||b-22>=r.bottom);
+  if(clear(cx,cy))return [cx,cy];
+  const xs=[cx],ys=[cy];
+  for(const r of blocked){xs.push(r.left-22,r.right+22);ys.push(r.top-22,r.bottom+22)}
+  let nearest=null,distance=Infinity;
+  for(const a of xs)for(const b of ys){
+   if(a<xMin||a>xMax||b<yMin||b>yMax||!clear(a,b))continue;
+   const d=(a-cx)**2+(b-cy)**2;
+   if(d<distance){distance=d;nearest=[a,b]}
+  }
+  return nearest;
+ });
+}
+const aftObstaclePanels='.hudtop,.external-instruments,.maneuvers,.gear,.tele,.comms,.police-demand,.obj';
+function clearAftObstacleCache(){
+ const cache=ui.aftLayout;if(!cache)return;
+ cache.mutations?.disconnect();cache.resize?.disconnect();ui.removeEventListener?.('scroll',cache.invalidate,true);
+ delete ui.aftLayout;
+}
+function aftWarningObstacles(w,h){
+ let cache=ui.aftLayout;
+ if(!cache){
+  cache=ui.aftLayout={dirty:true,nodes:new Set()};
+  cache.invalidate=()=>{cache.dirty=true};
+  if(typeof MutationObserver!=='undefined'&&typeof ResizeObserver!=='undefined'){
+   const changed=records=>{
+    for(const record of records){
+     const el=record.target.nodeType===3?record.target.parentElement:record.target;
+     if(el===ui||el?.closest?.(aftObstaclePanels)){cache.invalidate();return}
+    }
+   };
+   cache.mutations=new MutationObserver(changed);
+   cache.mutations.observe(ui,{subtree:true,attributes:true,childList:true,characterData:true});
+   cache.resize=new ResizeObserver(cache.invalidate);
+   ui.addEventListener('scroll',cache.invalidate,true);
+  }
+ }
+ if(cache.mutations&&!cache.dirty&&cache.w===w&&cache.h===h)return cache.boxes;
+ const nodes=new Set(ui.querySelectorAll(':scope > .hudtop button, :scope > .external-instruments > *, :scope > .maneuvers, :scope > .gear, :scope > .tele, :scope > .comms:not(.hidden), :scope > .police-demand:not([hidden]), :scope > .obj button'));
+ const boxes=[];
+ for(const e of nodes){
+  if(!cache.nodes.has(e))cache.resize?.observe(e);
+  if(e.checkVisibility?.({visibilityProperty:true})===false)continue;
+  const r=e.getBoundingClientRect();
+  if(r.width&&r.height)boxes.push({left:r.left-w/2,right:r.right-w/2,top:r.top-h/2,bottom:r.bottom-h/2});
+ }
+ for(const e of cache.nodes)if(!nodes.has(e))cache.resize?.unobserve(e);
+ Object.assign(cache,{nodes,boxes,w,h,dirty:false});
+ return boxes;
+}
+function aftControlStyle(button,key,value){
+ if(button.style[key]!==value)button.style[key]=value;
+}
+function updateAftWarningLamps(g,w,h,frame,warning,sillBox){
+ if(!warning.active){for(const button of ui.aftLamps||[])if(!button.hidden)button.hidden=true;return}
+ if(!ui.aftLamps?.every(b=>b.isConnected)){
+  ui.aftLamps=['left','right'].map(side=>{
+   const button=document.createElement('button');
+   button.type='button';button.className='aft-warning-lamp';
+   button.dataset.side=side;button.setAttribute('aria-keyshortcuts','[');
+   button.addEventListener('click',acknowledgeAftWarning);
+   // A focused switch uses native Enter/Space. Space elsewhere still steers.
+   button.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter')e.stopPropagation()});
+   ui.appendChild(button);return button;
+  });
+ }
+ const layout=aftSeatLayouts[frame.fit.frame],[lx,ly]=layout.lamp,size=frame.height*layout.size;
+ const boxes=aftWarningObstacles(w,h);
+ const points=aftLampCenters(w,h,frame,lx,ly,size,sillBox?[...boxes,sillBox]:boxes);
+ g.save();g.translate(w/2,h/2);g.globalCompositeOperation='screen';
+ g.globalAlpha=warning.acknowledged ? .34 : .38+.55*(.5+.5*Math.cos(simTime*6));
+ const reasons=[];
+ if(warning.threat)reasons.push('Aft threat · '+warning.threat.name);
+ if(warning.hit!==null)reasons.push('Recent impact');
+ const title=reasons.join(' / ');
+ for(const [i,point] of points.entries()){
+  const button=ui.aftLamps[i];if(button.hidden!==!point)button.hidden=!point;
+  if(!point)continue;
+  const [cx,cy]=point;
+  aftControlStyle(button,'left',(w/2+cx)+'px');aftControlStyle(button,'top',(h/2+cy)+'px');
+  if(button.title!==title){button.title=title;button.setAttribute('aria-label','Acknowledge '+title+' ('+button.dataset.side+' lamp)')}
+  if(button.acknowledged!==warning.acknowledged){
+   button.acknowledged=warning.acknowledged;button.setAttribute('aria-pressed',String(button.acknowledged));
+  }
+  g.drawImage(Art.glow('#ff854a'),cx-size/2,cy-size/2,size,size);
+ }
+ g.restore();
 }
 function paintAftSeat(w,h,frame){
  leaveDeck();
  const {fit,im,width,height,left,top,roll}=frame,g=pen;
  g.save();g.translate(w/2,h/2);g.rotate(roll);g.drawImage(im,left,top,width,height);g.restore();
- const nose=flight.direction[2];
- const selected=target();
- let contact=selected&&sensorVisible(selected)&&V.dot(V.sub(contactFix(selected),flight.pos),nose)<0?selected:null;
- let closest=2700;
- for(const e of world){
-  if(!isHostile(e)||!sensorVisible(e))continue;
-  const delta=V.sub(e.pos,flight.pos),range=V.len(delta);
-  if(range<closest&&V.dot(delta,nose)<0){closest=range;contact=e;}
- }
- const risk=!!(contact&&isHostile(contact)),y=({scout:.956,fighter:.92,hauler:.926,courier:.923})[fit.frame];
- if(risk||flight.lastHit>simTime-1.4){
-  const lamps={scout:[.008,.456],fighter:[.10,.11],hauler:[.105,.077],courier:[.053,.134]};
-  const [lx,ly]=lamps[fit.frame],size=height*(fit.frame==='scout'?.034:.08);
-  g.save();g.translate(w/2,h/2);g.rotate(roll);g.globalCompositeOperation='screen';
-  g.globalAlpha=.38+.55*(.5+.5*Math.cos(simTime*6));
-  // A handset crops the rear frame. Slide each lamp along the frame to the nearest
-  // point that is still on screen so the warning is never out of sight.
-  for(const [cx,cy] of aftLampCenters(w,h,frame,lx,ly,size))g.drawImage(Art.glow('#ff854a'),cx-size/2,cy-size/2,size,size);
-  g.restore();
- }
+ const warning=aftSeatWarning(),{contact,threat:risk}=warning;
+ const y=aftSeatLayouts[fit.frame].sill;
  const x=w/2+(left+width*.5)*Math.cos(roll)-(top+height*y)*Math.sin(roll);
  const py=h/2+(left+width*.5)*Math.sin(roll)+(top+height*y)*Math.cos(roll);
  // A handset's frame is short. Keep the sill legend large enough to read.
  const scale=clamp(height/720,1.1,1.45);
  g.save();g.translate(x,py);g.rotate(roll);g.scale(scale,scale);
  g.fillStyle='#101a1de6';g.fillRect(-67,-11,134,21);
- g.fillStyle=risk?'#ff996e':fit.accent;g.fillRect(-63,-6,2,12);
- deckText(g,'AFT  /  '+ship().name.toUpperCase(),-55,-1,8,'#c2d6d1','left',112);
- const state=contact?(risk?'THREAT  ':'CONTACT  ')+displayDistance(dist(flight.pos,contactFix(contact))):pilotSpeedReading()+' m/s  ·  NO LOCK';
- deckText(g,state,-55,7,7,risk?'#ffab7b':'#8ea9a4','left',83);
+ g.fillStyle=warning.active?'#ff996e':fit.accent;g.fillRect(-63,-6,2,12);
+ deckText(g,warning.active&&!warning.acknowledged?'AFT  /  [  ACKNOWLEDGE':'AFT  /  '+ship().name.toUpperCase(),-55,-1,8,'#c2d6d1','left',112);
+ let state=pilotSpeedReading()+' m/s  ·  NO LOCK';
+ if(contact)state=(risk?'THREAT  ':'CONTACT  ')+displayDistance(dist(flight.pos,contactFix(contact)));
+ if(warning.hit!==null&&!risk)state='IMPACT';
+ if(warning.acknowledged)state='ACK · '+state;
+ deckText(g,state,-55,7,7,warning.active?'#ffab7b':'#8ea9a4','left',83);
  deckText(g,'↶ FWD',60,7,7,'#bad6ca','right',29);g.restore();
  let button=ui.aftReturn;
  if(!button?.isConnected){
@@ -844,16 +956,25 @@ function paintAftSeat(w,h,frame){
   button.addEventListener('click',()=>{flight.rearLook=false;keys.delete('KeyV');setConsolePage('close');});
   ui.appendChild(button);ui.aftReturn=button;
  }
- button.style.left=x+'px';button.style.top=py+'px';button.style.width=Math.max(134*scale,120)+'px';
+ const sillWidth=Math.max(134*scale,120);
+ aftControlStyle(button,'left',x+'px');aftControlStyle(button,'top',py+'px');aftControlStyle(button,'width',sillWidth+'px');
  // Small screens set their mode strip and status panels above the sill switch.
  const sill=Math.round(h-py+26);
- if(ui.aftSill!==sill){ui.aftSill=sill;ui.setAttribute('data-aft','');ui.style.setProperty('--aft-sill',sill+'px')}
- button.style.transform='translate(-50%,-50%) rotate('+roll+'rad)';
+ if(ui.aftSill!==sill){ui.aftLayout?.invalidate();ui.aftSill=sill;ui.setAttribute('data-aft','');ui.style.setProperty('--aft-sill',sill+'px')}
+ aftControlStyle(button,'transform','translate(-50%,-50%) rotate('+roll+'rad)');
+ // The sill turns with the seat. Its screen box follows directly from the
+ // transform above, so measuring it never forces a layout in a banked turn.
+ const c=Math.abs(Math.cos(roll)),s=Math.abs(Math.sin(roll)),dx=sillWidth*c/2+22*s,dy=sillWidth*s/2+22*c;
+ updateAftWarningLamps(g,w,h,frame,warning,{left:x-w/2-dx,right:x-w/2+dx,top:py-h/2-dy,bottom:py-h/2+dy});
  drawCockpitProjector(w,h,frame);
 
 }
 function paintPilot(w,h,frame){
- if(!frame?.aft&&ui.aftReturn){ui.aftReturn.remove();delete ui.aftReturn;delete ui.aftSill;ui.removeAttribute?.('data-aft');}
+ if(!frame?.aft&&ui.aftReturn){
+  clearAftObstacleCache();
+  for(const lamp of ui.aftLamps||[])lamp.remove();
+  delete ui.aftLamps;ui.aftReturn.remove();delete ui.aftReturn;delete ui.aftSill;ui.removeAttribute?.('data-aft');
+ }
  if(!frame){if(projectorLayer)projectorLayer.hidden=true;leaveDeck();return}
  if(frame.aft){paintAftSeat(w,h,frame);return}
  const {fit,im,width,height,left,top,roll}=frame,g=pen;

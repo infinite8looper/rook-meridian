@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 7 · rear cockpit controls and cruise
+
+Both rear cockpit warning lamps can be acknowledged by tap or `[`. Verify a nearby hostile, a marked enemy outside sensor range and a new hit. The two buttons and the rear-sill legend share the warning state. Acknowledgement keeps the selected target, formation and boost control. The Node geometry checks exercised 59 hulls, four viewport sizes and three bank angles. The next acceptance check is tapping both lamps in a banked turn on a physical phone. Run `tests/aft-warning-lamps.test.mjs` first. The silent commissioning run passed all 16 focused and neighboring checks; the independent review passed 11.
+
+Go To, docking and formation now charge the pilot's cruise engines for the same five seconds as manual flight (`98aa5d5f`). Cruise disruption still locks the drive first and requires a fresh charge on release. The propulsion, route and related tests passed 38 checks. A full, silent Node 22 suite on the earlier snapshot `6b3b5315` is recorded at `/private/tmp/rook-silent-suite-6b3b5315.log`; verify its final totals before citing it.
+
 ## December 7 · Kepler arrivals and saved courses
 
 Kepler now draws traffic at the receiving jump position and station release position, and prepares the far trade-lane terminal when the pilot couples. Validate physical hulls, velocities, restored routes and cargo seals through both jumps and lane rides. Tests cover incoming Colorado/Shikoku gates and Colorado/Galileo holes, both trade-lane directions, saved formations, mission battle boundaries, Ames and Nome launches, and the final Go To after a two-lane Best Path. Source behavior and timing are in [the population study](RESEARCH.md). The original report below identified these transitions as pending before this implementation. Review actual flights later. The final Node 22 run passed all 66 tests in `tests/aster*.test.mjs`, `tests/kepler-civilian-contracts.test.mjs` and `tests/jump-hole-release.test.mjs`. These exercise normal controls and save paths with a silent game harness.

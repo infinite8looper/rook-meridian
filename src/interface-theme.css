@@ -394,8 +394,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .mine-watch-roll dt{font-weight:650;margin-top:.7rem}
 .mine-watch-roll dd{margin:.2rem 0;color:#b6c7cf}
 
-#ui .aft-return{position:absolute;z-index:4;height:44px;padding:0;border:0;background:transparent;pointer-events:auto;touch-action:manipulation;cursor:pointer}
-#ui .aft-return:focus-visible{outline:2px solid #81d4be;outline-offset:1px}
+#ui :is(.aft-return,.aft-warning-lamp){position:absolute;z-index:4;height:44px;padding:0;border:0;background:transparent;pointer-events:auto;touch-action:manipulation;cursor:pointer}
+#ui .aft-warning-lamp{width:44px;transform:translate(-50%,-50%)}
+#ui :is(.aft-return,.aft-warning-lamp):focus-visible{outline:2px solid #81d4be;outline-offset:1px}
 
 #backdrop.landing{background:transparent;overflow:hidden}
 .port-apron{position:absolute;inset:0;background-size:cover;background-repeat:no-repeat}
