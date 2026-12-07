@@ -238,6 +238,7 @@ async function capture(name,url,take){
    }else{
     await evaluate('frostlineFlight().then(f=>globalThis.previewFlight=f)');
     const samples=new Set(),stills=new Set();
+    let completed=false;
     // Record the real approach, full transit and the first settled cockpit view.
     // Sixty seconds is a failure deadline for a ship stuck at the gate.
     for(let i=0;i<60*30;i++){
@@ -251,13 +252,13 @@ async function capture(name,url,take){
       const still=await send('Page.captureScreenshot',{format:'webp',quality:90});
       await writeFile(path.join(drafts,moment+'.webp'),Buffer.from(still.data,'base64'));
      }
-     if(finished)break;
+     if(finished){completed=true;break}
     }
     const state=await evaluate('previewFlight.result()');
     if(filmStills.some(name=>!stills.has(name)))throw Error('Recording missed a featured moment');
     console.log('Frostline flight',state);
     if(samples.size<8)throw Error('The flight recording did not capture moving frames');
-    if(!state.entered||!state.tunnel||!state.exited||state.frames-state.arrivalFrame<45)throw Error('Incomplete crossing '+JSON.stringify(state));
+    if(!completed||!state.entered||!state.tunnel||!state.exited)throw Error('Incomplete crossing '+JSON.stringify(state));
     crossing=state;
    }
    if(errors.length)throw Error(errors.join('\n'));return;

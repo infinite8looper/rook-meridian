@@ -13,7 +13,8 @@ For the original player requests, concrete implementation approaches and visual 
 - [x] Mark the two original sentries and six trials fighters on contact. Keep Rook’s separate target on Continue, preserve each ship’s individual brackets in a tight formation and show the count on radar, glass and in Contacts. See `tests/frostline-designations.test.mjs`.
 - [x] After Kade’s clearance, restore the gate-directed recall (24178). Verify progress toward the gate, F3, abort, four completed warnings, Continue during a recording and cancellation on actual system exit.
 - [x] Capture the free-flight crossing from the live game with Hearth’s limb, cockpit field, gate alignment and arrival in Frostline. Verify the gate encounter’s actual dialogue and battle score in the separate encoded radio preview.
-- [ ] Fly the complete Zone 21 gate engagement from its named checkpoint with ordinary guns and player controls. Record completion time, player hull, allied losses and retries.
+- [x] Fly the complete Zone 21 gate engagement from its named checkpoint with ordinary guns and player controls. Both runs reached the prison system. The pilot who waited for Kade’s order spent all five shield batteries, lost four allies and reached Frostline on 223.8 of 250 hull. See the December 7 handoff for times and loadout.
+- [ ] Repeat the early-fire approach with the simulation running at wall-clock speed and voiced radio enabled. Check whether the originals can fall before Kade’s attack order under normal timing, and compare what the original mission does when that occurs.
 
 ## Visual review across the game
 
