@@ -5,7 +5,7 @@
 const patrolMapWeights=new Map();
 for(const [weights,paths] of [
  [[['Bounty Hunters Guild',10]],'li04/bounty1 li04/bounty2 li04/bounty3 li04/bounty4 li04/bounty5 li04/bounty6 li04/bounty7 li04/bounty8 bw03/bounty1 bw03/bounty2 bw04/bounty1 bw04/bounty2 bw04/bounty3 bw08/bounty1 hi02/bounty1'],
- [[['Corsairs',10]],'bw03/corsairs1 bw03/corsairs3 bw04/corsairs1 bw04/corsairs2 bw07/corsairs2'],
+ [[['Corsairs',10]],'bw03/corsairs1 bw03/corsairs3 bw04/corsairs1 bw04/corsairs2 bw07/corsairs1 bw07/corsairs2'],
  [[['Red Hessians',10],['Corsairs',10]],'bw03/hessians3'],
  [[['Red Hessians',10]],'bw03/hessians4 bw03/hessians5 bw03/hessians6 bw03/hessians7 bw04/hessians6 bw04/hessians7 bw04/hessians8 bw04/hessians9 bw04/hessians10 bw04/hessians11'],
  [[['Daumann Heavy Construction',10]],'bw03/daumann2 bw04/daumann2 bw04/daumann3'],

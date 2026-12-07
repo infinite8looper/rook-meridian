@@ -113,7 +113,7 @@ function registerFrontierPatrolSurvey(system,enabled,records,populate){
 }
 function activePatrolRoutes(){
  const survey=frontierPatrolSurveys.get(p.system);
- if(survey?.enabled())return survey.routes;
+ if(survey?.enabled())return survey.chartRoutes?survey.chartRoutes():survey.routes;
  if(chartedFurnace())return furnaceRoutes;
  if(chartedWalker()&&p.saffronTerminalChart)return saffronPatrolRoutes;
  return null;
@@ -170,10 +170,10 @@ function spawnSaffronPatrol(route,leg,state,near){
  if(near.length+count>4)return;
  return placeSaffronWing(route,leg,state,count);
 }
-function placeSaffronWing(route,leg,state,count,exclusions=[]){
+function placeSaffronWing(route,leg,state,count,exclusions=[],origin=flight.pos){
  const furnace=route.key.startsWith('bw04/');
  const [from,to]=(route.guideLegs||route.legs)[leg],delta=V.sub(to,from),length=V.len(delta),axis=V.mul(delta,1/length);
- const reverse=Math.random()<.5,along=V.dot(V.sub(flight.pos,from),axis),direction=V.mul(axis,reverse?-1:1);
+ const reverse=Math.random()<.5,along=V.dot(V.sub(origin,from),axis),direction=V.mul(axis,reverse?-1:1);
  const yaw=Math.atan2(direction[0],direction[2]),basis=V.basis(yaw);
  const fleet=route.fleet==='mixed'?(Math.random()<.5?'corsair':'hessian'):route.fleet;
  for(let attempt=0;attempt<12;attempt++){
@@ -268,6 +268,7 @@ function saveSaffronPatrols(){
  state.ships=world.filter(e=>e.saffronPatrol&&!e.dead).map(e=>({...combatShipSnapshot(e),route:e.saffronPatrol,fleet:e.patrolFleet,
   slot:e.patrolSlot,group:e.patrolGroup,place:e.patrolPlace,leg:e.patrolLeg,reverse:e.patrolReverse,
   ...(e.wanderOrder?{wanderOrder:e.wanderOrder}:{}),...((e.saffronPatrol.startsWith('li04/')||e.saffronPatrol.startsWith('bw07/'))&&e.cargo?{cargo:{...e.cargo},cargoAge:{...e.cargoAge}}:{}),
+  ...(e.gikkaTrade?{gikkaTrade:e.gikkaTrade,gikkaBerth:savedNpcBerth(e),asterRetreatBearing:e.asterRetreatBearing}:{}),
   mineStock:e.mineStock,mineDelay:e.mineDelay,missileStock:e.missileStock,retaliating:e.retaliating,aggressed:e.aggressed,fleeing:!!e.fleeing,cruise:e.cruise,cruiseCharge:e.cruiseCharge}));
  state.mines=world.filter(e=>e.saffronMine&&!e.dead).map(e=>({slot:e.patrolOwner,...mineFlightRecord(e)}));
 }
@@ -277,7 +278,8 @@ function restoreSaffronPatrols(restore,arrival){
  for(const {route:key,fleet,slot,group,place,leg,reverse,...data} of state.ships||[]){
   const route=currentPatrolRoute(key);
   if(!route||(!route.wander&&!route.legs[leg])||!saffronFactions[fleet]||!data.pos?.every(Number.isFinite))continue;
-  Object.assign(createSaffronPatroller(route,fleet,slot,group,place,leg,reverse,data.pos),data);
+  const e=Object.assign(createSaffronPatroller(route,fleet,slot,group,place,leg,reverse,data.pos),data);
+  if(data.gikkaBerth)restoreNpcBerth(e,gikkaTradeEndpoint(true),data.gikkaBerth);
  }
  const mine=Hardware.mine.find(m=>m.id==='mooring');
  for(const m of state.mines||[])restorePatrolMine(mine,m,m.slot,'saffron');

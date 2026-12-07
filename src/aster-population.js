@@ -178,7 +178,7 @@ function asterPilotJob(e){
 function asterDamageBreakoff(e,job){
  if(job==='transport_job')return e.health<e.maxHealth*.5; // Unshielded four-pod transport.
  if(job!=='trader_job'&&job!=='freighter_job')return false;
- const fit=job==='freighter_job'?asterZonerFittings.freighter:e.asterCobalt?asterXenoFit:asterHackerFits[0];
+ const fit=e.gikkaTrade?gikkaCorsairFit:job==='freighter_job'?asterZonerFittings.freighter:e.asterCobalt?asterXenoFit:asterHackerFits[0];
  // The game scales hull and shield into different units. Weight each remaining
  // fraction by its fitted capacity before comparing the original job threshold.
  const hull=fit.frame*fit.armor,shield=e.maxShield>0?fit.shield:0,threshold=job==='trader_job'?.75:.5;

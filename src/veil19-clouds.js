@@ -14,7 +14,7 @@ const veil19Clouds=[
 function chartedVeil19Clouds(){return p.system==='Sigma-19'&&!!p.veil19CloudSurvey}
 nativeWreckCharts['Sigma-19'].place=(restore,arrival)=>{
  if(!restore||p.port||arrival)delete p.gikkaLoose;
- if(!p.mission&&(!restore||!p.loc||p.port||arrival)){p.veil19CloudSurvey=1;p.gikkaFieldSurvey=1;p.gikkaPatrolSurvey=1}
+ if(!p.mission&&(!restore||!p.loc||p.port||arrival)){p.veil19CloudSurvey=1;p.gikkaFieldSurvey=1;p.gikkaPatrolSurvey=2}
  if(chartedVeil19Clouds())placeVeil19Landmarks(restore,arrival);
 };
 function veil19RegionAt(pos){

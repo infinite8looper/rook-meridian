@@ -23,6 +23,7 @@ const gikkaJoints=gikkaLegs.map(([start],i)=>V.mix(start,gikkaLegs[(i+4)%5][1],.
 gikkaSurvey.routes[0].guideLegs=gikkaJoints.map((start,i)=>[start,gikkaJoints[(i+1)%5]]);
 
 function updateGikkaPatrols(routes,state,dt){
+ if(p.gikkaPatrolSurvey===2)return updateGikkaTradePopulation(state,dt);
  const route=routes[0],legs=route.populationLegs.filter(i=>insideSaffronLeg(route.legs[i],flight.pos));
  const field=inGikkaField(flight.pos);
  updateAsterCombat(state,dt,30);

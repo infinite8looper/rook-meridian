@@ -6,7 +6,7 @@ function survey(){
  const {run}=game();
  run(`p.rep.Corsairs=0;arrive('Sigma-19');const route=activePatrolRoutes()[0],ships=()=>world.filter(e=>e.saffronPatrol&&!e.dead);
  const stop=(at)=>{flight.pos=at.slice();flight.auto=null;flight.vel=[0,0,0];flight.throttle=0};
- const scoutAt=V.add(gikkaField.pos,[0,1300,0]),beatAt=V.mix(...route.legs[2],.5);
+ const scoutAt=V.add(gikkaField.pos,[5000,650,-4000]),beatAt=V.mix(...route.legs[2],.5);
  const tick=dt=>updateSaffronPatrols(dt),resume=()=>{save();startPilot('free')};`);return run;
 }
 test('the five physical Corsair cylinders use their own translated centres, signed bearings and closed guide',()=>{
@@ -54,7 +54,7 @@ test('an old airborne pilot and active story retain the previous traffic until a
  const r=survey();r(`stop(beatAt);delete p.gikkaPatrolSurvey;resume();const old=activePatrolRoutes()===null;
  p.mission={source:'story',index:10,step:0,system:'New York'};arrive('Sigma-17');arrive('Sigma-19');
  const quiet=activePatrolRoutes()===null;delete p.mission;arrive('Sigma-17');arrive('Sigma-19');`);
- assert.ok(r('old&&quiet&&activePatrolRoutes()?.length===1&&!ships().length'));
+ assert.ok(r('old&&quiet&&activePatrolRoutes()?.length===2&&!ships().length'));
 });
 test('surrendered Gold stays aboard the same scanned Corsair after Continue',()=>{
  const r=survey();

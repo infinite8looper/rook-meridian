@@ -21,7 +21,7 @@ function updateNpcEscape(e,dt){
  if(e.mission||e.frontierSlot!=null)return false;
  if(!e.fleeing){
   if(!(e.health>0))return false;
-  const job=e.asterTrade&&asterPilotJob(e);
+  const job=e.gikkaTrade?'trader_job':e.saffronPatrol==='bw07/sigma17/defend'?'defend_job':e.asterTrade&&asterPilotJob(e);
   if(job){
    if(!asterDamageBreakoff(e,job))return false;
    const threat=asterRetreatThreat(e);if(!threat)return false;
