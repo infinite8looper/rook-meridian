@@ -151,3 +151,27 @@ test('carrier reveal moves between the two surveyed camera poses and retains its
  assert.ok(run('rescueCameraActive()'));
  run('film.clock+=.02');assert.equal(run('rescueCameraActive()'),false);
 });
+
+test('Night Ferry fires from its fitted barrels and a resumed volley keeps its cruiser targets',()=>{
+ const run=recoveryFlight();
+ run(`Math.random=seeded('Frostline carrier batteries');flight.pos=V.add(mouth,[0,0,4000]);waitFor('carrierWake');
+  const carrier=()=>laneRoutePort(ferryName),mounts=()=>cedarBatteryMounts(carrier()),salvos=[];
+  const emit=launchBolt;launchBolt=(pos,vel,options)=>{
+   if(options.tidalGun){
+    const mount=mounts().find(m=>m.key===options.mount),pose=cedarGunPose(carrier(),mount);
+    salvos.push({socket:mount.key,atTip:pose.muzzles.some(q=>dist(pos,q)<1e-7),role:options.victimRole});
+   }
+   return emit(pos,vel,options);
+  };
+  const seconds=n=>{for(let i=0;i<n*60;i++)updateFlight(1/60)};
+  const rounds=()=>bolts.filter(b=>b.tidalGun&&b.age<b.ttl);
+  for(let i=0;i<480&&!rounds().length;i++)updateFlight(1/60);
+  const snap=()=>rounds().map(b=>[b.mount,b.victimRole,b.pos.join(','),b.age].join('|')).sort().join(';');
+  const before=snap();again();const restored=snap();
+  const attached=rounds().every(b=>b.source===carrier().id&&b.victim===expeditionShip(b.victimRole)?.id);
+  seconds(16);`);
+ assert.deepEqual([...run('mounts().map(m=>m.spec.muzzles.length)')],[1,1,1,1,2,2,2,2]);
+ assert.ok(run('before.length>0&&before===restored&&attached'));
+ assert.ok(run("salvos.length>0&&salvos.every(b=>b.atTip&&b.role)&&new Set(salvos.map(b=>b.socket)).size>=2"));
+ assert.ok(run("recoveryCapitals.slice(1).every(([role])=>expeditionState().lost.includes(role))"));
+});

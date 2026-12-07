@@ -122,17 +122,17 @@ function fitTidalGuns(carrier,run){
  carrier.cedarGunStates=run.gunStates??={};carrier.fittingHealth=run.gunCondition??={};
  if(!run.carrierRounds)return;
  bolts=bolts.filter(b=>!b.tidalGun);
- const target=expeditionShip('pursuit');
  for(const shot of run.carrierRounds){
+  const target=expeditionShip(shot.victimRole||'pursuit');
   const spec=tidalCarrierLayout.mounts.find(m=>m.key===shot.mount)?.spec;
   if(spec)bolts.push({...shot,pos:shot.pos.slice(),vel:shot.vel.slice(),source:carrier.id,victim:target?.id,gunSpec:spec});
  }
  delete run.carrierRounds;
 }
-function saveTidalRounds(run){
+function saveTidalRounds(run,includePursuit=true){
  const carrier=laneRoutePort(ferryName);
  if(carrier?.tidalGuns)run.gunScan=carrier.cedarGunScan;
  const copy=b=>{const {source,victim,gunSpec,warhead,...shot}=b;return {...shot,pos:shot.pos.slice(),vel:shot.vel.slice()}};
  run.carrierRounds=bolts.filter(b=>b.tidalGun&&b.age<b.ttl).map(copy);
- run.pursuitRounds=bolts.filter(b=>b.tidalPursuitGun&&b.age<b.ttl).map(copy);
+ if(includePursuit)run.pursuitRounds=bolts.filter(b=>b.tidalPursuitGun&&b.age<b.ttl).map(copy);
 }

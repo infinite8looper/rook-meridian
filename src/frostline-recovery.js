@@ -38,7 +38,10 @@ function buildFrostlineRecovery(s){
  rescueActor('returnBattery','Meridian gate platform',0,slateSurveyPoint(80070,0,12812),460,true,{recoveryBattery:true,structure:true,yardBattery:true,blockadeFoe:true,r:20,scale:10});
  if(r.mouthAt!=null)recoveryWing('mouthScreen',4,[64380,350,18835],[1,0,0,0],false);
  if(r.heard.includes('homeCapital'))recoveryWing('mouthChoir',4,[64680,250,17650],[.7,0,-.7,0],true);
- if(r.revealAt!=null)bringCarrierToMeridian();
+ if(r.revealAt!=null){
+  const carrier=bringCarrierToMeridian();
+  if(!carrier.tidalGuns)fitTidalGuns(carrier,r);
+ }
  syncRecoveryDebris(s);
 }
 function recoveryObjective(s){
@@ -81,8 +84,9 @@ function updateFrostlineRecovery(s,dt){
  if(r.revealAt!=null&&r.clock-r.revealAt>=3){
   queueFlightOrders(r,'carrierWake','carrierInvitation','carrierBerth');
   if(r.heard.includes('carrierWake')){
-   const carrier=laneRoutePort(ferryName),target=recoveryCapitals.slice(1).map(([role])=>expeditionShip(role)).find(e=>e&&r.breaches?.[e.expeditionRole]==null)||expeditionShip('helmstead');
-   if(carrier&&target)updateDefenseBattery(carrier,target,dt);
+   const carrier=laneRoutePort(ferryName),cruisers=recoveryCapitals.slice(1).map(([role])=>expeditionShip(role)).filter(e=>e&&r.breaches?.[e.expeditionRole]==null);
+   const targets=cruisers.length?cruisers:[expeditionShip('helmstead')].filter(Boolean);
+   if(carrier)updateCedarGunBattery(carrier,targets.length>0,dt,targets);
   }
  }
  syncRecoveryDebris(s);

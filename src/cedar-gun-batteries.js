@@ -118,7 +118,7 @@ function updateCedarGunBattery(e,engaged,dt,assigned=null){
  const states=e.cedarGunStates??={};
  e.cedarGunScan=engaged?(e.cedarGunScan||0)+dt:0;
  const scan=e.cedarGunScan>1;if(scan)e.cedarGunScan%=1;
- const contacts=!scan?[]:e.tidalPursuit&&assigned===flight?[flight,...expeditionShips().filter(q=>q.expeditionRole==='otto'&&!q.docked)]:assigned?[assigned]:[flight,...expeditionShips().filter(q=>!q.expeditionFoe&&!q.docked&&!q.cloak)];
+ const contacts=!scan?[]:Array.isArray(assigned)?assigned:e.tidalPursuit&&assigned===flight?[flight,...expeditionShips().filter(q=>q.expeditionRole==='otto'&&!q.docked)]:assigned?[assigned]:[flight,...expeditionShips().filter(q=>!q.expeditionFoe&&!q.docked&&!q.cloak)];
  for(const mount of cedarBatteryMounts(e)){
   const spec=mount.spec,state=states[mount.key]??={yaw:0,pitch:0,reload:0};
   state.reload=Math.max(0,state.reload-dt);state.flash=Math.max(0,(state.flash||0)-dt);
@@ -141,7 +141,7 @@ function updateCedarGunBattery(e,engaged,dt,assigned=null){
   if(!fireTick||state.reload>1e-9||Math.abs(want.yaw-state.yaw)>.015||Math.abs(want.pitch-state.pitch)>.015)continue;
   const aim=cedarGunPose(e,mount),point=e.tidalPursuit?soundingFirePoint(aim.center,lead,victim):lead;
   if(!cedarGunClear(e,aim,point))continue;
-  const options={...(e.tidalPursuit?{who:'enemy',victim:victim.id,tidalPursuitGun:true,victimRole:state.target}:assigned?{who:'ally',victim:victim.id,tidalGun:true}:{who:'enemy',cedarGun:true,cedarGunRole:e.expeditionRole}),
+  const options={...(e.tidalPursuit?{who:'enemy',victim:victim.id,tidalPursuitGun:true,victimRole:state.target}:assigned?{who:'ally',victim:victim.id,victimRole:state.target,tidalGun:true}:{who:'enemy',cedarGun:true,cedarGunRole:e.expeditionRole}),
    source:e.id,mount:mount.key,weaponKind:spec.blast?'explosive':spec.kind,col:spec.color,
    ...(spec.blast?{}:{gunSpec:spec}),damage:spec.damage,shieldDamage:spec.shieldDamage,ttl:spec.lifetime};
   for(const muzzle of aim.muzzles){

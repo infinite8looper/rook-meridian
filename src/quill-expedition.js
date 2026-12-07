@@ -446,6 +446,7 @@ function snapshotExpedition(){
  if(s.innerFlight&&mode==='flight'){const selected=target();s.innerFlight.focus=selected?.expeditionRole||selected?.spherePart||null}
  if(s.silverFlight?.battle)snapshotCedarMissiles(s.silverFlight.battle);
  if(s.tidalFlight)saveTidalRounds(s.tidalFlight);
+ if(s.prisonReturn&&laneRoutePort(ferryName)?.tidalGuns)saveTidalRounds(s.prisonReturn,false);
  if(s.liftRun){
   const lighter=expeditionShip('lighter'),port=laneRoutePort(ferryName);
   if(lighter?.npcPort)s.liftRun.berth=escortPortVisit(lighter);
