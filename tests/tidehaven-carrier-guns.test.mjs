@@ -17,7 +17,8 @@ function tidalAmbush(){
   const shoot=(m,damage)=>{
    const pose=cedarGunPose(carrier,m),tip=pose.muzzles[0],axis=pose.axis,from=V.add(tip,V.mul(axis,9));
    const b={who:'player',vel:V.mul(axis,-1000),damage,shieldDamage:damage,ttl:1,age:0,weaponKind:'laser'};
-   const hit=projectileImpact(b,from,V.sub(tip,V.mul(axis,1)));
+   // The physical bore is open. Trace through its recessed back face.
+   const hit=projectileImpact(b,from,V.sub(tip,V.mul(axis,4*pose.size)));
    if(hit)resolveProjectileContact(b,hit);return hit?.mount?.key;
   };`);
  return run;
@@ -87,4 +88,19 @@ test('all eight drives can fire through their own apertures and reject a target 
   return fired.every(b=>final.muzzles.some(tip=>dist(tip,b.at)<.15)&&
    V.dot(V.unit(b.vel),V.unit(V.sub(foe.pos,b.at)))>1-1e-9);
  })`));
+});
+
+test('the surveyed gun cases expose their journal channel and the bore behind each socket',()=>{
+ const {run}=game({startFree:false});
+ const samples=JSON.parse(run(`JSON.stringify(tidalGunModels.map((spec,i)=>{
+  const stand=Landmarks.tidalGun(i+1,'stand',spec),barrel=Landmarks.tidalGun(i+1,'barrel',spec),bounds=contactTree(barrel);
+  const muzzle=spec.muzzles[0],from=V.add(muzzle,[0,0,5]),depth=meshContact(barrel,from,[0,0,-1],20)?.distance;
+  const central=meshContact(stand,[0,spec.pivot[1]*.72,-20],[0,0,1],40);
+  return [bounds.hi[0]-bounds.lo[0],depth,muzzle[2]+5-depth,!!central];
+ }))`));
+ for(const [i,[width,depth,bore,central]] of samples.entries()){
+  const expected=[[4.35,25.7],[3.85,22],[2.38,13.2],[11.18,10]][i];
+  assert.ok(Math.abs(width-expected[0])<.10&&Math.abs(bore-expected[1])<.05&&depth>5);
+  assert.equal(central,i===3);
+ }
 });

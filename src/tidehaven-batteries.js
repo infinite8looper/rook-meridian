@@ -21,16 +21,83 @@ const tidalCarrierLayout={bounds:tidalCarrierBounds,mounts:[
  ['o404',4,'O4-04',[-29.843,-7.429,-100.353],[-1,0,0],[0,0,-1],360]
 ].map(([key,type,label,origin,up,forward,limit])=>({key,type,label,origin,up,forward,yaw:[-limit,limit],turret:true,spec:tidalGunModels[type-1]}))};
 
-function buildTidalGun(type,part,{mesh,tube,box},spec=type>4?soundingGunModels[type-5]:tidalGunModels[type-1]){
+// First three cases share an open fork on the rotating ring; the twin case
+// puts its pivot between two barrels on a narrower hexagonal neck. All barrel
+// stations here are in metres from the moving journal, including the breech.
+const ferryBarrelCases=[
+ {back:-8.90,sleeve:7.2,neck:19.7,band:26.5,tip:28.82,bore:25.7,radius:2.175,pipe:1.22},
+ {back:-7.88,sleeve:6.1,neck:16.7,band:22.7,tip:24.56,bore:22.0,radius:1.925,pipe:1.07},
+ {back:-4.58,sleeve:3.7,neck:10.1,band:13.6,tip:14.77,bore:13.2,radius:1.19,pipe:.68},
+ {back:-4.47,sleeve:3.3,neck:8.3,band:10.5,tip:11.42,bore:10.0,radius:1.19,pipe:.67}
+];
+function buildFerryGun(type,part,{mesh,tube,quad,cap},spec){
+ const m=mesh(),[px,py,pz]=spec.pivot,w=spec.width,casework=ferryBarrelCases[type-1],twin=type===4;
+ const enamel='#526973',edge='#879797',steel='#788887',recess='#394a4b';
+ m.materialScale=.14;
+ if(part==='stand'){
+  if(twin){
+   tube(m,[0,-.07,0],[0,1.48,0],7.12,6.35,enamel,6);
+   tube(m,[0,1.48,0],[0,2.74,0],6.35,2.66,steel,6);
+   tube(m,[0,2.74,0],[0,4.82,0],2.66,2.66,enamel,6);
+   tube(m,[px-3.53,py,pz],[px+3.53,py,pz],.48,.48,edge,12);
+  }else{
+   tube(m,[0,0,0],[0,w*.19,0],w,w*.94,steel,16);
+   // Curved, tapering cheeks flank the breech. Each outside wall is divided
+   // at the bearing edge, and the central channel stays open down to the ring.
+   for(const side of [-1,1]){
+    const levels=[
+     [.18,.34,.93,.80,.09],[.37,.34,.89,.74,.09],[.52,.34,.79,.23,.09],
+     [.79,.20,.64,.21,.06],[1.06,.34,.50,.36,.065],[1.145,.21,.40,.10,.04]
+    ];
+    const sections=levels.map(([height,inner,outer,span,tip])=>{
+     const x0=side*w*inner,x1=side*w*outer,xm=side*w*(outer*.78+inner*.22),y=height*w;
+     return [[x0,y,pz-span*w],[xm,y,pz-span*w*.88],[x1,y,pz-tip*w],[x1,y,pz+tip*w],
+      [xm,y,pz+span*w*.88],[x0,y,pz+span*w]];
+    });
+    const center=[side*w*.48,py*.61,pz];
+    for(let k=1;k<sections.length;k++){
+     const a=sections[k-1],b=sections[k],mid=V.mix(a[0],b[3],.5);
+     for(let j=0;j<6;j++){const next=(j+1)%6;
+      quad(m,a[j],a[next],b[next],b[j],j===5?recess:k===1?steel:j===2?edge:enamel,0,mid);
+     }
+    }
+    cap(m,sections[0],recess,0,center);cap(m,sections.at(-1),steel,0,center);
+    tube(m,[side*w*.345,py,pz],[side*w*.47,py,pz],w*.105,w*.09,steel,12);
+   }
+  }
+  return m;
+ }
+ const {back,sleeve,neck,band,tip,bore,radius,pipe}=casework;
+ for(const [x,y] of spec.muzzles){
+  const at=(z,r)=>Array.from({length:12},(_,i)=>{
+   const a=i*Math.PI/6;
+   return [x+r*Math.cos(a),y+r*.872*Math.sin(a),z];
+  });
+  const shoulder=neck+(tip-neck)*.041,lip=band+(tip-neck)*.05;
+  const stations=[[back,radius*.92],[back+.18,radius],[sleeve-.12,radius],[sleeve,radius*.94],[sleeve,pipe],
+   [neck,pipe],[shoulder,radius*.805],[band,radius*.805],[lip,pipe],[tip,pipe],[tip,pipe*.69],[bore,pipe*.12]];
+  const rings=stations.map(([z,r])=>at(z,r));
+  for(let j=1;j<rings.length;j++){
+   const a=rings[j-1],b=rings[j],inside=[x,y,(stations[j-1][0]+stations[j][0])/2];
+   for(let k=0;k<12;k++){const n=(k+1)%12;
+    const color=j===5?enamel:j===10?edge:j===11?recess:j===7?(k%3?steel:enamel):j===2?(k%3?enamel:steel):edge;
+    quad(m,a[k],a[n],b[n],b[k],color,0,j===10?[x,y,tip-1]:j===11?V.add(a[k],V.sub(a[k],inside)):inside);
+   }
+  }
+  cap(m,rings[0],recess,0,[x,y,back+1]);cap(m,rings.at(-1),'#1e2c2c',0,[x,y,back]);
+ }
+ return m;
+}
+function buildTidalGun(type,part,helpers,spec=type>4?soundingGunModels[type-5]:tidalGunModels[type-1]){
+ if(type<=4)return buildFerryGun(type,part,helpers,spec);
+ const {mesh,tube,box}=helpers;
  const result=mesh(),w=spec.width;
  const paint='#577276',steel='#869d9d',dark='#344346';
  if(part==='stand'){
   tube(result,[0,0,0],[0,w*.2,0],w,w,steel,12);
   tube(result,[0,w*.2,0],[0,w*.65,0],w*.93,w*.76,paint,12);
-  if(type>4){
-   const [x,y,z]=spec.pivot;
-   for(const side of [-1,1])box(result,[x+side*w*.45,y*.65,z*.55],[w*.3,y*.95,Math.abs(z)+w*.6],paint);
-  }else for(const side of [-1,1])box(result,[side*w*.53,w*.74,0],[w*.32,w*.85,w*.85],paint);
+  const [x,y,z]=spec.pivot;
+  for(const side of [-1,1])box(result,[x+side*w*.45,y*.65,z*.55],[w*.3,y*.95,Math.abs(z)+w*.6],paint);
  }else{
   box(result,[0,0,-w*.15],[w*1.20,w*.40,w*.83],dark);
   for(const [x,y,z] of spec.muzzles){

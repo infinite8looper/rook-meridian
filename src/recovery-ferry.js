@@ -24,7 +24,12 @@ function buildRecoveryFerry({mesh,box,tube,quad,cap,body,cylinderZ}){
  // Beyond the front bulkhead the bow pinches in plan while its deck and keel
  // stay level. The last seven metres round off the leading edge of that blade.
  const ring=([z,w,b,t])=>{
-  if(z<116)return profile.map(([x,y])=>[-.2585+x*w,(b+t)/2+y*(t-b)/2,z]);
+  if(z<116){
+   // The surveyed O2 socket stands on a narrow raised spine above a lower
+   // service deck. The change in crown leaves the receiver's keel untouched.
+   const shelf=z>=43.2&&z<=83.2?t-19.72:0;
+   return profile.map(([x,y])=>[-.2585+x*w,(b+t)/2+y*(t-b)/2-shelf*Math.max(0,y),z]);
+  }
   const crown=Math.max(.03,Math.min(.40,(187.3-z)/125)),chine=.20+.19*clamp((177-z)/60,0,1);
   const section=[[-.008,-1],[.008,-1],[chine,-.80],[.49,-.53],[.94,-.26],[1,.06],[.85,.44],[.62,.78],[crown,1],
    [-crown,1],[-.62,.78],[-.85,.44],[-1,.06],[-.94,-.26],[-.49,-.53],[-chine,-.80]];
@@ -64,6 +69,17 @@ function buildRecoveryFerry({mesh,box,tube,quad,cap,body,cylinderZ}){
   }
  }
  cap(m,ring(rows[0]),dark,0,[0,0,-200]);cap(m,ring(rows.at(-1)),metal,0,[0,0,160]);
+ // The circular seat broadens the spine only at the gun. Leave 15 cm of
+ // bedding for the independently rotating O2 foundation and its contact mesh.
+ const spine=[[38,2.0,28.6],[43.2,3.65,25.997],[83.2,3.65,25.997],[91,2.0,26.5]];
+ const spineRing=([z,w,y])=>[[-w-1.8,19.55,z],[-w,y-.26,z],[-w+.25,y,z],[w-.25,y,z],[w,y-.26,z],[w+1.8,19.55,z]];
+ for(let j=1;j<spine.length;j++){
+  const a=spineRing(spine[j-1]),b=spineRing(spine[j]);
+  for(let k=0;k<5;k++)quad(m,a[k],a[k+1],b[k+1],b[k],k===2?metal:k===0||k===4?dark:rail,0,[0,17,(a[0][2]+b[0][2])/2]);
+ }
+ tube(m,[.008,19.6,68.958],[.008,21.2,68.958],10.7,10.25,rail,32);
+ tube(m,[.008,21.2,68.958],[.008,25.79,68.958],10.25,9.56,metal,32);
+ tube(m,[.008,25.79,68.958],[.008,25.997,68.958],9.56,9.42,rail,32);
  // Eight armored heat shutters surround an exposed reactor core. Their
  // recessed hinges and the daylight between adjacent leaves stay legible
  // from the returning convoy. Stiffeners follow each curved panel.
