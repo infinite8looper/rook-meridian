@@ -8,7 +8,7 @@ function guidedLootShell(e){
  return e.good==='Toxic Waste'||e.good==='MOX'?25:250;
 }
 function guidedBlastObjectHandled(e){
- if(e?.outerBattery!=null||e?.cityGun!=null)return true;
+ if(e?.outerBattery!=null||e?.cityGun!=null||e?.plasmaBattery)return true;
  if(!e||e.mission)return false;
  return !!(surveyedBuiltGate(e)||e.cargoDepot||guidedLootShell(e)||e.kind==='mine'&&e.mineSpec?.cartridge||
   e.kind==='decoy'&&e.flareSpec?.cartridge||guidedDefenseBattery(e)||
@@ -84,7 +84,7 @@ function areaBlastObjects(event,contacts){
   }
   if(surveyedBuiltGate(e)){if(dist(center,e.pos)<=e.r+event.radius)areaSolarCaseDamage(event,e);continue}
   if(e.cargoDepot){blastColdStore(event,e);continue}
-  if(e.outerBattery!=null||e.cityGun!=null){
+  if(e.outerBattery!=null||e.cityGun!=null||e.plasmaBattery){
    if(dist(center,e.pos)<=e.r+event.radius){
     areaSolarCaseDamage(event,e);
     if(e.cityGun!=null){

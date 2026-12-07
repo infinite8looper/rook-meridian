@@ -172,9 +172,6 @@ function drawContact(e,r,camera,t){
  if(e.evacHeavy){drawChoirLaunchVessel(e,r,rot,t);return}
  if((e.expeditionRole||e.bellFoe)&&e.cloak>0){drawPhasingShip(e,r,rot);return}
  if(e.lairCell){r.mesh('choir-cell',Landmarks.lairCell,e.pos,1,V.basis(t*.3));r.glow(e.pos,'#b697e5',8);return}
- if(e.plasmaBattery){
-  r.mesh('choir-shell-battery',Landmarks.shellBattery,e.pos,e.scale,rot,7,'#ffffff','art/material-choir.webp');drawDefenseBattery(e,r,t);return;
- }
  if(e.lairFeed){
   const watch=p.mission?.expeditionState?.plasmaWatch;
   const powered=!watch||watch.contactAt!=null&&watch.clock-watch.contactAt>=1;
@@ -330,7 +327,11 @@ function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=
  r.riftDetail=chartedRift5()?riftDebrisQuality(prefs.quality,{ice:true}):chartedRift41()?riftDebrisQuality(prefs.quality):null;
  for(const e of world){
   if(e===camera.interiorPort)continue;
-  r.projectorContact=scan?e:null;r.canvasBody=r.gl?null:e;
+  r.projectorContact=scan?e:null;
+  // In Canvas the shell and its attached perimeter installations need the
+  // same triangle-depth pass when viewed along the curved surface.
+  const lairSurface=p.mission?.lairChart&&(e.plasmaBattery||e.kind==='lairHull'&&!e.coreChamber);
+  r.canvasBody=r.gl?null:lairSurface?shellPlatforms:e;
   drawContact(e,r,camera,t);
  }
  r.projectorContact=null;r.canvasBody=null;

@@ -439,6 +439,7 @@ function snapshotExpedition(){
  const surveyed=s.eisenmarkApproach||s.eisenmarkInspection||s.forgeConvoy||s.amberDefense||s.forgeSortie||s.tidalFlight||s.vigilDeparture||s.vigilAmbush||s.vigilFold||s.vigilArray||s.prisonArrival||s.prisonEscape||s.prisonReturn||s.plasmaWatch||s.colonyRescue||s.ridgeFlight||s.liftRun||s.gateSortie||s.outerFlight||s.innerFlight;if(surveyed)saveFieldHelm(surveyed);
  if(s.plasmaWatch&&p.mission.plasmaRocks&&!s.plasmaWatch.inside&&flight.plasmaDrift)savePlasmaDrift(s.plasmaWatch);
  const sphere=s.innerFlight||s.outerFlight;if(sphere)sphere.emitterRounds=saveSphereEmitterRounds();
+ if(s.plasmaWatch&&!s.plasmaWatch.inside)s.plasmaWatch.emitterRounds=saveSphereEmitterRounds();
  if(sphere||s.gateSortie)saveSphereEscortFire(sphere||s.gateSortie);
  const ships=expeditionShips();if(!ships.length)return;
  const targeting=frostlineTargeting();
@@ -500,6 +501,7 @@ function snapshotExpedition(){
 function resumeExpeditionLane(){
  const state=p.mission?.expeditionState;
  const sphere=state?.innerFlight||state?.outerFlight;if(sphere)restoreSphereEmitterRounds(sphere);
+ if(state?.plasmaWatch&&!state.plasmaWatch.inside)restoreSphereEmitterRounds(state.plasmaWatch);
  if(sphere||state?.gateSortie)restoreSphereEscortFire(sphere||state.gateSortie);
  if((state?.vigilDeparture||state?.vigilFold)&&state.transit?.velocity){
   const t=state.transit,e=t.mouth?rescueMouth(t.mouth):resolveEscortLane(t);if(e){

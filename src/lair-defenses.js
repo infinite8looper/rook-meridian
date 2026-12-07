@@ -68,12 +68,7 @@ function buildShellDefense(s){
   for(let group=0;s.plasmaWatch.exitAt==null&&group<(s.plasmaWatch.reserves?.[sector]||0);group++)plasmaFormation(s,sector,group,true);
  }
  for(let group=0;group<(s.plasmaWatch.interceptors||0);group++)plasmaFormation(s,'J',group,false);
- const gun=U.guns.findIndex(g=>g.name==='Ghost Current'),rad=Math.PI/180;
- for(const [i,[x,y,z,pitch,yaw,roll]] of shellPlatforms.entries()){
-  rescueActor('shellPlatform'+i,'Choir shell battery '+(i+1),0,plasmaPoint(x,y,z),650,true,
-   {plasmaBattery:true,structure:true,faction:'Nomads',shield:0,scale:12,r:29,gunIndex:gun,
-    blockadeFoe:true,yaw:yaw*rad,pitch:pitch*rad,roll:roll*rad});
- }
+ buildPlasmaPlatforms(s);
  if(s.plasmaWatch.foldAt!=null)buildPlasmaFeeds(s);
 }
 function reinforcePlasmaSector(e,s){
@@ -99,7 +94,7 @@ function plasmaVictim(e,s){
 function movePlasmaDefense(e,s,dt){
  const r=s.plasmaWatch;
  if(e.plasmaBattery){
-  if(shellBatteryAwake(r)&&dist(e.pos,flight.pos)<1450)updateDefenseBattery(e,flight,dt);
+  if(shellBatteryAwake(r))updateSphereBattery(e,dt,plasmaPlatformGun(e));
   return true;
  }
  if(!e.plasmaGuard)return null;

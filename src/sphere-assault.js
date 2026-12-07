@@ -117,11 +117,12 @@ function sphereSeals(){
   if(!on&&field)world=world.filter(e=>e!==field);
  }
 }
-function spherePartBasis(e){return e.outerBattery!=null?outerBatteryBasis(e.outerBattery):e.cityGun!=null?cityPlatformBasis(e):V.basis(e.yaw,e.pitch,e.roll)}
+function spherePartBasis(e){return e.plasmaBattery?plasmaPlatformBasis(e):e.outerBattery!=null?outerBatteryBasis(e.outerBattery):e.cityGun!=null?cityPlatformBasis(e):V.basis(e.yaw,e.pitch,e.roll)}
 function updateSphereBattery(e,dt,spec){
- // Neither solar has an assigned pilot. The default autoturret manager scans
- // at 1,320 m and can squeeze the trigger below 1,100 m, measured from a barrel.
+ // The St03 solars use the default fire-control group. St02 assigns the
+ // hardest solar pilot and derives range and bursts from the installed gun.
  const count=defenseGunCount(e);
+ if(e.plasmaBattery)e.sphereGunnery??=plasmaPlatformFireControl(spec);
  if(!e.sphereGunnery){
   const slots=Array.from({length:count},()=>{
    const burst=2.8+2.4*Math.random(),rest=1.4+1.2*Math.random(),period=.375+.25*Math.random();
@@ -129,12 +130,12 @@ function updateSphereBattery(e,dt,spec){
   });
   e.sphereGunnery={scan:Math.random(),slots};
  }
- const g=e.sphereGunnery;g.scan+=dt;
+ const g=e.sphereGunnery,range=g.range||1100,search=1.2*range;g.scan+=dt;
  const rescan=g.scan>1;if(rescan)g.scan%=1;
  let candidates;
  if(rescan){
-  candidates=expeditionShips().filter(q=>!q.expeditionFoe&&!q.docked&&!q.cloak&&dist(e.pos,q.pos)<=1320+e.r);
-  if(dist(flight.pos,e.pos)<=1320+e.r)candidates.push(flight);
+  candidates=expeditionShips().filter(q=>!q.expeditionFoe&&(!e.plasmaBattery||q.expeditionRole==='ward'||q.expeditionRole==='kade')&&!q.docked&&!q.cloak&&dist(e.pos,q.pos)<=search+e.r);
+  if(dist(flight.pos,e.pos)<=search+e.r)candidates.push(flight);
  }
  e.batteries??=[];
  for(let i=0;i<count;i++){
@@ -146,7 +147,7 @@ function updateSphereBattery(e,dt,spec){
   if(!rescan&&!s.target)continue;
   const pose=defenseBatteryPose(e,i),{b,anchor,yawLimit}=defenseMount(e,i);
   if(rescan){
-   const found=cedarTurretTarget(candidates,pose.muzzle,1320,q=>sphereGunCanTrain(V.unit(V.sub(q.pos,anchor)),b,yawLimit,.3));
+   const found=cedarTurretTarget(candidates,pose.muzzle,search,q=>sphereGunCanTrain(V.unit(V.sub(q.pos,anchor)),b,yawLimit,.3));
    s.target=found===flight?'pilot':found?.expeditionRole;
   }
   const victim=s.target==='pilot'?flight:s.target&&expeditionShip(s.target);if(!victim)continue;
@@ -154,14 +155,24 @@ function updateSphereBattery(e,dt,spec){
   e.batteries[i]=trackRockTurret(pose.axis,desired,b,dt,-.17454,yawLimit);
   if(!opportunity||s.cooldown>1e-8)continue;
   const aimed=defenseBatteryPose(e,i),delta=V.sub(lead,aimed.muzzle),axis=V.unit(delta);
-  if(dist(aimed.muzzle,victim.pos)>=1100||V.dot(aimed.axis,axis)<Math.cos(Math.PI/60))continue;
-  if(orientedMeshContact(sphereGeometry(e),e.pos,spherePartBasis(e),e.scale,aimed.muzzle,axis,V.len(delta)))continue;
-  const blocker=projectileImpact({who:'enemy',source:e.id},aimed.muzzle,victim.pos);
-  if(blocker&&(blocker.player?victim!==flight:blocker.entity!==victim))continue;
-  const point=companyAimPoint(e,victim,lead,.05,aimed.muzzle),course=V.unit(V.sub(point,aimed.muzzle));
-  launchBolt(aimed.muzzle,V.mul(course,spec.projectileSpeed),{who:'enemy',source:e.id,victim:victim.id,mount:'t'+i,
-   emitterRole:e.expeditionRole,emitterTarget:victim.expeditionRole,
-   gunSpec:spec,damage:spec.damage,shieldDamage:spec.shieldDamage,weaponKind:spec.kind,col:spec.color,radius:1.3,ttl:spec.range/spec.projectileSpeed});
+  if(dist(aimed.muzzle,victim.pos)>=range||V.dot(aimed.axis,axis)<Math.cos(Math.PI/60))continue;
+  if(e.plasmaBattery){
+   if(plasmaPlatformLineBlocked(aimed,victim))continue;
+  }else{
+   if(orientedMeshContact(sphereGeometry(e),e.pos,spherePartBasis(e),e.scale,aimed.muzzle,axis,V.len(delta)))continue;
+   const blocker=projectileImpact({who:'enemy',source:e.id},aimed.muzzle,victim.pos);
+   if(blocker&&(blocker.player?victim!==flight:blocker.entity!==victim))continue;
+  }
+  const point=companyAimPoint(e,victim,lead,e.plasmaBattery?Math.PI/90:.05,aimed.muzzle);
+  const muzzles=aimed.muzzles||[aimed.muzzle];
+  const clear=e.plasmaBattery?muzzles.filter(muzzle=>plasmaMuzzleClear(e,muzzle,point)):muzzles;
+  if(!clear.length)continue;
+  for(const muzzle of clear){
+   const course=V.unit(V.sub(point,muzzle));
+   launchBolt(muzzle,V.mul(course,spec.projectileSpeed),{who:'enemy',source:e.id,victim:victim.id,mount:'t'+i,
+    emitterRole:e.expeditionRole,emitterTarget:victim.expeditionRole,
+    weaponIndex:spec.index,gunSpec:spec,damage:spec.damage,shieldDamage:spec.shieldDamage,weaponKind:spec.kind,col:spec.color,radius:1.3,ttl:spec.range/spec.projectileSpeed});
+  }
   soundAt('laser',aimed.muzzle,{kind:spec.kind});
   s.cooldown=spec.refire;s.sinceShot=0;
  }
@@ -189,12 +200,17 @@ function visitSphereHardware(e,contact){
   const door=contact(Landmarks[part](),pos,basis,1);
   if(door&&(!hit||door.distance<hit.distance))hit=door;
  });
- if(e.outerBattery!=null||e.cityGun!=null)for(let i=0;i<defenseGunCount(e);i++){
+ if(e.outerBattery!=null||e.cityGun!=null||e.plasmaBattery)for(let i=0;i<defenseGunCount(e);i++){
+  if(e.plasmaBattery&&e.fittingHealth?.['t'+i]===0)continue;
   const pose=defenseBatteryPose(e,i);
-  const seat=contact(Landmarks.choirGunSocket(),pose.anchor,pose.b,pose.seatSize||pose.size);
-  if(seat&&(!hit||seat.distance<hit.distance))hit=seat;
+  const seat=contact((pose.socketMesh||Landmarks.choirGunSocket)(),pose.anchor,pose.b,pose.seatSize||pose.size);
+  if(seat&&(!hit||seat.distance<hit.distance))hit=e.plasmaBattery?{...seat,mount:sphereEmitterMount(e,i)}:seat;
   if(e.fittingHealth?.['t'+i]===0)continue;
-  const gun=contact(Landmarks.choirGunEmitter(),pose.breech,pose.aim,pose.size);
+  if(pose.pivot&&e.shellPlatformIndex>=6){
+   const carriage=contact(Landmarks.plasmaTwinCarriage(),pose.pivot,pose.aim,1);
+   if(carriage&&(!hit||carriage.distance<hit.distance))hit={...carriage,mount:sphereEmitterMount(e,i)};
+  }
+  const gun=contact((pose.emitterMesh||Landmarks.choirGunEmitter)(),pose.breech,pose.aim,pose.size);
   if(gun&&(!hit||gun.distance<hit.distance))hit={...gun,mount:sphereEmitterMount(e,i)};
  }
  return hit;
@@ -375,10 +391,10 @@ function updateSphereFlight(dt){
   finishExpeditionLeg();
  }
 }
-function sphereGeometry(e){if(e.innerCrystal!=null)return Landmarks.cityPowerSupply(e.innerCrystal);if(e.cityGun!=null)return cityPlatformMesh();if(e.outerBattery!=null)return Landmarks.outerBattery(e.outerBattery<8);return e.spherePart==='outerSphereGenerator'?Landmarks.outerSphereGenerator(e.feedIndex):Landmarks[e.spherePart]()}
+function sphereGeometry(e){if(e.innerCrystal!=null)return Landmarks.cityPowerSupply(e.innerCrystal);if(e.cityGun!=null)return cityPlatformMesh();if(e.outerBattery!=null||e.plasmaBattery)return Landmarks.outerBattery(e.outerBattery<8);return e.spherePart==='outerSphereGenerator'?Landmarks.outerSphereGenerator(e.feedIndex):Landmarks[e.spherePart]()}
 function drawSpherePart(e,r,t){
  const part=e.spherePart,b=spherePartBasis(e),field=part==='cityField'||part==='sphereSeal'||part==='outerDome';
- const ceramic=e.innerCrystal!=null||e.cityGun!=null;
+ const ceramic=e.innerCrystal!=null||e.cityGun!=null||e.plasmaBattery;
  r.mesh(part+(e.outerBattery!=null?String(e.outerBattery<8):e.innerCrystal??e.feedIndex??''),()=>sphereGeometry(e),e.pos,e.scale,b,field?0:ceramic?20:8,'#ffffff',field?null:ceramic?'art/material-choir.webp':'art/material-dyson.webp');
  if(e.exteriorAirlock){
   visitOuterDoor(e,(piece,pos,basis)=>r.mesh(piece,Landmarks[piece],pos,1,basis,8,'#ffffff','art/material-dyson.webp'));
@@ -393,7 +409,7 @@ function drawSpherePart(e,r,t){
    r.glow(point(460+(t*180+i*330)%1930),'#d2f1d5',10);
   }
  }
- if(e.cityGun!=null||e.outerBattery!=null)drawDefenseBattery(e,r,t);
+ if(e.cityGun!=null||e.outerBattery!=null||e.plasmaBattery)drawDefenseBattery(e,r,t);
  if(part==='outerDome'){
   const latitude=.10+1.35*((t*.28)%1),radius=290*Math.cos(latitude),height=e.pos[1]+143*Math.sin(latitude);
   for(let i=0;i<48;i++){

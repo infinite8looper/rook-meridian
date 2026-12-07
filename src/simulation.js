@@ -1005,7 +1005,7 @@ function takeHit(n,kind,shieldPower=n,contact=null,exposedBlast=null){
  if(p.hull===0){flight.auto=null;mode='dead';deathPage()}
 }
 function hurt(e,damage,shieldDamage,kind,playerCredit=true,patrolCrossfire=false,attacker=playerCredit?'player':null,exposedBlast=null){
- if(e.outerBattery!=null)return; // The fixed plinth remains after its fitted gun is destroyed.
+ if(e.outerBattery!=null||e.plasmaBattery)return; // The fixed plinth remains after its fitted gun is destroyed.
  if(e.rescueAttacker&&e.foundryPass!==undefined&&!p.mission?.rescueEngaged)return;
  if(e.yardBattery&&e.depotSlot!=null&&p.mission?.assault?.rally?.surveyed&&!p.mission.assault.engaged)return;
  if(isWalkerRig(e)){if(playerCredit)angerWalkerRig(e);return}

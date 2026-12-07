@@ -209,7 +209,8 @@ Universe.guns.push({registry:'Nomad Laser D10',name:'Choir patrol emitter',kind:
 const sphereTowerGuns={};
 for(const [site,registry,name,hull,speed,life,delay,color,description] of [
  ['wall','lair_turret01','Choir wall emitter',176.699997,1509.400024,2.65,.17,'#86c8ff','A recessed swivel covers one face of the generator trench. The wall behind its cradle limits the barrel’s elevation.'],
- ['city','nomad_dyson_turret01','Choir citadel emitter',530,1500,2,.5,'#a8a1ff','Eight independent guns cover the terraces and underside of a city platform. A gunner can continue firing after another emplacement falls.']
+ ['city','nomad_dyson_turret01','Choir citadel emitter',530,1500,2,.5,'#a8a1ff','Eight independent guns cover the terraces and underside of a city platform. A gunner can continue firing after another emplacement falls.'],
+ ['polar','lair_turret02','Choir twin perimeter emitter',88.300003,1509.400024,2.65,.17,'#86c8ff','The polar perimeter mounts a pair of emitters on one traversing carriage.']
 ]){
  const gun={registry,name,description,...retailGunDamage(hull),turret:true,npcOnly:true,missionLoot:true,kind:'nomad',
   hitPoints:50580,tier:10,powerUsage:0,energy:0,yards:[],price:0,projectileSpeed:speed,range:speed*life,refire:delay,rate:1/delay,turnRate:Math.PI/2,color};

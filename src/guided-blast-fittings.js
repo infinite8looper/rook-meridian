@@ -22,14 +22,6 @@ function blastPartSphere(mesh,pos,scale,basis){
 
 function guidedFittingSpheres(e,position){
  const pilot=e===flight,craft={...e,pos:position,scale:e.scale||pilotHullScale},cases=new Map();
- if(e.outerBattery!=null||e.cityGun!=null){
-  for(let i=0;i<defenseGunCount(e);i++){
-   if(e.fittingHealth?.['t'+i]===0)continue;
-   const pose=defenseBatteryPose(craft,i);
-   cases.set(sphereEmitterMount(e,i),blastPartSphere(Landmarks.choirGunEmitter(),pose.breech,pose.size,pose.aim));
-  }
-  return cases;
- }
  let mount;
  const visitor={
   fitting(label,weapon){mount=pilot?weapon:label},
@@ -44,6 +36,19 @@ function guidedFittingSpheres(e,position){
    cases.set(mount,{center:V.mix(prev.center,part.center,(radius-prev.radius)/gap),radius});
   }
  };
+ if(e.outerBattery!=null||e.cityGun!=null||e.plasmaBattery){
+  for(let i=0;i<defenseGunCount(e);i++){
+   if(e.fittingHealth?.['t'+i]===0)continue;
+   const pose=defenseBatteryPose(craft,i);
+   mount=sphereEmitterMount(e,i);
+   if(e.plasmaBattery){
+    visitor.mesh('seat',pose.socketMesh||Landmarks.choirGunSocket,pose.anchor,pose.seatSize,pose.b);
+    if(e.shellPlatformIndex>=6)visitor.mesh('carriage',Landmarks.plasmaTwinCarriage,pose.pivot,1,pose.aim);
+   }
+   visitor.mesh('emitter',pose.emitterMesh||Landmarks.choirGunEmitter,pose.breech,pose.size,pose.aim);
+  }
+  return cases;
+ }
  if(surveyedBuiltGate(e))visitBuiltGateGuns(craft,visitor);
  else if(e.veil19Miner!=null||e.rift5Docks)visitRift5StationGuns(craft,visitor,V.basis(e.yaw,e.pitch,e.roll));
  else if(e.companyPlatform)visitCompanyPlatform(craft,visitor);

@@ -204,13 +204,12 @@ function defenseMount(e,i){
  if(e.furnaceWatch)return {b,anchor:mountToWorld(Landmarks.furnaceWatch(e.furnaceWatch).seat,e.pos,b,1)};
  if(e.shelfBattery||e.shelfBerth)return {b,anchor:mountToWorld(Landmarks.gloamingSeats(!!e.shelfBerth)[i],e.pos,b,1)};
  if(e.cityGun!=null)return cityPlatformFrame(e,i);
- if(e.outerBattery!=null){
-  const base=outerBatteryBasis(e.outerBattery);
+ if(e.outerBattery!=null||e.plasmaBattery){
+  const base=spherePartBasis(e);
   return {b:[V.mul(base[0],-1),base[1],V.mul(base[2],-1)],anchor:mountToWorld([.20759,11.861127,-.017501],e.pos,base,1),yawLimit:Math.PI};
  }
  if(e.lanternMine)return {b,anchor:mountToWorld([i?-51:51,11,-122],e.pos,b,1)};
  if(e.collectorBattery)return {b,anchor:mountToWorld([i?-.18:.18,.50,i?-.12:.10],e.pos,b,e.r*.82)};
- if(e.plasmaBattery)return {b,anchor:mountToWorld([i?-.43:.43,.42,i?-.32:.32],e.pos,b,e.scale)};
  if(e.model===37&&!e.veilFlagship&&!e.krellFlag&&!e.evacHeavy){
   const seat=shipMesh(e.model).batterySeats?.[i];
   if(seat)return {b,anchor:mountToWorld(seat,e.pos,b,e.scale)};
@@ -220,9 +219,10 @@ function defenseMount(e,i){
  return {b,anchor};
 }
 function defenseBatteryPose(e,i,barrel=e.batteryTube?.[i]??i,age=simTime-(e.batteryFlash?.[i]??-10)){
- if(e.outerBattery!=null||e.cityGun!=null){
+ if(e.outerBattery!=null||e.cityGun!=null||e.plasmaBattery){
   age=e.sphereGunnery?.slots[i]?.sinceShot??age;
-  const {anchor,b}=defenseMount(e,i),wall=e.outerBattery!=null,axis=e.batteries?.[i]||b[2];
+  const {anchor,b}=defenseMount(e,i),wall=e.outerBattery!=null||e.plasmaBattery,axis=e.batteries?.[i]||b[2];
+  if(e.shellPlatformIndex>=6)return plasmaTwinPose(e,anchor,b,age);
   const aim=equipmentAimBasis(axis,b),size=(wall?59.173:57.993)/1.65,seatSize=27.84/1.06;
   const pivot=mountToWorld([-.00854,wall?9.127254:9.023407,wall?.061262:.061524],anchor,b,1);
   const breech=mountToWorld([wall?.23282:.918245,.0217,wall?-9.07*Math.max(0,1-age/.17):0],pivot,aim,1);
@@ -262,9 +262,9 @@ function trackBatteryAxis(from,to,basis,dt,rate=0){
  const angle=Math.acos(cosine),step=rate?Math.min(angle,rate*dt):angle*(1-Math.exp(-2.7*dt));
  return V.unit(V.add(V.mul(from,Math.cos(step)),V.mul(V.unit(tangent),Math.sin(step))));
 }
-function defenseGunCount(e){if(e.rockPlatform)return rockEmplacements[e.rockPlatform].seats.length;return e.stationGuns?.length||(e.foundryBattery?4:e.furnaceWatch||e.picket===1?1:e.walkerPlatform?7:e.walkerRig!=null?10:e.shelfBerth?4:e.cityGun!=null?8:e.outerBattery!=null?1:2)}
+function defenseGunCount(e){if(e.rockPlatform)return rockEmplacements[e.rockPlatform].seats.length;return e.stationGuns?.length||(e.foundryBattery?4:e.furnaceWatch||e.picket===1?1:e.walkerPlatform?7:e.walkerRig!=null?10:e.shelfBerth?4:e.cityGun!=null?8:e.outerBattery!=null||e.plasmaBattery?1:2)}
 function sphereEmitterMount(e,i){
- const spec=e.outerBattery!=null?sphereTowerGuns.wall:sphereTowerGuns.city;
+ const spec=e.plasmaBattery?plasmaPlatformGun(e):e.outerBattery!=null?sphereTowerGuns.wall:sphereTowerGuns.city;
  return {key:'t'+i,label:'Emitter '+(i+1),turret:true,slot:i,spec,index:spec.index};
 }
 function sphereGunCanTrain(desired,b,yawLimit=Math.PI,tolerance=0){
@@ -318,10 +318,15 @@ function drawDefenseBattery(e,r,t,cut=null){
  for(let i=0;i<defenseGunCount(e);i++){
   const gun=defenseBatteryPose(e,i),{anchor,breech,size,aim,b}=gun;
   if(e.evacHeavy||e.plasmaBattery||e.outerBattery!=null||e.cityGun!=null){
-   r.mesh('choir-socket',Landmarks.choirGunSocket,anchor,gun.seatSize||size,b,7,'#ffffff','art/material-choir.webp',0,cut);
-   if((e.outerBattery!=null||e.cityGun!=null)&&e.fittingHealth?.['t'+i]===0)continue;
-   r.mesh('choir-emitter',Landmarks.choirGunEmitter,gun.breech,size,aim,7,'#ffffff','art/material-choir.webp',0,cut);
-   if(!choirBatteryDark(e,i)&&(!cut||V.dot(V.sub(gun.muzzle,cut.origin),cut.axis)>=0))r.glow(gun.muzzle,'#87dae1',size*(gun.age<.12?.46:.10));continue;
+   if(e.plasmaBattery&&e.fittingHealth?.['t'+i]===0)continue;
+   r.mesh(gun.socketMesh?'lair-twin-seat':'choir-socket',gun.socketMesh||Landmarks.choirGunSocket,anchor,gun.seatSize||size,b,7,'#ffffff','art/material-choir.webp',0,cut);
+   if((e.outerBattery!=null||e.cityGun!=null||e.plasmaBattery)&&e.fittingHealth?.['t'+i]===0)continue;
+   if(e.shellPlatformIndex>=6)r.mesh('lair-twin-carriage',Landmarks.plasmaTwinCarriage,gun.pivot,1,aim,7,'#ffffff','art/material-choir.webp',0,cut);
+   r.mesh(gun.emitterMesh?'lair-twin-emitter':'choir-emitter',gun.emitterMesh||Landmarks.choirGunEmitter,gun.breech,size,aim,7,'#ffffff','art/material-choir.webp',0,cut);
+   if(!choirBatteryDark(e,i))for(const muzzle of gun.muzzles||[gun.muzzle]){
+    if(!cut||V.dot(V.sub(muzzle,cut.origin),cut.axis)>=0)r.glow(muzzle,'#87dae1',gun.muzzles?(gun.age<.12?2.1:.38):size*(gun.age<.12?.46:.10));
+   }
+   continue;
   }
   r.mesh('cruiser-gun-cradle',Landmarks.cruiserCradle,anchor,size,b,0,'#ffffff',null,0,cut);
   if(e.rockPlatform){
