@@ -155,7 +155,7 @@ function drawFlightInstruments(w,h,g=pen){
  if(f.view==='cockpit'){
   g.save();g.translate(cx,h*.46);g.rotate(f.roll-(f.controlBank||0)*.5);const pitch=f.pitch*180/Math.PI;
   for(let degrees=-90;degrees<=90;degrees+=10){const y=(pitch-degrees)*h/95;if(Math.abs(y)>h*.2)continue;const gap=38,width=degrees===0?90:65;g.globalAlpha=.7*(1-Math.abs(y)/(h*.3));g.setLineDash(degrees<0?[5,4]:[]);g.beginPath();g.moveTo(-width,y);g.lineTo(-gap,y);g.moveTo(gap,y);g.lineTo(width,y);g.stroke();g.fillText(String(degrees),-width-17,y+3);g.fillText(String(degrees),width+17,y+3);}
-  g.restore();g.fillText('SPD '+Math.round(f.speed)+' m/s',cx-span,h*.55);g.fillText('THR '+Math.round(f.throttle*100)+'%',cx+span,h*.55);
+  g.restore();g.fillText('SPD '+pilotSpeedReading(f)+' m/s',cx-span,h*.55);g.fillText('THR '+Math.round(f.throttle*100)+'%',cx+span,h*.55);
  }
  g.restore();
 }

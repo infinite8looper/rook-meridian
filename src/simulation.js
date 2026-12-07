@@ -31,7 +31,7 @@ function updateRadio(dt){
 function say(line,speaker='Flight control',priority=0){if(!line||(radio?.priority||0)>priority&&radio.time>0)return;let split=line.indexOf(' — ');if(split>=0){speaker=line.slice(0,split);line=line.slice(split+3)}if(priority>=1)recordTransmission(line,speaker);radio={speaker,line,priority,time:Math.max(8.3,line.length*.06+1.5)};AudioDeck.speak(line,speaker)}
 function newPilot(slot){return {slot,hullRegistry:Date.now(),tidehavenSurvey:1,forgeSurvey:1,eisenmarkSurvey:1,veilSurvey:1,retreatSurvey:1,silentArchSurvey:1,brassSpireSurvey:1,heartwaterSurvey:1,hoshinSurvey:1,azureSurvey:1,verdantSurvey:1,hollowSurvey:1,cedarSurvey:1,greyhavenHorizon:1,frontierHorizons:1,hearthHorizon:1,outerHorizonSurvey:1,riftSurvey:1,scholarsReachSurvey:1,...(slot==='free'?{zone21Survey:1,greyhavenSurvey:1,wayfarerSurvey:1,foundryReturnSurvey:1,copperSurvey:1,borderSurvey:1}:{}),slateSurvey:1,juniperGrid:1,redMesaSurvey:1,...(slot==='classic'?{storyWork:{chapter:0,target:null}}:{}),ship:0,gun:0,secondary:0,gunOwned:[0],launcherOwned:[0],shipyardFittings:true,hardware:{thruster:'yard'},hardwareOwned:{thruster:['yard']},credits:slot==='free'?6500:2300,cargo:{},up:{armor:0,shield:0,drive:0,reactor:0,hold:0},system:homeSys,port:null,chapter:0,mission:null,visited:[homeSys],rep:{},kills:0,contracts:0,missiles:12,mines:6,cm:8,bots:5,bats:5,hull:100,shield:90,loc:null,route:null,log:[],last:Date.now()}}
 function newFlight(){return {pos:[0,0,0],vel:[0,0,0],yaw:0,pitch:0,roll:0,throttle:.5,speed:0,energy:100,thruster:100,boost:false,cruise:false,charge:0,engineKill:false,mouseFlight:false,auto:null,aimTime:0,fireCD:0,missileCD:0,lastHit:-20,view:prefs.pilotView,direction:V.basis(),cam:null}}
-function save(){if(!p||mode==='dead')return;saveDeployedMines();saveRift41Minefields();saveTexasLaneFlight();savePoliceWatch();saveCompanyPlatforms();saveRegionalLookouts();if(p.havenOpening&&mode==='cine'&&cinema?.chapter?.haven)p.havenOpening.at=havenElapsed();if(p.hearthArrival&&mode==='cine'&&cinema?.chapter?.hearthArrival)p.hearthArrival.at=hearthArrivalElapsed();const arrival=greyhavenApproach();if(arrival)saveIceHelm(arrival);saveFrontierPatrol();saveLooseSalvage();saveSiltPatrol();saveShelfTraffic();saveWalkerPackets();saveClaimTraffic();saveSaffronPatrols();saveAsterTrade();recordPilotInventory();holdPatrolFormation();saveCustodyDeck();rememberCopperRide();saveFoundryFlight();savePatrol();rememberDepotRally();saveAshbyWing();rememberCourierFormation();rememberCourierPacket();snapshotStrike();rememberBoardEscort();rememberRecovery();snapshotBounty();rememberWarrant();rememberDisposal();rememberArrest();rememberBorder();snapshotHunt();rememberWatchReceiver();snapshotCustoms();snapshotCustody();rememberHomebound();saveWitness();saveWitnessDeparture();savePassage();rememberReturnShips();saveDefense();rememberRepairShips();snapshotEscape();snapshotOutlaws();snapshotExpedition();saveYardPassage();snapshotBell();saveWagerMotion();pilotRank();p.last=Date.now();p.route=routeEnd;p.loc=p.port?null:{pos:flight.pos.slice(),yaw:flight.yaw,pitch:flight.pitch,roll:flight.roll,controlBank:flight.controlBank||0,energy:flight.energy,...savedMineRack(),...savedHoleDoorStates(),...savedBuiltGateDoors(),...savedBuiltGateGuns(),...savedSolarPassage()};if(p.loc&&flight.holeArrivalRest&&flight.throttle===0&&flight.speed===0)p.loc.holeArrivalRest=true;if(p.loc&&chartedAster()){const alerts=world.filter(e=>e.stationGuns&&e.aggressed).map(e=>e.name);if(alerts.length)p.loc.alertPorts=alerts}try{localStorage.setItem(slotKey(p.slot),JSON.stringify(p))}catch{if(!save.warned){save.warned=true;notify('Browser storage is unavailable. Use Export pilot in the pause menu.')}}}
+function save(){if(!p||mode==='dead')return;saveDeployedMines();saveRift41Minefields();saveTexasLaneFlight();savePoliceWatch();saveCompanyPlatforms();saveRegionalLookouts();if(p.havenOpening&&mode==='cine'&&cinema?.chapter?.haven)p.havenOpening.at=havenElapsed();if(p.hearthArrival&&mode==='cine'&&cinema?.chapter?.hearthArrival)p.hearthArrival.at=hearthArrivalElapsed();const arrival=greyhavenApproach();if(arrival)saveIceHelm(arrival);saveFrontierPatrol();saveLooseSalvage();saveSiltPatrol();saveShelfTraffic();saveWalkerPackets();saveClaimTraffic();saveSaffronPatrols();saveAsterTrade();recordPilotInventory();holdPatrolFormation();saveCustodyDeck();rememberCopperRide();saveFoundryFlight();savePatrol();rememberDepotRally();saveAshbyWing();rememberCourierFormation();rememberCourierPacket();snapshotStrike();rememberBoardEscort();rememberRecovery();snapshotBounty();rememberWarrant();rememberDisposal();rememberArrest();rememberBorder();snapshotHunt();rememberWatchReceiver();snapshotCustoms();snapshotCustody();rememberHomebound();saveWitness();saveWitnessDeparture();savePassage();rememberReturnShips();saveDefense();rememberRepairShips();snapshotEscape();snapshotOutlaws();snapshotExpedition();saveYardPassage();snapshotBell();saveWagerMotion();pilotRank();p.last=Date.now();p.route=routeEnd;p.loc=p.port?null:{pos:flight.pos.slice(),yaw:flight.yaw,pitch:flight.pitch,roll:flight.roll,controlBank:flight.controlBank||0,energy:flight.energy,...savedMineRack(),...savedManualDrive(),...savedHoleDoorStates(),...savedBuiltGateDoors(),...savedBuiltGateGuns(),...savedSolarPassage()};if(p.loc&&flight.holeArrivalRest&&flight.throttle===0&&flight.speed===0)p.loc.holeArrivalRest=true;if(p.loc&&chartedAster()){const alerts=world.filter(e=>e.stationGuns&&e.aggressed).map(e=>e.name);if(alerts.length)p.loc.alertPorts=alerts}try{localStorage.setItem(slotKey(p.slot),JSON.stringify(p))}catch{if(!save.warned){save.warned=true;notify('Browser storage is unavailable. Use Export pilot in the pause menu.')}}}
 function log(t){p.log.unshift(t);p.log=p.log.slice(0,50)}
 function add(kind,name,pos,extra={}){let o=Object.assign({id:++entityId,kind,name,pos,vel:[0,0,0],yaw:0,pitch:0,roll:0,scale:1,r:5},extra);
  if(kind==='mine'&&o.owner==='npc'&&o.mineSpec?.cartridge&&o.damageOwner==null&&o.ownerId!=null)o.damageOwner=combatAttackerId(getE(o.ownerId));
@@ -175,7 +175,7 @@ function spawnLocal(restore=false,arrival=null){
   const discovery=p.localDiscoveries?.[locationKey(hole)];
   if(discovery)discovery.position=hole.pos.slice();
  }
- if(restore&&p.loc?.pos?.every(Number.isFinite)){flight.pos=p.loc.pos.slice();flight.yaw=p.loc.yaw||0;flight.pitch=p.loc.pitch||0;flight.roll=p.loc.roll||0;flight.controlBank=p.loc.controlBank||0;if(p.loc.holeArrivalRest){flight.holeArrivalRest=true;flight.throttle=0}if(Number.isFinite(p.loc.energy))flight.energy=clamp(p.loc.energy,0,100);if(p.loc.mineFeed)flight.mineFeed=p.loc.mineFeed;if(p.loc.mineReload>0)flight.mineReady=simTime+p.loc.mineReload}
+ if(restore&&p.loc?.pos?.every(Number.isFinite)){flight.pos=p.loc.pos.slice();flight.yaw=p.loc.yaw||0;flight.pitch=p.loc.pitch||0;flight.roll=p.loc.roll||0;flight.controlBank=p.loc.controlBank||0;restoreManualDrive(p.loc.manualDrive);if(p.loc.holeArrivalRest){flight.holeArrivalRest=true;flight.throttle=0}if(Number.isFinite(p.loc.energy))flight.energy=clamp(p.loc.energy,0,100);if(p.loc.mineFeed)flight.mineFeed=p.loc.mineFeed;if(p.loc.mineReload>0)flight.mineReady=simTime+p.loc.mineReload}
  if(s.name==='Omega-3'&&p.riftSurvey){
   // Pilots without a saved position used to spawn at the centre of this system.
   const hasPosition=restore&&p.loc?.pos?.every(Number.isFinite);
@@ -1075,7 +1075,29 @@ function respawn(){if(p.mission?.expeditionState?.innerCheckpoint){retryExpediti
   const s=lairState();flight.pos=(s.checkpoint||(s.leg==='cellRaid'?V.add(cellDrop(),[0,110,190]):cellExit)).slice();
  }
  buildStage(true);save();notify('Rescue complete · 250 cr recovery fee')}
-function toggleCruise(){if(warp||transit||mode!=='flight')return;if(p.cruiseDisabled>0){notify('Cruise offline · '+Math.ceil(p.cruiseDisabled)+' seconds');return}flight.auto=null;flight.engineKill=false;if(flight.cruise||flight.charge){flight.cruise=false;flight.charge=0;notify('Cruise disengaged')}else{flight.charge=1.75;notify('Charging cruise engines')}}
+// The original 31 flyable frames share a five-second engine spool.
+const pilotCruiseCharge=5;
+function adjustPilotThrottle(value){
+ flight.throttle=clamp(value,0,1);
+ flight.engineKill=false;
+ if(flight.throttle===0){flight.charge=0;flight.cruise=false}
+}
+function pilotSpeedReading(f=flight){
+ const speed=transit?.lane||!f.direction||!f.vel?f.speed:V.dot(f.vel,f.direction[2]);
+ if(Math.abs(speed)<1)return Math.abs(speed)>1e-5?Math.sign(speed):0;
+ return Math.trunc(speed);
+}
+function savedManualDrive(){
+ const f=flight;
+ if(p.port||!['flight','menu'].includes(mode)||f.auto||f.sequence||warp||transit||!(f.engineKill||f.cruise||f.charge>0||f.boost))return {};
+ return {manualDrive:{vel:f.vel.slice(),throttle:f.throttle,thruster:f.thruster,engineKill:f.engineKill,cruise:f.cruise,charge:f.charge}};
+}
+function restoreManualDrive(d){
+ if(!Array.isArray(d?.vel)||d.vel.length!==3||!d.vel.every(Number.isFinite)||![d.throttle,d.thruster,d.charge].every(Number.isFinite))return;
+ Object.assign(flight,{vel:d.vel.slice(),speed:V.len(d.vel),throttle:clamp(d.throttle,0,1),
+  thruster:clamp(d.thruster,0,100),engineKill:d.engineKill===true,cruise:d.cruise===true,charge:clamp(d.charge,0,pilotCruiseCharge)});
+}
+function toggleCruise(){if(warp||transit||mode!=='flight')return;if(p.cruiseDisabled>0){notify('Cruise offline · '+Math.ceil(p.cruiseDisabled)+' seconds');return}flight.auto=null;flight.engineKill=false;if(flight.cruise||flight.charge){flight.cruise=false;flight.charge=0;notify('Cruise disengaged')}else{flight.charge=pilotCruiseCharge;notify('Charging cruise engines')}}
 function sensedHostiles(){
  return world.filter(e=>isHostile(e)&&!(e.cloak>=.99)&&sensorVisible(e));
 }
@@ -1178,10 +1200,12 @@ function updateFlight(dt){
  if(f.view!=='turret'&&(f.mouseFlight&&!wasTouchAim||mouse.steer)&&mouse.inside&&!stick.active){const curve=a=>Math.sign(a)*Math.pow(Math.max(0,(Math.abs(a)-.055)/.945),1.2);yawInput+=curve(mouse.x)*1.25;pitchInput-=curve(mouse.y)*1.25}
  if(prefs.invert)pitchInput=-pitchInput;
  const throttleDelta=(keys.has('KeyW')?1:0)-(keys.has('KeyS')?1:0)+(stick.throttle||0);
- f.throttle=clamp(f.throttle+throttleDelta*dt*.65,0,1);
+ if(Math.abs(throttleDelta)>.001)adjustPilotThrottle(f.throttle+throttleDelta*dt);
  let strafe=(pilotHeld('KeyD')?1:0)-(pilotHeld('KeyA')?1:0)+stick.strafe,lift=(pilotHeld('KeyI')?1:0)-(pilotHeld('KeyK')?1:0)+stick.lift;
- if(f.engineKill&&(Math.abs(throttleDelta)>.001||Math.abs(strafe)>.001||Math.abs(lift)>.001))f.engineKill=false;
- let auto=getE(f.auto),desiredSpeed=f.throttle*model.speed*(1+p.up.drive*.13);
+ if(f.engineKill&&(Math.abs(strafe)>.001||Math.abs(lift)>.001))f.engineKill=false;
+ const fullDrive=model.speed*(1+p.up.drive*.13),reverse=pilotHeld('KeyX');
+ let auto=getE(f.auto),desiredSpeed=f.throttle*fullDrive;
+ if(reverse&&!auto){f.charge=0;f.cruise=false}
  if(f.auto&&!auto)f.auto=null;
  const awaitingBerth=auto&&f.autoMode==='dock'&&f.portRequest?.kind==='dock'&&f.portRequest.port===auto.id;
  if(awaitingBerth&&!portCorridorBusy(auto)){
@@ -1229,9 +1253,12 @@ function updateFlight(dt){
  const boosting=boostCommand&&!f.boostDrained&&f.thruster>0&&!auto&&!f.cruise;
  f.boost=boosting;
  f.thruster=clamp(f.thruster+dt*(boosting?-thrust.drain:thrust.recharge),0,100);
+ if(reverse)desiredSpeed=-.2*fullDrive;
  if(boosting){
   if(f.thruster<=0)f.boostDrained=true;
-  desiredSpeed=Math.max(230,model.speed*2.65*(1+p.up.drive*.1))*thrust.speed;
+  // A held thruster temporarily powers a cut engine. Releasing it leaves the drift latch intact.
+  if(f.engineKill&&!reverse)desiredSpeed=fullDrive;
+  desiredSpeed+=1.5*fullDrive*thrust.speed;
  }
  const raceLimited=flyingOpenHeat()||wagerIsRunning()&&foundersRace()&&wagerState().phase==='lap';
  if(raceLimited)desiredSpeed=Math.min(desiredSpeed,300);
@@ -1239,11 +1266,16 @@ function updateFlight(dt){
  steerPilot(f,clamp(yawInput,-1.8,1.8)*rate,clamp(pitchInput,-1.8,1.8)*rate*.85,
   clamp(-yawInput*.47-strafe*.17,-.86,.86),dt);
  const b=f.direction;
- let wish=V.add(V.mul(b[2],desiredSpeed),V.add(V.mul(b[0],strafe*67),V.mul(b[1],lift*64)));
- if(pilotHeld('KeyX'))wish=V.mul(b[2],-45);
- if(!f.engineKill||auto||boosting||pilotHeld('KeyX')){
+ const wish=V.add(V.mul(b[2],desiredSpeed),V.add(V.mul(b[0],strafe*67),V.mul(b[1],lift*64)));
+ const mass=model.flightMass;
+ if(!f.engineKill||auto||boosting||reverse){
   f.sideThrust=clamp(V.dot(V.sub(wish,f.vel),b[0])/67,-1,1);
-  f.vel=V.mix(f.vel,wish,1-Math.exp(-dt*(f.cruise?1.7:2.4)));
+  const response=f.cruise?1.7:auto?2.4:600/mass;
+  f.vel=V.mix(f.vel,wish,1-Math.exp(-dt*response));
+ }else{
+  // Killing the engine removes its 599 drag. The hull retains one unit of drag.
+  f.vel=V.mul(f.vel,Math.exp(-dt/mass));
+  f.sideThrust=0;
  }
  f.turnThrust=clamp(yawInput,-1,1)*(f.cruise?.52:1);
  if(raceLimited&&V.len(f.vel)>300)f.vel=V.mul(V.unit(f.vel),300);

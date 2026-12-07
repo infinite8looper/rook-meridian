@@ -45,6 +45,10 @@ globalThis.Universe = (() => {
   ].map(([name,maker,role,hull,shield,speed,turn,cargo,price,mounts,turrets,weaponClass,retailHull],model) =>
     ({name:Registry.hulls[name],registry:name,maker,role,hull,retailHull,shield,speed,turn,cargo,price,model,mounts,turrets,weaponClass}));
 
+  // Shiparch hull mass supplies the drag response of each flyable frame. Variants inherit their donor.
+  const hullMasses=[100,100,100,150,150,100,150,300,100,150,300,100,150,300,100,150,300,100,150,150,100,150,75,300,50,150,150,100,150,300,150];
+  ships.forEach((s,i)=>s.flightMass=hullMasses[i]);
+
   // Nanobot and shield-battery capacities follow the original hull table.
   const repairStores=[10,15,26,43,63,12,14,12,15,20,15,23,26,23,33,38,33,15,26,49,15,33,63,23,20,55,71,14,26,15,29];
   ships.forEach((s,i)=>s.repairCapacity=repairStores[i]);

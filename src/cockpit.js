@@ -120,7 +120,7 @@ function cockpitConsole(g,hull,fit){
   const beam=beamShots.find(s=>s.tractor&&simTime-s.born<s.life),e=target(),recoverable=e&&['salvage','wreck'].includes(e.kind);
   value=f.tractorTargets?.size||beam?'HAULING':recoverable?displayDistance(dist(contactFix(e),f.pos)):'STANDBY';detail='HOLD FREE '+(holdSize()-load());fraction=beam?1-clamp((simTime-beam.born)/beam.life,0,1):load()/holdSize();
  }else if(fit.role==='race'){
-  value=Math.round(f.speed)+' m/s';detail=wagerIsRunning()?'GATES '+wagerState().passed+' / 22':'THRUST RESERVE '+Math.round(f.thruster)+'%';fraction=clamp(f.speed/hull.speed,0,1);
+  value=pilotSpeedReading(f)+' m/s';detail=wagerIsRunning()?'GATES '+wagerState().passed+' / 22':'THRUST RESERVE '+Math.round(f.thruster)+'%';fraction=clamp(f.speed/hull.speed,0,1);
   if(p.mission?.trial){const s=p.mission.trial;value=(s.finish??s.elapsed).toFixed(1)+' s';detail='GATES '+s.passed+' / '+s.gates.length;fraction=s.passed/s.gates.length}
  }else if(fit.role==='gate'){
   const gate=transit?.e||target();
@@ -135,7 +135,7 @@ function cockpitConsole(g,hull,fit){
  }else if(fit.role==='survey'){
   const contact=target();value=contact?displayDistance(dist(contactFix(contact),f.pos)):'NO FIX';detail=contact?DisplayNames.text(contact.name).toUpperCase():'SCANNER RANGE';fraction=f.energy/100;
  }else{
-  value=Math.round(f.speed)+' m/s';detail='THROTTLE '+Math.round(f.throttle*100)+'%';fraction=f.throttle;
+  value=pilotSpeedReading(f)+' m/s';detail='THROTTLE '+Math.round(f.throttle*100)+'%';fraction=f.throttle;
  }
  deckText(g,value,left,62,23,ink,'left',width);deckText(g,detail,left,78,9,muted,'left',width);
  for(let i=0;i<20;i++){g.fillStyle=i<Math.ceil(clamp(fraction,0,1)*20)?fit.accent:'#294046';g.fillRect(left+i*width/20,85,width/20-1.5,5)}
@@ -834,7 +834,7 @@ function paintAftSeat(w,h,frame){
  g.fillStyle='#101a1de6';g.fillRect(-67,-11,134,21);
  g.fillStyle=risk?'#ff996e':fit.accent;g.fillRect(-63,-6,2,12);
  deckText(g,'AFT  /  '+ship().name.toUpperCase(),-55,-1,8,'#c2d6d1','left',112);
- const state=contact?(risk?'THREAT  ':'CONTACT  ')+displayDistance(dist(flight.pos,contactFix(contact))):Math.round(flight.speed)+' m/s  ·  NO LOCK';
+ const state=contact?(risk?'THREAT  ':'CONTACT  ')+displayDistance(dist(flight.pos,contactFix(contact))):pilotSpeedReading()+' m/s  ·  NO LOCK';
  deckText(g,state,-55,7,7,risk?'#ffab7b':'#8ea9a4','left',83);
  deckText(g,'↶ FWD',60,7,7,'#bad6ca','right',29);g.restore();
  let button=ui.aftReturn;

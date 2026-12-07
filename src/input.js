@@ -122,7 +122,7 @@ addEventListener('pointerout',e=>{
  if(e.pointerId===flightPointer&&!e.relatedTarget&&!ui.hasPointerCapture(e.pointerId))resetFlightPointer();
 });
 ui.addEventListener('contextmenu',e=>e.preventDefault());
-ui.addEventListener('wheel',e=>{if(mode==='flight'&&!activeSphereFilm()&&!e.target.closest('.gear,.deck-glass,.deck-center')){e.preventDefault();flight.engineKill=false;flight.throttle=clamp(flight.throttle-Math.sign(e.deltaY)*.08,0,1)}},{passive:false});
+ui.addEventListener('wheel',e=>{if(mode==='flight'&&!activeSphereFilm()&&!e.target.closest('.gear,.deck-glass,.deck-center')){e.preventDefault();adjustPilotThrottle(flight.throttle-Math.sign(e.deltaY)*.2)}},{passive:false});
 function releaseInputs(){centerMotionHelm();keys.clear();resetFlightPointer();Object.assign(stick,{x:0,y:0,strafe:0,lift:0,throttle:0,fire:false,boost:false})}
 addEventListener('blur',()=>{releaseInputs();if(mode==='flight'&&!document.hidden)openPage('pause')});
 document.addEventListener('visibilitychange',()=>{

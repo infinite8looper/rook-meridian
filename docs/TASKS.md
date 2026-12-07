@@ -720,7 +720,7 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Preserve velocity while rotating and firing after cutting cruise.
 - [x] Re-engage engines on throttle/strafe input; retain drift with reverse/afterburner.
 - [x] Suppress exhaust for zero-plume/unpowered states.
-- [ ] Compare drift, reverse and afterburner transitions against full-speed original footage.
+- [x] Compare the afterburner HUD transition in full-speed original footage and verify manual drift, reverse, five-second cruise charging and throttle changes against the retail flight controller. See [manual propulsion](FEATURE-PARITY.md#engine-kill-control-pass).
 
 ## NPC cargo pass
 
