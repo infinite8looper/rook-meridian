@@ -9,6 +9,28 @@ const bountyRadio={
  clear:'All marked drives are down. I am releasing the freight line. Your payment has been transferred.'
 };
 
+// The retail vignette arms a local exclusion as the pilot reaches each combat
+// objective. Several Meridian jobs first send the pilot to a peaceful clue.
+const boardBattleJobs={
+ boardStrike:['strike','bearing'],boardWarrant:['warrant','lead'],boardPrisoner:['arrest','lead'],
+ freightRecovery:['recovery','log']
+};
+function boardBattleExclusions(record){
+ const m=p.mission;if(!m)return [];
+ const st=step(),job=boardBattleJobs[st?.kind],caseState=job&&m[job[0]];
+ if(m.system===p.system){
+  const disposal=m.disposal;
+  const site=st?.kind==='bounty'?m.bounty?.sites?.[st.leg]:
+   st?.kind==='boardDisposal'&&disposal?disposal.sites[['outbound','hold'].includes(disposal.phase)?0:1]:
+   caseState&&caseState.phase!==job[1]?caseState.sites?.[1]:null;
+  if(site&&dist(flight.pos,site)<10000){
+   const zones=m[record]??=[];
+   if(!zones.some(center=>dist(center,site)<.01))zones.push(site.slice());
+  }
+ }
+ return m[record]||[];
+}
+
 function bountySteps(strength){
  const sites=strength===3?[['Outer lookout',1],['Raider rendezvous',2]]:[['Freight interception sector',strength]];
  return sites.map(([site,wing],leg)=>({kind:'bounty',site,wing,leg,reserve:leg===sites.length-1?2:0,text:'Intercept the marked flight at the '+site.toLowerCase()+'.',

@@ -35,26 +35,8 @@ registerFrontierPatrolSurvey('Texas',()=>chartedTexasFields()&&p.mission?.source
   playerSlot:[0,-50,-105],wingOffsets:[[0,0,0],[-45,0,-14],[45,0,-14]]};
  }),updateTexasGuildPatrols);
 
-// The retail vignette arms a local exclusion as the pilot reaches each combat
-// objective. Several Meridian jobs first send the pilot to a peaceful clue.
-const texasBattleJobs={
- boardStrike:['strike','bearing'],boardWarrant:['warrant','lead'],boardPrisoner:['arrest','lead'],
- freightRecovery:['recovery','log']
-};
 function texasBattleExclusions(){
- const m=p.mission;if(!m?.texasFieldTraffic)return [];
- const st=step(),job=texasBattleJobs[st?.kind],caseState=job&&m[job[0]];
- if(m.system===p.system){
-  const disposal=m.disposal;
-  const site=st?.kind==='bounty'?m.bounty?.sites?.[st.leg]:
-   st?.kind==='boardDisposal'&&disposal?disposal.sites[['outbound','hold'].includes(disposal.phase)?0:1]:
-   caseState&&caseState.phase!==job[1]?caseState.sites?.[1]:null;
-  if(site&&dist(flight.pos,site)<10000){
-   const zones=m.texasBattleSites??=[];
-   if(!zones.some(center=>dist(center,site)<.01))zones.push(site.slice());
-  }
- }
- return m.texasBattleSites||[];
+ return p.mission?.texasFieldTraffic?boardBattleExclusions('texasBattleSites'):[];
 }
 // SpacePop checks the occupied route volumes on a three-second heartbeat.
 // Each of these zones has just one weighted encounter, patrolp_bh_assault.

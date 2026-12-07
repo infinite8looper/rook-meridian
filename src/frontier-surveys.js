@@ -96,7 +96,7 @@ function placeOuterWrecks(restore,arrival){
  if(native?.needs&&!p[native.needs])return;
  if(p.system==='Honshu'&&!chartedHeartwater())return;
  // A contract accepted on the older chart is flown on that chart.
- if(!chartedOuterWrecks()&&native?.ports.length&&(p.mission||native.legacyPort&&p.port===native.legacyPort))return;
+ if(!chartedOuterWrecks()&&native?.ports.length&&(p.mission&&!(p.system==='Kepler'&&asterCivilianFlight())||native.legacyPort&&p.port===native.legacyPort))return;
  if(!chartedOuterWrecks()&&(p.system==='Omicron Beta'&&p.mission||['Omega-7','Omega-11'].includes(p.system)&&(p.mission||p.port===sys().planet)))return;
  if(!chartedOuterWrecks()&&restore&&p.loc&&!p.port&&!arrival)return;
  const charts=p.outerWreckSurveys??={};
