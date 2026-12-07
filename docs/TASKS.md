@@ -128,7 +128,8 @@ The [scene construction register](SCENE-DETAIL.md) lists the reference pictures,
 - [x] Follow the Chapter Ten carrier transfer into the automatic Chapter Eleven offer. Restore the saved line, allow the pilot to defer and refit, and verify the signed launch and clearance at the Badlands hole.
 - [x] Start Strider’s reunion at the permitted landing, play the dialogue, hold both player choices through reload and return to the working repair berth afterward.
 - [x] Restore the separate Mission 11 Buffalo checkpoint in Saved pilots. Verify normal Continue during the reunion, both choices, the post-meeting deck and launch objective, importing an older pilot and recovering the pilot displaced by Load.
-- [ ] Compare footage of the playable Badlands approach, landing and reunion to the original playthrough, including the return to the deck.
+- [x] Compare the playable Badlands approach, landing and reunion with Sinatar’s filmed original through the return to the deck. [Observed shots and event times](CAMPAIGN-REBUILD.md#striders-watch-in-the-badlands)
+- [ ] After the Senet pilot is approved, stage Strider’s meeting as an acted group on the repair deck. Match the arrivals, sightlines, close conversation and return to the parked ship against the footage.
 
 ## Docked interiors and visual continuity
 

@@ -82,11 +82,11 @@ for(const [reply,choice,answer] of [['duty','aunt','wall'],['frequency','ticket'
   assert.equal(run('line()'),answer);
   run('doAction("president:next");frames(90)');
   assert.ok(run("presidentialRoom()===null&&lastPortTab==='concourse'&&p.mission.step===4"));
-  run(`reopen();const afterReload=lastPortTab;doAction('dock:market');const market=lastPortTab;
+  run(`reopen();const afterReload=lastPortTab,notice=ui.innerHTML.includes('lower berth under the red lamps');doAction('dock:market');const market=lastPortTab;
   p.hull-=20;doAction('service');const desk=lastPortTab,fee=supplies().repair[1],funds=p.credits;
   doAction('supply:repair');const repaired=p.hull===maxHull()&&p.credits===funds-fee;
   doAction('launch');const departure=flight.sequence?.kind;finishApproach();`);
-  assert.ok(run("afterReload==='concourse'&&market==='market'&&desk==='outfit'&&fee>0&&repaired"));
+  assert.ok(run("afterReload==='concourse'&&notice&&market==='market'&&desk==='outfit'&&fee>0&&repaired"));
   assert.ok(run("departure==='launch'&&mode==='flight'&&!p.port&&expeditionLeg()==='rescueShortcut'&&p.mission.step===4"));
   assert.equal(run("vigilRescueLog().split('Strider’s repair berth').length-1"),1);
  });

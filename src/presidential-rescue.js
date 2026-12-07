@@ -327,7 +327,8 @@ function placeBadlandsFolds(charted){
 function rescueSector(){
  if(p.system==='New York'&&chartedFrostline()){placeFrostlineGate();placeFrostlinePlatforms()}
  if(p.system==='New York'&&(p.vigilSurvey||!p.mission?.rescueRevision&&(p.hearthSurvey||p.slot==='free'&&p.hearthHorizon))){
-  const quay=laneRoutePort('Buffalo Base');Object.assign(quay,{badlandsQuay:true,r:266,scale:1,pos:slateSurveyPoint(...hearthPorts['Buffalo Base'])});
+  const quay=laneRoutePort('Buffalo Base');Object.assign(quay,{badlandsQuay:true,r:266,scale:1,pos:slateSurveyPoint(...hearthPorts['Buffalo Base']),
+   concourseNotice:'Machine shop receiving is at the lower berth under the red lamps. Keep the crane track clear while unloading.'});
  }
  if(p.system==='New York'&&(p.vigilSurvey||p.slot==='free'&&p.hearthHorizon))placeBadlandsFolds(true);
  if(p.system==='Alaska'){
