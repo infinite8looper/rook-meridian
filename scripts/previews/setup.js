@@ -538,8 +538,16 @@ async function preparePreview(scene){
   if(!p.mission?.lairChart||p.port!==ferryName)throw Error('Missing recovery flight on deck');
   launch();finishApproach();
   const watch=lairState().plasmaWatch;
-  for(let i=0;i<2000&&(watch.foldAt==null||watch.clock-watch.foldAt<2.3);i++)updateFlight(.05);
-  if(!carrierDropCameraActive()||!ferryCloakPlane(laneRoutePort(ferryName)))throw Error('Carrier did not engage the cloak');
+  if(scene.shot==='deck'){
+   for(let i=0;i<36;i++)updateFlight(.05);
+  }else{
+   for(let i=0;i<2000&&(watch.foldAt==null||watch.clock-watch.foldAt<2.3);i++)updateFlight(.05);
+  }
+  const carrier=laneRoutePort(ferryName),cam=carrierDropCamera();
+  if(!carrier?.recoveryFerry||!carrierDropCameraActive()||!cam||!environmentAt(cam.eye).shelfWeather||
+     !world.some(e=>e.plasmaRock&&dist(e.pos,cam.eye)<1400))
+   throw Error('Missing surveyed Night Ferry or surrounding plasma field at launch');
+  if(scene.shot==='deck'?watch.foldAt!=null:!ferryCloakPlane(carrier))throw Error('Missed Night Ferry launch phase');
   paint=()=>{renderFlightFrame(0);updateHUD()};
  }else if(scene.kind==='juniperRequisition'){
   Object.assign(p,{chapter:12,system:'Omicron Minor',port:'Toledo',lairReading:'print',folioAwake:true,juniperSurvey:1});

@@ -963,7 +963,11 @@ Ward kept the work order from Rook’s first repair at the Hearth. Join him in N
 
 Night Ferry carries Rook, Kade and Ward into a plasma cloud. The carrier has to leave before the aperture collapses. Destroy the three shield generators, climb above the open vent and fly down into the lair. Use **B** to tractor the cell from its collar. Climb back out through the vent and reach the folding passage before the countdown expires.
 
-The launch puts you nearly ten kilometres above the lair. Ward and Kade form on your wing while Orrel transmits the return bearing. As Night Ferry cloaks, you can take back the camera with **Return to flight**. [Watch the carrier disappear into the plasma](https://infinite8looper.github.io/rook-meridian/previews/night-ferry-cloak.webp)
+The launch puts you nearly ten kilometres above the lair. The camera travels along Night Ferry’s hull as dark slabs drift across the green sky. Ward and Kade form on your wing while Orrel transmits the return bearing. You can take back the camera with **Return to flight**.
+
+| Leaving Night Ferry | The carrier engaging its cloak |
+| --- | --- |
+| ![The flight deck and its gun mounts seen against the green plasma bank](https://infinite8looper.github.io/rook-meridian/previews/night-ferry-flight-deck.webp) | ![A blue-violet cloak crossing the hull as it recedes into the asteroid field](https://infinite8looper.github.io/rook-meridian/previews/night-ferry-cloak.webp) |
 
 | Approach to the Choir lair | Inside the northern vent |
 | --- | --- |
