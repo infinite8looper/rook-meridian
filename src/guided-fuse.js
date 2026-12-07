@@ -38,7 +38,7 @@ function visitGuidedFuseBody(e,mesh,sphere){
   if(p.shield>0)sphere(flight.pos,pilotModelRadius()+.8);
   mesh(shipMesh(ship().model),flight.pos,flight.direction,pilotHullScale);
   visitPlayerEquipment(flight,{mesh(key,build,pos,scale,axes){mesh(build(),pos,axes,scale)}});
- }else if(e.texasDepot)coldStoreSurface(e,mesh);
+ }else if(e.cargoDepot)coldStoreSurface(e,mesh);
  else if(hasStrikeGeometry(e))strikeContact(e,mesh);
  else if(hasFixedBerth(e)){
   const berth=berthFrame(e);

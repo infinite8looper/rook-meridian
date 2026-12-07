@@ -26071,5 +26071,25 @@
     "text": "Elias, take the visitors\u2019 berth. We\u2019ll stay out here.",
     "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
     "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "019cb73b13ad17f9e61c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 27047739,
+    "speaker": "Nami Kade",
+    "text": "Elias, follow Greyfin to the Hearth gate. Stay on the captain\u2019s course.",
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "4c1e68d7044576e57b06.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1277061335,
+    "speaker": "Ellis Ward",
+    "text": "Elias, take the Hearth gate. We\u2019ll follow you through.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
   }
 }

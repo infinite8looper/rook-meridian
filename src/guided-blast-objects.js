@@ -10,7 +10,7 @@ function guidedLootShell(e){
 function guidedBlastObjectHandled(e){
  if(e?.outerBattery!=null||e?.cityGun!=null)return true;
  if(!e||e.mission)return false;
- return !!(surveyedBuiltGate(e)||e.texasDepot||guidedLootShell(e)||e.kind==='mine'&&e.mineSpec?.cartridge||
+ return !!(surveyedBuiltGate(e)||e.cargoDepot||guidedLootShell(e)||e.kind==='mine'&&e.mineSpec?.cartridge||
   e.kind==='decoy'&&e.flareSpec?.cartridge||guidedDefenseBattery(e)||
   e.kind==='wreck'&&e.burialSerial&&e.wreckFuseDamage||
   e.kind==='station'&&e.stationGuns&&(chartedAster()||e.lensDocks||e.rift5Docks)||
@@ -83,7 +83,7 @@ function areaBlastObjects(event,contacts){
    continue;
   }
   if(surveyedBuiltGate(e)){if(dist(center,e.pos)<=e.r+event.radius)areaSolarCaseDamage(event,e);continue}
-  if(e.texasDepot){blastColdStore(event,e);continue}
+  if(e.cargoDepot){blastColdStore(event,e);continue}
   if(e.outerBattery!=null||e.cityGun!=null){
    if(dist(center,e.pos)<=e.r+event.radius){
     areaSolarCaseDamage(event,e);

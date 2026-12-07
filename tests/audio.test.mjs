@@ -167,3 +167,19 @@ test('the Frostline challenge plays low strings and brass before the battle entr
  assert.ok(notes.some(([voice,,,,duration])=>voice==='horn'&&duration===.72));
  assert.ok(notes.some(([voice])=>voice==='drum'));
 });
+
+test('Veil-19 liner deck leaves room ambience exposed and its bar, cloud and warning have distinct sampled parts',()=>{
+ const {run,notes,drives,advance}=audio(true);
+ run("AudioDeck.unlock();AudioDeck.setSystem('Sigma-19','Independent')");
+ const play=(time,state,duration=4)=>{notes.length=0;for(let i=0;i<=duration*10;i++){
+  advance(time+i/10);run('AudioDeck.tick(.1,'+JSON.stringify(state)+')')
+ }return new Set(notes.map(([voice])=>voice))};
+ assert.equal(play(1,{mode:'dock',room:'concourse',veil19Music:'linerDeck'}).size,0);
+ assert.deepEqual(play(6,{mode:'dock',room:'bar',veil19Music:'linerLounge'}),new Set(['upright','harp','clarinet','brush']));
+ assert.equal(play(11,{mode:'dock',room:'hangar',veil19Music:'linerDeck'}).size,0);
+ assert.ok(drives.length);
+ assert.deepEqual(play(16,{mode:'flight',veil19Music:'hiryuCloud'},12),new Set(['cello','glock','flute','viola']));
+ const threat=play(29,{mode:'flight',veil19Music:'sigmaDanger'},8);assert.ok(threat.has('pizz')&&threat.has('horn'));
+ play(38,{mode:'flight',veil19Music:'sigmaDanger',combat:true});assert.equal(notes.filter(n=>n[0]==='horn'&&n[4]===.72).length,1);
+ assert.ok(play(50,{mode:'flight',veil19Music:'hiryuCloud'}).has('glock'));
+});

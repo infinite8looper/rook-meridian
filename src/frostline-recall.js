@@ -3,11 +3,13 @@
 const frostlineRecallFailure={
  24180:'You failed to follow Strider to the prison station.',
  24182:'You failed to dock at the prison station.',
+ 24185:'You failed to follow Strider to the Hearth jump gate.',
+ 24187:'You failed to take the jump gate to Hearth.',
  24178:'You failed to take the jump gate to Frostline.',
  24196:'You failed to destroy the enemy ships.',
  24197:'You failed to defend Strider’s ships.'
 };
-const frostlineRecallSeconds={frostRecall:3.68,frostGateRecall:2.64,prisonCourseRecall:4.16,prisonDockRecall:3.36};
+const frostlineRecallSeconds={frostRecall:3.68,frostGateRecall:2.64,prisonCourseRecall:4.16,prisonDockRecall:3.36,gateRecall:4.96,prisonReturnCourseRecall:4.64,prisonReturnExitRecall:3.28};
 
 function stopFrostlineRecall(r){
  if(r.recall&&radio?.orderBook===r.recall){AudioDeck.stopVoice();radio=null}

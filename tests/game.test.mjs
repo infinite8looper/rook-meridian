@@ -743,7 +743,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    continue;
   }if(wardOnPad()&&!p.wardReply)answerWard('crew');launch(lastPortTab==='borderBrief');continue}
   if(!obj()&&(step()?.sphere&&(expeditionState().outerFlight||expeditionState().innerFlight)||expeditionLeg()==='rescueDeparture'&&expeditionState().vigilDeparture||
-   expeditionLeg()==='rescuePrison'&&expeditionState().prisonArrival||
+   expeditionLeg()==='rescuePrison'&&expeditionState().prisonArrival||expeditionLeg()==='rescueEscape'&&expeditionState().prisonEscape||
    ['yards','field','ice'].includes(expeditionLeg())&&(expeditionState().departure||expeditionState().glassContact||expeditionState().escapeCollar))){
    for(let t=0;t<900&&!obj();t++)updateFlight(.1);
   }
@@ -909,7 +909,11 @@ for(let chapter=0;chapter<allStory().length;chapter++){
   else if(stage.president){
    const flightLimit=['rescueFence','rescueEscape'].includes(stage.expedition)?600:320;
    for(let i=0;i<flightLimit&&step()?.expedition===stage.expedition;i++){
-    const s=expeditionState(),goal=rescueObjective();
+    const s=expeditionState();
+    // A defense order clears the navigation marker. Fly cover alongside
+    // Greyfin until the president's return gate is cleared over the radio.
+    const goal=rescueObjective()||(s.prisonEscape&&expeditionShip('strider'));
+    if(!goal&&s.prisonEscape&&p.striderFell){updateRescueFlight(1);updateRadio(1);continue}
     if(!goal&&s.vigilDeparture&&s.phase==='start'){updateRescueFlight(1);updateRadio(1);continue}
     if(!goal)throw Error('No rescue objective '+s.leg+'/'+s.phase);
     flight.pos=goal.pos.slice();if(!s.prisonArrival&&!s.prisonEscape)for(const role of ['kade','ward'])expeditionShip(role).pos=flight.pos.slice();

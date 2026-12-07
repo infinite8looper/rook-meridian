@@ -17,6 +17,7 @@ function recordObservation(type,id,name,source,details={},system=p.system){
   if(details.choirGate)entry.choirGate=true;
   if(details.texasWorld)entry.texasWorld=true;
   if(details.texasDepot)entry.texasDepot=true;
+  if(details.naritaMask!==undefined)entry.naritaMask=details.naritaMask;
   if(details.cedarRetreat)entry.cedarRetreat=true;
   if(details.shelfBerth)entry.shelfBerth=true;
   if(details.lensDocks)entry.lensDocks=details.lensDocks;
@@ -151,6 +152,7 @@ function observeContact(e,source,system=p.system){
  if(e.texasSun)details.texasSun=true;
  if(e.gammaStar)details.gammaStar=e.gammaStar;
  if(e.texasWorld)details.texasWorld=true;
+ if(e.hoshinDepot)details.naritaMask=depotMask(e);
  if(e.texasDepot){details.texasDepot=true;details.rackOpen=e.podHP===0}
  if(e.kind==='planet'){
   const known=p.notebook?.[JSON.stringify(['planet',[system,e.name]])];
@@ -200,6 +202,7 @@ function notebookNote(e){
   const working=e.emitterScan.filter(value=>value>0).length;
   return note+' My last scan showed '+working+' of 8 '+sphereTowerGuns.city.name+'s operational.'+(conditions.length?' '+conditions.join(', ')+'.':'');
  }
+ if(e.naritaMask!==undefined)return 'State Police alloy storage near Narita Outpost. Occupied bays: '+(depotSockets.map((_,i)=>e.naritaMask&(1<<i)?'0'+(i+1):null).filter(Boolean).join(', ')||'none')+'.';
  if(e.texasDepot)return e.rackOpen?'The fourth arm of the cross is empty.':'Only the fourth arm of the cross carries anything. Its green enamel is scraped away at the mounting collar.';
  if(e.gammaStar)return gammaStars[e.gammaStar].note;
  if(e.texasSun)return 'The white disk was still small in the glass when the hull alarm sounded. I took the reading from fifteen kilometres out.';
@@ -525,13 +528,14 @@ function notebookModel(e,r){
  else if(e.type==='station'&&!e.carrier&&e.name.startsWith('Battleship '))mesh=shipMesh(e.name==='Battleship Night Ferry'?37:36);
  else if(e.type==='station')mesh=e.prisonWard?Landmarks.prisonWard():isResearchBerth(e)?Landmarks.researchLab(false):e.bellStation?Landmarks.bellOreWorks():e.yardGantry?Landmarks.quietLandingYard():e.wick?Landmarks.wickSurvey():e.beckford?Landmarks.collectionStation(-1):e.carrier?shipMesh(e.model):Models.station(e.model);
  else if(e.havenSection){mesh=havenMesh(e);mode=23}
- else if(e.type==='wreck')mesh=e.texasDepot?Landmarks.coldStore(e.rackOpen?'frame':'loaded'):e.foundryPart?Models.transportPart(e.model,e.foundryPart,e.paint):e.burialSerial?dawnWreckHull(e):e.supplyArm?Landmarks.abandonedLoadingArm():e.collectorFragment?Landmarks.collectionStation(-1):shipMesh(e.model);
+ else if(e.type==='wreck')mesh=e.naritaMask!==undefined?Landmarks.coldStore('narita-'+e.naritaMask):e.texasDepot?Landmarks.coldStore(e.rackOpen?'frame':'loaded'):e.foundryPart?Models.transportPart(e.model,e.foundryPart,e.paint):e.burialSerial?dawnWreckHull(e):e.supplyArm?Landmarks.abandonedLoadingArm():e.collectorFragment?Landmarks.collectionStation(-1):shipMesh(e.model);
  else if(e.type==='lane')mesh=e.texasRing?Landmarks.texasRelay():Models.tradeLane();
  else if(e.type==='hole'){mesh=r.sphere;mode=1;texture='art/sky-plasma.webp'}
  else if(e.choirGate){mesh=Models.choirGate();mode=7;texture='art/material-choir.webp'}
  else mesh=Models.gate();
  const {lo,hi}=contactTree(mesh),center=V.mix(lo,hi,.5),scale=4.4/Math.max(.01,...V.sub(hi,lo));
  const view={mesh,key:'notebook-'+JSON.stringify([e.type,e.id])+((e.walkerWreck&&e.model===34||e.texasDepot)?(e.rackOpen?'-empty':'-loaded'):''),size:scale,position:V.mul(center,-scale),mode,texture};
+ if(e.naritaMask!==undefined)view.key+='-bays-'+e.naritaMask;
  if(e.type==='vessel'){
   const actor={...e.fit,model:e.model,pos:[0,0,0],yaw:0,pitch:0,roll:0},ratio=scale/actor.scale;
   view.key+='-'+(e.paint||'stock');

@@ -302,6 +302,7 @@ The [scene construction register](SCENE-DETAIL.md) lists the reference pictures,
 - [x] Fly the Veil-13 division, both reserve groups, the separate withdrawal conditions and the time-limited onward crossing.
 - [x] Audit the Chapter Nine return, its 10,000-credit end payment and all 23 original faction orders. Earlier commissions and their paid installments are honored at the receiving-room exit.
 - [ ] Survey the Hoshin cargo platforms, salvage opportunities, trade stocks and off-route patrols. Check the optional routes on a pilot’s return after the campaign.
+  - [x] Fly from Narita Outpost to the State Police alloy depot, inspect its four pods, recover a partial load and revisit after a system crossing. The other seven Ku01 depots remain to be surveyed.
 
 ## Required end state — original baseline plus expansion
 

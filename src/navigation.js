@@ -396,7 +396,7 @@ function updateTargetPanel(){
 }
 
 function aimSolution(e,speed=gun().projectileSpeed||600,origin=flight.pos,instant=!!gun().beam){
- if(e?.texasDepot&&e.podHP>0)return coldStorePodPosition(e);
+ if(e?.cargoDepot)return depotAimPoint(e);
  if(e?.trackedGun!=null){
   const launcher=npcLauncherMounts(e).find(m=>m.key===e.trackedGun);
   if(launcher){
@@ -604,30 +604,25 @@ function releasePatrolLeader(member){
 }
 function maneuver(kind,e=target(),keepCourse=false){
  if(e&&scannerContact(e)&&!sensorVisible(e)){notify('Contact is outside sensor range');return}
- if(p.mission?.expeditionState?.fieldDeparture?.waiting&&(kind!=='dock'||e!==krellPortal()))delete p.mission.expeditionState.fieldDeparture.waiting;
- const state=p.mission?.expeditionState,berthQueue=state?.hollowFlight||state?.verdantApproach||state?.azureFlight;
- const dispatch=state?.vigilDeparture||state?.vigilFold;
- if(state?.vigilArray?.requested&&(kind!=='dock'||e!==rescueGate()))delete state.vigilArray.requested;
- if(dispatch?.waiting&&(kind!=='dock'||e!==rescuePortal()))delete dispatch.waiting;
- if(state?.prisonArrival?.waiting&&(kind!=='dock'||!e?.prisonWard))delete state.prisonArrival.waiting;
- if(state?.vigilAmbush?.waiting&&(kind!=='dock'||e!==laneRoutePort('Buffalo Base')))delete state.vigilAmbush.waiting;
- if(state?.forgeConvoy?.waiting&&(kind!=='dock'||e!==kesselBerth()))delete state.forgeConvoy.waiting;
- if(berthQueue?.waiting&&(kind!=='dock'||e!==krellPort()))delete berthQueue.waiting;
- const veil=state?.veilDeparture||state?.veilFleet;if(veil?.waiting&&(kind!=='dock'||e!==kesselPortal()))delete veil.waiting;
- if(state?.cedarEscort?.waiting&&(kind!=='dock'||e!==(state.leg==='archReturn'?yardPort():archPortal())))delete state.cedarEscort.waiting;
- if(state?.archDeparture?.waiting&&(kind!=='dock'||e!==archPortal()))delete state.archDeparture.waiting;
- if(state?.heronEscort?.waiting&&(kind!=='dock'||e!==yardPortal()))delete state.heronEscort.waiting;
- if(state?.serpentFlight?.waiting&&(kind!=='dock'||e!==yardPortal()))delete state.serpentFlight.waiting;
- if(state?.coastGuide?.waiting&&(kind!=='dock'||e!==krellPortal()))delete state.coastGuide.waiting;
- if(p.mission?.expeditionState?.cedarFlight?.waiting&&(kind!=='dock'||e!==krellLane()))delete p.mission.expeditionState.cedarFlight.waiting;
- if(p.mission?.expeditionState?.driftBlockade?.waiting&&(kind!=='dock'||e!==krellPortal()))delete p.mission.expeditionState.driftBlockade.waiting;
- if(p.mission?.escapeFlight?.academyRun)delete p.mission.escapeFlight.academyRun.pendingDock;
- if(p.mission?.outlaw?.ice)delete p.mission.outlaw.ice.waiting;
- if(p.mission?.outlaw?.collector)delete p.mission.outlaw.collector.waiting;
- if(outboundAshby()?.outbound)delete p.mission.outbound.filmPilot;
  if(!e||e.dead){notify('Select a contact first.');return}
+ if(transit||flight.sequence)return;
+ if(kind==='dock'&&refuseWrongAcademyRing(e))return;
+ const hold=heldDockOrder();
+ const replaced=hold&&(kind!=='dock'||e!==hold.target);
+ const previous=replaced&&hold.record[hold.key];
+ if(replaced)delete hold.record[hold.key];
+ const accepted=engageFlightManeuver(kind,e,keepCourse);
+ if(replaced){
+  if(!accepted)hold.record[hold.key]=previous;
+  save();
+ }
+}
+function engageFlightManeuver(kind,e,keepCourse){
+ const state=p.mission?.expeditionState,dispatch=state?.vigilDeparture||state?.vigilFold;
+ if(outboundAshby()?.outbound)delete p.mission.outbound.filmPilot;
  if(kind==='goto'&&outerSphereActive()&&!(state.outerFlight?.dockRequested&&outerLockTarget(e))){notify('Outer wall interference · fly manually or join formation');return}
- if(transit||flight.sequence)return;if(kind==='dock'&&requestOuterLock(e))return;if(kind==='dock'&&!checkDocking(e))return;
+ if(kind==='dock'&&requestOuterLock(e))return true;
+ if(kind==='dock'&&!checkDocking(e))return heldDockOrder()?.target===e;
  if(isFragmentDock(e)&&['goto','dock'].includes(kind)&&flight.auto!==e.id)assignCobaltBay(e,flight);
  if(e.saffronTerminal&&['goto','dock'].includes(kind)&&flight.auto!==e.id)assignSaffronBay(e,flight);
  if(kind==='dock'&&!guildMoor(e)&&!['station','planet','lane','gate','hole'].includes(e.kind)){notify('Docking requires a port, trade lane, jump gate or jump hole.');return}
@@ -641,43 +636,25 @@ function maneuver(kind,e=target(),keepCourse=false){
  flight.gateQueued=false;flight.berthQueued=false;
  if(flight.auto!==e.id||flight.autoMode!==kind)delete flight.builtApproach;
  flight.auto=e.id;flight.trafficHold=null;flight.autoMode=kind;flight.cruise=false;flight.charge=0;flight.engineKill=false;focusId=e.id;
- if(kind==='dock'){if((e.kind==='station'||e.kind==='planet')&&!ashbyCrossing(e)&&!silentPrison(e))say(Voices.line(sys(),'port','approach',standing(localProfile.faction),Math.floor(simTime/5)),e.name);if(inInteractionRange(e,flight.pos)){flight.auto=null;if(e.destination||e.kind==='lane')transitStart(e);else stationTransition('dock',e,()=>dockAt(e),true);return}}
- notify((kind==='dock'?'Docking approach':kind==='formation'?'Joining formation':'Go to')+' · '+e.name)
+ if(kind==='dock'){if((e.kind==='station'||e.kind==='planet')&&!ashbyCrossing(e)&&!silentPrison(e))say(Voices.line(sys(),'port','approach',standing(localProfile.faction),Math.floor(simTime/5)),e.name);if(inInteractionRange(e,flight.pos)){flight.auto=null;if(e.destination||e.kind==='lane')transitStart(e);else stationTransition('dock',e,()=>dockAt(e),true);return true}}
+ notify((kind==='dock'?'Docking approach':kind==='formation'?'Joining formation':'Go to')+' · '+e.name);
+ return true;
 }
 function manualFlight(){
  delete flight.builtApproach;
  const outer=p.mission?.expeditionState?.outerFlight;
  const cancelLock=outer?.dockRequested||outer?.lock;
- const cancelHold=!!frostlineDockHold();
- if(cancelLock){delete outer.dockRequested;delete outer.lock}
- if(p.mission?.expeditionState?.forgeConvoy){
-  if(transit?.lane){notify('Freight line coupled · manual flight at the last relay');return}
-  delete p.mission.expeditionState.forgeConvoy.waiting;
- }
- if(transit?.lane&&p.mission?.expeditionState?.eisenmarkInspection){notify('Gate line coupled · controls release beyond relay 46');return}
- if(transit?.lane&&p.mission?.expeditionState?.eisenmarkApproach&&!p.mission.expeditionState.eisenmarkApproach.cleared){notify('Receiving lane coupled · hold for the inner approach');return}
- if(p.mission?.expeditionState?.fieldDeparture)delete p.mission.expeditionState.fieldDeparture.waiting;
- const state=p.mission?.expeditionState,queue=state?.hollowFlight||state?.verdantApproach||state?.coastGuide||state?.azureFlight;
- if(state?.vigilDeparture)delete state.vigilDeparture.waiting;
- if(state?.vigilFold)delete state.vigilFold.waiting;
- if(state?.vigilAmbush)delete state.vigilAmbush.waiting;
- if(state?.vigilArray)delete state.vigilArray.requested;
- if(state?.prisonArrival)delete state.prisonArrival.waiting;
- if(queue)delete queue.waiting;
- if(state?.veilDeparture)delete state.veilDeparture.waiting;if(state?.veilFleet)delete state.veilFleet.waiting;
- if(state?.cedarEscort)delete state.cedarEscort.waiting;
- if(state?.archDeparture)delete state.archDeparture.waiting;
- if(state?.heronEscort)delete state.heronEscort.waiting;
- if(p.mission?.expeditionState?.serpentFlight){
-  if(transit?.lane&&transit.e.laneRoute===serpentGateLine){notify('Heartwater line coupled · manual flight at the gate relay');return}
-  delete p.mission.expeditionState.serpentFlight.waiting;
- }
- if(p.mission?.expeditionState?.cedarFlight)delete p.mission.expeditionState.cedarFlight.waiting;
- if(p.mission?.expeditionState?.driftBlockade?.waiting)delete p.mission.expeditionState.driftBlockade.waiting;
+ const hold=heldDockOrder();
+ const state=p.mission?.expeditionState;
+ if(transit?.lane&&state?.forgeConvoy){notify('Freight line coupled · manual flight at the last relay');return}
+ if(transit?.lane&&state?.eisenmarkInspection){notify('Gate line coupled · controls release beyond relay 46');return}
+ if(transit?.lane&&state?.eisenmarkApproach&&!state.eisenmarkApproach.cleared){notify('Receiving lane coupled · hold for the inner approach');return}
+ if(transit?.lane&&state?.serpentFlight&&transit.e.laneRoute===serpentGateLine){notify('Heartwater line coupled · manual flight at the gate relay');return}
  if(wagerIsRunning()&&wagerState().regrid)wagerState().regrid.manual=true;
- if(transit?.lane&&expeditionLeg()==='homeward'&&p.mission.expeditionState?.homeFlight&&transit.e===greyhavenEscortRing(false)){notify('Planetary lane coupled · manual control at relay one');return}if(transit?.lane&&p.mission?.escapeFlight?.academyRun&&step()?.escapeFlight&&escapeRoutes.includes(transit.e.laneRoute)){notify('Escort flight coupled · manual control at the exit ring');return}if(surveyedBorder()&&passageState().phase==='border'&&transit?.e.laneRoute===passageRoute){notify('Coupled to border control · release at ring 51');return}if(p.mission?.escapeFlight?.academyRun)delete p.mission.escapeFlight.academyRun.pendingDock;
- if(p.mission?.outlaw?.ice)delete p.mission.outlaw.ice.waiting;
- if(p.mission?.outlaw?.collector)delete p.mission.outlaw.collector.waiting;flight.trafficHold=null;clearPortRequest();flight.gateQueued=false;flight.berthQueued=false;flight.dockingWait=null;flight.localCourse=null;if(transit){if(!transit.lane)return;transit=null;flight.boost=false;flight.vel=V.mul(flight.direction[2],ship().speed);say('Lane disengaged. Manual flight.','Ship computer')}flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=clamp(flight.speed/(ship().speed||90),0,1);if(cancelLock||cancelHold)save();notify('Manual flight')}
+ if(transit?.lane&&expeditionLeg()==='homeward'&&p.mission.expeditionState?.homeFlight&&transit.e===greyhavenEscortRing(false)){notify('Planetary lane coupled · manual control at relay one');return}if(transit?.lane&&p.mission?.escapeFlight?.academyRun&&step()?.escapeFlight&&escapeRoutes.includes(transit.e.laneRoute)){notify('Escort flight coupled · manual control at the exit ring');return}if(surveyedBorder()&&passageState().phase==='border'&&transit?.e.laneRoute===passageRoute){notify('Coupled to border control · release at ring 51');return}if(transit&&!transit.lane)return;
+ if(hold)delete hold.record[hold.key];
+ if(cancelLock){delete outer.dockRequested;delete outer.lock}
+ flight.trafficHold=null;clearPortRequest();flight.gateQueued=false;flight.berthQueued=false;flight.dockingWait=null;flight.localCourse=null;if(transit){if(!transit.lane)return;transit=null;flight.boost=false;flight.vel=V.mul(flight.direction[2],ship().speed);say('Lane disengaged. Manual flight.','Ship computer')}flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=clamp(flight.speed/(ship().speed||90),0,1);if(cancelLock||hold)save();notify('Manual flight')}
 // Place a flight fix on the near limb. The whole segment to the fix must
 // clear the surface, including when the ship starts only metres above it.
 function tangentFlightPoint(center,radius,from,forward,padding,globe){
@@ -739,7 +716,7 @@ function autopilotObstacle(auto,f,goal=auto.pos){
   }
   if(e.arrayInstallation){
    skirt(e.pos,e.r+4,(from,axis,limit)=>arraySurface(e,(m,pos,basis,scale)=>orientedMeshContact(m,pos,basis,scale,from,axis,limit)),sweep=>arraySurface(e,sweep.mesh));
-  }else if(e.texasDepot||e.burialSerial&&e.kind==='wreck'){
+  }else if(e.cargoDepot||e.burialSerial&&e.kind==='wreck'){
    skirt(e.pos,e.r,(from,axis,limit)=>weaponRayContact(from,axis,e,limit),
     sweep=>derelictSurface(e,sweep.mesh));
   }else if(e.supplyArm){
@@ -796,7 +773,7 @@ const wreckRegistry={
  'Omicron Gamma':[['Lost expedition','GUARDIAN',1]],'Omicron Theta':[['Abandoned prototype','THOR\'S HAMMER',1]]
 };
 function spawnWrecks(){p.discovered??={};if(chartedOuterWrecks()||p.system==='Omicron Alpha'&&p.dawnBurialChart||p.system==='Omicron Gamma'&&p.crownBurialChart)return;const entries=wreckRegistry[p.system]||[],rand=seeded(p.system+' derelict');for(let [name,loot,count] of entries){const entry=p.system+'/'+name;add('wreck',name,[rand()*1800-900,rand()*340-170,-500-rand()*1500],{entry,salvaged:!!p.discovered[entry],loot:Registry.guns[loot]||loot,amount:count,scale:5.1,r:14,model:27,roll:rand()*3,yaw:rand()*5})}}
-function searchWreck(e){if(e.texasDepot){coldStoreReport(e);return}if(e.havenSection){inspectHavenSection(e);return}if(e.foundryWreck){rememberLocation(e);notify(e.foundryWreck+' · rescue beacon active. Position recorded for Foundry Control.');return}if(e.alborada){inspectAlborada(e);return}if(e.recoveryLog){notify('Freighter register · use Scan to read the log');return}rememberLocation(e);if(e.burialSerial){inspectDawnWreck(e);return}if(e.veilFighter){recoverVeilFighter(e);return}if(e.collectorFragment){recoverBeckfordLog(e);return}if(e.artifact){recoverArtifact(e);return}p.discovered=p.discovered||{};p.wreckCargo=p.wreckCargo||{};if(p.discovered[e.entry]){notify('Wreck already salvaged');return}const gun=U.guns.findIndex(g=>g.name===e.loot);
+function searchWreck(e){if(e.cargoDepot){coldStoreReport(e);return}if(e.havenSection){inspectHavenSection(e);return}if(e.foundryWreck){rememberLocation(e);notify(e.foundryWreck+' · rescue beacon active. Position recorded for Foundry Control.');return}if(e.alborada){inspectAlborada(e);return}if(e.recoveryLog){notify('Freighter register · use Scan to read the log');return}rememberLocation(e);if(e.burialSerial){inspectDawnWreck(e);return}if(e.veilFighter){recoverVeilFighter(e);return}if(e.collectorFragment){recoverBeckfordLog(e);return}if(e.artifact){recoverArtifact(e);return}p.discovered=p.discovered||{};p.wreckCargo=p.wreckCargo||{};if(p.discovered[e.entry]){notify('Wreck already salvaged');return}const gun=U.guns.findIndex(g=>g.name===e.loot);
  if(gun>=0){tractorEffect(e);addEquipment(gun,e.amount||1);if(e.additionalGun){const extra=U.guns.findIndex(g=>g.name===e.additionalGun);if(extra>=0){addEquipment(extra,1);log('Recovered turret · '+e.additionalGun)}}notify('Recovered '+(e.amount||1)+' × '+e.loot+' · equipment locker',5000)}else{let remaining=p.wreckCargo[e.entry]??e.amount,n=Math.min(remaining,holdSize()-load());if(n<=0){notify('Make space in your cargo hold.');return}tractorEffect(e);p.cargo[e.loot]=(p.cargo[e.loot]||0)+n;notify('Tractored '+n+' × '+e.loot,4500);p.wreckCargo[e.entry]=remaining-n;if(remaining>n){sound('tractor');save();return}}
  p.discovered[e.entry]=true;e.salvaged=true;flight.auto=null;log('Recovered salvage · '+e.name);sound('tractor');save()}
 

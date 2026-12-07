@@ -148,6 +148,19 @@ function pollPad(t){let pads;try{pads=navigator.getGamepads?.()}catch{}let gp=pa
  if(down(1)||down(9))back();else if(down(0))focusedClick();else if(down(12)||down(14)){moveMenu(-1);lastMove=t}else if(down(13)||down(15)){moveMenu(1);lastMove=t}else if((axis||buttons[12]||buttons[13])&&t-lastMove>.25){moveMenu(axis||(buttons[12]?-1:1));lastMove=t}}
  lastPad=buttons
 }
+function veil19Music(room){
+ if(p?.system!=='Sigma-19')return null;
+ if(mode==='station'&&p.port==='Luxury Liner Laniakea'){
+  if(room==='bar')return 'linerLounge';
+  if(['concourse','hangar','market','dispatch'].includes(room))return 'linerDeck';
+ }
+ if(mode!=='flight')return null;
+ // The scanner acquires ships at 2.5 km; the ordinary combat entrance takes
+ // over at 1.35 km. A distant or undetected enemy cannot announce itself.
+ if(world.some(e=>isHostile(e)&&dist(e.pos,flight.pos)<=shipContactRange+(e.r||0)&&sensorVisible(e)))return 'sigmaDanger';
+ const center=nativeWreckPoint('Sigma-19',[-23162,0,-1942]),delta=V.sub(flight.pos,center);
+ return Math.hypot(delta[0]/15000,delta[1]/15000,delta[2]/30000)<1?'hiryuCloud':null;
+}
 function portMusicRoom(){
  if(mode!=='station')return null;
  const place=storyBackdrop||lastPortTab||'',location=place.toLowerCase();
@@ -210,7 +223,7 @@ function tickSoundtrack(dt){
  const shot=mode==='cine'&&cinema?.chapter?.haven?(havenElapsed()<havenReveal?'station':havenElapsed()<havenBreak+4?'battle':'ship'):wickRoom?(lastPortTab==='wickDeck'||p.mission.wickVisit?.alarm?'battle':'deck'):ground?(ground.room==='pad'?'battle':descending?'ship':'dig'):mode==='cine'?cinema?.frames[cinema.index]?.shot:null;
  AudioDeck.tick(dt,{mode:ground||wickRoom?'cinematic':airborne?'flight':mode==='station'?'dock':mode==='cine'||mode==='approach'?'cinematic':'menu',
   holePassage:airborne&&transit?.passagePhase&&transit.passagePhase!=='launch'?{seed:transit.tunnelSeed,age:transit.age+(transit.passagePhase==='in'?holeJumpOut:0)}:null,
-  gateChallenge,
+  gateChallenge,veil19Music:veil19Music(room),
   darkMatter:airborne&&environment.shelfWeather?.key?environment.shelfWeather.strength:0,
   gloaming:p?.system==='Omicron Beta'&&!!p.shelfWorksChart,colonyWreck:airborne&&inAlboradaField(flight.pos),siltField:airborne&&chartedDawnWorlds()&&zoneDepth(siltSound,flight.pos)>.12,room:ground?(descending?null:ground.room==='pad'?'hangar':'dig'):room,combatCleared:!!gateWatch&&gateWatch.breakAt==null||outer?.phase==='cross'||sortie?.phase==='open'||lift?.arrival||watch?.phase==='regroup'||!!lairFlight?.colonyRescue&&['homeward','berth'].includes(lairFlight.phase),clearedBerth:!!watch?.vigilAmbush.near||!!(step()?.ashbyHandoff&&p.mission.slateDispatch&&(airborne||mode==='approach')),passing:nearbyEngine(),picture:mode==='station'?storyBackdrop:null,shot,port:p?.port,homeward:lift?.arrival||lairFlight?.phase==='homeward'||!!(step()?.custodyCrossing&&homeboundState()?.checkIn)||cedarEscort?.leg==='archReturn',combat:gateWatch?gateWatch.breakAt!=null:outer?outer.phase!=='cross':sortie?sortie.phase==='guard':lift?!lift.relief:lairFlight?.colonyRescue?['fight','relief'].includes(lairFlight.phase):prison?prison.uncloakedAt!=null&&(prison.fuseAt==null||prison.heard.includes('gatePassage')):array&&arrayEngagement(array.phase)?array.phase==='scramble':watch?watch.phase==='ambush':veil?veil.engaged&&!veil.recalled:engaged||cedar?.phase==='rearguard',anticipation:!!array&&['dish','challenge'].includes(array.phase)||airborne&&(p.mission?.expeditionState?.eisenmarkApproach?.cleared||!!p.mission?.expeditionState?.eisenmarkInspection)||veil?.sighted&&!veil.engaged||methane?.outer&&!methane.battle||cedar?.phase==='approach'||!!mine&&['start','lamp','approach'].includes(mine.phase)||!!examiner&&(['start','challenge'].includes(examiner.phase)||examiner.phase==='agents'&&examiner.withdraw||exchange?.riding&&examiner.phase==='firstLane'||exchange?.escapeAge!=null&&examiner.phase==='pit'),chase:sortie?.phase==='approach'||lift?.relief&&!lift.arrival||lairFlight?.plasmaWatch?.exitAt!=null||recovery?.phase==='pursuit'||!!chase||cedar?.phase==='divert',elegy:mode==='cine'&&cinema?.chapter?.haven&&havenElapsed()>havenBreak+5.8||prison?.fuseAt!=null&&!prison.heard.includes('gatePassage')||!!veil?.repaired||!!collector?.gaveUp||cedarEscort?.leg==='archEscape'&&['regroup','open'].includes(cedarEscort.phase),victory:!!lairFlight?.colonyRescue?.victory||recovery?.phase==='reveal'||breaking||!!cedarEscort?.cedarEscort?.tracks||cedar?.phase==='open'||dig==='regroup'||airborne&&step()?.kind==='standDown'&&!!p.mission.sunwardFlight?.squadron,flyby:descending||mode==='approach'||mode==='cine'&&['battle','ship','convoy','gate'].includes(cinema?.frames[cinema.index]?.shot),
   speed:ground?(descending?.55*ship().speed:0):flight?.speed||0,maxSpeed:p?ship().speed:94,mass:p?clamp(((ship().cargo||20)-20)/160,0,1):0,

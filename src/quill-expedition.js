@@ -677,7 +677,7 @@ function finishExpeditionLeg(){
   rememberPrisonWing(p.mission.expeditionState);
  }
  if(p.mission?.expeditionState?.prisonEscape){
-  const s=p.mission.expeditionState;rememberPrisonWing(s);
+  const s=p.mission.expeditionState;stopFrostlineRecall(s.prisonEscape);rememberPrisonWing(s);
   p.downriverBoats={escaped:[...(s.evacuated||[])],lost:s.lost.filter(role=>/^boat[0-2]$/.test(role)).map(role=>Number(role.slice(4)))};
  }
  if(p.mission?.expeditionState?.vigilFold){p.mission.foldCrossed=true;p.zone21Survey=1}

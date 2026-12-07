@@ -38,7 +38,7 @@ function recordPrisonDeparture(){
  const up=V.unit(V.sub(formation.position([0,1,0]),formation.position([0,0,0]))),axes=V.basis(formation.yaw,formation.pitch);
  point.loc={pos:formation.position([0,0,0]),yaw:formation.yaw,pitch:formation.pitch,roll:Math.atan2(-V.dot(up,axes[0]),V.dot(up,axes[1])),controlBank:0};
  point.mission.expeditionState.prisonEscape.helm={vel:[0,0,0],throttle:0,charge:0,cruise:false};
- s.prisonCheckpoint=point;save();
+ s.prisonCheckpoint=point;savePrisonLaunchRecord(point);save();
 }
 function updatePrisonBreakout(s,dt){
  const r=s.prisonEscape;r.clock+=dt;
@@ -52,7 +52,7 @@ function updatePrisonBreakout(s,dt){
  if(s.phase!=='start'&&s.phase!=='run'){updatePrisonGateBattle(s);return true}
  if(s.phase==='start'){queueFlightOrders(r,'wardOutbound','wakeLights');rescuePhase('run')}
  const cruiser=expeditionShip('strider'),range=dist(cruiser.pos,prisonGatePosition());
- if(range<=15000&&r.warnedAt==null){
+ if(range<15000&&r.warnedAt==null){
   r.warnedAt=r.clock;queueFlightOrders(r,'wardGunboat');buildPrisonBlockade(s);save();
  }
  if(r.heard.includes('wardGunboat')){
@@ -66,10 +66,48 @@ function updatePrisonBreakout(s,dt){
   for(const e of expeditionShips())if(e.prisonContact!=null)e.cloak=0;
   queueFlightOrders(r,'wardContact','blue','insideScreen','holdWakes');save();
  }
- if(range<=8000&&r.heard.includes('holdWakes')){
+ if(range<8000&&r.heard.includes('holdWakes')){
   r.blockedAt=r.clock;queueFlightOrders(r,'gateSilhouette','downriverBridge','guardDownriver','gateCrossfire');rescuePhase('blockade');return true;
  }
- playFlightOrders(r,rescueTalk,prisonEscapeTimes);return true;
+ playPrisonEscapeOrders(r);return true;
+}
+function playPrisonEscapeOrders(r){
+ if(r.calls[0]==='gateRecall'||r.recall?.calls.length&&radio?.orderBook===r.recall)return;
+ const next=r.calls[0];
+ playFlightOrders(r,rescueTalk,prisonEscapeTimes);
+ if((next==='wakeLights'||next==='guardDownriver')&&r.heard.includes(next))selectExpedition();
+}
+function updatePrisonEscapeRecall(s){
+ const r=s.prisonEscape;if(r.recallFailed)return;
+ const heard=key=>r.heard.includes(key);
+ const reason=heard('gatePassage')?24187
+  :heard('guardDownriver')&&!heard('manualHelm')?24197
+  :heard('wakeLights')&&r.blockedAt==null?24185:0;
+ if(reason&&!s.prisonCheckpoint){
+  // A migrated airborne pilot can retry the flight they actually had.
+  save();const previous=JSON.parse(JSON.stringify(p));
+  delete previous.mission.expeditionState.prisonEscape.recall;
+  s.prisonCheckpoint=previous;
+ }
+ // Older flights queued one Greyfin warning in the main dialogue. Transfer
+ // a recording already in progress and count a completed one only once.
+ if(r.calls.includes('gateRecall')||heard('gateRecall')){
+  if(reason===24197&&!r.recall){
+   r.recall={reason,calls:r.calls.filter(key=>key==='gateRecall'),heard:r.heard.filter(key=>key==='gateRecall')};
+   if(r.orderRecording?.key==='gateRecall')r.recall.orderRecording=r.orderRecording;
+  }
+  if(r.orderRecording?.key==='gateRecall')delete r.orderRecording;
+  if(radio?.orderBook===r&&radio.flightOrder==='gateRecall'){
+   if(reason===24197)radio.orderBook=r.recall;
+   else{AudioDeck.stopVoice();radio=null}
+  }
+  r.calls=r.calls.filter(key=>key!=='gateRecall');r.heard=r.heard.filter(key=>key!=='gateRecall');
+ }
+ const gate=reason!==24197,speaker=reason===24187?'ward':'kade',leader=getE(flight.auto)?.expeditionRole;
+ // Juni and King form one wing outbound, then both explicitly break it during com_0812.
+ const joined=flight.autoMode==='formation'&&(leader===speaker||reason===24185&&leader==='ward');
+ const key=reason===24185?'prisonReturnCourseRecall':gate?'prisonReturnExitRecall':'gateRecall';
+ updateMissionRecall(r,reason,gate?rescueGate():expeditionShip('strider'),reason===24185?8000:gate?1:6000,key,joined);
 }
 function prisonPursuitTarget(e){
  const r=p.mission.expeditionState.prisonEscape;
@@ -140,7 +178,6 @@ function updatePrisonGateBattle(s){
    r.finalAt=r.clock;s.cover=32;buildEvacuationBoats();queueFlightOrders(r,'downriverHelp','downriverLast');save();
   }
  }
- if(r.heard.includes('gateCrossfire')&&r.ramAt==null&&lead&&dist(flight.pos,lead.pos)>6000)queueFlightOrders(r,'gateRecall');
  if(r.heard.includes('downriverLast')&&r.lostAt==null){
   r.lostAt=r.clock;losePrisonShip(s,'tender',137);p.mission.rescueTenderLost=true;log('CNS Downriver lost at the Frostline gate.');save();
  }
@@ -167,7 +204,7 @@ function updatePrisonGateBattle(s){
  }
  if(r.fuseAt!=null&&r.clock-r.fuseAt>=21)queueFlightOrders(r,'gap','gatePassage');
  if(s.phase!=='open'&&r.heard.includes('gatePassage'))rescuePhase('open');
- playFlightOrders(r,rescueTalk,prisonEscapeTimes);
+ playPrisonEscapeOrders(r);
 }
 function prisonRamCamera(s,chase){
  const r=s.prisonEscape,lead=expeditionShip('strider'),end=s.impact;

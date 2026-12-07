@@ -24,7 +24,7 @@ function vesselSurfaceContact(e,from,axis,limit){
 }
 function weaponRayContact(from,axis,e,limit,margin=0){
  if(surveyedBuiltGate(e))return transitFrameContact(e,from,axis,limit);
- if(e.texasDepot){
+ if(e.cargoDepot){
   const entry=raySphere(from,axis,e.pos,e.r);if(entry===null||entry>limit)return null;
   return coldStoreSurface(e,(mesh,pos,basis,scale)=>orientedMeshContact(mesh,pos,basis,scale,from,axis,limit));
  }
@@ -150,7 +150,7 @@ function fireBeam(origin,axis,spec,mount,right=flight.direction[0],commanded=nul
  if(hit&&isWalkerRig(hit)){burst(end,spec.color,4,12);angerWalkerRig(hit);return}
  if(hit?.coldStoreCase!=null){hitColdStoreCase(hit,spec.munitionHull??spec.damage/.15);return}
  if(surveyedBuiltGate(hit)){hitBuiltGateGun(hit,fitting,spec.damage,end,true,'player');return}
- if(hit?.texasDepot){if(fitting?.coldStorePod)hitColdStore(hit,spec.munitionHull??spec.damage/.15,true,end);return}
+ if(hit?.cargoDepot){if(fitting?.coldStorePod)hitColdStore(hit,spec.munitionHull??spec.damage/.15,true,end,fitting.slot);return}
  if(hit&&strikeImpact(hit,spec.damage))return;
  if(isBorderHardware(hit)||hit?.borderSample)damageBorderHardware(hit,spec.damage);
  else if(hit?.ashbyPod)damageAshbyPod(hit,spec.damage,end);

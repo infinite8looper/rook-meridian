@@ -946,6 +946,8 @@ Object.assign(VoiceBank.clips,{
   "Kade\nElias, give him the channel. I can see him at the wheel from here.": "assets/voices/a83c42bfc0a75efcdcf6.mp3",
   "Kade\nCaptain! Ellis, can you raise the bridge?": "assets/voices/cb2a39dd6d6b4c643adb.mp3",
   "Kade\nI see the far side. Take the president through first. Leave the receiver on until we lose this system.": "assets/voices/d6808d89d398e9b90e17.mp3",
+  "Kade\nElias, follow Greyfin to the Hearth gate. Stay on the captain\u2019s course.": "assets/voices/019cb73b13ad17f9e61c.mp3",
+  "Ward\nElias, take the Hearth gate. We\u2019ll follow you through.": "assets/voices/4c1e68d7044576e57b06.mp3",
   "Kade\nElias, come back towards Greyfin. You\u2019re six kilometres from the ship and I can\u2019t cover both of you.": "assets/voices/b50d94e1a91270cec7d0.mp3",
   "Strider\nTwo capital ships across the gate. Our launch has casualties and I can\u2019t raise her engine room. Cover the launch while we clear her people off.": "assets/voices/97fe139590d8a3442326.mp3",
   "Kade\nThe last boat\u2019s away. The Greyfin is still moving in. Captain, you\u2019ve left the formation.": "assets/voices/fa0131d88bdc44f4ca8c.mp3",
