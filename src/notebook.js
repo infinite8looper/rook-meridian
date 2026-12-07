@@ -91,6 +91,7 @@ function recordScannedVessel(e,hullIndex,system){
 }
 function observeContact(e,source,system=p.system){
  if(!e||e.dead||e.docked)return false;
+ if(e.plasmaFeed)return recordObservation('installation',[system,e.name],e.name,source,{plasmaFeed:true},system);
  if(e.cityGun!=null){
   const report=e.scanReport?.weapons,details={cityGun:e.cityGun};
   if(report?.length===8)details.emitterScan=report.map(gun=>gun.condition??100);
@@ -217,6 +218,7 @@ function notebookNote(e){
   const lost=e.gateGunScan.flatMap((condition,i)=>condition===0?[i+1]:[]);
   return 'My scan identified ten turret sockets on the gate.'+(lost.length?' Empty sockets: '+lost.join(', ')+'.':' All ten mounts were present.');
  }
+ if(e.plasmaFeed)return 'A shield generator on the outer rim. All three feed the two membranes across the vent.';
  if(e.cityGun!=null){
   const note='I counted four towers from above. Under the spars I found another gun looking straight down at me.';
   if(!e.emitterScan)return note;
@@ -422,6 +424,7 @@ function notebookModel(e,r){
   const solar={builtGate:{id:e.builtGateId,loadout},fittingHealth:p.builtGateCases?.[e.builtGateId]?.health,pos:position,builtScale:size,yaw:0,pitch:0,roll:0};
   return {mesh:Models.builtGate('body'),size,position,fieldOnly:true,extra:()=>drawBuiltGate(solar,r,gameClock)};
  }
+ if(e.plasmaFeed)return {mesh:Landmarks.lairEmitter(true),size:.065};
  if(e.cityGun!=null){
   const size=.005,platform={...e,spherePart:'cityGun',scale:1,pos:[0,0,0]};
   const visitor={mesh:(key,make,pos,k,basis,...material)=>r.mesh(key,make,V.mul(pos,size),k*size,basis,...material),

@@ -81,6 +81,7 @@ function scanShip(e){
  if(e.freightPods)Object.assign(e.scanReport,{ship:e.vesselClass,role:e.convoy||e.freightSlot!==undefined?'Convoy transport':'Freight transport',destination:DisplayNames.text(getE(e.routeDestination)?.name||'Pittsburgh')});
  if(e.freightCrew)e.scanReport.pilot=freightCrews[e.freightCrew].speaker;
  if(e.walkerPacket)e.scanReport.destination=e.packetOutbound||e.npcPort?.phase==='launch'?laneRoutePort(packetRoute(e).fold)?.name:packetRoute(e).hub;
+ if(e.plasmaFeed)describePlasmaFeed(e);
  if(e.cityGun!=null)Object.assign(e.scanReport,{ship:e.name,shieldType:'No shield fitted',capacitor:null});
  if(e.cityPatrol)Object.assign(e.scanReport,{role:e.passSlot?'Assault wing':'Assault leader',activity:(e.cruise?'Cruise approach':e.outerRaid!=null?'Outer sphere patrol':'City defense')+' · D10',magazines:sphereInterceptorStores(e)});
  if(e.escortFit)updateSphereEscortReport(e);

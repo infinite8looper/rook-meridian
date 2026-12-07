@@ -96,9 +96,14 @@ function updateCoreReturn(s){
  if(gap<=500&&!r.dockOrder){r.dockOrder=true;selectExpedition();save()}
  if(gap<=100&&!r.apertureHeld){r.apertureHeld=true;save()}
 }
-function shellWingDamage(s,e){
+function shellWingDamage(s,e,priorHull,priorShield){
  const r=s.plasmaWatch;
- e.health=Math.max(e.health,e.maxHealth*.05);
+ // M12 uses maximum hull loss: .95 before contact, zero through the briefing,
+ // .99 on the generator run, and .95 again on the way back out.
+ let floor=.05;
+ if(r.contactAt!=null&&r.exitAt==null)floor=s.phase==='approach'?1:.01;
+ e.health=Math.max(e.health,Math.min(priorHull,e.maxHealth*floor));
+ e.shield=Math.max(e.shield,Math.min(priorShield,plasmaEscortShield*floor));
  if(r.inside||r.revealAt==null)return;
  for(const n of [70,40,10]){
   if(e.health>e.maxHealth*n/100)continue;

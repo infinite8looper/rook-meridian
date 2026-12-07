@@ -1012,7 +1012,7 @@ function expeditionLoss(e,credit){
  if(credit&&!paid.includes(key)){paid.push(key);p.kills++}
  if(e.plasmaGuard&&s.plasmaWatch)reinforcePlasmaSector(e,s);
  if(e.lairFeed&&s.plasmaWatch)for(const role of ['ward','kade']){
-  const wing=expeditionShip(role);if(wing)wing.health=Math.max(wing.health,wing.maxHealth*.9);
+  const wing=expeditionShip(role);if(wing)wing.health=Math.min(wing.maxHealth,wing.health+wing.maxHealth*.9);
  }
  if(s.cedarFlight&&role.startsWith('rearGun')&&!s.cedarFlight.debrief)queueFlightOrders(s.cedarFlight,'cedarKill');
  if(e.cedarDefense&&s.silverFlight?.battle){const b=s.silverFlight.battle;b.defendersLost=(b.defendersLost||0)+1}

@@ -54,6 +54,7 @@ function npcSalvoDamage(e,weapon,count){
  return weapon.damage*output/Math.sqrt(Math.max(1,count)*.65+.35);
 }
 function npcWeaponMounts(e,includeDestroyed=false){
+ if(e.plasmaFeed)return [];
  if(e.cityGun!=null||e.outerBattery!=null)return Array.from({length:defenseGunCount(e)},(_,i)=>sphereEmitterMount(e,i))
   .filter(m=>includeDestroyed||e.fittingHealth?.[m.key]!==0);
  if(surveyedBuiltGate(e))return builtGateGunMounts(e,includeDestroyed);

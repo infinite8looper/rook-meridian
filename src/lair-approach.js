@@ -38,10 +38,11 @@ const plasmaCloudLighting={
    [{axis:weather.axis,rgb:V.mul(weather.flashColor,weather.power)}]:[]};
  }
 };
+const plasmaEscortShield=150;
 function buildPlasmaEscorts(){
  const heading=tidehavenBearing([.7809,0,.6247,0]);
  for(const [i,role] of ['kade','ward'].entries()){
-  rescueActor(role,i?'Ellis Ward':'Nami Kade',i?5:6,plasmaPoint(...plasmaWingFixes[i]),i?830:900,false,heading);
+  rescueActor(role,i?'Ellis Ward':'Nami Kade',i?5:6,plasmaPoint(...plasmaWingFixes[i]),i?830:900,false,{...heading,shield:plasmaEscortShield});
  }
 }
 function movePlasmaEscort(e,s,dt){
