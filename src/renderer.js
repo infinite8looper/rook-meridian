@@ -223,6 +223,7 @@ class SpaceRenderer{
     }
     return nebulaLight(tint*(.28+1.85*light)+dust*vec3(.48,.44,.37),dir);
   }`;
+  const hazeColour=index=>'vec3('+orbitalHazeColours[index].map(channel=>channel.toFixed(2)).join(',')+')';
   this.geo=program(commonGL+`
   attribute vec3 aP,aN,aC,aSpeech,aSpeechN; attribute float aE; attribute vec2 aUV; varying vec2 surfaceUV; uniform mat3 orient; uniform vec3 relativePos,scale; varying vec3 normal,col,loc,fromEye,localN; varying float em;
   uniform vec2 hullFinish;uniform vec4 fault,grain,jointRotation;uniform float rockVein,jawOpen,sleeveJoint,fittedSpeech;
@@ -332,7 +333,7 @@ class SpaceRenderer{
        base=mix(base*(1.-.24*shadow*cloudCover),clouds.rgb,clouds.a*cloudCover);
      }
      float rim=pow(1.-clamp(dot(nn,view),0.,1.),3.0);
-     vec3 haze=vec3(.25,.58,1.);
+     vec3 haze=${hazeColour(0)};
      if(surfaceType==6){
       haze=vec3(0.);
       vec3 localSun=vec3(dot(orient[0],light),dot(orient[1],light),dot(orient[2],light));
@@ -342,12 +343,12 @@ class SpaceRenderer{
       float ridge=dot(sphereSample(tex,bUV).rgb-sphereSample(tex,aUV).rgb,vec3(.25,.59,.16));
       nd=clamp(nd+ridge*.95*hasTex,-1.,1.);
      }
-     if(surfaceType==1)haze=vec3(.47,.72,.88);
-     if(surfaceType==2)haze=vec3(.91,.54,.29);
-     if(surfaceType==3)haze=vec3(.52,.23,.12);
-     if(surfaceType==4)haze=mix(vec3(.6,.58,.52),base,.38);
+     if(surfaceType==1)haze=${hazeColour(1)};
+     if(surfaceType==2)haze=${hazeColour(2)};
+     if(surfaceType==3)haze=${hazeColour(3)};
+     if(surfaceType==4)haze=mix(${hazeColour(4)},base,.38);
      if(surfaceType==5){
-       haze=vec3(.91,.57,.29);
+       haze=${hazeColour(5)};
        vec3 weights=pow(abs(l),vec3(6.));weights/=weights.x+weights.y+weights.z;
        vec3 air=orbitalTile(weatherMap,l*6.+vec3(.18,.07,-.08)*weatherPhase,weights);
        float cloud=smoothstep(.43,.79,dot(air,vec3(.25,.60,.15)))*weatherReady;

@@ -25,6 +25,7 @@ export const scenes={
  'waystation-nine-berth':{kind:'orbitalApproach',port:'Newark Station',distance:135},
  'hearth-landing-ring':{kind:'orbitalApproach',port:'Manhattan',distance:180},
  'hearth-from-juniper-lane':{kind:'laneHorizon'},
+ 'hearth-banked-horizon':{kind:'bankedHorizon',port:'Manhattan',viewport:{width:1920,height:1080}},
  'golden-hollow-horizon':{kind:'twinWorld',system:'Omicron Gamma',port:'Crete',sunlit:true},
  'amber-beacon-horizon':{kind:'twinWorld',system:'Unknown Alpha',port:'Survey 01'},
  'greyhaven-orbital-lane':{kind:'laneHorizon',system:'Leeds',port:'Leeds',lane:['gate:Edinburgh → Leeds',13]},

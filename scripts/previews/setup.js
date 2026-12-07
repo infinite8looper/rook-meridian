@@ -60,6 +60,14 @@ async function preparePreview(scene){
   pointShip(V.add(V.mul(inward,Math.cos(limb)),V.mul(tangent,Math.sin(limb))));
   flight.view='cockpit';focusId=body.id;
   paint=()=>{renderFlightFrame(0);updateHUD()};
+ }else if(scene.kind==='bankedHorizon'){
+  p=newPilot('free');p.port=null;spawnLocal();enterFlight();
+  const globe=laneRoutePort(scene.port);
+  if(globe?.kind!=='planet')throw Error('Missing planet for banked orbital flight');
+  flight.pos=V.add(globe.pos,[0,globe.r*1.017,0]);flight.view='chase';
+  Object.assign(flight,{yaw:0,pitch:-.26,roll:.36,cam:null});
+  flight.direction=V.basis(flight.yaw,flight.pitch,flight.roll);
+  paint=()=>{renderFlightFrame(0);updateHUD()};
  }else if(scene.kind==='portApron'){
   p=newPilot('free');Object.assign(p,{system:scene.system,port:scene.port});spawnLocal();stationPage('concourse');
   if(dockVista?.port.name!==scene.port)throw Error('Did not reach the landing concourse at '+scene.port);
