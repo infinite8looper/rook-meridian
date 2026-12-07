@@ -17,13 +17,17 @@ function pilotHullFinish(){
  return hullFinish(hash([p.slot,p.hullRegistry??'original',p.hullSerial||0,p.ship].join('/')));
 }
 const npcHullFinishes=new WeakMap();
-function npcHullFinish(e){
- let finish=npcHullFinishes.get(e);
- if(finish)return finish;
+function npcHullIdentity(e){
+ if(e.bountyRegistry)return 'bounty/'+e.bountyRegistry;
  // These keys exist before the first flight frame and survive a sector rebuild.
  const slot=['patrolSlot','asterSerial','haulSlot','packetSlot','shelfSlot','siltSlot','frontierSlot','bountySlot','regionalSlot'].find(key=>e[key]!=null);
  const key=slot?slot+'/'+e[slot]:e.mission?'mission/'+(p.mission?.index??'')+'/'+e.name:e.hullBirth;
- finish=hullFinish(hash([p.system,e.model,key??e.id].join('/')));
+ return key??e.id;
+}
+function npcHullFinish(e){
+ let finish=npcHullFinishes.get(e);
+ if(finish)return finish;
+ finish=hullFinish(hash([p.system,e.model,npcHullIdentity(e)].join('/')));
  npcHullFinishes.set(e,finish);
  return finish;
 }

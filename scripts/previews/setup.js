@@ -428,11 +428,16 @@ async function preparePreview(scene){
   paint=()=>renderWickGlass(0);
   }
  }else if(scene.kind==='scanNotebook'){
-  p=newPilot('free');spawnLocal();enterFlight();
-  const planet=world.find(e=>e.kind==='planet');flight.pos=V.add(planet.pos,[planet.r+400,0,0]);updateDiscoveries();
-  const trader=add('traffic','Outer watch',V.add(flight.pos,[60,0,0]),{model:7,hullIndex:7,cargo:{Water:2}});
-  prepareNpc(trader);scanShip(trader);openPage('notebook');
-  if(!counter.view||!notebookRows.some(([,e])=>e.type==='goods'&&e.name==='Water'))throw Error('Missing scanned cargo in the pilot notebook');
+  startPilot('free');arrive('Texas');
+  const trader=world.find(e=>e.kind==='traffic'&&e.model===7&&e.regionalSlot!=null);
+  if(!trader)throw Error('Missing the scheduled Texas freight convoy');
+  flight.pos=V.add(trader.pos,[60,0,0]);focusId=trader.id;scanTarget();save();
+  startPilot('free');openPage('notebook');
+  const rows=notebookRows,record=rows.find(([,e])=>e.type==='vessel'&&e.name===trader.name);
+  if(!record||!Object.keys(trader.scanReport.cargo).some(name=>rows.some(([,e])=>e.type==='goods'&&e.name===name)))
+   throw Error('Missing the scanned convoy or its manifest after reopening the pilot');
+  doAction('bookentry:'+rows.indexOf(record));
+  if(counter.view?.mode?.hullFinish?.join('/')!==record[1].hullFinish.join('/'))throw Error('Notebook lost the scanned hull finish');
   clearTimeout(notify.timer);$('#toast').classList.remove('show');
   counter.heading=.8;counter.tilt=.28;counter.zoom=.90;counter.spin=false;paint=()=>viewerFrame(0);
  }else if(scene.kind==='galleryCar'){

@@ -176,9 +176,9 @@ On **Command interception**, the command ship ejects the original recall drum. A
 
 ## Rook’s notebook
 
-Open **Pilot log → Rook’s notebook**, or tap **Controls → Ship → Notebook** in flight. A close visual identification records a hull or location. Scanning another ship reveals the equipment and cargo you identify on board. Dealer inspections, recovered artifacts, and equipment from your own locker also leave entries. The record stays with that pilot after a sale or a jump. Drag a model to turn it, use the zoom buttons to inspect it, and select a category to browse discoveries.
+Open **Pilot log → Rook’s notebook**, or tap **Controls → Ship → Notebook** in flight. A close visual identification records a hull or location. Scanning a ship reveals its equipment and cargo. Under **Scanned ships**, select an individual vessel to inspect its paint, worn panels and surviving weapon mounts. Scanning that vessel again updates its record. Dealer inspections, recovered artifacts, and equipment from your own locker also leave entries. The record stays with that pilot after a sale or a jump. Drag a model to turn it, use the zoom buttons to inspect it, and select a category to browse discoveries.
 
-![The fitted Waylark in Rook’s notebook, with entries from an actual freighter scan](https://infinite8looper.github.io/rook-meridian/previews/pilot-notebook.webp?capture=ebe3a0cd382b28da)
+![Rook’s notebook and its interactive ship model](https://infinite8looper.github.io/rook-meridian/previews/pilot-notebook.webp?capture=ebe3a0cd382b28da)
 
 Waystation Nine runs a passenger car between platforms on its outer gallery. The lit compartments, access hatches, wing lights and engine lines are part of the live flight models.
 

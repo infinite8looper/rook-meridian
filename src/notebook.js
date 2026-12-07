@@ -1,6 +1,6 @@
 'use strict';
 
-const notebookGroups={ship:'Ships',encounterHull:'Encountered hulls',capital:'Capital ships',installation:'Installations',consignment:'Mission cargo',gun:'Guns',launcher:'Launchers',hardware:'Hardware',cartridge:'Ammunition',goods:'Cargo',artifact:'Artifacts',planet:'Planets',station:'Stations',wreck:'Wrecks',gate:'Passages',hole:'Jump holes',lane:'Trade lanes'};
+const notebookGroups={ship:'Ships',vessel:'Scanned ships',encounterHull:'Encountered hulls',capital:'Capital ships',installation:'Installations',consignment:'Mission cargo',gun:'Guns',launcher:'Launchers',hardware:'Hardware',cartridge:'Ammunition',goods:'Cargo',artifact:'Artifacts',planet:'Planets',station:'Stations',wreck:'Wrecks',gate:'Passages',hole:'Jump holes',lane:'Trade lanes'};
 let notebookGroup='all',notebookChoice='',notebookRows=[];
 
 function recordObservation(type,id,name,source,details={},system=p.system){
@@ -63,6 +63,27 @@ function recordPilotInventory(){
  for(const item of cartridges.values())if(roundsAboard(item)>0)observeCartridge(item,'Magazine inventory');
  for(const a of U.artifacts)if(p.artifacts?.[a.id])recordObservation('artifact',a.id,a.name,'Recovered artifact',{},p.artifacts[a.id].system||a.system);
 }
+// A class sketch survives every sighting. A deliberate scan also keeps the
+// individual hull, its paint, the fittings still attached, and their local aim.
+function recordScannedVessel(e,hullIndex,system){
+ const id=[system,e.model,npcHullIdentity(e)],report=e.scanReport;
+ const key=JSON.stringify(['vessel',id]),fresh=!Object.hasOwn(p.notebook,key);
+ const guns=npcWeaponMounts(e).map(({index,slot,key,turret})=>({index,slot,key,turret}));
+ const launchers=npcLauncherMounts(e).map(({index,key})=>({index,key}));
+ const mountAim={};
+ for(const mount of guns){
+  const pose=npcMountPose(e,mount,guns);
+  mountAim[mount.key]={axis:localWeaponAxis(pose.axis,pose.socketBasis)};
+ }
+ const fit={scale:e.scale||pilotHullScale,mountAim,guns,launchers};
+ for(const field of ['launcherIndex','disruptorIndex','missileStock','disruptorStock','torpedoStock','rackFeed','depotTube','selvedgeTube','escortFit']){
+  if(e[field]!=null)fit[field]=field==='escortFit'?JSON.parse(JSON.stringify(e[field])):e[field];
+ }
+ p.notebook[key]={type:'vessel',id,name:e.name,system,source:'Ship scan',hullIndex,model:e.model,
+  hullFinish:npcHullFinish(e).slice(),paint:skinFor(e),fit,faction:report.faction,cargo:scanCargoText(report),
+  fittings:[...report.weapons,...(report.launchers||[])].map(m=>({label:m.label,name:m.name,condition:m.condition??100}))};
+ return fresh;
+}
 function observeContact(e,source,system=p.system){
  if(!e||e.dead||e.docked)return false;
  if(e.cityGun!=null){
@@ -118,6 +139,7 @@ function observeContact(e,source,system=p.system){
   if(entry&&e.scanReport&&!entry.scan){
    entry.scan={name:e.name,system,faction:e.scanReport.faction,weapon:e.scanReport.weapon,cargo:scanCargoText(e.scanReport)};
   }
+  if(entry&&source==='Ship scan'&&e.scanReport)return recordScannedVessel(e,index,system)||added;
   return added;
  }
  if(e.artifact||!['planet','station','wreck','gate','hole','lane'].includes(e.kind))return false;
@@ -163,6 +185,10 @@ function notebookHoleDestination(e){
  return e.destination||e.name?.match(/^(.+) jump hole(?: [AB])?$/)?.[1];
 }
 function notebookNote(e){
+ if(e.type==='vessel'){
+  const ship=U.ships[e.hullIndex].name;
+  return 'I picked up '+e.name+' in '+e.system+'. I counted '+e.fit.guns.length+(e.fit.guns.length===1?' working gun mount':' working gun mounts')+' on the '+ship+'. '+(e.cargo==='Empty commodity hold'?'The hold read empty.':'I copied the manifest before we parted. '+e.cargo+'.');
+ }
  if(e.builtGateId&&e.gateGunScan){
   const lost=e.gateGunScan.flatMap((condition,i)=>condition===0?[i+1]:[]);
   return 'My scan identified ten turret sockets on the gate.'+(lost.length?' Empty sockets: '+lost.join(', ')+'.':' All ten mounts were present.');
@@ -333,7 +359,15 @@ function validNotebookEntry(e){
  if(!e||!Object.hasOwn(notebookGroups,e.type)||typeof e.name!=='string')return false;
  if(e.type==='consignment'&&e.shape==='critical')return Number.isInteger(e.criticalId)&&!!criticalFreight[e.criticalId];
  if(e.type==='cartridge')return cartridges.has(e.id);
+ if(e.type==='vessel')return !!U.ships[e.hullIndex]&&Number.isInteger(e.model)&&!!Models.names[e.model]&&
+  Number.isFinite(e.fit?.scale)&&e.fit.scale>0&&Array.isArray(e.fit.guns)&&e.fit.guns.every(m=>U.guns[m?.index]&&Number.isInteger(m.slot))&&
+  Array.isArray(e.fit.launchers)&&e.fit.launchers.every(m=>U.secondaries[m?.index]);
  const list=wares(e.type);return !list||Number.isInteger(e.id)&&!!list[e.id];
+}
+function scannedFittings(e){
+ if(e.type!=='vessel')return '';
+ const rows=(e.fittings||[]).map(m=>'<tr><th scope="row">'+esc(m.label)+'</th><td>'+esc(m.name)+'</td><td>'+esc(m.condition===0?'Destroyed':m.condition+'%')+'</td></tr>').join('');
+ return '<section class="notebook-scan"><h3>Scanner record</h3><p>'+esc(e.faction)+'</p>'+(rows?'<table><thead><tr><th>Mount</th><th>Equipment</th><th>Condition</th></tr></thead><tbody>'+rows+'</tbody></table>':'')+'</section>';
 }
 function notebookPage(){
  notebookReconcile();const entries=Object.entries(p.notebook).filter(([,r])=>validNotebookEntry(r));
@@ -346,7 +380,7 @@ function notebookPage(){
  const tabs=[['all','All'],...Object.entries(notebookGroups).filter(([type])=>entries.some(([,r])=>r.type===type))];
  const body='<div class="notebook-tabs">'+tabs.map(([id,label])=>button(label,'bookgroup:'+id,'smallBtn '+(notebookGroup===id?'active':''))).join('')+'</div><div class="retail notebook-layout"><aside class="catalog"><div class="eyebrow">'+notebookRows.length+' recorded</div><div class="catalogList">'+notebookRows.map(([k,r],i)=>'<button class="catalogItem '+(k===key?'active':'')+'" data-action="bookentry:'+i+'"><b>'+esc(r.name)+'</b><small>'+esc(notebookGroups[r.type])+'</small></button>').join('')+'</div></aside><article class="product"><div class="prodhead"><div class="eyebrow">'+esc(e.source)+' · '+esc(e.system)+'</div><h2>'+esc(e.name)+'</h2></div>'+notebookMarketReport(e)+
  (firsthand?modelViewerControls()+'<h3>Rook’s notes</h3><p>'+esc(notebookNote(e))+'</p>':'')+
- (e.bellStation&&e.oreChart?hollisChartPlot(e.oreChart,true):'')+(e.bellStation?mineWatchNotes(e):'')+freightCorrespondence(e)+(wares(e.type)?'<p>'+esc(infoFor(e.type,wares(e.type)[e.id]))+'</p>':'')+'</article></div>';
+ scannedFittings(e)+(e.bellStation&&e.oreChart?hollisChartPlot(e.oreChart,true):'')+(e.bellStation?mineWatchNotes(e):'')+freightCorrespondence(e)+(wares(e.type)?'<p>'+esc(infoFor(e.type,wares(e.type)[e.id]))+'</p>':'')+'</article></div>';
  shell('Pilot log','Rook’s notebook',body);mountViewer(e);
 }
 function isLanternNotebookEntry(e){
@@ -468,6 +502,10 @@ function notebookModel(e,r){
   const finish=e.id===p.ship?pilotHullFinish():e.hullFinish;
   if(finish&&mesh.wearFaces)mode={mode:0,hullFinish:finish};
  }
+ else if(e.type==='vessel'){
+  mesh=shipMesh(e.model,e.paint);
+  if(mesh.wearFaces)mode={mode:0,hullFinish:e.hullFinish};
+ }
  else if(e.type==='encounterHull')mesh=shipMesh(e.model);
  else if(e.type==='gun'&&(item===sphereTowerGuns.wall||item===sphereTowerGuns.city)){mesh=Landmarks.choirGunEmitter();mode=7;texture='art/material-choir.webp'}
  else if(e.type==='gun'||e.type==='launcher')mesh=Items.weapon(item);
@@ -494,6 +532,13 @@ function notebookModel(e,r){
  else mesh=Models.gate();
  const {lo,hi}=contactTree(mesh),center=V.mix(lo,hi,.5),scale=4.4/Math.max(.01,...V.sub(hi,lo));
  const view={mesh,key:'notebook-'+JSON.stringify([e.type,e.id])+((e.walkerWreck&&e.model===34||e.texasDepot)?(e.rackOpen?'-empty':'-loaded'):''),size:scale,position:V.mul(center,-scale),mode,texture};
+ if(e.type==='vessel'){
+  const actor={...e.fit,model:e.model,pos:[0,0,0],yaw:0,pitch:0,roll:0},ratio=scale/actor.scale;
+  view.key+='-'+(e.paint||'stock');
+  view.extra=()=>visitNpcEquipment(actor,{
+   mesh:(key,build,pos,size,basis)=>r.mesh(key,build,V.add(view.position,V.mul(pos,ratio)),size*ratio,basis)
+  },e.fit);
+ }
  if(e.id==='greyhaven-tool-tin'){
   view.extra=()=>{
    for(const [part,at,basis] of [['nameplate',[0,0,0],V.basis()],['receipt',[0,0,0],V.basis()],['tray',[0,.081,0],V.basis()],

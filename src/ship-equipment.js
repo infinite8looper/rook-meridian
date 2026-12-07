@@ -409,7 +409,7 @@ function visitFreightPanels(e,r){
 function starkillerRack(e){
  return portableRackFrame(e.model,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,true,.47,U.secondaries[depotTorpedoIndex],.34,false,vesselHullMesh(e));
 }
-function visitNpcEquipment(e,r){
+function visitNpcEquipment(e,r,scannedFit=null){
  if(e.tidalPursuit||e.tidalGuns){visitTidalGuns(e,r);return}
  if(cedarGunLayout(e)){if(e.cedarMissileBattery)visitCedarMissileTurrets(e,r);visitCedarGunTurrets(e,r);return}
  if(e.caseWing&&surveyedPursuit())drawWardRail(r,e);
@@ -432,7 +432,7 @@ function visitNpcEquipment(e,r){
   const rack=sphereEscortDispenser(e,type);
   r.mesh('dispenser-'+rack.spec.id,()=>rack.mesh,rack.center,rack.size,rack.axes);
  }
- const launchers=npcLauncherMounts(e);
+ const launchers=scannedFit?.launchers??npcLauncherMounts(e);
  for(const mount of launchers){
   if(mount.key==='depotTube'){
    const rack=starkillerRack(e),spec=U.secondaries[mount.index];r.fitting?.(mount);
@@ -450,7 +450,7 @@ function visitNpcEquipment(e,r){
    r.mesh('rack-round-'+spec.registry,()=>Items.projectile(spec),pos,.26,rack.basis);
   }
  }
- const mounts=npcWeaponMounts(e);
+ const mounts=scannedFit?.guns??npcWeaponMounts(e);
  for(const mount of mounts){const spec=U.guns[mount.index],pose=npcMountPose(e,mount,mounts),age=simTime-(e.mountFired?.[mount.key]??-100);
  const breakup=foundryBreakupAge(e);
  if(breakup!=null){

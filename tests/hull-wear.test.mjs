@@ -59,3 +59,43 @@ test('an unregistered ambient birth survives the shared combat snapshot without 
  assert.ok(run('a.hullBirth!==b.hullBirth&&saved.hullBirth===a.hullBirth&&identity===restored'));
  assert.ok(run('a.damageId==null&&c.damageId==null'));
 });
+
+test('scanning two Oathkeepers keeps two inspectable hulls, their paint, surviving fittings and separate manifests after a reload',()=>{
+ const {run}=game();
+ run(`arrive('Texas');
+  const [lead,wing]=world.filter(e=>e.regionalSlot!=null&&e.model===5),hulls=()=>Object.values(p.notebook).filter(entry=>entry.type==='vessel');
+  const read=e=>{flight.pos=[e.pos[0],e.pos[1],e.pos[2]-45];focusId=e.id;scanTarget()};
+  observeContact(lead,'Visual identification');const before=hulls().length;
+  lead.cargo={Water:3};wing.cargo={Food:7};
+  read(lead);read(wing);
+  const first=hulls().find(v=>v.name===lead.name),second=hulls().find(v=>v.name===wing.name);
+  const firstkey=JSON.stringify(['vessel',first.id]);
+  const count=hulls().length,paint=skinFor(lead),expectedFinish=String(npcHullFinish(lead));
+  const fit=npcWeaponMounts(lead)[0];lead.fittingHealth={...lead.fittingHealth,[fit.key]:0};lead.cargo={Water:1};read(lead);
+  const updated=p.notebook[firstkey],countAfter=hulls().length;save();startPilot('free');
+  const persisted=p.notebook[firstkey],meshes=[];
+  const view=notebookModel(persisted,{mesh:(key,build,pos,size,basis)=>meshes.push([key,pos,size,basis])});view.extra();
+  mountViewer=entry=>{globalThis.reviewedHull=entry};notebookGroup='vessel';notebookChoice=firstkey;notebookPage();`);
+ assert.ok(run('before===0&&count===2&&countAfter===2'));
+ assert.ok(run('firstkey!==JSON.stringify(["vessel",second.id])&&String(second.hullFinish)!==expectedFinish'));
+ assert.ok(run('persisted.paint===paint&&String(view.mode.hullFinish)===expectedFinish&&view.mesh===shipMesh(lead.model,paint)'));
+ assert.ok(run('!persisted.fit.guns.some(m=>m.key===fit.key)&&meshes.filter(([key])=>key.startsWith("mounted-gun-")).length===persisted.fit.guns.length'));
+ assert.ok(run('scannedFittings(persisted).includes("Destroyed")&&second.cargo.includes("7 × Food")&&persisted.cargo.includes("1 × Water")&&notebookNote(persisted).includes(lead.name)'));
+ assert.ok(run('reviewedHull===persisted&&notebookRows.length===2&&Object.values(p.notebook).some(v=>v.type==="ship")'));
+});
+
+test('later bounty legs retain both leaders in the notebook even when the same hull and formation seat recur',()=>{
+ const {run}=game();
+ run(`arrive('Cambridge');const home=world.find(e=>e.kind==='station');p.port=home.name;mode='station';
+  let contract;for(boardSeed=0;!contract&&boardSeed<300;boardSeed++)contract=jobs().find(j=>j.kind==='Bounty'&&j.steps.length===2);
+  startMission('job',0,contract);finishApproach();
+  const reach=()=>{flight.pos=V.add(obj().pos,[0,0,-2100]);updateBounty(.05)};
+  const read=e=>{flight.pos=V.add(e.pos,[0,0,45]);focusId=e.id;scanTarget();return JSON.stringify(['vessel',[p.system,e.model,npcHullIdentity(e)]])};
+  reach();const one=obj(),first=read(one);hurt(one,1e6,1e6,'laser');reach();
+  const lead=()=>world.find(e=>!e.dead&&e.bountySlot===0);
+  const two=lead(),second=read(two);
+  save();startPilot('free');const reopened=read(lead());`);
+ assert.ok(run('one.model===two.model&&one.bountySlot===two.bountySlot&&first!==second&&reopened===second'));
+ assert.ok(run('p.notebook[first].name===one.name&&p.notebook[second].name===two.name'));
+ assert.ok(run('String(p.notebook[first].hullFinish)!==String(p.notebook[second].hullFinish)'));
+});

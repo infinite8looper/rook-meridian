@@ -292,7 +292,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .notebook-tabs button.active{border-color:var(--signal);color:#fff1bc}
 .notebook-layout .modelbox{height:clamp(215px,42vh,540px)}
 .notebook-market summary{min-height:32px;line-height:32px;cursor:pointer}
-.notebook-market table{border-collapse:collapse}
+.notebook-market table,.notebook-scan table{border-collapse:collapse}
+.notebook-scan :is(td,th){padding:3px 8px;text-align:left}
+.notebook-scan tr>:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .notebook-market th,.notebook-market td{padding:3px 8px;text-align:right;font-variant-numeric:tabular-nums}
 .notebook-market th:first-child{text-align:left}
 @media(pointer:coarse){.notebook-market summary{min-height:44px;line-height:44px}}

@@ -154,6 +154,7 @@ function spawnBountyWing(st,s){
   const pos=V.add(anchor,[(slot%2?1:-1)*(125+135*slot),80*slot,110*slot]);
   const e=makeEnemy(pos,true,i,{enemyName:prefix+' '+(i+1),model:saved?.model});
   e.passSlot=i;e.bountyLeg=st.leg;e.bountySlot=i;
+  e.bountyRegistry=JSON.stringify([s.registry??'legacy',p.mission.def.bountySeed,st.leg,i]);
   if(saved)Object.assign(e,saved);
   ships.push(e);
  }
