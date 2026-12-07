@@ -47,6 +47,7 @@ def main():
         metadata_path.write_text(json.dumps(metadata,indent=2)+'\n')
         clips={r['key']:'assets/voices/'+hashlib.sha256(r['key'].encode()).hexdigest()[:20]+'.mp3' for r in catalog if (ROOT/'assets/voices'/(hashlib.sha256(r['key'].encode()).hexdigest()[:20]+'.mp3')).exists()}
         (ROOT/'src/voice-clips.js').write_text('/* Recorded dialogue; provenance in assets/voice-takes.json. */\nObject.assign(VoiceBank.clips,'+json.dumps(clips,indent=2)+');\n')
+        subprocess.run(['node','scripts/voice-review.cjs'],cwd=ROOT,stdout=subprocess.DEVNULL,check=True)
     print(json.dumps({'installed':args.install,'count':len(plan),'takes':[{k:v for k,v in take.items() if k!='recipe'} for take in plan]},indent=2))
 
 if __name__=='__main__':main()

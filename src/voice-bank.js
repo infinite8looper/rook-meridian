@@ -1,5 +1,7 @@
 /* Offline takes are replaceable without changing dialogue or runtime code. */
 globalThis.VoiceBank={clips:{},
+ arrivalLine:system=>'Jump complete. '+system+' system.',
+ frostlineFog:'Ice nebula. Visibility reduced.',
  key:(line,speaker='')=>String(speaker).trim()+'\n'+String(line).trim(),
  canonical(speaker=''){return ({'Vale':'Kojo Vale','Rook':'Elias Rook','Ward':'Ellis Ward','Kade':'Nami Kade','Quill':'Rowan Quill','Hollis':'Denny Hollis','Senet':'Mara Senet','Ada':'Ada Linn','Ena':'Ena Senda'})[speaker]||speaker},
  selectVoice(speaker,voices){const profile=this.profile(speaker),pool=voices.filter(v=>/^en(\b|[-_])/i.test(v.lang)).sort((a,b)=>a.name.localeCompare(b.name));return profile.names.map(name=>pool.find(v=>v.name.includes(name))).find(Boolean)||pool[profile.slot%pool.length]||null},

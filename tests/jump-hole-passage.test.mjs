@@ -15,7 +15,10 @@ function departure(){
 
 test('a normal hole holds the accepted pose, changes system at seven seconds and brakes along the reciprocal solar',()=>{
  const run=departure();
- run(`let calls=0;const oldSay=say;say=function(line){if(line.startsWith('Jump complete.'))calls++;return oldSay(...arguments)};updateFlight(6.988);`);
+ run(`let calls=0,arrivalVoice;const oldSay=say;say=function(line,speaker){
+  if(line.startsWith('Jump complete.')){calls++;arrivalVoice=VoiceBank.key(line,speaker)}
+  return oldSay(...arguments)
+ };updateFlight(6.988);`);
  assert.ok(run("p.system==='Hamburg'&&jumpPresentation().opacity===1&&JSON.stringify(original)===JSON.stringify([...flight.pos,flight.yaw,flight.pitch,flight.roll])"));
  run('updateFlight(.012);const port=transit.e,end=transit.end.slice(),axis=V.basis(port.yaw,port.pitch,port.roll)[2];');
  assert.ok(run("p.system==='Frankfurt'&&port.portalIndex===1&&jumpPresentation().ordinaryHole&&jumpPresentation().tunnelSeed===seed&&transit.passagePhase==='in'&&Math.abs(jumpPresentation().phase-7)<1e-7"));
@@ -28,8 +31,20 @@ test('a normal hole holds the accepted pose, changes system at seven seconds and
  assert.ok(run('jumpPresentation().opacity<1e-8'));
  run('updateFlight(.6);');
  assert.ok(run('dist(flight.pos,end)<1e-7&&flight.speed<1e-7&&!!transit&&calls===1'));
+ assert.ok(run("arrivalVoice===VoiceBank.key(VoiceBank.arrivalLine('Frankfurt'),'Ship computer')&&!!VoiceBank.clips[arrivalVoice]"));
  run('updateFlight(.99);manualFlight();const guarded=!!transit;updateFlight(.01);');
  assert.ok(run('guarded&&!transit&&flight.holeArrivalRest&&dist(flight.pos,end)<1e-7&&flight.speed===0&&!port.holeDoor'));
+});
+
+test('every charted destination has its own recorded arrival in the ship computer voice',()=>{
+ const {run}=game();
+ assert.ok(run(`new Set(U.systems.map(system=>VoiceBank.clips[VoiceBank.key(VoiceBank.arrivalLine(system.name),'Ship computer')])).size===U.systems.length&&
+  U.systems.every(system=>!!VoiceBank.clips[VoiceBank.key(VoiceBank.arrivalLine(system.name),'Ship computer')])`));
+ run(`arrive('Alaska');const destinationCall=radio.line;const controlSpeaker=radio.speaker;
+  flight.pos=[15000,0,0];lastHazard='';radio=null;updateEnvironment(0);const warning=radio;
+  updateEnvironment(0);`);
+ assert.ok(run(`destinationCall===VoiceBank.arrivalLine('Alaska')&&controlSpeaker==='Ship computer'&&
+  warning===radio&&warning.line===VoiceBank.frostlineFog&&!!VoiceBank.clips[VoiceBank.key(warning.line,warning.speaker)]`));
 });
 
 test('the chase eye stays at its physical offset throughout the receiving brake at different frame rates',()=>{

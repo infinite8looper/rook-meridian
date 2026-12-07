@@ -1,5 +1,16 @@
 # Voice production
 
+## Reproducing the ship computer's arrival calls
+
+The `system-arrival` scene lists the 49 destination names and the Frostline ice advisory. Generate the catalog, then run the recorder with the existing Ship computer reference. The catalog key uses the saved system ID and the recording uses the displayed name. Open `docs/voice-review.html` and search for the name heard in the cockpit. Installing a take refreshes that page locally. The Pages build also generates its own copy.
+
+```sh
+node scripts/voice-catalog.cjs
+python3 scripts/record-qwen.py --speaker 'Ship computer' --scene system-arrival --limit 50 --output voice-production/system-arrival
+```
+
+For another performance of a single line, pass the canonical `--line` and `--seed-offset 1`. A name that needs a pronunciation guide can use `--spoken-text` on that one line. The recording recipe retains the actual model input and the pilot still sees the name from the chart. Listen for the final consonant where a name meets “system”, and check the pause on each side of the destination. Four Winds and Hollow Dusk use alternate takes. Sunward and Drift-31 have excess trailing silence trimmed. The ship computer's Frostline visibility advisory lasts 3.12 seconds, which lets it finish before the destination call.
+
 `assets/voice-catalog.json` is the dialogue recording list, with canonical keys, renamed spoken text, and character profiles. Regenerate after dialogue changes:
 
 ```sh

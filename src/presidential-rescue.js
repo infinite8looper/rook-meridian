@@ -69,6 +69,7 @@ const rescueTalk={
  fenceChallenge:['Directorate examiner','Greyfin, your pennant was struck from the register on Tuesday. Shut down both cruisers. I have your officers’ names in front of me.'],
  fenceReply:['Lane control','Gate watch to all stations. The ships alongside Greyfin are carrying live ammunition. Close the iris.'],
  frostRecall:['Kade','Elias, come back within four kilometres of my ship. We need your guns here.'],
+ frostGateRecall:['Kade','Elias, take the Frostline gate. We’ll follow you through.'],
  fenceBreak:['Kade','Ellis, take my left wing. Elias, those two on the gate have turned their guns on the cruiser. Break them off.'],
  fenceGlass:['Kade','Six heavy fighters behind the watch. See the white flash? I saw it over the receiving deck the night Hearth burned.'],
  fenceGuns:['Strider','The test ships are mine to answer for. My signature is on the order that let those guns aboard. Greyfin, give the fighters everything forward.'],

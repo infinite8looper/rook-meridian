@@ -666,7 +666,10 @@ function finishExpeditionLeg(){
   fileShellCalls(watch,key=>!['keelLeave','holeRequest','holeSignal','holeAnswer'].includes(key));
   queueExpedition(...watch.calls.filter(key=>['keelLeave','holeRequest','holeSignal','holeAnswer'].includes(key)&&radio?.flightOrder!==key));
  }
- if(p.mission?.expeditionState?.vigilArray?.gateWatch)rememberPrisonWing(p.mission.expeditionState);
+ if(p.mission?.expeditionState?.vigilArray?.gateWatch){
+  stopFrostlineRecall(p.mission.expeditionState.vigilArray);
+  rememberPrisonWing(p.mission.expeditionState);
+ }
  if(p.mission?.expeditionState?.prisonEscape){
   const s=p.mission.expeditionState;rememberPrisonWing(s);
   p.downriverBoats={escaped:[...(s.evacuated||[])],lost:s.lost.filter(role=>/^boat[0-2]$/.test(role)).map(role=>Number(role.slice(4)))};

@@ -27,5 +27,6 @@ const html=entry.replace(scriptTag,
  (tag,file)=>file===scripts[0][1]?'<script src="'+bundle+'?v='+digest+'" defer></script>':'');
 fs.writeFileSync(path.join(output,bundle),code);
 fs.writeFileSync(path.join(output,'index.html'),html);
+execFileSync(process.execPath,['scripts/voice-review.cjs','--output',path.join(output,'docs/voice-review.html')]);
 fs.writeFileSync(path.join(output,'.nojekyll'),'');
 console.log('Static build ready in '+output+'. '+scripts.length+' gameplay scripts share '+bundle+'.');

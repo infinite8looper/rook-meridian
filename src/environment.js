@@ -341,6 +341,7 @@ function updateEnvironment(dt){if(p.system==='Omicron Alpha')updateSiltSound(dt)
  const alertState=label||(signalOnly?'sensor interference':'');
  if(alertState!==lastHazard){
   if(environment.sheet&&environment.labels.length===1)notify('Entering '+siltSound.name+' · dust field');
+  else if(chartedPrison()&&label==='Frostline ice nebula · nebula')say(VoiceBank.frostlineFog,'Ship computer');
   else if(label)say('Caution. '+label+'. Check the local chart and watch your hull.','Ship computer');
   else if(signalOnly)say('Sensor range reduced.','Ship computer');
   lastHazard=alertState;

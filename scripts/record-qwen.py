@@ -15,6 +15,8 @@ def main():
     parser.add_argument('--speaker', default='Elias Rook')
     parser.add_argument('--limit', type=int, default=3)
     parser.add_argument('--line', help='Re-record one exact catalog line for this speaker')
+    parser.add_argument('--seed-offset', type=int, default=0, help='Choose another repeatable performance of the same line')
+    parser.add_argument('--spoken-text', help='Pronunciation spelling for the selected --line; captions keep the catalog text')
     parser.add_argument('--missing-only', action='store_true', help='Record only lines without an installed clip')
     parser.add_argument('--scene', help='Limit the session to lines tagged with this scene in the catalog')
     parser.add_argument('--catalog', type=Path, default=ROOT/'assets'/'voice-catalog.json')
@@ -22,6 +24,8 @@ def main():
     parser.add_argument('--output', type=Path, default=ROOT/'voice-production'/'qwen-recordings')
     parser.add_argument('--dry-run', action='store_true')
     args = parser.parse_args()
+    if args.spoken_text and not args.line:
+        parser.error('--spoken-text requires one exact --line')
     records = json.loads(args.catalog.read_text())
     identity = next((r['profile']['id'] for r in records if args.speaker in (r['speaker'],r['profile']['id'])),None)
     records = [r for r in records if r['profile']['id']==identity and (not args.scene or r.get('scene')==args.scene)]
@@ -53,12 +57,15 @@ def main():
     cards=[]
     for r in records:
         name=hashlib.sha256(r['key'].encode()).hexdigest()[:20]
-        seed=int(name[:8],16);identity=r['profile']['id'];reference,reftext,refhash=references[identity]
+        seed=(int(name[:8],16)+args.seed_offset) % (2**32)
+        identity=r['profile']['id'];reference,reftext,refhash=references[identity]
         recipe={'engine':'qwen3-tts','model':MODEL,'revision':Path(snapshot).name,'seed':seed,'speaker':identity,'text':r['text'],'reference_sha256':refhash,'reference_text':reftext}
+        if args.spoken_text:
+            recipe['spoken_text']=args.spoken_text
         destination=args.output/(name+'.mp3')
         if metadata.get(name+'.mp3')!=recipe or not destination.exists():
             mx.random.seed(seed);print('Recording '+identity+' / '+name,flush=True)
-            results=list(model.generate(text=r['text'],ref_audio=str(reference),ref_text=reftext,lang_code='English',max_tokens=1800))
+            results=list(model.generate(text=args.spoken_text or r['text'],ref_audio=str(reference),ref_text=reftext,lang_code='English',max_tokens=1800))
             samples=np.concatenate([np.asarray(result.audio) for result in results])
             if not np.isfinite(samples).all() or len(samples)<2400: raise ValueError('Invalid audio')
             wav=args.output/(name+'.wav');sf.write(str(wav),samples,results[0].sample_rate)

@@ -253,7 +253,7 @@ function updateSolarPassage(t,dt){
  }else if(t.passagePhase==='in'){
   placeReceivingPilot(t);
   if(previousAge<holeTunnelIn+holeBrake&&t.age>=holeTunnelIn+holeBrake)
-   say('Jump complete. '+p.system+' traffic control online.');
+   say(VoiceBank.arrivalLine(p.system),'Ship computer');
   if(t.age>=t.duration-1e-10){
    transit=null;flight.holeArrivalRest=true;flight.boost=false;save();
   }

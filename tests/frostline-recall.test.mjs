@@ -51,28 +51,77 @@ test('the 4 km and 900 m boundaries, combat state and Kade’s formation control
  assert.ok(run('edge&&progress&&returned&&joined&&calm'));
 });
 
-test('code entry replaces the battle counter after the second line and gate clearance ends the new one',()=>{
+test('code entry replaces the battle counter after the second line and gate clearance replaces it with the gate objective',()=>{
  const run=gateFlight();
  run(`until(()=>r.recall?.due!=null);const old=r.recall;
  old.heard.push('recall','recall','recall');for(const e of expeditionShips())if(e.gateOriginal){e.dead=true;s.lost.push(e.expeditionRole)}
  r.inRange=true;until(()=>s.phase==='codes');const during=r.recall===old&&r.recall.reason===24196;
  until(()=>r.heard.includes('codes'));const replaced=r.recall!==old&&r.recall.reason===24197&&!r.recall.heard.length;
  const mid=r.recall.due;reopen();const saved=r.recall.due===mid&&r.recall.reason===24197;
- until(()=>s.phase==='open');const ended=!r.recall&&!r.recallFailed&&mode==='flight';`);
+ until(()=>s.phase==='open');const ended=r.recall.reason===24178&&!r.recall.heard.length&&!r.recallFailed&&mode==='flight';`);
  assert.ok(run('during&&replaced&&saved&&ended'));
 });
 
-test('a recorded recall spends a warning only after its matching playback finishes, including after Continue',()=>{
+for(const [reason,order,take] of [[24196,'frostRecall','2457c96c012836f8467c'],[24178,'frostGateRecall','590cbfb96fdbb7821078']]){
+ test(order+' spends its warning only when the matching recorded playback finishes, including after Continue',()=>{
+  const run=reason===24178?openGateFlight():gateFlight();
+  run(`let speaking=false,head=.81,restoredOffset;
+  AudioDeck.speak=(line,speaker,offset)=>{speaking=true;restoredOffset=offset};
+  AudioDeck.isSpeaking=()=>speaking;AudioDeck.stopVoice=()=>{speaking=false};
+  AudioDeck.recordedTime=()=>head;radio=null;
+  const order=${JSON.stringify(order)},line=rescueTalk[order],key=VoiceBank.key(line[1],line[0]);
+  r.recall={reason:${reason},calls:[order],heard:[],due:r.clock+20,from:flight.pos.slice()};
+  updateFrostlineRecall(s);radio.time=0;updateFrostlineRecall(s);
+  const waiting=r.recall.heard.length===0;reopen();updateFrostlineRecall(s);
+  const resumed=restoredOffset===head&&radio.orderVoiced&&VoiceBank.clips[key].endsWith('${take}.mp3');
+  speaking=false;updateFrostlineRecall(s);const done=r.recall.heard.length===1&&!r.recall.calls.length;`);
+  assert.ok(run('waiting&&resumed&&done'));
+ });
+}
+
+function openGateFlight(){
  const run=gateFlight();
- run(`let speaking=false,head=.81,restoredOffset;
- AudioDeck.speak=(line,speaker,offset)=>{speaking=true;restoredOffset=offset};
- AudioDeck.isSpeaking=()=>speaking;AudioDeck.stopVoice=()=>{speaking=false};
- AudioDeck.recordedTime=()=>head;radio=null;
- const line=rescueTalk.frostRecall,key=VoiceBank.key(line[1],line[0]);
- r.recall={reason:24196,calls:['frostRecall'],heard:[],due:r.clock+20,from:flight.pos.slice()};
- updateFrostlineRecall(s);radio.time=0;updateFrostlineRecall(s);
- const waiting=r.recall.heard.length===0;reopen();updateFrostlineRecall(s);
- const resumed=restoredOffset===head&&radio.orderVoiced&&VoiceBank.clips[key].endsWith('2457c96c012836f8467c.mp3');
- speaking=false;updateFrostlineRecall(s);const done=r.recall.heard.length===1&&!r.recall.calls.length;`);
- assert.ok(run('waiting&&resumed&&done'));
+ run(`for(const e of expeditionShips())if(e.gateOriginal){e.dead=true;s.lost.push(e.expeditionRole)}
+ r.inRange=true;until(()=>s.phase==='open');`);
+ return run;
+}
+
+test('gate clearance arms a one-metre objective and resets all four warnings for 900 m of progress',()=>{
+ const run=openGateFlight();
+ run(`const gate=rescueGate(),atGate=d=>park(V.add(gate.pos,[d,0,0])),sample=()=>updateFrostlineRecall(s);
+ for(const e of expeditionHostiles())e.dead=true;
+ delete r.recall;atGate(1);sample();const edge=r.recall.due==null;
+ atGate(1.001);sample();const firstGrace=r.recall.due===r.clock+20;
+ atGate(1);r.clock=r.recall.due;sample();const returned=r.recall.due==null;
+ atGate(4000);sample();r.recall.heard=['old','old','old'];atGate(3100);r.clock=r.recall.due;sample();
+ const progressed=r.recall.due==null&&r.recall.heard.length===0;
+ sample();atGate(2201);k().pos=flight.pos.slice();r.clock=r.recall.due;sample();
+ const gateOnly=r.recall.calls[0]==='frostGateRecall'&&radio?.flightOrder==='frostGateRecall';
+ radio=null;r.recall.calls=[];flight.auto=k().id;flight.autoMode='formation';r.clock=r.recall.due;sample();
+ const joined=r.recall.calls.length===0;`);
+ assert.ok(run('edge&&firstGrace&&returned&&progressed&&gateOnly&&joined'));
+});
+
+test('Continue restores the gate transmission and failure follows completion of the fourth warning',()=>{
+ const run=openGateFlight();
+ run(`const firstDue=r.recall.due;reopen();const preserved=r.recall.due===firstDue;
+ until(()=>radio?.orderBook===r.recall&&r.recall.calls.length);tick();const remain=r.recall.reading;
+ reopen();tick();const resumed=radio.flightOrder==='frostGateRecall'&&Math.abs(radio.time-remain)<.15;
+ until(()=>r.recall.heard.length===3&&radio?.orderBook===r.recall&&r.recall.calls.length>0);
+ const alive=mode==='flight';until(()=>mode==='dead');const failed=r.recallFailed===24178;
+ startPilot('classic');const textOnLoad=mode==='dead'&&ui.innerHTML.includes(frostlineRecallFailure[24178]);`);
+ assert.ok(run('preserved&&resumed&&alive&&failed&&textOnLoad'));
+});
+
+test('a legacy open gate starts a fresh warning, a distant F3 keeps it and actual system exit cancels it',()=>{
+ const run=openGateFlight();
+ run(`delete r.recall;reopen();const gate=rescueGate();focusId=gate.id;keyFlight('F3',{});tick();
+ const waiting=r.recall.reason===24178&&r.recall.heard.length===0&&r.recall.due>r.clock&&!transit&&flight.auto===gate.id;
+ r.clock=r.recall.due;updateFrostlineRecall(s);const quiet=!r.recall.calls.length&&r.recall.due===r.clock+20;
+ manualFlight();r.clock=r.recall.due;updateFrostlineRecall(s);const warned=r.recall.calls[0]==='frostGateRecall';
+ park(V.add(gate.pos,V.mul(V.basis(gate.yaw,gate.pitch,gate.roll)[2],-gate.scale*.9)));focusId=gate.id;keyFlight('F3',{});
+ const actual=transit?.e===gate&&r.recall.reason===24178;
+ until(()=>p.system==='Alaska');const cleared=!r.recall&&radio?.flightOrder!=='frostGateRecall'&&p.mission.step===6;
+ reopen();const onward=p.system==='Alaska'&&!p.mission.expeditionState.vigilArray?.recall;`);
+ assert.ok(run('waiting&&quiet&&warned&&actual&&cleared&&onward'));
 });
