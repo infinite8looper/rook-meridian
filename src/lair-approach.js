@@ -11,6 +11,20 @@ function plasmaWatch(s){
  if(!p.mission?.lairChart||s.leg!=='cellRaid')return null;
  return s.plasmaWatch??={clock:0,calls:[],heard:[]};
 }
+function lairScore(s){
+ const rescue=s?.colonyRescue;
+ if(rescue){
+  if(rescue.victory)return 'victory';
+  if(rescue.heard.includes('owe'))return 'lairRelief';
+  return rescue.clock>=1?'lairBattle':'chase';
+ }
+ const raid=s?.plasmaWatch;
+ if(!raid)return null;
+ if(raid.inside)return 'plasmaDanger';
+ if(raid.exitAt!=null)return 'chase';
+ if(raid.heard.includes('awake'))return 'lairBattle';
+ return raid.heard.includes('flank')?'lairChallenge':'plasmaDanger';
+}
 // The launch volume has no stellar light source. A green ambient bath and
 // intermittent light scattered by the moving cloud pick out the hull.
 const plasmaCloudProfile='Silent plasma bank';

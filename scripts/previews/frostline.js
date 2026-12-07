@@ -309,7 +309,34 @@ async function carrierBattlePreview(){
   throw Error('Carrier recording missed a live impact or cruiser breakup');
  return {wav,radio:[]};
 }
+async function juniperRescuePreview(){
+ const keys=['clear','owe'],voices=keys.map(key=>VoiceBank.key(lairTalk[key][1],lairTalk[key][0]));
+ const calls=new Map(),cues=[];let sortie,last;
+ const wav=await recordGameSound(29*30,(_frame,elapsed)=>{
+  updateFlight(1/30);tickSoundtrack(1/30);
+  const cue=lairScore(sortie);if(cues.at(-1)!==cue)cues.push(cue);
+  const i=keys.indexOf(radio?.flightOrder);if(i>=0)rememberPreviewVoice(calls,voices[i],elapsed);
+ },()=>{
+  AudioDeck.setVoice(false);p=newPilot('classic');
+  Object.assign(p,{chapter:11,system:'Omicron Minor',port:null,juniperSurvey:1,cellCustody:'Rook'});
+  p.mission={source:'story',index:11,step:2,n:0,system:p.system,lairRevision:1,lairChart:1,colonyWing:1};
+  spawnLocal();enterFlight();sortie=lairState();flight.pos=cellPortal().pos.slice();
+  const step=()=>{updateLairFlight(.25);updateRadio(.25);for(const e of colonyFoes())moveColonyRescue(e,sortie,.01)};
+  for(let i=0;i<280;i++)step();
+  for(const e of colonyFoes().filter(e=>e.colonyWatch===0&&!e.capital))hurt(e,1e5);
+  for(let i=0;i<500;i++)step();
+  last=colonyFoes().find(e=>e.capital);
+  for(const e of colonyFoes())if(e!==last)hurt(e,1e5);
+  const shot={source:expeditionShip('otto').id};
+  for(let i=0;i<3;i++)applyKesselHit(last,shot);
+  AudioDeck.setMusic(true);AudioDeck.setVoice(true);
+ },voices.map(key=>VoiceBank.clips[key]));
+ if(!last.dead||calls.size!==2||cues.join('/')!=='lairBattle/lairRelief'||!keys.every(key=>sortie.colonyRescue.heard.includes(key)))
+  throw Error('Juniper take missed its final gunboat, radio exchange or score change: '+JSON.stringify([last.dead,[...calls.keys()],cues]));
+ return {wav,radio:voices.map(key=>calls.get(key))};
+}
 async function documentationSound(name){
+ if(name==='juniper-rescue')return juniperRescuePreview();
  if(name==='frostline-radio')return frostlineRadioPreview();
  if(name==='carrier-battle')return carrierBattlePreview();
  p=newPilot('free');spawnLocal();enterFlight();

@@ -29,7 +29,7 @@ test('capture workers own every public movie, still and audio file exactly once'
  const files=Object.values(captureParts).flatMap(part=>part.files);
  const expected=[...Object.keys(scenes).map(k=>'previews/'+previewFilename(k)),
   'assets/previews/frostline-crossing.mp4','previews/frostline-gate.webp','previews/jump-tunnel.webp',
-  'assets/audio/previews/score.mp3','assets/audio/previews/engines-and-effects.mp3','assets/audio/previews/frostline-radio.mp3','assets/audio/previews/carrier-battle.mp3'];
+  'assets/audio/previews/score.mp3','assets/audio/previews/engines-and-effects.mp3','assets/audio/previews/frostline-radio.mp3','assets/audio/previews/carrier-battle.mp3','assets/audio/previews/juniper-rescue.mp3'];
  assert.deepEqual(files.slice().sort(),expected.sort());
  assert.equal(new Set(files).size,files.length);
 });

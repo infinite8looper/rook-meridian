@@ -316,6 +316,10 @@
     arrival: [['cello','viola','horn','harp']],
     anticipation:[['cello','pizz','clarinet','viola']],
     gateChallenge:[['cello','viola','horn','upright']],
+    plasmaDanger:[['cello','viola','clarinet','harp']],
+    lairChallenge:[['pizz','spiccato','horn','clarinet']],
+    lairBattle:[['spiccato','cello','horn','snare']],
+    lairRelief:[['cello','clarinet','horn','harp']],
     homeward:[['cello','harp','horn','viola'],['pizz','viola','flute','harp']],
     colony:   [['cello','harp','viola','flute']],
     silt:     [['upright','marimba','clarinet','viola']],
@@ -333,15 +337,19 @@
   };
   let roomBed=null,lastFoley='',sceneKey='',sceneKind='flight',sceneSeed=0,combatUntil=0,wasCombat=false,hall=null,samples=null;
   function scoreScene(mode,state,combat,now){
-    if(state.victory||state.elegy||state.combatCleared)combatUntil=0;else if(combat)combatUntil=now+7;
-    const fighting=mode==='flight'&&!state.victory&&(combat||now<combatUntil);
+    if(state.missionScore||state.victory||state.elegy||state.combatCleared)combatUntil=0;else if(combat)combatUntil=now+7;
+    const fighting=mode==='flight'&&(state.missionScore?state.missionScore==='lairBattle':!state.victory&&(combat||now<combatUntil));
     const regional=state.veil19Music||(mode==='flight'&&state.homeward?'homeward':mode==='flight'&&state.colonyWreck?'colony':
       mode==='flight'&&state.siltField?'silt':mode==='flight'&&state.gloaming?'gloaming':state.gloaming&&state.room==='bar'?'shelfBar':
       suites[state.room]?state.room:'flight');
-    const kind=state.elegy?'elegy':state.victory?'victory':state.chase?'chase':fighting||state.shot==='battle'?'combat':state.gateChallenge?'gateChallenge':state.anticipation?'anticipation':state.clearedBerth?'arrival':mode==='cinematic'||state.cinematic?'cinema':regional;
+    const kind=state.missionScore||(state.elegy?'elegy':state.victory?'victory':state.chase?'chase':fighting||state.shot==='battle'?'combat':state.gateChallenge?'gateChallenge':state.anticipation?'anticipation':state.clearedBerth?'arrival':mode==='cinematic'||state.cinematic?'cinema':regional);
     if(mode==='menu'&&sceneKey)return;
     const key=themeKey+'|'+kind+'|'+(state.room?state.port||'':'');
     if(key!==sceneKey){
+      if(sceneKind==='lairBattle'&&kind==='lairRelief'&&nextBeat&&musicOn&&!playing?.ready){
+        const interval=30/scoreTempo;
+        for(let at=Math.max(now,nextBeat);at<now+3;at+=interval)chamberStep(at,count++,interval);
+      }
       sceneKey=key;sceneKind=kind;sceneSeed=hashText(key);count=0;nextBeat=0;
       // Visiting the quiet liner deck warms the real instruments heard through its bar door.
       const ensemble=kind==='linerDeck'?suites.linerLounge[0]:suites[kind][sceneSeed%suites[kind].length];
@@ -349,8 +357,20 @@
         for(const voice of ensemble)
           for(const row of samples.instruments.get(voice)||[])samples.load(row.file);
       });
-      if(themeBus){const old=themeBus;themeBus=gain(1,synth);if(hall)themeBus.connect(hall);
-        smooth(old.gain,0,.28);const clock=ctx.createOscillator();clock.onended=()=>old.disconnect();clock.start(now);clock.stop(now+2);}
+      if(themeBus){
+        const old=themeBus,relief=kind==='lairRelief';themeBus=gain(relief?0:1,synth);
+        if(hall)themeBus.connect(hall);
+        if(relief){
+          old.gain.cancelScheduledValues(now);old.gain.setValueAtTime(old.gain.value,now);
+          old.gain.linearRampToValueAtTime(0,now+3);
+          themeBus.gain.setValueAtTime(0,now);themeBus.gain.linearRampToValueAtTime(1,now+3);
+        }else{
+          const level=old.gain.value;
+          old.gain.cancelScheduledValues(now);old.gain.setValueAtTime(level,now);
+          smooth(old.gain,0,.28);
+        }
+        const clock=ctx.createOscillator();clock.onended=()=>old.disconnect();clock.start(now);clock.stop(now+(relief?3.05:2));
+      }
     }
     if(fighting&&!wasCombat&&musicOn&&!playing?.ready){
       const start=now+.014;
@@ -374,6 +394,37 @@
     const root=sceneKind==='homeward'?[0,fifth,third,0][bar%4]:theme.prog[(bar+(movement%3)*2)%theme.prog.length],chord=n=>degree(root+n);
     const swing=(sceneKind==='bar'||sceneKind==='linerLounge')&&pos%2?stepSeconds*.16:0;
     const note=(voice,pitch,beats,gain,pan,delay=0,pad=false)=>musicNote(at+swing+delay,voice,pitch,beats*stepSeconds,gain*soft,pan,pad?'pad':'lead');
+    if(sceneKind==='plasmaDanger'){
+      const pedal=degree(phrase<8?0:1)-12;
+      if(!pos&&bar%2===0)note(bass,pedal,meter*1.85,.23,-.21,0,true);
+      if(pos===2&&bar%4!==3)note(chordVoice,pedal+[7,8,7][bar%4],meter*1.22,.17,.25,0,true);
+      if(pos===meter-2&&bar%4===1)note(lead,degree(phrase<8?1:third)+12,meter*.93,.14,-.32,.04,true);
+      if(pos===1&&bar%4===3)note(color,degree(fifth)+12,2.6,.13,.41);
+      return;
+    }
+    if(sceneKind==='lairChallenge'){
+      if(pos===0||pos===3)note(bass,chord(pos===0?0:1)-12,1.25,.30,-.19);
+      if(pos===meter-2&&bar%4!==3)note(chordVoice,chord(fifth),.82,.23,.23);
+      if(pos===1&&bar%4===1)note(lead,degree(phrase<8?1:third),meter*1.15,.25,-.09,0,true);
+      if(pos===0&&bar%4===3)note(color,degree(phrase<8?third:1)+12,meter*.84,.20,.27,0,true);
+      return;
+    }
+    if(sceneKind==='lairBattle'){
+      const accent=pos===0||pos===3||pos===meter-1;
+      if(accent||pos%2===0)note(bass,chord(accent?0:fifth)-12,.69,accent?.37:.23,-.19);
+      if(pos===1||pos===meter-2)note(chordVoice,chord(pos===1?third:fifth),1.25,.30,.23);
+      if(pos===0&&bar%4!==3)note(lead,degree([0,1,third][bar%4]+(phrase>=8?1:0)),meter*.71,.27,-.07,0,true);
+      if(pos===0||pos===3)percussion('drum',at,pos===0?.50:.30,-.12);
+      if(pos===meter-2||bar%4===3&&pos===1)percussion(color,at+stepSeconds*.10,.28,.29);
+      return;
+    }
+    if(sceneKind==='lairRelief'){
+      if(!pos&&bar%2===0)note(bass,chord(0)-12,meter*1.80,.23,-.18,0,true);
+      if(pos===0&&bar%4<3)note(lead,degree([fifth,third,0][bar%4]),meter*.93,.24,-.08,0,true);
+      if(pos===2&&bar%2===1)note(chordVoice,chord(phrase<8?third:1)+12,meter*1.12,.20,.31,0,true);
+      if((pos===1||pos===3)&&bar%4===3)note(color,chord(pos===1?0:fifth)+12,2.5,.20,.23);
+      return;
+    }
     if(sceneKind==='gloaming'){
       // A three-note call passes between viola and clarinet over the freight run.
       if(pos===0&&bar%2===0)note(bass,degree(0)-12,meter*1.64,.20,-.17,0,true);
@@ -640,7 +691,7 @@
     }
     if(!musicOn || playing?.ready || sceneKind==='linerDeck') { nextBeat=0; return; }
     if(!nextBeat || nextBeat<now-.15) {nextBeat=now+.04;count=Math.ceil(count/theme.meter)*theme.meter;}
-    while(nextBeat<now+.14){const targetTempo=theme.bpm*({bar:1.14,linerLounge:1.18,hiryuCloud:.73,donryuCloud:.88,gikkaDust:1.06,sigmaDanger:1.16,market:1.08,cinema:.77,victory:.85,gateChallenge:.81,elegy:.68,colony:.65,silt:.79,combat:1.32,chase:1.47,dispatch:.90}[sceneKind]||1);scoreTempo+=(targetTempo-scoreTempo)*.16;const interval=30/scoreTempo;chamberStep(nextBeat,count++,interval);nextBeat+=interval;}
+    while(nextBeat<now+.14){const targetTempo=theme.bpm*({bar:1.14,linerLounge:1.18,hiryuCloud:.73,donryuCloud:.88,gikkaDust:1.06,sigmaDanger:1.16,market:1.08,cinema:.77,victory:.85,gateChallenge:.81,plasmaDanger:.74,lairChallenge:.95,lairBattle:1.36,lairRelief:.82,elegy:.68,colony:.65,silt:.79,combat:1.32,chase:1.47,dispatch:.90}[sceneKind]||1);scoreTempo+=(targetTempo-scoreTempo)*.16;const interval=30/scoreTempo;chamberStep(nextBeat,count++,interval);nextBeat+=interval;}
   }
   const explosionTakes={fighter:0,freighter:0,capital:0};
   const limits={laser:.055,plasma:.07,hit:.12,shield:.12,explosion:.075,select:.05,alert:.22,tractor:.13};
