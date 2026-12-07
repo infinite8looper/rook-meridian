@@ -518,10 +518,11 @@ function rescueObjective(){
    return s.vigilArray.gateWatch||s.vigilArray.cruiserTurn?rescueGate():entrance;
   }
   if(phase==='fence')return rescueMark('Exclusion corridor '+(s.section+1),frostlineFenceMark(s.section));
+  if(s.vigilArray?.gateWatch&&phase==='open')return rescueGate();
   if(s.vigilArray?.gateWatch&&phase==='prototypes')return first('gateWatch')||first('prototype')||expeditionShip('kade');
   if(phase==='prototypes')return first('prototype')||expeditionShip('kade');
   return first('gatewing')||expeditionShip('kade');
- case 'rescuePrison':if(s.prisonArrival)return s.prisonArrival.reached!=null?laneRoutePort('Prison Station Mitchell'):expeditionShip('strider');
+ case 'rescuePrison':if(s.prisonArrival)return s.prisonArrival.orderedAt!=null||s.prisonArrival.reached!=null?laneRoutePort('Prison Station Mitchell'):null;
   return rescueMark('Prison approach light',V.add(prisonPosition(),[-160,100,950]));
  case 'rescueEscape':
   if(s.prisonEscape&&phase==='blockade')return expeditionShip('tender')||expeditionShip('strider');
@@ -548,7 +549,12 @@ function rescueOrders(){
  if(s.prisonEscape&&s.phase==='blockade')return ['Keep the gate fighters off Downriver.',(s.evacuated?.length||0)+' of 3 boats clear · '+(s.lost.filter(q=>q.startsWith('boat')).length)+' lost'];
  if(s.prisonEscape&&s.phase==='evacuate')return ['Cover the surviving boats.','Listen to Greyfin’s bridge channel.'];
  if(s.prisonEscape&&s.phase==='sacrifice')return [p.striderFell?'Stand by for gate clearance.':'Stay clear of Greyfin’s bow.',p.striderFell?'Kade has the president aboard.':'October is across the gate.'];
- if(s.prisonArrival)return [s.phase==='berth'?'Dock at the visitors’ ward.':s.prisonArrival.reached!=null?'Hold for Kade at the visitors’ entrance.':'Escort Greyfin across the prison system.',s.prisonArrival.reached!=null?'The watch keeps the approach open.':'The four rows of beacons mark the clear passage.'];
+ if(s.prisonArrival){
+  if(s.phase==='berth')return ['Dock at the visitors’ ward.','Kade has cleared the visitors’ entrance.'];
+  if(s.prisonArrival.heard.includes('port'))return ['Dock at the visitors’ ward.','Hold for Kade to clear the visitors’ entrance.'];
+  if(s.prisonArrival.orderedAt!=null)return ['Fly to the prison station.','The four rows of beacons mark the clear passage.'];
+  return ['Monitor Greyfin’s frequency.','Await the captain’s course through the ice.'];
+ }
  if(s.vigilAmbush)return badlandsOrders(s);
  if(s.vigilFold)return badlandsFoldOrders(s);
  if(s.vigilArray&&arrayEngagement(s.phase))return arrayOrders(s);

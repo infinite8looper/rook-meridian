@@ -436,7 +436,8 @@ function snapshotExpedition(){
  const sphere=s.innerFlight||s.outerFlight;if(sphere)sphere.emitterRounds=saveSphereEmitterRounds();
  if(sphere||s.gateSortie)saveSphereEscortFire(sphere||s.gateSortie);
  const ships=expeditionShips();if(!ships.length)return;
- if(frostlineTargeting()&&mode==='flight')s.vigilArray.focus=frostlineFocusKey(target());
+ const targeting=frostlineTargeting();
+ if(targeting&&mode==='flight')targeting.focus=frostlineFocusKey(target());
  if(s.vigilFold&&mode==='flight')s.vigilFold.watchTarget=striderWatchMember(target())?target().expeditionRole:null;
  if(s.innerFlight&&mode==='flight'){const selected=target();s.innerFlight.focus=selected?.expeditionRole||selected?.spherePart||null}
  if(s.silverFlight?.battle)snapshotCedarMissiles(s.silverFlight.battle);
@@ -499,8 +500,9 @@ function resumeExpeditionLane(){
   }
  }
  const vigil=state?.vigilDeparture||state?.vigilAmbush||state?.vigilFold||state?.vigilArray||state?.prisonArrival||state?.prisonEscape||state?.prisonReturn||state?.plasmaWatch||state?.colonyRescue||state?.ridgeFlight||state?.liftRun||state?.gateSortie||state?.outerFlight||state?.innerFlight;if(vigil)resumeFieldHelm(vigil);
- if(frostlineTargeting()&&state.vigilArray.focus){
-  const selected=world.find(e=>frostlineFocusKey(e)===state.vigilArray.focus&&sensorVisible(e));
+ const focus=frostlineTargeting()?.focus;
+ if(focus){
+  const selected=world.find(e=>frostlineFocusKey(e)===focus&&sensorVisible(e));
   if(selected)focusId=selected.id;
  }
  if(state?.vigilFold?.watchTarget){const watch=expeditionShip(state.vigilFold.watchTarget);if(watch)focusId=watch.id}

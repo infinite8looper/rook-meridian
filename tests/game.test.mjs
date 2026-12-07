@@ -743,6 +743,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    continue;
   }if(wardOnPad()&&!p.wardReply)answerWard('crew');launch(lastPortTab==='borderBrief');continue}
   if(!obj()&&(step()?.sphere&&(expeditionState().outerFlight||expeditionState().innerFlight)||expeditionLeg()==='rescueDeparture'&&expeditionState().vigilDeparture||
+   expeditionLeg()==='rescuePrison'&&expeditionState().prisonArrival||
    ['yards','field','ice'].includes(expeditionLeg())&&(expeditionState().departure||expeditionState().glassContact||expeditionState().escapeCollar))){
    for(let t=0;t<900&&!obj();t++)updateFlight(.1);
   }

@@ -6,7 +6,9 @@ function inspectionReceiver(){return surveyedRedMesa()&&step()?.bondedManifest&&
 function receiverBands(){return inspectionReceiver()?['Watch',...contactBands]:contactBands}
 function frostlineTargeting(){
  const m=p?.mission,s=m?.expeditionState;
- return m?.index===10&&m.system===p.system&&s?.leg==='rescueFence'&&chartedFrostline()?s.vigilArray:null;
+ if(m?.index!==10||m.system!==p.system)return null;
+ if(s?.leg==='rescuePrison'&&chartedPrison())return s.prisonArrival;
+ return s?.leg==='rescueFence'&&chartedFrostline()?s.vigilArray:null;
 }
 function frostlineFocusKey(e){
  if(!e)return null;
@@ -19,6 +21,7 @@ function frostlineFocusKey(e){
 function frostlineShipMarked(e){
  if(!e.expeditionRole||e.dead||e.docked)return false;
  const r=frostlineTargeting();if(!r)return false;
+ if(r===p.mission.expeditionState.prisonArrival)return ['kade','ward','strider'].includes(e.expeditionRole);
  switch(e.expeditionRole){
   case 'kade':case 'ward':return true;
   case 'strider':case 'tender':return r.convoyAt!=null||r.heard.includes('fence');
