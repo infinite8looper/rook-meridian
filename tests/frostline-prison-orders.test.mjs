@@ -73,3 +73,37 @@ test('each prison formation follows its own approach spheres and holds on its ar
  run("delete r.cruiserSlow;captain().pos=V.add(port().pos,[1200,0,0]);advance(captain,1)");
  assert.equal(run('r.cruiserSlow&&dist(captain().pos,port().pos)<1200'),true);
 });
+
+test('the prison escape marks both cruisers and relays each navigation change at the end of the recorded order',()=>{
+ const {run}=game({startFree:false});
+ run(`p=newPilot('classic');Object.assign(p,{chapter:10,system:'Alaska',port:'Prison Station Mitchell',prisonSurvey:1,iversAboard:true});
+ const wing=Object.fromEntries(['strider','tender','kade','ward','selvedge0'].map(role=>[role,{}]));
+ p.mission={source:'story',index:10,step:8,system:p.system,rescueRevision:1,prisonWing:wing};
+ spawnLocal();flight.pos=berthFrame(laneRoutePort(p.port)).exit;finishLaunch();
+ let s=expeditionState(),r=s.prisonEscape;
+ const marks=()=>expeditionShips().filter(missionMarked).map(e=>e.expeditionRole).sort().join(',');
+ const tick=()=>{updateRadio(.1);updateRescueFlight(.1)};
+ const until=condition=>{for(let i=0;i<1400&&!condition();i++)tick();if(!condition())throw Error(s.phase)};
+ const reopen=()=>{save();startPilot('classic');s=expeditionState();r=s.prisonEscape};
+ const placeCaptain=distance=>{expeditionShip('strider').pos=V.add(rescueGate().pos,[0,0,-distance])};
+ focusId=expeditionShip('ward').id;`);
+ assert.equal(run('marks()'),'kade,strider,tender,ward');
+ run("until(()=>radio?.flightOrder==='wakeLights');reopen()");
+ assert.equal(run('rescueObjective()'),null);
+ run("until(()=>r.heard.includes('wakeLights'))");
+ assert.equal(run('getE(objectiveId)===rescueGate()&&target()===expeditionShip(\'ward\')'),true);
+ run("placeCaptain(15000);tick()");
+ assert.equal(run('r.warnedAt==null'),true);
+ run("placeCaptain(14999);until(()=>r.heard.includes('holdWakes'));placeCaptain(8000);tick()");
+ assert.equal(run('r.blockedAt==null'),true);
+ run('placeCaptain(7999);tick();reopen()');
+ assert.equal(run('marks()'),'block0,block1,kade,strider,tender,ward');
+ assert.equal(run('getE(objectiveId)===rescueGate()'),true);
+ run("until(()=>radio?.flightOrder==='guardDownriver')");
+ assert.equal(run('rescueOrders()[0]'),'Follow Greyfin to the return gate.');
+ run("until(()=>r.heard.includes('guardDownriver'));reopen()");
+ assert.equal(run("!getE(objectiveId)&&target()===expeditionShip('ward')"),true);
+ assert.equal(run('rescueOrders()[0]'),'Keep the gate fighters off Downriver.');
+ run("r.heard.push('gatePassage');updatePrisonGateBattle(s)");
+ assert.equal(run("s.phase==='open'&&getE(objectiveId)===rescueGate()&&target()===expeditionShip('ward')"),true);
+});

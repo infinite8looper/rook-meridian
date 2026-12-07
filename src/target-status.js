@@ -8,6 +8,7 @@ function frostlineTargeting(){
  const m=p?.mission,s=m?.expeditionState;
  if(m?.index!==10||m.system!==p.system)return null;
  if(s?.leg==='rescuePrison'&&chartedPrison())return s.prisonArrival;
+ if(s?.leg==='rescueEscape'&&chartedPrison())return s.prisonEscape;
  return s?.leg==='rescueFence'&&chartedFrostline()?s.vigilArray:null;
 }
 function frostlineFocusKey(e){
@@ -22,6 +23,9 @@ function frostlineShipMarked(e){
  if(!e.expeditionRole||e.dead||e.docked)return false;
  const r=frostlineTargeting();if(!r)return false;
  if(r===p.mission.expeditionState.prisonArrival)return ['kade','ward','strider'].includes(e.expeditionRole);
+ if(r===p.mission.expeditionState.prisonEscape){
+  return ['kade','ward','strider','tender'].includes(e.expeditionRole)||!!e.prisonBlockship&&r.blockedAt!=null;
+ }
  switch(e.expeditionRole){
   case 'kade':case 'ward':return true;
   case 'strider':case 'tender':return r.convoyAt!=null||r.heard.includes('fence');

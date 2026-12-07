@@ -52,7 +52,7 @@ function updatePrisonBreakout(s,dt){
  if(s.phase!=='start'&&s.phase!=='run'){updatePrisonGateBattle(s);return true}
  if(s.phase==='start'){queueFlightOrders(r,'wardOutbound','wakeLights');rescuePhase('run')}
  const cruiser=expeditionShip('strider'),range=dist(cruiser.pos,prisonGatePosition());
- if(range<=15000&&r.warnedAt==null){
+ if(range<15000&&r.warnedAt==null){
   r.warnedAt=r.clock;queueFlightOrders(r,'wardGunboat');buildPrisonBlockade(s);save();
  }
  if(r.heard.includes('wardGunboat')){
@@ -66,10 +66,15 @@ function updatePrisonBreakout(s,dt){
   for(const e of expeditionShips())if(e.prisonContact!=null)e.cloak=0;
   queueFlightOrders(r,'wardContact','blue','insideScreen','holdWakes');save();
  }
- if(range<=8000&&r.heard.includes('holdWakes')){
+ if(range<8000&&r.heard.includes('holdWakes')){
   r.blockedAt=r.clock;queueFlightOrders(r,'gateSilhouette','downriverBridge','guardDownriver','gateCrossfire');rescuePhase('blockade');return true;
  }
- playFlightOrders(r,rescueTalk,prisonEscapeTimes);return true;
+ playPrisonEscapeOrders(r);return true;
+}
+function playPrisonEscapeOrders(r){
+ const next=r.calls[0];
+ playFlightOrders(r,rescueTalk,prisonEscapeTimes);
+ if((next==='wakeLights'||next==='guardDownriver')&&r.heard.includes(next))selectExpedition();
 }
 function prisonPursuitTarget(e){
  const r=p.mission.expeditionState.prisonEscape;
@@ -167,7 +172,7 @@ function updatePrisonGateBattle(s){
  }
  if(r.fuseAt!=null&&r.clock-r.fuseAt>=21)queueFlightOrders(r,'gap','gatePassage');
  if(s.phase!=='open'&&r.heard.includes('gatePassage'))rescuePhase('open');
- playFlightOrders(r,rescueTalk,prisonEscapeTimes);
+ playPrisonEscapeOrders(r);
 }
 function prisonRamCamera(s,chase){
  const r=s.prisonEscape,lead=expeditionShip('strider'),end=s.impact;
