@@ -65,7 +65,7 @@ function transitStart(e){if(transit||warp)return;const restriction=concordGateRe
  if(lane){enterBorderLane(e);populateAsterLaneEnd(e,mate)}
  if(surveyedHolePassage(e)||surveyedBuiltGate(e)){
   Art.cache('art/transit-filaments.webp');
-  transit=solarPassage(e,hole?'out':'launch');
+  transit=solarPassage(e,hole?'out':'launch',null,undefined,hole?undefined:builtGateTravelSign(e,from));
   if(!hole&&flight.builtApproach?.gate===e.builtGate.id)transit.captionLead=flight.builtApproach.captionAge||0;
   flight.speed=0;flight.vel=[0,0,0];flight.throttle=0;flight.boost=false;delete flight.holeArrivalRest;
  }else if(!lane){
@@ -186,11 +186,11 @@ function placeJumpArrival({e,previous,axis,holePassage=false}){
 const holeJumpOut=7,holeTunnelIn=3,holeBrake=1,holeClear=1;
 function surveyedHolePassage(e){return !!e?.holeChart&&!!p.jumpHoleSurveys?.[p.system]&&independentPassageFlight()}
 const gateJumpLaunch=1.5,gateJumpExit=[1.039,-.8785,215.8084];
-function solarPassage(e,phase,end=null,tunnelSeed=hash(e.holeChart?.nickname||locationKey(e))){
+function solarPassage(e,phase,end=null,tunnelSeed=hash(e.holeChart?.nickname||locationKey(e)),travelSign){
  if(phase==='launch'){
   const basis=V.basis(e.yaw,e.pitch,e.roll);
   return {e,gate:e.id,passagePhase:phase,tunnelSeed,age:0,align:0,duration:gateJumpLaunch,
-   axis:basis[2],end:builtGatePoint(e,gateJumpExit),
+   axis:V.mul(basis[2],travelSign||1),travelSign,end:builtGatePoint(e,builtGateFacePoint(gateJumpExit,travelSign||1)),
    from:flight.pos.slice(),orientation:cameraQuaternion(flight.direction)};
  }
  return {e,gate:e.id,hole:e.kind==='hole',passagePhase:phase,tunnelSeed,age:0,align:0,
@@ -202,15 +202,33 @@ function movePassagePilot(pos){
  if(flight.cam)flight.cam=V.add(flight.cam,V.sub(pos,flight.pos));
  flight.pos=pos;
 }
+function gateLaunchCourse(gate,from,end,axis,signed){
+ const delta=V.sub(end,from),depth=V.dot(delta,axis),axial=V.mul(axis,depth);
+ // Finish centering before the ring plane. Older launches retain their
+ // straight interpolation and angular timing through to the exit socket.
+ const centerAt=signed?clamp(.85*V.dot(V.sub(gate.pos,from),axis)/depth,.001,1):1;
+ return {from,axial,lateral:V.sub(delta,axial),centerAt,signed};
+}
+function sampleGateLaunch(course,fraction){
+ const {from,axial,lateral,centerAt,signed}=course,eased=fraction*fraction;
+ const u=clamp(eased/centerAt,0,1),center=signed?u*(2-u):eased;
+ const lateralRate=signed?2*(1-u)/centerAt:1;
+ return {center,pos:V.add(from,V.add(V.mul(axial,eased),V.mul(lateral,center))),
+  vel:V.mul(V.add(axial,V.mul(lateral,lateralRate)),2*fraction/gateJumpLaunch)};
+}
+function gateLaunchOrientation(gate,sign){
+ const basis=V.basis(gate.yaw,gate.pitch,gate.roll);
+ if(sign===-1){basis[0]=V.mul(basis[0],-1);basis[2]=V.mul(basis[2],-1)}
+ return cameraQuaternion(basis);
+}
 function placeGateLaunchPilot(t){
- const fraction=clamp(t.age/gateJumpLaunch,0,1),eased=fraction*fraction;
- const basis=V.basis(t.e.yaw,t.e.pitch,t.e.roll);
- flight.direction=cameraBasis(sphereFilmSlerp(t.orientation,cameraQuaternion(basis),eased));
+ const course=t.course??=gateLaunchCourse(t.e,t.from,t.end,t.axis,t.travelSign);
+ const pose=sampleGateLaunch(course,clamp(t.age/gateJumpLaunch,0,1));
+ flight.direction=cameraBasis(sphereFilmSlerp(t.orientation,gateLaunchOrientation(t.e,t.travelSign),pose.center));
  const [right,up,nose]=flight.direction;
  flight.yaw=Math.atan2(nose[0],nose[2]);flight.pitch=Math.asin(clamp(nose[1],-1,1));flight.roll=Math.atan2(right[1],up[1]);
- movePassagePilot(V.mix(t.from,t.end,eased));
- flight.vel=V.mul(V.sub(t.end,t.from),2*fraction/gateJumpLaunch);
- flight.speed=V.len(flight.vel);flight.throttle=1;
+ movePassagePilot(pose.pos);
+ flight.vel=pose.vel;flight.speed=V.len(flight.vel);flight.throttle=1;
 }
 function placeReceivingPilot(t){
  const elapsed=clamp(t.age-holeTunnelIn,0,holeBrake),remaining=1-elapsed/holeBrake;
@@ -251,7 +269,7 @@ function savedSolarPassage(){
  if(!t?.passagePhase)return {};
  const record={slot:p.slot,system:p.system,phase:t.passagePhase,age:t.age,end:t.end,tunnelSeed:t.tunnelSeed};
  if(t.hole)return {holePassage:{...record,source:t.e.holeChart.nickname}};
- if(t.passagePhase==='launch'){record.from=t.from;record.orientation=t.orientation}
+ if(t.passagePhase==='launch'){record.from=t.from;record.orientation=t.orientation;record.travelSign=t.travelSign}
  return {gatePassage:{...record,source:t.e.builtGate.id,captionLead:t.captionLead}};
 }
 function restoreSolarPassage(){
@@ -264,7 +282,8 @@ function restoreSolarPassage(){
  if(!e||s.phase==='in'&&!finiteVector(s.end,3))return;
  if(s.phase==='launch'&&(!finiteVector(s.from,3)||!finiteVector(s.orientation,4)||Math.abs(Math.hypot(...s.orientation)-1)>.001))return;
  flight.direction=V.basis(flight.yaw,flight.pitch,flight.roll);
- const t=solarPassage(e,s.phase,s.end,s.tunnelSeed);
+ const sign=s.travelSign===1||s.travelSign===-1?s.travelSign:undefined;
+ const t=solarPassage(e,s.phase,s.end,s.tunnelSeed,sign);
  if(s.age>=t.duration)return;
  if(built&&Number.isFinite(s.captionLead))t.captionLead=clamp(s.captionLead,0,8);
  t.age=s.age;transit=t;flight.speed=flight.throttle=0;flight.vel=[0,0,0];

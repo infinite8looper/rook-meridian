@@ -20,7 +20,7 @@ test('a constructed gate accelerates and rotates from accepted pose to its exit 
  const run=launch();
  assert.ok(run("gate.builtGate&&transit.passagePhase==='launch'&&!jumpPresentation()&&solarSwitchWhite(transit)===0"));
  run('updateTransit(.75);');
- assert.ok(run('dist(flight.pos,V.mix(at,exit,.25))<1e-7&&Math.abs(turnLeft()-.75*d)<1e-7'));
+ assert.ok(run('Math.abs(V.dot(V.sub(flight.pos,at),gateBasis[2])-.25*V.dot(V.sub(exit,at),gateBasis[2]))<1e-7&&turnLeft()<d*.75'));
  run('updateTransit(.75);');
  assert.ok(run("transit.passagePhase==='out'&&transit.age===0&&dist(flight.pos,exit)<1e-7&&turnLeft()<1e-7"));
  assert.ok(run('jumpPresentation().surveyedTunnel&&!jumpPresentation().ordinaryHole&&flight.speed===0'));
@@ -42,4 +42,12 @@ test('reopening a built-gate flight retains the original launch transform, tunne
  }
  run('updateTransit(.76)');
  assert.ok(run("p.system==='New York'&&!transit&&flight.holeArrivalRest"));
+});
+
+test('a saved single-face launch resumes its original path and heading',()=>{
+ const run=launch();
+ run(`save();const stored=JSON.parse(localStorage.getItem(slotKey('free')));
+ const legacy=stored.loc.gatePassage;delete legacy.travelSign;legacy.age=.75;
+ localStorage.setItem(slotKey('free'),JSON.stringify(stored));startPilot('free');`);
+ assert.ok(run('dist(flight.pos,V.mix(at,exit,.25))<1e-7&&Math.abs(turnLeft()-.75*d)<1e-7'));
 });

@@ -868,7 +868,7 @@ function finishLaunch(announce=false){delete flight.broadcastReturn;flight.vel=V
  saveCollarDeparture();saveWickDeparture();if(p.mission?.expeditionState?.prisonEscape)recordPrisonDeparture();
  if(freightCallback&&!leavingPale){p.heardFreightReceipt=true;const [speaker,line]=passageDeskLines[p.passageStatement==='read'?'filed':'kept'];say(line,speaker,1)}if(sunwardCall){roadCall.heardSunward=true;roadCall.copperOnContract=p.mission?.source==='job';say(ClassicStory[2].steps[1].radio,undefined,1)}if(p.launchTarget){focusId=world.find(e=>e.name===p.launchTarget&&chartContactVisible(e))?.id||focusId;p.launchTarget=null}save();sound('dock')}
 function inInteractionRange(e,pos){
- if(surveyedBuiltGate(e))return insideBuiltGateDock(e,pos);
+ if(surveyedBuiltGate(e))return builtGatePassageClear(e,pos);
  if(surveyedHolePassage(e))return insideHoleDock(e,pos);
  if(e.texasRing)return dist(pos,texasLaneApproach(e,pos))<=fieldRange(e);
  if(tractorSalvage(e))return dist(tractorOrigin(pos),e.pos)<=tractorReach;

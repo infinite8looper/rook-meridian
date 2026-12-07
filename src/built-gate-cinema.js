@@ -3,7 +3,7 @@
 // The Frankfurt flight displays the location just before the final docking run.
 function advanceGateLocation(gate,route,dt){
  if(route.captionAge>0||
-    route.at>=route.points.length-2&&dist(flight.pos,builtGatePoint(gate,builtGateDockMount))<=420){
+    route.at>=route.points.length-2&&dist(flight.pos,builtGatePoint(gate,route.points.at(-1)))<=420){
   route.captionAge=Math.min(8,(route.captionAge||0)+dt);
  }
 }

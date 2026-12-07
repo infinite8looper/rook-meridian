@@ -334,31 +334,32 @@ function pilotModelRadius(){
  }
  return pilotModelRadii.get(mesh);
 }
-function sweepFlightSolids(from,to,dt=0){
+function sweepFlightSolids(from,to,dt=0,probe=null){
  const travel=dist(from,to),moving=travel>1e-6;
  const pilotBound=Math.max(16,pilotModelRadius()+4);
  let sweep=null,first=null,hoist=null;
- for(const e of world){
+ for(const e of probe?.solids||world){
   if(e.dead)continue;
   const port=hasFixedBerth(e),ring=e.oreAid||e.kind==='gate'||e.kind==='lane',rock=e.kind==='rock',slip=e.kind==='kesselFrame';
   const strike=hasStrikeGeometry(e),receiver=e.surveySite||e.surveyRecorder,derelict=e.texasDepot||e.recoveryLog||e.burialSerial&&e.kind==='wreck';
   const trial=e.trialGate!==undefined||e.wagerGate!==undefined||e.wagerSurveyGate!==undefined,collar=fracturedDigCollar(e);
-  const wickPiece=e.wickPart!==undefined;
-  if(!e.plasmaBattery&&!e.lairFeed&&!e.arrayInstallation&&!e.cedarGenerator&&!e.supplyArm&&!trial&&!collar&&!wickPiece&&!strike&&!port&&!ring&&!rock&&!slip&&!receiver&&!derelict&&!isBorderHardware(e)&&!isFreightCase(e))continue;
-  const bound=wickPiece?wickHullRadius(e):e.supplyArm?3.3*e.scale:trial?e.scale*1.2:strike?strikeRadius(e):e.recoveryLog?contactTree(shipMesh(e.model)).radius*e.scale:isBorderHardware(e)?e.scale*3:isFreightCase(e)?2*e.scale:receiver?e.scale*3.5:collar?45:port?berthOuterRadius(e):surveyedBuiltGate(e)?e.r:ring?e.scale*2.7:rock?e.scale*1.6:e.r+3;
+  const wickPiece=e.wickPart!==undefined,globe=probe&&!port&&(e.kind==='planet'||e.kind==='station');
+  if(!globe&&!e.plasmaBattery&&!e.lairFeed&&!e.arrayInstallation&&!e.cedarGenerator&&!e.supplyArm&&!trial&&!collar&&!wickPiece&&!strike&&!port&&!ring&&!rock&&!slip&&!receiver&&!derelict&&!isBorderHardware(e)&&!isFreightCase(e))continue;
+  const bound=wickPiece?wickHullRadius(e):e.supplyArm?3.3*e.scale:trial?e.scale*1.2:strike?strikeRadius(e):e.recoveryLog?contactTree(shipMesh(e.model)).radius*e.scale:isBorderHardware(e)?e.scale*3:isFreightCase(e)?2*e.scale:receiver?e.scale*3.5:collar?45:port?berthOuterRadius(e):surveyedBuiltGate(e)?e.r:ring?e.scale*2.7:rock?e.scale*1.6:globe?(e.avoidRadius||e.r):e.r+3;
   if(dist(from,e.pos)>bound+travel+pilotBound)continue;
   if(!moving&&!port)continue;
-  if(moving)sweep??=fittedPilotSweep(from,to);
+  if(moving)sweep??=fittedPilotSweep(from,to,probe?.craft||flight);
   let hit;
   if(e.bellStation&&dt>0)hoist=bellHoistContact(e,from,to,dt,pilotBound);
-  if(trial)hit=sweep.mesh(Landmarks.wagerFrame(),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale);
+  if(globe)hit=sweep.sphere(e.pos,bound);
+  else if(trial)hit=sweep.mesh(Landmarks.wagerFrame(),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale);
   else if(e.plasmaBattery)hit=choirDefenseSurface(e,sweep.mesh);
   else if(e.lairFeed)hit=sweep.mesh(Landmarks.lairEmitter(),e.pos,V.basis(e.yaw,e.pitch,e.roll),1);
   else if(e.arrayInstallation)hit=arraySurface(e,sweep.mesh);
   else if(e.cedarGenerator)hit=sweep.mesh(Landmarks.cedarGenerator(),e.pos,V.basis(e.yaw,e.pitch,e.roll),1);
   else if(e.supplyArm)hit=loadingArmContact(e,sweep.mesh);
   else if(strike)hit=strikeContact(e,sweep.mesh);
-  else if(port)hit=berthPilotContact(e,from,to,travel,sweep,dt===0);
+  else if(port)hit=berthPilotContact(e,from,to,travel,sweep,dt===0,!probe);
   else if(ring)hit=transitPilotContact(e,sweep);
   else if(isBorderHardware(e))hit=sweep.mesh(borderHardwareMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale);
   else if(derelict)hit=derelictSurface(e,sweep.mesh);
@@ -368,8 +369,10 @@ function sweepFlightSolids(from,to,dt=0){
   else if(receiver)hit=surveyHardwareContact(e,sweep.mesh);
   else if(rock)hit=sweep.mesh(asteroidMesh(e),e.pos,asteroidBasis(e),e.scale);
   else hit=sweep.mesh(kesselFrameMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.r);
+  if(probe&&hit)return true;
   if(hit&&(!first||hit.distance<first.distance))first=hit;
  }
+ if(probe)return false;
  if(hoist&&(!first||hoist.fraction*travel<first.distance)){
   flight.vel=V.sub(flight.vel,hoist.velocity);
   resolveHullImpact(hoist.start,V.unit(V.sub(to,hoist.start)),hoist.hit);

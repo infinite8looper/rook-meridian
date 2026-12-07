@@ -198,7 +198,9 @@ function builtGateDoorTime(e,t=worldClock){
  return Math.max(0,open-Math.max(0,t-d.closeAt));
 }
 function holdBuiltGate(e,position,t=worldClock){
- if(!surveyedBuiltGate(e)||dist(position,builtGatePoint(e,builtGateDockMount))>=2500)return;
+ if(!surveyedBuiltGate(e))return;
+ const local=localWeaponAxis(V.sub(position,e.pos),V.basis(e.yaw,e.pitch,e.roll));
+ if(dist([local[0],local[1],-Math.abs(local[2])],builtGateDockMount)>=2500)return;
  const clock=builtGateDoorTime(e,t);
  if(!e.builtDoor||t>e.builtDoor.closeAt){
   const last=e.builtDoor;

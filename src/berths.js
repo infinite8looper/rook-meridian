@@ -287,14 +287,14 @@ function berthSurface(port,from,axis,limit=Infinity){
  if(entry===null||entry>distance)return casing;
  return shutterContact(port,b,(mesh,pos,basis,scale)=>orientedMeshContact(mesh,pos,basis,scale,from,axis,distance))||casing;
 }
-function berthPilotContact(port,from,to,travel,sweep,includeHoists=true){
+function berthPilotContact(port,from,to,travel,sweep,includeHoists=true,holdDoors=true){
  const b=berthFrame(port),cycle=port.shutterCycle;
- if(port.saffronTerminal||isFragmentDock(port))for(const [index,door] of Object.entries(port.harborCycles||{})){
+ if(holdDoors&&(port.saffronTerminal||isFragmentDock(port)))for(const [index,door] of Object.entries(port.harborCycles||{})){
   if(door.until<worldClock-.15||door.until>=worldClock+.5)continue;
   const bay=isFragmentDock(port)?cobaltDockFrame(port,Number(index),null):saffronBayFrame(port,Number(index)),rel=V.sub(to,bay.mouth);
   if(Math.abs(V.dot(rel,bay.axis))<14&&Math.abs(V.dot(rel,bay.basis[0]))<27&&Math.abs(V.dot(rel,bay.basis[1]))<20)door.until=worldClock+.8;
  }
- if(cycle&&cycle.until>=worldClock-.15&&cycle.until<worldClock+.5){
+ if(holdDoors&&cycle&&cycle.until>=worldClock-.15&&cycle.until<worldClock+.5){
   const rel=V.sub(to,b.mouth),lab=usesInsetShutter(port);
   if(Math.abs(V.dot(rel,b.axis))<14&&Math.abs(V.dot(rel,b.basis[0]))<(lab?.36:hasSideReceivingLock(port)?24:18)*b.scale+6&&Math.abs(V.dot(rel,b.basis[1]))<(lab?.22:port.prisonWard?17:9)*b.scale+4)cycle.until=worldClock+.8;
  }
