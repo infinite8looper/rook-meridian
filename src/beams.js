@@ -25,7 +25,7 @@ function vesselSurfaceContact(e,from,axis,limit){
 function weaponRayContact(from,axis,e,limit,margin=0){
  if(e.cruiserFragment){
   const entry=raySphere(from,axis,e.pos,e.r);
-  return entry===null||entry>limit?null:orientedMeshContact(Models.recoverySection(e.cruiserFragment.part),e.pos,e.fragmentAxes,e.scale,from,axis,limit);
+  return entry===null||entry>limit?null:orientedMeshContact(Models.recoverySection(recoveryFragmentModel(e.cruiserFragment)),e.pos,e.fragmentAxes,e.scale,from,axis,limit);
  }
  if(surveyedBuiltGate(e))return transitFrameContact(e,from,axis,limit);
  if(e.cargoDepot){

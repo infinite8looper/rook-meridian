@@ -12,6 +12,7 @@ function vesselReach(e){
 }
 function vesselHullMesh(e){
  if(e.helmstead)return Models.helmstead();
+ if(recoveryBreachedHull(e))return recoveryCruiserHullMesh(e);
  if(e.foundryWreck)return Models.transportPart(e.model,e.foundryPart,e.paint);
  if(e.evacHeavy)return e.gunboat?Landmarks.choirGunboat():Landmarks.choirLaunchVessel();
  if(e.prisonTransport)return Landmarks.prisonTransport();
@@ -33,7 +34,7 @@ function visitVesselSolids(e,part){
   if(age<3.2)drawDefenseBattery(e,r,worldClock);
   return;
  }
- if(e.cruiserFragment){part(Models.recoverySection(e.cruiserFragment.part),e.pos,e.scale,e.fragmentAxes);return}
+ if(e.cruiserFragment){part(Models.recoverySection(recoveryFragmentModel(e.cruiserFragment)),e.pos,e.scale,e.fragmentAxes);return}
  if(recoveryBreachedHull(e))visitRecoveryHull(e,(key,pos,size,axes)=>part(Models.recoverySection(key),pos,size,axes));
  else part(vesselHullMesh(e),e.pos,e.scale,basis);
  const batteryHull=e.evacHeavy||e.cellGunboat||e.rescueCapital||e.kesselCapital||e.collarCruiser||e.archCruiser||e.gunboat||e.krellFlag||e.expeditionRole==='flag';

@@ -224,7 +224,7 @@ function drawContact(e,r,camera,t){
  renderGateField(e,r,t);if(e.choirGate)break;const lane=e.kind==='lane';r.mesh(lane?'trade-lane':'gate',lane?Models.tradeLane:Models.gate,e.pos,e.scale,rot);
  for(let i=0;i<12;i++){const a=i*Math.PI/6,rr=e.scale*(lane?1.46:1.90);const pt=V.add(e.pos,V.add(V.mul(rot[0],Math.sin(a)*rr),V.mul(rot[1],Math.cos(a)*rr)));r.glow(pt,laneOffline(e)?'#ed684f':e.kind==='ring'?'#ffb575':'#80e8ff',e.scale*.13)}break}
  case 'isarContact':drawShip(e.model,e.pos,e.scale,rot,null,.8,r);break;
- case 'cruiserDebris':drawRecoverySection(r,e.cruiserFragment.part,e.pos,e.scale,e.fragmentAxes);break;
+ case 'cruiserDebris':drawRecoverySection(r,recoveryFragmentModel(e.cruiserFragment),e.pos,e.scale,e.fragmentAxes);break;
  case 'isarWreck':r.mesh('isar-fracture-'+e.half,()=>isarHalfMesh(e.half),e.pos,e.scale,rot);break;
  case 'rock':{
   if(e.gikkaRock){drawGikkaRock(e,r);break}
