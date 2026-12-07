@@ -4,7 +4,33 @@ const contactBands=['Important','Ships','Solars','Loot','All'];
 let contactBand='All',statusProjection='Oblique';
 function inspectionReceiver(){return surveyedRedMesa()&&step()?.bondedManifest&&p.mission.customs?.phase==='inspect'}
 function receiverBands(){return inspectionReceiver()?['Watch',...contactBands]:contactBands}
-function contactObjective(e){return e.id===objectiveId||innerSupplyMarked(e)}
+function frostlineTargeting(){
+ const m=p?.mission,s=m?.expeditionState;
+ return m?.index===10&&m.system===p.system&&s?.leg==='rescueFence'&&chartedFrostline()?s.vigilArray:null;
+}
+function frostlineFocusKey(e){
+ if(!e)return null;
+ if(e.expeditionRole)return 'ship:'+e.expeditionRole;
+ if(e.expeditionMark)return 'fix:'+e.expeditionMark;
+ if(e.kind==='lane')return 'lane:'+escortLaneKey(e);
+ if(['station','planet','gate','hole'].includes(e.kind))return locationKey(e);
+ return null;
+}
+function frostlineShipMarked(e){
+ if(!e.expeditionRole||e.dead||e.docked)return false;
+ const r=frostlineTargeting();if(!r)return false;
+ switch(e.expeditionRole){
+  case 'kade':case 'ward':return true;
+  case 'strider':case 'tender':return r.convoyAt!=null||r.heard.includes('fence');
+  default:return !!e.gateOriginal&&r.gateWatch&&(r.contactAt!=null||p.mission.expeditionState.phase==='prototypes');
+ }
+}
+function missionMarked(e){return innerSupplyMarked(e)||frostlineShipMarked(e)}
+function contactObjective(e){return e.id===objectiveId||missionMarked(e)}
+function contactDesignation(e){
+ if(frostlineShipMarked(e))return e.id===objectiveId?' · marked · objective':' · marked';
+ return contactObjective(e)?' · objective':'';
+}
 function bandContacts(band){
  const selected=target()?.id,leader=transit?.formation||(flight.autoMode==='formation'?flight.auto:null);
  return world.filter(e=>{
@@ -16,7 +42,7 @@ function bandContacts(band){
   if(band==='Solars')return ['installation','station','planet','gate','hole','lane'].includes(contactKind(e));
   if(band==='Loot')return e.kind==='salvage'||e.kind==='wreck'&&!e.salvaged;
   return true;
- }).sort((a,b)=>Number(innerSupplyMarked(b))-Number(innerSupplyMarked(a))||Number(!!b.mission)-Number(!!a.mission)||dist(a.pos,flight.pos)-dist(b.pos,flight.pos));
+ }).sort((a,b)=>Number(missionMarked(b))-Number(missionMarked(a))||Number(!!b.mission)-Number(!!a.mission)||dist(a.pos,flight.pos)-dist(b.pos,flight.pos));
 }
 function selectContact(id){
  const e=getE(+id);if(!e||!sensorVisible(e))return;
@@ -34,7 +60,7 @@ function contactSummary(e){
 function contactsPage(){
  const list=bandContacts(contactBand),e=list.find(q=>q.id===navChoice)||list[0];if(e)navChoice=e.id;
  const tabs=contactBands.map(name=>'<button type="button" data-action="contactband:'+name+'" aria-pressed="'+(name===contactBand)+'">'+name+'</button>').join('');
- const rows=list.map(c=>'<button class="listitem" aria-pressed="'+(c===e)+'" data-action="contact:'+c.id+'">'+esc(c.name)+' <span class="small">'+esc(contactClass(c))+' · '+displayDistance(dist(c.pos,flight.pos))+(contactObjective(c)?' · objective':'')+'</span></button>').join('');
+ const rows=list.map(c=>'<button class="listitem" aria-pressed="'+(c===e)+'" data-action="contact:'+c.id+'">'+esc(c.name)+' <span class="small">'+esc(contactClass(c))+' · '+displayDistance(dist(c.pos,flight.pos))+contactDesignation(c)+'</span></button>').join('');
  shell('Neural net / '+p.system,'Contacts','<div class="split"><div><h2>Sensor returns</h2><nav class="contact-bands" aria-label="Contact filters">'+tabs+'</nav><div class="listbox contact-returns">'+(rows||'<p>No matching returns.</p>')+'</div></div><article class="card contact-summary">'+(e?contactSummary(e):'')+'</article></div>');
 }
 function openTargetStatus(id){
@@ -164,7 +190,7 @@ function updateLiveReturns(host){
   prior.delete(action);
   if(list.children[i]!==row)list.insertBefore(row,list.children[i]||null);
   row.setAttribute('aria-pressed',String(e.id===selected));row.dataset.disposition=isHostile(e)?'hostile':'clear';
-  const reading=displayDistance(dist(e.pos,flight.pos))+(contactObjective(e)?' · objective':'');
+  const reading=displayDistance(dist(e.pos,flight.pos))+contactDesignation(e);
   if(row.lastChild.textContent!==reading)row.lastChild.textContent=reading;
  });
  for(const row of prior.values())row.remove();

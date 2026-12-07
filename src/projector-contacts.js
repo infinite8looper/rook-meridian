@@ -50,7 +50,7 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g){
   const radius=planet?e.r:shape?.radius||e.r||1;
   const q=renderer.project(e.pos),apparent=radius*h/(2*renderer.lens[1]*Math.max(1,q.z));
   if(q.z+radius<1||q.z>radius&&(Math.abs(q.x-.5)*w>w/2+apparent*1.5||Math.abs(q.y-.5)*h>h/2+apparent*1.5))continue;
-  const marked=innerSupplyMarked(e),primary=e===selected||e.id===objectiveId||marked;
+  const marked=missionMarked(e),primary=e===selected||e.id===objectiveId||marked;
   if(apparent<2&&!primary)continue;
   if(globes.some(body=>body!==e&&segmentGap(eye,e.pos,body.pos)<body.r-radius))continue;
   const hostile=isHostile(e);
@@ -85,7 +85,7 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g){
    const projected=optics.contact(q);if(!projected)continue;const [x,y]=projected;g.strokeRect(x-2,y-2,4,4);
    if(coverage(x,y)>.9)anchors.push([x,y]);
   }
-  if(anchors.length&&e.kind!=='rock')candidates.push({anchors,color,text:DisplayNames.text(e.name),rank:e===selected?-1:primary?0:hostile?1:2,range:dist(flight.pos,contactFix(e))});
+  if(anchors.length&&e.kind!=='rock')candidates.push({anchors,color,text:DisplayNames.text(e.name),rank:e===selected?-2:e.id===objectiveId?-1:primary?0:hostile?1:2,range:dist(flight.pos,contactFix(e))});
  }
  g.globalAlpha=.65;g.strokeStyle='#c9bc9d';
  for(const ray of renderer.rays||[])path([ray.from,ray.to]);
