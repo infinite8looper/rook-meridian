@@ -155,7 +155,7 @@ function shelfScatter(s,eye,ray,sight=Infinity){
  const flash=Math.max(0,V.dot(s.axis,ray))**5*s.power*(s.key?d:1),color=s.flashColor||[.66,1,.62];
  const background=profile.background||[.588,.627,.667],puff=profile.puffColor||[.98,.98,.98];
  return profile.tint.map((v,i)=>s.strength*(near*(a-.2)*v+far*(b-.2)*(profile.tintB||profile.tint)[i])+color[i]*flash+
-  (s.key?(profile.background?1:d)*s.background*background[i]+d*s.puff*puff[i]:0));
+  (s.key?(profile.background?1:d)*(s.background||0)*background[i]+d*(s.puff||0)*puff[i]:0));
 }
 function paintShelfSky(r,c,w,h,opacity){
  const s=r.fog.shelfWeather,cam=r.cam;

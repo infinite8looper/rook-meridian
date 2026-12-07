@@ -11,6 +11,33 @@ function plasmaWatch(s){
  if(!p.mission?.lairChart||s.leg!=='cellRaid')return null;
  return s.plasmaWatch??={clock:0,calls:[],heard:[]};
 }
+// The launch volume has no stellar light source. A green ambient bath and
+// intermittent light scattered by the moving cloud pick out the hull.
+const plasmaCloudProfile='Silent plasma bank';
+// These are display-space ambient multipliers in the original fixed-function renderer.
+// The hull shader works in linear light before tone mapping.
+const plasmaMistColor=[20/255,40/255,30/255],plasmaSystemAmbient=[65/255,65/255,65/255];
+shelfProfiles.set(plasmaCloudProfile,{seed:plasmaCloudProfile,tile:Math.cbrt(4*Math.PI/3)*400,count:30,radius:150,
+ depths:[233.3333,325],band:[200,250,400],tint:[30/255,50/255,40/255],tintB:[50/255,70/255,70/255],
+ background:[40/255,80/255,60/255]});
+function plasmaCloudWeather(zone,pos,depth){
+ const pocket=zone.pockets[0],edge=clamp((dist(pos,pocket.pos)-pocket.r*(1-pocket.edge))/(pocket.r*pocket.edge),0,1);
+ const strength=depth*smoothStep(edge),t=p?.mission?.expeditionState?.plasmaWatch?.clock??worldClock;
+ const cycle=Math.floor(t/.9);
+ return {key:plasmaCloudProfile,strength,drift:(2*t)%shelfProfiles.get(plasmaCloudProfile).tile,
+  axis:shelfFlashAxis(cycle+11),power:.24*strength*shelfPulse(t,.9,.4),flashColor:[200/255,1,220/255],
+  background:.13*depth*shelfPulse(t,1.2,.2),dustCount:75,dustTint:[.33,.55,.39]};
+}
+const plasmaCloudLighting={
+ unlitSky:true,
+ sample(pos,linear){
+  const zone=hazardZones.find(z=>z.plasmaCloud),depth=zone?zoneDepth(zone,pos):0;
+  const ambient=V.mix(plasmaSystemAmbient,plasmaMistColor,depth);
+  const weather=zone&&depth>0?plasmaCloudWeather(zone,pos,depth):null;
+  return {ambient:linear?ambient.map(v=>v**2.2):ambient,rays:weather?.power>0?
+   [{axis:weather.axis,rgb:V.mul(weather.flashColor,weather.power)}]:[]};
+ }
+};
 function buildPlasmaEscorts(){
  const heading=tidehavenBearing([.7809,0,.6247,0]);
  for(const [i,role] of ['kade','ward'].entries()){

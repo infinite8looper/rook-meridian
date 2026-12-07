@@ -296,7 +296,7 @@ class SpaceRenderer{
    }
    vec3 relative=relativePos+orient*(point*scale);localN=n;normal=normalize(orient*(n/scale));em=aE<=-16.?0.:aE;loc=point;fromEye=-relative;gl_Position=projectRelative(relative);
   }`,
-  (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec2 surfaceUV;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief,surfaceAtlas;uniform float atlasReady;uniform float hasTex,hasRelief,fogDensity;uniform vec4 deckLightUV;uniform vec4 revealPlane;uniform vec3 fogColor,sceneLight;uniform vec4 systemAmbient;uniform float jumpHull;uniform int starCount;uniform vec3 starRay[${maxSystemLightRays}],starRGB[${maxSystemLightRays}];uniform float roomLight;uniform mat3 orient;
+  (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec2 surfaceUV;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief,surfaceAtlas;uniform float atlasReady;uniform float hasTex,hasRelief,fogDensity;uniform vec4 deckLightUV;uniform vec4 revealPlane;uniform vec3 fogColor,sceneLight;uniform vec4 systemAmbient;uniform float cloudReflection,jumpHull;uniform int starCount;uniform vec3 starRay[${maxSystemLightRays}],starRGB[${maxSystemLightRays}];uniform float roomLight;uniform mat3 orient;
   uniform float meshDissolve;uniform vec3 eye;uniform vec2 pupilShift;uniform float fittedSpeech;uniform float enclosedWorkroom,workSurfaceY,wetYardTime;uniform vec4 workLamps[3];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
   ${cloudLight}
   ${refineryFinishGL}
@@ -638,6 +638,7 @@ class SpaceRenderer{
      n2=normalize(n2+orient*dent);albedo=pow(max(surface,vec3(.001)),vec3(2.2));
     }
     vec3 refl=reflect(-view,n2);vec2 envUV=vec2(atan(refl.x,refl.z)/6.283185+.5,.5-asin(clamp(refl.y,-1.,1.))/3.14159);vec3 env=pow(texture2D(envTex,envUV).rgb,vec3(2.2));
+    if(cloudReflection>0.)env=pow(fogColor,vec3(2.2));
     if(jumpHull>0.)env=mix(env,vec3(.012,.022,.063)+vec3(.38,.59,1.)*pow(max(dot(refl,starRay[0]),0.),18.),jumpHull);
     if(roomLight!=0.){
      vec2 wallUV=vec2(.5+.495*refl.x*sign(roomLight),.5-.49*refl.y);
@@ -1109,7 +1110,7 @@ class SpaceRenderer{
   gl.uniform1f(this.loc(this.sky,'stellarThrough'),this.fog?.veil19Sun?.depth||0);
   gl.uniform3fv(this.loc(this.sky,'stellarColor'),star?.color?rgb(star.color):[0,0,0]);
   gl.uniform3fv(this.loc(this.sky,'stellarAxis'),star?V.unit(V.sub(star.pos,camera.eye)):[0,0,1]);
-  gl.uniform1f(this.loc(this.sky,'stellarRadius'),star?.directional?-1:star?star.radius/Math.max(star.radius,dist(star.pos,camera.eye)):0);
+  gl.uniform1f(this.loc(this.sky,'stellarRadius'),star?.directional?-1:star?star.radius/Math.max(star.radius,dist(star.pos,camera.eye)):systemLighting?.unlitSky?-1:0);
   gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,filaments||this.white);
   gl.uniform1i(this.loc(this.sky,'interstellarMap'),4);gl.uniform1f(this.loc(this.sky,'interstellarMix'),filamentMix);
   gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,district||this.white);gl.uniform1i(this.loc(this.sky,'districtMap'),2);
@@ -1125,6 +1126,7 @@ class SpaceRenderer{
    gl.uniform1f(this.loc(this.geo,'wetYardTime'),camera.wetYardTime??-1);
    gl.uniform4fv(this.loc(this.geo,'workLamps[0]'),lamps);this.hadWorkLamps=!!camera.workLamps;
   }
+  gl.uniform1f(this.loc(this.geo,'cloudReflection'),systemLighting?.unlitSky?1:0);
   gl.uniform1i(this.loc(this.geo,'envTex'),1);gl.activeTexture(gl.TEXTURE0)
  }
  project(p){const d=V.sub(p,this.cam.eye),[r,u,f]=this.cam.basis,z=V.dot(d,f);return {x:.5+.5*V.dot(d,r)/(this.lens[0]*Math.max(z,.01)),y:.5-.5*V.dot(d,u)/(this.lens[1]*Math.max(z,.01)),z}}

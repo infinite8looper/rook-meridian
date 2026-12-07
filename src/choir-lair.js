@@ -200,7 +200,7 @@ function setupLairSector(){
  if(inLairPocket()){
   if(inLairCore()){setupLairCore();return}
   world=[];hazardZones=[p.mission.lairChart?{name:'Silent plasma bank',kind:'nebula',pos:plasmaPoint(-941,0,-1476),
-   r:50000,color:'#1e3728',visibility:3000,cloudScatter:true,
+   r:50000,color:'#1e3728',visibility:3000,fogNear:125,plasmaCloud:true,cloudScatter:true,
    pockets:[{pos:plasmaPoint(-1441,0,-1406),r:7000,edge:.1,visibility:7000}]}:
    {name:'Silent plasma bank',kind:'mist',pos:lairCenter,r:18700}];
   add('hole','Folding passage',cellAperture().slice(),{r:55,scale:25,portalIndex:96,destination:'Omicron Minor',cellPortal:true});

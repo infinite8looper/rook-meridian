@@ -110,6 +110,8 @@ function buildRecoveryFerry({mesh,box,tube,quad,cap,body,cylinderZ}){
   for(let i=0;i<4;i++)box(m,[side*9,h+.75,z-2.5+i*1.6],[4.1,.65,.5],rail);
  }
  m.runningLights=[[-23,-5,-204],[23,-5,-204],[-17,1,161],[17,1,161]].map(pos=>({pos,side:Math.sign(pos[0])}));
+ // Plate coordinates are metres. Use the ordinary intact-hull material at ship scale.
+ m.materialScale=.025;
  return m;
 }
 

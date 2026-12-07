@@ -238,6 +238,7 @@ function environmentAt(pos){const result={density:0,color:'#243b45',sensorRange:
  if(z.pockets){
   const veil=z.veil19&&veil19Weather(z,pos,depth),far=veil?veil.far:passageVisibility(z,pos);
   if(veil){result.shelfWeather=veil.weather;result.veil19Shell=veil.shell;result.veil19Sun={depth,intensity:z.veil19.sun[0],scale:z.veil19.sun[1]}}
+  if(z.plasmaCloud)result.shelfWeather=plasmaCloudWeather(z,pos,depth);
   if(z.asterCloud)result.shelfWeather=asterCloudWeather(worldClock,depth,z.asterCloud);
   if(z===walkerCloud)result.shelfWeather=shelfWeather(worldClock,depth*1700/far,true);
   if(z.site===finchCloud)result.shelfWeather=shelfWeather(worldClock,depth*1500/far);
@@ -275,7 +276,7 @@ function drawPassageIce(r,camera,t){
   const dx=wrap(x-eye[0]+t*.8),dy=wrap(y-eye[1]+t*.2),dz=wrap(z-eye[2]+t*.5);
   const range=Math.hypot(dx,dy,dz);if(range>=500||range<4)continue;
   const light=opacity*(1-smoothStep(clamp((range-300)/200,0,1)))*Math.min(1,(range-4)/20)*(.35+.15*Math.sin(t*.4+phase));
-  r.glow([eye[0]+dx,eye[1]+dy,eye[2]+dz],radioactive?[.22*light,.48*light,light]:[.65*light,.78*light,light],.9);
+  r.glow([eye[0]+dx,eye[1]+dy,eye[2]+dz],r.fog.shelfWeather?.dustTint?V.mul(r.fog.shelfWeather.dustTint,light):radioactive?[.22*light,.48*light,light]:[.65*light,.78*light,light],.9);
  }
 }
 // Every retail ship package carries scanner 01. Public navigation signals
