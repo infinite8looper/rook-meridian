@@ -8,7 +8,7 @@ import shutil
 import subprocess
 import tempfile
 from pathlib import Path
-from PIL import Image, ImageChops, ImageStat
+from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageStat
 
 root=Path(__file__).resolve().parents[1]
 
@@ -85,6 +85,29 @@ def verify_doorway_film(movie, still, expected_frames):
           f"peak step {peak_step:.2f}/255, {moving} moving pairs)",flush=True)
 
 
+def make_speech_comparison(movie, dimensions, output):
+    # Coordinates measured on the settled 1672 × 942 gameplay camera.
+    # Select decoded frame numbers to match the review player's 24 fps steps.
+    samples=[(2.47,"tram · vowel"),(2.72,"tram · M"),(3.02,"sentence break"),
+             (3.84,"left · F"),(4.25,"apron · P"),(5.15,"them · M")]
+    select="+".join(f"eq(n,{math.floor(t*24)})" for t,_ in samples)
+    w,h=dimensions
+    crop=[round(w*315/1672),round(h*171/942),round(w*702/1672),round(h*250/942)]
+    filters=f"select='{select}',crop={':'.join(map(str,crop))},scale=420:228:flags=lanczos"
+    pixels=subprocess.check_output(["ffmpeg","-nostdin","-v","error","-i",str(movie),
+        "-map","0:v:0","-vf",filters,"-fps_mode","passthrough","-pix_fmt","rgb24","-f","rawvideo","pipe:1"])
+    stride=420*228*3
+    if len(pixels)!=len(samples)*stride:
+        raise ValueError(f"Missing speech comparison frames in {movie.name}")
+    sheet=Image.new("RGB",(1260,520),"#141818")
+    labels=ImageDraw.Draw(sheet)
+    for i,(time,word) in enumerate(samples):
+        x,y=(i%3)*420,(i//3)*260
+        sheet.paste(Image.frombytes("RGB",(420,228),pixels[i*stride:(i+1)*stride]),(x,y))
+        labels.text((x+8,y+234),f"{time:.2f} s   {word}",fill="#ece3d7",font=ImageFont.load_default())
+    sheet.save(output)
+
+
 def write_review_page(work,receipt,canvas,stills_only=False):
     page="""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Senet at the service door · shot review</title><style>
@@ -110,6 +133,7 @@ const wipe=document.querySelector('#wipe');wipe.oninput=()=>{document.querySelec
 <video id="turn" src="TURN_MOVIE" controls playsinline muted preload="metadata" aria-label="Senet watches the yard and turns toward Rook"></video>
 <div class="crop-tools" id="film-tools"><button disabled type="button" data-step="-1">Previous frame</button><button disabled type="button" data-step="1">Next frame</button><button disabled type="button" data-time="2.72">“tram”</button><button disabled type="button" data-time="3.02">Sentence break</button><button disabled type="button" data-time="5.15">“them”</button><output id="film-position"></output></div>
 <p>Use the speaker control to hear Senet. The frame controls pause the film.</p>
+<details><summary>Compare six speech frames</summary><a href="speech-frames.png"><img src="speech-frames.png" loading="lazy" alt="Senet’s mouth while speaking tram, left, apron and them, with the rest between sentences"></a></details>
 <p><small>The film begins at the first frame of Senet’s dialogue and includes her complete recorded take at 24 frames per second.</small></p>
 <script>
 const turn=document.querySelector('#turn'),buttons=document.querySelectorAll('#film-tools button');
@@ -211,6 +235,9 @@ def main():
                 raise ValueError(f"Unexpected video stream in {filename}: {stream}")
             still="study-senet-detail.png" if filename=="study-senet-detail-turn.mp4" else "study-senet-door.webp"
             verify_doorway_film(work/filename,work/still,expected_frames)
+        if films:
+            filename=next(reversed(films))
+            make_speech_comparison(work/filename,films[filename],work/"speech-frames.png")
         shutil.copyfile(root/"assets/art/tobin-back-door.webp",work/"reference.webp")
         with Image.open(work/"reference.webp") as reference, Image.open(work/"study-senet-door.webp") as live:
             if reference.size!=live.size:

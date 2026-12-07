@@ -302,7 +302,8 @@ async function capture(name,url,take){
    const soundtrack=dialogue?path.join(root,film.radio[0].path):path.join(drafts,name+'.wav');
    const audio=opening||natural||dialogue?['-i',soundtrack,'-map','0:v','-map','1:a','-c:a','aac','-b:a','160k','-af','apad','-t',String(frames/hz)]:['-an'];
    execFileSync('ffmpeg',['-nostdin','-loglevel','error','-framerate',String(hz),'-i','%03d.'+imageExt,...audio,'-c:v','libx264','-crf',lossless?'15':'18','-pix_fmt','yuv420p','-movflags','+faststart',path.join(drafts,previewFilename(name))],{cwd:dir});
-   if(opening||dialogue)verifyRecordedLines(path.join(drafts,previewFilename(name)),root,film.radio);
+   if(opening||dialogue)verifyRecordedLines(path.join(drafts,previewFilename(name)),root,film.radio,
+    dialogue?{maxCueOffset:1/hz}:undefined);
    console.log('Recorded '+name+' across '+frames+' live frames ('+result+')');return;
   }
   const selector=scenes[name].clip;

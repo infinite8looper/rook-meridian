@@ -15,6 +15,12 @@ Jeremy rejected the previous shot. The head and arms appeared to face different 
 
 For a picture-only review during a meeting run `python3.11 scripts/review-senet-door.py --stills-only`, then open `dist/review/senet-door-stills/index.html`. The page contains no movie or audio player. The full run checks the video duration against the original 8.16 s recording, including its final word and release.
 
+The full review also includes a six-frame mouth comparison under the film. Its images come from the decoded gameplay movie, using the same frame numbers as the player controls. Compare the visible strip of teeth at 2.47 s with the lip contact at 2.72 s, the rest at 3.02 s and the second M at 5.15 s. Watch the cheek, jaw and eyes at normal speed too. A still can show contact while missing an awkward transition. The capture checks the first and last voiced phrases against the source take with a tolerance of one video frame. A constant offset at both ends used to pass the duration and continuity checks.
+
+The December 7 full review is at [the local review page](http://127.0.0.1:8770/#performance). Source build `22ebb92f2a30bd8c` supplied six fresh captures. Both films decoded to 196 frames at 24 fps. The 4K turn spanned 25 moving frame pairs in the two seconds after the camera settled. The first and final phrases in both encodes matched the studio take within 42 ms. At full size the upper teeth still have angular edges on the vowel and the collar-to-jaw transition is visibly sharp. Compare the curl volume, gaze, harness thickness and the shapes beyond the door with the painting before approving this scene.
+
+To regenerate this packet, run `python3.11 scripts/review-senet-door.py --output dist/review/senet-door-dec07`. Open its `index.html` locally. To serve it on this Mac with seekable video, run `/usr/bin/ruby -run -e httpd dist/review/senet-door-dec07 -b 127.0.0.1 -p 8770`. A plain Python HTTP server served the film but the browser failed to seek to the requested frames. The range-enabled server passed the first M, next frame, and “them” checks.
+
 The silent Node mission regression exercises the doorway at 24 fps, including interrupting the head turn, neck rotation relative to the chest, gaze and the two-handed cart grip. These numerical checks do not assess likeness, visual appeal or convincing speech. Jeremy retains final sign-off before this process is used on other scenes.
 
 ### December 6 close-up texture density and 4K movement study
