@@ -226,6 +226,7 @@ function drawContact(e,r,camera,t){
  case 'isarContact':drawShip(e.model,e.pos,e.scale,rot,null,.8,r);break;
  case 'isarWreck':r.mesh('isar-fracture-'+e.half,()=>isarHalfMesh(e.half),e.pos,e.scale,rot);break;
  case 'rock':{
+  if(e.gikkaRock){drawGikkaRock(e,r);break}
   if(e.texasScrap){r.mesh('texas-scrap-'+e.texasScrap,()=>asteroidMesh(e),e.pos,e.scale,asteroidBasis(e));break}
   if(e.riftFixed){drawRiftFixedRock(e,r,camera,r.riftDetail||riftDebrisQuality(prefs.quality));break}
   if(e.colonyPlate){if(range<2050)r.mesh('alborada-scrap-'+e.model,()=>Landmarks.alboradaScrap(e.model),e.pos,e.scale,asteroidBasis(e),0);break}
@@ -330,6 +331,7 @@ function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=
  if(chartedPrison())drawPrisonDrift(r);if(innerSphereActive())drawInnerDrift(r);
  drawAsterCloudBanks(r,camera,t);drawVeil19Burnthrough(r,camera);drawVeil19Clearing(r,camera);drawSiltSound(r,camera,t);drawPassageIce(r,camera,t);
  if(r.riftDetail)drawRiftDebris(r,camera);
+ if(chartedGikka())drawGikkaField(r,camera,t);
  drawCressetDust(r,camera,t);drawBarrierVapour(r,camera,t);
  renderDetonations(r);drawExpeditionSalvo(r);drawIsarSalvo(r);renderBeams(r);
  for(let b of bolts){const a=V.unit(b.vel);if(b.missileModel){

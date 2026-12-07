@@ -7463,7 +7463,7 @@ test('every charted planet has reproducible individual geography and weather in 
  }
  for(const layer of [0,1]){
   const active=records.filter(([surface,weather])=>{
-   assert.equal(!!weather,!['crater','redMoon','blueMoon','whiteStar','redStar','blueStar'].includes(surface.kind));
+   assert.equal(!!weather,!['crater','redMoon','blueMoon','whiteStar','redStar','blueStar','yellowStar'].includes(surface.kind));
    return layer===0||weather;
   });
   const hashes=active.map(pair=>digest(pair[layer]));
@@ -7545,7 +7545,12 @@ test('frontier globes preserve the old approach and keep static traffic, lanes a
    const old=world.find(e=>e.kind==='planet'),frame=berthFrame(old);
    if(old.r!==1140)throw Error('Moved older pilot at '+system);
    p.port=old.name;spawnLocal(true);const body=laneRoutePort(p.port),ring=berthFrame(body);
-   if(body.r!==radius||dist(frame.exit,ring.exit)>1e-6||V.dot(frame.axis,ring.axis)<.999999)throw Error('Shifted approach '+system);
+   if(body.r!==radius)throw Error('Incorrect expanded radius '+system);
+   if(system==='Sigma-19'){
+    // Arrival at a berth activates the surveyed Hiran ring for the next launch.
+    const datum=V.add([988,0,19607],[-460,50,-16392]),axis=V.unit([-702,0,-2595]);
+    if(dist(ring.mouth,V.add(datum,V.mul(axis,2084)))>1e-6||V.dot(ring.axis,axis)<.999999)throw Error('Shifted surveyed Hiran approach');
+   }else if(dist(frame.exit,ring.exit)>1e-6||V.dot(frame.axis,ring.axis)<.999999)throw Error('Shifted approach '+system);
    for(const e of world.filter(e=>e!==body)){
     if(dist(e.pos,body.pos)<=body.r+e.r)throw Error('Buried '+e.name);
     const mate=getE(e.mate);
@@ -12466,6 +12471,7 @@ const nativeWreckSpecs={
  'Sigma-19':{offset:[-460,50,-16392],base:'Luxury Liner Laniakea',ship:'Humpback',anchor:['Luxury Liner Laniakea',286,0,17012],
   ports:[['hole:Sigma-17',22587,0,26793],['hole:Omicron Beta',5653,0,-19754],['hole:Sigma-13',-22453,0,10793],['hole:Honshu',-25702,0,-1184],
    ['gate:Honshu',-30940,0,-18182],['gate:Sigma-17',11790,0,31322]],
+  fields:[['Hiryu Cloud · nebula','Hiryu Cloud · sensor interference'],['Donryu Cloud · nebula','Donryu Cloud · sensor interference','Donryu Cloud · radiation'],['Gikka dust field · asteroid field']],
   wrecks:[[-15952,200,-21049,45,0,30],[8672,0,-24758,40,35,-30],[20803,0,20244,30,0,30]],hulls:['Stiletto','Falcon','Centurion'],
   loot:{0:[['Wyrm Type 1',2],['Dragoon Type 1 Turret',1],['Cardamine',20]],1:[['Sunblast B',2],['Skyblast A Turret',1]],2:[['Angelito Mk II',2],['Angelito Mk I Turret',1],['Artifacts',20]]},
   guns:{'Wyrm Type 1':[8,.33,false],'Dragoon Type 1 Turret':[4,.25,true,701.799988],'Sunblast B':[7,.12,false],'Skyblast A Turret':[8,.12,true],
@@ -12618,8 +12624,14 @@ function fixedWreckGates(system,count){
  const late=world.filter(e=>e.outerWreck&&e.kind==='wreck').length,after=${fixes};`);
  assert.equal(story('early'),0);assert.equal(story('late'),count);
  const surveyed=new Map(spec.ports.map(([key,...raw])=>[key,raw.map((v,i)=>v+spec.offset[i])]));
- const expected=JSON.parse(story('before')).map(([key,old])=>[key,surveyed.get(key)??old]);
- assert.deepEqual(JSON.parse(story('after')),expected);
+ const before=JSON.parse(story('before')),after=JSON.parse(story('after'));
+ if(system==='Sigma-19'){
+  // Hiran, its gas terminal and the additional solar bodies have a separate
+  // fixed-coordinate audit. Here verify the public wreck and passage frame.
+  const shared=rows=>rows.filter(([key])=>surveyed.has(key)||key===spec.base);
+  assert.deepEqual(shared(after),shared(before).map(([key,pos])=>[key,surveyed.get(key)??pos]));
+  assert.equal(after.length-before.length,20); // 16 rigs, two gas worlds and two suns.
+ }else assert.deepEqual(after,before.map(([key,old])=>[key,surveyed.get(key)??old]));
  const old=game();old(`p=newPilot('free');p.system=${JSON.stringify(system)};p.port=null;p.loc={pos:[850,120,-900]};spawnLocal(true);
  const adrift=world.filter(e=>e.outerWreck).length;p.port=${JSON.stringify(spec.base)};p.loc=null;spawnLocal();
  const docked=world.filter(e=>e.outerWreck&&e.kind==='wreck').length;`);

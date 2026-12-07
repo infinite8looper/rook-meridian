@@ -13,7 +13,8 @@ const veil19Clouds=[
 ];
 function chartedVeil19Clouds(){return p.system==='Sigma-19'&&!!p.veil19CloudSurvey}
 nativeWreckCharts['Sigma-19'].place=(restore,arrival)=>{
- if(!p.mission&&(!restore||!p.loc||p.port||arrival))p.veil19CloudSurvey=1;
+ if(!restore||p.port||arrival)delete p.gikkaLoose;
+ if(!p.mission&&(!restore||!p.loc||p.port||arrival)){p.veil19CloudSurvey=1;p.gikkaFieldSurvey=1}
  if(chartedVeil19Clouds())placeVeil19Landmarks(restore,arrival);
 };
 function veil19RegionAt(pos){
@@ -21,8 +22,7 @@ function veil19RegionAt(pos){
   const d=V.sub(pos,veil19Point(c.center));
   if(Math.hypot(d[0]/c.axes[0],d[1]/c.axes[1],d[2]/c.axes[2])<1)return c.music;
  }
- const [x,y,z]=V.sub(pos,veil19Point([22742,0,22494])),s=.5,c=Math.sqrt(.75);
- return Math.hypot((c*x-s*z)/10000,y/2000,(s*x+c*z)/8000)<1?'gikkaDust':null;
+ return inGikkaField(pos)?'gikkaDust':null;
 }
 // The camera enters the optical field over one fog span measured radially from
 // the ellipsoid surface. The separate physical zones have no edge fraction.

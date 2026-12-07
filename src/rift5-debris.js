@@ -41,16 +41,16 @@ function rift5SpokeAppearance(band,spoke,eye,maximum){
  const distanceFade=clamp(Math.min((squared-a)/(b-a),(z-squared)/(z-c)),0,1);
  const alpha=Math.min(maximum,distanceFade*clamp((Math.abs(facing)-.3)*5,0,1));
  // The reverse side of each plane is lit by the opposite normal.
- const direct=clamp((.75+V.dot(spoke.normal,rift5LightAxis)*(facing>0?1:-1))/1.75,0,1);
- const rgb=band.tint.map((v,k)=>v*(rift5SkyAmbient[k]*band.ambient+rift5SkyLight[k]*direct));
+ const direct=clamp((.75+V.dot(spoke.normal,band.lightAxis||rift5LightAxis)*(facing>0?1:-1))/1.75,0,1);
+ const rgb=band.tint.map((v,k)=>v*((band.skyAmbient||rift5SkyAmbient)[k]*band.ambient+(band.skyLight||rift5SkyLight)[k]*direct));
  return {alpha,rgb,direct,outside:facing>0};
 }
 
-function drawRift5Bands(r,camera){
+function drawRift5Bands(r,camera,bands=rift5IceBands){
  const img=Art.image(riftIceBelt);if(!img)return;
  const panels=[];
- for(const [i,band] of rift5IceBands.entries()){
-  const cap=i===1?rift5MineBandFraction(camera.eye):1;
+ for(const [i,band] of bands.entries()){
+  const cap=band===rift5IceBands[1]?rift5MineBandFraction(camera.eye):1;
   if(cap<.01)continue;
   const values=band.spokes.map(spoke=>rift5SpokeAppearance(band,spoke,camera.eye,cap));
   for(const [begin,end] of band.sections)for(let k=begin;k<end;k++){
@@ -71,7 +71,7 @@ function drawRift5Bands(r,camera){
    // The source restarts the texture counter at each render-part boundary.
    const passOffset=left.outside&&right.outside?end-begin:0;
    const u=((k-begin+passOffset)%2)*.5;
-   const panel={riftBand:true,band:i,a,b,left,right,h,u,img,proj:{z:(qa[2]+qb[2])/2}};
+   const panel={riftBand:true,band:i,material:band,a,b,left,right,h,u,img,proj:{z:(qa[2]+qb[2])/2}};
    if(r.gl)panels.push(panel);else r.faces.push(panel);
   }
  }
@@ -118,9 +118,9 @@ function paintRiftBandBatch(r,panels){
 function riftBandCanvasMaterial(r,panel,direct){
  // Cache a few light levels for each face of a band. Preserve the gaps in the
  // dust texture when applying the two source colours.
- const level=Math.round(15*direct),key=panel.band*16+level,tones=r.riftBandTones??=new Map();
+ const level=Math.round(15*direct),key=(panel.material?.key||panel.band)+'/'+level,tones=r.riftBandTones??=new Map();
  if(tones.has(key))return tones.get(key);
- const band=rift5IceBands[panel.band],rgb=band.tint.map((v,k)=>v*(rift5SkyAmbient[k]*band.ambient+rift5SkyLight[k]*level/15));
+ const band=panel.material||rift5IceBands[panel.band],rgb=band.tint.map((v,k)=>v*((band.skyAmbient||rift5SkyAmbient)[k]*band.ambient+(band.skyLight||rift5SkyLight)[k]*level/15));
  const sheet=document.createElement('canvas');sheet.width=sheet.height=256;
  const g=sheet.getContext('2d');g.drawImage(panel.img,0,0,256,256);
  g.globalCompositeOperation='multiply';g.fillStyle='rgb('+rgb.map(n=>Math.round(255*n)).join(',')+')';g.fillRect(0,0,256,256);

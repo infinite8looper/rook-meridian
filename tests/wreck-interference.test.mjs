@@ -33,7 +33,9 @@ test('the recorded receiver warning plays once and gives way to a minefield aler
   hazardZones.push({name:'Test mines',kind:'minefield',r:500,pos:pocket.pos.slice()});
   updateEnvironment(0);`);
  assert.deepEqual(JSON.parse(run('JSON.stringify(first)')),[['Sensor range reduced.','Ship computer']]);
- assert.match(run('calls.at(-1)[0]'),/Test mines/);
+ assert.equal(run('calls.at(-1)[0]'),'Minefield ahead. Watch your approach.');
+ assert.ok(run('VoiceBank.clips[VoiceBank.key(...calls.at(-1))]'));
+ assert.match(run('environmentHUD()'),/Test mines/);
  assert.doesNotMatch(run('calls.at(-1)[0]'),/Local signal loss/);
  assert.ok(run("VoiceBank.clips['Ship computer\\nSensor range reduced.']"));
 });
