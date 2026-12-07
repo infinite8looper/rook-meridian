@@ -873,6 +873,7 @@ function inInteractionRange(e,pos){
  if(e.texasRing)return dist(pos,texasLaneApproach(e,pos))<=fieldRange(e);
  if(tractorSalvage(e))return dist(tractorOrigin(pos),e.pos)<=tractorReach;
  if(guildMoor(e)||e.wick)return nearBerthEntry(e,pos);
+ if(e.recoveryFerry&&p.mission?.expeditionState?.phase!=='reveal')return nearRecoveryFerry(e,pos);
  if(e.cedarRetreat){
   const frame=berthFrame(e),local=localWeaponAxis(V.sub(pos,frame.mouth),frame.basis);
   return nearBerthEntry(e,pos)||local[2]>=0&&local[2]<=145&&Math.hypot(local[0],local[1])<=26;
@@ -1268,7 +1269,7 @@ function updateFlight(dt){
   if(flyingPatrolCourse(auto))desiredSpeed=Math.min(desiredSpeed,patrolCruiseSpeed);
   desiredSpeed=autopilotDriveSpeed(desiredSpeed,(!avoid||f.orbitalDetour)&&Math.abs(yd)<.4&&Math.abs(pd)<.3&&desiredSpeed>model.speed*1.55&&(d>680||f.autoMode==='formation'));
   if(awaitingBerth){desiredSpeed=0;f.charge=0;f.cruise=false}
-  if(!awaitingBerth&&!stationary&&f.autoMode!=='formation'&&(holeDock||builtDock?inInteractionRange(auto,f.pos):!avoid&&d<(port?48:fieldRange(auto)))&&(guildMoor(auto)||['wreck','beacon','salvage','station','planet','lane','gate','hole'].includes(auto.kind))){f.auto=null;interact(auto,true);if(mode!=='flight'||warp||transit)return}
+  if(!awaitingBerth&&!stationary&&f.autoMode!=='formation'&&(holeDock||builtDock?inInteractionRange(auto,f.pos):!avoid&&(auto.recoveryFerry?nearRecoveryFerry(auto,f.pos):d<(port?48:fieldRange(auto))))&&(guildMoor(auto)||['wreck','beacon','salvage','station','planet','lane','gate','hole'].includes(auto.kind))){f.auto=null;interact(auto,true);if(mode!=='flight'||warp||transit)return}
  }else if(f.cruise)desiredSpeed=565*(1+p.up.drive*.06);
  const thrust=hardwareSpec('thruster'),boostCommand=pilotHeld('Tab')||keys.has('ShiftLeft')||keys.has('ShiftRight')||stick.boost;
  if(!boostCommand)f.boostDrained=false;

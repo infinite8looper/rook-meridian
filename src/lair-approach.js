@@ -75,7 +75,7 @@ function ferryCloakPlane(port){
  else if(s?.phase==='reveal'&&['kesselFerry','rescueHome'].includes(s.leg))fraction=1-smoothStep(clamp((s.age-(s.prisonReturn?3:0))/5,0,1));
  else return null;
  if(fraction===0)return null;
- const mesh=imported?.meshes?.get('osiris')||Models.ship(37,'#617975'),bounds=contactTree(mesh),axis=V.basis(port.yaw,port.pitch,port.roll)[2];
+ const mesh=port.recoveryFerry?Models.recoveryFerry():imported?.meshes?.get('osiris')||Models.ship(37,'#617975'),bounds=contactTree(mesh),axis=V.basis(port.yaw,port.pitch,port.roll)[2];
  const cut=bounds.lo[2]+fraction*(bounds.hi[2]-bounds.lo[2]);
  return {fraction,cut,mesh,axis,scale:port.scale,origin:V.add(port.pos,V.mul(axis,cut*port.scale))};
 }

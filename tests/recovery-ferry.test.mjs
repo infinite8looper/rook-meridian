@@ -1,0 +1,101 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {game} from '../scripts/play/seed-chapter.mjs';
+
+function setup(){
+ const {run}=game({startFree:false});
+ run(`mountViewer=()=>{};openPortVista=()=>{};p=newPilot('classic');Object.assign(p,{chapter:10,system:'New York',port:null,zone21Survey:1,
+  prisonSurvey:1,hearthSurvey:1,vigilSurvey:1,iversAboard:true,striderFell:true,downriverBoats:{escaped:[],lost:[]}});
+ p.mission={source:'story',index:10,step:9,system:p.system,rescueRevision:1,prisonWing:{kade:{},ward:{}},ferryOrigin:'Texas'};
+ spawnLocal();enterFlight();flight.pos=slateSurveyPoint(...recoveryMouthFix);
+ const tick=()=>{worldClock+=.1;updateRadio(.1);updateRescueFlight(.1)};tick();
+ for(let i=0;i<2000&&expeditionState().phase!=='berth';i++)tick();
+ const ferry=()=>laneRoutePort(ferryName),bay=()=>berthFrame(ferry()),point=(v)=>mountToWorld(v,ferry().pos,V.basis(ferry().yaw,ferry().pitch,ferry().roll),1);
+ if(!ferry()?.recoveryFerry)throw Error('Missing returning carrier');
+ `);
+ return run;
+}
+
+test('recovery carrier matches its measured compound and both sides of its operating hatch',()=>{
+ const run=setup();
+ const report=JSON.parse(run(`JSON.stringify((()=>{
+ const port=ferry(),b=bay(),hull=contactTree(vesselHullMesh(port));
+ const ray=(off,a,dir,limit)=>berthSurface(port,mountToWorld(off,a,b.basis,1),dir,limit)?.distance??null;
+ const down=b.axis,up=V.mul(down,-1);
+ const closedOut=ray([0,0,0],b.exit,up,80),closedIn=ray([0,0,0],b.inside,down,60);
+ reserveShutters(port,60);worldClock+=shutterTravelTime+.01;
+ const openings=[];
+ for(const x of [-9,0,9])for(const y of [-8,0,8])openings.push(ray([x,y,0],b.exit,up,dist(b.inside,b.exit)+2));
+ const craft={...flight,pos:b.inside,direction:[V.mul(b.basis[0],-1),b.basis[1],up]};
+ const sweep=fittedPilotSweep(b.exit,b.inside,craft),blocked=berthPilotContact(port,b.exit,b.inside,dist(b.exit,b.inside),sweep);
+ const inner=ray([0,0,0],b.inside,down,180),wall=ray([0,0,0],b.inside,b.basis[0],30);
+ observeContact(port,'Visual identification');const note=p.notebook[JSON.stringify(['station',[p.system,port.name]])];
+ const layers=[];const book=notebookModel(note,{mesh:key=>layers.push(key)});book.extra();
+ return {lo:hull.lo,hi:hull.hi,closedOut,closedIn,openings,inner,wall,blocked:!!blocked,note:note.recoveryFerry,
+  headingDot:V.dot(V.basis(port.yaw,port.pitch,port.roll)[2],V.unit(V.sub(slateSurveyPoint(64810-119/169,235,18400-120/169),frostlineRecovery()))),
+  hatch:layers.includes('recovery-ferry-bay')&&layers.filter(key=>key==='recovery-ferry-door').length===12,book:book.mesh===vesselHullMesh(port),
+ local:[b.inside,b.entry,b.exit].map(pos=>localWeaponAxis(V.sub(pos,port.pos),V.basis(port.yaw,port.pitch,port.roll)))};
+ })())`));
+ const close=(v,w)=>assert.ok(Math.abs(v-w)<.015,`${v} expected ${w}`);
+ [[-35.274,-47.814,-232.574],[34.757,53.602,194.004]].forEach((v,i)=>v.forEach((n,j)=>close([report.lo,report.hi][i][j],n)));
+ [[.006,-10.709,63.299],[.006,-61.464,63.170],[.006,-91.309,63.196]].forEach((v,i)=>v.forEach((n,j)=>close(report.local[i][j],n)));
+ assert.ok(report.closedOut>40&&report.closedOut<53&&report.closedIn>28&&report.closedIn<40);
+ assert.ok(report.openings.every(hit=>hit===null));assert.equal(report.inner,null);
+ assert.ok(report.wall>14&&report.wall<17);assert.ok(report.note&&report.book&&report.hatch);assert.ok(report.headingDot>1-1e-9);assert.equal(report.blocked,false);
+});
+
+test('F3 uses both ventral lights and preserves the physical shutter and pilot through Continue',()=>{
+ const run=setup();
+ run(`const b=bay();Object.assign(flight,{view:'cockpit',pos:mountToWorld([11,-6,8],b.exit,b.basis,1),vel:[0,0,0]});
+ focusId=ferry().id;keyFlight('F3',{});
+ if(!flight.sequence)throw Error('Denied clearance');
+ const original=flight.sequence;const route=original.berthRoute;
+ const t=route.brake+route.hold+route.outerLeg.duration+route.final.duration;
+ const edge=dist(dockingRoutePose(route,t).pos,b.entry),end=dist(dockingRoutePose(route,route.duration).pos,b.inside);
+ const attitude=dockingAttitude(route,route.duration,original.yaw,original.pitch,original.roll);
+ const clearance=V.dot(attitude.basis[2],V.mul(b.axis,-1));
+ original.t=.75;worldClock+=.75;approachPose(original,original.t/original.duration);
+ const last=flight.pos.slice(),opening=shutterOpening(ferry());save();startPilot('classic');
+ `);
+ assert.ok(run("mode==='approach'&&flight.sequence.port===ferry()&&Math.abs(shutterOpening(ferry())-opening)<1e-8&&dist(last,flight.pos)<.001&&flight.sequence.t===.75"));
+ assert.ok(run('edge<.0001&&end<.0001&&clearance>.9999'));
+ run(`finishApproach();`);
+ assert.ok(run("p.port===ferryName&&step().rescueRoom==='report'"));
+ run(`save();startPilot('classic')`);
+ assert.ok(run("p.port===ferryName&&ferry().recoveryFerry&&dist(bay().inside,point(recoveryFerryDock.inside))<.001"));
+});
+
+test('a prior recovery save beside the stern retains that visit and another mission gets the legacy hull',()=>{
+ const run=setup();
+ run(`const record=p.campaignPorts.find(q=>q.system===p.system&&q.name===ferryName);
+ const s=p.mission.expeditionState.prisonReturn;delete s.ferryDeck;delete record.recoveryFerry;
+ flight.pos=point([0,-19,-77]);const prior=flight.pos.slice();save();startPilot('classic');
+ const restored=p.mission.expeditionState.prisonReturn,stern=bay();
+ const old=!ferry().recoveryFerry&&restored.ferryDeck==='stern'&&stern.key==='carrier-hangar'&&dist(prior,flight.pos)<.001;
+ delete restored.ferryDeck;delete p.campaignPorts.find(q=>q.system===p.system&&q.name===ferryName).recoveryFerry;
+ flight.pos=point([0,-800,-77]);save();startPilot('classic');
+ const clear=ferry().recoveryFerry&&expeditionState().prisonReturn.ferryDeck==='ventral';
+ const elsewhere={...ferry(),recoveryFerry:false,scale:43,r:88};`);
+ assert.ok(run("old&&clear&&berthFrame(elsewhere).key==='carrier-hangar'"));
+});
+
+test('crossing and return carriers keep their own fitted gun foundations in one renderer cache',()=>{
+ const run=setup();
+ const result=JSON.parse(run(`JSON.stringify((()=>{
+ const returned=ferry(),old={...returned,recoveryFerry:false,scale:43,r:88,pos:[0,0,0],yaw:0,pitch:0,roll:0,tidalGuns:true};
+ const cache=new Map(),seen=[];let mount,actor;
+ const r={fitting:m=>{mount=m},mesh:(key,build)=>{
+  const fresh=build(),fromCache=cache.get(key)||fresh;
+  cache.set(key,fromCache);
+  if(mount&&fresh===tidalFoundation(actor,mount).model)seen.push({key,correct:fromCache===fresh});
+ }};
+ actor=old;visitTidalGuns(old,r);const legacy=seen.splice(0);
+ actor=returned;visitTidalGuns(returned,r);const rebuilt=seen.splice(0);
+ actor=old;visitTidalGuns(old,r);const back=seen.splice(0);
+ const oldFrame=berthFrame(old),oldRoute=dockingRoute(old,{...flight,pos:oldFrame.exit,vel:[0,0,0]});
+ return {legacy,rebuilt,back,approach:dist(dockingRoutePose(oldRoute,oldRoute.duration).pos,oldFrame.inside),legacyBerth:oldFrame.key};
+ })())`));
+ assert.equal(result.legacyBerth,'carrier-hangar');assert.ok(result.approach<.001);
+ for(const pass of [result.legacy,result.rebuilt,result.back]){assert.equal(pass.length,8);assert.ok(pass.every(m=>m.correct))}
+ assert.equal(new Set([...result.legacy,...result.rebuilt].map(m=>m.key)).size,16);
+});

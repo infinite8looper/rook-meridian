@@ -111,11 +111,14 @@ function cobaltMoorCamera(port){
 
 function saveCobaltClearance(){
  const port=flight.sequence?.port||getE(flight.portRequest?.port??flight.auto);
- if(!isFragmentDock(port)){delete p.cobaltClearance;return}
+ if(!isFragmentDock(port)&&!port?.recoveryFerry){delete p.cobaltClearance;return}
  const s=flight.sequence?.port===port?flight.sequence:null,r=flight.portRequest?.port===port.id?flight.portRequest:null;
  if(!s&&!r&&!(flight.auto===port.id&&flight.autoMode==='dock')){delete p.cobaltClearance;return}
- const record={system:p.system,portName:port.name,bay:cobaltBaySlot(flight,port),kind:s?.kind||r?.kind||'dock',pos:flight.pos.slice(),vel:flight.vel.slice(),
+ const record={system:p.system,portName:port.name,bay:port.recoveryFerry?undefined:cobaltBaySlot(flight,port),kind:s?.kind||r?.kind||'dock',pos:flight.pos.slice(),vel:flight.vel.slice(),
   yaw:flight.yaw,pitch:flight.pitch,roll:flight.roll,ticket:r?.ticket};
+ if(port.recoveryFerry&&port.shutterCycle){
+  const c=port.shutterCycle;record.shutter={from:c.from,start:c.start-worldClock,until:c.until-worldClock};
+ }
  if(s){
   const {port,done,berthRoute,...sequence}=s;
   record.sequence={...sequence,berthRoute:berthRoute?{...berthRoute,frame:undefined}:undefined};
@@ -123,8 +126,9 @@ function saveCobaltClearance(){
  p.cobaltClearance=record;
 }
 function resumeCobaltClearance(){
- const r=p.cobaltClearance,port=r&&(!r.system||r.system===p.system)&&laneRoutePort(r.portName||'Nome Base');if(!isFragmentDock(port))return false;
- p.cobaltBay=r.bay;
+ const r=p.cobaltClearance,port=r&&(!r.system||r.system===p.system)&&laneRoutePort(r.portName||'Nome Base');if(!isFragmentDock(port)&&!port?.recoveryFerry)return false;
+ if(isFragmentDock(port))p.cobaltBay=r.bay;
+ if(port.recoveryFerry&&r.shutter)port.shutterCycle={from:r.shutter.from,start:worldClock+r.shutter.start,until:worldClock+r.shutter.until};
  if(r.kind==='dock')enterFlight();else if(!r.sequence)stationPage('concourse');
  Object.assign(flight,{pos:r.pos,vel:r.vel,yaw:r.yaw,pitch:r.pitch,roll:r.roll,direction:V.basis(r.yaw,r.pitch,r.roll)});
  if(r.sequence){

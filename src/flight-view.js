@@ -206,8 +206,11 @@ function drawContact(e,r,camera,t){
    const plane=ferryCloakPlane(e);
    if(plane?.fraction===1)break;
    if(plane){
-    r.mesh('h37#617975',plane.mesh,e.pos,e.scale,rot,0,'#ffffff',null,0,plane.cut);
+    r.mesh(e.recoveryFerry?'recovery-ferry':'h37#617975',plane.mesh,e.pos,e.scale,rot,e.recoveryFerry?21:0,'#ffffff',null,0,plane.cut);
     drawCloakBand(e,r,rot,plane.mesh,plane.cut,plane.fraction,'#6fb8c0','#dceadc');
+   }else if(e.recoveryFerry){
+    r.mesh('recovery-ferry',Models.recoveryFerry,e.pos,1,rot,21);
+    for(const lamp of Models.recoveryFerry().runningLights)r.glow(mountToWorld(lamp.pos,e.pos,rot,1),lamp.side<0?'#e88668':'#92cdaf',1.8);
    }else drawShip(e.model,e.pos,e.scale,rot,'#617975',0,r);
    if(e.batteries||isFerryBerth(e))drawDefenseBattery(e,r,t,plane);break;
   }if(e.special==='arch'){drawArchFortress(e,r,rot,t);break}

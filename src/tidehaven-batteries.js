@@ -93,7 +93,7 @@ function visitTidalGuns(e,r,cut=null){
  if(cut?.fraction===1)return;
  for(const m of cedarBatteryMounts(e)){
   const pose=tidalGunPose(e,m);r.fitting?.(m);
-  r.mesh('tidal foundation '+m.key,()=>tidalFoundation(e,m).model,pose.anchor,pose.size,pose.base,0,'#ffffff',null,0,cut);
+  r.mesh((e.recoveryFerry?'recovery ferry foundation ':'tidal foundation ')+m.key,()=>tidalFoundation(e,m).model,pose.anchor,pose.size,pose.base,0,'#ffffff',null,0,cut);
   for(const [part,pos,basis] of [['stand',pose.anchor,pose.yoke],['barrel',pose.center,pose.basis]]){
    r.mesh('tidal O'+(m.spec.meshId||m.type)+' '+part,()=>Landmarks.tidalGun(m.type,part,m.spec),pos,pose.size,basis,0,'#ffffff',null,0,cut);
   }

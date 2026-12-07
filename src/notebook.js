@@ -9,6 +9,7 @@ function recordObservation(type,id,name,source,details={},system=p.system){
   const entry=book[key];if(source==='Landing clearance')entry.landed=true;
   if(type==='station'&&entry.marketReport&&details.model!==undefined)Object.assign(entry,details);
   if(type==='station'&&details.carrier){entry.carrier=true;entry.model=details.model}
+  if(details.recoveryFerry)entry.recoveryFerry=true;
   if(details.hullFinish)entry.hullFinish=details.hullFinish;
   if(details.emitterScan)entry.emitterScan=details.emitterScan;
   if(details.builtGateId)entry.builtGateId=details.builtGateId;
@@ -169,7 +170,7 @@ function observeContact(e,source,system=p.system){
   const known=p.notebook?.[JSON.stringify(['planet',[system,e.name]])];
   if(known&&e.texture)known.texture=e.texture;
  }
- for(const field of ['texture','uninhabited','gasGiant','carrier','wagerShip','prisonWard','yardGantry','shipyardHub','cedarRetreat','shelfBerth','lensDocks','rift5Docks','saffronTerminal','badlandsQuay','amberRest','brassSpire','silverSpire','slateLanding','verdantGate','hollowRelay','bellStation','alborada','havenSection','outerWreck','fixedTurrets','podPaint','walkerWreck','crownGrave','hunterWreck','burialSerial','collectorFragment','supplyArm','veilPart','veilFighter','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
+ for(const field of ['texture','uninhabited','gasGiant','carrier','recoveryFerry','wagerShip','prisonWard','yardGantry','shipyardHub','cedarRetreat','shelfBerth','lensDocks','rift5Docks','saffronTerminal','badlandsQuay','amberRest','brassSpire','silverSpire','slateLanding','verdantGate','hollowRelay','bellStation','alborada','havenSection','outerWreck','fixedTurrets','podPaint','walkerWreck','crownGrave','hunterWreck','burialSerial','collectorFragment','supplyArm','veilPart','veilFighter','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
  if(e.foundryWreck){details.foundryPart=e.foundryPart;details.paint=e.paint;}
  if(e.walkerWreck||e.fixedTurrets||strippedWreck(e))details.rackOpen=!!graveState(e)?.open;
  return recordObservation(e.veil19Miner>0?'installation':e.kind,[system,e.laneRoute||e.name],e.laneRoute||e.name,source,details,system);
@@ -557,6 +558,7 @@ function notebookModel(e,r){
  else if(e.type==='cartridge')mesh=cartridgeMesh(cartridges.get(e.id));
  else if(e.type==='hardware')mesh=Items.hardware(notebookHardware(e),e.hardwareType);
  else if(e.type==='planet'){mesh=r.sphere;mode=1;texture=planetSurfacePath(e,e.system)}
+ else if(e.type==='station'&&e.recoveryFerry){mesh=Models.recoveryFerry();mode=21}
  else if(e.type==='station'&&!e.carrier&&e.name.startsWith('Battleship '))mesh=shipMesh(e.name==='Battleship Night Ferry'?37:36);
  else if(e.type==='station')mesh=e.prisonWard?Landmarks.prisonWard():isResearchBerth(e)?Landmarks.researchLab(false):e.bellStation?Landmarks.bellOreWorks():e.yardGantry?Landmarks.quietLandingYard():e.wick?Landmarks.wickSurvey():e.beckford?Landmarks.collectionStation(-1):e.carrier?shipMesh(e.model):Models.station(e.model);
  else if(e.havenSection){mesh=havenMesh(e);mode=23}
@@ -567,6 +569,16 @@ function notebookModel(e,r){
  else mesh=Models.gate();
  const {lo,hi}=contactTree(mesh),center=V.mix(lo,hi,.5),scale=4.4/Math.max(.01,...V.sub(hi,lo));
  const view={mesh,key:'notebook-'+JSON.stringify([e.type,e.id])+((e.walkerWreck&&e.model===34||e.texasDepot)?(e.rackOpen?'-empty':'-loaded'):''),size:scale,position:V.mul(center,-scale),mode,texture};
+ if(e.recoveryFerry){
+  view.key+='-ventral';
+  const port={...e,kind:'station',model:37,scale:1,r:242,pos:[0,0,0],yaw:0,pitch:0,roll:0,tidalGuns:true},b=recoveryFerryFrame(port);
+  const visitor={mesh:(key,build,pos,k,basis,...mat)=>r.mesh(key,build,V.add(view.position,V.mul(pos,scale)),k*scale,basis,...mat)};
+  view.extra=()=>{
+   visitor.mesh(b.key,b.mesh,b.mouth,1,b.basis,9);
+   recoveryFerryShutters(port,b,(mesh,pos,basis,k)=>visitor.mesh('recovery-ferry-door',()=>mesh,pos,k,basis,9));
+   visitTidalGuns(port,visitor);
+  };
+ }
  if(e.naritaMask!==undefined)view.key+='-bays-'+e.naritaMask;
  if(e.type==='vessel'){
   const actor={...e.fit,model:e.model,pos:[0,0,0],yaw:0,pitch:0,roll:0},ratio=scale/actor.scale;

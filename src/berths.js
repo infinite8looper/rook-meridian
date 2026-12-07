@@ -11,6 +11,7 @@ function hasFixedBerth(port){
  return port.cedarRetreat||port.collectorBerth||port.yardGantry||port.prisonWard||port.wagerShip||port.bellStation||hasSideReceivingLock(port)||usesFleetHangar(port)||isResearchBerth(port)||(!port.carrier&&!port.special&&!port.beckford&&!port.wick&&!port.evacHeavy);
 }
 function berthBodyRadius(port){
+ if(port.recoveryFerry)return port.r;
  if(port.veil19Miner!=null)return 350;
  if(guildMoor(port)||port.saffronTerminal)return port.r;
  if(port.cedarRetreat)return 2800;
@@ -30,6 +31,7 @@ function berthOuterRadius(port){
  return port.landingRing?Math.max(body,dist(port.pos,port.landingRing)+50):body+140;
 }
 function berthFrame(port,craft=flight){
+ if(port.recoveryFerry)return recoveryFerryFrame(port);
  if(isFragmentDock(port))return cobaltDockFrame(port,cobaltBaySlot(craft,port),craft);
  if(port.saffronTerminal)return saffronBayFrame(port,saffronBaySlot(port,craft));
  if(guildMoor(port))return walkerMoorFrame(port);
@@ -147,6 +149,7 @@ function releaseShutters(port){
 function usesInsetShutter(port){return port.bellStation||isResearchBerth(port);}
 function shutterLeaves(port,b,visit){
  if(!hasShutters(port)||isFragmentDock(port)||port.saffronTerminal)return;
+ if(port.recoveryFerry){recoveryFerryShutters(port,b,visit);return}
  if(hasSideReceivingLock(port)){
   const open=shutterOpening(port),mouth=Landmarks.custodyMouth;
   for(let j=0;j<8;j++){
@@ -182,7 +185,7 @@ function renderBerth(port,r,t){
  if(dist(r.cam.eye,b.mouth)>6500)return;
  const cut=ferryCloakPlane(port);if(cut?.fraction===1)return;
  if(b.mesh&&!port.digBerth)r.mesh(b.key,b.mesh,b.mouth,b.scale,b.basis,9,'#ffffff',null,0,cut);
- if(dist(r.cam.eye,b.mouth)<3500)shutterLeaves(port,b,(mesh,pos,basis,scale)=>r.mesh(hasSideReceivingLock(port)?'custody-shutter':port.prisonWard?'prison-door':usesInsetShutter(port)?'lab-shutter':'ferry-shutter',mesh,pos,scale,basis,usesInsetShutter(port)?0:9,'#ffffff',null,0,cut));
+ if(dist(r.cam.eye,b.mouth)<3500)shutterLeaves(port,b,(mesh,pos,basis,scale)=>r.mesh(hasSideReceivingLock(port)?'custody-shutter':port.recoveryFerry?'recovery-ferry-door':port.prisonWard?'prison-door':usesInsetShutter(port)?'lab-shutter':'ferry-shutter',mesh,pos,scale,basis,usesInsetShutter(port)?0:9,'#ffffff',null,0,cut));
  const seq=flight.sequence,npc=world.find(q=>!q.dead&&q.npcPort?.port===port.id&&['approach','launch'].includes(q.npcPort.phase));
  const reserved=seq?.port===port||!!npc,outbound=seq?.port===port?seq.kind==='launch':npc?.npcPort.phase==='launch';
  const activeColor=reserved?(outbound?'#ffbf6a':'#80eed4'):'#95c6d6';
@@ -194,7 +197,8 @@ function renderBerth(port,r,t){
    if(port.prisonWard)local=V.mul([sign*12,-10.5,-5-i*7],b.scale);
    if(port.wagerShip)local=[sign*15.6,-7.9,-1-i*6.3];
    if(port.yardGantry)local=[sign*15.5,-6.96,-2-i*6.2];
-   if(usesFleetHangar(port))local=V.mul([sign*15.5,-6.35,-2-i*6.2],b.scale);
+   if(port.recoveryFerry)local=[sign*16.05,14,-3.1-i*7.1];
+   else if(usesFleetHangar(port))local=V.mul([sign*15.5,-6.35,-2-i*6.2],b.scale);
    if(usesInsetShutter(port))local=V.mul(port.bellStation?[sign*.31,-.168,-.06-i*.126]:[sign*.32,-.12,-.07-i*.12],b.scale);
    const light=mountToWorld(local,b.mouth,b.basis,1),phase=t*1.4+(outbound?-i:i)/5;
    if(cut&&V.dot(V.sub(light,cut.origin),cut.axis)<0)continue;
@@ -254,7 +258,7 @@ function berthBodyContact(port,against,includeHoists=true){
   const stone=hit(true),lab=hit(false);
   return lab&&(!stone||lab.distance<stone.distance)?lab:stone;
  }
- let body=against(port.carrier?shipMesh(port.model):Models.station(port.model),port.pos,basis,port.scale);
+ let body=against(port.recoveryFerry?Models.recoveryFerry():port.carrier?shipMesh(port.model):Models.station(port.model),port.pos,basis,port.scale);
  if(port.tidalGuns){
   let fitting=null;
   visitTidalGuns(port,{fitting:value=>{fitting=value},mesh(key,build,pos,scale,axes){
@@ -285,7 +289,7 @@ function berthSurface(port,from,axis,limit=Infinity){
  }
  const casing=berthHardwareContact(port,b,from,axis,solid?.distance??limit)||solid;
  if(!hasShutters(port))return casing;
- const distance=casing?.distance??limit,entry=raySphere(from,axis,b.mouth,(usesInsetShutter(port)?.48:port.prisonWard?36:hasSideReceivingLock(port)?28:22)*b.scale);
+ const distance=casing?.distance??limit,entry=raySphere(from,axis,b.mouth,(usesInsetShutter(port)?.48:port.prisonWard?36:port.recoveryFerry||hasSideReceivingLock(port)?28:22)*b.scale);
  if(entry===null||entry>distance)return casing;
  return shutterContact(port,b,(mesh,pos,basis,scale)=>orientedMeshContact(mesh,pos,basis,scale,from,axis,distance))||casing;
 }
@@ -298,14 +302,14 @@ function berthPilotContact(port,from,to,travel,sweep,includeHoists=true,holdDoor
  }
  if(holdDoors&&cycle&&cycle.until>=worldClock-.15&&cycle.until<worldClock+.5){
   const rel=V.sub(to,b.mouth),lab=usesInsetShutter(port);
-  if(Math.abs(V.dot(rel,b.axis))<14&&Math.abs(V.dot(rel,b.basis[0]))<(lab?.36:hasSideReceivingLock(port)?24:18)*b.scale+6&&Math.abs(V.dot(rel,b.basis[1]))<(lab?.22:port.prisonWard?17:9)*b.scale+4)cycle.until=worldClock+.8;
+  if(Math.abs(V.dot(rel,b.axis))<14&&Math.abs(V.dot(rel,b.basis[0]))<(lab?.36:hasSideReceivingLock(port)?24:18)*b.scale+6&&Math.abs(V.dot(rel,b.basis[1]))<(lab?.22:port.recoveryFerry?20:port.prisonWard?17:9)*b.scale+4)cycle.until=worldClock+.8;
  }
  if(!sweep)return null;
  const against=sweep.mesh;
  const solid=b.planet?sweep.sphere(port.pos,b.body):berthBodyContact(port,against,includeHoists);
  const hardware=b.mesh?against(b.mesh(),b.mouth,b.basis,b.scale):null;
  let first=hardware&&(!solid||hardware.distance<solid.distance)?hardware:solid;
- if(hasShutters(port)&&dist(from,b.mouth)<travel+25+(usesInsetShutter(port)?.48:port.prisonWard?36:hasSideReceivingLock(port)?28:22)*b.scale){
+ if(hasShutters(port)&&dist(from,b.mouth)<travel+25+(usesInsetShutter(port)?.48:port.prisonWard?36:port.recoveryFerry||hasSideReceivingLock(port)?28:22)*b.scale){
   const shutters=shutterContact(port,b,against);
   if(shutters&&(!first||shutters.distance<first.distance))first=shutters;
  }
@@ -340,6 +344,7 @@ function yardEscapeLeg(port,frame,start,craft){
  return false;
 }
 function dockingRoute(port,craft){
+ if(port.recoveryFerry)return recoveryFerryDockRoute(port,craft);
  const frame=berthFrame(port,craft),from=craft.pos.slice(),velocity=craft.vel?.slice()||[0,0,0],speed=V.len(velocity),axis=frame.axis;
  // A free-standing ring can face along the traffic lane. A ship arriving
  // from the far hemisphere first rounds the physical globe to the outer fix.

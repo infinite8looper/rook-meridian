@@ -12,6 +12,7 @@ function vesselReach(e){
 }
 function vesselHullMesh(e){
  if(e.helmstead)return Models.helmstead();
+ if(e.recoveryFerry)return Models.recoveryFerry();
  if(recoveryBreachedHull(e))return recoveryCruiserHullMesh(e);
  if(e.foundryWreck)return Models.transportPart(e.model,e.foundryPart,e.paint);
  if(e.evacHeavy)return e.gunboat?Landmarks.choirGunboat():Landmarks.choirLaunchVessel();

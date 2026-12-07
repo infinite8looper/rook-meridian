@@ -366,7 +366,7 @@ function expeditionState(){
   if(leg==='rescueAmbush'&&p.vigilSurvey){
    m.expeditionState.phase='ambush';m.expeditionState.vigilAmbush={clock:0,calls:[],heard:[]};
   }
-  if(leg==='rescueHome'&&m.prisonWing&&p.downriverBoats)m.expeditionState.prisonReturn={clock:0,calls:[],heard:[]};
+  if(leg==='rescueHome'&&m.prisonWing&&p.downriverBoats)m.expeditionState.prisonReturn={clock:0,calls:[],heard:[],ferryDeck:'ventral'};
   if(leg==='rescueEscape'&&chartedPrison()&&m.prisonWing)m.expeditionState.prisonEscape={clock:0,calls:[],heard:[]};
   if(leg==='rescuePrison'&&m.prisonWing){
    m.expeditionState.prisonArrival={clock:0,calls:[],heard:[]};

@@ -366,7 +366,7 @@ function rescueSector(){
  }
  placeBadlandsFolds(!!p.vigilSurvey);
  laneRoutePort('Buffalo Base').pos=p.vigilSurvey?slateSurveyPoint(...hearthPorts['Buffalo Base']):rescueSites.buffalo.slice();if(!chartedFrostline())laneRoutePort('gate:Alaska').pos=rescueSites.gate.slice();
- const carrier=laneRoutePort(ferryName);if(carrier){carrier.pos=frostlineRecovery().slice();carrier.scale=43;carrier.r=88;carrier.yaw=.73}
+ const carrier=laneRoutePort(ferryName);if(carrier)placeRecoveryFerry(carrier,p.mission?.expeditionState?.prisonReturn);
  if(chartedFrostline())return;
  const rng=seeded('Badlands mine boundary');for(let j=0;j<rescueFenceMarks.length;j++){
   const a=rescueFenceMarks[j],b=rescueFenceMarks[j+1]||rescueSites.gate,side=V.unit(V.cross(V.sub(b,a),[0,1,0]));
@@ -444,7 +444,7 @@ function rescueCamera(chase){
 function bringCarrierToMeridian(){
  const m=p.mission;if(!m.ferryOrigin)m.ferryOrigin=rescueOriginSystem();
  p.campaignPorts=(p.campaignPorts||[]).filter(port=>port.name!==ferryName||port.system==='New York');
- const carrier=campaignDockTarget({carrier:true,targetName:ferryName});carrier.pos=frostlineRecovery().slice();carrier.scale=43;carrier.r=88;carrier.yaw=m.expeditionState?.prisonReturn?surveyFormation([64810,235,18400],[.85,0,.35,0]).yaw:.73;carrier.gunIndex=reliefGunIndex(true);return carrier;
+ const carrier=campaignDockTarget({carrier:true,targetName:ferryName});placeRecoveryFerry(carrier,m.expeditionState?.prisonReturn);carrier.gunIndex=reliefGunIndex(true);return carrier;
 }
 function rescueGateOffset(offset){return V.add(rescueGate().pos,offset)}
 function buildRescueFlight(){
