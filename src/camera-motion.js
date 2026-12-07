@@ -136,7 +136,7 @@ function flightCamera(dt){
  if(wagerRematchCameraActive())return wagerRematchCamera(chase);
  if(wagerDepartureCameraActive())return wagerDepartureCamera(chase);
  if(wagerGridCameraActive())return wagerGridCamera(chase);
- if(carrierDropCameraActive())return carrierDropCamera(chase);
+ if(carrierDropCameraActive())return carrierDropCamera();
  if(rescueCameraActive())return rescueCamera(chase);
  if(kesselCameraActive())return kesselCamera(chase);
  if(archCameraActive())return archCamera(chase);

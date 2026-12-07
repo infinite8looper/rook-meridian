@@ -361,6 +361,9 @@ function exitKesselLane(){
 }
 function kesselPhase(phase,...calls){
  const s=expeditionState();s.checkpoint=flight.pos.slice();queueExpedition(...calls);expeditionPhase(phase);
+ if(s.leg==='kesselFerry'&&phase==='reveal'){
+  const carrier=laneRoutePort(ferryName);if(carrier)soundAt('carrier-cloak',carrier.pos);
+ }
 }
 function kesselAnchor(){
  const s=expeditionState();if(!s.origin){

@@ -238,7 +238,7 @@ function sundialCloakBand(mesh,cut){
  cached.set(index,points);return points;
 }
 function drawCloakBand(e,r,b,hull,cut,cloak,edge,highlight){
- if(e.carrier&&p?.mission?.expeditionState?.prisonReturn){drawRecoveryCloak(e,r,b,hull,cut,cloak);return}
+ if(isFerryBerth(e)){drawFerryCloakBand(e,r,b,hull,cut,cloak);return}
  const band=sundialCloakBand(hull,cut),strength=Math.sin(Math.PI*cloak);
  const points=band.map(p=>p&&mountToWorld([p.x,p.y,cut],e.pos,b,e.scale));
  for(let i=0;i<points.length;i++){
