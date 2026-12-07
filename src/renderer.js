@@ -47,8 +47,19 @@ const shoulderStart=-.095,shoulderEnd=.030;
 const commonGL=`
 precision highp float;
 uniform vec3 eye,vr,vu,vf; uniform vec2 lens;
-vec4 project(vec3 w){vec3 rel=w-eye;float d=dot(rel,vf);return vec4(dot(rel,vr)/lens.x,dot(rel,vu)/lens.y,d-0.3,d);}
+vec4 projectRelative(vec3 rel){float d=dot(rel,vf);return vec4(dot(rel,vr)/lens.x,dot(rel,vu)/lens.y,d-0.3,d);}
+vec4 project(vec3 w){return projectRelative(w-eye);}
 `;
+// Subtract in JavaScript double precision before packing the GPU streams.
+// A centimetre-wide nozzle or beam can share a float with its centre out in
+// the outer systems. World coordinates remain available to simulation and Canvas.
+function relativeVertexBuffer(vertices,stride,eye){
+ const packed=new Float32Array(vertices);
+ for(let i=0;i<packed.length;i+=stride){
+  packed[i]=vertices[i]-eye[0];packed[i+1]=vertices[i+1]-eye[1];packed[i+2]=vertices[i+2]-eye[2];
+ }
+ return packed;
+}
 // Canvas has no triplanar ice material. These are the GPU ice terms for a mesh
 // without mapped coordinates: albedo is .33 + 1.22 times the mean of
 // art/orbital-ice.webp (.613, .692, .754), and ambient is the shader's blue
@@ -213,7 +224,7 @@ class SpaceRenderer{
     return nebulaLight(tint*(.28+1.85*light)+dust*vec3(.48,.44,.37),dir);
   }`;
   this.geo=program(commonGL+`
-  attribute vec3 aP,aN,aC,aSpeech,aSpeechN; attribute float aE; attribute vec2 aUV; varying vec2 surfaceUV; uniform mat3 orient; uniform vec3 pos,scale; varying vec3 normal,col,loc,fromEye,localN; varying float em;
+  attribute vec3 aP,aN,aC,aSpeech,aSpeechN; attribute float aE; attribute vec2 aUV; varying vec2 surfaceUV; uniform mat3 orient; uniform vec3 relativePos,scale; varying vec3 normal,col,loc,fromEye,localN; varying float em;
   uniform vec2 hullFinish;uniform vec4 fault,grain,jointRotation;uniform float rockVein,jawOpen,sleeveJoint,fittedSpeech;
   void main(){
    vec3 point=aP,n=aN;col=aC;surfaceUV=aUV;
@@ -261,7 +272,7 @@ class SpaceRenderer{
     float bed=cos(15.*d+2.*sin(aP.y*4.+grain.w)+grain.w);
     col=aC*(.89+.13*bed)+pow(max(0.,bed),6.)*rockVein+(d>0.?.035:0.);
    }
-   vec3 w=pos+orient*(point*scale);localN=n;normal=normalize(orient*(n/scale));em=aE<=-16.?0.:aE;loc=point;fromEye=eye-w;gl_Position=project(w);
+   vec3 relative=relativePos+orient*(point*scale);localN=n;normal=normalize(orient*(n/scale));em=aE<=-16.?0.:aE;loc=point;fromEye=-relative;gl_Position=projectRelative(relative);
   }`,
   (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec2 surfaceUV;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief,surfaceAtlas;uniform float atlasReady;uniform float hasTex,hasRelief,fogDensity;uniform vec4 deckLightUV;uniform vec4 revealPlane;uniform vec3 fogColor,sceneLight;uniform vec4 systemAmbient;uniform float jumpHull;uniform vec3 starRay[2],starRGB[2];uniform float roomLight;uniform mat3 orient;
   uniform float meshDissolve;uniform vec3 eye;uniform vec2 pupilShift;uniform float fittedSpeech;uniform float enclosedWorkroom,workSurfaceY,wetYardTime;uniform vec4 workLamps[3];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
@@ -732,10 +743,10 @@ class SpaceRenderer{
   if(this.mineInstancing)this.mineShader=program(commonGL+`attribute vec3 aP,aN,aC,right,up;attribute vec4 pose;varying vec3 col;
    void main(){mat3 basis=mat3(right,up,cross(right,up));vec3 n=basis*aN;col=aC*(.52+.64*max(0.,dot(n,vec3(-.45,.74,.48))));
     gl_Position=project(pose.xyz+basis*aP*pose.w);}`,`precision mediump float;varying vec3 col;void main(){gl_FragColor=vec4(col,1.);}`);
-  this.fx=program(commonGL+`attribute vec3 aP,aC;attribute float aE;varying vec3 col;uniform float px;void main(){gl_Position=project(aP);gl_PointSize=clamp(aE*px/max(gl_Position.w,.5),1.0,110.0);col=aC;}`,`precision mediump float; varying vec3 col;void main(){float r=length(gl_PointCoord-.5)*2.;if(r>1.)discard;float b=exp(-r*r*4.6);gl_FragColor=vec4(col*(.75+1.6*b),b);}`);
-  this.ray=program(commonGL+`attribute vec3 aP,aC;attribute float aE;varying vec3 col;varying float edge;void main(){gl_Position=project(aP);col=aC;edge=aE;}`,`precision mediump float;varying vec3 col;varying float edge;void main(){float a=pow(max(0.,1.-abs(edge)),1.4);gl_FragColor=vec4(mix(col,vec3(1.),pow(a,5.)*.8),a);}`);
+  this.fx=program(commonGL+`attribute vec3 aP,aC;attribute float aE;varying vec3 col;uniform float px;void main(){gl_Position=projectRelative(aP);gl_PointSize=clamp(aE*px/max(gl_Position.w,.5),1.0,110.0);col=aC;}`,`precision mediump float; varying vec3 col;void main(){float r=length(gl_PointCoord-.5)*2.;if(r>1.)discard;float b=exp(-r*r*4.6);gl_FragColor=vec4(col*(.75+1.6*b),b);}`);
+  this.ray=program(commonGL+`attribute vec3 aP,aC;attribute float aE;varying vec3 col;varying float edge;void main(){gl_Position=projectRelative(aP);col=aC;edge=aE;}`,`precision mediump float;varying vec3 col;varying float edge;void main(){float a=pow(max(0.,1.-abs(edge)),1.4);gl_FragColor=vec4(mix(col,vec3(1.),pow(a,5.)*.8),a);}`);
   this.jetShader=program(commonGL+`attribute vec3 aP,aC;attribute vec3 profile;varying vec3 fuel,section;
-   void main(){gl_Position=project(aP);fuel=aC;section=profile;}`,`precision mediump float;varying vec3 fuel,section;uniform float corePass;
+   void main(){gl_Position=projectRelative(aP);fuel=aC;section=profile;}`,`precision mediump float;varying vec3 fuel,section;uniform float corePass;
    void main(){float t=section.y,radial=exp(-4.8*section.x*section.x)*(1.-smoothstep(.77,1.,abs(section.x)));
     float compression=.78+.22*cos(32.*t)*exp(-3.*t);
     vec3 heat=mix(fuel,vec3(.90,.96,1.),.77*exp(-7.*t)*radial);
@@ -750,7 +761,7 @@ class SpaceRenderer{
   this.makeHoleCloudProgram=()=>holeCloudProgram(program,commonGL);
   this.makeRiftBill=()=>riftCardProgram(program,commonGL);
   this.bill=program(commonGL+`attribute vec2 uv;uniform vec3 wp,cardRight,cardUp;uniform vec2 extent,rotation;varying vec2 tc;uniform float flip;
-  void main(){vec2 a=uv*extent;vec2 turned=vec2(rotation.x*a.x-rotation.y*a.y,rotation.y*a.x+rotation.x*a.y);gl_Position=project(wp+cardRight*turned.x+cardUp*turned.y);tc=vec2((uv.x*flip+1.)*.5,(1.-uv.y)*.5);}`,
+  void main(){vec2 a=uv*extent;vec2 turned=vec2(rotation.x*a.x-rotation.y*a.y,rotation.y*a.x+rotation.x*a.y);gl_Position=projectRelative(wp+cardRight*turned.x+cardUp*turned.y);tc=vec2((uv.x*flip+1.)*.5,(1.-uv.y)*.5);}`,
   `precision mediump float;uniform sampler2D tex;varying vec2 tc;uniform float intensity;
   void main(){
    vec4 c=texture2D(tex,tc);
@@ -1153,7 +1164,7 @@ class SpaceRenderer{
   }
   if(obj.m.uv)this.attr(p,'aUV',2,obj.stride,40);
   else {const uv=this.loc(p,'aUV',true);gl.disableVertexAttribArray(uv);gl.vertexAttrib2f(uv,-1,0)}
-  gl.uniformMatrix3fv(this.loc(p,'orient'),false,basis.flat());gl.uniform3fv(this.loc(p,'scale'),scale);gl.uniform3fv(this.loc(p,'pos'),pos);gl.uniform1i(this.loc(p,'mode'),mode);gl.uniform4f(this.loc(p,'revealPlane'),revealAxis?.[0]??0,revealAxis?.[1]??0,revealAxis?.[2]??1,revealZ??-1e10);gl.uniform3fv(this.loc(p,'tint'),rgb(color));const t=this.tex(texture||(mode===0||mode===5||mode===9||mode===17||mode===18||mode===21||mode===22||mode===23?'art/material-hull.webp':mode===3||mode===14||mode===16||mode===19?'art/material-rock.webp':null));gl.bindTexture(gl.TEXTURE_2D,t||this.white);gl.uniform1f(this.loc(p,'hasTex'),t?(mode===1?Art.opacity(texture):1):0);gl.activeTexture(gl.TEXTURE2);
+  gl.uniformMatrix3fv(this.loc(p,'orient'),false,basis.flat());gl.uniform3fv(this.loc(p,'scale'),scale);gl.uniform3fv(this.loc(p,'relativePos'),V.sub(pos,this.cam.eye));gl.uniform1i(this.loc(p,'mode'),mode);gl.uniform4f(this.loc(p,'revealPlane'),revealAxis?.[0]??0,revealAxis?.[1]??0,revealAxis?.[2]??1,revealZ??-1e10);gl.uniform3fv(this.loc(p,'tint'),rgb(color));const t=this.tex(texture||(mode===0||mode===5||mode===9||mode===17||mode===18||mode===21||mode===22||mode===23?'art/material-hull.webp':mode===3||mode===14||mode===16||mode===19?'art/material-rock.webp':null));gl.bindTexture(gl.TEXTURE_2D,t||this.white);gl.uniform1f(this.loc(p,'hasTex'),t?(mode===1?Art.opacity(texture):1):0);gl.activeTexture(gl.TEXTURE2);
   if(mode===1){
    const star=this.stellar;
    const offset=star&&!star.directional?V.sub(star.lightPos||star.pos,this.cam.eye):null;
@@ -1262,7 +1273,7 @@ class SpaceRenderer{
    for(let i=0;i<2;i++){const width=Math.max(b.width,Math.max(.1,this.project(ends[i]).z)*this.lens[1]*2/this.canvas.height*2);for(const sign of [-1,1])vertices.push([...V.add(ends[i],V.mul(side,width*sign)),...colors,sign]);}
    for(const i of [0,1,2,2,1,3])data.push(...vertices[i]);
   }
-  this.use(this.ray);gl.bindBuffer(gl.ARRAY_BUFFER,this.rayBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.DYNAMIC_DRAW);this.attr(this.ray,'aP',3,28,0);this.attr(this.ray,'aC',3,28,12);this.attr(this.ray,'aE',1,28,24);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);gl.drawArrays(gl.TRIANGLES,0,data.length/7);gl.depthMask(true);gl.disable(gl.BLEND);
+  this.use(this.ray);gl.bindBuffer(gl.ARRAY_BUFFER,this.rayBuf);gl.bufferData(gl.ARRAY_BUFFER,relativeVertexBuffer(data,7,this.cam.eye),gl.DYNAMIC_DRAW);this.attr(this.ray,'aP',3,28,0);this.attr(this.ray,'aC',3,28,12);this.attr(this.ray,'aE',1,28,24);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);gl.drawArrays(gl.TRIANGLES,0,data.length/7);gl.depthMask(true);gl.disable(gl.BLEND);
  }
  drawJumpSpace(state){
   if(!state||state.opacity<=0)return false;
@@ -1631,14 +1642,14 @@ class SpaceRenderer{
     const axes=q.axes||this.cam.basis;
     if(axes!==basis){gl.uniform3fv(this.loc(bill,'cardRight'),axes[0]);gl.uniform3fv(this.loc(bill,'cardUp'),axes[1]);basis=axes}
     gl.blendFunc(gl.SRC_ALPHA,q.additive?gl.ONE:gl.ONE_MINUS_SRC_ALPHA);gl.bindTexture(gl.TEXTURE_2D,texture);
-    gl.uniform3fv(this.loc(bill,'wp'),q.pos);gl.uniform2fv(this.loc(bill,'extent'),[q.width*.5,q.width*.5*q.img.height/q.img.width]);
+    gl.uniform3fv(this.loc(bill,'wp'),V.sub(q.pos,this.cam.eye));gl.uniform2fv(this.loc(bill,'extent'),[q.width*.5,q.width*.5*q.img.height/q.img.width]);
     gl.uniform2fv(this.loc(bill,'rotation'),[Math.cos(q.angle),Math.sin(q.angle)]);gl.uniform1f(this.loc(bill,'flip'),q.flip);
     gl.uniform1f(this.loc(bill,'intensity'),q.intensity);gl.drawArrays(gl.TRIANGLES,0,6);
    }
    gl.depthMask(true);gl.disable(gl.BLEND);
   }
   this.drawBeams();
-  if(!this.particles.length)return;this.use(this.fx);gl.bindBuffer(gl.ARRAY_BUFFER,this.fxBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(this.particles),gl.DYNAMIC_DRAW);this.attr(this.fx,'aP',3,28,0);this.attr(this.fx,'aC',3,28,12);this.attr(this.fx,'aE',1,28,24);gl.uniform1f(this.loc(this.fx,'px'),this.canvas.height/(2*this.lens[1]));gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);gl.drawArrays(gl.POINTS,0,this.particles.length/7);gl.depthMask(true);gl.disable(gl.BLEND)
+  if(!this.particles.length)return;this.use(this.fx);gl.bindBuffer(gl.ARRAY_BUFFER,this.fxBuf);gl.bufferData(gl.ARRAY_BUFFER,relativeVertexBuffer(this.particles,7,this.cam.eye),gl.DYNAMIC_DRAW);this.attr(this.fx,'aP',3,28,0);this.attr(this.fx,'aC',3,28,12);this.attr(this.fx,'aE',1,28,24);gl.uniform1f(this.loc(this.fx,'px'),this.canvas.height/(2*this.lens[1]));gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);gl.drawArrays(gl.POINTS,0,this.particles.length/7);gl.depthMask(true);gl.disable(gl.BLEND)
  }
  presentCanvasFrame(wait){
   // Some Canvas backends defer rasterizing a dense scene until presentation.

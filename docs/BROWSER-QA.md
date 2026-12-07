@@ -2,6 +2,10 @@
 
 The measurements below belong to the test runs described. Their illustrations show the corresponding gameplay in the current Pages build.
 
+### Ship fittings far from the system origin, December 7
+
+At 1280 × 720, draw the live Waylark and its fitted weapons in chase view with the same heading, bank, throttle, lighting and camera offset. Add a short glow and tractor shaft at fixed ship-local coordinates. Translate the ship and camera together. At the test position five Hearth radii out, 3,856 pixels used to change by more than ten channel levels. At `[933307.41,21799.67,-802412.25]` the count reached 13,524. In the repaired WebGL view the two translated frames matched the origin frame byte for byte, including the plume and beam. The buffer test covers a 3 mm offset. The images are in `dist/review/mesh-precision/`. Run the real input scenario with `node scripts/play-driver.mjs --scenario scripts/play/weapon-views.mjs --output dist/review/precision-weapon-flight` to also exercise actual guns and pickups.
+
 ### Flying past Hearth’s limb, December 7
 
 Use New York free flight in chase view at 1280 × 720. Place the camera on the ray from Hearth in direction `normalize([-0.57,-0.03,-1])`, with the pilot facing +Z. Hold the simulation clock steady and move the camera from 5.00001 to 4.99999 planet radii. Repeat at 3.00001 and 2.99999 radii. The 42 km planet gives 0.84 m between the two positions in each pair. At five radii the old Canvas clip cut off the outer coast. At three radii the switch between unrelated texture grids moved coastlines across the disc.

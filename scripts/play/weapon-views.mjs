@@ -10,7 +10,7 @@ export const name='weapon-views';
 
 const families=['Sunline I','Ionshear I','Violet Lance I','Quarry I'];
 // Page-side reads only.
-const combat=play=>play.stage(()=>{const t=target();return {beams:beamShots.filter(b=>!b.tractor&&simTime-b.born<b.life).length,tethers:beamShots.filter(b=>b.tractor&&simTime-b.born<b.life).length,bolts:bolts.filter(b=>b.who==='player').length,energy:Math.round(flight.energy),view:flight.view,rear:lookingBack(),target:t?{name:t.name,hull:Math.round(t.health),shield:Math.round(t.shield||0),dist:Math.round(dist(t.pos,flight.pos))}:null,loot:world.filter(e=>e.kind==='salvage'&&!e.dead).length,bots:p.bots,bats:p.bats,toast:document.querySelector('#toast')?.textContent||''}});
+const combat=play=>play.stage(()=>{const t=target();return {beams:beamShots.filter(b=>!b.tractor&&simTime-b.born<b.life).length,tethers:beamShots.filter(b=>b.tractor&&simTime-b.born<b.life).length,bolts:bolts.filter(b=>b.who==='player').length,energy:Math.round(flight.energy),lastShot:Math.max(-1,...Object.values(flight.mountFired||{})),view:flight.view,rear:lookingBack(),target:t?{name:t.name,hull:Math.round(t.health),shield:Math.round(t.shield||0),dist:Math.round(dist(t.pos,flight.pos))}:null,loot:world.filter(e=>e.kind==='salvage'&&!e.dead).length,bots:p.bots,bats:p.bats,toast:document.querySelector('#toast')?.textContent||''}});
 export default async function weaponViews(play){
  const cx=Math.round(play.width/2),cy=Math.round(play.height*.5);
  await play.freeFlight();
@@ -54,9 +54,10 @@ export default async function weaponViews(play){
    await play.sheet(String(n).padStart(2,'0')+'-'+l.label.replace(/\s+/g,'-')+'-'+v.label+'-sheet',frames,{cols:2,width:2200});
    await play.sample(l.label+' '+v.label);
    play.note(l.label+' / '+v.label+': before '+JSON.stringify(before.target)+' during beams '+during.beams+' bolts '+during.bolts+' energy '+before.energy+'->'+during.energy+' after '+JSON.stringify(after.target));
-   // Looking back, the aim point is behind the fixed forward mounts' arc, so the guns stay silent.
-   if(v.rear)play.note(l.label+' / '+v.label+': trigger held while looking back '+(during.energy<before.energy?'FIRED':'did not fire')+'; toast "'+during.toast+'"');
-   else assert.ok(during.energy<before.energy,l.label+' / '+v.label+': the trigger used no energy');
+   // Fast-recharging guns can refill the capacitor between browser samples.
+   const fired=during.lastShot>before.lastShot;
+   if(v.rear)play.note(l.label+' / '+v.label+': trigger held while looking back '+(fired?'FIRED':'did not fire')+'; toast "'+during.toast+'"');
+   else assert.ok(fired,l.label+' / '+v.label+': no fitted mount fired');
    if(!v.rear)assert.ok(after.target&&(after.target.shield<before.target.shield||after.target.hull<before.target.hull),l.label+' / '+v.label+': the parked target took no damage');
   }
  }

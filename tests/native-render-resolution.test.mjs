@@ -173,3 +173,19 @@ test('ship dealer and notebook honour the selected resolution while the model tu
  assert.ok(frames.every(f=>f[1]));
  assert.notDeepEqual(frames[0].slice(2),frames[4].slice(2));
 });
+
+test('sub-centimetre effects preserve their vertex offsets in a far system without moving their simulation coordinates',()=>{
+ const {run}=game();
+ const same=run(`(()=>{
+  const origin=[0,0,0],outer=[937500,-612500,859375];
+  for(const stride of [7,9]){
+   const effects=[.003,-.009,.024,.7,.2,.9,.6,-1,.1].slice(0,stride);
+   const vertices=[...effects,...effects.map((v,i)=>i<3?2*v:v)];
+   const placed=vertices.map((v,i)=>i%stride<3?v+outer[i%stride]:v);
+   const world=placed.slice(),local=relativeVertexBuffer(vertices,stride,origin),far=relativeVertexBuffer(placed,stride,outer);
+   if(far.some((v,i)=>v!==local[i])||placed.some((v,i)=>v!==world[i]))return false;
+  }
+  return true;
+ })()`);
+ assert.ok(same);
+});

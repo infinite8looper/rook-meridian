@@ -31,7 +31,7 @@ function drawDriveJets(r){
    previous=pair;
   }
  }
- r.use(p);gl.bindBuffer(gl.ARRAY_BUFFER,r.jetBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.DYNAMIC_DRAW);
+ r.use(p);gl.bindBuffer(gl.ARRAY_BUFFER,r.jetBuf);gl.bufferData(gl.ARRAY_BUFFER,relativeVertexBuffer(data,9,r.cam.eye),gl.DYNAMIC_DRAW);
  r.attr(p,'aP',3,36,0);r.attr(p,'aC',3,36,12);r.attr(p,'profile',3,36,24);
  gl.enable(gl.BLEND);gl.depthMask(false);
  if(r.jets.some(j=>j.core>0)){
