@@ -108,9 +108,9 @@ function dallasClear(from,to,bodies){
 // without replacement. Failed rounds halve their radii after half a second.
 function dallasWander(e,dt){
  const route=currentPatrolRoute(e.saffronPatrol),field=route.field;
- return fieldWanderPoint(e,dt,field.pos,point=>insideMining(field,point));
+ return fieldWanderPoint(e,dt,field.pos,point=>insideMining(field,point),{planeY:field.pos[1]+500});
 }
-function fieldWanderPoint(e,dt,center,contains,{guide=e,clear,obstacles=dallasObstacles}={}){
+function fieldWanderPoint(e,dt,center,contains,{guide=e,clear,obstacles=dallasObstacles,planeY=500}={}){
  const order=guide.wanderOrder;
  if(order?.point&&dist(e.pos,order.point)>=order.range)return order.point;
  if(order?.delay>0){
@@ -128,7 +128,7 @@ function fieldWanderPoint(e,dt,center,contains,{guide=e,clear,obstacles=dallasOb
   const min=order?.min??1500;
   const points=Array.from({length:16},(_,i)=>{
    const radius=min*(1+Math.random()),a=i*Math.PI/8;
-   return [e.pos[0]+Math.cos(a)*radius,500,e.pos[2]+Math.sin(a)*radius];
+   return [e.pos[0]+Math.cos(a)*radius,planeY,e.pos[2]+Math.sin(a)*radius];
   });
   for(let i=0;i<16&&!point;i++){
    let pick=Math.floor(Math.random()*16);while(!points[pick])pick=(pick+1)%16;

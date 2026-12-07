@@ -103,7 +103,7 @@ function chartPatrolRoute(route,translate){
 const frontierPatrolSurveys=new Map();
 function registerFrontierPatrolSurvey(system,enabled,records,populate){
  const routes=records.map(record=>{
-  const route=chartPatrolRoute(record);
+  const route=chartPatrolRoute(record,record.translate);
   // A return traversal reuses the same cylinder. Each distinct volume runs its own clock.
   const physicalLegs=route.order.map(Math.abs);
   route.populationLegs=route.zones.map((_,i)=>physicalLegs.indexOf(i+1));
@@ -267,7 +267,7 @@ function saveSaffronPatrols(){
  state.follow=flight.autoMode==='formation'?getE(flight.auto)?.patrolSlot??null:null;
  state.ships=world.filter(e=>e.saffronPatrol&&!e.dead).map(e=>({...combatShipSnapshot(e),route:e.saffronPatrol,fleet:e.patrolFleet,
   slot:e.patrolSlot,group:e.patrolGroup,place:e.patrolPlace,leg:e.patrolLeg,reverse:e.patrolReverse,
-  ...(e.wanderOrder?{wanderOrder:e.wanderOrder}:{}),...(e.saffronPatrol.startsWith('li04/')&&e.cargo?{cargo:{...e.cargo},cargoAge:{...e.cargoAge}}:{}),
+  ...(e.wanderOrder?{wanderOrder:e.wanderOrder}:{}),...((e.saffronPatrol.startsWith('li04/')||e.saffronPatrol.startsWith('bw07/'))&&e.cargo?{cargo:{...e.cargo},cargoAge:{...e.cargoAge}}:{}),
   mineStock:e.mineStock,mineDelay:e.mineDelay,missileStock:e.missileStock,retaliating:e.retaliating,aggressed:e.aggressed,fleeing:!!e.fleeing,cruise:e.cruise,cruiseCharge:e.cruiseCharge}));
  state.mines=world.filter(e=>e.saffronMine&&!e.dead).map(e=>({slot:e.patrolOwner,...mineFlightRecord(e)}));
 }

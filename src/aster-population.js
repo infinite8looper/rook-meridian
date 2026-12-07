@@ -123,7 +123,7 @@ function populateAsterLaneEnd(entry,exit){
  const end=getE(forward?ids.at(-1):ids[0]),neighbor=getE(forward?ids.at(-2):ids[1]);
  if(end&&neighbor)populateAsterArrival(V.add(end.pos,V.mul(V.unit(V.sub(end.pos,neighbor.pos)),1200)));
 }
-function updateAsterCombat(state,dt){
+function updateAsterCombat(state,dt,maxRelief=20){
  // The contact counter increments on entry. Individual departures remove the
  // contact, but the accumulated count resets only when the last contact leaves.
  const contacts=[];
@@ -137,7 +137,7 @@ function updateAsterCombat(state,dt){
   state.battleCount=(state.battleCount||0)+contacts.filter(key=>!state.contacts?.includes(key)).length;
   state.calmAge=null;
  }else if(state.battleCount){state.battleCount=0;state.calmAge=0}
- else if(state.calmAge!=null)state.calmAge=Math.min(20,state.calmAge+dt);
+ else if(state.calmAge!=null)state.calmAge=Math.min(maxRelief,state.calmAge+dt);
  state.contacts=contacts;
 }
 function updateAsterPopulation(dt){
