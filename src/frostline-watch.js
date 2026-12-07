@@ -60,6 +60,7 @@ function updateFrostlineWatch(s,dt){
   if(r.clock-r.hackAt>=50){r.unlockedAt??=r.clock;queueFlightOrders(r,'accepted')}
  }
  playFlightOrders(r,rescueTalk,frostlineGateTimes);
+ updateFrostlineRecall(s);
  if(s.phase==='codes'&&r.heard.includes('accepted')){
   rescuePhase('open');
   if(r.requested&&inInteractionRange(rescueGate(),flight.pos))maneuver('dock',rescueGate());

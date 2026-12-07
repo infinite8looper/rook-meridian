@@ -814,6 +814,7 @@ Object.assign(VoiceBank.clips,{
   "Strider\nThree test fighters at the gate. See the pale weapons under the wings? Those are not Concord guns. Keep them out of Kade\u2019s approach.": "assets/voices/fd96464a0c0efa4550b7.mp3",
   "Directorate examiner\nGreyfin, your pennant was struck from the register on Tuesday. Shut down both cruisers. I have your officers\u2019 names in front of me.": "assets/voices/581284e01330cb4700a6.mp3",
   "Lane control\nGate watch to all stations. The ships alongside Greyfin are carrying live ammunition. Close the iris.": "assets/voices/0f2156bf3eca553f426f.mp3",
+  "Kade\nElias, come back within four kilometres of my ship. We need your guns here.": "assets/voices/2457c96c012836f8467c.mp3",
   "Kade\nEllis, take my left wing. Elias, those two on the gate have turned their guns on the cruiser. Break them off.": "assets/voices/606ed1b0fbb7b2518bf2.mp3",
   "Kade\nSix heavy fighters behind the watch. See the white flash? I saw it over the receiving deck the night Hearth burned.": "assets/voices/e24a69bb40fbf3deee1f.mp3",
   "Strider\nThe test ships are mine to answer for. My signature is on the order that let those guns aboard. Greyfin, give the fighters everything forward.": "assets/voices/04b6dfbf07e400d2fd1b.mp3",

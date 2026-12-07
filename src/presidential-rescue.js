@@ -68,6 +68,7 @@ const rescueTalk={
  guards:['Strider','Three test fighters at the gate. See the pale weapons under the wings? Those are not Concord guns. Keep them out of Kade’s approach.'],
  fenceChallenge:['Directorate examiner','Greyfin, your pennant was struck from the register on Tuesday. Shut down both cruisers. I have your officers’ names in front of me.'],
  fenceReply:['Lane control','Gate watch to all stations. The ships alongside Greyfin are carrying live ammunition. Close the iris.'],
+ frostRecall:['Kade','Elias, come back within four kilometres of my ship. We need your guns here.'],
  fenceBreak:['Kade','Ellis, take my left wing. Elias, those two on the gate have turned their guns on the cruiser. Break them off.'],
  fenceGlass:['Kade','Six heavy fighters behind the watch. See the white flash? I saw it over the receiving deck the night Hearth burned.'],
  fenceGuns:['Strider','The test ships are mine to answer for. My signature is on the order that let those guns aboard. Greyfin, give the fighters everything forward.'],

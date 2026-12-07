@@ -13962,6 +13962,23 @@
     }
   },
   {
+    "key": "Kade\nElias, come back within four kilometres of my ship. We need your guns here.",
+    "line": "Elias, come back within four kilometres of my ship. We need your guns here.",
+    "speaker": "Kade",
+    "text": "Elias, come back within four kilometres of my ship. We need your guns here.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
     "key": "Kade\nEllis, take my left wing. Elias, those two on the gate have turned their guns on the cruiser. Break them off.",
     "line": "Ellis, take my left wing. Elias, those two on the gate have turned their guns on the cruiser. Break them off.",
     "speaker": "Kade",
