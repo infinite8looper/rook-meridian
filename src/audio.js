@@ -320,6 +320,10 @@
     colony:   [['cello','harp','viola','flute']],
     silt:     [['upright','marimba','clarinet','viola']],
     gloaming: [['cello','harp','clarinet','viola']],
+    linerDeck:[[]],
+    linerLounge:[['upright','harp','clarinet','brush']],
+    hiryuCloud:[['cello','glock','flute','viola']],
+    sigmaDanger:[['pizz','spiccato','horn','frame']],
     shelfBar: [['upright','pizz','clarinet','brush']],
     elegy:   [['cello','viola','horn','harp']],
     chase:   [['spiccato','viola','horn','snare'],['viola','spiccato','horn','drum']],
@@ -329,12 +333,16 @@
   function scoreScene(mode,state,combat,now){
     if(state.victory||state.elegy||state.combatCleared)combatUntil=0;else if(combat)combatUntil=now+7;
     const fighting=mode==='flight'&&!state.victory&&(combat||now<combatUntil);
-    const kind=state.elegy?'elegy':state.victory?'victory':state.chase?'chase':fighting||state.shot==='battle'?'combat':state.gateChallenge?'gateChallenge':state.anticipation?'anticipation':state.clearedBerth?'arrival':mode==='cinematic'||state.cinematic?'cinema':mode==='flight'&&state.homeward?'homeward':mode==='flight'&&state.colonyWreck?'colony':mode==='flight'&&state.siltField?'silt':mode==='flight'&&state.gloaming?'gloaming':state.gloaming&&state.room==='bar'?'shelfBar':suites[state.room]?state.room:'flight';
+    const regional=state.veil19Music||(mode==='flight'&&state.homeward?'homeward':mode==='flight'&&state.colonyWreck?'colony':
+      mode==='flight'&&state.siltField?'silt':mode==='flight'&&state.gloaming?'gloaming':state.gloaming&&state.room==='bar'?'shelfBar':
+      suites[state.room]?state.room:'flight');
+    const kind=state.elegy?'elegy':state.victory?'victory':state.chase?'chase':fighting||state.shot==='battle'?'combat':state.gateChallenge?'gateChallenge':state.anticipation?'anticipation':state.clearedBerth?'arrival':mode==='cinematic'||state.cinematic?'cinema':regional;
     if(mode==='menu'&&sceneKey)return;
     const key=themeKey+'|'+kind+'|'+(state.room?state.port||'':'');
     if(key!==sceneKey){
       sceneKey=key;sceneKind=kind;sceneSeed=hashText(key);count=0;nextBeat=0;
-      const ensemble=suites[kind][sceneSeed%suites[kind].length];
+      // Visiting the quiet liner deck warms the real instruments heard through its bar door.
+      const ensemble=kind==='linerDeck'?suites.linerLounge[0]:suites[kind][sceneSeed%suites[kind].length];
       if(samples)samples.ready.then(()=>{
         for(const voice of ensemble)
           for(const row of samples.instruments.get(voice)||[])samples.load(row.file);
@@ -362,13 +370,37 @@
       fight=sceneKind==='combat'||sceneKind==='chase',film=sceneKind==='cinema',soft=film?.7:1;
     const third=theme.scale.length<6?1:2,fifth=theme.scale.length<6?3:4;
     const root=sceneKind==='homeward'?[0,fifth,third,0][bar%4]:theme.prog[(bar+(movement%3)*2)%theme.prog.length],chord=n=>degree(root+n);
-    const swing=sceneKind==='bar'&&pos%2?stepSeconds*.16:0;
+    const swing=(sceneKind==='bar'||sceneKind==='linerLounge')&&pos%2?stepSeconds*.16:0;
     const note=(voice,pitch,beats,gain,pan,delay=0,pad=false)=>musicNote(at+swing+delay,voice,pitch,beats*stepSeconds,gain*soft,pan,pad?'pad':'lead');
     if(sceneKind==='gloaming'){
       // A three-note call passes between viola and clarinet over the freight run.
       if(pos===0&&bar%2===0)note(bass,degree(0)-12,meter*1.64,.20,-.17,0,true);
       if(pos===meter-1&&bar%2===0)note(chordVoice,chord(fifth)+12,1.7,.16,.22);
       if(pos===1&&bar%4!==3)note(bar%4===2?lead:color,degree([third,1,0][bar%4]),meter*1.22,.18,bar%4===2?.3:-.26,0,true);
+      return;
+    }
+    if(sceneKind==='linerLounge'){
+      // A seven-beat promenade tune: bass and harp trade the upbeat while
+      // the clarinet takes a breath at the end of its four-bar answer.
+      if(pos===0||pos===4)note(bass,chord(pos===0?0:fifth)-12,1.45,.26,-.22);
+      if(pos===2||pos===5)note(chordVoice,chord(pos===2?third:0)+12,1.1,.22,.32);
+      if(bar%4!==3&&(pos===0||pos===3))note(lead,degree([2,4,3,0,5,2][bar%3*2+(pos===3?1:0)])+12,pos===0?2.4:3.1,.28,.08);
+      if(pos===1||pos===6)percussion(color,at+stepSeconds*.09,.16,.21);
+      return;
+    }
+    if(sceneKind==='hiryuCloud'){
+      if(bar%4===3)return;
+      if(pos===0)note(bass,degree(bar%2?1:0)-12,meter*1.2,.22,-.25,0,true);
+      if(pos===3)note(chordVoice,degree(bar%2?5:2)+24,2,.14,.46);
+      if(pos===1&&bar%4===1)note(lead,degree(4)+12,meter*1.5,.18,-.37,0,true);
+      if(pos===5&&bar%4===2)note(color,degree(1),meter,.17,.23,0,true);
+      return;
+    }
+    if(sceneKind==='sigmaDanger'){
+      if(pos===0||pos===3||pos===5)note(bass,degree(pos===3?1:0)-12,.9,.29,-.18);
+      if(pos===2||pos===6)note(chordVoice,degree(pos===2?1:2),.8,.20,.30);
+      if(!pos&&bar%2===0)note(lead,degree(0),meter*1.2,.18,.09,0,true);
+      if(pos===5&&bar%2===1)percussion(color,at,.29,-.28);
       return;
     }
     if(sceneKind==='shelfBar'){
@@ -583,9 +615,9 @@
       samples?.flyby(effects,state.passing);samples?.cloudAmbience(effects,mode==='flight'?state.darkMatter||0:0);sceneAmbience(state,mode,now);
       mediaTick(now,mode,combat);
     }
-    if(!musicOn || playing?.ready) { nextBeat=0; return; }
+    if(!musicOn || playing?.ready || sceneKind==='linerDeck') { nextBeat=0; return; }
     if(!nextBeat || nextBeat<now-.15) {nextBeat=now+.04;count=Math.ceil(count/theme.meter)*theme.meter;}
-    while(nextBeat<now+.14){const targetTempo=theme.bpm*({bar:1.14,market:1.08,cinema:.77,victory:.85,gateChallenge:.81,elegy:.68,colony:.65,silt:.79,combat:1.32,chase:1.47,dispatch:.90}[sceneKind]||1);scoreTempo+=(targetTempo-scoreTempo)*.16;const interval=30/scoreTempo;chamberStep(nextBeat,count++,interval);nextBeat+=interval;}
+    while(nextBeat<now+.14){const targetTempo=theme.bpm*({bar:1.14,linerLounge:1.18,hiryuCloud:.73,sigmaDanger:1.16,market:1.08,cinema:.77,victory:.85,gateChallenge:.81,elegy:.68,colony:.65,silt:.79,combat:1.32,chase:1.47,dispatch:.90}[sceneKind]||1);scoreTempo+=(targetTempo-scoreTempo)*.16;const interval=30/scoreTempo;chamberStep(nextBeat,count++,interval);nextBeat+=interval;}
   }
   const explosionTakes={fighter:0,freighter:0,capital:0};
   const limits={laser:.055,plasma:.07,hit:.12,shield:.12,explosion:.075,select:.05,alert:.22,tractor:.13};
