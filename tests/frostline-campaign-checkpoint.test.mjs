@@ -145,3 +145,19 @@ test('each Frostline captain turns on entering its own 500 m approach sphere and
  reopen();`);
  assert.ok(run('turns.every(Boolean)&&turns.length===4&&r.cruiserTurn&&r.watchTurn'));
 });
+
+test('the Frostline score follows the transmitted warning and attack order across Continue',()=>{
+ const run=rendezvousPilot();
+ run(`r.heard.push('fence');cross();loadRecord('campaign-33105');
+ let score;AudioDeck.tick=(dt,state)=>{score=state};
+ const cue=()=>{tickSoundtrack(.05);return [score.gateChallenge,!!score.combat]};
+ flight.pos=V.add(slateSurveyPoint(79750,100,13012),[0,8500,0]);
+ until(()=>radio?.flightOrder==='fenceChallenge');const opening=cue();
+ until(()=>r.heard.includes('fenceChallenge'));const warning=cue();
+ reopen();const resumed=cue();
+ until(()=>radio?.flightOrder==='fenceBreak');const underOrders=cue();
+ until(()=>r.breakAt!=null);const battle=cue();
+ reopen();const returned=cue();`);
+ assert.equal(run('JSON.stringify([opening,warning,resumed,underOrders,battle,returned])'),
+  JSON.stringify([[false,false],[true,false],[true,false],[true,false],[false,true],[false,true]]));
+});
