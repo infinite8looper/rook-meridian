@@ -17,18 +17,47 @@ function readPilotRecovery(key){
 function recoveryPilotSave(){const row=readPilotRecovery(recoverySaveKey);return row&&validPilotRecord(row.pilot)?row:null;}
 const buffaloSaveKey='rook.campaign-save.33115',buffaloRecoveryKey='rook.campaign-recovery.33115';
 const campaignCheckpoints=[
- {id:'campaign-33115',recovery:'before-buffalo',name:'Mission 11: Buffalo Base',key:buffaloSaveKey,backup:buffaloRecoveryKey,
+ {id:'campaign-33115',recovery:'before-buffalo',name:'Mission 11: Buffalo Base',system:'New York',key:buffaloSaveKey,backup:buffaloRecoveryKey,
   matches:pilot=>pilot.port==='Buffalo Base'&&ClassicStory[10].steps[pilot.mission.step]?.expedition==='rescueShortcut'},
- {id:'campaign-33105',recovery:'before-rendezvous',name:'Mission 11: Route to Zone 21',key:'rook.campaign-save.33105',backup:'rook.campaign-recovery.33105',
+ {id:'campaign-33105',recovery:'before-rendezvous',name:'Mission 11: Route to Zone 21',system:'New York',retry:'frostlineCheckpoint',stamp:'rendezvousCheckpoint',key:'rook.campaign-save.33105',backup:'rook.campaign-recovery.33105',
   matches:pilot=>!pilot.port&&pilot.loc?.pos?.length===3&&pilot.loc.pos.every(Number.isFinite)&&
-   ClassicStory[10].steps[pilot.mission.step]?.expedition==='rescueFence'&&pilot.mission.expeditionState?.vigilArray?.rendezvousStart===true}
+   ClassicStory[10].steps[pilot.mission.step]?.expedition==='rescueFence'&&pilot.mission.expeditionState?.vigilArray?.rendezvousStart===true},
+ {id:'campaign-33110',recovery:'before-prison-escape',name:'Mission 11: Flee from Prison',system:'Alaska',retry:'prisonCheckpoint',stamp:'prisonLaunchCheckpoint',key:'rook.campaign-save.33110',backup:'rook.campaign-recovery.33110',
+  matches:prisonLaunchPilot}
 ];
+function prisonLaunchPilot(pilot){
+ const m=pilot.mission,s=m?.expeditionState,loc=pilot.loc;
+ return !pilot.port&&pilot.iversAboard&&ClassicStory[10].steps[m?.step]?.expedition==='rescueEscape'&&
+  s?.leg==='rescueEscape'&&s.phase==='start'&&s.prisonEscape?.clock===0&&
+  Array.isArray(loc?.pos)&&loc.pos.length===3&&loc.pos.every(Number.isFinite)&&dist(loc.pos,[65165,0,15065])<.01&&
+  [loc.yaw,loc.pitch,loc.roll].every(Number.isFinite)&&['kade','ward','strider','tender'].every(role=>{
+   const pos=s.ships?.[role]?.pos;return Array.isArray(pos)&&pos.length===3&&pos.every(Number.isFinite);
+  });
+}
+function savePrisonLaunchRecord(point,legacy=false){
+ const entry=campaignCheckpoints[2];
+ if(!validPilotRecord(point)||point.slot!=='classic'||point.system!==entry.system||point.mission?.source!=='story'||point.mission.index!==10||!entry.matches(point))return;
+ if(legacy&&readStore(entry.key,null))return;
+ const pilot=JSON.parse(JSON.stringify(point)),created=point.mission.prisonLaunchCheckpoint||point.last||Date.now();
+ // The explicit key save reruns AKescape_init, which issues both complete
+ // formations. Ordinary Continue and death retry retain the live roster.
+ const m=pilot.mission,state=m.expeditionState;
+ delete state.prisonCheckpoint;delete m.expeditionHull;
+ state.lost=[];state.ships=Object.fromEntries(['kade','ward','strider','tender'].map(role=>{
+  const {pos,yaw,pitch,roll}=state.ships[role];
+  return [role,{pos,yaw,pitch,roll,vel:[0,0,0]}];
+ }));
+ m.prisonWing=Object.fromEntries(['kade','ward','strider','tender','cruiserEscort0','cruiserEscort1','cruiserEscort2',
+  'selvedge0','selvedge1','selvedge2','selvedge3'].map(role=>[role,{}]));
+ m.prisonLaunchCheckpoint=created;
+ writeCampaignCheckpoint(entry,created,pilot);
+}
 function campaignSave(record,recovery=false){
  const row=recovery?readPilotRecovery(record.backup):readStore(record.key,null);
  if(!row||!validPilotRecord(row.pilot))return null;
  if(recovery)return row.id===record.recovery?row:null;
  const pilot=row.pilot;
- return row.id===record.id&&pilot.slot==='classic'&&pilot.system==='New York'&&pilot.mission?.source==='story'&&
+ return row.id===record.id&&pilot.slot==='classic'&&pilot.system===record.system&&pilot.mission?.source==='story'&&
   pilot.mission.index===10&&record.matches(pilot)?row:null;
 }
 function buffaloSave(recovery=false){return campaignSave(campaignCheckpoints[0],recovery)}
@@ -73,9 +102,9 @@ function createNamedPilotSave(name){
 }
 // Materialize the normal ship, fitting and helm records before comparing a
 // just-loaded flight. Exclude only the save timestamp and the retry itself.
-function comparableRendezvousPilot(pilot){
+function comparableCampaignFlight(pilot,key){
  const mission=pilot.mission;
- return JSON.stringify({...pilot,last:0,mission:{...mission,expeditionState:{...mission.expeditionState,frostlineCheckpoint:undefined}}});
+ return JSON.stringify({...pilot,last:0,mission:{...mission,expeditionState:{...mission.expeditionState,[key]:undefined}}});
 }
 function loadNamedPilotSave(id){
  const campaign=campaignCheckpoints.find(entry=>id===entry.id||id===entry.recovery);
@@ -83,6 +112,7 @@ function loadNamedPilotSave(id){
  // Save the displaced pilot first. A failed destination write must undo
  // that replacement, including when the player is loading the recovery itself.
  const backupKey=campaign?.backup||recoverySaveKey;
+ const retryKey=id===campaign?.id&&campaign.retry;
  let replaced=false,oldBackup=null;
  try{
   if(p)save();
@@ -90,18 +120,18 @@ function loadNamedPilotSave(id){
   // The ordinary docked save clock changes between consecutive Load clicks.
   const sameLanding=id==='campaign-33115'&&previous&&
    JSON.stringify({...previous,last:0})===JSON.stringify({...row.pilot,last:0});
-  const retry=previous?.mission?.expeditionState?.frostlineCheckpoint;
-  const sameRendezvous=id==='campaign-33105'&&retry?.mission?.rendezvousCheckpoint===row.created&&
-   comparableRendezvousPilot(previous)===comparableRendezvousPilot(retry);
-  if(validPilotRecord(previous)&&!sameLanding&&!sameRendezvous){
+  const retry=retryKey&&previous?.mission?.expeditionState?.[retryKey];
+  const sameFlight=retry&&retry.mission?.[campaign.stamp]===row.created&&
+   comparableCampaignFlight(previous,retryKey)===comparableCampaignFlight(retry,retryKey);
+  if(validPilotRecord(previous)&&!sameLanding&&!sameFlight){
    oldBackup=pendingRecoveryWrites.has(backupKey)?pendingRecoveryWrites.get(backupKey):localStorage.getItem(backupKey);
    const backup={id:campaign?.recovery||'recovery',name:'Before loading '+(campaign?.name||row.name),created:Date.now(),pilot:previous};
    localStorage.setItem(backupKey,JSON.stringify(backup));replaced=true;
   }
   // Give the restored sortie its ordinary death retry, without nesting a pilot
   // snapshot inside itself in the named record.
-  const pilot=id==='campaign-33105'?JSON.parse(JSON.stringify(row.pilot)):row.pilot;
-  if(id==='campaign-33105')pilot.mission.expeditionState.frostlineCheckpoint=row.pilot;
+  const pilot=retryKey?JSON.parse(JSON.stringify(row.pilot)):row.pilot;
+  if(retryKey)pilot.mission.expeditionState[retryKey]=row.pilot;
   localStorage.setItem(slotKey(pilot.slot),JSON.stringify(pilot));
   if(replaced)pendingRecoveryWrites.delete(backupKey);
  }catch{
@@ -115,12 +145,12 @@ function loadNamedPilotSave(id){
   notify('Unable to load checkpoint · browser storage is unavailable');return false;
  }
  AudioDeck.stopVoice();warp=null;stack.length=0;
- if(id==='campaign-33105')radio=null;
+ if(retryKey)radio=null;
  startPilot(row.pilot.slot);
- if(id==='campaign-33105'){
+ if(retryKey){
   save();
-  const restart=JSON.parse(comparableRendezvousPilot(p));restart.last=p.last;
-  p.mission.expeditionState.frostlineCheckpoint=restart;
+  const restart=JSON.parse(comparableCampaignFlight(p,retryKey));restart.last=p.last;
+  p.mission.expeditionState[retryKey]=restart;
   save();
  }
  notify('Loaded checkpoint · '+row.name);return true;
@@ -143,6 +173,7 @@ function pilotSavesPage(){
  const classic=p?.slot==='classic'?p:readStore(slotKey('classic'),null);
  const point=classic?.mission?.expeditionState?.frostlineCheckpoint;
  if(point)saveRendezvousRecord(point,true);
+ if(classic?.mission?.expeditionState?.prisonCheckpoint)savePrisonLaunchRecord(classic.mission.expeditionState.prisonCheckpoint,true);
  const rows=namedPilotSaves(),recovery=recoveryPilotSave(),create=p?.port?'<div class="actions"><input id="saveName" type="text" maxlength="64" aria-label="Checkpoint name" placeholder="Checkpoint name">'+button('Save checkpoint','savepilot','act primary')+'</div>':'<p>Dock at a base or planet to create a named checkpoint.</p>';
  const list=[...campaignCheckpoints.flatMap(entry=>[campaignSave(entry),campaignSave(entry,true)]),recovery,...rows].filter(Boolean).map(row=>'<article class="equiprow"><div><b>'+esc(row.name)+'</b><div class="small">'+esc(row.pilot.slot)+' · '+esc(row.pilot.system)+' · '+esc(row.pilot.port||'In space')+' · '+num(row.pilot.credits)+' cr</div><div class="small">'+esc(new Date(row.created).toLocaleString())+'</div></div><div class="actions">'+button('Load checkpoint','loadpilot:'+row.id,'smallBtn','Replace this mode’s active pilot; current pilot retained as recovery')+button('Delete','deletepilot:'+row.id,'smallBtn')+'</div></article>').join('');
  shell('Pilot records','Saved pilots','<p>Campaign checkpoints and up to 20 player-named checkpoints are stored in this browser. Loading retains the replaced active pilot as a recovery checkpoint. Export important pilots for an external backup.</p>'+create+list+(!list?'<p>No named checkpoints yet.</p>':''));

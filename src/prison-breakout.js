@@ -38,7 +38,7 @@ function recordPrisonDeparture(){
  const up=V.unit(V.sub(formation.position([0,1,0]),formation.position([0,0,0]))),axes=V.basis(formation.yaw,formation.pitch);
  point.loc={pos:formation.position([0,0,0]),yaw:formation.yaw,pitch:formation.pitch,roll:Math.atan2(-V.dot(up,axes[0]),V.dot(up,axes[1])),controlBank:0};
  point.mission.expeditionState.prisonEscape.helm={vel:[0,0,0],throttle:0,charge:0,cruise:false};
- s.prisonCheckpoint=point;save();
+ s.prisonCheckpoint=point;savePrisonLaunchRecord(point);save();
 }
 function updatePrisonBreakout(s,dt){
  const r=s.prisonEscape;r.clock+=dt;
