@@ -2012,9 +2012,20 @@ test('lane motion is frame-rate independent and longer corridors take longer',()
 });
 
 
-test('deep-space flight crosses the former boundary without teleporting or reversing',()=>{
- const run=game();run(`world=[];spawnClock=1e9;flight.pos=[0,0,15999];flight.vel=[0,0,100];flight.engineKill=true;flight.yaw=0;updateFlight(.1)`);
- assert.ok(Math.abs(run('flight.pos[2]')-16009)<1e-8);assert.equal(run('flight.yaw'),0);assert.equal(run('flight.vel[2]'),100);
+test('deep-space drift crosses all six faces of the former boundary like the same drift at the origin',()=>{
+ const run=game();
+ run(`world=[];spawnClock=1e9;flight.yaw=0;flight.engineKill=true;
+  function driftFrom(axis,sign,start){
+   flight.pos=[0,0,0];flight.vel=[0,0,0];
+   flight.pos[axis]=sign*start;flight.vel[axis]=sign*100;updateFlight(.1);
+   return [sign*flight.pos[axis]-start,sign*flight.vel[axis],flight.yaw];
+  }`);
+ for(const axis of [0,1,2])for(const sign of [-1,1]){
+  const center=run(`driftFrom(${axis},${sign},0)`),edge=run(`driftFrom(${axis},${sign},15999)`);
+  assert.ok(edge[0]>1&&edge[0]<=10);
+  assert.ok(Math.abs(edge[0]-center[0])<1e-8);
+  assert.equal(edge[1],center[1]);assert.equal(edge[2],0);
+ }
 });
 test('best path reaches a player waypoint beyond the former flight boundary',()=>{
  const run=game();run(`world=[];spawnClock=1e9;flight.pos=[0,0,15000];flight.vel=[0,0,0];flight.yaw=0;flight.throttle=0;let deepMark=createWaypoint([0,0,18000]);plotLocalCourse(deepMark);for(let i=0;i<120*45&&flight.localCourse;i++)updateFlight(1/120)`);
