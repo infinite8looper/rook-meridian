@@ -114,8 +114,8 @@ function buildHelmstead({mesh,quad,cap,box,tube,cylinderZ}){
  return m;
 }
 
-function updateRecoveryCapitalGuns(e,target,dt){
- updateCedarGunBattery(e,!!target,dt,target);
+function updateRecoveryCapitalGuns(e,target,dt,run=null){
+ updateCedarGunBattery(e,!!run||!!target,dt,target,run);
 }
 function saveRecoveryGunRounds(r){
  r.gunRounds=bolts.filter(b=>b.recoveryGun&&b.age<b.ttl).map(b=>{

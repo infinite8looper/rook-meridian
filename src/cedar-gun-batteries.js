@@ -118,19 +118,27 @@ function cedarGunLead(e,mount,pose,target){
  }
  return null;
 }
-function updateCedarGunBattery(e,engaged,dt,assigned=null){
+function cedarGunContacts(e,assigned,recoveryRun){
+ if(recoveryRun)return recoveryBattleContacts(e,recoveryRun,laneRoutePort(ferryName));
+ if(Array.isArray(assigned))return assigned;
+ if(e.tidalPursuit&&assigned===flight)return [flight,...expeditionShips().filter(q=>q.expeditionRole==='otto'&&!q.docked)];
+ if(assigned)return [assigned];
+ return [flight,...expeditionShips().filter(q=>!q.expeditionFoe&&!q.docked&&!q.cloak)];
+}
+function updateCedarGunBattery(e,engaged,dt,assigned=null,recoveryRun=null){
  const states=e.cedarGunStates??={};
  e.cedarGunScan=engaged?(e.cedarGunScan||0)+dt:0;
  const scan=e.cedarGunScan>1;if(scan)e.cedarGunScan%=1;
- const contacts=!scan?[]:Array.isArray(assigned)?assigned:e.tidalPursuit&&assigned===flight?[flight,...expeditionShips().filter(q=>q.expeditionRole==='otto'&&!q.docked)]:assigned?[assigned]:[flight,...expeditionShips().filter(q=>!q.expeditionFoe&&!q.docked&&!q.cloak)];
+ const contacts=scan?cedarGunContacts(e,assigned,recoveryRun):null;
  for(const mount of cedarBatteryMounts(e)){
   const spec=mount.spec,state=states[mount.key]??={yaw:0,pitch:0,reload:0};
   state.reload=Math.max(0,state.reload-dt);state.flash=Math.max(0,(state.flash||0)-dt);
-  const fireTick=!assigned||tidalGunTick(state,dt,e.tidalPursuit);
+  const fireTick=!(assigned||recoveryRun)||tidalGunTick(state,dt,e.tidalPursuit);
   if(!engaged){delete state.target;continue}
   const pose=cedarGunPose(e,mount);
-  if(scan){
-   const target=cedarTurretTarget(contacts,pose.muzzle,spec.range,v=>cedarGunBearing(mount,pose,v.pos)&&cedarGunClear(e,pose,v.pos));
+  const followsShip=recoveryRun&&mount.fixed;
+  if(scan||followsShip){
+   const target=followsShip?assigned:cedarTurretTarget(contacts,pose.muzzle,spec.range,v=>cedarGunBearing(mount,pose,v.pos)&&cedarGunClear(e,pose,v.pos));
    state.target=target===flight?'pilot':target&&(target.tidalGuns||e.recoveryCapital&&target===laneRoutePort(ferryName))?'ferry':target?.expeditionRole;
   }
   const victim=state.target==='pilot'?flight:state.target==='ferry'?laneRoutePort(ferryName):state.target&&expeditionShip(state.target);
@@ -150,7 +158,7 @@ function updateCedarGunBattery(e,engaged,dt,assigned=null){
    ...(spec.blast?{}:{gunSpec:spec}),damage:spec.damage,shieldDamage:spec.shieldDamage,ttl:spec.lifetime};
   for(const muzzle of aim.muzzles){
    const direction=mount.fixed?aim.axis:V.unit(V.sub(point,muzzle));
-   if(assigned&&orientedMeshContact(vesselHullMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,muzzle,direction,dist(muzzle,point)))continue;
+   if((assigned||recoveryRun)&&orientedMeshContact(vesselHullMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,muzzle,direction,dist(muzzle,point)))continue;
    if(spec.blast){
     const {vel,...motion}=missileFlight(spec,direction,e.vel);
     launchBolt(muzzle,vel,{...options,...motion,warhead:spec,missileModel:true,missileKind:'flak',roundScale:aim.size*.13,...(spec.seeker?recoveryCruiserSeekerShot(e,mount,victim,{...aim,muzzle}):{})});

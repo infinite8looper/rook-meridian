@@ -119,10 +119,11 @@ function updateFrostlineRecovery(s,dt){
   berth?'recoveryBerthRecall':'recoveryMouthRecall',joined);
 }
 function recoveryOpponent(e,s){
- const r=s.prisonReturn,role=e.expeditionRole,carrier=r.revealAt!=null&&r.clock-r.revealAt>=3?laneRoutePort(ferryName):null;
- if(e.recoveryCapital||e.recoveryBattery)return carrier||flight;
+ const r=s.prisonReturn;
+ if(e.recoveryCapital)return recoveryBattleTarget(e,r);
+ if(e.recoveryBattery)return r.revealAt!=null&&r.clock-r.revealAt>=3?laneRoutePort(ferryName)||flight:flight;
  if(e.recoveryEscort!=null&&r.mouthAt!=null)return expeditionShip('helmstead');
- return e.recoveryPursuit?recoveryPursuitTarget(e,r):null;
+ return e.recoveryPursuit?recoveryBattleTarget(e,r):null;
 }
 // The return spawns override the position, retaining the original pilot quaternion.
 function recoveryPrincipalBearing(role){
@@ -216,11 +217,11 @@ function moveRecoveryFormation(e,s,dt){
 // Formation rows in formations.ini use the donor's -Z nose.
 const recoveryNomadSeats=[[-25,0,0],[25,0,0],[0,25,0],[0,-25,0]];
 function samePursuitFlight(e){return world.filter(q=>!q.dead&&q.recoveryPursuit===e.recoveryPursuit)}
-function recoveryPursuitHostile(e,q,r){
+function recoveryPursuitHostile(e,q,r,carrier=laneRoutePort(ferryName)){
  if(q===flight)return p.hull>0;
  if(!q||q.dead||q.docked||q===e||q.cloak>=.95)return false;
  const gateNomad=e.recoveryPursuit==='homeChoir';
- if(q===laneRoutePort(ferryName))return r.revealAt!=null&&r.clock>=r.revealAt+3&&
+ if(q===carrier)return r.revealAt!=null&&r.clock>=r.revealAt+3&&
   (!gateNomad||factionAccord(e.faction,'The Order')<=-60);
  if(!q.expeditionRole)return false;
  if(!q.expeditionFoe)return gateNomad||r.mouthAt!=null;
@@ -229,17 +230,22 @@ function recoveryPursuitHostile(e,q,r){
  if(gateNomad||q.recoveryPursuit==='homeChoir')return factionAccord(e.faction,q.faction)<=-60;
  return false;
 }
-function recoveryPursuitTarget(e,r){
+function recoveryBattleContacts(e,r,carrier){
+ const contacts=p.hull>0?[flight]:[];
+ for(const q of world)if((q.expeditionRole||q===carrier)&&recoveryPursuitHostile(e,q,r,carrier))contacts.push(q);
+ return contacts;
+}
+function recoveryBattleTarget(e,r){
  const bank=npcWeaponBank(e),watch=bank.targetWatch??={next:r.clock+Math.random(),role:null};
  const carrier=laneRoutePort(ferryName);
  const resolve=role=>role==='pilot'?flight:role==='carrier'?carrier:role?expeditionShip(role):null;
- const old=resolve(watch.role),valid=q=>q&&recoveryPursuitHostile(e,q,r)&&dist(e.pos,q.pos)<5000;
+ const old=resolve(watch.role),valid=q=>q&&recoveryPursuitHostile(e,q,r,carrier)&&dist(e.pos,q.pos)<5000;
  if(r.clock<=watch.next)return valid(old)?old:null;
  watch.next+=1+Math.floor(r.clock-watch.next);
- const contacts=[flight,...world.filter(q=>q.expeditionRole||q===carrier)].filter(valid);
- const targeting=world.filter(q=>!q.dead&&q.recoveryPursuit&&q.weaponBank?.targetWatch?.role==='pilot').length;
+ const contacts=recoveryBattleContacts(e,r,carrier).filter(q=>dist(e.pos,q.pos)<5000).slice(0,16);
+ const targeting=world.filter(q=>!q.dead&&(q.recoveryCapital||q.recoveryPursuit)&&q.weaponBank?.targetWatch?.role==='pilot').length;
  let selected=selectClampedPilotTarget(contacts,old,targeting,5,5);
- const leader=samePursuitFlight(e).find(q=>!q.cruise);
+ const leader=e.recoveryPursuit&&samePursuitFlight(e).find(q=>!q.cruise);
  const ordered=resolve(leader?.weaponBank?.targetWatch?.role);
  if(leader&&leader!==e&&valid(ordered))selected=ordered;
  watch.role=selected===flight?'pilot':selected&&selected===carrier?'carrier':selected?.expeditionRole||null;
@@ -265,7 +271,7 @@ function moveRecoveryPursuit(e,s,dt){
  const r=s.prisonReturn,wing=e.recoveryPursuit,group=samePursuitFlight(e),leader=group[0];
  const course=(r.pursuitOrders??={})[wing]??={arrived:false};
  const gate=wing==='gateScreen'&&rescueGate(),nomads=wing==='homeChoir';
- const target=recoveryPursuitTarget(e,r);
+ const target=recoveryBattleTarget(e,r);
  const radius=nomads?200:gate?700:1200;
  // GoToShip supplies a destination, not a perpetual order to shoot the player.
  // Only ny2_nomads receives the additional moving 500 m StayInRange zone.
@@ -297,10 +303,14 @@ function moveRecoveryPursuit(e,s,dt){
 }
 function moveRecoveryShip(e,s,dt){
  const r=s.prisonReturn,role=e.expeditionRole;
- if(e.recoveryCapital||e.recoveryBattery){
+ if(e.recoveryCapital){
+  // The ship manager owns the axial gun's target; automatic carriages scan
+  // other visible hostile ships even while the cruiser holds position.
+  updateRecoveryCapitalGuns(e,recoveryBattleTarget(e,r),dt,r);return true;
+ }
+ if(e.recoveryBattery){
   const target=rescueVictim(e)||flight;
-  if(cedarGunLayout(e))updateRecoveryCapitalGuns(e,target,dt);
-  else if(dist(e.pos,target.pos)<1800)updateDefenseBattery(e,target,dt);
+  if(dist(e.pos,target.pos)<1800)updateDefenseBattery(e,target,dt);
   return true;
  }
  if(e.recoveryPursuit)return moveRecoveryPursuit(e,s,dt);
