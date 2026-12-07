@@ -11,8 +11,14 @@ function maneuverStrip(){
  return '<div class="maneuvers" role="group" aria-label="Flight modes">'+pilotControls.map(([id,label,key,,help])=>
   '<button type="button" data-action="hud'+id+'" data-mode="'+id+'" title="'+esc(help)+'" aria-label="'+esc(label)+'" aria-pressed="false"><i class="flight-glyph" aria-hidden="true"></i><span>'+label+'</span><kbd>'+key+'</kbd></button>').join('')+'</div>';
 }
+function frostlineDockHold(){
+ const s=p.mission?.expeditionState;
+ if(s?.prisonArrival?.waiting)return laneRoutePort('Prison Station Mitchell');
+ if(s?.vigilArray?.requested&&s.phase==='codes')return rescueGate();
+ return null;
+}
 function currentManeuver(){
- if(flight.sequence||p.mission?.expeditionState?.outerFlight?.lock||p.mission?.expeditionState?.outerFlight?.dockRequested)return 'dock';
+ if(flight.sequence||p.mission?.expeditionState?.outerFlight?.lock||p.mission?.expeditionState?.outerFlight?.dockRequested||frostlineDockHold())return 'dock';
  if(transit)return transit.formation?'wing':'dock';
  const ship=flight.auto!=null&&getE(flight.auto);if(!ship)return 'manual';
  if(flight.autoMode==='formation')return 'wing';
@@ -24,7 +30,7 @@ function pilotControlState(id,selection,active){
  const selected=id==='mouse'?flight.mouseFlight:id==='cruise'?!!(flight.cruise||flight.charge>0):id===active;
  const locked=!!warp||!!flight.sequence||!!transit&&!transit.lane;
  let available=!locked;
- const cancelling=selected&&(!selection||selection.id===flight.auto);
+ const cancelling=selected&&(!selection||selection.id===flight.auto||id==='dock'&&selection===frostlineDockHold());
  if(available&&transit)available=id==='manual'||selected&&!independent;
  else if(available&&id==='cruise')available=!p.cruiseDisabled;
  else if(available&&id==='mouse')available=flight.view!=='turret';
@@ -58,7 +64,7 @@ function pilotCommand(id){
  }
  if(id==='mouse'){flight.mouseFlight=!flight.mouseFlight;notify(flight.mouseFlight?'Mouse flight enabled':'Free aim enabled')}
  else if(id==='cruise')toggleCruise();
- else if(id==='manual'||state.selected&&(transit||!selection||selection.id===flight.auto||id==='dock'&&outerLockTarget(selection)))manualFlight();
+ else if(id==='manual'||state.selected&&(transit||!selection||selection.id===flight.auto||id==='dock'&&(outerLockTarget(selection)||selection===frostlineDockHold())))manualFlight();
  else maneuver(id==='wing'?'formation':id,selection);
  if(mode==='flight')updateManeuverStrip();
 }

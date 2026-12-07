@@ -44,10 +44,11 @@ test('Ward uses the prison datum and exempts real formation, docking and a held 
  park(8500);join('ward');deadline();const wing=!r.recall.calls.length;reopen();deadline();
  const wingAfter=!r.recall.calls.length&&getE(flight.auto)?.expeditionRole==='ward';
  focusId=port().id;keyFlight('F3',{});deadline();const approach=flight.autoMode==='dock'&&!r.recall.calls.length;
- park(port().r+50);maneuver('dock',port());deadline();const queued=r.waiting&&!r.recall.calls.length;
- manualFlight();park(8500);sample();deadline();const speaking=r.recall.calls[0]==='prisonDockRecall'&&radio.speaker==='Ward';
+ park(port().r+50);maneuver('dock',port());deadline();const queued=r.waiting&&!r.recall.calls.length&&currentManeuver()==='dock';
+ keyFlight('Escape',{});const canceled=mode==='flight'&&currentManeuver()==='manual'&&!r.waiting;
+ reopen();park(8500);sample();deadline();const speaking=r.recall.calls[0]==='prisonDockRecall'&&radio.speaker==='Ward';
  `);
- for(const condition of ['edge','armed','wing','wingAfter','approach','queued','speaking'])assert.ok(run(condition),condition);
+ for(const condition of ['edge','armed','wing','wingAfter','approach','queued','canceled','speaking'])assert.ok(run(condition),condition);
 });
 
 test('old Alaska pilots preserve actual progress for Retry, resume a spoken warning, and only fail after the fourth completion',()=>{

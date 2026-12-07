@@ -105,3 +105,18 @@ test('a sentry reply already on the air survives its sender’s destruction',()=
  run("until(()=>playing('fenceReply'));hurt(expeditionShip('gateWatch1'),1e7);advance(.2);const onAir=playing('fenceReply')&&!r.heard.includes('fenceReply');until(()=>r.heard.includes('fenceBreak'))");
  assert.ok(run("onAir&&r.heard.includes('fenceReply')"));
 });
+
+test('the queued gate maneuver lights the dock control and can be canceled before clearance',()=>{
+ const run=enterGateDefense();
+ run(`clear();const gate=rescueGate();
+ flight.pos=V.add(gate.pos,V.mul(V.basis(gate.yaw,gate.pitch,gate.roll)[2],-gate.scale*.9));focusId=gate.id;
+ keyFlight('F3',{});const queued=r.requested&&flight.auto==null&&currentManeuver()==='dock';
+ const lit=pilotControlState('dock',gate,currentManeuver());
+ doAction('huddock');const toggled=!r.requested&&currentManeuver()==='manual'&&mode==='flight';
+ keyFlight('F3',{});setCockpitThrottle(20);
+ const lever=!r.requested&&currentManeuver()==='manual'&&flight.throttle===.2;
+ keyFlight('F3',{});keyFlight('Escape',{});const escape=!r.requested&&mode==='flight';
+ reopen();r.heard.push('accepted');updateFrostlineWatch(s,0);
+ const stayed=s.phase==='open'&&!transit&&flight.auto==null;`);
+ for(const condition of ['queued','lit.selected&&lit.available','toggled','lever','escape','stayed'])assert.ok(run(condition),condition);
+});

@@ -153,7 +153,7 @@ function cockpitLamps(){
 }
 function setCockpitThrottle(percent){
  if(mode!=='flight'||transit||warp||flight.sequence||!Number.isFinite(percent))return;
- if(flight.auto!=null||flight.cruise||flight.charge)manualFlight();
+ if(flight.auto!=null||flight.cruise||flight.charge||frostlineDockHold())manualFlight();
  flight.engineKill=false;flight.throttle=clamp(percent/100,0,1);
 }
 function pressCockpitLamp(id){

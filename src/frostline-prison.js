@@ -185,8 +185,10 @@ function updatePrisonApproach(s,dt){
  if(r.recallFailed)return;
  if(s.phase==='arrival'&&r.heard.includes('port')&&dist(kade.pos,berthFrame(prison).exit)<155)rescuePhase('landing');
  if(s.phase==='landing'&&kade.docked){
+  const enter=r.waiting&&inInteractionRange(prison,flight.pos);
+  delete r.waiting;
   delete s.kadeApproach;rescuePhase('berth');
-  if(r.waiting&&inInteractionRange(prison,flight.pos))maneuver('dock',prison);
+  if(enter)maneuver('dock',prison);
  }
 }
 

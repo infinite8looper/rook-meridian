@@ -101,8 +101,10 @@ function updateFrostlineWatch(s,dt){
  }
  updateFrostlineRecall(s);
  if(s.phase==='codes'&&r.heard.includes('accepted')){
+  const enter=r.requested&&inInteractionRange(rescueGate(),flight.pos);
+  delete r.requested;
   rescuePhase('open');
-  if(r.requested&&inInteractionRange(rescueGate(),flight.pos))maneuver('dock',rescueGate());
+  if(enter)maneuver('dock',rescueGate());
  }
 }
 
