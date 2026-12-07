@@ -16,6 +16,7 @@ function maneuverStrip(){
 const expeditionDockOrders=[
  ['vigilDeparture',()=>rescuePortal()],['vigilFold',()=>rescuePortal()],
  ['vigilAmbush',()=>laneRoutePort('Buffalo Base')],['prisonArrival',()=>laneRoutePort('Prison Station Mitchell')],
+ ['prisonReturn',()=>laneRoutePort(ferryName)],
  ['driftBlockade',()=>krellPortal()],['fieldDeparture',()=>krellPortal()],['coastGuide',()=>krellPortal()],
  ['cedarFlight',()=>krellLane()],['hollowFlight',()=>krellPort()],['verdantApproach',()=>krellPort()],['azureFlight',()=>krellPort()],
  ['serpentFlight',()=>yardPortal()],['heronEscort',()=>yardPortal()],['archDeparture',()=>archPortal()],

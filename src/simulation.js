@@ -1030,7 +1030,7 @@ function hurt(e,damage,shieldDamage,kind,playerCredit=true,patrolCrossfire=false
  }
  if(archRun?.colonyRescue&&['ward','kade','otto'].includes(e.expeditionRole))e.health=Math.max(e.maxHealth*.01,e.health);
  if(archRun?.plasmaWatch&&['kade','ward'].includes(e.expeditionRole))shellWingDamage(archRun,e);
- if(archRun?.prisonReturn&&['kade','ward'].includes(e.expeditionRole))e.health=Math.max(e.health,e.maxHealth*.7);
+ if(archRun?.prisonReturn&&['kade','ward'].includes(e.expeditionRole))e.health=Math.max(e.health,Math.min(priorHull,e.maxHealth*.9));
  if(archRun?.prisonReturn&&e.recoveryCapital&&!archRun.prisonReturn.breaches?.[e.expeditionRole])e.health=Math.max(e.health,1);
  if(archRun?.prisonEscape&&e.expeditionRole==='tender')prisonHullHit(e,archRun);
  if(archRun?.prisonEscape&&(['kade','ward','strider','selvedge0','cruiserEscort0'].includes(e.expeditionRole)||

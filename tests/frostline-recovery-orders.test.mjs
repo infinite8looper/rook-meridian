@@ -36,6 +36,25 @@ test('the return course, combat orders and revealed berth leave a chosen ship on
  assert.ok(run("obj()===laneRoutePort(ferryName)&&target()===expeditionShip('ward')&&recoveryFlightOrders(expeditionState())[0].includes('Dock')"));
 });
 
+test('damage cannot repair a returning officer and the completed course transmission repairs both exactly once',()=>{
+ const run=recoveryFlight();
+ run(`const fraction=role=>{const ship=expeditionShip(role);return ship.health/ship.maxHealth};
+ const hitOfficer=role=>{
+  const ship=expeditionShip(role);ship.shield=0;
+  resolveVesselProjectile({damage:ship.maxHealth,shieldDamage:0,weaponKind:'energy',vel:[0,0,1]},
+   {entity:ship,point:ship.pos,mount:null},false,null);
+ };
+ for(const [role,part] of [['ward',.1],['kade',.6]]){
+  const ship=expeditionShip(role);ship.health=part*ship.maxHealth;hitOfficer(role);
+ }
+ const before=[fraction('ward'),fraction('kade')];
+ waitFor('homePursuit');again();const repaired=[fraction('ward'),fraction('kade')];
+ hitOfficer('ward');hitOfficer('kade');again();tick();`);
+ const near=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1e-8,actual+' expected '+expected);
+ for(const [key,expected] of [['before',[.1,.6]],['repaired',[.8,1]],["[fraction('ward'),fraction('kade')]",[.8,.9]]])
+  [...run(key)].forEach((value,i)=>near(value,expected[i]));
+});
+
 test('the original 5 km contact trigger works even if the pilot outruns the spoken course',()=>{
  const run=recoveryFlight();
  run("lock('cruiserEscort0');flight.pos=V.add(mouth,[0,4990,0]);tick();");
@@ -69,4 +88,31 @@ test('four completed berth reminders retain the failure on Continue and retry re
  assert.ok(run("mode==='dead'&&page==='loss'&&ui.innerHTML.includes('failed to dock with Night Ferry')"));
  run("respawn();");
  assert.ok(run("mode==='flight'&&dist(start,flight.pos)<.01&&!expeditionState().prisonReturn.recallFailed&&expeditionShip('cruiserEscort0').health===137"));
+});
+
+test('the escape score follows the completed radio calls, the timed reveal and the invitation after Continue',()=>{
+ const run=recoveryFlight();
+ run(`let state;AudioDeck.tick=(dt,sound)=>{state=sound};
+ const cue=()=>{tickSoundtrack(.025);return ['chase','gateChallenge','combat','victory','anticipation'].filter(k=>state[k]).join(',')};
+ const first=cue();waitFor('homePursuit');flight.pos=V.add(mouth,[4800,0,0]);tick();const contact=cue();
+ waitFor('homeCapital');const challenge=cue();const challengeCleared=state.combatCleared;
+ waitFor('askIvers');const defense=cue();const ringing=!state.combatCleared;
+ while(expeditionState().prisonReturn.revealAt==null)tick();const victory=cue();again();const resumed=cue();
+ waitFor('carrierInvitation');const boarding=cue();const noBattleTail=state.combatCleared;`);
+ assert.deepEqual([...run('[first,contact,challenge,defense,victory,resumed,boarding]')],['chase','chase','gateChallenge','combat','victory','victory','anticipation']);
+ assert.ok(run('challengeCleared&&ringing&&noBattleTail'));
+});
+
+test('the carrier remembers a close docking request and releases it only when the pilot keeps the order',()=>{
+ for(const cancel of [true,false]){
+  const run=recoveryFlight();
+  run(`flight.pos=V.add(mouth,[4500,0,0]);waitFor('carrierInvitation');let port=laneRoutePort(ferryName);
+   flight.pos=berthFrame(port).exit;focusId=port.id;keyFlight('F3',{});
+   const held=heldDockOrder()?.target===port&&!flight.sequence;
+   again();port=laneRoutePort(ferryName);const stayed=heldDockOrder()?.target===port;
+   if(${cancel})keyFlight('Escape',{});
+   waitFor('carrierBerth');tick();`);
+  assert.ok(run('held&&stayed&&!heldDockOrder()'));
+  assert.equal(run("!!(flight.sequence?.kind==='dock'||flight.autoMode==='dock'&&flight.auto===port.id||p.port===ferryName)"),!cancel);
+ }
 });

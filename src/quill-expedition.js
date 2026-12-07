@@ -482,6 +482,7 @@ function snapshotExpedition(){
   ...(e.cityGun!=null&&e.trackedGun?{trackedGun:e.trackedGun}:{}),
   ...(e.cedarRails?{cedarScan:e.cedarScan,cedarRails:e.cedarRails.map(state=>state&&{...state,axis:state.axis.slice()})}:{}),
   ...((s.vigilAmbush||s.vigilFold||s.vigilArray||s.prisonArrival||s.prisonEscape||s.prisonReturn||s.plasmaWatch||s.colonyRescue||s.ridgeFlight||s.liftRun||s.gateSortie||s.outerFlight||s.innerFlight)&&e.gunLoadout?{missileStock:e.missileStock,mineStock:e.mineStock,torpedoStock:e.torpedoStock,disruptorStock:e.disruptorStock,nextMine:e.nextMine,cmStock:e.cmStock,cmCooldown:e.cmCooldown,rackFeed:e.rackFeed}:{}),
+  ...(s.prisonReturn&&!e.expeditionFoe?{...npcDriveSnapshot(e),pass:e.pass,weaponBank:e.weaponBank,mountAim:e.mountAim}:{}),
   ...(s.liftRun&&e.evacTransport?{cruise:!!e.cruise,cruiseCharge:e.cruiseCharge||0,cruiseDisabled:e.cruiseDisabled||0,weaponBank:e.weaponBank,mountAim:e.mountAim}:{}),
   ...((s.amberDefense||s.tidalFlight)&&e.npcPort?{pressBerth:escortPortVisit(e)}:{}),
   ...((s.veilFleet||s.tidalFlight||s.vigilArray||s.prisonArrival||s.prisonEscape||s.prisonReturn||s.plasmaWatch||s.colonyRescue||s.ridgeFlight||s.liftRun||s.gateSortie||s.outerFlight||s.innerFlight)&&(e.capital||e.yardBattery||e.plasmaBattery||e.outerBattery!=null||e.cityGun!=null)?{batteries:e.batteries,batteryReload:e.batteryReload,batteryTube:e.batteryTube}:{}),
@@ -730,7 +731,16 @@ function holdExpedition(e){
  if(step()?.lair)return holdLairCourse(e);
  if(step()?.president){
   if(expeditionState().vigilDeparture&&e.texasRing)return false;
-  if(expeditionState().prisonReturn&&e===rescueBerth())return false;
+  if(expeditionState().prisonReturn&&e===laneRoutePort(ferryName)){
+   const s=expeditionState();
+   if(s.phase==='berth')return false;
+   if(s.prisonReturn.revealAt==null||s.prisonReturn.clock-s.prisonReturn.revealAt<3){
+    flight.auto=null;notify('No carrier docking signal');return true;
+   }
+   if(!inInteractionRange(e,flight.pos))return false;
+   s.prisonReturn.waiting=true;flight.auto=null;flight.cruise=false;flight.throttle=0;
+   notify('Night Ferry has your request. Wait for Kade’s landing light.');save();return true;
+  }
   if(expeditionState().prisonEscape&&expeditionCrossing(e))return false;
   if(expeditionState().prisonArrival&&e.prisonWard){
    const s=expeditionState();

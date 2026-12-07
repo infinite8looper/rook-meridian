@@ -781,6 +781,8 @@ Leaving the ward files **Mission 11: Flee from Prison** in Saved Pilots (33110).
 
 Rook hesitates when he recognizes the chancellor. Kade calls him on it while the creature behind the shutter makes a second attempt. The ward has 27 exchanges. The fight and the disagreement share a shot that also appears in the live documentation capture. [Reference playthrough, session two, infirmary at 5h34m](https://archive.org/details/sinatar_Freelancer_2003)
 
+On the return from prison, Ward’s course call restores 70 percentage points of hull to Kade and Ward, capped at full hull. Their ships take separate courses while the surviving escorts follow their own leaders. The officers enter combat six seconds after Ward finishes questioning Ivers. The score starts with a chase, changes to tension after Kade identifies the fleet and enters battle after Ward’s call. The carrier reveal cues victory. Orrel’s invitation brings in the boarding music. A pilot who requests docking early at the carrier can wait for Kade to clear the berth or cancel the request from the cockpit.
+
 After the rescue, the pilot launches through the shutter and the flight recorder starts just beyond it. The surviving cruiser escorts and Selvedge fighters return with their ammunition and damage intact. Three formations set out from the prison. Kade reports the gunboat when Greyfin is fifteen kilometres from the gate. Five cloaked interceptors appear in two groups; the three gate formations engage when Greyfin comes within eight kilometres and the radio exchange finishes. Both browser renderers reached that blockade and restored two in-flight saves. The cruiser losses and escape clearance still need the full reference sequence.
 
 ### Chapter Eleven · Two cruisers at the gate
