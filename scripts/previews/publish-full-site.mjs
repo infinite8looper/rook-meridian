@@ -6,7 +6,7 @@ import path from 'node:path';
 // the three game/media directories belongs to this generation, even on removal.
 const managed=['src','assets','previews','.nojekyll','LICENSE','docs/voice-review.html','index.html'];
 
-export async function publishFullPreviewSite(build,dest){
+export async function publishFullPreviewSite(build,dest,{includePreviews=true}={}){
  await mkdir(dest,{recursive:true});
  const transaction=path.join(dest,'.rook-publish');
  // This directory also prevents concurrent full publishers from sharing backups.
@@ -35,6 +35,8 @@ export async function publishFullPreviewSite(build,dest){
    const change={name,backedUp:false,installed:false};changes.push(change);
    try{await rename(live,prior);change.backedUp=true}
    catch(error){if(error.code!=='ENOENT')throw error}
+   // A game-only build retires the old gallery and its receipt before assembly.
+   if(name==='previews'&&!includePreviews)continue;
    await rename(path.join(staged,name),live);change.installed=true;
   }
  }catch(error){

@@ -2,8 +2,10 @@ import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import vm from 'node:vm';
+import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {parseArgs} from 'node:util';
+import {publishFullPreviewSite} from './previews/publish-full-site.mjs';
 const {values}=parseArgs({options:{output:{type:'string'}}});
 const output=values.output||'dist';
 
@@ -18,15 +20,26 @@ const digest=createHash('sha256').update(code).digest('hex').slice(0,16);
 const bundle='src/rook-meridian.js';
 new vm.Script(code,{filename:bundle});
 
-// Keep the development files available to browsers with a cached older entry page.
-if(!values.output)fs.rmSync(output,{recursive:true,force:true});
-else if(fs.existsSync(output)&&fs.readdirSync(output).length)throw Error('Capture build directory must be empty');
-fs.mkdirSync(output,{recursive:true});
-for(const file of ['src','assets','LICENSE'])fs.cpSync(file,path.join(output,file),{recursive:true,filter:source=>!['assets/previews','assets/audio/previews'].includes(source)});
-const html=entry.replace(scriptTag,
- (tag,file)=>file===scripts[0][1]?'<script src="'+bundle+'?v='+digest+'" defer></script>':'');
-fs.writeFileSync(path.join(output,bundle),code);
-fs.writeFileSync(path.join(output,'index.html'),html);
-execFileSync(process.execPath,['scripts/voice-review.cjs','--output',path.join(output,'docs/voice-review.html')]);
-fs.writeFileSync(path.join(output,'.nojekyll'),'');
+function writeGame(directory){
+ fs.mkdirSync(directory,{recursive:true});
+ // Keep the development files available to browsers with a cached older entry page.
+ const media=[path.join('assets','previews'),path.join('assets','audio','previews')];
+ for(const file of ['src','assets','LICENSE'])fs.cpSync(file,path.join(directory,file),{recursive:true,filter:source=>!media.includes(source)});
+ const html=entry.replace(scriptTag,
+  (tag,file)=>file===scripts[0][1]?'<script src="'+bundle+'?v='+digest+'" defer></script>':'');
+ fs.writeFileSync(path.join(directory,bundle),code);
+ fs.writeFileSync(path.join(directory,'index.html'),html);
+ execFileSync(process.execPath,['scripts/voice-review.cjs','--output',path.join(directory,'docs/voice-review.html')]);
+ fs.writeFileSync(path.join(directory,'.nojekyll'),'');
+}
+if(values.output){
+ if(fs.existsSync(output)&&fs.readdirSync(output).length)throw Error('Capture build directory must be empty');
+ writeGame(output);
+}else{
+ const staging=fs.mkdtempSync(path.join(tmpdir(),'rook-game-build-'));
+ try{
+  writeGame(staging);
+  await publishFullPreviewSite(staging,output,{includePreviews:false});
+ }finally{fs.rmSync(staging,{recursive:true,force:true})}
+}
 console.log('Static build ready in '+output+'. '+scripts.length+' gameplay scripts share '+bundle+'.');
