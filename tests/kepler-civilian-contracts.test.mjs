@@ -35,7 +35,7 @@ for(const [slot,kind] of [['free','gate'],['classic','hole']]){
    flight.pos=V.add(asterCobaltCenter,[0,1500,0]);p.rep.Xenos=30;
    const guards=()=>world.filter(e=>e.asterCobalt&&!e.dead);
    const original=Math.random;Math.random=()=>.15;
-   updateAsterHoleTraffic(9.9);const quiet=!guards().length;updateAsterHoleTraffic(.11);Math.random=original;
+   updateAsterPopulation(2.9);const quiet=!guards().length;updateAsterPopulation(.11);Math.random=original;
    const pose=()=>JSON.stringify(guards().map(e=>[e.asterSerial,e.pos,e.vel,e.health]));
    const before=pose();save();startPilot('${slot}');const resumed=before===pose();
    look(world.find(e=>e.courierRelay));keyFlight('KeyO',{});`);
@@ -54,11 +54,11 @@ test('an armed Kepler battle exclusion follows the job across saves and keeps se
  run(`arrive('Kepler');const site=asterGateZones.Shikoku.center.slice();
  p.mission={source:'job',asterFieldTraffic:true,texasFieldTraffic:true,system:'Kepler',step:0,def:{steps:[{kind:'bounty',leg:0}]},
   bounty:{sites:[site],leg:0},texasBattleSites:[[0,0,0]]};
- const tick=dt=>updateAsterGateTraffic(dt);Math.random=()=>.001;
+ const tick=dt=>updateAsterPopulation(dt);Math.random=()=>.001;
  flight.pos=V.add(site,[0,10001,0]);tick(.1);const before=!p.mission.asterBattleSites;
  flight.pos=V.add(site,[0,9999,0]);tick(.1);const armed=dist(p.mission.asterBattleSites[0],site)===0;
  flight.pos=V.add(site,[100,0,0]);tick(10);const blocked=!world.some(e=>e.asterTrade);
- flight.pos=V.add(asterGateZones.Colorado.center,[1000,0,0]);tick(10);
+ flight.pos=V.add(asterGateZones.Colorado.center,[0,2400,0]);tick(3);
  const independent=world.some(e=>e.asterGate==='Colorado')&&p.mission.texasBattleSites.length===1;
  save();const record=JSON.parse(localStorage.getItem(slotKey('free'))).mission;`);
  assert.ok(run('before&&armed&&blocked&&independent&&record.asterBattleSites.length===1&&dist(record.asterBattleSites[0],site)===0'));

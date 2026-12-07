@@ -1267,7 +1267,7 @@ function updateLocalWorld(dt,playerFrom){
  const prisonerTow=updateSalvageTractor(dt,true);
  if(depotCases)updateColdStoreCases(dt,depotCases);
  if(p.system==='Texas')updateDallasScavengers(dt);
- updateAsterGateTraffic(dt);updateAsterHoleTraffic(dt);updateAsterFreeport(dt);updateAsterTrade(dt);updateAsterTrade(dt,false);
+ updateAsterPopulation(dt);
  const f=flight,scene=world,traffic=[],retailMines=[],flyingFlares=[];updateFoundryBounty();advancePittsburghCargo(dt);updateMineWatch(dt);updateLanternClearance(dt);updateGreyhavenArrival();
  if(p.system==='Omega-3'&&p.digFractureAge<16){
   p.digFractureAge=Math.min(16,p.digFractureAge+dt);

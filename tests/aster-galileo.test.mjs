@@ -14,7 +14,7 @@ function visit(){
 }
 const json=(run,expr)=>JSON.parse(run('JSON.stringify('+expr+')'));
 
-test('Galileo encounters use the translated off-center 4 km sphere, D9 weights and a saved ten-second clock',()=>{
+test('Galileo encounters use the translated off-center 4 km sphere and an older pilot’s saved ten-second clock',()=>{
  const run=visit();
  assert.ok(run("dist(asterGalileoCenter,asterPoint([33697,0,-7286]))===0&&dist(asterGalileoCenter,hole().pos)>490"));
  assert.ok(run("flight.pos=V.add(asterGalileoCenter,[0,4000.01,0]);draw([0]);!p.asterTraffic"));
@@ -68,7 +68,7 @@ test('the solo trader flies to Ames, reloads at its small berth, changes freight
 
 test('ordinary free flight spawns and steers the local wing without an overlapping ambient raider',()=>{
  const run=visit();
- run("Math.random=()=>.19;spawnClock=-1;const fly=n=>{for(let i=0;i<n;i++)updateFlight(.05)};fly(199);");
+ run("Math.random=()=>.19;spawnClock=-1;const fly=n=>{for(let i=0;i<n;i++)updateFlight(.05)};fly(59);");
  assert.equal(run('hackers().length'),0);
  assert.ok(run("fly(2);hackers().length===2&&!world.some(e=>e.ambientRaider&&!e.dead)"));
  assert.ok(run("const leader=hackers()[0],origin=leader.pos.slice();fly(20);dist(origin,leader.pos)>65"));

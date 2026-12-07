@@ -146,7 +146,7 @@ function spawnAsterPortFreight(state,capacity,zoner){
  }
 }
 // Existing pilot saves use outbound=true for Colorado, regardless of the current lane.
-function spawnAsterTrade(state,capacity,south=true,zoner=false){
+function spawnAsterTrade(state,capacity,south=true,zoner=false,requestPos=flight.pos){
  const {fleet,double,outbound,roles}=asterTradeManifest(zoner),gateward=south===outbound;
  if(roles.length>capacity)return;
  const entry=asterLaneEnd(south,!gateward),exit=asterLaneEnd(south,gateward);
@@ -159,7 +159,7 @@ function spawnAsterTrade(state,capacity,south=true,zoner=false){
  const axis=V.unit(V.sub(exit.pos,entry.pos)),length=dist(entry.pos,exit.pos);
  // Start the traffic already on the lane. File the hulls through the common
  // ring centre with enough separation for the largest frame during deceleration.
- const along=clamp(V.dot(V.sub(flight.pos,entry.pos),axis)-1300,1100,length-900);
+ const along=clamp(V.dot(V.sub(requestPos,entry.pos),axis)-1300,1100,length-900);
  const yaw=Math.atan2(axis[0],axis[2]),velocity=V.mul(axis,80),basis=V.basis(yaw);
  let leadAge=0,lead=V.add(V.add(entry.pos,V.mul(axis,along)),V.mul(basis[0],120));
  if(!cruising){
@@ -246,7 +246,7 @@ function saveAsterTrade(){
  const damaged=world.filter(e=>e.gridRings&&e.laneHull!=null&&e.laneHull<180);
  const cobalt=laneRoutePort('Nome Base'),doors=saveCobaltDoors(cobalt),visitors=saveCobaltVisitors(cobalt);
  if(!p.asterTraffic&&!damaged.length&&!doors&&!visitors.length)return;
- const state=p.asterTraffic??={wait:15,next:0};
+ const state=p.asterTraffic??={heartbeat:3,next:0};
  state.cobaltDoors=doors;state.cobaltVisitors=visitors;state.rings=damaged.map(e=>({key:gridKey(e),hull:e.laneHull,remaining:Math.max(0,(e.disabledUntil||0)-simTime)}));
  const followed=getE(transit?.formation??(flight.autoMode==='formation'?flight.auto:null));
  state.follow=followed?.asterTrade?[followed.asterGroup,followed.asterSlot]:null;
