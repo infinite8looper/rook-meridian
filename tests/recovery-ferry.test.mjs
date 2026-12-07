@@ -105,3 +105,33 @@ test('crossing and return carriers keep their own fitted gun foundations in one 
  for(const pass of [result.legacy,result.rebuilt,result.back]){assert.equal(pass.length,8);assert.ok(pass.every(m=>m.correct))}
  assert.equal(new Set([...result.legacy,...result.rebuilt].map(m=>m.key)).size,16);
 });
+
+test('the physical stem stays deep, and a ray passes under and between the four dorsal frames',()=>{
+ const {run}=game({startFree:false});
+ const data=JSON.parse(run(`const m=Models.recoveryFerry();
+ const hit=(point,axis)=>meshContact(m,point,axis,200)?.distance??null;
+ const height=(x,z)=>100-hit([x,100,z],[0,-1,0]);
+ const stem=[148,177,190,192].map(z=>[height(0,z),hit([0,-100,z],[0,1,0])-100,50-hit([50,-9,z],[-1,0,0])]);
+ const openings=[-30.30,-20.25,-10.36,-.18].map(z=>[height(0,z),hit([0,38,z],[0,1,0])]);
+ const between=hit([0,38,-15],[0,1,0]),foreAndAft=meshContact(m,[0,41,4],[0,0,-1],38)??null;
+ JSON.stringify({stem,openings,between,foreAndAft,fittedRib:height(8,12)-height(6,12),material:m.surfaceAtlas,
+ mappedFaces:m.uv.filter(Number.isFinite).length/6})`));
+ const close=(a,b,tolerance)=>assert.ok(Math.abs(a-b)<tolerance,`${a} expected ${b} ± ${tolerance}`);
+ [[26.19,-45.22,14.1],[26.19,-45.22,6.3],[19.24,-35.97,2.5],[12.39,-27.67,1.28]].forEach((levels,i)=>
+  levels.forEach((expected,j)=>close(data.stem[i][j],expected,.15)));
+ for(const [crown,under] of data.openings){close(crown,53.602,.01);close(under,9.1,.01)}
+ assert.equal(data.between,null);assert.equal(data.foreAndAft,null);assert.ok(data.fittedRib>.2);
+ assert.equal(data.material,'art/deck-bay-materials.webp');assert.ok(data.mappedFaces>300);
+});
+
+test('foredeck armour and shoulder fittings clear all eight existing gun foundations',()=>{
+ const run=setup();
+ const found=JSON.parse(run(`JSON.stringify(cedarBatteryMounts(ferry()).map(m=>[m.key,tidalFoundation(ferry(),m).anchor]))`));
+ // Local anchor metres from the operational returning carrier before its bow and
+ // dorsal plating were revised. Turrets rotate about these fixed foundations.
+ const prior={o101:[-.039,-47.937,100.237],o201:[.008,28.732,69.013],o301:[.011,-42.570,-121.7],
+  o302:[.011,32.57,-125.210],o401:[28.237,-7.429,99.846],o402:[-10.098,-34.795,-5.177],
+  o403:[10.044,-34.795,-5.179],o404:[-28.747,-7.429,99.954]};
+ assert.equal(found.length,8);
+ for(const [id,anchor] of found)assert.ok(Math.hypot(...anchor.map((x,i)=>x-prior[id][i]))<.003,id);
+});

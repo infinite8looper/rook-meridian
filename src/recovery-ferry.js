@@ -16,9 +16,21 @@ function buildRecoveryFerry({mesh,box,tube,quad,cap,body,cylinderZ}){
   [-193,15,-24,12],[-186,10,-17,4],[-151,10,-17,4],[-144,14,-22,12],[-137,25,-35,27],[-121,26,-42,32],
   [-89,27,-44,35],[-63,26,-45,36],[-35,28,-39,33],[-8,32,-34,33],
   [20,31,-35,32],[38,30,-43,29],[43.2,30,-45,29],[83.2,29,-45,28],
-  [99,28,-47.814,27],[117,24,-44,26],[147,22,-37,22],[177,15,-29,14],[189,8,-21,7],[194.004,2,-15,1]];
+  [99,28,-47.814,27],[109,25.77778,-45.69511,26.44444],[117,23.77,-45.22,26.19],
+  [135,17.8,-45.22,26.19],[148,14.16,-45.22,26.19],
+  [162,10.67,-45.22,26.19],[177,6.30,-45.22,26.19],[186.8,3.45,-45.22,26.19],
+  [190,2.52,-35.97,19.24],[192,1.28,-27.67,12.39],[194.004,.012,-18.66,4.27]];
  const profile=[[-.66,-1],[.66,-1],[.84,-.88],[.96,-.62],[1,-.26],[1,.36],[.93,.67],[.76,.88],[.47,1],[-.47,1],[-.76,.88],[-.93,.67],[-1,.36],[-1,-.26],[-.96,-.62],[-.84,-.88]];
- const ring=([z,w,b,t])=>profile.map(([x,y])=>[-.2585+x*w,(b+t)/2+y*(t-b)/2,z]);
+ // Beyond the front bulkhead the bow pinches in plan while its deck and keel
+ // stay level. The last seven metres round off the leading edge of that blade.
+ const ring=([z,w,b,t])=>{
+  if(z<116)return profile.map(([x,y])=>[-.2585+x*w,(b+t)/2+y*(t-b)/2,z]);
+  const crown=Math.max(.03,Math.min(.40,(187.3-z)/125)),chine=.20+.19*clamp((177-z)/60,0,1);
+  const section=[[-.008,-1],[.008,-1],[chine,-.80],[.49,-.53],[.94,-.26],[1,.06],[.85,.44],[.62,.78],[crown,1],
+   [-crown,1],[-.62,.78],[-.85,.44],[-1,.06],[-.94,-.26],[-.49,-.53],[-chine,-.80]];
+  return section.map(([x,y])=>[x*w,(b+t)/2+y*(t-b)/2,z]);
+ };
+ m.surfaceAtlas='art/deck-bay-materials.webp';
  const at=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
  for(let j=1;j<rows.length;j++){
   const a=ring(rows[j-1]),b=ring(rows[j]),mid=[0,0,(a[0][2]+b[0][2])/2];
@@ -30,6 +42,9 @@ function buildRecoveryFerry({mesh,box,tube,quad,cap,body,cylinderZ}){
    }
    const engine=rows[j][0]<-137;
    const color=i===0||i===1||i===15||engine?dark:i===4||i===12?'#49615d':i>=7&&i<=9?plate:metal;
+   if(rows[j-1][0]>=-35&&rows[j][0]<=186.8&&i>=4&&i<=12){
+    recoveryFerryPlating(m,{quad,cap},[a[i],a[k],b[k],b[i]],i,j,mid,color);continue;
+   }
    quad(m,a[i],a[k],b[k],b[i],color,0,mid);
    if(!engine&&(i===3||i===5||i===10||i===13)){
     const side=Math.sign(a[i][0]),surf=(u,v)=>{const p=at(at(a[i],a[k],v),at(b[i],b[k],v),u);p[0]+=side*.15;return p;};
@@ -101,18 +116,137 @@ function buildRecoveryFerry({mesh,box,tube,quad,cap,body,cylinderZ}){
  body(m,0,[[-94,4,1,34],[-87,10,4,35],[-71,13,6,37],[-60,11,5,37],[-52,6,2,35]],plate,green,dark);
  body(m,0,[[-85,3,1,41],[-78,10,3,43],[-64,9,3,43],[-58,2,1,41]],plate,'#37565a',metal);
  for(const side of [-1,1])for(let n=0;n<6;n++)box(m,[side*9,43,-77+n*2.5],[1.6,1.4,1.6],n===2?warm:'#adc4c3',.32);
- body(m,0,[[-33,5,1,31],[-27,11,4,33],[-14,13,7,37],[-3,10,5,40],[3,4,2,35]],metal,green);
- tube(m,[0,40,-14],[0,51,-14],2.2,1.5,plate,16);
- box(m,[0,52.6015,-14],[13,2.001,3.7],rail);
+ // Four shield-generator frames straddle the low service enclosure. From the
+ // launch cameras space is visible both under their crowns and between ribs.
+ body(m,0,[[-33,8,1.5,32],[-30,10.1,2.8,32.8],[0,10.1,2.8,32.8],[3,7.7,1.5,32]],metal,green,dark);
+ for(const z of [-30.30,-20.25,-10.36,-.18]){
+  const shape=[[-14.45,31.4,31.6],[-12.55,31.3,38.65],[-9.5,32.8,45.2],[-7.2,39.6,48.25],
+   [-4.0,45.2,51.3],[-1,46.7,53.0],[0,47.10,53.602],[1,46.7,53.0],[4,45.2,51.3],
+   [7.2,39.6,48.25],[9.5,32.8,45.2],[12.55,31.3,38.65],[14.45,31.4,31.6]];
+  const rim=([x,low,high])=>[[x,low,z-.87],[x,low+.10,z-1.20],[x,high-.23,z-1.20],[x,high,z-.88],
+   [x,high,z+.88],[x,high-.23,z+1.20],[x,low+.10,z+1.20],[x,low,z+.87]];
+  for(let k=1;k<shape.length;k++){
+   const left=rim(shape[k-1]),right=rim(shape[k]),center=V.mix(left[0],right[4],.5);
+   for(let j=0;j<left.length;j++){const n=(j+1)%left.length;
+    quad(m,left[j],left[n],right[n],right[j],j===7?dark:j===1||j===5?green:j===3?plate:rail,0,center);
+   }
+  }
+  for(const side of [-1,1])box(m,[side*12,32.5,z],[4.1,1.3,4.25],rail);
+ }
  for(const side of [-1,1])for(let j=0;j<7;j++){
   const z=-118+15*j,h=rows.find(row=>row[0]>=z)[3];
   box(m,[side*9,h+.2,z],[3.8,.8,6.8],dark);
   for(let i=0;i<4;i++)box(m,[side*9,h+.75,z-2.5+i*1.6],[4.1,.65,.5],rail);
  }
- m.runningLights=[[-23,-5,-204],[23,-5,-204],[-17,1,161],[17,1,161]].map(pos=>({pos,side:Math.sign(pos[0])}));
+ m.runningLights=[[-23,-5,-204],[23,-5,-204],[-25.2,-6.9,120.1],[25.2,-6.9,120]].map(pos=>({pos,side:Math.sign(pos[0])}));
  // Plate coordinates are metres. Use the ordinary intact-hull material at ship scale.
  m.materialScale=.025;
  return m;
+}
+
+// The armoured shoulders have bent channel stiffeners, lapped covers and
+// short banks of viewports. Build each inside its own opening in the skin.
+// A solid face behind this work would cover its fittings in the Canvas painter.
+function recoveryFerryPlating(m,{quad,cap},corners,face,station,inside,base){
+ const [a,b,c,d]=corners,width=dist(a,b),length=d[2]-a[2],band=Math.min(face,16-face);
+ const across=Math.max(1,Math.round(width/13)),along=Math.max(1,Math.round(length/15));
+ const normal=V.unit(V.cross(V.sub(b,a),V.sub(d,a))),axis=V.dot(normal,V.sub(a,inside))<0?V.mul(normal,-1):normal;
+ const position=(u,v,h)=>V.add(V.mix(V.mix(a,b,u),V.mix(d,c,u),v),V.mul(axis,h));
+ for(let j=0;j<along;j++)for(let i=0;i<across;i++){
+  const u0=i/across,v0=j/along,key=station*17+j*5+i*3+band;
+  const pt=(u,v,h=0)=>position(u0+u/across,v0+v/along,h);
+  const w=dist(pt(0,.5),pt(1,.5)),l=dist(pt(.5,0),pt(.5,1));
+  const boundary=[pt(0,0),pt(1,0),pt(1,1),pt(0,1)];
+  // Leave the surveyed upper gun bed and bridge feet on the original skin.
+  const minX=Math.max(0,...[-1,1].map(sign=>Math.min(...boundary.map(p=>p[0]*sign))));
+  const near=boundary[0][2],far=boundary[2][2];
+  const turret=face===8&&minX<10.4&&near<80&&far>57||band===4&&near<108&&far>93;
+  if(w<1.3||l<2||face===8&&near<3){
+   quad(m,...boundary,base,0,inside);continue;
+  }
+  if(turret){
+   const start=m.p.length;
+   quad(m,...boundary,base,0,inside);
+   const uv=[[.527,.10],[.527+Math.min(.44,w*.0195),.10],[.527+Math.min(.44,w*.0195),.10+Math.min(.83,l*.039)],[.527,.10+Math.min(.83,l*.039)]];
+   mapSurfaceTriangles(m,start,m.p.length,(x,y,z)=>uv[boundary.findIndex(p=>p[0]===x&&p[1]===y&&p[2]===z)]);
+   continue;
+  }
+  const gapU=Math.min(.07,.16/w),gapV=Math.min(.07,.19/l),h=.21+.055*(key%4);
+  const skin=(u,v,height=h)=>pt(gapU+(1-2*gapU)*u,gapV+(1-2*gapV)*v,height);
+  const rim=[skin(0,0,0),skin(1,0,0),skin(1,1,0),skin(0,1,0)];
+  const top=[skin(0,0),skin(1,0),skin(1,1),skin(0,1)];
+  for(let k=0;k<4;k++){
+   const n=(k+1)%4;
+   quad(m,boundary[k],boundary[n],rim[n],rim[k],'#374344',0,inside);
+   quad(m,rim[k],rim[n],top[n],top[k],k%2?'#4b5552':'#717b75',0,inside);
+  }
+  const bare=['#85938b','#76857b','#929b91','#7e8a87'][key%4],dark='#394a49',edge='#a5b0a5';
+  // Map only manufactured faces. Variations of the unpainted steel crop are
+  // sampled in metres, keeping equal texel density across the taper.
+  const faceQuad=(uv,color,tile=null,em=0)=>{
+   const points=uv.map(([u,v,height])=>skin(u,v,height)),first=m.p.length;
+   quad(m,...points,color,em,inside);
+   if(!tile)return;
+   const tex=uv.map(([u,v])=>[tile[0]+u*tile[2],tile[1]+v*tile[3]]);
+   mapSurfaceTriangles(m,first,m.p.length,(x,y,z)=>tex[points.findIndex(p=>p[0]===x&&p[1]===y&&p[2]===z)]);
+  };
+  const rect=(u0,v0,u1,v1,height,color,tile=null,em=0)=>faceQuad([[u0,v0,height],[u1,v0,height],[u1,v1,height],[u0,v1,height]],color,tile,em);
+  const steel=[.515+(key%4)*.016,.035+(key%5)*.021,Math.min(.41,w*.0195),Math.min(.83,l*.039)];
+  const shoulder=band===6||band===7;
+  const windows=band===5&&key%4===1,service=band===6&&key%4===2;
+  if(windows||service){
+   const halfWidth=windows?Math.min(.21,.70/w):.31,u0=.5-halfWidth,u1=.5+halfWidth,v0=.10,v1=.90,drop=h-.13;
+   rect(0,0,1,v0,h,bare);rect(0,v1,1,1,h,bare);rect(0,v0,u0,v1,h,bare);rect(u1,v0,1,v1,h,bare);
+   const border=Math.min(.05,.12/w);
+   const lip=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]],well=[[u0+border,v0+.035],[u1-border,v0+.035],[u1-border,v1-.035],[u0+border,v1-.035]];
+   for(let k=0;k<4;k++){
+    const n=(k+1)%4;
+    faceQuad([[...lip[k],h],[...lip[n],h],[...well[n],drop],[...well[k],drop]],k===0?edge:dark);
+   }
+   const [[left,near],[right],[,far]]=well;
+   if(windows){
+    // Opaque webs interrupt the short strip of recessed cabin lights.
+    for(let pane=0;pane<6;pane++){
+     const start=near+(far-near)*pane/6,end=near+(far-near)*(pane+1)/6;
+     rect(left,start,right,start+(end-start)*.18,drop,dark);
+     const lit=(pane+key)%5!==0;rect(left,start+(end-start)*.18,right,end,drop,lit?'#bccebf':'#677676',null,lit?.19:0);
+    }
+   }else{
+    rect(left,near,right,far,drop,dark,[.285,.074,.182,.349]);
+    // Two rigid inspection collars sit in the service cassette. Leave their
+    // dark bores open and cap them below the rim.
+    for(const along of [.31,.68]){
+     const center=skin(.50,along,drop),radius=Math.min(.76,w*.098,l*.075);
+     const tangent=V.unit(V.sub(b,a)),crosswise=V.unit(V.cross(axis,tangent));
+     const circle=(r,depth)=>Array.from({length:10},(_,k)=>V.add(V.add(center,V.mul(axis,depth)),
+      V.add(V.mul(tangent,r*Math.cos(k*Math.PI/5)),V.mul(crosswise,r*Math.sin(k*Math.PI/5)))));
+     const foot=circle(radius,.015),lip=circle(radius*.93,.23),bore=circle(radius*.65,.23),bottom=circle(radius*.62,.025);
+     for(let k=0;k<10;k++){const n=(k+1)%10;
+      quad(m,foot[k],foot[n],lip[n],lip[k],'#657677',0,center);
+      quad(m,lip[k],lip[n],bore[n],bore[k],edge,0,inside);
+      quad(m,bore[k],bore[n],bottom[n],bottom[k],dark);
+     }
+     cap(m,bottom,'#273332',0,inside);
+    }
+   }
+  }else if((shoulder||band===8||band===4)&&key%5!==2){
+   // A broad diagonal stiffener changes direction at its folded knee. Stitch
+   // plate, webs and ridge edge-to-edge so they share the same silhouette.
+   const bent=key%2===0,mirror=face>8,levels=[0,.39,1];
+   const rib=mirror?[.67,.54,bent?.29:.54]:[.32,.45,bent?.71:.45];
+   const half=Math.min(.12,.38/w),crest=Math.min(.25,w*.036);
+   for(let k=1;k<levels.length;k++){
+    const left=rib[k-1],right=rib[k],v0=levels[k-1],v1=levels[k];
+    const sides=(u)=>[0,u-half,u-half*.47,u+half*.47,u+half,1];
+    const heights=[h,h,h+crest,h+crest,h,h],A=sides(left),B=sides(right);
+    for(let q=0;q<5;q++)faceQuad([[A[q],v0,heights[q]],[A[q+1],v0,heights[q+1]],[B[q+1],v1,heights[q+1]],[B[q],v1,heights[q]]],
+     [bare,dark,edge,'#637772',bare][q],q===0||q===4?steel:null);
+   }
+  }else{
+   const tile=key%3===0?[.265,.055,.218,.365]:steel;
+   rect(0,0,1,1,h,bare,tile);
+  }
+ }
 }
 
 function buildRecoveryFerryBay({mesh,box,tube}){
