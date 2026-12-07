@@ -283,7 +283,7 @@ function wreckContactMesh(wreck){
  return shipMesh(wreck.model);
 }
 function derelictSurface(e,against){
- if(e.texasDepot)return coldStoreSurface(e,against);
+ if(e.cargoDepot)return coldStoreSurface(e,against);
  const basis=V.basis(e.yaw,e.pitch,e.roll);
  if(!e.walkerWreck&&!e.fixedTurrets&&!strippedWreck(e)&&!hasNullLetterRack(e))return against(wreckContactMesh(e),e.pos,basis,e.scale);
  let first=against(wreckContactMesh(e),e.pos,basis,e.scale);

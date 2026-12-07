@@ -137,7 +137,7 @@ function drawSalvageTractor(r){
 // Loose cargo and inventory settle in the same pilot snapshot. Named field rewards
 // have their own spawners; reconnect those records to their existing canisters.
 function saveLooseSalvage(){
- if(p.system==='Texas'&&p.coldStore?.cases)for(const e of world)if(e.coldStoreCase!=null)recordColdStoreCase(e);
+ if(activeDepotState()?.cases)for(const e of world)if(e.coldStoreCase!=null)recordColdStoreCase(e);
  if(p.port){
   for(const e of flight?.tractorTargets||[])delete e.tractor;
   flight?.tractorTargets?.clear();delete p.looseSalvage;return;
