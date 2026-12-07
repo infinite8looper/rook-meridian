@@ -1148,7 +1148,10 @@ async function preparePreview(scene){
   h.pos=V.sub(lastLeg.end,V.mul(gate.gateAxis,110));
   if(scene.rematch){
    s.gallery={calls:[],heard:[]};s.rivalArc=lastLeg.lengths[20]-1;h.pos=V.sub(lastLeg.end,gate.gateAxis);
-   flight.pos=V.sub(gate.pos,V.mul(gate.gateAxis,430));s.previous=flight.pos.slice();
+   // Start in the trailing lane. At the centreline the pilot and Hollis
+   // meet head-on on his flyback, and a real impact releases the camera.
+   const side=V.unit(V.cross([0,1,0],gate.gateAxis));
+   flight.pos=V.add(V.sub(gate.pos,V.mul(gate.gateAxis,430)),V.mul(side,75));s.previous=flight.pos.slice();
    flight.vel=V.mul(gate.gateAxis,110);flight.speed=110;flight.cruise=false;
   }
   updateWagerRace(.02);

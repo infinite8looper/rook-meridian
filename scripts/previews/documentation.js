@@ -888,7 +888,9 @@ function documentationPreview(scene,pointShip){
    if(!parcel?.criticalId||parcel.criticalId!==st.criticalId)throw Error('Carrier failed to surrender '+name);
    updateRecovery(5);look(parcel,[5,3,-18],[0,-2.6,0]);flight.view='cockpit';
    if(scene.criticalParcel==='notebook'){
-    collect(true);if(p.mission.recovery.phase!=='return'||load()!==holdSize())throw Error('Failed to secure '+name);
+    collect(true);
+    for(let i=0;i<180&&!parcel.dead&&parcel.tractor;i++)updateFlight(1/60);
+    if(p.mission.recovery.phase!=='return'||load()!==holdSize())throw Error('Failed to secure '+name+' through the tractor');
     doAction('notebook');notebookGroup='consignment';notebookChoice=JSON.stringify(['consignment',['critical',name]]);notebookPage();
     return ()=>viewerFrame(.016);
    }
