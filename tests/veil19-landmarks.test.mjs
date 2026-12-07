@@ -63,3 +63,17 @@ test('firsthand observations give the twin worlds distinct weather and the stars
   return new Set(keys).size===4
  })()`));
 });
+
+test('a pilot coming off Go To can record each gas world from a safe orbit in the clearing',()=>{
+ const run=flightSurvey();
+ assert.ok(run(`moons.every(body=>{
+  const key=JSON.stringify(['planet',[p.system,body.name]]);
+  for(const range of [2260,2121]){
+   flight.pos=V.add(body.pos,[0,range,0]);environment=environmentAt(flight.pos);
+   if(environment.sensorRange!==1250||environment.stellarDamage)return false;
+   flight.notebookCheck=0;updateNotebookSightings();
+   if(!!p.notebook?.[key] !== (range===2121))return false
+  }
+  return true
+ })`));
+});

@@ -71,7 +71,7 @@ const veil19Suns=[
 function veil19Photosphere(star){return stellarPhotosphere(star,'Sigma-19',star.tint)}
 function placeVeil19Landmarks(){
  const miner=laneRoutePort('Gas Miner Ogashawa'),liner=laneRoutePort('Luxury Liner Laniakea'),hiran=laneRoutePort('Hiran');
- miner.pos=veil19Point([-16585,0,3026]);miner.yaw=Math.PI/4;
+ miner.pos=veil19Point([-16585,0,3026]);miner.yaw=Math.PI/4;placeVeil19Miners(miner);
  liner.pos=veil19Point([286,0,17012]);liner.yaw=-70*Math.PI/180;
  // Hiran keeps the expanded landing service and 65 km horizon. Lay its
  // approach on the native traffic plane facing the liner, clear of its berth.
@@ -86,7 +86,7 @@ function placeVeil19Landmarks(){
   const known=p.localDiscoveries?.[locationKey(e)];if(known)known.position=contactFix(e).slice();
  }
  for(const {name,fix,tilt,roll} of veil19Moons)add('planet',name,veil19Point(fix),{
-  uninhabited:true,r:1000,scale:1000,avoidRadius:1170,texture:'cobalt',polarBasis:V.basis(0,tilt,roll),spin:tilt
+  uninhabited:true,surveySurface:true,r:1000,scale:1000,avoidRadius:1170,texture:'cobalt',polarBasis:V.basis(0,tilt,roll),spin:tilt
  });
  for(const [i,star] of veil19Suns.entries())add('planet',star.name,star.pos.slice(),{
   uninhabited:true,r:star.radius,scale:star.radius,avoidRadius:star.atmosphere+dist(star.pos,star.lethalCenter),
