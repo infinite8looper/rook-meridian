@@ -299,6 +299,7 @@ class SpaceRenderer{
   (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec2 surfaceUV;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief,surfaceAtlas;uniform float atlasReady;uniform float hasTex,hasRelief,fogDensity;uniform vec4 deckLightUV;uniform vec4 revealPlane;uniform vec3 fogColor,sceneLight;uniform vec4 systemAmbient;uniform float jumpHull;uniform int starCount;uniform vec3 starRay[${maxSystemLightRays}],starRGB[${maxSystemLightRays}];uniform float roomLight;uniform mat3 orient;
   uniform float meshDissolve;uniform vec3 eye;uniform vec2 pupilShift;uniform float fittedSpeech;uniform float enclosedWorkroom,workSurfaceY,wetYardTime;uniform vec4 workLamps[3];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
   ${cloudLight}
+  ${refineryFinishGL}
   vec4 sphereSample(sampler2D source,vec2 uv){${planetSampling}}
   vec3 orbitalTile(sampler2D map,vec3 p,vec3 w){
     return texture2D(map,p.zy).rgb*w.x+texture2D(map,p.xz).rgb*w.y+texture2D(map,p.xy).rgb*w.z;
@@ -630,6 +631,12 @@ class SpaceRenderer{
     if(mode==10)albedo=pow(col*(.33+1.22*mat),vec3(2.2));
     if(mode==14)albedo=pow(col*(.40+1.40*mat),vec3(2.2));
     if(surfaceUV.x>=0.&&atlasReady>0.)albedo=pow(texture2D(surfaceAtlas,surfaceUV).rgb*(.91+.13*mat),vec3(2.2));
+    float caseMetal=.18*(1.-rock);
+    if(mode==31){
+     vec3 surface,dent;
+     refinerySurface(loc,normalize(localN),col,surface,rough,caseMetal,ao,dent);
+     n2=normalize(n2+orient*dent);albedo=pow(max(surface,vec3(.001)),vec3(2.2));
+    }
     vec3 refl=reflect(-view,n2);vec2 envUV=vec2(atan(refl.x,refl.z)/6.283185+.5,.5-asin(clamp(refl.y,-1.,1.))/3.14159);vec3 env=pow(texture2D(envTex,envUV).rgb,vec3(2.2));
     if(jumpHull>0.)env=mix(env,vec3(.012,.022,.063)+vec3(.38,.59,1.)*pow(max(dot(refl,starRay[0]),0.),18.),jumpHull);
     if(roomLight!=0.){
@@ -639,7 +646,7 @@ class SpaceRenderer{
      env=mix(opening,pow(room.rgb,vec3(2.2)),room.a);
     }
     float nl=max(dot(n2,light),0.),nv=max(dot(n2,view),.001),nh=max(dot(n2,normalize(light+view)),0.),vh=max(dot(view,normalize(light+view)),0.);
-    float metal=.18*(1.-rock),a=rough*rough,a2=a*a,den=nh*nh*(a2-1.)+1.,D=a2/(3.14159*den*den),k=(rough+1.)*(rough+1.)/8.;
+    float metal=caseMetal,a=rough*rough,a2=a*a,den=nh*nh*(a2-1.)+1.,D=a2/(3.14159*den*den),k=(rough+1.)*(rough+1.)/8.;
     float G=(nv/(nv*(1.-k)+k))*(nl/(nl*(1.-k)+k));vec3 f0=mix(vec3(.04),albedo,metal),F=f0+(1.-f0)*pow(1.-vh,5.);
     vec3 spec=D*G*F/max(.004,4.*nl*nv),diffuse=(1.-F)*(1.-metal)*albedo/3.14159;
     float rim=pow(1.-nv,4.),bounce=max(dot(n2,normalize(vec3(.7,-.1,.3))),0.);
@@ -655,7 +662,8 @@ class SpaceRenderer{
       float geom=(nv/(nv*(1.-k)+k))*(incidence/(incidence*(1.-k)+k));
       vec3 fresnel=f0+(1.-f0)*pow(1.-vh2,5.);
       vec3 reflectance=(1.-fresnel)*(1.-metal)*albedo/3.14159+dist2*geom*fresnel/max(.004,4.*incidence*nv);
-      linear+=reflectance*starRGB[i]*3.14159*incidence;
+      float visibility=mode==31?refineryCastShadow(loc,vec3(dot(ray,orient[0]),dot(ray,orient[1]),dot(ray,orient[2]))):1.;
+      linear+=reflectance*starRGB[i]*3.14159*incidence*visibility;
      }
      linear=mix(sectorLit,linear,systemAmbient.a);
     }
@@ -683,6 +691,14 @@ class SpaceRenderer{
      linear*=mix(1.,.24+.48*max(bell,breach),inward);
      float lamp=nv/(1.+dot(fromEye,fromEye)*.00045);
      linear+=albedo*vec3(.85,.95,1.)*lamp*.86;
+    }
+    if(mode==31&&refineryFinish.y==1.){
+     // Two actual amber inspection fixtures above the aft access hatch.
+     for(int i=0;i<2;i++){
+      vec3 toLamp=vec3(i==0?-8.:8.,25.45,37.5)-loc;
+      float light=max(0.,dot(normalize(toLamp),normalize(localN)))/(1.+dot(toLamp,toLamp)*.075);
+      linear+=albedo*vec3(2.5,1.35,.55)*light;
+     }
     }
     if(mode==16||mode==17||mode==18||mode==19){
      // The two terrace floodlights graze the mineral face above the arrivals cut.
@@ -1161,9 +1177,10 @@ class SpaceRenderer{
    revealZ=V.dot(V.sub(plane.origin,pos),plane.axis)/plane.scale;
   }
   const finish=material?.hullFinish;
-  const lights=this.systemLighting&&[0,1,3,7,10,14].includes(mode)?fitSystemLights(this.systemLighting.sample(pos)):null;
+  const lights=this.systemLighting&&[0,1,3,7,10,14,31].includes(mode)?fitSystemLights(this.systemLighting.sample(pos)):null;
   if(!gl){this.faces.push({obj,finish,lights,owner:this.canvasBody,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,deckLight,revealZ,revealAxis,rotation,eyes,jaw,performance});return}
   const p=this.geo;
+  if(mode===31)gl.uniform2fv(this.loc(p,'refineryFinish'),material.refinery);
   if(lights){
    gl.uniform4f(this.loc(p,'systemAmbient'),...lights.ambient,lights.weight??1);
    const count=lights.rays.length;

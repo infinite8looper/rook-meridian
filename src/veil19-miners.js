@@ -108,15 +108,25 @@ function restoreVeil19Refineries(restore,arrival){
 }
 // Annular bulkheads form two open receiving mouths. Paired helices carry hot
 // return gas past the centre bank. Model coordinates and fittings are metres.
-function buildVeil19Miner(fine,{mesh,join,recess,quad,tube,box}){
- const m=mesh(),n=fine?40:20;
+function buildVeil19PressureHull(fine,{mesh,join,recess,quad,tube}){
+ const m=mesh(),n=fine?56:28;m.wearFaces=[];
  const steel='#71858b',slate='#40545f',oxide='#a16d4c',light='#b9b3a1',seam='#324653',copper='#a78868';
  const ring=(z,r)=>Array.from({length:n},(_,i)=>[r*Math.cos(2*Math.PI*i/n),r*Math.sin(2*Math.PI*i/n),z]);
  const profile=[[-308,55],[-288,56],[-258,65],[-233,63],[-199,75],[-178,78],[-132,92],[-92,111],[-84,117],[-77,108],
   [-56,112],[-20,99],[0,118],[8,111],[64,111],[72,118],[86,101],[124,110],[135,116],[151,117],[162,104],[184,90],[222,76],[254,67],[279,56],[308,55]];
  for(let j=1;j<profile.length;j++){
-  const [a,ra]=profile[j-1],[b,rb]=profile[j];
+  const [a,ra]=profile[j-1],[b,rb]=profile[j],first=m.n.length;
   join(m,ring(a,ra),ring(b,rb),[slate,steel,'#747b73',seam,steel][j%5]);
+  for(let face=first/9;face<m.p.length/9;face++){
+   const panel=Math.floor((face-first/9)/2);
+   m.wearFaces[face]=2*(1+(j*13+panel)%126);
+  }
+  // Interpolate the rolled skin around its circumference, retaining the
+  // distinct angled shoulders and flange edges between axial profiles.
+  for(let k=first;k<m.n.length;k+=3){
+   const r=Math.hypot(m.p[k],m.p[k+1]),normal=V.unit([m.p[k]/r,m.p[k+1]/r,-(rb-ra)/(b-a)]);
+   m.n[k]=normal[0];m.n[k+1]=normal[1];m.n[k+2]=normal[2];
+  }
  }
  for(const side of [-1,1]){
   const z=side*308,edge=ring(z,55),inner=ring(z,31),rear=ring(side*231,28);
@@ -128,12 +138,31 @@ function buildVeil19Miner(fine,{mesh,join,recess,quad,tube,box}){
    tube(m,[x,y,z],[x,y,z+side*1.1],2.4,2.4,j%3?light:'#f6e0a0',6,j%3?0:.5);
   }
  }
+ return m;
+}
+function buildVeil19Pipework(fine,{mesh,box,tube}){
+ const m=mesh(),steel='#71858b',slate='#40545f',oxide='#a16d4c',light='#b9b3a1',copper='#a78868';
  const circle=(a,r,z)=>[r*Math.cos(a),r*Math.sin(a),z];
  // Exposed longitudinal feed pipes, heat exchangers and inspection manifolds.
  for(let j=0;j<(fine?16:8);j++){
   const a=j*2*Math.PI/(fine?16:8);
   for(const [za,ra,zb,rb] of [[-280,56,-180,78],[-174,78,-92,111],[-78,111,-60,115],[76,116,127,111],[165,106,271,60]]){
-   tube(m,circle(a,ra,za),circle(a,rb,zb),fine?2.5:3,2.5,j%3?copper:steel,fine?8:5);
+   const lo=circle(a,ra,za),hi=circle(a,rb,zb),axis=V.unit(V.sub(hi,lo));
+   tube(m,lo,hi,fine?2.5:3,2.5,j%3?copper:steel,fine?14:6);
+   if(fine)for(const [point,direction] of [[lo,-1],[hi,1]]){
+    // Return each main into the pressure shell through a bend and a packing
+    // gland. An exposed cut pipe would vent the entire circuit.
+    const radial=[Math.cos(a),Math.sin(a),0],bend=V.add(point,V.mul(axis,2.8*direction));
+    const turn=V.add(bend,V.mul(radial,-2.8)),seat=V.add(turn,V.mul(radial,-9));
+    tube(m,point,bend,2.5,2.5,copper,12);tube(m,bend,turn,2.5,2.5,copper,12);
+    tube(m,turn,seat,2.5,2.7,slate,12);
+    tube(m,V.sub(point,V.mul(axis,direction*1.8)),point,3.15,3.15,steel,12);
+   }
+   if(fine&&(zb-za)>40)for(const f of [.24,.72]){
+    const mid=V.mix(lo,hi,f),foot=V.sub(mid,V.mul([Math.cos(a),Math.sin(a),0],4));
+    tube(m,foot,mid,3.4,3,'#586267',8);
+    tube(m,V.sub(mid,V.mul(axis,.72)),V.add(mid,V.mul(axis,.72)),3.1,3.1,'#a5a99d',10);
+   }
   }
   if(fine){
    const start=circle(a+.016,110,7),end=circle(a+.016,110,65);
@@ -172,7 +201,8 @@ function buildVeil19Miner(fine,{mesh,join,recess,quad,tube,box}){
  for(let j=0;j<6;j++){const y=62+24*j,w=(230-y)/9;box(m,[0,y,-257],[w*2,1.7,7],light);tube(m,[-w,y,-257],[w-2.7,y+24,-257],1,1,copper,5)}
  for(const [p,up] of veil19RefinerySeats)tube(m,V.sub(p,V.mul(up,9)),p,10,8,steel,14);
  for(const d of veil19MinerDocks.slice(2)){
-  const p=d.mount,u=d.out; tube(m,V.sub(p,V.mul(u,27)),p,10,6.5,light,14);tube(m,V.sub(p,V.mul(u,6)),p,8,6,oxide,14);
+  const p=d.mount,u=d.out;if(fine)fitRefineryFlange(m,p,u,tube);
+  tube(m,V.sub(p,V.mul(u,27)),p,10,6.5,light,14);tube(m,V.sub(p,V.mul(u,6)),p,8,6,oxide,14);
  }
  for(const [p,axis] of veil19RefineryVents){
   tube(m,V.sub(p,V.mul(axis,26)),p,14,19,slate,16);
@@ -188,12 +218,18 @@ function buildVeil19Miner(fine,{mesh,join,recess,quad,tube,box}){
 }
 function visitVeil19Miner(port,r,rot,range=0,t=worldClock){
  const fine=range<2300;
- r.mesh('Veil-19 refinery '+fine,()=>Landmarks.veil19Miner(fine),port.pos,1,rot,17);
+ const serial=port.veil19Miner,hullFinish={mode:31,refinery:[serial,0],hullFinish:hullFinishForRefinery(serial)},workshop={mode:31,refinery:[serial,1]},hardware={mode:31,refinery:[serial,2]};
+ r.mesh('Veil-19 refinery '+fine,()=>Landmarks.veil19Miner(fine),port.pos,1,rot,hullFinish);
+ r.mesh('Refinery pipework '+fine,()=>Landmarks.refineryPipework(fine),port.pos,1,rot,hardware);
+ for(const bank of [0,1]){
+  const local=refineryWorkshopPose(serial,bank),pos=mountToWorld(local.pos,port.pos,rot,1),axes=local.basis.map(axis=>worldWeaponAxis(axis,rot));
+  r.mesh('Refinery process skid '+[serial,bank,fine],()=>Landmarks.refineryWorkshop(serial,bank,fine),pos,1,axes,workshop);
+ }
  if(!fine)return;
  // A radial back frame ties each nameplate to the load-bearing shell.
  for(const side of [-1,1]){
   const pos=mountToWorld([side*118.3,0,23],port.pos,rot,1),axes=[V.mul(rot[2],-side),rot[1],V.mul(rot[0],side)];
-  r.mesh('Refinery registry '+port.veil19Miner,()=>Landmarks.refineryPlate(port.veil19Miner),pos,1,axes,17);
+  r.mesh('Refinery registry '+port.veil19Miner,()=>Landmarks.refineryPlate(port.veil19Miner),pos,1,axes,hardware);
  }
  visitRift5StationGuns(port,r,rot);
  for(const i of veil19MinerDocks.keys()){
@@ -205,7 +241,7 @@ function visitVeil19Miner(port,r,rot,range=0,t=worldClock){
     // Sc_open dock1/2 uses opposed vertical prismatic rails.
     const y=side>0?12.010+19.192*open:-11.693-19.457*open;
     const pt=mountToWorld([i===0?.078:.002,y,i===0?-289.993:290.252],port.pos,rot,1);
-    r.mesh('Refinery shutter',()=>Landmarks.refineryShutter(),pt,1,frame.basis,17);
+    r.mesh('Refinery shutter',()=>Landmarks.refineryShutter(),pt,1,frame.basis,hardware);
    }
   }else visitFreightJaws(r,'refinery medium jaw',frame.mount,frame.basis,3.8,cobaltJawClosure(port,i));
  }
@@ -248,7 +284,7 @@ function buildRefineryPlate(serial,{mesh,box}){
  const layout=[[0,3.7,4,.65],[2,1.8,.65,3.2],[2,-1.8,.65,3.2],[0,-3.7,4,.65],[-2,-1.8,.65,3.2],[-2,1.8,.65,3.2],[0,0,4,.65]];
  const segments=['012345','12','01643','01236','5126','05623','056432','012','0123456','012356'];
  for(let j=0;j<2;j++)for(const k of segments[Number(digits[j])]){
-  const [x,y,w,h]=layout[k];box(m,[x+(j-.5)*6,y,.61],[w,h,.18],'#e7d9ad');
+  const [x,y,w,h]=layout[k];box(m,[-x-(j-.5)*6,y,.61],[w,h,.18],'#e7d9ad');
  }
  for(const x of [-11.1,11.1])for(const y of [-5.4,5.4])box(m,[x,y,.7],[.65,.65,.55],'#444e4d');
  for(let j=0;j<4;j++){

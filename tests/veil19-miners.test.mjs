@@ -78,3 +78,22 @@ test('an older pilot inside a newly surveyed installation can fly clear and take
  assert.ok(run(`save();startPilot('free');!field()&&near(flight.pos,archived)`));
  assert.ok(run(`arrive('Sigma-17');arrive('Sigma-19');p.veil19MinerSurvey&&near(field().pos,archived)`));
 });
+test('service skids, fitted pipes and seeded plates preserve every original berth and weapon seat',()=>{
+ const run=survey();assert.ok(run(`(()=>{const e=field(),rows=[];
+ visitVeil19Miner(e,{mesh:(k,builder,pos,scale,axes,mat)=>rows.push({k,mat,m:builder()})},V.basis(e.yaw));
+ const shell=rows.find(x=>x.k==='Veil-19 refinery true'),pipes=rows.find(x=>x.k==='Refinery pipework true'),skids=rows.filter(x=>x.k.startsWith('Refinery process skid'));
+ return shell.mat.mode===31&&shell.m.wearFaces.length>2000&&pipes.mat.refinery[1]===2&&skids.length===2&&skids.every(s=>s.m.p.length>4000)&&
+ shell.mat.hullFinish===hullFinishForRefinery(13)&&hullFinishForRefinery(2).join()!==hullFinishForRefinery(13).join()&&
+ Landmarks.refineryWorkshop(2,0,true).p.some((v,i)=>v!==skids[0].m.p[i])})()`));
+ assert.ok(run(`(()=>{for(const e of world.filter(e=>e.veil19Miner!=null)){
+  for(const m of npcWeaponMounts(e)){
+   const q=rift5StationGunPose(e,m);
+   if(weaponRayContact(V.add(q.muzzle,V.mul(q.axis,5)),V.mul(q.axis,-1),e,8)?.mount!==m)return false;
+  }
+  for(const i of [2,3,4,5]){
+   const b=cobaltDockFrame(e,i,null),axis=V.unit(V.sub(b.mount,b.entry));
+   // The free approach ends at the coupling; the latch jaws surround its axis.
+   if(berthSurface(e,b.entry,axis,dist(b.entry,b.mount)-2.5))return false;
+  }
+ }return true})()`));
+});
