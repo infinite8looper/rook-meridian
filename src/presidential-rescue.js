@@ -510,7 +510,10 @@ function rescueObjective(){
   if(s.vigilArray&&arrayEngagement(phase))return arrayObjective(s);
   if(['start','dish','scramble'].includes(phase))return expeditionShip('dish')||rescueMark('Listening station coordinates',rescueSites.dish);
   if(phase==='muster')return expeditionShip('strider');
-  if(phase==='fence'&&s.vigilArray&&chartedFrostline())return s.vigilArray.cruiserTurn?rescueGate():rescueMark('Mine passage entrance',slateSurveyPoint(63990,150,18110));
+  if(phase==='fence'&&s.vigilArray&&chartedFrostline()){
+   const entrance=rescueMark('Mine passage entrance',slateSurveyPoint(63990,150,18110));
+   return s.vigilArray.gateWatch||s.vigilArray.cruiserTurn?rescueGate():entrance;
+  }
   if(phase==='fence')return rescueMark('Exclusion corridor '+(s.section+1),frostlineFenceMark(s.section));
   if(s.vigilArray?.gateWatch&&phase==='prototypes')return first('gateWatch')||first('prototype')||expeditionShip('kade');
   if(phase==='prototypes')return first('prototype')||expeditionShip('kade');

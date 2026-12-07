@@ -71,7 +71,7 @@ function updateFrostlineMuster(s,dt){
    flight.auto=null;flight.cruise=false;flight.charge=0;flight.throttle=0;
   }
  }
- if(dist(kade.pos,cruiser.pos)>2500)return;
+ if(dist(kade.pos,cruiser.pos)>=2500)return;
  r.convoyAt=r.clock;r.gateWatch=true;
  rescuePhase('fence');
  recordFrostlineRendezvous(s);
@@ -87,7 +87,36 @@ function recordFrostlineRendezvous(s){
  for(const [role,fix] of [['ward',[60495,-350,21069]],['kade',[60540,-350,21055]]]){
   if(state.ships[role])Object.assign(state.ships[role],{pos:slateSurveyPoint(...fix),yaw:heading.yaw,pitch:0,roll:0,vel:[0,0,0]});
  }
- s.frostlineCheckpoint=point;save();
+ s.frostlineCheckpoint=point;
+ saveRendezvousRecord(point,false);
+ save();
+}
+
+// M11's rendez SpaceEnter script respawns its formations. The live retry
+// above keeps this sortie's damage and survivors; the named save runs the
+// scripted muster from its own start, even if Rook was elsewhere at the call.
+function saveRendezvousRecord(point,legacy){
+ const entry=campaignCheckpoints[1],source=point?.mission?.expeditionState;
+ const pose=actor=>Array.isArray(actor?.pos)&&actor.pos.length===3&&actor.pos.every(Number.isFinite)&&Number.isFinite(actor.yaw)&&Number.isFinite(actor.pitch);
+ if(!validPilotRecord(point)||point.slot!=='classic'||point.port||point.system!=='New York'||point.mission?.source!=='story'||
+  point.mission.index!==10||ClassicStory[10].steps[point.mission.step]?.expedition!=='rescueFence'||
+  source?.leg!=='rescueFence'||!source.vigilArray?.gateWatch||source.phase!=='fence'||
+  !pose(point.loc)||!pose(source.ships?.kade)||!pose(source.ships?.ward))return;
+ if(legacy&&readStore(entry.key,null))return;
+ const pilot=JSON.parse(JSON.stringify(point)),m=pilot.mission;
+ const created=point.last||Date.now(),ships={};
+ for(const role of ['kade','ward']){
+  const {pos,yaw,pitch,roll}=source.ships[role];
+  ships[role]={pos,yaw,pitch,roll,vel:[0,0,0]};
+ }
+ for(const role of ['kade','ward','strider','tender'])if(m.expeditionHull)delete m.expeditionHull[role];
+ m.expeditionState={leg:'rescueFence',phase:'fence',age:0,route:0,section:0,heard:[],ships,
+  lost:['dish','battery0','battery1'],checkpoint:pilot.loc.pos.slice(),
+  vigilArray:{rendezvousStart:true,deployed:true,watchArrived:true,gateWatch:true,convoyAt:0,clock:0,
+   calls:[],heard:[],listeningEnded:0,helm:{vel:[0,0,0],throttle:0,charge:0,cruise:false}}};
+ m.expeditionCalls=[];delete m.rescueOnAir;
+ m.rendezvousCheckpoint=created;pilot.route=null;
+ writeCampaignCheckpoint(entry,created,pilot);
 }
 
 // The unlit spikes are only a few pixels wide farther down the lane. Canvas uses

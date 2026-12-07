@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {game} from '../scripts/play/seed-chapter.mjs';
+
+function rendezvousPilot(){
+ const {run}=game();
+ run(`mountViewer=()=>{};
+ p=newPilot('classic');Object.assign(p,{chapter:10,system:'New York',port:null,hearthSurvey:1,zone21Survey:1,vigilSurvey:1,credits:31607});
+ p.cargo.Gold=3;
+ p.mission={source:'story',index:10,step:5,system:p.system,ferryOrigin:'Texas',foldCrossed:true,rescueRevision:1};
+ spawnLocal();enterFlight();let s=expeditionState(),r=s.vigilArray;
+ const row=()=>campaignSave(campaignCheckpoints[1]),backup=()=>campaignSave(campaignCheckpoints[1],true);
+ const loadRecord=id=>{doAction('saves');doAction('loadpilot:'+id);s=expeditionState();r=s.vigilArray};
+ const reopen=()=>{save();startPilot('classic');s=expeditionState();r=s.vigilArray};
+ const tick=()=>{updateRadio(.1);updateFlight(.1)};
+ const until=condition=>{for(let i=0;i<1500&&!condition();i++)tick();if(!condition())throw Error('Timed out in '+s.phase)};
+ // The collector and its six fighters have fallen. The surviving watch is still on its run-in.
+ Object.assign(r,{clock:150,deployed:8,watchArrived:10,departed:150});
+ s.lost=['dish','screen0','screen1','screen2','screen3','screen4','screen5','selvedge2'];
+ rescuePhase('muster');const cruiser=expeditionShip('strider'),kade=expeditionShip('kade');
+ flight.pos=V.add(cruiser.pos,[4100,800,0]);flight.throttle=0;flight.speed=0;
+ kade.pos=V.add(cruiser.pos,[4400,0,0]);expeditionShip('selvedge0').missileStock=1;
+ const cross=()=>{flight.pos=V.add(cruiser.pos,[-4100,800,0]);kade.pos=V.add(cruiser.pos,[2499,0,0]);kade.vel=[0,0,0];tick()};
+ const near=(a,b)=>dist(a,b)<.001;`);
+ return run;
+}
+
+test('the armed 2500 m Kade crossing files a separate Zone 21 pilot; Continue keeps the actual survivors',()=>{
+ const run=rendezvousPilot();
+ run(`kade.pos=cruiser.pos.slice();updateFrostlineMuster(s,0);const beforeCall=!row();
+ kade.pos=V.add(cruiser.pos,[4400,0,0]);until(()=>r.heard.includes('fence'));
+ flight.pos=V.add(cruiser.pos,[800,0,0]);kade.pos=V.add(cruiser.pos,[2500,0,0]);updateFrostlineMuster(s,0);
+ const edge=!row()&&s.phase==='muster'&&r.alongside;
+ flight.pos=V.add(cruiser.pos,[4100,800,0]);cross();const filing=row();
+ const initial=flight.pos.slice(),storedKey=campaignCheckpoints[1].key,bytes=localStorage.getItem(storedKey);
+ p.credits+=210;reopen();`);
+ assert.equal(run("JSON.stringify([beforeCall,edge,filing?.name,s.phase])"),JSON.stringify([true,true,'Mission 11: Route to Zone 21','fence']));
+ assert.ok(run("s.phase==='fence'&&near(flight.pos,initial)&&!expeditionShip('selvedge2')&&expeditionShip('selvedge0').missileStock===1"));
+ run(`doAction('saves');const listed=ui.innerHTML.includes('loadpilot:campaign-33105');loadRecord('campaign-33105');
+ const sourceRoster=()=>expeditionShips().filter(e=>!e.expeditionFoe).length===11&&
+  expeditionShips().filter(e=>e.gateOriginal).length===8&&!expeditionShip('dish')&&!expeditionShip('battery0')&&!expeditionShip('screen0');
+ const pilotAt=slateSurveyPoint(60436,-384,19823),same=(a,b)=>dist(a,b)<1e-6;
+ const axis=V.unit(V.sub(slateSurveyPoint(60436,-384,19822),pilotAt));
+ const fleet=surveyFormation([60040,-400,19577],[.8,0,-.6,0]),lambda=surveyFormation([60575,-300,18978],[.7,0,-.7,0]);
+ const posed=['strider','tender','cruiserEscort0','cruiserEscort1','cruiserEscort2'].every((key,i)=>
+  same(expeditionShip(key).pos,fleet.position([[-100,0,0],[100,0,0],[-55,50,188],[55,50,189],[-110,60,225]][i])))&&
+  [[0,0,0],[-45,0,14],[45,0,14],[-90,0,26]].every((seat,i)=>same(expeditionShip('selvedge'+i).pos,lambda.position(seat)));
+ const correct=()=>mode==='flight'&&!p.port&&same(flight.pos,pilotAt)&&flight.speed===0&&
+  same(V.basis(flight.yaw,flight.pitch,flight.roll)[2],axis)&&
+  same(expeditionShip('kade').pos,slateSurveyPoint(60540,-350,21055))&&same(expeditionShip('ward').pos,slateSurveyPoint(60495,-350,21069))&&
+  rescueObjective()===rescueGate()&&s.phase==='fence';
+ const freshlyLoaded=correct()&&sourceRoster()&&p.credits===31607&&expeditionShip('selvedge0').missileStock>1;
+ const replaced=backup().pilot.credits;loadRecord('campaign-33105');
+ const repeated=backup().pilot.credits===replaced;
+ const beforePos=expeditionShip('selvedge0').pos.slice(),leadPos=expeditionShip('strider').pos.slice();
+ until(()=>r.clock>=9.8);const leadMoves=dist(expeditionShip('strider').pos,leadPos)>100&&same(expeditionShip('selvedge0').pos,beforePos);
+ reopen();until(()=>r.clock>=16);const delayedMoves=dist(expeditionShip('selvedge0').pos,beforePos)>10&&r.approachOrder;
+ p.hull=0;mode='dead';respawn();s=expeditionState();r=s.vigilArray;const retry=correct()&&sourceRoster();
+ loadRecord('before-rendezvous');`);
+ assert.ok(run('listed&&freshlyLoaded&&posed&&repeated&&replaced===31817'));
+ assert.ok(run('leadMoves&&delayedMoves&&retry'));
+ assert.ok(run("near(flight.pos,initial)&&!expeditionShip('selvedge2')&&p.credits===31817&&localStorage.getItem(storedKey)===bytes"));
+});
+
+test('only a recorded old rendezvous retry becomes a named save, and its deletion stays honored',()=>{
+ const run=rendezvousPilot();
+ run(`const unrelated=JSON.stringify({id:'unrelated',name:'Untouched'});localStorage.setItem(buffaloSaveKey,unrelated);
+ doAction('saves');const empty=!row();mode='flight';r.heard.push('fence');cross();
+ const recorded=s.frostlineCheckpoint;localStorage.removeItem(campaignCheckpoints[1].key);
+ p.credits+=1000;doAction('saves');const migrated=row();
+ doAction('deletepilot:campaign-33105');doAction('saves');`);
+ assert.ok(run("empty&&migrated.pilot.credits===31607&&migrated.created===recorded.last&&!row()&&localStorage.getItem(buffaloSaveKey)===unrelated"));
+});
+
+test('a cargo ejection before the first flight tick is recoverable, even if a later load fails',()=>{
+ const run=rendezvousPilot();
+ run(`r.heard.push('fence');cross();loadRecord('campaign-33105');
+ const index=U.goods.findIndex(g=>g.name==='Gold');doAction('cargo');document.getElementById('eject-quantity-'+index).value='1';doAction('jettison:'+index);
+ const changed=r.clock===0&&p.cargo.Gold===2&&world.some(e=>e.kind==='salvage'&&e.good==='Gold');
+ loadRecord('campaign-33105');const before=localStorage.getItem(campaignCheckpoints[1].backup),put=localStorage.setItem;
+ localStorage.setItem=(key,value)=>{if(key===slotKey('classic'))throw Error('quota');put(key,value)};
+ const denied=loadNamedPilotSave('before-rendezvous')===false;
+ localStorage.setItem=put;const survived=localStorage.getItem(campaignCheckpoints[1].backup)===before;
+ loadRecord('before-rendezvous');`);
+ assert.ok(run("changed&&denied&&survived&&p.cargo.Gold===2&&r.clock===0"));
+});
+
+test('malformed and unrelated retries in an older pilot cannot create a Route to Zone 21 entry',()=>{
+ const run=rendezvousPilot();
+ run(`r.heard.push('fence');cross();const point=s.frostlineCheckpoint,recordKey=campaignCheckpoints[1].key;
+ localStorage.removeItem(recordKey);
+ const changes=[q=>delete q.mission.expeditionState.ships,q=>delete q.mission.expeditionState.ships.ward,
+  q=>q.mission.source='job',q=>q.mission.index=8,q=>q.mission.step=6,q=>q.slot='free',q=>q.system='Texas',
+  q=>q.loc.pos.pop(),q=>q.mission.expeditionState.ships.kade.pitch=null];
+ const rejected=changes.every(change=>{const q=JSON.parse(JSON.stringify(point));change(q);s.frostlineCheckpoint=q;doAction('saves');return localStorage.getItem(recordKey)===null});`);
+ assert.ok(run('rejected'));
+});
