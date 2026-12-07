@@ -31,11 +31,15 @@ const cedarGunLayouts={capital:{bounds:cedarCapitalBounds,size:.042,mounts:[
  ['k309','K3-09',cedarDefenseGun,[-0.009,-48.941,-133.204],[0,-0.267,-0.964],[0,-0.964,0.267],[-20,20]],
  ['k310','K3-10',cedarDefenseGun,[-0.009,-65.611,-70.094],[0,-0.701,0.713],[0,-0.713,-0.701],[-20,20]]
 ].map(([key,label,spec,origin,up,forward,yaw])=>({key,label,spec,origin,up,forward,yaw,turret:true}))}};
-function cedarGunLayout(e){return e?.tidalGuns?tidalCarrierLayout:e?.tidalPursuit?soundingLayout:e?.cedarDefense&&cedarGunLayouts[e.expeditionRole]}
+function cedarGunLayout(e){
+ if(e?.helmstead)return helmsteadLayout;
+ if(e?.recoveryCapital&&typeof recoveryCruiserLayout!=='undefined')return recoveryCruiserLayout;
+ return e?.tidalGuns?tidalCarrierLayout:e?.tidalPursuit?soundingLayout:e?.cedarDefense&&cedarGunLayouts[e.expeditionRole]}
 
 
 function cedarBatteryMounts(e,all=false){
- return cedarGunLayout(e).mounts.filter(m=>all||e.fittingHealth?.[m.key]!==0);
+ const layout=cedarGunLayout(e);
+ return layout.mounts.filter(m=>(!layout.available||layout.available(e,m))&&(all||e.fittingHealth?.[m.key]!==0));
 }
 const cedarBarrelShapes=new WeakMap();
 function cedarBarrelShape(spec){
@@ -52,7 +56,7 @@ function cedarBarrelShape(spec){
  const shape={body,muzzles};cedarBarrelShapes.set(spec,shape);return shape;
 }
 function cedarGunPose(e,mount){
- if(e.tidalGuns||e.tidalPursuit)return tidalGunPose(e,mount);
+ if(e.tidalGuns||e.tidalPursuit||e.recoveryCapital)return tidalGunPose(e,mount);
  const layout=cedarGunLayout(e),hull=V.basis(e.yaw,e.pitch,e.roll),seat=cedarHullSeat(e.model,layout.bounds,mount,vesselHullMesh(e));
  const size=e.scale*(mount.size??layout.size),base=seat.basis.map(a=>worldWeaponAxis(a,hull));
  const foot=mountToWorld(seat.surface,e.pos,hull,e.scale),anchor=V.add(foot,V.mul(base[1],size*.55));
@@ -127,7 +131,7 @@ function updateCedarGunBattery(e,engaged,dt,assigned=null){
   const pose=cedarGunPose(e,mount);
   if(scan){
    const target=cedarTurretTarget(contacts,pose.muzzle,spec.range,v=>cedarGunBearing(mount,pose,v.pos)&&cedarGunClear(e,pose,v.pos));
-   state.target=target===flight?'pilot':target?.tidalGuns?'ferry':target?.expeditionRole;
+   state.target=target===flight?'pilot':target&&(target.tidalGuns||e.recoveryCapital&&target===laneRoutePort(ferryName))?'ferry':target?.expeditionRole;
   }
   const victim=state.target==='pilot'?flight:state.target==='ferry'?laneRoutePort(ferryName):state.target&&expeditionShip(state.target);
   if(!victim||victim.dead||victim.docked||victim.cloak||e.tidalPursuit&&assigned?.tidalGuns&&victim!==assigned||dist(pose.muzzle,victim.pos)>spec.range)continue;
@@ -141,7 +145,7 @@ function updateCedarGunBattery(e,engaged,dt,assigned=null){
   if(!fireTick||state.reload>1e-9||Math.abs(want.yaw-state.yaw)>.015||Math.abs(want.pitch-state.pitch)>.015)continue;
   const aim=cedarGunPose(e,mount),point=e.tidalPursuit?soundingFirePoint(aim.center,lead,victim):lead;
   if(!cedarGunClear(e,aim,point))continue;
-  const options={...(e.tidalPursuit?{who:'enemy',victim:victim.id,tidalPursuitGun:true,victimRole:state.target}:assigned?{who:'ally',victim:victim.id,victimRole:state.target,tidalGun:true}:{who:'enemy',cedarGun:true,cedarGunRole:e.expeditionRole}),
+  const options={...(e.recoveryCapital?{who:'enemy',recoveryGun:true,victim:victim.id,victimRole:state.target,cedarGunRole:e.expeditionRole}:e.tidalPursuit?{who:'enemy',victim:victim.id,tidalPursuitGun:true,victimRole:state.target}:assigned?{who:'ally',victim:victim.id,victimRole:state.target,tidalGun:true}:{who:'enemy',cedarGun:true,cedarGunRole:e.expeditionRole}),
    source:e.id,mount:mount.key,weaponKind:spec.blast?'explosive':spec.kind,col:spec.color,
    ...(spec.blast?{}:{gunSpec:spec}),damage:spec.damage,shieldDamage:spec.shieldDamage,ttl:spec.lifetime};
   for(const muzzle of aim.muzzles){
@@ -149,7 +153,7 @@ function updateCedarGunBattery(e,engaged,dt,assigned=null){
    if(assigned&&orientedMeshContact(vesselHullMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,muzzle,direction,dist(muzzle,point)))continue;
    if(spec.blast){
     const {vel,...motion}=missileFlight(spec,direction,e.vel);
-    launchBolt(muzzle,vel,{...options,...motion,warhead:spec,missileModel:true,missileKind:'flak',roundScale:aim.size*.13});
+    launchBolt(muzzle,vel,{...options,...motion,warhead:spec,missileModel:true,missileKind:'flak',roundScale:aim.size*.13,...(spec.seeker?recoveryCruiserSeekerShot(e,mount,victim,{...aim,muzzle}):{})});
    }else launchBolt(muzzle,V.add(e.vel||[0,0,0],V.mul(direction,spec.muzzle)),options);
   }
   state.reload=spec.refire;state.flash=.09;soundAt(spec.blast?'missile':'laser',aim.muzzle,{kind:spec.kind});

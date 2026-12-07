@@ -31,9 +31,9 @@ function buildFrostlineRecovery(s){
  recoveryWing('gateScreen',3,[79155,200,12051],[.7,0,-.7,0],false);
  recoveryWing('homeChoir',3,[78744,-92,17908],[.7,0,-.7,0],true);
  for(const [role,name,fix,heading,model] of recoveryCapitals){
-  const line=surveyFormation(fix,heading),flag=role==='helmstead';
+  const flag=role==='helmstead',line=surveyFormation(fix,heading.map(v=>v/Math.hypot(...heading)));
   rescueActor(role,name,model,line.position([0,0,0]),flag?6100:3100,true,
-   {recoveryCapital:true,capital:true,rescueCapital:true,blockadeFoe:true,gunIndex:reliefGunIndex(true),yaw:line.yaw,pitch:line.pitch,r:flag?139:58,scale:flag?61:32});
+   {recoveryCapital:true,capital:true,rescueCapital:true,shield:0,maxShield:0,blockadeFoe:true,gunIndex:reliefGunIndex(true),yaw:line.yaw,pitch:line.pitch,r:flag?270:58,scale:flag?1:32,...(flag?{helmstead:true,vesselClass:'Liberty dreadnought'}:{})});
  }
  rescueActor('returnBattery','Meridian gate platform',0,slateSurveyPoint(80070,0,12812),460,true,{recoveryBattery:true,structure:true,yardBattery:true,blockadeFoe:true,r:20,scale:10});
  if(r.mouthAt!=null)recoveryWing('mouthScreen',4,[64380,350,18835],[1,0,0,0],false);
@@ -42,7 +42,7 @@ function buildFrostlineRecovery(s){
   const carrier=bringCarrierToMeridian();
   if(!carrier.tidalGuns)fitTidalGuns(carrier,r);
  }
- syncRecoveryDebris(s);
+ syncRecoveryDebris(s);restoreRecoveryGunRounds(r);
 }
 function recoveryObjective(s){
  const heard=s.prisonReturn.heard;
@@ -297,7 +297,9 @@ function moveRecoveryPursuit(e,s,dt){
 function moveRecoveryShip(e,s,dt){
  const r=s.prisonReturn,role=e.expeditionRole;
  if(e.recoveryCapital||e.recoveryBattery){
-  const target=rescueVictim(e)||flight;if(dist(e.pos,target.pos)<1800)updateDefenseBattery(e,target,dt);
+  const target=rescueVictim(e)||flight;
+  if(cedarGunLayout(e))updateRecoveryCapitalGuns(e,target,dt);
+  else if(dist(e.pos,target.pos)<1800)updateDefenseBattery(e,target,dt);
   return true;
  }
  if(e.recoveryPursuit)return moveRecoveryPursuit(e,s,dt);

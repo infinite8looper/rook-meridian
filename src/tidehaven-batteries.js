@@ -21,8 +21,8 @@ const tidalCarrierLayout={bounds:tidalCarrierBounds,mounts:[
  ['o404',4,'O4-04',[-29.843,-7.429,-100.353],[-1,0,0],[0,0,-1],360]
 ].map(([key,type,label,origin,up,forward,limit])=>({key,type,label,origin,up,forward,yaw:[-limit,limit],turret:true,spec:tidalGunModels[type-1]}))};
 
-function buildTidalGun(type,part,{mesh,tube,box}){
- const result=mesh(),spec=type>4?soundingGunModels[type-5]:tidalGunModels[type-1],w=spec.width;
+function buildTidalGun(type,part,{mesh,tube,box},spec=type>4?soundingGunModels[type-5]:tidalGunModels[type-1]){
+ const result=mesh(),w=spec.width;
  const paint='#577276',steel='#869d9d',dark='#344346';
  if(part==='stand'){
   tube(result,[0,0,0],[0,w*.2,0],w,w,steel,12);
@@ -45,6 +45,7 @@ function buildTidalGun(type,part,{mesh,tube,box}){
 // ribs, so bolt a stationary collar into that surface beneath the turning yoke.
 const tidalBeds=new WeakMap();
 function tidalFoundation(e,mount){
+ const custom=cedarGunLayout(e).foundation;if(custom)return custom(e,mount);
  const hull=vesselHullMesh(e);
  let beds=tidalBeds.get(hull);if(!beds){beds=new Map();tidalBeds.set(hull,beds)}
  if(beds.has(mount))return beds.get(mount);
@@ -94,7 +95,7 @@ function visitTidalGuns(e,r,cut=null){
   const pose=tidalGunPose(e,m);r.fitting?.(m);
   r.mesh('tidal foundation '+m.key,()=>tidalFoundation(e,m).model,pose.anchor,pose.size,pose.base,0,'#ffffff',null,0,cut);
   for(const [part,pos,basis] of [['stand',pose.anchor,pose.yoke],['barrel',pose.center,pose.basis]]){
-   r.mesh('tidal O'+m.type+' '+part,()=>Landmarks.tidalGun(m.type,part),pos,pose.size,basis,0,'#ffffff',null,0,cut);
+   r.mesh('tidal O'+(m.spec.meshId||m.type)+' '+part,()=>Landmarks.tidalGun(m.type,part,m.spec),pos,pose.size,basis,0,'#ffffff',null,0,cut);
   }
   if(e.cedarGunStates?.[m.key]?.flash>0)for(const tip of pose.muzzles){
    if(!cut||V.dot(V.sub(tip,cut.origin),cut.axis)>=0)r.glow?.(tip,m.spec.color,2);

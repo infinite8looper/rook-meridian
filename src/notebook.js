@@ -127,6 +127,13 @@ function observeContact(e,source,system=p.system){
   return recordObservation('consignment',[shape,name],name,source,{shape,variant:e.variant??0,...(e.criticalId?{criticalId:e.criticalId}:{})},system);
  }
  if(e.capital||e.gunboat||e.krellFlag||e.evacHeavy||e.prisonTransport){
+  if(e.helmstead){
+   const id=['hull',e.model,''],name=e.name,old=p.notebook?.[JSON.stringify(['capital',id])];
+   const key=old?.name===name?id:['helmstead',e.model];
+   const existing=p.notebook?.[JSON.stringify(['capital',key])];
+   if(existing){existing.design='helmstead';if(e.scanned)existing.fittingHealth={...e.fittingHealth};return false}
+   return recordObservation('capital',key,name,source,{design:'helmstead',model:e.model,fittingHealth:{...e.fittingHealth}},system);
+  }
   if(isCedarDestroyer(e)){
    const legacy=p.notebook?.[JSON.stringify(['capital',['hull',e.model,'']])];
    if(legacy?.name===e.name){legacy.design='cedarDestroyer';return false}
@@ -420,6 +427,11 @@ function notebookModel(e,r){
  if(e.gammaStar)return {key:'Twin Beacon '+e.gammaStar,mesh:gammaPhotosphere(e.gammaStar),size:2,position:[0,0,0],mode:28};
  if(e.texasSun)return {key:'Cinder Reach photosphere',mesh:texasPhotosphere(),size:2,position:[0,0,0],mode:28};
  if(e.neutronStar)return {mesh:r.sphere,fieldOnly:true,size:.35,position:[0,0,0],extra:()=>drawRift41Star(r,[0,0,0],.35,gameClock)};
+ if(e.type==='capital'&&(e.design==='helmstead'||e.model===36&&e.name==='CNS Helmstead')){
+  const hull=Models.helmstead(),box=contactTree(hull),size=2.5/box.radius,position=V.mul(V.mix(box.lo,box.hi,.5),-size);
+  const ship={helmstead:true,recoveryCapital:true,pos:position,scale:size,yaw:0,pitch:0,roll:0,fittingHealth:e.fittingHealth};
+  return {mesh:hull,key:'helmstead',size,position,texture:'art/material-hull.webp',extra:()=>visitTidalGuns(ship,r)};
+ }
  if(e.type==='capital'&&(e.design==='cedarDestroyer'||e.name==='JFS Crown Finch'&&e.model===37)){
   const hull=Landmarks.cedarDestroyer(),bounds=contactTree(hull),size=1.04,position=V.mul(V.mix(bounds.lo,bounds.hi,.5),-size);
   const actor={cedarDefense:true,expeditionRole:'escortCruiser',pos:position,scale:size,yaw:0,pitch:0,roll:0};

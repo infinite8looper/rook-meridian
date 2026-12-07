@@ -446,6 +446,7 @@ function snapshotExpedition(){
  if(s.innerFlight&&mode==='flight'){const selected=target();s.innerFlight.focus=selected?.expeditionRole||selected?.spherePart||null}
  if(s.silverFlight?.battle)snapshotCedarMissiles(s.silverFlight.battle);
  if(s.tidalFlight)saveTidalRounds(s.tidalFlight);
+ if(s.prisonReturn)saveRecoveryGunRounds(s.prisonReturn);
  if(s.prisonReturn&&laneRoutePort(ferryName)?.tidalGuns)saveTidalRounds(s.prisonReturn,false);
  if(s.liftRun){
   const lighter=expeditionShip('lighter'),port=laneRoutePort(ferryName);
@@ -480,7 +481,7 @@ function snapshotExpedition(){
   ...(e.cedarGunStates?{cedarGunScan:e.cedarGunScan,cedarGunStates:e.cedarGunStates}:{}),
   ...(e.sphereGunnery?{sphereGunnery:e.sphereGunnery}:{}),
   ...(sphereInterceptor(e)?{guardBots:e.guardBots,mountAim:e.mountAim}:{}),
-  ...(e.cityGun!=null&&e.trackedGun?{trackedGun:e.trackedGun}:{}),
+  ...((e.cityGun!=null||e.recoveryCapital)&&e.trackedGun?{trackedGun:e.trackedGun}:{}),
   ...(e.cedarRails?{cedarScan:e.cedarScan,cedarRails:e.cedarRails.map(state=>state&&{...state,axis:state.axis.slice()})}:{}),
   ...((s.vigilAmbush||s.vigilFold||s.vigilArray||s.prisonArrival||s.prisonEscape||s.prisonReturn||s.plasmaWatch||s.colonyRescue||s.ridgeFlight||s.liftRun||s.gateSortie||s.outerFlight||s.innerFlight)&&e.gunLoadout?{missileStock:e.missileStock,mineStock:e.mineStock,torpedoStock:e.torpedoStock,disruptorStock:e.disruptorStock,nextMine:e.nextMine,cmStock:e.cmStock,cmCooldown:e.cmCooldown,rackFeed:e.rackFeed}:{}),
   ...(s.prisonReturn&&(!e.expeditionFoe||e.recoveryPursuit)?{...npcDriveSnapshot(e),pass:e.pass,weaponBank:e.weaponBank,mountAim:e.mountAim}:{}),

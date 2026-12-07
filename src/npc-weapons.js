@@ -117,7 +117,7 @@ function npcFittingConditionScale(mount){
  return mount.spec||mount.launcher?npcFittingStrength(mount):gunConditionScale(mount.index);
 }
 function hasTargetableFittings(e){
- if(e.cityGun!=null)return true;
+ if(e.cityGun!=null||e.recoveryCapital&&cedarGunLayout(e))return true;
  if(e.tidalPursuit||e.companyPlatform||e.veil19Miner!=null||e.rift5Docks||surveyedBuiltGate(e))return true;
  if(e.rockPlatform)return true;
  return (e.kind==='enemy'||e.kind==='traffic'||e.kind==='escort'&&e.depotTube)&&isFlightVessel(e)&&

@@ -410,7 +410,7 @@ function starkillerRack(e){
  return portableRackFrame(e.model,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,true,.47,U.secondaries[depotTorpedoIndex],.34,false,vesselHullMesh(e));
 }
 function visitNpcEquipment(e,r,scannedFit=null){
- if(e.tidalPursuit||e.tidalGuns){visitTidalGuns(e,r);return}
+ if(e.tidalPursuit||e.tidalGuns||e.recoveryCapital&&cedarGunLayout(e)){visitTidalGuns(e,r);return}
  if(cedarGunLayout(e)){if(e.cedarMissileBattery)visitCedarMissileTurrets(e,r);visitCedarGunTurrets(e,r);return}
  if(e.caseWing&&surveyedPursuit())drawWardRail(r,e);
  if(e.claimTrain)visitFreightPanels(e,r);

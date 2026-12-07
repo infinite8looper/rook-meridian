@@ -72,7 +72,7 @@ function scanShip(e){
   e.scanReport.ship=e.claimArmored?'Armored transport':e.largeTrain?'Long freight train':'Freight train';e.scanReport.role=e.claimArmored?'Bonded cargo carrier':'Ore carrier';e.scanReport.destination=claimFreightPort(e)?.name;
   const phase=e.claimVisit?.phase;e.scanReport.activity=phase?({dock:e.claimArmored?'Entering receiving bay':'Coupling',unload:'Discharging cargo',load:'Taking on cargo',release:e.claimArmored?'Backing out of receiving bay':'Clearing the moor'})[phase]:e.claimPassage?'Crossing the jump gate':'Hauling on the claim route';
  }
- if(e.tidalGuns||e.tidalPursuit)Object.assign(e.scanReport,{ship:e.vesselClass,role:'Capital ship',shieldType:e.shield>0?e.scanReport.shieldType:'No shield fitted',capacitor:null});
+ if(e.tidalGuns||e.tidalPursuit||e.recoveryCapital&&cedarGunLayout(e))Object.assign(e.scanReport,{ship:e.vesselClass,role:'Capital ship',shieldType:e.shield>0?e.scanReport.shieldType:'No shield fitted',capacitor:null});
  if(e.prisonBatteries)Object.assign(e.scanReport,{ship:e.vesselClass,role:'Prison transport',shieldType:'No shield fitted'});
  if(e.freightPods)Object.assign(e.scanReport,{ship:e.vesselClass,role:e.convoy||e.freightSlot!==undefined?'Convoy transport':'Freight transport',destination:DisplayNames.text(getE(e.routeDestination)?.name||'Pittsburgh')});
  if(e.freightCrew)e.scanReport.pilot=freightCrews[e.freightCrew].speaker;

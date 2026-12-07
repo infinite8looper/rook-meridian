@@ -312,7 +312,7 @@ function updateDefenseBattery(e,victim,dt){
  }
 }
 function drawDefenseBattery(e,r,t,cut=null){
- if(e.tidalGuns||e.tidalPursuit){visitTidalGuns(e,r,cut);return}
+ if(e.tidalGuns||e.tidalPursuit||e.recoveryCapital&&cedarGunLayout(e)){visitTidalGuns(e,r,cut);return}
  if(e.cedarMissileBattery){visitCedarMissileTurrets(e,r);r.fitting?.(null)}
  if(cedarGunLayout(e)){visitCedarGunTurrets(e,r);return}
  for(let i=0;i<defenseGunCount(e);i++){
