@@ -552,6 +552,13 @@ function rescueOrders(){
  if(s.vigilFold)return badlandsFoldOrders(s);
  if(s.vigilArray&&arrayEngagement(s.phase))return arrayOrders(s);
  if(s.vigilArray?.gateWatch&&s.phase==='prototypes')return [s.vigilArray.breakAt==null?'Listen to the Frostline gate watch.':'Clear the two sentries and six test fighters.',expeditionShips().filter(e=>e.gateOriginal).length+' gate defenders remaining'];
+ if(s.vigilArray?.gateWatch&&s.phase==='codes'){
+  const r=s.vigilArray;
+  if(!r.heard.includes('codes'))return ['Hold at the Frostline gate.','Listen to Ward and Kade.'];
+  const progress=Math.floor(100*clamp((r.clock-r.hackAt)/frostlineHackSeconds,0,1));
+  return ['Defend Strider’s ships.',r.unlockedAt==null?'Kade entering gate codes · '+progress+'%':'Codes accepted · wait for Kade’s clearance.'];
+ }
+ if(s.vigilArray?.gateWatch&&s.phase==='open')return ['Take the Frostline gate.',rescueGate().name];
  if(s.vigilArray&&chartedFrostline()&&s.phase==='fence')return ['Escort Strider’s two cruisers through the mine passage.',s.vigilArray.cruiserTurn?'Follow the white stern lights toward the gate.':'Both cruisers are turning onto the surveyed approach.'];
  if(s.vigilDeparture){
   if(s.phase==='start')return ['Await Kade’s call.','Kade and Ward are forming on your wings.'];

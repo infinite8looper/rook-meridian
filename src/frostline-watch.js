@@ -1,5 +1,6 @@
 'use strict';
 
+const frostlineHackSeconds=50;
 const frostlineGateTimes={fenceChallenge:8.8,fenceReply:6.48,fenceBreak:5.60,fenceGlass:6.08,fenceGuns:8.48,
  fenceWire:7.12,codes:8.08,fenceDigits:6.88,fenceCover:4.56,accepted:4.56};
 function placeFrostlinePlatforms(s){
@@ -57,7 +58,7 @@ function updateFrostlineWatch(s,dt){
   if(!r.secondRelief&&[0,1,2,3].every(i=>s.lost.includes('gatewing'+i))){
    r.secondRelief=true;buildFrostlineWatch(s);save();
   }
-  if(r.clock-r.hackAt>=50){r.unlockedAt??=r.clock;queueFlightOrders(r,'accepted')}
+  if(r.clock-r.hackAt>=frostlineHackSeconds){r.unlockedAt??=r.clock;queueFlightOrders(r,'accepted')}
  }
  playFlightOrders(r,rescueTalk,frostlineGateTimes);
  updateFrostlineRecall(s);

@@ -184,3 +184,23 @@ test('the live sentry calls inside 9 km; Kade and Ward form their own gate appro
  assert.ok(run('Math.abs(gap-1000)<.1&&inFormation&&course>.999'));
  assert.ok(run('Math.abs(codesGap-900)<.1'));
 });
+
+test('the flight orders track the live gate hack, spoken clearance and destination after Continue',()=>{
+ const run=rendezvousPilot();
+ run(`r.heard.push('fence');cross();loadRecord('campaign-33105');
+ flight.pos=V.add(slateSurveyPoint(79750,100,13012),[0,8500,0]);
+ until(()=>r.breakAt!=null);r.inRange=true;
+ for(const e of expeditionShips().filter(e=>e.gateOriginal)){s.lost.push(e.expeditionRole);e.dead=true}
+ until(()=>s.phase==='codes');const beforeCall=rescueOrders().slice();
+ until(()=>r.heard.includes('codes'));until(()=>r.clock-r.hackAt>=30);
+ const during=rescueOrders().slice(),expected=Math.floor(100*(r.clock-r.hackAt)/50);
+ reopen();const resumed=rescueOrders().slice();
+ until(()=>r.unlockedAt!=null);const waiting=rescueOrders().slice();
+ until(()=>s.phase==='open');const cleared=rescueOrders().slice(),pointsToGate=rescueObjective()===rescueGate();`);
+ assert.equal(run('beforeCall[1]'),'Listen to Ward and Kade.');
+ assert.equal(run('during[0]'),'Defend Strider’s ships.');
+ assert.ok(run('expected>=60&&expected<100&&during[1].endsWith(expected+"%")'));
+ assert.equal(run('resumed[1]'),run('during[1]'));
+ assert.match(run('waiting[1]'),/wait for Kade/);
+ assert.ok(run('cleared[0]==="Take the Frostline gate."&&pointsToGate'));
+});
