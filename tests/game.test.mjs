@@ -11411,6 +11411,7 @@ test('Strider takes all four escorts below the repair rock before turning toward
  p.mission={source:'story',index:10,step:4,system:p.system,ferryOrigin:'Texas',rescueRevision:1};spawnLocal();enterFlight();
  let s=expeditionState(),r=s.vigilFold,port=laneRoutePort('Buffalo Base'),lead=expeditionShip('striderFighter'),shortest=Infinity;
  const watch=expeditionShips().filter(e=>e.watchSlot!=null||e===lead);
+ maneuver('formation',lead);
  for(let i=0;i<1150;i++){
   updateRadio(.05);updateRescueFlight(.05);for(const e of watch)moveBadlandsFold(e,s,.05);
   if(r.splitAt!=null)for(const e of watch)shortest=Math.min(shortest,dist(e.pos,port.pos));
