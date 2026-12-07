@@ -47,23 +47,30 @@ function fitRegionalFighter(e,hull,difficulty,slot){
  const guns=localCombatGuns(e,hull);e.gunIndex=guns[(hash(e.name)+slot)%guns.length];
 }
 function npcSalvoDamage(e,weapon,count){
- if(e.foundryPass!==undefined||e.prisonBatteries)return weapon.damage;
+ if(e.escortFit||e.foundryPass!==undefined||e.prisonBatteries||e.cityPatrol||e.outerGuard!=null||e.frontierSlot!=null)return weapon.damage;
  // Different guns retain their individual yield. Multiple mounts add firepower
  // while sharing the power supply of one ship.
  const output=Math.min(.88,.60+.030*npcCombatTier(e));
  return weapon.damage*output/Math.sqrt(Math.max(1,count)*.65+.35);
 }
 function npcWeaponMounts(e,includeDestroyed=false){
+ if(e.cityGun!=null||e.outerBattery!=null)return Array.from({length:defenseGunCount(e)},(_,i)=>sphereEmitterMount(e,i))
+  .filter(m=>includeDestroyed||e.fittingHealth?.[m.key]!==0);
+ if(surveyedBuiltGate(e))return builtGateGunMounts(e,includeDestroyed);
+ if(e.rift5Docks)return rift5StationMounts(e,includeDestroyed);
  if(e.companyPlatform)return companyPlatformMounts(e,false,includeDestroyed);
  if(e.rockPlatform)return rockGunMounts.filter(m=>m.slot<defenseGunCount(e)&&(includeDestroyed||e.fittingHealth?.[m.key]!==0));
  if(cedarGunLayout(e))return cedarBatteryMounts(e,includeDestroyed);
  if(e.foundryBattery)return Landmarks.foundryBattery().seats.map((seat,slot)=>({index:e.gunIndex,slot,key:'t'+slot,turret:true,
   label:(seat[1]>0?'Upper':'Keel')+' carriage '+(slot+1)}));
  if(twinBatteryShip(e))return [0,1].map(slot=>({index:e.gunIndex,slot,key:'t'+slot,turret:true,label:slot?'Port battery':'Starboard battery'}));
- const hull=U.ships[e.hullIndex??e.model],count=e.structure||e.capital?1:e.gunSlots===0?0:Math.max(1,Math.min(e.gunSlots??Infinity,hull?.mounts||1)),primary=U.guns[e.gunIndex||0]?e.gunIndex||0:0;
+ const hull=npcHullSpec(e),count=e.structure||e.capital?1:e.gunSlots===0?0:Math.max(1,Math.min(e.gunSlots??Infinity,hull?.mounts||1)),primary=U.guns[e.gunIndex||0]?e.gunIndex||0:0;
  const pool=localCombatGuns(e,hull);
  const seed=hash(e.loadoutName||e.name),indices=Array.from({length:count},(_,slot)=>e.gunLoadout?.[slot]??(slot===0||!pool.length?primary:pool[(seed+slot)%pool.length]));
- const mounts=indices.map((index,slot)=>({index,slot,key:String(slot),turret:false,label:'Gun '+(slot+1)}));
+ const mounts=indices.map((index,i)=>{
+  const slot=e.escortFit?.role==='otto'&&i===2?4:i;
+  return {index,slot,key:String(i),turret:false,label:'Gun '+(slot+1)};
+ });
  const cache=regionalCombatProfile().turrets,limit=Math.min(e.fitClass??10,hull?.weaponClass||1,npcCombatTier(e));
  if(!cache.has(limit)){
   const available=i=>U.guns[i].turret&&!U.guns[i].missionLoot&&U.guns[i].tier<=limit;
@@ -78,6 +85,8 @@ function npcWeaponMounts(e,includeDestroyed=false){
 // Surveyed loadouts identify the launcher separately from its magazine. The two
 // racks stay on distinct sockets even when the opposite case is destroyed.
 function npcLauncherMounts(e,includeDestroyed=false){
+ if(e.escortFit)return sphereEscortLaunchers(e).filter(m=>includeDestroyed||e.fittingHealth?.[m.key]!==0);
+ if(e.rift5Docks||surveyedBuiltGate(e))return [];
  if(e.companyPlatform)return companyPlatformMounts(e,true,includeDestroyed);
  if(e.cedarMissileBattery)return cedarMissileMounts.filter(m=>includeDestroyed||e.fittingHealth?.[m.key]!==0);
  const mounts=[];
@@ -92,6 +101,7 @@ function npcLauncherMounts(e,includeDestroyed=false){
  return mounts;
 }
 function npcLauncherRack(e,key){
+ if(e.escortFit)return sphereEscortRack(e,key);
  if(e.companyPlatform)return companyGunPose(e,companyMounts.find(m=>m.key===key));
  if(e.cedarMissileBattery)return cedarTurretPose(e,cedarMissileMounts.find(m=>m.key===key));
  if(key==='depotTube')return starkillerRack(e);
@@ -107,10 +117,11 @@ function npcFittingConditionScale(mount){
  return mount.spec||mount.launcher?npcFittingStrength(mount):gunConditionScale(mount.index);
 }
 function hasTargetableFittings(e){
- if(e.companyPlatform)return true;
+ if(e.cityGun!=null)return true;
+ if(e.tidalPursuit||e.companyPlatform||e.rift5Docks||surveyedBuiltGate(e))return true;
  if(e.rockPlatform)return true;
  return (e.kind==='enemy'||e.kind==='traffic'||e.kind==='escort'&&e.depotTube)&&isFlightVessel(e)&&
-  !e.capital&&!e.prisonTransport&&!e.kesselHull&&!twinBatteryShip(e)&&!!U.ships[e.model];
+  !e.capital&&!e.prisonTransport&&!e.kesselHull&&!twinBatteryShip(e)&&!!(e.npcHull||U.ships[e.model]);
 }
 // Existing saves, salvage canisters and mission snapshots express a gun's
 // wear in these units. A given fraction has the same meaning on any hull.
@@ -169,6 +180,12 @@ function updateNpcEquipment(e,axis,dt,targetShip=null){
  }
 }
 function npcMountPose(e,mount,mounts,fallback){
+ if(e.cityGun!=null||e.outerBattery!=null){
+  const pose=defenseBatteryPose(e,mount.slot);
+  return {...pose,center:pose.breech,targetPoint:V.mix(pose.breech,pose.muzzle,.55),socketBasis:pose.b};
+ }
+ if(surveyedBuiltGate(e))return builtGateGunPose(e,mount);
+ if(e.rift5Docks)return rift5StationGunPose(e,mount);
  if(e.companyPlatform)return companyGunPose(e,mount);
  if(e.rockPlatform)return rockGunPose(e,mount);
  if(mount.spec&&cedarGunLayout(e))return cedarGunPose(e,mount);
@@ -179,8 +196,9 @@ function npcMountPose(e,mount,mounts,fallback){
 }
 // Weapon timers use elapsed simulation time, including time spent out of arc,
 // in transit or away from combat. Idle ships need no weapon state.
+function npcHullSpec(e){return e.npcHull||U.ships[e.hullIndex??e.model]}
 function npcWeaponHull(e){
- return e.structure||e.capital?null:U.ships[e.hullIndex??e.model];
+ return e.structure||e.capital?null:npcHullSpec(e);
 }
 function npcWeaponRecharge(e){
  const hull=npcWeaponHull(e);
@@ -190,7 +208,9 @@ function npcWeaponBank(e){
  return e.weaponBank??={time:0,ready:{},energy:100,recharge:npcWeaponRecharge(e),first:0};
 }
 function advanceNpcWeapons(e,dt){
+ if(e.escortFit){npcWeaponBank(e);advanceSphereEscortGuns(e,dt)}
  if(e.rackFeed>0)e.rackFeed=Math.max(0,e.rackFeed-dt);
+ if(e.frontierSlot!=null)updateSphereInterceptor(e,dt);
  const bank=e.weaponBank;if(!bank)return;
  bank.time+=dt;
  bank.recharge=npcWeaponRecharge(e);
@@ -203,10 +223,17 @@ function fireNpcGuns(e,axis,victim,turretsOnly=false,aimPoint=null,dt=0){
  let fired=0,firstWeapon,waiting=null;
  for(let n=0;n<mounts.length;n++){
   const slot=(bank.first+n)%mounts.length,mount=mounts[slot],spec=U.guns[mount.index],ready=bank.ready[mount.key];
+  if(e.escortFit&&(!e.escortFit.guns?.[mount.key]?.ready||!aimPoint||dist(e.pos,aimPoint)>=spec.range*e.escortFit.rangeFactor))continue;
   if(e.fittingHealth?.[mount.key]===0||ready>bank.time+1e-8)continue;
   if(!mount.turret&&(turretsOnly||!e.structure&&!e.capital&&V.dot(basis[2],axis)<Math.cos(Math.PI/5)))continue;
-  const pose=npcMountPose(e,mount,mounts,axis),shotAxis=pose.axis,origin=pose.muzzle;
-  if(aimPoint&&dist(origin,aimPoint)>spec.range)continue;
+  const pose=npcMountPose(e,mount,mounts,axis),origin=pose.muzzle;
+  let shotAxis=pose.axis;
+  if(sphereInterceptor(e)||e.frontierSlot!=null){
+   if(!aimPoint||!bank.guard?.slots[slot]?.ready)continue;
+   const direction=V.unit(V.sub(aimPoint,origin));
+   if(V.dot(shotAxis,direction)<Math.cos(Math.PI/60))continue;
+   shotAxis=direction;
+  }else if(aimPoint&&dist(origin,aimPoint)>spec.range)continue;
   if(mount.turret&&!e.capital){
    const mesh=e.prisonBatteries?Landmarks.prisonTransport():shipMesh(e.model);
    if(!weaponArcAllows(axis,true,mount.slot,pose.socketBasis)||turretHullMask(e.model,mount.slot,e.scale||pilotHullScale,localWeaponAxis(shotAxis,basis),Infinity,mesh)||turretHullMask(e.model,mount.slot,e.scale||pilotHullScale,localWeaponAxis(axis,basis),Infinity,mesh))continue;
@@ -230,6 +257,9 @@ function fireNpcGuns(e,axis,victim,turretsOnly=false,aimPoint=null,dt=0){
   const damage=npcSalvoDamage(e,spec,mounts.length);
   markMountFired(e,mount.key);e.mountAxes=e.mountAxes||{};e.mountAxes[mount.key]=shotAxis.slice();
   const shot={who:'enemy',ttl:spec.range/spec.projectileSpeed,radius:1.6,damage,shieldDamage:damage*(spec.shieldDamage||spec.damage)/spec.damage,col:spec.color,weaponKind:spec.kind,victim:victim?.id,source:e.id,weaponIndex:mount.index,mount:mount.key};
+  if(e.escortFit){shot.escortRound=e.escortFit.role;shot.escortTarget=victim?.expeditionRole}
+  if(sphereInterceptor(e)){shot.emitterRole=e.expeditionRole;shot.emitterTarget=victim?.expeditionRole||'pilot'}
+  if(e.frontierSlot!=null)shot.frontierGunSlot=e.frontierSlot;
   if(e.raidPilot&&e.outlawRole==='wing0')shot.lanternRaidLeader=true;
   if(spec.beam){const end=V.add(origin,V.mul(shotAxis,spec.range)),hit=projectileImpact(shot,origin,end);beamShots.push({from:origin,to:hit?.point||end,born:simTime,life:spec.beamLife||.18,color:spec.color,width:spec.beamWidth||.3,split:spec.splitBeam?equipmentAimBasis(shotAxis,basis,mount.turret&&mount.slot%2===1)[0]:null,source:e.id,mount:mount.key});if(hit)applyProjectileImpact(shot,hit);}
   else launchBolt(origin,V.mul(shotAxis,spec.projectileSpeed),shot);
@@ -241,6 +271,8 @@ function fireNpcGuns(e,axis,victim,turretsOnly=false,aimPoint=null,dt=0){
 }
 
 function fireCombatSalvo(e,aimPoint,victim,dt){
+ if(e.escortFit){fireSphereEscortGuns(e,victim,dt);return}
+ if(sphereInterceptor(e)||e.frontierSlot!=null){fireSphereInterceptor(e,victim||flight,dt);return}
  if(e.fire>0)return;
  const vec=V.sub(aimPoint,e.pos),range=V.len(vec),axis=V.unit(vec),tier=npcCombatTier(e),bank=e.weaponBank;
  if(e.foundryPass!==undefined){fireFoundryBurst(e,axis,aimPoint,victim,dt);return}

@@ -26,6 +26,7 @@ function packetRoute(e){return localPacketRoutes().find(r=>r.id===e.walkerPacket
 function flyWalkerPacket(e,dt){
  const route=packetRoute(e),hub=laneRoutePort(route.hub),fold=laneRoutePort(route.fold);
  if(!hub||!fold)return;
+ if(e.packetPassage||e.packetOutbound&&e.packetLeg>=route.segments.length)holdHoleTerminal(fold,e.pos);
  if(e.packetPassage){
   const s=e.packetPassage;
   if(s.align>0){

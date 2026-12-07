@@ -128,6 +128,19 @@ function enterHearthReunion(){
  p.mission.arrivalsPardon=true;
  log('Solitary Star awarded · presidential pardon issued on Hearth.');
 }
+// M13 files history 31325 on entering the bar. The pardon and completed
+// chapter are durable even after ordinary flight-history lines age out.
+function hearthReunionLog(){
+ if(p.slot!=='classic'||(!p.pardonGranted&&p.chapter<13))return '';
+ const lines=[
+  'Ward put his Solitary Star on the table next to mine. Kade kept hers pinned to her coat. Ivers signed all three pardons. Ward asked the barman for an envelope before he put his back in his pocket.',
+  'Hasumi went home to help open the ports again. Tobin is out of the service. I can send his next letter straight to the shop. There’s still no word from von Kessel. I’ve seen him get out of worse places.',
+  'The last Choir ships went through the gate. Orrel left people on watch there.'
+ ];
+ if(p.orderContact===true)lines.push('I took Orrel’s number. If a pilot comes to me about a missing ship, we can call him together.');
+ if(p.orderContact===false)lines.push('I left Orrel’s number at the bar. The barman knows where to find it if I ask.');
+ return '<details class="section"><summary>Hearth · After the watch</summary><p class="dim">Elias Rook · Personal flight log</p>'+lines.map(line=>'<p>'+esc(line)+'</p>').join('')+'</details>';
+}
 function evacuationLines(room){
  if(room==='home')return ['bulletin','pardon','toast','change','window','neither','wardBar','medal','glance','coat','recovery','terms',p.orderContact?'keep':'later',p.orderContact?'replyKeep':'replyLater','envoy','introduction','free'];
  if(room==='offer')return [...(p.evacDeferred?['secondLook']:['map',p.lairReading==='tape'?'benchTape':'benchPhoto','pin','bearing','walk','counter']),
@@ -378,13 +391,24 @@ function moveEvacuationShip(e,dt){
  const slot=role==='kade'?[88,35,110]:role==='ward'?[-90,30,84]:role==='otto'?[170,60,-70]:role==='orrel'?[-170,45,-70]:[(Number(role.slice(-1))-1)*115,-55,-200];
  followWingSlot(e,dt,slot);return true;
 }
+// M13 Act_AdjHealth adds three quarters of maximum hull to each surviving allied mission ship.
+function repairEvacuationWing(){
+ for(const ally of expeditionShips())if(!ally.expeditionFoe){
+  ally.health=Math.min(ally.maxHealth,ally.health+.75*ally.maxHealth);
+ }
+}
 function evacuationCasualty(e){
  const s=expeditionState(),role=e.expeditionRole;
- if(s.outerFlight){
-  const call=[null,'outerLostKiln','outerLostLantern','outerLostAmber'][e.outerPair];
-  if(call)queueFlightOrders(s.outerFlight,call);
+ if(s.gateSortie||s.outerFlight||s.innerFlight){
+  if(s.lost.includes(role))return true;
+  // The approach watches begin on entry. Inside, the breakout transmission
+  // arms a fresh set two seconds after entry. A reserve bomber has no call.
+  if(s.outerFlight||s.innerFlight?.intro){
+   const wing=[null,'Kiln','Lantern','Amber'][e.outerPair??e.innerGroup];
+   if(wing&&expeditionShip('kade'))queueFlightOrders(s.outerFlight||s.innerFlight,'lost'+wing+(e.passSlot?'Two':'Lead'));
+  }
+  s.lost.push(role);delete s.ships[role];save();return true;
  }
- if(s.gateSortie||s.outerFlight||s.innerFlight){s.lost.push(role);delete s.ships[role];save();return true}
  if(s.liftRun){
   if(e.evacTransport&&s.liftCheckpoint){retryExpeditionFlight('liftCheckpoint');notify('The survey lighter was lost · flight recorder restored');return true}
   s.lost.push(role);delete s.ships[role];save();return true;

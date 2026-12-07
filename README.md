@@ -949,7 +949,7 @@ The Badlands dealer sells a four-gun Morrowglass interceptor and its violet clas
 | --- | --- |
 | ![Ivers testing the chancellor’s story through the infirmary glass](https://infinite8looper.github.io/rook-meridian/previews/frostline-ward.webp?capture=55f793ac9bd6af32) | ![The Greyfin in the outbound Frostline corridor](https://infinite8looper.github.io/rook-meridian/previews/greyfin-escape.webp?capture=f498b0b93ee8bf7d) |
 
-On departure, Greyfin and Downriver lead their surviving escorts back across the cloud. Ward patrols close on the convoy, and a gunboat appears on the gate approach just before five Choir fighters break cover. Captain Rusk tries to get three evacuation boats clear of Downriver. You can draw fighters away from the boats. When Greyfin breaks formation, keep an eye on the second dreadnought. [Downriver under fire](https://infinite8looper.github.io/rook-meridian/previews/downriver-gate-fire.webp?capture=80152672fd2faa1a) · [Greyfin’s final approach](https://infinite8looper.github.io/rook-meridian/previews/greyfin-final-run.webp?capture=a416f25228c117aa) Kade flies the president home and Ward brings the infirmary recorder aboard Night Ferry.
+On departure, Greyfin and Downriver lead their surviving escorts back across the cloud. Ward patrols close on the convoy, and a gunboat appears on the gate approach just before five Choir fighters break cover. Captain Rusk tries to get three evacuation boats clear of Downriver. You can draw fighters away from the boats. When Greyfin breaks formation, keep an eye on the second dreadnought. [Downriver under fire](https://infinite8looper.github.io/rook-meridian/previews/downriver-gate-fire.webp?capture=80152672fd2faa1a) · [Greyfin’s final approach](https://infinite8looper.github.io/rook-meridian/previews/greyfin-final-run.webp?capture=a416f25228c117aa)
 
 Back in Meridian, the mine passage opens onto three cruisers and the dreadnought Helmstead. Get Ivers through their screen and dock with Night Ferry to receive 10,000 credits. On the recovery deck, the president asks Orrel for a chair and for the names of the people who brought her home. [Night Ferry breaking cover](https://infinite8looper.github.io/rook-meridian/previews/night-ferry-recovery.webp?capture=4841523b72912505) · [Ivers meets Orrel](https://infinite8looper.github.io/rook-meridian/previews/night-ferry-introduction.webp?capture=84d5763654244836)
 
@@ -1007,11 +1007,11 @@ Beyond the gate, Kade and Orrel follow a bearing past the ochre moon. Join forma
 | --- | --- |
 | ![The ochre moon through Rook’s forward canopy](https://infinite8looper.github.io/rook-meridian/previews/sphere-ochre-moon.webp?capture=e99c05ca2f55163b) | ![A yellow power band between armor plates on a live generator](https://infinite8looper.github.io/rook-meridian/previews/sphere-outer-generator.webp?capture=5aad23a9c4fcdfd8) |
 
-| The energized outer airlock | A turret built into the wall |
+| The outer airlock opening beneath Rook | A turret built into the wall |
 | --- | --- |
-| ![The shield over the physical opening in the sphere](https://infinite8looper.github.io/rook-meridian/previews/sphere-outer-airlock.webp?capture=d519c56dd7d1f96a) | ![A surface gun on its armored emplacement](https://infinite8looper.github.io/rook-meridian/previews/sphere-wall-emplacement.webp?capture=34af4285ddbd0c6e) |
+| ![Ten pressure panels folding into the sphere during a docking approach](https://infinite8looper.github.io/rook-meridian/previews/sphere-outer-airlock.webp?capture=3d93634a077862b2) | ![A surface gun on its armored emplacement](https://infinite8looper.github.io/rook-meridian/previews/sphere-wall-emplacement.webp?capture=3d93634a077862b2) |
 
-After the last generator breaks, the shield takes five seconds to drain. Select the airlock and use **Dock** to climb clear of the surface, align and descend into the well. You can also fly the opening by hand. Beyond the lock, the green sun lights a field of broken mantle. Ward picks out a city nearly 20 km away. Fifteen platforms cover five power crystals, with eight tracking guns on each platform. Choose two supplies to disable. When their field falls, the Folio takes hold of Rook’s engines.
+After the last generator breaks, the shield takes five seconds to drain. Select the airlock and use **Dock** to climb clear of the surface, align and descend into the well. Ten pressure panels fold inward over 3⅓ seconds. You can also fly the opening by hand. Beyond the lock, the green sun lights a field of broken mantle. Ward picks out a city nearly 20 km away. Fifteen platforms cover five power crystals, with eight tracking guns on each platform. Choose two supplies to disable. When their field falls, the Folio takes hold of Rook’s engines. Kade’s acknowledgment begins an 86.5-second sequence. You can see the Folio discharge from your fitted hull, watch the capital ship cross the mouth of the gate, and hear the surviving flight turn for Hearth. Pause during the sequence to save at that moment, or select **Skip scene** to go straight to the homecoming.
 
 | The receiving airlock | A fragment of the inner mantle |
 | --- | --- |
@@ -1030,6 +1030,16 @@ Two weeks later, Rook returns to the bar where he first met Kade. Orrel offers h
 | ![The evening bulletin shows President Ivers with the two decorated pilots](https://infinite8looper.github.io/rook-meridian/previews/hearth-commendation.webp?capture=d7ee64f63f68e491) | ![Kade introduces the border envoy at the arrivals bar](https://infinite8looper.github.io/rook-meridian/previews/hearth-border-envoy.webp?capture=360bb88abe350941) |
 
 ### Exploring beyond the story
+
+Natural jump holes have local dust, smoke and electrical activity. You can see the cloud narrow as you pass it sideways. Rook records the observed entrance in the notebook, so you can compare it with the far side after crossing.
+
+| Approaching a green jump hole | Crossing from Texas in chase view |
+| --- | --- |
+| ![A green jump hole seen through the cockpit windshield](https://infinite8looper.github.io/rook-meridian/previews/green-jump-hole.webp) | ![The ship flying between the blue walls of a natural jump tunnel](https://infinite8looper.github.io/rook-meridian/previews/natural-jump-tunnel.webp) |
+
+[Fly the approach to an active constructed gate at 2560 × 1440](https://infinite8looper.github.io/rook-meridian/previews/forge-gate-approach.webp). The cage opens its four leaves and lights up in stages as you approach the docking fitting.
+
+Listen to the tunnel wind through the system switch and watch the exhaust fade as the ship brakes at the far opening. [Texas–New York crossing with game audio](https://infinite8looper.github.io/rook-meridian/previews/texas-hole-crossing.mp4)
 
 From Hollow Lantern, Golden Hollow used to span 24° of sky on arrival. It now spans 132°. Its orbital ring is still 4.3 km from the jump exit. Amber Beacon fills 160° of sky as you enter Uncharted Dawn from Hollow Dawn. Select the ring and engage **Dock** to land.
 

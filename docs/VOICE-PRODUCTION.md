@@ -237,3 +237,20 @@ Eight new flight recordings join Voll’s existing surrender call. Sixteen new w
 ### Wager refusal and return visit
 
 Four new Qwen3 recordings give Rook his refusal and the bartender, Rook and Hollis their return exchange. Hollis’s existing reply closes the refusal. In Chrome, all five clips reached their media endings at normal speed with device speech disabled. These additions bring the bank to 1,767 recordings across 55 identities.
+
+### Final assault wing reports
+
+The exterior and city battles use six individual Nami Kade calls for Amber, Kiln and Lantern. Amber Two uses the existing recording from over the ice. The other five use the Kade natural reference and the same Qwen3 Base revision as her finale dialogue. On the listening page, open Nami Kade and search the wing name. The reference, text, model revision and seed for each take are in the installed voice metadata. The game fetches the local MP3 when the call reaches the front of the flight radio queue. [Installed recordings](voice-review.html) · [Kade reference](voice-auditions/kade-natural/nami-kade.mp3)
+
+## The sphere gate film
+
+The 86.5-second film has three stereo stems. The voice track contains 22 original English performances from Ward, Kade, Orrel, Rook and von Kessel. Each enters on the corresponding dialogue start in the original scene. Two separate Orrel takes span the break in his watch order at 55.062 and 57.092 seconds. The on-screen caption uses the same cue table and remains available with voices muted. The encoded voice, score and effects can each seek directly to the saved film time. [Original sound events](https://github.com/TheStarport/freelancer-dethorned/blob/fccdd7c70e9476557f3a39215a98e5fcc1343447/RELEASE/SCRIPTS/STORY/m13_hypergate_scene.thn#L7037-L11837)
+
+The score opens with cello and viola. A two-note harp call passes into horn as the gate opens and returns on harp as the flight heads home. The stems use Meridian’s recorded chamber instruments, seeded engine motion, and the game’s torpedo and hull breakup recordings. The launch begins at 29.187 seconds, the impact at 30.716, and the energy discharges at 31.280 and 33.155. The passing ships enter at 38.312, and a second hull breaks at 48.593. [Instrument and foley credits](../assets/audio/CREDITS.md)
+
+Run the following in the offline Qwen recording environment with the Base model cached and FFmpeg installed. The first command records and mixes the five existing cast references. Omitting `--record` remixes the saved takes alone. The generated performance manifest identifies each model revision, seed, reference and encoded take digest.
+
+```sh
+python scripts/render-sphere-film-sound.py --record --takes voice-production/sphere-gate-film
+node --test tests/sphere-film-sound.test.mjs tests/audio.test.mjs
+```

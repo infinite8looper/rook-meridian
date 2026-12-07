@@ -21,7 +21,9 @@ async function preparePreview(scene){
   flight.direction=V.basis(flight.yaw,flight.pitch);flight.cam=null;
  }
  let paint;
- if(scene.kind==='castProbe'){
+ if(scene.kind==='naturalPassage'){
+  globalThis.passagePilot=naturalPassagePilot();paint=()=>passagePilot.draw();
+ }else if(scene.kind==='castProbe'){
   mission(4,'quillRoom','shop');p.senetPanels='aboard';p.mission.wickPassage=true;spawnLocal();showExpeditionRoom();
   ui.style.visibility='hidden';overlay.style.display='none';
   const full=scene.view==='full',profile=scene.view==='profile';

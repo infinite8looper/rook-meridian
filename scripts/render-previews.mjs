@@ -202,9 +202,18 @@ async function capture(name,url,take){
   if(!ready)throw Error('Game failed to start');
   if(scenes[name]?.visit)await evaluate(await readFile(new URL('./previews/workshop-visit.js',import.meta.url),'utf8'));
   if(scenes[name]?.hearthBar)await evaluate(await readFile(new URL('./previews/bar-visit.js',import.meta.url),'utf8'));
+  const natural=scenes[name]?.kind==='naturalPassage';
+  if(natural)await evaluate(await readFile(new URL('./previews/natural-passage.js',import.meta.url),'utf8'));
   if(take){
    await evaluate(await readFile(new URL('./previews/frostline.js',import.meta.url),'utf8'));
-   if(take==='workshopSound'){
+   if(take==='naturalSound'){
+    const data=await evaluate(`(async()=>{
+     const pilot=naturalPassagePilot();
+     const pcm=await recordGameSound(${scenes[name].motion.frames},i=>pilot.step(i,false),()=>AudioDeck.setVoice(true));
+     pilot.finish();return pcm;
+    })()`);
+    await writeFile(path.join(drafts,name+'.wav'),Buffer.from(data,'base64'));
+   }else if(take==='workshopSound'){
     const data=await evaluate('workshopVisitSound('+JSON.stringify(scenes[name].visit)+')');
     await writeFile(path.join(drafts,name+'.wav'),Buffer.from(data,'base64'));
    }else if(take==='havenSound'||take==='hearthSound'||take==='barSound'){
@@ -266,11 +275,11 @@ async function capture(name,url,take){
    const {frames,hz}=scenes[name].motion,dir=path.join(drafts,name);
    await mkdir(dir);
    const haven=scenes[name].havenOpening!=null,hearth=scenes[name].hearthArrival!=null,bar=!!scenes[name].hearthBar,visit=scenes[name].visit,opening=haven||hearth||bar||!!visit;
-   const film=scenes[name].kind==='tobinHome'?senetTurnFilm(evaluate):visit?await workshopFilm(evaluate,visit,hz):bar?await barFilm(evaluate):hearth?await hearthFilm(evaluate):haven?await havenFilm(evaluate):scenes[name].depot?depotFilm(evaluate):scenes[name].foundryCasualty?foundryFilm(evaluate):scenes[name].kind==='custody'?valveFilm(evaluate,scenes[name].shot==='trolley'):await projectorFilm(evaluate);
+   const film=natural?{frame:i=>evaluate('passagePilot.step('+i+',true)'),finish:()=>evaluate('passagePilot.finish()')}:scenes[name].kind==='tobinHome'?senetTurnFilm(evaluate):visit?await workshopFilm(evaluate,visit,hz):bar?await barFilm(evaluate):hearth?await hearthFilm(evaluate):haven?await havenFilm(evaluate):scenes[name].depot?depotFilm(evaluate):scenes[name].foundryCasualty?foundryFilm(evaluate):scenes[name].kind==='custody'?valveFilm(evaluate,scenes[name].shot==='trolley'):await projectorFilm(evaluate);
    const lossless=!!scenes[name].losslessFrames,imageExt=lossless?'png':'jpg';
    for(let i=0;i<frames;i++){
     if(i===0||i%120===0)console.log(name+' frame '+(i+1)+' / '+frames);
-    if(!opening||i)await evaluate('gameLoop(lastRender+1000/'+hz+')');
+    if(!natural&&(!opening||i))await evaluate('gameLoop(lastRender+1000/'+hz+')');
     await film.frame(i);
     if(verifyPixels)await checkDrawingBuffer();
     const {data}=await send('Page.captureScreenshot',lossless?{format:'png'}:{format:'jpeg',quality:93});
@@ -279,7 +288,8 @@ async function capture(name,url,take){
    const result=await film.finish();
    if(errors.length)throw Error(errors.join('\n'));
    if(opening)await capture(name,url,visit?'workshopSound':bar?'barSound':hearth?'hearthSound':'havenSound');
-   const audio=opening?['-i',path.join(drafts,name+'.wav'),'-map','0:v','-map','1:a','-c:a','aac','-b:a','160k','-af','apad','-t',String(frames/hz)]:['-an'];
+   if(natural)await capture(name,url,'naturalSound');
+   const audio=opening||natural?['-i',path.join(drafts,name+'.wav'),'-map','0:v','-map','1:a','-c:a','aac','-b:a','160k','-af','apad','-t',String(frames/hz)]:['-an'];
    execFileSync('ffmpeg',['-nostdin','-loglevel','error','-framerate',String(hz),'-i','%03d.'+imageExt,...audio,'-c:v','libx264','-crf',lossless?'15':'18','-pix_fmt','yuv420p','-movflags','+faststart',path.join(drafts,previewFilename(name))],{cwd:dir});
    if(opening)verifyRecordedLines(path.join(drafts,previewFilename(name)),root,film.radio);
    console.log('Recorded '+name+' across '+frames+' live frames ('+result+')');return;

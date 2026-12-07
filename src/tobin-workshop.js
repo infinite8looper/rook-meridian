@@ -339,7 +339,6 @@ function buildTobinShop({mesh,box,tube,quad,cap,panel}){
    }
  }
  // The yard door has its own opening, jambs, latch, hinges and glazed top.
- for(const z of [-.574,.452])timber([-3.94,1.138,z],[.19,2.275,.083]);
  timber([-3.94,2.24,-.061],[.19,.087,1.10]);
  for(const h of [.25,1.05,1.88])tube(m,[-3.922,h,.395],[-3.922,h+.084,.395],.014,.014,brass,16);
  // The pressure lines and the caged lamp are on the dry side of the jamb.
@@ -545,7 +544,7 @@ function prepareTobinRoom(){
    const direction=V.basis(-1.08),envelope=parkedEnvelope(direction);
    tobinVisit={mission:m,direction,envelope,plan:portVistaPlan(sys(),port),camera:{eye:[0,0,-4],basis:V.basis(Math.PI)}};
  }
- for(const art of ['greyhaven-counter-materials','greyhaven-door-materials','greyhaven-shipwright','tobin-receipt','tobin-skin','arrival-workwear','arrival-faces','rook-skin','horizon-industrial'])Art.cache('art/'+art+'.webp');
+ for(const art of ['greyhaven-counter-materials','greyhaven-door-materials','greyhaven-jamb-enamel','greyhaven-wet-stone','greyhaven-shipwright','tobin-receipt','tobin-skin','arrival-workwear','arrival-faces','rook-skin','horizon-industrial'])Art.cache('art/'+art+'.webp');
  return tobinVisit;
 }
 function beginTobinWorkshop(line,speaker,spoken){
@@ -619,6 +618,7 @@ function drawTobinRoom(cam,clock,entry,backDoor,shadow){
  const fall=clock*3.25%3.6;
  for(const y of [-1.52,2.08,5.68])r.mesh('Greyhaven descending rain',Landmarks.tobinRain,[0,y-fall,0],1,up,27);
  r.mesh('Tobin equipment counter',Landmarks.tobinWorkshop,[0,0,0],1,up,27,'#ffffff',null,shadow);
+ r.mesh('Greyhaven enamel jambs',Landmarks.tobinYardJambs,[0,0,0],1,up,27);
  r.mesh('Greyhaven public door',Landmarks.tobinDoor,[3.925,.013*(entry?.lift||0),.404],1,V.basis(entry?.door||0),27);
  r.mesh('Greyhaven service door',Landmarks.tobinDoor,[-3.965,0,.395],1,V.basis(backDoor),27);
  r.mesh('Greyhaven shop side passage',Landmarks.tobinPassage,[0,0,0],1,up,27);
@@ -681,7 +681,14 @@ function buildTobinPassage({mesh,box,tube,panel}){
    rod([-6.34,.008,z],[-6.34,.97,z],.025,iron);
    for(const y of [.53,.94])rod([-6.34,y,z],[-6.34,y,z-1.16],.018,rust);
  }
- for(const z of [.65,-4.12,-8.89,-13.66]){
+ // Shielded guide lights face the paving from the uprights of the handrail.
+ for(const z of tobinRailLampZ){
+  box(m,[-6.29,.63,z],[.12,.13,.086],iron);
+  tube(m,[-6.228,.627,z],[-6.192,.610,z],.048,.041,rust,18);
+  tube(m,[-6.193,.610,z],[-6.182,.605,z],.035,.030,'#ffd59a',18,.92);
+  box(m,[-6.216,.676,z],[.089,.010,.114],iron);
+ }
+ for(const z of tobinWalkLampZ){
    tube(m,[-6.35,-1.51,z],[-6.35,2.17,z],.065,.046,iron,16);
    rod([-6.35,2.17,z],[-6.02,2.32,z],.032,iron);
    tube(m,[-6.02,2.18,z],[-6.02,2.32,z],.137,.056,rust,24);
@@ -856,6 +863,7 @@ function renderTobinHome(dt){
  folded[1]+=.145*Math.sin(Math.PI*v.coat);
  drawTobinRoom(cam,clock,null,door,tobinReceivingShadows(rackFloor,heading,folded));
  r.mesh('Greyhaven yard receiving fittings',Landmarks.tobinYardFittings,[0,0,0],1,up,27);
+ r.mesh('Greyhaven wet paving',Landmarks.tobinWalk,[0,0,0],1,up,27,'#ffffff',null,tobinWalkReflections(cam.eye));
  r.glow([-3.56,1.635,-.59],'#ffcb81',.079);
  const courier=Models.names.indexOf('Sounder'),berth=[-26.1,-1.52,-11.8],headingOnPad=V.basis(2.66);
  const datum=.56-pilotHullScale*contactTree(shipMesh(courier)).lo[1];
@@ -904,13 +912,16 @@ function renderTobinHome(dt){
  const settle=arrivalEase(v.walk,0,.23);
  const shoulderCheck=line<5?1:key==='shopClear'?1-returnLook:reaching?(v.doorLook?.shoulderCheck??0)*(1-settle):0;
  const headTilt=key==='shopClear'?-.115*d*returnLook:reaching?(v.doorLook?.tilt??-.115)*(1-settle):0;
+ // She is side-on in the doorway, with her near shoulder between the
+ // breast fastening and the rear yoke. Her feet turn toward the cart on reach.
+ const doorwayYaw=-1.33;
  const group=[
    {role:'rook',pos:rook,yaw:-.86,phase:.61,seatLean:-.12,look:actor==='Elias Rook'?point(tobin,1.49):turn},
    {role:'tobin',pos:tobin,yaw:.55,phase:.24,seatLean:-.23,restHands:true,look:line===16?robe:actor==='Tobin'?point(kade,1.48):turn,
     grips:side=>shifting&&v.rackSlide<.72?V.add(rackEdge(v.rackSlide<.47?1:-1),[0,.012,.052*side]):line>=16&&v.coat<.82?V.add(robe,[-.111,.02,.052*side]):[-.74+side*.16,tobinCounterHeight+.026,-.21+.053*side]},
    {role:'kade',pos:kade,yaw:.13,phase:.73,seatLean:-.23,restHands:true,look:v.coat>0?robe:line>=10?rack:point(tobin,1.5),
     grips:side=>shifting&&v.rackSlide>.47?V.add(rackEdge(1),[0,.014,.047*side]):line>=16?V.add(robe,[.093+.063*side,.037,-.069]):[-.082+.14*side,tobinCounterHeight+.026,-.25]},
-   {role:'senet',pos:senet,chestTurn:(.28-.19*shoulderCheck)*(1-arrivalEase(v.walk,.02,.23)),headTilt,eyeLead:true,neckLimit:.94,yaw:v.walk<1||v.aisle===0?-.94+2.51*arrivalEase(v.walk,0,.23):v.aisle<1?Math.atan2(tangent[0],tangent[2]):-.43,phase:.35,along:v.walk<1?.40*reachCart+1.125*walk:aisle*length,
+   {role:'senet',pos:senet,chestTurn:(.41-.32*shoulderCheck)*(1-arrivalEase(v.walk,.02,.23)),shoulderRise:.025*(1-settle),headTilt,eyeLead:true,neckLimit:1.06,yaw:v.walk<1||v.aisle===0?doorwayYaw+(Math.PI/2-doorwayYaw)*arrivalEase(v.walk,0,.23):v.aisle<1?Math.atan2(tangent[0],tangent[2]):-.43,phase:.35,along:v.walk<1?.40*reachCart+1.125*walk:aisle*length,
     distance:v.walk<1?1.525:length,seatLean:signing?-.48:-.17+.12*d,restHands:atDesk||v.walk>0&&v.walk<1,gripWeight:atDesk?arrivalEase(aisle,.93,1):arrivalEase(v.walk,.03,.23),
     toolHands:v.walk>0&&v.walk<1?()=>[[0,0,-1],[0,1,0],[1,0,0]]:null,fixedToolRoll:v.walk>0&&v.walk<1,
     writingHand:atDesk&&travel<3.9?1:null,grips:atDesk?side=>side>0?V.mix(pencilGrip,[.60,tobinCounterHeight+.039,-.117],arrivalEase(travel,3.72,3.9)):[.384,tobinCounterHeight+.027,.012]:
@@ -930,11 +941,70 @@ function renderTobinHome(dt){
 
 // Drawer cases, conduit and enamel are mounted on the workshop side of the
 // bulkhead. The service walk and apron remain accessible beyond the threshold.
+function buildTobinYardJambs({mesh,tube,quad,cap}){
+ const m=mesh(),height=2.275,paint='#99682f',steel='#534638';
+ m.surfaceAtlas='art/greyhaven-jamb-enamel.webp';m.closedSolids=true;
+ // Unfold around the section so paint chips keep their physical width as
+ // they cross the corner. Each half-height course occupies half the page.
+ const rim=[[-.095,-.039],[.095,-.039],[.099,-.035],[.099,.035],[.095,.039],
+  [-.095,.039],[-.099,.035],[-.099,-.035]];
+ const distances=[0];
+ for(const [i,a] of rim.entries()){
+  const b=rim[(i+1)%rim.length];distances.push(distances[i]+Math.hypot(b[0]-a[0],b[1]-a[1]));
+ }
+ for(const [post,z] of [-.574,.452].entries()){
+  const center=[-3.94,height/2,z],point=(v,y)=>[center[0]+v[0],y,z+v[1]];
+  for(let i=0;i<rim.length;i++){
+   const a=rim[i],b=rim[(i+1)%rim.length],du=b[0]-a[0],dv=b[1]-a[1],length=distances[i+1]-distances[i];
+   for(let course=0;course<2;course++){
+    const y0=height*course/2,y1=y0+height/2,start=m.p.length;
+    quad(m,point(a,y0),point(b,y0),point(b,y1),point(a,y1),paint,0,center);
+    mapSurfaceTriangles(m,start,m.p.length,(x,y,depth)=>{
+     const along=((x-center[0]-a[0])*du+(depth-z-a[1])*dv)/length;
+     const around=(distances[i]+along)/distances.at(-1);
+     const strip=post?course:1-course,down=post?(y-y0)/(y1-y0):(y1-y)/(y1-y0);
+     return [(strip*1024+3+1018*(post?1-around:around))/2048,(128+3+1914*down)/2048];
+    });
+   }
+  }
+  for(const y of [0,height])cap(m,rim.map(v=>point(v,y)),steel,0,center);
+  // Countersunk machine screws fix the folded face to the concealed framing.
+  for(const [index,y] of [.18,.63,1.02,1.43,1.76,2.13].entries()){
+   const face=center[0]+.099;
+   const radius=.0070,slot=.00068,angle=index*.71+post*1.56;
+   const inner=[face-.001,y,z];
+   tube(m,inner,[face+.00025,y,z],radius+.0004,radius,'#302b26',48);
+   const start=m.p.length;
+   // Two domed segments above the slot floor. A driver contacts the actual
+   // vertical walls, visible below the rounded lip when viewed obliquely.
+   for(const sign of [-1,1]){
+    const lipInterior=[face,y-sign*.003*Math.sin(angle),z+sign*.003*Math.cos(angle)];
+    let prior;
+    for(const r of [slot,.0017,.0036,.0054,.0064,radius]){
+     const edge=Math.asin(slot/r),crown=.00034+.0015*(1-(r/radius)**2);
+     const row=Array.from({length:25},(_,k)=>{
+      const a=angle+sign*(edge+(Math.PI-2*edge)*k/24);
+      return [face+crown,y+r*Math.cos(a),z+r*Math.sin(a)];
+     });
+     if(prior){
+      for(let k=1;k<row.length;k++)quad(m,prior[k-1],row[k-1],row[k],prior[k],steel,0,inner);
+      for(const k of [0,24]){
+       const a=prior[k],b=row[k];
+       quad(m,a,b,[face+.00025,b[1],b[2]],[face+.00025,a[1],a[2]],steel,0,lipInterior);
+      }
+     }
+     prior=row;
+    }
+   }
+   mapSurfaceTriangles(m,start,m.p.length,(x,Y,Z)=>[(64+55*(Y-y)/radius)/2048,(64+55*(Z-z)/radius)/2048]);
+  }
+ }
+ return m;
+}
 function buildTobinYardFittings({mesh,box,tube,quad,panel}){
  const m=mesh(),bronze='#93724d',steel='#5f6360',dark='#403c35';
  m.surfaceAtlas='art/greyhaven-door-materials.webp';m.closedSolids=true;
  const rod=(a,b,r,color,n=12)=>tube(m,a,b,r,r,color,n);
- for(const z of [-.574,.452])panel(m,[-3.855,1.116,z],[.034,2.219,.065],bronze,0);
  const x=-3.17,z=-.86;
  panel(m,[x,.65,z],[.62,1.3,.25],dark,1);
  panel(m,[x,1.309,z],[.658,.027,.277],steel,1);
@@ -993,12 +1063,6 @@ function buildTobinYardFittings({mesh,box,tube,quad,panel}){
    }
    for(const h of [1.39,1.48,1.77,1.83,2.07])tube(m,[X,h,Z],[X,h+.024,Z],.024,.024,bronze,16);
  }
- // Beside the grated strip, successive stone courses have real drainage
- // joints. A receding wet highlight belongs to each slab in world space.
- for(let i=0;i<22;i++)for(let j=0;j<3;j++){
-   const X=-4.45-j*.61,Z=.38-i*.68+(j%2)*.23;
-   panel(m,[X,.011,Z],[.603,.023,.674],steel,2);
- }
  // The crane bridge connects to the repair galleries across the parked
  // packet. Recessed glazing, travelling gear and stack crowns break the skyline.
  panel(m,[-30,-1.74,-13],[25,.44,29],steel,2);
@@ -1019,6 +1083,49 @@ function buildTobinYardFittings({mesh,box,tube,quad,panel}){
    box(m,[x,(top-1.52)/2,z],[4.2,top+1.52,4.37],'#6d7c86');
    tube(m,[x,top-.12,z],[x,top+1.08+(j%3)*.92,z],.36,.23,'#71818a',16);
    for(let i=0;i<4;i++)box(m,[x+2.13,top-.39,z-1.48+i*.95],[.035,.36,.67],'#b2ac97',.15);
+ }
+ return m;
+}
+
+// The mounted rail lights and overhead shades have a reflected image
+// on its rain-soaked surface. Both renderers sample this map in world metres.
+const tobinWalkLampZ=[.65,-4.12,-8.89,-13.66];
+const tobinRailLampZ=[3,6,9,12].map(i=>1.18-i*1.16);
+const tobinWalkLights=[...tobinWalkLampZ.map(z=>[-6.02,2.168,z,.122]),...tobinRailLampZ.map(z=>[-6.182,.605,z,.035])];
+const tobinWalkTop=.0225;
+let tobinWalkLight;
+function tobinWalkReflections(eye){
+ if(!tobinWalkLight){
+  const w=104,h=832;
+  tobinWalkLight={w,h,x0:-6.06,z0:-14.75,density:52,planeY:tobinWalkTop,
+   pixels:new Uint8Array(w*h).fill(255),revision:0,layer:'Greyhaven wet paving'};
+ }
+ reflectDeckLamps(tobinWalkLight,eye,tobinWalkLights,tobinWalkTop);
+ return tobinWalkLight;
+}
+function buildTobinWalk({mesh,quad,cap}){
+ const m=mesh(),stone='#505457',rng=seeded('Greyhaven quarried walkway');
+ m.surfaceAtlas='art/greyhaven-wet-stone.webp';m.closedSolids=true;
+ for(let i=0;i<22;i++)for(let j=0;j<3;j++){
+  const x=-4.45-j*.61,z=.38-i*.68+(j%2)*.23,halfX=.3015,halfZ=.337;
+  const chip=Array.from({length:4},()=>.004+.019*rng());
+  const edge=[[-halfX+chip[0],-halfZ],[halfX-chip[1],-halfZ],[halfX,-halfZ+chip[1]],
+   [halfX,halfZ-chip[2]],[halfX-chip[2],halfZ],[-halfX+chip[3],halfZ],[-halfX,halfZ-chip[3]],[-halfX,-halfZ+chip[0]]];
+  const inside=[x,0,z],ring=(y,f)=>edge.map(([dx,dz])=>[x+dx*f,y,z+dz*f]);
+  const low=ring(-.001,1),lip=ring(tobinWalkTop-.004,1),top=ring(tobinWalkTop,.984);
+  const first=m.p.length;
+  for(let k=0;k<8;k++){
+   const n=(k+1)%8;
+   quad(m,low[k],low[n],lip[n],lip[k],stone,0,inside);
+   quad(m,lip[k],lip[n],top[n],top[k],stone,0,inside);
+  }
+  cap(m,low,stone,0,inside);cap(m,top,stone,0,inside);
+  const tile=Math.floor(16*rng()),turn=Math.floor(4*rng());
+  mapSurfaceTriangles(m,first,m.p.length,(X,Y,Z)=>{
+   const u=.5+(X-x)/(2*halfX),v=.5+(Z-z)/(2*halfZ);
+   const U=[u,v,1-u,1-v][turn],V=[v,1-u,1-v,u][turn];
+   return [(tile%4+.004+.992*U)/4,(Math.floor(tile/4)+.004+.992*V)/4];
+  });
  }
  return m;
 }

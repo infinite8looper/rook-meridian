@@ -178,6 +178,7 @@ function updateMiningCells(){
 // the surveyed range. Barren rocks and all static rock release nothing.
 function updateFrontierMining(dt){
  if(!liveMining.length)return;
+ if(chartedTexasFields()){updateTexasDebris(dt);return}
  const site=liveMining.find(f=>insideMining(f,flight.pos)),prior=flight.miningDrift;
  if(prior&&prior.site!==site){for(const piece of prior.pieces)if(piece.entity)piece.entity.dead=true;delete flight.miningDrift}
  if(site){

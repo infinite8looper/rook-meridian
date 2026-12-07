@@ -52,6 +52,7 @@ function populateSilvertonField(){
 function huntShip(role){return world.find(e=>e.huntRole===role&&!e.dead)}
 
 function snapshotHunt(){
+  rememberAshbyPod();
   const s=p.mission?.hunt;if(!s||p.system!=='Colorado')return;
   if(brasswaterPatrol()&&(step()?.kind==='hunt'||recoveringAshby())&&world.some(e=>e.huntRole)){rememberFieldFlight(s);rememberWardMissile(s)}
   for(const e of world)if(e.huntRole&&!e.dead){

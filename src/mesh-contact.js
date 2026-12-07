@@ -225,9 +225,9 @@ function sweepHullSphere(hull,from,to,basis,scale,center,radius){
 }
 
 const asteroidVariants=new WeakMap();
-function asteroidTemplate(e){if(e.riftSpike)return Landmarks.riftSpike();if(e.siltStone)return Landmarks.siltShale(e.model);if(e.colonyPlate)return Landmarks.alboradaScrap(e.model);if(e.mantleCell||e.organicStone)return Landmarks.mantleFragment(e.model);if(e.prisonIceCell||e.outerRockCell&&e.ice)return Landmarks.prisonIce(e.model);return Models.rock((e.model??0)+11,e.ice,e.wagerTailings,e.verdantStone,e.walkerGeology)}
+function asteroidTemplate(e){if(e.texasScrap)return texasDebrisModel(e.texasScrap).mesh;if(e.riftSpike)return Landmarks.riftSpike();if(e.siltStone)return Landmarks.siltShale(e.model);if(e.colonyPlate)return Landmarks.alboradaScrap(e.model);if(e.mantleCell||e.organicStone)return Landmarks.mantleFragment(e.model);if(e.prisonIceCell||e.outerRockCell&&e.ice)return Landmarks.prisonIce(e.model);return Models.rock((e.model??0)+11,e.ice,e.wagerTailings,e.verdantStone,e.walkerGeology)}
 function asteroidVariant(e){
- if(e.geologySeed==null||e.colonyPlate||e.riftSpike)return null;
+ if(e.geologySeed==null||e.colonyPlate||e.riftSpike||e.texasScrap)return null;
  let variant=asteroidVariants.get(e);
  if(!variant){
   const rand=seeded('geology/'+e.geologySeed),angle=rand()*Math.PI*2,y=rand()*2-1,xz=Math.sqrt(1-y*y);
@@ -341,11 +341,11 @@ function sweepFlightSolids(from,to,dt=0){
  for(const e of world){
   if(e.dead)continue;
   const port=hasFixedBerth(e),ring=e.oreAid||e.kind==='gate'||e.kind==='lane',rock=e.kind==='rock',slip=e.kind==='kesselFrame';
-  const strike=hasStrikeGeometry(e),receiver=e.surveySite||e.surveyRecorder,derelict=e.recoveryLog||e.burialSerial&&e.kind==='wreck';
+  const strike=hasStrikeGeometry(e),receiver=e.surveySite||e.surveyRecorder,derelict=e.texasDepot||e.recoveryLog||e.burialSerial&&e.kind==='wreck';
   const trial=e.trialGate!==undefined||e.wagerGate!==undefined||e.wagerSurveyGate!==undefined,collar=fracturedDigCollar(e);
   const wickPiece=e.wickPart!==undefined;
   if(!e.plasmaBattery&&!e.lairFeed&&!e.arrayInstallation&&!e.cedarGenerator&&!e.supplyArm&&!trial&&!collar&&!wickPiece&&!strike&&!port&&!ring&&!rock&&!slip&&!receiver&&!derelict&&!isBorderHardware(e)&&!isFreightCase(e))continue;
-  const bound=wickPiece?wickHullRadius(e):e.supplyArm?3.3*e.scale:trial?e.scale*1.2:strike?strikeRadius(e):e.recoveryLog?contactTree(shipMesh(e.model)).radius*e.scale:isBorderHardware(e)?e.scale*3:isFreightCase(e)?2*e.scale:receiver?e.scale*3.5:collar?45:port?berthOuterRadius(e):ring?e.scale*2.7:rock?e.scale*1.6:e.r+3;
+  const bound=wickPiece?wickHullRadius(e):e.supplyArm?3.3*e.scale:trial?e.scale*1.2:strike?strikeRadius(e):e.recoveryLog?contactTree(shipMesh(e.model)).radius*e.scale:isBorderHardware(e)?e.scale*3:isFreightCase(e)?2*e.scale:receiver?e.scale*3.5:collar?45:port?berthOuterRadius(e):surveyedBuiltGate(e)?e.r:ring?e.scale*2.7:rock?e.scale*1.6:e.r+3;
   if(dist(from,e.pos)>bound+travel+pilotBound)continue;
   if(!moving&&!port)continue;
   if(moving)sweep??=fittedPilotSweep(from,to);

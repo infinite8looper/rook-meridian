@@ -96,7 +96,7 @@ function updateJuniperLift(s,dt){
  queueFlightOrders(r,'liftCommand','liftWing','flank','climb');
  if(s.phase==='start'&&lighter&&dist(flight.pos,lighter.pos)<300)expeditionPhase('run');
  if(!r.relief&&slate&&kade&&dist(kade.pos,slate.pos)<1500){
-  r.relief=true;for(const ally of expeditionShips().filter(e=>!e.expeditionFoe))ally.health=Math.max(ally.health,.75*ally.maxHealth);
+  r.relief=true;repairEvacuationWing();
   queueFlightOrders(r,'liftBreak','pikaJoin','pikaQuery','pikaCount','pikaAnswer','liftRecall');save();
  }
  if(lighter&&slate&&dist(lighter.pos,slate.pos)<1500)r.watchDistance=true;

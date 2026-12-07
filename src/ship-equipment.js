@@ -195,9 +195,9 @@ function fixedSocket(model,slot,launcher=false,mesh=shipMesh(model)){
  const socket=launcher?base:gunShoeSeat(mesh,base,1,previous);sockets.set(id,socket);return socket;
 }
 function mountToWorld(local,pos,basis,scale){return V.add(pos,V.add(V.mul(basis[0],local[0]*scale),V.add(V.mul(basis[1],local[1]*scale),V.mul(basis[2],local[2]*scale))))}
-function weaponSocketFrame(model,slot,turret,pos,basis,scale,mesh){
- const body=mesh||shipMesh(model),socket=turret?turretSocket(model,slot,body):fixedSocket(model,slot,false,body);
- const shoe=gunShoeCasting(body,socket,scale,turret&&slot%2===1),deck=mountToWorld(socket.surface,pos,basis,scale);
+function weaponSocketFrame(model,slot,turret,pos,basis,scale,mesh,mountedSocket){
+ const body=mesh||shipMesh(model),socket=mountedSocket||(turret?turretSocket(model,slot,body):fixedSocket(model,slot,false,body));
+ const shoe=gunShoeCasting(body,socket,scale,socket.ventral||turret&&slot%2===1),deck=mountToWorld(socket.surface,pos,basis,scale);
  // The socket is the barrel pivot. The underside of the mount sits on the deck.
  return {shoe,anchor:V.add(deck,V.mul(worldWeaponAxis(socket.normal,basis),.19+(shoe?.rise||0))),basis:socket.basis.map(axis=>worldWeaponAxis(axis,basis))};
 }
@@ -294,17 +294,17 @@ function missileRackRounds(craft=flight){
  }
  return rounds;
 }
-function ordnanceRack(type,craft=flight){
- const spec=hardwareSpec(type),mesh=Items.hardware(spec,type),size=type==='mine'?.28:.23;
- const socket=fixedSocket(ship().model,0,type),basis=socket.basis.map(a=>worldWeaponAxis(a,craft.direction));
- const foot=mountToWorld(socket.surface,craft.pos,craft.direction,pilotHullScale);
+function ordnanceRack(type,craft=flight,spec=hardwareSpec(type),model=ship().model,scale=pilotHullScale,hull=shipMesh(model)){
+ const mesh=Items.hardware(spec,type),size=type==='mine'?.28:.23;
+ const socket=fixedSocket(model,0,type,hull),basis=socket.basis.map(a=>worldWeaponAxis(a,craft.direction));
+ const foot=mountToWorld(socket.surface,craft.pos,craft.direction,scale);
  // The attachment shoe is the positive-Y face of the dispenser. Its tubes
  // eject aft along the hull axis while the shoe seats against the keel.
  const aft=V.mul(craft.direction[2],-1),right=V.unit(V.cross(V.mul(basis[1],-1),craft.direction[2]));
  const axes=[right,V.cross(craft.direction[2],right),craft.direction[2]];
  const center=V.add(foot,V.mul(basis[1],contactTree(mesh).hi[1]*size-.018));
  const index=(craft[type+'Feed']||0)%mesh.feedPorts.length;
- return {spec,mesh,center,size,axes,aft,outlet:mountToWorld(mesh.feedPorts[index],center,axes,size)};
+ return {spec,mesh,center,size,axes,aft,normal:basis[1],outlet:mountToWorld(mesh.feedPorts[index],center,axes,size)};
 }
 function renderPlayerEquipment(craft=flight){visitPlayerEquipment(craft,renderer)}
 function visitPlayerEquipment(craft,r){
@@ -410,6 +410,7 @@ function starkillerRack(e){
  return portableRackFrame(e.model,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,true,.47,U.secondaries[depotTorpedoIndex],.34,false,vesselHullMesh(e));
 }
 function visitNpcEquipment(e,r){
+ if(e.tidalPursuit||e.tidalGuns){visitTidalGuns(e,r);return}
  if(cedarGunLayout(e)){if(e.cedarMissileBattery)visitCedarMissileTurrets(e,r);visitCedarGunTurrets(e,r);return}
  if(e.caseWing&&surveyedPursuit())drawWardRail(r,e);
  if(e.claimTrain)visitFreightPanels(e,r);
@@ -427,7 +428,12 @@ function visitNpcEquipment(e,r){
   r.mesh(rack.key,rack.model,rack.pos,.69,rack.basis);
   if(!p.mission?.expeditionState?.salvo?.[e.expeditionRole])r.mesh('rack-missile-torpedo',()=>missileBody('torpedo'),rack.pos,.52,rack.basis);
  }
- for(const mount of npcLauncherMounts(e)){
+ if(e.escortFit)for(const type of ['mine','countermeasure']){
+  const rack=sphereEscortDispenser(e,type);
+  r.mesh('dispenser-'+rack.spec.id,()=>rack.mesh,rack.center,rack.size,rack.axes);
+ }
+ const launchers=npcLauncherMounts(e);
+ for(const mount of launchers){
   if(mount.key==='depotTube'){
    const rack=starkillerRack(e),spec=U.secondaries[mount.index];r.fitting?.(mount);
    r.mesh(rack.key,rack.model,rack.pos,.47,rack.basis);
@@ -437,7 +443,8 @@ function visitNpcEquipment(e,r){
   const disrupt=mount.key==='disruptor',spec=U.secondaries[mount.index],rack=npcLauncherRack(e,mount.key);
   r.fitting?.(mount);
   r.mesh(rack.key,rack.model,rack.pos,.39,rack.basis);
-  const stock=disrupt?e.disruptorStock:e.missileStock,delay=disrupt?0:e.rackFeed||0;
+  const rail=e.escortFit?.rails[mount.key==='launcher'?0:1];
+  const stock=rail?e.missileStock-launchers.indexOf(mount):disrupt?e.disruptorStock:e.missileStock,delay=rail?rail.feed:disrupt?0:e.rackFeed||0;
   if(stock>0&&delay<=1.1){
    const feed=clamp(delay/1.1,0,1),pos=V.add(rack.pos,V.mul(rack.basis[2],-.72*feed));
    r.mesh('rack-round-'+spec.registry,()=>Items.projectile(spec),pos,.26,rack.basis);

@@ -61,6 +61,7 @@ function moveVeilDeparture(e,s,dt){
  const i=e.veilSlot,r=s.veilDeparture,hole=kesselPortal(),lead=expeditionShip('hasumi');
  if(i===1&&r.breakaway!=null){
   const at=r.scoutAligned?hole.pos:veilSounding;
+  if(r.scoutAligned)holdHoleTerminal(hole,e.pos);
   steerPatrol(e,at,r.scoutAligned?120:370,dt);
   if(!r.scoutAligned&&dist(e.pos,at)<100)r.scoutAligned=true;
   else if(r.scoutAligned&&dist(e.pos,hole.pos)<32){

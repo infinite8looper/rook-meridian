@@ -40,3 +40,17 @@ test('old pilots can leave their generated planet before the new survey retires 
  run("arrive('Colorado');arrive('Omega-5');");
  assert.ok(run("chartedRift5()&&world.filter(e=>e.kind==='hole').length>=5&&!world.some(e=>e.kind==='planet')"));
 });
+
+test('Go To flies the mined south approach to Salt Rind without triggering a spike',()=>{
+ const run=fly();
+ run(`const wreck=world.find(e=>e.name==='Salt Rind');flight.pos=V.sub(wreck.pos,[0,0,1350]);
+  flight.yaw=flight.pitch=flight.roll=0;flight.direction=V.basis();flight.vel=[0,0,0];flight.throttle=0;
+  const initialShield=p.shield,initialHull=p.hull;let triggered=false;
+  populateRiftMineCells([flight]);maneuver('goto',wreck);
+  for(let i=0;i<480&&mode==='flight'&&flight.auto;i++){
+   updateFlight(1/30);
+   for(const mine of flight.riftMines)if(mine.inside?.includes('pilot'))triggered=true;
+  }`);
+ assert.ok(run("mode==='flight'&&!flight.auto&&dist(flight.pos,wreck.pos)<110"));
+ assert.ok(run('!triggered&&p.shield===initialShield&&p.hull===initialHull'));
+});

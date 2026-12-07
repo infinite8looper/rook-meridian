@@ -6,7 +6,8 @@ function crown(){
  const {run}=game();
  run(`p.system='Omicron Theta';spawnLocal();enterFlight();
   {const inbound=laneRoutePort('hole:Omicron Gamma');flight.pos=inbound.pos.slice();transitStart(inbound)}
-  for(let i=0;i<180&&p.system!=='Omicron Gamma';i++)updateFlight(.05);
+  for(let i=0;i<300&&transit;i++)updateFlight(.05);
+  if(transit||p.system!=='Omicron Gamma')throw Error('Crown patrol pilot did not reach manual flight');
   const route=currentPatrolRoute('hi02/bounty1');
   const center=i=>V.mix(...route.legs[i],.5),zoneKey=route.key+'/1';
   const wing=()=>world.filter(q=>!q.dead&&q.saffronPatrol===route.key);

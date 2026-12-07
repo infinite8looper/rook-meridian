@@ -5,12 +5,12 @@
 const consolePages={
  Helm:[['Boost','Tab',true],['Reverse','KeyX',true],['Engine kill','KeyZ'],['Strafe left','KeyA',true],['Strafe right','KeyD',true],['Lift','KeyI',true],['Descend','KeyK',true],['Cruise','KeyC'],['Free flight','manual']],
  Combat:[['Fire bank','KeyJ',true],['Launcher','KeyQ'],['Mine','KeyH'],['Decoy','KeyY'],['Shield battery','KeyF'],['Nanobots','KeyG'],['Nearest hostile','KeyR'],['Previous hostile','prevhostile'],['Next hostile','Period'],['Turret view','KeyU']],
- Nav:[['Sight contact','sight'],['Previous contact','prevcontact'],['Next contact','KeyT'],['Clear target','Delete'],['Objective','KeyN'],['Go To','F2'],['Dock','F3'],['Formation','F4'],['Interact','KeyE'],['Scan','KeyO'],['Hail','KeyP'],['Signal lamp','BracketRight'],['Tractor target','tractorone'],['Tractor all','KeyB']],
+ Nav:[['Sight contact','sight'],['Pick on windshield','pickcontact'],['Previous contact','prevcontact'],['Next contact','KeyT'],['Clear target','Delete'],['Objective','KeyN'],['Go To','F2'],['Dock','F3'],['Formation','F4'],['Interact','KeyE'],['Scan','KeyO'],['Hail','KeyP'],['Signal lamp','BracketRight'],['Tractor target','tractorone'],['Tractor all','KeyB']],
  Ship:[['Contacts','KeyL'],['Nav map','KeyM'],['Cargo','cargo'],['Change view','F5'],['Look back','rear'],['Projector check','Backslash'],['Mouse flight','Space'],['Pilot log','log'],['Notebook','notebook'],['Flight manual','Slash'],['Pause','F1']],
  Mounts:[]
 };
 const consoleHolds=new Map(),consoleShots=new Map();
-function releaseConsole(){consoleHolds.clear();consoleShots.clear();if(flight)flight.consoleSight=false}
+function releaseConsole(){consoleHolds.clear();consoleShots.clear();if(flight){flight.consoleSight=false;delete flight.pickingContact}}
 function consoleHeld(code){
  for(const held of consoleHolds.values())if(held===code)return true;
  return false;
@@ -23,6 +23,7 @@ function consoleControl(label,code,hold=false){
 }
 function contractCourseLabel(){return borderJob()?'Plot border course':arrestJob()?.variant===2&&p.mission?.arrest?.phase==='contact'?'Plot escape passage':arrestJob()?'Plot custody course':step()?.kind==='boardDisposal'?'Plot disposal course':step()?.kind==='boardWarrant'||step()?.warrantReceipt?'Plot warrant course':p.mission?.trial?(step()?.trialDesk?'Plot return course':'Plot timing grid'):p.mission?.strike?'Plot strike course':p.mission?.courier?'Plot courier course':obj()?.bountyFix?'Plot intercept':'Plot recovery course'}
 function consoleMarkup(page){
+ if(!page&&flight.pickingContact)return button('Cancel pick','flightcmd:cancelpick','console-open','Cancel windshield contact selection');
  if(!page)return button('Controls','console:Helm','console-open','Open flight controls');
  const tabs=Object.keys(consolePages).map(name=>'<button type="button" data-action="console:'+name+'" aria-pressed="'+(page===name||['Target','Returns'].includes(page)&&name==='Ship'||['Receiver','Timing'].includes(page)&&name==='Nav')+'">'+name+'</button>').join('');
  let controls='';
@@ -56,6 +57,10 @@ function consoleCommand(code){
  if(mode!=='flight')return;
  if(code==='trail')trailBorder();
  else if(code==='rear'){flight.rearLook=!flight.rearLook;setConsolePage('close');}
+ else if(code==='pickcontact'){
+  setConsolePage('close');resetFlightPointer();flight.pickingContact=true;
+  notify('Select a contact on the windshield',3500);
+ }else if(code==='cancelpick'){delete flight.pickingContact;notify('Contact selection canceled',1200)}
  else if(code==='sight'){const q=fireFrame().project(forwardPoint(gun().range||800));if(q.z>0)pickUnderPointer(q.x,q.y)}
  else if(code==='intercept'){
   const destination=contractCourseTarget();if(!destination)return;
@@ -93,7 +98,7 @@ function updateFlightConsole(){
  if(flight.consolePage==='Receiver'&&!p.mission?.fieldSurvey)flight.consolePage='Nav';
  if(flight.consolePage==='Timing'&&!p.mission?.trial)flight.consolePage='Nav';
  const page=flight.consolePage||'',survey=p.mission?.fieldSurvey;
- let signature=page;
+ let signature=page||(flight.pickingContact?'pickcontact':'');
  if(page==='Returns'){signature+='/'+!!inspectionReceiver();if(flight.sensorBand==='Watch'&&!inspectionReceiver())flight.sensorBand='Important'}
  if(page==='Target')signature+='/'+(sensorVisible(target())?target().id:'');
  if(page==='Mounts')signature+=weaponMounts().map(m=>m.key+'/'+m.index).join(',');

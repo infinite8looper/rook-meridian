@@ -127,14 +127,42 @@ function completeCustodyLane(entry,s,index){
 }
 function slateDiversionPage(){
  mode='menu';page='slateDiversion';flight.auto=null;releaseInputs();
+ if(p.mission.slateDiverted==='juniper'){
+  shell('Mission failed','Ward lost at Juniper Reach','<article class="leftcard"><h2>The retrieval wing overran Ward.</h2><p>Defend him at the junction before taking the naval lane.</p>'+
+   button('Retry Juniper defense','retryslatedock','act primary')+'</article>');return;
+ }
  shell('Mission failed','Prisoner transfer interrupted','<article class="leftcard"><h2>The receiving ship has recalled your clearance.</h2><p>Keep the prisoner within 3 km of Slate Reach Command and dock at bay three.</p>'+
   button('Retry carrier approach','retryslatedock','act primary')+'</article>');
 }
 function retrySlateApproach(){
- const record=p.mission?.slateCheckpoint;if(!record)return;
- p=Registry.pilot(JSON.parse(JSON.stringify(record)));p.mission.slateCheckpoint=record;
+ const key=p.mission?.slateDiverted==='juniper'?'juniperCheckpoint':'slateCheckpoint';
+ const record=p.mission?.[key];if(!record)return;
+ p=Registry.pilot(JSON.parse(JSON.stringify(record)));p.mission[key]=record;
  radio=null;AudioDeck.stopVoice();transit=null;warp=null;stack.length=0;routeEnd=p.route;
  spawnLocal(true);enterFlight();resumeAshbyRide();save();
+}
+function rememberJuniperFight(){
+ const m=p.mission;if(m.juniperCheckpoint)return;
+ save();
+ const loc={...p.loc,pos:flight.pos.slice(),yaw:flight.yaw,pitch:flight.pitch,roll:flight.roll,controlBank:flight.controlBank,energy:flight.energy};
+ const record=JSON.parse(JSON.stringify({...p,loc,port:null})),exit=escortLaneExit(0);
+ // An older airborne save may first acquire its recorder on the far side
+ // of the sector. Give that pilot a reachable restart beside the junction.
+ if(dist(record.loc.pos,exit.pos)>5000){
+  record.loc.pos=V.add(exit.pos,[0,180,0]);
+  const s=record.mission.transport;
+  delete s.ride;delete s.wardLane;s.following=false;
+  for(const ship of Object.values(s.ships)){delete ship.pos;delete ship.vel}
+  if(record.mission.ashbyWing){
+   record.mission.ashbyWing.pos=V.add(record.loc.pos,[75,35,8]);record.mission.ashbyWing.vel=[0,0,0];
+  }
+ }
+ m.juniperCheckpoint=record;
+}
+function lostJuniperEscort(){
+ if(dist(flight.pos,escortLaneExit(1).pos)>=1000)return false;
+ const ward=homeboundWing();if(ward){ward.dead=true;effect3D('detonation',ward.pos,35)}
+ p.mission.slateDiverted='juniper';transit=null;flight.cruise=false;slateDiversionPage();save();return true;
 }
 function updateSlateHandoff(){
  const m=p.mission,s=m.transport;if(!s)return;

@@ -198,7 +198,7 @@ function drawFrostlineRangeLights(e,r,t){
  }
 }
 
-function drawFrostlineChart(g,coord,width,height){
+function drawFrostlineChart(g,coord,width,height,labelZone){
  const project=(x,z)=>coord({pos:slateSurveyPoint(x,0,z)});
  const ellipse=(cx,cz,rx,rz)=>Array.from({length:72},(_,i)=>{
   const t=i*Math.PI/36;return project(cx+rx*Math.cos(t),cz+rz*Math.sin(t));
@@ -216,5 +216,5 @@ function drawFrostlineChart(g,coord,width,height){
  g.fillStyle='#ed685824';g.fillRect(0,0,width,height);g.restore();
  g.setLineDash([4,4]);g.strokeStyle='#ed68589d';g.beginPath();trace(belt);g.stroke();
  g.strokeStyle='#91cfb9ae';g.beginPath();trace(basin);g.stroke();g.beginPath();trace(corridor);g.stroke();
- const [x,y]=project(71890,15440);g.fillStyle='#afdbc9';g.font='10px ui-monospace,monospace';g.fillText('Cleared mine passage',x+4,y-5);g.restore();
+ const [x,y]=project(71890,15440);g.restore();labelZone('Cleared mine passage',x,y,'#afdbc9');
 }

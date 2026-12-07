@@ -73,7 +73,7 @@ function updateRidgeDefense(s,dt){
  if(r.heard.includes('amber'))r.leadAt??=r.clock;
  if(r.leadAt!=null&&r.clock>=r.leadAt+15&&r.heavyAt==null){
   r.heavyAt=r.clock;queueFlightOrders(r,'kilnHeavy','shadow','amberTurn','kilnTurn');
-  for(const e of expeditionShips().filter(e=>!e.expeditionFoe))e.health=Math.max(e.health,.75*e.maxHealth);
+  repairEvacuationWing();
   expeditionPhase('capital');
  }
  const heavy=expeditionShip('flagship'),lead=expeditionShip('ward');

@@ -25,7 +25,7 @@ function lensDockSeat(i){
 
 // Excavate the authored stone around each measured mouth. Return the surviving
 // polygons, the cut walls and the receiving face; these same faces take contact.
-function cutLensPocket(faces,origin,basis,width,height,back){
+function cutLensPocket(faces,origin,basis,width,height,back,wall='#766e64',floorColor='#554f4b'){
  const planes=[[basis[0],-width],[V.mul(basis[0],-1),-width],[basis[1],-height],[V.mul(basis[1],-1),-height],[basis[2],back]];
  const out=[],depth=v=>V.dot(V.sub(v,origin),basis[2]),floor=v=>V.add(v,V.mul(basis[2],back-depth(v)));
  for(const [polygon,color] of faces){
@@ -41,11 +41,11 @@ function cutLensPocket(faces,origin,basis,width,height,back){
    points=inside;if(points.length<3)break;
   }
   if(points.length<3)continue;
-  out.push([points.map(floor),'#554f4b']);
+  out.push([points.map(floor),floorColor]);
   for(let i=0;i<points.length;i++){
    const a=points[i],b=points[(i+1)%points.length];
    if(planes.slice(0,4).some(([n,d])=>Math.abs(V.dot(V.sub(a,origin),n)-d)<1e-5&&Math.abs(V.dot(V.sub(b,origin),n)-d)<1e-5))
-    out.push([[a,b,floor(b),floor(a)],'#766e64']);
+    out.push([[a,b,floor(b),floor(a)],wall]);
   }
  }
  return out;
@@ -119,11 +119,14 @@ const lensGunBore=[.00241168,.01802954,21.87662315];
 function lensGunPose(port,i){
  const [local,up,forward]=lensBaseTypes[port.lensDocks].seats[i],rot=V.basis(port.yaw,port.pitch,port.roll);
  const seat=mountToWorld(local,port.pos,rot,1),base=lookAt([0,0,0],forward,1,up).basis.map(v=>worldWeaponAxis(v,rot));
- const axis=port.batteries?.[i]||base[2],level=V.sub(axis,V.mul(base[1],V.dot(axis,base[1])));
+ return stationTurretPose(seat,base,port.batteries?.[i]||base[2]);
+}
+function stationTurretPose(seat,base,axis){
+ const level=V.sub(axis,V.mul(base[1],V.dot(axis,base[1])));
  const cradle=lookAt([0,0,0],V.len(level)>1e-7?V.unit(level):base[2],1,base[1]).basis;
  const pivot=mountToWorld([-.02794761,7.69246387,.26909630],seat,cradle,1);
  const aim=[cradle[0],V.unit(V.cross(axis,cradle[0])),axis];
- return {seat,base,cradle,pivot,axis,aim,muzzle:mountToWorld(lensGunBore,pivot,aim,1)};
+ return {seat,base,cradle,pivot,axis,aim,center:pivot,anchor:seat,muzzle:mountToWorld(lensGunBore,pivot,aim,1)};
 }
 function visitLensBase(port,r,basis){
  const type=port.lensDocks;

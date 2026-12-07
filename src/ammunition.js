@@ -33,9 +33,9 @@ function writeRounds(item,count){
   else (p.ammo??={})[item.index]=count;
  }else addStoredRounds(item.type,item.spec,count-roundsAboard(item));
 }
-function cartridgeCounterOpen(item){
- if(item.type==='launcher'&&item.spec.expansion)return !!p.port&&(p.secondary===item.index||item.spec.yards?.includes(p.port)||roundsAboard(item)>0);
- return !!OrdnanceMarkets.stock(p.system,p.port)?.size;
+function cartridgeCounterOpen(item,system=p.system,port=p.port){
+ if(item.type==='launcher'&&item.spec.expansion)return !!port&&(p.secondary===item.index||item.spec.yards?.includes(port)||roundsAboard(item)>0);
+ return !!OrdnanceMarkets.stock(system,port)?.size;
 }
 function cartridgeRestriction(item){
  if(!cartridgeCounterOpen(item))return 'No ammunition counter at this berth';

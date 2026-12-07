@@ -83,7 +83,7 @@ function updateNpcRoute(e,dt,assignedPort=null){
  if(clearance<(entry?24:20)){if(entry){startNpcLane(e,entry);return true;}if(destination.escortCheckpoint){e.vel=[0,0,0];return true}if(assignedPort?queueNpcBerth(e,destination,true):startNpcPortVisit(e,destination))return true;e.routeWait=e.patrol?2:6;e.cruise=false;e.cruiseCharge=0;return true;}
  let direction=V.unit(delta);const obstacle=npcSceneryDetour(e,destination,direction,distance);
  if(obstacle)direction=obstacle;
- const normal=U.ships[e.hullIndex??e.model]?.speed||90;
+ const normal=npcHullSpec(e)?.speed||90;
  const detour=civilianTrafficCourse(e,direction,Math.max(normal,V.len(e.vel)),clearance);
  if(detour)direction=detour;
  const yaw=Math.atan2(direction[0],direction[2]),pitch=Math.atan2(direction[1],Math.hypot(direction[0],direction[2])),error=normAngle(yaw-e.yaw);
@@ -138,9 +138,14 @@ function npcLanePlan(e,destination){
 function npcRouteLane(e,destination){const plan=npcLanePlan(e,destination);e.routeItinerary=plan.entries;return getE(plan.entries[0])||null;}
 function startNpcLane(e,entry,assignedExit=null){
  const exit=assignedExit||coupledExit(entry,V.sub(entry.pos,e.pos));if(!exit||laneOffline(entry))return false;
- const axis=V.unit(V.sub(exit.pos,entry.pos)),end=V.add(exit.pos,V.mul(axis,70)),length=dist(e.pos,end);
+ const axis=V.unit(V.sub(exit.pos,entry.pos));
+ const slot=entry.texasRing&&p.mission?.expeditionState?.vigilDeparture&&['kade','ward'].includes(e.expeditionRole)
+  ?V.mul([axis[2],0,-axis[0]],e.expeditionRole==='kade'?-45:45):null;
+ let end=V.add(entry.texasRing?texasLaneBore(exit,axis):exit.pos,V.mul(axis,70));
+ if(slot)end=V.add(end,slot);
+ const length=dist(e.pos,end);
  e.npcLane={entry:entry.id,exit:exit.id,start:e.pos.slice(),end,axis,age:0,duration:1+length/1200,startYaw:e.yaw||0,startPitch:e.pitch||0,startSpeed:clamp(V.dot(e.vel||[0,0,0],axis),0,90)};
- if(entry.gridRings){const ride=gridLaneRide(entry,e.pos,e.vel||[0,0,0],end,axis,90);e.npcLane.gridRide=ride;e.npcLane.duration=ride.duration}
+ if(entry.gridRings){const ride=gridLaneRide(entry,e.pos,e.vel||[0,0,0],end,axis,90,slot);e.npcLane.gridRide=ride;e.npcLane.duration=ride.duration}
  e.routeLaneUsed=[...(e.routeLaneUsed||[]),entry.id,exit.id];e.routeLane=null;e.cruise=false;e.cruiseCharge=0;joinFormationLane(e,entry);return true;
 }
 function updateNpcLane(e,dt){

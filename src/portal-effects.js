@@ -1,18 +1,33 @@
 'use strict';
+function localHoleVariant(system,destination){
+ return passage(system,destination)?.holeEffects?.[system]||'standard';
+}
 // Field geometry stays in the gate's coordinate frame as the pilot banks or flies past.
 function gateFieldState(e,t){
  const engaged=transit?.e===e,charging=engaged?smoothStep(clamp(transit.age/Math.max(.45,transit.align),0,1)):0;
  const npcCharge=clamp(((e.chargedUntil||0)-t)/.6,0,1);
- return {pos:e.pos,basis:V.basis(e.yaw,e.pitch,e.roll),radius:e.scale*(e.choirGate?1.22:e.kind==='hole'?2.7:e.kind==='lane'?1.45:1.94),
+ const basis=V.basis(e.yaw,e.pitch,e.roll);
+ const field={pos:e.pos,basis,radius:e.scale*(e.choirGate?1.22:e.kind==='hole'?2.7:e.kind==='lane'?1.45:1.94),
   kind:e.choirGate?'hypergate':e.kind,phase:t+e.id*.731,charge:Math.max(charging,npcCharge),offline:e.kind==='lane'&&laneOffline(e)};
+ if(e.kind==='hole'){
+  field.holeActivationAge=holeActivationAge(e,t);
+  field.holeVariant=localHoleVariant(e.system||p?.system,e.destination);
+  // The FX socket on the phantom hull sits on its approach side, with local Y and Z reversed.
+  field.pos=mountToWorld([-1.1679,-.438,-58.2482],e.pos,basis,e.scale/25);
+  field.basis=[basis[0],V.mul(basis[1],-1),V.mul(basis[2],-1)];
+ }
+ return field;
 }
 function renderGateField(e,r,t){
  if(e.kind==='ring'||dist(r.cam.eye,e.pos)>e.scale*790)return;
  const field=gateFieldState(e,t);
  if(field.offline)return;
- if(e.kind==='hole')field.basis=lookAt(e.pos,r.cam.eye).basis;
+ if(e.kind==='hole'){
+  renderHoleCloud(r,e,field);
+  if(r.gl||r.faces)renderHoleActivation(r,e,field);
+  return;
+ }
  r.field?.(field);
- if(e.kind==='hole')return;
  if(e.choirGate){
   r.mesh('choir-jump-frame',Models.choirGate,e.pos,e.scale,field.basis,7,'#ffffff','art/material-choir.webp');
   for(let k=0;k<24;k++){
@@ -44,24 +59,88 @@ function renderGateField(e,r,t){
   }
  }
 }
+function drawCanvasAirlockRim(r,f){
+ const ctx=r.ctx,{width,height}=r.canvas;
+ // The camera may be metres from the rim. Project every segment in the
+ // plane of the hatch and clip the light to the physical opening in the sill.
+ function trace(points){
+  const depths=points.map(p=>V.dot(V.sub(p,r.cam.eye),r.cam.basis[2]));
+  const visible=depths.some(z=>z<.21)?r.clipFace(points,depths,.21):points;
+  for(let i=0;i<visible.length;i++){
+   const q=r.project(visible[i]);
+   if(i)ctx.lineTo(q.x*width,q.y*height);else ctx.moveTo(q.x*width,q.y*height);
+  }
+  if(visible.length)ctx.closePath();
+ }
+ ctx.save();
+ if(r.cam.eye[1]>f.sill[0][1]){
+  ctx.beginPath();trace(f.sill);ctx.clip();
+ }
+ ctx.globalCompositeOperation='screen';ctx.globalAlpha=f.charge;
+ const stops=[[.48,'#000000'],[.55,'#080701'],[.61,'#181403'],[.66,'#372d05'],[.70,'#65530b'],[.73,'#a38416'],
+  [.75,'#e7bb26'],[.77,'#d7b323'],[.79,'#977a14'],[.82,'#65530b'],[.85,'#372d05'],[.89,'#181403'],[.94,'#080701'],[.98,'#000000']];
+ const point=(a,rad)=>{
+  const wave=.009*Math.sin(10*a-f.phase*1.3)+.007*Math.cos(3*a+f.phase*.64);
+  return [f.pos[0]+Math.cos(a)*(rad+wave)*f.radius,f.pos[1],f.pos[2]+Math.sin(a)*(rad+wave)*f.radius];
+ };
+ const screen=p=>{const q=r.project(p);return [q.x*width,q.y*height,q.z]};
+ // Each sector interpolates continuously in screen space along its normal.
+ // Its inner and outer edge keep their own perspective and move as the eye descends.
+ for(let i=0;i<80;i++){
+  const a=i*Math.PI/40,b=(i+1)*Math.PI/40,mid=(a+b)/2;
+  const inner=point(mid,.48),outer=point(mid,.98),start=screen(inner),end=screen(outer);
+  if(start[2]<=.21&&end[2]<=.21)continue;
+  const left=screen(point(a,.76)),right=screen(point(b,.76));
+  const tangent=[right[0]-left[0],right[1]-left[1]],length=Math.hypot(...tangent);
+  if(length<1e-6)continue;
+  const normal=[-tangent[1]/length,tangent[0]/length],span=(end[0]-start[0])*normal[0]+(end[1]-start[1])*normal[1];
+  if(Math.abs(span)<.01)continue;
+  const gradient=ctx.createLinearGradient(start[0],start[1],start[0]+span*normal[0],start[1]+span*normal[1]);
+  for(const [rad,color] of stops){
+   const q=screen(point(mid,rad)),distance=(q[0]-start[0])*normal[0]+(q[1]-start[1])*normal[1];
+   gradient.addColorStop(clamp(distance/span,0,1),color);
+  }
+  ctx.beginPath();trace([point(a,.48),point(a,.98),point(b,.98),point(b,.48)]);
+  ctx.fillStyle=gradient;ctx.fill();
+ }
+ ctx.restore();
+}
 function drawCanvasField(r,f){
+ if(f.kind==='airlockRim'){drawCanvasAirlockRim(r,f);return}
  const ctx=r.ctx,w=r.canvas.width,h=r.canvas.height,center=r.project(f.pos);
  if(center.z<.2)return;
  const axis=k=>r.project(V.add(f.pos,V.mul(f.basis[k],f.radius)));
  const x=axis(0),y=axis(1);if(x.z<.2||y.z<.2)return;
  ctx.save();ctx.setTransform((x.x-center.x)*w,(x.y-center.y)*h,(y.x-center.x)*w,(y.y-center.y)*h,center.x*w,center.y*h);
- if(f.kind==='hole'){
-  const shade=ctx.createRadialGradient(0,0,.05,0,0,.94);
-  shade.addColorStop(0,'rgba(4,2,13,.78)');shade.addColorStop(.6,'rgba(22,9,38,.45)');shade.addColorStop(1,'transparent');
-  ctx.fillStyle=shade;ctx.fillRect(-1,-1,2,2);
+ if(f.kind==='folioCorona'){
+  ctx.globalCompositeOperation='screen';
+  const glow=ctx.createRadialGradient(0,0,0,0,0,1);
+  for(const [at,color] of [[0,'#000'],[.46,'#08031a'],[.72,'#201044'],[.83,'#4d3d79'],[1,'#000']])glow.addColorStop(at,color);
+  ctx.fillStyle=glow;ctx.globalAlpha=f.charge;ctx.fillRect(-1,-1,2,2);
+  for(let j=0;j<18;j++){
+   const angle=j*2.39996+f.phase*.11,rad=.72+.09*Math.sin(angle*3+f.phase*.4);
+   ctx.save();ctx.rotate(angle);ctx.translate(rad,0);ctx.scale(.12,.25);ctx.fillStyle=glow;ctx.fillRect(-1,-1,2,2);ctx.restore();
+  }
+  ctx.restore();return;
+ }
+ if(f.kind==='cityDischarge'){
+  ctx.globalCompositeOperation='screen';
+  const exposure=.4+.6*f.charge;
+  const cloud=ctx.createRadialGradient(0,0,0,0,0,1);
+  for(const [stop,color] of [[0,'#fbfff6'],[.08,'#b1ffe6'],[.2,'#31896e'],[.43,'#123c30'],[.57,'#275749'],[.61,'#143d30'],[1,'#000']])cloud.addColorStop(stop,color);
+  ctx.globalAlpha=exposure;ctx.fillStyle=cloud;ctx.fillRect(-1,-1,2,2);
+  for(let i=0;i<2;i++){
+   ctx.save();ctx.rotate(i*Math.PI/2);ctx.scale(1,.043);ctx.fillStyle=cloud;ctx.fillRect(-1,-1,2,2);ctx.restore();
+  }
+  ctx.restore();return;
  }
  ctx.globalCompositeOperation='screen';
- const hue=f.kind==='hypergate'?155:f.kind==='hole'?263:f.kind==='lane'?173:209;
+ const hue=f.kind==='hypergate'?155:f.kind==='lane'?173:209;
  const grad=ctx.createRadialGradient(0,0,0,0,0,1);
  for(const [at,alpha] of [[0,.07],[.35,.015],[.69,.1],[.87,.34],[1,0]])grad.addColorStop(at,'hsla('+hue+',76%,64%,'+alpha*(.65+f.charge*.7)+')');
  ctx.fillStyle=grad;ctx.fillRect(-1,-1,2,2);
  for(let k=0;k<14;k++){const a=k*.449+f.phase*.17;
-  ctx.beginPath();for(let j=0;j<29;j++){const q=j/28,rad=.18+q*.76,angle=a+q*(f.kind==='hole'?3.8:.85)+.06*Math.sin(q*14+f.phase);
+  ctx.beginPath();for(let j=0;j<29;j++){const q=j/28,rad=.18+q*.76,angle=a+q*.85+.06*Math.sin(q*14+f.phase);
    const px=rad*Math.cos(angle),py=rad*Math.sin(angle);if(j)ctx.lineTo(px,py);else ctx.moveTo(px,py)}
   ctx.lineWidth=.004+.004*f.charge;ctx.strokeStyle='hsla('+hue+',80%,74%,'+(.18+.14*Math.cos(k+f.phase))+')';ctx.stroke();
  }
@@ -76,10 +155,11 @@ function gateRotorBasis(e,field){
  const angle=field.phase*.12+field.charge*field.charge*1.4;
  return V.basis(e.yaw,e.pitch,(e.roll||0)+angle);
 }
-function navigationFrameMesh(e){return e.choirGate?Models.choirGate():e.constructionFrame?Landmarks.constructionCoil(e.constructionStage):e.sparIndex!==undefined?Landmarks.brokenOreCoil(e.brokenVariant):e.channelLamp?Landmarks.channelBeacon():e.kind==='lane'?Models.tradeLane():Models.gate();}
+function navigationFrameMesh(e){return e.texasRing?Landmarks.texasRelay():e.choirGate?Models.choirGate():e.constructionFrame?Landmarks.constructionCoil(e.constructionStage):e.sparIndex!==undefined?Landmarks.brokenOreCoil(e.brokenVariant):e.channelLamp?Landmarks.channelBeacon():e.kind==='lane'?Models.tradeLane():Models.gate();}
 function transitFrameContact(e,from,axis,limit=Infinity){
- const lane=e.kind==='lane',bound=e.scale*(e.choirGate?3.15:lane?2.22:2.7);
+ const lane=e.kind==='lane',bound=surveyedBuiltGate(e)?e.r:e.scale*(e.choirGate?3.15:lane?2.22:2.7);
  const entry=raySphere(from,axis,e.pos,bound);if(entry===null||entry>limit)return null;
+ if(surveyedBuiltGate(e))return builtGateContact(e,(mesh,pos,basis,scale)=>orientedMeshContact(mesh,pos,basis,scale,from,axis,limit));
  const basis=V.basis(e.yaw,e.pitch,e.roll);
  const frame=orientedMeshContact(navigationFrameMesh(e),e.pos,basis,e.scale,from,axis,limit);
  if(lane||e.oreAid||e.choirGate)return frame;
@@ -87,6 +167,7 @@ function transitFrameContact(e,from,axis,limit=Infinity){
  return orientedMeshContact(Models.gateRotor(),e.pos,rotor,e.scale,from,axis,frame?.distance??limit)||frame;
 }
 function transitPilotContact(e,sweep){
+ if(surveyedBuiltGate(e))return builtGateContact(e,sweep.mesh);
  const basis=V.basis(e.yaw,e.pitch,e.roll);
  if(e.kind==='lane'||e.oreAid||e.choirGate)return sweep.mesh(navigationFrameMesh(e),e.pos,basis,e.scale);
  const frame=sweep.mesh(Models.gate(),e.pos,basis,e.scale);

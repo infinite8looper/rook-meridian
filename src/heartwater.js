@@ -56,10 +56,13 @@ function placeHeartwaterClouds(){
    pockets:[[-59207,-58165,4000,10000,.1],[-49580,-36440,2000,5000],[-52624,-40821,2000,5000],[-57640,-45552,2000,5000],[-36481,-65693,2000,5000],[-34960,-59746,2000,5000]]}
  ];
  for(const [i,{name,pos,yaw,color,pockets}] of clouds.entries()){
-  const a=yaw*Math.PI/180;
-  hazardZones.push({name,pos,axes:[20000,i===2?10000:15000,40000],cos:Math.cos(a),sin:Math.sin(a),r:40000,kind:'nebula',
+  const a=(chartedOuterWrecks()?-yaw:yaw)*Math.PI/180;
+  const bounds={name,pos,axes:[20000,i===2?10000:15000,40000],cos:Math.cos(a),sin:Math.sin(a),r:40000};
+  if(chartedOuterWrecks())hazardZones.push({...bounds,kind:'sensor interference',loss:i===0?.4:.5,hiddenChart:true});
+  hazardZones.push({...bounds,kind:'nebula',
    color,cloudScatter:true,visibility:2000,pockets:pockets.map(([x,z,r,visibility,edge=.2])=>({pos:[x,0,z],r,visibility,edge}))});
  }
+ if(chartedOuterWrecks())hazardZones.push({name:'Southern veil fragments',pos:[36916,0,70774],r:8000,kind:'sensor interference',loss:.8,hiddenChart:true});
  const rand=seeded('Quiet Landing ore traffic'),hole=expeditionPortal('hole','New Tokyo');
  for(let i=0;i<130;i++){
   const at=V.mix(hole.pos,heronCradle,rand()),a=rand()*Math.PI*2,d=350+rand()**1.4*3100;

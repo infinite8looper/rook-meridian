@@ -63,3 +63,45 @@ test('a canister touching the emitter and a partial remainder both require the f
  assert.equal(run('first'),2);assert.equal(run('second'),1);
  assert.equal(run('can.dead&&p.cargo.Water===holdSize()'),true);
 });
+
+test('loose freight keeps its case markings through a mid-haul reload and shares its shell profile at distance',()=>{
+ const run=rig();
+ run(`const cargo=drop('Scrap Metal',3,52),water=drop('Water',2,44);
+  const inspect=(e,range)=>{let drawn;drawLooseCase(e,{mesh(key,build){drawn={key,shape:build()}},glow(){}},0,range);return drawn};
+  const near=inspect(cargo,30),far=inspect(cargo,200),stamp=looseCaseFinish(cargo);
+  const waterPaint=inspect(water,30);
+  select(cargo);updateSalvageTractor(.15);save();startPilot('free');
+  const restored=world.find(e=>e.good==='Scrap Metal'&&e.tractor);
+  const after=inspect(restored,30);`);
+ assert.ok(run('near.shape.p.length>far.shape.p.length*4&&near.shape.p.slice(0,far.shape.p.length).every((x,i)=>x===far.shape.p[i])'));
+ assert.ok(run("near.key.includes('#858064')&&waterPaint.key.includes('#c8c7b8')"));
+ assert.ok(run('looseCaseFinish(restored)===stamp&&near.key===after.key&&near.shape===after.shape'));
+ assert.ok(run('new Set(enamelByGood.values()).size===6'));
+});
+
+test('the tractor reaches a wreck fitting, resumes mid-haul and grants one item after contact',()=>{
+ const {run}=game();run(`arrive('Cambridge');const wreck=world.find(e=>e.name==='Two Signatures');openDawnStores(wreck,wreck.pos);
+  const findPod=()=>world.find(e=>wreckSalvage(e)&&e.burialSlot===0&&!e.dead);
+  let pod=findPod();const index=pod.burialGun,owned=inventoryCounts()[index]||0;
+  flight.pos=V.sub(pod.pos,V.add(tractorOrigin([0,0,0]),[0,0,1200]));focusId=pod.id;collect(true);
+  updateSalvageTractor(.25);const line=[];drawSalvageTractor({glow(){},beam:(a,b)=>line.push(dist(a,b))});
+  updateSalvageTractor(.6);const midway=pod.pos.slice(),clock=pod.tractor.haul;
+  save();startPilot('free');pod=findPod();
+  const resumed=dist(pod.pos,midway)<1e-8&&pod.tractor.haul===clock&&flight.tractorTargets.size===1;
+  updateSalvageTractor(2);save();startPilot('free');`);
+ assert.ok(run('line.length===1&&Math.abs(line[0]-500)<1e-8&&resumed'));
+ assert.ok(run('!findPod()&&inventoryCounts()[index]===owned+1&&world.filter(e=>wreckSalvage(e)&&!e.dead).length===6'));
+});
+
+test('a partial medical pod stays where its beam leaves it while the other pod finishes ejecting',()=>{
+ const {run}=game();run(`arrive('Galileo');const site=world.find(e=>e.name==='Night Dispensary');openDawnStores(site,site.pos);
+  const pod=i=>world.find(e=>e.trainBay===i&&!e.dead),secondStart=pod(1).pos.slice();
+  p.cargo={Water:holdSize()-3};flight.pos=V.sub(pod(0).pos,[0,0,320]);focusId=pod(0).id;collect(true);
+  for(let i=0;i<20;i++){updateEnvironment(.06);updateSalvageTractor(.06)}
+  const deposited=pod(0).pos.slice(),angles=[pod(0).yaw,pod(0).pitch,pod(0).roll];save();startPilot('free');
+  updateEnvironment(.85);const stationary=dist(pod(0).pos,deposited)<1e-7&&[pod(0).yaw,pod(0).pitch,pod(0).roll].every((v,i)=>v===angles[i]);
+  const apart=dist(secondStart,pod(1).pos),partial=pod(0).name;
+  focusId=pod(0).id;collect(true);const refused=!pod(0).tractor;p.cargo.Water-=7;collect(true);updateSalvageTractor(2);save();startPilot('free');`);
+ assert.ok(run("stationary&&apart>5&&partial==='Pharmaceuticals × 7'&&refused"));
+ assert.ok(run("!pod(0)&&pod(1)&&p.cargo.Pharmaceuticals===10"));
+});

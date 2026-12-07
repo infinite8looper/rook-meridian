@@ -76,7 +76,14 @@ function windshieldAt(e){
  return x>=0&&x<160&&y>=0&&y<90&&touchCanopy.data[(160*y+x)*4+3]<128;
 }
 
+function pickWindshieldContact(e){
+ const rect=ui.getBoundingClientRect();
+ const hit=pickUnderPointer((e.clientX-rect.left)/rect.width,(e.clientY-rect.top)/rect.height,true);
+ if(hit){delete flight.pickingContact;updateFlightConsole()}
+ else notify('No contact there · select another or cancel',1800);
+}
 function queueTouchShot(e){
+ if(flight.pickingContact){pickWindshieldContact(e);return}
  const rect=ui.getBoundingClientRect(),x=clamp((e.clientX-rect.left)*2/rect.width-1,-1,1),y=clamp((e.clientY-rect.top)*2/rect.height-1,-1,1);
  touchShot={x,y,expires:simTime+.55};
  const previous=[mouse.x,mouse.y];mouse.x=x;mouse.y=y;pickUnderPointer();[mouse.x,mouse.y]=previous;

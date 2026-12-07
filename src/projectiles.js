@@ -8,7 +8,9 @@ function combatAttackerId(ship){
  return ship.damageId;
 }
 function recordCombatDamage(ship,attacker,amount){
- if(!attacker||!(amount>0)||!Number.isFinite(amount))return;
+ if(!(amount>0)||!Number.isFinite(amount))return;
+ if(sphereInterceptor(ship))recordSphereWingDamage(ship,amount);
+ if(!attacker)return;
  const totals=ship.damageContributors??=[],previous=totals.find(row=>row[0]===attacker);
  if(previous)previous[1]+=amount;
  else totals.push([attacker,amount]);
@@ -52,8 +54,13 @@ function projectileImpact(b,from,to,pilotFrom=null,pilotFraction=1,travel=0){
    if(hit&&(!nearest||hit.fraction<nearest.fraction)){nearest=hit;best=hit.fraction*length}
    continue;
   }
-  if(!axis||e.dead||e.docked||e.id===b.source||(b.decoy!==e.id&&!e.strikeCore&&!e.veilPart&&!isBorderHardware(e)&&!isFreightCase(e)&&!e.ashbyPod&&!e.surveySite&&!e.surveyRecorder&&!e.oreAid&&!e.contraband&&!['enemy','traffic','escort','rock','planet','station','wreck','lairHull','kesselFrame','kesselWreck','gate','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;
+  if(!axis||e.dead||e.docked||e.id===b.source||(b.decoy!==e.id&&!e.strikeCore&&!e.veilPart&&!isBorderHardware(e)&&!isFreightCase(e)&&!e.ashbyPod&&e.coldStoreCase==null&&!e.surveySite&&!e.surveyRecorder&&!e.oreAid&&!e.contraband&&!['enemy','traffic','escort','rock','planet','station','wreck','lairHull','kesselFrame','kesselWreck','gate','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;
   const margin=b.who==='player'&&['enemy','traffic'].includes(e.kind)?(prefs.assist?3:1):0;
+  if(e.towStep&&travel>0){
+   const hit=ashbyTowImpact(e,from,to,travel);
+   if(hit&&hit.fraction*length<best){nearest=hit;best=hit.fraction*length}
+   continue;
+  }
   const origin=vesselStepOrigins?.get(e);
   if(origin){
    // As for the pilot: hold the vessel at its end pose and sweep the relative path.
@@ -89,6 +96,9 @@ function resolveProjectileContact(b,hit){
   takeHit(hullDamage,b.weaponKind,b.shieldDamage??b.damage,hit,b.exposedBlast);return
  }const e=hit.entity,player=b.who==='player';
  const attacker=player?'player':b.damageOwner??combatAttackerId(getE(b.source));
+ if(e.coldStoreCase!=null){hitColdStoreCase(e,Math.fround(b.damage/.15));return}
+ if(surveyedBuiltGate(e)){hitBuiltGateGun(e,hit.mount,b.damage,hit.point,player,attacker);return}
+ if(e.texasDepot){if(hit.mount?.coldStorePod)hitColdStore(e,Math.fround(b.damage/.15),player,hit.point);return}
  if(b.guidedCollateral){resolveVesselProjectile(b,hit,player,attacker);return}
  if(isWalkerRig(e)){burst(hit.point,'#f4bf85',5,18);if(player)angerWalkerRig(e);return}
  if(e.burialSerial&&e.kind==='wreck'&&(player||e.wreckFuseDamage)){damageDawnStores(e,hit.point,b.damage);return}
@@ -120,10 +130,11 @@ function resolveProjectileContact(b,hit){
  if(e.contraband){damageContraband(e,b.damage);return}
  if(e.kind==='lane'){damageLane(e,b.damage);return}
  if(e.kind==='hazard'){e.health-=b.damage;if(e.health<=0)explodeHazard(e);return}
+ if(e.kind==='station'){if((e.tidalGuns||e.rift5Docks)&&hit.mount)hitNpcFitting(e,hit.mount,b.damage,hit.point,player,attacker);hitWatchPort(e,b.damage,getE(b.source),b.missileModel,hit.point);defenseImpact(e,b.damage,!!b.missileModel)}
  if(player&&e.stationGuns)angerAsterStation(e);
- if(e.kind==='station'){if(e.tidalGuns&&hit.mount)hitNpcFitting(e,hit.mount,b.damage,hit.point,player,attacker);hitWatchPort(e,b.damage,getE(b.source),b.missileModel,hit.point);defenseImpact(e,b.damage,!!b.missileModel)}
  if(witnessMissileImpact(e,b))return;
  if(['enemy','traffic','escort'].includes(e.kind)){resolveVesselProjectile(b,hit,player,attacker);return}
+ if(e.texasDrifter&&!player){e.dead=true;burst(hit.point,'#bf9877',5,21);return}
  if(e.kind==='rock'&&player){
   e.hp=(e.hp??26)-b.damage;burst(hit.point,'#bf9877',5,21);
   if(e.hp<=0)fractureRock(e,(U.goods.find(v=>v.name===e.good)||U.goods[0]).name);

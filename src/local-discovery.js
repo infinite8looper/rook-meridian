@@ -6,7 +6,19 @@ function locationKey(e){return p.system+'/'+(e.entry||[e.kind,e.name,e.portalInd
 function discoveryContact(e){return e.kind==='hole'||e.kind==='wreck'&&!e.recoveryLog}
 function locationKnown(e){return !discoveryContact(e)||!!p.localDiscoveries?.[locationKey(e)]||(e.kind==='hole'&&(!!p.charted?.[p.system]||!!p.knownPassages?.[passageKey(p.system,e.destination)]||(PassageDetails[passageKey(p.system,e.destination)]?.physical==='hole'&&knownPassage(p.system,e.destination))))}
 function discoveryRange(e){return Math.min(e.kind==='hole'?1200:e.alborada?900+e.r:900,environment.sensorRange,environmentAt(e.pos).sensorRange)}
-function rememberLocation(e,source='Surveyed'){if(!discoveryContact(e)||e.dead)return false;p.localDiscoveries=p.localDiscoveries||{};const key=locationKey(e);if(p.localDiscoveries[key])return false;p.localDiscoveries[key]={system:p.system,name:e.name,kind:e.kind,position:e.pos.slice(),destination:e.destination||null};if(e.destination){p.knownSystems=[...new Set([...(p.knownSystems||[]),e.destination])];p.knownPassages=p.knownPassages||{};p.knownPassages[passageKey(p.system,e.destination)]=true}log(source+' · '+e.name);return true}
-function updateDiscoveries(){updateNotebookSightings();let changed=false;for(const e of world)if(discoveryContact(e)&&!e.dead&&dist(e.pos,flight.pos)<=discoveryRange(e))changed=rememberLocation(e)||changed;if(changed)save()}
+function rememberLocation(e,source='Surveyed'){if(!discoveryContact(e)||e.dead)return false;p.localDiscoveries=p.localDiscoveries||{};const key=locationKey(e),prior=p.localDiscoveries[key];
+ if(prior){
+  if(!prior.bearingOnly||source==='Purchased coordinates')return false;
+  delete prior.bearingOnly;log(source+' · '+e.name);return true;
+ }
+ p.localDiscoveries[key]={system:p.system,name:e.name,kind:e.kind,position:e.pos.slice(),destination:e.destination||null};
+ if(e.kind==='wreck'&&source==='Purchased coordinates')p.localDiscoveries[key].bearingOnly=true;if(e.destination){p.knownSystems=[...new Set([...(p.knownSystems||[]),e.destination])];p.knownPassages=p.knownPassages||{};p.knownPassages[passageKey(p.system,e.destination)]=true}log(source+' · '+e.name);return true}
+function updateDiscoveries(){
+ updateNotebookSightings();
+ const mining=recordMiningDiscoveries(),patrol=recordPatrolDiscoveries(),political=recordPoliticalDiscoveries();
+ let changed=mining||patrol||political;
+ for(const e of world)if(discoveryContact(e)&&!e.dead&&dist(e.pos,flight.pos)<=discoveryRange(e))changed=rememberLocation(e)||changed;
+ if(changed)save();
+}
 function chartContactVisible(e){return !!(e?.strikeResult&&!e.dead)||sensorVisible(e)||!!e&&!e.dead&&discoveryContact(e)&&locationKnown(e)}
 function learnPassagePath(path){p.knownPassages=p.knownPassages||{};for(let i=1;i<path.length;i++)if(PassageDetails[passageKey(path[i-1],path[i])]?.physical==='hole')p.knownPassages[passageKey(path[i-1],path[i])]=true}

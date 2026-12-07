@@ -2,7 +2,7 @@
 
 const spirePorts=[
  ['Kyoto Base',63,460,180],['hole:Honshu',10074,11080,45],['hole:Hokkaido',-7977,15244,0],
- ['hole:Tohoku',15573,67,90],['hole:Sigma-13',7962,2831,70]
+ ['hole:Tohoku',15573,67,90],['hole:Sigma-13',7962,2831,60]
 ];
 const spirePicket=[9542,0,10445],spireMooring=[23,0,1537];
 const spireLight={pos:[63,30000,-40000],directional:true};

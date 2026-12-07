@@ -119,7 +119,8 @@ The [scene construction register](SCENE-DETAIL.md) lists the reference pictures,
 - [x] Rebuild the pursuit on the Hamburg side, the destroyed vessel, Hasumi’s rendezvous, and the docking and transfer aboard Night Ferry. Fly from the working strike through the carrier landing.
 
 - [x] Carry Rook and both signed prints to the carrier’s next anchorage. Verify the 10,000-credit settlement and access to the next briefing after reloading.
-- [ ] Compare Chapter Eleven’s carrier offer, launch clearances, Texas transit and meeting in the Badlands against the mission and playthrough.
+- [x] Follow the Chapter Ten carrier transfer into the automatic Chapter Eleven offer. Restore the saved line, allow the pilot to defer and refit, and verify the signed launch and clearance at the Badlands hole.
+- [ ] Compare the Badlands arrival and meeting at the repair berth against the mission and playthrough.
 
 ## Docked interiors and visual continuity
 
@@ -135,6 +136,8 @@ The [scene construction register](SCENE-DETAIL.md) lists the reference pictures,
 - [ ] Balance the flight model and encounters against those measured distances. Time manual flight, cruise charge, acceleration, braking, autopilot and lane travel. Check detection and identification ranges, weapon reach, projectile speeds and lifetimes, fighter intercept positions, formation and escort distances, docking alignment and collision margins. Fly a courier run, a rescue, a dogfight by a capital ship and an off-route discovery. Record minutes spent making decisions and minutes spent simply waiting.
 - [ ] Compare the live game with the cutscene art at the same framing and lighting. Review hull curvature, panel joins, layered armour, bearings, lines, valves, fasteners, exposed equipment, lit windows, surface relief and damage. Add materials with appropriate roughness and bump or normal maps, sized in world units. Inspect grazing light and moving silhouettes at inspection range, in a flyby and across the cockpit window. Check level-of-detail transitions in motion in both browser renderers.
 - [ ] Generate stable variations per object. Give each rock its own fractured shape, strata and surface pattern inside its geological family. Vary manufactured items within the same design. Generate individual wear, repairs, panel replacements, grime, heat staining and markings for ships of the same class. Preserve each ship’s appearance through docking, save/load and notebook inspection.
+- [x] Give individual registered hulls replacement panels, metal scuffs and dirt on exposed wing tiles, service covers and armour strakes. Shared hull geometry carries the paintable panel IDs. The individual material reaches the pilot's flight exterior, ordinary docking apron, ship counter and pilot notebook record. Regional traffic, registered patrols and the ordinary flight hull path also use it. In Texas, compare the two Oathkeepers in `dist/review/individual-hulls/{webgl,canvas}-pair.png`. The close single-vessel captures include matched clean controls. Run `node --test tests/hull-wear.test.mjs`.
+- [ ] Extend individual finishes to dedicated capital and wreck models, imported hulls with author-supplied panel masks, scripted hangar and film displays, separate fittings, and individual NPC notebook records. The current ordinary NPC notebook groups observations by class. Time a crowded hangar on mobile and broaden the paint masks on freighters and industrial craft.
 - [x] Generate an individual fracture plane, bedding, proportions and mineral exposure for each field rock. Compare a WebGL rock with the collision mesh and another of its family under the same view. Reload and revisit the same rock.
 - [ ] Prefer seeded on-demand geometry, material variation and texture generation. Cache reusable parts and generate detail as it comes into view. Where a device needs prebuilt assets, combine variants with per-instance seeds. Fly a dense field, orbit two same-class ships side by side and inspect a yard full of similar equipment. Check seams, repetition, popping, frame times and memory on desktop and mobile.
 - [ ] Refresh the README and notebook evidence from the live game after each accepted scale or material pass. Use matched cockpit, exterior, docking and close inspection shots so improvements and remaining gaps are visible.
@@ -152,7 +155,8 @@ The [scene construction register](SCENE-DETAIL.md) lists the reference pictures,
 - [ ] Evaluate the rear warning lamps in a sustained dogfight and the rear sill switch on physical handsets.
 - [ ] Review ships, stations, equipment and effects beside the welcome and cinematic artwork at approach, flyby and inspection distances. Refine faceted silhouettes, material scale and texture transitions. Check moving surfaces, plumes, lights and debris in motion.
 - [x] Generate terrain and moving cloud maps from each planet’s system, name and class, with matching notebook geography. Compare pixel fingerprints for every charted planet and for additional worlds in each class.
-- [ ] Audit poles and seams across the generated worlds, close-orbit detail on a physical handset, and atmosphere and storms unique to individual worlds.
+- [x] Give each planet's seeded cloud map its own cyclone eyes, spiral bands and class-specific condensate or dust colors. Verify that both ends of the globe converge to a single texel color at every longitude. Houston and Brazos were inspected in native Chrome in WebGL and Canvas, with the weather advanced 90 seconds and each world's geography recovered through the notebook.
+- [ ] Inspect close-orbit performance, cloud motion, the longitude seam and polar approach under steering on a physical handset.
 - [x] Pilot larger planetary horizons at the twin inhabited worlds with the docking rings fixed in space. Measure actual jump arrival to touchdown at both radii and check survey and bounty objectives for ground clearance.
 - [x] Enlarge Golden Hollow and Amber Beacon. Compare cockpit horizons and jump-to-touchdown times on every neighboring route. Check existing flight positions, fixed hardware and generated contract sites.
 - [x] Enlarge the starting world through the recruitment, independent and blockade layouts. Keep the orbiting ring and sector chart fixed. Fly the opening rendezvous, four return approaches and a far-side orbit, then check docking traffic near the opposing hemisphere.
@@ -249,6 +253,8 @@ The [scene construction register](SCENE-DETAIL.md) lists the reference pictures,
 - [x] Follow the surviving escorts through Drift-23, check the three guard platforms, the 4.5 km landing challenge and Quill’s berth. Meet the guard and Krell, reload either chart-room decision, then hear Quill at 7 km and see Shear turn back at the Azure Coast hole.
 - [x] Rebuild the Azure Coast flight from the far jump hole, past Kade’s childhood landmarks and through the correct depot relay line to the capital’s orbital ring. Verify the planet arrival, ferry conversation, payment, faction consequences and independent-work interval.
 - [ ] Survey Azure Coast’s optional wrecks, station stock, patrols and hazards outside the ferry corridor.
+- [x] Recover the six individual gun mounts on the three Navy Dragons in Hokkaido’s Kayo Cloud (Ku05), reached through the Brass Spire or Azure Coast fold. Verify the two asteroid pockets, fog clearings, broken hulls, and a selected gun through an airborne reload.
+- [x] Find the Thomas Morrel in Unyo Cloud and recover its four blue Gate/Lane Parts pods. Verify the destroyed control tower and engines, three surviving utility turrets, the saved ten-point cargo fuse and a partly filled hold after a mid-tow reload.
 - [ ] Finish the off-route Drift-23 mining works, cargo depots, discoverable wrecks, patrol paths and the two controlled approaches to its working gate. Compare trade stock and equipment at each port.
 
 ## Chapter Eight flight review
@@ -445,12 +451,20 @@ Browser note: native Chrome automation follows the active window. Keep the game 
   - [x] Recover the cruise disruptor, mine dropper, countermeasure dropper and their rounds from the Drift-23 hunter, and the countermeasure dropper and flares from the Drift-31 fighter. Each fitting and magazine releases as a separate selectable object. Existing pilots can revisit an emptied gun rack for the added stores.
   - [x] Verify all fifteen class-10 prototype refire delays against their retail records. Jade, Prometheus and Silver Fire cycle every 0.33 seconds. The other twelve cycle every 0.5 seconds. The forward-gun regression also checks saved slot order, range and individual yields.
   - [x] Restore the physical Rift-5 minefield and ice field around its 27 wrecks, including the 6 km clearing, each mine’s trigger and blast, station and passage pockets, and the prior chart for existing pilots.
+  - [x] Fit Rift-5’s Hessian ice mine and Corsair ice ridge with five animated fighter galleries and four class-specific freight moorings. [Dock measurements and save compatibility](RESEARCH.md#rift-5-ice-bases-and-docking)
+  - [x] Fit the four Ronneburg and nine Cadiz station turrets to the surveyed ice bases, with physical gun ports, scan and damage readouts, and saved fire.
   - [x] Render Rift-5’s two distant ice fields, exterior ice belt and Silent Front clearing band in WebGL and Canvas. [Field measurements](RESEARCH.md#rift-5-wrecks)
   - [x] Survey the Rift-41 neutron star and its accretion ring, 7 km heat boundary, radioactive fragment field, two sheltered berths and two armed minefields. [Stellar Grave](RESEARCH.md#stellar-grave)
   - [x] Copperfield (5), Ashenwald (1), Wayfarer (1), Solstice (1). All eight fly at their chart fixes with their loadouts. [Copperfield](RESEARCH.md#copperfield-wrecks) · [Ashenwald](RESEARCH.md#ashenwald-wrecks) · [Wayfarer](RESEARCH.md#wayfarer-wrecks) · [Solstice](RESEARCH.md#solstice-wrecks)
   - [ ] Chart Copperfield, Ashenwald, Veil-19 and Solstice in retail coordinates with their lanes, so their wrecks also keep the chart's bearings from the gates, holes and other stations. Today each keeps its bearing from the main base only.
-  - [ ] Four Winds (2), Azure Coast (2), Heartwater (2, one found), Winter Lotus (4, one found)
-  - [ ] Crownwell (3, one found), Scholar’s Reach (2, one found), Greyhaven (2), Greenwater (2, one found), Cinder Reach (3, one found)
+  - [x] Azure Coast (2) and Heartwater (2), including the mirrored Coast chart, all four hull attitudes and cloud interference. [Four fighter wrecks](RESEARCH.md#azure-coast-and-heartwater-wrecks)
+  - [ ] Check the original solar-object rotation and model nose direction on older wreck charts. The eight surveyed Greyhaven, Scholar’s Reach, Azure Coast and Heartwater wrecks use verified nose and canopy vectors.
+    - [x] Verified the 27 Silent Front and two Stellar Grave wrecks against their original nose and canopy axes, including airborne saves with loose salvage.
+  - [ ] Four Winds (2), Winter Lotus (4, one found)
+  - [x] Greyhaven and Scholar’s Reach have all four retail wrecks. Each fitting and freight case can be recovered separately. [Positions and manifests](RESEARCH.md#greyhaven-and-scholars-reach-wrecks)
+  - [ ] Crownwell (3, one found), Greenwater (2, one found)
+  - [x] Cinder Reach’s three wrecks have their original hull attitudes, damage fuses and recoverable stores. [Two fighter wrecks](RESEARCH.md#texas-fighter-wrecks) · [Freight tender](RESEARCH.md#texas-freight-transport-and-supply-depot)
+  - [x] Fly Houston’s purchased bearing to Cold Store, shoot its mounted green pod and recover the two Superconductor lots. Save partial casing damage and a moving tractor haul. [Original supply depot](RESEARCH.md#texas-freight-transport-and-supply-depot)
   - [x] Pair the four independent systems the jump-link match could not tell apart. Base positions settle them. [Pairing](RESEARCH.md#the-four-independent-systems)
   - [x] Far Passage's Hawk wreck carries its two particle guns. Northwake has no native wrecks.
   - [x] Recover the six independent freight pods and armored transport stores from Aster’s three wrecks. [Freight manifests](RESEARCH.md#aster-shipping-lanes-defense-stations-and-freight-wrecks)
@@ -615,13 +629,22 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Distinguish visited/purchased surveys from transit-only knowledge.
 - [x] Reveal neighboring transits on arrival and retain accepted mission routes.
 - [x] Add station survey purchases with persisted route and system information.
+- [x] Restore all 36 Texas contact offers across the bars and Houston’s commodity counter. Check the 11 passage fixes, eight salvage bearings and 17 base reports against the original prices, rooms and faction standings. [Base information](RESEARCH.md#texas-base-information-contacts)
 - [x] Plot courses through known systems and preserve older saved courses.
-- [ ] Visually verify chart styling, hidden details and survey broker menus.
+- [x] Restore the map label switch, pilot location and universe-wide discovered base list. Keep the selected base readable where cloud labels overlap. Link recorded ports to their notebook models and landings.
+- [x] Restore the mineable-zones overlay for the active chart’s surveyed fields and scanner returns. Retain individual field discoveries at flight altitude and recognize purchased surveys. Fly from a charted East Dallas waypoint into the ten moving pieces of scrap.
+- [x] Chart the 167 distinct patrol cylinders flown by the active routes in Cinder Reach, Rift-7, Rift-11, Drift-23 and Hollow Crown. Discover individual segments in flight or buy a survey, and filter their weighted affiliations as Neutral, Hostile or Friendly. [Survey sources](RESEARCH.md#navigation-map-surveys-and-affiliation)
+- [x] Chart the 23 original Cinder Reach political areas and their 125 population entries. Record overlapping three-dimensional visits and compare the same neutral, hostile and friendly filters with patrol and mining surveys. [Zone reader and chart](RESEARCH.md#texas-political-map)
+- [ ] Extend the political overlay to other original system surveys after verifying their active chart geometry and population tables.
+- [x] Inspect the sector chart, hidden wrecks and the survey broker in Chrome at 1366 × 768 and 800 × 600. Verify native chart pixels and picking after scrolling on 2× and 3× displays.
 - [x] Add persistent wreck, artifact-signal and jump-hole discovery.
 - [x] Audit original scanner and tractor ranges. Every retail hull package carries the same scanner (2,500 m contacts, 2,000 m cargo scan) and tractor (1,500 m reach, 2,000 m/s).
 - [x] Give ordinary ship manifests the 2,000 m scan through the flight control, contact list and targeting console. Close-range permits, seals and serials retain their mission-specific 700 m readers.
 - [x] Apply the 2,500 m scanner to ordinary ships, loose cargo, mines and torpedoes. Retain navigation markers and old chart fixes. Drop live locks and formation tracking on contact loss. Check both radar scales and interference at each endpoint.
-- [ ] Implement and verify the original tractor reach and extension speed. Audit the 115 m recovery interactions individually, including contested cargo.
+- [x] Apply the 1.5 km, 2 km/s physical tractor beam to ordinary salvage and loose wreck fittings, ammunition and freight pods. Verify cargo limits, simultaneous hauls and mid-haul saves.
+- [x] Apply the physical beam to sealed board recovery cases, including an interrupted pull, a full hold, a time-sensitive culture and a bonded archive.
+- [x] Retrieve the weighbill, theatre roster and deposition from their loading tenders with the physical tractor. Preserve clamp release, damaged cargo, broken hauls and the receiving desk’s signature.
+- [ ] Audit the remaining mission-specific and contested cargo recovery interactions, including their approach and engagement ranges.
 - [ ] Audit original broker offerings.
 
 ## Local discovery pass

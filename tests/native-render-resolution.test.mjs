@@ -29,3 +29,147 @@ test('the projected HUD tracks both dimensions of a hardware-limited portrait bu
  assert.deepEqual(JSON.parse(run('JSON.stringify(first)')),[575,4096]);
  assert.deepEqual(JSON.parse(run('JSON.stringify([overlay.width,overlay.height])')),[680,4096]);
 });
+
+test('the default close-up uses the display density and shares the software sample budget across portrait and landscape',()=>{
+ const {run}=game();
+ run(`devicePixelRatio=3;const surface={cam:{fov:1,closeupDetail:true},canvas:{clientWidth:390,clientHeight:844},
+  gl:{MAX_VIEWPORT_DIMS:1,MAX_RENDERBUFFER_SIZE:2,getParameter:k=>k===1?[8192,8192]:8192}};
+  const size=q=>{SpaceRenderer.prototype.resize.call(surface,q);return [surface.canvas.width,surface.canvas.height]};
+  const hardware=size(1);surface.gl=null;delete surface.nativeLimits;const portrait=size(1);
+  Object.assign(surface.canvas,{clientWidth:844,clientHeight:390});const landscape=size(1),native=size('native');
+  const low=size(.6);surface.cam.closeupDetail=false;const flightSize=size(1);`);
+ assert.deepEqual(JSON.parse(run('JSON.stringify(hardware)')),[1170,2532]);
+ assert.ok(run('portrait[1]>2100&&Math.abs(portrait[0]*portrait[1]-1920*1080)<2000'));
+ assert.ok(run('landscape[0]===portrait[1]&&landscape[1]===portrait[0]'));
+ assert.deepEqual(JSON.parse(run('JSON.stringify([native,low,flightSize])')),[[2532,1170],[912,421],[1519,702]]);
+});
+
+test('the chart renders at display density and a scrolled map still picks the visible system',()=>{
+ const {run}=game();
+ run(`devicePixelRatio=3;
+  const canvas=document.querySelector('#chart');
+  let top=140;
+  canvas.getBoundingClientRect=()=>({left:20,top,width:351,height:360.90625});
+  canvas.setPointerCapture=()=>{};
+  const ctx=new Proxy({}, {get:(_,k)=>k==='createRadialGradient'?()=>({addColorStop(){}}):
+   k==='measureText'?()=>({width:28}):()=>{}});
+  canvas.getContext=()=>ctx;
+  mapChoice=p.system;chart.level='sector';paintChart();
+  const node=projectedNodes.find(n=>n.e.name==='Colorado');
+  top-=90;
+  const tap={pointerId:1,clientX:20+node.pt[0],clientY:top+node.pt[1]};
+  canvas.onpointerdown(tap);canvas.onpointerup(tap);`);
+ assert.equal(run('mapChoice'),'Colorado');
+ assert.deepEqual(JSON.parse(run('JSON.stringify([canvas.width,canvas.height])')),[1053,1083]);
+});
+
+test('a parked ship repaints at the new display density and when its visible missile rack changes',()=>{
+ const {run}=game();
+ const sizes=JSON.parse(run(`JSON.stringify((()=>{
+  p=newPilot('free');p.secondary=0;p.missiles=4;prefs.quality=1;devicePixelRatio=1;
+  spawnLocal();
+  const samples=[],v={plan:portVistaPlan(sys(),world.find(e=>e.kind==='planet')),shadows:{}};
+  hangarRenderer={canvas:{clientWidth:800,clientHeight:450,style:{}},nativeLimits:[8192,8192],
+   gl:{},begin(camera,sky,tint,quality){this.cam=camera;SpaceRenderer.prototype.resize.call(this,quality)},
+   mesh(){},finish(){samples.push([this.canvas.width,this.canvas.height])}};
+  drawShip=()=>{};drawHangarShadow=()=>{};
+  drawHangarInterior(v);drawHangarInterior(v);
+  devicePixelRatio=3;drawHangarInterior(v);
+  p.missiles=3;drawHangarInterior(v);drawHangarInterior(v);
+  p.missiles=50;drawHangarInterior(v);p.missiles=49;drawHangarInterior(v);
+  return samples;
+ })())`));
+ assert.deepEqual(sizes,[[800,450],[2400,1350],[2400,1350],[2400,1350]]);
+});
+
+test('Greyhaven projects the mounted rail lamp onto the raised walk as the camera changes position',()=>{
+ const {run}=game();
+ const samples=JSON.parse(run(`JSON.stringify((()=>{
+  const lamp=tobinWalkLights.find(v=>v[1]<1),eye=[-3.12,1.53,.81],second=[-2.5,1.53,.81];
+  function imagePoint(eye){
+   const distance=eye[1]-tobinWalkTop;
+   return V.mix(eye,lamp,distance/(distance+lamp[1]-tobinWalkTop));
+  }
+  const map=tobinWalkReflections(eye),first=imagePoint(eye);
+  const read=([x,,z])=>map.lamps[Math.floor((z-map.z0)*map.density)*map.w+Math.floor((x-map.x0)*map.density)];
+  const peak=read(first),revision=map.revision;
+  tobinWalkReflections(eye);const cached=revision===map.revision;
+  tobinWalkReflections(second);
+  const mesh=Landmarks.tobinWalk();
+  return {peak,cached,moved:map.revision>revision,newPeak:read(imagePoint(second)),oldPeak:read(first),
+   top:Math.max(...mesh.p.filter((_,i)=>i%3===1)),plane:map.planeY};
+ })())`));
+ assert.ok(samples.peak>200&&samples.newPeak>200);
+ assert.ok(samples.cached&&samples.moved&&samples.oldPeak<samples.peak/2);
+ assert.equal(samples.top,samples.plane);
+});
+
+test('software close-ups interpolate between adjacent texel centres and clamp the edge of the atlas',()=>{
+ const {run}=game();
+ const values=JSON.parse(run(`JSON.stringify((()=>{
+  const raster=Object.create(DeckRaster.prototype);
+  Object.assign(raster,{width:8,height:8,sx:4,sy:4,depth:new Float32Array(64),
+   frame:{data:new Uint8ClampedArray(256)},closeupDetail:true});
+  const uv=(x,y,u,v)=>[x,y,1,u,v,1,0,0,0];
+  const pixels=new Uint8ClampedArray([0,0,0,255,255,0,0,255,0,0,0,255,255,0,0,255]);
+  raster.triangle(uv(-1,1,0,0),uv(1,1,1,0),uv(-1,-1,0,1),[1,1,1],0,[{w:2,h:2,pixels}]);
+  return [0,3,4,6].map(x=>raster.frame.data[x*4]);
+ })())`));
+ assert.deepEqual(values,[0,96,159,255]);
+});
+
+test('a moving iris passes under the stationary shadow cast by the eyelid',()=>{
+ const {run}=game();
+ const values=JSON.parse(run(`JSON.stringify((()=>{
+  const raster=Object.create(DeckRaster.prototype);
+  Object.assign(raster,{width:8,height:8,sx:4,sy:4,depth:new Float32Array(64),fittedEyes:true,
+   frame:{data:new Uint8ClampedArray(256)}});
+  const size=256,u=.87,v=.60,pixels=new Uint8ClampedArray(size*size*4);
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+   const i=(y*size+x)*4;
+   pixels.set([200,y===Math.floor(v*size)?10:190,0,y===Math.floor(v*size)?128:255],i);
+  }
+  const vertex=(x,y)=>[x,y,1,u,v,1,0,0,0];
+  function sample(eyes){
+   raster.eyes=eyes;raster.depth.fill(0);
+   raster.triangle(vertex(-1,1),vertex(1,1),vertex(-1,-1),[1,1,1],0,[{w:size,h:size,pixels}]);
+   return Array.from(raster.frame.data.slice(0,2));
+  }
+  return [sample(null),sample([.42,0])];
+ })())`));
+ assert.deepEqual(values,[[100,5],[100,95]]);
+});
+
+test('the Greyhaven jamb wrap keeps the paint scale around the section and through the mid-height joint',()=>{
+ const {run}=game();
+ const measurements=JSON.parse(run(`(()=>{
+  const mesh=Landmarks.tobinYardJambs(),widths=[],heights=[];
+  for(let i=0;i<mesh.p.length;i+=9){
+   for(let edge=0;edge<3;edge++){
+    const a=i/3+edge,b=i/3+(edge+1)%3;
+    const delta=[0,1,2].map(k=>mesh.p[3*a+k]-mesh.p[3*b+k]);
+    const px=Math.abs(mesh.uv[2*a]-mesh.uv[2*b])*2048;
+    const py=Math.abs(mesh.uv[2*a+1]-mesh.uv[2*b+1])*2048;
+    if(py>1800&&px<.001)heights.push(py/Math.abs(delta[1]));
+    if(px>65&&py<.001&&Math.abs(delta[1])<.001)widths.push(px/Math.hypot(delta[0],delta[2]));
+   }
+  }
+  return JSON.stringify({widths,heights})
+ })()`));
+ assert.ok(measurements.widths.length>=16&&measurements.heights.length>=32);
+ const densities=[...measurements.widths,...measurements.heights];
+ assert.ok(Math.min(...densities)>1600&&Math.max(...densities)/Math.min(...densities)<1.15);
+});
+
+test('ship dealer and notebook honour the selected resolution while the model turns',()=>{
+ const {run}=game();
+ run(`mode='station';const frames=[];
+  counter.view={mesh:{},el:{isConnected:true},size:1};counter.spin=true;counter.heading=0;
+  modelRenderer={begin(cam,sky,tint,quality){frames.push([quality,cam.closeupDetail,...cam.eye])},mesh(){},finish(){}};
+  for(const quality of ['native',1,.8,.6]){prefs.quality=quality;viewerFrame(.5)}
+  mode='flight';page='notebook';viewerFrame(.5);`);
+ const frames=JSON.parse(run('JSON.stringify(frames)'));
+ assert.deepEqual(frames.map(f=>f[0]),['native',1,.8,.6,.6]);
+ assert.ok(frames.every(f=>f[1]));
+ assert.notDeepEqual(frames[0].slice(2),frames[4].slice(2));
+});

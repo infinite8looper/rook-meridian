@@ -24,8 +24,14 @@ test('Aster connects four reciprocal jump openings and both working freight chai
  }))`));
  for(const [name] of locations.slice(2)){
   const [kind,system]=name.split(':');
-  assert.ok(run(`(()=>{arrive('${system}');const from=port('${kind}:Kepler');flight.pos=V.add(from.pos,[0,0,40]);
-   transitStart(from);while(transit)updateTransit(.12);return p.system==='Kepler'&&dist(flight.pos,port('${name}').pos)<500;})()`));
+  run(`arrive('${system}');{const from=port('${kind}:Kepler');
+   flight.pos=from.kind==='gate'?builtGatePoint(from,builtGateDockMount):holeDockMount(from);
+   maneuver('dock',from);while(transit)updateTransit(.12)}`);
+  assert.equal(run('p.system'),'Kepler');
+  const offset=json(run,`localWeaponAxis(V.sub(flight.pos,port('${name}').pos),V.basis(port('${name}').yaw))`);
+  assert.ok(Math.abs(Math.hypot(offset[0],offset[1])-500)<1e-7,name);
+  assert.ok(Math.abs(offset[2]+350)<1e-7,name);
+  assert.equal(run('flight.speed'),0,name);
  }
 });
 
@@ -75,11 +81,12 @@ test('wrecks release the fitted freight manifests from physical sockets and pres
    if(hit?.entity!==w)throw Error('Cannot hit '+w.name);applyProjectileImpact(shot,hit);
   }
   const seats=loose(3).map(e=>e.pos.slice());updateTransportPods(.52);
-  const saved=loose(3).map(e=>e.pos.slice());const pod=loose(3)[3];flight.pos=pod.pos.slice();interact(pod);save();startPilot('free');`);
+  const pod=loose(3)[3];flight.pos=V.sub(pod.pos,[0,0,160]);interact(pod);updateSalvageTractor(2);
+  const saved=loose(3).map(e=>e.pos.slice());save();startPilot('free');`);
  assert.ok(run(`wrecks().every((w,i)=>w.podPaint?sealed[i]>wreckContactMesh(w).p.length:true)&&
   loose(3).every((pod,i)=>dist(saved[i],pod.pos)<1e-6&&dist(seats[i],pod.pos)>0)&&
   p.cargo.Superconductors===1&&loose(3)[3].name==='Superconductors × 9'`));
- run(`p.cargo.Water=0;for(const id of [1,3])for(const pod of loose(id)){flight.pos=pod.pos.slice();interact(pod)}
+ run(`p.cargo.Water=0;for(const id of [1,3])for(const pod of loose(id)){flight.pos=pod.pos.slice();interact(pod);updateSalvageTractor(2)}
   save();startPilot('free');`);
  assert.ok(run(`!loose(1).length&&!loose(3).length&&p.cargo.Niobium===20&&p.cargo.Superconductors===20&&loose(2).length===2
   &&wrecks()[0].salvaged&&!wrecks()[1].salvaged&&wrecks()[2].salvaged`));

@@ -17,11 +17,12 @@ def main():
     parser.add_argument('--line', help='Re-record one exact catalog line for this speaker')
     parser.add_argument('--missing-only', action='store_true', help='Record only lines without an installed clip')
     parser.add_argument('--scene', help='Limit the session to lines tagged with this scene in the catalog')
+    parser.add_argument('--catalog', type=Path, default=ROOT/'assets'/'voice-catalog.json')
     parser.add_argument('--references', type=Path, default=ROOT/'docs'/'voice-auditions')
     parser.add_argument('--output', type=Path, default=ROOT/'voice-production'/'qwen-recordings')
     parser.add_argument('--dry-run', action='store_true')
     args = parser.parse_args()
-    records = json.loads((ROOT/'assets/voice-catalog.json').read_text())
+    records = json.loads(args.catalog.read_text())
     identity = next((r['profile']['id'] for r in records if args.speaker in (r['speaker'],r['profile']['id'])),None)
     records = [r for r in records if r['profile']['id']==identity and (not args.scene or r.get('scene')==args.scene)]
     if args.line:

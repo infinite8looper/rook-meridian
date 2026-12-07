@@ -118,7 +118,12 @@ function arrivalActor(actor,t){
  const headTexture=pub||civil?'art/'+role+'-skin.webp':family?'art/family-head-wrap.webp':role==='kez'?'art/survivor-head-wrap.webp':portrait;
  const clinical=role==='doctor'||role==='porter'||role==='orderly',medicalMesh=role==='rook'||!civil&&clinical;
  const color=role==='kez'?'#a8a77d':role==='porter'?'#b1c4bc':role==='orderly'?'#c8bcaa':'#ffffff';
- r.mesh('arrival uniform '+role,()=>tailored?Landmarks.hearthCoat(role):Landmarks.deckUniform(medicalMesh?'medic':'guard'),world(origin),fit?[scale*chest,scale,scale*fit.depth]:scale,worldAxes(body),24,color,clothes);
+ // A raised shoulder carries the garment and its armhole together. Anchor
+ // the shirt at the belt so the harness follows the motion over the clavicle.
+ const shoulderRise=actor.shoulderRise||0,belt=.995,armhole=1.319;
+ const shirtStretch=1+shoulderRise/(armhole-belt);
+ const shirtOrigin=V.add(origin,V.mul(body[1],belt*(1-shirtStretch)));
+ r.mesh('arrival uniform '+role,()=>tailored?Landmarks.hearthCoat(role):Landmarks.deckUniform(medicalMesh?'medic':'guard'),world(shirtOrigin),fit?[scale*chest,scale*shirtStretch,scale*fit.depth]:scale,worldAxes(body),24,color,clothes);
  const eye=world(V.add(neck,[0,.143,.07]));
  const torsoYaw=weight*.035+(actor.chestTurn||0),neckLimit=actor.neckLimit??1.08;
  function sight(target,limit=neckLimit){
@@ -161,7 +166,7 @@ function arrivalActor(actor,t){
    if(tailored&&(jacket||part==='forearm')){
      const key='arrival '+part+' '+role+side;
      const sleeve=Landmarks.hearthSleeve(part,role,side);
-     r.mesh(key,sleeve,world(at),scale,worldAxes(basis),material,'#ffffff',clothes);
+     r.mesh(key,sleeve,world(at),scale,worldAxes(basis),material,'#ffffff',fieldworker?'art/senet-sleeve-twill.webp':clothes);
      if(!jacket&&!actor.restHands)r.mesh(key+' hand',sleeve.hand,world(at),scale,worldAxes(basis),24,'#ffffff',portrait);
      return;
    }
@@ -175,7 +180,7 @@ function arrivalActor(actor,t){
    const leg=angle=>V.basis(0,angle).map(axis=>worldWeaponAxis(axis,tilt));
    const upper=leg(a),knee=mountToWorld([0,-.405,0],thigh,upper,1);
    limb('thigh',thigh,upper,side);limb('shin',knee,leg(b),side);limb('boot',ankle,V.basis(),side);
-   const shoulder=mountToWorld([side*(tailored?.185*chest:.211),1.319,0],origin,body,1);
+   const shoulder=mountToWorld([side*(tailored?.185*chest:.211),armhole+shoulderRise,0],origin,body,1);
    let hand=[side*.248,shoulder[1]-.54,.075-.45*f.reach];
    // The wrist and the palm have distinct orientations when a hand rests
    // on the table. Solve to the heel and let the fingers lie along the wood.

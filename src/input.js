@@ -7,9 +7,10 @@ function focusedClick(){let c=document.activeElement;if(!items().includes(c))c=i
 function missionTarget(){let e=obj()||routeTarget();if(e){focusId=e.id;notify(e.name)}else notify('No active mission waypoint')}
 function changeView(){flight.rearLook=false;flight.view=flight.view==='chase'?'cockpit':'chase';prefs.pilotView=flight.view;cfg();flight.cam=null;notify(flight.view==='cockpit'?'Cockpit view':'Chase view')}
 function keyFlight(code,e){
+ if(activeSphereFilm()){if(code==='F1')openPage('pause');else if(code==='Escape'||code==='Enter')leaveFlightBroadcast();return}
  if((code==='F7'||code==='F8')&&p.policeWatch?.order?.phase==='demand'){e.preventDefault?.();respondPoliceOrder(code==='F7'?'drop':'decline');return}
  if(code==='Escape'&&flightBroadcastName()){leaveFlightBroadcast();return}
- switch(code){case 'Backslash':checkProjector();break;case 'Escape':if(transit||flight.auto||flight.cruise||flight.charge)manualFlight();else openPage('pause');break;case 'F1':openPage('pause');break;case 'Slash':openPage('manual');break;case 'KeyM':case 'F6':openPage('map');break;case 'KeyL':openPage('contacts');break;case 'KeyN':missionTarget();break;case 'KeyT':case 'KeyR':
+ switch(code){case 'Backslash':checkProjector();break;case 'Escape':if(transit||flight.auto||flight.cruise||flight.charge||p.mission?.expeditionState?.outerFlight?.dockRequested||p.mission?.expeditionState?.outerFlight?.lock)manualFlight();else openPage('pause');break;case 'F1':openPage('pause');break;case 'Slash':openPage('manual');break;case 'KeyM':case 'F6':openPage('map');break;case 'KeyL':openPage('contacts');break;case 'KeyN':missionTarget();break;case 'KeyT':case 'KeyR':
   if(e.shiftKey){keys.delete('ShiftLeft');keys.delete('ShiftRight')}
   findTarget(code==='KeyR',e.shiftKey?-1:code==='KeyR'?0:1);break;
  case 'Period':findTarget(true,1);break;case 'Delete':clearFlightTarget();break;case 'KeyQ':secondary();break;case 'KeyB':if(e.shiftKey){keys.delete('ShiftLeft');keys.delete('ShiftRight')}collect(!!e.shiftKey);break;case 'KeyE':interact();break;case 'F2':pilotCommand('goto');break;case 'F3':pilotCommand('dock');break;case 'F4':pilotCommand('wing');break;case 'KeyC':pilotCommand('cruise');break;case 'KeyW':if(e.shiftKey){keys.delete('ShiftLeft');keys.delete('ShiftRight');pilotCommand('cruise')}break;
@@ -19,6 +20,9 @@ function keyFlight(code,e){
 
 }
 document.addEventListener('keydown',e=>{if($('#aboutDialog[open]')||e.target?.matches?.('input,textarea,select')||e.target?.closest?.('.flight-console button,.police-demand button')&&['Space','Enter'].includes(e.code)||e.metaKey||e.ctrlKey||e.altKey)return;let code=e.code;
+ // Tab moves between broadcast controls. A focused button handles Enter or
+ // Space itself, while an unfocused Enter keeps the finale's skip shortcut.
+ if(mode==='flight'&&(code==='Tab'||['Enter','Space'].includes(code)&&e.target?.closest?.('.flight-broadcast button'))&&flightBroadcastName())return;
  if(mode==='flight'){if(/^Numpad[0-9]$/.test(code)||code==='Backquote'||['Tab','Space','Escape','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','F1','F2','F3','F4','F5','F6'].includes(code))e.preventDefault();keys.add(code);stick.active=false;if(!e.repeat){AudioDeck.unlock();keyFlight(code,e)}}
  else if(mode==='approach'){if(code==='Escape'||code==='Enter'){e.preventDefault();finishApproach()}}else if(mode==='cine'){if(code==='Enter'||code==='Space'||code==='Escape'){e.preventDefault();if(!e.repeat)advanceScene(code==='Escape')}}
  else if(code==='Escape'){e.preventDefault();if(!e.repeat)back()}else if(['ArrowDown','ArrowRight','ArrowLeft','ArrowUp'].includes(code)){e.preventDefault();moveMenu(['ArrowUp','ArrowLeft'].includes(code)?-1:1)}else if(code==='Enter'&&!items().includes(document.activeElement)){e.preventDefault();focusedClick()}
@@ -44,16 +48,23 @@ function resetFlightPointer(keepPress=false){
  const id=flightPointer;flightPointer=null;mousePointer=false;mouse.steer=false;mouse.fire=false;
  if(id!==null&&ui.hasPointerCapture(id))ui.releasePointerCapture(id);
 }
+$('#gate-free-flight').addEventListener('click',()=>{
+ if(!transit&&builtGateCinemaState()?.hideHud)pilotCommand('manual');
+});
 ui.addEventListener('pointerdown',e=>{
  AudioDeck.unlock();
- if(mode!=='flight'||!(e.buttons&3))return;
+ if(mode!=='flight'||activeSphereFilm()||!(e.buttons&3))return;
  if(e.target.closest('.flight-console')||e.button!==2&&e.target.closest(flightControl))return;
  if(e.pointerType==='touch'&&e.target.closest('.deck-terminal,.deck-center,.deck-keys,.gear,.targetpanel,.hudtop,.tele,.obj,.maneuvers,.touch-helm,.comms,.flight-broadcast'))return;
  if(flightPointer!==null){
-  if(e.pointerType==='touch'&&touchPress&&!secondTouch&&windshieldAt(e)){
+  if(e.pointerType==='touch'&&touchPress&&!flight.pickingContact&&!secondTouch&&windshieldAt(e)){
    e.preventDefault();secondTouch={id:e.pointerId,x:e.clientX,y:e.clientY,tap:true};ui.setPointerCapture(e.pointerId);
   }
   return;
+ }
+ if(flight.pickingContact&&e.pointerType!=='touch'){
+  if(e.button===0&&windshieldAt(e))pickWindshieldContact(e);
+  e.preventDefault();return;
  }
  mousePointer=e.pointerType==='mouse';
  // Keep native mouse button transitions available during a captured drag.
@@ -111,10 +122,11 @@ addEventListener('pointerout',e=>{
  if(e.pointerId===flightPointer&&!e.relatedTarget&&!ui.hasPointerCapture(e.pointerId))resetFlightPointer();
 });
 ui.addEventListener('contextmenu',e=>e.preventDefault());
-ui.addEventListener('wheel',e=>{if(mode==='flight'&&!e.target.closest('.gear,.deck-glass,.deck-center')){e.preventDefault();flight.engineKill=false;flight.throttle=clamp(flight.throttle-Math.sign(e.deltaY)*.08,0,1)}},{passive:false});
+ui.addEventListener('wheel',e=>{if(mode==='flight'&&!activeSphereFilm()&&!e.target.closest('.gear,.deck-glass,.deck-center')){e.preventDefault();flight.engineKill=false;flight.throttle=clamp(flight.throttle-Math.sign(e.deltaY)*.08,0,1)}},{passive:false});
 function releaseInputs(){centerMotionHelm();keys.clear();resetFlightPointer();Object.assign(stick,{x:0,y:0,strafe:0,lift:0,throttle:0,fire:false,boost:false})}
 addEventListener('blur',()=>{releaseInputs();if(mode==='flight'&&!document.hidden)openPage('pause')});
 document.addEventListener('visibilitychange',()=>{
+ if(activeSphereFilm()){lastRender=0;if(document.hidden){silenceSphereFilm(true);save()}}
  if(timedHearthPerformance()){lastRender=0;if(document.hidden)save()}
  if(document.hidden){releaseInputs();if(mode==='flight')openPage('pause')}
 });
@@ -124,6 +136,7 @@ function pollPad(t){let pads;try{pads=navigator.getGamepads?.()}catch{}let gp=pa
  if(lastPadId!==gp.id){lastPadId=gp.id;lastPad=buttons.map(()=>false);padActive=true;let e=$('#inputstatus');if(e)e.textContent=inputStatusLabel();notify('Controller connected · '+gp.id.replace(/\s*\(.*/,'').slice(0,52));ensurePadFocus()}
  const about=$('#aboutDialog[open]');if(about){let elems=[...about.querySelectorAll('button,a')],ix=elems.indexOf(document.activeElement);if(down(0))document.activeElement?.click();else if(down(1)||down(9))about.close();else if(down(12)||down(13))elems[(ix+(down(13)?1:-1)+elems.length)%elems.length]?.focus();lastPad=buttons;return}
  const activity=buttons.some((v,i)=>v&&!lastPad[i])||gp.axes.some(v=>Math.abs(v)>.2);if(activity){stick.active=true;padActive=true;AudioDeck.unlock()}
+ if(mode==='flight'&&activeSphereFilm()){if(down(9))openPage('pause');else if(down(1))leaveFlightBroadcast();lastPad=buttons;return}
  if(mode==='flight'){
   Object.assign(stick,{x:dz(gp.axes[0]),y:dz(gp.axes[1]),strafe:dz(gp.axes[2]),lift:-dz(gp.axes[3]),fire:!!buttons[7],boost:!!buttons[6],throttle:buttons[4]?0:(buttons[12]?1:0)-(buttons[13]?1:0)});
   if(down(9))openPage('pause');else if(down(8)||down(17))openPage('map');else if(buttons[4]&&down(12))pilotCommand('goto');else if(buttons[4]&&down(13))pilotCommand('dock');else if(buttons[4]&&down(15))pilotCommand('wing');else if(buttons[4]&&down(14))pilotCommand('manual');else if(buttons[4]&&down(5)){const oldx=mouse.x,oldy=mouse.y;mouse.x=mouse.y=0;pickUnderPointer();mouse.x=oldx;mouse.y=oldy}else if(down(15))openPage('contacts');else if(down(14))missionTarget();else if(down(10))pilotCommand('cruise');else if(down(11))changeView();else if(down(5))findTarget();
@@ -192,6 +205,7 @@ function tickSoundtrack(dt){
  const wickRoom=mode==='station'&&(lastPortTab==='wickDeck'||lastPortTab==='expedition'&&p.mission?.wickVisit);
  const shot=mode==='cine'&&cinema?.chapter?.haven?(havenElapsed()<havenReveal?'station':havenElapsed()<havenBreak+4?'battle':'ship'):wickRoom?(lastPortTab==='wickDeck'||p.mission.wickVisit?.alarm?'battle':'deck'):ground?(ground.room==='pad'?'battle':descending?'ship':'dig'):mode==='cine'?cinema?.frames[cinema.index]?.shot:null;
  AudioDeck.tick(dt,{mode:ground||wickRoom?'cinematic':airborne?'flight':mode==='station'?'dock':mode==='cine'||mode==='approach'?'cinematic':'menu',
+  holePassage:airborne&&transit?.passagePhase&&transit.passagePhase!=='launch'?{seed:transit.tunnelSeed,age:transit.age+(transit.passagePhase==='in'?holeJumpOut:0)}:null,
   darkMatter:airborne&&environment.shelfWeather?.key?environment.shelfWeather.strength:0,
   gloaming:p?.system==='Omicron Beta'&&!!p.shelfWorksChart,colonyWreck:airborne&&inAlboradaField(flight.pos),siltField:airborne&&chartedDawnWorlds()&&zoneDepth(siltSound,flight.pos)>.12,room:ground?(descending?null:ground.room==='pad'?'hangar':'dig'):room,combatCleared:outer?.phase==='cross'||sortie?.phase==='open'||lift?.arrival||watch?.phase==='regroup'||!!lairFlight?.colonyRescue&&['homeward','berth'].includes(lairFlight.phase),clearedBerth:!!watch?.vigilAmbush.near||!!(step()?.ashbyHandoff&&p.mission.slateDispatch&&(airborne||mode==='approach')),passing:nearbyEngine(),picture:mode==='station'?storyBackdrop:null,shot,port:p?.port,homeward:lift?.arrival||lairFlight?.phase==='homeward'||!!(step()?.custodyCrossing&&homeboundState()?.checkIn)||cedarEscort?.leg==='archReturn',combat:outer?outer.phase!=='cross':sortie?sortie.phase==='guard':lift?!lift.relief:lairFlight?.colonyRescue?['fight','relief'].includes(lairFlight.phase):prison?prison.uncloakedAt!=null&&(prison.fuseAt==null||prison.heard.includes('gatePassage')):array&&arrayEngagement(array.phase)?array.phase==='scramble':watch?watch.phase==='ambush':veil?veil.engaged&&!veil.recalled:engaged||cedar?.phase==='rearguard',anticipation:!!array&&['dish','challenge'].includes(array.phase)||airborne&&(p.mission?.expeditionState?.eisenmarkApproach?.cleared||!!p.mission?.expeditionState?.eisenmarkInspection)||veil?.sighted&&!veil.engaged||methane?.outer&&!methane.battle||cedar?.phase==='approach'||!!mine&&['start','lamp','approach'].includes(mine.phase)||!!examiner&&(['start','challenge'].includes(examiner.phase)||examiner.phase==='agents'&&examiner.withdraw||exchange?.riding&&examiner.phase==='firstLane'||exchange?.escapeAge!=null&&examiner.phase==='pit'),chase:sortie?.phase==='approach'||lift?.relief&&!lift.arrival||lairFlight?.plasmaWatch?.exitAt!=null||recovery?.phase==='pursuit'||!!chase||cedar?.phase==='divert',elegy:mode==='cine'&&cinema?.chapter?.haven&&havenElapsed()>havenBreak+5.8||prison?.fuseAt!=null&&!prison.heard.includes('gatePassage')||!!veil?.repaired||!!collector?.gaveUp||cedarEscort?.leg==='archEscape'&&['regroup','open'].includes(cedarEscort.phase),victory:!!lairFlight?.colonyRescue?.victory||recovery?.phase==='reveal'||breaking||!!cedarEscort?.cedarEscort?.tracks||cedar?.phase==='open'||dig==='regroup'||airborne&&step()?.kind==='standDown'&&!!p.mission.sunwardFlight?.squadron,flyby:descending||mode==='approach'||mode==='cine'&&['battle','ship','convoy','gate'].includes(cinema?.frames[cinema.index]?.shot),
   speed:ground?(descending?.55*ship().speed:0):flight?.speed||0,maxSpeed:p?ship().speed:94,mass:p?clamp(((ship().cargo||20)-20)/160,0,1):0,
@@ -203,16 +217,21 @@ function timedHearthPerformance(){
 }
 function gameLoop(now){
  const canvasWait=renderer.canvasFrameEnd==null?0:performance.now()-renderer.canvasFrameEnd;
+ const film=mode==='flight'&&activeSphereFilm();
  const opening=timedHearthPerformance();
  // Recorded calls run in real time. A slow frame in either opening scene has
  // no flight physics to integrate. Hidden tabs suspend both picture and voice.
- let dt=opening&&document.hidden?0:lastRender?clamp((now-lastRender)/1000,0,opening?1:.1):.016;
+ const elapsed=lastRender?Math.max(0,(now-lastRender)/1000):.016;
+ // A dropped presentation frame can skip ahead to the sound clock. No flight
+ // physics run during this sequence, even on a slow software renderer.
+ const dt=(opening||film)&&document.hidden?0:Math.min(elapsed,film?sphereFilmDuration-film.age:opening?1:.1);
  lastRender=now;gameClock+=dt;pollPad(now/1000);
  if(mode==='flight'){
-  let sub=Math.max(1,Math.ceil(dt/(1/120)));for(let i=0;i<sub&&mode==='flight';i++)updateFlight(dt/sub);
+  let sub=film?1:Math.max(1,Math.ceil(dt/(1/120)));for(let i=0;i<sub&&mode==='flight';i++)updateFlight(dt/sub);
   if(mode==='flight'){renderFlightFrame(dt);if((hudClock+=dt)>.15){hudClock=0;updateHUD()}}
  }else if(mode==='menu'&&page==='wagerStart'){if(Math.floor(gameClock*3)!==Math.floor((gameClock-dt)*3))renderWagerStart()}else if(mode==='menu'&&page==='notebook'){viewerFrame(dt)}else if(mode==='approach'){approachFrame(dt)}else if(mode==='station'){const previousClock=worldClock;updatePortDeparture(dt);if(mode==='station'){const moor=dockedWalkerRig();if(moor){if(worldClock===previousClock){worldClock+=dt;advanceDockedClaimTraffic(dt)}renderWalkerTransfer(moor,dt);viewerFrame(dt)}else if(lastPortTab==='bell'&&bellRoom()==='mine')updateBellMeeting(dt);else if(lastPortTab==='wager'&&wagerRoom()==='winner'&&p.mission.wagerRevision>=4)updateHollisPayout(dt);else if(p.recruitment&&lastPortTab==='bar')renderHearthBar(dt);else if(p.recruitment&&lastPortTab==='outfit')renderMotorPool(dt);else if(lastPortTab==='refuge'&&outlawRoom()==='lantern')renderLanternWorkshop(dt);else if(lastPortTab==='refuge'&&outlawRoom()==='tobin')renderTobinWorkshop(dt);else if(lastPortTab==='beckford'&&atBeckford())renderBeckfordLab(dt);else if(lastPortTab==='wickDeck')renderWickDeck(dt);else if(lastPortTab==='expedition'&&p.mission?.shopVisit)updateTobinHome(dt);else if(lastPortTab==='expedition'&&p.mission?.wickVisit)updateWickScene(dt);else if(lastPortTab==='expedition'&&p.mission?.goldenVisit)updateGoldenScene(dt);else if(lastPortTab==='arch'&&archRoom()==='chamber'&&p.mission?.cedarVisit?.location==='deck')renderCedarEscapeDeck();else if(lastPortTab.startsWith('cedarWindow-'))renderCedarWindow();else if(lastPortTab.startsWith('silverWindow-'))renderSilverWindow();else if(lastPortTab.startsWith('spireWindow-'))renderSpireWindow();else if(lastPortTab.startsWith('bellWindow-'))renderBellWindow();else if(lastPortTab.startsWith('wagerWindow-'))renderWagerWindow(dt);else{updatePortVista(dt,worldClock===previousClock);animatePort(dt);viewerFrame(dt)}}}else if(mode==='cine'&&cinema.chapter.haven){updateHavenOpening(dt)}else if(mode==='cine'&&cinema.chapter.hearthArrival){updateHearthArrival(dt)}else if(mode==='cine'){worldClock+=dt;cinema.age+=dt;cinema.shotAge=(cinema.shotAge||0)+dt;for(const fx of eventsFX)fx.age+=dt;eventsFX=eventsFX.filter(fx=>fx.age<fx.ttl);if(p.mission?.transferDeck){const old=cinema.deckAge;cinema.deckAge+=dt;if(Math.floor(old/3)!==Math.floor(cinema.deckAge/3))save()}let f=cinema.frames[cinema.index];if((!f.holdDeckUntil||cinema.deckAge>=f.holdDeckUntil)&&cinema.age>Math.max(5.4,f.line.length*.073+1.5)&&(!AudioDeck.isSpeaking()||cinema.age>Math.max(30,f.line.length*.2))){advanceScene();if(mode!=='cine'){requestAnimationFrame(gameLoop);return}}const shot=cinema.frames[cinema.index].shot;if(shot==='deck')renderCustodyDeck();else if(shot!=='receipt')renderWorld(cinemaCam(),true);resizeOverlay()}
- tickSoundtrack(dt);
+ if(mode==='flight'&&activeSphereFilm()&&!document.hidden)playSphereFilmSound(activeSphereFilm());
+ else{silenceSphereFilm((mode==='menu'||mode==='flight')&&!!activeSphereFilm());tickSoundtrack(dt)}
  if(!renderer.gl){
   if(mode==='flight'&&!document.hidden)renderer.presentCanvasFrame(canvasWait);
   else {renderer.canvasFrameEnd=null;renderer.lateCanvasFrames=0;renderer.resolveCanvas=false}

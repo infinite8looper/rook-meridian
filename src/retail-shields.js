@@ -227,7 +227,7 @@ const ShieldMarkets=(()=>{
   return /heavy/i.test(hull.role)?'heavy':'light';
  }
  function powerPlant(hull){
-  return plants[hull?.registry]||plants[Universe.ships[hull?.model]?.registry]||plants.Starflier;
+  return hull?.powerPlant||plants[hull?.registry]||plants[Universe.ships[hull?.model]?.registry]||plants.Starflier;
  }
  return {models,stock,casing,caseNames,powerPlant,reactor:hull=>powerPlant(hull).capacity,kit:hull=>models.get(hullKits[hull.registry])};
 })();

@@ -356,7 +356,7 @@ function expeditionState(){
  const m=p.mission,leg=expeditionLeg();
  if(m.expeditionState?.leg!==leg){
   m.expeditionState={leg,phase:'start',age:0,route:0,section:0,ships:{},lost:[],heard:[]};
-  if(leg==='sphereCity'&&m.insideWall)m.expeditionState.innerFlight={clock:0,calls:[],heard:[]};
+  if(leg==='sphereCity'&&m.insideWall)m.expeditionState.innerFlight={clock:0,calls:[],heard:[],population:{arrival:true,contacts:[],hostiles:0,nextBeat:3}};
   if(leg==='sphereBarrier'&&m.sphereWing)m.expeditionState.outerFlight={clock:0,calls:[],heard:[]};
   if(leg==='choirIngress'&&m.sortieChart)m.expeditionState.gateSortie={clock:0,calls:[],heard:[]};
   if(leg==='juniperLift'&&m.liftChart)m.expeditionState.liftRun={clock:0,calls:[],heard:[]};
@@ -429,7 +429,10 @@ function expeditionAnchor(){
 function snapshotExpedition(){
  const s=p?.mission?.expeditionState;if(!s||s.leg!==expeditionLeg()||p.mission.system!==p.system)return;
  const surveyed=s.eisenmarkApproach||s.eisenmarkInspection||s.forgeConvoy||s.amberDefense||s.forgeSortie||s.tidalFlight||s.vigilDeparture||s.vigilAmbush||s.vigilFold||s.vigilArray||s.prisonArrival||s.prisonEscape||s.prisonReturn||s.plasmaWatch||s.colonyRescue||s.ridgeFlight||s.liftRun||s.gateSortie||s.outerFlight||s.innerFlight;if(surveyed)saveFieldHelm(surveyed);
+ const sphere=s.innerFlight||s.outerFlight;if(sphere)sphere.emitterRounds=saveSphereEmitterRounds();
+ if(sphere||s.gateSortie)saveSphereEscortFire(sphere||s.gateSortie);
  const ships=expeditionShips();if(!ships.length)return;
+ if(s.innerFlight&&mode==='flight'){const selected=target();s.innerFlight.focus=selected?.expeditionRole||selected?.spherePart||null}
  if(s.silverFlight?.battle)snapshotCedarMissiles(s.silverFlight.battle);
  if(s.tidalFlight)saveTidalRounds(s.tidalFlight);
  if(s.liftRun){
@@ -461,18 +464,40 @@ function snapshotExpedition(){
  if(s.escapeCollar?.formation&&mode==='flight')s.escapeCollar.following=flight.autoMode==='formation'&&getE(flight.auto)?.expeditionRole==='kade';
  if(s.boreLeg!=null)s.boreDriving=!!getE(flight.auto)?.archRoute;
  for(const e of ships)s.ships[e.expeditionRole]={...storyCombatCondition(e),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,cloak:e.cloak,
+  ...(e.escortFit?{escortFit:JSON.parse(JSON.stringify(e.escortFit)),mountAim:e.mountAim}:{}),
   ...(e.cedarGunStates?{cedarGunScan:e.cedarGunScan,cedarGunStates:e.cedarGunStates}:{}),
+  ...(e.sphereGunnery?{sphereGunnery:e.sphereGunnery}:{}),
+  ...(sphereInterceptor(e)?{guardBots:e.guardBots,mountAim:e.mountAim}:{}),
+  ...(e.cityGun!=null&&e.trackedGun?{trackedGun:e.trackedGun}:{}),
   ...(e.cedarRails?{cedarScan:e.cedarScan,cedarRails:e.cedarRails.map(state=>state&&{...state,axis:state.axis.slice()})}:{}),
   ...((s.vigilAmbush||s.vigilFold||s.vigilArray||s.prisonArrival||s.prisonEscape||s.prisonReturn||s.plasmaWatch||s.colonyRescue||s.ridgeFlight||s.liftRun||s.gateSortie||s.outerFlight||s.innerFlight)&&e.gunLoadout?{missileStock:e.missileStock,mineStock:e.mineStock,torpedoStock:e.torpedoStock,disruptorStock:e.disruptorStock,nextMine:e.nextMine,cmStock:e.cmStock,cmCooldown:e.cmCooldown,rackFeed:e.rackFeed}:{}),
   ...(s.liftRun&&e.evacTransport?{cruise:!!e.cruise,cruiseCharge:e.cruiseCharge||0,cruiseDisabled:e.cruiseDisabled||0,weaponBank:e.weaponBank,mountAim:e.mountAim}:{}),
   ...((s.amberDefense||s.tidalFlight)&&e.npcPort?{pressBerth:escortPortVisit(e)}:{}),
   ...((s.veilFleet||s.tidalFlight||s.vigilArray||s.prisonArrival||s.prisonEscape||s.prisonReturn||s.plasmaWatch||s.colonyRescue||s.ridgeFlight||s.liftRun||s.gateSortie||s.outerFlight||s.innerFlight)&&(e.capital||e.yardBattery||e.plasmaBattery||e.outerBattery!=null||e.cityGun!=null)?{batteries:e.batteries,batteryReload:e.batteryReload,batteryTube:e.batteryTube}:{}),
   pendingLane:e.pendingLane?{...e.pendingLane}:null,lane:e.npcLane?{...e.npcLane,...escortLaneMarker(getE(e.npcLane.entry)),exitIndex:getE(e.npcLane.exit)?.gridIndex}:null};
- if(transit?.lane&&!transit.formation){const {e,gate,...motion}=transit;s.transit={motion,...escortLaneMarker(e)}}
+ if(s.vigilDeparture&&transit&&(transit.hole&&transit.e===rescuePortal()||transit.lane&&transit.e.texasRing)){
+  const {e,gate,...motion}=transit;
+  s.transit={motion,...(transit.hole?{mouth:e.rescueMouth}:escortLaneMarker(e)),velocity:flight.vel.slice()};
+ }else if(transit?.lane&&!transit.formation){const {e,gate,...motion}=transit;s.transit={motion,...escortLaneMarker(e)}}
  else delete s.transit;
 }
 function resumeExpeditionLane(){
- const state=p.mission?.expeditionState,vigil=state?.vigilDeparture||state?.vigilAmbush||state?.vigilFold||state?.vigilArray||state?.prisonArrival||state?.prisonEscape||state?.prisonReturn||state?.plasmaWatch||state?.colonyRescue||state?.ridgeFlight||state?.liftRun||state?.gateSortie||state?.outerFlight||state?.innerFlight;if(vigil)resumeFieldHelm(vigil);
+ const state=p.mission?.expeditionState;
+ const sphere=state?.innerFlight||state?.outerFlight;if(sphere)restoreSphereEmitterRounds(sphere);
+ if(sphere||state?.gateSortie)restoreSphereEscortFire(sphere||state.gateSortie);
+ if(state?.vigilDeparture&&state.transit?.velocity){
+  const t=state.transit,e=t.mouth?rescueMouth(t.mouth):resolveEscortLane(t);if(e){
+   transit={...t.motion,e,gate:e.id};flight.vel=t.velocity.slice();flight.speed=V.len(flight.vel);
+   flight.boost=transit.age>=transit.align;return;
+  }
+ }
+ const vigil=state?.vigilDeparture||state?.vigilAmbush||state?.vigilFold||state?.vigilArray||state?.prisonArrival||state?.prisonEscape||state?.prisonReturn||state?.plasmaWatch||state?.colonyRescue||state?.ridgeFlight||state?.liftRun||state?.gateSortie||state?.outerFlight||state?.innerFlight;if(vigil)resumeFieldHelm(vigil);
+ // Formation restores its leader to the helm. The pilot may be aiming elsewhere.
+ if(state?.innerFlight&&Object.hasOwn(state.innerFlight,'focus')){
+  const key=state.innerFlight.focus;
+  const selected=key&&world.find(e=>(e.expeditionRole===key||e.spherePart===key)&&!(e.cloak>=.99)&&sensorVisible(e));
+  focusId=selected?.id??null;
+ }
  const watch=p.mission?.expeditionState?.eisenmarkApproach||p.mission?.expeditionState?.eisenmarkInspection||p.mission?.expeditionState?.forgeConvoy||p.mission?.expeditionState?.amberDefense||p.mission?.expeditionState?.forgeSortie||p.mission?.expeditionState?.tidalFlight;if(watch)resumeFieldHelm(watch);
  const veil=p.mission?.expeditionState?.veilDeparture||p.mission?.expeditionState?.veilFleet;if(veil)resumeFieldHelm(veil);
  if(p.mission?.expeditionState?.cedarEscort)resumeFieldHelm(p.mission.expeditionState.cedarEscort);
@@ -590,9 +615,12 @@ function expeditionObjective(){
  if(s.phase==='intercept'||s.phase==='attack'||s.phase==='battle')return expeditionShip('flag')||expeditionHostiles()[0]||expeditionPortal('hole','Leeds');
  return expeditionPortal('hole','Leeds');
 }
-function selectExpedition(){const e=expeditionObjective();objectiveId=e?.id;if(!target()||!isHostile(target())||!expeditionHostiles().length)focusId=e?.id}
-function expeditionPhase(phase){
- const s=expeditionState();snapshotExpedition();s.phase=phase;s.age=0;buildExpedition();selectExpedition();save();
+function selectExpedition(keepTarget=false){
+ const e=expeditionObjective(),current=target();objectiveId=e?.id;
+ if(!current||!keepTarget&&(!isHostile(current)||!expeditionHostiles().length))focusId=e?.id;
+}
+function expeditionPhase(phase,keepTarget=false){
+ const s=expeditionState();snapshotExpedition();s.phase=phase;s.age=0;buildExpedition();selectExpedition(keepTarget);save();
 }
 function queueExpedition(...keys){
  const m=p.mission,s=expeditionState();m.expeditionCalls??=[];
@@ -608,6 +636,10 @@ function protectExpeditionHull(){
  for(const role of ['senet','kade','defector0','defector1','quill','tobin','shear0','onda','heron','serpent0','serpent1','serpent2','hasumi','marta','otto','anja','ward','strider','tender']){const e=expeditionShip(role);if(e)m.expeditionHull[role]=Math.max(1,e.health)}
 }
 function finishExpeditionLeg(){
+ const departure=p.mission?.expeditionState?.vigilDeparture;
+ if(departure)for(const key of departure.calls){
+  const [speaker,line]=rescueTalk[key];recordTransmission(line,speaker);
+ }
  const sortie=p.mission?.expeditionState?.gateSortie;
  if(sortie){
   for(const key of sortie.calls){const [actor,line]=evacuationTalk[key];recordTransmission(line,actor)}
@@ -649,7 +681,7 @@ function expeditionCrossing(e){
  const s=expeditionState();
  if(step()?.evac)return leg==='choirIngress'&&s.phase==='open'&&e===evacGate();
  if(step()?.lair)return s.phase==='open'&&leg==='cellRaid'&&e===cellPortal();
- if(step()?.president)return s.phase==='open'&&e===rescuePortal();
+ if(step()?.president)return vigilHoleUnlocked(s)&&e===rescuePortal();
  if(step()?.kessel)return s.phase==='open'&&e===kesselPortal();
  if(step()?.arch)return s.phase==='open'&&['archDeparture','archEscape'].includes(leg)&&e===archPortal()&&(!s.archDeparture||archDepartureReady())&&(!s.cedarEscort||!cedarLateShips().length);
  if(step()?.yard)return s.phase==='open'&&e===yardPortal()&&(!s.serpentFlight||serpentWingAtHole())&&(!s.heronEscort||heronWingAtHole());
@@ -669,6 +701,7 @@ function holdExpedition(e){
  if(step()?.evac)return holdEvacuation(e);
  if(step()?.lair)return holdLairCourse(e);
  if(step()?.president){
+  if(expeditionState().vigilDeparture&&e.texasRing)return false;
   if(expeditionState().prisonReturn&&e===rescueBerth())return false;
   if(expeditionState().prisonEscape&&expeditionCrossing(e))return false;
   if(expeditionState().prisonArrival&&e.prisonWard){
@@ -759,7 +792,8 @@ function holdExpedition(e){
  }
  return false;
 }
-function boardExpeditionLane(e){
+function boardExpeditionLane(e,exit){
+ if(e.texasRing&&p.mission?.expeditionState?.vigilDeparture){queueTexasWingLane(e,exit);return}
  if(!expeditionLeg()||e!==expeditionEntrance())return;
  const s=expeditionState();
  if(s.eisenmarkInspection)s.eisenmarkInspection.rode=true;
@@ -835,6 +869,7 @@ function expeditionVictim(e){
  return null;
 }
 function moveExpedition(e,dt){
+ if(e.escortFit)updateSphereEscort(e,dt);
  const s=expeditionState(),role=e.expeditionRole;
  if(moveMargravineContact(e,s,dt)||moveMargravineFlyby(e,s,dt))return true;
  if(moveWickPassageShip(e,s,dt))return true;
@@ -851,8 +886,10 @@ function moveExpedition(e,dt){
  if(e.npcLane&&updateNpcLane(e,dt))return true;
  if(e.pendingLane){
   const entry=resolveEscortLane(e.pendingLane);
-  if(entry&&dist(e.pos,entry.pos)>140){steerPatrol(e,entry.pos,525,dt);return true}
-  delete e.pendingLane;if(entry&&startNpcLane(e,entry))return true;
+  const exit=entry&&getE(entry.gridRings?.[e.pendingLane.exitIndex]);
+  const mouth=entry?.texasRing&&exit?texasLaneBore(entry,V.sub(exit.pos,entry.pos)):entry?.pos;
+  if(entry&&(!entry.texasRing||!laneOffline(entry))&&dist(e.pos,mouth)>140){steerPatrol(e,mouth,525,dt);return true}
+  delete e.pendingLane;if(entry&&startNpcLane(e,entry,exit))return true;
  }
  if(step()?.sphere)return moveSphereShip(e,dt);
  if(step()?.evac)return moveEvacuationShip(e,dt);
@@ -927,6 +964,8 @@ function expeditionLoss(e,credit){
   selectExpedition();save();notify(e.name+' lost · expedition checkpoint restored');return true;
  }
  s.lost.push(role);delete s.ships[role];const paid=p.mission.expeditionPaid??=[],key=s.leg+'/'+role;
+ if(s.outerFlight&&e.feedIndex!=null)recordOuterGeneratorLoss(s);
+ if(s.innerFlight&&e.innerCrystal!=null){rememberCityBeamLoss(s,e.innerCrystal);recordInnerSupplyLoss(s)}
  dropStorySalvage(e,'expedition',key);
  if(credit&&!paid.includes(key)){paid.push(key);p.kills++}
  if(e.plasmaGuard&&s.plasmaWatch)reinforcePlasmaSector(e,s);
@@ -942,7 +981,7 @@ function expeditionLoss(e,credit){
   repairKrellConvoy();krellCloakExit('agent');selectExpedition();
  }
  if(role==='flag'){effect3D('detonation',e.pos,140);log('IDS Margravine destroyed at the Greyhaven hole.')}
- if(e.id===objectiveId||e.id===focusId)selectExpedition();save();return true;
+ if(e.id===objectiveId||e.id===focusId)selectExpedition(!!s.innerFlight);save();return true;
 }
 function expeditionSalvo(s){
  const flag=expeditionShip('flag');if(!flag)return;
