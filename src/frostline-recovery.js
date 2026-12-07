@@ -39,6 +39,7 @@ function buildFrostlineRecovery(s){
  if(r.mouthAt!=null)recoveryWing('mouthScreen',4,[64380,350,18835],[1,0,0,0],false);
  if(r.heard.includes('homeCapital'))recoveryWing('mouthChoir',4,[64680,250,17650],[.7,0,-.7,0],true);
  if(r.revealAt!=null)bringCarrierToMeridian();
+ syncRecoveryDebris(s);
 }
 function recoveryObjective(s){
  const heard=s.prisonReturn.heard;
@@ -84,6 +85,7 @@ function updateFrostlineRecovery(s,dt){
    if(carrier&&target)updateDefenseBattery(carrier,target,dt);
   }
  }
+ syncRecoveryDebris(s);
  for(const [role,fire] of Object.entries(r.breaches||{})){
   const cruiser=expeditionShip(role);if(cruiser)updateRecoveryBreach(s,cruiser,r.clock-fire,dt);
  }

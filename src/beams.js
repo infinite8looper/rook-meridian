@@ -23,6 +23,10 @@ function vesselSurfaceContact(e,from,axis,limit){
  return nearest;
 }
 function weaponRayContact(from,axis,e,limit,margin=0){
+ if(e.cruiserFragment){
+  const entry=raySphere(from,axis,e.pos,e.r);
+  return entry===null||entry>limit?null:orientedMeshContact(Models.recoverySection(e.cruiserFragment.part),e.pos,e.fragmentAxes,e.scale,from,axis,limit);
+ }
  if(surveyedBuiltGate(e))return transitFrameContact(e,from,axis,limit);
  if(e.cargoDepot){
   const entry=raySphere(from,axis,e.pos,e.r);if(entry===null||entry>limit)return null;
@@ -145,7 +149,7 @@ function fractureRock(rock,good){
  notify(rock.ore===0?'Rock fractured · no recoverable ore':'Ore released · B to tractor');
 }
 function fireBeam(origin,axis,spec,mount,right=flight.direction[0],commanded=null){let hit=null,fitting=null,range=spec.range;
- for(const e of world){if(e.dead||e.docked||(e.flareSpec&&!e.ownerEntity&&simTime<e.safeUntil)||(!e.flareSpec&&!e.strikeCore&&!e.veilPart&&!isBorderHardware(e)&&!isFreightCase(e)&&!e.ashbyPod&&e.coldStoreCase==null&&!e.surveySite&&!e.surveyRecorder&&!e.oreAid&&!e.contraband&&!['escort','enemy','rock','traffic','station','planet','wreck','lairHull','kesselFrame','kesselWreck','gate','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;const contact=weaponRayContact(origin,axis,e,range);if(contact&&contact.distance<range){range=contact.distance;hit=e;fitting=contact.mount}}
+ for(const e of world){if(e.dead||e.docked||(e.flareSpec&&!e.ownerEntity&&simTime<e.safeUntil)||(!e.flareSpec&&!e.strikeCore&&!e.veilPart&&!isBorderHardware(e)&&!isFreightCase(e)&&!e.ashbyPod&&e.coldStoreCase==null&&!e.surveySite&&!e.surveyRecorder&&!e.oreAid&&!e.contraband&&!['escort','enemy','rock','traffic','station','planet','wreck','lairHull','kesselFrame','kesselWreck','cruiserDebris','gate','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;const contact=weaponRayContact(origin,axis,e,range);if(contact&&contact.distance<range){range=contact.distance;hit=e;fitting=contact.mount}}
  const end=V.add(origin,V.mul(axis,range));beamShots.push({from:origin.slice(),to:end,born:simTime,life:spec.beamLife,color:spec.color,width:spec.beamWidth,split:spec.splitBeam?right.slice():null,mount});
  if(hit&&isWalkerRig(hit)){burst(end,spec.color,4,12);angerWalkerRig(hit);return}
  if(hit?.coldStoreCase!=null){hitColdStoreCase(hit,spec.munitionHull??spec.damage/.15);return}
