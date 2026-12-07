@@ -830,7 +830,7 @@ function acknowledgeAftWarning(){
  flight.aftAcknowledgement={threat:threat?.id,hit};
  const reasons=[];
  if(threat)reasons.push(threat.name+' astern · '+displayDistance(dist(flight.pos,contactFix(threat))));
- if(hit!==null)reasons.push('Impact · shield '+Math.round(100*p.shield/maxShield())+'%, hull '+Math.round(100*p.hull/maxHull())+'%');
+ if(hit!==null)reasons.push('Impact · shield '+Math.round(100*p.shield/Math.max(1,maxShield()))+'%, hull '+Math.round(100*p.hull/maxHull())+'%');
  notify('Warning acknowledged · '+reasons.join(' / '));
 }
 // Project the painted sockets into screen axes before fitting the full touch

@@ -49,7 +49,7 @@ function observeCargo(name,source){
  return false;
 }
 function observeHardware(type,spec,source='Equipment locker'){
- if(spec)recordObservation('hardware',type+'/'+spec.id,spec.name,source,{hardwareType:type});
+ if(spec&&spec!==emptyShield)recordObservation('hardware',type+'/'+spec.id,spec.name,source,{hardwareType:type});
 }
 function recordPilotInventory(){
  observeWare('ship',p.ship,'Pilot registry');

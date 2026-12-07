@@ -17,6 +17,7 @@ function repairDischarge(hull){
  return {count,needed,stat,stock,restored:restored>=maximum-1e-6?maximum:restored};
 }
 function deployRepairSupply(hull){
+ if(!hull&&hardwareSpec('shield')===emptyShield){notify('No shield generator fitted');return}
  const {count,needed,stat,stock,restored}=repairDischarge(hull);
  if(!count){notify(needed?'No reserves remaining':'Already at full capacity');return}
  p[stock]-=count;p[stat]=restored;
