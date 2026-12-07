@@ -68,7 +68,7 @@ function saveFrontierPatrol(){
  state.ships=world.filter(e=>e.frontierSlot!=null&&!e.dead).map(e=>({
   frontierSlot:e.frontierSlot,pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,
   damageId:e.damageId,damageContributors:e.damageContributors,fire:e.fire,health:e.health,maxHealth:e.maxHealth,fittingHealth:e.fittingHealth,weaponBank:e.weaponBank,
-  frontierGroup:e.frontierGroup,cruise:e.cruise,wanderOrder:e.wanderOrder,pass:e.pass,slow:e.slow,mountAim:e.mountAim,scanned:e.scanned,scanReport:e.scanReport,trackedGun:e.trackedGun
+  frontierGroup:e.frontierGroup,...npcDriveSnapshot(e),wanderOrder:e.wanderOrder,pass:e.pass,slow:e.slow,mountAim:e.mountAim,scanned:e.scanned,scanReport:e.scanReport,trackedGun:e.trackedGun
  }));
  state.rounds=bolts.filter(b=>b.frontierGunSlot!=null&&b.age<b.ttl).map(b=>{
   const {source,victim,...round}=b;return {...round,pos:b.pos.slice(),vel:b.vel.slice()};

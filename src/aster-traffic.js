@@ -269,7 +269,7 @@ function saveAsterTrade(){
  state.ships=world.filter(e=>e.asterTrade&&!e.dead).map(e=>{
   const lane=e.npcLane;
   return {...combatShipSnapshot(e),fleet:asterCarriers.indexOf(e.faction),role:e.asterTrade,slot:e.asterSlot,group:e.asterGroup,double:e.asterDouble,outbound:e.asterOutbound,
-   asterGate:e.asterGate,asterLeg:e.asterLeg,asterDestination:e.asterDestination,asterHackerGood:e.asterHackerGood,cobaltGood:e.cobaltGood,harborBay:e.harborBay,cobaltBerth:e.npcPort&&getE(e.npcPort.port)?.name==='Nome Base'?savedNpcBerth(e):undefined,asterVisit:e.asterVisit?{...e.asterVisit}:undefined,guardLeg:e.guardLeg,cargo:{...npcCargo(e)},cargoAge:e.cargoAge,retaliating:e.retaliating,aggressed:e.aggressed,fleeing:e.fleeing,cruise:e.cruise,missileStock:e.missileStock,mineStock:e.mineStock,mineDelay:e.mineDelay,
+   asterGate:e.asterGate,asterLeg:e.asterLeg,asterDestination:e.asterDestination,asterHackerGood:e.asterHackerGood,cobaltGood:e.cobaltGood,harborBay:e.harborBay,cobaltBerth:e.npcPort&&getE(e.npcPort.port)?.name==='Nome Base'?savedNpcBerth(e):undefined,asterVisit:e.asterVisit?{...e.asterVisit}:undefined,guardLeg:e.guardLeg,cargo:{...npcCargo(e)},cargoAge:e.cargoAge,retaliating:e.retaliating,aggressed:e.aggressed,fleeing:e.fleeing,asterRetreatBearing:e.asterRetreatBearing,maxShield:e.maxShield,cruise:e.cruise,missileStock:e.missileStock,mineStock:e.mineStock,mineDelay:e.mineDelay,
    npcLane:lane?{...lane,entry:gridKey(getE(lane.entry)),exit:gridKey(getE(lane.exit))}:null};
  });
  state.mines=world.filter(e=>e.asterMine&&!e.dead).map(e=>({serial:e.asterOwner,...mineFlightRecord(e)}));

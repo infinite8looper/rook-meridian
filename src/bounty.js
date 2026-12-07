@@ -138,8 +138,8 @@ function snapshotBounty(){
  }
 }
 function combatShipSnapshot(e){
- const data={};
- for(const key of ['model','pos','vel','yaw','pitch','roll','health','maxHealth','shield','hullBirth','damageId','damageContributors','gunIndex','fire','t0','slow','pass','cmStock','cmCooldown','disruptorStock','rackFeed','weaponBank','fittingHealth','fleeing','cruise','cruiseCharge','cruiseDisabled','scanned','scanReport']){
+ const data=npcDriveSnapshot(e);
+ for(const key of ['model','pos','vel','yaw','pitch','roll','health','maxHealth','shield','hullBirth','damageId','damageContributors','gunIndex','fire','t0','slow','pass','cmStock','cmCooldown','disruptorStock','rackFeed','weaponBank','fittingHealth','scanned','scanReport']){
   if(e[key]!==undefined)data[key]=e[key];
  }
  return JSON.parse(JSON.stringify(data));

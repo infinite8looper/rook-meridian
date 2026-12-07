@@ -158,3 +158,35 @@ function updateAsterPopulation(dt){
  const requests=asterPopulationRequests(flight.pos,V.basis(flight.yaw,flight.pitch,flight.roll));
  for(const request of requests)if(tryAsterPopulation(request,state))return;
 }
+
+// IW05 encounter formations assign a job to each ship row, independently
+// of its fitted hull and pilot level. The Ames guards share escort fittings.
+function asterPilotJob(e){
+ switch(e.asterTrade){
+  case 'hole-trader':case 'cobalt-trader':return 'trader_job';
+  case 'transport':return 'transport_job';
+  case 'freighter':return 'freighter_job';
+  case 'cobalt-scout':return 'scout_job';
+  case 'escort':case 'wing':
+   if(e.asterLeg!=='guard')return e.asterTrade==='escort'?'escort_leader_job':'escort_job';
+   return e.asterSlot?'defend_job':'defend_leader_job';
+  case 'hole-guard':case 'cobalt-guard':case 'naval':
+   return e.asterSlot?'defend_job':'defend_leader_job';
+  default:return null;
+ }
+}
+function asterDamageBreakoff(e,job){
+ if(job==='transport_job')return e.health<e.maxHealth*.5; // Unshielded four-pod transport.
+ if(job!=='trader_job'&&job!=='freighter_job')return false;
+ const fit=job==='freighter_job'?asterZonerFittings.freighter:e.asterCobalt?asterXenoFit:asterHackerFits[0];
+ // The game scales hull and shield into different units. Weight each remaining
+ // fraction by its fitted capacity before comparing the original job threshold.
+ const hull=fit.frame*fit.armor,shield=e.maxShield>0?fit.shield:0,threshold=job==='trader_job'?.75:.5;
+ const remaining=hull*e.health/e.maxHealth+(shield?shield*e.shield/e.maxShield:0);
+ return remaining<(hull+shield)*threshold;
+}
+function asterRetreatThreat(e){
+ const rival=npcOpponent(e);
+ if(!isHostile(e))return rival;
+ return rival&&dist(e.pos,rival.pos)<dist(e.pos,flight.pos)?rival:flight;
+}

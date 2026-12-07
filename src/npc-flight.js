@@ -19,11 +19,17 @@ function updateNpcEscape(e,dt){
  if(!['enemy','traffic'].includes(e.kind)||e.dead||e.structure||e.capital)return false;
  // Scripted encounters retain their authored objective and escape rules.
  if(e.mission||e.frontierSlot!=null)return false;
- if(!e.fleeing&&e.health>0&&e.health<e.maxHealth*.3&&(isHostile(e)||e.retaliating)){
+ if(!e.fleeing){
+  if(!(e.health>0))return false;
+  const job=e.asterTrade&&asterPilotJob(e);
+  if(job){
+   if(!asterDamageBreakoff(e,job))return false;
+   const threat=asterRetreatThreat(e);if(!threat)return false;
+   if(threat!==flight)e.asterRetreatBearing=V.unit(V.sub(e.pos,threat.pos));
+  }else if(!(e.health<e.maxHealth*.3&&(isHostile(e)||e.retaliating)))return false;
   e.fleeing=true;e.cruiseCharge=0;say('Breaking off. Emergency cruise sequence. ',e.name);
  }
- if(!e.fleeing)return false;
- let away=V.unit(V.sub(e.pos,flight.pos));if(V.len(away)<.01)away=[0,0,1];
+ let away=e.asterRetreatBearing||V.unit(V.sub(e.pos,flight.pos));if(V.len(away)<.01)away=[0,0,1];
  const obstacle=world.find(o=>!o.dead&&['station','planet','rock'].includes(o.kind)&&dist(e.pos,o.pos)<o.r+180&&V.dot(away,V.sub(o.pos,e.pos))>0);
  if(obstacle){away=V.unit(V.add(away,V.mul(V.unit(V.sub(e.pos,obstacle.pos)),3)));e.cruise=false;e.cruiseCharge=0}
  const desired=Math.atan2(away[0],away[2]);e.yaw=normAngle(e.yaw+clamp(normAngle(desired-e.yaw),-dt*1.7,dt*1.7));const pitch=Math.atan2(away[1],Math.hypot(away[0],away[2]));e.pitch=(e.pitch||0)+(pitch-(e.pitch||0))*(1-Math.exp(-dt*2));e.roll*=Math.exp(-dt*3);
@@ -109,7 +115,7 @@ function updateNpcRoute(e,dt,assignedPort=null){
  if(!assignedPort){
   // Go To evaluates the range once, even when the helm must first turn or
   // wait for an obstruction. A different lane entrance starts a new leg.
-  const goal=(entry||destination).id;
+  const goal=npcCruiseGoalKey(entry||destination);
   if(e.cruiseGoal!==goal){
    e.longCruiseLeg=clearance>1750||e.cruiseGoal==null&&(e.cruise||e.cruiseCharge>0);
    e.cruiseGoal=goal;
@@ -141,6 +147,18 @@ function updateNpcRoute(e,dt,assignedPort=null){
 }
 
 
+// Local entity IDs change on Continue. Lane keys also distinguish opposite
+// entrances that share a commercial route name.
+function npcCruiseGoalKey(goal){
+ return goal.driveRouteKey??=JSON.stringify([goal.kind,goal.kind==='lane'?escortLaneKey(goal):goal.name]);
+}
+function npcDriveSnapshot(e){
+ const drive={};
+ for(const key of ['fleeing','cruise','cruiseCharge','cruiseDisabled','cruiseGoal','longCruiseLeg']){
+  if(e[key]!==undefined)drive[key]=e[key];
+ }
+ return drive;
+}
 function npcLanePlan(e,destination){
  const lanes=world.filter(o=>o.kind==='lane'&&!o.dead&&getE(o.mate)&&!laneOffline(o)&&!(e.routeLaneUsed||[]).includes(o.id));
  const start=contactFix(e),end=contactFix(destination);

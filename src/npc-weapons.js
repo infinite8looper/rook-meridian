@@ -313,9 +313,10 @@ function fireCombatSalvo(e,aimPoint,victim,dt){
  e.weaponBank.triggerUntil=e.weaponBank.time+(patrol?.75+tier*.08:tier>=5?.55:.30);
 }
 function defendNpcRetreat(e,dt){
- updateNpcEquipment(e,V.unit(V.sub(flight.pos,e.pos)),dt,flight);
+ const target=e.asterRetreatBearing?asterRetreatThreat(e):flight;
+ const axis=target?V.unit(V.sub(target.pos,e.pos)):null;
+ updateNpcEquipment(e,axis,dt,target);
  e.fire=Math.max(0,(e.fire??1)-dt);
- if(e.fire>0||e.cruise||e.cruiseCharge>0||!isHostile(e))return;
- const delta=V.sub(flight.pos,e.pos);
- if(fireNpcGuns(e,V.unit(delta),null,true,flight.pos,dt))e.fire=2.5;
+ if(e.fire>0||e.cruise||e.cruiseCharge>0||!target||target===flight&&!isHostile(e))return;
+ if(fireNpcGuns(e,axis,target===flight?null:target,true,target.pos,dt))e.fire=2.5;
 }

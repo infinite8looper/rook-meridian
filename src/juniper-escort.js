@@ -39,8 +39,8 @@ function rememberSlateDeparture(){
  const w=world.find(e=>e.slateConvoy),port=getE(w?.routeDestination);
  if(!w)return;
  if(w.dead||w.docked||port?.name!=='Pittsburgh'){delete m.slateWing;delete w.slateConvoy;return}
- const {pos,vel,yaw,pitch,roll,health,shield,cruise,cruiseCharge,cruiseDisabled}=w,lane=w.npcLane;
- m.slateWing={pose:{pos,vel,yaw,pitch,roll,health,shield,cruise,cruiseCharge,cruiseDisabled},
+ const {pos,vel,yaw,pitch,roll,health,shield}=w,lane=w.npcLane;
+ m.slateWing={pose:{pos,vel,yaw,pitch,roll,health,shield,...npcDriveSnapshot(w)},
   next:escortLaneKey(getE(w.routeLane)),used:(w.routeLaneUsed||[]).map(id=>escortLaneKey(getE(id))),
   lane:lane&&{...lane,entry:escortLaneKey(getE(lane.entry)),exit:escortLaneKey(getE(lane.exit))},
   berth:w.npcPort&&{...w.npcPort,port:port.name}};

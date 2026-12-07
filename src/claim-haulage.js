@@ -252,8 +252,7 @@ function spawnClaimFormation(i,state,nearbyCount,armored=false,leg=0){
  }
 }
 function advanceDockedClaimTraffic(dt){
- if(!p.claimTraffic&&!p.saffronPatrols)return;
- for(const e of world)if(!e.dead){
+ if(p.claimTraffic||p.saffronPatrols)for(const e of world)if(!e.dead){
   if(e.saffronPatrol)flySaffronPatrol(e,dt);
   else if(e.claimTrain||e.claimEscort)advanceParkedClaim(e,dt);
  }
