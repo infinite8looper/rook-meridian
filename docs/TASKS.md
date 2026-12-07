@@ -3,6 +3,12 @@
 For the original player requests, concrete implementation approaches and visual or playable acceptance checks, read [Jeremy’s player brief](PLAYER-BRIEF.md).
 
 
+## Chapter eleven flight checks
+
+- [x] Compare every wingman in the Zone 21 checkpoint with the original fighter and cruiser seats. Check the ten-second delay, the separate mine turns and a Continue during the delay. The flight regressions are in `tests/frostline-campaign-checkpoint.test.mjs`.
+- [x] Take the lower Badlands fold during the collector briefing with the wing still astern. Save during alignment and again during passage, then verify both newly spawned wingmates at the lower mouth. The original Texas departure still has its own escort requirement.
+- [ ] Follow Strider all the way to the Ithaca approach after the split. Verify the destination, his physical arrival and what happens to each accompanying fighter while Rook remains in the system.
+
 ## Visual review across the game
 
 - [ ] Establish the single Senet service-door pilot with Jeremy. His December 7 review flagged anatomy, wardrobe, facial performance, lighting, missing scene objects and camera registration.

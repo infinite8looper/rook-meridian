@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 7 · Lower Badlands fold and Zone 21 formation
+
+Launch from the repair berth and take the lower fold while Kade is still speaking. The player can fly ahead or stay with the formation. The original 4 km proximity call and the five-second briefing have independent triggers. Ordinary Continue restores the alignment and the active passage. After the crossing Kade and Ward are separate arrivals with fresh equipment. Earlier in Texas, Rook still waits for the wing. The next missing part of this departure is Strider’s final docking order at Ithaca. See the [campaign ledger](CAMPAIGN-REBUILD.md) for original source locations.
+
+The explicit **Mission 11: Route to Zone 21** load restores the native formation. A WebGL flight caught three wingmen drifting as far as 178 m during the ten-second hold. The fix keeps all four Selvedge ships still, accounts for the lead cruiser’s off-centre seat and uses each captain’s 500 m mine-entrance turn. The same escort seat conversion applies inside the gate and on departure. Seven checkpoint and formation regressions and ten neighboring Frostline checks passed on Node 22. Run `node --test tests/badlands-shortcut.test.mjs tests/frostline-campaign-checkpoint.test.mjs` from the repository. The native browser harness and captures for this Mac are in `/private/tmp/rook-zone21-flight-review/`.
+
 ## December 7 · Scanned ships in Rook’s notebook
 
 A successful scan of an ordinary ship now adds its individual hull to **Scanned ships** alongside the existing ship-class sketches. Scan one of the Oathkeepers near Cinder Reach and then scan its wingmate. Rotate each entry to see its hull finish, attached gun shoes and launcher fittings. Disable one gun and rescan. The fitting disappears from the model and its condition reads Destroyed in the scanner record. Bounty fighters now carry their commission, leg and seat into the saved identity. Two different flight leaders in one contract previously overwrote each other. Existing saves keep their original records. Large custom warships, cargo trains and wrecks still use their dedicated models and have their own outstanding finish work.

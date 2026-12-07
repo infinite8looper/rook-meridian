@@ -126,10 +126,10 @@ function buildPrisonEscort(s){
  const watch=surveyFormation(out?[64065,0,15630]:[64850,-200,33725],heading,project);
  for(const [i,role] of ['strider','tender'].entries()){
   if(!wing[role])continue;
-  const e=rescueCruiser(role,i?'CNS Downriver':'CNS Greyfin',fleet.position([i?100:-100,0,0]));
+  const e=rescueCruiser(role,i?'CNS Downriver':'CNS Greyfin',fleet.position(frostlineCruiserSeats[i]));
   if(e&&!s.ships[role])Object.assign(e,wing[role],{yaw:fleet.yaw});
  }
- for(const [i,slot] of [[-55,50,188],[55,50,189],[-110,60,225]].entries()){
+ for(const [i,slot] of frostlineCruiserSeats.slice(2).entries()){
   const role='cruiserEscort'+i;if(!wing[role]||!i&&s.prisonArrival?.transferred)continue;
   arrayFormationShip(role,'Greyfin escort '+(i+1),fleet,slot,285,{...screen,...wing[role]},{arrayEscort:true,escortSlot:i});
  }
@@ -191,13 +191,13 @@ function movePrisonEscort(e,s,dt){
   steerPatrol(e,goal,speed,dt);return true;
  }
  if(e.watchSlot!=null&&watch){
-  if(e!==watch)followWingSlot(e,dt,[badlandsSlots[e.watchSlot][0],0,-badlandsSlots[e.watchSlot][2]],watch);
+  if(e!==watch)followWingSlot(e,dt,frostlineEscortOffset(e),watch);
   else if(r.reached==null||r.clock-r.reached<6)followWingSlot(e,dt,[-390,-230,-150],captain);
   else if(!r.watchTurn){if(steerPatrol(e,[64875,-300,15980],470,dt))r.watchTurn=true}
   else steerPatrol(e,[65050,-100,14975],90,dt);
   return true;
  }
- if(captain)followWingSlot(e,dt,role==='tender'?[200,0,0]:[[-55,50,-188],[55,50,-189],[-110,60,-225]][e.escortSlot],captain);
+ if(captain)followWingSlot(e,dt,frostlineEscortOffset(e),captain);
  return true;
 }
 

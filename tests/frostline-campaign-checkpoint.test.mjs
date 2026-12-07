@@ -95,3 +95,53 @@ test('malformed and unrelated retries in an older pilot cannot create a Route to
  const rejected=changes.every(change=>{const q=JSON.parse(JSON.stringify(point));change(q);s.frostlineCheckpoint=q;doAction('saves');return localStorage.getItem(recordKey)===null});`);
  assert.ok(run('rejected'));
 });
+
+test('all four Selvedge ships retain their poses through the delayed departure and a mid-hold Continue',()=>{
+ const run=rendezvousPilot();
+ run(`r.heard.push('fence');cross();loadRecord('campaign-33105');
+ const watchPose=()=>Array.from({length:4},(_,i)=>{
+  const ship=expeditionShip('selvedge'+i);
+  return [ship.pos.slice(),ship.yaw,ship.pitch,ship.roll,ship.vel.slice()];
+ });
+ const departure=watchPose();
+ until(()=>r.clock>=4.9);reopen();until(()=>r.clock>=9.8);
+ const holding=watchPose();until(()=>r.clock>=16);
+ const moved=watchPose().every((pose,i)=>dist(pose[0],departure[i][0])>100);`);
+ assert.equal(run('JSON.stringify(holding)'),run('JSON.stringify(departure)'));
+ assert.ok(run('moved'));
+});
+
+test('convoy followers settle on their original side and distance from the lead ship',()=>{
+ const run=rendezvousPilot();
+ run(`r.heard.push('fence');cross();loadRecord('campaign-33105');r.clock=12;
+ const errors=[];
+ for(const [role,captain,seat] of [
+  ['tender','strider',[-200,0,0]],['cruiserEscort0','strider',[-45,50,-188]],
+  ['cruiserEscort1','strider',[-155,50,-189]],['cruiserEscort2','strider',[10,60,-225]],
+  ['selvedge1','selvedge0',[45,0,-14]],['selvedge2','selvedge0',[-45,0,-14]],['selvedge3','selvedge0',[90,0,-26]]
+ ]){
+  const lead=expeditionShip(captain),ship=expeditionShip(role);
+  lead.yaw=.7;lead.pitch=.3;lead.roll=-.2;lead.vel=[0,0,0];
+  const goal=mountToWorld(seat,lead.pos,V.basis(lead.yaw,lead.pitch,lead.roll),1);
+  ship.pos=V.add(lead.pos,[150,200,300]);ship.vel=[0,0,0];
+  for(let i=0;i<200;i++)moveFrostlineConvoy(ship,s,.05);
+  errors.push(dist(goal,ship.pos));
+ }`);
+ assert.ok(run('errors.every(metres=>metres<.1)'),run('JSON.stringify(errors)'));
+});
+
+test('each Frostline captain turns on entering its own 500 m approach sphere and retains that order on Continue',()=>{
+ const run=rendezvousPilot();
+ run(`r.heard.push('fence');cross();loadRecord('campaign-33105');r.clock=18;
+ const turns=[];
+ for(const [role,key,fix] of [
+  ['strider','cruiserTurn',slateSurveyPoint(63990,150,18110)],
+  ['selvedge0','watchTurn',slateSurveyPoint(63990,300,18210)]
+ ]){
+  const lead=expeditionShip(role);lead.pos=V.add(fix,[501,0,0]);
+  moveFrostlineConvoy(lead,s,0);turns.push(!r[key]);
+  lead.pos=V.add(fix,[499,0,0]);moveFrostlineConvoy(lead,s,.01);turns.push(r[key]);
+ }
+ reopen();`);
+ assert.ok(run('turns.every(Boolean)&&turns.length===4&&r.cruiserTurn&&r.watchTurn'));
+});

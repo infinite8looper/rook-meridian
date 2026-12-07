@@ -191,26 +191,31 @@ function updateFrostlineConvoy(s,dt){
   if(r.gateWatch){r.contactAt=r.clock;rescuePhase('prototypes')}else if(r.inRange)rescuePhase('prototypes','guards');
  }
 }
+// The authored seats are relative to a formation origin with its nose along -Z.
+// Flight uses +Z and tracks the ship occupying the lead seat.
+const frostlineCruiserSeats=[[-100,0,0],[100,0,0],[-55,50,188],[55,50,189],[-110,60,225]];
+function frostlineWingOffset(seat,leadSeat=badlandsSlots[0]){
+ return [leadSeat[0]-seat[0],seat[1]-leadSeat[1],leadSeat[2]-seat[2]];
+}
+function frostlineEscortOffset(e){
+ if(e.watchSlot!=null)return frostlineWingOffset(badlandsSlots[e.watchSlot]);
+ const index=e.expeditionRole==='tender'?1:e.escortSlot+2;
+ return frostlineWingOffset(frostlineCruiserSeats[index],frostlineCruiserSeats[0]);
+}
 function moveFrostlineConvoy(e,s,dt){
- const r=s.vigilArray,role=e.expeditionRole,gate=rescueGate();
- const watch=e.watchSlot!=null,capital=role==='strider'||role==='tender';
- if(!capital&&!e.arrayEscort)return null;
+ const r=s.vigilArray,role=e.expeditionRole,watch=e.watchSlot!=null;
+ if(role!=='strider'&&role!=='tender'&&!e.arrayEscort)return null;
  const leader=expeditionShip(watch?'selvedge0':'strider');if(!leader)return true;
- if(e!==leader){
-  let slot;
-  if(role==='tender')slot=[200,0,0];
-  else if(watch)slot=[badlandsSlots[e.watchSlot][0],0,-badlandsSlots[e.watchSlot][2]];
-  else slot=[[-55,50,-188],[55,50,-189],[-110,60,-225]][e.escortSlot];
-  followWingSlot(e,dt,slot,leader);return true;
- }
  const elapsed=r.clock-r.convoyAt-(watch?10:0);
  if(elapsed<=0){e.vel=[0,0,0];return true}
+ dt=Math.min(dt,elapsed);
+ if(e!==leader){followWingSlot(e,dt,frostlineEscortOffset(e),leader);return true}
  const key=watch?'watchTurn':'cruiserTurn',fix=watch?slateSurveyPoint(63990,300,18210):slateSurveyPoint(63990,150,18110);
- const standOff=watch?2000:2400;
+ if(!r[key]&&dist(e.pos,fix)<=500){r[key]=true;save()}
+ const gate=rescueGate(),standOff=watch?2000:2400;
  const goal=r[key]?V.add(gate.pos,V.mul(V.unit(V.sub(fix,gate.pos)),standOff)):fix;
- const remaining=dist(e.pos,goal),speed=Math.min(700,110+elapsed*35,Math.sqrt(2*130*remaining)+5);
- if(steerPatrol(e,goal,speed,dt)&&!r[key]){r[key]=true;save()}
- return true;
+ const remaining=dist(e.pos,goal),speed=Math.min(700,110+elapsed*35,r[key]?Math.sqrt(2*130*remaining)+5:Infinity);
+ steerPatrol(e,goal,speed,dt);return true;
 }
 function drawFrostlineRangeLights(e,r,t){
  const hull=shipMesh(e.model),basis=V.basis(e.yaw,e.pitch,e.roll);

@@ -85,12 +85,12 @@ function assembleFrostlineFlight(e,r,gate,dt){
  }
  if(e.watchSlot!=null&&watch){
   if(e===watch)steerPatrol(e,V.add(gate.pos,V.mul(axis,800)),340,dt);
-  else followWingSlot(e,dt,[badlandsSlots[e.watchSlot][0],0,-badlandsSlots[e.watchSlot][2]],watch);
+  else followWingSlot(e,dt,frostlineEscortOffset(e),watch);
   return;
  }
  if(!leader||r.clock-r.unlockedAt<4)return;
  if(e===leader)steerPatrol(e,V.add(gate.pos,V.mul(axis,1300)),200,dt);
- else followWingSlot(e,dt,role==='tender'?[200,0,0]:[[-55,50,-188],[55,50,-189],[-110,60,-225]][e.escortSlot],leader);
+ else followWingSlot(e,dt,frostlineEscortOffset(e),leader);
 }
 
 function frostlineGateTarget(e,s){

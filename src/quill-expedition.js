@@ -479,7 +479,8 @@ function snapshotExpedition(){
   ...((s.amberDefense||s.tidalFlight)&&e.npcPort?{pressBerth:escortPortVisit(e)}:{}),
   ...((s.veilFleet||s.tidalFlight||s.vigilArray||s.prisonArrival||s.prisonEscape||s.prisonReturn||s.plasmaWatch||s.colonyRescue||s.ridgeFlight||s.liftRun||s.gateSortie||s.outerFlight||s.innerFlight)&&(e.capital||e.yardBattery||e.plasmaBattery||e.outerBattery!=null||e.cityGun!=null)?{batteries:e.batteries,batteryReload:e.batteryReload,batteryTube:e.batteryTube}:{}),
   pendingLane:e.pendingLane?{...e.pendingLane}:null,lane:e.npcLane?{...e.npcLane,...escortLaneMarker(getE(e.npcLane.entry)),exitIndex:getE(e.npcLane.exit)?.gridIndex}:null};
- if(s.vigilDeparture&&transit&&(transit.hole&&transit.e===rescuePortal()||transit.lane&&transit.e.texasRing)){
+ if(transit&&((s.vigilDeparture||s.vigilFold)&&transit.hole&&transit.e===rescuePortal()||
+  s.vigilDeparture&&transit.lane&&transit.e.texasRing)){
   const {e,gate,...motion}=transit;
   s.transit={motion,...(transit.hole?{mouth:e.rescueMouth}:escortLaneMarker(e)),velocity:flight.vel.slice()};
  }else if(transit?.lane&&!transit.formation){const {e,gate,...motion}=transit;s.transit={motion,...escortLaneMarker(e)}}
@@ -489,7 +490,7 @@ function resumeExpeditionLane(){
  const state=p.mission?.expeditionState;
  const sphere=state?.innerFlight||state?.outerFlight;if(sphere)restoreSphereEmitterRounds(sphere);
  if(sphere||state?.gateSortie)restoreSphereEscortFire(sphere||state.gateSortie);
- if(state?.vigilDeparture&&state.transit?.velocity){
+ if((state?.vigilDeparture||state?.vigilFold)&&state.transit?.velocity){
   const t=state.transit,e=t.mouth?rescueMouth(t.mouth):resolveEscortLane(t);if(e){
    transit={...t.motion,e,gate:e.id};flight.vel=t.velocity.slice();flight.speed=V.len(flight.vel);
    flight.boost=transit.age>=transit.align;return;
@@ -672,6 +673,11 @@ function finishExpeditionLeg(){
  if(p.mission.expeditionState?.archDeparture)p.mission.archCrossingShield=expeditionShip('onda').shield;
  if(p.mission.expeditionState?.fieldDeparture)rememberShearCrossing();
  protectExpeditionHull();
+ if(p.mission.expeditionState?.vigilFold){
+  // dst_sathole removes both near-side jumpers. sye_Li01again spawns
+  // juni2 and king2, with fresh equipment at the lower mouth.
+  delete p.mission.expeditionHull.kade;delete p.mission.expeditionHull.ward;
+ }
  for(const e of expeditionShips()){
   if(e.expeditionFoe)continue;
   e.mission=false;if(!e.spireFreighter)e.pastExpeditionRole=e.expeditionRole;delete e.expeditionRole;
@@ -685,7 +691,7 @@ function expeditionCrossing(e){
  const s=expeditionState();
  if(step()?.evac)return leg==='choirIngress'&&s.phase==='open'&&e===evacGate();
  if(step()?.lair)return s.phase==='open'&&leg==='cellRaid'&&e===cellPortal();
- if(step()?.president)return vigilHoleUnlocked(s)&&e===rescuePortal();
+ if(step()?.president)return (!!s.vigilFold||vigilHoleUnlocked(s))&&e===rescuePortal();
  if(step()?.kessel)return s.phase==='open'&&e===kesselPortal();
  if(step()?.arch)return s.phase==='open'&&['archDeparture','archEscape'].includes(leg)&&e===archPortal()&&(!s.archDeparture||archDepartureReady())&&(!s.cedarEscort||!cedarLateShips().length);
  if(step()?.yard)return s.phase==='open'&&e===yardPortal()&&(!s.serpentFlight||serpentWingAtHole())&&(!s.heronEscort||heronWingAtHole());
@@ -715,7 +721,8 @@ function holdExpedition(e){
    return false;
   }
   if(expeditionState().vigilArray?.gateWatch&&e===rescuePortal())return holdFrostlineGate(expeditionState());
-  if((expeditionState().vigilDeparture||expeditionState().vigilFold)&&e===rescuePortal())return holdVigilCrossing(expeditionState(),e);
+  if(expeditionState().vigilFold&&e===rescuePortal())return false;
+  if(expeditionState().vigilDeparture&&e===rescuePortal())return holdVigilCrossing(expeditionState(),e);
   if(expeditionState().vigilAmbush&&e===laneRoutePort('Buffalo Base'))return holdBadlandsBerth(expeditionState(),e);
   if(e===rescueBerth()||expeditionCrossing(e)){
    if(dist(flight.pos,e.pos)>=fieldRange(e)||['kade','ward'].every(role=>{const q=expeditionShip(role);return q&&dist(q.pos,e.pos)<=e.r+900}))return false;
