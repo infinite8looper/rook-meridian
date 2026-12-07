@@ -207,8 +207,7 @@ function drawContact(e,r,camera,t){
    const plane=ferryCloakPlane(e);
    if(plane?.fraction===1)break;
    if(plane){
-    r.mesh(e.recoveryFerry?'recovery-ferry':'h37#617975',plane.mesh,e.pos,e.scale,rot,0,'#ffffff',null,0,plane.cut);
-    drawCloakBand(e,r,rot,plane.mesh,plane.cut,plane.fraction,'#6fb8c0','#dceadc');
+    r.mesh(e.recoveryFerry?'recovery-ferry':'h37#617975',plane.mesh,e.pos,e.scale,rot,0,'#ffffff',null,0,plane);
    }else if(e.recoveryFerry){
     r.mesh('recovery-ferry',Models.recoveryFerry,e.pos,1,rot,0);
     for(const lamp of Models.recoveryFerry().runningLights)r.glow(mountToWorld(lamp.pos,e.pos,rot,1),lamp.side<0?'#e88668':'#92cdaf',1.8);
@@ -341,7 +340,7 @@ function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=
  if(r.riftDetail)drawRiftDebris(r,camera);
  if(chartedGikka())drawGikkaField(r,camera,t);
  drawCressetDust(r,camera,t);drawBarrierVapour(r,camera,t);
- renderDetonations(r);drawExpeditionSalvo(r);drawIsarSalvo(r);renderBeams(r);
+ drawMissionCarrierCloak(r);renderDetonations(r);drawExpeditionSalvo(r);drawIsarSalvo(r);renderBeams(r);
  for(let b of bolts){const a=V.unit(b.vel);if(b.missileModel){
   const spec=b.warhead||U.secondaries[b.missileIndex],body=spec?Items.projectile(spec):missileBody(b.missileKind),basis=lookAt(b.pos,V.add(b.pos,a)).basis;
   const size=b.roundScale??.22;
