@@ -1568,11 +1568,13 @@ test('a hostile armed flight hails in its own faction voice, not with a freighte
 
 test('autopilot charges cruise and respects disruption and obstacle cancellation',()=>{
  const run=game();run(`world=[];let destination=add('beacon','Far waypoint',[0,0,10000],{r:5});flight.pos=[0,0,0];flight.vel=[0,0,0];flight.yaw=flight.pitch=0;maneuver('goto',destination);updateFlight(1/120)`);
- assert.ok(run('flight.charge')>0);assert.equal(run('flight.cruise'),false);
- run('for(let i=0;i<240;i++)updateFlight(1/120)');assert.equal(run('flight.cruise'),true);
+ assert.equal(run('flight.charge'),5);assert.equal(run('flight.cruise'),false);
+ run('for(let i=0;i<599;i++)updateFlight(1/120)');assert.equal(run('flight.cruise'),false);
+ run('updateFlight(1/120);updateFlight(1/120)');assert.equal(run('flight.cruise'),true);
  run('disruptPlayerCruise();for(let i=0;i<480;i++)updateFlight(1/120)');assert.equal(run('flight.cruise'),false);assert.equal(run('flight.charge'),0);assert.ok(run('flight.speed')<run('ship().speed*1.55+1'));
  run('for(let i=0;i<300;i++)updateFlight(1/120)');assert.equal(run('flight.cruise'),false);assert.ok(run('flight.charge')>0);
- run('for(let i=0;i<120;i++)updateFlight(1/120)');assert.equal(run('flight.cruise'),true);
+ run('for(let i=0;i<419;i++)updateFlight(1/120)');assert.equal(run('flight.cruise'),false);
+ run('for(let i=0;i<3;i++)updateFlight(1/120)');assert.equal(run('flight.cruise'),true);
  run('autopilotDriveSpeed(170,false)');assert.equal(run('flight.cruise'),false);assert.equal(run('flight.charge'),0);
 });
 test('formation cruise can match a fast leader and does not bypass disrupted engines',()=>{

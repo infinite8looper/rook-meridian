@@ -287,7 +287,7 @@ WebGL and Canvas clip weapon and tractor beams at the camera near plane. Both re
 
 ## Autopilot cruise state
 
-Go To, docking approach and formation now use the actual cruise charge/state instead of receiving cruise-like speed while the engine was marked off. Disruption blocks automatic restart for the same five-second interval as manual flight; charging/cruise also use the existing weapon restrictions. Obstacles and large heading changes cancel automatic cruise. Formation can match a cruising leader, with a provisional 20% catch-up allowance, and cannot copy its cruise velocity while disrupted. The [pilot manual](https://download.wcnews.com/files/manuals/Freelancer%20-%20Manual.pdf), section 2 page 16, describes formation as matching speed and destination. Charge duration, catch-up allowance, braking distances and alignment thresholds remain Rook Meridian tuning pending footage comparison. Automated scenarios cover charging, disruption, restart and close-formation velocity; browser playtesting remains outstanding.
+Go To, docking approach and formation use the same five-second charge as the manual cruise switch. A pilot who hands the helm to navigation sees the same countdown and weapon interlock. Disruption blocks automatic restart for the same five-second interval as manual flight; charging/cruise also use the existing weapon restrictions. Obstacles and large heading changes cancel automatic cruise. Formation can match a cruising leader, with a provisional 20% catch-up allowance, and cannot copy its cruise velocity while disrupted. The [pilot manual](https://download.wcnews.com/files/manuals/Freelancer%20-%20Manual.pdf), section 2 page 16, describes formation as matching speed and destination. Charge duration, catch-up allowance, braking distances and alignment thresholds remain Rook Meridian tuning pending footage comparison. Automated scenarios cover charging, disruption, restart and close-formation velocity; browser playtesting remains outstanding.
 
 ## Ambient destination travel
 
@@ -321,7 +321,7 @@ Endpoints follow the current Rook Meridian port locations. Corridors avoid solid
 
 The local chart now offers **Plot best path** for visible stationary destinations. It uses the lane graph, follows useful online pairs, continues after each lane exit and finishes with a Go To approach outside the destination. It does not automatically dock or jump at the final stop. The chart draws every lane pair, marks offline lanes and highlights the selected course; the flight HUD shows its final destination. Clear course, Escape, a replacement maneuver or disruption during transit cancels the course. A lane disabled before coupling triggers replanning.
 
-Automated tests cover a two-pair journey to arrival, replanning, cancellation and replacement. Chrome checks exercise the actual plot/clear buttons. These local courses are session-only; persistence, explicit user waypoints, clearance-aware route costs and broader route-fidelity tuning remain open.
+Automated tests cover a two-pair journey to arrival, replanning, cancellation and replacement. Chrome checks exercise the actual plot/clear buttons. Kepler now saves a plotted course, including the current lane ride and remaining legs, for civilian pilots and eligible board jobs. Persistence outside the surveyed regions and clearance-aware route costs still need verification. Player-created waypoints retain their system and coordinates.
 
 ## Contact scan reports
 

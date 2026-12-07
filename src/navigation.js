@@ -780,7 +780,7 @@ function searchWreck(e){if(e.texasDepot){coldStoreReport(e);return}if(e.havenSec
 function autopilotDriveSpeed(requested,allowCruise){
  const normal=ship().speed*1.55,cruise=565*(1+p.up.drive*.06);
  if(!allowCruise||p.cruiseDisabled>0){flight.cruise=false;flight.charge=0;return Math.min(requested,normal)}
- if(!flight.cruise&&flight.charge<=0)flight.charge=1.75;
+ if(!flight.cruise&&flight.charge<=0)flight.charge=pilotCruiseCharge;
  return Math.min(requested,flight.cruise?cruise*(flight.autoMode==='formation'?1.2:1):normal);
 }
 
