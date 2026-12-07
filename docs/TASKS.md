@@ -127,7 +127,8 @@ The [scene construction register](SCENE-DETAIL.md) lists the reference pictures,
 - [x] Carry Rook and both signed prints to the carrier’s next anchorage. Verify the 10,000-credit settlement and access to the next briefing after reloading.
 - [x] Follow the Chapter Ten carrier transfer into the automatic Chapter Eleven offer. Restore the saved line, allow the pilot to defer and refit, and verify the signed launch and clearance at the Badlands hole.
 - [x] Start Strider’s reunion at the permitted landing, play the dialogue, hold both player choices through reload and return to the working repair berth afterward.
-- [ ] Compare a filmed Badlands approach and reunion to the original playthrough, and verify the separate named Buffalo checkpoint from the original Load menu.
+- [x] Restore the separate Mission 11 Buffalo checkpoint in Saved pilots. Verify normal Continue during the reunion, both choices, the post-meeting deck and launch objective, importing an older pilot and recovering the pilot displaced by Load.
+- [ ] Compare footage of the playable Badlands approach, landing and reunion to the original playthrough, including the return to the deck.
 
 ## Docked interiors and visual continuity
 

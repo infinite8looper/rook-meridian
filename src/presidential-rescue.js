@@ -249,6 +249,7 @@ function showPresidentialRoom(){
  let offset=0;
  if(room==='roster'){
   const m=p.mission;
+  recordBuffaloCheckpoint();
   if(m.striderDeckCue?.key!==key)m.striderDeckCue={key,age:0};
   offset=m.striderDeckCue.age;
   if(offset>=(striderDeckSeconds[key]??badlandsCallSeconds[key]??Infinity))offset=null;
