@@ -209,9 +209,13 @@ function vigilOfferPlaying(){
 function vigilRescueLog(){
  const signed=p.mission?.source==='story'&&p.mission.index===10;
  if(p.slot!=='classic'||(!signed&&p.chapter<11))return '';
+ const deckStep=ClassicStory[10].steps.findIndex(stage=>stage.rescueRoom==='roster');
+ const metStrider=p.chapter>=11||signed&&p.mission.step>=deckStep;
+ const deck=metStrider?'<details class="section"><summary>Badlands · Strider’s repair berth</summary><p class="dim">Elias Rook · Personal flight log</p>'+
+  '<p>Strider told me to mind the washing on the lower dock. I thought he was joking until I saw it from the hatch. We’d heard him on the radio all the way in. It was different seeing him there in his work boots.</p></details>':'';
  return '<details class="section"><summary>Night Ferry · The presidential dispatch</summary><p class="dim">Elias Rook · Personal flight log</p>'+
   '<p>The last time I came back to Concord I kept the fare for the Hearth shuttle in my boot. Today Kade laid a prison laundry ticket on the chart table. Ivers signed it. Her name was on the warrants they put out for us, too.</p>'+
-  '<p>We fly for the Badlands when Ward is ready. I want to hear what the president has to say for herself. First we have to bring her home.</p></details>';
+  '<p>We fly for the Badlands when Ward is ready. I want to hear what the president has to say for herself. First we have to bring her home.</p></details>'+deck;
 }
 function rescueLines(room){
  const scenes={
@@ -223,10 +227,32 @@ function rescueLines(room){
  return [...(p.mission?.rescuePending||[]),...scenes[room]];
 }
 function rescueLine(room){return p.mission?.rescueLine||p.rescueBookmark||rescueLines(room)[0]}
+// Durations of the installed Strider reunion takes in seconds. The same
+// beat stays readable when the pilot plays with voices switched off.
+const striderDeckSeconds={boots:5.52,chair:6.32,crew:9.52,duty:8.48,frequency:10,choose:4.24,
+ aunt:5.68,wall:8.88,ticket:3.68,nurse:9.76,ready:3.84};
+function sampleStriderSpeech(cue,dt=0){
+ const [actor,line]=rescueTalk[cue.key],time=AudioDeck.recordedTime?.(VoiceBank.key(line,actor));
+ cue.age=Number.isFinite(time)?time:cue.age+dt;
+}
+function updateStriderReunion(dt){
+ const cue=p.mission.striderDeckCue,key=cue.key;
+ sampleStriderSpeech(cue,dt);
+ const length=striderDeckSeconds[key]??badlandsCallSeconds[key]??Math.max(3.5,rescueTalk[key][1].length*.065);
+ if(key==='choose'){cue.age=Math.min(cue.age,length);return}
+ if(cue.age>=length+.45&&!AudioDeck.isSpeaking())presidentialAction('next');
+}
 function showPresidentialRoom(){
  const room=presidentialRoom();if(!room)return;
  if(room==='brief'&&!p.mission&&p.ferryCrossed)p.rescueOfferOpen=true;
  const lines=rescueLines(room),key=rescueLine(room);
+ let offset=0;
+ if(room==='roster'){
+  const m=p.mission;
+  if(m.striderDeckCue?.key!==key)m.striderDeckCue={key,age:0};
+  offset=m.striderDeckCue.age;
+  if(offset>=(striderDeckSeconds[key]??badlandsCallSeconds[key]??Infinity))offset=null;
+ }
  const act=(label,action,primary=false)=>button(label,'president:'+action,primary?'act primary':'act');
  let actions=act(key===lines.at(-1)?'Return to the concourse':'Continue','next',true);
  if(key==='offer')actions=act('Bring the president home','sign',true)+act('Let me refit first','later');
@@ -238,7 +264,7 @@ function showPresidentialRoom(){
   else if(['wardLanding','wardPairs','corridor','wardWatch','latch','monday','open','dutybook','files','cabin'].includes(key))scene={...scene,art:'prison-rescue'};
  }
  if(room==='report'&&['hand','homeWounded','report','homeAdmiral','name','homePeople','homeHelm'].includes(key))scene={...scene,art:'night-ferry-introduction'};
- showPortDialogue('president',scene,rescueTalk[key],actions);
+ showPortDialogue('president',scene,rescueTalk[key],actions,offset);
 }
 function presidentialAction(action){
  const room=presidentialRoom();if(!room||mode!=='station'||lastPortTab!=='president')return;
@@ -254,7 +280,7 @@ function presidentialAction(action){
  if(next){if(m)m.rescueLine=next;else p.rescueBookmark=next;showPresidentialRoom();return}
  if(room==='ward'){p.iversAboard=true;p.wardRecorder='Kade';log('Frostline · Ivers boarded Kade’s fighter with the prison ward recorder.')}
  if(room==='report'){p.iversAboard=false;p.wardRecorder='Vigil';p.rank=Math.max(19,p.rank||1);log('Night Ferry · Ivers asked for Strider’s family address. The scientists have the ward records.')}
- delete m.rescueLine;delete m.rescuePending;AudioDeck.stopVoice();progressStage();stationPage('concourse');save();
+ delete m.rescueLine;delete m.rescuePending;delete m.striderDeckCue;AudioDeck.stopVoice();progressStage();stationPage('concourse');save();
 }
 function plotRescueCourse(){
  p.rescueCourse=true;const dest=rescueOriginSystem(),path=systemPath(p.system,dest);

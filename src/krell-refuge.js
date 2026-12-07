@@ -266,12 +266,12 @@ function showKrellRoom(visit=false){
  if(key==='choice')buttons=act('Ask about the missing people','names',true)+act('Ask about the pilots who helped','debt');
  showPortDialogue(visit?'krellVisit':'krell',d,[actor,line],buttons);
 }
-function showPortDialogue(tab,d,[actor,line],buttons){
+function showPortDialogue(tab,d,[actor,line],buttons,offset=0){
  $('#toast').classList.remove('show');mode='station';page='station';lastPortTab=tab;setStoryBackdrop(d.art);frameStorySpeaker(d.art,actor);
  const cedar=d.art==='cedar-receiving-corridor';
  const roomImage=cedar?'<img class="cedar-room-frame" src="'+Art.url('art/'+d.art+'.webp')+'" alt="Onda and Rook stand beside the tagged valve in the Cedar receiving corridor.">':'';
  ui.className=cedar?'hearth-meeting cedar-corridor':'hearth-meeting';ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+d.place+'</span><h1>'+d.title+'</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header>'+roomImage+'<section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span><p>'+esc(line)+'</p><div class="actions">'+buttons+'</div></section>';
- ensurePadFocus();AudioDeck.speak(line,actor);save();
+ ensurePadFocus();if(offset!==null)AudioDeck.speak(line,actor,offset);save();
 }
 function krellRoomAction(action){
  const visit=lastPortTab==='krellVisit',room=visit?krellVisit():krellRoom();if(!room||mode!=='station'||!visit&&lastPortTab!=='krell')return;

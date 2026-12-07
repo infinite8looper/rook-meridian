@@ -84,7 +84,7 @@ function stationPage(tab){hullExchange=null;const moor=dockedWalkerRig();if(moor
  if(tab==='captain'&&atCaptainTable()){showCaptainTable();return}
  if(evacuationRoom()&&(['evac','bar'].includes(tab)||tab==='concourse'&&evacuationRoom()==='home'||tab==='market'&&evacuationRoom()==='offer'&&['counter','secondLook'].includes(evacuationLine('offer')))){showEvacuationRoom();return}
  if(lairRoom()&&['lair','bar'].includes(tab)){showLairRoom();return}
- if(presidentialRoom()&&(['president','bar'].includes(tab)||tab==='concourse'&&vigilOfferPlaying())){showPresidentialRoom();return}
+ if(presidentialRoom()&&(['president','bar'].includes(tab)||tab==='concourse'&&(presidentialRoom()==='roster'||vigilOfferPlaying()))){showPresidentialRoom();return}
  if(kesselRoom()&&['kessel','bar'].includes(tab)){showKesselRoom();return}
  if(archRoom()&&['arch','bar'].includes(tab)){showArchRoom();return}
  if(yardRoom()&&['yard','bar'].includes(tab)){showYardRoom();return}

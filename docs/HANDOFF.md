@@ -1,5 +1,9 @@
 # Rook Meridian handoff
 
+## December 7 · Captain Strider at the repair berth
+
+The original Buffalo meeting was automatic at touchdown. Meridian had required pressing Launch before Strider spoke. The permitted F3 approach now opens the existing conversation. It plays through to “Ask about the missing crew” or “Ask about the laundry ticket”, waits for that choice, then returns Rook to the regular deck. The pilot can refit or take off. Rook’s personal log records arriving at the lower dock. Saved spoken lines resume at the recorded playhead and muted reading resumes its timer. The comparison, retail trigger and remaining named checkpoint work are in [the campaign ledger](CAMPAIGN-REBUILD.md). The four regression cases in `tests/badlands-reunion.test.mjs` exercise the five-fighter ambush, the actual docking clearance, both choices, the market and launch. The scene uses its existing art while Senet awaits visual sign-off.
+
 ## December 7 · rear cockpit controls and cruise
 
 Both rear cockpit warning lamps can be acknowledged by tap or `[`. Verify a nearby hostile, a marked enemy outside sensor range and a new hit. The two buttons and the rear-sill legend share the warning state. Acknowledgement keeps the selected target, formation and boost control. The Node geometry checks exercised 59 hulls, four viewport sizes and three bank angles. The next acceptance check is tapping both lamps in a banked turn on a physical phone. Run `tests/aft-warning-lamps.test.mjs` first. The silent commissioning run passed all 16 focused and neighboring checks; the independent review passed 11.
