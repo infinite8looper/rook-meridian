@@ -16,6 +16,7 @@ function recordObservation(type,id,name,source,details={},system=p.system){
   if(type==='hole'&&details.destination)entry.destination=details.destination;
   if(details.choirGate)entry.choirGate=true;
   if(details.texasWorld)entry.texasWorld=true;
+  if(details.veil19Star!=null)entry.veil19Star=details.veil19Star;
   if(details.texasDepot)entry.texasDepot=true;
   if(details.naritaMask!==undefined)entry.naritaMask=details.naritaMask;
   if(details.cedarRetreat)entry.cedarRetreat=true;
@@ -150,6 +151,7 @@ function observeContact(e,source,system=p.system){
  }if(e.texasRing)details.texasRing=true;if(e.choirGate)details.choirGate=true;
  if(e.neutronStar)details.neutronStar=true;
  if(e.texasSun)details.texasSun=true;
+ if(e.veil19Star!=null)details.veil19Star=e.veil19Star;
  if(e.gammaStar)details.gammaStar=e.gammaStar;
  if(e.texasWorld)details.texasWorld=true;
  if(e.hoshinDepot)details.naritaMask=depotMask(e);
@@ -204,6 +206,10 @@ function notebookNote(e){
  }
  if(e.naritaMask!==undefined)return 'State Police alloy storage near Narita Outpost. Occupied bays: '+(depotSockets.map((_,i)=>e.naritaMask&(1<<i)?'0'+(i+1):null).filter(Boolean).join(', ')||'none')+'.';
  if(e.texasDepot)return e.rackOpen?'The fourth arm of the cross is empty.':'Only the fourth arm of the cross carries anything. Its green enamel is scraped away at the mounting collar.';
+ if(e.veil19Star!=null)return veil19Suns[e.veil19Star].note;
+ if(e.system==='Sigma-19'&&e.type==='planet'){
+  const body=veil19Moons.find(m=>m.name===e.name);if(body)return body.note;
+ }
  if(e.gammaStar)return gammaStars[e.gammaStar].note;
  if(e.texasSun)return 'The white disk was still small in the glass when the hull alarm sounded. I took the reading from fifteen kilometres out.';
  if(e.texasWorld){
@@ -401,6 +407,9 @@ function notebookModel(e,r){
   const visitor={mesh:(key,make,pos,k,basis,...material)=>r.mesh(key,make,V.mul(pos,size),k*size,basis,...material),
    glow:(pos,color,k)=>r.glow?.(V.mul(pos,size),color,k*size)};
   return {mesh:cityPlatformMesh(),size,position:platform.pos,fieldOnly:true,extra:()=>drawSpherePart(platform,visitor,gameClock)};
+ }
+ if(e.veil19Star!=null){
+  const star=veil19Suns[e.veil19Star];return {key:star.name,mesh:veil19Photosphere(star),size:2,position:[0,0,0],mode:28};
  }
  if(e.gammaStar)return {key:'Twin Beacon '+e.gammaStar,mesh:gammaPhotosphere(e.gammaStar),size:2,position:[0,0,0],mode:28};
  if(e.texasSun)return {key:'Cinder Reach photosphere',mesh:texasPhotosphere(),size:2,position:[0,0,0],mode:28};

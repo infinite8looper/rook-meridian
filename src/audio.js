@@ -323,6 +323,8 @@
     linerDeck:[[]],
     linerLounge:[['upright','harp','clarinet','brush']],
     hiryuCloud:[['cello','glock','flute','viola']],
+    donryuCloud:[['viola','harp','clarinet','horn']],
+    gikkaDust:[['pizz','marimba','upright','frame']],
     sigmaDanger:[['pizz','spiccato','horn','frame']],
     shelfBar: [['upright','pizz','clarinet','brush']],
     elegy:   [['cello','viola','horn','harp']],
@@ -394,6 +396,27 @@
       if(pos===3)note(chordVoice,degree(bar%2?5:2)+24,2,.14,.46);
       if(pos===1&&bar%4===1)note(lead,degree(4)+12,meter*1.5,.18,-.37,0,true);
       if(pos===5&&bar%4===2)note(color,degree(1),meter,.17,.23,0,true);
+      return;
+    }
+    if(sceneKind==='donryuCloud'){
+      // Two breaths from the clarinet reach over a bowed pedal. On the
+      // second half of the phrase the horn answers from below.
+      const turn=bar%4;
+      if(pos===0&&turn%2===0)note(bass,degree(turn===0?0:1),meter*1.8,.23,-.22,0,true);
+      if(pos===1&&turn!==3)note(chordVoice,degree([third,fifth,1][turn])+12,2.6,.20,.35);
+      if(turn<2&&pos===3)note(lead,degree(turn===0?1:third)+12,meter*(turn===0?.92:.68),.24,-.14,0,true);
+      if((turn===2&&pos===2)||(turn===3&&pos===0))note(color,degree(turn===2?fifth:third),meter*.72,.20,.13,0,true);
+      return;
+    }
+    if(sceneKind==='gikkaDust'){
+      // Plucked strings and wooden bars interlock in groups of three and
+      // four. A low piano answer leaves every fourth bar nearly empty.
+      const turn=bar%4;
+      if(turn!==3&&(pos===0||pos===3))note(bass,chord(pos===0?0:fifth)-12,1.1,.29,-.19);
+      if(turn!==3&&(pos===1||pos===4||pos===5&&turn===1))
+        note(chordVoice,chord(pos===1?third:pos===4?0:fifth)+12,1.6,.22,.33);
+      if(pos===meter-1&&(turn===0||turn===2))note(lead,chord(turn===0?1:0),3.2,.19,-.28);
+      if((turn===1&&pos===2)||(turn===3&&pos===0))percussion(color,at,.21,.15);
       return;
     }
     if(sceneKind==='sigmaDanger'){
@@ -617,7 +640,7 @@
     }
     if(!musicOn || playing?.ready || sceneKind==='linerDeck') { nextBeat=0; return; }
     if(!nextBeat || nextBeat<now-.15) {nextBeat=now+.04;count=Math.ceil(count/theme.meter)*theme.meter;}
-    while(nextBeat<now+.14){const targetTempo=theme.bpm*({bar:1.14,linerLounge:1.18,hiryuCloud:.73,sigmaDanger:1.16,market:1.08,cinema:.77,victory:.85,gateChallenge:.81,elegy:.68,colony:.65,silt:.79,combat:1.32,chase:1.47,dispatch:.90}[sceneKind]||1);scoreTempo+=(targetTempo-scoreTempo)*.16;const interval=30/scoreTempo;chamberStep(nextBeat,count++,interval);nextBeat+=interval;}
+    while(nextBeat<now+.14){const targetTempo=theme.bpm*({bar:1.14,linerLounge:1.18,hiryuCloud:.73,donryuCloud:.88,gikkaDust:1.06,sigmaDanger:1.16,market:1.08,cinema:.77,victory:.85,gateChallenge:.81,elegy:.68,colony:.65,silt:.79,combat:1.32,chase:1.47,dispatch:.90}[sceneKind]||1);scoreTempo+=(targetTempo-scoreTempo)*.16;const interval=30/scoreTempo;chamberStep(nextBeat,count++,interval);nextBeat+=interval;}
   }
   const explosionTakes={fighter:0,freighter:0,capital:0};
   const limits={laser:.055,plasma:.07,hit:.12,shield:.12,explosion:.075,select:.05,alert:.22,tractor:.13};

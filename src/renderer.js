@@ -165,6 +165,27 @@ function projectCanvasPanorama(source,sw,sh,output,w,h,basis,lens){
  }
 }
 
+// Four sector lights and two ship reflections can overlap during a jump.
+const maxSystemLightRays=6;
+function fitSystemLights(sample){
+ if(!sample||sample.rays.length<=maxSystemLightRays)return sample;
+ const rays=[];
+ for(const ray of sample.rays){
+  if(!ray.rgb.some(Boolean)||!ray.axis.some(Boolean))continue;
+  const same=rays.find(r=>r.axis.every((v,i)=>v===ray.axis[i]));
+  if(same)same.rgb=V.add(same.rgb,ray.rgb);
+  else rays.push({axis:ray.axis,rgb:ray.rgb});
+ }
+ if(rays.length<=maxSystemLightRays)return {...sample,rays};
+ // Beyond the budget, keep the brightest highlights. A Lambertian source
+ // averaged over all surface normals contributes one quarter of its RGB.
+ const luminance=ray=>.2126*ray.rgb[0]+.7152*ray.rgb[1]+.0722*ray.rgb[2];
+ rays.sort((a,b)=>luminance(b)-luminance(a));
+ const ambient=sample.ambient.slice();
+ for(const ray of rays.splice(maxSystemLightRays))
+  for(let k=0;k<3;k++)ambient[k]+=.25*ray.rgb[k];
+ return {...sample,ambient,rays};
+}
 class SpaceRenderer{
  constructor(canvas,alpha=false){
   const options={alpha,antialias:true,powerPreference:'high-performance'};
@@ -219,7 +240,7 @@ class SpaceRenderer{
       // Blend the distant sky and every hull on the same sightline toward that light.
       float bank=.5+.24*sin(dot(q,vec3(2.3,3.1,2.6)))+.16*sin(dot(q,vec3(-4.2,2.1,.7))+.55);
       vec3 ambient=tint*(.40+.47*bank+.19*light)+dust*vec3(.035,.045,.065);
-      return shelfAir.x>0.?shelfCloud(ambient,dir,observer,sight):ambient;
+      return shelfAir.x>0.||shelfLightning.x>0.?shelfCloud(ambient,dir,observer,sight):ambient;
     }
     return nebulaLight(tint*(.28+1.85*light)+dust*vec3(.48,.44,.37),dir);
   }`;
@@ -275,7 +296,7 @@ class SpaceRenderer{
    }
    vec3 relative=relativePos+orient*(point*scale);localN=n;normal=normalize(orient*(n/scale));em=aE<=-16.?0.:aE;loc=point;fromEye=-relative;gl_Position=projectRelative(relative);
   }`,
-  (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec2 surfaceUV;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief,surfaceAtlas;uniform float atlasReady;uniform float hasTex,hasRelief,fogDensity;uniform vec4 deckLightUV;uniform vec4 revealPlane;uniform vec3 fogColor,sceneLight;uniform vec4 systemAmbient;uniform float jumpHull;uniform vec3 starRay[2],starRGB[2];uniform float roomLight;uniform mat3 orient;
+  (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec2 surfaceUV;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief,surfaceAtlas;uniform float atlasReady;uniform float hasTex,hasRelief,fogDensity;uniform vec4 deckLightUV;uniform vec4 revealPlane;uniform vec3 fogColor,sceneLight;uniform vec4 systemAmbient;uniform float jumpHull;uniform int starCount;uniform vec3 starRay[${maxSystemLightRays}],starRGB[${maxSystemLightRays}];uniform float roomLight;uniform mat3 orient;
   uniform float meshDissolve;uniform vec3 eye;uniform vec2 pupilShift;uniform float fittedSpeech;uniform float enclosedWorkroom,workSurfaceY,wetYardTime;uniform vec4 workLamps[3];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
   ${cloudLight}
   vec4 sphereSample(sampler2D source,vec2 uv){${planetSampling}}
@@ -312,15 +333,17 @@ class SpaceRenderer{
   }
   vec3 detail(vec3 p,vec3 n){vec3 w=pow(abs(n),vec3(5.));w/=max(.001,w.x+w.y+w.z);return texture2D(tex,fract(p.zy)).rgb*w.x+texture2D(tex,fract(p.xz)).rgb*w.y+texture2D(tex,fract(p.xy)).rgb*w.z;}
   vec3 systemDiffuse(vec3 n){
-   return starRGB[0]*max(0.,dot(n,starRay[0]))+starRGB[1]*max(0.,dot(n,starRay[1]));
+   vec3 diffuse=vec3(0.);
+   for(int i=0;i<${maxSystemLightRays};i++){if(i>=starCount)break;diffuse+=starRGB[i]*max(0.,dot(n,starRay[i]));}
+   return diffuse;
   }
   void main(){vec3 nn=normalize(normal);vec3 view=normalize(fromEye);vec3 light=normalize(sceneLight);float nd=dot(nn,light);vec3 result;
    if(mode==1){
      if(systemAmbient.a>0.){
       // Relief samples one tangent direction. Combine the lights which reach this face.
       vec3 weights=vec3(.2126,.7152,.0722);
-      vec3 ray=starRay[0]*dot(starRGB[0],weights)*max(0.,dot(nn,starRay[0]))+
-               starRay[1]*dot(starRGB[1],weights)*max(0.,dot(nn,starRay[1]));
+      vec3 ray=vec3(0.);
+      for(int i=0;i<${maxSystemLightRays};i++){if(i>=starCount)break;ray+=starRay[i]*dot(starRGB[i],weights)*max(0.,dot(nn,starRay[i]));}
       light=ray/max(.000001,length(ray));nd=dot(nn,light);
      }else if(stellarOffset.w>0.){light=normalize(stellarOffset.xyz+fromEye);nd=dot(nn,light);}
      vec3 l=normalize(loc);vec2 uv=vec2(atan(l.x,l.z)/6.283185+.5,.5-asin(clamp(l.y,-1.,1.))/3.14159);vec3 base=mix(tint,sphereSample(tex,uv).rgb,hasTex);float nearSurface=1.-smoothstep(.18,1.9,length(fromEye)/max(surfaceRadius,1.));
@@ -624,7 +647,8 @@ class SpaceRenderer{
     if(systemAmbient.a>0.){
      vec3 sectorLit=linear;
      linear=albedo*systemAmbient.rgb*ao;
-     for(int i=0;i<2;i++){
+     for(int i=0;i<${maxSystemLightRays};i++){
+      if(i>=starCount)break;
       vec3 ray=starRay[i],halfVec=normalize(ray+view);
       float incidence=max(dot(n2,ray),0.),gloss=max(dot(n2,halfVec),0.),vh2=max(dot(view,halfVec),0.);
       float den2=gloss*gloss*(a2-1.)+1.,dist2=a2/(3.14159*den2*den2);
@@ -641,7 +665,7 @@ class SpaceRenderer{
      vec3 sectorGlass=albedo*(.20+.32*nl)+env*(.20+fresnel)+vec3(.98,.90,.78)*pow(nh,180.)*.78;
      if(systemAmbient.a>0.){
       linear=albedo*(systemAmbient.rgb+systemDiffuse(n2)*.32)+env*(.20+fresnel);
-      for(int i=0;i<2;i++)linear+=starRGB[i]*pow(max(dot(n2,normalize(starRay[i]+view)),0.),180.)*.78;
+      for(int i=0;i<${maxSystemLightRays};i++){if(i>=starCount)break;linear+=starRGB[i]*pow(max(dot(n2,normalize(starRay[i]+view)),0.),180.)*.78;}
       linear=mix(sectorGlass,linear,systemAmbient.a);
      }else linear=sectorGlass;
     }
@@ -706,7 +730,7 @@ class SpaceRenderer{
    float alpha=mode==25?.16+.57*pow(1.-clamp(dot(nn,view),0.,1.),3.):mode==29?(atlasReady>0.?texture2D(surfaceAtlas,surfaceUV).a:em):mode==15?.12+.42*col.r:1.;
    gl_FragColor=vec4(result,alpha);}`);
   this.sky=program(`attribute vec2 uv;varying vec2 xy;void main(){xy=uv;gl_Position=vec4(uv,1.,1.);}`,
-  commonGL+`varying vec2 xy;uniform sampler2D tex,throughSky,districtMap;uniform vec4 plateRect;uniform float skyExposure,portalRadius,portalZ,districtMix,cityHere,cityThrough,atmospheric,stellarRadius,giantPhase;uniform vec3 stellarAxis,stellarColor,spaceDust;uniform vec3 tint,fogColor;uniform float hasTex,fogDensity;
+  commonGL+`varying vec2 xy;uniform sampler2D tex,throughSky,districtMap;uniform vec4 plateRect;uniform float skyExposure,portalRadius,portalZ,districtMix,cityHere,cityThrough,atmospheric,stellarRadius,giantPhase,stellarThrough;uniform vec3 stellarAxis,stellarColor,spaceDust;uniform vec3 tint,fogColor;uniform float hasTex,fogDensity;
   ${cloudLight}
   void main(){vec3 d=normalize(vf+vr*xy.x*lens.x+vu*xy.y*lens.y);vec2 uv=vec2(atan(d.x,d.z)/6.283185+.5,.5-asin(clamp(d.y,-1.,1.))/3.14159);
   if(atmospheric>1.5){vec2 plateUV=plateRect.xy+vec2(xy.x+1.,1.-xy.y)*.5*plateRect.zw;gl_FragColor=vec4(mix(vec3(.16,.23,.28),texture2D(tex,plateUV).rgb,hasTex),1.);return;}
@@ -751,7 +775,7 @@ class SpaceRenderer{
     sky+=vec3(.62,.21,.042)*.38*exp(-abs(radial-1.)*2.4);
    }else if(stellarColor.g>0.){
     vec3 corona=stellarColor*stellarColor;
-    sky+=core*mix(stellarColor,vec3(1.),limb*.35)+glow*.30*corona+mist*exp(-radial*.30)*.22*corona;
+    sky+=(1.-stellarThrough)*(core*mix(stellarColor,vec3(1.),limb*.35)+glow*.30*corona+mist*exp(-radial*.30)*.22*corona);
    }else sky+=core*vec3(.77,.88,1.)+glow*vec3(.10,.19,.39)+mist*exp(-radial*.30)*vec3(.095,.15,.28);
   }
   gl_FragColor=vec4(sky,1.);}`);
@@ -1058,7 +1082,7 @@ class SpaceRenderer{
      }else{
       light.addColorStop(.262,star.color?star.color+'aa':'#aacaf3aa');light.addColorStop(.53,star.color?star.color+'4f':'#7eacf74f');light.addColorStop(1,star.color?star.color+'00':'#619ef000');
      }
-     c.fillStyle=light;c.fillRect(x-radius*4,y-radius*4,radius*8,radius*8);
+     c.save();c.globalAlpha*=1-(this.fog?.veil19Sun?.depth||0);c.fillStyle=light;c.fillRect(x-radius*4,y-radius*4,radius*8,radius*8);c.restore();
     }
    }
    this.faces=[];return;
@@ -1066,6 +1090,7 @@ class SpaceRenderer{
   gl.activeTexture(gl.TEXTURE0);gl.depthMask(true);gl.viewport(0,0,this.canvas.width,this.canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);this.use(this.sky);
   gl.uniform4fv(this.loc(this.sky,'plateRect'),plate||[0,0,1,1]);gl.uniform1f(this.loc(this.sky,'atmospheric'),plate?2:surfaceSky?1:0);gl.uniform1f(this.loc(this.sky,'skyExposure'),skyExposure);
   gl.uniform1f(this.loc(this.sky,'giantPhase'),star?.giant?(worldClock*.00015)%1:-1);
+  gl.uniform1f(this.loc(this.sky,'stellarThrough'),this.fog?.veil19Sun?.depth||0);
   gl.uniform3fv(this.loc(this.sky,'stellarColor'),star?.color?rgb(star.color):[0,0,0]);
   gl.uniform3fv(this.loc(this.sky,'stellarAxis'),star?V.unit(V.sub(star.pos,camera.eye)):[0,0,1]);
   gl.uniform1f(this.loc(this.sky,'stellarRadius'),star?.directional?-1:star?star.radius/Math.max(star.radius,dist(star.pos,camera.eye)):0);
@@ -1136,15 +1161,17 @@ class SpaceRenderer{
    revealZ=V.dot(V.sub(plane.origin,pos),plane.axis)/plane.scale;
   }
   const finish=material?.hullFinish;
-  const lights=this.systemLighting&&[0,1,3,7,10,14].includes(mode)?this.systemLighting.sample(pos):null;
+  const lights=this.systemLighting&&[0,1,3,7,10,14].includes(mode)?fitSystemLights(this.systemLighting.sample(pos)):null;
   if(!gl){this.faces.push({obj,finish,lights,owner:this.canvasBody,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,deckLight,revealZ,revealAxis,rotation,eyes,jaw,performance});return}
   const p=this.geo;
   if(lights){
    gl.uniform4f(this.loc(p,'systemAmbient'),...lights.ambient,lights.weight??1);
-   for(let i=0;i<2;i++){
-    gl.uniform3fv(this.loc(p,'starRay['+i+']'),lights.rays[i].axis);
-    gl.uniform3fv(this.loc(p,'starRGB['+i+']'),lights.rays[i].rgb);
-   }
+   const count=lights.rays.length;
+   const axes=this.starAxes??=new Float32Array(3*maxSystemLightRays),colors=this.starColors??=new Float32Array(3*maxSystemLightRays);
+   for(let i=0;i<count;i++){axes.set(lights.rays[i].axis,3*i);colors.set(lights.rays[i].rgb,3*i)}
+   gl.uniform3fv(this.loc(p,'starRay[0]'),axes);
+   gl.uniform3fv(this.loc(p,'starRGB[0]'),colors);
+   if(this.starCount!==count){gl.uniform1i(this.loc(p,'starCount'),count);this.starCount=count}
   }else if(this.systemLightsActive)gl.uniform4f(this.loc(p,'systemAmbient'),0,0,0,0);
   this.systemLightsActive=!!lights;
   const jumpHull=lights?.jumpHull||0;
@@ -1471,13 +1498,13 @@ class SpaceRenderer{
    const brightness=ring||o.mode===28?1:.38+inspection+.82*Math.max(0,(nx*light[0]+ny*light[1]+nz*light[2])/normalLength)+Math.max(0,m.e[i/3]||0);
    let redLight=brightness,greenLight=brightness,blueLight=brightness;
    if(lighting){
-    const a=sourceAxes[0],b=sourceAxes[1],rays=lighting.rays;
-    const first=Math.max(0,(nx*a[0]+ny*a[1]+nz*a[2])/normalLength);
-    const second=Math.max(0,(nx*b[0]+ny*b[1]+nz*b[2])/normalLength);
     const emission=Math.max(0,m.e[i/3]||0);
-    redLight=lighting.ambient[0]+first*rays[0].rgb[0]+second*rays[1].rgb[0]+emission;
-    greenLight=lighting.ambient[1]+first*rays[0].rgb[1]+second*rays[1].rgb[1]+emission;
-    blueLight=lighting.ambient[2]+first*rays[0].rgb[2]+second*rays[1].rgb[2]+emission;
+    redLight=lighting.ambient[0]+emission;greenLight=lighting.ambient[1]+emission;blueLight=lighting.ambient[2]+emission;
+    for(let j=0;j<sourceAxes.length;j++){
+     const axis=sourceAxes[j],rgb=lighting.rays[j].rgb;
+     const diffuse=Math.max(0,(nx*axis[0]+ny*axis[1]+nz*axis[2])/normalLength);
+     redLight+=diffuse*rgb[0];greenLight+=diffuse*rgb[1];blueLight+=diffuse*rgb[2];
+    }
     if(lighting.weight<1){
      redLight=brightness+(redLight-brightness)*lighting.weight;
      greenLight=brightness+(greenLight-brightness)*lighting.weight;

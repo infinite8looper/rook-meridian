@@ -108,17 +108,18 @@ function asterCloudBanks(cloud,bounds){
  return banks;
 }
 function drawAsterCloudBanks(r,camera,t){
- if(!chartedAster()&&!chartedLens()&&!chartedTexasFields())return;
+ if(!chartedAster()&&!chartedLens()&&!chartedTexasFields()&&!chartedVeil19Clouds())return;
  const right=camera.basis[0],up=camera.basis[1],depth=r.fog?.density||0;
  for(const zone of hazardZones){
   if(!zone.banks)continue;
+  const art=zone.bankArt||'art/aster-cloud-',suffix=zone.bankArt?'':'.webp';
   const delta=V.sub(camera.eye,zone.pos),distance=V.len(delta);
   if(distance>zone.r*.45){
    const x=(zone.cos*delta[0]+zone.sin*delta[2])/zone.axes[0],y=delta[1]/zone.axes[1],
     z=(-zone.sin*delta[0]+zone.cos*delta[2])/zone.axes[2];
    const radius=Math.sqrt(zone.axes[0]*zone.axes[1]*zone.axes[2]*Math.hypot(x,y,z)/distance);
    const fade=smoothStep(clamp((distance/zone.r-.45)/.45,0,1))*Math.exp(-depth*.65*Math.max(0,distance-radius));
-   if(fade>.004)r.card('art/aster-cloud-core.webp',zone.pos,2*radius,0,1,fade);
+   if(fade>.004)r.card(art+'core'+suffix,zone.pos,2*radius,0,1,fade);
   }
   for(const bank of zone.banks){
    const drift=bank.radius*.05*bank.drift,phase=bank.phase+t*.002;
@@ -133,7 +134,7 @@ function drawAsterCloudBanks(r,camera,t){
    // ship's zenith keeps the chart orientation. The far cap dissolves.
    const vertical=V.sub(bank.up,V.mul(V.add(bank.outward,view),V.dot(bank.up,view)/(1+cosine)));
    const roll=Math.atan2(-V.dot(vertical,right),V.dot(vertical,up));
-   r.card('art/aster-cloud-'+bank.variant+'.webp',pos,bank.radius*2,roll+bank.roll,bank.flip,opacity);
+   r.card(art+bank.variant+suffix,pos,bank.radius*2,roll+bank.roll,bank.flip,opacity);
   }
  }
 }

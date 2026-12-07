@@ -7,15 +7,16 @@ const orbitalMaterials={
  'art/planet-volcanic.webp':['art/orbital-stone.webp',3],
  'art/planet-gas.webp':['art/orbital-weather.webp',4],
  'art/planet-jade.webp':['art/orbital-weather.webp',4],
+ 'art/planet-iceGas.webp':['art/orbital-weather.webp',4],
  'art/planet-cobalt.webp':['art/orbital-weather.webp',4],
  'art/planet-amethyst.webp':['art/orbital-weather.webp',4]
 };
-const planetWeatherOpacity={terran:.65,ocean:.66,ice:.35,desert:.24,volcanic:.23,gas:.36,amethyst:.36,jade:.48,cobalt:.41};
+const planetWeatherOpacity={terran:.65,ocean:.66,ice:.35,desert:.24,volcanic:.23,gas:.36,amethyst:.36,jade:.48,cobalt:.41,iceGas:.44};
 const worldMaps=new Map(),activeWorldArt=new Set();
 function planetSurfacePath(body,system){
  const kind=body.texture||'terran',identity=JSON.stringify([system,body.name]);
  const root='art/worlds/generated/'+encodeURIComponent(kind)+'/'+encodeURIComponent(identity);
- const surface=root+'/terrain',airless=['crater','redMoon','blueMoon','whiteStar','redStar','blueStar'].includes(kind),weather=airless?null:root+'/weather';
+ const surface=root+'/terrain',airless=['crater','redMoon','blueMoon','whiteStar','redStar','blueStar','yellowStar'].includes(kind),weather=airless?null:root+'/weather';
  if(!worldMaps.has(surface)){
   const material=airless?['art/orbital-stone.webp',6]:orbitalMaterials['art/planet-'+(kind==='dyson'?'volcanic':kind)+'.webp']||orbitalMaterials['art/planet-terran.webp'];
   orbitalMaterials[surface]=[...material,weather,planetWeatherOpacity[kind]??.29,.00008+(hash(identity+'|wind')/4294967296)*.00012];
@@ -194,6 +195,7 @@ function paintOrbitalLightMap(renderer,o,box){
  const inCamera=vector=>cam.basis.map(axis=>V.dot(axis,vector));
  const center=inCamera(V.sub(o.pos,cam.eye)),radius=o.scale[0],offset=V.dot(center,center)-radius*radius;
  const lights=o.lights?.rays,axes=lights?.map(ray=>inCamera(ray.axis));
+ const irradiance=[0,0,0];
  const star=renderer.stellar,pointLight=star&&!star.directional;
  const sun=inCamera(star?V.sub(star.lightPos||star.pos,cam.eye):[-.52,.68,-.49]);
  const gasBands=type===4&&renderer.orbitalPaints?.get(o.texture)?.hazeBands;
@@ -206,8 +208,13 @@ function paintOrbitalLightMap(renderer,o,box){
    const root=Math.sqrt(Math.max(0,dot*dot-norm*offset));
    const t=(dot-root)/norm,nx=t*dx-center[0],ny=t*dy-center[1],nz=t-center[2];
    const length=Math.sqrt(nx*nx+ny*ny+nz*nz)||1,at=4*(row*size+col);
-   const lambert=axis=>Math.max(0,(nx*axis[0]+ny*axis[1]+nz*axis[2])/length);
-   const first=lights?lambert(axes[0]):0,second=lights?lambert(axes[1]):0;
+   if(lights){
+    for(let k=0;k<3;k++)irradiance[k]=o.lights.ambient[k];
+    for(let i=0;i<lights.length;i++){
+     const axis=axes[i],lambert=Math.max(0,(nx*axis[0]+ny*axis[1]+nz*axis[2])/length);
+     for(let k=0;k<3;k++)irradiance[k]+=lights[i].rgb[k]*lambert;
+    }
+   }
    // dot(normal, direction to eye) at the front intersection.
    const rim=(1-clamp(root/(radius*Math.sqrt(norm)),0,1))**3;
    const sx=sun[0]-(pointLight?t*dx:0),sy=sun[1]-(pointLight?t*dy:0),sz=sun[2]-(pointLight?t:0);
@@ -221,11 +228,11 @@ function paintOrbitalLightMap(renderer,o,box){
     band=4*(Math.min(31,Math.floor(v*32))*64+(Math.floor(u*64)%64));
    }
    for(let k=0;k<3;k++){
-    const irradiance=lights?o.lights.ambient[k]+lights[0].rgb[k]*first+lights[1].rgb[k]*second:0;
-    if(surface)surface.image.data[at+k]=255*irradiance;
+    const channel=irradiance[k];
+    if(surface)surface.image.data[at+k]=255*channel;
     if(air){
      const colour=gasBands ? .62*haze[k]+.38*gasBands[band+k]/255 : haze[k];
-     air.image.data[at+k]=255*colour*(lights ? rim*.65*irradiance : strength);
+     air.image.data[at+k]=255*colour*(lights ? rim*.65*channel : strength);
     }
    }
    if(surface)surface.image.data[at+3]=255;

@@ -4087,6 +4087,158 @@
     }
   },
   {
+    "key": "Ship computer\nEntering the Hiryu cloud. Scanner range reduced.",
+    "line": "Entering the Hiryu cloud. Scanner range reduced.",
+    "speaker": "Ship computer",
+    "text": "Entering the Hiryu cloud. Scanner range reduced.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "environment-warning"
+  },
+  {
+    "key": "Ship computer\nDonryu cloud. Radiation present. Monitor hull integrity.",
+    "line": "Donryu cloud. Radiation present. Monitor hull integrity.",
+    "speaker": "Ship computer",
+    "text": "Donryu cloud. Radiation present. Monitor hull integrity.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "environment-warning"
+  },
+  {
+    "key": "Ship computer\nApproaching a stellar atmosphere. Check your distance.",
+    "line": "Approaching a stellar atmosphere. Check your distance.",
+    "speaker": "Ship computer",
+    "text": "Approaching a stellar atmosphere. Check your distance.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "environment-warning"
+  },
+  {
+    "key": "Ship computer\nAtmospheric boundary. Check your altitude.",
+    "line": "Atmospheric boundary. Check your altitude.",
+    "speaker": "Ship computer",
+    "text": "Atmospheric boundary. Check your altitude.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "environment-warning"
+  },
+  {
+    "key": "Ship computer\nMinefield ahead. Watch your approach.",
+    "line": "Minefield ahead. Watch your approach.",
+    "speaker": "Ship computer",
+    "text": "Minefield ahead. Watch your approach.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "environment-warning"
+  },
+  {
+    "key": "Ship computer\nDebris field. Watch for close contacts.",
+    "line": "Debris field. Watch for close contacts.",
+    "speaker": "Ship computer",
+    "text": "Debris field. Watch for close contacts.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "environment-warning"
+  },
+  {
+    "key": "Ship computer\nVisibility reduced. Check your instruments.",
+    "line": "Visibility reduced. Check your instruments.",
+    "speaker": "Ship computer",
+    "text": "Visibility reduced. Check your instruments.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "environment-warning"
+  },
+  {
+    "key": "Ship computer\nLocal hazard detected. Check your chart.",
+    "line": "Local hazard detected. Check your chart.",
+    "speaker": "Ship computer",
+    "text": "Local hazard detected. Check your chart.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "environment-warning"
+  },
+  {
     "key": "Ship computer\nJump complete. New York system.",
     "line": "Jump complete. New York system.",
     "speaker": "Ship computer",

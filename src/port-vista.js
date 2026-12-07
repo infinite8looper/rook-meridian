@@ -78,7 +78,8 @@ function openPortVista(){
   backdrop.appendChild(hangarRenderer.canvas);
  }
  Art.cache(plan.plate);if(plan.horizon)Art.cache(plan.horizon);
- dockVista={plan,camera,port,shadows,elapsed:0,clock:0};
+ const surfaceLights=chartedVeil19Clouds()&&plan.surface&&port.landingRing?veil19SurfaceLighting(port):null;
+ dockVista={plan,camera,port,shadows,surfaceLights,elapsed:0,clock:0};
  renderPortVista();
 }
 function drawSurfaceTraffic(r,v){
@@ -185,6 +186,7 @@ function parkedLayout(v,aspect){
 function drawHangarShadow(canvas,r,placement,sockets,light){
  const {floor,direction,envelope,pad}=placement,scale=Math.min(1,900/r.canvas.clientWidth);
  canvas.width=Math.max(1,Math.round(r.canvas.clientWidth*scale));canvas.height=Math.max(1,Math.round(r.canvas.clientHeight*scale));
+ if(!light)return;
  const w=canvas.width,h=canvas.height,g=canvas.getContext('2d');
  const pos=V.add(floor,[0,envelope.clearance,0]);
  g.save();g.beginPath();g.rect(pad.left*w,pad.back*h,(pad.right-pad.left)*w,(pad.front-pad.back)*h);g.clip();
@@ -257,8 +259,17 @@ function drawHangarInterior(v){
  const {cam,floor,direction,envelope}=placement,up=V.add(floor,[0,envelope.clearance,0]);
  cam.closeupDetail=true;
  r.roomPlate=v.plan.plate;
- const side=v.plan.mirror?-1:1,light=[side*-8,15,-3];r.roomLight=side*(v.plan.surface?2:1);
- r.begin(cam,null,'#778998',prefs.quality,null,{pos:V.add(cam.eye,light),directional:true});
+ const side=v.plan.mirror?-1:1;let light=[side*-8,15,-3];
+ if(v.surfaceLights){
+  // Use the source with the strongest illuminance on the horizontal apron for the cast shadow.
+  let strongest=0;light=null;
+  for(const ray of v.surfaceLights.sample(floor).rays){
+   const strength=V.dot(ray.rgb,[.2126,.7152,.0722])*ray.axis[1];
+   if(strength>strongest){strongest=strength;light=ray.axis}
+  }
+ }
+ r.roomLight=side*(v.plan.surface?2:1);
+ r.begin(cam,null,'#778998',prefs.quality,null,light?{pos:V.add(cam.eye,light),directional:true}:null,1,v.surfaceLights);
  const {service}=placement;
  r.mesh('apron service '+service.type+service.finish,service.mesh,V.add(floor,service.offset),1,V.basis());
  if(envelope.steps){
@@ -290,7 +301,7 @@ function renderPortVista(){
  }
  if(v.plan.surface){
   renderer.fog=null;renderer.spaceDust=null;
-  renderer.begin(v.camera,v.plan.horizon,sys().color||'#8196a1',prefs.quality);
+  renderer.begin(v.camera,v.plan.horizon,sys().color||'#8196a1',prefs.quality,null,null,1,v.surfaceLights);
   drawSurfaceTraffic(renderer,v);renderer.finish();
  }else renderWorld(v.camera,true);
  drawHangarInterior(v);

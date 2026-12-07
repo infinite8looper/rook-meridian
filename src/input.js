@@ -158,8 +158,8 @@ function veil19Music(room){
  // The scanner acquires ships at 2.5 km; the ordinary combat entrance takes
  // over at 1.35 km. A distant or undetected enemy cannot announce itself.
  if(world.some(e=>isHostile(e)&&dist(e.pos,flight.pos)<=shipContactRange+(e.r||0)&&sensorVisible(e)))return 'sigmaDanger';
- const center=nativeWreckPoint('Sigma-19',[-23162,0,-1942]),delta=V.sub(flight.pos,center);
- return Math.hypot(delta[0]/15000,delta[1]/15000,delta[2]/30000)<1?'hiryuCloud':null;
+ const region=veil19RegionAt(flight.pos);
+ return chartedVeil19Clouds()||region==='hiryuCloud'?region:null;
 }
 function portMusicRoom(){
  if(mode!=='station')return null;

@@ -94,10 +94,10 @@ function chartOrigin(e){return e.orbitalChart?.origin||e.pos}
 function navigationPoint(e){
  if(surveyedHolePassage(e)&&flight.auto===e.id&&(flight.autoMode==='dock'||flight.autoMode==='use'))return holeDockMount(e);
  if(e.texasRing)return texasLaneApproach(e,flight.pos);
- if(e.texasSun||e.gammaStar){
-  const atmosphere=e.gammaStar?gammaStars[e.gammaStar].atmosphere:texasSun.atmosphere;
+ if(e.texasSun||e.gammaStar||e.veil19Star!=null){
+  const star=e.veil19Star!=null?veil19Suns[e.veil19Star]:e.gammaStar?gammaStars[e.gammaStar]:texasSun;
   const axis=V.unit(V.sub(flight.pos,e.pos));
-  return V.add(e.pos,V.mul(V.len(axis)?axis:[0,1,0],atmosphere+800));
+  return V.add(e.pos,V.mul(V.len(axis)?axis:[0,1,0],star.atmosphere+800));
  }
  if(e.neutronStar){
   const star=rift41Star,axis=V.unit(V.sub(flight.pos,star.lethalCenter));

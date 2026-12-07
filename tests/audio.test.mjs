@@ -183,3 +183,22 @@ test('Veil-19 liner deck leaves room ambience exposed and its bar, cloud and war
  play(38,{mode:'flight',veil19Music:'sigmaDanger',combat:true});assert.equal(notes.filter(n=>n[0]==='horn'&&n[4]===.72).length,1);
  assert.ok(play(50,{mode:'flight',veil19Music:'hiryuCloud'}).has('glock'));
 });
+
+test('Donryu and Gikka have separate sampled arrangements that yield to a mission cue and combat',()=>{
+ const {run,notes,advance}=audio(true);
+ run("AudioDeck.unlock();AudioDeck.setSystem('Sigma-19','Independent')");
+ let clock=1;
+ function play(cue,state={},seconds=13){
+  notes.length=0;
+  for(let i=0;i<seconds*10;i++){
+   advance(clock);clock+=.1;
+   run('AudioDeck.tick(.1,'+JSON.stringify({mode:'flight',veil19Music:cue,...state})+')');
+  }
+  return new Set(notes.map(([voice])=>voice));
+ }
+ assert.deepEqual(play('donryuCloud'),new Set(['viola','harp','clarinet','horn']));
+ assert.deepEqual(play('gikkaDust'),new Set(['pizz','marimba','upright','frame']));
+ assert.deepEqual(play('donryuCloud',{gateChallenge:true}),new Set(['cello','viola','horn','upright']));
+ assert.ok(play('gikkaDust',{combat:true}).has('drum'));
+ assert.deepEqual(play('donryuCloud',{combatCleared:true}),new Set(['viola','harp','clarinet','horn']));
+});

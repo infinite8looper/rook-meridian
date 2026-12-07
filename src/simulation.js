@@ -86,7 +86,7 @@ const frontierHorizons={
  'Omicron Theta':[56000,-.89,-.19]
 };
 function placeFrontierHorizon(restore,arrival){
- if(chartedRift41())return;
+ if(chartedRift41()||chartedVeil19Clouds())return;
  if(p.system==='Omicron Alpha'&&p.dawnBurialChart){
   if(!p.copperHorizon&&(p.mission||restore&&p.loc&&!p.port&&!arrival))return;
   const body=laneRoutePort('Malta');if(!body)return;
