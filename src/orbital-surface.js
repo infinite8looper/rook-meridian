@@ -247,6 +247,58 @@ function paintOrbitalLightMap(renderer,o,box){
  }
  ctx.restore();
 }
+// The centre-to-eye distance can differ by many kilometres from the first
+// surface on an oblique ray through the visible limb.
+function orbitalCloudPath(fog,ray,sight){
+ if(fog.sheet)return Math.min(sight,dustColumn(fog,ray));
+ if(!fog.voidRadius)return sight;
+ const center=fog.voidOffset,along=V.dot(center,ray);
+ const disc=along*along+fog.voidRadius*fog.voidRadius-V.dot(center,center);
+ if(disc<=0)return sight;
+ const half=Math.sqrt(disc);
+ return sight-Math.max(0,Math.min(sight,along+half)-Math.max(0,along-half));
+}
+// The shelf sky uses this share of the directional light over its base tint.
+const orbitalShelfBlend=.83;
+function orbitalShelfRange(weather){
+ return weather.key?(shelfProfiles.get(weather.key)?.band?.[2]??300):0;
+}
+function paintOrbitalCloud(renderer,o,bounds){
+ const {ctx,canvas,cam,lens,fog,shelfSky}=renderer,w=canvas.width,h=canvas.height;
+ const x=clamp(Math.floor(bounds[0]),0,w),y=clamp(Math.floor(bounds[1]),0,h);
+ const width=clamp(Math.ceil(bounds[2]),0,w)-x,height=clamp(Math.ceil(bounds[3]),0,h)-y;
+ if(width<=0||height<=0)return;
+ const size=64,cols=Math.min(size,Math.max(4,Math.ceil(width/4))),rows=Math.min(size,Math.max(4,Math.ceil(height/4)));
+ const tile=renderer.orbitalCloudTile??=orbitalTile(size,size),g=tile.getContext('2d');
+ const pixels=renderer.orbitalCloudPixels??=g.createImageData(size,size);
+ const delta=V.sub(o.pos,cam.eye),center=cam.basis.map(axis=>V.dot(axis,delta));
+ const offset=V.dot(delta,delta)-o.scale[0]*o.scale[0],base=rgb(fog.color),scatterRange=orbitalShelfRange(fog.shelfWeather);
+ const lerp=(a,b,t)=>a+(b-a)*t;
+ const sw=shelfSky.tile.width,sh=shelfSky.tile.height,sky=shelfSky.pixels.data;
+ for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+  const u=(x+(i+.5)*width/cols)/w,v=(y+(j+.5)*height/rows)/h,dx=(2*u-1)*lens[0],dy=(1-2*v)*lens[1];
+  const along=(dx*center[0]+dy*center[1]+center[2])/Math.hypot(dx,dy,1);
+  const sight=Math.max(0,along-Math.sqrt(Math.max(0,along*along-offset)));
+  const ray=sight<scatterRange||fog.sheet||fog.voidRadius?
+   V.unit(V.add(cam.basis[2],V.add(V.mul(cam.basis[0],dx),V.mul(cam.basis[1],dy)))):null;
+  const path=orbitalCloudPath(fog,ray,sight),at=4*(j*size+i);
+  if(sight<scatterRange){
+   const scatter=shelfScatter(fog.shelfWeather,cam.eye,ray,sight);
+   for(let k=0;k<3;k++)pixels.data[at+k]=255*(base[k]+orbitalShelfBlend*(clamp(base[k]*.65+scatter[k],0,1)-base[k]));
+  }else{
+   // The sky already evaluated these puffs and lightning in this frame.
+   const sx=clamp(u*sw-.5,0,sw-1),sy=clamp(v*sh-.5,0,sh-1),a=Math.floor(sx),b=Math.floor(sy);
+   const left=4*(b*sw+a),right=4*(b*sw+Math.min(a+1,sw-1)),down=b<sh-1?4*sw:0;
+   for(let k=0;k<3;k++){
+    const top=lerp(sky[left+k],sky[right+k],sx-a),bottom=lerp(sky[left+down+k],sky[right+down+k],sx-a);
+    pixels.data[at+k]=lerp(255*base[k],lerp(top,bottom,sy-b),orbitalShelfBlend);
+   }
+  }
+  pixels.data[at+3]=255*-Math.expm1(-fog.density*.65*path);
+ }
+ g.putImageData(pixels,0,0,0,0,cols,rows);
+ ctx.drawImage(tile,0,0,cols,rows,x,y,width,height);
+}
 function drawCanvasGlobe(renderer,o){
  const ctx=renderer.ctx,w=renderer.canvas.width,h=renderer.canvas.height,radius=o.scale[0];
  const eye=renderer.cam.eye,delta=V.sub(o.pos,eye),distance=V.len(delta);
@@ -268,6 +320,15 @@ function drawCanvasGlobe(renderer,o){
   points.forEach((v,i)=>{const p=renderer.project(v);bounds[0]=Math.min(bounds[0],p.x*w);bounds[1]=Math.min(bounds[1],p.y*h);bounds[2]=Math.max(bounds[2],p.x*w);bounds[3]=Math.max(bounds[3],p.y*h);ctx[i?'lineTo':'moveTo'](p.x*w,p.y*h)});ctx.closePath();
  }else ctx.arc(x,y,projected,0,2*Math.PI);
  ctx.clip();
+ const cloud=renderer.fog?.density&&renderer.fog.shelfWeather&&renderer.shelfSky;
+ if(cloud&&!renderer.fog.sheet&&!renderer.fog.voidRadius&&
+   (distance-radius)*renderer.fog.density*.65>Math.log(510)&&distance-radius>=orbitalShelfRange(renderer.fog.shelfWeather)){
+  // The nearest point transmits under half an 8-bit level. Reuse the sky's
+  // full-depth angular light, occluding farther objects before drawing it.
+  ctx.fillStyle=renderer.fog.color;ctx.fillRect(0,0,w,h);
+  ctx.globalAlpha=orbitalShelfBlend;ctx.drawImage(renderer.shelfSky.tile,0,0,w,h);
+  ctx.restore();return;
+ }
  // Paint all layers inside this same silhouette, including the fog at the limb.
  const name=o.texture.split('/').pop().replace('planet-','disc-'),path='art/'+name;
  const im=worldMaps.has(o.texture)||o.texture==='art/planet-greyhaven.webp'?null:Art.image(path),opacity=im?Art.opacity(path):0;
@@ -288,7 +349,9 @@ function drawCanvasGlobe(renderer,o){
  }
  drawCanvasPlanetSurface(renderer,o);
  paintOrbitalLightMap(renderer,o,bounds);
- if(renderer.fog?.density){
+ if(cloud){
+  paintOrbitalCloud(renderer,o,bounds);
+ }else if(renderer.fog?.density){
   let pathLength=Math.max(0,distance-radius);
   if(renderer.fog.sheet)pathLength=Math.min(pathLength,dustColumn(renderer.fog,V.mul(delta,1/distance)));
   ctx.fillStyle=renderer.fog.color;ctx.globalAlpha=1-Math.exp(-renderer.fog.density*.65*pathLength);
