@@ -39,9 +39,10 @@ function placePrisonSystem(){
 }
 
 const frostlineStar={pos:[0,0,0],radius:2000,lightPos:[2394,0,-66731]};
+const prisonIcePockets=[{pos:[64998,0,31092],r:5000,edge:.2,visibility:8000},{pos:[65149,0,14897],r:5000,edge:.2,visibility:10000}];
+const prisonIcePass={pos:[65180,0,23032],half:[500,500,3500]};
 function placePrisonCloud(){
- const pockets=[{pos:[64998,0,31092],r:5000,edge:.2,visibility:8000},{pos:[65149,0,14897],r:5000,edge:.2,visibility:10000}];
- hazardZones=[{name:'Frostline ice nebula',kind:'nebula',pos:[0,0,0],r:130000,visibility:1500,color:'#143c3c',cloudScatter:true,prisonCloud:true,pockets}];
+ hazardZones=[{name:'Frostline ice nebula',kind:'nebula',pos:[0,0,0],r:130000,visibility:1500,color:'#143c3c',cloudScatter:true,prisonCloud:true,pockets:prisonIcePockets}];
 }
 
 const prisonIceSlots=[
@@ -49,8 +50,8 @@ const prisonIceSlots=[
  [-.1,.4,.6,62.5,24,10,-5],[-.8,.9,-.4,25,31,5,10]
 ];
 function prisonIceClear(pos,r){
- if(V.len(pos)>130000||dist(pos,[64998,0,31092])<5000+r||dist(pos,[65149,0,14897])<5000+r)return false;
- return Math.abs(pos[0]-65180)>500+r||Math.abs(pos[1])>500+r||Math.abs(pos[2]-23032)>3500+r;
+ if(V.len(pos)>130000||prisonIcePockets.some(gap=>dist(pos,gap.pos)<gap.r+r))return false;
+ return prisonIcePass.half.some((span,i)=>Math.abs(pos[i]-prisonIcePass.pos[i])>span+r);
 }
 function updatePrisonIce(){
  const grid=flight.pos.map(v=>Math.floor(v/500)),key=grid.join('/');
@@ -125,10 +126,10 @@ function buildPrisonEscort(s){
  const watch=surveyFormation(out?[64065,0,15630]:[64850,-200,33725],heading,project);
  for(const [i,role] of ['strider','tender'].entries()){
   if(!wing[role])continue;
-  const e=rescueCruiser(role,i?'CNS Downriver':'CNS Greyfin',fleet.position([i?100:-100,0,0]));
+  const e=rescueCruiser(role,i?'CNS Downriver':'CNS Greyfin',fleet.position(frostlineCruiserSeats[i]));
   if(e&&!s.ships[role])Object.assign(e,wing[role],{yaw:fleet.yaw});
  }
- for(const [i,slot] of [[-55,50,188],[55,50,189],[-110,60,225]].entries()){
+ for(const [i,slot] of frostlineCruiserSeats.slice(2).entries()){
   const role='cruiserEscort'+i;if(!wing[role]||!i&&s.prisonArrival?.transferred)continue;
   arrayFormationShip(role,'Greyfin escort '+(i+1),fleet,slot,285,{...screen,...wing[role]},{arrayEscort:true,escortSlot:i});
  }
@@ -142,6 +143,23 @@ function buildPrisonEscort(s){
  }
 }
 
+function updatePrisonRecall(s,prison){
+ const r=s.prisonArrival,dock=r.heard.includes('port');
+ const reason=dock?24182:r.orderedAt!=null&&r.reached==null?24180:0;
+ if(reason&&!s.frostlineCheckpoint){
+  // Older Alaska saves discarded the rendezvous at system exit. Preserve that
+  // pilot's actual Alaska flight as a local retry before the first warning.
+  save();
+  const previous=JSON.parse(JSON.stringify(p));
+  delete previous.mission.expeditionState.prisonArrival.recall;
+  s.frostlineCheckpoint=previous;
+ }
+ const speaker=dock?'ward':'kade';
+ // FollowPlayer issues two separate escort orders. It does not assign either
+ // escort to the player's formation ID; the F4 maneuver actually joins one.
+ const joined=flight.autoMode==='formation'&&getE(flight.auto)?.expeditionRole===speaker;
+ updateMissionRecall(r,reason,prison,dock?1:4000,dock?'prisonDockRecall':'prisonCourseRecall',joined);
+}
 function updatePrisonApproach(s,dt){
  const r=s.prisonArrival,kade=expeditionShip('kade'),captain=expeditionShip('strider'),prison=laneRoutePort('Prison Station Mitchell');
  r.clock+=dt;
@@ -156,20 +174,31 @@ function updatePrisonApproach(s,dt){
  }
  if(r.heard.includes('wardAir')&&r.departed==null){r.departed=r.clock;queueFlightOrders(r,'wardList');rescuePhase('approach')}
  if(r.heard.includes('wardList')){
-  r.orderedAt??=r.clock;
+  if(r.orderedAt==null){r.orderedAt=r.clock;selectExpedition();save()}
   if(r.clock-r.orderedAt>=7)queueFlightOrders(r,'emptyBerths','wardRegister','wardPencil');
  }
- if(captain&&r.departed!=null&&r.reached==null&&dist(captain.pos,prison.pos)<=6000){
+ if(captain&&r.departed!=null&&r.reached==null&&dist(captain.pos,prison.pos)<6000){
   r.reached=r.clock;queueFlightOrders(r,'wardSilence','wardLatch','port');rescuePhase('arrival');
  }
  playFlightOrders(r,rescueTalk,prisonInboundTimes);
+ updatePrisonRecall(s,prison);
+ if(r.recallFailed)return;
  if(s.phase==='arrival'&&r.heard.includes('port')&&dist(kade.pos,berthFrame(prison).exit)<155)rescuePhase('landing');
  if(s.phase==='landing'&&kade.docked){
+  const enter=r.waiting&&inInteractionRange(prison,flight.pos);
+  delete r.waiting;
   delete s.kadeApproach;rescuePhase('berth');
-  if(r.waiting&&inInteractionRange(prison,flight.pos))maneuver('dock',prison);
+  if(enter)maneuver('dock',prison);
  }
 }
 
+// Steer to the near edge on the ship's own approach bearing. A restored ship
+// already inside a waypoint has completed it and should not reverse course.
+function approachPrisonFix(e,point,radius,speed,dt){
+ const delta=V.sub(e.pos,point),range=V.len(delta);
+ if(range<=radius+.1){e.vel=[0,0,0];return true}
+ return steerPatrol(e,V.add(point,V.mul(delta,radius/range)),speed,dt);
+}
 function movePrisonEscort(e,s,dt){
  const r=s.prisonArrival,role=e.expeditionRole,prison=laneRoutePort('Prison Station Mitchell');
  if(e.prisonWatch)return true;
@@ -185,18 +214,20 @@ function movePrisonEscort(e,s,dt){
  if(r.departed==null){e.vel=[0,0,0];return true}
  const captain=expeditionShip('strider'),watch=expeditionShip('selvedge0');
  if(e===captain){
-  const axis=V.unit(V.sub(frostlineReturnGate,prison.pos)),distance=r.reached!=null&&r.clock-r.reached>=6?1000:2200;
-  const goal=V.add(prison.pos,V.mul(axis,distance)),range=dist(e.pos,goal),speed=Math.min(460,100+(r.clock-r.departed)*18,Math.sqrt(range*150)+8);
-  steerPatrol(e,goal,speed,dt);return true;
+  const near=r.reached!=null&&r.clock-r.reached>=6,range=dist(e.pos,prison.pos);
+  if(near&&range<=1400+.1)r.cruiserSlow=true;
+  const radius=near?(r.cruiserSlow?1000:1400):2200;
+  const speed=Math.min(r.cruiserSlow?100:460,100+(r.clock-r.departed)*18,Math.sqrt(Math.max(0,range-radius)*150)+(near&&!r.cruiserSlow?100:8));
+  approachPrisonFix(e,prison.pos,radius,speed,dt);return true;
  }
  if(e.watchSlot!=null&&watch){
-  if(e!==watch)followWingSlot(e,dt,[badlandsSlots[e.watchSlot][0],0,-badlandsSlots[e.watchSlot][2]],watch);
+  if(e!==watch)followWingSlot(e,dt,frostlineEscortOffset(e),watch);
   else if(r.reached==null||r.clock-r.reached<6)followWingSlot(e,dt,[-390,-230,-150],captain);
-  else if(!r.watchTurn){if(steerPatrol(e,[64875,-300,15980],470,dt))r.watchTurn=true}
-  else steerPatrol(e,[65050,-100,14975],90,dt);
+  else if(!r.watchTurn){if(approachPrisonFix(e,[64875,-300,15980],1000,470,dt))r.watchTurn=true}
+  else approachPrisonFix(e,[65050,-100,14975],300,90,dt);
   return true;
  }
- if(captain)followWingSlot(e,dt,role==='tender'?[200,0,0]:[[-55,50,-188],[55,50,-189],[-110,60,-225]][e.escortSlot],captain);
+ if(captain)followWingSlot(e,dt,frostlineEscortOffset(e),captain);
  return true;
 }
 

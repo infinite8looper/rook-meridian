@@ -57,13 +57,18 @@ function gateRunIn(gate,axis,from){
 function transitStart(e){if(transit||warp)return;const restriction=concordGateRestriction(e);if(restriction){flight.auto=null;notify(restriction);return}if(holdWagerCall(e)||borderLaneHold(e)||holdReturnPort(e)||holdRecoveryDeparture(e)||holdBell(e)||holdExpedition(e)||holdOutlawRoute(e)||holdAtAshbyGate(e)||holdBlockadeLane(e))return;rememberLocation(e);if(laneOffline(e)){flight.auto=null;notify(e.convoyJammed?'Lane jammed · raider signal active':'Lane offline · awaiting automatic repair');return}const convoyExit=e.kind==='lane'&&foundryEarlyLane(e);flight.cruise=false;flight.charge=0;flight.auto=null;flight.engineKill=false;flight.controlBank=0;const lane=e.kind==='lane',hole=e.kind==='hole';const mate=convoyExit||coupledExit(e,V.sub(e.pos,flight.pos)),approach=V.unit(V.sub(lane&&mate?mate.pos:e.pos,lane&&mate?e.pos:flight.pos));
  const motion=Math.abs(V.dot(flight.vel,V.basis(e.yaw,e.pitch,e.roll)[2]))>.01?flight.vel:flight.direction[2];
  const d=e.kind==='gate'||e.chartedFold?gateTravelAxis(e,V.sub(e.pos,flight.pos),motion):approach;
- const from=flight.pos.slice(),to=lane&&mate?mate.pos:e.pos,pre=V.sub(e.pos,V.mul(d,lane?19:hole?22:gateRunIn(e,d,from)));
+ const from=flight.pos.slice(),to=lane&&mate?(e.texasRing?texasLaneBore(mate,d):mate.pos):e.pos,pre=V.sub(e.pos,V.mul(d,lane?19:hole?22:gateRunIn(e,d,from)));
  transit={e,age:0,align:lane?.7:hole?.7:1.42,duration:lane?2.25:hole?2.15:2.6,from,to,pre,axis:d,lane,hole,gate:e.id};
- if(lane){boardExpeditionLane(e);boardBellLane(e);followEscapeLane(e);transit.align=0;transit.end=V.add(to,V.mul(d,95));transit.duration=1+dist(from,transit.end)/1200;transit.startVelocity=flight.vel.slice();transit.startYaw=flight.yaw;transit.startPitch=flight.pitch;transit.startRoll=flight.roll;
+ if(lane){boardExpeditionLane(e,mate);boardBellLane(e);followEscapeLane(e);transit.align=0;transit.end=V.add(to,V.mul(d,95));transit.duration=1+dist(from,transit.end)/1200;transit.startVelocity=flight.vel.slice();transit.startYaw=flight.yaw;transit.startPitch=flight.pitch;transit.startRoll=flight.roll;
   if(e.gridRings){transit.gridRide=gridLaneRide(e,from,flight.vel,transit.end,d,60);transit.duration=transit.gridRide.duration}
  }
- if(lane)enterBorderLane(e);
- if(!lane){
+ if(lane){enterBorderLane(e);populateAsterLaneEnd(e,mate)}
+ if(surveyedHolePassage(e)||surveyedBuiltGate(e)){
+  Art.cache('art/transit-filaments.webp');
+  transit=solarPassage(e,hole?'out':'launch',null,undefined,hole?undefined:builtGateTravelSign(e,from));
+  if(!hole&&flight.builtApproach?.gate===e.builtGate.id)transit.captionLead=flight.builtApproach.captionAge||0;
+  flight.speed=0;flight.vel=[0,0,0];flight.throttle=0;flight.boost=false;delete flight.holeArrivalRest;
+ }else if(!lane){
   Art.cache('art/transit-filaments.webp');
   if(!hole)transit.align=Math.max(1.05,dist(from,pre)/65);
   transit.startYaw=flight.yaw;transit.startPitch=flight.pitch;transit.startRoll=flight.roll;
@@ -98,39 +103,72 @@ function transitStart(e){if(transit||warp)return;const restriction=concordGateRe
    transit.threshold=hi;
   }
  }
+ if(hole)holdHoleTerminal(e,flight.pos);
  say(lane?'Lane coupling confirmed. Maintain formation.':hole?'Gravitational shear stable. Hold this heading.':'You are clear to jump. Line up on the blue lights.',hole?'Ship computer':'Lane control');
- sound('jump',{transit:lane?'lane':hole?'hole':'gate'});notify(lane?'Trade lane coupling':hole?'Jump hole synchronized':'Jump clearance granted')
+ if(!transit.passagePhase)sound('jump',{transit:lane?'lane':hole?'hole':'gate'});
+ notify(lane?'Trade lane coupling':hole?'Jump hole synchronized':'Jump clearance granted')
 }
 // Keep the entire initial manual flight leg clear. Several reciprocal gates
 // have a trade-lane frame almost exactly at the old fixed release distance.
-function portalReleasePosition(port,axis){
+function portalReleaseDistance(port,axis,origin,distance,checkAllSolids=false,behind=0){
  const cruiseOut=180,margin=Math.max(12,pilotModelRadius()+5);
- let distance=port.r+145;
  const blocked=[];
  function block(center,radius){
-  const offset=V.sub(center,port.pos),depth=V.dot(offset,axis);
+  const offset=V.sub(center,origin),depth=V.dot(offset,axis);
   const cross=V.len(V.sub(offset,V.mul(axis,depth))),safe=radius+margin;
   if(cross>=safe)return;
   const half=Math.sqrt(safe*safe-cross*cross);
-  blocked.push([depth-half-cruiseOut,depth+half]);
+  blocked.push([depth-half-cruiseOut,depth+half+behind]);
  }
  for(const e of world){
   if(e===port||e.dead||e.docked)continue;
+  if(checkAllSolids&&e.kind==='planet')block(e.pos,Math.max(e.r,e.avoidRadius||0));
   if(hasFixedBerth(e)){
    const frame=berthFrame(e);block(e.pos,Math.max(e.r,frame.body));block(frame.mouth,frame.bound);
   }else if(e.kind==='gate'||e.kind==='lane')block(e.pos,Math.max(e.r,e.scale*(e.kind==='lane'?2.22:2.7)));
+  else if(checkAllSolids&&hasStrikeGeometry(e))block(e.pos,strikeRadius(e));
   else if(e.kind==='rock')block(e.pos,e.scale*1.65);
-  else if(e.kind==='station')block(e.pos,e.r);
+  else if(e.kind==='station'||checkAllSolids&&(e.kind==='wreck'||e.kind==='ring'))block(e.pos,e.r);
   else if(isFlightVessel(e))block(e.pos,vesselReach(e));
  }
+ if(checkAllSolids)for(const zone of hazardZones)if(zone.star?.lethalRadius)block(zone.star.lethalCenter||zone.pos,zone.star.lethalRadius);
  blocked.sort((a,b)=>a[0]-b[0]);
  for(const [near,far] of blocked){if(distance<near)break;if(distance<=far)distance=far+1;}
- return V.add(port.pos,V.mul(axis,distance));
+ return distance;
 }
-function placeJumpArrival({e,previous,axis}){
+function portalReleasePosition(port,axis){
+ return V.add(port.pos,V.mul(axis,portalReleaseDistance(port,axis,port.pos,port.r+145)));
+}
+// Solar::ChooseSystemArrivalLocation uses this ring for both JUMP_GATE and JUMP_HOLE.
+function solarReleasePosition(port,basis,behind=0){
+ const angle=Math.random()*2*Math.PI,axis=V.mul(basis[2],-1);
+ let best=null,least=Infinity;
+ // Keep the native ring whenever a different azimuth has a clear run ahead.
+ for(let i=0;i<24;i++){
+  const a=angle+i*Math.PI/12;
+  const start=mountToWorld([500*Math.cos(a),500*Math.sin(a),-350],port.pos,basis,1);
+  const shift=portalReleaseDistance(port,axis,start,0,true,behind);
+  if(shift===0)return start;
+  if(shift<least){least=shift;best=V.add(start,V.mul(axis,shift))}
+ }
+ return best;
+}
+function placeJumpArrival({e,previous,axis,holePassage=false}){
  const reciprocal=e.rescueMouth==='shortIn'?rescueMouth('shortOut'):e.rescueMouth==='shortOut'?rescueMouth('shortIn'):
   world.find(g=>g.destination===previous&&g.portalIndex===e.portalIndex);
  if(!reciprocal)return;
+ const nativeHole=reciprocal.holeChart&&p.jumpHoleSurveys?.[p.system];
+ const nativeGate=e.builtGate&&reciprocal.builtGate&&e.kind==='gate'&&reciprocal.kind==='gate';
+ if(independentPassageFlight()&&(nativeHole||nativeGate)){
+  const basis=V.basis(reciprocal.yaw,reciprocal.pitch,reciprocal.roll);
+  flight.pos=solarReleasePosition(reciprocal,basis,holePassage?2000*holeBrake:0);
+  // The native ship looks down local -Z. Rook's nose is +Z.
+  flight.yaw=normAngle((reciprocal.yaw||0)+Math.PI);flight.pitch=-(reciprocal.pitch||0);flight.roll=-(reciprocal.roll||0);
+  flight.direction=V.basis(flight.yaw,flight.pitch,flight.roll);
+  // Existing airborne saves use this bit to distinguish a stopped release from ordinary cruise.
+  flight.speed=flight.throttle=0;flight.vel=[0,0,0];flight.holeArrivalRest=true;
+  return;
+ }
  const inward=V.unit(V.mul(reciprocal.pos,-1));
  const direction=reciprocal.chartedFold?V.basis(reciprocal.yaw)[2]:reciprocal.kind==='gate'?gateTravelAxis(reciprocal,inward,axis):inward;
  const wickReturn=previous==='Omega-3'&&p.system==='Cambridge'&&e.kind==='hole'&&p.mission?.wickPassage&&expeditionLeg()==='defectors';
@@ -142,11 +180,124 @@ function placeJumpArrival({e,previous,axis}){
  flight.vel=V.mul(heading,60);flight.speed=60;flight.throttle=clamp(60/ship().speed,0,1);
  placeWitnessArrival(previous);
 }
-function updateTransit(dt){const t=transit;if(!t)return false;if(t.formation)return updateFormationLane(dt);if(t.lane&&laneOffline(t.e)){releaseDisruptedLane();return true}if(t.lane)return updatePlayerLane(dt);t.age+=dt;let f=flight,d=t.axis;
+// Client JumpShipEffect: a hole (0x800) has zero external departure time.
+// Seven seconds in the outgoing tunnel precede three in the receiving system.
+// JumpInAction then brakes for one second. The controls unlock one second later.
+const holeJumpOut=7,holeTunnelIn=3,holeBrake=1,holeClear=1;
+function surveyedHolePassage(e){return !!e?.holeChart&&!!p.jumpHoleSurveys?.[p.system]&&independentPassageFlight()}
+const gateJumpLaunch=1.5,gateJumpExit=[1.039,-.8785,215.8084];
+function solarPassage(e,phase,end=null,tunnelSeed=hash(e.holeChart?.nickname||locationKey(e)),travelSign){
+ if(phase==='launch'){
+  const basis=V.basis(e.yaw,e.pitch,e.roll);
+  return {e,gate:e.id,passagePhase:phase,tunnelSeed,age:0,align:0,duration:gateJumpLaunch,
+   axis:V.mul(basis[2],travelSign||1),travelSign,end:builtGatePoint(e,builtGateFacePoint(gateJumpExit,travelSign||1)),
+   from:flight.pos.slice(),orientation:cameraQuaternion(flight.direction)};
+ }
+ return {e,gate:e.id,hole:e.kind==='hole',passagePhase:phase,tunnelSeed,age:0,align:0,
+  duration:phase==='out'?holeJumpOut:holeTunnelIn+holeBrake+holeClear,
+  axis:flight.direction[2].slice(),end};
+}
+// The external camera and the ship share the forced displacement during a jump.
+function movePassagePilot(pos){
+ if(flight.cam)flight.cam=V.add(flight.cam,V.sub(pos,flight.pos));
+ flight.pos=pos;
+}
+function gateLaunchCourse(gate,from,end,axis,signed){
+ const delta=V.sub(end,from),depth=V.dot(delta,axis),axial=V.mul(axis,depth);
+ // Finish centering before the ring plane. Older launches retain their
+ // straight interpolation and angular timing through to the exit socket.
+ const centerAt=signed?clamp(.85*V.dot(V.sub(gate.pos,from),axis)/depth,.001,1):1;
+ return {from,axial,lateral:V.sub(delta,axial),centerAt,signed};
+}
+function sampleGateLaunch(course,fraction){
+ const {from,axial,lateral,centerAt,signed}=course,eased=fraction*fraction;
+ const u=clamp(eased/centerAt,0,1),center=signed?u*(2-u):eased;
+ const lateralRate=signed?2*(1-u)/centerAt:1;
+ return {center,pos:V.add(from,V.add(V.mul(axial,eased),V.mul(lateral,center))),
+  vel:V.mul(V.add(axial,V.mul(lateral,lateralRate)),2*fraction/gateJumpLaunch)};
+}
+function gateLaunchOrientation(gate,sign){
+ const basis=V.basis(gate.yaw,gate.pitch,gate.roll);
+ if(sign===-1){basis[0]=V.mul(basis[0],-1);basis[2]=V.mul(basis[2],-1)}
+ return cameraQuaternion(basis);
+}
+function placeGateLaunchPilot(t){
+ const course=t.course??=gateLaunchCourse(t.e,t.from,t.end,t.axis,t.travelSign);
+ const pose=sampleGateLaunch(course,clamp(t.age/gateJumpLaunch,0,1));
+ flight.direction=cameraBasis(sphereFilmSlerp(t.orientation,gateLaunchOrientation(t.e,t.travelSign),pose.center));
+ const [right,up,nose]=flight.direction;
+ flight.yaw=Math.atan2(nose[0],nose[2]);flight.pitch=Math.asin(clamp(nose[1],-1,1));flight.roll=Math.atan2(right[1],up[1]);
+ movePassagePilot(pose.pos);
+ flight.vel=pose.vel;flight.speed=V.len(flight.vel);flight.throttle=1;
+}
+function placeReceivingPilot(t){
+ const elapsed=clamp(t.age-holeTunnelIn,0,holeBrake),remaining=1-elapsed/holeBrake;
+ // PhySys beams an invulnerable ship from +solar Z towards its release position.
+ const pos=V.sub(t.end,V.mul(t.axis,2000*holeBrake*remaining*remaining));
+ movePassagePilot(pos);
+ flight.speed=t.age>=holeTunnelIn?4000*remaining:0;
+ flight.vel=V.mul(t.axis,flight.speed);
+ flight.throttle=0;
+}
+function updateSolarPassage(t,dt){
+ const previousAge=t.age;t.age+=dt;
+ if(t.passagePhase==='launch'){
+  placeGateLaunchPilot(t);
+  if(t.age>=gateJumpLaunch-1e-10){
+   transit=solarPassage(t.e,'out',null,t.tunnelSeed);
+   transit.captionLead=t.captionLead;
+   flight.speed=flight.throttle=0;flight.vel=[0,0,0];
+   const extra=Math.max(0,t.age-gateJumpLaunch);
+   if(extra>0)updateSolarPassage(transit,extra);
+  }
+ }else if(t.passagePhase==='in'){
+  placeReceivingPilot(t);
+  if(previousAge<holeTunnelIn+holeBrake&&t.age>=holeTunnelIn+holeBrake)
+   say(VoiceBank.arrivalLine(p.system),'Ship computer');
+  if(t.age>=t.duration-1e-10){
+   transit=null;flight.holeArrivalRest=true;flight.boost=false;save();
+  }
+ }else if(t.age>=t.duration-1e-10){
+  const extra=Math.max(0,t.age-t.duration);
+  finishPortalTransit(t);
+  if(transit?.passagePhase==='in'&&extra>0)updateSolarPassage(transit,extra);
+ }
+ return true;
+}
+function savedSolarPassage(){
+ const t=transit;
+ if(!t?.passagePhase)return {};
+ const record={slot:p.slot,system:p.system,phase:t.passagePhase,age:t.age,end:t.end,tunnelSeed:t.tunnelSeed};
+ if(t.hole)return {holePassage:{...record,source:t.e.holeChart.nickname}};
+ if(t.passagePhase==='launch'){record.from=t.from;record.orientation=t.orientation;record.travelSign=t.travelSign}
+ return {gatePassage:{...record,source:t.e.builtGate.id,captionLead:t.captionLead}};
+}
+function restoreSolarPassage(){
+ const built=p.loc?.gatePassage,s=built||p.loc?.holePassage;
+ if(!s||s.slot!==p.slot||s.system!==p.system||!Number.isFinite(s.age)||s.age<0)return;
+ if(!(built?['launch','out','in']:['out','in']).includes(s.phase))return;
+ const e=built?world.find(q=>surveyedBuiltGate(q)&&q.builtGate.id===s.source):
+  world.find(q=>surveyedHolePassage(q)&&q.holeChart.nickname===s.source);
+ const finiteVector=(v,n)=>Array.isArray(v)&&v.length===n&&v.every(Number.isFinite);
+ if(!e||s.phase==='in'&&!finiteVector(s.end,3))return;
+ if(s.phase==='launch'&&(!finiteVector(s.from,3)||!finiteVector(s.orientation,4)||Math.abs(Math.hypot(...s.orientation)-1)>.001))return;
+ flight.direction=V.basis(flight.yaw,flight.pitch,flight.roll);
+ const sign=s.travelSign===1||s.travelSign===-1?s.travelSign:undefined;
+ const t=solarPassage(e,s.phase,s.end,s.tunnelSeed,sign);
+ if(s.age>=t.duration)return;
+ if(built&&Number.isFinite(s.captionLead))t.captionLead=clamp(s.captionLead,0,8);
+ t.age=s.age;transit=t;flight.speed=flight.throttle=0;flight.vel=[0,0,0];
+ if(t.passagePhase==='in')placeReceivingPilot(t);
+ if(t.passagePhase==='launch'){t.from=s.from;t.orientation=s.orientation;placeGateLaunchPilot(t)}
+}
+function updateTransit(dt){const t=transit;if(!t)return false;if(t.passagePhase)return updateSolarPassage(t,dt);if(t.formation)return updateFormationLane(dt);if(t.lane&&laneOffline(t.e)){releaseDisruptedLane();return true}if(t.lane)return updatePlayerLane(dt);t.age+=dt;let f=flight,d=t.axis;
  const withdraw=t.withdraw?.duration||0;
  const pose=t.age<withdraw?playerLanePose(t.withdraw,t.age):t.age<t.align?playerLanePose(t.entry,t.age-withdraw):playerLanePose(t.passage,t.age-t.align),blend=smoothStep(clamp(t.age/(t.align*(t.hole?1:.72)),0,1));
  f.pos=pose.pos;f.vel=pose.vel;f.speed=V.len(f.vel);f.yaw=t.startYaw+normAngle(Math.atan2(d[0],d[2])-t.startYaw)*blend;f.pitch=t.startPitch+(Math.asin(clamp(d[1],-1,1))-t.startPitch)*blend;f.roll=t.startRoll*(1-blend);f.direction=V.basis(f.yaw,f.pitch,f.roll);f.boost=t.age>=t.align;
- if(t.age>=t.align+t.duration){transit=null;f.boost=false;const previous=p.system;
+ if(t.age>=t.align+t.duration)finishPortalTransit(t);
+ return true}
+function finishPortalTransit(t){
+  transit=null;flight.boost=false;const previous=p.system;
   if(t.e.destination==='Leeds'&&(p.slot==='free'||outlawStage()==='raid'&&p.mission.outlaw?.raid&&outlawCrossing(t.e))){
    p.greyhavenSurvey=1;
    if(outlawStage()==='raid')p.mission.greyhavenArrival={calls:[],heard:[]};
@@ -162,14 +313,22 @@ function updateTransit(dt){const t=transit;if(!t)return false;if(t.formation)ret
   if(t.e.destination==='Omega-3')p.riftSurvey=1;
   if(t.e.destination==='Cambridge')p.scholarsReachSurvey=1;
   if(t.e.destination==='Magellan'&&(p.slot==='free'||p.mission?.outlaw?.collector?.cleared))p.wayfarerSurvey=1;
-  if(bellCrossing(t.e))finishBellLeg();else if(expeditionCrossing(t.e))finishExpeditionLeg();else if(ashbyCrossing(t.e)||outlawCrossing(t.e))progressStage();arrive(t.e.destination,{e:t.e,previous,axis:t.axis});
-  jumpArrival={age:0,phase:t.duration,hole:t.hole};
+  if(bellCrossing(t.e))finishBellLeg();else if(expeditionCrossing(t.e))finishExpeditionLeg();else if(ashbyCrossing(t.e)||outlawCrossing(t.e))progressStage();arrive(t.e.destination,{e:t.e,previous,axis:t.axis,holePassage:t.passagePhase==='out'});
+  populateAsterArrival(flight.pos);
+  const receiving=t.passagePhase==='out'&&world.find(e=>e.kind===t.e.kind&&e.destination===previous&&e.portalIndex===t.e.portalIndex);
+  if(surveyedHolePassage(receiving)||surveyedBuiltGate(receiving)){
+   transit=solarPassage(receiving,'in',flight.pos.slice(),t.tunnelSeed);
+   delete flight.holeArrivalRest;placeReceivingPilot(transit);
+  }else jumpArrival={age:0,phase:t.duration,hole:t.hole};
   const ward=world.find(q=>q.caseWing);
   if(ward){ward.pos=forwardPoint(75,35,8);ward.vel=flight.vel.slice();ward.yaw=flight.yaw;ward.pitch=flight.pitch;}
   save();
- }
- return true}
-function portalVFX(w,h){const g=pen;g.save();
+}
+function solarSwitchWhite(t){
+ if(!t?.passagePhase||t.passagePhase==='launch')return 0;
+ return clamp(t.passagePhase==='out'?(t.age-holeJumpOut+1.5)/1.5:1-t.age/1.5,0,1);
+}
+function portalVFX(w,h){if(transit?.passagePhase)return;const g=pen;g.save();
  if(transit){const phase=clamp((transit.age-transit.align)/transit.duration,0,1),alpha=Math.sin(Math.PI*phase);g.translate(w*.5,h*.47);const rad=Math.hypot(w,h)*.65;for(let i=0;i<62;i++){const a=i*2.39996,c=(i*.317+phase*1.4)%1,r=rad*c*c;g.lineWidth=.5+3*c;g.strokeStyle='rgba('+(transit.lane?'99,212,235':'184,173,255')+','+alpha*(.15+.7*c)+')';g.beginPath();g.moveTo(Math.cos(a)*r*.75,Math.sin(a)*r*.75);g.lineTo(Math.cos(a)*(r+12),Math.sin(a)*(r+12));g.stroke()}}
  g.restore();
 }
@@ -237,6 +396,7 @@ function updateTargetPanel(){
 }
 
 function aimSolution(e,speed=gun().projectileSpeed||600,origin=flight.pos,instant=!!gun().beam){
+ if(e?.texasDepot&&e.podHP>0)return coldStorePodPosition(e);
  if(e?.trackedGun!=null){
   const launcher=npcLauncherMounts(e).find(m=>m.key===e.trackedGun);
   if(launcher){
@@ -275,9 +435,10 @@ function drawLead(w,h,g=pen){
  }
  g.restore();
 }
-function pickUnderPointer(u=(mouse.x+1)/2,v=(mouse.y+1)/2){let best=null,score=Infinity;
+function pickUnderPointer(u=(mouse.x+1)/2,v=(mouse.y+1)/2,keepCourse=false){let best=null,score=Infinity;
  for(let e of world){if(!sensorVisible(e))continue;const q=renderer.project(e.pos);if(q.z<1)continue;const w=overlay.clientWidth,h=overlay.clientHeight,rad=clamp(e.r*h/(renderer.lens[1]*q.z*2),10,55),d=Math.hypot((q.x-u)*w,(q.y-v)*h);if(d<=rad+12&&d<score){best=e;score=d}}
- if(best){focusId=best.id;flight.auto=null;sound('select');notify(best.name,1000)}}
+ if(best){focusId=best.id;if(!keepCourse)flight.auto=null;sound('select');notify(best.name,1000)}
+ return best;}
 function animatePort(dt){if(mode!=='station'||!portMotion)return;let c=portMotion,canvas=c.el;if(!canvas.isConnected)return;c.t+=dt;let w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(devicePixelRatio||1,1.4);if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=w*d;canvas.height=h*d}const g=canvas.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);let t=c.t;const bar=lastPortTab==='bar';for(let i=0;i<(bar?2:4);i++){let period=18+i*8,ph=(t/period+c.seed+i*.239)%1,dir=i%2===0?1:-1,size=w*(bar?.024:.039)*(1+.37*(i%3)),x=dir===1?(-.08+ph*1.2)*w:(1.12-ph*1.2)*w,y=(bar?.25:.24)*h+(i%3)*.066*h+Math.sin(ph*6+i)*h*.016;let a=Art.image('art/traffic-'+(i%2?'tug':'shuttle')+'.webp');if(!a)continue;g.save();g.globalAlpha=.72;g.translate(x,y);g.scale(dir,1);g.drawImage(a,-size/2,-size*a.height/a.width/2,size,size*a.height/a.width);g.globalCompositeOperation='screen';const sz=5+size*.14;g.drawImage(Art.glow('#8fd5ff'),-size*.49-sz/2,-sz/2,sz,sz);g.restore()}
  const t0=t%6.4,beacon=Math.max(0,1-Math.abs(t0-.18)/.13)+Math.max(0,1-Math.abs(t0-.54)/.11);
  if(beacon>.02){g.globalAlpha=beacon*.78;let light=Art.glow('#ffb771');for(let i=0;i<3;i++){let x=w*(.65+i*.081),y=h*(.74-i*.018);g.drawImage(light,x-11,y-9,22,18)}g.globalAlpha=1}
@@ -332,8 +493,8 @@ function approachPose(s,q){
  f.speed=V.len(f.vel);
 }
 function transitionCover(opacity){let cover=document.getElementById('transitionCover');if(!cover){cover=document.createElement('div');cover.id='transitionCover';cover.setAttribute('aria-hidden','true');document.getElementById('game').appendChild(cover)}cover.style.transition='none';cover.style.opacity=String(opacity);return cover}
-function stationTransition(kind,port,done){if(!port||flight.sequence)return;if(kind==='dock'&&(holdRecoveryDeparture(port)||holdCustodyBerth(port)||!checkDocking(port)))return;
- if(isFragmentDock(port)&&kind==='dock'&&flight.portRequest?.port!==port.id)assignCobaltBay(port,flight);
+function stationTransition(kind,port,done,selectedBay=false){if(!port||flight.sequence)return;if(kind==='dock'&&(holdRecoveryDeparture(port)||holdCustodyBerth(port)||!checkDocking(port)))return;
+ if(!selectedBay&&isFragmentDock(port)&&kind==='dock'&&flight.portRequest?.port!==port.id)assignCobaltBay(port,flight);
  if(flight.portRequest?.port!==port.id||flight.portRequest.kind!==kind)flight.portRequest={port:port.id,kind,ticket:++portQueueTicket};
  if(portCorridorBusy(port)){
   if(kind==='dock'){
@@ -355,7 +516,7 @@ function stationTransition(kind,port,done){if(!port||flight.sequence)return;if(k
  if(dock&&!silentPrison(port))say(port.kind==='planet'?'Entry corridor confirmed. Landing control has your approach.':'Docking clearance granted. Proceed to the marked berth.',port.name);
  const near=berth?berth.inside:V.add(port.pos,V.mul(axis,port.r+18)),far=berth?berth.exit:V.add(port.pos,V.mul(axis,port.r+145));
  const heading=V.mul(axis,dock?-1:1),endYaw=Math.atan2(heading[0],heading[2]),endPitch=Math.asin(clamp(heading[1],-1,1));
- const mooring=isFragmentDock(port)&&cobaltBaySlot()===2?-1:guildMoor(port)?(ship().mooring==='large'?1:-1):0,camera=renderer.cam;
+ const mooring=isFragmentDock(port)&&externalBay(port,cobaltBaySlot(flight,port))?(ship().mooring==='large'?1:-1):guildMoor(port)?(ship().mooring==='large'?1:-1):0,camera=renderer.cam;
  if(!dock){f.projectorLaunchAt=simTime+(mooring?freightLatchTime:0);radio=null;AudioDeck.stopVoice();f.pos=near;f.yaw=mooring?Math.atan2(-axis[0],-axis[2]):endYaw;f.pitch=mooring?-endPitch:endPitch;f.roll=berth?(mooring?-1:1)*deckRoll(berth.basis):0;f.direction=V.basis(f.yaw,f.pitch,f.roll);f.cam=null;transitionCover(mooring?0:1)}
  if(!dock&&step()?.kind==='returnPatrol'&&p.mission.passage?.stationOrders&&port.name==='Willard Research Station'&&sunwardFlight().phase==='crossing'&&!sunwardFlight().routeGiven){
   const s=sunwardFlight();startReturnShortcut(s,!!p.passageStatement&&!p.heardFreightReceipt);shortcutRadio(s,0);
@@ -370,7 +531,7 @@ function stationTransition(kind,port,done){if(!port||flight.sequence)return;if(k
   if(dock)f.sequence.duration+=freightLatchTime;
   else{f.sequence.duration=7.15+freightLatchTime;f.sequence.launchDelay=freightLatchTime}
  }
- if(!dock&&!mooring&&hasShutters(port)){f.sequence.launchDelay=(isFragmentDock(port)?10/3:shutterTravelTime)*(1-shutterOpening(port));f.sequence.duration+=f.sequence.launchDelay;}
+ if(!dock&&!mooring&&hasShutters(port)){f.sequence.launchDelay=(isFragmentDock(port)?fragmentShutterTime(port):shutterTravelTime)*(1-shutterOpening(port));f.sequence.duration+=f.sequence.launchDelay;}
  // Long orbital climbs, shutter movements and mooring transfers already afford
  // enough time for the projector. Keep their surveyed departure timings.
  if(!dock)f.sequence.duration=Math.max(f.sequence.duration,projectorStartupSeconds);
@@ -404,7 +565,8 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;if(guildMoor(s.p
   if(e.slateConvoy){if(e.npcLane)updateNpcLane(e,dt);else updateNpcRoute(e,dt);continue}
   if(e.saffronPatrol){flySaffronPatrol(e,dt);continue}
   if(e.claimTrain||e.claimEscort){advanceParkedClaim(e,dt);continue}
-  if(e.npcPort)updateNpcPort(e,dt)}s.t+=dt;const q=clamp(s.t/s.duration,0,1);approachPose(s,q);
+  if(e.npcPort)updateNpcPort(e,dt)}
+ ageNpcCruiseDisruptions(dt);s.t+=dt;const q=clamp(s.t/s.duration,0,1);approachPose(s,q);
  const f=flight,base=V.basis(f.yaw,f.pitch,0),ideal=V.add(f.pos,V.add(V.mul(base[2],-15.2),V.mul(base[1],4.7)));
  let camera=lookAt(ideal,V.add(f.pos,V.add(V.mul(base[2],40),V.mul(base[1],.5))),1.05);
  if(s.camera)camera=blendCamera(s.camera,camera,smoothStep(Math.min(1,s.t/Math.min(1.5,s.duration*.45))));
@@ -445,7 +607,9 @@ function maneuver(kind,e=target(),keepCourse=false){
  if(p.mission?.expeditionState?.fieldDeparture?.waiting&&(kind!=='dock'||e!==krellPortal()))delete p.mission.expeditionState.fieldDeparture.waiting;
  const state=p.mission?.expeditionState,berthQueue=state?.hollowFlight||state?.verdantApproach||state?.azureFlight;
  const dispatch=state?.vigilDeparture||state?.vigilFold;
+ if(state?.vigilArray?.requested&&(kind!=='dock'||e!==rescueGate()))delete state.vigilArray.requested;
  if(dispatch?.waiting&&(kind!=='dock'||e!==rescuePortal()))delete dispatch.waiting;
+ if(state?.prisonArrival?.waiting&&(kind!=='dock'||!e?.prisonWard))delete state.prisonArrival.waiting;
  if(state?.vigilAmbush?.waiting&&(kind!=='dock'||e!==laneRoutePort('Buffalo Base')))delete state.vigilAmbush.waiting;
  if(state?.forgeConvoy?.waiting&&(kind!=='dock'||e!==kesselBerth()))delete state.forgeConvoy.waiting;
  if(berthQueue?.waiting&&(kind!=='dock'||e!==krellPort()))delete berthQueue.waiting;
@@ -472,14 +636,20 @@ function maneuver(kind,e=target(),keepCourse=false){
  if(kind==='formation')e=patrolFormationLeader(e)||e;
  if(kind==='formation'&&dispatch&&['kade','ward'].includes(e.expeditionRole)){notify('You lead this flight. Kade and Ward will follow you.');return}
  if(flight.portRequest&&(kind!=='dock'||flight.portRequest.port!==e.id))clearPortRequest();
+ if(state?.outerFlight?.dockRequested&&!outerLockTarget(e))delete state.outerFlight.dockRequested;
  if(!keepCourse)flight.localCourse=null;
  flight.gateQueued=false;flight.berthQueued=false;
+ if(flight.auto!==e.id||flight.autoMode!==kind)delete flight.builtApproach;
  flight.auto=e.id;flight.trafficHold=null;flight.autoMode=kind;flight.cruise=false;flight.charge=0;flight.engineKill=false;focusId=e.id;
- if(kind==='dock'){if((e.kind==='station'||e.kind==='planet')&&!ashbyCrossing(e)&&!silentPrison(e))say(Voices.line(sys(),'port','approach',standing(localProfile.faction),Math.floor(simTime/5)),e.name);if(inInteractionRange(e,flight.pos)){flight.auto=null;if(e.destination||e.kind==='lane')transitStart(e);else stationTransition('dock',e,()=>dockAt(e));return}}
+ if(kind==='dock'){if((e.kind==='station'||e.kind==='planet')&&!ashbyCrossing(e)&&!silentPrison(e))say(Voices.line(sys(),'port','approach',standing(localProfile.faction),Math.floor(simTime/5)),e.name);if(inInteractionRange(e,flight.pos)){flight.auto=null;if(e.destination||e.kind==='lane')transitStart(e);else stationTransition('dock',e,()=>dockAt(e),true);return}}
  notify((kind==='dock'?'Docking approach':kind==='formation'?'Joining formation':'Go to')+' · '+e.name)
 }
 function manualFlight(){
- const outer=p.mission?.expeditionState?.outerFlight;if(outer){delete outer.dockRequested;if(outer.lock){delete outer.lock;save()}}
+ delete flight.builtApproach;
+ const outer=p.mission?.expeditionState?.outerFlight;
+ const cancelLock=outer?.dockRequested||outer?.lock;
+ const cancelHold=!!frostlineDockHold();
+ if(cancelLock){delete outer.dockRequested;delete outer.lock}
  if(p.mission?.expeditionState?.forgeConvoy){
   if(transit?.lane){notify('Freight line coupled · manual flight at the last relay');return}
   delete p.mission.expeditionState.forgeConvoy.waiting;
@@ -491,6 +661,8 @@ function manualFlight(){
  if(state?.vigilDeparture)delete state.vigilDeparture.waiting;
  if(state?.vigilFold)delete state.vigilFold.waiting;
  if(state?.vigilAmbush)delete state.vigilAmbush.waiting;
+ if(state?.vigilArray)delete state.vigilArray.requested;
+ if(state?.prisonArrival)delete state.prisonArrival.waiting;
  if(queue)delete queue.waiting;
  if(state?.veilDeparture)delete state.veilDeparture.waiting;if(state?.veilFleet)delete state.veilFleet.waiting;
  if(state?.cedarEscort)delete state.cedarEscort.waiting;
@@ -505,7 +677,7 @@ function manualFlight(){
  if(wagerIsRunning()&&wagerState().regrid)wagerState().regrid.manual=true;
  if(transit?.lane&&expeditionLeg()==='homeward'&&p.mission.expeditionState?.homeFlight&&transit.e===greyhavenEscortRing(false)){notify('Planetary lane coupled · manual control at relay one');return}if(transit?.lane&&p.mission?.escapeFlight?.academyRun&&step()?.escapeFlight&&escapeRoutes.includes(transit.e.laneRoute)){notify('Escort flight coupled · manual control at the exit ring');return}if(surveyedBorder()&&passageState().phase==='border'&&transit?.e.laneRoute===passageRoute){notify('Coupled to border control · release at ring 51');return}if(p.mission?.escapeFlight?.academyRun)delete p.mission.escapeFlight.academyRun.pendingDock;
  if(p.mission?.outlaw?.ice)delete p.mission.outlaw.ice.waiting;
- if(p.mission?.outlaw?.collector)delete p.mission.outlaw.collector.waiting;flight.trafficHold=null;clearPortRequest();flight.gateQueued=false;flight.berthQueued=false;flight.dockingWait=null;flight.localCourse=null;if(transit){if(!transit.lane)return;transit=null;flight.boost=false;flight.vel=V.mul(flight.direction[2],ship().speed);say('Lane disengaged. Manual flight.','Ship computer')}flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=clamp(flight.speed/(ship().speed||90),0,1);notify('Manual flight')}
+ if(p.mission?.outlaw?.collector)delete p.mission.outlaw.collector.waiting;flight.trafficHold=null;clearPortRequest();flight.gateQueued=false;flight.berthQueued=false;flight.dockingWait=null;flight.localCourse=null;if(transit){if(!transit.lane)return;transit=null;flight.boost=false;flight.vel=V.mul(flight.direction[2],ship().speed);say('Lane disengaged. Manual flight.','Ship computer')}flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=clamp(flight.speed/(ship().speed||90),0,1);if(cancelLock||cancelHold)save();notify('Manual flight')}
 // Place a flight fix on the near limb. The whole segment to the fix must
 // clear the surface, including when the ship starts only metres above it.
 function tangentFlightPoint(center,radius,from,forward,padding,globe){
@@ -567,7 +739,7 @@ function autopilotObstacle(auto,f,goal=auto.pos){
   }
   if(e.arrayInstallation){
    skirt(e.pos,e.r+4,(from,axis,limit)=>arraySurface(e,(m,pos,basis,scale)=>orientedMeshContact(m,pos,basis,scale,from,axis,limit)),sweep=>arraySurface(e,sweep.mesh));
-  }else if(e.burialSerial&&e.kind==='wreck'){
+  }else if(e.texasDepot||e.burialSerial&&e.kind==='wreck'){
    skirt(e.pos,e.r,(from,axis,limit)=>weaponRayContact(from,axis,e,limit),
     sweep=>derelictSurface(e,sweep.mesh));
   }else if(e.supplyArm){
@@ -601,6 +773,8 @@ function autopilotObstacle(auto,f,goal=auto.pos){
    skirt(e.pos,berthBodyRadius(e),(from,axis,limit)=>berthSurface(e,from,axis,limit),sweep=>berthBodyContact(e,sweep.mesh));
   }else if(e===auto&&e.kind==='station'&&hasFixedBerth(e)){
    skirt(e.pos,berthBodyRadius(e),(from,axis,limit)=>berthSurface(e,from,axis,limit));
+  }else if(e.riftSpike){
+   skirt(e.pos,riftMineTriggerRadius(e)+pilotModelRadius());
   }else if(e.kind==='rock'||e.kind==='station'||e.kind==='planet'){
    const radius=e.avoidRadius||(hasFixedBerth(e)?berthBodyRadius(e):e.r);
    skirt(e.pos,radius,null,null,e.kind==='planet'&&(e.avoidRadius||e.r>10000));
@@ -608,7 +782,7 @@ function autopilotObstacle(auto,f,goal=auto.pos){
   if(hasFixedBerth(e)&&dist(f.pos,e.pos)<horizon+berthOuterRadius(e)){
    const b=berthFrame(e);if(b.mesh)skirt(b.mouth,b.bound,(from,axis,limit)=>berthHardwareContact(e,b,from,axis,limit));
   }else if(e.oreAid||e.kind==='gate'||e.kind==='lane'){
-   skirt(e.pos,e.scale*(e.kind==='lane'?2.22:2.7),(from,axis,limit)=>transitFrameContact(e,from,axis,limit),sweep=>transitPilotContact(e,sweep));
+   skirt(e.pos,surveyedBuiltGate(e)?e.r:e.scale*(e.kind==='lane'?2.22:2.7),(from,axis,limit)=>transitFrameContact(e,from,axis,limit),sweep=>transitPilotContact(e,sweep));
   }
  }
  if(crossing){f.trafficHold=crossing.id;f.orbitalDetour=false;return waypoint||goal;}
@@ -622,7 +796,7 @@ const wreckRegistry={
  'Omicron Gamma':[['Lost expedition','GUARDIAN',1]],'Omicron Theta':[['Abandoned prototype','THOR\'S HAMMER',1]]
 };
 function spawnWrecks(){p.discovered??={};if(chartedOuterWrecks()||p.system==='Omicron Alpha'&&p.dawnBurialChart||p.system==='Omicron Gamma'&&p.crownBurialChart)return;const entries=wreckRegistry[p.system]||[],rand=seeded(p.system+' derelict');for(let [name,loot,count] of entries){const entry=p.system+'/'+name;add('wreck',name,[rand()*1800-900,rand()*340-170,-500-rand()*1500],{entry,salvaged:!!p.discovered[entry],loot:Registry.guns[loot]||loot,amount:count,scale:5.1,r:14,model:27,roll:rand()*3,yaw:rand()*5})}}
-function searchWreck(e){if(e.havenSection){inspectHavenSection(e);return}if(e.foundryWreck){rememberLocation(e);notify(e.foundryWreck+' · rescue beacon active. Position recorded for Foundry Control.');return}if(e.alborada){inspectAlborada(e);return}if(e.recoveryLog){notify('Freighter register · use Scan to read the log');return}rememberLocation(e);if(e.burialSerial){inspectDawnWreck(e);return}if(e.veilFighter){recoverVeilFighter(e);return}if(e.collectorFragment){recoverBeckfordLog(e);return}if(e.artifact){recoverArtifact(e);return}p.discovered=p.discovered||{};p.wreckCargo=p.wreckCargo||{};if(p.discovered[e.entry]){notify('Wreck already salvaged');return}const gun=U.guns.findIndex(g=>g.name===e.loot);
+function searchWreck(e){if(e.texasDepot){coldStoreReport(e);return}if(e.havenSection){inspectHavenSection(e);return}if(e.foundryWreck){rememberLocation(e);notify(e.foundryWreck+' · rescue beacon active. Position recorded for Foundry Control.');return}if(e.alborada){inspectAlborada(e);return}if(e.recoveryLog){notify('Freighter register · use Scan to read the log');return}rememberLocation(e);if(e.burialSerial){inspectDawnWreck(e);return}if(e.veilFighter){recoverVeilFighter(e);return}if(e.collectorFragment){recoverBeckfordLog(e);return}if(e.artifact){recoverArtifact(e);return}p.discovered=p.discovered||{};p.wreckCargo=p.wreckCargo||{};if(p.discovered[e.entry]){notify('Wreck already salvaged');return}const gun=U.guns.findIndex(g=>g.name===e.loot);
  if(gun>=0){tractorEffect(e);addEquipment(gun,e.amount||1);if(e.additionalGun){const extra=U.guns.findIndex(g=>g.name===e.additionalGun);if(extra>=0){addEquipment(extra,1);log('Recovered turret · '+e.additionalGun)}}notify('Recovered '+(e.amount||1)+' × '+e.loot+' · equipment locker',5000)}else{let remaining=p.wreckCargo[e.entry]??e.amount,n=Math.min(remaining,holdSize()-load());if(n<=0){notify('Make space in your cargo hold.');return}tractorEffect(e);p.cargo[e.loot]=(p.cargo[e.loot]||0)+n;notify('Tractored '+n+' × '+e.loot,4500);p.wreckCargo[e.entry]=remaining-n;if(remaining>n){sound('tractor');save();return}}
  p.discovered[e.entry]=true;e.salvaged=true;flight.auto=null;log('Recovered salvage · '+e.name);sound('tractor');save()}
 
@@ -631,7 +805,7 @@ function searchWreck(e){if(e.havenSection){inspectHavenSection(e);return}if(e.fo
 function autopilotDriveSpeed(requested,allowCruise){
  const normal=ship().speed*1.55,cruise=565*(1+p.up.drive*.06);
  if(!allowCruise||p.cruiseDisabled>0){flight.cruise=false;flight.charge=0;return Math.min(requested,normal)}
- if(!flight.cruise&&flight.charge<=0)flight.charge=1.75;
+ if(!flight.cruise&&flight.charge<=0)flight.charge=engineCruiseChargeTime;
  return Math.min(requested,flight.cruise?cruise*(flight.autoMode==='formation'?1.2:1):normal);
 }
 
@@ -648,7 +822,7 @@ function joinFormationLane(leader,entry){
   // the same trailing slot as a pilot who requests this coil directly.
   maneuver('dock',entry);return false;
  }
- coupleFormation(leader,entry);followEscapeLane(entry);rememberLocation(entry);sound('jump',{transit:'lane'});say('Lane coupling confirmed. Maintain formation.','Lane control');return true;
+ coupleFormation(leader,entry);populateAsterLaneEnd(entry,getE(lane.exit));followEscapeLane(entry);rememberLocation(entry);sound('jump',{transit:'lane'});say('Lane coupling confirmed. Maintain formation.','Lane control');return true;
 }
 function coupleFormation(leader,entry){
  const lane=leader.npcLane,f=flight;
@@ -695,7 +869,15 @@ function updatePlayerLane(dt){
  f.yaw=t.startYaw+normAngle(Math.atan2(t.axis[0],t.axis[2])-t.startYaw)*blend;f.pitch=t.startPitch+(Math.asin(clamp(t.axis[1],-1,1))-t.startPitch)*blend;f.roll=t.startRoll*(1-blend);f.direction=V.basis(f.yaw,f.pitch,f.roll);f.boost=true;
  if(foundryJammedAhead(t.e,t.axis,f.pos)){releaseDisruptedLane();return true}
  if(step()?.krell&&expeditionLeg()==='iceRun'&&expeditionState().phase==='divert'&&t.e===krellLane()&&cedarLaneBreak(t)){interruptKrellLane(t.e);return true}
- if(t.age>=t.duration){transit=null;f.boost=false;f.throttle=clamp(60/ship().speed,0,1);if(exitBorderLane(t.e))return true;save();if(exitAshbyLane(t.e)||finishIsarLane(t.e)||exitCustodyLane(t.e)||exitEscapeLane(t.e)||exitExpeditionLane(t.e)||exitWagerApproach(t.e)||exitYardApproach(t.e)||exitBellLane(t.e))return true;if(f.localCourse){f.localCourse.used.push(t.e.id,t.e.mate);advanceLocalCourse()}else say('Lane release confirmed. You have the controls.','Lane control');}
+ if(t.age>=t.duration){
+  transit=null;f.boost=false;f.throttle=clamp(60/ship().speed,0,1);
+  if(exitBorderLane(t.e))return true;
+  if(f.localCourse)f.localCourse.used.push(t.e.id,t.e.mate);
+  save();
+  if(exitAshbyLane(t.e)||finishIsarLane(t.e)||exitCustodyLane(t.e)||exitEscapeLane(t.e)||exitExpeditionLane(t.e)||exitWagerApproach(t.e)||exitYardApproach(t.e)||exitBellLane(t.e))return true;
+  if(f.localCourse)advanceLocalCourse();
+  else say('Lane release confirmed. You have the controls.','Lane control');
+ }
  return true;
 }
 
@@ -711,6 +893,18 @@ function localCourseGuides(){
 
 
 function jumpPresentation(){
+ if(transit?.passagePhase==='launch'){
+  // The distant tunnel is visible through the physical cage before it surrounds the viewer.
+  const depth=1-dist(flight.pos,transit.end)/320;
+  const opacity=smoothStep(clamp(Math.min(depth,transit.age/.6),0,1));
+  return opacity>0?{opacity,phase:0,hole:false,surveyedTunnel:true,tunnelSeed:transit.tunnelSeed}:null;
+ }
+ if(transit?.passagePhase){
+  const incoming=transit.passagePhase==='in',age=transit.age;
+  // The tunnel effect companion is removed 0.6s before the one-second brake ends.
+  const opacity=incoming?clamp(1-(age-holeTunnelIn)/(.4*holeBrake),0,1):1;
+  return {opacity,phase:age+(incoming?holeJumpOut:0),hole:transit.hole,ordinaryHole:transit.hole,surveyedTunnel:true,tunnelSeed:transit.tunnelSeed};
+ }
  if(transit&&!transit.lane){const age=Math.max(0,transit.age-transit.align);const threshold=transit.threshold||0;return {opacity:smoothStep(clamp((age-threshold)/((transit.duration-threshold)*.63),0,1)),phase:age,hole:transit.hole};}
  if(jumpArrival)return {opacity:1-smoothStep(clamp((jumpArrival.age-.15)/.85,0,1)),phase:jumpArrival.phase+jumpArrival.age,hole:jumpArrival.hole};
  return null;

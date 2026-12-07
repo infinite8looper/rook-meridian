@@ -2,6 +2,22 @@
 
 The measurements below belong to the test runs described. Their illustrations show the corresponding gameplay in the current Pages build.
 
+### Ship fittings far from the system origin, December 7
+
+At 1280 × 720, draw the live Waylark and its fitted weapons in chase view with the same heading, bank, throttle, lighting and camera offset. Add a short glow and tractor shaft at fixed ship-local coordinates. Translate the ship and camera together. At the test position five Hearth radii out, 3,856 pixels used to change by more than ten channel levels. At `[933307.41,21799.67,-802412.25]` the count reached 13,524. In the repaired WebGL view the two translated frames matched the origin frame byte for byte, including the plume and beam. The buffer test covers a 3 mm offset. The images are in `dist/review/mesh-precision/`. Run the real input scenario with `node scripts/play-driver.mjs --scenario scripts/play/weapon-views.mjs --output dist/review/precision-weapon-flight` to also exercise actual guns and pickups.
+
+### Banking above the atmosphere, December 7
+
+At Hearth, set the chase camera above the northern hemisphere, pitch down 0.26 radians and bank 0.36 radians. The Canvas renderer now samples the sightline to the visible surface, its angle to the local normal and the direction of daylight. Ice, dust, volcanic haze and terrestrial atmosphere follow the same colour table as WebGL. Airless moons retain a hard limb. Gas giants pick up colour from the bands under the sightline. The twin-star map colours the scattered light as well as the surface.
+
+The WebGL and Canvas flight comparison covered altitudes from 12.6 m to 3,360 m. In a 549 × 209 patch of the 42 m altitude capture, the average per-channel difference between the two renderers fell from 58.15 to 11.75 out of 255. Surface texturing and lighting still differ. Recreate a normal HUD frame at 714 m with `node scripts/generate-previews.mjs --only hearth-banked-horizon --output dist/review/orbital-daylight`. Add `--canvas` and change the output directory to photograph the software renderer. [Hearth in a banked chase view](https://infinite8looper.github.io/rook-meridian/previews/hearth-banked-horizon.webp)
+
+### Flying past Hearth’s limb, December 7
+
+Use New York free flight in chase view at 1280 × 720. Place the camera on the ray from Hearth in direction `normalize([-0.57,-0.03,-1])`, with the pilot facing +Z. Hold the simulation clock steady and move the camera from 5.00001 to 4.99999 planet radii. Repeat at 3.00001 and 2.99999 radii. The 42 km planet gives 0.84 m between the two positions in each pair. At five radii the old Canvas clip cut off the outer coast. At three radii the switch between unrelated texture grids moved coastlines across the disc.
+
+The current Canvas horizon follows the sphere's projected tangent ellipse. New terrain grid lines grow between existing meridians and parallels. In the same 505 × 475 patch of each pair, the number of pixels with a channel change greater than 10/255 fell from 14,904 to 40 at five radii and from 54,906 to four at three radii. WebGL also showed flickering on the distant limb where the rear hemisphere could occupy the same depth values as the visible side. Culling the rear faces reduced that count from 4,205 to 747 at five radii. View the captures and actual camera coordinates under `dist/review/orbital-limb/`. The analytic regression in `tests/orbital-limb.test.mjs` compares projected points to the tangent rays in portrait and landscape, on and off the optical axis.
+
 ### Foundry freight formation, December 5
 
 The starter pilot fought the six Rogues for 194 seconds and received credit for five kills. Covering the escape took 98 seconds and 22.66 km. All three ships arrived and the pilot spent both legs at 67 hull without a death or checkpoint reset. Later in the same flight, the pilot lost all shields and reached 62 hull while defending Kestrel Four. These timings precede the revised Rogue gun profile.

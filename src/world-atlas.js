@@ -26,6 +26,8 @@ function worldAtlasPainter(identity,kind,weather,width,height){
   terran:[[9,31,65],[21,71,104],[47,116,133],[176,154,104],[60,91,63],[92,104,74],[129,117,96],[213,220,215]],
   ocean:[[5,23,49],[11,47,80],[23,80,113],[52,133,149],[98,174,172],[174,156,105],[79,111,75],[149,147,130]],
   crater:[[37,39,45],[65,64,68],[92,90,92],[118,116,112],[150,148,141],[194,192,182]],
+  redMoon:[[38,21,25],[68,37,35],[109,54,44],[145,76,56],[176,98,72],[207,144,98]],
+  blueMoon:[[29,33,54],[47,55,78],[71,82,111],[98,110,141],[140,151,178],[182,192,209]],
   ice:[[30,61,91],[54,102,125],[104,157,180],[175,200,207],[224,234,233],[121,159,180],[227,239,237]],
   desert:[[78,49,47],[144,81,52],[190,113,68],[216,164,110],[161,104,71],[132,89,68],[224,182,132]],
   volcanic:[[30,26,34],[61,49,47],[91,64,54],[52,46,49],[117,81,64],[154,114,88]],
@@ -45,11 +47,24 @@ function worldAtlasPainter(identity,kind,weather,width,height){
   const lat=(random()-.5)*2.1,lon=random()*Math.PI*2,cl=Math.cos(lat);
   return {x:cl*Math.cos(lon),y:Math.sin(lat),z:cl*Math.sin(lon),size:9+random()*18,spin:random()>.5?1:-1};
  });
+ // Seed each storm's tangent frame on the sphere. Longitude wrapping and
+ // latitude foreshortening then follow from the dot products, even at a pole.
+ const cloudTint=({desert:[226,178,122],volcanic:[169,153,143],dyson:[172,165,171],jade:[192,222,181],
+  cobalt:[175,204,239],amethyst:[210,188,232],gas:[231,210,178],greyhaven:[200,192,174],ice:[205,228,241]})[kind]||[236,244,246];
+ if(weather)for(const storm of storms){
+  const cosLat=Math.hypot(storm.x,storm.z);
+  storm.cosLon=storm.x/cosLat;storm.sinLon=storm.z/cosLat;storm.cosLat=cosLat;
+  storm.stretch=gaseous?1.5+.9*random():.83+.39*random();
+  storm.arms=2+Math.floor(random()*3);
+  storm.reach=(gaseous?.91:1.05)/Math.sqrt(storm.size);
+  const major=storm.reach*Math.max(1,storm.stretch);
+  storm.minFacing=Math.sqrt(1-major*major);
+ }
  const cos=new Float64Array(width),sin=new Float64Array(width);
  for(let i=0;i<width;i++){const lon=((i+.5)/width-.5)*2*Math.PI;cos[i]=Math.cos(lon);sin[i]=Math.sin(lon)}
  // Bin spherical impact caps by latitude. A scanline touches only the
  // longitude spans occupied by a crater, including caps across the seam.
- const impacts=kind==='crater'?Array.from({length:height},()=>[]):null;
+ const impacts=(kind==='crater'||kind==='blueMoon')?Array.from({length:height},()=>[]):null;
  const ejecta=impacts?new Float32Array(width):null;
  if(impacts){
   for(let i=0;i<850;i++){
@@ -64,7 +79,9 @@ function worldAtlasPainter(identity,kind,weather,width,height){
  function impactRow(j,y,cl){
   ejecta.fill(0);
   for(const c of impacts[j]){
-   const edge=(c.edge-y*c.sinLat)/(cl*c.cosLat);if(edge>=1)continue;
+   // Every longitude in a collapsed pole row is the same sample.
+   if(cl===0&&y*c.sinLat<c.edge)continue;
+   const edge=cl===0?-1:(c.edge-y*c.sinLat)/(cl*c.cosLat);if(edge>=1)continue;
    const arc=edge<=-1?Math.PI:Math.acos(edge);
    const pixel=(c.longitude/(2*Math.PI)+.5)*width-.5,half=arc*width/(2*Math.PI);
    const first=Math.ceil(pixel-half),last=Math.min(first+width-1,Math.floor(pixel+half));
@@ -81,7 +98,19 @@ function worldAtlasPainter(identity,kind,weather,width,height){
  }
  const pixels=new Uint8ClampedArray(width*height*4);
  function row(j){
-  const lat=(.5-(j+.5)/height)*Math.PI,y=Math.sin(lat),radius=Math.cos(lat);
+  if(kind==='greenHalo'){
+   for(let i=0;i<width;i++){
+    const d=Math.hypot(2*(i+.5)/width-1,2*(j+.5)/height-1),at=(j*width+i)*4;
+    const halo=.55*Math.exp(-9*d)+.16*Math.exp(-((d-.24)**2)/.002);
+    pixels[at]=0;pixels[at+1]=230-26*d;pixels[at+2]=204-153*d;
+    pixels[at+3]=255*halo*(1-smooth(unit((d-.72)/.28)));
+   }
+   return;
+  }
+  // The GPU clamps at the top and bottom texels. Sampling their centres as
+  // latitude rings would project different colours onto a single polar point.
+  const pole=j===0||j===height-1;
+  const lat=(j===0?.5:j===height-1?-.5:.5-(j+.5)/height)*Math.PI,y=Math.sin(lat),radius=pole?0:Math.cos(lat);
   if(impacts)impactRow(j,y,radius);
   for(let i=0;i<width;i++){
    const x=radius*cos[i],z=radius*sin[i],index=(j*width+i)*4;
@@ -100,13 +129,26 @@ function worldAtlasPainter(identity,kind,weather,width,height){
    }
    const warp=noise(x*2+7,y*2+19,z*2+3),bend=noise(x*3-11,y*3+3,z*3+6);
    let a=x+.29*warp,b=y+.18*bend,c=z+.20*bend;
-   let band=0;
+   let band=0,stormBank=0,clearEye=0;
    if(weather||gaseous){
     let vortex=0;
     for(const storm of storms){
      const dx=x-storm.x,dy=y-storm.y,dz=z-storm.z;
      const r2=(dx*dx+dy*dy+dz*dz)*storm.size;
      if(r2<2)vortex+=storm.spin*(dy+.34*(dz*storm.x-dx*storm.z))*Math.exp(-3*r2);
+     if(weather&&x*storm.x+y*storm.y+z*storm.z>storm.minFacing){
+      const east=(z*storm.cosLon-x*storm.sinLon)/(storm.reach*storm.stretch);
+      const north=(y*storm.cosLat-storm.y*(x*storm.cosLon+z*storm.sinLon))/storm.reach;
+      const d=Math.hypot(east,north);
+      if(d<1){
+       const eye=1-smooth(unit((d-.055)/.09)),skirt=(1-smooth(unit((d-.56)/.44)))*(1-eye);
+       const spiral=storm.arms*(Math.atan2(north,east)+storm.spin*(d*5.8+.32*warp));
+       const arms=(.5+.5*Math.cos(spiral))**2;
+       const wall=Math.exp(-((d-.16)**2)/.004);
+       stormBank=Math.max(stormBank,skirt*(.10+.53*arms+.39*wall));
+       clearEye=Math.max(clearEye,eye);
+      }
+     }
     }
     const wind=1.15*Math.sin(3.7*lat+tilt)+warp*.24+vortex*5;
     const cw=Math.cos(wind),sw=Math.sin(wind);
@@ -117,6 +159,17 @@ function worldAtlasPainter(identity,kind,weather,width,height){
    const hill=noise(a*11+7,b*11+13,c*11-3),ridge=noise(a*34,b*34+15,c*34+9);
    const grain=noise(a*105+7,b*105-4,c*105),fine=noise(a*302,b*302,c*302+9);
    const relief=hill*.26+ridge*.13+grain*.055+fine*.022;
+   if(kind==='whiteStar'||kind==='redStar'||kind==='blueStar'){
+    const hot=unit(.66+plate*.12+hill*.09+ridge*.13+grain*.09+fine*.05);
+    if(kind==='redStar'){
+     pixels[index]=209+46*hot;pixels[index+1]=46+97*hot;pixels[index+2]=13+48*hot;
+    }else if(kind==='blueStar'){
+     pixels[index]=150+100*hot;pixels[index+1]=178+75*hot;pixels[index+2]=239+16*hot;
+    }else{
+     pixels[index]=178+74*hot;pixels[index+1]=204+49*hot;pixels[index+2]=234+21*hot;
+    }
+    pixels[index+3]=255;continue;
+   }
    if(kind==='neutron'){
     const fissure=Math.exp(-12*Math.abs(plate+.30*hill+.07*ridge));
     const heat=unit(.70+.22*plate+.15*hill+.12*ridge+.07*grain+.20*fissure);
@@ -124,8 +177,11 @@ function worldAtlasPainter(identity,kind,weather,width,height){
     pixels[index+3]=255;continue;
    }
    if(weather){
-    const bank=unit((plate*.55+hill*.55+ridge*.21+grain*.10+band*.13-.07)*2.2);
-    pixels[index]=240;pixels[index+1]=245;pixels[index+2]=246;pixels[index+3]=255*bank*bank;continue;
+    const front=unit((plate*.55+hill*.55+ridge*.21+grain*.10+band*.13-.07)*2.2);
+    const bank=unit((Math.max(front*.89,stormBank)+stormBank*(.16+.13*ridge))*(1-.91*clearEye));
+    const light=unit(.40+.32*bank+.18*hill+.10*fine);
+    for(let channel=0;channel<3;channel++)pixels[index+channel]=cloudTint[channel]*(.79+.21*light)+10*light;
+    pixels[index+3]=255*bank*bank;continue;
    }
    let h=.5+seaLevel+.55*plate+relief;
    if(impacts){
@@ -138,7 +194,7 @@ function worldAtlasPainter(identity,kind,weather,width,height){
    h=unit(h);let stop=1;while(stop<stops.length-1&&h>stops[stop])stop++;
    const mix=unit((h-stops[stop-1])/(stops[stop]-stops[stop-1]));
    const snow=kind==='terran'||kind==='ocean'?unit((Math.abs(y)-polarIce+.06*hill)*11):0;
-   const lava=kind==='volcanic'||kind==='dyson'?Math.exp(-120*Math.abs(plate+.36*hill+.1*ridge))*unit(hill+.31):0;
+   const lava=kind==='volcanic'||kind==='dyson'||kind==='redMoon'?Math.exp(-120*Math.abs(plate+.36*hill+.1*ridge))*unit(hill+.31):0;
    const detail=(1+(.08*grain+.045*fine)*((kind==='terran'&&h<.45||kind==='ocean'&&h<.75)?.2:1));
    for(let k=0;k<3;k++){
     const color=blend(palette[stop-1][k],palette[stop][k],mix)*grading[k]*detail;

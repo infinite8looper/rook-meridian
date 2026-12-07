@@ -25,6 +25,7 @@ export const scenes={
  'waystation-nine-berth':{kind:'orbitalApproach',port:'Newark Station',distance:135},
  'hearth-landing-ring':{kind:'orbitalApproach',port:'Manhattan',distance:180},
  'hearth-from-juniper-lane':{kind:'laneHorizon'},
+ 'hearth-banked-horizon':{kind:'bankedHorizon',port:'Manhattan',viewport:{width:1920,height:1080}},
  'golden-hollow-horizon':{kind:'twinWorld',system:'Omicron Gamma',port:'Crete',sunlit:true},
  'amber-beacon-horizon':{kind:'twinWorld',system:'Unknown Alpha',port:'Survey 01'},
  'greyhaven-orbital-lane':{kind:'laneHorizon',system:'Leeds',port:'Leeds',lane:['gate:Edinburgh → Leeds',13]},
@@ -183,7 +184,7 @@ export const scenes={
  'tobin-back-door':{kind:'tobinHome',cue:'shopClear',nativePixels:true,viewport:{width:1440,height:900,deviceScaleFactor:2}},
  'tobin-panel-receipt':{kind:'tobinHome',cue:'shopRack'},
  'tobin-senet-signature':{kind:'tobinHome',cue:'notes',elapsed:6},
- 'tobin-back-door-phone':{kind:'tobinHome',cue:'shopClear',viewport:portrait},
+ 'tobin-back-door-phone':{kind:'tobinHome',cue:'shopClear',nativePixels:true,viewport:{...portrait,deviceScaleFactor:3}},
  'margravine-breakup':{kind:'margravineBreakup'},
  'amber-crossing-hail':{kind:'vollHail'},
  'wick-breakup':{kind:'wickBreakup'},
@@ -203,10 +204,10 @@ for(const role of ['senet','rook','kade','tobin','doctor','mair','lookout','van-
 // A clean frame of the normal doorway conversation at the illustration's
 // native aspect ratio. The public screenshot keeps its gameplay controls.
 const senetDoorStudy={...scenes['tobin-back-door'],cleanFrame:true,viewport:{width:1672,height:941}};
-const senetDetailStudy={...senetDoorStudy,requireNativeWebGL:true,losslessStill:true,viewport:{width:3344,height:1882}};
-const senetCanvasStudy={...senetDoorStudy,canvas:true,losslessStill:true,viewport:senetDetailStudy.viewport};
-const senetTurnStudy={...senetDoorStudy,elapsed:5,viewport:{width:1672,height:942},motion:{frames:156,hz:24}};
-const senetDetailTurn={...senetTurnStudy,viewport:senetDetailStudy.viewport,requireNativeWebGL:true,losslessFrames:true};
+const senetDetailStudy={...senetDoorStudy,requireNativeWebGL:true,losslessStill:true,viewport:{...senetDoorStudy.viewport,deviceScaleFactor:3}};
+const senetCanvasStudy={...senetDoorStudy,canvas:true,losslessStill:true,viewport:{width:3344,height:1882}};
+const senetTurnStudy={...senetDoorStudy,elapsed:0,viewport:{width:1672,height:942},motion:{dialogue:true,hz:24}};
+const senetDetailTurn={...senetTurnStudy,viewport:{width:1920,height:1080,deviceScaleFactor:2},requireNativeWebGL:true,losslessFrames:true};
 export const recipes={...scenes,...meshProbes,...castProbes,'study-senet-door':senetDoorStudy,'study-senet-detail':senetDetailStudy,'study-senet-detail-canvas':senetCanvasStudy,'study-senet-turn':senetTurnStudy,'study-senet-detail-turn':senetDetailTurn};
 export function previewFilename(name){
  const scene=recipes[name];

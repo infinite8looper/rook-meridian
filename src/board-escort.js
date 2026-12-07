@@ -68,7 +68,7 @@ function buildBoardEscort(st){
  for(const [slot,saved] of Object.entries(s.ships))if(!saved.down)spawnEscortRaider(hull,Number(slot),saved);
  return hull;
 }
-function escortShipPose(h){return {pos:h.pos.slice(),vel:h.vel.slice(),yaw:h.yaw,pitch:h.pitch,roll:h.roll,health:h.health,damageId:h.damageId,damageContributors:h.damageContributors,scanned:h.scanned,scanReport:h.scanReport,docked:!!h.docked,cruise:!!h.cruise,cruiseCharge:h.cruiseCharge||0}}
+function escortShipPose(h){return {pos:h.pos.slice(),vel:h.vel.slice(),yaw:h.yaw,pitch:h.pitch,roll:h.roll,health:h.health,damageId:h.damageId,damageContributors:h.damageContributors,scanned:h.scanned,scanReport:h.scanReport,docked:!!h.docked,cruise:!!h.cruise,cruiseCharge:h.cruiseCharge||0,cruiseDisabled:h.cruiseDisabled||0}}
 function escortPortVisit(h){
  const visit=h.npcPort;if(!visit)return null;
  const {berthRoute,...state}=visit;

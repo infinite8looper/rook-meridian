@@ -34,14 +34,22 @@ function buildAcademyWings(s){
 function queueFlightOrders(run,...keys){
  for(const key of keys)if(!run.heard.includes(key)&&!run.calls.includes(key))run.calls.push(key);
 }
+function rememberFlightOrderRecording(){
+ const run=radio?.orderBook,key=radio?.flightOrder;
+ if(!key||run?.calls?.[0]!==key||!radio.orderVoiced)return;
+ const voice=VoiceBank.key(radio.line,radio.speaker),time=AudioDeck.recordedTime?.(voice);
+ if(Number.isFinite(time)&&time>0)run.orderRecording={key,voice,time};
+}
 function playFlightOrders(run,bank,seconds){
  const key=run.calls[0];if(!key)return;
  if(radio?.orderBook===run&&radio.flightOrder===key){
   if(radio.orderVoiced?AudioDeck.isSpeaking():radio.time>0)return;
-  radio.time=0;run.heard.push(run.calls.shift());save();
+  radio.time=0;delete run.orderRecording;run.heard.push(run.calls.shift());save();
  }
  if(!run.calls.length||radio?.time>0&&radio.priority>=1)return;
- const next=run.calls[0],[speaker,line]=bank[next];say(line,speaker,2);radio.orderBook=run;radio.flightOrder=next;radio.orderVoiced=AudioDeck.isSpeaking();
+ const next=run.calls[0],[speaker,line]=bank[next];
+ if(run.orderRecording?.key!==next)delete run.orderRecording;
+ say(line,speaker,2,run.orderRecording);radio.orderBook=run;radio.flightOrder=next;radio.orderVoiced=AudioDeck.isSpeaking();
  if(!radio.orderVoiced&&seconds?.[next])radio.time=Math.max(3.1,seconds[next]+.35);
 }
 function academyPatrolVictim(e,s){

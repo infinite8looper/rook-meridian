@@ -1,0 +1,84 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {game} from '../scripts/play/seed-chapter.mjs';
+
+function enterCity(){
+ const {run}=game({startFree:false});
+ run(`p=newPilot('classic');Object.assign(p,{chapter:12,system:'Omicron Major',port:null,folioMounted:true,mission:{
+  source:'story',index:12,step:7,n:0,system:'Omicron Major',evacRevision:1,sphereRevision:1,insideWall:true,sphereWing:{}}});
+  spawnLocal();enterFlight();
+  const r=()=>expeditionState().innerFlight,crystal=i=>expeditionShip('crystal'+i);
+  const tick=dt=>{updateSphereFlight(dt);updateRadio(dt)};
+  const until=predicate=>{for(let i=0;i<300&&!predicate();i++)tick(1);if(!predicate())throw Error('Radio timeout')};
+  const cross=()=>{flight.pos=V.add(innerCity,[0,8500,0]);tick(.02)};
+  const marks=()=>world.filter(innerSupplyMarked).map(e=>e.innerCrystal);
+  const fire=i=>hurt(crystal(i),1e6),reload=()=>{save();startPilot('classic')};
+  const hasLine=key=>r().heard.includes(key)||r().calls.includes(key);
+  updateSphereFlight(.01);`);
+ return run;
+}
+
+test('crossing the city perimeter arms a one-minute timer, then Kade gives five marks before the attack objective',()=>{
+ const run=enterCity();
+ run(`until(()=>r().bearing);flight.pos=V.add(innerCity,[0,9000,0]);tick(.02);const boundaryHeld=r().near==null;
+  flight.pos=V.add(innerCity,[0,8999.99,0]);tick(.02);flight.pos=innerInlet.slice();
+  tick(24);reload();tick(35.9);const early=marks().length;focusId=expeditionShip('ward').id;
+  tick(.11);const waiting=sphereOrders()[0],contact=target().name;`);
+ assert.ok(run('boundaryHeld'));assert.equal(run('early'),0);
+ assert.equal(run('marks().length'),5);
+ assert.ok(run("waiting.includes('Ward')&&contact===expeditionShip('ward').name&&!r().heard.includes('innerFive')"));
+ run(`until(()=>expeditionState().phase==='feeds');const kept=target()===expeditionShip('ward');
+  fire(4);tick(.02);reload();`);
+ assert.ok(run("kept&&marks().length===4&&!marks().includes(4)&&sphereOrders()[1]==='1 / 2 disabled'"));
+ run("focusId=expeditionShip('ward').id;const assigned=obj().innerCrystal;fire(assigned);tick(.02);const keptAtOpening=target()===expeditionShip('ward');reload()");
+ assert.ok(run("keptAtOpening&&target()===expeditionShip('ward')&&!marks().length&&r().opened!=null&&expeditionState().phase==='commit'"));
+});
+
+test('a kill during the countdown cancels its five markers without preventing a second direct hit',()=>{
+ const run=enterCity();
+ run(`until(()=>r().bearing);cross();tick(25);fire(1);reload();tick(61);`);
+ assert.ok(run("r().first&&r().briefingCancelled&&!marks().length&&!hasLine('innerFive')&&innerObjective(expeditionState()).spherePart==='sphereCity'"));
+ run('fire(0);tick(.1)');
+ assert.ok(run("r().opened!=null&&!world.some(e=>e.spherePart==='cityField')"));
+});
+
+test('attacking from outside the perimeter leaves the timer available on the first approach',()=>{
+ const run=enterCity();
+ run(`until(()=>r().bearing);fire(3);reload();cross();tick(60.05);`);
+ assert.ok(run("r().first&&!r().briefingCancelled&&marks().length===4&&hasLine('innerFirst')&&hasLine('innerFive')"));
+});
+
+test('a loss before the two-second breakout can open the field but does not replay Ward’s first-loss call',()=>{
+ const run=enterCity();
+ run('fire(4);tick(2);reload()');
+ assert.ok(run("r().lossesAtBriefing===1&&!hasLine('innerFirst')"));
+ run('fire(1);tick(.02)');
+ assert.ok(run("r().opened!=null&&hasLine('innerFirst')&&hasLine('innerSecond')"));
+});
+
+
+test('original city saves retain the hull fraction once on restore and when retrying an older checkpoint',()=>{
+ const run=enterCity();
+ run(`const panels=()=>expeditionShips().filter(e=>e.cityGun!=null);
+  const maxima=()=>expeditionShips().filter(e=>e.innerCrystal!=null).every(e=>e.maxHealth===11250)
+   &&panels().length===15&&panels().every(e=>e.maxHealth===22500);
+  const wingHealth=expeditionShip('kade').health;
+  save();const key='sirius.pilot.3.classic',old=JSON.parse(localStorage.getItem(key));
+  function legacy(record){
+   const state=record.mission.expeditionState;delete state.innerFlight.solarHull;
+   for(const [role,ship] of Object.entries(state.ships)){
+    if(role.startsWith('crystal'))ship.health=920;
+    if(role.startsWith('cityGun'))ship.health=1500;
+   }
+   state.ships.crystal2.health=230;state.ships.cityGun10.health=1200;delete state.ships.crystal3.health;
+  }
+  const oldState=old.mission.expeditionState;legacy(old);legacy(oldState.innerCheckpoint);
+  oldState.lost.push('cityGun4');delete oldState.ships.cityGun4;
+  localStorage.setItem(key,JSON.stringify(old));startPilot('classic');
+  const readings=()=>[crystal(2).health,expeditionShip('cityGun10').health,expeditionShip('kade').health];
+  const before=JSON.stringify(readings()),expected=JSON.stringify([2812.5,18000,wingHealth]);
+  const intact=crystal(1).health===11250&&crystal(3).health===11250&&expeditionShip('cityGun12').health===22500&&!expeditionShip('cityGun4');
+  reload();const once=JSON.stringify(readings())===before;retryExpeditionFlight('innerCheckpoint');`);
+ assert.ok(run('before===expected&&intact&&once&&maxima()&&JSON.stringify(readings())===expected'));
+ run('reload()');assert.ok(run('JSON.stringify(readings())===expected'));
+});

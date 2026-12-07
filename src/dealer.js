@@ -66,11 +66,17 @@ function quoteAt(g,s=sys(),port=p.port||s.base){
  const delta=(p.rep[s.house]||0)*.0008,v=g.base*Regions.quote(s,port,g);return {buy:Math.max(1,Math.round(v*(1.06-delta))),sell:Math.max(1,Math.round(v*.89))}}
 function bestSurveyedBid(good){
  let best=null;
- for(const name of p.visited){
+ const visited=new Set(p.visited||[]),remote=new Map();
+ for(const entry of Object.values(p.notebook||{})){
+  if(!entry.marketReport||visited.has(entry.system))continue;
+  if(!remote.has(entry.system))remote.set(entry.system,new Set());
+  remote.get(entry.system).add(entry.name);
+ }
+ for(const name of [...visited,...remote.keys()]){
   const system=systemByName(name);if(!system)continue;
   const chart=nativeWreckCharts[name],retired=chart?.fieldRevision?p[chart.fieldRevision]:p.outerWreckSurveys?.[name];
   for(const port of system.ports||[]){
-   if(name===p.system&&port.name===p.port||retired&&port.name===chart?.legacyPort)continue;
+   if(remote.has(name)&&!remote.get(name).has(port.name)||name===p.system&&port.name===p.port||retired&&port.name===chart?.legacyPort)continue;
    const price=quoteAt(good,system,port.name).sell;
    if(!best||price>best.price)best={price,system:name,port:port.name};
   }
@@ -224,10 +230,11 @@ function mountViewer(entry=null){let el=$('#modelbox');if(!el){counter.view=null
  if(!entry&&el.closest?.('[data-hardware-inspection]'))entry={type:hardwareInventory==='ammo'?'cartridge':'hardware',hardwareType:hardwareSection,id:hardwareSection+'/'+inspectedHardware};
  if(entry)counter.view={...notebookModel(entry,modelRenderer),el};else{
   const type=counter.type,i=counter.selected[type],o=wares(type)[i];if(!o)return;
-  const mesh=type==='ship'?(o.livery?Models.ship(o.model,o.livery):shipMesh(o.model)):type==='goods'?Items.commodity(o):Items.weapon(o);
-  counter.view={mesh,key:'catalog-'+type+'-'+i,el};
+  const mesh=type==='ship'?shipMesh(o.model,o.livery):type==='goods'?Items.commodity(o):Items.weapon(o);
+  const finish=type==='ship'&&i===p.ship&&mesh.wearFaces?pilotHullFinish():null;
+  counter.view={mesh,key:'catalog-'+type+'-'+i,el,mode:finish?{mode:0,hullFinish:finish}:0};
  }
- if(['ship','gun','launcher','hardware','cartridge'].includes(entry?entry.type:counter.type)){
+ if(['ship','vessel','gun','launcher','hardware','cartridge'].includes(entry?entry.type:counter.type)){
   const view=counter.view,position=view.position||[0,0,0],size=view.size||1,points=view.mesh.p;
   // Bound each horizontal slice through a full turn on the display stand.
   const slices=new Map();
@@ -263,7 +270,9 @@ function inspectionRange(view,cosTilt){
  }
  return Math.max(nearest+.35,fit/counter.zoom);
 }
-function viewerFrame(dt){const cv=counter.view;if(!cv||!cv.el.isConnected||mode!=='station'&&page!=='notebook')return;if(counter.spin)counter.heading+=dt*.22;const ct=Math.cos(counter.tilt),rad=cv.orbitEnvelope?inspectionRange(cv,ct):6.05/counter.zoom,centerY=cv.orbitCenterY||0,eye=[Math.sin(counter.heading)*ct*rad,centerY+Math.sin(counter.tilt)*rad,Math.cos(counter.heading)*ct*rad];let cam=lookAt(eye,[0,centerY,0],.84);const r=modelRenderer;r.begin(cam,'art/sky-'+regionArt()+'.webp','#152634',.88);if(!cv.fieldOnly)r.mesh(cv.key,cv.mesh,cv.position||[0,0,0],cv.size||1,null,cv.mode||0,cv.mode===13&&cv.raking?'#ffd29a':'#ffffff',cv.texture);if(cv.mesh?.exhaust?.some(socket=>socket.cuff))drawDriveCollars(r,cv.mesh,cv.position||[0,0,0],cv.size||1,V.basis(),0);cv.extra?.();r.finish()}
+function viewerFrame(dt){const cv=counter.view;if(!cv||!cv.el.isConnected||mode!=='station'&&page!=='notebook')return;if(counter.spin)counter.heading+=dt*.22;const ct=Math.cos(counter.tilt),rad=cv.orbitEnvelope?inspectionRange(cv,ct):6.05/counter.zoom,centerY=cv.orbitCenterY||0,eye=[Math.sin(counter.heading)*ct*rad,centerY+Math.sin(counter.tilt)*rad,Math.cos(counter.heading)*ct*rad];const cam=lookAt(eye,[0,centerY,0],.84);
+ cam.closeupDetail=true;
+ const r=modelRenderer;r.begin(cam,'art/sky-'+regionArt()+'.webp','#152634',prefs.quality);if(!cv.fieldOnly)r.mesh(cv.key,cv.mesh,cv.position||[0,0,0],cv.size||1,null,cv.mode||0,cv.mode===13&&cv.raking?'#ffd29a':'#ffffff',cv.texture);if(cv.mesh?.exhaust?.some(socket=>socket.cuff))drawDriveCollars(r,cv.mesh,cv.position||[0,0,0],cv.size||1,V.basis(),0);cv.extra?.();r.finish()}
 function refreshCounter(){let y=$('.catalogList')?.scrollTop||0,h=$('.panelmain')?.scrollTop||0;stationPage(lastPortTab);if($('.catalogList'))$('.catalogList').scrollTop=y;if($('.panelmain'))$('.panelmain').scrollTop=h}
 function checkout(a,k){const type=counter.type,idx=counter.selected[type],o=wares(type)[idx],held=counter.stock==='hold',stocks=inventoryCounts();switch(a){
  case 'stock':counter.stock=k;counter.qty=1;refreshCounter();return true;case 'pickware':counter.selected[type]=+k;counter.qty=1;refreshCounter();setFocusAction('pickware:'+k);return true;

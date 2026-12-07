@@ -157,7 +157,7 @@ function buildApprenticeTin(part,{mesh,box,tube,quad,join,cap}){
  return m;
 }
 
-function buildTobinShop({mesh,box,tube,quad,cap,panel}){
+function buildTobinShop({mesh,box,tube,quad,cap,panel},receiving=false){
  const m=mesh(),wood='#775c42',iron='#363b38',brass='#a68c60',steel='#828984',amber='#d8ad69';
  m.surfaceAtlas='art/greyhaven-counter-materials.webp';m.closedSolids=true;
  const timber=(p,size)=>panel(m,p,size,wood,0),metal=(p,size)=>panel(m,p,size,steel,1);
@@ -187,7 +187,10 @@ function buildTobinShop({mesh,box,tube,quad,cap,panel}){
          const Z=z+(drips()-.50)*.89,Y=.79+drips()*1.34,length=.004+.034*drips()**3;
          rod([x+.017,Y,Z],[x+.017,Y+length,Z+.001],.0008,'#a5b6bd',5);
        }
-     }else metal([side*3.97,1.52,-2.12+j*1.03],[.12,3.10,1.025]);
+     }else{
+       const trim=receiving&&side<0&&j===3?.22:0;
+       metal([side*3.97,1.52,-2.12+j*1.03+trim/2],[.12,3.10,1.025-trim]);
+     }
    }
    timber([side*2.97,1.56,back],[1.83,3.12,.18]);
    rod([side*rx,base,back],[side*rx,spring,back],.053,iron,18);
@@ -339,12 +342,12 @@ function buildTobinShop({mesh,box,tube,quad,cap,panel}){
    }
  }
  // The yard door has its own opening, jambs, latch, hinges and glazed top.
- for(const z of [-.574,.452])timber([-3.94,1.138,z],[.19,2.275,.083]);
  timber([-3.94,2.24,-.061],[.19,.087,1.10]);
- for(const h of [.25,1.05,1.88])tube(m,[-3.922,h,.395],[-3.922,h+.084,.395],.014,.014,brass,16);
+ const hingeZ=receiving?.573:.395;
+ for(const h of [.25,1.05,1.88])tube(m,[-3.922,h,hingeZ],[-3.922,h+.084,hingeZ],.014,.014,brass,16);
  // The pressure lines and the caged lamp are on the dry side of the jamb.
  for(let j=0;j<3;j++){
-   const x=-3.81+.055*j,z=.60+.058*j;
+   const x=-3.81+.055*j,z=(receiving?.84:.60)+.058*j;
    rod([x,.06,z],[x,2.78,z],.024,brass);
    for(const y of [.34,.85,1.48,2.03,2.55])tube(m,[x,y,z],[x,y+.037,z],.033,.033,iron,16);
  }
@@ -411,19 +414,19 @@ function buildTobinDoor({mesh,box,tube,panel}){
  tube(m,[-.095,1.034,-.864],[-.095,1.028,-.761],.011,.009,'#ad9668',14);
  return m;
 }
-function buildTobinQuay({mesh,box,tube,panel}){
+function buildTobinQuay({mesh,box,tube,panel},westWall=false){
  const m=mesh();m.surfaceAtlas='art/greyhaven-counter-materials.webp';m.closedSolids=true;
  const steel='#66757a',iron='#43515a',rust='#706657',light='#eab876';
  const rod=(a,b,r,c,n=8)=>tube(m,a,b,r,r,c,n);
  // The ship pad is one level below the shop. Raised strips, curbs and
  // rain channels divide it from the running rails of the overhead crane.
- for(let x=-3;x<=3;x++)for(let k=0;k<8;k++)
+ for(let x=westWall?0:-3;x<=3;x++)for(let k=0;k<8;k++)
    panel(m,[x*7.2,-1.72,-5.7-k*5.6],[7.18,.40,5.58],steel,1);
- for(const x of [-16.5,16.5]){
+ for(const x of westWall?[16.5]:[-16.5,16.5]){
    for(const h of [-1.41,-1.32])box(m,[x,h,-23],[h<-1.4?.23:.13,.11,40],iron);
    for(let i=0;i<19;i++)box(m,[x,-1.46,-4-i*2.1],[.65,.10,.22],rust);
  }
- for(let i=0;i<14;i++){
+ for(let i=westWall?6:0;i<14;i++){
    const x=-15+i*2.2;rod([x,-1.50,-7.6],[x,-.37,-7.6],.044,iron);
    if(i<13)for(const h of [-.76,-.39])rod([x,h,-7.6],[x+2.2,h,-7.6],.027,steel);
  }
@@ -545,7 +548,7 @@ function prepareTobinRoom(){
    const direction=V.basis(-1.08),envelope=parkedEnvelope(direction);
    tobinVisit={mission:m,direction,envelope,plan:portVistaPlan(sys(),port),camera:{eye:[0,0,-4],basis:V.basis(Math.PI)}};
  }
- for(const art of ['greyhaven-counter-materials','greyhaven-door-materials','greyhaven-shipwright','tobin-receipt','tobin-skin','arrival-workwear','arrival-faces','rook-skin','horizon-industrial'])Art.cache('art/'+art+'.webp');
+ for(const art of ['tobin-back-door','greyhaven-service-yard','greyhaven-counter-materials','greyhaven-door-materials','greyhaven-jamb-enamel','greyhaven-wet-stone','greyhaven-shipwright','tobin-receipt','tobin-skin','arrival-workwear','arrival-faces','rook-skin','horizon-industrial'])Art.cache('art/'+art+'.webp');
  return tobinVisit;
 }
 function beginTobinWorkshop(line,speaker,spoken){
@@ -605,23 +608,25 @@ function advanceTobinBench(dt){
  if(prior<2&&s.travel>=2){recordObservation('consignment','greyhaven-tool-tin','Apprentice tool tin','Tobin’s equipment shop');save()}
  if(s.inside&&prior!==s.travel)updateTobinTinReadout();
 }
-function drawTobinRoom(cam,clock,entry,backDoor,shadow){
+function drawTobinRoom(cam,clock,entry,backDoor,shadow,receiving=false){
  const r=renderer,v=tobinVisit,up=V.basis();
  cam.enclosedWorkroom=true;cam.wetYardTime=backDoor?clock:null;
  cam.surfacePan=v.plan.pan;cam.surfaceZoom=v.plan.zoom;
- cam.workLamps=[[0,1.947,-.89,1.00],backDoor?[-5.55,2.25,-.92,1.55]:[.49,1.96,.89,1.02],[-3.56,1.60,-.59,backDoor*.79]];
+ cam.workLamps=[[0,1.947,-.89,1.00],backDoor?[-5.55,2.25,-.92,1.55]:[.49,1.96,.89,1.02],[-3.546,1.578,-.610,backDoor*.79]];
  r.spaceDust=null;r.fog=null;r.begin(cam,backDoor?'art/greyhaven-rain-sky.webp':v.plan.horizon,'#8a999f',prefs.quality,null,{pos:[-510,850,-1050],directional:true});
- r.mesh('Greyhaven quay and travelling bridge',Landmarks.tobinQuay,[0,0,0],1,up,27);
+ r.mesh(receiving?'Greyhaven east apron':'Greyhaven quay and travelling bridge',receiving?Landmarks.tobinEastQuay:Landmarks.tobinQuay,[0,0,0],1,up,27);
  drawSurfaceTraffic(r,{plan:v.plan,camera:v.camera,elapsed:clock});
  const floor=[1.2,-1.52,-21.4],pos=V.add(floor,[0,v.envelope.clearance,0]),model=ship().model;
  r.mesh('Greyhaven parked gear '+model,()=>Landmarks.parkedUndercarriage(parkedGearSockets(shipMesh(model)),v.envelope.clearance),floor,1,v.direction);
  drawShip(model,pos,pilotHullScale,v.direction,ship().livery||null,0,r);visitPlayerEquipment({pos,direction:v.direction},r);
  const fall=clock*3.25%3.6;
  for(const y of [-1.52,2.08,5.68])r.mesh('Greyhaven descending rain',Landmarks.tobinRain,[0,y-fall,0],1,up,27);
- r.mesh('Tobin equipment counter',Landmarks.tobinWorkshop,[0,0,0],1,up,27,'#ffffff',null,shadow);
+ r.mesh(receiving?'Tobin receiving room':'Tobin equipment counter',receiving?Landmarks.tobinReceivingRoom:Landmarks.tobinWorkshop,[0,0,0],1,up,27,'#ffffff',null,shadow);
+ if(receiving)r.mesh('Service wall and instrument cabinet',Landmarks.tobinServiceWall,[0,0,0],1,up,30);
+ else r.mesh('Greyhaven enamel jambs',Landmarks.tobinYardJambs,[0,0,0],1,up,27);
  r.mesh('Greyhaven public door',Landmarks.tobinDoor,[3.925,.013*(entry?.lift||0),.404],1,V.basis(entry?.door||0),27);
- r.mesh('Greyhaven service door',Landmarks.tobinDoor,[-3.965,0,.395],1,V.basis(backDoor),27);
- r.mesh('Greyhaven shop side passage',Landmarks.tobinPassage,[0,0,0],1,up,27);
+ r.mesh('Greyhaven service door',Landmarks.tobinDoor,[-3.965,0,receiving ? .573 : .395],1,V.basis(backDoor),27);
+ if(!receiving)r.mesh('Greyhaven shop side passage',Landmarks.tobinPassage,[0,0,0],1,up,27);
  for(const y of [-1.52,2.08,5.68])r.mesh('Greyhaven descending rain',Landmarks.tobinRain,[-2,y-fall,0],1,V.basis(Math.PI/2),27);
 }
 function renderTobinWorkshop(dt){
@@ -681,7 +686,14 @@ function buildTobinPassage({mesh,box,tube,panel}){
    rod([-6.34,.008,z],[-6.34,.97,z],.025,iron);
    for(const y of [.53,.94])rod([-6.34,y,z],[-6.34,y,z-1.16],.018,rust);
  }
- for(const z of [.65,-4.12,-8.89,-13.66]){
+ // Shielded guide lights face the paving from the uprights of the handrail.
+ for(const z of tobinRailLampZ){
+  box(m,[-6.29,.63,z],[.12,.13,.086],iron);
+  tube(m,[-6.228,.627,z],[-6.192,.610,z],.048,.041,rust,18);
+  tube(m,[-6.193,.610,z],[-6.182,.605,z],.035,.030,'#ffd59a',18,.92);
+  box(m,[-6.216,.676,z],[.089,.010,.114],iron);
+ }
+ for(const z of tobinWalkLampZ){
    tube(m,[-6.35,-1.51,z],[-6.35,2.17,z],.065,.046,iron,16);
    rod([-6.35,2.17,z],[-6.02,2.32,z],.032,iron);
    tube(m,[-6.02,2.18,z],[-6.02,2.32,z],.137,.056,rust,24);
@@ -854,13 +866,12 @@ function renderTobinHome(dt){
  cam.closeupDetail=true;
  const folded=V.mix([-.60,tobinCounterHeight+.008,.165],[.146,tobinCounterHeight+.008,-.215],smoothStep(v.coat));
  folded[1]+=.145*Math.sin(Math.PI*v.coat);
- drawTobinRoom(cam,clock,null,door,tobinReceivingShadows(rackFloor,heading,folded));
- r.mesh('Greyhaven yard receiving fittings',Landmarks.tobinYardFittings,[0,0,0],1,up,27);
- r.glow([-3.56,1.635,-.59],'#ffcb81',.079);
- const courier=Models.names.indexOf('Sounder'),berth=[-26.1,-1.52,-11.8],headingOnPad=V.basis(2.66);
- const datum=.56-pilotHullScale*contactTree(shipMesh(courier)).lo[1];
- r.mesh('Greyhaven packet landing gear '+courier,()=>Landmarks.parkedUndercarriage(parkedGearSockets(shipMesh(courier)),datum),berth,1,headingOnPad);
- drawShip(courier,V.add(berth,[0,datum,0]),pilotHullScale,headingOnPad,'#974c3d',0,r);
+ drawTobinRoom(cam,clock,null,door,tobinReceivingShadows(rackFloor,heading,folded),true);
+ r.mesh('Greyhaven surveyed wet quay',Landmarks.tobinReceivingQuay,[0,0,0],1,up,30);
+ const rainfall=clock*3.15%5.4;
+ for(const y of [-5.4,0,5.4])r.mesh('Service walk rainfall',Landmarks.tobinYardRain,[0,y-rainfall,0],1,up,30);
+ r.mesh('Greyhaven quay metalwork',Landmarks.tobinQuayHardware,[0,0,0],1,up,30);
+ r.glow([-3.544,1.578,-.604],'#ffcc82',.029);
  r.mesh('Greyhaven panel cart',Landmarks.tobinPanelCart,cart,1,up,27);
  const angle=(cart[0]+2.60)/.053,wheelAxes=[[0,0,1],[Math.sin(angle),Math.cos(angle),0],[-Math.cos(angle),Math.sin(angle),0]];
  // Axles run transversely to the direction of travel. The rubber rolls the
@@ -871,7 +882,7 @@ function renderTobinHome(dt){
  r.mesh('Greyhaven transfer docket',Landmarks.tobinDocket,rackDocketAt,1,up,27);
  r.mesh('Rook’s folded field coat',Landmarks.tobinLoanCoat,folded,1,up,27);
  const reachCart=arrivalEase(v.walk,.02,.23);
- const field=V.mix([-3.69,0,-.089],V.add(cart,[-.69,0,-.015]),reachCart);
+ const field=V.mix([-3.581,0,.014],V.add(cart,[-.69,0,-.015]),reachCart);
  v.aisle=clamp((v.aisle??(line>7?1:0))+(line>=7&&v.walk===1?dt/3.9:0),0,1);
  const aisle=smoothStep(v.aisle),path=[field,[-1.76,0,-.87],[-1.48,0,-1.24],[.46,0,-1.29],[.63,0,-.43]];
  const lengths=path.slice(1).map((q,i)=>dist(q,path[i])),length=lengths.reduce((a,b)=>a+b,0);
@@ -892,26 +903,33 @@ function renderTobinHome(dt){
    if(V.len(span)<.00001)continue;
    const y=V.unit(span),x=[0,1,0];r.mesh('Senet pencil stroke',Landmarks.tobinInk,a,[1,V.len(span),1],[x,y,V.cross(x,y)],27);
  }
- const jaw=recordedJaw(hearthSpeech[VoiceBank.key(words,actor)],v.age),point=(pos,h)=>V.add(pos,[0,h,0]);
+ const voiceKey=VoiceBank.key(words,actor),take=hearthSpeech[voiceKey];
+ const aligned=key==='shopClear'&&VoiceBank.clips[voiceKey]===senetDoorRecording;
+ const speechTime=aligned?tobinDoorSpeechTime(v,voiceKey):v.age;
+ const performance=aligned?senetDoorPerformance(speechTime,take):null;
+ const jaw=performance?.jaw??recordedJaw(take,v.age),point=(pos,h)=>V.add(pos,[0,h,0]);
  const tobin=[-.83,0,-.45],kade=[-.13,0,-.50],rook=[1.14,0,-.64];
  const pencilGrip=V.add(pencilAt,V.mul(pencilUp,.044)),robe=point(folded,.039);
  const fellows={'Mara Senet':senet,'Elias Rook':rook,Kade:kade,Tobin:tobin},turn=point(fellows[actor]||senet,1.48);
  const shifting=v.rackSlide>0&&v.rackSlide<1;
  const rackEdge=side=>mountToWorld([side*1.31,-.74,.21],rack,V.basis(heading),rackScale);
  // Let the camera arrive before Senet turns from the yard to Rook.
- const yardLook=[-5.59,1.38,-2.87],rookLook=[-2.61,1.52,.65],returnLook=arrivalEase(v.age,1.20,2.29);
+ const yardLook=[-5.59,1.38,-2.87],rookLook=[-2.61,1.52,.65],returnLook=arrivalEase(v.age,1.16,2.31);
  const reaching=line>5&&v.walk<.23,handle=V.add(cart,[-.36,1.02,0]);
  const settle=arrivalEase(v.walk,0,.23);
  const shoulderCheck=line<5?1:key==='shopClear'?1-returnLook:reaching?(v.doorLook?.shoulderCheck??0)*(1-settle):0;
- const headTilt=key==='shopClear'?-.115*d*returnLook:reaching?(v.doorLook?.tilt??-.115)*(1-settle):0;
+ const headTilt=key==='shopClear'?-.19*d*returnLook:reaching?(v.doorLook?.tilt??-.19)*(1-settle):0;
+ // She is side-on in the doorway, with her near shoulder between the
+ // breast fastening and the rear yoke. Her feet turn toward the cart on reach.
+ const doorwayYaw=-1.39;
  const group=[
    {role:'rook',pos:rook,yaw:-.86,phase:.61,seatLean:-.12,look:actor==='Elias Rook'?point(tobin,1.49):turn},
    {role:'tobin',pos:tobin,yaw:.55,phase:.24,seatLean:-.23,restHands:true,look:line===16?robe:actor==='Tobin'?point(kade,1.48):turn,
     grips:side=>shifting&&v.rackSlide<.72?V.add(rackEdge(v.rackSlide<.47?1:-1),[0,.012,.052*side]):line>=16&&v.coat<.82?V.add(robe,[-.111,.02,.052*side]):[-.74+side*.16,tobinCounterHeight+.026,-.21+.053*side]},
    {role:'kade',pos:kade,yaw:.13,phase:.73,seatLean:-.23,restHands:true,look:v.coat>0?robe:line>=10?rack:point(tobin,1.5),
     grips:side=>shifting&&v.rackSlide>.47?V.add(rackEdge(1),[0,.014,.047*side]):line>=16?V.add(robe,[.093+.063*side,.037,-.069]):[-.082+.14*side,tobinCounterHeight+.026,-.25]},
-   {role:'senet',pos:senet,chestTurn:(.28-.19*shoulderCheck)*(1-arrivalEase(v.walk,.02,.23)),headTilt,eyeLead:true,neckLimit:.94,yaw:v.walk<1||v.aisle===0?-.94+2.51*arrivalEase(v.walk,0,.23):v.aisle<1?Math.atan2(tangent[0],tangent[2]):-.43,phase:.35,along:v.walk<1?.40*reachCart+1.125*walk:aisle*length,
-    distance:v.walk<1?1.525:length,seatLean:signing?-.48:-.17+.12*d,restHands:atDesk||v.walk>0&&v.walk<1,gripWeight:atDesk?arrivalEase(aisle,.93,1):arrivalEase(v.walk,.03,.23),
+   {role:'senet',pos:senet,armFollow:1-settle,chestTurn:(.41-.32*shoulderCheck)*(1-arrivalEase(v.walk,.02,.23)),shoulderRise:(.028+.006*shoulderCheck)*(1-settle),headTilt,eyeLead:true,neckLimit:1.06,yaw:v.walk<1||v.aisle===0?doorwayYaw+(Math.PI/2-doorwayYaw)*arrivalEase(v.walk,0,.23):v.aisle<1?Math.atan2(tangent[0],tangent[2]):-.43,phase:.35,along:v.walk<1?.40*reachCart+1.125*walk:aisle*length,
+    distance:v.walk<1?1.525:length,seatLean:signing?-.48:-.17-.032*d,restHands:atDesk||v.walk>0&&v.walk<1,gripWeight:atDesk?arrivalEase(aisle,.93,1):arrivalEase(v.walk,.03,.23),
     toolHands:v.walk>0&&v.walk<1?()=>[[0,0,-1],[0,1,0],[1,0,0]]:null,fixedToolRoll:v.walk>0&&v.walk<1,
     writingHand:atDesk&&travel<3.9?1:null,grips:atDesk?side=>side>0?V.mix(pencilGrip,[.60,tobinCounterHeight+.039,-.117],arrivalEase(travel,3.72,3.9)):[.384,tobinCounterHeight+.027,.012]:
      v.walk<1?side=>V.add(cart,[-.36,1.02,-side*.127]):null,
@@ -921,6 +939,7 @@ function renderTobinHome(dt){
  ];
  for(const human of group){
   human.jaw=fellows[actor]===human.pos?jaw:0;
+  if(human.role==='senet'&&performance)human.performance=performance;
   const aim=arrivalActor(human,clock);
   if(human.role==='senet'&&key==='shopClear')v.doorLook={aim,shoulderCheck,tilt:headTilt};
  }
@@ -930,95 +949,282 @@ function renderTobinHome(dt){
 
 // Drawer cases, conduit and enamel are mounted on the workshop side of the
 // bulkhead. The service walk and apron remain accessible beyond the threshold.
-function buildTobinYardFittings({mesh,box,tube,quad,panel}){
- const m=mesh(),bronze='#93724d',steel='#5f6360',dark='#403c35';
- m.surfaceAtlas='art/greyhaven-door-materials.webp';m.closedSolids=true;
- const rod=(a,b,r,color,n=12)=>tube(m,a,b,r,r,color,n);
- for(const z of [-.574,.452])panel(m,[-3.855,1.116,z],[.034,2.219,.065],bronze,0);
- const x=-3.17,z=-.86;
- panel(m,[x,.65,z],[.62,1.3,.25],dark,1);
- panel(m,[x,1.309,z],[.658,.027,.277],steel,1);
- for(let j=0;j<7;j++)for(let i=0;i<3;i++){
-   const X=x+(i-1)*.196,y=.126+.177*j,Z=z+.139;
-   panel(m,[X,y,Z],[.187,.167,.036],steel,1);
-   // Stamped card holders are open at the top for replacement tally cards.
-   box(m,[X,y+.032,Z+.020],[.089,.032,.006],'#71634e');
-   box(m,[X,y+.032,Z+.024],[.072,.020,.003],'#b8a483');
-   for(const dx of [-.041,.041])rod([X+dx,y-.018,Z+.02],[X+dx,y-.025,Z+.038],.0038,bronze);
-   rod([X-.042,y-.025,Z+.038],[X+.042,y-.025,Z+.038],.0044,bronze);
+function buildTobinYardJambs({mesh,tube,quad,cap}){
+ const m=mesh(),height=2.275,paint='#99682f',steel='#534638';
+ m.surfaceAtlas='art/greyhaven-jamb-enamel.webp';m.closedSolids=true;
+ // Unfold around the section so paint chips keep their physical width as
+ // they cross the corner. Each half-height course occupies half the page.
+ const rim=[[-.095,-.039],[.095,-.039],[.099,-.035],[.099,.035],[.095,.039],
+  [-.095,.039],[-.099,.035],[-.099,-.035]];
+ const distances=[0];
+ for(const [i,a] of rim.entries()){
+  const b=rim[(i+1)%rim.length];distances.push(distances[i]+Math.hypot(b[0]-a[0],b[1]-a[1]));
  }
- // A flared glass lamp has spun brass caps, an incandescent core, cage
- // uprights and two guards. All parts clear the door leaf and cart.
- const C=[-3.56,1.60,-.59],P=(x,y,z)=>V.add(C,[x,y,z]);
- for(const [a,b,r,R,col,e] of [[-.105,-.091,.028,.057,bronze,0],[-.091,-.076,.057,.066,dark,0],
-  [-.076,-.052,.026,.020,'#aa7e4e',.15],[.050,.072,.018,.031,'#c3985e',.27],
-  [.072,.087,.068,.072,bronze,0],[.087,.108,.072,.050,bronze,0],[.108,.135,.04,.025,steel,0]]){
-  tube(m,P(0,a,0),P(0,b,0),r,R,col,36,e);
- }
- // The fine suspension wires and zigzag filament sit inside a pear-shaped
- // envelope. A narrow reflected strip on glass leaves the hot coils visible.
- for(const side of [-1,1]){
-   const pin=P(side*.012,-.051,0),lead=P(side*.015,-.021,0);
-   rod(pin,lead,.0015,bronze,7);
-   rod(lead,P(side*.015,.035,0),.0011,'#f3b867',7);
- }
- for(let k=0;k<28;k++){
-   const coil=i=>P(-.015+i*.030/28,.035+.003*Math.cos(i*Math.PI*.79),.0024*Math.sin(i*Math.PI*.79));
-   tube(m,coil(k),coil(k+1),.00155,.00155,'#ffe2a2',7,1.22);
- }
- const edge=[[.011,-.065],[.025,-.049],[.040,-.022],[.044,.017],[.039,.041],[.022,.058],[.015,.065]];
- for(const a of [-1.96,-.11,1.88]){
-   const pt=([R,y],t)=>P(R*Math.cos(t),y,R*Math.sin(t));
-   for(let k=1;k<edge.length;k++)rod(pt(edge[k-1],a),pt(edge[k],a+.018),.00125,'#e8bd82',6);
- }
- for(let i=0;i<12;i++){
-   const phi=i*Math.PI/6,rad=(r,y)=>P(r*Math.cos(phi),y,r*Math.sin(phi));
-   rod(rad(.038,-.105),rad(.060,-.074),.0024,bronze);
-   rod(rad(.060,-.074),rad(.065,.073),.0024,bronze);
- }
- for(const h of [-.035,.057])for(let i=0;i<36;i++){
-   const at=i=>P(.063*Math.cos(i*Math.PI/18),h,.063*Math.sin(i*Math.PI/18));
-   rod(at(i),at(i+1),.0027,bronze,8);
- }
- rod(P(0,.133,0),P(0,.188,0),.016,bronze);
- rod(P(0,.188,0),P(0,.188,-.205),.015,bronze);
- for(const X of [-3.61,-3.53,-3.455]){
-   const Z=-.819;
-   rod([X,.095,Z],[X,2.28,Z],.016,bronze,18);
-   rod([X,2.28,Z],[X,2.325,Z-.044],.016,bronze,18);
-   rod([X,2.325,Z-.044],[X,2.325,-1.51],.016,bronze,18);
-   for(const h of [.26,.81,1.48,2.07]){
-     box(m,[X,h,Z-.019],[.067,.019,.016],dark);
-     for(const dx of [-.026,.026])rod([X+dx,h,Z-.013],[X+dx,h,Z-.006],.004,bronze,6);
+ for(const [post,z] of [-.574,.452].entries()){
+  const center=[-3.94,height/2,z],point=(v,y)=>[center[0]+v[0],y,z+v[1]];
+  for(let i=0;i<rim.length;i++){
+   const a=rim[i],b=rim[(i+1)%rim.length],du=b[0]-a[0],dv=b[1]-a[1],length=distances[i+1]-distances[i];
+   for(let course=0;course<2;course++){
+    const y0=height*course/2,y1=y0+height/2,start=m.p.length;
+    quad(m,point(a,y0),point(b,y0),point(b,y1),point(a,y1),paint,0,center);
+    mapSurfaceTriangles(m,start,m.p.length,(x,y,depth)=>{
+     const along=((x-center[0]-a[0])*du+(depth-z-a[1])*dv)/length;
+     const around=(distances[i]+along)/distances.at(-1);
+     const strip=post?course:1-course,down=post?(y-y0)/(y1-y0):(y1-y)/(y1-y0);
+     return [(strip*1024+3+1018*(post?1-around:around))/2048,(128+3+1914*down)/2048];
+    });
    }
-   for(const h of [1.39,1.48,1.77,1.83,2.07])tube(m,[X,h,Z],[X,h+.024,Z],.024,.024,bronze,16);
+  }
+  for(const y of [0,height])cap(m,rim.map(v=>point(v,y)),steel,0,center);
+  // Countersunk machine screws fix the folded face to the concealed framing.
+  for(const [index,y] of [.18,.63,1.02,1.43,1.76,2.13].entries()){
+   const face=center[0]+.099;
+   const radius=.0070,slot=.00068,angle=index*.71+post*1.56;
+   const inner=[face-.001,y,z];
+   tube(m,inner,[face+.00025,y,z],radius+.0004,radius,'#302b26',48);
+   const start=m.p.length;
+   // Two domed segments above the slot floor. A driver contacts the actual
+   // vertical walls, visible below the rounded lip when viewed obliquely.
+   for(const sign of [-1,1]){
+    const lipInterior=[face,y-sign*.003*Math.sin(angle),z+sign*.003*Math.cos(angle)];
+    let prior;
+    for(const r of [slot,.0017,.0036,.0054,.0064,radius]){
+     const edge=Math.asin(slot/r),crown=.00034+.0015*(1-(r/radius)**2);
+     const row=Array.from({length:25},(_,k)=>{
+      const a=angle+sign*(edge+(Math.PI-2*edge)*k/24);
+      return [face+crown,y+r*Math.cos(a),z+r*Math.sin(a)];
+     });
+     if(prior){
+      for(let k=1;k<row.length;k++)quad(m,prior[k-1],row[k-1],row[k],prior[k],steel,0,inner);
+      for(const k of [0,24]){
+       const a=prior[k],b=row[k];
+       quad(m,a,b,[face+.00025,b[1],b[2]],[face+.00025,a[1],a[2]],steel,0,lipInterior);
+      }
+     }
+     prior=row;
+    }
+   }
+   mapSurfaceTriangles(m,start,m.p.length,(x,Y,Z)=>[(64+55*(Y-y)/radius)/2048,(64+55*(Z-z)/radius)/2048]);
+  }
  }
- // Beside the grated strip, successive stone courses have real drainage
- // joints. A receding wet highlight belongs to each slab in world space.
+ return m;
+}
+// The mounted rail lights and overhead shades have a reflected image
+// on its rain-soaked surface. Both renderers sample this map in world metres.
+const tobinWalkLampZ=[.65,-4.12,-8.89,-13.66];
+const tobinRailLampZ=[3,6,9,12].map(i=>1.18-i*1.16);
+const tobinWalkLights=[...tobinWalkLampZ.map(z=>[-6.02,2.168,z,.122]),...tobinRailLampZ.map(z=>[-6.182,.605,z,.035])];
+const tobinWalkTop=.0225;
+let tobinWalkLight;
+function tobinWalkReflections(eye){
+ if(!tobinWalkLight){
+  const w=104,h=832;
+  tobinWalkLight={w,h,x0:-6.06,z0:-14.75,density:52,planeY:tobinWalkTop,
+   pixels:new Uint8Array(w*h).fill(255),revision:0,layer:'Greyhaven wet paving'};
+ }
+ reflectDeckLamps(tobinWalkLight,eye,tobinWalkLights,tobinWalkTop);
+ return tobinWalkLight;
+}
+function buildTobinWalk({mesh,quad,cap}){
+ const m=mesh(),stone='#505457',rng=seeded('Greyhaven quarried walkway');
+ m.surfaceAtlas='art/greyhaven-wet-stone.webp';m.closedSolids=true;
  for(let i=0;i<22;i++)for(let j=0;j<3;j++){
-   const X=-4.45-j*.61,Z=.38-i*.68+(j%2)*.23;
-   panel(m,[X,.011,Z],[.603,.023,.674],steel,2);
+  const x=-4.45-j*.61,z=.38-i*.68+(j%2)*.23,halfX=.3015,halfZ=.337;
+  const chip=Array.from({length:4},()=>.004+.019*rng());
+  const edge=[[-halfX+chip[0],-halfZ],[halfX-chip[1],-halfZ],[halfX,-halfZ+chip[1]],
+   [halfX,halfZ-chip[2]],[halfX-chip[2],halfZ],[-halfX+chip[3],halfZ],[-halfX,halfZ-chip[3]],[-halfX,-halfZ+chip[0]]];
+  const inside=[x,0,z],ring=(y,f)=>edge.map(([dx,dz])=>[x+dx*f,y,z+dz*f]);
+  const low=ring(-.001,1),lip=ring(tobinWalkTop-.004,1),top=ring(tobinWalkTop,.984);
+  const first=m.p.length;
+  for(let k=0;k<8;k++){
+   const n=(k+1)%8;
+   quad(m,low[k],low[n],lip[n],lip[k],stone,0,inside);
+   quad(m,lip[k],lip[n],top[n],top[k],stone,0,inside);
+  }
+  cap(m,low,stone,0,inside);cap(m,top,stone,0,inside);
+  const tile=Math.floor(16*rng()),turn=Math.floor(4*rng());
+  mapSurfaceTriangles(m,first,m.p.length,(X,Y,Z)=>{
+   const u=.5+(X-x)/(2*halfX),v=.5+(Z-z)/(2*halfZ);
+   const U=[u,v,1-u,1-v][turn],V=[v,1-u,1-v,u][turn];
+   return [(tile%4+.004+.992*U)/4,(Math.floor(tile/4)+.004+.992*V)/4];
+  });
  }
- // The crane bridge connects to the repair galleries across the parked
- // packet. Recessed glazing, travelling gear and stack crowns break the skyline.
- panel(m,[-30,-1.74,-13],[25,.44,29],steel,2);
- for(const x of [-25,-39])for(const z of [-14,-15.1]){
-   rod([x,-1.52,z],[x,3.1,z],.085,steel);
-   for(let i=0;i<4;i++)rod([x,-1.50+i*1.10,z],[x,-.48+i*1.10,z===-14?-15.1:-14],.044,dark);
- }
- for(const z of [-14,-15.1]){
-   for(const h of [2.28,3.14])box(m,[-32,h,z],[14.2,.104,.101],steel);
-   for(let i=0;i<14;i++){
-     const x=-39+i;
-     rod([x,2.28,z],[x+1,3.14,z],.042,steel);
-     rod([x,3.14,z],[x+1,2.28,z],.040,dark);
+ return m;
+}
+
+// Survey coordinates are pixels on the 1050 x 591 working copy of the
+// service-door painting. They are unprojected once at mesh construction.
+// The set stays in world space when the camera trucks to the counter or
+// changes aspect. The apron slopes away below the service walk.
+const tobinYardSurvey=lookAt([-3.12,1.53,.81],[-3.80,1.295,-.064],.69);
+function tobinYardPoint(x,y,depth){
+ const cam=tobinYardSurvey,focal=591/(2*Math.tan(cam.fov/2));
+ const ray=V.add(cam.basis[2],V.add(V.mul(cam.basis[0],(x-525)/focal),V.mul(cam.basis[1],(295.5-y)/focal)));
+ return V.add(cam.eye,V.mul(ray,depth));
+}
+function tobinQuayDepth(y){return 1250/Math.max(14,y-235)}
+function buildTobinReceivingQuay({mesh,tri,quad}){
+ const m=mesh(),color='#78828a';
+ m.surfaceAtlas='art/greyhaven-service-yard.webp';m.uv=[];
+ // The surveyed front, roof and sides have their own depth. Narrow cells
+ // preserve the registration of projected paint on steeply receding surfaces.
+ function patch(corners,source,depth,cols=1,rows=1){
+  const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+  const sample=(points,u,v)=>mix(mix(points[0],points[1],u),mix(points[3],points[2],u),v);
+  function vertex(u,v){
+   const [x,y]=sample(corners,u,v),[s,t]=sample(source||corners,u,v);
+   return [tobinYardPoint(x,y,typeof depth==='function'?depth(u,v,x,y):depth),[s/1050,t/591]];
+  }
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+   const a=vertex(i/cols,j/rows),b=vertex((i+1)/cols,j/rows),c=vertex((i+1)/cols,(j+1)/rows),d=vertex(i/cols,(j+1)/rows);
+   for(const face of [[a,b,c],[a,c,d]]){
+    const start=m.p.length;tri(m,face[0][0],face[1][0],face[2][0],color);
+    if(m.p.length>start)for(const v of face)m.uv.push(...v[1]);
    }
+  }
  }
- for(let j=0;j<7;j++){
-   const x=-42-j%3*4,z=-31+j*4.1,top=1.3+(j*8%5)*.45;
-   box(m,[x,(top-1.52)/2,z],[4.2,top+1.52,4.37],'#6d7c86');
-   tube(m,[x,top-.12,z],[x,top+1.08+(j%3)*.92,z],.36,.23,'#71818a',16);
-   for(let i=0;i<4;i++)box(m,[x+2.13,top-.39,z-1.48+i*.95],[.035,.36,.67],'#b2ac97',.15);
+ const rect=(l,t,r,b)=>[[l,t],[r,t],[r,b],[l,b]];
+ // The visible edges of Senet and the doorposts bound the clean scenery.
+ // Only unseen strips are extrapolated. The open aisle keeps its paving,
+ // reflections and skyline continuously across the different depth surfaces.
+ function cleanPixel(x,y){
+  // Only the hidden extension beyond the frame is folded back. The atlas
+  // itself supplies the uninterrupted facades underneath the actress.
+  return [x>970?970-(x-970)%58:Math.max(0,x),clamp(y,0,590)];
+ }
+ function tiledSurface(x0,y0,x1,y1,dx,dy,depth,sample){
+  for(let top=y0;top<y1;top+=dy)for(let left=x0;left<x1;left+=dx){
+   const face=rect(left,top,Math.min(x1,left+dx),Math.min(y1,top+dy));
+   patch(face,face.map(([x,y])=>sample(x,y)),(u,v,x,y)=>depth(x,y));
+  }
+ }
+ // The backdrop behind the parked ship includes the far parapet and wet
+ // apron. Continue adjacent skyline and concrete only where the ship hides it.
+ const farSample=(x,y)=>{
+  if(x>795&&y>127&&y<270){
+   const upper=198-.41*(x-797);
+   const belly=204+23*clamp((x-797)/175,0,1);
+   if(y>=upper-2&&y<belly)return cleanPixel(744+(x-795)%44,y);
+  }
+  return cleanPixel(x,y);
+ };
+ tiledSurface(245,-120,1210,625,13,8,(x,y)=>y<125?82:y<255?99:Math.min(99,tobinQuayDepth(y)*1.98),farSample);
+ // The nearer facade, stacks of freight and the wet service walk occlude
+ // one another. Keep the grazing reflection at the same height as its stone.
+ // Fill behind cargo with an adjacent dry-wall or paved surface.
+ const nearPixel=cleanPixel;
+ const foot=x=>Math.max(264,456-(x-580)*1.58);
+ for(let x=280;x<734;x+=8){
+  const right=Math.min(734,x+8),y0=foot(x),y1=foot(right);
+  for(let j=0;j<40;j++){
+   const top=j/40,bottom=(j+1)/40;
+   const face=[[x,-90+(y0+90)*top],[right,-90+(y1+90)*top],[right,-90+(y1+90)*bottom],[x,-90+(y0+90)*bottom]];
+   patch(face,face.map(([a,b])=>nearPixel(a,b)),(u,v,px)=>3.5+23*clamp((px-400)/334,0,1)**2,1,2);
+  }
+ }
+ // The right edge meets the raised rail's bases and the paving extends
+ // behind the foreground cabinet. All unobstructed pavers keep their own UVs.
+ for(let y=267;y<662;y+=5){
+  const bottom=y+5,edge=h=>703+1.30*(h-254);
+  for(let i=0;i<44;i++){
+   const coord=(h,k)=>300+(edge(h)-300)*k/44;
+   const face=[[coord(y,i),y],[coord(y,i+1),y],[coord(bottom,i+1),bottom],[coord(bottom,i),bottom]];
+   patch(face,face.map(([x,h])=>nearPixel(x,h)),(u,v,x,h)=>tobinQuayDepth(h));
+  }
+ }
+ // The red survey packet at the far berth. Project the visible paint onto
+ // separate canopy, fuselage and belly sections with a rounded cross-section.
+ const hull=[[797,195,201,204],[808,187,201,209],[824,181,200,213],[852,174,197,217],
+  [887,163,193,220],[927,150,188,223],[948,138,184,224],[960,130,180,225],[972,126,178,225],[1040,117,166,228]];
+ for(let i=1;i<hull.length;i++){
+  const a=hull[i-1],b=hull[i];
+  for(let k=1;k<=2;k++){
+   const face=[[a[0],a[k]],[b[0],b[k]],[b[0],b[k+1]],[a[0],a[k+1]]];
+   const uv=face.map(([x,y])=>[x<=972?x:972-(x-972),y]);
+   patch(face,uv,(u,v,x)=>20.5-(x-797)*.019+(k===1?.7*(1-v)**2:.46*v*v),3,2);
+  }
+ }
+ // Landing legs and oleos. Keep daylight between the pairs of braces.
+ for(const [x,top,foot] of [[866,217,850],[884,220,857],[944,222,930],[960,220,947]]){
+  const face=[[x-3,top],[x+3,top],[foot+2.5,265],[foot-3,265]];
+  patch(face,null,(u,v)=>19.1+.4*v,1,4);
+  patch(rect(foot-5,264,foot+8,269),null,19.4);
+ }
+ // Freight occupies the walk, not the wall. Each case has a crown, visible
+ // front and short return; wet canvas folds remain attached to their load.
+ function caseAt(top,bottom,depth){
+  patch(top,null,(u,v)=>depth+.31*(1-v),4,3);
+  patch(bottom,null,(u,v)=>depth+.10*Math.abs(2*u-1),5,5);
+ }
+ caseAt([[580,218],[634,211],[655,219],[583,227]],[[583,227],[655,219],[652,279],[582,277]],8);
+ caseAt([[626,364],[686,352],[708,364],[643,375]],[[643,375],[708,364],[709,438],[640,449]],5.55);
+ caseAt([[631,319],[672,314],[686,322],[644,330]],[[644,330],[686,322],[686,351],[640,356]],6.7);
+ // Circular drum heads and beaded rims retain lobed silhouettes under
+ // a side view. The back half is a second strip behind the crown.
+ for(const [l,r,y,h,d] of [[585,618,282,72,6.1],[613,641,281,73,6.3],[581,630,360,82,5.45]]){
+  const mid=(l+r)/2,point=(theta,H)=>[mid+(r-l)*.5*Math.sin(theta),y+H+2.6*Math.cos(theta)];
+  for(let j=0;j<12;j++){
+   const a=-Math.PI/2+j*Math.PI/12,b=a+Math.PI/12;
+   const top=[point(a,0),point(b,0),point(b,3.6),point(a,3.6)];
+   const face=[point(a,3.6),point(b,3.6),point(b,h),point(a,h)];
+   const depth=(u)=>d-.17*Math.cos(a+(b-a)*u);
+   patch(top,null,depth);patch(face,null,depth,1,4);
+  }
+ }
+ return m;
+}
+// Fine drops travel across the reference camera at different angular speeds.
+// Repeat a vertical course while keeping each storm band outside the door.
+function buildTobinYardRain({mesh,tri}){
+ const m=mesh(),random=seeded('Tobin rain over the receiving walk');
+ for(let i=0;i<490;i++){
+  const depth=3.5+17*random(),x=440+650*random();
+  const world=tobinYardPoint(x,250,depth);
+  const a=[world[0],5.4*random(),world[2]];
+  const height=.038+.068*random(),tip=V.add(a,[-height*.14,height,height*.035]);
+  const edge=V.add(a,V.mul(tobinYardSurvey.basis[0],.0012+.0015*random()));
+  tri(m,a,edge,tip,i%5?'#8a959c':'#c0c6c5');
+  tri(m,edge,a,tip,i%5?'#8a959c':'#c0c6c5');
+ }
+ return m;
+}
+function buildTobinQuayHardware({mesh,tube,quad}){
+ const m=mesh(),steel='#626c73',rust='#4f4541',amber='#eeb77d';
+ const point=tobinYardPoint,pipe=(a,b,r,color,n=10,e=0)=>tube(m,a,b,r,r,color,n,e);
+ // Match the painted top/bottom edges of the tube in each cross-section.
+ // The rail recedes to the illuminated mooring bollard at the end of the walk.
+ m.surfaceAtlas='art/greyhaven-service-yard.webp';
+ function rail(a,b,width,from,to){
+  const start=m.p.length;pipe(point(...a,from),point(...b,to),width,steel,12);
+  const eye=tobinYardSurvey.eye,[right,up,forward]=tobinYardSurvey.basis;
+  const focal=591/(2*Math.tan(.69/2));
+  mapSurfaceTriangles(m,start,m.p.length,(x,y,z)=>{
+   const d=V.sub([x,y,z],eye),depth=V.dot(d,forward);
+   return [clamp((525+focal*V.dot(d,right)/depth)/1050,.001,.924),
+    clamp((295.5-focal*V.dot(d,up)/depth)/591,.001,.999)];
+  });
+ }
+ const horizon=[690,252],posts=[735,752,772,797,835,879,934,993];
+ const top=x=>horizon[1]+(x-horizon[0])*.264;
+ const lower=x=>horizon[1]+(x-horizon[0])*.501;
+ const floor=x=>horizon[1]+(x-horizon[0])*.831;
+ const distance=x=>1020/(x-horizon[0]);
+ for(let i=0;i<posts.length;i++){
+  const x=posts[i],at=distance(x);
+  rail([x,top(x)],[x,floor(x)],.019,at,at);
+  if(i){
+   const prev=posts[i-1];
+   for(const [h,radius] of [[top,.016],[lower,.012]]){
+    rail([prev,h(prev)],[x,h(x)],radius,distance(prev),at);
+   }
+  }
+ }
+ for(const [x,y,d] of [[676,110,6.5],[714,190,14.4],[720,260,32],[759,262,39],[826,260,34]]){
+  const lamp=point(x,y,d),out=V.mul(tobinYardSurvey.basis[0],-.43),wall=V.add(lamp,V.add(out,[0,.22,0]));
+  pipe(wall,V.add(lamp,[0,.22,0]),.014,rust);
+  pipe(V.add(lamp,[0,.22,0]),lamp,.009,steel);
+  tube(m,lamp,V.add(lamp,[0,.095,0]),.14,.045,rust,30);
+  tube(m,V.add(lamp,[0,-.011,0]),lamp,.120,.138,'#ffe5b4',30,1.0);
  }
  return m;
 }

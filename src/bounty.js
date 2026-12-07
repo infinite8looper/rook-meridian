@@ -9,6 +9,28 @@ const bountyRadio={
  clear:'All marked drives are down. I am releasing the freight line. Your payment has been transferred.'
 };
 
+// The retail vignette arms a local exclusion as the pilot reaches each combat
+// objective. Several Meridian jobs first send the pilot to a peaceful clue.
+const boardBattleJobs={
+ boardStrike:['strike','bearing'],boardWarrant:['warrant','lead'],boardPrisoner:['arrest','lead'],
+ freightRecovery:['recovery','log']
+};
+function boardBattleExclusions(record){
+ const m=p.mission;if(!m)return [];
+ const st=step(),job=boardBattleJobs[st?.kind],caseState=job&&m[job[0]];
+ if(m.system===p.system){
+  const disposal=m.disposal;
+  const site=st?.kind==='bounty'?m.bounty?.sites?.[st.leg]:
+   st?.kind==='boardDisposal'&&disposal?disposal.sites[['outbound','hold'].includes(disposal.phase)?0:1]:
+   caseState&&caseState.phase!==job[1]?caseState.sites?.[1]:null;
+  if(site&&dist(flight.pos,site)<10000){
+   const zones=m[record]??=[];
+   if(!zones.some(center=>dist(center,site)<.01))zones.push(site.slice());
+  }
+ }
+ return m[record]||[];
+}
+
 function bountySteps(strength){
  const sites=strength===3?[['Outer lookout',1],['Raider rendezvous',2]]:[['Freight interception sector',strength]];
  return sites.map(([site,wing],leg)=>({kind:'bounty',site,wing,leg,reserve:leg===sites.length-1?2:0,text:'Intercept the marked flight at the '+site.toLowerCase()+'.',
@@ -116,8 +138,8 @@ function snapshotBounty(){
  }
 }
 function combatShipSnapshot(e){
- const data={};
- for(const key of ['model','pos','vel','yaw','pitch','roll','health','maxHealth','shield','damageId','damageContributors','gunIndex','fire','t0','slow','pass','cmStock','cmCooldown','disruptorStock','rackFeed','weaponBank','fittingHealth','cruiseDisabled','scanned','scanReport']){
+ const data=npcDriveSnapshot(e);
+ for(const key of ['model','pos','vel','yaw','pitch','roll','health','maxHealth','shield','hullBirth','damageId','damageContributors','gunIndex','fire','t0','slow','pass','cmStock','cmCooldown','disruptorStock','rackFeed','weaponBank','fittingHealth','scanned','scanReport']){
   if(e[key]!==undefined)data[key]=e[key];
  }
  return JSON.parse(JSON.stringify(data));
@@ -132,6 +154,7 @@ function spawnBountyWing(st,s){
   const pos=V.add(anchor,[(slot%2?1:-1)*(125+135*slot),80*slot,110*slot]);
   const e=makeEnemy(pos,true,i,{enemyName:prefix+' '+(i+1),model:saved?.model});
   e.passSlot=i;e.bountyLeg=st.leg;e.bountySlot=i;
+  e.bountyRegistry=JSON.stringify([s.registry??'legacy',p.mission.def.bountySeed,st.leg,i]);
   if(saved)Object.assign(e,saved);
   ships.push(e);
  }

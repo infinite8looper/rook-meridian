@@ -22,12 +22,15 @@ const tidalCarrierLayout={bounds:tidalCarrierBounds,mounts:[
 ].map(([key,type,label,origin,up,forward,limit])=>({key,type,label,origin,up,forward,yaw:[-limit,limit],turret:true,spec:tidalGunModels[type-1]}))};
 
 function buildTidalGun(type,part,{mesh,tube,box}){
- const result=mesh(),spec=tidalGunModels[type-1],w=spec.width;
+ const result=mesh(),spec=type>4?soundingGunModels[type-5]:tidalGunModels[type-1],w=spec.width;
  const paint='#577276',steel='#869d9d',dark='#344346';
  if(part==='stand'){
   tube(result,[0,0,0],[0,w*.2,0],w,w,steel,12);
   tube(result,[0,w*.2,0],[0,w*.65,0],w*.93,w*.76,paint,12);
-  for(const side of [-1,1])box(result,[side*w*.53,w*.74,0],[w*.32,w*.85,w*.85],paint);
+  if(type>4){
+   const [x,y,z]=spec.pivot;
+   for(const side of [-1,1])box(result,[x+side*w*.45,y*.65,z*.55],[w*.3,y*.95,Math.abs(z)+w*.6],paint);
+  }else for(const side of [-1,1])box(result,[side*w*.53,w*.74,0],[w*.32,w*.85,w*.85],paint);
  }else{
   box(result,[0,0,-w*.15],[w*1.20,w*.40,w*.83],dark);
   for(const [x,y,z] of spec.muzzles){
@@ -45,16 +48,25 @@ function tidalFoundation(e,mount){
  const hull=vesselHullMesh(e);
  let beds=tidalBeds.get(hull);if(!beds){beds=new Map();tidalBeds.set(hull,beds)}
  if(beds.has(mount))return beds.get(mount);
- const tree=contactTree(hull),unit=(tree.hi[2]-tree.lo[2])/(tidalCarrierBounds[1][2]-tidalCarrierBounds[0][2]);
+ const tree=contactTree(hull),bounds=cedarGunLayout(e).bounds,unit=(tree.hi[2]-tree.lo[2])/(bounds[1][2]-bounds[0][2]);
  const flip=a=>[a[0],a[1],-a[2]],basis=cedarSeatBasis(flip(mount.up),flip(mount.forward));
- const surface=cedarHullSeat(e.model,tidalCarrierBounds,mount,hull).surface;
+ const surface=cedarHullSeat(e.model,bounds,mount,hull).surface;
  const w=mount.spec.width*1.025,heights=[],reach=tree.radius*2;
- for(let i=0;i<48;i++){
-  const a=i*Math.PI/24,point=mountToWorld([w*Math.cos(a),0,w*Math.sin(a)],surface,basis,unit);
+ function panelHeight(radius,angle){
+  const point=mountToWorld([radius*Math.cos(angle),0,radius*Math.sin(angle)],surface,basis,unit);
   const hit=meshContact(hull,V.add(point,V.mul(basis[1],reach)),V.mul(basis[1],-1),2*reach);
-  heights.push(hit?(reach-hit.distance)/unit:0);
+  return hit?(reach-hit.distance)/unit:0;
  }
- const rise=Math.max(0,...heights)+.15;
+ for(let i=0;i<48;i++)heights.push(panelHeight(w,i*Math.PI/24));
+ let rise=Math.max(0,...heights)+.15;
+ if(mount.prow){
+  // These long yokes pivot behind their sockets. On the rebuilt bow their
+  // moving journals can extend beyond the stationary footprint onto a rib.
+  const [x,y,z]=mount.spec.pivot,lever=Math.hypot(x,z);
+  for(const radius of [0,lever*.5,lever,lever+w*.25])for(let i=0;i<24;i++){
+   rise=Math.max(rise,panelHeight(radius,i*Math.PI/12)-y+w*.24);
+  }
+ }
  const anchor=V.add(surface,V.mul(basis[1],rise*unit)),bed={basis,anchor,unit};
  bed.model=Landmarks.tidalFoundation(w,heights.map(h=>h-rise));
  beds.set(mount,bed);return bed;
@@ -70,27 +82,32 @@ function buildTidalFoundation(w,heights,{mesh,tri}){
 }
 function tidalGunPose(e,mount){
  const seat=tidalFoundation(e,mount),frame=V.basis(e.yaw,e.pitch,e.roll),base=seat.basis.map(a=>worldWeaponAxis(a,frame));
- const size=e.scale*seat.unit,anchor=mountToWorld(seat.anchor,e.pos,frame,e.scale),state=e.cedarGunStates[mount.key],yaw=state?.yaw||0,pitch=state?.pitch||0;
+ const size=e.scale*seat.unit,anchor=mountToWorld(seat.anchor,e.pos,frame,e.scale),state=e.cedarGunStates?.[mount.key],yaw=state?.yaw||0,pitch=state?.pitch||0;
  const traverse=V.add(V.mul(base[0],Math.sin(yaw)),V.mul(base[2],Math.cos(yaw))),yoke=equipmentAimBasis(traverse,base);
  const axis=V.add(V.mul(traverse,Math.cos(pitch)),V.mul(base[1],Math.sin(pitch))),basis=[yoke[0],V.unit(V.cross(axis,yoke[0])),axis];
  const center=mountToWorld(mount.spec.pivot,anchor,yoke,size),muzzles=mount.spec.muzzles.map(at=>mountToWorld(at,center,basis,size));
  return {base,anchor,yoke,center,basis,axis,size,muzzles,muzzle:muzzles[0],foot:anchor};
 }
 function visitTidalGuns(e,r,cut=null){
- if(!e.tidalGuns||cut?.fraction===1)return;
+ if(cut?.fraction===1)return;
  for(const m of cedarBatteryMounts(e)){
   const pose=tidalGunPose(e,m);r.fitting?.(m);
   r.mesh('tidal foundation '+m.key,()=>tidalFoundation(e,m).model,pose.anchor,pose.size,pose.base,0,'#ffffff',null,0,cut);
   for(const [part,pos,basis] of [['stand',pose.anchor,pose.yoke],['barrel',pose.center,pose.basis]]){
    r.mesh('tidal O'+m.type+' '+part,()=>Landmarks.tidalGun(m.type,part),pos,pose.size,basis,0,'#ffffff',null,0,cut);
   }
-  if(e.cedarGunStates[m.key]?.flash>0)for(const tip of pose.muzzles){
+  if(e.cedarGunStates?.[m.key]?.flash>0)for(const tip of pose.muzzles){
    if(!cut||V.dot(V.sub(tip,cut.origin),cut.axis)>=0)r.glow?.(tip,m.spec.color,2);
   }
  }
  r.fitting?.(null);
 }
-function tidalGunTick(state,dt){
+function tidalGunTick(state,dt,pursuit){
+ if(pursuit){
+  if(state.burst==null){state.burst=3*(.6+.8*Math.random());state.rest=1.5*(.6+.8*Math.random());state.phase=0}
+  state.phase+=dt;if(state.phase>state.burst)state.phase=-state.rest;
+  return state.phase>=0;
+ }
  // Story battleship -> story cruiser -> story_gun_cruiser_a. Each automatic
  // turret has its own jittered shot, burst and rest clocks.
  if(state.period==null){
@@ -115,7 +132,7 @@ function fitTidalGuns(carrier,run){
 function saveTidalRounds(run){
  const carrier=laneRoutePort(ferryName);
  if(carrier?.tidalGuns)run.gunScan=carrier.cedarGunScan;
- run.carrierRounds=bolts.filter(b=>b.tidalGun&&b.age<b.ttl).map(b=>{
-  const {source,victim,gunSpec,...shot}=b;return {...shot,pos:shot.pos.slice(),vel:shot.vel.slice()};
- });
+ const copy=b=>{const {source,victim,gunSpec,warhead,...shot}=b;return {...shot,pos:shot.pos.slice(),vel:shot.vel.slice()}};
+ run.carrierRounds=bolts.filter(b=>b.tidalGun&&b.age<b.ttl).map(copy);
+ run.pursuitRounds=bolts.filter(b=>b.tidalPursuitGun&&b.age<b.ttl).map(copy);
 }

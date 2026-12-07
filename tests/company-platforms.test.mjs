@@ -7,6 +7,23 @@ function drift(system='Tau-23'){
  const face=(e,m,range)=>{const g=companyGunPose(e,m);flight.pos=V.add(g.center,V.mul(V.unit(V.add(g.axis,g.base[1])),range));
  flight.vel=[0,0,0];flight.throttle=0;flight.speed=0};`);return run;
 }
+test('fire opportunities and burst eligibility use their distinct phase boundaries',()=>{
+ const {run}=game({startFree:false});
+ const tick=(phase,period,dt,launcher=false)=>Array.from(run(`(()=>{
+  const state={phase:${phase},period:${period},burst:1,rest:2};
+  const eligible=companyFireTick(state,${launcher},${dt});
+  return [state.phase,state.fireTick,eligible];
+ })()`));
+ assert.deepEqual(tick(.75,.25,.25),[1,false,false]); // both phase residues are zero
+ assert.deepEqual(tick(.875,.25,.125),[1,true,true]);
+ assert.deepEqual(tick(.9375,.25,.125),[-2,true,false]);
+ assert.deepEqual(tick(-.125,.25,.25),[.125,false,false]);
+ assert.deepEqual(tick(-.5,0,.25),[-.25,true,false]);
+ assert.deepEqual(tick(-.25,0,.25),[0,true,true]);
+ assert.deepEqual(tick(0,0,.25),[.25,true,true]);
+ assert.deepEqual(tick(-.25,1,.25,true),[0,true,true]);
+});
+
 test('all seven corporate installations use the original headings, physical cases, armor and scanner records',()=>{
  const run=drift();
  assert.deepEqual(JSON.parse(run('JSON.stringify(posts().map(e=>Math.round(e.yaw*180/Math.PI)))')),[-45,-10,-105,-155,55,0,0]);

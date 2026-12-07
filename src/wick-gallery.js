@@ -48,6 +48,7 @@ function renderWickGlass(dt){
  const s=p.mission.wickVisit,port=laneRoutePort('Wick Sound Survey Station');if(!port)return;
  worldClock+=dt;s.age+=dt;wickVisitors(port,s);
  for(const e of world)if(e.kind==='traffic'&&!e.dead&&!e.docked&&!e.mission&&!updateNpcLane(e,dt))updateNpcRoute(e,dt);
+ ageNpcCruiseDisruptions(dt);
  if(s.alarm)approachWickWindows(s);
  const bench=p.mission.quillLine<5;
  const eye=wickGalleryPoint(port,bench?[1.08,.26,.316]:[1.359,.26,0]),aim=wickGalleryPoint(port,bench?[1.28,.38,4.2]:[5.62,.36,-.18]);

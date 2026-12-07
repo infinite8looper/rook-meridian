@@ -1,19 +1,39 @@
 'use strict';
 function disruptNpcCruise(e){e.cruise=false;e.cruiseCharge=0;e.cruiseDisabled=5}
+// The simulation ages lockouts after movement, so a frame crossing the restart
+// boundary contributes only its unblocked portion to the new charge.
+function advanceNpcCruise(e,dt,requested){
+ const available=Math.max(0,dt-(e.cruiseDisabled||0));
+ if(!requested||e.cruiseDisabled>0&&available<=0){e.cruise=false;e.cruiseCharge=0;return}
+ if(e.cruise||dt<=0)return;
+ e.cruiseCharge=(e.cruiseCharge||0)+available;
+ if(e.cruiseCharge>=engineCruiseChargeTime){e.cruise=true;e.cruiseCharge=0}
+}
+function ageNpcCruiseDisruptions(dt){
+ for(const e of world){
+  if(e.cruiseDisabled>0&&!e.warrantRole&&!e.arrestRole&&!e.evacTransport)
+   e.cruiseDisabled=Math.max(0,e.cruiseDisabled-dt);
+ }
+}
 function updateNpcEscape(e,dt){
  if(!['enemy','traffic'].includes(e.kind)||e.dead||e.structure||e.capital)return false;
- e.cruiseDisabled=Math.max(0,(e.cruiseDisabled||0)-dt);
  // Scripted encounters retain their authored objective and escape rules.
  if(e.mission||e.frontierSlot!=null)return false;
- if(!e.fleeing&&e.health>0&&e.health<e.maxHealth*.3&&(isHostile(e)||e.retaliating)){
+ if(!e.fleeing){
+  if(!(e.health>0))return false;
+  const job=e.asterTrade&&asterPilotJob(e);
+  if(job){
+   if(!asterDamageBreakoff(e,job))return false;
+   const threat=asterRetreatThreat(e);if(!threat)return false;
+   if(threat!==flight)e.asterRetreatBearing=V.unit(V.sub(e.pos,threat.pos));
+  }else if(!(e.health<e.maxHealth*.3&&(isHostile(e)||e.retaliating)))return false;
   e.fleeing=true;e.cruiseCharge=0;say('Breaking off. Emergency cruise sequence. ',e.name);
  }
- if(!e.fleeing)return false;
- let away=V.unit(V.sub(e.pos,flight.pos));if(V.len(away)<.01)away=[0,0,1];
+ let away=e.asterRetreatBearing||V.unit(V.sub(e.pos,flight.pos));if(V.len(away)<.01)away=[0,0,1];
  const obstacle=world.find(o=>!o.dead&&['station','planet','rock'].includes(o.kind)&&dist(e.pos,o.pos)<o.r+180&&V.dot(away,V.sub(o.pos,e.pos))>0);
  if(obstacle){away=V.unit(V.add(away,V.mul(V.unit(V.sub(e.pos,obstacle.pos)),3)));e.cruise=false;e.cruiseCharge=0}
  const desired=Math.atan2(away[0],away[2]);e.yaw=normAngle(e.yaw+clamp(normAngle(desired-e.yaw),-dt*1.7,dt*1.7));const pitch=Math.atan2(away[1],Math.hypot(away[0],away[2]));e.pitch=(e.pitch||0)+(pitch-(e.pitch||0))*(1-Math.exp(-dt*2));e.roll*=Math.exp(-dt*3);
- if(!obstacle&&!e.cruiseDisabled&&!e.cruise){e.cruiseCharge=(e.cruiseCharge||0)+dt;if(e.cruiseCharge>=1.75){e.cruise=true;e.cruiseCharge=0}}
+ advanceNpcCruise(e,dt,!obstacle);
  const pace=e.cruise?565:90;e.vel=V.mix(e.vel||[0,0,0],V.mul(V.basis(e.yaw,e.pitch)[2],pace),1-Math.exp(-dt*2.4));e.pos=V.add(e.pos,V.mul(e.vel,dt));
  if(dist(e.pos,flight.pos)>6000){e.dead=true;if(focusId===e.id)focusId=null;notify(e.name+' escaped sensor range')}
  return true;
@@ -80,10 +100,10 @@ function updateNpcRoute(e,dt,assignedPort=null){
   e.waitingForSlot=true;e.vel=[0,0,0];e.cruise=false;e.cruiseCharge=0;return true;
  }
  e.waitingForSlot=false;
- if(clearance<(entry?24:20)){if(entry){startNpcLane(e,entry);return true;}if(destination.escortCheckpoint){e.vel=[0,0,0];return true}if(assignedPort?queueNpcBerth(e,destination,true):startNpcPortVisit(e,destination))return true;e.routeWait=e.patrol?2:6;e.cruise=false;e.cruiseCharge=0;return true;}
+ if(clearance<(entry?24:20)){if(entry){startNpcLane(e,entry);return true;}if(destination.escortCheckpoint){advanceNpcCruise(e,dt,false);e.vel=[0,0,0];return true}if(assignedPort?queueNpcBerth(e,destination,true):startNpcPortVisit(e,destination))return true;e.routeWait=e.patrol?2:6;e.cruise=false;e.cruiseCharge=0;return true;}
  let direction=V.unit(delta);const obstacle=npcSceneryDetour(e,destination,direction,distance);
  if(obstacle)direction=obstacle;
- const normal=U.ships[e.hullIndex??e.model]?.speed||90;
+ const normal=npcHullSpec(e)?.speed||90;
  const detour=civilianTrafficCourse(e,direction,Math.max(normal,V.len(e.vel)),clearance);
  if(detour)direction=detour;
  const yaw=Math.atan2(direction[0],direction[2]),pitch=Math.atan2(direction[1],Math.hypot(direction[0],direction[2])),error=normAngle(yaw-e.yaw);
@@ -91,8 +111,19 @@ function updateNpcRoute(e,dt,assignedPort=null){
  const slowTurn=obstacle&&!e.orbitalDetour;
  const forming=(e.shelfRole==='trader'||e.walkerPacket||e.claimTrain||e.saffronPatrol)&&flight.autoMode==='formation'&&flight.auto===e.id;
  const escortGap=forming?dist(e.pos,flight.pos):0;
- const canCruise=(!forming||flight.cruise||escortGap<160)&&(!forming||escortGap<360)&&!slowTurn&&!detour&&!e.cruiseDisabled&&clearance>(e.cruise?500:800)&&Math.abs(error)<.2&&Math.abs(pitch-e.pitch)<.2;
- if(canCruise){if(!e.cruise){e.cruiseCharge=(e.cruiseCharge||0)+dt;if(e.cruiseCharge>=1.75){e.cruise=true;e.cruiseCharge=0}}}else{e.cruise=false;e.cruiseCharge=0;}
+ let cruiseRange=clearance>(e.cruise?500:800);
+ if(!assignedPort){
+  // Go To evaluates the range once, even when the helm must first turn or
+  // wait for an obstruction. A different lane entrance starts a new leg.
+  const goal=npcCruiseGoalKey(entry||destination);
+  if(e.cruiseGoal!==goal){
+   e.longCruiseLeg=clearance>1750||e.cruiseGoal==null&&(e.cruise||e.cruiseCharge>0);
+   e.cruiseGoal=goal;
+  }
+  cruiseRange=e.longCruiseLeg&&clearance>500;
+ }
+ const canCruise=cruiseRange&&(!forming||flight.cruise||escortGap<160)&&(!forming||escortGap<360)&&!slowTurn&&!detour&&Math.abs(error)<.2&&Math.abs(pitch-e.pitch)<.2;
+ advanceNpcCruise(e,dt,canCruise);
  const pace=forming&&escortGap>230?normal*.45:e.cruise?565:normal;
  const speed=e.trafficHold?0:Math.min(clearance*.8,pace)*((slowTurn||detour) ? .6 : clamp(1-Math.abs(error)*.4,.15,1));
  const from=e.pos;
@@ -116,6 +147,18 @@ function updateNpcRoute(e,dt,assignedPort=null){
 }
 
 
+// Local entity IDs change on Continue. Lane keys also distinguish opposite
+// entrances that share a commercial route name.
+function npcCruiseGoalKey(goal){
+ return goal.driveRouteKey??=JSON.stringify([goal.kind,goal.kind==='lane'?escortLaneKey(goal):goal.name]);
+}
+function npcDriveSnapshot(e){
+ const drive={};
+ for(const key of ['fleeing','cruise','cruiseCharge','cruiseDisabled','cruiseGoal','longCruiseLeg']){
+  if(e[key]!==undefined)drive[key]=e[key];
+ }
+ return drive;
+}
 function npcLanePlan(e,destination){
  const lanes=world.filter(o=>o.kind==='lane'&&!o.dead&&getE(o.mate)&&!laneOffline(o)&&!(e.routeLaneUsed||[]).includes(o.id));
  const start=contactFix(e),end=contactFix(destination);
@@ -138,10 +181,19 @@ function npcLanePlan(e,destination){
 function npcRouteLane(e,destination){const plan=npcLanePlan(e,destination);e.routeItinerary=plan.entries;return getE(plan.entries[0])||null;}
 function startNpcLane(e,entry,assignedExit=null){
  const exit=assignedExit||coupledExit(entry,V.sub(entry.pos,e.pos));if(!exit||laneOffline(entry))return false;
- const axis=V.unit(V.sub(exit.pos,entry.pos)),end=V.add(exit.pos,V.mul(axis,70)),length=dist(e.pos,end);
- e.npcLane={entry:entry.id,exit:exit.id,start:e.pos.slice(),end,axis,age:0,duration:1+length/1200,startYaw:e.yaw||0,startPitch:e.pitch||0,startSpeed:clamp(V.dot(e.vel||[0,0,0],axis),0,90)};
- if(entry.gridRings){const ride=gridLaneRide(entry,e.pos,e.vel||[0,0,0],end,axis,90);e.npcLane.gridRide=ride;e.npcLane.duration=ride.duration}
+ e.npcLane=npcLaneFromEntry(e,entry,exit);
  e.routeLaneUsed=[...(e.routeLaneUsed||[]),entry.id,exit.id];e.routeLane=null;e.cruise=false;e.cruiseCharge=0;joinFormationLane(e,entry);return true;
+}
+function npcLaneFromEntry(e,entry,exit){
+ const axis=V.unit(V.sub(exit.pos,entry.pos));
+ const slot=entry.texasRing&&p.mission?.expeditionState?.vigilDeparture&&['kade','ward'].includes(e.expeditionRole)
+  ?V.mul([axis[2],0,-axis[0]],e.expeditionRole==='kade'?-45:45):null;
+ let end=V.add(entry.texasRing?texasLaneBore(exit,axis):exit.pos,V.mul(axis,70));
+ if(slot)end=V.add(end,slot);
+ const length=dist(e.pos,end);
+ const lane={entry:entry.id,exit:exit.id,start:e.pos.slice(),end,axis,age:0,duration:1+length/1200,startYaw:e.yaw||0,startPitch:e.pitch||0,startSpeed:clamp(V.dot(e.vel||[0,0,0],axis),0,90)};
+ if(entry.gridRings){const ride=gridLaneRide(entry,e.pos,e.vel||[0,0,0],end,axis,90,slot);lane.gridRide=ride;lane.duration=ride.duration}
+ return lane;
 }
 function updateNpcLane(e,dt){
  const lane=e.npcLane;if(!lane)return false;

@@ -63,7 +63,7 @@ function loadAsterFreight(e,port){
 }
 function flyAsterPortVisit(e,dt){
  const port=laneRoutePort('Ames Research Station'),v=e.asterVisit??={phase:'inbound'};
- e.cruise=false;
+ advanceNpcCruise(e,dt,false);
  if(v.phase==='ready'){
   const members=world.filter(q=>q.asterGroup===e.asterGroup&&!q.dead);
   if(members.every(q=>q.asterVisit?.phase==='ready'))for(const q of members){
@@ -113,7 +113,7 @@ function spawnAsterPortArrival(state,roles,fleet,double,outbound,port){
  for(const drift of [1,-1,2,-2]){
   const lead=mountToWorld([drift*270,180,320],ring.pos,basis,1);
   const places=roles.map((_,slot)=>slot?mountToWorld(asterWingSeat({faction:asterCarriers[fleet],asterSlot:slot,asterDouble:double}),lead,basis,1):lead);
-  if(places.some(pos=>dist(flight.pos,pos)<750||world.some(q=>!q.dead&&!q.docked&&dist(q.pos,pos)<(q.r||0)+120)))continue;
+  if(places.some(pos=>asterArrivalExcluded(pos)||dist(flight.pos,pos)<750||world.some(q=>!q.dead&&!q.docked&&dist(q.pos,pos)<(q.r||0)+120)))continue;
   const group=state.next++;
   for(const [slot,pos] of places.entries()){
    const e=createAsterTrader(fleet,roles[slot],slot,group,double,outbound,pos);

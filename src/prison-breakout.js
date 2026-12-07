@@ -112,8 +112,8 @@ function movePrisonBreakout(e,s,dt){
   steerPatrol(e,goal,Math.min(485,115+(r.clock-3)*20),dt);return true;
  }
  if(role==='ward')followWingSlot(e,dt,[45,0,-14],expeditionShip('kade'));
- else if(e.watchSlot!=null)followWingSlot(e,dt,badlandsSlots[e.watchSlot].map((n,i)=>i===2?-n:n),expeditionShip('selvedge0')||lead);
- else if(role==='tender'||e.escortSlot!=null)followWingSlot(e,dt,role==='tender'?[200,0,0]:[[-55,50,-188],[55,50,-189],[-110,60,-225]][e.escortSlot],lead);
+ else if(e.watchSlot!=null)followWingSlot(e,dt,frostlineEscortOffset(e),expeditionShip('selvedge0')||lead);
+ else if(role==='tender'||e.escortSlot!=null)followWingSlot(e,dt,frostlineEscortOffset(e),lead);
  else return null;
  return true;
 }

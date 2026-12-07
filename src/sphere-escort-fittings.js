@@ -1,0 +1,259 @@
+'use strict';
+
+// The four named pilots and eight surviving wing seats keep their own ship
+// from the St01 sortie through St03 and St03b. The mission owns their roster.
+function sphereEscortFit(role){
+ const pair=role.startsWith('sortie'),otto=role==='otto',kade=role==='kade';
+ const gun=U.guns.findIndex(g=>g.registry===(otto?'HornViper Mk I':"Death's Hand Mk I"));
+ const turret=U.guns.findIndex(g=>g.registry===(otto?'Hornviper Turret':"Death's Hand Mk I Turret"));
+ const launcher=U.secondaries.findIndex(s=>s.registry===(kade?'Catapult':'Cannonball'));
+ const rawHull=otto?5800*1.601613:kade?1600*6.580067:4200*(pair?1:2.192448);
+ return {gun,turret,launcher,guns:otto?3:4,racks:kade?1:2,oldHull:pair?(role.startsWith('sortie0')?970:680):990,
+  hull:rawHull*.15,shield:(otto?3230:pair?3948:4303.319824)*.15,regen:(otto?71.800003:pair?1:95.599998)*.15,
+  shieldType:otto?'molecular':'graviton',kits:pair?0:30};
+}
+
+function spawnSphereEscort(role,name,type,pos,options,arrival=null){
+ const state=expeditionState(),live=expeditionShip(role);
+ if(live||state.lost.includes(role))return live;
+ const fit=sphereEscortFit(role),model=Models.shipIndex(type),record=JSON.parse(JSON.stringify(state.ships[role]||arrival||{}));
+ const saved=record.escortFit,legacy=Object.keys(record).length>0&&!saved;
+ const oldHealth=record.health??(state.gateSortie?p.mission.expeditionHull?.[role]:null);
+ const health=oldHealth==null?fit.hull:saved?oldHealth:fit.hull*clamp(oldHealth/fit.oldHull,0,1);
+ const shield=record.shield==null?fit.shield:legacy?fit.shield*clamp(record.shield/150,0,1):record.shield;
+ // The original cargo records put both launchers' identical rounds in one hold.
+ // The old reserve pair carried four torpedoes. Preserve its spent fraction.
+ const reserve=legacy&&role.startsWith('sortie0')&&record.torpedoStock!=null;
+ const ammunition=reserve?Math.round(40*clamp(record.torpedoStock/4,0,1)):(record.missileStock??20*fit.racks);
+ const e=rescueActor(role,name,model,pos,fit.hull,false,options);
+ const escortFit=saved||{bots:fit.kits,bats:fit.kits};
+ escortFit.role=role;
+ const ace=!role.startsWith('sortie')&&role!=='otto';
+ escortFit.mineInterval??=(ace?10:15)*(.8+.4*Math.random());
+ escortFit.mineDelay??=escortFit.mineInterval*Math.random();
+ escortFit.rails??=Array.from({length:fit.racks},()=>{
+  const interval=ace?7.5+5*Math.random():12+6*Math.random();
+  return {interval,delay:interval*Math.random(),feed:0};
+ });
+ Object.assign(e,{escortFit,escortAce:ace,pilotLevel:13,maxHealth:fit.hull,health,shield,maxShield:fit.shield,shieldType:fit.shieldType,shieldRegen:fit.regen,
+  gunIndex:fit.gun,gunSlots:fit.guns,gunLoadout:Array(fit.guns).fill(fit.gun),turretLoadout:[fit.turret],
+  npcHull:{...U.ships.find(h=>h.model===model),mounts:fit.guns,turrets:1,powerPlant:{capacity:50000,recharge:50000}},
+  launcherIndex:fit.launcher,missileStock:ammunition,torpedoStock:0,disruptorStock:0,
+  mineStock:record.mineStock??20,cmStock:record.cmStock??20,cargo:record.cargo||{}});
+ for(const key of ['weaponBank','damageId','damageContributors','scanned','scanReport','cmCooldown','rackFeed','mountAim']){
+  if(record[key]!=null)e[key]=record[key];
+ }
+ if(e.weaponBank)e.weaponBank.recharge=npcWeaponRecharge(e);
+ if(record.fittingHealth){
+  e.fittingHealth={...record.fittingHealth};
+  if(legacy){
+   const old=U.guns.findIndex(g=>g.name==='Lucero Mk II');
+   const factor=gunConditionScale(fit.gun)/gunConditionScale(old);
+   for(let i=0;i<3;i++)if(e.fittingHealth[i]!=null)e.fittingHealth[i]*=factor;
+   if(e.fittingHealth.t0!=null){
+    const surveyed=record.scanReport?.weapons?.find(w=>w.key==='t0')?.index;
+    const prior={...e,escortFit:null,npcHull:null,gunIndex:old,gunSlots:undefined,gunLoadout:[old,old,old],turretLoadout:null};
+    const former=surveyed??npcWeaponMounts(prior,true).find(m=>m.key==='t0')?.index;
+    if(former!=null)e.fittingHealth.t0*=gunConditionScale(fit.turret)/gunConditionScale(former);
+   }
+   if(role.startsWith('sortie0')&&e.fittingHealth.launcher!=null){
+    const former=U.secondaries.find(s=>s.kind==='torpedo');
+    e.fittingHealth.launcher*=U.secondaries[fit.launcher].hitPoints/former.hitPoints;
+   }
+  }
+ }
+ if(e.scanReport)updateSphereEscortReport(e);
+ return e;
+}
+
+function updateSphereEscortReport(e){
+ const report=e.scanReport,fit=e.escortFit,rocket=U.secondaries[e.launcherIndex];
+ report.magazines=[e.missileStock+' × '+rocket.name,e.mineStock+' × Klaxon',e.cmStock+' × Whitecap',
+  fit.bots+' repair nanobots',fit.bats+' shield batteries'].join(' · ');
+ report.activity='Sphere assault · D13';
+ report.weapons=scanWeaponRows(e);
+ const working=report.weapons.find(m=>m.condition!==0);
+ Object.assign(report,{weapon:working?.name||'No operational guns',weaponClass:working?.tier,
+  hull:e.health,maxHull:e.maxHealth,shield:e.shield,shieldType:e.shieldType});
+ report.launchers=npcLauncherMounts(e,true).map(m=>({key:m.key,index:m.index,name:rocket.name,label:m.label,tier:rocket.tier,
+  condition:ceilCaseReading(100*(e.fittingHealth?.[m.key]??npcFittingStrength(m))/npcFittingStrength(m))}));
+}
+
+function sphereEscortLaunchers(e){
+ const dual=e.escortFit.role!=='kade',slot=e.escortFit.role==='otto'?3:5;
+ return Array.from({length:dual?2:1},(_,i)=>({key:i?'launcher2':'launcher',index:e.launcherIndex,
+  label:'Missile launcher · HpWeapon0'+(slot+i),launcher:true,slot:slot+i-1}));
+}
+
+function sphereEscortRack(e,key){
+ const mount=sphereEscortLaunchers(e).find(m=>m.key===key);
+ const spec=U.secondaries[mount.index],hull=vesselHullMesh(e),basis=V.basis(e.yaw,e.pitch,e.roll);
+ const socket=fixedSocket(e.model,mount.slot,false,hull),rack=fitPortableRack(hull,socket,e.scale,.39,spec,.26,false);
+ return {...rack,pos:mountToWorld(rack.offset,e.pos,basis,e.scale),basis:rack.basis.map(axis=>worldWeaponAxis(axis,basis))};
+}
+
+// The three ace pilots carry supplies but inherit repair_fighter_never.
+// Von Claussen alone has both reserves and an active repair_fighter_both.
+function sphereEscortRepair(e,type,dt){
+ const state=e.escortFit,hull=type==='hull',stock=hull?'bots':'bats',timer=hull?'botTimer':'batteryTimer';
+ const armed=hull?'botArmed':'batteryArmed';
+ const current=hull?e.health:(state.charge??e.shield),maximum=hull?e.maxHealth:e.maxShield;
+ if(state[timer]==null){
+  if(state[stock]&&current<=maximum*.2){state[timer]=.2;state[armed]=true}
+  return;
+ }
+ state[timer]-=dt;
+ if(state[timer]>1e-8)return;
+ delete state[timer];
+ if(!state[armed])return;
+ delete state[armed];state[timer]=hull?1.5:5;
+ if(maximum-current<=(hull?90:45)*.05)return;
+ state[stock]--;
+ if(e.scanReport)updateSphereEscortReport(e);
+ if(hull)e.health=Math.min(e.maxHealth,e.health+90);
+ else if(state.charge!=null)state.charge=Math.min(e.maxShield,state.charge+45);
+ else e.shield=Math.min(e.maxShield,e.shield+45);
+}
+
+// Ordinary regeneration continues behind the collapsed field until its
+// twelve-second rebuild and 15% switch-on threshold have both been met.
+function updateSphereEscort(e,dt){
+ const state=e.escortFit,rate=e.shieldRegen;
+ collapseSphereEscortShield(e);
+ if(e.escortFit.role==='otto'){sphereEscortRepair(e,'hull',dt);sphereEscortRepair(e,'shield',dt)}
+ const current=state.charge??e.shield,bank=npcWeaponBank(e);
+ const draw=1000/ShieldMarkets.reactor(e.npcHull);
+ const charging=Math.max(0,Math.min(dt,(e.maxShield-current)/rate,bank.energy/draw));
+ bank.energy-=charging*draw;
+ if(state.charge==null)e.shield=Math.min(e.maxShield,e.shield+charging*rate);
+ else{
+  state.rebuild=Math.max(0,state.rebuild-dt);state.charge=Math.min(e.maxShield,state.charge+charging*rate);
+  if(!state.rebuild&&state.charge>e.maxShield*.15){e.shield=state.charge;delete state.charge;delete state.rebuild}
+ }
+ updateNpcCountermeasures(e,dt,npcLureChance,true);
+ const victim=npcOpponent(e);
+ updateSphereEscortOrdnance(e,victim,dt);
+ fireSphereEscortGuns(e,victim,dt);
+}
+
+function collapseSphereEscortShield(e){
+ const state=e.escortFit;
+ if(state.charge==null&&e.shield<=.15*e.maxShield){
+  state.charge=e.shield;state.rebuild=12;e.shield=0;
+ }
+}
+
+function sphereEscortDispenser(e,type){
+ const spec=Hardware[type].find(h=>h.id===(type==='mine'?'klaxon':'whitecap'));
+ const craft={pos:e.pos,direction:V.basis(e.yaw,e.pitch,e.roll),mineFeed:e.escortFit.mineFeed,countermeasureFeed:e.escortFit.countermeasureFeed};
+ return ordnanceRack(type,craft,spec,e.model,e.scale,vesselHullMesh(e));
+}
+
+function updateSphereEscortOrdnance(e,target,dt){
+ const state=e.escortFit;
+ for(const rail of state.rails){
+  rail.delay=Math.max(0,rail.delay-dt);
+  rail.feed=Math.max(0,rail.feed-dt);
+ }
+ state.mineDelay=Math.max(0,(state.mineDelay||0)-dt);
+ if(!target||target===flight||!isHostile(target)||e.docked||e.cruise)return;
+ const delta=V.sub(target.pos,e.pos),range=V.len(delta);
+ const cosine=V.dot(V.basis(e.yaw,e.pitch,e.roll)[2],V.unit(delta));
+ if(e.mineStock>0&&!state.mineDelay&&range<250&&cosine<=-Math.cos(Math.PI/6)&&
+    V.len(e.vel)>20&&V.len(target.vel||[0,0,0])>10&&
+    V.dot(V.basis(e.yaw,e.pitch,e.roll)[2],V.basis(target.yaw,target.pitch,target.roll)[2])>.95){
+  const rack=sphereEscortDispenser(e,'mine'),spec=rack.spec;
+  add('mine',spec.cartridge,rack.outlet,{owner:'npc',ownerId:e.id,mineSpec:spec,
+   vel:V.add(e.vel,V.mul(rack.aft,spec.ejection)),armedAt:simTime,safeUntil:simTime+spec.ownerSafe,life:spec.lifetime,r:1.2,scale:.65});
+  state.mineFeed=(state.mineFeed||0)+1;state.mineDelay=state.mineInterval;e.mineStock--;soundAt('mine',e.pos);
+  if(e.scanReport)updateSphereEscortReport(e);
+ }
+ const ace=e.escortAce;
+ const spec=U.secondaries[e.launcherIndex],limit=Math.cos((ace?15:8)*Math.PI/180);
+ if(!e.missileStock||range>secondaryLockRange(spec)||cosine<limit)return;
+ for(const mount of npcLauncherMounts(e)){
+  const rail=state.rails[mount.key==='launcher'?0:1];
+  if(rail.delay>0||!e.missileStock)continue;
+  const rack=sphereEscortRack(e,mount.key),axis=rack.basis[2];
+  if(V.dot(axis,V.unit(V.sub(target.pos,rack.pos)))<limit)continue;
+  const motion=missileFlight(spec,axis,e.vel);
+  launchBolt(rack.pos,motion.vel,{...motion,who:'enemy',source:e.id,victim:target.id,missileModel:true,
+   missileIndex:e.launcherIndex,escortRound:state.role,escortTarget:target.expeditionRole,mount:mount.key,roundScale:.26,damage:spec.damage,shieldDamage:spec.shieldDamage,
+   weaponKind:'explosive',missileKind:spec.kind,track:spec.tracking,col:'#ef9355'});
+  e.missileStock--;rail.delay=rail.interval;rail.feed=1.4;soundAt('missile',e.pos,{kind:spec.kind});
+  if(e.scanReport)updateSphereEscortReport(e);
+ }
+}
+
+// Each barrel gets one randomized burst and rest duration. The gun bank
+// owns each weapon's mechanical refire clock and energy draw.
+function advanceSphereEscortGuns(e,dt){
+ const state=e.escortFit,ace=e.escortAce;
+ const jitter=(base,variance)=>base*(1+variance*(2*Math.random()-1));
+ if(!state.guns){
+  state.guns={};
+  for(const m of npcWeaponMounts(e,true)){
+   const variance=m.turret?(ace?.2:.4):(ace?.25:.2);
+   state.guns[m.key]={period:0,phase:0,burst:jitter(m.turret?(ace?1:3):(ace?2:3),variance),
+    rest:jitter(m.turret?(ace?2:1.5):(ace?.5:2),variance)};
+  }
+  state.rangeFactor=jitter(1.1,ace?.3:.15);
+ }
+ for(const slot of Object.values(state.guns))slot.ready=companyFireTick(slot,false,dt);
+ state.aimTime=(state.aimTime||0)-dt;
+}
+
+function fireSphereEscortGuns(e,victim,dt){
+ const state=e.escortFit,bank=e.weaponBank;
+ if(!state.guns||!bank||!victim||!isHostile(victim)||state.lastEvaluation===bank.time)return;
+ state.lastEvaluation=bank.time;
+ const gun=U.guns[e.gunIndex],turret=U.guns[e.turretLoadout[0]],range=dist(victim.pos,e.pos);
+ if(range>=state.rangeFactor*Math.max(gun.range,turret.range))return;
+ const ace=e.escortAce;
+ const point=intercept(victim,gun.projectileSpeed,e.pos)||victim.pos;
+ const frame=V.basis(victim.yaw,victim.pitch,victim.roll),key=victim.expeditionRole||victim.id;
+ if(state.aimTime<=0||state.target!==key){
+  const result=companyAimPoint(e,victim,point,(ace?2:3)*Math.PI/180,e.pos,1,ace?6:4);
+  state.aimOffset=localWeaponAxis(V.sub(result,point),frame);
+  state.target=key;state.aimTime=ace?.25:1;
+ }
+ const aim=mountToWorld(state.aimOffset,point,frame,1),axis=V.unit(V.sub(aim,e.pos));
+ updateNpcEquipment(e,axis,dt,victim);
+ fireNpcGuns(e,axis,victim,false,aim,dt);
+}
+
+// Resolve the live owner, target and decoy IDs after the sector is rebuilt.
+// A shot whose target has died keeps coasting until contact or expiry.
+function saveSphereEscortFire(run){
+ const rounds=bolts.filter(b=>(b.escortRound||b.sphereLockRole)&&b.age<b.ttl);
+ run.escortRounds=rounds.map(({source,victim,...b})=>({...b,pos:b.pos.slice(),vel:b.vel.slice()}));
+ const diverted=new Set(rounds.map(b=>b.decoy).filter(Boolean));
+ run.escortFlares=world.filter(e=>!e.dead&&e.flareSpec&&(e.ownerEntity?.escortFit||e.escortOwnerRole||diverted.has(e.id))).map(e=>({
+  id:e.id,type:e.flareSpec.id,pos:e.pos.slice(),vel:e.vel.slice(),life:e.life,age:simTime-e.ejectedAt,
+  safe:Math.max(0,e.safeUntil-simTime),escortOwnerRole:e.ownerEntity?.escortFit?.role||e.escortOwnerRole,
+  owner:e.ownerEntity?.expeditionRole||e.escortOwnerRole||(e.ownerEntity?'departed':'pilot')
+ }));
+}
+
+function restoreSphereEscortFire(run){
+ if(!run.escortRounds&&!run.escortFlares)return;
+ const flares=new Map();
+ for(const f of run.escortFlares||[]){
+  const spec=Hardware.countermeasure.find(h=>h.id===f.type);if(!spec)continue;
+  const owner=f.owner==='pilot'?null:expeditionShip(f.owner)||{id:'sphere/'+f.owner,expeditionRole:f.owner};
+  const flare=add('decoy',spec.cartridge,f.pos.slice(),{ownerEntity:owner,escortOwnerRole:f.escortOwnerRole,flareSpec:spec,vel:f.vel.slice(),life:f.life,
+   coverage:spec.radius,r:4,chance:spec.chance,ejectedAt:simTime-f.age,safeUntil:simTime+f.safe});
+  flares.set(f.id,flare.id);
+ }
+ for(const b of run.escortRounds||[]){
+  const role=b.sphereLockRole||b.escortTarget,victim=role&&expeditionShip(role),decoy=flares.get(b.decoy);
+  if(b.sphereLockRole){
+   bolts.push({...b,pos:b.pos.slice(),vel:b.vel.slice(),lock:victim?.id??-1,decoy,track:(b.decoy?decoy:victim)?b.track:0});
+   continue;
+  }
+  const tracking=(b.decoy?decoy:victim)?b.track:0;
+  bolts.push({...b,pos:b.pos.slice(),vel:b.vel.slice(),source:expeditionShip(b.escortRound)?.id??'sphere/'+b.escortRound,
+   victim:victim?.id??-1,decoy,track:tracking});
+ }
+ delete run.escortRounds;delete run.escortFlares;
+}

@@ -11,6 +11,7 @@ function selvedgeLoadout(heavy){
   mineStock:heavy?20:5,torpedoStock:heavy?2:0,selvedgeTube:heavy,vesselClass:heavy?'Vigil heavy fighter':'Concord light fighter'};
 }
 function buildBadlandsWatch(s){
+ if(s.vigilFold?.watchDeparted)return;
  const watch=surveyFormation([25592,0,73980],[-.35,0,.85,0]),guard=selvedgeLoadout(true);
  const freshWatch=!expeditionShip('selvedge0');
  for(const [i,name] of selvedgeNames.entries()){
@@ -126,49 +127,79 @@ function visitBadlandsQuay(port,r,basis,t=worldClock){
 
 const foldCallSeconds={package:4.56,away:7.84,brim:4.80,dish:8.16,passage:7.68,collector:5.76,silence:4.64,lowEnd:5.36,lowLight:4.48,needle:5.44,quiet:7.44,scramble:6.08,unmask:4.32,blind:8.96,crossingBook:7.28,crossingNames:1.92,crossingBlank:5.92,oldPaint:5.92,permit:4.64,gauge:4.88,lampTest:7.60};
 function badlandsFoldOrders(s){
- if(s.phase==='start')return ['Join Strider’s flight outside the repair berth.','Four watch fighters are leaving with the captain.'];
+ if(s.phase==='start')return ['Await the departure orders.','Four watch fighters are leaving with the captain.'];
  if(s.phase==='open')return ['Enter the inner Badlands fold.','The far end is five kilometres below this one.'];
- return ['Take Kade and Ward to the inner fold.',s.vigilFold.waiting?'Holding at the fold for Kade.':'Strider is taking Selvedge flight to collect his cruisers.'];
+ return ['Fly to the inner Badlands fold.','Strider is taking Selvedge flight to collect his cruisers.'];
+}
+function striderWatchMember(e){
+ return e&&(e.expeditionRole==='striderFighter'||(e.expeditionRole&&e.watchSlot!=null));
+}
+function updateStriderWatchLife(s,beats){
+ const r=s.vigilFold;
+ if(!beats||r.splitAt==null||r.watchDeparted)return;
+ const captain=expeditionShip('striderFighter');
+ if(!captain)return;
+ const delta=V.sub(captain.pos,flight.pos),range=V.len(delta);
+ const forward=V.basis(flight.yaw,flight.pitch,flight.roll)[2];
+ if(range<=2500||(range<=4000&&V.dot(forward,delta)>=range*Math.cos(35*Math.PI/180))){
+  r.watchLife=50;return;
+ }
+ const rate=Math.min(15,1+(range-2500)*.01);
+ r.watchLife=(r.watchLife??50)-rate*beats;
+ if(r.watchLife>=0)return;
+ r.watchLife=0;
+ if(striderWatchMember(target())||(flight.autoMode==='formation'&&striderWatchMember(getE(flight.auto))))return;
+ r.watchDeparted=true;
+ for(const e of expeditionShips())if(striderWatchMember(e)){e.dead=true;delete s.ships[e.expeditionRole]}
+ save();
 }
 function updateBadlandsFold(s,dt){
  const r=s.vigilFold,hole=rescuePortal();if(mode!=='flight'||transit)return;
- r.clock+=dt;
+ const previousBeat=Math.floor(r.clock);r.clock+=dt;
+ updateStriderWatchLife(s,Math.floor(r.clock)-previousBeat);
  if(r.clock>=7)queueFlightOrders(r,'package','away','brim');
  if(s.phase==='start'&&r.heard.includes('brim')){
   r.splitAt=r.clock;rescuePhase('course');
  }
+ // dst_sathole watches the pilot independently of the four-line satellite
+ // briefing. Finish an active transmission before giving the mouth call.
+ if(r.splitAt!=null&&dist(hole.pos,flight.pos)<4000&&!r.heard.includes('lowEnd')&&!r.calls.includes('lowEnd')){
+  r.calls.splice(radio?.orderBook===r&&radio.flightOrder===r.calls[0]?1:0,0,'lowEnd');
+  save();
+ }
  if(r.splitAt!=null&&r.clock-r.splitAt>=5)queueFlightOrders(r,'dish','passage','collector','silence');
- if(r.splitAt!=null&&dist(hole.pos,flight.pos)<=4000&&r.heard.includes('silence'))queueFlightOrders(r,'lowEnd');
  playFlightOrders(r,rescueTalk,foldCallSeconds);
  if(s.phase!=='open'&&r.heard.includes('lowEnd'))rescuePhase('open');
- if(r.waiting&&s.phase==='open'&&vigilWingReady(hole)){
+ // Honor any F3 request held by an older pilot under the former escort rule.
+ if(r.waiting){
   delete r.waiting;if(inInteractionRange(hole,flight.pos))maneuver('dock',hole);save();
  }
 }
 function moveBadlandsFold(e,s,dt){
  const r=s.vigilFold,role=e.expeditionRole,watch=expeditionShip('selvedge0'),captain=expeditionShip('striderFighter');
  if(role==='kade'||role==='ward'){
-  followWingSlot(e,dt,role==='kade'?[-45,0,-14]:[45,0,-14]);return true;
+  if(!r.heard.includes('package')&&s.phase==='start'){e.vel=[0,0,0];return true}
+  followWingSlot(e,dt,frostlineWingOffset(badlandsSlots[role==='kade'?1:2]));return true;
  }
  if(!watch||!captain)return false;
  if(r.splitAt==null){
   if(e===watch)steerPatrol(e,slateSurveyPoint(25755,-100,74230),115,dt);
   else{
    const slot=e===captain?4:e.watchSlot;
-   followWingSlot(e,dt,[badlandsSlots[slot][0],0,-badlandsSlots[slot][2]],watch);
+   followWingSlot(e,dt,frostlineWingOffset(badlandsSlots[slot]),watch);
   }
   return true;
  }
  if(e===captain){
-  const relay=slateSurveyPoint(-16419,0,75074),approach=V.unit(V.sub(laneRoutePort('Buffalo Base').pos,relay));
+  const relay=world.find(q=>q.cressetRelay).pos,approach=V.unit(V.sub(laneRoutePort('Buffalo Base').pos,relay));
   const speed=Math.min(680,105+36*(r.clock-r.splitAt));
   if(!r.clearedQuay){
    // The direct turn from the assembly point to the relay cuts through the mining rock.
    // Drop the whole formation beneath the crane before laying in the westbound course.
    if(steerPatrol(e,slateSurveyPoint(25750,-490,74340),speed,dt)){r.clearedQuay=true;save()}
-  }else steerPatrol(e,V.add(relay,V.mul(approach,900)),speed,dt);
+  }else steerPatrol(e,V.add(relay,V.mul(approach,1000)),speed,dt);
  }else{
-  const slot=badlandsSlots[e.watchSlot+1];followWingSlot(e,dt,[slot[0],0,-slot[2]],captain);
+  followWingSlot(e,dt,frostlineWingOffset(badlandsSlots[e.watchSlot+1]),captain);
  }
  return true;
 }
@@ -198,13 +229,12 @@ function buildBadlandsArray(s){
  if(!expeditionShip('strider'))for(const mine of r.mines||[])if(!world.some(e=>e.badlandsMine===mine.key&&!e.dead))addBadlandsMine(mine);
  const fleet=surveyFormation([60040,-400,19577],[.8,0,-.6,0]);
  const screen=selvedgeLoadout(false),heavy=selvedgeLoadout(true);
- const cruiserSlots=[[-100,0,0],[100,0,0]];
  for(const [i,role] of ['strider','tender'].entries()){
   const already=!!expeditionShip(role)||!!s.ships[role];
-  const ship=rescueCruiser(role,i?'CNS Downriver':'CNS Greyfin',fleet.position(cruiserSlots[i]));
+  const ship=rescueCruiser(role,i?'CNS Downriver':'CNS Greyfin',fleet.position(frostlineCruiserSeats[i]));
   if(ship&&!already){ship.yaw=fleet.yaw;ship.pitch=fleet.pitch}
  }
- for(const [i,slot] of [[-55,50,188],[55,50,189],[-110,60,225]].entries())
+ for(const [i,slot] of frostlineCruiserSeats.slice(2).entries())
   arrayFormationShip('cruiserEscort'+i,'Greyfin escort '+(i+1),fleet,slot,285,screen,{arrayEscort:true,escortSlot:i,cloak:r.watchArrived?0:1});
  if(r.watchArrived){
   const wing=surveyFormation([60575,-300,18978],[.7,0,-.7,0]);

@@ -1,0 +1,58 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {game} from '../scripts/play/seed-chapter.mjs';
+
+function returnToHearth(){
+ const {run}=game({startFree:false});
+ run(`mountViewer=()=>{};p=newPilot('classic');Object.assign(p,{chapter:12,system:'Omicron Minor',port:'Toledo'});
+ spawnLocal();startMission('story',12,{signed:true});
+ Object.assign(p,{system:'Omicron Major',port:null,folioMounted:true});
+ Object.assign(p.mission,{step:7,system:p.system,sphereRevision:1,insideWall:true,sphereWing:{}});
+ delete p.mission.evacLine;spawnLocal();enterFlight();
+ beginSphereFilm(expeditionState());finishSphereFilm(expeditionState());`);
+ return run;
+}
+
+for(const choice of ['keep','later']){
+ test('the homecoming resumes each saved line and keeps the '+choice+' reply in the pilot log',()=>{
+  const run=returnToHearth(),credits=run('p.credits');
+  for(let i=0;i<17;i++){
+   const line=run("evacuationLine('home')"),screen=run('ui.innerHTML');
+   run("startPilot('classic')");
+   assert.equal(run('ui.innerHTML'),screen,'restoring '+line);
+   assert.equal(run('lastPortTab'),'evac');
+   assert.equal(run('p.credits'),credits);
+   const history=run('hearthReunionLog()');
+   if(['bulletin','pardon'].includes(line))assert.equal(history,'');
+   else {
+    assert.match(history,/Solitary Star/);
+    assert.match(history,/Hasumi/);
+    if(run('p.orderContact===undefined')){
+     assert.doesNotMatch(history,/I (took|left) Orrel’s number/);
+     assert.equal(run("reportNote({id:'pardon'})"),'');
+    }
+   }
+   run("evacuationAction("+JSON.stringify(line==='terms'?choice:'next')+")");
+  }
+  assert.equal(run('lastPortTab'),'concourse');
+  assert.equal(run('p.mission'),null);
+  run("for(let i=0;i<55;i++)log('Flight receipt '+i);save();startPilot('classic');logPage()");
+  const record=run('ui.innerHTML');
+  assert.equal(record.split('Hearth · After the watch').length,2);
+  assert.match(record,choice==='keep'?/I took Orrel’s number/:/I left Orrel’s number/);
+  assert.equal(run('p.credits'),credits+20000);
+  assert.equal(run('p.rank'),18);
+  assert.equal(run('p.port'),'Manhattan');
+ });
+}
+
+test('a completed legacy pilot can read the homecoming without inferring a private reply or settling twice',()=>{
+ const {run}=game({startFree:false});
+ run(`mountViewer=()=>{};p=newPilot('classic');Object.assign(p,{chapter:13,port:'Manhattan',credits:235,rep:{'Liberty Navy':-17}});
+ spawnLocal();save();startPilot('classic');logPage()`);
+ assert.match(run('ui.innerHTML'),/von Kessel/);
+ assert.doesNotMatch(run('ui.innerHTML'),/I (took|left) Orrel’s number/);
+ assert.ok(run("p.credits===235&&p.rep['Liberty Navy']===-17&&p.orderContact===undefined"));
+ run("p=newPilot('free');p.chapter=13;logPage()");
+ assert.doesNotMatch(run('ui.innerHTML'),/Hearth · After the watch/);
+});

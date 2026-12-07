@@ -135,7 +135,7 @@ function inspectPatrolStores(e,mine){
  if(Number.isInteger(e.launcherIndex))bins.unshift(['launcher/'+e.launcherIndex,e.missileStock]);
  const rows=[];
  for(const [id,count] of bins){
-  const item=cartridges.get(id);if(!item)continue;
+  const item=cartridges.get(id);if(!item||count==null)continue;
   rows.push(count+' × '+item.name);if(count>0)observeCartridge(item,'Ship scan');
   if(item.type==='launcher')observeWare('launcher',item.index,'Ship scan');
  }

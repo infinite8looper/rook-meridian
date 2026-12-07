@@ -4,7 +4,7 @@ const rift5Point=pos=>nativeWreckPoint('Omega-5',pos);
 function chartedRift5(){return p.system==='Omega-5'&&!!p.rift5FieldSurvey&&chartedOuterWrecks()}
 nativeWreckCharts['Omega-5'].place=(restore,arrival)=>{
  if(!p.rift5FieldSurvey&&(p.mission||p.port===sys().planet||restore&&p.loc&&!p.port&&!arrival))return;
- p.rift5FieldSurvey=1;
+ p.rift5FieldSurvey=1;setupRift5Bases(restore,arrival);
  world=world.filter(e=>e.kind!=='planet'&&(e.kind!=='rock'||!/^Asteroid \d+$/.test(e.name)));
 };
 
@@ -39,7 +39,7 @@ const rift5Fields=[
   driftSpeed:.2,driftSpin:.3}
 ];
 
-function drawRift5Chart(g,coord,scale,zone){
+function drawRift5Chart(g,coord,scale,zone,labelZone){
  const mines=zone.kind==='minefield';
  const outline=(at,rx,rz,angle=0)=>{
   const [x,y]=coord({pos:rift5Point(at)});
@@ -57,8 +57,7 @@ function drawRift5Chart(g,coord,scale,zone){
  g.fillStyle=mines?'#ed685820':'#769e9a20';g.fill('evenodd');
  g.strokeStyle=mines?'#ed685888':'#769e9a88';g.setLineDash([4,4]);g.stroke();
  if(mines){
-  const [x,y]=coord({pos:rift5Point(rift5Clearing)});g.font='10px ui-monospace,monospace';
-  g.fillStyle='#eed8bc';g.fillText('Silent Front clearing',x-46,y-5);
+  const [x,y]=coord({pos:rift5Point(rift5Clearing)});labelZone('Silent Front clearing',x,y);
  }
  g.restore();
 }

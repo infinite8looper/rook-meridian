@@ -92,6 +92,7 @@ function flyLanternRaid(e,s,dt){
  if(e.outlawRole==='inbound'){steerLanternApproach(e,berthFrame(port).exit,180,dt);return true}
  if(s.open&&e.outlawRole==='kade'){
   const hole=laneRoutePort('hole:Manchester');
+  holdHoleTerminal(hole,e.pos);
   if(dist(e.pos,hole.pos)<55){effect3D('jump',e.pos,30);e.docked=true;s.departed=true;save()}
   else steerPatrol(e,hole.pos,475,dt);
   return true;

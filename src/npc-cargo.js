@@ -14,25 +14,29 @@ function npcCargo(e){
  return e.cargo;
 }
 function npcCargoText(e){const entries=Object.entries(npcCargo(e));return entries.length?entries.map(([name,count])=>count+' × '+name).join(', '):'Empty commodity hold'}
-function hasShipManifest(e){return !!e&&(e.tidalGuns||e.depotTube||e.freightSlot!==undefined||e.prisonBatteries||e.stationGuns||e.shelfBerth||e.boardHauler||e.boardTender||['enemy','traffic'].includes(e.kind))}
+function hasShipManifest(e){return !!e&&(surveyedBuiltGate(e)||e.tidalGuns||e.depotTube||e.freightSlot!==undefined||e.prisonBatteries||e.stationGuns||e.shelfBerth||e.boardHauler||e.boardTender||['enemy','traffic'].includes(e.kind))}
 // Both original scanner models read ship cargo at 2,000 m. Contract instruments
 // that authenticate a permit, seal or drive serial still require a close reading.
 const cargoScannerRange=2000;
 function inInspectionRange(e){return dist(e.pos,flight.pos)<=700+e.r}
 function canScanShip(e){return hasShipManifest(e)&&!e.dead&&!e.docked&&e.watchArrival==null&&sensorVisible(e)&&!transit&&!warp&&dist(e.pos,flight.pos)<=cargoScannerRange+e.r}
 function scanCargoText(report){const rows=Object.entries(report.cargo);return rows.length?rows.map(([name,count])=>count+' × '+name).join(', '):'Empty commodity hold'}
-function scanShip(e){
- if(!canScanShip(e)){notify('Scan unavailable · select a ship within '+displayDistance(cargoScannerRange));return false}
- if(isWalkerRig(e))return scanWalkerRig(e);
- if(e.stationGuns||e.shelfBattery||e.shelfBerth)return scanShelfWorks(e);
- if(!e.tidalGuns)prepareNpc(e);
- const hull=U.ships[e.hullIndex??e.model];
- const heavy=twinBatteryShip(e);
- const weapons=npcWeaponMounts(e,true).map(m=>{
+function scanWeaponRows(e,heavy=twinBatteryShip(e)){
+ return npcWeaponMounts(e,true).map(m=>{
   const g=m.spec||U.guns[m.index],rate=m.spec?1/g.refire:heavy?Number((1/batteryRefireTime(e,g)).toFixed(2)):g.rate;
   const remaining=e.fittingHealth?.[m.key];
   return {key:m.key,label:m.label,index:m.index,name:g.name,tier:g.tier,rate,range:g.range,condition:remaining==null?undefined:ceilCaseReading(100*remaining/npcFittingConditionScale(m))};
  });
+}
+function scanShip(e){
+ if(!canScanShip(e)){notify('Scan unavailable · select a ship within '+displayDistance(cargoScannerRange));return false}
+ if(surveyedBuiltGate(e))return scanBuiltGate(e);
+ if(isWalkerRig(e))return scanWalkerRig(e);
+ if(e.stationGuns||e.shelfBattery||e.shelfBerth)return scanShelfWorks(e);
+ if(!e.tidalGuns)prepareNpc(e);
+ const hull=npcHullSpec(e);
+ const heavy=twinBatteryShip(e);
+ const weapons=scanWeaponRows(e,heavy);
  const gun=weapons.find(m=>m.condition!==0);
  e.scanStarted=simTime;e.scanned=true;e.scanReport={time:simTime,weapons,capacitor:heavy?null:Math.round(e.weaponBank?.energy??100),cargo:{...npcCargo(e)},ship:isCedarDestroyer(e)?e.name+' · Naval destroyer':heavy?e.vesselClass||e.name:hull?.name||e.name,role:e.structure?'Installation':e.capital?'Capital ship':hull?.role||'Ship',faction:e.faction||'Unidentified',weapon:gun?.name||'No operational guns',weaponClass:gun?.tier,shield:e.shield||0,shieldType:e.shieldType||'Unidentified',hull:e.health,maxHull:e.maxHealth};
  if(hasTargetableFittings(e)||cedarGunLayout(e)){
@@ -68,13 +72,17 @@ function scanShip(e){
   e.scanReport.ship=e.claimArmored?'Armored transport':e.largeTrain?'Long freight train':'Freight train';e.scanReport.role=e.claimArmored?'Bonded cargo carrier':'Ore carrier';e.scanReport.destination=claimFreightPort(e)?.name;
   const phase=e.claimVisit?.phase;e.scanReport.activity=phase?({dock:e.claimArmored?'Entering receiving bay':'Coupling',unload:'Discharging cargo',load:'Taking on cargo',release:e.claimArmored?'Backing out of receiving bay':'Clearing the moor'})[phase]:e.claimPassage?'Crossing the jump gate':'Hauling on the claim route';
  }
- if(e.tidalGuns)Object.assign(e.scanReport,{ship:e.vesselClass,role:'Capital ship',shieldType:'No shield fitted',capacitor:null});
+ if(e.tidalGuns||e.tidalPursuit)Object.assign(e.scanReport,{ship:e.vesselClass,role:'Capital ship',shieldType:e.shield>0?e.scanReport.shieldType:'No shield fitted',capacitor:null});
  if(e.prisonBatteries)Object.assign(e.scanReport,{ship:e.vesselClass,role:'Prison transport',shieldType:'No shield fitted'});
  if(e.freightPods)Object.assign(e.scanReport,{ship:e.vesselClass,role:e.convoy||e.freightSlot!==undefined?'Convoy transport':'Freight transport',destination:DisplayNames.text(getE(e.routeDestination)?.name||'Pittsburgh')});
  if(e.freightCrew)e.scanReport.pilot=freightCrews[e.freightCrew].speaker;
  if(e.walkerPacket)e.scanReport.destination=e.packetOutbound||e.npcPort?.phase==='launch'?laneRoutePort(packetRoute(e).fold)?.name:packetRoute(e).hub;
+ if(e.cityGun!=null)Object.assign(e.scanReport,{ship:e.name,shieldType:'No shield fitted',capacitor:null});
+ if(e.cityPatrol)Object.assign(e.scanReport,{role:e.passSlot?'Assault wing':'Assault leader',activity:(e.cruise?'Cruise approach':e.outerRaid!=null?'Outer sphere patrol':'City defense')+' · D10',magazines:sphereInterceptorStores(e)});
+ if(e.escortFit)updateSphereEscortReport(e);
+ if(e.outerGuard!=null)Object.assign(e.scanReport,outerGuardReport(e));
  if(e.frontierSlot!=null){
-  Object.assign(e.scanReport,{ship:'Choir interceptor',role:'Assault fighter',shieldType:'No shield fitted'});
+  Object.assign(e.scanReport,{ship:'Choir interceptor',role:'Assault fighter',activity:'Frontier patrol · D19',magazines:'No shield batteries or repair nanobots',shieldType:'No shield fitted'});
   for(const registry of ['Nomad Energy Blaster','Nomad Energy Cannon']){
    const index=U.guns.findIndex(g=>g.registry===registry);
    e.scanReport.cargo[U.guns[index].name]=1;observeWare('gun',index,'Scanned interceptor hold');

@@ -4,10 +4,10 @@ Rook Meridian is an open-source browser game by [infinite8looper studios](https:
 
 ## Run the game
 
-Use Node.js 22 or newer for validation. Serve the checkout with Python and open [the local game](http://127.0.0.1:8080/).
+Use Node.js 22 or newer. The preview server supports saved radio positions and scrubbing through review videos. Open [the local game](http://127.0.0.1:8080/).
 
 ```sh
-python3 -m http.server 8080 --bind 127.0.0.1
+npm run preview
 ```
 
 Edit the source under `src/` and the files under `assets/`. Run the checks below before submitting a pull request. The build produces the static Pages site in `dist/`. The game also runs directly from the repository root.
@@ -52,6 +52,6 @@ npm run previews
 
 For a new picture, register a pilot, mission cue, camera and in-game action in `scripts/previews/`. Open the resulting frame and check that the caption describes the action on screen. For a recording, drive the simulation through the event and capture its frames and browser audio. Source illustrations and voice casting references belong in production notes.
 
-Link gameplay media in the README and other documentation to its published Pages path. `npm run check` verifies that each link has a capture recipe. Pages records the full gallery, crossing and audio for each deployment. It distributes gallery scenes across runners by frame count and keeps each film on a single browser timeline. The crossing worker also captures both gate stills. Each worker attaches the game revision, bundle hash and file hashes to its recordings. The publishing job verifies the bytes for every registered preview before it uploads the site. The capture receipt in `dist/previews/captures.json` records the revision, browser bundle hash and file hashes. After deployment, the workflow writes those file hashes into documentation URLs so an updated image also gets a new URL in GitHub’s image cache.
+Link gameplay media in the README and other documentation to its published Pages path. `npm run check` verifies that each link has a capture recipe. Pages records the full gallery, crossing and audio for each deployment. It distributes gallery scenes across runners by frame count and keeps each film on a single browser timeline. The crossing worker also captures both gate stills. Each worker records the checkout revision and hashes the game it actually served, including its scripts, HTML, textures, fonts and voices. Local captures made while these inputs or their recipes are being edited carry a `-worktree` revision. Each worker also hashes the capture scripts it used. Before publishing, the assembly job checks that the game, the capture scripts and every recorded file match their receipts. The public receipt is `dist/previews/captures.json`. After deployment, the workflow writes those file hashes into documentation URLs so an updated image also gets a new URL in GitHub’s image cache.
 
 Set `CHROME_BIN` for a custom Chrome installation or `ROOK_CDP_URL` for a dedicated capture browser.

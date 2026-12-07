@@ -14,7 +14,7 @@ function visit(){
 }
 const json=(run,expr)=>JSON.parse(run('JSON.stringify('+expr+')'));
 
-test('Galileo encounters use the translated off-center 4 km sphere, D9 weights and a saved ten-second clock',()=>{
+test('Galileo encounters use the translated off-center 4 km sphere and an older pilot’s saved ten-second clock',()=>{
  const run=visit();
  assert.ok(run("dist(asterGalileoCenter,asterPoint([33697,0,-7286]))===0&&dist(asterGalileoCenter,hole().pos)>490"));
  assert.ok(run("flight.pos=V.add(asterGalileoCenter,[0,4000.01,0]);draw([0]);!p.asterTraffic"));
@@ -56,7 +56,8 @@ test('a scanned defense wing keeps its native fittings, formation, cargo demand 
 test('the solo trader flies to Ames, reloads at its small berth, changes freight, and exits at the hole',()=>{
  const run=visit();run("draw([.3,.1]);const original=hackers()[0];flight.pos=V.add(original.pos,[0,80,0]);");
  assert.ok(run("scanShip(original)&&original.scanReport.role==='Independent trader'&&original.scanReport.destination===port().name&&Object.keys(original.cargo).length===0&&asterHackerGoods.includes(original.asterHackerGood)"));
- assert.ok(run("const birth=original.pos.slice();for(let i=0;i<80;i++)move(original,.05);dist(original.pos,birth)>1500&&dist(original.pos,port().pos)<dist(birth,port().pos)"));
+ assert.ok(run("const birth=original.pos.slice();for(let i=0;i<80;i++)move(original,.05);!original.cruise&&Math.abs(original.cruiseCharge-4)<1e-6"));
+ assert.ok(run("for(let i=0;i<100;i++)move(original,.05);original.cruise&&dist(original.pos,birth)>1500&&dist(original.pos,port().pos)<dist(birth,port().pos)"));
  assert.ok(run("let t=original;for(let i=0;i<5000&&t.asterVisit?.phase!=='service';i++)move(t,.1);t.asterVisit?.phase==='service'&&t.asterVisit.slot<'E'&&t.docked"));
  assert.ok(run("move(t,2);const berth=JSON.stringify([t.pos,t.asterVisit,t.cargo]);reload();t=hackers()[0];t.docked&&JSON.stringify([t.pos,t.asterVisit,t.cargo])===berth"));
  assert.ok(run("for(let i=0;i<2000&&t.asterLeg!=='hole-trade';i++)move(t,.1);const [good,count]=Object.entries(t.cargo)[0];t.asterDestination==='Galileo'&&asterHackerGoods.includes(good)&&CommodityMarkets.stock('Kepler',port().name).includes(good)&&good===original.asterHackerGood&&count===35"));
@@ -68,7 +69,7 @@ test('the solo trader flies to Ames, reloads at its small berth, changes freight
 
 test('ordinary free flight spawns and steers the local wing without an overlapping ambient raider',()=>{
  const run=visit();
- run("Math.random=()=>.19;spawnClock=-1;const fly=n=>{for(let i=0;i<n;i++)updateFlight(.05)};fly(199);");
+ run("Math.random=()=>.19;spawnClock=-1;const fly=n=>{for(let i=0;i<n;i++)updateFlight(.05)};fly(59);");
  assert.equal(run('hackers().length'),0);
  assert.ok(run("fly(2);hackers().length===2&&!world.some(e=>e.ambientRaider&&!e.dead)"));
  assert.ok(run("const leader=hackers()[0],origin=leader.pos.slice();fly(20);dist(origin,leader.pos)>65"));

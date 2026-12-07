@@ -45,6 +45,7 @@ function placeGreyhavenHorizon(restore,arrival){
  placeChartedPlanet(laneRoutePort('Leeds'),48000,1.06,-.22);
 }
 function placeGreyhavenSmog(){
+ if(chartedOuterWrecks())hazardZones.push({name:'LD-14 waste ground',kind:'radiation',pos:[-38713,0,-67918],r:8000,dose:.96});
  hazardZones.push({name:'East Greyhaven smog',kind:'smog',pos:[48525,0,59572],axes:[25000,10000,20000],
   cos:Math.cos(30*Math.PI/180),sin:Math.sin(30*Math.PI/180),color:'#44210f',visibility:2000,
   pockets:[{pos:[34583,0,57636],r:2500,edge:.2,visibility:9000},
@@ -137,13 +138,18 @@ function updateGreyhavenHome(s){
 }
 
 const tobinHomeLines=['shopWait','host','shopKnight','shopRaised','shopTease','shopClear','intro','shopStranger','shopRefuge','shelter','shopStone','shopRack','notes','shopSearch','shopKnew','shopWork','thanks','shopCost','shopCoat','shopJoke','shopLast'];
+function tobinDoorSpeechTime(visit,key){
+ const time=AudioDeck.recordedTime?.(key);
+ if(Number.isFinite(time))visit.speechLead=time-visit.age;
+ return clamp(visit.age+(visit.speechLead||0),0,senetDoorSeconds);
+}
 function showTobinHome(){
  const m=p.mission,visit=m.shopVisit,key=tobinHomeLines[m.quillLine||0],[actor,line]=quillTalk[key];
  const panel=key==='shopRack',last=key==='shopLast';
  mode='station';page='station';lastPortTab='expedition';clearTimeout(notify.timer);$('#toast').classList.remove('show');
  prepareTobinRoom();setBackdrop('');overlay.style.display='none';counter.view=null;
  for(const art of ['senet-fieldwork','senet-skin','hearth-bar-cast','hearth-bar-workwear','kade-skin','tobin-panel-docket','golden-anchor-sample'])Art.cache('art/'+art+'.webp');
- if(visit.key!==key){visit.age=0;visit.key=key}
+ if(visit.key!==key){visit.age=0;visit.key=key;delete visit.speechLead}
  if(panel){counter.heading=visit.heading??-.16;counter.tilt=visit.tilt??.33;counter.zoom=visit.zoom??1;counter.spin=visit.spin??false;}
  ui.className='hearth-meeting motor-pool-visit'+(panel?' tobin-inspection':'');
  ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Greyhaven</span><h1>Tobin’s equipment shop</h1></div>'+button('Flight menu','pause','smallBtn')+'</header>'+
@@ -152,7 +158,9 @@ function showTobinHome(){
  if(panel){
    bindModelControls($('#modelbox'));
  }
- renderTobinHome(0);ensurePadFocus();AudioDeck.speak(line,actor);save();
+ const offset=key==='shopClear'?clamp(visit.age+(visit.speechLead||0),0,senetDoorSeconds):0;
+ if(key!=='shopClear'||offset<senetDoorSeconds)AudioDeck.speak(line,actor,offset);
+ renderTobinHome(0);ensurePadFocus();save();
 }
 function updateTobinHome(dt){
  const m=p.mission,visit=m.shopVisit,key=tobinHomeLines[m.quillLine||0];
@@ -162,5 +170,6 @@ function updateTobinHome(dt){
    Object.assign(visit,{heading:counter.heading,tilt:counter.tilt,zoom:counter.zoom,spin:counter.spin});
  }
  renderTobinHome(dt);
- if(key!=='shopRack'&&key!=='shopLast'&&visit.age>=Math.max(3.5,quillTalk[key][1].length*.065)&&!AudioDeck.isSpeaking())expeditionRoomAction('next');
+ const lineSeconds=key==='shopClear'?Math.max(senetDoorSeconds,quillTalk[key][1].length*.065):quillTalk[key][1].length*.065;
+ if(key!=='shopRack'&&key!=='shopLast'&&visit.age>=Math.max(3.5,lineSeconds)&&!AudioDeck.isSpeaking())expeditionRoomAction('next');
 }

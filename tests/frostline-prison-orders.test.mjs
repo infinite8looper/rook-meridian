@@ -1,0 +1,75 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {game} from '../scripts/play/seed-chapter.mjs';
+
+test('completed gate clearance points at the gate while the pilot continues targeting a relief fighter',()=>{
+ const {run}=game({startFree:false});
+ run(`p=newPilot('classic');Object.assign(p,{chapter:10,system:'New York',port:null,hearthSurvey:1,zone21Survey:1,vigilSurvey:1});
+ p.mission={source:'story',index:10,step:5,system:p.system,rescueRevision:1,foldCrossed:true};
+ spawnLocal();enterFlight();let s=expeditionState(),r=s.vigilArray;
+ Object.assign(r,{clock:300,deployed:8,watchArrived:10,convoyAt:180,gateWatch:true,hackAt:245,unlockedAt:295,heard:['codes','accepted']});
+ rescuePhase('codes');focusId=expeditionShip('gatewing2').id;updateFrostlineWatch(s,0);`);
+ assert.equal(run("s.phase==='open'&&getE(objectiveId)===rescueGate()"),true);
+ assert.equal(run('target().expeditionRole'),'gatewing2');
+ run("save();startPilot('classic')");
+ assert.equal(run("getE(objectiveId)===rescueGate()&&target().expeditionRole==='gatewing2'"),true);
+});
+
+test('Strider’s completed course transmission directs the pilot to the prison before the fleet arrives',()=>{
+ const {run}=game({startFree:false});
+ run(`p=newPilot('classic');
+ Object.assign(p,{chapter:10,system:'Alaska',port:null,prisonSurvey:1});
+ const prisonWing=Object.fromEntries(['strider','tender','kade','ward','selvedge0','cruiserEscort0'].map(role=>[role,{}]));
+ p.mission={source:'story',index:10,step:6,system:p.system,rescueRevision:1,prisonWing};
+ spawnLocal();enterFlight();
+ let s=expeditionState(),r=s.prisonArrival;
+ const marks=()=>expeditionShips().filter(missionMarked).map(e=>e.expeditionRole).sort().join(',');
+ const prison=()=>laneRoutePort('Prison Station Mitchell');
+ const until=condition=>{for(let i=0;i<700&&!condition();i++){updateRadio(.1);updateRescueFlight(.1)}if(!condition())throw Error(s.phase)};
+ const reopen=()=>{save();startPilot('classic');s=expeditionState();r=s.prisonArrival};
+ const targetRole=()=>target()?.expeditionRole;`);
+ assert.equal(run('marks()'),'kade,strider,ward');
+ assert.equal(run('rescueObjective()'),null);
+ run("focusId=expeditionShip('tender').id;until(()=>r.heard.includes('wardAir'));");
+ assert.equal(run('rescueObjective()'),null);
+ run('until(()=>r.orderedAt!=null)');
+ assert.equal(run('rescueOrders()[0]'),'Fly to the prison station.');
+ assert.equal(run('r.reached==null&&getE(objectiveId)===prison()'),true);
+ assert.equal(run('targetRole()'),'tender');
+ run('reopen()');
+ assert.equal(run('getE(objectiveId)===prison()'),true);
+ assert.equal(run('targetRole()'),'tender');
+ assert.equal(run('marks()'),'kade,strider,ward');
+ run("expeditionShip('strider').pos=V.add(prison().pos,[0,0,6000]);updateRescueFlight(.1)");
+ assert.equal(run('r.reached==null'),true);
+ run("expeditionShip('strider').pos=V.add(prison().pos,[0,0,5999]);updateRescueFlight(.1)");
+ assert.equal(run('rescueOrders()[0]'),'Fly to the prison station.');
+ run("until(()=>r.heard.includes('port'));reopen()");
+ assert.equal(run('rescueOrders()[0]'),'Dock at the visitors’ ward.');
+ assert.equal(run('targetRole()'),'tender');
+ run("expeditionShip('kade').docked=true");
+ assert.equal(run('marks()'),'strider,ward');
+});
+
+test('each prison formation follows its own approach spheres and holds on its arrival bearing after Continue',()=>{
+ const {run}=game({startFree:false});
+ run(`p=newPilot('classic');Object.assign(p,{chapter:10,system:'Alaska',port:null,prisonSurvey:1});
+ const prisonWing=Object.fromEntries(['strider','tender','kade','ward','selvedge0','selvedge1'].map(role=>[role,{}]));
+ p.mission={source:'story',index:10,step:6,system:p.system,rescueRevision:1,prisonWing};spawnLocal();enterFlight();
+ let s=expeditionState(),r=s.prisonArrival;
+ Object.assign(r,{clock:50,departed:10,reached:44,orderedAt:20});
+ const captain=()=>expeditionShip('strider'),watch=()=>expeditionShip('selvedge0');
+ const port=()=>laneRoutePort('Prison Station Mitchell'),first=[64875,-300,15980],last=[65050,-100,14975];
+ captain().pos=V.add(port().pos,[1500,0,0]);watch().pos=V.add(first,[0,0,1150]);
+ const advance=(ship,n)=>{for(let i=0;i<n;i++)movePrisonEscort(ship(),s,.1)};
+ const reopen=()=>{save();startPilot('classic');s=expeditionState();r=s.prisonArrival};
+ advance(captain,15);advance(watch,4);`);
+ assert.equal(run('r.cruiserSlow&&r.watchTurn&&V.len(captain().vel)<=100'),true);
+ assert.ok(Math.abs(run('dist(watch().pos,first)')-1000)<.1);
+ run('reopen();advance(captain,100);advance(watch,600)');
+ assert.ok(Math.abs(run('dist(watch().pos,last)')-300)<.1);
+ assert.ok(run('dist(captain().pos,V.add(port().pos,[1000,0,0]))')<.1);
+ assert.equal(run('V.len(watch().vel)===0&&V.len(captain().vel)===0'),true);
+ run("delete r.cruiserSlow;captain().pos=V.add(port().pos,[1200,0,0]);advance(captain,1)");
+ assert.equal(run('r.cruiserSlow&&dist(captain().pos,port().pos)<1200'),true);
+});

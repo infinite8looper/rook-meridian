@@ -33,7 +33,7 @@ function availablePortReports(){
   return reports.filter(report=>report.chapter===undefined||p.slot==='classic'&&(p.chapter>=report.chapter||report.id==='lonner'&&p.lonnerBulletin||report.id==='hearth-warrant'&&p.havenWarrant)).slice().reverse();
 }
 function reportNote(report){
-  if(report.id==='pardon')return p.orderContact?'Orrel’s private number is in my flight log.':'Orrel left his number with the barman.';
+  if(report.id==='pardon'&&typeof p.orderContact==='boolean')return p.orderContact?'Orrel’s private number is in my flight log.':'Orrel left his number with the barman.';
   if(report.id==='beckford'&&p.tobinGift){
     if(p.beckfordLedger)return 'The station log is aboard my ship. I can give the harbour office the date and time of the last entry.';
     return p.tobinReply==='tell'?'I told Tobin the doctor’s name. He set out the third cup for him.':'Tobin let the kettle go cold while he sat with me on the step.';

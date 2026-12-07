@@ -18,6 +18,15 @@ Fly each chapter from the preceding handoff on an ordinary save. Compare the fli
 
 Start one check by finishing the campaign and loading that pilot again. Use the distinct Free Flight slot to explore another route. Audit every original optional system for reachable connections, ports, encounters, factions, salvage, commodities and rewards. An entry on the map alone leaves the destination unfinished. Give the pilot reasons to return, such as a trade spread, an equipment dealer, a person who remembers a discovery or traffic whose destination can be followed. Five Bells and the Saffron freight runs are working examples. Continue expanding ships, weapons, equipment, artifacts and mission options. Record discoveries as the pilot sees or scans them in Rook’s notebook, with his own observations and a rotatable model. Test a fresh notebook, a partial discovery and a restored pilot. [Feature audit](FEATURE-PARITY.md) · [Notebook implementation](../src/notebook.js)
 
+## Imagen references for every rendering and animation
+
+Jeremy's December 7 direction applies to every animation and rendering, including normal flight, cockpits, stations, planetary surfaces, equipment, effects and character scenes. Start each visual treatment with an Imagen reference. Use the painting to guide and repeatedly correct the actual 3D content. Preserve the reference alongside the camera, frame dimensions and lighting conditions used for comparison. Senet at the service door is the pilot. Jeremy rejected the December 6 version. His sign-off on the revised pilot precedes a wider visual refresh.
+
+1. Inventory the picture from foreground to distance. Label the subject and silhouette, every distinct object, repeated fixtures, occlusion edges, surface materials, lights, cast shadows and atmospheric effects. Keep uncertain or hidden details marked as such.
+2. Lock a comparison camera. Register landmarks across the frame, then check the scale, angle and visible overlap of each modeled object. Change the viewpoint to find stray geometry, hollow silhouettes, stretched UVs and duplicated highlights. Give moving equipment and characters their own geometry and pivots.
+3. Capture the real browser scene after each correction. Wipe between the painting and live frame, inspect native-resolution crops, and test the camera approach and exit in motion. For spoken performances, use the installed take, inspect consonants, vowels and pauses, and check the eyes, shoulders, hands and wardrobe through the entire action.
+4. Keep a record of the accepted image, live build, capture recipe, visible differences and Jeremy's feedback per scene. A registered still establishes the composition. Playback, alternate angles and the next gameplay action establish whether it works as a scene. The [Senet study](SENET-DOOR-STUDY.md) is the working example.
+
 ## Live art, scale and station interiors
 
 > “the level of detail in the cut-scene images is the target here-- they should look that good in the live game too!”

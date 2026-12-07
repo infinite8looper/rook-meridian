@@ -98,7 +98,7 @@ export async function barFilm(evaluate){
 
 // Verify two different phrases of every call in the final encoded mix. Frame
 // counts alone miss a recorder dropping samples during a slow browser frame.
-export function verifyRecordedLines(movie,build,radio){
+export function verifyRecordedLines(movie,build,radio,{maxCueOffset=Infinity}={}){
  const rate=4000;
  function pcm(file){
   const data=execFileSync('ffmpeg',['-v','error','-i',file,'-vn','-ac','1','-af','highpass=f=300','-ar',String(rate),'-f','s16le','pipe:1'],{maxBuffer:32*1024*1024});
@@ -133,5 +133,8 @@ export function verifyRecordedLines(movie,build,radio){
    times.push((matched-offset)/rate);
   }
   if(Math.abs(times[1]-times[0])>.10)throw Error('Interrupted radio at '+call.at+' s in '+path.basename(movie));
+  if(times.some(time=>Math.abs(time-call.at)>maxCueOffset))
+   throw Error('Dialogue is out of sync in '+path.basename(movie)+' (early and late cue offsets '+
+    times.map(time=>Math.round(1000*(time-call.at))+' ms').join(', ')+')');
  }
 }

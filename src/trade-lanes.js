@@ -43,15 +43,17 @@ function laneCorridor(from,to,clearance=140){
 function setupAuthoredLanes(){
  if(surveyedSilentArch())return;
  const native=chartedOuterWrecks()&&nativeWreckCharts[p.system]?.lanes;
- const survey=native||(chartedWalker()?walkerLanes:chartedTidehaven()?tidehavenLanes:chartedForge()?forgeLanes:chartedEisenmark()?eisenmarkLanes:chartedVeil()?veilLanes:chartedHeartwater()?heartwaterLanes:p.system==='New Tokyo'&&p.hoshinSurvey?hoshinLanes:p.system==='Kyushu'&&p.azureSurvey?azureLanes:p.system==='Tau-29'&&p.hollowSurvey?hollowLanes:p.system==='Tau-31'&&p.cedarSurvey?cedarLanes:p.system==='Magellan'&&p.wayfarerSurvey?wayfarerLanes:p.system==='Leeds'&&p.greyhavenSurvey?greyhavenLanes:p.system==='Cambridge'&&p.scholarsReachSurvey?scholarsReachLanes:p.system==='Omega-3'&&p.riftSurvey?riftLanes:null);
+ const texas=p.system==='Texas'&&p.texasLaneSurvey;
+ const survey=native||(texas?texasLanes:chartedWalker()?walkerLanes:chartedTidehaven()?tidehavenLanes:chartedForge()?forgeLanes:chartedEisenmark()?eisenmarkLanes:chartedVeil()?veilLanes:chartedHeartwater()?heartwaterLanes:p.system==='New Tokyo'&&p.hoshinSurvey?hoshinLanes:p.system==='Kyushu'&&p.azureSurvey?azureLanes:p.system==='Tau-29'&&p.hollowSurvey?hollowLanes:p.system==='Tau-31'&&p.cedarSurvey?cedarLanes:p.system==='Magellan'&&p.wayfarerSurvey?wayfarerLanes:p.system==='Leeds'&&p.greyhavenSurvey?greyhavenLanes:p.system==='Cambridge'&&p.scholarsReachSurvey?scholarsReachLanes:p.system==='Omega-3'&&p.riftSurvey?riftLanes:null);
  const routes=survey?survey.map(lane=>[lane.from,lane.to]):authoredLaneRoutes[p.system];if(!routes)return;
  if(p.system!=='California')world=world.filter(e=>e.kind!=='lane');
  for(const [source,target] of routes){const from=laneRoutePort(source),to=laneRoutePort(target);if(!from||!to)continue;const routeName=source+' → '+target;
-  const rings=survey?survey.find(lane=>lane.from===source&&lane.to===target).rings.map(([x,z])=>native?nativeWreckPoint(p.system,[x,0,z]):[x,0,z]):null;
+  const chart=survey?.find(lane=>lane.from===source&&lane.to===target);
+  const rings=chart?chart.rings.map(([x,z])=>native?nativeWreckPoint(p.system,[x,0,z]):[x,0,z]):null;
   // The Foundry freight line carries three transports abreast with a pilot
   // riding on the outside wing. Leave room at the terminal to assemble.
   const freightLine=source==='Fort Bush'&&target==='Pittsburgh'&&!(p.mission?.foundryRevision<4);
-  const scale=freightLine?66:16,radius=freightLine?148:42;
+  const scale=texas?250:freightLine?66:16,radius=texas?85:freightLine?148:42;
   const grid=rings?[rings[0],rings.at(-1)]:copperRoadPath(source,target)||juniperLanePath(routeName)||redMesaLanePath(routeName),path=grid||laneCorridor(from,to,freightLine?640:140);if(!path)continue;
   // The Foundry run has a relay where the convoy can be forced out and
   // couple to the downstream section after the ring comes back online.
@@ -62,7 +64,11 @@ function setupAuthoredLanes(){
    const start=i?V.add(path[i],V.mul(axis,90)):path[i],end=i<path.length-2?V.sub(path[i+1],V.mul(axis,90)):path[i+1];
    const entry=add('lane',from.name+' → '+to.name+' · '+(i+1),start,{r:radius,scale,yaw,pitch,laneRoute:route,laneLeg:i,laneForward:true}),exit=add('lane',to.name+' → '+from.name+' · '+(i+1),end,{r:radius,scale,yaw,pitch,laneRoute:route,laneLeg:i});entry.mate=exit.id;exit.mate=entry.id;
    // Survey endpoints are rounded to metres. Each original relay spans 7.5 km.
-   if(rings){entry.surveyedPath=exit.surveyedPath=true;addLaneRelays(entry,exit,rings.length,rings)}
+   if(rings){entry.surveyedPath=exit.surveyedPath=true;addLaneRelays(entry,exit,rings.length,rings);
+    if(texas){
+     for(const id of entry.gridRings){const e=getE(id);e.texasRing=chart.first+e.gridIndex;e.yaw=chart.yaw*Math.PI/180}
+    }
+   }
    else if(grid&&p.foundryReturnSurvey&&route==='Fort Bush → Pittsburgh'){
     const fixes=[[8145,-53071],[14655,-56794],[21165,-60518],[27676,-64242],[34186,-67965],[40696,-71689],[47207,-75413]];
     entry.surveyedPath=exit.surveyedPath=true;

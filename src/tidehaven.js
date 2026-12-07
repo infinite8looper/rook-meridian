@@ -56,7 +56,7 @@ function buildTidehavenFlight(s){
  const r=s.tidalFlight,otto=expeditionShip('otto');
  if(r.clock>=4){
   const foe=kesselActor('pursuit','IDS Sounding Lead',36,tidehavenPursuit.slice(),6400,{foe:true,capital:true,kesselCapital:true,
-   tidalPursuit:true,blockadeFoe:true,r:172,scale:72,gunIndex:reliefGunIndex(true),yaw:tidehavenHeading,vesselClass:'Directorate battleship'});
+   tidalPursuit:true,blockadeFoe:true,shield:0,r:172,scale:72,gunIndex:reliefGunIndex(true),yaw:tidehavenHeading,vesselClass:'Directorate battleship'});
   if(foe)foe.cloak=clamp(1-(r.clock-4)/2,0,1);
  }
  if(r.clock>=10){
@@ -64,6 +64,7 @@ function buildTidehavenFlight(s){
   if(otto?.pressBerth){otto.npcPort={...otto.pressBerth,port:carrier.id,ticket:++portQueueTicket};delete otto.pressBerth}
   if(r.landed&&otto)otto.docked=true;
  }
+ restoreSoundingRounds(r);
 }
 function tidehavenOrders(s){
  if(s.phase==='berth')return ['Land aboard Night Ferry.',s.tidalFlight.landed?'Otto is aboard. The approach lamps are yours.':'Follow Otto below the gun line.'];
@@ -75,7 +76,7 @@ function moveTidehavenShip(e,s,dt){
  const r=s.tidalFlight,carrier=laneRoutePort('Battleship Night Ferry');
  if(e.tidalPursuit){
   e.cloak=clamp(1-(r.clock-4)/2,0,1);
-  if(e.cloak===0)updateDefenseBattery(e,carrier&&r.clock>=10?carrier:flight,dt);
+  if(e.cloak===0)updateCedarGunBattery(e,true,dt,carrier&&r.clock>=10?carrier:flight);
   return true;
  }
  if(e.expeditionRole!=='otto')return false;

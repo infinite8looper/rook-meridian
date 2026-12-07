@@ -10,10 +10,10 @@ The MakeHuman Community’s CC0 human mesh supplies the underlying anatomy for t
 
 ## Play locally
 
-Use Python 3 to serve the repository:
-   
+Use Node.js 22 or newer. The local server supports seeking in recorded radio calls and review movies.
+
 ```sh
-python3 -m http.server 8080 --bind 127.0.0.1
+npm run preview
 ```
 
 Open **http://127.0.0.1:8080/** to play. The game starts at `index.html`. The original single-file prototype is available in [GitHub history](https://github.com/infinite8looper/rook-meridian/blob/9296e75/Rook-Meridian.html).
@@ -176,9 +176,9 @@ On **Command interception**, the command ship ejects the original recall drum. A
 
 ## Rook’s notebook
 
-Open **Pilot log → Rook’s notebook**, or tap **Controls → Ship → Notebook** in flight. A close visual identification records a hull or location. Scanning another ship reveals the equipment and cargo you identify on board. Dealer inspections, recovered artifacts, and equipment from your own locker also leave entries. The record stays with that pilot after a sale or a jump. Drag a model to turn it, use the zoom buttons to inspect it, and select a category to browse discoveries.
+Open **Pilot log → Rook’s notebook**, or tap **Controls → Ship → Notebook** in flight. A close visual identification records a hull or location. Scanning a ship reveals its equipment and cargo. Under **Scanned ships**, select an individual vessel to inspect its paint, worn panels and surviving weapon mounts. Scanning that vessel again updates its record. Dealer inspections, recovered artifacts, and equipment from your own locker also leave entries. The record stays with that pilot after a sale or a jump. Drag a model to turn it, use the zoom buttons to inspect it, and select a category to browse discoveries.
 
-![The fitted Waylark in Rook’s notebook, with entries from an actual freighter scan](https://infinite8looper.github.io/rook-meridian/previews/pilot-notebook.webp?capture=1411290c6e330619)
+![Rook’s notebook and its interactive ship model](https://infinite8looper.github.io/rook-meridian/previews/pilot-notebook.webp?capture=ebe3a0cd382b28da)
 
 Waystation Nine runs a passenger car between platforms on its outer gallery. The lit compartments, access hatches, wing lights and engine lines are part of the live flight models.
 
@@ -279,11 +279,11 @@ On a **Survey**, measure the time standard and both repeaters. Compare their fre
 - Visible fitted guns and missile rack, articulated gun bases/yokes and barrel recoil, missile projectile meshes, and cockpit/external HUD instruments.
 - System-specific chamber scores with distinct flight, combat, bar, market, concourse, hangar, dispatch and cinematic arrangements. Recorded strings, winds, brass, keys and percussion play the local motifs.
 - Stereo engine layers respond to thrust, boost, cruise and engine kill. Passing ships change pitch and position. Guns, short-range missiles, torpedoes, disruptors and three weights of hull breakup have distinct sounds.
-- 2,412 prerecorded dialogue clips across 75 character and radio identities, with optional device speech for other lines.
+- More than 2,500 prerecorded dialogue clips from the cast, flight controllers and ship computer, with optional device speech for other lines.
 
 Repair supplies have hull-specific storage limits. Buy or sell them in the service bay, and tractor combat drops to replenish stores; excess units remain in the canister.
 
-Switching tabs during a station conversation pauses the line. Returning resumes it at the same word. Each of the 54 identities has a reusable synthetic voice reference. The Hearth bar and equipment conversations use the newer conversational Rook and Kade references. No system-voice previews remain in the installed bank; acting, pronunciation and in-game timing still need listening review. [Search and listen to the installed voices](docs/voice-review.html). See [voice production](docs/VOICE-PRODUCTION.md) for offline recording and replacing individual takes. GitHub Pages serves finished MP3s; no inference model or server is needed during play. Playback is prerecorded-only by default, with device speech available as an explicit option.
+Switching tabs during a station conversation pauses the line. Returning resumes it at the same word. Rook and Kade use conversational reference performances for the Hearth bar and equipment bay. After a jump, the ship computer names the destination in a recording made for that system. The browser plays finished MP3s from GitHub Pages. Device speech is available in Options. The searchable cast page is rebuilt from the installed recordings on each deployment. [Listen to the cast](https://infinite8looper.github.io/rook-meridian/docs/voice-review.html) · [Voice production and individual retakes](docs/VOICE-PRODUCTION.md)
 
 Beam weapons are sold by equipment dealers: **Sunline**, **Ionshear**, **Violet Lance**, and **Quarry** each have three classes. Greenwater dealers also carry the class 3 **Parting Saw**. Buy a weapon, then mount it from your equipment inventory. Use **B** near cargo or wrecks to tractor salvage; **Pilot log** retains artifact discoveries after sale.
 
@@ -307,9 +307,11 @@ See the [feature parity audit](docs/FEATURE-PARITY.md) for original-game systems
 
 ## Flight and sound previews
 
-The cockpit recording opens over Hearth. Its cloud bands fill the windshield beside the Frostline gate, and the sphere projector traces the planet and gate as wireframes across the canopy frame. The Waylark turns into alignment, crosses the tunnel and emerges in Frostline. GitHub Pages records it from the game build on each deployment. Select a gate and use **Dock** (F3). The ship lines up perpendicular to the ring from either face, then flies through its center. The fog streams outward around the hull as it crosses. Trade lanes have paired rings and running lights. Natural jump holes have a dark center and a violet field. [Watch the crossing](https://infinite8looper.github.io/rook-meridian/assets/previews/frostline-crossing.mp4?capture=815562299bdc5259)
+The cockpit recording opens over Hearth. Hearth’s limb is visible to port of the Frostline gate, and the cockpit projector traces the planet and gate as wireframes across the canopy frame. The Waylark turns into alignment and crosses the tunnel. The ship computer warns of ice and names the destination as the receiving gate brings the ship to rest. GitHub Pages records it from the game build on each deployment. Select a gate and use **Dock** (F3). The ship lines up perpendicular to the ring from either face, then flies through its center. The fog streams outward around the hull as it crosses. Trade lanes have paired rings and running lights. Natural jump holes have a dark center and a violet field. [Watch the crossing](https://infinite8looper.github.io/rook-meridian/assets/previews/frostline-crossing.mp4?capture=8105f2e5a6f1abca)
 
 The score preview starts in Meridian flight. At 0:10 it moves inside a bar, at 0:21 into a hangar, and at 0:31 to a market in another system. Listen for the combat entrance at 0:49. The effects preview follows a Waylark through acceleration, boost, gunfire, two ship breakups and a gate crossing. Both tracks are recorded from the current game’s audio mixer on every deployment. [Hear the score](https://infinite8looper.github.io/rook-meridian/assets/audio/previews/score.mp3?capture=3d9864865472447f) · [Hear the engines and effects](https://infinite8looper.github.io/rook-meridian/assets/audio/previews/engines-and-effects.mp3?capture=10cda4c99902c9b8) · [Instrument credits](assets/audio/CREDITS.md)
+
+In the Frostline encounter, listen for the low strings after the examiner challenges Greyfin and the battle entrance when Kade gives the order to break formation. This recording starts just outside the sentry perimeter. Each Pages build flies the approach and records the ships’ dialogue and the music together. [Hear the gate encounter](https://infinite8looper.github.io/rook-meridian/assets/audio/previews/frostline-radio.mp3)
 
 ## Screenshots
 
@@ -1007,11 +1009,11 @@ Beyond the gate, Kade and Orrel follow a bearing past the ochre moon. Join forma
 | --- | --- |
 | ![The ochre moon through Rook’s forward canopy](https://infinite8looper.github.io/rook-meridian/previews/sphere-ochre-moon.webp?capture=e99c05ca2f55163b) | ![A yellow power band between armor plates on a live generator](https://infinite8looper.github.io/rook-meridian/previews/sphere-outer-generator.webp?capture=5aad23a9c4fcdfd8) |
 
-| The energized outer airlock | A turret built into the wall |
+| The outer airlock opening beneath Rook | A turret built into the wall |
 | --- | --- |
-| ![The shield over the physical opening in the sphere](https://infinite8looper.github.io/rook-meridian/previews/sphere-outer-airlock.webp?capture=d519c56dd7d1f96a) | ![A surface gun on its armored emplacement](https://infinite8looper.github.io/rook-meridian/previews/sphere-wall-emplacement.webp?capture=34af4285ddbd0c6e) |
+| ![Ten pressure panels folding into the sphere during a docking approach](https://infinite8looper.github.io/rook-meridian/previews/sphere-outer-airlock.webp?capture=3d93634a077862b2) | ![A surface gun on its armored emplacement](https://infinite8looper.github.io/rook-meridian/previews/sphere-wall-emplacement.webp?capture=3d93634a077862b2) |
 
-After the last generator breaks, the shield takes five seconds to drain. Select the airlock and use **Dock** to climb clear of the surface, align and descend into the well. You can also fly the opening by hand. Beyond the lock, the green sun lights a field of broken mantle. Ward picks out a city nearly 20 km away. Fifteen platforms cover five power crystals, with eight tracking guns on each platform. Choose two supplies to disable. When their field falls, the Folio takes hold of Rook’s engines.
+After the last generator breaks, the shield takes five seconds to drain. Select the airlock and use **Dock** to climb clear of the surface, align and descend into the well. Ten pressure panels fold inward over 3⅓ seconds. You can also fly the opening by hand. Beyond the lock, the green sun lights a field of broken mantle. Ward picks out a city nearly 20 km away. Fifteen platforms cover five power crystals, with eight tracking guns on each platform. Choose two supplies to disable. When their field falls, the Folio takes hold of Rook’s engines. Kade’s acknowledgment begins an 86.5-second sequence. You can see the Folio discharge from your fitted hull, watch the capital ship cross the mouth of the gate, and hear the surviving flight turn for Hearth. Pause during the sequence to save at that moment, or select **Skip scene** to go straight to the homecoming.
 
 | The receiving airlock | A fragment of the inner mantle |
 | --- | --- |
@@ -1030,6 +1032,16 @@ Two weeks later, Rook returns to the bar where he first met Kade. Orrel offers h
 | ![The evening bulletin shows President Ivers with the two decorated pilots](https://infinite8looper.github.io/rook-meridian/previews/hearth-commendation.webp?capture=d7ee64f63f68e491) | ![Kade introduces the border envoy at the arrivals bar](https://infinite8looper.github.io/rook-meridian/previews/hearth-border-envoy.webp?capture=360bb88abe350941) |
 
 ### Exploring beyond the story
+
+Natural jump holes have local dust, smoke and electrical activity. You can see the cloud narrow as you pass it sideways. Rook records the observed entrance in the notebook, so you can compare it with the far side after crossing.
+
+| Approaching a green jump hole | Crossing from Texas in chase view |
+| --- | --- |
+| ![A green jump hole seen through the cockpit windshield](https://infinite8looper.github.io/rook-meridian/previews/green-jump-hole.webp) | ![The ship flying between the blue walls of a natural jump tunnel](https://infinite8looper.github.io/rook-meridian/previews/natural-jump-tunnel.webp) |
+
+[Fly the approach to an active constructed gate at 2560 × 1440](https://infinite8looper.github.io/rook-meridian/previews/forge-gate-approach.webp). The cage opens its four leaves and lights up in stages as you approach the docking fitting.
+
+Listen to the tunnel wind through the system switch and watch the exhaust fade as the ship brakes at the far opening. [Texas–New York crossing with game audio](https://infinite8looper.github.io/rook-meridian/previews/texas-hole-crossing.mp4)
 
 From Hollow Lantern, Golden Hollow used to span 24° of sky on arrival. It now spans 132°. Its orbital ring is still 4.3 km from the jump exit. Amber Beacon fills 160° of sky as you enter Uncharted Dawn from Hollow Dawn. Select the ring and engage **Dock** to land.
 

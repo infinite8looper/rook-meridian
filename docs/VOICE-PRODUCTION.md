@@ -1,5 +1,20 @@
 # Voice production
 
+## Prison approach radio
+
+Search the cast review for “check your course” to hear Kade’s 4.16 s call to return to the beacon lane. Search for “take the visitors’ berth” to hear Ward’s 3.36 s docking instruction. Both are shipped MP3s. The Kade take uses the conversational reference in `docs/voice-auditions/kade-natural`. Ward uses the same reference as his Foundry convoy lines in `docs/voice-auditions`. The installed bank has 2,547 recordings. The browser build serves these files directly. [Cast review](voice-review.html)
+
+## Reproducing the ship computer's arrival calls
+
+The `system-arrival` scene lists the 49 destination names and the Frostline ice advisory. Generate the catalog, then run the recorder with the existing Ship computer reference. The catalog key uses the saved system ID and the recording uses the displayed name. Open `docs/voice-review.html` and search for the name heard in the cockpit. Installing a take refreshes that page locally. The Pages build also generates its own copy.
+
+```sh
+node scripts/voice-catalog.cjs
+python3 scripts/record-qwen.py --speaker 'Ship computer' --scene system-arrival --limit 50 --output voice-production/system-arrival
+```
+
+For another performance of a single line, pass the canonical `--line` and `--seed-offset 1`. A name that needs a pronunciation guide can use `--spoken-text` on that one line. The recording recipe retains the actual model input and the pilot still sees the name from the chart. Listen for the final consonant where a name meets “system”, and check the pause on each side of the destination. Four Winds and Hollow Dusk use alternate takes. Sunward and Drift-31 have excess trailing silence trimmed. The ship computer's Frostline visibility advisory lasts 3.12 seconds, which lets it finish before the destination call.
+
 `assets/voice-catalog.json` is the dialogue recording list, with canonical keys, renamed spoken text, and character profiles. Regenerate after dialogue changes:
 
 ```sh
@@ -42,7 +57,7 @@ npm test
 npm run build
 ```
 
-The preview recorder preserves takes whose metadata identifies a production engine. Keep the canonical key and hashed filename unchanged. Do not bundle the inference environment or checkpoint with the site: GitHub Pages serves the finished MP3 files without a runtime TTS server. No Breeze audio has yet been generated or auditioned; the installed bank now contains 254 Qwen3 takes across 24 identities, with no system-voice previews remaining. Transport tests use mocked PCM and are not an inference-quality test.
+The preview recorder preserves takes whose metadata identifies a production engine. Keep the canonical key and hashed filename unchanged. Do not bundle the inference environment or checkpoint with the site: GitHub Pages serves the finished MP3 files without a runtime TTS server. The initial Qwen3 bank replaced 254 system-voice previews across 24 identities. Later campaign and free-flight recording sessions expanded the cast. The shipped [clip manifest](../src/voice-clips.js) and [production ledger](../assets/voice-takes.json) list the current performances. Transport tests use mocked PCM. Audition exported takes and the live radio mix to judge the performance.
 
 When enabled, browser speech uses each character's preferred voice when available, otherwise a stable selection from the available English voices. Distinct voices depend on the device's installed voice inventory.
 
@@ -237,3 +252,20 @@ Eight new flight recordings join Voll’s existing surrender call. Sixteen new w
 ### Wager refusal and return visit
 
 Four new Qwen3 recordings give Rook his refusal and the bartender, Rook and Hollis their return exchange. Hollis’s existing reply closes the refusal. In Chrome, all five clips reached their media endings at normal speed with device speech disabled. These additions bring the bank to 1,767 recordings across 55 identities.
+
+### Final assault wing reports
+
+The exterior and city battles use six individual Nami Kade calls for Amber, Kiln and Lantern. Amber Two uses the existing recording from over the ice. The other five use the Kade natural reference and the same Qwen3 Base revision as her finale dialogue. On the listening page, open Nami Kade and search the wing name. The reference, text, model revision and seed for each take are in the installed voice metadata. The game fetches the local MP3 when the call reaches the front of the flight radio queue. [Installed recordings](voice-review.html) · [Kade reference](voice-auditions/kade-natural/nami-kade.mp3)
+
+## The sphere gate film
+
+The 86.5-second film has three stereo stems. The voice track contains 22 original English performances from Ward, Kade, Orrel, Rook and von Kessel. Each enters on the corresponding dialogue start in the original scene. Two separate Orrel takes span the break in his watch order at 55.062 and 57.092 seconds. The on-screen caption uses the same cue table and remains available with voices muted. The encoded voice, score and effects can each seek directly to the saved film time. [Original sound events](https://github.com/TheStarport/freelancer-dethorned/blob/fccdd7c70e9476557f3a39215a98e5fcc1343447/RELEASE/SCRIPTS/STORY/m13_hypergate_scene.thn#L7037-L11837)
+
+The score opens with cello and viola. A two-note harp call passes into horn as the gate opens and returns on harp as the flight heads home. The stems use Meridian’s recorded chamber instruments, seeded engine motion, and the game’s torpedo and hull breakup recordings. The launch begins at 29.187 seconds, the impact at 30.716, and the energy discharges at 31.280 and 33.155. The passing ships enter at 38.312, and a second hull breaks at 48.593. [Instrument and foley credits](../assets/audio/CREDITS.md)
+
+Run the following in the offline Qwen recording environment with the Base model cached and FFmpeg installed. The first command records and mixes the five existing cast references. Omitting `--record` remixes the saved takes alone. The generated performance manifest identifies each model revision, seed, reference and encoded take digest.
+
+```sh
+python scripts/render-sphere-film-sound.py --record --takes voice-production/sphere-gate-film
+node --test tests/sphere-film-sound.test.mjs tests/audio.test.mjs
+```

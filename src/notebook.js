@@ -1,19 +1,29 @@
 'use strict';
 
-const notebookGroups={ship:'Ships',encounterHull:'Encountered hulls',capital:'Capital ships',installation:'Installations',consignment:'Mission cargo',gun:'Guns',launcher:'Launchers',hardware:'Hardware',cartridge:'Ammunition',goods:'Cargo',artifact:'Artifacts',planet:'Planets',station:'Stations',wreck:'Wrecks',gate:'Passages',hole:'Jump holes',lane:'Trade lanes'};
+const notebookGroups={ship:'Ships',vessel:'Scanned ships',encounterHull:'Encountered hulls',capital:'Capital ships',installation:'Installations',consignment:'Mission cargo',gun:'Guns',launcher:'Launchers',hardware:'Hardware',cartridge:'Ammunition',goods:'Cargo',artifact:'Artifacts',planet:'Planets',station:'Stations',wreck:'Wrecks',gate:'Passages',hole:'Jump holes',lane:'Trade lanes'};
 let notebookGroup='all',notebookChoice='',notebookRows=[];
 
 function recordObservation(type,id,name,source,details={},system=p.system){
  const book=p.notebook??={},key=JSON.stringify([type,id]);
  if(Object.hasOwn(book,key)){
   const entry=book[key];if(source==='Landing clearance')entry.landed=true;
+  if(type==='station'&&entry.marketReport&&details.model!==undefined)Object.assign(entry,details);
   if(type==='station'&&details.carrier){entry.carrier=true;entry.model=details.model}
+  if(details.hullFinish)entry.hullFinish=details.hullFinish;
+  if(details.emitterScan)entry.emitterScan=details.emitterScan;
+  if(details.builtGateId)entry.builtGateId=details.builtGateId;
+  if(details.gateGunScan)entry.gateGunScan=details.gateGunScan;
+  if(type==='hole'&&details.destination)entry.destination=details.destination;
   if(details.choirGate)entry.choirGate=true;
+  if(details.texasWorld)entry.texasWorld=true;
+  if(details.texasDepot)entry.texasDepot=true;
   if(details.cedarRetreat)entry.cedarRetreat=true;
   if(details.shelfBerth)entry.shelfBerth=true;
   if(details.lensDocks)entry.lensDocks=details.lensDocks;
+ if(details.rift5Docks)entry.rift5Docks=details.rift5Docks;
   if(details.rockPlatform)Object.assign(entry,{shelfBattery:true,rockPlatform:details.rockPlatform,rockSerial:details.rockSerial});
-  if(details.fixedTurrets){entry.fixedTurrets=details.fixedTurrets;entry.rackOpen=details.rackOpen}
+  if(details.fixedTurrets)entry.fixedTurrets=details.fixedTurrets;
+  if(details.rackOpen!==undefined)entry.rackOpen=details.rackOpen;
   if(details.podPaint)entry.podPaint=details.podPaint;
   if(details.walkerWreck){entry.walkerWreck=true;entry.rackOpen=details.rackOpen}
   if(details.havenSection)entry.havenSection=details.havenSection;
@@ -31,14 +41,15 @@ function observeWare(type,index,source,system=p.system){
   const relic=U.artifacts.find(a=>a.name===item.name);if(!relic||!p.artifacts?.[relic.id])return false;
   return recordObservation('artifact',relic.id,item.name,source,{},system);
  }
- return recordObservation(type,index,item.name,source,{},system);
+ const details=type==='ship'&&index===p.ship&&source==='Pilot registry'?{hullFinish:pilotHullFinish()}:{};
+ return recordObservation(type,index,item.name,source,details,system);
 }
 function observeCargo(name,source){
  const index=U.goods.findIndex(g=>g.name===name);if(index>=0)return observeWare('goods',index,source);
  return false;
 }
 function observeHardware(type,spec,source='Equipment locker'){
- if(spec)recordObservation('hardware',type+'/'+spec.id,spec.name,source,{hardwareType:type});
+ if(spec&&spec!==emptyShield)recordObservation('hardware',type+'/'+spec.id,spec.name,source,{hardwareType:type});
 }
 function recordPilotInventory(){
  observeWare('ship',p.ship,'Pilot registry');
@@ -52,8 +63,34 @@ function recordPilotInventory(){
  for(const item of cartridges.values())if(roundsAboard(item)>0)observeCartridge(item,'Magazine inventory');
  for(const a of U.artifacts)if(p.artifacts?.[a.id])recordObservation('artifact',a.id,a.name,'Recovered artifact',{},p.artifacts[a.id].system||a.system);
 }
+// A class sketch survives every sighting. A deliberate scan also keeps the
+// individual hull, its paint, the fittings still attached, and their local aim.
+function recordScannedVessel(e,hullIndex,system){
+ const id=[system,e.model,npcHullIdentity(e)],report=e.scanReport;
+ const key=JSON.stringify(['vessel',id]),fresh=!Object.hasOwn(p.notebook,key);
+ const guns=npcWeaponMounts(e).map(({index,slot,key,turret})=>({index,slot,key,turret}));
+ const launchers=npcLauncherMounts(e).map(({index,key})=>({index,key}));
+ const mountAim={};
+ for(const mount of guns){
+  const pose=npcMountPose(e,mount,guns);
+  mountAim[mount.key]={axis:localWeaponAxis(pose.axis,pose.socketBasis)};
+ }
+ const fit={scale:e.scale||pilotHullScale,mountAim,guns,launchers};
+ for(const field of ['launcherIndex','disruptorIndex','missileStock','disruptorStock','torpedoStock','rackFeed','depotTube','selvedgeTube','escortFit']){
+  if(e[field]!=null)fit[field]=field==='escortFit'?JSON.parse(JSON.stringify(e[field])):e[field];
+ }
+ p.notebook[key]={type:'vessel',id,name:e.name,system,source:'Ship scan',hullIndex,model:e.model,
+  hullFinish:npcHullFinish(e).slice(),paint:skinFor(e),fit,faction:report.faction,cargo:scanCargoText(report),
+  fittings:[...report.weapons,...(report.launchers||[])].map(m=>({label:m.label,name:m.name,condition:m.condition??100}))};
+ return fresh;
+}
 function observeContact(e,source,system=p.system){
  if(!e||e.dead||e.docked)return false;
+ if(e.cityGun!=null){
+  const report=e.scanReport?.weapons,details={cityGun:e.cityGun};
+  if(report?.length===8)details.emitterScan=report.map(gun=>gun.condition??100);
+  return recordObservation('installation',[system,e.name],e.name,source,details,system);
+ }
  if(e.walkerWreck&&e.burialSerial===1&&p.claimStory?.fix&&system==='Omega-7')confirmFreightWreck(e);
  if(e.foundryBattery)return recordObservation('installation',[system,e.name],e.name,source,{foundryBattery:true,gunIndex:e.gunIndex},system);
  if(e.prisonBatteries){
@@ -102,26 +139,34 @@ function observeContact(e,source,system=p.system){
   if(entry&&e.scanReport&&!entry.scan){
    entry.scan={name:e.name,system,faction:e.scanReport.faction,weapon:e.scanReport.weapon,cargo:scanCargoText(e.scanReport)};
   }
+  if(entry&&source==='Ship scan'&&e.scanReport)return recordScannedVessel(e,index,system)||added;
   return added;
  }
  if(e.artifact||!['planet','station','wreck','gate','hole','lane'].includes(e.kind))return false;
- const details={model:e.model||0};if(e.choirGate)details.choirGate=true;
+ const details={model:e.model||0};if(surveyedBuiltGate(e)){
+  details.builtGateId=e.builtGate.id;
+  if(e.scanned)details.gateGunScan=e.scanReport.weapons.map(w=>w.condition);
+ }if(e.texasRing)details.texasRing=true;if(e.choirGate)details.choirGate=true;
  if(e.neutronStar)details.neutronStar=true;
+ if(e.texasSun)details.texasSun=true;
+ if(e.gammaStar)details.gammaStar=e.gammaStar;
+ if(e.texasWorld)details.texasWorld=true;
+ if(e.texasDepot){details.texasDepot=true;details.rackOpen=e.podHP===0}
  if(e.kind==='planet'){
   const known=p.notebook?.[JSON.stringify(['planet',[system,e.name]])];
   if(known&&e.texture)known.texture=e.texture;
  }
- for(const field of ['texture','uninhabited','gasGiant','carrier','wagerShip','prisonWard','yardGantry','shipyardHub','cedarRetreat','shelfBerth','lensDocks','saffronTerminal','badlandsQuay','amberRest','brassSpire','silverSpire','slateLanding','verdantGate','hollowRelay','bellStation','alborada','havenSection','outerWreck','fixedTurrets','podPaint','walkerWreck','crownGrave','hunterWreck','burialSerial','collectorFragment','supplyArm','veilPart','veilFighter','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
+ for(const field of ['texture','uninhabited','gasGiant','carrier','wagerShip','prisonWard','yardGantry','shipyardHub','cedarRetreat','shelfBerth','lensDocks','rift5Docks','saffronTerminal','badlandsQuay','amberRest','brassSpire','silverSpire','slateLanding','verdantGate','hollowRelay','bellStation','alborada','havenSection','outerWreck','fixedTurrets','podPaint','walkerWreck','crownGrave','hunterWreck','burialSerial','collectorFragment','supplyArm','veilPart','veilFighter','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
  if(e.foundryWreck){details.foundryPart=e.foundryPart;details.paint=e.paint;}
- if(e.walkerWreck||e.fixedTurrets)details.rackOpen=!!graveState(e)?.open;
+ if(e.walkerWreck||e.fixedTurrets||strippedWreck(e))details.rackOpen=!!graveState(e)?.open;
  return recordObservation(e.kind,[system,e.laneRoute||e.name],e.laneRoute||e.name,source,details,system);
 }
 function updateNotebookSightings(){
  if(flight.notebookCheck>worldClock&&flight.notebookCheck-worldClock<2)return;
  flight.notebookCheck=worldClock+1;
  for(const e of world){
-  if(e.dead||e.docked||!e.veilPart&&!notebookGroups[e.kind]&&e.kind!=='salvage'&&!isFlightVessel(e))continue;
-  const range=e.neutronStar?9200:e.kind==='planet'?e.r+1300:Math.max(850,(e.r||0)+400);
+  if(e.dead||e.docked||!e.veilPart&&!notebookGroups[contactKind(e)]&&e.kind!=='salvage'&&!isFlightVessel(e))continue;
+  const range=e.surveyRange??(e.neutronStar?9200:e.kind==='planet'?e.r+1300:Math.max(850,(e.r||0)+400));
   const inRange=dist(flight.pos,e.pos)<=Math.min(range,environment.sensorRange);
   const atRing=e.landingRing&&dist(flight.pos,e.landingRing)<=Math.min(1300,environment.sensorRange);
   if((inRange||atRing)&&sensorVisible(e))observeContact(e,'Visual identification');
@@ -130,12 +175,37 @@ function updateNotebookSightings(){
 function notebookReconcile(){
  recordPilotInventory();
  if(p.port)observeContact(world.find(e=>e.name===p.port),'Landing clearance');
- for(const e of Object.values(p.localDiscoveries||{}))if(e.kind==='hole'||e.kind==='wreck'){
+ for(const e of Object.values(p.localDiscoveries||{}))if(!e.bearingOnly&&(e.kind==='hole'||e.kind==='wreck')){
   const live=e.system===p.system&&world.find(q=>q.kind===e.kind&&q.name===e.name);
   if(!live?.artifact&&!e.name.startsWith('Uncharted signal'))observeContact(live||{...e,model:27},'Survey log',e.system);
  }
 }
+function notebookHoleDestination(e){
+ // The earliest notebooks stored the system and contact name in the observation key.
+ return e.destination||e.name?.match(/^(.+) jump hole(?: [AB])?$/)?.[1];
+}
 function notebookNote(e){
+ if(e.type==='vessel'){
+  const ship=U.ships[e.hullIndex].name;
+  return 'I picked up '+e.name+' in '+e.system+'. I counted '+e.fit.guns.length+(e.fit.guns.length===1?' working gun mount':' working gun mounts')+' on the '+ship+'. '+(e.cargo==='Empty commodity hold'?'The hold read empty.':'I copied the manifest before we parted. '+e.cargo+'.');
+ }
+ if(e.builtGateId&&e.gateGunScan){
+  const lost=e.gateGunScan.flatMap((condition,i)=>condition===0?[i+1]:[]);
+  return 'My scan identified ten turret sockets on the gate.'+(lost.length?' Empty sockets: '+lost.join(', ')+'.':' All ten mounts were present.');
+ }
+ if(e.cityGun!=null){
+  const note='I counted four towers from above. Under the spars I found another gun looking straight down at me.';
+  if(!e.emitterScan)return note;
+  const conditions=e.emitterScan.map((value,slot)=>value===100?null:'Emitter '+(slot+1)+' '+(value?value+'%':'lost')).filter(Boolean);
+  const working=e.emitterScan.filter(value=>value>0).length;
+  return note+' My last scan showed '+working+' of 8 '+sphereTowerGuns.city.name+'s operational.'+(conditions.length?' '+conditions.join(', ')+'.':'');
+ }
+ if(e.texasDepot)return e.rackOpen?'The fourth arm of the cross is empty.':'Only the fourth arm of the cross carries anything. Its green enamel is scraped away at the mounting collar.';
+ if(e.gammaStar)return gammaStars[e.gammaStar].note;
+ if(e.texasSun)return 'The white disk was still small in the glass when the hull alarm sounded. I took the reading from fifteen kilometres out.';
+ if(e.texasWorld){
+  const body=texasWorlds.find(w=>w.name===e.name);if(body)return body.note;
+ }
  if(e.neutronStar)return 'From Cedar Gate the ring looks thin enough to scrape off the glass. Fly south of it and you can see daylight through the middle. The hull counter started ticking well before we reached its rim.';
  if(e.havenSection)return havenSection(e)[3];
  if(e.uninhabited){
@@ -248,14 +318,56 @@ function notebookNote(e){
  }
  if(e.type==='wreck')return 'I kept the silhouette and the system fix. The empty hull will still be here after someone takes the cargo.';
  if(e.type==='lane')return 'I traced this stretch of freight rings. The far end stays on the chart if I have to break out halfway.';
- return e.type==='hole'?'There is no traffic control on this crossing. I recorded the exit toward '+(e.destination||'the far side')+'.':'The outbound face takes me toward '+(e.destination||'the next system')+'. I marked the ring axis on the chart.';
+ if(e.type==='hole'){
+  const destination=notebookHoleDestination(e),variant=localHoleVariant(e.system||e.id?.[0],destination);
+  const sighting={
+   standard:'Blue smoke shows through the rust-coloured dust.',
+   light:'Pale pink dust at the edges. The smoke inside it looks almost white.',
+   red:'There’s red in the smoke as well as in the dust. The white flashes are easier to see from the side.',
+   orange:'Amber dust hangs across the approach. I can see stars between the wisps.',
+   green:'I marked the green dust on my chart. The brief glints inside it are yellow.'
+  };
+  return sighting[variant]+' I recorded the exit toward '+(destination||'the far side')+'.';
+ }
+ return 'The outbound face takes me toward '+(e.destination||'the next system')+'. I marked the ring axis on the chart.';
 }
 function notebookHardware(e){const kind=e.hardwareType;return Hardware[kind]?.find(h=>kind+'/'+h.id===e.id)||shieldFallback}
+function notebookMarketReport(e){
+ if((e.type!=='station'&&e.type!=='planet')||(!e.marketReport&&!e.landed))return '';
+ const system=systemByName(e.system);
+ if(!system)return '';
+ const port=system.ports?.find(site=>site.name===e.name)||(p.campaignPorts||[]).find(site=>site.system===e.system&&site.name===e.name);
+ if(!port)return '';
+ const stock=Regions.dealer(system,port),offered=new Set(stock.goods);
+ const rows=(indices,bidsOnly)=>indices.map(i=>{
+  const good=U.goods[i],q=quoteAt(good,system,port);
+  return '<tr><th scope="row">'+esc(good.name)+'</th>'+(bidsOnly?'':'<td>'+num(q.buy)+'</td>')+'<td>'+num(q.sell)+'</td></tr>';
+ }).join('');
+ const prices=(heading,indices,bidsOnly)=>'<details class="section"><summary>'+heading+' ('+indices.length+')</summary><table><thead><tr><th scope="col">Commodity</th>'+
+  (bidsOnly?'':'<th scope="col">Buy · cr</th>')+'<th scope="col">Sell · cr</th></tr></thead><tbody>'+rows(indices,bidsOnly)+'</tbody></table></details>';
+ const listings=(heading,items)=>items.length?'<details class="section"><summary>'+heading+' ('+items.length+')</summary><p>'+items.map(item=>esc(item.name)).join(' · ')+'</p></details>':'<p class="small">'+heading+' · None listed</p>';
+ const bids=U.goods.flatMap((g,i)=>!offered.has(i)&&!g.artifact?[i]:[]);
+ const fittings=Object.entries(Hardware).flatMap(([type,specs])=>specs.filter(spec=>dealerHardwareOffer(type,spec,system.name,port.name)));
+ const location=[system.name,(e.sector||port.sector)&&'Sector '+(e.sector||port.sector),e.faction||port.owner].filter(Boolean);
+ return '<section class="notebook-market" aria-label="Base market report"><h3>Base market report</h3><p>'+location.map(esc).join(' · ')+'</p>'+
+  prices('Commodity exchange',stock.goods,false)+prices('Other cargo the dealer buys',bids,true)+
+  listings('Guns and turrets',stock.guns.map(i=>U.guns[i]))+listings('Launchers',stock.secondaries.map(i=>U.secondaries[i]))+
+  listings('Ship hardware',fittings)+listings('Ammunition',Array.from(cartridges.values()).filter(item=>cartridgeCounterOpen(item,system.name,port.name)))+
+  listings('Ships',stock.ships.map(i=>U.ships[i]))+'</section>';
+}
 function validNotebookEntry(e){
  if(!e||!Object.hasOwn(notebookGroups,e.type)||typeof e.name!=='string')return false;
  if(e.type==='consignment'&&e.shape==='critical')return Number.isInteger(e.criticalId)&&!!criticalFreight[e.criticalId];
  if(e.type==='cartridge')return cartridges.has(e.id);
+ if(e.type==='vessel')return !!U.ships[e.hullIndex]&&Number.isInteger(e.model)&&!!Models.names[e.model]&&
+  Number.isFinite(e.fit?.scale)&&e.fit.scale>0&&Array.isArray(e.fit.guns)&&e.fit.guns.every(m=>U.guns[m?.index]&&Number.isInteger(m.slot))&&
+  Array.isArray(e.fit.launchers)&&e.fit.launchers.every(m=>U.secondaries[m?.index]);
  const list=wares(e.type);return !list||Number.isInteger(e.id)&&!!list[e.id];
+}
+function scannedFittings(e){
+ if(e.type!=='vessel')return '';
+ const rows=(e.fittings||[]).map(m=>'<tr><th scope="row">'+esc(m.label)+'</th><td>'+esc(m.name)+'</td><td>'+esc(m.condition===0?'Destroyed':m.condition+'%')+'</td></tr>').join('');
+ return '<section class="notebook-scan"><h3>Scanner record</h3><p>'+esc(e.faction)+'</p>'+(rows?'<table><thead><tr><th>Mount</th><th>Equipment</th><th>Condition</th></tr></thead><tbody>'+rows+'</tbody></table>':'')+'</section>';
 }
 function notebookPage(){
  notebookReconcile();const entries=Object.entries(p.notebook).filter(([,r])=>validNotebookEntry(r));
@@ -264,15 +376,31 @@ function notebookPage(){
  const selected=notebookRows.find(([k])=>k===notebookChoice)||notebookRows.find(([,r])=>r.type==='ship'&&r.id===p.ship)||notebookRows[0];
  if(!selected)return;
  const [key,e]=selected;notebookChoice=key;
+ const firsthand=!(e.marketReport&&e.model===undefined&&!e.landed);
  const tabs=[['all','All'],...Object.entries(notebookGroups).filter(([type])=>entries.some(([,r])=>r.type===type))];
- const body='<div class="notebook-tabs">'+tabs.map(([id,label])=>button(label,'bookgroup:'+id,'smallBtn '+(notebookGroup===id?'active':''))).join('')+'</div><div class="retail notebook-layout"><aside class="catalog"><div class="eyebrow">'+notebookRows.length+' recorded</div><div class="catalogList">'+notebookRows.map(([k,r],i)=>'<button class="catalogItem '+(k===key?'active':'')+'" data-action="bookentry:'+i+'"><b>'+esc(r.name)+'</b><small>'+esc(notebookGroups[r.type])+'</small></button>').join('')+'</div></aside><article class="product"><div class="prodhead"><div class="eyebrow">'+esc(e.source)+' · '+esc(e.system)+'</div><h2>'+esc(e.name)+'</h2></div>'+modelViewerControls()+'<h3>Rook’s notes</h3><p>'+esc(notebookNote(e))+'</p>'+
- (e.bellStation&&e.oreChart?hollisChartPlot(e.oreChart,true):'')+(e.bellStation?mineWatchNotes(e):'')+freightCorrespondence(e)+(wares(e.type)?'<p>'+esc(infoFor(e.type,wares(e.type)[e.id]))+'</p>':'')+'</article></div>';
+ const body='<div class="notebook-tabs">'+tabs.map(([id,label])=>button(label,'bookgroup:'+id,'smallBtn '+(notebookGroup===id?'active':''))).join('')+'</div><div class="retail notebook-layout"><aside class="catalog"><div class="eyebrow">'+notebookRows.length+' recorded</div><div class="catalogList">'+notebookRows.map(([k,r],i)=>'<button class="catalogItem '+(k===key?'active':'')+'" data-action="bookentry:'+i+'"><b>'+esc(r.name)+'</b><small>'+esc(notebookGroups[r.type])+'</small></button>').join('')+'</div></aside><article class="product"><div class="prodhead"><div class="eyebrow">'+esc(e.source)+' · '+esc(e.system)+'</div><h2>'+esc(e.name)+'</h2></div>'+notebookMarketReport(e)+
+ (firsthand?modelViewerControls()+'<h3>Rook’s notes</h3><p>'+esc(notebookNote(e))+'</p>':'')+
+ scannedFittings(e)+(e.bellStation&&e.oreChart?hollisChartPlot(e.oreChart,true):'')+(e.bellStation?mineWatchNotes(e):'')+freightCorrespondence(e)+(wares(e.type)?'<p>'+esc(infoFor(e.type,wares(e.type)[e.id]))+'</p>':'')+'</article></div>';
  shell('Pilot log','Rook’s notebook',body);mountViewer(e);
 }
 function isLanternNotebookEntry(e){
  return e.type==='station'&&e.system==='Magellan'&&e.name==='Mactan Base'&&p.wayfarerSurvey;
 }
 function notebookModel(e,r){
+ if(e.builtGateId){
+  const size=4.4/935,position=[0,0,124*size];
+  const loadout=builtGateCharts[e.system]?.find(row=>row[1]===e.builtGateId)?.[4];
+  const solar={builtGate:{id:e.builtGateId,loadout},fittingHealth:p.builtGateCases?.[e.builtGateId]?.health,pos:position,builtScale:size,yaw:0,pitch:0,roll:0};
+  return {mesh:Models.builtGate('body'),size,position,fieldOnly:true,extra:()=>drawBuiltGate(solar,r,gameClock)};
+ }
+ if(e.cityGun!=null){
+  const size=.005,platform={...e,spherePart:'cityGun',scale:1,pos:[0,0,0]};
+  const visitor={mesh:(key,make,pos,k,basis,...material)=>r.mesh(key,make,V.mul(pos,size),k*size,basis,...material),
+   glow:(pos,color,k)=>r.glow?.(V.mul(pos,size),color,k*size)};
+  return {mesh:cityPlatformMesh(),size,position:platform.pos,fieldOnly:true,extra:()=>drawSpherePart(platform,visitor,gameClock)};
+ }
+ if(e.gammaStar)return {key:'Twin Beacon '+e.gammaStar,mesh:gammaPhotosphere(e.gammaStar),size:2,position:[0,0,0],mode:28};
+ if(e.texasSun)return {key:'Cinder Reach photosphere',mesh:texasPhotosphere(),size:2,position:[0,0,0],mode:28};
  if(e.neutronStar)return {mesh:r.sphere,fieldOnly:true,size:.35,position:[0,0,0],extra:()=>drawRift41Star(r,[0,0,0],.35,gameClock)};
  if(e.type==='capital'&&(e.design==='cedarDestroyer'||e.name==='JFS Crown Finch'&&e.model===37)){
   const hull=Landmarks.cedarDestroyer(),bounds=contactTree(hull),size=1.04,position=V.mul(V.mix(bounds.lo,bounds.hi,.5),-size);
@@ -332,6 +460,12 @@ function notebookModel(e,r){
   return {mesh:Landmarks.rockEmplacement(type,serial).skin,size,position:[0,0,0],fieldOnly:true,
    extra:()=>visitRockEmplacement(entity,visitor,V.basis(),gameClock)};
  }
+ if(e.rift5Docks){
+  const spec=prepareRift5Docks(e.rift5Docks),size=2.5/spec.radius;
+  const port={...e,id:-1,kind:'station',pos:[0,0,0],r:spec.radius,scale:1,yaw:0,pitch:0,roll:0};
+  const visitor={mesh:(key,build,pos,k,axes,...material)=>r.mesh(key,build,V.mul(pos,size),k*size,axes,...material)};
+  return {mesh:Landmarks.rift5Base(e.rift5Docks,'ice'),size,position:[0,0,0],fieldOnly:true,extra:()=>visitRift5Base(port,visitor,V.basis())};
+ }
  if(e.lensDocks){
   const size=.014,port={...e,id:-1,kind:'station',pos:[0,0,0],r:lensBaseTypes[e.lensDocks].radius,scale:1,yaw:0,pitch:0,roll:0};
   const visitor={mesh:(key,build,pos,k,axes,...material)=>r.mesh(key,build,V.mul(pos,size),k*size,axes,...material)};
@@ -363,8 +497,17 @@ function notebookModel(e,r){
   }};
  }
  const item=wares(e.type)?.[e.id];let mesh,mode=0,texture=null;
- if(e.type==='ship')mesh=item.livery?Models.ship(item.model,item.livery):shipMesh(item.model);
+ if(e.type==='ship'){
+  mesh=shipMesh(item.model,item.livery);
+  const finish=e.id===p.ship?pilotHullFinish():e.hullFinish;
+  if(finish&&mesh.wearFaces)mode={mode:0,hullFinish:finish};
+ }
+ else if(e.type==='vessel'){
+  mesh=shipMesh(e.model,e.paint);
+  if(mesh.wearFaces)mode={mode:0,hullFinish:e.hullFinish};
+ }
  else if(e.type==='encounterHull')mesh=shipMesh(e.model);
+ else if(e.type==='gun'&&(item===sphereTowerGuns.wall||item===sphereTowerGuns.city)){mesh=Landmarks.choirGunEmitter();mode=7;texture='art/material-choir.webp'}
  else if(e.type==='gun'||e.type==='launcher')mesh=Items.weapon(item);
  else if(e.type==='goods')mesh=Items.commodity(item);
  else if(e.id==='golden-anchor-panels'){mesh=Landmarks.senetPanels();mode=13;texture='art/material-canyon.webp'}
@@ -382,13 +525,20 @@ function notebookModel(e,r){
  else if(e.type==='station'&&!e.carrier&&e.name.startsWith('Battleship '))mesh=shipMesh(e.name==='Battleship Night Ferry'?37:36);
  else if(e.type==='station')mesh=e.prisonWard?Landmarks.prisonWard():isResearchBerth(e)?Landmarks.researchLab(false):e.bellStation?Landmarks.bellOreWorks():e.yardGantry?Landmarks.quietLandingYard():e.wick?Landmarks.wickSurvey():e.beckford?Landmarks.collectionStation(-1):e.carrier?shipMesh(e.model):Models.station(e.model);
  else if(e.havenSection){mesh=havenMesh(e);mode=23}
- else if(e.type==='wreck')mesh=e.foundryPart?Models.transportPart(e.model,e.foundryPart,e.paint):e.burialSerial?dawnWreckHull(e):e.supplyArm?Landmarks.abandonedLoadingArm():e.collectorFragment?Landmarks.collectionStation(-1):shipMesh(e.model);
- else if(e.type==='lane')mesh=Models.tradeLane();
+ else if(e.type==='wreck')mesh=e.texasDepot?Landmarks.coldStore(e.rackOpen?'frame':'loaded'):e.foundryPart?Models.transportPart(e.model,e.foundryPart,e.paint):e.burialSerial?dawnWreckHull(e):e.supplyArm?Landmarks.abandonedLoadingArm():e.collectorFragment?Landmarks.collectionStation(-1):shipMesh(e.model);
+ else if(e.type==='lane')mesh=e.texasRing?Landmarks.texasRelay():Models.tradeLane();
  else if(e.type==='hole'){mesh=r.sphere;mode=1;texture='art/sky-plasma.webp'}
  else if(e.choirGate){mesh=Models.choirGate();mode=7;texture='art/material-choir.webp'}
  else mesh=Models.gate();
  const {lo,hi}=contactTree(mesh),center=V.mix(lo,hi,.5),scale=4.4/Math.max(.01,...V.sub(hi,lo));
- const view={mesh,key:'notebook-'+JSON.stringify([e.type,e.id])+(e.walkerWreck&&e.model===34?(e.rackOpen?'-empty':'-loaded'):''),size:scale,position:V.mul(center,-scale),mode,texture};
+ const view={mesh,key:'notebook-'+JSON.stringify([e.type,e.id])+((e.walkerWreck&&e.model===34||e.texasDepot)?(e.rackOpen?'-empty':'-loaded'):''),size:scale,position:V.mul(center,-scale),mode,texture};
+ if(e.type==='vessel'){
+  const actor={...e.fit,model:e.model,pos:[0,0,0],yaw:0,pitch:0,roll:0},ratio=scale/actor.scale;
+  view.key+='-'+(e.paint||'stock');
+  view.extra=()=>visitNpcEquipment(actor,{
+   mesh:(key,build,pos,size,basis)=>r.mesh(key,build,V.add(view.position,V.mul(pos,ratio)),size*ratio,basis)
+  },e.fit);
+ }
  if(e.id==='greyhaven-tool-tin'){
   view.extra=()=>{
    for(const [part,at,basis] of [['nameplate',[0,0,0],V.basis()],['receipt',[0,0,0],V.basis()],['tray',[0,.081,0],V.basis()],
@@ -398,9 +548,9 @@ function notebookModel(e,r){
   };
  }
  if(e.id==='golden-anchor-panels')view.raking=true;
- if(e.walkerWreck||e.fixedTurrets){
+ if(e.walkerWreck||e.fixedTurrets||strippedWreck(e)){
   const site=e.walkerWreck?walkerWrecks[e.burialSerial-1]:frontierSurveys[e.system][e.burialSerial-1],physical=site.scale||pilotHullScale,ratio=scale/physical;
-  const actor={...e,pos:[0,0,0],scale:physical,burialWeapon:site.gun||site.turret?.[0]||site.cargo[0],salvaged:e.rackOpen};
+  const actor={...e,pos:[0,0,0],scale:physical,burialWeapon:site.gun||site.turret?.[0]||site.cargo?.[0],salvaged:e.rackOpen};
   const visitor={cam:{eye:[0,0,0]},mesh:(key,build,pos,k,axes,...mat)=>r.mesh(key,build,V.add(view.position,V.mul(pos,ratio)),k*ratio,axes,...mat)};
   view.mode=22;view.extra=()=>drawWreckFittings(actor,visitor,V.basis());
  }
@@ -418,7 +568,8 @@ function notebookModel(e,r){
   };
  }
  if(['gate','lane','hole'].includes(e.type)){
-  const passage={kind:e.type,id:1,pos:[0,0,0],scale:e.type==='hole'?.65:scale};
+  const destination=e.type==='hole'?notebookHoleDestination(e):e.destination;
+  const passage={kind:e.type,id:1,system:e.system||e.id?.[0],destination,pos:[0,0,0],scale:e.type==='hole'?.14:scale};
   view.fieldOnly=e.type==='hole';view.extra=()=>renderGateField(passage,r,gameClock);
  }
  if(e.type==='installation'&&e.variant===3){

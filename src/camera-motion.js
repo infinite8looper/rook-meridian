@@ -53,6 +53,7 @@ function digCamera(chase){
  return blendCamera(chase,shot,smoothStep(clamp(s.age/.85,0,1)));
 }
 function flightBroadcastName(){
+ if(activeSphereFilm())return 'Choir city · Hypergate';
  if(margravineChaseActive())return 'Greyhaven approach · cloaked intercept';
  if(vollHailCameraActive())return 'Amber Crossing · unidentified flight';
  if(wickBreakupCameraActive())return 'Wick Sound · perimeter camera';
@@ -84,6 +85,7 @@ function flightBroadcastName(){
  return isarBroadcast()?'Waystation Nine · approach channel':'';
 }
 function leaveFlightBroadcast(){
+ const film=activeSphereFilm();if(film){finishSphereFilm(film);return}
  if(isarBroadcast()){leaveIsarBroadcast();return}
  const collector=collectorCameraShot(p?.mission?.outlaw);
  if(collector)p.mission.outlaw.collector[collector==='final'?'skippedFinal':'skippedOpening']=true;

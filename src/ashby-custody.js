@@ -111,6 +111,11 @@ function custodyOpponent(e){
   if(!e.custodyAlly)return null;
   return world.filter(q=>q.custodyRole&&!q.custodyAlly&&!q.dead).sort((a,b)=>dist(e.pos,a.pos)-dist(e.pos,b.pos))[0]||null;
 }
+function returnCustodyPatrol(e){
+  if(!e)return;
+  e.mission=false;e.faction='Liberty Police, Inc.';e.routeDestination=custodyFort().id;
+  delete e.custodyRole;delete e.custodyAlly;
+}
 function moveCustodyWing(e,dt){
   if(!e.custodyAlly||e.launchTime>=3)return false;
   e.launchTime+=dt;
@@ -154,6 +159,14 @@ function updateCustodyEscort(dt){
   const survey=surveyedCustody(),index=custodyCorridor(s);
   if(survey&&index!==null)trackCustodyLane(s,index);
   if(survey)playJuniperChannel(s);
+  if(survey&&s.patrolCount===1&&s.scrambleAt!=null&&s.time>=s.scrambleAt){
+    s.patrolCount=5;
+    for(let i=1;i<5;i++){
+      placeJuniperPatrol(i);
+      if(s.phase!=='ambush')returnCustodyPatrol(custodyShip('wing'+i));
+    }
+    save();
+  }
   if(s.phase==='inbound'){
     if(homeboundState()){
       updateHomewardRadio(dt);if(!homeboundState().spoken.includes('why'))return;
@@ -170,23 +183,25 @@ function updateCustodyEscort(dt){
   if(s.phase==='contact'){
     if(s.time<5)return;
     s.phase='ambush';s.time=0;s.heard=0;s.patrolCount=1;placeJuniperPatrol(0);
-    markReturnTarget(assembleCustodyAmbush());queueJuniperCalls(s,'demand','help','answer','launch');playJuniperChannel(s);save();return;
+    markReturnTarget(assembleCustodyAmbush());queueJuniperCalls(s,'demand','help','answer','launch');playJuniperChannel(s);rememberJuniperFight();save();return;
   }
   if(s.phase==='ambush'){
-    if(survey){
-      if(s.patrolCount===1&&s.scrambleAt!=null&&s.time>=s.scrambleAt){
-        s.patrolCount=5;for(let i=1;i<5;i++)placeJuniperPatrol(i);save();
-      }
-      if(s.patrolCount!==5)return;
-    }else{
+    if(survey)rememberJuniperFight();
+    else{
       transmitNext([[9,'help'],[18,'launch']],s,'heard',s.time);
       if(s.sections<2&&s.time>=19+s.sections*5){launchCustodySection(s.sections++);save()}
       if(s.sections!==2)return;
     }
-    if(world.some(e=>e.custodyRole&&!e.custodyAlly&&!e.dead))return;
-    for(const e of world.filter(q=>q.custodyAlly&&!q.dead)){
-      e.mission=false;e.faction='Liberty Police, Inc.';e.routeDestination=custodyFort().id;
-      delete e.custodyRole;delete e.custodyAlly;
+    if(world.some(e=>e.custodyRole&&!e.custodyAlly&&!e.dead)){
+      if(survey)lostJuniperEscort();
+      return;
+    }
+    for(const e of world.filter(q=>q.custodyAlly&&!q.dead))returnCustodyPatrol(e);
+    if(survey){
+      const ward=homeboundWing();
+      if(ward)ward.health=Math.min(ward.maxHealth,ward.health+.75*ward.maxHealth);
+      if(s.scrambleAt!=null)s.scrambleAt-=s.time;
+      delete p.mission.juniperCheckpoint;
     }
     s.phase='outbound';s.time=0;s.heard=0;s.leg=0;
     const lane=custodyRouteTarget();focusId=objectiveId=lane.id;flight.auto=null;
@@ -245,6 +260,7 @@ function custodyOrders(){
   if(step()?.custodyCrossing)return ['Carry Ashby to the Meridian gate.',s.gateHeard?'Hold for beacon verification and priority clearance.':'Keep the pod aboard. Ward and Kade are on the custody channel.'];
   if(surveyedCustody()){
     if(s.phase==='contact')return ['Keep Ward in sight.','Unidentified ships are approaching the Juniper exit.'];
+    if(s.phase==='ambush')return ['Repel the prisoner rescue attempt.','Cover Ward at Juniper before taking the naval lane.'];
     const index=custodyCorridor(s);
     if(index!==null)return [index?'Take the naval lane to Slate Reach Command.':'Take the Juniper trade lane with Ward.',
       s.leg?'Rendezvous at the exit.':s.rejoin?'Dock with the marked relay to resume the ride.':index?'Ten rings to the receiving ship.':'Five rings to the junction.'];
@@ -292,17 +308,17 @@ let custodyFloorLight=null;
 function custodyLampFloor(map,eye){
  reflectDeckLamps(map,eye,[[-3.68,3.25,18.28],[3.68,3.25,18.28],[-14.79,2,11.35],[-14.79,2,15.65],[0,4.73,18.50,1.45]]);
 }
-function reflectDeckLamps(map,eye,lamps){
+function reflectDeckLamps(map,eye,lamps,planeY=-.01){
  if(map.lampEye?.every((v,i)=>Math.abs(v-eye[i])<.015))return;
  const {w,h,density,x0,z0}=map;
  const light=map.lamps??=new Uint8Array(w*h);
  light.fill(0);map.lampEye=eye.slice();map.revision++;
  for(const [x,y,z,radius=.29] of lamps){
-  const height=eye[1]+.01,part=height/(height+y+.01);
+  const height=eye[1]-planeY,lampHeight=y-planeY,part=height/(height+lampHeight);
   const dx=x-eye[0],dz=z-eye[2],range=Math.hypot(dx,dz)||1;
   const cx=eye[0]+dx*part,cz=eye[2]+dz*part,ax=dx/range,az=dz/range;
   const width=radius*part+.13+range*.012;
-  const length=width+.045*range+.23*range/(height+y+.01);
+  const length=width+.045*range+.23*range/(height+lampHeight);
   const ix=Math.min(w-1,Math.ceil((cx+length-x0)*density)),iz=Math.min(h-1,Math.ceil((cz+length-z0)*density));
   for(let j=Math.max(0,Math.floor((cz-length-z0)*density));j<=iz;j++){
    const pz=z0+(j+.5)/density-cz;

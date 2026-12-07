@@ -70,6 +70,7 @@ function sailShelfPilot(e,dt){
   if(!e.shelfOutbound){e.routeDestination=hub.id;updateNpcRoute(e,dt,hub);return true}
   const south=area.id==='south'||area.id==='south trade'||area.id==='berth'&&e.shelfSlot%2;
   const fold=laneRoutePort(south?'hole:Sigma-19':'hole:Omicron Alpha');
+  holdHoleTerminal(fold,e.pos);
   e.routeDestination=fold.id;
   const range=dist(e.pos,fold.pos);
   if(range<165){

@@ -1,0 +1,110 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {game} from '../scripts/game-vm.mjs';
+import {scenes} from '../scripts/previews/scenes.mjs';
+import {CaptureCommandTimeout,captureStill} from '../scripts/previews/browser-retry.mjs';
+
+test('the Lantern stills advance the press and desk controls before drawing their settled view',async()=>{
+ const source=readFileSync(new URL('../scripts/previews/setup.js',import.meta.url),'utf8');
+ for(const [name,controls,ticks] of [['lantern-press-gauge',['next','inspect','stroke'],24],['lantern-traffic-desk',['next','desk'],20]]){
+  const run=game();
+  run(source);
+  run(`
+   Art.images.clear();loadFlightArt=()=>{};document.fonts={ready:Promise.resolve()};document.getAnimations=()=>[];
+   Image.prototype.decode=async()=>{};setTimeout=callback=>callback();
+   const clicks=[],steps=[],draws=[],advance=advanceLanternPress,render=renderLanternWorkshop,lookup=ui.querySelector.bind(ui);
+   advanceLanternPress=dt=>{if(dt)steps.push(dt);return advance(dt)};
+   renderLanternWorkshop=dt=>{draws.push(dt);return render(dt)};
+   ui.querySelector=selector=>{
+    const button=lookup(selector),match=selector.match(/data-action="refuge:([^"]+)"/);
+    if(match)button.click=()=>{clicks.push(match[1]);outlawRoomAction(match[1])};
+    return button;
+   };
+  `);
+  await run('preparePreview('+JSON.stringify(scenes[name])+')');
+  assert.deepEqual(Array.from(run('clicks')),controls);
+  assert.deepEqual(Array.from(run('steps')),Array(ticks).fill(.1));
+  assert.ok(run('draws.length>=2&&draws.every(dt=>dt===0)'));
+  if(name==='lantern-press-gauge')assert.ok(run('p.mission.seatPress.travel>.63&&p.mission.seatPress.inside'));
+  else assert.equal(run('p.mission.seatPress.deskApproach'),1);
+ }
+});
+
+test('a stalled still gets one new browser while failed content checks and external browsers keep their error',async()=>{
+ const timeout=new CaptureCommandTimeout('example','Runtime.evaluate');
+ const calls=[];
+ const result=await captureStill(()=>{
+  calls.push('take');
+  if(calls.length===1)throw timeout;
+  return 'capture';
+ },()=>calls.push('restart'));
+ assert.equal(result,'capture');
+ assert.deepEqual(calls,['take','restart','take']);
+ let restarts=0;
+ const restart=()=>{restarts++};
+ const rejected=new Error('Missing recorded phrase');
+ await assert.rejects(captureStill(()=>{throw rejected},restart),error=>error===rejected);
+ await assert.rejects(captureStill(()=>{throw timeout}),error=>error===timeout);
+ assert.equal(restarts,0);
+ await assert.rejects(captureStill(()=>{throw timeout},restart),error=>error===timeout);
+ assert.equal(restarts,1);
+});
+
+test('the apprentice still lifts the tool tin twice and records its receipt before drawing',async()=>{
+ const run=game();
+ run(readFileSync(new URL('../scripts/previews/setup.js',import.meta.url),'utf8'));
+ run(`
+  Art.images.clear();loadFlightArt=()=>{};document.fonts={ready:Promise.resolve()};document.getAnimations=()=>[];
+  Image.prototype.decode=async()=>{};setTimeout=callback=>callback();
+  const controls=[],draws=[],lookup=ui.querySelector.bind(ui),render=renderTobinWorkshop;
+  renderTobinWorkshop=dt=>{draws.push(dt);return render(dt)};
+  ui.querySelector=selector=>{
+   const button=lookup(selector),match=selector.match(/data-action="refuge:([^"]+)"/);
+   if(match)button.click=()=>{controls.push(match[1]);outlawRoomAction(match[1])};return button;
+  };
+ `);
+ await run('preparePreview('+JSON.stringify(scenes['tobin-apprentice-wages'])+')');
+ assert.deepEqual(Array.from(run('controls')),['next','next','next','tell','next','next','next','tin','lift','lift']);
+ assert.equal(run('p.mission.tobinBench.travel'),2);
+ assert.ok(run('p.mission.tobinBench.inside&&draws.length>=2&&draws.every(dt=>dt===0)'));
+});
+
+test('the Beckford optical still observes the moving stone before submitting any room meshes',async()=>{
+ const run=game();
+ run(readFileSync(new URL('../scripts/previews/setup.js',import.meta.url),'utf8'));
+ run(`
+  Art.images.clear();loadFlightArt=()=>{};document.fonts={ready:Promise.resolve()};document.getAnimations=()=>[];
+  Image.prototype.decode=async()=>{};setTimeout=callback=>callback();
+  const steps=[],positions=[],advance=advanceBeckfordBench,draw=renderer.mesh;
+  advanceBeckfordBench=dt=>{if(dt)steps.push(dt);return advance(dt)};
+  renderer.mesh=(...args)=>{
+   if(args[0]==='Beckford stage')positions.push([p.mission.labBench.position,p.mission.labBench.approach,p.mission.labBench.observed]);
+   return draw(...args);
+  };
+ `);
+ await run('preparePreview('+JSON.stringify(scenes['beckford-optical-bench'])+')');
+ assert.deepEqual(Array.from(run('steps')),Array(20).fill(.05));
+ assert.ok(run('positions.length>=2&&positions.every(([position,approach,observed])=>position===12&&approach===1&&observed)'));
+ assert.equal(run("p.notebook[JSON.stringify(['artifact','kez-stone'])].source"),'Examined at Beckford');
+});
+
+test('the four loaner stills reach the selected bay view through the actual handover',async()=>{
+ const files=['documentation.js','setup.js'].map(file=>readFileSync(new URL('../scripts/previews/'+file,import.meta.url),'utf8'));
+ for(const name of ['hearth-loaner-airframe','hearth-loaner-gun','hearth-loaner-tag','hearth-handover']){
+  const run=game();
+  for(const file of files)run(file);
+  run(`
+   Art.images.clear();loadFlightArt=()=>{};document.fonts={ready:Promise.resolve()};document.getAnimations=()=>[];
+   Image.prototype.decode=async()=>{};setTimeout=callback=>callback();
+   const views=[],draw=renderer.mesh;
+   renderer.mesh=(...args)=>{if(motorPoolVisit&&p.recruitment?.room==='outfit')views.push(p.recruitment.bayView||'bench');draw(...args)};
+  `);
+  const scene=scenes[name];
+  await run('preparePreview('+JSON.stringify(scene)+')');
+  const wanted=scene.view||'bench';
+  assert.deepEqual([...new Set(run('views'))],[wanted]);
+  assert.equal(run("p.recruitment.bayView||'bench'"),wanted);
+  assert.equal(run('p.recruitment.bayMoment.age'),3.5);
+ }
+});

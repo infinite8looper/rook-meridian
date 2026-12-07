@@ -46,6 +46,7 @@ function placeWalkerChart(restore,arrival){
 function drawFixedWreckTurrets(e,r,basis){
  const site=frontierSurveys[e.system||p.system][e.burialSerial-1];
  if(!site.fixedTurrets)return;
+ if(site.transport){site.transport.drawGuns(e,r,basis);return}
  const index=U.guns.findIndex(g=>g.registry==='Starbeam Turret');
  const start=site.turret?.[1]||0;
  for(let j=0;j<site.fixedTurrets;j++){
@@ -142,7 +143,7 @@ function updateWalkerPods(dt){
  if(!state||state.bayReleaseAge==null||state.bayReleaseAge>=2)return;
  state.bayReleaseAge=Math.min(2,state.bayReleaseAge+dt);
  const wreck=world.find(e=>e.walkerWreck&&e.model===34);
- if(wreck)for(const pod of world)if(pod.trainBay!==undefined&&!pod.dead)poseWalkerPod(pod,wreck,state.bayReleaseAge);
+ if(wreck)for(const pod of world)if(pod.trainBay!==undefined&&!pod.dead&&!pod.reeledFromWreck)poseWalkerPod(pod,wreck,state.bayReleaseAge);
 }
 
 // Pick a visible gap in the entire group. Circling the tangent of one rock can

@@ -178,8 +178,8 @@ registerRetailTurrets(Universe.guns);
 // Integral interceptor hardware can be identified by the scanner. Only the
 // two portable Choir guns in the hold can survive a frontier engagement.
 Universe.guns.push({registry:'Nomad Laser D19',hitPoints:6752,name:'Choir strike emitter',kind:'nomad',tier:10,
- npcOnly:true,missionLoot:true,yards:[],price:0,energy:0,rate:1,
- damage:1956*.15,shieldDamage:1956*.075,color:'#998bff',range:600,projectileSpeed:750,
+ npcOnly:true,missionLoot:true,yards:[],price:0,powerUsage:0,energy:0,rate:1,turnRate:Math.PI/2,
+ ...retailGunDamage(1956),color:'#998bff',range:600,projectileSpeed:750,
  description:'Three emitters share the interceptor’s hull. Each releases one violet bolt per second.'});
 
 Universe.guns.push({registry:'Freight train turret',hitPoints:4800,name:'Foundry carriage turret',kind:'laser',tier:5,turret:true,
@@ -201,3 +201,17 @@ Universe.guns.push({registry:'Liberty platform turret',hitPoints:4800,name:'Foun
  npcOnly:true,missionLoot:true,yards:[],price:0,energy:0,rate:2,turnRate:Math.PI/2,
  damage:81.5*.15,shieldDamage:81.5*.075,color:'#ffc48b',range:1222.2*.9,projectileSpeed:1222.2,
  description:'A powered yard gun with an armored rotary carriage. Each crew covers one side of the platform.'});
+
+Universe.guns.push({registry:'Nomad Laser D10',name:'Choir patrol emitter',kind:'nomad',tier:7,npcOnly:true,missionLoot:true,yards:[],price:0,
+ hitPoints:2632,powerUsage:0,energy:0,rate:1/.33,...retailGunDamage(232.300003),color:'#a8a1ff',range:600,projectileSpeed:750,turnRate:Math.PI/2,
+ description:'The city patrol fits three of these emitters. Each fires a violet pulse from a fixed hull socket.'});
+
+const sphereTowerGuns={};
+for(const [site,registry,name,hull,speed,life,delay,color,description] of [
+ ['wall','lair_turret01','Choir wall emitter',176.699997,1509.400024,2.65,.17,'#86c8ff','A recessed swivel covers one face of the generator trench. The wall behind its cradle limits the barrel’s elevation.'],
+ ['city','nomad_dyson_turret01','Choir citadel emitter',530,1500,2,.5,'#a8a1ff','Eight independent guns cover the terraces and underside of a city platform. A gunner can continue firing after another emplacement falls.']
+]){
+ const gun={registry,name,description,...retailGunDamage(hull),turret:true,npcOnly:true,missionLoot:true,kind:'nomad',
+  hitPoints:50580,tier:10,powerUsage:0,energy:0,yards:[],price:0,projectileSpeed:speed,range:speed*life,refire:delay,rate:1/delay,turnRate:Math.PI/2,color};
+ gun.index=Universe.guns.length;Universe.guns.push(gun);sphereTowerGuns[site]=gun;
+}

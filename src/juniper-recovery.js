@@ -20,11 +20,11 @@ const juniperBank={name:'Juniper plasma bank',kind:'nebula',pos:juniperFix(-102,
 const juniperField={...juniperBank,name:'Juniper glass',reach:1400,empty:.5,ore:'Alien Organisms'};
 const juniperStones=[[.6,.2,-.2,90],[.2,.8,.3,60],[.4,-.7,-.2,200],[-.3,-.3,.8,30],[-.2,-.1,-.6,90],[-.6,-.8,.7,10]];
 const juniperOpenings=[[-4984,0,-18266,700],[2151,0,-2143,10000],[41070,0,-12594,9000]].map(([x,y,z,r])=>({pos:juniperFix(x,y,z),r}));
-const juniperPass={center:juniperFix(25289,0,-20155),angle:65*Math.PI/180};
+const juniperPass={center:juniperFix(25289,0,-20155),angle:65*Math.PI/180,half:[250,250,12500]};
 function juniperStoneExcluded(pos,r){
  if(juniperOpenings.some(q=>dist(q.pos,pos)<q.r+r))return true;
  const [x,y,z]=V.sub(pos,juniperPass.center),c=Math.cos(juniperPass.angle),s=Math.sin(juniperPass.angle);
- return Math.abs(c*x-s*z)<250+r&&Math.abs(y)<250+r&&Math.abs(s*x+c*z)<12500+r;
+ return Math.abs(c*x-s*z)<juniperPass.half[0]+r&&Math.abs(y)<juniperPass.half[1]+r&&Math.abs(s*x+c*z)<juniperPass.half[2]+r;
 }
 function updateJuniperRocks(){
  streamSurveyStones('Juniper Beacon','juniperCell',[juniperField],juniperStones,juniperStoneExcluded);

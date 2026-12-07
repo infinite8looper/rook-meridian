@@ -23,8 +23,17 @@ function vesselSurfaceContact(e,from,axis,limit){
  return nearest;
 }
 function weaponRayContact(from,axis,e,limit,margin=0){
+ if(surveyedBuiltGate(e))return transitFrameContact(e,from,axis,limit);
+ if(e.texasDepot){
+  const entry=raySphere(from,axis,e.pos,e.r);if(entry===null||entry>limit)return null;
+  return coldStoreSurface(e,(mesh,pos,basis,scale)=>orientedMeshContact(mesh,pos,basis,scale,from,axis,limit));
+ }
+ if(e.coldStoreCase!=null){
+  const finish=looseCaseFinish(e);
+  return orientedMeshContact(Landmarks.looseCase(finish,enamelByGood.get(e.good),false),e.pos,looseCaseBasis(finish,worldClock),e.scale,from,axis,limit);
+ }
  if(e.walkerGas&&e.rechargeAt>(p.walkerGasTime||0))return null;
- if(e.tidalGuns)return berthSurface(e,from,axis,limit);
+ if(e.tidalGuns||e.rift5Docks)return berthSurface(e,from,axis,limit);
  if(e.prisonBatteries)return vesselSurfaceContact(e,from,axis,limit);
  if(e.spherePart)return sphereContact(e,from,axis,limit);
  if(e.arrayInstallation&&e.shield<=0){
@@ -127,6 +136,7 @@ function entityRayHit(from,axis,e,margin=0){
 function fractureRock(rock,good){
  if(rock.dead)return;
  rock.dead=true;
+ if(rock.texasDrifter)rock.ore=texasScrapYield();
  if(rock.spireStone)(p.spireMined??={})[rock.spireStone]=true;
  if(rock.furnaceFragment&&rock.ore)releaseFurnaceDiamond(rock);
  else for(let i=0;i<(rock.ore??1);i++){
@@ -135,9 +145,12 @@ function fractureRock(rock,good){
  notify(rock.ore===0?'Rock fractured · no recoverable ore':'Ore released · B to tractor');
 }
 function fireBeam(origin,axis,spec,mount,right=flight.direction[0],commanded=null){let hit=null,fitting=null,range=spec.range;
- for(const e of world){if(e.dead||e.docked||(e.flareSpec&&!e.ownerEntity&&simTime<e.safeUntil)||(!e.flareSpec&&!e.strikeCore&&!e.veilPart&&!isBorderHardware(e)&&!isFreightCase(e)&&!e.ashbyPod&&!e.surveySite&&!e.surveyRecorder&&!e.oreAid&&!e.contraband&&!['escort','enemy','rock','traffic','station','planet','wreck','lairHull','kesselFrame','kesselWreck','gate','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;const contact=weaponRayContact(origin,axis,e,range);if(contact&&contact.distance<range){range=contact.distance;hit=e;fitting=contact.mount}}
+ for(const e of world){if(e.dead||e.docked||(e.flareSpec&&!e.ownerEntity&&simTime<e.safeUntil)||(!e.flareSpec&&!e.strikeCore&&!e.veilPart&&!isBorderHardware(e)&&!isFreightCase(e)&&!e.ashbyPod&&e.coldStoreCase==null&&!e.surveySite&&!e.surveyRecorder&&!e.oreAid&&!e.contraband&&!['escort','enemy','rock','traffic','station','planet','wreck','lairHull','kesselFrame','kesselWreck','gate','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;const contact=weaponRayContact(origin,axis,e,range);if(contact&&contact.distance<range){range=contact.distance;hit=e;fitting=contact.mount}}
  const end=V.add(origin,V.mul(axis,range));beamShots.push({from:origin.slice(),to:end,born:simTime,life:spec.beamLife,color:spec.color,width:spec.beamWidth,split:spec.splitBeam?right.slice():null,mount});
  if(hit&&isWalkerRig(hit)){burst(end,spec.color,4,12);angerWalkerRig(hit);return}
+ if(hit?.coldStoreCase!=null){hitColdStoreCase(hit,spec.munitionHull??spec.damage/.15);return}
+ if(surveyedBuiltGate(hit)){hitBuiltGateGun(hit,fitting,spec.damage,end,true,'player');return}
+ if(hit?.texasDepot){if(fitting?.coldStorePod)hitColdStore(hit,spec.munitionHull??spec.damage/.15,true,end);return}
  if(hit&&strikeImpact(hit,spec.damage))return;
  if(isBorderHardware(hit)||hit?.borderSample)damageBorderHardware(hit,spec.damage);
  else if(hit?.ashbyPod)damageAshbyPod(hit,spec.damage,end);
@@ -165,7 +178,7 @@ function fireBeam(origin,axis,spec,mount,right=flight.direction[0],commanded=nul
   hit.hp=(hit.hp??26)-spec.damage;burst(end,spec.color,4,12);
   if(hit.hp<=0)fractureRock(hit,hit.good||'Scrap Metal');
  }
- if(hit?.kind==='station'){if(hit.tidalGuns&&fitting)hitNpcFitting(hit,fitting,spec.damage,end,true);angerAsterStation(hit);hitWatchPort(hit,spec.damage,null,false,end);defenseImpact(hit,spec.damage)}
+ if(hit?.kind==='station'){if((hit.tidalGuns||hit.rift5Docks)&&fitting)hitNpcFitting(hit,fitting,spec.damage,end,true);angerAsterStation(hit);hitWatchPort(hit,spec.damage,null,false,end);defenseImpact(hit,spec.damage)}
  if(hit?.kind==='traffic'&&!hitSurveyDrive(hit,spec.damage,axis,false,true))hurt(hit,hitNpcFitting(hit,fitting,spec.damage,end,true),spec.shieldDamage,spec.kind,true,aimingAtFoundryEnemy(origin,axis,spec,null,commanded));
 }
 function tractorEffect(e){const loose=ordinarySalvage(e);beamShots.push({loose,from:loose?tractorOrigin():flight.pos.slice(),to:e.pos.slice(),born:simTime,life:1.4,color:loose?tractorColor:e.artifact?'#e2a2ff':'#66f4e1',width:.65,tractor:true});}
@@ -183,7 +196,15 @@ function seatedBeamStart(r,from,to){
 function renderBeams(r){
  drawSalvageTractor(r);
  // Longer, depth-tested tracers make projectile weapons readable in motion.
- for(const b of bolts){const speed=V.len(b.vel),length=Math.min(speed*b.age,b.track?20:Math.max(25,speed*.055));if(length>0)r.beam(V.sub(b.pos,V.mul(V.unit(b.vel),length)),b.pos,b.col,b.track?.4:.22);}
+ for(const b of bolts){
+  const tracer=b.builtGateSource&&b.gunSpec?.trail;
+  if(tracer){
+   if(tracer.length===2)continue;
+   const axis=V.unit(b.vel),tail=V.sub(b.pos,V.mul(axis,Math.min(tracer[3],V.len(b.vel)*b.age)));
+   const middle=V.mix(tail,b.pos,.45);
+   r.beam(tail,middle,tracer[2],.95);r.beam(middle,b.pos,tracer[1],1.55);continue;
+  }
+  const speed=V.len(b.vel),length=Math.min(speed*b.age,b.track?20:Math.max(25,speed*.055));if(length>0)r.beam(V.sub(b.pos,V.mul(V.unit(b.vel),length)),b.pos,b.col,b.track?.4:.22);}
  for(const b of beamShots){const age=simTime-b.born;if(age>=b.life)continue;const fade=Math.min(1,(b.life-age)*8),seat=b.tractor?null:seatedBeamStart(r,b.from,b.to),from=b.loose?tractorOrigin():b.tractor?forwardPoint(3):seat||b.from;if(b.split){
    const delta=V.sub(b.to,from),distance=V.len(delta),bend=V.add(from,V.mul(delta,Math.min(.36,34/Math.max(1,distance))));
    for(const side of [-1,1]){

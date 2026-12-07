@@ -15,6 +15,30 @@ function clearPoliceOrder(){
  if(p.policeWatch)delete p.policeWatch.order;
  delete flight.inspector;delete flight.policeCanister;
 }
+// A regional officer can be scanned on an ordinary Go To, a lane ride, or
+// a port visit. Keep its clearance and physical leg together across Continue.
+function savedOfficerRoute(e){
+ const lane=e.npcLane;
+ return {
+  destination:getE(e.routeDestination)?.name,previous:getE(e.routePrevious)?.name,
+  next:escortLaneKey(getE(e.routeLane)),used:(e.routeLaneUsed||[]).map(id=>escortLaneKey(getE(id))),
+  leg:e.routeLeg,wait:e.routeWait,lane:lane&&{...lane,entry:escortLaneKey(getE(lane.entry)),exit:escortLaneKey(getE(lane.exit))},
+  berth:e.npcPort&&{name:getE(e.npcPort.port)?.name,slot:e.harborBay,visit:savedNpcBerth(e)}
+ };
+}
+function restoreOfficerRoute(e,s){
+ if(!s)return;
+ const port=name=>name&&world.find(q=>['gate','planet','station'].includes(q.kind)&&q.name===name);
+ Object.assign(e,{routeDestination:port(s.destination)?.id,routePrevious:port(s.previous)?.id,
+  routeLane:escortRing(s.next)?.id,routeLaneUsed:(s.used||[]).map(escortRing).filter(Boolean).map(q=>q.id),
+  routeLeg:s.leg,routeWait:s.wait});
+ if(s.lane){
+  const entry=escortRing(s.lane.entry),exit=escortRing(s.lane.exit);
+  if(entry&&exit)e.npcLane={...s.lane,entry:entry.id,exit:exit.id};
+ }
+ const berth=s.berth&&port(s.berth.name);
+ if(berth&&!e.npcPort){e.harborBay=s.berth.slot;restoreNpcBerth(e,berth,s.berth.visit)}
+}
 function savePoliceWatch(){
  const watch=p.policeWatch;if(!watch)return;
  if(p.port||p.mission||watch.system!==p.system){delete p.policeWatch;return}
@@ -25,6 +49,8 @@ function savePoliceWatch(){
   if(!e||e.dead){record.gone=true;delete record.cargo;if(String(watch.order?.slot)===slot)clearPoliceOrder();continue}
   if(watch.order?.slot===cargoDemandSlot(e)&&(e.docked||e.npcPort||e.npcLane))clearPoliceOrder();
   if(e.ambientRaider)record.raider=combatShipSnapshot(e);
+  record.drive=npcDriveSnapshot(e);
+  if(e.regionalSlot!=null)record.route=savedOfficerRoute(e);
   record.damageId=e.damageId;record.damageContributors=e.damageContributors;
   record.cargoAge={...e.cargoAge};
   record.fittingHealth={...e.fittingHealth};record.missileStock=e.missileStock;record.disruptorStock=e.disruptorStock;
@@ -43,6 +69,7 @@ function restorePoliceWatch(restore,arrival){
    Object.assign(e,record.raider,{ambientRaider:true,pirateSlot:slot});
   }
   if(!e)continue;
+  Object.assign(e,record.drive);restoreOfficerRoute(e,record.route);
   Object.assign(e,{pos:record.pos.slice(),vel:record.vel.slice(),yaw:record.yaw,pitch:record.pitch,roll:record.roll,
    damageId:record.damageId,damageContributors:record.damageContributors,policeSeen:record.seen,health:record.health,shield:record.shield,aggressed:record.aggressed,retaliating:record.retaliating,cargo:{...record.cargo},cargoAge:{...record.cargoAge}});
   e.fittingHealth={...record.fittingHealth};

@@ -68,6 +68,8 @@ const rescueTalk={
  guards:['Strider','Three test fighters at the gate. See the pale weapons under the wings? Those are not Concord guns. Keep them out of Kade’s approach.'],
  fenceChallenge:['Directorate examiner','Greyfin, your pennant was struck from the register on Tuesday. Shut down both cruisers. I have your officers’ names in front of me.'],
  fenceReply:['Lane control','Gate watch to all stations. The ships alongside Greyfin are carrying live ammunition. Close the iris.'],
+ frostRecall:['Kade','Elias, come back within four kilometres of my ship. We need your guns here.'],
+ frostGateRecall:['Kade','Elias, take the Frostline gate. We’ll follow you through.'],
  fenceBreak:['Kade','Ellis, take my left wing. Elias, those two on the gate have turned their guns on the cruiser. Break them off.'],
  fenceGlass:['Kade','Six heavy fighters behind the watch. See the white flash? I saw it over the receiving deck the night Hearth burned.'],
  fenceGuns:['Strider','The test ships are mine to answer for. My signature is on the order that let those guns aboard. Greyfin, give the fighters everything forward.'],
@@ -77,6 +79,8 @@ const rescueTalk={
  codes:['Kade','I’m at the control throat. Orrel’s codes are older than the gate software. It wants each character separately. Give me cover until the amber lamps go out.'],
  accepted:['Kade','Clearance came back. Rook, you first. Then Ellis. The cruisers will take the gate in column.'],
  deadend:['Ward','The gate we just came through is the only one on the chart. I hope the people who built this place never had to get out in a hurry.'],
+ prisonCourseRecall:['Kade','Elias, check your course. The prison is at the end of the beacon lane.'],
+ prisonDockRecall:['Ward','Elias, take the visitors’ berth. We’ll stay out here.'],
  wardAir:['Kade','Ellis, check your mask seal. I can hear you breathing over the intercom again. Elias, form up on the Greyfin.'],
  wardList:['Strider','There’s the prison on the far side of the lamps. If anyone asks, these two cruisers are bringing in a change of watch. Ride between us.'],
  emptyBerths:['Strider','Six empty building slips. They used to keep two tugs tied up at each one. I served my first winter here counting the tugs back in.'],
@@ -200,6 +204,23 @@ function presidentialRoom(){
  if(!p.mission)return p.chapter===10&&p.system===rescueOriginSystem()&&p.port===ferryName?'brief':null;
  const st=step();return st?.rescueRoom&&p.system===st.system&&p.port===st.targetName?st.rescueRoom:null;
 }
+function vigilOfferPlaying(){
+ if(!p?.ferryCrossed||presidentialRoom()!=='brief')return false;
+ if(p.mission)return p.mission.rescueLine==='lead';
+ // Older saves used the same bookmark for the decision and an explicit refit.
+ return p.rescueOfferOpen??(p.rescueBookmark!=='offer');
+}
+function vigilRescueLog(){
+ const signed=p.mission?.source==='story'&&p.mission.index===10;
+ if(p.slot!=='classic'||(!signed&&p.chapter<11))return '';
+ const deckStep=ClassicStory[10].steps.findIndex(stage=>stage.rescueRoom==='roster');
+ const metStrider=p.chapter>=11||signed&&p.mission.step>=deckStep;
+ const deck=metStrider?'<details class="section"><summary>Badlands · Strider’s repair berth</summary><p class="dim">Elias Rook · Personal flight log</p>'+
+  '<p>Strider told me to mind the washing on the lower dock. I thought he was joking until I saw it from the hatch. We’d heard him on the radio all the way in. It was different seeing him there in his work boots.</p></details>':'';
+ return '<details class="section"><summary>Night Ferry · The presidential dispatch</summary><p class="dim">Elias Rook · Personal flight log</p>'+
+  '<p>The last time I came back to Concord I kept the fare for the Hearth shuttle in my boot. Today Kade laid a prison laundry ticket on the chart table. Ivers signed it. Her name was on the warrants they put out for us, too.</p>'+
+  '<p>We fly for the Badlands when Ward is ready. I want to hear what the president has to say for herself. First we have to bring her home.</p></details>'+deck;
+}
 function rescueLines(room){
  const scenes={
   brief:['bunk','ashore','proof','live','terms','question','promise','roster','alive','sail','offer','lead'],
@@ -210,9 +231,33 @@ function rescueLines(room){
  return [...(p.mission?.rescuePending||[]),...scenes[room]];
 }
 function rescueLine(room){return p.mission?.rescueLine||p.rescueBookmark||rescueLines(room)[0]}
+// Durations of the installed Strider reunion takes in seconds. The same
+// beat stays readable when the pilot plays with voices switched off.
+const striderDeckSeconds={boots:5.52,chair:6.32,crew:9.52,duty:8.48,frequency:10,choose:4.24,
+ aunt:5.68,wall:8.88,ticket:3.68,nurse:9.76,ready:3.84};
+function sampleStriderSpeech(cue,dt=0){
+ const [actor,line]=rescueTalk[cue.key],time=AudioDeck.recordedTime?.(VoiceBank.key(line,actor));
+ cue.age=Number.isFinite(time)?time:cue.age+dt;
+}
+function updateStriderReunion(dt){
+ const cue=p.mission.striderDeckCue,key=cue.key;
+ sampleStriderSpeech(cue,dt);
+ const length=striderDeckSeconds[key]??badlandsCallSeconds[key]??Math.max(3.5,rescueTalk[key][1].length*.065);
+ if(key==='choose'){cue.age=Math.min(cue.age,length);return}
+ if(cue.age>=length+.45&&!AudioDeck.isSpeaking())presidentialAction('next');
+}
 function showPresidentialRoom(){
  const room=presidentialRoom();if(!room)return;
+ if(room==='brief'&&!p.mission&&p.ferryCrossed)p.rescueOfferOpen=true;
  const lines=rescueLines(room),key=rescueLine(room);
+ let offset=0;
+ if(room==='roster'){
+  const m=p.mission;
+  recordBuffaloCheckpoint();
+  if(m.striderDeckCue?.key!==key)m.striderDeckCue={key,age:0};
+  offset=m.striderDeckCue.age;
+  if(offset>=(striderDeckSeconds[key]??badlandsCallSeconds[key]??Infinity))offset=null;
+ }
  const act=(label,action,primary=false)=>button(label,'president:'+action,primary?'act primary':'act');
  let actions=act(key===lines.at(-1)?'Return to the concourse':'Continue','next',true);
  if(key==='offer')actions=act('Bring the president home','sign',true)+act('Let me refit first','later');
@@ -224,13 +269,13 @@ function showPresidentialRoom(){
   else if(['wardLanding','wardPairs','corridor','wardWatch','latch','monday','open','dutybook','files','cabin'].includes(key))scene={...scene,art:'prison-rescue'};
  }
  if(room==='report'&&['hand','homeWounded','report','homeAdmiral','name','homePeople','homeHelm'].includes(key))scene={...scene,art:'night-ferry-introduction'};
- showPortDialogue('president',scene,rescueTalk[key],actions);
+ showPortDialogue('president',scene,rescueTalk[key],actions,offset);
 }
 function presidentialAction(action){
  const room=presidentialRoom();if(!room||mode!=='station'||lastPortTab!=='president')return;
  const key=rescueLine(room),m=p.mission;
  if(key==='offer'){
-  if(action==='later'){p.rescueBookmark=key;AudioDeck.stopVoice();stationPage('concourse');save()}
+  if(action==='later'){p.rescueOfferOpen=false;p.rescueBookmark=key;AudioDeck.stopVoice();stationPage('concourse');save()}
   if(action==='sign')startMission('story',10,{signed:true});return;
  }
  if(key==='choose'){if(!['aunt','ticket'].includes(action))return;p.plateQuestion=action}
@@ -240,7 +285,7 @@ function presidentialAction(action){
  if(next){if(m)m.rescueLine=next;else p.rescueBookmark=next;showPresidentialRoom();return}
  if(room==='ward'){p.iversAboard=true;p.wardRecorder='Kade';log('Frostline · Ivers boarded Kade’s fighter with the prison ward recorder.')}
  if(room==='report'){p.iversAboard=false;p.wardRecorder='Vigil';p.rank=Math.max(19,p.rank||1);log('Night Ferry · Ivers asked for Strider’s family address. The scientists have the ward records.')}
- delete m.rescueLine;delete m.rescuePending;AudioDeck.stopVoice();progressStage();stationPage('concourse');save();
+ delete m.rescueLine;delete m.rescuePending;delete m.striderDeckCue;AudioDeck.stopVoice();progressStage();stationPage('concourse');save();
 }
 function plotRescueCourse(){
  p.rescueCourse=true;const dest=rescueOriginSystem(),path=systemPath(p.system,dest);
@@ -249,7 +294,7 @@ function plotRescueCourse(){
  notify('Orrel is waiting aboard Night Ferry.');save();
 }
 function landRescueLeg(){
- if(p.mission.expeditionState?.prisonArrival)rememberPrisonWing(p.mission.expeditionState);
+ if(p.mission.expeditionState?.prisonArrival){stopFrostlineRecall(p.mission.expeditionState.prisonArrival);rememberPrisonWing(p.mission.expeditionState)}
  if(p.mission.expeditionState?.prisonReturn&&!p.mission.prisonSettled){
   p.mission.prisonSettled=true;p.mission.legacyReward=p.mission.balancePaid=10000;p.credits+=10000;
   log('Night Ferry · 10,000 cr for bringing President Ivers home.');
@@ -286,7 +331,8 @@ function placeBadlandsFolds(charted){
 function rescueSector(){
  if(p.system==='New York'&&chartedFrostline()){placeFrostlineGate();placeFrostlinePlatforms()}
  if(p.system==='New York'&&(p.vigilSurvey||!p.mission?.rescueRevision&&(p.hearthSurvey||p.slot==='free'&&p.hearthHorizon))){
-  const quay=laneRoutePort('Buffalo Base');Object.assign(quay,{badlandsQuay:true,r:266,scale:1,pos:slateSurveyPoint(...hearthPorts['Buffalo Base'])});
+  const quay=laneRoutePort('Buffalo Base');Object.assign(quay,{badlandsQuay:true,r:266,scale:1,pos:slateSurveyPoint(...hearthPorts['Buffalo Base']),
+   concourseNotice:'Machine shop receiving is at the lower berth under the red lamps. Keep the crane track clear while unloading.'});
  }
  if(p.system==='New York'&&(p.vigilSurvey||p.slot==='free'&&p.hearthHorizon))placeBadlandsFolds(true);
  if(p.system==='Alaska'){
@@ -469,12 +515,16 @@ function rescueObjective(){
   if(s.vigilArray&&arrayEngagement(phase))return arrayObjective(s);
   if(['start','dish','scramble'].includes(phase))return expeditionShip('dish')||rescueMark('Listening station coordinates',rescueSites.dish);
   if(phase==='muster')return expeditionShip('strider');
-  if(phase==='fence'&&s.vigilArray&&chartedFrostline())return s.vigilArray.cruiserTurn?rescueGate():rescueMark('Mine passage entrance',slateSurveyPoint(63990,150,18110));
+  if(phase==='fence'&&s.vigilArray&&chartedFrostline()){
+   const entrance=rescueMark('Mine passage entrance',slateSurveyPoint(63990,150,18110));
+   return s.vigilArray.gateWatch||s.vigilArray.cruiserTurn?rescueGate():entrance;
+  }
   if(phase==='fence')return rescueMark('Exclusion corridor '+(s.section+1),frostlineFenceMark(s.section));
+  if(s.vigilArray?.gateWatch&&phase==='open')return rescueGate();
   if(s.vigilArray?.gateWatch&&phase==='prototypes')return first('gateWatch')||first('prototype')||expeditionShip('kade');
   if(phase==='prototypes')return first('prototype')||expeditionShip('kade');
   return first('gatewing')||expeditionShip('kade');
- case 'rescuePrison':if(s.prisonArrival)return s.prisonArrival.reached!=null?laneRoutePort('Prison Station Mitchell'):expeditionShip('strider');
+ case 'rescuePrison':if(s.prisonArrival)return s.prisonArrival.orderedAt!=null||s.prisonArrival.reached!=null?laneRoutePort('Prison Station Mitchell'):null;
   return rescueMark('Prison approach light',V.add(prisonPosition(),[-160,100,950]));
  case 'rescueEscape':
   if(s.prisonEscape&&phase==='blockade')return expeditionShip('tender')||expeditionShip('strider');
@@ -501,11 +551,23 @@ function rescueOrders(){
  if(s.prisonEscape&&s.phase==='blockade')return ['Keep the gate fighters off Downriver.',(s.evacuated?.length||0)+' of 3 boats clear · '+(s.lost.filter(q=>q.startsWith('boat')).length)+' lost'];
  if(s.prisonEscape&&s.phase==='evacuate')return ['Cover the surviving boats.','Listen to Greyfin’s bridge channel.'];
  if(s.prisonEscape&&s.phase==='sacrifice')return [p.striderFell?'Stand by for gate clearance.':'Stay clear of Greyfin’s bow.',p.striderFell?'Kade has the president aboard.':'October is across the gate.'];
- if(s.prisonArrival)return [s.phase==='berth'?'Dock at the visitors’ ward.':s.prisonArrival.reached!=null?'Hold for Kade at the visitors’ entrance.':'Escort Greyfin across the prison system.',s.prisonArrival.reached!=null?'The watch keeps the approach open.':'The four rows of beacons mark the clear passage.'];
+ if(s.prisonArrival){
+  if(s.phase==='berth')return ['Dock at the visitors’ ward.','Kade has cleared the visitors’ entrance.'];
+  if(s.prisonArrival.heard.includes('port'))return ['Dock at the visitors’ ward.','Hold for Kade to clear the visitors’ entrance.'];
+  if(s.prisonArrival.orderedAt!=null)return ['Fly to the prison station.','The four rows of beacons mark the clear passage.'];
+  return ['Monitor Greyfin’s frequency.','Await the captain’s course through the ice.'];
+ }
  if(s.vigilAmbush)return badlandsOrders(s);
  if(s.vigilFold)return badlandsFoldOrders(s);
  if(s.vigilArray&&arrayEngagement(s.phase))return arrayOrders(s);
  if(s.vigilArray?.gateWatch&&s.phase==='prototypes')return [s.vigilArray.breakAt==null?'Listen to the Frostline gate watch.':'Clear the two sentries and six test fighters.',expeditionShips().filter(e=>e.gateOriginal).length+' gate defenders remaining'];
+ if(s.vigilArray?.gateWatch&&s.phase==='codes'){
+  const r=s.vigilArray;
+  if(!r.heard.includes('codes'))return ['Hold at the Frostline gate.','Listen to Ward and Kade.'];
+  const progress=Math.floor(100*clamp((r.clock-r.hackAt)/frostlineHackSeconds,0,1));
+  return ['Defend Strider’s ships.',r.unlockedAt==null?'Kade entering gate codes · '+progress+'%':'Codes accepted · wait for Kade’s clearance.'];
+ }
+ if(s.vigilArray?.gateWatch&&s.phase==='open')return ['Take the Frostline gate.',rescueGate().name];
  if(s.vigilArray&&chartedFrostline()&&s.phase==='fence')return ['Escort Strider’s two cruisers through the mine passage.',s.vigilArray.cruiserTurn?'Follow the white stern lights toward the gate.':'Both cruisers are turning onto the surveyed approach.'];
  if(s.vigilDeparture){
   if(s.phase==='start')return ['Await Kade’s call.','Kade and Ward are forming on your wings.'];
@@ -525,14 +587,18 @@ const vigilCallSeconds={wake:5.12,hole:8.48,carbon:2.88,steam:6.64,cap:7.6,peak:
 function vigilWingReady(hole){
  return ['kade','ward'].every(role=>{const e=expeditionShip(role);return e&&dist(e.pos,hole.pos)<350});
 }
+function vigilHoleUnlocked(s){
+ return s.phase==='open'||!!s.vigilDeparture?.heard.includes('parcel');
+}
 function holdVigilCrossing(s,hole){
- if(!inInteractionRange(hole,flight.pos)||s.phase==='open'&&vigilWingReady(hole))return false;
+ if(!inInteractionRange(hole,flight.pos))return false;
  const r=s.vigilDeparture||s.vigilFold;
- if(!r.waiting)notify(s.phase==='open'?'Waiting for Kade and Ward to form up.':'Hold for the far beacon.');
+ if(vigilHoleUnlocked(s)&&vigilWingReady(hole)){delete r.waiting;return false}
+ if(!r.waiting)notify(vigilHoleUnlocked(s)?'Waiting for Kade and Ward to form up.':'Hold for the far beacon.');
  r.waiting=true;flight.auto=null;flight.throttle=0;flight.charge=0;flight.cruise=false;save();return true;
 }
 function updateVigilDeparture(s,dt){
- const r=s.vigilDeparture,hole=rescuePortal();if(mode!=='flight'||transit||!hole)return;
+ const r=s.vigilDeparture,hole=rescuePortal();if(mode!=='flight'||transit&&!transit.e?.texasRing||!hole)return;
  r.clock+=dt;
  if(r.clock>=10)queueFlightOrders(r,'wake');
  if(s.phase==='start'&&r.heard.includes('wake')){
@@ -540,10 +606,10 @@ function updateVigilDeparture(s,dt){
  }
  if(r.heard.includes('steam')&&r.answeredAt==null){r.answeredAt=r.clock;save()}
  if(r.answeredAt!=null&&r.clock-r.answeredAt>=5)queueFlightOrders(r,'cap','peak','parcel','bearing');
- if(r.heard.includes('parcel')&&dist(flight.pos,hole.pos)<=5000)queueFlightOrders(r,'lip','three');
  playFlightOrders(r,rescueTalk,vigilCallSeconds);
+ if(r.heard.includes('parcel')&&dist(flight.pos,hole.pos)<=5000)queueFlightOrders(r,'lip','three');
  if(s.phase!=='open'&&r.heard.includes('three'))rescuePhase('open');
- if(r.waiting&&s.phase==='open'&&vigilWingReady(hole)){
+ if(r.waiting&&vigilHoleUnlocked(s)&&vigilWingReady(hole)){
   delete r.waiting;if(inInteractionRange(hole,flight.pos))maneuver('dock',hole);save();
  }
 }

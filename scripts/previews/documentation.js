@@ -19,7 +19,53 @@ function documentationPreview(scene,pointShip){
   if(cinema?.frames[cinema.index].shot!=='haven')throw Error('Haven Seven opening missing');
   return ()=>updateHavenOpening(0);
  }
+ if(scene.recruit){
+  withoutPreviewMeshes(()=>{
+   p=newPilot('classic');spawnLocal();beginHearthRecruitment();hearthAction('skip');hearthAction('lonner');stationPage('outfit');
+   for(let i=0;i<(scene.line??hearthMeetings.outfit.length);i++)hearthAction('next');
+   if(scene.view)hearthAction('view-'+scene.view);
+   renderMotorPool(scene.age??3.5);
+   if(mode!=='station'||lastPortTab!=='outfit'||!motorPoolVisit)throw Error('Motor pool unavailable');
+  });
+  return ()=>renderMotorPool(0);
+ }
  const frame=()=>{renderFlightFrame(1/60);updateHUD()};
+ if(scene.gateDestination){
+  p=newPilot('free');p.system=scene.system;spawnLocal();enterFlight();
+  const gate=world.find(e=>e.builtGate&&e.destination===scene.gateDestination);
+  if(!gate)throw Error('Missing physical gate to '+scene.gateDestination);
+  flight.pos=builtGatePoint(gate,[130,65,-2390]);
+  pointShip(V.unit(V.sub(gate.pos,flight.pos)));flight.cam=null;flight.speed=flight.throttle=0;flight.vel=[0,0,0];
+  if(flight.view!=='chase')changeView();
+  focusId=gate.id;keyFlight('F3',{});
+  // Keep the production chase eye with the moving ship before photographing it.
+  for(let i=0;i<180;i++){
+   for(let step=0;step<4;step++)updateFlight(1/120);
+   chaseCam(1/30);
+  }
+  if(!gate.builtDoor||worldClock-gate.builtDoor.start<=5||transit)throw Error('Pilot missed the open gate approach');
+  return frame;
+ }
+ if(scene.holeDestination){
+  p=newPilot('classic');p.chapter=13;spawnLocal();enterFlight();arrive(scene.system);
+  const mouth=world.find(e=>e.kind==='hole'&&e.destination===scene.holeDestination);
+  if(!mouth)throw Error('Missing jump hole to '+scene.holeDestination);
+  const field=gateFieldState(mouth,worldClock);
+  if(scene.tunnelAge!=null){
+   flight.pos=mountToWorld([0,0,-210],mouth.pos,V.basis(mouth.yaw,mouth.pitch,mouth.roll),1);
+   pointShip(V.unit(V.sub(mouth.pos,flight.pos)));flight.speed=flight.throttle=0;flight.vel=[0,0,0];
+   if(flight.view!=='chase')changeView();
+   focusId=mouth.id;maneuver('dock',mouth);
+   for(let i=0;i<1500&&!(transit?.passagePhase==='out'&&transit.age>=scene.tunnelAge);i++)updateFlight(1/120);
+   if(transit?.passagePhase!=='out'||transit.age<scene.tunnelAge)throw Error('Pilot did not enter the natural jump tunnel');
+   return frame;
+  }
+  if(field.holeVariant!=='green')throw Error('Incorrect local jump-hole effect');
+  flight.pos=mountToWorld([105,64,780],field.pos,field.basis,1);
+  pointShip(V.unit(V.sub(field.pos,flight.pos)));flight.view='cockpit';
+  flight.speed=0;flight.vel=[0,0,0];focusId=mouth.id;updateEnvironment(0);
+  return frame;
+ }
  const at=scene.port||'Newark Station';
  p=newPilot('free');p.port=at;p.system=scene.system||'New York';p.rank=22;
  spawnLocal();stationPage('concourse');
@@ -78,14 +124,6 @@ function documentationPreview(scene,pointShip){
   return ()=>viewerFrame(.016);
  }
  if(scene.repairs){p.gunWear={[p.gun]:[Math.round(fittingStrength(p.gun)*.28)]};armTab='upgrades';stationPage('outfit');return ()=>{}}
- if(scene.recruit){
-  p=newPilot('classic');spawnLocal();beginHearthRecruitment();hearthAction('skip');hearthAction('lonner');stationPage('outfit');
-  for(let i=0;i<(scene.line??hearthMeetings.outfit.length);i++)hearthAction('next');
-  if(scene.view)hearthAction('view-'+scene.view);
-  renderMotorPool(scene.age??3.5);
-  if(mode!=='station'||lastPortTab!=='outfit'||!motorPoolVisit)throw Error('Motor pool unavailable');
-  return ()=>renderMotorPool(0);
- }
  if(scene.caseRoom){p=newPilot('classic');p.chapter=1;p.port='Manhattan';p.mission={source:'story',index:1,step:0,n:0,system:p.system,ashbyRevision:9,ashby:{room:scene.caseRoom,line:scene.caseRoom==='bar'?2:0}};spawnLocal();showAshbyRoom();return ()=>{}}
  if(scene.tab){stationPage(scene.tab);return ()=>{viewerFrame(.016)}}
  const look=(entity,offset,aimOffset=[0,0,0])=>{
@@ -488,6 +526,9 @@ function documentationPreview(scene,pointShip){
     const platform=expeditionShip('cityGun0');look(platform,[436,160,-365],[0,-87,0]);
     for(let i=0;i<18;i++)updateFlight(.05);
    }else if(scene.subject==='Hypergate transfer'){
+    // Start the still's live run on the last attack pass. Both damaged crystals
+    // still own their hull, sockets, destruction event and the surviving wing.
+    for(const slot of [3,2])expeditionShip('crystal'+slot).health=innerCrystalHull*.04;
     for(const slot of [3,2]){
      const feed=expeditionShip('crystal'+slot);
      look(feed,[0,170,-530],[0,65,0]);flight.speed=0;mouse.inside=false;
@@ -499,8 +540,11 @@ function documentationPreview(scene,pointShip){
      }
      if(!feed.dead)throw Error('Supply '+slot+' remained at '+feed.health+' hull, mode '+mode+', distance '+Math.round(dist(feed.pos,flight.pos))+', guns '+p.mounts+', energy '+flight.energy+', time '+r.clock);
     }
-    for(let i=0;i<3400&&(s.phase!=='stream'||s.age<11);i++)updateFlight(.05);
-    if(s.phase!=='stream')throw Error('The hypergate did not draw power');
+    for(let i=0;i<3400&&!activeSphereFilm();i++)updateFlight(.05);
+    if(!activeSphereFilm())throw Error('The city acknowledgment did not start the Hypergate scene');
+    // The published image shows Rook discharging the mounted core in shot four.
+    updateFlight(30.45-s.age);
+    if(sphereFilmCamera(s.age).shot!=='Cam_4_Trent_Fires_HJ')throw Error('Missed the core discharge');
     return frame;
    }else throw Error('Unknown inner sphere subject '+scene.subject);
    flight.speed=0;flight.view='cockpit';updateEnvironment(0);return frame;
@@ -523,7 +567,20 @@ function documentationPreview(scene,pointShip){
     }
     if(r.centre){
      if(scene.subject==='Entrance generator 1')look(expeditionShip('feed0'),[380,225,-300],[0,-90,0]);
-     else if(scene.subject==='Outer airlock')look(world.find(e=>e.spherePart==='outerAirlock'),[710,580,-500],[0,-210,0]);
+     else if(scene.subject==='Outer airlock'){
+      const lock=world.find(e=>e.exteriorAirlock);
+      pilotCommand('manual');look(lock,[0,12500,-90]);
+      for(let n=0;n<4;n++)hurt(expeditionShip('feed'+n),1e6);
+      // Give the crew time to report the four losses and clear the approach.
+      for(let n=0;n<2200&&radio?.flightOrder!=='outerDoor';n++){
+       updateFlight(.05);
+       if(mode!=='flight')throw Error('Lost the airlock pilot before clearance');
+      }
+      if(radio?.flightOrder!=='outerDoor')throw Error('Missing airlock clearance transmission');
+      look(lock,[76,332,-91]);pilotCommand('dock');
+      for(let n=0;n<38;n++)updateFlight(.05);
+      if(!r.lock||r.doorTravel<1.85||r.doorTravel>1.95)throw Error('Expected physical mid-stroke airlock');
+     }
      else if(scene.subject==='Outer wall turret 1')look(expeditionShip('outerBattery0'),[105,207,-70],[0,127,0]);
      else throw Error('Unknown outer sphere subject '+scene.subject);
      break;

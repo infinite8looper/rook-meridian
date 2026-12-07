@@ -5,8 +5,9 @@ const innerInlet=[-25000,0,0],innerCity=[-18412,0,18955];
 const innerSun={pos:[0,0,0],radius:2000,color:'#c8ffbe'};
 const innerDebris={name:'Choir mantle',fragmentName:'Choir mantle fragment',pos:innerSun.pos,r:80000,reach:2000,empty:.5,ore:'Alien Organisms'};
 const innerFragments=[[.6,.2,-.2,90],[.2,.8,.3,60],[-.3,-.3,.8,30],[-.6,-.8,.7,10]];
+const innerDebrisOpenings=[{pos:innerCity,r:8000},{pos:innerInlet,r:300},{pos:innerSun.pos,r:10000}];
 function innerDebrisExcluded(pos,r){
- return dist(pos,innerCity)<8000+r||dist(pos,innerInlet)<300+r||V.len(pos)<10000+r;
+ return innerDebrisOpenings.some(gap=>dist(pos,gap.pos)<gap.r+r);
 }
 function updateInnerDebris(dt){
  streamSurveyStones('Choir sphere','mantleCell',[innerDebris],innerFragments,innerDebrisExcluded);
@@ -35,7 +36,9 @@ const innerPlatforms=[
  [-25125.96,-28.65,19198.24],[-26330.45,-28.65,17316.49],[-24444.78,-28.65,16116.21],
  [-19720.0,-28.65,13294.49],[-18011.56,-28.65,11854.69],[-16575.42,-28.65,13567.56]
 ];
-const innerSeconds={"innerRoof":6.72,"innerLight":5.84,"innerShell":7.6,"innerWork":10.0,"innerBearing":7.2,"innerFleet":8.32,"innerRadar":4.88,"innerWake":6.96,"innerSplit":6.64,"innerPair":3.36,"innerDebt":6.32,"innerStreets":5.52,"innerGlass":7.76,"innerBusy":7.6,"innerFive":7.76,"innerCover":7.52,"innerFirst":6.56,"innerSecond":5.6};
+// Solar archetype hit points, expressed on the same gauge as incoming rounds.
+const innerCrystalHull=75000*.15,innerPlatformHull=150000*.15;
+const innerSeconds={...sphereLossSeconds,"innerRoof":6.72,"innerLight":5.84,"innerShell":7.6,"innerWork":10.0,"innerBearing":7.2,"innerFleet":8.32,"innerRadar":4.88,"innerWake":6.96,"innerSplit":6.64,"innerPair":3.36,"innerDebt":6.32,"innerStreets":5.52,"innerGlass":7.76,"innerBusy":7.6,"innerFive":7.76,"innerCover":7.52,"innerFirst":6.56,"innerSecond":5.6};
 const innerIntro=['innerRoof','innerLight','innerShell','innerWork','innerBearing','innerFleet','innerRadar','innerWake','innerSplit','innerPair','innerDebt'];
 function innerSphereActive(){return p?.system==='Omicron Major'&&expeditionLeg()==='sphereCity'&&!!p.mission.insideWall}
 function placeInnerSphere(){
@@ -51,7 +54,23 @@ function innerSeal(s){
  if(field&&s.innerFlight.opened!=null)world=world.filter(q=>q!==field);
 }
 function buildInnerSphere(s){
- const r=s.innerFlight,wing=p.mission.sphereWing,gun=U.guns.findIndex(g=>g.name==='Lucero Mk II');
+ const r=s.innerFlight,wing=p.mission.sphereWing;
+ // Earlier saves could queue the first sight of the shield on the automated
+ // approach, after Kade had already announced its collapse.
+ if(r.opened!=null){
+  const collapse=r.calls.indexOf('innerSecond');
+  r.calls=r.calls.filter((key,i)=>i<collapse||!['innerStreets','innerGlass'].includes(key));
+ }
+ if(!r.solarHull){
+  // Older flight records saved current hull without a maximum. Keep the
+  // fraction already destroyed, including in the entry checkpoint on retry.
+  for(const [role,ship] of Object.entries(s.ships)){
+   if(!Number.isFinite(ship.health))continue;
+   if(/^crystal[0-4]$/.test(role))ship.health=ship.health/920*innerCrystalHull;
+   if(/^cityGun\d+$/.test(role))ship.health=ship.health/1500*innerPlatformHull;
+  }
+  r.solarHull=true;
+ }
  innerSeal(s);
  const pilots=[...sortieOfficers.map(([role,name,,model],i)=>[role,name,model,25*(i+1)])];
  for(const [group,[name]] of sortiePairs.entries())for(let i=0;i<2;i++){
@@ -59,17 +78,24 @@ function buildInnerSphere(s){
   if(wing[role])pilots.push([role,name+(i?' Two':' Lead'),'Anubis',[-100,-50,-75,-25][group],group,i]);
  }
  for(const [role,name,type,height,group,i] of pilots){
-  const before=wing[role]||{},hardware={};
-  for(const key of ['health','shield','fittingHealth','missileStock','torpedoStock','mineStock','cmStock','disruptorStock','rackFeed'])if(before[key]!=null)hardware[key]=before[key];
   const slot=[group==null?0:group%2?65:-65,height,i?-60:0];
-  rescueActor(role,name,Models.shipIndex(type),V.add(innerInlet,V.add(slot,[0,0,540])),group==null?990:group===0?970:680,false,
-   {innerSlot:slot,innerGroup:group,passSlot:i||0,gunIndex:gun,gunLoadout:[gun,gun,gun],...(group===0?{launcherIndex:U.secondaries.findIndex(w=>w.kind==='torpedo')}:{}),...hardware});
+  spawnSphereEscort(role,name,type,V.add(innerInlet,V.add(slot,[0,0,540])),{innerSlot:slot,innerGroup:group,passSlot:i||0},wing[role]);
  }
- for(const [i,pos] of innerCrystals.entries())rescueActor('crystal'+i,'City power crystal '+(i+1),39,pos.slice(),920,true,
+ for(const [i,pos] of innerCrystals.entries())rescueActor('crystal'+i,'City power crystal '+(i+1),39,pos.slice(),innerCrystalHull,true,
   {innerCrystal:i,spherePart:'cityPowerSupply',r:485,scale:1,structure:true,shield:0,faction:'Nomads'});
- for(const [i,pos] of innerPlatforms.entries())rescueActor('cityGun'+i,'Choir gun platform '+(i+1),39,pos.slice(),1500,true,
-  {cityGun:i,spherePart:'cityGun',r:276,scale:1,structure:true,shield:0,blockadeFoe:true,faction:'Nomads',gunIndex:reliefGunIndex(true)});
+ for(const [i,pos] of innerPlatforms.entries()){
+  const platform=rescueActor('cityGun'+i,'Choir gun platform '+(i+1),39,pos.slice(),innerPlatformHull,true,
+   {cityGun:i,spherePart:'cityGun',r:470,scale:1,structure:true,shield:0,blockadeFoe:true,faction:'Nomads',gunIndex:sphereTowerGuns.city.index});
+  if(platform?.scanReport&&platform.scanReport.weapons?.length!==8){
+   const weapons=scanWeaponRows(platform),active=weapons.find(row=>row.condition!==0);
+   Object.assign(platform.scanReport,{weapons,weapon:active?.name||'No operational guns',weaponClass:active?.tier,
+    launchers:[],ship:platform.name,capacitor:null,shieldType:'No shield fitted'});
+   observeWare('gun',platform.gunIndex,'Ship scan');
+  }
+  if(platform?.scanReport)observeContact(platform,'Ship scan');
+ }
  for(const wave of r.raids||[]){
+  if(wave.goal){buildCityPatrol(s,wave);continue}
   const gun=U.guns.findIndex(g=>g.name==='Ghost Current');
   for(let i=0;i<wave.count;i++){
    const role='innerRaid'+wave.id+'-'+i;
@@ -82,8 +108,25 @@ function buildInnerSphere(s){
 function innerObjective(s){
  const r=s.innerFlight;
  if(r.opened!=null)return null;
- if(r.marked||r.first)return nearest(expeditionShips().filter(e=>e.innerCrystal!=null));
+ if(s.phase==='feeds')return nearest(expeditionShips().filter(e=>e.innerCrystal!=null));
  return r.bearing?world.find(e=>e.spherePart==='sphereCity'):null;
+}
+function innerSupplyMarked(e){
+ if(e?.innerCrystal==null||e.dead)return false;
+ const r=p?.mission?.expeditionState?.innerFlight;
+ return !!r?.marked&&r.opened==null;
+}
+function innerSupplyLosses(s){return s.lost.filter(k=>/^crystal[0-4]$/.test(k)).length}
+function recordInnerSupplyLoss(s){
+ const r=s.innerFlight;
+ if(!r.intro||r.first)return;
+ const total=innerSupplyLosses(s);
+ if(total<=(r.lossesAtBriefing||0))return;
+ r.first=true;
+ // Ward can cancel an armed timer. If Rook fires from outside the 9 km
+ // perimeter, crossing it later can still start the tactical briefing.
+ r.briefingCancelled=r.near!=null&&!r.marked;
+ queueFlightOrders(r,'innerFirst');
 }
 function innerVictim(e,s){
  const r=s.innerFlight;
@@ -92,35 +135,55 @@ function innerVictim(e,s){
   if(!r.bearing)return null;
   return nearest([flight,...expeditionShips().filter(q=>!q.expeditionFoe)],e.pos);
  }
- if(e.innerRaid!=null){
-  const attacking=expeditionHostiles().filter(q=>q.innerRaid!=null&&q.passSlot<3).slice(0,3);
-  if(attacking.includes(e))return flight;
-  return expeditionShip(e.passSlot%2?'ward':'kade');
- }
+ if(e.innerRaid!=null)return sphereFighterTarget(e,r);
  return nearest(expeditionHostiles().filter(q=>q.innerRaid!=null&&dist(q.pos,e.pos)<1800),e.pos);
 }
 function moveInnerActor(e,s,dt){
  const r=s.innerFlight;
  if(e.cityGun!=null){
-  const victim=innerVictim(e,s);
-  if(victim&&dist(victim.pos,e.pos)<3200)updateDefenseBattery(e,victim,dt);
+  if(r.bearing&&r.opened==null)updateSphereBattery(e,dt,sphereTowerGuns.city);
   return true;
  }
  if(e.spherePart)return true;
  if(r.opened!=null){
   if(e.innerRaid!=null){
-   if(s.phase==='stream')steerPatrol(e,innerCoupling,Math.min(1700,210+s.age*85),dt);
-   else e.vel=[0,0,0];
+   if(s.phase!=='stream')e.vel=[0,0,0];
   }else followWingSlot(e,dt,e.innerSlot);
   return true;
  }
+ if(e.cityPatrol){
+  updateSphereInterceptor(e,dt);
+  if(flyCityPatrolArrival(e,s,dt))return true;
+ }
  const victim=innerVictim(e,s);
+ if(e.cityPatrol&&flySphereCombatStation(e,victim,dt))return true;
+ if(r.split&&(e.expeditionRole==='kade'||e.expeditionRole==='ward')){
+  // Both escort orders name the same port-aft point on the player's ship.
+  // Leave one hull-width of clearance on each side while both are alive.
+  const lead=e.expeditionRole==='kade',other=expeditionShip(lead?'ward':'kade');
+  const clearance=other?(e.r+other.r)*(lead?-1:1):0;
+  followWingSlot(e,dt,[-100+clearance,50,-200]);
+  if(victim){
+   prepareNpc(e);e.fire-=dt;
+   const aim=intercept(victim,U.guns[e.gunIndex].projectileSpeed,e.pos)||victim.pos;
+   updateNpcEquipment(e,V.unit(V.sub(aim,e.pos)),dt,victim);
+   fireCombatSalvo(e,aim,victim,dt);
+  }
+  return true;
+ }
  if(victim){
-  if(dist(e.pos,victim.pos)>650){steerPatrol(e,victim.pos,e.innerRaid!=null?325:310,dt);return true}
+  if(dist(e.pos,victim.pos)>650){
+   steerPatrol(e,victim.pos,e.innerRaid!=null?325:310,dt);
+   if(e.cityPatrol&&dist(e.pos,victim.pos)<e.weaponBank.guard.range){
+    updateNpcEquipment(e,V.unit(V.sub(victim.pos,e.pos)),dt,victim);
+    fireSphereInterceptor(e,victim,dt);
+   }
+   return true;
+  }
   return false;
  }
+ if(e.cityPatrol)return flySpherePatrolWander(e,s,dt);
  if(e.innerRaid!=null)return true;
- if((e.expeditionRole==='kade'||e.expeditionRole==='ward')&&r.split){followWingSlot(e,dt,[e.expeditionRole==='kade'?-100:100,50,-200]);return true}
  if(r.depart&&e.expeditionRole!=='kade'&&e.expeditionRole!=='ward'){
   const dir=V.unit(V.sub(innerInlet,innerCity)),goal=V.add(innerCity,V.add(V.mul(dir,4900),e.innerSlot));
   steerPatrol(e,goal,310,dt);
@@ -131,42 +194,36 @@ const innerCoupling=V.add(innerCity,[0,520,0]);
 function innerOrders(s){
  const r=s.innerFlight;
  if(r.opened!=null)return ['Stand by on the core channel.',s.phase==='watch'?'Regroup with Kade':'Hypergate coupling'];
- if(r.marked||r.first)return ['Break two of the city’s power supplies.',(r.first?1:0)+' / 2 disabled'];
+ if(s.phase==='feeds')return ['Break two of the city’s power supplies.',innerSupplyLosses(s)+' / 2 disabled'];
  return [r.bearing?'Fly to Ward’s coordinates.':'Listen to the flight over the receiving lock.',innerObjective(s)?.name||''];
 }
 function updateInnerSphere(s,dt){
+ if(s.phase==='portalFilm'){advanceSphereFilm(s,dt);return}
  const r=s.innerFlight;r.clock+=dt;
  if(!s.innerCheckpoint&&mode==='flight'){save();s.innerCheckpoint=JSON.parse(JSON.stringify(p));save()}
- if(r.clock>=2&&!r.intro){r.intro=true;queueFlightOrders(r,...innerIntro);save()}
- if(!r.bearing&&r.heard.includes('innerBearing')){r.bearing=true;selectExpedition();save()}
+ const destroyed=innerSupplyLosses(s);
+ if(r.clock>=2&&!r.intro){r.intro=true;r.lossesAtBriefing=destroyed;queueFlightOrders(r,...innerIntro);save()}
+ if(!r.bearing&&r.heard.includes('innerBearing')){r.bearing=true;selectExpedition(true);save()}
  if(!r.depart&&r.heard.includes('innerFleet')){r.depart=true;save()}
  if(!r.split&&r.heard.includes('innerSplit')){r.split=true;save()}
  const range=dist(flight.pos,innerCity);
- if(r.opened==null&&r.bearing&&dist(flight.pos,innerInlet)>6000&&r.clock>=(r.nextRaid||0)){
-  const live=expeditionHostiles().filter(q=>q.innerRaid!=null).length;
-  r.nextRaid=r.clock+22;
-  if(live<6){
-   r.raids??=[];const id=r.raids.length,angle=id*2.399+1.1;
-   r.raids.push({id,at:V.add(flight.pos,[1320*Math.cos(angle),350*Math.sin(angle*.6),1320*Math.sin(angle)]),count:Math.min(8-live,3+id%3)});
-   buildInnerSphere(s);save();
-  }
- }
+ updateCityPatrols(s);
  if(range<9000&&r.near==null){r.near=r.clock;save()}
- if(range<8000&&!r.city){r.city=true;queueFlightOrders(r,'innerStreets','innerGlass');save()}
- const destroyed=s.lost.filter(k=>/^crystal[0-4]$/.test(k)).length;
- if(r.opened==null&&r.near!=null&&!r.first&&!r.marked&&r.clock-r.near>=60){
+ if(destroyed<2&&r.opened==null&&range<8000&&!r.city){r.city=true;queueFlightOrders(r,'innerStreets','innerGlass');save()}
+ // Recover a hit saved between its damage event and the next flight update.
+ if(!r.first&&destroyed>(r.lossesAtBriefing||0))recordInnerSupplyLoss(s);
+ if(r.opened==null&&r.near!=null&&!(r.briefingCancelled??r.first)&&!r.marked&&r.clock-r.near>=60){
   r.marked=true;queueFlightOrders(r,'innerBusy','innerFive','innerCover');save()
  }
- if(!r.first&&destroyed){r.first=true;queueFlightOrders(r,'innerFirst');selectExpedition();save()}
  if(r.opened==null&&destroyed>=2){
-  r.opened=r.clock;queueFlightOrders(r,'innerSecond');expeditionPhase('commit');
+  r.opened=r.clock;queueFlightOrders(r,'innerSecond');expeditionPhase('commit',true);
  }
- if(s.phase==='start'&&(r.first||r.heard.includes('innerFive')))expeditionPhase('feeds');
+ // The five contacts are visible during the transmission. The attack order
+ // enters the nav computer only when Kade finishes speaking.
+ if(s.phase==='start'&&r.heard.includes('innerFive'))expeditionPhase('feeds',true);
  if(mode==='flight')playFlightOrders(r,sphereTalk,innerSeconds);
  if(s.phase==='commit'&&r.heard.includes('innerSecond')){
-  r.entry=flight.pos.slice();r.entryYaw=flight.yaw;r.entryPitch=flight.pitch;
-  flight.auto=null;flight.cruise=false;flight.charge=0;flight.throttle=0;flight.vel=[0,0,0];
-  queueFlightOrders(r,'rise','hot','hold','committed');expeditionPhase('coupling');
+  beginSphereFilm(s);return;
  }
  if(s.phase==='coupling'){
   const t=smoothStep(clamp(s.age/27,0,1)),top=V.add(innerCoupling,[0,270,0]);
@@ -175,19 +232,18 @@ function updateInnerSphere(s,dt){
   poseCoreLock(path,r.entryYaw+normAngle(Math.atan2(dir[0],dir[2])-r.entryYaw)*t,r.entryPitch+(Math.asin(dir[1])-r.entryPitch)*t,0);
   if(t===1&&r.heard.includes('committed')){
    p.folioMounted=false;p.cellCustody='Hypergate';sound('hypergate');effect3D('jump',innerCoupling,180);
-   queueFlightOrders(r,'light','network','fold');expeditionPhase('stream');
+   queueFlightOrders(r,'light','network','fold');beginCityTransfer(s,0);expeditionPhase('stream');
   }
- }else if(s.phase==='stream'&&s.age>=24&&r.heard.includes('fold')){
-  for(const e of expeditionHostiles().filter(q=>q.innerRaid!=null)){
-   effect3D('jump',e.pos,38);e.dead=true;s.lost.push(e.expeditionRole);delete s.ships[e.expeditionRole];
+ }else if(s.phase==='stream'){
+  const arrived=advanceCityTransfer(s);
+  if(arrived&&s.age>=24&&r.heard.includes('fold')){
+   queueFlightOrders(r,'still','watch','where','home');expeditionPhase('watch');
   }
-  queueFlightOrders(r,'still','watch','where','home');expeditionPhase('watch');
  }else if(s.phase==='watch'&&r.heard.includes('home'))finishExpeditionLeg();
 }
 function innerFinalCamera(chase){
- const s=expeditionState(),angle=.65+s.age*.035,entry=s.phase==='coupling',after=s.phase==='watch';
- const aim=after?V.mix(flight.pos,expeditionShip('kade')?.pos||flight.pos,.4):entry?flight.pos:innerCoupling;
- const offset=entry?[180,75,-220]:after?[50,24,-73]:[Math.sin(angle)*1020,395,-Math.cos(angle)*1020];
- const view=lookAt(V.add(aim,offset),aim,.96);
- return blendCamera(chase,view,smoothStep(clamp(s.age/2.25,0,1)));
+ const s=expeditionState(),blend=smoothStep(clamp(s.age/2.25,0,1));
+ if(s.phase==='stream')return blendCamera(chase,cityStreamCamera(s.age),blend);
+ const after=s.phase==='watch',aim=after?V.mix(flight.pos,expeditionShip('kade')?.pos||flight.pos,.4):flight.pos;
+ return blendCamera(chase,lookAt(V.add(aim,after?[50,24,-73]:[180,75,-220]),aim,.96),blend);
 }

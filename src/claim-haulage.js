@@ -122,9 +122,10 @@ function flyClaimEscort(e,dt){
  const slot=e.escortPlace,side=slot%2?-1:1;
  const offset=leader.claimVisit?[side*(260+slot*40),110+slot*31,80]:[side*(107+slot*30),23+slot*17,-125-slot*52];
  const point=mountToWorld(offset,leader.pos,V.basis(leader.yaw,leader.pitch,leader.roll),1);
- if(dist(point,e.pos)<12){e.vel=V.mul(e.vel,Math.exp(-3*dt));e.pos=V.add(e.pos,V.mul(e.vel,dt));return}
+ const leaderWantsCruise=leader.cruise||leader.cruiseCharge>0;
+ if(dist(point,e.pos)<12){advanceNpcCruise(e,dt,leaderWantsCruise);e.vel=V.mul(e.vel,Math.exp(-3*dt));e.pos=V.add(e.pos,V.mul(e.vel,dt));return}
  const delta=V.sub(point,e.pos),range=V.len(delta),avoid=npcSceneryDetour(e,leader,V.mul(delta,1/range),range);
- e.cruise=!!leader.cruise&&!avoid;
+ advanceNpcCruise(e,dt,leaderWantsCruise&&!avoid);
  const speed=Math.min(e.cruise?640:175,Math.max(15,V.len(leader.vel)+range*.75));
  steerPatrol(e,avoid?V.add(e.pos,V.mul(avoid,250)):point,speed,dt);
 }
@@ -251,11 +252,11 @@ function spawnClaimFormation(i,state,nearbyCount,armored=false,leg=0){
  }
 }
 function advanceDockedClaimTraffic(dt){
- if(!p.claimTraffic&&!p.saffronPatrols)return;
- for(const e of world)if(!e.dead){
+ if(p.claimTraffic||p.saffronPatrols)for(const e of world)if(!e.dead){
   if(e.saffronPatrol)flySaffronPatrol(e,dt);
   else if(e.claimTrain||e.claimEscort)advanceParkedClaim(e,dt);
  }
+ ageNpcCruiseDisruptions(dt);
 }
 function advanceParkedClaim(e,dt){
  if(e.claimEscort){if(!e.npcPort||!updateNpcPort(e,dt))flyClaimEscort(e,dt)}else flyClaimTrain(e,dt);

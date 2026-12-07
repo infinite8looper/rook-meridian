@@ -20,6 +20,10 @@ for(const line of ['Radiation detected.','High radiation. Find cover.','Stellar 
  add(line,'Ship computer');lines.find(entry=>entry.key===VoiceBank.key(line,'Ship computer')).scene='dosimeter';
 }
 add('Sensor range reduced.','Ship computer');
+for(const line of [...Universe.systems.map(system=>VoiceBank.arrivalLine(system.name)),VoiceBank.frostlineFog]){
+ add(line,'Ship computer');
+ lines.find(entry=>entry.key===VoiceBank.key(line,'Ship computer')).scene='system-arrival';
+}
 const furnaceWatch=vm.runInNewContext(fs.readFileSync('src/gloaming-station.js','utf8')+'\n({speaker:furnaceWatchCaptain,lines:[...furnaceWatchPosts.map(e=>e.call),furnaceWatchHostile]})');
 for(const line of furnaceWatch.lines){
  add(line,furnaceWatch.speaker);lines.find(entry=>entry.key===VoiceBank.key(line,furnaceWatch.speaker)).scene='furnace-watch';

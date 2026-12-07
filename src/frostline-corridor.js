@@ -71,7 +71,7 @@ function updateFrostlineMuster(s,dt){
    flight.auto=null;flight.cruise=false;flight.charge=0;flight.throttle=0;
   }
  }
- if(dist(kade.pos,cruiser.pos)>2500)return;
+ if(dist(kade.pos,cruiser.pos)>=2500)return;
  r.convoyAt=r.clock;r.gateWatch=true;
  rescuePhase('fence');
  recordFrostlineRendezvous(s);
@@ -87,7 +87,36 @@ function recordFrostlineRendezvous(s){
  for(const [role,fix] of [['ward',[60495,-350,21069]],['kade',[60540,-350,21055]]]){
   if(state.ships[role])Object.assign(state.ships[role],{pos:slateSurveyPoint(...fix),yaw:heading.yaw,pitch:0,roll:0,vel:[0,0,0]});
  }
- s.frostlineCheckpoint=point;save();
+ s.frostlineCheckpoint=point;
+ saveRendezvousRecord(point,false);
+ save();
+}
+
+// M11's rendez SpaceEnter script respawns its formations. The live retry
+// above keeps this sortie's damage and survivors; the named save runs the
+// scripted muster from its own start, even if Rook was elsewhere at the call.
+function saveRendezvousRecord(point,legacy){
+ const entry=campaignCheckpoints[1],source=point?.mission?.expeditionState;
+ const pose=actor=>Array.isArray(actor?.pos)&&actor.pos.length===3&&actor.pos.every(Number.isFinite)&&Number.isFinite(actor.yaw)&&Number.isFinite(actor.pitch);
+ if(!validPilotRecord(point)||point.slot!=='classic'||point.port||point.system!=='New York'||point.mission?.source!=='story'||
+  point.mission.index!==10||ClassicStory[10].steps[point.mission.step]?.expedition!=='rescueFence'||
+  source?.leg!=='rescueFence'||!source.vigilArray?.gateWatch||source.phase!=='fence'||
+  !pose(point.loc)||!pose(source.ships?.kade)||!pose(source.ships?.ward))return;
+ if(legacy&&readStore(entry.key,null))return;
+ const pilot=JSON.parse(JSON.stringify(point)),m=pilot.mission;
+ const created=point.last||Date.now(),ships={};
+ for(const role of ['kade','ward']){
+  const {pos,yaw,pitch,roll}=source.ships[role];
+  ships[role]={pos,yaw,pitch,roll,vel:[0,0,0]};
+ }
+ for(const role of ['kade','ward','strider','tender'])if(m.expeditionHull)delete m.expeditionHull[role];
+ m.expeditionState={leg:'rescueFence',phase:'fence',age:0,route:0,section:0,heard:[],ships,
+  lost:['dish','battery0','battery1'],checkpoint:pilot.loc.pos.slice(),
+  vigilArray:{rendezvousStart:true,deployed:true,watchArrived:true,gateWatch:true,convoyAt:0,clock:0,
+   calls:[],heard:[],listeningEnded:0,helm:{vel:[0,0,0],throttle:0,charge:0,cruise:false}}};
+ m.expeditionCalls=[];delete m.rescueOnAir;
+ m.rendezvousCheckpoint=created;pilot.route=null;
+ writeCampaignCheckpoint(entry,created,pilot);
 }
 
 // The unlit spikes are only a few pixels wide farther down the lane. Canvas uses
@@ -157,31 +186,36 @@ function updateFrostlineConvoy(s,dt){
   r.approachOrder=true;notify('Follow the cruisers through the cleared mine passage.');save();
  }
  if(leader&&dist(leader.pos,gate.pos)<=12000)r.inRange=true;
- const defenders=slateSurveyPoint(79750,100,13012);
- if(dist(flight.pos,defenders)<=9000){
+ const defenders=expeditionShip('gateWatch0')?.pos||slateSurveyPoint(79750,100,13012);
+ if(dist(flight.pos,defenders)<9000){
   if(r.gateWatch){r.contactAt=r.clock;rescuePhase('prototypes')}else if(r.inRange)rescuePhase('prototypes','guards');
  }
 }
+// The authored seats are relative to a formation origin with its nose along -Z.
+// Flight uses +Z and tracks the ship occupying the lead seat.
+const frostlineCruiserSeats=[[-100,0,0],[100,0,0],[-55,50,188],[55,50,189],[-110,60,225]];
+function frostlineWingOffset(seat,leadSeat=badlandsSlots[0]){
+ return [leadSeat[0]-seat[0],seat[1]-leadSeat[1],leadSeat[2]-seat[2]];
+}
+function frostlineEscortOffset(e){
+ if(e.watchSlot!=null)return frostlineWingOffset(badlandsSlots[e.watchSlot]);
+ const index=e.expeditionRole==='tender'?1:e.escortSlot+2;
+ return frostlineWingOffset(frostlineCruiserSeats[index],frostlineCruiserSeats[0]);
+}
 function moveFrostlineConvoy(e,s,dt){
- const r=s.vigilArray,role=e.expeditionRole,gate=rescueGate();
- const watch=e.watchSlot!=null,capital=role==='strider'||role==='tender';
- if(!capital&&!e.arrayEscort)return null;
+ const r=s.vigilArray,role=e.expeditionRole,watch=e.watchSlot!=null;
+ if(role!=='strider'&&role!=='tender'&&!e.arrayEscort)return null;
  const leader=expeditionShip(watch?'selvedge0':'strider');if(!leader)return true;
- if(e!==leader){
-  let slot;
-  if(role==='tender')slot=[200,0,0];
-  else if(watch)slot=[badlandsSlots[e.watchSlot][0],0,-badlandsSlots[e.watchSlot][2]];
-  else slot=[[-55,50,-188],[55,50,-189],[-110,60,-225]][e.escortSlot];
-  followWingSlot(e,dt,slot,leader);return true;
- }
  const elapsed=r.clock-r.convoyAt-(watch?10:0);
  if(elapsed<=0){e.vel=[0,0,0];return true}
+ dt=Math.min(dt,elapsed);
+ if(e!==leader){followWingSlot(e,dt,frostlineEscortOffset(e),leader);return true}
  const key=watch?'watchTurn':'cruiserTurn',fix=watch?slateSurveyPoint(63990,300,18210):slateSurveyPoint(63990,150,18110);
- const standOff=watch?2000:2400;
+ if(!r[key]&&dist(e.pos,fix)<=500){r[key]=true;save()}
+ const gate=rescueGate(),standOff=watch?2000:2400;
  const goal=r[key]?V.add(gate.pos,V.mul(V.unit(V.sub(fix,gate.pos)),standOff)):fix;
- const remaining=dist(e.pos,goal),speed=Math.min(700,110+elapsed*35,Math.sqrt(2*130*remaining)+5);
- if(steerPatrol(e,goal,speed,dt)&&!r[key]){r[key]=true;save()}
- return true;
+ const remaining=dist(e.pos,goal),speed=Math.min(700,110+elapsed*35,r[key]?Math.sqrt(2*130*remaining)+5:Infinity);
+ steerPatrol(e,goal,speed,dt);return true;
 }
 function drawFrostlineRangeLights(e,r,t){
  const hull=shipMesh(e.model),basis=V.basis(e.yaw,e.pitch,e.roll);
@@ -198,7 +232,7 @@ function drawFrostlineRangeLights(e,r,t){
  }
 }
 
-function drawFrostlineChart(g,coord,width,height){
+function drawFrostlineChart(g,coord,width,height,labelZone){
  const project=(x,z)=>coord({pos:slateSurveyPoint(x,0,z)});
  const ellipse=(cx,cz,rx,rz)=>Array.from({length:72},(_,i)=>{
   const t=i*Math.PI/36;return project(cx+rx*Math.cos(t),cz+rz*Math.sin(t));
@@ -216,5 +250,5 @@ function drawFrostlineChart(g,coord,width,height){
  g.fillStyle='#ed685824';g.fillRect(0,0,width,height);g.restore();
  g.setLineDash([4,4]);g.strokeStyle='#ed68589d';g.beginPath();trace(belt);g.stroke();
  g.strokeStyle='#91cfb9ae';g.beginPath();trace(basin);g.stroke();g.beginPath();trace(corridor);g.stroke();
- const [x,y]=project(71890,15440);g.fillStyle='#afdbc9';g.font='10px ui-monospace,monospace';g.fillText('Cleared mine passage',x+4,y-5);g.restore();
+ const [x,y]=project(71890,15440);g.restore();labelZone('Cleared mine passage',x,y,'#afdbc9');
 }

@@ -1,0 +1,93 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {game} from '../scripts/play/seed-chapter.mjs';
+
+function rescuePilot(step,reply='frequency'){
+ const {run}=game();
+ run(`mountViewer=()=>{};
+ p=newPilot('classic');
+ Object.assign(p,{system:'New York',port:${step===2?'null':"'Buffalo Base'"},chapter:10,
+  vigilSurvey:1,hearthSurvey:1,striderReply:'${reply}',credits:5000});
+ p.mission={source:'story',index:10,step:${step},system:p.system,ferryOrigin:'Texas',rescueRevision:1};
+ spawnLocal();
+ // The station frame loop is live. The harness records speech without a device.
+ renderer.gl={};let deckNow=100;lastRender=deckNow;
+ const frames=n=>{for(let i=0;i<n;i++)gameLoop(deckNow+=50)};
+ const line=()=>rescueLine('roster');
+ const reopen=()=>startPilot('classic');`);
+ return run;
+}
+
+test('F3 at the cleared lower berth opens and saves the Strider reunion immediately on touchdown',()=>{
+ const run=rescuePilot(2);
+ run(`enterFlight();const state=expeditionState(),base=laneRoutePort('Buffalo Base'),frame=berthFrame(base);
+ const requestDock=()=>{flight.pos=frame.mouth.slice();flight.vel=[0,0,0];flight.speed=flight.throttle=0;focusId=base.id;keyFlight('F3',{})};
+ requestDock();const refused=mode==='flight'&&!flight.sequence&&!p.port;
+ const foes=expeditionHostiles();for(const foe of foes)hurt(foe,1e5,1e5,'laser',true);
+ for(let i=0;i<1000&&state.phase!=='berth';i++)updateFlight(.1);
+ for(let i=0;i<1000&&['kade','ward'].some(role=>dist(expeditionShip(role).pos,base.pos)>=950);i++)updateFlight(.1);
+ const clear=state.phase==='berth'&&state.vigilAmbush.heard.includes('third');
+ const beforeLandingLog=vigilRescueLog();
+ requestDock();for(let i=0;i<100&&!flight.sequence;i++)updateFlight(.02);`);
+ assert.ok(run("refused&&foes.length===5&&clear&&flight.sequence?.kind==='dock'"));
+ assert.ok(run("beforeLandingLog.includes('The presidential dispatch')&&!beforeLandingLog.includes('Strider’s repair berth')"));
+ run(`finishApproach();const landingLine=line();
+ const onDeck=()=>mode==='station'&&p.port==='Buffalo Base'&&p.mission.step===3&&lastPortTab==='president'&&presidentialRoom()==='roster';
+ const opened=onDeck();reopen();`);
+ assert.ok(run('opened&&onDeck()&&line()===landingLine&&vigilRescueLog().includes("Strider’s repair berth")'));
+ // The last approach call can finish after landing. Keep it ahead of the meeting.
+ assert.ok(run("landingLine==='berth'&&p.mission.rescuePending.includes('berth')"));
+ run("doAction('president:next')");
+ assert.equal(run('line()'),'boots');
+});
+
+test('a saved reunion uses the playing recording offset and restores muted reading time',()=>{
+ const run=rescuePilot(3);
+ run(`let mediaTime=null,offset=null,voiceBusy=false;
+ AudioDeck.recordedTime=()=>mediaTime;
+ AudioDeck.isSpeaking=()=>voiceBusy;
+ AudioDeck.speak=(words,actor,at=0)=>{offset=at};
+ save();reopen();frames(10);mediaTime=1.375;save();mediaTime=null;reopen();`);
+ assert.equal(run('line()'),'boots');
+ assert.equal(run('offset'),1.375);
+ assert.equal(run('p.mission.striderDeckCue.age'),1.375);
+ run(`doAction('president:next');frames(60);save();reopen();`);
+ assert.equal(run('line()'),'chair');
+ // Three seconds of the 6.32 s line have already elapsed. The .45 s gap remains.
+ run('frames(75)');
+ assert.equal(run('line()'),'chair');
+ run('frames(1)');
+ assert.equal(run('line()'),'crew');
+ // The timer must not cut off a recording still playing.
+ run('voiceBusy=true;frames(201)');
+ assert.equal(run('line()'),'crew');
+ run('voiceBusy=false;frames(1)');
+ assert.equal(run('line()'),'frequency');
+});
+
+for(const [reply,choice,answer] of [['duty','aunt','wall'],['frequency','ticket','nurse']]){
+ test('the '+choice+' choice survives a legacy docked save, then releases the repair desk and second launch',()=>{
+  const run=rescuePilot(3,reply);
+  // An older docked pilot has a saved line, without a per-line playhead.
+  run(`p.mission.rescueLine='${reply}';save();reopen();`);
+  assert.equal(run('lastPortTab'),'president');
+  assert.equal(run('line()'),reply);
+  run('frames(220)');
+  assert.ok(run("line()==='choose'&&!p.plateQuestion&&ui.innerHTML.includes('president:aunt')&&ui.innerHTML.includes('president:ticket')"));
+  run(`frames(240);doAction('president:next');save();reopen();frames(20);`);
+  assert.ok(run("line()==='choose'&&!p.plateQuestion&&lastPortTab==='president'"));
+  run(`doAction('president:${choice}');reopen();`);
+  assert.ok(run(`p.plateQuestion==='${choice}'&&line()==='${choice}'`));
+  run('frames(125)');
+  assert.equal(run('line()'),answer);
+  run('doAction("president:next");frames(90)');
+  assert.ok(run("presidentialRoom()===null&&lastPortTab==='concourse'&&p.mission.step===4"));
+  run(`reopen();const afterReload=lastPortTab,notice=ui.innerHTML.includes('lower berth under the red lamps');doAction('dock:market');const market=lastPortTab;
+  p.hull-=20;doAction('service');const desk=lastPortTab,fee=supplies().repair[1],funds=p.credits;
+  doAction('supply:repair');const repaired=p.hull===maxHull()&&p.credits===funds-fee;
+  doAction('launch');const departure=flight.sequence?.kind;finishApproach();`);
+  assert.ok(run("afterReload==='concourse'&&notice&&market==='market'&&desk==='outfit'&&fee>0&&repaired"));
+  assert.ok(run("departure==='launch'&&mode==='flight'&&!p.port&&expeditionLeg()==='rescueShortcut'&&p.mission.step===4"));
+  assert.equal(run("vigilRescueLog().split('Strider’s repair berth').length-1"),1);
+ });
+}

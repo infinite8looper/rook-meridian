@@ -66,6 +66,15 @@ test('losing an ordinary formation leader releases the autopilot and stale conta
  assert.ok(run("mode==='flight'&&flight.auto===wreck.id"));
 });
 
+test('a surveyed static wreck stays selected while sensors cannot resolve its hull',()=>{
+ const {run}=game();
+ run(`hazardZones=[{name:'Receiver noise',kind:'sensor interference',pos:flight.pos.slice(),r:600,loss:.8}];
+  const wreck=add('wreck','Purchased bearing',V.add(flight.pos,[0,0,9200]),{r:10});rememberLocation(wreck,'Purchased coordinates');
+  focusId=wreck.id;updateEnvironment(0);`);
+ assert.ok(run('!sensorVisible(wreck)&&chartContactVisible(wreck)&&target()===wreck'));
+ run('wreck.dead=true;updateEnvironment(0)');assert.ok(run('!target()'));
+});
+
 test('a launch target is checked at the chart and again when leaving the hangar',()=>{
  const {run}=game();
  run(`p.port='Manhattan';mode='station';const visitor=world.find(e=>e.kind==='traffic');

@@ -1,4 +1,9 @@
 // This file runs in the capture browser only.
+function withoutPreviewMeshes(stage){
+ const submit=renderer.mesh;
+ renderer.mesh=()=>{};
+ try{stage()}finally{renderer.mesh=submit}
+}
 async function preparePreview(scene){
  p=newPilot('classic');
  if(scene.nativePixels)prefs.quality='native';
@@ -16,7 +21,9 @@ async function preparePreview(scene){
   flight.direction=V.basis(flight.yaw,flight.pitch);flight.cam=null;
  }
  let paint;
- if(scene.kind==='castProbe'){
+ if(scene.kind==='naturalPassage'){
+  globalThis.passagePilot=naturalPassagePilot();paint=()=>passagePilot.draw();
+ }else if(scene.kind==='castProbe'){
   mission(4,'quillRoom','shop');p.senetPanels='aboard';p.mission.wickPassage=true;spawnLocal();showExpeditionRoom();
   ui.style.visibility='hidden';overlay.style.display='none';
   const full=scene.view==='full',profile=scene.view==='profile';
@@ -52,6 +59,14 @@ async function preparePreview(scene){
   const limb=Math.asin(body.r/dist(flight.pos,body.pos))-.09;
   pointShip(V.add(V.mul(inward,Math.cos(limb)),V.mul(tangent,Math.sin(limb))));
   flight.view='cockpit';focusId=body.id;
+  paint=()=>{renderFlightFrame(0);updateHUD()};
+ }else if(scene.kind==='bankedHorizon'){
+  p=newPilot('free');p.port=null;spawnLocal();enterFlight();
+  const globe=laneRoutePort(scene.port);
+  if(globe?.kind!=='planet')throw Error('Missing planet for banked orbital flight');
+  flight.pos=V.add(globe.pos,[0,globe.r*1.017,0]);flight.view='chase';
+  Object.assign(flight,{yaw:0,pitch:-.26,roll:.36,cam:null});
+  flight.direction=V.basis(flight.yaw,flight.pitch,flight.roll);
   paint=()=>{renderFlightFrame(0);updateHUD()};
  }else if(scene.kind==='portApron'){
   p=newPilot('free');Object.assign(p,{system:scene.system,port:scene.port});spawnLocal();stationPage('concourse');
@@ -129,34 +144,39 @@ async function preparePreview(scene){
   const click=key=>ui.querySelector('[data-action="refuge:'+key+'"]').click();
   click('next');if(outlawRoom()!=='lantern'||p.mission.refugeLine!==1)throw Error('Mair has not received the seat');
   if(scene.desk){
-    click('desk');for(let i=0;i<20;i++)renderLanternWorkshop(.1);
+    click('desk');for(let i=0;i<20;i++)advanceLanternPress(.1);
     if(!p.mission.seatPress.atDesk||p.mission.seatPress.deskApproach<1)throw Error('Did not reach the traffic desk');
   }
   if(scene.gauge){
-    click('inspect');click('stroke');for(let i=0;i<24;i++)renderLanternWorkshop(.1);
+    click('inspect');click('stroke');for(let i=0;i<24;i++)advanceLanternPress(.1);
     if(!p.mission.seatPress.inside||p.mission.seatPress.travel<.6)throw Error('Repair press did not move');
   }
   paint=()=>renderLanternWorkshop(0);
  }else if(scene.kind==='tobinWorkshop'){
-  mission(3,'refugeRoom','tobin');spawnLocal();showOutlawRoom();
-  for(let i=0;i<26;i++)advanceTobinBench(.2);
-  const click=key=>ui.querySelector('[data-action="refuge:'+key+'"]').click();
-  click('next');click('next');click('next');
-  if(scene.inspect){
-   click('tell');click('next');click('next');click('next');click('tin');
-   click('lift');for(let i=0;i<10;i++)renderTobinWorkshop(.2);
-   click('lift');for(let i=0;i<10;i++)renderTobinWorkshop(.2);
-   if(!p.mission.tobinBench.inside||p.mission.tobinBench.travel!==2)throw Error('Missing tool tin receipt');
-  }
+  withoutPreviewMeshes(()=>{
+   mission(3,'refugeRoom','tobin');spawnLocal();showOutlawRoom();
+   for(let i=0;i<26;i++)advanceTobinBench(.2);
+   const click=key=>ui.querySelector('[data-action="refuge:'+key+'"]').click();
+   click('next');click('next');click('next');
+   if(scene.inspect){
+    click('tell');click('next');click('next');click('next');click('tin');
+    click('lift');for(let i=0;i<10;i++)advanceTobinBench(.2);
+    click('lift');for(let i=0;i<10;i++)advanceTobinBench(.2);
+    if(!p.mission.tobinBench.inside||p.mission.tobinBench.travel!==2)throw Error('Missing tool tin receipt');
+   }
+  });
   paint=()=>renderTobinWorkshop(0);
  }else if(scene.kind==='beckfordLab'){
-  mission(3,'labMeeting',true);p.port='Beckford Research Station';spawnLocal();
-  p.mission.labLine=beckfordTalk.door.length+1;showBeckford();
-  if(lastPortTab!=='beckford')throw Error('Laboratory meeting did not open');
-  if(scene.inspect){
-    beckfordAction('bench');beckfordAction('right');for(let i=0;i<20;i++)renderBeckfordLab(.05);
+  withoutPreviewMeshes(()=>{
+   mission(3,'labMeeting',true);p.port='Beckford Research Station';spawnLocal();
+   p.mission.labLine=beckfordTalk.door.length+1;showBeckford();
+   if(lastPortTab!=='beckford')throw Error('Laboratory meeting did not open');
+   if(scene.inspect){
+    beckfordAction('bench');beckfordAction('right');
+    for(let i=0;i<20;i++)advanceBeckfordBench(.05);
     if(!p.mission.labBench.observed)throw Error('Missing optical examination');
-  }
+   }
+  });
   paint=()=>renderBeckfordLab(0);
  }else if(scene.kind==='iceChallenge'){
   mission(3,'wayfarer','hunters');p.wayfarerSurvey=1;p.port=null;spawnLocal();enterFlight();
@@ -408,11 +428,16 @@ async function preparePreview(scene){
   paint=()=>renderWickGlass(0);
   }
  }else if(scene.kind==='scanNotebook'){
-  p=newPilot('free');spawnLocal();enterFlight();
-  const planet=world.find(e=>e.kind==='planet');flight.pos=V.add(planet.pos,[planet.r+400,0,0]);updateDiscoveries();
-  const trader=add('traffic','Outer watch',V.add(flight.pos,[60,0,0]),{model:7,hullIndex:7,cargo:{Water:2}});
-  prepareNpc(trader);scanShip(trader);openPage('notebook');
-  if(!counter.view||!notebookRows.some(([,e])=>e.type==='goods'&&e.name==='Water'))throw Error('Missing scanned cargo in the pilot notebook');
+  startPilot('free');arrive('Texas');
+  const trader=world.find(e=>e.kind==='traffic'&&e.model===7&&e.regionalSlot!=null);
+  if(!trader)throw Error('Missing the scheduled Texas freight convoy');
+  flight.pos=V.add(trader.pos,[60,0,0]);focusId=trader.id;scanTarget();save();
+  startPilot('free');openPage('notebook');
+  const rows=notebookRows,record=rows.find(([,e])=>e.type==='vessel'&&e.name===trader.name);
+  if(!record||!Object.keys(trader.scanReport.cargo).some(name=>rows.some(([,e])=>e.type==='goods'&&e.name===name)))
+   throw Error('Missing the scanned convoy or its manifest after reopening the pilot');
+  doAction('bookentry:'+rows.indexOf(record));
+  if(counter.view?.mode?.hullFinish?.join('/')!==record[1].hullFinish.join('/'))throw Error('Notebook lost the scanned hull finish');
   clearTimeout(notify.timer);$('#toast').classList.remove('show');
   counter.heading=.8;counter.tilt=.28;counter.zoom=.90;counter.spin=false;paint=()=>viewerFrame(0);
  }else if(scene.kind==='galleryCar'){
@@ -466,11 +491,11 @@ async function preparePreview(scene){
   if(!collarCameraActive()||!p.digRingLost||expeditionHostiles().length!==8)throw Error('Missing collar evacuation');
   paint=()=>{renderWorld(flightCamera(1/30),true);resizeOverlay();updateHUD()};
  }else if(scene.kind==='tobinHome'){
-  // The signature still plays twelve dialogue advances before the receipt.
-  // Keep actor and cart updates running without queueing the unseen meshes.
+  // Step the actual dialogue and poses before submitting a gallery still.
+  // The clean study and all moving footage also draw the lead-in.
   const submit=renderer.mesh;
   try{
-   if(scene.cue==='notes')renderer.mesh=()=>{};
+   if(!scene.cleanFrame&&!scene.motion)renderer.mesh=()=>{};
    mission(4,'quillRoom','shop');p.senetPanels='aboard';p.mission.wickPassage=true;spawnLocal();showExpeditionRoom();
    const wanted=tobinHomeLines.indexOf(scene.cue);
    if(wanted<0)throw Error('Unknown workshop cue '+scene.cue);

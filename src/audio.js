@@ -8,7 +8,8 @@
   let masterLevel = 0.68, musicOn = true, voiceOn = false, voiceFallback = false, speechToken = 0, duck = false, unlocked = false;
   let tickTime = 0, nextBeat = 0, count = 0, panIndex = 0;
   let library = [], lastTrack = '', playing = null, mediaGroup = '', mediaToken = 0, tracksAccepted = false;
-  let voiceAudio=null,voiceBusy=false,voicePlayAttempt=0;
+  let voiceAudio=null,voiceKey=null,voiceBusy=false,voicePlayAttempt=0;
+  let filmMix=false,filmOutput;
   let wantedGroup = '', groupSince = 0, retryAt = 0;
   const rejected = new Set();
 
@@ -59,7 +60,8 @@
     ctx=new AC();
     const limiter=ctx.createDynamicsCompressor(); limiter.threshold.value=-12; limiter.knee.value=16;
     limiter.ratio.value=5; limiter.attack.value=.004; limiter.release.value=.16; limiter.connect(ctx.destination);
-    mix=gain(masterLevel,limiter); music=gain(1,mix); synth=gain(musicOn ? .66:0,music); effects=gain(.8,mix);
+    filmOutput=gain(masterLevel,limiter);
+    mix=gain(filmMix?0:masterLevel,limiter); music=gain(1,mix); synth=gain(musicOn ? .66:0,music); effects=gain(.8,mix);
     const delay=ctx.createDelay(2), feedback=ctx.createGain(); delay.delayTime.value=.358; feedback.gain.value=.24;
     const low=filter('lowpass',1750,.45,feedback); feedback.connect(delay); delay.connect(low);
     echoSend=gain(.22,delay); delay.connect(synth);
@@ -92,10 +94,11 @@
   }
   function updateVolumes() {
     if(!ctx) return;
-    smooth(mix.gain,masterLevel,.045);
+    smooth(mix.gain,filmMix||document.hidden?0:masterLevel,.045);
+    smooth(filmOutput.gain,document.hidden?0:masterLevel,.045);
     smooth(music.gain,musicOn ? (duck ? .38 : .92)*targetQuiet:0,.45);
     smooth(synth.gain,playing?.ready ? 0:.66,.7);
-    if(playing && !playing.node) playing.el.volume=clamp(masterLevel*(musicOn ? (duck ? .13 : .32):0),0,1);
+    if(playing && !playing.node) playing.el.volume=clamp(masterLevel*(musicOn&&!filmMix ? (duck ? .13 : .32):0),0,1);
     if(!musicOn) nextBeat=0;
   }
   function setVolume(v) { const value=Number(v); if(Number.isFinite(value)) {masterLevel=clamp(value,0,1);updateVolumes();} }
@@ -125,7 +128,7 @@
     });
   }
   function speak(line,speaker='',offset=0) {
-    if(!voiceOn||!unlocked||!line)return;
+    if(!voiceOn||!unlocked||!line||filmMix)return;
     stopVoice();const token=speechToken;voiceBusy=true;
     const done=()=>{if(token===speechToken){voiceAudio=null;voiceBusy=false;duck=false;updateVolumes()}};
     const display=global.DisplayNames?.text||String;
@@ -140,7 +143,7 @@
       }catch{done()}
     };
     const clip=VoiceBank.clips[VoiceBank.key(line,speaker)];
-    if(clip){voiceAudio=new Audio(clip);if(offset>0&&Number.isFinite(offset))voiceAudio.currentTime=offset;voiceAudio.volume=masterLevel;voiceAudio.onplaying=()=>{if(token===speechToken){duck=true;updateVolumes()}};voiceAudio.onended=done;voiceAudio.onerror=fallback;syncRecordedVoice()}else fallback();
+    if(clip){voiceKey=VoiceBank.key(line,speaker);voiceAudio=new Audio(clip);if(offset>0&&Number.isFinite(offset))voiceAudio.currentTime=offset;voiceAudio.volume=masterLevel;voiceAudio.onplaying=()=>{if(token===speechToken){duck=true;updateVolumes()}};voiceAudio.onended=done;voiceAudio.onerror=fallback;syncRecordedVoice()}else fallback();
   }
   function groupForTrack(name) {
     if(/battle|danger|fight|combat|chase|hostile|ambush/.test(name)) return 'combat';
@@ -312,6 +315,7 @@
     victory: [['cello','viola','horn','harp']],
     arrival: [['cello','viola','horn','harp']],
     anticipation:[['cello','pizz','clarinet','viola']],
+    gateChallenge:[['cello','viola','horn','upright']],
     homeward:[['cello','harp','horn','viola'],['pizz','viola','flute','harp']],
     colony:   [['cello','harp','viola','flute']],
     silt:     [['upright','marimba','clarinet','viola']],
@@ -325,7 +329,7 @@
   function scoreScene(mode,state,combat,now){
     if(state.victory||state.elegy||state.combatCleared)combatUntil=0;else if(combat)combatUntil=now+7;
     const fighting=mode==='flight'&&!state.victory&&(combat||now<combatUntil);
-    const kind=state.elegy?'elegy':state.victory?'victory':state.chase?'chase':fighting||state.shot==='battle'?'combat':state.anticipation?'anticipation':state.clearedBerth?'arrival':mode==='cinematic'||state.cinematic?'cinema':mode==='flight'&&state.homeward?'homeward':mode==='flight'&&state.colonyWreck?'colony':mode==='flight'&&state.siltField?'silt':mode==='flight'&&state.gloaming?'gloaming':state.gloaming&&state.room==='bar'?'shelfBar':suites[state.room]?state.room:'flight';
+    const kind=state.elegy?'elegy':state.victory?'victory':state.chase?'chase':fighting||state.shot==='battle'?'combat':state.gateChallenge?'gateChallenge':state.anticipation?'anticipation':state.clearedBerth?'arrival':mode==='cinematic'||state.cinematic?'cinema':mode==='flight'&&state.homeward?'homeward':mode==='flight'&&state.colonyWreck?'colony':mode==='flight'&&state.siltField?'silt':mode==='flight'&&state.gloaming?'gloaming':state.gloaming&&state.room==='bar'?'shelfBar':suites[state.room]?state.room:'flight';
     if(mode==='menu'&&sceneKey)return;
     const key=themeKey+'|'+kind+'|'+(state.room?state.port||'':'');
     if(key!==sceneKey){
@@ -388,6 +392,17 @@
       if(pos===0&&bar%3===0)note(lead,degree([fifth,third][Math.floor(bar/3)%2]),meter*1.28,.19,.24,0,true);
       if(pos===Math.floor(meter/2)&&bar%3===1)note(chordVoice,degree(third)+12,2.4,.17,-.31);
       if(pos===1&&bar%6===5)note(color,degree(1)+12,meter*.76,.13,.31,0,true);
+      return;
+    }
+    if(sceneKind==='gateChallenge'){
+      // Low answering brass leaves the middle register open for the radio.
+      const pedal=degree(0),answer=[fifth,third,1,0][bar%4];
+      if(pos===0){
+        note(bass,pedal-12,meter*.95,.23,-.23,0,true);
+        note(chordVoice,pedal+7,meter*.8,.16,.30,.04,true);
+      }
+      if(pos===Math.floor(meter/2))note(color,pedal,1.4,.23,.14);
+      if(pos===meter-2&&bar%2===0)note(lead,degree(answer),meter*.60,.22,-.12,0,true);
       return;
     }
     if(sceneKind==='anticipation'){
@@ -478,9 +493,78 @@
       if(shot==='deck')samples?.play('chain',effects,now+.21,.80,.12,.54,.46,.04,1700);
     }
   }
+  // The player's jump-hole mix follows the saved passage clock. All samples are
+  // synthesized here. The original negative-runtime wind loops independently of
+  // the two ship cues, including across the 7-second system switch.
+  let passageBuffer, passageVoice;
+  function buildPassageBuffer() {
+    const rate=22050, duration=12, tau=2*Math.PI;
+    const buffer=ctx.createBuffer(1,rate*duration,rate), wave=buffer.getChannelData(0);
+    const wind=new Float32Array(147355), overlap=512;
+    let seed=0x486f6c65, bass=0, middle=0, dc=0;
+    const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2147483648-1};
+    // Broad, low turbulent air with a slow swell; crossfade the loop seam.
+    for(let i=0;i<wind.length+overlap;i++){
+      const t=i/rate,n=random();
+      bass+=.052*(n-bass);middle+=.16*(bass-middle);dc+=.011*(middle-dc);
+      const v=(middle-dc)*1.92*(.90+.16*Math.sin(t*2.3)+.09*Math.sin(t*5.7));
+      if(i<wind.length)wind[i]=v;
+      else {const k=i-wind.length,f=k/overlap;wind[k]=v*(1-f)+wind[k]*f}
+    }
+    const ramp=(t,length)=>clamp(t/length,0,1);
+    let whistle=0,low=0,hiss=0;
+    for(let i=0;i<wave.length;i++){
+      const t=i/rate,n=random(),entry=t<4.185,exit=t>=10;
+      let sample=t<10.4?wind[i%wind.length]*ramp(t,.009)*ramp(10.4-t,.008):0;
+      if(entry||exit){
+        // Each crossing has its own high intake and lower pressure tail.
+        // The receiving cue is still playing when the helm returns at 12 s.
+        const a=exit?t-10:t,crest=exit?1.54:1.94;
+        const rise=clamp(a/crest,0,1),fall=Math.max(0,a-crest);
+        const pitch=exit?7140+360*Math.sin(a*3.7):5100+1050*Math.sin(a*2.3);
+        whistle+=tau*pitch/rate;
+        low+=tau*(exit?76+120*Math.exp(-fall*2):52+96*Math.exp(-fall*1.7))/rate;
+        hiss+=.082*(n-hiss);
+        const high=rise*rise*Math.exp(-fall*7)*(.16*Math.sin(whistle)+.19*n);
+        const body=ramp(a-crest+.32,.32)*Math.exp(-fall*(exit?1.15:1.36));
+        sample+=high+body*(.43*Math.sin(low)+1.08*hiss+.10*Math.sin(low*2.07));
+      }
+      wave[i]=sample*.501187*ramp(duration-t,.008); // original -6 dB effects
+    }
+    return buffer;
+  }
+  function stopPassageVoice() {
+    if(!passageVoice)return;
+    const {source,level}=passageVoice,now=ctx.currentTime;
+    level.gain.cancelScheduledValues(now);level.gain.setTargetAtTime(0,now,.003);
+    source.stop(now+.016);passageVoice=null;
+  }
+  function syncPassageVoice(passage) {
+    if(!passage){stopPassageVoice();return}
+    const age=passage.age;
+    if(!Number.isFinite(age)||age<0||age>=12){stopPassageVoice();return}
+    if(passageVoice&&passageVoice.seed===passage.seed&&Math.abs(ctx.currentTime-passageVoice.start-age)<.12)return;
+    stopPassageVoice();
+    passageBuffer??=buildPassageBuffer();
+    const now=ctx.currentTime,source=ctx.createBufferSource(),level=gain(0,effects);
+    source.buffer=passageBuffer;source.connect(level);
+    level.gain.setTargetAtTime(1,now,.003);
+    source.onended=()=>{source.disconnect();level.disconnect()};
+    source.start(now,age);
+    passageVoice={source,level,start:now-age,seed:passage.seed};
+  }
+  function setFilmMix(active) {
+    if(active&&(!ctx||!unlocked||ctx.state!=='running'))return null;
+    if(filmMix!==active){
+      filmMix=active;
+      if(active){stopPassageVoice();stopVoice()}else updateVolumes();
+    }
+    return ctx&&unlocked&&ctx.state==='running'?{context:ctx,output:filmOutput}:null;
+  }
   function tick(dt,state={}) {
-    if(!ctx || !unlocked || ctx.state!=='running' || document.hidden) return;
+    if(filmMix||!ctx || !unlocked || ctx.state!=='running' || document.hidden) return;
     const now=ctx.currentTime, mode=String(state.mode||'').toLowerCase(), active=/flight|space|fly|combat|cruise|autopilot|travel|cutscene|cinematic/.test(mode);
+    syncPassageVoice(mode==='flight'&&state.holePassage);
     const combat=!!state.combat && active;
     const quiet=/map|menu|pause|reference|settings/.test(mode)?.69:/dock|station|bar/.test(mode)?.84:1;
     scoreScene(mode,state,combat,now);
@@ -501,7 +585,7 @@
     }
     if(!musicOn || playing?.ready) { nextBeat=0; return; }
     if(!nextBeat || nextBeat<now-.15) {nextBeat=now+.04;count=Math.ceil(count/theme.meter)*theme.meter;}
-    while(nextBeat<now+.14){const targetTempo=theme.bpm*({bar:1.14,market:1.08,cinema:.77,victory:.85,elegy:.68,colony:.65,silt:.79,combat:1.32,chase:1.47,dispatch:.90}[sceneKind]||1);scoreTempo+=(targetTempo-scoreTempo)*.16;const interval=30/scoreTempo;chamberStep(nextBeat,count++,interval);nextBeat+=interval;}
+    while(nextBeat<now+.14){const targetTempo=theme.bpm*({bar:1.14,market:1.08,cinema:.77,victory:.85,gateChallenge:.81,elegy:.68,colony:.65,silt:.79,combat:1.32,chase:1.47,dispatch:.90}[sceneKind]||1);scoreTempo+=(targetTempo-scoreTempo)*.16;const interval=30/scoreTempo;chamberStep(nextBeat,count++,interval);nextBeat+=interval;}
   }
   const explosionTakes={fighter:0,freighter:0,capital:0};
   const limits={laser:.055,plasma:.07,hit:.12,shield:.12,explosion:.075,select:.05,alert:.22,tractor:.13};
@@ -533,6 +617,14 @@
       case 'shield': t(0,'sine',470,205,.19,.14);t(.01,'triangle',745,318,.24,.14,.009,-p,1700);n(0,'bandpass',3500,660,.16,.18,2.2);break;
       case 'explosion': t(0,'sine',105,22,.88,.50);n(0,'lowpass',5200,160,.9,.69,.5);n(.10,'bandpass',1000,220,1.04,.32,1.9);break;
       case 'scan': [0,1,2].forEach((s)=>{t(s*.11,'sine',590+s*195,655+s*200,.20,.1,.013,(s-1)*.35);});n(0,'bandpass',740,2550,.45,.075,4,.085);break;
+      case 'pressureOpen':
+      case 'pressureClose': {
+        const opening=name==='pressureOpen';
+        samples?.play(opening?'rack':'chain',effects,at,opening?.63:.52,.48*volume,.7,p,.003,1900);
+        n(0,'bandpass',opening?410:160,opening?135:380,.95,.40,.71,.045);
+        t(.04,'triangle',opening?42:61,opening?65:39,1.4,.23,.17,p,270);
+        break;
+      }
       case 'dock': t(0,'sine',160,54,.23,.25);n(0,'lowpass',2100,200,.29,.28);t(.24,'sine',369,369,.35,.085);t(.37,'sine',554,554,.5,.105);break;
       case 'hypergate':
         samples?.play('effects/hole',effects,at,.71,.4,5,-.23);
@@ -558,9 +650,9 @@
   }
   if(global.document) document.addEventListener('visibilitychange',()=>{
     if(voiceAudio)syncRecordedVoice();else if(document.hidden)stopVoice();
-    if(ctx)smooth(mix.gain,document.hidden?0:masterLevel,.05);
-    if(document.hidden) {if(playing) playing.el.pause(); if(ctx) smooth(engine.gain,0,.08);}
+    updateVolumes();
+    if(document.hidden) {stopPassageVoice();if(playing) playing.el.pause(); if(ctx) smooth(engine.gain,0,.08);}
     else if(unlocked && playing && musicOn)attemptPlay(playing);
   });
-  global.AudioDeck={unlock,cue,tick,setVolume,setMusic,setVoice,setVoiceFallback,speak,stopVoice,setTracks,setSystem,isSpeaking:()=>voiceBusy};
+  global.AudioDeck={unlock,cue,tick,setFilmMix,setVolume,setMusic,setVoice,setVoiceFallback,speak,stopVoice,setTracks,setSystem,recordedTime:key=>voiceAudio&&voiceKey===key&&Number.isFinite(voiceAudio.currentTime)?voiceAudio.currentTime:null,isSpeaking:()=>voiceBusy};
 })(globalThis);

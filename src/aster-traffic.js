@@ -38,7 +38,7 @@ function spawnAsterGuard(state,capacity){
   const home=asterGuardPoint(group,start),next=(start+1)%4,direction=V.unit(V.sub(asterGuardPoint(group,next),home));
   const yaw=Math.atan2(direction[0],direction[2]),pitch=Math.asin(direction[1]),basis=V.basis(yaw,pitch);
   const seats=Array.from({length:count},(_,i)=>i?mountToWorld(asterZonerSeats[i-1],home,basis,1):home);
-  if(seats.some(pos=>dist(pos,flight.pos)<750||world.some(e=>!e.dead&&dist(e.pos,pos)<(e.r||0)+100)))continue;
+  if(seats.some(pos=>asterArrivalExcluded(pos)||dist(pos,flight.pos)<750||world.some(e=>!e.dead&&dist(e.pos,pos)<(e.r||0)+100)))continue;
   state.next++;
   for(const [slot,pos] of seats.entries()){
    const e=createAsterTrader(4,slot?'wing':'escort',slot,group,false,false,pos);
@@ -49,12 +49,12 @@ function spawnAsterGuard(state,capacity){
  }
 }
 function updateAsterFreeport(dt){
- if(!chartedAster()||p.port||p.mission||warp||transit||flight.sequence||!insideAsterFreeport(flight.pos)||insideAsterTrade(flight.pos,false))return false;
- const state=p.asterTraffic??={wait:15,next:0};state.portWait=(state.portWait??10)-dt;
+ if(!chartedAster()||p.port||warp||transit||flight.sequence||!asterCivilianFlight()||!insideAsterFreeport(flight.pos)||insideAsterTrade(flight.pos,false))return false;
+ const blocked=asterBattleAtPilot(),state=p.asterTraffic??={wait:15,next:0};state.portWait=(state.portWait??10)-dt;
  if(state.portWait<=0){
   const near=world.filter(e=>isFlightVessel(e)&&!e.dead&&!e.docked&&insideAsterFreeport(e.pos));
   state.portWait=near.some(isHostile)?20:10;
-  if(near.length<9){
+  if(!blocked&&near.length<9){
    const roll=Math.random(),capacity=9-near.length;
    if(roll<.04)spawnAsterGuard(state,capacity);
    else if(roll<.26)spawnAsterPortFreight(state,capacity,false);
@@ -136,7 +136,7 @@ function spawnAsterPortFreight(state,capacity,zoner){
   const spread=(trySeat%2?-1:1)*(200+110*trySeat);
   const center=mountToWorld([spread,220+70*trySeat,900+130*trySeat],frame.exit,basis,1);
   const seats=roles.map((role,slot)=>slot?mountToWorld(asterWingSeat({faction:asterCarriers[fleet],asterSlot:slot,asterDouble:double}),center,basis,1):center);
-  if(seats.some(pos=>dist(flight.pos,pos)<750||!insideAsterFreeport(pos)||world.some(e=>!e.dead&&!e.docked&&dist(e.pos,pos)<(e.r||0)+140)))continue;
+  if(seats.some(pos=>asterArrivalExcluded(pos)||dist(flight.pos,pos)<750||!insideAsterFreeport(pos)||world.some(e=>!e.dead&&!e.docked&&dist(e.pos,pos)<(e.r||0)+140)))continue;
   const group=state.next++;
   for(const [slot,pos] of seats.entries()){
    const e=createAsterTrader(fleet,roles[slot],slot,group,double,outbound,pos);
@@ -146,7 +146,7 @@ function spawnAsterPortFreight(state,capacity,zoner){
  }
 }
 // Existing pilot saves use outbound=true for Colorado, regardless of the current lane.
-function spawnAsterTrade(state,capacity,south=true,zoner=false){
+function spawnAsterTrade(state,capacity,south=true,zoner=false,requestPos=flight.pos){
  const {fleet,double,outbound,roles}=asterTradeManifest(zoner),gateward=south===outbound;
  if(roles.length>capacity)return;
  const entry=asterLaneEnd(south,!gateward),exit=asterLaneEnd(south,gateward);
@@ -159,37 +159,44 @@ function spawnAsterTrade(state,capacity,south=true,zoner=false){
  const axis=V.unit(V.sub(exit.pos,entry.pos)),length=dist(entry.pos,exit.pos);
  // Start the traffic already on the lane. File the hulls through the common
  // ring centre with enough separation for the largest frame during deceleration.
- const along=clamp(V.dot(V.sub(flight.pos,entry.pos),axis)-1300,1100,length-900);
+ const along=clamp(V.dot(V.sub(requestPos,entry.pos),axis)-1300,1100,length-900);
+ const yaw=Math.atan2(axis[0],axis[2]),velocity=V.mul(axis,80),basis=V.basis(yaw);
+ let lane,leadAge=0,lead=V.add(V.add(entry.pos,V.mul(axis,along)),V.mul(basis[0],120));
+ if(!cruising){
+  lane=npcLaneFromEntry({pos:entry.pos,vel:velocity,yaw},entry,exit);
+  let low=0,high=lane.duration;
+  for(let i=0;i<20;i++){
+   const time=(low+high)/2,point=npcLanePose(lane,time).pos;
+   if(V.dot(V.sub(point,entry.pos),axis)<along)low=time;else high=time;
+  }
+  leadAge=Math.max((low+high)/2,1.5*(roles.length-1));
+  lead=npcLanePose(lane,leadAge).pos;
+ }
+ // Immediate draws can choose the same route several times before the world
+ // moves. Test each file position, including the trailing transports.
+ for(let slot=0;slot<roles.length;slot++){
+  const seat=lane?npcLanePose(lane,leadAge-1.5*slot).pos:slot?mountToWorld(asterWingSeat({faction:asterCarriers[fleet],asterSlot:slot,asterDouble:double}),lead,basis,1):lead;
+  if(asterArrivalExcluded(seat)||world.some(e=>e.asterTrade&&!e.dead&&!e.docked&&dist(e.pos,seat)<(e.r||0)+60))return;
+ }
  const group=state.next++;
- let leadAge;
  for(const [slot,role] of roles.entries()){
   const e=createAsterTrader(fleet,role,slot,group,double,outbound,entry.pos.slice());
-  e.asterLeg=south?'south':'north';e.yaw=Math.atan2(axis[0],axis[2]);e.pitch=0;e.vel=V.mul(axis,80);
+  e.asterLeg=south?'south':'north';e.yaw=yaw;e.pitch=0;e.vel=velocity.slice();
   if(cruising){
-   const basis=V.basis(e.yaw),lead=V.add(V.add(entry.pos,V.mul(axis,along)),V.mul(basis[0],120));
    e.pos=slot?mountToWorld(asterWingSeat(e),lead,basis,1):lead;e.cruise=true;e.vel=V.mul(axis,565);continue;
   }
   startNpcLane(e,entry,exit);
-  const lane=e.npcLane;
-  if(!slot){
-   let low=0,high=lane.duration;
-   for(let i=0;i<20;i++){
-    const t=(low+high)/2,point=npcLanePose(lane,t).pos;
-    if(V.dot(V.sub(point,entry.pos),axis)<along)low=t;else high=t;
-   }
-   leadAge=Math.max((low+high)/2,1.5*(roles.length-1));
-  }
-  lane.age=leadAge-1.5*slot;Object.assign(e,npcLanePose(lane,lane.age));
+  const lane=e.npcLane;lane.age=leadAge-1.5*slot;Object.assign(e,npcLanePose(lane,lane.age));
  }
 }
 function updateAsterTrade(dt,south=true){
- if(!chartedAster()||p.port||p.mission||warp||transit&&!transit.lane||flight.sequence||!insideAsterTrade(flight.pos,south)||!south&&asterGateAt(flight.pos)==='Shikoku'||south&&!transit&&insideAsterFreeport(flight.pos))return false;
- const state=p.asterTraffic??={wait:15,next:0},clock=south?'wait':'northWait';
+ if(!chartedAster()||p.port||warp||transit&&!transit.lane||flight.sequence||!asterCivilianFlight()||!insideAsterTrade(flight.pos,south)||!south&&asterGateAt(flight.pos)==='Shikoku'||south&&!transit&&insideAsterFreeport(flight.pos))return false;
+ const blocked=asterBattleAtPilot(),state=p.asterTraffic??={wait:15,next:0},clock=south?'wait':'northWait';
  state[clock]=(state[clock]??15)-dt;
  if(state[clock]<=0){
   state[clock]=15;
   const occupied=world.filter(e=>isFlightVessel(e)&&dist(e.pos,flight.pos)<3000).length;
-  if(occupied<6){
+  if(!blocked&&occupied<6){
    const roll=Math.random();
    if(roll<(south?.33:.24))spawnAsterTrade(state,6-occupied,south);
    else if(!south&&roll<.35)spawnAsterTrade(state,6-occupied,false,true);
@@ -235,24 +242,34 @@ function flyAsterTrade(e,dt){
  const direction=V.unit(V.sub(point,e.pos));
  const avoid=npcSceneryDetour(e,target,direction,dist(e.pos,point));
  const course=avoid?V.add(e.pos,V.mul(avoid,160)):point;
- e.cruise=!avoid&&!e.cruiseDisabled&&distance>650;
+ advanceNpcCruise(e,dt,!avoid&&distance>650);
  const speed=e.cruise?565:90;
  steerPatrol(e,course,point===target.pos?speed:Math.min(speed*1.2,V.len(leader.vel)+dist(e.pos,point)*.8),dt);
 }
 function saveAsterTrade(){
- saveCobaltClearance();saveLensPorts();if(!chartedAster())return;
+ saveCobaltClearance();saveLensPorts();saveRift5Ports();if(!chartedAster())return;
  const damaged=world.filter(e=>e.gridRings&&e.laneHull!=null&&e.laneHull<180);
  const cobalt=laneRoutePort('Nome Base'),doors=saveCobaltDoors(cobalt),visitors=saveCobaltVisitors(cobalt);
- if(!p.asterTraffic&&!damaged.length&&!doors&&!visitors.length)return;
- const state=p.asterTraffic??={wait:15,next:0};
+ const course=asterCivilianFlight()&&!p.port&&flight.localCourse,destination=course&&getE(course.destination);
+ if(!p.asterTraffic&&!damaged.length&&!doors&&!visitors.length&&!destination)return;
+ const state=p.asterTraffic??={heartbeat:3,next:0};
+ if(destination){
+  const laneKeys=ids=>ids.map(id=>escortLaneKey(getE(id))).filter(Boolean);
+  state.course={kind:destination.kind,name:destination.name,pos:destination.pos.slice(),
+   used:laneKeys(course.used),itinerary:laneKeys(course.itinerary)};
+ }else delete state.course;
  state.cobaltDoors=doors;state.cobaltVisitors=visitors;state.rings=damaged.map(e=>({key:gridKey(e),hull:e.laneHull,remaining:Math.max(0,(e.disabledUntil||0)-simTime)}));
  const followed=getE(transit?.formation??(flight.autoMode==='formation'?flight.auto:null));
+ if(transit?.lane&&transit.e.gridRings&&asterCivilianFlight()&&(!transit.formation||followed?.asterTrade)){
+  const {e,gate,path,formation,follow,...motion}=transit;
+  state.playerRide={entry:gridKey(e),motion,velocity:flight.vel.slice()};
+ }else delete state.playerRide;
  state.follow=followed?.asterTrade?[followed.asterGroup,followed.asterSlot]:null;
  state.coupled=!!(state.follow&&transit?.formation);
  state.ships=world.filter(e=>e.asterTrade&&!e.dead).map(e=>{
   const lane=e.npcLane;
   return {...combatShipSnapshot(e),fleet:asterCarriers.indexOf(e.faction),role:e.asterTrade,slot:e.asterSlot,group:e.asterGroup,double:e.asterDouble,outbound:e.asterOutbound,
-   asterGate:e.asterGate,asterLeg:e.asterLeg,asterDestination:e.asterDestination,asterHackerGood:e.asterHackerGood,cobaltGood:e.cobaltGood,harborBay:e.harborBay,cobaltBerth:e.npcPort&&getE(e.npcPort.port)?.name==='Nome Base'?savedNpcBerth(e):undefined,asterVisit:e.asterVisit?{...e.asterVisit}:undefined,guardLeg:e.guardLeg,cargo:{...npcCargo(e)},cargoAge:e.cargoAge,retaliating:e.retaliating,aggressed:e.aggressed,fleeing:e.fleeing,cruise:e.cruise,missileStock:e.missileStock,mineStock:e.mineStock,mineDelay:e.mineDelay,
+   asterGate:e.asterGate,asterLeg:e.asterLeg,asterDestination:e.asterDestination,asterHackerGood:e.asterHackerGood,cobaltGood:e.cobaltGood,harborBay:e.harborBay,cobaltBerth:e.npcPort&&getE(e.npcPort.port)?.name==='Nome Base'?savedNpcBerth(e):undefined,asterVisit:e.asterVisit?{...e.asterVisit}:undefined,guardLeg:e.guardLeg,cargo:{...npcCargo(e)},cargoAge:e.cargoAge,retaliating:e.retaliating,aggressed:e.aggressed,fleeing:e.fleeing,asterRetreatBearing:e.asterRetreatBearing,maxShield:e.maxShield,cruise:e.cruise,missileStock:e.missileStock,mineStock:e.mineStock,mineDelay:e.mineDelay,
    npcLane:lane?{...lane,entry:gridKey(getE(lane.entry)),exit:gridKey(getE(lane.exit))}:null};
  });
  state.mines=world.filter(e=>e.asterMine&&!e.dead).map(e=>({serial:e.asterOwner,...mineFlightRecord(e)}));
@@ -280,9 +297,33 @@ function restoreAsterTrade(restore,arrival){
  for(const m of state.mines||[])restorePatrolMine(mine,m,m.serial,'aster');
 }
 function resumeAsterFormation(){
- const s=p.asterTraffic;if(!s?.follow)return;
+ const s=p.asterTraffic;if(!s)return;
+ const ride=s.playerRide,entry=gridRing(ride?.entry);
+ const c=s.course;
+ if(c&&asterCivilianFlight()){
+  const destinations=world.filter(e=>!e.dead&&!e.docked&&e.kind===c.kind&&e.name===c.name);
+  const destination=nearest(destinations,c.pos);
+  if(destination){
+   const laneIds=keys=>keys.map(escortRing).filter(Boolean).map(e=>e.id);
+   flight.localCourse={destination:destination.id,used:laneIds(c.used),itinerary:laneIds(c.itinerary),nextLane:entry?.id??null};
+   if(entry)focusId=entry.id;
+   else if(!transit)advanceLocalCourse();
+  }
+ }
+ if(entry&&!s.coupled){
+  transit={...ride.motion,e:entry,gate:entry.id};
+  flight.vel=ride.velocity.slice();flight.speed=V.len(flight.vel);flight.boost=transit.age>0;
+  return;
+ }
+ if(!s.follow)return;
  const e=world.find(q=>q.asterGroup===s.follow[0]&&q.asterSlot===s.follow[1]);
  if(!e||isHostile(e))return;
- if(s.coupled&&e.npcLane)coupleFormation(e,getE(e.npcLane.entry));
+ if(s.coupled&&e.npcLane){
+  coupleFormation(e,getE(e.npcLane.entry));
+  if(ride){
+   Object.assign(transit,ride.motion);
+   flight.vel=ride.velocity.slice();flight.speed=V.len(flight.vel);flight.boost=transit.age>0;
+  }
+ }
  else {flight.auto=e.id;flight.autoMode='formation';focusId=e.id}
 }

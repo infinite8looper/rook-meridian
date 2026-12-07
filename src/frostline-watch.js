@@ -1,5 +1,6 @@
 'use strict';
 
+const frostlineHackSeconds=50;
 const frostlineGateTimes={fenceChallenge:8.8,fenceReply:6.48,fenceBreak:5.60,fenceGlass:6.08,fenceGuns:8.48,
  fenceWire:7.12,codes:8.08,fenceDigits:6.88,fenceCover:4.56,accepted:4.56};
 function placeFrostlinePlatforms(s){
@@ -35,34 +36,75 @@ function buildFrostlineWatch(s){
  placeFrostlinePlatforms(s);
 }
 
+// The hack's opening transmission is sent immediately. Its other three lines
+// are replies keyed to the previous recording. An independent due transmission
+// can take the next free radio slot without interrupting the current speaker.
+function queueFrostlineBattleCall(r,key){
+ if(r.heard.includes(key)||r.calls.includes(key))return;
+ // The head has already been released to the radio, including across Continue.
+ const next=r.calls.findIndex((k,i)=>i>0&&['codes','fenceDigits','fenceCover'].includes(k));
+ r.calls.splice(next<0?r.calls.length:next,0,key);
+}
+
 function updateFrostlineWatch(s,dt){
  const r=s.vigilArray;r.clock+=dt;
  const cruiser=expeditionShip('strider');
  if(cruiser&&dist(cruiser.pos,rescueGate().pos)<=12000)r.inRange=true;
- if(s.phase==='prototypes'){
-  queueFlightOrders(r,'fenceChallenge','fenceReply');
-  if(r.heard.includes('fenceChallenge')){
-   r.challengeEnded??=r.clock;
-   if(r.clock-r.challengeEnded>=10)queueFlightOrders(r,'fenceBreak');
-  }
-  if(r.heard.includes('fenceBreak')){
-   r.breakAt??=r.clock;
-   if(r.clock-r.breakAt>=7)queueFlightOrders(r,'fenceGlass','fenceGuns');
-  }
-  if(r.inRange&&!expeditionShips().some(e=>e.gateOriginal)){
-   r.hackAt=r.clock;queueFlightOrders(r,'fenceWire','codes','fenceDigits','fenceCover');rescuePhase('codes');
-  }
+ const transmitter=role=>{const e=expeditionShip(role);return e&&!e.docked};
+ const defending=s.phase==='prototypes';
+ const defeated=defending&&r.inRange&&!expeditionShips().some(e=>e.gateOriginal);
+ if(defending&&!r.sentryCalled){
+  r.sentryCalled=true;
+  if(transmitter('gateWatch0'))queueFlightOrders(r,'fenceChallenge');
+ }
+ // Old saves queued both replies before the originating recording finished.
+ if(!r.heard.includes('fenceChallenge')&&r.calls.includes('fenceReply'))r.calls=r.calls.filter(k=>k!=='fenceReply');
+ if(!r.heard.includes('fenceGlass')&&r.calls.includes('fenceGuns'))r.calls=r.calls.filter(k=>k!=='fenceGuns');
+ // The sentry's completed transmission arms Kade's ten-second order.
+ // Clearing the defenders starts the hack but does not cancel this timer.
+ if(r.challengeEnded!=null&&!r.attackCalled&&r.clock-r.challengeEnded>=10){
+  r.attackCalled=true;
+  if(transmitter('kade'))queueFrostlineBattleCall(r,'fenceBreak');
+ }
+ if(r.heard.includes('fenceBreak')&&r.breakAt==null){
+  r.breakAt=r.clock;r.prototypeWarningDue=r.clock+7;
+ }
+ // Older saves kept the two trigger times but no explicit timer. A clearance
+ // before the attack order cannot deactivate a timer that has yet to be armed.
+ if(r.breakAt!=null&&!Object.hasOwn(r,'prototypeWarningDue')){
+  r.prototypeWarningDue=r.hackAt==null||r.breakAt>r.hackAt?r.breakAt+7:null;
+ }
+ if(defeated&&r.prototypeWarningDue!=null)r.prototypeWarningDue=null;
+ if(r.prototypeWarningDue!=null&&r.clock>=r.prototypeWarningDue){
+  r.prototypeWarningDue=null;if(transmitter('kade'))queueFrostlineBattleCall(r,'fenceGlass');
+ }
+ if(defeated){
+  r.hackAt=r.clock;queueFlightOrders(r,'fenceWire','codes','fenceDigits','fenceCover');rescuePhase('codes');
  }
  if(r.hackAt!=null){
   if(!r.secondRelief&&[0,1,2,3].every(i=>s.lost.includes('gatewing'+i))){
    r.secondRelief=true;buildFrostlineWatch(s);save();
   }
-  if(r.clock-r.hackAt>=50){r.unlockedAt??=r.clock;queueFlightOrders(r,'accepted')}
+  if(r.clock-r.hackAt>=frostlineHackSeconds){r.unlockedAt??=r.clock;queueFlightOrders(r,'accepted')}
  }
  playFlightOrders(r,rescueTalk,frostlineGateTimes);
+ // com_0470 still arms the ten-second timer if the second sentry cannot reply.
+ if(r.heard.includes('fenceChallenge')&&r.challengeEnded==null){
+  r.challengeEnded=r.clock;
+  if(transmitter('gateWatch1')){queueFrostlineBattleCall(r,'fenceReply');playFlightOrders(r,rescueTalk,frostlineGateTimes)}
+ }
+ // com_0490 is independent of d_protos. Wait for Kade's recording to end
+ // before sending Greyfin, even if another call has since taken the channel.
+ if(r.heard.includes('fenceGlass')&&!r.warningReplyChecked){
+  r.warningReplyChecked=true;
+  if(transmitter('strider')){queueFrostlineBattleCall(r,'fenceGuns');playFlightOrders(r,rescueTalk,frostlineGateTimes)}
+ }
+ updateFrostlineRecall(s);
  if(s.phase==='codes'&&r.heard.includes('accepted')){
+  const enter=r.requested&&inInteractionRange(rescueGate(),flight.pos);
+  delete r.requested;
   rescuePhase('open');
-  if(r.requested&&inInteractionRange(rescueGate(),flight.pos))maneuver('dock',rescueGate());
+  if(enter)maneuver('dock',rescueGate());
  }
 }
 
@@ -85,12 +127,12 @@ function assembleFrostlineFlight(e,r,gate,dt){
  }
  if(e.watchSlot!=null&&watch){
   if(e===watch)steerPatrol(e,V.add(gate.pos,V.mul(axis,800)),340,dt);
-  else followWingSlot(e,dt,[badlandsSlots[e.watchSlot][0],0,-badlandsSlots[e.watchSlot][2]],watch);
+  else followWingSlot(e,dt,frostlineEscortOffset(e),watch);
   return;
  }
  if(!leader||r.clock-r.unlockedAt<4)return;
  if(e===leader)steerPatrol(e,V.add(gate.pos,V.mul(axis,1300)),200,dt);
- else followWingSlot(e,dt,role==='tender'?[200,0,0]:[[-55,50,-188],[55,50,-189],[-110,60,-225]][e.escortSlot],leader);
+ else followWingSlot(e,dt,frostlineEscortOffset(e),leader);
 }
 
 function frostlineGateTarget(e,s){
@@ -123,9 +165,24 @@ function moveFrostlineWatch(e,s,dt){
  }
  if(e.expeditionFoe)return null;
  if(r.unlockedAt!=null){assembleFrostlineFlight(e,r,gate,dt);return true}
- if(s.phase==='codes'&&role==='kade'){
-  const approach=V.unit(V.sub(slateSurveyPoint(78051,319,13230),gate.pos));
-  steerPatrol(e,V.add(gate.pos,V.mul(approach,900)),360,dt);return true;
+ if(s.phase==='codes'&&role==='kade'||s.phase==='prototypes'&&r.breakAt!=null&&(role==='kade'||role==='ward')){
+  if(role==='kade'){
+   const standOff=s.phase==='codes'?900:1000;
+   if(toGate>standOff){
+    const outward=V.mul(V.sub(e.pos,gate.pos),1/toGate);
+    steerPatrol(e,V.add(gate.pos,V.mul(outward,standOff)),360,dt);
+   }else e.vel=[0,0,0];
+  }else{
+   const kade=expeditionShip('kade');if(!kade)return false;
+   followWingSlot(e,dt,frostlineWingOffset(badlandsSlots[1]),kade);
+  }
+  const foe=frostlineGateTarget(e,s);
+  if(foe){
+   const aim=V.unit(V.sub(foe.pos,e.pos));
+   prepareNpc(e);e.fire-=dt;
+   updateNpcEquipment(e,aim,dt,foe);fireCombatSalvo(e,foe.pos,foe,dt);
+  }
+  return true;
  }
  if(r.breakAt==null||s.phase==='fence'){
   if(e.arrayEscort||e.rescueCapital)return moveFrostlineConvoy(e,s,dt);

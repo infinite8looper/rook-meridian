@@ -97,7 +97,7 @@ function moveRecoveryShip(e,s,dt){
  const leader=e.recoveryEscort===3||e.recoveryEscort===0||role==='ward'||role==='kade';
  if(!leader&&e.recoveryEscort!=null){
   const heavy=e.recoveryEscort>=3,captain=expeditionShip(heavy?'selvedge0':'cruiserEscort0')||expeditionShip('kade');
-  followWingSlot(e,dt,badlandsSlots[(e.recoveryEscort-(heavy?3:0))%4],captain);return true;
+  followWingSlot(e,dt,frostlineWingOffset(badlandsSlots[e.recoveryEscort-(heavy?3:0)]),captain);return true;
  }
  if(!leader)return null;
  if(!r.heard.includes('homePursuit')){e.vel=[0,0,0];return true}

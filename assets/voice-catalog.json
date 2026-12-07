@@ -4087,6 +4087,956 @@
     }
   },
   {
+    "key": "Ship computer\nJump complete. New York system.",
+    "line": "Jump complete. New York system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Meridian system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. California system.",
+    "line": "Jump complete. California system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Sunward system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Colorado system.",
+    "line": "Jump complete. Colorado system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Red Mesa system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Texas system.",
+    "line": "Jump complete. Texas system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Cinder Reach system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Alaska system.",
+    "line": "Jump complete. Alaska system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Frostline system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. New London system.",
+    "line": "Jump complete. New London system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Crownwell system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Manchester system.",
+    "line": "Jump complete. Manchester system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Ironmere system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Cambridge system.",
+    "line": "Jump complete. Cambridge system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Scholar’s Reach system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Leeds system.",
+    "line": "Jump complete. Leeds system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Greyhaven system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Dublin system.",
+    "line": "Jump complete. Dublin system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Greenwater system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Edinburgh system.",
+    "line": "Jump complete. Edinburgh system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Highfell system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. New Tokyo system.",
+    "line": "Jump complete. New Tokyo system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Hoshin system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Shikoku system.",
+    "line": "Jump complete. Shikoku system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Four Winds system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Kyushu system.",
+    "line": "Jump complete. Kyushu system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Azure Coast system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Honshu system.",
+    "line": "Jump complete. Honshu system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Heartwater system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Hokkaido system.",
+    "line": "Jump complete. Hokkaido system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Winter Lotus system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Chugoku system.",
+    "line": "Jump complete. Chugoku system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Westward Isles system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Tohoku system.",
+    "line": "Jump complete. Tohoku system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Silent Arch system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. New Berlin system.",
+    "line": "Jump complete. New Berlin system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Eisenmark system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Hamburg system.",
+    "line": "Jump complete. Hamburg system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Tidehaven system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Frankfurt system.",
+    "line": "Jump complete. Frankfurt system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Forge Vale system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Stuttgart system.",
+    "line": "Jump complete. Stuttgart system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Copperfield system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Dresden system.",
+    "line": "Jump complete. Dresden system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Ashenwald system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Bering system.",
+    "line": "Jump complete. Bering system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Far Passage system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Hudson system.",
+    "line": "Jump complete. Hudson system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Northwake system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Magellan system.",
+    "line": "Jump complete. Magellan system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Wayfarer system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Cortez system.",
+    "line": "Jump complete. Cortez system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Solstice system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Kepler system.",
+    "line": "Jump complete. Kepler system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Aster system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Galileo system.",
+    "line": "Jump complete. Galileo system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Lens Reach system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Omega-3 system.",
+    "line": "Jump complete. Omega-3 system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Rift-3 system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Omega-5 system.",
+    "line": "Jump complete. Omega-5 system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Rift-5 system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Omega-7 system.",
+    "line": "Jump complete. Omega-7 system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Rift-7 system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Omega-11 system.",
+    "line": "Jump complete. Omega-11 system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Rift-11 system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Omega-41 system.",
+    "line": "Jump complete. Omega-41 system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Rift-41 system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Sigma-13 system.",
+    "line": "Jump complete. Sigma-13 system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Veil-13 system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Sigma-17 system.",
+    "line": "Jump complete. Sigma-17 system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Veil-17 system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Sigma-19 system.",
+    "line": "Jump complete. Sigma-19 system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Veil-19 system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Tau-23 system.",
+    "line": "Jump complete. Tau-23 system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Drift-23 system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Tau-29 system.",
+    "line": "Jump complete. Tau-29 system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Drift-29 system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Tau-31 system.",
+    "line": "Jump complete. Tau-31 system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Drift-31 system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Tau-37 system.",
+    "line": "Jump complete. Tau-37 system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Drift-37 system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Omicron Alpha system.",
+    "line": "Jump complete. Omicron Alpha system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Hollow Dawn system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Omicron Beta system.",
+    "line": "Jump complete. Omicron Beta system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Hollow Dusk system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Omicron Gamma system.",
+    "line": "Jump complete. Omicron Gamma system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Hollow Crown system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Omicron Theta system.",
+    "line": "Jump complete. Omicron Theta system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Hollow Lantern system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Unknown Alpha system.",
+    "line": "Jump complete. Unknown Alpha system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Uncharted Dawn system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Unknown Gamma system.",
+    "line": "Jump complete. Unknown Gamma system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Uncharted Crown system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Omicron Minor system.",
+    "line": "Jump complete. Omicron Minor system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Choir Verge system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nJump complete. Omicron Major system.",
+    "line": "Jump complete. Omicron Major system.",
+    "speaker": "Ship computer",
+    "text": "Jump complete. Choir Heart system.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
+    "key": "Ship computer\nIce nebula. Visibility reduced.",
+    "line": "Ice nebula. Visibility reduced.",
+    "speaker": "Ship computer",
+    "text": "Ice nebula. Visibility reduced.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "system-arrival"
+  },
+  {
     "key": "Ilse Dahn\nBrindle Eye. See the white windows under the gun? Turn wide. My father still sleeps down there between shifts.",
     "line": "Brindle Eye. See the white windows under the gun? Turn wide. My father still sleeps down there between shifts.",
     "speaker": "Ilse Dahn",
@@ -7849,6 +8799,108 @@
     }
   },
   {
+    "key": "Nami Kade\nAmber Lead, do you copy? I have your last position.",
+    "line": "Amber Lead, do you copy? I have your last position.",
+    "speaker": "Nami Kade",
+    "text": "Amber Lead, do you copy? I have your last position.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Nami Kade\nAmber Two is off my board. Ward, I have the last position. Keep flying.",
+    "line": "Amber Two is off my board. Ward, I have the last position. Keep flying.",
+    "speaker": "Nami Kade",
+    "text": "Amber Two is off my board. Ward, I have the last position. Keep flying.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Nami Kade\nKiln Lead just broke up. Give the wreckage room.",
+    "line": "Kiln Lead just broke up. Give the wreckage room.",
+    "speaker": "Nami Kade",
+    "text": "Kiln Lead just broke up. Give the wreckage room.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Nami Kade\nI lost Kiln Two in that flash. I’m logging his last fix.",
+    "line": "I lost Kiln Two in that flash. I’m logging his last fix.",
+    "speaker": "Nami Kade",
+    "text": "I lost Kiln Two in that flash. I’m logging his last fix.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Nami Kade\nThere goes Lantern Lead. Rescue channel is open if anyone got out.",
+    "line": "There goes Lantern Lead. Rescue channel is open if anyone got out.",
+    "speaker": "Nami Kade",
+    "text": "There goes Lantern Lead. Rescue channel is open if anyone got out.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Nami Kade\nLantern Two is off the scope. Keep that channel clear a moment.",
+    "line": "Lantern Two is off the scope. Keep that channel clear a moment.",
+    "speaker": "Nami Kade",
+    "text": "Lantern Two is off the scope. Keep that channel clear a moment.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
     "key": "Ellis Ward\nThere are streets above us. I turned over to check. There are streets on the other side too.",
     "line": "There are streets above us. I turned over to check. There are streets on the other side too.",
     "speaker": "Ellis Ward",
@@ -9757,23 +10809,6 @@
     "line": "One light left, right on the spine. Go on, Elias.",
     "speaker": "Nami Kade",
     "text": "One light left, right on the spine. Go on, Elias.",
-    "profile": {
-      "names": [
-        "Samantha",
-        "Google US English"
-      ],
-      "rate": 1.04,
-      "pitch": 1.05,
-      "id": "Nami Kade",
-      "slot": 1,
-      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
-    }
-  },
-  {
-    "key": "Nami Kade\nAmber Two is off my board. Ward, I have the last position. Keep flying.",
-    "line": "Amber Two is off my board. Ward, I have the last position. Keep flying.",
-    "speaker": "Nami Kade",
-    "text": "Amber Two is off my board. Ward, I have the last position. Keep flying.",
     "profile": {
       "names": [
         "Samantha",
@@ -13877,6 +14912,40 @@
     }
   },
   {
+    "key": "Kade\nElias, come back within four kilometres of my ship. We need your guns here.",
+    "line": "Elias, come back within four kilometres of my ship. We need your guns here.",
+    "speaker": "Kade",
+    "text": "Elias, come back within four kilometres of my ship. We need your guns here.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nElias, take the Frostline gate. We’ll follow you through.",
+    "line": "Elias, take the Frostline gate. We’ll follow you through.",
+    "speaker": "Kade",
+    "text": "Elias, take the Frostline gate. We’ll follow you through.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
     "key": "Kade\nEllis, take my left wing. Elias, those two on the gate have turned their guns on the cruiser. Break them off.",
     "line": "Ellis, take my left wing. Elias, those two on the gate have turned their guns on the cruiser. Break them off.",
     "speaker": "Kade",
@@ -14016,6 +15085,40 @@
     "line": "The gate we just came through is the only one on the chart. I hope the people who built this place never had to get out in a hurry.",
     "speaker": "Ward",
     "text": "The gate we just came through is the only one on the chart. I hope the people who built this place never had to get out in a hurry.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Kade\nElias, check your course. The prison is at the end of the beacon lane.",
+    "line": "Elias, check your course. The prison is at the end of the beacon lane.",
+    "speaker": "Kade",
+    "text": "Elias, check your course. The prison is at the end of the beacon lane.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ward\nElias, take the visitors’ berth. We’ll stay out here.",
+    "line": "Elias, take the visitors’ berth. We’ll stay out here.",
+    "speaker": "Ward",
+    "text": "Elias, take the visitors’ berth. We’ll stay out here.",
     "profile": {
       "names": [
         "Daniel",

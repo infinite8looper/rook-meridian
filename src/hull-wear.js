@@ -1,0 +1,33 @@
+'use strict';
+
+// Only exposed, replaceable metal panels in the built-in hull mesh carry a tag.
+// The low bit chooses the small chipped corner, the rest identifies its panel.
+const hullFinishTones=[
+ [1,1,1], [.77,.80,.82], [1.09,1.14,1.17], [.81,.70,.59], [.57,.57,.55], [1.30,1.24,1.14]
+];
+function hullPlateTone(tag,finish){
+ const panel=tag>>1,roll=((panel*finish[0]+finish[1])%127)**2%127;
+ if((tag&1)&&roll<47)return roll<25?5:4;
+ return roll<13?1:roll<25?2:roll<35?3:0;
+}
+function hullFinish(seed){
+ return [1+seed%126,Math.floor(seed/126)%127];
+}
+function pilotHullFinish(){
+ return hullFinish(hash([p.slot,p.hullRegistry??'original',p.hullSerial||0,p.ship].join('/')));
+}
+const npcHullFinishes=new WeakMap();
+function npcHullIdentity(e){
+ if(e.bountyRegistry)return 'bounty/'+e.bountyRegistry;
+ // These keys exist before the first flight frame and survive a sector rebuild.
+ const slot=['patrolSlot','asterSerial','haulSlot','packetSlot','shelfSlot','siltSlot','frontierSlot','bountySlot','regionalSlot'].find(key=>e[key]!=null);
+ const key=slot?slot+'/'+e[slot]:e.mission?'mission/'+(p.mission?.index??'')+'/'+e.name:e.hullBirth;
+ return key??e.id;
+}
+function npcHullFinish(e){
+ let finish=npcHullFinishes.get(e);
+ if(finish)return finish;
+ finish=hullFinish(hash([p.system,e.model,npcHullIdentity(e)].join('/')));
+ npcHullFinishes.set(e,finish);
+ return finish;
+}

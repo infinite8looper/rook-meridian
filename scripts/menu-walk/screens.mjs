@@ -265,6 +265,10 @@ export const screens=[
   await w.key('Tab');await keyOpen(t,{action:'map'},'page==="map"');
   if(!await w.focus())await w.key('Tab');
   await w.arrowTo({action:'navzoom:+'});await w.key('Enter');await w.frames(3);await t.shot('chart-sector-kb');
+  await w.click('#chartBases summary');await w.click({actionPrefix:'navbase:'});
+  await w.wait("page==='notebook'&&['station','planet'].includes(notebookGroup)",5000,'the discovered base notebook entry');
+  await w.key('Escape');await w.wait("page==='map'");await w.click({action:'navship'});
+  await w.wait("chart.level==='local'&&mapChoice===p.system",4000,'the pilot location on the local chart');
  }},
 {name:'chart-local',about:'Local chart in flight: markers, filters, hidden wrecks, a waypoint, best path and clear course',
  shots:['chart-local','chart-local-transit','chart-local-directory','chart-local-waypoint','chart-local-course','chart-local-cleared','chart-local-kb'],
@@ -274,6 +278,8 @@ export const screens=[
   const hidden=await w.js('world.filter(e=>discoveryContact(e)&&!e.dead&&!chartContactVisible(e)).map(e=>e.name)');
   t.note('Undiscovered contacts left off the local chart: '+(hidden.join(', ')||'none'));
   await t.shot('chart-local');
+  await w.click({action:'navlabels'});await expect(t,"!chart.labels&&__walk.find({action:'navlabels'}).getAttribute('aria-pressed')==='false'",'chart labels hidden');
+  await w.key('Enter');await expect(t,"chart.labels&&__walk.find({action:'navlabels'}).getAttribute('aria-pressed')==='true'",'chart labels restored from the keyboard');
   await w.click({action:'navfilter:transit'});await w.frames(3);await t.shot('chart-local-transit');
   await w.click({action:'navfilter:all'});await w.click('.navside summary');await w.wait('chart.listOpen&&!!__walk.find({css:".navlist button",text:"Cobalt Reach Station"})',4000,'the contact directory to open');await w.click({css:'.navlist button',text:'Cobalt Reach Station'});await w.frames(3);await t.shot('chart-local-directory');
   await w.click({action:'waypointplace'});
@@ -438,4 +444,195 @@ export const screens=[
    await w.js('padActive=false;prefs.assist=true;cfg();true').catch(()=>{});
   }
  }},
+{name:'chart-mining',about:'Chart a mining run into the East Dallas debris and plot its approach',
+ shots:['chart-mining','chart-mining-waypoint','chart-mining-arrival'],
+ async run(t){
+  const w=t.w;await t.stage(docked(HOME_PLANET));
+  await tab(t,'bar');await w.click({action:'buychart:Texas'});
+  await expect(t,"p.charted.Texas",'the purchased Texas survey');
+  await w.js("arrive('Texas');true");await w.frames(3);
+  await w.key('KeyM');await w.wait("page==='map'");await w.click({action:'navlevel:local'});
+  await w.click({action:'navmining'});
+  await expect(t,"chart.mining&&knownMiningFields().filter(f=>f.good==='Scrap Metal').length===6",'six active Texas scrap fields');
+  await t.shot('chart-mining');await w.click({action:'waypointplace'});await w.frames(3);
+  const at=await w.js(`(()=>{
+   const r=document.querySelector('#chart').getBoundingClientRect(),f=chartMiningFields().find(f=>f.field.startsWith('East Dallas'));
+   const scale=chartPixelsPerMetre(r.width,r.height);
+   return [r.left+r.width/2+chart.offset[0]+f.pos[0]*scale,r.top+r.height/2+chart.offset[1]-f.pos[2]*scale];
+  })()`);
+  await w.tab.clickAt(...at);await w.frames(3);
+  await expect(t,"getE(chart.selected)?.kind==='waypoint'&&insideMining(liveMining.find(f=>f.field.startsWith('East Dallas')),getE(chart.selected).pos)",'a waypoint inside East Dallas');
+  await t.shot('chart-mining-waypoint');
+  await w.click({actionPrefix:'localcourse:'});await w.wait("mode==='flight'&&!!flight.localCourse");
+  await expect(t,"flight.localCourse.destination===chart.selected",'the course to the marked mining field');
+  for(let batch=0;batch<48;batch++){
+   const approaching=await w.js("(()=>{for(let i=0;i<250&&mode==='flight'&&flight.localCourse;i++)updateFlight(.04);return !!flight.localCourse&&mode==='flight'})()");
+   if(!approaching)break;
+  }
+  await expect(t,"mode==='flight'&&!flight.localCourse&&insideMining(liveMining.find(f=>f.field.startsWith('East Dallas')),flight.pos)&&world.some(e=>e.texasDrifter&&!e.dead)",'arrival amongst the drifting East Dallas wreckage');
+  await w.frames(4);await t.shot('chart-mining-arrival');
+ }},
+{name:'chart-patrol',about:'Discover one Texas patrol corridor in flight, reload, filter by reputation, then buy the complete survey',
+ shots:['chart-patrol-segment','chart-patrol-survey'],
+ async run(t){
+  const w=t.w;await t.stage(flying());
+  await w.js(`arrive('Texas');const line=activePatrolRoutes()[0].legs[0],axis=V.unit(V.sub(line[1],line[0])),side=[axis[2],0,-axis[0]];
+   flight.pos=V.add(V.mix(...line,.2),V.mul(side,765));flight.yaw=Math.atan2(-side[0],-side[2]);flight.roll=flight.pitch=0;
+   flight.speed=flight.throttle=0;flight.vel=[0,0,0];flight.mouseFlight=false;true`);
+  await expect(t,"!knownPatrolSegments().length",'a blank sheet outside the surveyed corridor');
+  await w.key('KeyW',{hold:700});await w.wait("knownPatrolSegments().length===1",8000,'throttle into a Guild corridor');
+  await w.js("save();startPilot('free');true");
+  await w.key('KeyM');await w.wait("page==='map'");await w.click({action:'navlevel:local'});await w.click({action:'navpatrol'});
+  await expect(t,"document.querySelector('#chartAffiliationStatus').textContent==='1 neutral of 1 surveyed patrol segment'",'only the flown segment after reload');
+  await t.shot('chart-patrol-segment');
+  await w.js("p.rep['Bounty Hunters Guild']=-60;true");
+  await keyOpen(t,{action:'navaffiliation:hostile'},"chart.affiliationBand==='hostile'");
+  await expect(t,"document.querySelector('#chartAffiliationStatus').textContent.startsWith('1 hostile')",'the hostile threshold');
+  await w.click({action:'navmining'});await expect(t,"chart.mining&&!chart.patrol",'switch back to the mining map');
+  await t.stage(docked(HOME_PLANET));await tab(t,'bar');await w.click({action:'buychart:Texas'});
+  await w.js("arrive('Texas');true");await w.key('KeyM');await w.wait("page==='map'");await w.click({action:'navlevel:local'});
+  await w.click({action:'navpatrol'});await w.click({action:'navaffiliation:neutral'});
+  await expect(t,"document.querySelector('#chartAffiliationStatus').textContent==='46 neutral of 46 surveyed patrol segments'",'the broker’s 46 physical corridors');
+  await t.shot('chart-patrol-survey');
+ }},
+{name:'chart-political',about:'Discover the North Dallas population under engine power and inspect the paid Texas political survey',
+ shots:['chart-political-field','chart-political-survey'],
+ async run(t){
+  const w=t.w;await t.stage(flying());await w.js(`arrive('Texas');const north=texasPoliticalZones.find(z=>z.key.includes('North_Dallas'));
+   flight.pos=V.add(north.pos,[0,10020,0]);flight.vel=[0,0,0];flight.throttle=flight.speed=flight.roll=flight.pitch=0;
+   p.rep['Liberty Rogues']=90;p.rep['Bounty Hunters Guild']=90;p.rep.Junkers=0;true`);
+  await expect(t,"!knownPoliticalZones().some(z=>z.key.includes('North_Dallas'))",'the undiscovered volume above its upper limit');
+  await w.key('KeyK',{hold:1400});await w.wait("knownPoliticalZones().some(z=>z.key.includes('North_Dallas'))",8000,'descent into the population');
+  await w.js("save();startPilot('free');true");await w.key('KeyM');await w.wait("page==='map'");await w.click({action:'navlevel:local'});
+  await w.click({action:'navpolitical'});await keyOpen(t,{action:'navaffiliation:friendly'},"chart.affiliationBand==='friendly'");
+  await expect(t,"chart.political&&document.querySelector('#chartAffiliationStatus').textContent.startsWith('1 friendly')&&!knownPatrolSegments().length",'one friendly field and no visit to a patrol corridor');
+  await t.shot('chart-political-field');await w.click({action:'navpatrol'});
+  await expect(t,"chart.patrol&&!chart.political&&chart.affiliationBand==='friendly'",'retain affiliation when changing layers');
+  await t.stage(docked(HOME_PLANET));await tab(t,'bar');await w.click({action:'buychart:Texas'});await w.js("arrive('Texas');true");
+  await w.key('KeyM');await w.wait("page==='map'");await w.click({action:'navlevel:local'});await w.click({action:'navpolitical'});
+  await w.click({action:'navaffiliation:neutral'});await expect(t,"knownPoliticalZones().length===23&&chart.political&&!chart.mining&&!chart.patrol",'the complete 23-area political survey');
+  await t.shot('chart-political-survey');
+ }},
+{name:'texas-passage-tip',about:'Buy the Hudson hole fix from the Beaumont scout, reopen the pilot and fly the passage',
+ shots:['texas-passage-offer','texas-passage-chart','texas-passage-crossing'],
+ async run(t){
+  const w=t.w;
+  const berth={system:'Texas',port:'Beaumont Base',credits:2600},pilot={visited:['Texas'],charted:{},knownPassages:{}};
+  await t.stage({...berth,pilot:{...pilot,rep:{Junkers:0,'Liberty Rogues':0}}});await tab(t,'bar');
+  await expect(t,"!document.querySelector('[data-action^=buyfix]')",'no passage price quoted to a neutral pilot');
+  await t.stage({...berth,pilot:{...pilot,rep:{Junkers:20,'Liberty Rogues':40}}});
+  await tab(t,'bar');
+  await expect(t,"!locationKnown(world.find(e=>e.kind==='hole'&&e.destination==='Hudson'))",'the unknown Hudson aperture');
+  for(let i=0;i<4;i++)await w.click({action:'rumor'});
+  const sale={action:'buyfix:li0404_rogues_002_m'};
+  await w.arrowTo(sale);await w.frames(2);await t.shot('texas-passage-offer');await w.key('Enter');
+  await expect(t,"p.credits===100&&!barCoordinateOffers().length&&!p.charted?.Texas",'a single 2,500-credit fix purchase');
+  await w.click({action:'pause'});await w.click({action:'home'});await w.wait("mode==='home'");await w.click({action:'slot:free'});
+  await w.wait("mode==='station'&&p.port==='Beaumont Base'");await w.click({action:'map'});await w.click({action:'navlevel:local'});
+  const name=await w.js("world.find(e=>e.kind==='hole'&&e.destination==='Hudson').name");
+  await chartNode(t,name);
+  await expect(t,"getE(chart.selected)?.kind==='hole'&&getE(chart.selected)?.destination==='Hudson'&&!locationKnown(world.find(e=>e.kind==='hole'&&e.destination==='California'))",'only the purchased local aperture');
+  await t.shot('texas-passage-chart');await w.click({actionPrefix:'chartgoto:'});
+  await w.click({action:'launch'});await w.wait("mode==='flight'&&!flight.sequence",15000,'clear the port');
+  await expect(t,"target()?.kind==='hole'&&target().destination==='Hudson'",'the purchased aperture selected after launch');
+  await w.key('KeyM');await w.wait("page==='map'");await w.click({actionPrefix:'localcourse:'});
+  await w.wait("mode==='flight'&&!!flight.localCourse",3500,'engage the hole’s selected best path');
+  for(let batch=0;batch<105;batch++){
+   const approach=await w.js("(()=>{for(let i=0;i<200&&mode==='flight'&&flight.localCourse;i++)updateFlight(.04);return mode==='flight'&&!!flight.localCourse})()");
+   if(!approach)break;
+  }
+  await expect(t,"mode==='flight'&&target()?.kind==='hole'&&target().destination==='Hudson'&&dist(flight.pos,target().pos)<1000",'complete the approach to the hole');
+  if(await w.js("flight.view==='cockpit'"))await w.key('F5');
+  await w.frames(3);await t.shot('texas-passage-crossing');await w.key('F3');
+  for(let batch=0;batch<10;batch++){
+   if(await w.js("(()=>{for(let i=0;i<200&&mode==='flight'&&p.system==='Texas';i++)updateFlight(.04);return p.system==='Hudson'})()"))break;
+  }
+  await expect(t,"mode==='flight'&&p.system==='Hudson'&&p.visited.includes('Hudson')",'emerge in Hudson through the bought aperture');
+ }},
+{name:'texas-wreck-tip',about:'Follow purchased salvage coordinates from the battleship bar to the missing lane tender',
+ shots:['texas-wreck-offer','texas-wreck-inspection'],
+ async run(t){
+  const w=t.w;
+  await t.stage({system:'Texas',port:'Battleship Atchafalaya',credits:8000,pilot:{visited:['Texas'],bots:10,rep:{'Bounty Hunters Guild':60}}});
+  await tab(t,'bar');const sale={action:'buyfix:li0403_bounty_001_m/wreck'};
+  await w.arrowTo(sale);await t.shot('texas-wreck-offer');await w.key('Enter');
+  await expect(t,"p.credits===0&&!p.charted?.Texas&&!Object.values(p.notebook).some(e=>e.name==='Switch Tender')",'a paid single wreck bearing before visual identification');
+  await w.click({action:'pause'});await w.click({action:'home'});await w.wait("mode==='home'");await w.click({action:'slot:free'});
+  await w.wait("mode==='station'");await w.click({action:'log'});await w.click({action:'notebook'});
+  await expect(t,"!Object.values(p.notebook).some(e=>e.name==='Switch Tender')",'the notebook still awaits a firsthand sighting after reload');
+  await w.key('Escape');await w.key('Escape');await w.wait("mode==='station'");
+  await w.click({action:'map'});await w.click({action:'navlevel:local'});await chartNode(t,'Switch Tender');
+  await w.click({actionPrefix:'chartgoto:'});await w.click({action:'launch'});await w.wait("mode==='flight'&&!flight.sequence",15000,'clear the battleship');
+  await expect(t,"target()?.name==='Switch Tender'",'the purchased wreck as launch target');
+  await w.key('KeyM');await w.wait("page==='map'");await w.click({actionPrefix:'localcourse:'});
+  await w.wait("mode==='flight'&&!!flight.localCourse",3500,'engage the wreck approach');
+  for(let batch=0;batch<150;batch++){
+   const flightState=await w.js("(()=>{for(let i=0;i<200&&mode==='flight'&&flight.localCourse;i++)updateFlight(.04);return {underway:mode==='flight'&&!!flight.localCourse,needsRepair:p.hull<65&&p.bots>0}})()");
+   if(!flightState.underway)break;
+   if(flightState.needsRepair)await w.key('KeyG');
+  }
+  const arrival=await w.js("(()=>{const wreck=world.find(e=>e.name==='Switch Tender'&&e.kind==='wreck');return {range:Math.round(dist(flight.pos,wreck.pos)),underway:!!flight.localCourse,lock:target()?.name,seen:Object.values(p.notebook).some(e=>e.type==='wreck'&&e.name===wreck.name),hull:p.hull}})()");
+  if(arrival.underway||arrival.hull<=0||arrival.range>=1000||arrival.lock!=='Switch Tender'||!arrival.seen)throw Error('Failed wreck approach '+JSON.stringify(arrival));
+  t.note('Visually identified the tender at '+arrival.range+' m');
+  await w.frames(3);await t.shot('texas-wreck-inspection');
+ }},
+
+{name:'texas-base-report',about:'Buy a remote shipyard report at the Houston commodity counter and read it from the chart',
+ shots:['texas-trader-contact','texas-shipyard-report'],
+ async run(t){
+  const w=t.w,offer={action:'buybaseinfo:li0401_republican_001_m/Oder Shipyard'};
+  await t.stage({system:'Texas',port:'Houston',credits:1600,pilot:{visited:['Texas'],rep:{'Republican Shipping':20}}});
+  await tab(t,'bar');await expect(t,"!document.querySelector('[data-action*=li0401_republican_001_m]')",'the shipyard contact works at the commodity counter');
+  await tab(t,'market');await w.arrowTo(offer);await t.shot('texas-trader-contact');await w.key('Enter');
+  await expect(t,"p.credits===100&&!p.visited.includes('New Berlin')&&knownSystems().has('New Berlin')",'one purchased remote base');
+  await w.click({action:'pause'});await w.click({action:'home'});await w.wait("mode==='home'");await w.click({action:'slot:free'});
+  await w.wait("mode==='station'");await w.click({action:'map'});await w.click('#chartBases summary');
+  const key=encodeURIComponent(JSON.stringify(['station',['New Berlin','Oder Shipyard']]));
+  await w.click({action:'navbase:'+key});await w.wait("page==='notebook'");
+  await expect(t,"p.notebook[notebookChoice]?.marketReport&&!p.notebook[notebookChoice]?.landed",'read the purchased shipyard report from the navigation directory');
+  await w.click({css:'section[aria-label="Base market report"] summary',text:'Commodity exchange'});
+  const prices=await w.js("(()=>{const table=document.querySelector('article.product section details[open] tbody');if(!table)return false;const system=systemByName('New Berlin'),stock=Regions.dealer(system,'Oder Shipyard').goods;return table.rows.length===stock.length&&stock.every((i,j)=>{const q=quoteAt(U.goods[i],system,'Oder Shipyard'),cells=table.rows[j].cells;return cells[1].textContent===num(q.buy)&&cells[2].textContent===num(q.sell)})})()");
+  if(!prices)throw Error('The purchased commodity table differs from the destination counter');
+  await t.shot('texas-shipyard-report');
+ }},
+
+{name:'mission-broadcast-pause',about:'Pause Ward’s departure flyby, resume the same shot, then return to the pilot’s view',
+ shots:['mission-broadcast-controls'],
+ async run(t){
+  const w=t.w,touch=Math.min(w.width,w.height)<=600;
+  await w.tab.send('Emulation.setTouchEmulationEnabled',{enabled:touch});
+  const press=async selector=>{
+   if(!touch)return w.click(selector);
+   const at=await w.reach(selector),[x,y]=at.hit;
+   await w.tab.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+   await w.tab.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  };
+  try{
+   await w.js(`p=newPilot('classic');Object.assign(p,{chapter:1,port:'Manhattan',ashbyClearance:true,
+    mission:{source:'story',index:1,step:ClassicStory[1].steps.findIndex(s=>s.kind==='crossing'),system:homeSys,n:0,ashbyRevision:3}});
+    spawnLocal();launch();finishApproach();flight.view=${q(w.canvas?'chase':'cockpit')};`);
+   await w.wait("departureCameraActive()&&p.mission.outbound.age>.5&&ui.dataset.broadcast==='true'");
+   await t.shot('mission-broadcast-controls');
+   const pause='.flight-broadcast [data-action="pause"]';
+   if(touch){
+    await expect(t,"Array.from(document.querySelectorAll('.flight-broadcast button')).every(b=>b.offsetWidth>=44&&b.offsetHeight>=44)",'both broadcast controls to be at least 44 pixels on a touch screen');
+    await press(pause);
+   }else{
+    await w.key('Tab');await w.key('Tab');
+    await expect(t,"document.activeElement.matches('.flight-broadcast [data-action=pause]')",'Tab to reach the visible Pause control');
+    await w.key('Space');
+   }
+   await w.wait("page==='pause'&&mode==='menu'");
+   const shot="JSON.stringify([p.mission.outbound.age,flight.pos,flight.auto,flightCamera(0).eye])";
+   const paused=await w.js(shot),age=await w.js('p.mission.outbound.age');
+   await w.frames(8);
+   if(await w.js(shot)!==paused)throw Error('The mission or its camera advanced while paused');
+   await press('[data-action="back"].primary');
+   await w.wait("mode==='flight'&&departureCameraActive()&&p.mission.outbound.age>"+age);
+   await w.key('F1');await w.wait("page==='pause'&&mode==='menu'");await press('[data-action="back"].primary');
+   await press('.flight-broadcast [data-action="resumeflightview"]');
+   await w.wait("mode==='flight'&&!departureCameraActive()&&p.mission.outbound.manualCamera");
+  }finally{await w.tab.send('Emulation.setTouchEmulationEnabled',{enabled:false})}
+ }},
+
 ];

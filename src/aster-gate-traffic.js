@@ -32,7 +32,7 @@ function spawnAsterGateTraffic(key,state,capacity,naval,zoner){
   const next=naval?asterGuardPoint(group,leg,zone.center):enteringLane?ring.pos:gate.pos;
   const direction=V.unit(V.sub(next,home)),yaw=Math.atan2(direction[0],direction[2]),pitch=Math.asin(direction[1]),basis=V.basis(yaw,pitch);
   const seats=roles.map((role,slot)=>slot?mountToWorld(naval?asterZonerSeats[slot-1]:asterWingSeat({faction:asterCarriers[fleet],asterSlot:slot,asterDouble:double}),home,basis,1):home);
-  if(seats.some(pos=>dist(pos,flight.pos)<750||dist(pos,zone.center)>4000||world.some(e=>!e.dead&&!e.docked&&dist(e.pos,pos)<(e.r||0)+100)))continue;
+  if(seats.some(pos=>asterArrivalExcluded(pos)||dist(pos,flight.pos)<750||dist(pos,zone.center)>4000||world.some(e=>!e.dead&&!e.docked&&dist(e.pos,pos)<(e.r||0)+100)))continue;
   state.next++;
   for(const [slot,pos] of seats.entries()){
    const e=naval?createAsterNaval(key,slot,group,pos):createAsterTrader(fleet,roles[slot],slot,group,double,outbound,pos);
@@ -44,8 +44,8 @@ function spawnAsterGateTraffic(key,state,capacity,naval,zoner){
  }
 }
 function updateAsterGateTraffic(dt){
- if(!chartedAster()||p.port||p.mission||warp||transit&&!transit.lane||flight.sequence)return;
- const key=asterGateAt(flight.pos),zone=asterGateZones[key];let count=0,hostiles=0;
+ if(!chartedAster()||p.port||warp||transit&&!transit.lane||flight.sequence||!asterCivilianFlight())return;
+ const blocked=asterBattleAtPilot(),key=asterGateAt(flight.pos),zone=asterGateZones[key];let count=0,hostiles=0;
  for(const e of world)if(isFlightVessel(e)){
   if(zone&&dist(e.pos,zone.center)<=4000)count++;
   if(isHostile(e)&&dist(e.pos,flight.pos)<=2500)hostiles++;
@@ -63,7 +63,7 @@ function updateAsterGateTraffic(dt){
  clocks[key]=(clocks[key]??10)-dt;
  if(clocks[key]>0)return;
  clocks[key]=10;
- if(count>=10||hostiles>=4||!hostiles&&state.gateRelief>0)return;
+ if(blocked||count>=10||hostiles>=4||!hostiles&&state.gateRelief>0)return;
  const roll=Math.random();
  if(roll<zone.tradeEnd)spawnAsterGateTraffic(key,state,10-count,roll<zone.defend,roll>=zone.companyEnd);
 }
@@ -75,6 +75,6 @@ function flyAsterGateEntry(e,dt){
   return;
  }
  const delta=V.sub(entry.pos,e.pos),gap=V.len(delta),avoid=npcSceneryDetour(e,entry,V.unit(delta),gap);
- e.cruise=!avoid&&!e.cruiseDisabled&&gap>650;
+ advanceNpcCruise(e,dt,!avoid&&gap>650);
  steerPatrol(e,avoid?V.add(e.pos,V.mul(avoid,160)):entry.pos,e.cruise?565:90,dt);
 }

@@ -155,3 +155,15 @@ test('Aster field ambience follows the cloud boundary under music, combat and mu
  run('AudioDeck.setMusic(false)');advance(6);run("AudioDeck.tick(.1,{mode:'flight',darkMatter:.7})");
  assert.equal(clouds.at(-1),.7);
 });
+
+test('the Frostline challenge plays low strings and brass before the battle entrance',()=>{
+ const {run,notes,advance}=audio(true);
+ run("AudioDeck.setSystem('New York','Liberty');AudioDeck.setMusic(true)");
+ for(let i=0;i<240;i++){
+  advance(1+i*.05);run("AudioDeck.tick(.05,{mode:'flight',gateChallenge:true,combatCleared:true})");
+ }
+ assert.deepEqual(new Set(notes.map(([voice])=>voice)),new Set(['cello','viola','horn','upright']));
+ notes.length=0;advance(13.1);run("AudioDeck.tick(.05,{mode:'flight',combat:true})");
+ assert.ok(notes.some(([voice,,,,duration])=>voice==='horn'&&duration===.72));
+ assert.ok(notes.some(([voice])=>voice==='drum'));
+});
