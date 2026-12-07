@@ -9,6 +9,7 @@ function frostlineTargeting(){
  if(m?.index!==10||m.system!==p.system)return null;
  if(s?.leg==='rescuePrison'&&chartedPrison())return s.prisonArrival;
  if(s?.leg==='rescueEscape'&&chartedPrison())return s.prisonEscape;
+ if(s?.leg==='rescueHome')return s.prisonReturn;
  return s?.leg==='rescueFence'&&chartedFrostline()?s.vigilArray:null;
 }
 function frostlineFocusKey(e){
@@ -23,6 +24,9 @@ function frostlineShipMarked(e){
  if(!e.expeditionRole||e.dead||e.docked)return false;
  const r=frostlineTargeting();if(!r)return false;
  if(r===p.mission.expeditionState.prisonArrival)return ['kade','ward','strider'].includes(e.expeditionRole);
+ if(r===p.mission.expeditionState.prisonReturn){
+  return ['kade','ward'].includes(e.expeditionRole)||!!e.recoveryCapital&&r.mouthAt!=null;
+ }
  if(r===p.mission.expeditionState.prisonEscape){
   return ['kade','ward','strider','tender'].includes(e.expeditionRole)||!!e.prisonBlockship&&r.blockedAt!=null;
  }
@@ -61,7 +65,7 @@ function selectContact(id){
 function contactSummary(e){
  return '<span class="eyebrow">'+esc(contactClass(e))+'</span><h2>'+esc(e.name)+'</h2><p>'+displayDistance(dist(e.pos,flight.pos))+' from your ship.</p>'+
  button('Target status','status:'+e.id,'act primary')+button('Go to contact','goto:'+e.id,'smallBtn')+
- (e.destination||guildMoor(e)||['lane','planet','station'].includes(e.kind)?button(e.destination?'Use passage':guildMoor(e)?'Request freight mooring':'Dock','contactdock:'+e.id,'smallBtn',null,guildMoor(e)&&!dockingAllowed(e)):'')+
+ (e.destination||guildMoor(e)||['lane','station'].includes(e.kind)||e.kind==='planet'&&hasFixedBerth(e)?button(e.destination?'Use passage':guildMoor(e)?'Request freight mooring':'Dock','contactdock:'+e.id,'smallBtn',null,guildMoor(e)&&!dockingAllowed(e)):'')+
  (!isWalkerRig(e)&&!e.shelfBattery&&['traffic','escort'].includes(e.kind)?button('Join formation','contactwing:'+e.id,'smallBtn'):'')+button('Target only','lock:'+e.id,'smallBtn')+scanReportBody(e);
 }
 function contactsPage(){

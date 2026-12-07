@@ -963,6 +963,8 @@ Object.assign(VoiceBank.clips,{
   "Kade\nGet yourself into the boat. We\u2019ve got room beside me. I\u2019ve still got that dreadful speech, you know.": "assets/voices/12cfa6ce15984d51f0ba.mp3",
   "Strider\nRead it to my sister when you get a chance. I never did thank you for keeping the frequency open. Get her home, Nami.": "assets/voices/4200bb1007f2f3c361f9.mp3",
   "Ward\nThere\u2019s a gap where his ship was. Kade, listen to me. Take the president through. I\u2019ll count the others in.": "assets/voices/5ada3fc37d33715c8d5c.mp3",
+  "Kade\nElias, follow the white lights to the mouth of the passage. I have the president.": "assets/voices/90b938b74e5480c863e8.mp3",
+  "Kade\nElias, bring her aboard Night Ferry. My landing light is still on.": "assets/voices/23d5d08aaadbdbe56a96.mp3",
   "Ward\nMore of them off the gate. Nobody turn around. The same white lights lead us back through the passage, if we can reach them.": "assets/voices/818d694a2ef80e259a44.mp3",
   "Kade\nThree cruisers at the mouth. There\u2019s another ship above them. They knew which way we\u2019d have to come.": "assets/voices/c1f5321971b9419faff0.mp3",
   "Directorate examiner\nFlight with the hospital passenger, stop your engines. Hand her over alive. Helmstead will take the small ships aboard and the rest of you may go.": "assets/voices/0c151eb8f6f0b3d1e990.mp3",

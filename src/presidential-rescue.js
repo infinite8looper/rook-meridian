@@ -159,6 +159,8 @@ const rescueTalk={
  please:['Kade','Get yourself into the boat. We’ve got room beside me. I’ve still got that dreadful speech, you know.'],
  goodbye:['Strider','Read it to my sister when you get a chance. I never did thank you for keeping the frequency open. Get her home, Nami.'],
  gap:['Ward','There’s a gap where his ship was. Kade, listen to me. Take the president through. I’ll count the others in.'],
+ recoveryMouthRecall:['Kade','Elias, follow the white lights to the mouth of the passage. I have the president.'],
+ recoveryBerthRecall:['Kade','Elias, bring her aboard Night Ferry. My landing light is still on.'],
  homePursuit:['Ward','More of them off the gate. Nobody turn around. The same white lights lead us back through the passage, if we can reach them.'],
  homeCapital:['Kade','Three cruisers at the mouth. There’s another ship above them. They knew which way we’d have to come.'],
  holdPresident:['Directorate examiner','Flight with the hospital passenger, stop your engines. Hand her over alive. Helmstead will take the small ships aboard and the rest of you may go.'],

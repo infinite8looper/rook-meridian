@@ -16585,6 +16585,40 @@
     }
   },
   {
+    "key": "Kade\nElias, follow the white lights to the mouth of the passage. I have the president.",
+    "line": "Elias, follow the white lights to the mouth of the passage. I have the president.",
+    "speaker": "Kade",
+    "text": "Elias, follow the white lights to the mouth of the passage. I have the president.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nElias, bring her aboard Night Ferry. My landing light is still on.",
+    "line": "Elias, bring her aboard Night Ferry. My landing light is still on.",
+    "speaker": "Kade",
+    "text": "Elias, bring her aboard Night Ferry. My landing light is still on.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
     "key": "Ward\nMore of them off the gate. Nobody turn around. The same white lights lead us back through the passage, if we can reach them.",
     "line": "More of them off the gate. Nobody turn around. The same white lights lead us back through the passage, if we can reach them.",
     "speaker": "Ward",

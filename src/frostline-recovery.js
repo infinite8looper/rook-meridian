@@ -1,5 +1,6 @@
 'use strict';
 
+const recoveryMouthName='Mouth of the cleared mine passage';
 const recoveryMouthFix=[63990,-100,18337];
 const recoveryCapitals=[
  ['helmstead','CNS Helmstead',[64892,125,17966],[.85,0,.35,0],36],
@@ -36,15 +37,17 @@ function buildFrostlineRecovery(s){
  if(r.revealAt!=null)bringCarrierToMeridian();
 }
 function recoveryObjective(s){
- if(s.phase==='berth'||s.phase==='reveal')return laneRoutePort(ferryName);
- if(s.phase==='challenge')return expeditionShip('helmstead');
- return rescueMark('Mouth of the cleared mine passage',slateSurveyPoint(...recoveryMouthFix));
+ const heard=s.prisonReturn.heard;
+ if(heard.includes('carrierInvitation'))return laneRoutePort(ferryName);
+ if(!heard.includes('homePursuit')||heard.includes('askIvers'))return null;
+ return rescueMark(recoveryMouthName,slateSurveyPoint(...recoveryMouthFix));
 }
 function recoveryFlightOrders(s){
- if(s.phase==='start')return ['Stay with the surviving escort.','Listen for Ward on the far side of the gate.'];
- if(s.phase==='pursuit')return ['Get the president out of the mine passage.','Three cruisers are holding the far end.'];
- if(s.phase==='challenge')return ['Protect Kade and the president.','Hold off the ships at the mouth of the passage.'];
- return [s.phase==='berth'?'Dock aboard Night Ferry.':'Keep clear of Night Ferry’s gun line.',p.wardRecorder==='Kade'?'Kade has the infirmary recorder.':'The carrier is opening the berth.'];
+ const r=s.prisonReturn;
+ if(r.heard.includes('carrierInvitation'))return ['Dock aboard Night Ferry.',s.phase==='berth'?'The carrier has opened the berth.':'Wait for Kade’s landing light.'];
+ if(r.heard.includes('askIvers'))return ['Protect Kade and the president.','Hold off the ships at the mouth of the passage.'];
+ if(r.heard.includes('homePursuit'))return ['Get the president out of the mine passage.',r.mouthAt!=null?'Three cruisers and a dreadnought are marked in the passage.':'Follow the white lights to the mouth of the passage.'];
+ return ['Stay with the surviving escort.','Listen for Ward on the far side of the gate.'];
 }
 function updateFrostlineRecovery(s,dt){
  const r=s.prisonReturn;r.clock+=dt;
@@ -54,7 +57,7 @@ function updateFrostlineRecovery(s,dt){
   s.homeCheckpoint=point;save();
  }
  if(s.phase==='start'){queueFlightOrders(r,'homePursuit','count');rescuePhase('pursuit')}
- if(s.phase==='pursuit'&&r.heard.includes('homePursuit')&&dist(flight.pos,slateSurveyPoint(...recoveryMouthFix))<=5000){
+ if(s.phase==='pursuit'&&dist(flight.pos,slateSurveyPoint(...recoveryMouthFix))<5000){
   flight.auto=null;flight.autoMode=null;flight.charge=0;flight.cruise=false;flight.boost=false;flight.throttle=0;flight.engineKill=false;
   r.mouthAt=r.clock;queueFlightOrders(r,'homeCapital','holdPresident','askIvers','answerIvers','homeCover');rescuePhase('challenge');
  }
@@ -71,7 +74,17 @@ function updateFrostlineRecovery(s,dt){
  }
  for(const [role,fire] of Object.entries(r.breaches||{}))if(r.clock-fire>=3&&expeditionShip(role)){losePrisonShip(s,role,132);save()}
  if(s.phase==='reveal'&&r.heard.includes('carrierBerth'))rescuePhase('berth');
- playFlightOrders(r,rescueTalk,recoveryCallSeconds);
+ const transmitting=r.calls[0];
+ if(!r.recall?.calls.length||radio?.orderBook!==r.recall)playFlightOrders(r,rescueTalk,recoveryCallSeconds);
+ if(['homePursuit','askIvers','carrierInvitation'].includes(transmitting)&&r.heard.includes(transmitting)){
+  if(transmitting==='askIvers')world=world.filter(e=>e.expeditionMark!==recoveryMouthName);
+  selectExpedition();
+ }
+ const berth=r.heard.includes('carrierBerth'),inPassage=r.mouthAt==null&&r.heard.includes('homePursuit');
+ const joined=flight.autoMode==='formation'&&getE(flight.auto)?.expeditionRole==='kade';
+ updateMissionRecall(r,berth?24192:inPassage?24190:0,
+  berth?laneRoutePort(ferryName):{pos:slateSurveyPoint(...recoveryMouthFix)},berth?1:2000,
+  berth?'recoveryBerthRecall':'recoveryMouthRecall',joined);
 }
 function recoveryOpponent(e,s){
  const r=s.prisonReturn,role=e.expeditionRole,carrier=r.revealAt!=null&&r.clock-r.revealAt>=3?laneRoutePort(ferryName):null;

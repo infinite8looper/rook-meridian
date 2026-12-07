@@ -913,12 +913,12 @@ for(let chapter=0;chapter<allStory().length;chapter++){
     // A defense order clears the navigation marker. Fly cover alongside
     // Greyfin until the president's return gate is cleared over the radio.
     const goal=rescueObjective()||(s.prisonEscape&&expeditionShip('strider'));
-    if(!goal&&s.prisonEscape&&p.striderFell){updateRescueFlight(1);updateRadio(1);continue}
+    if(!goal&&(s.prisonEscape&&p.striderFell||s.prisonReturn)){updateRescueFlight(1);updateRadio(1);continue}
     if(!goal&&s.vigilDeparture&&s.phase==='start'){updateRescueFlight(1);updateRadio(1);continue}
     if(!goal)throw Error('No rescue objective '+s.leg+'/'+s.phase);
     flight.pos=goal.pos.slice();if(!s.prisonArrival&&!s.prisonEscape)for(const role of ['kade','ward'])expeditionShip(role).pos=flight.pos.slice();
     if(expeditionCrossing(goal)){interact(goal);while(transit)updateTransit(.2);continue}
-    if(goal===rescueBerth()&&(!s.prisonArrival||s.phase==='berth')){dockAt(goal);continue}
+    if(goal===rescueBerth()&&(!(s.prisonArrival||s.prisonReturn)||s.phase==='berth')){dockAt(goal);continue}
     if(['scramble','ambush','prototypes','codes','blockade'].includes(s.phase))for(const q of expeditionHostiles().slice())if(!q.capital)hurt(q,1e5);
     if(s.phase==='codes'){flight.pos=rescueGateOffset([120,75,80]);expeditionShip('kade').pos=flight.pos.slice()}
     if(s.phase==='arrival'&&!s.prisonArrival)expeditionShip('kade').pos=prisonPosition().slice();

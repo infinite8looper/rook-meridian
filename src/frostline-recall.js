@@ -1,6 +1,8 @@
 'use strict';
 
 const frostlineRecallFailure={
+ 24190:'You failed to reach the mouth of the mine passage.',
+ 24192:'You failed to dock with Night Ferry.',
  24180:'You failed to follow Strider to the prison station.',
  24182:'You failed to dock at the prison station.',
  24185:'You failed to follow Strider to the Hearth jump gate.',
@@ -9,10 +11,15 @@ const frostlineRecallFailure={
  24196:'You failed to destroy the enemy ships.',
  24197:'You failed to defend Strider’s ships.'
 };
-const frostlineRecallSeconds={frostRecall:3.68,frostGateRecall:2.64,prisonCourseRecall:4.16,prisonDockRecall:3.36,gateRecall:4.96,prisonReturnCourseRecall:4.64,prisonReturnExitRecall:3.28};
+const frostlineRecallSeconds={frostRecall:3.68,frostGateRecall:2.64,prisonCourseRecall:4.16,prisonDockRecall:3.36,gateRecall:4.96,prisonReturnCourseRecall:4.64,prisonReturnExitRecall:3.28,recoveryMouthRecall:5.2,recoveryBerthRecall:4.4};
 
 function stopFrostlineRecall(r){
- if(r.recall&&radio?.orderBook===r.recall){AudioDeck.stopVoice();radio=null}
+ const nag=r.recall,book=radio?.orderBook;
+ // Same-page Continue can leave the outgoing recording on the channel until
+ // the next flight tick. Its replacement has the same reason and queued call.
+ if(nag&&book&&(book===nag||book.reason===nag.reason&&nag.calls.includes(radio.flightOrder))){
+  AudioDeck.stopVoice();radio=null;
+ }
  delete r.recall;
 }
 
