@@ -36,23 +36,49 @@ function buildFrostlineWatch(s){
  placeFrostlinePlatforms(s);
 }
 
+// The hack's opening transmission is sent immediately. Its other three lines
+// are replies keyed to the previous recording. An independent due transmission
+// can take the next free radio slot without interrupting the current speaker.
+function queueFrostlineBattleCall(r,key){
+ if(r.heard.includes(key)||r.calls.includes(key))return;
+ // The head has already been released to the radio, including across Continue.
+ const next=r.calls.findIndex((k,i)=>i>0&&['codes','fenceDigits','fenceCover'].includes(k));
+ r.calls.splice(next<0?r.calls.length:next,0,key);
+}
+
 function updateFrostlineWatch(s,dt){
  const r=s.vigilArray;r.clock+=dt;
  const cruiser=expeditionShip('strider');
  if(cruiser&&dist(cruiser.pos,rescueGate().pos)<=12000)r.inRange=true;
- if(s.phase==='prototypes'){
-  queueFlightOrders(r,'fenceChallenge','fenceReply');
-  if(r.heard.includes('fenceChallenge')){
-   r.challengeEnded??=r.clock;
-   if(r.clock-r.challengeEnded>=10)queueFlightOrders(r,'fenceBreak');
-  }
-  if(r.heard.includes('fenceBreak')){
-   r.breakAt??=r.clock;
-   if(r.clock-r.breakAt>=7)queueFlightOrders(r,'fenceGlass','fenceGuns');
-  }
-  if(r.inRange&&!expeditionShips().some(e=>e.gateOriginal)){
-   r.hackAt=r.clock;queueFlightOrders(r,'fenceWire','codes','fenceDigits','fenceCover');rescuePhase('codes');
-  }
+ const transmitter=role=>{const e=expeditionShip(role);return e&&!e.docked};
+ const defending=s.phase==='prototypes';
+ const defeated=defending&&r.inRange&&!expeditionShips().some(e=>e.gateOriginal);
+ if(defending&&!r.sentryCalled){
+  r.sentryCalled=true;
+  if(transmitter('gateWatch0'))queueFlightOrders(r,'fenceChallenge');
+ }
+ // Old saves put the reply in the queue before the first sentry had finished.
+ if(!r.heard.includes('fenceChallenge')&&r.calls.includes('fenceReply'))r.calls=r.calls.filter(k=>k!=='fenceReply');
+ // The sentry's completed transmission arms Kade's ten-second order.
+ // Clearing the defenders starts the hack but does not cancel this timer.
+ if(r.challengeEnded!=null&&!r.attackCalled&&r.clock-r.challengeEnded>=10){
+  r.attackCalled=true;
+  if(transmitter('kade'))queueFrostlineBattleCall(r,'fenceBreak');
+ }
+ if(r.heard.includes('fenceBreak')&&r.breakAt==null){
+  r.breakAt=r.clock;r.prototypeWarningDue=r.clock+7;
+ }
+ // Older saves kept the two trigger times but no explicit timer. A clearance
+ // before the attack order cannot deactivate a timer that has yet to be armed.
+ if(r.breakAt!=null&&!Object.hasOwn(r,'prototypeWarningDue')){
+  r.prototypeWarningDue=r.hackAt==null||r.breakAt>r.hackAt?r.breakAt+7:null;
+ }
+ if(defeated&&r.prototypeWarningDue!=null)r.prototypeWarningDue=null;
+ if(r.prototypeWarningDue!=null&&r.clock>=r.prototypeWarningDue){
+  r.prototypeWarningDue=null;if(transmitter('kade'))queueFrostlineBattleCall(r,'fenceGlass');
+ }
+ if(defeated){
+  r.hackAt=r.clock;queueFlightOrders(r,'fenceWire','codes','fenceDigits','fenceCover');rescuePhase('codes');
  }
  if(r.hackAt!=null){
   if(!r.secondRelief&&[0,1,2,3].every(i=>s.lost.includes('gatewing'+i))){
@@ -61,6 +87,17 @@ function updateFrostlineWatch(s,dt){
   if(r.clock-r.hackAt>=frostlineHackSeconds){r.unlockedAt??=r.clock;queueFlightOrders(r,'accepted')}
  }
  playFlightOrders(r,rescueTalk,frostlineGateTimes);
+ // com_0470 still arms the ten-second timer if the second sentry cannot reply.
+ if(r.heard.includes('fenceChallenge')&&r.challengeEnded==null){
+  r.challengeEnded=r.clock;
+  if(transmitter('gateWatch1')){queueFrostlineBattleCall(r,'fenceReply');playFlightOrders(r,rescueTalk,frostlineGateTimes)}
+ }
+ // com_0490 is independent of d_protos. Wait for Kade's recording to end
+ // before sending Greyfin, even if another call has since taken the channel.
+ if(r.heard.includes('fenceGlass')&&!r.warningReplyChecked){
+  r.warningReplyChecked=true;
+  if(transmitter('strider')){queueFrostlineBattleCall(r,'fenceGuns');playFlightOrders(r,rescueTalk,frostlineGateTimes)}
+ }
  updateFrostlineRecall(s);
  if(s.phase==='codes'&&r.heard.includes('accepted')){
   rescuePhase('open');

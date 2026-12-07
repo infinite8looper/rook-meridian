@@ -79,6 +79,8 @@ const rescueTalk={
  codes:['Kade','I’m at the control throat. Orrel’s codes are older than the gate software. It wants each character separately. Give me cover until the amber lamps go out.'],
  accepted:['Kade','Clearance came back. Rook, you first. Then Ellis. The cruisers will take the gate in column.'],
  deadend:['Ward','The gate we just came through is the only one on the chart. I hope the people who built this place never had to get out in a hurry.'],
+ prisonCourseRecall:['Kade','Elias, check your course. The prison is at the end of the beacon lane.'],
+ prisonDockRecall:['Ward','Elias, take the visitors’ berth. We’ll stay out here.'],
  wardAir:['Kade','Ellis, check your mask seal. I can hear you breathing over the intercom again. Elias, form up on the Greyfin.'],
  wardList:['Strider','There’s the prison on the far side of the lamps. If anyone asks, these two cruisers are bringing in a change of watch. Ride between us.'],
  emptyBerths:['Strider','Six empty building slips. They used to keep two tugs tied up at each one. I served my first winter here counting the tugs back in.'],
@@ -292,7 +294,7 @@ function plotRescueCourse(){
  notify('Orrel is waiting aboard Night Ferry.');save();
 }
 function landRescueLeg(){
- if(p.mission.expeditionState?.prisonArrival)rememberPrisonWing(p.mission.expeditionState);
+ if(p.mission.expeditionState?.prisonArrival){stopFrostlineRecall(p.mission.expeditionState.prisonArrival);rememberPrisonWing(p.mission.expeditionState)}
  if(p.mission.expeditionState?.prisonReturn&&!p.mission.prisonSettled){
   p.mission.prisonSettled=true;p.mission.legacyReward=p.mission.balancePaid=10000;p.credits+=10000;
   log('Night Ferry · 10,000 cr for bringing President Ivers home.');

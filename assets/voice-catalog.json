@@ -15098,6 +15098,40 @@
     }
   },
   {
+    "key": "Kade\nElias, check your course. The prison is at the end of the beacon lane.",
+    "line": "Elias, check your course. The prison is at the end of the beacon lane.",
+    "speaker": "Kade",
+    "text": "Elias, check your course. The prison is at the end of the beacon lane.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ward\nElias, take the visitors’ berth. We’ll stay out here.",
+    "line": "Elias, take the visitors’ berth. We’ll stay out here.",
+    "speaker": "Ward",
+    "text": "Elias, take the visitors’ berth. We’ll stay out here.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
     "key": "Kade\nEllis, check your mask seal. I can hear you breathing over the intercom again. Elias, form up on the Greyfin.",
     "line": "Ellis, check your mask seal. I can hear you breathing over the intercom again. Elias, form up on the Greyfin.",
     "speaker": "Kade",

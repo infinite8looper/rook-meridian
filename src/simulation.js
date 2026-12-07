@@ -738,7 +738,7 @@ function startPilot(slot){let stored=readStore(slotKey(slot),null);p=Registry.pi
  if(stored&&p.chapter===2&&p.willardInvited&&!p.willardCourse&&!p.willardBookmark&&!p.mission&&!routeEnd){
   plotKadeMeeting();save();
  }
- if(p.mission?.expeditionState?.vigilArray?.recallFailed||p.mission?.expeditionState?.forgeSortie?.failed||p.mission?.expeditionState?.amberDefense?.failed||p.mission?.expeditionState?.forgeConvoy?.failed||p.mission?.expeditionState?.eisenmarkInspection?.failed||p.mission?.expeditionState?.eisenmarkApproach?.failed||p.mission?.expeditionState?.veilDeparture?.failed||p.mission?.expeditionState?.veilFleet?.failed){mode='dead';deathPage();return}
+ if(p.mission?.expeditionState?.prisonArrival?.recallFailed||p.mission?.expeditionState?.vigilArray?.recallFailed||p.mission?.expeditionState?.forgeSortie?.failed||p.mission?.expeditionState?.amberDefense?.failed||p.mission?.expeditionState?.forgeConvoy?.failed||p.mission?.expeditionState?.eisenmarkInspection?.failed||p.mission?.expeditionState?.eisenmarkApproach?.failed||p.mission?.expeditionState?.veilDeparture?.failed||p.mission?.expeditionState?.veilFleet?.failed){mode='dead';deathPage();return}
  if(p.mission?.bellFlight?.transportLost||p.mission?.bellFlight?.windowLost||bellLeg()==='station'&&p.mission.bellFlight?.mineLost){mode='dead';deathPage();return}
  if(recoveringAshby()&&p.mission.hunt.recoveryFailed){podLossPage();return}
  if(p.mission?.slateDiverted){slateDiversionPage();return}

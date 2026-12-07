@@ -143,6 +143,23 @@ function buildPrisonEscort(s){
  }
 }
 
+function updatePrisonRecall(s,prison){
+ const r=s.prisonArrival,dock=r.heard.includes('port');
+ const reason=dock?24182:r.orderedAt!=null&&r.reached==null?24180:0;
+ if(reason&&!s.frostlineCheckpoint){
+  // Older Alaska saves discarded the rendezvous at system exit. Preserve that
+  // pilot's actual Alaska flight as a local retry before the first warning.
+  save();
+  const previous=JSON.parse(JSON.stringify(p));
+  delete previous.mission.expeditionState.prisonArrival.recall;
+  s.frostlineCheckpoint=previous;
+ }
+ const speaker=dock?'ward':'kade';
+ // FollowPlayer issues two separate escort orders. It does not assign either
+ // escort to the player's formation ID; the F4 maneuver actually joins one.
+ const joined=flight.autoMode==='formation'&&getE(flight.auto)?.expeditionRole===speaker;
+ updateMissionRecall(r,reason,prison,dock?1:4000,dock?'prisonDockRecall':'prisonCourseRecall',joined);
+}
 function updatePrisonApproach(s,dt){
  const r=s.prisonArrival,kade=expeditionShip('kade'),captain=expeditionShip('strider'),prison=laneRoutePort('Prison Station Mitchell');
  r.clock+=dt;
@@ -164,6 +181,8 @@ function updatePrisonApproach(s,dt){
   r.reached=r.clock;queueFlightOrders(r,'wardSilence','wardLatch','port');rescuePhase('arrival');
  }
  playFlightOrders(r,rescueTalk,prisonInboundTimes);
+ updatePrisonRecall(s,prison);
+ if(r.recallFailed)return;
  if(s.phase==='arrival'&&r.heard.includes('port')&&dist(kade.pos,berthFrame(prison).exit)<155)rescuePhase('landing');
  if(s.phase==='landing'&&kade.docked){
   delete s.kadeApproach;rescuePhase('berth');

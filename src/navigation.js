@@ -608,6 +608,7 @@ function maneuver(kind,e=target(),keepCourse=false){
  const state=p.mission?.expeditionState,berthQueue=state?.hollowFlight||state?.verdantApproach||state?.azureFlight;
  const dispatch=state?.vigilDeparture||state?.vigilFold;
  if(dispatch?.waiting&&(kind!=='dock'||e!==rescuePortal()))delete dispatch.waiting;
+ if(state?.prisonArrival?.waiting&&(kind!=='dock'||!e?.prisonWard))delete state.prisonArrival.waiting;
  if(state?.vigilAmbush?.waiting&&(kind!=='dock'||e!==laneRoutePort('Buffalo Base')))delete state.vigilAmbush.waiting;
  if(state?.forgeConvoy?.waiting&&(kind!=='dock'||e!==kesselBerth()))delete state.forgeConvoy.waiting;
  if(berthQueue?.waiting&&(kind!=='dock'||e!==krellPort()))delete berthQueue.waiting;
@@ -658,6 +659,7 @@ function manualFlight(){
  if(state?.vigilDeparture)delete state.vigilDeparture.waiting;
  if(state?.vigilFold)delete state.vigilFold.waiting;
  if(state?.vigilAmbush)delete state.vigilAmbush.waiting;
+ if(state?.prisonArrival)delete state.prisonArrival.waiting;
  if(queue)delete queue.waiting;
  if(state?.veilDeparture)delete state.veilDeparture.waiting;if(state?.veilFleet)delete state.veilFleet.waiting;
  if(state?.cedarEscort)delete state.cedarEscort.waiting;

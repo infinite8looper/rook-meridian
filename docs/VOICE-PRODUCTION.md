@@ -1,5 +1,9 @@
 # Voice production
 
+## Prison approach radio
+
+Search the cast review for “check your course” to hear Kade’s 4.16 s call to return to the beacon lane. Search for “take the visitors’ berth” to hear Ward’s 3.36 s docking instruction. Both are shipped MP3s. The Kade take uses the conversational reference in `docs/voice-auditions/kade-natural`. Ward uses the same reference as his Foundry convoy lines in `docs/voice-auditions`. The installed bank has 2,547 recordings. The browser build serves these files directly. [Cast review](voice-review.html)
+
 ## Reproducing the ship computer's arrival calls
 
 The `system-arrival` scene lists the 49 destination names and the Frostline ice advisory. Generate the catalog, then run the recorder with the existing Ship computer reference. The catalog key uses the saved system ID and the recording uses the displayed name. Open `docs/voice-review.html` and search for the name heard in the cockpit. Installing a take refreshes that page locally. The Pages build also generates its own copy.

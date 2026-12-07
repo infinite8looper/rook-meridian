@@ -355,6 +355,7 @@ function expeditionLeg(){return step()?.expedition}
 function expeditionState(){
  const m=p.mission,leg=expeditionLeg();
  if(m.expeditionState?.leg!==leg){
+  const rendezvous=m.expeditionState?.frostlineCheckpoint;
   m.expeditionState={leg,phase:'start',age:0,route:0,section:0,ships:{},lost:[],heard:[]};
   if(leg==='sphereCity'&&m.insideWall)m.expeditionState.innerFlight={clock:0,calls:[],heard:[],population:{arrival:true,contacts:[],hostiles:0,nextBeat:3}};
   if(leg==='sphereBarrier'&&m.sphereWing)m.expeditionState.outerFlight={clock:0,calls:[],heard:[]};
@@ -367,7 +368,10 @@ function expeditionState(){
   }
   if(leg==='rescueHome'&&m.prisonWing&&p.downriverBoats)m.expeditionState.prisonReturn={clock:0,calls:[],heard:[]};
   if(leg==='rescueEscape'&&chartedPrison()&&m.prisonWing)m.expeditionState.prisonEscape={clock:0,calls:[],heard:[]};
-  if(leg==='rescuePrison'&&m.prisonWing)m.expeditionState.prisonArrival={clock:0,calls:[],heard:[]};
+  if(leg==='rescuePrison'&&m.prisonWing){
+   m.expeditionState.prisonArrival={clock:0,calls:[],heard:[]};
+   if(rendezvous)m.expeditionState.frostlineCheckpoint=rendezvous;
+  }
   if(leg==='rescueFence'&&m.foldCrossed)m.expeditionState.vigilArray={clock:0,calls:[],heard:[]};
   if(leg==='rescueShortcut'&&p.vigilSurvey)m.expeditionState.vigilFold={clock:0,calls:[],heard:[]};
   if(leg==='kesselFerry'&&chartedTidehaven())m.expeditionState.tidalFlight={clock:0,calls:[],heard:[]};

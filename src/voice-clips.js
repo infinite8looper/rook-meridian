@@ -875,6 +875,8 @@ Object.assign(VoiceBank.clips,{
   "Kade\nI\u2019m at the control throat. Orrel\u2019s codes are older than the gate software. It wants each character separately. Give me cover until the amber lamps go out.": "assets/voices/326cc0884535c24e3ea2.mp3",
   "Kade\nClearance came back. Rook, you first. Then Ellis. The cruisers will take the gate in column.": "assets/voices/db554dd376a4505fdc7a.mp3",
   "Ward\nThe gate we just came through is the only one on the chart. I hope the people who built this place never had to get out in a hurry.": "assets/voices/5cea2bcbab2ec7606733.mp3",
+  "Kade\nElias, check your course. The prison is at the end of the beacon lane.": "assets/voices/0f4a809ce4448b6449e8.mp3",
+  "Ward\nElias, take the visitors\u2019 berth. We\u2019ll stay out here.": "assets/voices/a61b6ca73fd938bd840c.mp3",
   "Kade\nEllis, check your mask seal. I can hear you breathing over the intercom again. Elias, form up on the Greyfin.": "assets/voices/0756fe79813811bbb1c0.mp3",
   "Strider\nThere\u2019s the prison on the far side of the lamps. If anyone asks, these two cruisers are bringing in a change of watch. Ride between us.": "assets/voices/f37ac04e2b8059f04e38.mp3",
   "Strider\nSix empty building slips. They used to keep two tugs tied up at each one. I served my first winter here counting the tugs back in.": "assets/voices/77aad44c6e69c28231d5.mp3",
