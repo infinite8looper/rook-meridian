@@ -162,12 +162,21 @@ function recoveryFerryShutters(port,frame,visit){
 
 // A previously saved pilot can be beside the smaller stern hatch, inside the
 // new pressure hull. Complete that particular visit with its original layout.
+function besideLegacyFerry(pos,origin,oldYaw,hullYaw){
+ if(!pos)return false;
+ const offset=V.sub(pos,origin);
+ // The old stern approach and the replacement hull have slightly different
+ // headings. A pilot close to either must finish this visit on the old layout.
+ return [oldYaw,hullYaw].some(yaw=>{
+  const local=localWeaponAxis(offset,V.basis(yaw,0,0));
+  return Math.abs(local[0])<50&&Math.abs(local[1])<65&&local[2]>-248&&local[2]<208;
+ });
+}
 function placeRecoveryFerry(port,returnRun){
  const fix=[64810,235,18400],heading=[.85,0,.35,0];
  const pose=surveyFormation(fix,heading.map(v=>v/Math.hypot(...heading)));
  if(returnRun&&returnRun.ferryDeck==null){
-  const stored=p.loc?.pos,local=stored&&localWeaponAxis(V.sub(stored,frostlineRecovery()),V.basis(pose.yaw,0,0));
-  const close=local&&Math.abs(local[0])<50&&Math.abs(local[1])<65&&local[2]>-248&&local[2]<208;
+  const close=besideLegacyFerry(p.loc?.pos,frostlineRecovery(),surveyFormation(fix,heading).yaw,pose.yaw);
   returnRun.ferryDeck=returnRun.revealAt!=null&&close?'stern':'ventral';
  }
  const record=p.campaignPorts?.find(q=>q.name===ferryName&&q.system==='New York');

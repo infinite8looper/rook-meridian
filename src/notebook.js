@@ -10,6 +10,7 @@ function recordObservation(type,id,name,source,details={},system=p.system){
   if(type==='station'&&entry.marketReport&&details.model!==undefined)Object.assign(entry,details);
   if(type==='station'&&details.carrier){entry.carrier=true;entry.model=details.model}
   if(details.recoveryFerry)entry.recoveryFerry=true;
+  if(details.ferryCases)entry.ferryCases=details.ferryCases;
   if(details.hullFinish)entry.hullFinish=details.hullFinish;
   if(details.emitterScan)entry.emitterScan=details.emitterScan;
   if(details.builtGateId)entry.builtGateId=details.builtGateId;
@@ -158,6 +159,7 @@ function observeContact(e,source,system=p.system){
   details.builtGateId=e.builtGate.id;
   if(e.scanned)details.gateGunScan=e.scanReport.weapons.map(w=>w.condition);
  }if(e.texasRing)details.texasRing=true;if(e.choirGate)details.choirGate=true;
+ if(e.recoveryFerry&&e.tidalGuns&&source==='Ship scan')details.ferryCases={...e.fittingHealth};
  if(e.neutronStar)details.neutronStar=true;
  if(e.veil19Miner!=null)details.veil19Miner=e.veil19Miner;
  if(e.texasSun)details.texasSun=true;
@@ -202,6 +204,10 @@ function notebookHoleDestination(e){
  return e.destination||e.name?.match(/^(.+) jump hole(?: [AB])?$/)?.[1];
 }
 function notebookNote(e){
+ if(e.recoveryFerry&&e.system==='Omicron Beta'){
+  const scanned=e.ferryCases?(' My last scan counted '+tidalCarrierLayout.mounts.filter(m=>e.ferryCases[m.key]!==0).length+' working turrets aboard.'):'';
+  return 'The launch lamps run straight down the well in her belly. Beyond the hatch, all I could see was cloud.'+scanned+(e.plasmaDeparture?' Her signal went dark here after Orrel gave us the drop fix.':'');
+ }
  if(e.veil19Miner!=null)return e.veil19Miner?'I counted four freight couplings and eight turret seats. Hydrogen leaves through the side hoses. The two end caps are blind.':'I followed the green lamps into the Guild terminal. Fighters use the pressure doors at either end. The four side arms are for medium tankers.';
  if(e.type==='vessel'){
   const ship=U.ships[e.hullIndex].name;
@@ -571,7 +577,7 @@ function notebookModel(e,r){
  const view={mesh,key:'notebook-'+JSON.stringify([e.type,e.id])+((e.walkerWreck&&e.model===34||e.texasDepot)?(e.rackOpen?'-empty':'-loaded'):''),size:scale,position:V.mul(center,-scale),mode,texture};
  if(e.recoveryFerry){
   view.key+='-ventral';
-  const port={...e,kind:'station',model:37,scale:1,r:242,pos:[0,0,0],yaw:0,pitch:0,roll:0,tidalGuns:true},b=recoveryFerryFrame(port);
+  const port={...e,kind:'station',model:37,scale:1,r:242,pos:[0,0,0],yaw:0,pitch:0,roll:0,tidalGuns:true,fittingHealth:e.ferryCases},b=recoveryFerryFrame(port);
   const visitor={mesh:(key,build,pos,k,basis,...mat)=>r.mesh(key,build,V.add(view.position,V.mul(pos,scale)),k*scale,basis,...mat)};
   view.extra=()=>{
    visitor.mesh(b.key,b.mesh,b.mouth,1,b.basis,9);

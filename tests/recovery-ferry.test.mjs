@@ -73,10 +73,16 @@ test('a prior recovery save beside the stern retains that visit and another miss
  const restored=p.mission.expeditionState.prisonReturn,stern=bay();
  const old=!ferry().recoveryFerry&&restored.ferryDeck==='stern'&&stern.key==='carrier-hangar'&&dist(prior,flight.pos)<.001;
  delete restored.ferryDeck;delete p.campaignPorts.find(q=>q.system===p.system&&q.name===ferryName).recoveryFerry;
+ const q=[.85,0,.35,0],bearing=surveyFormation([64810,235,18400],q.map(v=>v/Math.hypot(...q))).yaw;
+ const before=V.basis(ferry().yaw),after=V.basis(bearing);
+ const edge=[-48,48].map(x=>mountToWorld([x,-22,-207],ferry().pos,after,1)).find(pos=>Math.abs(localWeaponAxis(V.sub(pos,ferry().pos),before)[0])>60);
+ flight.pos=edge.slice();save();startPilot('classic');
+ const huggedNewHull=!ferry().recoveryFerry&&dist(flight.pos,edge)<.001;
+ delete p.mission.expeditionState.prisonReturn.ferryDeck;delete p.campaignPorts.find(q=>q.system===p.system&&q.name===ferryName).recoveryFerry;
  flight.pos=point([0,-800,-77]);save();startPilot('classic');
  const clear=ferry().recoveryFerry&&expeditionState().prisonReturn.ferryDeck==='ventral';
  const elsewhere={...ferry(),recoveryFerry:false,scale:43,r:88};`);
- assert.ok(run("old&&clear&&berthFrame(elsewhere).key==='carrier-hangar'"));
+ assert.ok(run("old&&huggedNewHull&&clear&&berthFrame(elsewhere).key==='carrier-hangar'"));
 });
 
 test('crossing and return carriers keep their own fitted gun foundations in one renderer cache',()=>{
