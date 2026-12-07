@@ -4753,6 +4753,7 @@
     const width=pilot?1.04:fieldworker?.96:doctor?.96:lookout?.96:fitter?.97:kade?.95:1.06,depth=doctor?.96:pilot?1.035:fieldworker?.97:1;
     const age=shipwright?1:fitter?.77:scientist?.49:0;
     m.uv=[];m.speechSeam=true;m.speechShape=[];
+    if(fieldworker)m.faceFit=[width,depth];
     for(const index of hearthHeadFaces){
       const at=index*8,v=hearthHeadVertices;
       const edit=index*6,shape=crewAgedFace,speech=crewSpeechShape;
@@ -4768,20 +4769,24 @@
       m.p.push(x*width*(1-.32*collar),y+seal-.030*collar,z*depth*(1-.20*collar));
       m.n.push(...unit([(v[at+3]+age*shape[edit+3])/width,v[at+4]+age*shape[edit+4],(v[at+5]+age*shape[edit+5])/depth]));
       m.uv.push(v[at+6]*.0001,v[at+7]*.0001);
-      m.c.push(...skin);m.e.push(y<=crewLipY&&z>.053?-3:0);
+      m.c.push(...skin);m.e.push(y<=crewLipY&&z>.053?-3:fieldworker?-8:0);
     }
     const mouthTones=['#bcad9b','#9f8978','#714247'].map(rgb);
     for(const index of crewMouthFaces){
       const v=crewMouthVertices,i=index*13;
-      m.p.push(v[i]*.0001*width,v[i+1]*.0001,v[i+2]*.0001*depth);
+      const tissue=v[i+12],crown=fieldworker&&tissue!==2;
+      // Keep Senet's upper incisors seated just inside the upper lip and let
+      // the lower arch recede below the lip during quiet conversation.
+      m.p.push(v[i]*.0001*width,v[i+1]*.0001-(crown?(tissue===0?.0013:.0018):0),
+        v[i+2]*.0001*depth-(crown?.0015:0));
       m.n.push(...unit([v[i+3]/width,v[i+4],v[i+5]/depth]));
       m.speechShape.push(v[i+6]*.0001*width,v[i+7]*.0001,v[i+8]*.0001*depth,
         v[i+9]*.001/width,v[i+10]*.001,v[i+11]*.001/depth);
       // Light reaches the projecting incisors before the back of the arch or
       // tongue. Both renderers shade these occluded surfaces with the scene lamps.
-      const front=clamp((v[i+2]-770)/300,0,1),tissue=v[i+12];
+      const front=clamp((v[i+2]-770)/300,0,1);
       const light=tissue===2?.32+.38*front:.43+.53*front;
-      m.c.push(...scale(mouthTones[tissue],light));m.e.push(0);m.uv.push(-1,0);
+      m.c.push(...scale(mouthTones[tissue],light));m.e.push(fieldworker?-7:0);m.uv.push(-1,0);
     }
     const rim=hearthNeckHem.map(index=>{
       const at=index*8,v=hearthHeadVertices,y=v[at+1]*.0001,c=fieldworker?smoothStep(clamp(-y/.092,0,1)):0;
@@ -4806,6 +4811,7 @@
     // The fringe sweeps from Kade's part across her brow. The bartender's
     // shorter waves follow the temples. Tips finish against the photographed
     // hairline and stack in thin layers over the curved scalp.
+    const hairStart=m.e.length;
     for(let i=0;i<(pilot?154:fieldworker?168:lookout?124:shipwright?153:fitter?147:scientist?135:kade?118:90);i++){
       const a=i*2.39996+random()*.23,front=(1+Math.cos(a))*.5;
       const end=(pilot?1.450+.181*front**2.1-.039*Math.sin(a)*front:
@@ -4827,7 +4833,7 @@
     if(fieldworker){
       // The bun is pinned above the occiput. Curved locks overlap a small
       // continuous core, with thinner wisps unwinding toward the temples.
-      const center=[.022,.241,-.094],first=m.p.length;
+      const center=[.018,.236,-.122],first=m.p.length;
       deckContour(m,center,[[-.063,.023,.021],[-.050,.047,.041],[-.025,.065,.053],
         [0,.071,.059],[.028,.064,.053],[.049,.044,.037],[.060,.018,.016]],'#332a25',36);
       mapSurfaceTriangles(m,first,m.p.length,(x,y,z)=>[.909+x*.88,.954+(y-.241)*.42]);
@@ -4843,15 +4849,15 @@
       }
       // Loose coils catch the window light around the pinned hair. They
       // turn back into the same bun at both ends instead of floating off it.
-      for(let i=0;i<42;i++){
+      for(let i=0;i<112;i++){
         const a=i*2.39996,lat=-.48+random()*1.64,phase=random()*TAU;
         const axis=unit([Math.cos(a)*Math.cos(lat),Math.sin(lat),Math.sin(a)*Math.cos(lat)]);
         const along=unit(cross(axis,[0,1,0])),across=cross(axis,along);
         const root=add(center,[.065*axis[0],.058*axis[1],.054*axis[2]]);
-        const height=.004+.013*random(),sweep=.014+.016*random();
+        const height=.008+.030*random(),sweep=.020+.028*random();
         const rows=Array.from({length:17},(_,j)=>{
-          const t=j/16,arch=Math.sin(Math.PI*t),wave=phase+t*5.4;
-          const q=add(root,add(scale(along,(t-.5)*sweep),add(scale(axis,arch*height),scale(across,.0065*arch*Math.sin(wave)))));
+          const t=j/16,arch=Math.sin(Math.PI*t),wave=phase+t*10.5;
+          const q=add(root,add(scale(along,(t-.5)*sweep+.005*arch*Math.cos(wave)),add(scale(axis,arch*height),scale(across,.012*arch*Math.sin(wave)))));
           const radius=.00033+.00065*arch;
           return {p:q,out:axis,w:radius,d:radius*.65};
         });
@@ -4866,6 +4872,7 @@
         });
         deckHairLock(m,rows,3,[.646,.846+.09*random(),.29],4);
       }
+      m.e.fill(-10,hairStart);
     }
     if(doctor||fitter){
       const at=m.p.length;
@@ -7586,9 +7593,13 @@
     coldStore:part=>cache['cold-store-'+part]??=buildColdStore(part,{mesh,box,tube}),
     texasRelay:()=>cache.texasRelay??=buildTexasRelay({mesh,box,tube}),
     rift5Base:(type,part)=>cache['Rift-5 base '+type+' '+part]??=buildRift5Base(type,part,{mesh,tri,quad,box,tube}),
+    tobinReceivingQuay:()=>cache.tobinReceivingQuay??=buildTobinReceivingQuay({mesh,quad,tri}),
+    tobinQuayHardware:()=>cache.tobinQuayHardware??=buildTobinQuayHardware({mesh,tube,quad}),
     tobinWalk:()=>cache.tobinWalk??=buildTobinWalk({mesh,quad,cap}),
-    tobinYardFittings:()=>cache.tobinYardFittings??=buildTobinYardFittings({mesh,box,tube,quad,panel:mappedRoomPanel}),
+    tobinYardRain:()=>cache.tobinYardRain??=buildTobinYardRain({mesh,tri}),
+    tobinServiceWall:()=>cache.tobinServiceWall??=buildTobinServiceWall({mesh,quad}),
     tobinYardJambs:()=>cache.tobinYardJambs??=buildTobinYardJambs({mesh,tube,quad,cap}),
+    tobinReceivingRoom:()=>cache.tobinReceivingRoom??=buildTobinShop({mesh,box,tube,quad,cap,panel:mappedRoomPanel},true),
     tobinWorkshop:()=>cache.tobinWorkshop??=buildTobinShop({mesh,box,tube,quad,cap,panel:mappedRoomPanel}),
     tobinCastor:()=>cache.tobinCastor??=buildTobinCastor({mesh,tube}),
     tobinPanelCart:()=>cache.tobinPanelCart??=buildTobinPanelCart({mesh,box,tube}),
@@ -7598,6 +7609,7 @@
     tobinPassage:()=>cache.tobinPassage??=buildTobinPassage({mesh,box,tube,panel:mappedRoomPanel}),
     tobinDoor:()=>cache.tobinDoor??=buildTobinDoor({mesh,box,tube,panel:mappedRoomPanel}),
     tobinRain:()=>cache.tobinRain??=buildTobinRain({mesh,tube}),
+    tobinEastQuay:()=>cache.tobinEastQuay??=buildTobinQuay({mesh,box,tube,panel:mappedRoomPanel},true),
     tobinQuay:()=>cache.tobinQuay??=buildTobinQuay({mesh,box,tube,panel:mappedRoomPanel}),
     tobinTin:part=>cache['apprentice tin '+part]??=buildApprenticeTin(part,{mesh,box,tube,quad,join,cap}),
     lanternSeat:()=>cache.lanternSeat??=buildLanternSeat({mesh,tube,box,quad,join,cap,panel:mappedRoomPanel}),

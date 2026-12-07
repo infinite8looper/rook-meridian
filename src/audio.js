@@ -8,7 +8,7 @@
   let masterLevel = 0.68, musicOn = true, voiceOn = false, voiceFallback = false, speechToken = 0, duck = false, unlocked = false;
   let tickTime = 0, nextBeat = 0, count = 0, panIndex = 0;
   let library = [], lastTrack = '', playing = null, mediaGroup = '', mediaToken = 0, tracksAccepted = false;
-  let voiceAudio=null,voiceBusy=false,voicePlayAttempt=0;
+  let voiceAudio=null,voiceKey=null,voiceBusy=false,voicePlayAttempt=0;
   let filmMix=false,filmOutput;
   let wantedGroup = '', groupSince = 0, retryAt = 0;
   const rejected = new Set();
@@ -143,7 +143,7 @@
       }catch{done()}
     };
     const clip=VoiceBank.clips[VoiceBank.key(line,speaker)];
-    if(clip){voiceAudio=new Audio(clip);if(offset>0&&Number.isFinite(offset))voiceAudio.currentTime=offset;voiceAudio.volume=masterLevel;voiceAudio.onplaying=()=>{if(token===speechToken){duck=true;updateVolumes()}};voiceAudio.onended=done;voiceAudio.onerror=fallback;syncRecordedVoice()}else fallback();
+    if(clip){voiceKey=VoiceBank.key(line,speaker);voiceAudio=new Audio(clip);if(offset>0&&Number.isFinite(offset))voiceAudio.currentTime=offset;voiceAudio.volume=masterLevel;voiceAudio.onplaying=()=>{if(token===speechToken){duck=true;updateVolumes()}};voiceAudio.onended=done;voiceAudio.onerror=fallback;syncRecordedVoice()}else fallback();
   }
   function groupForTrack(name) {
     if(/battle|danger|fight|combat|chase|hostile|ambush/.test(name)) return 'combat';
@@ -642,5 +642,5 @@
     if(document.hidden) {stopPassageVoice();if(playing) playing.el.pause(); if(ctx) smooth(engine.gain,0,.08);}
     else if(unlocked && playing && musicOn)attemptPlay(playing);
   });
-  global.AudioDeck={unlock,cue,tick,setFilmMix,setVolume,setMusic,setVoice,setVoiceFallback,speak,stopVoice,setTracks,setSystem,isSpeaking:()=>voiceBusy};
+  global.AudioDeck={unlock,cue,tick,setFilmMix,setVolume,setMusic,setVoice,setVoiceFallback,speak,stopVoice,setTracks,setSystem,recordedTime:key=>voiceAudio&&voiceKey===key&&Number.isFinite(voiceAudio.currentTime)?voiceAudio.currentTime:null,isSpeaking:()=>voiceBusy};
 })(globalThis);

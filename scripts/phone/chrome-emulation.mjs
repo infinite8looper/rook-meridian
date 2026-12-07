@@ -69,7 +69,7 @@ export async function createDriver(options={}){
   const graphics=options.hardware
    ? [...(process.platform==='darwin'?['--use-gl=angle','--use-angle=metal']:[]),'--enable-gpu','--ignore-gpu-blocklist']
    : ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'];
-  child=spawn(bin,['--headless=new','--no-first-run','--no-default-browser-check','--disable-dev-shm-usage',...graphics,'--autoplay-policy=no-user-gesture-required','--remote-debugging-port='+cdpPort,'--user-data-dir='+profile,'about:blank'],{stdio:['ignore','ignore','ignore']});
+  child=spawn(bin,['--headless=new', '--mute-audio','--no-first-run','--no-default-browser-check','--disable-dev-shm-usage',...graphics,'--autoplay-policy=no-user-gesture-required','--remote-debugging-port='+cdpPort,'--user-data-dir='+profile,'about:blank'],{stdio:['ignore','ignore','ignore']});
   closed=new Promise(resolve=>child.once('close',resolve));
   let up=false;
   for(let i=0;i<300&&child.exitCode===null;i++){

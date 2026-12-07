@@ -89,7 +89,7 @@ function arrivalThumb(elbow,forearm,sign){
 // hinge and place the shoulder joint under the individual coat's armhole.
 const arrivalBuilds={
  rook:{stature:1,chest:1,depth:1,head:.915},kade:{stature:.984,chest:.946,depth:.97,head:.895},
- senet:{stature:.976,chest:.908,depth:.94,head:.896},tobin:{stature:1,chest:.978,depth:.98,head:.906},
+ senet:{stature:.998,chest:.908,depth:.94,head:.896},tobin:{stature:1,chest:.978,depth:.98,head:.906},
  doctor:{stature:.988,chest:.927,depth:.97,head:.90},mair:{stature:1,chest:.967,depth:.98,head:.904},
  lookout:{stature:1.018,chest:.933,depth:.965,head:.896},'van-esch':{stature:1,chest:.952,depth:.97,head:.91},
  bartender:{stature:1.014,chest:1.02,depth:1.035,head:.92}
@@ -148,10 +148,13 @@ function arrivalActor(actor,t){
   aim.gazePitch=blend(start.gazePitch,aim.gazePitch,actor.eyeTravel);
  }
  const head=V.basis(torsoYaw+aim.headYaw,aim.headPitch,.01*weight+(actor.headTilt||0));
- const eyes=actor.eyeLead?[clamp(aim.gazeYaw-aim.headYaw,-.42,.42),clamp(aim.gazePitch-aim.headPitch,-.20,.20)]:null;
+ const eyeYaw=clamp(aim.gazeYaw-aim.headYaw,-.42,.42),eyePitch=clamp(aim.gazePitch-aim.headPitch,-.20,.20);
+ // Senet's portrait has a wide rectangular eye island. Scale the texture
+ // excursion so the dark iris reaches her scene partner before the head.
+ const eyes=actor.eyeLead?[eyeYaw*(fieldworker?1.15:1),eyePitch]:null;
  const neckSkin=deckCounterRotation(head.map(axis=>body.map(parent=>V.dot(axis,parent))));
  const headOrigin=fit?V.add(neck,V.mul(body[1],fieldworker?.003:.018)):neck;
- r.mesh('arrival head '+role,()=>Landmarks.deckHead(role),world(headOrigin),scale*(fit?.head??(role==='daughter'?1.16:1)),worldAxes(head),{mode:24,neck:neckSkin,eyes,jaw:actor.jaw??arrivalSpeech(t,role)},'#ffffff',headTexture);
+ r.mesh('arrival head '+role,()=>Landmarks.deckHead(role),world(headOrigin),scale*(fit?.head??(role==='daughter'?1.16:1)),worldAxes(head),{mode:24,neck:neckSkin,eyes,performance:actor.performance,jaw:actor.jaw??arrivalSpeech(t,role)},'#ffffff',headTexture);
  const trouserTile=['senet','mair','van-esch','doctor','lookout'].includes(role)?0:1;
  const workHips=fit?.chest??1;
  if(fit)r.mesh('arrival trouser seat '+role,()=>Landmarks.crewTrousers('pelvis',1,trouserTile),
@@ -166,7 +169,7 @@ function arrivalActor(actor,t){
    if(tailored&&(jacket||part==='forearm')){
      const key='arrival '+part+' '+role+side;
      const sleeve=Landmarks.hearthSleeve(part,role,side);
-     r.mesh(key,sleeve,world(at),scale,worldAxes(basis),material,'#ffffff',fieldworker?'art/senet-sleeve-twill.webp':clothes);
+     r.mesh(key,sleeve,world(at),scale,worldAxes(basis),material,'#ffffff',fieldworker&&jacket?'art/senet-sleeve-twill.webp':clothes);
      if(!jacket&&!actor.restHands)r.mesh(key+' hand',sleeve.hand,world(at),scale,worldAxes(basis),24,'#ffffff',portrait);
      return;
    }
@@ -182,6 +185,12 @@ function arrivalActor(actor,t){
    limb('thigh',thigh,upper,side);limb('shin',knee,leg(b),side);limb('boot',ankle,V.basis(),side);
    const shoulder=mountToWorld([side*(tailored?.185*chest:.211),armhole+shoulderRise,0],origin,body,1);
    let hand=[side*.248,shoulder[1]-.54,.075-.45*f.reach];
+   if(actor.armFollow){
+    // The hanging wrist follows the clavicle during the shoulder check.
+    // Weight shifts to the grip solver as she brings both hands to the cart.
+    const hanging=mountToWorld([side*.014,-.532,side>0?.161:.068],shoulder,body,1);
+    hand=V.mix(hand,hanging,actor.armFollow);
+   }
    // The wrist and the palm have distinct orientations when a hand rests
    // on the table. Solve to the heel and let the fingers lie along the wood.
    const tool=actor.toolHands?.(side),writing=actor.writingHand===side;
@@ -207,7 +216,9 @@ function arrivalActor(actor,t){
    }
    const lower=actor.restHands?.241:.295;
    const axis=V.unit(V.sub(hand,shoulder)),span=clamp(dist(shoulder,hand),.295-lower+.00001,.295+lower);
-   const hint=actor.elbowAt?.(side),pole=hint?V.sub(root.map(parent=>V.dot(parent,V.sub(hint,pos))/scale),shoulder):[side*.35,-.77,-.50];
+   const hint=actor.elbowAt?.(side),relaxed=[side*.35,-.77,-.50];
+   const pole=hint?V.sub(root.map(parent=>V.dot(parent,V.sub(hint,pos))/scale),shoulder):
+     actor.armFollow?V.mix(relaxed,worldWeaponAxis(relaxed,body),actor.armFollow):relaxed;
    const outside=V.unit(V.sub(pole,V.mul(axis,V.dot(pole,axis))));
    const projection=(span*span+.295**2-lower**2)/(2*span);
    const elbow=V.add(V.add(shoulder,V.mul(axis,projection)),V.mul(outside,Math.sqrt(Math.max(0,.295**2-projection**2))));

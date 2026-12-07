@@ -119,7 +119,9 @@ async function recordGameSound(frames,step,configure,voiceTakes=[]){
  let output;
  const prepared=new Map(),connect=AudioNode.prototype.connect,AudioElement=window.Audio;
  AudioNode.prototype.connect=function(destination,...args){
-  if(destination===this.context.destination){output??=this.context.createGain();connect.call(this,output)}
+  // Keep the device branch silent. The worklet reads this bus and emits
+  // zeros to the destination so the audio clock continues during capture.
+  if(destination===this.context.destination){output??=this.context.createGain();return connect.call(this,output,...args)}
   return connect.call(this,destination,...args);
  };
  window.Audio=class extends AudioElement{

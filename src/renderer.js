@@ -416,7 +416,9 @@ class SpaceRenderer{
     vec3 garment=(mode==24&&surfaceUV.x>=0.&&hasTex>0.)?texture2D(tex,atlas).rgb:col;
     garment*=lidShade;
     result=garment*fabric*(vec3(.30,.36,.41)+vec3(.12,.14,.16)*bounce+vec3(.80,.69,.55)*key+.24*fill);
-    result+=vec3(.12,.15,.17)*rim*(.48+.52*bounce);
+    // The lip and cheek occlude the crown and tongue. Their interior
+    // surfaces cannot catch the exterior silhouette light on the coat.
+    if(em> -6.9||em< -7.1)result+=vec3(.12,.15,.17)*rim*(.48+.52*bounce);
     result*=mix(1.,.66,enclosedWorkroom);
     if(workLamps[0].w>0.){
      for(int i=0;i<3;i++){
@@ -425,6 +427,15 @@ class SpaceRenderer{
       float lambert=max(dot(nn,normalize(delta)),0.);
       vec3 lampColor=mix(vec3(.86,.72,.57),i!=1?vec3(.91,.70,.51):vec3(.59,.69,.87),enclosedWorkroom);
       result+=garment*lampColor*(.23+.78*lambert)*workLamps[i].w/(1.+mix(.11,.55,enclosedWorkroom)*dot(delta,delta));
+      // Reflection from the caged practical changes with the skin normal and
+      // camera. A lacquered cornea has a much tighter lobe than hide or skin.
+      if(i==2&&em< -7.9){
+       bool cornea=fittedSpeech>.5&&surfaceUV.x>.819&&surfaceUV.y>.51&&surfaceUV.y<.70;
+       float halfCos=max(0.,dot(nn,normalize(view+normalize(delta))));
+       float gloss=cornea?1.6:em< -9.5?.62:em< -8.5?.21:.19;
+       float hardness=cornea?128.:em< -9.5?56.:em< -8.5?40.:24.;
+       result+=vec3(1.,.86,.71)*gloss*pow(halfCos,hardness)*workLamps[i].w/(1.+.55*dot(delta,delta));
+      }
      }
     }
    }
@@ -543,6 +554,10 @@ class SpaceRenderer{
     float limb=pow(1.-max(0.,dot(nn,view)),2.);
     vec3 crust=atlasReady>0.?texture2D(surfaceAtlas,surfaceUV).rgb:col;
     result=mix(crust*(.98+.02*ridges),vec3(1.,.94,.82),limb*.7);
+   }
+   else if(mode==30){
+    // Surveyed exterior scenery carries the overcast illumination measured in the painting.
+    result=atlasReady>0.&&surfaceUV.x>=0.?texture2D(surfaceAtlas,surfaceUV).rgb:col;
    }
    else if(mode==29){
     float r=length(loc.xz),a=atan(loc.z,loc.x);
@@ -1082,7 +1097,7 @@ class SpaceRenderer{
   return result;
  }
  mesh(key,build,pos,scale=1,basis=null,mode=0,color='#ffffff',texture=null,deckLight=null,revealZ=null,paintCenter=null,geology=null){
-  const material=typeof mode==='object'?mode:null,rotation=material?.neck||material?.shoulder,eyes=material?.eyes,jaw=material?.jaw||0;
+  const material=typeof mode==='object'?mode:null,rotation=material?.neck||material?.shoulder,eyes=material?.eyes,performance=material?.performance,jaw=performance?1:material?.jaw||0;
   if(material)mode=material.mode;
   if((mode===15||mode===25||mode===29)&&this.gl&&this.ringMeshes){
    this.ringMeshes.push([key,build,pos,scale,basis,mode]);return;
@@ -1122,7 +1137,7 @@ class SpaceRenderer{
   }
   const finish=material?.hullFinish;
   const lights=this.systemLighting&&[0,1,3,7,10,14].includes(mode)?this.systemLighting.sample(pos):null;
-  if(!gl){this.faces.push({obj,finish,lights,owner:this.canvasBody,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,deckLight,revealZ,revealAxis,rotation,eyes,jaw});return}
+  if(!gl){this.faces.push({obj,finish,lights,owner:this.canvasBody,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,deckLight,revealZ,revealAxis,rotation,eyes,jaw,performance});return}
   const p=this.geo;
   if(lights){
    gl.uniform4f(this.loc(p,'systemAmbient'),...lights.ambient,lights.weight??1);
@@ -1154,10 +1169,24 @@ class SpaceRenderer{
   this.attr(p,'aP',3,obj.stride,0);this.attr(p,'aN',3,obj.stride,12);this.attr(p,'aC',3,obj.stride,24);this.attr(p,'aE',1,obj.stride,36);
   const fitted=!!obj.m.speechShape;
   if(fitted||this.speechInputs){
+   if(performance){
+    obj.facePose??=new SenetFacePose(obj.m);
+    if(!obj.performanceBuf){
+     obj.performanceBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,obj.performanceBuf);
+     // Static hair follows the head. Its zero deltas still need valid attribute storage.
+     gl.bufferData(gl.ARRAY_BUFFER,obj.count*24,gl.DYNAMIC_DRAW);
+    }else gl.bindBuffer(gl.ARRAY_BUFFER,obj.performanceBuf);
+    const deltas=obj.facePose.sample(performance);
+    if(obj.uploadedFaceRevision!==obj.facePose.revision){
+     gl.bufferSubData(gl.ARRAY_BUFFER,0,deltas);
+     obj.uploadedFaceRevision=obj.facePose.revision;
+    }
+   }
    for(const [name,offset] of [['aSpeech',48],['aSpeechN',60]]){
-    if(fitted)this.attr(p,name,3,obj.stride,offset);
+    if(fitted)this.attr(p,name,3,performance?24:obj.stride,performance?offset-48:offset);
     else gl.disableVertexAttribArray(this.loc(p,name,true));
    }
+   if(performance)gl.bindBuffer(gl.ARRAY_BUFFER,obj.buf);
    this.speechInputs=fitted;
   }
   if(fitted!==this.fittedSpeech){

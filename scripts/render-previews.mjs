@@ -52,7 +52,7 @@ async function launchCaptureBrowser(bin){
   const dir=await mkdtemp(path.join(profile,'browser-'));
   const nativeStudy=process.platform==='darwin'&&!values.canvas&&names.some(name=>scenes[name]?.requireNativeWebGL||scenes[name]?.nativePixels);
   const gpu=nativeStudy?['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist']:['--use-angle=swiftshader','--enable-unsafe-swiftshader'];
-  const child=spawn(bin,['--headless=new','--no-first-run','--disable-dev-shm-usage','--use-gl=angle',...gpu,'--remote-debugging-port=0','--user-data-dir='+dir,'about:blank'],{stdio:['ignore','ignore','pipe']});
+  const child=spawn(bin,['--headless=new', '--mute-audio','--no-first-run','--disable-dev-shm-usage','--use-gl=angle',...gpu,'--remote-debugging-port=0','--user-data-dir='+dir,'about:blank'],{stdio:['ignore','ignore','pipe']});
   let tail='',launchError;
   child.stderr.setEncoding('utf8');child.stderr.on('data',chunk=>{tail=(tail+chunk).slice(-3500)});
   child.on('error',err=>{launchError=err});
@@ -119,11 +119,19 @@ function foundryFilm(evaluate){
   return burning+' breakup frames, '+separated+' separated hull frames';
  }};
 }
-function senetTurnFilm(evaluate){
+async function senetTurnFilm(evaluate,hz){
+ const take=await evaluate(`(()=>{
+   const [speaker,words]=quillTalk[p.mission.shopVisit.key];
+   if(!lastRender)lastRender=performance.now();
+   return VoiceBank.clips[VoiceBank.key(words,speaker)];
+ })()`);
+ if(!take)throw Error("Senet's active line has no recorded take");
+ const duration=Number(execFileSync('ffprobe',['-v','error','-show_entries','format=duration','-of','csv=p=0',path.join(root,take)],{encoding:'utf8'}));
+ if(!(duration>0))throw Error('Invalid dialogue duration for '+take);
  let yard=false,turn=false,pilot=false;
- return {async frame(i){
+ return {frames:Math.ceil(duration*hz),radio:[{at:0,path:take}],async frame(i){
    const [key,age,door,rack,walk]=await evaluate("(()=>{const v=p.mission.shopVisit;return [v.key,v.age,v.doorCamera,v.rackCamera,v.walk]})()");
-   if(key!=='shopClear'||door!==1||rack!==0||walk!==0)throw Error('Doorway framing lost at frame '+i);
+   if(key!=='shopClear'||(age>=.91&&door!==1)||rack!==0||walk!==0||Math.abs(age-i/hz)>.001)throw Error('Doorway framing lost at frame '+i);
    yard||=age<1.20;turn||=age>1.45&&age<2.04;pilot||=age>2.29;
  },finish(){
    if(!yard||!turn||!pilot)throw Error('Doorway study missed part of Senet’s turn');
@@ -251,6 +259,7 @@ async function capture(name,url,take){
   if(scenes[name].kind==='documentation')await evaluate(await readFile(new URL('./previews/documentation.js',import.meta.url),'utf8'));
   if(scenes[name].kind==='custody')await evaluate(await readFile(new URL('./previews/custody.js',import.meta.url),'utf8'));
   if(['cockpit','projectorLaunch'].includes(scenes[name].kind))await evaluate(await readFile(new URL('./previews/cockpit.js',import.meta.url),'utf8'));
+  if(!scenes[name].motion)await evaluate('AudioDeck.setVoiceFallback(false);AudioDeck.setVoice(false);AudioDeck.setMusic(false);AudioDeck.setVolume(0)');
   await evaluate(await readFile(new URL('./previews/setup.js',import.meta.url),'utf8'));
   await evaluate('preparePreview('+JSON.stringify(scenes[name])+')');
   if(errors.length)throw Error(name+' '+errors.join('\n'));
@@ -272,14 +281,15 @@ async function capture(name,url,take){
   const verifyPixels=scenes[name].nativePixels||scenes[name].requireNativeWebGL;
   if(verifyPixels&&!scenes[name].motion)await checkDrawingBuffer();
   if(scenes[name].motion){
-   const {frames,hz}=scenes[name].motion,dir=path.join(drafts,name);
+   const {hz,dialogue}=scenes[name].motion,dir=path.join(drafts,name);
    await mkdir(dir);
    const haven=scenes[name].havenOpening!=null,hearth=scenes[name].hearthArrival!=null,bar=!!scenes[name].hearthBar,visit=scenes[name].visit,opening=haven||hearth||bar||!!visit;
-   const film=natural?{frame:i=>evaluate('passagePilot.step('+i+',true)'),finish:()=>evaluate('passagePilot.finish()')}:scenes[name].kind==='tobinHome'?senetTurnFilm(evaluate):visit?await workshopFilm(evaluate,visit,hz):bar?await barFilm(evaluate):hearth?await hearthFilm(evaluate):haven?await havenFilm(evaluate):scenes[name].depot?depotFilm(evaluate):scenes[name].foundryCasualty?foundryFilm(evaluate):scenes[name].kind==='custody'?valveFilm(evaluate,scenes[name].shot==='trolley'):await projectorFilm(evaluate);
+   const film=natural?{frame:i=>evaluate('passagePilot.step('+i+',true)'),finish:()=>evaluate('passagePilot.finish()')}:dialogue?await senetTurnFilm(evaluate,hz):visit?await workshopFilm(evaluate,visit,hz):bar?await barFilm(evaluate):hearth?await hearthFilm(evaluate):haven?await havenFilm(evaluate):scenes[name].depot?depotFilm(evaluate):scenes[name].foundryCasualty?foundryFilm(evaluate):scenes[name].kind==='custody'?valveFilm(evaluate,scenes[name].shot==='trolley'):await projectorFilm(evaluate);
+   const frames=film.frames??scenes[name].motion.frames;
    const lossless=!!scenes[name].losslessFrames,imageExt=lossless?'png':'jpg';
    for(let i=0;i<frames;i++){
     if(i===0||i%120===0)console.log(name+' frame '+(i+1)+' / '+frames);
-    if(!natural&&(!opening||i))await evaluate('gameLoop(lastRender+1000/'+hz+')');
+    if(!natural&&(!(opening||dialogue)||i))await evaluate('gameLoop(lastRender+1000/'+hz+')');
     await film.frame(i);
     if(verifyPixels)await checkDrawingBuffer();
     const {data}=await send('Page.captureScreenshot',lossless?{format:'png'}:{format:'jpeg',quality:93});
@@ -289,9 +299,10 @@ async function capture(name,url,take){
    if(errors.length)throw Error(errors.join('\n'));
    if(opening)await capture(name,url,visit?'workshopSound':bar?'barSound':hearth?'hearthSound':'havenSound');
    if(natural)await capture(name,url,'naturalSound');
-   const audio=opening||natural?['-i',path.join(drafts,name+'.wav'),'-map','0:v','-map','1:a','-c:a','aac','-b:a','160k','-af','apad','-t',String(frames/hz)]:['-an'];
+   const soundtrack=dialogue?path.join(root,film.radio[0].path):path.join(drafts,name+'.wav');
+   const audio=opening||natural||dialogue?['-i',soundtrack,'-map','0:v','-map','1:a','-c:a','aac','-b:a','160k','-af','apad','-t',String(frames/hz)]:['-an'];
    execFileSync('ffmpeg',['-nostdin','-loglevel','error','-framerate',String(hz),'-i','%03d.'+imageExt,...audio,'-c:v','libx264','-crf',lossless?'15':'18','-pix_fmt','yuv420p','-movflags','+faststart',path.join(drafts,previewFilename(name))],{cwd:dir});
-   if(opening)verifyRecordedLines(path.join(drafts,previewFilename(name)),root,film.radio);
+   if(opening||dialogue)verifyRecordedLines(path.join(drafts,previewFilename(name)),root,film.radio);
    console.log('Recorded '+name+' across '+frames+' live frames ('+result+')');return;
   }
   const selector=scenes[name].clip;

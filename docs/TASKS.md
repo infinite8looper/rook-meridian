@@ -2,6 +2,12 @@
 
 For the original player requests, concrete implementation approaches and visual or playable acceptance checks, read [Jeremy’s player brief](PLAYER-BRIEF.md).
 
+
+## Visual review across the game
+
+- [ ] Establish the single Senet service-door pilot with Jeremy. His December 7 review flagged anatomy, wardrobe, facial performance, lighting, missing scene objects and camera registration.
+- [ ] Following pilot approval, inventory every animation and rendering by scene or asset family. Associate each with an Imagen reference, a registered in-game frame, a motion or alternate-angle capture where applicable, and the remaining differences. Apply the process to gameplay models and effects as well as cutscenes. [Original direction and procedure](PLAYER-BRIEF.md#imagen-references-for-every-rendering-and-animation)
+
 ## Human motion and scene detail
 
 For each location compare the illustrated establishing shot, an eye-level view from the player’s position and a close interaction. Record what gives the space its scale, which objects have a modeled profile when seen from the side, what the occupants actually do and where they touch their surroundings. Capture each angle from gameplay. Repeat the movement at normal speed with both renderers.

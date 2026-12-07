@@ -1,6 +1,9 @@
 """Capture the current playable scene and build a local painting/film comparison."""
 import argparse
+import hashlib
 import json
+import math
+import re
 import shutil
 import subprocess
 import tempfile
@@ -10,7 +13,19 @@ from PIL import Image, ImageChops, ImageStat
 root=Path(__file__).resolve().parents[1]
 
 
-def verify_doorway_film(movie, still, expected_frames=156):
+def recording_frame_count():
+    cues=(root/"src/senet-door-phones.js").read_text()
+    clip=json.loads(re.search(r'^const senetDoorRecording=(.+);$',cues,re.MULTILINE)[1])
+    digest=json.loads(re.search(r'^const senetDoorClipHash=(.+);$',cues,re.MULTILINE)[1])
+    source=root/clip
+    if hashlib.sha256(source.read_bytes()).hexdigest()!=digest:
+        raise ValueError("The installed recording has changed. Re-align the dialogue before capturing it.")
+    seconds=subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration",
+                                     "-of","csv=p=0",str(source)],text=True)
+    return math.ceil(24*float(seconds))
+
+
+def verify_doorway_film(movie, still, expected_frames):
     # Sample both files in the same luma space. These two fixed patches span
     # the workshop wall and the yard beyond the door, clear of Senet's turn.
     size=(256,144)
@@ -31,7 +46,10 @@ def verify_doorway_film(movie, still, expected_frames=156):
     maximum_error=0
     head_motion=0
     face_steps=[]
-    for i in range(expected_frames):
+    # The first 0.9 seconds move from the workshop into the doorway.
+    # Compare fixed surfaces only after the camera has reached its mark.
+    first_settled=24
+    for i in range(first_settled,expected_frames):
         frame=Image.frombytes("L",size,pixels[i*stride:(i+1)*stride])
         for box,patch in zip(walls,fixed):
             error=mean_error(frame.crop(box),patch)
@@ -39,25 +57,25 @@ def verify_doorway_film(movie, still, expected_frames=156):
                 raise ValueError(f"{movie.name} frame {i} leaves the doorway framing "
                                  f"(background patch {box}, mean luma error {error:.2f}/255)")
             maximum_error=max(maximum_error,error)
-        # The turn begins in the first second. Compare later frames to the
+        # The camera settles before the turn. Compare later frames to the
         # opening face so an unchanging doorway still cannot pass as a film.
         current_face=frame.crop(face)
-        if i==0:
+        if i==first_settled:
             first_face=current_face
         else:
             face_steps.append(mean_error(previous_face,current_face))
-            if i<48:
+            if i<first_settled+48:
                 head_motion=max(head_motion,mean_error(first_face,current_face))
         previous_face=current_face
     if head_motion<7:
-        raise ValueError(f"{movie.name} has insufficient head motion in its opening two seconds "
+        raise ValueError(f"{movie.name} has insufficient head motion in the two seconds after the camera settles "
                          f"(peak mean luma change {head_motion:.2f}/255)")
     # Calibrate against the turn in this film. The old neck snap put about 90%
     # of its total opening-face difference in one frame; the smooth turn used 25%.
     peak_step=max(face_steps)
     moving=sum(step>head_motion*.07 for step in face_steps[:47])
     if peak_step>.5*head_motion:
-        frame_number=1+face_steps.index(peak_step)
+        frame_number=first_settled+1+face_steps.index(peak_step)
         raise ValueError(f"{movie.name} frame {frame_number} jumps {peak_step/head_motion:.0%} "
                          "of the opening face change in one frame")
     if moving<12:
@@ -67,7 +85,7 @@ def verify_doorway_film(movie, still, expected_frames=156):
           f"peak step {peak_step:.2f}/255, {moving} moving pairs)",flush=True)
 
 
-def write_review_page(work,receipt,canvas):
+def write_review_page(work,receipt,canvas,stills_only=False):
     page="""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Senet at the service door · shot review</title><style>
 *{box-sizing:border-box}body{margin:auto;max-width:110em;padding:1rem 2vw 3rem;background:#141818;color:#ece3d7;font:1rem/1.45 system-ui}h1{font-size:1.6rem}a{color:#b2d8da}
@@ -82,9 +100,31 @@ input{vertical-align:middle;width:min(30em,75vw)}figcaption{margin-top:.5rem}sma
 <figcaption><label>Slide to compare the game (left) and painting (right) <input id="wipe" type="range" value="100" min="0" max="100" aria-label="Width of live game image"></label></figcaption></figure>
 DETAIL_INSPECTOR
 <p><a href="comparison.webp">Side by side · game on the left</a> · <a href="study-senet-door.webp">Smaller game frame</a> DETAIL_LINK· <a href="study-senet-detail-canvas.png">3344 × 1882 lossless Canvas frame</a> · <a href="reference.webp">Original painting</a> · <a href="tobin-back-door-phone.webp">1170 × 2532 phone frame with controls</a></p>
-<video src="TURN_MOVIE" controls playsinline preload="metadata" aria-label="Senet watches the yard and turns toward Rook"></video>
-<p><small>RECEIPT. The 6.5-second movement study runs at 24 frames per second and has no audio track.</small></p>
-<script>const wipe=document.querySelector('#wipe');wipe.oninput=()=>{document.querySelector('#live').style.clipPath='inset(0 '+(100-wipe.value)+'% 0 0)';document.querySelector('#rule').style.left=wipe.value+'%'}</script></html>"""
+PERFORMANCE
+<p><small>RECEIPT.</small></p>
+<script>
+const wipe=document.querySelector('#wipe');wipe.oninput=()=>{document.querySelector('#live').style.clipPath='inset(0 '+(100-wipe.value)+'% 0 0)';document.querySelector('#rule').style.left=wipe.value+'%'};
+</script></html>"""
+    performance = "" if stills_only else """<h2 id="performance">Spoken performance</h2>
+<p>Watch Senet finish “tram” at 2.7 seconds, rest between sentences, and close her lips on “them” at 5.1 seconds. A timestamp and the part of the face or body that reads wrong are enough for feedback.</p>
+<video id="turn" src="TURN_MOVIE" controls playsinline muted preload="metadata" aria-label="Senet watches the yard and turns toward Rook"></video>
+<div class="crop-tools" id="film-tools"><button disabled type="button" data-step="-1">Previous frame</button><button disabled type="button" data-step="1">Next frame</button><button disabled type="button" data-time="2.72">“tram”</button><button disabled type="button" data-time="3.02">Sentence break</button><button disabled type="button" data-time="5.15">“them”</button><output id="film-position"></output></div>
+<p>Use the speaker control to hear Senet. The frame controls pause the film.</p>
+<p><small>The film begins at the first frame of Senet’s dialogue and includes her complete recorded take at 24 frames per second.</small></p>
+<script>
+const turn=document.querySelector('#turn'),buttons=document.querySelectorAll('#film-tools button');
+const lastFrame=()=>Math.max(0,Math.round(turn.duration*24)-1);
+const frame=()=>Math.min(lastFrame(),Math.floor(turn.currentTime*24+.00001));
+function reportFrame(){if(Number.isFinite(turn.duration))document.querySelector('#film-position').textContent=turn.currentTime.toFixed(2)+' s · frame '+(1+frame());}
+function enableControls(){for(const button of buttons)button.disabled=false;reportFrame();}
+turn.addEventListener('loadedmetadata',enableControls);
+if(turn.readyState>=1)enableControls();
+turn.addEventListener('timeupdate',reportFrame);turn.addEventListener('seeked',reportFrame);
+for(const button of buttons)button.onclick=()=>{
+ turn.pause();
+ const next=button.dataset.step?frame()+Number(button.dataset.step):Math.floor(Number(button.dataset.time)*24);
+ turn.currentTime=(Math.max(0,Math.min(lastFrame(),next))+.5)/24;
+};</script>"""
     if canvas:
         still="study-senet-detail-canvas.png"
         detail_link=""
@@ -92,17 +132,19 @@ DETAIL_INSPECTOR
         movie="study-senet-turn.mp4"
     else:
         still="study-senet-detail.png"
-        detail_link='· <a href="study-senet-detail.png">5016 × 2823 lossless game render</a> · <a href="native-material-crops.png">Face, sleeve, paving and rail reflection at capture resolution</a> · <a href="study-senet-detail-turn.mp4">3840 × 2160 film</a> · <a href="study-senet-turn.mp4">Smaller film</a> '
+        detail_link='· <a href="study-senet-detail.png">5016 × 2823 lossless game render</a> · <a href="native-material-crops.png">Face, sleeve, paving and rail reflection at capture resolution</a> '
+        if not stills_only:
+            detail_link+='· <a href="study-senet-detail-turn.mp4">3840 × 2160 film</a> · <a href="study-senet-turn.mp4">Smaller film</a> '
         movie="study-senet-detail-turn.mp4"
         shutil.copyfile(root/"scripts/senet-detail-inspector.js",work/"senet-detail-inspector.js")
         inspector='''<details id="detail-inspector" open><summary>Inspect the lossless render at native resolution</summary>
 <p>Select a region in the image above, or focus the image and use the arrow keys.</p>
 <div class="crop-tools"><label>Renderer<select id="study-renderer"><option value="study-senet-detail.png">WebGL</option><option value="study-senet-detail-canvas.png">Canvas</option></select></label>
-<button type="button" data-centre="1490,495">Eyes</button><button type="button" data-centre="1540,575">Face</button><button type="button" data-centre="1310,969">Collar and harness</button><button type="button" data-centre="1421,1244">Sleeve</button><button type="button" data-centre="3040,1030">Door jamb</button><button type="button" data-centre="1956,1582">Rail reflection</button></div>
+<button type="button" data-centre="1490,495">Eyes</button><button type="button" data-centre="1540,575">Face</button><button type="button" data-centre="1310,969">Collar and harness</button><button type="button" data-centre="1421,1244">Sleeve</button><button type="button" data-centre="3040,1030">Door jamb</button><button type="button" data-centre="2040,1570">Wet quay</button><button type="button" data-centre="465,676">Pressure gauge</button><button type="button" data-centre="2720,324">Bridge</button><button type="button" data-centre="2770,595">Ship</button></div>
 <div class="crop-pair"><figure><figcaption>Game · one capture pixel per display pixel</figcaption><canvas aria-label="Native-resolution game crop"></canvas></figure>
 <figure><figcaption>Painting · same framing</figcaption><canvas aria-label="Corresponding painting crop"></canvas></figure></div><output></output></details>
 <script defer src="senet-detail-inspector.js"></script>'''
-    page=page.replace("RECEIPT",receipt).replace("LIVE_STILL",still).replace("DETAIL_LINK",detail_link).replace("TURN_MOVIE",movie).replace("DETAIL_INSPECTOR",inspector)
+    page=page.replace("PERFORMANCE",performance).replace("RECEIPT",receipt).replace("LIVE_STILL",still).replace("DETAIL_LINK",detail_link).replace("TURN_MOVIE",movie).replace("DETAIL_INSPECTOR",inspector)
     (work/"index.html").write_text(page,encoding="utf-8")
 
 
@@ -110,14 +152,23 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output",type=Path,default=None)
     parser.add_argument("--canvas",action="store_true",help="capture the software renderer")
+    parser.add_argument("--stills-only",action="store_true",help="build a silent reference comparison without capturing movies")
     args=parser.parse_args()
-    out=(args.output or root/"dist/review"/("senet-door-canvas" if args.canvas else "senet-door")).resolve()
+    folder="senet-door"+("-canvas" if args.canvas else "")+("-stills" if args.stills_only else "")
+    out=(args.output or root/"dist/review"/folder).resolve()
     out.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="senet-door-study-") as temp:
         work=Path(temp)
-        names=["study-senet-door","study-senet-turn","tobin-back-door-phone","study-senet-detail-canvas"]
+        names=["study-senet-door","tobin-back-door-phone","study-senet-detail-canvas"]
+        films={}
+        if not args.stills_only:
+            names.append("study-senet-turn")
+            films["study-senet-turn.mp4"]=(1672,942)
         if not args.canvas:
-            names.extend(["study-senet-detail","study-senet-detail-turn"])
+            names.append("study-senet-detail")
+            if not args.stills_only:
+                names.append("study-senet-detail-turn")
+                films["study-senet-detail-turn.mp4"]=(3840,2160)
         result=subprocess.run(["node","scripts/generate-previews.mjs","--only",
             ",".join(names),"--output",str(work)]+
             (["--canvas"] if args.canvas else []),cwd=root,text=True,stdout=subprocess.PIPE)
@@ -132,9 +183,7 @@ def main():
         with Image.open(work/"tobin-back-door-phone.webp") as phone:
             if phone.size!=(1170,2532):
                 raise ValueError(f"Incorrect portrait capture dimensions {phone.size}")
-        films={"study-senet-turn.mp4":(1672,942)}
         if not args.canvas:
-            films["study-senet-detail-turn.mp4"]=(3840,2160)
             with Image.open(work/"study-senet-detail.png") as detail:
                 if detail.size!=(5016,2823):
                     raise ValueError(f"Incorrect native detail dimensions {detail.size}")
@@ -149,14 +198,19 @@ def main():
                     y=round((y+144)*1.5)-144
                     crops.paste(detail.crop((x,y,x+332,y+288)),(i*332,0))
                 crops.save(work/"native-material-crops.png")
+        expected_frames=recording_frame_count() if films else 0
         for filename,dimensions in films.items():
-            probe=subprocess.check_output(["ffprobe","-v","error","-select_streams","v:0",
-                "-show_entries","stream=width,height,nb_frames,avg_frame_rate","-of","json",str(work/filename)])
-            stream=json.loads(probe)["streams"][0]
-            if (stream["width"],stream["height"])!=dimensions or stream["nb_frames"]!="156" or stream["avg_frame_rate"]!="24/1":
+            probe=subprocess.check_output(["ffprobe","-v","error","-show_entries","stream=codec_type,width,height,nb_frames,avg_frame_rate,duration","-of","json",str(work/filename)])
+            streams=json.loads(probe)["streams"]
+            audio,= [track for track in streams if track["codec_type"]=="audio"]
+            stream,= [track for track in streams if track["codec_type"]=="video"]
+            frames=int(stream["nb_frames"])
+            if abs(float(audio["duration"])-frames/24)>1/24:
+                raise ValueError(f"Dialogue and picture end at different times in {filename}")
+            if (stream["width"],stream["height"])!=dimensions or frames!=expected_frames or stream["avg_frame_rate"]!="24/1":
                 raise ValueError(f"Unexpected video stream in {filename}: {stream}")
             still="study-senet-detail.png" if filename=="study-senet-detail-turn.mp4" else "study-senet-door.webp"
-            verify_doorway_film(work/filename,work/still)
+            verify_doorway_film(work/filename,work/still,expected_frames)
         shutil.copyfile(root/"assets/art/tobin-back-door.webp",work/"reference.webp")
         with Image.open(work/"reference.webp") as reference, Image.open(work/"study-senet-door.webp") as live:
             if reference.size!=live.size:
@@ -165,7 +219,7 @@ def main():
             compare=Image.new("RGB",(2*width,height))
             compare.paste(live,(0,0));compare.paste(reference,(width,0))
             compare.save(work/"comparison.webp",quality=95,method=5)
-        write_review_page(work,receipt,args.canvas)
+        write_review_page(work,receipt,args.canvas,args.stills_only)
         for path in work.iterdir():
             shutil.copyfile(path,out/path.name)
     print(out/"index.html")

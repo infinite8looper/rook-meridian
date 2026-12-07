@@ -1,0 +1,48 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+
+test('the preview mixer sends game sound only to the recorder and keeps the device output silent',async()=>{
+ const edges=[];
+ class AudioNode{
+  constructor(context,name){this.context=context;this.name=name}
+  connect(destination){edges.push([this.name,destination.name]);return destination}
+  disconnect(){}
+ }
+ const nativeConnect=AudioNode.prototype.connect;
+ const context={sampleRate:48000, currentTime:0, resume:async()=>{}, audioWorklet:{addModule:async()=>{}}};
+ context.destination=new AudioNode(context,'speakers');
+ context.createGain=()=>new AudioNode(context,'bus');
+ const game=new AudioNode(context,'game'),source=new AudioNode(context,'dialogue');
+ context.createMediaElementSource=()=>source;
+ const globals={AudioNode,Blob,URL,btoa,window:{Audio:class {}},
+  AudioDeck:{unlock(){game.connect(context.destination)}},
+  AudioWorkletNode:class extends AudioNode{
+   constructor(ctx){
+    super(ctx,'recorder');
+    this.port={postMessage:({length})=>{
+     ctx.currentTime=1;
+     const block=new Int16Array(length*2).fill(100);
+     this.port.onmessage({data:{block,end:true}});
+    }};
+   }
+  }
+ };
+ const runtime=vm.createContext(globals);
+ vm.runInContext(readFileSync('scripts/previews/frostline.js','utf8'),runtime);
+ const wav=Buffer.from(await vm.runInContext("recordGameSound(1,()=>{},()=>new window.Audio('voice.mp3'))",runtime),'base64');
+ assert.deepEqual(edges,[['game','bus'],['bus','recorder'],['recorder','speakers'],['dialogue','bus']]);
+ assert.equal(AudioNode.prototype.connect,nativeConnect);
+ assert.equal(wav.readUInt32LE(40),1600*4);
+ assert.equal(wav.readInt16LE(44),100);
+
+ let Processor;
+ const worklet=vm.createContext({AudioWorkletProcessor:class{constructor(){this.port={postMessage(){}}}},
+  currentFrame:0,registerProcessor:(name,driver)=>{Processor=driver}});
+ vm.runInContext('('+vm.runInContext('installCaptureProcessor.toString()',runtime)+')()',worklet);
+ const tap=new Processor(),input=new Float32Array(128).fill(.5),output=new Float32Array(128);
+ tap.port.onmessage({data:{start:0,length:128}});
+ tap.process([[input,input]],[[output,output]]);
+ assert.ok(output.every(value=>value===0));
+});

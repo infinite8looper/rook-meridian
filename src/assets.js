@@ -22,6 +22,7 @@ globalThis.SIRIUS_ART={
   "art/senet-garment-materials.webp": "assets/art/senet-garment-materials.webp",
   "art/senet-sleeve-twill.webp": "assets/art/senet-sleeve-twill.webp",
   "art/greyhaven-rain-sky.webp": "assets/art/greyhaven-rain-sky.webp",
+  "art/greyhaven-service-yard.webp": "assets/art/greyhaven-service-yard.webp",
   "art/greyhaven-wet-stone.webp": "assets/art/greyhaven-wet-stone.webp",
   "art/greyhaven-door-materials.webp": "assets/art/greyhaven-door-materials.webp",
   "art/greyhaven-jamb-enamel.webp": "assets/art/greyhaven-jamb-enamel.webp",

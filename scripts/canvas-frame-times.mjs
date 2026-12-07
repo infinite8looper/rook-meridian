@@ -58,7 +58,7 @@ const profileDir=await mkdtemp(path.join(tmpdir(),'rook-frames-'));
 let chrome;
 async function launch(){
  const bin=process.env.CHROME_BIN||(process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':'google-chrome');
- const child=spawn(bin,['--headless=new','--no-first-run','--disable-dev-shm-usage','--disable-background-timer-throttling','--disable-renderer-backgrounding',
+ const child=spawn(bin,['--headless=new', '--mute-audio','--no-first-run','--disable-dev-shm-usage','--disable-background-timer-throttling','--disable-renderer-backgrounding',
   '--disable-backgrounding-occluded-windows',...(values['disable-gpu']?['--disable-gpu']:[]),'--window-size='+values.width+','+values.height,
   '--remote-debugging-port=0','--user-data-dir='+profileDir,'about:blank'],{stdio:['ignore','ignore','ignore']});
  chrome={process:child,closed:new Promise(resolve=>child.once('close',resolve))};

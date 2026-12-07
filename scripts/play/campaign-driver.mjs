@@ -185,7 +185,7 @@ async function shutdown() {
 }
 async function launchChrome(gpu) {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'rook-play-profile-'));
-  const child = spawn(opt.chrome, ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + profile, `--window-size=${W},${H}`, '--no-first-run', '--no-default-browser-check',
+  const child = spawn(opt.chrome, ['--headless=new', '--mute-audio', '--remote-debugging-port=0', '--user-data-dir=' + profile, `--window-size=${W},${H}`, '--no-first-run', '--no-default-browser-check',
     '--autoplay-policy=no-user-gesture-required', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows',
     '--disable-features=CalculateNativeWinOcclusion', '--hide-scrollbars', ...GPU_FLAGS[gpu], 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore'] });
   const kill = async () => { if (child.exitCode === null) { child.kill('SIGTERM'); await Promise.race([new Promise(r => child.once('exit', r)), sleep(3000)]); if (child.exitCode === null) child.kill('SIGKILL'); } fs.rmSync(profile, { recursive: true, force: true }); };
