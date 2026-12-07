@@ -222,13 +222,7 @@ function prisonRamCamera(s,chase){
  const fade=r.fuseAt==null?1:smoothStep(clamp((21-(r.clock-r.fuseAt))/2,0,1));
  return blendCamera(chase,shot,smoothStep(clamp(s.age/1.2,0,1))*fade);
 }
-// Seat the leaks on triangles of the same hull that the pilot sees.
-function drawPrisonHullFires(e,renderer,basis,time){
- const state=p.mission?.expeditionState,escape=state?.prisonEscape,returnFire=state?.prisonReturn?.breaches?.[e.expeditionRole]!=null;
- if(!escape&&!returnFire)return;
- const downriver=!!escape&&e.expeditionRole==='tender',damaged=downriver&&(escape.fireAt!=null||escape.finalAt!=null);
- const breaking=returnFire||(downriver?escape.finalAt!=null:escape?.fuseAt!=null&&(e.prisonBlockship||e.expeditionRole==='strider'));
- if(!damaged&&!breaking)return;
+function prisonHullSeats(e){
  const mesh=shipMesh(e.model);
  if(!mesh.gateBreachSeats){
   const bounds=contactTree(mesh),height=bounds.hi[1]+1,span=bounds.hi[2]-bounds.lo[2];
@@ -237,7 +231,17 @@ function drawPrisonHullFires(e,renderer,basis,time){
    return hit?[x,height-hit.distance+.012,z]:null;
   });
  }
- for(const [i,seat] of mesh.gateBreachSeats.entries()){
+ return mesh.gateBreachSeats;
+}
+// Seat the leaks on triangles of the same hull that the pilot sees.
+function drawPrisonHullFires(e,renderer,basis,time){
+ const state=p.mission?.expeditionState,escape=state?.prisonEscape,returnFire=state?.prisonReturn?.breaches?.[e.expeditionRole]!=null;
+ if(!escape&&!returnFire)return;
+ const downriver=!!escape&&e.expeditionRole==='tender',damaged=downriver&&(escape.fireAt!=null||escape.finalAt!=null);
+ const breaking=returnFire||(downriver?escape.finalAt!=null:escape?.fuseAt!=null&&(e.prisonBlockship||e.expeditionRole==='strider'));
+ if(!damaged&&!breaking)return;
+ const seats=prisonHullSeats(e);
+ for(const [i,seat] of seats.entries()){
   if(!seat||i>=2&&!breaking)continue;
   const flash=.8+.2*Math.sin(time*14+i*2.1),origin=mountToWorld(seat,e.pos,basis,e.scale);
   renderer.glow(origin,'#ffad53',e.scale*.22*flash);

@@ -65,7 +65,7 @@ test('the mouth redirects both formations onto the battleship before either firs
 });
 test('the six-second hold begins on the completed order, survives Continue and returns both pilots to nearby threats',()=>{
  const run=homeFlight();run(`state().heard.push('homePursuit','askIvers');state().mouthAt=0;state().fightAt=state().clock;
- for(const role of ['kade','ward'])expeditionShip(role).pos=V.add(expeditionShip('gateScreen0').pos,[100,0,10]);
+ for(const role of ['kade','ward'])expeditionShip(role).pos=V.add(expeditionShip('homeChoir0').pos,[100,0,10]);
  drive(60);again();const left=state().fightAt+6-state().clock;state().clock=state().fightAt+5.999;
  const gated=['kade','ward'].every(role=>moveRecoveryShip(expeditionShip(role),expeditionState(),.001)===true);
  state().clock=state().fightAt+6;const released=['kade','ward'].every(role=>moveRecoveryShip(expeditionShip(role),expeditionState(),.001)===false);`);

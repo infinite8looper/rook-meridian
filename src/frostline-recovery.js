@@ -9,12 +9,16 @@ const recoveryCapitals=[
  ['recoveryCruiser2','CNS Larkspur',[64892,235,18000],[.9,0,.25,0],35]
 ];
 function recoveryWing(prefix,count,fix,heading,choir){
- const formation=surveyFormation(fix,heading),gear=selvedgeLoadout(prefix==='gateScreen'),gun=U.guns.findIndex(g=>g.name==='Ghost Current');
+ const formation=surveyFormation(fix,heading.map(v=>v/Math.hypot(...heading))),gear=selvedgeLoadout(prefix==='gateScreen'),gun=U.guns.findIndex(g=>g.name==='Ghost Current');
  for(let i=0;i<count;i++){
   const role=prefix+i;
+  // The unarmed ny2/sye_nyagain debug entries supplied the old gate patrol.
+  // chaserwing3's fourth member has no MsnShip definition. Keep either only
+  // when a previous Meridian save actually contains that particular actor.
+  if((prefix==='gateScreen'||prefix==='mouthScreen'&&i===3)&&!expeditionState().ships[role])continue;
   rescueActor(role,(choir?'Choir pursuit':'Meridian patrol')+' '+({gateScreen:'Red',homeChoir:'Blue',mouthScreen:'White',mouthChoir:'Violet'}[prefix])+' '+(i+1),
-   choir?38:U.ships[gear.hullIndex].model,formation.position(badlandsSlots[i]),choir?285:330,true,
-   {...(choir?{gunIndex:gun,gunSlots:3,gunLoadout:[gun,gun,gun]}:gear),shield:choir?0:125,faction:choir?'Nomads':'Liberty Navy',recoveryPursuit:true,passSlot:i,yaw:formation.yaw,pitch:formation.pitch});
+   choir?38:U.ships[gear.hullIndex].model,formation.position((choir?recoveryNomadSeats:badlandsSlots)[i]),choir?285:330,true,
+   {...(choir?{gunIndex:gun,gunSlots:3,gunLoadout:[gun,gun,gun],missileStock:0,disruptorStock:0,cmStock:0,mineStock:0}:gear),shield:choir?0:125,faction:choir?'Nomads':'Liberty Navy',recoveryPursuit:prefix,passSlot:i,yaw:formation.yaw,pitch:formation.pitch});
  }
 }
 function buildFrostlineRecovery(s){
@@ -80,7 +84,9 @@ function updateFrostlineRecovery(s,dt){
    if(carrier&&target)updateDefenseBattery(carrier,target,dt);
   }
  }
- for(const [role,fire] of Object.entries(r.breaches||{}))if(r.clock-fire>=3&&expeditionShip(role)){losePrisonShip(s,role,132);save()}
+ for(const [role,fire] of Object.entries(r.breaches||{})){
+  const cruiser=expeditionShip(role);if(cruiser)updateRecoveryBreach(s,cruiser,r.clock-fire,dt);
+ }
  if(s.phase==='reveal'&&r.heard.includes('carrierBerth')){
   const port=laneRoutePort(ferryName),approach=r.waiting&&inInteractionRange(port,flight.pos);
   delete r.waiting;rescuePhase('berth');
@@ -109,11 +115,7 @@ function recoveryOpponent(e,s){
  const r=s.prisonReturn,role=e.expeditionRole,carrier=r.revealAt!=null&&r.clock-r.revealAt>=3?laneRoutePort(ferryName):null;
  if(e.recoveryCapital||e.recoveryBattery)return carrier||flight;
  if(e.recoveryEscort!=null&&r.mouthAt!=null)return expeditionShip('helmstead');
- if(!e.recoveryPursuit)return null;
- if(carrier&&(role.startsWith('gateScreen')||role.startsWith('mouthScreen')))return carrier;
- if(role.startsWith('homeChoir')&&!carrier)return flight;
- if(e.passSlot===0)return flight;
- return expeditionShip(['kade','ward','cruiserEscort0','selvedge0'][e.passSlot%4])||expeditionShip('kade');
+ return e.recoveryPursuit?recoveryPursuitTarget(e,r):null;
 }
 // The return spawns override the position, retaining the original pilot quaternion.
 function recoveryPrincipalBearing(role){
@@ -204,17 +206,95 @@ function moveRecoveryFormation(e,s,dt){
  }else flyRecoveryGoto(e,slateSurveyPoint(...group.last),4500,dt);
  return true;
 }
+// Formation rows in formations.ini use the donor's -Z nose.
+const recoveryNomadSeats=[[-25,0,0],[25,0,0],[0,25,0],[0,-25,0]];
+function samePursuitFlight(e){return world.filter(q=>!q.dead&&q.recoveryPursuit===e.recoveryPursuit)}
+function recoveryPursuitHostile(e,q,r){
+ if(q===flight)return p.hull>0;
+ if(!q||q.dead||q.docked||q===e||q.cloak>=.95)return false;
+ const gateNomad=e.recoveryPursuit==='homeChoir';
+ if(q===laneRoutePort(ferryName))return r.revealAt!=null&&r.clock>=r.revealAt+3&&
+  (!gateNomad||factionAccord(e.faction,'The Order')<=-60);
+ if(!q.expeditionRole)return false;
+ if(!q.expeditionFoe)return gateNomad||r.mouthAt!=null;
+ // ny2_nomads has its own label. The second Nomad flight shares lsfers
+ // with the Navy and the dreadnought, and receives the group's friendship.
+ if(gateNomad||q.recoveryPursuit==='homeChoir')return factionAccord(e.faction,q.faction)<=-60;
+ return false;
+}
+function recoveryPursuitTarget(e,r){
+ const bank=npcWeaponBank(e),watch=bank.targetWatch??={next:r.clock+Math.random(),role:null};
+ const carrier=laneRoutePort(ferryName);
+ const resolve=role=>role==='pilot'?flight:role==='carrier'?carrier:role?expeditionShip(role):null;
+ const old=resolve(watch.role),valid=q=>q&&recoveryPursuitHostile(e,q,r)&&dist(e.pos,q.pos)<5000;
+ if(r.clock<=watch.next)return valid(old)?old:null;
+ watch.next+=1+Math.floor(r.clock-watch.next);
+ const contacts=[flight,...world.filter(q=>q.expeditionRole||q===carrier)].filter(valid);
+ const targeting=world.filter(q=>!q.dead&&q.recoveryPursuit&&q.weaponBank?.targetWatch?.role==='pilot').length;
+ let selected=selectClampedPilotTarget(contacts,old,targeting,5,5);
+ const leader=samePursuitFlight(e).find(q=>!q.cruise);
+ const ordered=resolve(leader?.weaponBank?.targetWatch?.role);
+ if(leader&&leader!==e&&valid(ordered))selected=ordered;
+ watch.role=selected===flight?'pilot':selected&&selected===carrier?'carrier':selected?.expeditionRole||null;
+ return selected;
+}
+function recoveryGateSkirt(e,gate,goal,dt){
+ const delta=V.sub(e.pos,gate.pos),distance=V.len(delta);
+ const toGoal=V.sub(goal,e.pos),axis=V.unit(toGoal),margin=30+V.len(e.vel)*.5;
+ if(distance<1000+margin){
+  const outward=distance>.001?V.unit(delta):V.basis(gate.yaw,gate.pitch,gate.roll)[2];
+  if(distance<1000||V.dot(axis,outward)<0){
+   const point=distance<1000?V.add(gate.pos,V.mul(outward,1050+margin)):tangentFlightPoint(gate.pos,1000,e.pos,axis,margin,false);
+   flyRecoveryGoto(e,point,5,dt,false);return true;
+  }
+ }
+ const hit=raySphere(e.pos,axis,gate.pos,1000+margin);
+ if(hit!=null&&hit>0&&hit<Math.min(V.len(toGoal),Math.max(400,V.len(e.vel)*2))){
+  flyRecoveryGoto(e,tangentFlightPoint(gate.pos,1000,e.pos,axis,margin,false),5,dt,false);return true;
+ }
+ return false;
+}
+function moveRecoveryPursuit(e,s,dt){
+ const r=s.prisonReturn,wing=e.recoveryPursuit,group=samePursuitFlight(e),leader=group[0];
+ const course=(r.pursuitOrders??={})[wing]??={arrived:false};
+ const gate=wing==='gateScreen'&&rescueGate(),nomads=wing==='homeChoir';
+ const target=recoveryPursuitTarget(e,r);
+ const radius=nomads?200:gate?700:1200;
+ // GoToShip supplies a destination, not a perpetual order to shoot the player.
+ // Only ny2_nomads receives the additional moving 500 m StayInRange zone.
+ if(!course.arrived){
+  if(e!==leader){
+   const seats=nomads||wing==='mouthChoir'?recoveryNomadSeats:badlandsSlots;
+   const offset=frostlineWingOffset(seats[e.passSlot],seats[leader.passSlot]);
+   const pos=mountToWorld(offset,leader.pos,V.basis(leader.yaw,leader.pitch,leader.roll),1);
+   if(gate&&recoveryGateSkirt(e,gate,pos,dt))return true;
+   followWingSlot(e,dt,offset,leader);return true;
+  }
+  if(gate&&recoveryGateSkirt(e,gate,flight.pos,dt))return true;
+  if(flyRecoveryGoto(e,flight.pos,radius,dt,!nomads))course.arrived=true;
+  return true;
+ }
+ const playerRange=dist(e.pos,flight.pos);
+ if(gate&&recoveryGateSkirt(e,gate,target?.pos||flight.pos,dt))return true;
+ if(nomads&&playerRange>=500-V.len(e.vel)*.6){
+  e.pass=null;flyRecoveryGoto(e,flight.pos,200,dt,false);return true;
+ }
+ if(!target){coastRecoveryShip(e,dt);return true}
+ // Use the watched opponent for both helm and rounds, including a same-side
+ // mission actor whose native faction is hostile to the unaligned Nomads.
+ const aim=target.pos;
+ if(!nomads&&dist(e.pos,aim)>1200){flyRecoveryGoto(e,aim,900,dt,false);return true}
+ advanceNpcCruise(e,dt,false);prepareNpc(e);e.fire-=dt;flyCombatPass(e,aim,dt,e.passSlot);
+ updateNpcEquipment(e,V.unit(V.sub(aim,e.pos)),dt,target);
+ fireCombatSalvo(e,aim,target===flight?null:target,dt);return true;
+}
 function moveRecoveryShip(e,s,dt){
  const r=s.prisonReturn,role=e.expeditionRole;
  if(e.recoveryCapital||e.recoveryBattery){
   const target=rescueVictim(e)||flight;if(dist(e.pos,target.pos)<1800)updateDefenseBattery(e,target,dt);
   return true;
  }
- if(e.recoveryPursuit){
-  const target=recoveryOpponent(e,s)||flight,distance=dist(e.pos,target.pos);
-  if(distance>950){steerPatrol(e,target.pos,Math.min(distance*.75,625),dt);return true}
-  return false;
- }
+ if(e.recoveryPursuit)return moveRecoveryPursuit(e,s,dt);
  const principal=role==='ward'||role==='kade';
  if(!principal&&e.recoveryEscort==null)return null;
  if(e.recoveryEscort!=null&&r.mouthAt!=null)return moveRecoveryFormation(e,s,dt);
@@ -227,6 +307,34 @@ function moveRecoveryShip(e,s,dt){
   coastRecoveryShip(e,dt);return true;
  }
  flyRecoveryGoto(e,slateSurveyPoint(...recoveryMouthFix),4000,dt);return true;
+}
+// The released cruiser body fuse runs for five seconds. Sectional blasts
+// at .20/.30/.50/.80 and the turret bursts near .90 are fractions of that life.
+const recoverySectionSounds=[[1,0,86],[1.5,0,57],[2.5,2,89],[4,3,57]];
+const recoveryTurretBursts=[
+ [4.5,0,5,35],[4.5,15,0,-30],[4.55,-15,0,40],[4.6,0,-20,40],[4.6,-15,0,40],
+ [4.65,-15,0,20],[4.7,15,0,20],[4.75,0,5,0],[4.8,0,-20,0],[4.85,-15,0,-30]
+];
+function updateRecoveryBreach(s,ship,age,dt){
+ const before=age-dt,basis=V.basis(ship.yaw,ship.pitch,ship.roll);
+ const crossed=t=>before<t&&age>=t;
+ const seats=prisonHullSeats(ship);
+ const point=i=>mountToWorld(seats[i]||[0,0,0],ship.pos,basis,ship.scale);
+ if(crossed(.05)){
+  effect3D('detonation',point(0),20);soundAt('explosion',point(0),{size:60,kind:'engine'});
+ }
+ for(const [time,i,size] of recoverySectionSounds){
+  if(!crossed(time))continue;
+  const origin=point(i);soundAt('explosion',origin,{size,kind:'section'});
+  if(time===1)effect3D('detonation',origin,ship.r*.84);
+ }
+ for(const [time,x,y,z] of recoveryTurretBursts){
+  if(!crossed(time))continue;
+  const offset=V.add(V.mul(basis[0],x),V.add(V.mul(basis[1],y),V.mul(basis[2],-z)));
+  const pos=V.add(point(3),offset);effect3D('detonation',pos,12);burst(pos,'#ffb27c',6,31);
+ }
+ if(crossed(4.95))effect3D('detonation',point(4),26);
+ if(age>=5){losePrisonShip(s,ship.expeditionRole,132);save()}
 }
 function carrierHullStrike(e,bolt,point=bolt.pos){
  const r=p.mission?.expeditionState?.prisonReturn;

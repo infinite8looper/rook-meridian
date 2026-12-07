@@ -58,7 +58,7 @@ test('damage cannot repair a returning officer and the completed course transmis
 test('the original 5 km contact trigger works even if the pilot outruns the spoken course',()=>{
  const run=recoveryFlight();
  run("lock('cruiserEscort0');flight.pos=V.add(mouth,[0,4990,0]);tick();");
- assert.ok(run("!heard('homePursuit')&&expeditionState().prisonReturn.mouthAt!=null&&!!expeditionShip('mouthScreen3')&&target()===expeditionShip('cruiserEscort0')&&!obj()"));
+ assert.ok(run("!heard('homePursuit')&&expeditionState().prisonReturn.mouthAt!=null&&!!expeditionShip('mouthScreen2')&&!expeditionShip('mouthScreen3')&&target()===expeditionShip('cruiserEscort0')&&!obj()"));
 });
 
 test('mouth recall gives credit for closing, stops at the blockading fleet and leaves a joined Kade wing on frequency',()=>{
@@ -115,4 +115,24 @@ test('the carrier remembers a close docking request and releases it only when th
   assert.ok(run('held&&stayed&&!heldDockOrder()'));
   assert.equal(run("!!(flight.sequence?.kind==='dock'||flight.autoMode==='dock'&&flight.auto===port.id||p.port===ferryName)"),!cancel);
  }
+});
+
+test('a carrier round starts a five-second sectional breakup that resumes without repeating the blasts',()=>{
+ const run=recoveryFlight();
+ run(`flight.pos=V.add(mouth,[4500,0,0]);waitFor('carrierWake');
+ const state=()=>expeditionState().prisonReturn,victim=()=>expeditionShip('recoveryCruiser0');
+ const carrier=()=>laneRoutePort(ferryName),impact=(from,damage)=>resolveVesselProjectile(
+  {source:from.id,damage,shieldDamage:0,weaponKind:'laser',vel:[1,0,0]},
+  {entity:victim(),point:victim().pos,mount:null},false,from);
+ victim().shield=0;impact(expeditionShip('ward'),1e5);const unrelated=!state().breaches&&!!victim();
+ impact(carrier(),12);const start=state().breaches.recoveryCruiser0;
+ const clips=[];soundAt=(name,pos,detail)=>{if(name==='explosion')clips.push({age:state().clock-start,...detail})};
+ const advance=age=>{while(state().clock-start+.001<age)tick()};
+ advance(1.6);again();impact(carrier(),1e5);const savedStart=state().breaches.recoveryCruiser0;
+ advance(4.9);const stillAlive=!!victim();advance(5.1);again();
+ const spans=clips.filter(q=>q.kind==='section').map(q=>q.age);
+ const gone=!victim()&&!!expeditionShip('recoveryCruiser1')&&expeditionState().lost.filter(k=>k==='recoveryCruiser0').length===1;`);
+ assert.ok(run('unrelated&&start===savedStart&&stillAlive&&gone'));
+ const spans=[...run('spans')];assert.equal(spans.length,4);
+ for(const [i,expected] of [1,1.5,2.5,4].entries())assert.ok(Math.abs(spans[i]-expected)<.101);
 });

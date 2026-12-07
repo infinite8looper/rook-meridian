@@ -744,6 +744,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
   }if(wardOnPad()&&!p.wardReply)answerWard('crew');launch(lastPortTab==='borderBrief');continue}
   if(!obj()&&(step()?.sphere&&(expeditionState().outerFlight||expeditionState().innerFlight)||expeditionLeg()==='rescueDeparture'&&expeditionState().vigilDeparture||
    expeditionLeg()==='rescuePrison'&&expeditionState().prisonArrival||expeditionLeg()==='rescueEscape'&&expeditionState().prisonEscape||
+   expeditionLeg()==='rescueHome'&&expeditionState().prisonReturn||
    ['yards','field','ice'].includes(expeditionLeg())&&(expeditionState().departure||expeditionState().glassContact||expeditionState().escapeCollar))){
    for(let t=0;t<900&&!obj();t++)updateFlight(.1);
   }
@@ -751,7 +752,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
   if(p.system!==p.mission.system){arrive(p.mission.system);continue}
   // Clear unrelated hostile traffic before fast-forwarding an authored encounter.
   for(const contact of world.filter(e=>!e.mission&&isHostile(e)))hurt(contact,1e5,1e5,'laser',false);
-  if(!objective)throw Error('Missing objective '+chapter+' / '+stage.kind);
+  if(!objective)throw Error('Missing objective '+chapter+' / '+stage.kind+' step '+p.mission.step+' '+(p.mission.expeditionState?.leg||'')+' '+(p.mission.expeditionState?.phase||''));
   const before=p.mission.step;
   if(stage.kind==='meet'){flight.pos=objective.pos.slice();for(let i=0;i<330&&step()?.kind==='meet';i++)updateLocalWorld(.1)}else if(stage.kind==='incident'){
    flight.pos=V.add(isarSite(),[-85,40,-200]);
@@ -11605,11 +11606,11 @@ test('the Meridian recovery saves the surviving escort at the gate and pays the 
  const tick=(dt=.2)=>{updateRadio(dt);updateRescueFlight(dt);};
  const mouth=slateSurveyPoint(...recoveryMouthFix);
  p.missiles=0;mode='dead';respawn();s=expeditionState();r=s.prisonReturn;`);
- assert.equal(run("!!s.homeCheckpoint&&dist(flight.pos,entry)<.01&&p.downriverBoats.lost[0]===1&&expeditionShip('cruiserEscort0').health===137&&!expeditionShip('cruiserEscort1')&&expeditionShip('selvedge0').missileStock===1&&expeditionShips().filter(e=>e.recoveryCapital).length===4&&expeditionShips().filter(e=>e.recoveryPursuit).length===6"),true);
+ assert.equal(run("!!s.homeCheckpoint&&dist(flight.pos,entry)<.01&&p.downriverBoats.lost[0]===1&&expeditionShip('cruiserEscort0').health===137&&!expeditionShip('cruiserEscort1')&&expeditionShip('selvedge0').missileStock===1&&expeditionShips().filter(e=>e.recoveryCapital).length===4&&expeditionShips().filter(e=>e.recoveryPursuit).length===3"),true);
  run("for(let i=0;i<120;i++)tick();flight.pos=V.add(mouth,[5001,0,0]);tick();");
  assert.equal(run("s.phase==='pursuit'&&!laneRoutePort(ferryName)"),true);
  run("flight.pos=V.add(mouth,[4999,0,0]);flight.cruise=true;flight.charge=1;tick();");
- assert.equal(run("s.phase==='challenge'&&!flight.cruise&&flight.throttle===0&&r.mouthAt!=null&&!!expeditionShip('mouthScreen3')"),true);
+ assert.equal(run("s.phase==='challenge'&&!flight.cruise&&flight.throttle===0&&r.mouthAt!=null&&!!expeditionShip('mouthScreen2')&&!expeditionShip('mouthScreen3')"),true);
  run("while(r.clock-r.mouthAt<29.6)tick();save();startPilot('classic');s=expeditionState();r=s.prisonReturn;");
  assert.equal(run("r.revealAt==null&&!laneRoutePort(ferryName)&&!!expeditionShip('mouthChoir3')"),true);
  run("tick(.6);const port=laneRoutePort(ferryName);");
