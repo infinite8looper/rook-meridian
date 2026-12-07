@@ -3,13 +3,55 @@
 const refineryPlateFinishes=[];
 function hullFinishForRefinery(serial){return refineryPlateFinishes[serial]??=hullFinish(hash('Hiryu pressure vessel/'+serial))}
 
+// The tube helper emits its side wall before the flat end faces. Interpolate
+// the side normals across each rolled section, keeping the separate cap and
+// flange edges sharp. Six-sided nuts keep their machined flats.
+function rolledRefineryTube(tube){
+ return (m,a,b,r0,r1,color,divisions=8,emission=0,angle=0)=>{
+  const first=m.n.length,r=Math.max(r0,r1),n=divisions<8?divisions:Math.max(divisions,r>=6?32:r>=4?24:divisions);
+  tube(m,a,b,r0,r1,color,n,emission,angle);
+  if(n<8)return;
+  const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],length=Math.hypot(dx,dy,dz);
+  if(length<1e-6)return;
+  const ax=dx/length,ay=dy/length,az=dz/length,slope=(r0-r1)/length,norm=Math.hypot(1,slope);
+  for(let i=first;i<first+n*18;i+=3){
+   const x=m.p[i]-a[0],y=m.p[i+1]-a[1],z=m.p[i+2]-a[2],h=x*ax+y*ay+z*az;
+   const rx=x-h*ax,ry=y-h*ay,rz=z-h*az,radius=Math.hypot(rx,ry,rz);
+   if(radius<1e-7)continue;
+   m.n[i]=(rx/radius+ax*slope)/norm;m.n[i+1]=(ry/radius+ay*slope)/norm;m.n[i+2]=(rz/radius+az*slope)/norm;
+  }
+ };
+}
+function refineryPressureHead(m,x,y,z,radius,rise,color,{join,cap}){
+ const bands=8,n=40,stop=Math.acos(.24);
+ const ring=theta=>Array.from({length:n},(_,i)=>{
+  const phi=2*Math.PI*i/n,r=radius*Math.cos(theta);
+  return [x+r*Math.cos(phi),y+rise*Math.sin(theta),z+r*Math.sin(phi)];
+ });
+ let last=ring(0);
+ for(let j=1;j<=bands;j++){
+  const next=ring(stop*j/bands),first=m.n.length;
+  join(m,last,next,color);
+  // The gradient of the ellipsoid supplies a continuous normal at every
+  // latitude, including the cylindrical tangent at the weld.
+  for(let k=first;k<m.n.length;k+=3){
+   const nx=(m.p[k]-x)/(radius*radius),ny=(m.p[k+1]-y)/(rise*rise),nz=(m.p[k+2]-z)/(radius*radius),l=Math.hypot(nx,ny,nz);
+   m.n[k]=nx/l;m.n[k+1]=ny/l;m.n[k+2]=nz/l;
+  }
+  last=next;
+ }
+ cap(m,last,color,0,[x,y,z]);
+ return last[0][1];
+}
+
 // These workshops are mounted on saddles between the fore gun seats and the
 // first freight manifold. Y points out from the hull. Z follows the vessel.
 function refineryWorkshopPose(serial,bank){
  const a=bank*Math.PI+.76+(serial%4-1)*.09,normal=[Math.cos(a),Math.sin(a),0];
  return {pos:[normal[0]*101,normal[1]*101,-117],basis:[[normal[1],-normal[0],0],normal,[0,0,1]]};
 }
-function buildRefineryWorkshop(serial,bank,fine,{mesh,box,tube}){
+function buildRefineryWorkshop(serial,bank,fine,{mesh,box,tube,join,cap}){
+ if(fine)tube=rolledRefineryTube(tube);
  const m=mesh(),variant=(serial+bank)%3,deck=17;
  const enamel=['#b17c4e','#b19e73','#879f94','#a2755c','#9b9f96'][(serial*7+bank)%5];
  const graphite='#39474b',steel='#829496',flange='#b5b5a5',brass='#b7854e',insulation='#c4bb9e';
@@ -41,9 +83,14 @@ function buildRefineryWorkshop(serial,bank,fine,{mesh,box,tube}){
   const top=deck+height;
   vertical(x,z,deck,deck+3,rad+2,rad+2,graphite);
   vertical(x,z,deck+3,deck+8,rad*.72,rad,enamel);
-  vertical(x,z,deck+8,top-4,rad,rad,enamel,fine?24:12);
-  vertical(x,z,top-4,top-1.4,rad,rad*.82,insulation);
-  vertical(x,z,top-1.4,top,rad*.82,rad*.43,insulation);vertical(x,z,top,top+1,rad*.43,rad*.24,flange);
+  vertical(x,z,deck+8,top-4,rad,rad,enamel,fine?40:12);
+  if(fine){
+   const neck=refineryPressureHead(m,x,top-4,z,rad,4.5,insulation,{join,cap});
+   vertical(x,z,neck-.02,top+1,rad*.24,rad*.24,flange,24);
+  }else{
+   vertical(x,z,top-4,top-1.4,rad,rad*.82,insulation);
+   vertical(x,z,top-1.4,top,rad*.82,rad*.43,insulation);vertical(x,z,top,top+1,rad*.43,rad*.24,flange);
+  }
   for(const y of [deck+8,top-6])vertical(x,z,y,y+.9,rad+.6,rad+.6,flange);
   if(!fine)continue;
   // Longitudinal seams, packing collars and the valve spindle are separate
@@ -108,6 +155,13 @@ float foundryNoise(vec2 p){
  return mix(mix(foundryHash(i),foundryHash(i+vec2(1,0)),f.x),
             mix(foundryHash(i+vec2(0,1)),foundryHash(i+1.),f.x),f.y);
 }
+float refineryNoise3(vec3 p){
+ // Vary each depth slice independently. Sampling in metres keeps the
+ // weathering scale consistent on curved caps and differently oriented pipes.
+ float z=floor(p.z),f=fract(p.z);f=f*f*(3.-2.*f);
+ vec2 a=vec2(z*17.31,z*31.47),b=a+vec2(17.31,31.47);
+ return mix(foundryNoise(p.xy+a),foundryNoise(p.xy+b),f);
+}
 float refineryCastShadow(vec3 p,vec3 localRay){
  if(refineryFinish.y==1.)return 1.;
  // World light direction enters in the ship's local frame. Intersect the two
@@ -161,8 +215,12 @@ void refinerySurface(vec3 p,vec3 n,vec3 base,out vec3 surface,out float roughnes
   float bright=smoothstep(.43,.68,max(base.r,base.g));
   float brass=smoothstep(.04,.21,base.r-base.b);
   bare=bright*(.82-.40*brass);
-  float streak=foundryNoise(vec2(v.x*.42,v.y*.075)+s.yx);
-  float oxidation=smoothstep(.54,.76,film*.56+streak*.32+grit*.12);
+  vec3 metalPoint=p+vec3(s,s.y*.73);
+  broad=refineryNoise3(metalPoint*.19);
+  scale=refineryNoise3(metalPoint*.64+vec3(2.,4.,1.));
+  grit=refineryNoise3(metalPoint*1.83);
+  grain=refineryNoise3(metalPoint*3.17);
+  float oxidation=smoothstep(.55,.78,broad*.53+scale*.32+grit*.15);
   surface=mix(base,mix(vec3(.29,.25,.19),vec3(.32,.40,.37),brass),oxidation*(.33+.22*brass));
   surface*=.73+.44*broad+.11*grit;bare*=1.-oxidation*.62;
  }

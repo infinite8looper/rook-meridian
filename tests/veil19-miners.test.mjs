@@ -97,3 +97,24 @@ test('service skids, fitted pipes and seeded plates preserve every original bert
   }
  }return true})()`));
 });
+test('near pressure heads have continuously changing normals, with a flat machined rim and a cheaper far mesh',()=>{
+ const run=survey();
+ const samples=JSON.parse(run(`(()=>{const data=Landmarks.refineryWorkshop(13,0,true),far=Landmarks.refineryWorkshop(13,0,false);
+  // The first vessel on this skid is centred at (-6,-14), with a 6 m radius.
+  const latitudes=new Set(),azimuths=new Set(),barrelNormals=new Set();let hardRim=false,minAlignment=1;
+  for(let i=0;i<data.p.length;i+=3){
+   const x=data.p[i]+6,z=data.p[i+2]+14,y=data.p[i+1],r=Math.hypot(x,z),ny=data.n[i+1];
+   if(Math.abs(y-25)<1e-6&&Math.abs(r-6)<1e-6){
+    if(Math.abs(ny)>.999)hardRim=true;
+    if(Math.abs(ny)<.001)barrelNormals.add(Math.atan2(data.n[i+2],data.n[i]).toFixed(4));
+   }
+   const dy=y-46;if(dy<=.1||dy>=4.35||Math.abs((r/6)**2+(dy/4.5)**2-1)>1e-6)continue;
+   const expected=V.unit([x/36,dy/20.25,z/36]);
+   minAlignment=Math.min(minAlignment,V.dot(expected,data.n.slice(i,i+3)));
+   latitudes.add(y.toFixed(4));azimuths.add(Math.atan2(z,x).toFixed(4));
+  }
+  return JSON.stringify([latitudes.size,azimuths.size,barrelNormals.size,hardRim,minAlignment,far.p.length/data.p.length]);
+ })()`));
+ assert.ok(samples[0]>=6&&samples[1]>=40&&samples[2]>=40);
+ assert.ok(samples[3]&&samples[4]>.99999&&samples[5]<.22);
+});

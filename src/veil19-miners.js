@@ -141,6 +141,7 @@ function buildVeil19PressureHull(fine,{mesh,join,recess,quad,tube}){
  return m;
 }
 function buildVeil19Pipework(fine,{mesh,box,tube}){
+ if(fine)tube=rolledRefineryTube(tube);
  const m=mesh(),steel='#71858b',slate='#40545f',oxide='#a16d4c',light='#b9b3a1',copper='#a78868';
  const circle=(a,r,z)=>[r*Math.cos(a),r*Math.sin(a),z];
  // Exposed longitudinal feed pipes, heat exchangers and inspection manifolds.
