@@ -11,6 +11,7 @@ function selvedgeLoadout(heavy){
   mineStock:heavy?20:5,torpedoStock:heavy?2:0,selvedgeTube:heavy,vesselClass:heavy?'Vigil heavy fighter':'Concord light fighter'};
 }
 function buildBadlandsWatch(s){
+ if(s.vigilFold?.watchDeparted)return;
  const watch=surveyFormation([25592,0,73980],[-.35,0,.85,0]),guard=selvedgeLoadout(true);
  const freshWatch=!expeditionShip('selvedge0');
  for(const [i,name] of selvedgeNames.entries()){
@@ -130,9 +131,32 @@ function badlandsFoldOrders(s){
  if(s.phase==='open')return ['Enter the inner Badlands fold.','The far end is five kilometres below this one.'];
  return ['Fly to the inner Badlands fold.','Strider is taking Selvedge flight to collect his cruisers.'];
 }
+function striderWatchMember(e){
+ return e&&(e.expeditionRole==='striderFighter'||(e.expeditionRole&&e.watchSlot!=null));
+}
+function updateStriderWatchLife(s,beats){
+ const r=s.vigilFold;
+ if(!beats||r.splitAt==null||r.watchDeparted)return;
+ const captain=expeditionShip('striderFighter');
+ if(!captain)return;
+ const delta=V.sub(captain.pos,flight.pos),range=V.len(delta);
+ const forward=V.basis(flight.yaw,flight.pitch,flight.roll)[2];
+ if(range<=2500||(range<=4000&&V.dot(forward,delta)>=range*Math.cos(35*Math.PI/180))){
+  r.watchLife=50;return;
+ }
+ const rate=Math.min(15,1+(range-2500)*.01);
+ r.watchLife=(r.watchLife??50)-rate*beats;
+ if(r.watchLife>=0)return;
+ r.watchLife=0;
+ if(striderWatchMember(target())||(flight.autoMode==='formation'&&striderWatchMember(getE(flight.auto))))return;
+ r.watchDeparted=true;
+ for(const e of expeditionShips())if(striderWatchMember(e)){e.dead=true;delete s.ships[e.expeditionRole]}
+ save();
+}
 function updateBadlandsFold(s,dt){
  const r=s.vigilFold,hole=rescuePortal();if(mode!=='flight'||transit)return;
- r.clock+=dt;
+ const previousBeat=Math.floor(r.clock);r.clock+=dt;
+ updateStriderWatchLife(s,Math.floor(r.clock)-previousBeat);
  if(r.clock>=7)queueFlightOrders(r,'package','away','brim');
  if(s.phase==='start'&&r.heard.includes('brim')){
   r.splitAt=r.clock;rescuePhase('course');
@@ -167,13 +191,13 @@ function moveBadlandsFold(e,s,dt){
   return true;
  }
  if(e===captain){
-  const relay=slateSurveyPoint(-16419,0,75074),approach=V.unit(V.sub(laneRoutePort('Buffalo Base').pos,relay));
+  const relay=world.find(q=>q.cressetRelay).pos,approach=V.unit(V.sub(laneRoutePort('Buffalo Base').pos,relay));
   const speed=Math.min(680,105+36*(r.clock-r.splitAt));
   if(!r.clearedQuay){
    // The direct turn from the assembly point to the relay cuts through the mining rock.
    // Drop the whole formation beneath the crane before laying in the westbound course.
    if(steerPatrol(e,slateSurveyPoint(25750,-490,74340),speed,dt)){r.clearedQuay=true;save()}
-  }else steerPatrol(e,V.add(relay,V.mul(approach,900)),speed,dt);
+  }else steerPatrol(e,V.add(relay,V.mul(approach,1000)),speed,dt);
  }else{
   followWingSlot(e,dt,frostlineWingOffset(badlandsSlots[e.watchSlot+1]),captain);
  }

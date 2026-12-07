@@ -161,3 +161,26 @@ test('the Frostline score follows the transmitted warning and attack order acros
  assert.equal(run('JSON.stringify([opening,warning,resumed,underOrders,battle,returned])'),
   JSON.stringify([[false,false],[true,false],[true,false],[true,false],[false,true],[false,true]]));
 });
+
+test('the live sentry calls inside 9 km; Kade and Ward form their own gate approach on the attack order',()=>{
+ const run=rendezvousPilot();
+ run(`r.heard.push('fence');cross();loadRecord('campaign-33105');
+ const sentry=expeditionShip('gateWatch0');sentry.pos=V.add(sentry.pos,[800,0,0]);
+ flight.pos=V.add(sentry.pos,[0,9000,0]);updateFrostlineConvoy(s,0);const edge=s.phase;
+ flight.pos=V.add(sentry.pos,[0,8999,0]);updateFrostlineConvoy(s,0);
+ until(()=>r.breakAt!=null);
+ const gate=rescueGate(),guardOrder=()=>{
+  moveRescueShip(expeditionShip('kade'),.05);moveRescueShip(expeditionShip('ward'),.05);
+ };
+ const x=V.unit(V.sub(expeditionShip('kade').pos,gate.pos));reopen();
+ for(let i=0;i<1500;i++)guardOrder();
+ const k=expeditionShip('kade'),w=expeditionShip('ward'),gap=dist(k.pos,gate.pos);
+ const watchSeat=mountToWorld([45,0,-14],k.pos,V.basis(k.yaw,k.pitch,k.roll),1);
+ const inFormation=w.slotLeader===k.id&&dist(w.pos,watchSeat)<.1;
+ const course=V.dot(x,V.unit(V.sub(k.pos,gate.pos)));
+ rescuePhase('codes');for(let i=0;i<30;i++)moveRescueShip(k,.05);
+ const codesGap=dist(k.pos,gate.pos);`);
+ assert.equal(run('edge'),'fence');
+ assert.ok(run('Math.abs(gap-1000)<.1&&inFormation&&course>.999'));
+ assert.ok(run('Math.abs(codesGap-900)<.1'));
+});

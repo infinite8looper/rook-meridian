@@ -186,8 +186,8 @@ function updateFrostlineConvoy(s,dt){
   r.approachOrder=true;notify('Follow the cruisers through the cleared mine passage.');save();
  }
  if(leader&&dist(leader.pos,gate.pos)<=12000)r.inRange=true;
- const defenders=slateSurveyPoint(79750,100,13012);
- if(dist(flight.pos,defenders)<=9000){
+ const defenders=expeditionShip('gateWatch0')?.pos||slateSurveyPoint(79750,100,13012);
+ if(dist(flight.pos,defenders)<9000){
   if(r.gateWatch){r.contactAt=r.clock;rescuePhase('prototypes')}else if(r.inRange)rescuePhase('prototypes','guards');
  }
 }

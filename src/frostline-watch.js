@@ -123,9 +123,24 @@ function moveFrostlineWatch(e,s,dt){
  }
  if(e.expeditionFoe)return null;
  if(r.unlockedAt!=null){assembleFrostlineFlight(e,r,gate,dt);return true}
- if(s.phase==='codes'&&role==='kade'){
-  const approach=V.unit(V.sub(slateSurveyPoint(78051,319,13230),gate.pos));
-  steerPatrol(e,V.add(gate.pos,V.mul(approach,900)),360,dt);return true;
+ if(s.phase==='codes'&&role==='kade'||s.phase==='prototypes'&&r.breakAt!=null&&(role==='kade'||role==='ward')){
+  if(role==='kade'){
+   const standOff=s.phase==='codes'?900:1000;
+   if(toGate>standOff){
+    const outward=V.mul(V.sub(e.pos,gate.pos),1/toGate);
+    steerPatrol(e,V.add(gate.pos,V.mul(outward,standOff)),360,dt);
+   }else e.vel=[0,0,0];
+  }else{
+   const kade=expeditionShip('kade');if(!kade)return false;
+   followWingSlot(e,dt,frostlineWingOffset(badlandsSlots[1]),kade);
+  }
+  const foe=frostlineGateTarget(e,s);
+  if(foe){
+   const aim=V.unit(V.sub(foe.pos,e.pos));
+   prepareNpc(e);e.fire-=dt;
+   updateNpcEquipment(e,aim,dt,foe);fireCombatSalvo(e,foe.pos,foe,dt);
+  }
+  return true;
  }
  if(r.breakAt==null||s.phase==='fence'){
   if(e.arrayEscort||e.rescueCapital)return moveFrostlineConvoy(e,s,dt);

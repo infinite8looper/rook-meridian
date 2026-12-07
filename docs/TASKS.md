@@ -7,7 +7,9 @@ For the original player requests, concrete implementation approaches and visual 
 
 - [x] Compare every wingman in the Zone 21 checkpoint with the original fighter and cruiser seats. Check the ten-second delay, the separate mine turns and a Continue during the delay. The flight regressions are in `tests/frostline-campaign-checkpoint.test.mjs`.
 - [x] Take the lower Badlands fold during the collector briefing with the wing still astern. Save during alignment and again during passage, then verify both newly spawned wingmates at the lower mouth. The original Texas departure still has its own escort requirement.
-- [ ] Follow Strider all the way to the Ithaca approach after the split. Verify the destination, his physical arrival and what happens to each accompanying fighter while Rook remains in the system.
+- [x] Follow Strider and all four watch fighters to the 1,000 m Ithaca approach. Verify the observed hold, unobserved group expiry, Continue during both and independent F3. The original destination has no docking sphere. See `tests/badlands-relay.test.mjs`.
+- [x] Fly Kade and Ward’s two-ship attack formation. Check the live sentry’s 9 km boundary, the 1,000 m attack approach, Ward’s wing seat, the saved course and the 900 m hacking approach.
+- [ ] Reproduce the mission warnings for leaving Kade outside 4 km during the attack and code entry. The retail mission gives these separate failure strings (24196 and 24197) and removes the combat warning on gate clearance. Verify the warning cadence and grace period before changing when a pilot can fail.
 
 ## Visual review across the game
 
