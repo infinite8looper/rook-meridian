@@ -1212,7 +1212,13 @@ class SpaceRenderer{
    gl.bindTexture(gl.TEXTURE_2D,atlas||this.white);gl.uniform1i(this.loc(p,'surfaceAtlas'),6);
    gl.uniform1f(this.loc(p,'atlasReady'),atlas?1:0);
   }
-  gl.activeTexture(gl.TEXTURE0);gl.drawArrays(gl.TRIANGLES,0,obj.count)
+  gl.activeTexture(gl.TEXTURE0);
+  // At astronomical distances both hemispheres can quantize to the same
+  // depth. In this +Z camera the outward, visible faces project clockwise.
+  const exteriorGlobe=orbital&&dist(this.cam.eye,pos)>scale[0];
+  if(exteriorGlobe){gl.enable(gl.CULL_FACE);gl.frontFace(gl.CW)}
+  gl.drawArrays(gl.TRIANGLES,0,obj.count);
+  if(exteriorGlobe){gl.frontFace(gl.CCW);gl.disable(gl.CULL_FACE)}
  }
  glow(p,color,size){this.particles.push(...p,...(typeof color==='string'?rgb(color):color),size)}
  beam(from,to,color,width=.3,tractor=false){if(!this.rays)this.rays=[];this.rays.push({from,to,color,width,tractor})}

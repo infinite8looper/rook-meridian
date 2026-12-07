@@ -41,7 +41,7 @@ function spawnAsterHoleGroup(zone,state,capacity,role){
   const next=wander?asterGuardPoint(group,leg,center):portward?port.pos:hole.pos;
   const axis=V.unit(V.sub(next,home)),yaw=Math.atan2(axis[0],axis[2]),pitch=Math.asin(axis[1]),basis=V.basis(yaw,pitch);
   const seats=Array.from({length:count},(_,slot)=>slot?mountToWorld(asterZonerSeats[slot-1],home,basis,1):home);
-  if(seats.some(pos=>dist(pos,flight.pos)<750||dist(pos,center)>zone.radius||world.some(q=>!q.dead&&!q.docked&&dist(q.pos,pos)<(q.r||0)+100)))continue;
+  if(asterArrivalExcluded(seats[0])||seats.some(pos=>dist(pos,flight.pos)<750||dist(pos,center)>zone.radius||world.some(q=>!q.dead&&!q.docked&&dist(q.pos,pos)<(q.r||0)+100)))continue;
   state.next++;
   for(const [slot,pos] of seats.entries()){
    const e=zone.create(role,slot,group,pos);
@@ -56,10 +56,10 @@ function spawnAsterHoleGroup(zone,state,capacity,role){
  }
 }
 function updateAsterHoleTraffic(dt){
- if(!chartedAster()||p.port||p.mission||transit||warp||flight.sequence)return;
+ if(!chartedAster()||p.port||transit||warp||flight.sequence||!asterCivilianFlight())return;
  const zone=insideAsterCobalt(flight.pos)?asterCobaltPocket:insideAsterGalileo(flight.pos)?asterGalileoPocket:null;
  if(!zone)return;
- const state=p.asterTraffic??={wait:15,next:0},clock=zone.clock;
+ const blocked=asterBattleAtPilot(),state=p.asterTraffic??={wait:15,next:0},clock=zone.clock;
  state[clock]=(state[clock]??10)-dt;
  if(state[clock]>0)return;
  state[clock]=10;
@@ -69,7 +69,7 @@ function updateAsterHoleTraffic(dt){
   if(dist(e.pos,flight.pos)<=2500&&isHostile(e))foes++;
  }
  // Both tables contain only unlawful candidates. Neither reaches the four-lawful restriction.
- if(near>=9||foes>=zone.battle||!foes&&state[zone.relief]>0)return;
+ if(blocked||near>=9||foes>=zone.battle||!foes&&state[zone.relief]>0)return;
  const roll=Math.random(),draw=zone.encounters.find(([,upper])=>roll<upper);
  if(draw)spawnAsterHoleGroup(zone,state,9-near,draw[0]);
 }

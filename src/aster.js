@@ -41,6 +41,11 @@ registerNativeWrecks('Kepler',{offset:[10255,50,3225],wreckFuseDamage:retailGunD
 ]);
 const asterPoint=pos=>nativeWreckPoint('Kepler',pos);
 function chartedAster(){return p.system==='Kepler'&&chartedOuterWrecks()}
+function asterCivilianFlight(){return !p.mission||p.mission.source==='job'&&p.mission.asterFieldTraffic===true}
+function asterBattleAtPilot(){
+ return !!p.mission&&boardBattleExclusions('asterBattleSites').some(site=>dist(flight.pos,site)<10000);
+}
+function asterArrivalExcluded(pos){return p.mission?.asterBattleSites?.some(site=>dist(pos,site)<10000)}
 const asterCoils=[
  [20567,-13839,0,32,0],[17719,-20777,0,22,0],[14870,-27715,0,22,0],[12021,-34653,0,12,0],
  [24834,31942,40,6,0],[24069,23950,-40,49,-30],[23305,16489,0,6,0],[22541,9028,0,16,0],[21777,1567,0,-9,0]

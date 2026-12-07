@@ -2,6 +2,12 @@
 
 The measurements below belong to the test runs described. Their illustrations show the corresponding gameplay in the current Pages build.
 
+### Flying past Hearth’s limb, December 7
+
+Use New York free flight in chase view at 1280 × 720. Place the camera on the ray from Hearth in direction `normalize([-0.57,-0.03,-1])`, with the pilot facing +Z. Hold the simulation clock steady and move the camera from 5.00001 to 4.99999 planet radii. Repeat at 3.00001 and 2.99999 radii. The 42 km planet gives 0.84 m between the two positions in each pair. At five radii the old Canvas clip cut off the outer coast. At three radii the switch between unrelated texture grids moved coastlines across the disc.
+
+The current Canvas horizon follows the sphere's projected tangent ellipse. New terrain grid lines grow between existing meridians and parallels. In the same 505 × 475 patch of each pair, the number of pixels with a channel change greater than 10/255 fell from 14,904 to 40 at five radii and from 54,906 to four at three radii. WebGL also showed flickering on the distant limb where the rear hemisphere could occupy the same depth values as the visible side. Culling the rear faces reduced that count from 4,205 to 747 at five radii. View the captures and actual camera coordinates under `dist/review/orbital-limb/`. The analytic regression in `tests/orbital-limb.test.mjs` compares projected points to the tangent rays in portrait and landscape, on and off the optical axis.
+
 ### Foundry freight formation, December 5
 
 The starter pilot fought the six Rogues for 194 seconds and received credit for five kills. Covering the escape took 98 seconds and 22.66 km. All three ships arrived and the pilot spent both legs at 67 hull without a death or checkpoint reset. Later in the same flight, the pilot lost all shields and reached 62 hull while defending Kestrel Four. These timings precede the revised Rogue gun profile.

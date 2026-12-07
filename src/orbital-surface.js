@@ -155,6 +155,17 @@ function orbitalLimb(eye,center,radius){
   return V.add(origin,V.add(V.mul(right,ringRadius*Math.cos(a)),V.mul(up,ringRadius*Math.sin(a))));
  });
 }
+// Intersect the sphere's cone of tangent rays with the image plane. Away
+// from the optical axis its centre shifts and the radial diameter stretches.
+function orbitalLimbEllipse(renderer,obj){
+ const {canvas,cam,lens}=renderer,offset=V.sub(obj.pos,cam.eye),r=obj.scale[0];
+ const [x,y,z]=cam.basis.map(axis=>V.dot(offset,axis));
+ if(z<=r+.21)return null;
+ const focal=canvas.height/(2*lens[1]),depth=(z-r)*(z+r);
+ const minor=r*focal/Math.sqrt(depth),major=minor*Math.sqrt(1+(x*x+y*y)/depth);
+ return {x:canvas.width/2+focal*x*z/depth,y:canvas.height/2-focal*y*z/depth,
+  major,minor,angle:Math.atan2(-y,x)};
+}
 // The planet's material is painted first. A projected light map multiplies it
 // by the two coloured directional terms through the same clipped silhouette.
 function paintOrbitalLightMap(renderer,o,box){
@@ -189,11 +200,16 @@ function drawCanvasGlobe(renderer,o){
  const ctx=renderer.ctx,w=renderer.canvas.width,h=renderer.canvas.height,radius=o.scale[0];
  const eye=renderer.cam.eye,delta=V.sub(o.pos,eye),distance=V.len(delta);
  const x=o.proj.x*w,y=o.proj.y*h,projected=Math.max(.55,radius*h/(2*renderer.lens[1]*Math.max(.2,o.proj.z)));
- const near=distance>radius&&distance<radius*5;
- if(!near&&o.proj.z<=.2)return;
+ if(o.proj.z+radius<=.21)return;
+ const ellipse=orbitalLimbEllipse(renderer,o);
  let bounds=[x-projected,y-projected,x+projected,y+projected];
  ctx.save();ctx.beginPath();
- if(near){
+ if(ellipse){
+  const {x:cx,y:cy,major,minor,angle}=ellipse,cos=Math.cos(angle),sin=Math.sin(angle);
+  const dx=Math.hypot(major*cos,minor*sin),dy=Math.hypot(major*sin,minor*cos);
+  bounds=[cx-dx,cy-dy,cx+dx,cy+dy];
+  ctx.ellipse(cx,cy,major,minor,angle,0,2*Math.PI);
+ }else if(distance>radius){
   const limb=orbitalLimb(eye,o.pos,radius);
   const points=renderer.clipFace(limb,limb.map(v=>renderer.project(v).z),.21);
   if(points.length<3){ctx.restore();return}
@@ -204,15 +220,21 @@ function drawCanvasGlobe(renderer,o){
  // Paint all layers inside this same silhouette, including the fog at the limb.
  const name=o.texture.split('/').pop().replace('planet-','disc-'),path='art/'+name;
  const im=worldMaps.has(o.texture)||o.texture==='art/planet-greyhaven.webp'?null:Art.image(path),opacity=im?Art.opacity(path):0;
- if(opacity<1||near){
-  let fill='#0e1e2b';
-  if(o.proj.z>.2){
-   fill=ctx.createRadialGradient(x-projected*.45,y-projected*.45,projected*.1,x,y,projected);
-   fill.addColorStop(0,o.color);fill.addColorStop(1,'#0e1e2b');
-  }
-  ctx.fillStyle=fill;ctx.fillRect(0,0,w,h);
+ let fill='#0e1e2b';
+ if(o.proj.z>.2){
+  fill=ctx.createRadialGradient(x-projected*.45,y-projected*.45,projected*.1,x,y,projected);
+  fill.addColorStop(0,o.color);fill.addColorStop(1,'#0e1e2b');
  }
- if(im&&opacity>0&&o.proj.z>.2){ctx.globalAlpha=opacity;ctx.drawImage(im,x-projected,y-projected,2*projected,2*projected);ctx.globalAlpha=1}
+ ctx.fillStyle=fill;ctx.fillRect(0,0,w,h);
+ if(im&&opacity>0&&o.proj.z>.2){
+  ctx.globalAlpha=opacity;
+  if(ellipse){
+   ctx.save();ctx.translate(ellipse.x,ellipse.y);ctx.rotate(ellipse.angle);
+   ctx.scale(ellipse.major,ellipse.minor);ctx.rotate(-ellipse.angle);
+   ctx.drawImage(im,-1,-1,2,2);ctx.restore();
+  }else ctx.drawImage(im,x-projected,y-projected,2*projected,2*projected);
+  ctx.globalAlpha=1;
+ }
  drawCanvasPlanetSurface(renderer,o);
  if(o.lights)paintOrbitalLightMap(renderer,o,bounds);
  if(renderer.fog?.density){
@@ -285,9 +307,15 @@ function drawCanvasPlanetSurface(renderer,o){
   }
   c.fill();
  };
- c.save();const rings=ratio>3?5:11,sectors=ratio>3?20:36,center=vertex(0,0);let prev=Array(sectors).fill(center);
+ // New meridians and parallels grow out of the existing grid. The old
+ // 5 × 20 and 11 × 36 grids put the same coastline at different pixels the
+ // instant the pilot crossed three planetary radii.
+ const subdivision=smoothStep(clamp((5.5-ratio)/2.5,0,1));
+ const rings=subdivision>0?10:5,sectors=rings*4;
+ const fraction=(i,count)=>(subdivision>0&&i%2?i-1+subdivision:i)/count;
+ c.save();const center=vertex(0,0);let prev=Array(sectors).fill(center);
  for(let row=1;row<=rings;row++){
-  const angle=limb*(row/rings)**1.55,ring=Array.from({length:sectors},(_,i)=>vertex(angle,2*Math.PI*i/sectors));
+  const angle=limb*fraction(row,rings)**1.55,ring=Array.from({length:sectors},(_,i)=>vertex(angle,2*Math.PI*fraction(i,sectors)));
   for(let i=0;i<sectors;i++){const j=(i+1)%sectors;draw(prev[i],ring[i],ring[j]);if(row>1)draw(prev[i],ring[j],prev[j]);}
   prev=ring;
  }
