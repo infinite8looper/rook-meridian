@@ -41,7 +41,7 @@ function spawnAsterHoleGroup(zone,state,capacity,role){
   const next=wander?asterGuardPoint(group,leg,center):portward?port.pos:hole.pos;
   const axis=V.unit(V.sub(next,home)),yaw=Math.atan2(axis[0],axis[2]),pitch=Math.asin(axis[1]),basis=V.basis(yaw,pitch);
   const seats=Array.from({length:count},(_,slot)=>slot?mountToWorld(asterZonerSeats[slot-1],home,basis,1):home);
-  if(asterArrivalExcluded(seats[0])||seats.some(pos=>dist(pos,flight.pos)<750||dist(pos,center)>zone.radius||world.some(q=>!q.dead&&!q.docked&&dist(q.pos,pos)<(q.r||0)+100)))continue;
+  if(seats.some(pos=>asterArrivalExcluded(pos)||dist(pos,flight.pos)<750||dist(pos,center)>zone.radius||world.some(q=>!q.dead&&!q.docked&&dist(q.pos,pos)<(q.r||0)+100)))continue;
   state.next++;
   for(const [slot,pos] of seats.entries()){
    const e=zone.create(role,slot,group,pos);

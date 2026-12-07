@@ -62,7 +62,7 @@ function transitStart(e){if(transit||warp)return;const restriction=concordGateRe
  if(lane){boardExpeditionLane(e,mate);boardBellLane(e);followEscapeLane(e);transit.align=0;transit.end=V.add(to,V.mul(d,95));transit.duration=1+dist(from,transit.end)/1200;transit.startVelocity=flight.vel.slice();transit.startYaw=flight.yaw;transit.startPitch=flight.pitch;transit.startRoll=flight.roll;
   if(e.gridRings){transit.gridRide=gridLaneRide(e,from,flight.vel,transit.end,d,60);transit.duration=transit.gridRide.duration}
  }
- if(lane)enterBorderLane(e);
+ if(lane){enterBorderLane(e);populateAsterLaneEnd(e,mate)}
  if(surveyedHolePassage(e)||surveyedBuiltGate(e)){
   Art.cache('art/transit-filaments.webp');
   transit=solarPassage(e,hole?'out':'launch');
@@ -295,6 +295,7 @@ function finishPortalTransit(t){
   if(t.e.destination==='Cambridge')p.scholarsReachSurvey=1;
   if(t.e.destination==='Magellan'&&(p.slot==='free'||p.mission?.outlaw?.collector?.cleared))p.wayfarerSurvey=1;
   if(bellCrossing(t.e))finishBellLeg();else if(expeditionCrossing(t.e))finishExpeditionLeg();else if(ashbyCrossing(t.e)||outlawCrossing(t.e))progressStage();arrive(t.e.destination,{e:t.e,previous,axis:t.axis,holePassage:t.passagePhase==='out'});
+  populateAsterArrival(flight.pos);
   const receiving=t.passagePhase==='out'&&world.find(e=>e.kind===t.e.kind&&e.destination===previous&&e.portalIndex===t.e.portalIndex);
   if(surveyedHolePassage(receiving)||surveyedBuiltGate(receiving)){
    transit=solarPassage(receiving,'in',flight.pos.slice(),t.tunnelSeed);
@@ -796,7 +797,7 @@ function joinFormationLane(leader,entry){
   // the same trailing slot as a pilot who requests this coil directly.
   maneuver('dock',entry);return false;
  }
- coupleFormation(leader,entry);followEscapeLane(entry);rememberLocation(entry);sound('jump',{transit:'lane'});say('Lane coupling confirmed. Maintain formation.','Lane control');return true;
+ coupleFormation(leader,entry);populateAsterLaneEnd(entry,getE(lane.exit));followEscapeLane(entry);rememberLocation(entry);sound('jump',{transit:'lane'});say('Lane coupling confirmed. Maintain formation.','Lane control');return true;
 }
 function coupleFormation(leader,entry){
  const lane=leader.npcLane,f=flight;
@@ -843,7 +844,15 @@ function updatePlayerLane(dt){
  f.yaw=t.startYaw+normAngle(Math.atan2(t.axis[0],t.axis[2])-t.startYaw)*blend;f.pitch=t.startPitch+(Math.asin(clamp(t.axis[1],-1,1))-t.startPitch)*blend;f.roll=t.startRoll*(1-blend);f.direction=V.basis(f.yaw,f.pitch,f.roll);f.boost=true;
  if(foundryJammedAhead(t.e,t.axis,f.pos)){releaseDisruptedLane();return true}
  if(step()?.krell&&expeditionLeg()==='iceRun'&&expeditionState().phase==='divert'&&t.e===krellLane()&&cedarLaneBreak(t)){interruptKrellLane(t.e);return true}
- if(t.age>=t.duration){transit=null;f.boost=false;f.throttle=clamp(60/ship().speed,0,1);if(exitBorderLane(t.e))return true;save();if(exitAshbyLane(t.e)||finishIsarLane(t.e)||exitCustodyLane(t.e)||exitEscapeLane(t.e)||exitExpeditionLane(t.e)||exitWagerApproach(t.e)||exitYardApproach(t.e)||exitBellLane(t.e))return true;if(f.localCourse){f.localCourse.used.push(t.e.id,t.e.mate);advanceLocalCourse()}else say('Lane release confirmed. You have the controls.','Lane control');}
+ if(t.age>=t.duration){
+  transit=null;f.boost=false;f.throttle=clamp(60/ship().speed,0,1);
+  if(exitBorderLane(t.e))return true;
+  if(f.localCourse)f.localCourse.used.push(t.e.id,t.e.mate);
+  save();
+  if(exitAshbyLane(t.e)||finishIsarLane(t.e)||exitCustodyLane(t.e)||exitEscapeLane(t.e)||exitExpeditionLane(t.e)||exitWagerApproach(t.e)||exitYardApproach(t.e)||exitBellLane(t.e))return true;
+  if(f.localCourse)advanceLocalCourse();
+  else say('Lane release confirmed. You have the controls.','Lane control');
+ }
  return true;
 }
 

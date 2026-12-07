@@ -25,21 +25,25 @@ function coloradoCourier(slot='free'){
  return run;
 }
 for(const [slot,kind] of [['free','gate'],['classic','hole']]){
- test(slot+' courier activates Kepler on first '+kind+' entry and resumes its physical dispatch and guard patrol',()=>{
+ test(slot+' courier activates Kepler on first '+kind+' entry and restores the new population and its sealed dispatch during arrival',()=>{
   const run=coloradoCourier(slot);
   assert.ok(run("!p.visited.includes('Kepler')&&p.mission.asterFieldTraffic&&courierLoad()===1"));
-  run(`flyToKepler('${kind}');updateTransit(3.25);const incoming=flight.pos.slice();save();startPilot('${slot}')`);
+  run(`p.rep.Xenos=30;const original=Math.random;Math.random=()=>.15;
+   flyToKepler('${kind}');const residents=()=>world.filter(e=>e.asterTrade&&!e.dead);
+   const poses=()=>JSON.stringify(residents().map(e=>[e.asterSerial,e.asterTrade,e.pos,e.vel,e.health]));
+   const firstArrival=poses(),nextSerial=p.asterTraffic.next,initialClock=p.asterTraffic.heartbeat;
+   for(let i=0;i<65;i++)updateFlight(.05);
+   const beforeRestore=poses(),incoming=flight.pos.slice();save();startPilot('${slot}')`);
   assert.deepEqual(JSON.parse(run('JSON.stringify(shape())')),[11,3,9,0,4,6]);
   assert.ok(run("dist(incoming,flight.pos)===0&&transit?.passagePhase==='in'&&dist(laneRoutePort('Ames Research Station').pos,[-174,50,620])===0"));
-  run(`for(let i=0;i<60&&transit;i++)updateTransit(.1);
-   flight.pos=V.add(asterCobaltCenter,[0,1500,0]);p.rep.Xenos=30;
-   const guards=()=>world.filter(e=>e.asterCobalt&&!e.dead);
-   const original=Math.random;Math.random=()=>.15;
-   updateAsterPopulation(2.9);const quiet=!guards().length;updateAsterPopulation(.11);Math.random=original;
-   const pose=()=>JSON.stringify(guards().map(e=>[e.asterSerial,e.pos,e.vel,e.health]));
-   const before=pose();save();startPilot('${slot}');const resumed=before===pose();
-   look(world.find(e=>e.courierRelay));keyFlight('KeyO',{});`);
-  assert.ok(run("quiet&&guards().length===2&&resumed&&courierLoad()===1&&p.mission.courier.seal===seal&&p.mission.step===2"));
+  assert.ok(run('initialClock===3&&nextSerial>0&&beforeRestore!==firstArrival&&poses()===beforeRestore&&p.asterTraffic.next===nextSerial'));
+  run(`while(transit)updateFlight(.05);
+   const released=p.asterTraffic.next===nextSerial;const exitPos=flight.pos.slice();
+   const firstSeen=residents().filter(e=>dist(e.pos,exitPos)<5000);
+   look(firstSeen[0]);keyFlight('KeyO',{});
+   const read=!!firstSeen[0].scanReport;
+   Math.random=original;look(world.find(e=>e.courierRelay));keyFlight('KeyO',{});`);
+  assert.ok(run("released&&read&&courierLoad()===1&&p.mission.courier.seal===seal&&p.mission.step===2"));
  });
 }
 test('a Colorado job predating the Kepler survey keeps its original planetary chart and stored contract fix',()=>{
@@ -78,3 +82,26 @@ test('a lane convoy cannot materialize inside a battle sphere just across its bo
  `);
  assert.ok(run('pilotClear&&denied&&resumedConvoy?.npcLane&&dist(resumedConvoy.pos,lead.pos)<1e-8'));
 });
+
+for(const [south,gateward] of [[true,false],[false,true]]){
+ test('signed courier prepares the '+(south?'southern Ames':'northern gate')+' lane exit on coupling and resumes the ride once',()=>{
+  const run=coloradoCourier();run(`Math.random=()=>.15;flyToKepler('gate');while(transit)updateTransit(.05);
+   const entry=asterLaneEnd(${south},${!gateward}),exit=getE(entry.mate);
+   const bearing=V.unit(V.sub(exit.pos,entry.pos));flight.pos=V.sub(entry.pos,V.mul(bearing,6));
+   flight.yaw=Math.atan2(bearing[0],bearing[2]);flight.pitch=Math.asin(bearing[1]);flight.direction=V.basis(flight.yaw,flight.pitch);
+   flight.speed=flight.throttle=0;flight.vel=[0,0,0];focusId=entry.id;
+   const neighbor=getE(exit.gridRings[exit.gridIndex===0?1:exit.gridIndex-1]);
+   const expected=V.add(exit.pos,V.mul(V.unit(V.sub(exit.pos,neighbor.pos)),1200));
+   const start=p.asterTraffic.next,sameClock=p.asterTraffic.heartbeat,requests=[];
+   const realFill=populateAsterArrival;populateAsterArrival=pos=>{requests.push(pos.slice());return realFill(pos)};
+   keyFlight('F3',{});for(let i=0;i<120&&!transit;i++)updateFlight(.01);
+   const newer=()=>world.filter(e=>!e.dead&&e.asterGroup>=start);
+   const closeAtCoupling=newer().filter(e=>dist(e.pos,expected)<5000).length;
+   const beforeBeat=p.asterTraffic.heartbeat<=sameClock&&p.asterTraffic.heartbeat>2;
+   const finish=p.asterTraffic.next,renderState=()=>JSON.stringify([transit.age,flight.pos,flight.vel,newer().map(e=>[e.asterSerial,e.pos,e.vel,e.health])]);
+   for(let i=0;i<24;i++)updateFlight(.05);const flying=renderState();save();startPilot('free');const exact=renderState()===flying;
+   for(let i=0;i<800&&transit;i++)updateFlight(.05);const exitCount=p.asterTraffic.next;save();startPilot('free');`);
+  assert.ok(run('closeAtCoupling>0&&finish>start&&exact&&exitCount===finish&&p.asterTraffic.next===finish&&!transit&&beforeBeat&&requests.length===1&&dist(requests[0],expected)<1e-8'));
+  assert.ok(run('courierLoad()===1&&p.mission.courier.seal===seal&&dist(flight.pos,expected)<1200'));
+ });
+}

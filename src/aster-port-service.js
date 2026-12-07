@@ -113,7 +113,7 @@ function spawnAsterPortArrival(state,roles,fleet,double,outbound,port){
  for(const drift of [1,-1,2,-2]){
   const lead=mountToWorld([drift*270,180,320],ring.pos,basis,1);
   const places=roles.map((_,slot)=>slot?mountToWorld(asterWingSeat({faction:asterCarriers[fleet],asterSlot:slot,asterDouble:double}),lead,basis,1):lead);
-  if(asterArrivalExcluded(lead)||places.some(pos=>dist(flight.pos,pos)<750||world.some(q=>!q.dead&&!q.docked&&dist(q.pos,pos)<(q.r||0)+120)))continue;
+  if(places.some(pos=>asterArrivalExcluded(pos)||dist(flight.pos,pos)<750||world.some(q=>!q.dead&&!q.docked&&dist(q.pos,pos)<(q.r||0)+120)))continue;
   const group=state.next++;
   for(const [slot,pos] of places.entries()){
    const e=createAsterTrader(fleet,roles[slot],slot,group,double,outbound,pos);

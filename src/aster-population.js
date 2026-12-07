@@ -26,7 +26,7 @@ function asterZoneInView(zone,pos,basis){
  return Math.abs(V.dot(delta,basis[0]))*Math.cos(h)-z*Math.sin(h)<=radius&&
   Math.abs(V.dot(delta,basis[1]))*Math.cos(v)-z*Math.sin(v)<=radius;
 }
-function asterPopulationRequests(pos,basis){
+function asterPopulationNeighborhood(pos,basis){
  const near=[],ahead=[];
  let at=null;
  for(const zone of asterPopulationZones){
@@ -35,9 +35,12 @@ function asterPopulationRequests(pos,basis){
    near.push(zone);
    // An elongated "Tradelane" box has priority radius zero.
    if(distance<10&&(!at||(zone.radius||0)<(at.radius||0)))at=zone;
-  }else if(distance<=4000&&asterZoneInView(zone,pos,basis))ahead.push(zone);
+  }else if(basis&&distance<=4000&&asterZoneInView(zone,pos,basis))ahead.push(zone);
  }
- const others=near.filter(zone=>zone!==at);
+ return {at,others:near.filter(zone=>zone!==at),ahead};
+}
+function asterPopulationRequests(pos,basis){
+ const {at,others,ahead}=asterPopulationNeighborhood(pos,basis);
  let limit=at?.density||0;
  for(const zone of others)if(limit<Math.fround(.6)*zone.density)limit=zone.density;
  const requests=(at?[at,...others]:others).map(zone=>({zone,pos,limit}));
@@ -54,22 +57,71 @@ function spawnAsterPopulationRow(zone,state,role,pos){
   else spawnAsterPortFreight(state,Infinity,role==='zoner');
  }else spawnAsterHoleGroup(zone.name==='Nome'?asterCobaltPocket:asterGalileoPocket,state,Infinity,role);
 }
+function asterPopulationRelieved(zone,state){
+ return (!state.battleCount||state.battleCount<zone.battle)&&(state.calmAge==null||state.calmAge>=zone.relief);
+}
+function drawAsterPopulation(zone,pos,state,maxShips){
+ const pool=Object.entries(zone.weights);
+ let created=0;
+ while(pool.length&&created<maxShips){
+  let roll=Math.random()*pool.reduce((sum,[,weight])=>sum+weight,0);
+  const picked=pool.findIndex(([,weight])=>(roll-=weight)<=0),index=picked<0?pool.length-1:picked;
+  const first=world.length;
+  spawnAsterPopulationRow(zone,state,pool[index][0],pos);
+  // The instant population pass can draw a successful row again; blocked
+  // rows leave the pool. Each formation stays together if it exceeds its share.
+  const ships=world.slice(first).filter(isFlightVessel).length;
+  if(ships)created+=ships;
+  else pool.splice(index,1);
+ }
+ return created;
+}
 function tryAsterPopulation(request,state){
  const {zone,pos,limit}=request;
- if(asterArrivalExcluded(pos))return false;
- if(state.battleCount>0&&state.battleCount>=zone.battle)return false;
- if(state.calmAge!=null&&state.calmAge<zone.relief)return false;
+ if(asterArrivalExcluded(pos)||!asterPopulationRelieved(zone,state))return false;
  const count=world.filter(e=>isFlightVessel(e)&&dist(e.pos,pos)<=3750).length;
  if(count>=limit||Math.random()>=(limit-count)/zone.repop)return false;
- const pool=Object.entries(zone.weights),serial=state.next;
- while(pool.length){
-  let roll=Math.random()*pool.reduce((sum,[,weight])=>sum+weight,0);
-  const index=pool.findIndex(([,weight])=>(roll-=weight)<=0);
-  const [role]=pool.splice(index<0?pool.length-1:index,1)[0];
-  spawnAsterPopulationRow(zone,state,role,pos);
-  if(state.next!==serial)return true;
+ return drawAsterPopulation(zone,pos,state,1)>0;
+}
+// SpacePop::PopulateAround and PopulateArrival use only the occupied and nearby
+// zones. Unlike the periodic draw, single-player arrivals do not subtract the
+// existing traffic or roll a spawn chance (Populators.cpp:420–505).
+function populateAsterArrival(pos){
+ if(!chartedAster()||!asterCivilianFlight()||p.port)return;
+ const state=p.asterTraffic??={heartbeat:3,next:0};
+ if(state.heartbeat==null)return; // preserve the schedule of an older active visit
+ asterBattleAtPilot(); // arm an active job's site before testing the request position
+ if(asterArrivalExcluded(pos))return;
+ const {at,others}=asterPopulationNeighborhood(pos);
+ const zones=at?[at,...others]:others;
+ if(!zones.length)return;
+ const budget=Math.max(at?.density||0,...others.map(z=>Math.floor(.6*z.density)));
+ // Each raw weight is budget × mean repopulation time / zone repopulation
+ // time. The first two factors cancel when the weights are normalized.
+ const rate=zones.reduce((sum,z)=>sum+1/z.repop,0);
+ let total=0;
+ updateAsterCombat(state,0);
+ for(const zone of zones){
+  const target=Math.max(1,Math.fround(budget*Math.fround((1/zone.repop)/rate)));
+  let filled=0;
+  while(filled<target&&asterPopulationRelieved(zone,state)){
+   const ships=drawAsterPopulation(zone,pos,state,Math.floor(target));
+   if(!ships)break;
+   filled+=ships;
+   updateAsterCombat(state,0);
+  }
+  total+=filled;
+  if(total>=budget)break;
  }
- return false;
+}
+function populateAsterLaneEnd(entry,exit){
+ if(!chartedAster()||!entry?.gridRings||!exit)return;
+ const ids=entry.gridRings,index=ids.indexOf(exit.id);
+ if(index<0)return;
+ // The source prepares the terminal as soon as the player enters the lane.
+ const forward=index>entry.gridIndex;
+ const end=getE(forward?ids.at(-1):ids[0]),neighbor=getE(forward?ids.at(-2):ids[1]);
+ if(end&&neighbor)populateAsterArrival(V.add(end.pos,V.mul(V.unit(V.sub(end.pos,neighbor.pos)),1200)));
 }
 function updateAsterCombat(state,dt){
  // The contact counter increments on entry. Individual departures remove the

@@ -38,7 +38,7 @@ function spawnAsterGuard(state,capacity){
   const home=asterGuardPoint(group,start),next=(start+1)%4,direction=V.unit(V.sub(asterGuardPoint(group,next),home));
   const yaw=Math.atan2(direction[0],direction[2]),pitch=Math.asin(direction[1]),basis=V.basis(yaw,pitch);
   const seats=Array.from({length:count},(_,i)=>i?mountToWorld(asterZonerSeats[i-1],home,basis,1):home);
-  if(asterArrivalExcluded(seats[0])||seats.some(pos=>dist(pos,flight.pos)<750||world.some(e=>!e.dead&&dist(e.pos,pos)<(e.r||0)+100)))continue;
+  if(seats.some(pos=>asterArrivalExcluded(pos)||dist(pos,flight.pos)<750||world.some(e=>!e.dead&&dist(e.pos,pos)<(e.r||0)+100)))continue;
   state.next++;
   for(const [slot,pos] of seats.entries()){
    const e=createAsterTrader(4,slot?'wing':'escort',slot,group,false,false,pos);
@@ -136,7 +136,7 @@ function spawnAsterPortFreight(state,capacity,zoner){
   const spread=(trySeat%2?-1:1)*(200+110*trySeat);
   const center=mountToWorld([spread,220+70*trySeat,900+130*trySeat],frame.exit,basis,1);
   const seats=roles.map((role,slot)=>slot?mountToWorld(asterWingSeat({faction:asterCarriers[fleet],asterSlot:slot,asterDouble:double}),center,basis,1):center);
-  if(asterArrivalExcluded(center)||seats.some(pos=>dist(flight.pos,pos)<750||!insideAsterFreeport(pos)||world.some(e=>!e.dead&&!e.docked&&dist(e.pos,pos)<(e.r||0)+140)))continue;
+  if(seats.some(pos=>asterArrivalExcluded(pos)||dist(flight.pos,pos)<750||!insideAsterFreeport(pos)||world.some(e=>!e.dead&&!e.docked&&dist(e.pos,pos)<(e.r||0)+140)))continue;
   const group=state.next++;
   for(const [slot,pos] of seats.entries()){
    const e=createAsterTrader(fleet,roles[slot],slot,group,double,outbound,pos);
@@ -161,9 +161,9 @@ function spawnAsterTrade(state,capacity,south=true,zoner=false,requestPos=flight
  // ring centre with enough separation for the largest frame during deceleration.
  const along=clamp(V.dot(V.sub(requestPos,entry.pos),axis)-1300,1100,length-900);
  const yaw=Math.atan2(axis[0],axis[2]),velocity=V.mul(axis,80),basis=V.basis(yaw);
- let leadAge=0,lead=V.add(V.add(entry.pos,V.mul(axis,along)),V.mul(basis[0],120));
+ let lane,leadAge=0,lead=V.add(V.add(entry.pos,V.mul(axis,along)),V.mul(basis[0],120));
  if(!cruising){
-  const lane=npcLaneFromEntry({pos:entry.pos,vel:velocity,yaw},entry,exit);
+  lane=npcLaneFromEntry({pos:entry.pos,vel:velocity,yaw},entry,exit);
   let low=0,high=lane.duration;
   for(let i=0;i<20;i++){
    const time=(low+high)/2,point=npcLanePose(lane,time).pos;
@@ -172,7 +172,12 @@ function spawnAsterTrade(state,capacity,south=true,zoner=false,requestPos=flight
   leadAge=Math.max((low+high)/2,1.5*(roles.length-1));
   lead=npcLanePose(lane,leadAge).pos;
  }
- if(asterArrivalExcluded(lead))return;
+ // Immediate draws can choose the same route several times before the world
+ // moves. Test each file position, including the trailing transports.
+ for(let slot=0;slot<roles.length;slot++){
+  const seat=lane?npcLanePose(lane,leadAge-1.5*slot).pos:slot?mountToWorld(asterWingSeat({faction:asterCarriers[fleet],asterSlot:slot,asterDouble:double}),lead,basis,1):lead;
+  if(asterArrivalExcluded(seat)||world.some(e=>e.asterTrade&&!e.dead&&!e.docked&&dist(e.pos,seat)<(e.r||0)+60))return;
+ }
  const group=state.next++;
  for(const [slot,role] of roles.entries()){
   const e=createAsterTrader(fleet,role,slot,group,double,outbound,entry.pos.slice());
@@ -245,10 +250,20 @@ function saveAsterTrade(){
  saveCobaltClearance();saveLensPorts();saveRift5Ports();if(!chartedAster())return;
  const damaged=world.filter(e=>e.gridRings&&e.laneHull!=null&&e.laneHull<180);
  const cobalt=laneRoutePort('Nome Base'),doors=saveCobaltDoors(cobalt),visitors=saveCobaltVisitors(cobalt);
- if(!p.asterTraffic&&!damaged.length&&!doors&&!visitors.length)return;
+ const course=asterCivilianFlight()&&!p.port&&flight.localCourse,destination=course&&getE(course.destination);
+ if(!p.asterTraffic&&!damaged.length&&!doors&&!visitors.length&&!destination)return;
  const state=p.asterTraffic??={heartbeat:3,next:0};
+ if(destination){
+  const laneKeys=ids=>ids.map(id=>escortLaneKey(getE(id))).filter(Boolean);
+  state.course={kind:destination.kind,name:destination.name,pos:destination.pos.slice(),
+   used:laneKeys(course.used),itinerary:laneKeys(course.itinerary)};
+ }else delete state.course;
  state.cobaltDoors=doors;state.cobaltVisitors=visitors;state.rings=damaged.map(e=>({key:gridKey(e),hull:e.laneHull,remaining:Math.max(0,(e.disabledUntil||0)-simTime)}));
  const followed=getE(transit?.formation??(flight.autoMode==='formation'?flight.auto:null));
+ if(transit?.lane&&transit.e.gridRings&&asterCivilianFlight()&&(!transit.formation||followed?.asterTrade)){
+  const {e,gate,path,formation,follow,...motion}=transit;
+  state.playerRide={entry:gridKey(e),motion,velocity:flight.vel.slice()};
+ }else delete state.playerRide;
  state.follow=followed?.asterTrade?[followed.asterGroup,followed.asterSlot]:null;
  state.coupled=!!(state.follow&&transit?.formation);
  state.ships=world.filter(e=>e.asterTrade&&!e.dead).map(e=>{
@@ -282,9 +297,33 @@ function restoreAsterTrade(restore,arrival){
  for(const m of state.mines||[])restorePatrolMine(mine,m,m.serial,'aster');
 }
 function resumeAsterFormation(){
- const s=p.asterTraffic;if(!s?.follow)return;
+ const s=p.asterTraffic;if(!s)return;
+ const ride=s.playerRide,entry=gridRing(ride?.entry);
+ const c=s.course;
+ if(c&&asterCivilianFlight()){
+  const destinations=world.filter(e=>!e.dead&&!e.docked&&e.kind===c.kind&&e.name===c.name);
+  const destination=nearest(destinations,c.pos);
+  if(destination){
+   const laneIds=keys=>keys.map(escortRing).filter(Boolean).map(e=>e.id);
+   flight.localCourse={destination:destination.id,used:laneIds(c.used),itinerary:laneIds(c.itinerary),nextLane:entry?.id??null};
+   if(entry)focusId=entry.id;
+   else if(!transit)advanceLocalCourse();
+  }
+ }
+ if(entry&&!s.coupled){
+  transit={...ride.motion,e:entry,gate:entry.id};
+  flight.vel=ride.velocity.slice();flight.speed=V.len(flight.vel);flight.boost=transit.age>0;
+  return;
+ }
+ if(!s.follow)return;
  const e=world.find(q=>q.asterGroup===s.follow[0]&&q.asterSlot===s.follow[1]);
  if(!e||isHostile(e))return;
- if(s.coupled&&e.npcLane)coupleFormation(e,getE(e.npcLane.entry));
+ if(s.coupled&&e.npcLane){
+  coupleFormation(e,getE(e.npcLane.entry));
+  if(ride){
+   Object.assign(transit,ride.motion);
+   flight.vel=ride.velocity.slice();flight.speed=V.len(flight.vel);flight.boost=transit.age>0;
+  }
+ }
  else {flight.auto=e.id;flight.autoMode='formation';focusId=e.id}
 }

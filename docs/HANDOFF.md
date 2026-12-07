@@ -1,5 +1,9 @@
 # Rook Meridian handoff
 
+## December 7 · Kepler arrivals and saved courses
+
+Kepler now draws traffic at the receiving jump position and station release position, and prepares the far trade-lane terminal when the pilot couples. Validate physical hulls, velocities, restored routes and cargo seals through both jumps and lane rides. Tests cover incoming Colorado/Shikoku gates and Colorado/Galileo holes, both trade-lane directions, saved formations, mission battle boundaries, Ames and Nome launches, and the final Go To after a two-lane Best Path. Source behavior and timing are in [the population study](RESEARCH.md). The original report below identified these transitions as pending before this implementation. Review actual flights later. The final Node 22 run passed all 66 tests in `tests/aster*.test.mjs`, `tests/kepler-civilian-contracts.test.mjs` and `tests/jump-hole-release.test.mjs`. These exercise normal controls and save paths with a silent game harness.
+
 ## December 7 · Senet service-door revision in review
 
 Jeremy rejected the previous Senet shot. Keep this one scene in visual review until he signs off. Record the reference, inventory and corrections for each later rendering and animation as specified in the [player brief](PLAYER-BRIEF.md). The [scene study](SENET-DOOR-STUDY.md) records his feedback, the body and material sources, the speech alignment and regeneration commands. Gameplay parity work can proceed alongside this review.

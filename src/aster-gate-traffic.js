@@ -32,7 +32,7 @@ function spawnAsterGateTraffic(key,state,capacity,naval,zoner){
   const next=naval?asterGuardPoint(group,leg,zone.center):enteringLane?ring.pos:gate.pos;
   const direction=V.unit(V.sub(next,home)),yaw=Math.atan2(direction[0],direction[2]),pitch=Math.asin(direction[1]),basis=V.basis(yaw,pitch);
   const seats=roles.map((role,slot)=>slot?mountToWorld(naval?asterZonerSeats[slot-1]:asterWingSeat({faction:asterCarriers[fleet],asterSlot:slot,asterDouble:double}),home,basis,1):home);
-  if(asterArrivalExcluded(seats[0])||seats.some(pos=>dist(pos,flight.pos)<750||dist(pos,zone.center)>4000||world.some(e=>!e.dead&&!e.docked&&dist(e.pos,pos)<(e.r||0)+100)))continue;
+  if(seats.some(pos=>asterArrivalExcluded(pos)||dist(pos,flight.pos)<750||dist(pos,zone.center)>4000||world.some(e=>!e.dead&&!e.docked&&dist(e.pos,pos)<(e.r||0)+100)))continue;
   state.next++;
   for(const [slot,pos] of seats.entries()){
    const e=naval?createAsterNaval(key,slot,group,pos):createAsterTrader(fleet,roles[slot],slot,group,double,outbound,pos);
