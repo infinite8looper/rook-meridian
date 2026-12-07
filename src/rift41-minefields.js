@@ -17,7 +17,7 @@ function riftRockBasis(angles){
 }
 // The game indexes the grid in the system coordinate frame before choosing
 // occupancy and independent quarter turns about X, Y and Z with the CRT LCG.
-function rift41Cube(center,empty=.2){
+function rift41Cube(center,empty=.2,angles=null){
  const [x,y,z]=center.map(n=>Math.trunc(n+Math.sign(n)*.1));
  const ax=Math.abs(x)>>>7,ay=Math.abs(y)>>>7,az=Math.abs(z)>>>7;
  if(ax>=1024||ay>=512||az>=1024)return null;
@@ -27,7 +27,7 @@ function rift41Cube(center,empty=.2){
  const draw=()=>{seed=(Math.imul(seed,214013)+2531011)>>>0;return seed>>>16&32767};
  for(let warm=(draw()>>>13)&3;warm>0;warm--)draw();
  if(draw()/32768<empty)return null;
- return {id,basis:riftRockBasis([draw()>>>13,draw()>>>13,draw()>>>13].map(n=>90*n))};
+ return {id,basis:riftRockBasis([draw()>>>13,draw()>>>13,draw()>>>13].map((n,i)=>angles?angles[i][n]:90*n))};
 }
 const riftRowAxes=rift41Stencil.map(row=>riftRockBasis(row[1]));
 function riftFixedPiece(field,cube,center,key,i){

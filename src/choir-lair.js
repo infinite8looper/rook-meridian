@@ -157,7 +157,7 @@ function lairAction(action){
  delete m.lairLine;AudioDeck.stopVoice();
  if(room==='offer'){
   // The carrier carries the docked pilot to the isolated lair pocket.
-  delete p.lairDeferred;m.lairChart=1;m.plasmaDeck='ventral';m.step++;m.system=p.system='Omicron Beta';p.port=ferryName;stationFerry(p.system);
+  delete p.lairDeferred;m.lairChart=1;m.plasmaRocks=1;m.plasmaDeck='ventral';m.step++;m.system=p.system='Omicron Beta';p.port=ferryName;stationFerry(p.system);
   if(!p.visited.includes(p.system))p.visited.push(p.system);
   routeEnd=null;spawnLocal();log('Night Ferry · engines secured in the plasma cloud.');
  }else{
@@ -206,6 +206,7 @@ function setupLairSector(){
   add('hole','Folding passage',cellAperture().slice(),{r:55,scale:25,portalIndex:96,destination:'Omicron Minor',cellPortal:true});
   setupPlasmaFerry();
   add('lairHull','Choir lair',lairCenter.slice(),{r:lairExtent(),scale:1});
+  if(p.mission.lairChart&&setupPlasmaRocks())return;
   const rand=seeded('Cold hearth plasma scree');
   for(let i=0;i<100;i++){
    const mid=V.mix(cellDrop(),lairCenter,rand()),a=rand()*Math.PI*2,d=680+rand()*4200,r=14+80*rand()**2;
@@ -322,6 +323,7 @@ function updateLairFlight(dt){
   if(phase==='relief'&&!expeditionHostiles().length)cellPhase('berth','clear','owe','news','snow');
   return;
  }
+ if(s.plasmaWatch&&p.mission.plasmaRocks&&!inLairCore())updatePlasmaRocks(dt);
  if(s.plasmaWatch)updatePlasmaApproach(s,dt);
  else if(phase==='start'){if(near(expeditionShip('kade'),900))cellPhase('approach','coast','weight','ferry','flank');return}
  const prev=s.timeLeft;if(!s.plasmaWatch?.apertureHeld)s.timeLeft-=dt;

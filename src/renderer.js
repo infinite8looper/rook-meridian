@@ -1177,8 +1177,8 @@ class SpaceRenderer{
    revealZ=V.dot(V.sub(plane.origin,pos),plane.axis)/plane.scale;
   }
   const finish=material?.hullFinish;
-  const lights=this.systemLighting&&[0,1,3,7,10,14,31].includes(mode)?fitSystemLights(this.systemLighting.sample(pos)):null;
-  if(!gl){this.faces.push({obj,finish,lights,owner:this.canvasBody,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,deckLight,revealZ,revealAxis,rotation,eyes,jaw,performance});return}
+  const lights=material?.lights||(this.systemLighting&&[0,1,3,7,10,14,31].includes(mode)?fitSystemLights(this.systemLighting.sample(pos,!!gl)):null);
+  if(!gl){this.faces.push({obj,finish,lights,opacity:material?.opacity,owner:this.canvasBody,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,deckLight,revealZ,revealAxis,rotation,eyes,jaw,performance});return}
   const p=this.geo;
   if(mode===31)gl.uniform2fv(this.loc(p,'refineryFinish'),material.refinery);
   if(lights){
@@ -1608,7 +1608,7 @@ class SpaceRenderer{
  groupCanvasBodies(){
   const bodies=new Map();
   for(const o of this.faces){
-   if(!o.owner||!o.obj||o.mode===1)continue;
+   if(!o.owner||!o.obj||o.mode===1||o.opacity<1)continue;
    const list=bodies.get(o.owner);if(list)list.push(o);else bodies.set(o.owner,[o]);
   }
   for(const list of bodies.values()){
@@ -1691,6 +1691,7 @@ class SpaceRenderer{
   if(o.card){this.drawCanvasCard(o);continue}
   if(o.mode===1){drawCanvasGlobe(this,o);continue}
   if(o.joined)continue;
+  if(o.opacity<1){this.ctx.save();this.ctx.globalAlpha=o.opacity;this.drawCanvasMesh(o);this.ctx.restore();continue}
   if(o.body)this.drawCanvasBody(o.body);else this.drawCanvasMesh(o)}
   this.drawCanvasGlows();this.drawBeams();return}
   if(this.distantMines?.length)drawDistantFrostlineMines(this);
