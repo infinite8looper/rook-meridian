@@ -185,6 +185,7 @@ function renderWagerWindow(dt){
  if(!flight.portRequest&&dt>0){
   worldClock+=dt;
   for(const e of world)if(!e.dead&&e.kind==='traffic'&&!e.mission&&!updateNpcLane(e,dt))updateNpcRoute(e,dt);
+  ageNpcCruiseDisruptions(dt);
  }
  const b=berthFrame(port),x=view==='finish'?8:view==='turn'?-8:0;
  const eye=mountToWorld([x,14.5,-6.1],b.mouth,b.basis,1);

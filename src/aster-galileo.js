@@ -81,6 +81,6 @@ function flyAsterHoleTrade(e,dt){
  if(portward&&!e.asterCobalt&&gap<1200){e.asterLeg='port-inbound';return}
  if(!portward&&gap<22){e.dead=true;releasePatrolLeader(e);return}
  const detour=npcSceneryDetour(e,at,V.unit(delta),gap);
- e.cruise=!detour&&!e.cruiseDisabled&&gap>650;
+ advanceNpcCruise(e,dt,!detour&&gap>650);
  steerPatrol(e,detour?V.add(e.pos,V.mul(detour,160)):at.pos,e.cruise?565:90,dt);
 }

@@ -63,7 +63,7 @@ function loadAsterFreight(e,port){
 }
 function flyAsterPortVisit(e,dt){
  const port=laneRoutePort('Ames Research Station'),v=e.asterVisit??={phase:'inbound'};
- e.cruise=false;
+ advanceNpcCruise(e,dt,false);
  if(v.phase==='ready'){
   const members=world.filter(q=>q.asterGroup===e.asterGroup&&!q.dead);
   if(members.every(q=>q.asterVisit?.phase==='ready'))for(const q of members){

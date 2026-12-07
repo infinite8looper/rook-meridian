@@ -75,6 +75,6 @@ function flyAsterGateEntry(e,dt){
   return;
  }
  const delta=V.sub(entry.pos,e.pos),gap=V.len(delta),avoid=npcSceneryDetour(e,entry,V.unit(delta),gap);
- e.cruise=!avoid&&!e.cruiseDisabled&&gap>650;
+ advanceNpcCruise(e,dt,!avoid&&gap>650);
  steerPatrol(e,avoid?V.add(e.pos,V.mul(avoid,160)):entry.pos,e.cruise?565:90,dt);
 }

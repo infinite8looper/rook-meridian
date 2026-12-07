@@ -546,7 +546,8 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;if(guildMoor(s.p
   if(e.slateConvoy){if(e.npcLane)updateNpcLane(e,dt);else updateNpcRoute(e,dt);continue}
   if(e.saffronPatrol){flySaffronPatrol(e,dt);continue}
   if(e.claimTrain||e.claimEscort){advanceParkedClaim(e,dt);continue}
-  if(e.npcPort)updateNpcPort(e,dt)}s.t+=dt;const q=clamp(s.t/s.duration,0,1);approachPose(s,q);
+  if(e.npcPort)updateNpcPort(e,dt)}
+ ageNpcCruiseDisruptions(dt);s.t+=dt;const q=clamp(s.t/s.duration,0,1);approachPose(s,q);
  const f=flight,base=V.basis(f.yaw,f.pitch,0),ideal=V.add(f.pos,V.add(V.mul(base[2],-15.2),V.mul(base[1],4.7)));
  let camera=lookAt(ideal,V.add(f.pos,V.add(V.mul(base[2],40),V.mul(base[1],.5))),1.05);
  if(s.camera)camera=blendCamera(s.camera,camera,smoothStep(Math.min(1,s.t/Math.min(1.5,s.duration*.45))));
@@ -780,7 +781,7 @@ function searchWreck(e){if(e.texasDepot){coldStoreReport(e);return}if(e.havenSec
 function autopilotDriveSpeed(requested,allowCruise){
  const normal=ship().speed*1.55,cruise=565*(1+p.up.drive*.06);
  if(!allowCruise||p.cruiseDisabled>0){flight.cruise=false;flight.charge=0;return Math.min(requested,normal)}
- if(!flight.cruise&&flight.charge<=0)flight.charge=pilotCruiseCharge;
+ if(!flight.cruise&&flight.charge<=0)flight.charge=engineCruiseChargeTime;
  return Math.min(requested,flight.cruise?cruise*(flight.autoMode==='formation'?1.2:1):normal);
 }
 

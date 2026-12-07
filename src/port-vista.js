@@ -303,6 +303,7 @@ function updatePortVista(dt,advanceTraffic){
    if(npc.kind!=='traffic'||npc.mission||npc.structure||npc.dead||updateNpcPort(npc,dt)||updateNpcLane(npc,dt))continue;
    if(npc.asterTrade)flyAsterTrade(npc,dt);else if(npc.saffronPatrol)flySaffronPatrol(npc,dt);else if(npc.claimTrain||npc.claimEscort)advanceParkedClaim(npc,dt);else if(npc.walkerPacket)flyWalkerPacket(npc,dt);else if(npc.shelfRole)sailShelfPilot(npc,dt);else updateNpcRoute(npc,dt);
   }
+  ageNpcCruiseDisruptions(dt);
  }
  if(dockVista.port.saffronTerminal)p.walkerGasTime=(p.walkerGasTime||0)+dt;
  dockVista.elapsed+=dt;dockVista.clock+=dt;

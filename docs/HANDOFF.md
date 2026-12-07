@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 7 · NPC cruise drives and test baseline
+
+Kepler transports and ordinary civilian and retreating ships now charge for five seconds. A disruptor erases their charge and locks the drive for five seconds. Each escort charges independently. An ordinary civilian evaluates 1,750 m of initial clearance once per Go To leg. The regional and scripted routes retain their surveyed approach distances. Tests exercise a save and Continue during charge and lockout, a second hit and traffic outside the window while moored. Node 22 passed 140 selected propulsion, route and campaign checks. See `tests/npc-cruise.test.mjs` and the [feature audit](FEATURE-PARITY.md) for the original engine and pilot-job sources.
+
+The frozen complete Node 22 regression run on `7560521c` passed **1,725/1,725** tests. It predates the subsequent formation, gate music, dialogue and ordinary NPC drive changes. Repeat on the current branch tip before a public release.
+
 ## December 7 · Lower Badlands fold and Zone 21 formation
 
 Launch from the repair berth and take the lower fold while Kade is still speaking. The player can fly ahead or stay with the formation. The original 4 km proximity call and the five-second briefing have independent triggers. Ordinary Continue restores the alignment and the active passage. After the crossing Kade and Ward are separate arrivals with fresh equipment. Earlier in Texas, Rook still waits for the wing. The next missing part of this departure is Strider’s final docking order at Ithaca. See the [campaign ledger](CAMPAIGN-REBUILD.md) for original source locations.

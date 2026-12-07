@@ -39,6 +39,7 @@ function updatePortDeparture(dt){
   if(npc.npcPort?.port===port.id)updateNpcPort(npc,dt);
   else if((mine||spire||silver)&&npc.kind==='traffic'&&!npc.mission&&!npc.structure&&!updateNpcLane(npc,dt))updateNpcRoute(npc,dt);
  }
+ ageNpcCruiseDisruptions(dt);
  if(request&&!portCorridorBusy(port))stationTransition('launch',port,finishLaunch);
 }
 function setNpcBerthRoute(e,port,s){

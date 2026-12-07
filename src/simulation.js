@@ -738,7 +738,7 @@ function startPilot(slot){let stored=readStore(slotKey(slot),null);p=Registry.pi
  if(stored&&p.chapter===2&&p.willardInvited&&!p.willardCourse&&!p.willardBookmark&&!p.mission&&!routeEnd){
   plotKadeMeeting();save();
  }
- if(p.mission?.expeditionState?.forgeSortie?.failed||p.mission?.expeditionState?.amberDefense?.failed||p.mission?.expeditionState?.forgeConvoy?.failed||p.mission?.expeditionState?.eisenmarkInspection?.failed||p.mission?.expeditionState?.eisenmarkApproach?.failed||p.mission?.expeditionState?.veilDeparture?.failed||p.mission?.expeditionState?.veilFleet?.failed){mode='dead';deathPage();return}
+ if(p.mission?.expeditionState?.vigilArray?.recallFailed||p.mission?.expeditionState?.forgeSortie?.failed||p.mission?.expeditionState?.amberDefense?.failed||p.mission?.expeditionState?.forgeConvoy?.failed||p.mission?.expeditionState?.eisenmarkInspection?.failed||p.mission?.expeditionState?.eisenmarkApproach?.failed||p.mission?.expeditionState?.veilDeparture?.failed||p.mission?.expeditionState?.veilFleet?.failed){mode='dead';deathPage();return}
  if(p.mission?.bellFlight?.transportLost||p.mission?.bellFlight?.windowLost||bellLeg()==='station'&&p.mission.bellFlight?.mineLost){mode='dead';deathPage();return}
  if(recoveringAshby()&&p.mission.hunt.recoveryFailed){podLossPage();return}
  if(p.mission?.slateDiverted){slateDiversionPage();return}
@@ -1090,7 +1090,7 @@ function respawn(){if(p.mission?.expeditionState?.innerCheckpoint){retryExpediti
  }
  buildStage(true);save();notify('Rescue complete · 250 cr recovery fee')}
 // The original 31 flyable frames share a five-second engine spool.
-const pilotCruiseCharge=5;
+const engineCruiseChargeTime=5;
 function adjustPilotThrottle(value){
  flight.throttle=clamp(value,0,1);
  flight.engineKill=false;
@@ -1109,9 +1109,9 @@ function savedManualDrive(){
 function restoreManualDrive(d){
  if(!Array.isArray(d?.vel)||d.vel.length!==3||!d.vel.every(Number.isFinite)||![d.throttle,d.thruster,d.charge].every(Number.isFinite))return;
  Object.assign(flight,{vel:d.vel.slice(),speed:V.len(d.vel),throttle:clamp(d.throttle,0,1),
-  thruster:clamp(d.thruster,0,100),engineKill:d.engineKill===true,cruise:d.cruise===true,charge:clamp(d.charge,0,pilotCruiseCharge)});
+  thruster:clamp(d.thruster,0,100),engineKill:d.engineKill===true,cruise:d.cruise===true,charge:clamp(d.charge,0,engineCruiseChargeTime)});
 }
-function toggleCruise(){if(warp||transit||mode!=='flight')return;if(p.cruiseDisabled>0){notify('Cruise offline · '+Math.ceil(p.cruiseDisabled)+' seconds');return}flight.auto=null;flight.engineKill=false;if(flight.cruise||flight.charge){flight.cruise=false;flight.charge=0;notify('Cruise disengaged')}else{flight.charge=pilotCruiseCharge;notify('Charging cruise engines')}}
+function toggleCruise(){if(warp||transit||mode!=='flight')return;if(p.cruiseDisabled>0){notify('Cruise offline · '+Math.ceil(p.cruiseDisabled)+' seconds');return}flight.auto=null;flight.engineKill=false;if(flight.cruise||flight.charge){flight.cruise=false;flight.charge=0;notify('Cruise disengaged')}else{flight.charge=engineCruiseChargeTime;notify('Charging cruise engines')}}
 function sensedHostiles(){
  return world.filter(e=>isHostile(e)&&!(e.cloak>=.99)&&sensorVisible(e));
 }
@@ -1463,6 +1463,7 @@ function updateLocalWorld(dt,playerFrom){
   if(!transit&&e.special==='arch'&&!e.cedarRetreat&&range<900)collideArchRock(e);
   if(!transit&&((e.kind==='station'&&!hasFixedBerth(e)&&range<e.r+3)||(e.kind==='planet'&&range<e.r))){let normal=range>0?V.mul(delta,1/range):[0,1,0];f.pos=V.add(e.pos,V.mul(normal,e.r+5));const impact=V.dot(f.vel,normal);if(impact<0){f.vel=V.sub(f.vel,V.mul(normal,impact*1.5));if(f.speed>35&&simTime-f.lastHit>1.4)takeHit(Math.min(18,f.speed*.07))}}
  }
+ ageNpcCruiseDisruptions(dt);
  if(step()?.kind==='hunt'&&p.system===p.mission.system)updateHunt(dt);
  if(recoveringAshby()&&!prisonerTow){updatePodRecovery(dt);if(mode!=='flight')return}
  if(step()?.bondedManifest&&p.system===p.mission.system)updateCustoms(dt);

@@ -1,8 +1,22 @@
 'use strict';
 function disruptNpcCruise(e){e.cruise=false;e.cruiseCharge=0;e.cruiseDisabled=5}
+// The simulation ages lockouts after movement, so a frame crossing the restart
+// boundary contributes only its unblocked portion to the new charge.
+function advanceNpcCruise(e,dt,requested){
+ const available=Math.max(0,dt-(e.cruiseDisabled||0));
+ if(!requested||e.cruiseDisabled>0&&available<=0){e.cruise=false;e.cruiseCharge=0;return}
+ if(e.cruise||dt<=0)return;
+ e.cruiseCharge=(e.cruiseCharge||0)+available;
+ if(e.cruiseCharge>=engineCruiseChargeTime){e.cruise=true;e.cruiseCharge=0}
+}
+function ageNpcCruiseDisruptions(dt){
+ for(const e of world){
+  if(e.cruiseDisabled>0&&!e.warrantRole&&!e.arrestRole&&!e.evacTransport)
+   e.cruiseDisabled=Math.max(0,e.cruiseDisabled-dt);
+ }
+}
 function updateNpcEscape(e,dt){
  if(!['enemy','traffic'].includes(e.kind)||e.dead||e.structure||e.capital)return false;
- e.cruiseDisabled=Math.max(0,(e.cruiseDisabled||0)-dt);
  // Scripted encounters retain their authored objective and escape rules.
  if(e.mission||e.frontierSlot!=null)return false;
  if(!e.fleeing&&e.health>0&&e.health<e.maxHealth*.3&&(isHostile(e)||e.retaliating)){
@@ -13,7 +27,7 @@ function updateNpcEscape(e,dt){
  const obstacle=world.find(o=>!o.dead&&['station','planet','rock'].includes(o.kind)&&dist(e.pos,o.pos)<o.r+180&&V.dot(away,V.sub(o.pos,e.pos))>0);
  if(obstacle){away=V.unit(V.add(away,V.mul(V.unit(V.sub(e.pos,obstacle.pos)),3)));e.cruise=false;e.cruiseCharge=0}
  const desired=Math.atan2(away[0],away[2]);e.yaw=normAngle(e.yaw+clamp(normAngle(desired-e.yaw),-dt*1.7,dt*1.7));const pitch=Math.atan2(away[1],Math.hypot(away[0],away[2]));e.pitch=(e.pitch||0)+(pitch-(e.pitch||0))*(1-Math.exp(-dt*2));e.roll*=Math.exp(-dt*3);
- if(!obstacle&&!e.cruiseDisabled&&!e.cruise){e.cruiseCharge=(e.cruiseCharge||0)+dt;if(e.cruiseCharge>=1.75){e.cruise=true;e.cruiseCharge=0}}
+ advanceNpcCruise(e,dt,!obstacle);
  const pace=e.cruise?565:90;e.vel=V.mix(e.vel||[0,0,0],V.mul(V.basis(e.yaw,e.pitch)[2],pace),1-Math.exp(-dt*2.4));e.pos=V.add(e.pos,V.mul(e.vel,dt));
  if(dist(e.pos,flight.pos)>6000){e.dead=true;if(focusId===e.id)focusId=null;notify(e.name+' escaped sensor range')}
  return true;
@@ -80,7 +94,7 @@ function updateNpcRoute(e,dt,assignedPort=null){
   e.waitingForSlot=true;e.vel=[0,0,0];e.cruise=false;e.cruiseCharge=0;return true;
  }
  e.waitingForSlot=false;
- if(clearance<(entry?24:20)){if(entry){startNpcLane(e,entry);return true;}if(destination.escortCheckpoint){e.vel=[0,0,0];return true}if(assignedPort?queueNpcBerth(e,destination,true):startNpcPortVisit(e,destination))return true;e.routeWait=e.patrol?2:6;e.cruise=false;e.cruiseCharge=0;return true;}
+ if(clearance<(entry?24:20)){if(entry){startNpcLane(e,entry);return true;}if(destination.escortCheckpoint){advanceNpcCruise(e,dt,false);e.vel=[0,0,0];return true}if(assignedPort?queueNpcBerth(e,destination,true):startNpcPortVisit(e,destination))return true;e.routeWait=e.patrol?2:6;e.cruise=false;e.cruiseCharge=0;return true;}
  let direction=V.unit(delta);const obstacle=npcSceneryDetour(e,destination,direction,distance);
  if(obstacle)direction=obstacle;
  const normal=npcHullSpec(e)?.speed||90;
@@ -91,8 +105,19 @@ function updateNpcRoute(e,dt,assignedPort=null){
  const slowTurn=obstacle&&!e.orbitalDetour;
  const forming=(e.shelfRole==='trader'||e.walkerPacket||e.claimTrain||e.saffronPatrol)&&flight.autoMode==='formation'&&flight.auto===e.id;
  const escortGap=forming?dist(e.pos,flight.pos):0;
- const canCruise=(!forming||flight.cruise||escortGap<160)&&(!forming||escortGap<360)&&!slowTurn&&!detour&&!e.cruiseDisabled&&clearance>(e.cruise?500:800)&&Math.abs(error)<.2&&Math.abs(pitch-e.pitch)<.2;
- if(canCruise){if(!e.cruise){e.cruiseCharge=(e.cruiseCharge||0)+dt;if(e.cruiseCharge>=1.75){e.cruise=true;e.cruiseCharge=0}}}else{e.cruise=false;e.cruiseCharge=0;}
+ let cruiseRange=clearance>(e.cruise?500:800);
+ if(!assignedPort){
+  // Go To evaluates the range once, even when the helm must first turn or
+  // wait for an obstruction. A different lane entrance starts a new leg.
+  const goal=(entry||destination).id;
+  if(e.cruiseGoal!==goal){
+   e.longCruiseLeg=clearance>1750||e.cruiseGoal==null&&(e.cruise||e.cruiseCharge>0);
+   e.cruiseGoal=goal;
+  }
+  cruiseRange=e.longCruiseLeg&&clearance>500;
+ }
+ const canCruise=cruiseRange&&(!forming||flight.cruise||escortGap<160)&&(!forming||escortGap<360)&&!slowTurn&&!detour&&Math.abs(error)<.2&&Math.abs(pitch-e.pitch)<.2;
+ advanceNpcCruise(e,dt,canCruise);
  const pace=forming&&escortGap>230?normal*.45:e.cruise?565:normal;
  const speed=e.trafficHold?0:Math.min(clearance*.8,pace)*((slowTurn||detour) ? .6 : clamp(1-Math.abs(error)*.4,.15,1));
  const from=e.pos;

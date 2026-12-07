@@ -56,7 +56,7 @@ function flyWalkerPacket(e,dt){
    yaw:e.yaw,pitch:e.pitch||0,roll:e.roll||0,from:entry,startVelocity:[0,0,0],
    end:V.add(fold.pos,V.mul(axis,25)),finishVelocity:V.mul(axis,140)};
   if(flight.autoMode==='formation'&&flight.auto===e.id){manualFlight();flight.throttle=0;notify('Formation leader entering the fold')}
-  e.cruise=false;return;
+  advanceNpcCruise(e,dt,false);return;
  }
  const fix={id:route.id+'/'+e.packetLeg,pos:point,offLane:true,escortCheckpoint:true,r:0};
  if(chartedFurnace()){e.speed=V.len(e.vel);const pass=walkerPassage(fix,e,point);if(pass)fix.pos=pass}

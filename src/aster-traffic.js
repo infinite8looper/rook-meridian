@@ -242,7 +242,7 @@ function flyAsterTrade(e,dt){
  const direction=V.unit(V.sub(point,e.pos));
  const avoid=npcSceneryDetour(e,target,direction,dist(e.pos,point));
  const course=avoid?V.add(e.pos,V.mul(avoid,160)):point;
- e.cruise=!avoid&&!e.cruiseDisabled&&distance>650;
+ advanceNpcCruise(e,dt,!avoid&&distance>650);
  const speed=e.cruise?565:90;
  steerPatrol(e,course,point===target.pos?speed:Math.min(speed*1.2,V.len(leader.vel)+dist(e.pos,point)*.8),dt);
 }

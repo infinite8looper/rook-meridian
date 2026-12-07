@@ -259,7 +259,7 @@ function flySaffronPatrol(e,dt){
  if(!leader||pass||dist(point,e.pos)>400){updateNpcRoute(e,dt,target);return}
  const delta=V.sub(point,e.pos),gap=V.len(delta);
  const avoid=gap>1&&npcSceneryDetour(e,leader,V.mul(delta,1/gap),gap);
- e.cruise=!!leader.cruise&&!avoid;
+ advanceNpcCruise(e,dt,(leader.cruise||leader.cruiseCharge>0)&&!avoid);
  steerPatrol(e,avoid?V.add(e.pos,V.mul(avoid,150)):point,Math.min(e.cruise?650:220,V.len(leader.vel)+gap*.85),dt);
 }
 function saveSaffronPatrols(){
