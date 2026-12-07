@@ -69,9 +69,9 @@ const veil19Suns=[
   note:'A yellow pinprick in a broad blue-green glow. I logged them separately after the glass darkened enough to see the centre.'}
 ];
 function veil19Photosphere(star){return stellarPhotosphere(star,'Sigma-19',star.tint)}
-function placeVeil19Landmarks(){
+function placeVeil19Landmarks(restore=false,arrival=null){
  const miner=laneRoutePort('Gas Miner Ogashawa'),liner=laneRoutePort('Luxury Liner Laniakea'),hiran=laneRoutePort('Hiran');
- miner.pos=veil19Point([-16585,0,3026]);miner.yaw=Math.PI/4;placeVeil19Miners(miner);
+ miner.pos=veil19Point([-16585,0,3026]);miner.yaw=Math.PI/4;
  liner.pos=veil19Point([286,0,17012]);liner.yaw=-70*Math.PI/180;
  // Hiran keeps the expanded landing service and 65 km horizon. Lay its
  // approach on the native traffic plane facing the liner, clear of its berth.
@@ -79,9 +79,20 @@ function placeVeil19Landmarks(){
  hiran.landingRing=V.add(hiran.pos,V.mul(V.unit(V.sub(liner.pos,hiran.pos)),2084));
  placeChartedPlanet(hiran,...frontierHorizons['Sigma-19']);
  // Tilt the expanded horizon away from the twin suns while retaining clearance
- // for both Veil-17 passages. The traffic datum and approach ring stay fixed.
- const horizon=[-.35,-Math.sqrt(1-.35**2-.425**2),.425];
- hiran.pos=V.add(hiran.orbitalChart.origin,V.mul(horizon,hiran.r+1800));
+ // for both Veil-17 passages, the star survey shells and all refinery moors.
+ // The chart datum and receiving ring stay fixed above the traffic plane.
+ const horizon=[-.20,-Math.sqrt(1-.20**2-.40**2),.40];
+ const expanded=V.add(hiran.orbitalChart.origin,V.mul(horizon,hiran.r+3000));
+ const legacy=restore&&!arrival&&p.loc?.pos&&!p.port&&!p.veil19MinerSurvey;
+ const obstructed=legacy&&(p.veil19MinerSurvey===false||dist(expanded,p.loc.pos)<hiran.r+150||
+  [miner.pos,...veil19MinerFixes.map(([x,y,z])=>veil19Point([x,y,z]))].some(pos=>dist(p.loc.pos,pos)<400));
+ p.veil19MinerSurvey=!obstructed;
+ if(obstructed){
+  // An older pilot can be in the new surface or a newly built extractor.
+  // Leave that saved flight in its original chart until the next arrival.
+  const prior=[-.35,-Math.sqrt(1-.35**2-.425**2),.425];
+  hiran.pos=V.add(hiran.orbitalChart.origin,V.mul(prior,hiran.r+1800));
+ }else{hiran.pos=expanded;placeVeil19Miners(miner)}
  for(const e of [miner,liner,hiran]){
   const known=p.localDiscoveries?.[locationKey(e)];if(known)known.position=contactFix(e).slice();
  }

@@ -130,7 +130,7 @@ function resolveProjectileContact(b,hit){
  if(e.contraband){damageContraband(e,b.damage);return}
  if(e.kind==='lane'){damageLane(e,b.damage);return}
  if(e.kind==='hazard'){e.health-=b.damage;if(e.health<=0)explodeHazard(e);return}
- if(e.kind==='station'){if((e.tidalGuns||e.rift5Docks)&&hit.mount)hitNpcFitting(e,hit.mount,b.damage,hit.point,player,attacker);hitWatchPort(e,b.damage,getE(b.source),b.missileModel,hit.point);defenseImpact(e,b.damage,!!b.missileModel)}
+ if(e.kind==='station'){if((e.tidalGuns||e.veil19Miner!=null||e.rift5Docks)&&hit.mount)hitNpcFitting(e,hit.mount,b.damage,hit.point,player,attacker);hitWatchPort(e,b.damage,getE(b.source),b.missileModel,hit.point);defenseImpact(e,b.damage,!!b.missileModel)}
  if(player&&e.stationGuns)angerAsterStation(e);
  if(witnessMissileImpact(e,b))return;
  if(['enemy','traffic','escort'].includes(e.kind)){resolveVesselProjectile(b,hit,player,attacker);return}

@@ -66,6 +66,7 @@ function startNpcPortVisit(e,port){
 function queueNpcBerth(e,port,committed=false){
  if(port.bellStation&&bellLeg()==='station')return false;
  const axis=V.unit(V.sub(e.pos,port.pos));if(V.len(axis)<.1)return false;
+ if(port.veil19Miner!=null&&!veil19MinerAdmits(port,e.mooring))return false;
  if(isFragmentDock(port)){if(e.mooring==='large'&&!port.rift5Docks)return false;assignCobaltBay(port,e)}
  if(port.saffronTerminal)assignSaffronBay(port,e);
  e.npcPort={ticket:++portQueueTicket,port:port.id,committed,phase:'approach',age:0,duration:3.5,axis,start:e.pos.slice(),end:V.add(port.pos,V.mul(axis,port.r*.25)),velocity:(e.vel||[0,0,0]).slice(),yaw:e.yaw||0,pitch:e.pitch||0,roll:e.roll||0};

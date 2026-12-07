@@ -11,6 +11,7 @@ function hasFixedBerth(port){
  return port.cedarRetreat||port.collectorBerth||port.yardGantry||port.prisonWard||port.wagerShip||port.bellStation||hasSideReceivingLock(port)||usesFleetHangar(port)||isResearchBerth(port)||(!port.carrier&&!port.special&&!port.beckford&&!port.wick&&!port.evacHeavy);
 }
 function berthBodyRadius(port){
+ if(port.veil19Miner!=null)return 350;
  if(guildMoor(port)||port.saffronTerminal)return port.r;
  if(port.cedarRetreat)return 2800;
  if(port.wick)return wickHullRadius(port);
@@ -123,7 +124,7 @@ function deckRoll(basis){
  return Math.atan2(V.dot(basis[0],upright[1]),V.dot(basis[0],upright[0]));
 }
 const shutterTravelTime=1.35;
-function hasShutters(port){return port.rift5Docks||port.saffronTerminal||port.cedarRetreat||port.shelfBerth||port.slateLanding||port.verdantGate||port.silverSpire||port.brassSpire||port.badlandsQuay||port.amberRest||port.lanternMine||port.collectorBerth||port.yardGantry||port.prisonWard||port.wagerShip||port.bellStation||hasSideReceivingLock(port)||usesFleetHangar(port)||isResearchBerth(port);}
+function hasShutters(port){return port.veil19Miner===0||port.rift5Docks||port.saffronTerminal||port.cedarRetreat||port.shelfBerth||port.slateLanding||port.verdantGate||port.silverSpire||port.brassSpire||port.badlandsQuay||port.amberRest||port.lanternMine||port.collectorBerth||port.yardGantry||port.prisonWard||port.wagerShip||port.bellStation||hasSideReceivingLock(port)||usesFleetHangar(port)||isResearchBerth(port);}
 function shutterOpening(port,slot){
  if(isFragmentDock(port)&&externalBay(port,slot??cobaltBaySlot(flight,port)))return 1;
  const cycle=isFragmentDock(port)?port.harborCycles?.[slot??cobaltBaySlot(flight,port)]:port.saffronTerminal?port.harborCycles?.[slot??saffronBaySlot(port)]:port.shutterCycle;if(!cycle)return 0;
@@ -209,7 +210,7 @@ function berthHardwareContact(port,b,from,axis,limit){
  return orientedMeshContact(b.mesh(),b.mouth,b.basis,b.scale,from,axis,limit);
 }
 function galleryCarPose(port,t){
- if(port.kind!=='station'||port.rift5Docks||port.carrier||port.special||port.wick||port.beckford||port.yardGantry||port.prisonWard||port.bellStation||port.shelfBerth||port.slateLanding||port.hollowRelay||port.verdantGate||port.silverSpire||port.brassSpire||port.badlandsQuay||port.amberRest||isResearchBerth(port))return null;
+ if(port.kind!=='station'||port.veil19Miner!=null||port.rift5Docks||port.carrier||port.special||port.wick||port.beckford||port.yardGantry||port.prisonWard||port.bellStation||port.shelfBerth||port.slateLanding||port.hollowRelay||port.verdantGate||port.silverSpire||port.brassSpire||port.badlandsQuay||port.amberRest||isResearchBerth(port))return null;
  const kind=Math.abs(Math.floor(port.model)||0)%3;if(kind===1)return null;
  const span=Math.PI*2/(kind===2?6:8),phase=(t+hash(port.name)%27)%32;
  // Six seconds at each platform and ten seconds under way, with gentle braking.
@@ -224,13 +225,14 @@ function berthBodyContact(port,against,includeHoists=true){
  const basis=V.basis(port.yaw,port.pitch,port.roll);
  if(port.wick)return wickHullContact(port,against);
  if(port.collectorBerth)return against(Landmarks.collectionStation(),port.pos,basis,port.r*.82);
- if(port.rift5Docks||port.saffronTerminal||port.cedarRetreat||port.yardGantry||port.bellStation||port.shelfBerth||port.slateLanding||port.lanternMine||port.hollowRelay||port.verdantGate||port.silverSpire||port.brassSpire||port.badlandsQuay||port.amberRest){
+ if(port.veil19Miner!=null||port.rift5Docks||port.saffronTerminal||port.cedarRetreat||port.yardGantry||port.bellStation||port.shelfBerth||port.slateLanding||port.lanternMine||port.hollowRelay||port.verdantGate||port.silverSpire||port.brassSpire||port.badlandsQuay||port.amberRest){
   let first=null,fitting=null;
   const visitor={fitting:mount=>{fitting=mount},mesh(key,build,pos,size,axes){
    const hit=against(build(),pos,axes,size);
    if(hit&&(!first||hit.distance<first.distance))first=fitting?{...hit,mount:fitting}:hit;
   }};
-  if(port.rift5Docks)visitRift5Base(port,visitor,basis);
+  if(port.veil19Miner!=null)visitVeil19Miner(port,visitor,basis);
+  else if(port.rift5Docks)visitRift5Base(port,visitor,basis);
   else if(port.saffronTerminal)visitSaffronTerminal(port,visitor);
   else if(port.cedarRetreat)visitCedarRetreat(port,visitor,basis);
   else if(port.shelfBerth)visitShelfWorks(port,visitor,basis);
@@ -370,7 +372,7 @@ function dockingRoute(port,craft){
  const close=cos>0&&side<(frame.planet?20:12)&&radius<frame.mouthRadius+45;
  const approachClearance=port.cedarRetreat?78:port.orbitalChart?.body??(frame.body+dist(frame.origin,port.pos));
  const orbit=Math.max(frame.mouthRadius+45,approachClearance+24);
- const outboundTurn=(port.lensDocks||port.rift5Docks)&&angle>.05;
+ const outboundTurn=(port.lensDocks||port.rift5Docks||port.veil19Miner!=null)&&angle>.05;
  const stand=outboundTurn?Math.max(frame.mouthRadius,orbit):isFragmentDock(port)?frame.mouthRadius:onAxis?radius:close?Math.max(radius,frame.mouthRadius+10):orbit;
  const arcTime=(isFragmentDock(port)?dist(arcStart,frame.exit)<.1:onAxis)?0:Math.max(1.1,Math.max(radius,stand)*angle/(frame.planet?140:76),Math.abs(radius-stand)/58);
  const startFinal=isFragmentDock(port)?frame.exit:onAxis?arcStart:V.add(frame.origin,V.mul(axis,stand)),remaining=dist(startFinal,frame.inside);

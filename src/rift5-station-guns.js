@@ -25,8 +25,8 @@ const rift5StationSpec={name:'Quarry turret Mk III',kind:'laser',hitPoints:23076
  muzzle:1000,lifetime:1.2,range:1200,refire:.5,turnRate:Math.PI/2,...retailGunDamage(263.5)};
 const rift5BatteryMounts={};
 function rift5StationMounts(port,all=false){
- const type=port.rift5Docks;
- const mounts=rift5BatteryMounts[type]??=rift5GunSeats[type].map(([point,up,forward],slot)=>({
+ const type=port.veil19Miner!=null?'refinery':port.rift5Docks,seats=port.veil19Miner!=null?veil19RefinerySeats:rift5GunSeats[type];
+ const mounts=rift5BatteryMounts[type]??=seats.map(([point,up,forward],slot)=>({
   point,base:lookAt([0,0,0],forward,1,up).basis,slot,key:'t'+slot,label:'Turret '+(slot+1),spec:rift5StationSpec,turret:true
  }));
  return all||!port.fittingHealth?mounts:mounts.filter(m=>port.fittingHealth[m.key]!==0);
@@ -85,7 +85,7 @@ function buildRift5GunFoundations(type,{mesh,tri,tube}){
 }
 function visitRift5StationGuns(port,r,rot){
  const type=port.rift5Docks;
- r.mesh('Rift-5 gun foundations '+type,()=>Landmarks.rift5Base(type,'gun mounts'),port.pos,1,rot,17);
+ if(port.veil19Miner==null)r.mesh('Rift-5 gun foundations '+type,()=>Landmarks.rift5Base(type,'gun mounts'),port.pos,1,rot,17);
  for(const m of rift5StationMounts(port)){
   const q=rift5StationGunPose(port,m);r.fitting?.(m);
   r.mesh('Lens gun foot',()=>Landmarks.lensStationGun('foot'),q.seat,1,q.cradle,17);
@@ -96,7 +96,8 @@ function visitRift5StationGuns(port,r,rot){
 function rift5GunClear(port,mount,from,to){
  const delta=V.sub(to,from),range=V.len(delta);if(!range)return false;
  const dir=V.mul(delta,1/range);let blocked=false,part=null;
- visitRift5Base(port,{fitting:m=>{part=m},mesh(key,build,pos,size,basis){
+ const visit=port.veil19Miner!=null?visitVeil19Miner:visitRift5Base;
+ visit(port,{fitting:m=>{part=m},mesh(key,build,pos,size,basis){
   if(!blocked&&part!==mount&&orientedMeshContact(build(),pos,basis,size,from,dir,range))blocked=true;
  }},V.basis(port.yaw,port.pitch,port.roll));
  return !blocked;
@@ -120,9 +121,13 @@ function updateRift5StationGuns(port,dt){
  if(scan)port.iceGunScan%=1;
  // The per-barrel scan uses distance to the victim. The station-centre
  // bound only culls distant ships before checking its individual guns.
- const contacts=world.filter(e=>isFlightVessel(e)&&e.faction&&!e.dead&&!e.docked&&dist(port.pos,e.pos)<port.r+search&&factionAccord(port.faction,e.faction)<=-65);
- if(isHostile(port)&&dist(port.pos,flight.pos)<port.r+search)contacts.push(flight);
  const states=port.riftGunState??={};
+ // Outside scan ticks a battery with no assigned target only advances its
+ // firing clocks. A populated refinery field otherwise scans the whole system
+ // for every gun battery at every physics tick.
+ const tracking=scan||Object.values(states).some(s=>s.target!=null);
+ const contacts=tracking?world.filter(e=>isFlightVessel(e)&&e.faction&&!e.dead&&!e.docked&&dist(port.pos,e.pos)<port.r+search&&factionAccord(port.faction,e.faction)<=-65):[];
+ if(tracking&&isHostile(port)&&dist(port.pos,flight.pos)<port.r+search)contacts.push(flight);
  for(const m of rift5StationMounts(port)){
   const s=states[m.key]??={yaw:0,pitch:0,reload:0,phase:0,burst:.8+.4*Math.random(),rest:1.6+.8*Math.random()};
   s.reload=Math.max(0,s.reload-dt);s.phase+=dt;if(s.phase>s.burst)s.phase=-s.rest;
@@ -164,7 +169,7 @@ function restoreRift5Battery(port,state,resume){
 function restoreRift5Rounds(rounds){
  for(const b of rounds||[]){
   const owner=laneRoutePort(b.iceGunSource);
-  if(!owner?.rift5Docks)continue;
+  if(!owner?.rift5Docks&&owner?.veil19Miner==null)continue;
   const victim=b.iceGunTarget==='pilot'?flight:world.find(e=>e.damageId===b.iceGunTarget||e.regionalSlot!=null&&combatAttackerId(e)===b.iceGunTarget);
   bolts.push({...b,source:owner.id,victim:victim?.id,gunSpec:rift5StationSpec});
  }

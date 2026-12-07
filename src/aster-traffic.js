@@ -247,7 +247,7 @@ function flyAsterTrade(e,dt){
  steerPatrol(e,course,point===target.pos?speed:Math.min(speed*1.2,V.len(leader.vel)+dist(e.pos,point)*.8),dt);
 }
 function saveAsterTrade(){
- saveCobaltClearance();saveLensPorts();saveRift5Ports();if(!chartedAster())return;
+ saveVeil19Refineries();saveCobaltClearance();saveLensPorts();saveRift5Ports();if(!chartedAster())return;
  const damaged=world.filter(e=>e.gridRings&&e.laneHull!=null&&e.laneHull<180);
  const cobalt=laneRoutePort('Nome Base'),doors=saveCobaltDoors(cobalt),visitors=saveCobaltVisitors(cobalt);
  const course=asterCivilianFlight()&&!p.port&&flight.localCourse,destination=course&&getE(course.destination);

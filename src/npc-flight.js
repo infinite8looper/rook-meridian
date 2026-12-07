@@ -83,16 +83,17 @@ function updateNpcRoute(e,dt,assignedPort=null){
    if(!e.recoveryWait){e.driveOut=false;e.name='Merrit Fenn · recovery clearance'}
    return true;
  }
- const ports=world.filter(o=>!o.dead&&!o.uninhabited&&!o.gasGiant&&['station','planet','gate'].includes(o.kind));
+ const ports=world.filter(o=>!o.dead&&(o.veil19Miner==null||veil19MinerAdmits(o,e.mooring))&&!o.uninhabited&&!o.gasGiant&&['station','planet','gate'].includes(o.kind));
  if(!assignedPort&&ports.length<2)return false;
  let destination=assignedPort||getE(e.routeDestination);
  if(!destination){const choices=ports.filter(o=>o.id!==e.routePrevious);destination=choices[(hash(e.name)+(e.routeLeg||0))%choices.length];e.routeDestination=destination.id;e.routeLaneUsed=[];}
  if(e.routeWait>0){e.routeWait=Math.max(0,e.routeWait-dt);e.cruise=false;e.cruiseCharge=0;e.vel=V.mul(e.vel||[0,0,0],Math.exp(-dt*5));e.pos=V.add(e.pos,V.mul(e.vel,dt));if(!e.routeWait){e.routePrevious=destination.id;e.routeDestination=null;e.routeLeg=(e.routeLeg||0)+1}return true;}
  let entry=getE(e.routeLane);
  if(entry&&(laneOffline(entry)||!getE(entry.mate)))e.routeLane=null,entry=null;
+ if(destination.veil19Miner!=null&&e.harborDestination!==destination.id){assignCobaltBay(destination,e);e.harborDestination=destination.id}
  if(destination.saffronTerminal&&e.harborDestination!==destination.id){assignSaffronBay(destination,e);e.harborDestination=destination.id}
  if(!entry&&!destination.offLane){entry=npcRouteLane(e,destination);if(entry)e.routeLane=entry.id;}
- const packetBerth=e.walkerPacket&&hasFixedBerth(destination);
+ const packetBerth=destination.veil19Miner!=null||e.walkerPacket&&hasFixedBerth(destination);
  const orbitalEntry=!entry&&(packetBerth||destination.saffronTerminal||destination.landingRing||destination.shelfBerth||isFerryBerth(destination));
  const waypoint=entry?.pos||(packetBerth||destination.saffronTerminal?berthFrame(destination,e).exit:orbitalEntry?navigationPoint(destination):destination.pos);
  const delta=V.sub(waypoint,e.pos),distance=V.len(delta),clearance=distance-(entry||orbitalEntry||destination.offLane?0:destination.r+90);

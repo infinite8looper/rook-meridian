@@ -13,7 +13,7 @@ function guidedBlastObjectHandled(e){
  return !!(surveyedBuiltGate(e)||e.cargoDepot||guidedLootShell(e)||e.kind==='mine'&&e.mineSpec?.cartridge||
   e.kind==='decoy'&&e.flareSpec?.cartridge||guidedDefenseBattery(e)||
   e.kind==='wreck'&&e.burialSerial&&e.wreckFuseDamage||
-  e.kind==='station'&&e.stationGuns&&(chartedAster()||e.lensDocks||e.rift5Docks)||
+  e.kind==='station'&&e.stationGuns&&(chartedAster()||e.lensDocks||e.rift5Docks||e.veil19Miner!=null)||
   !p.mission&&(e.kind==='lane'||e.kind==='rock'||e.hazardType==='minefield'));
 }
 function guidedDefenseBattery(e){
@@ -99,7 +99,7 @@ function areaBlastObjects(event,contacts){
   if(e.companyPlatform||e.rockPlatform){areaPlatformDamage(event,e);continue}
   // Field asteroids and field mines have empty retail explosion handlers.
   if(e.kind==='rock'||e.hazardType==='minefield')continue;
-  const caseHit=e.rift5Docks&&dist(center,e.pos)<e.r+event.radius&&areaSolarCaseDamage(event,e);
+  const caseHit=(e.rift5Docks||e.veil19Miner!=null)&&dist(center,e.pos)<(e.veil19Miner!=null?berthBodyRadius(e):e.r)+event.radius&&areaSolarCaseDamage(event,e);
   if(caseHit&&b.who==='player')angerAsterStation(e);
   const band=areaObjectBand(event,e);
   if(!band)continue;
