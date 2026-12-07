@@ -56,7 +56,7 @@ test('a firsthand scan and its saved notebook show an unarmed installation',()=>
  const {run}=game({startFree:false});run(setup);
  run("const e=feed(1);flight.pos=V.add(e.pos,[0,130,0]);focusId=e.id;scanTarget();const entry=Object.values(p.notebook).find(q=>q.plasmaFeed);");
  assert.ok(run("e.scanReport.ship===e.name&&e.scanReport.role==='Shield generator'&&e.scanReport.weapons.length===0&&npcWeaponMounts(e,true).length===0&&e.scanReport.capacitor===null&&e.scanReport.shield===0&&Object.keys(e.scanReport.cargo).length===0"));
- assert.ok(run("entry.type==='installation'&&notebookModel(entry).mesh===Landmarks.lairEmitter(true)"));
+ assert.ok(run("entry.type==='installation'&&notebookModel(entry).mesh===lairFeedMesh(e)"));
  run("save();const read=JSON.parse(localStorage.getItem(slotKey('classic')));Object.assign(read.mission.expeditionState.ships.feed1.scanReport,{ship:'Waylark',weapons:[{name:'Brawley Mk I'}],capacitor:100});localStorage.setItem(slotKey('classic'),JSON.stringify(read));startPilot('classic');");
  assert.ok(run("feed(1).scanReport.ship===feed(1).name&&feed(1).scanReport.weapons.length===0&&feed(1).scanReport.capacitor===null"));
 });

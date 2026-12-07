@@ -18,6 +18,10 @@ const shellFeeds=[[-2192.955078,4.630565,-2871.300537],[-2213.182617,-4.630980,3
 // Each original solar rotates only about world Y; store its quaternion W and Y.
 const shellFeedTurns=[[-.190809,.981627],[.980785,-.195090],[.662620,.748956]];
 const shellFeedHull=50000*.15;
+const plasmaFeedFxSocket=[.263075,-.065369,-6.335485];
+function lairFeedMesh(e){
+ return e.plasmaFeed?Landmarks.plasmaGenerator():Landmarks.lairEmitter();
+}
 function plasmaFeedMarked(e){
  return !!e?.lairFeed&&!e.dead&&!!p.mission?.expeditionState?.plasmaWatch&&p.mission.expeditionState.phase==='feeds';
 }
@@ -29,7 +33,7 @@ function buildPlasmaFeeds(s){
    old.health=clamp(old.health/485,0,1)*shellFeedHull;
   }
   const feed=rescueActor(role,'Lair shield generator '+(i+1),0,lairFeedPosition(i),shellFeedHull,true,
-   {structure:true,lairFeed:true,plasmaFeed:true,cargo:{},r:31,scale:1,shield:0,faction:'Nomads',yaw:2*Math.atan2(y,w)});
+   {structure:true,lairFeed:true,plasmaFeed:true,cargo:{},r:67,scale:1,shield:0,faction:'Nomads',yaw:2*Math.atan2(y,w)});
   if(feed?.scanReport)describePlasmaFeed(feed);
  }
  watch.surveyedFeeds=true;

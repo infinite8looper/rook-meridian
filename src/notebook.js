@@ -424,7 +424,7 @@ function notebookModel(e,r){
   const solar={builtGate:{id:e.builtGateId,loadout},fittingHealth:p.builtGateCases?.[e.builtGateId]?.health,pos:position,builtScale:size,yaw:0,pitch:0,roll:0};
   return {mesh:Models.builtGate('body'),size,position,fieldOnly:true,extra:()=>drawBuiltGate(solar,r,gameClock)};
  }
- if(e.plasmaFeed)return {mesh:Landmarks.lairEmitter(true),size:.065};
+ if(e.plasmaFeed)return {mesh:Landmarks.plasmaGenerator(),size:.032};
  if(e.cityGun!=null){
   const size=.005,platform={...e,spherePart:'cityGun',scale:1,pos:[0,0,0]};
   const visitor={mesh:(key,make,pos,k,basis,...material)=>r.mesh(key,make,V.mul(pos,size),k*size,basis,...material),

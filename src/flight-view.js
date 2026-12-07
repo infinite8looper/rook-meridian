@@ -178,8 +178,9 @@ function drawContact(e,r,camera,t){
  if(e.lairFeed){
   const watch=p.mission?.expeditionState?.plasmaWatch;
   const powered=!watch||watch.contactAt!=null&&watch.clock-watch.contactAt>=1;
-  r.mesh(powered?'lair-emitter':'lair-emitter-dormant',()=>Landmarks.lairEmitter(powered),e.pos,1,rot);
-  if(powered)r.glow(V.add(e.pos,[0,20,0]),'#c7a8ff',10);
+  if(e.plasmaFeed)r.mesh('plasma-shield-generator',Landmarks.plasmaGenerator,e.pos,1,rot);
+  else r.mesh(powered?'lair-emitter':'lair-emitter-dormant',()=>Landmarks.lairEmitter(powered),e.pos,1,rot);
+  if(powered)r.glow(e.plasmaFeed?mountToWorld(plasmaFeedFxSocket,e.pos,rot,1):V.add(e.pos,[0,20,0]),'#c7a8ff',10);
   return;
  }
  if(e.spherePart){drawSpherePart(e,r,t);return}

@@ -214,6 +214,7 @@ globalThis.SIRIUS_ART={
   "art/built-gate-cladding.webp": "assets/art/built-gate-cladding.webp",
   "art/material-hull.webp": "assets/art/material-hull.webp",
   "art/material-rock-surface.webp": "assets/art/material-rock-surface.webp",
+  "art/material-lair-generator.webp": "assets/art/material-lair-generator.webp",
   "art/material-choir.webp": "assets/art/material-choir.webp",
   "art/material-rock.webp": "assets/art/material-rock.webp",
   "art/object-gate.webp": "assets/art/object-gate.webp",
