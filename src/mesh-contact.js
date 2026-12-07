@@ -334,6 +334,28 @@ function pilotModelRadius(){
  }
  return pilotModelRadii.get(mesh);
 }
+// Gate admission asks about many short future steps. Reject empty space
+// against a bounding sphere before assembling and sweeping the whole ship.
+function probePilotSweep(from,to,craft,bound){
+ const motion=V.sub(to,from);
+ let fitted;
+ return {
+  mesh(mesh,pos,basis,scale){
+   const start=basis.map(v=>V.dot(V.sub(from,pos),v)/scale),delta=basis.map(v=>V.dot(motion,v)/scale);
+   function near(node){
+    return segmentNearBounds(start,delta,node,bound/scale,1)&&(!node.children||node.children.some(near));
+   }
+   if(!near(contactTree(mesh)))return null;
+   fitted??=fittedPilotSweep(from,to,craft);
+   return fitted.mesh(mesh,pos,basis,scale);
+  },
+  sphere(pos,radius){
+   if(segmentGap(from,to,pos)>radius+bound)return null;
+   fitted??=fittedPilotSweep(from,to,craft);
+   return fitted.sphere(pos,radius);
+  }
+ };
+}
 function sweepFlightSolids(from,to,dt=0,probe=null){
  const travel=dist(from,to),moving=travel>1e-6;
  const pilotBound=Math.max(16,pilotModelRadius()+4);
@@ -348,7 +370,7 @@ function sweepFlightSolids(from,to,dt=0,probe=null){
   const bound=wickPiece?wickHullRadius(e):e.supplyArm?3.3*e.scale:trial?e.scale*1.2:strike?strikeRadius(e):e.recoveryLog?contactTree(shipMesh(e.model)).radius*e.scale:isBorderHardware(e)?e.scale*3:isFreightCase(e)?2*e.scale:receiver?e.scale*3.5:collar?45:port?berthOuterRadius(e):surveyedBuiltGate(e)?e.r:ring?e.scale*2.7:rock?e.scale*1.6:globe?(e.avoidRadius||e.r):e.r+3;
   if(dist(from,e.pos)>bound+travel+pilotBound)continue;
   if(!moving&&!port)continue;
-  if(moving)sweep??=fittedPilotSweep(from,to,probe?.craft||flight);
+  if(moving)sweep??=probe?probePilotSweep(from,to,probe.craft,probe.radius):fittedPilotSweep(from,to);
   let hit;
   if(e.bellStation&&dt>0)hoist=bellHoistContact(e,from,to,dt,pilotBound);
   if(globe)hit=sweep.sphere(e.pos,bound);

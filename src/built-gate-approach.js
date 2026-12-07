@@ -33,11 +33,11 @@ function builtGatePassageClear(gate,pos){
 function gateLaunchRouteClear(gate,from,exit,axis,sign){
  const length=dist(from,exit),pilotRadius=pilotModelRadius();
  const nearby=world.filter(e=>isFlightVessel(e)&&dist(e.pos,from)<=length+60+pilotRadius+vesselReach(e)+V.len(e.vel||[0,0,0])*gateJumpLaunch+9);
- // The accepted gate opens its own bore. Check surrounding ships and fixed
- // geometry along the course, including fittings that extend beyond a hull.
- const solids=world.filter(e=>e!==gate&&!e.dead&&!isFlightVessel(e)&&dist(e.pos,from)<=length+96+Math.max(e.r||0,(e.scale||1)*7,hasFixedBerth(e)?berthOuterRadius(e):0));
+ // Check the gate, nearby solids and protruding fittings on the same curve.
+ const solids=world.filter(e=>!e.dead&&!isFlightVessel(e)&&dist(e.pos,from)<=length+96+Math.max(e.r||0,(e.scale||1)*7,hasFixedBerth(e)?berthOuterRadius(e):0));
  if(!nearby.length&&!solids.length)return true;
  const initial=cameraQuaternion(flight.direction),final=gateLaunchOrientation(gate,sign);
+ const radius=fittedPilotSweep(from,from,{...flight,pos:from}).radius;
  const course=gateLaunchCourse(gate,from,exit,axis,true);
  // The quadratic axial and quartic lateral curves are continuous in velocity.
  // A chord's error is at most max|p''| * step² / 8. Bound it by half a metre,
@@ -51,7 +51,7 @@ function gateLaunchRouteClear(gate,from,exit,axis,sign){
   if(solids.length){
    const center=sampleGateLaunch(course,(i-.5)/segments).center;
    const craft={...flight,pos:at,direction:cameraBasis(sphereFilmSlerp(initial,final,center))};
-   if(sweepFlightSolids(previous,at,0,{solids,craft}))return false;
+   if(sweepFlightSolids(previous,at,0,{solids,craft,radius}))return false;
   }
   previous=at;
   for(const path of paths){
