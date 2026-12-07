@@ -4,10 +4,10 @@ Rook Meridian is an open-source browser game by [infinite8looper studios](https:
 
 ## Run the game
 
-Use Node.js 22 or newer for validation. Serve the checkout with Python and open [the local game](http://127.0.0.1:8080/).
+Use Node.js 22 or newer. The preview server supports saved radio positions and scrubbing through review videos. Open [the local game](http://127.0.0.1:8080/).
 
 ```sh
-python3 -m http.server 8080 --bind 127.0.0.1
+npm run preview
 ```
 
 Edit the source under `src/` and the files under `assets/`. Run the checks below before submitting a pull request. The build produces the static Pages site in `dist/`. The game also runs directly from the repository root.

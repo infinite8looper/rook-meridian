@@ -4,7 +4,10 @@ async function frostlineFlight(){
  spawnLocal();enterFlight();
  const gate=laneRoutePort('gate:Alaska'),hearth=laneRoutePort('Manhattan');
  const gateBasis=V.basis(gate.yaw,gate.pitch,gate.roll);
- flight.pos=mountToWorld([15,12,-gate.scale*14],gate.pos,gateBasis,1);
+ // The surveyed gate may face either way. Fly the face from which Hearth
+ // lies beyond the ring so its limb and the traffic remain in the same shot.
+ const face=V.dot(gateBasis[2],V.sub(hearth.pos,gate.pos))<0?1:-1;
+ flight.pos=mountToWorld([15,12,face*gate.scale*14],gate.pos,gateBasis,1);
  // Look across Hearth’s limb toward the gate on the surveyed orbital route.
  const towardGate=V.unit(V.sub(gate.pos,flight.pos)),towardPlanet=V.unit(V.sub(hearth.pos,flight.pos));
  const across=V.unit(V.sub(towardPlanet,V.mul(towardGate,V.dot(towardPlanet,towardGate))));
@@ -33,7 +36,9 @@ async function frostlineFlight(){
   if(ink[i]>winding[i]+16)returnPixels++;
  }
  if(fieldPixels<ink.length/4*.0002||returnPixels<ink.length/4*.0002)
-  throw Error('The opening requires both the spherical windings and live contact returns: '+[fieldPixels,returnPixels]);
+  throw Error('Opening cockpit projection missing windings or contact returns: '+JSON.stringify({
+   fieldPixels,returnPixels,hearthDepth:renderer.project(hearth.pos).z,gateDepth:renderer.project(gate.pos).z
+  }));
  for(const face of [ui.deck.port,ui.deck.center,ui.deck.starboard]){
   const box=face.getBoundingClientRect(),xScale=projectorField.width/innerWidth,yScale=projectorField.height/innerHeight;
   let crossings=0;
@@ -56,7 +61,7 @@ async function frostlineFlight(){
   if(along>0&&distance*distance-along*along<hearth.r*hearth.r)terrain++;
  }
  if(diameter<35||terrain<7||terrain===rays)throw Error('Hearth missed the opening windshield: '+JSON.stringify({diameter,terrain,rays}));
- let frames=0,entered=false,exited=false,tunnel=false;
+ let frames=0,entered=false,exited=false,tunnel=false,arrivalFrame=null,tunnelFrame=null;
  return {
   step(draw){
    if(frames===63){
@@ -70,10 +75,12 @@ async function frostlineFlight(){
    const still=frames===45?'frostline-gate':inTunnel&&!tunnel?'jump-tunnel':null;
    entered||=transit?.e===gate;tunnel||=inTunnel;exited||=p.system==='Alaska'&&!transit;
    if(!projectorOnline())throw Error('Sphere projector turned off during crossing');
+   if(inTunnel)tunnelFrame??=frames;
+   if(exited)arrivalFrame??=frames;
    frames++;
-   return still;
+   return {still,finished:exited&&frames-arrivalFrame>=45};
   },
-  result(){return {entered,tunnel,exited,system:p.system,frames,diameter,terrain,rays,wireCoverage,fieldPixels,returnPixels}}
+  result(){return {entered,tunnel,exited,tunnelFrame,arrivalFrame,system:p.system,frames,diameter,terrain,rays,wireCoverage,fieldPixels,returnPixels}}
  };
 }
 // This function runs on the browser's audio render thread in capture tabs.
@@ -83,6 +90,7 @@ function installCaptureProcessor(){
  class GameMixerCapture extends AudioWorkletProcessor{
   constructor(){super();this.port.onmessage=({data})=>{this.start=data.start;this.length=data.length;this.count=0;this.block=new Int16Array(8192)}}
   process(inputs){
+   if(this.finished)return false;
    if(this.start==null)return true;
    const [left,right=left]=inputs[0],size=left?.length||128;
    for(let i=Math.max(0,this.start-currentFrame);i<size;i++){
@@ -92,6 +100,7 @@ function installCaptureProcessor(){
     ++this.count;
     if(at===4095||this.count===this.length){
      const end=this.count===this.length,block=this.block.subarray(0,2*(at+1));
+     if(end)this.finished=true;
      this.port.postMessage({block,end},[block.buffer]);
      if(end)return false;
      this.block=new Int16Array(8192);
@@ -210,11 +219,65 @@ async function barVisitSound(){
   },takes);
  }finally{renderHearthBar=draw}
 }
+async function frostlineRadioPreview(){
+ // Start on the cleared approach. The pilot flies across the sentry perimeter
+ // and the mission itself schedules all three recordings and both music cues.
+ const keys=['fenceChallenge','fenceReply','fenceBreak'];
+ const voices=keys.map(key=>{
+  const [speaker,line]=rescueTalk[key];return VoiceBank.key(line,speaker);
+ });
+ const calls=new Map(),challengeNotes=new Set(),attackNotes=new Set();
+ let orders,scoreState,started;
+ const tick=AudioDeck.tick,note=SampleAudio.prototype.note;
+ AudioDeck.tick=function(dt,state){
+  scoreState=state;
+  try{return tick.call(this,dt,state)}finally{scoreState=null}
+ };
+ SampleAudio.prototype.note=function(voice,bus,at,pitch,duration,...rest){
+  // Inspect the notes the live mixer schedules while it processes each cue.
+  if(scoreState?.gateChallenge&&scoreState.combatCleared&&!scoreState.combat)challengeNotes.add(voice);
+  if(orders?.breakAt!=null&&scoreState?.combat){
+   if(voice==='horn'&&duration===.72||voice==='spiccato'&&duration===.52||voice==='drum')attackNotes.add(voice);
+  }
+  return note.call(this,voice,bus,at,pitch,duration,...rest);
+ };
+ try{
+  const wav=await recordGameSound(32*30,()=>{
+   started??=performance.now();
+   updateFlight(1/30);tickSoundtrack(1/30);
+   const i=keys.indexOf(radio?.flightOrder);
+   if(i<0||calls.has(keys[i]))return;
+   const playhead=AudioDeck.recordedTime(voices[i]);
+   if(playhead>.05)calls.set(keys[i],{at:(performance.now()-started)/1000-playhead,path:VoiceBank.clips[voices[i]]});
+  },()=>{
+   AudioDeck.setVoice(false);
+   p=newPilot('classic');Object.assign(p,{system:'New York',chapter:10,zone21Survey:1,vigilSurvey:1});
+   p.mission={source:'story',index:10,step:5,system:p.system,foldCrossed:true,rescueRevision:1};
+   spawnLocal();enterFlight();
+   const s=expeditionState();orders=s.vigilArray;
+   Object.assign(orders,{clock:65,convoyAt:0,deployed:true,watchArrived:true,gateWatch:true,approachOrder:true});
+   s.lost=['dish','battery0','battery1',...Array.from({length:6},(_,i)=>'screen'+i)];
+   rescuePhase('fence');
+   const sentry=expeditionShip('gateWatch0'),inward=V.unit(V.sub(sentry.pos,expeditionShip('strider').pos));
+   flight.pos=V.sub(sentry.pos,V.mul(inward,9045));flight.vel=V.mul(inward,65);
+   flight.yaw=Math.atan2(inward[0],inward[2]);flight.pitch=Math.asin(inward[1]);
+   flight.speed=65;flight.throttle=.6;
+   AudioDeck.setMusic(true);AudioDeck.setVoice(true);
+  },voices.map(key=>VoiceBank.clips[key]));
+  if(calls.size!==keys.length||orders.breakAt==null||!keys.every(key=>orders.heard.includes(key)))
+   throw Error('Gate recording missed the sentry, reply or attack order: '+Array.from(calls.keys()).join(', '));
+  if(!['cello','viola','horn','upright'].every(voice=>challengeNotes.has(voice))||
+     !['horn','spiccato','drum'].every(voice=>attackNotes.has(voice)))
+   throw Error('Gate score missing challenge or battle instruments: '+JSON.stringify([[...challengeNotes],[...attackNotes]]));
+  return {wav,radio:keys.map(key=>calls.get(key))};
+ }finally{AudioDeck.tick=tick;SampleAudio.prototype.note=note}
+}
 async function documentationSound(name){
+ if(name==='frostline-radio')return frostlineRadioPreview();
  p=newPilot('free');spawnLocal();enterFlight();
  const score=name==='score';
  const setPort=(system,port,room)=>{p.system=system;p.port=port;spawnLocal();stationPage(room)};
- return recordGameSound(score?60*30:24*30,frame=>{
+ const wav=await recordGameSound(score?60*30:24*30,frame=>{
   if(score){
    if(frame===300)setPort('New York','Newark Station','bar');
    if(frame===630)stationPage('ships');
@@ -232,4 +295,5 @@ async function documentationSound(name){
   if(mode==='flight')for(let i=0;i<4;i++)updateFlight(1/120);
   tickSoundtrack(1/30);
  },()=>{AudioDeck.setVoice(false);AudioDeck.setMusic(score)});
+ return {wav,radio:[]};
 }

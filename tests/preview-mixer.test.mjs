@@ -46,3 +46,22 @@ test('the preview mixer sends game sound only to the recorder and keeps the devi
  tap.process([[input,input]],[[output,output]]);
  assert.ok(output.every(value=>value===0));
 });
+
+
+test('a completed recording emits exactly one final PCM buffer even while its input is still connected',()=>{
+ let Processor;
+ const packets=[];
+ class AudioWorkletProcessor{
+  constructor(){this.port={postMessage:(data,transfer)=>packets.push(structuredClone(data,{transfer}))}}
+ }
+ const runtime=vm.createContext({AudioWorkletProcessor,currentFrame:0,registerProcessor:(name,type)=>{Processor=type}});
+ vm.runInContext(readFileSync('scripts/previews/frostline.js','utf8')+';installCaptureProcessor()',runtime);
+ const recorder=new Processor(),input=[[new Float32Array(128).fill(.25)]];
+ recorder.port.onmessage({data:{start:0,length:137}});
+ assert.equal(recorder.process(input),true);
+ assert.equal(recorder.process(input),false);
+ for(let i=0;i<35;i++)assert.equal(recorder.process(input),false);
+ assert.equal(packets.length,1);assert.equal(packets[0].end,true);
+ assert.equal(packets[0].block.length,274);
+ assert.ok(packets[0].block.every(sample=>sample===8192));
+});

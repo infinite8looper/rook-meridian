@@ -1,9 +1,10 @@
 import fs from 'node:fs';
+import {audioPreviews} from './previews/parts.mjs';
 import path from 'node:path';
 import {scenes,previewFilename} from './previews/scenes.mjs';
 
 const base='https://infinite8looper.github.io/rook-meridian/';
-const files=new Set([...Object.keys(scenes).map(name=>'previews/'+previewFilename(name)),'previews/frostline-gate.webp','previews/jump-tunnel.webp','assets/previews/frostline-crossing.mp4','assets/audio/previews/score.mp3','assets/audio/previews/engines-and-effects.mp3']);
+const files=new Set([...Object.keys(scenes).map(name=>'previews/'+previewFilename(name)),'previews/frostline-gate.webp','previews/jump-tunnel.webp','assets/previews/frostline-crossing.mp4',...audioPreviews.map(name=>'assets/audio/previews/'+name+'.mp3')]);
 const stamp=process.argv.includes('--stamp');
 const receipts=stamp?JSON.parse(fs.readFileSync('dist/previews/captures.json','utf8')):null;
 const ignore=new Set(['.git','node_modules','dist']);

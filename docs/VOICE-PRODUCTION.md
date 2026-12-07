@@ -42,7 +42,7 @@ npm test
 npm run build
 ```
 
-The preview recorder preserves takes whose metadata identifies a production engine. Keep the canonical key and hashed filename unchanged. Do not bundle the inference environment or checkpoint with the site: GitHub Pages serves the finished MP3 files without a runtime TTS server. No Breeze audio has yet been generated or auditioned; the installed bank now contains 254 Qwen3 takes across 24 identities, with no system-voice previews remaining. Transport tests use mocked PCM and are not an inference-quality test.
+The preview recorder preserves takes whose metadata identifies a production engine. Keep the canonical key and hashed filename unchanged. Do not bundle the inference environment or checkpoint with the site: GitHub Pages serves the finished MP3 files without a runtime TTS server. The initial Qwen3 bank replaced 254 system-voice previews across 24 identities. Later campaign and free-flight recording sessions expanded the cast. The shipped [clip manifest](../src/voice-clips.js) and [production ledger](../assets/voice-takes.json) list the current performances. Transport tests use mocked PCM. Audition exported takes and the live radio mix to judge the performance.
 
 When enabled, browser speech uses each character's preferred voice when available, otherwise a stable selection from the available English voices. Distinct voices depend on the device's installed voice inventory.
 

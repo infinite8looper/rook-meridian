@@ -12,4 +12,5 @@ export const captureParts=Object.fromEntries(groups.filter(g=>g.scenes.length).m
  scenes:g.scenes,files:g.scenes.map(name=>'previews/'+previewFilename(name))
 }]));
 captureParts.crossing={video:true,files:['assets/previews/frostline-crossing.mp4','previews/frostline-gate.webp','previews/jump-tunnel.webp']};
-captureParts.audio={audio:true,files:['assets/audio/previews/score.mp3','assets/audio/previews/engines-and-effects.mp3']};
+export const audioPreviews=['score','engines-and-effects','frostline-radio'];
+captureParts.audio={audio:true,files:audioPreviews.map(name=>'assets/audio/previews/'+name+'.mp3')};

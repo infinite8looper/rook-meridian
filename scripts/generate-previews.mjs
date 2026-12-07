@@ -6,7 +6,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {parseArgs} from 'node:util';
 import {scenes,previewFilename} from './previews/scenes.mjs';
-import {captureParts} from './previews/parts.mjs';
+import {audioPreviews,captureParts} from './previews/parts.mjs';
 
 const {values}=parseArgs({options:{part:{type:'string'},parts:{type:'boolean'},only:{type:'string'},canvas:{type:'boolean'},video:{type:'boolean'},audio:{type:'boolean'},stills:{type:'string'},output:{type:'string'},list:{type:'boolean'}}});
 if(values.parts){console.log(JSON.stringify(Object.keys(captureParts)));process.exit(0)}
@@ -45,7 +45,7 @@ try{
   include(movie,'frostline-crossing.mp4',layout?path.join(base,'assets/previews'):values.output||'dist/assets/previews');
   if(grabStills)for(const name of ['frostline-gate.webp','jump-tunnel.webp'])include(gallery,name,layout?path.join(base,'previews'):values.stills);
  }
- if(audioTake)for(const name of ['score.mp3','engines-and-effects.mp3'])include(audio,name,layout?path.join(base,'assets/audio/previews'):values.output||'dist/assets/audio/previews');
+ if(audioTake)for(const name of audioPreviews)include(audio,name+'.mp3',layout?path.join(base,'assets/audio/previews'):values.output||'dist/assets/audio/previews');
  const captures={};
  for(const file of files)captures[file]=hash(await readFile(path.join(media,file)));
  const bundle=hash(await readFile(path.join(build,'src/rook-meridian.js')));

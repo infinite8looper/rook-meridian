@@ -13,7 +13,7 @@
     "audit:meshes": "node scripts/audit-mesh-culling.mjs",
     "build": "node scripts/build.mjs",
     "previews": "node scripts/generate-previews.mjs",
-    "preview": "python3 -m http.server 8080 --bind 127.0.0.1"
+    "preview": "node scripts/previews/static-server.mjs"
   },
   "engines": { "node": ">=22" }
 }
