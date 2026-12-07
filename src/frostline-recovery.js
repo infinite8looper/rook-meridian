@@ -82,6 +82,7 @@ function updateFrostlineRecovery(s,dt){
   r.revealAt=r.clock;s.manualCamera=false;rescuePhase('reveal');
  }
  if(r.revealAt!=null&&r.clock-r.revealAt>=3){
+  if(r.clock-dt<r.revealAt+3)soundAt('carrier-cloak',frostlineRecovery());
   queueFlightOrders(r,'carrierWake','carrierInvitation','carrierBerth');
   if(r.heard.includes('carrierWake')){
    const carrier=laneRoutePort(ferryName),cruisers=recoveryCapitals.slice(1).map(([role])=>expeditionShip(role)).filter(e=>e&&r.breaches?.[e.expeditionRole]==null);
@@ -352,3 +353,46 @@ function carrierHullStrike(e,bolt,point=bolt.pos){
  r.breaches[e.expeditionRole]=r.clock;effect3D('detonation',point,e.r*.45);save();
 }
 const recoveryCallSeconds={homePursuit:8.16,homeCapital:4.64,holdPresident:9.12,askIvers:6.24,answerIvers:8.88,homeCover:4.24,carrierWake:6.24,carrierInvitation:9.68,carrierBerth:6.0,count:4.72};
+
+// The Osiris shot shows a blue-white travelling rim with a diffuse violet
+// afterimage over the hull it has just exposed. Trace the ring in ship space
+// so a pilot who releases the camera can fly around the field.
+function drawRecoveryCloak(ship,r,basis,hull,cut,fraction){
+ const box=contactTree(hull),depth=box.hi[2]-box.lo[2],inv=1/ship.scale;
+ const strength=Math.min(1,Math.sin(Math.PI*fraction)*4),time=(1-fraction)*8;
+ const center=[(box.lo[0]+box.hi[0])*.5,(box.lo[1]+box.hi[1])*.5];
+ const zStep=depth/40,level=(cut-box.lo[2])/zStep,lower=Math.floor(level);
+ const low=sundialCloakBand(hull,box.lo[2]+lower*zStep);
+ const high=sundialCloakBand(hull,box.lo[2]+Math.min(40,lower+1)*zStep),blend=level-lower;
+ function radius(ring,i){
+  if(ring[i])return ring[i].radius;
+  for(let d=1;d<ring.length/2;d++){
+   const left=ring[(i-d+ring.length)%ring.length],right=ring[(i+d)%ring.length];
+   if(left||right)return ((left||right).radius+(right||left).radius)/2;
+  }
+  return 0;
+ }
+ for(let i=0;i<low.length;i++){
+  const angle=(i+.5)*2*Math.PI/low.length-Math.PI;
+  const surface=radius(low,i)*(1-blend)+radius(high,i)*blend;
+  if(surface<=0)continue;
+  const wave=.5+.5*Math.sin(angle*7+time*2.7+.6*Math.sin(angle*3-time));
+  const root=surface+inv*(3+5*wave),cos=Math.cos(angle),sin=Math.sin(angle);
+  const point=(offset,ahead,twist=0)=>mountToWorld([
+   center[0]+(root+offset*inv)*(twist?Math.cos(angle+twist):cos),
+   center[1]+(root+offset*inv)*(twist?Math.sin(angle+twist):sin),cut+ahead*inv
+  ],ship.pos,basis,ship.scale);
+  const hot=point(2,3);
+  r.glow(hot,'#7479f1',(5+10*wave)*strength);
+  r.glow(point(7,5),'#272776',(18+15*wave)*strength);
+  if(wave>.68)r.glow(point(1,-1),'#d4d9ff',(4+5*wave)*strength);
+  // Each wisp lags on the exposed (+Z) side. Let it die at the actual bow.
+  const extent=Math.min((box.hi[2]-cut)*ship.scale,38+90*wave);
+  for(let j=1;j<=3;j++){
+   const u=j/3;
+   if(extent<12||wave<.16)break;
+   r.glow(point(9+8*u,extent*u,.12*u*Math.sin(angle*3+time)),
+    j===1?'#38378e':j===2?'#2e2e76':'#1a235d',(27+13*wave)*(1-.22*u)*strength);
+  }
+ }
+}

@@ -75,7 +75,7 @@
     themeBus=gain(1,synth);
     if(global.SampleAudio&&typeof fetch==='function'){
       samples=new global.SampleAudio(ctx);
-      for(const file of ['laser','missile','fighter-1','freighter-1','capital-1','lane','gate','hole','idle','thrust'])samples.load('effects/'+file);
+      for(const file of ['laser','missile','fighter-1','freighter-1','capital-1','lane','gate','hole','idle','thrust','carrier-cloak'])samples.load('effects/'+file);
       for(const file of ['drum','snare','rack','chain'])samples.load(file);
     }
     if(ctx.createConvolver){
@@ -649,15 +649,17 @@
     const at=ctx.currentTime+.005, lane=name+'-'+(detail.kind||'')+(detail.external?'-exterior':''), previous=cueTimes[lane]; if(previous!==undefined && at-previous<(limits[name]??.075)) return;
     cueTimes[lane]=at; const positionDefault=Math.sin(++panIndex*2.4)*.25;
     const p=Number.isFinite(position)?clamp(position,-1,1):positionDefault;
-    const distance=Math.max(0,detail.distance||0),volume=(detail.external?.57:1)/Math.sqrt(detail.voices||1)/(1+(distance/420)**1.35);
+    const falloff=name==='carrier-cloak'?1600:420;
+    const distance=Math.max(0,detail.distance||0),volume=(detail.external?.57:1)/Math.sqrt(detail.voices||1)/(1+(distance/falloff)**1.35);
     const heavy=detail.size>=85?'capital':detail.size>=48?'freighter':'fighter';
     if(name==='explosion')explosionTakes[heavy]=explosionTakes[heavy]%3+1;
     const clip=name==='explosion'?heavy+'-'+explosionTakes[heavy]:name==='jump'?detail.transit||'gate':name==='missile'?({homing:'missile',emp:'disruptor'}[detail.kind]||detail.kind||'missile'):name==='laser'?detail.kind||'laser':name;
-    const sampled=['laser','pulse','plasma','beam','particle','missile','disruptor','torpedo','lane','gate','hole'].includes(clip)||name==='explosion';
-    if(sampled&&samples?.play('effects/'+clip,effects,at,.94+.12*Math.random(),volume*(name==='explosion'?.91:name==='jump'?.74:.53),9,p,.002,Math.max(620,12500/(1+distance/470))))return;
+    const sampled=['laser','pulse','plasma','beam','particle','missile','disruptor','torpedo','lane','gate','hole','carrier-cloak'].includes(clip)||name==='explosion';
+    if(sampled&&samples?.play('effects/'+clip,effects,at,name==='carrier-cloak'?1:.94+.12*Math.random(),volume*(name==='explosion'?.91:name==='jump'?.74:.53),9,p,.002,Math.max(620,12500/(1+distance/470))))return;
     const t=(offset,type,from,to,seconds,vol,attack=.008,spread=p,lowpass=0)=>tone(effects,at+offset,type,from,to,seconds,vol*volume,attack,spread,lowpass);
     const n=(offset,type,from,to,seconds,vol,q=.85,attack=.005)=>air(at+offset,type,from,to,seconds,vol*volume,q,attack,p);
     switch(name) {
+      case 'carrier-cloak': n(0,'bandpass',430,110,4.6,.29,.75,.7);t(.2,'sine',96,46,4.75,.22,.65);break;
       case 'laser': t(0,'triangle',1190,168,.115,.21);t(.01,'sine',395,87,.15,.13);n(0,'highpass',5500,1600,.044,.11);break;
       case 'plasma': t(0,'sawtooth',470,54,.31,.16,.014,p,1550);t(.012,'sine',160,39,.39,.26);n(.035,'bandpass',2000,270,.24,.14,1.5);break;
       case 'missile': n(0,'bandpass',710,2400,.21,.28,.7,.035);n(.12,'lowpass',1900,180,.53,.33);t(0,'triangle',160,49,.5,.16);break;

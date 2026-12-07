@@ -24,7 +24,7 @@ for(const {file,note,source} of instruments){
  assert.ok(source.endsWith('.wav')&&Number.isInteger(note),'Invalid instrument metadata for '+file);
  assert.ok(fs.statSync('assets/audio/'+file+'.mp3').size>1000,'Missing recording '+file);
 }
-const effects=['idle','thrust','boost','cruise','missile','torpedo','disruptor','laser','pulse','beam','plasma','particle','gate','lane','hole','dark-matter'];
+const effects=['idle','thrust','boost','cruise','missile','torpedo','disruptor','laser','pulse','beam','plasma','particle','gate','lane','hole','dark-matter','carrier-cloak'];
 for(const hull of ['fighter','freighter','capital'])for(let take=1;take<=3;take++)effects.push(hull+'-'+take);
 for(const file of effects)assert.ok(fs.statSync('assets/audio/effects/'+file+'.mp3').size>1000,'Missing effect '+file);
 console.log('JavaScript syntax, entry point, fonts, '+Object.keys(context.SIRIUS_ART).length+' assets and '+Object.keys(context.VoiceBank.clips).length+' voice clips, '+instruments.length+' instrument and foley recordings and '+effects.length+' effects verified.');

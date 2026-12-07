@@ -72,7 +72,7 @@ function ferryCloakPlane(port){
  const s=p.mission?.expeditionState,r=s?.plasmaWatch;
  let fraction;
  if(port.cellCarrier&&r?.foldAt!=null)fraction=smoothStep(clamp((r.clock-r.foldAt)/5,0,1));
- else if(s?.phase==='reveal'&&['kesselFerry','rescueHome'].includes(s.leg))fraction=1-smoothStep(clamp((s.age-(s.prisonReturn?3:0))/7,0,1));
+ else if(s?.phase==='reveal'&&['kesselFerry','rescueHome'].includes(s.leg))fraction=1-smoothStep(clamp((s.age-(s.prisonReturn?3:0))/5,0,1));
  else return null;
  if(fraction===0)return null;
  const mesh=imported?.meshes?.get('osiris')||Models.ship(37,'#617975'),bounds=contactTree(mesh),axis=V.basis(port.yaw,port.pitch,port.roll)[2];

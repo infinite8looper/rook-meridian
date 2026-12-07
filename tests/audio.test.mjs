@@ -84,6 +84,8 @@ test('launchers, hull sizes and transit types choose their own spatial recording
  assert.equal(cue('explosion',{size:49})[0],'effects/freighter-1');
  assert.equal(cue('explosion',{size:32})[0],'effects/fighter-1');
  for(const transit of ['lane','gate','hole'])assert.equal(cue('jump',{transit})[0],'effects/'+transit);
+ const cloak=cue('carrier-cloak',{external:true,distance:880});
+ assert.equal(cloak[0],'effects/carrier-cloak');assert.equal(cloak[3],1);
  for(const kind of ['missile','torpedo','disruptor'])assert.equal(cue('missile',{kind})[0],'effects/'+kind);
  const near=cue('laser',{kind:'pulse'}),far=cue('laser',{kind:'pulse',external:true,distance:880});
  assert.equal(far[0],'effects/pulse');assert.equal(far[6],-.45);assert.ok(far[4]<near[4]&&far[8]<near[8]);

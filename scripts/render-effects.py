@@ -157,6 +157,32 @@ def dark_matter():
     return signal.sosfilt(signal.butter(3, [34, 1650], btype='bandpass', fs=RATE, output='sos'), bed, axis=0)
 
 
+def carrier_cloak():
+    # A five-second field collapse. A slowed bow supplies the machinery tone,
+    # with rubbed metal transients passing across the coil on each side.
+    t = times(5)
+    progress = t / 5
+    envelope = np.sin(np.pi * progress) ** .75
+    bow = field('cello-c1', .61)
+    glass = field('glass', .54)
+    bed = np.zeros((len(t), 2))
+    random = np.random.default_rng(7061)
+    for side in range(2):
+        low = signal.sosfilt(signal.butter(3, [48, 490], fs=RATE, btype='bandpass', output='sos'),
+                             random.normal(size=len(t)))
+        body = np.resize(bow, len(t)) * (.75 + .18 * np.cos(t * 3.7 + side * .45))
+        hum = sweep(t, 112 + side, 44, 1.8)
+        channel = (.42 * body + .30 * low + .22 * hum) * envelope
+        for i, at in enumerate([.28, .88, 1.56, 2.35, 3.24, 4.11]):
+            width = round(RATE * (.32 + .07 * (i % 3)))
+            offset = int(random.uniform(0, max(1, len(glass) - width)))
+            grain = glass[offset:offset + width]
+            add(channel, at + side * .035, grain * np.hanning(len(grain)), .28)
+        shimmer = np.sin(2 * np.pi * (197 * t + 74 * t * progress) + 2.3 * np.sin(t * 19 + side * .5))
+        bed[:, side] = channel + .07 * shimmer * envelope ** 2
+    return bed
+
+
 if __name__=='__main__':
     (ROOT/'effects').mkdir(exist_ok=True)
     for size,label in enumerate(['fighter','freighter','capital']):
@@ -166,3 +192,4 @@ if __name__=='__main__':
     for kind in ['gate','lane','hole']:record(kind,crossing(kind))
     for layer in ['idle','thrust','boost','cruise']:record(layer,engine(layer),loop=True)
     record('dark-matter', dark_matter(), loop=True)
+    record('carrier-cloak', carrier_cloak())

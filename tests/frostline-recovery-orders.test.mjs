@@ -175,3 +175,17 @@ test('Night Ferry fires from its fitted barrels and a resumed volley keeps its c
  assert.ok(run("salvos.length>0&&salvos.every(b=>b.atTip&&b.role)&&new Set(salvos.map(b=>b.socket)).size>=2"));
  assert.ok(run("recoveryCapitals.slice(1).every(([role])=>expeditionState().lost.includes(role))"));
 });
+
+test('the carrier cloak holds for three seconds, sounds once and unrolls over five more through Continue',()=>{
+ const run=recoveryFlight();
+ run(`const calls=[];soundAt=(name,pos)=>{if(name==='carrier-cloak')calls.push(pos.slice())};
+  flight.pos=V.add(mouth,[0,0,4000]);const state=()=>expeditionState().prisonReturn;
+  while(state().revealAt==null)tick();
+  const age=()=>state().clock-state().revealAt;
+  const to=t=>{while(age()+.001<t)tick()};
+  const cloak=()=>ferryCloakPlane(laneRoutePort(ferryName))?.fraction||0;
+  const initial=cloak();to(2.9);const quiet=!calls.length&&cloak()===1;again();
+  to(5.5);const half=cloak();again();const resumed=cloak();to(8.1);const end=cloak();`);
+ assert.ok(run("initial===1&&quiet&&Math.abs(half-.5)<.03&&Math.abs(half-resumed)<.00001&&end===0"));
+ assert.ok(run("calls.length===1&&dist(calls[0],laneRoutePort(ferryName).pos)<.01"));
+});
