@@ -46,6 +46,7 @@ function visitGuidedFuseBody(e,mesh,sphere){
   if(berth.mesh)mesh(berth.mesh(),berth.mouth,berth.basis,berth.scale);
   if(hasShutters(e))shutterContact(e,berth,mesh);
  }else if(e.oreAid||e.kind==='gate'||e.kind==='lane')transitPilotContact(e,{mesh});
+ else if(e.cruiserFragment)mesh(Models.recoverySection(recoveryFragmentModel(e.cruiserFragment)),e.pos,e.fragmentAxes,e.scale);
  else if(e.kind==='rock')mesh(asteroidMesh(e),e.pos,asteroidBasis(e),e.scale);
  else if(e.kind==='salvage'&&ordinarySalvage(e)&&guidedLootShell(e)>0)sphere(e.pos,e.r);
  else if(e.ashbyPod)mesh(Landmarks.rescuePod(),e.pos,rescuePodBasis(e,simTime),e.scale);

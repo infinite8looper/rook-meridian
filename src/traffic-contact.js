@@ -5,11 +5,15 @@ function isFlightVessel(e){
   (e.kind==='traffic'||e.kind==='enemy'||e.kind==='escort'||e.kind==='racer'||e.kind==='isarContact'||!!e.foundryWreck);
 }
 function vesselReach(e){
+ if(e.cruiserFragment)return e.r+3;
  const bound=Math.max(e.r||0,(e.scale||1)*5)+3;
  const assault=e.expeditionRole==='flag'&&p.mission?.expeditionState;
  return assault?.margravineRun?.fuseAt==null?bound:bound+9*Math.max(0,assault.age-assault.margravineRun.fuseAt);
 }
 function vesselHullMesh(e){
+ if(e.helmstead)return Models.helmstead();
+ if(e.recoveryFerry)return Models.recoveryFerry();
+ if(recoveryBreachedHull(e))return recoveryCruiserHullMesh(e);
  if(e.foundryWreck)return Models.transportPart(e.model,e.foundryPart,e.paint);
  if(e.evacHeavy)return e.gunboat?Landmarks.choirGunboat():Landmarks.choirLaunchVessel();
  if(e.prisonTransport)return Landmarks.prisonTransport();
@@ -31,7 +35,9 @@ function visitVesselSolids(e,part){
   if(age<3.2)drawDefenseBattery(e,r,worldClock);
   return;
  }
- part(vesselHullMesh(e),e.pos,e.scale,basis);
+ if(e.cruiserFragment){part(Models.recoverySection(recoveryFragmentModel(e.cruiserFragment)),e.pos,e.scale,e.fragmentAxes);return}
+ if(recoveryBreachedHull(e))visitRecoveryHull(e,(key,pos,size,axes)=>part(Models.recoverySection(key),pos,size,axes));
+ else part(vesselHullMesh(e),e.pos,e.scale,basis);
  const batteryHull=e.evacHeavy||e.cellGunboat||e.rescueCapital||e.kesselCapital||e.collarCruiser||e.archCruiser||e.gunboat||e.krellFlag||e.expeditionRole==='flag';
  if(batteryHull||e.escapeBattery||e.returnCruiser||e.defenseRole==='guard'||e.paleRepairRole==='guard')drawDefenseBattery(e,r,worldClock);
  if(!batteryHull&&(!e.prisonTransport||e.prisonBatteries)&&!e.kesselHull&&!e.capital&&(e.depotFlight!=null||e.freightSlot!==undefined||e.prisonBatteries||e.kind==='enemy'||e.kind==='traffic'))visitNpcEquipment(e,r);
@@ -59,6 +65,7 @@ function movingVesselHit(e,from,to,delta,own){
  return hit?{e,start,delta,hit,time:hit.distance/travel}:null;
 }
 function inverseTrafficMass(e){
+ if(e.cruiserFragment)return 1/e.cruiserFragment.mass;
  if(e===flight)return 1/ship().hull;
  if(onTrafficTrack(e))return 0;
  const rating=U.ships[e.hullIndex??e.model]?.hull||100;
@@ -70,13 +77,15 @@ function shareTrafficImpulse(own,e,positionChange,velocityChange,normal){
  const share=otherWeight/(ownWeight+otherWeight);
  const offset=V.mul(positionChange,share),impulse=V.mul(velocityChange,share);
  e.pos=V.sub(e.pos,offset);e.vel=V.sub(e.vel,impulse);own.pos=V.sub(own.pos,offset);own.vel=V.sub(own.vel,impulse);
+ if(own.cruiserFragment)rememberRecoveryImpact(own);
+ if(e.cruiserFragment)rememberRecoveryImpact(e);
  if(own!==flight&&!onTrafficTrack(own))own.trafficContact={id:e.id,normal};
  if(!onTrafficTrack(e))e.trafficContact={id:own===flight?'pilot':own.id,normal:V.mul(normal,-1)};
 }
 function resolveMovingTraffic(records,playerFrom,dt){
  const moving=[];
  for(const [e,before] of records){
-  if(!isFlightVessel(e))continue;
+  if(!isFlightVessel(e)&&!(e.cruiserFragment&&!e.dead))continue;
   const delta=V.sub(e.pos,before),length=V.len(delta);
   // A scripted jump or respawn has no path through the intervening space.
   if(length>40+dt*(100+V.len(e.vel))*1.6)continue;
@@ -104,6 +113,8 @@ function resolveMovingTraffic(records,playerFrom,dt){
    const b=moving[j],e=b.e;
    if(b.lo>a.hi)break;
    if(onTrafficTrack(own)&&onTrafficTrack(e))continue;
+   // A part detaching from its parent starts inside its own mounting flange.
+   if(own.cruiserFragment&&own.cruiserFragment.role===e.expeditionRole||e.cruiserFragment&&e.cruiserFragment.role===own.expeditionRole)continue;
    const pick=movingVesselHit(e,a.before,own.pos,V.sub(e.pos,b.before),own);
    if(!pick)continue;
    const end=own.pos,initial=own.vel,axis=V.unit(V.sub(end,pick.start)),normal=pick.hit.normal;

@@ -75,7 +75,7 @@
     themeBus=gain(1,synth);
     if(global.SampleAudio&&typeof fetch==='function'){
       samples=new global.SampleAudio(ctx);
-      for(const file of ['laser','missile','fighter-1','freighter-1','capital-1','lane','gate','hole','idle','thrust'])samples.load('effects/'+file);
+      for(const file of ['laser','missile','fighter-1','freighter-1','capital-1','lane','gate','hole','idle','thrust','carrier-cloak'])samples.load('effects/'+file);
       for(const file of ['drum','snare','rack','chain'])samples.load(file);
     }
     if(ctx.createConvolver){
@@ -323,6 +323,8 @@
     linerDeck:[[]],
     linerLounge:[['upright','harp','clarinet','brush']],
     hiryuCloud:[['cello','glock','flute','viola']],
+    donryuCloud:[['viola','harp','clarinet','horn']],
+    gikkaDust:[['pizz','marimba','upright','frame']],
     sigmaDanger:[['pizz','spiccato','horn','frame']],
     shelfBar: [['upright','pizz','clarinet','brush']],
     elegy:   [['cello','viola','horn','harp']],
@@ -394,6 +396,27 @@
       if(pos===3)note(chordVoice,degree(bar%2?5:2)+24,2,.14,.46);
       if(pos===1&&bar%4===1)note(lead,degree(4)+12,meter*1.5,.18,-.37,0,true);
       if(pos===5&&bar%4===2)note(color,degree(1),meter,.17,.23,0,true);
+      return;
+    }
+    if(sceneKind==='donryuCloud'){
+      // Two breaths from the clarinet reach over a bowed pedal. On the
+      // second half of the phrase the horn answers from below.
+      const turn=bar%4;
+      if(pos===0&&turn%2===0)note(bass,degree(turn===0?0:1),meter*1.8,.23,-.22,0,true);
+      if(pos===1&&turn!==3)note(chordVoice,degree([third,fifth,1][turn])+12,2.6,.20,.35);
+      if(turn<2&&pos===3)note(lead,degree(turn===0?1:third)+12,meter*(turn===0?.92:.68),.24,-.14,0,true);
+      if((turn===2&&pos===2)||(turn===3&&pos===0))note(color,degree(turn===2?fifth:third),meter*.72,.20,.13,0,true);
+      return;
+    }
+    if(sceneKind==='gikkaDust'){
+      // Plucked strings and wooden bars interlock in groups of three and
+      // four. A low piano answer leaves every fourth bar nearly empty.
+      const turn=bar%4;
+      if(turn!==3&&(pos===0||pos===3))note(bass,chord(pos===0?0:fifth)-12,1.1,.29,-.19);
+      if(turn!==3&&(pos===1||pos===4||pos===5&&turn===1))
+        note(chordVoice,chord(pos===1?third:pos===4?0:fifth)+12,1.6,.22,.33);
+      if(pos===meter-1&&(turn===0||turn===2))note(lead,chord(turn===0?1:0),3.2,.19,-.28);
+      if((turn===1&&pos===2)||(turn===3&&pos===0))percussion(color,at,.21,.15);
       return;
     }
     if(sceneKind==='sigmaDanger'){
@@ -617,7 +640,7 @@
     }
     if(!musicOn || playing?.ready || sceneKind==='linerDeck') { nextBeat=0; return; }
     if(!nextBeat || nextBeat<now-.15) {nextBeat=now+.04;count=Math.ceil(count/theme.meter)*theme.meter;}
-    while(nextBeat<now+.14){const targetTempo=theme.bpm*({bar:1.14,linerLounge:1.18,hiryuCloud:.73,sigmaDanger:1.16,market:1.08,cinema:.77,victory:.85,gateChallenge:.81,elegy:.68,colony:.65,silt:.79,combat:1.32,chase:1.47,dispatch:.90}[sceneKind]||1);scoreTempo+=(targetTempo-scoreTempo)*.16;const interval=30/scoreTempo;chamberStep(nextBeat,count++,interval);nextBeat+=interval;}
+    while(nextBeat<now+.14){const targetTempo=theme.bpm*({bar:1.14,linerLounge:1.18,hiryuCloud:.73,donryuCloud:.88,gikkaDust:1.06,sigmaDanger:1.16,market:1.08,cinema:.77,victory:.85,gateChallenge:.81,elegy:.68,colony:.65,silt:.79,combat:1.32,chase:1.47,dispatch:.90}[sceneKind]||1);scoreTempo+=(targetTempo-scoreTempo)*.16;const interval=30/scoreTempo;chamberStep(nextBeat,count++,interval);nextBeat+=interval;}
   }
   const explosionTakes={fighter:0,freighter:0,capital:0};
   const limits={laser:.055,plasma:.07,hit:.12,shield:.12,explosion:.075,select:.05,alert:.22,tractor:.13};
@@ -626,15 +649,17 @@
     const at=ctx.currentTime+.005, lane=name+'-'+(detail.kind||'')+(detail.external?'-exterior':''), previous=cueTimes[lane]; if(previous!==undefined && at-previous<(limits[name]??.075)) return;
     cueTimes[lane]=at; const positionDefault=Math.sin(++panIndex*2.4)*.25;
     const p=Number.isFinite(position)?clamp(position,-1,1):positionDefault;
-    const distance=Math.max(0,detail.distance||0),volume=(detail.external?.57:1)/Math.sqrt(detail.voices||1)/(1+(distance/420)**1.35);
+    const falloff=name==='carrier-cloak'?1600:420;
+    const distance=Math.max(0,detail.distance||0),volume=(detail.external?.57:1)/Math.sqrt(detail.voices||1)/(1+(distance/falloff)**1.35);
     const heavy=detail.size>=85?'capital':detail.size>=48?'freighter':'fighter';
     if(name==='explosion')explosionTakes[heavy]=explosionTakes[heavy]%3+1;
     const clip=name==='explosion'?heavy+'-'+explosionTakes[heavy]:name==='jump'?detail.transit||'gate':name==='missile'?({homing:'missile',emp:'disruptor'}[detail.kind]||detail.kind||'missile'):name==='laser'?detail.kind||'laser':name;
-    const sampled=['laser','pulse','plasma','beam','particle','missile','disruptor','torpedo','lane','gate','hole'].includes(clip)||name==='explosion';
-    if(sampled&&samples?.play('effects/'+clip,effects,at,.94+.12*Math.random(),volume*(name==='explosion'?.91:name==='jump'?.74:.53),9,p,.002,Math.max(620,12500/(1+distance/470))))return;
+    const sampled=['laser','pulse','plasma','beam','particle','missile','disruptor','torpedo','lane','gate','hole','carrier-cloak'].includes(clip)||name==='explosion';
+    if(sampled&&samples?.play('effects/'+clip,effects,at,name==='carrier-cloak'?1:.94+.12*Math.random(),volume*(name==='explosion'?.91:name==='jump'?.74:.53),9,p,.002,Math.max(620,12500/(1+distance/470))))return;
     const t=(offset,type,from,to,seconds,vol,attack=.008,spread=p,lowpass=0)=>tone(effects,at+offset,type,from,to,seconds,vol*volume,attack,spread,lowpass);
     const n=(offset,type,from,to,seconds,vol,q=.85,attack=.005)=>air(at+offset,type,from,to,seconds,vol*volume,q,attack,p);
     switch(name) {
+      case 'carrier-cloak': n(0,'bandpass',430,110,4.6,.29,.75,.7);t(.2,'sine',96,46,4.75,.22,.65);break;
       case 'laser': t(0,'triangle',1190,168,.115,.21);t(.01,'sine',395,87,.15,.13);n(0,'highpass',5500,1600,.044,.11);break;
       case 'plasma': t(0,'sawtooth',470,54,.31,.16,.014,p,1550);t(.012,'sine',160,39,.39,.26);n(.035,'bandpass',2000,270,.24,.14,1.5);break;
       case 'missile': n(0,'bandpass',710,2400,.21,.28,.7,.035);n(.12,'lowpass',1900,180,.53,.33);t(0,'triangle',160,49,.5,.16);break;

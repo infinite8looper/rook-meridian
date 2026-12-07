@@ -84,8 +84,8 @@ const gloamingGL=`
  uniform vec3 shelfAir;
  uniform vec3 shelfFlashColor;
  uniform vec3 shelfVolumeSize;
- uniform vec3 shelfTint;
- uniform vec2 shelfLightning;
+ uniform vec3 shelfTint,shelfTintB,shelfBand,shelfBackgroundColor,shelfPuffColor;
+ uniform vec3 shelfLightning;
  float shelfSlice(vec2 xy,float z){
   vec2 cell=vec2(mod(z,8.),floor(z/8.));
   return texture2D(shelfAtlas,(cell*34.+xy+1.5)/vec2(272.,136.)).r;
@@ -99,15 +99,17 @@ const gloamingGL=`
   vec3 origin=eye+vec3(-shelfAir.y,0.,0.);
   vec2 depth=shelfVolumeSize.yz,weights=vec2(.6,.4);
   if(shelfAir.z>.5){
-   float fade=clamp(sight-125.,0.,75.),full=clamp(sight-200.,0.,100.);
-   depth=vec2(125.+fade*2./3.,200.+full*.5);
-   weights=vec2(fade*fade/150.,full)/137.5;
+   float ramp=shelfBand.y-shelfBand.x,plateau=shelfBand.z-shelfBand.y;
+   float fade=clamp(sight-shelfBand.x,0.,ramp),full=clamp(sight-shelfBand.y,0.,plateau);
+   depth=vec2(shelfBand.x+fade*2./3.,shelfBand.y+full*.5);
+   weights=vec2(fade*fade/(2.*ramp),full)/(.5*ramp+plateau);
   }
-  float d=dot(weights,vec2(shelfSample(origin+dir*depth.x),shelfSample(origin+dir*depth.y)));
+  vec2 layers=weights*vec2(shelfSample(origin+dir*depth.x),shelfSample(origin+dir*depth.y));
+  float d=layers.x+layers.y;
   float flash=pow(max(0.,dot(shelfFlash.xyz,dir)),5.)*shelfFlash.w;
-  vec3 base=tint+shelfAir.x*(d-.2*(weights.x+weights.y))*shelfTint;
-  vec3 background=shelfLightning.x*vec3(.588,.627,.667);
-  return base+flash*shelfFlashColor*mix(1.,d,shelfAir.z)+d*(background+shelfLightning.y*vec3(.98));
+  vec3 base=tint+shelfAir.x*((layers.x-.2*weights.x)*shelfTint+(layers.y-.2*weights.y)*shelfTintB);
+  vec3 background=shelfLightning.x*shelfBackgroundColor;
+  return base+flash*shelfFlashColor*mix(1.,d,shelfAir.z)+mix(d,1.,shelfLightning.z)*background+d*shelfLightning.y*shelfPuffColor;
  }`;
 function bindShelfWeather(r,program){
  const gl=r.gl,s=r.fog?.shelfWeather;
@@ -115,13 +117,18 @@ function bindShelfWeather(r,program){
  // Every linked sampler needs its own unit even when this field is inactive.
  gl.uniform1i(r.loc(program,'shelfAtlas'),6);
  if(!s){
+  gl.uniform3f(r.loc(program,'shelfLightning'),0,0,0);
   if(!r.shelfAtlases&&!r.shelfIdleTexture&&r.white){gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,r.white);gl.activeTexture(gl.TEXTURE0);r.shelfIdleTexture=true}
   return;
  }
  const key=s.key??!!s.walker,profile=shelfProfiles.get(key);
  gl.uniform3f(r.loc(program,'shelfVolumeSize'),profile.tile,...profile.depths);
  gl.uniform3f(r.loc(program,'shelfTint'),...profile.tint);
- gl.uniform2f(r.loc(program,'shelfLightning'),s.background||0,s.puff||0);
+ gl.uniform3f(r.loc(program,'shelfTintB'),...(profile.tintB||profile.tint));
+ gl.uniform3f(r.loc(program,'shelfBand'),...(profile.band||[125,200,300]));
+ gl.uniform3f(r.loc(program,'shelfBackgroundColor'),...(profile.background||[.588,.627,.667]));
+ gl.uniform3f(r.loc(program,'shelfPuffColor'),...(profile.puffColor||[.98,.98,.98]));
+ gl.uniform3f(r.loc(program,'shelfLightning'),s.background||0,s.puff||0,profile.background?1:0);
  gl.uniform4f(r.loc(program,'shelfFlash'),...s.axis,s.power);
  gl.uniform3f(r.loc(program,'shelfFlashColor'),...(s.flashColor||[.66,1,.62]));
  gl.activeTexture(gl.TEXTURE6);
@@ -137,15 +144,18 @@ function bindShelfWeather(r,program){
 function shelfScatter(s,eye,ray,sight=Infinity){
  const key=s.key??!!s.walker,profile=shelfProfiles.get(key);
  const sample=d=>shelfDensity(eye[0]-s.drift+ray[0]*d,eye[1]+ray[1]*d,eye[2]+ray[2]*d,key);
- let d,coverage=1;
+ let near=.6,far=.4,[nearDepth,farDepth]=profile.depths;
  if(s.key){
-  const fade=clamp(sight-125,0,75),full=clamp(sight-200,0,100),a=fade*fade/150,b=full;
-  coverage=(a+b)/137.5;
-  d=(a*sample(125+fade*2/3)+b*sample(200+full/2))/137.5;
- }else d=.6*sample(profile.depths[0])+.4*sample(profile.depths[1]);
- const cloud=s.strength*(d-.2*coverage),flash=Math.max(0,V.dot(s.axis,ray))**5*s.power*(s.key?d:1);
- const color=s.flashColor||[.66,1,.62];
- return profile.tint.map((v,i)=>v*cloud+color[i]*flash+(s.key?d*(s.background*[.588,.627,.667][i]+s.puff*.98):0));
+  const [start,knee,end]=profile.band||[125,200,300],ramp=knee-start,plateau=end-knee;
+  const f=clamp(sight-start,0,ramp),saturated=clamp(sight-knee,0,plateau);
+  near=f*f/(2*ramp)/(.5*ramp+plateau);far=saturated/(.5*ramp+plateau);
+  nearDepth=start+f*2/3;farDepth=knee+saturated/2;
+ }
+ const a=sample(nearDepth),b=sample(farDepth),d=near*a+far*b;
+ const flash=Math.max(0,V.dot(s.axis,ray))**5*s.power*(s.key?d:1),color=s.flashColor||[.66,1,.62];
+ const background=profile.background||[.588,.627,.667],puff=profile.puffColor||[.98,.98,.98];
+ return profile.tint.map((v,i)=>s.strength*(near*(a-.2)*v+far*(b-.2)*(profile.tintB||profile.tint)[i])+color[i]*flash+
+  (s.key?(profile.background?1:d)*(s.background||0)*background[i]+d*(s.puff||0)*puff[i]:0));
 }
 function paintShelfSky(r,c,w,h,opacity){
  const s=r.fog.shelfWeather,cam=r.cam;

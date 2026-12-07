@@ -8,14 +8,14 @@ const coldStorePodBounds=[.403017,.017105,-.039579];
 const coldStorePodHP=4000;
 const depotSockets=[[14.869948,-8.417582,.135849],[.085279,-8.417583,14.959621],[-14.846032,-8.417588,.062188],coldStorePod];
 const naritaLamp=[.170433,19.143692,-.036474];
-const naritaGood='High-Temperature Alloy';
 
 function depotSocketYaw(slot){return (slot-3)*(-Math.PI/2)}
-function depotPart(e){return e.hoshinDepot?'narita-'+depotMask(e):e.podHP>0?'loaded':'frame'}
+function depotPart(e){return e.hoshinDepot?hoshinDepotMesh(depotMask(e),hoshinDepotSite(e).paint):e.podHP>0?'loaded':'frame'}
 function depotMask(e){return e.bays.reduce((mask,hp,i)=>hp>0?mask|(1<<i):mask,0)}
 function activeDepotState(){return p.system==='Texas'?p.coldStore:p.system==='New Tokyo'?p.naritaDepot:null}
 
-function buildColdStore(part,{mesh,box,tube}){
+function buildColdStore(key,tools){
+ const {mesh,box,tube}=tools,[part,paint]=key.split(':');
  const m=mesh();
  const single=part==='pod'||part.startsWith('bay-'),narita=part.startsWith('narita-');
  if(!single){
@@ -38,6 +38,7 @@ function buildColdStore(part,{mesh,box,tube}){
  const mask=narita?Number(part.slice(7)):part==='frame'?0:part.startsWith('bay-')?1<<Number(part.slice(4)):8;
  for(let slot=0;slot<4;slot++){
   if(!(mask&(1<<slot)))continue;
+  if(paint){buildFacetedDepotPod(m,slot,depotPodProfiles[paint],tools);continue}
   const [x,y,z]=depotSockets[slot],a=depotSocketYaw(slot);
   const podBox=(i,j,k,size,color)=>box(m,[x+i*Math.cos(a)+k*Math.sin(a),y+j,z+k*Math.cos(a)-i*Math.sin(a)],size,color,0,a);
   podBox(0,0,0,[7.46,5.37,7.46],'#384e44');
@@ -54,7 +55,7 @@ function buildColdStore(part,{mesh,box,tube}){
  return m;
 }
 function coldStoreBasis(e){return V.basis(e.yaw,e.pitch,e.roll)}
-function coldStorePodPosition(e,slot=3){return mountToWorld(depotSockets[slot],e.pos,coldStoreBasis(e),1)}
+function coldStorePodPosition(e,slot=3){const seat=e.hoshinDepot?depotPodSeat(slot,depotPodProfiles[hoshinDepotSite(e).paint]):depotSockets[slot];return mountToWorld(seat,e.pos,coldStoreBasis(e),1)}
 function depotBayHP(e,slot){return e.hoshinDepot?e.bays[slot]:slot===3?e.podHP:0}
 function depotAimPoint(e){
  let nearest=e.pos,range=Infinity;
@@ -65,25 +66,13 @@ function depotAimPoint(e){
  return nearest;
 }
 function coldStoreSurface(e,against){
- const basis=coldStoreBasis(e);
+ const basis=coldStoreBasis(e),paint=e.hoshinDepot?hoshinDepotSite(e).paint:'green';
  let nearest=against(Landmarks.coldStore(e.hoshinDepot?'narita-0':'frame'),e.pos,basis,1);
  for(let slot=0;slot<4;slot++)if(depotBayHP(e,slot)>0){
-  const hit=against(Landmarks.coldStore('bay-'+slot),e.pos,basis,1);
+  const hit=against(Landmarks.coldStore('bay-'+slot+(paint==='green'?'':':'+paint)),e.pos,basis,1);
   if(hit&&(!nearest||hit.distance<nearest.distance))nearest={...hit,mount:{coldStorePod:true,slot}};
  }
  return nearest;
-}
-function placeNaritaDepot(restore,arrival){
- // This public depot is issued again on a system round trip. A same-system
- // launch or Continue keeps the existing rack, loose crates and reputation.
- if(p.system!=='New Tokyo'){if(p.naritaDepot)delete p.naritaDepot;return}
- if(!p.hoshinSurvey||!surveyPilotEligible())return;
- if(!p.naritaDepot&&restore&&p.loc&&!p.port&&!arrival)return;
- const state=p.naritaDepot??={bays:Array(4).fill(coldStorePodHP),cases:[]};
- const e=add('wreck','Narita alloy depot',[32613,0,-13302],{entry:'New Tokyo/Narita alloy depot',cargoDepot:true,
-  hoshinDepot:true,faction:'Kusari State Police',bays:state.bays.slice(),r:32});
- e.salvaged=!depotMask(e);
- for(const [slot,lot] of state.cases.entries())if(lot.amount>0)spawnColdStoreCase(slot,lot,naritaGood);
 }
 function placeColdStore(restore,arrival){
  if(!chartedOuterWrecks())return;
@@ -98,9 +87,10 @@ function placeColdStore(restore,arrival){
 function blastColdStore(event,e){
  const basis=coldStoreBasis(e);
  for(let slot=0;slot<4;slot++)if(depotBayHP(e,slot)>0){
-  const local=mountToWorld(coldStorePodBounds,depotSockets[slot],V.basis(depotSocketYaw(slot)),1);
+  const profile=depotPodProfiles[e.hoshinDepot?hoshinDepotSite(e).paint:'green'];
+  const local=mountToWorld(profile.bounds,depotPodSeat(slot,profile),V.basis(depotSocketYaw(slot)),1);
   const sphere=mountToWorld(local,e.pos,basis,1);
-  const band=areaBlastStrength(event.center,sphere,16.738934,event.radius);
+  const band=areaBlastStrength(event.center,sphere,profile.radius,event.radius);
   if(band)hitColdStore(e,event.hull*band,event.shot.who==='player',event.center,slot);
  }
 }
@@ -111,20 +101,24 @@ function spawnColdStoreCase(slot,lot,good='Superconductors'){
 function hitColdStore(e,damage,player,point,slot=3){
  const hp=depotBayHP(e,slot);
  if(!(damage>0)||!(hp>0))return;
+ const site=e.hoshinDepot?hoshinDepotSite(e):null;
  const state=e.hoshinDepot?p.naritaDepot:(p.coldStore??={}),left=Math.max(0,hp-damage);
- if(e.hoshinDepot)e.bays[slot]=state.bays[slot]=left;
+ if(e.hoshinDepot)e.bays[slot]=hoshinBayState(site).bays[slot]=left;
  else e.podHP=state.podHP=left;
  if(!left){
   e.salvaged=e.hoshinDepot?!depotMask(e):true;
   state.cases??=[];
   if(player){
-   if(e.hoshinDepot)changeReputation(e.faction,-10,'Destroyed a cargo pod at the Narita alloy depot');
+   if(e.hoshinDepot)changeReputation(e.faction,-10,'Destroyed a cargo pod at '+e.name);
    const pos=coldStorePodPosition(e,slot);
-   for(const count of e.hoshinDepot?[13]:[30,10]){
+   const max=site?.crate??30;
+   for(let remaining=site?.units??40;remaining>0;remaining-=max){
+    const count=Math.min(remaining,max);
     const azimuth=Math.random()*Math.PI*2,height=2*Math.random()-1,h=Math.sqrt(1-height*height);
     const velocity=V.mul([h*Math.cos(azimuth),height,h*Math.sin(azimuth)],30*Math.random());
-    const lot={pos:pos.slice(),vel:velocity,amount:count,hp:250};
-    spawnColdStoreCase(state.cases.length,lot,e.hoshinDepot?naritaGood:'Superconductors');state.cases.push(lot);
+    const lot={pos:pos.slice(),vel:velocity,amount:count,hp:site?.crateHP??250};
+    if(site)lot.depotKey=site.key;
+    spawnColdStoreCase(state.cases.length,lot,site?.good??'Superconductors');state.cases.push(lot);
    }
   }
   burst(point,'#a4b88b',12,24);
@@ -154,7 +148,8 @@ function coldStoreReport(e){
  if(e.hoshinDepot){
   observeContact(e,'Depot inspection');
   const report=e.bays.map((hp,i)=>'0'+(i+1)+' · '+(hp?Math.ceil(100*hp/coldStorePodHP)+'%':'empty'));
-  notify(e.faction+' · '+naritaGood+' · 13 per intact pod · '+report.join(' / '),5500);return;
+  const site=hoshinDepotSite(e);
+  notify(e.faction+' · '+site.good+' · '+site.units+' per intact pod · '+report.join(' / '),5500);return;
  }
  notify(e.podHP>0?'Bay 04 · green cargo pod · '+Math.ceil(100*e.podHP/coldStorePodHP)+'% casing · 40 Superconductors':'Bay 04 · cargo pod destroyed',4500);
 }

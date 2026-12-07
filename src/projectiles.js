@@ -54,7 +54,7 @@ function projectileImpact(b,from,to,pilotFrom=null,pilotFraction=1,travel=0){
    if(hit&&(!nearest||hit.fraction<nearest.fraction)){nearest=hit;best=hit.fraction*length}
    continue;
   }
-  if(!axis||e.dead||e.docked||e.id===b.source||(b.decoy!==e.id&&!e.strikeCore&&!e.veilPart&&!isBorderHardware(e)&&!isFreightCase(e)&&!e.ashbyPod&&e.coldStoreCase==null&&!e.surveySite&&!e.surveyRecorder&&!e.oreAid&&!e.contraband&&!['enemy','traffic','escort','rock','planet','station','wreck','lairHull','kesselFrame','kesselWreck','gate','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;
+  if(!axis||e.dead||e.docked||e.id===b.source||(b.decoy!==e.id&&!e.strikeCore&&!e.veilPart&&!isBorderHardware(e)&&!isFreightCase(e)&&!e.ashbyPod&&e.coldStoreCase==null&&!e.surveySite&&!e.surveyRecorder&&!e.oreAid&&!e.contraband&&!['enemy','traffic','escort','rock','planet','station','wreck','lairHull','kesselFrame','kesselWreck','cruiserDebris','gate','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;
   const margin=b.who==='player'&&['enemy','traffic'].includes(e.kind)?(prefs.assist?3:1):0;
   if(e.towStep&&travel>0){
    const hit=ashbyTowImpact(e,from,to,travel);
@@ -130,11 +130,11 @@ function resolveProjectileContact(b,hit){
  if(e.contraband){damageContraband(e,b.damage);return}
  if(e.kind==='lane'){damageLane(e,b.damage);return}
  if(e.kind==='hazard'){e.health-=b.damage;if(e.health<=0)explodeHazard(e);return}
- if(e.kind==='station'){if((e.tidalGuns||e.rift5Docks)&&hit.mount)hitNpcFitting(e,hit.mount,b.damage,hit.point,player,attacker);hitWatchPort(e,b.damage,getE(b.source),b.missileModel,hit.point);defenseImpact(e,b.damage,!!b.missileModel)}
+ if(e.kind==='station'){if((e.tidalGuns||e.veil19Miner!=null||e.rift5Docks)&&hit.mount)hitNpcFitting(e,hit.mount,b.damage,hit.point,player,attacker);hitWatchPort(e,b.damage,getE(b.source),b.missileModel,hit.point);defenseImpact(e,b.damage,!!b.missileModel)}
  if(player&&e.stationGuns)angerAsterStation(e);
  if(witnessMissileImpact(e,b))return;
  if(['enemy','traffic','escort'].includes(e.kind)){resolveVesselProjectile(b,hit,player,attacker);return}
- if(e.texasDrifter&&!player){e.dead=true;burst(hit.point,'#bf9877',5,21);return}
+ if((e.texasDrifter||e.plasmaRock==='chip'||e.gikkaRock&&e.gikkaType===1)&&!player){e.dead=true;burst(hit.point,'#bf9877',5,21);return}
  if(e.kind==='rock'&&player){
   e.hp=(e.hp??26)-b.damage;burst(hit.point,'#bf9877',5,21);
   if(e.hp<=0)fractureRock(e,(U.goods.find(v=>v.name===e.good)||U.goods[0]).name);

@@ -42,7 +42,7 @@ function laneCorridor(from,to,clearance=140){
 }
 function setupAuthoredLanes(){
  if(surveyedSilentArch())return;
- const native=chartedOuterWrecks()&&nativeWreckCharts[p.system]?.lanes;
+ const native=chartedOuterWrecks()&&(chartedVeil19Clouds()?veil19MinerRoute:nativeWreckCharts[p.system]?.lanes);
  const texas=p.system==='Texas'&&p.texasLaneSurvey;
  const survey=native||(texas?texasLanes:chartedWalker()?walkerLanes:chartedTidehaven()?tidehavenLanes:chartedForge()?forgeLanes:chartedEisenmark()?eisenmarkLanes:chartedVeil()?veilLanes:chartedHeartwater()?heartwaterLanes:p.system==='New Tokyo'&&p.hoshinSurvey?hoshinLanes:p.system==='Kyushu'&&p.azureSurvey?azureLanes:p.system==='Tau-29'&&p.hollowSurvey?hollowLanes:p.system==='Tau-31'&&p.cedarSurvey?cedarLanes:p.system==='Magellan'&&p.wayfarerSurvey?wayfarerLanes:p.system==='Leeds'&&p.greyhavenSurvey?greyhavenLanes:p.system==='Cambridge'&&p.scholarsReachSurvey?scholarsReachLanes:p.system==='Omega-3'&&p.riftSurvey?riftLanes:null);
  const routes=survey?survey.map(lane=>[lane.from,lane.to]):authoredLaneRoutes[p.system];if(!routes)return;

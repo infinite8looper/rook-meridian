@@ -9,6 +9,8 @@ function recordObservation(type,id,name,source,details={},system=p.system){
   const entry=book[key];if(source==='Landing clearance')entry.landed=true;
   if(type==='station'&&entry.marketReport&&details.model!==undefined)Object.assign(entry,details);
   if(type==='station'&&details.carrier){entry.carrier=true;entry.model=details.model}
+  if(details.recoveryFerry)entry.recoveryFerry=true;
+  if(details.ferryCases)entry.ferryCases=details.ferryCases;
   if(details.hullFinish)entry.hullFinish=details.hullFinish;
   if(details.emitterScan)entry.emitterScan=details.emitterScan;
   if(details.builtGateId)entry.builtGateId=details.builtGateId;
@@ -16,11 +18,13 @@ function recordObservation(type,id,name,source,details={},system=p.system){
   if(type==='hole'&&details.destination)entry.destination=details.destination;
   if(details.choirGate)entry.choirGate=true;
   if(details.texasWorld)entry.texasWorld=true;
+  if(details.veil19Star!=null)entry.veil19Star=details.veil19Star;
   if(details.texasDepot)entry.texasDepot=true;
-  if(details.naritaMask!==undefined)entry.naritaMask=details.naritaMask;
+  if(details.naritaMask!==undefined){entry.naritaMask=details.naritaMask;entry.depotKey=details.depotKey}
   if(details.cedarRetreat)entry.cedarRetreat=true;
   if(details.shelfBerth)entry.shelfBerth=true;
   if(details.lensDocks)entry.lensDocks=details.lensDocks;
+ if(details.veil19Miner!=null)entry.veil19Miner=details.veil19Miner;
  if(details.rift5Docks)entry.rift5Docks=details.rift5Docks;
   if(details.rockPlatform)Object.assign(entry,{shelfBattery:true,rockPlatform:details.rockPlatform,rockSerial:details.rockSerial});
   if(details.fixedTurrets)entry.fixedTurrets=details.fixedTurrets;
@@ -87,6 +91,7 @@ function recordScannedVessel(e,hullIndex,system){
 }
 function observeContact(e,source,system=p.system){
  if(!e||e.dead||e.docked)return false;
+ if(e.plasmaFeed)return recordObservation('installation',[system,e.name],e.name,source,{plasmaFeed:true},system);
  if(e.cityGun!=null){
   const report=e.scanReport?.weapons,details={cityGun:e.cityGun};
   if(report?.length===8)details.emitterScan=report.map(gun=>gun.condition??100);
@@ -125,6 +130,13 @@ function observeContact(e,source,system=p.system){
   return recordObservation('consignment',[shape,name],name,source,{shape,variant:e.variant??0,...(e.criticalId?{criticalId:e.criticalId}:{})},system);
  }
  if(e.capital||e.gunboat||e.krellFlag||e.evacHeavy||e.prisonTransport){
+  if(e.helmstead){
+   const id=['hull',e.model,''],name=e.name,old=p.notebook?.[JSON.stringify(['capital',id])];
+   const key=old?.name===name?id:['helmstead',e.model];
+   const existing=p.notebook?.[JSON.stringify(['capital',key])];
+   if(existing){existing.design='helmstead';if(e.scanned)existing.fittingHealth={...e.fittingHealth};return false}
+   return recordObservation('capital',key,name,source,{design:'helmstead',model:e.model,fittingHealth:{...e.fittingHealth}},system);
+  }
   if(isCedarDestroyer(e)){
    const legacy=p.notebook?.[JSON.stringify(['capital',['hull',e.model,'']])];
    if(legacy?.name===e.name){legacy.design='cedarDestroyer';return false}
@@ -148,20 +160,23 @@ function observeContact(e,source,system=p.system){
   details.builtGateId=e.builtGate.id;
   if(e.scanned)details.gateGunScan=e.scanReport.weapons.map(w=>w.condition);
  }if(e.texasRing)details.texasRing=true;if(e.choirGate)details.choirGate=true;
+ if(e.recoveryFerry&&e.tidalGuns&&source==='Ship scan')details.ferryCases={...e.fittingHealth};
  if(e.neutronStar)details.neutronStar=true;
+ if(e.veil19Miner!=null)details.veil19Miner=e.veil19Miner;
  if(e.texasSun)details.texasSun=true;
+ if(e.veil19Star!=null)details.veil19Star=e.veil19Star;
  if(e.gammaStar)details.gammaStar=e.gammaStar;
  if(e.texasWorld)details.texasWorld=true;
- if(e.hoshinDepot)details.naritaMask=depotMask(e);
+ if(e.hoshinDepot){details.naritaMask=depotMask(e);details.depotKey=e.depotKey}
  if(e.texasDepot){details.texasDepot=true;details.rackOpen=e.podHP===0}
  if(e.kind==='planet'){
   const known=p.notebook?.[JSON.stringify(['planet',[system,e.name]])];
   if(known&&e.texture)known.texture=e.texture;
  }
- for(const field of ['texture','uninhabited','gasGiant','carrier','wagerShip','prisonWard','yardGantry','shipyardHub','cedarRetreat','shelfBerth','lensDocks','rift5Docks','saffronTerminal','badlandsQuay','amberRest','brassSpire','silverSpire','slateLanding','verdantGate','hollowRelay','bellStation','alborada','havenSection','outerWreck','fixedTurrets','podPaint','walkerWreck','crownGrave','hunterWreck','burialSerial','collectorFragment','supplyArm','veilPart','veilFighter','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
+ for(const field of ['texture','uninhabited','gasGiant','carrier','recoveryFerry','wagerShip','prisonWard','yardGantry','shipyardHub','cedarRetreat','shelfBerth','lensDocks','rift5Docks','saffronTerminal','badlandsQuay','amberRest','brassSpire','silverSpire','slateLanding','verdantGate','hollowRelay','bellStation','alborada','havenSection','outerWreck','fixedTurrets','podPaint','walkerWreck','crownGrave','hunterWreck','burialSerial','collectorFragment','supplyArm','veilPart','veilFighter','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
  if(e.foundryWreck){details.foundryPart=e.foundryPart;details.paint=e.paint;}
  if(e.walkerWreck||e.fixedTurrets||strippedWreck(e))details.rackOpen=!!graveState(e)?.open;
- return recordObservation(e.kind,[system,e.laneRoute||e.name],e.laneRoute||e.name,source,details,system);
+ return recordObservation(e.veil19Miner>0?'installation':e.kind,[system,e.laneRoute||e.name],e.laneRoute||e.name,source,details,system);
 }
 function updateNotebookSightings(){
  if(flight.notebookCheck>worldClock&&flight.notebookCheck-worldClock<2)return;
@@ -169,7 +184,10 @@ function updateNotebookSightings(){
  for(const e of world){
   if(e.dead||e.docked||!e.veilPart&&!notebookGroups[contactKind(e)]&&e.kind!=='salvage'&&!isFlightVessel(e))continue;
   const range=e.surveyRange??(e.neutronStar?9200:e.kind==='planet'?e.r+1300:Math.max(850,(e.r||0)+400));
-  const inRange=dist(flight.pos,e.pos)<=Math.min(range,environment.sensorRange);
+  // A resolved cloud deck can fill the canopy before the receiver reaches
+  // the world's centre. Measure the near surface for these optical surveys.
+  const sensor=environment.sensorRange+(e.surveySurface?e.r:0);
+  const inRange=dist(flight.pos,e.pos)<=Math.min(range,sensor);
   const atRing=e.landingRing&&dist(flight.pos,e.landingRing)<=Math.min(1300,environment.sensorRange);
   if((inRange||atRing)&&sensorVisible(e))observeContact(e,'Visual identification');
  }
@@ -187,6 +205,11 @@ function notebookHoleDestination(e){
  return e.destination||e.name?.match(/^(.+) jump hole(?: [AB])?$/)?.[1];
 }
 function notebookNote(e){
+ if(e.recoveryFerry&&e.system==='Omicron Beta'){
+  const scanned=e.ferryCases?(' My last scan counted '+tidalCarrierLayout.mounts.filter(m=>e.ferryCases[m.key]!==0).length+' working turrets aboard.'):'';
+  return 'The launch lamps run straight down the well in her belly. Beyond the hatch, all I could see was cloud.'+scanned+(e.plasmaDeparture?' Her signal went dark here after Orrel gave us the drop fix.':'');
+ }
+ if(e.veil19Miner!=null)return e.veil19Miner?'I counted four freight couplings and eight turret seats. Hydrogen leaves through the side hoses. The two end caps are blind.':'I followed the green lamps into the Guild terminal. Fighters use the pressure doors at either end. The four side arms are for medium tankers.';
  if(e.type==='vessel'){
   const ship=U.ships[e.hullIndex].name;
   return 'I picked up '+e.name+' in '+e.system+'. I counted '+e.fit.guns.length+(e.fit.guns.length===1?' working gun mount':' working gun mounts')+' on the '+ship+'. '+(e.cargo==='Empty commodity hold'?'The hold read empty.':'I copied the manifest before we parted. '+e.cargo+'.');
@@ -195,6 +218,7 @@ function notebookNote(e){
   const lost=e.gateGunScan.flatMap((condition,i)=>condition===0?[i+1]:[]);
   return 'My scan identified ten turret sockets on the gate.'+(lost.length?' Empty sockets: '+lost.join(', ')+'.':' All ten mounts were present.');
  }
+ if(e.plasmaFeed)return 'A shield generator on the outer rim. All three feed the two membranes across the vent.';
  if(e.cityGun!=null){
   const note='I counted four towers from above. Under the spars I found another gun looking straight down at me.';
   if(!e.emitterScan)return note;
@@ -202,8 +226,12 @@ function notebookNote(e){
   const working=e.emitterScan.filter(value=>value>0).length;
   return note+' My last scan showed '+working+' of 8 '+sphereTowerGuns.city.name+'s operational.'+(conditions.length?' '+conditions.join(', ')+'.':'');
  }
- if(e.naritaMask!==undefined)return 'State Police alloy storage near Narita Outpost. Occupied bays: '+(depotSockets.map((_,i)=>e.naritaMask&(1<<i)?'0'+(i+1):null).filter(Boolean).join(', ')||'none')+'.';
+ if(e.naritaMask!==undefined)return hoshinDepotNote(e);
  if(e.texasDepot)return e.rackOpen?'The fourth arm of the cross is empty.':'Only the fourth arm of the cross carries anything. Its green enamel is scraped away at the mounting collar.';
+ if(e.veil19Star!=null)return veil19Suns[e.veil19Star].note;
+ if(e.system==='Sigma-19'&&e.type==='planet'){
+  const body=veil19Moons.find(m=>m.name===e.name);if(body)return body.note;
+ }
  if(e.gammaStar)return gammaStars[e.gammaStar].note;
  if(e.texasSun)return 'The white disk was still small in the glass when the hull alarm sounded. I took the reading from fifteen kilometres out.';
  if(e.texasWorld){
@@ -396,15 +424,24 @@ function notebookModel(e,r){
   const solar={builtGate:{id:e.builtGateId,loadout},fittingHealth:p.builtGateCases?.[e.builtGateId]?.health,pos:position,builtScale:size,yaw:0,pitch:0,roll:0};
   return {mesh:Models.builtGate('body'),size,position,fieldOnly:true,extra:()=>drawBuiltGate(solar,r,gameClock)};
  }
+ if(e.plasmaFeed)return {mesh:Landmarks.lairEmitter(true),size:.065};
  if(e.cityGun!=null){
   const size=.005,platform={...e,spherePart:'cityGun',scale:1,pos:[0,0,0]};
   const visitor={mesh:(key,make,pos,k,basis,...material)=>r.mesh(key,make,V.mul(pos,size),k*size,basis,...material),
    glow:(pos,color,k)=>r.glow?.(V.mul(pos,size),color,k*size)};
   return {mesh:cityPlatformMesh(),size,position:platform.pos,fieldOnly:true,extra:()=>drawSpherePart(platform,visitor,gameClock)};
  }
+ if(e.veil19Star!=null){
+  const star=veil19Suns[e.veil19Star];return {key:star.name,mesh:veil19Photosphere(star),size:2,position:[0,0,0],mode:28};
+ }
  if(e.gammaStar)return {key:'Twin Beacon '+e.gammaStar,mesh:gammaPhotosphere(e.gammaStar),size:2,position:[0,0,0],mode:28};
  if(e.texasSun)return {key:'Cinder Reach photosphere',mesh:texasPhotosphere(),size:2,position:[0,0,0],mode:28};
  if(e.neutronStar)return {mesh:r.sphere,fieldOnly:true,size:.35,position:[0,0,0],extra:()=>drawRift41Star(r,[0,0,0],.35,gameClock)};
+ if(e.type==='capital'&&(e.design==='helmstead'||e.model===36&&e.name==='CNS Helmstead')){
+  const hull=Models.helmstead(),box=contactTree(hull),size=2.5/box.radius,position=V.mul(V.mix(box.lo,box.hi,.5),-size);
+  const ship={helmstead:true,recoveryCapital:true,pos:position,scale:size,yaw:0,pitch:0,roll:0,fittingHealth:e.fittingHealth};
+  return {mesh:hull,key:'helmstead',size,position,texture:'art/material-hull.webp',extra:()=>visitTidalGuns(ship,r)};
+ }
  if(e.type==='capital'&&(e.design==='cedarDestroyer'||e.name==='JFS Crown Finch'&&e.model===37)){
   const hull=Landmarks.cedarDestroyer(),bounds=contactTree(hull),size=1.04,position=V.mul(V.mix(bounds.lo,bounds.hi,.5),-size);
   const actor={cedarDefense:true,expeditionRole:'escortCruiser',pos:position,scale:size,yaw:0,pitch:0,roll:0};
@@ -462,6 +499,11 @@ function notebookModel(e,r){
   const visitor={mesh:(key,build,pos,scale,axes,...material)=>r.mesh(key,build,V.mul(pos,size),scale*size,axes,...material)};
   return {mesh:Landmarks.rockEmplacement(type,serial).skin,size,position:[0,0,0],fieldOnly:true,
    extra:()=>visitRockEmplacement(entity,visitor,V.basis(),gameClock)};
+ }
+ if(e.veil19Miner!=null){
+  const size=2.5/330,port={...e,id:-1,kind:'station',pos:[0,0,0],scale:1,yaw:0,pitch:0,roll:0};
+  const visitor={mesh:(key,build,pos,k,axes,...material)=>r.mesh(key,build,V.mul(pos,size),k*size,axes,...material)};
+  return {mesh:Landmarks.veil19Miner(true),size,position:[0,0,0],fieldOnly:true,extra:()=>visitVeil19Miner(port,visitor,V.basis())};
  }
  if(e.rift5Docks){
   const spec=prepareRift5Docks(e.rift5Docks),size=2.5/spec.radius;
@@ -525,16 +567,27 @@ function notebookModel(e,r){
  else if(e.type==='cartridge')mesh=cartridgeMesh(cartridges.get(e.id));
  else if(e.type==='hardware')mesh=Items.hardware(notebookHardware(e),e.hardwareType);
  else if(e.type==='planet'){mesh=r.sphere;mode=1;texture=planetSurfacePath(e,e.system)}
+ else if(e.type==='station'&&e.recoveryFerry){mesh=Models.recoveryFerry();mode=21}
  else if(e.type==='station'&&!e.carrier&&e.name.startsWith('Battleship '))mesh=shipMesh(e.name==='Battleship Night Ferry'?37:36);
  else if(e.type==='station')mesh=e.prisonWard?Landmarks.prisonWard():isResearchBerth(e)?Landmarks.researchLab(false):e.bellStation?Landmarks.bellOreWorks():e.yardGantry?Landmarks.quietLandingYard():e.wick?Landmarks.wickSurvey():e.beckford?Landmarks.collectionStation(-1):e.carrier?shipMesh(e.model):Models.station(e.model);
  else if(e.havenSection){mesh=havenMesh(e);mode=23}
- else if(e.type==='wreck')mesh=e.naritaMask!==undefined?Landmarks.coldStore('narita-'+e.naritaMask):e.texasDepot?Landmarks.coldStore(e.rackOpen?'frame':'loaded'):e.foundryPart?Models.transportPart(e.model,e.foundryPart,e.paint):e.burialSerial?dawnWreckHull(e):e.supplyArm?Landmarks.abandonedLoadingArm():e.collectorFragment?Landmarks.collectionStation(-1):shipMesh(e.model);
+ else if(e.type==='wreck')mesh=e.naritaMask!==undefined?Landmarks.coldStore(hoshinDepotMesh(e.naritaMask,hoshinDepotSite(e).paint)):e.texasDepot?Landmarks.coldStore(e.rackOpen?'frame':'loaded'):e.foundryPart?Models.transportPart(e.model,e.foundryPart,e.paint):e.burialSerial?dawnWreckHull(e):e.supplyArm?Landmarks.abandonedLoadingArm():e.collectorFragment?Landmarks.collectionStation(-1):shipMesh(e.model);
  else if(e.type==='lane')mesh=e.texasRing?Landmarks.texasRelay():Models.tradeLane();
  else if(e.type==='hole'){mesh=r.sphere;mode=1;texture='art/sky-plasma.webp'}
  else if(e.choirGate){mesh=Models.choirGate();mode=7;texture='art/material-choir.webp'}
  else mesh=Models.gate();
  const {lo,hi}=contactTree(mesh),center=V.mix(lo,hi,.5),scale=4.4/Math.max(.01,...V.sub(hi,lo));
  const view={mesh,key:'notebook-'+JSON.stringify([e.type,e.id])+((e.walkerWreck&&e.model===34||e.texasDepot)?(e.rackOpen?'-empty':'-loaded'):''),size:scale,position:V.mul(center,-scale),mode,texture};
+ if(e.recoveryFerry){
+  view.key+='-ventral';
+  const port={...e,kind:'station',model:37,scale:1,r:242,pos:[0,0,0],yaw:0,pitch:0,roll:0,tidalGuns:true,fittingHealth:e.ferryCases},b=recoveryFerryFrame(port);
+  const visitor={mesh:(key,build,pos,k,basis,...mat)=>r.mesh(key,build,V.add(view.position,V.mul(pos,scale)),k*scale,basis,...mat)};
+  view.extra=()=>{
+   visitor.mesh(b.key,b.mesh,b.mouth,1,b.basis,9);
+   recoveryFerryShutters(port,b,(mesh,pos,basis,k)=>visitor.mesh('recovery-ferry-door',()=>mesh,pos,k,basis,9));
+   visitTidalGuns(port,visitor);
+  };
+ }
  if(e.naritaMask!==undefined)view.key+='-bays-'+e.naritaMask;
  if(e.type==='vessel'){
   const actor={...e.fit,model:e.model,pos:[0,0,0],yaw:0,pitch:0,roll:0},ratio=scale/actor.scale;

@@ -108,9 +108,9 @@ function dallasClear(from,to,bodies){
 // without replacement. Failed rounds halve their radii after half a second.
 function dallasWander(e,dt){
  const route=currentPatrolRoute(e.saffronPatrol),field=route.field;
- return fieldWanderPoint(e,dt,field.pos,point=>insideMining(field,point));
+ return fieldWanderPoint(e,dt,field.pos,point=>insideMining(field,point),{planeY:field.pos[1]+500});
 }
-function fieldWanderPoint(e,dt,center,contains,{guide=e,clear,obstacles=dallasObstacles}={}){
+function fieldWanderPoint(e,dt,center,contains,{guide=e,clear,obstacles=dallasObstacles,planeY=500}={}){
  const order=guide.wanderOrder;
  if(order?.point&&dist(e.pos,order.point)>=order.range)return order.point;
  if(order?.delay>0){
@@ -128,7 +128,7 @@ function fieldWanderPoint(e,dt,center,contains,{guide=e,clear,obstacles=dallasOb
   const min=order?.min??1500;
   const points=Array.from({length:16},(_,i)=>{
    const radius=min*(1+Math.random()),a=i*Math.PI/8;
-   return [e.pos[0]+Math.cos(a)*radius,500,e.pos[2]+Math.sin(a)*radius];
+   return [e.pos[0]+Math.cos(a)*radius,planeY,e.pos[2]+Math.sin(a)*radius];
   });
   for(let i=0;i<16&&!point;i++){
    let pick=Math.floor(Math.random()*16);while(!points[pick])pick=(pick+1)%16;
@@ -149,17 +149,17 @@ const dallasSpawnDirections=Array.from({length:256},(_,i)=>{
  const polar=(i%16)*Math.PI/16,azimuth=Math.floor(i/16)*Math.PI/8;
  return [Math.sin(polar)*Math.cos(azimuth),Math.sin(polar)*Math.sin(azimuth),Math.cos(polar)];
 });
-function dallasArrival(field,buzz,exclusions){
- const vel=flight.vel||[0,0,0],speed=V.len(vel),direction=speed?V.mul(vel,1/speed):[0,0,0];
- let center=V.add(flight.pos,V.mul(vel,5)),look=V.add(flight.pos,V.mul(vel,7)),radius=2500+50*Math.random();
+function dallasArrival(field,buzz,exclusions,origin=flight.pos){
+ const vel=origin===flight.pos&&flight.vel||[0,0,0],speed=V.len(vel),direction=speed?V.mul(vel,1/speed):[0,0,0];
+ let center=V.add(origin,V.mul(vel,5)),look=V.add(origin,V.mul(vel,7)),radius=2500+50*Math.random();
  const halfHeight=buzz?25:250,cylinder=buzz?50:2000;
  if(buzz){
-  center=flight.pos;look=flight.pos;
+  center=origin;look=origin;
   if(speed>5){
-   look=V.sub(flight.pos,V.mul(direction,5000));
+   look=V.sub(origin,V.mul(direction,5000));
    const right=V.unit(V.cross([0,1,0],direction));
    if(V.len(right)){
-    center=V.add(V.add(flight.pos,V.mul(direction,2500+speed*2.5)),V.mul(V.cross(direction,right),150));radius=45;
+    center=V.add(V.add(origin,V.mul(direction,2500+speed*2.5)),V.mul(V.cross(direction,right),150));radius=45;
    }
   }
  }
@@ -178,12 +178,12 @@ function dallasArrival(field,buzz,exclusions){
  }
  return null;
 }
-function spawnDallasWing(route,state,count,exclusions=[]){
+function spawnDallasWing(route,state,count,exclusions=[],origin=flight.pos){
  // These in-space arrivals try another method when the area has no usable dock.
  let method=Math.floor(Math.random()*9);
  if(method<7)method=Math.floor(Math.random()*9);
  const buzz=method===8;
- const arrival=dallasArrival(route.field,buzz,exclusions)||dallasArrival(route.field,!buzz,exclusions);if(!arrival)return false;
+ const arrival=dallasArrival(route.field,buzz,exclusions,origin)||dallasArrival(route.field,!buzz,exclusions,origin);if(!arrival)return false;
  const {pos,dest}=arrival,axis=V.unit(V.sub(dest,pos)),yaw=Math.atan2(axis[0],axis[2]),basis=V.basis(yaw);
  const seats=Array.from({length:count},(_,n)=>mountToWorld(saffronWingOffset(n,route),pos,basis,1));
  if(arrival.buzz)seats[0]=V.add(seats[0],[0,50,0]);

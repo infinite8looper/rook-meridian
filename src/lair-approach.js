@@ -11,10 +11,38 @@ function plasmaWatch(s){
  if(!p.mission?.lairChart||s.leg!=='cellRaid')return null;
  return s.plasmaWatch??={clock:0,calls:[],heard:[]};
 }
+// The launch volume has no stellar light source. A green ambient bath and
+// intermittent light scattered by the moving cloud pick out the hull.
+const plasmaCloudProfile='Silent plasma bank';
+// These are display-space ambient multipliers in the original fixed-function renderer.
+// The hull shader works in linear light before tone mapping.
+const plasmaMistColor=[20/255,40/255,30/255],plasmaSystemAmbient=[65/255,65/255,65/255];
+shelfProfiles.set(plasmaCloudProfile,{seed:plasmaCloudProfile,tile:Math.cbrt(4*Math.PI/3)*400,count:30,radius:150,
+ depths:[233.3333,325],band:[200,250,400],tint:[30/255,50/255,40/255],tintB:[50/255,70/255,70/255],
+ background:[40/255,80/255,60/255]});
+function plasmaCloudWeather(zone,pos,depth){
+ const pocket=zone.pockets[0],edge=clamp((dist(pos,pocket.pos)-pocket.r*(1-pocket.edge))/(pocket.r*pocket.edge),0,1);
+ const strength=depth*smoothStep(edge),t=p?.mission?.expeditionState?.plasmaWatch?.clock??worldClock;
+ const cycle=Math.floor(t/.9);
+ return {key:plasmaCloudProfile,strength,drift:(2*t)%shelfProfiles.get(plasmaCloudProfile).tile,
+  axis:shelfFlashAxis(cycle+11),power:.24*strength*shelfPulse(t,.9,.4),flashColor:[200/255,1,220/255],
+  background:.13*depth*shelfPulse(t,1.2,.2),dustCount:75,dustTint:[.33,.55,.39]};
+}
+const plasmaCloudLighting={
+ unlitSky:true,
+ sample(pos,linear){
+  const zone=hazardZones.find(z=>z.plasmaCloud),depth=zone?zoneDepth(zone,pos):0;
+  const ambient=V.mix(plasmaSystemAmbient,plasmaMistColor,depth);
+  const weather=zone&&depth>0?plasmaCloudWeather(zone,pos,depth):null;
+  return {ambient:linear?ambient.map(v=>v**2.2):ambient,rays:weather?.power>0?
+   [{axis:weather.axis,rgb:V.mul(weather.flashColor,weather.power)}]:[]};
+ }
+};
+const plasmaEscortShield=150;
 function buildPlasmaEscorts(){
  const heading=tidehavenBearing([.7809,0,.6247,0]);
  for(const [i,role] of ['kade','ward'].entries()){
-  rescueActor(role,i?'Ellis Ward':'Nami Kade',i?5:6,plasmaPoint(...plasmaWingFixes[i]),i?830:900,false,heading);
+  rescueActor(role,i?'Ellis Ward':'Nami Kade',i?5:6,plasmaPoint(...plasmaWingFixes[i]),i?830:900,false,{...heading,shield:plasmaEscortShield});
  }
 }
 function movePlasmaEscort(e,s,dt){
@@ -37,7 +65,7 @@ function updatePlasmaApproach(s,dt){
  const r=s.plasmaWatch;r.clock+=dt;
  if(r.clock>=5)queueFlightOrders(r,'coast','weight','ferry','dropFix');
  if(r.heard.includes('dropFix')&&r.foldAt==null){
-  r.foldAt=r.clock;queueFlightOrders(r,'flank','dropKade');cellPhase('approach');
+  r.foldAt=r.clock;soundAt('carrier-cloak',s.carrierPos||cellDrop());queueFlightOrders(r,'flank','dropKade');cellPhase('approach');
  }
  if(r.foldAt!=null&&r.clock-r.foldAt>=5&&!p.mission.ferryClear){
   const carrier=world.find(q=>q.cellCarrier&&!q.dead);
@@ -57,25 +85,54 @@ function updatePlasmaApproach(s,dt){
  }
  playFlightOrders(r,lairTalk,plasmaRadioSeconds);
 }
+// Cam_1 follows Path_Cam from 30 percent to its final knot in 36.875 seconds.
+const plasmaCameraPath={
+ points:[
+  [-85.689896,26.338867,101.477631],[-75.231155,31.868593,62.621788],[-65.390533,36.809349,23.529247],
+  [-56.867748,40.504162,-15.973808],[-49.715878,42.909122,-55.843277],[-43.547993,44.389893,-95.960167],
+  [-40.453144,43.032909,-136.380844],[-41.421852,37.994816,-176.514038],[-49.92804,26.338858,-214.082718],
+  [-73.942848,0.366351,-253.139297],[-102.190987,-28.920418,-286.865631],[-132.423294,-59.708736,-317.592621],
+  [-164.066742,-91.523491,-345.785767],[-196.153152,-123.662025,-373.198639],[-228.828278,-156.213287,-399.405029],
+  [-262.074219,-189.160294,-424.398407],[-295.579102,-222.283508,-448.809387]
+ ],
+ orientations:[
+  [0.015419,0.950106,0.047581,-0.307891],[0.019128,0.950123,0.057602,-0.305912],[0.022608,0.950015,0.067054,-0.30408],
+  [0.025474,0.949801,0.074942,-0.302676],[0.027729,0.949522,0.081279,-0.301718],[0.029545,0.949207,0.0865,-0.301084],
+  [0.030008,0.948903,0.08828,-0.301477],[0.028698,0.948642,0.085543,-0.303212],[0.024144,0.948374,0.074506,-0.307332],
+  [0.012752,0.947423,0.04607,-0.316392],[-0.000393,0.945202,0.013069,-0.326223],[-0.014343,0.941468,-0.022048,-0.336074],
+  [-0.028837,0.936068,-0.058614,-0.345703],[-0.043465,0.929012,-0.095562,-0.354844],[-0.058256,0.920222,-0.132969,-0.36348],
+  [-0.073278,0.909553,-0.171013,-0.371615],[-0.08806,0.897296,-0.208487,-0.378998]
+ ],
+};
 function carrierDropCameraActive(){
  const s=p?.mission?.expeditionState,r=s?.plasmaWatch;
- return !!(r&&inLairPocket()&&!p.port&&!s.manualCamera&&r.clock>0&&!r.heard.includes('flank'));
+ return !!(r&&inLairPocket()&&!p.port&&!s.manualCamera&&r.clock>0&&r.clock<42.187&&!r.heard.includes('flank'));
 }
-function carrierDropCamera(chase){
- const r=lairState().plasmaWatch,b=tidehavenBearing([.75,0,.6,0]),basis=V.basis(b.yaw,b.pitch),origin=cellDrop();
- const eye=mountToWorld([181+Math.min(r.clock,55)*.26,43,112],origin,basis,1);
- const fade=r.foldAt==null?1:1-smoothStep(clamp((r.clock-r.foldAt-4)/3,0,1));
- return blendCamera(chase,lookAt(eye,origin,.93),fade*smoothStep(clamp(r.clock/2,0,1)));
+function carrierDropCamera(){
+ const s=lairState(),t=clamp(s.plasmaWatch.clock/36.875,0,1);
+ const eased=sphereFilmCurve([[0,0,0,.5],[1,1,0,0]],t);
+ const {points,orientations}=plasmaCameraPath,knot=sphereFilmPathLocation(points,.3+.7*eased);
+ const local=sphereFilmCubic(points,knot.i,knot.u),rows=sphereFilmPathOrientation(orientations,knot.i,knot.u);
+ const [w,x,y,z]=plasmaFerryQuaternion,frame=cameraBasis([x,y,z,w]);
+ const rotate=v=>sphereFilmTransform(frame,v),origin=s.carrierPos||cellDrop();
+ const canvas=renderer.canvas,aspect=(canvas.clientWidth||canvas.width||16)/(canvas.clientHeight||canvas.height||9);
+ return {eye:V.add(origin,rotate(local)),basis:[rotate(rows[0]),rotate(rows[1]),V.mul(rotate(rows[2]),-1)],
+  fov:2*Math.atan(Math.tan(35*Math.PI/180)/aspect),near:.2,far:15000};
 }
 function ferryCloakPlane(port){
  if(!isFerryBerth(port))return null;
  const s=p.mission?.expeditionState,r=s?.plasmaWatch;
  let fraction;
  if(port.cellCarrier&&r?.foldAt!=null)fraction=smoothStep(clamp((r.clock-r.foldAt)/5,0,1));
- else if(s?.phase==='reveal'&&['kesselFerry','rescueHome'].includes(s.leg))fraction=1-smoothStep(clamp((s.age-(s.prisonReturn?3:0))/7,0,1));
+ else if(s?.phase==='reveal'&&['kesselFerry','rescueHome'].includes(s.leg))fraction=1-smoothStep(clamp((s.age-(s.prisonReturn?3:0))/5,0,1));
  else return null;
  if(fraction===0)return null;
- const mesh=imported?.meshes?.get('osiris')||Models.ship(37,'#617975'),bounds=contactTree(mesh),axis=V.basis(port.yaw,port.pitch,port.roll)[2];
- const cut=bounds.lo[2]+fraction*(bounds.hi[2]-bounds.lo[2]);
- return {fraction,cut,mesh,axis,scale:port.scale,origin:V.add(port.pos,V.mul(axis,cut*port.scale))};
+ const mesh=port.recoveryFerry?Models.recoveryFerry():imported?.meshes?.get('osiris')||Models.ship(37,'#617975');
+ const bounds=contactTree(mesh),bow=V.basis(port.yaw,port.pitch,port.roll)[2],depth=bounds.hi[2]-bounds.lo[2];
+ // The first four seconds of the outward optical field play over the visible
+ // carrier. Even the last exterior frame at 5:50:11.5 still shows its stern.
+ const departureEdge=port.cellCarrier?smoothStep(clamp(r.clock-r.foldAt-4,0,1)):0;
+ const cut=port.cellCarrier?bounds.hi[2]-departureEdge*depth:bounds.lo[2]+fraction*depth;
+ return {fraction,cut,mesh,axis:port.cellCarrier?V.mul(bow,-1):bow,scale:port.scale,
+  origin:V.add(port.pos,V.mul(bow,cut*port.scale))};
 }

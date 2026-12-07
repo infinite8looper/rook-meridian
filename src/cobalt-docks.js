@@ -6,7 +6,7 @@ const cobaltHardpoints=[
  {mount:[46.949,-12.282,-1.697],p1:[89.610,-49.937,9.858],p2:[113.781,-71.515,16.412],up:[.640436,.756915,.130084],out:[.731178,-.652736,.198280]},
  {mount:[-124.162,3.066,5.615],p1:[-374.403,2.487,4.599],p2:[-425.112,2.370,4.393],up:[-.002205,.999640,-.026744],out:[-.999989,-.002315,-.004060]}
 ];
-function isFragmentDock(port){return !!(port?.cobaltDocks||port?.lensDocks||port?.rift5Docks)}
+function isFragmentDock(port){return !!(port?.veil19Miner!=null||port?.cobaltDocks||port?.lensDocks||port?.rift5Docks)}
 const cobaltSocketSeats=[];
 function cobaltSocketSeat(i,type){
  if(type)return lensDockSeat(i);
@@ -25,6 +25,7 @@ function fighterBayCount(port){return port?.rift5Docks?rift5Bases[port.rift5Dock
 function externalBay(port,slot){return slot>=fighterBayCount(port)}
 function fragmentShutterTime(port){return port.rift5Docks==='cadiz'?8:10/3}
 function cobaltBaySlot(craft=flight,port=null){
+ if(port?.veil19Miner!=null)return veil19Slot(port,craft);
  const count=fighterBayCount(port),mooring=(craft===flight?ship():craft).mooring;
  if(mooring==='medium')return count;
  if(mooring==='large'&&port?.rift5Docks)return count+1;
@@ -32,10 +33,10 @@ function cobaltBaySlot(craft=flight,port=null){
  return Number.isInteger(slot)&&slot>=0&&slot<count?slot:0;
 }
 function cobaltDockFrame(port,i,craft=flight){
- const h=port.rift5Docks?rift5Bases[port.rift5Docks].docks[i]:cobaltHardpoints[i];
- const seat=port.rift5Docks?{local:h.mount,basis:h.basis}:cobaltSocketSeat(i,port.lensDocks),rot=V.basis(port.yaw,port.pitch,port.roll);
+ const h=port.veil19Miner!=null?veil19MinerDocks[i]:port.rift5Docks?rift5Bases[port.rift5Docks].docks[i]:cobaltHardpoints[i];
+ const seat=port.veil19Miner!=null?{local:h.mount,basis:lookAt([0,0,0],h.out).basis}:port.rift5Docks?{local:h.mount,basis:h.basis}:cobaltSocketSeat(i,port.lensDocks),rot=V.basis(port.yaw,port.pitch,port.roll);
  const basis=seat.basis.map(v=>worldWeaponAxis(v,rot)),axis=basis[2],mount=mountToWorld(seat.local,port.pos,rot,1);
- const moor=externalBay(port,i),body=port.r,mouth=moor?mount:V.add(mount,V.mul(axis,port.rift5Docks?h.depth:19));
+ const moor=externalBay(port,i),body=port.veil19Miner!=null?berthBodyRadius(port):port.r,mouth=moor?mount:V.add(mount,V.mul(axis,port.veil19Miner!=null?(i===0?35.657:32.932):port.rift5Docks?h.depth:19));
  let offset=[0,0,0];
  if(moor&&craft){
   const s=freightSocket(craft===flight?ship():craft);
@@ -46,7 +47,7 @@ function cobaltDockFrame(port,i,craft=flight){
  // The orbit must clear the fragment before it turns onto the outer approach ray.
  const radius=V.dot(V.sub(exit,port.pos),axis),origin=V.sub(exit,V.mul(axis,radius));
  return {planet:false,basis,axis,body,origin,mouthRadius:radius,mouth,inside,entry,exit,mount,slot:i,
-  scale:1,bound:moor?6:66,mesh:null,key:(port.lensDocks||port.rift5Docks?port.name:'Cobalt')+' '+('ABCDE'[i]),trigger:moor?(i===fighterBayCount(port)?5:10):2.5};
+  scale:1,bound:moor?6:66,mesh:null,key:(port.lensDocks||port.rift5Docks?port.name:'Cobalt')+' '+('ABCDEF'[i]),trigger:port.veil19Miner!=null?(moor?2.5:5):moor?(i===fighterBayCount(port)?5:10):2.5};
 }
 function cobaltBayOccupied(port,slot,craft){
  if(craft!==flight&&(flight.sequence?.port===port||flight.portRequest?.port===port.id||p.port===port.name)&&cobaltBaySlot(flight,port)===slot)return true;
@@ -55,10 +56,11 @@ function cobaltBayOccupied(port,slot,craft){
 function assignCobaltBay(port,craft){
  if(craft!==flight&&craft.npcPort||craft===flight&&(flight.portRequest?.port===port.id||flight.sequence?.port===port||p.port===port.name))return;
  let slot=cobaltBaySlot(craft,port);
- if(!externalBay(port,slot)){
+ if(port.veil19Miner!=null||!externalBay(port,slot)){
   const score=i=>dist(craft.pos,cobaltDockFrame(port,i,craft).exit)+(cobaltBayOccupied(port,i,craft)?1e6:0);
-  slot=0;let best=score(0);
-  for(let i=1;i<fighterBayCount(port);i++){const cost=score(i);if(cost<best){slot=i;best=cost}}
+  const slots=port.veil19Miner!=null?veil19MinerSlots(port,craft):Array.from({length:fighterBayCount(port)},(_,i)=>i);
+  slot=slots[0];let best=score(slot);
+  for(const i of slots.slice(1)){const cost=score(i);if(cost<best){slot=i;best=cost}}
  }
  if(craft===flight)p.cobaltBay=slot;else craft.harborBay=slot;
 }
@@ -109,11 +111,14 @@ function cobaltMoorCamera(port){
 
 function saveCobaltClearance(){
  const port=flight.sequence?.port||getE(flight.portRequest?.port??flight.auto);
- if(!isFragmentDock(port)){delete p.cobaltClearance;return}
+ if(!isFragmentDock(port)&&!port?.recoveryFerry){delete p.cobaltClearance;return}
  const s=flight.sequence?.port===port?flight.sequence:null,r=flight.portRequest?.port===port.id?flight.portRequest:null;
  if(!s&&!r&&!(flight.auto===port.id&&flight.autoMode==='dock')){delete p.cobaltClearance;return}
- const record={system:p.system,portName:port.name,bay:cobaltBaySlot(flight,port),kind:s?.kind||r?.kind||'dock',pos:flight.pos.slice(),vel:flight.vel.slice(),
+ const record={system:p.system,portName:port.name,bay:port.recoveryFerry?undefined:cobaltBaySlot(flight,port),kind:s?.kind||r?.kind||'dock',pos:flight.pos.slice(),vel:flight.vel.slice(),
   yaw:flight.yaw,pitch:flight.pitch,roll:flight.roll,ticket:r?.ticket};
+ if(port.recoveryFerry&&port.shutterCycle){
+  const c=port.shutterCycle;record.shutter={from:c.from,start:c.start-worldClock,until:c.until-worldClock};
+ }
  if(s){
   const {port,done,berthRoute,...sequence}=s;
   record.sequence={...sequence,berthRoute:berthRoute?{...berthRoute,frame:undefined}:undefined};
@@ -121,8 +126,9 @@ function saveCobaltClearance(){
  p.cobaltClearance=record;
 }
 function resumeCobaltClearance(){
- const r=p.cobaltClearance,port=r&&(!r.system||r.system===p.system)&&laneRoutePort(r.portName||'Nome Base');if(!isFragmentDock(port))return false;
- p.cobaltBay=r.bay;
+ const r=p.cobaltClearance,port=r&&(!r.system||r.system===p.system)&&laneRoutePort(r.portName||'Nome Base');if(!isFragmentDock(port)&&!port?.recoveryFerry)return false;
+ if(isFragmentDock(port))p.cobaltBay=r.bay;
+ if(port.recoveryFerry&&r.shutter)port.shutterCycle={from:r.shutter.from,start:worldClock+r.shutter.start,until:worldClock+r.shutter.until};
  if(r.kind==='dock')enterFlight();else if(!r.sequence)stationPage('concourse');
  Object.assign(flight,{pos:r.pos,vel:r.vel,yaw:r.yaw,pitch:r.pitch,roll:r.roll,direction:V.basis(r.yaw,r.pitch,r.roll)});
  if(r.sequence){

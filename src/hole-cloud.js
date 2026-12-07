@@ -43,7 +43,7 @@ function holeNoise(x,y){
 function holeCloudGrain(x,y){
  return .51*holeNoise(x,y)+.27*holeNoise(2*x+15,2*y-7)+.14*holeNoise(4*x,4*y+31)+.08*holeNoise(8*x-9,8*y);
 }
-const holeCloudTiles=[[0,0,128],[128,0,128],...Array.from({length:16},(_,i)=>[256+(i%4)*64,Math.floor(i/4)*64,64])];
+const holeCloudTiles=[[0,0,128],[128,0,128],...Array.from({length:16},(_,i)=>[256+(i%4)*64,Math.floor(i/4)*64,64]),[0,128,128],[128,128,128]];
 let holeCloudAtlas;
 const holeTintedTiles=new Map();
 function holeCloudImage(path){
@@ -89,6 +89,7 @@ function holeCloudImage(path){
   }
   g.restore();
  }
+ paintCarrierFlareTiles(g);
  holeCloudAtlas=canvas;return canvas;
 }
 

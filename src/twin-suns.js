@@ -46,7 +46,19 @@ function drawGammaStar(r,key,pos,radius){
 
 // engine_light resolves a dynamic directional light at the receiving object's
 // position. igraph maps distance/range onto its full five-interval FLOAT graph.
-const gammaLightGraph=[1,.96,.84,.64,.36,0];
+const dynamicDirectionGraph=[1,.96,.84,.64,.36,0];
+function sampleSectorLight(source,pos){
+ const toward=V.sub(source.pos,pos),length=V.len(toward);
+ let intensity=0;
+ if(length<source.range){
+  if(source.point)intensity=1; // Hiran's constant, linear and quadratic attenuation coefficients are 1, 0, 0.
+  else{
+   const x=5*length/source.range,i=Math.min(4,Math.floor(x));
+   intensity=dynamicDirectionGraph[i]+(x-i)*(dynamicDirectionGraph[i+1]-dynamicDirectionGraph[i]);
+  }
+ }
+ return {axis:length?V.mul(toward,1/length):[0,0,0],rgb:V.mul(source.color,intensity)};
+}
 const gammaLighting={
  ambient:[20/255,60/255,60/255],
  sources:[
@@ -54,12 +66,7 @@ const gammaLighting={
   {pos:gammaStars.companion.pos,color:[0,174/255,50/255],range:260000}
  ],
  sample(pos){
-  const rays=this.sources.map(source=>{
-   const toward=V.sub(source.pos,pos),length=V.len(toward);
-   const x=clamp(5*length/source.range,0,5),i=Math.min(4,Math.floor(x));
-   const intensity=gammaLightGraph[i]+(x-i)*(gammaLightGraph[i+1]-gammaLightGraph[i]);
-   return {axis:length?V.mul(toward,1/length):[0,0,0],rgb:V.mul(source.color,intensity)};
-  });
+  const rays=this.sources.map(source=>sampleSectorLight(source,pos));
   return {rays,ambient:this.ambient};
  }
 };

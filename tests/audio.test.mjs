@@ -84,6 +84,8 @@ test('launchers, hull sizes and transit types choose their own spatial recording
  assert.equal(cue('explosion',{size:49})[0],'effects/freighter-1');
  assert.equal(cue('explosion',{size:32})[0],'effects/fighter-1');
  for(const transit of ['lane','gate','hole'])assert.equal(cue('jump',{transit})[0],'effects/'+transit);
+ const cloak=cue('carrier-cloak',{external:true,distance:880});
+ assert.equal(cloak[0],'effects/carrier-cloak');assert.equal(cloak[3],1);
  for(const kind of ['missile','torpedo','disruptor'])assert.equal(cue('missile',{kind})[0],'effects/'+kind);
  const near=cue('laser',{kind:'pulse'}),far=cue('laser',{kind:'pulse',external:true,distance:880});
  assert.equal(far[0],'effects/pulse');assert.equal(far[6],-.45);assert.ok(far[4]<near[4]&&far[8]<near[8]);
@@ -182,4 +184,23 @@ test('Veil-19 liner deck leaves room ambience exposed and its bar, cloud and war
  const threat=play(29,{mode:'flight',veil19Music:'sigmaDanger'},8);assert.ok(threat.has('pizz')&&threat.has('horn'));
  play(38,{mode:'flight',veil19Music:'sigmaDanger',combat:true});assert.equal(notes.filter(n=>n[0]==='horn'&&n[4]===.72).length,1);
  assert.ok(play(50,{mode:'flight',veil19Music:'hiryuCloud'}).has('glock'));
+});
+
+test('Donryu and Gikka have separate sampled arrangements that yield to a mission cue and combat',()=>{
+ const {run,notes,advance}=audio(true);
+ run("AudioDeck.unlock();AudioDeck.setSystem('Sigma-19','Independent')");
+ let clock=1;
+ function play(cue,state={},seconds=13){
+  notes.length=0;
+  for(let i=0;i<seconds*10;i++){
+   advance(clock);clock+=.1;
+   run('AudioDeck.tick(.1,'+JSON.stringify({mode:'flight',veil19Music:cue,...state})+')');
+  }
+  return new Set(notes.map(([voice])=>voice));
+ }
+ assert.deepEqual(play('donryuCloud'),new Set(['viola','harp','clarinet','horn']));
+ assert.deepEqual(play('gikkaDust'),new Set(['pizz','marimba','upright','frame']));
+ assert.deepEqual(play('donryuCloud',{gateChallenge:true}),new Set(['cello','viola','horn','upright']));
+ assert.ok(play('gikkaDust',{combat:true}).has('drum'));
+ assert.deepEqual(play('donryuCloud',{combatCleared:true}),new Set(['viola','harp','clarinet','horn']));
 });

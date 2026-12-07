@@ -23,6 +23,10 @@ function vesselSurfaceContact(e,from,axis,limit){
  return nearest;
 }
 function weaponRayContact(from,axis,e,limit,margin=0){
+ if(e.cruiserFragment){
+  const entry=raySphere(from,axis,e.pos,e.r);
+  return entry===null||entry>limit?null:orientedMeshContact(Models.recoverySection(recoveryFragmentModel(e.cruiserFragment)),e.pos,e.fragmentAxes,e.scale,from,axis,limit);
+ }
  if(surveyedBuiltGate(e))return transitFrameContact(e,from,axis,limit);
  if(e.cargoDepot){
   const entry=raySphere(from,axis,e.pos,e.r);if(entry===null||entry>limit)return null;
@@ -33,7 +37,7 @@ function weaponRayContact(from,axis,e,limit,margin=0){
   return orientedMeshContact(Landmarks.looseCase(finish,enamelByGood.get(e.good),false),e.pos,looseCaseBasis(finish,worldClock),e.scale,from,axis,limit);
  }
  if(e.walkerGas&&e.rechargeAt>(p.walkerGasTime||0))return null;
- if(e.tidalGuns||e.rift5Docks)return berthSurface(e,from,axis,limit);
+ if(e.tidalGuns||e.veil19Miner!=null||e.rift5Docks)return berthSurface(e,from,axis,limit);
  if(e.prisonBatteries)return vesselSurfaceContact(e,from,axis,limit);
  if(e.spherePart)return sphereContact(e,from,axis,limit);
  if(e.arrayInstallation&&e.shield<=0){
@@ -54,7 +58,7 @@ function weaponRayContact(from,axis,e,limit,margin=0){
  if(isFreightCase(e))return orientedMeshContact(freightCaseMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,from,axis,limit);
  if(e.burialSerial&&e.kind==='wreck'&&raySphere(from,axis,e.pos,e.r+(e.walkerWreck?5:0))===null)return null;
  if(e.recoveryLog||e.burialSerial&&e.kind==='wreck')return derelictSurface(e,(m,pos,basis,scale)=>orientedMeshContact(m,pos,basis,scale,from,axis,limit));
- if((e.expeditionRole==='flag'&&p.mission?.expeditionState?.margravineRun||(e.cedarDefense||e.veilPicket!=null)&&e.capital)&&e.shield<=0){
+ if((e.expeditionRole==='flag'&&p.mission?.expeditionState?.margravineRun||(e.cedarDefense||e.veilPicket!=null||e.recoveryCapital&&cedarGunLayout(e))&&e.capital)&&e.shield<=0){
   const entry=raySphere(from,axis,e.pos,vesselReach(e));
   if(entry===null||entry>limit)return null;
   let nearest=null;
@@ -145,7 +149,7 @@ function fractureRock(rock,good){
  notify(rock.ore===0?'Rock fractured · no recoverable ore':'Ore released · B to tractor');
 }
 function fireBeam(origin,axis,spec,mount,right=flight.direction[0],commanded=null){let hit=null,fitting=null,range=spec.range;
- for(const e of world){if(e.dead||e.docked||(e.flareSpec&&!e.ownerEntity&&simTime<e.safeUntil)||(!e.flareSpec&&!e.strikeCore&&!e.veilPart&&!isBorderHardware(e)&&!isFreightCase(e)&&!e.ashbyPod&&e.coldStoreCase==null&&!e.surveySite&&!e.surveyRecorder&&!e.oreAid&&!e.contraband&&!['escort','enemy','rock','traffic','station','planet','wreck','lairHull','kesselFrame','kesselWreck','gate','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;const contact=weaponRayContact(origin,axis,e,range);if(contact&&contact.distance<range){range=contact.distance;hit=e;fitting=contact.mount}}
+ for(const e of world){if(e.dead||e.docked||(e.flareSpec&&!e.ownerEntity&&simTime<e.safeUntil)||(!e.flareSpec&&!e.strikeCore&&!e.veilPart&&!isBorderHardware(e)&&!isFreightCase(e)&&!e.ashbyPod&&e.coldStoreCase==null&&!e.surveySite&&!e.surveyRecorder&&!e.oreAid&&!e.contraband&&!['escort','enemy','rock','traffic','station','planet','wreck','lairHull','kesselFrame','kesselWreck','cruiserDebris','gate','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;const contact=weaponRayContact(origin,axis,e,range);if(contact&&contact.distance<range){range=contact.distance;hit=e;fitting=contact.mount}}
  const end=V.add(origin,V.mul(axis,range));beamShots.push({from:origin.slice(),to:end,born:simTime,life:spec.beamLife,color:spec.color,width:spec.beamWidth,split:spec.splitBeam?right.slice():null,mount});
  if(hit&&isWalkerRig(hit)){burst(end,spec.color,4,12);angerWalkerRig(hit);return}
  if(hit?.coldStoreCase!=null){hitColdStoreCase(hit,spec.munitionHull??spec.damage/.15);return}
@@ -178,7 +182,7 @@ function fireBeam(origin,axis,spec,mount,right=flight.direction[0],commanded=nul
   hit.hp=(hit.hp??26)-spec.damage;burst(end,spec.color,4,12);
   if(hit.hp<=0)fractureRock(hit,hit.good||'Scrap Metal');
  }
- if(hit?.kind==='station'){if((hit.tidalGuns||hit.rift5Docks)&&fitting)hitNpcFitting(hit,fitting,spec.damage,end,true);angerAsterStation(hit);hitWatchPort(hit,spec.damage,null,false,end);defenseImpact(hit,spec.damage)}
+ if(hit?.kind==='station'){if((hit.tidalGuns||hit.veil19Miner!=null||hit.rift5Docks)&&fitting)hitNpcFitting(hit,fitting,spec.damage,end,true);angerAsterStation(hit);hitWatchPort(hit,spec.damage,null,false,end);defenseImpact(hit,spec.damage)}
  if(hit?.kind==='traffic'&&!hitSurveyDrive(hit,spec.damage,axis,false,true))hurt(hit,hitNpcFitting(hit,fitting,spec.damage,end,true),spec.shieldDamage,spec.kind,true,aimingAtFoundryEnemy(origin,axis,spec,null,commanded));
 }
 function tractorEffect(e){const loose=ordinarySalvage(e);beamShots.push({loose,from:loose?tractorOrigin():flight.pos.slice(),to:e.pos.slice(),born:simTime,life:1.4,color:loose?tractorColor:e.artifact?'#e2a2ff':'#66f4e1',width:.65,tractor:true});}

@@ -38,7 +38,7 @@ registerNativeWrecks('Sigma-17',{offset:[12200,50,13028],ports:[
   note:'She lies nearly on her back. The two guns are a blue I have not seen on any rack, with no plate and a striker worn bright on each. The ten rounds beside them carry the Guild’s thumb-wide bands.'}
 ]);
 
-// Veil-19. The offset puts the retail position of the liner on its existing berth. No port moves.
+// Veil-19. The survey shares the liner’s existing berth as its chart origin.
 registerNativeWrecks('Sigma-19',{offset:[-460,50,-16392]},[
  {name:'Garden Gate',hull:'Stiletto',pos:[-15952,200,-21049],angles:[45,0,30],gun:'Wyrm Type 1',turret:['Dragoon Type 1 Turret',1],cargo:['Cardamine',20],
   rumor:'“She ran Nightbloom to Crimson Gate’s back door on Castaway guns. Her last bearing was north of the station and well to the west, two hundred metres over the plane.”',
@@ -50,6 +50,69 @@ registerNativeWrecks('Sigma-19',{offset:[-460,50,-16392]},[
   rumor:'“A Privateer came through from the Hollow systems with twenty pieces he had dug out of somewhere. He is east of Crimson Gate and a little south, on the plane.”',
   note:'Twenty pieces wrapped in sacking. Each has a tag in a neat hand giving the depth, the date and which wall. There is dried mud on the rudder pedals.'}
 ]);
+
+// Bw07 uses the liner as a common reference for gates, wrecks, gas and traffic.
+const veil19MinerRoute=[{from:'gate:Honshu',to:'Gas Miner Ogashawa',rings:[
+ [-29817,-16595],[-25543,-10431],[-21270,-4268],[-16997,1895]]}];
+const veil19Moons=[
+ {name:'Deep Bell',fix:[8085,0,-31556],tilt:.24,roll:-.18,
+  note:'Two blue worlds in the same clearing. The eastern one has a pale curl in its cloud belt that kept turning after I cut the engine.'},
+ {name:'Last Lantern',fix:[3176,0,-33154],tilt:-.47,roll:.34,
+  note:'From this side of the clearing the other world hangs just over the clouds. The radiation counter is still moving with both of them in plain sight.'}
+];
+const veil19Suns=[
+ {name:'Veil-19 primary',pos:nativeWreckPoint('Sigma-19',[3803,0,2669]),lethalCenter:nativeWreckPoint('Sigma-19',[3505,0,2669]),
+  radius:1000,atmosphere:9000,lethalRadius:8000,texture:'blueStar',tint:[.80,.89,1],color:'#c4ebff',
+  note:'The brighter disk lit the liner on one side. My heat alarm came on about a kilometre inside the atmosphere warning.',photosphere:true,lightPos:nativeWreckPoint('Sigma-19',[0,0,0])},
+ {name:'Veil-19 companion',pos:nativeWreckPoint('Sigma-19',[21102,0,-6634]),lethalCenter:nativeWreckPoint('Sigma-19',[21251,0,-6634]),
+  radius:1000,atmosphere:8000,lethalRadius:7000,texture:'yellowStar',tint:[1,.96,.85],color:'#fff2b8',photosphere:true,
+  note:'A yellow pinprick in a broad blue-green glow. I logged them separately after the glass darkened enough to see the centre.'}
+];
+function veil19Photosphere(star){return stellarPhotosphere(star,'Sigma-19',star.tint)}
+function placeVeil19Landmarks(restore=false,arrival=null){
+ const miner=laneRoutePort('Gas Miner Ogashawa'),liner=laneRoutePort('Luxury Liner Laniakea'),hiran=laneRoutePort('Hiran');
+ miner.pos=veil19Point([-16585,0,3026]);miner.yaw=Math.PI/4;
+ liner.pos=veil19Point([286,0,17012]);liner.yaw=-70*Math.PI/180;
+ // Hiran keeps the expanded landing service and 65 km horizon. Lay its
+ // approach on the native traffic plane facing the liner, clear of its berth.
+ hiran.pos=veil19Point([988,0,19607]);hiran.r=hiran.scale=2000;hiran.texture='iceGas';
+ hiran.landingRing=V.add(hiran.pos,V.mul(V.unit(V.sub(liner.pos,hiran.pos)),2084));
+ placeChartedPlanet(hiran,...frontierHorizons['Sigma-19']);
+ // Tilt the expanded horizon away from the twin suns while retaining clearance
+ // for both Veil-17 passages, the star survey shells and all refinery moors.
+ // The chart datum and receiving ring stay fixed above the traffic plane.
+ const horizon=[-.20,-Math.sqrt(1-.20**2-.40**2),.40];
+ const expanded=V.add(hiran.orbitalChart.origin,V.mul(horizon,hiran.r+3000));
+ const legacy=restore&&!arrival&&p.loc?.pos&&!p.port&&!p.veil19MinerSurvey;
+ const obstructed=legacy&&(p.veil19MinerSurvey===false||dist(expanded,p.loc.pos)<hiran.r+150||
+  [miner.pos,...veil19MinerFixes.map(([x,y,z])=>veil19Point([x,y,z]))].some(pos=>dist(p.loc.pos,pos)<400));
+ p.veil19MinerSurvey=!obstructed;
+ if(obstructed){
+  // An older pilot can be in the new surface or a newly built extractor.
+  // Leave that saved flight in its original chart until the next arrival.
+  const prior=[-.35,-Math.sqrt(1-.35**2-.425**2),.425];
+  hiran.pos=V.add(hiran.orbitalChart.origin,V.mul(prior,hiran.r+1800));
+ }else{hiran.pos=expanded;placeVeil19Miners(miner)}
+ for(const e of [miner,liner,hiran]){
+  const known=p.localDiscoveries?.[locationKey(e)];if(known)known.position=contactFix(e).slice();
+ }
+ for(const {name,fix,tilt,roll} of veil19Moons)add('planet',name,veil19Point(fix),{
+  uninhabited:true,surveySurface:true,r:1000,scale:1000,avoidRadius:1170,texture:'cobalt',polarBasis:V.basis(0,tilt,roll),spin:tilt
+ });
+ for(const [i,star] of veil19Suns.entries())add('planet',star.name,star.pos.slice(),{
+  uninhabited:true,r:star.radius,scale:star.radius,avoidRadius:star.atmosphere+dist(star.pos,star.lethalCenter),
+  veil19Star:i,texture:star.texture,vesselClass:i?'Yellow star':'Blue star',surveyRange:star.atmosphere+1350
+ });
+}
+function placeVeil19Atmospheres(){
+ const companion=veil19Suns[1],hiran=laneRoutePort('Hiran');
+ hazardZones.push({name:companion.name,kind:'stellar atmosphere',pos:companion.pos,r:companion.atmosphere,star:companion});
+ for(const body of [hiran,...veil19Moons.map(m=>laneRoutePort(m.name))]){
+  const primary=body===hiran;
+  hazardZones.push({name:body.name,kind:'planetary atmosphere',pos:body.pos,r:body.r+(primary?100:150),
+   star:{lethalRadius:body.r+(primary?100:75),damage:2000000}});
+ }
+}
 
 // Drift-23. The surveyed chart is already in retail coordinates.
 registerNativeWrecks('Tau-23',{needs:'verdantSurvey'},[

@@ -14,7 +14,30 @@ const shellPlatforms=[
  [-731,325,-1337,0,0,0],[-1761,325,-825,0,0,0],[-1723,325,-1655,0,0,0],
  [-768,-350,-1322,0,0,180],[-1758,-350,-839,0,0,180],[-1698,-350,-1665,0,0,180]
 ];
-const shellFeeds=[[-2192.96,4.63,-2871.30],[-2213.18,-4.63,391.70],[672.11,-4.63,-1494.66]];
+const shellFeeds=[[-2192.955078,4.630565,-2871.300537],[-2213.182617,-4.630980,391.699799],[672.110107,-4.630738,-1494.661133]];
+// Each original solar rotates only about world Y; store its quaternion W and Y.
+const shellFeedTurns=[[-.190809,.981627],[.980785,-.195090],[.662620,.748956]];
+const shellFeedHull=50000*.15;
+function plasmaFeedMarked(e){
+ return !!e?.lairFeed&&!e.dead&&!!p.mission?.expeditionState?.plasmaWatch&&p.mission.expeditionState.phase==='feeds';
+}
+function buildPlasmaFeeds(s){
+ const watch=s.plasmaWatch;
+ for(const [i,[w,y]] of shellFeedTurns.entries()){
+  const role='feed'+i,old=s.ships[role];
+  if(!watch.surveyedFeeds&&old&&Number.isFinite(old.health)){
+   old.health=clamp(old.health/485,0,1)*shellFeedHull;
+  }
+  const feed=rescueActor(role,'Lair shield generator '+(i+1),0,lairFeedPosition(i),shellFeedHull,true,
+   {structure:true,lairFeed:true,plasmaFeed:true,cargo:{},r:31,scale:1,shield:0,faction:'Nomads',yaw:2*Math.atan2(y,w)});
+  if(feed?.scanReport)describePlasmaFeed(feed);
+ }
+ watch.surveyedFeeds=true;
+}
+function describePlasmaFeed(e){
+ Object.assign(e.scanReport,{ship:e.name,role:'Shield generator',weapons:[],weapon:'No guns fitted',weaponClass:null,
+  shield:0,shieldType:'No shield fitted',capacitor:null,cargo:{},hull:e.health,maxHull:e.maxHealth});
+}
 const passageInterceptFixes=[[-1466,-400,10887],[-475,400,10751],[-1466,400,10887],[-475,-400,10751]];
 function plasmaFormation(s,sector,group,reserve){
  const returning=s.plasmaWatch.exitAt!=null,intercept=sector==='J';
@@ -47,12 +70,7 @@ function buildShellDefense(s){
    {plasmaBattery:true,structure:true,faction:'Nomads',shield:0,scale:12,r:29,gunIndex:gun,
     blockadeFoe:true,yaw:yaw*rad,pitch:pitch*rad,roll:roll*rad});
  }
- if(s.plasmaWatch.foldAt!=null){
-  for(let i=0;i<shellFeeds.length;i++){
-   rescueActor('feed'+i,'Lair shield generator '+(i+1),0,lairFeedPosition(i),485,true,
-    {structure:true,lairFeed:true,r:31,scale:1,shield:0,faction:'Nomads'});
-  }
- }
+ if(s.plasmaWatch.foldAt!=null)buildPlasmaFeeds(s);
 }
 function reinforcePlasmaSector(e,s){
  const sector=e.plasmaGuard,r=s.plasmaWatch;

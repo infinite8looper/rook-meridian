@@ -744,7 +744,10 @@ globalThis.CommodityMarkets=(()=>{
   ],
  };
  const miners={'Union Silver One':'gd_im_silver_miner','Union Silver Four':'gd_im_silver_miner','Union Copper Two':'gd_im_copper_miner','Union Copper Three':'gd_im_copper_miner'};
+ const gasMiners=new Set(Array.from({length:16},(_,i)=>veil19RigName(i+1)));
+ function external(system,port){return system==='Omega-7'&&Object.hasOwn(miners,port)||system==='Sigma-19'&&gasMiners.has(port)}
  function counter(system,port){
+  if(system==='Sigma-19'&&gasMiners.has(port))return counters['gd_gm_h-fuel_miner'];
   if(system==='Omega-7'&&Object.hasOwn(miners,port))return counters[miners[port]];
   return Object.hasOwn(counters,port)?counters[port]:null;
  }
@@ -755,5 +758,5 @@ globalThis.CommodityMarkets=(()=>{
   const factor=desk[0][name]??desk[1][name]??1;
   return Math.max(1,Math.round(basePrices[name]*factor));
  }
- return {stock,price,rating,external:(system,port)=>system==='Omega-7'&&Object.hasOwn(miners,port)};
+ return {stock,price,rating,external};
 })();

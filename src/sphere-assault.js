@@ -199,6 +199,14 @@ function visitSphereHardware(e,contact){
  }
  return hit;
 }
+function selectClampedPilotTarget(contacts,previous,count,min,max,random=Math.random){
+ if(!contacts.length)return null;
+ const hasPilot=contacts[0]===flight;
+ if(hasPilot&&count>max&&contacts.length>1)contacts.shift();
+ const pick=contacts[Math.floor(random()*contacts.length)];
+ if(hasPilot&&count<min)return flight;
+ return contacts.includes(previous)?previous:pick;
+}
 // Both sides of the sphere set PlayerEnemyClamp to 3,4. Each fighter keeps
 // its own one-second target timer and remembers its pilot across save/load.
 function sphereFighterTarget(e,run,random=Math.random){
@@ -230,14 +238,7 @@ function sphereFighterTarget(e,run,random=Math.random){
   contacts=contacts.filter(candidate=>dist(leader.pos,candidate.pos)<=leaderRange);
  }
  if(contacts.length>16)contacts.length=16;
- let selected=null;
- if(contacts.length){
-  const hasPilot=contacts[0]===flight;
-  if(hasPilot&&targeters>4&&contacts.length>1)contacts.shift();
-  const pick=contacts[Math.floor(random()*contacts.length)];
-  if(hasPilot&&targeters<3)selected=flight;
-  else selected=contacts.includes(previous)?previous:pick;
- }
+ let selected=selectClampedPilotTarget(contacts,previous,targeters,3,4,random);
  // The story fighter profile orders an intact formation onto its leader's
  // target. A lost lead passes command to the next surviving slot.
  if(selected&&leader!==e)selected=ordered?.docked?null:ordered;

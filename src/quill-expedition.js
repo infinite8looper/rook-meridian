@@ -366,7 +366,7 @@ function expeditionState(){
   if(leg==='rescueAmbush'&&p.vigilSurvey){
    m.expeditionState.phase='ambush';m.expeditionState.vigilAmbush={clock:0,calls:[],heard:[]};
   }
-  if(leg==='rescueHome'&&m.prisonWing&&p.downriverBoats)m.expeditionState.prisonReturn={clock:0,calls:[],heard:[]};
+  if(leg==='rescueHome'&&m.prisonWing&&p.downriverBoats)m.expeditionState.prisonReturn={clock:0,calls:[],heard:[],ferryDeck:'ventral'};
   if(leg==='rescueEscape'&&chartedPrison()&&m.prisonWing)m.expeditionState.prisonEscape={clock:0,calls:[],heard:[]};
   if(leg==='rescuePrison'&&m.prisonWing){
    m.expeditionState.prisonArrival={clock:0,calls:[],heard:[]};
@@ -437,6 +437,7 @@ function snapshotExpedition(){
  if(visit?.key==='shopClear')tobinDoorSpeechTime(visit,VoiceBank.key(quillTalk.shopClear[1],quillTalk.shopClear[0]));
  const s=p?.mission?.expeditionState;if(!s||s.leg!==expeditionLeg()||p.mission.system!==p.system)return;
  const surveyed=s.eisenmarkApproach||s.eisenmarkInspection||s.forgeConvoy||s.amberDefense||s.forgeSortie||s.tidalFlight||s.vigilDeparture||s.vigilAmbush||s.vigilFold||s.vigilArray||s.prisonArrival||s.prisonEscape||s.prisonReturn||s.plasmaWatch||s.colonyRescue||s.ridgeFlight||s.liftRun||s.gateSortie||s.outerFlight||s.innerFlight;if(surveyed)saveFieldHelm(surveyed);
+ if(s.plasmaWatch&&p.mission.plasmaRocks&&!s.plasmaWatch.inside&&flight.plasmaDrift)savePlasmaDrift(s.plasmaWatch);
  const sphere=s.innerFlight||s.outerFlight;if(sphere)sphere.emitterRounds=saveSphereEmitterRounds();
  if(sphere||s.gateSortie)saveSphereEscortFire(sphere||s.gateSortie);
  const ships=expeditionShips();if(!ships.length)return;
@@ -446,6 +447,8 @@ function snapshotExpedition(){
  if(s.innerFlight&&mode==='flight'){const selected=target();s.innerFlight.focus=selected?.expeditionRole||selected?.spherePart||null}
  if(s.silverFlight?.battle)snapshotCedarMissiles(s.silverFlight.battle);
  if(s.tidalFlight)saveTidalRounds(s.tidalFlight);
+ if(s.prisonReturn)saveRecoveryGunRounds(s.prisonReturn);
+ if(s.prisonReturn&&laneRoutePort(ferryName)?.tidalGuns)saveTidalRounds(s.prisonReturn,false);
  if(s.liftRun){
   const lighter=expeditionShip('lighter'),port=laneRoutePort(ferryName);
   if(lighter?.npcPort)s.liftRun.berth=escortPortVisit(lighter);
@@ -479,9 +482,10 @@ function snapshotExpedition(){
   ...(e.cedarGunStates?{cedarGunScan:e.cedarGunScan,cedarGunStates:e.cedarGunStates}:{}),
   ...(e.sphereGunnery?{sphereGunnery:e.sphereGunnery}:{}),
   ...(sphereInterceptor(e)?{guardBots:e.guardBots,mountAim:e.mountAim}:{}),
-  ...(e.cityGun!=null&&e.trackedGun?{trackedGun:e.trackedGun}:{}),
+  ...((e.cityGun!=null||e.recoveryCapital)&&e.trackedGun?{trackedGun:e.trackedGun}:{}),
   ...(e.cedarRails?{cedarScan:e.cedarScan,cedarRails:e.cedarRails.map(state=>state&&{...state,axis:state.axis.slice()})}:{}),
   ...((s.vigilAmbush||s.vigilFold||s.vigilArray||s.prisonArrival||s.prisonEscape||s.prisonReturn||s.plasmaWatch||s.colonyRescue||s.ridgeFlight||s.liftRun||s.gateSortie||s.outerFlight||s.innerFlight)&&e.gunLoadout?{missileStock:e.missileStock,mineStock:e.mineStock,torpedoStock:e.torpedoStock,disruptorStock:e.disruptorStock,nextMine:e.nextMine,cmStock:e.cmStock,cmCooldown:e.cmCooldown,rackFeed:e.rackFeed}:{}),
+  ...(s.prisonReturn&&(!e.expeditionFoe||e.recoveryPursuit)?{...npcDriveSnapshot(e),pass:e.pass,weaponBank:e.weaponBank,mountAim:e.mountAim}:{}),
   ...(s.liftRun&&e.evacTransport?{cruise:!!e.cruise,cruiseCharge:e.cruiseCharge||0,cruiseDisabled:e.cruiseDisabled||0,weaponBank:e.weaponBank,mountAim:e.mountAim}:{}),
   ...((s.amberDefense||s.tidalFlight)&&e.npcPort?{pressBerth:escortPortVisit(e)}:{}),
   ...((s.veilFleet||s.tidalFlight||s.vigilArray||s.prisonArrival||s.prisonEscape||s.prisonReturn||s.plasmaWatch||s.colonyRescue||s.ridgeFlight||s.liftRun||s.gateSortie||s.outerFlight||s.innerFlight)&&(e.capital||e.yardBattery||e.plasmaBattery||e.outerBattery!=null||e.cityGun!=null)?{batteries:e.batteries,batteryReload:e.batteryReload,batteryTube:e.batteryTube}:{}),
@@ -730,7 +734,16 @@ function holdExpedition(e){
  if(step()?.lair)return holdLairCourse(e);
  if(step()?.president){
   if(expeditionState().vigilDeparture&&e.texasRing)return false;
-  if(expeditionState().prisonReturn&&e===rescueBerth())return false;
+  if(expeditionState().prisonReturn&&e===laneRoutePort(ferryName)){
+   const s=expeditionState();
+   if(s.phase==='berth')return false;
+   if(s.prisonReturn.revealAt==null||s.prisonReturn.clock-s.prisonReturn.revealAt<3){
+    flight.auto=null;notify('No carrier docking signal');return true;
+   }
+   if(!inInteractionRange(e,flight.pos))return false;
+   s.prisonReturn.waiting=true;flight.auto=null;flight.cruise=false;flight.throttle=0;
+   notify('Night Ferry has your request. Wait for Kade’s landing light.');save();return true;
+  }
   if(expeditionState().prisonEscape&&expeditionCrossing(e))return false;
   if(expeditionState().prisonArrival&&e.prisonWard){
    const s=expeditionState();
@@ -999,7 +1012,7 @@ function expeditionLoss(e,credit){
  if(credit&&!paid.includes(key)){paid.push(key);p.kills++}
  if(e.plasmaGuard&&s.plasmaWatch)reinforcePlasmaSector(e,s);
  if(e.lairFeed&&s.plasmaWatch)for(const role of ['ward','kade']){
-  const wing=expeditionShip(role);if(wing)wing.health=Math.max(wing.health,wing.maxHealth*.9);
+  const wing=expeditionShip(role);if(wing)wing.health=Math.min(wing.maxHealth,wing.health+wing.maxHealth*.9);
  }
  if(s.cedarFlight&&role.startsWith('rearGun')&&!s.cedarFlight.debrief)queueFlightOrders(s.cedarFlight,'cedarKill');
  if(e.cedarDefense&&s.silverFlight?.battle){const b=s.silverFlight.battle;b.defendersLost=(b.defendersLost||0)+1}

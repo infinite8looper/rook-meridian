@@ -280,8 +280,38 @@ async function frostlineRadioPreview(){
   return {wav,radio:voices.map(key=>calls.get(key))};
  }finally{AudioDeck.tick=tick;SampleAudio.prototype.note=note}
 }
+// Stage the listening position once. The take is driven entirely by the live
+// carrier batteries, moving rounds and mission fuses from this game build.
+async function carrierBattlePreview(){
+ let battle;
+ const wav=await recordGameSound(14*30,()=>{
+  for(let i=0;i<2;i++)updateFlight(1/60);
+  tickSoundtrack(1/30);
+ },()=>{
+  AudioDeck.setMusic(false);AudioDeck.setVoice(false);
+  p=newPilot('classic');Object.assign(p,{chapter:10,system:'New York',port:null,zone21Survey:1,
+   prisonSurvey:1,hearthSurvey:1,vigilSurvey:1,iversAboard:true,striderFell:true,downriverBoats:{escaped:[],lost:[]}});
+  p.ship=U.ships.findIndex(h=>h.registry==='Anubis');p.hardware.shield=hullShieldKit().id;
+  p.hull=maxHull();p.shield=maxShield();
+  p.mission={source:'story',index:10,step:9,system:p.system,rescueRevision:1,ferryOrigin:'Texas',
+   prisonWing:Object.fromEntries(['kade','ward','cruiserEscort0','cruiserEscort1','cruiserEscort2','selvedge0','selvedge1','selvedge2','selvedge3'].map(k=>[k,{}]))};
+  spawnLocal();enterFlight();flight.pos=V.add(slateSurveyPoint(...recoveryMouthFix),[0,0,4000]);
+  battle=expeditionState();
+  for(let i=0;i<1500&&!battle.prisonReturn.heard.includes('carrierWake');i++){updateRadio(.1);updateRescueFlight(.1)}
+  if(!battle.prisonReturn.heard.includes('carrierWake'))throw Error('Night Ferry missed its reveal');
+  const cruiser=expeditionShip('recoveryCruiser0');
+  flight.pos=V.add(cruiser.pos,[175,85,240]);
+  const sight=V.unit(V.sub(cruiser.pos,flight.pos));flight.yaw=Math.atan2(sight[0],sight[2]);
+  flight.pitch=Math.asin(sight[1]);flight.roll=0;flight.direction=V.basis(flight.yaw,flight.pitch);
+ });
+ const roles=['recoveryCruiser0','recoveryCruiser1','recoveryCruiser2'];
+ if(!roles.every(role=>Number.isFinite(battle.prisonReturn.breaches?.[role])&&battle.lost.includes(role)))
+  throw Error('Carrier recording missed a live impact or cruiser breakup');
+ return {wav,radio:[]};
+}
 async function documentationSound(name){
  if(name==='frostline-radio')return frostlineRadioPreview();
+ if(name==='carrier-battle')return carrierBattlePreview();
  p=newPilot('free');spawnLocal();enterFlight();
  const score=name==='score';
  const setPort=(system,port,room)=>{p.system=system;p.port=port;spawnLocal();stationPage(room)};

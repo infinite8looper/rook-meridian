@@ -72,7 +72,14 @@ function passageShipLighting(ordinary,basis,weight,linear){
  return {sample(pos){
   const sector=ordinary?.sample(pos);
   if(!sector||weight===1)return {ambient,rays,weight,jumpHull:weight};
-  return {jumpHull:weight,ambient:V.mix(sector.ambient,ambient,weight),rays:rays.map((r,i)=>({
+  const blendedAmbient=V.mix(sector.ambient,ambient,weight);
+  if(sector.rays.length>2){
+   // Preserve each incident direction: Lambertian and specular response cannot
+   // in general be reproduced by averaging two differently oriented lights.
+   const scale=(ray,factor)=>({axis:ray.axis,rgb:V.mul(ray.rgb,factor)});
+   return {jumpHull:weight,ambient:blendedAmbient,rays:[...rays.map(r=>scale(r,weight)),...sector.rays.map(r=>scale(r,1-weight))]};
+  }
+  return {jumpHull:weight,ambient:blendedAmbient,rays:rays.map((r,i)=>({
    axis:V.unit(V.mix(sector.rays[i].axis,r.axis,weight)),rgb:V.mix(sector.rays[i].rgb,r.rgb,weight)
   }))};
  }};
@@ -102,6 +109,7 @@ function drawPilotHull(r,jumpDrive=0){
 function regionArt(){let house=sys().house.toLowerCase();if(p.system==='Sigma-17')return 'haven';return outerSphereActive()?'frontier':inLairPocket()||chartedJuniper()||p.system==='Omicron Minor'&&p.mission?.evacRevision?'plasma':(chartedFurnace()||p.system==='Omega-3'&&p.riftSurvey)?'rift':p.system==='Alaska'?'frostline':chartedHeartwater()?'frontier':p.system==='New Tokyo'&&p.hoshinSurvey?'greenwater':p.system==='Kyushu'&&p.azureSurvey?'frontier':p.system==='Tau-23'&&p.verdantSurvey?'kusari':p.system==='Dublin'?'greenwater':p.system==='Omicron Major'?'dyson':/^Omicron|Unknown/.test(p.system)?'omicron':['liberty','bretonia','kusari','rheinland'].includes(house)?house:'frontier'}
 function drawContact(e,r,camera,t){
  if(e.dead||e.docked||e.beckfordFix)return;
+ if(e.plasmaRock){drawPlasmaRock(e,r,camera);return}
  const rot=V.basis(e.yaw||0,e.pitch||0,e.roll||0),range=dist(camera.eye,e.pos),fallback=!r.gl;
  if(e.veilPart){
   if(range<12000)visitVeilSolid(e,(key,mesh,pos,basis,size)=>r.mesh(key,mesh,pos,size,basis,17),t);
@@ -139,6 +147,7 @@ function drawContact(e,r,camera,t){
  if(e.silverSpire){visitSilverSpire(e,r,rot);return}
  if(e.badlandsQuay){visitBadlandsQuay(e,r,rot,t);return}
  if(e.amberRest){visitAmberRest(e,r,rot);return}
+ if(e.veil19Miner!=null){visitVeil19Miner(e,r,rot,range,t);return}
  if(e.rift5Docks){visitRift5Base(e,r,rot);return}
  if(e.shelfBerth){visitShelfWorks(e,r,rot);return}
  if(e.brassSpire){visitBrassSpire(e,r,rot);return}
@@ -186,7 +195,9 @@ function drawContact(e,r,camera,t){
  case 'kesselWreck':drawShip(e.model,e.pos,e.scale,rot,'#716956',0,r);break;
  case 'decoy':if(e.flareSpec)r.mesh('decoy-'+e.flareSpec.id,()=>Items.flare(e.flareSpec),e.pos,.22,rot);
  r.glow(e.pos,'#dcf9ff',3+Math.sin(t*24));r.glow(V.sub(e.pos,V.mul(V.unit(e.vel),5)),'#88dfff',2);break;
- case 'planet':{if(e.gammaStar){drawGammaStar(r,e.gammaStar,e.pos,e.r);break}if(e.texasSun){r.mesh('Cinder Reach photosphere',texasPhotosphere,e.pos,e.r,V.basis(),28);break}if(e.neutronStar){drawRift41Star(r,e.pos,e.r,t);break}if(e.gasGiant)drawVesperRings(e,r);
+ case 'planet':{if(e.veil19Star!=null){
+  const star=veil19Suns[e.veil19Star];r.mesh(star.name,()=>veil19Photosphere(star),e.pos,e.r,V.basis(),28);break;
+ }if(e.gammaStar){drawGammaStar(r,e.gammaStar,e.pos,e.r);break}if(e.texasSun){r.mesh('Cinder Reach photosphere',texasPhotosphere,e.pos,e.r,V.basis(),28);break}if(e.neutronStar){drawRift41Star(r,e.pos,e.r,t);break}if(e.gasGiant)drawVesperRings(e,r);
   const large=r.gl&&e.r>10000,daily=V.basis(e.spin+t*(e.spinRate??.001));
   const globe=e.polarBasis?daily.map(axis=>mountToWorld(axis,[0,0,0],e.polarBasis,1)):daily;
   r.mesh(large?'large-planet':'sphere',large?()=>sphereMesh(144,96):r.sphere,e.pos,e.scale,globe,1,sys().color||'#5e839e',planetSurfacePath(e,p.system));break}
@@ -196,8 +207,10 @@ function drawContact(e,r,camera,t){
    const plane=ferryCloakPlane(e);
    if(plane?.fraction===1)break;
    if(plane){
-    r.mesh('h37#617975',plane.mesh,e.pos,e.scale,rot,0,'#ffffff',null,0,plane.cut);
-    drawCloakBand(e,r,rot,plane.mesh,plane.cut,plane.fraction,'#6fb8c0','#dceadc');
+    r.mesh(e.recoveryFerry?'recovery-ferry':'h37#617975',plane.mesh,e.pos,e.scale,rot,0,'#ffffff',null,0,plane);
+   }else if(e.recoveryFerry){
+    r.mesh('recovery-ferry',Models.recoveryFerry,e.pos,1,rot,0);
+    for(const lamp of Models.recoveryFerry().runningLights)r.glow(mountToWorld(lamp.pos,e.pos,rot,1),lamp.side<0?'#e88668':'#92cdaf',1.8);
    }else drawShip(e.model,e.pos,e.scale,rot,'#617975',0,r);
    if(e.batteries||isFerryBerth(e))drawDefenseBattery(e,r,t,plane);break;
   }if(e.special==='arch'){drawArchFortress(e,r,rot,t);break}
@@ -214,8 +227,10 @@ function drawContact(e,r,camera,t){
  renderGateField(e,r,t);if(e.choirGate)break;const lane=e.kind==='lane';r.mesh(lane?'trade-lane':'gate',lane?Models.tradeLane:Models.gate,e.pos,e.scale,rot);
  for(let i=0;i<12;i++){const a=i*Math.PI/6,rr=e.scale*(lane?1.46:1.90);const pt=V.add(e.pos,V.add(V.mul(rot[0],Math.sin(a)*rr),V.mul(rot[1],Math.cos(a)*rr)));r.glow(pt,laneOffline(e)?'#ed684f':e.kind==='ring'?'#ffb575':'#80e8ff',e.scale*.13)}break}
  case 'isarContact':drawShip(e.model,e.pos,e.scale,rot,null,.8,r);break;
+ case 'cruiserDebris':drawRecoverySection(r,recoveryFragmentModel(e.cruiserFragment),e.pos,e.scale,e.fragmentAxes);break;
  case 'isarWreck':r.mesh('isar-fracture-'+e.half,()=>isarHalfMesh(e.half),e.pos,e.scale,rot);break;
  case 'rock':{
+  if(e.gikkaRock){drawGikkaRock(e,r);break}
   if(e.texasScrap){r.mesh('texas-scrap-'+e.texasScrap,()=>asteroidMesh(e),e.pos,e.scale,asteroidBasis(e));break}
   if(e.riftFixed){drawRiftFixedRock(e,r,camera,r.riftDetail||riftDebrisQuality(prefs.quality));break}
   if(e.colonyPlate){if(range<2050)r.mesh('alborada-scrap-'+e.model,()=>Landmarks.alboradaScrap(e.model),e.pos,e.scale,asteroidBasis(e),0);break}
@@ -253,6 +268,8 @@ function drawContact(e,r,camera,t){
  }
  if(isCedarDestroyer(e)){r.mesh('crown-finch',Landmarks.cedarDestroyer,e.pos,e.scale,rot,0,'#ffffff','art/material-hull.webp');drawDefenseBattery(e,r,t);break}
  if(e.veilFlagship){r.mesh('veil-flagship-'+e.name,()=>Landmarks.veilFlagship(e.name),e.pos,e.scale,rot,18);drawDefenseBattery(e,r,t);break}
+ if(e.helmstead){r.mesh('helmstead',Models.helmstead,e.pos,e.scale,rot,0,'#ffffff','art/material-hull.webp');drawDefenseBattery(e,r,t);drawPrisonHullFires(e,r,rot,t);break}
+ if(recoveryBreachedHull(e)){drawRecoveryHull(e,r,t);drawDefenseBattery(e,r,t);drawPrisonHullFires(e,r,rot,t);break}
  if(e.cellGunboat||e.rescueCapital||e.kesselCapital||e.collarCruiser||e.archCruiser){if(e.expeditionRole==='strider'&&(chartedFrostline()||chartedPrison()))drawFrostlineRangeLights(e,r,t);drawShip(e.model,e.pos,e.scale,rot,'#8e715d',.25,r);drawDefenseBattery(e,r,t);if(e.rescueCapital)drawPrisonHullFires(e,r,rot,t);break}
  if(isWalkerRig(e)){visitWalkerRig(e,r,rot);break}
  if(e.companyPlatform){visitCompanyPlatform(e,r,t);break}if(e.shelfBattery){visitShelfWorks(e,r,rot,t);break}if(e.yardBattery){r.mesh(e.foundryBattery?'foundry-battery':'yard-battery',e.foundryBattery?Landmarks.foundryBattery:Landmarks.yardBattery,e.pos,e.scale,rot);drawDefenseBattery(e,r,t);break}if(e.expeditionRole==='flag'||e.krellFlag){
@@ -303,9 +320,10 @@ function drawContact(e,r,camera,t){
  r.mesh('buoy',()=>Models.buoy(),e.pos,e.scale,V.basis(t*.22,e.kind==='salvage'?.9:0));r.glow(V.add(e.pos,[0,e.scale*1.1,0]),Number.isInteger(e.passageMark)?(e.passageMark===0?'#effdff':'#9ee7ff'):e.kind==='salvage'?'#78edc5':'#ffbe62',e.scale*(1+.2*Math.sin(t*3)));break;
  }}
 function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=worldClock;r.fog=environmentAt(camera.eye);if(surveyedSilentArch())r.fog=silverViewFog(camera.eye,r.fog);const sphere=step()?.sphere&&p.system==='Omicron Major'&&!outerSphereActive()&&!innerSphereActive(),inside=camera.eye[2]>=120;
+ const plasma=inLairPocket()&&p.mission.lairChart&&!inLairCore();
  const sky=sphere&&!inside?'omicron':regionArt(),portal=sphere?{z:120,radius:275,sky:'art/sky-'+(inside?'omicron':'dyson')+'.webp'}:null;
  r.spaceDust=chartedFurnace()?'#25170d':chartedForge()?'#28211b':chartedEisenmark()?'#201e20':chartedVeil()?'#123651':surveyedSilentArch()?'#0a192a':chartedBrassSpire()?'#21172d':chartedHeartwater()?'#102a48':p.system==='New Tokyo'&&p.hoshinSurvey?'#071410':p.system==='Kyushu'&&p.azureSurvey?'#132e42':p.system==='Leeds'&&p.greyhavenSurvey?'#321e0a':p.system==='Cambridge'&&p.scholarsReachSurvey?'#281937':p.system==='Omega-3'&&p.riftSurvey?'#19232d':null;
- r.begin(camera,'art/sky-'+sky+'.webp',sys().color||'#3b769c',prefs.quality,portal,frontierPrimary()||(chartedFurnace()?furnaceSun:chartedWalker()?walkerLight:chartedDawnWorlds()?dawnSun:innerSphereActive()?innerSun:outerSphereActive()?outerStar:chartedJuniper()?juniperSun:chartedPrison()?frostlineStar:p.system==='Omega-3'&&p.riftSurvey?riftSun:p.system==='Kyushu'&&p.azureSurvey?azureSuns[0]:p.system==='New Tokyo'&&p.hoshinSurvey?hoshinSun:chartedHeartwater()?heartwaterSun:chartedTidehaven()?tidehavenSun:chartedForge()?forgeSun:chartedEisenmark()?eisenmarkSun:chartedVeil()?veilSuns[0]:surveyedSilentArch()?silverSun:chartedBrassSpire()?spireLight:p.system==='Omicron Beta'&&chartedOuterWrecks()?duskLight:null),chartedFurnace() ? .53 : chartedBrassSpire() ? .24 : chartedHeartwater() ? .40 : p.system==='New Tokyo'&&p.hoshinSurvey ? .62 : p.system==='Kyushu'&&p.azureSurvey ? .23 : p.system==='Tau-29'&&p.hollowSurvey ? .40 : 1,mode==='flight'&&chartedGammaStars()?gammaLighting:null);
+ r.begin(camera,'art/sky-'+sky+'.webp',sys().color||'#3b769c',prefs.quality,portal,plasma?null:frontierPrimary()||(chartedFurnace()?furnaceSun:chartedWalker()?walkerLight:chartedDawnWorlds()?dawnSun:innerSphereActive()?innerSun:outerSphereActive()?outerStar:chartedJuniper()?juniperSun:chartedPrison()?frostlineStar:p.system==='Omega-3'&&p.riftSurvey?riftSun:p.system==='Kyushu'&&p.azureSurvey?azureSuns[0]:p.system==='New Tokyo'&&p.hoshinSurvey?hoshinSun:chartedHeartwater()?heartwaterSun:chartedTidehaven()?tidehavenSun:chartedForge()?forgeSun:chartedEisenmark()?eisenmarkSun:chartedVeil()?veilSuns[0]:surveyedSilentArch()?silverSun:chartedBrassSpire()?spireLight:p.system==='Omicron Beta'&&chartedOuterWrecks()?duskLight:null),plasma?0:chartedFurnace() ? .53 : chartedBrassSpire() ? .24 : chartedHeartwater() ? .40 : p.system==='New Tokyo'&&p.hoshinSurvey ? .62 : p.system==='Kyushu'&&p.azureSurvey ? .23 : p.system==='Tau-29'&&p.hollowSurvey ? .40 : 1,plasma?plasmaCloudLighting:chartedVeil19Clouds()?veil19Lighting:mode==='flight'&&chartedGammaStars()?gammaLighting:null);
  const scan=flight.view==='cockpit'&&!cinematic&&projectorOnline();
  r.projectorContacts=scan?new Map():null;
  r.riftDetail=chartedRift5()?riftDebrisQuality(prefs.quality,{ice:true}):chartedRift41()?riftDebrisQuality(prefs.quality):null;
@@ -318,10 +336,11 @@ function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=
  if(chartedVeil())r.glow(veilSuns[1].pos,'#d3f4ff',veilSuns[1].radius*2.8);
  if(p.system==='Kyushu'&&p.azureSurvey){const companion=azureSuns[1];r.glow(companion.pos,'#ffe6c0',companion.radius*2.8)}
  if(chartedPrison())drawPrisonDrift(r);if(innerSphereActive())drawInnerDrift(r);
- drawAsterCloudBanks(r,camera,t);drawSiltSound(r,camera,t);drawPassageIce(r,camera,t);
+ drawAsterCloudBanks(r,camera,t);drawVeil19Burnthrough(r,camera);drawVeil19Clearing(r,camera);drawSiltSound(r,camera,t);drawPassageIce(r,camera,t);
  if(r.riftDetail)drawRiftDebris(r,camera);
+ if(chartedGikka())drawGikkaField(r,camera,t);
  drawCressetDust(r,camera,t);drawBarrierVapour(r,camera,t);
- renderDetonations(r);drawExpeditionSalvo(r);drawIsarSalvo(r);renderBeams(r);
+ drawMissionCarrierCloak(r);renderDetonations(r);drawExpeditionSalvo(r);drawIsarSalvo(r);renderBeams(r);
  for(let b of bolts){const a=V.unit(b.vel);if(b.missileModel){
   const spec=b.warhead||U.secondaries[b.missileIndex],body=spec?Items.projectile(spec):missileBody(b.missileKind),basis=lookAt(b.pos,V.add(b.pos,a)).basis;
   const size=b.roundScale??.22;

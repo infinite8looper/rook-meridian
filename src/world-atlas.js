@@ -32,13 +32,14 @@ function worldAtlasPainter(identity,kind,weather,width,height){
   desert:[[78,49,47],[144,81,52],[190,113,68],[216,164,110],[161,104,71],[132,89,68],[224,182,132]],
   volcanic:[[30,26,34],[61,49,47],[91,64,54],[52,46,49],[117,81,64],[154,114,88]],
   jade:[[31,61,60],[63,105,93],[118,153,123],[76,118,96],[169,179,139],[198,208,178],[97,134,129]],
+  iceGas:[[61,93,119],[97,141,160],[152,193,202],[117,163,180],[191,213,214],[229,237,232],[141,184,194]],
   cobalt:[[28,53,91],[42,82,142],[91,133,170],[60,92,149],[127,169,193],[172,197,209],[74,112,153]],
   amethyst:[[49,41,85],[90,62,141],[148,111,171],[101,77,152],[183,142,197],[214,184,215],[121,123,173]],
   gas:[[78,69,90],[151,122,115],[222,195,157],[157,106,84],[215,171,127],[241,216,177],[131,144,158]],
   greyhaven:[[29,41,48],[55,71,74],[87,91,75],[97,88,72],[126,108,87],[164,147,119],[204,197,178]]
  };
  const palette=colors[kind==='dyson'?'volcanic':kind]||colors.terran;
- const gaseous=['gas','amethyst','jade','cobalt'].includes(kind);
+ const gaseous=['gas','amethyst','jade','cobalt','iceGas'].includes(kind);
  const lavaColor=[247,84,13];
  const grading=[.89+.18*random(),.89+.18*random(),.89+.18*random()];
  const stops=kind==='ocean'?[0,.23,.47,.64,.75,.77,.80,1]:kind==='terran'?[0,.28,.45,.46,.49,.61,.78,1]:palette.map((_,i)=>i/(palette.length-1));
@@ -50,7 +51,7 @@ function worldAtlasPainter(identity,kind,weather,width,height){
  // Seed each storm's tangent frame on the sphere. Longitude wrapping and
  // latitude foreshortening then follow from the dot products, even at a pole.
  const cloudTint=({desert:[226,178,122],volcanic:[169,153,143],dyson:[172,165,171],jade:[192,222,181],
-  cobalt:[175,204,239],amethyst:[210,188,232],gas:[231,210,178],greyhaven:[200,192,174],ice:[205,228,241]})[kind]||[236,244,246];
+  iceGas:[207,230,234],cobalt:[175,204,239],amethyst:[210,188,232],gas:[231,210,178],greyhaven:[200,192,174],ice:[205,228,241]})[kind]||[236,244,246];
  if(weather)for(const storm of storms){
   const cosLat=Math.hypot(storm.x,storm.z);
   storm.cosLon=storm.x/cosLat;storm.sinLon=storm.z/cosLat;storm.cosLat=cosLat;
@@ -159,10 +160,12 @@ function worldAtlasPainter(identity,kind,weather,width,height){
    const hill=noise(a*11+7,b*11+13,c*11-3),ridge=noise(a*34,b*34+15,c*34+9);
    const grain=noise(a*105+7,b*105-4,c*105),fine=noise(a*302,b*302,c*302+9);
    const relief=hill*.26+ridge*.13+grain*.055+fine*.022;
-   if(kind==='whiteStar'||kind==='redStar'||kind==='blueStar'){
+   if(kind==='whiteStar'||kind==='redStar'||kind==='blueStar'||kind==='yellowStar'){
     const hot=unit(.66+plate*.12+hill*.09+ridge*.13+grain*.09+fine*.05);
     if(kind==='redStar'){
      pixels[index]=209+46*hot;pixels[index+1]=46+97*hot;pixels[index+2]=13+48*hot;
+    }else if(kind==='yellowStar'){
+     pixels[index]=229+26*hot;pixels[index+1]=163+87*hot;pixels[index+2]=61+141*hot;
     }else if(kind==='blueStar'){
      pixels[index]=150+100*hot;pixels[index+1]=178+75*hot;pixels[index+2]=239+16*hot;
     }else{

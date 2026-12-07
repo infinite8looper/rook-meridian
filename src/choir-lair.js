@@ -157,7 +157,7 @@ function lairAction(action){
  delete m.lairLine;AudioDeck.stopVoice();
  if(room==='offer'){
   // The carrier carries the docked pilot to the isolated lair pocket.
-  delete p.lairDeferred;m.lairChart=1;m.step++;m.system=p.system='Omicron Beta';p.port=ferryName;stationFerry(p.system);
+  delete p.lairDeferred;m.lairChart=1;m.plasmaRocks=1;m.plasmaDeck='ventral';m.step++;m.system=p.system='Omicron Beta';p.port=ferryName;stationFerry(p.system);
   if(!p.visited.includes(p.system))p.visited.push(p.system);
   routeEnd=null;spawnLocal();log('Night Ferry · engines secured in the plasma cloud.');
  }else{
@@ -169,11 +169,30 @@ function lairAction(action){
 }
 
 const lairCenter=[3800,-800,36400],cellHole=[-1800,620,1300],cellLaunch=[-1370,725,1800],cellExit=[-17900,490,-35200],cellColony=[16200,-1800,22800];
+// St02's MsnSolar supplies [.75,0,.60,0]. The native parent normalizes it.
+const plasmaFerryQuaternion=[5/Math.sqrt(41),0,4/Math.sqrt(41),0];
 const lairOffset=offset=>V.add(lairCenter,offset);
 function inLairPocket(){return p?.mission?.lairRevision&&p.system==='Omicron Beta'&&expeditionLeg()==='cellRaid'}
 function stationFerry(system){
+ if(system==='Omicron Minor'&&inLairPocket()&&p.mission.lairChart){
+  const note=p.notebook?.[JSON.stringify(['station',[p.system,ferryName]])];
+  if(note)note.plasmaDeparture=true;
+ }
  const record={name:ferryName,system,type:'station',owner:'The Order',carrier:true};
  p.campaignPorts=[...(p.campaignPorts||[]).filter(e=>e.name!==ferryName),record];
+}
+function setupPlasmaFerry(){
+ const m=p.mission,s=lairState(),note=p.notebook?.[JSON.stringify(['station',[p.system,ferryName]])];
+ if(m.ferryClear){if(note)note.plasmaDeparture=true;return}
+ if(note)delete note.plasmaDeparture;
+ const center=s.carrierPos||cellDrop(),port=add('station',ferryName,center.slice(),{r:88,scale:43,model:37,carrier:true,owner:'The Order',cellCarrier:true});
+ if(!m.lairChart)return;
+ const pose=tidehavenBearing(plasmaFerryQuaternion),prior=tidehavenBearing([.75,0,.6,0]);
+ m.plasmaDeck??=!p.port&&besideLegacyFerry(p.loc?.pos,center,prior.yaw,pose.yaw)?'stern':'ventral';
+ // A nearby pilot in an earlier save keeps the old hull and facing until it leaves.
+ const physical=m.plasmaDeck==='ventral',bearing=physical?pose:prior;
+ Object.assign(port,{recoveryFerry:physical,scale:physical?1:43,r:physical?242:88,yaw:bearing.yaw,pitch:bearing.pitch});
+ if(physical)fitTidalGuns(port,s.plasmaWatch);
 }
 function setupLairSector(){
  if(p.slot!=='classic')return;
@@ -181,13 +200,13 @@ function setupLairSector(){
  if(inLairPocket()){
   if(inLairCore()){setupLairCore();return}
   world=[];hazardZones=[p.mission.lairChart?{name:'Silent plasma bank',kind:'nebula',pos:plasmaPoint(-941,0,-1476),
-   r:50000,color:'#1e3728',visibility:3000,cloudScatter:true,
+   r:50000,color:'#1e3728',visibility:3000,fogNear:125,plasmaCloud:true,cloudScatter:true,
    pockets:[{pos:plasmaPoint(-1441,0,-1406),r:7000,edge:.1,visibility:7000}]}:
    {name:'Silent plasma bank',kind:'mist',pos:lairCenter,r:18700}];
   add('hole','Folding passage',cellAperture().slice(),{r:55,scale:25,portalIndex:96,destination:'Omicron Minor',cellPortal:true});
-  const carrier=add('station',ferryName,(lairState().carrierPos||cellDrop()).slice(),{r:88,scale:43,model:37,carrier:true,owner:'The Order',cellCarrier:true,...(p.mission.lairChart?tidehavenBearing([.75,0,.6,0]):{})});
-  if(p.mission.ferryClear){carrier.dead=true;world=world.filter(q=>q!==carrier)}
+  setupPlasmaFerry();
   add('lairHull','Choir lair',lairCenter.slice(),{r:lairExtent(),scale:1});
+  if(p.mission.lairChart&&setupPlasmaRocks())return;
   const rand=seeded('Cold hearth plasma scree');
   for(let i=0;i<100;i++){
    const mid=V.mix(cellDrop(),lairCenter,rand()),a=rand()*Math.PI*2,d=680+rand()*4200,r=14+80*rand()**2;
@@ -289,6 +308,7 @@ function recoverLairCell(e){
 function restartLairRaid(){
  const m=p.mission;flight.pos=V.add(cellDrop(),[0,110,190]);flight.vel=[0,0,0];flight.auto=null;flight.cruise=false;flight.charge=0;bolts=[];transit=null;
  delete m.expeditionState;delete m.ferryClear;delete m.cellTaken;delete p.cellCustody;delete m.expeditionHull;m.expeditionCalls=[];
+ if(m.lairChart)m.plasmaDeck='ventral';
  stationFerry('Omicron Beta');setupLairSector();buildLairFlight();selectExpedition();say(lairTalk.failed[1],lairTalk.failed[0],2);notify('Aperture lost · flight-line checkpoint restored');save();
 }
 function updateLairFlight(dt){
@@ -303,6 +323,7 @@ function updateLairFlight(dt){
   if(phase==='relief'&&!expeditionHostiles().length)cellPhase('berth','clear','owe','news','snow');
   return;
  }
+ if(s.plasmaWatch&&p.mission.plasmaRocks&&!inLairCore())updatePlasmaRocks(dt);
  if(s.plasmaWatch)updatePlasmaApproach(s,dt);
  else if(phase==='start'){if(near(expeditionShip('kade'),900))cellPhase('approach','coast','weight','ferry','flank');return}
  const prev=s.timeLeft;if(!s.plasmaWatch?.apertureHeld)s.timeLeft-=dt;
@@ -380,7 +401,8 @@ function lairCasualty(e){
  if(e.cellGunboat){s.lost.push(role);delete s.ships[role];save();return true}
  // Keep the countdown and destroyed objectives. Restore the escort at the last flight fix.
  snapshotExpedition();delete s.ships[role];if(p.mission.expeditionHull)delete p.mission.expeditionHull[role];
- flight.pos=(s.checkpoint||(s.leg==='cellRaid'?cellDrop():cellExit)).slice();flight.vel=[0,0,0];flight.auto=null;flight.cruise=false;bolts=[];
+ const carrier=world.find(q=>q.cellCarrier&&q.recoveryFerry&&!q.dead);
+ flight.pos=(s.checkpoint||(s.leg==='cellRaid'?(carrier?recoveryFerryFrame(carrier).exit:cellDrop()):cellExit)).slice();flight.vel=[0,0,0];flight.auto=null;flight.cruise=false;bolts=[];
  buildLairFlight();selectExpedition();notify(e.name+' lost · flight checkpoint restored');save();return true;
 }
 function migrateLairContract(){

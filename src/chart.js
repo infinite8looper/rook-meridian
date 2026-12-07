@@ -2,7 +2,7 @@
 const chart={level:'sector',zoom:1,offset:[0,0],filter:'all',labels:true,mining:false,patrol:false,political:false,affiliationBand:'neutral',selected:null,query:'',listOpen:false,basesOpen:false,prepared:false,placingWaypoint:false};
 function passage(a,b){return PassageDetails[[a,b].sort().join('|')]}
 function localLabels(k){return ({installation:'Installation',waypoint:'Waypoint',gate:'Jump gate',hole:'Jump hole',lane:'Trade lane',planet:'Planet',station:'Station',traffic:'Civilian',escort:'Convoy',enemy:'Armed ship',rock:'Asteroid',wreck:'Derelict',hazard:'Environmental hazard',mine:'Proximity mine',beacon:'Beacon',ring:'Race ring',salvage:'Cargo'})[k]||k}
-function contactKind(e){return e?.cityGun!=null?'installation':e?.kind}
+function contactKind(e){return e?.cityGun!=null||e?.veil19Miner>0?'installation':e?.kind}
 function contactClass(e){return e?.vesselClass||(e?.patrol?'Patrol':localLabels(contactKind(e)||'Sensor'))}
 function chartSelectedContact(){
  return [getE(chart.selected),target()].find(chartContactVisible)||world.find(chartContactVisible);
@@ -112,7 +112,7 @@ function paintChart(){
  if(detail.physical==='both'){let dx=to[0]-from[0],dy=to[1]-from[1],len=Math.hypot(dx,dy)||1,ox=-dy/len*3,oy=dx/len*3;line([from[0]+ox,from[1]+oy],[to[0]+ox,to[1]+oy],selected?'#ffddae':'#bca1d8a4',[3,3],1)}
  }
  nodes=systems.filter(s=>known.has(s.name)).map(s=>({e:s,pt:coord(s),color:systemSurveyed(s.name)?s.color||'#d4e4ee':'#75818f',major:['New York','New London','New Tokyo','New Berlin','Omicron Alpha','Omicron Gamma'].includes(s.name),selected:s.name===mapChoice,self:s.name===p.system}));
- }else{for(const z of hazardZones){if(z.hiddenChart)continue;if(z.rift5Field){drawRift5Chart(g,coord,metric,z,labelZone);continue}if(z.frostline){drawFrostlineChart(g,coord,w,h,labelZone);continue}const [x,y]=coord(z),rx=(z.axes?.[0]??z.r)*metric,ry=(z.axes?.[2]??z.r)*metric;g.save();g.fillStyle=z.kind==='radiation'?'#e9a94b20':z.kind==='minefield'?'#ed685820':'#769e9a20';g.strokeStyle=z.kind==='radiation'?'#e9a94b88':z.kind==='minefield'?'#ed685888':'#769e9a88';g.setLineDash([4,4]);g.beginPath();if(z.axes){
+ }else{for(const z of hazardZones){if(z.hiddenChart)continue;if(z.veil19){drawVeil19CloudChart(g,coord,metric,z,labelZone);continue}if(z.rift5Field){drawRift5Chart(g,coord,metric,z,labelZone);continue}if(z.frostline){drawFrostlineChart(g,coord,w,h,labelZone);continue}const [x,y]=coord(z),rx=(z.axes?.[0]??z.r)*metric,ry=(z.axes?.[2]??z.r)*metric;g.save();g.fillStyle=z.kind==='radiation'?'#e9a94b20':z.kind==='minefield'?'#ed685820':'#769e9a20';g.strokeStyle=z.kind==='radiation'?'#e9a94b88':z.kind==='minefield'?'#ed685888':'#769e9a88';g.setLineDash([4,4]);g.beginPath();if(z.axes){
   g.save();g.translate(x,y);g.scale(metric,metric);g.rotate(-Math.atan2(z.sin,z.cos));g.ellipse(0,0,z.axes[0],z.axes[2],0,0,Math.PI*2);g.restore();
  }else g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill();g.stroke();
   if(!chart.mining||!z.miningField&&!z.mineableGood){

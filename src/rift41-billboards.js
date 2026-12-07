@@ -12,6 +12,7 @@ function riftDebrisQuality(quality,{ice=false}={}){
  return {ice,count,radius,offset:start+radius,near,far:near+500,fillScale:near/1400,fade:ice ? .35 : .5};
 }
 function inRiftDebrisRegion(region,pos){
+ if(region.worldContains)return region.worldContains(pos);
  if(region.contains)return region.contains(V.sub(pos,nativeWreckCharts['Omega-5'].offset));
  return dist(region.pos,pos)<region.r&&!region.cuts.some(cut=>dist(pos,cut.pos)<cut.r);
 }
@@ -29,7 +30,7 @@ function riftCardAlpha(depth,squared,settings,near=settings.near){
 }
 function visitRiftCards(pools,camera,settings,visit){
  const {count,radius,offset}=settings,center=V.add(camera.eye,V.mul(camera.basis[2],offset));
- for(const region of settings.ice?rift5DebrisRegions:riftDebrisRegions){
+ for(const region of settings.regions||(settings.ice?rift5DebrisRegions:riftDebrisRegions)){
   const near=region.fill?region.fill*settings.fillScale:settings.near;
   const excess=region.excess?region.excess(camera.eye):dist(region.pos,camera.eye)-region.r;
   if(excess>(offset+radius)*1.25){pools.delete(region);continue}
@@ -37,7 +38,8 @@ function visitRiftCards(pools,camera,settings,visit){
   const scatter=!pool||pool.cards.length!==count||dist(center,pool.center)>2*radius;
   if(scatter){
    const random=seeded(region.name+'/'+center.map(n=>Math.floor(n/400)).join('/'));
-   const cards=Array.from({length:count},()=>({width:settings.ice?90+20*random():40+70*random(),tile:Math.floor(64*random()),flip:random()<.5?-1:1}));
+   const [minWidth,maxWidth]=settings.widths||(settings.ice?[90,110]:[40,110]);
+   const cards=Array.from({length:count},()=>({width:minWidth+(maxWidth-minWidth)*random(),tile:Math.floor(64*random()),flip:random()<.5?-1:1}));
    pool={region,cards,random};pools.set(region,pool);
   }
   pool.center=center;
