@@ -16283,6 +16283,40 @@
     }
   },
   {
+    "key": "Kade\nElias, follow Greyfin to the Hearth gate. Stay on the captain’s course.",
+    "line": "Elias, follow Greyfin to the Hearth gate. Stay on the captain’s course.",
+    "speaker": "Kade",
+    "text": "Elias, follow Greyfin to the Hearth gate. Stay on the captain’s course.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ward\nElias, take the Hearth gate. We’ll follow you through.",
+    "line": "Elias, take the Hearth gate. We’ll follow you through.",
+    "speaker": "Ward",
+    "text": "Elias, take the Hearth gate. We’ll follow you through.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
     "key": "Kade\nElias, come back towards Greyfin. You’re six kilometres from the ship and I can’t cover both of you.",
     "line": "Elias, come back towards Greyfin. You’re six kilometres from the ship and I can’t cover both of you.",
     "speaker": "Kade",

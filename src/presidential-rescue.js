@@ -150,6 +150,8 @@ const rescueTalk={
  turnAway:['Kade','Elias, give him the channel. I can see him at the wheel from here.'],
  strikeFlash:['Kade','Captain! Ellis, can you raise the bridge?'],
  gatePassage:['Kade','I see the far side. Take the president through first. Leave the receiver on until we lose this system.'],
+ prisonReturnCourseRecall:['Kade','Elias, follow Greyfin to the Hearth gate. Stay on the captain’s course.'],
+ prisonReturnExitRecall:['Ward','Elias, take the Hearth gate. We’ll follow you through.'],
  gateRecall:['Kade','Elias, come back towards Greyfin. You’re six kilometres from the ship and I can’t cover both of you.'],
  net:['Strider','Two capital ships across the gate. Our launch has casualties and I can’t raise her engine room. Cover the launch while we clear her people off.'],
  aboard:['Kade','The last boat’s away. The Greyfin is still moving in. Captain, you’ve left the formation.'],
@@ -615,7 +617,7 @@ function updateVigilDeparture(s,dt){
 function updateRescueFlight(dt){
  const s=expeditionState(),phase=s.phase,leg=s.leg;s.age+=dt;speakExpedition();
  if(s.prisonReturn){updateFrostlineRecovery(s,dt);return}
- if(s.prisonEscape&&updatePrisonBreakout(s,dt))return;
+ if(s.prisonEscape){updatePrisonBreakout(s,dt);updatePrisonEscapeRecall(s);return}
  if(s.prisonArrival){updatePrisonApproach(s,dt);return}
  if(s.vigilDeparture){updateVigilDeparture(s,dt);return}
  if(s.vigilAmbush){updateBadlandsWatch(s,dt);return}
