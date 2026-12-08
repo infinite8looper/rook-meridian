@@ -37514,6 +37514,39 @@
     }
   },
   {
+    "key": "Kade\nOne gunboat down. Watch her wreck, Rook. The others are still firing.",
+    "line": "One gunboat down. Watch her wreck, Rook. The others are still firing.",
+    "speaker": "Kade",
+    "text": "One gunboat down. Watch her wreck, Rook. The others are still firing.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Strider\nThree contacts on the far scope. Torpedo bombers, coming straight for Greyfin. Rook, get out to them before they release.",
+    "line": "Three contacts on the far scope. Torpedo bombers, coming straight for Greyfin. Rook, get out to them before they release.",
+    "speaker": "Strider",
+    "text": "Three contacts on the far scope. Torpedo bombers, coming straight for Greyfin. Rook, get out to them before they release.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    }
+  },
+  {
     "key": "Strider\nNew contacts on the far scope. Four bombers inbound, lined up on the big hulls. Rook, get out to them before they release.",
     "line": "New contacts on the far scope. Four bombers inbound, lined up on the big hulls. Rook, get out to them before they release.",
     "speaker": "Strider",

@@ -20,7 +20,14 @@ function buildStriderSquadron(){
   if(i<3)returnActor('cruiser'+i,'CNS '+cruiserNames[i],35,pos,i===0?1800:1250,{capital:true,returnCruiser:i+1,vesselClass:'Concord cruiser',scale:18,r:43,gunIndex:reliefGunIndex(),yaw:striderYaw,passSlot:i+1});
   else returnActor('screen'+(i-3),'Greyfin escort · '+striderPilots[i-3],6,pos,180,{fleetScreen:true,vesselClass:'Naval patrol fighter',yaw:striderYaw,passSlot:i-3});
  }
- return returnShip('cruiser0');
+ const lead=returnShip('cruiser0'),fleet=sunwardFlight().squadron;
+ // Leg 2 used to mean the flagship had stopped at the other map's lab.
+ // Reissue only that obsolete final order; keep its actual helm and hull.
+ if(lead&&fleet?.leg===2&&partialPaleChart()&&!p.mission.defense?.flagOnScene&&nearerOldPalePosition(lead.pos,paleStationPoint(-8908,0,48340))){
+  fleet.leg=1;
+  if(dist(flight.pos,defenseStation().pos)<=5000)fleet.pilotAhead=true;
+ }
+ return lead;
 }
 function rememberStriderHelm(s){
  if(!s.squadron||!flight.striderHelm||p.port||mode!=='flight'||step()?.kind!=='cruiserRun')return;
@@ -49,7 +56,7 @@ function retryStriderFlight(){
  buildStage(false);save();notify(diverted?'Distress call checkpoint restored':'Cruiser rendezvous checkpoint restored');
 }
 function striderIceCall(s,lead){
- if(!s.squadron.ice&&lead&&dist(lead.pos,passagePoint(-4644,0,47394))<=1500){
+ if(!s.squadron.ice&&lead&&dist(lead.pos,paleStationPoint(-4644,0,47394))<=1500){
   s.squadron.ice=true;s.calls.push('ice','impact');save();
  }
 }
@@ -77,7 +84,8 @@ function updateStriderSquadron(s,dt){
    rememberReturnShips();const helm=fleet.helm;
    progressStage();
    if(helm?.mode==='formation'){
-    const ship=returnShip(helm.name);if(ship)maneuver('formation',ship);
+    const ship=returnShip(helm.name),selected=focusId;
+    if(ship){maneuver('formation',ship);focusId=selected}
    }
   }
  }
@@ -87,7 +95,7 @@ function moveStriderShip(e,dt){
  if(!lead)return true;
  if(e===lead){
   if(s.phase!=='relief'||fleet.leg===2){e.vel=[0,0,0];e.cruise=false;return true}
-  const point=fleet.leg===0?passagePoint(-4644,0,47394):passagePoint(-8908,0,48340);
+  const point=fleet.leg===0?paleStationPoint(-4644,0,47394):paleStationPoint(-8908,0,48340);
   const gap=dist(flight.pos,e.pos);
   // The column waits for a straggler. A pilot who reaches the lab first releases it.
   if(!fleet.pilotAhead&&gap>1400){e.vel=[0,0,0];e.cruise=false;return true}
@@ -112,7 +120,7 @@ function reliefStanding(){
 function repairFormation(e,role,lead,dt){
  if(role==='guard'||!lead){e.vel=[0,0,0];return}
  if(e===lead){
-  const berth=passagePoint(-10125,0,48685),gap=dist(e.pos,berth);
+  const berth=paleStationPoint(-10125,0,48685),gap=dist(e.pos,berth);
   steerPatrol(e,berth,clamp(gap*.45,4,80),dt);e.cruise=false;return;
  }
  const slot=e.returnCruiser?e.returnCruiser-1:3+e.passSlot;

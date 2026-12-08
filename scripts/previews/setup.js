@@ -362,6 +362,20 @@ async function preparePreview(scene){
   }
   if(captainSequence()[p.mission.captainLine]!==cue)throw Error('Missing captain dialogue '+cue);
   await ui.querySelector('.captain-frame').decode();paint=()=>{};
+ }else if(scene.kind==='paleReliefBombers'){
+  mission(2,'kind','cruiserRun');Object.assign(p,{port:'California Minor',copperSurvey:1,borderSurvey:1});
+  p.mission.willardRevision=6;spawnLocal();finishLaunch();
+  const lead=returnShip('cruiser0');selectContact(lead.id);pilotCommand('goto');
+  let formation=false,bomber;
+  for(let i=0;i<30*340&&mode==='flight';i++){
+   if(!formation&&dist(flight.pos,lead.pos)<1100){selectContact(lead.id);pilotCommand('wing');formation=true}
+   updateFlight(1/30);
+   bomber=defenseVessel('bomber0');
+   if(bomber&&sunwardFlight().air==='bomberFlight')break;
+  }
+  if(!formation||!bomber||defenseHostiles().filter(e=>e.bombRun).length!==3)throw Error('Pale Reach did not receive the three-ship bomber flight');
+  selectContact(bomber.id);pointShip(V.unit(V.sub(bomber.pos,flight.pos)));flight.view='cockpit';
+  paint=()=>{renderFlightFrame(1/30);updateHUD()};
  }else if(scene.kind==='cruiserMuster'){
   mission(2,'kind','cruiserRun');Object.assign(p,{port:'California Minor',copperSurvey:1,borderSurvey:1});
   spawnLocal();finishLaunch();const flag=returnShip('cruiser0'),basis=V.basis(flag.yaw,flag.pitch);

@@ -27392,5 +27392,26 @@
     "text": "I remember you. We still have nothing to discuss.",
     "reference_sha256": "39bdd1d8c37b9f3101ec18129536175ecd432fc67a1437b7916a04d6854d1e33",
     "reference_text": "You can tell the greenhouse crew by the soil in their cuffs. Best smell in the place when they get off shift."
+  },
+  "983d3a44a65ee68d64cf.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2554149445,
+    "speaker": "Strider",
+    "text": "Three contacts on the far scope. Torpedo bombers, coming straight for Greyfin. Rook, get out to them before they release.",
+    "reference_sha256": "f406b4802171e71d08acbceb3b91a65f9058c980338c4e326fbcd1d41b783b3d",
+    "reference_text": "Sunward patrol to incoming convoy. I'll keep a channel open for you.",
+    "spoken_text": "Three contacts on the far scope. Torpedo bombers, coming straight for Gray Fin. Rook, get out to them before they release."
+  },
+  "d1a30a1a7f24ec024345.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3517123098,
+    "speaker": "Nami Kade",
+    "text": "One gunboat down. Watch her wreck, Rook. The others are still firing.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   }
 }

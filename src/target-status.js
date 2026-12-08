@@ -36,10 +36,10 @@ function frostlineShipMarked(e){
   default:return !!e.gateOriginal&&r.gateWatch&&(r.contactAt!=null||p.mission.expeditionState.phase==='prototypes');
  }
 }
-function missionMarked(e){return innerSupplyMarked(e)||frostlineShipMarked(e)||plasmaFeedMarked(e)}
+function missionMarked(e){return innerSupplyMarked(e)||frostlineShipMarked(e)||plasmaFeedMarked(e)||paleBattleMarked(e)}
 function contactObjective(e){return e.id===objectiveId||missionMarked(e)}
 function contactDesignation(e){
- if(frostlineShipMarked(e))return e.id===objectiveId?' · marked · objective':' · marked';
+ if(frostlineShipMarked(e)||paleBattleMarked(e))return e.id===objectiveId?' · marked · objective':' · marked';
  return contactObjective(e)?' · objective':'';
 }
 function bandContacts(band){

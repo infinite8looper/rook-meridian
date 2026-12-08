@@ -2224,6 +2224,8 @@ Object.assign(VoiceBank.clips,{
   "Elias Rook\nAll right. I\u2019ll be on your wing.": "assets/voices/670475d39ee62dcdd561.mp3",
   "Lane control\nThe Bellwether is still alongside us. Her aft batteries have no power. Watch for escape craft below the starboard side.": "assets/voices/edde0205c2a2062b0d1b.mp3",
   "Kade\nThose gunboats are crossing inside the cruiser batteries. Get on their tails. I\u2019ll keep the fighters off you.": "assets/voices/b8f4e8c6d7a51e9b4220.mp3",
+  "Kade\nOne gunboat down. Watch her wreck, Rook. The others are still firing.": "assets/voices/d1a30a1a7f24ec024345.mp3",
+  "Strider\nThree contacts on the far scope. Torpedo bombers, coming straight for Greyfin. Rook, get out to them before they release.": "assets/voices/983d3a44a65ee68d64cf.mp3",
   "Strider\nNew contacts on the far scope. Four bombers inbound, lined up on the big hulls. Rook, get out to them before they release.": "assets/voices/0860c247c1ab7b91f4de.mp3",
   "Kade\nTorpedoes away. Get the bombers or shoot down what they\u2019ve launched.": "assets/voices/d2d846cda783700522dc.mp3",
   "Lane control\nOur board is clear. The pressure door on the laboratory deck is holding. I have the first repair team inside.": "assets/voices/e1262801ebeab53f73ff.mp3",

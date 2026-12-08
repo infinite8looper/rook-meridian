@@ -43,6 +43,7 @@ export const scenes={
  'sable-receipt':{kind:'passageReceipt'},
  'copper-unanswered-hail':{kind:'shortcutHail'},
  'strider-squadron':{kind:'cruiserMuster'},
+ 'pale-reach-bomber-flight':{kind:'paleReliefBombers',nativePixels:true,viewport:{width:1440,height:900}},
  'strider-offer':{kind:'captainOffer'},
  'strider-offer-portrait':{kind:'captainOffer',viewport:portrait},
  'hearth-flight-plan':{kind:'hearthApron',room:'offer'},

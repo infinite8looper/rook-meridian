@@ -9744,7 +9744,7 @@ test('Greyfin waits for the private call and restores the distress checkpoint wi
 
 test('Pale Reach launches the bomber wing sixty seconds after the flagship arrives',()=>{
  const run=game();
- run(`p=newPilot('classic');Object.assign(p,{system:'California',chapter:2,copperSurvey:1,port:'California Minor'});
+ run(`p=newPilot('classic');Object.assign(p,{system:'California',chapter:2,copperSurvey:1,borderSurvey:1,port:'California Minor'});
  p.mission={source:'story',index:2,n:0,willardRevision:6,system:p.system,step:ClassicStory[2].steps.findIndex(st=>st.kind==='cruiserRun')};
  spawnLocal();finishLaunch();var s=sunwardFlight(),port=defenseStation();s.phase='relief';s.calls=[];s.air=null;s.wait=0;
  flight.pos=V.add(port.pos,[0,2999,0]);updateSunwardFlight(.1);updateDefense(.1);
@@ -9753,7 +9753,7 @@ test('Pale Reach launches the bomber wing sixty seconds after the flagship arriv
  run(`flag.pos=V.add(port.pos,[0,2900,0]);updateDefense(59.9);`);
  assert.equal(run('!!d.bombers'),false);
  run(`updateDefense(.2);const bomber=defenseVessel('bomber0');`);
- assert.equal(run("defenseHostiles().filter(e=>e.bombRun).length===4&&dist(bomber.pos,passagePoint(-15637,0,51646))<.01"),true);
+ assert.equal(run("defenseHostiles().filter(e=>e.bombRun).length===3&&dist(bomber.pos,passagePoint(-15637,0,51646))<.01"),true);
  run(`const oldHull=d.hull;defenseImpact(port,100);defenseImpact(port,100,true);`);
  assert.equal(run('oldHull-d.hull'),112);
 });
@@ -9761,7 +9761,7 @@ test('Pale Reach launches the bomber wing sixty seconds after the flagship arriv
 test('Kade credits the spoken relief balance once, including across a saved transmission',()=>{
  for(const [lost,amount] of [[false,3000],[true,2000]]){
   const run=game(true);
-  run(`p=newPilot('classic');Object.assign(p,{system:'California',chapter:2,copperSurvey:1});
+  run(`p=newPilot('classic');Object.assign(p,{system:'California',chapter:2,copperSurvey:1,borderSurvey:1});
   p.mission={source:'story',index:2,n:0,willardRevision:6,system:p.system,advancePaid:3000,step:ClassicStory[2].steps.findIndex(st=>st.kind==='standDown')};
   spawnLocal();enterFlight();beginStriderFlight();var s=sunwardFlight(),d=defenseState();s.calls=[];d.phase='secured';if(${lost})d.lost.push('guard');
   buildStage(false);const initial=p.credits;
