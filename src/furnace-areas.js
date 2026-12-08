@@ -214,53 +214,14 @@ function spawnFurnaceEncounter({zone,pos},[kind,,fleets],state){
  return ships.length;
 }
 function drawFurnacePopulation(request,state,maxShips=1){
- const {zone}=request;
- if(!zone.density||state.battleCount>=zone.battle||state.calmAge!=null&&state.calmAge<zone.relief)return 0;
- const pool=zone.encounters.slice();
- let created=0;
- while(pool.length&&created<maxShips){
-  let ticket=Math.random()*pool.reduce((sum,row)=>sum+row[1],0);
-  const picked=pool.findIndex(row=>(ticket-=row[1])<=0),index=picked<0?pool.length-1:picked;
-  const ships=spawnFurnaceEncounter(request,pool[index],state);
-  if(ships)created+=ships;
-  else pool.splice(index,1);
- }
- return created;
+ return drawRegionalPopulation(request,state,maxShips,spawnFurnaceEncounter);
 }
-
 function updateFurnacePopulation(dt){
- const state=p.saffronPatrols;
- updateAsterCombat(state,dt,35);
- state.furnaceClock-=dt;
- if(state.furnaceClock>1e-8)return true;
- state.furnaceClock+=3*(1+Math.floor(-state.furnaceClock/3+1e-8));
- const requests=regionalPopulationRequests(furnacePopulationZones(),flight.pos,V.basis(flight.yaw,flight.pitch,flight.roll));
- for(const request of requests){
-  const spare=request.limit-gikkaNearShips(request.pos).length;
-  if(spare>0&&Math.random()<spare/request.zone.repop&&drawFurnacePopulation(request,state))break;
- }
- return true;
+ return updateRegionalPopulation(furnacePopulationZones(),p.saffronPatrols,'furnaceClock',dt,drawFurnacePopulation);
 }
-
 function populateFurnaceArrival(pos){
  if(!chartedFurnace()||p.port||p.mission)return;
  const state=p.saffronPatrols??={system:p.system,next:0,wait:{}};
  state.furnaceClock=3;
- const requests=regionalPopulationRequests(furnacePopulationZones(),pos);
- const budget=requests[0]?.budget||0;
- if(!budget)return;
- const rate=requests.reduce((sum,q)=>sum+1/q.zone.repop,0);
- let total=0;
- for(const request of requests){
-  const share=Math.max(1,Math.fround(budget*Math.fround((1/request.zone.repop)/rate)));
-  let filled=0;
-  while(filled<share){
-   updateAsterCombat(state,0,35);
-   const count=drawFurnacePopulation(request,state,Math.floor(share));
-   if(!count)break;
-   filled+=count;
-  }
-  total+=filled;
-  if(total>=budget)break;
- }
+ fillRegionalArrival(furnacePopulationZones(),state,pos,drawFurnacePopulation);
 }

@@ -61,6 +61,17 @@ function shelfPilotTarget(e){
 }
 function sailShelfPilot(e,dt){
  const area=shelfAreaById.get(e.shelfArea);
+ if(e.shelfReverse!=null&&area?.segments){
+  const ends=area.segments,dir=e.shelfReverse?-1:1,line=ends[e.shelfLeg],endpoint=line[dir<0?0:1];
+  const heading=V.mul(V.sub(line[1],line[0]),dir),basis=V.basis(Math.atan2(heading[0],heading[2]));
+  const goal=mountToWorld(shelfPathSeats[e.shelfSeat||0],endpoint,basis,1);
+  if(dist(e.pos,goal)>500){
+   updateNpcRoute(e,dt,{id:area.id+'/'+e.shelfLeg+'/'+dir,pos:goal,r:0,offLane:true,escortCheckpoint:true});
+   return true;
+  }
+  if(e.shelfRole==='trader'){delete e.shelfReverse}
+  else{e.shelfLeg=(e.shelfLeg+dir+ends.length)%ends.length;return true}
+ }
  if(e.shelfRole==='trader'){
   const hub=world.find(q=>q.shelfBerth);
   if(!hub)return false;
@@ -98,10 +109,10 @@ function shelfEncounterSize(role,random=Math.random){
  if(role==='scout')return random()<3/7?1:2;
  return (role==='guard'?2:3)+(random()<.5?0:1);
 }
-function launchShelfEncounter(area,role,slots,state){
+function launchShelfEncounter(area,role,slots,state,center=flight.pos){
  const count=shelfEncounterSize(role);
  if(count>slots)return;
- const center=flight.pos,az=Math.random()*Math.PI*2;
+ const az=Math.random()*Math.PI*2;
  const obstacles=world.filter(q=>!q.dead&&(q.kind==='rock'||q.kind==='station'||q.kind==='planet'||q.destination||q.shelfRole));
  let lead,positions,away;
  for(let attempt=0;attempt<24&&!lead;attempt++){
@@ -123,11 +134,18 @@ function launchShelfEncounter(area,role,slots,state){
   e.raidGroup=raidGroup;e.shelfLeg=leg;e.shelfHome=lead.slice();e.shelfOutbound=role==='trader'&&area.id==='berth';
   e.yaw=Math.atan2(-away[0],-away[2]);e.vel=V.mul(away,-90);
  }
+ return count;
 }
 function updateShelfTraffic(dt){
  if(p.system!=='Omicron Beta'||!p.shelfWorksChart||p.port||p.mission||transit||warp||flight.sequence)return false;
  const state=p.shelfTraffic??={next:p.shelfTrafficSerial||0,wait:{}},ships=world.filter(e=>e.shelfRole&&!e.dead);
  for(const e of ships){if(dist(flight.pos,e.pos)>17000&&!e.docked)e.dead=true;else if(!e.docked)layPatrolMine(e,dt,e.shelfMineType)}
+ if(state.heartbeat!=null){
+  updateRegionalPopulation(shelfPopulationZones,state,'heartbeat',dt,drawShelfPopulation);
+  p.shelfTrafficSerial=state.next;
+  return true;
+ }
+ // Preserve the per-area clocks of pilots saved before this survey until they depart.
  for(const area of shelfZones){
   if(!inShelfArea(area,flight.pos))continue;
   const local=ships.filter(e=>!e.dead&&!e.docked&&dist(e.pos,flight.pos)<=4200),engaged=local.filter(e=>isHostile(e)||e.shelfRole==='miner'&&local.some(q=>q.faction!==e.faction));
@@ -148,7 +166,7 @@ function saveShelfTraffic(){
  const state=p.shelfTraffic;if(!state)return;
  if(p.system!=='Omicron Beta'||p.port){delete p.shelfTraffic;return}
  state.ships=world.filter(e=>e.shelfRole&&!e.dead).map(e=>({...combatShipSnapshot(e),role:e.shelfRole,slot:e.shelfSlot,level:e.shelfLevel,raidGroup:e.raidGroup,
-  area:e.shelfArea,leg:e.shelfLeg,home:e.shelfHome,outbound:e.shelfOutbound,cargo:{...e.cargo},missileStock:e.missileStock,mineStock:e.mineStock,
+  area:e.shelfArea,leg:e.shelfLeg,shelfReverse:e.shelfReverse,shelfSeat:e.shelfSeat,home:e.shelfHome,outbound:e.shelfOutbound,cargo:{...e.cargo},missileStock:e.missileStock,mineStock:e.mineStock,
   mineDelay:e.mineDelay,aggressed:e.aggressed,retaliating:e.retaliating,port:e.npcPort?{...e.npcPort,port:undefined,berthRoute:e.npcPort.berthRoute?{...e.npcPort.berthRoute,frame:undefined}:undefined}:null}));
  state.mines=world.filter(e=>e.shelfMine&&!e.dead).map(e=>({type:e.shelfMine,slot:e.shelfOwner,...mineFlightRecord(e)}));
 }
