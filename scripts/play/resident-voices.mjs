@@ -43,12 +43,14 @@ try{
   return tab.evaluate('({line:'+JSON.stringify(line)+',clip:VoiceBank.clips['+key+'],playhead:AudioDeck.recordedTime('+key+')})');
  }
  const report={version,speakers:{},purchases:[]};
- for(const registry of waystation?[1,2,4,5,7,10,12]:[1,2,4,6]){
+ const castSize=waystation?14:8;
+ for(let registry=1;registry<=64;registry++){
   await stage(registry);
   const occupants=await tab.evaluate(`quietOccupants().map(r=>({id:r.id,name:residentRoom().byId.get(r.id).name,
    offer:r.offer?.kind,quote:residentRoom().fixes?.[r.offer?.id]?.quote}))`);
   for(const {id,name,offer,quote} of occupants){
-   const purchase=waystation?!!quote:((registry===1&&id==='ew0401_fix_bartender')||(registry===2&&id==='ew0401_zoners001_m'));
+   const wanted=waystation?!!quote:((id==='ew0401_fix_bartender'&&offer==='bribe')||(id==='ew0401_zoners001_m'&&offer==='knowledge'));
+   const purchase=wanted&&!report.purchases.some(row=>row.name===name);
    if(report.speakers[name]&&!purchase)continue;
    await click('talkresident:'+id);
    const {intro,reply}=await tab.evaluate('({intro:residentVisit().greeting,reply:residentVisit().reply})');
@@ -68,15 +70,16 @@ try{
     const line=await tab.evaluate('residentVisit().reply');
     const after=await tab.evaluate('p.credits');
     assert.ok(after<before);
-    report.purchases.push({name,offer,price:before-after,take:await hear(name,line)});
+    report.purchases.push({name,offer,registry,history,price:before-after,take:await hear(name,line)});
    }
    await click('residentleave');
    assert.equal(await tab.evaluate('AudioDeck.isSpeaking()'),false);
   }
+  if(Object.keys(report.speakers).length===castSize&&report.purchases.length===2)break;
  }
- assert.equal(Object.keys(report.speakers).length,waystation?14:8);
- assert.deepEqual(report.purchases.map(q=>q.offer),waystation?['knowledge','knowledge']:['bribe','knowledge']);
- if(waystation)assert.deepEqual(report.purchases.map(q=>q.price),[5000,4500]);
+ assert.equal(Object.keys(report.speakers).length,castSize);
+ assert.deepEqual(report.purchases.map(q=>q.offer).sort(),waystation?['knowledge','knowledge']:['bribe','knowledge']);
+ if(waystation)assert.deepEqual(Object.fromEntries(report.purchases.map(q=>[q.name,q.price])),{'Nico Senn':5000,'Ellis Dare':4500});
  assert.deepEqual(tab.exceptions,[]);
  await writeFile(path.join(values.out,'cast-playback.json'),JSON.stringify(report,null,2)+'\n');
  console.log(Object.keys(report.speakers).length+' residents spoke. The two paid responses matched their offers.');
