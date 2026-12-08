@@ -29,6 +29,7 @@ const ironmereLaneFreeZones=[...ironmereFreeZones,...ironmereLaneZones],ironmere
 const ironmereKingstonZone={center:[41896,0,-74385],radius:4000,density:9,repop:10,battle:6,relief:20,weights:[10,12,9,6]};
 const ironmereKingstonFreeZones=[...ironmereLaneFreeZones,ironmereKingstonZone],ironmereKingstonJobZones=[...ironmereLaneJobZones,ironmereKingstonZone];
 function ironmereLiveLaneZones(){
+ if(p.ironmereDefenseSurvey&&p.ironmereFieldHuntSurvey&&p.ironmereMiningAssaultSurvey)return p.mission?ironmereMiningJobZones:ironmereMiningFreeZones;
  if(p.ironmereDefenseSurvey&&p.ironmereFieldHuntSurvey)return p.mission?ironmereFieldJobZones:ironmereFieldFreeZones;
  if(p.ironmereDefenseSurvey)return p.mission?ironmereWatchJobZones:ironmereWatchFreeZones;
  if(p.ironmereKingstonSurvey)return p.mission?ironmereKingstonJobZones:ironmereKingstonFreeZones;
@@ -124,6 +125,7 @@ function placeIronmereLaneGroup(request,route,sites,count){
 }
 function ironmereTradeTicket(zone,draw){
  const w=zone.weights;
+ if(ironmereMiningAssaults.has(zone))return p.ironmereMiningAssaultSurvey&&draw>=w[0]&&draw<w[0]+w[1]?'assault':null;
  if(zone.huntField)return p.ironmereFieldHuntSurvey&&draw>=w[0]&&draw<w[0]+w[1]?'assault':null;
  if(zone.defenseFirst&&p.ironmereHoleHuntSurvey&&ironmereGuildHunts.has(zone)&&draw>=w[0]&&draw<w[0]+w[1])return 'assault';
  if(zone.defenseFirst)return p.ironmereDefenseSurvey&&draw<w[0]?'defend':null;
@@ -149,7 +151,7 @@ function drawIronmereLaneTraffic(request,state,maxShips=1){
  while(created<maxShips){
   const kind=ironmereTradeTicket(z,Math.random()*sum);if(!kind)break;
   if(kind==='defend'||kind==='assault'){
-   const count=kind==='defend'?drawIronmereWatch(request,state):drawNewgateWing(request,null,state,ironmereGuildHunts.get(z));
+   const count=kind==='defend'?drawIronmereWatch(request,state):drawNewgateWing(request,null,state,ironmereAreaAssaultRoute(z));
    if(!count)break;
    created+=count;continue;
   }
@@ -181,7 +183,8 @@ function populateIronmereLaneArrival(pos){
  const adjacent=z=>gikkaPopulationDistance(z,pos)<2000;
  if(!ironmereLaneZones.some(adjacent)&&!(p.ironmereKingstonSurvey&&adjacent(ironmereKingstonZone))&&
   !(p.ironmereDefenseSurvey&&ironmereOuterWatchZones.some(adjacent))&&
-  !(p.ironmereFieldHuntSurvey&&ironmereGuildFieldZones.some(adjacent)))return false;
+  !(p.ironmereFieldHuntSurvey&&ironmereGuildFieldZones.some(adjacent))&&
+  !(p.ironmereMiningAssaultSurvey&&ironmereMiningAssaultZones.some(adjacent)))return false;
  const state=p.saffronPatrols??={system:p.system,next:0,wait:{}};
  fillRegionalArrival(ironmereLiveLaneZones(),state,pos,drawNewgateTraffic);
  return true;

@@ -243,7 +243,7 @@ function currentPatrolRoute(key){
  return furnaceRouteByKey.get(key)||(String(key).startsWith('bw04/area/')?furnaceAreaRoute(key):undefined);
 }
 function flySaffronPatrol(e,dt){
- if(e.ironmereHunter)e.ironmereEngaged=false;
+ if(e.ironmereAssault)e.ironmereEngaged=false;
  const route=currentPatrolRoute(e.saffronPatrol);
  const leader=world.find(q=>q.saffronPatrol&&q.patrolGroup===e.patrolGroup&&q.patrolPlace<e.patrolPlace&&!q.dead);
  if(e.newgateDuty&&e.npcPort){updateNpcPort(e,dt);return}
@@ -285,15 +285,15 @@ function saveSaffronPatrols(){
  const attached=transit?.formation&&getE(transit.formation);
  state.hudsonRide=attached?.hudsonOrder?surveyedRideRecord():null;
  const hunt=['goto','formation'].includes(flight.autoMode)&&!p.port&&!transit&&!flight.sequence&&getE(flight.auto);
- if(hunt?.ironmereHunter)state.guildHelm={mode:flight.autoMode,slot:hunt.patrolSlot,vel:flight.vel.slice(),throttle:flight.throttle,
+ if(hunt?.ironmereAssault)state.guildHelm={mode:flight.autoMode,slot:hunt.patrolSlot,vel:flight.vel.slice(),throttle:flight.throttle,
   thruster:flight.thruster,charge:flight.charge,cruise:flight.cruise};
  else delete state.guildHelm;
  state.follow=state.hudsonRide?attached.patrolSlot:flight.autoMode==='formation'?getE(flight.auto)?.patrolSlot??null:null;
  state.ships=world.filter(e=>e.saffronPatrol&&!e.dead).map(e=>({...combatShipSnapshot(e),route:e.saffronPatrol,fleet:e.patrolFleet,
   slot:e.patrolSlot,group:e.patrolGroup,place:e.patrolPlace,leg:e.patrolLeg,reverse:e.patrolReverse,
-  ...(e.wanderOrder?{wanderOrder:e.wanderOrder}:{}),...((e.newgateDuty||e.ironmereHunter||e.saffronPatrol.startsWith('li04/')||e.saffronPatrol.startsWith('bw07/')||e.saffronPatrol.startsWith('ew04/'))&&e.cargo?{cargo:{...e.cargo},cargoAge:{...e.cargoAge}}:{}),
+  ...(e.wanderOrder?{wanderOrder:e.wanderOrder}:{}),...((e.newgateDuty||e.ironmereAssault||e.saffronPatrol.startsWith('li04/')||e.saffronPatrol.startsWith('bw07/')||e.saffronPatrol.startsWith('ew04/'))&&e.cargo?{cargo:{...e.cargo},cargoAge:{...e.cargoAge}}:{}),
   ...(e.newgateDuty&&e.npcPort?{newgateBerth:savedNpcBerth(e)}:{}),
-  ...(e.ironmereHunter?{ironmereEngaged:e.ironmereEngaged}:{}),
+  ...(e.ironmereAssault?{ironmereEngaged:e.ironmereEngaged}:{}),
   ...(e.newgateDuty&&e.asterRetreatBearing?{asterRetreatBearing:e.asterRetreatBearing}:{}),
   ...(e.cedarHaul?{cedarHaul:{...e.cedarHaul},pilotLevel:e.pilotLevel,cedarVisit:savedNpcBerth(e),cargo:{...e.cargo},cargoAge:{...e.cargoAge}}:{}),
   ...(e.aldrinOrder?{aldrinOrder:{...e.aldrinOrder},aldrinBerth:savedNpcBerth(e),harborBay:e.harborBay}:{}),
@@ -343,7 +343,7 @@ function resumeSaffronFormation(){
  const state=p.saffronPatrols;if(!state||!activePatrolRoutes())return;
  const approach=state.guildHelm;
  if(approach){
-  const ship=world.find(e=>e.ironmereHunter&&e.patrolSlot===approach.slot&&!e.dead&&!e.docked);
+  const ship=world.find(e=>e.ironmereAssault&&e.patrolSlot===approach.slot&&!e.dead&&!e.docked);
   if(ship&&sensorVisible(ship)&&(approach.mode==='goto'||approach.mode==='formation'&&!isHostile(ship))){
    maneuver(approach.mode,ship);if(flight.auto===ship.id)restoreManualDrive(approach);
   }

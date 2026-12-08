@@ -24,7 +24,7 @@ function updateNpcEscape(e,dt){
   const job=e.newgateDuty||e.thetaJob||(e.gikkaTrade?'trader_job':e.saffronPatrol==='bw07/sigma17/defend'?'defend_job':e.asterTrade&&asterPilotJob(e));
   if(job){
    if(!(e.newgateDuty?newgateDisarmed(e):e.thetaJob?thetaDamageBreakoff(e):asterDamageBreakoff(e,job)))return false;
-   const captain=e.ironmereHunter&&ironmereWatchCaptain(e);
+   const captain=e.ironmereAssault&&ironmereWatchCaptain(e);
    if(captain?.fleeing)e.asterRetreatBearing=captain.asterRetreatBearing?.slice()||V.unit(V.sub(captain.pos,flight.pos));
    else{
     const threat=asterRetreatThreat(e);if(!threat)return false;

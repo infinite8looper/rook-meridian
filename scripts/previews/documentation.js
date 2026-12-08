@@ -93,6 +93,25 @@ function documentationPreview(scene,pointShip){
   if(ui.querySelectorAll('button.quiet-seat').length!==count||new Set(quietOccupants().map(q=>q.seat)).size!==count)throw Error('Incomplete '+p.port+' bar population');
   return ()=>{};
  }
+ if(scene.ironmereMiningPatrol){
+  p=newPilot('free');p.system='Manchester';p.port=null;spawnLocal();enterFlight();
+  const zone=ironmereMiningAssaultZones[0];
+  let lead;
+  for(let attempt=0;attempt<160&&!lead;attempt++){
+   if(attempt){spawnLocal();enterFlight()}
+   flight.pos=zone.center.slice();populateIronmereLaneArrival(flight.pos);
+   lead=world.find(e=>e.ironmereAssault&&e.patrolFleet==='ironIndependent'&&!e.patrolPlace);
+  }
+  if(!lead)throw Error('No Stonecutters claim patrol at the moorings');
+  const group=world.filter(e=>e.saffronPatrol===lead.saffronPatrol&&e.patrolGroup===lead.patrolGroup);
+  if(group.length<3||group.length>4||group.slice(1).some(e=>e.pilotLevel!==4))throw Error('Incomplete cutter patrol');
+  const axes=V.basis(lead.yaw,lead.pitch),aim=V.mix(lead.pos,group[1].pos,.45);
+  flight.pos=mountToWorld([48,32,-86],aim,axes,1);flight.vel=[0,0,0];flight.speed=flight.throttle=0;
+  flight.view='cockpit';focusId=lead.id;pointShip(V.unit(V.sub(aim,flight.pos)));
+  updateIronmereIce(0);keyFlight('KeyO',{});showHUD();renderFlightFrame(0);
+  if(lead.scanReport?.weapons.length!==3||lead.scanReport.shieldType!=='Positron'||lead.pilotLevel!==5)throw Error('Missing scanned D5 mining fit');
+  return ()=>renderFlightFrame(0);
+ }
  if(scene.newgateWatch||scene.ironmereCustody){
   p=newPilot('free');p.system='Manchester';p.port=null;spawnLocal();enterFlight();
   const prison=laneRoutePort('BPA Newgate');

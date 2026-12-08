@@ -26,6 +26,7 @@ export const documentationScenes={
  ...Object.fromEntries([2,4,5,6,7].map(slot=>['drift-29-transfer-'+slot,flight({nativePixels:true,viewport:{width:1440,height:900},drift29Moor:slot,cutter:slot===4||slot===5})])),
  ...Object.fromEntries(['north','south'].map(side=>['verdant-'+side+'-water-ice',flight({nativePixels:true,viewport:{width:1440,height:900},ironmereField:side})])),
  'golden-harbor-receiving-berths':flight({nativePixels:true,viewport:{width:1440,height:900},newgateBerths:true}),
+ 'ironmere-carbon-patrol':flight({nativePixels:true,viewport:{width:1440,height:900},ironmereMiningPatrol:true}),
  'golden-harbor-prison-watch':flight({nativePixels:true,viewport:{width:1440,height:900},newgateWatch:true}),
  'ironmere-custody-transfer':flight({nativePixels:true,viewport:{width:1440,height:900},ironmereCustody:true}),
  'ironmere-custody-turrets':flight({nativePixels:true,viewport:{width:1440,height:900},ironmereCustody:'turrets'}),

@@ -1518,7 +1518,7 @@ function updateLocalWorld(dt,playerFrom){
   const supportTarget=e.frontierGroup!=null?getE(e.frontierTarget):npcOpponent(e);
   const inWatchRange=!e.ironmereGuard||ironmereWatchCandidate(e,flight.pos);
   if((e.kind==='enemy'||e.kind==='traffic')&&((inWatchRange&&isHostile(e)&&(!(e.shelfRole||e.walkerPacket||e.claimEscort||e.saffronPatrol||e.asterTrade)||range<(e.patrolTargetRange??1500)))||supportTarget)){
-   if(e.ironmereHunter)e.ironmereEngaged=true;
+   if(e.ironmereAssault)e.ironmereEngaged=true;
    prepareNpc(e);e.cruise=false;e.cruiseCharge=0;e.fire-=dt;e.slow=Math.max(0,e.slow-dt);
    const pred=V.add(f.pos,V.mul(f.vel,Math.min(.55,range/440)*.68));
    const laneVictim=!piratePursuer(e)&&getE(e.laneTarget);

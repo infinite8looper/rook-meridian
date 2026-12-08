@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 8 · Ironmere carbon-mine patrols
+
+Near the two carbon cutters, scan a Stonecutters Guild or Crown Industrial Nightjar with O and use F4 to join a friendly patrol. The larger southern core fields only Crown Industrial. Fighters can also attack a hostile pilot. Three- and four-ship formations, both companies, incoming damage, and cold formation restores were exercised in real Chrome flights. [Live-build screenshot on the development machine](http://127.0.0.1:30841/carbon-patrol-gallery/ironmere-carbon-patrol.webp) · [Source weights, fittings, capture command and remaining field encounters](POSTGAME-PORTS.md#patrols-at-the-carbon-cutters)
+
+A hostile test independently exposed loss of a player-created waypoint Go To order across cold Continue. The waypoint marker remained saved. Follow up the custom-waypoint order separately from the verified moving-patrol F2/F4 restores. Company pilot firing personalities and other field scouts and scavengers have their own remaining work.
+
 ## December 8 · Copperfield open-water crest review
 
 [Enter the playable Copperfield apron](http://127.0.0.1:30986/copperfield.html) or [play the freshly recorded 21-second study](http://127.0.0.1:30841/copperfield-crest-review/) on the development machine. Compare the water just above the right-hand rail at 14–20 seconds with the [baseline passage](http://127.0.0.1:30841/copperfield-flow-perception/copperfield-harbor-watch.mp4). In the baseline two bright painted ridges kept shimmering in place. Copperfield now recovers the underlying water tone and lights the moving swell, with brief highlights where smaller ripples cross it. The near-water patch lost roughly half its fixed contrast. The remaining visual question for Jeremy is whether the highlights break up naturally enough, especially the parallel streaks near six and fifteen seconds.

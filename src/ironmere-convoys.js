@@ -58,7 +58,7 @@ function ironmereTransferChart(restore,arrival){
  if(p.ironmereTransferSurvey&&(!restore||arrival||!p.loc&&!p.port||p.port==='BPA Newgate'||p.port==='Sheffield Station'||p.port==='Birmingham Station'))p.ironmereLaneTrafficSurvey=1;
  if(p.ironmereLaneTrafficSurvey&&(!restore||arrival||!p.loc||p.port)){
   p.ironmereCommercialSurvey=1;p.ironmereLightFreightSurvey=1;p.ironmereArmoredSurvey=1;
-  if(!p.mission||!restore||arrival){p.ironmereKingstonSurvey=1;p.ironmereDefenseSurvey=1;p.ironmereHoleHuntSurvey=1;p.ironmereFieldHuntSurvey=1}
+  if(!p.mission||!restore||arrival){p.ironmereKingstonSurvey=1;p.ironmereDefenseSurvey=1;p.ironmereHoleHuntSurvey=1;p.ironmereFieldHuntSurvey=1;p.ironmereMiningAssaultSurvey=1}
  }
  if(p.ironmereDefenseSurvey)placeSurveyPorts([['Liverpool Border Station',89221,-9974,0]]);
  if(p.ironmereKingstonSurvey)placeSurveyPorts([['Kingston Border Station',40998,-72837,45]]);

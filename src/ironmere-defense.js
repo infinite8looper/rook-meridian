@@ -58,7 +58,7 @@ function drawIronmereWatch(request,state){
 // 2.5 km target radius; a lone survivor becomes the captain.
 function ironmereWatchCandidate(e,pos){
  const captain=ironmereWatchCaptain(e);
- return !captain||dist(pos,captain.pos)<=2500&&(!e.ironmereHunter||captain.ironmereEngaged&&!captain.fleeing);
+ return !captain||dist(pos,captain.pos)<=2500&&(!e.ironmereAssault||captain.ironmereEngaged&&!captain.fleeing);
 }
 
 function ironmereWatchCaptain(e){
@@ -71,12 +71,13 @@ const ironmereGuildHunts=new Map();
 for(const [id,zone] of [['magellan_hole',ironmereOuterWatchZones[1]],['leeds_hole',ironmereOuterWatchZones[2]]]){
  const base=ironmereDefenseRoutes.get(zone)[0].route;
  const route={...base,key:'br02/assault/'+id+'/guild',
-  name:base.area.label+' warrant patrol',defenseArea:false,fleet:'hunter',fitting:texasGuildLead,build:ironmereHunterShip};
+  name:base.area.label+' warrant patrol',defenseArea:false,fleet:'hunter',fitting:texasGuildLead,build:ironmereAssaultShip};
  ironmereGuildHunts.set(zone,route);ironmereFreightSurvey.byKey.set(route.key,route);
 }
-function ironmereHunterShip(route,pos,slot,seat){
- const e=fitSaffronFighter('hunter',saffronFactions.hunter,pos,slot,route.fitting);
- return Object.assign(e,{ironmereGuard:true,ironmereHunter:true,ironmereEngaged:false,patrolTargetRange:5000,
+function ironmereAssaultShip(route,pos,slot,seat){
+ const e=fitSaffronFighter(route.fleet,saffronFactions[route.fleet],pos,slot,route.fitting);
+ if(!route.fitting.mines)e.mineStock=null;
+ return Object.assign(e,{ironmereGuard:true,ironmereAssault:true,ironmereHunter:route.fleet==='hunter',ironmereEngaged:false,patrolTargetRange:5000,
   thetaJob:seat?'assault_job':'assault_leader_job'});
 }
 
@@ -95,10 +96,40 @@ const ironmereGuildFieldZones=[
  const zone={center,size,basis:V.basis(yaw*Math.PI/180),radius:Math.max(...size),weights,huntField:true,
   density:ice?5:6,repop:ice?20:17,battle:4,relief:ice?35:30};
  const route={key:'br02/assault/'+id+'/guild',name:label+' warrant patrol',area:{label},level,fleet:'hunter',
-  wingOffsets:hudsonFighterSeats,playerSlot:[0,-50,-105],fitting:texasGuildLead,build:ironmereHunterShip,wander:newgateWander,
+  wingOffsets:hudsonFighterSeats,playerSlot:[0,-50,-105],fitting:texasGuildLead,build:ironmereAssaultShip,wander:newgateWander,
   field:{pos:center,contains:at=>gikkaPopulationDistance(zone,at)<=0,clearCourse:newgateLegClear}};
  ironmereGuildHunts.set(zone,route);ironmereFreightSurvey.byKey.set(route.key,route);
  return zone;
 });
 const ironmereFieldFreeZones=[...ironmereWatchFreeZones,...ironmereGuildFieldZones];
 const ironmereFieldJobZones=[...ironmereWatchJobZones,...ironmereGuildFieldZones];
+
+// Br02 area_assault has one captain plus two or three wingmen. Both
+// companies use a Startracker at D5 and D4, with different shields and guns.
+const ironmereIndependentFit={...greyhavenEscortFit,type:'Positron',shield:1539,guns:[['Vampire 1',2],['Masterthief 2',1]]};
+saffronFactions.ironIndependent='Independent Miners Guild';
+const ironmereMiningAssaultZones=[
+ {id:'miners',label:'Carbon cutter moorings',center:[-21065,0,-51944],radius:3000,weights:[6,5,72],companyShare:.36},
+ {id:'mining',label:'Southern carbon workings',center:[-18220,0,-48382],size:[10000,7000,7000],
+  radius:10000,basis:V.basis(-Math.PI/4),weights:[10,5,69],companyShare:1}
+].map(zone=>({...zone,density:6,repop:17,battle:4,relief:30}));
+const ironmereMiningAssaults=new Map();
+for(const zone of ironmereMiningAssaultZones){
+ const routes=[];
+ for(const fleet of zone.companyShare===1?['ironBmm']:['ironBmm','ironIndependent']){
+  const company=fleet==='ironBmm',fitting=company?greyhavenEscortFit:ironmereIndependentFit;
+  const route={key:'br02/assault/'+zone.id+'/'+fleet,name:(company?'Crown Industrial':'Stonecutters Guild')+' claim patrol',
+   area:{label:zone.label},fleet,level:5,fitting,minWingmates:2,build:ironmereAssaultShip,wander:newgateWander,
+   wingOffsets:hudsonFighterSeats,playerSlot:[0,-50,-105],
+   field:{pos:zone.center,contains:pos=>gikkaPopulationDistance(zone,pos)<=0,clearCourse:newgateLegClear}};
+  routes.push(route);ironmereFreightSurvey.byKey.set(route.key,route);
+ }
+ ironmereMiningAssaults.set(zone,routes);
+}
+const ironmereMiningFreeZones=[...ironmereFieldFreeZones,...ironmereMiningAssaultZones];
+const ironmereMiningJobZones=[...ironmereFieldJobZones,...ironmereMiningAssaultZones];
+function ironmereAreaAssaultRoute(zone){
+ const mines=ironmereMiningAssaults.get(zone);
+ if(!mines)return ironmereGuildHunts.get(zone);
+ return mines.length===1||Math.random()<zone.companyShare?mines[0]:mines[1];
+}
