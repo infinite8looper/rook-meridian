@@ -175,16 +175,24 @@ test('shots strike a ship wreck on its hull and pass through the gaps inside its
 });
 test('a shielded freighter longer than its shield sphere is still hit on the bow that sticks out of it',()=>{
  const run=game();
- run(`world=[];flight.pos=[0,0,-900];
- // The free-flight spawn values of a Meridian freight convoy hull: radius 6, scale 4.8.
- var e=makeEnemy([0,0,0]);Object.assign(e,{kind:'traffic',model:32,scale:4.8,r:6,yaw:0,pitch:0,roll:0,shield:80,health:200,maxHealth:200});
+ run(`arrive('California');flight.pos=[0,0,-900];
+ // Fly the surveyed regional Rhino with the shield radius and scale it actually spawns with.
+ var e=world.find(q=>q.regionalSlot!=null&&U.ships[q.model]?.registry==='Rhino');world=[e];
+ Object.assign(e,{pos:[0,0,0],yaw:0,pitch:0,roll:0});
  const hull=vesselHullMesh(e),tree=contactTree(hull),z=tree.hi[2]*e.scale-1;
  var bow=null;for(let y=tree.lo[1]*e.scale;y<=tree.hi[1]*e.scale&&bow===null;y+=.05)if(orientedMeshContact(hull,e.pos,V.basis(),e.scale,[-60,y,z],[1,0,0],120))bow=y;
  function fire(y,at){const before=e.shield,shot={who:'enemy',pos:[-60,y,at],vel:[1000,0,0],age:0,ttl:.12,damage:10};for(let i=0;i<20;i++)updateProjectile(shot,1/120);return {x:shot.pos[0],lost:before-e.shield}}
- var nose=fire(bow,z),above=fire(tree.hi[1]*e.scale+3,z),centre=fire(0,0);`);
+ var nose=fire(bow,z),above=fire(tree.hi[1]*e.scale+3,z),centre=fire(0,0);
+ const muzzle=[0,0,18],axis=[0,0,-1],tip=orientedMeshContact(hull,e.pos,V.basis(),e.scale,muzzle,axis,30).distance;
+ const beamContact=weaponRayContact(muzzle,axis,e,30).distance;
+ function frontShot(dt){const before=e.shield,shot={who:'enemy',pos:muzzle.slice(),vel:[0,0,-1000],age:0,ttl:.06,damage:5};
+  while(shot.age<shot.ttl)updateProjectile(shot,dt);return {travel:dist(muzzle,shot.pos),lost:before-e.shield}}
+ var coarse=frontShot(.05),fine=frontShot(.001);`);
  assert.ok(run('z')>run('e.r')+2,'the bow lies outside the shield sphere');
- assert.ok(run('nose.lost')>0,'the bow shot drains the shield');
+ assert.ok(run('bow')!==null&&run('nose.lost')>0,'the bow shot drains the shield');
  assert.ok(run('nose.x')<0);
+ assert.ok(run('tip<raySphere(muzzle,axis,e.pos,e.r)&&Math.abs(beamContact-tip)<1e-9'));
+ for(const shot of ['coarse','fine'])assert.ok(run('Math.abs('+shot+'.travel-tip)<1e-9&&'+shot+'.lost>0'));
  assert.equal(run('above.lost'),0);assert.ok(Math.abs(run('above.x')-60)<1e-6);
  // A shot at the middle still stops on the shield sphere exactly as before.
  assert.ok(Math.abs(run('centre.x')+run('e.r'))<1e-9);assert.ok(run('centre.lost')>0);
