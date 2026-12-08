@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Load the shipped game scripts into a Node vm the same way the test harness
-// `game()` in tests/game.test.mjs does: the real code runs, only the DOM, audio
+// `game()` in tests/helpers/legacy-game.mjs does: the real code runs, only the DOM, audio
 // and the draw surface are stubbed. Used by the collision audit and timing scripts.
 //
 //   import {game} from './game-vm.mjs';  const run=game();  run('flight.pos')

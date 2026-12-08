@@ -1,9 +1,8 @@
 // Match retail system nicknames to game systems by jump-graph structure, then tabulate wrecks.
-import fs from 'node:fs';import vm from 'node:vm';
+import fs from 'node:fs';
+import {game} from '../game-vm.mjs';
 const dir=process.argv[2];
-const src=fs.readFileSync('tests/game.test.mjs','utf8');
-const head=src.slice(src.indexOf('// Parse the shipped'),src.indexOf('const finite='));
-const game=new Function('fs','vm',head+';return game')(fs,vm);const run=game();
+const run=game();
 const g=JSON.parse(run(`JSON.stringify(Object.fromEntries(U.systems.map(s=>[s.name,{links:[...new Set(s.links)],shown:DisplayNames.text(s.name),surveyed:(frontierSurveys[s.name]||[]).length,flown:(()=>{p=newPilot('free');p.system=s.name;p.port=s.base;spawnLocal();return world.filter(e=>e.kind==='wreck').length})()}])))`));
 const retail={};
 for(const file of fs.readdirSync(dir)){

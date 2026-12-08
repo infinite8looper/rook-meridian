@@ -6,7 +6,7 @@
 // context (only the DOM is stubbed) and the preceding chapters are advanced
 // with the game's own runtime handlers, using the walkthrough of the test
 // "classic campaign completes every objective through runtime handlers" in
-// tests/game.test.mjs. That walkthrough is read from the test file at run time
+// tests/game-campaign-walkthrough.test.mjs. That walkthrough is read from the test file at run time
 // and is not copied here, so the two cannot drift apart. Nothing is flown, and
 // the pilot cannot be hit while it runs. A seed is never a played checkpoint.
 //
@@ -77,7 +77,7 @@ export function game({ storage = new Map(), spoken = null, startFree = true } = 
 
 // The walkthrough source, taken verbatim from the test file.
 export function walkthroughSource() {
-  const file = 'tests/game.test.mjs', text = fs.readFileSync(inRepo(file), 'utf8');
+  const file = 'tests/game-campaign-walkthrough.test.mjs', text = fs.readFileSync(inRepo(file), 'utf8');
   const at = text.indexOf(walkthroughTest);
   if (at < 0) throw Error('Walkthrough test not found in ' + file);
   const open = text.indexOf('run(`', at) + 5, close = text.indexOf("`);assert.equal(run('p.chapter'),13)", open);

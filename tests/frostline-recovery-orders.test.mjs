@@ -187,7 +187,9 @@ test('Night Ferry fires from its fitted barrels and a resumed volley keeps its c
   const snap=()=>rounds().map(b=>[b.mount,b.victimRole,b.pos.join(','),b.age].join('|')).sort().join(';');
   const before=snap();again();const restored=snap();
   const attached=rounds().every(b=>b.source===carrier().id&&b.victim===expeditionShip(b.victimRole)?.id);
-  seconds(16);`);
+  `);
+ // Keep all 960 simulation steps, with a fresh VM watchdog for each four seconds.
+ for(let batch=0;batch<4;batch++)run('seconds(4)');
  assert.deepEqual([...run('mounts().map(m=>m.spec.muzzles.length)')],[1,1,1,1,2,2,2,2]);
  assert.ok(run('before.length>0&&before===restored&&attached'));
  assert.ok(run("salvos.length>0&&salvos.every(b=>b.atTip&&b.role)&&new Set(salvos.map(b=>b.socket)).size>=2"));

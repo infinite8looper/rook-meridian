@@ -37,12 +37,15 @@ test('an old pilot inside retains the former room and a surveyed Go To can pass 
   delete r().chamberRevision;save();startPilot('classic');
   const legacy=!surveyedLairChamber()&&!coreSurface([0,0,1000],[0,0,-1],1500);
   r().chamberRevision=1;maneuver('goto',lairObjective());
-  for(let i=0;i<4800&&st().phase==='passage';i++)updateFlight(1/30);`);
+  const advancePassage=()=>{for(let i=0;i<300&&st().phase==='passage';i++)updateFlight(1/30)};`);
+ // Ten simulated seconds per call keeps the wall-clock VM watchdog meaningful on CI.
+ for(let batch=0;batch<16&&run("st().phase==='passage'");batch++)run('advancePassage()');
  assert.ok(run('legacy&&st().phase==="core"&&dist(flight.pos,coreBearing)<=700'));
  run(`startSalvageTractor(lairObjective());let closestJaw=Infinity;
-  for(let i=0;i<1500&&inLairCore();i++){
+  const advanceHaul=()=>{for(let i=0;i<300&&inLairCore();i++){
    updateFlight(1/30);
    if(st().phase==='coreExit'&&Math.abs(flight.pos[2]-coreCell[2])<30)closestJaw=Math.min(closestJaw,Math.abs(flight.pos[1]));
-  }`);
+  }}`);
+ for(let batch=0;batch<5&&run('inLairCore()');batch++)run('advanceHaul()');
  assert.ok(run('p.cellCustody==="Rook"&&!inLairCore()&&Number.isFinite(closestJaw)&&closestJaw>40'));
 });

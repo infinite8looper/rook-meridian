@@ -1,7 +1,8 @@
 // Tabulate every retail lootable (minable) zone per system against the game's mining fields.
 // Usage: node scripts/research/mining-census.mjs <folder of system charts> [--json <file>]
 // Field files named by the charts are fetched once from the pinned commit into <folder>/fields.
-import fs from 'node:fs';import vm from 'node:vm';
+import fs from 'node:fs';
+import {game} from '../game-vm.mjs';
 import {execFileSync} from 'node:child_process';
 const dir=process.argv[2],jsonAt=process.argv.indexOf('--json'),jsonFile=jsonAt>0?process.argv[jsonAt+1]:null;
 if(!dir){console.error('usage: mining-census.mjs <chart folder> [--json <file>]');process.exit(2)}
@@ -66,9 +67,7 @@ const pairs=fs.existsSync(pairFile)?Object.fromEntries(JSON.parse(fs.readFileSyn
 // The jump-link match cannot separate these four. Their gate and hole destinations and the owners of the
 // platforms beside each base do: Iw01 has the only Rh02 hole, Iw05 has no Ku02 hole and Xenos platforms.
 for(const [nick,name] of [['Iw01','Bering'],['Iw02','Hudson'],['Iw05','Kepler'],['Iw06','Galileo']])pairs[nick]??=[name,''];
-const src=fs.readFileSync('tests/game.test.mjs','utf8');
-const head=src.slice(src.indexOf('// Parse the shipped'),src.indexOf('const finite='));
-const run=new Function('fs','vm',head+';return game')(fs,vm)();
+const run=game();
 const tabled=JSON.parse(run(`JSON.stringify(typeof miningCensus==='function'?miningCensus():{})`));
 const fmt=v=>v==null?'-':Array.isArray(v)?v.join(','):String(v);
 let total=0,matched=0,frontier=0,frontierMatched=0;
