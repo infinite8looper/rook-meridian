@@ -38,6 +38,7 @@ In a WebGL-capable browser, choose **Options → Render resolution → Native** 
 | Drop mine / launch countermeasure | H / Y |
 | Map / contacts / pause | M / L / F1 |
 | Cockpit ↔ chase / rear view | F5 / hold V |
+| Minimize / expand target and weapon panels | Backspace closes open panels or reopens both. Tap each panel’s − / ＋ switch or use Controls → Ship to adjust it separately. |
 | Turret view (equipped hulls) | U; mouse rotates aim |
 | Toggle gun / turret mount | 1–9 / Shift+1–9, or HUD Weapons list |
 | Fire one hardpoint | Hold Numpad 1–9 or 0. On a laptop, hold the backquote key and the matching number. |

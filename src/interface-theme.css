@@ -39,9 +39,9 @@ button:hover:not(:disabled){filter:none;border-color:#ade9e8b0;color:#f0ffff;bac
 #ui.flight .tele{border-left:3px solid var(--signal);padding:13px 15px}.shipname{color:#e4f5f3;border-bottom:1px solid #9ddedb26;padding-bottom:7px;letter-spacing:.04em}
 #ui.flight .obj{border-left:3px solid var(--navigation)}#ui.flight .gear{border-right:3px solid var(--navigation)}#ui.flight .comms{border-left:3px solid var(--signal)}
 #ui.flight .targetpanel{border-right:3px solid var(--signal);min-width:155px;padding:9px 13px}
-#ui.flight .targetpanel[data-disposition=friendly]{border-right-color:#8be6bd}
-#ui.flight .targetpanel:empty{display:none}#ui.flight .targetpanel[data-disposition="hostile"]{border-color:#f079625c;border-right-color:#ff8c78}
-#ui.flight .targetpanel[data-disposition="hostile"] .minilabel{color:#ff9b87}
+#ui.flight .targetpanel:has([data-disposition=friendly]){border-right-color:#8be6bd}
+#ui.flight .targetpanel:has([data-disposition="hostile"]){border-color:#f079625c;border-right-color:#ff8c78}
+#ui.flight .targetpanel:has([data-disposition="hostile"]) .minilabel{color:#ff9b87}
 #ui.flight .minilabel{font-size:10px;letter-spacing:.16em}.meter{font-variant-numeric:tabular-nums;gap:8px;margin-top:7px}.bar{height:6px;position:relative;background:#02080c;box-shadow:inset 0 0 0 1px #9ad9dc24}
 .bar:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(20% - 1px),#06121cb0 calc(20% - 1px),#06121cb0 20%)}
 .bar[data-low="true"] i{background:#ff8b67!important}.speed{color:#e5f3f3;line-height:1.5;border-color:#94cdd22b}.speed>small{color:#9fc6ce;font-size:10px}
@@ -225,7 +225,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .deck-stage :is(.targetpanel,.gear,.obj) :is(b,small){display:block;font-size:13px;line-height:1.22;margin:2px 0}
 .deck-stage .minilabel{font:600 10px var(--mono);color:var(--deck-ink)}
 .deck-no-target{color:#8aa7a8;font:13px var(--mono)}
-.deck-stage .starboard:has(.targetpanel:not(:empty)) .deck-no-target,.deck-stage [data-page=target] .gear,.deck-stage [data-page=weapons] :is(.targetpanel,.deck-no-target),.deck-stage [data-page=ship] .obj,.deck-stage [data-page=orders] .tele{display:none}
+.deck-stage .starboard:has(#sensortarget:not(:empty)) .deck-no-target,.deck-stage [data-page=target] .gear,.deck-stage [data-page=weapons] :is(.targetpanel,.deck-no-target),.deck-stage [data-page=ship] .obj,.deck-stage [data-page=orders] .tele{display:none}
 .deck-center{width:480px;height:200px;border-radius:4px;background:#0a191b;pointer-events:auto}
 .deck-center canvas{display:block;width:100%;height:100%}
 .deck-center:has(.comms:not(.hidden)) canvas{visibility:hidden}
@@ -650,3 +650,22 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 
 #game:has(> .surface-landing) :is(#space,#backdrop){transform:scale(var(--landing-crop,1));transform-origin:50% 72%}
 #game:has(> .surface-landing) .cockpit-projector{visibility:hidden}
+
+#ui.flight .panel-switch{border:1px solid #678887;border-radius:2px;padding:3px 6px;background:#102328;color:#d0e6db;font:600 11px var(--mono);pointer-events:auto;touch-action:manipulation}
+#ui.flight .compact-target-tools,#ui.flight .compact-status-tools{display:none;gap:3px;flex-wrap:wrap;justify-content:flex-end;pointer-events:auto}
+#ui.flight[data-target-folded=true] #sensortarget,#ui.flight[data-status-folded=true] .gear>:is(.minilabel,#activeGun,#missiles,#weaponbank){display:none}
+#ui.flight[data-target-folded=true] .compact-target-tools,#ui.flight[data-status-folded=true] .compact-status-tools{display:flex}
+#ui.flight :is(.compact-target-tools,.compact-status-tools) button{margin:0;padding:4px 6px;min-width:0;font:600 11px var(--mono)}
+#ui.flight :is(.target-switch,.status-switch){display:block;text-align:right;line-height:1}
+#ui.flight .external-instruments>.targetpanel:has(#sensortarget:empty){min-width:0}
+#ui.flight[data-target-folded=true] .external-instruments>.targetpanel,
+#ui.flight[data-status-folded=true]>.gear{display:flex;flex-direction:row-reverse;align-items:flex-start;gap:4px;width:max-content;min-width:0;padding:4px}
+#ui.flight[data-target-folded=true] .external-instruments>.targetpanel{max-width:min(250px,44vw)}
+#ui.flight[data-target-folded=true] .external-instruments .compact-target-tools{display:grid;grid-template-columns:repeat(5,auto)}
+@media(max-width:580px){#ui.flight[data-target-folded=true] .external-instruments .compact-target-tools{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:no-preference){
+ #ui.flight[data-target-folded=true] .compact-target-tools,#ui.flight[data-status-folded=true] .compact-status-tools{animation:hud-tools-arrive .3s ease-out}
+ @keyframes hud-tools-arrive{from{transform:translateY(3px);opacity:.55}to{transform:none;opacity:1}}
+}
+#ui.flight .deck-stage :is(.compact-target-tools,.compact-status-tools){justify-content:flex-start}
+@media(pointer:coarse){#ui.flight :is(.target-switch,.status-switch,.compact-target-tools,.compact-status-tools) button{min-height:32px}}

@@ -21,6 +21,53 @@ function consoleControl(label,code,hold=false){
  const kind=hold?'hold':'cmd';
  return '<button type="button" data-action="flight'+kind+':'+esc(code)+'">'+esc(label)+'</button>';
 }
+// Bits mirror the two independently operated panels. Older pilots start with both open.
+function foldedFlightPanels(){return (p?.foldedPanels||0)&3}
+function flightPanelSwitch(side,compact=false){
+ const folded=!!(foldedFlightPanels()&(side==='target'?1:2)),name=side==='target'?'Target':'Weapons';
+ const label=(folded?'Expand ':'Minimize ')+name.toLowerCase()+' panel';
+ return '<button type="button" class="panel-switch" data-action="hudpanel:'+side+'" aria-expanded="'+!folded+'" aria-label="'+label+'" title="'+label+'">'+(compact?(folded?'＋':'−'):label)+'</button>';
+}
+function toggleFlightPanels(side){
+ if(mode!=='flight'||!['both','target','status'].includes(side))return;
+ const before=foldedFlightPanels();
+ p.foldedPanels=side==='both'?(before===3?0:3):before^(side==='target'?1:2);
+ if(side==='both'&&flight.consolePage)setConsolePage('close');
+ updateFlightPanelControls();updateFlightConsole();save();
+}
+function compactTargetTools(e){
+ const loot=e&&['salvage','wreck'].includes(e.kind),action=e&&sensorAction(e,dist(e.pos,flight.pos));
+ const rangeOK=e&&(hasShipManifest(e)?canScanShip(e):inInspectionRange(e)||e.surveySite);
+ const inspect=action&&action[0]!=='sensorcmd:KeyP'&&action[0]!=='sensorcmd:F4'?button(action[1],action[0],'smallBtn','',action[2]):
+  button(loot?'Tractor':'Scan','flightcmd:'+(loot?'tractorone':'KeyO'),'smallBtn','',!e||(loot?!inTractorRange(e):!rangeOK));
+ const comm=action&&['sensorcmd:KeyP','sensorcmd:F4'].includes(action[0])?button(action[1],action[0],'smallBtn','',action[2]):button('Hail','flightcmd:KeyP','smallBtn','',!e);
+ return button('Next','flightcmd:Period','smallBtn','Next hostile')+inspect+comm+button('Target','console:Target','smallBtn','Target schematic')+button('List','console:Returns','smallBtn','Sensor contacts');
+}
+function updateFlightPanelControls(){
+ const mask=foldedFlightPanels();
+ const targetFolded=String(!!(mask&1)),statusFolded=String(!!(mask&2));
+ if(ui.dataset.targetFolded!==targetFolded)ui.dataset.targetFolded=targetFolded;
+ if(ui.dataset.statusFolded!==statusFolded)ui.dataset.statusFolded=statusFolded;
+ for(const side of ['target','status']){
+  const host=ui.querySelector('.'+side+'-switch'),folded=!!(mask&(side==='target'?1:2));
+  if(!host||host._folded===folded)continue;
+  host._folded=folded;
+  if(!host.firstElementChild){host.innerHTML=flightPanelSwitch(side,true);continue}
+  const toggle=host.firstElementChild,name=side==='target'?'target':'weapons';
+  toggle.title=(folded?'Expand ':'Minimize ')+name+' panel';
+  toggle.setAttribute('aria-label',toggle.title);toggle.setAttribute('aria-expanded',String(!folded));toggle.textContent=folded?'＋':'−';
+ }
+ if(mask&1){
+  const tools=ui.querySelector('.compact-target-tools'),e=target(),html=compactTargetTools(sensorVisible(e)?e:null);
+  if(tools&&tools._tools!==html){tools._tools=html;tools.innerHTML=html}
+ }
+ if(mask&2){
+  const tools=ui.querySelector('.compact-status-tools'),stock=p.bots+'/'+p.bats;
+  if(tools&&tools._stock!==stock){
+   tools._stock=stock;tools.innerHTML=button('Bots '+p.bots,'flightcmd:KeyG','smallBtn','Use nanobots · '+p.bots+' remaining',!p.bots)+button('Bat '+p.bats,'flightcmd:KeyF','smallBtn','Use shield battery · '+p.bats+' remaining',!p.bats);
+  }
+ }
+}
 function contractCourseLabel(){return borderJob()?'Plot border course':arrestJob()?.variant===2&&p.mission?.arrest?.phase==='contact'?'Plot escape passage':arrestJob()?'Plot custody course':step()?.kind==='boardDisposal'?'Plot disposal course':step()?.kind==='boardWarrant'||step()?.warrantReceipt?'Plot warrant course':p.mission?.trial?(step()?.trialDesk?'Plot return course':'Plot timing grid'):p.mission?.strike?'Plot strike course':p.mission?.courier?'Plot courier course':obj()?.bountyFix?'Plot intercept':'Plot recovery course'}
 function consoleMarkup(page){
  if(!page&&flight.pickingContact)return button('Cancel pick','flightcmd:cancelpick','console-open','Cancel windshield contact selection');
@@ -38,7 +85,7 @@ function consoleMarkup(page){
   controls+=weaponMounts().map(m=>'<div class="console-mount"><span>'+esc(m.label+' · '+U.guns[m.index].name)+'</span>'+
    consoleControl('Armed','bank/'+m.key)+consoleControl('Fire','mount/'+m.key,true)+'</div>').join('')||'<span>No weapons fitted</span>';
  }else controls+=consolePages[page].map(args=>consoleControl(...args)).join('');
- if(page==='Ship')controls+=button('Sensor returns','console:Returns')+button('Target schematic','console:Target');
+ if(page==='Ship')controls+=button('Sensor returns','console:Returns')+button('Target schematic','console:Target')+flightPanelSwitch('target')+flightPanelSwitch('status');
  if(page==='Nav'&&['shadow','listen'].includes(p.mission?.border?.phase))controls+=button(flight.autoMode==='trail'?'Release trail':'Trail at 900 m','flightcmd:trail','receiver-open');
  if(page==='Nav'&&contractCourseTarget())controls+=button(contractCourseLabel(),'flightcmd:intercept','receiver-open');
  if(page==='Nav'&&p.mission?.courier?.variant===2&&step()?.kind==='courierCheck'&&p.mission.system===p.system)controls+=button('Transmit witness seal','courierseal','receiver-open');
@@ -101,6 +148,7 @@ function updateFlightConsole(){
  if(flight.consolePage==='Timing'&&!p.mission?.trial)flight.consolePage='Nav';
  const page=flight.consolePage||'',survey=p.mission?.fieldSurvey;
  let signature=page||(flight.pickingContact?'pickcontact':'');
+ if(page==='Ship')signature+='/'+foldedFlightPanels();
  if(page==='Returns'){signature+='/'+!!inspectionReceiver();if(flight.sensorBand==='Watch'&&!inspectionReceiver())flight.sensorBand='Important'}
  if(page==='Target')signature+='/'+(sensorVisible(target())?target().id:'');
  if(page==='Mounts')signature+=weaponMounts().map(m=>m.key+'/'+m.index).join(',');
