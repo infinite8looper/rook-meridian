@@ -26,7 +26,12 @@ const getE=id=>world.find(e=>e.id===id&&!e.dead&&!e.docked),target=()=>getE(focu
 function notify(text,time=2600){if(flight?.view==='cockpit')flight.deckNotice={text:DisplayNames.text(text),until:Date.now()+time};let e=$('#toast');e.textContent=DisplayNames.text(text);e.classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>e.classList.remove('show'),time)}
 function updateRadio(dt){
  updateTerminalClosing(dt);
- if(radio)radio.time=Math.max(AudioDeck.isSpeaking()?.25:0,radio.time-dt);
+ if(radio){
+  radio.time=Math.max(AudioDeck.isSpeaking()?.25:0,radio.time-dt);
+  // Record the last syllable before an environmental advisory can take
+  // the empty channel on this same flight tick.
+  if(radio.orderBook)finishFlightOrder(radio.orderBook);
+ }
  if(p?.mission?.passage?.landingRadio)updatePassageRadio(p.mission.passage,dt);
 }
 function say(line,speaker='Flight control',priority=0,recording=null){

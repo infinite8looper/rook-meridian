@@ -43,6 +43,8 @@ export const scenes={
  'sable-receipt':{kind:'passageReceipt'},
  'copper-unanswered-hail':{kind:'shortcutHail'},
  'strider-squadron':{kind:'cruiserMuster'},
+ 'pale-guard-upper-deck':{kind:'paleGuardDeck',deck:'upper',nativePixels:true,viewport:{width:1440,height:900}},
+ 'pale-guard-lower-deck':{kind:'paleGuardDeck',deck:'lower',nativePixels:true,viewport:{width:1440,height:900}},
  'pale-reach-bomber-flight':{kind:'paleReliefBombers',nativePixels:true,viewport:{width:1440,height:900}},
  'strider-offer':{kind:'captainOffer'},
  'strider-offer-portrait':{kind:'captainOffer',viewport:portrait},
