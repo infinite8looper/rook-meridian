@@ -1,0 +1,56 @@
+// Record the actual apron, then expose where each horizontal scan crosses it.
+import {execFileSync} from 'node:child_process';
+import {writeFileSync} from 'node:fs';
+import path from 'node:path';
+import {parseArgs} from 'node:util';
+import {fileURLToPath} from 'node:url';
+
+const root=fileURLToPath(new URL('../../',import.meta.url));
+const {values}=parseArgs({options:{output:{type:'string'},canvas:{type:'boolean'}}});
+const out=path.resolve(values.output||'dist/review/copperfield-motion-study-current');
+const name='copperfield-harbor-watch';
+execFileSync(process.execPath,['scripts/generate-previews.mjs','--only',name,'--output',out,
+ ...(values.canvas?['--canvas']:[])],{cwd:root,stdio:'inherit'});
+const movie=name+'.mp4';
+const {streams:[stream]}=JSON.parse(execFileSync('ffprobe',['-v','error','-select_streams','v:0',
+ '-count_frames','-show_entries','stream=width,height,nb_read_frames,avg_frame_rate','-of','json',movie],{cwd:out}));
+if(stream.width!==1280||stream.height!==800)throw Error('Re-survey the sample positions for this camera size.');
+const count=Number(stream.nb_read_frames),[numerator,denominator]=stream.avg_frame_rate.split('/').map(Number);
+const hz=numerator/denominator;
+if(!(count>1&&hz>0&&Number.isFinite(hz)))throw Error('Missing movie timing.');
+const rows=[
+ {title:'Open channel',id:'channel',x:1052,y:495,color:'0xf5cf66'},
+ {title:'Tug crossing',id:'crossing',x:680,y:498,color:'0x74dcf1'},
+ {title:'Quay floor',id:'floor',x:50,y:670,color:'0xe1a0da'}
+];
+const width=128;
+function still(filter,file){
+ execFileSync('ffmpeg',['-nostdin','-v','error','-y','-i',movie,'-an','-vf',filter,'-frames:v','1',file],{cwd:out});
+}
+for(const {id,x,y} of rows){
+ still(`format=gray,crop=${width}:1:${x}:${y},tile=1x${count}`,id+'.png');
+}
+still(rows.map(({x,y,color})=>`drawbox=x=${x}:y=${y-1}:w=${width}:h=3:color=${color}:t=fill`).join(','),'sample-lines.png');
+const figures=rows.map(({id,title,color})=>`<figure><figcaption style="border-color:#${color.slice(2)}">${title}</figcaption><img src="${id}.png" alt="Time trace along the ${title.toLowerCase()} sample line"></figure>`).join('');
+writeFileSync(path.join(out,'index.html'),`<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Copperfield motion study</title><style>
+*{box-sizing:border-box}body{background:#14191c;color:#e1e5e4;font:1rem/1.5 system-ui,sans-serif;max-width:62rem;margin:auto;padding:1rem}h1,h2{line-height:1.2}
+video,.location{width:100%;height:auto}figure{margin:0;min-width:0}.traces{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.traces img{width:100%;height:auto}figcaption{border-bottom:3px solid;padding-bottom:.35rem}a{color:#97d9ee}
+button{font:inherit;background:#243239;color:#fff;border:1px solid #718a94;border-radius:.3rem;padding:.35rem .7rem;margin:.25rem .25rem .25rem 0}
+</style><main><h1>Copperfield motion study</h1>
+<video controls muted playsinline preload="metadata" src="${movie}"></video>
+<div><button type="button" data-time="5.25">Bright bow at 5.25 s</button><button type="button" data-time="10.25">Dim bow at 10.25 s</button></div>
+<h2>Where to look</h2><p>Watch the open channel after the tug passes. Follow a highlight, then compare it with the fixed edge of the quay. At the bow, look for water pushed sideways. At the stern, watch what remains after the hull moves on.</p>
+<img class="location" src="sample-lines.png" alt="First frame of the apron view, with sample lines in gold across the open channel, blue across the tug route and pink on the quay floor.">
+<h2>Motion through time</h2><p>Each row samples the same 128 pixels from one movie frame. Time runs downward from 0 to ${((count-1)/hz).toFixed(2)} seconds. Slanted streaks show features crossing the line. A fixed edge draws a vertical streak. These traces show changes in the image. Water speed requires a separate measurement.</p>
+<div class="traces">${figures}</div>
+<p>Compare the changing silhouette and bow contact at 30–37 seconds in the <a href="https://commons.wikimedia.org/wiki/File:Wedvaart_voor_stoomsleepboten.webm">Delfzijl tug film</a>. The <a href="https://www.cemyuksel.com/research/waveparticles/waveparticles_boat_fast.mp4">turning-boat tank demonstration</a> shows crests continuing across a boat’s earlier course.</p></main>
+<script>
+const video=document.querySelector('video');
+for(const button of document.querySelectorAll('button[data-time]')){
+ button.onclick=()=>{video.pause();video.currentTime=Number(button.dataset.time)};
+}
+</script></html>`);
+console.log('Wrote '+path.join(out,'index.html'));

@@ -1,4 +1,4 @@
-import {captureCopperfieldWake,verifyCopperfieldWake,verifyCopperfieldBow,verifyCopperfieldPass,verifyHarborMotion,verifyHarborLight} from './previews/harbor-motion.mjs';
+import {captureCopperfieldWake,captureDimBow,verifyCopperfieldWake,verifyCopperfieldBow,verifyDimBow,verifyCopperfieldPass,verifyHarborMotion,verifyHarborLight} from './previews/harbor-motion.mjs';
 import {audioPreviews} from './previews/parts.mjs';
 import {workshopFilm} from './previews/workshop-films.mjs';
 import {CaptureCommandTimeout,captureStill} from './previews/browser-retry.mjs';
@@ -375,6 +375,7 @@ async function capture(name,url,take){
     const {data}=await send('Page.captureScreenshot',lossless?{format:'png'}:{format:'jpeg',quality:93});
     await writeFile(path.join(dir,String(i).padStart(3,'0')+'.'+imageExt),Buffer.from(data,'base64'));
     if(name==='copperfield-harbor-watch'&&i===6*hz)await captureCopperfieldWake(evaluate,send,dir);
+    if(name==='copperfield-harbor-watch'&&i===Math.round(10.25*hz))await captureDimBow(evaluate,send,dir);
    }
    const result=await film.finish();
    if(errors.length)throw Error(errors.join('\n'));
@@ -391,6 +392,7 @@ async function capture(name,url,take){
      console.log('Tracked the tug across '+verifyCopperfieldPass(file,dir,hz)+' horizontal pixels in eleven seconds');
      console.log('Verified tug refraction in '+verifyCopperfieldWake(file,dir)+' encoded waterline pixels');
      console.log('Verified breaking bow wave against '+verifyCopperfieldBow(file,dir)+' live comparison pixels');
+     console.log('Verified the dim bow pressure ridge against '+verifyDimBow(file,dir)+' live comparison pixels');
     }
    }
    if(opening||dialogue)verifyRecordedLines(path.join(drafts,previewFilename(name)),root,film.radio,

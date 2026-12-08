@@ -51,11 +51,12 @@ export function verifyCopperfieldPass(movie,dir,hz){
 
 // The ordinary water motion and foam are present in both stills. Keep the
 // camera and simulation on the same frame while toggling just the tug slopes.
+async function harborStill(send,dir,file){
+ const {data}=await send('Page.captureScreenshot',{format:'png'});
+ await writeFile(path.join(dir,file),Buffer.from(data,'base64'));
+}
 export async function captureCopperfieldWake(evaluate,send,dir){
- const shot=async file=>{
-  const {data}=await send('Page.captureScreenshot',{format:'png'});
-  await writeFile(path.join(dir,file),Buffer.from(data,'base64'));
- };
+ const shot=file=>harborStill(send,dir,file);
  await shot('wake-on.png');
  await evaluate(`const wakeReviewScene=dockVista.camera.atmosphere,wakeReviewSlopes=wakeReviewScene.water.wake;
   if(!wakeReviewSlopes?.active)throw Error('Expected the tug in the filmed passage');
@@ -75,13 +76,26 @@ export async function captureCopperfieldWake(evaluate,send,dir){
  }
 }
 
-function verifyWaterlinePatch(movie,dir,rect,off,minimum,label){
+// At the dim shoulder leave the white foam, ambient swell and stern wash in
+// both stills. Compare only the water displaced by the bow at this game tick.
+export async function captureDimBow(evaluate,send,dir){
+ await harborStill(send,dir,'dim-bow-on.png');
+ await evaluate('const restoreBowSlope=addHarborBowWave;true');
+ try{
+  await evaluate('addHarborBowWave=()=>{};drawWakeReview(wakeReviewSlopes);true');
+  await harborStill(send,dir,'dim-bow-off.png');
+ }finally{
+  await evaluate('addHarborBowWave=restoreBowSlope;drawWakeReview(wakeReviewSlopes);true');
+ }
+}
+
+function verifyWaterlinePatch(movie,dir,rect,off,minimum,label,on='wake-on.png',time=6){
  // Compare the same game time to both stills only where the effect was visible.
  function waterline(file,time){
   return execFileSync('ffmpeg',['-nostdin','-v','error',...(time?['-ss',String(time)]:[]),'-i',file,
    '-frames:v','1','-vf','crop='+rect,'-pix_fmt','gray','-f','rawvideo','pipe:1'],{timeout:30000});
  }
- const wet=waterline(path.join(dir,'wake-on.png')),dry=waterline(path.join(dir,off)),film=waterline(movie,6);
+ const wet=waterline(path.join(dir,on)),dry=waterline(path.join(dir,off)),film=waterline(movie,time);
  let visible=0,wetError=0,dryError=0;
  for(let i=0;i<wet.length;i++){
   if(Math.abs(wet[i]-dry[i])<5)continue;
@@ -97,4 +111,8 @@ export function verifyCopperfieldWake(movie,dir){
 
 export function verifyCopperfieldBow(movie,dir){
  return verifyWaterlinePatch(movie,dir,'112:44:572:490','bow-off.png',25,'breaking bow wave');
+}
+
+export function verifyDimBow(movie,dir){
+ return verifyWaterlinePatch(movie,dir,'80:40:424:504','dim-bow-off.png',12,'dim bow pressure ridge','dim-bow-on.png',10.25);
 }
