@@ -4,7 +4,7 @@ import {game} from '../scripts/play/seed-chapter.mjs';
 
 function visit(){
  const {run}=game();
- run(`arrive('Manchester');const state=p.saffronPatrols={system:p.system,next:0,wait:{}};
+ run(`arrive('Manchester');delete p.ironmereLightFreightSurvey;const state=p.saffronPatrols={system:p.system,next:0,wait:{}};
  const cargoShips=()=>world.filter(e=>!e.dead&&e.hudsonOrder?.freight);
  const crewOf=e=>world.filter(q=>!q.dead&&q.patrolGroup===e.patrolGroup&&q.saffronPatrol===e.saffronPatrol);
  const sample=(i,arrival,seed)=>{const z=ironmereLaneZones[i];flight.pos=V.add(z.center,[0,arrival?1300:0,0]);
@@ -47,7 +47,7 @@ test('a singleton launches from an available medium post within the source shell
  !probe(3499,false)&&probe(3500,false)&&probe(4000,false)&&!probe(4001,false)&&!probe(3501,true)&&probe(3499,true)`));
  assert.ok(r(`const group=probe(3550,false),e=createSaffronPatroller(route,route.fleet,7,7,0,0,false,port.pos.slice());
  const stops=['Birmingham Station','gate:New London'],freight=ironmereManifest(route,stops);
- e.hudsonOrder={stops,leg:0,end:stops[1],grade:4,job:'transport',freight};ironmereLaunchFromMoor(e,group);updateNpcPort(e,.1);updateNpcPort(e,1.7);
+ e.hudsonOrder={stops,leg:0,end:stops[1],grade:4,job:'transport',freight};ironmereLaunchFromPort(e,group);updateNpcPort(e,.1);updateNpcPort(e,1.7);
  const before=JSON.stringify([e.pos,e.vel,e.hudsonOrder,e.npcPort.age,e.cargo]);save();startPilot('free');const restored=cargoShips()[0];
  before===JSON.stringify([restored.pos,restored.vel,restored.hudsonOrder,restored.npcPort.age,restored.cargo])&&!restored.docked&&
  restored.npcPort.phase==='launch'&&restored.hudsonOrder.end===stops[1]`));

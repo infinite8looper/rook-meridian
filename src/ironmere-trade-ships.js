@@ -18,7 +18,7 @@ function ironmereTradeShip(route,pos,slot,seat){
   e=createRegionalTransport(faction,pos,slot);
   e.model=ironmereBowexTransport.model;e.vesselClass=ironmereBowexTransport.name;e.npcHull=ironmereBowexTransport;
  }else{
-  const fit=carrier?ironmereBowexFreighter:senior||faction===greyhavenMineOwner?greyhavenEscortFit:hudsonEscortFit;
+  const fit=carrier?ironmereBowexFreighter:senior||faction===greyhavenMineOwner||route.commercial&&route.freightKind==='freighter'&&route.carriers===2?greyhavenEscortFit:hudsonEscortFit;
   e=fitSaffronFighter(route.fleet,faction,pos,slot,fit);
   if(carrier){
    e.turretLoadout=Array(4).fill(e.turretLoadout[0]);

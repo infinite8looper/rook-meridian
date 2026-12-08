@@ -117,25 +117,26 @@ function drawIronmereLaneTraffic(request,state,maxShips=1){
  let created=0;
  while(created<maxShips){
   const draw=Math.random()*sum,transfer=draw<z.weights[0];
-  // The two earlier reserved families (freighter, and area defense where present)
-  // keep their shares even where the remainder of the regional chart is incomplete.
-  const transportAt=z.weights.slice(0,z.box?2:3).reduce((a,b)=>a+b,0);
-  if(!transfer&&(!p.ironmereCommercialSurvey||draw<transportAt||draw>=transportAt+z.weights[z.box?2:3]))break;
+  const lightAt=z.weights[0]+(z.box?0:z.weights[1]),heavyAt=lightAt+z.weights[z.box?1:2];
+  const light=draw>=lightAt&&draw<heavyAt,heavy=draw>=heavyAt&&draw<heavyAt+z.weights[z.box?2:3];
+  if(!transfer&&!(light&&p.ironmereCommercialSurvey&&p.ironmereLightFreightSurvey||heavy&&p.ironmereCommercialSurvey))break;
   const path=ironmereLaneRoutes[z.links[Math.floor(Math.random()*z.links.length)]];
-  const {route,count}=transfer?{route:path,count:3}:ironmereLaneManifest(z,path.tradeLane);
+  const {route,count}=transfer?{route:path,count:3}:ironmereLaneManifest(z,path.tradeLane,light?'freighter':'transport');
   const group=placeIronmereLaneGroup(request,route,sites,count);if(!group)break;
   const stops=ironmereTradeStops(route,group),id=state.next,fix=group.fix;
   const freight=route.commercial?ironmereManifest(route,stops):null;
   const local=dist(laneRoutePort(stops[1]).pos,group.seats[0])<dist(laneRoutePort(stops[0]).pos,group.seats[0]);
   for(const [n,pos] of group.seats.entries()){
    const e=createSaffronPatroller(route,route.fleet,state.next++,id,n,0,false,pos);
-   const job=transfer?['custody','escort_leader','escort'][n]:n<route.carriers?'transport':route.senior&&n===route.carriers?'escort_leader':'escort';
-   e.pilotLevel=job==='escort'?3:4;e.cargo=job==='transport'&&freight.good?{[freight.good]:799999}:{};
-   e.hudsonOrder={stops,leg:0,end:stops.at(-1),grade:e.pilotLevel,job,...(job==='transport'?{freight:{...freight}}:{}),
+   const carrier=!transfer&&n<route.carriers;
+   const job=transfer?['custody','escort_leader','escort'][n]:carrier?route.freightKind:route.senior&&n===route.carriers?'escort_leader':'escort';
+   e.pilotLevel=job==='escort'&&!(light&&route.carriers===2)?3:4;
+   e.cargo=carrier?ironmereCargoLoad(e,freight.good):{};
+   e.hudsonOrder={stops,leg:0,end:stops.at(-1),grade:e.pilotLevel,job,...(carrier?{freight:{...freight}}:{}),
     lane:!!group.entry||local,...(fix?{arrivalFix:fix}:{})};
    Object.assign(e,{yaw:group.yaw,pitch:group.pitch,roll:0,cruise:!fix?.buzz,vel:V.mul(group.axis,fix?.buzz?75:565)});
    if(group.fromGate){e.hudsonOrder.lane=false;e.cruise=false;e.vel=[0,0,0]}
-   if(group.dock)ironmereLaunchFromMoor(e,group);
+   if(group.dock)ironmereLaunchFromPort(e,group);
    if(group.entry)placeHudsonLaneShip(e,group.entry,group.exit,pos);
   }
   created+=count;

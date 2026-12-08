@@ -5,6 +5,7 @@
 const ironmereCompanies=['ironmereCourier','ironMiner','ironGateway','universal','ironPlanetform'];
 Object.assign(saffronFactions,{ironGateway:'Gateway Shipping',ironPlanetform:'Planetform, Inc.'});
 const ironmereTransportMix=[[25,25,25,25,0],[29,0,29,29,14],[25,25,25,25,0],[24,17,24,24,12],[29,0,29,29,14]];
+const ironmereFreighterMix=[[33,33,33,0,0],[40,0,40,0,20],[33,33,33,0,0],[31,22,31,0,16],[40,0,40,0,20]];
 const ironmereGoods=[
  'Alien Organisms|Basic Alloy|Beryllium|Boron|Construction Machinery|Consumer Goods|Diamonds|Engine Components|Fertilizer|Food Rations|Gold|H-Fuel|High-Temperature Alloy|Hydrocarbons|Luxury Consumer Goods|Luxury Food|Mining Machinery|MOX|Niobium|Optical Chips|Optronics|Oxygen|Pharmaceuticals|Polymers|Scrap Metal|Hull Panels|Light Arms|Super Alloy|Superconductors|Toxic Waste|Water',
  'Basic Alloy|Beryllium|Boron|Consumer Goods|Food Rations|Gold|H-Fuel|Hydrocarbons|Mining Machinery|MOX|Oxygen|Pharmaceuticals|Polymers|Scrap Metal|Super Alloy|Superconductors|Toxic Waste|Water',
@@ -36,22 +37,28 @@ function ironmereManifest(route,stops){
  else good=choose(demand[1].length?demand[1]:allowed);
  return {from,to,good,back};
 }
-function ironmereLaneManifest(zone,lane){
- const weights=ironmereTransportMix[ironmereLaneZones.indexOf(zone)];
+// FitCargoToHold reserves the first unit before dividing the remaining hold among picks.
+function ironmereCargoLoad(e,good){return good?{[good]:Math.floor(e.npcHull.cargo*.8)-1}:{}}
+function ironmereLaneManifest(zone,lane,kind='transport'){
+ const light=kind==='freighter',weights=(light?ironmereFreighterMix:ironmereTransportMix)[ironmereLaneZones.indexOf(zone)];
  let draw=Math.random()*weights.reduce((a,b)=>a+b,0);
  const fleet=ironmereCompanies[weights.findIndex(w=>w>0&&(draw-=w)<0)];
- const carriers=Math.random()<5/8?1:2,senior=Math.random()<.5;
- return {route:ironmereCommercialRoute(lane,fleet,carriers,senior),count:carriers+Number(senior)+Math.floor(Math.random()*(carriers===1?3:2))};
+ const singleChance=light?.5:5/8;
+ const carriers=Math.random()<singleChance?1:2,senior=Math.random()<.5;
+ return {route:ironmereCommercialRoute(lane,fleet,carriers,senior,kind),count:carriers+Number(senior)+Math.floor(Math.random()*(light||carriers===1?3:2))};
 }
-function ironmereCommercialRoute(lane,fleet,carriers,senior){
- const key='br02/lane-transport/'+[lane.first,fleet,carriers,Number(senior)].join('/');
+function ironmereCommercialRoute(lane,fleet,carriers,senior,kind='transport'){
+ const key='br02/lane-'+kind+'/'+[lane.first,fleet,carriers,Number(senior)].join('/');
  const saved=ironmereFreightSurvey.byKey.get(key);if(saved)return saved;
- const route={...ironmereConvoyRoute('transport',carriers,senior),key,tradeLane:lane,commercial:true,fleet,
+ const route={...ironmereConvoyRoute(kind,carriers,senior),key,tradeLane:lane,commercial:true,fleet,
   name:saffronFactions[fleet]+' freight flight',legs:[lane.rings.filter((_,i)=>i===0||i===lane.rings.length-1).map(([x,z])=>[x,0,z])]};
  ironmereFreightSurvey.byKey.set(key,route);return route;
 }
 for(const lane of ironmereTradeLanes)for(const fleet of ironmereCompanies)
- for(const n of [1,2])for(const senior of [true,false])ironmereCommercialRoute(lane,fleet,n,senior);
+ for(const n of [1,2])for(const senior of [true,false]){
+  ironmereCommercialRoute(lane,fleet,n,senior);
+  if(fleet!=='universal')ironmereCommercialRoute(lane,fleet,n,senior,'freighter');
+ }
 
 // Root-part medium mooring hardpoints and their outward DockPoint02 directions.
 // The third value is the original outer approach distance from that mount.
@@ -60,7 +67,7 @@ const ironmereMoorLayouts={
  'Sheffield Station':[-437.18,-291.91,-146.30,146.23,291.55,437.20].map(x=>[[x,-183.30,105.61],[0,0,1],550.29])
 };
 function ironmereMoorPort(port){return p?.system==='Manchester'&&p.ironmereCommercialSurvey&&Object.hasOwn(ironmereMoorLayouts,port.name)}
-function ironmereMoorShip(port,e){return ironmereMoorPort(port)&&!!e?.hudsonOrder?.freight}
+function ironmereMoorShip(port,e){return ironmereMoorPort(port)&&e?.hudsonOrder?.job==='transport'&&!!e.hudsonOrder.freight}
 function ironmereMoorSlot(port,e){
  const slots=ironmereMoorLayouts[port.name],other=world.filter(s=>s!==e&&!s.dead&&s.npcPort?.port===port.id&&s.hudsonOrder?.freight);
  const first=(e.patrolSlot||0)%slots.length;
@@ -92,27 +99,33 @@ function visitIronmereMoors(port,r){
  }
 }
 function ironmereDockArrival(request,route,sites){
- const lane=route.tradeLane;
+ const lane=route.tradeLane,small=route.freightKind==='freighter';
+ if(small&&request.arrival)return;
  for(const [i,name] of [lane.from,lane.to].entries()){
   const port=laneRoutePort(name);if(!port)continue;
   const gate=port.kind==='gate';
   if(gate&&request.arrival||!gate&&!ironmereMoorPort(port))continue;
   const d=dist(port.pos,request.pos);
-  if(d>4000||(request.arrival?d>3500:d<3500)||sites.some(at=>dist(at,port.pos)<10000))continue;
+  const withinRange=small?d<=2700:request.arrival?d<=3500:d>=3500&&d<=4000;
+  if(!withinRange||sites.some(at=>dist(at,port.pos)<10000))continue;
   if(gate){
    const b=V.basis(port.yaw,port.pitch,port.roll),pos=solarReleasePosition(port,b);
    if(world.some(e=>e!==port&&!e.dead&&!e.docked&&dist(e.pos,pos)<(e.r||0)+route.carrierRadius))continue;
    return {...hudsonGroupAt(route,pos,V.mul(b[2],-1),1),outward:!i,fromGate:true};
+  }
+  if(small){
+   if(portCorridorBusy(port)||world.some(e=>e.docked&&e.npcPort?.port===port.id&&!ironmereMoorShip(port,e)))continue;
+   return {...hudsonGroupAt(route,port.pos,V.basis(port.yaw)[2],1),outward:!i,dock:port};
   }
   const slot=ironmereMoorSlot(port,{patrolSlot:0});
   if(world.some(e=>!e.dead&&e.npcPort?.port===port.id&&e.hudsonOrder?.moor===slot))continue;
   return {...hudsonGroupAt(route,port.pos,V.basis(port.yaw)[2],1),outward:!i,dock:port,slot};
  }
 }
-function ironmereLaunchFromMoor(e,group){
+function ironmereLaunchFromPort(e,group){
  const {dock:port,slot}=group;
- Object.assign(e.hudsonOrder,{moor:slot,departingMoor:true,lane:false});
- const frame=ironmereMoorFrame(port,slot,e);
+ Object.assign(e.hudsonOrder,{...(slot!=null?{moor:slot}:{}),departingMoor:true,lane:false});
+ const frame=berthFrame(port,e);e.docked=slot==null;
  Object.assign(e,{pos:frame.inside,vel:[0,0,0],cruise:false,cruiseCharge:0,yaw:Math.atan2(-frame.axis[0],-frame.axis[2]),pitch:-Math.asin(frame.axis[1]),roll:-deckRoll(frame.basis),
   npcPort:{port:port.id,committed:true,ticket:++portQueueTicket,phase:'launchqueue',age:0,duration:0,axis:frame.axis,berthRoute:{frame}}});
 }

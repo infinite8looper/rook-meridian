@@ -290,10 +290,10 @@ function flyHudsonFreight(e,route,leader,dt){
 function hudsonFreightLaunch(e){
  const order=e.hudsonOrder;
  if(order.freight){
-  if(order.departingMoor){delete order.departingMoor;e.cargo=order.freight.good?{[order.freight.good]:799999}:{};return}
+  if(order.departingMoor){delete order.departingMoor;e.cargo=ironmereCargoLoad(e,order.freight.good);return}
   const load=order.freight;[load.good,load.back]=[load.back,load.good];[load.from,load.to]=[load.to,load.from];
  }
- if(order.stops){order.stops=order.stops.slice().reverse();order.end=order.stops.at(-1);order.lane=false;order.leg=0;e.cargo=order.freight?.good?{[order.freight.good]:799999}:{};return}
+ if(order.stops){order.stops=order.stops.slice().reverse();order.end=order.stops.at(-1);order.lane=false;order.leg=0;e.cargo=ironmereCargoLoad(e,order.freight?.good);return}
  order.end='gate';order.lane=!!order.port;if(order.port)order.pathFix=true;delete order.aligned;delete order.face;
  e.cargo=order.good?{[order.good]:order.job==='transport'?799999:63}:{};
 }

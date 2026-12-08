@@ -1,5 +1,9 @@
 # Rook Meridian handoff
 
+## December 8 · Ironmere internal freight berth
+
+The [Cleveland Bay freight survey](POSTGAME-PORTS.md#cleveland-bay-freight-and-the-internal-station-berth) covers five D4 encounter zones, the small-berth admission rule and the original company and formation mix. A chapter-13 Capstan launched from a surveyed Birmingham deck, took F2 to relay 10 and followed a laden Cleveland Bay through its internal berth and back into the Crownwell lane. The repeatable pilot is `dist/review/ironmere-clydesdales/webgl/pilot.json`; the neighboring WebGL and Canvas receipts record scanner readings, inbound and moored cold Continues, and the outbound relays. A separate save regression retains the previous two-pod traffic and its cargo until a fresh sector entry.
+
 ## December 8 · Ironmere commercial transports
 
 Two-pod commercial transports now cross the Birmingham and Sheffield commercial lanes, serve their medium mooring posts and carry goods selected for their employer and destination. The Chapter 13 Capstan pilot in `dist/review/ironmere-commercial-lanes/canvas/pilot.json` launched from a surveyed Birmingham deck, used F2 to reach relay 10, then scanned and joined a transport carrying 799,999 Food Rations. The WebGL pilot in the neighboring folder launched from BPA Newgate and was positioned beside the relay for observation. Either portable pilot opens in the classic slot of a separate browser profile. Both saves retained the scanned hauler after cold Continue. The same folders hold cockpit screenshots and receipts. The independent close view, `dist/review/ironmere-commercial-lanes/bow-coupling.png`, shows the coupling at Birmingham post C. Fifty-nine regional and berth tests passed. The remaining freighter, local-defense and armored corporate tickets are listed in the [commercial transport survey](POSTGAME-PORTS.md#commercial-transports-at-ironmere).
