@@ -54,7 +54,7 @@ function damagePilotGun(mount,damage,point){
   if(p.weaponStandby)delete p.weaponStandby[mount.key];
   notify(mount.label+' destroyed · '+U.guns[index].name);
  }
- burst(point,'#ffb879',after<=0?12:4,19);
+ if(point)burst(point,'#ffb879',after<=0?12:4,19);
  return Math.max(0,-after);
 }
 function hardpointKey(number){

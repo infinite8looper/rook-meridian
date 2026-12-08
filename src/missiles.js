@@ -38,7 +38,7 @@ function damagePilotLauncher(mount,damage,point){
   delete flight.rackShot;flight.rackNext=0;
   notify('Launcher destroyed · '+spec.name);
  }
- burst(point,'#ffb879',damage>=remaining?12:4,19);
+ if(point)burst(point,'#ffb879',damage>=remaining?12:4,19);
  return Math.max(0,damage-remaining);
 }
 function secondaryLockRange(spec){
