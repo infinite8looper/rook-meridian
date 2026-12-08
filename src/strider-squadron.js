@@ -14,6 +14,7 @@ function beginStriderFlight(){
  Object.assign(s,{phase:'assembly',poses:{},air:null,calls:['muster'],wait:0,age:0,squadron:{leg:0}});
 }
 function buildStriderSquadron(){
+ if(!p.port&&step()?.kind==='cruiserRun')buildStationGuard();
  const muster=passagePoint(5924,0,48057),basis=V.basis(striderYaw,0);
  for(let i=0;i<6;i++){
   const pos=mountToWorld(striderSlots[i],muster,basis,1);
@@ -138,7 +139,7 @@ function rememberRepairShips(){
  const scene=p?.paleRepairs;if(!scene||p.system!=='California'||!flight.paleRepairsLoaded)return;
  scene.ships=world.filter(e=>e.paleRepairRole&&!e.dead).map(e=>{
   const {paleRepairRole,name,model,r,scale,capital,returnCruiser,passSlot,fleetScreen,faction,vesselClass,maxHealth,shield,gunIndex}=e;
-  return {paleRepairRole,name,model,r,scale,capital,returnCruiser,passSlot,fleetScreen,faction,vesselClass,maxHealth,shield,gunIndex,...escortShipPose(e),berth:escortPortVisit(e)};
+  return {paleRepairRole,...(e.burnEpoch!==undefined?{burn:savedPaleGuardBurn(e)}:{}),name,model,r,scale,capital,returnCruiser,passSlot,fleetScreen,faction,vesselClass,maxHealth,shield,gunIndex,...escortShipPose(e),berth:escortPortVisit(e)};
  });
  const port=defenseStation();
  scene.dock=!p.port&&(flight.portRequest?.port===port.id||flight.auto===port.id&&flight.autoMode==='dock'||flight.sequence?.port===port&&flight.sequence.kind==='dock');
@@ -149,6 +150,7 @@ function restoreRepairShips(){
  for(const {berth,...pose} of scene.ships){
   const e=add('traffic',pose.name,pose.pos.slice(),{...pose,pos:pose.pos.slice(),vel:pose.vel.slice()});
   if(e.paleRepairRole==='kade')e.routeDestination=port.id;
+  if(e.paleRepairRole==='guard')ignitePaleGuard(e,pose.burn,5);
   if(berth)e.npcPort={...berth,port:port.id,ticket:++portQueueTicket};
  }
  flight.paleRepairsLoaded=true;

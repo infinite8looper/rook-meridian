@@ -60,7 +60,11 @@ function defenseShip(role,name,model,offset,options){
 function buildStationGuard(){
  const surveyed=p.mission.passage?.stationOrders;
  const offset=surveyed?[1454,54,-334]:[-220,65,115];
- return defenseShip('guard','CNS Bellwether · station guard',36,offset,{capital:true,vesselClass:'Station guard battleship',gunIndex:reliefGunIndex(),scale:25,r:55,health:720,shield:0,passSlot:0});
+ const guard=defenseShip('guard','CNS Bellwether · station guard',36,offset,{capital:true,vesselClass:'Station guard battleship',gunIndex:reliefGunIndex(),scale:25,r:55,health:720,shield:0,passSlot:0});
+ if(!p.port&&(step()?.kind==='cruiserRun'||step()?.stationDefense)){
+  const d=defenseState();ignitePaleGuard(guard,d.ships.guard?.burn,d.flagOnScene?5:0);
+ }
+ return guard;
 }
 const paleAttackWings=[[-10153,0,48282],[-9705,-83,49798],[-10121,316,49001]];
 const paleGunboats=[[-10942,25,48873],[-10899,0,48802],[-10700,0,48600]];
@@ -132,7 +136,7 @@ function buildDefense(){
 function saveDefense(){
  const d=p?.mission?.defense;if(!d||p.system!=='California')return;
  if(p.mission.sunwardFlight?.squadron&&step()?.stationDefense&&!p.port&&world.some(e=>e.defenseRole||e.returnRole))d.focus=paleBattleFocus(target());
- for(const e of world)if(e.defenseRole&&!e.dead)d.ships[e.defenseRole]={...storyCombatCondition(e),...(partialPaleChart()&&e.defenseRole!=='guard'?{stationApproach:e.stationApproach||false}:{}),pos:e.pos.slice(),vel:e.vel.slice(),health:e.health,shield:e.shield,yaw:e.yaw,pitch:e.pitch,roll:e.roll,fire:e.fire,torpCooldown:e.torpCooldown,pass:e.pass};
+ for(const e of world)if(e.defenseRole&&!e.dead)d.ships[e.defenseRole]={...storyCombatCondition(e),...(e.burnEpoch!==undefined?{burn:savedPaleGuardBurn(e)}:{}),...(partialPaleChart()&&e.defenseRole!=='guard'?{stationApproach:e.stationApproach||false}:{}),pos:e.pos.slice(),vel:e.vel.slice(),health:e.health,shield:e.shield,yaw:e.yaw,pitch:e.pitch,roll:e.roll,fire:e.fire,torpCooldown:e.torpCooldown,pass:e.pass};
  for(const e of world)if(e.torpedoSerial&&!e.dead){const t=d.torpedoes.find(q=>q.serial===e.torpedoSerial);if(t)t.pos=e.pos.slice()}
 }
 function defenseTarget(){
