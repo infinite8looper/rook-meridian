@@ -1,5 +1,12 @@
 # Rook Meridian handoff
 
+## December 8 · The Highfell ice cutter
+
+Take the Greyhaven gate to Highfell with a Capstan or an Anvil Expedition. The local Ports chart lists Crimson Crossing Meltworks. The shift opens its market on docking. Transfer camera, Cutter watch and Process skid show the working hull. The [WebGL cutter view](http://127.0.0.1:30841/highfell-water/webgl/highfell-water-cutter.webp) and [Canvas cutter view](http://127.0.0.1:30841/highfell-water/canvas/highfell-water-cutter.webp) were captured from the built game after fixing the ore colouring on ice. Rebuild either with `npm run previews -- --only highfell-water-cutter --output <directory>`, adding `--canvas` for the fallback.
+
+The Free Flight Capstan flew 18.18 km from the receiving gate, cold-restored the approach and bought water at three credits. [Flight receipt](http://127.0.0.1:30841/highfell-water/receipt.json). The independent Chapter 13 Canvas Anvil used the upper coupling and left at 490 m. Original saves keep their airborne coordinates until a clean return. The census across both modes now finds 36 of 57 physical industrial moorings. The [postgame survey](POSTGAME-PORTS.md#highfell-water-transfer) keeps the next sites and the separate field and traffic gaps. Repeat the berth tests with `node --test tests/highfell-excavator.test.mjs`.
+
+
 ## December 8 · Hearth blockade patrols
 
 New Chapter Four pilots meet eleven fully equipped Navy Breakwaters over Hearth. Four conditional relief flights bring the possible total to 31. The physical scanner, damaged cases, two-round missile rails, gun profiles and individual targets persist across Continue. The flight recipe rebuilds the cockpit scan from the current game. For a fresh verification, the [roster and clamp tests](../tests/hearth-cordon-fighters.test.mjs) cover the original seats, the four contingent replacements, stable saves and the legacy branch. Both renderers captured the patrol. The signed Chrome pilot reached the Academy with 89 hull on its second attempt. The Academy interchange’s own 12 pursuing fighters and their replacements remain a separate gameplay task. [Source and flight details](CAMPAIGN-REBUILD.md) · [Live cockpit scan](https://infinite8looper.github.io/rook-meridian/previews/m04-patrol-defender.webp)

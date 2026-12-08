@@ -31,14 +31,15 @@ function placeDrift31Extractors(restore,arrival){
    r:contactTree(mesh).radius,scale:1,pitch:i*Math.PI,faction:drift31Guild});
  }
 }
-function fittedProcessExcavator(serial){if(serial===152||serial===153||serial===161||serial===162)return true;return serial>=132&&serial<=137||serial>=141&&serial<=145}
+function fittedProcessExcavator(serial){if(serial===171||serial===152||serial===153||serial===161||serial===162)return true;return serial>=132&&serial<=137||serial>=141&&serial<=145}
 function iceExcavatorCameraSeat(port){
+ if(port.highfellRig)return highfellCutter.camera;
  if(port.ironRig)return ironmereExtractors.find(s=>s.slot===port.ironRig).camera;
  if(port.greyRig)return greyhavenExtractors.find(s=>s.slot===port.greyRig).camera;
  return port.cedarRig?drift31Extractors.find(s=>s.slot===port.cedarRig).camera:drift29CameraSeats[port.hollowRig];
 }
 function cedarProcessCamera(port){
- const b=V.basis(port.yaw),side=iceExcavatorCameraSeat(port)[0],slot=port.cedarRig||port.greyRig||port.ironRig,z=59+(slot%3)*3+side*(slot%2)*3;
+ const b=V.basis(port.yaw),side=iceExcavatorCameraSeat(port)[0],slot=port.walkerRig%10,z=59+(slot%3)*3+side*(slot%2)*3;
  const eye=mountToWorld([side*34,40,z+18],port.pos,b,1),detail=mountToWorld([side*24,19,z-1],port.pos,b,1);
  return lookAt(eye,detail,.94,b[1]);
 }
