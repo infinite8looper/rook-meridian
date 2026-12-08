@@ -272,7 +272,7 @@ function terminalSiteBodies(system){
  if(system!==p.system){
   // Crete is the ordinary primary with its surveyed radius expanded about its
   // landing ring. Its full position is known even at a neighboring terminal.
-  return system==='Omicron Gamma'&&p.outerHorizonSurvey?[outerHorizonSphere(ordinaryPrimaryOrbit)]:[];
+  return system==='Omicron Gamma'&&p.outerHorizonSurvey?[outerHorizonSphere(ordinaryPrimaryOrbit,system)]:[];
  }
  return world.filter(e=>!e.dead&&(e.kind==='planet'||e.kind==='station'||e.kind==='gate'))
   .concat(hazardZones.filter(z=>z.star));

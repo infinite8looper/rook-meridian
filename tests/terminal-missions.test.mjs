@@ -95,7 +95,7 @@ test('a fitted weapons platform holds its published coordinates through combat a
  const damaged=platform().health;save();doAction('slot:free');`);
  assert.ok(run("platform().structure&&platform().faction===posting.job.targetFaction&&dist(platform().pos,at)===0&&platform().health===damaged"));
  run(`const globe=world.find(e=>e.name==='Crete'),chartCenter=chartJumpHolePoint(posting.job.terminalZone.pos);
- if(dist(chartCenter,globe.pos)>=globe.r||dist(at,globe.pos)<=globe.r+1000||dist(at,chartCenter)>posting.job.terminalZone.radius)throw Error('Unplayable encounter fix');
+ if(dist(chartCenter,globe.pos)<=globe.r+1500||dist(at,globe.pos)<=globe.r+1000||dist(at,chartCenter)>1000)throw Error('Unplayable encounter fix');
  const ordinary=makeEnemy(V.add(at,[0,0,300]),false,1),ordinaryFee=p.credits;
  ordinary.faction=posting.job.targetFaction;hurt(ordinary,100000,100000,'laser',true);
  if(!ordinary.dead||p.credits!==ordinaryFee+85+p.chapter*12)throw Error('Ordinary reward changed');
@@ -111,7 +111,7 @@ test('a fitted weapons platform holds its published coordinates through combat a
 
 test('fully enclosed sites are omitted before sale and a prior signed flight is lifted to the surface once',()=>{
  const {run}=terminal('free','Omicron Gamma','Crete');
- run(`p.rep.Corsairs=60;const source=dispatchObjectiveSites(p.system);
+ run(`delete p.gammaOrbitSurvey;spawnLocal();p.rep.Corsairs=60;const source=dispatchObjectiveSites(p.system);
  const covered=source.filter(q=>/zone_Hi02_destroy_vignette_[123]$/.test(q.id));
  if(covered.length!==3||covered.some(q=>terminalSiteFix(q,p.system)))throw Error('Buried local site eligible');
  const job=findPosting(j=>j.terminalType==='installation');signPosting(job);
