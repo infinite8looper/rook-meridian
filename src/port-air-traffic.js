@@ -112,12 +112,12 @@ function harborHullOutline(mesh){
  }
  harborHullProfiles.set(mesh,out);return out;
 }
-function paintHarborFlightShadow(scene,time,g){
+function paintHarborAircraftOnWater(scene,time,g){
  const air=scene.surfaceFlight;if(!air||!scene.water)return;
- const outline=harborHullOutline(shipMesh(air.model)).map(vertex=>{
-  const p=mountToWorld(vertex,air.pos,air.basis,air.scale);
-  return harborAirPhoto(air.route,[p[0],-p[1],p[2]]);
- });
+ const hull=harborHullOutline(shipMesh(air.model)).map(vertex=>mountToWorld(vertex,air.pos,air.basis,air.scale));
+ const silhouette=hull.map(([x,y,z])=>[...harborAirPhoto(air.route,[x,y,z]),harborAirPhoto(air.route,[x,0,z])[1]]);
+ paintHarborCastShadow(g,scene.water,silhouette);
+ const outline=hull.map(([x,y,z])=>harborAirPhoto(air.route,[x,-y,z]));
  const bottom=Math.max(...outline.map(p=>p[1])),top=Math.min(...outline.map(p=>p[1]));
  const left=Math.min(...outline.map(p=>p[0]))-5,right=Math.max(...outline.map(p=>p[0]))+5;
  if(bottom<scene.band.top/scene.sy||top>(scene.band.top+scene.band.strip.height)/scene.sy)return;

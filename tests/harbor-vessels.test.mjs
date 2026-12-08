@@ -43,3 +43,25 @@ test('the bowed hulls, reflected sections and stern emitters use the water pose 
   })()`));
  }
 });
+
+test('harbor shadows follow the painted sun, stay at the waterline, and clip before they cross the camera',()=>{
+ const {run}=game();
+ for(const key of ['industrial','ember-rest']){
+  const result=run(`(()=>{
+   const profile=portAtmospheres[${JSON.stringify(key)}],s=profile.waterSurvey;
+   const sunX=s.sun*profile.size[0],bottom=profile.size[1];
+   const x=sunX-180,foot=s.horizon+42,tip=foot-10;
+   const base=[[x-3,foot,foot],[x,tip,foot],[x+3,foot,foot]];
+   const cast=(v,dx=0)=>harborSolarOutline(v,sunX+dx,s.sunY,s.horizon,bottom);
+   const full=cast(base),left=cast(base,-s.sunRadius),right=cast(base,s.sunRadius);
+   const throughCamera=cast([base[0],[x,foot-90,foot],base[2]]);
+   const outside=cast(base.map(([u,v,f])=>[u,v-90,f]));
+   return {grounded:full[0][0]===x-3&&full[0][1]===foot&&full[2][0]===x+3,
+    downSun:full[1][0]<x&&full[1][1]>foot&&Math.abs((full[1][0]-sunX)*(tip-s.sunY)-(full[1][1]-s.sunY)*(x-sunX))<1e-7,
+    penumbra:left[0][0]===right[0][0]&&left[1][0]>right[1][0],
+    clipped:throughCamera.length===4&&throughCamera.every(p=>p.every(Number.isFinite)&&p[1]<=bottom)&&throughCamera.some(p=>p[1]===bottom),
+    outside:outside.length};
+  })()`);
+  assert.deepEqual({...result},{grounded:true,downSun:true,penumbra:true,clipped:true,outside:0});
+ }
+});

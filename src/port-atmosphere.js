@@ -220,9 +220,42 @@ function prepareHarborMirror(b,tile,sx,sy){
   g.setTransform(1,0,0,-squeeze,0,seam-top+squeeze*length);
   g.drawImage(tile.sheet,col,0,1,length,col,0,1,length);
  }
- const shade=motionCanvas(sheet.width,height),ink=shade.getContext('2d');
- ink.drawImage(sheet,0,0);ink.globalCompositeOperation='source-in';ink.fillStyle='#172529';ink.fillRect(0,0,sheet.width,height);
- return {sheet,shade,top:top/sy};
+ return {sheet,top:top/sy};
+}
+// Project the hull away from the painted sun onto the horizontal water. Each
+// silhouette point carries the image height of the water directly beneath it.
+// Clip rays at the near edge of the water before perspective division: a low
+// sun frequently sends an aircraft's whole shadow behind the quay camera.
+function harborSolarOutline(vertices,sunX,sunY,horizon,bottom){
+ const clipped=[];
+ const rays=vertices.map(([x,y,foot])=>{
+  const t=Math.max(0,foot-y)/(horizon-sunY);
+  return [x-t*sunX,y-t*sunY,1-t];
+ });
+ let previous=rays.at(-1);
+ for(const current of rays){
+  const before=bottom*previous[2]-previous[1],after=bottom*current[2]-current[1];
+  if((before>=0)!==(after>=0)){
+   const t=before/(before-after);
+   const w=previous[2]+t*(current[2]-previous[2]);
+   clipped.push([(previous[0]+t*(current[0]-previous[0]))/w,bottom]);
+  }
+  if(after>=0)clipped.push([current[0]/current[2],current[1]/current[2]]);
+  previous=current;
+ }
+ return clipped;
+}
+function paintHarborCastShadow(g,water,vertices){
+ const {sun,sunY,sunRadius,horizon}=water.survey,bottom=(water.y+water.height)/water.sy;
+ // Sample the center and four edges of the disc. They meet along a grounded
+ // hull and separate toward a mast top or a high wing.
+ g.save();g.fillStyle='rgba(25,34,44,.037)';
+ for(const [dx,dy] of [[0,0],[-1,0],[1,0],[0,-1],[0,1]]){
+  const ring=harborSolarOutline(vertices,sun*water.pw+dx*sunRadius,sunY+dy*sunRadius,horizon,bottom);
+  if(ring.length<3)continue;
+  g.beginPath();ring.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](x,y));g.closePath();g.fill();
+ }
+ g.restore();
 }
 function paintHarborWake(g,b,time,current,water){
  const present=current&&harborWaterline(b,current,b.stern),rate=3.5,now=Math.floor(time*rate);
@@ -264,11 +297,6 @@ function paintHarborReflection(g,b,p,t,sx,sy,water){
  const {tile,mirror}=b,left=tile.x/sx-b.anchor[0],top=mirror.top-b.anchor[1];
  const width=mirror.sheet.width/sx,height=mirror.sheet.height/sy;
  g.save();g.translate(p.x,p.y);g.rotate(p.pitch);g.scale(p.size,p.size);
- if(water){
-  const away=(p.x/water.pw-water.survey.sun)*1.4;
-  g.save();g.transform(1,0,away,1,0,0);g.globalAlpha=.19;
-  g.drawImage(mirror.shade,left,top,width,height);g.restore();
- }
  const field=[0,0,0],rows=mirror.sheet.height,step=Math.max(1,Math.round(.85*sy));
  for(let row=0;row<rows;row+=step){
   const y=top+row/sy,depth=row/rows;
@@ -291,7 +319,14 @@ function paintHarborReflection(g,b,p,t,sx,sy,water){
 function paintHarborVessel(scene,time,g){
  const {boat:b,sx,sy,band}=scene,p=harborVesselPose(b,time,scene.water),ink=band.waterInk;
  ink.clearRect(0,0,band.wash.width,band.wash.height);ink.save();ink.translate(0,-band.top);ink.scale(sx,sy);
- if(scene.surfaceFlight&&typeof paintHarborFlightShadow==='function')paintHarborFlightShadow(scene,time,ink);
+ if(scene.surfaceFlight)paintHarborAircraftOnWater(scene,time,ink);
+ if(p&&scene.water){
+  const vertices=b.outline.map(([x,y])=>{
+   const point=harborWaterline(b,p,[x,y]),foot=harborWaterline(b,p,[x,harborHullDepth(b,x)]);
+   return [point[0],point[1],foot[1]];
+  });
+  paintHarborCastShadow(ink,scene.water,vertices);
+ }
  if(p)paintHarborReflection(ink,b,p,time,sx,sy,scene.water);
  paintHarborWake(ink,b,time,p,scene.water);ink.restore();
  if(scene.water){

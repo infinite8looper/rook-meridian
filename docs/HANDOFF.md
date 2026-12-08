@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 7 · Light, water and moving harbor traffic
+
+Regenerate `copperfield-harbor-watch` and `ember-rest-harbor-watch` from gameplay. Both local 12-second review clips are in `dist/review/harbor-sun-frozen/`. Desktop WebGL and phone Canvas close-ups are in `/private/tmp/rook-physical-sun-check/`. Review the stern and the sunward edge of the reflections at ordinary speed. The [motion guide](BACKGROUND-MOTION.md#cast-shadows-on-a-painted-waterfront) explains the surveyed waterline, source shadows, plume direction and the three observation points for each new painting. The hulls remain cutouts, so a shot that takes the camera around a boat needs additional modeled or photographed sides. The Senet human scene still needs Jeremy’s visual sign-off before applying that scene process elsewhere.
+
+Harbor hull and wake alignment landed at `cdd4f59e` and plume advection at `371d7416`. The public Pages receipt verified `193063a4` on December 7, before these changes. The Pale Reach development checkpoint is `fc51ae1a`. A pre-fix Greyfin at 42.07 km recovered from a previously issued save without changing the pilot, combat roster or current poses, then flew to its proper berth. Native evidence is in `/private/tmp/rook-m03-partial/receipt.json`. Development also has Texas’s corrected 72-cylinder regression at `369cd767` and a gallery scheduler based on measured capture times at `036a68e9`.
+
 ## December 7 · Pale Reach relief and the station’s original chart
 
 The modern chapter-three pilot launched from Copper Reach, flew to Greyfin with F2, joined via F4, heard the distress call and accompanied the squadron to Pale Reach. Three bombers entered on the flagship’s clock. A cold Continue preserved their positions and the cruisers’ target assignments. Kade and Strider have new prerecorded calls for the first gunboat loss and the approaching bombers. The [campaign ledger](CAMPAIGN-REBUILD.md#pale-reach-bomber-orders-and-targeting) records the original triggers, marker behavior and screenshot recipe. Read `tests/pale-reach-legacy-chart.test.mjs`, `tests/pale-reach-marks.test.mjs` and `tests/pale-relief-orders.test.mjs` before changing this encounter.
