@@ -5,21 +5,25 @@ function buildArmoredTransport({mesh,quad,cap,wearQuad,tube,engine,mix},fixtures
   const band=livery?mix(plate,livery,.22):'#b9af83';
   const lerp=(a,b,t)=>a.map((n,i)=>n+(b[i]-n)*t);
   const lift=(p,n,d)=>p.map((v,i)=>v+n[i]*d);
+  function cutBacking(face,n,first,depth){
+    const axis=n.map(Math.abs).indexOf(Math.max(...n.map(Math.abs)));
+    const u=(axis+1)%3,v=(axis+2)%3;
+    const center=face.reduce((s,p)=>s.map((x,k)=>x+p[k]/face.length),[0,0,0]);
+    const sides=face.map((a,i)=>{
+      const b=face[(i+1)%face.length],du=b[u]-a[u],dv=b[v]-a[v];
+      const side=p=>du*(p[v]-a[v])-dv*(p[u]-a[u]);
+      const sign=Math.sign(side(center));return p=>sign*side(p);
+    });
+    const low=face[0].map((_,k)=>Math.min(...face.map(p=>p[k]))-depth);
+    const high=face[0].map((_,k)=>Math.max(...face.map(p=>p[k]))+depth);
+    panels.push({first,n,sides,low,high,origin:face[0],depth});
+    return {center,axis};
+  }
   function panel(points,color,inside,wear=false,emission=0){
     const first=m.p.length,face=points.map(model);
     if(wear)wearQuad(m,...face,color,model(inside));
     else quad(m,...face,color,emission,model(inside));
-    const n=m.n.slice(first,first+3),axis=n.map(Math.abs).indexOf(Math.max(...n.map(Math.abs)));
-    const u=(axis+1)%3,v=(axis+2)%3;
-    const center=face.reduce((s,p)=>s.map((x,k)=>x+p[k]/4),[0,0,0]);
-    const sides=face.map((a,i)=>{
-      const b=face[(i+1)%4],du=b[u]-a[u],dv=b[v]-a[v];
-      const side=p=>du*(p[v]-a[v])-dv*(p[u]-a[u]);
-      const sign=Math.sign(side(center));return p=>sign*side(p);
-    });
-    const low=face[0].map((_,k)=>Math.min(...face.map(p=>p[k]))-.13/15);
-    const high=face[0].map((_,k)=>Math.max(...face.map(p=>p[k]))+.13/15);
-    panels.push({first,n,sides,low,high,origin:face[0]});
+    const n=m.n.slice(first,first+3),{axis,center}=cutBacking(face,n,first,.13/15);
     const inset=face.map(p=>p.map((v,k)=>k===axis?v-Math.sign(n[k])*.14/(15*Math.abs(n[k])):v));
     const interior=lerp(center,inset.reduce((s,p)=>s.map((x,k)=>x+p[k]/4),[0,0,0]),.5);
     for(let j=0;j<face.length;j++){
@@ -187,12 +191,24 @@ function buildArmoredTransport({mesh,quad,cap,wearQuad,tube,engine,mix},fixtures
   for(const [i,{surface,normal,basis}] of fixtures.entries()){
     const foot=surface.map(n=>15*n),p=h=>lift(foot,normal,h);
     const r=i<4?.72:.61;
-    rod(p(-.91),p(-.15),r*1.16,r,joint,12);
-    rod(p(-.15),p(-.022),r,r*.92,alloy,12);
-    rod(p(-.022),p(0),r*.82,r*.82,i===9?flank:frame,12);
-    for(const [x,z] of [[.69,.47],[-.69,.47],[.69,-.47],[-.69,-.47]]){
+    // Machine the flange as one shell. Hidden disks inside a stack of closed
+    // cylinders can sort ahead of the visible cover in the Canvas painter.
+    const ring=(h,radius)=>Array.from({length:12},(_,k)=>{
+      const a=(k+.5)*Math.PI/6;
+      return model(lift(lift(p(h),basis[0],radius*Math.cos(a)),basis[2],radius*Math.sin(a)));
+    });
+    const rings=[[-.91,1.16],[-.15,1],[-.022,.92],[-.022,.82],[0,.82]].map(([h,w])=>ring(h,w*r));
+    cutBacking(ring(0,.88*r),normal,m.p.length,.24/15);
+    const inner=model(p(-.50));
+    for(let j=1;j<rings.length;j++)for(let k=0;k<12;k++){
+      const next=(k+1)%12;
+      quad(m,rings[j-1][k],rings[j-1][next],rings[j][next],rings[j][k],
+        [joint,alloy,alloy,frame][j-1],0,inner);
+    }
+    cap(m,rings.at(-1),i===9?flank:frame,0,inner);
+    for(const [x,z] of [[.78,.41],[-.78,.41],[.78,-.41],[-.78,-.41]]){
       const at=lift(lift(p(-.034),basis[0],x*r),basis[2],z*r);
-      rod(at,lift(at,normal,.030),.043,.040,frame,5);
+      rod(at,lift(at,normal,.026),.029,.026,frame,6);
     }
   }
   inlayArmoredPanels(m,panels);
@@ -225,7 +241,7 @@ function inlayArmoredPanels(m,panels){
     for(const panel of panels){
       if(panel.first<=i||dot(panel.n,n)<.985||low.some((v,k)=>v>panel.high[k]||high[k]<panel.low[k]))continue;
       const depth=dot(n,delta(panel.origin,a));
-      if(depth<-.004/15||depth>.13/15)continue;
+      if(depth<-.004/15||depth>panel.depth)continue;
       const next=[];
       for(const patch of fragments){
         let overlap=patch;const outside=[];

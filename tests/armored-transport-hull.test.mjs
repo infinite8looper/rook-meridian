@@ -22,3 +22,16 @@ test('each fitted carriage seat and the empty tenth cover are flush to the rende
   assert.equal(distances.length,10);
   for(const [i,d] of distances.entries())assert.ok(Math.abs(d-2)<.001,'Mount '+(i+1)+' at '+d+' m');
 });
+
+test('the exposed forward shoulder covers are continuous plates over the hollow sockets',()=>{
+  const {run}=game();
+  const clear=run(`const carrier=Models.ship(32);
+    [4,5].every(slot=>{
+      const {surface,normal,basis}=carrier.armoredTransportFixtures[slot];
+      return [-.30,0,.30].every(x=>{
+        const inside=V.add(V.add(surface,V.mul(normal,-.003/15)),V.mul(basis[0],x/15));
+        return !meshContact(carrier,inside,V.mul(normal,-1),.60/15);
+      });
+    })`);
+  assert.ok(clear);
+});
