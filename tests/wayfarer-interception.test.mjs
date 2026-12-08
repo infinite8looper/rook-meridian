@@ -79,7 +79,7 @@ test('an incoming cutter casualty and the pending exchange survive the early vic
  run(`u.sent=u.hail=u.battle=s.engaged=true;u.battleAt=s.age;
  u.heard.push('answerWrit','shelter');u.aidContact=true;u.calls.length=0;
  for(const e of outlawGroup().filter(e=>e.outlawFoe))hurt(e,1e6,1e6,'laser',false);
- u.joined=true;hurt(outlawShip('cutter1'),1e6,1e6,'laser',false);
+ u.firstShot=u.joined=true;hurt(outlawShip('cutter1'),1e6,1e6,'laser',false);
  u.heard.push('invite');updateOutlaw(.05);
  const transferred=p.mission.step===5&&p.lanternMissing.includes('cutter1')&&!world.some(e=>e.lanternGuide==='cutter1');
  u.heard.push('decline');updateLanternClearance(.05);
@@ -89,4 +89,39 @@ test('an incoming cutter casualty and the pending exchange survive the early vic
  `);
  assert.ok(run('transferred'));
  assert.ok(run('followup&&oldBerth'));
+});
+
+test('the surveyed warrant leader and cutters retain their source hull floors until the physical hail and Lantern reply',()=>{
+ const run=intercept();run(`
+ const impact=(e,player=false)=>hurt(e,1e5,1e5,'laser',player);
+ const lead=outlawShip('wing0');u.sent=true;impact(lead);
+ const warrantBefore=lead.health;flight.pos=V.add(lead.pos,[1999,0,0]);updateOutlaw(.01);impact(lead);
+ const warrantAfter=lead.dead;
+ u.joined=u.battle=true;
+ const crew=outlawGroup().filter(e=>e.outlawRole.startsWith('cutter'));
+ for(const e of crew)impact(e);const first=crew.map(e=>e.health);
+ crew[1].health=7;impact(crew[1],true);const below=crew[1].health;
+ for(const e of outlawGroup().filter(e=>e.outlawFoe))impact(e);
+ u.heard.push('invite');updateOutlaw(.05);
+ const guides=world.filter(e=>e.lanternGuide),mate=guides.find(e=>e.lanternGuide==='cutter1');
+ u.berthOpen=true; // Room access and the completed control transmission are independent.
+ for(const e of guides)impact(e);const approaching=guides.map(e=>[e.lanternGuide,e.maxHealth,e.health,e.dead||false]);
+ u.heard.push('mineClear');updateLanternClearance(.05);impact(mate);
+ const released=u.berthOpen&&mate.dead&&p.lanternMissing.includes('cutter1');`);
+ assert.equal(run('warrantBefore'),1.3);assert.ok(run('warrantAfter'));
+ assert.deepEqual([...run('first')],[49,23,23,23]);assert.equal(run('below'),7);
+ assert.deepEqual(JSON.parse(run('JSON.stringify(approaching)')),[['cutter0',490,49,false],['kade',630,63,false],['cutter1',230,7,false],['cutter2',230,23,false],['cutter3',230,23,false]]);
+ assert.ok(run('released'));
+});
+
+test('a recorded missing cutter stays missing after Continue and an early pilot attack still opens the casualty branch',()=>{
+ const run=intercept();run(`
+ const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ u.sent=true;hurt(outlawShip('wing0'),1e5,1e5,'laser',true);const challenged=u.firstShot&&u.battle&&!outlawShip('wing0');
+ u.joined=true;hurt(outlawShip('cutter2'),1e5,1e5,'laser',false);save();startPilot('classic');
+ const active=outlawState(),early=active.ice.firstShot&&!outlawShip('cutter2')&&active.lost.includes('cutter2');
+ delete active.ice.firstShot;save();startPilot('classic');const previous=outlawState();
+ const retainedMissing=!outlawShip('cutter2')&&previous.lost.includes('cutter2');
+ const other=outlawShip('cutter1');hurt(other,1e5,1e5,'laser',false);`);
+ assert.ok(run('challenged&&early&&retainedMissing&&other.health===23&&!other.dead'));
 });

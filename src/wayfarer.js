@@ -372,7 +372,7 @@ function buildLanternApproach(){
  for(const [role,name,model] of guides){
   if(s?.lost.includes(role))continue;
   const pose=s?.ships[role]||{},slot=role==='kade'?1:role==='cutter2'?2:role==='cutter1'?3:role==='cutter3'?4:0;
-  const guide=add('traffic',name,pose.pos||forwardPoint(90+slot*50,42*slot,30),{...pose,mission:true,lanternGuide:role,guideSlot:slot,model,scale:3,r:8,
+  const guide=add('traffic',name,pose.pos||forwardPoint(90+slot*50,42*slot,30),{...(s?.ice?{maxHealth:icePilotHull(role),health:icePilotHull(role),shield:110}:{}),...pose,mission:true,lanternGuide:role,guideSlot:slot,model,scale:3,r:8,
    faction:role==='kade'?'Liberty Security Force':'Lane Hackers',routeDestination:port.id});
   if(pose.portVisit){
    guide.npcPort={...pose.portVisit,port:port.id};

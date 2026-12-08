@@ -201,7 +201,7 @@ test('a Wayfarer pilot can fire early, lose the wing beyond six kilometres and r
 });
 
 test('Lantern counts all four incoming cutters and remembers a missing pilot through the repair room and relaunch',()=>{
- const run=wayfarerWarrantPilot();run(`u.hail=u.sent=u.battle=s.engaged=u.joined=true;
+ const run=wayfarerWarrantPilot();run(`u.firstShot=u.hail=u.sent=u.battle=s.engaged=u.joined=true;
  const last=outlawShip('cutter3');hurt(last,1e5,1e5,'laser',false);
  for(const foe of outlawGroup().filter(e=>e.outlawFoe))hurt(foe,1e5);
  for(let i=0;i<80&&outlawStage()==='hunters';i++){updateRadio(1);updateOutlaw(1)}
@@ -251,7 +251,7 @@ test('a cutter bound for the Lantern berth steers around a pilot holding on its 
 });
 
 test('Lantern flashes once per survivor, accepts a cockpit signal inside the cloud and keeps the lookout in the notebook',()=>{
- const run=wayfarerWarrantPilot();run(`u.hail=u.sent=u.battle=s.engaged=u.joined=true;
+ const run=wayfarerWarrantPilot();run(`u.firstShot=u.hail=u.sent=u.battle=s.engaged=u.joined=true;
  hurt(outlawShip('cutter3'),1e5,1e5,'laser',false);for(const foe of outlawGroup().filter(e=>e.outlawFoe))hurt(foe,1e5);
  for(let i=0;i<80&&outlawStage()==='hunters';i++){updateRadio(1);updateOutlaw(1)}
  const port=laneRoutePort('Mactan Base'),guide=world.find(e=>e.lanternGuide==='kade');

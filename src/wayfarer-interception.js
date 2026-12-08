@@ -18,18 +18,36 @@ function clearIcePatrols(fix){
 }
 function buildIceInterception(s){
  const u=s.ice;clearIcePatrols(laneRoutePort('gate:New York').pos);
- outlawActor('kade','Nami Kade',6,[-8401,5,-10870],630,'Liberty Security Force',false,{icePilot:true});
+ outlawActor('kade','Nami Kade',6,[-8401,5,-10870],icePilotHull('kade'),'Liberty Security Force',false,{icePilot:true});
  if(!u.muster)return;
  iceWings.forEach((fix,pair)=>{
   const hunter=pair<4,heading=hunter?[.9452,.0022,.3264,.002]:[.9126,.0165,.4085,-.0094];
   const {position,yaw,pitch}=surveyFormation(fix,heading,(x,y,z)=>[x,y,z]);
   for(let slot=0;slot<2;slot++){
    const index=(hunter?pair:pair-4)*2+slot;
-   outlawActor((hunter?'wing':'cutter')+index,hunter?writNames[index]:lanternPilots[index],hunter?18:index?24:25,
-    position(slot?[-45,0,14]:[0,0,0]),hunter?130:index?230:490,hunter?'Bounty Hunters Guild':'Lane Hackers',hunter,
+   const role=(hunter?'wing':'cutter')+index;
+   outlawActor(role,hunter?writNames[index]:lanternPilots[index],hunter?18:index?24:25,
+    position(slot?[-45,0,14]:[0,0,0]),icePilotHull(role),hunter?'Bounty Hunters Guild':'Lane Hackers',hunter,
     {yaw,pitch,icePilot:true,icePair:pair,passSlot:index,...(hunter?{gunIndex:2,gunSlots:2,turretSlots:0,fitClass:2}:{})});
   }
  });
+}
+function icePilotHull(role){
+ if(role==='kade')return 630;
+ if(role==='cutter0')return 490;
+ return role.startsWith('cutter')?230:130;
+}
+function protectIceHull(e,previousHull){
+ const u=p.mission?.outlaw?.ice,role=e.outlawRole||e.lanternGuide;
+ if(!u||!role)return;
+ let fraction=0;
+ if(u.firstShot){
+  // A pilot who challenges the warrant can already lose cutters in the battle.
+  if(e.icePilot&&(role==='kade'||role==='cutter0'||!e.outlawFoe&&!u.joined))fraction=.1;
+ }else if(role==='kade'||role.startsWith('cutter')&&!u.heard.includes('mineClear'))fraction=.1;
+ else if(role==='wing0'&&u.sent&&!u.hail)fraction=.01;
+ // Original SetInvincible caps hull loss. It never repairs pre-existing damage.
+ if(fraction)e.health=Math.max(e.health,Math.min(previousHull,e.maxHealth*fraction));
 }
 function iceOpponent(e,s){
  const u=s.ice;if(!u.battle)return null;
