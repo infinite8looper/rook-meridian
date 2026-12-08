@@ -1,10 +1,12 @@
 // Each subject and mission comes from the game. A renamed or missing subject fails the capture.
 const flight=(options={})=>({kind:'documentation',...options});
+const furnaceView=options=>flight({nativePixels:true,viewport:{width:1440,height:900},...options});
 const contract=(job,options)=>flight({job,...options});
 const story=(chapter,stage,subject,options)=>flight({chapter,stage,subject,...options});
 const expedition=(chapter,leg,subject,options)=>flight({chapter,leg,subject,...options});
 export const documentationScenes={
  'golden-hollow-landing-berths':flight({planetRing:'traffic',nativePixels:true,viewport:{width:1680,height:1050}}),
+ 'rift-11-inbound-traffic':furnaceView({furnaceArrival:true}),
  'golden-hollow-docking-clearance':flight({planetRing:'cockpit',nativePixels:true,viewport:{width:1440,height:900}}),
  'slate-command-hunter':flight({regionalResident:'wreck',port:'Battleship Platte'}),
  'cobalt-station-mess':flight({regionalResident:'room',port:'Trenton Outpost'}),
@@ -66,12 +68,12 @@ export const documentationScenes={
  'assay-bond-vault':flight({system:'Omega-7',corporateFreight:'vault'}),
  'five-bells-correspondence':flight({system:'Omega-7',freightCorrespondence:true}),
  'rift-11-watch-under-fire':flight({system:'Omega-11',port:'Freital Base',furnaceWatch:1,watchAlarm:true}),
- 'rift-11-warrant-flight':flight({system:'Omega-11',furnacePatrol:'bw04/bounty2'}),
+ 'rift-11-warrant-flight':furnaceView({system:'Omega-11',furnacePatrol:'bw04/bounty2',cockpitOffset:[-24,7,22]}),
  'rift-11-diamond-quay':flight({system:'Omega-11',diamondDispatch:'moor'}),
  'rift-11-diamond-vault':flight({system:'Omega-11',diamondDispatch:'vault'}),
- 'rift-11-rim-picker':flight({system:'Omega-11',furnaceArea:'Riemen_Von_Rohe',areaKind:'scavenger',areaFix:[16300,0,533]}),
- 'rift-11-fold-watch':flight({system:'Omega-11',furnaceArea:'omega5_hole',areaKind:'defend',areaFix:[-26100,0,-9400]}),
- 'rift-11-black-salt-run':flight({system:'Omega-11',furnacePacket:'bw04/hessians2'}),
+ 'rift-11-rim-picker':furnaceView({system:'Omega-11',furnaceArea:'Riemen_Von_Rohe',areaKind:'scavenger',areaFix:[16300,0,533],cockpitOffset:[-19,12,16]}),
+ 'rift-11-fold-watch':furnaceView({system:'Omega-11',furnaceArea:'omega5_hole',areaKind:'defend',areaFix:[-26100,0,-9400],cockpitOffset:[24,8,-25]}),
+ 'rift-11-black-salt-run':furnaceView({system:'Omega-11',furnacePacket:'bw04/hessians2',cockpitOffset:[21,9,24]}),
  'rift-11-company-flight':flight({system:'Omega-11',furnacePatrol:'bw04/daumann2'}),
  'rift-11-brindle-eye':flight({system:'Omega-11',port:'Freital Base',furnaceWatch:1}),
  'rift-11-wire-saint':flight({system:'Omega-11',port:'Solarius Station',walkerRig:104}),

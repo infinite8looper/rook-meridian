@@ -108,6 +108,27 @@ function documentationPreview(scene,pointShip){
   return ()=>renderMotorPool(0);
  }
  const frame=()=>{renderFlightFrame(1/60);updateHUD()};
+ if(scene.furnaceArrival){
+  p=newPilot('free');p.system='Omega-5';p.port=null;spawnLocal();enterFlight();
+  const mouth=world.find(e=>e.kind==='hole'&&e.destination==='Omega-11');
+  const axis=V.basis(mouth.yaw,mouth.pitch||0)[2];
+  flight.pos=V.sub(mouth.pos,V.mul(axis,500));pointShip(axis);focusId=mouth.id;
+  flight.vel=[0,0,0];flight.speed=flight.throttle=0;keyFlight('F3',{});
+  for(let i=0;i<4200&&(p.system!=='Omega-11'||transit);i++){worldClock+=1/60;updateFlight(1/60)}
+  const crew=world.filter(e=>!e.dead&&(e.saffronPatrol||e.walkerPacket||e.claimTrain));
+  if(p.system!=='Omega-11'||p.saffronPatrols?.furnaceClock==null||!crew.length)throw Error('No Rift-11 arrival traffic');
+  const lead=nearest(crew);focusId=lead.id;
+  // Follow the first received contact until its hull clears the HUD brackets.
+  keyFlight('F2',{});
+  for(let i=0;i<4800&&mode==='flight'&&!lead.dead&&dist(flight.pos,lead.pos)>135;i++){
+   worldClock+=1/60;updateFlight(1/60);
+  }
+  if(mode!=='flight'||lead.dead||dist(flight.pos,lead.pos)>160)throw Error('Inbound contact lost on approach');
+  const sight=V.sub(lead.pos,flight.pos),axes=lookAt(flight.pos,lead.pos).basis;
+  const aimOffset=V.add(V.mul(axes[0],.26),V.mul(axes[1],-.12));
+  pointShip(V.unit(V.add(sight,V.mul(aimOffset,V.len(sight)))));
+  flight.view='cockpit';return frame;
+ }
  if(scene.planetRing){
   p=newPilot('free');p.system='Omicron Gamma';p.rep.Corsairs=60;spawnLocal();enterFlight();
   const port=laneRoutePort('Crete'),berth=berthFrame(port);
@@ -281,13 +302,34 @@ function documentationPreview(scene,pointShip){
   }
   return frame;
  }
+ // Aim below the contact from the seated pilot's eye so the cockpit sill
+ // clears the fuselage. The scanner and formation use the actual target.
+ function frameFurnaceShip(ship){
+  let offset=mountToWorld(scene.cockpitOffset,[0,0,0],V.basis(ship.yaw,ship.pitch,ship.roll),1);
+  if(V.dot(offset,V.sub(furnaceSun.pos,ship.pos))<0)offset=[-offset[0],offset[1],-offset[2]];
+  const sight=lookAt(V.add(ship.pos,offset),ship.pos),distance=V.len(offset);
+  const sideways=scene.furnaceArea||scene.furnacePacket?-.27:.27;
+  look(ship,offset,V.add(V.mul(sight.basis[0],distance*sideways),V.mul(sight.basis[1],-distance*.16)));
+ }
+ // Each candidate is a fresh arrival at the filming position. The live
+ // population controller chooses every ship and its actual equipment.
+ function meetFurnaceTraffic(fix,match){
+  for(let visit=0;visit<80;visit++){
+   p.port=null;spawnLocal();enterFlight();flight.pos=fix.slice();updateEnvironment(0);
+   populateFurnaceArrival(flight.pos);
+   const ship=world.find(e=>!e.dead&&match(e));
+   if(ship)return ship;
+  }
+  throw Error('No matching traffic after 80 Rift-11 arrivals');
+ }
  if(scene.saffronPatrol||scene.furnacePatrol){
   p.port=null;p.rep['Red Hessians']=65;p.rep.Corsairs=65;spawnLocal();enterFlight();
   const routes=scene.furnacePatrol?furnaceRoutes:saffronPatrolRoutes;
   const route=currentPatrolRoute(scene.furnacePatrol||scene.saffronPatrol),line=route.legs[0];
   const fixes=[.43,.08,.92,.2,.8,.33,.65,.5].map(t=>V.mix(...line,t));
   flight.pos=fixes.find(pos=>!routes.some(other=>other!==route&&other.legs.some(l=>insideSaffronLeg(l,pos))))||fixes[0];
-  for(let i=0;i<80&&!world.some(e=>e.saffronPatrol===route.key);i++)updateSaffronPatrols(90);
+  if(scene.furnacePatrol)meetFurnaceTraffic(flight.pos,e=>e.saffronPatrol===route.key);
+  else for(let i=0;i<80&&!world.some(e=>e.saffronPatrol===route.key);i++)updateSaffronPatrols(90);
   let lead=world.find(e=>e.saffronPatrol===route.key&&e.patrolPlace===0);
   if(!lead)throw Error('Missing scheduled patrol '+route.key);
   const origin=lead.pos.slice(),slot=lead.patrolSlot;
@@ -298,7 +340,8 @@ function documentationPreview(scene,pointShip){
   save();startPilot('free');lead=world.find(e=>e.patrolSlot===slot);
   if(!lead?.scanned||flight.auto!==lead.id)throw Error('Patrol lost after reload');
   for(let i=0;i<35;i++)updateFlight(.1);
-  look(lead,mountToWorld([19,8,36],[0,0,0],V.basis(lead.yaw,lead.pitch),1));
+  if(scene.cockpitOffset)frameFurnaceShip(lead);
+  else look(lead,mountToWorld([19,8,36],[0,0,0],V.basis(lead.yaw,lead.pitch),1));
   flight.view='cockpit';updateEnvironment(0);scanTarget();
   return frame;
  }
@@ -408,10 +451,7 @@ function documentationPreview(scene,pointShip){
   if(furnaceAreaAt(fix)!==area)throw Error('Capture fix is outside '+area.key);
   flight.pos=fix.slice();updateEnvironment(0);
   const met=()=>world.find(e=>e.saffronPatrol?.startsWith('bw04/area/'+area.key+'/'+kind+'/')&&e.patrolPlace===0);
-  for(let i=0;i<400&&!met();i++){
-   for(const e of world)if(e.saffronPatrol&&!met())e.dead=true;
-   world=world.filter(e=>!e.dead);updateFurnaceAreas(area.repop);
-  }
+  meetFurnaceTraffic(fix,e=>e.saffronPatrol?.startsWith('bw04/area/'+area.key+'/'+kind+'/')&&e.patrolPlace===0);
   let lead=met();if(!lead)throw Error('No scheduled '+kind+' in '+area.key);
   const slot=lead.patrolSlot,origin=lead.pos.slice();
   flight.pos=mountToWorld([-32,20,-80],lead.pos,V.basis(lead.yaw),1);pointShip(V.basis(lead.yaw)[2]);
@@ -421,7 +461,8 @@ function documentationPreview(scene,pointShip){
   save();startPilot('free');lead=world.find(e=>e.patrolSlot===slot&&e.saffronPatrol?.startsWith('bw04/area/'));
   if(!lead?.scanned||flight.auto!==lead.id)throw Error('Area flight lost after reload');
   for(let i=0;i<35;i++)updateFlight(.1);
-  look(lead,mountToWorld([19,8,36],[0,0,0],V.basis(lead.yaw,lead.pitch),1));
+  if(scene.cockpitOffset)frameFurnaceShip(lead);
+  else look(lead,mountToWorld([19,8,36],[0,0,0],V.basis(lead.yaw,lead.pitch),1));
   flight.view='cockpit';updateEnvironment(0);scanTarget();
   if(lead.scanReport?.destination!==furnaceAreaLabel(area))throw Error('Area scan has no working ground');
   return frame;
@@ -429,10 +470,13 @@ function documentationPreview(scene,pointShip){
  if(scene.walkerPacket||scene.furnacePacket){
   p.port=null;p.rep['Red Hessians']=35;spawnLocal();enterFlight();
   const path=localPacketRoutes().find(r=>r.id===(scene.walkerPacket||scene.furnacePacket));
-  flight.pos=V.mix(...path.segments[0],.5);updateEnvironment(0);updateWalkerPackets(30);
+  flight.pos=V.mix(...path.segments[0],.5);updateEnvironment(0);
+  if(scene.furnacePacket)meetFurnaceTraffic(flight.pos,e=>e.walkerPacket===path.id);
+  else updateWalkerPackets(30);
   const packet=world.find(e=>e.walkerPacket===path.id);if(!packet)throw Error('No courier on '+path.id);
   const b=V.basis(packet.yaw,packet.pitch,packet.roll);
-  look(packet,V.sub(mountToWorld([-14,5,18],packet.pos,b,1),packet.pos));
+  if(scene.cockpitOffset)frameFurnaceShip(packet);
+  else look(packet,V.sub(mountToWorld([-14,5,18],packet.pos,b,1),packet.pos));
   flight.view='cockpit';updateEnvironment(0);scanTarget();frame();
   if(!packet.scanReport?.destination)throw Error('Freight scanner has no filed destination');
   return frame;
