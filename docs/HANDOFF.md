@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 7 · Dispatch and manual throttle
+
+At Huntsville in Texas, inspect the issuing faction on a local contract. A fresh Hollow Choir pilot qualifies with the police. Beaumont admits the same ship, but its Junkers and Rogues decline work at their starting standings. The signed Texas courier test now departs from Huntsville and carries its sealed waybill through the surveyed hole and Continue. The [terminal comparison](FEATURE-PARITY.md#mission-terminal-employers) records the original data and thresholds. Source combat mission generation and individual bar patron offers are separate work items.
+
+On touch, tap the fitted throttle or Helm slider at its existing idle detent after Engine Kill. The ship brakes. A tap at full throttle also takes control from cruise. Independent portrait and landscape Chrome checks exercised the touch controls at both endpoints and verified an ordinary drag without firing. Development checkpoint `dc14e86c` contains the input changes.
+
 ## December 7 · Campaign faction standings and port clearance
 
 On a new Hollow Choir pilot, open **Flight menu → Pilot log** on Hearth. Concord Police, Inc. appears at +65. Launch, fly within the scanner's 2.5 km range of an identified ship and reopen the log. A newly met organization retains its actual standing across Continue. Criminal and friendly stations transmit their affiliation and standing through Contacts and Target status. At a port, **Bar → View local offers** quotes the price of each introduction. A pilot at −20 paid 80,000 credits, reached +60 and retained the payment after Continue. The New York carrier has eight distinct introductions on the concourse. The dedicated story Bar remains available.

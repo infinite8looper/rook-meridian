@@ -5,13 +5,13 @@ import {game} from '../scripts/play/seed-chapter.mjs';
 function acceptCourier(slot='free',chapter=0){
  const {run}=game();
  run(`mountViewer=()=>{};p=newPilot('${slot}');p.chapter=${chapter};p.system='Texas';spawnLocal();enterFlight();
- const pier=world.find(e=>e.kind==='station');p.port=pier.name;mode='station';
+ const pier=world.find(e=>e.name==='LPI Huntsville');p.port=pier.name;mode='station';
  const frame=e=>JSON.stringify([e.pos,e.yaw,e.builtGate?.id]);
  const portal=kind=>world.find(e=>e.kind===kind&&e.destination==='New York');
  const frameAtSigning=frame(portal('gate'));
  let offer;
  for(boardSeed=0;!offer&&boardSeed<1500;boardSeed++)offer=jobs().find(j=>j.kind==='Courier'&&j.system==='New York'&&j.steps[0].variant===0);
- if(!offer)throw Error('No New York weighbill found');startMission('job',0,offer);finishApproach();
+ if(!offer)throw Error('No New York weighbill found');if(startMission('job',0,offer)===false||!p.mission)throw Error('Waybill refused by '+offer.employer+' at '+p.port);finishApproach();
  const moveto=e=>{flight.pos=V.add(e.pos,[0,0,-40]);flight.vel=[0,0,0];flight.speed=flight.throttle=0;focusId=e.id};
  const tender=world.find(e=>e.courierRole==='loader');moveto(tender);hail();updateCourier(1);
  moveto(world.find(e=>e.courierPacket&&!e.dead));keyFlight('KeyB',{shiftKey:true});updateSalvageTractor(1.1);`);

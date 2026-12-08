@@ -107,7 +107,14 @@ function marketRequirements(type,item){
 }
 function marketRestriction(type,item){if(type==='goods')return '';const req=marketRequirements(type,item),faction=portOwner(p.port),rank=pilotRank(),standing=factionStanding(faction);if(rank<req.rank)return 'Pilot rank '+req.rank+' required (current '+rank+')';if(standing<req.standing)return faction+' standing '+req.standing+' required (current '+standing+')';return ''}
 function marketRequirementText(type,item){const req=marketRequirements(type,item);return 'Requires pilot rank '+req.rank+(req.standing>-100?' · '+portOwner(p.port)+' standing '+req.standing:'')}
-function contractRestriction(job){if(pilotRank()<(job.rankRequired||1))return 'Pilot rank '+job.rankRequired+' required';const faction=job.employer||portOwner(p.port);if(factionStanding(faction)<0)return 'Neutral standing with '+faction+' required';return ''}
+function contractRestriction(job){
+ if(pilotRank()<(job.rankRequired||1))return 'Pilot rank '+job.rankRequired+' required';
+ const faction=job.employer||portOwner(p.port),standing=factionStanding(faction);
+ if(p.arrivalStandings||job.terminal){
+  if(standing<=-20)return faction+' requires standing above −20';
+ }else if(standing<0)return 'Neutral standing with '+faction+' required';
+ return '';
+}
 function progressionSummary(){
  const rank=pilotRank(),work=currentStoryWork(),worth=pilotWorth();
  let next='maximum rank';

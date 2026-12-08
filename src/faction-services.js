@@ -21,6 +21,31 @@ function factionStanding(faction){
  const family=Object.keys(factionFamilies).find(name=>factionFamilies[name].includes(faction));
  return family?(p.rep[family]||0):initialHostileFactions.has(faction)?-45:0;
 }
+// A terminal uses the mission vendor's feeling band. A port can admit ships
+// whose pilot is still distrusted by every faction hiring at its terminal.
+function dispatchEmployers(port=p.port){
+ const desk=Object.hasOwn(dispatchVendorRows,port)?dispatchVendorRows[port]:null;
+ return desk?.[2].filter(([index])=>factionStanding(factionLedgerNames[index])>-20)||[];
+}
+function drawDispatchEmployer(residents,roll){
+ let draw=roll()*residents.reduce((sum,row)=>sum+row[1],0);
+ for(const row of residents){
+  draw-=row[1];
+  if(draw<=0)return row;
+ }
+}
+function terminalVendorPlans(){
+ if(!p.dispatchRevision&&!p.arrivalStandings)return [];
+ const desk=dispatchVendorRows[p.port],residents=dispatchEmployers();
+ if(!residents.length||!desk[1])return [];
+ const visit=[p.system,p.port,p.dispatchVisit||0,p.dispatchRefresh||0,p.contracts].join('/');
+ const count=desk[0]+Math.floor(seeded(visit+'/postings')()*(desk[1]-desk[0]+1));
+ return Array.from({length:count},(_,slot)=>{
+  const key=visit+'/terminal/'+slot,roll=seeded(key);
+  const [index,,minDifficulty,maxDifficulty]=drawDispatchEmployer(residents,roll);
+  return {employer:factionLedgerNames[index],minDifficulty,maxDifficulty,roll,slot,key};
+ });
+}
 function factionDisposition(value){
  const threshold=p.arrivalStandings?60:40;
  return value<=-threshold?'Hostile':value>=threshold?'Friendly':'Neutral';
