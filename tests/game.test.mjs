@@ -894,6 +894,9 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    for(let i=0;i<320&&step()===stage;i++){
     const s=lairState(),goal=lairObjective();
     if(s.colonyRescue)for(const e of colonyFoes())moveColonyRescue(e,s,.5);
+    if(!goal&&p.mission.lairChart>=2&&s.leg==='cellRaid'&&(s.phase==='start'||s.phase==='approach'&&s.plasmaWatch.contactAt!=null)){
+     updateLairFlight(1);updateRadio(1);continue;
+    }
     if(!goal)throw Error('Lost lair objective '+s.leg+'/'+s.phase);
     flight.pos=goal.pos.slice();
     if(expeditionCrossing(goal)){interact(goal);while(transit)updateTransit(.2);continue}

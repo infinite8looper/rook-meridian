@@ -157,7 +157,7 @@ function lairAction(action){
  delete m.lairLine;AudioDeck.stopVoice();
  if(room==='offer'){
   // The carrier carries the docked pilot to the isolated lair pocket.
-  delete p.lairDeferred;m.lairChart=1;m.plasmaRocks=1;m.plasmaDeck='ventral';m.step++;m.system=p.system='Omicron Beta';p.port=ferryName;stationFerry(p.system);
+  delete p.lairDeferred;m.lairChart=2;m.plasmaRocks=1;m.plasmaDeck='ventral';m.step++;m.system=p.system='Omicron Beta';p.port=ferryName;stationFerry(p.system);
   if(!p.visited.includes(p.system))p.visited.push(p.system);
   routeEnd=null;spawnLocal();log('Night Ferry · engines secured in the plasma cloud.');
  }else{
@@ -268,8 +268,11 @@ function lairObjective(){
   if(phase==='start')return expeditionShip('ward');
   return lairFoes('pursuer')[0]||lairFoes('heavy')[0]||expeditionShip('otto');
  }
- if(phase==='start')return expeditionShip('kade');
- if(phase==='approach')return lairMark('Plasma survey fix',s.plasmaWatch?[0,650,-660]:[0,930,-1670]);
+ if(phase==='start')return p.mission.lairChart>=2?null:expeditionShip('kade');
+ if(phase==='approach'){
+  if(p.mission.lairChart>=2)return s.plasmaWatch.contactAt==null?lairMark('Plasma survey fix',plasmaLocal(-2502,1332,-52)):null;
+  return lairMark('Plasma survey fix',s.plasmaWatch?[0,650,-660]:[0,930,-1670]);
+ }
  if(phase==='feeds'){
   const feed=(s.feedTarget&&expeditionShip(s.feedTarget))||lairFoes('feed').sort((a,b)=>dist(flight.pos,a.pos)-dist(flight.pos,b.pos))[0];
   if(feed){s.feedTarget=feed.expeditionRole;return feed}
@@ -294,7 +297,9 @@ function lairOrders(){
  if(s.colonyRescue){text.fight='Engage the fighters around the recovery aperture.';text.relief='Assist von Kessel against the Choir.';text.homeward='Escort the recovery flight to Juniper Beacon.'}
  text.keel='Cover the flight beneath the lair.';if(s.plasmaWatch?.dockOrder)text.open='Dock with the folding passage.';
  text.passage='Follow the passage to the cell chamber.';text.coreExit='Fly to the lower airlock with the cell.';
- const left=Math.max(0,Math.ceil(s.timeLeft)),time=s.leg==='cellRaid'&&(s.phase!=='start'||s.plasmaWatch)?Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+' to collapse · ':'';
+ const left=Math.max(0,Math.ceil(s.timeLeft)),countdown=Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+' to collapse';
+ if(p.mission.lairChart>=2&&s.leg==='cellRaid'&&(s.phase==='start'||s.phase==='approach'&&s.plasmaWatch.contactAt!=null))return ['',countdown];
+ const time=s.leg==='cellRaid'&&(s.phase!=='start'||s.plasmaWatch)?countdown+' · ':'';
  return [text[s.phase]||step().text,time+(lairObjective()?.name||'')];
 }
 function recoverLairCell(e){

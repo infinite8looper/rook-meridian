@@ -37,8 +37,15 @@ test('a signed carrier launch reaches the 2,700 m survey handoff and the live de
   const fix=lairObjective(),start=dist(flight.pos,lairCenter);
   maneuver('goto',fix);
   while(mode==='flight'&&watch().clock<170&&watch().contactAt==null)updateFlight(.05);
-  const arrival=dist(flight.pos,lairCenter),hp=p.hull,handedOver=flight.auto==null&&flight.autoMode==null;
-  while(mode==='flight'&&watch().clock<180&&watch().revealAt==null)updateFlight(.05);
+  const arrival=dist(flight.pos,plasmaPoint(-1373,100,-1237)),hp=p.hull,handedOver=flight.auto==null&&flight.autoMode==null;
+  // The range trigger releases the helm under active fire. Fly the same evasive
+  // square used by the starter ship in the two native survey runs.
+  const strafe=['KeyD','KeyI','KeyA','KeyK'];
+  for(let leg=0;mode==='flight'&&watch().clock<180&&watch().revealAt==null;leg++){
+   const key=strafe[leg%4];keys.add(key);
+   for(let i=0;i<24&&mode==='flight'&&watch().revealAt==null;i++)updateFlight(.05);
+   keys.delete(key);
+  }
   const reports=[...watch().heard,...watch().calls,radio?.flightOrder];
   return {start,arrival,hp,handedOver,contact:watch().contactAt,reveal:watch().revealAt,
    guns:world.filter(e=>e.plasmaBattery&&!e.dead).length,
@@ -55,7 +62,7 @@ test('Continue frees an enclosed older hull and preserves the pose of the same p
   const trapped=[603.5114772808992,6567.4274498403975,40395.5448615728];
   flight.pos=trapped.slice();flight.yaw=.0605126;flight.pitch=-.4683206;flight.roll=-2.9711638;
   flight.direction=V.basis(flight.yaw,flight.pitch,flight.roll);
-  lairState().phase='approach';watch().foldAt=36;watch().clock=87;
+  p.mission.lairChart=1;lairState().phase='approach';watch().foldAt=36;watch().clock=87;
   maneuver('goto',lairObjective());save();startPilot('classic');
   const cleared=flight.pos.slice(),offset=dist(cleared,trapped),angles=[flight.yaw,flight.pitch,flight.roll];
   save();startPilot('classic');const stable=dist(cleared,flight.pos);

@@ -124,22 +124,32 @@ const plasmaRadioSeconds={...plasmaCallSeconds,
  kadeHull40:4.48,kadeHull10:4.32,coreSignal:4.24,coreLight:5.76,
  keelRead:3.04,keelGuard:3.44,holeRequest:6.24,holeAnswer:3.28};
 function updatePlasmaApproach(s,dt){
- const r=s.plasmaWatch;r.clock+=dt;
+ const r=s.plasmaWatch,chartedGuide=p.mission.lairChart>=2;r.clock+=dt;
  if(r.clock>=5)queueFlightOrders(r,'coast','weight','ferry','dropFix');
+ if(chartedGuide&&s.phase==='start'&&r.heard.includes('ferry'))cellPhase('approach');
  if(r.heard.includes('dropFix')&&r.foldAt==null){
-  r.foldAt=r.clock;soundAt('carrier-cloak',s.carrierPos||cellDrop());queueFlightOrders(r,'flank','dropKade');cellPhase('approach');
+  r.foldAt=r.clock;soundAt('carrier-cloak',s.carrierPos||cellDrop());queueFlightOrders(r,'flank','dropKade');
+  if(s.phase==='start')cellPhase('approach');else{buildPlasmaFeeds(s);save()}
  }
  if(r.foldAt!=null&&r.clock-r.foldAt>=5&&!p.mission.ferryClear){
   const carrier=world.find(q=>q.cellCarrier&&!q.dead);
   if(carrier){carrier.dead=true;world=world.filter(e=>e!==carrier)}
   p.mission.ferryClear=true;stationFerry('Omicron Minor');save();
  }
- if(s.phase==='approach'){
-  const gap=dist(flight.pos,lairCenter);
-  if(gap<=8500)queueFlightOrders(r,'dropEcho');
-  if(gap<=6000)queueFlightOrders(r,'shadow');
-  if(gap<=2700&&r.contactAt==null){
+ if(s.phase==='approach'||chartedGuide&&s.phase==='start'){
+  // Cnd_DistShip takes the two object origins. St02_lair_enter sits 100 m above the lair.
+  const fromEntrance=V.sub(flight.pos,chartedGuide?plasmaPoint(-1373,100,-1237):lairCenter);
+  const gapSq=V.dot(fromEntrance,fromEntrance);
+  const inside=radius=>chartedGuide?Math.fround(gapSq)<radius*radius:gapSq<=radius*radius;
+  if((!chartedGuide||r.heard.includes('dropKade'))&&inside(8500))queueFlightOrders(r,'dropEcho');
+  if(inside(6000))queueFlightOrders(r,'shadow');
+  if(r.contactAt==null&&inside(2700)){
    r.contactAt=r.clock;flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=0;
+   if(chartedGuide){
+    const mark=world.find(e=>e.expeditionMark==='Plasma survey fix');
+    if(mark){mark.dead=true;if(focusId===mark.id)focusId=null}
+    objectiveId=null;
+   }
    queueFlightOrders(r,'pulse','awake','dropTop');save();
   }
   if(r.contactAt!=null&&r.revealAt==null&&r.heard.includes('pulse')&&dist(flight.pos,plasmaPoint(-1368,124,-1249))<3000){r.revealAt=r.clock;save()}
