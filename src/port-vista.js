@@ -498,7 +498,13 @@ function renderPortVista(){
     animatePortHorizon(v.camera.atmosphere,v.elapsed);
    }
   }
-  if(flight.sequence?.kind==='launch'&&flight.sequence.surfaceAge!=null){
+  if(flight.sequence?.surfaceAge!=null&&v.port.name==='Baden-Baden'){
+   const t=flight.sequence.surfaceAge,launch=flight.sequence.kind==='launch',tracking=t>=2.75&&t<12.812;
+   const u=launch?smoothStep(emberProgress(t,1.031,10.937)):tracking?smoothStep(emberProgress(t,2.655,14.281)):0;
+   v.camera.surfacePan=clamp(v.plan.pan+(launch?.22*u:tracking?-.24+.24*u:t<2.75?.18:0),0,1);
+   v.camera.surfaceZoom=Math.min(1,v.plan.zoom*(launch?1-.08*u:tracking?.91+.09*u:1));
+   document.getElementById('game').style.setProperty('--landing-crop','1');
+  }else if(flight.sequence?.kind==='launch'&&flight.sequence.surfaceAge!=null){
    const age=flight.sequence.surfaceAge,track=smoothStep(clamp((age-1.218)/7.407,0,1));
    const settle=smoothStep(clamp((age-5.717)/2.907,0,1));
    document.getElementById('game').style.setProperty('--landing-crop',String(1+.12*track+.04*settle));

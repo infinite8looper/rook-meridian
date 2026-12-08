@@ -551,7 +551,7 @@ function finishApproach(){const s=flight.sequence;if(!s)return;
  if(s.kind==='launch'&&s.surfaceAge!=null){leaveCopperfieldSurface(s);return}
  advanceCourierClock(Math.max(0,s.duration-s.t));approachPose(s,1);releaseShutters(s.port);flight.sequence=null;
  if(s.surfaceAge!=null){
-  const remaining=Math.max(0,copperfieldLandingSeconds-s.surfaceAge);
+  const remaining=Math.max(0,surfacePadDuration(s)-s.surfaceAge);
   advanceCourierClock(remaining);p.quayClock=(p.quayClock||0)+remaining;
   transitionCover(0);s.done();return;
  }

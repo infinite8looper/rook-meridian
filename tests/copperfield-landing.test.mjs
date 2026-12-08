@@ -6,7 +6,7 @@ test('Copperfield uses its own camera cut, full descent, gear deployment and shu
  const {run}=game();
  run("p.system='Stuttgart';p.port=null;spawnLocal()");
  assert.equal(run("hasCopperfieldLanding(laneRoutePort('Stuttgart'))"),true);
- assert.equal(run("hasCopperfieldLanding(laneRoutePort('Baden-Baden'))"),false);
+ assert.equal(run("hasCopperfieldLanding(laneRoutePort('Baden-Baden'))"),true);
  assert.equal(run("hasCopperfieldLanding({name:'Stuttgart',kind:'planet'})"),false);
  assert.equal(run('copperfieldLandingPose(6.2).wide'),true);
  assert.equal(run('copperfieldLandingPose(6.201).wide'),false);

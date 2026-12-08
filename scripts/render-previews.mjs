@@ -93,12 +93,12 @@ async function harborFilm(evaluate,hz){
  return {frame:async i=>{if(i)await evaluate('updatePortVista(1/'+hz+',false);true')},
   finish:async()=>{const elapsed=await evaluate('dockVista.elapsed');if(elapsed<=initial+1)throw Error('Harbor clock did not advance');return (elapsed-initial).toFixed(3)+' seconds of live harbor traffic'}};
 }
-function copperfieldFilm(evaluate,hz,departure){
- const completed=departure?"mode==='flight'&&p.port===null":"mode==='station'&&p.port==='Stuttgart'";
+function copperfieldFilm(evaluate,hz,departure,portName='Stuttgart'){
+ const completed=departure?"mode==='flight'&&p.port===null":"mode==='station'&&p.port==="+JSON.stringify(portName);
  return {frame:async i=>{if(i)await evaluate(`if(mode==='approach')approachFrame(1/${hz});
   else if(mode==='flight'){updateFlight(1/${hz});renderFlightFrame(1/${hz});updateHUD()}true`)},
   finish:async()=>{if(!await evaluate('!flight.sequence&&'+completed))throw Error('Incomplete Copperfield port transfer');
-   return departure?'Copperfield pad through the outbound ring':'Copperfield ring clearance through touchdown'}};
+   return portName+(departure?' pad through the outbound ring':' ring clearance through touchdown')}};
 }
 function slateBrothFilm(evaluate){
  let first;
@@ -263,8 +263,8 @@ async function capture(name,url,take){
       const wave=await recordGameSound(${ticks},i=>{
        if(i&&mode==='approach')approachFrame(1/30);
        tickSoundtrack(1/30);
-      },()=>{AudioDeck.setVoice(false);beginCopperfieldPreview(${!!scenes[name].departure})});
-      if(${scenes[name].departure?"mode!=='flight'":"p.port!=='Stuttgart'"})throw Error('Mixer take missed the port transfer');
+      },()=>{AudioDeck.setVoice(false);beginCopperfieldPreview(${!!scenes[name].departure},${JSON.stringify(scenes[name].port||'Stuttgart')})});
+      if(${scenes[name].departure?"mode!=='flight'":"p.port!=="+JSON.stringify(scenes[name].port||'Stuttgart')})throw Error('Mixer take missed the port transfer');
       return wave;
      }finally{renderPortVista=paint}
     })()`);
@@ -354,7 +354,7 @@ async function capture(name,url,take){
    await mkdir(dir);
    const haven=scenes[name].havenOpening!=null,hearth=scenes[name].hearthArrival!=null,bar=!!scenes[name].hearthBar,visit=scenes[name].visit,opening=haven||hearth||bar||!!visit;
    const harbor=scenes[name].harborWatch,landing=scenes[name].kind==='copperfieldLanding';
-   const film=scenes[name].slateBroth?slateBrothFilm(evaluate):scenes[name].ironmereMoor?await miningFilm(evaluate,scenes[name].ironmereMoor,hz):landing?copperfieldFilm(evaluate,hz,scenes[name].departure):harbor?await harborFilm(evaluate,hz):natural?{frame:i=>evaluate('passagePilot.step('+i+',true)'),finish:()=>evaluate('passagePilot.finish()')}:dialogue?await senetTurnFilm(evaluate,hz):visit?await workshopFilm(evaluate,visit,hz):bar?await barFilm(evaluate):hearth?await hearthFilm(evaluate):haven?await havenFilm(evaluate):scenes[name].depot?depotFilm(evaluate):scenes[name].foundryCasualty?foundryFilm(evaluate):scenes[name].kind==='custody'?valveFilm(evaluate,scenes[name].shot==='trolley'):await projectorFilm(evaluate);
+   const film=scenes[name].slateBroth?slateBrothFilm(evaluate):scenes[name].ironmereMoor?await miningFilm(evaluate,scenes[name].ironmereMoor,hz):landing?copperfieldFilm(evaluate,hz,scenes[name].departure,scenes[name].port):harbor?await harborFilm(evaluate,hz):natural?{frame:i=>evaluate('passagePilot.step('+i+',true)'),finish:()=>evaluate('passagePilot.finish()')}:dialogue?await senetTurnFilm(evaluate,hz):visit?await workshopFilm(evaluate,visit,hz):bar?await barFilm(evaluate):hearth?await hearthFilm(evaluate):haven?await havenFilm(evaluate):scenes[name].depot?depotFilm(evaluate):scenes[name].foundryCasualty?foundryFilm(evaluate):scenes[name].kind==='custody'?valveFilm(evaluate,scenes[name].shot==='trolley'):await projectorFilm(evaluate);
    const frames=film.frames??scenes[name].motion.frames;
    const lossless=!!scenes[name].losslessFrames,imageExt=lossless?'png':'jpg';
    for(let i=0;i<frames;i++){

@@ -4,16 +4,16 @@ function withoutPreviewMeshes(stage){
  renderer.mesh=()=>{};
  try{stage()}finally{renderer.mesh=submit}
 }
-function beginCopperfieldPreview(departure=false){
+function beginCopperfieldPreview(departure=false,portName='Stuttgart'){
  if(departure){
-  p=newPilot('free');p.system=p.port='Stuttgart';spawnLocal();stationPage('concourse');
+  p=newPilot('free');p.system='Stuttgart';p.port=portName;spawnLocal();stationPage('concourse');
   ui.querySelector('[data-action="launch"]').click();
   for(let i=0;i<1500&&mode==='station'&&flight.portRequest;i++)updatePortDeparture(.04);
   if(flight.sequence?.surfaceAge!==0||flight.sequence.kind!=='launch')throw Error('Copperfield pad did not clear the pilot');
   return;
  }
   p=newPilot('free');p.system='Stuttgart';p.port=null;spawnLocal();enterFlight();
-  const port=laneRoutePort('Stuttgart'),frame=berthFrame(port);
+  const port=laneRoutePort(portName),frame=berthFrame(port);
   flight.pos=V.add(frame.exit,V.mul(frame.axis,120));flight.speed=flight.throttle=0;flight.vel=[0,0,0];
   const inbound=V.mul(frame.axis,-1);
   flight.yaw=Math.atan2(inbound[0],inbound[2]);flight.pitch=Math.asin(inbound[1]);flight.roll=0;
@@ -90,7 +90,7 @@ async function preparePreview(scene){
   flight.direction=V.basis(flight.yaw,flight.pitch,flight.roll);
   paint=()=>{renderFlightFrame(0);updateHUD()};
  }else if(scene.kind==='copperfieldLanding'){
-  beginCopperfieldPreview(scene.departure);
+  beginCopperfieldPreview(scene.departure,scene.port);
   paint=()=>approachFrame(0);
  }else if(scene.kind==='portApron'){
   p=newPilot('free');Object.assign(p,{system:scene.system,port:scene.port});spawnLocal();stationPage('concourse');
