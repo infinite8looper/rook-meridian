@@ -242,6 +242,7 @@ function currentPatrolRoute(key){
 function flySaffronPatrol(e,dt){
  const route=currentPatrolRoute(e.saffronPatrol);
  const leader=world.find(q=>q.saffronPatrol&&q.patrolGroup===e.patrolGroup&&q.patrolPlace<e.patrolPlace&&!q.dead);
+ if(beringRaidHold(e,route))return;
  if(e.cedarHaul&&cedarFreightOrder(e,route,leader,dt))return;
  if(e.hudsonOrder){flyHudsonFreight(e,route,leader,dt);return}
  if((route.hole||route.assaultHole)&&thetaTerminalOrder(e,route,leader,dt))return;

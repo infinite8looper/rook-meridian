@@ -207,15 +207,21 @@ function npcLaneFromEntry(e,entry,exit){
  if(slot)end=V.add(end,slot);
  const length=dist(e.pos,end);
  const lane={entry:entry.id,exit:exit.id,start:e.pos.slice(),end,axis,age:0,duration:1+length/1200,startYaw:e.yaw||0,startPitch:e.pitch||0,startSpeed:clamp(V.dot(e.vel||[0,0,0],axis),0,90)};
+ if(entry.texasRing>=12&&entry.texasRing<=19&&p.texasLaneRaidSurvey)lane.raidEntrySpeed=V.len(e.vel||[0,0,0]);
  if(entry.gridRings){const ride=gridLaneRide(entry,e.pos,e.vel||[0,0,0],end,axis,90,slot);lane.gridRide=ride;lane.duration=ride.duration}
  return lane;
 }
 function updateNpcLane(e,dt){
  const lane=e.npcLane;if(!lane)return false;
  const entry=getE(lane.entry),exit=getE(lane.exit);
+ if(lane.raidCoast){
+  if(stepBeringCoast(e,lane,dt)){e.npcLane=null;if(e.hudsonOrder)e.hudsonOrder.lane=false}
+  return true;
+ }
  if(!entry||!exit||laneOffline(entry)||foundryJammedAhead(entry,lane.axis,e.pos)){if(e.hudsonOrder)e.hudsonOrder.lane=false;e.npcLane=null;e.cruise=false;e.cruiseCharge=0;e.vel=V.mul(lane.axis,90);return true;}
  lane.age=Math.min(lane.duration,lane.age+dt);const pose=npcLanePose(lane,lane.age);
  e.pos=pose.pos;e.vel=pose.vel;e.yaw=pose.yaw;e.pitch=pose.pitch;e.roll=(e.roll||0)*Math.exp(-dt*3);
+ if(beringExitHere(entry,lane.axis,e.pos)){beginBeringCoast(e,lane,lane.raidEntrySpeed??lane.startSpeed);return true}
  if(lane.age>=lane.duration)e.npcLane=null;return true;
 }
 function npcLanePose(lane,age){

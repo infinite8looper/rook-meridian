@@ -62,7 +62,7 @@ function transitStart(e){if(transit||warp)return;const restriction=concordGateRe
  if(lane){boardExpeditionLane(e,mate);boardBellLane(e);followEscapeLane(e);transit.align=0;transit.end=V.add(to,V.mul(d,95));transit.duration=1+dist(from,transit.end)/1200;transit.startVelocity=flight.vel.slice();transit.startYaw=flight.yaw;transit.startPitch=flight.pitch;transit.startRoll=flight.roll;
   if(e.gridRings){transit.gridRide=gridLaneRide(e,from,flight.vel,transit.end,d,60);transit.duration=transit.gridRide.duration}
  }
- if(lane){enterBorderLane(e);populateAsterLaneEnd(e,mate);populateHudsonLaneExit(e,mate)}
+ if(lane){enterBorderLane(e);startBeringLaneRaid(e,mate);populateAsterLaneEnd(e,mate);populateHudsonLaneExit(e,mate)}
  if(surveyedHolePassage(e)||surveyedBuiltGate(e)){
   Art.cache('art/transit-filaments.webp');
   transit=solarPassage(e,hole?'out':'launch',null,undefined,hole?undefined:builtGateTravelSign(e,from));
@@ -821,7 +821,9 @@ function joinFormationLane(leader,entry){
   // the same trailing slot as a pilot who requests this coil directly.
   maneuver('dock',entry);return false;
  }
- coupleFormation(leader,entry);populateAsterLaneEnd(entry,getE(lane.exit));populateHudsonLaneExit(entry,getE(lane.exit));followEscapeLane(entry);rememberLocation(entry);sound('jump',{transit:'lane'});say('Lane coupling confirmed. Maintain formation.','Lane control');return true;
+ coupleFormation(leader,entry);
+ if(entry.texasRing>=12&&entry.texasRing<=19&&p.texasLaneRaidSurvey)transit.raidEntrySpeed=V.len(flight.vel);
+ startBeringLaneRaid(entry,getE(lane.exit));populateAsterLaneEnd(entry,getE(lane.exit));populateHudsonLaneExit(entry,getE(lane.exit));followEscapeLane(entry);rememberLocation(entry);sound('jump',{transit:'lane'});say('Lane coupling confirmed. Maintain formation.','Lane control');return true;
 }
 function coupleFormation(leader,entry){
  const lane=leader.npcLane,f=flight;
@@ -835,6 +837,7 @@ function updateFormationLane(dt){
  t.age=Math.min(lane.duration,lane.age+dt);const pose=npcLanePose(lane,t.age),elapsed=t.age-t.startAge,a=clamp(elapsed/.6,0,1),blend=smoothStep(a),f=flight;
  f.pos=V.add(pose.pos,V.mix(t.offset,t.slot,blend));f.vel=V.add(pose.vel,V.mul(V.sub(t.slot,t.offset),6*a*(1-a)/.6));f.speed=V.len(f.vel);
  f.yaw=t.yaw+normAngle(pose.yaw-t.yaw)*blend;f.pitch=t.pitch+(pose.pitch-t.pitch)*blend;f.roll=t.roll*(1-blend);f.direction=V.basis(f.yaw,f.pitch,f.roll);f.boost=true;
+ interruptBeringPilot(t);if(t.raidCoast)return true;
  if(t.age>=lane.duration){transit=null;f.boost=false;f.auto=isHostile(leader)?null:(getE(t.follow)||leader).id;f.autoMode=f.auto?'formation':null;f.throttle=clamp(f.speed/ship().speed,0,1);exitAshbyLane(t.e);finishIsarLane(t.e);exitCustodyLane(t.e);exitEscapeLane(t.e);exitExpeditionLane(t.e);exitWagerApproach(t.e);exitYardApproach(t.e);exitBellLane(t.e);save();}
  return true;
 }
@@ -863,9 +866,11 @@ function playerLanePose(t,age){
  vel:V.add(V.mul(delta,6*q*(1-q)/t.duration),V.add(V.mul(t.startVelocity,tangentRate),V.mul(finishVelocity,3*q2-2*q)))};
 }
 function updatePlayerLane(dt){
+ if(turnOutOfBeringLane(dt))return true;
  const t=transit,f=flight;t.age=Math.min(t.duration,t.age+dt);const pose=t.gridRide?gridLanePose(t.gridRide,t.age):playerLanePose(t,t.age),blend=smoothStep(Math.min(1,t.age/.7));
  f.pos=pose.pos;f.vel=pose.vel;f.speed=V.len(f.vel);
  f.yaw=t.startYaw+normAngle(Math.atan2(t.axis[0],t.axis[2])-t.startYaw)*blend;f.pitch=t.startPitch+(Math.asin(clamp(t.axis[1],-1,1))-t.startPitch)*blend;f.roll=t.startRoll*(1-blend);f.direction=V.basis(f.yaw,f.pitch,f.roll);f.boost=true;
+ interruptBeringPilot(t);if(t.raidCoast)return true;
  if(foundryJammedAhead(t.e,t.axis,f.pos)){releaseDisruptedLane();return true}
  if(step()?.krell&&expeditionLeg()==='iceRun'&&expeditionState().phase==='divert'&&t.e===krellLane()&&cedarLaneBreak(t)){interruptKrellLane(t.e);return true}
  if(t.age>=t.duration){
