@@ -450,10 +450,6 @@ function notebookModel(e,r){
  if(e.veil19Star!=null){
   const star=veil19Suns[e.veil19Star];return {key:star.name,mesh:veil19Photosphere(star),size:2,position:[0,0,0],mode:28};
  }
- if(e.system==='Stuttgart'&&e.type==='planet'&&(e.uninhabited||p.copperfieldSurvey)){
-  const body=copperfieldWorlds.find(w=>w.name===e.name)||copperfieldSatellites.find(w=>w.name===e.name);
-  if(body)return body.note;
- }
  if(e.gammaStar)return {key:'Twin Beacon '+e.gammaStar,mesh:gammaPhotosphere(e.gammaStar),size:2,position:[0,0,0],mode:28};
  if(e.texasSun)return {key:'Cinder Reach photosphere',mesh:texasPhotosphere(),size:2,position:[0,0,0],mode:28};
  if(e.neutronStar)return {mesh:r.sphere,fieldOnly:true,size:.35,position:[0,0,0],extra:()=>drawRift41Star(r,[0,0,0],.35,gameClock)};

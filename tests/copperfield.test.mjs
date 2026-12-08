@@ -75,7 +75,8 @@ test('a flyby of the far hemisphere reveals each globe and its field note at the
   const outward=body.landingRing?V.unit(V.sub(body.pos,body.landingRing)):[0,1,0];
   const look=height=>{flight.pos=V.add(body.pos,V.mul(outward,body.r+height));worldClock+=2;updateNotebookSightings()};
   delete p.notebook[key];look(421);const beyond=!p.notebook[key];look(419);const e=p.notebook[key];
-  return [beyond,e?.source,e&&notebookNote(e)===def.note];
+  const view=e&&notebookModel(e,{sphere:sphereMesh(12,8)});
+  return [beyond,e?.source,e&&notebookNote(e)===def.note,view?.texture===planetSurfacePath(body,p.system)];
  }))`));
- for(const row of results)assert.deepEqual(row,[true,'Visual identification',true]);
+ for(const row of results)assert.deepEqual(row,[true,'Visual identification',true,true]);
 });
