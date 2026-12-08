@@ -303,11 +303,12 @@ test('Lantern dispatch uses its physical berth, two pairs of attackers and six t
  s.age+=.2;flyLanternRaid(lead,s,.1);const moving=dist(start,lead.pos)>0;
  lead.pos=V.add(port.pos,[2999,0,0]);updateOutlaw(.01);const times=[u.launched];
  for(let j=1;j<6;j++){s.age=u.alarmAt+15*j-.1;updateOutlaw(.05);times.push(u.launched);updateOutlaw(.1);times.push(u.launched)}
+ kade.health=177;kade.shield=5;
  for(const foe of raidFoes())hurt(foe,1e6,1e6,'laser',false);
  for(let i=0;i<160&&!s.open;i++){updateRadio(1);updateOutlaw(1)}
  const dead=s.lost.filter(r=>r.startsWith('wing')).length;`);
  for(const expr of ['empty&&queued','held&&moving','Math.abs(spacing-Math.hypot(45,14))<.01',
- "times.join() === '1,1,2,2,3,3,4,4,5,5,6'","dead===4&&s.open&&u.heard.includes('fieldClear')",
+ "times.join() === '1,1,2,2,3,3,4,4,5,5,6'","dead===4&&s.open&&u.heard.includes('fieldClear')","kade.health===177&&kade.shield===5",
  "outlawCrossing(surveyGate('Leeds'))&&!outlawCrossing(surveyGate('Manchester'))"])assert.ok(run(expr),expr);
 });
 

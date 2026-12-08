@@ -174,3 +174,17 @@ test('an older held F3 with Kade’s approach already seen retains the clearance
  updateLanternClearance(.05);const restored=ice.pilotBerthOpen&&!ice.waiting&&mode==='approach'&&!ice.heard.includes('mineClear');`);
  assert.ok(run('historical&&restored'));
 });
+
+
+test('the eighth warrant loss repairs only Kade. A later Continue or repeated departure observation preserves subsequent damage',()=>{
+ const run=intercept();run(`u.sent=u.hail=u.battle=s.engaged=true;
+ const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ pilot.health=.19*pilot.maxHealth;pilot.shield=2;mair.health=177;mair.shield=5;
+ const wing=outlawGroup().filter(e=>e.outlawFoe);
+ for(const e of wing.slice(1))hurt(e,1e5,1e5,'laser',false);
+ const beforeFinal=!u.departure&&pilot.health===.19*pilot.maxHealth;hurt(wing[0],1e5,1e5,'laser',false);
+ const patched=u.departure&&Math.abs(pilot.health/pilot.maxHealth-.89)<1e-9&&pilot.shield===2&&mair.health===177&&mair.shield===5;
+ pilot.health-=15;const after=pilot.health;save();startPilot('classic');beginIceDeparture(outlawState());
+ const single=outlawShip('kade').health===after;`);
+ assert.ok(run('beforeFinal&&patched&&single'));
+});

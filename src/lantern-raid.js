@@ -147,6 +147,7 @@ function updateLanternRaid(s,dt){
   }else{
    queueFlightOrders(u,'farewell','split','wait','promise');
    if(!s.open&&u.heard.includes('promise')){
+    // head_to_leeds names the retired juni hull for repair. The pilot taking the hole flies Juni_mactan.
     s.open=true;if(flight.auto===kade?.id&&flight.autoMode==='formation')manualFlight();
     selectOutlawObjective();save();
    }

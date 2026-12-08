@@ -138,6 +138,7 @@ function beginIceDeparture(s){
  const u=s.ice;
  if(u.departure)return;
  u.departure=true;u.departureAt=s.age;u.homeAge=0;
+ repairWayfarerHull(outlawShip('kade'),.7);
  // The victory trigger does not cancel transmissions already sent.
  queueFlightOrders(u,'clearWrit','invite','owe','lanternChart');
  p.lanternFour=true;p.lanternMissing=s.lost.filter(role=>role.startsWith('cutter'));

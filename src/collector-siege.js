@@ -227,8 +227,8 @@ function updateCollectorAssault(s,dt){
   if(!s.pursuit&&u.heard.includes('gate')&&startCollectorPursuit(s))save();
   const fix=slateSurveyPoint(-15623,0,84268),distance=dist(flight.pos,fix);
   if(distance<5000&&!u.gaveUp){u.gaveUp=true;save()}
-  if(kade&&dist(kade.pos,fix)<=1950)queueFlightOrders(u,'figures');
-  if(kade&&dist(kade.pos,fix)<=800&&!u.atGate){u.atGate=true;kade.health=Math.min(kade.maxHealth,kade.health+kade.maxHealth*.7);queueFlightOrders(u,'crossing','firstThrough');save()}
+  if(kade&&dist(kade.pos,fix)<1950)queueFlightOrders(u,'figures');
+  if(kade&&dist(kade.pos,fix)<800&&!u.atGate){u.atGate=true;repairWayfarerHull(kade,.7);queueFlightOrders(u,'crossing','firstThrough');save()}
   if(!u.cleared&&s.departed&&u.heard.includes('firstThrough')){
    u.cleared=true;save();if(u.waiting){delete u.waiting;maneuver('dock',surveyGate('Magellan'))}
   }

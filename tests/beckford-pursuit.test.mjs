@@ -30,7 +30,7 @@ test('Kade holds a formation seat on Rook until the gate. Her completed answer a
  const slot=mountToWorld([-50,0,50],pos,flight.direction,1);`);
  assert.ok(run("released&&dist(kade().pos,slot)<.01&&!u().atGate&&!s().pursuit"));
  run(`u().heard.push('gate');age(31);again();const officer=kade();officer.health=officer.maxHealth*.2;
- officer.pos=V.add(fix(),[800.01,0,0]);age(32);const outside=!u().atGate;officer.pos=V.add(fix(),[799.99,0,0]);age(33);age(34);again()`);
+ officer.pos=V.add(fix(),[800,0,0]);age(32);const outside=!u().atGate;officer.pos=V.add(fix(),[799.99,0,0]);age(33);age(34);again()`);
  assert.ok(run("outside&&s().pursuit&&u().atGate&&Math.abs(kade().health/kade().maxHealth-.9)<1e-9"));
 });
 

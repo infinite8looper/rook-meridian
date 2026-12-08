@@ -644,6 +644,21 @@ function academyPilot(run){
  let s=escapeState(),a=s.academyRun,entry=escapeObjective();flight.pos=entry.pos.slice();`);
 }
 
+for(const [phase,fraction] of [['academy',.5],['relay',.7]])test(phase+' forward coupling adds hull to Kade and Ward once, preserving shields and post-repair damage on Continue',()=>{
+ const run=game(true);academyPilot(run);
+ run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ if('${phase}'==='relay')escapePhase('relay');s=escapeState();a=s.academyRun;s.age=8;a.open=true;
+ entry=escapeLane(escapeRoutes['${phase}'==='relay'?1:0]);
+ const kade=escapeShip('kade'),ward=escapeShip('ward');kade.health=.23*kade.maxHealth;ward.health=.91*ward.maxHealth;kade.shield=7;ward.shield=4;
+ const other=getE(entry.mate);followEscapeLane(other);const stillWounded=kade.health===.23*kade.maxHealth;
+ flight.pos=entry.pos.slice();focusId=entry.id;keyFlight('F3',{});
+ const boarded=!!transit&&Math.abs(kade.health/kade.maxHealth-(.23+${fraction}))<1e-9&&ward.health===ward.maxHealth;
+ const noShield=kade.shield===7&&ward.shield===4;kade.health-=10;const after=kade.health;
+ save();startPilot('classic');followEscapeLane(escapeLane(escapeRoutes['${phase}'==='relay'?1:0]));
+ const preserved=escapeShip('kade').health===after&&escapeShip('ward').shield===4;`);
+ for(const name of ['stillWounded','boarded','noShield','preserved'])assert.ok(run(name),name);
+});
+
 test('academy flights muster at twenty kilometres and each reserve launches once on the second loss',()=>{
  const run=game(true);academyPilot(run);
  run(`const origin=slateSurveyPoint(-33270,0,-33039);flight.pos=V.add(origin,[19999,0,0]);updateEscapeFlight(.1);

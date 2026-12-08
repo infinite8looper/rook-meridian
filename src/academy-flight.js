@@ -122,8 +122,8 @@ function boardAcademyRoute(s,entry){
  const a=s.academyRun,first=entry.laneRoute===escapeRoutes[0],key=first?'firstRide':'secondRide';
  if(a[key])return;
  a[key]=true;a.tether=0;delete a.pendingDock;
- for(const role of ['kade','ward']){
-  const e=escapeShip(role);if(e)e.health=Math.max(e.health,e.maxHealth*(first?.5:.7));
+ if(entry===escapeLane(escapeRoutes[first?0:1])){
+  for(const role of ['kade','ward'])repairWayfarerHull(escapeShip(role),first?.5:.7);
  }
  if(first)queueFlightOrders(a,'answer','lanePlan','laneDust','laneFlanks');
 }

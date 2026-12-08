@@ -92,6 +92,9 @@ const surveyPositions={'New York|Magellan':[-52600,920,-56400],'Magellan|New Yor
 const beckfordPosition=[-44500,470,-43500];
 function beckfordSite(){return p.cressetSurvey?slateSurveyPoint(-10216,0,77380):beckfordPosition.slice()}
 function surveyGate(destination){return world.find(e=>e.destination===destination&&e.kind===(destination==='Magellan'?'gate':'hole'))}
+function repairWayfarerHull(e,fraction){
+ if(e)e.health=Math.min(e.maxHealth,e.health+fraction*e.maxHealth);
+}
 function outlawStage(){return step()?.wayfarer}
 function outlawState(){
  const m=p.mission;
