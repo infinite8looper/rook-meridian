@@ -18,6 +18,8 @@ if(stream.width!==1280||stream.height!==800)throw Error('Re-survey the sample po
 const count=Number(stream.nb_read_frames),[numerator,denominator]=stream.avg_frame_rate.split('/').map(Number);
 const hz=numerator/denominator;
 if(!(count>1&&hz>0&&Number.isFinite(hz)))throw Error('Missing movie timing.');
+execFileSync('ffmpeg',['-nostdin','-v','error','-y','-i',movie,'-an','-vf','crop=880:210:260:360',
+ '-c:v','libx264','-crf','16','-movflags','+faststart','waterline.mp4'],{cwd:out});
 const rows=[
  {title:'Open channel',id:'channel',x:1052,y:495,color:'0xf5cf66'},
  {title:'Tug crossing',id:'crossing',x:680,y:498,color:'0x74dcf1'},
@@ -42,6 +44,7 @@ button{font:inherit;background:#243239;color:#fff;border:1px solid #718a94;borde
 </style><main><h1>Copperfield motion study</h1>
 <video controls muted playsinline preload="metadata" src="${movie}"></video>
 <div><button type="button" data-time="5.25">Bright bow at 5.25 s</button><button type="button" data-time="10.25">Dim bow at 10.25 s</button></div>
+<details><summary>Watch the waterline close-up</summary><p>Follow the warm cabin windows down to their reflection. Watch the ripples break up the light below the cabin as the tug passes.</p><video controls muted playsinline preload="metadata" src="waterline.mp4"></video></details>
 <h2>Where to look</h2><p>Watch the open channel after the tug passes. Follow a highlight, then compare it with the fixed edge of the quay. At the bow, look for water pushed sideways. At the stern, watch what remains after the hull moves on.</p>
 <img class="location" src="sample-lines.png" alt="First frame of the apron view, with sample lines in gold across the open channel, blue across the tug route and pink on the quay floor.">
 <h2>Motion through time</h2><p>Each row samples the same 128 pixels from one movie frame. Time runs downward from 0 to ${((count-1)/hz).toFixed(2)} seconds. Slanted streaks show features crossing the line. A fixed edge draws a vertical streak. These traces show changes in the image. Water speed requires a separate measurement.</p>

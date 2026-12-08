@@ -1,4 +1,4 @@
-import {captureCopperfieldWake,captureDimBow,verifyCopperfieldWake,verifyCopperfieldBow,verifyDimBow,verifyCopperfieldPass,verifyHarborMotion,verifyHarborLight} from './previews/harbor-motion.mjs';
+import {cueHarborCrossing,captureCopperfieldWake,captureDimBow,verifyCopperfieldWake,verifyCopperfieldBow,verifyCopperfieldMirror,verifyDimBow,verifyCopperfieldPass,verifyHarborMotion,verifyHarborLight} from './previews/harbor-motion.mjs';
 import {audioPreviews} from './previews/parts.mjs';
 import {workshopFilm} from './previews/workshop-films.mjs';
 import {CaptureCommandTimeout,captureStill} from './previews/browser-retry.mjs';
@@ -74,32 +74,7 @@ async function launchCaptureBrowser(bin){
 }
 // Observe the same scene state and visible phases that a pilot sees in the movie.
 async function harborFilm(evaluate,hz){
- const initial=await evaluate(`(()=>{
-  const v=dockVista,boat=v?.camera.atmosphere?.boat;
-  if(!boat||!ui.classList.contains('apron-view'))throw Error('Expected an occupied waterfront');
-  const life=v.camera.atmosphere,aspect=renderer.canvas.width/renderer.canvas.height;
-  const width=Math.min(1,aspect/(life.canvas.width/life.canvas.height))*v.camera.surfaceZoom;
-  const middle=((1-width)*v.camera.surfacePan+.54*width)*life.water.pw;
-  let best=Infinity,crossing=0;
-  for(let i=0;i<100;i++){
-   const t=(i/100*boat.crossing-boat.phase+1)*boat.period;
-   const pose=harborVesselPose(boat,t),error=pose?Math.abs(pose.x-middle):Infinity;
-   if(error<best){best=error;crossing=t}
-  }
-  let start=crossing-6;
-  while(start<v.elapsed)start+=boat.period;
-  // Pick a real crossing when a visible shore light also switches mid-shot.
-  const lamp=life.water.lamps.reduce((a,b)=>Math.abs(a.cx-middle)<Math.abs(b.cx-middle)?a:b);
-  let found=false;
-  for(let pass=0;pass<64&&!found;pass++){
-   for(let t=2;t<=9;t+=.25){
-    if(Math.abs(portWindowDarkness(lamp,start+t+.5)-portWindowDarkness(lamp,start+t))>.90){found=true;break}
-   }
-   if(!found)start+=boat.period;
-  }
-  if(!found)throw Error('No harbor crossing with a visible quay light transition');
-  updatePortVista(start-v.elapsed,false);renderPortVista();return v.elapsed;
- })()`);
+ const initial=await cueHarborCrossing(evaluate);
  return {frame:async i=>{if(i)await evaluate('updatePortVista(1/'+hz+',false);true')},
   finish:async()=>{const elapsed=await evaluate('dockVista.elapsed');if(elapsed<=initial+1)throw Error('Harbor clock did not advance');return (elapsed-initial).toFixed(3)+' seconds of live harbor traffic'}};
 }
@@ -392,6 +367,7 @@ async function capture(name,url,take){
      console.log('Tracked the tug across '+verifyCopperfieldPass(file,dir,hz)+' horizontal pixels in eleven seconds');
      console.log('Verified tug refraction in '+verifyCopperfieldWake(file,dir)+' encoded waterline pixels');
      console.log('Verified breaking bow wave against '+verifyCopperfieldBow(file,dir)+' live comparison pixels');
+     console.log('Verified reflected hull detail against '+verifyCopperfieldMirror(file,dir)+' live comparison pixels');
      console.log('Verified the dim bow pressure ridge against '+verifyDimBow(file,dir)+' live comparison pixels');
     }
    }

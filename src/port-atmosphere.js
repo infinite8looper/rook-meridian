@@ -282,7 +282,22 @@ function prepareHarborMirror(b,tile,sx,sy){
   g.setTransform(1,0,0,-squeeze,0,seam-top+squeeze*length);
   g.drawImage(tile.sheet,col,0,1,length,col,0,1,length);
  }
- return {sheet,top:top/sy};
+ const mirror={sheet,top:top/sy};
+ if(b.wakeRefraction){
+  // Leave room outside the painted silhouette for wave-displaced edges.
+  // Premultiply once so filtering a thin rail against transparency keeps its color.
+  const pad=Math.ceil(8*sx),bottom=Math.ceil(6*sy);
+  const surface=motionCanvas(sheet.width+2*pad,sheet.height+bottom),ctx=surface.getContext('2d');
+  ctx.drawImage(sheet,pad,0);
+  const {width,height}=surface,pixels=ctx.getImageData(0,0,width,height).data;
+  for(let i=0;i<pixels.length;i+=4){
+   const a=pixels[i+3]/255;
+   pixels[i]*=a;pixels[i+1]*=a;pixels[i+2]*=a;
+  }
+  const seam=Float32Array.from({length:width},(_,col)=>harborHullDepth(b,(tile.x-pad+col+.5)/sx)*sy-top);
+  mirror.optics={surface,ctx,pixels,frame:ctx.createImageData(width,height),seam,pad};
+ }
+ return mirror;
 }
 // Project the hull away from the painted sun onto the horizontal water. Each
 // silhouette point carries the image height of the water directly beneath it.
@@ -355,7 +370,54 @@ function paintHarborWake(g,b,time,current,water){
   }
  }
 }
-function paintHarborReflection(g,b,p,t,sx,sy,water){
+function paintHarborHullMirror(g,b,p,t,sx,sy,water){
+ const {sheet,top:sourceTop,optics}=b.mirror;
+ const {surface,ctx,pixels,frame,seam,pad}=optics,{width,height,data}=frame;
+ const left=(b.tile.x-pad)/sx-b.anchor[0],top=sourceTop-b.anchor[1];
+ const step=Math.max(1,Math.round(2*sx)),first=[0,0,0],next=[0,0,0];
+ // Each destination pixel lies in the pitched reflection, but its waves live
+ // on the fixed harbor. Interpolate nearby samples in that receiving surface.
+ function sample(col,row,field){
+  const dx=(left+(col+.5)/sx)*p.size,dy=(top+(row+.5)/sy)*p.size;
+  const x=p.x+p.cos*dx-p.sin*dy,y=p.y+p.sin*dx+p.cos*dy;
+  portWaterWave(x,y,t,water.survey,water.pw*.5,water.phase,field);
+  sampleHarborWake(water,x*sx-water.x,y*sy-water.y,field);
+ }
+ for(let row=0;row<height;row++){
+  sample(0,row,first);
+  for(let start=0;start<width;start+=step){
+   const count=Math.min(step,width-start);sample(start+count,row,next);
+   for(let j=0;j<count;j++){
+    const col=start+j,i=4*(row*width+col),depth=(row+.5-seam[col])/sy;
+    if(depth<0){data[i+3]=0;continue}
+    const f=j/count,xWave=first[0]+f*(next[0]-first[0]),yWave=first[1]+f*(next[1]-first[1]);
+    const slope=first[2]+f*(next[2]-first[2]);
+    // A point touching its mirror has no optical separation. Distortion
+    // increases away from each column's own curved contact edge.
+    const distance=depth*p.size,spread=distance/(distance+4)/p.size;
+    const u=col+sx*spread*(p.cos*xWave+p.sin*yWave);
+    const v=row+sy*spread*(-p.sin*xWave+p.cos*yWave);
+    const ix=Math.floor(u),iy=Math.floor(v);
+    if(ix<0||iy<0||ix+1>=width||iy+1>=height){data[i+3]=0;continue}
+    const k=4*(iy*width+ix),below=k+4*width,fx=u-ix,fy=v-iy;
+    const upperLeft=(1-fx)*(1-fy),upperRight=fx*(1-fy),lowerLeft=(1-fx)*fy,lowerRight=fx*fy;
+    const alpha=upperLeft*pixels[k+3]+upperRight*pixels[k+7]+lowerLeft*pixels[below+3]+lowerRight*pixels[below+7];
+    if(alpha<1){data[i+3]=0;continue}
+    const fade=clamp(1-depth*sy/sheet.height,.12,1);
+    data[i+3]=alpha*(.16+.43*fade)*clamp(.73+.43*slope,.18,1);
+    for(let ch=0;ch<3;ch++){
+     const color=upperLeft*pixels[k+ch]+upperRight*pixels[k+4+ch]+lowerLeft*pixels[below+ch]+lowerRight*pixels[below+4+ch];
+     data[i+ch]=color*255/alpha;
+    }
+   }
+   first[0]=next[0];first[1]=next[1];first[2]=next[2];
+  }
+ }
+ ctx.putImageData(frame,0,0);
+ g.save();g.translate(p.x,p.y);g.rotate(p.pitch);g.scale(p.size,p.size);
+ g.drawImage(surface,left,top,width/sx,height/sy);g.restore();
+}
+function paintHarborBroadsideMirror(g,b,p,t,sx,sy,water){
  const {tile,mirror}=b,left=tile.x/sx-b.anchor[0],top=mirror.top-b.anchor[1];
  const width=mirror.sheet.width/sx,height=mirror.sheet.height/sy;
  g.save();g.translate(p.x,p.y);g.rotate(p.pitch);g.scale(p.size,p.size);
@@ -370,6 +432,10 @@ function paintHarborReflection(g,b,p,t,sx,sy,water){
   g.drawImage(mirror.sheet,0,row,mirror.sheet.width,h,left+drift,y,width,h/sy);
  }
  g.restore();
+}
+function paintHarborReflection(g,b,p,t,sx,sy,water){
+ if(b.mirror.optics&&water)paintHarborHullMirror(g,b,p,t,sx,sy,water);
+ else paintHarborBroadsideMirror(g,b,p,t,sx,sy,water);
  g.strokeStyle='rgba(24,37,37,.36)';g.lineWidth=p.size*.92;g.beginPath();
  b.waterline.forEach((point,i)=>{const [x,y]=harborWaterline(b,p,point);if(i)g.lineTo(x,y+.4*p.size);else g.moveTo(x,y+.4*p.size)});
  g.stroke();
