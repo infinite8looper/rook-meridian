@@ -544,8 +544,9 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Apply abandonment penalties and clean up mission entities.
 - [x] Apply faction consequences to combat, customs and broker payments.
 - [x] Show known faction relationships in the pilot log.
-- [ ] Audit full original empathy coefficients and starting standings.
-- [ ] Visually test expanded reputation log and broker flow.
+- [x] Audit every one of the 55 original factions, all 3,025 directional empathy and political pairs, all 220 ship and contract event values and the single-player opening standings.
+- [x] Verify the new campaign reputation log, hostile and neutral F3 requests, and a paid bar introduction through Continue in Chrome.
+- [ ] Match the per-character bar offer rotation across repeated visits. The current bar lists every eligible local introduction.
 
 ## NPC allegiance pass
 

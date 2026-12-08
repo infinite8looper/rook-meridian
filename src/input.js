@@ -1,6 +1,9 @@
 'use strict';
 let lastPad=[],lastPadId='',lastMove=0,lastTouch=0,gameClock=0,saveDelay=0;
-function items(){return [...ui.querySelectorAll('button:not(:disabled),a[href]')].filter(e=>e.offsetParent!==null)}
+function items(){
+ return [...ui.querySelectorAll('button:not(:disabled),a[href],summary')].filter(e=>
+  e.offsetParent!==null&&!e.closest?.('details:not([open]) > :not(summary)'));
+}
 function ensurePadFocus(){if(!padActive)return;requestAnimationFrame(()=>{if(mode==='flight')return;let list=items();if(!list.includes(document.activeElement))list.find(e=>e.classList.contains('primary'))?.focus({preventScroll:true});if(!list.includes(document.activeElement))list[0]?.focus({preventScroll:true})})}
 function moveMenu(delta){let list=items();if(!list.length)return;let i=list.indexOf(document.activeElement);i=(i+delta+list.length)%list.length;list[i].focus({preventScroll:true});list[i].scrollIntoView({block:'nearest',inline:'nearest'})}
 function focusedClick(){let c=document.activeElement;if(!items().includes(c))c=items().find(e=>e.classList.contains('primary'))||items()[0];c?.click()}

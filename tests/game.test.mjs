@@ -87,7 +87,7 @@ test('a hit lights only the rim of the view, blue on the shield and amber on the
 test('enemy shields use the same technology matrix',()=>{const run=game();run(`world=[];let a=makeEnemy([0,0,100]),b=makeEnemy([0,0,200]);a.shield=b.shield=100;a.shieldType='graviton';b.shieldType='positron';hurt(a,10,20,'laser');hurt(b,10,20,'laser');`);assert.equal(run('a.shield'),84);assert.equal(run('b.shield'),76);});
 test('jettisoned cargo can be recovered without duplicating units',()=>{const run=game();run(`world=[];p.cargo.Water=2;let water=U.goods.findIndex(g=>g.name==='Water');jettison(water)`);assert.equal(run('p.cargo.Water'),1);assert.equal(run(`world.filter(e=>e.kind==='salvage').length`),1);run('collect();updateSalvageTractor(2)');assert.equal(run('p.cargo.Water'),2);run(`p.port='Newark Station'`);assert.equal(run('jettison(water)'),false);});
 test('countermeasure hardware affects guidance only inside its coverage',()=>{const run=game();run(`bolts=[];launchBolt(forwardPoint(100),[0,0,0],{who:'enemy',track:1});launchBolt(forwardPoint(800),[0,0,0],{who:'enemy',track:1});useSupply('cm')`);assert.ok(run('bolts[0].decoy'));assert.equal(run('bolts[1].decoy'),undefined);run(`p.ship=4;p.hardware={countermeasure:'escort'};useSupply('cm')`);assert.ok(run('bolts[1].decoy'));assert.equal(run('bolts[0].track'),1);});
-test('hostile docking is denied and broker settlement restores access',()=>{const run=game();run(`let port=world.find(e=>e.kind==='station');let owner=portOwner(port);p.rep[owner]=-60;maneuver('dock',port)`);assert.equal(run('flight.auto'),null);assert.equal(run('dockingAllowed(port)'),false);run(`mode='station';p.credits=10000;p.port='Manhattan'`);assert.equal(run('reconcileFaction(owner)'),false);run(`p.port='Roppongi Station';reconcileFaction(owner)`);assert.equal(run('p.rep[owner]'),0);assert.equal(run('p.credits'),5800);assert.equal(run('dockingAllowed(port)'),true);assert.equal(run('reconcileFaction(owner)'),false);});
+test('hostile docking is denied and broker settlement restores access',()=>{const run=game();run(`let port=world.find(e=>e.kind==='station');let owner=portOwner(port);p.rep[owner]=-60;maneuver('dock',port)`);assert.equal(run('flight.auto'),null);assert.equal(run('dockingAllowed(port)'),false);run(`mode='station';p.credits=130000;p.port='Manhattan'`);assert.equal(run('reconcileFaction(owner)'),false);run(`p.port='Roppongi Station';reconcileFaction(owner)`);assert.equal(run('p.rep[owner]'),60);assert.equal(run('p.credits'),10000);assert.equal(run('dockingAllowed(port)'),true);assert.equal(run('reconcileFaction(owner)'),false);});
 test('legacy pilots suspend incompatible hardware without losing ownership',()=>{const run=game();run(`delete p.shipyardFittings;mode='station';p.ship=4;p.credits=100000;p.rank=40;p.rep[portOwner(p.port)]=50;unmountShield(hardwareSpec('shield').id);fitHardware('shield','positron-10');p.ship=0`);assert.equal(run(`hardwareSpec('shield').id`),'balanced');assert.equal(run(`p.hardwareOwned.shield.includes('positron-10')`),true);run('p.ship=4');assert.equal(run(`hardwareSpec('shield').id`),'positron-10');});
 test('exactly depleted enemy shield does not leak damage into hull',()=>{const run=game();run(`world=[];let e=makeEnemy([0,0,100]);e.shieldType='balanced';e.shield=20;let hp=e.health;hurt(e,40,20,'laser')`);assert.equal(run('e.shield'),0);assert.equal(run('e.health===hp'),true);});
 
@@ -316,7 +316,7 @@ test('legacy house reputation only applies to affiliated factions and snapshots 
 test('destroying a faction ship records reputation and loot once',()=>{const run=game();run(`p.rep={};let e=makeEnemy(forwardPoint(100));e.faction='Liberty Rogues';e.shield=0;e.health=1;hurt(e,10,10);let killed=p.kills,credits=p.credits,standingAfter=p.rep['Liberty Rogues'];hurt(e,10,10)`);assert.equal(run(`p.rep['Liberty Rogues']`),-46.8);assert.equal(run('p.kills===killed&&p.credits===credits'),true);});
 test('cross-system contract reward belongs to the recorded employer',()=>{const run=game();run(`p.rep={};let def={title:'Courier',reward:100,system:p.system,employer:'Ageira Technologies',steps:[{kind:'scan',text:'Complete'}]};p.mission={source:'job',system:p.system,employer:def.employer,def,step:0,n:0};progressStage()`);assert.equal(run(`p.rep['Ageira Technologies']`),11.01);assert.equal(run('p.contracts'),1);assert.equal(run('p.mission'),null);});
 test('abandonment penalizes the employer once and removes mission entities',()=>{const run=game();run(`p.rep={};p.mission={source:'job',employer:'Ageira Technologies'};add('beacon','Contract beacon',[0,0,0],{mission:true})`);assert.equal(run('abandonContract()'),true);assert.equal(run('abandonContract()'),false);assert.equal(run(`p.rep['Ageira Technologies']`),-6.75);assert.equal(run('world.some(e=>e.mission)'),false);});
-test('broker settlement affects rivals and preserves neutral direct result',()=>{const run=game();run(`p.rep={'Liberty Rogues':-20};p.credits=10000;p.port='Manhattan';mode='station';reconcileFaction('Liberty Rogues')`);assert.equal(run(`p.rep['Liberty Rogues']`),0);assert.equal(run('p.rep.Outcasts'),-38);assert.equal(run('p.credits'),7600);assert.equal(run(`reconcileFaction('Liberty Rogues')`),false);});
+test('broker payment raises standing to +60 and passes the increase to its partners',()=>{const run=game();run(`p.rep={'Liberty Rogues':-20,Outcasts:-45};p.credits=100000;p.port='Manhattan';mode='station';reconcileFaction('Liberty Rogues')`);assert.equal(run(`p.rep['Liberty Rogues']`),60);assert.equal(run('p.rep.Outcasts'),-17);assert.equal(run('p.credits'),20000);assert.equal(run(`reconcileFaction('Liberty Rogues')`),false);});
 test('each berth settles disputes only for the factions its brokers speak for',()=>{
  // Ledger row numbers of the factions that take payment at each berth.
  const brokers={
@@ -498,12 +498,12 @@ test('each berth settles disputes only for the factions its brokers speak for',(
  assert.equal(run("Object.keys(factionBrokerRows).filter(port=>!brokerOffers(port).length).join()"),"Prison Station Mitchell,Ryuku Base,Sprague,Takase's Arch,Toledo");
  assert.equal(run("brokerOffers('Manhattan').join()"),'Liberty Police, Inc.,ALG Waste Disposal,Border World Exports,Gateway Shipping,Cryer Pharmaceuticals,Kishiro Technologies,Deep Space Engineering,Synth Foods,Orbital Spa and Cruise,Republican Shipping,Samura Industries,Universal Shipping,Ageira Technologies,Junkers,Liberty Rogues,Outcasts,Bounty Hunters Guild');
  assert.equal(run("brokerOffers('Order Anchorage').length+brokerOffers(null).length"),0);
- run(`p.rep={Corsairs:-60,'Liberty Rogues':-50};p.credits=20000;p.port='Manhattan';mode='station'`);
+ run(`p.rep={Corsairs:-60,'Liberty Rogues':-50};p.credits=120000;p.port='Manhattan';mode='station'`);
  assert.equal(run("reconcileFaction('Corsairs')"),false);
- assert.equal(run("p.credits===20000&&p.rep.Corsairs===-60"),true);
+ assert.equal(run("p.credits===120000&&p.rep.Corsairs===-60"),true);
  assert.match(run('brokerBody()'),/Settled elsewhere: Corsairs/);
  assert.equal(run("reconcileFaction('Liberty Rogues')"),true);
- assert.equal(run("p.rep['Liberty Rogues']"),0);
+ assert.equal(run("p.rep['Liberty Rogues']"),60);
  run("p.port='Toledo'");
  assert.match(run('brokerBody()'),/Nobody at this berth/);
  assert.equal(run("p.rep.Outcasts=-50,reconcileFaction('Outcasts')"),false);
@@ -526,7 +526,7 @@ test('routine civilian flights never fly for an outlaw port, so a new pilot is n
 });
 test('hostile patrols attack and neutral ships retaliate only after player damage',()=>{const run=game();run(`world=[];let e=add('traffic','Patrol',[0,0,200],{faction:'Liberty Police, Inc.',r:8,pace:30,yaw:0});p.rep[e.faction]=-60;prepareNpc(e);e.yaw=Math.atan2(flight.pos[0]-e.pos[0],flight.pos[2]-e.pos[2]);e.fire=0;updateFlight(.02)`);assert.equal(run('isHostile(e)'),true);assert.ok(run('bolts.length')>0);run(`p.rep[e.faction]=0;e.aggressed=false;e.retaliating=false;hurt(e,1,1,'laser',false)`);assert.equal(run('isHostile(e)'),false);run(`hurt(e,1,1,'laser')`);assert.equal(run('isHostile(e)'),true);assert.equal(run('p.rep[e.faction]'),-8);});
 test('hostile targeting and missile fallback ignore neutral faction ships',()=>{const run=game();run(`world=[];let neutral=makeEnemy([0,0,100]),hostile=makeEnemy([0,0,400]);neutral.faction='Zoners';hostile.faction='Liberty Rogues';p.rep[hostile.faction]=-60;focusId=neutral.id;let ammo=p.missiles;secondary()`);assert.equal(run('bolts[0].lock===hostile.id'),true);run('findTarget(true)');assert.equal(run('focusId===hostile.id'),true);});
-test('settling an initial hostile faction works before a saved reputation entry exists',()=>{const run=game();run(`p.rep={};p.credits=10000;p.port='Manhattan';mode='station'`);assert.equal(run(`reconcileFaction('Liberty Rogues')`),true);assert.equal(run(`factionStanding('Liberty Rogues')`),0);assert.equal(run('p.credits'),6475);});
+test('settling an initial hostile faction works before a saved reputation entry exists',()=>{const run=game();run(`p.rep={};p.credits=200000;p.port='Manhattan';mode='station';const quote=reconciliationCost('Liberty Rogues')`);assert.equal(run(`reconcileFaction('Liberty Rogues')`),true);assert.equal(run(`factionStanding('Liberty Rogues')`),60);assert.equal(run('p.credits===200000-quote'),true);});
 function warrant(run,kind){run(`world=[];p.mission={source:'job',system:p.system,employer:'Liberty Police, Inc.',step:0,n:0,def:{title:'Warrant',system:p.system,reward:2500,targetFaction:'Liberty Rogues',steps:[{kind:'${kind}',timeLimit:150,text:'Warrant target'},{kind:'dock',targetName:'Return port',text:'Return for payment'}]}};buildStage(false);`)}
 test('assassination counts only the marked target and pays only after delivery',()=>{const run=game();warrant(run,'assassinate');run(`let guard=world.find(e=>e.contractGuard);guard.shield=0;hurt(guard,10000);`);assert.equal(run('p.mission.step'),0);run(`let leader=world.find(e=>e.contractTarget);leader.shield=0;hurt(leader,10000)`);assert.equal(run('p.mission.step'),1);assert.equal(run('p.contracts'),0);assert.equal(run('world.some(e=>e.contractGuard)'),false);});
 test('live custody recovers with a full commercial hold and the pilot is delivered only once',()=>{
@@ -5699,13 +5699,13 @@ test('Greyhaven reports the warrant two kilometres from the inlet, clears the ri
  flight.pos=[34882,0,50064];updateGreyhavenArrival();const silent=!a.calls.length;
  flight.pos[0]+=2;updateGreyhavenArrival();const first=a.calls.includes('outlawNews');
  flight.pos=V.add(chartOrigin(planet),[5001,0,0]);updateGreyhavenArrival();const waiting=!a.clearance;
- flight.pos[0]-=2;updateGreyhavenArrival();const cleared=a.clearance&&p.rep['Rheinland Military']===-90&&p.rep['Lane Hackers']===0;
+ flight.pos[0]-=2;updateGreyhavenArrival();const cleared=a.clearance&&p.rep['Rheinland Military']===-60&&p.rep['Lane Hackers']===0;
  dockAt(planet);const unpaid=p.credits===before;stationPage('outfit');const paid=p.credits===before+25000;
  for(let i=0;i<3;i++)outlawRoomAction('next');outlawRoomAction('quiet');save();startPilot('classic');
  const remembered=p.tobinReply==='quiet'&&lastPortTab==='refuge';
  while(outlawRoom())outlawRoomAction('next');save();startPilot('classic');
  const browsing=p.mission.greyhavenArrival.counter&&p.chapter===3&&lastPortTab==='outfit'&&p.credits===before+25000;
- stationPage('concourse');const settled=p.chapter===4&&!p.mission&&p.rep['Lane Hackers']===30;`);
+ stationPage('concourse');const settled=p.chapter===4&&!p.mission&&p.rep['Lane Hackers']===20;`);
  for(const expr of ['silent&&first&&waiting&&cleared','unpaid&&paid&&remembered&&browsing&&settled'])assert.ok(run(expr),expr);
 });
 
@@ -5822,7 +5822,7 @@ test('Lantern shelter, a single mentor payment, changed standings and rank-nine 
  radio=null;contactFromWayfarer();const callback=radio.line===wayfarerTalk.call[1]&&p.kadeCheckedIn;
  p.credits+=10000;radio=null;contactFromWayfarer();`);
  assert.ok(run('held&&remembered&&completed&&blocked&&callback&&p.quillDispatch'));
- assert.equal(run("factionStanding('Lane Hackers')"),30);
+ assert.equal(run("factionStanding('Lane Hackers')"),20);
  assert.equal(run("factionStanding('Liberty Navy')"),-90);
 });
 

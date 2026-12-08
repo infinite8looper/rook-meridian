@@ -181,8 +181,13 @@ function observeContact(e,source,system=p.system){
 function updateNotebookSightings(){
  if(flight.notebookCheck>worldClock&&flight.notebookCheck-worldClock<2)return;
  flight.notebookCheck=worldClock+1;
+ let met=false;
  for(const e of world){
   if(e.dead||e.docked||!e.veilPart&&!notebookGroups[contactKind(e)]&&e.kind!=='salvage'&&!isFlightVessel(e))continue;
+  if(p.arrivalStandings&&e.faction&&isFlightVessel(e)&&!e.foundryWreck&&!(e.cloak>=1)&&
+     dist(flight.pos,e.pos)<Math.min(shipContactRange,environment.sensorRange)&&sensorVisible(e)){
+   met=meetFaction(e.faction)||met;
+  }
   const range=e.surveyRange??(e.neutronStar?9200:e.kind==='planet'?e.r+1300:Math.max(850,(e.r||0)+400));
   // A resolved cloud deck can fill the canopy before the receiver reaches
   // the world's centre. Measure the near surface for these optical surveys.
@@ -191,6 +196,7 @@ function updateNotebookSightings(){
   const atRing=e.landingRing&&dist(flight.pos,e.landingRing)<=Math.min(1300,environment.sensorRange);
   if((inRange||atRing)&&sensorVisible(e))observeContact(e,'Visual identification');
  }
+ return met;
 }
 function notebookReconcile(){
  recordPilotInventory();

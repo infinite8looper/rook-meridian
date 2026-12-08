@@ -394,7 +394,7 @@ function updateTargetPanel(){
   if(action[0]==='sensorcmd:F4')control.setAttribute('aria-pressed',String(flight.auto===e.id&&flight.autoMode==='formation'));
  }
  if(flight.showSchematic)updateLiveSchematic(panel,e);
- panel.setAttribute('data-disposition',isHostile(e)?'hostile':isFriendly(e)?'friendly':'neutral');
+ panel.setAttribute('data-disposition',contactDisposition(e).toLowerCase());
 }
 
 function aimSolution(e,speed=gun().projectileSpeed||600,origin=flight.pos,instant=!!gun().beam){

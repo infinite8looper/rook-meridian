@@ -63,7 +63,9 @@ function selectContact(id){
  for(const row of ui.querySelectorAll('.contact-returns button'))row.setAttribute('aria-pressed',String(row.dataset.action==='contact:'+id));
 }
 function contactSummary(e){
- return '<span class="eyebrow">'+esc(contactClass(e))+'</span><h2>'+esc(e.name)+'</h2><p>'+displayDistance(dist(e.pos,flight.pos))+' from your ship.</p>'+
+ const faction=e.scanReport?.faction||e.faction||((e.kind==='station'||e.kind==='planet')&&e.owner);
+ const affiliation=faction?'<p>'+esc(faction)+' · '+contactDisposition(e)+'</p>':'';
+ return '<span class="eyebrow">'+esc(contactClass(e))+'</span><h2>'+esc(e.name)+'</h2><p>'+displayDistance(dist(e.pos,flight.pos))+' from your ship.</p>'+affiliation+
  button('Target status','status:'+e.id,'act primary')+button('Go to contact','goto:'+e.id,'smallBtn')+
  (e.destination||guildMoor(e)||['lane','station'].includes(e.kind)||e.kind==='planet'&&hasFixedBerth(e)?button(e.destination?'Use passage':guildMoor(e)?'Request freight mooring':'Dock','contactdock:'+e.id,'smallBtn',null,guildMoor(e)&&!dockingAllowed(e)):'')+
  (!isWalkerRig(e)&&!e.shelfBattery&&['traffic','escort'].includes(e.kind)?button('Join formation','contactwing:'+e.id,'smallBtn'):'')+button('Target only','lock:'+e.id,'smallBtn')+scanReportBody(e);
@@ -71,7 +73,7 @@ function contactSummary(e){
 function contactsPage(){
  const list=bandContacts(contactBand),e=list.find(q=>q.id===navChoice)||list[0];if(e)navChoice=e.id;
  const tabs=contactBands.map(name=>'<button type="button" data-action="contactband:'+name+'" aria-pressed="'+(name===contactBand)+'">'+name+'</button>').join('');
- const rows=list.map(c=>'<button class="listitem" aria-pressed="'+(c===e)+'" data-action="contact:'+c.id+'">'+esc(c.name)+' <span class="small">'+esc(contactClass(c))+' · '+displayDistance(dist(c.pos,flight.pos))+contactDesignation(c)+'</span></button>').join('');
+ const rows=list.map(c=>'<button class="listitem" data-disposition="'+contactDisposition(c).toLowerCase()+'" aria-pressed="'+(c===e)+'" data-action="contact:'+c.id+'">'+esc(c.name)+' <span class="small">'+esc(contactClass(c))+' · '+displayDistance(dist(c.pos,flight.pos))+contactDesignation(c)+'</span></button>').join('');
  shell('Neural net / '+p.system,'Contacts','<div class="split"><div><h2>Sensor returns</h2><nav class="contact-bands" aria-label="Contact filters">'+tabs+'</nav><div class="listbox contact-returns">'+(rows||'<p>No matching returns.</p>')+'</div></div><article class="card contact-summary">'+(e?contactSummary(e):'')+'</article></div>');
 }
 function openTargetStatus(id){
@@ -98,8 +100,9 @@ function targetStatusPage(){
  const headings=['Oblique','Plan','Profile'].map(name=>'<button data-action="statusview:'+name+'" aria-pressed="'+(name===statusProjection)+'">'+name+'</button>').join('');
  const parts=mounts.map(m=>'<button class="status-part" data-action="trackgun:'+e.id+':'+m.key+'" '+(m.integrity===0?'disabled':'')+'><span>'+m.number+'</span><b>'+esc(m.label)+'</b><small>'+esc(m.name)+'</small><strong>'+(m.integrity?m.integrity+'%':'Lost')+'</strong></button>').join('');
  const report=e.scanReport;
- const readings=[['Range',displayDistance(dist(e.pos,flight.pos))],['Contact',isHostile(e)?'Hostile':isFriendly(e)?'Friendly':'Neutral']];
- if(report?.faction)readings.push(['Faction',report.faction]);
+ const readings=[['Range',displayDistance(dist(e.pos,flight.pos))],['Contact',contactDisposition(e)]];
+ const affiliation=report?.faction||(e.kind==='station'||e.kind==='planet'?e.owner:null);
+ if(affiliation)readings.push(['Faction',affiliation]);
  if(report&&e.maxHealth!=null)readings.push(['Hull',Math.ceil(e.health)+' / '+Math.ceil(e.maxHealth)]);
  if(report)readings.push(['Shield',Math.ceil(e.shield||0)+' · '+report.shieldType]);
  if(e.destination)readings.push(['Destination',DisplayNames.text(e.destination)]);
@@ -200,7 +203,7 @@ function updateLiveReturns(host){
   if(!row){row=document.createElement('button');row.dataset.action=action;const name=document.createElement('span');name.textContent=DisplayNames.text(e.name);row.appendChild(name);row.appendChild(document.createElement('small'))}
   prior.delete(action);
   if(list.children[i]!==row)list.insertBefore(row,list.children[i]||null);
-  row.setAttribute('aria-pressed',String(e.id===selected));row.dataset.disposition=isHostile(e)?'hostile':'clear';
+  row.setAttribute('aria-pressed',String(e.id===selected));row.dataset.disposition=contactDisposition(e).toLowerCase();
   const reading=displayDistance(dist(e.pos,flight.pos))+contactDesignation(e);
   if(row.lastChild.textContent!==reading)row.lastChild.textContent=reading;
  });

@@ -15,6 +15,16 @@ button:hover:not(:disabled){filter:none;border-color:#ade9e8b0;color:#f0ffff;bac
 .listitem,.catalogItem{border-color:#8dbdc01c;background:#10202a70;padding-block:10px}
 .listitem.selected,.catalogItem.active{color:#ffdcad;background:linear-gradient(90deg,#9a652d45,#382f2250);box-shadow:inset 3px 0 var(--navigation);border-color:#ffbc7345}
 .equiprow,.tr{border-color:#91bfca24}.equiprow b{color:#e1eff0}.equiprow>span{color:#bdd1d8;font-variant-numeric:tabular-nums}
+.faction-row>div{width:100%}
+.standing-meter{position:relative;width:min(100%,20rem);height:.5rem;margin:.4rem 0 .55rem;background:#050c12;box-shadow:inset 0 0 0 1px var(--line)}
+.standing-meter:after{content:"";position:absolute;left:50%;height:100%;border-left:1px solid #b4c6c9}
+.faction-links summary{cursor:pointer;color:var(--signal);font-size:.85rem}
+.faction-links[open] summary{margin-bottom:.25rem}
+.contact-returns button[data-disposition=hostile]{border-left:2px solid #db806c}
+.contact-returns button[data-disposition=friendly]{border-left:2px solid #70c6ac}
+.standing-meter i{position:absolute;top:1px;bottom:1px}
+.standing-meter .loss{right:50%;background:#db806c}
+.standing-meter .gain{left:50%;background:#70c6ac}
 .txtselect,.navsearch,#saveName{background:#060f18;border-color:#89b7bf55;color:#e1f2f1;border-radius:2px}
 .modelbox,.navsurface{border-color:#8dbdc050;background:radial-gradient(ellipse at 50% 35%,#243d48,#060f18);box-shadow:inset 0 0 30px #0007}
 .wealth{padding:8px 12px;border:1px solid #ffbc7330;background:#563b1b22;color:var(--navigation)}
@@ -22,6 +32,7 @@ button:hover:not(:disabled){filter:none;border-color:#ade9e8b0;color:#f0ffff;bac
 #ui.flight .tele{border-left:3px solid var(--signal);padding:13px 15px}.shipname{color:#e4f5f3;border-bottom:1px solid #9ddedb26;padding-bottom:7px;letter-spacing:.04em}
 #ui.flight .obj{border-left:3px solid var(--navigation)}#ui.flight .gear{border-right:3px solid var(--navigation)}#ui.flight .comms{border-left:3px solid var(--signal)}
 #ui.flight .targetpanel{border-right:3px solid var(--signal);min-width:155px;padding:9px 13px}
+#ui.flight .targetpanel[data-disposition=friendly]{border-right-color:#8be6bd}
 #ui.flight .targetpanel:empty{display:none}#ui.flight .targetpanel[data-disposition="hostile"]{border-color:#f079625c;border-right-color:#ff8c78}
 #ui.flight .targetpanel[data-disposition="hostile"] .minilabel{color:#ff9b87}
 #ui.flight .minilabel{font-size:10px;letter-spacing:.16em}.meter{font-variant-numeric:tabular-nums;gap:8px;margin-top:7px}.bar{height:6px;position:relative;background:#02080c;box-shadow:inset 0 0 0 1px #9ad9dc24}
@@ -343,7 +354,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .console-returns nav{display:flex;gap:4px;margin:0}.console-returns nav button{flex:1}
 .live-returns{overflow:auto;touch-action:pan-y;min-height:0;flex:1;border-block:1px solid #49776b}
 .live-returns button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;border:0;border-bottom:1px solid #41655d;text-align:left}
-.live-returns button[data-disposition=hostile] span{color:#efaf9c}.live-returns small{white-space:nowrap}
+.live-returns button[data-disposition=hostile] span{color:#efaf9c}.live-returns button[data-disposition=friendly] span{color:#9fd5bc}.live-returns small{white-space:nowrap}
 .live-returns[data-empty=true]::after{content:"No matching returns";display:block;padding:.5em;color:#a6c0b8}
 .return-tools{display:flex;gap:5px}.return-tools button{flex:1}
 
