@@ -45,7 +45,8 @@ function claimFreightFrame(port,slot,craft){
  if(guildMoor(port)){
   const b=walkerMoorFrame(port,craft);
   // Trains need their turning and braking envelope outside the excavator's arms.
-  b.exit=V.add(b.inside,V.mul(b.axis,300));return b;
+  if(!port.saffronStacked)b.exit=V.add(b.inside,V.mul(b.axis,300));
+  return b;
  }
  const spec=saffronHarbors[port.saffronTerminal-1],moor=spec.moors[slot],b=V.basis(port.yaw,port.pitch,port.roll);
  const basis=V.basis(moor.angle).map(v=>worldWeaponAxis(v,b)),axis=basis[2],center=V.add(port.pos,V.mul(b[1],moor.y));
@@ -135,12 +136,20 @@ function beginClaimTransfer(e,port,slot){
  if(e.claimArmored){e.harborBay=slot;reserveShutters(port,s.duration,slot)}
  if(flight.auto===e.id&&flight.autoMode==='formation'){manualFlight();flight.throttle=0;notify('Train docking · hold clear of the loading arm')}
 }
+function claimStackedApproach(s,b,time){
+ // Pass the inner hold on the mooring axis, even when the train arrived
+ // off-centre at the outer hold. Both legs share velocity at the join.
+ const outer=dist(s.from,b.entry),inner=dist(b.entry,b.inside),first=time*outer/(outer+inner);
+ const join=V.mul(b.axis,-(outer+inner)/time);
+ if(s.age<first)return playerLanePose({from:s.from,end:b.entry,startVelocity:s.vel,finishVelocity:join,duration:first},s.age);
+ return playerLanePose({from:b.entry,end:b.inside,startVelocity:join,finishVelocity:[0,0,0],duration:time-first},Math.min(time,s.age)-first);
+}
 function advanceClaimTransfer(e,port,dt){
  const s=e.claimVisit,b=claimFreightFrame(port,s.slot,e),axis=b.axis;
  const inwardYaw=Math.atan2(-axis[0],-axis[2]),inwardPitch=Math.asin(-axis[1]);s.age=Math.min(s.duration,s.age+dt);
  if(s.phase==='dock'){
   const time=s.duration-freightLatchTime,q=clamp(s.age/time,0,1),turn=smoothStep(clamp(s.age/2.4,0,1));
-  const pose=playerLanePose({from:s.from,end:b.inside,startVelocity:s.vel,finishVelocity:[0,0,0],duration:time},q*time);
+  const pose=port.saffronStacked?claimStackedApproach(s,b,time):playerLanePose({from:s.from,end:b.inside,startVelocity:s.vel,finishVelocity:[0,0,0],duration:time},q*time);
   Object.assign(e,pose,{yaw:s.yaw+normAngle(inwardYaw-s.yaw)*turn,pitch:s.pitch+(inwardPitch-s.pitch)*turn,roll:s.roll*(1-turn)});
   if(s.age>=s.duration){
    s.phase='unload';s.age=0;s.duration=8;s.incoming={...e.cargo};s.outgoing=claimShipment(e,e.toFace);

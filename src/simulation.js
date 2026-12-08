@@ -792,6 +792,7 @@ function gateTravel(dest){if(warp)return;flight.auto=null;flight.cruise=false;so
 function arrive(dest,arrival=null){
  // Adopt the surveyed orbit between sectors. Continue must restore the chart
  // an airborne pilot or an already signed contract was actually using.
+ if(dest==='Omega-7'&&p.system!==dest&&independentExtractionPilot())p.saffronMiningSurvey=1;
  if(dest==='Leeds'&&p.system!==dest&&p.slot==='classic'&&p.chapter>=13&&p.mission?.source!=='story')p.greyhavenSurvey=1;
  if(dest==='Omicron Gamma'&&p.system!==dest&&!p.mission){p.gammaOrbitSurvey=1;if(p.slot==='free'||p.chapter>=13)p.planetRingSurvey=1}
  if(dest!==p.system){delete p.planetRingVisit;delete p.planetRingVisits;delete p.planetRingBay}

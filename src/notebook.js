@@ -15,6 +15,7 @@ function recordObservation(type,id,name,source,details={},system=p.system){
   if(details.hullFinish)entry.hullFinish=details.hullFinish;
   if(details.emitterScan)entry.emitterScan=details.emitterScan;
   if(details.builtGateId)entry.builtGateId=details.builtGateId;
+  if(details.saffronStacked)entry.saffronStacked=true;
   if(details.gateGunScan)entry.gateGunScan=details.gateGunScan;
   if(details.ringGunScan)entry.ringGunScan=details.ringGunScan;
   if(type==='hole'&&details.destination)entry.destination=details.destination;
@@ -133,7 +134,7 @@ function observeContact(e,source,system=p.system){
  }
  if(e.frontierSlot!=null)return recordObservation('encounterHull','choir-interceptor','Choir interceptor',source,{model:e.model},system);
  if(e.arrayInstallation)return recordObservation('installation',[system,e.name],e.name,source,{arrayInstallation:true,yardBattery:!!e.yardBattery},system);
- if(isWalkerRig(e))return recordObservation('installation',[system,e.name],e.name,source,{walkerRig:e.walkerRig,ashenwaldRig:e.ashenwaldRig,highfellRig:e.highfellRig,berylRig:e.berylRig,cedarRig:e.cedarRig,ironRig:e.ironRig,greyRig:e.greyRig,hollowRig:e.hollowRig,furnaceMiner:e.furnaceMiner,walkerPlatform:e.walkerPlatform,walkerMineral:e.walkerMineral,cutterSeats:e.cutterSeats},system);
+ if(isWalkerRig(e))return recordObservation('installation',[system,e.name],e.name,source,{walkerRig:e.walkerRig,saffronStacked:e.saffronStacked,ashenwaldRig:e.ashenwaldRig,highfellRig:e.highfellRig,berylRig:e.berylRig,cedarRig:e.cedarRig,ironRig:e.ironRig,greyRig:e.greyRig,hollowRig:e.hollowRig,furnaceMiner:e.furnaceMiner,walkerPlatform:e.walkerPlatform,walkerMineral:e.walkerMineral,cutterSeats:e.cutterSeats},system);
  if(e.walkerBuilding)return recordObservation('installation',[system,e.name],e.name,source,{veilPart:e.veilPart,walkerBuilding:true},system);
  if(e.veilPart&&e.kind!=='wreck')return recordObservation('installation',[system,e.name],e.name,source,{veilPart:e.veilPart},system);
  if(e.shelfBattery)return recordObservation('installation',[system,e.name],e.name,source,{shelfBattery:true,furnaceWatch:e.furnaceWatch,picket:e.picket,rockPlatform:e.rockPlatform,rockSerial:e.rockSerial},system);
@@ -532,7 +533,7 @@ function notebookModel(e,r){
  if(isWalkerRig(e)){
   const size=e.walkerPlatform?.048:e.cutterSeats?.022:.031,entity={...e,pos:[0,0,0],scale:1,yaw:0,pitch:0,roll:0};
   const visitor={mesh:(key,build,pos,k,axes,...material)=>r.mesh(key,build,V.mul(V.add(pos,[0,0,e.cutterSeats?48:0]),size),k*size,axes,...material)};
-  return {mesh:e.walkerPlatform?Landmarks.walkerServiceDeck():Landmarks.walkerMiner(e.walkerRig),size,position:[0,0,0],fieldOnly:true,extra:()=>visitWalkerRig(entity,visitor,V.basis(),gameClock)};
+  return {mesh:e.walkerPlatform?Landmarks.walkerServiceDeck():Landmarks.walkerMiner(e.walkerRig,e.saffronStacked),size,position:[0,0,0],fieldOnly:true,extra:()=>visitWalkerRig(entity,visitor,V.basis(),gameClock)};
  }
  // Early notebook entries kept only the installation name and survey flag.
  const oldRock=e.iceBattery?'ice':e.verdantBattery&&e.name.startsWith('Verdant lookout')?'ore':null;

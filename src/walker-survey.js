@@ -30,6 +30,9 @@ const walkerWrecks=[
 ];
 function chartedWalker(){return p.system==='Omega-7'&&!!p.outerWreckSurveys?.['Omega-7']}
 function placeWalkerChart(restore,arrival){
+ // A previous visit may have a pilot or a service train latched to a side
+ // collar. Keep that entire visit on its old hull until a sector crossing.
+ if(p.saffronMiningSurvey==null)p.saffronMiningSurvey=restore&&!arrival?0:1;
  // Keep the expansion world's landing ring beyond the original 80 km gas bank.
  const globe=world.find(e=>e.kind==='planet');if(globe)globe.pos=[70000,0,48000];
  world=world.filter(e=>!(e.kind==='rock'&&/^Asteroid \d+$/.test(e.name)));

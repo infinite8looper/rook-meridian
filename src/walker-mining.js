@@ -33,7 +33,7 @@ function mineTransferProduct(system,name){
  if(system==='Tau-31')return drift31Extractors.find(s=>s.name===name)?.product;
  if(system==='Tau-29')return drift29Extractors.find(s=>s.name===name)?.product;
 }
-function surveyedOreMoor(e){return !!(e?.berylRig||equippedExcavator(e))}
+function surveyedOreMoor(e){return !!(e?.saffronStacked||e?.berylRig||equippedExcavator(e))}
 function addFreightExcavator(site,operator,geology,faceName){
  const [pitch,yaw,roll]=(site.angles||[0,0,0]).map(a=>a*Math.PI/180);
  const face=site.face&&add('rock',site.name+' · '+faceName,site.face.slice(),{
@@ -94,7 +94,7 @@ function walkerMoorFrame(port,craft=ship()){
 }
 function walkerTransferCamera(port){
  if(equippedExcavator(port))return drift29TransferCamera(port);
- if(port.berylRig)return berylTransferCamera(port);
+ if(port.berylRig||port.saffronStacked)return berylTransferCamera(port);
  const b=V.basis(port.yaw,port.pitch,port.roll),side=ship().mooring==='large'?1:-1;
  const eye=mountToWorld([side*43,9,90],port.pos,b,1),at=mountToWorld([side*18,-4,62],port.pos,b,1);
  return lookAt(eye,at,.96,b[1]);
@@ -149,8 +149,9 @@ function placeWalkerWorks(){
  const factions=['Independent Miners Guild','Kruger Minerals','Daumann Heavy Construction'];
  const battery={structure:true,yardBattery:true,model:0,scale:1,shield:0,gunIndex:reliefGunIndex(true),health:10000,maxHealth:10000};
  for(const [i,[name,x,y,z,yaw,index,mineral]] of walkerMiners.entries()){
-  const e=add('traffic',name,[x,y,z],{...battery,walkerRig:i,vesselClass:index==null?'Mine service tender':'Excavator',walkerMineral:mineral,walkerFaceId:index==null?null:faces[index].id,
-   r:index==null?95:180,yaw:yaw*rad,faction:factions[i<4?0:i<6?1:2],retaliating:!!p.walkerAggression?.[name]});
+  const saffronStacked=i<4&&p.saffronMiningSurvey===1;
+  const e=add('traffic',name,[x,y,z],{...battery,walkerRig:i,saffronStacked,vesselClass:index==null?'Mine service tender':'Excavator',walkerMineral:mineral,walkerFaceId:index==null?null:faces[index].id,
+   r:saffronStacked?350:index==null?95:180,yaw:yaw*rad,faction:factions[i<4?0:i<6?1:2],retaliating:!!p.walkerAggression?.[name]});
   e.cutterSeats=walkerCutSeats(e,index==null?null:faces[index]);
  }
  add('traffic','East Furnace maintenance platform',[23403,-170,7190],{...battery,walkerPlatform:true,vesselClass:'Service platform',r:58,faction:factions[2],yaw:-Math.PI/2,retaliating:!!p.walkerAggression?.['East Furnace maintenance platform']});
@@ -186,7 +187,7 @@ function walkerArms(e,t,basis){
 function miningClock(e){return (e.furnaceMiner?p.furnaceShiftTime:p.walkerGasTime)||0}
 function visitWalkerRig(e,r,basis,t=miningClock(e)){
  if(e.walkerPlatform){r.mesh('walker service deck',Landmarks.walkerServiceDeck,e.pos,1,basis,23);drawDefenseBattery(e,r,t);return}
- r.mesh('walker excavator '+e.walkerRig,()=>Landmarks.walkerMiner(e.walkerRig),e.pos,1,basis,23);
+ r.mesh('walker excavator '+e.walkerRig+(e.saffronStacked?' stacked':''),()=>Landmarks.walkerMiner(e.walkerRig,e.saffronStacked),e.pos,1,basis,23);
  if(e.ironRig)visitIronmereProcess(e,r,basis,t);
  if(e.furnaceMiner)r.mesh('furnace assay hoppers',Landmarks.assayHoppers,e.pos,1,basis,23);
  if(guildMoor(e)&&!surveyedOreMoor(e))visitWalkerJaws(e,r,basis);
@@ -234,7 +235,7 @@ function walkerBattery(e,i,base){
 }
 function walkerClearBore(e,i,axis){
  const gun=defenseBatteryPose(e,i),basis=V.basis(e.yaw,e.pitch,e.roll),origin=V.add(gun.muzzle,V.mul(axis,.5));
- const hull=e.walkerPlatform?Landmarks.walkerServiceDeck():Landmarks.walkerMiner(e.walkerRig);
+ const hull=e.walkerPlatform?Landmarks.walkerServiceDeck():Landmarks.walkerMiner(e.walkerRig,e.saffronStacked);
  if(orientedMeshContact(hull,e.pos,basis,1,origin,axis,e.r*2))return false;
  if(e.walkerPlatform)return true;
  if(e.furnaceMiner&&orientedMeshContact(Landmarks.assayHoppers(),e.pos,basis,1,origin,axis,e.r*2))return false;
