@@ -154,6 +154,7 @@ function cockpitLamps(){
 function setCockpitThrottle(percent){
  if(mode!=='flight'||transit||warp||flight.sequence||!Number.isFinite(percent))return;
  if(flight.auto!=null||flight.cruise||flight.charge||heldDockOrder())manualFlight();
+ else if(flight.engineKill)notify('Engines engaged');
  flight.engineKill=false;flight.throttle=clamp(percent/100,0,1);
 }
 function pressCockpitLamp(id){
@@ -261,7 +262,7 @@ function installDeck(){
   button('Ship','deckinstrument:hull','instrument-hull','Open ship controls')+'</div><div class="deck-radio"></div><div class="deck-notice"></div></section><div class="deck-keys"></div>';
  const throttle=document.createElement('input');throttle.type='range';throttle.min='0';throttle.max='100';
  throttle.className='deck-throttle';throttle.title='Throttle';throttle.setAttribute('aria-label','Engine throttle');
- throttle.addEventListener('input',()=>setCockpitThrottle(throttle.valueAsNumber));stage.appendChild(throttle);
+ throttle.dataset.helmThrottle='';stage.appendChild(throttle);
  const lamps=['nav','drive','caution','signal'].map((id,i)=>{
   const lamp=document.createElement('button');lamp.type='button';lamp.dataset.action='decklamp:'+id;lamp.className='deck-lamp';
   lamp.title=['Engage Go To or return to manual flight','Engage or disengage cruise','Inspect ship status and acknowledge caution','Flash the ship’s signal lamp (])'][i];
