@@ -28,4 +28,6 @@ The image-animation papers demonstrate learned methods for individual shots. For
 3. Compare distant and nearby motion, then repeat at phone aspect ratio. Compare WebGL with Canvas. Measure the time between displayed frames during live play as well as the number of frames in the exported clip.
 4. Reload a saved port and revisit the same scene. Check vessel position, remaining wake, animated reflections and the lamp schedule. Regenerate the review footage from the same runtime that ships on Pages.
 
+The waterfront capture checks the finished encoded movie. At three frames per second it compares two stretches of open water and a patch of the fixed quay floor. A passing vehicle can briefly change a frozen-water patch, so the check uses the median over the whole clip. On the old Ember Rest capture both water patches had a median brightness change of 0 on the 0–255 scale. In the revised review film they measured 8.55 and 5.16, while the quay floor measured 0.05. The playback review remains necessary for direction, wake shape and convincing speed.
+
 The Copperfield and Ember Rest capture recipes are listed in [the waterfront field guide](COPPERFIELD.md). The first human scene still has its own separate character and speech review.
