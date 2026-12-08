@@ -8,7 +8,7 @@ const iceWings=[
 // Caption-only flights leave time for the recorded line and the channel handoff.
 const iceLineSeconds={
  wake:4.5,bound:6,shadows:4.4,bounty:6.8,answerWrit:6.7,driveOrder:5.9,beware:4.8,shelter:8.3,
- decline:5.6,join:5.4,receipt:7,invite:7.8,owe:3.6,lanternChart:9.3,mineLight:4.8,mineClear:7.5
+ decline:5.6,join:5.4,receipt:7,clearWrit:1.2,hiddenShaft:8.32,invite:7.8,owe:3.6,lanternChart:9.3,mineLight:4.8,mineClear:7.5
 };
 const writNames=['Writ Seven','Writ Three','Writ Eight','Writ Nine','Writ Four','Writ Six','Writ Two','Writ Five'];
 const lanternPilots=['Mair Bell','Lantern Two','Lantern Three','Lantern Four'];
@@ -139,7 +139,7 @@ function beginIceDeparture(s){
  if(u.departure)return;
  u.departure=true;u.departureAt=s.age;u.homeAge=0;
  // The victory trigger does not cancel transmissions already sent.
- queueFlightOrders(u,'invite','owe','lanternChart');
+ queueFlightOrders(u,'clearWrit','invite','owe','lanternChart');
  p.lanternFour=true;p.lanternMissing=s.lost.filter(role=>role.startsWith('cutter'));
  save();
 }
@@ -155,6 +155,13 @@ function updateIceBattleCalls(u,age,mair){
  if(u.heard.includes('decline'))queueFlightOrders(u,'join');
  if(u.heard.includes('join')){u.joined=true;queueFlightOrders(u,'receipt')}
 }
+function finishIceOrder(u,key){
+ if(key==='lanternChart'&&u.heard.includes('clearWrit'))u.chartEndedAt=u.homeAge;
+}
+function playIceOrders(u){
+ if(u.chartEndedAt!=null&&u.homeAge-u.chartEndedAt>=5)queueFlightOrders(u,'hiddenShaft');
+ playFlightOrders(u,wayfarerTalk,iceLineSeconds,finishIceOrder);
+}
 function updateIceInterception(s,dt){
  const u=s.ice,kade=outlawShip('kade'),gate=laneRoutePort('gate:New York');
  if(!u.checkpoint)u.checkpoint=shortcutCheckpoint();
@@ -167,7 +174,7 @@ function updateIceInterception(s,dt){
  if(!hunters.length){
   updateIceBattleCalls(u,s.age,mair);
   beginIceDeparture(s);u.homeAge+=dt;
-  playFlightOrders(u,wayfarerTalk,iceLineSeconds);
+  playIceOrders(u);
   if(u.heard.includes('invite')){snapshotOutlaws();progressStage()}
   return;
  }
@@ -189,7 +196,7 @@ function updateIceInterception(s,dt){
   u.warnings=warnings;
   if(u.separated>=90||u.far>=10){loseIceWing('Lost contact with Kade in the ice field');return}
  }
- playFlightOrders(u,wayfarerTalk,iceLineSeconds);s.cue=u.heard.length;
+ playIceOrders(u);s.cue=u.heard.length;
 }
 
 function steerLanternApproach(e,goal,speed,dt){
@@ -254,7 +261,7 @@ function updateLanternClearance(dt){
   }
  }
  if(dist(kade.pos,port.pos)<3000){u.signalAt??=u.homeAge;queueFlightOrders(u,'mineLight','mineClear')}
- playFlightOrders(u,wayfarerTalk,iceLineSeconds);
+ playIceOrders(u);
  if(!u.berthOpen&&u.heard.includes('mineClear')){
   u.berthOpen=true;save();
   if(u.waiting){delete u.waiting;maneuver('dock',port)}

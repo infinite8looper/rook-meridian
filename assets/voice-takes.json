@@ -27433,5 +27433,25 @@
     "text": "Strider, do you read? Rook, I just lost the bridge signal. Nobody\u2019s answering.",
     "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "1a09a1413ad782a15df6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 436838721,
+    "speaker": "Nami Kade",
+    "text": "My scope\u2019s clear.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "adc1a80bf45b5b2f0114.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2915149835,
+    "speaker": "Mair Bell",
+    "text": "The Navy still lists our shaft as flooded. We take ships through the old lift. You can work on your engines there in peace.",
+    "reference_sha256": "e29c43984045eb2438de115eb90dec483111736daf28a44df4bb4f5e2d8598f7",
+    "reference_text": "Writ Seven, you\u2019re inside our markers. Last winter you took my tow pilot with a paying passenger aboard. You can go home empty today."
   }
 }

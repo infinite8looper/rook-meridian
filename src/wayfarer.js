@@ -40,6 +40,8 @@ const wayfarerTalk={
  shelter:['Mair Bell','Writ Seven, you’re inside our markers. Last winter you took my tow pilot with a paying passenger aboard. You can go home empty today.'],
  decline:['Writ Seven','You have my receipt for that pilot, Bell. There’s money here for both of us if you stand aside.'],
  join:['Mair Bell','I had to tell his little girl where he’d gone. Cutters, break them off those two ships.'],
+ clearWrit:['Kade','My scope’s clear.'],
+ hiddenShaft:['Mair Bell','The Navy still lists our shaft as flooded. We take ships through the old lift. You can work on your engines there in peace.'],
  invite:['Mair Bell','Set a course for Lantern Anchor. Come in behind me so the lookout can count us. We have a press for that bent seat.'],
  door:['Mair Bell','You can keep your sidearm. Could one of you hold this bolt while I get the socket on it?'],
  bolt:['Kade','Here. That pilot you mentioned outside. Did he ever get home?'],
