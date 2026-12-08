@@ -213,7 +213,7 @@ function npcLaneFromEntry(e,entry,exit){
 function updateNpcLane(e,dt){
  const lane=e.npcLane;if(!lane)return false;
  const entry=getE(lane.entry),exit=getE(lane.exit);
- if(!entry||!exit||laneOffline(entry)||foundryJammedAhead(entry,lane.axis,e.pos)){e.npcLane=null;e.cruise=false;e.cruiseCharge=0;e.vel=V.mul(lane.axis,90);return true;}
+ if(!entry||!exit||laneOffline(entry)||foundryJammedAhead(entry,lane.axis,e.pos)){if(e.hudsonOrder)e.hudsonOrder.lane=false;e.npcLane=null;e.cruise=false;e.cruiseCharge=0;e.vel=V.mul(lane.axis,90);return true;}
  lane.age=Math.min(lane.duration,lane.age+dt);const pose=npcLanePose(lane,lane.age);
  e.pos=pose.pos;e.vel=pose.vel;e.yaw=pose.yaw;e.pitch=pose.pitch;e.roll=(e.roll||0)*Math.exp(-dt*3);
  if(lane.age>=lane.duration)e.npcLane=null;return true;

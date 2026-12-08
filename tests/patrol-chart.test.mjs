@@ -4,7 +4,7 @@ import {game} from '../scripts/play/seed-chapter.mjs';
 
 test('five surveyed patrol systems expose only their distinct native cylinders, including translated Furnace routes',()=>{
  const {run}=game();
- for(const [system,count] of [['Texas',46],['Omega-7',50],['Omega-11',51],['Tau-23',17],['Omicron Gamma',3]]){
+ for(const [system,count] of [['Texas',47],['Omega-7',50],['Omega-11',51],['Tau-23',17],['Omicron Gamma',3]]){
   run(`arrive('${system}')`);
   assert.equal(run('new Set(activePatrolSegments().map(s=>s.key)).size'),count);
   assert.equal(run('activePatrolSegments().length'),count);
@@ -37,10 +37,10 @@ test('a purchased system survey reveals corridors, keeping field and route knowl
  const {run}=game();
  run("mountViewer=()=>{};p.port='Planet Manhattan';p.credits=10000;mode='station';var bought=buyChart('Texas');arrive('Texas');");
  assert.equal(run('bought'),true);
- assert.equal(run('knownPatrolSegments().length'),46);
+ assert.equal(run('knownPatrolSegments().length'),47);
  assert.equal(run('knownMiningFields().length'),6);
  run("startPilot('free')");
- assert.equal(run('knownPatrolSegments().length'),46);
+ assert.equal(run('knownPatrolSegments().length'),47);
  run("p.mission={source:'story'}");
  assert.equal(run('knownPatrolSegments().length'),0);
 });
@@ -62,7 +62,7 @@ test('patrol and mining modes switch independently of labels; the selected band 
  lineTo(x,y){xy.push([x,y])},closePath(){},fill(){drawn.push(xy)},stroke(){}};
  const chartProject=o=>[o.pos[0],-o.pos[2]];
  paintChart=()=>{};navigationAction('navpatrol');drawChartPatrols(inkLog,chartProject,1);`);
- assert.ok(run("chart.patrol&&!chart.mining&&drawn.length===138&&drawn.every((path,i)=>path.length===(i%3?16:4))&&Math.abs(Math.hypot(drawn[0][3][0]-drawn[0][0][0],drawn[0][3][1]-drawn[0][0][1])-1500)<1e-6"));
+ assert.ok(run("chart.patrol&&!chart.mining&&drawn.length===141&&drawn.every((path,i)=>path.length===(i%3?16:4))&&Math.abs(Math.hypot(drawn[0][3][0]-drawn[0][0][0],drawn[0][3][1]-drawn[0][0][1])-1500)<1e-6"));
  run("navigationAction('navaffiliation','hostile');drawn=[];drawChartPatrols(inkLog,chartProject,1)");
  assert.equal(run('drawn.length'),0);
  run("p.rep['Bounty Hunters Guild']=-60;drawChartPatrols(inkLog,chartProject,1);navigationAction('navmining');");

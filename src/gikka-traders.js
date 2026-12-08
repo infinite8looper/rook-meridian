@@ -71,6 +71,7 @@ function patrolPopulationCylinders(route,trade){
 }
 function gikkaPopulationDistance(zone,pos){
  const delta=V.sub(pos,zone.center);
+ if(zone.box)return Math.hypot(...zone.box.map((half,i)=>Math.max(0,Math.abs(V.dot(delta,zone.basis[i]))-half)));
  if(zone.axis){
   // Common's SphereCull uses the cylinder's oriented half-extents for
   // population queries. Its physical discovery volume is still cylindrical.
@@ -121,7 +122,7 @@ function regionalPopulationRequests(zones,pos,basis){
   const gap=gikkaPopulationDistance(zone,pos);
   if(gap<10){
    if(zone.axis){at.push(zone);continue}
-   if(!area||zone.radius<area.radius)area=zone;
+   if(!area||(zone.priorityRadius??zone.radius)<(area.priorityRadius??area.radius))area=zone;
   }
   if(zone.additive===false)continue;
   if(gap<2000)neighbors.push(zone);

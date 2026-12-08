@@ -10,7 +10,7 @@ function visit(){
 }
 test('the eight Texas warrant routes retain all original volume centres, labels, joins and open ends',()=>{
  const run=visit();
- assert.deepEqual(JSON.parse(run('JSON.stringify(routes.map(r=>[r.zones.length,r.order.length,r.closed]))')),
+ assert.deepEqual(JSON.parse(run('JSON.stringify(routes.filter(r=>r.fleet==="hunter").map(r=>[r.zones.length,r.order.length,r.closed]))')),
   [[4,4,false],[6,6,true],[4,4,false],[8,10,true],[6,7,true],[6,7,true],[6,7,true],[6,7,true]]);
  const begin=[[12723,24158],[33535,29139],[4196,64797],[36626,-17826],[24701,1887],[29859,-24734],[28637,-30873],[31913,-28986]];
  for(const [i,[x,z]] of begin.entries()){

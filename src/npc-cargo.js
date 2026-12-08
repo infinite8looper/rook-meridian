@@ -53,7 +53,11 @@ function scanShip(e){
   inspectPatrolStores(e,'mooring');const route=currentPatrolRoute(e.saffronPatrol);
   e.scanReport.destination=route.area?furnaceAreaLabel(route.area):route.name+' · leg '+(e.patrolLeg+1)+'/'+route.legs.length;
   e.scanReport.activity=route.area?({scavenger:'Working the wreck field',scout:'Scouting',hunterScout:'Scouting'})[route.kind]||(e.patrolPlace?'Area wing':'Area leader'):e.patrolPlace?'Patrol wing':'Patrol leader';
-  if(route.hole&&e.thetaJob){
+  if(e.hudsonOrder){
+   e.scanReport.ship=e.vesselClass;
+   e.scanReport.role=({freighter:'Freighter pilot',transport:'Transport pilot',escort_leader:'Escort leader',escort:'Trade escort'})[e.hudsonOrder.job];
+   e.scanReport.destination=hudsonGateActor(e)?.name;e.scanReport.activity=e.npcLane?'Trade lane':e.npcPort?'Berth · '+e.npcPort.phase:'Trading';
+  }else if(route.hole&&e.thetaJob){
    e.scanReport.role=({trader_job:'Independent trader',freighter_job:'Freight pilot',escort_leader_job:'Escort leader',escort_job:'Trade escort'})[e.thetaJob];
    e.scanReport.destination=thetaPatrolDestination(e,route)?.name;
    e.scanReport.activity=e.npcPort?'Berth · '+e.npcPort.phase:'Trade path';

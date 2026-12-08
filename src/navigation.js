@@ -62,7 +62,7 @@ function transitStart(e){if(transit||warp)return;const restriction=concordGateRe
  if(lane){boardExpeditionLane(e,mate);boardBellLane(e);followEscapeLane(e);transit.align=0;transit.end=V.add(to,V.mul(d,95));transit.duration=1+dist(from,transit.end)/1200;transit.startVelocity=flight.vel.slice();transit.startYaw=flight.yaw;transit.startPitch=flight.pitch;transit.startRoll=flight.roll;
   if(e.gridRings){transit.gridRide=gridLaneRide(e,from,flight.vel,transit.end,d,60);transit.duration=transit.gridRide.duration}
  }
- if(lane){enterBorderLane(e);populateAsterLaneEnd(e,mate)}
+ if(lane){enterBorderLane(e);populateAsterLaneEnd(e,mate);populateHudsonLaneExit(e,mate)}
  if(surveyedHolePassage(e)||surveyedBuiltGate(e)){
   Art.cache('art/transit-filaments.webp');
   transit=solarPassage(e,hole?'out':'launch',null,undefined,hole?undefined:builtGateTravelSign(e,from));
@@ -314,7 +314,7 @@ function finishPortalTransit(t){
   if(t.e.destination==='Cambridge')p.scholarsReachSurvey=1;
   if(t.e.destination==='Magellan'&&(p.slot==='free'||p.mission?.outlaw?.collector?.cleared))p.wayfarerSurvey=1;
   if(bellCrossing(t.e))finishBellLeg();else if(expeditionCrossing(t.e))finishExpeditionLeg();else if(ashbyCrossing(t.e)||outlawCrossing(t.e))progressStage();arrive(t.e.destination,{e:t.e,previous,axis:t.axis,holePassage:t.passagePhase==='out'});
-  populateAsterArrival(flight.pos);populateFurnaceArrival(flight.pos);populateShelfArrival(flight.pos);
+  populateAsterArrival(flight.pos);populateHudsonArrival(flight.pos);populateFurnaceArrival(flight.pos);populateShelfArrival(flight.pos);
   populateGikkaHoleArrival(previous);
   const receiving=t.passagePhase==='out'&&world.find(e=>e.kind===t.e.kind&&e.destination===previous&&e.portalIndex===t.e.portalIndex);
   if(surveyedHolePassage(receiving)||surveyedBuiltGate(receiving)){
@@ -799,7 +799,7 @@ function autopilotDriveSpeed(requested,allowCruise){
 
 
 function canCoupleFormation(leader,entry){
- return mode==='flight'&&!transit&&!warp&&!laneOffline(entry)&&!isHostile(leader)&&flight.autoMode==='formation'&&flight.auto===leader.id&&dist(flight.pos,leader.pos)<=150&&dist(flight.pos,entry.pos)<=200;
+ return mode==='flight'&&!transit&&!warp&&!laneOffline(entry)&&!isHostile(leader)&&flight.autoMode==='formation'&&flight.auto===leader.id&&dist(flight.pos,leader.pos)<=150&&dist(flight.pos,entry.texasRing&&leader.hudsonOrder?texasLaneBore(entry,leader.npcLane?.axis||V.sub(entry.pos,leader.pos)):entry.pos)<=200;
 }
 function joinFormationLane(leader,entry){
  const lane=leader.npcLane;
@@ -810,7 +810,7 @@ function joinFormationLane(leader,entry){
   // the same trailing slot as a pilot who requests this coil directly.
   maneuver('dock',entry);return false;
  }
- coupleFormation(leader,entry);populateAsterLaneEnd(entry,getE(lane.exit));followEscapeLane(entry);rememberLocation(entry);sound('jump',{transit:'lane'});say('Lane coupling confirmed. Maintain formation.','Lane control');return true;
+ coupleFormation(leader,entry);populateAsterLaneEnd(entry,getE(lane.exit));populateHudsonLaneExit(entry,getE(lane.exit));followEscapeLane(entry);rememberLocation(entry);sound('jump',{transit:'lane'});say('Lane coupling confirmed. Maintain formation.','Lane control');return true;
 }
 function coupleFormation(leader,entry){
  const lane=leader.npcLane,f=flight;

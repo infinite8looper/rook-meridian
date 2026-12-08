@@ -51,6 +51,7 @@ function updateTexasGuildPatrols(routes,state,dt){
  if(p.texasHunterSurvey){
   updateAsterCombat(state,dt,35);
   if(texasPopulationVoid(flight.pos))return false;
+  if(hudsonDistrictActive(flight.pos))return stroke>0||updateHudsonDistrict(state);
   if(gikkaPopulationDistance(texasHunterZone,flight.pos)<4000){
    if(stroke>0)return true;
    return texasHunterHeartbeat(state,exclusions);
@@ -58,6 +59,7 @@ function updateTexasGuildPatrols(routes,state,dt){
  }
  const field=dallasPopulations.find(pop=>insideMining(pop.field,flight.pos)),zones=[];
  for(const route of routes){
+  if(route===hudsonPatrol)continue;
   for(const leg of route.populationLegs)if(insideSaffronLeg(route.legs[leg],flight.pos))zones.push({route,leg});
  }
  if(stroke>0)return !!field||zones.length>0;

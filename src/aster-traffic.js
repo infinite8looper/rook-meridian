@@ -84,18 +84,21 @@ function asterLaneEnd(south,gateward){
 }
 function asterTradeLeader(e){return world.find(q=>q.asterTrade&&q.asterGroup===e.asterGroup&&!q.dead)}
 function asterPlayerSeat(e){return e.asterCobalt||e.asterHacker||e.asterTrade==='naval'||e.faction==='Zoners'?[0,-50,-105]:e.asterDouble?[26,50,-13]:[55,-40,-80]}
+function createRegionalTransport(faction,pos,slot){
+  const gun=U.guns.findIndex(w=>w.registry==='Freight train turret'),aft=U.guns.findIndex(w=>w.registry==='Transport U3 turret');
+  const health=Math.round(120*(prefs.difficulty==='Cadet'?.68:prefs.difficulty==='Ace'?1.35:1));
+  return add('traffic','',pos,{model:Models.names.indexOf('Four-pod Transport'),hullIndex:U.ships.findIndex(h=>h.registry==='Humpback'),
+   scale:18,r:59,vesselClass:'Four-pod Transport',mooring:'medium',personality:'merchant',health,maxHealth:health,shield:0,maxShield:0,shieldType:'Unshielded freight frame',
+   gunSlots:0,fitClass:5,gunIndex:gun,gunLoadout:[],turretLoadout:[gun,gun,gun,gun,aft],launcherIndex:null,disruptorIndex:null,disruptorStock:0,missileStock:0,cmStock:0,mineStock:0,
+   faction,t0:slot,slow:0,fire:2});
+}
 function createAsterTrader(fleet,role,slot,group,double,outbound,pos){
  if(role.startsWith('cobalt-'))return createAsterXeno(role,slot,group,pos);
  if(role==='hole-trader'||role==='hole-guard')return createAsterHacker(role,slot,group,pos);
  const faction=asterCarriers[fleet],zoner=faction==='Zoners',carrier=role==='transport';
  let e;
  if(carrier){
-  const gun=U.guns.findIndex(w=>w.registry==='Freight train turret'),aft=U.guns.findIndex(w=>w.registry==='Transport U3 turret');
-  const health=Math.round(120*(prefs.difficulty==='Cadet'?.68:prefs.difficulty==='Ace'?1.35:1));
-  e=add('traffic','',pos,{model:Models.names.indexOf('Four-pod Transport'),hullIndex:U.ships.findIndex(h=>h.registry==='Humpback'),
-   scale:18,r:59,vesselClass:'Four-pod Transport',mooring:'medium',personality:'merchant',health,maxHealth:health,shield:0,maxShield:0,shieldType:'Unshielded freight frame',
-   gunSlots:0,fitClass:5,gunIndex:gun,gunLoadout:[],turretLoadout:[gun,gun,gun,gun,aft],launcherIndex:null,disruptorIndex:null,disruptorStock:0,missileStock:0,cmStock:0,mineStock:0,
-   t0:slot,slow:0,fire:2});
+  e=createRegionalTransport(faction,pos,slot);
  }else{
   const fit=zoner?asterZonerFittings[role]:role==='escort'?saffronFittings.company:asterWingFitting;
   e=fitSaffronFighter('company',faction,pos,slot,fit);

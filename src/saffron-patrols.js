@@ -146,7 +146,7 @@ function fitSaffronFighter(fit,faction,pos,slot,spec=saffronFittings[fit]){
 function createSaffronPatroller(route,fleet,slot,group,place,leg,reverse,pos,escortLead=false){
  const fit=fleet==='assay'||fleet==='furnace'?'company':fleet==='hessian'&&place?'hessianWing':fleet;
  const spec=fleet==='zoner'?(place?thetaZonerEscort:thetaFreighter):(place&&route.wingFitting)||route.fitting||(route.area?furnaceAreaFitting(fleet,route.level,!route.flat&&place>0):route.key.startsWith('bw04/')?furnacePatrolFitting(fleet,place):saffronFittings[fit]);
- const e=fitSaffronFighter(fit,saffronFactions[fleet],pos,slot,spec);
+ const e=route.build?route.build(route,pos,slot,place):fitSaffronFighter(fit,saffronFactions[fleet],pos,slot,spec);
  if(route.assaultHole)e.thetaJob=place?'assault_job':'assault_leader_job';
  if(route.hole){
   e.thetaJob=fleet==='corsair'?'trader_job':!place?'freighter_job':escortLead&&place===1?'escort_leader_job':'escort_job';
@@ -242,6 +242,7 @@ function currentPatrolRoute(key){
 function flySaffronPatrol(e,dt){
  const route=currentPatrolRoute(e.saffronPatrol);
  const leader=world.find(q=>q.saffronPatrol&&q.patrolGroup===e.patrolGroup&&q.patrolPlace<e.patrolPlace&&!q.dead);
+ if(e.hudsonOrder){flyHudsonFreight(e,route,leader,dt);return}
  if((route.hole||route.assaultHole)&&thetaTerminalOrder(e,route,leader,dt))return;
  let point,waypoint;
  if(leader){
@@ -273,10 +274,13 @@ function flySaffronPatrol(e,dt){
 }
 function saveSaffronPatrols(){
  const state=p.saffronPatrols;if(!state||!activePatrolRoutes())return;
- state.follow=flight.autoMode==='formation'?getE(flight.auto)?.patrolSlot??null:null;
+ const attached=transit?.formation&&getE(transit.formation);
+ state.hudsonRide=attached?.hudsonOrder?surveyedRideRecord():null;
+ state.follow=state.hudsonRide?attached.patrolSlot:flight.autoMode==='formation'?getE(flight.auto)?.patrolSlot??null:null;
  state.ships=world.filter(e=>e.saffronPatrol&&!e.dead).map(e=>({...combatShipSnapshot(e),route:e.saffronPatrol,fleet:e.patrolFleet,
   slot:e.patrolSlot,group:e.patrolGroup,place:e.patrolPlace,leg:e.patrolLeg,reverse:e.patrolReverse,
   ...(e.wanderOrder?{wanderOrder:e.wanderOrder}:{}),...((e.saffronPatrol.startsWith('li04/')||e.saffronPatrol.startsWith('bw07/')||e.saffronPatrol.startsWith('ew04/'))&&e.cargo?{cargo:{...e.cargo},cargoAge:{...e.cargoAge}}:{}),
+  ...(e.hudsonOrder?saveHudsonFreight(e):{}),
   ...(e.thetaJob?{thetaJob:e.thetaJob,thetaEnd:e.thetaEnd,thetaTerminal:e.thetaTerminal,thetaBerth:savedNpcBerth(e),asterRetreatBearing:e.asterRetreatBearing}:{}),
   ...(e.gikkaTrade?{gikkaTrade:e.gikkaTrade,gikkaBerth:savedNpcBerth(e),asterRetreatBearing:e.asterRetreatBearing}:{}),
   mineStock:e.mineStock,mineDelay:e.mineDelay,missileStock:e.missileStock,retaliating:e.retaliating,aggressed:e.aggressed,fleeing:!!e.fleeing,cruise:e.cruise,cruiseCharge:e.cruiseCharge}));
@@ -313,5 +317,10 @@ function resumeSaffronFormation(){
  const follow=p.saffronPatrols?.follow;
  if(follow==null||!activePatrolRoutes())return;
  const leader=world.find(e=>e.saffronPatrol&&e.patrolSlot===follow&&!e.dead);
- if(leader&&!isHostile(leader))maneuver('formation',leader);
+ if(!leader||isHostile(leader))return;
+ const ride=p.saffronPatrols.hudsonRide;
+ if(ride&&leader.npcLane){
+  const entry=getE(leader.npcLane.entry);coupleFormation(leader,entry);
+  Object.assign(transit,ride.motion);flight.vel=ride.velocity.slice();flight.speed=V.len(flight.vel);flight.boost=transit.age>0;
+ }else maneuver('formation',leader);
 }

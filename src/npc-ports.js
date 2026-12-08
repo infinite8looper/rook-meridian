@@ -96,7 +96,8 @@ function updateNpcPort(e,dt){
   if(s.phase==='docked'){if(s.age<s.duration)return true;s.phase='launchqueue';s.ticket=++portQueueTicket;}
   if(portCorridorBusy(port,e))return true;
   e.cargo=null;e.cargoAge={};e.cargoReleased=false;e.routeLeg=(e.routeLeg||0)+1;
-  if(e.thetaJob)thetaTradeLaunch(e);
+  if(e.hudsonOrder)hudsonFreightLaunch(e);
+  else if(e.thetaJob)thetaTradeLaunch(e);
   else if(e.gikkaTrade)gikkaPortFreight(e);
   else if(e.asterCobalt){loadAsterHoleFreight(e);e.asterDestination='Colorado'}
   else if(e.walkerPacket)e.cargo=walkerPacketManifest(e.packetSlot,true,packetRoute(e));
