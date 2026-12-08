@@ -313,7 +313,7 @@ test('Lantern dispatch uses its physical berth, two pairs of attackers and six t
 });
 
 test('only the raid leader can ignite the Lantern gallery and a failed sortie restores the mine checkpoint',()=>{
- const run=lanternRaidPilot();run(`u.incoming=u.launchKade=true;u.incomingAt=0;buildLanternRaid(s);
+ const run=lanternRaidPilot();run(`s.age=35;u.incoming=u.launchKade=true;u.incomingAt=s.age;buildLanternRaid(s);
  const lead=outlawShip('wing0'),other=outlawShip('wing1'),kade=raidShips().find(e=>e.outlawRole==='kade');
  kade.docked=false;kade.npcPort=null;armLanternRaid(s);
  for(let i=0;i<5;i++)lanternGalleryHit(port,{source:other.id});
