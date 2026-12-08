@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 7 · Golden Hollow double berth and current release
+
+Golden Hollow is the first planetary port with surveyed dual moving berths. Use Free Flight in Hollow Crown, select Golden Hollow and issue F3. The geometric reference, source comparison, artwork, independent measurements and future work are in [the ring study](GOLDEN-HOLLOW-RING.md). Both the pilot and a civilian held clearance through cold Continue in separate lanes. No other planetary landing ring has received this change. Fresh real-game captures are in `dist/review/golden-hollow-ring/`. The bar at Quiet Hollow is in `dd04810c`, its live UI captures in `945d8bdc`, and the six-category terminal flight checks and two combat repairs in `00d09366`. See [the room study](QUIET-HOLLOW-BAR.md) for ordinary and story access.
+
+GitHub main `193063a4` passed validation and was recording live documentation footage. Check run 47955311056 and the actual published manifest before reporting deployment. Do not push another main revision during an active capture. The prospective following release `95cdaf4a` passed 2,014 of 2,015 local tests. Its one failed fixture kept the new planet orbit flag on a purported pre-survey save. `3cdc0c00` now verifies the prior orbit and the mixed-version save separately. Release candidate `3b5f7d29` incorporates that verified repair, Quiet Hollow and the six completed terminal categories. Check its full Node 22 log at `/private/tmp/rook-release-3b5f7d29-all.log`. The ring is later development work. Retail terminal prisoner delivery timing, the original five-second success payment and the next individual bar roster remain under active review.
+
 ## December 7 · Crete orbital traffic and review
 
 Development `329efa7c` contains the regional mission terminal, original objective catalogue, local commission briefings and their registered live screenshots. `225e8986` adds Quiet Hollow’s trade and assault patrols. The independently reviewed Fulda crossing, support wing and 110,000-credit Crete platform receipts are in `dist/review/mission-terminal/`. On the 1,988-test Pages candidate those two later development changes are still pending release. Do not replace an in-progress Pages capture with another push.

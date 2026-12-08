@@ -104,9 +104,10 @@ function updateNpcRoute(e,dt,assignedPort=null){
  let entry=getE(e.routeLane);
  if(entry&&(laneOffline(entry)||!getE(entry.mate)))e.routeLane=null,entry=null;
  if(destination.veil19Miner!=null&&e.harborDestination!==destination.id){assignCobaltBay(destination,e);e.harborDestination=destination.id}
+ if(destination.planetRing&&e.harborDestination!==destination.id){nominatePlanetRing(destination,e);e.harborDestination=destination.id}
  if(destination.saffronTerminal&&e.harborDestination!==destination.id){assignSaffronBay(destination,e);e.harborDestination=destination.id}
  if(!entry&&!destination.offLane){entry=npcRouteLane(e,destination);if(entry)e.routeLane=entry.id;}
- const packetBerth=destination.veil19Miner!=null||e.walkerPacket&&hasFixedBerth(destination);
+ const packetBerth=destination.planetRing||destination.veil19Miner!=null||e.walkerPacket&&hasFixedBerth(destination);
  const orbitalEntry=!entry&&(packetBerth||destination.saffronTerminal||destination.landingRing||destination.shelfBerth||isFerryBerth(destination));
  const waypoint=entry?.pos||(packetBerth||destination.saffronTerminal?berthFrame(destination,e).exit:orbitalEntry?navigationPoint(destination):destination.pos);
  const delta=V.sub(waypoint,e.pos),distance=V.len(delta),clearance=distance-(entry||orbitalEntry||destination.offLane?0:destination.r+90);

@@ -7625,6 +7625,7 @@
     return m;
   }
   globalThis.Landmarks=Object.freeze({
+    planetRingPart:(part,detailed=true)=>cache[(detailed?'planetary berth ':'distant planetary berth ')+part]??=buildPlanetRingPart(part,{mesh,box,tube,quad,join,cap},detailed),
     sphereCityPlatform:()=>cache.sphereCityPlatform??=buildSphereCityPlatform({mesh,quad,cap,tube}),
     unyoTransport:part=>cache['Unyo transport '+part]??=buildUnyoTransport(part,{mesh,box,tube,quad,tri}),
     coldStore:part=>cache['cold-store-'+part]??=buildColdStore(part,{mesh,box,tube,join,cap}),

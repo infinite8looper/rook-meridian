@@ -43,7 +43,8 @@ function visitGuidedFuseBody(e,mesh,sphere){
  else if(hasFixedBerth(e)){
   const berth=berthFrame(e);
   if(berth.planet)sphere(e.pos,berth.body);else berthBodyContact(e,mesh);
-  if(berth.mesh)mesh(berth.mesh(),berth.mouth,berth.basis,berth.scale);
+  if(e.planetRing)planetRingParts(e,berth,(key,build,pos,basis,scale)=>mesh(build(),pos,basis,scale));
+  else if(berth.mesh)mesh(berth.mesh(),berth.mouth,berth.basis,berth.scale);
   if(hasShutters(e))shutterContact(e,berth,mesh);
  }else if(e.oreAid||e.kind==='gate'||e.kind==='lane')transitPilotContact(e,{mesh});
  else if(e.cruiserFragment)mesh(Models.recoverySection(recoveryFragmentModel(e.cruiserFragment)),e.pos,e.fragmentAxes,e.scale);

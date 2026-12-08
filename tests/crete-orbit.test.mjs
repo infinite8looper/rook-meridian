@@ -4,7 +4,7 @@ import {game} from '../scripts/play/seed-chapter.mjs';
 
 test('Crete keeps its docking ring and 42 km globe while all four previously enclosed original sites can take flights',()=>{
  const {run}=game();
- run(`p=newPilot('free');p.system='Omicron Gamma';p.port='Crete';spawnLocal();
+ run(`p=newPilot('free');delete p.planetRingSurvey;p.system='Omicron Gamma';p.port='Crete';spawnLocal();
  const body=()=>laneRoutePort('Crete'),ring=berthFrame(body()),survey=dispatchObjectiveSites(p.system);
  const source=berthFrame(ordinaryPrimaryOrbit);
  const former=survey.filter(s=>/^zone_hi02_destroy_vignette_[1-4]$/i.test(s.id));
@@ -22,7 +22,7 @@ test('Crete keeps its docking ring and 42 km globe while all four previously enc
 
 test('an airborne pilot retains the previous orbit on Continue and adopts the new chart when returning independently',()=>{
  const {run}=game();
- run(`mountViewer=()=>{};p=newPilot('free');delete p.gammaOrbitSurvey;p.system='Omicron Gamma';p.port=null;spawnLocal();enterFlight();
+ run(`mountViewer=()=>{};p=newPilot('free');delete p.gammaOrbitSurvey;delete p.planetRingSurvey;p.system='Omicron Gamma';p.port=null;spawnLocal();enterFlight();
  const oldBody=laneRoutePort('Crete'),old=oldBody.pos.slice(),oldRing=berthFrame(oldBody).mouth.slice();
  flight.pos=V.add(oldRing,[0,250,0]);const pose=flight.pos.slice();save();startPilot('free');
  const retained=!p.gammaOrbitSurvey&&dist(laneRoutePort('Crete').pos,old)<.001&&dist(flight.pos,pose)<.001;

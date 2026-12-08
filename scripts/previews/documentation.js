@@ -92,6 +92,30 @@ function documentationPreview(scene,pointShip){
   return ()=>renderMotorPool(0);
  }
  const frame=()=>{renderFlightFrame(1/60);updateHUD()};
+ if(scene.planetRing){
+  p=newPilot('free');p.system='Omicron Gamma';p.rep.Corsairs=60;spawnLocal();enterFlight();
+  const port=laneRoutePort('Crete'),berth=berthFrame(port);
+  if(!port.planetRing)throw Error('Golden Hollow has no dual landing berth');
+  focusId=port.id;flight.vel=[0,0,0];flight.speed=flight.throttle=0;
+  if(scene.planetRing==='cockpit'){
+   flight.pos=berth.exit.slice();pointShip(V.mul(berth.axis,-1));keyFlight('F3',{});
+   if(flight.sequence?.port!==port)throw Error('F3 did not obtain landing clearance');
+   withoutPreviewMeshes(()=>approachFrame(2.5));
+   if(planetRingOpening(port,berth.slot)<=.5||!flight.sequence)throw Error('Landing sequence did not move the selected claws');
+   return ()=>approachFrame(0);
+  }
+  // A pilot in chase view watches a regional ship receive clearance. Use
+  // the port traffic controller to move the doors and fly the approach.
+  const npc=world.find(e=>e.regionalSlot===1),other=berthFrame(port,{harborBay:1});
+  npc.pos=other.exit.slice();npc.vel=[0,0,0];queueNpcBerth(npc,port,true);
+  if(npc.npcPort?.phase!=='approach')throw Error('Golden Hollow traffic missed its clearance');
+  flight.pos=mountToWorld([-254,120,550],berth.ringCenter,berth.basis,1);
+  pointShip(V.unit(V.sub(mountToWorld([0,0,43],berth.ringCenter,berth.basis,1),flight.pos)));
+  if(flight.view!=='chase')changeView();
+  for(let i=0;i<125;i++){worldClock+=.04;updateNpcPort(npc,.04);chaseCam(.04)}
+  if(!npc.npcPort||planetRingOpening(port,npc.harborBay)<.99||planetRingOpening(port,1-npc.harborBay)>0)throw Error('Expected one independently open arrival');
+  return frame;
+ }
  if(scene.gateDestination){
   p=newPilot('free');p.system=scene.system;spawnLocal();enterFlight();
   const gate=world.find(e=>e.builtGate&&e.destination===scene.gateDestination);

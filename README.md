@@ -60,6 +60,8 @@ Hold **V** to look through the rear window from your seat, or open **Ship → Lo
 
 In the cockpit, drag the throttle grip to set thrust. Tap the green navigation lamp to approach the selected contact or return to manual flight. The amber lamp engages or cancels cruise. The red lamp opens ship status and acknowledges a caution. An active fault keeps the lens lit.
 
+At Golden Hollow in Hollow Crown, select the planet and press F3. Its two orbital berths can receive two ships at once. Watch the guide lights and hinged arms on your assigned approach. [Observe the civilian landing](https://infinite8looper.github.io/rook-meridian/previews/golden-hollow-landing-berths.webp) · [See the clearance from the cockpit](https://infinite8looper.github.io/rook-meridian/previews/golden-hollow-docking-clearance.webp)
+
 Field rocks have individual fracture planes, proportions and mineral bands. A greenstone you revisit in the Verdant belt keeps the same exposed face. Shots and hull collisions meet that surface in both renderers. [Fly the Verdant basalt approach](https://infinite8looper.github.io/rook-meridian/previews/verdant-basalt-approach.webp)
 
 ## Flying on a phone

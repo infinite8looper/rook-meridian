@@ -87,7 +87,9 @@ function retailMineBodies(mine,spec,dt,pilotFrom){
   const parts=[];
   const mesh=(mesh,pos,basis,scale)=>{parts.push({mesh,pos,basis,scale})};
   if(planet){
-   const berth=berthFrame(e);if(berth.mesh)mesh(berth.mesh(),berth.mouth,berth.basis,berth.scale);
+   const berth=berthFrame(e);
+   if(e.planetRing)planetRingParts(e,berth,(key,build,pos,basis,scale)=>mesh(build(),pos,basis,scale));
+   else if(berth.mesh)mesh(berth.mesh(),berth.mouth,berth.basis,berth.scale);
   }else{
    visitGuidedFuseBody(e,mesh,(pos,radius)=>{parts.push({pos,radius})});
    if(!parts.length&&e.kind==='beacon'&&!e.mission)parts.push({pos:e.pos,radius:e.r});

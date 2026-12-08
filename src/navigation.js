@@ -124,7 +124,7 @@ function portalReleaseDistance(port,axis,origin,distance,checkAllSolids=false,be
   if(e===port||e.dead||e.docked)continue;
   if(checkAllSolids&&e.kind==='planet')block(e.pos,Math.max(e.r,e.avoidRadius||0));
   if(hasFixedBerth(e)){
-   const frame=berthFrame(e);block(e.pos,Math.max(e.r,frame.body));block(frame.mouth,frame.bound);
+   const frame=berthFrame(e);block(e.pos,Math.max(e.r,frame.body));block(frame.ringCenter||frame.mouth,frame.bound);
   }else if(e.kind==='gate'||e.kind==='lane')block(e.pos,Math.max(e.r,e.scale*(e.kind==='lane'?2.22:2.7)));
   else if(checkAllSolids&&hasStrikeGeometry(e))block(e.pos,strikeRadius(e));
   else if(e.kind==='rock')block(e.pos,e.scale*1.65);
@@ -496,6 +496,7 @@ function approachPose(s,q){
 }
 function transitionCover(opacity){let cover=document.getElementById('transitionCover');if(!cover){cover=document.createElement('div');cover.id='transitionCover';cover.setAttribute('aria-hidden','true');document.getElementById('game').appendChild(cover)}cover.style.transition='none';cover.style.opacity=String(opacity);return cover}
 function stationTransition(kind,port,done,selectedBay=false){if(!port||flight.sequence)return;if(kind==='dock'&&(holdRecoveryDeparture(port)||holdCustodyBerth(port)||!checkDocking(port)))return;
+ if(port.planetRing&&!selectedBay&&kind==='dock'&&flight.auto!==port.id)nominatePlanetRing(port,flight);
  if(!selectedBay&&isFragmentDock(port)&&kind==='dock'&&flight.portRequest?.port!==port.id)assignCobaltBay(port,flight);
  if(flight.portRequest?.port!==port.id||flight.portRequest.kind!==kind)flight.portRequest={port:port.id,kind,ticket:++portQueueTicket};
  if(portCorridorBusy(port)){
@@ -533,7 +534,7 @@ function stationTransition(kind,port,done,selectedBay=false){if(!port||flight.se
   if(dock)f.sequence.duration+=freightLatchTime;
   else{f.sequence.duration=7.15+freightLatchTime;f.sequence.launchDelay=freightLatchTime}
  }
- if(!dock&&!mooring&&hasShutters(port)){f.sequence.launchDelay=(isFragmentDock(port)?fragmentShutterTime(port):shutterTravelTime)*(1-shutterOpening(port));f.sequence.duration+=f.sequence.launchDelay;}
+ if(!dock&&!mooring&&hasShutters(port)){f.sequence.launchDelay=(port.planetRing?planetRingTravel:isFragmentDock(port)?fragmentShutterTime(port):shutterTravelTime)*(1-shutterOpening(port));f.sequence.duration+=f.sequence.launchDelay;}
  // Long orbital climbs, shutter movements and mooring transfers already afford
  // enough time for the projector. Keep their surveyed departure timings.
  if(!dock)f.sequence.duration=Math.max(f.sequence.duration,projectorStartupSeconds);
@@ -625,6 +626,7 @@ function engageFlightManeuver(kind,e,keepCourse){
  if(kind==='goto'&&outerSphereActive()&&!(state.outerFlight?.dockRequested&&outerLockTarget(e))){notify('Outer wall interference · fly manually or join formation');return}
  if(kind==='dock'&&requestOuterLock(e))return true;
  if(kind==='dock'&&!checkDocking(e))return heldDockOrder()?.target===e;
+ if(e.planetRing&&kind==='dock'&&flight.auto!==e.id)nominatePlanetRing(e,flight);
  if(isFragmentDock(e)&&['goto','dock'].includes(kind)&&flight.auto!==e.id)assignCobaltBay(e,flight);
  if(e.saffronTerminal&&['goto','dock'].includes(kind)&&flight.auto!==e.id)assignSaffronBay(e,flight);
  if(kind==='dock'&&!guildMoor(e)&&!['station','planet','lane','gate','hole'].includes(e.kind)){notify('Docking requires a port, trade lane, jump gate or jump hole.');return}
@@ -763,7 +765,8 @@ function autopilotObstacle(auto,f,goal=auto.pos){
    skirt(e.pos,radius,null,null,e.kind==='planet'&&(e.avoidRadius||e.r>10000));
   }
   if(hasFixedBerth(e)&&dist(f.pos,e.pos)<horizon+berthOuterRadius(e)){
-   const b=berthFrame(e);if(b.mesh)skirt(b.mouth,b.bound,(from,axis,limit)=>berthHardwareContact(e,b,from,axis,limit));
+   const b=berthFrame(e);if(e.planetRing)skirt(b.ringCenter,b.bound,(from,axis,limit)=>berthHardwareContact(e,b,from,axis,limit),sweep=>planetRingSurface(e,b,sweep.mesh));
+   else if(b.mesh)skirt(b.mouth,b.bound,(from,axis,limit)=>berthHardwareContact(e,b,from,axis,limit));
   }else if(e.oreAid||e.kind==='gate'||e.kind==='lane'){
    skirt(e.pos,surveyedBuiltGate(e)?e.r:e.scale*(e.kind==='lane'?2.22:2.7),(from,axis,limit)=>transitFrameContact(e,from,axis,limit),sweep=>transitPilotContact(e,sweep));
   }

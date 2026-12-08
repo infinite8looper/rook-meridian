@@ -4,6 +4,8 @@ const contract=(job,options)=>flight({job,...options});
 const story=(chapter,stage,subject,options)=>flight({chapter,stage,subject,...options});
 const expedition=(chapter,leg,subject,options)=>flight({chapter,leg,subject,...options});
 export const documentationScenes={
+ 'golden-hollow-landing-berths':flight({planetRing:'traffic',nativePixels:true,viewport:{width:1680,height:1050}}),
+ 'golden-hollow-docking-clearance':flight({planetRing:'cockpit',nativePixels:true,viewport:{width:1440,height:900}}),
  'quiet-hollow-residents':flight({quietHollowBar:'room'}),
  'quiet-hollow-coordinates':flight({quietHollowBar:'coordinates'}),
  'hearth-mission-terminal':flight({port:'Manhattan',terminal:true}),
