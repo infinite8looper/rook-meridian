@@ -1,5 +1,10 @@
 # Rook Meridian handoff
 
+## December 8 · Silver Reach launch mess
+
+Five regulars share the two shipyard tables beside Mara Tor’s counter. A Chrome pilot paid freight captain Tobin Linn 4,000 credits, flew 73.1 km to Stern Reckoning, opened the hull by cockpit gunfire and tractored one Long Draw Mk I. A second pilot independently bought Ro Ellan’s three Sable Watch bearings and cold-continued the 5,000-credit payment. See [the mess, chart prices and capture recipes](RESIDENT-BARS.md#silver-reach-shipyard-launch-mess). The fifteen residents have written dialogue.
+
+
 ## December 8 · Copperfield motion review and Waystation Nine voice work
 
 [Watch the current warehouse turn at normal speed](http://127.0.0.1:30841/copperfield-rudder-webgl/copperfield-warehouse-launch.mp4#t=12,28). Check the rudder turn against the warehouse lamps and follow the old wake after the stern has turned. The survey measured 2.49 cm at a three-second-old wake shoulder and 0.00 cm at each moored hull during this shot. The [environmental motion guide](BACKGROUND-MOTION.md) describes a nearer float for a readable interaction and a proposed wheeled-tractor crossing with timed axle contacts, foreground occlusion and cast shadows. Keep wider visual work gated on Jeremy’s review of one scene.

@@ -61,6 +61,8 @@ function meridianResidentRoomFor(port){
    location={id:'li01_03_base',horizon:'art/sky-liberty.webp',windowStyle:'slate-mess',vista:'The Meridian starfield through the battleship mess scuttles',cast:slateCommandCast,reports:slateCommandReports,fixes:slateResidentFixes};break;
   case 'Trenton Outpost':
    location={id:'li01_06_base',horizon:'art/sky-liberty.webp',windowStyle:'cobalt-mess',vista:'Meridian space through the freight station’s observation windows',cast:cobaltStationCast,reports:cobaltStationReports};break;
+  case 'Norfolk Shipyard':
+   location={id:'li01_07_base',horizon:'art/sky-liberty.webp',windowStyle:'cobalt-mess',vista:'Meridian through the launch mess windows',cast:silverShipyardCast,reports:silverShipyardReports,fixes:silverShipyardFixes,lines:{...waystationLines,...juniperWatchLines,...cedarSalvageLines,...silverShipyardLines}};break;
   case 'Newark Station':
    location={id:'li01_08_base',horizon:'art/sky-liberty.webp',windowStyle:'waystation-gallery',vista:'Meridian space beyond the claims office gallery',cast:waystationCast,reports:waystationReports,fixes:waystationFixes,lines:waystationLines};break;
   case 'Fort Bush':
