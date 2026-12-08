@@ -32,7 +32,7 @@ function tractorOrigin(pos=flight.pos){
  return mountToWorld(socket.surface,pos,flight.direction,pilotHullScale);
 }
 function wreckSalvage(e){return e?.kind==='salvage'&&Number.isInteger(e.burialSlot)}
-function tractorSalvage(e){return !!e?.lairCell&&inLairCore()||!!e?.artifactCase||ordinarySalvage(e)||wreckSalvage(e)||Number.isInteger(e?.recoveryCase)||!!e?.courierPacket||!!e?.physicalPod||Number.isInteger(e?.boatIndex)}
+function tractorSalvage(e){return !!e?.lairCell&&inLairCore()||!!e?.artifactCase||ordinarySalvage(e)||wreckSalvage(e)||Number.isInteger(e?.recoveryCase)||!!e?.courierPacket||!!e?.physicalPod||!!e?.terminalPrisoner||Number.isInteger(e?.boatIndex)}
 function inTractorRange(e){
  return tractorSalvage(e)?dist(tractorOrigin(),e.pos)<=tractorReach:dist(flight.pos,e.pos)<=fieldRange(e);
 }
@@ -43,6 +43,7 @@ function tractorRoom(e){
   const boat=p.mission?.escapeFlight?.boats?.[e.boatIndex];
   return step()?.escapeFlight&&boat&&!boat.aboard;
  }
+ if(e.terminalPrisoner)return p.mission?.arrest?.phase==='pod';
  if(e.physicalPod)return !!step()?.livePod&&!p.mission.hunt?.recoveryFailed;
  if(e.courierPacket)return !courierPickupBlock(e);
  if(e.recoveryCase!==undefined)return p.mission?.recovery?.phase==='pickup'&&(!!e.criticalId||load()<holdSize());
@@ -62,6 +63,7 @@ function takeLooseSalvage(e,elapsed){
  if(e.lairCell)return recoverLairCell(e);
  if(e.artifactCase)return collectArtifact(e);
  if(e.boatIndex!==undefined)return rescueResoluteBoat(e);
+ if(e.terminalPrisoner)return takeArrestPod(e);
  if(e.physicalPod)return collectAshbyPod(e,elapsed);
  if(e.courierPacket)return collectCourier(e);
  if(e.recoveryCase!==undefined)return collectRecovery(e);

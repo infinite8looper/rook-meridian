@@ -66,7 +66,7 @@ function recoveryActors(st,s){
  for(const [i,role] of ['carrier','escort'].entries()){
   if(s.ships[role]?.down)continue;
   const saved=s.ships[role],point=V.add(s.sites[1],[i*270,55*i,190*i]);
-  const e=makeEnemy(point,true,i,{enemyName:role==='carrier'?'Pilgrim Six':'Tern Nine',model:saved?.model??(role==='carrier'?7:undefined)});
+  const e=makeEnemy(point,true,i,{enemyName:role==='carrier'?'Pilgrim Six':'Tern Nine',model:saved?.model??p.mission.def?.terminalFighter?.model??(role==='carrier'?7:undefined)});
   e.recoveryRole=role;e.passSlot=i;
   if(saved)Object.assign(e,saved);
   if(role==='carrier'){

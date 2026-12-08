@@ -39,7 +39,7 @@ function disposalShip(role){return world.find(e=>!e.dead&&e.disposalRole===role)
 function disposalLoose(){return world.filter(e=>!e.dead&&e.disposalCase!==undefined)}
 function spawnDisposalShip(role,pos,slot,name,model){
  const s=p.mission.disposal,state=s.ships[role];if(state?.down)return;
- const e=makeEnemy(pos,true,slot,{enemyName:name,model:state?.model??model});
+ const e=makeEnemy(pos,true,slot,{enemyName:name,model:state?.model??p.mission.def?.terminalFighter?.model??model});
  Object.assign(e,{disposalRole:role,passSlot:slot},state);return e;
 }
 function spawnDisposalPickets(st,s){

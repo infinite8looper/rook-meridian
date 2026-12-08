@@ -1,0 +1,196 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {game} from '../scripts/play/seed-chapter.mjs';
+
+function terminal(slot='classic',system='New York',port='Manhattan'){
+ const g=game();
+ g.run(`mountViewer=()=>{};renderPortVista=()=>{};p=newPilot(${JSON.stringify(slot)});
+ p.system=${JSON.stringify(system)};p.port=${JSON.stringify(port)};spawnLocal();mode='station';lastPortTab='dispatch';
+ function findPosting(test){
+  for(let visit=0;visit<220;visit++){
+   p.dispatchVisit=visit;const list=terminalJobs(),i=list.findIndex(test);
+   if(i!==-1)return {i,job:list[i]};
+  }
+  throw Error('Missing posting');
+ }
+ function signPosting(result){doAction('takeposting:'+result.i);finishApproach()}
+ `);
+ return g;
+}
+
+test('single-player stage bounds, 15-bit cosine roll, level and price are independent of wealth and settings',()=>{
+ const {run}=terminal();
+ for(const [d,expected] of [[0,1800],[.082100,2200],[.205130,3200],[.351000,3900],[.900380,7200],[38.983860,120000],[73.051361,190000]]){
+  assert.equal(run('terminalReward(Math.fround('+d+'))'),expected);
+ }
+ assert.equal(run('JSON.stringify([.01,.0821,.90038,38.98386,99.9].map(terminalDifficultyLevel))'),'[1,1,13,37,43]');
+ run(`const plan={minDifficulty:0,maxDifficulty:.112387,roll:()=>0};
+ const draw=()=>terminalDifficulty(plan);const lo=draw();p.rank=38;p.credits=99999999;prefs.difficulty='Ace';`);
+ assert.equal(run('draw()'),run('lo'));
+ const factor=Math.fround(1.3689)**3;
+ assert.equal(run('lo'),Math.fround(Math.fround(.112387)/factor));
+ run("plan.roll=()=>.5");
+ assert.equal(run('draw()'),Math.fround(Math.fround(.112387)-Math.cos(.5*Math.fround(Math.PI/2))*(Math.fround(.112387)-Math.fround(Math.fround(.112387)/factor))));
+ run("plan.minDifficulty=3;plan.maxDifficulty=100");assert.equal(run('draw()'),0);
+ run("p.chapter=13");assert.ok(run('draw()>20'));
+ run("p.chapter=0;p.slot='free'");assert.ok(run('draw()>20'));
+});
+
+test('all six terminal objectives use the original eligible source zone, issuer opposition and critical loot types',()=>{
+ const {run}=terminal('free');
+ run(`const found={};
+ for(const [system,port] of [['New York','Manhattan'],['Omicron Gamma','Crete']]){
+  p.system=system;p.port=port;p.rep.Corsairs=60;spawnLocal();
+  for(p.dispatchVisit=0;p.dispatchVisit<35;p.dispatchVisit++){
+   const list=terminalJobs(),zones=new Set(list.map(j=>j.terminalZone.id));
+   if(zones.size!==list.length)throw Error('Duplicate objective zone');
+   for(const j of list){
+    const site=dispatchReachableSites(j.employer).find(q=>q.id===j.terminalZone.id);
+    const group=dispatchLocalRivals(site,j.employer);
+    if(!site||!(group.length?group:dispatchRivals(j.employer,system)).includes(j.targetFaction))throw Error('Wrong enemy');
+    if(j.reward!==terminalReward(j.difficulty)||j.difficultyLevel!==terminalDifficultyLevel(j.difficulty)||j.rankRequired!==1)throw Error('Wrong offer');
+    if(j.steps.some(st=>st.system!==system))throw Error('Wrong objective system');
+    if(j.terminalType==='installation'&&(j.difficulty<Math.fround(.351002)||site.type==='field'))throw Error('Invalid installation');
+    found[j.terminalType]=j;
+   }
+  }
+ }`);
+ assert.equal(run("Object.keys(found).sort().join(' ')"),'destroy installation leader recover return ships');
+ assert.ok(run("found.return.steps[0].kind==='boardPrisoner'&&found.return.steps[1].targetName===found.return.issuer"));
+ assert.ok(run("found.destroy.steps[0].criticalId>=1&&found.destroy.steps[0].criticalId<=31"));
+ assert.ok(run("found.recover.steps.length===1&&found.recover.steps[0].criticalId>=32&&found.recover.steps[0].criticalId<=61"));
+ assert.ok(run("found.installation.steps[0].terminalTargets[0].targetType==='platform'&&found.leader.steps[0].commander"));
+});
+
+test('delayed employer backup joins the physical battle, fires at a marked enemy and restores surviving seats',()=>{
+ const {run}=terminal();
+ run(`const signed=findPosting(j=>j.backup&&j.steps[0].terminalSupport.arrivals[0]===1);
+ signPosting(signed);const def=p.mission.def,stage=step(),zone=chartJumpHolePoint(def.terminalZone.pos);
+ flight.pos=zone.slice();updateBounty(.01);const foe=world.find(e=>!e.dead&&e.bountySlot===0);
+ const helper=()=>world.find(e=>!e.dead&&e.terminalSupportSlot===0);
+ updateBounty(.999);`);
+ assert.ok(run("!helper()&&foe.model===def.terminalFighter.model&&dist(zone,p.mission.bounty.sites[0])===0"));
+ run(`updateBounty(.002);const friend=helper();const second=world.find(e=>!e.dead&&e.terminalSupportSlot===1);
+ if(second)destroyShip(second,false);
+ friend.shield=0;hurt(friend,9,9,"laser",false);const savedHp=friend.health;
+ friend.pos=V.add(foe.pos,[0,0,-125]);
+ const dir=V.unit(V.sub(foe.pos,friend.pos));
+ friend.yaw=Math.atan2(dir[0],dir[2]);friend.pitch=Math.asin(dir[1]);
+ friend.fire=0;const shell0=bolts.length;
+ for(let i=0;i<25&&!bolts.slice(shell0).some(b=>b.source===friend.id);i++){advanceNpcWeapons(friend,.025);flyTerminalSupport(friend,.025)}
+ const sent=bolts.slice(shell0).some(b=>b.source===friend.id&&b.victim===foe.id);
+ const pose=friend.pos.slice(),clock=p.mission.bounty.support.elapsed;
+ save();doAction('slot:classic');`);
+ assert.ok(run("sent&&helper().faction===def.employer&&isFriendly(helper())"));
+ assert.ok(run("helper().health===savedHp&&dist(helper().pos,pose)===0&&p.mission.bounty.support.elapsed===clock"));
+ assert.ok(run("!second||!world.some(e=>!e.dead&&e.terminalSupportSlot===1)"));
+});
+
+test('a fitted weapons platform holds its published coordinates through combat and Continue, then settles at the signed price',()=>{
+ const {run}=terminal('free','Omicron Gamma','Crete');
+ run(`p.rep.Corsairs=60;const posting=findPosting(j=>j.terminalType==='installation'&&j.terminalZone.id==='zone_Hi02_destroy_vignette_4');
+ signPosting(posting);flight.pos=obj().pos.slice();updateBounty(.03);
+ const platform=()=>world.find(e=>e.bountySlot===0&&!e.dead),at=platform().pos.slice();
+ for(let i=0;i<4;i++)updateLocalWorld(.03);platform().shield=0;hurt(platform(),4,4,"laser",false);
+ const damaged=platform().health;save();doAction('slot:free');`);
+ assert.ok(run("platform().structure&&platform().faction===posting.job.targetFaction&&dist(platform().pos,at)===0&&platform().health===damaged"));
+ run(`const globe=world.find(e=>e.name==='Crete'),chartCenter=chartJumpHolePoint(posting.job.terminalZone.pos);
+ if(dist(chartCenter,globe.pos)>=globe.r||dist(at,globe.pos)<=globe.r+1000||dist(at,chartCenter)>posting.job.terminalZone.radius)throw Error('Unplayable encounter fix');
+ const ordinary=makeEnemy(V.add(at,[0,0,300]),false,1),ordinaryFee=p.credits;
+ ordinary.faction=posting.job.targetFaction;hurt(ordinary,100000,100000,'laser',true);
+ if(!ordinary.dead||p.credits!==ordinaryFee+85+p.chapter*12)throw Error('Ordinary reward changed');
+ const cash=p.credits,priorKills=p.kills,victim=platform();
+ const spec=U.guns.find(g=>g.kind==='laser'&&!g.turret);
+ for(let i=0;i<200&&!victim.dead;i++){
+  const from=V.add(victim.pos,[0,0,-80]);launchBolt(from,[0,0,1000],{who:'player',damage:spec.damage,shieldDamage:spec.shieldDamage,weaponKind:spec.kind,weaponIndex:U.guns.indexOf(spec),ttl:1});
+  updateProjectile(bolts.at(-1),.12);
+ }`);
+ assert.ok(run("victim.dead&&p.kills===priorKills+1&&playerEarnedPhantomLoot(victim)"));
+ assert.ok(run("!p.mission&&p.credits===cash+posting.job.reward"));
+});
+
+test('fully enclosed sites are omitted before sale and a prior signed flight is lifted to the surface once',()=>{
+ const {run}=terminal('free','Omicron Gamma','Crete');
+ run(`p.rep.Corsairs=60;const source=dispatchObjectiveSites(p.system);
+ const covered=source.filter(q=>/zone_Hi02_destroy_vignette_[123]$/.test(q.id));
+ if(covered.length!==3||covered.some(q=>terminalSiteFix(q,p.system)))throw Error('Buried local site eligible');
+ const job=findPosting(j=>j.terminalType==='installation');signPosting(job);
+ flight.pos=obj().pos.slice();updateBounty(.02);save();
+ const key=slotKey('free'),old=JSON.parse(localStorage.getItem(key)),before=old.mission.bounty;
+ old.mission.def.terminalZone={...covered[0]};delete old.mission.def.terminalZone.operationalPos;
+ const inside=chartJumpHolePoint(covered[0].pos);
+ before.sites=[inside.slice()];before.ships[0].pos=V.add(inside,[25,0,10]);before.ships[0].health=71;
+ old.loc.pos=V.add(inside,[0,30,0]);
+ localStorage.setItem(key,JSON.stringify(old));doAction('slot:free');
+ const fix=p.mission.bounty.sites[0],shipNow=()=>world.find(e=>!e.dead&&e.bountySlot===0),body=world.find(e=>e.kind==='planet');
+ if(dist(fix,body.pos)<=body.r+1000||shipNow().health!==71||dist(shipNow().pos,V.add(fix,[25,0,10]))>.0001)throw Error('Legacy rescue failed');
+ if(dist(flight.pos,V.add(fix,[0,30,0]))>.0001)throw Error('Pilot stranded under surface');
+ save();doAction('slot:free');
+ if(dist(p.mission.bounty.sites[0],fix)>0||shipNow().health!==71)throw Error('Save lifted twice');
+ p.system='Omicron Theta';if(covered.some(q=>terminalSiteFix(q,'Omicron Gamma')))throw Error('Remote buried offer');
+ `);
+});
+
+test('an eligible signed freight target reaches the actual second fix and pays on tractor receipt in space',()=>{
+ const {run}=terminal();
+ run(`const posting=findPosting(j=>j.terminalType==='recover');signPosting(posting);
+ const marker=obj();flight.pos=marker.pos.slice();readRecoveryLog(marker);
+ const s=p.mission.recovery,zone=chartJumpHolePoint(posting.job.terminalZone.pos);
+ flight.pos=zone.slice();updateRecovery(.05);const carrier=world.find(e=>e.recoveryRole==='carrier'&&!e.dead);
+ if(carrier.model!==posting.job.terminalFighter.model||dist(s.sites[1],zone)>1e-7)throw Error('Wrong carrier or site');
+ hurt(carrier,1e5,1e5,"laser",false);const pod=world.find(e=>e.recoveryCase===0&&!e.dead);
+ flight.pos=V.add(pod.pos,[0,0,220]);focusId=pod.id;const starting=p.credits;
+ interact();updateSalvageTractor(.08);save();doAction('slot:classic');
+ const restored=world.find(e=>e.recoveryCase===0&&!e.dead);
+ `);
+ assert.ok(run("restored?.tractor&&restored.criticalId===posting.job.steps[0].criticalId"));
+ run("for(let i=0;i<140&&p.mission;i++)updateSalvageTractor(.025)");
+ assert.ok(run("!p.mission&&!p.port&&p.credits===starting+posting.job.reward"));
+});
+
+test('a signed cross-border arrest follows its actual reciprocal gate, recovers the prisoner and pays only at the issuing desk',()=>{
+ const {run}=terminal('free','Frankfurt','Fulda Border Station');
+ run(`const signed=findPosting(q=>q.terminalType==='return'&&q.terminalPassage);signPosting(signed);
+ const posting=signed.job,fee=posting.reward,cash=p.credits,route=posting.terminalPassage;
+ function flyPostingGate(entrance){
+  const g=obj();
+  if(g?.builtGate?.id!==entrance)throw Error('Missing assigned mouth '+entrance+' / '+g?.name);
+  flight.pos=builtGatePoint(g,builtGateDockMount);flight.vel=[0,0,0];flight.throttle=flight.speed=0;focusId=g.id;
+  keyFlight('F3',{});for(let i=0;i<30&&!transit;i++)updateFlight(1/60);
+  if(transit?.passagePhase!=='launch')throw Error('No actual gate launch');
+  for(let i=0;i<150&&transit?.passagePhase!=='in';i++)updateTransit(.1);
+  if(transit?.passagePhase!=='in')throw Error('No receiving transit');
+  updateTransit(3.2);save();doAction('slot:free');
+  for(let i=0;i<60&&transit;i++)updateTransit(.1);
+ }
+ save();doAction('slot:free');flyPostingGate(route.id);
+ const signedZone=chartJumpHolePoint(posting.terminalZone.pos),lead=obj();
+ if(!lead?.arrestLead)throw Error('No outgoing flight record');
+ flight.pos=lead.pos.slice();readArrestLead(lead,'scan');flight.pos=signedZone.slice();updateArrest(.02);
+ const shipAtSite=arrestShip('subject');if(shipAtSite.model!==posting.terminalFighter.model||dist(shipAtSite.pos,signedZone)>.01)throw Error('Wrong destination or ship');
+ hurt(shipAtSite,1e5,1e5,'laser',false);
+ const pod=obj();flight.pos=V.add(pod.pos,[0,0,540]);keyFlight('KeyB',{shiftKey:true});updateSalvageTractor(.6);
+ const haul=pod.tractor.haul,pose=pod.pos.slice();save();doAction('slot:free');
+ const continued=obj();if(!continued?.terminalPrisoner||continued.tractor.haul!==haul||dist(continued.pos,pose)>0)throw Error('Tow changed on Continue');
+ for(let i=0;i<80&&p.mission.step===0;i++)updateSalvageTractor(.02);
+ `);
+ assert.ok(run("p.mission.step===1&&p.mission.prisoner&&p.credits===cash&&obj().builtGate.id===route.backId"));
+ run(`flyPostingGate(route.backId);
+ if(p.system!==posting.origin||obj()?.name!==posting.issuer)throw Error('Wrong receiving desk');
+ dockAt(obj());lastPortTab='dispatch';signArrestReceipt();`);
+ assert.ok(run("!p.mission&&p.port===posting.issuer&&p.credits===cash+fee"));
+});
+
+test('a distant installation acquires no world coordinates at signing and restores the target-system frame once',()=>{
+ const {run}=terminal('free','Honshu','Aomori Station');
+ run(`const signed=findPosting(j=>j.terminalType==='installation'&&j.system==='Sigma-19');
+ signPosting(signed);const targetZone=signed.job.terminalZone;
+ if(p.mission.bounty.sites!=null)throw Error('Premature chart transform');
+ save();doAction('slot:free');const assigned=obj();
+ flight.pos=builtGatePoint(assigned,builtGateDockMount);flight.vel=[0,0,0];flight.throttle=flight.speed=0;
+ focusId=assigned.id;keyFlight('F3',{});for(let i=0;i<30&&!transit;i++)updateFlight(1/60);
+ for(let i=0;i<180&&transit;i++)updateTransit(.1);
+ const location=chartJumpHolePoint(targetZone.pos);
+ const firstFix=obj().pos.slice();save();doAction('slot:free');`);
+ assert.ok(run("p.system==='Sigma-19'&&obj().bountyFix&&dist(firstFix,location)===0&&dist(obj().pos,location)===0"));
+});

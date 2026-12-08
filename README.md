@@ -118,7 +118,11 @@ Scan a contact to see its gun bank. Incoming fire can strip your shields and str
 
 ## Bounty contracts
 
-In a station bar, open **Job board** or visit **Dispatch**. The bounty card charts the trip from the issuing port. Blue stretches follow trade lanes. Numbered diamonds mark the reported contact sectors. Take the contract, launch, then open **Controls → Nav → Plot intercept** on the cockpit display or chase HUD. Tapping the engaged control cancels the course.
+In a station bar, open **Job board** or visit **Dispatch**. The mission terminal lists each employer, assignment, difficulty and payment. Select a posting to read its orders and inspect the target faction before accepting. Local commissions below the terminal include courier runs, surveys, races and escort work.
+
+![A pilot inspecting a live posting at the Hearth mission terminal](https://infinite8looper.github.io/rook-meridian/previews/hearth-mission-terminal.webp)
+
+The bounty card charts the trip from the issuing port. Blue stretches follow trade lanes. Numbered diamonds mark the reported contact sectors. Take the contract, launch, then open **Controls → Nav → Plot intercept** on the cockpit display or chase HUD. Tapping the engaged control cancels the course.
 
 At the sector, Lane Control identifies the raiders. Some jobs lead from a lone lookout to a second rendezvous. Watch for another pair turning in after the first group goes down. Clearing the last marked ship releases the contract payment in space. You can stay and tractor salvage. Landing or jumping away during an active fight costs you the contract.
 

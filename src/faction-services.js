@@ -27,6 +27,11 @@ function dispatchEmployers(port=p.port){
  const desk=Object.hasOwn(dispatchVendorRows,port)?dispatchVendorRows[port]:null;
  return desk?.[2].filter(([index])=>factionStanding(factionLedgerNames[index])>-20)||[];
 }
+function dispatchRivals(employer,systemName=p.system){
+ const groups=dispatchPopulationRows[systemName]||[];
+ // CollectHostileGroups skips 0x62e8, the 16-bit MakeId of fc_n_grp.
+ return groups.map(index=>factionLedgerNames[index]).filter(name=>name!=='Nomads'&&name!==employer&&factionAccord(employer,name)<=-20);
+}
 function drawDispatchEmployer(residents,roll){
  let draw=roll()*residents.reduce((sum,row)=>sum+row[1],0);
  for(const row of residents){
@@ -41,9 +46,16 @@ function terminalVendorPlans(){
  const visit=[p.system,p.port,p.dispatchVisit||0,p.dispatchRefresh||0,p.contracts].join('/');
  const count=desk[0]+Math.floor(seeded(visit+'/postings')()*(desk[1]-desk[0]+1));
  return Array.from({length:count},(_,slot)=>{
-  const key=visit+'/terminal/'+slot,roll=seeded(key);
-  const [index,,minDifficulty,maxDifficulty]=drawDispatchEmployer(residents,roll);
-  return {employer:factionLedgerNames[index],minDifficulty,maxDifficulty,roll,slot,key};
+  const firstKey=visit+'/terminal/'+slot;
+  let attempts=0;
+  function draw(){
+   const key=attempts?firstKey+'/retry/'+attempts:firstKey;
+   attempts++;
+   const roll=seeded(key);
+   const [index,,minDifficulty,maxDifficulty]=drawDispatchEmployer(residents,roll);
+   return {employer:factionLedgerNames[index],minDifficulty,maxDifficulty,roll,slot,key,retry:draw};
+  }
+  return draw();
  });
 }
 function factionDisposition(value){
@@ -129,7 +141,9 @@ const brokerStanding=60;
 function reconciliationCost(faction){
  // FBaseNpc::ChooseOffer stores the .6 shortfall as a float before pricing.
  const shortfall=Math.fround(Math.fround(brokerStanding/100)-Math.fround(factionStanding(faction)/100));
- const raw=Math.max(0,Math.trunc(10000*shortfall*10));
+ return roundMissionCredits(Math.max(0,Math.trunc(10000*shortfall*10)));
+}
+function roundMissionCredits(raw){
  if(raw<=100)return raw;
  // RoundRmMoney retains two leading digits and allows half-steps for leading digits 1–4.
  const place=10**(Math.floor(Math.log10(raw))-1);
@@ -150,6 +164,7 @@ function reconcileFaction(faction){
  const standing=factionStanding(faction),cost=reconciliationCost(faction);
  if(standing>=brokerStanding||p.credits<cost)return false;
  p.credits-=cost;changeReputation(faction,brokerStanding-standing,'Broker settlement');
+ if(p.dispatchRevision||p.arrivalStandings){p.dispatchRefresh=(p.dispatchRefresh||0)+1;boardSeed=p.dispatchRefresh}
  log('Reputation broker · '+faction+' · standing +60 · '+num(cost)+' cr');save();return true;
 }
 function brokerBody(){

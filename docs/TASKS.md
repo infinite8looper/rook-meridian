@@ -3,6 +3,14 @@
 For the original player requests, concrete implementation approaches and visual or playable acceptance checks, read [Jeremy’s player brief](PLAYER-BRIEF.md).
 
 
+## Local mission terminals
+
+- [x] Compare local issuer weights, standing cutoff, dock clearance and broker payment against the original. Test Beaumont and Huntsville with genuine clearance, signed work and Continue.
+- [x] Recover and compare the coordinates, radii and types of the 760 original objective spheres. Keep sponsor eligibility, geographic reachability and opposition near each objective independent.
+- [ ] Fly each terminal category through arrival, combat or recovery and payment. Check a remote assignment in both directions, hostile and friendly factions, a lost or saved wingman, and Continue with the actual signed cargo or prisoner.
+- [ ] Restore the original per-patron bar interactions. Select the people actually present at a base, then use each individual's affiliation, mission, bribe, information and rumor choices, standing requirement and conversation weights. Preserve established station stories and existing signed work.
+- [ ] Compare remaining vignette branches, radio triggers, reinforcement timing, fitted faction equipment and interstellar travel to the original. Photograph the full board and individual briefs from the built game when publishing.
+
 ## Chapter eleven flight checks
 
 - [x] Compare every wingman in the Zone 21 checkpoint with the original fighter and cruiser seats. Check the ten-second delay, the separate mine turns and a Continue during the delay. The flight regressions are in `tests/frostline-campaign-checkpoint.test.mjs`.

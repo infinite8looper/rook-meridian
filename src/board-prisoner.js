@@ -40,13 +40,13 @@ function arrestInDanger(){return step()?.kind==='boardPrisoner'&&['contact','pod
 function arrestVessel(role,slot,pos,name,model,friendly=false){
  const s=p.mission.arrest,state=s.ships[role];if(state?.down)return null;
  const existing=arrestShip(role);if(existing)return existing;
- const e=makeEnemy(pos.slice(),true,slot,{enemyName:name,model:state?.model??model});
+ const e=makeEnemy(pos.slice(),true,slot,{enemyName:name,model:state?.model??(!friendly?p.mission.def?.terminalFighter?.model:null)??model});
  if(friendly||role==='subject'&&s.vacated)Object.assign(e,{kind:'traffic',freightTruce:true,faction:friendly?'Independent':e.faction});
  Object.assign(e,{arrestRole:role,passSlot:slot},state);return e;
 }
 function spawnArrestFlight(st,s){
  const at=s.sites[1],ferry=st.variant===1;
- const subject=arrestVessel('subject',0,at,ferry?'Custody transport Larch':st.pilot+' · '+(st.variant?'payroll courier':'yard tug'),ferry||st.variant===0?32:regionalCommandHull(1),ferry);
+ const subject=arrestVessel('subject',0,at,ferry?'Custody transport Larch':st.pilot+(p.mission.def?.terminal?'':st.variant?' · payroll courier':' · yard tug'),ferry||st.variant===0?32:regionalCommandHull(1),ferry);
  for(let i=0;i<2;i++)arrestVessel('wing'+i,i+1,V.add(at,[(i?1:-1)*360,i?65:-85,210]),ferry?['Collar raider','Lock cutter'][i]:['Outer escort','Inside escort'][i]);
  if(ferry&&subject&&s.phase==='contact'&&!world.some(q=>q.arrestPod&&!q.dead)){
   const pose=arrestCollarPose(subject,s);
@@ -56,7 +56,9 @@ function spawnArrestFlight(st,s){
 }
 function spawnArrestPod(s){
  const q=s.pod;
- return add('salvage',arrestJob().pilot+' · live capsule',q.pos.slice(),{arrestPod:true,mission:true,scale:2.25,r:5,health:q.health,yaw:q.yaw,pitch:q.pitch,roll:q.roll,vel:q.vel.slice()});
+ const pod=add('salvage',arrestJob().pilot+' · live capsule',q.pos.slice(),{arrestPod:true,terminalPrisoner:!!p.mission.def?.terminal,mission:true,scale:2.25,r:5,health:q.health,yaw:q.yaw,pitch:q.pitch,roll:q.roll,vel:q.vel.slice()});
+ if(pod.terminalPrisoner&&!p.port)restoreTractorPull(pod,q.tractor);
+ return pod;
 }
 function buildArrest(st){
  const s=arrestState(st);
@@ -73,7 +75,10 @@ function rememberArrest(){
   if(e.dead)continue;
   if(e.arrestRole)s.ships[e.arrestRole]={...combatShipSnapshot(e),cargo:{...npcCargo(e)},cruise:!!e.cruise,cruiseCharge:e.cruiseCharge||0};
   if(e.arrestPod&&e.stowed)s.collarHull=e.health;
-  if(e.arrestPod&&!e.stowed)Object.assign(s.pod,{pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health});
+  if(e.arrestPod&&!e.stowed){
+   Object.assign(s.pod,{pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health});
+   if(e.terminalPrisoner)s.pod.tractor=e.tractor?{...e.tractor}:undefined;
+  }
  }
 }
 function readArrestLead(e,action){
@@ -182,6 +187,7 @@ function updateArrest(dt){
   const e=world.find(q=>!q.dead&&q.arrestPod);if(!e)return;
   s.pod.oxygen=Math.max(0,s.pod.oxygen-dt);
   if(!s.pod.oxygen){failContract('Life support failed before the capsule was recovered.');return}
+  if(e.terminalPrisoner&&e.tractor?.haul!=null)return;
   const decay=Math.exp(-dt*.13);e.pos=V.add(e.pos,V.mul(e.vel,(1-decay)/.13));e.vel=V.mul(e.vel,decay);e.yaw+=.08*dt;e.roll+=dt*.2;
  }
 }
@@ -191,7 +197,7 @@ function damageArrestPod(e,damage){
 }
 function takeArrestPod(e){
  const s=p.mission?.arrest;if(e.stowed){notify('Collar engaged · hail the transport and maintain transfer range');return}if(s?.phase!=='pod'||e.dead)return;
- const oxygen=Math.ceil(s.pod.oxygen);observeContact(e,'Live recovery');tractorEffect(e);e.dead=true;s.phase='aboard';s.recoveredOxygen=oxygen;p.mission.prisoner=true;
+ const oxygen=Math.ceil(s.pod.oxygen);observeContact(e,'Live recovery');if(!e.terminalPrisoner)tractorEffect(e);e.dead=true;s.phase='aboard';s.recoveredOxygen=oxygen;p.mission.prisoner=true;
  rememberArrest();sound('tractor');arrestCall('gate');progressStage();
 }
 function arrestOrders(){

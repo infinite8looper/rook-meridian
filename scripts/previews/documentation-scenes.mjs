@@ -4,6 +4,7 @@ const contract=(job,options)=>flight({job,...options});
 const story=(chapter,stage,subject,options)=>flight({chapter,stage,subject,...options});
 const expedition=(chapter,leg,subject,options)=>flight({chapter,leg,subject,...options});
 export const documentationScenes={
+ 'hearth-mission-terminal':flight({port:'Manhattan',terminal:true}),
  'meridian-faction-log':flight({factionLog:true}),
  'hearth-broker-introductions':flight({port:'Manhattan',broker:true}),
  'texas-hole-crossing':{kind:'naturalPassage',nativePixels:true,viewport:{width:1920,height:1080},motion:{frames:420,hz:30}},

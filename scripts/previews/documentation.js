@@ -1,6 +1,18 @@
 // These pilots run inside the browser capture tab. All drawing and HUD updates
 // belong to the shipped game. No screenshot pixels are inputs to these recipes.
 function documentationPreview(scene,pointShip){
+ if(scene.terminal){
+  p=newPilot('classic');p.port=scene.port;spawnLocal();stationPage('bar');
+  ui.querySelector('[data-action="dock:dispatch"]').click();
+  const rows=ui.querySelectorAll('.posting-row');
+  if(rows.length<2)throw Error('The Hearth terminal did not post a choice of assignments');
+  rows[1].click();
+  const picked=terminalJobs()[1],detail=ui.querySelector('.posting-detail');
+  const issuer=detail?.querySelector('[data-posting-issuer]'),pay=detail?.querySelector('[data-posting-pay]');
+  if(!issuer||DisplayNames.text(issuer.textContent)!==DisplayNames.text(picked.employer)||pay?.textContent!==num(picked.reward)+' cr'||!detail.querySelector('[data-action="takeposting:1"]'))throw Error('Terminal failed to display the selected posting');
+  ui.querySelector('.terminal-register').scrollIntoView({block:'start'});
+  return ()=>{};
+ }
  if(scene.factionLog){
   p=newPilot('classic');spawnLocal();enterFlight();updateEnvironment(0);updateDiscoveries();openPage('log');
   const rows=ui.querySelectorAll('.faction-row');
@@ -902,7 +914,15 @@ function documentationPreview(scene,pointShip){
    if(offer)break;
   }
   if(!offer)throw Error('Missing board offer '+scene.job);
-  if(scene.board){stationPage('dispatch');return ()=>{}}
+  if(scene.board){
+   stationPage('dispatch');
+   const card=[...ui.querySelectorAll('.card')].find(item=>DisplayNames.text(item.querySelector('h3')?.textContent||'')===DisplayNames.text(offer.title));
+   if(!card)throw Error('The displayed commission board has no listing for '+offer.title);
+   card.querySelector('[data-action^="commission:"]').click();
+   const detail=ui.querySelector('.commission-brief');
+   if(!detail||DisplayNames.text(detail.querySelector('h2').textContent)!==DisplayNames.text(offer.title)||!detail.textContent.includes(num(offer.reward)))throw Error('Signed terms missing from the commission briefing');
+   return ()=>{};
+  }
   startMission('job',0,offer);if(flight.sequence)finishApproach();p.port=null;p.system=p.mission.system;spawnLocal();enterFlight();
   if(scene.criticalParcel){
    const st=step(),name=recoveryItem(st);p.cargo.Water=holdSize();

@@ -38,9 +38,12 @@ function bountySteps(strength){
 }
 
 function bountyLayout(def){
+ if(def.terminalZone)return p.system===def.system?terminalFlightSites(def,def.bountySeed,def.steps.length):null;
  return contractFlightSites(def.issuer,def.bountySeed,def.steps.length);
 }
 function contractFlightSites(issuer,seed,count){
+ const job=p.mission?.def;
+ if(job?.terminalZone&&job.key===seed&&p.system===job.system)return terminalFlightSites(job,seed,count);
  const origin=world.find(e=>e.name===issuer),rand=seeded(seed);
  if(!origin)return null;
  // Remote surveys can use an undockable world as their geographic origin.
@@ -132,6 +135,7 @@ function bountyFlight(st){
 function snapshotBounty(){
  const m=p?.mission,s=m?.bounty;
  if(!s?.active||m.system!==p.system)return;
+ if(m.def.terminal)saveTerminalSupport(s);
  for(const e of world){
   if(e.bountyLeg!==s.leg||e.dead)continue;
   s.ships[e.bountySlot]=combatShipSnapshot(e);
@@ -152,7 +156,7 @@ function spawnBountyWing(st,s){
   const saved=s.ships[i];if(saved?.down)continue;
   const slot=i-first,anchor=s.relief?s.reliefEntry:at;
   const pos=V.add(anchor,[(slot%2?1:-1)*(125+135*slot),80*slot,110*slot]);
-  const e=makeEnemy(pos,true,i,{enemyName:prefix+' '+(i+1),model:saved?.model});
+  const e=makeEnemy(pos,true,i,st.terminalTargets?.[i]||{enemyName:prefix+' '+(i+1),model:saved?.model});
   e.passSlot=i;e.bountyLeg=st.leg;e.bountySlot=i;
   e.bountyRegistry=JSON.stringify([s.registry??'legacy',p.mission.def.bountySeed,st.leg,i]);
   if(saved)Object.assign(e,saved);
@@ -165,7 +169,12 @@ function buildBounty(st){
  const m=p.mission;
  m.bounty??={sites:bountyLayout(m.def)};
  const s=bountyFlight(st);
- if(s.active)return spawnBountyWing(st,s);
+ if(!s.sites&&m.def.terminalZone)s.sites=bountyLayout(m.def);
+ if(s.active){
+  const lead=spawnBountyWing(st,s);
+  if(st.terminalSupport)updateTerminalSupport(st,s,0);
+  return lead;
+ }
  return add('waypoint',st.site,s.sites[st.leg].slice(),{r:10,mission:true,bountyFix:true});
 }
 
@@ -174,6 +183,7 @@ function updateBounty(dt){
  const s=p.mission.bounty;if(!s)return;
  const range=dist(flight.pos,s.sites[st.leg]);
  if(s.active){
+  if(st.terminalSupport)updateTerminalSupport(st,s,dt);
   const pursuit=world.some(e=>e.bountyLeg===st.leg&&!e.dead&&dist(e.pos,flight.pos)<2500);
   if(range<=5500||pursuit){s.away=0;return}
   if(!s.away)say(bountyRadio.recall,'Lane control',2);

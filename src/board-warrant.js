@@ -56,7 +56,7 @@ function buildWarrant(st){
  for(let i=0;i<3;i++){
   const state=s.ships[i];if(state?.down)continue;
   const name=s.phase!=='inspect'&&i===s.marked?st.commander:'Holding flight '+(i+1);
-  const e=makeEnemy(V.add(s.sites[1],[(i-1)*440,i===1?70:-40,(i%2)*120]),true,i,{enemyName:name,model:state?.model??(i===s.marked?regionalCommandHull(st.variant):undefined)});
+  const e=makeEnemy(V.add(s.sites[1],[(i-1)*440,i===1?70:-40,(i%2)*120]),true,i,{enemyName:name,model:state?.model??p.mission.def?.terminalFighter?.model??(i===s.marked?regionalCommandHull(st.variant):undefined)});
   Object.assign(e,{warrantRole:'wing',warrantSlot:i,passSlot:i,loadoutName:'Holding flight '+(i+1),freightTruce:s.phase==='inspect'},state);
   if(s.phase==='inspect'&&!state)e.yaw=Math.atan2(s.exit[0]-e.pos[0],s.exit[2]-e.pos[2]);
   if(s.phase==='escape'&&i===s.marked)e.fleeing=true;

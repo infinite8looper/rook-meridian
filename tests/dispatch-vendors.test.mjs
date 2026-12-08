@@ -49,3 +49,19 @@ test('ports without a public terminal keep their independent commission desk and
  assert.equal(run('terminalVendorPlans().length'),0);
  assert.match(run("contractRestriction({employer:'Junkers'})"),/Neutral standing/);
 });
+
+test('a resident issuer hires against a local opposing faction and the encounter carries the advertised allegiance',()=>{
+ const {run}=game();
+ run(`mountViewer=()=>{};p=newPilot('classic');p.chapter=13;p.system='Colorado';spawnLocal();
+ const port=sys().ports.find(q=>q.name==='Ouray Base');p.port=port.name;mode='station';
+ p.rep.Xenos=60;
+ const rivals=dispatchRivals('Xenos');
+ let bounty;for(boardSeed=0;!bounty&&boardSeed<100;boardSeed++)bounty=jobs().find(j=>j.kind==='Bounty');
+ if(!bounty||bounty.employer!=='Xenos'||!rivals.includes(bounty.targetFaction))throw Error('Wrong Ouray warrant');
+ startMission('job',0,bounty);finishApproach();flight.pos=obj().pos.slice();updateBounty(.1);
+ const wing=world.filter(e=>e.bountyLeg===0&&!e.dead);
+ `);
+ assert.ok(run("wing.length>0&&wing.every(e=>e.faction===bounty.targetFaction)&&factionAccord('Xenos',bounty.targetFaction)<=-20"));
+ assert.ok(run("!dispatchRivals('Bounty Hunters Guild','Omicron Gamma').includes('Nomads')"));
+ assert.ok(run("Object.keys(dispatchPopulationRows).length===systems.length&&Object.values(dispatchPopulationRows).every(row=>new Set(row).size===row.length)"));
+});

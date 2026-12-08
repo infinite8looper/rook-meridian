@@ -1,0 +1,354 @@
+'use strict';
+
+// Story checkpoint (rankdiff.ini), raw mission strength, and the amount actually
+// offered are three different quantities. Free flight begins at Mission_End.
+const terminalStageStrength=[.082100,.112387,.205129,.351002,.480486,.657737,.657737,.900376,1.232525,1.232525,1.232525,1.232525,1.232525,38.983860];
+const terminalPayTable=[
+ [0,1800],[.082100,2200],[.112380,2655],[.205130,3219],[.351000,3919],[.480490,4792],[.657740,5887],[.900380,7264],
+ [1.232530,9001],[1.687200,11201],[2.309610,13994],[3.161630,17551],[4.327960,22093],[5.924540,27904],
+ [8.110100,35356],[11.101920,44928],[15.197410,57246],[20.803740,73118],[28.478239,93597],[38.983860,120051],
+ [53.365002,146192],[73.051361,190050],[100,247065]
+].map(([difficulty,credits])=>[Math.fround(difficulty),credits]);
+
+function terminalDifficulty(plan){
+ const strength=Math.fround(terminalStageStrength[p.slot==='classic'?clamp(p.chapter,0,13):13]);
+ const min=Math.fround(plan.minDifficulty),max=Math.fround(plan.maxDifficulty),window=Math.fround(1.3689)**3;
+ const ceiling=Math.fround(Math.min(100,strength*window));
+ if(ceiling<=min)return 0;
+ const high=Math.min(max,ceiling);
+ const low=Math.max(min,Math.fround((ceiling>=max?max:strength)/window));
+ const die=Math.floor(plan.roll()*32768)/32768;
+ return Math.fround(high-(high-low)*Math.cos(die*Math.fround(Math.PI/2)));
+}
+
+function terminalDifficultyLevel(d){
+ const level=d<.900376?28.682*d+15.193*d**3-28.236*d*d-1.0113:6.3693*Math.log(d)+13.668;
+ return Math.max(1,Math.floor(level+.5));
+}
+
+function terminalReward(d){
+ const i=terminalPayTable.findIndex(([key])=>key>d);
+ if(i<=0)return 0;
+ const [lo,money]=terminalPayTable[i-1],[hi,next]=terminalPayTable[i];
+ const raw=Math.trunc(money+(d-lo)/(hi-lo)*(next-money));
+ return roundMissionCredits(raw);
+}
+// Intersect the faction's listed NPC ships with the class_fighter records in npcships.ini.
+// Each entry gives the first and last available D-rank and the corresponding Meridian hull.
+const terminalFighterBands={
+ 'Liberty Navy':[[3,11,6]],
+ 'Liberty Police, Inc.':[[2,4,5]],
+ 'Bretonia Armed Forces':[[6,11,9]],
+ 'Bretonia Police':[[5,7,8]],
+ 'Kusari Naval Forces':[[8,11,12]],
+ 'Kusari State Police':[[7,9,11]],
+ 'Rheinland Military':[[11,12,15]],
+ 'Rheinland Police':[[10,11,14]],
+ 'ALG Waste Disposal':[[1,3,0],[4,7,1],[8,11,2],[12,12,3]],
+ 'Border World Exports':[[1,3,0],[4,7,1],[8,11,2]],
+ 'Bretonia Mining and Manufacturing':[[4,7,1],[8,11,2],[12,13,3]],
+ 'Gateway Shipping':[[1,3,0],[4,7,1],[8,11,2]],
+ 'Cryer Pharmaceuticals':[[1,3,0],[4,5,1],[10,11,2],[12,13,3]],
+ 'Daumann Heavy Construction':[[6,7,1],[8,11,2],[12,13,3]],
+ 'Kishiro Technologies':[[1,3,0],[4,7,1],[8,11,2]],
+ 'Kruger Minerals':[[10,11,2],[12,12,3]],
+ 'Deep Space Engineering':[[1,3,0],[4,7,1],[8,11,2]],
+ 'Synth Foods':[[1,3,0],[4,7,1],[8,11,2]],
+ 'Orbital Spa and Cruise':[[1,3,0],[4,7,1],[8,11,2],[12,12,3]],
+ 'Republican Shipping':[[1,3,0],[4,7,1],[8,11,2]],
+ 'Samura Industries':[[1,3,0],[4,7,1],[8,11,2],[12,14,3]],
+ 'Universal Shipping':[[1,3,0],[4,7,1],[8,11,2]],
+ 'Planetform, Inc.':[[2,3,0],[4,7,1],[8,9,2]],
+ 'Ageira Technologies':[[1,2,0]],
+ 'Blood Dragons':[[7,11,12]],
+ 'Bundschuh':[[10,12,21]],
+ 'Corsairs':[[6,10,24],[11,15,25],[16,19,26]],
+ 'Farmers Alliance':[[7,7,1],[8,9,2]],
+ 'Gaians':[[5,7,1],[8,11,2]],
+ 'Golden Chrysanthemums':[[2,3,0],[4,4,1],[9,11,2],[12,12,3]],
+ 'Hogosha':[[7,12,31]],
+ 'Junkers':[[1,2,31],[4,5,31],[10,11,31]],
+ 'Lane Hackers':[[3,8,20],[9,10,21]],
+ 'Liberty Rogues':[[1,6,27],[7,11,28]],
+ 'LWB':[[10,11,2],[12,13,3]],
+ 'Mollys':[[5,6,27],[7,8,28]],
+ 'Outcasts':[[4,8,20],[9,14,21],[15,19,22]],
+ 'Red Hessians':[[8,8,20],[9,14,21],[15,17,22]],
+ 'Unioners':[[10,11,2],[12,12,3]],
+ 'Xenos':[[2,3,0],[4,4,1],[8,11,2]],
+ 'Gas Miners Guild':[[8,11,2],[12,14,3],[15,17,4]],
+ 'Independent Miners Guild':[[4,7,1],[8,11,2],[12,14,3],[15,15,4]],
+ 'Zoners':[[6,7,1],[8,11,2],[12,14,3],[15,16,4]],
+ 'Bounty Hunters Guild':[[1,6,17],[7,12,18],[13,19,19]],
+};
+// npcranktodiff.ini. D20 and above have only one entry and cannot bracket a formation.
+const terminalFlightSizes=[
+ [0.00985,0.03569,0.07754,0.13539,0.20923,0.29908,0.40493,0.52677],
+ [0.01348,0.04886,0.10614,0.18533,0.28642,0.40941,0.5543,0.7211],
+ [0.01845,0.06688,0.1453,0.2537,0.39208,0.56044,0.75879,0.98712],
+ [0.02526,0.09156,0.1989,0.34729,0.53672,0.76719,1.0387,1.35126],
+ [0.03457,0.12533,0.27228,0.4754,0.73471,1.05021,1.42188,1.84974],
+ [0.04733,0.17157,0.37272,0.65078,1.00575,1.43763,1.94641,2.53211],
+ [0.06479,0.23486,0.51021,0.89085,1.37677,1.96797,2.66445,3.46621],
+ [0.08869,0.3215,0.69843,1.21948,1.88466,2.69395,3.64736,4.7449],
+ [0.12141,0.4401,0.95608,1.66935,2.5799,3.68775,4.99287,6.49529],
+ [0.16619,0.60245,1.30878,2.28517,3.53163,5.04816,6.83475,8.8914],
+ [0.2275,0.8247,1.79159,3.12817,4.83445,6.91042,9.35608,12.1714],
+ [0.31143,1.12893,2.45251,4.28216,6.61788,9.45967,12.8075,16.6614],
+ [0.42632,1.5454,3.35724,5.86184,9.05921,12.9493,17.5322,22.807899],
+ [0.58358,2.11549,4.59572,8.02428,12.4011,17.726299,23.9998,31.221701],
+ [0.79887,2.8959,6.29109,10.9844,16.975901,24.2656,32.853401,42.739399],
+ [1.09357,3.96419,8.61187,15.0365,23.2383,33.217201,44.973,58.506001],
+ [1.49699,5.42658,11.7887,20.5835,31.811001,45.471001,61.563599,80.088799],
+ [2.04923,7.42845,16.1376,28.1768,43.546001,62.245201,84.274399],
+ [2.80519,10.1688,22.090799,38.571301,59.610199,85.207497],
+].map(row=>row.map(Math.fround));
+
+function terminalFormations(faction,difficulty){
+ const choices=[],weights=[0,0,3,9,6,2,1,1,1];
+ for(const [first,last,model] of terminalFighterBands[faction]||[]){
+  for(let rank=first;rank<=last;rank++){
+   const row=terminalFlightSizes[rank-1],next=row.findIndex(strength=>strength>difficulty);
+   if(next<1)continue;
+   const count=next+(row[next]-difficulty<difficulty-row[next-1]?1:0);
+   if(weights[count])choices.push({rank,count,model,weight:weights[count]});
+  }
+ }
+ return choices;
+}
+function terminalFormation(faction,difficulty,roll){
+ const choices=terminalFormations(faction,difficulty);
+ let ticket=roll()*choices.reduce((sum,q)=>sum+q.weight,0);
+ for(const {rank,count,model,weight} of choices){
+  ticket-=weight;
+  if(ticket<=0)return {rank,count,model};
+ }
+ return null;
+}
+
+// The six implemented leaves of vignetteparams.ini have weights 20/5/5/20/20/20.
+// The paths within a leaf are also weighted. Leaf 198's type probabilities are
+// 1/2 named kill, 1/4 return the pilot, 1/8 destroy cargo, 1/8 tractor cargo.
+function terminalVignette(difficulty,roll,siteType){
+ const installations=difficulty>=Math.fround(.351002)&&(siteType==='open'||siteType==='exclusion');
+ let ticket=roll()*(installations?90:60);
+ if(installations){
+  if(ticket<30){
+   const backup=ticket<20?[]:ticket<25?[9]:roll()<.5?[1]:[1,9];
+   return {type:'installation',backup};
+  }
+  ticket-=30;
+ }
+ if(ticket<20){
+  const branch=roll();
+  return {type:branch<.5?'leader':branch<.75?'return':branch<.875?'destroy':'recover',backup:[]};
+ }
+ const reserve=roll()<.5,variant=ticket<40?roll()*7:7;
+ const backup=variant<4?[1]:variant<6?[60]:variant<7?[9,34,59]:[];
+ return {type:'ships',reserve,backup};
+}
+
+function terminalOffer(plan,usedZones,search){
+ const difficulty=terminalDifficulty(plan);
+ if(!difficulty)return null;
+ const {roll,employer,slot,key}=plan,origin=p.system,issuer=p.port;
+ if(!search.has(employer))search.set(employer,dispatchReachableSites(employer));
+ const sites=search.get(employer).filter(site=>!usedZones.has(site.id));
+ if(!sites.length)return null;
+ const zone=sites[Math.floor(roll()*sites.length)],system=zone.system;
+ const fix=terminalSiteFix(zone,system);if(!fix)return null;
+ const local=dispatchLocalRivals(zone,employer);
+ const rivals=local.length?local:dispatchRivals(employer,system);
+ if(!rivals.length)return null;
+ const targetFaction=rivals[Math.floor(roll()*rivals.length)];
+ const vignette=terminalVignette(difficulty,roll,zone.type),type=vignette.type;
+ const fighter=terminalFormation(targetFaction,difficulty,roll);
+ if(!fighter&&type!=='installation')return null;
+ const reward=terminalReward(difficulty);
+ if(!reward)return null;
+ const def={terminal:true,terminalType:type,slot,key,employer,issuer,origin,system,targetFaction,terminalFighter:fighter,terminalZone:{id:zone.id,pos:zone.pos.slice(),radius:zone.radius,type:zone.type},
+  difficulty,difficultyLevel:terminalDifficultyLevel(difficulty),rankRequired:1,reward,backup:false};
+ if(system===p.system)def.terminalZone.operationalPos=fix;
+ if(zone.passage)def.terminalPassage={...zone.passage};
+ let steps,title,brief,kind;
+ if(type==='ships'||type==='installation'){
+  const platform=type==='installation',reserve=vignette.reserve?terminalFormation(targetFaction,difficulty,roll):null;
+  const count=platform?1:fighter.count,site=platform?'Installation bearing':'Hostile flight bearing';
+  const targets=[];
+  if(platform)targets.push({enemyName:targetFaction+' weapons platform',targetType:'platform'});
+  else for(let i=0;i<count;i++)targets.push({enemyName:targetFaction+' flight '+(i+1),model:fighter.model});
+  for(let i=0;i<(reserve?.count||0);i++)targets.push({enemyName:targetFaction+' reserve '+(i+1),model:reserve.model});
+  const order=platform?'Destroy the marked weapons platform.':'Clear the marked hostile flight.';
+  const stage={kind:'bounty',system,site,wing:count,reserve:reserve?.count||0,leg:0,terminalTargets:targets,text:order,
+   radio:employer+' — Your nav computer has the coordinates. '+order};
+  if(vignette.backup.length){
+   let ally=terminalFormation(employer,difficulty*(platform?.3:.5),roll);
+   if(!ally){
+    const light=terminalFighterBands[employer]?.find(([lo])=>lo===1);
+    if(!light)return null;
+    ally={count:1,rank:1,model:light[2]};
+   }
+   stage.terminalSupport={...ally,arrivals:vignette.backup};
+   def.backup=true;
+  }
+  steps=[stage];def.bountySeed=key;
+  kind=platform?'Installation strike':'Combat patrol';
+  title=platform?'Silence the weapons platform':'Intercept the hostile flight';
+  brief=platform?'Follow the nav fix and destroy the '+targetFaction+' weapons platform.':'A '+targetFaction+' flight is operating in '+DisplayNames.text(system)+'. Fly to the marked sector and destroy the assigned ships.';
+ }else if(type==='leader'){
+  steps=warrantSteps(Math.floor(roll()*2),origin,issuer,system,key);
+  kind='Assassination';title='Warrant for '+steps[0].commander;
+  brief='Trace '+steps[0].commander+' of '+targetFaction+'. Confirm the command ship’s registry and destroy that ship.';
+ }else if(type==='return'){
+  steps=arrestSteps(0,origin,issuer,system,key);kind='Prisoner recovery';title='Bring in '+steps[0].pilot;
+  brief='Intercept '+steps[0].pilot+' of '+targetFaction+'. Recover the occupied escape pod and deliver the pilot alive to '+DisplayNames.text(issuer)+'.';
+ }else if(type==='recover'){
+  const stage={...recoveryStep(3,1,key),system};steps=[stage];def.recoverySeed=key;
+  kind='Cargo recovery';title='Recover '+criticalFreight[stage.criticalId][0];
+  brief='Trace the carrier through its last freight log. Deliver the marked '+criticalFreight[stage.criticalId][0]+' to your bonded locker by tractor. Dispatch pays on recovery.';
+ }else{
+  const stage=disposalStep(3,origin,issuer,system,key);steps=[stage];
+  kind='Contraband destruction';title='Destroy '+criticalFreight[stage.criticalId][0];
+  brief='Trace the freight carrier and destroy the marked '+criticalFreight[stage.criticalId][0]+' after it separates from the ship.';
+ }
+ return Object.assign(def,{title,brief,kind,steps});
+}
+
+function terminalJobs(){
+ const plans=terminalVendorPlans(),jobs=[],usedZones=new Set(),search=new Map();
+ let attempts=0;
+ for(const first of plans){
+  let plan=first;
+  while(attempts++<=Math.max(20,2*plans.length)){
+   const offer=terminalOffer(plan,usedZones,search);
+   if(offer){jobs.push(offer);usedZones.add(offer.terminalZone.id);break}
+   if(!first.retry)break;
+   plan=first.retry();
+   if(!plan)break;
+  }
+ }
+ return jobs;
+}
+
+// The employer's pilots use the regular flight, fitted gun and hull damage paths.
+// Arrival delays count from the first battle contact and are saved with that site.
+function updateTerminalSupport(st,s,dt){
+ const spec=st.terminalSupport,m=p.mission;
+ const support=s.support??={elapsed:0,ships:{}};
+ const previous=support.elapsed;support.elapsed+=dt;
+ for(let group=0;group<spec.arrivals.length;group++){
+  if(support.elapsed<spec.arrivals[group]||dt>0&&previous>=spec.arrivals[group])continue;
+  for(let seat=0;seat<spec.count;seat++){
+   const slot=group*spec.count+seat,record=support.ships[slot];
+   if(record?.down||world.some(e=>!e.dead&&e.terminalSupportSlot===slot))continue;
+   const at=s.sites[st.leg],side=slot%2?-1:1;
+   const pos=record?.pos||V.add(at,[side*(620+100*seat),160*(seat%3),-1050-group*240]);
+   const e=makeEnemy(pos.slice(),true,slot,{enemyName:m.employer+' support '+(slot+1),model:spec.model});
+   Object.assign(e,{kind:'escort',faction:m.employer,terminalSupportSlot:slot,hullIndex:U.ships[spec.model]?spec.model:0},record);
+  }
+ }
+}
+function saveTerminalSupport(s){
+ if(!s.support)return;
+ for(const e of world)if(e.terminalSupportSlot!=null&&!e.dead)s.support.ships[e.terminalSupportSlot]=combatShipSnapshot(e);
+}
+function loseTerminalSupport(e){
+ const s=p.mission?.bounty?.support;
+ if(s)s.ships[e.terminalSupportSlot]={down:true};
+}
+function flyTerminalSupport(e,dt){
+ const target=nearest(world.filter(q=>!q.dead&&q.bountyLeg===step()?.leg),e.pos);
+ if(!target)return;
+ prepareNpc(e);e.fire-=dt;
+ flyCombatPass(e,target.pos,dt,e.terminalSupportSlot);
+ if(dist(e.pos,target.pos)<1200)fireCombatSalvo(e,target.pos,target,dt);
+}
+
+// The contract stores chart coordinates because a new visit may activate a
+// surveyed frame. Resolve the chart only in the objective's actual system.
+// Make room for the spread of the largest assigned fighter formation. Several
+// enlarged planetary horizons extend past their original chart surface.
+function terminalSiteBodies(system){
+ if(system!==p.system){
+  // Crete is the ordinary primary with its surveyed radius expanded about its
+  // landing ring. Its full position is known even at a neighboring terminal.
+  return system==='Omicron Gamma'&&p.outerHorizonSurvey?[outerHorizonSphere(ordinaryPrimaryOrbit)]:[];
+ }
+ return world.filter(e=>!e.dead&&(e.kind==='planet'||e.kind==='station'||e.kind==='gate'))
+  .concat(hazardZones.filter(z=>z.star));
+}
+function terminalSiteFix(zone,system,signed=false){
+ const local=system===p.system,center=local?chartJumpHolePoint(zone.pos):zone.pos;
+ const bodies=terminalSiteBodies(system),clearance=1500;
+ let point=center;
+ for(let i=0;i<=bodies.length;i++){
+  let gap=clearance,blocking=null;
+  for(const body of bodies){
+   const distance=dist(point,body.pos)-body.r;
+   if(distance<gap-.0001){gap=distance;blocking=body}
+  }
+  if(!blocking){
+   if(point===center||!local)return zone.pos.slice();
+   // Express the operational point in the source chart, including any mirrored axes.
+   const delta=V.sub(point,center);
+   return zone.pos.map((value,j)=>{
+    const next=zone.pos.slice();next[j]+=1;
+    const axis=V.sub(chartJumpHolePoint(next),center);
+    return value+V.dot(delta,axis)/V.dot(axis,axis);
+   });
+  }
+  const radial=V.sub(point,blocking.pos),direction=V.len(radial)>0?V.unit(radial):[0,1,0];
+  point=V.add(blocking.pos,V.mul(direction,blocking.r+clearance));
+  if(!signed&&dist(point,center)>zone.radius)return null;
+ }
+ return signed?zone.pos.slice():null;
+}
+
+// Prior pilot slots can already contain a marked group inside an enlarged
+// world. Lift only the inaccessible saved actors and fixes, once.
+function restoreTerminalSite(m){
+ const def=m.def,zone=def.terminalZone;
+ if(zone.operationalPos)return;
+ const fix=terminalSiteFix(zone,p.system,true);
+ zone.operationalPos=fix;
+ const center=chartJumpHolePoint(zone.pos),at=chartJumpHolePoint(fix),delta=V.sub(at,center);
+ if(V.len(delta)<.01)return;
+ const bodies=terminalSiteBodies(p.system);
+ const shift=pos=>Array.isArray(pos)&&bodies.some(b=>dist(pos,b.pos)<b.r+20)?V.add(pos,delta):pos;
+ const s=m.bounty||m.warrant||m.arrest||m.disposal||m.recovery;
+ if(!s?.sites)return;
+ s.sites=s.sites.map(shift);
+ for(const q of [...Object.values(s.ships||{}),...Object.values(s.support?.ships||{}),...(s.cases||[]),...Object.values(s.looseCases||{}),s.pod]){
+  if(q?.pos)q.pos=shift(q.pos);
+ }
+ for(const field of ['reliefEntry','dropAt','drumAt','release','exit'])if(Array.isArray(s[field]))s[field]=shift(s[field]);
+ flight.pos=shift(flight.pos);
+}
+function terminalFlightSites(def,seed,count){
+ const zone=def.terminalZone;
+ const at=chartJumpHolePoint(zone.operationalPos||terminalSiteFix(zone,p.system,true));
+ if(count===1)return [at];
+ const angle=seeded(seed+'/lead')()*Math.PI*2;
+ const solids=world.filter(e=>!e.dead&&['planet','station','gate','rock','installation'].includes(e.kind));
+ let first,best=-Infinity;
+ for(let i=0;i<16;i++){
+  const heading=angle+i*Math.PI/8;
+  const point=V.add(at,[5750*Math.sin(heading),150,5750*Math.cos(heading)]);
+  const margin=solids.reduce((gap,e)=>Math.min(gap,dist(point,e.pos)-(hasFixedBerth(e)?berthBodyRadius(e):e.r||0)),Infinity);
+  if(margin>best){best=margin;first=point}
+  if(margin>2200)break;
+ }
+ return [first,at];
+}
+
+function terminalPassageTarget(destination){
+ const passage=p.mission?.def?.terminalPassage;
+ if(!passage||destination!==step()?.system)return null;
+ const outbound=p.system===passage.from&&destination===passage.to;
+ const inbound=p.system===passage.to&&destination===passage.from;
+ if(!outbound&&!inbound)return null;
+ const id=outbound?passage.id:passage.backId;
+ const options=world.filter(e=>!e.dead&&e.kind===passage.kind&&e.destination===destination);
+ return options.find(e=>(e.builtGate?.id||e.holeChart?.nickname)===id)||
+  (options.length===1?options[0]:null);
+}
