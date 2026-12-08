@@ -1,5 +1,24 @@
 # Environmental motion in painted scenes
 
+## Why the Copperfield launch can look like it slides
+
+In the 28-second warehouse passage, watch the small cabin boat below the lit warehouses. Regenerate the passage from the running game with `node scripts/generate-previews.mjs --only copperfield-warehouse-launch --output dist/review/warehouse-launch`. At six seconds it is broadside. Between 18 and 24 seconds it approaches the taller, moored vessel and turns toward the viewer. Use the warehouse lamps as fixed marks. The cabin travels the channel and changes aspect. The open-framed vessel in the distance still belongs to the painting. Its silhouette gives the eye a steady reference, but it cannot respond to the passing water.
+
+The launch is 11.15 m long and its centre travels at 1.70 m/s throughout. On the current route it passes one hull length in 6.56 seconds. To reproduce the following measurements, take its forward vectors at each listed time minus and plus 0.1 seconds. Divide their signed angle in the horizontal plane by 0.2 seconds. The radius is the centre speed divided by the absolute angular speed in radians per second. [In-game course and distance sampling](../src/copperfield-launch-course.js)
+
+| Quay time | Change of heading | Local turn radius |
+| --- | ---: | ---: |
+| 6 s | 1.6°/s | 60.8 m |
+| 18 s | 8.8°/s | 11.1 m |
+| 21 s | 13.8°/s | 7.1 m |
+| 27 s | 0.1°/s | Nearly straight |
+
+At 21 seconds the rotation alone sweeps each end sideways at about 1.34 m/s relative to the centre. The propeller wash should reveal that sweep even while the cabin looks nearly head-on. In the game both wake shoulders currently receive the same initial strength and spread. The course prescribes the heading directly. Neither engine load nor rudder history takes part. This makes the turn a better place to judge the illusion than the straight run. A filmed field trial with a 6.4 m fishing boat measured a 6.22 m minimum radius by tracing actual circles. Those dimensions belong to that vessel. The transferable technique is to trace centre and stern over time and compare the turn relative to hull length. [Warehouse wake code](../src/copperfield-warehouse-launch.js) · [Field trials, section 4 and figure 6](https://www.mdpi.com/1424-8220/25/15/4650) · [Maritime and Coastguard Agency, stern-track diagrams](https://www.gov.uk/government/publications/mgn-301-mf-amendment-1-manoeuvring-information-onboard-ships/mgn-301-amendement-1-appendix-2)
+
+**Next Copperfield comparison.** Keep the six-second painted pose and the clearances. Time a similar displacement hull turning past a fixed quay. Mark bow and stern separately at half-second intervals. Try slowing into the bend and easing the rotation in and out over the measured interval. Emit propeller wash at the successive stern positions with the thrust direction at emission. Let the outside shoulder travel from the older track as the bow turns inside it. Compare the two passes at game size and check the mirrored hull, cast shadow and delayed float response in the same frames. Hull speed and length affect the strongest visible wake angle. Water depth in this harbor is unknown, so use the reference film to tune its appearance. [Measured wakes of slow and fast vessels](https://www.fast.u-psud.fr/~moisy/wake/)
+
+The same test works on land. Track a delivery cart's front and rear wheel contacts past a column. Look for braking before the crossing, a rear wheel following the turn inside the front wheel's path, and a shadow crossing the floor while the column hides the chassis. For smoke and foliage, track one gust from a vent to a hanging strip and then to a branch farther downwind. Judge the order, delay and recovery at each point. A quiet room window can stay lit through that whole event. Its eventual switch should change the reflection directly below it. [Reynolds on vehicle steering and locomotion](https://www.red3d.com/cwr/steer/gdc99/) · [Wind fields and branching vegetation](https://developer.nvidia.com/gpugems/gpugems3/part-i-geometry/chapter-6-gpu-generated-procedural-wind-animations-trees)
+
 ## Why moving water can still look painted
 
 At the ordinary Copperfield apron camera, follow the white elbow just above the right rail at (1106, 499) in a 1280 × 800 frame. Then follow the brighter ridge at (1202, 508). In the baseline film their light changes and the edges bend, but each keeps reappearing in the same narrow strip. Both browser renderers displace samples of the original painting. A bright curling wave in that painting can survive every frame, even when the water, tug and recorder all pass their motion checks. The fixed quay gives the eye a particularly good reference. [Water renderer](../src/port-water.js)
