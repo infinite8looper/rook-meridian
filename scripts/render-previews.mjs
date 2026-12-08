@@ -75,7 +75,17 @@ async function harborFilm(evaluate,hz){
  const initial=await evaluate(`(()=>{
   const v=dockVista,boat=v?.camera.atmosphere?.boat;
   if(!boat||!ui.classList.contains('apron-view'))throw Error('Expected an occupied waterfront');
-  const start=(.17-boat.phase+1)%1*boat.period;
+  const life=v.camera.atmosphere,aspect=renderer.canvas.width/renderer.canvas.height;
+  const width=Math.min(1,aspect/(life.canvas.width/life.canvas.height))*v.camera.surfaceZoom;
+  const middle=((1-width)*v.camera.surfacePan+.54*width)*life.water.pw;
+  let best=Infinity,crossing=0;
+  for(let i=0;i<100;i++){
+   const t=(i/100*boat.crossing-boat.phase+1)*boat.period;
+   const pose=harborVesselPose(boat,t),error=pose?Math.abs(pose.x-middle):Infinity;
+   if(error<best){best=error;crossing=t}
+  }
+  let start=crossing-6;
+  while(start<v.elapsed)start+=boat.period;
   updatePortVista(start-v.elapsed,false);renderPortVista();return v.elapsed;
  })()`);
  return {frame:async i=>{if(i)await evaluate('updatePortVista(1/'+hz+',false);true')},

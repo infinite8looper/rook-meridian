@@ -35,7 +35,7 @@ Choose **View apron → Inspect ship** to examine the hull and its installed fit
 
 ## Life on the quays
 
-At Copperfield, steam shifts above four separate flues and a working tug crosses the water. At Ember Rest, gusts move individual palm crowns on the far shore and plants on the apron. A passenger launch crosses the inlet, while moored boats stay tied to the pier. Occupied windows have individual switching intervals. The films open the actual concourse and record twelve seconds of its live clock. [Copperfield harbor watch](https://infinite8looper.github.io/rook-meridian/previews/copperfield-harbor-watch.mp4) · [Ember Rest harbor watch](https://infinite8looper.github.io/rook-meridian/previews/ember-rest-harbor-watch.mp4)
+At Copperfield, steam shifts above four separate flues and a working tug crosses the water. At Ember Rest, gusts move individual palm crowns on the far shore and plants on the apron. A passenger launch crosses the inlet while the pier ferry stays at its berth. In both harbors, wind waves travel across the open water even when traffic is absent. Each vessel rides the surface under its bow and stern. Look along its earlier course for a spreading wake, broken reflections and propeller wash. Occupied windows have individual switching intervals. The films open the actual concourse and record twelve seconds of its live clock. [Copperfield harbor watch](https://infinite8looper.github.io/rook-meridian/previews/copperfield-harbor-watch.mp4) · [Ember Rest harbor watch](https://infinite8looper.github.io/rook-meridian/previews/ember-rest-harbor-watch.mp4)
 
 ## Landing and departure research
 

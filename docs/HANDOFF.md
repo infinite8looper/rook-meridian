@@ -1,5 +1,9 @@
 # Rook Meridian handoff
 
+## December 7 · Water and vehicle interaction
+
+Jeremy found the old water read as a still image and the vehicles lacked convincing interaction. The [environmental motion guide](BACKGROUND-MOTION.md) records the original visual complaint, direct research and reference clips, and the procedure for reviewing future scenes. Copperfield and Ember Rest now use a shoreline-registered water plane. Test the open water before a vessel enters, then track the separated bow and stern, the contact shadow and the earlier wake. The main and software renderers share the same waves. Regenerate the two `harbor-watch` recipes from the game, plus `copperfield-surface-landing` to review the camera cut in motion. Use `node --test tests/port-atmosphere.test.mjs tests/harbor-vessels.test.mjs`. The populated Juniper pump terrace has its own [falling-water and wet-stone review](../scripts/play/juniper-terrace.mjs). Other paintings still need individual reviews. Jeremy’s Senet human-scene sign-off is still open.
+
 ## December 7 · Greyhaven’s freight circuit
 
 The continuing chapter-13 Capstan took the Drift-31 gate, moored at both Greywether niobium works, sold Oxygen and Water and bought two Niobium at 16 credits each. The active mine has two cutters and a rock face. The transfer ship has a parked assay deck and two extra red dock lamps. The local D5 freight patrol reaches either port from Cobalt Crossing Station with one or two two-/four-pod hulls and optional Startracker escorts. The original type-3 patrol guide leaves their commerce holds empty. See [per-port prices, original equipment, regenerated views and sector census](POSTGAME-PORTS.md#greyhavens-niobium-works).

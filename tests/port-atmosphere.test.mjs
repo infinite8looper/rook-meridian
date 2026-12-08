@@ -23,3 +23,24 @@ test('every painted planetary horizon has local motion and both harbor routes tu
   return Math.min(xs[0],xs[3])<0&&Math.max(xs[0],xs[3])>scene.size[0]&&scene.windows.length>1;
  })`));
 });
+
+test('water covers the open channel and stays off the tower, moored ferry, quay and bollards',()=>{
+ const {run}=game();
+ assert.ok(run(`portWaterContains(portAtmospheres['ember-rest'],620,360)
+  &&portWaterContains(portAtmospheres['ember-rest'],940,495)
+  &&!portWaterContains(portAtmospheres['ember-rest'],620,296)
+  &&!portWaterContains(portAtmospheres['ember-rest'],742,310)
+  &&portWaterContains(portAtmospheres.industrial,410,235)
+  &&!portWaterContains(portAtmospheres.industrial,96,222)
+  &&!portWaterContains(portAtmospheres.industrial,952,287)`));
+});
+
+test('the projected wave travels across open water, preserving a soft far horizon',()=>{
+ const {run}=game();
+ run(`const flow=(x,y,t)=>{const f=[];portWaterWave(x,y,t,portWaterSurveys['ember-rest'],480,.35,f);return f};
+ const phases=[0,.33,.66,1].map(t=>flow(800,455,t));
+ const distant=[0,.33,.66,1].map(t=>flow(800,281,t));`);
+ assert.ok(run('phases.every(f=>f.every(Number.isFinite)) && phases.some((f,i)=>i&&Math.abs(f[1]-phases[0][1])>1)'));
+ assert.ok(run('phases.some((f,i)=>i&&Math.abs(f[2]-phases[0][2])>.15) && distant.every(f=>f[2]===0)'));
+ assert.ok(run('flow(820,455,1)[2]!==flow(800,455,1)[2] && flow(800,455,1).join()===phases[3].join()'));
+});

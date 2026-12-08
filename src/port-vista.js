@@ -486,7 +486,6 @@ function renderPortVista(){
     animatePortHorizon(v.planters,v.elapsed);
    }
   }
-  if(v.plan.horizon==='art/horizon-ember-rest.webp')v.camera.seaTime=v.elapsed;
   const kind=v.plan.horizon?.replace('art/horizon-','').replace('.webp',''),profile=portAtmospheres[kind];
   if(profile){
    const image=Art.image(v.plan.horizon);
@@ -522,6 +521,6 @@ function updatePortVista(dt,advanceTraffic){
  if(dockVista.port.saffronTerminal)p.walkerGasTime=(p.walkerGasTime||0)+dt;
  dockVista.elapsed+=dt;dockVista.clock+=dt;
  if(dockVista.plan.surface)p.quayClock=dockVista.elapsed;
- const interval=dockVista.camera.atmosphere?.boat?1/24:dockVista.plan.surface?1/12:.125;
+ const interval=dockVista.camera.atmosphere?.water||dockVista.camera.atmosphere?.boat?1/24:dockVista.plan.surface?1/12:.125;
  if(dockVista.clock+1e-9>=interval){dockVista.clock=Math.max(0,dockVista.clock-interval)%interval;renderPortVista()}
 }
