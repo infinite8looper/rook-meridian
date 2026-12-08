@@ -892,6 +892,10 @@ function launch(borderCleared=false){
  startHearthSurvey();
  const port0=world.find(e=>e.name===p.port)||world[0];stationTransition('launch',port0,finishLaunch)}
 function finishLaunch(announce=false){delete flight.broadcastReturn;flight.vel=V.mul(flight.direction[2],35);flight.speed=35;flight.throttle=35/ship().speed;const departingPatrol=wardOnPad(),departingHearth=p.port==='Manhattan'&&['meet','crossing'].includes(step()?.kind);
+ if(p.port==='Manhattan'&&step()?.escapeFlight&&!p.mission.escapeFlight?.launchPilot&&!p.mission.hearthLaunchStandingApplied){
+  // The native space-enter action activates general_triggers synchronously after the flyby starts.
+  p.mission.hearthLaunchStandingApplied=true;setHearthSecurityStanding(-65);p.rep['Lane Hackers']=20;
+ }
  if(p.port==='Mactan Base'&&outlawStage()==='raid'&&p.mission?.outlaw?.ice)recordLanternDeparture();
  const joiningStrider=step()?.kind==='cruiserRun'&&p.port==='California Minor'&&p.copperSurvey;
  if(joiningStrider)beginStriderFlight();
