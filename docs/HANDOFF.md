@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 8 · Background motion research and review
+
+Open `dist/review/copperfield-background-research/index.html` on the development machine. The twelve-second capture used the current game build `4c9be773512f2ac2`. The [research notes](BACKGROUND-MOTION.md#what-the-tug-crossing-teaches-us) compare a filmed tug passage, the current in-game crossing and field measurements of moored vessels. They include a worked example of why the next test needs a longer view of the berth. A new live timing probe found 33–50 ms between typical updates of the boat and water on a 60 Hz browser callback, even though the exported film is evenly paced. Jeremy's visual sign-off remains open. Keep the next art trial at Copperfield and capture the quiet water, a wake reaching one identifiable receiver, and its recovery at normal playing size.
+
+To reproduce the review locally, run `node scripts/play/study-harbor-motion.mjs --output dist/review/copperfield-background-research`. To repeat the live timing sample, use the two commands in the research notes. The timing probe runs the ordinary game loop. It does not modify the pilot's real save.
+
 ## December 8 · Armored carrier gun fittings
 
 On the development machine, [join the carrier formation](http://127.0.0.1:30873/convoy.html) or [enter the live Copperfield apron](http://127.0.0.1:30873/copperfield.html). Both start real gameplay in an isolated localhost origin. The chapter-13 pilot was flown on the earlier chart and resumed in formation with nine guns on ten seats. The harbor link enters the twelve-second study’s crossing, then continues running the full port. These local links use the compiled build in `/private/tmp/rook-reflecting-hull-build-26`. The carrier’s 19 m cockpit inspection is the `ironmere-custody-turrets` gallery recipe from `b2d8cd5a`. It shows case 05 trained and damaged to 35%, with the opposite carriage destroyed.
