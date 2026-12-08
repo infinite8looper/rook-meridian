@@ -1172,7 +1172,7 @@ function pilotSpeedReading(f=flight){
 }
 function savedManualDrive(){
  const f=flight;
- if(p.port||!['flight','menu'].includes(mode)||f.auto||f.sequence||warp||transit||!(f.engineKill||f.cruise||f.charge>0||f.boost))return {};
+ if(p.port||!['flight','menu'].includes(mode)||f.auto||f.sequence||warp||transit)return {};
  return {manualDrive:{vel:f.vel.slice(),throttle:f.throttle,thruster:f.thruster,engineKill:f.engineKill,cruise:f.cruise,charge:f.charge}};
 }
 function restoreManualDrive(d){

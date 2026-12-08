@@ -50,3 +50,38 @@ test('a saved drift or partially charged engine resumes exactly; legacy pilots r
   assert.ok(run('flight.engineKill===false&&flight.cruise===false&&!flight.charge&&flight.speed===0'));
  }
 });
+
+test('ordinary idle, powered and reversing pilots reopen at the same pose and world velocity',()=>{
+ for(const motion of ['idle','powered','reverse']){
+  const storage=new Map(),{run}=game({storage});
+  run(`flight.pos=[12000,3000,42000];flight.yaw=.71;flight.pitch=-.28;flight.roll=.53;flight.controlBank=.13;
+   adjustPilotThrottle(${motion==='idle'?0:.37});${motion==='reverse'?"keys.add('KeyX');":''}
+   for(let i=0;i<30;i++)updateFlight(1/120);
+   openPage('pause');doAction('home')`);
+  const saved=JSON.parse(storage.get('sirius.pilot.3.free')).loc;
+  assert.equal(saved.manualDrive.throttle,motion==='idle'?0:.37);
+  const cold=game({storage,startFree:false}).run;
+  cold("doAction('slot:free')");
+  const state=JSON.parse(cold('JSON.stringify({pos:flight.pos,vel:flight.vel,speed:flight.speed,throttle:flight.throttle,rotation:[flight.yaw,flight.pitch,flight.roll,flight.controlBank],reading:pilotSpeedReading()})'));
+  assert.deepEqual(state.pos,saved.pos);assert.deepEqual(state.vel,saved.manualDrive.vel);
+  close(state.speed,Math.hypot(...state.vel));assert.equal(state.throttle,saved.manualDrive.throttle);
+  assert.deepEqual(state.rotation,[saved.yaw,saved.pitch,saved.roll,saved.controlBank]);
+  if(motion==='reverse')assert.ok(state.reading<0);
+  cold('for(let i=0;i<240;i++)updateFlight(1/120)');
+  if(motion==='idle'){
+   assert.equal(cold('flight.speed'),0);
+   assert.deepEqual(JSON.parse(cold('JSON.stringify(flight.pos)')),saved.pos);
+  }else assert.ok(cold('pilotSpeedReading()')>0);
+ }
+});
+
+test('automated flight and docking keep their own helm snapshots, and older drives keep their fallback',()=>{
+ const run=pilot();
+ for(const toggle of ["flight.auto=world[0].id","flight.sequence={}", "warp={}", "transit={lane:true}", "p.port='Manhattan'", "mode='approach'"]){
+  assert.equal(run(`flight.auto=flight.sequence=warp=transit=p.port=null;mode='flight';${toggle};Object.keys(savedManualDrive()).length`),0);
+ }
+ run("mode='flight';save();const old=readStore(slotKey('free'),null);delete old.loc.manualDrive;localStorage.setItem(slotKey('free'),JSON.stringify(old));startPilot('free')");
+ assert.equal(run('flight.throttle'),.5);assert.equal(run('flight.speed'),0);
+ run("old.loc.holeArrivalRest=true;localStorage.setItem(slotKey('free'),JSON.stringify(old));startPilot('free')");
+ assert.equal(run('flight.throttle'),0);assert.equal(run('flight.speed'),0);
+});
