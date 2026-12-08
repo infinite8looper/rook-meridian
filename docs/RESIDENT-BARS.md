@@ -2,9 +2,9 @@
 
 Hearth, Foundry, Slate Reach Command, Cobalt Reach Station, Waystation Nine, Juniper Reach Station and Quiet Hollow Station have individual room populations. At Hearth, enter **Bar** from the station. During Rook’s first meeting, **Talk to other patrons** opens the floor and **Return to the arrivals bar** goes back to the same place in the conversation. In ordinary visits, five standing or seated patrons share the bar with Olin Marr at the counter. Nine uniformed regulars can commission work. Freight pilots and trade agents can sell 23 directory reports for 300 to 5,000 credits. A sale can tell Rook about a port he has never visited.
 
-![The Hearth arrivals bar populated by the current game](https://infinite8looper.github.io/rook-meridian/previews/hearth-arrivals-residents.webp)
+![The Hearth arrivals bar populated by the current game](https://infinite8looper.github.io/rook-meridian/previews/hearth-arrivals-residents.webp?capture=c4c415cfb1b961e3)
 
-![A trader quotes the pilot for a report on a particular base](https://infinite8looper.github.io/rook-meridian/previews/hearth-base-information.webp)
+![A trader quotes the pilot for a report on a particular base](https://infinite8looper.github.io/rook-meridian/previews/hearth-base-information.webp?capture=3e74bf042692e790)
 
 ## Hearth room and eligibility
 
@@ -18,9 +18,9 @@ A terminal visit retains the seated guests. Leaving the room releases regulars. 
 
 Foundry’s bar sits off the first convoy’s landing pad. Haro Lask tends the counter. Two regulars stand in the aisle. Four original low-table attachments use the reserved `rTable2` group, so they cannot fill with random patrons. The selector accepts only `Zg/NPC/m…/…/A` hardpoints. Engineering carries weight 58, the Warrant Guild 14, and each of the four other factions 7. Seven of the eleven eligible people can commission a job. Six sellers can offer twelve base reports at prices from 500 to 3,000 credits. The eleven people share 89 distinct rumors, including 63 additional original subjects beyond Hearth. A particular rumor can have a different ending chapter at a different speaker. Foundry uses the speaker’s exact interval. [Original Foundry residents](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/MISSIONS/mbases.ini#L1307) · [Native attachment selector](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/Content/Populators.cpp#L803-L855)
 
-![Three named locals on the Foundry bar floor](https://infinite8looper.github.io/rook-meridian/previews/foundry-bar-residents.webp)
+![Three named locals on the Foundry bar floor](https://infinite8looper.github.io/rook-meridian/previews/foundry-bar-residents.webp?capture=6a4ecb2c026605a0)
 
-![A Foundry engineer’s individual flight assignment](https://infinite8looper.github.io/rook-meridian/previews/foundry-foreman-contract.webp)
+![A Foundry engineer’s individual flight assignment](https://infinite8looper.github.io/rook-meridian/previews/foundry-foreman-contract.webp?capture=1a9f808f6d1f09d1)
 
 Ward’s first convoy debrief takes place on the landing pad. The pilot can stop at the bar, reload a conversation, and return to Ward to give a reply before launching with his patrol. The mission and news desks in the bar preserve the room. The commodity, equipment and ship counters take the pilot out of it. [Original room and hotspots](https://github.com/HeIIoween/opensirius/blob/59ea961ad227433e8b51f8dff6d39c17fcba8250/DATA/UNIVERSE/SYSTEMS/LI01/BASES/ROOMS/li01_02_bar.ini) · [Original patrol transition](https://github.com/HeIIoween/opensirius/blob/59ea961ad227433e8b51f8dff6d39c17fcba8250/DATA/MISSIONS/M01B/m01b.ini#L960-L986)
 
@@ -36,13 +36,13 @@ node scripts/generate-previews.mjs --only foundry-bar-residents,foundry-foreman-
 
 Slate’s mess has six eligible chairs or standing places. Three of its seven regulars share those places with the fixed Navy steward. The Navy has weight 64 in the draw, the Warrant Guild 18, and the two freight and disposal firms 9 each. Each hunter can sell the Cinder Reach jump-hole fix. Nera Tann asks 10,000 credits for it and Len Ordan asks 11,000. The separate 7,000-credit wreck fix marks the lost Stern Reckoning on the system map. Rook must reach it to add his own inspection to the notebook. [Original residents and knowledge prices](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/MISSIONS/mbases.ini#L1956-L2426) · [Original Slate room attachment set](https://github.com/HeIIoween/opensirius/blob/59ea961ad227433e8b51f8dff6d39c17fcba8250/DATA/SCRIPTS/BASES/li_05_bar_hardpoint_01.thn)
 
-![Nera Tann offers Rook the wreck’s actual flight coordinates](https://infinite8looper.github.io/rook-meridian/previews/slate-command-hunter.webp)
+![Nera Tann offers Rook the wreck’s actual flight coordinates](https://infinite8looper.github.io/rook-meridian/previews/slate-command-hunter.webp?capture=bb38885bf566e794)
 
 The Stern Reckoning is a stripped Needlefish at a rolled attitude 1,000 metres below the original system plane. A 2 km pocket around it reduces scanner range and damages the hull. Fire on the wreck to release four Long Draw Mk I guns, a turret, a Spangle dispenser and twenty decoys. Each recovered fitting stays claimed on Continue. Pilots saved in flight on the older chart keep their original hull and coordinates until a clean visit. A previously emptied wreck stays exhausted. [Original site and radiation pocket](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/LI01/li01.ini#L11096-L11115) · [Original equipment manifest](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts.ini#L7551-L7559) · [Original damage-triggered release](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/FX/fuse_suprise_solar.ini)
 
 At Cobalt, three regulars share five general tableside seats with counter steward Rafe Nol. The Longhaul Union supplies the four individual job issuers and carries weight 64. Lattice Systems has weight 18, Federal Carriers and Cultured Harvest 9 apiece. Seven individuals can sell ten independently priced directories. Each port has 65 possible rumor subjects. The two menus use the original positions and facing directions with Rook’s own cast and written dialogue. [Cobalt room](https://github.com/HeIIoween/opensirius/blob/59ea961ad227433e8b51f8dff6d39c17fcba8250/DATA/UNIVERSE/SYSTEMS/LI01/BASES/ROOMS/li01_06_bar.ini)
 
-![The Cobalt freight station’s live bar population](https://infinite8looper.github.io/rook-meridian/previews/cobalt-station-mess.webp)
+![The Cobalt freight station’s live bar population](https://infinite8looper.github.io/rook-meridian/previews/cobalt-station-mess.webp?capture=f00a8e727cd7843e)
 
 ## Waystation Nine
 
