@@ -98,6 +98,8 @@ export const scenes={
  'mobile-flight-helm':{kind:'cockpit',panel:'tilt',viewport:landscape},
  'mobile-combat-console':{kind:'cockpit',panel:'combat',viewport:landscape},
  'mobile-courier-clock':{kind:'cockpit',panel:'clock',viewport:portrait},
+ 'waylark-maneuver-switches':{kind:'cockpit',panel:'courier-dock',clip:'.courier-maneuvers',viewport:{width:1440,height:900,deviceScaleFactor:2}},
+ 'waylark-mobile-maneuvers':{kind:'cockpit',panel:'courier-dock',viewport:portrait},
  'waylark-center-glass':{kind:'cockpit',panel:'center',clip:'.deck-center',viewport:{width:1440,height:900,deviceScaleFactor:2}},
  'cockpit-approach':{kind:'cockpit',ship:'Waylark'},
  'cockpit-capstan':{kind:'cockpit',ship:'Capstan'},

@@ -11,6 +11,12 @@ async function cockpitPreview({ship:hull='Waylark',panel}){
  if(!panel){
   const gate=laneRoutePort('gate:Alaska'),b=V.basis(gate.yaw,gate.pitch,gate.roll);
   point(mountToWorld([12,4,-240],gate.pos,b,1),b[2]);focusId=gate.id;flight.throttle=.65;flight.speed=60;
+ }else if(panel==='courier-dock'){
+  const port=laneRoutePort('Newark Station');focusId=port.id;frame();
+  const key=ui.deck.courierLevers.keys[1];key.click();
+  for(let i=0;i<12;i++){updateFlight(1/60);frame()}
+  if(currentManeuver()!=='dock'||flight.auto!==port.id||key.travel<.99||key.getAttribute('aria-pressed')!=='true')
+   throw Error('Dock command did not reach the courier latch');
  }else if(panel==='center'){
   focusId=world.find(e=>e.kind==='station').id;flight.throttle=.2;
  }else if(panel==='tilt'||panel==='combat'){

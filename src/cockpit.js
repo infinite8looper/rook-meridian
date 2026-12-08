@@ -176,7 +176,7 @@ function cockpitControls(frame,portrait){
  const y=frame.center[0][1]-21;
  return {lamps:[[313,y],[343,y],[373,y],[403,y]],lever:[282/700,y/394]};
 }
-function cockpitHardware(g,fit,portrait,im,width,height){
+function cockpitHardware(g,fit,portrait,im,width,height,maneuvers,auxiliary){
  const frame=flightDecks[fit.frame],controls=cockpitControls(frame,portrait),f=flight;
  if(portrait){
   const y=controls.lamps[0][1];g.save();g.scale(1/700,1/394);
@@ -188,7 +188,13 @@ function cockpitHardware(g,fit,portrait,im,width,height){
   controls.lamps.forEach(([x],i)=>g.fillText(['NAV','CRS','CHK','SIG'][i],x,y+10));
   g.restore();
  }
- if(fit.frame==='courier'&&im)paintCourierRepairs(g,im,portrait,width,height);
+ if(fit.frame==='courier'&&im){
+  const metal=coatedCanopy(im,fit);
+  if(auxiliary==='landscape'){
+   paintCourierRepairs(g,metal,false,width,height);paintCourierManeuvers(g,metal,false,width,height,maneuvers);
+  }
+  paintCourierRepairs(g,metal,auxiliary,width,height);paintCourierManeuvers(g,metal,auxiliary,width,height,maneuvers);
+ }
  if(fit.frame==='hauler'&&im)paintHaulerDrive(g,im,haulerDriveBox(portrait,width,height));
  else if(fit.frame!=='courier'||portrait){
  const [lx,ly]=controls.lever;
@@ -360,11 +366,18 @@ function deckPage(key){
  for(const button of deck[side].querySelectorAll('nav button'))button.setAttribute('aria-pressed',String(button.dataset.action==='deckpage:'+key));
  deck[side].dataset.page=key;deck[side].querySelector('.deck-scroll').scrollTop=0;
 }
-function drawDeckDisplays(fit,w,h,width,height,left,top,roll){
+function drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary){
  const deck=ui.deck?.stage.isConnected?ui.deck:installDeck();
  const portrait=w<h;
  updateFighterBanks(deck,fit,portrait,width,height);
- updateCourierRepairs(deck,fit,portrait,width,height);
+ updateCourierRepairs(deck,fit,auxiliary,width,height);
+ updateCourierManeuvers(deck,maneuvers,auxiliary,width,height);
+ if(auxiliary==='landscape'){
+  const outboard=deck.courierOutboard??={stage:deck.stage};
+  updateCourierRepairs(outboard,fit,false,width,height);updateCourierManeuvers(outboard,maneuvers,false,width,height);
+ }else if(deck.courierOutboard){
+  deck.courierOutboard.repairs.hidden=true;deck.courierOutboard.courierLevers.hidden=true;
+ }
  if(deck.fit!==fit||deck.portrait!==portrait){
   deck.portrait=portrait;deck.stage.dataset.portrait=String(portrait);
   const {lamps,lever}=cockpitControls(flightDecks[fit.frame],portrait);
@@ -1065,7 +1078,9 @@ function paintPilot(w,h,frame){
  const {fit,im,width,height,left,top,roll}=frame,g=pen;
  const seat=()=>{g.translate(w/2,h/2);g.rotate(roll);g.translate(left,top);g.scale(width,height)};
  g.save();seat();g.drawImage(coatedCanopy(im,fit),0,0,1,1);
- cockpitHardware(g,fit,w<h,im,width,height);g.restore();
- drawDeckDisplays(fit,w,h,width,height,left,top,roll);
+ const maneuvers=fit.frame==='courier'?courierManeuverReadings():null;
+ const auxiliary=maneuvers&&courierAuxiliaryBank(w,h,fit);
+ cockpitHardware(g,fit,w<h,im,width,height,maneuvers,auxiliary);g.restore();
+ drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary);
  drawCockpitProjector(w,h,frame);
 }

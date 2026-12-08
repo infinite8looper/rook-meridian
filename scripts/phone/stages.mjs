@@ -121,6 +121,17 @@ const cockpit=families.map(family=>({id:'cockpit-'+family,group:'cockpit',item:3
   await ctx.tap('.courier-repairs [data-action="flightcmd:KeyG"]');
   ctx.check('hullRecovered',await ctx.ev('p.hull>'+initial.hull+'&&p.bots<'+initial.bots));
   await ctx.shot('repair-rockers');
+  await ctx.run("focusId=world.find(e=>e.kind==='station'&&!isHostile(e)).id;renderFlightFrame(0)");
+  const switches='.courier-maneuvers [data-action="hud';
+  await ctx.tap(switches+'goto"]');await ctx.until("currentManeuver()==='goto'",3000);
+  await ctx.tap(switches+'dock"]');await ctx.until("currentManeuver()==='dock'",3000);
+  await ctx.shot('maneuver-dock');
+  await ctx.tap(switches+'dock"]');await ctx.until("currentManeuver()==='manual'",3000);
+  await ctx.run("focusId=add('traffic','Courier wing',V.add(flight.pos,[110,40,700]),{r:8}).id;renderFlightFrame(0)");
+  await ctx.tap(switches+'wing"]');await ctx.until("currentManeuver()==='wing'",3000);
+  ctx.check('wingLamp',await ctx.ev("ui.deck.courierLevers.keys[2].getAttribute('aria-pressed')==='true'"));
+  await ctx.shot('maneuver-formation');
+  await ctx.tap(switches+'wing"]');await ctx.until("currentManeuver()==='manual'",3000);
  }
  if(family==='hauler'){
   await ctx.tap('.hauler-drive [data-action="flightcmd:KeyZ"]');

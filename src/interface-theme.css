@@ -182,9 +182,10 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .deck-scroll{touch-action:pan-y}
 /* Native controls share the painted instrument's seat and bank transform. */
 /* Painted fighter levers use the same seat transform as the screens. */
-.courier-repairs{position:absolute;pointer-events:none}
-#ui .courier-repairs button{position:absolute;top:50%;width:38%;height:100%;min-width:0;min-height:0;padding:0;transform:translate(-50%,-50%);border:0;background:transparent;box-shadow:none;pointer-events:auto;touch-action:manipulation}
-#ui .courier-repairs button:focus-visible{outline:2px solid #ffdfa4}
+.courier-repairs,.courier-maneuvers{position:absolute;pointer-events:none}
+#ui .courier-repairs button,#ui .courier-maneuvers button{position:absolute;top:50%;width:38%;height:100%;min-width:0;min-height:0;padding:0;transform:translate(-50%,-50%);border:0;background:transparent;box-shadow:none;pointer-events:auto;touch-action:manipulation}
+#ui .courier-maneuvers button{width:31.3%}
+#ui .courier-repairs button:focus-visible,#ui .courier-maneuvers button:focus-visible{outline:2px solid #ffdfa4}
 .hauler-drive{position:absolute;pointer-events:none}
 #ui .hauler-lever{position:absolute;top:0;width:var(--lever-width);height:100%;min-width:0;min-height:0;margin:0;padding:0;border:0;background:transparent;pointer-events:auto;touch-action:none;transform:translateX(-50%)}
 #ui .hauler-lever:focus-visible{outline:2px solid #dfc296;outline-offset:-1px}
