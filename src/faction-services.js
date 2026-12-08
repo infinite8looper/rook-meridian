@@ -93,7 +93,10 @@ function recordAggression(e){
  if(e.saffronPatrol)for(const q of world)if(q.saffronPatrol&&q.patrolGroup===e.patrolGroup&&!q.dead)q.retaliating=true;
  changeReputation(e.faction||localProfile.faction,-8,'Unprovoked attack');
 }
-function abandonContract(){if(p.mission?.source!=='job')return false;{const employer=p.mission.employer||p.mission.def?.employer||sys().house;changeReputation(employer,factionEvent(employer,3,-5),'Contract abandoned')};p.mission=null;world=world.filter(e=>!e.mission);objectiveId=null;routeEnd=null;if(p.copperWork)resumeCopperAssignment();else if(p.willardCourse)plotKadeMeeting();log('Contract abandoned');save();return true}
+function abandonContract(){
+ if(p.mission?.source!=='job')return false;
+ if(p.mission.def?.barPatron)residentMissionOutcome(p.mission.def,'abandoned');
+ {const employer=p.mission.employer||p.mission.def?.employer||sys().house;changeReputation(employer,factionEvent(employer,3,-5),'Contract abandoned')};p.mission=null;world=world.filter(e=>!e.mission);objectiveId=null;routeEnd=null;if(p.copperWork)resumeCopperAssignment();else if(p.willardCourse)plotKadeMeeting();log('Contract abandoned');save();return true}
 function meetFaction(name){
  if(!p.arrivalStandings||!factionLedgerNames.includes(name)||name==='The Order'||name==='Nomads')return false;
  const met=p.metFactions??=['Liberty Police, Inc.'];
@@ -160,7 +163,7 @@ function brokerOffers(port=p.port){
  return row?row.split(' ').map(i=>factionLedgerNames[i]):[];
 }
 function reconcileFaction(faction){
- if(mode!=='station'||!brokerOffers().includes(faction))return false;
+ if(mode!=='station'||atQuietHollow()||!brokerOffers().includes(faction))return false;
  const standing=factionStanding(faction),cost=reconciliationCost(faction);
  if(standing>=brokerStanding||p.credits<cost)return false;
  p.credits-=cost;changeReputation(faction,brokerStanding-standing,'Broker settlement');

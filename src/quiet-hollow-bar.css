@@ -1,0 +1,21 @@
+.quiet-bar{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,.85fr);gap:18px;margin:0 0 16px;align-items:stretch}
+.quiet-room,.quiet-conversation{min-width:0;border:1px solid var(--line);border-top:2px solid #ca9d64}
+.quiet-room{display:flex;flex-direction:column;background:#0a151c}
+.quiet-room-art{background:var(--asset-bar) 64% center/cover;flex:1 1 auto;min-height:172px}
+.quiet-room-directory{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:9px 16px;border-top:1px solid #80684775}
+.quiet-floor{width:62%;max-width:390px}
+.quiet-floor h3{margin:0 0 3px;color:var(--navigation);font-size:.8rem}
+.quiet-plan{position:relative;height:102px;background:linear-gradient(90deg,transparent 24%,#8197a21a 25%,transparent 26%,transparent 74%,#8197a21a 75%,transparent 76%),linear-gradient(0deg,transparent 49%,#8197a21a 50%,transparent 51%);border:1px solid #73959e45;border-radius:8px 3px 12px 3px}
+.quiet-seat{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:30px;height:30px;padding:0;border-radius:50%;border:1px solid #cfab78;background:#2b2521;color:#ffdbab;font-family:inherit;font-weight:600;font-size:11px;line-height:1;cursor:pointer}
+.quiet-seat:not(.empty)::after{content:"";position:absolute;inset:-4px;border:2px solid transparent;border-top-color:#e7b273;border-radius:50%;clip-path:polygon(50% 50%,35% 0,65% 0);transform:rotate(var(--seat-direction))}
+.quiet-seat.empty{width:9px;height:9px;padding:0;background:#404e55;border-color:#6a797f;pointer-events:none}
+.quiet-terminals .actions{display:grid;margin:0;gap:7px}
+.quiet-conversation.leftcard{margin:0;max-width:none;align-self:stretch}
+.quiet-conversation h2{margin:5px 0 3px}
+.quiet-people{display:grid;gap:6px;margin-top:14px}
+.quiet-person{display:flex;flex-direction:column;text-align:left;gap:4px;background:#10222be8;border:1px solid var(--line);padding:10px 12px;color:#edf5f6;cursor:pointer}
+.quiet-person small{color:#b5cacf}
+.quiet-offer{border-top:1px solid var(--line);margin-top:14px;padding-top:4px}
+.quiet-survey{padding:12px 0;color:#cbdddf}
+.quiet-survey summary{cursor:pointer}
+@media(max-width:740px){.quiet-bar{grid-template-columns:1fr}.quiet-room-art{min-height:135px}.quiet-room-directory{padding:7px 10px}.quiet-people{grid-template-columns:repeat(2,minmax(0,1fr))}.quiet-plan{height:80px}.quiet-seat{width:27px;height:27px}}

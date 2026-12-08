@@ -148,6 +148,8 @@ function terminalVignette(difficulty,roll,siteType){
  return {type:'ships',reserve,backup};
 }
 
+// Matching the loader's three outcomes lets a resident retry only a failed
+// vignette/formation. A missing site, enemy or difficulty ends that invitation.
 function terminalOffer(plan,usedZones,search){
  const difficulty=terminalDifficulty(plan);
  if(!difficulty)return null;
@@ -163,7 +165,7 @@ function terminalOffer(plan,usedZones,search){
  const targetFaction=rivals[Math.floor(roll()*rivals.length)];
  const vignette=terminalVignette(difficulty,roll,zone.type),type=vignette.type;
  const fighter=terminalFormation(targetFaction,difficulty,roll);
- if(!fighter&&type!=='installation')return null;
+ if(!fighter&&type!=='installation')return;
  const reward=terminalReward(difficulty);
  if(!reward)return null;
  const def={terminal:true,terminalType:type,slot,key,employer,issuer,origin,system,targetFaction,terminalFighter:fighter,terminalZone:{id:zone.id,pos:zone.pos.slice(),radius:zone.radius,type:zone.type},
@@ -185,7 +187,7 @@ function terminalOffer(plan,usedZones,search){
    let ally=terminalFormation(employer,difficulty*(platform?.3:.5),roll);
    if(!ally){
     const light=terminalFighterBands[employer]?.find(([lo])=>lo===1);
-    if(!light)return null;
+    if(!light)return;
     ally={count:1,rank:1,model:light[2]};
    }
    stage.terminalSupport={...ally,arrivals:vignette.backup};
@@ -216,18 +218,53 @@ function terminalOffer(plan,usedZones,search){
 
 function terminalJobs(){
  const plans=terminalVendorPlans(),jobs=[],usedZones=new Set(),search=new Map();
+ // A vendor list lasts until its next refresh. A patron who leaves the
+ // bar afterwards releases their own offer without rewriting this one.
+ let reservations;
+ if(plans.length&&p.quietBar&&atQuietHollow()){
+  reservations=p.quietBar.vendorReservations;
+  if(reservations?.key!==plans[0].key){
+   reservations=p.quietBar.vendorReservations={key:plans[0].key,zones:quietResidentJobZones()};
+  }
+ }
+ const residentZones=new Set(reservations?.zones);
  let attempts=0;
  for(const first of plans){
   let plan=first;
   while(attempts++<=Math.max(20,2*plans.length)){
    const offer=terminalOffer(plan,usedZones,search);
-   if(offer){jobs.push(offer);usedZones.add(offer.terminalZone.id);break}
+   if(offer&&!residentZones.has(offer.terminalZone.id)){jobs.push(offer);usedZones.add(offer.terminalZone.id);break}
    if(!first.retry)break;
    plan=first.retry();
    if(!plan)break;
   }
  }
  return jobs;
+}
+
+// Personal jobs use the named resident's misn row. LootProps::CreateBarMissionOffer
+// draws a fresh difficulty on each of at most five attempts. Offer generation
+// happens on room entry, before the resident assesses the pilot in conversation.
+function residentMissionOffer(patron,roll,key,occupiedZones=[]){
+ if(!patron?.misn||!p.port)return null;
+ const [minDifficulty,maxDifficulty]=patron.misn;
+ const plan={minDifficulty,maxDifficulty,employer:patron.faction,roll,key};
+ const used=new Set(occupiedZones),search=new Map();
+ for(const job of terminalJobs())used.add(job.terminalZone.id);
+ if(p.mission?.def?.terminalZone)used.add(p.mission.def.terminalZone.id);
+ for(let attempt=0;attempt<5;attempt++){
+  const job=terminalOffer(plan,used,search);
+  if(job===null)return null;
+  if(job)return {...job,barPatron:{id:patron.id,name:patron.name,base:p.port}};
+ }
+ return null;
+}
+function residentMissionRestriction(job){
+ if(p.mission)return 'Finish your current assignment first.';
+ if(p.port!==job.barPatron.base||p.system!==job.origin)return 'Return to the issuing patron.';
+ if(factionStanding(job.employer)<0)return 'Neutral standing with '+job.employer+' required';
+ if(job.system!==p.system&&!dispatchReachableSites(job.employer).some(s=>s.system===job.system&&s.id===job.terminalZone.id))return 'The route to this assignment is closed.';
+ return '';
 }
 
 // The employer's pilots use the regular flight, fitted gun and hull damage paths.

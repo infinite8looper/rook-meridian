@@ -1,0 +1,236 @@
+'use strict';
+
+// Ew04_01_Base in mbases.ini. The two hunters' work is independent of the mission terminal.
+const quietGuild='Bounty Hunters Guild',quietHost='Zoners',quietPrivateers='Corsairs';
+const quietHuntRows=[[133201,2],[133202,2],[133203,3],[133204,2],[133205,3],[133206,3],[134319,3]];
+const quietPrivateerRows=[[133207,2],[133208,2],[133209,3],[133210,2],[133211,2],[133212,3],[133213,2],[133214,3]];
+const quietStationRows=[[133216,1],[133217,1],[133218,1],[133219,1],[133220,2],[133221,2]];
+const quietHunters={faction:quietGuild,bribes:[quietHost,quietGuild],misn:[8.110100,15.197413]};
+const quietSmugglers={faction:quietPrivateers,bribes:[quietPrivateers,quietHost],rumors:quietPrivateerRows};
+const quietResidents=[
+ {id:'ew0401_fix_bartender',name:'Oren Pell',role:'Bartender',faction:quietHost,rumors:quietStationRows,bribes:[quietPrivateers,'Red Hessians',quietHost,quietGuild],intro:'Leave your glass on the brass strip when you’re done. If somebody moves it back to you, they’ve bought the next one.'},
+ {id:'ew0401_bounty_001_f',name:'Sela Ward',role:'Hunter',...quietHunters,rumors:[...quietHuntRows,[134313,3],[134314,3]],tip:true,intro:'I leave a chair empty when I’m working. Sit down. I’ve got a few minutes before the next shift comes in.'},
+ {id:'ew0401_bounty_002_f',name:'Mina Arata',role:'Tracker',...quietHunters,rumors:[...quietHuntRows,[134319,3]],intro:'Move the lamp a little? My night vision takes ages to come back, and I’m due out again soon.'},
+ {id:'ew0401_corsairs_001_f',name:'Isla Corven',role:'Quartermaster',...quietSmugglers,intro:'I had three crates of filters when I left the ship. I’ve traded two before I’ve even ordered a drink.'},
+ {id:'ew0401_corsairs_002_f',name:'Leda Varo',role:'Pilot',...quietSmugglers,intro:'That seat rocks on one foot. Tuck this coaster under it. There. Now we can talk.'},
+ {id:'ew0401_corsairs_003_m',name:'Tomas Rell',role:'Deck chief',...quietSmugglers,rumors:quietPrivateerRows.filter(([id])=>id!==133212),intro:'You can hear an outbound tug through this wall. It rattles the glass before the board even calls its slot.'},
+ {id:'ew0401_zoners001_m',name:'Ansel Vale',role:'Survey hand',faction:quietHost,rumors:quietStationRows,tip:true,intro:'I used to spend shore leave looking out those windows for my ship. Funny how long it takes to stop doing that.'},
+ {id:'ew0401_zoners002_m',name:'Daro Keene',role:'Freight pilot',faction:quietHost,rumors:quietStationRows,intro:'You can tell the greenhouse crew by the soil in their cuffs. Best smell in the place when they get off shift.'}
+];
+const quietResidentById=new Map(quietResidents.map(person=>[person.id,person]));
+// Original floor X/Z in metres. Orientation is the native forward row (X,Z).
+const quietBarSeats={
+ counter:[-5.665466,1.541412,.554862,.831942],
+ '4-01':[-1.725534,3.375890,1,.000402], '4-02':[-11.266341,-1.061173,-.009922,.999951],
+ '5-01':[-1.721720,-4.249398,.999998,.001737], '5-02':[3.369936,-4.242280,.999998,.001737],
+ '5-03':[11.236045,2.730559,-.002920,.999996]
+};
+const quietRumorLines={
+ 133201:'Running west? Cut through the broken rock to Rift-41. A Privateer patrol could still pick you up there, but at least you can keep clear of their home system.',
+ 133202:'The medical freighters paid for my last sortie. Their watch had been looking for Castaways. The ships that actually hit their loading bay wore Privateer colors.',
+ 133203:'There’s a passage to Hollow Crown under that southern cloud. Turn off any work lights you don’t need. Some of the returns down there follow you.',
+ 133204:'I’ve got a face from an old arrest sheet and a name nobody wants to say. Varo Noll. His engine was serviced here two docks ago.',
+ 133205:'My brother filed his first southern warrant. I know because he sent our mother the receipt. I’m hoping to catch him here before he flies it alone.',
+ 133206:'Under the Legion I used to watch this same lane through a gun sight. I left when the officers started selling protection. The Guild pays me for the watch now.',
+ 133207:'Veil-17 is where we break the seal on artifact cargo. The eastern cloud has the passage. A crate with a jade chalk mark goes through a second fence aboard the liner.',
+ 133208:'Those little figures in the southern cloud fed my grandparents. Leave them for the crews with a claim, or be ready to explain what they’re doing in your hold.',
+ 133209:'You’ll find our way home under the southern cloud. Hailing before you enter is polite. Getting an answer before you enter is wise.',
+ 133210:'We buy enough food here to fill a tender. The council wants growing domes of its own. Somebody still has to teach us to keep a tomato alive.',
+ 133211:'See the fine marks on that cylinder? Directorate tooling. The scrappers bring our yard engine seals from the same shops. I can give you the yard’s name.',
+ 133212:'I’ve still got both my sons’ launch tags. One went down on a Legion run. The other followed a faulty range reading on his proving flight. I check my instruments twice.',
+ 133213:'A lone hauler has to cross a lot of empty sky before the harbor watch can read its number. I’d keep that cargo manifest folded if I were you.',
+ 133214:'House rule here. If I recognize a hunter who’s shot at me, he can finish his drink. Once he clears the traffic lights, he has to watch behind him again.',
+ 133216:'Our greenhouse shifts start before the docks wake up. By breakfast the freight crews have boxed the first crop for Veil-17 and Rift-41.',
+ 133217:'Half the drives around this table would be waiting on parts without the scrappers. Their last tug brought seal kits and a whole pallet of kettles.',
+ 133218:'The medical port buys our sealed specimens and polymers. On the way back we give its medicines a whole refrigerated locker, even on a short run.',
+ 133219:'Rift-41 got fertilizer through when one of our harvests went bad. Next time they need hose couplings or a warm berth we’ll remember who showed up.',
+ 133220:'People ask me where the Privateer passage opens. I tell them our clocks skip in the southern cloud. Take the hint.',
+ 133221:'The artifacts on those scopes already have owners. One of our crews brought a piece home once. It cost them a month’s freight just getting it back where it belonged.',
+ 134313:'An old Guild skipper had served on a Privateer ship. He could predict where a wing would turn. A scout found his empty cockpit in the southern cloud.',
+ 134314:'The first survey sent a case of odd stones back to the university. The courier made it. The survey ship went into the eastern cloud and never filed another report.',
+ 134319:'There was a hunter out on Rift-41 who could read an entire patrol by its engine noise. His last transmission was a pressure alarm. Nobody heard a shot.'
+};
+
+function atQuietHollow(){return p?.port==='Freeport 9'&&p.system==='Omicron Theta'}
+function quietResidentJobZones(){
+ if(!atQuietHollow())return [];
+ return (p.quietBar?.regulars||[]).flatMap(r=>r.offer?.job?.terminalZone?[r.offer.job.terminalZone.id]:[]);
+}
+function residentMissionOutcome(job,outcome){
+ const issuer=job?.barPatron;if(!issuer)return;
+ const book=(p.residentHistory??={}),people=(book[issuer.base]??={}),entry=(people[issuer.id]??={talks:0});
+ entry.missionResult=outcome;entry.pendingResult=outcome;entry.missionTitle=job.title;
+}
+function quietCanTalk(person){return person===quietResidents[0]||factionStanding(person.faction)>=0}
+function quietDraw(rows,weight,roll){
+ const die=Math.floor(roll()*32768)/32768;
+ let ticket=Math.fround(die*rows.reduce((sum,row)=>sum+weight(row),0));
+ return rows.find(row=>(ticket-=weight(row))<=0)||rows.at(-1);
+}
+function quietAssignOffer(person,roll,key){
+ const own=factionStanding(person.faction),bribes=(person.bribes||[]).filter(f=>factionStanding(f)<60);
+ // Every authored rumor here spans retail stages 0 through 42 inclusive.
+ const rumors=person.rumors.filter(([id,level])=>own>=level*20&&!p.residentHeard?.[id]);
+ const categories=[];
+ if(person.misn)categories.push(['mission',30]);
+ if(bribes.length)categories.push(['bribe',20]);
+ if(person.tip&&own>=40&&!p.residentHeard?.[252714])categories.push(['knowledge',15]);
+ if(rumors.length)categories.push(['rumor',Math.max(...rumors.map(([,level])=>(level+1)*5))]);
+ if(!categories.length)return null;
+ const [kind]=quietDraw(categories,row=>row[1],roll);
+ if(kind==='mission'){
+  const job=residentMissionOffer(person,roll,key,quietResidentJobZones());
+  return job?{kind,job}:null;
+ }
+ if(kind==='bribe'){
+  const faction=bribes[Math.floor(roll()*bribes.length)];
+  return {kind,faction,price:reconciliationCost(faction),gain:60-factionStanding(faction)};
+ }
+ if(kind==='knowledge')return {kind,price:50000,id:252714};
+ return {kind,id:quietDraw(rumors,([,level])=>(level+1)*5,roll)[0]};
+}
+function quietEnterRoom(tab){
+ if(!atQuietHollow())return;
+ let visit=p.quietBar,changed=false;
+ if(!visit){
+  const arrival=(p.quietBarArrivals||0)+1;p.quietBarArrivals=arrival;
+  const key='Freeport 9/'+arrival+'/'+p.hullRegistry;
+  const person=quietResidents[0];
+  visit=p.quietBar={key,entries:0,counter:{id:person.id,seat:'counter',offer:quietAssignOffer(person,seeded(key+'/counter'),key+'/counter')}};
+  changed=true;
+ }
+ // The mission and news terminals are physical hotspots in this same room.
+ if(!['bar','dispatch','news'].includes(tab)){
+  if(visit.regulars){delete visit.regulars;delete visit.selected;delete visit.reply;delete visit.tab;changed=true}
+ }else{
+  if(!visit.regulars){
+   const key=visit.key+'/room/'+(++visit.entries),roll=seeded(key);
+   const seats=Object.keys(quietBarSeats).filter(seat=>seat!=='counter');
+   let pools=[[quietPrivateers,30],[quietHost,50],[quietGuild,20]].map(([faction,weight])=>({
+    weight,people:quietResidents.filter((person,index)=>index>0&&person.faction===faction)
+   }));
+   visit.regulars=[];
+   for(let i=0;i<3&&pools.length;i++){
+    const group=quietDraw(pools,g=>g.weight,roll),person=group.people.splice(Math.floor(roll()*group.people.length),1)[0];
+    const seat=seats.splice(Math.floor(roll()*seats.length),1)[0];
+    visit.regulars.push({id:person.id,seat,offer:quietAssignOffer(person,roll,key+'/'+person.id)});
+    if(!group.people.length)pools=pools.filter(q=>q!==group);
+   }
+   changed=true;
+  }
+  if(visit.tab!==tab){visit.tab=tab;changed=true}
+ }
+ if(changed)save();
+}
+function quietOccupants(){return [p.quietBar.counter,...p.quietBar.regulars]}
+function quietReveal(id){
+ const flags=(p.residentMapFlags??={});
+ const destination=({133201:'Omega-41',133203:'Omicron Gamma',133207:'Sigma-17',133209:'Omicron Gamma',133211:'Omicron Gamma',252714:'Omicron Gamma'})[id];
+ if(!destination)return;
+ const mask=id===252714?3:1;
+ flags[p.system]=(flags[p.system]||0)|1;flags[destination]=(flags[destination]||0)|(id===133211?1:mask);
+ p.knownSystems=[...new Set([...(p.knownSystems||[]),destination])];
+ if(id===133211){
+  const base='Tripoli Shipyard';flags[base]=(flags[base]||0)|1;recordObservation('station',[destination,base],base,'Local dockworker',{},destination);return;
+ }
+ const passage=passageKey(p.system,destination);flags[passage]=(flags[passage]||0)|mask;
+ const e=world.find(e=>e.kind==='hole'&&e.destination===destination&&!e.dead);
+ if(e){rememberLocation(e,id===252714?'Purchased coordinates':'Resident report');observeContact(e,id===252714?'Purchased coordinates':'Resident report')}
+ else learnPassagePath([p.system,destination]);
+}
+function quietTalk(resident){
+ const person=quietResidentById.get(resident.id),visit=p.quietBar,book=(p.residentHistory??={}),people=(book[p.port]??={});
+ const memory=(people[person.id]??={talks:0}),met=memory.talks++;
+ visit.selected=person.id;meetFaction(person.faction);
+ let reply=met?'Good to see you again.':person.intro;
+ if(!quietCanTalk(person))reply=met?'I remember you. We still have nothing to discuss.':'You fly with people I don’t trust. Find another seat.';
+ else if(memory.pendingResult&&person.misn){
+  reply=({active:'Your assignment is still open. I’ll be here when the work is done.',success:'I got the receipt. You brought that assignment in cleanly.',failed:'The report came in. We lost that one.',abandoned:'The watch sent your assignment back unsigned. I had to find another pilot.'})[memory.pendingResult]||reply;
+  if(memory.pendingResult!=='active')delete memory.pendingResult;
+ }else if(resident.offer?.kind==='rumor'){
+  const id=resident.offer.id;reply=quietRumorLines[id];
+  if(!p.residentHeard?.[id]){
+   (p.residentHeard??={})[id]=true;quietReveal(id);log(person.name+' · '+reply);
+   for(const other of quietOccupants())if(other!==resident&&other.offer?.kind==='rumor'&&other.offer.id===id)other.offer=null;
+  }
+ }
+ visit.reply=reply;save();
+}
+function quietAccept(resident){
+ const person=quietResidentById.get(resident.id),offer=resident.offer,visit=p.quietBar;
+ if(!quietCanTalk(person)||!offer||p.residentHistory?.[p.port]?.[person.id]?.pendingResult==='active')return;
+ if(offer.kind==='mission'){
+  const restriction=residentMissionRestriction(offer.job);
+  if(restriction){visit.reply=restriction;save();return}
+  const job=offer.job;resident.offer=null;startMission('job',0,job);
+  if(p.mission?.def?.key!==job.key)resident.offer=offer;
+  save();return;
+ }
+ if(offer.kind!=='bribe'&&offer.kind!=='knowledge')return;
+ if(offer.kind==='knowledge'&&p.residentHeard?.[offer.id]){resident.offer=null;visit.reply='You already have these coordinates.';save();return}
+ if(p.credits<offer.price){visit.reply='Come back with the full amount and we can finish the deal.';save();return}
+ p.credits-=offer.price;
+ if(offer.kind==='bribe'){
+  changeReputation(offer.faction,offer.gain,'Introduction from '+person.name);
+  if(p.dispatchRevision||p.arrivalStandings){p.dispatchRefresh=(p.dispatchRefresh||0)+1;boardSeed=p.dispatchRefresh;terminalJobs()}
+  visit.reply='I’ve made the call. You can check your transponder with '+DisplayNames.text(offer.faction)+'.';
+  log(person.name+' · '+offer.faction+' introduction · '+num(offer.price)+' cr');
+ }else{
+  (p.residentHeard??={})[offer.id]=true;quietReveal(offer.id);
+  for(const other of quietOccupants())if(other.offer?.kind==='knowledge'&&other.offer.id===offer.id)other.offer=null;
+  visit.reply='There. The exact approach is on your nav map now.';log(person.name+' · Hollow Crown passage coordinates · '+num(offer.price)+' cr');
+ }
+ resident.offer=null;save();
+}
+
+function quietSeatName(seat){return seat==='counter'?'Bar counter':'Table '+seat[0]+' · seat '+Number(seat.slice(2))}
+function quietSeatPlan(){
+ const occupants=quietOccupants();
+ return '<div class="quiet-plan" aria-label="Bar seating plan">'+Object.entries(quietBarSeats).map(([seat,[x,z,forwardX,forwardZ]])=>{
+  const resident=occupants.find(q=>q.seat===seat),style='left:'+((x+14)/28*100)+'%;top:'+((5-z)/11*100)+'%;--seat-direction:'+Math.atan2(forwardX,forwardZ)+'rad';
+  if(!resident)return '<span aria-hidden="true" class="quiet-seat empty" style="'+style+'"></span>';
+  const person=quietResidentById.get(resident.id);
+  return '<button type="button" class="quiet-seat" style="'+style+'" data-action="talkresident:'+person.id+'" title="'+esc(person.name+' · '+quietSeatName(seat))+'" aria-label="'+esc('Talk to '+person.name+' at '+quietSeatName(seat))+'">'+esc(person.name.split(' ').map(n=>n[0]).join(''))+'</button>';
+ }).join('')+'</div>';
+}
+function quietOfferBody(person,offer){
+ if(!quietCanTalk(person)||!offer||p.residentHistory?.[p.port]?.[person.id]?.pendingResult==='active')return '';
+ let title,desc,label,disabled=false;
+ if(offer.kind==='bribe'){
+  title='Introduction · '+offer.faction;desc='I can put your name in front of the right people. My price is '+num(offer.price)+' credits.';
+  label='Pay '+num(offer.price)+' cr';disabled=p.credits<offer.price;
+ }else if(offer.kind==='knowledge'){
+  title='Hollow Crown passage';desc='I have the approach fix for the southern cloud. Fifty thousand credits buys the coordinates for your nav computer.';
+  label='Buy coordinates · '+num(offer.price)+' cr';disabled=p.credits<offer.price;
+ }else if(offer.kind==='mission'){
+  const job=offer.job,reason=residentMissionRestriction(job);
+  title=job.title;desc=job.brief+' '+(reason||('Difficulty '+job.difficultyLevel+' · '+num(job.reward)+' cr'));
+  label='Accept assignment';disabled=!!reason;
+ }else return '';
+ return '<div class="quiet-offer"><h3>'+esc(title)+'</h3><p>'+esc(desc)+'</p>'+button(label,'residentaccept:'+person.id,'act primary','',disabled)+'</div>';
+}
+function quietBarBody(){
+ const visit=p.quietBar,occupants=quietOccupants(),seat=occupants.find(q=>q.id===visit.selected);
+ const person=seat&&quietResidentById.get(seat.id);
+ const service='<div class="actions">'+button('Mission terminal','dock:dispatch','smallBtn')+button('News terminal','dock:news','smallBtn')+'</div>';
+ const room='<section class="quiet-room"><div class="quiet-room-art" role="img" aria-label="The station bar looks over the illuminated traffic docks"></div>'+
+  '<div class="quiet-room-directory"><div class="quiet-floor"><h3>Bar floor</h3>'+quietSeatPlan()+'</div><div class="quiet-terminals">'+service+'</div></div></section>';
+ const list='<article class="quiet-conversation leftcard"><h2>At the bar</h2><div class="quiet-people">'+occupants.map(r=>{
+  const q=quietResidentById.get(r.id);return '<button type="button" class="quiet-person" data-action="talkresident:'+r.id+'"><b>'+esc(q.name)+'</b><small>'+esc(q.role+' · '+quietSeatName(r.seat))+'</small></button>';
+ }).join('')+'</div></article>';
+ const talk=person?'<article class="quiet-conversation leftcard" aria-live="polite"><span class="eyebrow">'+esc(person.role+' / '+quietSeatName(seat.seat))+'</span><h2>'+esc(person.name)+'</h2><span class="small">'+esc(person.faction)+'</span><p>'+esc(visit.reply||person.intro)+'</p>'+quietOfferBody(person,seat.offer)+'<div class="actions">'+button('Back to the bar','residentleave','act')+'</div></article>':list;
+ return '<div class="quiet-bar">'+room+talk+'</div><details class="quiet-survey"><summary>Station survey desk</summary>'+chartBrokerBody()+'</details>';
+}
+function quietBarAction(action,id){
+ if(!['talkresident','residentaccept','residentleave'].includes(action))return false;
+ if(mode!=='station'||lastPortTab!=='bar'||!atQuietHollow()||!p.quietBar?.regulars)return true;
+ const visit=p.quietBar;
+ if(action==='residentleave'){delete visit.selected;delete visit.reply;save()}
+ else{
+  const resident=quietOccupants().find(r=>r.id===id);if(!resident)return true;
+  if(action==='talkresident')quietTalk(resident);
+  else if(visit.selected===id)quietAccept(resident);
+ }
+ if(mode==='station'&&lastPortTab==='bar')stationPage('bar');
+ return true;
+}
