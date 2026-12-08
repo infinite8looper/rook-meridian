@@ -4,9 +4,9 @@ import {game} from '../scripts/play/seed-chapter.mjs';
 
 function visit(){
  const {run}=game();
- run(`arrive('Manchester');const zones=ironmereOuterWatchZones,route=ironmereHoleHunts.get(zones[2]);
+ run(`arrive('Manchester');const zones=ironmereOuterWatchZones,route=ironmereGuildHunts.get(zones[2]);
  const state=p.saffronPatrols={system:p.system,next:0,wait:{},cedarHeartbeat:2.31};
- const crew=()=>world.filter(e=>e.ironmereHunter&&!e.dead);
+ const crew=()=>world.filter(e=>e.saffronPatrol===route.key&&!e.dead);
  const addHunter=(seat,x=300000)=>createSaffronPatroller(route,'hunter',61+seat,61,seat,0,false,[x,0,0]);
  Math.random=seeded('Br02 Guild');`);
  return run;

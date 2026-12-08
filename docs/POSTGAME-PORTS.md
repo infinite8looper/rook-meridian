@@ -140,7 +140,24 @@ A pilot entering Ironmere through the Magellan or Greyhaven (Leeds) hole can enc
 
 The Piranhas carry four forward guns, one turret, a molecular shield and twenty countermeasures. A junior waits until its captain is engaged and can attack an enemy within 5 km of itself and 2.5 km of the captain. Disarmament or damage below 10% of the captain’s combined fitted hull and shield capacity, or 20% of a junior’s, triggers escape under threat. A junior follows a fleeing captain. A saved flight retains its ships, losses, course, escape bearing and scan. Older airborne slots keep their issued population until the next visit. [Pilot jobs](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/MISSIONS/pilots_population.ini) · [Ship equipment](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts.ini)
 
-The Chrome pilot started at each outbound mouth with friendly standing and used F3. A seeded population draw produced mixed groups through the normal arrival scheduler. Magellan WebGL and Leeds Canvas both recorded a real O scan, F4, cold Continue and Guild fire on Gaians. See `dist/review/ironmere-hole-assault` and `tests/ironmere-hole-assault.test.mjs`. Two of the eight Br02 area-assault tickets are covered. Six more occur in Birmingham and Sheffield field or ice zones at weights .04, .07, .04, .04, .04 and .02 in source order. The independent-trader tickets at the two holes remain open.
+The Chrome pilot started at each outbound mouth with friendly standing and used F3. A seeded population draw produced mixed groups through the normal arrival scheduler. Magellan WebGL and Leeds Canvas both recorded a real O scan, F4, cold Continue and Guild fire on Gaians. See `dist/review/ironmere-hole-assault` and `tests/ironmere-hole-assault.test.mjs`. The other six Br02 bounty-hunter assault tickets appear in the ice fields and their cores. The independent-trader tickets at the two holes remain open.
+
+### Ironmere ice-field bounty hunters
+
+All eight Br02 `area_bh_assault` tickets are playable. Six cover the Birmingham and Sheffield field interiors. Each draw keeps the other encounter families’ original weights. The three large ice ellipsoids have density 5, repopulation 20 and 35 seconds of combat relief. Their smaller population cores use 6, 17 and 30 seconds. All six share a three-second population check and a four-ship battle cap. Where an ice volume and its core overlap, the core supplies the primary neighborhood and the broader field can contribute an additional request. [Original ice zones](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BR02/br02.ini#L622-L704) · [Original core zones](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BR02/br02.ini#L1716-L1781)
+
+| Encounter neighborhood | Guild weight / original pool | Captain / wing |
+| --- | ---: | --- |
+| Birmingham ice | 4/65 | D5 / D4 |
+| North Sheffield ice | 7/63 | D6 / D5 |
+| South Sheffield ice | 4/91 | D5 / D4 |
+| Birmingham north core | 4/65 | D5 / D4 |
+| North Sheffield core | 4/63 | D6 / D5 |
+| South Sheffield core | 2/93 | D6 / D5 |
+
+The three grades use the same Piranha equipment. The original assignments give medium, hard and ace pilots to the D4, D5 and D6 hulls respectively. The captain leads one or two juniors on the shared assault search and breakoff orders. A friendly pilot can join with F4. A pilot on hostile terms can follow with F2 and take incoming fire. Both orders retain the tracked Guild ship and the pilot’s momentum across Continue. Pre-survey airborne saves retain their issued populations through reload and gain the six new zones on a subsequent visit. [Guild ship assignments](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/MISSIONS/npcships.ini#L1071-L1097)
+
+A WebGL pilot used the New London gate and F2, then scanned a Birmingham captain 45.8 km from the gate release. A Magellan pilot scanned a D6 North Sheffield core captain at 1,499 m and recovered its F4 order. A hostile Canvas pilot entered at the Leeds hole, restored F2 on a moving Birmingham north-core captain and took three hits from its identified guns, lowering shield from 90 to 88.22. An independent friendly pilot flew from Leeds to South Sheffield, scanned 79.4 km from release, joined the captain and cold-restored the wing. These pilots started at the outbound passage with declared standings and seeded ordinary population draws. All six placements and their source grade combinations are exercised in `tests/ironmere-field-assault.test.mjs`; flight receipts are under `dist/review/ironmere-field-assault/`. The Gaian, Hacker and Molly field scouts, Molly scavengers and the separate mining-company general-assault ticket still need their own surveys.
 
 ## How to read and regenerate the census
 

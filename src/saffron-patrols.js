@@ -284,6 +284,10 @@ function saveSaffronPatrols(){
  const state=p.saffronPatrols;if(!state||!activePatrolRoutes())return;
  const attached=transit?.formation&&getE(transit.formation);
  state.hudsonRide=attached?.hudsonOrder?surveyedRideRecord():null;
+ const hunt=['goto','formation'].includes(flight.autoMode)&&!p.port&&!transit&&!flight.sequence&&getE(flight.auto);
+ if(hunt?.ironmereHunter)state.guildHelm={mode:flight.autoMode,slot:hunt.patrolSlot,vel:flight.vel.slice(),throttle:flight.throttle,
+  thruster:flight.thruster,charge:flight.charge,cruise:flight.cruise};
+ else delete state.guildHelm;
  state.follow=state.hudsonRide?attached.patrolSlot:flight.autoMode==='formation'?getE(flight.auto)?.patrolSlot??null:null;
  state.ships=world.filter(e=>e.saffronPatrol&&!e.dead).map(e=>({...combatShipSnapshot(e),route:e.saffronPatrol,fleet:e.patrolFleet,
   slot:e.patrolSlot,group:e.patrolGroup,place:e.patrolPlace,leg:e.patrolLeg,reverse:e.patrolReverse,
@@ -336,8 +340,16 @@ function saffronOpponent(e,fleet){
 }
 
 function resumeSaffronFormation(){
- const follow=p.saffronPatrols?.follow;
- if(follow==null||!activePatrolRoutes())return;
+ const state=p.saffronPatrols;if(!state||!activePatrolRoutes())return;
+ const approach=state.guildHelm;
+ if(approach){
+  const ship=world.find(e=>e.ironmereHunter&&e.patrolSlot===approach.slot&&!e.dead&&!e.docked);
+  if(ship&&sensorVisible(ship)&&(approach.mode==='goto'||approach.mode==='formation'&&!isHostile(ship))){
+   maneuver(approach.mode,ship);if(flight.auto===ship.id)restoreManualDrive(approach);
+  }
+  return;
+ }
+ const follow=state.follow;if(follow==null)return;
  const leader=world.find(e=>e.saffronPatrol&&e.patrolSlot===follow&&!e.dead);
  if(!leader||isHostile(leader))return;
  const ride=p.saffronPatrols.hudsonRide;

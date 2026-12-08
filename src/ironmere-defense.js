@@ -67,15 +67,38 @@ function ironmereWatchCaptain(e){
 
 // Both source area_bh_assault permutations resolve to the same Guild fighters.
 // Unlike the local defenders, junior hunters wait for an engaged captain.
-const ironmereHoleHunts=new Map();
+const ironmereGuildHunts=new Map();
 for(const [id,zone] of [['magellan_hole',ironmereOuterWatchZones[1]],['leeds_hole',ironmereOuterWatchZones[2]]]){
  const base=ironmereDefenseRoutes.get(zone)[0].route;
  const route={...base,key:'br02/assault/'+id+'/guild',
   name:base.area.label+' warrant patrol',defenseArea:false,fleet:'hunter',fitting:texasGuildLead,build:ironmereHunterShip};
- ironmereHoleHunts.set(zone,route);ironmereFreightSurvey.byKey.set(route.key,route);
+ ironmereGuildHunts.set(zone,route);ironmereFreightSurvey.byKey.set(route.key,route);
 }
 function ironmereHunterShip(route,pos,slot,seat){
  const e=fitSaffronFighter('hunter',saffronFactions.hunter,pos,slot,route.fitting);
  return Object.assign(e,{ironmereGuard:true,ironmereHunter:true,ironmereEngaged:false,patrolTargetRange:5000,
   thetaJob:seat?'assault_job':'assault_leader_job'});
 }
+
+// The three physical ice ellipsoids and the three smaller population cores
+// have separate weights and clocks. An ice-free mining or shipping channel
+// removes asteroid models there; it does not remove the field encounter.
+const ironmereGuildFieldZones=[
+ ['birmingham_ice','Birmingham ice',ironmereIce.pos,ironmereIce.axes,0,5,[61,4]],
+ ['sheffield_north_ice','North Sheffield ice',verdantNorthIce.pos,verdantNorthIce.axes,70,6,[56,7]],
+ ['sheffield_south_ice','South Sheffield ice',verdantSouthIce.pos,verdantSouthIce.axes,0,5,[7,4,80]],
+ ['birmingham_field_north','Birmingham north core',[-16390,0,-66189],[16000,8000,10000],-30,5,[61,4]],
+ ['sheffield_core','North Sheffield core',[46422,0,-40631],[25000,8000,18000],0,6,[59,4]],
+ ['sheffield_south_core','South Sheffield core',[36665,0,21800],[14000,8000,24000],0,6,[7,2,84]]
+].map(([id,label,center,size,yaw,level,weights],i)=>{
+ const ice=i<3;
+ const zone={center,size,basis:V.basis(yaw*Math.PI/180),radius:Math.max(...size),weights,huntField:true,
+  density:ice?5:6,repop:ice?20:17,battle:4,relief:ice?35:30};
+ const route={key:'br02/assault/'+id+'/guild',name:label+' warrant patrol',area:{label},level,fleet:'hunter',
+  wingOffsets:hudsonFighterSeats,playerSlot:[0,-50,-105],fitting:texasGuildLead,build:ironmereHunterShip,wander:newgateWander,
+  field:{pos:center,contains:at=>gikkaPopulationDistance(zone,at)<=0,clearCourse:newgateLegClear}};
+ ironmereGuildHunts.set(zone,route);ironmereFreightSurvey.byKey.set(route.key,route);
+ return zone;
+});
+const ironmereFieldFreeZones=[...ironmereWatchFreeZones,...ironmereGuildFieldZones];
+const ironmereFieldJobZones=[...ironmereWatchJobZones,...ironmereGuildFieldZones];

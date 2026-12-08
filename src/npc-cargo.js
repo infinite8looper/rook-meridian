@@ -54,7 +54,7 @@ function scanShip(e){
   e.scanReport.destination=route.area?furnaceAreaLabel(route.area):route.name+' · leg '+(e.patrolLeg+1)+'/'+route.legs.length;
   e.scanReport.activity=route.area?({scavenger:'Working the wreck field',scout:'Scouting',hunterScout:'Scouting'})[route.kind]||(e.patrolPlace?'Area wing':'Area leader'):e.patrolPlace?'Patrol wing':'Patrol leader';
   if(e.newgateDuty){e.scanReport.ship=e.vesselClass;e.scanReport.role=e.newgateDuty==='scout_job'?'Channel scout':(route.defenseArea?'Local':'Prison')+(e.patrolPlace?' defense wing':' defense leader');e.scanReport.activity=e.npcPort?'Berth · '+e.npcPort.phase:e.scanReport.role}
-  else if(e.ironmereHunter){e.scanReport.ship=e.vesselClass;e.scanReport.role=e.patrolPlace?'Guild assault wing':'Guild assault leader';e.scanReport.activity=e.fleeing?'Breaking off':e.ironmereEngaged?'Engaging a contact':'Searching the hole'}
+  else if(e.ironmereHunter){e.scanReport.ship=e.vesselClass;e.scanReport.role=e.patrolPlace?'Guild assault wing':'Guild assault leader';e.scanReport.activity=e.fleeing?'Breaking off':e.ironmereEngaged?'Engaging a contact':'Searching '+route.area.label}
   else if(route.freightKind&&e.cedarHaul)describeIronmereConvoy(e,route);
   else if(e.cedarHaul){e.scanReport.ship=e.vesselClass;e.scanReport.role=e.cedarHaul.job==='transport'?'Mining freight transport':'Mining convoy escort';e.scanReport.destination=e.cedarHaul.to;e.scanReport.activity=e.npcPort?'Berth · '+e.npcPort.phase:'Mining freight path'}
   else if(route.aldrinDuty)describeAldrinPilot(e,route);

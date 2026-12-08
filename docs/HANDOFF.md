@@ -20,9 +20,13 @@ The tested visual build is `3a4ab6d8c4604517`. The [Canvas recording](http://127
 
 The new wave recorder and the passing launch above both await Jeremy’s visual sign-off.
 
+## December 8 · Guild patrols across the Ironmere ice fields
+
+All six original field assault tickets now join the two natural-hole tickets. A New London gate pilot tracked a Birmingham formation, and an independent Leeds pilot joined one in South Sheffield. A hostile pilot cold-restored F2 on a moving captain before taking measured shield damage from its guns. The [six source neighborhoods and remaining scout and scavenger families](POSTGAME-PORTS.md#ironmere-ice-field-bounty-hunters) are documented with the native receipts.
+
 ## December 8 · Guild flights at both Ironmere holes
 
-The D6 captain and D5 wingmen now share both natural-hole neighborhoods with the existing defenders. Chrome flights from Magellan and Leeds scanned the captain, joined its formation and restored the encounter before observing live Guild fire on Gaians. An independent Canvas flight reproduced both grades firing. The [source weights, equipment and six remaining field tickets](POSTGAME-PORTS.md#ironmere-natural-hole-bounty-hunters) accompany native receipts in `dist/review/ironmere-hole-assault/`.
+The D6 captain and D5 wingmen now share both natural-hole neighborhoods with the existing defenders. Chrome flights from Magellan and Leeds scanned the captain, joined its formation and restored the encounter before observing live Guild fire on Gaians. An independent Canvas flight reproduced both grades firing. The [source weights and equipment](POSTGAME-PORTS.md#ironmere-natural-hole-bounty-hunters) accompany native receipts in `dist/review/ironmere-hole-assault/`.
 
 ## December 8 · Ironmere local defense
 
