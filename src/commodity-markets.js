@@ -749,6 +749,7 @@ globalThis.CommodityMarkets=(()=>{
  function external(system,port){return !!mineTransferProduct(system,port)||winterGasCounter(system,port)||system==='Omega-7'&&Object.hasOwn(miners,port)||guildGasCounter(system,port)}
  function counter(system,port){
   const ore=mineTransferProduct(system,port);
+  if(ore&&system==='Dresden')return counters[ashenwaldSite(port).market];
   if(ore&&system==='Edinburgh')return counters[highfellCutter.market];
   if(ore&&system==='Manchester')return counters.br_m_hydrocarbon_miner;
   if(ore==='Niobium'&&system==='Leeds')return counters.br_m_niobium_miner;

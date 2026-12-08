@@ -190,6 +190,7 @@ function spawnLocal(restore=false,arrival=null){
  if(battleship){battleship.carrier=true;battleship.model=36;battleship.scale=74;battleship.r=162;battleship.pos=V.mul(V.unit(battleship.pos),34500)}
  placeNaritaDepot(restore,arrival);placeTwinWorlds(restore,arrival);placeOuterHorizon(restore,arrival);placeDawnGraveyard(restore,arrival);placeDawnWorlds(restore,arrival);placeAlborada();placeOuterWrecks(restore,arrival);if(p.system==='Tau-29')placeDrift29Extractors(restore,arrival);if(p.system==='Tau-31')placeDrift31Extractors(restore,arrival);if(p.system==='Leeds')placeGreyhavenExtractors(restore,arrival);if(p.system==='Manchester')placeIronmereExtractors(restore,arrival);visitFrontier(restore,arrival);restoreSiltPatrol(restore,arrival);restoreShelfTraffic(restore,arrival);restoreWalkerPackets(restore,arrival);restoreClaimTraffic(restore,arrival);restoreSaffronPatrols(restore,arrival);spawnWrecks();
  placeHighfellWorks(restore,arrival);
+ placeAshenwaldExtractors(restore,arrival);
  if(s.name==='New York'){
   placeSternReckoning(restore,arrival);placeSableWatch(restore,arrival);
   const academy=laneRoutePort('West Point Military Academy'),sunwardGate=laneRoutePort('gate:California');
@@ -500,6 +501,7 @@ function startMission(source,index,def){const d=source==='story'?allStory()[inde
  if(source==='job'&&surveyPilotEligible()&&(p.port||p.builtGateSurveys?.[p.system]||p.jumpHoleSurveys?.[p.system])){
   p.mission.surveyedPassages=true;p.mission.texasFieldTraffic=true;
   if(p.system!=='Kepler'||chartedAster())p.mission.asterFieldTraffic=true;
+  if(p.system!=='Dresden'||p.ashenwaldExtractionSurvey)p.mission.ashenwaldFreightChart=true;
  }
  if(d.steps[0]?.kind==='courierLoad')courierState();if(d.steps[0]?.kind==='boardStrike')strikeState();if(d.recoverySeed&&(!d.terminalZone||d.system===p.system))recoveryState(d.steps[0]);
  if(d.terminalPassage?.kind==='hole'){

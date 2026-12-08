@@ -426,7 +426,8 @@ function updateDefenseBattery(e,victim,dt){
  for(let i=0;i<defenseGunCount(e);i++){
   if(choirBatteryDark(e,i)||e.rockPlatform&&e.fittingHealth?.['t'+i]===0)continue;
   const weapon=industrial?walkerBattery(e,i,base):defaultWeapon,damage=e.stationGuns?(e.stationGuns[i]===2?15.8:26.35):industrial?weapon.damage:defaultDamage;
-  const {b,anchor}=defenseMount(e,i),lead=intercept(victim,weapon.projectileSpeed,anchor)||victim.pos;
+  const {b,anchor}=defenseMount(e,i),interceptPoint=intercept(victim,weapon.projectileSpeed,anchor)||victim.pos;
+  const lead=e.ashenwaldRig?ashenwaldBatteryAim(e,i,victim,anchor,interceptPoint,dt):interceptPoint;
   const desired=V.unit(V.sub(lead,anchor));
   if(e.cityGun!=null&&V.dot(V.unit(V.sub(anchor,e.pos)),desired)<-.05)continue;
   const from=e.batteries[i]||b[2];

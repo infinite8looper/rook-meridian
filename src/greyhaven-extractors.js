@@ -31,8 +31,8 @@ function placeGreyhavenExtractors(restore,arrival){
    scale:1,yaw:yaw*Math.PI/180,faction:greyhavenMineOwner});
  }
 }
-function equippedExcavator(e){return !!(e?.highfellRig||e?.hollowRig||e?.cedarRig||e?.greyRig||e?.ironRig)}
-function freightPatrolMoor(e){return !!(e?.highfellRig||e?.cedarRig||e?.greyRig||e?.ironRig)}
+function equippedExcavator(e){return !!(e?.ashenwaldRig||e?.highfellRig||e?.hollowRig||e?.cedarRig||e?.greyRig||e?.ironRig)}
+function freightPatrolMoor(e){return !!(e?.ashenwaldRig||e?.highfellRig||e?.cedarRig||e?.greyRig||e?.ironRig)}
 // HpDockLight01/02 occur on the idle utility outfit only. Their stalks sit
 // above the engine frames, with the red lens at the measured hardpoint.
 const greyhavenDockLamps=[[85.139,33.689,77.523],[-85.225,33.048,77.223]];

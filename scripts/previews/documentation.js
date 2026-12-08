@@ -223,9 +223,9 @@ function documentationPreview(scene,pointShip){
   if(p.credits!==start-price||p.cargo['H-Fuel']!==1)throw Error('Missing Guild fuel transfer');
   return ()=>renderVeil19Transfer(port);
  }
- if(scene.highfellMoor||scene.berylTransfer||scene.drift29Moor||scene.drift31Moor||scene.greyhavenMoor||scene.ironmereMoor){
-  p=newPilot('free');p.port=null;p.ship=U.ships.findIndex(s=>s.name==='Capstan');p.system=scene.highfellMoor?'Edinburgh':scene.ironmereMoor?'Manchester':scene.greyhavenMoor?'Leeds':scene.drift31Moor?'Tau-31':scene.drift29Moor?'Tau-29':'Tau-23';spawnLocal();enterFlight();
-  const rig=world.find(e=>scene.highfellMoor?e.highfellRig:scene.ironmereMoor?e.ironRig===scene.ironmereMoor:scene.greyhavenMoor?e.greyRig===scene.greyhavenMoor:scene.drift31Moor?e.cedarRig===scene.drift31Moor:scene.drift29Moor?e.hollowRig===scene.drift29Moor:e.berylRig===1);if(!rig)throw Error('Mining ship is missing');
+ if(scene.ashenwaldMoor||scene.highfellMoor||scene.berylTransfer||scene.drift29Moor||scene.drift31Moor||scene.greyhavenMoor||scene.ironmereMoor){
+  p=newPilot('free');p.port=null;p.ship=U.ships.findIndex(s=>s.name==='Capstan');p.system=scene.ashenwaldMoor?'Dresden':scene.highfellMoor?'Edinburgh':scene.ironmereMoor?'Manchester':scene.greyhavenMoor?'Leeds':scene.drift31Moor?'Tau-31':scene.drift29Moor?'Tau-29':'Tau-23';spawnLocal();enterFlight();
+  const rig=world.find(e=>scene.ashenwaldMoor?e.ashenwaldRig===scene.ashenwaldMoor:scene.highfellMoor?e.highfellRig:scene.ironmereMoor?e.ironRig===scene.ironmereMoor:scene.greyhavenMoor?e.greyRig===scene.greyhavenMoor:scene.drift31Moor?e.cedarRig===scene.drift31Moor:scene.drift29Moor?e.hollowRig===scene.drift29Moor:e.berylRig===1);if(!rig)throw Error('Mining ship is missing');
   const berth=berthFrame(rig);flight.pos=berth.exit.slice();flight.vel=[0,0,0];flight.speed=flight.throttle=0;focusId=rig.id;
   keyFlight('F3',{});
   withoutPreviewMeshes(()=>{for(let i=0;i<720&&mode==='approach';i++)approachFrame(.05)});
