@@ -14,9 +14,9 @@ function rememberLocation(e,source='Surveyed'){if(!discoveryContact(e)||e.dead)r
  p.localDiscoveries[key]={system:p.system,name:e.name,kind:e.kind,position:e.pos.slice(),destination:e.destination||null};
  if(e.kind==='wreck'&&source==='Purchased coordinates')p.localDiscoveries[key].bearingOnly=true;if(e.destination){p.knownSystems=[...new Set([...(p.knownSystems||[]),e.destination])];p.knownPassages=p.knownPassages||{};p.knownPassages[passageKey(p.system,e.destination)]=true}log(source+' · '+e.name);return true}
 function updateDiscoveries(){
- updateNotebookSightings();
+ const met=updateNotebookSightings();
  const mining=recordMiningDiscoveries(),patrol=recordPatrolDiscoveries(),political=recordPoliticalDiscoveries();
- let changed=mining||patrol||political;
+ let changed=met||mining||patrol||political;
  for(const e of world)if(discoveryContact(e)&&!e.dead&&dist(e.pos,flight.pos)<=discoveryRange(e))changed=rememberLocation(e)||changed;
  if(changed)save();
 }

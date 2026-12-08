@@ -55,7 +55,7 @@ function npcSalvoDamage(e,weapon,count){
 }
 function npcWeaponMounts(e,includeDestroyed=false){
  if(e.plasmaFeed)return [];
- if(e.cityGun!=null||e.outerBattery!=null)return Array.from({length:defenseGunCount(e)},(_,i)=>sphereEmitterMount(e,i))
+ if(e.cityGun!=null||e.outerBattery!=null||e.plasmaBattery)return Array.from({length:defenseGunCount(e)},(_,i)=>sphereEmitterMount(e,i))
   .filter(m=>includeDestroyed||e.fittingHealth?.[m.key]!==0);
  if(surveyedBuiltGate(e))return builtGateGunMounts(e,includeDestroyed);
  if(e.veil19Miner!=null||e.rift5Docks)return rift5StationMounts(e,includeDestroyed);
@@ -181,7 +181,7 @@ function updateNpcEquipment(e,axis,dt,targetShip=null){
  }
 }
 function npcMountPose(e,mount,mounts,fallback){
- if(e.cityGun!=null||e.outerBattery!=null){
+ if(e.cityGun!=null||e.outerBattery!=null||e.plasmaBattery){
   const pose=defenseBatteryPose(e,mount.slot);
   return {...pose,center:pose.breech,targetPoint:V.mix(pose.breech,pose.muzzle,.55),socketBasis:pose.b};
  }

@@ -394,7 +394,7 @@ function updateTargetPanel(){
   if(action[0]==='sensorcmd:F4')control.setAttribute('aria-pressed',String(flight.auto===e.id&&flight.autoMode==='formation'));
  }
  if(flight.showSchematic)updateLiveSchematic(panel,e);
- panel.setAttribute('data-disposition',isHostile(e)?'hostile':isFriendly(e)?'friendly':'neutral');
+ panel.setAttribute('data-disposition',contactDisposition(e).toLowerCase());
 }
 
 function aimSolution(e,speed=gun().projectileSpeed||600,origin=flight.pos,instant=!!gun().beam){
@@ -673,6 +673,7 @@ function autopilotObstacle(auto,f,goal=auto.pos){
  const held=f.trafficHold;f.trafficHold=null;f.orbitalDetour=false;
  const delta=V.sub(goal,f.pos),d=V.len(delta),forward=V.unit(delta);
  if(step()?.sphere){const approach=sphereApproach(auto,f.pos);if(approach)return approach;}
+ const chamber=chamberHelmPoint(f.pos,goal);if(chamber)return chamber;
  const rim=lairFeedDetour(auto,f.pos,forward,d);if(rim)return rim;
  const horizon=Math.min(d,Math.max(780,260+f.speed*3.5)),padding=Math.min(60,16+f.speed*.13);
  let first=Infinity,waypoint=null,nearSweep=null,crossing=null;
@@ -754,6 +755,9 @@ function autopilotObstacle(auto,f,goal=auto.pos){
    skirt(e.pos,berthBodyRadius(e),(from,axis,limit)=>berthSurface(e,from,axis,limit));
   }else if(e.riftSpike){
    skirt(e.pos,riftMineTriggerRadius(e)+pilotModelRadius());
+  }else if(e.plasmaCube){
+   skirt(e.pos,e.r,(from,axis,limit)=>orientedMeshContact(asteroidMesh(e),e.pos,e.riftAxes,e.scale,from,axis,limit),
+    sweep=>sweep.mesh(asteroidMesh(e),e.pos,e.riftAxes,e.scale));
   }else if(e.kind==='rock'||e.kind==='station'||e.kind==='planet'){
    const radius=e.avoidRadius||(hasFixedBerth(e)?berthBodyRadius(e):e.r);
    skirt(e.pos,radius,null,null,e.kind==='planet'&&(e.avoidRadius||e.r>10000));

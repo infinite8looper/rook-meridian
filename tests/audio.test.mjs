@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import fs from 'node:fs';
 function audio(sampled=false){
  const noop=()=>{},spoken=[],recorded=[],notes=[],effects=[],drives=[],clouds=[];let clock;
- const param=()=>({value:0,setTargetAtTime:noop,setValueAtTime:noop,exponentialRampToValueAtTime:noop,linearRampToValueAtTime:noop});
+ const param=()=>({value:0,ramps:[],cancelScheduledValues:noop,setTargetAtTime:noop,setValueAtTime:noop,exponentialRampToValueAtTime:noop,linearRampToValueAtTime(value,at){this.ramps.push([value,at])}});
  const node=()=>({gain:param(),frequency:param(),Q:param(),pan:param(),delayTime:param(),connect:noop,disconnect:noop,start:noop,stop:noop});
  class Context{constructor(){clock=this}sampleRate=24000;currentTime=0;state='running';destination=node();createGain=node;createOscillator=node;createBiquadFilter=node;createStereoPanner=node;createDelay=node;createBufferSource=node;createDynamicsCompressor=()=>({...node(),threshold:param(),knee:param(),ratio:param(),attack:param(),release:param()});createBuffer=()=>({getChannelData:()=>new Float32Array(36000)});}
  class Audio{constructor(path){this.path=path;recorded.push(this)}play(){this.paused=false;this.plays=(this.plays||0)+1;this.onplaying?.();return Promise.resolve()}pause(){this.paused=true}}
@@ -203,4 +203,24 @@ test('Donryu and Gikka have separate sampled arrangements that yield to a missio
  assert.deepEqual(play('donryuCloud',{gateChallenge:true}),new Set(['cello','viola','horn','upright']));
  assert.ok(play('gikkaDust',{combat:true}).has('drum'));
  assert.deepEqual(play('donryuCloud',{combatCleared:true}),new Set(['viola','harp','clarinet','horn']));
+});
+
+test('the lair score holds through nearby threats and both ensembles play the three-second rescue handover',()=>{
+ const {run,notes,advance}=audio(true);
+ run("AudioDeck.setSystem('Omicron Beta','Edge')");
+ const tick=(t,cue)=>{advance(t);run("AudioDeck.tick(.05,{mode:'flight',combat:true,missionScore:"+JSON.stringify(cue)+"})")};
+ for(const [index,[cue,expected]] of [
+  ['plasmaDanger',['cello','viola','clarinet','harp']],['lairChallenge',['pizz','spiccato','horn','clarinet']],
+  ['lairBattle',['spiccato','cello','horn','drum','snare']]
+ ].entries()){
+  notes.length=0;
+  for(let i=0;i<600;i++)tick(index*30+i*.05,cue);
+  assert.deepEqual([...new Set(notes.map(([v])=>v))].sort(),expected.sort());
+ }
+ const battleBus=notes.at(-1)[1];notes.length=0;tick(90,'lairRelief');
+ const reliefBus=notes.find(([,bus])=>bus!==battleBus)[1];
+ assert.deepEqual(battleBus.gain.ramps.at(-1),[0,93]);assert.deepEqual(reliefBus.gain.ramps.at(-1),[1,93]);
+ assert.ok(notes.some(([,bus,at])=>bus===battleBus&&at>92&&at<93));
+ notes.length=0;for(let i=1;i<600;i++)tick(90+i*.05,'lairRelief');
+ assert.deepEqual([...new Set(notes.map(([v])=>v))].sort(),['cello','clarinet','harp','horn']);
 });

@@ -124,14 +124,43 @@ test('the physical stem stays deep, and a ray passes under and between the four 
  assert.equal(data.material,'art/deck-bay-materials.webp');assert.ok(data.mappedFaces>300);
 });
 
-test('foredeck armour and shoulder fittings clear all eight existing gun foundations',()=>{
+test('the forward gun occupies the surveyed spine and shoulder armour clears the seven surrounding gun foundations',()=>{
  const run=setup();
  const found=JSON.parse(run(`JSON.stringify(cedarBatteryMounts(ferry()).map(m=>[m.key,tidalFoundation(ferry(),m).anchor]))`));
- // Local anchor metres from the operational returning carrier before its bow and
- // dorsal plating were revised. Turrets rotate about these fixed foundations.
- const prior={o101:[-.039,-47.937,100.237],o201:[.008,28.732,69.013],o301:[.011,-42.570,-121.7],
+ // O2 has the surveyed raised socket. The other anchors retain their local
+ // positions from the returning carrier before its bow was revised.
+ const prior={o101:[-.039,-47.937,100.237],o201:[.008,26.147,68.958],o301:[.011,-42.570,-121.7],
   o302:[.011,32.57,-125.210],o401:[28.237,-7.429,99.846],o402:[-10.098,-34.795,-5.177],
   o403:[10.044,-34.795,-5.179],o404:[-28.747,-7.429,99.954]};
  assert.equal(found.length,8);
  for(const [id,anchor] of found)assert.ok(Math.hypot(...anchor.map((x,i)=>x-prior[id][i]))<.003,id);
+});
+
+test('the returning carrier can traverse and fire through every fitted barrel as the surviving hostile changes bearing',()=>{
+ const run=setup();
+ const report=JSON.parse(run(`JSON.stringify((()=>{
+  const ship=ferry(),s=expeditionState(),r=s.prisonReturn,result=[];
+  // Put the last blockade contact at eight successive bearings. The normal
+  // M11 encounter picks a live target and fires only after its own scan and aim.
+  const cruisers=recoveryCapitals.slice(1).map(([id])=>expeditionShip(id)).filter(e=>e&&r.breaches?.[e.expeditionRole]==null);
+  const foe=cruisers[0]||expeditionShip('helmstead');
+  for(const other of cruisers.slice(1))other.pos=V.add(ship.pos,[0,10000,0]);
+  for(const m of cedarBatteryMounts(ship)){
+   const initial=tidalGunPose(ship,m),dir=V.unit(mountToWorld([.20,.65,1],[0,0,0],initial.base,1));
+   foe.pos=V.add(initial.center,V.mul(dir,440));foe.vel=[0,0,0];
+   let shots=[];
+   for(let i=0;i<160&&!shots.length;i++){
+    bolts=[];worldClock+=.04;updateFrostlineRecovery(s,.04);
+    shots=bolts.filter(b=>b.mount===m.key&&b.victim===foe.id);
+   }
+   const aimed=tidalGunPose(ship,m);
+   result.push([m.key,shots.length,shots.every(b=>aimed.muzzles.some(tip=>dist(tip,b.pos)<1e-6)&&
+    V.dot(V.unit(b.vel),V.unit(V.sub(foe.pos,b.pos)))>.9999),ship.cedarGunStates[m.key]?.pitch]);
+  }
+  return result;
+ })())`));
+ assert.equal(report.length,8);
+ for(const [id,n,aligned,pitch] of report){
+  assert.equal(n,id.startsWith('o4')?2:1,id);assert.ok(aligned&&pitch>.1,id);
+ }
 });

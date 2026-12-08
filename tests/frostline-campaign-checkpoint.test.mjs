@@ -13,7 +13,7 @@ function rendezvousPilot(){
  const loadRecord=id=>{doAction('saves');doAction('loadpilot:'+id);s=expeditionState();r=s.vigilArray};
  const reopen=()=>{save();startPilot('classic');s=expeditionState();r=s.vigilArray};
  const tick=()=>{updateRadio(.1);updateFlight(.1)};
- const until=condition=>{for(let i=0;i<1500&&!condition();i++)tick();if(!condition())throw Error('Timed out in '+s.phase)};
+ const until=(condition,advance=tick)=>{for(let i=0;i<1500&&!condition();i++)advance();if(!condition())throw Error('Timed out in '+s.phase)};
  // The collector and its six fighters have fallen. The surviving watch is still on its run-in.
  Object.assign(r,{clock:150,deployed:8,watchArrived:10,departed:150});
  s.lost=['dish','screen0','screen1','screen2','screen3','screen4','screen5','selvedge2'];
@@ -189,18 +189,23 @@ test('the flight orders track the live gate hack, spoken clearance and destinati
  const run=rendezvousPilot();
  run(`r.heard.push('fence');cross();loadRecord('campaign-33105');
  flight.pos=V.add(slateSurveyPoint(79750,100,13012),[0,8500,0]);
- until(()=>r.breakAt!=null);r.inRange=true;
+ // Run the live flight dispatcher at each gate transition. Between them only the
+ // mission and its radio need time to elapse for this orders-panel regression.
+ const untilOrder=condition=>until(condition,()=>{updateRadio(.1);updateRescueFlight(.1)});
+ until(()=>s.phase==='prototypes');untilOrder(()=>r.breakAt!=null);r.inRange=true;
  for(const e of expeditionShips().filter(e=>e.gateOriginal)){s.lost.push(e.expeditionRole);e.dead=true}
  until(()=>s.phase==='codes');const beforeCall=rescueOrders().slice();
- until(()=>r.heard.includes('codes'));until(()=>r.clock-r.hackAt>=30);
+ untilOrder(()=>r.heard.includes('codes'));untilOrder(()=>r.clock-r.hackAt>=30);
  const during=rescueOrders().slice(),expected=Math.floor(100*(r.clock-r.hackAt)/50);
- reopen();const resumed=rescueOrders().slice();
+ reopen();const resumed=rescueOrders().slice();tick();
+ untilOrder(()=>r.clock-r.hackAt>=49.8);const stillLocked=r.unlockedAt==null;
  until(()=>r.unlockedAt!=null);const waiting=rescueOrders().slice();
- until(()=>s.phase==='open');const cleared=rescueOrders().slice(),pointsToGate=rescueObjective()===rescueGate();`);
+ untilOrder(()=>s.phase==='open');const cleared=rescueOrders().slice(),pointsToGate=rescueObjective()===rescueGate();`);
  assert.equal(run('beforeCall[1]'),'Listen to Ward and Kade.');
  assert.equal(run('during[0]'),'Defend Strider’s ships.');
  assert.ok(run('expected>=60&&expected<100&&during[1].endsWith(expected+"%")'));
  assert.equal(run('resumed[1]'),run('during[1]'));
+ assert.ok(run('stillLocked&&r.unlockedAt-r.hackAt>=50&&r.unlockedAt-r.hackAt<50.11'));
  assert.match(run('waiting[1]'),/wait for Kade/);
  assert.ok(run('cleared[0]==="Take the Frostline gate."&&pointsToGate'));
 });

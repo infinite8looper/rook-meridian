@@ -29,7 +29,7 @@ test('protected escorts take damage to the ordered floor, receive additive hull 
  run("const k=()=>expeditionShip('kade');rw().contactAt=0;wing().shield=23;wing().health=wing().maxHealth*.32;hurt(wing(),1e5,0,'gun',false)");
  assert.ok(run("Math.abs(wing().health/wing().maxHealth-.32)<1e-10&&wing().shield===23"));
  run("rw().revealAt=0;cellPhase('feeds');hurt(wing(),1e5,0,'gun',false);k().health=k().maxHealth*.5;const beforeShield=k().shield;");
- assert.ok(run("Math.abs(wing().health/wing().maxHealth-.01)<1e-10&&wing().shield===1.5"));
+ assert.ok(run("Math.abs(wing().health/wing().maxHealth-.01)<1e-10&&wing().shield===wing().maxShield*.01"));
  run("hurt(feed(1),1e5);save();startPilot('classic');");
  assert.ok(run("!feed(1)&&Math.abs(wing().health/wing().maxHealth-.91)<1e-10&&k().health===k().maxHealth&&k().shield===beforeShield&&missionMarked(feed(2))"));
  run("hurt(feed(0),1e5);hurt(feed(2),1e5);updateLairFlight(.02);const opened=rw().shieldsDown;save();startPilot('classic')");
@@ -56,7 +56,7 @@ test('a firsthand scan and its saved notebook show an unarmed installation',()=>
  const {run}=game({startFree:false});run(setup);
  run("const e=feed(1);flight.pos=V.add(e.pos,[0,130,0]);focusId=e.id;scanTarget();const entry=Object.values(p.notebook).find(q=>q.plasmaFeed);");
  assert.ok(run("e.scanReport.ship===e.name&&e.scanReport.role==='Shield generator'&&e.scanReport.weapons.length===0&&npcWeaponMounts(e,true).length===0&&e.scanReport.capacitor===null&&e.scanReport.shield===0&&Object.keys(e.scanReport.cargo).length===0"));
- assert.ok(run("entry.type==='installation'&&notebookModel(entry).mesh===Landmarks.lairEmitter(true)"));
+ assert.ok(run("entry.type==='installation'&&notebookModel(entry).mesh===lairFeedMesh(e)"));
  run("save();const read=JSON.parse(localStorage.getItem(slotKey('classic')));Object.assign(read.mission.expeditionState.ships.feed1.scanReport,{ship:'Waylark',weapons:[{name:'Brawley Mk I'}],capacitor:100});localStorage.setItem(slotKey('classic'),JSON.stringify(read));startPilot('classic');");
  assert.ok(run("feed(1).scanReport.ship===feed(1).name&&feed(1).scanReport.weapons.length===0&&feed(1).scanReport.capacitor===null"));
 });

@@ -297,7 +297,7 @@ class SpaceRenderer{
    vec3 relative=relativePos+orient*(point*scale);localN=n;normal=normalize(orient*(n/scale));em=aE<=-16.?0.:aE;loc=point;fromEye=-relative;gl_Position=projectRelative(relative);
   }`,
   (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec2 surfaceUV;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief,surfaceAtlas;uniform float atlasReady;uniform float hasTex,hasRelief,fogDensity;uniform vec4 deckLightUV;uniform vec4 revealPlane;uniform vec3 fogColor,sceneLight;uniform vec4 systemAmbient;uniform float cloudReflection,jumpHull;uniform int starCount;uniform vec3 starRay[${maxSystemLightRays}],starRGB[${maxSystemLightRays}];uniform float roomLight;uniform mat3 orient;
-  uniform float meshDissolve;uniform vec3 eye;uniform vec2 pupilShift;uniform float fittedSpeech;uniform float enclosedWorkroom,workSurfaceY,wetYardTime;uniform vec4 workLamps[3];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
+  uniform float meshDissolve;uniform vec3 eye;uniform vec2 pupilShift;uniform float fittedSpeech;uniform float enclosedWorkroom,workSurfaceY,wetYardTime;uniform vec4 workLamps[3],localLamp[4],localLampColor[4];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
   ${cloudLight}
   ${refineryFinishGL}
   vec4 sphereSample(sampler2D source,vec2 uv){${planetSampling}}
@@ -339,7 +339,16 @@ class SpaceRenderer{
    return diffuse;
   }
   void main(){vec3 nn=normalize(normal);vec3 view=normalize(fromEye);vec3 light=normalize(sceneLight);float nd=dot(nn,light);vec3 result;
-   if(mode==1){
+   if(mode==32){
+     vec3 incident=vec3(10./255.);
+     for(int i=0;i<4;i++){
+      vec3 delta=localLamp[i].xyz+fromEye;float d2=dot(delta,delta);
+      if(d2<localLamp[i].w*localLamp[i].w)
+       incident+=localLampColor[i].rgb*max(0.,dot(nn,delta))*inversesqrt(max(.001,d2))/(1.+localLampColor[i].w*d2);
+     }
+     vec3 material=detail(loc*.009,normalize(localN));
+     result=col*(.24+1.65*material)*(incident+max(0.,em));
+   }else if(mode==1){
      if(systemAmbient.a>0.){
       // Relief samples one tangent direction. Combine the lights which reach this face.
       vec3 weights=vec3(.2126,.7152,.0722);
@@ -801,7 +810,21 @@ class SpaceRenderer{
    void main(){mat3 basis=mat3(right,up,cross(right,up));vec3 n=basis*aN;col=aC*(.52+.64*max(0.,dot(n,vec3(-.45,.74,.48))));
     gl_Position=project(pose.xyz+basis*aP*pose.w);}`,`precision mediump float;varying vec3 col;void main(){gl_FragColor=vec4(col,1.);}`);
   this.fx=program(commonGL+`attribute vec3 aP,aC;attribute float aE;varying vec3 col;uniform float px;void main(){gl_Position=projectRelative(aP);gl_PointSize=clamp(aE*px/max(gl_Position.w,.5),1.0,110.0);col=aC;}`,`precision mediump float; varying vec3 col;void main(){float r=length(gl_PointCoord-.5)*2.;if(r>1.)discard;float b=exp(-r*r*4.6);gl_FragColor=vec4(col*(.75+1.6*b),b);}`);
-  this.ray=program(commonGL+`attribute vec3 aP,aC;attribute float aE;varying vec3 col;varying float edge;void main(){gl_Position=projectRelative(aP);col=aC;edge=aE;}`,`precision mediump float;varying vec3 col;varying float edge;void main(){float a=pow(max(0.,1.-abs(edge)),1.4);gl_FragColor=vec4(mix(col,vec3(1.),pow(a,5.)*.8),a);}`);
+  this.ray=program(commonGL+`attribute vec3 aP,aC;attribute float aE;
+   varying vec3 col;varying float edge,along,filament;
+   void main(){
+    gl_Position=projectRelative(aP);col=aC;filament=step(1.5,aE);edge=aE;along=0.;
+    // Ordinary beam edges use -1/+1. Fitted tractor diamonds use corners 2–5.
+    if(filament>.5){edge=aE==3.?1.:aE==5.?-1.:0.;along=aE==2.?-1.:aE==4.?1.:0.;}
+   }`,`precision mediump float;varying vec3 col;varying float edge,along,filament;
+   void main(){
+    if(filament>.5){
+     float light=exp(-69.*edge*edge)*(1.-smoothstep(.73,.96,abs(along)));
+     gl_FragColor=vec4(col,light);return;
+    }
+    float a=pow(max(0.,1.-abs(edge)),1.4);
+    gl_FragColor=vec4(mix(col,vec3(1.),pow(a,5.)*.8),a);
+   }`);
   this.jetShader=program(commonGL+`attribute vec3 aP,aC;attribute vec3 profile;varying vec3 fuel,section;
    void main(){gl_Position=projectRelative(aP);fuel=aC;section=profile;}`,`precision mediump float;varying vec3 fuel,section;uniform float corePass;
    void main(){float t=section.y,radial=exp(-4.8*section.x*section.x)*(1.-smoothstep(.77,1.,abs(section.x)));
@@ -1142,6 +1165,7 @@ class SpaceRenderer{
  mesh(key,build,pos,scale=1,basis=null,mode=0,color='#ffffff',texture=null,deckLight=null,revealZ=null,paintCenter=null,geology=null){
   const material=typeof mode==='object'?mode:null,rotation=material?.neck||material?.shoulder,eyes=material?.eyes,performance=material?.performance,jaw=performance?1:material?.jaw||0;
   if(material)mode=material.mode;
+  if(this.systemLighting?.lamps&&(mode===6||mode===20))mode=32;
   if((mode===15||mode===25||mode===29)&&this.gl&&this.ringMeshes){
    this.ringMeshes.push([key,build,pos,scale,basis,mode]);return;
   }
@@ -1182,6 +1206,13 @@ class SpaceRenderer{
   const lights=material?.lights||(this.systemLighting&&[0,1,3,7,10,14,31].includes(mode)?fitSystemLights(this.systemLighting.sample(pos,!!gl)):null);
   if(!gl){this.faces.push({obj,finish,lights,opacity:material?.opacity,owner:this.canvasBody,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,deckLight,revealZ,revealAxis,rotation,eyes,jaw,performance});return}
   const p=this.geo;
+  if(mode===32){
+   const lamps=this.systemLighting;
+   for(const [i,lamp] of lamps.lamps.entries()){
+    gl.uniform4f(this.loc(p,'localLamp['+i+']'),...V.sub(lamp.pos,this.cam.eye),lamp.range);
+    gl.uniform4f(this.loc(p,'localLampColor['+i+']'),...lamps.colors[i],lamp.atten);
+   }
+  }
   if(mode===31)gl.uniform2fv(this.loc(p,'refineryFinish'),material.refinery);
   if(lights){
    gl.uniform4f(this.loc(p,'systemAmbient'),...lights.ambient,lights.weight??1);
@@ -1308,7 +1339,11 @@ class SpaceRenderer{
   if(exteriorGlobe){gl.frontFace(gl.CCW);gl.disable(gl.CULL_FACE)}
  }
  glow(p,color,size){this.particles.push(...p,...(typeof color==='string'?rgb(color):color),size)}
- beam(from,to,color,width=.3,tractor=false){if(!this.rays)this.rays=[];this.rays.push({from,to,color,width,tractor})}
+ beam(from,to,color,width=.3,tractor=false){
+  this.rays??=[];
+  if(tractor?.loot){queueTractorStrand(this,from,to,color,tractor.owner,tractor.loot);return}
+  this.rays.push({from,to,color,width,tractor});
+ }
  clipBeam(b){const near=.21,depth=q=>V.dot(V.sub(q,this.cam.eye),this.cam.basis[2]),a=depth(b.from),z=depth(b.to);if(a<near&&z<near)return null;
   let from=b.from,to=b.to;if(a<near)from=V.mix(b.from,b.to,(near-a)/(z-a));else if(z<near)to=V.mix(b.from,b.to,(near-a)/(z-a));return {...b,from,to};
  }
@@ -1341,11 +1376,17 @@ class SpaceRenderer{
   }
   c.restore();
  }
- drawBeams(){const gl=this.gl;if(!this.rays?.length)return;const rays=this.rays.map(b=>this.clipBeam(b)).filter(Boolean);if(!rays.length)return;
+ drawBeams(){const gl=this.gl;if(!this.rays?.length)return;const rays=this.rays.map(b=>b.filament?b:this.clipBeam(b)).filter(Boolean);if(!rays.length)return;
   if(!gl){const c=this.ctx;for(const b of rays){const a=this.project(b.from),z=this.project(b.to);
    if(b.tractor){this.drawCanvasTractor(b,a,z);continue}
    c.save();c.globalCompositeOperation='screen';c.strokeStyle=b.color;c.shadowColor=b.color;c.shadowBlur=8;c.lineWidth=Math.max(2,b.width*5);c.beginPath();c.moveTo(a.x*this.canvas.width,a.y*this.canvas.height);c.lineTo(z.x*this.canvas.width,z.y*this.canvas.height);c.stroke();c.restore()}return}
-  const data=[];for(const b of rays){const axis=V.unit(V.sub(b.to,b.from)),view=V.unit(V.sub(this.cam.eye,V.mix(b.from,b.to,.5)));let side=V.cross(axis,view);if(V.len(side)<.001)side=this.cam.basis[0];side=V.unit(side);const ends=[b.from,b.to],colors=rgb(b.color),vertices=[];
+  const data=[];for(const b of rays){
+   if(b.filament){
+    const quad=tractorQuad(b,this.cam.eye,this.cam.basis[0]),tint=rgb(b.color);
+    for(const i of [0,1,2,0,2,3])data.push(...quad[i],...tint,i+2);
+    continue;
+   }
+   const axis=V.unit(V.sub(b.to,b.from)),view=V.unit(V.sub(this.cam.eye,V.mix(b.from,b.to,.5)));let side=V.cross(axis,view);if(V.len(side)<.001)side=this.cam.basis[0];side=V.unit(side);const ends=[b.from,b.to],colors=rgb(b.color),vertices=[];
    for(let i=0;i<2;i++){const width=Math.max(b.width,Math.max(.1,this.project(ends[i]).z)*this.lens[1]*2/this.canvas.height*2);for(const sign of [-1,1])vertices.push([...V.add(ends[i],V.mul(side,width*sign)),...colors,sign]);}
    for(const i of [0,1,2,2,1,3])data.push(...vertices[i]);
   }
@@ -1420,7 +1461,13 @@ class SpaceRenderer{
  }
  drawCanvasMesh(o,body=null){
   const {obj,pos,scale,basis}=o,m=obj.m,ctx=this.ctx,w=this.canvas.width,h=this.canvas.height,near=.21;
-  const atlas=m.surfaceAtlas||o.texture,material=m.uv&&atlas?this.canvasMappedMaterial(atlas):null;
+  const chamber=o.mode===32,uv=chamber?coreMaterialUV(m):m.uv;
+  const atlas=m.surfaceAtlas||o.texture,base=uv&&atlas?this.canvasMappedMaterial(atlas):null;
+  const material=chamber&&base?(base.tiled??={...base,pattern:ctx.createPattern(base.image,'repeat')}):base;
+  const lamps=chamber?this.systemLighting.lamps.map((lamp,i)=>{
+   const delta=V.sub(lamp.pos,pos);
+   return {pos:basis.map(axis=>V.dot(delta,axis)),radius2:lamp.range**2,atten:lamp.atten,color:this.systemLighting.colors[i]};
+  }):null;
   // Transform directly from mesh space to camera space. Avoid constructing
   // world-space arrays for every vertex and reject back faces before projection.
   const relative=V.sub(pos,this.cam.eye),eye=basis.map((axis,i)=>-V.dot(relative,axis)/scale[i]);
@@ -1516,7 +1563,17 @@ class SpaceRenderer{
    const normalLength=Math.hypot(nx/scale[0],ny/scale[1],nz/scale[2])||1;
    const brightness=ring||o.mode===28?1:.38+inspection+.82*Math.max(0,(nx*light[0]+ny*light[1]+nz*light[2])/normalLength)+Math.max(0,m.e[i/3]||0);
    let redLight=brightness,greenLight=brightness,blueLight=brightness;
-   if(lighting){
+   if(lamps){
+    const x=(p[i]+p[i+3]+p[i+6])*scale[0]/3,y=(p[i+1]+p[i+4]+p[i+7])*scale[1]/3,z=(p[i+2]+p[i+5]+p[i+8])*scale[2]/3;
+    redLight=greenLight=blueLight=10/255+Math.max(0,m.e[i/3]||0);
+    for(const lamp of lamps){
+     const dx=lamp.pos[0]-x,dy=lamp.pos[1]-y,dz=lamp.pos[2]-z,d2=dx*dx+dy*dy+dz*dz;
+     if(d2>lamp.radius2||d2<1e-8)continue;
+     const incidence=Math.max(0,nx*dx/scale[0]+ny*dy/scale[1]+nz*dz/scale[2]);
+     const k=incidence/(normalLength*Math.sqrt(d2)*(1+lamp.atten*d2));
+     redLight+=lamp.color[0]*k;greenLight+=lamp.color[1]*k;blueLight+=lamp.color[2]*k;
+    }
+   }else if(lighting){
     const emission=Math.max(0,m.e[i/3]||0);
     redLight=lighting.ambient[0]+emission;greenLight=lighting.ambient[1]+emission;blueLight=lighting.ambient[2]+emission;
     for(let j=0;j<sourceAxes.length;j++){
@@ -1537,17 +1594,21 @@ class SpaceRenderer{
     red=clamp(c[i]*tone[0]*redLight,0,1);green=clamp(c[i+1]*tone[1]*greenLight,0,1);blue=clamp(c[i+2]*tone[2]*blueLight,0,1);
    }
    if(o.mode===10&&!lighting){const lit=brightness-.38;red=clamp(c[i]*canvasIce.albedo[0]*(canvasIce.ambient[0]+lit),0,1);green=clamp(c[i+1]*canvasIce.albedo[1]*(canvasIce.ambient[1]+lit),0,1);blue=clamp(c[i+2]*canvasIce.albedo[2]*(canvasIce.ambient[2]+lit),0,1)}
-   const uvAt=i/3*2,mapped=material&&m.uv[uvAt]>=0&&m.uv[uvAt+2]>=0&&m.uv[uvAt+4]>=0;
+   const uvAt=i/3*2,mapped=material&&uv[uvAt]>=0&&uv[uvAt+2]>=0&&uv[uvAt+4]>=0;
    let sampledAlpha=1;
    faces.lightInk[total]=-1;
    if(mapped){
-    const u=(m.uv[uvAt]+m.uv[uvAt+2]+m.uv[uvAt+4])/3,v=(m.uv[uvAt+1]+m.uv[uvAt+3]+m.uv[uvAt+5])/3;
+    let u=(uv[uvAt]+uv[uvAt+2]+uv[uvAt+4])/3,v=(uv[uvAt+1]+uv[uvAt+3]+uv[uvAt+5])/3;
+    if(chamber){u-=Math.floor(u);v-=Math.floor(v);redLight*=1.9*c[i];greenLight*=1.9*c[i+1];blueLight*=1.9*c[i+2]}
     const index=4*(clamp(Math.floor(64*v),0,63)*64+clamp(Math.floor(64*u),0,63));
     red=clamp(material.samples[index]*redLight/255,0,1);green=clamp(material.samples[index+1]*greenLight/255,0,1);blue=clamp(material.samples[index+2]*blueLight/255,0,1);
     sampledAlpha=material.samples[index+3]/255;
-    if(lighting)faces.lightInk[total]=Math.min(255,Math.round(255*redLight))<<16|Math.min(255,Math.round(255*greenLight))<<8|Math.min(255,Math.round(255*blueLight));
+    if(lighting||chamber)faces.lightInk[total]=Math.min(255,Math.round(255*redLight))<<16|Math.min(255,Math.round(255*greenLight))<<8|Math.min(255,Math.round(255*blueLight));
    }
-   if(fog){red=fog[0]+(red-fog[0])*visibility;green=fog[1]+(green-fog[1])*visibility;blue=fog[2]+(blue-fog[2])*visibility}
+   if(fog){
+    const transmittance=o.mode===32?Math.exp(-this.fog.density*.65*Math.max(0,depth)):visibility;
+    red=fog[0]+(red-fog[0])*transmittance;green=fog[1]+(green-fog[1])*transmittance;blue=fog[2]+(blue-fog[2])*transmittance;
+   }
    red=Math.round(red*255);green=Math.round(green*255);blue=Math.round(blue*255);
    first[total]=at;size[total]=points;depths[total]=depth;shade[total]=brightness;part[total]=slot;
    textureAt[total]=mapped&&visibility>.04&&points===3&&clear&&(maxX-minX)*(maxY-minY)>45?uvAt:-1;
@@ -1560,10 +1621,10 @@ class SpaceRenderer{
    if(!(depth>0))positive=false;
    at+=2*points;total++;
   }
-  if(joined){body.total=total;body.at=at;body.positive=positive;body.parts.push({material,uv:m.uv,haze});return false}
+  if(joined){body.total=total;body.at=at;body.positive=positive;body.parts.push({material,uv,haze,pointFog:chamber&&fog});return false}
   const paint=tile?tile.getContext('2d',{willReadFrequently:true}):ctx;
   if(tile)paint.translate(-left,-top);
-  this.paintCanvasFaces(paint,total,sortCanvasFaces(total,positive),[{material,uv:m.uv,haze}],null);
+  this.paintCanvasFaces(paint,total,sortCanvasFaces(total,positive),[{material,uv,haze,pointFog:chamber&&fog}],null);
   if(tile){
    picture.image=tile.transferToImageBitmap?.()||tile;
    // Two fittings of one body can share a mesh and so a picture slot: a
@@ -1579,11 +1640,18 @@ class SpaceRenderer{
   let inked=-1;
   for(let k=0;k<total;k++){
    const t=order[k],from=first[t],to=from+2*size[t],colour=ink[t];
-   if(to===from){const picture=pictures[from];paint.drawImage(picture[0],picture[1],picture[2]);continue}
+   if(to===from){
+    const picture=pictures[from];
+    if(picture.card)this.drawCanvasCard(picture);else paint.drawImage(picture[0],picture[1],picture[2]);
+    continue;
+   }
    if(colour<0){paint.fillStyle=styles[t];inked=-1}
    else if(colour!==inked){paint.fillStyle=canvasInk(colour);inked=colour}
    paint.beginPath();paint.moveTo(xy[from],xy[from+1]);for(let j=from+2;j<to;j+=2)paint.lineTo(xy[j],xy[j+1]);paint.closePath();paint.fill();
-   if(textureAt[t]>=0){const mesh=parts[part[t]];this.paintCanvasMaterial(paint,mesh.material,[xy[from],xy[from+1],xy[from+2],xy[from+3],xy[from+4],xy[from+5]],mesh.uv,textureAt[t],shade[t],mesh.haze,canvasFaces.lightInk[t]);inked=-1}
+   if(textureAt[t]>=0){
+    const mesh=parts[part[t]],haze=mesh.pointFog?'rgba('+mesh.pointFog.map(v=>Math.round(v*255)).join(',')+','+(1-Math.exp(-this.fog.density*.65*Math.max(0,canvasFaces.depth[t])))+')':mesh.haze;
+    this.paintCanvasMaterial(paint,mesh.material,[xy[from],xy[from+1],xy[from+2],xy[from+3],xy[from+4],xy[from+5]],mesh.uv,textureAt[t],shade[t],haze,canvasFaces.lightInk[t]);inked=-1;
+   }
   }
  }
  // The hull, fittings and turrets of one body overlap in depth, so no order of
@@ -1593,13 +1661,16 @@ class SpaceRenderer{
  // list as a single item at its own depth.
  drawCanvasBody(members){
   const body={phase:1,total:0,at:0,positive:true,pictures:[],parts:[],stale:[]},direct=[];let count=0;
-  for(const o of members)if(this.drawCanvasMesh(o,body)){direct.push(o);count+=o.obj.m.p.length/9}
+  for(const o of members){
+   if(o.card)body.pictures.push(o);
+   else if(this.drawCanvasMesh(o,body)){direct.push(o);count+=o.obj.m.p.length/9}
+  }
   const faces=canvasFaces,room=count+body.pictures.length;
   if(faces.depth.length<room)growCanvasFaces(room);
   body.phase=2;for(const o of direct)this.drawCanvasMesh(o,body);
   let total=body.total,positive=body.positive;
   for(let i=0;i<body.pictures.length;i++){
-   const depth=body.pictures[i][3];
+   const picture=body.pictures[i],depth=picture.card?picture.proj.z:picture[3];
    faces.first[total]=i;faces.size[total]=0;faces.depth[total]=depth;if(!(depth>0))positive=false;total++;
   }
   this.paintCanvasFaces(this.ctx,total,sortCanvasFaces(total,positive),body.parts,body.pictures);
@@ -1610,13 +1681,14 @@ class SpaceRenderer{
  groupCanvasBodies(){
   const bodies=new Map();
   for(const o of this.faces){
-   if(!o.owner||!o.obj||o.mode===1||o.opacity<1)continue;
+   if(!o.owner||(!o.obj&&!o.card)||o.mode===1||o.opacity<1)continue;
    const list=bodies.get(o.owner);if(list)list.push(o);else bodies.set(o.owner,[o]);
   }
   for(const list of bodies.values()){
    if(list.length<2)continue;
-   let lead=list[0],reach=-1;
-   for(const o of list){const size=o.obj.radius*Math.max(...o.scale);if(size>reach){reach=size;lead=o}}
+   let lead,reach=-1;
+   for(const o of list)if(o.obj){const size=o.obj.radius*Math.max(...o.scale);if(size>reach){reach=size;lead=o}}
+   if(!lead)continue;
    // A field of rocks or a row of lane rings is one object too, but its
    // meshes stand apart and keep their own places in the order.
    const close=list.filter(o=>o===lead||dist(o.pos,lead.pos)<=reach);
@@ -1625,6 +1697,7 @@ class SpaceRenderer{
   }
  }
  drawCanvasCard(o,deck=null){
+  if(o.filament){drawCanvasFilament(this,o);return}
   if(o.holeCloud)return paintCanvasHoleCloud(this,o);
   if(o.proj.z<=.15||o.intensity<=0)return;
   const g=this.ctx,w=this.canvas.width,h=this.canvas.height,cx=o.proj.x*w,cy=o.proj.y*h;
@@ -1690,9 +1763,9 @@ class SpaceRenderer{
   this.drawCanvasGlows(this.deckRaster);this.drawBeams();return;
  }
  if(!gl){this.faces.sort((a,b)=>b.proj.z-a.proj.z);this.groupCanvasBodies();for(let o of this.faces){if(o.riftBand){paintRiftBandPanel(this,o);continue}if(o.jet){drawCanvasDriveJet(this,o.jet);continue}if(o.field){drawCanvasField(this,o.field);continue}if(o.proj.z<.2&&o.card&&!o.holeCloud)continue;
+  if(o.joined)continue;
   if(o.card){this.drawCanvasCard(o);continue}
   if(o.mode===1){drawCanvasGlobe(this,o);continue}
-  if(o.joined)continue;
   if(o.opacity<1){this.ctx.save();this.ctx.globalAlpha=o.opacity;this.drawCanvasMesh(o);this.ctx.restore();continue}
   if(o.body)this.drawCanvasBody(o.body);else this.drawCanvasMesh(o)}
   this.drawCanvasGlows();this.drawBeams();return}

@@ -434,8 +434,9 @@ function migrateEvacuation(){
 }
 
 function choirDefenseSurface(e,contact){
+ if(e.plasmaBattery)return visitSphereHardware(e,contact);
  const b=V.basis(e.yaw,e.pitch||0,e.roll||0);
- let best=contact(e.plasmaBattery?Landmarks.shellBattery():vesselHullMesh(e),e.pos,b,e.scale);
+ let best=contact(vesselHullMesh(e),e.pos,b,e.scale);
  for(let i=0;i<2;i++){
   const gun=defenseBatteryPose(e,i);
   for(const hit of [contact(Landmarks.choirGunSocket(),gun.anchor,b,gun.size),

@@ -9,7 +9,8 @@ function returnFlight(){
  spawnLocal();enterFlight();flight.pos=V.add(rescueGate().pos,[0,225,150]);updateFlight(.02);
  const flag=()=>expeditionShip('helmstead'),resume=()=>{save();startPilot('classic')};
  const pose=m=>cedarGunPose(flag(),m),mounts=helmsteadLayout.mounts;
- const ray=m=>{const a=pose(m);return weaponRayContact(V.add(a.muzzle,V.mul(a.axis,3)),V.mul(a.axis,-1),flag(),5)};
+ // Reach the interior of the largest physical barrel, 3.1 metres behind its aperture.
+ const ray=m=>{const a=pose(m);return weaponRayContact(V.add(a.muzzle,V.mul(a.axis,3)),V.mul(a.axis,-1),flag(),7)};
  const sight=()=>{flight.pos=V.add(flag().pos,[0,180,20]);focusId=flag().id;keyFlight('KeyO',{})};`);
  return run;
 }

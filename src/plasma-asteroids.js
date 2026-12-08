@@ -110,6 +110,29 @@ function updatePlasmaCells(eye,near=eye){
  }
  for(const [key,rocks] of cells)if(!keep.has(key)){for(const rock of rocks)rock.dead=true;cells.delete(key)}
 }
+// Earlier Go To courses could leave the pilot inside a closed slab. Reach the
+// same face from both directions to distinguish enclosure from flying beside it.
+function clearRestoredPlasmaHull(){
+ const craft=flight;
+ for(const rocks of craft.plasmaCells.values())for(const e of rocks){
+  if(dist(craft.pos,e.pos)>=e.r)continue;
+  const mesh=asteroidMesh(e),up=e.riftAxes[1],span=2*e.r+1;
+  function exit(axis){
+   const inside=orientedMeshContact(mesh,e.pos,e.riftAxes,e.scale,craft.pos,axis,span);
+   if(!inside||inside.distance<.0001)return null;
+   const outside=V.add(craft.pos,V.mul(axis,span));
+   const back=orientedMeshContact(mesh,e.pos,e.riftAxes,e.scale,outside,V.mul(axis,-1),span);
+   return back&&Math.abs(inside.distance+back.distance-span)<.001?inside.distance:null;
+  }
+  const top=exit(up),down=V.mul(up,-1),bottom=exit(down);
+  if(top==null||bottom==null)continue;
+  const out=top<=bottom?up:down;
+  const far=span+fittedPilotSweep(craft.pos,craft.pos,craft).radius;
+  const start=V.add(craft.pos,V.mul(out,far));
+  const hit=fittedPilotSweep(start,craft.pos,craft).mesh(mesh,e.pos,e.riftAxes,e.scale);
+  if(hit)craft.pos=V.add(start,V.mul(out,-Math.max(0,hit.distance-.3)));
+ }
+}
 function plasmaChipBasis(e){return cameraBasis([...V.mul(e.turnAxis,Math.sin(e.turn/2)),Math.cos(e.turn/2)])}
 function updatePlasmaRocks(dt){
  const camera=carrierDropCameraActive()?carrierDropCamera():chaseCam(0);

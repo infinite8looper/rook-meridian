@@ -437,9 +437,11 @@ function snapshotExpedition(){
  if(visit?.key==='shopClear')tobinDoorSpeechTime(visit,VoiceBank.key(quillTalk.shopClear[1],quillTalk.shopClear[0]));
  const s=p?.mission?.expeditionState;if(!s||s.leg!==expeditionLeg()||p.mission.system!==p.system)return;
  const surveyed=s.eisenmarkApproach||s.eisenmarkInspection||s.forgeConvoy||s.amberDefense||s.forgeSortie||s.tidalFlight||s.vigilDeparture||s.vigilAmbush||s.vigilFold||s.vigilArray||s.prisonArrival||s.prisonEscape||s.prisonReturn||s.plasmaWatch||s.colonyRescue||s.ridgeFlight||s.liftRun||s.gateSortie||s.outerFlight||s.innerFlight;if(surveyed)saveFieldHelm(surveyed);
+ if(s.plasmaWatch?.inside)saveCoreTow(s.plasmaWatch);
  if(s.plasmaWatch&&p.mission.plasmaRocks&&!s.plasmaWatch.inside&&flight.plasmaDrift)savePlasmaDrift(s.plasmaWatch);
  const sphere=s.innerFlight||s.outerFlight;if(sphere)sphere.emitterRounds=saveSphereEmitterRounds();
- if(sphere||s.gateSortie)saveSphereEscortFire(sphere||s.gateSortie);
+ if(s.plasmaWatch&&!s.plasmaWatch.inside)s.plasmaWatch.emitterRounds=saveSphereEmitterRounds();
+ if(sphere||s.gateSortie||s.plasmaWatch&&!s.plasmaWatch.inside)saveSphereEscortFire(sphere||s.gateSortie||s.plasmaWatch);
  const ships=expeditionShips();if(!ships.length)return;
  const targeting=frostlineTargeting();
  if(targeting&&mode==='flight')targeting.focus=frostlineFocusKey(target());
@@ -478,6 +480,7 @@ function snapshotExpedition(){
  if(s.escapeCollar?.formation&&mode==='flight')s.escapeCollar.following=flight.autoMode==='formation'&&getE(flight.auto)?.expeditionRole==='kade';
  if(s.boreLeg!=null)s.boreDriving=!!getE(flight.auto)?.archRoute;
  for(const e of ships)s.ships[e.expeditionRole]={...storyCombatCondition(e),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,cloak:e.cloak,
+  ...(e.plasmaEscort?npcDriveSnapshot(e):{}),
   ...(e.escortFit?{escortFit:JSON.parse(JSON.stringify(e.escortFit)),mountAim:e.mountAim}:{}),
   ...(e.cedarGunStates?{cedarGunScan:e.cedarGunScan,cedarGunStates:e.cedarGunStates}:{}),
   ...(e.sphereGunnery?{sphereGunnery:e.sphereGunnery}:{}),
@@ -500,7 +503,8 @@ function snapshotExpedition(){
 function resumeExpeditionLane(){
  const state=p.mission?.expeditionState;
  const sphere=state?.innerFlight||state?.outerFlight;if(sphere)restoreSphereEmitterRounds(sphere);
- if(sphere||state?.gateSortie)restoreSphereEscortFire(sphere||state.gateSortie);
+ if(state?.plasmaWatch&&!state.plasmaWatch.inside)restoreSphereEmitterRounds(state.plasmaWatch);
+ if(sphere||state?.gateSortie||state?.plasmaWatch&&!state.plasmaWatch.inside)restoreSphereEscortFire(sphere||state.gateSortie||state.plasmaWatch);
  if((state?.vigilDeparture||state?.vigilFold)&&state.transit?.velocity){
   const t=state.transit,e=t.mouth?rescueMouth(t.mouth):resolveEscortLane(t);if(e){
    transit={...t.motion,e,gate:e.id};flight.vel=t.velocity.slice();flight.speed=V.len(flight.vel);

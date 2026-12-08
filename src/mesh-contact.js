@@ -376,7 +376,7 @@ function sweepFlightSolids(from,to,dt=0,probe=null){
   if(globe)hit=sweep.sphere(e.pos,bound);
   else if(trial)hit=sweep.mesh(Landmarks.wagerFrame(),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale);
   else if(e.plasmaBattery)hit=choirDefenseSurface(e,sweep.mesh);
-  else if(e.lairFeed)hit=sweep.mesh(Landmarks.lairEmitter(),e.pos,V.basis(e.yaw,e.pitch,e.roll),1);
+  else if(e.lairFeed)hit=sweep.mesh(lairFeedMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),1);
   else if(e.arrayInstallation)hit=arraySurface(e,sweep.mesh);
   else if(e.cedarGenerator)hit=sweep.mesh(Landmarks.cedarGenerator(),e.pos,V.basis(e.yaw,e.pitch,e.roll),1);
   else if(e.supplyArm)hit=loadingArmContact(e,sweep.mesh);

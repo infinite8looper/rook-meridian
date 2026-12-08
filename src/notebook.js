@@ -181,8 +181,13 @@ function observeContact(e,source,system=p.system){
 function updateNotebookSightings(){
  if(flight.notebookCheck>worldClock&&flight.notebookCheck-worldClock<2)return;
  flight.notebookCheck=worldClock+1;
+ let met=false;
  for(const e of world){
   if(e.dead||e.docked||!e.veilPart&&!notebookGroups[contactKind(e)]&&e.kind!=='salvage'&&!isFlightVessel(e))continue;
+  if(p.arrivalStandings&&e.faction&&isFlightVessel(e)&&!e.foundryWreck&&!(e.cloak>=1)&&
+     dist(flight.pos,e.pos)<Math.min(shipContactRange,environment.sensorRange)&&sensorVisible(e)){
+   met=meetFaction(e.faction)||met;
+  }
   const range=e.surveyRange??(e.neutronStar?9200:e.kind==='planet'?e.r+1300:Math.max(850,(e.r||0)+400));
   // A resolved cloud deck can fill the canopy before the receiver reaches
   // the world's centre. Measure the near surface for these optical surveys.
@@ -191,6 +196,7 @@ function updateNotebookSightings(){
   const atRing=e.landingRing&&dist(flight.pos,e.landingRing)<=Math.min(1300,environment.sensorRange);
   if((inRange||atRing)&&sensorVisible(e))observeContact(e,'Visual identification');
  }
+ return met;
 }
 function notebookReconcile(){
  recordPilotInventory();
@@ -424,7 +430,7 @@ function notebookModel(e,r){
   const solar={builtGate:{id:e.builtGateId,loadout},fittingHealth:p.builtGateCases?.[e.builtGateId]?.health,pos:position,builtScale:size,yaw:0,pitch:0,roll:0};
   return {mesh:Models.builtGate('body'),size,position,fieldOnly:true,extra:()=>drawBuiltGate(solar,r,gameClock)};
  }
- if(e.plasmaFeed)return {mesh:Landmarks.lairEmitter(true),size:.065};
+ if(e.plasmaFeed)return {mesh:Landmarks.plasmaGenerator(),size:.032};
  if(e.cityGun!=null){
   const size=.005,platform={...e,spherePart:'cityGun',scale:1,pos:[0,0,0]};
   const visitor={mesh:(key,make,pos,k,basis,...material)=>r.mesh(key,make,V.mul(pos,size),k*size,basis,...material),

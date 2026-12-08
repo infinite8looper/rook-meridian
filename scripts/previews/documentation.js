@@ -1,6 +1,23 @@
 // These pilots run inside the browser capture tab. All drawing and HUD updates
 // belong to the shipped game. No screenshot pixels are inputs to these recipes.
 function documentationPreview(scene,pointShip){
+ if(scene.factionLog){
+  p=newPilot('classic');spawnLocal();enterFlight();updateEnvironment(0);updateDiscoveries();openPage('log');
+  const rows=ui.querySelectorAll('.faction-row');
+  if(rows.length<2||!rows[0].querySelector('.standing-meter'))throw Error('Pilot log missed the factions on the launch scanner');
+  rows[0].querySelector('summary').click();
+  ui.querySelector('.faction-register').scrollIntoView({block:'start'});return ()=>{};
+ }
+ if(scene.broker){
+  p=newPilot('classic');p.port=scene.port;p.credits=150000;spawnLocal();stationPage('concourse');
+  const bar=ui.querySelector('[data-action="dock:bar"]');if(!bar)throw Error('Station bar unavailable');
+  bar.click();
+  const offer=ui.querySelector('[data-action="reconcile:Liberty%20Rogues"]');
+  if(!offer||offer.disabled||!offer.closest('details'))throw Error('Hearth broker unavailable');
+  offer.closest('details').querySelector('summary').click();
+  if(!offer.getClientRects().length||!offer.textContent.includes(num(reconciliationCost('Liberty Rogues'))))throw Error('Local introduction quote failed');
+  offer.closest('.section').scrollIntoView({block:'start'});return ()=>{};
+ }
  if(scene.hearthBar){
   p=newPilot('classic');spawnLocal();beginHearthRecruitment();
   const actions={entrance:0,counter:1,aisle:2,booth:4}[scene.hearthBar];
@@ -751,13 +768,22 @@ function documentationPreview(scene,pointShip){
   if(scene.leg==='cellRaid'&&scene.phase==='core'){
    // Load a pilot at the inner-airlock save, then fly the actual collection bearing.
    p.mission.lairChart=1;p.mission.ferryClear=true;p.ship=U.ships.findIndex(q=>q.registry==='Anubis');p.hull=maxHull();p.shield=maxShield();
-   p.mission.expeditionState={leg:'cellRaid',phase:'passage',age:0,ships:{},lost:['feed0','feed1','feed2'],heard:[],timeLeft:380,
-    plasmaWatch:{inside:true,clock:220,enteredAt:217,foldAt:45,contactAt:110,revealAt:120,shieldsDown:199,heard:Object.keys(plasmaCallSeconds),calls:[]}};
-   p.loc={pos:[20,31,1286],yaw:Math.PI,pitch:0,roll:0};spawnLocal(true);enterFlight();AudioDeck.setVoice(false);
+   p.mission.expeditionState={leg:'cellRaid',phase:'lip',age:0,ships:{},lost:['feed0','feed1','feed2'],heard:[],timeLeft:380,
+    plasmaWatch:{clock:217,foldAt:45,contactAt:110,revealAt:120,shieldsDown:199,heard:Object.keys(plasmaCallSeconds),calls:[]}};
+   spawnLocal();enterFlight();AudioDeck.setVoice(false);flight.pos=lairObjective().pos.slice();
+   for(let i=0;i<200&&lairState().phase!=='passage';i++)updateFlight(.05);
+   for(let i=0;i<120&&lairState().plasmaWatch.lock;i++)updateFlight(.05);
+   if(!inLairCore())throw Error('The pilot did not cross the upper airlock');
    maneuver('goto',lairObjective());
    for(let i=0;i<2300&&lairState().phase!=='core';i++)updateFlight(.05);
    const cell=lairObjective();if(!cell?.lairCell||!inLairCore())throw Error('The cell cradle did not release the core');
-   look(cell,[18,13,104]);flight.speed=0;flight.auto=null;flight.view='cockpit';updateEnvironment(0);return frame;
+   maneuver('goto',cell);
+   for(let i=0;i<2400&&dist(tractorOrigin(),cell.pos)>356;i++)updateFlight(1/60);
+   if(dist(tractorOrigin(),cell.pos)>356)throw Error('The pilot did not reach the tractor pass');
+   flight.view='cockpit';keyFlight('KeyB',{});
+   for(let i=0;i<40&&cell.tractor?.haul==null;i++)updateFlight(1/60);
+   if(!cell.tractor||cell.tractor.haul==null||p.cellCustody==='Rook')throw Error('The power cell is not on the tractor beam');
+   updateFlight(1/60);return frame;
   }
   if(scene.leg==='cellRaid'&&scene.phase==='feeds'){
    p.mission.lairChart=1;p.ship=U.ships.findIndex(q=>q.registry==='Anubis');p.hull=maxHull();p.shield=maxShield();

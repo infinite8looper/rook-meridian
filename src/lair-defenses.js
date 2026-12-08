@@ -18,6 +18,10 @@ const shellFeeds=[[-2192.955078,4.630565,-2871.300537],[-2213.182617,-4.630980,3
 // Each original solar rotates only about world Y; store its quaternion W and Y.
 const shellFeedTurns=[[-.190809,.981627],[.980785,-.195090],[.662620,.748956]];
 const shellFeedHull=50000*.15;
+const plasmaFeedFxSocket=[.263075,-.065369,-6.335485];
+function lairFeedMesh(e){
+ return e.plasmaFeed?Landmarks.plasmaGenerator():Landmarks.lairEmitter();
+}
 function plasmaFeedMarked(e){
  return !!e?.lairFeed&&!e.dead&&!!p.mission?.expeditionState?.plasmaWatch&&p.mission.expeditionState.phase==='feeds';
 }
@@ -29,7 +33,7 @@ function buildPlasmaFeeds(s){
    old.health=clamp(old.health/485,0,1)*shellFeedHull;
   }
   const feed=rescueActor(role,'Lair shield generator '+(i+1),0,lairFeedPosition(i),shellFeedHull,true,
-   {structure:true,lairFeed:true,plasmaFeed:true,cargo:{},r:31,scale:1,shield:0,faction:'Nomads',yaw:2*Math.atan2(y,w)});
+   {structure:true,lairFeed:true,plasmaFeed:true,cargo:{},r:67,scale:1,shield:0,faction:'Nomads',yaw:2*Math.atan2(y,w)});
   if(feed?.scanReport)describePlasmaFeed(feed);
  }
  watch.surveyedFeeds=true;
@@ -64,12 +68,7 @@ function buildShellDefense(s){
   for(let group=0;s.plasmaWatch.exitAt==null&&group<(s.plasmaWatch.reserves?.[sector]||0);group++)plasmaFormation(s,sector,group,true);
  }
  for(let group=0;group<(s.plasmaWatch.interceptors||0);group++)plasmaFormation(s,'J',group,false);
- const gun=U.guns.findIndex(g=>g.name==='Ghost Current'),rad=Math.PI/180;
- for(const [i,[x,y,z,pitch,yaw,roll]] of shellPlatforms.entries()){
-  rescueActor('shellPlatform'+i,'Choir shell battery '+(i+1),0,plasmaPoint(x,y,z),650,true,
-   {plasmaBattery:true,structure:true,faction:'Nomads',shield:0,scale:12,r:29,gunIndex:gun,
-    blockadeFoe:true,yaw:yaw*rad,pitch:pitch*rad,roll:roll*rad});
- }
+ buildPlasmaPlatforms(s);
  if(s.plasmaWatch.foldAt!=null)buildPlasmaFeeds(s);
 }
 function reinforcePlasmaSector(e,s){
@@ -83,11 +82,7 @@ function shellBatteryAwake(r){return r?.contactAt!=null&&r.clock-r.contactAt>=3}
 function plasmaVictim(e,s){
  if(e.plasmaBattery)return flight;
  const role=e.expeditionRole;
- if(role==='ward'||role==='kade'){
-  if(s.plasmaWatch.revealAt==null||s.plasmaWatch.exitAt!=null&&s.phase==='open')return null;
-  const patrol=expeditionShip('shell-S-watch'+(role==='kade'?0:2)+'-0');
-  return patrol||nearest(expeditionHostiles().filter(q=>q.plasmaGuard&&q.cloak<.1),e.pos);
- }
+ if(role==='ward'||role==='kade')return plasmaEscortVictim(e,s.plasmaWatch);
  if(!e.plasmaGuard)return null;
  if(e.passSlot===0||e.passSlot===3)return flight;
  return expeditionShip(e.passSlot%2?'kade':'ward')||flight;
@@ -95,7 +90,7 @@ function plasmaVictim(e,s){
 function movePlasmaDefense(e,s,dt){
  const r=s.plasmaWatch;
  if(e.plasmaBattery){
-  if(shellBatteryAwake(r)&&dist(e.pos,flight.pos)<1450)updateDefenseBattery(e,flight,dt);
+  if(shellBatteryAwake(r))updateSphereBattery(e,dt,plasmaPlatformGun(e));
   return true;
  }
  if(!e.plasmaGuard)return null;

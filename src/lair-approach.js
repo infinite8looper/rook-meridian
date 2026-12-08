@@ -11,6 +11,20 @@ function plasmaWatch(s){
  if(!p.mission?.lairChart||s.leg!=='cellRaid')return null;
  return s.plasmaWatch??={clock:0,calls:[],heard:[]};
 }
+function lairScore(s){
+ const rescue=s?.colonyRescue;
+ if(rescue){
+  if(rescue.victory)return 'victory';
+  if(rescue.heard.includes('owe'))return 'lairRelief';
+  return rescue.clock>=1?'lairBattle':'chase';
+ }
+ const raid=s?.plasmaWatch;
+ if(!raid)return null;
+ if(raid.inside)return 'plasmaDanger';
+ if(raid.exitAt!=null)return 'chase';
+ if(raid.heard.includes('awake'))return 'lairBattle';
+ return raid.heard.includes('flank')?'lairChallenge':'plasmaDanger';
+}
 // The launch volume has no stellar light source. A green ambient bath and
 // intermittent light scattered by the moving cloud pick out the hull.
 const plasmaCloudProfile='Silent plasma bank';
@@ -38,21 +52,69 @@ const plasmaCloudLighting={
    [{axis:weather.axis,rgb:V.mul(weather.flashColor,weather.power)}]:[]};
  }
 };
-const plasmaEscortShield=150;
+const plasmaReturnWingFixes=[[-1420,-501,-1377],[-1020,-504,-1385]];
+const plasmaReturnHeadings=[[-.0091,-.0017,.9993,.0376],[-.0091,-.0022,.9992,.0376]];
 function buildPlasmaEscorts(){
- const heading=tidehavenBearing([.7809,0,.6247,0]);
+ const returning=lairState().plasmaWatch.exitAt!=null;
  for(const [i,role] of ['kade','ward'].entries()){
-  rescueActor(role,i?'Ellis Ward':'Nami Kade',i?5:6,plasmaPoint(...plasmaWingFixes[i]),i?830:900,false,{...heading,shield:plasmaEscortShield});
+  const q=returning?plasmaReturnHeadings[i]:[.7809,0,.6247,0];
+  const frame=tidehavenBearing(q.map(n=>n/Math.hypot(...q))),level=V.basis(frame.yaw,frame.pitch);
+  const up=frame.position([0,1,0]),roll=Math.atan2(-V.dot(up,level[0]),V.dot(up,level[1]));
+  const fix=(returning?plasmaReturnWingFixes:plasmaWingFixes)[i];
+  spawnSphereEscort(role,i?'Ellis Ward':'Nami Kade',i?'Anubis':'Defender',plasmaPoint(...fix),{
+   plasmaEscort:true,yaw:frame.yaw,pitch:frame.pitch,roll
+  });
  }
 }
+function plasmaEscortVictim(e,r){
+ const returning=r.exitAt!=null;
+ if(returning?r.clock-r.exitAt>=15:r.revealAt==null||r.clock-r.revealAt<1)return null;
+ const watch=npcWeaponBank(e).targetWatch??={next:r.clock+Math.random(),role:null};
+ const isCandidate=q=>q&&!q.dead&&!q.docked&&q.plasmaGuard&&q.plasmaReturn===returning&&q.cloak<.1&&dist(q.pos,e.pos)<5000;
+ const old=watch.role&&expeditionShip(watch.role);
+ if(r.clock<=watch.next)return isCandidate(old)?old:null;
+ watch.next+=1+Math.floor(r.clock-watch.next);
+ const contacts=world.filter(isCandidate).slice(0,16);
+ // story_job_fighter_a tries its fighter tier before gunboats.
+ const fighters=contacts.filter(q=>!q.plasmaGunboat);
+ const selected=selectClampedPilotTarget(fighters.length?fighters:contacts,old,0,0,0);
+ watch.role=selected?.expeditionRole||null;return selected;
+}
 function movePlasmaEscort(e,s,dt){
- if(s.plasmaWatch.revealAt!=null&&s.plasmaWatch.clock-s.plasmaWatch.revealAt>=1){
-  const target=plasmaVictim(e,s);
-  if(target&&dist(e.pos,target.pos)>650){steerPatrol(e,target.pos,370,dt);return true}
-  return false;
+ const r=s.plasmaWatch,ward=e.expeditionRole==='ward';
+ if(r.exitAt!=null||r.revealAt==null||r.clock-r.revealAt<1){
+  // Both quick-follow orders after the lower lock name Juni's list.
+  if(r.exitAt!=null?r.clock-r.exitAt<2:r.clock<19){e.vel=[0,0,0];return true}
+  followWingSlot(e,dt,[ward&&r.exitAt==null?-20:20,0,-40]);
+  if(r.exitAt!=null){
+   // The common following offset still leaves two solid ships in the slot.
+   // Separate their clearance envelopes while preserving their shared course.
+   const other=expeditionShip(ward?'kade':'ward');
+   if(other){
+    const delta=V.sub(e.pos,other.pos),distance=V.len(delta),clear=vesselReach(e)+vesselReach(other);
+    if(distance<clear){
+     const normal=distance>1e-6?V.mul(delta,1/distance):V.mul(flight.direction[0],ward?1:-1);
+     e.pos=V.add(other.pos,V.mul(normal,clear));
+     const closing=V.dot(V.sub(e.vel,other.vel),normal);
+     if(closing<0)e.vel=V.sub(e.vel,V.mul(normal,closing));
+    }
+   }
+  }
+  return true;
  }
- if(s.plasmaWatch.clock<19){e.vel=[0,0,0];return true}
- followWingSlot(e,dt,[e.expeditionRole==='ward'?-20:20,0,-40]);return true;
+ const order=e.escortFit;
+ if(!order.divertComplete){
+  delete e.slotLeader;delete e.slotTime;
+  const lead=expeditionShip(ward?'shell-S-watch2-0':'shell-S-watch0-0');
+  if(lead){
+   const radius=1000+e.r+lead.r;
+   order.divertCruise??=dist(e.pos,lead.pos)-e.r-lead.r>1750;
+   if(!flyRecoveryGoto(e,lead.pos,radius,dt,false,order.divertCruise))return true;
+  }
+  order.divertComplete=true;advanceNpcCruise(e,0,false);
+ }
+ if(plasmaEscortVictim(e,r))return false;
+ coastRecoveryShip(e,dt);return true;
 }
 const plasmaCallSeconds={coast:10.64,weight:3.12,ferry:7.92,dropFix:7.68,flank:6.32,dropKade:4.08,
  dropEcho:9.68,shadow:5.68,pulse:6.64,awake:7.84,dropTop:9.28};
@@ -62,25 +124,35 @@ const plasmaRadioSeconds={...plasmaCallSeconds,
  kadeHull40:4.48,kadeHull10:4.32,coreSignal:4.24,coreLight:5.76,
  keelRead:3.04,keelGuard:3.44,holeRequest:6.24,holeAnswer:3.28};
 function updatePlasmaApproach(s,dt){
- const r=s.plasmaWatch;r.clock+=dt;
+ const r=s.plasmaWatch,chartedGuide=p.mission.lairChart>=2;r.clock+=dt;
  if(r.clock>=5)queueFlightOrders(r,'coast','weight','ferry','dropFix');
+ if(chartedGuide&&s.phase==='start'&&r.heard.includes('ferry'))cellPhase('approach');
  if(r.heard.includes('dropFix')&&r.foldAt==null){
-  r.foldAt=r.clock;soundAt('carrier-cloak',s.carrierPos||cellDrop());queueFlightOrders(r,'flank','dropKade');cellPhase('approach');
+  r.foldAt=r.clock;soundAt('carrier-cloak',s.carrierPos||cellDrop());queueFlightOrders(r,'flank','dropKade');
+  if(s.phase==='start')cellPhase('approach');else{buildPlasmaFeeds(s);save()}
  }
  if(r.foldAt!=null&&r.clock-r.foldAt>=5&&!p.mission.ferryClear){
   const carrier=world.find(q=>q.cellCarrier&&!q.dead);
   if(carrier){carrier.dead=true;world=world.filter(e=>e!==carrier)}
   p.mission.ferryClear=true;stationFerry('Omicron Minor');save();
  }
- if(s.phase==='approach'){
-  const gap=dist(flight.pos,lairCenter);
-  if(gap<=8500)queueFlightOrders(r,'dropEcho');
-  if(gap<=6000)queueFlightOrders(r,'shadow');
-  if(gap<=2700&&r.contactAt==null){
+ if(s.phase==='approach'||chartedGuide&&s.phase==='start'){
+  // Cnd_DistShip takes the two object origins. St02_lair_enter sits 100 m above the lair.
+  const fromEntrance=V.sub(flight.pos,chartedGuide?plasmaPoint(-1373,100,-1237):lairCenter);
+  const gapSq=V.dot(fromEntrance,fromEntrance);
+  const inside=radius=>chartedGuide?Math.fround(gapSq)<radius*radius:gapSq<=radius*radius;
+  if((!chartedGuide||r.heard.includes('dropKade'))&&inside(8500))queueFlightOrders(r,'dropEcho');
+  if(inside(6000))queueFlightOrders(r,'shadow');
+  if(r.contactAt==null&&inside(2700)){
    r.contactAt=r.clock;flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=0;
+   if(chartedGuide){
+    const mark=world.find(e=>e.expeditionMark==='Plasma survey fix');
+    if(mark){mark.dead=true;if(focusId===mark.id)focusId=null}
+    objectiveId=null;
+   }
    queueFlightOrders(r,'pulse','awake','dropTop');save();
   }
-  if(r.contactAt!=null&&r.revealAt==null&&r.heard.includes('pulse')&&gap<=3000){r.revealAt=r.clock;save()}
+  if(r.contactAt!=null&&r.revealAt==null&&r.heard.includes('pulse')&&dist(flight.pos,plasmaPoint(-1368,124,-1249))<3000){r.revealAt=r.clock;save()}
   if(r.revealAt!=null&&r.heard.includes('dropTop'))cellPhase('feeds');
  }
  playFlightOrders(r,lairTalk,plasmaRadioSeconds);

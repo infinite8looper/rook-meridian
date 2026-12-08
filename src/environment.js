@@ -288,7 +288,7 @@ function radarPosition(e){
  return [V.dot(delta,flight.direction[0])*scale,-V.dot(delta,flight.direction[2])*scale];
 }
 function sensorVisible(e){
- if(!e||e.dead||e.docked||e.kind==='decoy'||e.kind==='brokenRelay'||e.outerBattery!=null)return false;
+ if(!e||e.dead||e.docked||e.kind==='decoy'||e.kind==='brokenRelay'||e.outerBattery!=null||e.plasmaBattery)return false;
  if(e.cloak>=.99&&(e.silverPatrol!=null||e.heronPursuer||e.yardScreen||e.sundialScreen||e.cedarFleet||e.digInterdictor||e.plasmaGuard||e.colonyWatch!=null||e.ridgePatrol!=null||e.liftRaid!=null||e.gateRaid!=null||e.evacHeavy&&(p.mission?.expeditionState?.ridgeFlight||p.mission?.expeditionState?.liftRun||p.mission?.expeditionState?.gateSortie)||e.greyhavenExaminer||e.tidalPursuit||e.hiddenDefector||e.bellFoe||e.arrayAce||e.arrayEscort||e.prisonContact!=null))return false;
  const distance=dist(e.pos,flight.pos);
  if(e.prisonIceCell||e.juniperCell||e.mantleCell||e.outerRockCell)return distance<=Math.min(environment.sensorRange,e.id===focusId?2400:260+e.r);

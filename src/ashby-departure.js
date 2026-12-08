@@ -90,7 +90,7 @@ function outboundAshby(){
 function prepareAshbyTraffic(){
  // Patrol departs with licensed freighters. Keep authored ships and player aggression intact.
  for(const e of world){
-  if(e.kind==='traffic'&&e.personality==='merchant'&&!e.mission&&!e.gateWatch&&factionStanding(e.faction)<=-40)
+  if(e.kind==='traffic'&&e.personality==='merchant'&&!e.mission&&!e.gateWatch&&factionDisposition(factionStanding(e.faction))==='Hostile')
    e.faction='Universal Shipping';
  }
 }

@@ -399,7 +399,7 @@ function settleTobinStanding(){
  p.rank=Math.max(8,p.rank||1);
  for(const faction of ['Bounty Hunters Guild','Liberty Navy','Liberty Security Force','Liberty Police, Inc.','Mollys','Gaians','Outcasts'])p.rep[faction]=-90;
  for(const faction of ['Liberty Rogues','Bretonia Police','Bretonia Armed Forces'])p.rep[faction]=0;
- p.rep['Lane Hackers']=30;
+ p.rep['Lane Hackers']=p.arrivalStandings?20:30;
  log('Warrant circulated · Concord patrols and the Warrant Guild are hostile. Lantern Anchor offers shelter.');
 }
 function waitingForQuill(){return p.slot==='classic'&&p.chapter===4&&p.tobinGift&&belowDispatchRank(9)}

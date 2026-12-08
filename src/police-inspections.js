@@ -96,7 +96,7 @@ function findPoliceScan(){
   if(e.dead||e.mission||cargoDemandSlot(e)==null&&!(pirate&&e.ambientRaider))continue;
   if(!policeReach(e,shipContactRange)){e.policeSeen=false;continue}
   if(e.policeSeen||isHostile(e)||!policeReach(e,cargoScannerRange)||e.fleeing)continue;
-  if(pirate&&(factionStanding(e.faction)>=40||npcOpponent(e)||seniorPirate(e)))continue;
+  if(pirate&&(factionDisposition(factionStanding(e.faction))==='Friendly'||npcOpponent(e)||seniorPirate(e)))continue;
   const watch=p.policeWatch??={system:p.system,ships:{}};
   if(e.ambientRaider&&!e.pirateSlot){watch.nextRaider=(watch.nextRaider||0)+1;e.pirateSlot='raider/'+watch.nextRaider}
   watch.ships[cargoDemandSlot(e)]??={};e.policeSeen=true;
@@ -167,7 +167,7 @@ function updatePoliceInspection(dt){
   clearPoliceOrder();return;
  }
  if(order.phase==='hostile')return;
- if(isHostile(e)||order.pirate&&factionStanding(e.faction)>=40){clearPoliceOrder();return}
+ if(isHostile(e)||order.pirate&&factionDisposition(factionStanding(e.faction))==='Friendly'){clearPoliceOrder();return}
  if(order.phase==='collect')return;
  if(order.phase==='demand'&&!(p.cargo[order.good]>0)&&!(order.pirate&&pirateParcels(order).length)){clearPoliceOrder();save();return}
  order.remaining=Math.max(0,order.remaining-dt);
