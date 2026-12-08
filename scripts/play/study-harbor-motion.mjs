@@ -44,9 +44,10 @@ button{font:inherit;background:#243239;color:#fff;border:1px solid #718a94;borde
 </style><main><h1>Copperfield motion study</h1>
 <video controls muted playsinline preload="metadata" src="${movie}"></video>
 <div><button type="button" data-time="5.25">Bright bow at 5.25 s</button><button type="button" data-time="10.25">Dim bow at 10.25 s</button>
+<button type="button" data-time="11">Wave lifts recorder at 11 s</button><button type="button" data-time="20">Water settles at 20 s</button>
 <button type="button" data-step="-1">Previous frame</button><button type="button" data-step="1">Next frame</button></div>
 <details><summary>Watch the waterline close-up</summary><p>Follow the warm cabin windows down to their reflection. Watch the ripples break up the light below the cabin as the tug passes.</p><video controls muted playsinline preload="metadata" src="waterline.mp4"></video></details>
-<h2>Where to look</h2><p>Watch the open channel after the tug passes. Follow a highlight, then compare it with the fixed edge of the quay. At the bow, look for water pushed sideways. At the stern, watch what remains after the hull moves on.</p>
+<h2>Where to look</h2><p>Watch the brass wave recorder to the right of center. The tug passes in front of it, its stern clears, then the spreading wake lifts one edge of the float. Follow its mast and its reflection until ordinary harbor motion resumes.</p>
 <img class="location" src="sample-lines.png" alt="First frame of the apron view, with sample lines in gold across the open channel, blue across the tug route and pink on the quay floor.">
 <h2>Motion through time</h2><p>Each row samples the same 128 pixels from one movie frame. Time runs downward from 0 to ${((count-1)/hz).toFixed(2)} seconds. Slanted streaks show features crossing the line. A fixed edge draws a vertical streak. These traces show changes in the image. Water speed requires a separate measurement.</p>
 <div class="traces">${figures}</div>

@@ -95,7 +95,7 @@ function prepareAtmosphere(image,profile,seed,continuousTraffic=false){
   }
  }
  const water=preparePortWater(base,profile,seed);
- if(water&&boat?.wakeRefraction)water.wake=prepareHarborWake(water,boat);
+ if(water&&boat?.wakeRefraction)water.wake=prepareHarborWake(water,boat,continuousTraffic);
  let band=null,background=canvas;
  if(boat){
   background=motionCanvas(image.width,image.height);
@@ -449,6 +449,8 @@ function paintHarborVessel(scene,time,g){
  const {boat:b,sx,sy,band}=scene,p=harborVesselPose(b,time,scene.water),ink=band.waterInk;
  ink.clearRect(0,0,band.wash.width,band.wash.height);ink.save();ink.translate(0,-band.top);ink.scale(sx,sy);
  if(scene.surfaceFlight)paintHarborAircraftOnWater(scene,time,ink);
+ const gauge=scene.continuousTraffic?copperfieldGaugePose(scene.water,time):null;
+ if(gauge)paintCopperfieldGaugeWater(ink,scene.water,gauge,time);
  if(p&&scene.water){
   const vertices=b.outline.map(([x,y])=>{
    const point=harborWaterline(b,p,[x,y]),foot=harborWaterline(b,p,[x,harborHullDepth(b,x)]);
@@ -466,6 +468,9 @@ function paintHarborVessel(scene,time,g){
   ink.drawImage(water.mask,water.x,water.y-band.top);ink.restore();
   g.save();g.beginPath();g.rect(water.x,water.y,water.width,water.height);g.clip();g.drawImage(band.wash,0,band.top);g.restore();
  }else g.drawImage(band.wash,0,band.top);
+ if(gauge){
+  g.save();g.scale(sx,sy);paintCopperfieldGauge(g,gauge);g.restore();
+ }
  if(b.stack)paintCopperfieldTugSteam(g,b,scene.water,time,sx,sy);
  if(!p)return;
  const {tile}=b,x=p.x*sx,y=p.y*sy;

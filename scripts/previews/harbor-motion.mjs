@@ -67,7 +67,7 @@ export function verifyCopperfieldPass(movie,dir,hz){
  const options={cwd:dir,encoding:'utf8',timeout:30000};
  execFileSync('ffmpeg',['-nostdin','-v','error','-y','-i','wake-on.png','-vf','crop=126:46:640:456,scale=63:23',
   '-frames:v','1','wheelhouse.pgm'],options);
- const filter=[`select=not(mod(n\\,${hz}))`,'crop=1020:154:170:408','scale=510:77',
+ const filter=['trim=end=12',`select=not(mod(n\\,${hz}))`,'crop=1020:154:170:408','scale=510:77',
   'find_rect=object=wheelhouse.pgm:threshold=0.4:ymin=10:ymax=38','metadata=print:key=lavfi.rect.x:file=-'].join(',');
  const report=execFileSync('ffmpeg',['-nostdin','-v','error','-i',path.resolve(movie),'-an','-vf',filter,'-f','null','-'],options);
  const positions=Array.from(report.matchAll(/lavfi\.rect\.x=(\d+)/g),m=>2*Number(m[1]));
@@ -133,6 +133,34 @@ export async function captureDimBow(evaluate,send,dir){
  }
 }
 
+// Keep the whole moving water and ship in both frames. Disconnect only
+// the four supports of the recorder from the local wake elevation.
+export async function captureCopperfieldGauge(evaluate,send,dir,seconds){
+ const response=await evaluate(`(()=>{
+  const w=dockVista.camera.atmosphere.water,t=dockVista.elapsed;
+  if(!w.wake?.elevation)throw Error('Missing free-surface height at the gauge');
+  const loaded=copperfieldGaugePose(w,t),height=w.wake.elevation;
+  try{
+   w.wake.elevation=null;
+   const ambient=copperfieldGaugePose(w,t);
+   return {lift:loaded.center[1]-ambient.center[1],tilt:V.len(V.sub(loaded.axes[1],ambient.axes[1]))};
+  }finally{w.wake.elevation=height}
+ })()`);
+ if(seconds!==11){
+  if(response.lift!==0||response.tilt!==0)throw Error('Unexpected wake at the gauge at '+seconds+' s');
+  return;
+ }
+ if(response.lift<.05||response.tilt<.03)throw Error('The passing crest missed the gauge at '+seconds+' s');
+ await harborStill(send,dir,'gauge-wash.png');
+ await evaluate('const gaugeElevation=copperfieldWakeElevation;true');
+ try{
+  await evaluate('copperfieldWakeElevation=()=>0;drawWakeReview(wakeReviewSlopes);true');
+  await harborStill(send,dir,'gauge-ambient.png');
+ }finally{
+  await evaluate('copperfieldWakeElevation=gaugeElevation;drawWakeReview(wakeReviewSlopes);true');
+ }
+}
+
 function verifyWaterlinePatch(movie,dir,rect,off,minimum,label,on='wake-on.png',time=6){
  // Compare the same game time to both stills only where the effect was visible.
  function waterline(file,time){
@@ -166,4 +194,7 @@ export function verifyCopperfieldMirror(movie,dir){
 
 export function verifyDimBow(movie,dir){
  return verifyWaterlinePatch(movie,dir,'80:40:424:504','dim-bow-off.png',12,'dim bow pressure ridge','dim-bow-on.png',10.25);
+}
+export function verifyCopperfieldGauge(movie,dir){
+ return verifyWaterlinePatch(movie,dir,'70:84:790:425','gauge-ambient.png',20,'wake response at the gauge','gauge-wash.png',11);
 }

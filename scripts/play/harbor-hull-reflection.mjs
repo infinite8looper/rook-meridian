@@ -116,7 +116,13 @@ try{
       assert.equal(againOff[k+c],off[k+c],'Cold Continue changed the wake-off hull');
      }
     }
-    receipt.shots[label].reloadIdentical=true;
+    // In this fixed apron view the recorder and its broken reflection are
+    // clear of the tug's mirror. Check its own receiving patch after reload.
+    for(let y=425;y<515;y++){
+     const at=3*(y*width+790),end=at+3*70;
+     assert.ok(again.subarray(at,end).equals(on.subarray(at,end)),'Cold Continue changed the wave recorder');
+    }
+    receipt.shots[label].reloadIdentical=true;receipt.shots[label].gaugeRestored=true;
    }else{
     assert.ok(on.equals(pixels(pathname(label+'-repeat'))),'Restoring wake contribution failed');
     const result=compare(on,pixels(pathname(label+'-off')),pose);

@@ -129,15 +129,15 @@ function portWaterWave(x,y,time,survey,center,phase,field){
 }
 // Surveyed broadside route. At each former stern position the two wake arms
 // propagate across the channel. Store the surface slopes for both renderers.
-function prepareHarborWake(w,boat){
+function prepareHarborWake(w,boat,measureHeight=false){
  const width=Math.ceil(w.width/(2*w.sx)),height=Math.ceil(w.height/w.sy);
  const data=new Uint8Array(width*height*2);
- return {boat,width,height,data,active:false};
+ return {boat,width,height,data,elevation:measureHeight?new Float32Array(width*height):null,active:false};
 }
 function updateHarborWake(w,time){
  const wake=w.wake,{boat,width,height,data}=wake;
  const left=w.x/w.sx,top=w.y/w.sy,cellX=w.width/(w.sx*width),cellY=w.height/(w.sy*height);
- data.fill(128);wake.active=false;
+ data.fill(128);wake.elevation?.fill(0);wake.active=false;
  let newer=null;
  for(let age=0;age<=14;age+=.5){
   const pose=harborVesselPose(boat,time-age,w);
@@ -163,6 +163,12 @@ function updateHarborWake(w,time){
      const i=2*(row*width+col);
      data[i]=128+Math.round(127*strength*boat.bowDirection*(.85*trough+.15*crest));
      data[i+1]=128+Math.round(127*strength*Math.sign(cross)*crest);
+     if(wake.elevation){
+      // Free-surface displacement in metres. The same diverging shoulder
+      // that changes the optical slopes lifts the near side of a float.
+      const rim=shoulder*(1-smoothStep(clamp((edge-.65)/.35,0,1)));
+      wake.elevation[i/2]=.46*strength*(rim+.40*interior*Math.sin(2.8*t-.049*cross*cross/(size*(spread+size))));
+     }
      wake.active=true;
     }
    }
@@ -195,6 +201,7 @@ function addHarborBowWave(w,time){
    const i=2*(col+row*width);
    data[i]=clamp(data[i]+Math.round(70*dir*slope),0,255);
    data[i+1]=clamp(data[i+1]+Math.round(124*Math.sign(cross)*slope),0,255);
+   if(w.wake.elevation)w.wake.elevation[i/2]+=.22*gain*Math.exp(-u*u);
    w.wake.active=true;
   }
  }

@@ -1,4 +1,4 @@
-import {cueHarborCrossing,captureCopperfieldWake,captureDimBow,verifyCopperfieldWake,verifyCopperfieldBow,verifyCopperfieldMirror,verifyDimBow,verifyCopperfieldPass,verifyCopperfieldCadence,verifyHarborMotion,verifyHarborLight} from './previews/harbor-motion.mjs';
+import {cueHarborCrossing,captureCopperfieldWake,captureDimBow,captureCopperfieldGauge,verifyCopperfieldGauge,verifyCopperfieldWake,verifyCopperfieldBow,verifyCopperfieldMirror,verifyDimBow,verifyCopperfieldPass,verifyCopperfieldCadence,verifyHarborMotion,verifyHarborLight} from './previews/harbor-motion.mjs';
 import {audioPreviews} from './previews/parts.mjs';
 import {workshopFilm} from './previews/workshop-films.mjs';
 import {CaptureCommandTimeout,captureStill} from './previews/browser-retry.mjs';
@@ -350,6 +350,7 @@ async function capture(name,url,take){
     const {data}=await send('Page.captureScreenshot',lossless?{format:'png'}:{format:'jpeg',quality:93});
     await writeFile(path.join(dir,String(i).padStart(3,'0')+'.'+imageExt),Buffer.from(data,'base64'));
     if(name==='copperfield-harbor-watch'&&i===6*hz)await captureCopperfieldWake(evaluate,send,dir);
+    if(name==='copperfield-harbor-watch'&&[2,11,20].some(t=>i===t*hz))await captureCopperfieldGauge(evaluate,send,dir,i/hz);
     if(name==='copperfield-harbor-watch'&&i===Math.round(10.25*hz))await captureDimBow(evaluate,send,dir);
    }
    const result=await film.finish();
@@ -365,6 +366,7 @@ async function capture(name,url,take){
     verifyHarborMotion(file);verifyHarborLight(file,name);
     if(name==='copperfield-harbor-watch'){
      console.log('Verified cabin movement on '+verifyCopperfieldCadence(file)+' of 59 adjacent frame pairs');
+     console.log('Verified the passing wash moves the recorder in '+verifyCopperfieldGauge(file,dir)+' encoded pixels');
      console.log('Tracked the tug across '+verifyCopperfieldPass(file,dir,hz)+' horizontal pixels in eleven seconds');
      console.log('Verified tug refraction in '+verifyCopperfieldWake(file,dir)+' encoded waterline pixels');
      console.log('Verified breaking bow wave against '+verifyCopperfieldBow(file,dir)+' live comparison pixels');
