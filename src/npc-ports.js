@@ -26,9 +26,10 @@ function updatePortDeparture(dt){
  const relief=p.paleRepairs&&p.system==='California'&&p.port==='Willard Research Station';
  const silver=surveyedSilentArch()&&p.port==='Ryuku Base';
  const spire=chartedBrassSpire()&&p.port==='Kyoto Base';
- const ring=p.planetRingSurvey&&p.system==='Omicron Gamma'&&p.port==='Crete';
+ const ring=p.port&&world.find(e=>e.planetRing&&e.name===p.port);
  if(!request&&!mine&&!relief&&!spire&&!silver&&!ring)return;
- const port=request?getE(request.port):ring?laneRoutePort('Crete'):relief?defenseStation():silver?laneRoutePort('Ryuku Base'):spire?yardPort():bellPort();if(!port||port.name!==p.port){clearPortRequest();return;}
+ const port=request?getE(request.port):ring||(relief?defenseStation():silver?laneRoutePort('Ryuku Base'):spire?yardPort():bellPort());
+ if(!port||port.name!==p.port){clearPortRequest();return;}
  worldClock+=dt;updateMineWatch(dt);
  for(const npc of world){
   if(npc.dead||npc.mineWatchSlot!=null)continue;

@@ -30,7 +30,10 @@ const builtGateTrails={
 const builtGateBatteries={};
 function armedDockSolar(e){return e?.ringBattery||(surveyedBuiltGate(e)?e.builtGate:null)}
 function builtGateGunMounts(e,all=false){
- if(e.ringBattery)return all||!e.fittingHealth?planetRingGunMounts:planetRingGunMounts.filter(m=>e.fittingHealth[m.key]!==0);
+ if(e.ringBattery){
+  const mounts=e.ringBattery.mounts;
+  return all||!e.fittingHealth?mounts:mounts.filter(m=>e.fittingHealth[m.key]!==0);
+ }
  const load=e.builtGate.loadout,grades=builtGateGrades[load];if(!grades)return [];
  const mounts=builtGateBatteries[load]??=builtGateGunSeats.map(([point,up,front,yaw],slot)=>{
   const grade=+grades[slot],munitionHull=[81.5,102,158,263.5][grade],hitPoints=[4800,6576,12312,23076][grade];
@@ -52,7 +55,7 @@ function builtGateGunPose(e,m,scale=1){
 }
 function visitBuiltGateGuns(e,r,scale=1){
  if(e.ringBattery){
-  for(const m of planetRingGunMounts){
+  for(const m of builtGateGunMounts(e,true)){
    const q=builtGateGunPose(e,m,scale);
    r.mesh('planet ring turret foundation',()=>Models.builtGateGun('ring foundation'),q.seat,scale,q.base);
   }

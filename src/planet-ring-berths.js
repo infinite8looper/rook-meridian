@@ -33,9 +33,9 @@ function reservePlanetRing(port,duration,slot){
  (port.planetRingCycles??={})[slot]={from,start:worldClock,until:worldClock+duration+.8};
 }
 function planetRingAudioState(){
- if(!p?.planetRingSurvey||p.system!=='Omicron Gamma'||mode!=='flight'&&mode!=='approach'||warp||transit)return null;
- const port=laneRoutePort('Crete');
- if(!port?.planetRingCycles||dist(port.landingRing,flight.pos)>1550)return null;
+ if(!p||mode!=='flight'&&mode!=='approach'||warp||transit)return null;
+ const port=world.find(e=>e.planetRingCycles&&dist(e.landingRing,flight.pos)<1550);
+ if(!port)return null;
  const b=planetRingFrame(port),states=[];
  for(const slot of [0,1]){
   const cycle=port.planetRingCycles[slot];if(!cycle)continue;
@@ -74,13 +74,25 @@ function planetRingDockPose(route,age){
  return moving<route.receive.duration?playerLanePose(route.receive,moving):playerLanePose(route.final,moving-route.receive.duration);
 }
 function rememberPlanetRingPort(){
- if(p.system!=='Omicron Gamma'||!p.planetRingSurvey)return;
- const port=laneRoutePort('Crete');if(!port?.planetRing)return;
- p.planetRingVisit={visitors:saveCobaltVisitors(port),doors:Object.entries(port.planetRingCycles||{}).filter(([slot,cycle])=>worldClock<cycle.until||planetRingOpening(port,slot)>0).map(([slot,cycle])=>
-  [Number(slot),{from:cycle.from,start:cycle.start-worldClock,until:cycle.until-worldClock}])};
+ const visits={};
+ for(const port of world){
+  if(!port.planetRing)continue;
+  const visitors=saveCobaltVisitors(port),doors=[];
+  for(const [slot,cycle] of Object.entries(port.planetRingCycles||{})){
+   if(worldClock<cycle.until||planetRingOpening(port,slot)>0)doors.push([Number(slot),{
+    from:cycle.from,start:cycle.start-worldClock,until:cycle.until-worldClock}]);
+  }
+  if(visitors.length||doors.length)visits[port.ringBattery.id]={visitors,doors};
+ }
+ if(Object.keys(visits).length)p.planetRingVisits=visits;else delete p.planetRingVisits;
+ delete p.planetRingVisit;
 }
 function restorePlanetRingPort(){
- const port=laneRoutePort('Crete'),visit=p.planetRingVisit;if(!port?.planetRing||!visit)return;
- restoreCobaltVisitors(port,visit.visitors);
- port.planetRingCycles=Object.fromEntries((visit.doors||[]).map(([slot,c])=>[slot,{from:c.from,start:worldClock+c.start,until:worldClock+c.until}]));
+ for(const port of world){
+  if(!port.planetRing)continue;
+  const visit=p.planetRingVisits?.[port.ringBattery.id]||(p.system==='Omicron Gamma'&&p.planetRingVisit);
+  if(!visit)continue;
+  restoreCobaltVisitors(port,visit.visitors);
+  port.planetRingCycles=Object.fromEntries((visit.doors||[]).map(([slot,c])=>[slot,{from:c.from,start:worldClock+c.start,until:worldClock+c.until}]));
+ }
 }

@@ -14,7 +14,7 @@ test('Copperfield keeps both source ring positions and headings, four station fi
  const point=(x,z)=>[x+41203,50,z+37199];
  const ringFits=(body,x,z,yaw,radius)=>{
   const b=berthFrame(body),localSun=V.unit(V.sub(copperfieldSun.pos,b.mouth)),normal=V.unit(V.sub(b.mouth,body.pos));
-  return body.r===radius&&dist(b.mouth,point(x,z))<1e-6&&dist(b.axis,V.basis(yaw*Math.PI/180)[2])<1e-7&&
+  return body.r===radius&&dist(b.ringCenter,point(x,z))<1e-6&&dist(b.axis,V.basis(yaw*Math.PI/180)[2])<1e-7&&
    V.dot(localSun,normal)>.45&&dist(body.pos,b.inside)>body.r+60;
  };
  const planets=world.filter(e=>e.kind==='planet'),relays=world.filter(e=>e.kind==='lane'),routes=new Set(relays.map(r=>r.laneRoute));

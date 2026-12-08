@@ -13,9 +13,11 @@ const planetRingGunSpec={name:'Small station turret Mk III',grade:3,kind:'laser'
 const planetRingGunMounts=planetRingGunSeats.map(([point,up,front,yaw],slot)=>({
  point,base:lookAt([0,0,0],front,1,up).basis,yaw,slot,key:'t'+slot,label:'Turret '+(slot+1),spec:planetRingGunSpec,turret:true
 }));
-function fitPlanetRingBattery(port){
+const planetRingOutfits={pi:planetRingGunMounts};
+function fitPlanetRingBattery(port,id='Hi02_dock_ring_1',crew='hardest',issuer='pi'){
  const frame=planetRingFrame(port);
- port.ringBattery={id:'Hi02_dock_ring_1',crew:'hardest',origin:frame.ringCenter,basis:frame.basis,bound:frame.bound};
+ const mounts=planetRingOutfits[issuer]??=planetRingGunMounts.map(m=>({...m,spec:{...m.spec,trail:builtGateTrails[issuer]}}));
+ port.ringBattery={id,crew,mounts,origin:frame.ringCenter,basis:frame.basis,bound:frame.bound};
  port.damageId='ring/'+port.ringBattery.id;port.faction=port.owner;
  restoreBuiltGateCases(port);
 }

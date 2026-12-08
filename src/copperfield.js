@@ -14,8 +14,8 @@ const copperfieldStations=[
  ['Konstanz Border Station',-32562,87865,40],['Darmstadt Depot',60215,-16859,0]
 ];
 const copperfieldWorlds=[
- {name:'Stuttgart',pos:[20577,0,-43746],ring:[20991,0,-40651],yaw:7,r:3000,horizon:39000,type:'terran',up:[.107,.789,.606],spin:.001},
- {name:'Baden-Baden',pos:[33263,0,45624],ring:[31336,0,44753],yaw:-115,r:2000,horizon:26000,type:'ocean',up:[-.353,.789,-.504],spin:.002}
+ {name:'Stuttgart',pos:[20577,0,-43746],ring:[20991,0,-40651],yaw:7,r:3000,horizon:39000,type:'terran',up:[.107,.789,.606],spin:.001,clearance:65,battery:'Rh03_01_docking_ring',crew:'hardest',trail:'rh'},
+ {name:'Baden-Baden',pos:[33263,0,45624],ring:[31336,0,44753],yaw:-115,r:2000,horizon:26000,type:'ocean',up:[-.353,.789,-.504],spin:.002,clearance:110,battery:'Rh03_02_docking_ring',crew:'easiest',trail:'co'}
 ];
 const copperfieldSatellites=[
  {name:'Rimeglass',pos:[-40278,0,-40000],r:2000,type:'ice'},
@@ -27,6 +27,7 @@ const copperfieldSun={name:'Copperfield primary',pos:copperfieldPoint([0,0,0]),r
 
 function placeCopperfield(restore,arrival){
  if(!p.copperfieldSurvey&&(p.mission||restore&&p.loc&&!p.port&&!arrival))return;
+ if(!p.mission&&(arrival||!restore&&(!p.loc||p.port)))p.copperfieldBerths=1;
  p.copperfieldSurvey=1;
  for(const [name,x,z,yaw] of copperfieldStations){
   const port=laneRoutePort(name);
@@ -35,12 +36,18 @@ function placeCopperfield(restore,arrival){
  for(const def of copperfieldWorlds){
   const body=laneRoutePort(def.name),center=copperfieldPoint(def.pos),ring=copperfieldPoint(def.ring);
   const axis=V.basis(def.yaw*Math.PI/180)[2],reach=dist(center,ring),altitude=reach-def.r;
-  const up=V.unit(def.up);
-  // Preserve the source clearance and actual docking normal. Grow the sphere
-  // below the routes, where it can fill the windshield without burying relays.
-  Object.assign(body,{r:def.horizon,scale:def.horizon,pos:V.sub(ring,V.mul(up,def.horizon+altitude)),
+  const up=V.unit(def.up),expanded=!!p.copperfieldBerths;
+  // Both physical ring centers sit on the retail chart. Seat the larger globes
+  // below the open lower leaves, preserving clearance under both approach lanes.
+  Object.assign(body,{r:def.horizon,scale:def.horizon,pos:V.sub(ring,V.mul(up,def.horizon+altitude+(expanded?def.clearance:0))),
    landingRing:ring,orbitalChart:{origin:V.sub(ring,V.mul(axis,reach)),axis,mouthRadius:reach,body:def.r},
    texture:def.type,spinRate:def.spin});
+  if(expanded){
+   const basis=lookAt([0,0,0],axis).basis;
+   body.planetRing=true;
+   body.landingRing=mountToWorld([planetRingSockets[0],-1.133,88.219],ring,basis,1);
+   fitPlanetRingBattery(body,def.battery,def.crew,def.trail);
+  }
  }
  for(const moon of copperfieldSatellites)add('planet',moon.name,copperfieldPoint(moon.pos),{
   r:moon.r,scale:moon.r,texture:moon.type,uninhabited:true,spin:0,spinRate:0});

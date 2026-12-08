@@ -153,9 +153,9 @@ function documentationPreview(scene,pointShip){
   flight.view='cockpit';return frame;
  }
  if(scene.planetRing){
-  p=newPilot('free');p.system='Omicron Gamma';p.rep.Corsairs=60;spawnLocal();enterFlight();
-  const port=laneRoutePort('Crete'),berth=berthFrame(port);
-  if(!port.planetRing)throw Error('Golden Hollow has no dual landing berth');
+  p=newPilot('free');p.system=scene.system||'Omicron Gamma';p.rep.Corsairs=60;spawnLocal();enterFlight();
+  const port=laneRoutePort(scene.port||'Crete'),berth=berthFrame(port);
+  if(!port.planetRing)throw Error('Missing double berth at '+port.name);
   focusId=port.id;flight.vel=[0,0,0];flight.speed=flight.throttle=0;
   if(scene.planetRing==='cockpit'){
    flight.pos=berth.exit.slice();pointShip(V.mul(berth.axis,-1));keyFlight('F3',{});
@@ -168,7 +168,7 @@ function documentationPreview(scene,pointShip){
   // the port traffic controller to move the doors and fly the approach.
   const npc=world.find(e=>e.regionalSlot===1),other=berthFrame(port,{harborBay:1});
   npc.pos=other.exit.slice();npc.vel=[0,0,0];queueNpcBerth(npc,port,true);
-  if(npc.npcPort?.phase!=='approach')throw Error('Golden Hollow traffic missed its clearance');
+  if(npc.npcPort?.phase!=='approach')throw Error('Traffic missed its clearance at '+port.name);
   flight.pos=mountToWorld([-254,120,550],berth.ringCenter,berth.basis,1);
   pointShip(V.unit(V.sub(mountToWorld([0,0,43],berth.ringCenter,berth.basis,1),flight.pos)));
   if(flight.view!=='chase')changeView();
