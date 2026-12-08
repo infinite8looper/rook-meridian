@@ -93,7 +93,7 @@ function drawRiftFixedRock(e,r,camera,settings){
  // Dither only the outer half-cube so background stars and more distant cards
  // pass the same depth test in the spaces between fading mesh pixels.
  if(opacity<1&&r.gl)r.gl.uniform1f(r.loc(r.geo,'meshDissolve'),1-opacity);
- if(e.riftSpike)r.mesh('rift mine spike',Landmarks.riftSpike,e.pos,e.scale,e.riftAxes,17);
+ if(e.riftSpike)r.mesh(e.mineField===newgateField?'custody perimeter spike':'rift mine spike',()=>asteroidTemplate(e),e.pos,e.scale,e.riftAxes,17);
  else if(e.ice)r.mesh('ice'+e.model,()=>asteroidTemplate(e),e.pos,e.scale,e.riftAxes,10,'#ffffff','art/orbital-ice.webp');
  else r.mesh('r'+e.model,()=>asteroidTemplate(e),e.pos,e.scale,e.riftAxes,3);
  if(opacity<1&&r.gl)r.gl.uniform1f(r.loc(r.geo,'meshDissolve'),0);

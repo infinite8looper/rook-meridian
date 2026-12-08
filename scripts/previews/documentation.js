@@ -93,6 +93,20 @@ function documentationPreview(scene,pointShip){
   if(ui.querySelectorAll('button.quiet-seat').length!==count||new Set(quietOccupants().map(q=>q.seat)).size!==count)throw Error('Incomplete '+p.port+' bar population');
   return ()=>{};
  }
+ if(scene.newgateBerths){
+  p=newPilot('free');p.system='Manchester';p.port=null;spawnLocal();enterFlight();
+  const prison=laneRoutePort('BPA Newgate');if(!prison?.newgatePrison)throw Error('Missing surveyed prison');
+  flight.pos=mountToWorld([-510,145,355],prison.pos,V.basis(prison.yaw),1);flight.vel=[0,0,0];flight.speed=flight.throttle=0;flight.view='cockpit';focusId=prison.id;
+  pointShip(V.unit(V.sub(prison.pos,flight.pos)));populateRiftMineCells();showHUD();renderFlightFrame(0);return ()=>renderFlightFrame(0);
+ }
+ if(scene.newgateChannel){
+  p=newPilot('free');p.system='Manchester';p.port=null;spawnLocal();enterFlight();
+  flight.pos=V.add(newgatePass.pos,V.mul(newgateAxis,670));populateRiftMineCells();
+  const edge=[...flight.riftMines].sort((a,b)=>dist(a.pos,flight.pos)-dist(b.pos,flight.pos))[0];
+  if(!edge||dist(edge.pos,flight.pos)<175)throw Error('Missing clear custody channel');
+  focusId=edge.id;flight.vel=[0,0,0];flight.speed=flight.throttle=0;flight.view='cockpit';pointShip(V.unit(V.sub(edge.pos,flight.pos)));
+  showHUD();renderFlightFrame(0);return ()=>renderFlightFrame(0);
+ }
  if(scene.ironmereField){
   p=newPilot('free');p.system='Manchester';p.port=null;spawnLocal();enterFlight();
   const field=scene.ironmereField==='north'?verdantNorthIce:scene.ironmereField==='south'?verdantSouthIce:ironmereIce;

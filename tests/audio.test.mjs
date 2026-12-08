@@ -238,3 +238,19 @@ test('the lair score holds through nearby threats and both ensembles play the th
  notes.length=0;for(let i=1;i<600;i++)tick(90+i*.05,'lairRelief');
  assert.deepEqual([...new Set(notes.map(([v])=>v))].sort(),['cello','clarinet','harp','horn']);
 });
+
+test('Golden Harbor field uses its sampled quartet and releases it for battle, landing and the public room',()=>{
+ const {run,notes,advance}=audio(true);run("AudioDeck.setSystem('Manchester','Bretonia')");
+ let time=1;
+ function hear(state){
+  notes.length=0;
+  for(let i=0;i<210;i++){advance(time);time+=.1;run('AudioDeck.tick(.1,'+JSON.stringify(state)+')')}
+  return new Set(notes.map(n=>n[0]));
+ }
+ const quartet=new Set(['cello','pizz','clarinet','frame']);
+ assert.deepEqual(hear({mode:'flight',newgateMusic:true}),quartet);
+ assert.ok(hear({mode:'flight',newgateMusic:true,combat:true}).has('drum'));
+ assert.deepEqual(hear({mode:'flight',newgateMusic:true,combatCleared:true}),quartet);
+ assert.notDeepEqual(hear({mode:'cinematic'}),quartet);
+ assert.notDeepEqual(hear({mode:'dock',room:'concourse'}),quartet);
+});

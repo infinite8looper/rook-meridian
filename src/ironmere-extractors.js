@@ -19,10 +19,14 @@ function independentExtractionPilot(){return p.mission?.source!=='story'&&(p.slo
 function placeIronmereExtractors(restore,arrival){
  if(!independentExtractionPilot())return;
  if(!p.ironmereExtractionSurvey&&restore&&!arrival&&(p.loc||p.port))return;
- if(!restore||arrival||!p.loc&&!p.port){p.ironmereCarbonSurvey=1;p.ironmereWaterSurvey=1}
+ if(!restore||arrival||!p.loc&&!p.port){p.ironmereCarbonSurvey=1;p.ironmereWaterSurvey=1;p.newgateFieldSurvey=1}
  p.ironmereExtractionSurvey=1;
  // The first station endpoint of the freight path was previously a compressed
  // stand-in. Keep older pilots on their saved chart until a system crossing.
+ if(p.newgateFieldSurvey){
+  placeSurveyPorts([['BPA Newgate',3572,30750,-45]]);
+  Object.assign(laneRoutePort('BPA Newgate'),{newgatePrison:true,r:600,scale:1});
+ }
  placeSurveyPorts([['Birmingham Station',-2772,-29003,90]]);
  for(const s of ironmereExtractors)addFreightExcavator(s,{ironRig:s.slot,walkerRig:160+s.slot,
   faction:greyhavenMineOwner,walkerMineral:'Hydrocarbons'},{walkerFace:'ironmere-'+s.slot,

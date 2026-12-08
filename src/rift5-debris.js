@@ -47,9 +47,9 @@ function rift5SpokeAppearance(band,spoke,eye,maximum){
 }
 
 function drawRift5Bands(r,camera,bands=rift5IceBands){
- const img=Art.image(riftIceBelt);if(!img)return;
  const panels=[];
  for(const [i,band] of bands.entries()){
+  const path=band.atlas||riftIceBelt,img=Art.image(path);if(!img)continue;
   const cap=band===rift5IceBands[1]?rift5MineBandFraction(camera.eye):1;
   if(cap<.01)continue;
   const values=band.spokes.map(spoke=>rift5SpokeAppearance(band,spoke,camera.eye,cap));
@@ -71,7 +71,7 @@ function drawRift5Bands(r,camera,bands=rift5IceBands){
    // The source restarts the texture counter at each render-part boundary.
    const passOffset=left.outside&&right.outside?end-begin:0;
    const u=((k-begin+passOffset)%2)*.5;
-   const panel={riftBand:true,band:i,material:band,a,b,left,right,h,u,img,proj:{z:(qa[2]+qb[2])/2}};
+   const panel={riftBand:true,path,band:i,material:band,a,b,left,right,h,u,img,proj:{z:(qa[2]+qb[2])/2}};
    if(r.gl)panels.push(panel);else r.faces.push(panel);
   }
  }
@@ -90,14 +90,14 @@ function paintRift5Layers(r){
  r.riftBands=null;r.riftBatch=[];
  for(let i=0;i<layers.length;){
   const band=!!layers[i].riftBand;let end=i+1;
-  while(end<layers.length&&!!layers[end].riftBand===band)end++;
+  while(end<layers.length&&!!layers[end].riftBand===band&&layers[end].path===layers[i].path)end++;
   const group=layers.slice(i,end);
   if(band)paintRiftBandBatch(r,group);else paintRiftCardBatch(r,group);
   i=end;
  }
 }
 function paintRiftBandBatch(r,panels){
- const atlas=r.tex(riftIceBelt);if(!atlas)return;
+ const atlas=r.tex(panels[0].path||riftIceBelt);if(!atlas)return;
  const gl=r.gl,shader=r.riftBandShader??=r.makeRiftBand(),vertices=panels.length*6;
  if(!r.riftBandData||r.riftBandData.length<vertices*9)r.riftBandData=new Float32Array(Math.max(120*6,vertices)*9);let j=0;
  for(const panel of panels){

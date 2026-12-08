@@ -36,6 +36,7 @@ function placePassageCloud(zone){
  ].map(([x,z,r,edge,visibility])=>({pos:copperSurveyPoint(x,z),r,edge,visibility}));
 }
 function zoneDepth(z,pos){
+ if(z.newgate)return newgateField.contains(pos)?1:0;
  if(z.rift5Field)return z.rift5Field.contains(V.sub(pos,nativeWreckCharts[p.system].offset))?1:0;
  if(z.miningField?.excluded?.(pos,0))return 0;
  if(z.frostline)return insideFrostlineMines(frostlineMinefieldPoint(pos,z.origin))?1:0;
@@ -169,7 +170,7 @@ function setupEnvironment(){hazardZones=(EnvironmentZones[p.system]||[]).map(([n
  placeSternReckoningField();
  if(chartedIronmereCarbon())placeIronmereIce();
  placeFrontierMining();
- if(chartedRift41()||chartedRift5()||chartedOuterWrecks()&&nativeWreckCharts[p.system]?.fixedFields)setupRift41Minefields();
+ if(chartedNewgate()||chartedRift41()||chartedRift5()||chartedOuterWrecks()&&nativeWreckCharts[p.system]?.fixedFields)setupRift41Minefields();
 }
 function populateWickIce(zone){
  const rand=seeded(zone.name);

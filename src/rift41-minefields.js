@@ -31,13 +31,13 @@ function rift41Cube(center,empty=.2,angles=null){
 }
 const riftRowAxes=rift41Stencil.map(row=>riftRockBasis(row[1]));
 function riftFixedPiece(field,cube,center,key,i){
- const diameter=field.sizes[i],r=diameter?diameter/2:30.41;
+ const diameter=field.sizes[i],r=diameter?diameter/2:(field.spikeRadius||30.41);
  const stone=field.stones?.[i],axes=stone?.axes||riftRowAxes[i];
- const pos=mountToWorld(stone?.offset||rift41Stencil[i][0],center,cube.basis,200);
- const name=diameter?(field.rockName||(field.ice?'Glacial fragment':'Planetary fragment')):'Mined-out spike';
+ const pos=mountToWorld(stone?.offset||rift41Stencil[i][0],center,cube.basis,(field.grid||400)/2);
+ const name=diameter?(field.rockName||(field.ice?'Glacial fragment':'Planetary fragment')):field===newgateField?'Custody perimeter spike':'Mined-out spike';
  return {name,kind:'rock',pos,ice:!!diameter&&!!field.ice,rift5Field:!!field.ice,riftFill:field.fill,riftFixed:true,riftGlobalRock:!!field.global,
   riftCubeKey:key,riftCubeCenter:center,riftAxes:axes.map(axis=>worldWeaponAxis(axis,cube.basis)),
-  riftSpike:diameter?undefined:cube.id+'/'+i,fieldRock:true,ore:0,hp:Infinity,r,scale:r,model:(cube.id+i)%24};
+  mineField:diameter?undefined:field,riftSpike:diameter?undefined:cube.id+'/'+i,fieldRock:true,ore:0,hp:Infinity,r,scale:r,model:(cube.id+i)%24};
 }
 function buildRiftMineSpike({mesh,tube}){
  const spike=mesh(),axes=V.basis();
@@ -54,8 +54,12 @@ function buildRiftMineSpike({mesh,tube}){
  return spike;
 }
 function setupRift41Minefields(){
- const offset=nativeWreckCharts[p.system].offset;
- if(chartedRift5()){
+ const offset=chartedNewgate()?[0,0,0]:nativeWreckCharts[p.system].offset;
+ flight.riftFieldOffset=offset;
+ if(chartedNewgate()){
+  const zone={spec:newgateField,pos:newgateField.pos,r:newgateField.r,name:newgateField.name,kind:'minefield',newgate:true};
+  flight.riftFieldZones=[zone];hazardZones.push(zone);
+ }else if(chartedRift5()){
   flight.riftFieldZones=rift5Fields.map(field=>({name:field.name,kind:field.sizes.includes(0)?'minefield':'asteroid field',
    rift5Field:field,spec:field,pos:V.add(field.pos,offset),r:field.r}));
   hazardZones.push(...flight.riftFieldZones);
@@ -70,14 +74,22 @@ function setupRift41Minefields(){
  flight.riftResumeAt=simTime;flight.riftCells=new Map();flight.riftMines=new Set();delete flight.riftCellKey;delete flight.riftDust;
 }
 function populateRiftMineCells(ships=[flight,...world.filter(isFlightVessel)]){
- const visits=[],offset=nativeWreckCharts[p.system].offset;
+ const visits=[],offset=flight.riftFieldOffset;
  for(const ship of ships){
   if(ship.npcLane||ship===flight&&transit)continue;
   // Remote pilots need the whole mine's sensor and their collision hull.
   // Only the player also needs all the asteroid scenery to the fill distance.
   for(const z of flight.riftFieldZones){
    const reach=ship===flight?(z.spec.fill||1400):480+vesselReach(ship);
-   if(dist(ship.pos,z.pos)<z.r+reach)visits.push({z,at:V.sub(ship.pos,offset),reach});
+   if(dist(ship.pos,z.pos)>=z.r+reach)continue;
+   let at=V.sub(ship.pos,offset),extent=reach;
+   if(z.newgate){
+    // Rebuild the same cells anywhere in this streaming bucket, including
+    // immediately after Continue. The half-diagonal covers every observer.
+    at=at.map(n=>(Math.floor(n/100)+.5)*100);
+    extent+=50*Math.sqrt(3);
+   }
+   visits.push({z,at,reach:extent});
   }
  }
  const key=visits.map(v=>v.at.map(n=>Math.floor(n/100)).join('/')).join('|')||'away';
@@ -85,16 +97,16 @@ function populateRiftMineCells(ships=[flight,...world.filter(isFlightVessel)]){
  flight.riftCellKey=key;
  const active=new Set(),cells=flight.riftCells;
  for(const {z,at,reach} of visits){
-  const field=z.spec,origin=at.map(n=>Math.floor(n/400)),depth=Math.ceil(reach/400);
+  const field=z.spec,size=field.grid||400,origin=at.map(n=>Math.floor(n/size)),depth=Math.ceil(reach/size);
   for(let x=-depth;x<=depth;x++)for(let y=-depth;y<=depth;y++)for(let h=-depth;h<=depth;h++){
-   const center=[origin[0]+x,origin[1]+y,origin[2]+h].map(n=>(n+.5)*400);
+   const center=[origin[0]+x,origin[1]+y,origin[2]+h].map(n=>(n+.5)*size);
    if(dist(center,at)>reach||dist(center,field.pos)>=z.r)continue;
    if(field.contains&&!field.contains(center))continue;
    const worldCenter=V.add(offset,center);
    if(field.global&&rift41Fragments.excluded(worldCenter,0))continue;
    const key=center.join('/');active.add(key);
    if(cells.has(key))continue;
-   const cube=rift41Cube(center,field.global ? .5 : .2),entities=[];cells.set(key,entities);
+   const cube=rift41Cube(center,field.empty??(field.global ? .5 : .2),field.turns),entities=[];cells.set(key,entities);
    if(!cube)continue;
    for(let i=0;i<field.sizes.length;i++){
     const row=riftFixedPiece(field,cube,worldCenter,key,i);
@@ -117,7 +129,7 @@ function populateRiftMineCells(ships=[flight,...world.filter(isFlightVessel)]){
  delete p.riftMineState;
 }
 function riftMobileRocks(dt){
- const local=V.sub(flight.pos,nativeWreckCharts[p.system].offset);
+ const local=V.sub(flight.pos,flight.riftFieldOffset);
  const zone=flight.riftFieldZones.find(z=>z.rift5Field?z.spec.contains(local):z.rift41Field&&dist(z.pos,flight.pos)<z.r);
  if(flight.riftDustZone!==zone){
   if(flight.riftDust?.length)world=world.filter(e=>!e.riftDust);
@@ -135,7 +147,7 @@ function riftMobileRocks(dt){
  }
  flight.riftDust=pieces;
 }
-function riftMineTriggerRadius(mine){return mine.rift5Field?80:100}
+function riftMineTriggerRadius(mine){return mine.mineField?.trigger??(mine.rift5Field?80:100)}
 function riftMineIntruder(e,center,radius=100){
  const pilot=e===flight,gap=dist(e.pos,center);
  if(gap<radius)return true;
@@ -147,8 +159,8 @@ function riftMineIntruder(e,center,radius=100){
 const riftMineBlast={...retailGunDamage(2000),radius:200,warheadEnergy:0};
 function pulseRiftMine(mine){
  mine.nextPulse=simTime+2;
- const blast=mine.rift5Field?rift5MineBlast:riftMineBlast;
- const flare=V.add(mine.pos,V.mul(mine.lastEntry,mine.rift5Field?60:80));
+ const blast=mine.mineField?.blast||(mine.rift5Field?rift5MineBlast:riftMineBlast);
+ const flare=V.add(mine.pos,V.mul(mine.lastEntry,mine.mineField?.flashOffset??(mine.rift5Field?60:80)));
  effect3D('detonation',flare,200);burst(flare,'#f5af68',24,60);soundAt('explosion',flare,{size:42});
  const shot={id:mine.id,source:mine.id,damageOwner:mine.damageId,pos:mine.pos,vel:[0,0,0],who:'enemy',mineBlast:true,weaponKind:'explosive',...blast};
  distributeAreaBlast(areaBlastEvent(shot,blast,mine.pos));
@@ -169,7 +181,7 @@ function updateRift41Minefields(dt){
  }
 }
 function saveRift41Minefields(){
- if(!flight?.riftMines||!chartedRift41()&&!chartedRift5()){delete p.riftMineState;delete p.riftMineSystem;return}
+ if(!flight?.riftMines||!chartedRift41()&&!chartedRift5()&&!chartedNewgate()){delete p.riftMineState;delete p.riftMineSystem;return}
  if(flight.riftCellKey==null)return;
  const records={};
  for(const e of flight.riftMines){

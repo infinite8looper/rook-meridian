@@ -344,6 +344,7 @@
     hiryuCloud:[['cello','glock','flute','viola']],
     donryuCloud:[['viola','harp','clarinet','horn']],
     gikkaDust:[['pizz','marimba','upright','frame']],
+    custodyField:[['cello','pizz','clarinet','frame']],
     sigmaDanger:[['pizz','spiccato','horn','frame']],
     shelfBar: [['upright','pizz','clarinet','brush']],
     elegy:   [['cello','viola','horn','harp']],
@@ -354,7 +355,7 @@
   function scoreScene(mode,state,combat,now){
     if(state.missionScore||state.victory||state.elegy||state.combatCleared)combatUntil=0;else if(combat)combatUntil=now+7;
     const fighting=mode==='flight'&&(state.missionScore?state.missionScore==='lairBattle':!state.victory&&(combat||now<combatUntil));
-    const regional=state.veil19Music||(mode==='flight'&&state.homeward?'homeward':mode==='flight'&&state.colonyWreck?'colony':
+    const regional=state.veil19Music||(mode==='flight'&&state.newgateMusic?'custodyField':mode==='flight'&&state.homeward?'homeward':mode==='flight'&&state.colonyWreck?'colony':
       mode==='flight'&&state.siltField?'silt':mode==='flight'&&state.gloaming?'gloaming':state.gloaming&&state.room==='bar'?'shelfBar':
       suites[state.room]?state.room:'flight');
     const kind=state.missionScore||(state.elegy?'elegy':state.victory?'victory':state.chase?'chase':fighting||state.shot==='battle'?'combat':state.gateChallenge?'gateChallenge':state.anticipation?'anticipation':state.clearedBerth?'arrival':mode==='cinematic'||state.cinematic?'cinema':regional);
@@ -483,6 +484,15 @@
         note(chordVoice,chord(pos===1?third:pos===4?0:fifth)+12,1.6,.22,.33);
       if(pos===meter-1&&(turn===0||turn===2))note(lead,chord(turn===0?1:0),3.2,.19,-.28);
       if((turn===1&&pos===2)||(turn===3&&pos===0))percussion(color,at,.21,.15);
+      return;
+    }
+    if(sceneKind==='custodyField'){
+      // A pair of muted plucks crosses a held bass note. The final measure
+      // leaves the radio clear as the pilot reaches the prison approach.
+      if(pos===0&&bar%4!==3)note(bass,chord(0)-12,meter*.84,.22,-.22,0,true);
+      if((pos===2||pos===3)&&bar%4!==3)note(chordVoice,chord(pos===2?fifth:third),.65,.19,.25);
+      if(bar%4===1&&pos===meter-2)note(lead,chord(1)+12,2.4,.16,.12);
+      if(bar%4===2&&pos===meter-1)percussion(color,at,.16,-.32);
       return;
     }
     if(sceneKind==='sigmaDanger'){
@@ -707,7 +717,7 @@
     }
     if(!musicOn || playing?.ready || sceneKind==='linerDeck') { nextBeat=0; return; }
     if(!nextBeat || nextBeat<now-.15) {nextBeat=now+.04;count=Math.ceil(count/theme.meter)*theme.meter;}
-    while(nextBeat<now+.14){const targetTempo=theme.bpm*({bar:1.14,linerLounge:1.18,hiryuCloud:.73,donryuCloud:.88,gikkaDust:1.06,sigmaDanger:1.16,market:1.08,cinema:.77,victory:.85,gateChallenge:.81,plasmaDanger:.74,lairChallenge:.95,lairBattle:1.36,lairRelief:.82,elegy:.68,colony:.65,silt:.79,combat:1.32,chase:1.47,dispatch:.90}[sceneKind]||1);scoreTempo+=(targetTempo-scoreTempo)*.16;const interval=30/scoreTempo;chamberStep(nextBeat,count++,interval);nextBeat+=interval;}
+    while(nextBeat<now+.14){const targetTempo=theme.bpm*({bar:1.14,linerLounge:1.18,hiryuCloud:.73,donryuCloud:.88,gikkaDust:1.06,sigmaDanger:1.16,custodyField:.82,market:1.08,cinema:.77,victory:.85,gateChallenge:.81,plasmaDanger:.74,lairChallenge:.95,lairBattle:1.36,lairRelief:.82,elegy:.68,colony:.65,silt:.79,combat:1.32,chase:1.47,dispatch:.90}[sceneKind]||1);scoreTempo+=(targetTempo-scoreTempo)*.16;const interval=30/scoreTempo;chamberStep(nextBeat,count++,interval);nextBeat+=interval;}
   }
   const explosionTakes={fighter:0,freighter:0,capital:0};
   const limits={laser:.055,plasma:.07,hit:.12,shield:.12,explosion:.075,select:.05,alert:.22,tractor:.13};

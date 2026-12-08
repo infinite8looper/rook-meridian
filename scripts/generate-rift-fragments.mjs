@@ -3,8 +3,8 @@
 import {execFileSync} from 'node:child_process';
 import {game} from './play/seed-chapter.mjs';
 
-const water=process.argv.includes('--verdant-water'),carbon=process.argv.includes('--carbon'),ice=water||carbon||process.argv.includes('--ice'),{run,context}=game({startFree:false});
-context.bakeIce=ice;context.bakeCarbon=carbon;context.bakeWater=water;
+const spikes=process.argv.includes('--newgate'),water=process.argv.includes('--verdant-water'),carbon=process.argv.includes('--carbon'),ice=water||carbon||process.argv.includes('--ice'),{run,context}=game({startFree:false});
+context.bakeSpikes=spikes;context.bakeIce=ice;context.bakeCarbon=carbon;context.bakeWater=water;
 if(ice)context.iceTile={side:128,pixels:execFileSync('magick',[
  'assets/art/orbital-ice.webp','-resize','128x128!','-alpha','on','-depth','8','rgba:-'])};
 run(`document.createElement=()=>{const sheet={getContext:()=>({
@@ -13,7 +13,7 @@ run(`document.createElement=()=>{const sheet={getContext:()=>({
  })};return sheet};
  function bakeFragment(index){
   const rand=seeded((bakeIce?'Silent Front ice ':'Stellar Grave chip ')+index);
-  const rock=bakeWater?ironmereIceSurface([10,30,60][index%3],Math.floor(index/3)%8,false,true).mesh:bakeCarbon?ironmereIceSurface([10,30,60,90][index%4],Math.floor(index/4)%8).mesh:asteroidMesh({model:index%24,ice:bakeIce,geologySeed:(bakeIce?'Silent Front ':'Stellar Grave ')+index});
+  const rock=bakeSpikes?Landmarks.newgateSpike():bakeWater?ironmereIceSurface([10,30,60][index%3],Math.floor(index/3)%8,false,true).mesh:bakeCarbon?ironmereIceSurface([10,30,60,90][index%4],Math.floor(index/4)%8).mesh:asteroidMesh({model:index%24,ice:bakeIce,geologySeed:(bakeIce?'Silent Front ':'Stellar Grave ')+index});
   const frame=V.basis(rand()*Math.PI*2,Math.asin(rand()*2-1),rand()*Math.PI*2);
   const light=mountToWorld(V.unit([.92,0,-.48]),[0,0,0],frame,1);
   let extent=0;
@@ -47,7 +47,7 @@ if(water){
  // Br02 neutral sunlight and 1.5 times system ambient illuminate 0.7-grey cards.
  for(let i=0;i<atlas.length;i+=4)for(let k=0;k<3;k++)atlas[i+k]*=Math.sqrt(.7*(1+1.5*[35,30,40][k]/255));
  writeRgba(atlas,side,side,'ironmere-carbon','512x512');
-}else if(!ice)writeRgba(atlas,side,side,'rift41-fragments','512x512');
+}else if(!ice&&!spikes)writeRgba(atlas,side,side,'rift41-fragments','512x512');
 else{
  // Eight discrete views per row serve both single asteroids and the ice bank.
  // The chart specifies .5 neutral tint under the blue system light. Encode its
@@ -57,7 +57,7 @@ else{
   const ambient=[20,50,60][k]*1.5/255,light=[80,88,135][k]/255;
   portraits[i+k]=Math.round(atlas[i+k]*Math.sqrt(.5*(ambient+light)));
  }
- writeRgba(portraits,side,side,'rift5-ice','512x512');
+ if(spikes)writeRgba(atlas,side,side,'newgate-spikes','512x512');else writeRgba(portraits,side,side,'rift5-ice','512x512');
  // Build a seamless, translucent belt of separate chipped ice faces and fines.
  // Keep the material neutral here; runtime supplies the lighting at each spoke.
  const w=768,h=768,data=Buffer.alloc(w*h*4);
@@ -78,5 +78,5 @@ else{
    data[target+3]=combined*255;
   }
  }
- writeRgba(data,w,h,'rift5-icebelt','512x512');
+ writeRgba(data,w,h,spikes?'newgate-mine-belt':'rift5-icebelt','512x512');
 }

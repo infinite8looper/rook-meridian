@@ -169,6 +169,7 @@ const ironmereCardRegions=[{...ironmereIce,worldContains:pos=>{
 }}];
 function drawIronmereIceSky(r,camera,time){
  const fields=ironmereIceFields(),bands=fields.filter(f=>dist(camera.eye,f.pos)<=f.r+17*f.band.height).map(f=>f.band);
+ if(chartedNewgate()){if(dist(camera.eye,newgateField.pos)<27000)bands.push(newgateBand);drawNewgateCards(r,camera)}
  if(bands.length)drawRift5Bands(r,camera,bands);
  const field=nearIronmereDeposit(camera.eye),range=dist(camera.eye,field.pos);
  if(range>field.r+9000){r.ironmereCards?.clear();return}

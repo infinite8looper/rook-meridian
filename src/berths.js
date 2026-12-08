@@ -11,7 +11,7 @@ function hasFixedBerth(port){
  return port.cedarRetreat||port.collectorBerth||port.yardGantry||port.prisonWard||port.wagerShip||port.bellStation||hasSideReceivingLock(port)||usesFleetHangar(port)||isResearchBerth(port)||(!port.carrier&&!port.special&&!port.beckford&&!port.wick&&!port.evacHeavy);
 }
 function berthBodyRadius(port){
- if(port.recoveryFerry)return port.r;
+ if(port.recoveryFerry||port.newgatePrison)return port.r;
  if(port.veil19Miner!=null)return 350;
  if(guildMoor(port)||port.saffronTerminal)return port.r;
  if(port.cedarRetreat)return 2800;
@@ -31,6 +31,7 @@ function berthOuterRadius(port){
  return port.landingRing?Math.max(body,dist(port.pos,port.landingRing)+(port.planetRing?440:50)):body+140;
 }
 function berthFrame(port,craft=flight){
+ if(port.newgatePrison)return newgateBerth(port,craft);
  if(port.planetRing)return planetRingFrame(port,craft);
  if(port.recoveryFerry)return recoveryFerryFrame(port);
  if(isFragmentDock(port))return cobaltDockFrame(port,cobaltBaySlot(craft,port),craft);
@@ -129,6 +130,10 @@ function deckRoll(basis){
 const shutterTravelTime=1.35;
 function hasShutters(port){return port.planetRing||port.veil19Miner===0||port.rift5Docks||port.saffronTerminal||port.cedarRetreat||port.shelfBerth||port.slateLanding||port.verdantGate||port.silverSpire||port.brassSpire||port.badlandsQuay||port.amberRest||port.lanternMine||port.collectorBerth||port.yardGantry||port.prisonWard||port.wagerShip||port.bellStation||hasSideReceivingLock(port)||usesFleetHangar(port)||isResearchBerth(port);}
 function shutterOpening(port,slot){
+ if(port.newgatePrison){
+  const cycle=port.shutterCycle;if(!cycle)return 0;
+  return worldClock>cycle.until?clamp(1-(worldClock-cycle.until)/(10/3),0,1):clamp(cycle.from+(worldClock-cycle.start)/(10/3),0,1);
+ }
  if(port.planetRing)return planetRingOpening(port,slot??planetRingSlot(port));
  if(isFragmentDock(port)&&externalBay(port,slot??cobaltBaySlot(flight,port)))return 1;
  const cycle=isFragmentDock(port)?port.harborCycles?.[slot??cobaltBaySlot(flight,port)]:port.saffronTerminal?port.harborCycles?.[slot??saffronBaySlot(port)]:port.shutterCycle;if(!cycle)return 0;
@@ -137,6 +142,10 @@ function shutterOpening(port,slot){
  return cycle.from+(1-cycle.from)*smoothStep(clamp((worldClock-cycle.start)/travel,0,1));
 }
 function reserveShutters(port,duration,slot){
+ if(port.newgatePrison){
+  if((slot??newgateBerth(port,flight).newgateSlot)==='A')port.shutterCycle={from:shutterOpening(port),start:worldClock,until:worldClock+duration+.8};
+  return;
+ }
  if(port.planetRing){reservePlanetRing(port,duration,slot??planetRingSlot(port));return}
  if(isFragmentDock(port)||port.saffronTerminal){
   slot??=isFragmentDock(port)?cobaltBaySlot(flight,port):saffronBaySlot(port);
@@ -223,7 +232,7 @@ function berthHardwareContact(port,b,from,axis,limit){
  return orientedMeshContact(b.mesh(),b.mouth,b.basis,b.scale,from,axis,limit);
 }
 function galleryCarPose(port,t){
- if(port.kind!=='station'||port.veil19Miner!=null||port.rift5Docks||port.carrier||port.special||port.wick||port.beckford||port.yardGantry||port.prisonWard||port.bellStation||port.shelfBerth||port.slateLanding||port.hollowRelay||port.verdantGate||port.silverSpire||port.brassSpire||port.badlandsQuay||port.amberRest||isResearchBerth(port))return null;
+ if(port.kind!=='station'||port.newgatePrison||port.veil19Miner!=null||port.rift5Docks||port.carrier||port.special||port.wick||port.beckford||port.yardGantry||port.prisonWard||port.bellStation||port.shelfBerth||port.slateLanding||port.hollowRelay||port.verdantGate||port.silverSpire||port.brassSpire||port.badlandsQuay||port.amberRest||isResearchBerth(port))return null;
  const kind=Math.abs(Math.floor(port.model)||0)%3;if(kind===1)return null;
  const span=Math.PI*2/(kind===2?6:8),phase=(t+hash(port.name)%27)%32;
  // Six seconds at each platform and ten seconds under way, with gentle braking.
@@ -260,6 +269,11 @@ function berthBodyContact(port,against,includeHoists=true){
   else if(port.bellStation)visitBellHardware(port,visitor,basis,includeHoists);
   else visitYardHardware(port,visitor,basis,includeHoists);
   return first;
+ }
+ if(port.newgatePrison){
+  let best=against(Landmarks.newgateStation(),port.pos,basis,1);
+  visitNewgateHatch(port,(key,build,pos,size,axes)=>{const h=against(build(),pos,axes,size);if(h&&(!best||h.distance<best.distance))best=h});
+  return best;
  }
  if(port.prisonWard)return against(Landmarks.prisonWard(),port.pos,basis,port.scale);
  if(isResearchBerth(port)){
@@ -388,7 +402,7 @@ function dockingRoute(port,craft){
  const approachClearance=port.cedarRetreat?78:port.orbitalChart?.body??(frame.body+dist(frame.origin,port.pos));
  const orbit=Math.max(frame.mouthRadius+45,approachClearance+24);
  const outboundTurn=(port.lensDocks||port.rift5Docks||port.veil19Miner!=null)&&angle>.05;
- const stagedEntry=isFragmentDock(port)||surveyedOreMoor(port);
+ const stagedEntry=port.newgatePrison||isFragmentDock(port)||surveyedOreMoor(port);
  const stand=outboundTurn?Math.max(frame.mouthRadius,orbit):stagedEntry?frame.mouthRadius:onAxis?radius:close?Math.max(radius,frame.mouthRadius+10):orbit;
  const arcTime=(stagedEntry?dist(arcStart,frame.exit)<.1:onAxis)?0:Math.max(1.1,Math.max(radius,stand)*angle/(frame.planet?140:76),Math.abs(radius-stand)/58);
  const startFinal=stagedEntry?frame.exit:onAxis?arcStart:V.add(frame.origin,V.mul(axis,stand)),remaining=dist(startFinal,frame.inside);
@@ -407,7 +421,7 @@ function dockingRoute(port,craft){
   outerLeg={from:outer,end:frame.exit,startVelocity:V.mul(axis,-entrySpeed),finishVelocity:V.mul(axis,-18),duration};
   final.startVelocity=outerLeg.finishVelocity;
  }
- const hold=frame.sternFirst?1.8:hasShutters(port)?Math.max(0,(isFragmentDock(port)?fragmentShutterTime(port):shutterTravelTime)*(1-shutterOpening(port,frame.slot))-brake):0;
+ const hold=frame.newgateSlot==='A'?Math.max(0,(10/3)*(1-shutterOpening(port))-brake):frame.sternFirst?1.8:hasShutters(port)?Math.max(0,(isFragmentDock(port)?fragmentShutterTime(port):shutterTravelTime)*(1-shutterOpening(port,frame.slot))-brake):0;
  return {frame,from,velocity,brake,hold,pivot,escape,unit,tangent,radius,angle,stand,arcTime,entrySpeed,outerLeg,final,
   origin:frame.origin.slice(),duration:brake+hold+(escape?.duration||0)+arcTime+(outerLeg?.duration||0)+final.duration+(final.receiving?.duration||0)};
 }

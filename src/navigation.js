@@ -521,7 +521,7 @@ function stationTransition(kind,port,done,selectedBay=false){if(!port||flight.se
  if(dock&&!silentPrison(port))say(port.kind==='planet'?'Entry corridor confirmed. Landing control has your approach.':'Docking clearance granted. Proceed to the marked berth.',port.name);
  const near=berth?berth.inside:V.add(port.pos,V.mul(axis,port.r+18)),far=berth?berth.exit:V.add(port.pos,V.mul(axis,port.r+145));
  const heading=V.mul(axis,dock?-1:1),endYaw=Math.atan2(heading[0],heading[2]),endPitch=Math.asin(clamp(heading[1],-1,1));
- const mooring=isFragmentDock(port)&&externalBay(port,cobaltBaySlot(flight,port))?(ship().mooring==='large'?1:-1):guildMoor(port)?(ship().mooring==='large'?1:-1):0,camera=renderer.cam;
+ const mooring=port.newgatePrison&&berth?.newgateSlot!=='A'?(ship().mooring==='large'?1:-1):isFragmentDock(port)&&externalBay(port,cobaltBaySlot(flight,port))?(ship().mooring==='large'?1:-1):guildMoor(port)?(ship().mooring==='large'?1:-1):0,camera=renderer.cam;
  if(!dock){f.projectorLaunchAt=simTime+(mooring?freightLatchTime:0);radio=null;AudioDeck.stopVoice();f.pos=near;f.yaw=mooring?Math.atan2(-axis[0],-axis[2]):endYaw;f.pitch=mooring?-endPitch:endPitch;f.roll=berth?(mooring?-1:1)*deckRoll(berth.basis):0;f.direction=V.basis(f.yaw,f.pitch,f.roll);f.cam=null;transitionCover(mooring?0:1)}
  if(!dock&&step()?.kind==='returnPatrol'&&p.mission.passage?.stationOrders&&port.name==='Willard Research Station'&&sunwardFlight().phase==='crossing'&&!sunwardFlight().routeGiven){
   const s=sunwardFlight();startReturnShortcut(s,!!p.passageStatement&&!p.heardFreightReceipt);shortcutRadio(s,0);
@@ -536,7 +536,7 @@ function stationTransition(kind,port,done,selectedBay=false){if(!port||flight.se
   if(dock)f.sequence.duration+=freightLatchTime;
   else{f.sequence.duration=7.15+freightLatchTime;f.sequence.launchDelay=freightLatchTime}
  }
- if(!dock&&!mooring&&hasShutters(port)){f.sequence.launchDelay=(port.planetRing?planetRingTravel:isFragmentDock(port)?fragmentShutterTime(port):shutterTravelTime)*(1-shutterOpening(port));f.sequence.duration+=f.sequence.launchDelay;}
+ if(!dock&&!mooring&&(hasShutters(port)||berth?.newgateSlot==='A')){f.sequence.launchDelay=(port.newgatePrison?10/3:port.planetRing?planetRingTravel:isFragmentDock(port)?fragmentShutterTime(port):shutterTravelTime)*(1-shutterOpening(port));f.sequence.duration+=f.sequence.launchDelay;}
  // Long orbital climbs, shutter movements and mooring transfers already afford
  // enough time for the projector. Keep their surveyed departure timings.
  if(!dock)f.sequence.duration=Math.max(f.sequence.duration,projectorStartupSeconds);
@@ -594,7 +594,7 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;
  let transfer=0;
  if(s.mooring){
   transfer=smoothStep(clamp(s.kind==='dock'?(s.t-s.berthRoute.duration+1.8)/1.8:1-(s.t-freightLatchTime)/1.8,0,1));
-  camera=blendCamera(camera,isFragmentDock(s.port)?cobaltMoorCamera(s.port):walkerTransferCamera(s.port),transfer);
+  camera=blendCamera(camera,s.port.newgatePrison?newgateMoorCamera(s.port):isFragmentDock(s.port)?cobaltMoorCamera(s.port):walkerTransferCamera(s.port),transfer);
   overlay.style.opacity=ui.style.opacity=String(1-transfer);
   if(projectorLayer)projectorLayer.style.opacity=String(1-transfer);
  }
@@ -693,6 +693,10 @@ function autopilotObstacle(auto,f,goal=auto.pos){
  const delta=V.sub(goal,f.pos),d=V.len(delta),forward=V.unit(delta);
  if(step()?.sphere){const approach=sphereApproach(auto,f.pos);if(approach)return approach;}
  const chamber=chamberHelmPoint(f.pos,goal);if(chamber)return chamber;
+ if(chartedNewgate()){
+  const channel=newgateCourse(f.pos,goal);
+  if(channel){f.orbitalDetour=dist(f.pos,newgateField.pos)>4650;return channel}
+ }
  const rim=lairFeedDetour(auto,f.pos,forward,d);if(rim)return rim;
  const horizon=Math.min(d,Math.max(780,260+f.speed*3.5)),padding=Math.min(60,16+f.speed*.13);
  let first=Infinity,waypoint=null,nearSweep=null,crossing=null;

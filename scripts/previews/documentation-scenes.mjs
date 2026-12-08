@@ -24,6 +24,8 @@ export const documentationScenes={
  'golden-hollow-docking-clearance':flight({planetRing:'cockpit',nativePixels:true,viewport:{width:1440,height:900}}),
  ...Object.fromEntries([2,4,5,6,7].map(slot=>['drift-29-transfer-'+slot,flight({nativePixels:true,viewport:{width:1440,height:900},drift29Moor:slot,cutter:slot===4||slot===5})])),
  ...Object.fromEntries(['north','south'].map(side=>['verdant-'+side+'-water-ice',flight({nativePixels:true,viewport:{width:1440,height:900},ironmereField:side})])),
+ 'golden-harbor-receiving-berths':flight({nativePixels:true,viewport:{width:1440,height:900},newgateBerths:true}),
+ 'golden-harbor-mine-channel':flight({nativePixels:true,viewport:{width:1440,height:900},newgateChannel:true}),
  'ironmere-carbon-field':flight({nativePixels:true,viewport:{width:1440,height:900},ironmereField:true}),
  'ironmere-separator-watch':flight({nativePixels:true,viewport:{width:1280,height:800},ironmereMoor:1,skid:true,motion:{frames:144,hz:24}}),
  'ironmere-carbon-cut':flight({nativePixels:true,viewport:{width:1440,height:900},ironmereMoor:2,cutter:true}),
