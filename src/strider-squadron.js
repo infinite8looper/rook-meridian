@@ -157,7 +157,8 @@ function repairFormation(e,role,lead,dt,order){
  e.pos=V.add(e.pos,V.mul(e.vel,(1-decay)/3));e.vel=V.mul(e.vel,decay);
 }
 function releaseRepairShips(d){
- const port=defenseStation();p.paleRepairs={hull:d.hull,ships:[],repairOrder:d.repairOrder};flight.paleRepairsLoaded=true;
+ const port=defenseStation();p.paleRepairs={hull:d.hull,ships:[],repairOrder:d.repairOrder,torpedoes:d.torpedoes};flight.paleRepairsLoaded=true;
+ for(const e of world)if(!e.dead&&e.torpedoSerial){e.mission=false;e.paleRepairTorpedo=true}
  for(const e of world.filter(o=>!o.dead&&(o.returnRole||o.defenseRole==='guard'))){
   e.paleRepairRole=e.returnRole||e.defenseRole;e.mission=false;delete e.returnRole;delete e.defenseRole;
   if(e.paleRepairRole==='kade')e.routeDestination=port.id;
@@ -166,6 +167,7 @@ function releaseRepairShips(d){
 }
 function rememberRepairShips(){
  const scene=p?.paleRepairs;if(!scene||p.system!=='California'||!flight.paleRepairsLoaded)return;
+ rememberDefenseTorpedoes(scene);
  scene.ships=world.filter(e=>e.paleRepairRole&&!e.dead).map(e=>{
   const {paleRepairRole,name,model,r,scale,capital,returnCruiser,passSlot,fleetScreen,faction,vesselClass,maxHealth,shield,gunIndex}=e;
   return {paleRepairRole,...(e.burnEpoch!==undefined?{burn:savedPaleGuardBurn(e)}:{}),name,model,r,scale,capital,returnCruiser,passSlot,fleetScreen,faction,vesselClass,maxHealth,shield,gunIndex,...escortShipPose(e),berth:escortPortVisit(e)};
@@ -182,7 +184,7 @@ function restoreRepairShips(){
   if(e.paleRepairRole==='guard')ignitePaleGuard(e,pose.burn,5);
   if(berth)e.npcPort={...berth,port:port.id,ticket:++portQueueTicket};
  }
- flight.paleRepairsLoaded=true;
+ restoreDefenseTorpedoes(scene,true);flight.paleRepairsLoaded=true;
 }
 function moveRepairTraffic(e,dt){
  const port=defenseStation();
