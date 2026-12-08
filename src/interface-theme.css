@@ -379,6 +379,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 
 .console-target{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.75fr) minmax(90px,1fr);align-items:start;gap:8px}
 .console-target>.status-plot{max-width:none}.console-target>div:last-child{display:flex;align-items:start;align-content:start;gap:4px;flex-wrap:wrap}
+.fitting-selector{display:flex;align-items:center;justify-content:space-between;gap:.3rem;width:100%;min-width:0;color:#f0cd8d}
+.fitting-selector[hidden]{display:none}.fitting-selector .fitting-name{text-align:center;font-size:.8rem;overflow-wrap:anywhere}
+.fitting-selector button{min-width:2.75rem;min-height:2.75rem;font-size:1.25rem;line-height:1}
 .console-target b,.console-target small{flex:1 0 100%}.console-target>div:last-child>button{min-height:28px}
 .console-returns{grid-column:1/-1;display:flex;flex-direction:column;gap:4px;min-height:0}
 .console-grid:has(.console-returns){grid-template-rows:minmax(0,1fr);height:240px}

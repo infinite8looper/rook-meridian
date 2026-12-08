@@ -4,7 +4,7 @@
 // controls retain each finger separately so releasing one leaves the others held.
 const consolePages={
  Helm:[['Boost','Tab',true],['Reverse','KeyX',true],['Engine kill','KeyZ'],['Strafe left','KeyA',true],['Strafe right','KeyD',true],['Lift','KeyI',true],['Descend','KeyK',true],['Cruise','KeyC'],['Free flight','manual']],
- Combat:[['Fire bank','KeyJ',true],['Launcher','KeyQ'],['Mine','KeyH'],['Decoy','KeyY'],['Shield battery','KeyF'],['Nanobots','KeyG'],['Nearest hostile','KeyR'],['Previous hostile','prevhostile'],['Next hostile','Period'],['Turret view','KeyU']],
+ Combat:[['Fire bank','KeyJ',true],['Launcher','KeyQ'],['Mine','KeyH'],['Decoy','KeyY'],['Shield battery','KeyF'],['Nanobots','KeyG'],['Nearest hostile','KeyR'],['Previous hostile','prevhostile'],['Next hostile','Period'],['Previous fitting','prevfitting'],['Next fitting','nextfitting'],['Turret view','KeyU']],
  Nav:[['Sight contact','sight'],['Pick on windshield','pickcontact'],['Previous contact','prevcontact'],['Next contact','KeyT'],['Clear target','Delete'],['Objective','KeyN'],['Go To','F2'],['Dock','F3'],['Formation','F4'],['Interact','KeyE'],['Scan','KeyO'],['Hail','KeyP'],['Signal lamp','BracketRight'],['Tractor target','tractorone'],['Tractor all','KeyB']],
  Ship:[['Contacts','KeyL'],['Nav map','KeyM'],['Cargo','cargo'],['Change view','F5'],['Look back','rear'],['Projector check','Backslash'],['Mouse flight','Space'],['Pilot log','log'],['Notebook','notebook'],['Flight manual','Slash'],['Pause','F1']],
  Mounts:[]
@@ -85,7 +85,7 @@ function consoleMarkup(page){
    watch+'<div class="return-tools">'+tools+button('Schematic','console:Target')+'</div></section>';
  } else if(page==='Target'){
   const e=target(),visible=sensorVisible(e);
-  controls='<section class="console-target">'+(visible?statusFrame(true):'')+'<div><b>'+esc(visible?e.name:'No contact selected')+'</b><small class="console-target-range"></small>'+button('Contacts','console:Returns')+(visible?consoleControl('Scan','KeyO')+(isFlightVessel(e)||hasFixedBerth(e)?consoleControl('Hail','KeyP'):'')+(['salvage','wreck'].includes(e.kind)?consoleControl('Tractor','tractorone'):'')+button('Target status','status:'+e.id):'')+'</div></section>';
+  controls='<section class="console-target">'+(visible?statusFrame(true):'')+'<div><b>'+esc(visible?e.name:'No contact selected')+'</b><small class="console-target-range"></small>'+(visible?targetFittingControls(true):'')+button('Contacts','console:Returns')+(visible?consoleControl('Scan','KeyO')+(isFlightVessel(e)||hasFixedBerth(e)?consoleControl('Hail','KeyP'):'')+(['salvage','wreck'].includes(e.kind)?consoleControl('Tractor','tractorone'):'')+button('Target status','status:'+e.id):'')+'</div></section>';
  }else if(page==='Timing')controls=trialInstrumentHTML();
  else if(page==='Receiver')controls=surveyReceiverHTML();
  else if(page==='Mounts'){
@@ -124,6 +124,7 @@ function consoleCommand(code){
  else if(code==='manual')pilotCommand('manual');
  else if(code==='log'||code==='cargo'||code==='notebook')openPage(code);
  else if(code==='tractorone')collect(true);
+ else if(code==='prevfitting'||code==='nextfitting')cycleTargetFitting(code==='prevfitting'?-1:1);
  else if(code==='prevcontact'||code==='prevhostile')findTarget(code==='prevhostile',-1);
  else if(code.startsWith('bank/'))toggleWeapon(code.slice(5));
  else if(Object.values(consolePages).some(rows=>rows.some(row=>row[1]===code&&!row[2])))keyFlight(code,{shiftKey:false});

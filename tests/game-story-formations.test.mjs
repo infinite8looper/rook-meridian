@@ -6,7 +6,7 @@ test('target status shares contact geometry and mount positions with flight, and
  const run=game();
  run(`AudioDeck.unlock=()=>{};renderer.sphere=sphereMesh();const hull=makeEnemy(forwardPoint(90),false,0,{model:7});focusId=hull.id;
  const cold=schematicMounts(hull);scanShip(hull);const fitted=schematicMounts(hull),mark=fitted[0];
- if(cold.length||!mark||dist(mark.anchor,npcMountPose(hull,mark,fitted).anchor)>1e-8)throw Error('Unverified fitting position');
+ if(!mark||cold[0]?.key!==mark.key||dist(mark.anchor,npcMountPose(hull,mark,fitted).anchor)>1e-8)throw Error('Unverified fitting position');
  const views=['Plan','Profile','Oblique'].map(view=>statusGeometry(hull,view));
  if(views.some(v=>!v.faces.length||v.minX>=v.maxX||v.minY>=v.maxY))throw Error('Missing projection');
  const before=views[0].project(mark.anchor);hull.yaw+=1.2;hull.roll=.76;hull.pos=V.add(hull.pos,[900,310,450]);

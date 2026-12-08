@@ -148,6 +148,7 @@ function openDawnStores(wreck,point){
  if(!wreck.burialWeapon||wreck.salvaged||graveState(wreck)?.open)return;
  const ledger=wreck.outerWreck?((p.outerWreckStores??={})[p.system]??={}):wreck.crownGrave?(p.crownStores??={}):(p.dawnStores??={});
  ledger[wreck.burialSerial]={open:true,claimed:0};
+ if(wreck.trackedGun!=='wreck-rack')delete wreck.trackedGun;
  if(wreck.podPaint||wreck.walkerWreck&&wreck.model===34)ledger[wreck.burialSerial].bayReleaseAge=0;
  spawnDawnStores(wreck);burst(point,'#d9985e',10,18);
  notify('Freight clamps released · B to tractor');save();
@@ -226,6 +227,36 @@ function wreckOrdnanceFrame(wreck,basis,lot){
  const rack=ordnanceRack(item.type,{pos:wreck.pos,direction:basis},item.spec,wreck.model,wreck.scale,body);
  return {key:'wreck-'+lot.cartridge,model:()=>rack.mesh,pos:rack.center,size:rack.size,axes:rack.axes,normal:rack.normal};
 }
+function wreckGunSeat(wreck,basis,lot,slot){
+ const mount=lot.mountSlot??slot,turret=!!U.guns[lot.index].turret;
+ const body=lot.mountSlot===undefined?undefined:wreckContactMesh(wreck);
+ const seat=body&&nativeWreckCharts[wreck.system||p.system]?.gunSockets?.[Models.names[wreck.model]]?.(body,mount);
+ const socket=weaponSocketFrame(wreck.model,mount,turret,wreck.pos,basis,wreck.scale,body,seat);
+ return {socket,direction:seat?basis[2]:socket.basis[2],ventral:seat?.ventral||turret&&mount%2===1};
+}
+function wreckSelectableFittings(wreck){
+ if(!wreck.burialWeapon)return [];
+ const rows=[];
+ if(hasNullLetterRack(wreck))rows.push({key:'wreck-rack',label:'Experimental launcher',name:'Null Letter launcher',rack:true});
+ if(wreck.salvaged||graveState(wreck)?.open)return rows;
+ const lots=wreck.sealedRack??=dawnManifest(wreck);
+ for(const [i,lot] of lots.entries()){
+  if(lot.socket)rows.push({key:'wreck-socket-'+i,label:'External rack',name:lot.name,lot});
+  if(Number.isInteger(lot.index)){
+   for(let slot=0;slot<lot.count;slot++){
+    const mount=lot.mountSlot??slot;
+    rows.push({key:'wreck-gun-'+i+'-'+slot,label:(U.guns[lot.index].turret?'Turret ':'Gun ')+(mount+1),name:lot.name,lot,slot});
+   }
+  }
+ }
+ return rows;
+}
+function wreckFittingPosition(wreck,mount){
+ const basis=V.basis(wreck.yaw, wreck.pitch, wreck.roll);
+ if(mount.rack)return nullLetterRack(wreck,basis).pos;
+ if(mount.slot==null)return wreckOrdnanceFrame(wreck,basis,mount.lot).pos;
+ return wreckGunSeat(wreck,basis,mount.lot,mount.slot).socket.anchor;
+}
 function drawWreckFittings(wreck,r,basis,includePods=true){
  if(!wreck.burialWeapon)return;
  if(includePods&&wreck.podPaint&&!(wreck.type==='wreck'?wreck.rackOpen:graveState(wreck)?.open)){
@@ -257,13 +288,9 @@ function drawWreckFittings(wreck,r,basis,includePods=true){
    r.mesh(rack.key,rack.model,rack.pos,rack.size,rack.axes);
   }
   if(!Number.isInteger(lot.index))continue;
-  const turret=!!U.guns[lot.index].turret;
   for(let slot=0;slot<lot.count;slot++){
-   const mount=lot.mountSlot??slot;
-   const body=lot.mountSlot===undefined?undefined:wreckContactMesh(wreck);
-   const seat=body&&nativeWreckCharts[wreck.system||p.system]?.gunSockets?.[Models.names[wreck.model]]?.(body,mount);
-   const socket=weaponSocketFrame(wreck.model,mount,turret,wreck.pos,basis,wreck.scale,body,seat);
-   renderArticulatedWeapon(lot.index,socket.anchor,seat?basis[2]:socket.basis[2],socket.anchor,socket.basis,seat?.ventral||turret&&mount%2===1,r,socket.shoe);
+   const {socket,direction,ventral}=wreckGunSeat(wreck,basis,lot,slot);
+   renderArticulatedWeapon(lot.index,socket.anchor,direction,socket.anchor,socket.basis,ventral,r,socket.shoe);
   }
  }
 }

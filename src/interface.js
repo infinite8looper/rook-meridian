@@ -489,13 +489,17 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='status'){openTargetStatus(k);return}
  if(a==='statusview'&&page==='targetstatus'&&['Oblique','Plan','Profile'].includes(k)){statusProjection=k;targetStatusPage();setFocusAction(action);return}
  if(a==='hudschematic'&&mode==='flight'){flight.showSchematic=!flight.showSchematic;updateTargetPanel();const panel=$('#sensortarget').closest('.targetpanel');panel.scrollTop=0;const deck=panel.closest('.deck-scroll');if(deck)deck.scrollTop=0;return}
+ if(a==='statuscycle'&&page==='targetstatus'&&(k==='prev'||k==='next')){
+  if(cycleTargetFitting(k==='prev'?-1:1,getE(navChoice))){targetStatusPage();setFocusAction(action)}
+  return;
+ }
  if(a==='trackgun'){
   const [id,key]=k.split(':'),e=getE(+id);
   if(!e||!sensorVisible(e))return;
   const mount=schematicMounts(e).find(m=>m.key===key);
   if(!mount)return;
-  if(!mount.integrity){notify('Fitting lost · refresh scan');return}
-  if(mode!=='flight'){stack.length=0;flight.consolePage=null;enterFlight(true,true)}focusId=e.id;e.trackedGun=key;notify('Tracking '+mount.label+' · '+mount.name);return;
+  if(mount.integrity===0){notify('Fitting lost · refresh scan');return}
+  if(mode!=='flight'){stack.length=0;flight.consolePage=null;enterFlight(true,true)}selectTargetFitting(e,mount);return;
  }
  if(a==='repairlauncher'){if(repairLauncher(Number(k)))refreshStation();return}
  if(a==='repairgun'){const [index,copy]=k.split(':').map(Number);if(repairGun(index,copy))refreshStation();return}

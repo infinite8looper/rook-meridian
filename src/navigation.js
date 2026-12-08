@@ -383,7 +383,7 @@ function updateTargetPanel(){
  const action=sensorAction(e,dist(e.pos,flight.pos)),key=e.id+'/'+(action?.[0]||'')+'/'+!!flight.showSchematic;
  if(panel.contactKey!==key){
   panel.contactKey=key;panel.contactId=e.id;
-  panel.innerHTML=(flight.showSchematic?statusFrame(true):'')+'<div class="sensor-reading"></div>'+(action?button(action[1],action[0],'smallBtn sensor-primary'):'')+button(flight.showSchematic?'Readout':'Schematic','hudschematic','smallBtn')+(flight.showSchematic?button('Target status','status:'+e.id,'smallBtn'):'');
+  panel.innerHTML=(flight.showSchematic?statusFrame(true)+targetFittingControls(true):'')+'<div class="sensor-reading"></div>'+(action?button(action[1],action[0],'smallBtn sensor-primary'):'')+button(flight.showSchematic?'Readout':'Schematic','hudschematic','smallBtn')+(flight.showSchematic?button('Target status','status:'+e.id,'smallBtn'):'');
  }
  const data=panel.querySelector('.sensor-reading');
  if(data._reading!==reading){data._reading=reading;data.innerHTML=reading}
@@ -399,7 +399,11 @@ function updateTargetPanel(){
 
 function aimSolution(e,speed=gun().projectileSpeed||600,origin=flight.pos,instant=!!gun().beam){
  if(e?.cargoDepot)return depotAimPoint(e);
- if(e?.trackedGun!=null){
+ if(e?.trackedGun!=null&&e.kind==='wreck'){
+  if(!fittingSignal(e))return null;
+  const fitting=wreckSelectableFittings(e).find(m=>m.key===e.trackedGun);
+  if(fitting)return wreckFittingPosition(e,fitting);
+ }else if(e?.trackedGun!=null){
   const launcher=npcLauncherMounts(e).find(m=>m.key===e.trackedGun);
   if(launcher){
    const pos=npcLauncherRack(e,launcher.key).pos;
@@ -429,7 +433,7 @@ function drawLead(w,h,g=pen){
  g.setLineDash([]);g.strokeStyle='#ffe4a7';g.lineWidth=1.35;
  g.beginPath();g.arc(x,y,6,0,Math.PI*2);g.stroke();
  g.beginPath();g.moveTo(x-11,y);g.lineTo(x-7,y);g.moveTo(x+7,y);g.lineTo(x+11,y);g.stroke();
- const label=e.trackedGun!=null&&(e.scanReport?.weapons?.find(m=>m.key===e.trackedGun)||e.scanReport?.launchers?.find(m=>m.key===e.trackedGun))?.label;
+ const label=targetFittingLabel(e);
  if(label){
   g.font='600 11px ui-monospace, monospace';g.textAlign='left';
   const width=g.measureText(label).width,left=x+width+20>w?x-width-16:x+14;

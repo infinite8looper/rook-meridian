@@ -96,16 +96,79 @@ function openTargetStatus(id){
  const e=getE(+id);if(!e||!sensorVisible(e))return;
  navChoice=e.id;openPage('targetstatus');
 }
-function schematicMounts(e){
- if(!hasTargetableFittings(e)&&!cedarGunLayout(e)||!e.scanReport?.weapons)return [];
- const guns=npcWeaponMounts(e,true),rows=[...e.scanReport.weapons,...(e.scanReport.launchers||[])];
- const mounts=[...guns,...npcLauncherMounts(e,true)];
- return mounts.filter(m=>rows.some(row=>row.key===m.key)).map((m,i)=>{
-  const strength=npcFittingConditionScale(m),hp=e.fittingHealth?.[m.key]??strength;
-  const anchor=m.launcher?npcLauncherRack(e,m.key).pos:npcMountPose(e,m,guns).anchor;
+function fittingSignal(e){
+ if(!sensorVisible(e))return false;
+ const distance=dist(flight.pos,contactFix(e))-(e.ringBattery?.bound||e.r||0);
+ return distance<=Math.min(shipContactRange,environment.sensorRange);
+}
+function targetFittingRows(e){
+ if(!e)return [];
+ if(e.kind==='wreck'){
+  if(!fittingSignal(e)||!locationKnown(e))return [];
+  return wreckSelectableFittings(e);
+ }
+ if(!hasTargetableFittings(e)&&!cedarGunLayout(e))return [];
+ if(!e.scanReport&&!fittingSignal(e))return [];
+ const guns=npcWeaponMounts(e,true),launchers=npcLauncherMounts(e,true);
+ return [...guns,...launchers].map(m=>{
   const name=(m.spec||(m.launcher?U.secondaries:U.guns)[m.index]).name;
-  return {...m,name,number:i+1,integrity:ceilCaseReading(100*hp/strength),anchor};
+  const strength=npcFittingConditionScale(m),hp=e.fittingHealth?.[m.key]??strength;
+  return {...m,name,integrity:ceilCaseReading(100*hp/strength)};
  });
+}
+const trackedFittingLabels=new WeakMap();
+function targetFittingLabel(e=target()){
+ if(!e?.trackedGun)return '';
+ const cached=trackedFittingLabels.get(e);
+ if(cached?.key===e.trackedGun)return cached.label;
+ const row=targetFittingRows(e).find(m=>m.key===e.trackedGun);
+ if(row)trackedFittingLabels.set(e,{key:row.key,label:row.label});
+ return row?.label||'';
+}
+function schematicMounts(e){
+ const rows=targetFittingRows(e);
+ const guns=rows.filter(m=>!m.launcher);
+ return rows.map((m,i)=>{
+  const anchor=e.kind==='wreck'?wreckFittingPosition(e,m):m.launcher?npcLauncherRack(e,m.key).pos:npcMountPose(e,m,guns).anchor;
+  return {...m,number:i+1,anchor};
+ });
+}
+function selectTargetFitting(e,mount){
+ focusId=e.id;e.trackedGun=mount.key;
+ trackedFittingLabels.set(e,{key:mount.key,label:mount.label});
+ notify('Tracking '+mount.label+' · '+mount.name);
+}
+function cycleTargetFitting(direction,e=target()){
+ if(!sensorVisible(e))return false;
+ const rows=targetFittingRows(e).filter(m=>m.integrity!==0);
+ if(!rows.length){notify('No fittings resolved');return false}
+ const at=rows.findIndex(m=>m.key===e.trackedGun);
+ const next=at<0?(direction<0?rows.length-1:0):(at+rows.length+(direction<0?-1:1))%rows.length;
+ selectTargetFitting(e,rows[next]);
+ return true;
+}
+function savedFittingSight(){
+ const e=target();
+ if(p.port||!e?.trackedGun||!['flight','menu'].includes(mode)||warp||transit||flight.sequence)return {};
+ return {fittingSight:{contact:chartHelmContact(e),key:e.trackedGun}};
+}
+function restoreFittingSight(sight){
+ if(!sight||typeof sight.key!=='string')return;
+ const e=chartHelmEntity(sight.contact);
+ if(!e||dist(e.pos,sight.contact.pos)>2||!sensorVisible(e))return;
+ const row=targetFittingRows(e).find(m=>m.key===sight.key&&m.integrity!==0);
+ if(row){focusId=e.id;e.trackedGun=row.key;trackedFittingLabels.set(e,{key:row.key,label:row.label})}
+}
+function targetFittingControls(inFlight){
+ const prev=inFlight?'flightcmd:prevfitting':'statuscycle:prev',next=inFlight?'flightcmd:nextfitting':'statuscycle:next';
+ return '<div class="fitting-selector" role="group" aria-label="Target fitting">'+
+  button('‹',prev,'smallBtn','Previous target fitting')+'<span class="fitting-name">Hull</span>'+
+  button('›',next,'smallBtn','Next target fitting')+'</div>';
+}
+function refreshFittingControls(host,e,mounts){
+ const group=host.querySelector('.fitting-selector');if(!group)return;
+ group.hidden=!mounts.some(m=>m.integrity!==0);
+ group.querySelector('.fitting-name').textContent=targetFittingLabel(e)||'Hull';
 }
 function statusFrame(compact=false){
  return '<div class="status-plot'+(compact?' compact':'')+'"><canvas width="'+(compact?288:820)+'" height="'+(compact?144:410)+'" aria-label="Contact schematic"></canvas><div class="status-pins"></div></div>';
@@ -114,7 +177,7 @@ function targetStatusPage(){
  const e=getE(navChoice);if(!e||!sensorVisible(e)){shell('Target status','Signal lost','<p>This contact has dropped off sensors.</p>');return}
  const mounts=schematicMounts(e);
  const headings=['Oblique','Plan','Profile'].map(name=>'<button data-action="statusview:'+name+'" aria-pressed="'+(name===statusProjection)+'">'+name+'</button>').join('');
- const parts=mounts.map(m=>'<button class="status-part" data-action="trackgun:'+e.id+':'+m.key+'" '+(m.integrity===0?'disabled':'')+'><span>'+m.number+'</span><b>'+esc(m.label)+'</b><small>'+esc(m.name)+'</small><strong>'+(m.integrity?m.integrity+'%':'Lost')+'</strong></button>').join('');
+ const parts=mounts.map(m=>'<button class="status-part" data-action="trackgun:'+e.id+':'+m.key+'" '+(m.integrity===0?'disabled':'')+'><span>'+m.number+'</span><b>'+esc(m.label)+'</b><small>'+esc(m.name)+'</small><strong>'+(m.integrity==null?'Mounted':m.integrity?m.integrity+'%':'Lost')+'</strong></button>').join('');
  const report=e.scanReport;
  const readings=[['Range',displayDistance(dist(e.ringBattery?.origin||e.pos,flight.pos))],['Contact',contactDisposition(e)]];
  const affiliation=report?.faction||(e.kind==='station'||e.kind==='planet'?e.owner:null);
@@ -126,7 +189,8 @@ function targetStatusPage(){
  const controls=button('Target hull','lock:'+e.id,'smallBtn')+(hasShipManifest(e)?button(report?'Refresh scan':'Scan cargo / equipment','contactscan:'+e.id,'smallBtn','Scan selected contact within '+displayDistance(cargoScannerRange),!canScanShip(e)):'');
  const installation=e.companyPlatform||armedDockSolar(e)||e.shelfBerth||e.shelfBattery||e.veil19Miner!=null||e.rift5Docks||e.cityGun!=null;
  const details=report&&installation?'<section class="status-manifest"><h3>Gun emplacements</h3>'+report.weapons.map(m=>'<p>'+esc(m.label+' · '+m.name+' · '+m.range+' m')+'</p>').join('')+'</section>':report?'<section class="status-manifest"><h3>Cargo manifest</h3><p>'+esc(scanCargoText(report))+'</p>'+[['Magazines',report.magazines],['Permit',report.borderPermit],['Drive registration',report.driveSerial],['Customs seal',report.bond]].filter(([,value])=>value).map(([label,value])=>'<p>'+label+' · '+esc(value)+'</p>').join('')+'</section>':'';
- shell('Target status / '+p.system,e.name,'<div class="status-layout"><section class="status-instrument"><header><span>'+esc(report?.ship||contactClass(e))+'</span><nav class="contact-bands" aria-label="Schematic projection">'+headings+'</nav></header>'+statusFrame()+'<dl class="status-readings">'+readout+'</dl></section><aside class="status-equipment"><h2>'+(mounts.length?'Track fitting':'Contact information')+'</h2>'+parts+(!report&&hasShipManifest(e)?'<p>Scan within '+displayDistance(cargoScannerRange)+' to resolve the fittings and read the hold.</p>':'')+details+'<div class="actions">'+controls+'</div></aside></div>');
+ shell('Target status / '+p.system,e.name,'<div class="status-layout"><section class="status-instrument"><header><span>'+esc(report?.ship||contactClass(e))+'</span><nav class="contact-bands" aria-label="Schematic projection">'+headings+'</nav></header>'+statusFrame()+targetFittingControls(false)+'<dl class="status-readings">'+readout+'</dl></section><aside class="status-equipment"><h2>'+(mounts.length?'Track fitting':'Contact information')+'</h2>'+parts+(!report&&hasShipManifest(e)?'<p>Scan within '+displayDistance(cargoScannerRange)+' to read the cargo and equipment manifest.</p>':'')+details+'<div class="actions">'+controls+'</div></aside></div>');
+ refreshFittingControls(ui,e,mounts);
  const host=ui.querySelector('.status-plot');if(host)paintTargetStatus(host,e,statusProjection,mounts);
 }
 
@@ -186,15 +250,15 @@ function paintTargetStatus(host,e,projection,mounts){
   side.forEach(({m,x:px,y:py},i)=>{
    const endX=w*(left?.085:.915),endY=h*(i+1)/(side.length+1);
    g.strokeStyle=m.integrity===0?'#ed8a76':e.trackedGun===m.key?'#ffc979':'#73d7bd';g.fillStyle=g.strokeStyle;g.lineWidth=compact?.95:1.65;g.beginPath();g.moveTo(px,py);g.lineTo(endX+(left?1:-1)*w*.04,endY);g.lineTo(endX,endY);g.stroke();g.beginPath();g.arc(px,py,compact?1.8:3.5,0,Math.PI*2);g.fill();
-   const pin=document.createElement('button');pin.className='status-pin';pin.textContent=m.number;pin.title=m.label+' · '+m.name+' · '+m.integrity+'%';pin.setAttribute('aria-label','Track '+pin.title);pin.dataset.action='trackgun:'+e.id+':'+m.key;pin.setAttribute('aria-pressed',String(e.trackedGun===m.key));pin.disabled=!m.integrity;pin.style.left=endX/w*100+'%';pin.style.top=endY/h*100+'%';pins.appendChild(pin);
+   const pin=document.createElement('button');pin.className='status-pin';pin.textContent=m.number;pin.title=m.label+' · '+m.name+(m.integrity==null?'':' · '+m.integrity+'%');pin.setAttribute('aria-label','Track '+pin.title);pin.dataset.action='trackgun:'+e.id+':'+m.key;pin.setAttribute('aria-pressed',String(e.trackedGun===m.key));pin.disabled=m.integrity===0;pin.style.left=endX/w*100+'%';pin.style.top=endY/h*100+'%';pins.appendChild(pin);
   });
  }
 }
 
 function updateLiveSchematic(host,e){
   const plot=host.querySelector('.status-plot');
-  const stamp=[e.id,e.model,e.trackedGun,e.scanReport?.time,JSON.stringify(e.fittingHealth),e.cloak==null?'':Math.ceil((1-e.cloak)*12)].join('/');
-  if(plot.dataset.stamp!==stamp){paintTargetStatus(plot,e,'Oblique',schematicMounts(e));plot.dataset.stamp=stamp}
+  const stamp=[e.id,e.model,e.trackedGun,e.scanReport?.time,fittingSignal(e),e.burialWeapon?!!(e.salvaged||graveState(e)?.open):false,JSON.stringify(e.fittingHealth),e.cloak==null?'':Math.ceil((1-e.cloak)*12)].join('/');
+  if(plot.dataset.stamp!==stamp){const mounts=schematicMounts(e);paintTargetStatus(plot,e,'Oblique',mounts);refreshFittingControls(host,e,mounts);plot.dataset.stamp=stamp}
 }
 
 function updateLiveReturns(host){

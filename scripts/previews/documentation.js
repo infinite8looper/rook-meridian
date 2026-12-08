@@ -1,6 +1,19 @@
 // These pilots run inside the browser capture tab. All drawing and HUD updates
 // belong to the shipped game. No screenshot pixels are inputs to these recipes.
 function documentationPreview(scene,pointShip){
+ if(scene.wreckFittingSight){
+  p=newPilot('free');p.port=null;spawnLocal();enterFlight();
+  const wreck=world.find(e=>e.name===sableWatchWreckNames[1]),axes=V.basis(wreck.yaw,wreck.pitch,wreck.roll);
+  flight.pos=mountToWorld([7,19,9],wreck.pos,axes,1);
+  pointShip(V.unit(V.sub(wreck.pos,flight.pos)));flight.cam=null;flight.view='cockpit';
+  updateEnvironment(0);updateDiscoveries();focusId=wreck.id;updateHUD();setConsolePage('Target');
+  const next=ui.querySelector('.console-target [data-action="flightcmd:nextfitting"]');
+  if(!next)throw Error('Missing live target fitting selector');
+  next.click();next.click();updateFlightConsole();
+  if(targetFittingLabel()!=='Gun 2'||wreck.scanReport||graveState(wreck)?.open)
+   throw Error('The sealed second ship did not resolve its second external gun');
+  return ()=>{updateHUD();renderFlightFrame(0);updateFlightConsole()};
+ }
  if(scene.slateBroth){
   p=newPilot('classic');p.chapter=7;p.system='New Tokyo';p.port='Shinagawa Station';
   spawnLocal(true);stationPage('concourse');
