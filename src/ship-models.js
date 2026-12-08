@@ -308,6 +308,7 @@
     }
   }
   function fighter(family,level,faction,damage) {
+    const watchWreck=damage==='sableWatch';
     const strippedWings=damage==='wings'||damage==='wingsAndTail',strippedFins=damage==='fins'||damage==='wingsAndTail';
     const m=mesh(),[span,tip,slope,h,defaultHull,defaultStripe]=families[family];
     const hull=faction?mix(defaultHull,faction,.18):rgb(defaultHull), accent=faction||defaultStripe;
@@ -322,7 +323,17 @@
       for(const h of [-.17,0,.17])box(m,[side*width*.47,-.02+h*height,-1.782],[width*.15,.012,.008],'seam');
     }
     body(m,0,[[-1.56,width*.36,height*.70,-.12],[-.62,width*.59,height*1.05,-.13],[.65,width*.45,height*.72,-.09],[1.76,.047,.034,-.04]],'dark','gun');
-    cockpit(m,0,height*.83,cockpitZ,.80+level*.06);
+    if(watchWreck){
+      // The glass group and both engines have separated. The sill, pilot seat
+      // and two sheared engine couplings remain part of the pressure hull.
+      const floor=height*1.13;
+      box(m,[0,floor,cockpitZ],[.39,.028,.78],'dark');
+      box(m,[0,floor+.067,cockpitZ-.26],[.25,.115,.084],'gun');
+      for(const side of [-1,1]){
+        tube(m,[side*.20,floor+.016,cockpitZ-.38],[side*.17,floor+.016,cockpitZ+.33],.022,.016,'steel');
+        box(m,[side*.14,floor+.025,cockpitZ-.02],[.045,.04,.33],'seam');
+      }
+    }else cockpit(m,0,height*.83,cockpitZ,.80+level*.06);
     // Sill height and forward wing clearance on the two tandem-nacelle civilian hulls.
     if(family==='star')m.boardingSill=[width*.81,height*.83,.94+level*.06];
     // A separate dorsal equipment bay, side service hatches, and vent louvers.
@@ -345,7 +356,18 @@
     }
     for(const s of [-1,1]) {
       const podX=s*(pairDist+level*.04);
-      const panel=strippedWings?null:wing(m,s,span+level*.12,tip+level*.06,slope,level,hull,accent,level*.055);
+      const panel=strippedWings||watchWreck&&s<0?null:wing(m,s,span+level*.12,tip+level*.06,slope,level,hull,accent,level*.055);
+      if(watchWreck){
+        if(s<0)tornWingRoot(m,s,width*.94,hull);
+        for(const z of [-1.30,-.57]){
+          tube(m,[s*width*.86,.01,z],[s*(width+.12),.01,z],.095,.080,'steel',12);
+          tube(m,[s*(width+.115),.01,z],[s*(width+.129),.01,z],.060,.060,'dark',10);
+          for(const y of [-.05,.05])tube(m,[s*(width+.09),y,z],[s*(width+.16),y+.012,z+.014],.012,.010,'gun',6);
+        }
+        gun(m,s*width*.66,.02,.72);
+        if(panel){const shoe=panel[1];gun(m,shoe[0],shoe[1],shoe[2]+.27)}
+        continue;
+      }
       if(strippedWings)tornWingRoot(m,s,Math.abs(podX)+radius*.98,hull);
       const cowling=[[back,radius*.93,radius*.87,.035],[back+.30,radius*1.16,radius*1.02,.035],[-.51,radius*1.32,radius*1.12,.036],[.05,radius*1.14,radius*.94,.04],[.52+level*.10,radius*.57,radius*.59,.04],[.77+level*.08,radius*.23,radius*.25,.035]];
       const skin=curvedShell(m,podX,cowling,false,(station,k,n)=>k>n*.53?mix(hull,'gun',.55):k===0||k===n/2?mix(hull,'steel',.48):station===0?mix(hull,'gun',.32):hull);

@@ -269,6 +269,7 @@ function drawWreckFittings(wreck,r,basis,includePods=true){
 }
 function strippedWreck(wreck){
  const site=wreck.outerWreck&&wreckSurveySite(wreck);
+ if(site?.damage)return site.damage;
  if(site?.strippedWings&&site.strippedFins)return 'wingsAndTail';
  return site?.strippedWings?'wings':site?.strippedFins?'fins':null;
 }

@@ -11,7 +11,7 @@ function recordObservation(type,id,name,source,details={},system=p.system){
   if(type==='station'&&details.carrier){entry.carrier=true;entry.model=details.model}
   if(details.recoveryFerry)entry.recoveryFerry=true;
   if(details.ferryCases)entry.ferryCases=details.ferryCases;
-  if(details.sternReckoning)Object.assign(entry,details);
+  if(details.sternReckoning||details.sableWatch)Object.assign(entry,details);
   if(details.hullFinish)entry.hullFinish=details.hullFinish;
   if(details.emitterScan)entry.emitterScan=details.emitterScan;
   if(details.builtGateId)entry.builtGateId=details.builtGateId;
@@ -187,7 +187,7 @@ function observeContact(e,source,system=p.system){
   const known=p.notebook?.[JSON.stringify(['planet',[system,e.name]])];
   if(known&&e.texture)known.texture=e.texture;
  }
- for(const field of ['texture','uninhabited','gasGiant','carrier','recoveryFerry','wagerShip','prisonWard','yardGantry','shipyardHub','cedarRetreat','shelfBerth','lensDocks','rift5Docks','saffronTerminal','badlandsQuay','amberRest','brassSpire','silverSpire','slateLanding','verdantGate','hollowRelay','bellStation','alborada','havenSection','outerWreck','sternReckoning','fixedTurrets','podPaint','walkerWreck','crownGrave','hunterWreck','burialSerial','collectorFragment','supplyArm','veilPart','veilFighter','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
+ for(const field of ['texture','uninhabited','gasGiant','carrier','recoveryFerry','wagerShip','prisonWard','yardGantry','shipyardHub','cedarRetreat','shelfBerth','lensDocks','rift5Docks','saffronTerminal','badlandsQuay','amberRest','brassSpire','silverSpire','slateLanding','verdantGate','hollowRelay','bellStation','alborada','havenSection','outerWreck','sternReckoning','sableWatch','fixedTurrets','podPaint','walkerWreck','crownGrave','hunterWreck','burialSerial','collectorFragment','supplyArm','veilPart','veilFighter','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
  if(e.foundryWreck){details.foundryPart=e.foundryPart;details.paint=e.paint;}
  if(e.walkerWreck||e.fixedTurrets||strippedWreck(e))details.rackOpen=!!graveState(e)?.open||!!e.salvaged;
  return recordObservation(e.veil19Miner>0?'installation':e.kind,[system,e.laneRoute||e.name],e.laneRoute||e.name,source,details,system);

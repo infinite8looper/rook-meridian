@@ -211,6 +211,14 @@ async function preparePreview(scene){
    }
   });
   paint=()=>renderBeckfordLab(0);
+ }else if(scene.kind==='sableWatch'){
+  p=newPilot('free');p.system='New York';p.port=null;spawnLocal();enterFlight();
+  const wreck=world.find(e=>e.sableWatch&&e.burialSerial===2),basis=V.basis(wreck.yaw,wreck.pitch,wreck.roll);
+  flight.pos=mountToWorld([-7,11,16],wreck.pos,basis,1);pointShip(V.unit(V.sub(wreck.pos,flight.pos)));
+  pointShip(V.unit(V.sub(V.sub(wreck.pos,V.mul(flight.direction[1],3.6)),flight.pos)));
+  focusId=wreck.id;flight.view='cockpit';updateDiscoveries();
+  if(dawnManifest(wreck).length!==3||!environmentAt(flight.pos).radiation||strippedWreck(wreck)!=='sableWatch')throw Error('Missing fitted Sable Watch wreck or radiation pocket');
+  paint=()=>{renderFlightFrame(1/30);updateHUD()};
  }else if(scene.kind==='iceChallenge'){
   mission(3,'wayfarer','hunters');p.wayfarerSurvey=1;p.port=null;spawnLocal();enterFlight();
   const gate=laneRoutePort('gate:New York');flight.pos=V.add(gate.pos,[200,0,0]);
