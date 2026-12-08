@@ -30,10 +30,11 @@ test('ordinary mining draws supply both grades of each corporate fitting and bot
  for(const zone of [moor,core]){
   flight.pos=zone.center.slice();
   for(let n=0;n<350;n++){
-   world=world.filter(e=>!e.ironmereAssault);
+   world=world.filter(e=>!e.ironmereAssault&&!e.ironmereScavenger);
    const count=drawNewgateTraffic({pos:flight.pos,zone,arrival:true},state,1);
    if(!count)continue;
    const ships=world.filter(e=>e.ironmereAssault);
+   if(!ships.length)continue;
    for(const [seat,e] of ships.entries()){
     const company=e.faction===greyhavenMineOwner;
     const guns=npcWeaponMounts(e).map(m=>U.guns[m.index].registry);

@@ -72,7 +72,7 @@ function newgateScoutLaunch(request,route,state,sites){
  return true;
 }
 function drawNewgateWing(request,entry,state,route=request.zone.role){
- const count=route.flat?(Math.random()*7<3?1:2):(route.minWingmates??1)+1+Math.floor(Math.random()*2);
+ const count=route.kind==='scavenger'?1:route.flat?(Math.random()*7<3?1:2):(route.minWingmates??1)+1+Math.floor(Math.random()*2);
  const sites=p.mission?boardBattleExclusions('newgateBattleSites'):[];
  if(sites.some(site=>dist(request.pos,site)<10000))return 0;
  // Placement tries a random start among the nine arrival methods and wraps

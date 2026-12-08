@@ -21,7 +21,7 @@ test('the three ice deposits and their smaller field cores retain distinct origi
   [65,4,5,20,4,35,5],[63,7,5,20,4,35,6],[91,4,5,20,4,35,5],
   [65,4,6,17,4,30,5],[63,4,6,17,4,30,6],[93,2,6,17,4,30,6]]);
  assert.ok(r(`fieldZones.every(z=>ironmereLiveLaneZones().includes(z)&&ironmereTradeTicket(z,z.weights[0]-.001)===null&&
- ironmereTradeTicket(z,z.weights[0])==='assault'&&ironmereTradeTicket(z,z.weights[0]+z.weights[1])===null)`));
+ ironmereTradeTicket(z,z.weights[0])==='assault'&&ironmereTradeTicket(z,z.weights[0]+z.weights[1])===(z.weights.length===3?'scavenger':null))`));
 });
 
 test('the rotated source ice and core agree with physical terrain and separate primary and additive requests',()=>{

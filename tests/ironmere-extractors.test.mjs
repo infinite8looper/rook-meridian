@@ -37,7 +37,7 @@ test('the two cylinders join the source station with one of the two physical ber
  dist(port().pos,[-2772,0,-29003])<.01&&zones.length===2&&zones.every(z=>z.density===5&&z.repop===90&&z.relief===20)&&
  Math.abs(dist(...route.legs[0])-26455)<.01&&Math.abs(dist(...route.legs[1])-5631)<.01&&dist(route.guideLegs[0][1],route.guideLegs[1][0])<.001&&
  dist(route.guideLegs[0][0],rig(2).pos)<500&&dist(route.guideLegs[1][1],port().pos)<750`));
- assert.ok(run(`const savedRandom=Math.random;Math.random=seeded('Pale Harbor bracket');flight.pos=zones[0].center.slice();for(let i=0;i<900&&!world.some(e=>e.cedarHaul);i++)updateSaffronPatrols(3);Math.random=savedRandom;
+ assert.ok(run(`const savedRandom=Math.random;Math.random=seeded('Pale Harbor bracket');flight.pos=V.add(zones[0].center,V.mul(zones[0].axis,8500));for(let i=0;i<900&&!world.some(e=>e.cedarHaul);i++)updateSaffronPatrols(3);Math.random=savedRandom;
   const crew=()=>world.filter(e=>e.cedarHaul),snapshot=()=>JSON.stringify(crew().map(e=>[e.pos,e.vel,e.pilotLevel,e.cedarHaul,e.vesselClass,e.cargo]));
   const lead=crew()[0],before=snapshot();save();startPilot('free');
   !!lead&&crew().every(e=>Object.keys(e.cargo).length===0&&[e.cedarHaul.from,e.cedarHaul.to].includes('Birmingham Station'))&&snapshot()===before`));
