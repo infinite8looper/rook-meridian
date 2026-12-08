@@ -115,7 +115,9 @@ function scanShip(e){
   e.scanReport.cargo[disposalItem(step())]=1;
   if(step().variant===1)e.scanReport.cargo.Pharmaceuticals=(e.scanReport.cargo.Pharmaceuticals||0)+1;
  }
+ if(e.evacTransport&&Models.names[e.model]==='Armored Transport')Object.assign(e.scanReport,{ship:'Armored survey lighter',role:'Evacuation transport'});
  observeContact(e,'Ship scan');
+ if((e.claimArmored||e.evacTransport||e.custodyCarrier)&&Models.names[e.model]==='Armored Transport')recordScannedVessel(e,e.hullIndex,p.system);
  if(e.huntRole==='freight0'&&reachPatrol())e.scanReport.locator='Verdant Reach tug · one short pulse, two long';
  for(const m of weapons)observeWare('gun',m.index,'Ship scan');
  for(const name of Object.keys(e.scanReport.cargo))observeCargo(name,'Cargo scan');

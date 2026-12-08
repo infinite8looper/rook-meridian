@@ -176,6 +176,9 @@ function updateNpcEquipment(e,axis,dt,targetShip=null){
    const phase=simTime*2.1+e.id+mount.slot*.37;
    track=V.unit([track[0]+Math.sin(phase)*error,track[1]+Math.sin(phase*.79)*error,track[2]]);
   }
+  if(socket.fixture){
+   states[mount.key]=armoredTurretAim(socket.fixture,states[mount.key],track,dt,U.guns[mount.index].turnRate);continue;
+  }
   const state=dampMountAim(states[mount.key]||{yaw:0,pitch:0},track,dt,mount.turret,mount.slot,Math.cos(Math.PI/5),U.guns[mount.index].turnRate);
   states[mount.key]=mount.turret?clearTurretBarrel(state,e.model,mount.slot,e.scale||pilotHullScale,e.prisonBatteries?Landmarks.prisonTransport():undefined):state;
  }
@@ -191,9 +194,9 @@ function npcMountPose(e,mount,mounts,fallback){
  if(e.rockPlatform)return rockGunPose(e,mount);
  if(mount.spec&&cedarGunLayout(e))return cedarGunPose(e,mount);
  const basis=V.basis(e.yaw,e.pitch||0,e.roll||0),socket=npcSocket(e,mount,basis),state=e.mountAim?.[mount.key];
- const axis=state?worldWeaponAxis(state.axis,socket.basis):fallback||e.mountAxes?.[mount.key]||socket.basis[2];
+ const axis=socket.fixture?worldWeaponAxis(state?.armoredSeat?state.axis:[0,0,1],socket.basis):state?worldWeaponAxis(state.axis,socket.basis):fallback||e.mountAxes?.[mount.key]||socket.basis[2];
  const center=V.sub(socket.anchor,V.mul(axis,mountRecoil(e,mount.key)));
- return {shoe:socket.shoe,anchor:socket.anchor,center,axis,muzzle:V.add(center,V.mul(axis,.72)),socketBasis:socket.basis};
+ return {shoe:socket.shoe,fixture:socket.fixture,anchor:socket.anchor,center,axis,muzzle:V.add(center,V.mul(axis,.72)),socketBasis:socket.basis};
 }
 // Weapon timers use elapsed simulation time, including time spent out of arc,
 // in transit or away from combat. Idle ships need no weapon state.
@@ -237,7 +240,17 @@ function fireNpcGuns(e,axis,victim,turretsOnly=false,aimPoint=null,dt=0){
   }else if(aimPoint&&dist(origin,aimPoint)>spec.range)continue;
   if(mount.turret&&!e.capital){
    const mesh=e.prisonBatteries?Landmarks.prisonTransport():shipMesh(e.model);
-   if(!weaponArcAllows(axis,true,mount.slot,pose.socketBasis)||turretHullMask(e.model,mount.slot,e.scale||pilotHullScale,localWeaponAxis(shotAxis,basis),Infinity,mesh)||turretHullMask(e.model,mount.slot,e.scale||pilotHullScale,localWeaponAxis(axis,basis),Infinity,mesh))continue;
+   const targetShip=victim||(aimPoint===flight.pos?flight:null);
+   const point=pose.fixture&&targetShip&&!spec.beam?(intercept(targetShip,spec.projectileSpeed,pose.anchor)||aimPoint):aimPoint;
+   const direction=pose.fixture&&point?V.unit(V.sub(point,pose.anchor)):axis;
+   if(pose.fixture){
+    const local=localWeaponAxis(direction,pose.socketBasis),aim=e.mountAim?.[mount.key];
+    if(!armoredArcAllows(pose.fixture,local))continue;
+    const error=Math.PI/60;
+    if(Math.abs(normAngle(Math.atan2(local[0],local[2])-(aim?.armoredSeat?aim.yaw:0)))>=error||
+       Math.abs(Math.asin(clamp(local[1],-1,1))-(aim?.armoredSeat?aim.pitch:0))>=error)continue;
+   }else if(!weaponArcAllows(axis,true,mount.slot,pose.socketBasis))continue;
+   if(turretHullMask(e.model,mount.slot,e.scale||pilotHullScale,localWeaponAxis(shotAxis,basis),Infinity,mesh,pose.fixture||undefined)||turretHullMask(e.model,mount.slot,e.scale||pilotHullScale,localWeaponAxis(direction,basis),Infinity,mesh,pose.fixture||undefined))continue;
   }
   if((e.freightSlot!==undefined||e.prisonBatteries||e.depotFlight!=null)&&victim){
    const interceptPoint=intercept(victim,spec.projectileSpeed,origin)||victim.pos;

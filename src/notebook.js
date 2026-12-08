@@ -80,7 +80,7 @@ function recordScannedVessel(e,hullIndex,system){
  const mountAim={};
  for(const mount of guns){
   const pose=npcMountPose(e,mount,guns);
-  mountAim[mount.key]={axis:localWeaponAxis(pose.axis,pose.socketBasis)};
+  mountAim[mount.key]={axis:localWeaponAxis(pose.axis,pose.socketBasis),...(pose.fixture?{armoredSeat:true}:{})};
  }
  const fit={scale:e.scale||pilotHullScale,mountAim,guns,launchers};
  for(const field of ['launcherIndex','disruptorIndex','missileStock','disruptorStock','torpedoStock','rackFeed','depotTube','selvedgeTube','escortFit']){
@@ -88,6 +88,7 @@ function recordScannedVessel(e,hullIndex,system){
  }
  p.notebook[key]={type:'vessel',id,name:e.name,system,source:'Ship scan',hullIndex,model:e.model,
   hullFinish:npcHullFinish(e).slice(),paint:skinFor(e),fit,faction:report.faction,cargo:scanCargoText(report),
+  ...(Models.names[e.model]==='Armored Transport'?{shipName:report.ship}:{}),
   fittings:[...report.weapons,...(report.launchers||[])].map(m=>({label:m.label,name:m.name,condition:m.condition??100}))};
  return fresh;
 }
@@ -104,6 +105,8 @@ function observeContact(e,source,system=p.system){
  if(e.prisonBatteries){
   return recordObservation('encounterHull','Cinder 19',e.name,source,{model:e.model,prisonBatteries:true,scale:e.scale,turretLoadout:e.turretLoadout},system);
  }
+ if(e.evacTransport&&Models.names[e.model]==='Armored Transport')return recordObservation('encounterHull','juniper-survey-lighter',e.name,source,
+  {evacTransport:true,model:e.model,scale:e.scale,turretLoadout:e.turretLoadout.slice()},system);
  if(e.custodyCarrier)return recordObservation('encounterHull','ironmere-custody-carrier',e.vesselClass,source,
   {custodyCarrier:true,model:e.model,scale:e.scale,turretLoadout:e.turretLoadout},system);
  if(e.asterTrade==='transport')return recordObservation('encounterHull','aster-corporate-transport',e.vesselClass,source,{asterTrade:e.asterTrade,model:e.model,scale:e.scale,turretLoadout:e.turretLoadout},system);
@@ -225,7 +228,7 @@ function notebookNote(e){
  }
  if(e.veil19Miner!=null)return e.veil19Miner?'I counted four freight couplings and eight turret seats. Hydrogen leaves through the side hoses. The two end caps are blind.':'I followed the green lamps into the Guild terminal. Fighters use the pressure doors at either end. The four side arms are for medium tankers.';
  if(e.type==='vessel'){
-  const ship=U.ships[e.hullIndex].name;
+  const ship=e.shipName||U.ships[e.hullIndex]?.name||Models.names[e.model];
   return 'I picked up '+e.name+' in '+e.system+'. I counted '+e.fit.guns.length+(e.fit.guns.length===1?' working gun mount':' working gun mounts')+' on the '+ship+'. '+(e.cargo==='Empty commodity hold'?'The hold read empty.':'I copied the manifest before we parted. '+e.cargo+'.');
  }
  if(e.builtGateId&&e.gateGunScan){
@@ -415,7 +418,7 @@ function validNotebookEntry(e){
  if(!e||!Object.hasOwn(notebookGroups,e.type)||typeof e.name!=='string')return false;
  if(e.type==='consignment'&&e.shape==='critical')return Number.isInteger(e.criticalId)&&!!criticalFreight[e.criticalId];
  if(e.type==='cartridge')return cartridges.has(e.id);
- if(e.type==='vessel')return !!U.ships[e.hullIndex]&&Number.isInteger(e.model)&&!!Models.names[e.model]&&
+ if(e.type==='vessel')return (!!U.ships[e.hullIndex]||Models.names[e.model]==='Armored Transport')&&Number.isInteger(e.model)&&!!Models.names[e.model]&&
   Number.isFinite(e.fit?.scale)&&e.fit.scale>0&&Array.isArray(e.fit.guns)&&e.fit.guns.every(m=>U.guns[m?.index]&&Number.isInteger(m.slot))&&
   Array.isArray(e.fit.launchers)&&e.fit.launchers.every(m=>U.secondaries[m?.index]);
  const list=wares(e.type);return !list||Number.isInteger(e.id)&&!!list[e.id];
@@ -499,9 +502,9 @@ function notebookModel(e,r){
   const visitor={mesh:(key,build,pos,k,axes,...mat)=>r.mesh(key,build,V.mul(pos,size),k*size,axes,...mat)};
   return {mesh:Landmarks.saffronHarbor(spec),size,position:[0,0,0],fieldOnly:true,extra:()=>visitSaffronTerminal(entity,visitor,gameClock)};
  }
- if(e.claimTrain||e.freightPods||e.prisonBatteries||e.custodyCarrier||e.asterTrade){
-  const gun=e.custodyCarrier?e.turretLoadout[0]:U.guns.findIndex(w=>w.registry===(e.claimArmored?'Adv. Starbeam Turret':'Freight train turret')),scale=e.freightPods||e.prisonBatteries||e.custodyCarrier||e.asterTrade?e.scale:e.claimArmored?15:32,size=(e.prisonBatteries ? .78 : 1.7)/scale;
-  const turrets=e.turretLoadout||Array(6).fill(gun);if(e.claimArmored)turrets.push(...Array(3).fill(U.guns.findIndex(w=>w.registry==='Starbeam Turret')));
+ if(e.claimTrain||e.freightPods||e.prisonBatteries||e.custodyCarrier||e.evacTransport||e.asterTrade){
+  const gun=e.custodyCarrier?e.turretLoadout[0]:U.guns.findIndex(w=>w.registry===(e.claimArmored?'Adv. Starbeam Turret':'Freight train turret')),scale=e.freightPods||e.prisonBatteries||e.custodyCarrier||e.evacTransport||e.asterTrade?e.scale:e.claimArmored?15:32,size=(e.prisonBatteries ? .78 : 1.7)/scale;
+  const turrets=e.turretLoadout??[...Array(6).fill(gun),...(e.claimArmored?Array(3).fill(U.guns.findIndex(w=>w.registry==='Starbeam Turret')):[])];
   const train={...e,kind:'traffic',id:-1,pos:[0,0,0],yaw:0,pitch:0,roll:0,scale,gunSlots:0,gunIndex:gun,turretLoadout:turrets};
   const visitor={mesh:(key,build,pos,k,axes,...mat)=>r.mesh(key,build,V.mul(pos,size),k*size,axes,...mat)};
   return {key:e.prisonBatteries?'cinder-transport':'notebook-freighter-'+e.model,mesh:e.prisonBatteries?Landmarks.prisonTransport():shipMesh(e.model),size:scale*size,position:[0,0,0],extra:()=>visitNpcEquipment(train,visitor)};
