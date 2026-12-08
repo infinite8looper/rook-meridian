@@ -71,8 +71,8 @@ function newgateScoutLaunch(request,route,state,sites){
   phase:'launchqueue',age:0,duration:0,axis:frame.axis,berthRoute:{frame}};
  return true;
 }
-function drawNewgateWing(request,entry,state){
- const route=request.zone.role,count=route.flat?(Math.random()*7<3?1:2):2+Math.floor(Math.random()*2);
+function drawNewgateWing(request,entry,state,route=request.zone.role){
+ const count=route.flat?(Math.random()*7<3?1:2):2+Math.floor(Math.random()*2);
  const sites=p.mission?boardBattleExclusions('newgateBattleSites'):[];
  if(sites.some(site=>dist(request.pos,site)<10000))return 0;
  // Placement tries a random start among the nine arrival methods and wraps

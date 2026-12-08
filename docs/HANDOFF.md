@@ -6,6 +6,10 @@
 
 Jeremy's visual sign-off remains open. The wave recorder is a new moored object. The painted black launch below the warehouses still needs a moving hull and a clean background where its original image sits. The [warehouse launch survey](COPPERFIELD-LAUNCH-SURVEY.md) supplies eight 3D hull sections, a measured registration to the warehouses, and a thirteen-fix trial course. Register its hull, windows, stem and waterline to the painting before sending it along that route. Keep the closer tug in front where the two silhouettes overlap.
 
+## December 8 · Ironmere local defense
+
+All eight original area-defense tickets are playable, including the existing D6 prison watch. Four independent or repeatable Chrome flights entered via ordinary gates and holes or launched from Birmingham and scanned all four factions. F4 and a cold Continue retained the local captain and wing. The [seven new defense distributions and remaining traffic](POSTGAME-PORTS.md#ironmere-local-defense-flights) give the fitted ships and source encounter weights. Native records are under `dist/review/ironmere-defense/`.
+
 ## December 8 · Orbital armored manifests
 
 The [Ironmere survey](POSTGAME-PORTS.md#orbital-spa-and-cruise-armored-service) now covers all three original corporate armored encounter tickets. On the development machine, `dist/review/ironmere-orbital-service/birmingham/webgl/pilot.json` resumes a classic Chapter 13 Capstan with a scanned Orbital Spa and Cruise shipment of 799,999 H-Fuel. It launched from a surveyed Birmingham deck and used F2 to reach relay 10. A separate Free Flight pilot at `dist/review/ironmere-orbital-service/kingston/webgl/pilot.json` was positioned at the Cortez departure gate, made a real F3 crossing, scanned a 799,999-unit Water shipment at Kingston and resumed it after a cold Continue. A Canvas import of the same pilot followed the carrier into Kingston, reopened during its 30-second service, and saw it depart on relays 1–9. Independent Canvas evidence from Birmingham is in the neighboring folder. The local defense family and unsurveyed encounters on the other lines remain open.

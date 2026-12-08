@@ -1512,7 +1512,8 @@ function updateLocalWorld(dt,playerFrom){
   if(updateNpcEscape(e,dt)){defendNpcRetreat(e,dt);continue;}
   if(e.patrolRole&&returnToPrisonGuard(e)){movePatrolActor(e,dt);continue}
   const supportTarget=e.frontierGroup!=null?getE(e.frontierTarget):npcOpponent(e);
-  if((e.kind==='enemy'||e.kind==='traffic')&&((isHostile(e)&&(!(e.shelfRole||e.walkerPacket||e.claimEscort||e.saffronPatrol||e.asterTrade)||range<(e.patrolTargetRange??1500)))||supportTarget)){
+  const inWatchRange=!e.ironmereGuard||ironmereWatchCandidate(e,flight.pos);
+  if((e.kind==='enemy'||e.kind==='traffic')&&((inWatchRange&&isHostile(e)&&(!(e.shelfRole||e.walkerPacket||e.claimEscort||e.saffronPatrol||e.asterTrade)||range<(e.patrolTargetRange??1500)))||supportTarget)){
    prepareNpc(e);e.cruise=false;e.cruiseCharge=0;e.fire-=dt;e.slow=Math.max(0,e.slow-dt);
    const pred=V.add(f.pos,V.mul(f.vel,Math.min(.55,range/440)*.68));
    const laneVictim=!piratePursuer(e)&&getE(e.laneTarget);
@@ -1520,7 +1521,7 @@ function updateLocalWorld(dt,playerFrom){
    const protecting=escort&&(e.mission&&escort.convoy||e.depotSlot>=4&&escort.bomber!==undefined);
    const assignedArchTarget=supportTarget&&p.mission?.expeditionState?.silverFlight?.battle&&(e.expeditionRole?.startsWith('advance')||e.cedarDefense);
    const guardOrder=e.defenseFoe&&supportTarget?.defenseRole==='guard'&&p.mission?.sunwardFlight?.squadron&&paleAttackGuard(e);
-   const returningFire=!assignedArchTarget&&!guardOrder&&e.wickPicket==null&&!(e.driftGallery&&e.health>e.maxHealth*.8&&!p.mission?.expeditionState?.driftBlockade?.diverted)&&isHostile(e)&&e.returnFireUntil>simTime&&range<680;
+   const returningFire=inWatchRange&&!assignedArchTarget&&!guardOrder&&e.wickPicket==null&&!(e.driftGallery&&e.health>e.maxHealth*.8&&!p.mission?.expeditionState?.driftBlockade?.diverted)&&isHostile(e)&&e.returnFireUntil>simTime&&range<680;
    const victim=e.ambushSlot!==undefined?foundryAmbushTarget(e,escort):e.depotSlot>=2&&p.mission?.assault?.rally?.wings?depotWingTarget(e):returningFire?null:e.strikeRole==='lead'&&escort?escort:e.stationStriker?watchPort():e.rescueAttacker?rescueRaiderTarget(e,escort):freightTarget||(e.escortRaider!==undefined&&escortRaiderTarget(e.escortRaider))||(protecting&&escort)||supportTarget||
      (laneVictim&&!laneOffline(laneVictim)&&laneVictim)||(escort&&dist(escort.pos,e.pos)<range*.85&&escort);
    const dest=victim?.bellStation?berthFrame(victim).mouth:e.stationStriker&&victim===watchPort()&&reachWingAtStation()?reachLeakPoint(victim,e.passSlot):victim?.kind==='lane'?laneBrackets(victim)[0]:victim?victim.pos:pred,vec=V.sub(dest,e.pos),bearing=Math.atan2(vec[0],vec[2]),phase=simTime*.52+e.t0;

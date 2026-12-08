@@ -1,0 +1,64 @@
+'use strict';
+
+// Br02 area_defend. The other tickets at Liverpool and the two holes stay in
+// the draw, even before their trading or assault groups have been surveyed.
+const ironmereOuterWatchZones=[
+ {center:[90292,0,-9414],weights:[11,14,10],battle:6,relief:20},
+ {center:[39561,0,-43759],weights:[22,3,38],battle:4,relief:15},
+ {center:[-10320,0,-62134],weights:[22,2,39],battle:4,relief:15}
+].map(z=>({...z,radius:4000,density:9,repop:10,defenseFirst:true}));
+const ironmereWatchFreeZones=[...ironmereKingstonFreeZones,...ironmereOuterWatchZones];
+const ironmereWatchJobZones=[...ironmereKingstonJobZones,...ironmereOuterWatchZones];
+
+const ironmereGuardFittings={
+ police:[newgatePoliceFit],
+ bmm:[greyhavenEscortFit],
+ gaian:[{...greyhavenEscortFit,shield:1539,guns:[["Gaia's Savior",3]]}],
+ hacker:[{...asterHackerFits[1],powerPlant:texasNpcPower},
+  {hull:'Dagger',frame:1800,armor:1.17,shield:1124,type:'Graviton',powerPlant:texasNpcPower,
+   guns:[['Hellflurry Mk I',2]],launcher:'Javelin',missiles:20,mines:0}]
+};
+Object.assign(saffronFactions,{ironPolice:'Bretonia Police',ironBmm:greyhavenMineOwner,ironGaian:'Gaians',ironHacker:'Lane Hackers'});
+function ironmereWatchShip(route,pos,slot,seat){
+ const fit=seat&&route.wingFitting||route.fitting;
+ const e=fitSaffronFighter(route.fleet,saffronFactions[route.fleet],pos,slot,fit);
+ e.newgateDuty=seat?'defend_job':'defend_leader_job';
+ e.patrolTargetRange=5000;e.ironmereGuard=true;
+ if(route.fleet==='ironPolice')e.policeSlot='ironmere/'+slot;
+ if(!fit.mines)e.mineStock=null; // No mine dropper in these fittings.
+ return e;
+}
+const ironmereDefenseRoutes=new Map();
+for(const [zone,id,label,level,choices] of [
+ [ironmereLaneZones[2],'newlondon_gate','New London gate',4,[['police',1]]],
+ [ironmereLaneZones[3],'birmingham','Birmingham Station',4,[['police',.14],['bmm',.86]]],
+ [ironmereLaneZones[4],'jersey','Sheffield Station',4,[['police',1]]],
+ [ironmereKingstonZone,'california_gate','Kingston Border Station',4,[['police',1]]],
+ [ironmereOuterWatchZones[0],'magellan_gate','Liverpool Border Station',4,[['police',1]]],
+ [ironmereOuterWatchZones[1],'magellan_hole','Magellan jump hole',6,[['gaian',.62],['hacker',.38]]],
+ [ironmereOuterWatchZones[2],'leeds_hole','Leeds jump hole',6,[['gaian',1]]]
+]){
+ const routes=choices.map(([kind,weight])=>{
+  const fleet={police:'ironPolice',bmm:'ironBmm',gaian:'ironGaian',hacker:'ironHacker'}[kind];
+  const [fitting,wingFitting]=ironmereGuardFittings[kind];
+  const route={key:'br02/defend/'+id+'/'+kind,level,fleet,name:label+' watch',area:{label},defenseArea:true,
+   wingOffsets:hudsonFighterSeats,playerSlot:[0,-50,-105],fitting,wingFitting,build:ironmereWatchShip,wander:newgateWander,
+   field:{pos:zone.center,contains:pos=>dist(pos,zone.center)<=zone.radius,clearCourse:newgateLegClear}};
+  ironmereFreightSurvey.byKey.set(route.key,route);
+  return {route,weight};
+ });
+ ironmereDefenseRoutes.set(zone,routes);
+}
+function drawIronmereWatch(request,state){
+ const routes=ironmereDefenseRoutes.get(request.zone);
+ const row=routes.length===1||Math.random()<routes[0].weight?routes[0]:routes[1];
+ return drawNewgateWing(request,null,state,row.route);
+}
+
+// The wing's own contact must be inside 5 km. Its captain has a separate
+// 2.5 km target radius; a lone survivor becomes the captain.
+function ironmereWatchCandidate(e,pos){
+ if(!e.patrolPlace)return true;
+ const captain=world.find(q=>q.ironmereGuard&&q.patrolGroup===e.patrolGroup&&q.patrolPlace<e.patrolPlace&&!q.dead&&!q.docked);
+ return !captain||dist(pos,captain.pos)<=2500;
+}
