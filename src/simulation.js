@@ -184,6 +184,7 @@ function spawnLocal(restore=false,arrival=null){
  if(battleship){battleship.carrier=true;battleship.model=36;battleship.scale=74;battleship.r=162;battleship.pos=V.mul(V.unit(battleship.pos),34500)}
  placeNaritaDepot(restore,arrival);placeTwinWorlds(restore,arrival);placeOuterHorizon(restore,arrival);placeDawnGraveyard(restore,arrival);placeDawnWorlds(restore,arrival);placeAlborada();placeOuterWrecks(restore,arrival);visitFrontier(restore,arrival);restoreSiltPatrol(restore,arrival);restoreShelfTraffic(restore,arrival);restoreWalkerPackets(restore,arrival);restoreClaimTraffic(restore,arrival);restoreSaffronPatrols(restore,arrival);spawnWrecks();
  if(s.name==='New York'){
+  placeSternReckoning(restore,arrival);
   const academy=laneRoutePort('West Point Military Academy'),sunwardGate=laneRoutePort('gate:California');
   if(academy)academy.pos=[-13200,620,-18500];
   if(sunwardGate)sunwardGate.pos=[-20500,460,-23100];

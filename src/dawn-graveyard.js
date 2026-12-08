@@ -145,7 +145,7 @@ function damageDawnStores(wreck,point,damage){
  openDawnStores(wreck,point);
 }
 function openDawnStores(wreck,point){
- if(!wreck.burialWeapon||graveState(wreck)?.open)return;
+ if(!wreck.burialWeapon||wreck.salvaged||graveState(wreck)?.open)return;
  const ledger=wreck.outerWreck?((p.outerWreckStores??={})[p.system]??={}):wreck.crownGrave?(p.crownStores??={}):(p.dawnStores??={});
  ledger[wreck.burialSerial]={open:true,claimed:0};
  if(wreck.podPaint||wreck.walkerWreck&&wreck.model===34)ledger[wreck.burialSerial].bayReleaseAge=0;
@@ -268,7 +268,7 @@ function drawWreckFittings(wreck,r,basis,includePods=true){
  }
 }
 function strippedWreck(wreck){
- const site=wreck.outerWreck&&frontierSurveys[wreck.system||p.system]?.[wreck.burialSerial-1];
+ const site=wreck.outerWreck&&wreckSurveySite(wreck);
  if(site?.strippedWings&&site.strippedFins)return 'wingsAndTail';
  return site?.strippedWings?'wings':site?.strippedFins?'fins':null;
 }

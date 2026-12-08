@@ -76,7 +76,7 @@ function residentRoom(){
  if(atQuietHollow())return quietResidentRoom;
  if(p?.system!=='New York')return null;
  if(p.port==='Manhattan')return hearthResidentRoom;
- return p.port==='Pittsburgh'?foundryRoom():null;
+ return meridianResidentRoomFor(p.port);
 }
 function residentVisit(){
  const room=residentRoom(),visit=room&&p[room.key];
@@ -164,6 +164,7 @@ function quietOccupants(){
 }
 function quietReveal(id){
  const room=residentRoom();
+ if(room.fixes&&revealSlateResidentFix(id))return;
  if(room===hearthResidentRoom||room.reports){hearthResidentReveal(id,room.reports);return}
  const flags=(p.residentMapFlags??={});
  const destination=({133201:'Omega-41',133203:'Omicron Gamma',133207:'Sigma-17',133209:'Omicron Gamma',133211:'Omicron Gamma',252714:'Omicron Gamma'})[id];
@@ -224,7 +225,7 @@ function quietAccept(resident){
   for(const other of quietOccupants())if(other.offer?.kind==='knowledge'&&other.offer.id===offer.id)other.offer=null;
   const report=(residentRoom().reports||hearthBaseReports)[offer.id];
   visit.reply=report?residentReplies.baseReport:residentReplies.coordinates;
-  log(person.name+' · '+(report?report[1]+' base report':'Hollow Crown passage coordinates')+' · '+num(offer.price)+' cr');
+  log(person.name+' · '+(report?report[1]+' base report':(residentRoom().fixes?.[offer.id]?.title||'Hollow Crown passage')+' coordinates')+' · '+num(offer.price)+' cr');
  }
  resident.offer=null;confirm(visit.reply);
 }
@@ -254,7 +255,8 @@ function quietOfferBody(person,offer){
   label='Pay '+num(offer.price)+' cr';disabled=p.credits<offer.price;
  }else if(offer.kind==='knowledge'){
   const report=(residentRoom().reports||hearthBaseReports)[offer.id];
-  title=report?'Base report · '+report[1]:'Hollow Crown passage';desc=report?'I can get you the local directory, sector and trade report for '+report[1]+'.':'I have the approach fix for the southern cloud. Fifty thousand credits buys the coordinates for your nav computer.';
+  const fix=residentRoom().fixes?.[offer.id];
+  title=report?'Base report · '+report[1]:fix?.title||'Hollow Crown passage';desc=report?'I can get you the local directory, sector and trade report for '+report[1]+'.':fix?.quote||'I have the approach fix for the southern cloud. Fifty thousand credits buys the coordinates for your nav computer.';
   label=(report?'Buy report · ':'Buy coordinates · ')+num(offer.price)+' cr';disabled=p.credits<offer.price;
  }else if(offer.kind==='mission'){
   const job=offer.job,reason=residentMissionRestriction(job);
@@ -268,7 +270,7 @@ function quietBarBody(){
  const person=seat&&residentRoom().byId.get(seat.id);
  const place=residentRoom(),hearth=place===hearthResidentRoom,windowArt=place.horizon||(hearth?'art/horizon-capital.webp':null);
  const service=p.recruitment?button('Return to the arrivals bar','hearth:residents-back','act'):'<div class="actions">'+button(atQuietHollow()?'Mission terminal':'Job board','dock:dispatch','smallBtn')+button('News terminal','dock:news','smallBtn')+'</div>';
- const art=windowArt?'<div class="quiet-room-art hearth-arrivals-window" style="background-image:url('+Art.url(windowArt)+')" role="img" aria-label="'+esc(place.vista||'The harbor skyline through the windows of the Hearth arrivals bar')+'"><i></i><i></i></div>':'<div class="quiet-room-art" role="img" aria-label="The station bar looks over the illuminated traffic docks"></div>';
+ const art=windowArt?'<div class="quiet-room-art hearth-arrivals-window '+(place.windowStyle||'')+'" style="background-image:url('+Art.url(windowArt)+')" role="img" aria-label="'+esc(place.vista||'The harbor skyline through the windows of the Hearth arrivals bar')+'"><i></i><i></i></div>':'<div class="quiet-room-art" role="img" aria-label="The station bar looks over the illuminated traffic docks"></div>';
  const room='<section class="quiet-room">'+art+
   '<div class="quiet-room-directory"><div class="quiet-floor"><h3>Bar floor</h3>'+quietSeatPlan()+'</div><div class="quiet-terminals">'+service+'</div></div></section>';
  const list='<article class="quiet-conversation leftcard"><h2>At the bar</h2><div class="quiet-people">'+occupants.map(r=>{

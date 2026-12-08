@@ -24,3 +24,7 @@
 .hearth-arrivals-window{position:relative;display:flex;justify-content:space-evenly;overflow:hidden;background-position:50% 58%;border:7px solid #46392d;border-bottom:12px solid #513b2a;box-shadow:inset 0 0 0 2px #8b7455,inset 0 7px 16px #181e28aa}
 .hearth-arrivals-window::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(114deg,transparent 20%,#fbe2bb1c 21%,transparent 34%,transparent 63%,#d5e4ed19 64%,transparent 77%);border-bottom:2px solid #9e7750}
 .hearth-arrivals-window i{width:9px;background:linear-gradient(90deg,#262a2b,#6a5846 34%,#8e7754 48%,#3e3c38 69%,#202b2d);transform:skew(-4deg);box-shadow:1px 0 3px #111b}
+.slate-mess{border:13px solid #353e42;border-bottom:20px solid #415059;background-position:24% 31%;border-radius:42px;box-shadow:inset 0 0 0 3px #172329,inset 0 5px 20px #0c121d}
+.slate-mess i{width:10%;background:linear-gradient(90deg,#232d34,#52616c 22%,#38464f 58%,#19252e);transform:skew(-8deg)}
+.cobalt-mess{background-position:81% 73%;border:8px solid #595343;border-bottom:15px solid #4e4536;box-shadow:inset 0 0 0 2px #ab9270,inset 0 5px 12px #1a2630}
+.cobalt-mess i{width:4%;transform:skew(14deg);background:linear-gradient(90deg,#272c2d,#97835f 23%,#655c47 50%,#373930)}

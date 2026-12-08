@@ -11,6 +11,7 @@ function recordObservation(type,id,name,source,details={},system=p.system){
   if(type==='station'&&details.carrier){entry.carrier=true;entry.model=details.model}
   if(details.recoveryFerry)entry.recoveryFerry=true;
   if(details.ferryCases)entry.ferryCases=details.ferryCases;
+  if(details.sternReckoning)Object.assign(entry,details);
   if(details.hullFinish)entry.hullFinish=details.hullFinish;
   if(details.emitterScan)entry.emitterScan=details.emitterScan;
   if(details.builtGateId)entry.builtGateId=details.builtGateId;
@@ -175,9 +176,9 @@ function observeContact(e,source,system=p.system){
   const known=p.notebook?.[JSON.stringify(['planet',[system,e.name]])];
   if(known&&e.texture)known.texture=e.texture;
  }
- for(const field of ['texture','uninhabited','gasGiant','carrier','recoveryFerry','wagerShip','prisonWard','yardGantry','shipyardHub','cedarRetreat','shelfBerth','lensDocks','rift5Docks','saffronTerminal','badlandsQuay','amberRest','brassSpire','silverSpire','slateLanding','verdantGate','hollowRelay','bellStation','alborada','havenSection','outerWreck','fixedTurrets','podPaint','walkerWreck','crownGrave','hunterWreck','burialSerial','collectorFragment','supplyArm','veilPart','veilFighter','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
+ for(const field of ['texture','uninhabited','gasGiant','carrier','recoveryFerry','wagerShip','prisonWard','yardGantry','shipyardHub','cedarRetreat','shelfBerth','lensDocks','rift5Docks','saffronTerminal','badlandsQuay','amberRest','brassSpire','silverSpire','slateLanding','verdantGate','hollowRelay','bellStation','alborada','havenSection','outerWreck','sternReckoning','fixedTurrets','podPaint','walkerWreck','crownGrave','hunterWreck','burialSerial','collectorFragment','supplyArm','veilPart','veilFighter','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
  if(e.foundryWreck){details.foundryPart=e.foundryPart;details.paint=e.paint;}
- if(e.walkerWreck||e.fixedTurrets||strippedWreck(e))details.rackOpen=!!graveState(e)?.open;
+ if(e.walkerWreck||e.fixedTurrets||strippedWreck(e))details.rackOpen=!!graveState(e)?.open||!!e.salvaged;
  return recordObservation(e.veil19Miner>0?'installation':e.kind,[system,e.laneRoute||e.name],e.laneRoute||e.name,source,details,system);
 }
 function updateNotebookSightings(){
@@ -342,7 +343,7 @@ function notebookNote(e){
  if(e.alborada)return p.alboradaRegister?'Two columns on every berth plate. One column for the people who woke here, one for the people who left in the boats. The handwriting was the same in both.':'The aft drive is open all the way to the sleeping decks. The Castaways still call it their first address.';
  if(e.type==='wreck'&&e.burialSerial){
   if(e.outerWreck){
-   const site=frontierSurveys[e.system]?.find(s=>s.name===e.name);if(site?.note)return site.note;
+   const site=wreckSurveySite(e);if(site?.note)return site.note;
    if(e.name==='Gannet Survey')return 'Two rows of case brackets in the hold. The scientists numbered each one. After all this time in the green dust I could still read the numbers.';
    if(e.name==='Long Winter')return 'The ore lifts are empty. Two turret collars still carry the same foundry stamp. I sketched it beside the fix for Ferrybank.';
    return e.name==='Pearl Diver'?'The ice had grown round the gun sockets. Someone painted a pearl inside the canopy where only the pilot could have seen it.':'A tally of names on the hull beside the service latch. I left the last line blank in my copy, just as I found it.';
@@ -615,7 +616,7 @@ function notebookModel(e,r){
  }
  if(e.id==='golden-anchor-panels')view.raking=true;
  if(e.walkerWreck||e.fixedTurrets||strippedWreck(e)){
-  const site=e.walkerWreck?walkerWrecks[e.burialSerial-1]:frontierSurveys[e.system][e.burialSerial-1],physical=site.scale||pilotHullScale,ratio=scale/physical;
+  const site=e.walkerWreck?walkerWrecks[e.burialSerial-1]:wreckSurveySite(e),physical=site.scale||pilotHullScale,ratio=scale/physical;
   const actor={...e,pos:[0,0,0],scale:physical,burialWeapon:site.gun||site.turret?.[0]||site.cargo?.[0],salvaged:e.rackOpen};
   const visitor={cam:{eye:[0,0,0]},mesh:(key,build,pos,k,axes,...mat)=>r.mesh(key,build,V.add(view.position,V.mul(pos,ratio)),k*ratio,axes,...mat)};
   view.mode=22;view.extra=()=>drawWreckFittings(actor,visitor,V.basis());

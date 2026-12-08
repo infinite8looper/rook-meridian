@@ -1,6 +1,6 @@
 # Station bar residents
 
-Hearth, Foundry and Quiet Hollow Station have individual room populations. At Hearth, enter **Bar** from the station. During Rook’s first meeting, **Talk to other patrons** opens the floor and **Return to the arrivals bar** goes back to the same place in the conversation. In ordinary visits, five standing or seated patrons share the bar with Olin Marr at the counter. Nine uniformed regulars can commission work. Freight pilots and trade agents can sell 23 directory reports for 300 to 5,000 credits. A sale can tell Rook about a port he has never visited.
+Hearth, Foundry, Slate Reach Command, Cobalt Reach Station and Quiet Hollow Station have individual room populations. At Hearth, enter **Bar** from the station. During Rook’s first meeting, **Talk to other patrons** opens the floor and **Return to the arrivals bar** goes back to the same place in the conversation. In ordinary visits, five standing or seated patrons share the bar with Olin Marr at the counter. Nine uniformed regulars can commission work. Freight pilots and trade agents can sell 23 directory reports for 300 to 5,000 credits. A sale can tell Rook about a port he has never visited.
 
 ![The Hearth arrivals bar populated by the current game](https://infinite8looper.github.io/rook-meridian/previews/hearth-arrivals-residents.webp)
 
@@ -27,23 +27,35 @@ Ward’s first convoy debrief takes place on the landing pad. The pilot can stop
 Run the importer against a local decoded `mbases.ini`, the room INI directory and the original compiled room-set directory. It reads the declarative Lua 3.2 table data, including original XYZ positions and all three orientation axes. It writes factual measurements and role assignments. Write original dialogue and character names separately. Verify new windows against the existing cast and story, locate the purchased station or other actual contact in the game, then exercise the visit and a browser reload. The runtime geometry also records the unused seats for later character staging. [Foundry room set](https://github.com/HeIIoween/opensirius/blob/59ea961ad227433e8b51f8dff6d39c17fcba8250/DATA/SCRIPTS/BASES/pl_01_bar_hardpoint_01.thn)
 
 ```sh
-python3 scripts/residents/import-room.py --mbases /path/to/mbases.ini --rooms /path/to/rooms --sets /path/to/bases --base li01_02_base --output src/meridian-bar-survey.js
-node --test tests/foundry-residents.test.mjs
-node scripts/generate-previews.mjs --only foundry-bar-residents,foundry-foreman-contract --output dist/review/foundry-bar
+python3 scripts/residents/import-room.py --mbases /path/to/mbases.ini --rooms /path/to/rooms --sets /path/to/bases --base li01_02_base li01_03_base li01_06_base --output src/meridian-bar-survey.js
+node --test tests/foundry-residents.test.mjs tests/central-meridian-residents.test.mjs
+node scripts/generate-previews.mjs --only foundry-bar-residents,foundry-foreman-contract,slate-command-hunter,cobalt-station-mess --output dist/review/foundry-bar
 ```
+
+## Slate Reach Command and Cobalt Reach Station
+
+Slate’s mess has six eligible chairs or standing places. Three of its seven regulars share those places with the fixed Navy steward. The Navy has weight 64 in the draw, the Warrant Guild 18, and the two freight and disposal firms 9 each. Each hunter can sell the Cinder Reach jump-hole fix. Nera Tann asks 10,000 credits for it and Len Ordan asks 11,000. The separate 7,000-credit wreck fix marks the lost Stern Reckoning on the system map. Rook must reach it to add his own inspection to the notebook. [Original residents and knowledge prices](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/MISSIONS/mbases.ini#L1956-L2426) · [Original Slate room attachment set](https://github.com/HeIIoween/opensirius/blob/59ea961ad227433e8b51f8dff6d39c17fcba8250/DATA/SCRIPTS/BASES/li_05_bar_hardpoint_01.thn)
+
+![Nera Tann offers Rook the wreck’s actual flight coordinates](https://infinite8looper.github.io/rook-meridian/previews/slate-command-hunter.webp)
+
+The Stern Reckoning is a stripped Needlefish at a rolled attitude 1,000 metres below the original system plane. A 2 km pocket around it reduces scanner range and damages the hull. Fire on the wreck to release four Long Draw Mk I guns, a turret, a Spangle dispenser and twenty decoys. Each recovered fitting stays claimed on Continue. Pilots saved in flight on the older chart keep their original hull and coordinates until a clean visit. A previously emptied wreck stays exhausted. [Original site and radiation pocket](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/LI01/li01.ini#L11096-L11115) · [Original equipment manifest](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts.ini#L7551-L7559) · [Original damage-triggered release](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/FX/fuse_suprise_solar.ini)
+
+At Cobalt, three regulars share five general tableside seats with counter steward Rafe Nol. The Longhaul Union supplies the four individual job issuers and carries weight 64. Lattice Systems has weight 18, Federal Carriers and Cultured Harvest 9 apiece. Seven individuals can sell ten independently priced directories. Each port has 65 possible rumor subjects. The two menus use the original positions and facing directions with Rook’s own cast and written dialogue. [Cobalt room](https://github.com/HeIIoween/opensirius/blob/59ea961ad227433e8b51f8dff6d39c17fcba8250/DATA/UNIVERSE/SYSTEMS/LI01/BASES/ROOMS/li01_06_bar.ini)
+
+![The Cobalt freight station’s live bar population](https://infinite8looper.github.io/rook-meridian/previews/cobalt-station-mess.webp)
 
 ## Coverage and remaining work
 
-Of 194 base definitions, 172 specify a bar and 170 have an eligible resident or fixture. Three of the 170 have individually implemented room populations. The other 167 remain open, including bases with earlier aggregate brokers, paid tips or story-specific interiors. The source has 1,071 eligible regulars and 170 fixtures, counted per base. Of these, 643 can offer a personal job, 600 introductions, 336 paid information and 1,214 rumors of either input type. The two empty bars are `ku07_01_base` and `ku07_02_base`. [Full base census source](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/MISSIONS/mbases.ini)
+Of 194 base definitions, 172 specify a bar and 170 have an eligible resident or fixture. Five of the 170 have individually implemented room populations. The other 165 remain open, including bases with earlier aggregate brokers, paid tips or story-specific interiors. The source has 1,071 eligible regulars and 170 fixtures, counted per base. Of these, 643 can offer a personal job, 600 introductions, 336 paid information and 1,214 rumors of either input type. The two empty bars are `ku07_01_base` and `ku07_02_base`. [Full base census source](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/MISSIONS/mbases.ini)
 
-The table counts people with each offer type. Density is the declared maximum. Actual occupants depend on hardpoints, reserved places, available people and story encounters. Hearth, Foundry and Quiet Hollow have interactive floor plans and saved conversations. Modeling each sitter at the measured place, body animation, and voiced ordinary conversations still need a visual and audio pass. The authored Hearth meetings remain available for reviewing that work.
+The table counts people with each offer type. Density is the declared maximum. Actual occupants depend on hardpoints, reserved places, available people and story encounters. The five implemented bars have interactive floor plans and saved conversations. Quiet Hollow has prerecorded resident voices. The two new station crews use written dialogue. Physical sitter models and animations still await the shared visual review. The authored Hearth meetings remain available for reviewing that work.
 
 | Source base | Room population | Density | Regulars | Fixtures | Jobs | Introductions | Paid information | Rumors |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
 | `li01_01_base` | Hearth · implemented | 7 | 18 | 1 | 9 | 10 | 9 | 19 |
 | `li01_02_base` | Foundry · implemented | 4 | 10 | 1 | 7 | 7 | 6 | 11 |
-| `li01_03_base` | Pending | 4 | 7 | 1 | 5 | 4 | 4 | 8 |
-| `li01_06_base` | Pending | 4 | 7 | 1 | 4 | 4 | 7 | 8 |
+| `li01_03_base` | Slate Reach Command · implemented | 4 | 7 | 1 | 5 | 4 | 4 | 8 |
+| `li01_06_base` | Cobalt Reach Station · implemented | 4 | 7 | 1 | 4 | 4 | 7 | 8 |
 | `li01_07_base` | Pending | 6 | 14 | 1 | 6 | 10 | 6 | 15 |
 | `li01_08_base` | Pending | 5 | 13 | 1 | 6 | 10 | 8 | 14 |
 | `li01_09_base` | Pending | 5 | 7 | 1 | 6 | 3 | 4 | 8 |

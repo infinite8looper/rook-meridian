@@ -53,8 +53,9 @@ function documentationPreview(scene,pointShip){
   rows[0].querySelector('summary').click();
   ui.querySelector('.faction-register').scrollIntoView({block:'start'});return ()=>{};
  }
- if(scene.broker||scene.hearthResidents||scene.foundryResidents){
-  p=newPilot('free');p.port=scene.foundryResidents?'Pittsburgh':'Manhattan';p.hullRegistry=4829;p.credits=150000;
+ if(scene.broker||scene.hearthResidents||scene.foundryResidents||scene.regionalResident){
+  p=newPilot('free');p.port=scene.port||(scene.foundryResidents?'Pittsburgh':'Manhattan');p.hullRegistry=scene.regionalResident?807:4829;p.credits=150000;
+  if(scene.regionalResident==='wreck')p.rep['Bounty Hunters Guild']=60;
   if(scene.hearthResidents==='knowledge')for(const actor of hearthResidents)p.rep[actor.faction]=40;
   spawnLocal();stationPage('concourse');
   const click=action=>{
@@ -63,10 +64,10 @@ function documentationPreview(scene,pointShip){
    b.click();
   };
   click('dock:bar');
-  if((scene.hearthResidents||scene.foundryResidents)!=='room'){
+  if((scene.hearthResidents||scene.foundryResidents||scene.regionalResident)!=='room'){
    const kind=scene.broker?'bribe':scene.foundryResidents?'mission':'knowledge';let seller;
    for(let i=0;i<100&&!seller;i++){
-    seller=quietOccupants().find(q=>q.offer?.kind===kind&&quietCanTalk(residentRoom().byId.get(q.id))&&(!scene.foundryResidents||q.id.includes('_deepspace_')));
+    seller=quietOccupants().find(q=>q.offer?.kind===kind&&quietCanTalk(residentRoom().byId.get(q.id))&&(!scene.foundryResidents||q.id.includes('_deepspace_'))&&(scene.regionalResident!=='wreck'||q.offer.id===253647));
     if(!seller){click('dock:concourse');click('dock:bar')}
    }
    if(!seller)throw Error('No eligible '+p.port+' resident generated '+kind);
@@ -74,7 +75,7 @@ function documentationPreview(scene,pointShip){
    const panel=ui.querySelector('.quiet-offer'),accept=panel?.querySelector('[data-action="residentaccept:'+seller.id+'"]');
    if(!accept||accept.disabled||!panel.textContent.includes(num(kind==='mission'?seller.offer.job.reward:seller.offer.price)))throw Error(p.port+' resident offer is missing');
   }
-  const count=scene.foundryResidents?3:6;
+  const count=scene.foundryResidents?3:scene.regionalResident?4:6;
   if(ui.querySelectorAll('button.quiet-seat').length!==count||new Set(quietOccupants().map(q=>q.seat)).size!==count)throw Error('Incomplete '+p.port+' bar population');
   return ()=>{};
  }

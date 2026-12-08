@@ -6,6 +6,8 @@ const expedition=(chapter,leg,subject,options)=>flight({chapter,leg,subject,...o
 export const documentationScenes={
  'golden-hollow-landing-berths':flight({planetRing:'traffic',nativePixels:true,viewport:{width:1680,height:1050}}),
  'golden-hollow-docking-clearance':flight({planetRing:'cockpit',nativePixels:true,viewport:{width:1440,height:900}}),
+ 'slate-command-hunter':flight({regionalResident:'wreck',port:'Battleship Platte'}),
+ 'cobalt-station-mess':flight({regionalResident:'room',port:'Trenton Outpost'}),
  'foundry-bar-residents':flight({foundryResidents:'room'}),
  'foundry-foreman-contract':flight({foundryResidents:'mission'}),
  'hearth-arrivals-residents':flight({hearthResidents:'room'}),

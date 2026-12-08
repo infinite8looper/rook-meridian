@@ -2,6 +2,7 @@
 
 // Canonical faction names also used by the flight reputation ledger.
 const meridianResidentFactions={
+ li_n_grp:'Liberty Navy',fc_j_grp:'Junkers',co_nws_grp:'Gateway Shipping',co_shi_grp:'Samura Industries',
  li_p_grp:'Liberty Police, Inc.',co_me_grp:'Deep Space Engineering',co_be_grp:'Border World Exports',
  co_rs_grp:'Republican Shipping',co_ss_grp:'Universal Shipping',gd_bh_grp:'Bounty Hunters Guild',
  co_ni_grp:'Synth Foods',co_vr_grp:'Ageira Technologies',co_kt_grp:'Kishiro Technologies',
@@ -49,8 +50,21 @@ function placeMeridianResidents(survey,location){
   weights:survey.weights.map(([id,value])=>[meridianResidentFactions[id],value]),
   bounds:[Math.min(...xs)-1.8,Math.max(...xs)+1.8,Math.min(...zs)-1.8,Math.max(...zs)+1.8]};
 }
-let foundryResidentRoom;
-function foundryRoom(){return foundryResidentRoom??=placeMeridianResidents(meridianBarSurvey[0],{
- port:'Pittsburgh',horizon:'art/horizon-industrial.webp',vista:'Mine buildings and ore yards outside the Foundry bar',
- cast:foundryBarCast,reports:foundryBaseReports,lines:{...hearthResidentLines,...foundryResidentLines}
-})}
+const meridianResidentRooms=new Map();
+function meridianResidentRoomFor(port){
+ if(meridianResidentRooms.has(port))return meridianResidentRooms.get(port);
+ let location;
+ switch(port){
+  case 'Pittsburgh':
+   location={id:'li01_02_base',horizon:'art/horizon-industrial.webp',vista:'Mine buildings and ore yards outside the Foundry bar',cast:foundryBarCast,reports:foundryBaseReports};break;
+  case 'Battleship Platte':
+   location={id:'li01_03_base',horizon:'art/sky-liberty.webp',windowStyle:'slate-mess',vista:'The Meridian starfield through the battleship mess scuttles',cast:slateCommandCast,reports:slateCommandReports,fixes:slateResidentFixes};break;
+  case 'Trenton Outpost':
+   location={id:'li01_06_base',horizon:'art/sky-liberty.webp',windowStyle:'cobalt-mess',vista:'Meridian space through the freight station’s observation windows',cast:cobaltStationCast,reports:cobaltStationReports};break;
+  default:return null;
+ }
+ const survey=meridianBarSurvey.find(row=>row.id===location.id);
+ const room=placeMeridianResidents(survey,{...location,port,lines:{...hearthResidentLines,...foundryResidentLines,...slateResidentLines,...cobaltResidentLines}});
+ meridianResidentRooms.set(port,room);return room;
+}
+function foundryRoom(){return meridianResidentRoomFor('Pittsburgh')}
