@@ -498,7 +498,11 @@ function renderPortVista(){
     animatePortHorizon(v.camera.atmosphere,v.elapsed);
    }
   }
-  if(flight.sequence?.surfaceAge!=null){
+  if(flight.sequence?.kind==='launch'&&flight.sequence.surfaceAge!=null){
+   const age=flight.sequence.surfaceAge,track=smoothStep(clamp((age-1.218)/7.407,0,1));
+   const settle=smoothStep(clamp((age-5.717)/2.907,0,1));
+   document.getElementById('game').style.setProperty('--landing-crop',String(1+.12*track+.04*settle));
+  }else if(flight.sequence?.surfaceAge!=null){
    const age=flight.sequence.surfaceAge,wide=age<copperfieldLandingCut;
    const track=smoothStep(clamp((age-2.062)/3.937,0,1)),lower=smoothStep(clamp((age-6.343)/4.059,0,1));
    v.camera.surfacePan=wide?clamp(v.plan.pan-.28+.22*track,0,1):v.plan.pan;

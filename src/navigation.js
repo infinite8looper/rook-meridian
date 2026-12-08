@@ -540,12 +540,16 @@ function stationTransition(kind,port,done,selectedBay=false){if(!port||flight.se
  // Long orbital climbs, shutter movements and mooring transfers already afford
  // enough time for the projector. Keep their surveyed departure timings.
  if(!dock)f.sequence.duration=Math.max(f.sequence.duration,projectorStartupSeconds);
- reserveShutters(port,f.sequence.duration);
+ const surfaceLaunch=!dock&&hasCopperfieldLanding(port);
+ if(!surfaceLaunch)reserveShutters(port,f.sequence.duration);
  mode='approach';page='';f.auto=null;f.cruise=false;f.charge=0;releaseInputs();
+ if(surfaceLaunch){f.sequence.surfaceAge=0;f.projectorLaunchAt=null;focusId=port.id;openCopperfieldLanding(f.sequence);return}
  if(!ui.classList.contains('flight'))showHUD();
  ui.classList.add('approaching');focusId=port.id;updateHUD();
 }
-function finishApproach(){const s=flight.sequence;if(!s)return;advanceCourierClock(Math.max(0,s.duration-s.t));approachPose(s,1);releaseShutters(s.port);flight.sequence=null;
+function finishApproach(){const s=flight.sequence;if(!s)return;
+ if(s.kind==='launch'&&s.surfaceAge!=null){leaveCopperfieldSurface(s);return}
+ advanceCourierClock(Math.max(0,s.duration-s.t));approachPose(s,1);releaseShutters(s.port);flight.sequence=null;
  if(s.surfaceAge!=null){
   const remaining=Math.max(0,copperfieldLandingSeconds-s.surfaceAge);
   advanceCourierClock(remaining);p.quayClock=(p.quayClock||0)+remaining;

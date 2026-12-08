@@ -12,6 +12,7 @@ export const documentationScenes={
  'ember-rest-orbital-relay':flight({copperfieldPort:'Baden-Baden',from:'Omega-11',nativePixels:true,viewport:{width:1440,height:900}}),
  'copperfield-concourse':{kind:'portApron',system:'Stuttgart',port:'Stuttgart',nativePixels:true,viewport:{width:1440,height:900}},
  'ember-rest-quay':{kind:'portApron',system:'Stuttgart',port:'Baden-Baden',walkApron:true,nativePixels:true,viewport:{width:1440,height:900}},
+ 'copperfield-surface-launch':{kind:'copperfieldLanding',departure:true,viewport:{width:1280,height:800},nativePixels:true,motion:{frames:432,hz:24}},
  'copperfield-surface-landing':{kind:'copperfieldLanding',viewport:{width:1280,height:800},nativePixels:true,motion:{frames:382,hz:24}},
  ...Object.fromEntries([['copperfield-harbor-watch','Stuttgart'],['ember-rest-harbor-watch','Baden-Baden']].map(([name,port])=>[name,{kind:'portApron',system:'Stuttgart',port,walkApron:true,harborWatch:true,viewport:{width:1280,height:800},nativePixels:true,motion:{frames:288,hz:24}}])),
  'ember-rest-gun-inspection':{kind:'portApron',system:'Stuttgart',port:'Baden-Baden',walkApron:true,inspectMount:true,nativePixels:true,viewport:{width:1440,height:900}},

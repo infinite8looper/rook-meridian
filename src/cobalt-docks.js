@@ -137,6 +137,7 @@ function resumeCobaltClearance(){
   const s=r.sequence,berthRoute=s.berthRoute?{...s.berthRoute,frame:berthFrame(port)}:undefined;
   flight.sequence={...s,berthRoute,port,done:r.kind==='dock'?()=>dockAt(port):finishLaunch};
   mode='approach';page='';focusId=port.id;showHUD();ui.classList.add('approaching');
+  if(s.kind==='launch')flight.projectorLaunchAt=s.surfaceAge!=null?null:simTime-s.t+(s.mooring?freightLatchTime:0);
   if(s.surfaceAge!=null)openCopperfieldLanding(flight.sequence);
  }else{
   if(r.ticket!=null){portQueueTicket=Math.max(portQueueTicket,r.ticket);flight.portRequest={port:port.id,kind:r.kind,ticket:r.ticket}}

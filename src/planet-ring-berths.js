@@ -33,7 +33,7 @@ function reservePlanetRing(port,duration,slot){
  (port.planetRingCycles??={})[slot]={from,start:worldClock,until:worldClock+duration+.8};
 }
 function planetRingAudioState(){
- if(!p||mode!=='flight'&&mode!=='approach'||warp||transit)return null;
+ if(!p||mode!=='flight'&&mode!=='approach'||warp||transit||flight.sequence?.surfaceAge!=null)return null;
  const port=world.find(e=>e.planetRingCycles&&dist(e.landingRing,flight.pos)<1550);
  if(!port)return null;
  const b=planetRingFrame(port),states=[];
