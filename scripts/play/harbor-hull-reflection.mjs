@@ -106,7 +106,15 @@ try{
     await tab.screenshot(pathname(prefix+label+'-'+mode),writeFile);
    }
    const on=pixels(pathname(label+'-on'));
+   const launch=await ev(`(()=>{
+    const s=dockVista.camera.atmosphere,clock=dockVista.elapsed;
+    const sheet=s.launch.sprite;
+    return {image:sheet.toDataURL(),stern:copperfieldLaunchTrack(clock).stern};
+   })()`);
+   const warehouse={pixelHash:createHash('sha256').update(launch.image).digest('hex'),stern:launch.stern};
+
    if(cold){
+    assert.deepEqual(warehouse,receipt.shots[label].warehouse,'Cold Continue changed the warehouse launch');
     const again=pixels(pathname(prefix+label+'-on')),off=pixels(pathname(label+'-off')),againOff=pixels(pathname(prefix+label+'-off'));
     const [left,top,right,bottom]=pose.bounds;
     for(let y=top;y<=bottom;y++)for(let x=left;x<=right;x++){
@@ -126,7 +134,7 @@ try{
    }else{
     assert.ok(on.equals(pixels(pathname(label+'-repeat'))),'Restoring wake contribution failed');
     const result=compare(on,pixels(pathname(label+'-off')),pose);
-    receipt.shots[label]={pose,...result,previousMirror:compare(on,pixels(pathname(label+'-prior')),pose)};
+    receipt.shots[label]={pose,...result,warehouse,previousMirror:compare(on,pixels(pathname(label+'-prior')),pose)};
     assert.ok(result.above3>0,'Wake produced no visible change on the hull mirror');
     assert.equal(result.outside,0,JSON.stringify(receipt.shots[label]));
     assert.equal(result.aboveWaterline,0,'The mirror has changed the solid hull');

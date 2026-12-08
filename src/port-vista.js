@@ -492,8 +492,10 @@ function renderPortVista(){
   const kind=v.plan.horizon?.replace('art/horizon-','').replace('.webp',''),profile=portAtmospheres[kind];
   if(profile){
    const image=Art.image(v.plan.horizon);
-   if(image){
-    v.camera.atmosphere??=prepareAtmosphere(image,profile,p.system+'/'+v.port.name,v.port.name==='Stuttgart');
+   const copperfield=v.port.name==='Stuttgart',quayKey='art/copperfield-warehouse-quay.webp';
+   const quay=copperfield?Art.image(quayKey):null;
+   if(image&&(!copperfield||quay||Art.faults.has(quayKey))){
+    v.camera.atmosphere??=prepareAtmosphere(image,profile,p.system+'/'+v.port.name,copperfield,quay);
     v.camera.atmosphere.surfaceFlight=harborFlightPose(v.plan,v.elapsed);
    }
   }

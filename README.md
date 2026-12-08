@@ -1079,6 +1079,8 @@ Seven more frontier worlds have distinct orbital profiles. Look down after enter
 
 Copperfield and Ember Rest share a 12-relay passenger line. Fly in from Eisenmark to reach Copperfield’s green and ice-covered terrain, or take the southern route from Rift-11 to the ocean at Ember Rest. The inbound lanes cover 52.5 and 75 km respectively. Select a relay and use **Dock** to ride. After release, select the planet and use **Dock** again at its landing ring. An independent pilot can save partway through the ride and Continue at the same speed. At Ember Rest, choose **View apron** to watch traffic above the water from the passenger quay. [Look out from the quay](https://infinite8looper.github.io/rook-meridian/previews/ember-rest-quay.webp)
 
+On Copperfield, choose **View apron** and follow the small amber-windowed launch along the warehouses. It crosses the lights on the far quay and turns back through the channel. Closer to the apron, watch the brass wave recorder after the tug passes. Its mast tips as the wake arrives. The scene guide includes the camera survey and the command to record a fresh passage from the game. [Copperfield launch and capture](docs/COPPERFIELD-LAUNCH-SURVEY.md#taking-the-launch-off-the-painting) · [Animating painted environments](docs/BACKGROUND-MOTION.md)
+
 | Copperfield from the Eisenmark line | Ember Rest from the Rift-11 line |
 | --- | --- |
 | ![Copperfield's horizon and the landing ring from the cockpit after relay release](https://infinite8looper.github.io/rook-meridian/previews/copperfield-orbital-relay.webp) | ![The ocean and Ember Rest's ring from the Rift-11 passenger route](https://infinite8looper.github.io/rook-meridian/previews/ember-rest-orbital-relay.webp) |

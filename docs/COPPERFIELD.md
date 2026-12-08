@@ -8,6 +8,7 @@ A pilot arriving from Eisenmark can take eight relays to Copperfield. The Rift-1
 | Ember Rest from the Rift-11 inbound lane | `ember-rest-orbital-relay` |
 | Copperfield liftoff, cockpit ignition and release through the outbound ring | `copperfield-surface-launch` |
 | Descent from Copperfield’s receiving ring to the waterfront pad | `copperfield-surface-landing` |
+| Warehouse launch passing along the Copperfield quay and turning into the channel | `copperfield-warehouse-launch` |
 | Copperfield’s industrial waterfront from the apron | `copperfield-concourse` |
 | Descent over the resort and touchdown on Ember Rest’s pad | `ember-rest-surface-landing` |
 | Ember Rest pad liftoff, turn and release through the outbound ring | `ember-rest-surface-launch` |

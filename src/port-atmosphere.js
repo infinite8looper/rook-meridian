@@ -42,7 +42,7 @@ const apronPlanters={size:[480,270],translucent:true,regions:[
 function motionCanvas(w,h){
  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;return canvas;
 }
-function prepareAtmosphere(image,profile,seed,continuousTraffic=false){
+function prepareAtmosphere(image,profile,seed,continuousTraffic=false,quay=null){
  const [w,h]=profile.size,sx=image.width/w,sy=image.height/h,canvas=motionCanvas(image.width,image.height);
  const g=canvas.getContext('2d');g.drawImage(image,0,0);
  function patch(points,feather=1){
@@ -94,7 +94,17 @@ function prepareAtmosphere(image,profile,seed,continuousTraffic=false){
    const clean=base.getContext('2d');clean.drawImage(image,0,0);clean.drawImage(fill.sheet,fill.x,fill.y);
   }
  }
+ let launch=null;
+ if(quay&&continuousTraffic&&base!==image){
+  // The repair is a feathered, transparent crop of the original 2172 × 724
+  // painting. Restore its straight quay edge only once the moving hull is ready.
+  base.getContext('2d').drawImage(quay,1116*image.width/2172,333*image.height/724,214*image.width/2172,55*image.height/724);
+  const survey=profile.waterSurvey;
+  profile={...profile,waterSurvey:{...survey,shore:survey.shore.filter(([x,y])=>!(x===576&&y===181||x===612&&y===180))}};
+  launch=prepareWarehouseLaunch(image);
+ }
  const water=preparePortWater(base,profile,seed);
+ if(launch)water.warehouseLaunch=true;
  if(water&&boat?.wakeRefraction)water.wake=prepareHarborWake(water,boat,continuousTraffic);
  let band=null,background=canvas;
  if(boat){
@@ -104,7 +114,7 @@ function prepareAtmosphere(image,profile,seed,continuousTraffic=false){
   const strip=motionCanvas(image.width,bottom-top),wash=motionCanvas(image.width,bottom-top);
   band={top,strip,ctx:strip.getContext('2d'),wash,waterInk:wash.getContext('2d')};
  }
- return {water,base,canvas,g,sx,sy,regions,windows,boat,band,background,spindrift,translucent:profile.translucent,continuousTraffic,last:-1,weatherTick:-1};
+ return {water,launch,base,canvas,g,sx,sy,regions,windows,boat,band,background,spindrift,translucent:profile.translucent,continuousTraffic,last:-1,weatherTick:-1};
 }
 function portWindowDarkness(lamp,time){
  const age=time+lamp.phase,cycle=Math.floor(age/lamp.period),t=age-cycle*lamp.period;
@@ -449,6 +459,8 @@ function paintHarborVessel(scene,time,g){
  const {boat:b,sx,sy,band}=scene,p=harborVesselPose(b,time,scene.water),ink=band.waterInk;
  ink.clearRect(0,0,band.wash.width,band.wash.height);ink.save();ink.translate(0,-band.top);ink.scale(sx,sy);
  if(scene.surfaceFlight)paintHarborAircraftOnWater(scene,time,ink);
+ const launch=scene.launch?warehouseLaunchFrame(scene.launch,warehouseLaunchPose(time,scene.water)):null;
+ if(launch)paintWarehouseWater(ink,launch,scene.water,time);
  const gauge=scene.continuousTraffic?copperfieldGaugePose(scene.water,time):null;
  if(gauge)paintCopperfieldGaugeWater(ink,scene.water,gauge,time);
  if(p&&scene.water){
@@ -468,6 +480,7 @@ function paintHarborVessel(scene,time,g){
   ink.drawImage(water.mask,water.x,water.y-band.top);ink.restore();
   g.save();g.beginPath();g.rect(water.x,water.y,water.width,water.height);g.clip();g.drawImage(band.wash,0,band.top);g.restore();
  }else g.drawImage(band.wash,0,band.top);
+ if(launch){g.save();g.scale(sx,sy);drawWarehouseLaunch(g,launch);g.restore()}
  if(gauge){
   g.save();g.scale(sx,sy);paintCopperfieldGauge(g,gauge);g.restore();
  }

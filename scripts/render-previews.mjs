@@ -1,4 +1,4 @@
-import {cueHarborCrossing,captureCopperfieldWake,captureDimBow,captureCopperfieldGauge,verifyCopperfieldGauge,verifyCopperfieldWake,verifyCopperfieldBow,verifyCopperfieldMirror,verifyDimBow,verifyCopperfieldPass,verifyCopperfieldCadence,verifyHarborMotion,verifyHarborLight} from './previews/harbor-motion.mjs';
+import {cueHarborCrossing,captureWarehouseLaunch,verifyWarehouseLaunch,captureCopperfieldWake,captureDimBow,captureCopperfieldGauge,verifyCopperfieldGauge,verifyCopperfieldWake,verifyCopperfieldBow,verifyCopperfieldMirror,verifyDimBow,verifyCopperfieldPass,verifyCopperfieldCadence,verifyHarborMotion,verifyHarborLight} from './previews/harbor-motion.mjs';
 import {audioPreviews} from './previews/parts.mjs';
 import {workshopFilm} from './previews/workshop-films.mjs';
 import {CaptureCommandTimeout,captureStill} from './previews/browser-retry.mjs';
@@ -73,8 +73,8 @@ async function launchCaptureBrowser(bin){
  throw lastError;
 }
 // Observe the same scene state and visible phases that a pilot sees in the movie.
-async function harborFilm(evaluate,hz){
- const initial=await cueHarborCrossing(evaluate);
+async function harborFilm(evaluate,hz,warehouse){
+ const initial=warehouse?await evaluate("if(!dockVista.camera.atmosphere?.launch)throw Error('Warehouse launch missing');updatePortVista(-dockVista.elapsed,false);dockVista.elapsed"):await cueHarborCrossing(evaluate);
  return {frame:async i=>{if(i)await evaluate('updatePortVista(1/'+hz+',false);true')},
   finish:async()=>{const elapsed=await evaluate('dockVista.elapsed');if(elapsed<=initial+1)throw Error('Harbor clock did not advance');return (elapsed-initial).toFixed(3)+' seconds of live harbor traffic'}};
 }
@@ -323,7 +323,7 @@ async function capture(name,url,take){
    const expectedWidth=Math.round(viewport.width*density),expectedHeight=Math.round(viewport.height*density);
    const [width,height,webgl]=await evaluate('renderer.gl?[renderer.gl.drawingBufferWidth,renderer.gl.drawingBufferHeight,true]:[renderer.canvas.width,renderer.canvas.height,false]');
    if(scene.requireNativeWebGL&&!webgl)throw Error(name+' requires WebGL');
-   if(scene.canvas&&webgl)throw Error(name+' requires the software renderer');
+   if((values.canvas||scene.canvas)&&webgl)throw Error(name+' requires the software renderer');
    if(!webgl&&scene.nativePixels){
     const raster=await evaluate('renderer.cam.closeupDetail ? [renderer.deckRaster?.width,renderer.deckRaster?.height] : null');
     if(raster&&(raster[0]!==expectedWidth||raster[1]!==expectedHeight))
@@ -339,7 +339,7 @@ async function capture(name,url,take){
    await mkdir(dir);
    const haven=scenes[name].havenOpening!=null,hearth=scenes[name].hearthArrival!=null,bar=!!scenes[name].hearthBar,visit=scenes[name].visit,opening=haven||hearth||bar||!!visit;
    const harbor=scenes[name].harborWatch,landing=scenes[name].kind==='copperfieldLanding';
-   const film=scenes[name].slateBroth?slateBrothFilm(evaluate):scenes[name].ironmereMoor?await miningFilm(evaluate,scenes[name].ironmereMoor,hz):landing?copperfieldFilm(evaluate,hz,scenes[name].departure,scenes[name].port):harbor?await harborFilm(evaluate,hz):natural?{frame:i=>evaluate('passagePilot.step('+i+',true)'),finish:()=>evaluate('passagePilot.finish()')}:dialogue?await senetTurnFilm(evaluate,hz):visit?await workshopFilm(evaluate,visit,hz):bar?await barFilm(evaluate):hearth?await hearthFilm(evaluate):haven?await havenFilm(evaluate):scenes[name].depot?depotFilm(evaluate):scenes[name].foundryCasualty?foundryFilm(evaluate):scenes[name].kind==='custody'?valveFilm(evaluate,scenes[name].shot==='trolley'):await projectorFilm(evaluate);
+   const film=scenes[name].slateBroth?slateBrothFilm(evaluate):scenes[name].ironmereMoor?await miningFilm(evaluate,scenes[name].ironmereMoor,hz):landing?copperfieldFilm(evaluate,hz,scenes[name].departure,scenes[name].port):harbor?await harborFilm(evaluate,hz,harbor==='warehouse'):natural?{frame:i=>evaluate('passagePilot.step('+i+',true)'),finish:()=>evaluate('passagePilot.finish()')}:dialogue?await senetTurnFilm(evaluate,hz):visit?await workshopFilm(evaluate,visit,hz):bar?await barFilm(evaluate):hearth?await hearthFilm(evaluate):haven?await havenFilm(evaluate):scenes[name].depot?depotFilm(evaluate):scenes[name].foundryCasualty?foundryFilm(evaluate):scenes[name].kind==='custody'?valveFilm(evaluate,scenes[name].shot==='trolley'):await projectorFilm(evaluate);
    const frames=film.frames??scenes[name].motion.frames;
    const lossless=!!scenes[name].losslessFrames,imageExt=lossless?'png':'jpg';
    for(let i=0;i<frames;i++){
@@ -349,6 +349,7 @@ async function capture(name,url,take){
     if(verifyPixels)await checkDrawingBuffer();
     const {data}=await send('Page.captureScreenshot',lossless?{format:'png'}:{format:'jpeg',quality:93});
     await writeFile(path.join(dir,String(i).padStart(3,'0')+'.'+imageExt),Buffer.from(data,'base64'));
+    if(harbor==='warehouse'&&(i===6*hz||i===16*hz))await captureWarehouseLaunch(evaluate,send,dir,i/hz);
     if(name==='copperfield-harbor-watch'&&i===6*hz)await captureCopperfieldWake(evaluate,send,dir);
     if(name==='copperfield-harbor-watch'&&[2,11,20].some(t=>i===t*hz))await captureCopperfieldGauge(evaluate,send,dir,i/hz);
     if(name==='copperfield-harbor-watch'&&i===Math.round(10.25*hz))await captureDimBow(evaluate,send,dir);
@@ -363,7 +364,8 @@ async function capture(name,url,take){
    execFileSync('ffmpeg',['-nostdin','-loglevel','error','-framerate',String(hz),'-i','%03d.'+imageExt,...audio,'-c:v','libx264','-crf',lossless?'15':'18','-pix_fmt','yuv420p','-movflags','+faststart',path.join(drafts,previewFilename(name))],{cwd:dir});
    if(harbor){
     const file=path.join(drafts,previewFilename(name));
-    verifyHarborMotion(file);verifyHarborLight(file,name);
+    if(harbor==='warehouse')console.log('Verified moving warehouse hull at six and sixteen seconds:',verifyWarehouseLaunch(file,dir));
+    else{verifyHarborMotion(file);verifyHarborLight(file,name)}
     if(name==='copperfield-harbor-watch'){
      console.log('Verified cabin movement on '+verifyCopperfieldCadence(file)+' of 59 adjacent frame pairs');
      console.log('Verified the passing wash moves the recorder in '+verifyCopperfieldGauge(file,dir)+' encoded pixels');

@@ -1,10 +1,16 @@
 # Rook Meridian handoff
 
+## December 8 · Warehouse launch under way at Copperfield
+
+[Watch the 28-second passage on the development machine](http://127.0.0.1:30841/warehouse-launch/copperfield-warehouse-launch.mp4). The small cabin boat on the far quay crosses its painted position at six seconds, reveals the reconstructed quay at sixteen seconds, and begins turning toward the camera in the final seconds. The 11.15 m hull carries the painted windows through the turn. Its shadow, broken reflection, bow foam and spreading stern disturbance follow the measured geometry. Subjective resemblance, reflection strength and speed are still open for Jeremy’s review. The film uses an authored 1.70 m/s service speed. The boat and water share the absolute quay clock.
+
+[Recreate the capture and inspect the hull, water and course](COPPERFIELD-LAUNCH-SURVEY.md#taking-the-launch-off-the-painting). The [environment motion guide](BACKGROUND-MOTION.md#from-a-still-painting-to-a-moving-scene) records the research and how to repeat the study for smoke, foliage, lamps and passing vehicles. Keep scene expansion behind the existing one-scene visual review. Resume the independent campaign and encounter work from the stage-specific entries below.
+
 ## December 8 · A wake reaches the Copperfield recorder
 
 [Play this Copperfield crossing](http://127.0.0.1:30893/copperfield.html) on the development machine, or watch the [WebGL film](http://127.0.0.1:30841/copperfield-wash-recorder/) and [Canvas film](http://127.0.0.1:30841/copperfield-wash-recorder-canvas/). Follow the small ochre float right of center after the tug clears it. At eleven seconds the recorder rises about 7.5 cm in the passing wake, tips, and casts a different reflection. By twenty seconds it is riding ordinary waves again. The tilt comes from four points on the same surface that distorts the reflections. The cold Continue probe now checks the actual pixels of the float and its mirror. The [wave study](BACKGROUND-MOTION.md#follow-a-wave-to-the-recorder) explains how to repeat the isolated comparison. The gallery rebuilds the entire twenty-one-second film on each run.
 
-Jeremy's visual sign-off remains open. The wave recorder is a new moored object. The painted black launch below the warehouses still needs a moving hull and a clean background where its original image sits. The [warehouse launch survey](COPPERFIELD-LAUNCH-SURVEY.md) supplies eight 3D hull sections, a measured registration to the warehouses, and a thirteen-fix trial course. Register its hull, windows, stem and waterline to the painting before sending it along that route. Keep the closer tug in front where the two silhouettes overlap.
+The new wave recorder and the passing launch above both await Jeremy’s visual sign-off.
 
 ## December 8 · Ironmere local defense
 

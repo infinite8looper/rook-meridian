@@ -198,3 +198,22 @@ export function verifyDimBow(movie,dir){
 export function verifyCopperfieldGauge(movie,dir){
  return verifyWaterlinePatch(movie,dir,'70:84:790:425','gauge-ambient.png',20,'wake response at the gauge','gauge-wash.png',11);
 }
+
+export async function captureWarehouseLaunch(evaluate,send,dir,time){
+ const stem='warehouse-'+time;
+ await harborStill(send,dir,stem+'.png');
+ await evaluate(`window.restoreWarehouseHull=drawWarehouseLaunch;
+  window.refreshWarehouseFrame=()=>{dockVista.camera.atmosphere.last=-1;renderer.horizonFrame=-1;renderPortVista()}`);
+ try{
+  await evaluate('drawWarehouseLaunch=()=>{};refreshWarehouseFrame();true');
+  await harborStill(send,dir,stem+'-off.png');
+ }finally{
+  await evaluate('drawWarehouseLaunch=restoreWarehouseHull;refreshWarehouseFrame();true');
+ }
+}
+export function verifyWarehouseLaunch(movie,dir){
+ return [[6,'190:82:613:348'],[16,'240:82:753:348']].map(([t,rect])=>{
+  const stem='warehouse-'+t;
+  return verifyWaterlinePatch(movie,dir,rect,stem+'-off.png',180,'warehouse launch',stem+'.png',t);
+ });
+}

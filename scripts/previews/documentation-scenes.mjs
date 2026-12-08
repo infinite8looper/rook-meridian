@@ -17,6 +17,7 @@ export const documentationScenes={
  'copperfield-surface-launch':{kind:'copperfieldLanding',departure:true,viewport:{width:1280,height:800},nativePixels:true,motion:{frames:432,hz:24}},
  'copperfield-surface-landing':{kind:'copperfieldLanding',viewport:{width:1280,height:800},nativePixels:true,motion:{frames:382,hz:24}},
  ...Object.fromEntries([['copperfield-harbor-watch','Stuttgart',60,21],['ember-rest-harbor-watch','Baden-Baden',24,12]].map(([name,port,hz,seconds])=>[name,{kind:'portApron',system:'Stuttgart',port,walkApron:true,harborWatch:true,viewport:{width:1280,height:800},nativePixels:true,motion:{frames:seconds*hz,hz}}])),
+ 'copperfield-warehouse-launch':{kind:'portApron',system:'Stuttgart',port:'Stuttgart',walkApron:true,harborWatch:'warehouse',viewport:{width:1280,height:800},nativePixels:true,motion:{frames:840,hz:30}},
  'ember-rest-gun-inspection':{kind:'portApron',system:'Stuttgart',port:'Baden-Baden',walkApron:true,inspectMount:true,nativePixels:true,viewport:{width:1440,height:900}},
  'ember-rest-concourse':{kind:'portApron',system:'Stuttgart',port:'Baden-Baden',nativePixels:true,viewport:{width:1440,height:900}},
  'golden-hollow-landing-berths':flight({planetRing:'traffic',nativePixels:true,viewport:{width:1680,height:1050}}),

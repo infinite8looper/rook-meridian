@@ -331,6 +331,7 @@ function paintPortWater(w,time,viewport){
  if(w.wake){
   updateHarborWake(w,time);
   if(w.wake.boat.bowWave)addHarborBowWave(w,time);
+  if(w.warehouseLaunch)addWarehouseWash(w,time);
  }
  for(let j=0;j<w.lamps.length;j++)w.dark[j]=portWindowDarkness(w.lamps[j],Math.floor(time*12+1e-7)/12);
  if(renderer?.gl&&portWaterGPU===undefined)portWaterGPU=openPortWaterGPU();
