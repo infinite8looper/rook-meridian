@@ -24,7 +24,7 @@ test('the two transfer cylinders meet at the surveyed junction and are discovere
  const old=!p.patrolDiscoveries?.Manchester?.[key];flight.pos=V.add(z.center,[0,490,0]);recordPatrolDiscoveries();
  old&&!!p.patrolDiscoveries.Manchester[key]`));
 });
-test('the armored cruiser escort admits a complete D4/D4/D3 group at cruise, with all nine turret cases',()=>{
+test('the armored custody transport and its two escorts arrive at cruise with distinct scanner readings',()=>{
  const run=corridor();
  assert.equal(run("dispatch('custody')"),3);
  assert.deepEqual(Array.from(run("ships().map(e=>e.pilotLevel)")),[4,4,3]);
@@ -35,8 +35,11 @@ test('the armored cruiser escort admits a complete D4/D4/D3 group at cruise, wit
  dist(officer.pos,mountToWorld([25,-40,38],lead.pos,basis,1))<1e-7&&dist(wing.pos,mountToWorld([-25,-40,37],lead.pos,basis,1))<1e-7&&
  ships().every(e=>e.cruise&&Math.abs(V.len(e.vel)-565)<1e-8&&dist(e.pos,flight.pos)>2500&&Object.keys(npcCargo(e)).length===0)&&
  newgateSlot(lead)==='A'&&dispatch('freighter')===0&&dispatch('custody')===0`));
- assert.ok(run(`flight.pos=V.add(lead.pos,[0,100,0]);focusId=lead.id;keyFlight('KeyO',{});
- const name=lead.scanReport.destination;save();startPilot('free');const loaded=ships()[0];
+ assert.ok(run(`flight.pos=V.add(lead.pos,[0,100,0]);for(const e of ships()){focusId=e.id;keyFlight('KeyO',{})}
+ const name=lead.scanReport.destination,graded=ships().every(e=>e.scanReport.activity==='Transfer route · leg 1/2 · D'+e.pilotLevel);
+ wing.scanReport.role='Trade escort';wing.scanReport.activity+=' · D3';const seen=wing.scanReport.time;
+ save();startPilot('free');const [loaded,,junior]=ships();
+ graded&&junior.scanReport.role==='Custody escort'&&junior.scanReport.activity==='Transfer route · leg 1/2 · D3'&&junior.scanReport.time===seen&&
  loaded.custodyCarrier&&ships().length===3&&loaded.scanReport.weapons.length===9&&loaded.scanReport.destination===name&&loaded.cedarHaul.to===name`));
 });
 test('path arrival uses the 200 m launch clearance and respects the active contract exclusion',()=>{

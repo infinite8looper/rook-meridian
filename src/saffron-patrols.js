@@ -303,6 +303,12 @@ function restoreSaffronPatrols(restore,arrival){
   const route=currentPatrolRoute(key);
   if(!route||(!route.wander&&!route.legs[leg])||!saffronFactions[fleet]||!data.pos?.every(Number.isFinite))continue;
   const e=Object.assign(createSaffronPatroller(route,fleet,slot,group,place,leg,reverse,data.pos,data.thetaJob==='escort_leader_job',data.model),data);
+  if(e.cedarHaul&&e.scanReport){
+   // Early freight scans appended the pilot grade twice. Keep the work order
+   // as it was observed, including its leg, berth phase and inspection time.
+   if(e.scanReport.activity)e.scanReport.activity=e.scanReport.activity.replace(/( · D\d+)\1$/,'$1');
+   if(route.freightKind==='custody'&&e.cedarHaul.job==='escort'&&e.scanReport.role==='Trade escort')e.scanReport.role='Custody escort';
+  }
   if(data.newgateBerth)restoreNpcBerth(e,laneRoutePort('BPA Newgate'),data.newgateBerth);
   if(data.cedarVisit)restoreNpcBerth(e,cedarFreightPort(data.cedarHaul.final?data.cedarHaul.to:data.cedarHaul.from),data.cedarVisit);
   if(data.thetaBerth)restoreNpcBerth(e,laneRoutePort('Freeport 9'),data.thetaBerth);

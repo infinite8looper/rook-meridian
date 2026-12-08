@@ -55,7 +55,7 @@ function scanShip(e){
   e.scanReport.activity=route.area?({scavenger:'Working the wreck field',scout:'Scouting',hunterScout:'Scouting'})[route.kind]||(e.patrolPlace?'Area wing':'Area leader'):e.patrolPlace?'Patrol wing':'Patrol leader';
   if(e.newgateDuty){e.scanReport.ship=e.vesselClass;e.scanReport.role=e.newgateDuty==='scout_job'?'Channel scout':e.patrolPlace?'Prison defense wing':'Prison defense leader';e.scanReport.activity=e.npcPort?'Berth · '+e.npcPort.phase:e.scanReport.role}
   else if(route.freightKind&&e.cedarHaul)describeIronmereConvoy(e,route);
-  else if(e.cedarHaul){e.scanReport.ship=e.vesselClass;e.scanReport.role=e.cedarHaul.job==='transport'?'Mining freight transport':'Mining convoy escort';e.scanReport.destination=e.cedarHaul.to;e.scanReport.activity=(e.npcPort?'Berth · '+e.npcPort.phase:'Mining freight path')+' · D'+e.pilotLevel}
+  else if(e.cedarHaul){e.scanReport.ship=e.vesselClass;e.scanReport.role=e.cedarHaul.job==='transport'?'Mining freight transport':'Mining convoy escort';e.scanReport.destination=e.cedarHaul.to;e.scanReport.activity=e.npcPort?'Berth · '+e.npcPort.phase:'Mining freight path'}
   else if(route.aldrinDuty)describeAldrinPilot(e,route);
   else if(e.hudsonOrder){
    e.scanReport.ship=e.vesselClass;

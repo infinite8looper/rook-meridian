@@ -80,5 +80,5 @@ function describeIronmereConvoy(e,route){
  const duty=e.cedarHaul.job,roles={custody:'Armored prisoner transfer',patrol:'Route patrol leader',patrol_wing:'Route patrol wing',freighter:'Freighter pilot',transport:'Transport pilot',escort_leader:'Escort leader',escort:route.freightKind==='custody'?'Custody escort':'Trade escort'};
  e.scanReport.ship=e.vesselClass;e.scanReport.role=route.freightKind==='patrol'&&e.patrolPlace?'Route patrol wing':roles[duty];
  e.scanReport.destination=e.cedarHaul.to;
- e.scanReport.activity=(e.npcPort?'Berth · '+e.npcPort.phase:'Transfer route · leg '+(e.patrolLeg+1)+'/2')+' · D'+e.pilotLevel;
+ e.scanReport.activity=e.npcPort?'Berth · '+e.npcPort.phase:'Transfer route · leg '+(e.patrolLeg+1)+'/2';
 }
