@@ -139,6 +139,7 @@ function spawnLocal(restore=false,arrival=null){
  if(s.name==='Frankfurt'&&!p.forgeSurvey&&(arrival||!p.mission&&(p.port||!restore&&!p.loc)))p.forgeSurvey=1;
  if(s.name==='New Berlin'&&!p.eisenmarkSurvey&&(arrival||!p.mission&&(p.port||!restore&&!p.loc)))p.eisenmarkSurvey=1;
  if(s.name==='Sigma-13'&&!p.veilSurvey&&!p.mission&&p.port!==s.planet&&(arrival||p.port||!restore&&!p.loc))p.veilSurvey=1;
+ if(s.name==='Sigma-13'&&p.veilSurvey&&independentExtractionPilot()&&(arrival||p.port||!restore&&!p.loc))p.veil13FreightSurvey=1;
  const typeFor=i=>['terran','gas','ice','volcanic','desert'][(i+hash(s.name)%5)%5];
  const ports=[...(s.ports?.length?s.ports:[{name:s.planet,type:'planet'},{name:s.base,type:'station'}]),...campaignPortRecords()].filter(o=>o.name);
  const primary=ports.find(o=>o.name===s.planet||o.type==='planet'||o.kind==='planet'),hub=ports.find(o=>o.name===s.base&&(o.type||o.kind)!=='planet')||ports.find(o=>(o.type||o.kind)!=='planet');

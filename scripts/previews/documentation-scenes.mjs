@@ -41,6 +41,7 @@ export const documentationScenes={
  ...Object.fromEntries([1,3,4,5].map(slot=>['drift-31-work-'+slot,flight({nativePixels:true,viewport:{width:1440,height:900},drift31Moor:slot,skid:slot===3,cutter:slot===1,exchange:slot===4})])),
  'drift-29-carbon-exchange':flight({nativePixels:true,viewport:{width:1440,height:900},drift29Moor:4,exchange:true}),
  'drift-29-water-exchange':flight({nativePixels:true,viewport:{width:1440,height:900},drift29Moor:6,exchange:true}),
+ 'veil-13-guild-fuel':flight({veilFuelMoor:true,nativePixels:true,viewport:{width:1440,height:900}}),
  'highfell-water-cutter':flight({highfellMoor:true,cutter:true,nativePixels:true,viewport:{width:1440,height:900}}),
  'drift-23-ore-transfer':flight({berylTransfer:true,nativePixels:true,viewport:{width:1440,height:900}}),
  'silver-reach-launch-mess':flight({regionalResident:'room',port:'Norfolk Shipyard'}),

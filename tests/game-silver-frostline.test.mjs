@@ -164,7 +164,7 @@ test('destruction during the Folio escape restores the cleared gallery launch an
 
 test('Veil pilots use eight distinct passage mouths and thirteen lane relays between two stars',()=>{
  const run=game();run("p.system='Sigma-13';spawnLocal();enterFlight()");
- assert.ok(run("chartedVeil()&&world.every(e=>e.kind!=='planet')&&world.filter(e=>e.kind==='station').length===3"));
+ assert.ok(run("chartedVeil()&&world.every(e=>e.kind!=='planet')&&world.filter(e=>e.kind==='station'&&!e.veil13Rig).length===3&&world.filter(e=>e.veil13Rig).length===11"));
  assert.equal(run("world.filter(e=>e.destination).length"),8);
  assert.ok(run("veilPorts.every(([name,x,z,yaw,y=0])=>dist(laneRoutePort(name).pos,[x,y,z])===0&&Math.abs(laneRoutePort(name).yaw-yaw*Math.PI/180)<1e-8)"));
  assert.equal(run("world.filter(e=>e.kind==='lane').length"),13);
@@ -179,8 +179,8 @@ test('Veil pilots use eight distinct passage mouths and thirteen lane relays bet
  run("delete p.veilSurvey;p.port=sys().planet;spawnLocal(true)");assert.ok(run("!chartedVeil()&&world.some(e=>e.name===p.port)"));
 });
 
-test('the Veil gas yards rotate real intakes and offer six paired prototypes amid eleven fighters',()=>{
- const run=game(true);run("p.system='Sigma-13';spawnLocal();enterFlight();const pump=world.find(e=>e.veilPart==='pump'),parts=[];");
+test('the campaign Veil gas yards rotate real intakes and offer six paired prototypes amid eleven fighters',()=>{
+ const run=game(true);run("p=newPilot('classic');p.chapter=8;p.system='Sigma-13';spawnLocal();enterFlight();const pump=world.find(e=>e.veilPart==='pump'),parts=[];");
  assert.equal(run("world.filter(e=>e.veilPart==='pump').length"),11);
  assert.equal(run("world.filter(e=>e.kind==='kesselWreck').length"),28);
  assert.equal(run("world.filter(e=>e.veilFighter).length"),11);

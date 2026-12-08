@@ -69,14 +69,16 @@ const veil19RefineryVents=[
 ];
 
 function veil19RigName(i){return 'Hiryu fuel extractor '+String(i).padStart(2,'0')}
-function placeVeil19Miners(terminal){
- const configure=(port,serial)=>Object.assign(port,{veil19Miner:serial,r:248.356,scale:1,shield:0,owner:'Gas Miners Guild',faction:'Gas Miners Guild',
-  vesselClass:serial?'H-fuel extractor':'Gas miners’ terminal',damageId:'station/Sigma-19/'+port.name,
+function fitGuildGasMiner(port,serial){
+ return Object.assign(port,{veil19Miner:serial,r:248.356,scale:1,shield:0,owner:'Gas Miners Guild',faction:'Gas Miners Guild',
+  vesselClass:serial?'H-fuel extractor':'Gas miners’ terminal',damageId:'station/'+p.system+'/'+port.name,
   stationGuns:veil19RefinerySeats.map(()=>3),gunIndex:reliefGunIndex(true)});
- configure(terminal,0);
+}
+function placeVeil19Miners(terminal){
+ fitGuildGasMiner(terminal,0);
  for(const [i,[x,y,z,yaw]] of veil19MinerFixes.entries()){
   const port=add('station',veil19RigName(i+1),veil19Point([x,y,z]),{yaw:yaw*Math.PI/180});
-  configure(port,i+1);
+  fitGuildGasMiner(port,i+1);
  }
 }
 function veil19MinerAdmits(port,mooring){if(port.winterRig)return mooring==='medium'||mooring==='large';return mooring==='medium'||(!mooring&&!port.veil19Miner)}
@@ -90,6 +92,7 @@ function veil19Slot(port,craft){
  return slots.includes(assigned)?assigned:slots[0];
 }
 function localGasWorks(){
+ if(chartedVeil()&&p.veil13FreightSurvey&&independentExtractionPilot())return ['veil13Refineries','veil13GunRounds'];
  if(p.system==='Sigma-19'&&p.veil19CloudSurvey)return ['veil19Refineries','veil19GunRounds'];
  if(p.system==='Hokkaido'&&p.winterGasSurvey)return ['winterRefineries','winterGunRounds'];
  return null;
@@ -226,7 +229,7 @@ function buildVeil19Pipework(fine,{mesh,box,tube}){
 function visitVeil19Miner(port,r,rot,range=0,t=worldClock){
  if(port.winterRig){visitWinterGasRig(port,r,rot,range,t);return}
  const fine=range<2300;
- const serial=port.veil19Miner,hullFinish={mode:31,refinery:[serial,0],hullFinish:hullFinishForRefinery(serial)},workshop={mode:31,refinery:[serial,1]},hardware={mode:31,refinery:[serial,2]};
+ const serial=port.veil19Miner+(port.veil13Rig?32:0),hullFinish={mode:31,refinery:[serial,0],hullFinish:hullFinishForRefinery(serial)},workshop={mode:31,refinery:[serial,1]},hardware={mode:31,refinery:[serial,2]};
  r.mesh('Veil-19 refinery '+fine,()=>Landmarks.veil19Miner(fine),port.pos,1,rot,hullFinish);
  r.mesh('Refinery pipework '+fine,()=>Landmarks.refineryPipework(fine),port.pos,1,rot,hardware);
  for(const bank of [0,1]){
@@ -267,7 +270,7 @@ function visitVeil19Miner(port,r,rot,range=0,t=worldClock){
   }
  }
 }
-function dockedVeil19Field(){return (p.system==='Sigma-19'||p.system==='Hokkaido')&&p.port&&world.find(e=>fieldGasRefinery(e)&&e.name===p.port)}
+function dockedVeil19Field(){return (p.system==='Sigma-13'||p.system==='Sigma-19'||p.system==='Hokkaido')&&p.port&&world.find(e=>fieldGasRefinery(e)&&e.name===p.port)}
 function renderVeil19Transfer(port){
  const frame=berthFrame(port),b=frame.basis;
  Object.assign(flight,{pos:frame.inside.slice(),direction:[V.mul(b[0],-1),b[1],V.mul(b[2],-1)],vel:[0,0,0],speed:0,throttle:0});

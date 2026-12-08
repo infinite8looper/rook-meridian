@@ -122,12 +122,20 @@ const veilModuleNames={pump:'Guild gas pump',lab:'Intake assay laboratory',works
  'tank bank':'Bulk tank battery','single rack':'Transfer manifold','tank rack':'Fuel reserve',
  'tank bank ruin':'Split tank battery','tank rack ruin':'Fractured fuel reserve','single rack ruin':'Broken transfer manifold',
  'habitat ruin':'Abandoned shift quarters','office ruin':'Derelict dispatch office'};
+function veil13PumpName(slot){return veilModuleNames.pump+' '+slot}
+function veil13GasCounter(system,port){return system==='Sigma-13'&&veilMachinery.pump.some(([slot])=>veil13PumpName(slot)===port)}
 function placeVeilWorks(){
  const rad=Math.PI/180;
  for(const [part,rows] of Object.entries(veilMachinery)){
   const fragment=!veilModuleNames[part],pump=part==='pump',mesh=veilSolidMesh(part);
   for(const [i,row] of rows.entries()){
    const [x,y,z,yaw,pitch=0,roll=0]=pump?row.slice(1):row;
+   if(pump&&p.veil13FreightSurvey&&independentExtractionPilot()){
+    // Keep the same contact order and name as the earlier survey. Each source
+    // pump admits four medium freight couplings despite its nodock archetype.
+    fitGuildGasMiner(add('station',veil13PumpName(row[0]),[x,y,z],{yaw:yaw*rad,veil13Rig:true}),row[0]);
+    continue;
+   }
    const name=fragment?'Gas-war '+part.replace('flag','battleship'):veilModuleNames[part];
    add(fragment?'kesselWreck':'installation',name+' '+(pump?row[0]:i+1),[x,y,z],{veilPart:part,veilPhase:i*.87,
     r:contactTree(mesh).radius,scale:1,yaw:yaw*rad,pitch:pitch*rad,roll:roll*rad,

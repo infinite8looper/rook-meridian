@@ -27,6 +27,7 @@ function recordObservation(type,id,name,source,details={},system=p.system){
   if(details.shelfBerth)entry.shelfBerth=true;
   if(details.lensDocks)entry.lensDocks=details.lensDocks;
  if(details.winterRig){entry.winterRig=details.winterRig;if(details.fittingHealth)entry.fittingHealth=details.fittingHealth}
+ if(details.veil13Rig){entry.veil13Rig=true;delete entry.veilPart}
  if(details.veil19Miner!=null)entry.veil19Miner=details.veil19Miner;
  if(details.rift5Docks)entry.rift5Docks=details.rift5Docks;
   if(details.rockPlatform)Object.assign(entry,{shelfBattery:true,rockPlatform:details.rockPlatform,rockSerial:details.rockSerial});
@@ -182,6 +183,7 @@ function observeContact(e,source,system=p.system){
  if(e.recoveryFerry&&e.tidalGuns&&source==='Ship scan')details.ferryCases={...e.fittingHealth};
  if(e.neutronStar)details.neutronStar=true;
  if(e.winterRig){details.winterRig=e.winterRig;if(e.scanned)details.fittingHealth={...e.fittingHealth}}
+ if(e.veil13Rig)details.veil13Rig=true;
  if(e.veil19Miner!=null)details.veil19Miner=e.veil19Miner;
  if(e.texasSun)details.texasSun=true;
  if(e.veil19Star!=null)details.veil19Star=e.veil19Star;
@@ -240,6 +242,7 @@ function notebookNote(e){
   return 'The launch lamps run straight down the well in her belly. Beyond the hatch, all I could see was cloud.'+scanned+(e.plasmaDeparture?' Her signal went dark here after Orrel gave us the drop fix.':'');
  }
  if(e.winterRig)return 'The four sloping hoses under the forward manifold take medium freighters. The large coupling projects from the tower below the mast. All three Shiden rigs deliver H-fuel for Samura.';
+ if(e.veil13Rig)return 'The number is painted on both sides of the pressure hull. Four hoses take medium freighters. I can buy Guild fuel here without running all the way back to the gas yard.';
  if(e.veil19Miner!=null)return e.veil19Miner?'I counted four freight couplings and eight turret seats. Hydrogen leaves through the side hoses. The two end caps are blind.':'I followed the green lamps into the Guild terminal. Fighters use the pressure doors at either end. The four side arms are for medium tankers.';
  if(e.type==='vessel'){
   const ship=e.shipName||U.ships[e.hullIndex]?.name||Models.names[e.model];
