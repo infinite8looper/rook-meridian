@@ -47,6 +47,12 @@ function scanShip(e){
     ...(m.spec?{rate:1/spec.refire,range:spec.seekerRange}:{})};
   });
  }
+ const generator=npcShieldMount(e);
+ if(generator){
+  const strength=npcFittingStrength(generator),hp=e.fittingHealth?.shield??strength;
+  e.scanReport.generator={key:generator.key,label:generator.label,name:generator.spec.name,condition:ceilCaseReading(100*hp/strength)};
+  if(!hp)e.scanReport.shieldType='No shield fitted';
+ }
  if(e.siltRole||e.shelfRole||e.walkerPacket||e.claimEscort)inspectPatrolStores(e,e.walkerPacket||e.claimEscort?'mooring':e.shelfMineType||siltFleets[e.siltRole].mine);
  if(e.writFit||e.cutterFit)inspectPatrolStores(e,e.writFit?'mooring':null);
  if(e.lanternHeavy)lanternHeavyScan(e);
@@ -147,7 +153,7 @@ function scanReportBody(e){
  if(report.destination)rows.push(['Declared destination',report.destination]);
  if(report.magazines)rows.push(['Ammunition aboard',report.magazines]);
  if(report.borderPermit)rows.push(['Border permit',report.borderPermit]);
- for(const m of [...(report.weapons||[{label:'Weapon',name:report.weapon,tier:report.weaponClass}]),...(report.launchers||[])]){
+ for(const m of [...(report.weapons||[{label:'Weapon',name:report.weapon,tier:report.weaponClass}]),...(report.launchers||[]),...(report.generator?[report.generator]:[])]){
   const details=[m.name];
   if(m.tier)details.push('class '+m.tier);
   if(m.rate)details.push(Number(m.rate.toFixed(2))+'/s',Math.round(m.range)+' m');

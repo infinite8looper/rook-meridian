@@ -305,15 +305,30 @@ function ordnanceRack(type,craft=flight,spec=hardwareSpec(type),model=ship().mod
  const index=(craft[type+'Feed']||0)%mesh.feedPorts.length;
  return {spec,mesh,center,size,axes,aft,normal:basis[1],outlet:mountToWorld(mesh.feedPorts[index],center,axes,size)};
 }
+function fittedShieldFrame(craft,modelId,craftScale,generator,mount){
+ mount??=fixedSocket(modelId,0,'shield');
+ const mesh=Items.hardware(generator,'shield'),scale=generator.frame==='freight'?.36:.29;
+ const foot=mountToWorld(mount.surface,craft.pos,craft.direction,craftScale);
+ const basis=mount.basis.map(axis=>worldWeaponAxis(axis,craft.direction));
+ return {mesh,scale,basis,center:V.add(foot,V.mul(basis[1],-contactTree(mesh).lo[1]*scale-.02))};
+}
 function visitFittedShield(r,craft,modelId,craftScale,generator,label=null,mount){
- if(generator.frame){
-  mount??=fixedSocket(modelId,0,'shield');
-  const model=Items.hardware(generator,'shield');
-  const scale=generator.frame==='freight'?.36:.29,foot=mountToWorld(mount.surface,craft.pos,craft.direction,craftScale);
-  const basis=mount.basis.map(axis=>worldWeaponAxis(axis,craft.direction));
-  const center=V.add(foot,V.mul(basis[1],-contactTree(model).lo[1]*scale-.02));
-  r.fitting?.(label);r.mesh('mounted-shield-'+generator.id,()=>model,center,scale,basis);
- }
+ if(!generator.frame)return;
+ const frame=fittedShieldFrame(craft,modelId,craftScale,generator,mount);
+ r.fitting?.(label);r.mesh('mounted-shield-'+generator.id,()=>frame.mesh,frame.center,frame.scale,frame.basis);
+}
+function npcShieldMount(e){
+ if(!(e.writFit||e.cutterFit||e.lanternHeavy||e.commandFit||e.larchFit))return null;
+ const tier=e.commandFit?4:2,frame=e.lanternHeavy||e.larchFit?'heavy':'light';
+ const spec=Hardware.shield.find(s=>s.frame===frame&&s.technology===e.shieldType&&s.tier===tier);
+ if(!spec)return null;
+ return {key:'shield',label:'Shield generator',spec,hitPoints:zoneShieldCases[tier]};
+}
+function npcShieldSeat(e){
+ return e.commandFit||e.larchFit?commandSeat(e,'shield'):e.lanternHeavy?lanternSeat(e,'shield'):undefined;
+}
+function npcShieldFrame(e,mount){
+ return fittedShieldFrame({pos:e.pos,direction:V.basis(e.yaw,e.pitch,e.roll)},e.model,e.scale,mount.spec,npcShieldSeat(e));
 }
 function visitFittedThruster(r,craft,modelId,craftScale,boost,label=null,mount){
  const rack=hullMissileRack(modelId,craft.pos,craft.direction,craftScale,'thruster',mount);
@@ -453,9 +468,12 @@ function visitNpcEquipment(e,r,scannedFit=null){
   r.mesh(rack.key,rack.model,rack.pos,.69,rack.basis);
   if(!p.mission?.expeditionState?.salvo?.[e.expeditionRole])r.mesh('rack-missile-torpedo',()=>missileBody('torpedo'),rack.pos,.52,rack.basis);
  }
- if(e.writFit||e.cutterFit||e.lanternHeavy||e.commandFit){
-  const craft={pos:e.pos,direction:V.basis(e.yaw,e.pitch,e.roll)},generator=Hardware.shield.find(s=>s.frame===(e.lanternHeavy?'heavy':'light')&&s.technology===e.shieldType&&s.tier===(e.commandFit?4:2));
-  visitFittedShield(r,craft,e.model,e.scale,generator,null,e.commandFit?commandSeat(e,'shield'):e.lanternHeavy?lanternSeat(e,'shield'):undefined);
+ if(e.writFit||e.cutterFit||e.lanternHeavy||e.commandFit||e.larchFit){
+  const craft={pos:e.pos,direction:V.basis(e.yaw,e.pitch,e.roll)},mount=npcShieldMount(e);
+  if(mount&&e.fittingHealth?.shield!==0){
+   visitFittedShield(r,craft,e.model,e.scale,mount.spec,mount,npcShieldSeat(e));
+   r.fitting?.(null);
+  }
   if(e.cutterFit||e.lanternHeavy||e.commandFit)visitFittedThruster(r,craft,e.model,e.scale,Hardware.thruster.find(s=>s.id==='yard'),null,e.commandFit?commandSeat(e,'thruster'):e.lanternHeavy?lanternSeat(e,'thruster'):undefined);
  }
  if(e.escortFit||e.writFit||e.cutterFit||e.lanternHeavy||e.commandFit)for(const type of e.cutterFit?['countermeasure']:['mine','countermeasure']){

@@ -26,7 +26,7 @@ test('all four initial allied Dirks carry the difficult tachyon fit and O lists 
  updateNpcEquipment(mair,[0,0,1],.2,foe);fireNpcGuns(mair,[0,0,1],foe,false,foe.pos,.2);
  const rounds=bolts.filter(b=>b.source===mair.id&&b.victim===foe.id);
  `);
- assert.ok(run('crew.length===4&&crew.every(correct)&&turret&&exposed.size===5&&[...exposed.keys()].every(m=>m.key!=null)&&report.ship==="Dirk"&&report.weapons.length===5'));
+ assert.ok(run('crew.length===4&&crew.every(correct)&&turret&&exposed.size===6&&[...exposed.keys()].some(m=>m.key==="shield")&&[...exposed.keys()].every(m=>m.key!=null)&&report.ship==="Dirk"&&report.weapons.length===5'));
  assert.match(run('report.magazines'),/^20 × Spangle decoy$/);
  assert.ok(run('meshKeys.some(key=>key.startsWith("mounted-shield-graviton"))&&meshKeys.includes("mounted-thruster-yard")&&meshKeys.includes("dispenser-spangle")&&!meshKeys.includes("dispenser-mooring")&&rounds.length>0&&rounds.every(b=>b.damage===U.guns[b.weaponIndex].damage)'));
 });

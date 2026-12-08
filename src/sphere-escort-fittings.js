@@ -160,6 +160,7 @@ function collapseSphereEscortShield(e){
  collapseNpcField(e,e.escortFit);
 }
 function collapseNpcField(e,state){
+ if(e.fittingHealth?.shield===0){e.shield=e.maxShield=0;delete state.charge;delete state.rebuild;return}
  if(state.charge==null&&e.shield<=.15*e.maxShield){
   state.charge=e.shield;state.rebuild=12;e.shield=0;
  }

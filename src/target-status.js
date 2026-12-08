@@ -110,7 +110,8 @@ function targetFittingRows(e){
  if(!hasTargetableFittings(e)&&!cedarGunLayout(e))return [];
  if(!e.scanReport&&!fittingSignal(e))return [];
  const guns=npcWeaponMounts(e,true),launchers=npcLauncherMounts(e,true);
- return [...guns,...launchers].map(m=>{
+ const shield=npcShieldMount(e);
+ return [...guns,...launchers,...(shield?[shield]:[])].map(m=>{
   const name=(m.spec||(m.launcher?U.secondaries:U.guns)[m.index]).name;
   const strength=npcFittingConditionScale(m),hp=e.fittingHealth?.[m.key]??strength;
   return {...m,name,integrity:ceilCaseReading(100*hp/strength)};
@@ -129,7 +130,7 @@ function schematicMounts(e){
  const rows=targetFittingRows(e);
  const guns=rows.filter(m=>!m.launcher);
  return rows.map((m,i)=>{
-  const anchor=e.kind==='wreck'?wreckFittingPosition(e,m):m.launcher?npcLauncherRack(e,m.key).pos:npcMountPose(e,m,guns).anchor;
+  const anchor=e.kind==='wreck'?wreckFittingPosition(e,m):m.key==='shield'?npcShieldFrame(e,m).center:m.launcher?npcLauncherRack(e,m.key).pos:npcMountPose(e,m,guns).anchor;
   return {...m,number:i+1,anchor};
  });
 }

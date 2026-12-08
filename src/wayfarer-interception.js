@@ -71,15 +71,29 @@ function icePilotHull(role){
  if(role==='cutter0')return 490;
  return role.startsWith('cutter')?230:130;
 }
-function protectIceHull(e,previousHull){
+function iceProtectedFraction(e){
  const u=p.mission?.outlaw?.ice,role=e.outlawRole||e.lanternGuide;
- if(!u||!role)return;
+ if(!u||!role)return 0;
  let fraction=0;
  if(u.firstShot){
   // A pilot who challenges the warrant can already lose cutters in the battle.
   if(e.icePilot&&(role==='kade'||role==='cutter0'||!e.outlawFoe&&!u.joined))fraction=.1;
  }else if(role==='kade'||role.startsWith('cutter')&&!u.heard.includes('mineClear'))fraction=.1;
  else if(role==='wing0'&&u.sent&&!u.hail)fraction=.01;
+ return fraction;
+}
+function generatorProtectedFraction(e){
+ if(e.commandFit){
+  const s=p.mission?.outlaw;
+  if(s?.collector&&p.beckfordDestroyed)return 1;
+  return .1;
+ }
+ if(e.larchFit)return larchProtectedFraction(e);
+ if(e.icePilot||e.lanternGuide)return iceProtectedFraction(e);
+ return 0;
+}
+function protectIceHull(e,previousHull){
+ const fraction=iceProtectedFraction(e);
  // Original SetInvincible caps hull loss. It never repairs pre-existing damage.
  if(fraction)e.health=Math.max(e.health,Math.min(previousHull,e.maxHealth*fraction));
 }

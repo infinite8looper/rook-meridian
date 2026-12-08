@@ -113,7 +113,7 @@ function npcLauncherRack(e,key){
  return portableRackFrame(e.model,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,side,.39,spec,.26,false,vesselHullMesh(e));
 }
 function npcFittingStrength(mount){
- if(mount.spec)return mount.spec.hitPoints*.15;
+ if(mount.spec)return (mount.hitPoints??mount.spec.hitPoints)*.15;
  return mount.launcher?U.secondaries[mount.index].hitPoints*.15:fittingStrength(mount.index);
 }
 function npcFittingConditionScale(mount){
@@ -156,13 +156,19 @@ function hitNpcFitting(e,mount,damage,point,playerCredit,attacker=playerCredit?'
  const capacity=npcFittingStrength(mount),scale=npcFittingConditionScale(mount);
  const unit=capacity/scale,before=condition[mount.key]==null?capacity:condition[mount.key]*unit;
  if(before<=0)return damage;
- const after=caseAfterImpact(before,damage,capacity);
+ const generator=mount.key==='shield';
+ let after=caseAfterImpact(before,damage,capacity);
+ if(generator){
+  const floor=generatorProtectedFraction(e)*capacity;
+  after=Math.max(after,Math.min(before,floor));
+  if(!after)e.shield=e.maxShield=0;
+ }
  condition[mount.key]=Math.max(0,after)/unit;
  recordCombatDamage(e,attacker,before-Math.max(0,after));
  if(point)burst(point,'#ffb879',condition[mount.key]?4:12,19);
  if(!condition[mount.key]&&e.trackedGun===mount.key)delete e.trackedGun;
  if(!condition[mount.key]&&playerCredit)notify(e.name+' · '+mount.label+' destroyed');
- return Math.max(0,-after);
+ return generator?0:Math.max(0,-after);
 }
 function updateNpcEquipment(e,axis,dt,targetShip=null){
  if((!['enemy','traffic'].includes(e.kind)&&e.freightSlot===undefined&&e.depotFlight==null&&!e.prisonBatteries)||e.structure||e.capital)return;
