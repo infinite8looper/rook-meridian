@@ -47,7 +47,7 @@ function fitRegionalFighter(e,hull,difficulty,slot){
  const guns=localCombatGuns(e,hull);e.gunIndex=guns[(hash(e.name)+slot)%guns.length];
 }
 function npcSalvoDamage(e,weapon,count){
- if(e.escortFit||e.foundryPass!==undefined||e.prisonBatteries||e.cityPatrol||e.outerGuard!=null||e.frontierSlot!=null)return weapon.damage;
+ if(e.escortFit||e.writFit||e.foundryPass!==undefined||e.prisonBatteries||e.cityPatrol||e.outerGuard!=null||e.frontierSlot!=null)return weapon.damage;
  // Different guns retain their individual yield. Multiple mounts add firepower
  // while sharing the power supply of one ship.
  const output=Math.min(.88,.60+.030*npcCombatTier(e));

@@ -119,7 +119,7 @@ function snapshotOutlaws(){
  }
  if(s.leg!==outlawStage())return;
  if(s.raid){saveLanternRaid(s);return}
- for(const e of outlawGroup())s.ships[e.outlawRole]={...storyCombatCondition(e),...(s.collector||s.ice?npcDriveSnapshot(e):{}),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,...(e.collectorCruiser?{batteries:e.batteries,batteryReload:e.batteryReload,batteryTube:e.batteryTube}:{}),pass:e.pass};
+ for(const e of outlawGroup())s.ships[e.outlawRole]={...storyCombatCondition(e),...(e.writFit?writStores(e):{}),...(s.collector||s.ice?npcDriveSnapshot(e):{}),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,...(e.collectorCruiser?{batteries:e.batteries,batteryReload:e.batteryReload,batteryTube:e.batteryTube}:{}),pass:e.pass};
  if(s.collector&&mode==='flight')rememberCollectorHelm(s.collector);
  if(s.ice&&outlawShip('kade'))saveIceHelm(s.ice);
 }

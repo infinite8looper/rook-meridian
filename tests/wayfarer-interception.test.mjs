@@ -108,7 +108,7 @@ test('the surveyed warrant leader and cutters retain their source hull floors un
  for(const e of guides)impact(e);const approaching=guides.map(e=>[e.lanternGuide,e.maxHealth,e.health,e.dead||false]);
  u.heard.push('mineClear');updateLanternClearance(.05);impact(mate);
  const released=u.berthOpen&&mate.dead&&p.lanternMissing.includes('cutter1');`);
- assert.equal(run('warrantBefore'),1.3);assert.ok(run('warrantAfter'));
+ assert.equal(run('warrantBefore'),run('lead.maxHealth*.01'));assert.ok(run('warrantAfter'));
  assert.deepEqual([...run('first')],[49,23,23,23]);assert.equal(run('below'),7);
  assert.deepEqual(JSON.parse(run('JSON.stringify(approaching)')),[['cutter0',490,49,false],['kade',630,63,false],['cutter1',230,7,false],['cutter2',230,23,false],['cutter3',230,23,false]]);
  assert.ok(run('released'));

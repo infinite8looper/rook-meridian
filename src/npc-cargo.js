@@ -48,6 +48,7 @@ function scanShip(e){
   });
  }
  if(e.siltRole||e.shelfRole||e.walkerPacket||e.claimEscort)inspectPatrolStores(e,e.walkerPacket||e.claimEscort?'mooring':e.shelfMineType||siltFleets[e.siltRole].mine);
+ if(e.writFit)inspectPatrolStores(e,'mooring');
  if(e.depotTube)e.scanReport.magazines=e.torpedoStock+' × '+cartridges.get('launcher/'+depotTorpedoIndex).name;
  if(e.saffronPatrol){
   inspectPatrolStores(e,'mooring');const route=currentPatrolRoute(e.saffronPatrol);

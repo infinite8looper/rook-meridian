@@ -16,6 +16,32 @@ function clearIcePatrols(fix){
  // System traffic is suspended within the twenty-kilometre mission bubble.
  world=world.filter(e=>e.mission||e.iceBattery!==undefined||!['traffic','enemy'].includes(e.kind)||dist(e.pos,fix)>=20000);
 }
+// All eight named ships use MSN04_Bounty_Hunter_Medium. The unused difficult
+// template carries the same weapons but selects another pilot personality.
+function issuedWritFitting(){
+ const hull=U.ships.find(h=>h.registry==='Piranha'),difficulty=prefs.difficulty==='Cadet'?.68:prefs.difficulty==='Ace'?1.35:1;
+ const guns=['Winchester Mk I','Gunslinger Mk II','Gunslinger Mk I'].map(name=>U.guns.findIndex(g=>g.registry===name));
+ const shield=821*.15*difficulty,health=1800*.15*difficulty;
+ return {writFit:true,model:hull.model,hullIndex:U.ships.indexOf(hull),npcHull:{...hull,powerPlant:texasNpcPower},
+  health,maxHealth:health,shield,maxShield:shield,shieldType:'molecular',writShield:{},pilotLevel:4,
+  gunIndex:guns[0],gunSlots:guns.length,gunLoadout:guns,turretLoadout:[],launcherIndex:null,missileStock:0,
+  disruptorIndex:U.secondaries.findIndex(w=>w.registry==='Wasp'),disruptorStock:5,mineStock:5,cmStock:20,cargo:{}};
+}
+function writStores(e){
+ return {writShield:e.writShield,disruptorStock:e.disruptorStock,mineStock:e.mineStock,cmStock:e.cmStock,mineDelay:e.mineDelay,cmCooldown:e.cmCooldown};
+}
+function writDispenser(e,type){
+ const mine=type==='mine',spec=Hardware[type].find(h=>h.id===(mine?'mooring':'spangle'));
+ return ordnanceRack(type,{pos:e.pos,direction:V.basis(e.yaw,e.pitch,e.roll),mineFeed:5-e.mineStock,countermeasureFeed:20-e.cmStock},spec,e.model,e.scale,vesselHullMesh(e));
+}
+function flyWritMine(e,target,dt){
+ e.mineDelay=Math.max(0,(e.mineDelay||0)-dt);
+ if(!e.mineStock||e.mineDelay||!pursuerInMineCone(e,target))return;
+ const rack=writDispenser(e,'mine'),spec=rack.spec;
+ add('mine',spec.cartridge,rack.outlet,{owner:'npc',ownerId:e.id,damageOwner:combatAttackerId(e),mineSpec:spec,
+  vel:V.add(e.vel,V.mul(rack.aft,spec.ejection)),armedAt:simTime,safeUntil:simTime+spec.ownerSafe,life:spec.lifetime,r:1.2,scale:.65});
+ e.mineStock--;e.mineDelay=10;soundAt('mine',e.pos);
+}
 function buildIceInterception(s){
  const u=s.ice;clearIcePatrols(laneRoutePort('gate:New York').pos);
  outlawActor('kade','Nami Kade',6,[-8401,5,-10870],icePilotHull('kade'),'Liberty Security Force',false,{icePilot:true});
@@ -25,10 +51,11 @@ function buildIceInterception(s){
   const {position,yaw,pitch}=surveyFormation(fix,heading,(x,y,z)=>[x,y,z]);
   for(let slot=0;slot<2;slot++){
    const index=(hunter?pair:pair-4)*2+slot;
+   const fitting=hunter?(u.warrantFit?issuedWritFitting():{gunIndex:2,gunSlots:2,turretSlots:0,fitClass:2}):{};
    const role=(hunter?'wing':'cutter')+index;
    outlawActor(role,hunter?writNames[index]:lanternPilots[index],hunter?18:index?24:25,
     position(slot?[-45,0,14]:[0,0,0]),icePilotHull(role),hunter?'Bounty Hunters Guild':'Lane Hackers',hunter,
-    {yaw,pitch,icePilot:true,icePair:pair,passSlot:index,...(hunter?{gunIndex:2,gunSlots:2,turretSlots:0,fitClass:2}:{})});
+    {yaw,pitch,icePilot:true,icePair:pair,passSlot:index,...fitting});
   }
  });
 }
@@ -40,6 +67,7 @@ function icePilotHull(role){
 function protectIceHull(e,previousHull){
  const u=p.mission?.outlaw?.ice,role=e.outlawRole||e.lanternGuide;
  if(!u||!role)return;
+ if(e.writFit)collapseNpcField(e,e.writShield);
  let fraction=0;
  if(u.firstShot){
   // A pilot who challenges the warrant can already lose cutters in the battle.
@@ -79,6 +107,7 @@ function approachIcePilot(e,u,dt,cruise){
 }
 function flyIceInterception(e,s,dt){
  const u=s.ice,kade=outlawShip('kade');
+ if(e.writFit){collapseNpcField(e,e.writShield);rechargeNpcField(e,e.writShield,.15,dt)}
  if(u.departure){guideSurveyedLantern(e,laneRoutePort('Mactan Base'),dt);return true}
  if(e.outlawRole==='kade'&&!u.battle){
   if(flight.auto===e.id&&flight.autoMode==='formation')steerPatrol(e,navigationPoint(laneRoutePort('Freeport 4')),u.hail?85:330,dt);
@@ -99,6 +128,7 @@ function flyIceInterception(e,s,dt){
   return true;
  }
  const victim=iceOpponent(e,s)||(e.outlawFoe?flight:null);
+ if(e.writFit&&u.battle&&victim)flyWritMine(e,victim,dt);
  if(!victim){followWingSlot(e,dt,[55+55*(e.passSlot||0),20,-100]);return true}
  if(dist(e.pos,victim.pos)>690){steerPatrol(e,victim.pos,Math.max(265,e.outlawFoe?flight.speed+30:285),dt);return true}
  return false;
@@ -182,7 +212,7 @@ function updateIceInterception(s,dt){
  if(!kade)return;
  if(!u.met&&dist(flight.pos,kade.pos)<2000){u.met=true;u.metAt=s.age;save()}
  if(!u.met||s.age-u.metAt<3)return;
- if(!u.muster){u.muster=true;buildIceInterception(s);queueFlightOrders(u,'wake','bound');save()}
+ if(!u.muster){u.warrantFit=true;u.muster=true;buildIceInterception(s);queueFlightOrders(u,'wake','bound');save()}
  if(!u.sent&&dist(flight.pos,gate.pos)>1000){u.sent=true;save()}
  const hunters=outlawGroup().filter(e=>e.outlawFoe),lead=outlawShip('wing0'),mair=outlawShip('cutter0');
  if(!hunters.length){

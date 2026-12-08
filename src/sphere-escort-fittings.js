@@ -135,6 +135,14 @@ function updateSphereEscort(e,dt){
  const state=e.escortFit,rate=e.shieldRegen;
  collapseSphereEscortShield(e);
  if(e.escortFit.role==='otto'){sphereEscortRepair(e,'hull',dt);sphereEscortRepair(e,'shield',dt)}
+ rechargeNpcField(e,state,rate,dt);
+ updateNpcCountermeasures(e,dt,npcLureChance,true);
+ const victim=npcOpponent(e);
+ updateSphereEscortOrdnance(e,victim,dt);
+ fireSphereEscortGuns(e,victim,dt);
+}
+
+function rechargeNpcField(e,state,rate,dt){
  const current=state.charge??e.shield,bank=npcWeaponBank(e);
  const draw=1000/ShieldMarkets.reactor(e.npcHull);
  const charging=Math.max(0,Math.min(dt,(e.maxShield-current)/rate,bank.energy/draw));
@@ -144,16 +152,14 @@ function updateSphereEscort(e,dt){
   state.rebuild=Math.max(0,state.rebuild-dt);state.charge=Math.min(e.maxShield,state.charge+charging*rate);
   if(!state.rebuild&&state.charge>e.maxShield*.15){e.shield=state.charge;delete state.charge;delete state.rebuild}
  }
- updateNpcCountermeasures(e,dt,npcLureChance,true);
- const victim=npcOpponent(e);
- updateSphereEscortOrdnance(e,victim,dt);
- fireSphereEscortGuns(e,victim,dt);
 }
 
 function collapseSphereEscortShield(e){
- const state=e.escortFit;
  // The lair mission protects a remaining percentage of each active shield.
  if(e.plasmaEscort&&e.shield>0)return;
+ collapseNpcField(e,e.escortFit);
+}
+function collapseNpcField(e,state){
  if(state.charge==null&&e.shield<=.15*e.maxShield){
   state.charge=e.shield;state.rebuild=12;e.shield=0;
  }
@@ -163,6 +169,15 @@ function sphereEscortDispenser(e,type){
  const spec=Hardware[type].find(h=>h.id===(type==='mine'?'klaxon':'whitecap'));
  const craft={pos:e.pos,direction:V.basis(e.yaw,e.pitch,e.roll),mineFeed:e.escortFit.mineFeed,countermeasureFeed:e.escortFit.countermeasureFeed};
  return ordnanceRack(type,craft,spec,e.model,e.scale,vesselHullMesh(e));
+}
+
+// The mine cone points aft. Retail also tests both ships' speeds and their
+// relative heading, so an approaching or stationary contact does not qualify.
+function pursuerInMineCone(e,target){
+ const forward=V.basis(e.yaw,e.pitch,e.roll)[2],delta=V.sub(target.pos,e.pos),range=V.len(delta);
+ return range>0&&range<250&&V.dot(forward,delta)<=-Math.cos(Math.PI/6)*range&&
+  V.len(e.vel)>20&&V.len(target.vel||[0,0,0])>10&&
+  V.dot(forward,V.basis(target.yaw,target.pitch,target.roll)[2])>.95;
 }
 
 function updateSphereEscortOrdnance(e,target,dt){
@@ -175,9 +190,7 @@ function updateSphereEscortOrdnance(e,target,dt){
  if(!target||target===flight||!isHostile(target)||e.docked||e.cruise)return;
  const delta=V.sub(target.pos,e.pos),range=V.len(delta);
  const cosine=V.dot(V.basis(e.yaw,e.pitch,e.roll)[2],V.unit(delta));
- if(e.mineStock>0&&!state.mineDelay&&range<250&&cosine<=-Math.cos(Math.PI/6)&&
-    V.len(e.vel)>20&&V.len(target.vel||[0,0,0])>10&&
-    V.dot(V.basis(e.yaw,e.pitch,e.roll)[2],V.basis(target.yaw,target.pitch,target.roll)[2])>.95){
+ if(e.mineStock>0&&!state.mineDelay&&pursuerInMineCone(e,target)){
   const rack=sphereEscortDispenser(e,'mine'),spec=rack.spec;
   add('mine',spec.cartridge,rack.outlet,{owner:'npc',ownerId:e.id,mineSpec:spec,
    vel:V.add(e.vel,V.mul(rack.aft,spec.ejection)),armedAt:simTime,safeUntil:simTime+spec.ownerSafe,life:spec.lifetime,r:1.2,scale:.65});

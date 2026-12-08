@@ -450,8 +450,8 @@ function visitNpcEquipment(e,r,scannedFit=null){
   r.mesh(rack.key,rack.model,rack.pos,.69,rack.basis);
   if(!p.mission?.expeditionState?.salvo?.[e.expeditionRole])r.mesh('rack-missile-torpedo',()=>missileBody('torpedo'),rack.pos,.52,rack.basis);
  }
- if(e.escortFit)for(const type of ['mine','countermeasure']){
-  const rack=sphereEscortDispenser(e,type);
+ if(e.escortFit||e.writFit)for(const type of ['mine','countermeasure']){
+  const rack=e.writFit?writDispenser(e,type):sphereEscortDispenser(e,type);
   r.mesh('dispenser-'+rack.spec.id,()=>rack.mesh,rack.center,rack.size,rack.axes);
  }
  const launchers=scannedFit?.launchers??npcLauncherMounts(e);
