@@ -379,7 +379,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
   if(a==='hollispin'){markHollisFix(Number(k));return}
   if(a==='bookgroup'){notebookGroup=k;notebookPage();return}
   if(a==='bookentry'&&notebookRows[+k]){const y=$('.catalogList').scrollTop;notebookChoice=notebookRows[+k][0];notebookPage();$('.catalogList').scrollTop=y;setFocusAction(action);return}
-  if(a==='orbit'){if(k==='spin'){counter.spin=!counter.spin;notebookPage()}else if(k==='left'||k==='right'){counter.spin=false;counter.heading+=k==='left'?-.32:.32}else counter.zoom=clamp(counter.zoom*(k==='in'?1.17:.855),.65,1.85);return}
+  if(a==='orbit'){if(k==='spin'){setModelSpin(!counter.spin)}else if(k==='left'||k==='right'){setModelSpin(false);counter.heading+=k==='left'?-.32:.32}else counter.zoom=clamp(counter.zoom*(k==='in'?1.17:.855),.65,1.85);return}
  }
  if(a==='borderreceipt'){fileBorderInspection();return}
  if(a==='arrestreceipt'){signArrestReceipt();return}

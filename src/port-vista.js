@@ -92,12 +92,10 @@ function openApronInspection(){
  const select=section.querySelector('select');
  select.onkeydown=e=>{if(e.code==='Escape'){e.preventDefault();e.stopPropagation();closeApronInspection()}};
  select.onchange=()=>{
-  cv.part=parts[select.selectedIndex];counter.zoom=1;counter.spin=false;
-  section.querySelector('[data-action="orbit:spin"]').textContent='▷';
+  cv.part=parts[select.selectedIndex];counter.zoom=1;setModelSpin(false);
   if(cv.part!==parts[0]){
-   const outside=V.unit(V.sub(cv.part.center,parts[0].center));
-   counter.heading=Math.atan2(outside[0],outside[2]);
-   counter.tilt=clamp(Math.asin(outside[1]),-1.37,1.37);
+   const view=apronFittingBearing(cv);
+   counter.heading=view.heading;counter.tilt=view.tilt;
   }
   viewerFrame(0);
  };
@@ -114,6 +112,29 @@ function closeApronInspection(){
  ui.querySelector('.apron-inspection')?.remove();
  const actions=ui.querySelector('.apron-actions');
  if(actions){actions.hidden=false;actions.querySelector('[data-action="aproninspect"]')?.focus({preventScroll:true})}
+}
+// Choose the first clear bearing nearest the socket's outward direction. A
+// recessed mount can look through an adjacent wing even with the lens outside.
+function apronFittingBearing({craft,part,parts}){
+ const normal=V.unit(V.sub(part.center,parts[0].center)),heading=Math.atan2(normal[0],normal[2]);
+ const tilt=clamp(Math.asin(normal[1]),-1.37,1.37),hull=shipMesh(ship().model);
+ const extent=contactTree(hull).radius*pilotHullScale+dist(part.center,craft.pos)+1;
+ function bearing(yaw,pitch){
+  const c=Math.cos(pitch),axis=[Math.sin(yaw)*c,Math.sin(pitch),Math.cos(yaw)*c];
+  return {heading:yaw,tilt:pitch,axis,proximity:V.dot(normal,axis)};
+ }
+ function clear(view){
+  const eye=V.add(part.center,V.mul(view.axis,extent));
+  return !orientedMeshContact(hull,craft.pos,craft.direction,pilotHullScale,eye,V.mul(view.axis,-1),extent);
+ }
+ const radial=bearing(heading,tilt);
+ if(clear(radial))return radial;
+ const alternatives=[];
+ for(const pitch of [-1.37,-.94,-.47,0,.47,.94,1.37,tilt]){
+  for(let step=0;step<16;step++)alternatives.push(bearing(heading+step*Math.PI/8,pitch));
+ }
+ alternatives.sort((a,b)=>b.proximity-a.proximity);
+ return alternatives.find(clear)||radial;
 }
 function apronInspectionCamera(cv){
  const {craft,part}=cv;

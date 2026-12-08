@@ -147,7 +147,7 @@ function pollPad(t){let pads;try{pads=navigator.getGamepads?.()}catch{}let gp=pa
   else{if(down(0))interact();if(down(1))collect();if(down(2))secondary();if(down(3))findTarget(true)}
  }else if(mode==='approach'){if(down(1)||down(0)||down(9))finishApproach()}else if(mode==='cine'){if(down(1)||down(9))advanceScene(true);else if(down(0))advanceScene()}
  else {stick.fire=false;stick.boost=false;let axis=Math.abs(gp.axes[1])>.55?Math.sign(gp.axes[1]):Math.abs(gp.axes[0])>.55?Math.sign(gp.axes[0]):0;
- if(mode==='station'&&counter.view?.el?.isConnected){let dx=dz(gp.axes[2]),dy=dz(gp.axes[3]);if(dx||dy){counter.spin=false;counter.heading+=dx*.048;counter.tilt=clamp(counter.tilt+dy*.038,-1.37,1.37)}}
+ if(mode==='station'&&counter.view?.el?.isConnected){let dx=dz(gp.axes[2]),dy=dz(gp.axes[3]);if(dx||dy){setModelSpin(false);counter.heading+=dx*.048;counter.tilt=clamp(counter.tilt+dy*.038,-1.37,1.37)}}
  if(down(1)||down(9))back();else if(down(0))focusedClick();else if(down(12)||down(14)){moveMenu(-1);lastMove=t}else if(down(13)||down(15)){moveMenu(1);lastMove=t}else if((axis||buttons[12]||buttons[13])&&t-lastMove>.25){moveMenu(axis||(buttons[12]?-1:1));lastMove=t}}
  lastPad=buttons
 }

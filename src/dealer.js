@@ -202,6 +202,12 @@ function counterBody(type){counter.type=type;const store=dealerStock(type),own=o
  else if(type!=='goods')notes+='<p class="small">'+esc(marketRequirementText(type,o))+(restriction?' · '+esc(restriction):' · Cleared for purchase')+'</p>';
  return prefix+'<div class="retail">'+left+'<article class="product"><div class="prodhead"><div class="eyebrow">'+esc(type==='goods'?'Trade good':o.maker||o.kind||'Equipment')+'</div><h2>'+esc(o.name)+'</h2></div>'+block+'<p>'+esc(infoFor(type,o))+'</p>'+displayMetrics(type,o)+notes+actions+'</article></div>'
 }
+function setModelSpin(enabled){
+ if(counter.spin===enabled)return;
+ counter.spin=enabled;
+ const toggle=counter.view?.el?.querySelector?.('[data-action="orbit:spin"]');
+ if(toggle){toggle.textContent=enabled?'Ⅱ':'▷';toggle.setAttribute('aria-pressed',String(enabled))}
+}
 function modelViewerControls(label='MODEL VIEW'){return '<div class="modelbox" id="modelbox" tabindex="0" aria-label="Interactive 3D model. Drag to rotate. Scroll to zoom."><span class="vlabel">'+esc(label)+'</span><div class="viewCmd">'+button('↶','orbit:left','smallBtn','Rotate model left')+button('↷','orbit:right','smallBtn','Rotate model right')+button(counter.spin?'Ⅱ':'▷','orbit:spin','smallBtn','Toggle model rotation')+button('−','orbit:out','smallBtn','Zoom out')+button('+','orbit:in','smallBtn','Zoom in')+'</div></div>';}
 // One finger turns the display model. Two fingers pinch it nearer or farther, and the
 // finger that stays down after a pinch carries on turning without a jump.
@@ -210,7 +216,7 @@ function bindViewerPointers(el){
  const gap=()=>{const [a,b]=[...held.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])};
  el.onpointerdown=e=>{
   if(e.target.closest?.('button')||held.size>=2)return;
-  held.set(e.pointerId,[e.clientX,e.clientY]);el.setPointerCapture?.(e.pointerId);counter.spin=false;
+  held.set(e.pointerId,[e.clientX,e.clientY]);el.setPointerCapture?.(e.pointerId);setModelSpin(false);
   if(held.size===2)spread=gap();
   e.preventDefault();
  };
@@ -223,7 +229,8 @@ function bindViewerPointers(el){
  el.onpointerup=el.onpointercancel=e=>{held.delete(e.pointerId)};
 }
 function bindModelControls(el){
- bindViewerPointers(el);el.onwheel=e=>{e.preventDefault();counter.zoom=clamp(counter.zoom*(e.deltaY<0?1.1:.91),.65,1.85)};el.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code))return;e.preventDefault();e.stopPropagation();counter.spin=false;if(e.code==='ArrowUp'||e.code==='ArrowDown')counter.tilt=clamp(counter.tilt+(e.code==='ArrowUp'?.12:-.12),-1.37,1.37);else counter.heading+=e.code==='ArrowRight'?.18:-.18};
+ const spin=el.querySelector?.('[data-action="orbit:spin"]');spin?.setAttribute('aria-pressed',String(counter.spin));
+ bindViewerPointers(el);el.onwheel=e=>{e.preventDefault();counter.zoom=clamp(counter.zoom*(e.deltaY<0?1.1:.91),.65,1.85)};el.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code))return;e.preventDefault();e.stopPropagation();setModelSpin(false);if(e.code==='ArrowUp'||e.code==='ArrowDown')counter.tilt=clamp(counter.tilt+(e.code==='ArrowUp'?.12:-.12),-1.37,1.37);else counter.heading+=e.code==='ArrowRight'?.18:-.18};
 }
 function attachModelCanvas(el){
  if(!modelCanvas){modelCanvas=document.createElement('canvas');modelCanvas.id='displaymodel';modelRenderer=new SpaceRenderer(modelCanvas,true);modelRenderer.showroom=true}
@@ -283,7 +290,7 @@ function refreshCounter(){let y=$('.catalogList')?.scrollTop||0,h=$('.panelmain'
 function checkout(a,k){const type=counter.type,idx=counter.selected[type],o=wares(type)[idx],held=counter.stock==='hold',stocks=inventoryCounts();switch(a){
  case 'stock':counter.stock=k;counter.qty=1;refreshCounter();return true;case 'pickware':counter.selected[type]=+k;counter.qty=1;refreshCounter();setFocusAction('pickware:'+k);return true;
  case 'lot':{let mx=Number($('#amount')?.max||1);counter.qty=k==='max'?mx:clamp(counter.qty+Number(k),1,mx);refreshCounter();setFocusAction('lot:'+k);return true}
- case 'orbit':if(k==='spin'){counter.spin=!counter.spin;const toggle=ui.querySelector('[data-action="orbit:spin"]');if(toggle)toggle.textContent=counter.spin?'Ⅱ':'▷'}else if(k==='left'||k==='right'){counter.spin=false;counter.heading+=k==='left'?-.32:.32}else counter.zoom=clamp(counter.zoom*(k==='in'?1.17:.855),.65,1.85);return true;
+ case 'orbit':if(k==='spin'){setModelSpin(!counter.spin)}else if(k==='left'||k==='right'){setModelSpin(false);counter.heading+=k==='left'?-.32:.32}else counter.zoom=clamp(counter.zoom*(k==='in'?1.17:.855),.65,1.85);return true;
  case 'fit':if(o){if(k==='turret')refitTurret(idx);else refitBank(idx,k==='primary'?0:nextGunSocket(p.mounts||[p.gun]))};break;
  case 'unfit':{p.weaponStandby={};if(o?.turret){let n=(p.turretMounts||[]).lastIndexOf(idx);if(n>=0)p.turretMounts.splice(n,1);break}let bank=(p.mounts||[p.gun]).slice(),n=bank.lastIndexOf(idx);if(n<0||bank.length<=1)return true;bank.splice(n,1);p.mounts=bank;p.gun=bank.find(Number.isInteger)??0;break}
  case 'sellware':if(type==='gun'){const used=mountedGuns().filter(i=>i===idx).length;if((stocks[idx]||0)<=used)return true;p.credits+=spareGunPrice(idx,used);removeGunCopy(idx,used)}else if(type==='launcher'){const copy=spareLauncherCopy(idx);if(copy<0)return true;p.credits+=launcherResale(copy);removeLauncherCopy(copy)}break;
