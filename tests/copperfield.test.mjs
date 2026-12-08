@@ -66,3 +66,16 @@ test('Continue restores a pilot inside the physical resort lane and keeps the de
  updateTransit(transit.duration);save();const released=p.copperfieldFlight?.ride==null;`);
  assert.ok(r('before===held&&sameCourse&&released'));
 });
+
+test('a flyby of the far hemisphere reveals each globe and its field note at the local optical range',()=>{
+ const r=docked();
+ const results=JSON.parse(r(`p.port=null;enterFlight();p.notebook={};environment.sensorRange=420;
+ JSON.stringify([...copperfieldWorlds,...copperfieldSatellites].map(def=>{
+  const body=laneRoutePort(def.name),key=JSON.stringify(['planet',[p.system,body.name]]);
+  const outward=body.landingRing?V.unit(V.sub(body.pos,body.landingRing)):[0,1,0];
+  const look=height=>{flight.pos=V.add(body.pos,V.mul(outward,body.r+height));worldClock+=2;updateNotebookSightings()};
+  delete p.notebook[key];look(421);const beyond=!p.notebook[key];look(419);const e=p.notebook[key];
+  return [beyond,e?.source,e&&notebookNote(e)===def.note];
+ }))`));
+ for(const row of results)assert.deepEqual(row,[true,'Visual identification',true]);
+});

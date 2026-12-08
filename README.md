@@ -1077,7 +1077,7 @@ Seven more frontier worlds have distinct orbital profiles. Look down after enter
 | --- | --- |
 | ![The volcanic horizon of Silver Gate from the cockpit after the Copperfield jump](https://infinite8looper.github.io/rook-meridian/previews/rift-eleven-arrival.webp?capture=f70c9c5e3027cbd9) | ![Sunlit cloud bands of Sable Hollow beyond the cockpit glazing](https://infinite8looper.github.io/rook-meridian/previews/sable-hollow-bands.webp?capture=af38d78002e838f6) |
 
-Copperfield and Ember Rest share a 12-relay passenger line. Fly in from Eisenmark to reach Copperfield’s green and ice-covered terrain, or take the southern route from Rift-11 to the ocean at Ember Rest. The inbound lanes cover 52.5 and 75 km respectively. Select a relay and use **Dock** to ride. After release, select the planet and use **Dock** again at its landing ring. An independent pilot can save partway through the ride and Continue at the same speed.
+Copperfield and Ember Rest share a 12-relay passenger line. Fly in from Eisenmark to reach Copperfield’s green and ice-covered terrain, or take the southern route from Rift-11 to the ocean at Ember Rest. The inbound lanes cover 52.5 and 75 km respectively. Select a relay and use **Dock** to ride. After release, select the planet and use **Dock** again at its landing ring. An independent pilot can save partway through the ride and Continue at the same speed. At Ember Rest, choose **View apron** to watch traffic above the water from the passenger quay. [Look out from the quay](https://infinite8looper.github.io/rook-meridian/previews/ember-rest-quay.webp)
 
 | Copperfield from the Eisenmark line | Ember Rest from the Rift-11 line |
 | --- | --- |

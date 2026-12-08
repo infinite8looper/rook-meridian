@@ -25,3 +25,9 @@ const copperfieldLighting={
  source:{color:[252/255,153/255,53/255],range:120000,get pos(){return copperfieldSun.pos}},
  sample(pos){return {ambient:this.ambient,rays:[sampleSectorLight(this.source,pos)]}}
 };
+
+// Low sun to starboard in the receiving quay panorama. The parked hull, its
+// fitted equipment, moving craft and cast shadows all use the same local ray.
+const emberRestApronLights={
+ sample(){return {ambient:[.30,.33,.39],rays:[{axis:V.unit([.85,.13,1]),rgb:[.86,.49,.24]}]}}
+};

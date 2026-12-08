@@ -22,7 +22,7 @@ test('surveyed Copperfield and Ember Rest retain their own ice, water and ground
  assert.ok(run('samples[1].every(([r,g,b])=>b>g&&g-r>42&&g>155)'));
  assert.ok(run('samples[0][0][0]>samples[0][1][0]+40'));
  assert.ok(run("both&&paths[1]===noted&&legacy!==noted&&!worldMaps.get(legacy).profile&&orbitalMaterials[noted][0]==='art/copperfield-ocean-ripples.webp'"));
- assert.equal(run("horizons.join('|')"),'art/horizon-industrial.webp|art/horizon-ocean.webp');
+ assert.equal(run("horizons.join('|')"),'art/horizon-industrial.webp|art/horizon-ember-rest.webp');
 });
 
 test('Copperfield receives the orange source from the translated primary with its 120 km cutoff',()=>{

@@ -15,7 +15,8 @@ function portVistaPlan(system,port,record={}){
  else if(port.carrier||record.carrier||/battleship|military|barracks|fort |army|navy|police|border|outpost|academy/.test(name+' '+owner))role='naval';
  else if(/farm|food|agricult|terraform/.test(name+' '+owner))role='grower';
  else if(/refin|foundry|industrial|chemical|fuel|smelt/.test(name+' '+owner)||port.texture==='greyhaven'||name==='pittsburgh'||name==='leeds')role='refinery';
- const surfaceType=name==='manhattan'?'capital':name==='leeds'||(name==='new berlin'||name==='stuttgart')&&port.orbitalChart?'industrial':({greyhaven:'industrial',dyson:'sphere',gas:'cloud',jade:'cloud',cobalt:'cloud',amethyst:'cloud',terran:'terran',ocean:'ocean',ice:'ice',volcanic:'volcanic',desert:'desert'})[port.texture]||'terran';
+ const resort=system.name==='Stuttgart'&&name==='baden-baden'&&port.orbitalChart;
+ const surfaceType=resort?'ember-rest':name==='manhattan'?'capital':name==='leeds'||(name==='new berlin'||name==='stuttgart')&&port.orbitalChart?'industrial':({greyhaven:'industrial',dyson:'sphere',gas:'cloud',jade:'cloud',cobalt:'cloud',amethyst:'cloud',terran:'terran',ocean:'ocean',ice:'ice',volcanic:'volcanic',desert:'desert'})[port.texture]||'terran';
  let frame=({custody:'naval',naval:'naval',racing:'race',research:'lab',grower:'grower',yard:'yard',mine:'ore',refinery:'ore'})[role]||'trade';
  if(structure==='asteroid'&&role!=='research')frame='rock';
  if(surface)frame=role==='refinery'&&surfaceType!=='cloud'?'ore':'surface';
@@ -23,11 +24,25 @@ function portVistaPlan(system,port,record={}){
  const face=rand(),mirror=rand()<.5,frameScale=1+rand()*.19,frameX=.42+.16*rand(),pan=rand(),zoom=.75+rand()*.22;
  const handed=rand()<.5?-1:1;
  const near=47+rand()*28;
- return {structure,surface,role,frame,pan,zoom,face,mirror,frameScale,frameX,handed,
+ return {structure,surface,role,frame,pan:resort ? .88 : pan,zoom:resort?1:zoom,face,mirror,frameScale,frameX,handed,
   horizon:surfaceType==='sphere'&&surface?'art/sky-dyson.webp':surface?'art/horizon-'+surfaceType+'.webp':null,plate:'art/apron-'+frame+'.webp',
   ship:fleet[Math.floor(rand()*fleet.length)],berthNumber:isFragmentDock(port)?cobaltBaySlot(flight,port)+1:port.saffronTerminal?saffronBaySlot(port)+1:1+Math.floor(rand()*68),shipZ:near+rand()*12,trafficPhase:rand()};
 }
 
+function toggleApronView(){
+ if(mode!=='station'||lastPortTab!=='concourse'||!dockVista)return;
+ const panel=ui.querySelector('.panel');
+ if(!panel)return;
+ const viewing=ui.classList.toggle('apron-view');
+ panel.inert=viewing;
+ if(viewing){
+  ui.insertAdjacentHTML('beforeend',button('Return to concourse','apron','smallBtn apron-return'));
+  ui.querySelector('.apron-return').focus({preventScroll:true});
+ }else{
+  ui.querySelector('.apron-return')?.remove();
+  panel.querySelector('[data-action="apron"]')?.focus({preventScroll:true});
+ }
+}
 function portApronCamera(port,plan){
  if(plan.surface&&port.texture==='dyson')return {eye:[0,0,0],basis:V.basis(plan.face*2*Math.PI,.08,0),fov:1.03};
  if(plan.surface)return {eye:[0,0,0],basis:V.basis(),fov:1.03,surfacePan:plan.pan,surfaceZoom:plan.zoom};
@@ -78,7 +93,7 @@ function openPortVista(){
   backdrop.appendChild(hangarRenderer.canvas);
  }
  Art.cache(plan.plate);if(plan.horizon)Art.cache(plan.horizon);
- const surfaceLights=chartedVeil19Clouds()&&plan.surface&&port.landingRing?veil19SurfaceLighting(port):null;
+ const surfaceLights=plan.horizon==='art/horizon-ember-rest.webp'?emberRestApronLights:chartedVeil19Clouds()&&plan.surface&&port.landingRing?veil19SurfaceLighting(port):null;
  dockVista={plan,camera,port,shadows,surfaceLights,elapsed:0,clock:0};
  renderPortVista();
 }
@@ -300,6 +315,7 @@ function renderPortVista(){
   renderWorld(cobaltMoorCamera(v.port),true);return;
  }
  if(v.plan.surface){
+  if(v.plan.horizon==='art/horizon-ember-rest.webp')v.camera.seaTime=v.elapsed;
   renderer.fog=null;renderer.spaceDust=null;
   renderer.begin(v.camera,v.plan.horizon,sys().color||'#8196a1',prefs.quality,null,null,1,v.surfaceLights);
   drawSurfaceTraffic(renderer,v);renderer.finish();

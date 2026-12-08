@@ -610,3 +610,6 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 
 .posting-title small{display:block;margin-top:.1em;color:#a7bcc3;font-weight:400;font-size:.82em}
 .posting-amount{color:#eed2a1;font-variant-numeric:tabular-nums}
+
+#ui.apron-view .panel{display:none}
+#ui.apron-view .apron-return{position:absolute;right:max(1rem,env(safe-area-inset-right));bottom:max(1rem,env(safe-area-inset-bottom));min-height:44px;pointer-events:auto}

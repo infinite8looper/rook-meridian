@@ -763,10 +763,17 @@ class SpaceRenderer{
    float alpha=mode==25?.16+.57*pow(1.-clamp(dot(nn,view),0.,1.),3.):mode==29?(atlasReady>0.?texture2D(surfaceAtlas,surfaceUV).a:em):mode==15?.12+.42*col.r:1.;
    gl_FragColor=vec4(result,alpha);}`);
   this.sky=program(`attribute vec2 uv;varying vec2 xy;void main(){xy=uv;gl_Position=vec4(uv,1.,1.);}`,
-  commonGL+`varying vec2 xy;uniform sampler2D tex,throughSky,districtMap;uniform vec4 plateRect;uniform float skyExposure,portalRadius,portalZ,districtMix,cityHere,cityThrough,atmospheric,stellarRadius,giantPhase,stellarThrough;uniform vec3 stellarAxis,stellarColor,spaceDust;uniform vec3 tint,fogColor;uniform float hasTex,fogDensity;
+  commonGL+`varying vec2 xy;uniform sampler2D tex,throughSky,districtMap;uniform vec4 plateRect;uniform float seaTime,skyExposure,portalRadius,portalZ,districtMix,cityHere,cityThrough,atmospheric,stellarRadius,giantPhase,stellarThrough;uniform vec3 stellarAxis,stellarColor,spaceDust;uniform vec3 tint,fogColor;uniform float hasTex,fogDensity;
   ${cloudLight}
   void main(){vec3 d=normalize(vf+vr*xy.x*lens.x+vu*xy.y*lens.y);vec2 uv=vec2(atan(d.x,d.z)/6.283185+.5,.5-asin(clamp(d.y,-1.,1.))/3.14159);
-  if(atmospheric>1.5){vec2 plateUV=plateRect.xy+vec2(xy.x+1.,1.-xy.y)*.5*plateRect.zw;gl_FragColor=vec4(mix(vec3(.16,.23,.28),texture2D(tex,plateUV).rgb,hasTex),1.);return;}
+  if(atmospheric>1.5){
+   vec2 plateUV=plateRect.xy+vec2(xy.x+1.,1.-xy.y)*.5*plateRect.zw;
+   if(seaTime>=0.&&plateUV.y>.66){
+    float water=smoothstep(.66,.73,plateUV.y);
+    plateUV.x+=water*(.00095*sin(plateUV.y*138.-seaTime*1.4)+.00045*sin(plateUV.y*71.+seaTime*.83));
+   }
+   gl_FragColor=vec4(mix(vec3(.16,.23,.28),texture2D(tex,clamp(plateUV,0.,1.)).rgb,hasTex),1.);return;
+  }
   vec3 sky=mix(vec3(.012,.022,.046)+tint*.015,texture2D(tex,uv).rgb,hasTex);
   if(atmospheric>.5){gl_FragColor=vec4(sky,1.);return;}
   float city=cityHere;
@@ -1076,7 +1083,21 @@ class SpaceRenderer{
    };
    if(plate){
     c.fillStyle='#273b47';c.fillRect(0,0,w,h);
-    if(image)c.drawImage(image,plate[0]*image.width,plate[1]*image.height,plate[2]*image.width,plate[3]*image.height,0,0,w,h);
+    if(image){
+     const [u,v,du,dv]=plate,sw=du*image.width,sh=dv*image.height;
+     c.drawImage(image,u*image.width,v*image.height,sw,sh,0,0,w,h);
+     if(camera.seaTime!=null){
+      // Sample only undivided water below the nearest quay wall, in the
+      // source panorama's coordinates so phone and desktop crops agree.
+      const start=Math.max(0,Math.floor((.66-v)*h/dv)),step=Math.max(1,Math.round(h/420));
+      for(let row=start;row<h;row+=step){
+       const count=Math.min(step,h-row),y=v+(row+count*.5)*dv/h;
+       const water=smoothStep(clamp((y-.66)/.07,0,1)),time=camera.seaTime;
+       const dx=water*(.00095*Math.sin(y*138-time*1.4)+.00045*Math.sin(y*71+time*.83));
+       c.drawImage(image,(u+dx)*image.width,(v+row*dv/h)*image.height,sw,count*sh/h,0,row,w,count);
+      }
+     }
+    }
     this.faces=[];return;
    }
    if(clearPlate){c.clearRect(0,0,w,h);this.faces=[];return}
@@ -1136,6 +1157,7 @@ class SpaceRenderer{
   }
   gl.activeTexture(gl.TEXTURE0);gl.depthMask(true);gl.viewport(0,0,this.canvas.width,this.canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);this.use(this.sky);
   gl.uniform4fv(this.loc(this.sky,'plateRect'),plate||[0,0,1,1]);gl.uniform1f(this.loc(this.sky,'atmospheric'),plate?2:surfaceSky?1:0);gl.uniform1f(this.loc(this.sky,'skyExposure'),skyExposure);
+  gl.uniform1f(this.loc(this.sky,'seaTime'),camera.seaTime??-1);
   gl.uniform1f(this.loc(this.sky,'giantPhase'),star?.giant?(worldClock*.00015)%1:-1);
   gl.uniform1f(this.loc(this.sky,'stellarThrough'),this.fog?.veil19Sun?.depth||0);
   gl.uniform3fv(this.loc(this.sky,'stellarColor'),star?.color?rgb(star.color):[0,0,0]);

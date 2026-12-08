@@ -194,7 +194,8 @@ function updateNotebookSightings(){
   const range=e.surveyRange??(e.neutronStar?9200:e.kind==='planet'?e.r+1300:Math.max(850,(e.r||0)+400));
   // A resolved cloud deck can fill the canopy before the receiver reaches
   // the world's centre. Measure the near surface for these optical surveys.
-  const sensor=environment.sensorRange+(e.surveySurface?e.r:0);
+  const ordinaryGlobe=e.kind==='planet'&&e.surveyRange==null&&!e.neutronStar;
+  const sensor=environment.sensorRange+(ordinaryGlobe||e.surveySurface?e.r:0);
   const inRange=dist(flight.pos,e.pos)<=Math.min(range,sensor);
   const atRing=e.landingRing&&dist(flight.pos,e.landingRing)<=Math.min(1300,environment.sensorRange);
   if((inRange||atRing)&&sensorVisible(e))observeContact(e,'Visual identification');
@@ -241,6 +242,10 @@ function notebookNote(e){
  if(e.veil19Star!=null)return veil19Suns[e.veil19Star].note;
  if(e.system==='Sigma-19'&&e.type==='planet'){
   const body=veil19Moons.find(m=>m.name===e.name);if(body)return body.note;
+ }
+ if(e.system==='Stuttgart'&&e.type==='planet'&&(e.uninhabited||p.copperfieldSurvey)){
+  const body=copperfieldWorlds.find(w=>w.name===e.name)||copperfieldSatellites.find(w=>w.name===e.name);
+  if(body)return body.note;
  }
  if(e.gammaStar)return gammaStars[e.gammaStar].note;
  if(e.texasSun)return 'The white disk was still small in the glass when the hull alarm sounded. I took the reading from fifteen kilometres out.';
@@ -444,6 +449,10 @@ function notebookModel(e,r){
  }
  if(e.veil19Star!=null){
   const star=veil19Suns[e.veil19Star];return {key:star.name,mesh:veil19Photosphere(star),size:2,position:[0,0,0],mode:28};
+ }
+ if(e.system==='Stuttgart'&&e.type==='planet'&&(e.uninhabited||p.copperfieldSurvey)){
+  const body=copperfieldWorlds.find(w=>w.name===e.name)||copperfieldSatellites.find(w=>w.name===e.name);
+  if(body)return body.note;
  }
  if(e.gammaStar)return {key:'Twin Beacon '+e.gammaStar,mesh:gammaPhotosphere(e.gammaStar),size:2,position:[0,0,0],mode:28};
  if(e.texasSun)return {key:'Cinder Reach photosphere',mesh:texasPhotosphere(),size:2,position:[0,0,0],mode:28};

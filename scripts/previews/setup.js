@@ -71,6 +71,10 @@ async function preparePreview(scene){
  }else if(scene.kind==='portApron'){
   p=newPilot('free');Object.assign(p,{system:scene.system,port:scene.port});spawnLocal();stationPage('concourse');
   if(dockVista?.port.name!==scene.port)throw Error('Did not reach the landing concourse at '+scene.port);
+  if(scene.walkApron){
+   ui.querySelector('[data-action="apron"]').click();
+   if(!ui.classList.contains('apron-view'))throw Error('Apron control did not open');
+  }
   paint=renderPortVista;
  }else if(scene.kind==='projectorLaunch'){
   p=newPilot('free');p.system='New York';p.port='Pittsburgh';p.hearthSurvey=1;

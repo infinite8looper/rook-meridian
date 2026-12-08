@@ -14,12 +14,16 @@ const copperfieldStations=[
  ['Konstanz Border Station',-32562,87865,40],['Darmstadt Depot',60215,-16859,0]
 ];
 const copperfieldWorlds=[
- {name:'Stuttgart',pos:[20577,0,-43746],ring:[20991,0,-40651],yaw:7,r:3000,horizon:39000,type:'terran',up:[.107,.789,.606],spin:.001,clearance:65,battery:'Rh03_01_docking_ring',crew:'hardest',trail:'rh'},
- {name:'Baden-Baden',pos:[33263,0,45624],ring:[31336,0,44753],yaw:-115,r:2000,horizon:26000,type:'ocean',up:[-.353,.789,-.504],spin:.002,clearance:110,battery:'Rh03_02_docking_ring',crew:'easiest',trail:'co'}
+ {name:'Stuttgart',pos:[20577,0,-43746],ring:[20991,0,-40651],yaw:7,r:3000,horizon:39000,type:'terran',up:[.107,.789,.606],spin:.001,clearance:65,battery:'Rh03_01_docking_ring',crew:'hardest',trail:'rh',
+  note:'Coming off the Eisenmark line I could see the ice above the green coast. The customs ring came up edge-on. I had to wait for the turn to see which door was mine.'},
+ {name:'Baden-Baden',pos:[33263,0,45624],ring:[31336,0,44753],yaw:-115,r:2000,horizon:26000,type:'ocean',up:[-.353,.789,-.504],spin:.002,clearance:110,battery:'Rh03_02_docking_ring',crew:'easiest',trail:'co',
+  note:'The liner captain called it a blue world. From the Rift-11 line the whole sea looked green in the evening light. The pale streaks drifted while I waited for clearance.'}
 ];
 const copperfieldSatellites=[
- {name:'Rimeglass',pos:[-40278,0,-40000],r:2000,type:'ice'},
- {name:'Lampwick',pos:[27367,0,-35501],r:1000,type:'blueMoon'}
+ {name:'Rimeglass',pos:[-40278,0,-40000],r:2000,type:'ice',
+  note:'There is hardly room for the moon and the freight station in the same glance. Watch the pale ice slip behind the hull when you come in from the west.'},
+ {name:'Lampwick',pos:[27367,0,-35501],r:1000,type:'blueMoon',
+  note:'Little blue moon off the capital end of the Eisenmark line. The craters have bright lips on one side. I can tell where the sun is without looking into it.'}
 ];
 const copperfieldPoint=pos=>nativeWreckPoint('Stuttgart',pos);
 const copperfieldSun={name:'Copperfield primary',pos:copperfieldPoint([0,0,0]),radius:2000,atmosphere:12000,

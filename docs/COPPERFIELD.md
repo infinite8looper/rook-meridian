@@ -7,7 +7,8 @@ A pilot arriving from Eisenmark can take eight relays to Copperfield. The Rift-1
 | Copperfield from the Eisenmark inbound lane | `copperfield-orbital-relay` |
 | Ember Rest from the Rift-11 inbound lane | `ember-rest-orbital-relay` |
 | Copperfield’s industrial waterfront from the apron | `copperfield-concourse` |
-| Ember Rest’s coastal port from the apron | `ember-rest-concourse` |
+| Ember Rest’s resort concourse | `ember-rest-concourse` |
+| Ember Rest with the concourse controls folded away | `ember-rest-quay` |
 
 ## The original two worlds
 
@@ -23,7 +24,9 @@ Each planet has two working clearance lanes. The chart coordinates locate the ce
 
 ## Expanded flight scale and native checks
 
-Meridian keeps the two published ring coordinates and headings in its translated chart and expands the worlds to radii of 39 km and 26 km. Their displaced centres keep both moons clear and permit a pilot to fly between original relays above the new horizon. The lowest vertices on the moving doors cleared the terrain throughout both four-second strokes. On two native arrivals, Continue restored lane A and its doors 1.12 seconds into docking. After landing, Launch handed control back at 35 m/s, 307 m above Copperfield and 362 m above Ember Rest. The ground views reuse Meridian’s industrial waterfront and coastal port artwork. The original city and resort buildings, landing cinematics and cloud geography remain distinct from these scenes.
+Meridian keeps the two published ring coordinates and headings in its translated chart and expands the worlds to radii of 39 km and 26 km. Their displaced centres keep both moons clear and permit a pilot to fly between original relays above the new horizon. The lowest vertices on the moving doors cleared the terrain throughout both four-second strokes. On two native arrivals, Continue restored lane A and its doors 1.12 seconds into docking. After landing, Launch handed control back at 35 m/s, 307 m above Copperfield and 362 m above Ember Rest. Copperfield opens on Meridian’s industrial waterfront. Ember Rest has an original resort vista composed for its open apron, with a passenger launch below the round observation tower, smaller island hotels and working piers. Its low amber sun illuminates the live ship and service cart from the same side as the painted tower. The distant buildings are painted. The pad, moving traffic and ship fittings are rendered in the game. Choose **View apron** in the Hangar card for an unobstructed view of the water and moving traffic. **Return to concourse** or Escape restores the controls. The original custom landing cinematics remain outstanding. [Current-game quay view](https://infinite8looper.github.io/rook-meridian/previews/ember-rest-quay.webp)
+
+The foreground water moves independently below the nearest seawall. Across captures 1.6 seconds apart, both renderers changed over 75% of sampled water pixels at desktop and phone sizes. All 91,298 sampled upper-frame pixels on desktop and 23,040 on the phone-sized viewport stayed fixed. The room kept its camera and live traffic during the apron toggle.
 
 In compiled Chrome, a pilot took the constructed gate, selected the inbound lane with F3, saved mid-ride, reopened with Continue, then flew from its last relay and docked using F3. On each ride the selected contact, position, velocity and lane clock resumed exactly. The comparison cruise used the same starter hull, from rest on a parallel line 440 m above the relays. Timing measures the time to cross the far relay’s plane, including cruise charge.
 
