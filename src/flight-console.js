@@ -10,7 +10,7 @@ const consolePages={
  Mounts:[]
 };
 const consoleHolds=new Map(),consoleShots=new Map();
-function releaseConsole(){consoleHolds.clear();consoleShots.clear();if(flight){flight.consoleSight=false;delete flight.pickingContact}}
+function releaseConsole(){ui.deck?.drive?.held.clear();consoleHolds.clear();consoleShots.clear();if(flight){flight.consoleSight=false;delete flight.pickingContact}}
 function consoleHeld(code){
  for(const held of consoleHolds.values())if(held===code)return true;
  return false;
@@ -75,8 +75,10 @@ function consoleCommand(code){
  else if(Object.values(consolePages).some(rows=>rows.some(row=>row[1]===code&&!row[2])))keyFlight(code,{shiftKey:false});
  updateFlightConsole();
 }
-function beginConsoleHold(id,code){
- if(mode!=='flight'||!flight.consolePage)return;
+function beginConsoleHold(id,code,control){
+ const drive=control?.closest?.('.hauler-drive');
+ if(mode!=='flight'||!flight.consolePage&&!drive||control?.disabled)return;
+ if(drive)drive.held.add(id);
  consoleHolds.set(id,code);
  if(code==='KeyJ'||code.startsWith('mount/')){
   flight.consoleSight=true;consoleShots.set(code,simTime+.55);
@@ -168,9 +170,10 @@ ui.addEventListener('pointerdown',e=>{
  const key=e.target.closest('[data-action^="flighthold:"]');
  if(!key||e.button!==0||mode!=='flight')return;
  e.preventDefault();e.stopImmediatePropagation();AudioDeck.unlock();key.setPointerCapture(e.pointerId);
- beginConsoleHold(e.pointerId,key.dataset.action.slice(11));updateFlightConsole();
+ beginConsoleHold(e.pointerId,key.dataset.action.slice(11),key);updateFlightConsole();
 });
 for(const type of ['pointerup','pointercancel','lostpointercapture'])ui.addEventListener(type,e=>{
+ ui.deck?.drive?.held.delete(e.pointerId);
  const code=consoleHolds.get(e.pointerId);
  if(consoleHolds.delete(e.pointerId)){
   if(type!=='pointerup'&&!consoleHeld(code))consoleShots.delete(code);
@@ -182,9 +185,10 @@ ui.addEventListener('keydown',e=>{
  const control=e.target.closest('[data-action^="flighthold:"]');
  if(!control||!['Enter','Space'].includes(e.code))return;
  e.preventDefault();e.stopPropagation();
- if(!e.repeat)beginConsoleHold(e.code,control.dataset.action.slice(11));
+ if(!e.repeat)beginConsoleHold(e.code,control.dataset.action.slice(11),control);
 });
 ui.addEventListener('keyup',e=>{
+ ui.deck?.drive?.held.delete(e.code);
  if(consoleHolds.delete(e.code)){e.preventDefault();e.stopPropagation();updateFlightConsole()}
 });
 ui.addEventListener('focusout',()=>{consoleHolds.delete('Enter');consoleHolds.delete('Space')});

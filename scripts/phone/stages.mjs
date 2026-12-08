@@ -113,6 +113,18 @@ const cockpit=families.map(family=>({id:'cockpit-'+family,group:'cockpit',item:3
   await ctx.tap('.deck-bank[data-action="weapon:0"]');
   ctx.check('fittedBankRearmed',await ctx.ev("weaponEnabled('0')&&!mouse.steer"));
  }
+ if(family==='hauler'){
+  await ctx.tap('.hauler-drive [data-action="flightcmd:KeyZ"]');
+  ctx.check('engineCut',await ctx.ev('flight.engineKill'));
+  const boost=await ctx.point('.hauler-drive [data-action="flighthold:Tab"]');
+  await ctx.driver.touches([{id:1,x:boost.x,y:boost.y,phase:'start'}]);
+  await ctx.until('flight.boost&&flight.thruster<100',3000);
+  await ctx.shot('quadrant-boost');
+  await ctx.driver.touches([{id:1,x:boost.x,y:boost.y,phase:'end'}]);
+  await ctx.until('!flight.boost',3000);
+  await ctx.tap('.hauler-drive [data-action="flightcmd:KeyZ"]');
+  ctx.check('engineReengaged',await ctx.ev('!flight.engineKill'));
+ }
  for(const tab of ['ship','orders','target','weapons'])if(await ctx.tap('[data-action="deckpage:'+tab+'"]',{optional:true}))await ctx.shot('glass-'+tab);
  for(const dial of ['hull','radar','role']){
   if(!await ctx.tap('.deck-instruments [data-action="deckinstrument:'+dial+'"]',{optional:true}))continue;

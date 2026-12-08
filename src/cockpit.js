@@ -176,7 +176,7 @@ function cockpitControls(frame,portrait){
  const y=frame.center[0][1]-21;
  return {lamps:[[313,y],[343,y],[373,y],[403,y]],lever:[282/700,y/394]};
 }
-function cockpitHardware(g,fit,portrait){
+function cockpitHardware(g,fit,portrait,im,width,height){
  const frame=flightDecks[fit.frame],controls=cockpitControls(frame,portrait),f=flight;
  if(portrait){
   const y=controls.lamps[0][1];g.save();g.scale(1/700,1/394);
@@ -188,12 +188,15 @@ function cockpitHardware(g,fit,portrait){
   controls.lamps.forEach(([x],i)=>g.fillText(['NAV','CRS','CHK','SIG'][i],x,y+10));
   g.restore();
  }
+ if(fit.frame==='hauler'&&im)paintHaulerDrive(g,im,haulerDriveBox(portrait,width,height));
+ else{
  const [lx,ly]=controls.lever;
  g.save();g.translate(lx,ly);g.scale(1/900,1/500);g.rotate(fit.frame==='hauler'?-.10:.14);
  const rail=g.createLinearGradient(-7,0,7,0);rail.addColorStop(0,'#737b7a');rail.addColorStop(.2,'#0b141a');rail.addColorStop(.7,'#0a0f12');rail.addColorStop(1,'#646a68');
  g.fillStyle=rail;g.fillRect(-6,-18,12,39);g.fillStyle='#b2a793';
  for(let i=0;i<6;i++)g.fillRect(8,-16+i*7,i%5===0?5:3,1);
  g.translate(0,15-f.throttle*30);const grip=g.createLinearGradient(0,-5,0,6);grip.addColorStop(0,'#c6b8a6');grip.addColorStop(.28,'#68635a');grip.addColorStop(.68,'#25282a');grip.addColorStop(1,'#0d1012');g.fillStyle=grip;g.fillRect(-10,-5,20,11);g.fillStyle=fit.accent;g.fillRect(-6,-2,12,1.4);g.restore();
+ }
  const lights=cockpitLamps();
  g.save();g.scale(1/700,1/394);g.lineWidth=.8;
  for(const [i,[x,y]] of controls.lamps.entries()){
@@ -253,6 +256,20 @@ function operateDeckInstrument(id){
  if(action==='contacts'||action==='cargo')openPage(action);
  else if(action)setConsolePage(action);
 }
+function fitCockpitSwitch(key){
+ key.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter')e.stopPropagation()});
+ // Browsers synthesize clicks for the primary finger only. A second
+ // finger can operate a switch while the first one holds the helm.
+ let secondary=null;
+ key.addEventListener('pointerdown',e=>{secondary=e.pointerType==='touch'&&!e.isPrimary?e.pointerId:null});
+ key.addEventListener('pointerup',e=>{
+  if(e.pointerId===secondary&&document.elementFromPoint(e.clientX,e.clientY)===key)key.click();
+ });
+ key.addEventListener('pointercancel',()=>{secondary=null});
+ key.addEventListener('click',e=>{
+  if(e.pointerType==='touch'&&e.pointerId===secondary)e.stopPropagation();
+ });
+}
 // Six recessed red levers on the fighter plate, left to right in the 700 × 394 artwork.
 const fighterBankSeats=[[144,350],[163,350],[183,350],[517,350],[536,350],[555,350]];
 function updateFighterBanks(deck,fit,compact,width,height){
@@ -266,18 +283,7 @@ function updateFighterBanks(deck,fit,compact,width,height){
   deck.bankKeys=fighterBankSeats.map(seat=>{
    const key=document.createElement('button');key.type='button';key.className='deck-bank';
    key.style.left=seat[0]/7+'%';key.style.top=seat[1]/394*100+'%';
-   key.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter')e.stopPropagation()});
-   // Browsers synthesize clicks for the primary finger only. A second
-   // finger can operate a switch while the first one holds the helm.
-   let secondary=null;
-   key.addEventListener('pointerdown',e=>{secondary=e.pointerType==='touch'&&!e.isPrimary?e.pointerId:null});
-   key.addEventListener('pointerup',e=>{
-    if(e.pointerId===secondary&&document.elementFromPoint(e.clientX,e.clientY)===key)key.click();
-   });
-   key.addEventListener('pointercancel',()=>{secondary=null});
-   key.addEventListener('click',e=>{
-    if(e.pointerType==='touch'&&e.pointerId===secondary)e.stopPropagation();
-   });
+   fitCockpitSwitch(key);
    rail.appendChild(key);return key;
   });deck.stage.appendChild(rail);deck.banks=rail;
  }
@@ -339,6 +345,7 @@ function installDeck(){
 }
 function leaveDeck(){
  const deck=ui.deck;if(!deck)return;
+ clearHaulerHolds(deck);
  if(deck.stage.isConnected){
   if(deck.clockPortrait)deck.clockHome.insertBefore(deck.clock,deck.clockNext);
   for(const [node,mark] of deck.moves)mark.replaceWith(node);
@@ -359,10 +366,12 @@ function drawDeckDisplays(fit,w,h,width,height,left,top,roll){
  if(deck.fit!==fit||deck.portrait!==portrait){
   deck.portrait=portrait;deck.stage.dataset.portrait=String(portrait);
   const {lamps,lever}=cockpitControls(flightDecks[fit.frame],portrait);
-  deck.throttle.style.left=lever[0]*100+'%';deck.throttle.style.top=lever[1]*100+'%';
+  if(fit.frame!=='hauler'){deck.throttle.style.left=lever[0]*100+'%';deck.throttle.style.top=lever[1]*100+'%'}
+  else if(deck.drive)deck.drive.boxWidth=0;
   deck.throttle.style.transform='translate(-50%,-50%) rotate('+(fit.frame==='hauler'?-.10:.14)+'rad)';
   lamps.forEach(([x,y],i)=>{deck.lamps[i].style.left=x/7+'%';deck.lamps[i].style.top=y/394*100+'%'});
  }
+ updateHaulerDrive(deck,fit,fit.frame==='hauler'?haulerDriveBox(portrait,width,height):null);
  if(deck.clock&&deck.clockPortrait!==(w<h)){
   deck.clockPortrait=w<h;
   if(deck.clockPortrait)deck.center.appendChild(deck.clock);
@@ -1054,7 +1063,7 @@ function paintPilot(w,h,frame){
  const {fit,im,width,height,left,top,roll}=frame,g=pen;
  const seat=()=>{g.translate(w/2,h/2);g.rotate(roll);g.translate(left,top);g.scale(width,height)};
  g.save();seat();g.drawImage(coatedCanopy(im,fit),0,0,1,1);
- cockpitHardware(g,fit,w<h);g.restore();
+ cockpitHardware(g,fit,w<h,im,width,height);g.restore();
  drawDeckDisplays(fit,w,h,width,height,left,top,roll);
  drawCockpitProjector(w,h,frame);
 }
