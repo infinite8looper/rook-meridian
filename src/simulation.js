@@ -1100,6 +1100,7 @@ function hurt(e,damage,shieldDamage,kind,playerCredit=true,patrolCrossfire=false
   e.shield=Math.max(e.shield,Math.min(shield,e.maxShield*.1));
  }
  if(e.escortFit)collapseSphereEscortShield(e);
+ else if(e.writFit||e.cutterFit)collapseNpcField(e,e.writShield||e.cutterShield);
  if(mineFloor)e.health=Math.max(mineFloor,e.health);
  if(!playerCredit&&(e.foundryWard||e.patrolRole==='ward'&&p.mission?.assault?.rally?.wings&&p.mission.assault.engaged))
   e.health=Math.max(e.health,Math.min(priorHull,e.maxHealth*.099));

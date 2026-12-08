@@ -217,7 +217,14 @@ async function preparePreview(scene){
   maneuver('goto',laneRoutePort('Freeport 4'));const u=outlawState().ice;
   for(let i=0;i<1400&&!u.hail;i++)updateFlight(.05);
   if(!u.hail)throw Error('Writ Seven missed the intercept');
-  if(scene.contacts){
+  if(scene.cutter){
+   const bell=outlawShip('cutter0'),basis=V.basis(bell.yaw,bell.pitch,bell.roll);
+   flight.pos=mountToWorld([13,9,19],bell.pos,basis,1);pointShip(V.unit(V.sub(bell.pos,flight.pos)));
+   const sight=V.sub(bell.pos,V.mul(flight.direction[1],4.2));pointShip(V.unit(V.sub(sight,flight.pos)));
+   focusId=bell.id;flight.view='cockpit';scanTarget();
+   if(bell.scanReport?.ship!=='Dirk'||bell.scanReport.weapons.length!==5||bell.cmStock!==20)throw Error('Bell is missing her surveyed fittings');
+   paint=()=>{renderFlightFrame(1/30);updateHUD()};
+  }else if(scene.contacts){
    for(let i=0;i<1300&&!u.heard.includes('answerWrit');i++)updateFlight(.05);
    if(world.filter(wayfarerMarked).length!==9)throw Error('Expected Kade and eight live warrant marks');
    focusId=outlawShip('cutter1').id;contactBand='Important';navChoice=focusId;

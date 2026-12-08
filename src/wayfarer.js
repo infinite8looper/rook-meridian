@@ -114,12 +114,12 @@ function snapshotOutlaws(){
  if(step()?.refugeRoom==='lantern'){
   const guides=world.filter(e=>e.lanternGuide);
   if(s.ice&&guides.length)saveIceHelm(s.ice);
-  for(const e of guides)s.ships[e.lanternGuide]={pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,docked:!!e.docked,...(e.npcPort?{portVisit:{...e.npcPort,port:undefined}}:{})};
+  for(const e of guides)s.ships[e.lanternGuide]={...(e.cutterFit?{...storyCombatCondition(e),...iceStores(e)}:{}),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,docked:!!e.docked,...(e.npcPort?{portVisit:{...e.npcPort,port:undefined}}:{})};
   return;
  }
  if(s.leg!==outlawStage())return;
  if(s.raid){saveLanternRaid(s);return}
- for(const e of outlawGroup())s.ships[e.outlawRole]={...storyCombatCondition(e),...(e.writFit?writStores(e):{}),...(s.collector||s.ice?npcDriveSnapshot(e):{}),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,...(e.collectorCruiser?{batteries:e.batteries,batteryReload:e.batteryReload,batteryTube:e.batteryTube}:{}),pass:e.pass};
+ for(const e of outlawGroup())s.ships[e.outlawRole]={...storyCombatCondition(e),...(e.writFit||e.cutterFit?iceStores(e):{}),...(s.collector||s.ice?npcDriveSnapshot(e):{}),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,...(e.collectorCruiser?{batteries:e.batteries,batteryReload:e.batteryReload,batteryTube:e.batteryTube}:{}),pass:e.pass};
  if(s.collector&&mode==='flight')rememberCollectorHelm(s.collector);
  if(s.ice&&outlawShip('kade'))saveIceHelm(s.ice);
 }
@@ -385,7 +385,8 @@ function buildLanternApproach(){
  for(const [role,name,model] of guides){
   if(s?.lost.includes(role))continue;
   const pose=s?.ships[role]||{},slot=role==='kade'?1:role==='cutter2'?2:role==='cutter1'?3:role==='cutter3'?4:0;
-  const guide=add('traffic',name,pose.pos||forwardPoint(90+slot*50,42*slot,30),{...(s?.ice?{maxHealth:icePilotHull(role),health:icePilotHull(role),shield:110}:{}),...pose,mission:true,lanternGuide:role,guideSlot:slot,model,scale:3,r:8,
+  const fitting=s?.ice?.cutterFit&&role.startsWith('cutter')?issuedIceFitting(true):null;
+  const guide=add('traffic',name,pose.pos||forwardPoint(90+slot*50,42*slot,30),{...(s?.ice?{maxHealth:icePilotHull(role),health:icePilotHull(role),shield:110}:{}),model,...fitting,...pose,mission:true,lanternGuide:role,guideSlot:slot,scale:3,r:8,
    faction:role==='kade'?'Liberty Security Force':'Lane Hackers',routeDestination:port.id});
   if(pose.portVisit){
    guide.npcPort={...pose.portVisit,port:port.id};
@@ -396,6 +397,7 @@ function buildLanternApproach(){
 function guideToLantern(e,dt){
  const port=laneRoutePort('Mactan Base');
  if(e.docked||!port)return;
+ if(e.cutterFit)updateIceField(e,dt);
  if(updateNpcPort(e,dt)){
   const u=p.mission?.outlaw?.ice;if(u&&e.lanternGuide==='kade'&&e.docked)u.kadeDockedAt??=u.homeAge;
   return;

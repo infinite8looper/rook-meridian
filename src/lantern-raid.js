@@ -15,7 +15,9 @@ function recordLanternDeparture(branch){
  snapshotOutlaws();
  const kade=s.ships.kade;
  const arrived=kade?.docked&&(s.ice.kadeDockedAt==null||s.ice.homeAge-s.ice.kadeDockedAt>=1);
- m.lanternDeparture={branch:branch||(arrived?'after':'before'),incoming:kade,markedBase:s.ice.signalAt!=null};
+ // Bell and Lantern Three stay outside. Their hulls, guns and spent flares travel with the pilot.
+ const cutters=s.ice.cutterFit?Object.fromEntries(['cutter0','cutter2'].filter(role=>s.ships[role]&&!s.lost.includes(role)).map(role=>[role,s.ships[role]])):null;
+ m.lanternDeparture={...(cutters?{cutters}:{}),branch:branch||(arrived?'after':'before'),incoming:kade,markedBase:s.ice.signalAt!=null};
 }
 function resetLanternRaid(s){
  s.raid={calls:[],heard:[],launched:0,hits:0,checkpoint:shortcutCheckpoint(),initialFire:!!p.lanternGalleryBurned,initialBatteries:{...p.lanternBatteries}};
@@ -34,7 +36,10 @@ function lanternDispatch(e,port,saved){
 function raidActor(s,role,name,pos,model,health,options={}){
  if(s.lost.includes(role)||raidShips().some(e=>e.outlawRole===role))return;
  const foe=role.startsWith('wing'),launch=role==='kade'||role.startsWith('relief');
- const e=outlawActor(role,name,model,pos,health,foe?'Rheinland Military':role==='kade'||role==='inbound'?'Liberty Security Force':'Lane Hackers',foe,{raidPilot:true,...options});
+ const cutters=p.mission.lanternDeparture?.cutters;
+ const fitting=cutters&&(role.startsWith('cutter')||role.startsWith('relief'))?issuedIceFitting(true):null;
+ const continuing=cutters?.[role];
+ const e=outlawActor(role,name,model,pos,health,foe?'Rheinland Military':role==='kade'||role==='inbound'?'Liberty Security Force':'Lane Hackers',foe,{raidPilot:true,...fitting,...continuing,...options});
  if(!e)return;
  const saved=s.ships[role];
  if(saved?.visit||launch&&!saved)lanternDispatch(e,raidPort(),saved?.visit);
@@ -63,7 +68,7 @@ function buildLanternRaid(s){
 function saveLanternRaid(s){
  const ships=raidShips(),port=raidPort();if(!ships.length||!port)return;
  for(const e of ships){
-  s.ships[e.outlawRole]={...storyCombatCondition(e),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,pass:e.pass,docked:!!e.docked,
+  s.ships[e.outlawRole]={...storyCombatCondition(e),...(e.cutterFit?iceStores(e):{}),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,pass:e.pass,docked:!!e.docked,
    ...(e.npcPort?{visit:{...e.npcPort,port:undefined}}:{})};
  }
  const shutter=port.shutterCycle;
@@ -89,6 +94,7 @@ function flyLanternRaid(e,s,dt){
  const port=raidPort(),u=s.raid;
  if(e.npcPort){if(e.npcPort.phase!=='docked')updateNpcPort(e,dt);return true}
  if(e.docked)return true;
+ if(e.cutterFit)updateIceField(e,dt);
  if(e.outlawRole==='inbound'){steerLanternApproach(e,berthFrame(port).exit,180,dt);return true}
  if(s.open&&e.outlawRole==='kade'){
   const hole=laneRoutePort('hole:Manchester');

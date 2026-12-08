@@ -58,6 +58,7 @@ export const scenes={
  'beckford-examination':{kind:'beckfordLab'},
  'beckford-optical-bench':{kind:'beckfordLab',inspect:true},
  'wayfarer-warrant':{kind:'iceChallenge'},
+ 'wayfarer-lantern-cutter':{kind:'iceChallenge',cutter:true,viewport:{width:1440,height:900}},
  'wayfarer-warrant-contacts':{kind:'iceChallenge',contacts:true,viewport:{width:1440,height:900}},
  'wayfarer-ice':{kind:'lanternWing'},
  'lantern-gallery-fire':{kind:'lanternRaid'},

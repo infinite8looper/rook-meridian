@@ -306,6 +306,28 @@ function ordnanceRack(type,craft=flight,spec=hardwareSpec(type),model=ship().mod
  const index=(craft[type+'Feed']||0)%mesh.feedPorts.length;
  return {spec,mesh,center,size,axes,aft,normal:basis[1],outlet:mountToWorld(mesh.feedPorts[index],center,axes,size)};
 }
+function visitFittedShield(r,craft,modelId,craftScale,generator,label=null){
+ if(generator.frame){
+  const mount=fixedSocket(modelId,0,'shield'),model=Items.hardware(generator,'shield');
+  const scale=generator.frame==='freight'?.36:.29,foot=mountToWorld(mount.surface,craft.pos,craft.direction,craftScale);
+  const basis=mount.basis.map(axis=>worldWeaponAxis(axis,craft.direction));
+  const center=V.add(foot,V.mul(basis[1],-contactTree(model).lo[1]*scale-.02));
+  r.fitting?.(label);r.mesh('mounted-shield-'+generator.id,()=>model,center,scale,basis);
+ }
+}
+function visitFittedThruster(r,craft,modelId,craftScale,boost,label=null){
+ const rack=hullMissileRack(modelId,craft.pos,craft.direction,craftScale,'thruster');
+ const model=Items.hardware(boost,'thruster'),size=.34;
+ const center=V.sub(rack.surface,mountToWorld(model.boostFoot,[0,0,0],rack.basis,size));
+ r.fitting?.(label);
+ r.mesh('mounted-thruster-'+boost.id,()=>model,center,size,rack.basis);
+ if(craft.boost&&r.jets){
+  const socket=model.boostNozzle;
+  const nozzle=mountToWorld(socket.point,center,rack.basis,size),axis=V.mul(rack.basis[2],-1);
+  queueDriveJet(r,nozzle,axis,size*socket.radius,2.6,[.51,.83,1],worldClock*16);
+  r.glow(nozzle,'#b6dfff',.52);
+ }
+}
 function renderPlayerEquipment(craft=flight){visitPlayerEquipment(craft,renderer)}
 function visitPlayerEquipment(craft,r){
  if(ship().mooring){
@@ -318,34 +340,14 @@ function visitPlayerEquipment(craft,r){
  renderArticulatedWeapon(mount.index,pose.anchor,pose.axis,pose.center,pose.socketBasis,turret&&slot%2===1,r,pose.shoe);
  const age=simTime-(craft.mountFired?.[mount.key]??-100);if(age>=0&&age<.09)r.glow?.(pose.muzzle,spec.color,1.4*(1-age/.09));
  }
- const generator=hardwareSpec('shield');
- if(generator.frame){
-  const mount=fixedSocket(ship().model,0,'shield'),model=Items.hardware(generator,'shield');
-  const scale=generator.frame==='freight'?.36:.29,foot=mountToWorld(mount.surface,craft.pos,craft.direction,pilotHullScale);
-  const basis=mount.basis.map(axis=>worldWeaponAxis(axis,craft.direction));
-  const center=V.add(foot,V.mul(basis[1],-contactTree(model).lo[1]*scale-.02));
-  r.fitting?.('Shield generator');r.mesh('mounted-shield-'+generator.id,()=>model,center,scale,basis);
- }
+ visitFittedShield(r,craft,ship().model,pilotHullScale,hardwareSpec('shield'),'Shield generator');
  for(const type of ['mine','countermeasure']){
   if(!hardwareSpec(type).cartridge)continue;
   const rack=ordnanceRack(type,craft);
   r.fitting?.(type==='mine'?'Mine dropper':'Countermeasure dispenser');
   r.mesh('dispenser-'+rack.spec.id,()=>rack.mesh,rack.center,rack.size,rack.axes);
  }
- const boost=hardwareSpec('thruster');
- {
-  const rack=hullMissileRack(ship().model,craft.pos,craft.direction,pilotHullScale,'thruster');
-  const model=Items.hardware(boost,'thruster'),size=.34;
-  const center=V.sub(rack.surface,mountToWorld(model.boostFoot,[0,0,0],rack.basis,size));
-  r.fitting?.('Thruster');
-  r.mesh('mounted-thruster-'+boost.id,()=>model,center,size,rack.basis);
-  if(craft.boost&&r.jets){
-   const socket=model.boostNozzle;
-   const nozzle=mountToWorld(socket.point,center,rack.basis,size),axis=V.mul(rack.basis[2],-1);
-   queueDriveJet(r,nozzle,axis,size*socket.radius,2.6,[.51,.83,1],worldClock*16);
-   r.glow(nozzle,'#b6dfff',.52);
-  }
- }
+ visitFittedThruster(r,craft,ship().model,pilotHullScale,hardwareSpec('thruster'),'Thruster');
  const spec=U.secondaries[p.secondary];if(spec){const rack=missileRackFrame(craft);r.fitting?.('Launcher',{key:'launcher',index:p.secondary,label:'Launcher'});r.mesh(rack.key,rack.model,rack.pos,.36,rack.basis);for(const round of missileRackRounds(craft))r.mesh('rack-round-'+p.secondary,()=>Items.projectile(spec),round.pos,.22,rack.basis);}
 }
 function missileBody(kind='missile'){return Items.projectile({name:kind,kind})}
@@ -450,8 +452,13 @@ function visitNpcEquipment(e,r,scannedFit=null){
   r.mesh(rack.key,rack.model,rack.pos,.69,rack.basis);
   if(!p.mission?.expeditionState?.salvo?.[e.expeditionRole])r.mesh('rack-missile-torpedo',()=>missileBody('torpedo'),rack.pos,.52,rack.basis);
  }
- if(e.escortFit||e.writFit)for(const type of ['mine','countermeasure']){
-  const rack=e.writFit?writDispenser(e,type):sphereEscortDispenser(e,type);
+ if(e.writFit||e.cutterFit){
+  const craft={pos:e.pos,direction:V.basis(e.yaw,e.pitch,e.roll)},generator=Hardware.shield.find(s=>s.frame==='light'&&s.technology===e.shieldType&&s.tier===2);
+  visitFittedShield(r,craft,e.model,e.scale,generator);
+  if(e.cutterFit)visitFittedThruster(r,craft,e.model,e.scale,Hardware.thruster.find(s=>s.id==='yard'));
+ }
+ if(e.escortFit||e.writFit||e.cutterFit)for(const type of e.cutterFit?['countermeasure']:['mine','countermeasure']){
+  const rack=e.escortFit?sphereEscortDispenser(e,type):iceDispenser(e,type);
   r.mesh('dispenser-'+rack.spec.id,()=>rack.mesh,rack.center,rack.size,rack.axes);
  }
  const launchers=scannedFit?.launchers??npcLauncherMounts(e);
