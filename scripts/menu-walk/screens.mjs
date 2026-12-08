@@ -492,7 +492,7 @@ export const screens=[
   await t.stage(docked(HOME_PLANET));await tab(t,'bar');await w.click({action:'buychart:Texas'});
   await w.js("arrive('Texas');true");await w.key('KeyM');await w.wait("page==='map'");await w.click({action:'navlevel:local'});
   await w.click({action:'navpatrol'});await w.click({action:'navaffiliation:neutral'});
-  await expect(t,"document.querySelector('#chartAffiliationStatus').textContent==='47 neutral of 47 surveyed patrol segments'",'the broker’s 47 physical corridors');
+  await expect(t,"document.querySelector('#chartAffiliationStatus').textContent==='54 neutral of 54 surveyed patrol segments'",'the broker’s 54 physical corridors');
   await t.shot('chart-patrol-survey');
  }},
 {name:'chart-political',about:'Discover the North Dallas population under engine power and inspect the paid Texas political survey',

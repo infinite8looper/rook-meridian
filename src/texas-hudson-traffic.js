@@ -25,7 +25,6 @@ const hudsonPatrol=chartPatrolRoute({key:'li04/navy1',name:'Hudson gate Navy pat
  waypointRange:500,closed:false,cruiseArrival:true});
 hudsonPatrol.populationLegs=[0];texasPatrolSurvey.byKey.set(hudsonPatrol.key,hudsonPatrol);
 const texasHudsonPatrolRoutes=[...texasPatrolSurvey.routes,hudsonPatrol];
-texasPatrolSurvey.chartRoutes=()=>p.texasHudsonSurvey?texasHudsonPatrolRoutes:texasPatrolSurvey.routes;
 patrolMapWeights.set(hudsonPatrol.key,[['Liberty Navy',10]]);
 const hudsonPatrolZone={...patrolPopulationCylinders(hudsonPatrol,false)[0],battle:4,encounters:[['patrol',33]]};
 const hudsonAreaField=(title,zone)=>({field:title,pos:zone.center,axes:zone.size,radius:zone.radius,
@@ -69,8 +68,14 @@ function buildHudsonCargoHull(route,pos,slot,seat){
  }
  return createRegionalTransport(faction,pos,slot);
 }
-function hudsonGateActor(e){return e.hudsonOrder?.end==='gate'?laneRoutePort('gate:Hudson'):laneRoutePort('Houston')}
-function hudsonLaneEnd(gateSide){return world.find(e=>e.texasRing===(gateSide?33:20))}
+function hudsonGateActor(e){
+ const order=e.hudsonOrder;
+ return laneRoutePort(order.end==='gate'?'gate:'+(order.gate||'Hudson'):(order.port||'Houston'));
+}
+function hudsonLaneEnd(gateSide,gate='Hudson'){
+ const number=gate==='Bering'?(gateSide?19:12):(gateSide?33:20);
+ return world.find(e=>e.texasRing===number);
+}
 function hudsonJobSeat(route,seat,senior){return seat<route.hudsonCargo?route.kind:senior&&seat===route.hudsonCargo?'escort_leader':'escort'}
 function hudsonShipGrade(job,route){return job==='freighter'?2:job==='escort'&&!(route.kind==='freighter'&&route.hudsonCargo===2)?2:3}
 
@@ -100,7 +105,7 @@ function hudsonGroupAt(route,lead,heading,count){
  return {yaw,pitch,axis,seats:Array.from({length:count},(_,n)=>mountToWorld(saffronWingOffset(n,route),lead,basis,1))};
 }
 function hudsonPatrolArrival(request,route,count,exclusions){
- const [from,to]=route.legs[0],dir=V.unit(V.sub(to,from)),length=dist(from,to),origin=request.pos;
+ const [from,to]=route.legs[request.zone.leg??0],dir=V.unit(V.sub(to,from)),length=dist(from,to),origin=request.pos;
  const nearest=clamp(V.dot(V.sub(origin,from),dir),0,length),step=Math.random()<.5?1:-1;
  for(const sign of [step,-step])for(let i=0;i<15;i++){
   const along=nearest+sign*i*200;if(along<0||along>length)break;
@@ -109,11 +114,11 @@ function hudsonPatrolArrival(request,route,count,exclusions){
  }
 }
 function hudsonFreightArrival(request,route,count,exclusions){
- const gate=laneRoutePort('gate:Hudson'),end=hudsonLaneEnd(true),hub=hudsonLaneEnd(false);if(!gate||!end||!hub)return;
+ const name=request.zone.gate||'Hudson',gate=laneRoutePort('gate:'+name),end=hudsonLaneEnd(true,name),hub=hudsonLaneEnd(false,name);if(!gate||!end||!hub)return;
  const gateward=Math.random()<.5,axis=V.unit(V.sub(end.pos,gate.pos)),right=V.basis(Math.atan2(axis[0],axis[2]))[0];
  // The gate area's two nearby issuers are the gate and lane 3. A lane-only
  // encounter is born riding the lane rather than parked at a random relay.
- if(request.zone===hudsonDistrictLane){
+ if(request.zone.box){
   const entry=gateward?hub:end,exit=gateward?end:hub,dir=V.unit(V.sub(exit.pos,entry.pos)),length=dist(exit.pos,entry.pos);
   if(laneOffline(entry))return;
   const along=V.dot(V.sub(request.pos,entry.pos),dir);
@@ -132,38 +137,64 @@ function hudsonFreightArrival(request,route,count,exclusions){
  }
 }
 function drawHudsonShips(request,[kind],state){
- const exclusions=texasBattleExclusions(),{route,seats,senior}=hudsonManifest(kind);
+ const exclusions=texasBattleExclusions(),manifest=request.zone.manifest||hudsonManifest,{route,seats,senior}=manifest(kind);
  if(kind==='guard'||kind==='scout')return spawnDallasWing(route,state,seats,exclusions,request.pos)?seats:0;
- const group=kind==='patrol'?hudsonPatrolArrival(request,route,seats,exclusions):hudsonFreightArrival(request,route,seats,exclusions);
+ const path=kind==='patrol'||kind==='pathHauler';
+ const group=path?hudsonPatrolArrival(request,route,seats,exclusions):hudsonFreightArrival(request,route,seats,exclusions);
  if(!group)return 0;
- const id=state.next,stock=CommodityMarkets.stock('Texas','Houston');
- // None of the five haulers appears in an Iw02 BaseFaction. Retail's route
- // therefore has just the Houston market: an incoming empty hold reserves a return good.
- const goods=hudsonCargoLists[route.fleet]?.split('|').filter(good=>stock.includes(good));
- const good=goods?.[Math.floor(Math.random()*goods.length)];
+ const id=state.next,bering=request.zone.gate==='Bering',gateward=path?!group.reverse:group.gateward;
+ // The chosen route determines whether the far side contributes a market.
+ const cargo=route.hudsonCargo&&texasGateManifest(route,gateward,bering,path);
  for(const [n,where] of group.seats.entries()){
-  const e=createSaffronPatroller(route,route.fleet,state.next++,id,n,0,!!group.reverse,where);
+  const e=createSaffronPatroller(route,route.fleet,state.next++,id,n,request.zone.leg??0,!!group.reverse,where);
   Object.assign(e,{yaw:group.yaw,pitch:group.pitch,roll:0,cruise:true,vel:V.mul(group.axis,565)});
+  if(route.assaultHole)e.thetaEnd=group.reverse?0:route.legs.length;
   if(!route.hudsonCargo)continue;
-  const job=hudsonJobSeat(route,n,senior),grade=hudsonShipGrade(job,route);
-  e.hudsonOrder={job,grade,end:group.gateward?'gate':'Houston',lane:!!group.entry||group.gateward};e.pilotLevel=grade;
+  const job=hudsonJobSeat(route,n,senior),grade=path?(job==='escort'?1:route.level):hudsonShipGrade(job,route);
+  e.hudsonOrder={job,grade,end:gateward?'gate':(route.port||'Houston'),lane:path||!!group.entry||gateward,
+   ...(bering?{gate:'Bering'}:{}),...(route.port?{port:route.port,pathFix:true}:{})};e.pilotLevel=grade;
   // FitCargoToHold reserves 80% of the stock hull and subtracts the
   // one-unit pick already in the manifest before computing its final count.
-  if(n<route.hudsonCargo){e.hudsonOrder.good=good;e.cargo=group.gateward?{[good]:route.kind==='transport'?799999:63}:{}}
+  if(n<route.hudsonCargo){e.hudsonOrder.good=cargo.returnGood;e.cargo=cargo.good?{[cargo.good]:route.kind==='transport'?799999:63}:{}}
   if(group.entry)placeHudsonLaneShip(e,group.entry,group.exit,where);
  }
  return seats;
 }
+function texasGateManifest(route,gateward,bering,path){
+ if(path)return {};
+ const allowed=hudsonCargoLists[route.fleet].split('|'),stock=CommodityMarkets.stock('Texas','Houston');
+ const pick=goods=>goods[Math.floor(Math.random()*goods.length)];
+ if(bering&&route.fleet==='synth'){
+  // Both markets buy their own exports (transaction type 0) as well as
+  // demand-only goods. Synth is present at Freeport 2 on the Bering side.
+  const other=CommodityMarkets.stock('Bering','Freeport 2');
+  const outbound=allowed.filter(g=>stock.includes(g)&&(other.includes(g)||g==='Fertilizer'));
+  const inbound=allowed.filter(g=>other.includes(g)&&stock.includes(g));
+  // GenerateCargo sets just TradeGood on a successful match. Its return
+  // slot stays empty when the guide swaps targets after the first delivery.
+  return {good:pick(gateward?outbound:inbound)};
+ }
+ const good=pick(allowed.filter(g=>stock.includes(g)));
+ return {good:gateward?good:null,returnGood:good};
+}
 function drawHudsonEncounter(request,state,max=1){
  const exclusions=texasBattleExclusions();
  if(exclusions.some(site=>dist(request.pos,site)<10000||dist(flight.pos,site)<10000))return 0;
+ const {zone}=request;
+ if(!zone.encounters){
+  if(state.battleCount>=4||state.calmAge!=null&&state.calmAge<zone.relief)return 0;
+  const first=state.next;
+  if(zone.field)spawnDallasEncounter(zone.field,state,exclusions,request.pos);
+  else if(zone.role)placeSaffronWing(zone.role,zone.leg,state,2+Math.floor(Math.random()*2),exclusions,request.pos);
+  return state.next-first;
+ }
  return drawRegionalPopulation(request,state,max,drawHudsonShips);
 }
 function hudsonDistrictActive(pos){
  return p.texasHudsonSurvey&&texasCivilianFlight()&&p.system==='Texas'&&dist(pos,hudsonGateCenter)<hudsonDistrictGate.radius+4000;
 }
-function updateHudsonDistrict(state){
- const requests=regionalPopulationRequests(hudsonLocalZones,flight.pos,V.basis(flight.yaw,flight.pitch,flight.roll));
+function updateHudsonDistrict(state,zones=hudsonLocalZones){
+ const requests=regionalPopulationRequests(zones,flight.pos,V.basis(flight.yaw,flight.pitch,flight.roll));
  for(const q of requests){
   const spare=q.limit-gikkaNearShips(q.pos).length;
   if(spare>0&&Math.random()<spare/q.zone.repop&&drawHudsonEncounter(q,state))break;
@@ -171,12 +202,13 @@ function updateHudsonDistrict(state){
  return requests.length>0;
 }
 function populateHudsonArrival(pos){
- if(!hudsonDistrictActive(pos)||p.port)return;
+ const zones=beringTrafficActive(pos)?beringOverlapZones:hudsonDistrictActive(pos)?hudsonLocalZones:null;
+ if(!zones||p.port)return;
  const state=p.saffronPatrols??={system:'Texas',next:0,wait:{}};
- fillRegionalArrival(hudsonLocalZones,state,pos,drawHudsonEncounter);
+ fillRegionalArrival(zones,state,pos,drawHudsonEncounter);
 }
 function populateHudsonLaneExit(entry,exit){
- if(!p.texasHudsonSurvey||entry?.texasRing==null||exit?.texasRing!==33)return;
+ if(!p.texasHudsonSurvey||entry?.texasRing==null||![19,33].includes(exit?.texasRing))return;
  const axis=V.unit(V.sub(exit.pos,entry.pos));populateHudsonArrival(V.add(exit.pos,V.mul(axis,1200)));
 }
 
@@ -200,9 +232,13 @@ function flyHudsonFreight(e,route,leader,dt){
  const order=e.hudsonOrder,gateward=order.end==='gate',finish=hudsonGateActor(e);
  if(!finish)return;
  if(e.npcPort){updateNpcPort(e,dt);return}
- const entry=hudsonLaneEnd(!gateward),exit=hudsonLaneEnd(gateward);
+ const entry=hudsonLaneEnd(!gateward,order.gate),exit=hudsonLaneEnd(gateward,order.gate);
  if(!entry||!exit)return;
  let target=finish,point;
+ if(order.pathFix){
+  point=route.legs[0][gateward?1:0];
+  if(dist(e.pos,point)<500){delete order.pathFix;point=null}
+ }
  if(!order.lane){
   const axis=V.unit(V.sub(exit.pos,entry.pos));
   // After a disruption choose the next functioning relay ahead on this leg.
@@ -239,7 +275,7 @@ function flyHudsonFreight(e,route,leader,dt){
  steerPatrol(e,avoid?V.add(e.pos,V.mul(avoid,160)):point,pace,dt);
 }
 function hudsonFreightLaunch(e){
- const order=e.hudsonOrder;order.end='gate';order.lane=false;delete order.aligned;delete order.face;
+ const order=e.hudsonOrder;order.end='gate';order.lane=!!order.port;if(order.port)order.pathFix=true;delete order.aligned;delete order.face;
  e.cargo=order.good?{[order.good]:order.job==='transport'?799999:63}:{};
 }
 function saveHudsonFreight(e){
@@ -254,7 +290,7 @@ function restoreHudsonFlight(){
 }
 function restoreHudsonFreight(e){
  e.pilotLevel=e.hudsonOrder.grade;
- if(e.hudsonBerth){restoreNpcBerth(e,laneRoutePort('Houston'),e.hudsonBerth);delete e.hudsonBerth}
+ if(e.hudsonBerth){restoreNpcBerth(e,laneRoutePort(e.hudsonOrder.port||'Houston'),e.hudsonBerth);delete e.hudsonBerth}
  if(e.hudsonLane){
   const lane=e.hudsonLane,entry=gridRing(lane.entry),exit=gridRing(lane.exit);
   if(entry&&exit)e.npcLane={...lane,entry:entry.id,exit:exit.id};

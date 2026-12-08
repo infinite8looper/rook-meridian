@@ -19,7 +19,7 @@ test('the Hudson gate, Navy cylinder, lane box and eastern scouts keep their own
  assert.ok(run(`regionalPopulationRequests(hudsonLocalZones,gate.pos).some(r=>r.zone===hudsonDistrictGate&&r.limit===10)&&
   regionalPopulationRequests(hudsonLocalZones,terminal.pos).some(r=>r.zone===hudsonDistrictLane)&&
   hudsonDistrictLane.priorityRadius===0&&gikkaPopulationDistance(hudsonDistrictLane,mountToWorld([810,0,0],hudsonDistrictLane.center,hudsonDistrictLane.basis,1))>10&&
-  hudsonPatrol.legs.length===1&&Math.abs(dist(...hudsonPatrol.legs[0])-105017)<1e-6&&activePatrolSegments().at(-1).weights[0][0]==='Liberty Navy'`));
+  hudsonPatrol.legs.length===1&&Math.abs(dist(...hudsonPatrol.legs[0])-105017)<1e-6&&activePatrolSegments().find(s=>s.key==='li04/navy1/1').weights[0][0]==='Liberty Navy'`));
  run(`const counts=new Set(),fleets=new Set();for(let n=0;n<300;n++){
   const pat=hudsonManifest('transport');counts.add(pat.route.hudsonCargo);fleets.add(pat.route.fleet)
  }const q={zone:hudsonDistrictGate,pos:flight.pos,arrival:true};state.battleCount=4;const fighting=drawHudsonEncounter(q,state);state.battleCount=0;state.calmAge=14.999;const relief=drawHudsonEncounter(q,state);`);

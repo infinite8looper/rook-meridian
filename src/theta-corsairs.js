@@ -31,7 +31,9 @@ function thetaDamageBreakoff(e){
   const lead=world.find(other=>!other.dead&&other.saffronPatrol===e.saffronPatrol&&other.patrolGroup===e.patrolGroup&&other.patrolPlace<e.patrolPlace);
   if(lead?.fleeing)return true;
  }
- return fittedDamageBreakoff(e,job.fit,job.threshold);
+ const route=currentPatrolRoute(e.saffronPatrol);
+ const fitted=route?.assaultHole&&route.fitting?(e.patrolPlace&&route.wingFitting||route.fitting):job.fit;
+ return fittedDamageBreakoff(e,fitted,job.threshold);
 }
 function thetaAssaultEnd(route){
  const target=laneRoutePort('hole:'+route.assaultHole);
