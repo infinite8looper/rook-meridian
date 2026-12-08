@@ -11,8 +11,8 @@ const rift5DebrisRegions=rift5Fields.map((field,i)=>({name:field.name,pos:rift5P
   return !rift5IcePockets.slice(0,6).some(pocket=>dist(local,pocket)<pocket[3]);
  }}));
 
-function rift5Band(center,radius,height,offset,parts,fade,tint,ambient){
- const count=2*Math.round(2*radius*Math.PI/(1.15*height)),r=radius-offset,pos=rift5Point(center);
+function rift5Band(pos,radius,height,offset,parts,fade,tint,ambient){
+ const count=2*Math.round(2*radius*Math.PI/(1.15*height)),r=radius-offset;
  const spokes=Array.from({length:count},(_,i)=>{
   const angle=i*2*Math.PI/count,normal=[Math.cos(angle),0,Math.sin(angle)];
   return {pos:V.add(pos,V.mul(normal,r)),normal};
@@ -23,8 +23,8 @@ function rift5Band(center,radius,height,offset,parts,fade,tint,ambient){
  return {spokes,sections,height,pos,fadeSq:fade.map(n=>(n*height)**2),tint,ambient};
 }
 const rift5IceBands=[
- rift5Band(rift5IceCenter,90000,10000,5000,16,[1,1.35,15,17],[.7,.8,1],.5),
- rift5Band(rift5Clearing,6000,3000,-500,12,[1,1.5,15,18],[.5,.5,.5],1.5)
+ rift5Band(rift5Point(rift5IceCenter),90000,10000,5000,16,[1,1.35,15,17],[.7,.8,1],.5),
+ rift5Band(rift5Point(rift5Clearing),6000,3000,-500,12,[1,1.5,15,18],[.5,.5,.5],1.5)
 ];
 function rift5MineExcess(eye){
  const delta=V.sub(eye,rift5Point(rift5MineCenter)),length=V.len(delta);

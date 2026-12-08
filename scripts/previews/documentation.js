@@ -93,6 +93,16 @@ function documentationPreview(scene,pointShip){
   if(ui.querySelectorAll('button.quiet-seat').length!==count||new Set(quietOccupants().map(q=>q.seat)).size!==count)throw Error('Incomplete '+p.port+' bar population');
   return ()=>{};
  }
+ if(scene.ironmereField){
+  p=newPilot('free');p.system='Manchester';p.port=null;spawnLocal();enterFlight();
+  flight.pos=ironmereIce.pos.slice();updateIronmereIce(0);
+  const slab=world.filter(e=>e.ironCarbon===90&&!e.dead).sort((a,b)=>dist(flight.pos,a.pos)-dist(flight.pos,b.pos))[0];
+  if(!slab)throw Error('Pale Harbor ice missing from flight');
+  focusId=slab.id;flight.pos=V.add(slab.pos,[32,28,144]);flight.vel=[0,0,0];flight.throttle=flight.speed=0;flight.view='cockpit';
+  pointShip(V.unit(V.sub(slab.pos,flight.pos)));updateIronmereIce(0);showHUD();
+  if(flight.ironDrift.filter(e=>e&&!e.dead).length!==14)throw Error('Pale Harbor drift is incomplete');
+  renderFlightFrame(0);return ()=>renderFlightFrame(0);
+ }
  if(scene.berylTransfer||scene.drift29Moor||scene.drift31Moor||scene.greyhavenMoor||scene.ironmereMoor){
   p=newPilot('free');p.port=null;p.ship=U.ships.findIndex(s=>s.name==='Capstan');p.system=scene.ironmereMoor?'Manchester':scene.greyhavenMoor?'Leeds':scene.drift31Moor?'Tau-31':scene.drift29Moor?'Tau-29':'Tau-23';spawnLocal();enterFlight();
   const rig=world.find(e=>scene.ironmereMoor?e.ironRig===scene.ironmereMoor:scene.greyhavenMoor?e.greyRig===scene.greyhavenMoor:scene.drift31Moor?e.cedarRig===scene.drift31Moor:scene.drift29Moor?e.hollowRig===scene.drift29Moor:e.berylRig===1);if(!rig)throw Error('Mining ship is missing');

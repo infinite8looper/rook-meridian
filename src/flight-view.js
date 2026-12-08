@@ -110,6 +110,7 @@ function regionArt(){let house=sys().house.toLowerCase();if(p.system==='Sigma-17
 function drawContact(e,r,camera,t){
  if(!r.gl&&(e.coreChamber||e.lairCell&&inLairCore()))r.canvasBody=coreFieldOrigin;
  if(e.dead||e.docked||e.beckfordFix)return;
+ if(e.ironCarbon){drawIronmereIce(e,r,camera);return}
  if(e.plasmaRock){drawPlasmaRock(e,r,camera);return}
  const rot=V.basis(e.yaw||0,e.pitch||0,e.roll||0),range=dist(camera.eye,e.pos),fallback=!r.gl;
  if(e.veilPart){
@@ -343,6 +344,7 @@ function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=
  drawAsterCloudBanks(r,camera,t);drawVeil19Burnthrough(r,camera);drawVeil19Clearing(r,camera);drawSiltSound(r,camera,t);drawPassageIce(r,camera,t);
  if(r.riftDetail)drawRiftDebris(r,camera);
  if(chartedGikka())drawGikkaField(r,camera,t);
+ if(chartedIronmereCarbon())drawIronmereIceSky(r,camera,t);
  drawCressetDust(r,camera,t);drawBarrierVapour(r,camera,t);
  drawMissionCarrierCloak(r);renderDetonations(r);drawExpeditionSalvo(r);drawIsarSalvo(r);renderBeams(r);
  for(let b of bolts){const a=V.unit(b.vel);if(b.missileModel){

@@ -84,6 +84,8 @@ const frontierMining={
  'Leeds':{chart:()=>!!p.greyhavenSurvey,fields:[
   {field:'Greywether Drift',excluded:excavatorMoorOccupied,zone:'zone_br04_stokes_mineable_asteroid_field',pos:[65098,0,-16919],axes:[10000,4000,10000],good:'Niobium',yield:[1,1],difficulty:10,mobile:[30,150,15,3],rock:'ore',cells:[400,1600,.5]}
  ]},
+ 'Manchester':{chart:()=>chartedIronmereCarbon(),fields:[{field:'Pale Harbor carbon ice',zone:'zone_br02_birmingham_ice_asteroid_field',
+  by:'src/ironmere-carbon.js',pos:[-25432,0,-61275],axes:[25000,15000,25000],good:'Hydrocarbons',yield:[1,1],difficulty:2,mobile:[14,150,15,3]}]},
  'New Berlin':{chart:()=>chartedEisenmark(),fields:[
   {field:'Breaker Shoal',zone:'zone_rh01_ruhr_debris_field',pos:[-55329,0,-25040],radius:12000,good:'Scrap Metal',yield:[1,1],difficulty:2,mobile:[10,150,10,5],rock:'scrap',cells:[400,1500,.4]}
  ]}

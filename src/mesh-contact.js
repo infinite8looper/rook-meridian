@@ -225,7 +225,7 @@ function sweepHullSphere(hull,from,to,basis,scale,center,radius){
 }
 
 const asteroidVariants=new WeakMap();
-function asteroidTemplate(e){if(e.plasmaRock)return plasmaRockSurface(e.plasmaRock,e.model).mesh;if(e.gikkaRock)return gikkaSurface(e.gikkaType,e.model).mesh;if(e.texasScrap)return texasDebrisModel(e.texasScrap).mesh;if(e.riftSpike)return Landmarks.riftSpike();if(e.siltStone)return Landmarks.siltShale(e.model);if(e.colonyPlate)return Landmarks.alboradaScrap(e.model);if(e.mantleCell||e.organicStone)return Landmarks.mantleFragment(e.model);if(e.prisonIceCell||e.outerRockCell&&e.ice)return Landmarks.prisonIce(e.model);return Models.rock((e.model??0)+11,e.ice,e.wagerTailings,e.verdantStone,e.walkerGeology)}
+function asteroidTemplate(e){if(e.ironCarbon)return ironmereIceSurface(e.ironCarbon,e.model).mesh;if(e.plasmaRock)return plasmaRockSurface(e.plasmaRock,e.model).mesh;if(e.gikkaRock)return gikkaSurface(e.gikkaType,e.model).mesh;if(e.texasScrap)return texasDebrisModel(e.texasScrap).mesh;if(e.riftSpike)return Landmarks.riftSpike();if(e.siltStone)return Landmarks.siltShale(e.model);if(e.colonyPlate)return Landmarks.alboradaScrap(e.model);if(e.mantleCell||e.organicStone)return Landmarks.mantleFragment(e.model);if(e.prisonIceCell||e.outerRockCell&&e.ice)return Landmarks.prisonIce(e.model);return Models.rock((e.model??0)+11,e.ice,e.wagerTailings,e.verdantStone,e.walkerGeology)}
 function asteroidVariant(e){
  if(e.geologySeed==null||e.plasmaRock||e.colonyPlate||e.riftSpike||e.texasScrap)return null;
  let variant=asteroidVariants.get(e);

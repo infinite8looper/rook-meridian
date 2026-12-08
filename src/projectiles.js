@@ -134,7 +134,7 @@ function resolveProjectileContact(b,hit){
  if(player&&e.stationGuns)angerAsterStation(e);
  if(witnessMissileImpact(e,b))return;
  if(['enemy','traffic','escort'].includes(e.kind)){resolveVesselProjectile(b,hit,player,attacker);return}
- if((e.texasDrifter||e.plasmaRock==='chip'||e.gikkaRock&&e.gikkaType===1)&&!player){e.dead=true;burst(hit.point,'#bf9877',5,21);return}
+ if((e.texasDrifter||e.ironCarbon==='chip'||e.plasmaRock==='chip'||e.gikkaRock&&e.gikkaType===1)&&!player){e.dead=true;burst(hit.point,'#bf9877',5,21);return}
  if(e.kind==='rock'&&player){
   e.hp=(e.hp??26)-b.damage;burst(hit.point,'#bf9877',5,21);
   if(e.hp<=0)fractureRock(e,(U.goods.find(v=>v.name===e.good)||U.goods[0]).name);

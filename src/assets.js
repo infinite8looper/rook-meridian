@@ -1,4 +1,5 @@
 globalThis.SIRIUS_ART={
+  "art/ironmere-carbon.webp": "assets/art/ironmere-carbon.webp",
   "art/rift5-ice.webp": "assets/art/rift5-ice.webp",
   "art/rift5-icebelt.webp": "assets/art/rift5-icebelt.webp",
   "art/rift41-fragments.webp": "assets/art/rift41-fragments.webp",

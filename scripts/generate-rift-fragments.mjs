@@ -3,8 +3,8 @@
 import {execFileSync} from 'node:child_process';
 import {game} from './play/seed-chapter.mjs';
 
-const ice=process.argv.includes('--ice'),{run,context}=game({startFree:false});
-context.bakeIce=ice;
+const carbon=process.argv.includes('--carbon'),ice=carbon||process.argv.includes('--ice'),{run,context}=game({startFree:false});
+context.bakeIce=ice;context.bakeCarbon=carbon;
 if(ice)context.iceTile={side:128,pixels:execFileSync('magick',[
  'assets/art/orbital-ice.webp','-resize','128x128!','-alpha','on','-depth','8','rgba:-'])};
 run(`document.createElement=()=>{const sheet={getContext:()=>({
@@ -13,12 +13,12 @@ run(`document.createElement=()=>{const sheet={getContext:()=>({
  })};return sheet};
  function bakeFragment(index){
   const rand=seeded((bakeIce?'Silent Front ice ':'Stellar Grave chip ')+index);
-  const rock=asteroidMesh({model:index%24,ice:bakeIce,geologySeed:(bakeIce?'Silent Front ':'Stellar Grave ')+index});
+  const rock=bakeCarbon?ironmereIceSurface([10,30,60,90][index%4],Math.floor(index/4)%8).mesh:asteroidMesh({model:index%24,ice:bakeIce,geologySeed:(bakeIce?'Silent Front ':'Stellar Grave ')+index});
   const frame=V.basis(rand()*Math.PI*2,Math.asin(rand()*2-1),rand()*Math.PI*2);
   const light=mountToWorld(V.unit([.92,0,-.48]),[0,0,0],frame,1);
   let extent=0;
   for(let i=0;i<rock.p.length;i+=3){
-   const v=rock.p.subarray(i,i+3);
+   const v=rock.p.slice(i,i+3);
    extent=Math.max(extent,Math.abs(V.dot(v,frame[0])),Math.abs(V.dot(v,frame[1])));
   }
   // Leave a gutter for bilinear/mipmap filtering on every edge of every tile.
@@ -37,7 +37,11 @@ function writeRgba(data,w,h,file,size){
  execFileSync('magick',['-size',w+'x'+h,'-depth','8','rgba:-','-resize',size,
   '-define','webp:lossless=true','assets/art/'+file+'.webp'],{input:data});
 }
-if(!ice)writeRgba(atlas,side,side,'rift41-fragments','512x512');
+if(carbon){
+ // Br02 neutral sunlight and 1.5 times system ambient illuminate 0.7-grey cards.
+ for(let i=0;i<atlas.length;i+=4)for(let k=0;k<3;k++)atlas[i+k]*=Math.sqrt(.7*(1+1.5*[35,30,40][k]/255));
+ writeRgba(atlas,side,side,'ironmere-carbon','512x512');
+}else if(!ice)writeRgba(atlas,side,side,'rift41-fragments','512x512');
 else{
  // Eight discrete views per row serve both single asteroids and the ice bank.
  // The chart specifies .5 neutral tint under the blue system light. Encode its

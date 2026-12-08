@@ -774,7 +774,7 @@ function autopilotObstacle(auto,f,goal=auto.pos){
    skirt(e.pos,berthBodyRadius(e),(from,axis,limit)=>berthSurface(e,from,axis,limit));
   }else if(e.riftSpike){
    skirt(e.pos,riftMineTriggerRadius(e)+pilotModelRadius());
-  }else if(e.plasmaCube){
+  }else if(e.plasmaCube||e.ironCube){
    skirt(e.pos,e.r,(from,axis,limit)=>orientedMeshContact(asteroidMesh(e),e.pos,e.riftAxes,e.scale,from,axis,limit),
     sweep=>sweep.mesh(asteroidMesh(e),e.pos,e.riftAxes,e.scale));
   }else if(e.kind==='rock'||e.kind==='station'||e.kind==='planet'){
