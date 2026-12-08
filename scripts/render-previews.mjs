@@ -1,4 +1,4 @@
-import {cueHarborCrossing,captureWarehouseLaunch,verifyWarehouseLaunch,captureCopperfieldWake,captureDimBow,captureCopperfieldGauge,verifyCopperfieldGauge,verifyCopperfieldWake,verifyCopperfieldBow,verifyCopperfieldMirror,verifyDimBow,verifyCopperfieldPass,verifyCopperfieldCadence,verifyHarborMotion,verifyHarborLight} from './previews/harbor-motion.mjs';
+import {cueHarborCrossing,captureWarehouseLaunch,verifyWarehouseLaunch,verifyEasternVents,captureCopperfieldWake,captureDimBow,captureCopperfieldGauge,verifyCopperfieldGauge,verifyCopperfieldWake,verifyCopperfieldBow,verifyCopperfieldMirror,verifyDimBow,verifyCopperfieldPass,verifyCopperfieldCadence,verifyHarborMotion,verifyHarborLight} from './previews/harbor-motion.mjs';
 import {audioPreviews} from './previews/parts.mjs';
 import {workshopFilm} from './previews/workshop-films.mjs';
 import {CaptureCommandTimeout,captureStill} from './previews/browser-retry.mjs';
@@ -364,8 +364,10 @@ async function capture(name,url,take){
    execFileSync('ffmpeg',['-nostdin','-loglevel','error','-framerate',String(hz),'-i','%03d.'+imageExt,...audio,'-c:v','libx264','-crf',lossless?'15':'18','-pix_fmt','yuv420p','-movflags','+faststart',path.join(drafts,previewFilename(name))],{cwd:dir});
    if(harbor){
     const file=path.join(drafts,previewFilename(name));
-    if(harbor==='warehouse')console.log('Verified moving warehouse hull at six and sixteen seconds:',verifyWarehouseLaunch(file,dir));
-    else{verifyHarborMotion(file);verifyHarborLight(file,name)}
+    if(harbor==='warehouse'){
+     console.log('Verified moving warehouse hull at six and sixteen seconds:',verifyWarehouseLaunch(file,dir));
+     console.log('Eastern steam and fixed gantry in the movie:',verifyEasternVents(file));
+    }else{verifyHarborMotion(file);verifyHarborLight(file,name)}
     if(name==='copperfield-harbor-watch'){
      console.log('Verified cabin movement on '+verifyCopperfieldCadence(file)+' of 59 adjacent frame pairs');
      console.log('Verified the passing wash moves the recorder in '+verifyCopperfieldGauge(file,dir)+' encoded pixels');

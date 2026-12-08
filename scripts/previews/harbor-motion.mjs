@@ -161,13 +161,13 @@ export async function captureCopperfieldGauge(evaluate,send,dir,seconds){
  }
 }
 
+function grayFramePatch(file,rect,time){
+ return execFileSync('ffmpeg',['-nostdin','-v','error',...(time?['-ss',String(time)]:[]),'-i',file,
+  '-frames:v','1','-vf','crop='+rect,'-pix_fmt','gray','-f','rawvideo','pipe:1'],{timeout:30000});
+}
 function verifyWaterlinePatch(movie,dir,rect,off,minimum,label,on='wake-on.png',time=6){
  // Compare the same game time to both stills only where the effect was visible.
- function waterline(file,time){
-  return execFileSync('ffmpeg',['-nostdin','-v','error',...(time?['-ss',String(time)]:[]),'-i',file,
-   '-frames:v','1','-vf','crop='+rect,'-pix_fmt','gray','-f','rawvideo','pipe:1'],{timeout:30000});
- }
- const wet=waterline(path.join(dir,on)),dry=waterline(path.join(dir,off)),film=waterline(movie,time);
+ const wet=grayFramePatch(path.join(dir,on),rect),dry=grayFramePatch(path.join(dir,off),rect),film=grayFramePatch(movie,rect,time);
  const [width,height]=rect.split(':').map(Number);
  if([wet,dry,film].some(patch=>patch.length!==width*height))
   throw Error('Incomplete '+label+' comparison at '+time+' seconds');
@@ -215,5 +215,25 @@ export function verifyWarehouseLaunch(movie,dir){
  return [[6,'190:82:613:348'],[16,'240:82:753:348']].map(([t,rect])=>{
   const stem='warehouse-'+t;
   return verifyWaterlinePatch(movie,dir,rect,stem+'-off.png',180,'warehouse launch',stem+'.png',t);
+ });
+}
+
+// A boat can cross successfully while small distant vents stay baked into the
+// sky. Compare each plume separately, with a nearby rigid girder as a control.
+export function verifyEasternVents(movie){
+ const regions=[['upper vent','22:14:953:161'],['lower vent','16:18:978:163'],['gantry','24:6:1026:164']];
+ return regions.map(([name,rect])=>{
+  const first=grayFramePatch(movie,rect,2);
+  const [width,height]=rect.split(':').map(Number);
+  const fractions=[5,8,11].map(time=>{
+   const later=grayFramePatch(movie,rect,time);
+   if(first.length!==width*height||later.length!==first.length)throw Error('Incomplete frame of the '+name);
+   let changed=0;
+   for(let i=0;i<first.length;i++)if(Math.abs(first[i]-later[i])>=4)changed++;
+   return changed/first.length;
+  });
+  if(name==='gantry'?Math.max(...fractions)>.12:Math.min(...fractions)<.12)
+   throw Error('Unexpected motion in Copperfield '+name+': '+fractions.map(f=>Math.round(100*f)+'%').join(', '));
+  return {name,percent:fractions.map(f=>Math.round(100*f))};
  });
 }
