@@ -222,12 +222,13 @@ function defenseLoss(e,credit){
  save();return true;
 }
 function defenseImpact(port,damage,penetrating=false){
- if(!step()?.stationDefense||step().kind==='standDown'||port!==defenseStation())return;
- const d=defenseState();if(d.phase!=='battle'||d.commandLoss)return;
+ const st=step(),assault=p.mission?.sunwardFlight?.squadron?.stationAssault;
+ if(!(st?.kind==='stationDefense'||assault&&st?.kind==='cruiserRun')||port!==defenseStation())return;
+ const d=defenseState();if(!assault&&d.phase!=='battle'||d.commandLoss)return;
  // The inhabited pressure hull sits behind the asteroid and the outer berth armor.
  const hullDamage=p.mission.sunwardFlight?.squadron&&!penetrating?damage*.12:damage;
  d.hull=Math.max(0,d.hull-hullDamage);port.reachDamage=1-d.hull/1200;
- if(d.hull<=0)restartDefense('Station pressure hull breached');
+ if(d.hull<=0&&!assault)restartDefense('Station pressure hull breached');
 }
 function restartDefense(message){
  const old=defenseState(),s=sunwardFlight();
@@ -238,7 +239,8 @@ function restartDefense(message){
  delete p.mission.defense;const d=defenseState();d.paid=old.paid;d.entryWing=old.entryWing;
  if(old.entryPilot){
   d.entryPilot=old.entryPilot;d.entryGuard=old.entryGuard;d.entryHull=old.entryHull;d.hull=d.entryHull;
-  if(d.entryGuard)d.ships.guard=JSON.parse(JSON.stringify(d.entryGuard));else d.lost.push('guard');
+  if(old.entryAttackers){d.entryAttackers=old.entryAttackers;Object.assign(d,JSON.parse(JSON.stringify(d.entryAttackers)))}
+  else if(d.entryGuard)d.ships.guard=JSON.parse(JSON.stringify(d.entryGuard));else d.lost.push('guard');
   restoreShortcutPilot(d.entryPilot);enterFlight();AudioDeck.stopVoice();radio=null;
  }
  buildStage(false);save();notify(message+' · station approach restored.',4000);
@@ -275,9 +277,10 @@ function moveDefenseShip(e,dt){
  if(step().kind==='standDown'&&e.returnRole==='kade'&&d.age>=23){returnToRepairDeck(e,dt);return true}
  const fleet=p.mission?.sunwardFlight?.squadron;
  if(fleet&&e.returnRole&&fleet.leg<2&&step().kind==='stationDefense')return moveStriderShip(e,dt);
- if(d.phase!=='battle'||step().kind==='standDown'){e.vel=[0,0,0];return true}
+ const bombarding=e.awaitingRelief&&fleet?.stationAssault;
+ if(d.phase!=='battle'&&!bombarding||step().kind==='standDown'){e.vel=[0,0,0];return true}
  if(!e.capital&&!e.bombRun)return false;
- const victim=defenseVictim(e);if(!victim)return true;
+ const victim=bombarding?defenseStation():defenseVictim(e);if(!victim)return true;
  if(e.bombRun){
   e.torpCooldown=Math.max(0,e.torpCooldown-dt);
   const flag=fleet&&returnShip('cruiser0');
@@ -295,7 +298,7 @@ function moveDefenseShip(e,dt){
   e.yaw+=clamp(normAngle(bearing-e.yaw),-dt*.38,dt*.38);
   if(e.gunboat){
    const side=e.passSlot%2?-1:1;
-   const guard=fleet&&paleAttackGuard(e),anchor=fleet?(guard||defenseStation()):victim;
+   const guard=fleet&&!bombarding&&paleAttackGuard(e),anchor=fleet?(guard||defenseStation()):victim;
    const outside=fleet&&dist(e.pos,anchor.pos)>(guard?500:1000);
    const flank=outside?anchor.pos:V.add(anchor.pos,[Math.cos(d.age*.095+e.passSlot)*200,62,side*Math.sin(d.age*.095+e.passSlot)*245]);
    steerPatrol(e,flank,64,dt);
@@ -476,8 +479,12 @@ function updateDefense(dt){
   return;
  }
  if(s.squadron){
-  if(step().kind==='stationDefense')striderIceCall(s,returnShip('cruiser0'));
-  shortcutRadio(s,dt);
+  const lead=returnShip('cruiser0');
+  if(s.squadron.stationAssault&&step().kind==='stationDefense'&&lead)updateStriderDispatch(s,lead,dt);
+  else{
+   if(step().kind==='stationDefense')striderIceCall(s,lead);
+   shortcutRadio(s,dt);
+  }
  }
  if(step().kind==='standDown'){
   const safe=d.lost.includes('guard')||s.lost.some(x=>x.startsWith('cruiser'));
@@ -508,16 +515,19 @@ function updateDefense(dt){
  }
  const fleet=s.squadron,flag=returnShip('cruiser0');
  const marks=fleet&&paleBattleMarks(d);
- if(fleet&&partialPaleChart()&&!fleet.pilotAhead&&dist(flight.pos,defenseStation().pos)<=5000)fleet.pilotAhead=true;
+ if(fleet&&(!fleet.stationAssault||s.phase==='relief')&&partialPaleChart()&&!fleet.pilotAhead&&dist(flight.pos,defenseStation().pos)<=5000)fleet.pilotAhead=true;
  if(marks&&!marks.player&&dist(flight.pos,defenseStation().pos)<=3000){
   marks.player=marks.gunboats=marks.screen=true;
   if(d.phase==='battle')objectiveId=defenseTarget()?.id??null;
  }
- if(fleet&&!d.flagOnScene&&flag&&dist(flag.pos,defenseStation().pos)<=3000){d.flagOnScene=true;d.flagAge=0}
+ if(fleet&&!d.flagOnScene&&flag&&(!fleet.stationAssault||s.phase==='relief')&&dist(flag.pos,defenseStation().pos)<=3000){d.flagOnScene=true;d.flagAge=0}
  if(d.phase==='inbound'){
   if(!d.flagOnScene&&dist(flight.pos,defenseStation().pos)>(fleet?3000:1200))return;
   d.phase='battle';d.age=0;rememberReturnShips();d.entryWing=JSON.stringify(s);
-  if(fleet&&!d.entryPilot){saveDefense();d.entryPilot=shortcutCheckpoint();d.entryGuard=d.ships.guard?JSON.parse(JSON.stringify(d.ships.guard)):null;d.entryHull=d.hull}
+  if(fleet&&!d.entryPilot){
+   saveDefense();d.entryPilot=shortcutCheckpoint();d.entryGuard=d.ships.guard?JSON.parse(JSON.stringify(d.ships.guard)):null;d.entryHull=d.hull;
+   if(fleet.stationAssault)d.entryAttackers=paleApproachSnapshot();
+  }
   buildDefense();if(!fleet||d.flagOnScene){defenseCall('entry');d.engageCall=true}
   objectiveId=defenseTarget()?.id??(marks&&!marks.player?defenseStation().id:null);
   if(!fleet)focusId=objectiveId;save();
@@ -540,7 +550,9 @@ function defenseOrders(){
  if(d.commandLoss)return [d.commandLoss.name+' lost.','Monitor the relief channel.'];
  if(step().kind==='standDown')return ['Hold for the damage report.','Monitor Strider and the station rescue channel.'];
  if(d.phase==='inbound')return ['Answer the Pale Reach distress call.',sunwardFlight().squadron?'Fly within 3 km of the station.':'Fly within 1.2 km of the station.'];
- const foes=defenseHostiles(),bombers=foes.filter(e=>e.bombRun).length;
+ const foes=defenseHostiles(),bombers=foes.filter(e=>e.bombRun).length,s=p.mission.sunwardFlight;
+ if(s?.squadron?.stationAssault&&s.phase==='assembly')return ['Pale Reach is under fire.','Rendezvous with Greyfin · '+(s.squadron.ward?'close to 1 km.':'close to 10 km.')];
+ const condition=s?.squadron?.stationAssault?'Exterior fire damage '+Math.round((1-d.hull/1200)*100)+'%':'Pressure hull '+Math.ceil(d.hull/900*100)+'%';
  return [bombers?'Intercept the torpedo bombers.':'Protect the station and its defenders.',
- 'Pressure hull '+Math.ceil(d.hull/900*100)+'% · '+foes.length+' hostile · '+d.torpedoes.length+' torpedoes in flight'];
+ condition+' · '+foes.length+' hostile · '+d.torpedoes.length+' torpedoes in flight'];
 }
