@@ -1,6 +1,39 @@
 // These pilots run inside the browser capture tab. All drawing and HUD updates
 // belong to the shipped game. No screenshot pixels are inputs to these recipes.
 function documentationPreview(scene,pointShip){
+ if(scene.quietHollowBar){
+  p=newPilot('free');p.port='Freeport 9';p.system='Omicron Theta';p.hullRegistry=4829;
+  p.credits=150000;p.rep.Zoners=-10;p.rep.Corsairs=0;p.rep[quietGuild]=40;
+  spawnLocal(true);stationPage('concourse');
+  const stationAction=action=>{
+   const control=[...ui.querySelectorAll('button[data-action]')].find(node=>node.dataset.action===action&&!node.disabled);
+   if(!control)throw Error('Missing Quiet Hollow control '+action);
+   control.click();
+  };
+  stationAction('dock:bar');
+  const checkRoom=()=>{
+   const residents=quietOccupants();
+   if(residents.length!==4||new Set(residents.map(r=>r.seat)).size!==4||ui.querySelectorAll('button.quiet-seat').length!==4)throw Error('Quiet Hollow did not populate its four physical positions');
+   for(const seat of residents){
+    const patron=quietResidentById.get(seat.id);
+    if(!ui.querySelector('.quiet-plan [data-action="talkresident:'+seat.id+'"]')||!quietBarSeats[seat.seat]||!patron)throw Error('Missing named bar position '+seat.id);
+   }
+  };
+  checkRoom();
+  if(scene.quietHollowBar==='coordinates'){
+   // Search real room entries. An authored paid offer is never installed by the capture.
+   let seller;
+   for(let i=0;i<100&&!seller;i++){
+    seller=quietOccupants().find(r=>r.offer?.kind==='knowledge');
+    if(!seller){stationAction('dock:concourse');stationAction('dock:bar')}
+   }
+   if(!seller)throw Error('Quiet Hollow never produced a paid passage lead');
+   stationAction('talkresident:'+seller.id);checkRoom();
+   const offer=ui.querySelector('.quiet-offer'),submit=offer?.querySelector('[data-action="residentaccept:'+seller.id+'"]');
+   if(!offer?.textContent.includes('Hollow Crown')||!submit||submit.disabled||seller.offer.price!==50000)throw Error('Paid passage quote does not match the live seller');
+  }
+  return ()=>{};
+ }
  if(scene.terminal){
   p=newPilot('classic');p.port=scene.port;spawnLocal();stationPage('bar');
   ui.querySelector('[data-action="dock:dispatch"]').click();

@@ -122,6 +122,10 @@ In a station bar, open **Job board** or visit **Dispatch**. The mission terminal
 
 ![A pilot inspecting a live posting at the Hearth mission terminal](https://infinite8looper.github.io/rook-meridian/previews/hearth-mission-terminal.webp)
 
+At Quiet Hollow Station in Hollow Lantern, open **Bar** and select a name or a seat. The residents change between visits. Warrant Guild hunters can sign a contract with you in person, and other patrons trade stories, sell passage coordinates or arrange a faction introduction.
+
+![The occupied seats and named residents on a visit to Quiet Hollow Station](https://infinite8looper.github.io/rook-meridian/previews/quiet-hollow-residents.webp)
+
 The bounty card charts the trip from the issuing port. Blue stretches follow trade lanes. Numbered diamonds mark the reported contact sectors. Take the contract, launch, then open **Controls → Nav → Plot intercept** on the cockpit display or chase HUD. Tapping the engaged control cancels the course.
 
 At the sector, Lane Control identifies the raiders. Some jobs lead from a lone lookout to a second rendezvous. Watch for another pair turning in after the first group goes down. Clearing the last marked ship releases the contract payment in space. You can stay and tractor salvage. Landing or jumping away during an active fight costs you the contract.

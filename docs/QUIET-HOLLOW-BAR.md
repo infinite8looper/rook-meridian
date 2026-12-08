@@ -8,6 +8,8 @@ Oren Pell tends the counter for the whole docking visit. Three seats fill from s
 
 The offer draw gives personal jobs weight 30, reconciliation 20 and paid knowledge 15. Eligible rumors contribute the highest eligible rumor weight, followed by a second draw over the eligible rows. A regular with negative standing can decline to deal. A bartender can still offer an introduction. A negative opinion of the speaker differs from the opinion of the faction they propose to contact. Heard rumors, purchased coordinates and prior jobs persist under their own stable IDs. The two hunters draw jobs against their own raw difficulty range of 8.110100–15.197413 and sign the individual giver into the flown contract. Existing contracts in older pilot slots retain their original definitions. [Offer selection](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/Content/BaseDB.cpp#L1407-L1586) · [Eligibility](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/Content/BaseNpcRecords.cpp#L43-L126) · [Counter conversations](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/Content/GenericScripts.cpp#L620-L719)
 
+![Sela Ward offers a Hollow Crown jump-hole bearing in the station bar](https://infinite8looper.github.io/rook-meridian/previews/quiet-hollow-coordinates.webp)
+
 ## Reproducing the room
 
 1. Resolve the original room's fixture, density, named resident rows and factions. Keep individual identity stable through re-entry, terminal changes, signed work and save/Continue. Use original writing and new names for the public game.

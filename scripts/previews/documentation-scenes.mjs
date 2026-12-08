@@ -4,6 +4,8 @@ const contract=(job,options)=>flight({job,...options});
 const story=(chapter,stage,subject,options)=>flight({chapter,stage,subject,...options});
 const expedition=(chapter,leg,subject,options)=>flight({chapter,leg,subject,...options});
 export const documentationScenes={
+ 'quiet-hollow-residents':flight({quietHollowBar:'room'}),
+ 'quiet-hollow-coordinates':flight({quietHollowBar:'coordinates'}),
  'hearth-mission-terminal':flight({port:'Manhattan',terminal:true}),
  'meridian-faction-log':flight({factionLog:true}),
  'hearth-broker-introductions':flight({port:'Manhattan',broker:true}),
