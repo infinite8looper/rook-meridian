@@ -2,6 +2,8 @@
 
 ## December 8 · Armored carrier gun fittings
 
+On the development machine, [join the carrier formation](http://127.0.0.1:30873/convoy.html) or [enter the live Copperfield apron](http://127.0.0.1:30873/copperfield.html). Both start real gameplay in an isolated localhost origin. The chapter-13 pilot was flown on the earlier chart and resumed in formation with nine guns on ten seats. The harbor link enters the twelve-second study’s crossing, then continues running the full port. These local links use the compiled build in `/private/tmp/rook-reflecting-hull-build-26`. The carrier’s 19 m cockpit inspection is the `ironmere-custody-turrets` gallery recipe from `b2d8cd5a`. It shows case 05 trained and damaged to 35%, with the opposite carriage destroyed.
+
 Development commits `0f1408e8` and `b158f206` install the carrier’s measured hull and ten mounting foundations. Nine hold articulated guns. At Golden Harbor the Capstan followed the carrier through berth A, resumed a 0.60-second door stroke, and watched it clear the station with all 167 hull points. Both Chrome renderers exercised the corporate and Juniper fits against targets 60 degrees to port and starboard. A cockpit scan counted eight surviving guns after one fitting was destroyed. Cold Continue retained the actor, missing fitting, aim, firing timers and notebook record. The [berth and gun survey](NEWGATE-NPC-BERTH.md) documents original socket orientations, limits and the different ship outfits. Native close views and receipts are in `/private/tmp/rook-armored-gun-flight/`. Canvas still shows appreciably flatter lighting on the armor than WebGL. The fit and the lighting are separate visual review points.
 
 ## December 8 · Reviewing the moving water at Copperfield
