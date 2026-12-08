@@ -13,7 +13,8 @@ function frontierArea(){
  const area=frontierPatrolAreas[p.system];
  return area&&p[area.chart]&&(p.slot==='free'||p.chapter>=13)&&!p.mission?area:null;
 }
-const frontierHullCapacity=factor=>Math.round(4000*4.1084*.15*factor);
+const frontierInterceptorArmor=4.1084;
+const frontierHullCapacity=factor=>Math.round(4000*frontierInterceptorArmor*.15*factor);
 const olderFrontierHull=new Map([.68,1,1.35].map(factor=>[Math.round(4000*4.1084*.04*factor),frontierHullCapacity(factor)]));
 function buildChoirInterceptor(slot,pos){
  const gunIndex=choirStrikeIndex;
@@ -67,7 +68,7 @@ function saveFrontierPatrol(){
  if(p.port){delete p.frontierPatrol;return}
  state.ships=world.filter(e=>e.frontierSlot!=null&&!e.dead).map(e=>({
   frontierSlot:e.frontierSlot,pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,
-  damageId:e.damageId,damageContributors:e.damageContributors,fire:e.fire,health:e.health,maxHealth:e.maxHealth,fittingHealth:e.fittingHealth,weaponBank:e.weaponBank,
+  damageId:e.damageId,damageContributors:e.damageContributors,zoneExposure:e.zoneExposure,fire:e.fire,health:e.health,maxHealth:e.maxHealth,fittingHealth:e.fittingHealth,weaponBank:e.weaponBank,
   frontierGroup:e.frontierGroup,...npcDriveSnapshot(e),wanderOrder:e.wanderOrder,pass:e.pass,slow:e.slow,mountAim:e.mountAim,scanned:e.scanned,scanReport:e.scanReport,trackedGun:e.trackedGun
  }));
  state.rounds=bolts.filter(b=>b.frontierGunSlot!=null&&b.age<b.ttl).map(b=>{

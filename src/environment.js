@@ -93,7 +93,7 @@ function setupEnvironment(){hazardZones=(EnvironmentZones[p.system]||[]).map(([n
  }
  if(chartedDawnWorlds())hazardZones.push(siltSound,{name:'Hollow Dawn primary',kind:'stellar atmosphere',pos:dawnSun.pos,r:dawnSun.atmosphere,star:dawnSun});
  if(p.system==='Omicron Alpha'&&p.dawnBurialChart)hazardZones.push({...alboradaDebris,colonyDebris:true,kind:'debris'});
- if(p.system==='Unknown Alpha'&&p.deepDawnChart)hazardZones.push({name:'Uncharted Dawn radiation',kind:'radiation',pos:frontierPatrolAreas['Unknown Alpha'].center,r:50000,dose:2.4});
+ if(p.system==='Unknown Alpha'&&p.deepDawnChart)hazardZones.push({name:'Uncharted Dawn radiation',kind:'radiation',pos:frontierPatrolAreas['Unknown Alpha'].center,r:50000,dose:1.2,sourceDamage:100,patrolDose:'frontier'});
  if(p.system==='Omicron Gamma'&&p.crownBurialChart){
   const edge=Math.PI/3,walker=20*Math.PI/180;
   const bounds={pos:[18178,0,-34037],r:50000,axes:[25000,25000,50000],cos:Math.cos(edge),sin:Math.sin(edge)};
@@ -385,7 +385,7 @@ function updateEnvironment(dt){if(p.system==='Tau-23'&&p.berylExtractionSurvey||
  const sourceZone=hazardZones.find(z=>z.sourceDamage);
  if(sourceZone){
   applyPilotZoneDose(dt,environment.stellarDamage?0:environment.sourceDamage||0);
-  if(chartedVeil19Clouds()&&mode==='flight')updateDonryuPatrolExposure(dt,sourceZone);
+  if(sourceZone.patrolDose&&mode==='flight')updateSurveyedPatrolExposure(dt,sourceZone);
  }
  if(!environment.sourceDamage||environment.stellarDamage)hullExposure(dt*reading.loss);
  if(mode!=='flight')return;

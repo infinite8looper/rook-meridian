@@ -41,28 +41,33 @@ function applyPilotZoneDose(dt,rate){
  for(const m of fit.guns)damagePilotGun(m,pilotGunStrength(m.index)*ratio*gain/5,null);
  if(fit.launcher)damagePilotLauncher({index:p.secondary},pilotHullUnits(fit.launcher.hitPoints)*ratio*gain/5,null);
 }
-function applyDonryuShipDose(e,dt,rate){
- // These are the issued co_fighter ships on Sigma-19's ambient patrols,
- // defense and trade routes. All share fc_c_co_fighter_loadout02.
- const frame=2400,fit=gikkaCorsairFit,all=[...npcWeaponMounts(e),...npcLauncherMounts(e)];
- // The equipped mark-five generator, thruster, mine and decoy cases remain
- // in the denominator even when their consumable stores are empty.
- const total=frame+zoneBodyGroups[e.model]+zoneShieldCases[5]+1000+400+1000+
-   all.reduce((hp,m)=>hp+npcFittingStrength(m)/.15,0);
+function applyPatrolZoneDose(e,dt,rate,frame,armor,otherCases){
+ const mounts=[...npcWeaponMounts(e),...npcLauncherMounts(e)];
+ const total=frame+otherCases+mounts.reduce((hp,m)=>hp+npcFittingStrength(m)/.15,0);
  const ratio=zonePulse(e.zoneExposure??={},rate,dt,total);
  if(!ratio)return;
- // The frame's authored maximum already includes its armour multiplier.
- hurt(e,ratio>1?e.health:e.maxHealth*ratio/fit.armor,0,'zone',false);
+ // Each issued maximum already includes the armor and difficulty at muster.
+ hurt(e,ratio>1?e.health:e.maxHealth*ratio/armor,0,'zone',false);
  if(e.dead)return;
- for(const m of all)hitNpcFitting(e,m,npcFittingStrength(m)*ratio,null,false,null,true);
+ for(const m of mounts)hitNpcFitting(e,m,npcFittingStrength(m)*ratio,null,false,null,true);
 }
-function updateDonryuPatrolExposure(dt,zone){
+function updateSurveyedPatrolExposure(dt,zone){
  for(const e of world){
-  if(e.dead||e.docked||!e.saffronPatrol?.startsWith('bw07/')||npcHullSpec(e)?.registry!=='Legionnaire')continue;
+  if(e.dead||e.docked)continue;
+  const corsair=zone.patrolDose==='gikka'&&e.saffronPatrol?.startsWith('bw07/')&&npcHullSpec(e)?.registry==='Legionnaire';
+  const interceptor=zone.patrolDose==='frontier'&&e.frontierSlot!=null;
+  if(!corsair&&!interceptor)continue;
   const depth=zoneDepth(zone,e.pos);
   const inAtmosphere=depth&&hazardZones.some(z=>z.star&&dist(e.pos,z.star.lethalCenter||z.pos)<=z.star.lethalRadius);
-  const local=inAtmosphere?0:depth*zone.sourceDamage;
-  if(local||e.zoneExposure?.damage)applyDonryuShipDose(e,dt,local);
-  else{const state=e.zoneExposure??={damage:0};state.time=Math.min(2,(state.time||0)+dt)}
+  const rate=inAtmosphere?0:depth*zone.sourceDamage;
+  if(!rate&&!e.zoneExposure?.damage){
+   const state=e.zoneExposure??={damage:0};state.time=Math.min(2,(state.time||0)+dt);
+  }else if(corsair){
+   // Collision groups, class-five generator, thruster, mine and decoy cases.
+   applyPatrolZoneDose(e,dt,rate,2400,gikkaCorsairFit.armor,zoneBodyGroups[e.model]+zoneShieldCases[5]+1000+400+1000);
+  }else{
+   // no_fighter_loadout02 has one no_thruster, no groups and no shield.
+   applyPatrolZoneDose(e,dt,rate,4000,frontierInterceptorArmor,8000);
+  }
  }
 }
