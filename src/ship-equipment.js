@@ -347,7 +347,8 @@ function visitPlayerEquipment(craft,r){
   r.fitting?.(type==='mine'?'Mine dropper':'Countermeasure dispenser');
   r.mesh('dispenser-'+rack.spec.id,()=>rack.mesh,rack.center,rack.size,rack.axes);
  }
- visitFittedThruster(r,craft,ship().model,pilotHullScale,hardwareSpec('thruster'),'Thruster');
+ const auxiliary=hardwareSpec('thruster');
+ if(auxiliary!==emptyThruster)visitFittedThruster(r,craft,ship().model,pilotHullScale,auxiliary,'Thruster');
  const spec=U.secondaries[p.secondary];if(spec){const rack=missileRackFrame(craft);r.fitting?.('Launcher',{key:'launcher',index:p.secondary,label:'Launcher'});r.mesh(rack.key,rack.model,rack.pos,.36,rack.basis);for(const round of missileRackRounds(craft))r.mesh('rack-round-'+p.secondary,()=>Items.projectile(spec),round.pos,.22,rack.basis);}
 }
 function missileBody(kind='missile'){return Items.projectile({name:kind,kind})}

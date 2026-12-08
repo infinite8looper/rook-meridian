@@ -63,5 +63,5 @@ function equipmentCargoBody(){
    button('Jettison one','jettisongun:'+index,'smallBtn','',!!p.port)+'</div>');
  }
  return '<div class="section"><h3>Equipment locker</h3><p>Spare weapons are separate from commodity cargo. Fit compatible weapons at an equipment dealer.</p>'+
-  (rows.join('')||'<p>No spare weapons.</p>')+'</div>';
+  (rows.join('')||'<p>No spare weapons.</p>')+thrusterCaseRows()+'</div>';
 }

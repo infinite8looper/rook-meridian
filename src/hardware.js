@@ -46,6 +46,7 @@ function hardwareFits(spec,hull=ship()){
 }
 function hardwareSpec(type){
  const id=p?.hardware?.[type];
+ if(type==='thruster'&&id==='empty')return emptyThruster;
  if(type==='shield'){
   if(id===emptyShield.id)return emptyShield;
   const spec=ShieldMarkets.models.get(id)||Hardware.shield.find(o=>o.id===id);
@@ -157,6 +158,7 @@ function sellLooseShield(id){
 function fitHardware(type,id,fromLocker=false){
  if(mode!=='station')return false;
  if(type==='shield')return installShield(id,!fromLocker);
+ if(type==='thruster')return fitPilotThruster(id,fromLocker);
  const spec=Hardware[type]?.find(o=>o.id===id);
  if(!spec||!hardwareFits(spec))return false;
  p.hardware=p.hardware||{};
@@ -199,15 +201,18 @@ function hardwareDetails(type,o,ammoOnly){
  let detail='';
  if(type==='thruster')detail='Full burn '+(100/o.drain).toFixed(1)+' s · recharge '+(100/o.recharge).toFixed(1)+' s.';
  const extras=p.hardwareSpares?.[o.id]||0;
- const spareSale=extras?button('Sell spare ('+extras+') · '+num(Math.floor(o.price*.6))+' cr','sellhardware:'+type+'/'+o.id,'smallBtn'):'';
+ const spareSale=extras&&type!=='thruster'?button('Sell spare ('+extras+') · '+num(Math.floor(o.price*.6))+' cr','sellhardware:'+type+'/'+o.id,'smallBtn'):'';
  const fit=o.jacket?'Universal thruster mount':o.cartridge?'Universal dispenser mount':'Class '+o.tier;
  let rounds='';
  if(o.cartridge){
   const offer=ordnanceOffer(type,o),count=ordnanceCount(type,o);
   rounds='<div class="equiprow"><div><b>'+esc(o.cartridge)+'</b><div class="small">'+count+' rounds aboard · '+Math.round(o.roundPrice).toLocaleString('en-US')+' cr per round</div></div>'+button(offer.restriction||'Buy '+offer.count+' · '+num(offer.price)+' cr','ordnance:'+type+'/'+o.id,'smallBtn','',!!offer.restriction||p.credits<offer.price)+'</div>';
  }
+ if(type==='thruster'&&hardwareInventory==='locker')return '<p>'+esc(detail)+'</p>'+thrusterCaseRows(o);
+ let buySpare='';
+ if(type==='thruster'&&owned&&o.price>0&&!locked&&localHardwareOffer(type,o)&&!marketRestriction(type,o))buySpare=button('Buy spare · '+num(o.price)+' cr','thruster:buy/'+o.id,'smallBtn','',p.credits<o.price);
  if(ammoOnly)return '<p>'+esc(o.description)+'</p><p class="small">Fits '+esc(o.name)+'</p>'+rounds;
- return '<div class="equiprow"><div><div class="small">'+esc(fit+' · '+detail)+'</div><div class="small">'+esc(o.description)+'</div><div class="small">'+esc(owned?'In your locker':o.cartridge&&!o.rank?'Recover the dropper from a wreck':marketRequirementText(type,o))+'</div></div>'+button(label,'hardware:'+type+'/'+o.id,'smallBtn','',equipped||locked||unstocked||!!restriction||(!owned&&p.credits<o.price))+spareSale+'</div>'+rounds;
+ return '<div class="equiprow"><div><div class="small">'+esc(fit+' · '+detail)+'</div><div class="small">'+esc(o.description)+'</div><div class="small">'+esc(owned?'In your locker':o.cartridge&&!o.rank?'Recover the dropper from a wreck':marketRequirementText(type,o))+'</div></div>'+button(label,'hardware:'+type+'/'+o.id,'smallBtn','',equipped||locked||unstocked||!!restriction||(!owned&&p.credits<o.price))+spareSale+buySpare+'</div>'+rounds;
 }
 function shieldSocketRow(){
  const current=hardwareSpec('shield'),empty=current===emptyShield;
@@ -216,10 +221,11 @@ function shieldSocketRow(){
  return '<div class="equiprow"><div><b>Shield socket</b><div class="small">'+esc(empty?'Empty · no shield protection':current.name)+'</div></div>'+action+'</div>';
 }
 function hardwareBody(){
+ if(hardwareSection==='thruster')pilotThrusterLocker();
  const type=hardwareSection,equipped=hardwareSpec(type),owned=p.hardwareOwned?.[type]||[];
  const issued=type==='shield'?hullShieldKit().id:null;
  const ammunition=!!ordnanceFields[type],ammoOnly=ammunition&&hardwareInventory==='ammo';
- const socket=type==='shield'?shieldSocketRow():'';
+ const socket=type==='shield'?shieldSocketRow():type==='thruster'?'<p>Thruster socket · '+esc(equipped.name)+(fittedPilotThruster()?' · '+thrusterCaseLabel(fittedPilotThruster()):'')+'</p>':'';
  const stock=Hardware[type].filter(o=>{
   if(ammoOnly)return o.cartridge&&(OrdnanceMarkets.stock(p.system,p.port)?.size||ordnanceCount(type,o)>0);
   if(hardwareInventory==='locker')return equipped.id===o.id||owned.includes(o.id)||type==='shield'&&looseShieldCopies(o.id)>0;

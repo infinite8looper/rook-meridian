@@ -1373,7 +1373,7 @@ function updateFlight(dt){
  }else if(f.cruise)desiredSpeed=565*(1+p.up.drive*.06);
  const thrust=hardwareSpec('thruster'),boostCommand=pilotHeld('Tab')||keys.has('ShiftLeft')||keys.has('ShiftRight')||stick.boost;
  if(!boostCommand)f.boostDrained=false;
- const boosting=boostCommand&&!f.boostDrained&&f.thruster>0&&!auto&&!f.cruise;
+ const boosting=thrust!==emptyThruster&&boostCommand&&!f.boostDrained&&f.thruster>0&&!auto&&!f.cruise;
  f.boost=boosting;
  f.thruster=clamp(f.thruster+dt*(boosting?-thrust.drain:thrust.recharge),0,100);
  if(reverse)desiredSpeed=-.2*fullDrive;

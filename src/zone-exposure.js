@@ -12,7 +12,7 @@ function zonePilotEquipment(){
  // A flight shield and its generator case are different objects. A mine or
  // decoy magazine running dry does not remove the fitted dispenser.
  const generator=shield===emptyShield?0:zoneShieldCases[shield.tier||1];
- const thruster=hardwareSpec('thruster'),boost=1000*2**((thruster.jacket||1)-1);
+ const thruster=hardwareSpec('thruster'),boost=thrusterCaseHP(thruster);
  const mine=zoneMineCases[hardwareSpec('mine').id]||400;
  const attachments=guns.reduce((hp,m)=>hp+pilotGunStrength(m.index)/pilotHullUnits(1),0);
  const total=frameHP+(zoneBodyGroups[hull.model]||0)+generator+boost+mine+1000+attachments+(launcher?.hitPoints||0);
@@ -38,6 +38,7 @@ function applyPilotZoneDose(dt,rate){
  const gain=pilotDamageGain();
  hullExposure(ratio>1?p.hull:ship().hull*ratio*gain);
  if(mode!=='flight')return;
+ wearPilotThruster(ratio*gain/5);
  for(const m of fit.guns)damagePilotGun(m,pilotGunStrength(m.index)*ratio*gain/5,null);
  if(fit.launcher)damagePilotLauncher({index:p.secondary},pilotHullUnits(fit.launcher.hitPoints)*ratio*gain/5,null);
 }
