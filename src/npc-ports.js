@@ -98,6 +98,7 @@ function updateNpcPort(e,dt){
   if(portCorridorBusy(port,e))return true;
   e.cargo=null;e.cargoAge={};e.cargoReleased=false;e.routeLeg=(e.routeLeg||0)+1;
   if(e.cedarHaul)launchCedarFreight(e);
+  else if(e.aldrinOrder)launchAldrinTrader(e);
   else if(e.hudsonOrder)hudsonFreightLaunch(e);
   else if(e.thetaJob)thetaTradeLaunch(e);
   else if(e.gikkaTrade)gikkaPortFreight(e);

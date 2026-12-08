@@ -247,6 +247,7 @@ function flySaffronPatrol(e,dt){
  const leader=world.find(q=>q.saffronPatrol&&q.patrolGroup===e.patrolGroup&&q.patrolPlace<e.patrolPlace&&!q.dead);
  if(beringRaidHold(e,route))return;
  if(e.cedarHaul&&cedarFreightOrder(e,route,leader,dt))return;
+ if(e.aldrinOrder){flyAldrinTrade(e,leader,dt);return}
  if(e.hudsonOrder){flyHudsonFreight(e,route,leader,dt);return}
  if((route.hole||route.patrolHole)&&thetaTerminalOrder(e,route,leader,dt))return;
  let point,waypoint;
@@ -286,8 +287,9 @@ function saveSaffronPatrols(){
   slot:e.patrolSlot,group:e.patrolGroup,place:e.patrolPlace,leg:e.patrolLeg,reverse:e.patrolReverse,
   ...(e.wanderOrder?{wanderOrder:e.wanderOrder}:{}),...((e.saffronPatrol.startsWith('li04/')||e.saffronPatrol.startsWith('bw07/')||e.saffronPatrol.startsWith('ew04/'))&&e.cargo?{cargo:{...e.cargo},cargoAge:{...e.cargoAge}}:{}),
   ...(e.cedarHaul?{cedarHaul:{...e.cedarHaul},pilotLevel:e.pilotLevel,cedarVisit:savedNpcBerth(e),cargo:{...e.cargo},cargoAge:{...e.cargoAge}}:{}),
+  ...(e.aldrinOrder?{aldrinOrder:{...e.aldrinOrder},aldrinBerth:savedNpcBerth(e),harborBay:e.harborBay}:{}),
   ...(e.hudsonOrder?saveHudsonFreight(e):{}),
-  ...(e.thetaJob?{thetaJob:e.thetaJob,thetaEnd:e.thetaEnd,thetaTerminal:e.thetaTerminal,thetaBerth:savedNpcBerth(e),asterRetreatBearing:e.asterRetreatBearing}:{}),
+  ...(e.thetaJob?{thetaJob:e.thetaJob,thetaEnd:e.thetaEnd,thetaTerminal:e.thetaTerminal,thetaBerth:e.aldrinOrder?null:savedNpcBerth(e),asterRetreatBearing:e.asterRetreatBearing}:{}),
   ...(e.gikkaTrade?{gikkaTrade:e.gikkaTrade,gikkaBerth:savedNpcBerth(e),asterRetreatBearing:e.asterRetreatBearing}:{}),
   mineStock:e.mineStock,mineDelay:e.mineDelay,missileStock:e.missileStock,retaliating:e.retaliating,aggressed:e.aggressed,fleeing:!!e.fleeing,cruise:e.cruise,cruiseCharge:e.cruiseCharge}));
  state.mines=world.filter(e=>e.saffronMine&&!e.dead).map(e=>({slot:e.patrolOwner,...mineFlightRecord(e)}));

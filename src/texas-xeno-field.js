@@ -28,6 +28,7 @@ function nearTexasXenoField(pos){
 }
 function texasDistrictZones(pos){
  if(p.system!=='Texas'||!texasCivilianFlight())return null;
+ if(p.texasAldrinSurvey&&gikkaPopulationDistance(aldrinDensityZone,pos)<=4000)return aldrinPopulationNeighbors;
  if(nearTexasXenoField(pos))return texasXenoFieldNeighbors;
  if(beringTrafficActive(pos))return beringOverlapZones;
  return hudsonDistrictActive(pos)?hudsonLocalZones:null;

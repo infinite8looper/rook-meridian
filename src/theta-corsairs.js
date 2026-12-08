@@ -25,6 +25,7 @@ const thetaPilotJobs={
  assault_leader_job:{fit:thetaTitan,threshold:.1},assault_job:{fit:thetaCenturion,threshold:.2}
 };
 function thetaDamageBreakoff(e){
+ if(e.saffronPatrol?.startsWith('li04/aldrin/'))return aldrinDamageBreakoff(e);
  if(e.thetaJob==='patrol_job'||e.thetaJob==='patrol_leader_job')return !!e.fittingHealth&&!npcWeaponMounts(e).length;
  const job=thetaPilotJobs[e.thetaJob];
  if(!job)return false; // The two Zoner escort jobs have zero damage threshold.

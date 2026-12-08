@@ -188,7 +188,7 @@ function drawHudsonEncounter(request,state,max=1){
   else if(zone.role)placeSaffronWing(zone.role,zone.leg,state,2+Math.floor(Math.random()*2),exclusions,request.pos);
   return state.next-first;
  }
- return drawRegionalPopulation(request,state,max,drawHudsonShips);
+ return drawRegionalPopulation(request,state,max,zone.drawShips||drawHudsonShips);
 }
 function hudsonDistrictActive(pos){
  return p.texasHudsonSurvey&&texasCivilianFlight()&&p.system==='Texas'&&dist(pos,hudsonGateCenter)<hudsonDistrictGate.radius+4000;
@@ -287,7 +287,10 @@ function saveHudsonFreight(e){
 // The patrols respawn before Texas builds its lane relays and orbital berths.
 function restoreHudsonFlight(){
  if(p.system!=='Texas'||!p.texasHudsonSurvey)return;
- for(const e of world)if(e.hudsonOrder)restoreHudsonFreight(e);
+ for(const e of world){
+  if(e.hudsonOrder)restoreHudsonFreight(e);
+  if(e.aldrinBerth){restoreNpcBerth(e,laneRoutePort('Beaumont Base'),e.aldrinBerth);delete e.aldrinBerth}
+ }
 }
 function restoreHudsonFreight(e){
  e.pilotLevel=e.hudsonOrder.grade;

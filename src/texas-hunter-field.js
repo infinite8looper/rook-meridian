@@ -18,13 +18,13 @@ const texasPopulationVoids=[
 
 const texasHunterZone={center:texasHunterField.pos,size:texasHunterField.axes,basis:V.basis(),
  radius:37000,density:5,repop:20,relief:35,field:texasHunterPopulation};
+const aldrinDensityZone={center:[-2982,0,71733],radius:5000,density:9,repop:10};
 const texasHunterNeighbors=[
  ...dallasPopulations.map(pop=>({center:pop.field.pos,size:pop.field.axes,basis:V.basis(),radius:Math.max(...pop.field.axes),
   density:5,repop:20,relief:35,field:pop})),
  texasHunterZone,...texasPopulationVoids,
- // The Aldrin hole has its own (still unsimulated) table and its density
- // contributes to the neighboring field draws. It cannot issue a field wing.
- {center:[-2982,0,71733],radius:5000,density:9,repop:10},
+ // Older airborne slots retain the neighborhood density pending a clean visit.
+ aldrinDensityZone,
  ...texasPatrolSurvey.routes.flatMap(route=>patrolPopulationCylinders(route,false))
 ];
 
