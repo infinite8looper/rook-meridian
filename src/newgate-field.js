@@ -58,9 +58,12 @@ const newgateBerths={
  A:[-167.95,-5.23,-247.51,-310.10],B:[-211.86,73.27,-561.99,-662.28],
  C:[-211.86,-76.05,-561.99,-662.28],D:[-4.51,358.84,-354.64,-454.93]
 };
-function newgateBerth(port,craft){
+function newgateSlot(craft){
  const mooring=(craft===flight?ship():craft)?.mooring;
- const slot=mooring==='large'?'D':mooring==='medium'?(craft?.harborBay%2===1?'C':'B'):'A';
+ return mooring==='large'?'D':mooring==='medium'?(craft?.harborBay%2===1?'C':'B'):'A';
+}
+function newgateBerth(port,craft){
+ const slot=newgateSlot(craft);
  const [x,y,inner,outer]=newgateBerths[slot],rot=V.basis(port.yaw),basis=[rot[2],rot[1],V.mul(rot[0],-1)],axis=basis[2];
  const at=v=>mountToWorld([v,y,0],port.pos,rot,1),mouth=at(x),inside=slot==='A'?mouth:at(x-freightSocket(craft===flight?ship():craft?.model!=null?craft:ship()).reach);
  return {planet:false,origin:mouth,basis,axis,mouth,inside,entry:at(inner),exit:at(outer),

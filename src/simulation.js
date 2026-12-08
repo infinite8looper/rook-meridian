@@ -902,7 +902,7 @@ function finishLaunch(announce=false){delete flight.broadcastReturn;flight.vel=V
  if(leavingPale&&!sunwardFlight().shortcut)startReturnShortcut(sunwardFlight(),freightCallback);
  if(departingPatrol)delete p.mission.landingBrief;
  enterFlight(true);buildStage(announce||departingPatrol||departingHearth);prepareWagerCall(true);wagerDeparture();
- populateAsterArrival(flight.pos);populateHudsonArrival(flight.pos);populateFurnaceArrival(flight.pos);populateShelfArrival(flight.pos);
+ populateNewgateDeparture();populateAsterArrival(flight.pos);populateHudsonArrival(flight.pos);populateFurnaceArrival(flight.pos);populateShelfArrival(flight.pos);
  if(departingHearth&&outboundAshby()&&!p.mission.outbound.met){
   p.mission.outbound.launchFilm=true;maneuver('formation',world.find(e=>e.caseWing&&!e.dead));p.mission.outbound.filmPilot=true;
  }

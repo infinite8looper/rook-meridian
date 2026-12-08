@@ -209,7 +209,7 @@ function updateSaffronPatrols(dt){
  const routes=activePatrolRoutes();
  if(!routes||p.port||transit||warp||flight.sequence)return false;
  const thetaJob=p.system==='Omicron Theta'&&p.thetaPatrolChart&&p.mission?.source==='job';
- if(p.mission&&!thetaJob&&(p.system!=='Texas'||!texasCivilianFlight()))return false;
+ if(p.mission&&!thetaJob&&!(p.mission.source==='job'&&chartedNewgateWatch())&&(p.system!=='Texas'||!texasCivilianFlight()))return false;
  const state=p.saffronPatrols??={system:p.system,next:0,wait:{}};
  for(const e of world)if(e.saffronPatrol&&!e.dead){
   if(dist(e.pos,flight.pos)>22500){e.dead=true;releasePatrolLeader(e)}
@@ -245,6 +245,7 @@ function currentPatrolRoute(key){
 function flySaffronPatrol(e,dt){
  const route=currentPatrolRoute(e.saffronPatrol);
  const leader=world.find(q=>q.saffronPatrol&&q.patrolGroup===e.patrolGroup&&q.patrolPlace<e.patrolPlace&&!q.dead);
+ if(e.newgateDuty&&e.npcPort){updateNpcPort(e,dt);return}
  if(beringRaidHold(e,route))return;
  if(e.cedarHaul&&cedarFreightOrder(e,route,leader,dt))return;
  if(e.aldrinOrder){flyAldrinTrade(e,leader,dt);return}
@@ -286,6 +287,7 @@ function saveSaffronPatrols(){
  state.ships=world.filter(e=>e.saffronPatrol&&!e.dead).map(e=>({...combatShipSnapshot(e),route:e.saffronPatrol,fleet:e.patrolFleet,
   slot:e.patrolSlot,group:e.patrolGroup,place:e.patrolPlace,leg:e.patrolLeg,reverse:e.patrolReverse,
   ...(e.wanderOrder?{wanderOrder:e.wanderOrder}:{}),...((e.saffronPatrol.startsWith('li04/')||e.saffronPatrol.startsWith('bw07/')||e.saffronPatrol.startsWith('ew04/'))&&e.cargo?{cargo:{...e.cargo},cargoAge:{...e.cargoAge}}:{}),
+  ...(e.newgateDuty&&e.npcPort?{newgateBerth:newgateSavedBerth(e)}:{}),
   ...(e.cedarHaul?{cedarHaul:{...e.cedarHaul},pilotLevel:e.pilotLevel,cedarVisit:savedNpcBerth(e),cargo:{...e.cargo},cargoAge:{...e.cargoAge}}:{}),
   ...(e.aldrinOrder?{aldrinOrder:{...e.aldrinOrder},aldrinBerth:savedNpcBerth(e),harborBay:e.harborBay}:{}),
   ...(e.hudsonOrder?saveHudsonFreight(e):{}),
@@ -301,6 +303,7 @@ function restoreSaffronPatrols(restore,arrival){
   const route=currentPatrolRoute(key);
   if(!route||(!route.wander&&!route.legs[leg])||!saffronFactions[fleet]||!data.pos?.every(Number.isFinite))continue;
   const e=Object.assign(createSaffronPatroller(route,fleet,slot,group,place,leg,reverse,data.pos,data.thetaJob==='escort_leader_job',data.model),data);
+  if(data.newgateBerth)restoreNewgateBerth(e,data.newgateBerth);
   if(data.cedarVisit)restoreNpcBerth(e,cedarFreightPort(data.cedarHaul.final?data.cedarHaul.to:data.cedarHaul.from),data.cedarVisit);
   if(data.thetaBerth)restoreNpcBerth(e,laneRoutePort('Freeport 9'),data.thetaBerth);
   if(data.gikkaBerth)restoreNpcBerth(e,gikkaTradeEndpoint(true),data.gikkaBerth);

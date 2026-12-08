@@ -5,14 +5,14 @@ function portCorridorBusy(port,ship=null){
  if(isFragmentDock(port))return cobaltCorridorBusy(port,ship);
  if(port.asterFreeport&&asterPortHasVisitor(port,'A'))return true;
  if(!ship&&guildMoor(port)&&pilotMoorOccupied(port))return true;
- const slot=port.planetRing?planetRingSlot(port,ship||flight):port.saffronTerminal?saffronBaySlot(port,ship||flight):null;
- const pilotSlot=port.planetRing?planetRingSlot(port):port.saffronTerminal?saffronBaySlot(port):null;
+ const slot=port.newgatePrison?newgateSlot(ship||flight):port.planetRing?planetRingSlot(port,ship||flight):port.saffronTerminal?saffronBaySlot(port,ship||flight):null;
+ const pilotSlot=port.newgatePrison?newgateSlot(flight):port.planetRing?planetRingSlot(port):port.saffronTerminal?saffronBaySlot(port):null;
  if(port.saffronTerminal&&world.some(e=>e!==ship&&!e.dead&&e.claimArmored&&e.claimVisit?.port===port.name&&e.claimVisit.slot===slot))return true;
  if(flight.sequence?.port?.id===port.id&&(slot==null||pilotSlot===slot))return true;
  const request=flight.portRequest?.port===port.id?flight.portRequest:null;
  const ticket=ship?.npcPort?.ticket??request?.ticket??Infinity;
  if(ship&&request&&(slot==null||slot===pilotSlot)&&request.ticket<ticket)return true;
- return world.some(other=>!other.dead&&other!==ship&&other.npcPort?.port===port.id&&(slot==null||other.harborBay===slot)&&(['approach','launch'].includes(other.npcPort.phase)||(['queue','launchqueue'].includes(other.npcPort.phase)&&other.npcPort.ticket<ticket)));
+ return world.some(other=>!other.dead&&other!==ship&&other.npcPort?.port===port.id&&(slot==null||(port.newgatePrison?newgateSlot(other):other.harborBay)===slot)&&(['approach','launch'].includes(other.npcPort.phase)||(['queue','launchqueue'].includes(other.npcPort.phase)&&other.npcPort.ticket<ticket)));
 }
 function pilotMoorOccupied(port){return ship().mooring==='medium'&&!!claimMoorOwner(port,0)}
 function clearPortRequest(){
@@ -97,7 +97,8 @@ function updateNpcPort(e,dt){
   if(s.phase==='docked'){if(s.age<s.duration)return true;s.phase='launchqueue';s.ticket=++portQueueTicket;}
   if(portCorridorBusy(port,e))return true;
   e.cargo=null;e.cargoAge={};e.cargoReleased=false;e.routeLeg=(e.routeLeg||0)+1;
-  if(e.cedarHaul)launchCedarFreight(e);
+  if(e.newgateDuty)e.cargo={};
+  else if(e.cedarHaul)launchCedarFreight(e);
   else if(e.aldrinOrder)launchAldrinTrader(e);
   else if(e.hudsonOrder)hudsonFreightLaunch(e);
   else if(e.thetaJob)thetaTradeLaunch(e);
@@ -106,7 +107,7 @@ function updateNpcPort(e,dt){
   else if(e.walkerPacket)e.cargo=walkerPacketManifest(e.packetSlot,true,packetRoute(e));
   else if(e.shelfRole==='trader')e.cargo=shelfFreight(e.shelfSlot,U.ships[e.hullIndex].cargo,true);
   else npcCargo(e);
-  const berth=s.berthRoute?.frame,start=berth?berth.inside:V.add(port.pos,V.mul(s.axis,port.r*.25));Object.assign(s,{phase:'launch',age:0,duration:3,start,end:berth?berth.exit:V.add(port.pos,V.mul(s.axis,port.r+145)),velocity:[0,0,0],yaw:Math.atan2(s.axis[0],s.axis[2]),pitch:Math.asin(s.axis[1]),roll:berth?deckRoll(berth.basis):0});if(hasShutters(port)){s.launchDelay=(port.planetRing?planetRingTravel:isFragmentDock(port)?fragmentShutterTime(port):shutterTravelTime)*(1-shutterOpening(port,berth?.slot));s.duration+=s.launchDelay;reserveShutters(port,s.duration,berth?.slot);}
+  const berth=s.berthRoute?.frame,start=berth?berth.inside:V.add(port.pos,V.mul(s.axis,port.r*.25));Object.assign(s,{phase:'launch',age:0,duration:3,start,end:berth?berth.exit:V.add(port.pos,V.mul(s.axis,port.r+145)),velocity:[0,0,0],yaw:Math.atan2(s.axis[0],s.axis[2]),pitch:Math.asin(s.axis[1]),roll:berth?deckRoll(berth.basis):0});if(hasShutters(port)||berth?.newgateSlot==='A'){s.launchDelay=(port.newgatePrison?10/3:port.planetRing?planetRingTravel:isFragmentDock(port)?fragmentShutterTime(port):shutterTravelTime)*(1-shutterOpening(port,berth?.slot));s.duration+=s.launchDelay;reserveShutters(port,s.duration,berth?.slot);}
   if(freightPatrolMoor(port)||isFragmentDock(port)&&externalBay(port,cobaltBaySlot(e,port))){s.duration=7.15+freightLatchTime;s.yaw+=Math.PI;s.pitch=-s.pitch;s.roll=-s.roll}
   e.pos=start;e.yaw=s.yaw;e.pitch=s.pitch;e.roll=s.roll;e.docked=false;return true;
  }

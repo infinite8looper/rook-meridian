@@ -164,7 +164,7 @@ function dallasArrival(field,buzz,exclusions,origin=flight.pos,initial=false){
   }
  }
  const candidates=dallasSpawnDirections.map(v=>V.add(center,V.mul(v,radius))).filter(pos=>
-  Math.abs(pos[1]-look[1])<=halfHeight&&dist(pos,initial?origin:flight.pos)>=(initial?100:2500)&&insideMining(field,pos));
+  Math.abs(pos[1]-look[1])<=halfHeight&&dist(pos,initial?origin:flight.pos)>=(initial?100:2500)&&(field.contains?field.contains(pos):insideMining(field,pos)));
  const bodies=dallasObstacles();
  while(candidates.length){
   const pick=Math.round(Math.random()*(candidates.length-1)),pos=candidates.splice(pick,1)[0];
@@ -172,7 +172,7 @@ function dallasArrival(field,buzz,exclusions,origin=flight.pos,initial=false){
   for(let attempt=0;attempt<2;attempt++){
    const theta=Math.random()*Math.PI*2,offset=cylinder*Math.sqrt(Math.random());
    const dest=[look[0]+offset*Math.sin(theta),pos[1],look[2]+offset*Math.cos(theta)];
-   if(!dallasClear(pos,dest,bodies))continue;
+   if(!dallasClear(pos,dest,bodies)||field.clearCourse&&!field.clearCourse(pos,dest))continue;
    return {pos,dest,buzz};
   }
  }

@@ -93,6 +93,25 @@ function documentationPreview(scene,pointShip){
   if(ui.querySelectorAll('button.quiet-seat').length!==count||new Set(quietOccupants().map(q=>q.seat)).size!==count)throw Error('Incomplete '+p.port+' bar population');
   return ()=>{};
  }
+ if(scene.newgateWatch){
+  p=newPilot('free');p.system='Manchester';p.port=null;spawnLocal();enterFlight();
+  const prison=laneRoutePort('BPA Newgate');flight.pos=newgateBerth(prison,flight).exit.slice();
+  // Each try represents another launch. The actual population director chooses the group.
+  let group;
+  for(let attempt=0;attempt<80&&!group;attempt++){
+   if(attempt){spawnLocal();enterFlight();flight.pos=newgateBerth(laneRoutePort('BPA Newgate'),flight).exit.slice()}
+   populateNewgateDeparture();
+   const leader=world.find(e=>!e.dead&&e.newgateDuty==='defend_leader_job');
+   if(leader)group=world.filter(e=>!e.dead&&e.saffronPatrol===leader.saffronPatrol&&e.patrolGroup===leader.patrolGroup);
+  }
+  if(!group||group.length<2||group[0].pilotLevel!==6||group[1].pilotLevel!==5)throw Error('Golden Harbor never deployed a defense wing');
+  const lead=group[0],basis=V.basis(lead.yaw,lead.pitch),aim=V.mix(lead.pos,group[1].pos,.45);
+  const offsets=[[48,30,-56],[-40,32,-54],[44,12,42],[-35,-16,60]];
+  const at=offsets.map(offset=>mountToWorld(offset,aim,basis,1)).find(pos=>newgateLegClear(pos,aim)&&dist(pos,prison.pos)>260);
+  if(!at)throw Error('No safe camera seat around the actual police wing');
+  flight.pos=at;flight.vel=[0,0,0];flight.speed=flight.throttle=0;flight.view='cockpit';focusId=lead.id;
+  pointShip(V.unit(V.sub(aim,at)));populateRiftMineCells();showHUD();renderFlightFrame(0);return ()=>renderFlightFrame(0);
+ }
  if(scene.newgatePost){
   p=newPilot('free');p.system='Manchester';p.port=null;spawnLocal();enterFlight();
   const post=world.find(e=>e.newgatePost&&e.companyPlatform===2);

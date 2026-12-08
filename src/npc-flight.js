@@ -21,9 +21,9 @@ function updateNpcEscape(e,dt){
  if(e.mission||e.frontierSlot!=null)return false;
  if(!e.fleeing){
   if(!(e.health>0))return false;
-  const job=e.thetaJob||(e.gikkaTrade?'trader_job':e.saffronPatrol==='bw07/sigma17/defend'?'defend_job':e.asterTrade&&asterPilotJob(e));
+  const job=e.newgateDuty||e.thetaJob||(e.gikkaTrade?'trader_job':e.saffronPatrol==='bw07/sigma17/defend'?'defend_job':e.asterTrade&&asterPilotJob(e));
   if(job){
-   if(!(e.thetaJob?thetaDamageBreakoff(e):asterDamageBreakoff(e,job)))return false;
+   if(!(e.newgateDuty?newgateDisarmed(e):e.thetaJob?thetaDamageBreakoff(e):asterDamageBreakoff(e,job)))return false;
    const threat=asterRetreatThreat(e);if(!threat)return false;
    if(threat!==flight)e.asterRetreatBearing=V.unit(V.sub(e.pos,threat.pos));
   }else if(!(e.health<e.maxHealth*.3&&(isHostile(e)||e.retaliating)))return false;
