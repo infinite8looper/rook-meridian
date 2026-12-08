@@ -78,6 +78,7 @@ function projectileImpact(b,from,to,pilotFrom=null,pilotFraction=1,travel=0){
 function applyProjectileImpact(b,hit,pilotFrom=null,stepFraction=1){
  b.age=b.ttl;
  if(hit)b.pos=hit.point.slice();
+ if(hit?.entity?.collectorWing&&b.who==='player'&&!hit.proximity)collectorPlayerHit(hit.entity);
  if(hit&&b.who==='enemy'&&p.mission?.assault?.rally?.wings)reportDepotScoutHit(b,hit.player?flight:hit.entity);
  const spec=guidedWarhead(b);
  if(spec?.blast&&hit?.entity?.kind==='decoy'){

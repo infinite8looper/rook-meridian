@@ -1103,8 +1103,13 @@ function hurt(e,damage,shieldDamage,kind,playerCredit=true,patrolCrossfire=false
  if(archRun?.silverFlight?.battle&&e.expeditionRole)applySilverBattleHit(e,archRun,damage);
  else if(archRun?.silverFlight&&(e.expeditionRole==='first0'||e.expeditionRole==='relief0'&&archRun.phase!=='siege'&&archRun.phase!=='berth'))e.health=Math.max(e.maxHealth*.99,e.health);
  if(outlawStage()==='siege'&&p.mission.outlaw?.collector){
-  if(e.collectorCruiser)e.health=Math.max(e.health,e.maxHealth*.4);
-  if(e.outlawRole==='kade')e.health=Math.max(e.health,e.maxHealth*.10);
+  let minimum=0;
+  if(e.collectorCruiser&&(!p.beckfordDestroyed||e.passSlot===2))minimum=.6;
+  if(e.outlawRole==='kade')minimum=p.beckfordDestroyed?1:.1;
+  if(minimum){
+   e.health=Math.max(e.health,Math.min(hull,e.maxHealth*minimum));
+   e.shield=Math.max(e.shield,Math.min(shield,e.maxShield*minimum));
+  }
  }
  if(e.cedarIndependentFeed!=null)(p.cedarFeedDamage??={})[e.cedarIndependentFeed]=e.health<=0?{down:true}:{health:e.health,shield:e.shield};
  if(e.spireFreighter)recordSpireFreighter(e);

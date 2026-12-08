@@ -448,7 +448,9 @@ for(let chapter=0;chapter<allStory().length;chapter++){
      updateRadio(1);updateOutlaw(1);continue;
     }
     if(s.collector){
-     const kade=outlawShip('kade');if(kade&&!flight.auto&&!s.collector.cleared)maneuver('formation',kade);
+     const kade=outlawShip('kade'),gate=outlawObjective();
+     if(s.collector.leadEscape&&s.open&&!s.collector.cleared){if(flight.auto!==gate.id)maneuver('goto',gate)}
+     else if(kade&&!flight.auto&&!s.collector.cleared)maneuver('formation',kade);
      for(let t=0;t<10&&step()===stage;t++)updateFlight(.1);
      if(s.collector.cleared){const gate=outlawObjective();flight.pos=navigationPoint(gate);interact(gate);while(transit)updateTransit(.2)}
      continue;

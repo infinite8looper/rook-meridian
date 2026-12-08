@@ -114,7 +114,7 @@ function snapshotOutlaws(){
  }
  if(s.leg!==outlawStage())return;
  if(s.raid){saveLanternRaid(s);return}
- for(const e of outlawGroup())s.ships[e.outlawRole]={...storyCombatCondition(e),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,...(e.collectorCruiser?{batteries:e.batteries,batteryReload:e.batteryReload,batteryTube:e.batteryTube}:{}),pass:e.pass};
+ for(const e of outlawGroup())s.ships[e.outlawRole]={...storyCombatCondition(e),...(s.collector?npcDriveSnapshot(e):{}),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,...(e.collectorCruiser?{batteries:e.batteries,batteryReload:e.batteryReload,batteryTube:e.batteryTube}:{}),pass:e.pass};
  if(s.collector&&mode==='flight')rememberCollectorHelm(s.collector);
  if(s.ice&&outlawShip('kade'))saveIceHelm(s.ice);
 }
@@ -238,6 +238,7 @@ function outlawOrders(){
   if(s.open)return [s.raid.exitApproach?'Jump to Greyhaven.':'Fly to the Greyhaven jump hole.','Kade is taking the Scholar’s Reach hole.'];
   if(!s.engaged)return [s.raid.incoming?'Identify the two incoming pairs.':'Rendezvous with Kade outside the collar.','Hold near the mine and listen to Kade’s transmission.'];
  }
+ if(s.collector?.leadEscape&&s.open&&!s.collector.atGate)return ['Lead Kade to the old survey gate.','Fly toward the marked Wayfarer gate with Kade on your wing.'];
  if(s.leg==='siege')return s.open?['Take the old survey gate to Wayfarer.','Couple to Van Esch’s gate under pursuit.']:['Cover Kade at the lower collar.','Draw the patrol off while she tries to reach Van Esch.'];
  if(s.ice?.hail&&!s.engaged)return ['Identify the warrant flight.','Listen to the challenge. Keep Kade in sight.'];
  if(s.ice&&s.engaged&&!outlawGroup().some(e=>e.outlawFoe))return ['Rendezvous with the Lantern cutters.','Mair has a sheltered berth in the western field.'];

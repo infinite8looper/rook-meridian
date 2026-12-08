@@ -10,7 +10,7 @@ const collectorFlights=[
 ];
 function buildCollectorFleet(s){
  const navy='Liberty Navy';
- if(!s.departed)outlawActor('kade','Nami Kade',6,slateSurveyPoint(-10257,100,77336),630,'Liberty Security Force');
+ if(!s.departed)outlawActor('kade','Nami Kade',6,slateSurveyPoint(-10257,100,77336),630,'Liberty Security Force',false,{maxShield:110});
  for(const [group,fix,heading,slots] of collectorFlights){
   const {position,yaw,pitch}=surveyFormation(fix,heading);
   slots.forEach((offset,i)=>{
@@ -18,7 +18,7 @@ function buildCollectorFleet(s){
    const role=cruiser?'cruiser'+i:group+slot;
    const name=cruiser?'CNS '+['Inquest','Docket','Assize'][i]:({line:'Inquest escort',inspect:'Shear',reserve:'Tern',reserve2:'Petrel'})[group]+' '+(slot+1);
    outlawActor(role,name,cruiser?35:6,pos,cruiser?1400:136,navy,true,{yaw,pitch,collectorWing:group,passSlot:slot,
-    ...(cruiser?{collectorCruiser:true,capital:true,blockadeFoe:true,escapeBattery:true,gunIndex:reliefGunIndex(),r:40,scale:17,vesselClass:'Naval cruiser'}:{vesselClass:'Naval heavy fighter'})});
+    ...(cruiser?{collectorCruiser:true,maxShield:45,capital:true,blockadeFoe:true,escapeBattery:true,gunIndex:reliefGunIndex(),r:40,scale:17,vesselClass:'Naval cruiser'}:{vesselClass:'Naval heavy fighter'})});
   });
  }
 }
@@ -40,8 +40,66 @@ function collectorImpact(e,b,point){
  }
  return true;
 }
+// M04 gives the player five seconds of friendly standing at the final camera,
+// then neutral standing. The second fifteen-second timer starts at the fuse.
+function collectorPilotVibe(s){
+ if(!s?.collector?.attack)return 'Neutral';
+ if(s.pursuit)return 'Hostile';
+ const elapsed=s.age-s.collector.struck;
+ if(s.collector.struck==null||elapsed<7)return 'Hostile';
+ return elapsed<12?'Friendly':'Neutral';
+}
+function collectorChallengeArmed(s){
+ return p.beckfordDestroyed&&s.collector.struck!=null&&s.age-s.collector.struck>=30;
+}
+function startCollectorPursuit(s){
+ if(s.pursuit||!collectorChallengeArmed(s))return false;
+ s.pursuit=true;
+ if(s.collector.gaveUp)s.collector.pursuitAfterRecall=true;
+ return true;
+}
+function collectorPlayerHit(e){
+ const s=p.mission?.outlaw;
+ if(e?.collectorWing&&s?.collector&&startCollectorPursuit(s))save();
+}
+function completeCollectorOrder(u,key){
+ const s=p.mission?.outlaw;
+ if(key==='gate'&&s?.collector===u)startCollectorPursuit(s);
+}
+function flyCollectorPursuit(e,s,dt){
+ const u=s.collector;
+ const recalled=u.gaveUp&&(e.collectorWing==='line'||e.collectorWing==='inspect');
+ const assigned=e.collectorWing==='line'||e.collectorWing==='inspect'&&e.passSlot<4;
+ if(recalled&&!(assigned&&u.pursuitAfterRecall)){
+  flyRecoveryGoto(e,beckfordSite(),500,dt);return true;
+ }
+ if(collectorPilotVibe(s)!=='Hostile'){
+  coastRecoveryShip(e,dt);return true;
+ }
+ if(!s.pursuit||!assigned)return false;
+ // The cruiser GotoShip precedes its station sphere. Fighter wings
+ // receive their 700 m guard sphere before the go-to order.
+ const finished=u.cruiserApproached?.includes(e.outlawRole);
+ const captain=e.collectorWing==='inspect'?'cruiser0':e.passSlot<3?'cruiser1':'cruiser2';
+ const center=e.collectorCruiser?(finished?beckfordSite():null):outlawShip(captain)?.pos;
+ let goal=flight.pos;
+ if(center){
+  const radius=e.collectorCruiser?(e.passSlot+1)*1000:700,offset=V.sub(goal,center);
+  if(V.len(offset)>radius)goal=V.add(center,V.mul(V.unit(offset),radius));
+ }
+ const pace=e.collectorCruiser?20+10*e.passSlot:70;
+ const clearance=10+pilotModelRadius()+e.r;
+ const reached=approachPrisonFix(e,goal,center&&goal!==flight.pos?0:clearance,pace,dt);
+ if(reached&&e.collectorCruiser&&!finished)(u.cruiserApproached??=[]).push(e.outlawRole);
+ if(e.collectorCruiser)updateDefenseBattery(e,flight,dt);
+ else{
+  e.fire=Math.max(0,e.fire-dt);prepareNpc(e);
+  updateNpcEquipment(e,V.unit(V.sub(flight.pos,e.pos)),dt,flight);fireCombatSalvo(e,flight.pos,null,dt);
+ }
+ return true;
+}
 function collectorOpponent(e,s){
- const u=s.collector;if(!u.attack||u.gaveUp)return null;
+ const u=s.collector;if(!u.attack)return null;
  if(e.collectorCruiser)return !p.beckfordDestroyed&&u.heard.includes('final')?laneRoutePort('Beckford Research Station'):null;
  if(e.outlawRole==='kade')return null;
  // Two patrol leaders engage the player. The rest cover the station, the cruisers and Kade.
@@ -51,6 +109,14 @@ function collectorOpponent(e,s){
 function moveCollectorShip(e,s,dt){
  const u=s.collector,lab=beckfordSite(),gate=surveyGate('Magellan'),gateFix=slateSurveyPoint(-15623,0,84268);
  if(e.outlawRole==='kade'){
+  if(u.leadEscape&&p.beckfordDestroyed&&!u.atGate){
+   if(collectorChallengeArmed(s))followWingSlot(e,dt,[-50,0,50]);
+   else{
+    const firstEscort=outlawShip('line0');
+    if(firstEscort)flyRecoveryGoto(e,firstEscort.pos,500,dt);else coastRecoveryShip(e,dt);
+   }
+   return true;
+  }
   if(s.open){
    const entering=u.heard.includes('firstThrough');
    const goal=entering?gate.pos:u.atGate?navigationPoint(gate):gateFix;
@@ -64,10 +130,7 @@ function moveCollectorShip(e,s,dt){
   }
   return true;
  }
- if(u.struck!=null&&s.age-u.struck>=7&&s.age-u.struck<19&&!e.collectorCruiser){
-  e.vel=V.mul(e.vel,Math.exp(-dt*.5));e.pos=V.add(e.pos,V.mul(e.vel,dt));return true;
- }
- if(u.gaveUp){steerPatrol(e,slateSurveyPoint(-14909,0,76651),e.capital?40:190,dt);return true}
+ if(u.struck!=null&&s.age-u.struck>=7&&flyCollectorPursuit(e,s,dt))return true;
  if(e.collectorCruiser){
   const delta=V.sub(e.pos,lab),range=V.len(delta),stationRange=[480,690,810][e.passSlot];
   if(u.advancing&&range>stationRange+1)steerPatrol(e,V.add(lab,V.mul(V.unit(delta),stationRange)),55,dt);
@@ -96,7 +159,7 @@ function collectorCameraShot(s){
 }
 function collectorCamera(chase,shot){
  const s=outlawState(),u=s.collector,lab=beckfordSite(),front=outlawShip('inspect0'),lead=outlawShip('cruiser0');
- const toward=V.unit(V.sub(lead.pos,lab)),side=V.unit(V.cross(toward,[0,1,0]));
+ const toward=V.unit(V.sub(lead?.pos||slateSurveyPoint(-14909,0,76651),lab)),side=V.unit(V.cross(toward,[0,1,0]));
  const age=shot==='final'?s.age-u.struck-7:s.age;
  const opening=shot==='opening'&&front,near=opening?front.pos:lab;
  const sight=opening?V.unit(V.sub(lab,near)):toward;
@@ -130,6 +193,7 @@ function retryCollectorSiege(){
 }
 function updateCollectorAssault(s,dt){
  const u=s.collector,kade=outlawShip('kade'),lab=laneRoutePort('Beckford Research Station'),lead=outlawShip('cruiser0');
+ if(!p.beckfordDestroyed)u.leadEscape=true;
  if(!u.checkpoint){u.checkpoint=shortcutCheckpoint();flight.collectorHelm=true;save()}
  queueFlightOrders(u,'identify','seize','manifest','claim','target','recognition','fire');
  if(!u.advancing&&(s.age>=10||s.lost.some(id=>id.startsWith('inspect')))){u.advancing=true;save()}
@@ -153,13 +217,18 @@ function updateCollectorAssault(s,dt){
   if(lab){lab.reachDamage=clamp(.35+age*.042,.35,.98);if(age>=15)breakBeckford(lab)}
  }
  if(p.beckfordDestroyed){
-  queueFlightOrders(u,'silent','surrender','gate','pursuitOrder');
-  if(!s.open&&u.heard.includes('silent')){s.open=true;selectOutlawObjective();save()}
-  if(u.heard.includes('gate'))s.pursuit=true;
+  queueFlightOrders(u,'silent');
+  if(collectorChallengeArmed(s))queueFlightOrders(u,'surrender','gate','pursuitOrder');
+  if(!s.open&&(u.leadEscape||u.heard.includes('silent'))){
+   if(u.leadEscape&&kade&&flight.auto===kade.id&&flight.autoMode==='formation')manualFlight();
+   s.open=true;selectOutlawObjective();save();
+  }
+  // Older slots can hold the completed line before its mission order was applied.
+  if(!s.pursuit&&u.heard.includes('gate')&&startCollectorPursuit(s))save();
   const fix=slateSurveyPoint(-15623,0,84268),distance=dist(flight.pos,fix);
   if(distance<5000&&!u.gaveUp){u.gaveUp=true;save()}
   if(kade&&dist(kade.pos,fix)<=1950)queueFlightOrders(u,'figures');
-  if(kade&&dist(kade.pos,fix)<=800&&!u.atGate){u.atGate=true;kade.health=Math.max(kade.health,kade.maxHealth*.7);queueFlightOrders(u,'crossing','firstThrough');save()}
+  if(kade&&dist(kade.pos,fix)<=800&&!u.atGate){u.atGate=true;kade.health=Math.min(kade.maxHealth,kade.health+kade.maxHealth*.7);queueFlightOrders(u,'crossing','firstThrough');save()}
   if(!u.cleared&&s.departed&&u.heard.includes('firstThrough')){
    u.cleared=true;save();if(u.waiting){delete u.waiting;maneuver('dock',surveyGate('Magellan'))}
   }
@@ -169,7 +238,7 @@ function updateCollectorAssault(s,dt){
  if(range>limit){flight.collectorLost=true;mode='dead';AudioDeck.stopVoice();deathPage();return}
  if(!p.beckfordDestroyed&&range>2500&&!u.warned){u.warned=true;notify('Return to Kade · Beckford escort range 6 km',4500)}
  if(range<2200)u.warned=false;
- playFlightOrders(u,wayfarerTalk);
+ playFlightOrders(u,wayfarerTalk,undefined,completeCollectorOrder);
  if(u.heard.includes('target'))u.openingEnd??=s.age+1.1;
  s.cue=u.heard.length;
 }
