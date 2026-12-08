@@ -272,7 +272,7 @@ function moveDefenseShip(e,dt){
  const d=defenseState();
  if(step().kind==='standDown'&&p.mission.sunwardFlight?.squadron){
   if(e.returnRole==='kade'){e.vel=[0,0,0];return true}
-  repairFormation(e,e.returnRole||e.defenseRole,returnShip('cruiser0'),dt);return true;
+  repairFormation(e,e.returnRole||e.defenseRole,returnShip('cruiser0'),dt,d.repairOrder);return true;
  }
  if(step().kind==='standDown'&&e.returnRole==='kade'&&d.age>=23){returnToRepairDeck(e,dt);return true}
  const fleet=p.mission?.sunwardFlight?.squadron;
@@ -541,6 +541,7 @@ function updateDefense(dt){
   if(d.heard===1&&battleAge>=(fleet?45:21)){d.heard++;if(marks){marks.screen=false;if(obj()?.defenseFoe)objectiveId=defenseTarget()?.id??null}defenseCall('guns')}
   if(!d.bombers&&battleAge>=(fleet?60:46)){d.bombers=true;buildDefense();defenseCall(paleBomberCount(d,!!fleet)===3?'bomberFlight':'bombers');objectiveId=defenseTarget().id;save()}
   if(d.bombers&&!defenseHostiles().length&&!d.torpedoes.length){
+   if(fleet)d.repairOrder={members:['cruiser0','cruiser1','cruiser2'].filter(returnShip),arrived:false};
    d.phase='secured';d.age=0;d.heard=0;saveDefense();rememberReturnShips();progressStage();
   }
  }
