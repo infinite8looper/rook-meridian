@@ -29,7 +29,7 @@ test('protected escorts take damage to the ordered floor, receive additive hull 
  run("const k=()=>expeditionShip('kade');rw().contactAt=0;wing().shield=23;wing().health=wing().maxHealth*.32;hurt(wing(),1e5,0,'gun',false)");
  assert.ok(run("Math.abs(wing().health/wing().maxHealth-.32)<1e-10&&wing().shield===23"));
  run("rw().revealAt=0;cellPhase('feeds');hurt(wing(),1e5,0,'gun',false);k().health=k().maxHealth*.5;const beforeShield=k().shield;");
- assert.ok(run("Math.abs(wing().health/wing().maxHealth-.01)<1e-10&&wing().shield===1.5"));
+ assert.ok(run("Math.abs(wing().health/wing().maxHealth-.01)<1e-10&&wing().shield===wing().maxShield*.01"));
  run("hurt(feed(1),1e5);save();startPilot('classic');");
  assert.ok(run("!feed(1)&&Math.abs(wing().health/wing().maxHealth-.91)<1e-10&&k().health===k().maxHealth&&k().shield===beforeShield&&missionMarked(feed(2))"));
  run("hurt(feed(0),1e5);hurt(feed(2),1e5);updateLairFlight(.02);const opened=rw().shieldsDown;save();startPilot('classic')");

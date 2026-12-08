@@ -142,7 +142,7 @@ function coastRecoveryShip(e,dt){
  const decay=Math.exp(-3*dt);
  e.pos=V.add(e.pos,V.mul(e.vel,(1-decay)/3));e.vel=V.mul(e.vel,decay);
 }
-function flyRecoveryGoto(e,point,radius,dt,stop=true){
+function flyRecoveryGoto(e,point,radius,dt,stop=true,allowCruise=true){
  const delta=V.sub(point,e.pos),gap=V.len(delta)-radius;
  if(gap<=.001){if(stop){e.vel=[0,0,0];advanceNpcCruise(e,dt,false)}return true}
  const axis=V.unit(delta),yaw=normAngle(Math.atan2(axis[0],axis[2])-e.yaw);
@@ -151,7 +151,7 @@ function flyRecoveryGoto(e,point,radius,dt,stop=true){
  e.pitch+=clamp(pitch-e.pitch,-1.9*dt,1.9*dt);
  e.roll+=(clamp(-yaw*.55,-.55,.55)-e.roll)*(1-Math.exp(-3*dt));
  const forward=V.basis(e.yaw,e.pitch)[2],alignment=Math.max(0,V.dot(axis,forward));
- advanceNpcCruise(e,dt,gap>650&&alignment>.96);
+ advanceNpcCruise(e,dt,allowCruise&&gap>650&&alignment>.96);
  const pace=e.cruise?patrolCruiseSpeed:U.ships[e.hullIndex??e.model].speed;
  const speed=Math.min(pace,stop?Math.sqrt(2*100*gap):pace)*alignment;
  e.vel=V.mix(e.vel,V.mul(forward,speed),1-Math.exp(-3*dt));

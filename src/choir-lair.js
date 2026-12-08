@@ -380,8 +380,7 @@ function moveLairShip(e,dt){
  const s=lairState(),phase=s.phase,role=e.expeditionRole;
  if(s.colonyRescue)return moveColonyRescue(e,s,dt);
  if(s.plasmaWatch&&(e.plasmaGuard||e.plasmaBattery))return movePlasmaDefense(e,s,dt);
- if(s.plasmaWatch&&['kade','ward'].includes(role)&&['start','approach'].includes(phase))return movePlasmaEscort(e,s,dt);
- if(s.plasmaWatch?.exitAt!=null&&phase==='open'&&['ward','kade'].includes(role)){followWingSlot(e,dt,[role==='ward'?-20:20,0,-40]);return true}
+ if(e.plasmaEscort)return movePlasmaEscort(e,s,dt);
  if(e.lairFeed)return true;
  if(e.cellGunboat||e.rescueCapital){
   const victim=lairVictim(e)||flight;

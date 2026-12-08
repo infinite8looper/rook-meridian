@@ -82,11 +82,7 @@ function shellBatteryAwake(r){return r?.contactAt!=null&&r.clock-r.contactAt>=3}
 function plasmaVictim(e,s){
  if(e.plasmaBattery)return flight;
  const role=e.expeditionRole;
- if(role==='ward'||role==='kade'){
-  if(s.plasmaWatch.revealAt==null||s.plasmaWatch.exitAt!=null&&s.phase==='open')return null;
-  const patrol=expeditionShip('shell-S-watch'+(role==='kade'?0:2)+'-0');
-  return patrol||nearest(expeditionHostiles().filter(q=>q.plasmaGuard&&q.cloak<.1),e.pos);
- }
+ if(role==='ward'||role==='kade')return plasmaEscortVictim(e,s.plasmaWatch);
  if(!e.plasmaGuard)return null;
  if(e.passSlot===0||e.passSlot===3)return flight;
  return expeditionShip(e.passSlot%2?'kade':'ward')||flight;

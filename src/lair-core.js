@@ -40,8 +40,7 @@ function updateCoreLock(s,dt){
   if(lock.exit){
    fileShellCalls(r,key=>['coreSignal','coreCount','coreLight'].includes(key));
    r.exitAt=r.clock;r.heard=r.heard.filter(key=>!key.endsWith('Hull10'));setupLairSector();s.phase='keel';s.age=0;delete s.ships.kade;delete s.ships.ward;
-   buildLairFlight();expeditionShip('kade').pos=plasmaPoint(-1420,-501,-1377);
-   expeditionShip('ward').pos=plasmaPoint(-1020,-504,-1385);
+   buildLairFlight();
   }else{
    fileShellCalls(r,key=>key.includes('Hull'));
    if(radio&&((radio.flightOrder||'').includes('Hull')||radio.speaker==='Ship computer')){AudioDeck.stopVoice();radio=null}
@@ -84,7 +83,7 @@ function updateCoreReturn(s){
  const r=s.plasmaWatch,age=r.clock-r.exitAt,gap=dist(flight.pos,plasmaPoint(-970,0,10819));
  if(age>=2)queueFlightOrders(r,'keelRead','keelLoad','keelGuard');
  if(s.phase==='keel'&&age>=15){
-  for(const role of ['kade','ward']){const ship=expeditionShip(role);if(ship)ship.health=Math.max(ship.health,.9*ship.maxHealth)}
+  for(const role of ['kade','ward']){const ship=expeditionShip(role);if(ship)ship.health=Math.min(ship.maxHealth,ship.health+.9*ship.maxHealth)}
   queueFlightOrders(r,'keelLeave');cellPhase('open');
  }
  const count=gap<=5000?4:gap<=8000?2:0;
@@ -103,7 +102,10 @@ function shellWingDamage(s,e,priorHull,priorShield){
  let floor=.05;
  if(r.contactAt!=null&&r.exitAt==null)floor=s.phase==='approach'?1:.01;
  e.health=Math.max(e.health,Math.min(priorHull,e.maxHealth*floor));
- e.shield=Math.max(e.shield,Math.min(priorShield,plasmaEscortShield*floor));
+ e.shield=Math.max(e.shield,Math.min(priorShield,e.maxShield*floor));
+ if(e.shield>0&&e.escortFit?.charge!=null){
+  delete e.escortFit.charge;delete e.escortFit.rebuild;
+ }
  if(r.inside||r.revealAt==null)return;
  for(const n of [70,40,10]){
   if(e.health>e.maxHealth*n/100)continue;

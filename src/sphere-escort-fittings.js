@@ -2,21 +2,22 @@
 
 // The four named pilots and eight surviving wing seats keep their own ship
 // from the St01 sortie through St03 and St03b. The mission owns their roster.
-function sphereEscortFit(role){
+function sphereEscortFit(role,lair=false){
  const pair=role.startsWith('sortie'),otto=role==='otto',kade=role==='kade';
  const gun=U.guns.findIndex(g=>g.registry===(otto?'HornViper Mk I':"Death's Hand Mk I"));
  const turret=U.guns.findIndex(g=>g.registry===(otto?'Hornviper Turret':"Death's Hand Mk I Turret"));
  const launcher=U.secondaries.findIndex(s=>s.registry===(kade?'Catapult':'Cannonball'));
  const rawHull=otto?5800*1.601613:kade?1600*6.580067:4200*(pair?1:2.192448);
- return {gun,turret,launcher,guns:otto?3:4,racks:kade?1:2,oldHull:pair?(role.startsWith('sortie0')?970:680):990,
-  hull:rawHull*.15,shield:(otto?3230:pair?3948:4303.319824)*.15,regen:(otto?71.800003:pair?1:95.599998)*.15,
+ const lowerShield=lair&&kade;
+ return {gun,turret,launcher,guns:otto?3:4,racks:kade?1:2,oldHull:lair?(kade?900:830):pair?(role.startsWith('sortie0')?970:680):990,
+  hull:rawHull*.15,shield:(lowerShield?3143.560059:otto?3230:pair?3948:4303.319824)*.15,regen:(lowerShield?69.900002:otto?71.800003:pair?1:95.599998)*.15,
   shieldType:otto?'molecular':'graviton',kits:pair?0:30};
 }
 
 function spawnSphereEscort(role,name,type,pos,options,arrival=null){
  const state=expeditionState(),live=expeditionShip(role);
  if(live||state.lost.includes(role))return live;
- const fit=sphereEscortFit(role),model=Models.shipIndex(type),record=JSON.parse(JSON.stringify(state.ships[role]||arrival||{}));
+ const fit=sphereEscortFit(role,options.plasmaEscort),model=Models.shipIndex(type),record=JSON.parse(JSON.stringify(state.ships[role]||arrival||{}));
  const saved=record.escortFit,legacy=Object.keys(record).length>0&&!saved;
  const oldHealth=record.health??(state.gateSortie?p.mission.expeditionHull?.[role]:null);
  const health=oldHealth==null?fit.hull:saved?oldHealth:fit.hull*clamp(oldHealth/fit.oldHull,0,1);
@@ -28,6 +29,8 @@ function spawnSphereEscort(role,name,type,pos,options,arrival=null){
  const e=rescueActor(role,name,model,pos,fit.hull,false,options);
  const escortFit=saved||{bots:fit.kits,bats:fit.kits};
  escortFit.role=role;
+ // Older lair saves no longer had a diversion order once the feeds unlocked.
+ if(options.plasmaEscort&&legacy&&state.plasmaWatch.exitAt==null&&!['start','approach'].includes(state.phase))escortFit.divertComplete=true;
  const ace=!role.startsWith('sortie')&&role!=='otto';
  escortFit.mineInterval??=(ace?10:15)*(.8+.4*Math.random());
  escortFit.mineDelay??=escortFit.mineInterval*Math.random();
@@ -35,7 +38,7 @@ function spawnSphereEscort(role,name,type,pos,options,arrival=null){
   const interval=ace?7.5+5*Math.random():12+6*Math.random();
   return {interval,delay:interval*Math.random(),feed:0};
  });
- Object.assign(e,{escortFit,escortAce:ace,pilotLevel:13,maxHealth:fit.hull,health,shield,maxShield:fit.shield,shieldType:fit.shieldType,shieldRegen:fit.regen,
+ Object.assign(e,{escortFit,escortAce:ace,pilotLevel:options.plasmaEscort?12:13,maxHealth:fit.hull,health,shield,maxShield:fit.shield,shieldType:fit.shieldType,shieldRegen:fit.regen,
   gunIndex:fit.gun,gunSlots:fit.guns,gunLoadout:Array(fit.guns).fill(fit.gun),turretLoadout:[fit.turret],
   npcHull:{...U.ships.find(h=>h.model===model),mounts:fit.guns,turrets:1,powerPlant:{capacity:50000,recharge:50000}},
   launcherIndex:fit.launcher,missileStock:ammunition,torpedoStock:0,disruptorStock:0,
@@ -46,7 +49,17 @@ function spawnSphereEscort(role,name,type,pos,options,arrival=null){
  if(e.weaponBank)e.weaponBank.recharge=npcWeaponRecharge(e);
  if(record.fittingHealth){
   e.fittingHealth={...record.fittingHealth};
-  if(legacy){
+  if(legacy&&options.plasmaEscort){
+   // A former lair pilot used the regional fittings of model 6/5, with
+   // Writ Mk II in its first socket. A saved scan records the actual bank.
+   const prior={...e,model:role==='kade'?6:5,escortFit:null,npcHull:null,pilotLevel:undefined,
+    gunSlots:undefined,gunIndex:8,gunLoadout:null,turretLoadout:null};
+   const previous=record.scanReport?.weapons||npcWeaponMounts(prior,true);
+   for(const mount of npcWeaponMounts(e,true)){
+    const from=previous.find(m=>m.key===mount.key);
+    if(U.guns[from?.index]&&e.fittingHealth[mount.key]!=null)e.fittingHealth[mount.key]*=gunConditionScale(mount.index)/gunConditionScale(from.index);
+   }
+  }else if(legacy){
    const old=U.guns.findIndex(g=>g.name==='Lucero Mk II');
    const factor=gunConditionScale(fit.gun)/gunConditionScale(old);
    for(let i=0;i<3;i++)if(e.fittingHealth[i]!=null)e.fittingHealth[i]*=factor;
@@ -70,7 +83,8 @@ function updateSphereEscortReport(e){
  const report=e.scanReport,fit=e.escortFit,rocket=U.secondaries[e.launcherIndex];
  report.magazines=[e.missileStock+' × '+rocket.name,e.mineStock+' × Klaxon',e.cmStock+' × Whitecap',
   fit.bots+' repair nanobots',fit.bats+' shield batteries'].join(' · ');
- report.activity='Sphere assault · D13';
+ report.activity=e.plasmaEscort?'Lair flight · D12':'Sphere assault · D13';
+ if(e.plasmaEscort)report.ship=e.npcHull.name;
  report.weapons=scanWeaponRows(e);
  const working=report.weapons.find(m=>m.condition!==0);
  Object.assign(report,{weapon:working?.name||'No operational guns',weaponClass:working?.tier,
@@ -138,6 +152,8 @@ function updateSphereEscort(e,dt){
 
 function collapseSphereEscortShield(e){
  const state=e.escortFit;
+ // The lair mission protects a remaining percentage of each active shield.
+ if(e.plasmaEscort&&e.shield>0)return;
  if(state.charge==null&&e.shield<=.15*e.maxShield){
   state.charge=e.shield;state.rebuild=12;e.shield=0;
  }
@@ -193,6 +209,11 @@ function advanceSphereEscortGuns(e,dt){
  if(!state.guns){
   state.guns={};
   for(const m of npcWeaponMounts(e,true)){
+   if(e.plasmaEscort&&!m.turret){
+    const period=jitter(.3,.5);
+    state.guns[m.key]={period,phase:period*(Math.random()-1),burst:jitter(2.5,.5),rest:jitter(1.5,.5)};
+    continue;
+   }
    const variance=m.turret?(ace?.2:.4):(ace?.25:.2);
    state.guns[m.key]={period:0,phase:0,burst:jitter(m.turret?(ace?1:3):(ace?2:3),variance),
     rest:jitter(m.turret?(ace?2:1.5):(ace?.5:2),variance)};
@@ -213,12 +234,12 @@ function fireSphereEscortGuns(e,victim,dt){
  const point=intercept(victim,gun.projectileSpeed,e.pos)||victim.pos;
  const frame=V.basis(victim.yaw,victim.pitch,victim.roll),key=victim.expeditionRole||victim.id;
  if(state.aimTime<=0||state.target!==key){
-  const result=companyAimPoint(e,victim,point,(ace?2:3)*Math.PI/180,e.pos,1,ace?6:4);
+  const result=companyAimPoint(e,victim,point,(e.plasmaEscort?8:ace?2:3)*Math.PI/180,e.pos,1,e.plasmaEscort?0.3:ace?6:4);
   state.aimOffset=localWeaponAxis(V.sub(result,point),frame);
-  state.target=key;state.aimTime=ace?.25:1;
+  state.target=key;state.aimTime=e.plasmaEscort?0.75:ace?0.25:1;
  }
  const aim=mountToWorld(state.aimOffset,point,frame,1),axis=V.unit(V.sub(aim,e.pos));
- updateNpcEquipment(e,axis,dt,victim);
+ updateNpcEquipment(e,axis,dt,e.plasmaEscort?null:victim);
  fireNpcGuns(e,axis,victim,false,aim,dt);
 }
 

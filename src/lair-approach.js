@@ -52,21 +52,69 @@ const plasmaCloudLighting={
    [{axis:weather.axis,rgb:V.mul(weather.flashColor,weather.power)}]:[]};
  }
 };
-const plasmaEscortShield=150;
+const plasmaReturnWingFixes=[[-1420,-501,-1377],[-1020,-504,-1385]];
+const plasmaReturnHeadings=[[-.0091,-.0017,.9993,.0376],[-.0091,-.0022,.9992,.0376]];
 function buildPlasmaEscorts(){
- const heading=tidehavenBearing([.7809,0,.6247,0]);
+ const returning=lairState().plasmaWatch.exitAt!=null;
  for(const [i,role] of ['kade','ward'].entries()){
-  rescueActor(role,i?'Ellis Ward':'Nami Kade',i?5:6,plasmaPoint(...plasmaWingFixes[i]),i?830:900,false,{...heading,shield:plasmaEscortShield});
+  const q=returning?plasmaReturnHeadings[i]:[.7809,0,.6247,0];
+  const frame=tidehavenBearing(q.map(n=>n/Math.hypot(...q))),level=V.basis(frame.yaw,frame.pitch);
+  const up=frame.position([0,1,0]),roll=Math.atan2(-V.dot(up,level[0]),V.dot(up,level[1]));
+  const fix=(returning?plasmaReturnWingFixes:plasmaWingFixes)[i];
+  spawnSphereEscort(role,i?'Ellis Ward':'Nami Kade',i?'Anubis':'Defender',plasmaPoint(...fix),{
+   plasmaEscort:true,yaw:frame.yaw,pitch:frame.pitch,roll
+  });
  }
 }
+function plasmaEscortVictim(e,r){
+ const returning=r.exitAt!=null;
+ if(returning?r.clock-r.exitAt>=15:r.revealAt==null||r.clock-r.revealAt<1)return null;
+ const watch=npcWeaponBank(e).targetWatch??={next:r.clock+Math.random(),role:null};
+ const isCandidate=q=>q&&!q.dead&&!q.docked&&q.plasmaGuard&&q.plasmaReturn===returning&&q.cloak<.1&&dist(q.pos,e.pos)<5000;
+ const old=watch.role&&expeditionShip(watch.role);
+ if(r.clock<=watch.next)return isCandidate(old)?old:null;
+ watch.next+=1+Math.floor(r.clock-watch.next);
+ const contacts=world.filter(isCandidate).slice(0,16);
+ // story_job_fighter_a tries its fighter tier before gunboats.
+ const fighters=contacts.filter(q=>!q.plasmaGunboat);
+ const selected=selectClampedPilotTarget(fighters.length?fighters:contacts,old,0,0,0);
+ watch.role=selected?.expeditionRole||null;return selected;
+}
 function movePlasmaEscort(e,s,dt){
- if(s.plasmaWatch.revealAt!=null&&s.plasmaWatch.clock-s.plasmaWatch.revealAt>=1){
-  const target=plasmaVictim(e,s);
-  if(target&&dist(e.pos,target.pos)>650){steerPatrol(e,target.pos,370,dt);return true}
-  return false;
+ const r=s.plasmaWatch,ward=e.expeditionRole==='ward';
+ if(r.exitAt!=null||r.revealAt==null||r.clock-r.revealAt<1){
+  // Both quick-follow orders after the lower lock name Juni's list.
+  if(r.exitAt!=null?r.clock-r.exitAt<2:r.clock<19){e.vel=[0,0,0];return true}
+  followWingSlot(e,dt,[ward&&r.exitAt==null?-20:20,0,-40]);
+  if(r.exitAt!=null){
+   // The common following offset still leaves two solid ships in the slot.
+   // Separate their clearance envelopes while preserving their shared course.
+   const other=expeditionShip(ward?'kade':'ward');
+   if(other){
+    const delta=V.sub(e.pos,other.pos),distance=V.len(delta),clear=vesselReach(e)+vesselReach(other);
+    if(distance<clear){
+     const normal=distance>1e-6?V.mul(delta,1/distance):V.mul(flight.direction[0],ward?1:-1);
+     e.pos=V.add(other.pos,V.mul(normal,clear));
+     const closing=V.dot(V.sub(e.vel,other.vel),normal);
+     if(closing<0)e.vel=V.sub(e.vel,V.mul(normal,closing));
+    }
+   }
+  }
+  return true;
  }
- if(s.plasmaWatch.clock<19){e.vel=[0,0,0];return true}
- followWingSlot(e,dt,[e.expeditionRole==='ward'?-20:20,0,-40]);return true;
+ const order=e.escortFit;
+ if(!order.divertComplete){
+  delete e.slotLeader;delete e.slotTime;
+  const lead=expeditionShip(ward?'shell-S-watch2-0':'shell-S-watch0-0');
+  if(lead){
+   const radius=1000+e.r+lead.r;
+   order.divertCruise??=dist(e.pos,lead.pos)-e.r-lead.r>1750;
+   if(!flyRecoveryGoto(e,lead.pos,radius,dt,false,order.divertCruise))return true;
+  }
+  order.divertComplete=true;advanceNpcCruise(e,0,false);
+ }
+ if(plasmaEscortVictim(e,r))return false;
+ coastRecoveryShip(e,dt);return true;
 }
 const plasmaCallSeconds={coast:10.64,weight:3.12,ferry:7.92,dropFix:7.68,flank:6.32,dropKade:4.08,
  dropEcho:9.68,shadow:5.68,pulse:6.64,awake:7.84,dropTop:9.28};
@@ -94,7 +142,7 @@ function updatePlasmaApproach(s,dt){
    r.contactAt=r.clock;flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=0;
    queueFlightOrders(r,'pulse','awake','dropTop');save();
   }
-  if(r.contactAt!=null&&r.revealAt==null&&r.heard.includes('pulse')&&gap<=3000){r.revealAt=r.clock;save()}
+  if(r.contactAt!=null&&r.revealAt==null&&r.heard.includes('pulse')&&dist(flight.pos,plasmaPoint(-1368,124,-1249))<3000){r.revealAt=r.clock;save()}
   if(r.revealAt!=null&&r.heard.includes('dropTop'))cellPhase('feeds');
  }
  playFlightOrders(r,lairTalk,plasmaRadioSeconds);
