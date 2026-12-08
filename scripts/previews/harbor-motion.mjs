@@ -32,6 +32,23 @@ export function verifyHarborLight(file,name){
  return range;
 }
 
+// Follow the wheelhouse in the encoded pass. The reference comes from the
+// same live capture, so paint or lighting changes don't require a stored still.
+export function verifyCopperfieldPass(movie,dir,hz){
+ const options={cwd:dir,encoding:'utf8',timeout:30000};
+ execFileSync('ffmpeg',['-nostdin','-v','error','-y','-i','wake-on.png','-vf','crop=126:46:640:456,scale=63:23',
+  '-frames:v','1','wheelhouse.pgm'],options);
+ const filter=[`select=not(mod(n\\,${hz}))`,'crop=1020:154:170:408','scale=510:77',
+  'find_rect=object=wheelhouse.pgm:threshold=0.4:ymin=10:ymax=38','metadata=print:key=lavfi.rect.x:file=-'].join(',');
+ const report=execFileSync('ffmpeg',['-nostdin','-v','error','-i',path.resolve(movie),'-an','-vf',filter,'-f','null','-'],options);
+ const positions=Array.from(report.matchAll(/lavfi\.rect\.x=(\d+)/g),m=>2*Number(m[1]));
+ // This broadside section is roughly 180 pixels per hull length. Allow speeds
+ // from one twentieth to one third of a hull per second at the fixed camera.
+ if(positions.length!==12||positions.slice(1).some((x,i)=>positions[i]-x<9||positions[i]-x>60))
+  throw Error('Missing, stationary or discontinuous Copperfield tug in encoded pass: '+positions.join(', '));
+ return positions[0]-positions.at(-1);
+}
+
 // The ordinary water motion and foam are present in both stills. Keep the
 // camera and simulation on the same frame while toggling just the tug slopes.
 export async function captureCopperfieldWake(evaluate,send,dir){
