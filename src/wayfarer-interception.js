@@ -103,18 +103,31 @@ function flyIceInterception(e,s,dt){
  if(dist(e.pos,victim.pos)>690){steerPatrol(e,victim.pos,Math.max(265,e.outlawFoe?flight.speed+30:285),dt);return true}
  return false;
 }
+function iceContactRef(e){
+ if(e?.outlawRole||e?.lanternGuide)return {role:e.outlawRole||e.lanternGuide};
+ if(e?.kind==='lane')return {lane:escortLaneMarker(e)};
+ if(e&&['hole','gate'].includes(e.kind))return {port:e.kind+':'+e.destination};
+ if(e&&['station','planet'].includes(e.kind))return {port:e.name};
+}
+function resolveIceContact(ref,home){
+ if(ref?.role)return home?world.find(e=>e.lanternGuide===ref.role&&!e.docked&&!e.dead):outlawShip(ref.role);
+ if(ref?.lane)return resolveEscortLane(ref.lane);
+ if(ref?.port)return laneRoutePort(ref.port);
+}
 function saveIceHelm(u){
  if(!u.checkpoint&&u!==greyhavenApproach()||mode!=='flight'||p.port||transit)return;
- const target=getE(flight.auto);
- u.helm={role:target?.outlawRole||target?.lanternGuide,lane:target?.kind==='lane'?escortLaneMarker(target):null,port:['hole','gate'].includes(target?.kind)?target.kind+':'+target.destination:['station','planet'].includes(target?.kind)?target.name:null,mode:flight.autoMode,vel:flight.vel.slice(),
+ const locked=target();
+ u.helm={...iceContactRef(getE(flight.auto)),focus:locked?iceContactRef(locked):null,mode:flight.autoMode,vel:flight.vel.slice(),
   throttle:flight.throttle,charge:flight.charge,cruise:flight.cruise};
 }
 function resumeIceHelm(){
  const state=p.mission?.outlaw,grey=greyhavenApproach(),u=grey||state?.ice||state?.raid,h=u?.helm;
  const home=step()?.refugeRoom==='lantern';
  if(!h||!grey&&((!home&&!state?.raid&&outlawStage()!=='hunters')||p.system!=='Magellan'))return;
- const target=h.lane?resolveEscortLane(h.lane):h.role?(home?world.find(e=>e.lanternGuide===h.role&&!e.docked):outlawShip(h.role)):h.port?laneRoutePort(h.port):null;
- if(target)maneuver(h.mode,target);
+ const course=resolveIceContact(h,home);
+ if(course)maneuver(h.mode,course);
+ if(h.focus===null)focusId=null;
+ else {const locked=resolveIceContact(h.focus,home);if(locked)focusId=locked.id}
  Object.assign(flight,{vel:h.vel.slice(),speed:V.len(h.vel),throttle:h.throttle,charge:h.charge,cruise:h.cruise});
 }
 function challengeIceWing(e){

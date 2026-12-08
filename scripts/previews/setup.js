@@ -217,11 +217,19 @@ async function preparePreview(scene){
   maneuver('goto',laneRoutePort('Freeport 4'));const u=outlawState().ice;
   for(let i=0;i<1400&&!u.hail;i++)updateFlight(.05);
   if(!u.hail)throw Error('Writ Seven missed the intercept');
-  for(let i=0;i<260&&radio?.flightOrder!=='bounty';i++){updateRadio(.1);updateOutlaw(.1)}
-  const lead=outlawShip('wing0'),wing=outlawShip('wing1'),basis=V.basis(lead.yaw,lead.pitch,lead.roll);
-  flight.pos=mountToWorld([-20,6,44],lead.pos,basis,1);
-  pointShip(V.unit(V.sub(V.mix(lead.pos,wing.pos,.18),flight.pos)));focusId=lead.id;flight.view='cockpit';
-  paint=()=>{renderFlightFrame(1/30);updateHUD()};
+  if(scene.contacts){
+   for(let i=0;i<1300&&!u.heard.includes('answerWrit');i++)updateFlight(.05);
+   if(world.filter(wayfarerMarked).length!==9)throw Error('Expected Kade and eight live warrant marks');
+   focusId=outlawShip('cutter1').id;contactBand='Important';navChoice=focusId;
+   openPage('contacts');paint=contactsPage;
+   if(![...ui.querySelectorAll('.contact-returns button')].some(b=>b.textContent.includes('marked · objective')))throw Error('Primary warrant designation missing');
+  }else{
+   for(let i=0;i<260&&radio?.flightOrder!=='bounty';i++){updateRadio(.1);updateOutlaw(.1)}
+   const lead=outlawShip('wing0'),wing=outlawShip('wing1'),basis=V.basis(lead.yaw,lead.pitch,lead.roll);
+   flight.pos=mountToWorld([-20,6,44],lead.pos,basis,1);
+   pointShip(V.unit(V.sub(V.mix(lead.pos,wing.pos,.18),flight.pos)));focusId=lead.id;flight.view='cockpit';
+   paint=()=>{renderFlightFrame(1/30);updateHUD()};
+  }
  }else if(scene.kind==='lanternWing'){
   mission(3,'refugeRoom','lantern');p.wayfarerSurvey=1;p.port=null;
   p.mission.outlaw={leg:'hunters',lost:[],ships:{},ice:{calls:[],heard:[],homeAge:8}};spawnLocal();enterFlight();

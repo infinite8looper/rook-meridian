@@ -176,7 +176,9 @@ function outlawObjective(){
  return outlawGroup().find(e=>e.outlawFoe)||outlawShip('cutter0')||outlawShip('kade');
 }
 function selectOutlawObjective(){
- const e=outlawObjective();objectiveId=e?.id;if(!target()||!isHostile(target())||outlawState().open)focusId=e?.id;
+ const s=outlawState(),e=outlawObjective(),locked=target();
+ if(!locked||(s.ice||s.raid?focusId===objectiveId:!isHostile(locked)||s.open))focusId=e?.id;
+ objectiveId=e?.id;
 }
 function outlawVictim(e){
  const s=outlawState(),role=e.outlawRole;

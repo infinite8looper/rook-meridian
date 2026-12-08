@@ -596,6 +596,7 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
 }
 // Keep every bearing arrow on its true heading. Share a caption when a flight is clustered.
 function markedContactGroup(e){
+ if(e.outlawFoe&&wayfarerMarked(e))return e.raidPilot?'Lantern attack flight':'warrant flight';
  if(paleBattleMarked(e))return e.returnRole?'relief allies':e.bombRun?'relief bombers':e.gunboat?'relief gunboats':'relief wing '+Math.floor(e.passSlot/3);
  if(!frostlineShipMarked(e))return null;
  return e.gateOriginal?(e.expeditionRole.startsWith('prototype')?'trials':'watch'):'escort';

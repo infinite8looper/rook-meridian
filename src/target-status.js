@@ -36,10 +36,26 @@ function frostlineShipMarked(e){
   default:return !!e.gateOriginal&&r.gateWatch&&(r.contactAt!=null||p.mission.expeditionState.phase==='prototypes');
  }
 }
-function missionMarked(e){return innerSupplyMarked(e)||frostlineShipMarked(e)||plasmaFeedMarked(e)||paleBattleMarked(e)}
+function wayfarerMarked(e){
+ const role=e.outlawRole||e.lanternGuide;
+ if((!role&&!e.lanternMine)||e.dead||e.docked||p.system!=='Magellan')return false;
+ const s=p.mission?.outlaw;if(!s)return false;
+ if(s.raid){
+  if(e.lanternMine)return s.age<14&&(p.mission.lanternDeparture?.markedBase??p.mission.lanternDeparture?.branch!=='outside');
+  if(role==='inbound')return s.age<2;
+  if(role==='kade')return s.age>=14&&!s.open;
+  return !!e.outlawFoe&&s.raid.heard.includes('artifact');
+ }
+ const u=s.ice;if(!u)return false;
+ if(e.lanternMine)return u.signalAt!=null;
+ if(role==='kade')return !!u.muster;
+ if(role==='cutter0')return u.signalAt==null&&u.heard.includes('join');
+ return !!e.outlawFoe&&u.heard.includes('answerWrit');
+}
+function missionMarked(e){return innerSupplyMarked(e)||frostlineShipMarked(e)||plasmaFeedMarked(e)||paleBattleMarked(e)||wayfarerMarked(e)}
 function contactObjective(e){return e.id===objectiveId||missionMarked(e)}
 function contactDesignation(e){
- if(frostlineShipMarked(e)||paleBattleMarked(e))return e.id===objectiveId?' · marked · objective':' · marked';
+ if(frostlineShipMarked(e)||paleBattleMarked(e)||wayfarerMarked(e))return e.id===objectiveId?' · marked · objective':' · marked';
  return contactObjective(e)?' · objective':'';
 }
 function bandContacts(band){

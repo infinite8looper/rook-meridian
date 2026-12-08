@@ -15,7 +15,7 @@ function recordLanternDeparture(branch){
  snapshotOutlaws();
  const kade=s.ships.kade;
  const arrived=kade?.docked&&(s.ice.kadeDockedAt==null||s.ice.homeAge-s.ice.kadeDockedAt>=1);
- m.lanternDeparture={branch:branch||(arrived?'after':'before'),incoming:kade};
+ m.lanternDeparture={branch:branch||(arrived?'after':'before'),incoming:kade,markedBase:s.ice.signalAt!=null};
 }
 function resetLanternRaid(s){
  s.raid={calls:[],heard:[],launched:0,hits:0,checkpoint:shortcutCheckpoint(),initialFire:!!p.lanternGalleryBurned,initialBatteries:{...p.lanternBatteries}};
