@@ -151,6 +151,20 @@ function closestReliefTarget(e,ships){
  }
  return best;
 }
+function paleAttackGuard(e){
+ // Only re_frm and rgunboat1 carry lbl_harmony_attackers.
+ return (e.gunboat?e.passSlot===0:e.passSlot<3)&&defenseVessel('guard');
+}
+function flyPaleAttackPass(e,destination,dt){
+ const guard=paleAttackGuard(e),center=(guard||defenseStation()).pos,radius=guard?500:1000;
+ const inward=V.sub(center,e.pos),gap=V.len(inward);
+ if(gap>radius){
+  // StayInRange's pathfinder chooses a point 100 m inward when outside
+  // the live target sphere. Keep that short pass when crossing back inside.
+  e.pass=V.add(e.pos,V.mul(inward,100/gap));
+ }
+ flyCombatPass(e,destination,dt,e.passSlot);
+}
 function defenseVictim(e){
  if(p.mission?.sunwardFlight?.squadron){
   if(e.bombRun)return closestReliefTarget(e,world.filter(q=>q.returnCruiser&&!q.dead))||defenseStation();
@@ -164,8 +178,11 @@ function defenseVictim(e){
    }
    return closestReliefTarget(e,foes);
   }
-  if(e.gunboat)return e.passSlot===0&&defenseVessel('guard')||defenseStation();
-  if(e.defenseFoe&&e.passSlot<3)return defenseVessel('guard')||defenseStation();
+  if(e.defenseFoe){
+   const guard=paleAttackGuard(e);if(guard)return guard;
+   const friendly=world.filter(q=>!q.dead&&!q.docked&&(q.returnCruiser||q.fleetScreen||q.returnRole==='kade'||q.defenseRole==='guard'));
+   return closestReliefTarget(e,[flight,defenseStation(),...friendly]);
+  }
  }
  if(e.bombRun||e.gunboat)return [defenseVessel('guard'),returnShip('cruiser1'),returnShip('cruiser2'),returnShip('cruiser0')][e.passSlot%4]||defenseStation();
  if(e.defenseFoe)return e.passSlot%3===0?returnShip('kade'):e.passSlot%3===1?defenseStation():null;
@@ -272,7 +289,9 @@ function moveDefenseShip(e,dt){
   e.yaw+=clamp(normAngle(bearing-e.yaw),-dt*.38,dt*.38);
   if(e.gunboat){
    const side=e.passSlot%2?-1:1;
-   const flank=V.add(victim.pos,[Math.cos(d.age*.095+e.passSlot)*200,62,side*Math.sin(d.age*.095+e.passSlot)*245]);
+   const guard=fleet&&paleAttackGuard(e),anchor=fleet?(guard||defenseStation()):victim;
+   const outside=fleet&&dist(e.pos,anchor.pos)>(guard?500:1000);
+   const flank=outside?anchor.pos:V.add(anchor.pos,[Math.cos(d.age*.095+e.passSlot)*200,62,side*Math.sin(d.age*.095+e.passSlot)*245]);
    steerPatrol(e,flank,64,dt);
   }else if(e.returnCruiser&&gap>440&&(fleet||gap<1400)){steerPatrol(e,victim.pos,fleet&&gap>1400?125:32,dt)}else e.vel=[0,0,0];
   updateDefenseBattery(e,victim,dt);
