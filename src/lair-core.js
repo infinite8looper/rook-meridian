@@ -11,9 +11,21 @@ function setupLairCore(){
 }
 function buildLairCore(s){
  if(s.phase==='core'&&!p.mission.cellTaken&&!world.some(e=>e.lairCell&&!e.dead)){
-  add('salvage','Choir power cell',coreCell.slice(),{mission:true,lairCell:true,r:7,scale:1});
+  const saved=s.plasmaWatch.cellTow;
+  const e=add('salvage','Choir power cell',(saved?.pos||coreCell).slice(),{mission:true,lairCell:true,r:7,scale:1});
+  if(saved?.selected)focusId=e.id;
+  restoreTractorPull(e,saved?.tractor);
  }
  return lairObjective();
+}
+function saveCoreTow(watch){
+ if(!watch.inside||p.mission.cellTaken)return;
+ const e=world.find(q=>q.lairCell&&!q.dead);
+ if(e)watch.cellTow={pos:e.pos.slice(),tractor:e.tractor&&{...e.tractor},selected:focusId===e.id};
+}
+function clearCoreTowSight(e,origin){
+ const offset=V.sub(e.pos,origin),distance=V.len(offset);
+ return distance<=.01||!coreSurface(origin,V.mul(offset,1/distance),distance);
 }
 function coreSurface(from,axis,limit=Infinity){return meshContact(Landmarks.lairChamber(),from,axis,limit)}
 function beginCoreLock(s,exit){
@@ -64,12 +76,9 @@ function drawCoreLock(w,h){
  if(!opacity)return;
  pen.save();pen.globalAlpha=opacity;pen.fillStyle='#151f29';pen.fillRect(0,0,w,h);pen.restore();
 }
-function drawLairCore(r,t){
+function drawLairCore(r){
  r.mesh('choir-core-chamber',Landmarks.lairChamber,[0,0,0],1,V.basis(0),6,'#ffffff','art/material-choir.webp');
- const pulse=.5+.5*Math.cos(t*3.1);
- for(const [pos,col,size] of [[[0,100,-950],'#84ffc1',29],[[0,-100,-950],'#84ffc1',29],[[5,43,-710],'#87cda8',12],[[3,170,566],'#ce6aa9',20]]){
-  r.glow(pos,col,size*(.84+.16*pulse));
- }
+ drawCoreField(r,p.mission.expeditionState.plasmaWatch);
 }
 
 function fileShellCalls(r,keys){

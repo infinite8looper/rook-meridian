@@ -299,11 +299,18 @@ function lairOrders(){
 }
 function recoverLairCell(e){
  const s=lairState();if(s.phase!=='core'||e.dead||p.mission.cellTaken)return;
- const q=V.sub(flight.pos,lairCenter);
- const offset=V.sub(e.pos,flight.pos),range=V.len(offset);
- const inside=inLairCore(),surface=inside?coreSurface:lairSurface;
- if(!inside&&Math.hypot(q[0],q[2])>135||range>fieldRange(e)||range>.01&&surface(flight.pos,V.unit(offset),range)){notify('Enter the chamber and approach the cell');return}
- tractorEffect(e);e.dead=true;p.mission.cellTaken=true;p.cellCustody='Rook';log('Choir power cell secured in the external tractor cradle.');if(inside){cellPhase('coreExit','cradle');maneuver('goto',lairObjective());save()}else cellPhase('rise','cradle','breakaway');
+ const inside=inLairCore();
+ if(inside){
+  if(dist(tractorOrigin(),e.pos)>.01)return;
+  s.plasmaWatch.cellTakenAt=s.plasmaWatch.clock;delete s.plasmaWatch.cellTow;
+ }else{
+  const q=V.sub(flight.pos,lairCenter),offset=V.sub(e.pos,flight.pos),range=V.len(offset);
+  if(Math.hypot(q[0],q[2])>135||range>fieldRange(e)||range>.01&&lairSurface(flight.pos,V.unit(offset),range)){
+   notify('Enter the chamber and approach the cell');return;
+  }
+  tractorEffect(e);
+ }
+ e.dead=true;p.mission.cellTaken=true;p.cellCustody='Rook';log('Choir power cell secured in the external tractor cradle.');if(inside){cellPhase('coreExit','cradle');maneuver('goto',lairObjective());save()}else cellPhase('rise','cradle','breakaway');
 }
 function restartLairRaid(){
  const m=p.mission;flight.pos=V.add(cellDrop(),[0,110,190]);flight.vel=[0,0,0];flight.auto=null;flight.cruise=false;flight.charge=0;bolts=[];transit=null;

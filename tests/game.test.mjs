@@ -900,7 +900,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
     if(goal===cellBerth()){dockAt(goal);continue}
     if(s.colonyRescue&&goal.expeditionFoe&&isHostile(goal))hurt(goal,1e5);
     if(s.colonyRescue&&s.phase==='homeward')flight.pos=laneRoutePort('Toledo').landingRing.slice();
-    if(goal.lairCell){interact(goal);continue}
+    if(goal.lairCell){interact(goal);updateSalvageTractor(1.1);continue}
     if(s.phase==='feeds')for(const e of lairFoes('feed').slice())hurt(e,1e5);
     if(s.phase==='relief')for(const e of expeditionHostiles().slice())hurt(e,1e5);
     updateLairFlight(1);updateRadio(1);
@@ -7088,10 +7088,10 @@ test('surveyed airlocks separate the radiation chamber from its guards and prese
  assert.ok(run("clock>1&&inLairCore()&&s.phase==='passage'&&!!s.coreCheckpoint&&!expeditionShips().length&&!world.some(e=>e.cellPortal||e.lairCell)&&dist(flight.pos,[20,31,1286])<1"));
  assert.ok(run("Math.abs(environmentAt([0,0,0]).sensorRange-1500)<.01&&environmentAt([0,0,0]).radiation>0&&coreSurface([0,0,0],[1,0,0],500)&&!coreSurface([0,0,1000],[0,0,-1],1500)"));
  run("flight.pos=[0,0,-249];tick(.1)");assert.equal(run("s.phase"),'passage');
- run("flight.pos=[0,0,-251];tick(.1);const cell=lairObjective();interact(cell);save();startPilot('classic')");
+ run("flight.pos=[0,0,-251];tick(.1);const cell=lairObjective();flight.pos=V.add(coreCell,[0,0,1505]);interact(cell);save();startPilot('classic')");
  assert.ok(run("inLairCore()&&!p.cellCustody&&world.filter(e=>e.lairCell).length===1&&dist(lairObjective().pos,coreCell)===0"));
  run("mode='dead';respawn();s=lairState();r=s.plasmaWatch;");assert.ok(run("mode==='flight'&&s.phase==='passage'&&dist(flight.pos,[20,31,1286])<1&&!world.some(e=>e.lairCell)"));
- run("flight.pos=V.add(coreCell,[0,0,50]);tick(.1);interact(lairObjective());save();startPilot('classic');s=lairState();r=s.plasmaWatch");
+ run("flight.pos=V.add(coreCell,[0,0,50]);tick(.1);interact(lairObjective());updateSalvageTractor(1.1);save();startPilot('classic');s=lairState();r=s.plasmaWatch");
  assert.ok(run("inLairCore()&&s.phase==='coreExit'&&p.cellCustody==='Rook'&&!world.some(e=>e.lairCell&&!e.dead)&&lairObjective().name==='Lower airlock'"));
  run("flight.pos=V.add(coreOutlet,[0,0,90]);tick(3.4);save();startPilot('classic');tick(2.5);");
  assert.ok(run("!inLairCore()&&lairState().phase==='keel'&&cellPortal()&&!!expeditionShip('kade')&&flight.pos[1]<lairCenter[1]-350&&p.mission.cellTaken&&lairState().timeLeft<594"));

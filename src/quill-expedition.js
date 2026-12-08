@@ -437,6 +437,7 @@ function snapshotExpedition(){
  if(visit?.key==='shopClear')tobinDoorSpeechTime(visit,VoiceBank.key(quillTalk.shopClear[1],quillTalk.shopClear[0]));
  const s=p?.mission?.expeditionState;if(!s||s.leg!==expeditionLeg()||p.mission.system!==p.system)return;
  const surveyed=s.eisenmarkApproach||s.eisenmarkInspection||s.forgeConvoy||s.amberDefense||s.forgeSortie||s.tidalFlight||s.vigilDeparture||s.vigilAmbush||s.vigilFold||s.vigilArray||s.prisonArrival||s.prisonEscape||s.prisonReturn||s.plasmaWatch||s.colonyRescue||s.ridgeFlight||s.liftRun||s.gateSortie||s.outerFlight||s.innerFlight;if(surveyed)saveFieldHelm(surveyed);
+ if(s.plasmaWatch?.inside)saveCoreTow(s.plasmaWatch);
  if(s.plasmaWatch&&p.mission.plasmaRocks&&!s.plasmaWatch.inside&&flight.plasmaDrift)savePlasmaDrift(s.plasmaWatch);
  const sphere=s.innerFlight||s.outerFlight;if(sphere)sphere.emitterRounds=saveSphereEmitterRounds();
  if(s.plasmaWatch&&!s.plasmaWatch.inside)s.plasmaWatch.emitterRounds=saveSphereEmitterRounds();

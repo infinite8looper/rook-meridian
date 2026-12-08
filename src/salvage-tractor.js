@@ -32,11 +32,12 @@ function tractorOrigin(pos=flight.pos){
  return mountToWorld(socket.surface,pos,flight.direction,pilotHullScale);
 }
 function wreckSalvage(e){return e?.kind==='salvage'&&Number.isInteger(e.burialSlot)}
-function tractorSalvage(e){return !!e?.artifactCase||ordinarySalvage(e)||wreckSalvage(e)||Number.isInteger(e?.recoveryCase)||!!e?.courierPacket||!!e?.physicalPod||Number.isInteger(e?.boatIndex)}
+function tractorSalvage(e){return !!e?.lairCell&&inLairCore()||!!e?.artifactCase||ordinarySalvage(e)||wreckSalvage(e)||Number.isInteger(e?.recoveryCase)||!!e?.courierPacket||!!e?.physicalPod||Number.isInteger(e?.boatIndex)}
 function inTractorRange(e){
  return tractorSalvage(e)?dist(tractorOrigin(),e.pos)<=tractorReach:dist(flight.pos,e.pos)<=fieldRange(e);
 }
 function tractorRoom(e){
+ if(e.lairCell)return inLairCore()&&lairState().phase==='core'&&!p.mission.cellTaken;
  if(e.artifactCase)return !p.artifacts?.[e.artifactCase]&&load()<holdSize();
  if(e.boatIndex!==undefined){
   const boat=p.mission?.escapeFlight?.boats?.[e.boatIndex];
@@ -58,6 +59,7 @@ function tractorRoom(e){
  return U.goods.some(g=>g.name===e.good)&&load()<holdSize();
 }
 function takeLooseSalvage(e,elapsed){
+ if(e.lairCell)return recoverLairCell(e);
  if(e.artifactCase)return collectArtifact(e);
  if(e.boatIndex!==undefined)return rescueResoluteBoat(e);
  if(e.physicalPod)return collectAshbyPod(e,elapsed);
@@ -70,6 +72,7 @@ function takeLooseSalvage(e,elapsed){
 }
 function startSalvageTractor(e){
  if(mode!=='flight'||transit||warp||e.dead||e.tractor||e.dallasTow||!inTractorRange(e))return;
+ if(e.lairCell&&!clearCoreTowSight(e,tractorOrigin())){notify('The chamber wall blocks the tractor beam');return}
  if(!tractorRoom(e)){notify(e.courierPacket?courierPickupBlock(e):e.repairSupply?'Repair stores full':wreckSalvage(e)&&e.lotKind!=='freight'?'Magazine full':'Cargo hold full');return}
  if(e.repairSupply||Number.isInteger(e.equipmentIndex))flight.auto=null;
  e.tractor={reach:0,haul:null};(flight.tractorTargets??=new Set()).add(e);
@@ -87,7 +90,7 @@ function updateSalvageTractor(dt,worldStep=false){
  let prisonerTow;
  for(const e of targets){
   const distance=dist(origin,e.pos),pull=e.tractor;
-  if(!pull||e.dead||!world.includes(e)||transit||warp||distance>tractorReach){
+  if(!pull||e.dead||!world.includes(e)||transit||warp||distance>tractorReach||e.lairCell&&!clearCoreTowSight(e,origin)){
    targets.delete(e);delete e.tractor;continue;
   }
   let time=dt;
