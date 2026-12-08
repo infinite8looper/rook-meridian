@@ -22,9 +22,10 @@ for(const [role,call,speaker] of [['kade','kadeLost','Strider'],['cruiser0','fla
    updateRadio(1.2);updateDefense(1.2);save()`);
   assert.equal(run('radio.flightOrder'),call);assert.equal(run('radio.speaker'),speaker);
   assert.ok(run(`!returnShip('${role}')&&defenseState().commandLoss&&sunwardFlight().lost.includes('${role}')`));
+  const readingTime=run('radio.time');
   const cold=game({storage,startFree:false}).run;
   cold("startPilot('classic');updateDefense(.01)");
-  assert.equal(cold('radio.flightOrder'),call);
+  assert.equal(cold('radio.flightOrder'),call);assert.equal(cold('radio.time'),readingTime);
   assert.ok(cold(`!returnShip('${role}')&&step().kind==='stationDefense'`));
   cold("const remaining=radio.time;updateRadio(remaining-.1);updateDefense(.1)");
   assert.equal(cold('defenseState().commandLoss.calls.length'),1);
@@ -60,4 +61,14 @@ test('approach protection limits both kinds of incoming fire without repairing e
  assert.equal(run('kade.health'),8);assert.equal(run('kade.shield'),2);
  run("hurt(flag,1e5,1e5,'explosive',false)");
  assert.equal(run('d.commandLoss.calls[0]'),'flagshipLost');
+});
+
+
+test('a queued environmental advisory cannot replay a finished casualty report',()=>{
+ const {pilot:{run}}=reliefBattle();
+ run(`hurt(returnShip('cruiser0'),100000,100000,'explosive',false);
+ const loss=defenseState().commandLoss;flight.environmentCall='Visibility reduced. Check your instruments.';
+ for(let i=0;i<180&&defenseState().commandLoss;i++)updateFlight(.04)`);
+ assert.equal(run("loss.heard.join(',')"),'flagshipLost');
+ assert.ok(run("!defenseState().commandLoss&&!!returnShip('cruiser0')"));
 });

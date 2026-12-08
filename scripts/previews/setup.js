@@ -362,6 +362,19 @@ async function preparePreview(scene){
   }
   if(captainSequence()[p.mission.captainLine]!==cue)throw Error('Missing captain dialogue '+cue);
   await ui.querySelector('.captain-frame').decode();paint=()=>{};
+ }else if(scene.kind==='paleGuardDeck'){
+  mission(2,'kind','cruiserRun');Object.assign(p,{port:'California Minor',copperSurvey:1,borderSurvey:1});
+  p.mission.willardRevision=6;spawnLocal();finishLaunch();
+  const guard=defenseVessel('guard');
+  // Exterior inspection from the pilot's seat. The launch runs the actual
+  // fuse schedule before positioning the camera at either side of the hull.
+  for(let i=0;i<250;i++)updateFlight(1/30);
+  if(guard.dead||!(savedPaleGuardBurn(guard)?.age>=5)||guard.burnSockets?.length!==7)throw Error('Bellwether did not light its seven fitted emitters');
+  const from=scene.deck==='upper'?[76,70,98]:[-71,-67,88];
+  flight.pos=mountToWorld(from,guard.pos,V.basis(guard.yaw,guard.pitch,guard.roll),1);
+  flight.vel=[0,0,0];flight.speed=flight.throttle=0;focusId=guard.id;
+  pointShip(V.unit(V.sub(guard.pos,flight.pos)));flight.view='cockpit';
+  paint=()=>{renderFlightFrame(1/30);updateHUD()};
  }else if(scene.kind==='paleReliefBombers'){
   mission(2,'kind','cruiserRun');Object.assign(p,{port:'California Minor',copperSurvey:1,borderSurvey:1});
   p.mission.willardRevision=6;spawnLocal();finishLaunch();
@@ -374,7 +387,7 @@ async function preparePreview(scene){
    if(bomber&&sunwardFlight().air==='bomberFlight')break;
   }
   if(!formation||!bomber||defenseHostiles().filter(e=>e.bombRun).length!==3)throw Error('Pale Reach did not receive the three-ship bomber flight');
-  selectContact(bomber.id);pointShip(V.unit(V.sub(bomber.pos,flight.pos)));flight.view='cockpit';
+  focusId=bomber.id;pointShip(V.unit(V.sub(bomber.pos,flight.pos)));flight.view='cockpit';
   paint=()=>{renderFlightFrame(1/30);updateHUD()};
  }else if(scene.kind==='cruiserMuster'){
   mission(2,'kind','cruiserRun');Object.assign(p,{port:'California Minor',copperSurvey:1,borderSurvey:1});

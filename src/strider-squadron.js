@@ -11,10 +11,17 @@ function beginStriderFlight(){
  if(s.squadron||!p.copperSurvey)return;
  // An old save at the canteen may already have built the former, nearby formation.
  world=world.filter(e=>!e.returnRole&&!e.returnToCanteen);
- Object.assign(s,{phase:'assembly',poses:{},air:null,calls:['muster'],wait:0,age:0,squadron:{leg:0}});
+ Object.assign(s,{phase:'assembly',poses:{},air:null,calls:['muster'],wait:0,age:0,squadron:{leg:0,stationAssault:true}});
 }
 function buildStriderSquadron(){
- if(!p.port&&step()?.kind==='cruiserRun')buildStationGuard();
+ if(!p.port&&step()?.kind==='cruiserRun'){
+  buildStationGuard();
+  const fleet=sunwardFlight().squadron;
+  if(fleet?.stationAssault){
+   defenseStation().reachDamage=1-defenseState().hull/1200;
+   fleet.launchAssault??=paleApproachSnapshot();
+  }
+ }
  const muster=passagePoint(5924,0,48057),basis=V.basis(striderYaw,0);
  for(let i=0;i<6;i++){
   const pos=mountToWorld(striderSlots[i],muster,basis,1);
@@ -45,10 +52,17 @@ function striderResponse(s){
  const calls=s.lost.some(role=>role.startsWith('cruiser'))?[]:['status'];
  calls.push(defenseState().lost.includes('guard')?'guardLost':'rescue','rally');return calls;
 }
+function paleApproachSnapshot(){
+ saveDefense();
+ const {ships,lost,hull}=defenseState();
+ return JSON.parse(JSON.stringify({ships,lost,hull}));
+}
 function retryStriderFlight(){
  const s=sunwardFlight(),fleet=s.squadron,diverted=!!fleet.diversionPilot;
- const ids=new Set(world.filter(e=>e.returnRole).map(e=>e.id));
- world=world.filter(e=>!e.returnRole);bolts=bolts.filter(b=>!ids.has(b.source)&&!ids.has(b.victim));
+ const assault=diverted?fleet.diversionAssault:fleet.launchAssault;
+ const ids=new Set(world.filter(e=>e.returnRole||assault&&e.defenseRole).map(e=>e.id));
+ if(assault)Object.assign(defenseState(),JSON.parse(JSON.stringify(assault)));
+ world=world.filter(e=>!ids.has(e.id));bolts=bolts.filter(b=>!ids.has(b.source)&&!ids.has(b.victim));
  s.poses=diverted?JSON.parse(JSON.stringify(fleet.diversionShips)):{};
  s.lost=diverted?fleet.diversionLoss.slice():s.lost.filter(role=>role.startsWith('pilot'));
  Object.assign(fleet,{leg:0,ward:diverted,ice:false,pilotAhead:false,helm:null});
@@ -61,11 +75,10 @@ function striderIceCall(s,lead){
   s.squadron.ice=true;s.calls.push('ice','impact');save();
  }
 }
-function updateStriderSquadron(s,dt){
- const fleet=s.squadron,lead=returnShip('cruiser0');
- if(!lead)return;
+function updateStriderDispatch(s,lead,dt){
+ const fleet=s.squadron;
  shortcutRadio(s,dt);
- if(s.air==='mayday'||s.phase==='relief')defenseStation().reachDamage=.25;
+ if(!fleet.stationAssault&&(s.air==='mayday'||s.phase==='relief'))defenseStation().reachDamage=.25;
  const speaking=s.air||s.calls.length,range=dist(flight.pos,lead.pos);
  if(s.phase==='assembly'&&!speaking){
   if(!fleet.ward&&range<=10000){
@@ -77,18 +90,24 @@ function updateStriderSquadron(s,dt){
  }else if(s.phase==='recall'&&!speaking){
   s.phase='relief';s.calls.push(...striderResponse(s));
   rememberReturnShips();fleet.diversionPilot=shortcutCheckpoint();fleet.diversionShips=JSON.parse(JSON.stringify(s.poses));fleet.diversionLoss=s.lost.slice();
+  if(fleet.stationAssault)fleet.diversionAssault=paleApproachSnapshot();
   shortcutRadio(s,0);save();
  }else if(s.phase==='relief'){
   striderIceCall(s,lead);
   if(dist(flight.pos,defenseStation().pos)<=5000)fleet.pilotAhead=true;
-  if(dist(flight.pos,defenseStation().pos)<=3000||dist(lead.pos,defenseStation().pos)<=3000){
-   rememberReturnShips();const helm=fleet.helm;
-   progressStage();
-   if(helm?.mode==='formation'){
-    const ship=returnShip(helm.name),selected=focusId;
-    if(ship){maneuver('formation',ship);focusId=selected}
-   }
-  }
+ }
+}
+function updateStriderSquadron(s,dt){
+ const fleet=s.squadron,lead=returnShip('cruiser0');if(!lead)return;
+ const port=defenseStation(),early=fleet.stationAssault&&dist(flight.pos,port.pos)<=3000;
+ if(!early&&(s.phase!=='relief'||Math.min(dist(flight.pos,port.pos),dist(lead.pos,port.pos))>3000)){
+  updateStriderDispatch(s,lead,dt);return;
+ }
+ rememberReturnShips();const helm=fleet.helm;
+ progressStage();
+ if(helm?.mode==='formation'){
+  const ship=returnShip(helm.name),selected=focusId;
+  if(ship){maneuver('formation',ship);focusId=selected}
  }
 }
 function moveStriderShip(e,dt){
