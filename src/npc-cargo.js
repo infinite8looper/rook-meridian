@@ -57,6 +57,7 @@ function scanShip(e){
  if(e.writFit||e.cutterFit)inspectPatrolStores(e,e.writFit?'mooring':null);
  if(e.lanternHeavy)lanternHeavyScan(e);
  if(e.commandFit)commandScan(e);
+ if(e.larchFit)larchScan(e);
  if(e.depotTube)e.scanReport.magazines=e.torpedoStock+' × '+cartridges.get('launcher/'+depotTorpedoIndex).name;
  if(e.saffronPatrol){
   inspectPatrolStores(e,'mooring');const route=currentPatrolRoute(e.saffronPatrol);

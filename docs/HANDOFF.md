@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 8 · Hearth relief squadron
+
+The Chapter Four relief muster issues Ward and five Larch escorts into six individually fitted Breakwaters. Ward has a keel Starbreaker launcher and the five escorts each carry a Flight Dart rail. Pilots who already met the legacy wing keep its stored positions, hulls and cases. The factory, formation layout and ordnance are in [hearth-relief-fighters.js](../src/hearth-relief-fighters.js). The [campaign notes](CAMPAIGN-REBUILD.md) link to the source survey. Run the [relief flight tests](../tests/hearth-relief-fighters.test.mjs) on Node 22 and recapture `m04-larch-flight,m04-kade-command` with the preview script to inspect the two measured silhouettes.
+
+In the signed Chrome sortie, the six arrived around the cruiser and their colors changed when the lead reached 1,497 m from the Resolute. After F4 on Kade, Ward fired from his six gun mounts and launched a torpedo at the Resolute. All five escorts fired guided rounds against the naval fighters. Kade now flies the original 500 m rendezvous and 5 km guard order at the lead cruiser. F4 reached the academy objective at 100 hull. A separate pilot scanned Ward and Larch One, reloaded Chrome and recovered each ship’s position, weapons, field and magazines. Local receipts are in `/private/tmp/rook-ward-complete-f4/receipt.json` and `/private/tmp/rook-larch-peer-normal/receipt.json`. Further Chapter Four survey work includes the ordinary enemy cordon and academy patrol fittings.
+
 ## December 8 · Watch the Copperfield launch steer through the warehouse bend
 
 [Watch the whole 28-second passage](http://127.0.0.1:30841/copperfield-rudder-webgl/copperfield-warehouse-launch.mp4#t=12,28) or [open the fixed-camera close-up](http://127.0.0.1:30841/copperfield-turning-launch/warehouse-turn-closeup.mp4). The close-up starts at second 12 of the full film. Follow the cabin past the warehouse lights, then look behind the transom as it comes around. The 11.15 m boat eases from 1.70 m/s to 0.97 m/s at second 21, then opens the throttle. The wash becomes easiest to see as it gathers speed again around seconds 24–27. At the tightest part of the bend the narrow propeller streak is subtle at normal play size. Both moored boats remain beyond this launch's detectable surface wash during the clip.

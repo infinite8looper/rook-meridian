@@ -382,7 +382,7 @@ function armoredSocket(e,mount){
  return shipMesh(e.model).armoredTransportFixtures?.[mount.slot];
 }
 function npcSocket(e,mount,basis){
- const fixture=armoredSocket(e,mount),seat=e.commandFit?commandSeat(e,mount.key):e.lanternHeavy?lanternSeat(e,mount.key):fixture;
+ const fixture=armoredSocket(e,mount),seat=e.commandFit||e.larchFit?commandSeat(e,mount.key):e.lanternHeavy?lanternSeat(e,mount.key):fixture;
  return {...weaponSocketFrame(e.model,mount.slot,mount.turret,e.pos,basis,e.scale||pilotHullScale,e.prisonBatteries?Landmarks.prisonTransport():undefined,seat),fixture};
 }
 // The retail gun's +X pitch hinge rises from zero to 90 degrees. A limited
@@ -474,9 +474,9 @@ function visitNpcEquipment(e,r,scannedFit=null){
    visitFittedShield(r,craft,e.model,e.scale,mount.spec,mount,npcShieldSeat(e));
    r.fitting?.(null);
   }
-  if(e.cutterFit||e.lanternHeavy||e.commandFit)visitFittedThruster(r,craft,e.model,e.scale,Hardware.thruster.find(s=>s.id==='yard'),null,e.commandFit?commandSeat(e,'thruster'):e.lanternHeavy?lanternSeat(e,'thruster'):undefined);
+  if(e.cutterFit||e.lanternHeavy||e.commandFit||e.larchFit)visitFittedThruster(r,craft,e.model,e.scale,Hardware.thruster.find(s=>s.id==='yard'),null,e.commandFit||e.larchFit?commandSeat(e,'thruster'):e.lanternHeavy?lanternSeat(e,'thruster'):undefined);
  }
- if(e.escortFit||e.writFit||e.cutterFit||e.lanternHeavy||e.commandFit)for(const type of e.cutterFit?['countermeasure']:['mine','countermeasure']){
+ if(e.escortFit||e.writFit||e.cutterFit||e.lanternHeavy||e.commandFit||e.larchFit)for(const type of e.cutterFit||e.larchFit&&!e.larchFit.ward?['countermeasure']:['mine','countermeasure']){
   const rack=e.escortFit?sphereEscortDispenser(e,type):iceDispenser(e,type);
   r.mesh('dispenser-'+rack.spec.id,()=>rack.mesh,rack.center,rack.size,rack.axes);
  }

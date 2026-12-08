@@ -14,7 +14,7 @@ test('the Hearth command fighter has a tall single tail, stacked engines and six
  const seats=Object.fromEntries(Object.keys(commandMounts).map(key=>[key,commandSeat(k,key)]));
  const guns=npcWeaponMounts(k),rendered=[];visitNpcEquipment(k,{mesh(key){rendered.push(key)},line(){},glow(){}});
  const record=Object.values(p.notebook).find(o=>o.type==='vessel'&&o.model===k.model);`);
- assert.ok(run("span.every((n,i)=>Math.abs(n-[13.161,8.648,15.591][i])<.05)&&k.faction==='Liberty Security Force'"));
+ assert.ok(run("span.every((n,i)=>Math.abs(n-[13.908,9.781,15.591][i])<.05)&&k.faction==='Liberty Security Force'"));
  assert.ok(run("Math.abs(k.health-615.63936)<.001&&Math.abs(k.shield-230.85)<.001&&npcLauncherMounts(k).length===0&&guns.length===6"));
  assert.deepEqual([...run('guns.map(m=>U.guns[m.index].registry)')],['Vengeance Mk I','Vengeance Mk I','Magma Hammer Mk I','Lavablade Mk II','Lavablade Mk I','Justice Mk I Turret']);
  assert.ok(run("Object.values(seats).every(s=>{const h=meshContact(mesh,V.add(s.surface,V.mul(s.normal,.02)),V.mul(s.normal,-1),.03);return h&&Math.abs(.02-h.distance)<.00001})"));

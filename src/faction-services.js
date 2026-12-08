@@ -189,6 +189,10 @@ function brokerBody(){
 }
 
 function isHostile(e){
+ if(e?.larchFit&&e.escapeRole){
+  const s=p.mission?.escapeFlight;
+  return !e.dead&&!e.docked&&s?.phase==='siege'&&!s.larchAllied;
+ }
  if(lanternRaidDefender(e))return !e.dead&&!!(e.aggressed||e.retaliating);
  if(e?.newgatePost)return !e.dead&&!!(e.aggressed||e.retaliating||factionStanding(e.faction)<=-60||policeHostileTo(e.faction));
  if(armedDockSolar(e))return !!(e.faction&&armedDockSolar(e).crew&&factionStanding(e.faction)<=-60);

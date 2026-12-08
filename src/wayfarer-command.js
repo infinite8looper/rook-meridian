@@ -5,20 +5,28 @@
 const commandMounts={
  0:[[.890,-.426,3.351],[.924,-.383,0]],
  1:[[-.968,-.437,3.351],[-.924,-.383,0]],
- 2:[[2.958,-.460,-5.896],[-.354,.924,.146]],
- 3:[[-2.996,-.438,-5.931],[.355,.923,.146]],
+ 2:[[4.996,-1.799,-4.962],[0,1,0]],
+ 3:[[-5.050,-1.794,-4.985],[0,1,0]],
  4:[[-.042,1.430,3.377],[0,1,0]],
  t0:[[-.042,6.280,-7.260],[0,1,0]],
  shield:[[-.040,4.151,-8.874],[0,-.233,-.972]],
  thruster:[[-.041,-2.365,-6.742],[0,-1,0]],
  mine:[[-.570,2.291,-7.616],[-1,0,0]],countermeasure:[[.494,2.292,-7.617],[1,0,0]]
 };
+const defenderMounts={
+ ...commandMounts,0:[[.932,-.426,3.351],[.924,-.383,0]],1:[[-.926,-.437,3.351],[-.924,-.383,0]],
+ 2:[[5.052,-1.799,-4.963],[0,1,0]],3:[[-5.008,-1.794,-4.986],[0,1,0]],
+ 4:[[0,1.430,3.377],[0,1,0]],launcher:[[0,1.430,3.377],[0,1,0]],torpedo:[[0,-1.117,4.163],[0,-1,0]],
+ t0:[[.005,2.298,-7.361],[0,1,0]],shield:[[.005,2.309,-4.692],[0,1,0]],
+ thruster:[[.001,-2.365,-6.742],[0,-1,0]],mine:[[-2.769,1.443,-7.331],[-1,0,0]],countermeasure:[[2.773,1.444,-7.332],[1,0,0]]
+};
 const commandSeatCache=new WeakMap();
 function commandSeat(e,key){
  const mesh=vesselHullMesh(e);let seats=commandSeatCache.get(mesh);
  if(!seats){seats={};commandSeatCache.set(mesh,seats)}
  if(seats[key])return seats[key];
- const {lo,hi}=contactTree(mesh),[native,normal]=commandMounts[key],low=[-6.587,-2.367,-9.114],span=[13.161,8.647,15.591];
+ const {lo,hi}=contactTree(mesh),[native,normal]=(e.larchFit?defenderMounts:commandMounts)[key];
+ const low=e.larchFit?[-6.919,-3.501,-8.572]:[-6.961,-3.501,-9.114],span=e.larchFit?[13.922,5.974,15.049]:[13.908,9.781,15.591];
  const point=native.map((n,i)=>lo[i]+(hi[i]-lo[i])*(n-low[i])/span[i]);
  const radial=V.unit(normal),inward=V.mul(radial,-1);
  const u=V.unit(V.cross(radial,Math.abs(radial[2])>.9?[0,1,0]:[0,0,1])),v=V.cross(radial,u);
@@ -73,27 +81,43 @@ function updateKadeCommand(e,dt){
 
 function airborneCommandShip(){return world.find(e=>e.commandFit&&!e.dead&&!e.docked)}
 function savedCommandDefense(){
- if(!p.mission?.commandVariant)return {};
- const ship=airborneCommandShip();if(!ship)return {};
- const rounds=bolts.filter(b=>b.age<b.ttl&&b.track>0&&(b.who==='player'?b.lock===ship.id:b.victim===ship.id)&&!b.lanternHeavyRound&&!b.lanternHeavyLock)
-  .map(({source,victim,lock,...b})=>b);
- const diverted=new Set(rounds.map(b=>b.decoy).filter(Boolean));
- const flares=world.filter(e=>e.flareSpec&&!e.dead&&(e.ownerEntity===ship||diverted.has(e.id))).map(e=>({
-  ...fittedFlareSnapshot(e),owner:e.ownerEntity===ship?'command':e.ownerEntity?combatAttackerId(e.ownerEntity):'pilot'
+ if(!p.mission?.commandVariant&&!p.mission?.escapeFlight?.larchFittings)return {};
+ const fleet=new Map(world.filter(e=>(e.commandFit||e.larchFit&&e.escapeRole)&&!e.dead&&!e.docked).map(e=>[e.id,e]));
+ if(!fleet.size&&!bolts.some(b=>b.larchRound&&b.age<b.ttl))return {};
+ const ownerName=e=>e.commandFit?'command':e.escapeRole;
+ const rounds=[];
+ for(const b of bolts){
+  const target=fleet.get(b.who==='player'?b.lock:b.victim);
+  if(b.age>=b.ttl||!b.track||!target||b.lanternHeavyRound||b.lanternHeavyLock||b.companyRound)continue;
+  const {source,victim,lock,...round}=b;
+  rounds.push({...round,protectedRole:ownerName(target)});
+ }
+ const diverted=new Set([...rounds,...bolts.filter(b=>b.larchRound&&b.age<b.ttl)].map(b=>b.decoy).filter(Boolean));
+ const flares=world.filter(e=>e.flareSpec&&!e.dead&&(fleet.has(e.ownerEntity?.id)||diverted.has(e.id))).map(e=>({
+  ...fittedFlareSnapshot(e),owner:fleet.has(e.ownerEntity?.id)?ownerName(e.ownerEntity):e.ownerEntity?combatAttackerId(e.ownerEntity):'pilot'
  }));
  return flares.length||rounds.length?{commandDefense:{flares,rounds}}:{};
 }
 function restoreCommandDefense(saved){
- if(!saved)return;
- const ship=airborneCommandShip();if(!ship)return;
+ if(!saved){
+  for(const b of bolts)if(b.larchRound&&b.decoy){delete b.decoy;b.track=0}
+  return;
+ }
+ const actor=role=>role==='command'?airborneCommandShip():world.find(e=>e.larchFit&&e.escapeRole===role&&!e.dead);
  const flares=new Map();
  for(const f of saved.flares){
   // A Directorate missile diverted by this same flare restores it in its own salvo.
   const existing=world.find(e=>e.flareSpec&&e.savedFlareId===f.id);
-  const owner=f.owner==='command'?ship:f.owner==='pilot'?null:world.find(e=>mineOwnerIdentity(e)===f.owner)||{id:'departed/'+f.owner,damageId:f.owner};
+  const owner=actor(f.owner)||(f.owner==='pilot'?null:world.find(e=>mineOwnerIdentity(e)===f.owner)||{id:'departed/'+f.owner,damageId:f.owner});
   const flare=existing||restoreFittedFlare(f,owner);if(flare)flares.set(f.id,flare.id);
  }
+ // Company rounds were restored first. A seeker lured off its intended target
+ // must follow this session's flare rather than an obsolete world entity ID.
+ for(const b of bolts)if(b.larchRound&&b.decoy){
+  b.decoy=flares.get(b.decoy);if(!b.decoy)b.track=0;
+ }
  for(const b of saved.rounds){
+  const ship=actor(b.protectedRole||'command');if(!ship)continue;
   const source=b.damageOwner!=null?world.find(e=>mineOwnerIdentity(e)===b.damageOwner):null;
   const decoy=flares.get(b.decoy);
   bolts.push({...b,decoy,source:source?.id,track:b.decoy&&!decoy?0:b.track,...(b.who==='player'?{lock:ship.id}:{victim:ship.id})});

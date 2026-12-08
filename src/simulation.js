@@ -1100,7 +1100,7 @@ function hurt(e,damage,shieldDamage,kind,playerCredit=true,patrolCrossfire=false
   e.shield=Math.max(e.shield,Math.min(shield,e.maxShield*.1));
  }
  if(e.escortFit)collapseSphereEscortShield(e);
- else if(e.writFit||e.cutterFit||e.lanternHeavy||e.commandFit)collapseNpcField(e,e.writShield||e.cutterShield||e.lanternHeavy?.field||e.commandFit.field);
+ else if(e.writFit||e.cutterFit||e.lanternHeavy||e.commandFit||e.larchFit)collapseNpcField(e,e.writShield||e.cutterShield||e.lanternHeavy?.field||e.larchFit?.field||e.commandFit.field);
  if(mineFloor)e.health=Math.max(mineFloor,e.health);
  if(!playerCredit&&(e.foundryWard||e.patrolRole==='ward'&&p.mission?.assault?.rally?.wings&&p.mission.assault.engaged))
   e.health=Math.max(e.health,Math.min(priorHull,e.maxHealth*.099));
@@ -1156,7 +1156,7 @@ function hurt(e,damage,shieldDamage,kind,playerCredit=true,patrolCrossfire=false
  if(e.greyhavenSurrender!=null&&p.mission?.greyhavenWing)e.health=Math.max(e.health,e.maxHealth*.1);
  if(e.hiddenDefector&&p.mission?.expeditionState?.wickReturn)e.health=Math.max(e.health,e.maxHealth*.1);
  if((p.mission?.expeditionState?.escapeCollar||p.mission?.expeditionState?.wickAssault)&&['kade','senet'].includes(e.expeditionRole))e.health=Math.max(e.health,e.maxHealth*.1);
- if(p.hearthSurvey&&e.escapeRole)protectCordonHull(e);
+ if(p.hearthSurvey&&e.escapeRole)protectCordonHull(e,priorHull);
  if((e.witnessRole==='navy0'||e.witnessDeparture==='navy0')&&e.health<=e.maxHealth*.98){e.health=0;if(e.witnessDeparture)dropRellTurret(e)}
  recordCombatDamage(e,attacker,Math.max(0,shield-e.shield)+Math.max(0,hull-Math.max(0,e.health)));
  if(e.health>0){effect3D('shield',e.pos,12);burst(e.pos,'#9ee4ff',3,18);return}
@@ -1482,6 +1482,7 @@ function updateLocalWorld(dt,playerFrom){
   if(e.boardHauler){moveBoardEscort(e,dt);continue}
   if(e.boardTender){moveEscortTender(e,dt);continue}
   if(e.commandFit)updateKadeCommand(e,dt);
+  if(e.larchFit)updateLarchFighter(e,dt);
   if(e.lanternGuide){guideToLantern(e,dt);continue}
   if(e.cedarIndependentFeed!=null||e.mineWatchSlot!=null)continue;
   if(e.bellRole&&moveBell(e,dt))continue;
@@ -1533,7 +1534,7 @@ function updateLocalWorld(dt,playerFrom){
   if(e===flight.inspector&&flyPoliceOrder(e,dt))continue;
   if(updateNpcPort(e,dt))continue;
   if(updateNpcLane(e,dt))continue;
-  if(!e.commandFit)updateNpcCountermeasures(e,dt);
+  if(!e.commandFit&&!e.larchFit)updateNpcCountermeasures(e,dt);
   if(e.asterTrade==='escort'||e.asterTrade==='freighter'||(e.asterHacker||e.asterCobalt)&&e.mineStock)layPatrolMine(e,dt,'mooring');
   if(e.claimTrain||e.asterTrade==='transport'){
    if(e.asterTrade==='transport'&&updateNpcEscape(e,dt)){defendNpcRetreat(e,dt);continue}

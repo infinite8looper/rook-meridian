@@ -48,7 +48,7 @@ function lanternSeat(e,key){
 }
 function lanternRack(e,key){
  const torpedo=key==='torpedo',mesh=vesselHullMesh(e),spec=U.secondaries[torpedo?depotTorpedoIndex:e.launcherIndex];
- const rack=fitPortableRack(mesh,lanternSeat(e,key),e.scale,torpedo?.47:.39,spec,torpedo?.34:.26,false),axes=V.basis(e.yaw,e.pitch,e.roll);
+ const rack=fitPortableRack(mesh,e.larchFit?commandSeat(e,key):lanternSeat(e,key),e.scale,torpedo?.47:.39,spec,torpedo?.34:.26,false),axes=V.basis(e.yaw,e.pitch,e.roll);
  return {...rack,pos:mountToWorld(rack.offset,e.pos,axes,e.scale),basis:rack.basis.map(v=>worldWeaponAxis(v,axes))};
 }
 function lanternHeavyStores(e){

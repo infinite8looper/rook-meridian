@@ -13,7 +13,7 @@ const companyForwardGuns={
  directorate:{period:.1,rest:1.5,burst:2,angle:Math.PI/45,hold:.5,turret:{period:.2,burst:1,rest:2},npcPower:6}
 };
 function companyFighterGrade(e){
- if(e.commandFit)return 'command';
+ if(e.commandFit||e.larchFit)return 'command';
  if(e.lanternHeavy)return 'directorate';
  if(e.mission||!(e.saffronPatrol||e.claimEscort||e.walkerPacket||e.asterTrade==='escort'||e.asterTrade==='wing')||
     !companyFighterOwners.has(e.faction)||!e.gunLoadout?.length||e.turretLoadout?.length)return;
@@ -105,6 +105,8 @@ function restoreCompanyFighterRounds(restore,arrival){
  for(const b of p.loc?.companyRounds||[]){
   const owner=world.find(e=>mineOwnerIdentity(e)===b.damageOwner);
   const target=b.companyRound==='pilot'?null:world.find(e=>mineOwnerIdentity(e)===b.companyRound);
-  bolts.push({...b,source:owner?.id,victim:target?.id});
+  const round={...b,source:owner?.id,victim:target?.id};
+  if(b.larchRound&&!target){round.victim=-1;if(!b.decoy)round.track=0}
+  bolts.push(round);
  }
 }

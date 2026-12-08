@@ -38,8 +38,8 @@ function updateIceField(e,dt){
  if(state){collapseNpcField(e,state);rechargeNpcField(e,state,.15,dt)}
 }
 function iceDispenser(e,type){
- const mine=type==='mine',spec=Hardware[type].find(h=>h.id===(mine?e.commandFit?'heelhook':'mooring':'spangle'));
- return ordnanceRack(type,{pos:e.pos,direction:V.basis(e.yaw,e.pitch,e.roll),mineFeed:(e.lanternHeavy||e.commandFit?20:5)-e.mineStock,countermeasureFeed:20-e.cmStock},spec,e.model,e.scale,vesselHullMesh(e),e.commandFit?commandSeat(e,type):e.lanternHeavy?lanternSeat(e,type):undefined);
+ const mine=type==='mine',spec=Hardware[type].find(h=>h.id===(mine?e.commandFit||e.larchFit?'heelhook':'mooring':'spangle'));
+ return ordnanceRack(type,{pos:e.pos,direction:V.basis(e.yaw,e.pitch,e.roll),mineFeed:(e.lanternHeavy||e.commandFit||e.larchFit?20:5)-e.mineStock,countermeasureFeed:20-e.cmStock},spec,e.model,e.scale,vesselHullMesh(e),e.commandFit||e.larchFit?commandSeat(e,type):e.lanternHeavy?lanternSeat(e,type):undefined);
 }
 function flyWritMine(e,target,dt){
  e.mineDelay=Math.max(0,(e.mineDelay||0)-dt);

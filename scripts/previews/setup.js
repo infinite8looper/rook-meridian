@@ -245,6 +245,18 @@ async function preparePreview(scene){
    pointShip(V.unit(V.sub(V.mix(lead.pos,wing.pos,.18),flight.pos)));focusId=lead.id;flight.view='cockpit';
    paint=()=>{renderFlightFrame(1/30);updateHUD()};
   }
+ }else if(scene.kind==='larchFlight'){
+  mission(3,'escapeFlight',true);p.port=null;p.hearthSurvey=1;p.mission.commandVariant=true;spawnLocal();enterFlight();
+  const state=escapeState(),kade=escapeShip('kade'),screen=escapeShip('screen3');
+  state.pursuit=true;kade.pos=V.add(screen.pos,[0,0,1990]);updateEscapeFlight(.05);
+  const leader=escapeShip('ward'),wing=escapeShip('flank0');
+  if(!leader?.larchFit?.ward||!wing?.larchFit||escapeShips().filter(e=>e.larchFit).length!==6)throw Error('Relief flight did not muster');
+  const axes=V.basis(leader.yaw,leader.pitch,leader.roll);
+  flight.pos=mountToWorld([17,12,-22],leader.pos,axes,1);
+  pointShip(V.unit(V.sub(leader.pos,flight.pos)));pointShip(V.unit(V.sub(V.sub(leader.pos,V.mul(flight.direction[1],3.8)),flight.pos)));
+  flight.view='cockpit';focusId=leader.id;scanTarget();
+  if(leader.scanReport?.weapons.length!==6||leader.scanReport?.launchers[0]?.key!=='torpedo')throw Error('Ward fitting missing');
+  paint=()=>{renderFlightFrame(1/30);updateHUD()};
  }else if(scene.kind==='kadeCommand'){
   mission(3,'wayfarer','hunters');Object.assign(p,{wayfarerSurvey:1,port:null});p.mission.commandVariant=true;
   spawnLocal();enterFlight();

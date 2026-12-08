@@ -84,8 +84,8 @@ function recordScannedVessel(e,hullIndex,system){
   mountAim[mount.key]={axis:localWeaponAxis(pose.axis,pose.socketBasis),...(pose.fixture?{armoredSeat:true}:{})};
  }
  const fit={scale:e.scale||pilotHullScale,mountAim,guns,launchers};
- for(const flag of ['commandFit','lanternHeavy','writFit','cutterFit'])if(e[flag]){
-  Object.assign(fit,{[flag]:true,shieldType:e.shieldType,mineStock:e.mineStock,cmStock:e.cmStock});break;
+ for(const flag of ['commandFit','lanternHeavy','writFit','cutterFit','larchFit'])if(e[flag]){
+  Object.assign(fit,{[flag]:flag==='larchFit'?{ward:!!e.larchFit.ward}:true,shieldType:e.shieldType,mineStock:e.mineStock,cmStock:e.cmStock});break;
  }
  if(e.fittingHealth?.shield!=null)fit.fittingHealth={shield:e.fittingHealth.shield};
  for(const field of ['launcherIndex','disruptorIndex','missileStock','disruptorStock','torpedoStock','rackFeed','depotTube','selvedgeTube','escortFit']){
@@ -93,7 +93,7 @@ function recordScannedVessel(e,hullIndex,system){
  }
  p.notebook[key]={type:'vessel',id,name:e.name,system,source:'Ship scan',hullIndex,model:e.model,
   hullFinish:npcHullFinish(e).slice(),paint:skinFor(e),fit,faction:report.faction,cargo:scanCargoText(report),
-  ...(Models.names[e.model]==='Armored Transport'||e.commandFit?{shipName:report.ship}:{}),
+  ...(Models.names[e.model]==='Armored Transport'||e.commandFit||e.larchFit?{shipName:report.ship}:{}),
   fittings:[...report.weapons,...(report.launchers||[]),...(report.generator?[report.generator]:[])].map(m=>({label:m.label,name:m.name,condition:m.condition??100}))};
  return fresh;
 }
