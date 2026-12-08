@@ -197,3 +197,74 @@ test('a distant installation acquires no world coordinates at signing and restor
  const firstFix=obj().pos.slice();save();doAction('slot:free');`);
  assert.ok(run("p.system==='Sigma-19'&&obj().bountyFix&&dist(firstFix,location)===0&&dist(obj().pos,location)===0"));
 });
+
+test('a signed unassisted second flight joins the last hostile, keeps its formation and survives Continue',()=>{
+ const {run}=terminal();
+ run(`const picked=findPosting(j=>j.terminalType==='ships'&&j.system===p.system&&!j.backup&&j.steps[0].reserve&&j.steps[0].wing>=2);
+ signPosting(picked);flight.pos=obj().pos.slice();updateBounty(.02);
+ const st=step(),state=p.mission.bounty,liveSeats=()=>world.filter(e=>!e.dead&&e.bountyLeg===0);
+ const first=liveSeats(),zone=state.sites[0],chartSpace=j=>V.sub(chartJumpHolePoint(j),chartJumpHolePoint([0,0,0]));
+ const firstWing=first.every((e,i)=>dist(V.sub(e.pos,first[0].pos),terminalFighterSeat(i))<1e-7);
+ for(let i=0;i<st.wing-2;i++)destroyShip(first[i],false);`);
+ assert.ok(run("firstWing&&liveSeats().length===2&&!state.relief&&V.dot(V.basis(first[0].yaw,0)[2],V.unit(chartSpace([0,0,-1])))>.999999"));
+ run(`focusId=first.at(-1).id;destroyShip(first.at(-2),false);
+ const escort=liveSeats().find(e=>e.bountySlot===st.wing);
+ const arrival=V.sub(escort.pos,zone),sourceX=V.unit(chartSpace([1,0,0]));
+ const captureSeats=()=>liveSeats().sort((a,b)=>a.bountySlot-b.bountySlot).map(e=>[e.bountySlot,e.pos,e.vel,e.health,e.faction]);
+ const joined=JSON.stringify(captureSeats());`);
+ assert.ok(run("state.relief&&liveSeats().length===1+st.reserve&&focusId===first.at(-1).id"));
+ assert.ok(run("Math.abs(V.dot(arrival,sourceX))<1e-6&&Math.abs(V.len(arrival)-2625)<1e-7"));
+ assert.ok(run("liveSeats().filter(e=>e.bountySlot>=st.wing).every((e,i)=>dist(V.sub(e.pos,escort.pos),terminalFighterSeat(i))<1e-7)"));
+ run("save();doAction('slot:classic');");assert.equal(run("JSON.stringify(captureSeats())===joined"),true);
+ run("for(const e of liveSeats().filter(e=>e.bountySlot>=st.wing))destroyShip(e,false);save();doAction('slot:classic');");
+ assert.ok(run("liveSeats().length===1&&obj()?.id===liveSeats()[0].id&&!p.mission.terminalClosing"));
+ run("const payment=p.credits;destroyShip(liveSeats()[0],false);updateRadio(5.01)");
+ assert.ok(run("!p.mission&&p.credits===payment+picked.job.reward"));
+});
+
+test('pre-upgrade signed wings keep old positions, missing retired slots and the reserve admission threshold',()=>{
+ const {run}=terminal();
+ run(`const picked=findPosting(j=>j.terminalType==='ships'&&j.system===p.system&&!j.backup&&j.steps[0].reserve);
+ signPosting(picked);flight.pos=obj().pos.slice();updateBounty(.02);
+ const st=step(),state=p.mission.bounty;
+ const firstAt=[...state.sites[0]];const pilotOne=world.find(e=>e.bountySlot===0);pilotOne.pos=firstAt.slice();
+ save();const prior=JSON.parse(localStorage.getItem(slotKey('classic')));delete prior.mission.bounty.firstEntry;
+ for(let i=1;i<st.wing;i++)prior.mission.bounty.ships[i]={down:true};
+ localStorage.setItem(slotKey('classic'),JSON.stringify(prior));doAction('slot:classic');updateBounty(.01);
+ const active=()=>world.filter(e=>!e.dead&&e.bountyLeg===0);`);
+ assert.ok(run("active().length===1+st.reserve&&dist(active().find(e=>e.bountySlot===0).pos,firstAt)===0"));
+ run(`save();const oldRelief=JSON.parse(localStorage.getItem(slotKey('classic')));
+ delete oldRelief.mission.bounty.firstEntry;delete oldRelief.mission.bounty.ships[0];
+ localStorage.setItem(slotKey('classic'),JSON.stringify(oldRelief));doAction('slot:classic');`);
+ assert.ok(run("active().length===st.reserve&&active().every(e=>e.bountySlot>=st.wing)"));
+});
+
+test('a large solid inside the entire reserve ring forces the next search radius and clears each fitted seat',()=>{
+ const {run}=terminal();
+ run(`const posting=findPosting(j=>j.terminalType==='ships'&&j.system===p.system&&!j.backup&&j.steps[0].reserve);
+ signPosting(posting);flight.pos=obj().pos.slice();updateBounty(.02);
+ const arena=p.mission.bounty,st=step(),center=arena.sites[0],wall=add('rock','Obstructed bearing',center.slice(),{r:3890});
+ const original=world.filter(e=>!e.dead&&e.bountySlot!=null);
+ for(const e of original.slice(1))destroyShip(e,false);
+ const later=world.filter(e=>!e.dead&&e.bountySlot>=st.wing);
+ const separation=later.map(e=>dist(e.pos,wall.pos)-wall.r);`);
+ assert.ok(run("later.length===st.reserve&&Math.abs(dist(arena.reliefEntry,center)-5250)<1e-7&&Math.min(...separation)>1000"));
+ assert.ok(run("V.len(V.sub(terminalFighterSeat(7),terminalFighterSeat(8)))>40"));
+});
+
+test('a signed eight-ship Junker roster uses the CSV seats and preserves its eighth pilot through Continue',()=>{
+ const {run}=terminal();
+ run(`const picked=findPosting(j=>j.terminalType==='ships'&&j.system===p.system&&!j.backup&&j.steps[0].reserve);
+ signPosting(picked);const st=step();p.mission.def.targetFaction='Junkers';
+ // A portable slot can already promise eight fighters; preserve those names and models.
+ st.wing=st.reserve=8;st.terminalTargets=Array.from({length:16},(_,i)=>({enemyName:'Junker '+(i+1),model:31}));
+ flight.pos=obj().pos.slice();updateBounty(.02);
+ const wing=()=>world.filter(e=>!e.dead&&e.bountySlot!=null).sort((a,b)=>a.bountySlot-b.bountySlot);
+ const coordinates=[[0,0,0],[-43,10,0],[26,8,21],[53,-10,52],[-56,-5,50],[-23,15,77],[-15,4,49],[24,5,70]];
+ const matches=list=>list.length===8&&list.every((e,i)=>dist(V.sub(e.pos,list[0].pos),V.sub(chartJumpHolePoint(coordinates[i]),chartJumpHolePoint([0,0,0])))<1e-6);
+ const firstMatches=matches(wing());
+ for(const e of wing().slice(0,7))destroyShip(e,false);
+ const reserveMatches=matches(wing().slice(1)),all=wing().map(e=>[e.bountySlot,e.pos,e.yaw,e.name]);
+ save();doAction('slot:classic');`);
+ assert.ok(run("firstMatches&&reserveMatches&&wing().length===9&&JSON.stringify(wing().map(e=>[e.bountySlot,e.pos,e.yaw,e.name]))===JSON.stringify(all)"));
+});

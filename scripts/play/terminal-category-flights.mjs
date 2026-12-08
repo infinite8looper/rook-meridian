@@ -106,7 +106,11 @@ async function flight(type){
   await click('dock:dispatch');
   let pick=-1;
   for(let i=0;i<130&&pick<0;i++){
-   pick=await t.call(type=>terminalJobs().findIndex(j=>j.terminalType===type&&j.system===p.system&&(type!=='ships'||j.backup&&j.steps[0].terminalSupport.count>=2&&j.steps[0].terminalSupport.arrivals[0]<=1)),type);
+   pick=await t.call(type=>terminalJobs().findIndex(j=>{
+    if(j.system!==p.system)return false;
+    if(type==='reserve')return j.terminalType==='ships'&&!j.backup&&j.steps[0].reserve&&j.steps[0].wing>=2;
+    return j.terminalType===type&&(type!=='ships'||j.backup&&j.steps[0].terminalSupport.count>=2&&j.steps[0].terminalSupport.arrivals[0]<=1);
+   }),type);
    if(pick<0)await click('refreshjobs');
   }
   assert.ok(pick>=0,'No local '+type+' posting');await click('readposting:'+pick);
@@ -140,6 +144,24 @@ async function flight(type){
    const load="(()=>{const e=disposalLoose()[0];return {name:e.name,id:e.criticalId,health:e.health,pos:e.pos,vel:e.vel,cash:p.credits}})()";
    result.case=await ev(load);await resume();assert.deepEqual(await ev(load),result.case);
    await photo('freight');result.destruction=await fire('disposalLoose()[0]');
+  }
+  if(type==='reserve'){
+   result.staging='Equipped Eagle, long-range approach shortened to 2.55 km and a 130 m firing bearing before each attack. The contract desk, F2, weapons, enemy flight, Continue and payment run in the compiled game.';
+   result.arrival=await approach('p.mission.bounty.active');
+   const seats="world.filter(e=>!e.dead&&e.bountySlot!=null).sort((a,b)=>a.bountySlot-b.bountySlot).map(e=>({slot:e.bountySlot,pos:e.pos,vel:e.vel,hull:e.health,faction:e.faction}))";
+   const initial=result.signed.steps[0].wing;
+   result.kills=[];
+   while((await ev(seats)).length>2)result.kills.push(await fire("world.find(e=>!e.dead&&e.bountySlot!=null)"));
+   result.before=await ev(seats);assert.ok(result.before.every(e=>e.slot<initial));
+   result.kills.push(await fire("world.find(e=>!e.dead&&e.bountySlot!=null)"));
+   result.overlap=await ev(seats);
+   result.entry=await ev("({center:p.mission.bounty.sites[0],reserve:p.mission.bounty.reliefEntry,distance:dist(p.mission.bounty.sites[0],p.mission.bounty.reliefEntry)})");
+   assert.equal(result.overlap.filter(e=>e.slot<initial).length,1);
+   assert.equal(result.overlap.filter(e=>e.slot>=initial).length,result.signed.steps[0].reserve);
+   await photo('overlap');await resume();result.restored=await ev(seats);assert.deepEqual(result.restored,result.overlap);
+   for(const e of result.overlap.filter(e=>e.slot>=initial))result.kills.push(await fire("world.find(e=>!e.dead&&e.bountySlot==="+e.slot+")"));
+   result.last=await ev(seats);assert.equal(result.last.length,1);assert.ok(result.last[0].slot<initial);
+   result.kills.push(await fire("world.find(e=>!e.dead&&e.bountySlot!=null)"));
   }
   if(type==='ships'){
    result.arrival=await approach('p.mission.bounty.active');await ev('postFlight.step(1.05)');

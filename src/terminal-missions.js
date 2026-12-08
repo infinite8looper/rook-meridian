@@ -360,7 +360,7 @@ function restoreTerminalSite(m){
  for(const q of [...Object.values(s.ships||{}),...Object.values(s.support?.ships||{}),...(s.cases||[]),...Object.values(s.looseCases||{}),s.pod]){
   if(q?.pos)q.pos=shift(q.pos);
  }
- for(const field of ['reliefEntry','dropAt','drumAt','release','exit'])if(Array.isArray(s[field]))s[field]=shift(s[field]);
+ for(const field of ['firstEntry','reliefEntry','dropAt','drumAt','release','exit'])if(Array.isArray(s[field]))s[field]=shift(s[field]);
  flight.pos=shift(flight.pos);
 }
 function terminalFlightSites(def,seed,count){
