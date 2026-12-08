@@ -18,6 +18,8 @@ npm test
 npm run build
 ```
 
+The full test command uses two Node workers, the same allowance as the Pages validator. For a focused check, run a topic file directly, for example `node --test --test-name-pattern='every charted planet' tests/game-orbits-flight.test.mjs`. The two complete campaign walkthroughs live in `tests/game-campaign-walkthrough.test.mjs`, which also supplies the chapter seed tool. New simulation tests can go in the corresponding topic file or a separate focused suite.
+
 ## Starting points for a contribution
 
 | Change | Where to start |

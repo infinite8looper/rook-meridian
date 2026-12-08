@@ -20,7 +20,7 @@
 // the plate faces the viewer and only its stored (smoothed) normal turns away,
 // as on older revisions near the silhouette of a rounded mesh.
 //
-// The shipped scripts are loaded the way tests/game.test.mjs loads them (vm,
+// The shipped scripts are loaded the way tests/helpers/legacy-game.mjs loads them (vm,
 // DOM stubbed), and the real builders are called with the arguments their real
 // call sites use.
 //
