@@ -82,6 +82,7 @@ function documentationPreview(scene,pointShip){
  }
  if(scene.broker||scene.hearthResidents||scene.foundryResidents||scene.regionalResident){
   p=newPilot('free');p.port=scene.port||(scene.foundryResidents?'Pittsburgh':'Manhattan');p.hullRegistry=scene.regionalResident?807:4829;p.credits=150000;
+  if(scene.regionalResident==='border'){p.hullRegistry=806;p.rep.Junkers=p.rep['Liberty Rogues']=60}
   if(scene.regionalResident==='directory'){p.hullRegistry=919;p.rep['Universal Shipping']=60;p.rep['Bounty Hunters Guild']=60}
   if(['wreck','patrol'].includes(scene.regionalResident))p.rep['Bounty Hunters Guild']=60;
   if(scene.hearthResidents==='knowledge')for(const actor of hearthResidents)p.rep[actor.faction]=40;

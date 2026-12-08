@@ -1,5 +1,10 @@
 # Rook Meridian handoff
 
+## December 8 · Cedar Reach scrap bar
+
+The Rochester asteroid base now has seven individually written residents, six contract issuers, nine directory reports and three natural-passage leads. A Free Flight pilot bought Bram’s remote bearing here, reopened the game and flew both crossings into Lens Reach. Another bought Edan’s 8,000-credit Sable Anchor directory, accepted Len’s 3,850-credit recovery job and launched. The two gallery frames, source roster and remaining 162 rooms are in the [resident bar ledger](RESIDENT-BARS.md#cedar-reach-station-scrap-bar). Cedar uses the existing station painting and written dialogue.
+
+
 ## December 8 · Hearth relief squadron
 
 The Chapter Four relief muster issues Ward and five Larch escorts into six individually fitted Breakwaters. Ward has a keel Starbreaker launcher and the five escorts each carry a Flight Dart rail. Pilots who already met the legacy wing keep its stored positions, hulls and cases. The factory, formation layout and ordnance are in [hearth-relief-fighters.js](../src/hearth-relief-fighters.js). The [campaign notes](CAMPAIGN-REBUILD.md) link to the source survey. Run the [relief flight tests](../tests/hearth-relief-fighters.test.mjs) on Node 22 and recapture `m04-larch-flight,m04-kade-command` with the preview script to inspect the two measured silhouettes.

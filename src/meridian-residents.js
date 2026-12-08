@@ -2,7 +2,7 @@
 
 // Canonical faction names also used by the flight reputation ledger.
 const meridianResidentFactions={
- li_n_grp:'Liberty Navy',fc_j_grp:'Junkers',co_nws_grp:'Gateway Shipping',co_shi_grp:'Samura Industries',
+ li_n_grp:'Liberty Navy',fc_j_grp:'Junkers',fc_lr_grp:'Liberty Rogues',fc_ou_grp:'Outcasts',co_nws_grp:'Gateway Shipping',co_shi_grp:'Samura Industries',
  li_p_grp:'Liberty Police, Inc.',co_me_grp:'Deep Space Engineering',co_be_grp:'Border World Exports',
  co_rs_grp:'Republican Shipping',co_ss_grp:'Universal Shipping',gd_bh_grp:'Bounty Hunters Guild',
  co_ni_grp:'Synth Foods',co_vr_grp:'Ageira Technologies',co_kt_grp:'Kishiro Technologies',
@@ -65,6 +65,8 @@ function meridianResidentRoomFor(port){
    location={id:'li01_08_base',horizon:'art/sky-liberty.webp',windowStyle:'waystation-gallery',vista:'Meridian space beyond the claims office gallery',cast:waystationCast,reports:waystationReports,fixes:waystationFixes,lines:waystationLines};break;
   case 'Fort Bush':
    location={id:'li01_11_base',horizon:'art/sky-liberty.webp',windowStyle:'cobalt-mess',vista:'The Meridian patrol lanes through the watch-house windows',cast:juniperWatchCast,reports:juniperWatchReports,fixes:juniperWatchFixes,lines:{...waystationLines,...juniperWatchLines}};break;
+  case 'Rochester Base':
+   location={id:'li01_13_base',cast:cedarSalvageCast,reports:cedarSalvageReports,fixes:cedarSalvageFixes,rumorPorts:cedarSalvageRumorPorts,lines:{...waystationLines,...juniperWatchLines,...cedarSalvageLines}};break;
   default:return null;
  }
  const survey=meridianBarSurvey.find(row=>row.id===location.id);

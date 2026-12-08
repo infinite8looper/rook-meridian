@@ -42,6 +42,8 @@ export const documentationScenes={
  'drift-29-carbon-exchange':flight({nativePixels:true,viewport:{width:1440,height:900},drift29Moor:4,exchange:true}),
  'drift-29-water-exchange':flight({nativePixels:true,viewport:{width:1440,height:900},drift29Moor:6,exchange:true}),
  'drift-23-ore-transfer':flight({berylTransfer:true,nativePixels:true,viewport:{width:1440,height:900}}),
+ 'cedar-reach-scrapyard-bar':flight({regionalResident:'room',port:'Rochester Base'}),
+ 'cedar-reach-border-bearing':flight({regionalResident:'border',port:'Rochester Base',residentOffer:252614}),
  'juniper-reach-watch-house':flight({regionalResident:'room',port:'Fort Bush'}),
  'juniper-reach-foundry-directory':flight({regionalResident:'directory',port:'Fort Bush',residentOffer:253707}),
  'waystation-nine-claims-room':flight({regionalResident:'room',port:'Newark Station'}),
