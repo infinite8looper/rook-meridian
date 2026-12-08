@@ -103,17 +103,18 @@ function drawNewgateWing(request,entry,state){
  return 0;
 }
 function drawNewgateTraffic(request,state,maxShips=1){
- return drawRegionalPopulation(request,state,maxShips,request.zone.role.fleet==='newgatePolice'?drawNewgateWing:drawCedarFreight);
+ return drawRegionalPopulation(request,state,maxShips,request.zone.spawn||(request.zone.role.fleet==='newgatePolice'?drawNewgateWing:drawCedarFreight));
 }
 ironmereFreightSurvey.populate=function(routes,state,dt){
  if(!chartedNewgateWatch())return updateCedarFreight(routes,state,dt);
- const zones=p.mission?newgateWatchZones:newgateTrafficZones;
+ const zones=p.ironmereTransferSurvey?(p.mission?ironmereJobZones:ironmereFreeZones):(p.mission?newgateWatchZones:newgateTrafficZones);
  state.cedarHeartbeat??=3;updateRegionalPopulation(zones,state,'cedarHeartbeat',dt,drawNewgateTraffic);
  return zones.some(zone=>gikkaPopulationDistance(zone,flight.pos)<2000);
 };
 function populateNewgateDeparture(){
- if(!chartedNewgate()||!p.newgatePostSurvey||dist(flight.pos,newgatePocket.pos)>2000)return;
- p.newgateWatchSurvey=1;
+ if(!chartedNewgate()||!p.newgatePostSurvey)return;
+ if(dist(flight.pos,newgatePocket.pos)<2000)p.newgateWatchSurvey=1;
+ else if(!p.ironmereTransferSurvey||dist(flight.pos,ironmereConvoyPath.legs[1][1])>3000)return;
  const state=p.saffronPatrols??={system:p.system,next:0,wait:{}};
- fillRegionalArrival(newgateWatchZones,state,flight.pos,drawNewgateTraffic);
+ fillRegionalArrival(p.ironmereTransferSurvey?ironmereJobZones:newgateWatchZones,state,flight.pos,drawNewgateTraffic);
 }

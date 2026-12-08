@@ -75,8 +75,8 @@ function gikkaPopulationDistance(zone,pos){
  if(zone.axis){
   // Common's SphereCull uses the cylinder's oriented half-extents for
   // population queries. Its physical discovery volume is still cylindrical.
-  const [x,y,z]=delta,side=Math.abs(x*zone.axis[2]-z*zone.axis[0])-750;
-  return Math.hypot(Math.max(0,side),Math.max(0,Math.abs(y)-750),Math.max(0,Math.abs(V.dot(delta,zone.axis))-zone.half));
+  const width=zone.width??750,[x,y,z]=delta,side=Math.abs(x*zone.axis[2]-z*zone.axis[0])-width;
+  return Math.hypot(Math.max(0,side),Math.max(0,Math.abs(y)-width),Math.max(0,Math.abs(V.dot(delta,zone.axis))-zone.half));
  }
  const distance=V.len(delta);
  if(Array.isArray(zone.size)){

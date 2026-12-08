@@ -21,6 +21,7 @@ function placeIronmereExtractors(restore,arrival){
  if(!p.ironmereExtractionSurvey&&restore&&!arrival&&(p.loc||p.port))return;
  if(!restore||arrival||!p.loc&&!p.port){p.ironmereCarbonSurvey=1;p.ironmereWaterSurvey=1;p.newgateFieldSurvey=1;p.newgatePostSurvey=1;p.newgateWatchSurvey=1}
  p.ironmereExtractionSurvey=1;
+ ironmereTransferChart(restore,arrival);
  // The first station endpoint of the freight path was previously a compressed
  // stand-in. Keep older pilots on their saved chart until a system crossing.
  if(p.newgateFieldSurvey){

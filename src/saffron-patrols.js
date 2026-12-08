@@ -201,9 +201,9 @@ function placeSaffronWing(route,leg,state,count,exclusions=[],origin=flight.pos,
  return false;
 }
 // Retail patrol volumes have flat end caps, including the two open-ended beats.
-function insideSaffronLeg(line,pos){
+function insideSaffronLeg(line,pos,radius=750){
  const [a,b]=line,ab=V.sub(b,a),ap=V.sub(pos,a),t=V.dot(ap,ab)/V.dot(ab,ab);
- return t>=0&&t<=1&&V.len(V.sub(ap,V.mul(ab,t)))<=750;
+ return t>=0&&t<=1&&V.len(V.sub(ap,V.mul(ab,t)))<=radius;
 }
 function updateSaffronPatrols(dt){
  const routes=activePatrolRoutes();
