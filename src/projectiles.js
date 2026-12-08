@@ -102,7 +102,7 @@ function resolveProjectileContact(b,hit){
  if(e.cargoDepot){if(hit.mount?.coldStorePod)hitColdStore(e,Math.fround(b.damage/.15),player,hit.point,hit.mount.slot);return}
  if(b.guidedCollateral){resolveVesselProjectile(b,hit,player,attacker);return}
  if(isWalkerRig(e)){burst(hit.point,'#f4bf85',5,18);if(player)angerWalkerRig(e);return}
- if(e.burialSerial&&e.kind==='wreck'&&(player||e.wreckFuseDamage)){damageDawnStores(e,hit.point,b.damage);return}
+ if(e.burialSerial&&e.kind==='wreck'&&(player||e.wreckFuseDamage)){damageDawnStores(e,hit.point,b.damage,hit.mount);return}
  if(e.driftBreach&&getE(b.source)?.driftGallery)markDriftBreach(e,hit.point);
  if(e.lanternMine)lanternGalleryHit(e,b);
  if(e.beckford&&collectorImpact(e,b,hit.point))return;

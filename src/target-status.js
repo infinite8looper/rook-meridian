@@ -257,7 +257,8 @@ function paintTargetStatus(host,e,projection,mounts){
 
 function updateLiveSchematic(host,e){
   const plot=host.querySelector('.status-plot');
-  const stamp=[e.id,e.model,e.trackedGun,e.scanReport?.time,fittingSignal(e),e.burialWeapon?!!(e.salvaged||graveState(e)?.open):false,JSON.stringify(e.fittingHealth),e.cloak==null?'':Math.ceil((1-e.cloak)*12)].join('/');
+  const stores=e.burialWeapon&&graveState(e);
+  const stamp=[e.id,e.model,e.trackedGun,e.scanReport?.time,fittingSignal(e),!!(e.salvaged||stores?.open),JSON.stringify(stores?.podDamage),JSON.stringify(e.fittingHealth),e.cloak==null?'':Math.ceil((1-e.cloak)*12)].join('/');
   if(plot.dataset.stamp!==stamp){const mounts=schematicMounts(e);paintTargetStatus(plot,e,'Oblique',mounts);refreshFittingControls(host,e,mounts);plot.dataset.stamp=stamp}
 }
 

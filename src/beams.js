@@ -166,7 +166,7 @@ function fireBeam(origin,axis,spec,mount,right=flight.direction[0],commanded=nul
  else if(hit?.recoveryCase!==undefined)damageRecoveryCase(hit,spec.damage);
  if(hit?.surveySite||hit?.surveyRecorder)damageSurveyHardware(hit,spec.damage);
  if(hit?.kind==='escort'){foundryProjectileHit(hit,spec.damage);damageEscort(hit,spec.damage,spec.shieldDamage??spec.damage,spec.kind,true,fitting,end);}
- if(hit?.burialSerial&&hit.kind==='wreck')damageDawnStores(hit,end,spec.damage);
+ if(hit?.burialSerial&&hit.kind==='wreck')damageDawnStores(hit,end,spec.damage,fitting);
  if(hit?.torpedoSerial)clearDefenseTorpedo(hit);
  if(hit?.bellCharge)detonateBellCharge(hit);
  if(hit?.bellStation&&hitBellStation(hit,spec.damage,spec.shieldDamage,spec.kind,true,end))return;

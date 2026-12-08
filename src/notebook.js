@@ -31,6 +31,7 @@ function recordObservation(type,id,name,source,details={},system=p.system){
   if(details.rockPlatform)Object.assign(entry,{shelfBattery:true,rockPlatform:details.rockPlatform,rockSerial:details.rockSerial});
   if(details.fixedTurrets)entry.fixedTurrets=details.fixedTurrets;
   if(details.rackOpen!==undefined)entry.rackOpen=details.rackOpen;
+  if(details.detachedPods!==undefined)entry.detachedPods=details.detachedPods;
   if(details.podPaint)entry.podPaint=details.podPaint;
   if(details.walkerWreck){entry.walkerWreck=true;entry.rackOpen=details.rackOpen}
   if(details.havenSection)entry.havenSection=details.havenSection;
@@ -193,6 +194,7 @@ function observeContact(e,source,system=p.system){
  for(const field of ['texture','uninhabited','gasGiant','carrier','recoveryFerry','wagerShip','prisonWard','yardGantry','shipyardHub','cedarRetreat','shelfBerth','lensDocks','rift5Docks','saffronTerminal','badlandsQuay','amberRest','brassSpire','silverSpire','slateLanding','verdantGate','hollowRelay','bellStation','alborada','havenSection','outerWreck','sternReckoning','sableWatch','fixedTurrets','podPaint','walkerWreck','crownGrave','hunterWreck','burialSerial','collectorFragment','supplyArm','veilPart','veilFighter','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
  if(e.foundryWreck){details.foundryPart=e.foundryPart;details.paint=e.paint;}
  if(e.walkerWreck||e.fixedTurrets||wreckTrainPods(e)||strippedWreck(e))details.rackOpen=!!graveState(e)?.open||!!e.salvaged;
+ if(e.podPaint||wreckTrainPods(e))details.detachedPods=detachedWreckPods(e);
  return recordObservation(e.veil19Miner>0?'installation':e.kind,[system,e.laneRoute||e.name],e.laneRoute||e.name,source,details,system);
 }
 function updateNotebookSightings(){
