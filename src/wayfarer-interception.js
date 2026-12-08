@@ -37,13 +37,12 @@ function updateIceField(e,dt){
  const state=e.writShield||e.cutterShield;
  if(state){collapseNpcField(e,state);rechargeNpcField(e,state,.15,dt)}
 }
-function iceDispenser(e,type){
- const mine=type==='mine',spec=Hardware[type].find(h=>h.id===(mine?e.commandFit||e.larchFit?'heelhook':'mooring':'spangle'));
+function iceDispenser(e,type,spec=npcDispenserSpec(e,type)){
  return ordnanceRack(type,{pos:e.pos,direction:V.basis(e.yaw,e.pitch,e.roll),mineFeed:(e.lanternHeavy||e.commandFit||e.larchFit?20:5)-e.mineStock,countermeasureFeed:20-e.cmStock},spec,e.model,e.scale,vesselHullMesh(e),e.commandFit||e.larchFit?commandSeat(e,type):e.lanternHeavy?lanternSeat(e,type):undefined);
 }
 function flyWritMine(e,target,dt){
  e.mineDelay=Math.max(0,(e.mineDelay||0)-dt);
- if(!e.mineStock||e.mineDelay||!pursuerInMineCone(e,target))return;
+ if(!e.mineStock||e.fittingHealth?.mine===0||e.mineDelay||!pursuerInMineCone(e,target))return;
  const rack=iceDispenser(e,'mine'),spec=rack.spec;
  add('mine',spec.cartridge,rack.outlet,{owner:'npc',ownerId:e.id,damageOwner:combatAttackerId(e),mineSpec:spec,
   vel:V.add(e.vel,V.mul(rack.aft,spec.ejection)),armedAt:simTime,safeUntil:simTime+spec.ownerSafe,life:spec.lifetime,r:1.2,scale:.65});
@@ -82,7 +81,8 @@ function iceProtectedFraction(e){
  else if(role==='wing0'&&u.sent&&!u.hail)fraction=.01;
  return fraction;
 }
-function generatorProtectedFraction(e){
+function storyFittingFloor(e,player){
+ if(e.escortFit)return sphereDispenserFloor(e,player);
  if(e.commandFit){
   const s=p.mission?.outlaw;
   if(s?.collector&&p.beckfordDestroyed)return 1;

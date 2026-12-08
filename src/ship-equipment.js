@@ -324,6 +324,22 @@ function npcShieldMount(e){
  if(!spec)return null;
  return {key:'shield',label:'Shield generator',spec,hitPoints:zoneShieldCases[tier]};
 }
+function npcDispenserSpec(e,type){
+ const id=type==='countermeasure'?(e.escortFit?'whitecap':'spangle'):e.escortFit?'klaxon':e.commandFit||e.larchFit?'heelhook':'mooring';
+ return Hardware[type].find(spec=>spec.id===id);
+}
+function npcDispenserMounts(e){
+ if(!(e.escortFit||e.writFit||e.cutterFit||e.lanternHeavy||e.commandFit||e.larchFit))return [];
+ const types=e.cutterFit||e.larchFit&&!e.larchFit.ward?['countermeasure']:['mine','countermeasure'];
+ return types.map(type=>{
+  const spec=npcDispenserSpec(e,type);
+  return {key:type,label:type==='mine'?'Mine dropper':'Countermeasure dispenser',spec,dispenser:true,
+   hitPoints:type==='mine'?zoneMineCases[spec.id]:1000};
+ });
+}
+function npcDispenserFrame(e,type,spec){
+ return e.escortFit?sphereEscortDispenser(e,type,spec):iceDispenser(e,type,spec);
+}
 function npcShieldSeat(e){
  return e.commandFit||e.larchFit?commandSeat(e,'shield'):e.lanternHeavy?lanternSeat(e,'shield'):undefined;
 }
@@ -476,9 +492,12 @@ function visitNpcEquipment(e,r,scannedFit=null){
   }
   if(e.cutterFit||e.lanternHeavy||e.commandFit||e.larchFit)visitFittedThruster(r,craft,e.model,e.scale,Hardware.thruster.find(s=>s.id==='yard'),null,e.commandFit||e.larchFit?commandSeat(e,'thruster'):e.lanternHeavy?lanternSeat(e,'thruster'):undefined);
  }
- if(e.escortFit||e.writFit||e.cutterFit||e.lanternHeavy||e.commandFit||e.larchFit)for(const type of e.cutterFit||e.larchFit&&!e.larchFit.ward?['countermeasure']:['mine','countermeasure']){
-  const rack=e.escortFit?sphereEscortDispenser(e,type):iceDispenser(e,type);
+ for(const mount of npcDispenserMounts(e)){
+  if(e.fittingHealth?.[mount.key]===0)continue;
+  const rack=npcDispenserFrame(e,mount.key,mount.spec);
+  r.fitting?.(mount);
   r.mesh('dispenser-'+rack.spec.id,()=>rack.mesh,rack.center,rack.size,rack.axes);
+  r.fitting?.(null);
  }
  const launchers=scannedFit?.launchers??npcLauncherMounts(e);
  for(const mount of launchers){

@@ -111,7 +111,7 @@ function targetFittingRows(e){
  if(!e.scanReport&&!fittingSignal(e))return [];
  const guns=npcWeaponMounts(e,true),launchers=npcLauncherMounts(e,true);
  const shield=npcShieldMount(e);
- return [...guns,...launchers,...(shield?[shield]:[])].map(m=>{
+ return [...guns,...launchers,...npcDispenserMounts(e),...(shield?[shield]:[])].map(m=>{
   const name=(m.spec||(m.launcher?U.secondaries:U.guns)[m.index]).name;
   const strength=npcFittingConditionScale(m),hp=e.fittingHealth?.[m.key]??strength;
   return {...m,name,integrity:ceilCaseReading(100*hp/strength)};
@@ -128,9 +128,9 @@ function targetFittingLabel(e=target()){
 }
 function schematicMounts(e){
  const rows=targetFittingRows(e);
- const guns=rows.filter(m=>!m.launcher);
+ const guns=rows.filter(m=>!m.launcher&&!m.dispenser&&m.key!=='shield');
  return rows.map((m,i)=>{
-  const anchor=e.kind==='wreck'?wreckFittingPosition(e,m):m.key==='shield'?npcShieldFrame(e,m).center:m.launcher?npcLauncherRack(e,m.key).pos:npcMountPose(e,m,guns).anchor;
+  const anchor=e.kind==='wreck'?wreckFittingPosition(e,m):m.key==='shield'?npcShieldFrame(e,m).center:m.dispenser?npcDispenserFrame(e,m.key,m.spec).center:m.launcher?npcLauncherRack(e,m.key).pos:npcMountPose(e,m,guns).anchor;
   return {...m,number:i+1,anchor};
  });
 }

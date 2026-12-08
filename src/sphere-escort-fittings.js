@@ -166,8 +166,23 @@ function collapseNpcField(e,state){
  }
 }
 
-function sphereEscortDispenser(e,type){
- const spec=Hardware[type].find(h=>h.id===(type==='mine'?'klaxon':'whitecap'));
+function sphereDispenserFloor(e,player){
+ const s=p.mission?.expeditionState,role=e.escortFit.role;
+ if(e.plasmaEscort&&s?.plasmaWatch)return shellWingFloor(s);
+ if(role.startsWith('sortie'))return 0;
+ // The named officers leave St01 under the pause1 order. Juni retains her
+ // earlier protection. Orillion accepts player fire at the St03 moon order.
+ if(s?.gateSortie&&role!=='kade'){
+  const r=s.gateSortie;
+  return r.departAt!=null&&r.clock-r.departAt>=15?.1:0;
+ }
+ if(role==='orrel'&&s?.outerFlight)return player?0:.1;
+ // The new moon order also registers Orillion for the following system if
+ // the earlier gate order never registered him. Old saves took the normal run.
+ if(e.escortFit.sortieGuard===false)return role==='orrel'&&!player?.1:0;
+ return .1;
+}
+function sphereEscortDispenser(e,type,spec=npcDispenserSpec(e,type)){
  const craft={pos:e.pos,direction:V.basis(e.yaw,e.pitch,e.roll),mineFeed:e.escortFit.mineFeed,countermeasureFeed:e.escortFit.countermeasureFeed};
  return ordnanceRack(type,craft,spec,e.model,e.scale,vesselHullMesh(e));
 }
@@ -191,7 +206,7 @@ function updateSphereEscortOrdnance(e,target,dt){
  if(!target||target===flight||!isHostile(target)||e.docked||e.cruise)return;
  const delta=V.sub(target.pos,e.pos),range=V.len(delta);
  const cosine=V.dot(V.basis(e.yaw,e.pitch,e.roll)[2],V.unit(delta));
- if(e.mineStock>0&&!state.mineDelay&&pursuerInMineCone(e,target)){
+ if(e.mineStock>0&&e.fittingHealth?.mine!==0&&!state.mineDelay&&pursuerInMineCone(e,target)){
   const rack=sphereEscortDispenser(e,'mine'),spec=rack.spec;
   add('mine',spec.cartridge,rack.outlet,{owner:'npc',ownerId:e.id,mineSpec:spec,
    vel:V.add(e.vel,V.mul(rack.aft,spec.ejection)),armedAt:simTime,safeUntil:simTime+spec.ownerSafe,life:spec.lifetime,r:1.2,scale:.65});

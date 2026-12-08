@@ -76,7 +76,7 @@ function updateNpcCountermeasures(e,dt,chance=npcLureChance,sphereEscort=false){
  if(e.escortFit&&!sphereEscort)return;
  if(!['enemy','traffic','escort'].includes(e.kind)||e.dead||e.structure||e.capital)return;
  e.cmStock??=3;e.cmCooldown=Math.max(0,(e.cmCooldown||0)-dt);
- if(!e.cmStock||e.cmCooldown)return;
+ if(!e.cmStock||e.cmCooldown||e.fittingHealth?.countermeasure===0)return;
  const scripted=chance===1,spec=scripted?{...Hardware.countermeasure[0],chance}:Hardware.countermeasure.find(x=>x.id===(sphereEscort?'whitecap':'spangle'));
  const incoming=bolts.some(b=>{
   if(!countermeasureThreat(b,e))return false;

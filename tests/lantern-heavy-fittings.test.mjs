@@ -20,7 +20,7 @@ test('all four post-workshop Sturmkrone fighters show their actual lighter third
  `);
  assert.ok(run("foes.length===4&&foes.every(e=>e.lanternHeavy&&npcHullSpec(e).registry==='Valkyrie'&&e.health===870&&e.pilotLevel===4&&e.shieldType==='molecular'&&Math.abs(e.shield-123.15)<.01)"));
  assert.deepEqual([...run('m.map(m=>U.guns[m.index].registry)')],['Stealthblade Mk I','Stealthblade Mk I','rh_gun01_mark01_m3','Stealthblade Mk I Turret']);
- assert.ok(run('light.tier===3&&light.hitPoints===750&&light.powerUsage===12.45&&light.munitionHull===33.200001&&Math.abs(light.range-700)<.001&&exposed.size===7&&[...exposed.keys()].some(m=>m.key==="shield")'));
+ assert.ok(run('light.tier===3&&light.hitPoints===750&&light.powerUsage===12.45&&light.munitionHull===33.200001&&Math.abs(light.range-700)<.001&&exposed.size===9&&[...exposed.keys()].some(m=>m.key==="shield")'));
  assert.ok(run("e.scanReport.launchers.length===2&&e.scanReport.ship==='Sturmkrone'&&e.scanReport.magazines.includes('4 × ')&&e.scanReport.magazines.includes('2 × ')&&e.scanReport.magazines.includes('20 × Mooring')&&e.scanReport.magazines.includes('20 × Spangle')&&meshKeys.includes('mounted-thruster-yard')&&meshKeys.some(k=>k.startsWith('mounted-shield-molecular'))"));
 });
 test('only a station or capital draws a torpedo; hardpoint losses, missile flight and shield interlock continue from the saved attack',()=>{

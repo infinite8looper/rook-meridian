@@ -404,6 +404,10 @@ function aimSolution(e,speed=gun().projectileSpeed||600,origin=flight.pos,instan
   const fitting=wreckSelectableFittings(e).find(m=>m.key===e.trackedGun);
   if(fitting)return wreckFittingPosition(e,fitting);
  }else if(e?.trackedGun!=null){
+  if((e.trackedGun==='mine'||e.trackedGun==='countermeasure')&&e.fittingHealth?.[e.trackedGun]!==0){
+   const mount=npcDispenserMounts(e).find(m=>m.key===e.trackedGun);
+   if(mount){const pos=npcDispenserFrame(e,mount.key,mount.spec).center;return instant?pos:intercept({pos,vel:e.vel},speed,origin)}
+  }
   if(e.trackedGun==='shield'&&e.fittingHealth?.shield!==0){
    const shield=npcShieldMount(e);
    if(shield){const pos=npcShieldFrame(e,shield).center;return instant?pos:intercept({pos,vel:e.vel},speed,origin)}
