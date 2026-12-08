@@ -2,6 +2,12 @@
 
 The measurements below belong to the test runs described. Their illustrations show the corresponding gameplay in the current Pages build.
 
+### Two landings in Copperfield, December 7
+
+Fly the built gate from Eisenmark into Copperfield. Select the entry relay on the Copperfield line and press F3. A Chrome pilot covered 52.5 km through eight relays in 23.84 simulated seconds, then docked at the planetary ring. From Rift-11, the eleven relays to Ember Rest covered 75.0 km in 32.84 seconds. The releases put the two rings 1,388 and 1,125 m away respectively. The WebGL and Canvas pilots each reloaded at 2,500 m/s, kept the exact lane position, velocity and elapsed time, and continued to touchdown. A separate fixture preserved a moon selected by the pilot during the ride. Using cruise engines for the same distances took 98.48 seconds to Copperfield and 138.28 seconds to Ember Rest, with both pilots finishing at full hull.
+
+The source docking points, ring bearings and all 48 physical relays are covered by `tests/copperfield.test.mjs`. It also checks both moon clearances, port and cross-route delivery sites, and the local sky retained by an older airborne save. Both the terrain and the port views have live capture recipes. [Source system and landing ring records](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/RH03/rh03.ini)
+
 ### Ship fittings far from the system origin, December 7
 
 At 1280 × 720, draw the live Waylark and its fitted weapons in chase view with the same heading, bank, throttle, lighting and camera offset. Add a short glow and tractor shaft at fixed ship-local coordinates. Translate the ship and camera together. At the test position five Hearth radii out, 3,856 pixels used to change by more than ten channel levels. At `[933307.41,21799.67,-802412.25]` the count reached 13,524. In the repaired WebGL view the two translated frames matched the origin frame byte for byte, including the plume and beam. The buffer test covers a 3 mm offset. The images are in `dist/review/mesh-precision/`. Run the real input scenario with `node scripts/play-driver.mjs --scenario scripts/play/weapon-views.mjs --output dist/review/precision-weapon-flight` to also exercise actual guns and pickups.

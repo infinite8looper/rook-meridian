@@ -12630,12 +12630,12 @@ function fixedWreckGates(system,count){
  assert.equal(story('early'),0);assert.equal(story('late'),count);
  const surveyed=new Map(spec.ports.map(([key,...raw])=>[key,raw.map((v,i)=>v+spec.offset[i])]));
  const before=JSON.parse(story('before')),after=JSON.parse(story('after'));
- if(system==='Sigma-19'){
-  // Hiran, its gas terminal and the additional solar bodies have a separate
-  // fixed-coordinate audit. Here verify the public wreck and passage frame.
+ if(system==='Sigma-19'||system==='Stuttgart'){
+  // The expanded ports, moons and solar bodies are checked against their own
+  // charts. The original passages and the established wreck datum stay fixed.
   const shared=rows=>rows.filter(([key])=>surveyed.has(key)||key===spec.base);
   assert.deepEqual(shared(after),shared(before).map(([key,pos])=>[key,surveyed.get(key)??pos]));
-  assert.equal(after.length-before.length,20); // 16 rigs, two gas worlds and two suns.
+  assert.equal(after.length-before.length,system==='Stuttgart'?2:20);
  }else assert.deepEqual(after,before.map(([key,old])=>[key,surveyed.get(key)??old]));
  const old=game();old(`p=newPilot('free');p.system=${JSON.stringify(system)};p.port=null;p.loc={pos:[850,120,-900]};spawnLocal(true);
  const adrift=world.filter(e=>e.outerWreck).length;p.port=${JSON.stringify(spec.base)};p.loc=null;spawnLocal();

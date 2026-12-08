@@ -253,16 +253,12 @@ function saveAsterTrade(){
  const course=asterCivilianFlight()&&!p.port&&flight.localCourse,destination=course&&getE(course.destination);
  if(!p.asterTraffic&&!damaged.length&&!doors&&!visitors.length&&!destination)return;
  const state=p.asterTraffic??={heartbeat:3,next:0};
- if(destination){
-  const laneKeys=ids=>ids.map(id=>escortLaneKey(getE(id))).filter(Boolean);
-  state.course={kind:destination.kind,name:destination.name,pos:destination.pos.slice(),
-   used:laneKeys(course.used),itinerary:laneKeys(course.itinerary)};
- }else delete state.course;
+ if(destination)state.course=surveyedCourseRecord(course,destination);
+ else delete state.course;
  state.cobaltDoors=doors;state.cobaltVisitors=visitors;state.rings=damaged.map(e=>({key:gridKey(e),hull:e.laneHull,remaining:Math.max(0,(e.disabledUntil||0)-simTime)}));
  const followed=getE(transit?.formation??(flight.autoMode==='formation'?flight.auto:null));
  if(transit?.lane&&transit.e.gridRings&&asterCivilianFlight()&&(!transit.formation||followed?.asterTrade)){
-  const {e,gate,path,formation,follow,...motion}=transit;
-  state.playerRide={entry:gridKey(e),motion,velocity:flight.vel.slice()};
+  state.playerRide=surveyedRideRecord();
  }else delete state.playerRide;
  state.follow=followed?.asterTrade?[followed.asterGroup,followed.asterSlot]:null;
  state.coupled=!!(state.follow&&transit?.formation);
@@ -299,22 +295,8 @@ function restoreAsterTrade(restore,arrival){
 function resumeAsterFormation(){
  const s=p.asterTraffic;if(!s)return;
  const ride=s.playerRide,entry=gridRing(ride?.entry);
- const c=s.course;
- if(c&&asterCivilianFlight()){
-  const destinations=world.filter(e=>!e.dead&&!e.docked&&e.kind===c.kind&&e.name===c.name);
-  const destination=nearest(destinations,c.pos);
-  if(destination){
-   const laneIds=keys=>keys.map(escortRing).filter(Boolean).map(e=>e.id);
-   flight.localCourse={destination:destination.id,used:laneIds(c.used),itinerary:laneIds(c.itinerary),nextLane:entry?.id??null};
-   if(entry)focusId=entry.id;
-   else if(!transit)advanceLocalCourse();
-  }
- }
- if(entry&&!s.coupled){
-  transit={...ride.motion,e:entry,gate:entry.id};
-  flight.vel=ride.velocity.slice();flight.speed=V.len(flight.vel);flight.boost=transit.age>0;
-  return;
- }
+ if(s.course&&asterCivilianFlight())resumeSurveyedCourse(s.course,entry);
+ if(entry&&!s.coupled){resumeSurveyedRide(ride,entry);return}
  if(!s.follow)return;
  const e=world.find(q=>q.asterGroup===s.follow[0]&&q.asterSlot===s.follow[1]);
  if(!e||isHostile(e))return;

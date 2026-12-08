@@ -1077,6 +1077,12 @@ Seven more frontier worlds have distinct orbital profiles. Look down after enter
 | --- | --- |
 | ![The volcanic horizon of Silver Gate from the cockpit after the Copperfield jump](https://infinite8looper.github.io/rook-meridian/previews/rift-eleven-arrival.webp?capture=f70c9c5e3027cbd9) | ![Sunlit cloud bands of Sable Hollow beyond the cockpit glazing](https://infinite8looper.github.io/rook-meridian/previews/sable-hollow-bands.webp?capture=af38d78002e838f6) |
 
+Copperfield and Ember Rest share a 12-relay passenger line. Fly in from Eisenmark to reach Copperfield’s green and ice-covered terrain, or take the southern route from Rift-11 to the ocean at Ember Rest. The inbound lanes cover 52.5 and 75 km respectively. Select a relay and use **Dock** to ride. After release, select the planet and use **Dock** again at its landing ring. An independent pilot can save partway through the ride and Continue at the same speed.
+
+| Copperfield from the Eisenmark line | Ember Rest from the Rift-11 line |
+| --- | --- |
+| ![Copperfield's horizon and the landing ring from the cockpit after relay release](https://infinite8looper.github.io/rook-meridian/previews/copperfield-orbital-relay.webp) | ![The ocean and Ember Rest's ring from the Rift-11 passenger route](https://infinite8looper.github.io/rook-meridian/previews/ember-rest-orbital-relay.webp) |
+
 From Hollow Crown, take the outer jump hole to Uncharted Crown. Slate Beacon and Lantern Beacon share its sky. One is an ice world, the other a rocky highland world. Their landing rings are about 16 km from jump arrival. Select a planet and engage Dock to follow its ring beacon. Rook keeps a model of each world he visits in his notebook.
 
 | Low orbit over Slate Beacon | Lantern Beacon’s sunlit highlands |

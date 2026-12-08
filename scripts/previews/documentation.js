@@ -108,6 +108,17 @@ function documentationPreview(scene,pointShip){
   return ()=>renderMotorPool(0);
  }
  const frame=()=>{renderFlightFrame(1/60);updateHUD()};
+ if(scene.copperfieldPort){
+  p=newPilot('free');p.system='Stuttgart';p.port=null;spawnLocal();enterFlight();
+  const body=laneRoutePort(scene.copperfieldPort),entry=gridRing(['gate:'+scene.from+' → '+body.name,0]);
+  if(!p.copperfieldSurvey||!entry?.surveyedPath||!body.landingRing)throw Error('Missing Copperfield approach');
+  const axis=V.unit(V.sub(getE(entry.mate).pos,entry.pos));
+  flight.pos=V.sub(entry.pos,V.mul(axis,70));pointShip(axis);focusId=entry.id;keyFlight('F3',{});
+  for(let i=0;i<2400&&(transit||flight.auto);i++){worldClock+=1/30;updateFlight(1/30)}
+  if(dist(flight.pos,body.landingRing)>1750||transit)throw Error('Pilot did not leave the lane at '+body.name);
+  pointShip(V.unit(V.sub(body.landingRing,flight.pos)));focusId=body.id;flight.view='cockpit';
+  return frame;
+ }
  if(scene.furnaceArrival){
   p=newPilot('free');p.system='Omega-5';p.port=null;spawnLocal();enterFlight();
   const mouth=world.find(e=>e.kind==='hole'&&e.destination==='Omega-11');

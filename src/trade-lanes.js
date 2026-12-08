@@ -83,3 +83,27 @@ function setupAuthoredLanes(){
   }
  }
 }
+
+// Entity IDs change on Continue. Store the chart keys of the relays and the
+// named destination, including its position to distinguish repeated portals.
+function surveyedCourseRecord(course,destination){
+ const keys=ids=>ids.map(id=>escortLaneKey(getE(id))).filter(Boolean);
+ return {kind:destination.kind,name:destination.name,pos:destination.pos.slice(),
+  used:keys(course.used),itinerary:keys(course.itinerary)};
+}
+function resumeSurveyedCourse(course,entry){
+ const destination=nearest(world.filter(e=>!e.dead&&!e.docked&&e.kind===course.kind&&e.name===course.name),course.pos);
+ if(!destination)return;
+ const ids=keys=>keys.map(escortRing).filter(Boolean).map(e=>e.id);
+ flight.localCourse={destination:destination.id,used:ids(course.used),itinerary:ids(course.itinerary),nextLane:entry?.id??null};
+ if(entry)focusId=entry.id;
+ else if(!transit)advanceLocalCourse();
+}
+function surveyedRideRecord(){
+ const {e,gate,path,formation,follow,...motion}=transit;
+ return {entry:gridKey(e),motion,velocity:flight.vel.slice()};
+}
+function resumeSurveyedRide(ride,entry){
+ transit={...ride.motion,e:entry,gate:entry.id};
+ flight.vel=ride.velocity.slice();flight.speed=V.len(flight.vel);flight.boost=transit.age>0;
+}

@@ -5,6 +5,10 @@ const contract=(job,options)=>flight({job,...options});
 const story=(chapter,stage,subject,options)=>flight({chapter,stage,subject,...options});
 const expedition=(chapter,leg,subject,options)=>flight({chapter,leg,subject,...options});
 export const documentationScenes={
+ 'copperfield-orbital-relay':flight({copperfieldPort:'Stuttgart',from:'New Berlin',nativePixels:true,viewport:{width:1440,height:900}}),
+ 'ember-rest-orbital-relay':flight({copperfieldPort:'Baden-Baden',from:'Omega-11',nativePixels:true,viewport:{width:1440,height:900}}),
+ 'copperfield-concourse':{kind:'portApron',system:'Stuttgart',port:'Stuttgart',nativePixels:true,viewport:{width:1440,height:900}},
+ 'ember-rest-concourse':{kind:'portApron',system:'Stuttgart',port:'Baden-Baden',nativePixels:true,viewport:{width:1440,height:900}},
  'golden-hollow-landing-berths':flight({planetRing:'traffic',nativePixels:true,viewport:{width:1680,height:1050}}),
  'rift-11-inbound-traffic':furnaceView({furnaceArrival:true}),
  'golden-hollow-docking-clearance':flight({planetRing:'cockpit',nativePixels:true,viewport:{width:1440,height:900}}),
