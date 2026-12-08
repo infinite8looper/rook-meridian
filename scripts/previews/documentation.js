@@ -93,6 +93,15 @@ function documentationPreview(scene,pointShip){
   if(ui.querySelectorAll('button.quiet-seat').length!==count||new Set(quietOccupants().map(q=>q.seat)).size!==count)throw Error('Incomplete '+p.port+' bar population');
   return ()=>{};
  }
+ if(scene.newgatePost){
+  p=newPilot('free');p.system='Manchester';p.port=null;spawnLocal();enterFlight();
+  const post=world.find(e=>e.newgatePost&&e.companyPlatform===2);
+  if(!post)throw Error('Missing outer custody post');
+  flight.pos=mountToWorld([-13,22,-52],post.pos,V.basis(post.yaw),1);flight.vel=[0,0,0];flight.speed=flight.throttle=0;flight.view='cockpit';
+  focusId=post.id;pointShip(V.unit(V.sub(post.pos,flight.pos)));populateRiftMineCells();
+  if([...flight.riftMines].some(m=>riftMineIntruder(flight,m.pos,riftMineTriggerRadius(m))))throw Error('Observer outside swept channel');
+  showHUD();renderFlightFrame(0);return ()=>renderFlightFrame(0);
+ }
  if(scene.newgateBerths){
   p=newPilot('free');p.system='Manchester';p.port=null;spawnLocal();enterFlight();
   const prison=laneRoutePort('BPA Newgate');if(!prison?.newgatePrison)throw Error('Missing surveyed prison');

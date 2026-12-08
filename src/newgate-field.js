@@ -14,6 +14,20 @@ const newgateField={name:'Golden Harbor perimeter',pos:[3681,0,30803],r:4000,fil
 };
 function chartedNewgate(){return p.system==='Manchester'&&p.newgateFieldSurvey&&independentExtractionPilot()}
 const newgateAxis=[.5,0,-Math.sqrt(.75)];
+const newgatePostSeats=[[5268,0,27071],[6032,0,27582]];
+// Br02_small_wplatform_1/2 use the same physical seats as the corporate
+// platform. The installed Mark II cases, ammunition and armor are different.
+const newgateCannon={...companyLaser,name:'Custody platform cannon Mk II',color:'#004080',hitPoints:12312,
+ spear:{length:75,head:5,width:7.5,core:6,tip:'#004080',outer:'#004080',center:'#ffffff',tail:'#002d64'},...retailGunDamage(158)};
+const newgateSeeker={...companyMissile,name:'Custody platform seeker Mk II',hitPoints:548,...retailGunDamage(306)};
+const newgateMounts=companyMounts.map(m=>({...m,spec:m.launcher?newgateSeeker:newgateCannon}));
+function placeNewgatePolice(){
+ if(!p.newgatePostSurvey)return;
+ for(const [i,pos] of newgatePostSeats.entries()){
+  const name='Golden Harbor police post '+(i+1),saved=p.newgatePolice?.[name];
+  if(!saved?.down)add('traffic',name,pos.slice(),{newgatePost:name,faction:'Bretonia Police',...companyPlatformFit(i,saved,true)});
+ }
+}
 const newgateOuter=V.add(newgatePass.pos,V.mul(newgateAxis,2400));
 const newgateInner=V.add(newgatePass.pos,V.mul(newgateAxis,-1560));
 function newgateAlong(pos){return V.dot(V.sub(pos,newgatePass.pos),newgateAxis)}

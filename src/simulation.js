@@ -1111,6 +1111,7 @@ function hurt(e,damage,shieldDamage,kind,playerCredit=true,patrolCrossfire=false
  if(e.lensLookout||e.rift41Lookout)recordRegionalLookout(e);
  if(e.shelfBattery&&!e.rockPlatform)(p.shelfBatteries??={})[e.name]=e.health<=0?{down:true}:{health:e.health,aggressed:e.aggressed,retaliating:e.retaliating};
  if(e.spireBattery)(p.spireBatteries??={})[e.spireBattery]=e.health<=0?{down:true}:{health:e.health,shield:e.shield};
+ if(e.newgatePost&&e.health<=0)(p.newgatePolice??={})[e.newgatePost]={down:true};
  if(e.verdantBattery)(p.verdantBatteries??={})[e.verdantBattery]=e.health<=0?{down:true}:{health:e.health,shield:e.shield,aggressed:e.aggressed,retaliating:e.retaliating,...(e.fittingHealth&&{fittingHealth:{...e.fittingHealth}})};
  if(e.frostlinePlatform!=null)(p.frostlinePlatforms??={})[e.frostlinePlatform]=e.health<=0?{down:true}:{health:e.health,shield:e.shield};
  if(e.iceBattery!==undefined)(p.lanternBatteries??={})[e.iceBattery]=e.health<=0?{down:true}:{health:e.health,aggressed:e.aggressed,retaliating:e.retaliating,...(e.fittingHealth&&{fittingHealth:{...e.fittingHealth}})};

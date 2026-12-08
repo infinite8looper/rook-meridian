@@ -68,7 +68,7 @@ function contactSummary(e){
  return '<span class="eyebrow">'+esc(contactClass(e))+'</span><h2>'+esc(e.name)+'</h2><p>'+displayDistance(dist(e.ringBattery?.origin||e.pos,flight.pos))+' from your ship.</p>'+affiliation+
  button('Target status','status:'+e.id,'act primary')+button('Go to contact','goto:'+e.id,'smallBtn')+
  (e.destination||guildMoor(e)||['lane','station'].includes(e.kind)||e.kind==='planet'&&hasFixedBerth(e)?button(e.destination?'Use passage':guildMoor(e)?'Request freight mooring':'Dock','contactdock:'+e.id,'smallBtn',null,guildMoor(e)&&!dockingAllowed(e)):'')+
- (!isWalkerRig(e)&&!e.shelfBattery&&['traffic','escort'].includes(e.kind)?button('Join formation','contactwing:'+e.id,'smallBtn'):'')+button('Target only','lock:'+e.id,'smallBtn')+scanReportBody(e);
+ (!isWalkerRig(e)&&!e.shelfBattery&&!e.companyPlatform&&['traffic','escort'].includes(e.kind)?button('Join formation','contactwing:'+e.id,'smallBtn'):'')+button('Target only','lock:'+e.id,'smallBtn')+scanReportBody(e);
 }
 function contactsPage(){
  const list=bandContacts(contactBand),e=list.find(q=>q.id===navChoice)||list[0];if(e)navChoice=e.id;
@@ -108,7 +108,7 @@ function targetStatusPage(){
  if(e.destination)readings.push(['Destination',DisplayNames.text(e.destination)]);
  const readout=readings.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('');
  const controls=button('Target hull','lock:'+e.id,'smallBtn')+(hasShipManifest(e)?button(report?'Refresh scan':'Scan cargo / equipment','contactscan:'+e.id,'smallBtn','Scan selected contact within '+displayDistance(cargoScannerRange),!canScanShip(e)):'');
- const installation=armedDockSolar(e)||e.shelfBerth||e.shelfBattery||e.veil19Miner!=null||e.rift5Docks||e.cityGun!=null;
+ const installation=e.companyPlatform||armedDockSolar(e)||e.shelfBerth||e.shelfBattery||e.veil19Miner!=null||e.rift5Docks||e.cityGun!=null;
  const details=report&&installation?'<section class="status-manifest"><h3>Gun emplacements</h3>'+report.weapons.map(m=>'<p>'+esc(m.label+' · '+m.name+' · '+m.range+' m')+'</p>').join('')+'</section>':report?'<section class="status-manifest"><h3>Cargo manifest</h3><p>'+esc(scanCargoText(report))+'</p>'+[['Magazines',report.magazines],['Permit',report.borderPermit],['Drive registration',report.driveSerial],['Customs seal',report.bond]].filter(([,value])=>value).map(([label,value])=>'<p>'+label+' · '+esc(value)+'</p>').join('')+'</section>':'';
  shell('Target status / '+p.system,e.name,'<div class="status-layout"><section class="status-instrument"><header><span>'+esc(report?.ship||contactClass(e))+'</span><nav class="contact-bands" aria-label="Schematic projection">'+headings+'</nav></header>'+statusFrame()+'<dl class="status-readings">'+readout+'</dl></section><aside class="status-equipment"><h2>'+(mounts.length?'Track fitting':'Contact information')+'</h2>'+parts+(!report&&hasShipManifest(e)?'<p>Scan within '+displayDistance(cargoScannerRange)+' to resolve the fittings and read the hold.</p>':'')+details+'<div class="actions">'+controls+'</div></aside></div>');
  const host=ui.querySelector('.status-plot');if(host)paintTargetStatus(host,e,statusProjection,mounts);

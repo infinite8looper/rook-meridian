@@ -103,7 +103,7 @@ function visitStrikeCore(e,visit){
  }
 }
 function isStationRemnant(e){return !!(e.alborada||e.havenSection)}
-function hasStrikeGeometry(e){return isWalkerRig(e)||e.shelfBattery||isStationRemnant(e)||e.veilPart||e.veilFighter||e.strikeCore||e.depot||e.yardBattery&&(e.strikeRole||e.depotSlot!==undefined||e.iceBattery!==undefined||e.verdantBattery||e.spireBattery)}
+function hasStrikeGeometry(e){return isWalkerRig(e)||e.shelfBattery||isStationRemnant(e)||e.veilPart||e.veilFighter||e.strikeCore||e.depot||e.yardBattery&&(e.strikeRole||e.depotSlot!==undefined||e.iceBattery!==undefined||e.companyPlatform||e.verdantBattery||e.spireBattery)}
 function strikeContact(e,against){
  if(e.companyPlatform)return companyPlatformContact(e,against);
  if(isWalkerRig(e))return walkerRigContact(e,against);

@@ -27,8 +27,8 @@ const companyMounts=[
 const companyLights=[[6.38,6.16,.64],[-6.4,6.21,.65],[-6.4,-6.22,.65],[6.38,-6.21,.65],
  [19.70,2.07,5.24],[-19.63,2.09,5.24],[-19.63,-2.10,5.24],[19.7,-2.10,5.24]];
 
-function buildCompanyPlatform({mesh,tube,box,join,cap}){
- const skin=mesh(),steel='#646b70',dark='#363d42',rim='#959792',stripe='#b88842';
+function buildCompanyPlatform({mesh,tube,box,join,cap},post=0){
+ const skin=mesh(),steel=post===1?'#69757d':post===2?'#667178':'#646b70',dark='#363d42',rim='#959792',stripe=post?'#7793a4':'#b88842';
  // Angular cast wings and an octagonal centre section within the donor envelope.
  // Each hardpoint has its own flat mounting plate on the receiving face.
  for(const sign of [-1,1]){
@@ -53,6 +53,17 @@ function buildCompanyPlatform({mesh,tube,box,join,cap}){
   tube(skin,V.sub(m.point,V.mul(n,1.45)),m.point,1.05,.46,rim,12);
  }
  for(const [i,lamp] of companyLights.entries())box(skin,lamp,[.25,.19,.31],i<4?'#e7b24c':'#ce5543',.33);
+ if(post)for(const sign of [-1,1]){
+  const deck=sign*7.45,z=2.45;
+  tube(skin,[0,deck,z],[0,deck+sign*.08,z],1.48,1.43,'#59666a',24);
+  tube(skin,[0,deck+sign*.08,z],[0,deck+sign*.11,z],1.27,1.27,'#7f8988',24);
+  for(let j=0;j<8;j++){
+   const angle=j*Math.PI/4,x=1.36*Math.sin(angle),bz=z+1.36*Math.cos(angle);
+   tube(skin,[x,deck+sign*.08,bz],[x,deck+sign*.15,bz],.088,.075,rim,6);
+  }
+  // Serial bars face the clear end of the central access cover, away from the guns.
+  for(let j=0;j<post;j++)box(skin,[(j-.5*(post-1))*.36,deck+sign*.122,z],[.18,.015,1.45],'#dbd1af');
+ }
  return skin;
 }
 const companyBore=[.01129251,-.00122099,.15019058],companyMaxPitch=1.57077992;
@@ -63,16 +74,17 @@ function buildCompanyTurret({mesh,tube,box}){
  tube(head,[companyBore[0],companyBore[1],.04],companyBore,.085,.066,'#9d9b90',10);
  return {foot,head};
 }
-function companyPlatformFit(i,saved){
- const maxHealth=1600*6.580067/10;
- return {...saved,companyPlatform:i+1,yardBattery:true,structure:true,vesselClass:'Corporate weapons platform',model:0,r:22,scale:1,
+function companyPlatformFit(i,saved,custody=false){
+ const maxHealth=1600*(custody?2.192448:6.580067)/10;
+ return {...saved,companyPlatform:i+1,yardBattery:true,structure:true,vesselClass:custody?'Police weapons platform':'Corporate weapons platform',model:0,r:22,scale:1,
   platformGunRange:saved?.platformGunRange??companyLaser.range*1.1*(.7+.6*Math.random()),
-  pilotLevel:[11,10,11,10,10,11,11][i],yaw:companyPlatformHeadings[i]*Math.PI/180,
+  pilotLevel:custody?6:[11,10,11,10,10,11,11][i],yaw:(custody?-30:companyPlatformHeadings[i])*Math.PI/180,
   health:clamp(saved?.health??maxHealth,0,maxHealth),maxHealth,shield:0,maxShield:0,shieldType:'Armored platform',cargo:{},gunIndex:reliefGunIndex(true)};
 }
 function companyPlatformMounts(e,launchers,all){
- return companyMounts.filter(m=>m.launcher===launchers&&(all||e.fittingHealth?.[m.key]!==0));
+ return fittedPlatformMounts(e).filter(m=>m.launcher===launchers&&(all||e.fittingHealth?.[m.key]!==0));
 }
+function fittedPlatformMounts(e){return e.newgatePost?newgateMounts:companyMounts}
 function companyGunPose(e,m){
  const rot=V.basis(e.yaw,e.pitch,e.roll),base=m.base.map(a=>worldWeaponAxis(a,rot));
  const anchor=mountToWorld(m.point,e.pos,rot,1),center=V.add(anchor,V.mul(base[1],.2815));
@@ -84,8 +96,9 @@ function companyGunPose(e,m){
 }
 function visitCompanyPlatform(e,r,t=worldClock){
  const axes=V.basis(e.yaw,e.pitch,e.roll),turret=Landmarks.companyTurret();
- r.mesh('company-platform',Landmarks.companyPlatform,e.pos,1,axes,17);
- for(const m of companyMounts){
+ const serial=e.newgatePost?e.companyPlatform:0;
+ r.mesh(serial?'custody-platform-'+serial:'company-platform',()=>Landmarks.companyPlatform(serial),e.pos,1,axes,17);
+ for(const m of fittedPlatformMounts(e)){
   if(e.fittingHealth?.[m.key]===0)continue;
   const pose=companyGunPose(e,m);
   r.fitting?.(m);
@@ -106,10 +119,10 @@ function companyPlatformContact(e,against){
 }
 function companyPlatformVisible(e,pose,point){
  const offset=V.sub(point,pose.muzzle),distance=V.len(offset);
- return !orientedMeshContact(Landmarks.companyPlatform(),e.pos,V.basis(e.yaw,e.pitch,e.roll),1,pose.muzzle,V.mul(offset,1/distance),distance);
+ return !orientedMeshContact(Landmarks.companyPlatform(e.newgatePost?e.companyPlatform:0),e.pos,V.basis(e.yaw,e.pitch,e.roll),1,pose.muzzle,V.mul(offset,1/distance),distance);
 }
 function fireCompanyMount(e,m,state,pose,target,direction){
- const spec=m.spec,common={who:'enemy',source:e.id,platformSource:e.verdantBattery,mount:m.key,damage:spec.damage,
+ const spec=m.spec,common={who:'enemy',source:e.id,platformSource:e.newgatePost||e.verdantBattery,mount:m.key,damage:spec.damage,
   shieldDamage:spec.shieldDamage,ttl:spec.lifetime,col:spec.color,weaponKind:m.launcher?'explosive':spec.kind};
  if(m.launcher){
   const {vel,...motion}=missileFlight(spec,direction,null);
@@ -120,6 +133,10 @@ function fireCompanyMount(e,m,state,pose,target,direction){
  state.reload=spec.refire;state.flash=.09;
 }
 function companyTiming(e,m){
+ if(e.newgatePost){
+  const period=m.launcher?10*(.75+.5*Math.random()):0;
+  return {yaw:0,pitch:0,reload:0,period,phase:period*(Math.random()-1),burst:.8+.4*Math.random(),rest:1.6+.8*Math.random()};
+ }
  const period=m.launcher?(e.pilotLevel===10?20:15)*(.75+.5*Math.random()):.2*(.75+.5*Math.random());
  return {yaw:0,pitch:0,reload:0,period,phase:period*(Math.random()-1),burst:.5+Math.random(),rest:1+2*Math.random()};
 }
@@ -132,7 +149,7 @@ function companyFireTick(state,launcher,dt){
  return state.phase>=0&&state.fireTick;
 }
 function companyTargetKey(target){return target===flight?'pilot':combatAttackerId(target)}
-function companyAimPoint(e,target,lead,angle=(e.pilotLevel===10?5:4)*Math.PI/180,origin=e.pos,playerPower=1.1,npcPower=6){
+function companyAimPoint(e,target,lead,angle=(e.newgatePost?2:e.pilotLevel===10?5:4)*Math.PI/180,origin=e.pos,playerPower=1.1,npcPower=6){
  const speedSq=V.dot(target.vel||[0,0,0],target.vel||[0,0,0]);
  if(target===flight&&speedSq<10)return lead;
  const spread=Math.random()**(target===flight?playerPower:npcPower)*angle;
@@ -146,9 +163,10 @@ function updateCompanyPlatform(e,dt){
  const targetRange=Math.max(gunRange*1.2,1000)+22;
  e.platformScan=(e.platformScan||0)+dt;
  const scan=e.platformScan>1;if(scan)e.platformScan%=1;
- const targets=world.filter(q=>isFlightVessel(q)&&q.faction&&factionAccord(e.faction,q.faction)<=-65&&dist(e.pos,q.pos)<targetRange);
+ const hostileAt=e.newgatePost?-60:-65;
+ const targets=world.filter(q=>isFlightVessel(q)&&q.faction&&factionAccord(e.faction,q.faction)<=hostileAt&&dist(e.pos,q.pos)<targetRange);
  if(isHostile(e)&&dist(e.pos,flight.pos)<targetRange)targets.push(flight);
- for(const m of companyMounts){
+ for(const m of fittedPlatformMounts(e)){
   if(e.fittingHealth?.[m.key]===0)continue;
   const state=states[m.key]??=companyTiming(e,m),tick=companyFireTick(state,m.launcher,dt);
   state.reload=Math.max(0,state.reload-dt);state.flash=Math.max(0,(state.flash||0)-dt);
@@ -187,28 +205,32 @@ function updateCompanyPlatform(e,dt){
 }
 
 function saveCompanyPlatforms(){
- if(p.system!=='Tau-23'||!p.verdantSurvey)return;
- const ledger=p.verdantBatteries??={};
+ const custodian=chartedNewgate()&&p.newgatePostSurvey;
+ if(!custodian&&(p.system!=='Tau-23'||!p.verdantSurvey))return;
+ const ledger=custodian?(p.newgatePolice??={}):(p.verdantBatteries??={});
  for(const e of world){
   if(!e.companyPlatform||e.dead)continue;
-  if(!e.platformTurrets&&!e.scanned&&!e.fittingHealth&&!ledger[e.verdantBattery])continue;
-  ledger[e.verdantBattery]={health:e.health,damageId:e.damageId,damageContributors:e.damageContributors,aggressed:e.aggressed,
+  const key=e.newgatePost||e.verdantBattery;
+  if(!e.platformTurrets&&!e.scanned&&!e.fittingHealth&&!ledger[key])continue;
+  ledger[key]={health:e.health,damageId:e.damageId,damageContributors:e.damageContributors,aggressed:e.aggressed,
    retaliating:e.retaliating,platformGunRange:e.platformGunRange,platformScan:e.platformScan,fittingHealth:e.fittingHealth,platformTurrets:e.platformTurrets,scanned:e.scanned,scanReport:e.scanReport,trackedGun:e.trackedGun};
  }
  p.companyRounds=bolts.filter(b=>b.platformSource&&b.age<b.ttl).map(b=>{
   const {gunSpec,warhead,victim,source,decoy,...round}=b;
   return {...round,lostDecoy:!!decoy};
  });
- if(!p.companyRounds.length)delete p.companyRounds;
+ if(p.companyRounds.length)p.companyRoundSystem=p.system;
+ else {delete p.companyRounds;delete p.companyRoundSystem}
 }
 function restoreCompanyRounds(restore,arrival){
  const saved=p.companyRounds;if(!saved)return;
- delete p.companyRounds;
- if(!restore||arrival||p.system!=='Tau-23'||!p.verdantSurvey)return;
+ const system=p.companyRoundSystem||'Tau-23';delete p.companyRounds;delete p.companyRoundSystem;
+ if(!restore||arrival||p.system!==system||!(p.system==='Tau-23'&&p.verdantSurvey||chartedNewgate()&&p.newgatePostSurvey))return;
  for(const record of saved){
-  const mount=companyMounts.find(m=>m.key===record.mount);if(!mount)continue;
+  const mounts=system==='Manchester'?newgateMounts:companyMounts;
+  const mount=mounts.find(m=>m.key===record.mount);if(!mount)continue;
   const {lostDecoy,...round}=record;
-  const owner=world.find(e=>e.verdantBattery===round.platformSource);
+  const owner=world.find(e=>(e.newgatePost||e.verdantBattery)===round.platformSource);
   if(mount.launcher){
    const prey=round.platformPrey==='pilot'?flight:world.find(e=>!e.dead&&mineOwnerIdentity(e)===round.platformPrey);
    Object.assign(round,{warhead:mount.spec,victim:prey===flight?null:prey?.id,track:prey&&!lostDecoy?round.track:0});

@@ -121,6 +121,7 @@ function observeContact(e,source,system=p.system){
  if(e.veilPart&&e.kind!=='wreck')return recordObservation('installation',[system,e.name],e.name,source,{veilPart:e.veilPart},system);
  if(e.shelfBattery)return recordObservation('installation',[system,e.name],e.name,source,{shelfBattery:true,furnaceWatch:e.furnaceWatch,picket:e.picket,rockPlatform:e.rockPlatform,rockSerial:e.rockSerial},system);
  if(e.spireBattery)return recordObservation('installation',[system,e.name],e.name,source,{spireBattery:true},system);
+ if(e.newgatePost)return recordObservation('installation',[system,e.name],e.name,source,{newgatePost:e.newgatePost},system);
  if(e.verdantBattery)return recordObservation('installation',[system,e.name],e.name,source,{verdantBattery:true},system);
  if(e.iceBattery!==undefined)return recordObservation('installation',[system,e.name],e.name,source,{iceBattery:true},system);
  if(e.strikeCore){
@@ -289,6 +290,7 @@ function notebookNote(e){
  if(e.brassSpire)return 'The watchtower is easier to find than the doors. Three lamps mean someone ashore has put the kettle on. The galleries disappear straight into a cut in the basalt.';
  if(e.spireBattery)return 'Two gun crews share each marked passage. I could see the footing below the barrels before I could see the crew windows in the mist.';
  if(e.verdantGate)return 'You can make out the amber line long before you see the doors. Krell’s people built those galleries out of an old mine. Rowan and Mara have both keys to the room above the dock.';
+ if(e.newgatePost)return 'The prison watch holds the two edges of the channel. Eight police cannon cover each post. I counted two seekers, one on the deck and one underneath.';
  if(e.verdantBattery)return 'Four cannon mounts on each wing. The port missile launcher sits above the deck, and the other one hangs below.';
  if(e.hollowRelay)return 'Rowan kept the last envelope this relay sent to his father. From outside, you can see the dish turning above the sorting decks. The little amber windows belong to the receiving gallery.';
  if(e.bellStation&&e.oreChart)return 'Denny drew this on a corner of the shift map. Follow the old copper rings to the ore tip, then pick up the channel light. The coils let rocks through. A Directorate gunboat went this way with its lights down.';
@@ -508,10 +510,10 @@ function notebookModel(e,r){
  }
  // Early notebook entries kept only the installation name and survey flag.
  const oldRock=e.iceBattery?'ice':e.verdantBattery&&e.name.startsWith('Verdant lookout')?'ore':null;
- if(e.verdantBattery&&(/^(Construction|Beryllium) guard /.test(e.name))){
-  const size=.15,platform={pos:[0,0,0],yaw:0,pitch:0,roll:0};
+ if(e.newgatePost||e.verdantBattery&&(/^(Construction|Beryllium) guard /.test(e.name))){
+  const size=.15,serial=e.newgatePost?Number(e.name.split(' ').at(-1)):0,platform={newgatePost:e.newgatePost,companyPlatform:serial,pos:[0,0,0],yaw:0,pitch:0,roll:0};
   const visitor={mesh:(key,make,pos,k,axes,...material)=>r.mesh(key,make,V.mul(pos,size),k*size,axes,...material)};
-  return {mesh:Landmarks.companyPlatform(),size,position:[0,0,0],fieldOnly:true,extra:()=>visitCompanyPlatform(platform,visitor,gameClock)};
+  return {mesh:Landmarks.companyPlatform(serial),size,position:[0,0,0],fieldOnly:true,extra:()=>visitCompanyPlatform(platform,visitor,gameClock)};
  }
  if(e.rockPlatform||oldRock){
   const type=e.rockPlatform||oldRock,serial=e.rockSerial||Number(e.name.split(' ').at(-1)),size=.08;

@@ -138,7 +138,7 @@ for sector in sectors:
     if key in {"bw08", "bw09"}:
         pending.append("independent NPC ore hauls")
     if key == "br02":
-        pending.append("prison guard traffic, exterior batteries and remaining trade lanes")
+        pending.append("prison guard traffic, prisoner convoys and remaining trade lanes")
     if key == "br04":
         pending.append("other patrols and port services")
     if key == "bw10":

@@ -201,6 +201,15 @@ function renderBeams(r){
  drawSalvageTractor(r);
  // Longer, depth-tested tracers make projectile weapons readable in motion.
  for(const b of bolts){
+  const spear=b.gunSpec?.spear;
+  if(spear){
+   const axis=V.unit(b.vel),length=Math.min(spear.length,V.len(b.vel)*b.age);
+   if(length<=0)continue;
+   const tail=V.sub(b.pos,V.mul(axis,length)),tip=V.sub(b.pos,V.mul(axis,Math.min(spear.head,length)));
+   const mid=V.mix(tail,tip,.56);
+   r.beam(tail,mid,spear.tail,spear.width*.23);r.beam(mid,tip,spear.outer,spear.width*.5);
+   r.beam(mid,tip,spear.center,spear.core*.26);r.beam(tip,b.pos,spear.tip,spear.width*.33);continue;
+  }
   const tracer=b.builtGateSource&&b.gunSpec?.trail;
   if(tracer){
    if(tracer.length===2)continue;
