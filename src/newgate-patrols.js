@@ -117,12 +117,3 @@ function populateNewgateDeparture(){
  const state=p.saffronPatrols??={system:p.system,next:0,wait:{}};
  fillRegionalArrival(newgateWatchZones,state,flight.pos,drawNewgateTraffic);
 }
-function newgateSavedBerth(e){
- const visit=savedNpcBerth(e),cycle=visit&&getE(e.npcPort.port)?.shutterCycle;
- if(cycle)visit.cycle={from:cycle.from,start:cycle.start-worldClock,until:cycle.until-worldClock};
- return visit;
-}
-function restoreNewgateBerth(e,visit){
- const port=laneRoutePort('BPA Newgate');restoreNpcBerth(e,port,visit);
- if(visit.cycle){const c=visit.cycle;port.shutterCycle={from:c.from,start:worldClock+c.start,until:worldClock+c.until}}
-}

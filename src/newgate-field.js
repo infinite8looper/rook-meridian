@@ -60,7 +60,16 @@ const newgateBerths={
 };
 function newgateSlot(craft){
  const mooring=(craft===flight?ship():craft)?.mooring;
- return mooring==='large'?'D':mooring==='medium'?(craft?.harborBay%2===1?'C':'B'):'A';
+ if(mooring!=='medium')return mooring==='large'?'D':'A';
+ if(craft?.npcPort?.newgateSlot)return craft.npcPort.newgateSlot;
+ const preferred=craft?.harborBay%2===1?'C':'B';
+ if(!craft?.cedarHaul||craft.npcPort)return preferred;
+ const prison=laneRoutePort('BPA Newgate');
+ if(!prison)return preferred;
+ const occupied=slot=>(p.port===prison.name||flight.sequence?.port?.id===prison.id)&&newgateSlot(flight)===slot||
+  world.some(e=>e!==craft&&!e.dead&&e.npcPort?.port===prison.id&&e.npcPort.newgateSlot===slot);
+ const other=preferred==='B'?'C':'B';
+ return occupied(preferred)&&!occupied(other)?other:preferred;
 }
 function newgateBerth(port,craft){
  const slot=newgateSlot(craft);
@@ -178,7 +187,7 @@ function newgateHatchPlate({mesh,tri}){
 function visitNewgateHatch(port,visit){
  const frame=newgateBerth(port,{mooring:'small'}),basis=frame.basis,axis=frame.axis;
  const mouth=mountToWorld([-203.3,.25,.1],port.pos,V.basis(port.yaw),1);
- visit('custody visitor lock',Landmarks.prisonLock,mouth,1,basis);
+ visit('custody visitor lock',Landmarks.newgateLock,mouth,1,basis);
  const angle=shutterOpening(port)*Math.PI/2;
  for(const [x,y] of [[1,1],[-1,1],[-1,-1],[1,-1]]){
   const inward=V.unit(V.add(V.mul(basis[0],-x),V.mul(basis[1],-y))),tangent=V.unit(V.cross(inward,axis));

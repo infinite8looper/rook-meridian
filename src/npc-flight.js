@@ -73,6 +73,10 @@ function npcSceneryDetour(e,destination,direction,distance){
   const horizon=body.kind==='planet'&&(body.avoidRadius||radius>10000)?distance:Math.min(distance,e.cruise?650:220);
   // Freight skippers can use the space between a terminal's radial arms.
   // Reject the enclosing sphere when the fitted hull clears the approach.
+  if(body.newgatePrison&&(e.cedarHaul||e.newgateDuty)&&hit!==null&&hit<horizon){
+   const path=V.mul(direction,horizon),radius=e.r||6;
+   if(!berthBodyContact(body,(mesh,pos,basis,size)=>sweepHullSphere(mesh,pos,V.sub(pos,path),basis,size,e.pos,radius)))continue;
+  }
   if(body.saffronTerminal&&e.claimTrain&&hit!==null&&hit<horizon){
    const end=V.add(e.pos,V.mul(direction,horizon)),pose={...e,pos:end};
    const sweep=fittedShipSweep(e.pos,end,part=>visitVesselSolids(pose,part));
@@ -144,7 +148,7 @@ function updateNpcRoute(e,dt,assignedPort=null){
  const from=e.pos;
  e.vel=V.mix(e.vel||[0,0,0],V.mul(V.basis(e.yaw,e.pitch)[2],speed),1-Math.exp(-dt*2.4));e.pos=V.add(e.pos,V.mul(e.vel,dt));
  for(const body of world){
-  if(body.saffronTerminal&&e.claimTrain&&!body.dead){
+  if((body.saffronTerminal&&e.claimTrain||body.newgatePrison&&(e.cedarHaul||e.newgateDuty))&&!body.dead){
    if(dist(e.pos,body.pos)<body.r+vesselReach(e)+speed*dt){
     const sweep=fittedShipSweep(from,e.pos,part=>visitVesselSolids(e,part)),hit=berthBodyContact(body,sweep.mesh);
     if(hit){e.pos=V.mix(from,e.pos,clamp((hit.distance-.1)/(dist(from,e.pos)||1),0,1));e.vel=[0,0,0];e.cruise=false;e.cruiseCharge=0}

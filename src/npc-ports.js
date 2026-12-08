@@ -1,5 +1,8 @@
 'use strict';
 let portQueueTicket=0;
+function npcUsesExternalMoor(port,e){
+ return freightPatrolMoor(port)||isFragmentDock(port)&&externalBay(port,cobaltBaySlot(e,port))||port.newgatePrison&&newgateSlot(e)!=='A';
+}
 function portCorridorBusy(port,ship=null){
  if(freightPatrolMoor(port))return cedarCouplingBusy(port,ship);
  if(isFragmentDock(port))return cobaltCorridorBusy(port,ship);
@@ -7,6 +10,14 @@ function portCorridorBusy(port,ship=null){
  if(!ship&&guildMoor(port)&&pilotMoorOccupied(port))return true;
  const slot=port.newgatePrison?newgateSlot(ship||flight):port.planetRing?planetRingSlot(port,ship||flight):port.saffronTerminal?saffronBaySlot(port,ship||flight):null;
  const pilotSlot=port.newgatePrison?newgateSlot(flight):port.planetRing?planetRingSlot(port):port.saffronTerminal?saffronBaySlot(port):null;
+ // An exterior moor remains occupied throughout service. Its owner has
+ // to be able to leave even when a later arrival already waits for that post.
+ if(port.newgatePrison&&slot!=='A'){
+  const owner=ship?['docked','launchqueue'].includes(ship.npcPort?.phase):p.port===port.name;
+  if(owner)return false;
+  if(ship&&p.port===port.name&&pilotSlot===slot)return true;
+  if(world.some(e=>e!==ship&&!e.dead&&e.npcPort?.port===port.id&&newgateSlot(e)===slot&&['docked','launchqueue'].includes(e.npcPort.phase)))return true;
+ }
  if(port.saffronTerminal&&world.some(e=>e!==ship&&!e.dead&&e.claimArmored&&e.claimVisit?.port===port.name&&e.claimVisit.slot===slot))return true;
  if(flight.sequence?.port?.id===port.id&&(slot==null||pilotSlot===slot))return true;
  const request=flight.portRequest?.port===port.id?flight.portRequest:null;
@@ -27,7 +38,7 @@ function updatePortDeparture(dt){
  const relief=p.paleRepairs&&p.system==='California'&&p.port==='Willard Research Station';
  const silver=surveyedSilentArch()&&p.port==='Ryuku Base';
  const spire=chartedBrassSpire()&&p.port==='Kyoto Base';
- const ring=p.port&&world.find(e=>(e.planetRing||freightPatrolMoor(e))&&e.name===p.port);
+ const ring=p.port&&world.find(e=>(e.planetRing||e.newgatePrison||freightPatrolMoor(e))&&e.name===p.port);
  if(!request&&!mine&&!relief&&!spire&&!silver&&!ring)return;
  const port=request?getE(request.port):ring||(relief?defenseStation():silver?laneRoutePort('Ryuku Base'):spire?yardPort():bellPort());
  if(!port||port.name!==p.port){clearPortRequest();return;}
@@ -51,17 +62,19 @@ function setNpcBerthRoute(e,port,s){
  const route=dockingRoute(port,e);
  if(!route){e.npcPort=null;e.routePrevious=port.id;e.routeDestination=null;e.routeWait=0;return false;}
  reserveShutters(port,route.duration,route.frame.slot);
- Object.assign(s,{berthRoute:route,axis:route.frame.axis,start:e.pos.slice(),end:route.frame.inside,duration:route.duration+(isFragmentDock(port)&&externalBay(port,route.frame.slot)?freightLatchTime:0)});return true;
+ Object.assign(s,{berthRoute:route,axis:route.frame.axis,start:e.pos.slice(),end:route.frame.inside,duration:route.duration+((isFragmentDock(port)&&externalBay(port,route.frame.slot)||port.newgatePrison&&route.frame.slot!=='A')?freightLatchTime:0)});return true;
 }
 function savedNpcBerth(e){
  const visit=e.npcPort;if(!visit)return null;
- return {...visit,port:undefined,berthRoute:visit.berthRoute?{...visit.berthRoute,frame:undefined}:undefined};
+ const hub=getE(visit.port),cycle=hub?.newgatePrison&&hub.shutterCycle;
+ return {...visit,port:undefined,...(cycle?{cycle:{from:cycle.from,start:cycle.start-worldClock,until:cycle.until-worldClock}}:{}),berthRoute:visit.berthRoute?{...visit.berthRoute,frame:undefined}:undefined};
 }
 function restoreNpcBerth(e,hub,port){
  e.npcPort={...port,port:hub.id};portQueueTicket=Math.max(portQueueTicket,port.ticket||0);
  if(port.berthRoute)e.npcPort.berthRoute={...port.berthRoute,frame:berthFrame(hub,e)};
- if(port.phase==='approach'||port.phase==='launch')reserveShutters(hub,Math.max(0,port.duration-port.age),e.harborBay);
- e.docked=!freightPatrolMoor(hub)&&!(isFragmentDock(hub)&&externalBay(hub,cobaltBaySlot(e,hub)))&&['docked','launchqueue'].includes(port.phase);
+ if(hub.newgatePrison&&port.cycle){const c=port.cycle;hub.shutterCycle={from:c.from,start:worldClock+c.start,until:worldClock+c.until}}
+ else if(port.phase==='approach'||port.phase==='launch')reserveShutters(hub,Math.max(0,port.duration-port.age),hub.newgatePrison?newgateSlot(e):e.harborBay);
+ e.docked=!npcUsesExternalMoor(hub,e)&&['docked','launchqueue'].includes(port.phase);
 }
 function startNpcPortVisit(e,port){
  if(e.patrol||e.mission&&!e.lanternGuide||!['station','planet'].includes(port.kind))return false;
@@ -74,7 +87,8 @@ function queueNpcBerth(e,port,committed=false){
  if(isFragmentDock(port)){if(e.mooring==='large'&&!port.rift5Docks)return false;assignCobaltBay(port,e)}
  if(port.planetRing&&e.harborDestination!==port.id)nominatePlanetRing(port,e);
  if(port.saffronTerminal)assignSaffronBay(port,e);
- e.npcPort={ticket:++portQueueTicket,port:port.id,committed,phase:'approach',age:0,duration:3.5,axis,start:e.pos.slice(),end:V.add(port.pos,V.mul(axis,port.r*.25)),velocity:(e.vel||[0,0,0]).slice(),yaw:e.yaw||0,pitch:e.pitch||0,roll:e.roll||0};
+ const berthSlot=port.newgatePrison?{newgateSlot:newgateSlot(e)}:{};
+ e.npcPort={...berthSlot,ticket:++portQueueTicket,port:port.id,committed,phase:'approach',age:0,duration:3.5,axis,start:e.pos.slice(),end:V.add(port.pos,V.mul(axis,port.r*.25)),velocity:(e.vel||[0,0,0]).slice(),yaw:e.yaw||0,pitch:e.pitch||0,roll:e.roll||0};
  if(portCorridorBusy(port,e))e.npcPort.phase='queue';else if(!setNpcBerthRoute(e,port,e.npcPort))return false;
  if(flight.auto===e.id&&flight.autoMode==='formation'){manualFlight();flight.throttle=0;notify('Formation leader docking · request your own clearance');}
  e.routeWait=6;e.cruise=false;e.cruiseCharge=0;return true;
@@ -108,10 +122,10 @@ function updateNpcPort(e,dt){
   else if(e.shelfRole==='trader')e.cargo=shelfFreight(e.shelfSlot,U.ships[e.hullIndex].cargo,true);
   else npcCargo(e);
   const berth=s.berthRoute?.frame,start=berth?berth.inside:V.add(port.pos,V.mul(s.axis,port.r*.25));Object.assign(s,{phase:'launch',age:0,duration:3,start,end:berth?berth.exit:V.add(port.pos,V.mul(s.axis,port.r+145)),velocity:[0,0,0],yaw:Math.atan2(s.axis[0],s.axis[2]),pitch:Math.asin(s.axis[1]),roll:berth?deckRoll(berth.basis):0});if(hasShutters(port)||berth?.newgateSlot==='A'){s.launchDelay=(port.newgatePrison?10/3:port.planetRing?planetRingTravel:isFragmentDock(port)?fragmentShutterTime(port):shutterTravelTime)*(1-shutterOpening(port,berth?.slot));s.duration+=s.launchDelay;reserveShutters(port,s.duration,berth?.slot);}
-  if(freightPatrolMoor(port)||isFragmentDock(port)&&externalBay(port,cobaltBaySlot(e,port))){s.duration=7.15+freightLatchTime;s.yaw+=Math.PI;s.pitch=-s.pitch;s.roll=-s.roll}
+  if(npcUsesExternalMoor(port,e)){s.duration=7.15+freightLatchTime;s.yaw+=Math.PI;s.pitch=-s.pitch;s.roll=-s.roll}
   e.pos=start;e.yaw=s.yaw;e.pitch=s.pitch;e.roll=s.roll;e.docked=false;return true;
  }
- if((freightPatrolMoor(port)||isFragmentDock(port)&&externalBay(port,cobaltBaySlot(e,port)))&&s.phase==='launch'){
+ if(s.phase==='launch'&&npcUsesExternalMoor(port,e)){
   const b=s.berthRoute.frame,q=clamp((s.age-freightLatchTime)/(s.duration-freightLatchTime),0,1),turn=smoothStep(clamp((q-.36)/.5,0,1));
   e.pos=V.mix(s.start,s.end,smoothStep(q));e.vel=V.mul(V.sub(s.end,s.start),6*q*(1-q)/(s.duration-freightLatchTime));
   e.yaw=Math.atan2(-b.axis[0],-b.axis[2])+Math.PI*turn;e.pitch=Math.asin(b.axis[1])*(2*turn-1);e.roll=(2*turn-1)*deckRoll(b.basis);
@@ -122,6 +136,6 @@ function updateNpcPort(e,dt){
  const pose=npcPortPose(s,s.age),heading=V.mul(s.axis,s.phase==='approach'?-1:1),blend=smoothStep(Math.min(1,s.age/1.5));
  e.pos=pose.pos;e.vel=pose.vel;e.yaw=s.yaw+normAngle(Math.atan2(heading[0],heading[2])-s.yaw)*blend;e.pitch=s.pitch+(Math.asin(clamp(heading[1],-1,1))-s.pitch)*blend;e.roll=s.phase==='launch'?s.roll:s.roll*(1-blend);
  }
- if(s.age>=s.duration){if(s.phase==='approach'){s.phase='docked';s.age=0;s.duration=e.thetaJob||e.hudsonOrder?.gate==='Bering'||e.cedarHaul?20+Math.floor(Math.random()*11):e.gikkaTrade?.dwell??6;e.docked=!freightPatrolMoor(port)&&!(isFragmentDock(port)&&externalBay(port,cobaltBaySlot(e,port)));e.vel=[0,0,0];if(focusId===e.id)focusId=null;if(flight.auto===e.id)manualFlight();}else{e.npcPort=null;e.routeWait=0;e.routePrevious=port.id;e.routeDestination=null;e.routeLaneUsed=[];}}
+ if(s.age>=s.duration){if(s.phase==='approach'){s.phase='docked';s.age=0;s.duration=e.thetaJob||e.hudsonOrder?.gate==='Bering'||e.cedarHaul?20+Math.floor(Math.random()*11):e.gikkaTrade?.dwell??6;e.docked=!npcUsesExternalMoor(port,e);e.vel=[0,0,0];if(focusId===e.id)focusId=null;if(flight.auto===e.id)manualFlight();}else{e.npcPort=null;e.routeWait=0;e.routePrevious=port.id;e.routeDestination=null;e.routeLaneUsed=[];}}
  return true;
 }
