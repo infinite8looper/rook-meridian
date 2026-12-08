@@ -388,7 +388,7 @@ function dockingRoute(port,craft){
  const approachClearance=port.cedarRetreat?78:port.orbitalChart?.body??(frame.body+dist(frame.origin,port.pos));
  const orbit=Math.max(frame.mouthRadius+45,approachClearance+24);
  const outboundTurn=(port.lensDocks||port.rift5Docks||port.veil19Miner!=null)&&angle>.05;
- const stagedEntry=isFragmentDock(port)||port.berylRig;
+ const stagedEntry=isFragmentDock(port)||surveyedOreMoor(port);
  const stand=outboundTurn?Math.max(frame.mouthRadius,orbit):stagedEntry?frame.mouthRadius:onAxis?radius:close?Math.max(radius,frame.mouthRadius+10):orbit;
  const arcTime=(stagedEntry?dist(arcStart,frame.exit)<.1:onAxis)?0:Math.max(1.1,Math.max(radius,stand)*angle/(frame.planet?140:76),Math.abs(radius-stand)/58);
  const startFinal=stagedEntry?frame.exit:onAxis?arcStart:V.add(frame.origin,V.mul(axis,stand)),remaining=dist(startFinal,frame.inside);

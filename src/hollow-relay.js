@@ -50,7 +50,7 @@ function hollowMinerals(zone,rand,amount,good,clearings){
  for(let i=0;i<amount;i++){
   const x=(rand()*2-1)*axes[0],y=(rand()*2-1)*axes[1],z=(rand()*2-1)*axes[2];
   const at=V.add(pos,[cos*x-sin*z,y,sin*x+cos*z]),r=12+rand()**2*65;
-  if(zoneDepth(zone,at)<.16||clearings.some(c=>insideHollowClearing(at,r,hollowClearings[c])))continue;
+  if(excavatorMoorOccupied(at,r)||zoneDepth(zone,at)<.16||clearings.some(c=>insideHollowClearing(at,r,hollowClearings[c])))continue;
   if(world.some(e=>['rock','station','planet','gate','hole','lane'].includes(e.kind)&&dist(e.pos,at)<r+e.r+150))continue;
   const carbon=good==='Hydrocarbons';
   add('rock',carbon?'Carbon-rich ice':good==='Oxygen'?'Oxygen-bearing ice':'Water ice',at,{ice:!carbon,fieldRock:true,scale:r,r,model:i%12,yaw:rand()*6,spin:rand()*.025,good,ore:2});

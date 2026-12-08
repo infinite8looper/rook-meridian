@@ -1510,7 +1510,10 @@
       if(geology){
         const seam=5*y+2.1*z+.65*Math.sin(x*4.8+phase)+Math.sin(z*9+y*3)*.18;
         const bands=.5+.5*Math.sin(16*seam+phase),metal=Math.max(0,1-Math.abs(Math.sin(5.5*seam))/.34)**2;
-        if(geology==='lava'){
+        if(geology==='carbon ice'){
+          const ice=mix('#607786','#bfd1d5',bands*.83),vein=Math.max(0,1-Math.abs(Math.sin(seam*3.3))/.44);
+          pigment=mix(ice,'#33393c',vein*.86);
+        }else if(geology==='lava'){
           const scorch=mix('#332e32','#795344',bands*.72);
           pigment=mix(scorch,'#b1744c',metal*.65);
         }else{

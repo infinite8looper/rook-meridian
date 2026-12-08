@@ -18,8 +18,47 @@ const walkerBuildings=[
 ];
 const walkerDeckSeats=Array.from({length:7},(_,i)=>{const a=i*Math.PI*2/7;return [24*Math.sin(a),7,24*Math.cos(a)]});
 const minerShoulder=54,minerForearm=62;
-function guildMoor(e){return !!e?.berylRig||e?.walkerRig!=null&&e.walkerRig<4}
-function dockedWalkerRig(){return (p.system==='Omega-7'||p.system==='Tau-23')&&p.port&&world.find(e=>guildMoor(e)&&e.name===p.port)}
+function guildMoor(e){return surveyedOreMoor(e)||e?.walkerRig!=null&&e.walkerRig<4}
+function dockedWalkerRig(){return (p.system==='Omega-7'||p.system==='Tau-23'||p.system==='Tau-29')&&p.port&&world.find(e=>guildMoor(e)&&e.name===p.port)}
+const excavatorMoorPoints={
+ medium:{mount:[.154328,.578537,115.852715],inner:416.887482,outer:469.377960},
+ large:{mount:[.154333,130.884949,115.852715],inner:419.527496,outer:472.296906}
+};
+function mineTransferProduct(system,name){
+ if(system==='Tau-23'&&berylExtractors.some(s=>s.name===name))return 'Beryllium';
+ if(system==='Tau-29')return drift29Extractors.find(s=>s.name===name)?.product;
+}
+function surveyedOreMoor(e){return !!(e?.berylRig||e?.hollowRig)}
+function addFreightExcavator(site,operator,geology,faceName){
+ const [pitch,yaw,roll]=site.angles.map(a=>a*Math.PI/180);
+ const face=add('rock',site.name+' · '+faceName,site.face.slice(),{
+  ...geology,walkerOutcrop:true,ore:0,hp:Infinity,r:30,scale:30,spin:0,shelfPitch:pitch,yaw,roll});
+ const rig=add('traffic',site.name,site.pos.slice(),{
+  ...operator,walkerFaceId:face.id,vesselClass:'Excavator',structure:true,yardBattery:true,model:0,scale:1,r:350,
+  yaw:site.yaw*Math.PI/180,health:10000,maxHealth:10000,shield:0,gunIndex:reliefGunIndex(true),retaliating:!!p.walkerAggression?.[site.name]});
+ rig.cutterSeats=walkerCutSeats(rig,face);
+}
+function excavatorMoorFrame(port,craft){
+ const spec=excavatorMoorPoints[craft.mooring]||excavatorMoorPoints.medium,basis=V.basis(port.yaw),axis=basis[2];
+ const mouth=mountToWorld(spec.mount,port.pos,basis,1),socket=freightSocket(craft);
+ const offset=V.sub(V.mul(basis[0],socket.seat[0]),V.mul(basis[1],socket.seat[1]));
+ const at=z=>V.add(mouth,V.mul(axis,z-spec.mount[2]));
+ return {planet:false,basis,axis,origin:mouth,mouth,body:port.r,mouthRadius:spec.outer-spec.mount[2],
+  inside:V.add(V.add(mouth,V.mul(axis,socket.reach)),offset),entry:at(spec.inner),exit:at(spec.outer),
+  bound:5,scale:1,mesh:null,key:'surveyed excavation freight moor'};
+}
+function excavatorMoorOccupied(pos,r){
+ const sites=p.system==='Tau-29'&&p.drift29ExtractionSurvey?drift29Extractors:p.system==='Tau-23'&&p.berylExtractionSurvey?berylExtractors:null;
+ if(!sites)return false;
+ // The fixed face is real; drifting chips should not materialize in it, a
+ // ship on the freight axis, or through the moving cutter machinery.
+ return sites.some(s=>{
+  if(dist(pos,s.pos)<164+r||dist(pos,s.face)<30+r)return true;
+  const basis=V.basis(s.yaw*Math.PI/180);
+  return Object.values(excavatorMoorPoints).some(q=>segmentGap(
+   mountToWorld(q.mount,s.pos,basis,1),mountToWorld([q.mount[0],q.mount[1],q.outer],s.pos,basis,1),pos)<12+r);
+ });
+}
 const freightSockets=new WeakMap(),freightLatchTime=.95;
 function freightSocket(craft){
  const mesh=shipMesh(craft.model),scale=craft.scale||pilotHullScale;
@@ -39,7 +78,7 @@ function freightSocket(craft){
  return fittings.get(scale);
 }
 function walkerMoorFrame(port,craft=ship()){
- if(port.berylRig)return berylMoorFrame(port,craft);
+ if(surveyedOreMoor(port))return excavatorMoorFrame(port,craft);
  const basis=V.basis(port.yaw,port.pitch,port.roll),side=craft.mooring==='large'?1:-1;
  const mouth=mountToWorld([side*20,-3,68.2],port.pos,basis,1),axis=basis[2];
  const socket=freightSocket(craft),nose=socket.reach;
@@ -49,6 +88,7 @@ function walkerMoorFrame(port,craft=ship()){
   bound:6,scale:1,mesh:null,key:'external freight moor'};
 }
 function walkerTransferCamera(port){
+ if(port.hollowRig)return drift29TransferCamera(port);
  if(port.berylRig)return berylTransferCamera(port);
  const b=V.basis(port.yaw,port.pitch,port.roll),side=ship().mooring==='large'?1:-1;
  const eye=mountToWorld([side*43,9,90],port.pos,b,1),at=mountToWorld([side*18,-4,62],port.pos,b,1);
@@ -59,7 +99,8 @@ function renderWalkerTransfer(port,dt){
  const frame=walkerMoorFrame(port),b=frame.basis,axis=V.mul(frame.axis,-1);
  Object.assign(flight,{pos:frame.inside.slice(),yaw:Math.atan2(axis[0],axis[2]),pitch:Math.asin(axis[1]),roll:-deckRoll(b),
   direction:[V.mul(b[0],-1),b[1],axis],vel:[0,0,0],speed:0,throttle:0});
- renderWorld(walkerTransferCamera(port),true,r=>drawPilotHull(r));
+ const camera=port.hollowRig&&lastPortTab==='cutWindow'?drift29CutterCamera(port):walkerTransferCamera(port);
+ renderWorld(camera,true,r=>drawPilotHull(r));
 }
 function walkerJawClosure(e,side){
  const train=side<0?claimMoorOwner(e,0):null;
@@ -86,12 +127,13 @@ function visitWalkerJaws(e,r,basis){
  }
 }
 function showWalkerMoor(port,tab){
- const view=tab==='moorWindow';mode='station';page='station';lastPortTab=view?'moorWindow':'market';
+ const cutting=!!port.hollowRig&&tab==='cutWindow',view=cutting||tab==='moorWindow';mode='station';page='station';lastPortTab=view?tab:'market';
  const tabs='<nav class="tabs">'+button('Commodity exchange','dock:market',view?'tab':'tab active')+button('Transfer camera','dock:moorWindow',view?'tab active':'tab')+'</nav>';
- const body=view?'':counterBody('goods'),foot=esc(ship().name)+' · '+esc(ship().mooring)+' mooring · '+esc(walkerWorkOrder(port));
+ const body=view?'':counterBody('goods'),foot=(port.hollowRig?esc(DisplayNames.text(port.faction))+' · '+(port.walkerMineral==='Water'?'Melt skid':'Carbon separator')+' · ':'')+esc(ship().name)+' · '+esc(ship().mooring)+' mooring · '+esc(walkerWorkOrder(port));
  if(view){
   setBackdrop('');overlay.style.display='none';ui.className='hearth-meeting';
-  ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Transfer camera</span><h1>'+esc(port.name)+'</h1></div></header><nav class="wager-windows">'+button('Commodity exchange','dock:market','act')+button('Release mooring','launch','act primary')+'</nav>';ensurePadFocus();
+  const angle=port.hollowRig?button(cutting?'Freight coupling':'Cutter watch','dock:'+(cutting?'moorWindow':'cutWindow'),'act'):'';
+  ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+(cutting?'Cutter watch':'Transfer camera')+'</span><h1>'+esc(port.name)+'</h1></div></header><nav class="wager-windows">'+angle+button('Commodity exchange','dock:market','act')+button('Release mooring','launch','act primary')+'</nav>';ensurePadFocus();
  }else{shell('Freight transfer',port.name,body,foot,tabs,'');overlay.style.display='none';mountViewer()}
  renderWalkerTransfer(port,0);
 }
@@ -140,14 +182,14 @@ function visitWalkerRig(e,r,basis,t=miningClock(e)){
  if(e.walkerPlatform){r.mesh('walker service deck',Landmarks.walkerServiceDeck,e.pos,1,basis,23);drawDefenseBattery(e,r,t);return}
  r.mesh('walker excavator '+e.walkerRig,()=>Landmarks.walkerMiner(e.walkerRig),e.pos,1,basis,23);
  if(e.furnaceMiner)r.mesh('furnace assay hoppers',Landmarks.assayHoppers,e.pos,1,basis,23);
- if(guildMoor(e)&&!e.berylRig)visitWalkerJaws(e,r,basis);
+ if(guildMoor(e)&&!surveyedOreMoor(e))visitWalkerJaws(e,r,basis);
  for(const arm of walkerArms(e,t,basis)){
   const a=lookAt(arm.root,arm.joint).basis,b=lookAt(arm.joint,arm.tip).basis;
   r.mesh('miner link upper',()=>Landmarks.miningLink(minerShoulder),arm.root,1,a,23);
   r.mesh('miner link lower',()=>Landmarks.miningLink(minerForearm),arm.joint,1,b,23);
   const spin=V.basis(0,0,e.cutterSeats?(t*2.6+e.walkerRig)*arm.side:0).map(axis=>worldWeaponAxis(axis,b));
   r.mesh('miner cutter head',Landmarks.miningCutter,arm.tip,1,spin,23);
-  if(e.furnaceMiner&&r.glow){
+  if((e.furnaceMiner||e.hollowRig)&&r.glow){
    const hopper=mountToWorld([arm.side*15,-6,-36],e.pos,basis,1);
    // Stagger the fines so the two intake streams follow their own cutter's stroke.
    for(let j=0;j<8;j++){
@@ -157,7 +199,7 @@ function visitWalkerRig(e,r,basis,t=miningClock(e)){
     const grain=V.mix(arm.tip,hopper,travel);
     const arc=Math.sin(travel*Math.PI);
     const pos=V.add(grain,V.add(V.mul(basis[1],arc*(2+j%3)),V.mul(basis[0],arc*Math.sin(j*2)*1.4)));
-    r.glow(pos,j%3?'#905847':'#b8a180',(.23+.25*arc)*bite);
+    r.glow(pos,e.hollowRig?(j%3?'#64777a':'#b6c8c9'):(j%3?'#905847':'#b8a180'),(.23+.25*arc)*bite);
    }
   }
   if(r.glow&&e.cutterSeats&&arm.beat>.34&&arm.beat<.67){
@@ -171,7 +213,8 @@ function visitWalkerRig(e,r,basis,t=miningClock(e)){
   }
  }
  drawDefenseBattery(e,r,t);
- if(r.glow&&((t+e.walkerRig*.35)%2.7)<.26)r.glow(mountToWorld([-6,33.5,18],e.pos,basis,1),'#e7ece0',1.2);
+ if(e.hollowRig)drawDrift29RunningLights(e,r,basis,t);
+ else if(r.glow&&((t+e.walkerRig*.35)%2.7)<.26)r.glow(mountToWorld([-6,33.5,18],e.pos,basis,1),'#e7ece0',1.2);
 }
 function walkerRigContact(e,against){
  let first=null;const b=V.basis(e.yaw,e.pitch,e.roll);
@@ -222,7 +265,7 @@ const furnaceShiftRadio={
  warning:'Ease off that trigger. My sister is changing the filters under the bridge.',
  hostile:'You put a round through the dust line. Stay clear while I get her inside.'
 };
-function walkerShift(e){if(e.berylRig)return berylShift;if(e.furnaceMiner)return furnaceShiftRadio;return walkerShiftRadio[e.walkerPlatform||e.walkerRig>=6?2:e.walkerRig>=4?1:0]}
+function walkerShift(e){if(e.hollowRig)return e.walkerMineral==='Water'?juniperShift:drift29Shift;if(e.berylRig)return berylShift;if(e.furnaceMiner)return furnaceShiftRadio;return walkerShiftRadio[e.walkerPlatform||e.walkerRig>=6?2:e.walkerRig>=4?1:0]}
 function angerWalkerRig(e){
  if(!e.retaliating){e.retaliating=true;(p.walkerAggression??={})[e.name]=true;const crew=walkerShift(e);say(crew.warning,crew.speaker,1)}
 }
@@ -238,7 +281,7 @@ function hailWalkerRig(e){
  const history=p.walkerHails??={},visits=history[e.name]||0;
  const key=visits%2?'lead':e.walkerPlatform?'platform':e.cutterSeats?e.walkerMineral.toLowerCase():'tender';
  say(crew[key],crew.speaker,1);
- const lead=e.furnaceMiner||e.berylRig?e.name:crew.speaker;
+ const lead=e.furnaceMiner||surveyedOreMoor(e)?e.name:crew.speaker;
  if(key==='lead'&&!p.walkerLeads?.[lead]){
   (p.walkerLeads??={})[lead]=true;log(crew.speaker+' aboard '+e.name+' · '+crew.lead);
  }

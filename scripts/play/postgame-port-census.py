@@ -135,7 +135,7 @@ for sector in sectors:
         pending.append("original unmoorable excavation satellite")
     if key == "li01":
         pending.append("separate scripted Badlands lock pair")
-    if key == "bw08":
+    if key in {"bw08", "bw09"}:
         pending.append("independent NPC ore hauls")
     if key in {"ew05", "ew06"}:
         pending.append("ordinary encounter frequency and room services")

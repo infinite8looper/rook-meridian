@@ -1,5 +1,5 @@
 'use strict';
-function portOwner(port){const name=typeof port==='string'?port:port?.name;if(p?.system==='Tau-23'&&berylExtractors.some(e=>e.name===name))return 'Bretonia Mining and Manufacturing';return sys().ports?.find(o=>o.name===name)?.owner||campaignPortRecords().find(o=>o.name===name)?.owner||sys().house}
+function portOwner(port){const name=typeof port==='string'?port:port?.name;const mined=mineTransferProduct(p?.system,name);if(mined)return drift29Owners[mined]||'Bretonia Mining and Manufacturing';return sys().ports?.find(o=>o.name===name)?.owner||campaignPortRecords().find(o=>o.name===name)?.owner||sys().house}
 // Direct, one-hop sympathy from the faction ledger. Never recursively amplify a change.
 // The four house keys are older save records: they share a quarter of a change with their members.
 const factionFamilies={

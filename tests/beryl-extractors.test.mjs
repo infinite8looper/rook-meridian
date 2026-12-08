@@ -19,8 +19,8 @@ test('both Beryl Works mine their own fixed face and publish the correct two fre
  assert.ok(run(`world.filter(e=>e.berylRig).length===2&&[1,2].every(n=>{
   const e=works(n),s=berylExtractors[n-1],face=world.find(q=>q.id===e.walkerFaceId),basis=V.basis(s.yaw*Math.PI/180);
   if(!close(e.pos,s.pos)||!close(face.pos,s.face)||!e.cutterSeats||e.cutterSeats.length!==2)return false;
-  return ['medium','large'].every(role=>{freight(role);const h=berthFrame(e),m=berylMoorPoints[role],pose=z=>mountToWorld([m.mount[0],m.mount[1],z],s.pos,basis,1);
-   return dockingAllowed(e)&&close(h.origin,pose(m.mount[2]))&&close(h.entry,pose(m.inner))&&close(h.exit,pose(m.outer))&&berylMoorOccupied(h.entry,3);
+  return ['medium','large'].every(role=>{freight(role);const h=berthFrame(e),m=excavatorMoorPoints[role],pose=z=>mountToWorld([m.mount[0],m.mount[1],z],s.pos,basis,1);
+   return dockingAllowed(e)&&close(h.origin,pose(m.mount[2]))&&close(h.entry,pose(m.inner))&&close(h.exit,pose(m.outer))&&excavatorMoorOccupied(h.entry,3);
   });
  })`));
  assert.ok(run(`p.ship=0;[1,2].every(n=>{const e=works(n);focusId=e.id;keyFlight('F3',{});return !dockingAllowed(e)&&!flight.auto&&!flight.sequence})`));

@@ -1,6 +1,6 @@
 # Post-campaign ports and passages
 
-Free Flight and a completed Hollow Choir pilot each instantiate all **166 named retail port identities and all 220 directed ordinary intersystem passages**. Counting named bases alone concealed a practical gap. Several source mining ships share one anonymous base record but provide physically separate freight berths. **22 of 57** such installations now have a corresponding player moor at the surveyed position. The 35 remaining sites are identified below. [Retail universe registry](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/universe.ini) · [Passage survey](PASSAGE-SURVEY.md)
+Free Flight and a completed Hollow Choir pilot each instantiate all **166 named retail port identities and all 220 directed ordinary intersystem passages**. Counting named bases alone concealed a practical gap. Several source mining ships share one anonymous base record but provide physically separate freight berths. **27 of 57** such installations now have a corresponding player moor at the surveyed position. The 30 remaining sites are identified below. [Retail universe registry](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/universe.ini) · [Passage survey](PASSAGE-SURVEY.md)
 
 ## Drift-23 beryllium transfer
 
@@ -11,6 +11,22 @@ Beryllium is the sole export, at 0.1 of its base price. The operators bid ten ti
 ![A Capstan at Beryl Works One after buying ore](https://infinite8looper.github.io/rook-meridian/previews/drift-23-ore-transfer.webp)
 
 In compiled Chrome, the Capstan crossed from Drift-31 and covered 25.46 km from the receiving gate. The local Ports chart issued the mooring order from the receiving gate. A full page reload two seconds into final approach restored the same pilot position and elapsed docking time. The counter delivered one unit for 12 credits and O recorded ten guns on departure. An independent Anvil Expedition flight bought the same cargo at Works Two after reloading its upper moor. Older airborne saves take the new survey after a clean return to the system. The hull and machinery are project-authored reconstructions. The crew’s outgoing ore shipments and detailed original turret articulation still need comparison.
+
+## Drift-29 carbon and water works
+
+Five excavators line the two original buoy chains. Carbon Works Two and Four sit 1,500 m apart. Their two tank banks occupy the gap. In the western methane field, Juniper Water Five, Six and Seven follow a northeast line through three separate ice faces. Each pilot approaches the medium or large aft socket for their hull. In the transfer camera, choose **Cutter watch** to see the two heads reaching their own rock. Return to **Freight coupling** to inspect the transfer. [Eastern installations and storage](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BW09/bw09.ini#L942-L989) · [Western installations](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BW09/bw09.ini#L1081-L1125) · [Five ice-carbon faces](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BW09/bw09.ini#L3115-L3143)
+
+| Live camera | Product and operator |
+| --- | --- |
+| [Carbon Two freight coupling](https://infinite8looper.github.io/rook-meridian/previews/drift-29-transfer-2.webp) | Hydrocarbons, eastern works |
+| [Carbon Four cutter watch](https://infinite8looper.github.io/rook-meridian/previews/drift-29-transfer-4.webp) | Hydrocarbons, eastern works |
+| [Juniper Five cutter watch](https://infinite8looper.github.io/rook-meridian/previews/drift-29-transfer-5.webp) | Water, western works |
+| [Juniper Six freight coupling](https://infinite8looper.github.io/rook-meridian/previews/drift-29-transfer-6.webp) | Water, western works |
+| [Juniper Seven freight coupling](https://infinite8looper.github.io/rook-meridian/previews/drift-29-transfer-7.webp) | Water, western works |
+
+All five original hulls carry the same `mining_co_02` fit. Each rebuilt gun sits in a physical collar at its original compound coordinate, including the two inverted bow fittings and both stern guns beside the pump housing. Four white running lights rise and fall independently on 1.8–2.2 s cycles. The remaining two shine steadily. The cedar-colored carbon separators and the water operators’ pale melt cartridges are original designs. Both arrangements preserve the retail sockets, cutter and intake functions. [Utility compound](https://github.com/HeIIoween/opensirius/blob/59ea961ad227433e8b51f8dff6d39c17fcba8250/DATA/SHIPS/UTILITY/MINING/mining.cmp) · [Mining loadout](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SOLAR/loadouts.ini#L5522-L5550) · [Light equipment](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/light_equip.ini) · [Lamp clock](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/freelancer/Client/flash_light.cpp#L149-L166)
+
+The native post-campaign Capstan entered from Drift-31. In one uninterrupted itinerary it selected all five destinations through the Ports chart, bought three Water at 3 credits each and two Hydrocarbons at 4 each, and kept its 485 hull. Two cold Continues resumed precise docking time, pose and velocity. An independent direct flight covered 54.43 km to Carbon Four and reproduced the 4-credit purchase and ten-gun installation scan. The eastern operators pay ten times base for water and oxygen. The ice works have no special oxygen bid. A sixth retail mining ship attached to the eastern station has no docking spheres or commodity address. Regional NPC ore shipments and original turret targeting skill remain open. [Retail market schedule](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/market_commodities.ini#L2495-L2516) · [Carbon counter](https://infinite8looper.github.io/rook-meridian/previews/drift-29-carbon-exchange.webp) · [Water counter](https://infinite8looper.github.io/rook-meridian/previews/drift-29-water-exchange.webp)
 
 ## How to read and regenerate the census
 
@@ -57,7 +73,7 @@ The three numbers in **Encounters / fields / wrecks** count original zones decla
 | Veil-17 (BW06) | 2/2 | 4/4 | 0/0 | 44 / 1 / 2 | port services and traffic |
 | Veil-19 (BW07) | 2/2 | 6/6 | 16/16 | 73 / 1 / 3 | port services and traffic |
 | Drift-23 (BW08) | 3/3 | 4/4 | 2/2 | 55 / 8 / 2 | independent NPC ore hauls |
-| Drift-29 (BW09) | 3/3 | 4/4 | 0/5 | 77 / 7 / 0 | 5 mining installations |
+| Drift-29 (BW09) | 3/3 | 4/4 | 5/5 | 77 / 7 / 0 | independent NPC ore hauls |
 | Drift-31 (BW10) | 2/2 | 5/5 | 0/4 | 72 / 1 / 2 | 4 mining installations |
 | Drift-37 (EW01) | 2/2 | 2/2 | 0/0 | 46 / 3 / 2 | port services and traffic |
 | Hollow Dusk (EW02) | 1/1 | 2/2 | 0/0 | 16 / 1 / 4 | port services and traffic |
@@ -67,7 +83,7 @@ The three numbers in **Encounters / fields / wrecks** count original zones decla
 | Hollow Crown (HI02) | 2/2 | 3/3 | 0/0 | 51 / 4 / 17 | port services and traffic |
 | Uncharted Dawn (EW05) | 0/0 | 1/1 | 0/0 | 1 / 0 / 0 | ordinary encounter frequency and room services |
 | Uncharted Crown (EW06) | 2/2 | 1/1 | 0/0 | 1 / 1 / 0 | ordinary encounter frequency and room services |
-| **47 ordinary systems** | 166/166 | 220/220 | 22/57 | | |
+| **47 ordinary systems** | 166/166 | 220/220 | 27/57 | | |
 
 The 53 original system files include six additional story areas. ST01 has the Toledo landing ring and two story links. ST02 has one exterior return and two chamber mouths. ST02C has two chamber exits. ST03 connects the exterior and sphere interior. ST03B has the return airlock. FP7_SYSTEM stages the opening and has no ordinary port or exit. New York’s two same-system Badlands mouths also belong to the story. Verify permissions, scripted crossings, pilot state and chapter-specific timing in the [campaign rebuild](CAMPAIGN-REBUILD.md). These areas are outside the 47-system denominator.
 

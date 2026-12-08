@@ -745,10 +745,10 @@ globalThis.CommodityMarkets=(()=>{
  };
  const miners={'Union Silver One':'gd_im_silver_miner','Union Silver Four':'gd_im_silver_miner','Union Copper Two':'gd_im_copper_miner','Union Copper Three':'gd_im_copper_miner'};
  const gasMiners=new Set(Array.from({length:16},(_,i)=>veil19RigName(i+1)));
- function isBerylCounter(system,port){return system==='Tau-23'&&berylExtractors.some(r=>r.name===port)}
- function external(system,port){return isBerylCounter(system,port)||system==='Omega-7'&&Object.hasOwn(miners,port)||system==='Sigma-19'&&gasMiners.has(port)}
+ function external(system,port){return !!mineTransferProduct(system,port)||system==='Omega-7'&&Object.hasOwn(miners,port)||system==='Sigma-19'&&gasMiners.has(port)}
  function counter(system,port){
-  if(isBerylCounter(system,port))return counters['br_m_beryllium_miner'];
+  const ore=mineTransferProduct(system,port);
+  if(ore)return counters[ore==='Beryllium'?'br_m_beryllium_miner':drift29Markets[ore]];
   if(system==='Sigma-19'&&gasMiners.has(port))return counters['gd_gm_h-fuel_miner'];
   if(system==='Omega-7'&&Object.hasOwn(miners,port))return counters[miners[port]];
   return Object.hasOwn(counters,port)?counters[port]:null;

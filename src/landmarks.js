@@ -52,14 +52,24 @@
     const section=a=>[radial(a,R+r,y-r),radial(a,R+r,y+r),radial(a,R-r,y+r),radial(a,R-r,y-r)];
     for(let i=0;i<segments;i++){const A=section(start+(end-start)*i/segments),B=section(start+(end-start)*(i+1)/segments);join(m,A,B,col,e);}
   }
-  function berylStern(m,hull,iron,oxide,edge){
+  function berylStern(m,hull,iron,oxide,edge,surveyedCase){
     // The rear process deck ends at +102 m. Two splayed engine frames leave
     // its centerline clear for ore transfer and put the six nozzles outboard.
     tube(m,[0,-4,36],[0,-6,76],12,15,iron,28);
     tube(m,[0,-6,74],[0,-6,88],15,14,hull,28);
-    tube(m,[0,-6,88],[0,-6,98],14,10.5,hull,28);
-    tube(m,[0,-6,98],[0,-6,101],10.5,9.8,iron,28);
-    tube(m,[0,-6,101],[0,-6,101.8],7,7,edge,28);
+    if(surveyedCase){
+      const rim=(z,y,r)=>Array.from({length:28},(_,j)=>[r*Math.cos(j*TAU/28),y+r*Math.sin(j*TAU/28),z]);
+      // Both short stern guns sight over this pump housing. Loft the two
+      // apertures at fixed fore/aft stations so a sloped rim cannot overhang a bore.
+      join(m,rim(88,-6,14),rim(91,4.7,7),hull);
+      tube(m,[0,4.7,91],[0,4.7,98],7,7,hull,28);
+      tube(m,[0,4.7,98],[0,4.7,101],7,6.5,iron,28);
+      tube(m,[0,4.7,101],[0,4.7,101.8],4.7,4.7,edge,28);
+    }else{
+      tube(m,[0,-6,88],[0,-6,98],14,10.5,hull,28);
+      tube(m,[0,-6,98],[0,-6,101],10.5,9.8,iron,28);
+      tube(m,[0,-6,101],[0,-6,101.8],7,7,edge,28);
+    }
     for(const z of [50,61,73,86])tube(m,[0,-6,z],[0,-6,z+1.1],15.6,15.6,edge,28);
     for(const side of [-1,1]){
       const at=(x,y,z)=>[side*x,y,z];
@@ -86,7 +96,7 @@
     }
   }
   function walkerMiner(serial=0){
-    const rand=grow(65323+serial*3491),m=mesh(),iron='#3d494b',hull=['#998462','#8d8f83','#9d7957'][serial%3],oxide='#784f3d',paint='#cda144',edge='#a5ada3';
+    const rand=grow(65323+serial*3491),m=mesh(),iron='#3d494b',hull=serial>=132&&serial<=137?(serial>=135?['#829b9e','#93a8a5','#798f92'][serial%3]:['#988879','#96755e','#ac8467'][serial%3]):['#998462','#8d8f83','#9d7957'][serial%3],oxide='#784f3d',paint='#cda144',edge='#a5ada3';
     // A long keel joins the pressure hulls to the stern gantries. The space
     // between the booms stays open for the two independent cutter arms.
     tube(m,[0,-4,-53],[0,-4,49],11,13,iron,12,0,.13);
@@ -137,7 +147,8 @@
     tube(m,[-9,29,18],[-3,29,18],.42,.42,paint,8);
     tube(m,[0,8,-36],[0,8,7],6,6,iron,16);
     for(let i=0;i<10;i++)box(m,[0,14,-34+i*4.1],[8.5,1.2,1.65],i%3===0?paint:edge);
-    if(serial===120||serial===121)berylStern(m,hull,iron,oxide,edge);
+    if(serial===120||serial===121||serial>=132&&serial<=137)berylStern(m,hull,iron,oxide,edge,serial>=132);
+    if(serial>=132&&serial<=137)buildDrift29Skids(m,serial,{tube,box});
     if(serial<4)for(const side of [-1,1]){
       const x=side*20,width=side<0?3:4.6;
       tube(m,[x,-3,39],[x,-3,60],width+1,width,iron,18);
@@ -149,7 +160,7 @@
       }
       tube(m,[x,-3,60],[x,-3,67.8],width*.7,width*.82,'#4d5552',16);
     }
-    for(const seat of minerGunSeats){
+    if(serial<132||serial>137)for(const seat of minerGunSeats){
       const [x,y,z]=seat,up=Math.sign(y);
       box(m,[x,y-up*1.6,z],[5.8,2.8,5.8],iron);
       tube(m,[x,y-up,z],[x,y,z],3.2,2.9,edge,16);

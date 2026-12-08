@@ -1,0 +1,140 @@
+'use strict';
+
+// Each entry pairs one dock_with installation with its own ast_solar_icecarbon_60.
+// The sixth miner is a satellite attached to Nago Station with no public moor.
+const drift29Extractors=[
+ {slot:2,name:'Carbon Works Two',pos:[18590,143,42],yaw:-70,face:[18720,103,-15],angles:[5,70,-75],product:'Hydrocarbons'},
+ {slot:4,name:'Carbon Works Four',pos:[19030,143,1477],yaw:-70,face:[19157,103,1426],angles:[90,-60,0],product:'Hydrocarbons'},
+ {slot:5,name:'Juniper Water Five',pos:[-27301,0,-9829],yaw:115,face:[-27422,-30,-9765],angles:[-165,70,90],product:'Water'},
+ {slot:6,name:'Juniper Water Six',pos:[-26325,0,-8206],yaw:120,face:[-26443,-35,-8143],angles:[-90,75,180],product:'Water'},
+ {slot:7,name:'Juniper Water Seven',pos:[-25456,0,-6641],yaw:120,face:[-25573,-30,-6561],angles:[90,-90,0],product:'Water'}
+];
+const drift29Owners={Hydrocarbons:'Kishiro Technologies',Water:'Samura Industries'};
+const drift29Markets={Hydrocarbons:'co_kt_hydrocarbon_miner',Water:'co_shi_water_miner'};
+const drift29Shift={
+ speaker:'Carbon works watch',hydrocarbons:'Hold aft of the machinery. You can see the carbon streak when the arm lifts. We pipe the liquid across to the two tank banks.',
+ tender:'We have the sample and the bill. Come in behind the engines.',lead:'Follow the work lamps back to the station. The last one marks the turn out of the seam.',
+ warning:'Check your fire. There is liquid in that line.',hostile:'Your transfer has been cancelled. Break away from the works.'
+};
+const juniperShift={
+ speaker:'Juniper ice watch',water:'Those black layers stay in the filter. The ice goes to the melt skid, then through a second filter before we pump it aboard.',
+ tender:'The melt skid is running. Send your coupling size.',lead:'The lights take you back through the methane field. Stay close enough to see the next one.',
+ warning:'We have a crew on the melt skid. Clear the cutters.',hostile:'Keep your guns and your ship outside the freight lane.'
+};
+function placeDrift29Extractors(restore,arrival){
+ if(!p.hollowSurvey||p.mission?.source==='story'||p.slot!=='free'&&p.chapter<13)return;
+ if(!p.drift29ExtractionSurvey&&restore&&p.loc&&!p.port&&!arrival)return;
+ p.drift29ExtractionSurvey=1;
+ for(const s of drift29Extractors){
+  addFreightExcavator(s,{hollowRig:s.slot,walkerRig:130+s.slot,faction:drift29Owners[s.product],walkerMineral:s.product},
+   {walkerFace:'drift29-'+s.slot,walkerGeology:'carbon ice',ice:true,model:9+s.slot,geologySeed:'Drift-29 carbon ice '+s.slot},'carbon ice face');
+ }
+ for(const [i,pos] of [[18606,143,568],[18684,143,822]].entries()){
+  const part='tank bank',mesh=veilSolidMesh(part);
+  add('installation','Carbon works tank bank '+(i+1),pos,{veilPart:part,walkerBuilding:true,r:contactTree(mesh).radius,
+   scale:1,yaw:17*Math.PI/180,faction:drift29Owners.Hydrocarbons});
+ }
+}
+// Root-frame hardpoints from mining.cmp. Each row gives the seat, outward
+// deck normal sign, and the neutral bore (-Z in the equipment hardpoint).
+const drift29GunSeats=[
+ [[20.665,15.351,-39.148],1,[0,0,-1]],[[-20.646,15.351,-39.148],1,[0,0,-1]],
+ [[-39.105,-45.586,-30.040],-1,[-1,0,0]],[[39.105,-45.586,-30.040],-1,[1,0,0]],
+ [[78.912,36.165,64.751],1,[1,0,0]],[[-78.894,36.165,64.751],1,[-1,0,0]],
+ [[.001,13.049,92.862],1,[0,0,1]],[[.001,-3.811,92.862],-1,[0,0,1]],
+ [[89.058,-.710,47.542],-1,[1,0,0]],[[-89.040,-.710,47.542],-1,[-1,0,0]]
+];
+const drift29RunningLights=[
+ [91.113,-2.560,86.379],[-91.170,-2.560,86.379],[-70.035,33.395,50.891],[70.040,33.395,50.891],
+ [26.775,13.041,-51.988],[-26.920,13.041,-51.988]
+];
+function drift29BatteryFrame(e,i,axes){
+ const [seat,up,bore]=drift29GunSeats[i],normal=V.mul(axes[1],up),forward=worldWeaponAxis(bore,axes);
+ return {anchor:mountToWorld(seat,e.pos,axes,1),b:[V.cross(normal,forward),normal,forward]};
+}
+// Both companies use the same utility hull. The removable process skids and
+// their paint are original designs for the liquids sold at these counters.
+function buildDrift29Skids(m,serial,{tube,box}){
+ const water=serial>=135,slot=serial-130,pipe=water?'#97adae':'#ba9479',paint=water?'#477878':'#9d6840',iron='#495150';
+ for(const side of [-1,1]){
+  const x=side*24,z=59+(slot%3)*3+side*(slot%2)*3;
+  for(const foot of [-8,8]){
+   tube(m,[x-side*9,-8,z+foot],[x,3,z+foot],1.6,1.6,iron,12);
+   tube(m,[x+side*6,-5,z+foot],[x,3,z+foot],1.2,1.2,iron,12);
+  }
+  box(m,[x,3,z],[16,2,24],iron);
+  if(water){
+   // Removable melt cartridges, their tie rings and the common outlet header.
+   for(const dx of [-3.6,3.6]){
+    const cx=x+dx;
+    tube(m,[cx,7,z-9],[cx,7,z+9],3.15,3.15,paint,24);
+    tube(m,[cx,7,z-10.4],[cx,7,z-9],1.8,3.15,pipe,24);
+    tube(m,[cx,7,z+9],[cx,7,z+10.4],3.15,1.8,pipe,24);
+    for(const sz of [-7,0,7])tube(m,[cx,7,z+sz],[cx,7,z+sz+.55],3.5,3.5,pipe,24);
+    tube(m,[cx,7,z+10.4],[cx,7,z+12],1,1,iron,10);
+   }
+   tube(m,[x-5,7,z+12],[x+5,7,z+12],1.25,1.25,pipe,14);
+  }else{
+   // A heated separation drum, two vent heads and individually flanged feeds.
+   tube(m,[x,3.8,z],[x,14,z],5.2,6.1,paint,28);
+   tube(m,[x,14,z],[x,17,z],6.1,3.4,pipe,28);
+   for(const y of [5.5,12.5])tube(m,[x,y,z],[x,y+.75,z],6.1,6.1,iron,24);
+   for(const dz of [-4,4]){
+    tube(m,[x,13,z+dz],[x,18+(slot%3),z+dz],.85,.85,pipe,14);
+    tube(m,[x,18+(slot%3),z+dz],[x,18.6+(slot%3),z+dz],1.45,1.45,iron,16);
+   }
+  }
+  const runZ=water?z+12:z;
+  tube(m,[x,7,runZ],[x+side*10,7,runZ],1.04,1.04,pipe,14);
+  tube(m,[x+side*10,7,runZ],[side*41,3,runZ-7],1.04,1.04,pipe,14);
+  tube(m,[side*41,3,runZ-7],[side*41,3,42],1.04,1.04,pipe,14);
+  for(let k=44;k<runZ-9;k+=5)tube(m,[side*41,3,k],[side*41,3,k+.55],1.4,1.4,iron,16);
+ }
+ // The fore ventral engines and conduits carry the two inverted sockets.
+ for(const side of [-1,1]){
+  tube(m,[side*18,-7,-31],[side*37,-31,-34],4.2,5.9,iron,20);
+  tube(m,[side*39,-35,-46],[side*39,-35,-18],5.9,7.2,paint,26);
+  for(const z of [-41,-24])tube(m,[side*39,-35,z],[side*39,-35,z+1.1],7,7,pipe,24);
+ }
+ const roots=[[20,4,-36],[-20,4,-36],[-39,-35,-30],[39,-35,-30],
+  [78.9,24,64.75],[-78.9,24,64.75],[0,6,92.86],[0,4,92.86],[83,9,52],[-83,9,52]];
+ for(const [i,[seat,up]] of drift29GunSeats.entries()){
+  const [x,y,z]=seat;
+  tube(m,roots[i],[x,y-up*2.6,z],4.8,3.5,iron,20);
+  tube(m,[x,y-up*2.6,z],[x,y,z],3.7,3.2,pipe,24);
+ }
+ const feet=[[83,12,73],[-83,12,73],[-77,25,54],[77,25,54],[20,5,-37],[-20,5,-37]];
+ for(const [i,seat] of drift29RunningLights.entries()){
+  const stem=[seat[0],seat[1]-.7,seat[2]];
+  tube(m,feet[i],stem,.95,.55,iron,10);
+  tube(m,stem,seat,.82,.64,'#d0d6cb',14,.36);
+ }
+}
+const drift29CameraSeats={
+ 2:[1,.42,.95],4:[-1,.37,1.2],5:[-1,.46,1.04],6:[1,.24,1.24],7:[-1,.28,1.32]
+};
+function drift29TransferCamera(port){
+ const b=V.basis(port.yaw),large=ship().mooring==='large',at=excavatorMoorPoints[large?'large':'medium'].mount;
+ const [side,elevation,depth]=drift29CameraSeats[port.hollowRig],reach=large?203:150;
+ const eye=mountToWorld([side*reach,large?151:elevation*reach,60+reach*depth],port.pos,b,1);
+ return lookAt(eye,mountToWorld([0,large?at[1]*.53:0,large?85:74],port.pos,b,1),.96,b[1]);
+}
+function drift29CutterCamera(port){
+ const b=V.basis(port.yaw),[side]=drift29CameraSeats[port.hollowRig],face=getE(port.walkerFaceId);
+ const arms=walkerArms(port,miningClock(port),b),working=arms[side<0?0:1];
+ const eye=mountToWorld([side*(port.walkerMineral==='Water'?65:75),24,-89],port.pos,b,1);
+ const center=V.mix(working.joint,working.tip,.67);
+ return lookAt(eye,V.mix(center,face.pos,.17),.99,b[1]);
+}
+function drawDrift29RunningLights(e,r,b,t){
+ if(!r.glow)return;
+ // A three-second blink fills the entire jittered 1.8–2.2 s period.
+ // FlashLight::Update ramps intensity up and back down over that interval.
+ const lamps=e.hollowLampTiming??=drift29RunningLights.slice(0,4).map((_,i)=>{
+  const roll=seeded('Drift-29 lamp '+e.hollowRig+'/'+i);return {period:1.8+.4*roll(),phase:roll()};
+ });
+ for(const [i,seat] of drift29RunningLights.entries()){
+  const lamp=lamps[i],phase=lamp?(t/lamp.period+lamp.phase)%1:.5,level=1-Math.abs(2*phase-1);
+  if(level>.01)r.glow(mountToWorld(seat,e.pos,b,1),i<4?'#ffffff':'#9b9b9b',(i<4?3:4)*level);
+ }
+}

@@ -31,15 +31,15 @@ const frontierMining={
   {field:'Greenstone south seam',host:'Niobium seam',zone:'zone_bw08_niobium1',pos:[-1130,0,-22248],radius:3000,good:'Niobium',yield:[1,1],difficulty:4,mobile:[30,120,15,3],rock:'ore'},
   {field:'Greenstone east seam',host:'Niobium seam',zone:'zone_bw08_niobium2',pos:[-3859,0,-14468],radius:3000,good:'Niobium',yield:[1,1],difficulty:4,mobile:[30,120,15,3],rock:'ore'},
   {field:'Greenstone west seam',host:'Niobium seam',zone:'zone_bw08_niobium3',pos:[-6588,0,-19399],radius:2000,good:'Niobium',yield:[1,1],difficulty:4,mobile:[30,120,15,3],rock:'ore'},
-  {field:'Beryl works seam',host:'Beryllium seam',zone:'zone_bw08_beryllium',excluded:berylMoorOccupied,pos:[9164,0,20963],radius:4000,good:'Beryllium',yield:[1,1],difficulty:4,mobile:[30,120,15,3],rock:'ore'}
+  {field:'Beryl works seam',host:'Beryllium seam',zone:'zone_bw08_beryllium',excluded:excavatorMoorOccupied,pos:[9164,0,20963],radius:4000,good:'Beryllium',yield:[1,1],difficulty:4,mobile:[30,120,15,3],rock:'ore'}
  ]},
  'Tau-29':{chart:()=>true,fields:[
   {field:'Outer oxygen ice',host:'Outer oxygen ice',zone:'zone_bw09_oxygen_ice_asteroid_field',pos:[-242,0,-29597],axes:[15000,5000,12000],good:'Oxygen',yield:[1,1],difficulty:2,mobile:[10,150,15,3],rock:'ice'},
   {field:'Oxygen pocket 3',host:'Oxygen pocket 3',zone:'zone_bw09_oxygen_pocket1',pos:[8476,0,-25708],radius:3000,good:'Oxygen',yield:[1,1],difficulty:2,mobile:[6,150,8,3],rock:'ice'},
   {field:'Oxygen pocket 2',host:'Oxygen pocket 2',zone:'zone_bw09_oxygen_pocket2',pos:[126,0,-23058],radius:3000,good:'Oxygen',yield:[1,1],difficulty:2,mobile:[6,150,8,3],rock:'ice'},
   {field:'Oxygen pocket 1',host:'Oxygen pocket 1',zone:'zone_bw09_oxygen_pocket3',pos:[-8684,0,-24039],radius:3000,good:'Oxygen',yield:[1,1],difficulty:2,mobile:[6,150,8,3],rock:'ice'},
-  {field:'Carbon works field',host:'Carbon works field',zone:'zone_bw09_nago_carbon_asteroid_field',pos:[26879,0,-136],axes:[15000,7000,25000],good:'Hydrocarbons',yield:[1,1],difficulty:3,mobile:[10,150,15,3],rock:'carbon'},
-  {field:'Juniper methane field',host:'Juniper methane field',zone:'zone_bw09_shinkaku_ice_asteroid_field',pos:[-31104,0,-7591],axes:[12000,3000,12000],good:'Water',yield:[1,1],difficulty:4,mobile:[10,150,15,3],rock:'ice'},
+  {field:'Carbon works field',host:'Carbon works field',zone:'zone_bw09_nago_carbon_asteroid_field',excluded:excavatorMoorOccupied,pos:[26879,0,-136],axes:[15000,7000,25000],good:'Hydrocarbons',yield:[1,1],difficulty:3,mobile:[10,150,15,3],rock:'carbon'},
+  {field:'Juniper methane field',host:'Juniper methane field',zone:'zone_bw09_shinkaku_ice_asteroid_field',excluded:excavatorMoorOccupied,pos:[-31104,0,-7591],axes:[12000,3000,12000],good:'Water',yield:[1,1],difficulty:4,mobile:[10,150,15,3],rock:'ice'},
   {field:'Freeport crystal field',host:'Freeport crystal field',zone:'zone_bw09_freeport6_ice_crystal_field',pos:[-4666,0,24134],axes:[17000,8000,13000],angle:-30,good:'Water',yield:[1,1],difficulty:2,mobile:[10,150,15,3],rock:'ice'}
  ]},
  'Tau-31':{chart:()=>true,fields:[
