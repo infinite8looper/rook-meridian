@@ -1,9 +1,14 @@
 'use strict';
 let portQueueTicket=0;
 function npcUsesExternalMoor(port,e){
- return freightPatrolMoor(port)||isFragmentDock(port)&&externalBay(port,cobaltBaySlot(e,port))||port.newgatePrison&&newgateSlot(e)!=='A';
+ return ironmereMoorShip(port,e)||freightPatrolMoor(port)||isFragmentDock(port)&&externalBay(port,cobaltBaySlot(e,port))||port.newgatePrison&&newgateSlot(e)!=='A';
 }
 function portCorridorBusy(port,ship=null){
+ if(ironmereMoorShip(port,ship)){
+  const ticket=ship.npcPort?.ticket??Infinity;
+  return world.some(other=>other!==ship&&!other.dead&&other.npcPort?.port===port.id&&other.hudsonOrder?.moor===ship.hudsonOrder.moor&&
+   (other.npcPort.phase!=='queue'||ship.npcPort?.phase!=='launchqueue'&&other.npcPort.ticket<ticket));
+ }
  if(freightPatrolMoor(port))return cedarCouplingBusy(port,ship);
  if(isFragmentDock(port))return cobaltCorridorBusy(port,ship);
  if(port.asterFreeport&&asterPortHasVisitor(port,'A'))return true;
@@ -23,7 +28,7 @@ function portCorridorBusy(port,ship=null){
  const request=flight.portRequest?.port===port.id?flight.portRequest:null;
  const ticket=ship?.npcPort?.ticket??request?.ticket??Infinity;
  if(ship&&request&&(slot==null||slot===pilotSlot)&&request.ticket<ticket)return true;
- return world.some(other=>!other.dead&&other!==ship&&other.npcPort?.port===port.id&&(slot==null||(port.newgatePrison?newgateSlot(other):other.harborBay)===slot)&&(['approach','launch'].includes(other.npcPort.phase)||(['queue','launchqueue'].includes(other.npcPort.phase)&&other.npcPort.ticket<ticket)));
+ return world.some(other=>!other.dead&&other!==ship&&!ironmereMoorShip(port,other)&&other.npcPort?.port===port.id&&(slot==null||(port.newgatePrison?newgateSlot(other):other.harborBay)===slot)&&(['approach','launch'].includes(other.npcPort.phase)||(['queue','launchqueue'].includes(other.npcPort.phase)&&other.npcPort.ticket<ticket)));
 }
 function pilotMoorOccupied(port){return ship().mooring==='medium'&&!!claimMoorOwner(port,0)}
 function clearPortRequest(){
@@ -85,6 +90,7 @@ function queueNpcBerth(e,port,committed=false){
  const axis=V.unit(V.sub(e.pos,port.pos));if(V.len(axis)<.1)return false;
  if(port.veil19Miner!=null&&!veil19MinerAdmits(port,e.mooring))return false;
  if(isFragmentDock(port)){if(e.mooring==='large'&&!port.rift5Docks)return false;assignCobaltBay(port,e)}
+ if(ironmereMoorShip(port,e))e.hudsonOrder.moor=ironmereMoorSlot(port,e);
  if(port.planetRing&&e.harborDestination!==port.id)nominatePlanetRing(port,e);
  if(port.saffronTerminal)assignSaffronBay(port,e);
  const berthSlot=port.newgatePrison?{newgateSlot:newgateSlot(e)}:{};

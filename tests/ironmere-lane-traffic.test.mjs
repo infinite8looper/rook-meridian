@@ -4,7 +4,8 @@ import {game} from '../scripts/play/seed-chapter.mjs';
 
 function visit(){
  const {run}=game();
- run(`arrive('Manchester');const st=p.saffronPatrols={system:p.system,next:0,wait:{}};
+ // An existing airborne custody survey retains its original encounter pool.
+ run(`arrive('Manchester');delete p.ironmereCommercialSurvey;const st=p.saffronPatrols={system:p.system,next:0,wait:{}};
  const fleet=()=>world.filter(e=>!e.dead&&e.hudsonOrder?.stops);
  const at=i=>{const zone=ironmereLaneZones[i];flight.pos=zone.center.slice();return {zone,pos:flight.pos}};
  const draw=(q,seed)=>{Math.random=seeded(seed);for(let n=0;n<300;n++)if(drawIronmereLaneTraffic(q,st))return true;return false};

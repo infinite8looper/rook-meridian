@@ -28,9 +28,11 @@ function berthBodyRadius(port){
 }
 function berthOuterRadius(port){
  const body=berthBodyRadius(port);
+ if(ironmereMoorPort(port))return Math.max(body+140,port.name==='Sheffield Station'?500:150);
  return port.landingRing?Math.max(body,dist(port.pos,port.landingRing)+(port.planetRing?440:50)):body+140;
 }
 function berthFrame(port,craft=flight){
+ if(ironmereMoorShip(port,craft))return ironmereMoorFrame(port,craft.hudsonOrder.moor??ironmereMoorSlot(port,craft),craft);
  if(port.newgatePrison)return newgateBerth(port,craft);
  if(port.planetRing)return planetRingFrame(port,craft);
  if(port.recoveryFerry)return recoveryFerryFrame(port);
@@ -291,6 +293,9 @@ function berthBodyContact(port,against,includeHoists=true){
  const car=galleryCarPose(port,worldClock);if(car){
   const hit=against(Models.galleryCar(),car.pos,car.basis,car.scale);if(hit&&(!body||hit.distance<body.distance))body=hit;
  }
+ if(ironmereMoorPort(port))visitIronmereMoors(port,{mesh(key,build,pos,size,axes){
+  const hit=against(build(),pos,axes,size);if(hit&&(!body||hit.distance<body.distance))body=hit;
+ }});
  if(port.asterFreeport)visitAsterDocks(port,{mesh(key,build,pos,size,axes){
   const hit=against(build(),pos,axes,size);if(hit&&(!body||hit.distance<body.distance))body=hit;
  }});
@@ -303,7 +308,7 @@ function berthSurface(port,from,axis,limit=Infinity){
  const outer=raySphere(from,axis,port.pos,berthOuterRadius(port));
  if(outer===null||outer>limit)return null;
  const b=berthFrame(port);let solid=null;
- const bound=raySphere(from,axis,port.pos,port.asterFreeport||isFragmentDock(port)?berthOuterRadius(port):b.body);
+ const bound=raySphere(from,axis,port.pos,port.asterFreeport||isFragmentDock(port)||ironmereMoorPort(port)?berthOuterRadius(port):b.body);
  if(bound!==null&&bound<=limit){
   if(b.planet){
    const point=V.add(from,V.mul(axis,bound));

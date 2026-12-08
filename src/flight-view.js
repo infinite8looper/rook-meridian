@@ -216,6 +216,7 @@ function drawContact(e,r,camera,t){
   }if(e.special==='arch'){drawArchFortress(e,r,rot,t);break}
 
  r.mesh('s'+e.model,()=>Models.station(e.model),e.pos,e.scale,rot);
+ if(ironmereMoorPort(e))visitIronmereMoors(e,r);
  if(e.asterFreeport){visitAsterDocks(e,r);if(range<2400)drawDefenseBattery(e,r,t)}
  if(e.driftBreach)drawDriftBreach(r,e,rot,t);
  const car=galleryCarPose(e,t);if(car)r.mesh('gallery-car',Models.galleryCar,car.pos,car.scale,car.basis);

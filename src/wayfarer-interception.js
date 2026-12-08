@@ -37,32 +37,48 @@ function iceOpponent(e,s){
  if(e.outlawFoe){
   // Three warrant pilots cover Rook, the other flights split between Kade and the cutters.
   if([0,1,4].includes(e.passSlot))return null;
-  if(u.joined&&[3,6,7].includes(e.passSlot))return nearest(ships.filter(q=>q.outlawRole.startsWith('cutter')),e.pos)||kade;
+  if(u.heard.includes('receipt')&&[3,6,7].includes(e.passSlot))return nearest(ships.filter(q=>q.outlawRole.startsWith('cutter')),e.pos)||kade;
   return kade;
  }
  if(e.outlawRole!=='kade'&&!u.joined)return null;
  return nearest(ships.filter(q=>q.outlawFoe),e.pos);
 }
+// The four formation leaders get separate Follow orders. The donor hulls
+// face local -Z; Rook's +Z nose also reverses their local X axis.
+const iceFollowSeats=[[75,15,1000],[-75,0,1000],[75,0,-500],[-75,15,-500]];
+function followIceSeat(e,leader,seat,dt){
+ const axes=leader.direction||V.basis(leader.yaw,leader.pitch,leader.roll);
+ const point=mountToWorld(seat,leader.pos,axes,1);
+ steerPatrol(e,point,Math.max(305,V.len(leader.vel)+140),dt);
+}
+function approachIcePilot(e,u,dt,cruise){
+ const arrivals=u.arrivals??={};
+ if(arrivals[e.icePair]||dist(e.pos,flight.pos)<2000){
+  arrivals[e.icePair]=true;e.vel=[0,0,0];advanceNpcCruise(e,dt,false);return;
+ }
+ advanceNpcCruise(e,dt,cruise);
+ steerPatrol(e,flight.pos,e.cruise?410:305,dt);
+}
 function flyIceInterception(e,s,dt){
  const u=s.ice,kade=outlawShip('kade');
+ if(u.departure){guideSurveyedLantern(e,laneRoutePort('Mactan Base'),dt);return true}
  if(e.outlawRole==='kade'&&!u.battle){
   if(flight.auto===e.id&&flight.autoMode==='formation')steerPatrol(e,navigationPoint(laneRoutePort('Freeport 4')),u.hail?85:330,dt);
-  else followWingSlot(e,dt,[50,0,-100]);
+  else followWingSlot(e,dt,[-50,0,100]);
   return true;
  }
  if(e.outlawRole==='kade'&&u.battle&&dist(e.pos,flight.pos)>1250){steerPatrol(e,flight.pos,335,dt);return true}
- if(e.outlawFoe&&!u.battle){
-  if(!u.sent){e.vel=[0,0,0];return true}
-  const leader=e.icePair%2&&kade?kade:flight,basis=V.basis(leader.yaw,leader.pitch,leader.roll);
-  const behind=e.icePair<2?-1000:500;
-  const offset=u.hail?[e.icePair%2?75:-75,e.icePair<2?15:0,behind]:[0,0,-125];
-  if(e.passSlot%2){offset[0]-=45;offset[2]+=14}
-  steerPatrol(e,mountToWorld(offset,leader.pos,basis,1),Math.max(305,flight.speed+140),dt);return true;
- }
- if(!e.outlawFoe&&e.outlawRole!=='kade'&&!u.joined){
-  if(!u.hail){e.vel=[0,0,0];return true}
-  const offset=[(e.passSlot-1.5)*51,55,-290+e.passSlot%2*35];
-  steerPatrol(e,mountToWorld(offset,flight.pos,flight.direction,1),Math.max(410,flight.speed+170),dt);return true;
+ if((e.outlawFoe&&!u.battle)||(!e.outlawFoe&&e.outlawRole!=='kade'&&!u.joined)){
+  const active=e.outlawFoe?u.sent:u.hail;
+  if(!active){e.vel=[0,0,0];return true}
+  const captain=e.passSlot%2&&outlawShip((e.outlawFoe?'wing':'cutter')+(e.passSlot-1));
+  if(captain){
+   advanceNpcCruise(e,dt,!!(captain.cruise||captain.cruiseCharge));
+   followIceSeat(e,captain,[45,0,-14],dt);
+  }else if(e.outlawFoe&&u.hail){
+   followIceSeat(e,e.icePair%2&&kade?kade:flight,iceFollowSeats[e.icePair],dt);
+  }else approachIcePilot(e,u,dt,!e.outlawFoe);
+  return true;
  }
  const victim=iceOpponent(e,s)||(e.outlawFoe?flight:null);
  if(!victim){followWingSlot(e,dt,[55+55*(e.passSlot||0),20,-100]);return true}
@@ -100,29 +116,53 @@ function retryIceInterception(){
  spawnLocal(true);enterFlight();restoreShortcutPilot(point);
  outlawState().ice.checkpoint=point;selectOutlawObjective();save();
 }
+function beginIceDeparture(s){
+ const u=s.ice;
+ if(u.departure)return;
+ u.departure=true;u.departureAt=s.age;u.homeAge=0;
+ // The victory trigger does not cancel transmissions already sent.
+ queueFlightOrders(u,'invite','owe','lanternChart');
+ p.lanternFour=true;p.lanternMissing=s.lost.filter(role=>role.startsWith('cutter'));
+ save();
+}
+// 1030 arms the four-kilometre sighting and the five-second warrant order
+// separately. Later speakers are requested only after the previous call ends.
+function updateIceBattleCalls(u,age,mair){
+ if(!u.battle)return;
+ if(!u.aidContact&&mair&&dist(flight.pos,mair.pos)<4000){
+  u.aidContact=true;queueFlightOrders(u,'shelter');
+ }
+ if(age-u.battleAt>=5)queueFlightOrders(u,'driveOrder');
+ if(u.heard.includes('shelter'))queueFlightOrders(u,'decline');
+ if(u.heard.includes('decline'))queueFlightOrders(u,'join');
+ if(u.heard.includes('join')){u.joined=true;queueFlightOrders(u,'receipt')}
+}
 function updateIceInterception(s,dt){
  const u=s.ice,kade=outlawShip('kade'),gate=laneRoutePort('gate:New York');
  if(!u.checkpoint)u.checkpoint=shortcutCheckpoint();
  if(!kade)return;
- if(!u.met&&dist(flight.pos,kade.pos)<=2000){u.met=true;u.metAt=s.age;save()}
+ if(!u.met&&dist(flight.pos,kade.pos)<2000){u.met=true;u.metAt=s.age;save()}
  if(!u.met||s.age-u.metAt<3)return;
  if(!u.muster){u.muster=true;buildIceInterception(s);queueFlightOrders(u,'wake','bound');save()}
  if(!u.sent&&dist(flight.pos,gate.pos)>1000){u.sent=true;save()}
- const hunters=outlawGroup().filter(e=>e.outlawFoe),lead=hunters[0],mair=outlawShip('cutter0');
- if(u.sent&&!u.hail&&lead&&dist(flight.pos,lead.pos)<=2000){
+ const hunters=outlawGroup().filter(e=>e.outlawFoe),lead=outlawShip('wing0'),mair=outlawShip('cutter0');
+ if(!hunters.length){
+  updateIceBattleCalls(u,s.age,mair);
+  beginIceDeparture(s);u.homeAge+=dt;
+  playFlightOrders(u,wayfarerTalk,iceLineSeconds);
+  if(u.heard.includes('invite')){snapshotOutlaws();progressStage()}
+  return;
+ }
+ if(u.sent&&!u.hail&&lead&&dist(flight.pos,lead.pos)<2000){
   u.hail=true;queueFlightOrders(u,'shadows','bounty','answerWrit');
-  if(flight.auto===laneRoutePort('Freeport 4').id)manualFlight();
-  focusId=lead.id;objectiveId=lead.id;save();
+  if(flight.auto)manualFlight();
+  objectiveId=lead.id;if(!target())focusId=lead.id;save();
  }
  if(!u.battle&&u.heard.includes('answerWrit')){
   u.battle=true;u.battleAt=s.age;s.engaged=true;selectOutlawObjective();save();
  }
- if(u.battle&&hunters.length){
-  if(s.age-u.battleAt>=5)queueFlightOrders(u,'driveOrder','beware');
-  if(u.heard.includes('driveOrder')&&mair&&dist(flight.pos,mair.pos)<=4000){u.aidContact=true;queueFlightOrders(u,'shelter','decline','join','receipt')}
- }
- if(u.heard.includes('join')){u.joined=true;s.aided=true}
- if(u.hail&&hunters.length){
+ updateIceBattleCalls(u,s.age,mair);if(u.joined)s.aided=true;
+ if(u.hail){
   const range=dist(flight.pos,kade.pos);
   u.separated=range>3000?(u.separated||0)+dt:0;
   u.far=u.battle&&range>6000?(u.far||0)+dt:0;
@@ -130,17 +170,6 @@ function updateIceInterception(s,dt){
   if(warnings>(u.warnings||0))notify('Return to Kade · warrant ships on your wing',4500);
   u.warnings=warnings;
   if(u.separated>=90||u.far>=10){loseIceWing('Lost contact with Kade in the ice field');return}
- }
- if(u.hail&&!hunters.length){
-  // The survivors still have to meet the cutters if the player wins before they arrive.
-  if(!u.joined&&mair&&dist(flight.pos,mair.pos)<4000){u.joined=true;s.aided=true}
-  if(u.joined){
-   queueFlightOrders(u,'invite','owe','lanternChart');
-   if(u.heard.includes('lanternChart')){
-    u.homeAge=0;p.lanternFour=true;p.lanternMissing=s.lost.filter(role=>role.startsWith('cutter'));
-    snapshotOutlaws();progressStage();return;
-   }
-  }
  }
  playFlightOrders(u,wayfarerTalk,iceLineSeconds);s.cue=u.heard.length;
 }
@@ -159,7 +188,14 @@ function steerLanternApproach(e,goal,speed,dt){
  steerPatrol(e,goal,speed,dt);
 }
 function guideSurveyedLantern(e,port,dt){
- const u=p.mission.outlaw.ice;if(u.homeAge<7){e.vel=V.mul(e.vel,Math.exp(-dt));e.pos=V.add(e.pos,V.mul(e.vel,dt));return}
+ const u=p.mission.outlaw.ice,role=e.lanternGuide||e.outlawRole;
+ const lead=outlawShip('cutter0')||world.find(q=>q.lanternGuide==='cutter0'&&!q.dead&&!q.docked);
+ if(!u.berthOpen&&lead&&lead!==e&&role!=='kade'){
+  const captain=role==='cutter3'&&(outlawShip('cutter2')||world.find(q=>q.lanternGuide==='cutter2'&&!q.dead&&!q.docked));
+  const seat=role==='cutter1'||captain?[45,0,-14]:[-100,0,0];
+  followIceSeat(e,captain||lead,seat,dt);return;
+ }
+ if(u.homeAge<7){e.vel=V.mul(e.vel,Math.exp(-dt));e.pos=V.add(e.pos,V.mul(e.vel,dt));return}
  const frame=berthFrame(port),gap=dist(e.pos,frame.exit);
  if(u.berthOpen&&['cutter0','cutter2'].includes(e.lanternGuide)){
   const side=e.lanternGuide==='cutter0'?1:-1;
@@ -174,14 +210,10 @@ function guideSurveyedLantern(e,port,dt){
   steerLanternApproach(e,hold,Math.min(170,dist(e.pos,hold)),dt);return;
  }
  if(u.berthOpen&&gap<110){startNpcPortVisit(e,port);return}
- const lead=world.find(q=>q.lanternGuide==='cutter0'&&!q.dead&&!q.docked);
- const relative=V.sub(frame.exit,e.pos),toward=V.unit(relative);
- const behind=V.dot(V.sub(flight.pos,e.pos),toward)<0&&dist(e.pos,flight.pos)>4000;
+ const goal=frame.exit,relative=V.sub(goal,e.pos),toward=V.unit(relative);
+ const tether=role==='cutter0'?(outlawShip('kade')||world.find(q=>q.lanternGuide==='kade')||flight):flight;
+ const behind=V.dot(V.sub(tether.pos,e.pos),toward)<0&&dist(e.pos,tether.pos)>4000;
  if(!u.berthOpen&&behind){e.vel=[0,0,0];return}
- let goal=frame.exit;
- if(!u.berthOpen&&lead&&lead!==e){
-  goal=mountToWorld([e.guideSlot*52,12,-90-e.guideSlot*50],lead.pos,V.basis(lead.yaw,lead.pitch,lead.roll),1);
- }
  const delta=V.sub(goal,e.pos),range=V.len(delta);
  const detour=range>1&&npcSceneryDetour(e,null,V.unit(delta),range);
  const speed=detour?110:u.berthOpen?Math.min(350,90+gap*.25):lead===e?330:390;
@@ -193,6 +225,8 @@ function updateLanternClearance(dt){
  u.homeAge=(u.homeAge||0)+dt;
  const port=laneRoutePort('Mactan Base'),kade=world.find(e=>e.lanternGuide==='kade'&&!e.dead);
  if(!port||!kade)return;
+ // An already armed approach or EtherComm can finish after the invitation.
+ if(u.departureAt!=null)updateIceBattleCalls(u,u.departureAt+u.homeAge,world.find(e=>e.lanternGuide==='cutter0'&&!e.dead&&!e.docked));
  if(kade.docked&&u.berthOpen){
   if(u.kadeDockedAt==null){u.kadeDockedAt=u.homeAge;save()}
   // One second switches the landing trigger; another 65 expires the berth offer.

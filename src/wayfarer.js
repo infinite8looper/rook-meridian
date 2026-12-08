@@ -114,7 +114,7 @@ function snapshotOutlaws(){
  }
  if(s.leg!==outlawStage())return;
  if(s.raid){saveLanternRaid(s);return}
- for(const e of outlawGroup())s.ships[e.outlawRole]={...storyCombatCondition(e),...(s.collector?npcDriveSnapshot(e):{}),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,...(e.collectorCruiser?{batteries:e.batteries,batteryReload:e.batteryReload,batteryTube:e.batteryTube}:{}),pass:e.pass};
+ for(const e of outlawGroup())s.ships[e.outlawRole]={...storyCombatCondition(e),...(s.collector||s.ice?npcDriveSnapshot(e):{}),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,...(e.collectorCruiser?{batteries:e.batteries,batteryReload:e.batteryReload,batteryTube:e.batteryTube}:{}),pass:e.pass};
  if(s.collector&&mode==='flight')rememberCollectorHelm(s.collector);
  if(s.ice&&outlawShip('kade'))saveIceHelm(s.ice);
 }
@@ -225,10 +225,12 @@ function outlawLoss(e,credit){
   buildOutlawGroup();selectOutlawObjective();notify(e.name+' lost · escort checkpoint restored.');save();return true;
  }
  s.lost.push(role);delete s.ships[role];
+ if(s.ice?.departure&&role.startsWith('cutter'))p.lanternMissing=s.lost.filter(id=>id.startsWith('cutter'));
  const receipts=p.mission.wayfarerKills??=[];const key=s.leg+'/'+role;
  if(e.outlawFoe){
   dropStorySalvage(e,'outlaw',key);
   if(credit&&!receipts.includes(key)){receipts.push(key);p.kills++}
+  if(s.ice?.muster&&!outlawGroup().some(ship=>ship.outlawFoe))beginIceDeparture(s);
  }
  if(e.id===objectiveId||e.id===focusId)selectOutlawObjective();save();return true;
 }
@@ -241,7 +243,7 @@ function outlawOrders(){
  if(s.collector?.leadEscape&&s.open&&!s.collector.atGate)return ['Lead Kade to the old survey gate.','Fly toward the marked Wayfarer gate with Kade on your wing.'];
  if(s.leg==='siege')return s.open?['Take the old survey gate to Wayfarer.','Couple to Van Esch’s gate under pursuit.']:['Cover Kade at the lower collar.','Draw the patrol off while she tries to reach Van Esch.'];
  if(s.ice?.hail&&!s.engaged)return ['Identify the warrant flight.','Listen to the challenge. Keep Kade in sight.'];
- if(s.ice&&s.engaged&&!outlawGroup().some(e=>e.outlawFoe))return ['Rendezvous with the Lantern cutters.','Mair has a sheltered berth in the western field.'];
+ if(s.ice?.departure)return ['Follow the Lantern cutters.','Listen for Mair’s berth invitation.'];
  if(s.leg==='hunters')return s.engaged?['Break the warrant wing.','Keep Kade and Bell alive.']:['Head for repairs at Slate Anchor.','Stay with Kade through the ice field.'];
  if(s.raid){
   if(s.open&&s.raid.exitApproach)return ['Jump to Greyhaven.','Couple to the marked jump hole. Kade has the other fix.'];

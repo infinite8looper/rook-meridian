@@ -436,7 +436,7 @@ function visitNpcEquipment(e,r,scannedFit=null){
  if(cedarGunLayout(e)){if(e.cedarMissileBattery)visitCedarMissileTurrets(e,r);visitCedarGunTurrets(e,r);return}
  if(e.caseWing&&surveyedPursuit())drawWardRail(r,e);
  if(e.claimTrain)visitFreightPanels(e,r);
- if(e.claimTrain&&!e.claimArmored||e.asterTrade==='transport'){
+ if(e.claimTrain&&!e.claimArmored||e.asterTrade==='transport'||e.hudsonOrder?.freight){
   const b=V.basis(e.yaw,e.pitch,e.roll),socket=freightSocket(e),seat=mountToWorld(socket.seat,e.pos,b,1);
   r.mesh('bow coupler '+socket.length,()=>Landmarks.freightCoupler(socket.length),seat,1,b);
  }

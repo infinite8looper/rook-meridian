@@ -1,5 +1,9 @@
 # Rook Meridian handoff
 
+## December 8 · Ironmere commercial transports
+
+Two-pod commercial transports now cross the Birmingham and Sheffield commercial lanes, serve their medium mooring posts and carry goods selected for their employer and destination. The Chapter 13 Capstan pilot in `dist/review/ironmere-commercial-lanes/canvas/pilot.json` launched from a surveyed Birmingham deck, used F2 to reach relay 10, then scanned and joined a transport carrying 799,999 Food Rations. The WebGL pilot in the neighboring folder launched from BPA Newgate and was positioned beside the relay for observation. Either portable pilot opens in the classic slot of a separate browser profile. Both saves retained the scanned hauler after cold Continue. The same folders hold cockpit screenshots and receipts. The independent close view, `dist/review/ironmere-commercial-lanes/bow-coupling.png`, shows the coupling at Birmingham post C. Fifty-nine regional and berth tests passed. The remaining freighter, local-defense and armored corporate tickets are listed in the [commercial transport survey](POSTGAME-PORTS.md#commercial-transports-at-ironmere).
+
 ## December 8 · Background motion research and review
 
 Open `dist/review/copperfield-background-research/index.html` on the development machine. The twelve-second capture used the current game build `4c9be773512f2ac2`. The [research notes](BACKGROUND-MOTION.md#what-the-tug-crossing-teaches-us) compare a filmed tug passage, the current in-game crossing and field measurements of moored vessels. They include a worked example of why the next test needs a longer view of the berth. A new live timing probe found 33–50 ms between typical updates of the boat and water on a 60 Hz browser callback, even though the exported film is evenly paced. Jeremy's visual sign-off remains open. Keep the next art trial at Copperfield and capture the quiet water, a wake reaching one identifiable receiver, and its recovery at normal playing size.

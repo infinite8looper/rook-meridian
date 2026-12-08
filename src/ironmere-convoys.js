@@ -52,6 +52,7 @@ function ironmereTransferChart(restore,arrival){
  if(!p.newgateFieldSurvey)return;
  if(!restore||arrival||!p.loc&&!p.port||p.port==='BPA Newgate')p.ironmereTransferSurvey=1;
  if(p.ironmereTransferSurvey&&(!restore||arrival||!p.loc&&!p.port||p.port==='BPA Newgate'||p.port==='Sheffield Station'||p.port==='Birmingham Station'))p.ironmereLaneTrafficSurvey=1;
+ if(p.ironmereLaneTrafficSurvey&&(!restore||arrival||!p.loc||p.port))p.ironmereCommercialSurvey=1;
  if(p.ironmereTransferSurvey)placeSurveyPorts([['Sheffield Station',34643,-13224,-135]]);
 }
 function drawIronmereConvoy(request,entry,state){

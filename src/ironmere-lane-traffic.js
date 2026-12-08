@@ -40,7 +40,7 @@ function updateIronmereLaneHeadway(waits,dt){
   waits[end]-=dt;if(waits[end]<=0)delete waits[end];
  }
 }
-function ironmereLaneArrival(request,route,sites){
+function ironmereLaneArrival(request,route,sites,count=3){
  const lane=route.tradeLane,first=ironmereLaneEnd(lane,false),last=ironmereLaneEnd(lane,true);
  if(!first||!last)return;
  const rings=first.gridRings.map(getE),nearestRing=nearest(rings,request.pos);
@@ -58,8 +58,8 @@ function ironmereLaneArrival(request,route,sites){
    const axis=V.unit(V.sub(rings[i-direction].pos,ring.pos)),forward=V.dot(axis,V.basis(ring.yaw)[2])<0;
    const offset=request.pos!==flight.pos&&dist(request.pos,flight.pos)>4000?0:3750;
    const seat=V.add(V.add(ring.pos,[0,forward?255:-255,0]),V.mul(axis,offset));
-   if(world.some(e=>e.npcLane&&getE(e.npcLane.entry)?.laneRoute===first.laneRoute&&V.dot(e.npcLane.axis,axis)>.9&&dist(e.pos,seat)<=15000))return;
-   const group=hudsonGroupAt(route,seat,axis,3);
+   if(world.some(e=>!e.dead&&!e.docked&&e.npcLane&&getE(e.npcLane.entry)?.laneRoute===first.laneRoute&&V.dot(e.npcLane.axis,axis)>.9&&dist(e.pos,seat)<=15000))return;
+   const group=hudsonGroupAt(route,seat,axis,count);
    if(hudsonSeatsClear(group.seats,request.pos,false,sites,route))return {...group,entry:ring,exit,outward:exit===last};
    return;
   }
@@ -83,25 +83,25 @@ function ironmereTradeLeg(order){
  const from=order.stops[order.leg],to=order.stops[order.leg+1];
  return ironmereFreightLanes.find(lane=>(lane.from===from&&lane.to===to)||(lane.to===from&&lane.from===to));
 }
-function placeIronmereCustody(request,route,sites){
- const z=request.zone,methods=new Set(request.arrival?[7,8]:z.box?[1]:[1,2,3,4,5,6,7,8]);
+function placeIronmereLaneGroup(request,route,sites,count){
+ const z=request.zone,methods=new Set(z.box?(request.arrival?[7,8]:[1]):request.arrival?[2,3,4,5,6,7,8]:[1,2,3,4,5,6,7,8]);
  const field={contains:q=>gikkaPopulationDistance(z,q)<=0,clearCourse:newgateLegClear};
  while(methods.size){
   let method=Math.floor(Math.random()*9);
   while(!methods.has(method))method=(method+1)%9;
   methods.delete(method);
   if(method===1){
-   const group=ironmereLaneArrival(request,route,sites);
+   const group=ironmereLaneArrival(request,route,sites,count);
    if(group)return group;
   }else if(method<7){
-   // PlaceAtDock only accepts a singleton. This encounter always has three seats.
+   if(count===1){const launch=ironmereDockArrival(request,route,sites);if(launch)return launch}
    for(const dock of [2,3,4,5,6])methods.delete(dock);
   }else{
    const a=dallasArrival(field,method===8,sites,request.pos,!!request.arrival);if(!a)continue;
-   const group=hudsonGroupAt(route,a.pos,V.sub(a.dest,a.pos),3);
+   const group=hudsonGroupAt(route,a.pos,V.sub(a.dest,a.pos),count);
    if(a.buzz)group.seats[0]=V.add(a.pos,[0,50,0]);
    if(group.seats.some((pt,n)=>sites.some(at=>dist(pt,at)<10000)||
-    world.some(e=>!e.dead&&!e.docked&&dist(e.pos,pt)<(e.r||0)+(n?12:38))))continue;
+    world.some(e=>!e.dead&&!e.docked&&dist(e.pos,pt)<(e.r||0)+(n<route.carriers?route.carrierRadius:12))))continue;
    group.fix={point:a.dest,range:a.buzz?401:100,buzz:a.buzz};
    group.outward=Math.random()<.5;
    return group;
@@ -115,20 +115,30 @@ function drawIronmereLaneTraffic(request,state,maxShips=1){
  if(sites.some(at=>dist(at,request.pos)<10000||dist(at,flight.pos)<10000))return 0;
  const sum=z.weights.reduce((a,b)=>a+b,0);
  let created=0;
- while(created<maxShips&&Math.random()*sum<z.weights[0]){
-  const route=ironmereLaneRoutes[z.links[Math.floor(Math.random()*z.links.length)]];
-  const group=placeIronmereCustody(request,route,sites);if(!group)break;
+ while(created<maxShips){
+  const draw=Math.random()*sum,transfer=draw<z.weights[0];
+  // The two earlier reserved families (freighter, and area defense where present)
+  // keep their shares even where the remainder of the regional chart is incomplete.
+  const transportAt=z.weights.slice(0,z.box?2:3).reduce((a,b)=>a+b,0);
+  if(!transfer&&(!p.ironmereCommercialSurvey||draw<transportAt||draw>=transportAt+z.weights[z.box?2:3]))break;
+  const path=ironmereLaneRoutes[z.links[Math.floor(Math.random()*z.links.length)]];
+  const {route,count}=transfer?{route:path,count:3}:ironmereLaneManifest(z,path.tradeLane);
+  const group=placeIronmereLaneGroup(request,route,sites,count);if(!group)break;
   const stops=ironmereTradeStops(route,group),id=state.next,fix=group.fix;
+  const freight=route.commercial?ironmereManifest(route,stops):null;
   const local=dist(laneRoutePort(stops[1]).pos,group.seats[0])<dist(laneRoutePort(stops[0]).pos,group.seats[0]);
   for(const [n,pos] of group.seats.entries()){
    const e=createSaffronPatroller(route,route.fleet,state.next++,id,n,0,false,pos);
-   e.pilotLevel=n===2?3:4;e.cargo={};
-   e.hudsonOrder={stops,leg:0,end:stops.at(-1),grade:e.pilotLevel,job:['custody','escort_leader','escort'][n],
+   const job=transfer?['custody','escort_leader','escort'][n]:n<route.carriers?'transport':route.senior&&n===route.carriers?'escort_leader':'escort';
+   e.pilotLevel=job==='escort'?3:4;e.cargo=job==='transport'&&freight.good?{[freight.good]:799999}:{};
+   e.hudsonOrder={stops,leg:0,end:stops.at(-1),grade:e.pilotLevel,job,...(job==='transport'?{freight:{...freight}}:{}),
     lane:!!group.entry||local,...(fix?{arrivalFix:fix}:{})};
    Object.assign(e,{yaw:group.yaw,pitch:group.pitch,roll:0,cruise:!fix?.buzz,vel:V.mul(group.axis,fix?.buzz?75:565)});
+   if(group.fromGate){e.hudsonOrder.lane=false;e.cruise=false;e.vel=[0,0,0]}
+   if(group.dock)ironmereLaunchFromMoor(e,group);
    if(group.entry)placeHudsonLaneShip(e,group.entry,group.exit,pos);
   }
-  created+=3;
+  created+=count;
  }
  return created;
 }

@@ -763,5 +763,9 @@ globalThis.CommodityMarkets=(()=>{
   const factor=desk[0][name]??desk[1][name]??1;
   return Math.max(1,Math.round(basePrices[name]*factor));
  }
- return {stock,price,rating,external};
+ function freight(port){
+  const desk=counters[port];if(!desk)return null;
+  return {sale:Object.keys(desk[0]),demand:Object.keys({...desk[0],...desk[1]})};
+ }
+ return {stock,price,rating,external,freight};
 })();
