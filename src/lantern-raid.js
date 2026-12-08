@@ -39,7 +39,7 @@ function raidActor(s,role,name,pos,model,health,options={}){
  const cutters=p.mission.lanternDeparture?.cutters;
  const fitting=cutters&&(role.startsWith('cutter')||role.startsWith('relief'))?issuedIceFitting(true):null;
  const continuing=cutters?.[role];
- const e=outlawActor(role,name,model,pos,health,foe?'Rheinland Military':role==='kade'||role==='inbound'?'Liberty Security Force':'Lane Hackers',foe,{raidPilot:true,...fitting,...continuing,...options});
+ const e=outlawActor(role,name,model,pos,health,foe?'Rheinland Military':role==='kade'&&p.mission.commandVariant?'fc_uk_grp':role==='kade'||role==='inbound'?'Liberty Security Force':'Lane Hackers',foe,{raidPilot:true,...fitting,...continuing,...options});
  if(!e)return;
  const saved=s.ships[role];
  if(saved?.visit||launch&&!saved)lanternDispatch(e,raidPort(),saved?.visit);

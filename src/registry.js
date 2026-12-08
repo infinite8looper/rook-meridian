@@ -8,6 +8,7 @@ globalThis.Registry = (() => {
     "Falcon": "Goshawk",
     "Eagle": "Crowned Kite",
     "Patriot": "Oathkeeper",
+    "fc_uk_grp": "Unidentified",
     "Defender": "Breakwater",
     "Rhino": "Broadback",
     "Cavalier": "Courser",

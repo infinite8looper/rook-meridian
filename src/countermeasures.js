@@ -62,7 +62,7 @@ function fittedFlareSnapshot(e){
 }
 function restoreFittedFlare(f,owner){
  const spec=Hardware.countermeasure.find(h=>h.id===f.type);if(!spec)return;
- return add('decoy',spec.cartridge,f.pos.slice(),{ownerEntity:owner,flareSpec:spec,vel:f.vel.slice(),life:f.life,
+ return add('decoy',spec.cartridge,f.pos.slice(),{ownerEntity:owner,savedFlareId:f.id,flareSpec:spec,vel:f.vel.slice(),life:f.life,
   coverage:spec.radius,r:4,chance:spec.chance,ejectedAt:simTime-f.age,safeUntil:simTime+f.safe});
 }
 function updateCountermeasure(e,dt){
@@ -89,7 +89,7 @@ function updateNpcCountermeasures(e,dt,chance=npcLureChance,sphereEscort=false){
   if(bank.energy<cost)return;
   bank.energy-=cost;
  }
- const rack=sphereEscort?sphereEscortDispenser(e,'countermeasure'):e.writFit||e.cutterFit||e.lanternHeavy?iceDispenser(e,'countermeasure'):null;
+ const rack=sphereEscort?sphereEscortDispenser(e,'countermeasure'):e.writFit||e.cutterFit||e.lanternHeavy||e.commandFit?iceDispenser(e,'countermeasure'):null;
  e.cmStock--;e.cmCooldown=scripted?5:spec.refire;deployCountermeasure(e,spec,rack);
  if(sphereEscort){e.escortFit.countermeasureFeed=(e.escortFit.countermeasureFeed||0)+1;if(e.scanReport)updateSphereEscortReport(e)}
 }

@@ -121,7 +121,7 @@ function moveCollectorShip(e,s,dt){
    const entering=u.heard.includes('firstThrough');
    const goal=entering?gate.pos:u.atGate?navigationPoint(gate):gateFix;
    steerPatrol(e,goal,335,dt);
-   if(entering&&dist(e.pos,gate.pos)<80){effect3D('jump',e.pos,30);e.docked=true;s.departed=true;save()}
+   if(entering&&dist(e.pos,gate.pos)<80){rememberCommandCrossing(e);effect3D('jump',e.pos,30);e.docked=true;s.departed=true;save()}
   }else if(u.onTop&&u.heard.includes('stay')&&dist(e.pos,lab)>115)steerPatrol(e,V.add(lab,[76,65,18]),70,dt);
   else{
    const rival=u.attack&&outlawGroup().find(q=>q.collectorWing==='inspect'&&dist(q.pos,e.pos)<650);

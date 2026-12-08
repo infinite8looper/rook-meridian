@@ -367,7 +367,7 @@ function armoredSocket(e,mount){
  return shipMesh(e.model).armoredTransportFixtures?.[mount.slot];
 }
 function npcSocket(e,mount,basis){
- const fixture=armoredSocket(e,mount),seat=e.lanternHeavy?lanternSeat(e,mount.key):fixture;
+ const fixture=armoredSocket(e,mount),seat=e.commandFit?commandSeat(e,mount.key):e.lanternHeavy?lanternSeat(e,mount.key):fixture;
  return {...weaponSocketFrame(e.model,mount.slot,mount.turret,e.pos,basis,e.scale||pilotHullScale,e.prisonBatteries?Landmarks.prisonTransport():undefined,seat),fixture};
 }
 // The retail gun's +X pitch hinge rises from zero to 90 degrees. A limited
@@ -453,12 +453,12 @@ function visitNpcEquipment(e,r,scannedFit=null){
   r.mesh(rack.key,rack.model,rack.pos,.69,rack.basis);
   if(!p.mission?.expeditionState?.salvo?.[e.expeditionRole])r.mesh('rack-missile-torpedo',()=>missileBody('torpedo'),rack.pos,.52,rack.basis);
  }
- if(e.writFit||e.cutterFit||e.lanternHeavy){
-  const craft={pos:e.pos,direction:V.basis(e.yaw,e.pitch,e.roll)},generator=Hardware.shield.find(s=>s.frame===(e.lanternHeavy?'heavy':'light')&&s.technology===e.shieldType&&s.tier===2);
-  visitFittedShield(r,craft,e.model,e.scale,generator,null,e.lanternHeavy?lanternSeat(e,'shield'):undefined);
-  if(e.cutterFit||e.lanternHeavy)visitFittedThruster(r,craft,e.model,e.scale,Hardware.thruster.find(s=>s.id==='yard'),null,e.lanternHeavy?lanternSeat(e,'thruster'):undefined);
+ if(e.writFit||e.cutterFit||e.lanternHeavy||e.commandFit){
+  const craft={pos:e.pos,direction:V.basis(e.yaw,e.pitch,e.roll)},generator=Hardware.shield.find(s=>s.frame===(e.lanternHeavy?'heavy':'light')&&s.technology===e.shieldType&&s.tier===(e.commandFit?4:2));
+  visitFittedShield(r,craft,e.model,e.scale,generator,null,e.commandFit?commandSeat(e,'shield'):e.lanternHeavy?lanternSeat(e,'shield'):undefined);
+  if(e.cutterFit||e.lanternHeavy||e.commandFit)visitFittedThruster(r,craft,e.model,e.scale,Hardware.thruster.find(s=>s.id==='yard'),null,e.commandFit?commandSeat(e,'thruster'):e.lanternHeavy?lanternSeat(e,'thruster'):undefined);
  }
- if(e.escortFit||e.writFit||e.cutterFit||e.lanternHeavy)for(const type of e.cutterFit?['countermeasure']:['mine','countermeasure']){
+ if(e.escortFit||e.writFit||e.cutterFit||e.lanternHeavy||e.commandFit)for(const type of e.cutterFit?['countermeasure']:['mine','countermeasure']){
   const rack=e.escortFit?sphereEscortDispenser(e,type):iceDispenser(e,type);
   r.mesh('dispenser-'+rack.spec.id,()=>rack.mesh,rack.center,rack.size,rack.axes);
  }

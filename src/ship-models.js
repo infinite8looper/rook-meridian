@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const TAU = Math.PI * 2;
-  const names = ['Starflier','Startracker','Hawk','Falcon','Eagle','Patriot','Defender','Rhino','Cavalier','Crusader','Clydesdale','Drake','Dragon','Drone','Banshee','Valkyrie','Humpback','Piranha','Barracuda','Hammerhead','Dagger','Stiletto','Sabre','Dromedary','Legionnaire','Centurion','Titan','Bloodhound','Wolfhound','Mule','Anubis','CSV','Armored Transport','Transport','Train','Liberty Cruiser','Liberty Dreadnought','Osiris','Nomad Fighter','Nomad Battleship','Mainspring','Sounder','Capstan','Glasswing','Lintel','Bale','Morrowglass','Large Train','Two-pod Transport','Four-pod Transport'];
+  const names = ['Starflier','Startracker','Hawk','Falcon','Eagle','Patriot','Defender','Rhino','Cavalier','Crusader','Clydesdale','Drake','Dragon','Drone','Banshee','Valkyrie','Humpback','Piranha','Barracuda','Hammerhead','Dagger','Stiletto','Sabre','Dromedary','Legionnaire','Centurion','Titan','Bloodhound','Wolfhound','Mule','Anubis','CSV','Armored Transport','Transport','Train','Liberty Cruiser','Liberty Dreadnought','Osiris','Nomad Fighter','Nomad Battleship','Mainspring','Sounder','Capstan','Glasswing','Lintel','Bale','Morrowglass','Large Train','Two-pod Transport','Four-pod Transport','Breakwater Command'];
   const swatches = { steel:'#58646c', edge:'#9ba7aa', white:'#d6d6c9', dark:'#262f37', seam:'#17212a', black:'#111a23', gun:'#414d56', orange:'#ef7239', amber:'#ffc089', ice:'#83ddff', blue:'#4186a5', glass:'#174457', mint:'#68f5cf', red:'#ff5141', green:'#83ffbf' };
   const rgb = x => {
     if (Array.isArray(x) || ArrayBuffer.isView(x)) return x;
@@ -229,7 +229,7 @@
     outlaw:  [1.35,-.44,-.50, .21, '#999590','#aa4637'],
     order:   [1.82,-.87, .31, .25, '#a3a5aa','#625788']
   };
-  const specifications=[['star',0],['star',1],['bird',0],['bird',1],['bird',2],['liberty',0],['liberty',1],['cargo',0],['breton',0],['breton',1],['cargo',1],['kusari',0],['kusari',1],['cargo',2],['rhein',0],['rhein',1],['cargo',3],['hunter',0],['hunter',1],['hunter',2],['border',0],['border',1],['border',2],['cargo',4],['corsair',0],['corsair',1],['corsair',2],['outlaw',0],['outlaw',1],['cargo',5],['order',0],['cargo',6],['armored',0],['cargo',8],['cargo',9],['capital',0],['capital',1],['capital',2],['nomad',0],['nomad',1],['race',0],['survey',0],['tug',0],['packet',0],['strike',0],['barge',0],['interceptor',0],['cargo',10],['transport',1],['transport',2]];
+  const specifications=[['star',0],['star',1],['bird',0],['bird',1],['bird',2],['liberty',0],['liberty',1],['cargo',0],['breton',0],['breton',1],['cargo',1],['kusari',0],['kusari',1],['cargo',2],['rhein',0],['rhein',1],['cargo',3],['hunter',0],['hunter',1],['hunter',2],['border',0],['border',1],['border',2],['cargo',4],['corsair',0],['corsair',1],['corsair',2],['outlaw',0],['outlaw',1],['cargo',5],['order',0],['cargo',6],['armored',0],['cargo',8],['cargo',9],['capital',0],['capital',1],['capital',2],['nomad',0],['nomad',1],['race',0],['survey',0],['tug',0],['packet',0],['strike',0],['barge',0],['interceptor',0],['cargo',10],['transport',1],['transport',2],['command',1]];
   function wing(m,s,w,tipZ,slope,level,hull,accent,zShift,innerY=.035) {
     const root=.34, length=w-root, y = t => innerY+slope*t;
     const front=t=>.77+zShift+(tipZ-.77)*t, back=t=>-1.15+zShift+(tipZ+.92)*t;
@@ -386,7 +386,8 @@
       }
       box(m,[podX,.04+radius*1.13,-.38],[radius*.72,.019,.30],accent);
       box(m,[podX,.04+radius*1.13,-.17],[radius*.72,.019,.034],'edge');
-      engine(m,podX,.037,back,radius*.97,hull,family==='rhein'?'amber':'ice');
+      if(damage==='command')cylinderZ(m,podX,.037,back-.04,back+.06,radius*.82,radius*.91,'gun',16);
+      else engine(m,podX,.037,back,radius*.97,hull,family==='rhein'?'amber':'ice');
       if(panel){const gunPos=panel[1];gun(m,gunPos[0],gunPos[1],gunPos[2]+.27,.86+level*.10)}
       if(strippedWings||level>0||family==='border'||family==='breton') gun(m,s*width*.94,-.085,.58,level?.96:.76);
       if(panel&&(family==='kusari'||family==='breton'||family==='border')) {
@@ -394,7 +395,7 @@
         const pz=outer[2];
         body(m,outer[0],[[pz-.45,.055,.061,outer[1]],[pz-.17,.083,.082,outer[1]],[pz+.46+level*.15,.046,.047,outer[1]+.045],[pz+.68+level*.15,.011,.018,outer[1]+.065]],hull,accent,'dark');
       }
-      if(!strippedFins&&!['outlaw','corsair','border','rhein'].includes(family)){
+      if(damage!=='command'&&!strippedFins&&!['outlaw','corsair','border','rhein'].includes(family)){
         const x=podX, start=-.64, top=.50+(family==='liberty'?.16:0)+level*.08, spread=family==='kusari'?.35:.14;
         fin(m,[[x,.13,start],[x+s*spread*.76,top,start-.44],[x+s*spread,top+.06,-1.69],[x,.13,-1.45]],.057,hull,accent);
       }
@@ -1605,8 +1606,50 @@
   }
   function ship(kind=0,factionColor) {
     const i=shipIndex(kind),[family,variant]=specifications[i];
+    if(family==='command')return cached('command-'+(factionColor||''),()=>commandFighter(factionColor));
     if(family==='armored')return cached('armored-'+(factionColor||''),()=>buildArmoredTransport({mesh,quad,cap,wearQuad,tube,engine,mix},armoredTransportFixtures,factionColor));
     return cached('s'+i+'_'+(factionColor||''),()=>family==='transport'?utilityTransport(variant,factionColor):family==='interceptor'?morrowglass(factionColor):family==='barge'?bale(factionColor):family==='strike'?lintel(factionColor):family==='packet'?glasswing(factionColor):family==='tug'?capstan(factionColor):family==='race'?mainspring(factionColor):family==='survey'?sounder(factionColor):family==='cargo'?cargo(variant,factionColor):family==='capital'?capital(variant,factionColor):family==='nomad'?nomad(variant):fighter(family,variant,factionColor));
+  }
+  function commandFighter(factionColor){
+    const m=fighter('liberty',1,factionColor,'command');
+    // Kade's security variant replaces the patrol hull's paired low rudders
+    // with one deep dorsal sail. Its crest supports the dorsal gun carriage.
+    const plate='#727f87',edge='#c2c6ba',gold='#aa8c4e';
+    fin(m,[[0,.21,-.32],[0,1.568,-1.18],[0,1.568,-1.67],[0,.32,-1.93]],.17,plate,edge);
+    body(m,0,[[-1.91,.15,.08,.35],[-1.72,.19,.09,.41],[-.91,.16,.08,.38],[-.37,.10,.06,.26]],plate,'gun');
+    for(const side of [-1,1]){
+      const x=side*.090;
+      // Inspection covers follow the local sweep and leave the crest carriage clear.
+      const skin=(u,v)=>[x,(.21+.11*u)*(1-v)+1.568*v,(-.32-1.61*u)*(1-v)+(-1.18-.49*u)*v];
+      for(let row=0;row<3;row++)for(let bay=0;bay<4;bay++){
+        const u=.13+bay*.19,v=.15+row*.23;
+        const a=skin(u,v),b=skin(u+.17,v),c=skin(u+.17,v+.19),d=skin(u,v+.19);
+        wearQuad(m,a,b,c,d,(bay+row)%3===0?'#748087':'#6e7880',[0,a[1],a[2]]);
+        if((bay+row)%2===0)for(const t of [.025,.144]){
+          const q=skin(u+t,v+.024);
+          tube(m,q,[q[0]+side*.008,q[1],q[2]],.008,.007,'edge',6);
+        }
+      }
+      for(const [a,b] of [[[-.53,.38],[-1.21,1.33]],[[-1.74,.44],[-1.40,1.33]]])
+        tube(m,[x,a[1],a[0]],[x,b[1],b[0]],.015,.011,edge,7);
+      for(let i=0;i<5;i++){
+        const z=-1.35-i*.060;
+        box(m,[side*.092,.90,z],[.016,.042,.041],i%2?gold:'seam');
+      }
+    }
+    box(m,[0,1.563,-1.43],[.205,.031,.42],plate);
+    body(m,0,[[-1.73,.262,.263,.082],[-1.44,.31,.29,.065],[-1.12,.29,.22,.045]],plate,'gun');
+    body(m,0,[[-1.48,.177,.181,-.410],[-1.21,.195,.2,-.394],[-.89,.13,.13,-.285]],plate,'gun');
+    engine(m,0,.082,-1.76,.259,plate);
+    engine(m,0,-.410,-1.505,.18,plate);
+    // Place the two exhaust sockets, mounting tags and skin on the same native
+    // datum. The long fin puts the command ship's center aft of the cockpit.
+    const dz=6.477/(15.591/3.92)-1.99;
+    for(let i=2;i<m.p.length;i+=3)m.p[i]+=dz;
+    for(const socket of m.exhaust)socket.z+=dz;
+    for(const tag of m.hardpoints)tag[2]+=dz;
+    for(const tag of [...m.maneuverPorts,...m.runningLights])tag.pos[2]+=dz;
+    return m;
   }
   function transportPart(model,part,livery){
     return cached('transport-'+model+'-'+part+'-'+(livery||''),()=>utilityTransport(specifications[model][1],livery,part));

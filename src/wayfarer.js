@@ -114,7 +114,7 @@ function snapshotOutlaws(){
  if(step()?.refugeRoom==='lantern'){
   const guides=world.filter(e=>e.lanternGuide);
   if(s.ice&&guides.length)saveIceHelm(s.ice);
-  for(const e of guides)s.ships[e.lanternGuide]={...(e.cutterFit?{...storyCombatCondition(e),...iceStores(e)}:{}),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,docked:!!e.docked,...(e.npcPort?{portVisit:{...e.npcPort,port:undefined}}:{})};
+  for(const e of guides)s.ships[e.lanternGuide]={...(e.cutterFit?{...storyCombatCondition(e),...iceStores(e)}:e.commandFit?storyCombatCondition(e):{}),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,docked:!!e.docked,...(e.npcPort?{portVisit:{...e.npcPort,port:undefined}}:{})};
   return;
  }
  if(s.leg!==outlawStage())return;
@@ -125,8 +125,10 @@ function snapshotOutlaws(){
 }
 function outlawActor(role,name,model,pos,hull,faction,foe=false,options={}){
  const s=outlawState();if(s.lost.includes(role)||outlawShip(role))return;
+ const command=p.mission.commandVariant&&(role==='kade'||role==='inbound')?issueKadeCommand():null;
+ const carried=command&&(role==='inbound'?p.mission.lanternDeparture?.incoming:s.leg!=='raid'?p.mission.commandCrossing:null);
  return add(foe?'enemy':'traffic',name,pos,{mission:true,outlawRole:role,outlawFoe:foe,model,r:8,scale:3.1,health:hull,maxHealth:hull,shield:foe?45:110,
-  faction,gunIndex:foe?4:6,fire:2,t0:role.length,...options,...s.ships[role]});
+  faction,gunIndex:foe?4:6,fire:2,t0:role.length,...options,...command,...carried,...s.ships[role]});
 }
 function outlawFix(){
  const leg=outlawStage();
@@ -386,7 +388,7 @@ function buildLanternApproach(){
   if(s?.lost.includes(role))continue;
   const pose=s?.ships[role]||{},slot=role==='kade'?1:role==='cutter2'?2:role==='cutter1'?3:role==='cutter3'?4:0;
   const fitting=s?.ice?.cutterFit&&role.startsWith('cutter')?issuedIceFitting(true):null;
-  const guide=add('traffic',name,pose.pos||forwardPoint(90+slot*50,42*slot,30),{...(s?.ice?{maxHealth:icePilotHull(role),health:icePilotHull(role),shield:110}:{}),model,...fitting,...pose,mission:true,lanternGuide:role,guideSlot:slot,scale:3,r:8,
+  const guide=add('traffic',name,pose.pos||forwardPoint(90+slot*50,42*slot,30),{...(s?.ice?{maxHealth:icePilotHull(role),health:icePilotHull(role),shield:110}:{}),model,scale:3,r:8,...fitting,...(role==='kade'&&p.mission.commandVariant?issueKadeCommand():{}),...pose,mission:true,lanternGuide:role,guideSlot:slot,
    faction:role==='kade'?'Liberty Security Force':'Lane Hackers',routeDestination:port.id});
   if(pose.portVisit){
    guide.npcPort={...pose.portVisit,port:port.id};

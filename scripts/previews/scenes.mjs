@@ -59,6 +59,7 @@ export const scenes={
  'beckford-optical-bench':{kind:'beckfordLab',inspect:true},
  'wayfarer-warrant':{kind:'iceChallenge'},
  'sable-watch-salvage':{kind:'sableWatch',viewport:{width:1440,height:900}},
+ 'm04-kade-command':{kind:'kadeCommand',viewport:{width:1440,height:900}},
  'lantern-directorate-heavy':{kind:'lanternHeavy',viewport:{width:1440,height:900}},
  'wayfarer-lantern-cutter':{kind:'iceChallenge',cutter:true,viewport:{width:1440,height:900}},
  'wayfarer-warrant-contacts':{kind:'iceChallenge',contacts:true,viewport:{width:1440,height:900}},

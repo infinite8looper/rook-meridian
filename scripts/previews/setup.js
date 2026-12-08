@@ -245,6 +245,16 @@ async function preparePreview(scene){
    pointShip(V.unit(V.sub(V.mix(lead.pos,wing.pos,.18),flight.pos)));focusId=lead.id;flight.view='cockpit';
    paint=()=>{renderFlightFrame(1/30);updateHUD()};
   }
+ }else if(scene.kind==='kadeCommand'){
+  mission(3,'wayfarer','hunters');Object.assign(p,{wayfarerSurvey:1,port:null});p.mission.commandVariant=true;
+  spawnLocal();enterFlight();
+  const kade=outlawShip('kade'),basis=V.basis(kade.yaw,kade.pitch,kade.roll);
+  flight.pos=mountToWorld([15,10,-21],kade.pos,basis,1);
+  pointShip(V.unit(V.sub(kade.pos,flight.pos)));
+  pointShip(V.unit(V.sub(V.sub(kade.pos,V.mul(flight.direction[1],3.7)),flight.pos)));
+  focusId=kade.id;flight.view='cockpit';scanTarget();
+  if(kade.scanReport?.ship!=='Breakwater Command'||kade.scanReport.weapons.length!==6||kade.scanReport.launchers.length)throw Error('Missing Kade’s fitted command ship');
+  paint=()=>{renderFlightFrame(1/30);updateHUD()};
  }else if(scene.kind==='lanternHeavy'){
   mission(3,'wayfarer','raid');p.wayfarerSurvey=1;p.port=null;
   Object.assign(p.mission,{departureRevision:2,lanternDeparture:{branch:'after'}});

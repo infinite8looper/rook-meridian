@@ -9,9 +9,11 @@ const companyFighterOwners=new Set(['ALG Waste Disposal','Border World Exports',
 const companyForwardGuns={
  easy:{period:.2,rest:2,angle:7*Math.PI/180,hold:.75},
  medium:{period:.1,rest:1.5,angle:6*Math.PI/180,hold:.5},
+ command:{period:0,rest:.5,burst:2,burstVariance:.25,angle:Math.PI/90,accuracy:.7,hold:.25,turret:{period:0,burst:1,rest:2,burstVariance:.2},npcPower:6},
  directorate:{period:.1,rest:1.5,burst:2,angle:Math.PI/45,hold:.5,turret:{period:.2,burst:1,rest:2},npcPower:6}
 };
 function companyFighterGrade(e){
+ if(e.commandFit)return 'command';
  if(e.lanternHeavy)return 'directorate';
  if(e.mission||!(e.saffronPatrol||e.claimEscort||e.walkerPacket||e.asterTrade==='escort'||e.asterTrade==='wing')||
     !companyFighterOwners.has(e.faction)||!e.gunLoadout?.length||e.turretLoadout?.length)return;
@@ -33,7 +35,7 @@ function advanceCompanyFighterGuns(e,dt){
   const profile=companyForwardGuns[grade],slots={},jitter=base=>base*(.5+Math.random());
   for(const mount of npcWeaponMounts(e,true)){
    const fit=mount.turret?profile.turret:profile;
-   const burst=jitter(fit.burst??1.5),rest=jitter(fit.rest),period=mount.turret?fit.period*(.75+.5*Math.random()):jitter(fit.period);
+   const burst=(fit.burst??1.5)*(1+(2*Math.random()-1)*(fit.burstVariance??.5)),rest=jitter(fit.rest),period=mount.turret?fit.period*(.75+.5*Math.random()):jitter(fit.period);
    slots[mount.key]={burst,rest,period,phase:period*(Math.random()-1)};
   }
   const longest=Math.max(...[...e.gunLoadout,...(e.turretLoadout||[])].map(i=>U.guns[i].range));
@@ -53,7 +55,7 @@ function fireCompanyFighter(e,target,dt){
  if(e.dead||e.cruise||e.cruiseCharge>0||e.docked)return;
  const id=companyTargetKey(target),frame=V.basis(target.yaw||0,target.pitch||0,target.roll||0);
  if(state.hold<=0||state.target!==id){
-  const displaced=companyAimPoint(e,target,target.pos,profile.angle,e.pos,1.1,profile.npcPower??3);
+  const displaced=companyAimPoint(e,target,target.pos,profile.angle,e.pos,profile.accuracy??1.1,profile.npcPower??3);
   state.offset=localWeaponAxis(V.sub(displaced,target.pos),frame);
   state.hold=profile.hold;state.target=id;
  }
