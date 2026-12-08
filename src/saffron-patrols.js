@@ -243,6 +243,7 @@ function currentPatrolRoute(key){
  return furnaceRouteByKey.get(key)||(String(key).startsWith('bw04/area/')?furnaceAreaRoute(key):undefined);
 }
 function flySaffronPatrol(e,dt){
+ if(e.ironmereHunter)e.ironmereEngaged=false;
  const route=currentPatrolRoute(e.saffronPatrol);
  const leader=world.find(q=>q.saffronPatrol&&q.patrolGroup===e.patrolGroup&&q.patrolPlace<e.patrolPlace&&!q.dead);
  if(e.newgateDuty&&e.npcPort){updateNpcPort(e,dt);return}
@@ -286,8 +287,9 @@ function saveSaffronPatrols(){
  state.follow=state.hudsonRide?attached.patrolSlot:flight.autoMode==='formation'?getE(flight.auto)?.patrolSlot??null:null;
  state.ships=world.filter(e=>e.saffronPatrol&&!e.dead).map(e=>({...combatShipSnapshot(e),route:e.saffronPatrol,fleet:e.patrolFleet,
   slot:e.patrolSlot,group:e.patrolGroup,place:e.patrolPlace,leg:e.patrolLeg,reverse:e.patrolReverse,
-  ...(e.wanderOrder?{wanderOrder:e.wanderOrder}:{}),...((e.newgateDuty||e.saffronPatrol.startsWith('li04/')||e.saffronPatrol.startsWith('bw07/')||e.saffronPatrol.startsWith('ew04/'))&&e.cargo?{cargo:{...e.cargo},cargoAge:{...e.cargoAge}}:{}),
+  ...(e.wanderOrder?{wanderOrder:e.wanderOrder}:{}),...((e.newgateDuty||e.ironmereHunter||e.saffronPatrol.startsWith('li04/')||e.saffronPatrol.startsWith('bw07/')||e.saffronPatrol.startsWith('ew04/'))&&e.cargo?{cargo:{...e.cargo},cargoAge:{...e.cargoAge}}:{}),
   ...(e.newgateDuty&&e.npcPort?{newgateBerth:savedNpcBerth(e)}:{}),
+  ...(e.ironmereHunter?{ironmereEngaged:e.ironmereEngaged}:{}),
   ...(e.newgateDuty&&e.asterRetreatBearing?{asterRetreatBearing:e.asterRetreatBearing}:{}),
   ...(e.cedarHaul?{cedarHaul:{...e.cedarHaul},pilotLevel:e.pilotLevel,cedarVisit:savedNpcBerth(e),cargo:{...e.cargo},cargoAge:{...e.cargoAge}}:{}),
   ...(e.aldrinOrder?{aldrinOrder:{...e.aldrinOrder},aldrinBerth:savedNpcBerth(e),harborBay:e.harborBay}:{}),

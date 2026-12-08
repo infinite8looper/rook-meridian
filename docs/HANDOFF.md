@@ -14,6 +14,10 @@ The tested visual build is `3a4ab6d8c4604517`. The [Canvas recording](http://127
 
 The new wave recorder and the passing launch above both await Jeremy’s visual sign-off.
 
+## December 8 · Guild flights at both Ironmere holes
+
+The D6 captain and D5 wingmen now share both natural-hole neighborhoods with the existing defenders. Chrome flights from Magellan and Leeds scanned the captain, joined its formation and restored the encounter before observing live Guild fire on Gaians. An independent Canvas flight reproduced both grades firing. The [source weights, equipment and six remaining field tickets](POSTGAME-PORTS.md#ironmere-natural-hole-bounty-hunters) accompany native receipts in `dist/review/ironmere-hole-assault/`.
+
 ## December 8 · Ironmere local defense
 
 All eight original area-defense tickets are playable, including the existing D6 prison watch. Four independent or repeatable Chrome flights entered via ordinary gates and holes or launched from Birmingham and scanned all four factions. F4 and a cold Continue retained the local captain and wing. The [seven new defense distributions and remaining traffic](POSTGAME-PORTS.md#ironmere-local-defense-flights) give the fitted ships and source encounter weights. Native records are under `dist/review/ironmere-defense/`.

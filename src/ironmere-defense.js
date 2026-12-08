@@ -1,7 +1,6 @@
 'use strict';
 
-// Br02 area_defend. The other tickets at Liverpool and the two holes stay in
-// the draw, even before their trading or assault groups have been surveyed.
+// Br02 local patrols. Unsurveyed neighboring tickets retain their original weight.
 const ironmereOuterWatchZones=[
  {center:[90292,0,-9414],weights:[11,14,10],battle:6,relief:20},
  {center:[39561,0,-43759],weights:[22,3,38],battle:4,relief:15},
@@ -58,7 +57,25 @@ function drawIronmereWatch(request,state){
 // The wing's own contact must be inside 5 km. Its captain has a separate
 // 2.5 km target radius; a lone survivor becomes the captain.
 function ironmereWatchCandidate(e,pos){
- if(!e.patrolPlace)return true;
- const captain=world.find(q=>q.ironmereGuard&&q.patrolGroup===e.patrolGroup&&q.patrolPlace<e.patrolPlace&&!q.dead&&!q.docked);
- return !captain||dist(pos,captain.pos)<=2500;
+ const captain=ironmereWatchCaptain(e);
+ return !captain||dist(pos,captain.pos)<=2500&&(!e.ironmereHunter||captain.ironmereEngaged&&!captain.fleeing);
+}
+
+function ironmereWatchCaptain(e){
+ return e.patrolPlace&&world.find(q=>q.ironmereGuard&&q.patrolGroup===e.patrolGroup&&q.patrolPlace<e.patrolPlace&&!q.dead&&!q.docked);
+}
+
+// Both source area_bh_assault permutations resolve to the same Guild fighters.
+// Unlike the local defenders, junior hunters wait for an engaged captain.
+const ironmereHoleHunts=new Map();
+for(const [id,zone] of [['magellan_hole',ironmereOuterWatchZones[1]],['leeds_hole',ironmereOuterWatchZones[2]]]){
+ const base=ironmereDefenseRoutes.get(zone)[0].route;
+ const route={...base,key:'br02/assault/'+id+'/guild',
+  name:base.area.label+' warrant patrol',defenseArea:false,fleet:'hunter',fitting:texasGuildLead,build:ironmereHunterShip};
+ ironmereHoleHunts.set(zone,route);ironmereFreightSurvey.byKey.set(route.key,route);
+}
+function ironmereHunterShip(route,pos,slot,seat){
+ const e=fitSaffronFighter('hunter',saffronFactions.hunter,pos,slot,route.fitting);
+ return Object.assign(e,{ironmereGuard:true,ironmereHunter:true,ironmereEngaged:false,patrolTargetRange:5000,
+  thetaJob:seat?'assault_job':'assault_leader_job'});
 }

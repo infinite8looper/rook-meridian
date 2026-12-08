@@ -123,6 +123,7 @@ function placeIronmereLaneGroup(request,route,sites,count){
 }
 function ironmereTradeTicket(zone,draw){
  const w=zone.weights;
+ if(zone.defenseFirst&&p.ironmereHoleHuntSurvey&&ironmereHoleHunts.has(zone)&&draw>=w[0]&&draw<w[0]+w[1])return 'assault';
  if(zone.defenseFirst)return p.ironmereDefenseSurvey&&draw<w[0]?'defend':null;
  if(zone===ironmereKingstonZone&&p.ironmereDefenseSurvey&&draw<w[0])return 'defend';
  if(zone===ironmereKingstonZone)return p.ironmereKingstonSurvey&&p.ironmereArmoredSurvey&&draw>=31&&draw<37?'armored':null;
@@ -145,8 +146,9 @@ function drawIronmereLaneTraffic(request,state,maxShips=1){
  let created=0;
  while(created<maxShips){
   const kind=ironmereTradeTicket(z,Math.random()*sum);if(!kind)break;
-  if(kind==='defend'){
-   const count=drawIronmereWatch(request,state);if(!count)break;
+  if(kind==='defend'||kind==='assault'){
+   const count=kind==='defend'?drawIronmereWatch(request,state):drawNewgateWing(request,null,state,ironmereHoleHunts.get(z));
+   if(!count)break;
    created+=count;continue;
   }
   const transfer=kind==='custody',path=z===ironmereKingstonZone?{tradeLane:verdantIceLane}:ironmereLaneRoutes[z.links[Math.floor(Math.random()*z.links.length)]];
