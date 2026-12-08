@@ -16,6 +16,12 @@ The Copperfield trial recovers the background color under short neutral highligh
 
 In the WebGL recording the near-water patch at (1064, 484) measured **16.4** units of fixed contrast in the baseline, **8.0** after lifting the painted ridges, and **8.6** after adding brief glints where short ripples cross a steep swell. Total contrast in that patch rose from 20.2 in the softer trial to 23.2 in the final one. The fixed apron stayed at 7.1 throughout. Units are RMS luminance differences on a decoded 0–255 grayscale. The softer trial looked glossy. In the revised shot individual flecks are easier to see, although adjacent swells at six and fifteen seconds can form conspicuously parallel streaks. Judge this in the whole scene at normal playing size. If the spacing still catches the eye, next vary the local direction and lifetime of a group of waves and run the same comparisons.
 
+### Following one crest from birth to disappearance
+
+In a University of Victoria wave-tank exercise, the operator made five waves and stopped the paddle. Individual crests grew at the back of the group, moved forward through it and died out at the front. The midpoint of the tank gave the clearest view. Reflections from the end wall obscured the pattern farther along. Waterloo's animations show how the relative motion changes with depth. Copperfield’s painting gives us a waterline and perspective cues, but no sounding of its channel, so an exact group speed inferred from the picture would be spurious. [Tank observations and method](https://jklymak.github.io/Phy426/lab_demos20/Waves_Holmes_Smith/#making-a-group-of-waves) · [Finite-depth and deep-water demonstrations](https://www.math.uwaterloo.ca/~kglamb/course_animations.html)
+
+On the review page, open **Follow a single crest above the right rail**. It loops seconds 14–20 from that run’s recording, retaining the rail as a fixed reference. Follow one bright ridge through a single pass. Then follow the patch of rougher water around it. If several ridges retain the same spacing, brightness and length across the frame, try two or three nearby wavelengths arriving from slightly different bearings, with a smooth moving region in which they are strongest. Keep the quiet interval between groups. Evaluate the change at normal speed before inspecting individual frames. The tug’s white bow ridge has a different source and should continue forming while the hull is underway.
+
 ### Directing the rest of a background shot
 
 | Subject | First interaction to stage | What establishes convincing motion |

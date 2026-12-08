@@ -21,6 +21,9 @@ const hz=numerator/denominator;
 if(!(count>1&&hz>0&&Number.isFinite(hz)))throw Error('Missing movie timing.');
 execFileSync('ffmpeg',['-nostdin','-v','error','-y','-i',movie,'-an','-vf','crop=880:210:260:360',
  '-c:v','libx264','-crf','16','-movflags','+faststart','waterline.mp4'],{cwd:out});
+// Include the fixed rail so the eye can distinguish travelling crests from camera motion.
+execFileSync('ffmpeg',['-nostdin','-v','error','-y','-ss','14','-i',movie,'-t','6','-an',
+ '-vf','crop=320:160:944:416','-c:v','libx264','-crf','16','-movflags','+faststart','open-water.mp4'],{cwd:out});
 const rows=[
  {title:'Open channel',id:'channel',x:1052,y:495,color:'0xf5cf66'},
  {title:'Tug crossing',id:'crossing',x:680,y:498,color:'0x74dcf1'},
@@ -50,6 +53,8 @@ button{font:inherit;background:#243239;color:#fff;border:1px solid #718a94;borde
 <button type="button" data-time="14">Watch open-water crests at 14 s</button>
 <button type="button" data-step="-1">Previous frame</button><button type="button" data-step="1">Next frame</button></div>
 <details><summary>Watch the waterline close-up</summary><p>Follow the warm cabin windows down to their reflection. Watch the ripples break up the light below the cabin as the tug passes.</p><video controls muted playsinline preload="metadata" src="waterline.mp4"></video></details>
+<details><summary>Follow a single crest above the right rail</summary><p>This six-second loop starts at 14 seconds in the full view. Pick a bright ridge above the rail. Watch where it forms, where its neighbors go and where it disappears. The cut back to the beginning is a replay.</p><video style="max-width:640px" controls loop muted playsinline preload="metadata" src="open-water.mp4"></video>
+<p>In a <a href="https://jklymak.github.io/Phy426/lab_demos20/Waves_Holmes_Smith/#making-a-group-of-waves">wave-tank experiment</a>, a short burst sent a group across the tank. Individual crests grew at its rear and faded toward its front. Try following both an individual ridge and the patch of rougher water around it in the game.</p></details>
 <h2>Where to look</h2><p>Watch the brass wave recorder to the right of center. The tug passes in front of it, its stern clears, then the spreading wake lifts one edge of the float. Follow its mast and its reflection until ordinary harbor motion resumes.</p>
 <img class="location" src="sample-lines.png" alt="First frame of the apron view, with sample lines in gold across the open channel, blue across the tug route and pink on the quay floor.">
 <h2>Motion through time</h2><p>Each row samples the same 128 pixels from one movie frame. Time runs downward from 0 to ${((count-1)/hz).toFixed(2)} seconds. Slanted streaks show features crossing the line. A fixed edge draws a vertical streak. These traces show changes in the image. Water speed requires a separate measurement.</p>

@@ -1,5 +1,9 @@
 # Rook Meridian handoff
 
+## December 8 · Review Copperfield's water against the rail
+
+[Watch the 21-second apron capture](http://127.0.0.1:30841/copperfield-wave-groups/) on the development machine. Open **Follow a single crest above the right rail** to loop seconds 14–20. A fresh WebGL build recorded 1,260 live frames and the float moved in the passing wash. The fixed-contrast measurement for the near water was 8.6, compared with 16.4 in the earlier baseline. In the close-up, several long silver ridges still align across much of the visible water. Jeremy's review of this scene remains open. The [tank experiment and proposed trial](BACKGROUND-MOTION.md#following-one-crest-from-birth-to-disappearance) describe how to vary crest direction and lifetime if this catches the eye at playing size. Rebuild the page, the gameplay recording and its two close-ups with `node scripts/play/study-harbor-motion.mjs --output dist/review/copperfield-wave-groups`.
+
 ## December 8 · Ironmere carbon-mine patrols
 
 Near the two carbon cutters, scan a Stonecutters Guild or Crown Industrial Nightjar with O and use F4 to join a friendly patrol. The larger southern core fields only Crown Industrial. Fighters can also attack a hostile pilot. Three- and four-ship formations, both companies, incoming damage, and cold formation restores were exercised in real Chrome flights. [Live-build screenshot on the development machine](http://127.0.0.1:30841/carbon-patrol-gallery/ironmere-carbon-patrol.webp) · [Source weights, fittings, capture command and remaining field encounters](POSTGAME-PORTS.md#patrols-at-the-carbon-cutters)
