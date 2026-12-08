@@ -743,6 +743,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    continue;
   }if(wardOnPad()&&!p.wardReply)answerWard('crew');launch(lastPortTab==='borderBrief');continue}
   if(!obj()&&(step()?.sphere&&(expeditionState().outerFlight||expeditionState().innerFlight)||expeditionLeg()==='rescueDeparture'&&expeditionState().vigilDeparture||
+   expeditionLeg()==='cellRaid'&&p.mission.lairChart>=2&&expeditionState().phase==='start'||
    expeditionLeg()==='rescuePrison'&&expeditionState().prisonArrival||expeditionLeg()==='rescueEscape'&&expeditionState().prisonEscape||
    expeditionLeg()==='rescueHome'&&expeditionState().prisonReturn||
    ['yards','field','ice'].includes(expeditionLeg())&&(expeditionState().departure||expeditionState().glassContact||expeditionState().escapeCollar))){
