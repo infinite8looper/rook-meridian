@@ -211,6 +211,7 @@ function updateClaimTraffic(dt){
   if(dist(e.pos,flight.pos)>22500)e.dead=true;
   else if(e.claimEscort&&!e.docked)layPatrolMine(e,dt,'mooring');
  }
+ if(p.saffronPatrols?.furnaceClock!=null&&chartedFurnace())return false;
  let inside=false;
  for(const [i,run] of claimRuns.entries()){
   if((i===diamondRun)!==!!furnace)continue;
@@ -227,12 +228,18 @@ function updateClaimTraffic(dt){
  }
  return inside;
 }
-function spawnClaimFormation(i,state,nearbyCount,armored=false,leg=0){
+function spawnClaimFormation(i,state,nearbyCount,armored=false,leg=0,origin=flight.pos,encounter=null){
  const run=claimRuns[i],line=run.legs?run.legs[leg]:run.line,length=dist(...line);
  const axis=V.unit(V.sub(line[1],line[0])),side=V.unit(V.cross([0,1,0],axis));
- const along=V.dot(V.sub(flight.pos,line[0]),axis),toFace=state.next%2===0,count=armored||Math.random()<5/8?1:2,group=state.next;
- const senior=Math.floor(Math.random()*2),escorts=senior+(armored?1+Math.floor(Math.random()*2):Math.floor(Math.random()*3));
- if(count+escorts+nearbyCount>(i===diamondRun?4:5))return;
+ const along=V.dot(V.sub(origin,line[0]),axis),toFace=state.next%2===0,count=armored||Math.random()<5/8?1:2,group=state.next;
+ const senior=Math.floor(Math.random()*2);
+ // Armored patrols always carry a junior escort. At the port they may arrive
+ // alone. Two port transports have only one optional junior between them.
+ const minJunior=armored&&encounter!=='area'?1:0;
+ const maxJunior=encounter==='area'&&count===2?1:2;
+ const escorts=senior+minJunior+Math.floor(Math.random()*(1+maxJunior-minJunior));
+ if(!encounter&&count+escorts+nearbyCount>(i===diamondRun?4:5))return;
+ const cruise=encounter==='path',pace=cruise?565:65;
  for(let attempt=0;attempt<10;attempt++){
   const d=clamp(along+(attempt%2?-1:1)*(1200+attempt*55),190,length-190);
   const lead=V.add(line[0],V.mul(axis,d)),positions=Array.from({length:count},(_,j)=>V.add(lead,V.add(V.mul(side,(attempt%3-1)*150+j*165),V.mul(axis,-j*230))));
@@ -242,11 +249,11 @@ function spawnClaimFormation(i,state,nearbyCount,armored=false,leg=0){
   for(const pos of positions){
    const large=i===diamondRun&&!armored&&Math.random()<.5;
    const e=createClaimTrain(i,state.next++,group,pos,toFace,armored,large);if(i===diamondRun)e.claimLeg=leg;
-   e.yaw=Math.atan2(dir[0],dir[2]);e.pitch=0;e.vel=V.mul(dir,65);
+   e.yaw=Math.atan2(dir[0],dir[2]);e.pitch=0;e.cruise=cruise;e.vel=V.mul(dir,pace);
   }
   for(const [j,pos] of guardSlots.entries()){
    const e=createClaimEscort(i,state.next++,group,pos,j,!!senior&&j===0);
-   e.yaw=Math.atan2(dir[0],dir[2]);e.pitch=0;e.vel=V.mul(dir,65);
+   e.yaw=Math.atan2(dir[0],dir[2]);e.pitch=0;e.cruise=cruise;e.vel=V.mul(dir,pace);
   }
   return;
  }

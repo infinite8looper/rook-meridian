@@ -48,3 +48,22 @@ test('only the New York mission carrier has its eight extra brokers; its reunion
   assert.equal(run("brokerOffers(ferryName).length"),0);
  }
 });
+
+test('a named Hearth broker can reconcile a hostile or lawful pilot, while a cold intermediary can refuse',()=>{
+ for(const [before,price,partner] of [[-60,120000,-3],[14,46000,-28.9]]){
+  const {run}=game();
+  run(`p=newPilot('free');p.hullRegistry=114;p.port='Manhattan';p.credits=150000;
+  p.rep={'Liberty Rogues':${before},Outcasts:-45};mountViewer=()=>{};renderPortVista=()=>{};spawnLocal(true);
+  stationPage('concourse');doAction('dock:bar');const dell=quietOccupants().find(q=>q.id==='li0101_junkers_001_m');`);
+  assert.equal(run("dell.offer.kind==='bribe'&&dell.offer.faction==='Liberty Rogues'&&dell.offer.price"),price);
+  assert.equal(run("reconcileFaction('Liberty Rogues')"),false);
+  run("p.rep.Junkers=-1;doAction('talkresident:'+dell.id);doAction('residentaccept:'+dell.id)");
+  assert.equal(run("p.credits===150000&&residentVisit().reply===residentReplies.coldFirst"),true);
+  run("p.rep.Junkers=0;doAction('talkresident:'+dell.id)");
+  assert.ok(run("ui.innerHTML.includes('residentaccept:'+dell.id)"));
+  run("doAction('residentaccept:'+dell.id);doAction('residentaccept:'+dell.id)");
+  assert.equal(run("factionStanding('Liberty Rogues')"),60);
+  assert.equal(run('p.credits'),150000-price);
+  assert.equal(run('p.rep.Outcasts'),partner);
+ }
+});

@@ -62,16 +62,16 @@ function flyWalkerPacket(e,dt){
  if(chartedFurnace()){e.speed=V.len(e.vel);const pass=walkerPassage(fix,e,point);if(pass)fix.pos=pass}
  updateNpcRoute(e,dt,fix);
 }
-function spawnWalkerPacket(route,state,leg,fleet='hessian'){
+function spawnWalkerPacket(route,state,leg,fleet='hessian',origin=flight.pos,cruiseArrival=false){
  const [a,b]=route.segments[leg],axis=V.unit(V.sub(b,a)),length=dist(a,b);
- const along=clamp(V.dot(V.sub(flight.pos,a),axis),0,length),side=V.cross([0,1,0],axis);
+ const along=clamp(V.dot(V.sub(origin,a),axis),0,length),side=V.cross([0,1,0],axis);
  const outbound=state.next%2===1;
  for(let i=0;i<14;i++){
   const shift=(i%2===0?-1:1)*(880+90*i);
   const pos=V.add(V.add(a,V.mul(axis,clamp(along+shift,0,length))),V.mul(side,95*Math.sin(i+state.next)));
   if(dist(pos,flight.pos)<600||chartedFurnace()&&dist(pos,furnaceSun.lethalCenter)<=furnaceSun.lethalRadius+80||world.some(e=>!e.dead&&dist(pos,e.pos)<e.r+75))continue;
   const e=walkerPacket(route,state.next++,pos,leg,outbound,fleet),dir=V.mul(axis,outbound?1:-1);
-  Object.assign(e,{yaw:Math.atan2(dir[0],dir[2]),pitch:0,vel:V.mul(dir,115)});return e;
+  Object.assign(e,{yaw:Math.atan2(dir[0],dir[2]),pitch:0,cruise:cruiseArrival,vel:V.mul(dir,cruiseArrival?565:115)});return e;
  }
 }
 function updateWalkerPackets(dt){
@@ -82,6 +82,7 @@ function updateWalkerPackets(dt){
   if(dist(e.pos,flight.pos)>18000&&!e.docked)e.dead=true;
   else if(!e.docked&&!e.packetPassage)layPatrolMine(e,dt,'mooring');
  }
+ if(p.saffronPatrols?.furnaceClock!=null&&chartedFurnace())return false;
  let active=false;
  for(const route of localPacketRoutes()){
   const leg=route.segments.findIndex(line=>furnace?insideSaffronLeg(line,flight.pos):segmentGap(...line,flight.pos)<=750);

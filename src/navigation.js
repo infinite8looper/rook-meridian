@@ -314,7 +314,7 @@ function finishPortalTransit(t){
   if(t.e.destination==='Cambridge')p.scholarsReachSurvey=1;
   if(t.e.destination==='Magellan'&&(p.slot==='free'||p.mission?.outlaw?.collector?.cleared))p.wayfarerSurvey=1;
   if(bellCrossing(t.e))finishBellLeg();else if(expeditionCrossing(t.e))finishExpeditionLeg();else if(ashbyCrossing(t.e)||outlawCrossing(t.e))progressStage();arrive(t.e.destination,{e:t.e,previous,axis:t.axis,holePassage:t.passagePhase==='out'});
-  populateAsterArrival(flight.pos);
+  populateAsterArrival(flight.pos);populateFurnaceArrival(flight.pos);
   populateGikkaHoleArrival(previous);
   const receiving=t.passagePhase==='out'&&world.find(e=>e.kind===t.e.kind&&e.destination===previous&&e.portalIndex===t.e.portalIndex);
   if(surveyedHolePassage(receiving)||surveyedBuiltGate(receiving)){

@@ -78,24 +78,58 @@ function gikkaPopulationDistance(zone,pos){
   return Math.hypot(Math.max(0,side),Math.max(0,Math.abs(y)-750),Math.max(0,Math.abs(V.dot(delta,zone.axis))-zone.half));
  }
  const distance=V.len(delta);
+ if(Array.isArray(zone.size)){
+  const [a,b,c]=zone.size;
+  if(distance<.0001)return -Math.min(a,b,c);
+  const scaled=Math.hypot(V.dot(delta,zone.basis[0])/a,delta[1]/b,V.dot(delta,zone.basis[2])/c);
+  return distance-distance/scaled;
+ }
  if(zone.role!==gikkaScout)return distance-zone.radius;
  const [x,y,z]=delta;
  const n=Math.hypot((gikkaField.cos*x+gikkaField.sin*z)/10000,y/2000,(-gikkaField.sin*x+gikkaField.cos*z)/8000);
  return n?distance-distance/n:-2000;
 }
 function gikkaPopulationRequests(pos,basis){return regionalPopulationRequests(gikkaPopulationZones,pos,basis)}
+function populationEllipsoidInView(zone,pos,basis){
+ const delta=V.sub(zone.center,pos),forward=basis[2],depth=4000;
+ const project=normal=>Math.hypot(...zone.size.map((r,i)=>r*V.dot(zone.basis[i],normal)));
+ const distance=V.dot(delta,forward),reach=project(forward);
+ if(distance<=-reach||distance>=depth+reach)return false;
+ for(const [plane,half] of [[basis[0],1.2217305/2],[basis[1],.967091/2]]){
+  const crosses=[];
+  for(const sign of [-1,1]){
+   const normal=V.sub(V.mul(plane,sign*Math.cos(half)),V.mul(forward,Math.sin(half)));
+   const side=V.dot(delta,normal),extent=project(normal);
+   if(side>=extent)return false;
+   if(side>-extent)crosses.push(sign);
+  }
+  if(distance>depth-reach&&crosses.length===1){
+   // Four intermediate separating planes around the far edge.
+   const side=V.mul(plane,crosses[0]),edge=V.add(V.mul(forward,depth),V.mul(side,depth*Math.tan(half)));
+   for(let i=1;i<5;i++){
+    const angle=i*(Math.PI/2+half)/5;
+    const normal=V.add(V.mul(forward,Math.cos(angle)),V.mul(side,Math.sin(angle)));
+    if(V.dot(V.sub(delta,edge),normal)>=project(normal))return false;
+   }
+  }
+ }
+ return true;
+}
 function regionalPopulationRequests(zones,pos,basis){
- const at=[],near=[],ahead=[];let area=null;
- for(const q of zones){
-  const gap=gikkaPopulationDistance(q,pos);
+ const at=[],neighbors=[],ahead=[];let area=null;
+ for(const zone of zones){
+  const gap=gikkaPopulationDistance(zone,pos);
   if(gap<10){
-   if(q.axis)at.push(q);
-   else if(!area||q.radius<area.radius){if(area)near.push(area);area=q}
-   else near.push(q);
-  }else if(gap<2000)near.push(q);
-  else if(basis&&gap<=4000&&asterZoneInView(q,pos,basis))ahead.push(q);
+   if(zone.axis){at.push(zone);continue}
+   if(!area||zone.radius<area.radius)area=zone;
+  }
+  if(zone.additive===false)continue;
+  if(gap<2000)neighbors.push(zone);
+  else if(basis&&gap<=4000&&(Array.isArray(zone.size)?populationEllipsoidInView(zone,pos,basis):asterZoneInView(zone,pos,basis)))ahead.push(zone);
  }
  if(area)at.splice(Math.floor(Math.random()*(at.length+1)),0,area);
+ if(at.some(zone=>zone.density===0))return [];
+ const near=neighbors.filter(zone=>zone!==area&&zone.density>0);
  let limit=Math.max(0,...at.map(q=>q.density));
  const budget=Math.max(limit,...near.map(q=>Math.floor(.6*q.density)));
  for(const q of near)if(limit<Math.fround(.6)*q.density)limit=q.density;

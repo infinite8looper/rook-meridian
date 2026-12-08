@@ -212,6 +212,7 @@ function updateSaffronPatrols(dt){
   if(dist(e.pos,flight.pos)>22500){e.dead=true;releasePatrolLeader(e)}
   else layPatrolMine(e,dt,'mooring');
  }
+ if(p.saffronPatrols?.furnaceClock!=null&&chartedFurnace())return false;
  const populate=frontierPatrolSurveys.get(p.system)?.populate;
  if(populate)return populate(routes,state,dt);
  let inside=false;

@@ -315,6 +315,12 @@ The headless simulation flew each freight type from the gate end of the third cy
 
 In the Canvas vault capture a distant toothed ring to the right of the sun was missing its lit front face and near band. It was the planetary landing ring. See [the area flights entry](#rift-11-area-flights) for the repair.
 
+## Rift-11 shared traffic
+
+A compiled Chrome pilot used F3 at the Rift-5 hole and crossed into Rift-11 in 14.65 simulated seconds. Two watches from the receiving approach, two western belt scouts and a guard group from the adjacent Rift-7 approach totaled ten ships. Reloading and choosing the Free Flight save restored all ten by name and flight, with three seconds to the next draw. A separate run saved between draws and recovered all ten ships' positions, velocities and health with 2.46 seconds remaining. See `dist/review/rift-11-traffic/passage.json` for the final compiled crossing.
+
+Each of three locations received 24 three-second updates. At the Stuttgart gate the five successful encounters came from the approach, northeast belt and Hessian patrol. Four more came from the approach overlapping the southwest belt. The Deidus exclusion produced zero. At the Schutz boundary, existing traffic survived the blocked draw 9 m outside the sphere. At 11 m the underlying station approach and paths became eligible. The 37 regional tests and 13 earlier Rift-11 gameplay cases passed. [Underlying chart and engine rules](RESEARCH.md#overlapping-population-volumes)
+
 ## Rift-11 area flights
 
 Both browser renderers met a scheduled flight in two population volumes from bundle `7bd42a932de74463`. On the furnace rim the scheduler produced a single picker. At the fold approach it produced a watch leader with a wing. In each scene Rook scanned the leader, joined formation, flew at least 380 m with it, saved, reloaded and was still in formation with the same scanned ship. The scans read seven emplacements and a 592-point shield at 41 m. The rim scan gave “Working the wreck field” and the fold scan “Area leader”. The scenes are `rift-11-rim-picker` and `rift-11-fold-watch`. I looked at the WebGL rim capture and the Canvas fold capture. The other two completed the same scripted checks and were not inspected by eye.

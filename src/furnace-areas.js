@@ -2,10 +2,9 @@
 
 // Retail BW04 population volumes. Centres, half-axes, yaw, sort order, pilot level,
 // repopulation and relief times, battle size, restricted legality and encounter
-// weights are from the chart. A single size is a sphere radius. Where volumes
-// overlap, the smallest one containing the pilot governs, so a port approach takes
-// precedence over the belt round it and the belt over open space. The chart's own
-// sort order is kept for reference. Each encounter lists [kind, weight, fleets].
+// weights are from the chart. A single size is a sphere radius.
+// The chart sort is retained for identification. Live traffic compares bounding
+// radii and shares the neighborhood with the patrol routes. Each encounter lists [kind, weight, fleets].
 const furnaceAreas=[
  {key:'NordostRiemen',label:'northeast belt',at:[15690,-22312],yaw:50,size:[7000,2000,13000],sort:10,level:13,repop:20,relief:35,battle:4,
   encounters:[['scout',.56,['hessian']],['hunterAssault',.07,['hunter']]]},
@@ -35,8 +34,10 @@ const furnaceAreas=[
   encounters:[['defend',.23,['furnace']],['transport',.08,['furnace']],['armored',.08,['furnace']]]},
  {key:'ambient',label:'open furnace',at:[-9459,-7355],yaw:-65,size:[24890,11028,45500],sort:50,level:12,repop:25,relief:35,battle:4,
   encounters:[['scout',.48,['hessian']],['hunterScout',.29,['hunter']]]}
-].map(area=>({...area,center:furnacePoint([area.at[0],0,area.at[1]]),basis:V.basis((area.yaw||0)*Math.PI/180),
- volume:Array.isArray(area.size)?area.size[0]*area.size[1]*area.size[2]:area.size**3})).sort((a,b)=>a.volume-b.volume);
+].map((area,chartOrder)=>({...area,chartOrder,center:furnacePoint([area.at[0],0,area.at[1]]),basis:V.basis((area.yaw||0)*Math.PI/180),
+ radius:Array.isArray(area.size)?Math.max(...area.size):area.size,
+ density:area.port?(area.key==='stuttgart_gate'?10:9):area.key==='ambient'?3:5,
+ additive:!['Riemen_Von_Rohe','ambient'].includes(area.key)})).sort((a,b)=>a.radius-b.radius);
 
 // Formation sizes from the encounter files. A flat formation has no junior pilots.
 const furnaceAreaWings={
@@ -98,10 +99,10 @@ function furnaceAreaRoute(key){
  const route={key,area,kind,level:+level||area.level,flat:!!wing.flat,name:wing.name,fleet:null,closed:true,legs};
  furnaceAreaBeats.set(key,route);return route;
 }
-function furnaceAreaSeats(area,count){
+function furnaceAreaSeats(area,count,origin=flight.pos){
  for(let attempt=0;attempt<24;attempt++){
   const turn=Math.random()*Math.PI*2,reach=1700+Math.random()*900+attempt*25;
-  const center=V.add(flight.pos,[Math.sin(turn)*reach,(Math.random()-.5)*160,Math.cos(turn)*reach]);
+  const center=V.add(origin,[Math.sin(turn)*reach,(Math.random()-.5)*160,Math.cos(turn)*reach]);
   if(attempt<16&&!insideFurnaceArea(area,center))continue;
   const yaw=Math.random()*Math.PI*2,basis=V.basis(yaw);
   const seats=Array.from({length:count},(_,i)=>mountToWorld(saffronWingOffset(i),center,basis,1));
@@ -110,10 +111,10 @@ function furnaceAreaSeats(area,count){
  }
  return null;
 }
-function spawnFurnaceWanderers(area,kind,fleet,state,near){
+function spawnFurnaceWanderers(area,kind,fleet,state,near,origin){
  const wing=furnaceAreaWings[kind],count=wing.count();
- if(near.length+count>area.battle)return [];
- const place=furnaceAreaSeats(area,count);if(!place)return [];
+ if(state.furnaceClock==null&&near.length+count>area.battle)return [];
+ const place=furnaceAreaSeats(area,count,origin);if(!place)return [];
  const key=['bw04','area',area.key,kind,...place.center.map(Math.round),area.level].join('/'),route=furnaceAreaRoute(key);
  if(!route)return [];
  const group=state.next,direction=V.basis(place.yaw)[2];
@@ -124,37 +125,38 @@ function spawnFurnaceWanderers(area,kind,fleet,state,near){
   return e;
  });
 }
-function nearestFurnaceLeg(legs){
+function nearestFurnaceLeg(legs,origin=flight.pos){
  let best=0,gap=Infinity;
- for(const [i,line] of legs.entries()){const d=segmentGap(...line,flight.pos);if(d<gap){gap=d;best=i}}
+ for(const [i,line] of legs.entries()){const d=segmentGap(...line,origin);if(d<gap){gap=d;best=i}}
  return best;
 }
 // Area traders use the surveyed freight paths that end at the same port.
-function spawnFurnaceTrader(area,kind,near,fleet){
+function spawnFurnaceTrader(area,kind,near,fleet,origin){
  if(kind==='trader'){
   const routes=furnacePackets.filter(route=>area.port===route.hub||area.port===route.fold);
-  const route=routes[Math.floor(Math.random()*routes.length)];if(!route||near.length+1>area.battle)return [];
+  const route=routes[Math.floor(Math.random()*routes.length)];if(!route||p.saffronPatrols?.furnaceClock==null&&near.length+1>area.battle)return [];
   const state=p.walkerTraffic??={system:p.system,next:0,wait:{}};
-  const e=spawnWalkerPacket(route,state,nearestFurnaceLeg(route.segments),fleet);return e?[e]:[];
+  const e=spawnWalkerPacket(route,state,nearestFurnaceLeg(route.segments,origin),fleet,origin);return e?[e]:[];
  }
  if(!p.diamondHarborChart)return [];
  const state=p.claimTraffic??={system:p.system,next:0,wait:{}},before=state.next;
- spawnClaimFormation(diamondRun,state,near.length,kind==='armored',nearestFurnaceLeg(diamondDispatch.legs));
+ spawnClaimFormation(diamondRun,state,p.saffronPatrols?.furnaceClock!=null?0:near.length,kind==='armored',nearestFurnaceLeg(diamondDispatch.legs,origin),origin,p.saffronPatrols?.furnaceClock!=null?'area':null);
  return world.filter(e=>(e.claimTrain||e.claimEscort)&&e.haulSlot>=before&&!e.dead);
 }
-function rollFurnaceArea(area,state,near){
+function rollFurnaceArea(area,state,near,origin=flight.pos){
  let roll=Math.random();
  for(const [kind,weight,fleets] of area.encounters){
   if((roll-=weight)>=0)continue;
   const fleet=fleets[Math.floor(Math.random()*fleets.length)],lawful=furnaceLawful.includes(saffronFactions[fleet]);
   // A crowded approach turns away further flights of the restricted legality.
   if(area.restrict&&lawful===(area.restrict==='lawful')&&near.filter(e=>furnaceLawful.includes(e.faction)===lawful).length>=4)return [];
-  return furnaceAreaWings[kind]?spawnFurnaceWanderers(area,kind,fleet,state,near):spawnFurnaceTrader(area,kind,near,fleet);
+  return furnaceAreaWings[kind]?spawnFurnaceWanderers(area,kind,fleet,state,near,origin):spawnFurnaceTrader(area,kind,near,fleet,origin);
  }
  return [];
 }
 function updateFurnaceAreas(dt){
  if(!chartedFurnace()||p.port||p.mission||transit||warp||flight.sequence)return false;
+ if(p.saffronPatrols?.furnaceClock!=null)return updateFurnacePopulation(dt);
  const area=furnaceAreaAt(flight.pos);if(!area)return false;
  const state=p.saffronPatrols??={system:p.system,next:0,wait:{}},timer='area/'+area.key;
  state.wait[timer]=(state.wait[timer]??area.repop)-dt;
@@ -163,4 +165,102 @@ function updateFurnaceAreas(dt){
  state.wait[timer]=near.some(isHostile)?area.relief:area.repop;
  rollFurnaceArea(area,state,near);
  return true;
+}
+
+// SpacePop uses the same clock for the paths, dock approaches, belts and ambient zone.
+let furnacePopulationChart;
+function furnacePopulationZones(){
+ if(furnacePopulationChart)return furnacePopulationChart;
+ const areas=[...furnaceAreas].sort((a,b)=>a.chartOrder-b.chartOrder);
+ function pathZones(route,kind,legs){
+  const physical=route.order.map(Math.abs);
+  const populationLegs=route.zones.map((_,i)=>physical.indexOf(i+1));
+  const encounters=kind==='dispatch'?[['transport',.25],['armored',.10]]:[[kind,1]];
+  return patrolPopulationCylinders({legs,populationLegs},kind!=='patrol').map(zone=>({...zone,role:route,kind,battle:4,encounters}));
+ }
+ // Requests visit the overlapping paths in system-file order. In particular,
+ // the Hessian freight routes precede their combat routes at a shared junction.
+ const patrols=fleet=>furnaceRoutes.filter(r=>r.fleet===fleet).flatMap(r=>pathZones(r,'patrol',r.legs));
+ const paths=[...patrols('corsair'),...patrols('hunter'),...furnacePackets.flatMap(r=>pathZones(r,'packet',r.segments)),
+  ...patrols('hessian'),...pathZones(diamondDispatch,'dispatch',diamondDispatch.legs),...patrols('furnace')];
+ const deadZones=[
+  ['sun_death',furnaceSun.lethalCenter,15000],
+  ['Schutz_death',furnacePoint([-14162,0,-15620]),1050],
+  ['Deidus_death',furnacePoint([-5634,0,24624]),850]
+ ].map(([key,center,radius])=>({key,center,radius,density:0,additive:false}));
+ return furnacePopulationChart=[...areas,...paths,...deadZones];
+}
+
+function spawnFurnaceEncounter({zone,pos},[kind,,fleets],state){
+ const route=zone.role;
+ if(kind==='patrol'){
+  const count=(route.fleet==='hunter'?2:3)+Math.floor(Math.random()*2);
+  return placeSaffronWing(route,zone.leg,state,count,[],pos)?count:0;
+ }
+ if(kind==='packet'){
+  const packet=p.walkerTraffic??={system:p.system,next:0,wait:{}};
+  return spawnWalkerPacket(route,packet,zone.leg,'hessian',pos,true)?1:0;
+ }
+ if(zone.kind==='dispatch'){
+  if(!p.diamondHarborChart)return 0;
+  const dispatch=p.claimTraffic??={system:p.system,next:0,wait:{}},before=dispatch.next;
+  spawnClaimFormation(diamondRun,dispatch,0,kind==='armored',zone.leg,pos,'path');
+  return dispatch.next-before;
+ }
+ const fleet=fleets[Math.floor(Math.random()*fleets.length)];
+ // The chart's density restrictions compare literal formation classes. None of
+ // BW04's ship lines use the restricted IDs (including patroller vs class_patroller).
+ const ships=furnaceAreaWings[kind]?spawnFurnaceWanderers(zone,kind,fleet,state,[],pos):spawnFurnaceTrader(zone,kind,[],fleet,pos);
+ return ships.length;
+}
+function drawFurnacePopulation(request,state,maxShips=1){
+ const {zone}=request;
+ if(!zone.density||state.battleCount>=zone.battle||state.calmAge!=null&&state.calmAge<zone.relief)return 0;
+ const pool=zone.encounters.slice();
+ let created=0;
+ while(pool.length&&created<maxShips){
+  let ticket=Math.random()*pool.reduce((sum,row)=>sum+row[1],0);
+  const picked=pool.findIndex(row=>(ticket-=row[1])<=0),index=picked<0?pool.length-1:picked;
+  const ships=spawnFurnaceEncounter(request,pool[index],state);
+  if(ships)created+=ships;
+  else pool.splice(index,1);
+ }
+ return created;
+}
+
+function updateFurnacePopulation(dt){
+ const state=p.saffronPatrols;
+ updateAsterCombat(state,dt,35);
+ state.furnaceClock-=dt;
+ if(state.furnaceClock>1e-8)return true;
+ state.furnaceClock+=3*(1+Math.floor(-state.furnaceClock/3+1e-8));
+ const requests=regionalPopulationRequests(furnacePopulationZones(),flight.pos,V.basis(flight.yaw,flight.pitch,flight.roll));
+ for(const request of requests){
+  const spare=request.limit-gikkaNearShips(request.pos).length;
+  if(spare>0&&Math.random()<spare/request.zone.repop&&drawFurnacePopulation(request,state))break;
+ }
+ return true;
+}
+
+function populateFurnaceArrival(pos){
+ if(!chartedFurnace()||p.port||p.mission)return;
+ const state=p.saffronPatrols??={system:p.system,next:0,wait:{}};
+ state.furnaceClock=3;
+ const requests=regionalPopulationRequests(furnacePopulationZones(),pos);
+ const budget=requests[0]?.budget||0;
+ if(!budget)return;
+ const rate=requests.reduce((sum,q)=>sum+1/q.zone.repop,0);
+ let total=0;
+ for(const request of requests){
+  const share=Math.max(1,Math.fround(budget*Math.fround((1/request.zone.repop)/rate)));
+  let filled=0;
+  while(filled<share){
+   updateAsterCombat(state,0,35);
+   const count=drawFurnacePopulation(request,state,Math.floor(share));
+   if(!count)break;
+   filled+=count;
+  }
+  total+=filled;
+  if(total>=budget)break;
+ }
 }
