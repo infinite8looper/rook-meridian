@@ -40,7 +40,7 @@ function compactTargetTools(e){
  const rangeOK=e&&(hasShipManifest(e)?canScanShip(e):inInspectionRange(e)||e.surveySite);
  const inspect=action&&action[0]!=='sensorcmd:KeyP'&&action[0]!=='sensorcmd:F4'?button(action[1],action[0],'smallBtn','',action[2]):
   button(loot?'Tractor':'Scan','flightcmd:'+(loot?'tractorone':'KeyO'),'smallBtn','',!e||(loot?!inTractorRange(e):!rangeOK));
- const comm=action&&['sensorcmd:KeyP','sensorcmd:F4'].includes(action[0])?button(action[1],action[0],'smallBtn','',action[2]):button('Hail','flightcmd:KeyP','smallBtn','',!e);
+ const comm=loot?button('Collect loot','flightcmd:KeyB','smallBtn','Tractor all nearby loot'):action&&['sensorcmd:KeyP','sensorcmd:F4'].includes(action[0])?button(action[1],action[0],'smallBtn','',action[2]):button('Hail','flightcmd:KeyP','smallBtn','',!e);
  return button('Next','flightcmd:Period','smallBtn','Next hostile')+inspect+comm+button('Target','console:Target','smallBtn','Target schematic')+button('List','console:Returns','smallBtn','Sensor contacts');
 }
 function updateFlightPanelControls(){
@@ -75,8 +75,15 @@ function consoleMarkup(page){
  const tabs=Object.keys(consolePages).map(name=>'<button type="button" data-action="console:'+name+'" aria-pressed="'+(page===name||['Target','Returns'].includes(page)&&name==='Ship'||['Receiver','Timing'].includes(page)&&name==='Nav')+'">'+name+'</button>').join('');
  let controls='';
  if(page==='Helm')controls='<label class="console-power">Throttle <input type="range" min="0" max="100" data-helm-throttle aria-label="Flight console throttle"><output></output></label>';
- if(page==='Returns')controls='<section class="console-returns"><nav aria-label="Sensor filters">'+receiverBands().map(name=>button(name,'liveband:'+name)).join('')+'</nav><div class="live-returns" aria-label="Visible contacts"></div>'+(inspectionReceiver()?'<output class="watch-readout"></output>':'')+'<div class="return-tools">'+(inspectionReceiver()?consoleControl('Scan cargo','KeyO'):consoleControl('Closest enemy','KeyR'))+button('Formation','liveband:Formation')+button('Schematic','console:Target')+'</div></section>';
- else if(page==='Target'){
+ if(page==='Returns'){
+  const filters=receiverBands().map(name=>button(name,'liveband:'+name)).join('');
+  const inspection=inspectionReceiver(),watch=inspection?'<output class="watch-readout"></output>':'';
+  let tools;
+  if(flight.sensorBand==='Loot')tools=consoleControl('Tractor target','tractorone')+consoleControl('Collect loot','KeyB');
+  else tools=(inspection?consoleControl('Scan cargo','KeyO'):consoleControl('Closest enemy','KeyR'))+button('Formation','liveband:Formation');
+  controls='<section class="console-returns"><nav aria-label="Sensor filters">'+filters+'</nav><div class="live-returns" aria-label="Visible contacts"></div>'+
+   watch+'<div class="return-tools">'+tools+button('Schematic','console:Target')+'</div></section>';
+ } else if(page==='Target'){
   const e=target(),visible=sensorVisible(e);
   controls='<section class="console-target">'+(visible?statusFrame(true):'')+'<div><b>'+esc(visible?e.name:'No contact selected')+'</b><small class="console-target-range"></small>'+button('Contacts','console:Returns')+(visible?consoleControl('Scan','KeyO')+(isFlightVessel(e)||hasFixedBerth(e)?consoleControl('Hail','KeyP'):'')+(['salvage','wreck'].includes(e.kind)?consoleControl('Tractor','tractorone'):'')+button('Target status','status:'+e.id):'')+'</div></section>';
  }else if(page==='Timing')controls=trialInstrumentHTML();
@@ -149,7 +156,7 @@ function updateFlightConsole(){
  const page=flight.consolePage||'',survey=p.mission?.fieldSurvey;
  let signature=page||(flight.pickingContact?'pickcontact':'');
  if(page==='Ship')signature+='/'+foldedFlightPanels();
- if(page==='Returns'){signature+='/'+!!inspectionReceiver();if(flight.sensorBand==='Watch'&&!inspectionReceiver())flight.sensorBand='Important'}
+ if(page==='Returns'){signature+='/'+!!inspectionReceiver()+'/'+(flight.sensorBand==='Loot');if(flight.sensorBand==='Watch'&&!inspectionReceiver())flight.sensorBand='Important'}
  if(page==='Target')signature+='/'+(sensorVisible(target())?target().id:'');
  if(page==='Mounts')signature+=weaponMounts().map(m=>m.key+'/'+m.index).join(',');
  if(page==='Nav')signature+=[p.mission?.border?.phase,flight.autoMode==='trail',!!survey,!!p.mission?.trial,contractCourseTarget()?.id,contractCourseLabel(),step()?.kind==='courierCheck'&&p.mission?.courier?.variant===2&&p.mission.system===p.system].join('/');

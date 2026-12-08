@@ -20,7 +20,7 @@ const flightDecks={
  scout:{
   center:[[237,255],[463,255],[463,342],[237,342]],
   port:[[103,277],[211,267],[211,328],[98,335]],starboard:[[488,267],[595,275],[602,335],[487,328]],
-  rail:[[242,357],[458,357],[456,376],[242,376]],lever:[.243,.923],lamps:[[148,361],[148,374],[529,363],[529,379]],light:[.501,.039]}
+  rail:[[242,357],[458,357],[456,376],[242,376]],lever:[.243,.923],lamps:[[148,361],[148,374],[551,350],[551,367]],light:[.501,.039]}
 };
 const deckFittings=new WeakMap();
 function cockpitFit(hull){
@@ -194,6 +194,11 @@ function cockpitHardware(g,fit,portrait,im,width,height,maneuvers,auxiliary){
    paintCourierRepairs(g,metal,false,width,height);paintCourierManeuvers(g,metal,false,width,height,maneuvers);
   }
   paintCourierRepairs(g,metal,auxiliary,width,height);paintCourierManeuvers(g,metal,auxiliary,width,height,maneuvers);
+ }
+ if(fit.frame==='scout'&&im){
+  const metal=coatedCanopy(im,fit);
+  if(!portrait)paintScoutTractor(g,metal,false,width,height);
+  if(auxiliary)paintScoutTractor(g,metal,true,width,height);
  }
  if(fit.frame==='hauler'&&im)paintHaulerDrive(g,im,haulerDriveBox(portrait,width,height));
  else if(fit.frame!=='courier'||portrait){
@@ -370,6 +375,10 @@ function drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary
  const deck=ui.deck?.stage.isConnected?ui.deck:installDeck();
  const portrait=w<h;
  updateFighterBanks(deck,fit,portrait,width,height);
+ updateScoutTractor(deck,fit,!!auxiliary,width,height);
+ if(fit.frame==='scout'&&auxiliary&&!portrait){
+  updateScoutTractor(deck.scoutOutboard??={stage:deck.stage},fit,false,width,height);
+ }else if(deck.scoutOutboard)deck.scoutOutboard.tractorBank.hidden=true;
  updateCourierRepairs(deck,fit,auxiliary,width,height);
  updateCourierManeuvers(deck,maneuvers,auxiliary,width,height);
  if(auxiliary==='landscape'){
@@ -1079,7 +1088,7 @@ function paintPilot(w,h,frame){
  const seat=()=>{g.translate(w/2,h/2);g.rotate(roll);g.translate(left,top);g.scale(width,height)};
  g.save();seat();g.drawImage(coatedCanopy(im,fit),0,0,1,1);
  const maneuvers=fit.frame==='courier'?courierManeuverReadings():null;
- const auxiliary=maneuvers&&courierAuxiliaryBank(w,h,fit);
+ const auxiliary=fit.frame==='scout'?scoutTractorCompact(w,h,fit):maneuvers&&courierAuxiliaryBank(w,h,fit);
  cockpitHardware(g,fit,w<h,im,width,height,maneuvers,auxiliary);g.restore();
  drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary);
  drawCockpitProjector(w,h,frame);

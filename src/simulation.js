@@ -977,7 +977,31 @@ function interact(e=target()||obj(),auto=false){if(requestOuterLock(e))return;if
  case 'ring':if(!auto)navigate(e);break;
  default:break
  }}
-function collect(selectedOnly=false){if(mode!=='flight'||warp||transit){notify('Tractor unavailable during transit');return}if(selectedOnly){const e=target();if(!e||!['salvage','wreck'].includes(e.kind)){notify('Select cargo or a wreck to tractor');return}if(!inTractorRange(e)){notify('Selected salvage is outside tractor range');return}interact(e);return}let list=world.filter(e=>!e.dead&&e.kind==='salvage'&&inTractorRange(e));if(!list.length){let wreck=world.find(e=>e.kind==='wreck'&&!e.havenSection&&!e.salvaged&&!p.discovered?.[e.entry]&&dist(e.pos,flight.pos)<fieldRange(e));if(wreck){searchWreck(wreck);return}notify('No salvage in tractor range');return}for(let e of list){if(mode!=='flight'||!world.includes(e))break;interact(e)}}
+function areaTractorCargo(e){return !e.dead&&e.kind==='salvage'&&!e.tractor&&!e.dallasTow&&inTractorRange(e)}
+function areaTractorWreck(e){
+ return !e.dead&&e.kind==='wreck'&&!e.havenSection&&!e.salvaged&&!p.discovered?.[e.entry]&&dist(e.pos,flight.pos)<fieldRange(e);
+}
+function collect(selectedOnly=false){
+ if(mode!=='flight'||warp||transit){notify('Tractor unavailable during transit');return}
+ (flight.tractorSwitchTime??=[])[selectedOnly?0:1]=simTime;
+ if(selectedOnly){
+  const e=target();
+  if(!e||!['salvage','wreck'].includes(e.kind)){notify('Select cargo or a wreck to tractor');return}
+  if(e.dallasTow){notify('Another ship is tractoring this case');return}
+  if(!inTractorRange(e)){notify('Selected salvage is outside tractor range');return}
+  interact(e);return;
+ }
+ const parcels=world.filter(areaTractorCargo);
+ if(!parcels.length){
+  const wreck=world.find(areaTractorWreck);
+  if(wreck)searchWreck(wreck);else notify('No salvage in tractor range');
+  return;
+ }
+ for(const parcel of parcels){
+  if(mode!=='flight'||!world.includes(parcel))break;
+  interact(parcel);
+ }
+}
 function launchBolt(pos,vel,opt){
  const damageOwner=opt.source!=null?combatAttackerId(getE(opt.source)):null;
  bolts.push(Object.assign({pos:pos.slice(),vel:vel.slice(),age:0,ttl:2,damageOwner,missileModel:!!opt.track,missileKind:opt.disrupt?'disruptor':'missile',damage:12,col:'#8be9ff',radius:1.5,who:'player',track:0},opt))}

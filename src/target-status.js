@@ -212,6 +212,13 @@ function updateLiveReturns(host){
  if(list.band===band&&list.selected===selected&&worldClock-list.lastUpdate<.4)return;
  list.lastUpdate=worldClock;list.band=band;list.selected=selected;
  for(const tab of host.querySelectorAll('[data-action^="liveband:"]'))tab.setAttribute('aria-pressed',String(tab.dataset.action==='liveband:'+band));
+ if(band==='Loot'){
+  const locked=!!(transit||warp||flight.sequence);
+  host.querySelector('[data-action="flightcmd:tractorone"]').disabled=locked||!contact||
+   !['salvage','wreck'].includes(contact.kind)||!!(contact.tractor||contact.dallasTow||contact.salvaged)||!inTractorRange(contact);
+  host.querySelector('[data-action="flightcmd:KeyB"]').disabled=locked||
+   !world.some(e=>areaTractorCargo(e)||areaTractorWreck(e));
+ }
  const visible=bandContacts(band),prior=new Map(Array.from(list.children,row=>[row.dataset.action,row]));
  // Retain button nodes while the pilot taps or double-clicks a moving contact.
  visible.forEach((e,i)=>{
@@ -221,7 +228,10 @@ function updateLiveReturns(host){
   prior.delete(action);
   if(list.children[i]!==row)list.insertBefore(row,list.children[i]||null);
   row.setAttribute('aria-pressed',String(e.id===selected));row.dataset.disposition=contactDisposition(e).toLowerCase();
-  const reading=displayDistance(dist(e.ringBattery?.origin||e.pos,flight.pos))+contactDesignation(e);
+  let tow='';
+  if(band==='Loot'&&e.tractor)tow=e.tractor.haul==null?' · acquiring':' · reeling in';
+  if(band==='Loot'&&e.dallasTow)tow=' · under tow by another ship';
+  const reading=displayDistance(dist(e.ringBattery?.origin||e.pos,flight.pos))+contactDesignation(e)+tow;
   if(row.lastChild.textContent!==reading)row.lastChild.textContent=reading;
  });
  for(const row of prior.values())row.remove();

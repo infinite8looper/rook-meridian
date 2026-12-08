@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 8 · Try the two scout tractor rockers
+
+[Fly the Waylark Surveyor salvage trial](http://127.0.0.1:30976/salvage.html) on the development machine. Water is already selected. Press the left cream rocker under the starboard display, then press the right rocker. The first lands two Water, the second brings in three Gold and four Oxygen, and the Silver at 1.9 km stays out of reach. Reload the trial to reset its cases. F5 changes to chase view, where **Controls → Ship → Sensor returns → Loot** exposes the same two orders. Every ship has the list. The eleven scout variants also have the physical switches. [Desktop switch close-up](http://127.0.0.1:30841/surveyor-tractor/surveyor-tractor-switches.webp) · [Two live salvage tethers on the Waylark display](http://127.0.0.1:30841/surveyor-tractor/waylark-loot-contacts.webp)
+
+Use `node scripts/generate-previews.mjs --only surveyor-tractor-switches,surveyor-mobile-recovery,waylark-loot-contacts --output dist/review/surveyor-tractor` for fresh in-game screenshots. Both WebGL and Canvas completed the above transfers from the scout rocker and from the chase HUD. A banked Oathkeeper passed mouse and emulated multi-touch checks in three viewport sizes. A real phone remains to be tested. [Control assignments](FEATURE-PARITY.md#cockpit-fitting-inventory)
+
 ## December 8 · Review Copperfield's water against the rail
 
 [Watch the 21-second apron capture](http://127.0.0.1:30841/copperfield-wave-groups/) on the development machine. Open **Follow a single crest above the right rail** to loop seconds 14–20. A fresh WebGL build recorded 1,260 live frames and the float moved in the passing wash. The fixed-contrast measurement for the near water was 8.6, compared with 16.4 in the earlier baseline. In the close-up, several long silver ridges still align across much of the visible water. Jeremy's review of this scene remains open. The [tank experiment and proposed trial](BACKGROUND-MOTION.md#following-one-crest-from-birth-to-disappearance) describe how to vary crest direction and lifetime if this catches the eye at playing size. Rebuild the page, the gameplay recording and its two close-ups with `node scripts/play/study-harbor-motion.mjs --output dist/review/copperfield-wave-groups`.
@@ -8,7 +14,7 @@
 
 Near the two carbon cutters, scan a Stonecutters Guild or Crown Industrial Nightjar with O and use F4 to join a friendly patrol. The larger southern core fields only Crown Industrial. Fighters can also attack a hostile pilot. Three- and four-ship formations, both companies, incoming damage, and cold formation restores were exercised in real Chrome flights. [Live-build screenshot on the development machine](http://127.0.0.1:30841/carbon-patrol-gallery/ironmere-carbon-patrol.webp) · [Source weights, fittings, capture command and remaining field encounters](POSTGAME-PORTS.md#patrols-at-the-carbon-cutters)
 
-A hostile test independently exposed loss of a player-created waypoint Go To order across cold Continue. The waypoint marker remained saved. Follow up the custom-waypoint order separately from the verified moving-patrol F2/F4 restores. Company pilot firing personalities and other field scouts and scavengers have their own remaining work.
+The custom waypoint Go To loss found in the hostile patrol test was fixed in `7ddef58f`. Cold Continue restores the separate scanner target and waypoint or lane order. Company pilot gun timing was backed up in `abc9c557`. The source and outstanding field encounters are documented in the section above.
 
 ## December 8 · Copperfield open-water crest review
 
