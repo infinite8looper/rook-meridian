@@ -23,6 +23,20 @@ function audio(sampled=false){
 }
 test('characters select distinct stable voices and release speaking state',()=>{const {run,spoken}=audio();run('AudioDeck.setVoiceFallback(true);AudioDeck.speak("Launch ready.","Kade")');assert.equal(spoken[0].voice.name,'Samantha');assert.equal(run('AudioDeck.isSpeaking()'),true);spoken[0].onend();assert.equal(run('AudioDeck.isSpeaking()'),false);run('AudioDeck.speak("Hold formation.","Ward")');assert.equal(spoken[1].voice.name,'Daniel');});
 test('recordings take priority and cancel cleanly',()=>{const {run,spoken,recorded}=audio();run('VoiceBank.clips[VoiceBank.key("Clearance granted.","Ward")]="assets/voices/test.mp3";AudioDeck.speak("Clearance granted.","Ward")');assert.equal(recorded.length,1);assert.equal(spoken.length,0);run('AudioDeck.stopVoice()');assert.equal(recorded[0].paused,true);assert.equal(run('AudioDeck.isSpeaking()'),false);});
+test('a resident greets then gives the rumor, and moving on cancels only that conversation',()=>{
+ const {run,recorded,spoken}=audio();
+ run("for(const line of ['Hello','News','Radio'])VoiceBank.clips[VoiceBank.key(line,'Oren Pell')]=line+'.mp3'");
+ const start=()=>run("AudioDeck.playConversation('Oren Pell',['Hello','Missing','News'])");
+ start();assert.deepEqual(recorded.map(clip=>clip.path),['Hello.mp3']);
+ recorded[0].onended();assert.equal(recorded[1].path,'News.mp3');
+ recorded[0].onended();assert.equal(recorded.length,2);
+ run('AudioDeck.stopConversation()');assert.equal(recorded[1].paused,true);
+ start();run("AudioDeck.speak('Radio','Oren Pell');AudioDeck.stopConversation()");
+ recorded[2].onended();assert.equal(recorded.length,4);assert.equal(recorded[3].paused,false);
+ run('AudioDeck.setVoiceFallback(true)');start();recorded[4].onerror();
+ assert.equal(recorded[5].path,'News.mp3');assert.equal(spoken.length,0);
+ recorded[5].onended();assert.equal(run('AudioDeck.isSpeaking()'),false);
+});
 test('a resumed recorded call starts at the saved audio position',()=>{
  const {run,recorded}=audio();run('VoiceBank.clips[VoiceBank.key("Opening call","Lane control")]="take.mp3";AudioDeck.speak("Opening call","Lane control",2.18)');
  assert.equal(recorded[0].currentTime,2.18);assert.equal(recorded[0].plays,1);

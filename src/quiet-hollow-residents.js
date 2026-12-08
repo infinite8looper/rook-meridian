@@ -101,6 +101,7 @@ function quietAssignOffer(person,roll,key){
  return {kind,id:quietDraw(rumors,rumorWeight,roll)[0]};
 }
 function quietEnterRoom(tab){
+ if(tab!=='bar')AudioDeck.stopConversation?.();
  const room=residentRoom();if(!room)return;
  let visit=residentVisit(),changed=false;
  if(!visit){
@@ -171,10 +172,12 @@ function quietTalk(resident){
   }
  }
  visit.reply=reply;save();
+ AudioDeck.playConversation(person.name,[visit.greeting,reply]);
 }
 function quietAccept(resident){
  const person=residentRoom().byId.get(resident.id),offer=resident.offer,visit=residentVisit();
  if(!quietCanTalk(person)||!offer||p.residentHistory?.[p.port]?.[person.id]?.pendingResult==='active')return;
+ AudioDeck.stopConversation();delete visit.greeting;
  if(offer.kind==='mission'){
   const restriction=residentMissionRestriction(offer.job);
   if(restriction){visit.reply=restriction;save();return}
@@ -252,7 +255,7 @@ function quietBarAction(action,id){
  if(!['talkresident','residentaccept','residentleave'].includes(action))return false;
  if(mode!=='station'||lastPortTab!=='bar'||!residentVisit()?.regulars||p.recruitment&&!p.recruitment.patrons)return true;
  const visit=residentVisit();
- if(action==='residentleave'){delete visit.selected;delete visit.greeting;delete visit.reply;save()}
+ if(action==='residentleave'){AudioDeck.stopConversation();delete visit.selected;delete visit.greeting;delete visit.reply;save()}
  else{
   const resident=quietOccupants().find(r=>r.id===id);if(!resident)return true;
   if(action==='talkresident')quietTalk(resident);

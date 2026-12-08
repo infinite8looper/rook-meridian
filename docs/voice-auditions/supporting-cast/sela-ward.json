@@ -1,0 +1,23 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 3845503070,
+  "record": {
+    "key": "Sela Ward\nI leave a chair empty when I\u2019m working. Sit down. I\u2019ve got a few minutes before the next shift comes in.",
+    "line": "I leave a chair empty when I\u2019m working. Sit down. I\u2019ve got a few minutes before the next shift comes in.",
+    "speaker": "Sela Ward",
+    "text": "I leave a chair empty when I\u2019m working. Sit down. I\u2019ve got a few minutes before the next shift comes in.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Sela Ward",
+      "slot": 110738357,
+      "direction": "A woman in her late thirties, a clear low mezzo with an understated western American accent. She is a night-shift pilot, talking off duty to one person sitting beside her. Dry, economical delivery, softer when she invites the listener to sit. Natural pauses and quiet consonants."
+    },
+    "scene": "quiet-hollow-bar",
+    "audition_seed": 3845503070
+  }
+}

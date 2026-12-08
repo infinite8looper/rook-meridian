@@ -26191,5 +26191,196 @@
     "text": "Elias, bring her aboard Night Ferry. My landing light is still on.",
     "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "e6d1458d98c86461cc14.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3872474509,
+    "speaker": "Oren Pell",
+    "text": "Leave your glass on the brass strip when you\u2019re done. If somebody moves it back to you, they\u2019ve bought the next one.",
+    "reference_sha256": "b266e5a2def637e800e0b0e3e3ac60ddd55ef7c18b08e83b59d3b11e3474930c",
+    "reference_text": "Leave your glass on the brass strip when you\u2019re done. If somebody moves it back to you, they\u2019ve bought the next one."
+  },
+  "ebe76b6fa32db3b61abf.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3957812083,
+    "speaker": "Oren Pell",
+    "text": "Our greenhouse shifts start before the docks wake up. By breakfast the freight crews have boxed the first crop for Veil-17 and Rift-41.",
+    "reference_sha256": "b266e5a2def637e800e0b0e3e3ac60ddd55ef7c18b08e83b59d3b11e3474930c",
+    "reference_text": "Leave your glass on the brass strip when you\u2019re done. If somebody moves it back to you, they\u2019ve bought the next one.",
+    "spoken_text": "Our greenhouse shifts start before the docks wake up. By breakfast, the freight crews have boxed the first crop for Veil Seventeen and Rift Forty One."
+  },
+  "96b0d63847609df179f8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2528171576,
+    "speaker": "Oren Pell",
+    "text": "Half the drives around this table would be waiting on parts without the scrappers. Their last tug brought seal kits and a whole pallet of kettles.",
+    "reference_sha256": "b266e5a2def637e800e0b0e3e3ac60ddd55ef7c18b08e83b59d3b11e3474930c",
+    "reference_text": "Leave your glass on the brass strip when you\u2019re done. If somebody moves it back to you, they\u2019ve bought the next one."
+  },
+  "44be8fa29cf7bccc4628.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1153339298,
+    "speaker": "Oren Pell",
+    "text": "The medical port buys our sealed specimens and polymers. On the way back we give its medicines a whole refrigerated locker, even on a short run.",
+    "reference_sha256": "b266e5a2def637e800e0b0e3e3ac60ddd55ef7c18b08e83b59d3b11e3474930c",
+    "reference_text": "Leave your glass on the brass strip when you\u2019re done. If somebody moves it back to you, they\u2019ve bought the next one."
+  },
+  "b98297b70b28c56722df.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3112343479,
+    "speaker": "Oren Pell",
+    "text": "Rift-41 got fertilizer through when one of our harvests went bad. Next time they need hose couplings or a warm berth we\u2019ll remember who showed up.",
+    "reference_sha256": "b266e5a2def637e800e0b0e3e3ac60ddd55ef7c18b08e83b59d3b11e3474930c",
+    "reference_text": "Leave your glass on the brass strip when you\u2019re done. If somebody moves it back to you, they\u2019ve bought the next one."
+  },
+  "4d27a8255fa0352edbce.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1294444581,
+    "speaker": "Oren Pell",
+    "text": "People ask me where the Privateer passage opens. I tell them our clocks skip in the southern cloud. Take the hint.",
+    "reference_sha256": "b266e5a2def637e800e0b0e3e3ac60ddd55ef7c18b08e83b59d3b11e3474930c",
+    "reference_text": "Leave your glass on the brass strip when you\u2019re done. If somebody moves it back to you, they\u2019ve bought the next one."
+  },
+  "7f7e07ed1b33a635cd8a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2138965997,
+    "speaker": "Oren Pell",
+    "text": "The artifacts on those scopes already have owners. One of our crews brought a piece home once. It cost them a month\u2019s freight just getting it back where it belonged.",
+    "reference_sha256": "b266e5a2def637e800e0b0e3e3ac60ddd55ef7c18b08e83b59d3b11e3474930c",
+    "reference_text": "Leave your glass on the brass strip when you\u2019re done. If somebody moves it back to you, they\u2019ve bought the next one."
+  },
+  "ace9a1af66c54df9dc18.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2900992431,
+    "speaker": "Oren Pell",
+    "text": "Good to see you again.",
+    "reference_sha256": "b266e5a2def637e800e0b0e3e3ac60ddd55ef7c18b08e83b59d3b11e3474930c",
+    "reference_text": "Leave your glass on the brass strip when you\u2019re done. If somebody moves it back to you, they\u2019ve bought the next one."
+  },
+  "ce04f0c4cdb08ca8e393.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3456430276,
+    "speaker": "Sela Ward",
+    "text": "I leave a chair empty when I\u2019m working. Sit down. I\u2019ve got a few minutes before the next shift comes in.",
+    "reference_sha256": "d5d51328a63e7e7eb7895df007ec357754a33045357499fe2aacaa7149b3a701",
+    "reference_text": "I leave a chair empty when I\u2019m working. Sit down. I\u2019ve got a few minutes before the next shift comes in."
+  },
+  "0ea65bc503f7d93fccc0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 245783493,
+    "speaker": "Sela Ward",
+    "text": "Running west? Cut through the broken rock to Rift-41. A Privateer patrol could still pick you up there, but at least you can keep clear of their home system.",
+    "reference_sha256": "d5d51328a63e7e7eb7895df007ec357754a33045357499fe2aacaa7149b3a701",
+    "reference_text": "I leave a chair empty when I\u2019m working. Sit down. I\u2019ve got a few minutes before the next shift comes in."
+  },
+  "3b62f200530242abe9b5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 996340224,
+    "speaker": "Sela Ward",
+    "text": "The medical freighters paid for my last sortie. Their watch had been looking for Castaways. The ships that actually hit their loading bay wore Privateer colors.",
+    "reference_sha256": "d5d51328a63e7e7eb7895df007ec357754a33045357499fe2aacaa7149b3a701",
+    "reference_text": "I leave a chair empty when I\u2019m working. Sit down. I\u2019ve got a few minutes before the next shift comes in."
+  },
+  "86694c3bd82c6633cc56.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2255047739,
+    "speaker": "Sela Ward",
+    "text": "There\u2019s a passage to Hollow Crown under that southern cloud. Turn off any work lights you don\u2019t need. Some of the returns down there follow you.",
+    "reference_sha256": "d5d51328a63e7e7eb7895df007ec357754a33045357499fe2aacaa7149b3a701",
+    "reference_text": "I leave a chair empty when I\u2019m working. Sit down. I\u2019ve got a few minutes before the next shift comes in."
+  },
+  "e8a750c6d6bcb984537a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3903279302,
+    "speaker": "Sela Ward",
+    "text": "I\u2019ve got a face from an old arrest sheet and a name nobody wants to say. Varo Noll. His engine was serviced here two docks ago.",
+    "reference_sha256": "d5d51328a63e7e7eb7895df007ec357754a33045357499fe2aacaa7149b3a701",
+    "reference_text": "I leave a chair empty when I\u2019m working. Sit down. I\u2019ve got a few minutes before the next shift comes in."
+  },
+  "cb46cadeea40fcc489ed.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3410414302,
+    "speaker": "Sela Ward",
+    "text": "My brother filed his first southern warrant. I know because he sent our mother the receipt. I\u2019m hoping to catch him here before he flies it alone.",
+    "reference_sha256": "d5d51328a63e7e7eb7895df007ec357754a33045357499fe2aacaa7149b3a701",
+    "reference_text": "I leave a chair empty when I\u2019m working. Sit down. I\u2019ve got a few minutes before the next shift comes in."
+  },
+  "6a92ad952fc22e117a33.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1787997589,
+    "speaker": "Sela Ward",
+    "text": "Under the Legion I used to watch this same lane through a gun sight. I left when the officers started selling protection. The Guild pays me for the watch now.",
+    "reference_sha256": "d5d51328a63e7e7eb7895df007ec357754a33045357499fe2aacaa7149b3a701",
+    "reference_text": "I leave a chair empty when I\u2019m working. Sit down. I\u2019ve got a few minutes before the next shift comes in."
+  },
+  "b01e422ad6b73fe82a97.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2954773034,
+    "speaker": "Sela Ward",
+    "text": "There was a hunter out on Rift-41 who could read an entire patrol by its engine noise. His last transmission was a pressure alarm. Nobody heard a shot.",
+    "reference_sha256": "d5d51328a63e7e7eb7895df007ec357754a33045357499fe2aacaa7149b3a701",
+    "reference_text": "I leave a chair empty when I\u2019m working. Sit down. I\u2019ve got a few minutes before the next shift comes in."
+  },
+  "318764bca061357431e2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 830956732,
+    "speaker": "Sela Ward",
+    "text": "An old Guild skipper had served on a Privateer ship. He could predict where a wing would turn. A scout found his empty cockpit in the southern cloud.",
+    "reference_sha256": "d5d51328a63e7e7eb7895df007ec357754a33045357499fe2aacaa7149b3a701",
+    "reference_text": "I leave a chair empty when I\u2019m working. Sit down. I\u2019ve got a few minutes before the next shift comes in."
+  },
+  "7f1b97fa42bbca5c3125.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2132514810,
+    "speaker": "Sela Ward",
+    "text": "The first survey sent a case of odd stones back to the university. The courier made it. The survey ship went into the eastern cloud and never filed another report.",
+    "reference_sha256": "d5d51328a63e7e7eb7895df007ec357754a33045357499fe2aacaa7149b3a701",
+    "reference_text": "I leave a chair empty when I\u2019m working. Sit down. I\u2019ve got a few minutes before the next shift comes in."
+  },
+  "520be21b7263a4f1b41f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1376510491,
+    "speaker": "Sela Ward",
+    "text": "Good to see you again.",
+    "reference_sha256": "d5d51328a63e7e7eb7895df007ec357754a33045357499fe2aacaa7149b3a701",
+    "reference_text": "I leave a chair empty when I\u2019m working. Sit down. I\u2019ve got a few minutes before the next shift comes in."
   }
 }

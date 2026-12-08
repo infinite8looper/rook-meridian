@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 1542086874,
+  "record": {
+    "key": "Oren Pell\nLeave your glass on the brass strip when you\u2019re done. If somebody moves it back to you, they\u2019ve bought the next one.",
+    "line": "Leave your glass on the brass strip when you\u2019re done. If somebody moves it back to you, they\u2019ve bought the next one.",
+    "speaker": "Oren Pell",
+    "text": "Leave your glass on the brass strip when you\u2019re done. If somebody moves it back to you, they\u2019ve bought the next one.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Oren Pell",
+      "slot": 2681702409,
+      "direction": "A man in his early sixties speaking to the person seated across his bar. Warm, lightly weathered middle register, conversational Irish English. Give him the ease and soft volume of someone who has worked the same counter for years. Let the second thought arrive in its own time."
+    },
+    "scene": "quiet-hollow-bar",
+    "audition_seed": 1542086874
+  }
+}

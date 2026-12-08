@@ -178,5 +178,17 @@ for(const [speaker,line] of freightLogs){
  add(line,speaker);
  lines.find(entry=>entry.key===VoiceBank.key(line,speaker)).scene='freight-recovery';
 }
+const residentData=vm.createContext({});
+for(const name of ['hearth-resident-rumors','hearth-residents','quiet-hollow-residents']){
+ vm.runInContext(fs.readFileSync('src/'+name+'.js','utf8'),residentData,{filename:name+'.js'});
+}
+const quietBar=vm.runInContext('quietResidentRoom',residentData);
+for(const person of quietBar.people.filter(person=>['Oren Pell','Sela Ward'].includes(person.name))){
+ const dialogue=[person.intro,...person.rumors.map(([id])=>quietBar.lines[id]),'Good to see you again.'];
+ for(const line of dialogue){
+  add(line,person.name);
+  lines.find(record=>record.key===VoiceBank.key(line,person.name)).scene='quiet-hollow-bar';
+ }
+}
 fs.writeFileSync('assets/voice-catalog.json',JSON.stringify(lines,null,2)+'\n');
 console.log(lines.length+' unique dialogue lines exported.');

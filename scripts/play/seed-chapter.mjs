@@ -66,7 +66,7 @@ export function game({ storage = new Map(), spoken = null, startFree = true } = 
   for (const script of shippedScripts()) script.runInContext(context);
   const run = (code, timeout = 60000) => vm.runInContext(code, context, { timeout });
   run(`var __chapter=-1,__via=null;
- AudioDeck={setSystem(){},cue(){},stopVoice(){},setVolume(){},setMusic(){},setVoice(){},setVoiceFallback(){},isSpeaking(){return false},tick(){},unlock(){},
+ AudioDeck={setSystem(){},cue(){},stopVoice(){},playConversation(){},stopConversation(){},setVolume(){},setMusic(){},setVoice(){},setVoiceFallback(){},isSpeaking(){return false},tick(){},unlock(){},
   speak(line,speaker=''){__spoken.push({chapterIndex:__chapter,via:__via?'say':'speak',priority:__via?__via.priority:null,speaker:String(speaker),line:String(line),mode,missionIndex:p?.mission?.index??null,step:p?.mission?.step??null,caption:null})}};
  {const shippedSay=say;say=function(line,speaker,priority=0){const n=__spoken.length;__via={priority};try{return shippedSay.apply(this,arguments)}finally{__via=null;if(__spoken.length>n&&radio)__spoken.at(-1).caption=radio.time}}}
  showHUD=()=>{};updateHUD=()=>{};notify=()=>{};

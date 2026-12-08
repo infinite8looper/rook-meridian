@@ -29,6 +29,8 @@ globalThis.VoiceBank={clips:{},
 
 (()=>{const original=VoiceBank.profile.bind(VoiceBank),cast=['Elias Rook','Nami Kade','Ellis Ward','Kojo Vale','Ada Linn','Ena Senda','Mara Senet','Rowan Quill','Denny Hollis','Ship computer'];const directions={
 'Rika Mohn':'A middle-aged woman who works on a printing press. Lower alto, light Hamburg accent in English, direct and wry with an easy smile.',
+'Oren Pell':'A man in his early sixties speaking to the person seated across his bar. Warm, lightly weathered middle register, conversational Irish English. Give him the ease and soft volume of someone who has worked the same counter for years. Let the second thought arrive in its own time.',
+'Sela Ward':'A woman in her late thirties, a clear low mezzo with an understated western American accent. She is a night-shift pilot, talking off duty to one person sitting beside her. Dry, economical delivery, softer when she invites the listener to sit. Natural pauses and quiet consonants.',
 'Jens Palm':'A man in his late twenties who sets type. Light high baritone, precise German-accented English, a quick conversational delivery.',
 'Ira Voigt':'A woman in her sixties who repairs freight lifts. Smoky contralto with a warm unhurried middle German accent in English.',
 'Lea Brand':'A young female printer. Clear, light middle register with a soft Austrian accent in English. Brisk and dry, gentle when she is worried.',

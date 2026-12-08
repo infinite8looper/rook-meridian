@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 7 · Quiet Hollow voices and tested release candidate
+
+Release candidate `3b5f7d29` passed all 2,029 tests under Node 22. The live publication for the earlier main revision is tracked by run 47955311056. The later development branch includes Hearth’s 19 regulars and counter staff in `06f967e1` and Golden Hollow’s four movable defensive mounts in `c9b67b50`. Both have independent compiled-game receipts.
+
+At Quiet Hollow, Oren Pell and Sela Ward have 19 prerecorded introductions, returning greetings and rumors. A compiled pilot with registry 51 encountered both on their first visit. Real browser playback finished each greeting, started that person's assigned rumor, and stopped on leaving the conversation or opening News. See `dist/review/quiet-hollow-voices/playback.json`. The pilot's starting port, ship registry and standing were staged. The other six residents, transaction lines and animated bodies remain open. [Room and listening samples](QUIET-HOLLOW-BAR.md)
+
 ## Hearth arrivals bar
 
 Hearth and Quiet Hollow are the two completed individual room populations out of 170 occupied bars. [Bar census, sources, remaining work and native capture recipes](RESIDENT-BARS.md) lists each base. Keep scripted characters and dialogue separate when adding a room. Survey both the original floor attachment positions and seats reserved by active story scenes, check that each buyer’s actual report reaches the map and directory, and exercise Continue from a real resident conversation. The painted-room and human-animation comparison still needs Jeremy’s sign-off.
