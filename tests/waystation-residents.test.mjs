@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {existsSync} from 'node:fs';
 import {game} from '../scripts/play/seed-chapter.mjs';
 
 function visit(storage=new Map()){
@@ -16,6 +18,22 @@ function findOffer(run,id){
   doAction('dock:concourse');doAction('dock:bar');
  }})()`);
 }
+test('every line at Milo’s counter resolves to his own installed recording',()=>{
+ const run=visit();
+ const takes=JSON.parse(run(`JSON.stringify((()=>{
+  const room=residentRoom(),bartender=room.people[0],speaker=bartender.name;
+  const lines=[bartender.intro,residentReplies.returning,residentReplies.shortPayment,
+   ...bartender.rumors.map(([id])=>room.lines[id]),
+   ...bartender.bribes.flatMap(faction=>[bartender.bribeLines[faction],residentReplies.introduction(faction)])];
+  return lines.map(line=>{const key=VoiceBank.key(line,speaker);return [key,VoiceBank.clips[key]]});
+ })())`));
+ assert.equal(new Set(takes.map(([key])=>key)).size,55);
+ for(const [key,clip] of takes){
+  const hash=createHash('sha256').update(key).digest('hex').slice(0,20);
+  assert.equal(clip,'assets/voices/'+hash+'.mp3',key);
+  assert.ok(existsSync(clip),clip);
+ }
+});
 test('Waystation Nine seats four of its thirteen named regulars beside the bartender and offers its surveyed conversations',()=>{
  const run=visit();
  run('const r=residentRoom(),tips=r.people.flatMap(q=>q.knowledge||[])');

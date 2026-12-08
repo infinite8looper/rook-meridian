@@ -47,7 +47,7 @@ function fitRegionalFighter(e,hull,difficulty,slot){
  const guns=localCombatGuns(e,hull);e.gunIndex=guns[(hash(e.name)+slot)%guns.length];
 }
 function npcSalvoDamage(e,weapon,count){
- if(e.escortFit||e.writFit||e.cutterFit||e.lanternHeavy||e.commandFit||e.foundryPass!==undefined||e.prisonBatteries||e.cityPatrol||e.outerGuard!=null||e.frontierSlot!=null)return weapon.damage;
+ if(e.escortFit||e.writFit||e.cutterFit||e.lanternHeavy||e.commandFit||patrolDefenderFit(e)||e.foundryPass!==undefined||e.prisonBatteries||e.cityPatrol||e.outerGuard!=null||e.frontierSlot!=null)return weapon.damage;
  // Different guns retain their individual yield. Multiple mounts add firepower
  // while sharing the power supply of one ship.
  const output=Math.min(.88,.60+.030*npcCombatTier(e));
@@ -95,7 +95,7 @@ function npcLauncherMounts(e,includeDestroyed=false){
   if(includeDestroyed||e.fittingHealth?.depotTube!==0)mounts.push({key:'depotTube',index:depotTorpedoIndex,label:'Keel torpedo tube',launcher:true});
   return mounts;
  }
- if(e.lanternHeavy&&(includeDestroyed||e.fittingHealth?.torpedo!==0))mounts.push({key:'torpedo',index:depotTorpedoIndex,label:'Keel torpedo tube',launcher:true});
+ if((e.lanternHeavy||e.larchFit?.ward)&&(includeDestroyed||e.fittingHealth?.torpedo!==0))mounts.push({key:'torpedo',index:depotTorpedoIndex,label:'Keel torpedo tube',launcher:true});
  if(e.launcherIndex==null&&e.disruptorIndex==null)return mounts;
  for(const [key,index,label] of [['launcher',e.launcherIndex,'Secondary launcher'],['disruptor',e.disruptorIndex,'Cruise disruptor']]){
   if(U.secondaries[index]&&(includeDestroyed||e.fittingHealth?.[key]!==0))mounts.push({key,index,label,launcher:true});
@@ -103,7 +103,7 @@ function npcLauncherMounts(e,includeDestroyed=false){
  return mounts;
 }
 function npcLauncherRack(e,key){
- if(e.lanternHeavy)return lanternRack(e,key);
+ if(e.lanternHeavy||patrolDefenderFit(e))return lanternRack(e,key);
  if(e.escortFit)return sphereEscortRack(e,key);
  if(e.companyPlatform)return companyGunPose(e,companyMounts.find(m=>m.key===key));
  if(e.cedarMissileBattery)return cedarTurretPose(e,cedarMissileMounts.find(m=>m.key===key));
@@ -156,19 +156,19 @@ function hitNpcFitting(e,mount,damage,point,playerCredit,attacker=playerCredit?'
  const capacity=npcFittingStrength(mount),scale=npcFittingConditionScale(mount);
  const unit=capacity/scale,before=condition[mount.key]==null?capacity:condition[mount.key]*unit;
  if(before<=0)return damage;
- const generator=mount.key==='shield';
+ const generator=mount.key==='shield',externalCase=generator||mount.dispenser;
  let after=caseAfterImpact(before,damage,capacity);
- if(generator){
-  const floor=generatorProtectedFraction(e)*capacity;
+ if(externalCase){
+  const floor=storyFittingFloor(e,playerCredit)*capacity;
   after=Math.max(after,Math.min(before,floor));
-  if(!after)e.shield=e.maxShield=0;
+  if(generator&&!after)e.shield=e.maxShield=0;
  }
  condition[mount.key]=Math.max(0,after)/unit;
  recordCombatDamage(e,attacker,before-Math.max(0,after));
  if(point)burst(point,'#ffb879',condition[mount.key]?4:12,19);
  if(!condition[mount.key]&&e.trackedGun===mount.key)delete e.trackedGun;
  if(!condition[mount.key]&&playerCredit)notify(e.name+' · '+mount.label+' destroyed');
- return generator?0:Math.max(0,-after);
+ return externalCase?0:Math.max(0,-after);
 }
 function updateNpcEquipment(e,axis,dt,targetShip=null){
  if((!['enemy','traffic'].includes(e.kind)&&e.freightSlot===undefined&&e.depotFlight==null&&!e.prisonBatteries)||e.structure||e.capital)return;
@@ -188,7 +188,7 @@ function updateNpcEquipment(e,axis,dt,targetShip=null){
    states[mount.key]=armoredTurretAim(socket.fixture,states[mount.key],track,dt,U.guns[mount.index].turnRate);continue;
   }
   const state=dampMountAim(states[mount.key]||{yaw:0,pitch:0},track,dt,mount.turret,mount.slot,Math.cos(Math.PI/5),U.guns[mount.index].turnRate);
-  states[mount.key]=mount.turret?clearTurretBarrel(state,e.model,mount.slot,e.scale||pilotHullScale,e.prisonBatteries?Landmarks.prisonTransport():undefined,e.commandFit?commandSeat(e,mount.key):e.lanternHeavy?lanternSeat(e,mount.key):undefined):state;
+  states[mount.key]=mount.turret?clearTurretBarrel(state,e.model,mount.slot,e.scale||pilotHullScale,e.prisonBatteries?Landmarks.prisonTransport():undefined,e.commandFit||patrolDefenderFit(e)?commandSeat(e,mount.key):e.lanternHeavy?lanternSeat(e,mount.key):undefined):state;
  }
 }
 function npcMountPose(e,mount,mounts,fallback){
@@ -261,7 +261,7 @@ function fireNpcGuns(e,axis,victim,turretsOnly=false,aimPoint=null,dt=0,companyO
     if(Math.abs(normAngle(Math.atan2(local[0],local[2])-(aim?.armoredSeat?aim.yaw:0)))>=error||
        Math.abs(Math.asin(clamp(local[1],-1,1))-(aim?.armoredSeat?aim.pitch:0))>=error)continue;
    }else if(!weaponArcAllows(axis,true,mount.slot,pose.socketBasis))continue;
-   const seat=e.commandFit?commandSeat(e,mount.key):e.lanternHeavy?lanternSeat(e,mount.key):pose.fixture||undefined;
+   const seat=e.commandFit||patrolDefenderFit(e)?commandSeat(e,mount.key):e.lanternHeavy?lanternSeat(e,mount.key):pose.fixture||undefined;
    if(turretHullMask(e.model,mount.slot,e.scale||pilotHullScale,localWeaponAxis(shotAxis,basis),Infinity,mesh,seat)||turretHullMask(e.model,mount.slot,e.scale||pilotHullScale,localWeaponAxis(direction,basis),Infinity,mesh,seat))continue;
   }
   if((e.freightSlot!==undefined||e.prisonBatteries||e.depotFlight!=null)&&victim){
@@ -304,7 +304,7 @@ function fireCombatSalvo(e,aimPoint,victim,dt){
  const company=e.weaponBank?.company;
  if(company){
   fireCompanyFighter(e,victim||flight,dt);
-  if(e.lanternHeavy||e.commandFit||!(e.missileStock>0||e.disruptorStock>0&&!victim&&(flight.charge>0||flight.cruise)))return;
+  if(e.lanternHeavy||e.commandFit||patrolDefenderFit(e)||!(e.missileStock>0||e.disruptorStock>0&&!victim&&(flight.charge>0||flight.cruise)))return;
  }
  if(e.fire>0)return;
  const vec=V.sub(aimPoint,e.pos),range=V.len(vec),axis=V.unit(vec),tier=npcCombatTier(e),bank=e.weaponBank;

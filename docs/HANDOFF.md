@@ -1,10 +1,45 @@
 # Rook Meridian handoff
 
+## December 8 · The Highfell ice cutter
+
+Take the Greyhaven gate to Highfell with a Capstan or an Anvil Expedition. The local Ports chart lists Crimson Crossing Meltworks. The shift opens its market on docking. Transfer camera, Cutter watch and Process skid show the working hull. The [WebGL cutter view](http://127.0.0.1:30841/highfell-water/webgl/highfell-water-cutter.webp) and [Canvas cutter view](http://127.0.0.1:30841/highfell-water/canvas/highfell-water-cutter.webp) were captured from the built game after fixing the ore colouring on ice. Rebuild either with `npm run previews -- --only highfell-water-cutter --output <directory>`, adding `--canvas` for the fallback.
+
+The Free Flight Capstan flew 18.18 km from the receiving gate, cold-restored the approach and bought water at three credits. [Flight receipt](http://127.0.0.1:30841/highfell-water/receipt.json). The independent Chapter 13 Canvas Anvil used the upper coupling and left at 490 m. Original saves keep their airborne coordinates until a clean return. The census across both modes now finds 36 of 57 physical industrial moorings. The [postgame survey](POSTGAME-PORTS.md#highfell-water-transfer) keeps the next sites and the separate field and traffic gaps. Repeat the berth tests with `node --test tests/highfell-excavator.test.mjs`.
+
+
+## December 8 · Hearth blockade patrols
+
+New Chapter Four pilots meet eleven fully equipped Navy Breakwaters over Hearth. Four conditional relief flights bring the possible total to 31. The physical scanner, damaged cases, two-round missile rails, gun profiles and individual targets persist across Continue. The flight recipe rebuilds the cockpit scan from the current game. For a fresh verification, the [roster and clamp tests](../tests/hearth-cordon-fighters.test.mjs) cover the original seats, the four contingent replacements, stable saves and the legacy branch. Both renderers captured the patrol. The signed Chrome pilot reached the Academy with 89 hull on its second attempt. The Academy interchange’s own 12 pursuing fighters and their replacements remain a separate gameplay task. [Source and flight details](CAMPAIGN-REBUILD.md) · [Live cockpit scan](https://infinite8looper.github.io/rook-meridian/previews/m04-patrol-defender.webp)
+
+## December 8 · Silver Reach launch mess
+
+Five regulars share the two shipyard tables beside Mara Tor’s counter. A Chrome pilot paid freight captain Tobin Linn 4,000 credits, flew 73.1 km to Stern Reckoning, opened the hull by cockpit gunfire and tractored one Long Draw Mk I. A second pilot independently bought Ro Ellan’s three Sable Watch bearings and cold-continued the 5,000-credit payment. See [the mess, chart prices and capture recipes](RESIDENT-BARS.md#silver-reach-shipyard-launch-mess). The fifteen residents have written dialogue.
+
+
+## December 8 · Copperfield motion review and Waystation Nine voice work
+
+[Watch the current warehouse turn at normal speed](http://127.0.0.1:30841/copperfield-rudder-webgl/copperfield-warehouse-launch.mp4#t=12,28). Check the rudder turn against the warehouse lamps and follow the old wake after the stern has turned. The survey measured 2.49 cm at a three-second-old wake shoulder and 0.00 cm at each moored hull during this shot. The [environmental motion guide](BACKGROUND-MOTION.md) describes a nearer float for a readable interaction and a proposed wheeled-tractor crossing with timed axle contacts, foreground occlusion and cast shadows. Keep wider visual work gated on Jeremy’s review of one scene.
+
+[Listen to Milo Voss’s 55 performances](http://127.0.0.1:30841/waystation-counter-final/docs/voice-review.html?scene=waystation-nine-bar&q=Milo+Voss). The fourteen-person room has 74 installed takes. Milo’s 42 rumors, five faction introductions, payment confirmations and counter replies are generated from the actual room records. The local Qwen run used his original voice audition. An independent speech recognizer flagged five lines for retakes, including a truncated gunsmith line. For reproducibility build the game into an empty directory, then run `node scripts/play/resident-voices.mjs --room waystation-nine --build <directory> --out dist/review/waystation-counter`. The compiled Chrome walk started all 55 distinct Milo clips through the ordinary room UI. It staged fresh landings at seven campaign windows and logged 42 different rumors and five 20,000-credit purchases. [Playback receipt](http://127.0.0.1:30841/waystation-counter/cast-playback.json). The next voice work is 385 remaining speaker-and-rumor assignments across the thirteen regulars, with their contract and sales exchanges tracked separately. Actor and visual sign-off remain open.
+
+## December 8 · Cedar Reach scrap bar
+
+The Rochester asteroid base now has seven individually written residents, six contract issuers, nine directory reports and three natural-passage leads. A Free Flight pilot bought Bram’s remote bearing here, reopened the game and flew both crossings into Lens Reach. Another bought Edan’s 8,000-credit Sable Anchor directory, accepted Len’s 3,850-credit recovery job and launched. The two gallery frames, source roster and remaining 162 rooms are in the [resident bar ledger](RESIDENT-BARS.md#cedar-reach-station-scrap-bar). Cedar uses the existing station painting and written dialogue.
+
+
+## December 8 · Hearth relief squadron
+
+The Chapter Four relief muster issues Ward and five Larch escorts into six individually fitted Breakwaters. Ward has a keel Starbreaker launcher and the five escorts each carry a Flight Dart rail. Pilots who already met the legacy wing keep its stored positions, hulls and cases. The factory, formation layout and ordnance are in [hearth-relief-fighters.js](../src/hearth-relief-fighters.js). The [campaign notes](CAMPAIGN-REBUILD.md) link to the source survey. Run the [relief flight tests](../tests/hearth-relief-fighters.test.mjs) on Node 22 and recapture `m04-larch-flight,m04-kade-command` with the preview script to inspect the two measured silhouettes.
+
+In the signed Chrome sortie, the six arrived around the cruiser and their colors changed when the lead reached 1,497 m from the Resolute. After F4 on Kade, Ward fired from his six gun mounts and launched a torpedo at the Resolute. All five escorts fired guided rounds against the naval fighters. Kade now flies the original 500 m rendezvous and 5 km guard order at the lead cruiser. F4 reached the academy objective at 100 hull. A separate pilot scanned Ward and Larch One, reloaded Chrome and recovered each ship’s position, weapons, field and magazines. Local receipts are in `/private/tmp/rook-ward-complete-f4/receipt.json` and `/private/tmp/rook-larch-peer-normal/receipt.json`. Further Chapter Four survey work includes the ordinary enemy cordon and academy patrol fittings.
+
 ## December 8 · Watch the Copperfield launch steer through the warehouse bend
 
 [Watch the whole 28-second passage](http://127.0.0.1:30841/copperfield-rudder-webgl/copperfield-warehouse-launch.mp4#t=12,28) or [open the fixed-camera close-up](http://127.0.0.1:30841/copperfield-turning-launch/warehouse-turn-closeup.mp4). The close-up starts at second 12 of the full film. Follow the cabin past the warehouse lights, then look behind the transom as it comes around. The 11.15 m boat eases from 1.70 m/s to 0.97 m/s at second 21, then opens the throttle. The wash becomes easiest to see as it gathers speed again around seconds 24–27. At the tightest part of the bend the narrow propeller streak is subtle at normal play size. Both moored boats remain beyond this launch's detectable surface wash during the clip.
 
 Run `node scripts/play/survey-warehouse-wake.mjs --record dist/review/copperfield-turning-launch` to regenerate the full film, its crop and the waterline measurements. Both WebGL and Canvas recorded 840 live frames. At 18 seconds the on/off comparison isolated the propeller foam in 260 WebGL and 262 Canvas pixels of the actual movies. The 35 harbor and launch tests covered the painted start, speed around the entire circuit, fixed and moving hull clearance and the direction of wash on either helm. [Research, assumptions and speed comparison](BACKGROUND-MOTION.md#why-the-copperfield-launch-can-look-like-it-slides)
+
+**Pages release candidate.** The isolated checkout at `/private/tmp/rook-pages-dec08-harbor` contains `f2dc34f6`, the merge of the earlier validated candidate `6c200659` and development through `c50f2440`. Its game code is identical to that development revision. It retains main's stamped documentation links. The static checker passed. The complete Node 22 suite started with two workers and writes to `/private/tmp/rook-pages-f2dc34f6-all.tap`. Inspect the closing test summary and any failures before promoting it. The earlier live [Pages deployment](https://github.com/infinite8looper/rook-meridian/actions/runs/48001769445) was still recording gallery 1 on the last check. Its documentation stamp may advance main. Fetch and incorporate that stamp before an ordinary fast-forward push of a passing candidate.
 
 ## December 8 · Listen to Waystation Nine
 

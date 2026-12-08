@@ -157,7 +157,7 @@ function drawDrift29RunningLights(e,r,b,t){
  // A three-second blink fills the entire jittered 1.8–2.2 s period.
  // FlashLight::Update ramps intensity up and back down over that interval.
  const lamps=e.hollowLampTiming??=drift29RunningLights.slice(0,4).map((_,i)=>{
-  const roll=seeded((e.ironRig?'Ironmere lamp '+e.ironRig:e.greyRig?'Greyhaven lamp '+e.greyRig:e.cedarRig?'Drift-31 lamp '+e.cedarRig:'Drift-29 lamp '+e.hollowRig)+'/'+i);return {period:1.8+.4*roll(),phase:roll()};
+  const roll=seeded((e.highfellRig?'Highfell ice cutter':e.ironRig?'Ironmere lamp '+e.ironRig:e.greyRig?'Greyhaven lamp '+e.greyRig:e.cedarRig?'Drift-31 lamp '+e.cedarRig:'Drift-29 lamp '+e.hollowRig)+'/'+i);return {period:1.8+.4*roll(),phase:roll()};
  });
  for(const [i,seat] of drift29RunningLights.entries()){
   const lamp=lamps[i],phase=lamp?(t/lamp.period+lamp.phase)%1:.5,level=1-Math.abs(2*phase-1);

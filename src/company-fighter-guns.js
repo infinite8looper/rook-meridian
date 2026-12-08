@@ -10,10 +10,13 @@ const companyForwardGuns={
  easy:{period:.2,rest:2,angle:7*Math.PI/180,hold:.75},
  medium:{period:.1,rest:1.5,angle:6*Math.PI/180,hold:.5},
  command:{period:0,rest:.5,burst:2,burstVariance:.25,angle:Math.PI/90,accuracy:.7,hold:.25,turret:{period:0,burst:1,rest:2,burstVariance:.2},npcPower:6},
+ militaryEasy:{period:.2,rest:2,burst:2,angle:Math.PI/36,hold:.75,npcPower:6},
+ militaryHard:{period:0,rest:1,burst:2,angle:Math.PI/60,hold:.5,turret:{period:0,burst:1,rest:2,burstVariance:.2},npcPower:6},
  directorate:{period:.1,rest:1.5,burst:2,angle:Math.PI/45,hold:.5,turret:{period:.2,burst:1,rest:2},npcPower:6}
 };
 function companyFighterGrade(e){
- if(e.commandFit)return 'command';
+ if(e.cordonFit)return {easy:'militaryEasy',medium:'directorate',difficult:'militaryHard'}[e.cordonFit.grade];
+ if(e.commandFit||e.larchFit)return 'command';
  if(e.lanternHeavy)return 'directorate';
  if(e.mission||!(e.saffronPatrol||e.claimEscort||e.walkerPacket||e.asterTrade==='escort'||e.asterTrade==='wing')||
     !companyFighterOwners.has(e.faction)||!e.gunLoadout?.length||e.turretLoadout?.length)return;
@@ -105,6 +108,8 @@ function restoreCompanyFighterRounds(restore,arrival){
  for(const b of p.loc?.companyRounds||[]){
   const owner=world.find(e=>mineOwnerIdentity(e)===b.damageOwner);
   const target=b.companyRound==='pilot'?null:world.find(e=>mineOwnerIdentity(e)===b.companyRound);
-  bolts.push({...b,source:owner?.id,victim:target?.id});
+  const round={...b,source:owner?.id,victim:target?.id};
+  if(b.larchRound&&!target&&b.companyRound!=='pilot'){round.victim=-1;if(!b.decoy)round.track=0}
+  bolts.push(round);
  }
 }

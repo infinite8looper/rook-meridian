@@ -197,6 +197,8 @@ function quietTalk(resident){
   }
  }else if(resident.offer?.kind==='knowledge'){
   quote=residentRoom().fixes?.[resident.offer.id]?.quote;
+ }else if(resident.offer?.kind==='bribe'){
+  quote=person.bribeLines?.[resident.offer.faction];
  }
  visit.reply=reply;save();
  AudioDeck.playConversation(person.name,[visit.greeting,reply,quote]);
@@ -253,7 +255,8 @@ function quietOfferBody(person,offer){
  if(!quietCanTalk(person)||!offer||p.residentHistory?.[p.port]?.[person.id]?.pendingResult==='active')return '';
  let title,desc,label,disabled=false;
  if(offer.kind==='bribe'){
-  title='Introduction · '+offer.faction;desc='I can put your name in front of the right people. My price is '+num(offer.price)+' credits.';
+  title='Introduction · '+offer.faction;
+  desc=(person.bribeLines?.[offer.faction]||'I can put your name in front of the right people.')+' My price is '+num(offer.price)+' credits.';
   label='Pay '+num(offer.price)+' cr';disabled=p.credits<offer.price;
  }else if(offer.kind==='knowledge'){
   const report=(residentRoom().reports||hearthBaseReports)[offer.id];

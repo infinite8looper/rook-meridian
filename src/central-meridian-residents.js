@@ -32,9 +32,11 @@ const slateResidentFixes={
 };
 function revealMeridianResidentFix(room,id){
  const flags=p.residentMapFlags??={};
- if(room.id==='li01_03_base'&&id===131305){
-  const base='Buffalo Base';flags[p.system]=(flags[p.system]||0)|1;flags[base]=(flags[base]||0)|1;
-  recordObservation('station',[p.system,base],base,'Resident report',{},p.system);return true;
+ const report=room.rumorPorts?.[id]||(room.id==='li01_03_base'&&id===131305&&['New York','Buffalo Base']);
+ if(report){
+  const [system,base]=report;flags[system]=(flags[system]||0)|1;flags[base]=(flags[base]||0)|1;
+  p.knownSystems=[...new Set([...(p.knownSystems||[]),system])];
+  recordObservation('station',report,base,'Resident report',{},system);return true;
  }
  const fix=room.fixes[id];if(!fix)return false;
  if(fix.kind==='wrecks'){
@@ -45,11 +47,11 @@ function revealMeridianResidentFix(room,id){
   }
   return true;
  }
- const passage=fix.kind==='hole',object=world.find(e=>!e.dead&&e.kind===fix.kind&&(passage?e.destination===fix.target:e.name===fix.target));
+ const source=fix.system||p.system,passage=fix.kind==='hole',object=p.system===source&&world.find(e=>!e.dead&&e.kind===fix.kind&&(passage?e.destination===fix.target:e.name===fix.target));
  if(passage){
-  const key=passageKey(p.system,fix.target);
-  flags[key]=(flags[key]||0)|3;flags[fix.target]=(flags[fix.target]||0)|3;flags[p.system]=(flags[p.system]||0)|1;
-  p.knownSystems=[...new Set([...(p.knownSystems||[]),fix.target])];
+  const key=passageKey(source,fix.target);
+  flags[key]=(flags[key]||0)|3;flags[fix.target]=(flags[fix.target]||0)|3;flags[source]=(flags[source]||0)|1;
+  p.knownSystems=[...new Set([...(p.knownSystems||[]),source,fix.target])];
   (p.knownPassages??={})[key]=true;
  }else flags[fix.target]=(flags[fix.target]||0)|3;
  if(object){

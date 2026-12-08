@@ -673,6 +673,11 @@ function finishExpeditionLeg(){
   for(const key of sortie.calls){const [actor,line]=evacuationTalk[key];recordTransmission(line,actor)}
   snapshotExpedition();const s=expeditionState();
   p.mission.sphereWing=Object.fromEntries(expeditionShips().filter(e=>!e.expeditionFoe).map(e=>[e.expeditionRole,s.ships[e.expeditionRole]]));
+  // The St01 officer protection is a timed order; crossing early skips it.
+  for(const role of ['ward','otto','orrel']){
+   const fit=p.mission.sphereWing[role]?.escortFit;
+   if(fit)fit.sortieGuard=sortie.departAt!=null&&sortie.clock-sortie.departAt>=15;
+  }
  }
  const watch=p.mission?.expeditionState?.plasmaWatch;
  if(watch?.exitAt!=null){p.mission.colonyWing=true;p.juniperSurvey=1}

@@ -76,7 +76,7 @@ function updateNpcCountermeasures(e,dt,chance=npcLureChance,sphereEscort=false){
  if(e.escortFit&&!sphereEscort)return;
  if(!['enemy','traffic','escort'].includes(e.kind)||e.dead||e.structure||e.capital)return;
  e.cmStock??=3;e.cmCooldown=Math.max(0,(e.cmCooldown||0)-dt);
- if(!e.cmStock||e.cmCooldown)return;
+ if(!e.cmStock||e.cmCooldown||e.fittingHealth?.countermeasure===0)return;
  const scripted=chance===1,spec=scripted?{...Hardware.countermeasure[0],chance}:Hardware.countermeasure.find(x=>x.id===(sphereEscort?'whitecap':'spangle'));
  const incoming=bolts.some(b=>{
   if(!countermeasureThreat(b,e))return false;
@@ -89,7 +89,7 @@ function updateNpcCountermeasures(e,dt,chance=npcLureChance,sphereEscort=false){
   if(bank.energy<cost)return;
   bank.energy-=cost;
  }
- const rack=sphereEscort?sphereEscortDispenser(e,'countermeasure'):e.writFit||e.cutterFit||e.lanternHeavy||e.commandFit?iceDispenser(e,'countermeasure'):null;
+ const rack=sphereEscort?sphereEscortDispenser(e,'countermeasure'):e.writFit||e.cutterFit||e.lanternHeavy||e.commandFit||patrolDefenderFit(e)?iceDispenser(e,'countermeasure'):null;
  e.cmStock--;e.cmCooldown=scripted?5:spec.refire;deployCountermeasure(e,spec,rack);
  if(sphereEscort){e.escortFit.countermeasureFeed=(e.escortFit.countermeasureFeed||0)+1;if(e.scanReport)updateSphereEscortReport(e)}
 }

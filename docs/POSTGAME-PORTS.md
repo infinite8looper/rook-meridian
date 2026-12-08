@@ -1,12 +1,22 @@
 # Post-campaign ports and passages
 
-Free Flight and a completed Hollow Choir pilot each instantiate all **166 named retail port identities and all 220 directed ordinary intersystem passages**. Counting named bases alone concealed a practical gap. Several source mining ships share one anonymous base record but provide physically separate freight berths. **35 of 57** such installations now have a corresponding player moor at the surveyed position. The 22 remaining sites are identified below. [Retail universe registry](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/universe.ini) · [Passage survey](PASSAGE-SURVEY.md)
+Free Flight and a completed Hollow Choir pilot each instantiate all **166 named retail port identities and all 220 directed ordinary intersystem passages**. Counting named bases alone concealed a practical gap. Several source mining ships share one anonymous base record but provide physically separate freight berths. **36 of 57** such installations now have a corresponding player moor at the surveyed position. The 21 remaining sites are identified below. [Retail universe registry](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/universe.ini) · [Passage survey](PASSAGE-SURVEY.md)
 
 ## Sable Watch in the Hearth badlands
 
 Three lost Breakwaters lie 500 metres apart in height in a 1.2 km radiation pocket. Each hull has its own chart bearing and a notebook entry with Rook’s inspection. The engines, canopy, port wing and spoiler have torn away. Two Writ Mk III guns remain on the fuselage and one on the starboard wing. Fire on the hull to free all three. Shift+B takes the selected gun and B collects the loose cases in range. An airborne pilot on the earlier chart first encounters the site after landing or returning to the system. [Current in-game cockpit view](https://infinite8looper.github.io/rook-meridian/previews/sable-watch-salvage.webp) · [Original positions and radiation pocket](https://github.com/Makeshift/freelancer_binis/blob/777221c0/fl_release/DATA/UNIVERSE/SYSTEMS/LI01/li01.ini#L11118-L11156)
 
 The original manifest lists four guns and a turret. The missing wing carried gun four and the spoiler carried the turret. Each hull releases its three surviving cases separately after taking ten original hull-damage units. The pilot’s survey, opened clamps, partial equipment claims and radiation exposure survive Continue. In a compiled Free Flight run a Waylark recovered all nine guns, including one selected case before a cold reload. The shield stayed at 90 and the hull fell from 100 to 80.39. A second pilot bought the bearings, flew 98.3 km from Waystation Nine to Sable Watch Two and recovered a single gun. Both wingmates stayed sealed after reopening the pilot. The hot pocket reaches 40 original damage units per second with a 30% falloff rim and 50% scanner interference at full depth. [Original manifest](https://github.com/Makeshift/freelancer_binis/blob/777221c0/fl_release/DATA/SHIPS/loadouts.ini#L2718-L2733) · [Mounted parts in the original compound](https://github.com/HeIIoween/opensirius/blob/59ea961a/DATA/SHIPS/LIBERTY/LI_ELITE/li_elite.cmp) · [Wreck fuses](https://github.com/Makeshift/freelancer_binis/blob/777221c0/fl_release/DATA/FX/fuse_suprise_solar.ini) · [Browser-game regression checks](../tests/sable-watch-wrecks.test.mjs)
+
+## Highfell water transfer
+
+Take the Greyhaven gate to Highfell in a medium or large freighter. Select **Crimson Crossing Meltworks** under Ports on the local chart. The reclamation company’s excavator is 5.44 km from Crimson Crossing Station. The two tank batteries sit below the station, with the ice world Violet Rime beyond. Medium freight uses the lower feed. Large freighters couple 130 metres higher. Both use the approach behind the engines. [Original station, tanks and excavator placements](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BR06/br06.ini#L372-L418)
+
+The cutter sells water at one tenth of the base price. The receiver pays its source rate for mining machinery. While moored, open **Transfer camera**, then **Cutter watch** to see both heads working the ice. **Process skid** looks back at the melt and filter equipment. The pilot’s notebook identifies the pair of storage tanks. The nearby original traffic assignments and surrounding ice fields remain open.
+
+![Cutter watch aboard the Crimson Crossing water excavator](https://infinite8looper.github.io/rook-meridian/previews/highfell-water-cutter.webp)
+
+A Capstan entered through the Greyhaven gate and flew 18.18 km to the excavator using the actual chart mooring control. A browser reload during final approach restored the same coupling and elapsed time. One unit of water cost three credits. The departing pilot retained the cargo and scanned ten fitted turrets. A Chapter 13 Anvil Expedition made an independent Canvas crossing, bought the same water at the upper coupling, and launched to 490 metres. Both freight sizes also completed the purchase and release through the game handlers in the [Highfell tests](../tests/highfell-excavator.test.mjs).
 
 ## Drift-23 beryllium transfer
 
@@ -217,7 +227,7 @@ The three numbers in **Encounters / fields / wrecks** count original zones decla
 | Scholar’s Reach (BR03) | 4/4 | 6/6 | 0/0 | 93 / 5 / 2 | port services and traffic |
 | Greyhaven (BR04) | 6/6 | 9/9 | 2/2 | 114 / 10 / 2 | other patrols and port services |
 | Greenwater (BR05) | 4/4 | 3/3 | 0/0 | 91 / 5 / 2 | port services and traffic |
-| Highfell (BR06) | 4/4 | 3/3 | 0/1 | 69 / 3 / 0 | 1 mining installation |
+| Highfell (BR06) | 4/4 | 3/3 | 1/1 | 69 / 3 / 0 | port services and traffic |
 | Hoshin (KU01) | 7/7 | 6/6 | 0/0 | 127 / 2 / 0 | port services and traffic |
 | Four Winds (KU02) | 5/5 | 5/5 | 0/0 | 108 / 11 / 2 | port services and traffic |
 | Azure Coast (KU03) | 5/5 | 6/6 | 0/0 | 66 / 3 / 2 | port services and traffic |
@@ -254,7 +264,7 @@ The three numbers in **Encounters / fields / wrecks** count original zones decla
 | Hollow Crown (HI02) | 2/2 | 3/3 | 0/0 | 51 / 4 / 17 | port services and traffic |
 | Uncharted Dawn (EW05) | 0/0 | 1/1 | 0/0 | 1 / 0 / 0 | ordinary encounter frequency and room services |
 | Uncharted Crown (EW06) | 2/2 | 1/1 | 0/0 | 1 / 1 / 0 | ordinary encounter frequency and room services |
-| **47 ordinary systems** | 166/166 | 220/220 | 35/57 | | |
+| **47 ordinary systems** | 166/166 | 220/220 | 36/57 | | |
 
 The 53 original system files include six additional story areas. ST01 has the Toledo landing ring and two story links. ST02 has one exterior return and two chamber mouths. ST02C has two chamber exits. ST03 connects the exterior and sphere interior. ST03B has the return airlock. FP7_SYSTEM stages the opening and has no ordinary port or exit. New York’s two same-system Badlands mouths also belong to the story. Verify permissions, scripted crossings, pilot state and chapter-specific timing in the [campaign rebuild](CAMPAIGN-REBUILD.md). These areas are outside the 47-system denominator.
 

@@ -1,6 +1,6 @@
 # Station bar residents
 
-Hearth, Foundry, Slate Reach Command, Cobalt Reach Station, Waystation Nine, Juniper Reach Station and Quiet Hollow Station have individual room populations. At Hearth, enter **Bar** from the station. During Rook’s first meeting, **Talk to other patrons** opens the floor and **Return to the arrivals bar** goes back to the same place in the conversation. In ordinary visits, five standing or seated patrons share the bar with Olin Marr at the counter. Nine uniformed regulars can commission work. Freight pilots and trade agents can sell 23 directory reports for 300 to 5,000 credits. A sale can tell Rook about a port he has never visited.
+Hearth, Foundry, Slate Reach Command, Cobalt Reach Station, Silver Reach Shipyard, Waystation Nine, Juniper Reach Station, Cedar Reach Station and Quiet Hollow Station have individual room populations. At Hearth, enter **Bar** from the station. During Rook’s first meeting, **Talk to other patrons** opens the floor and **Return to the arrivals bar** goes back to the same place in the conversation. In ordinary visits, five standing or seated patrons share the bar with Olin Marr at the counter. Nine uniformed regulars can commission work. Freight pilots and trade agents can sell 23 directory reports for 300 to 5,000 credits. A sale can tell Rook about a port he has never visited.
 
 ![The Hearth arrivals bar populated by the current game](https://infinite8looper.github.io/rook-meridian/previews/hearth-arrivals-residents.webp?capture=c4c415cfb1b961e3)
 
@@ -27,9 +27,9 @@ Ward’s first convoy debrief takes place on the landing pad. The pilot can stop
 Run the importer against a local decoded `mbases.ini`, the room INI directory and the original compiled room-set directory. It reads the declarative Lua 3.2 table data, including original XYZ positions and all three orientation axes. It writes factual measurements and role assignments. Write original dialogue and character names separately. Verify new windows against the existing cast and story, locate the purchased station or other actual contact in the game, then exercise the visit and a browser reload. The runtime geometry also records the unused seats for later character staging. [Foundry room set](https://github.com/HeIIoween/opensirius/blob/59ea961ad227433e8b51f8dff6d39c17fcba8250/DATA/SCRIPTS/BASES/pl_01_bar_hardpoint_01.thn)
 
 ```sh
-python3 scripts/residents/import-room.py --mbases /path/to/mbases.ini --rooms /path/to/rooms --sets /path/to/bases --base li01_02_base li01_03_base li01_06_base li01_08_base li01_11_base --output src/meridian-bar-survey.js
-node --test tests/foundry-residents.test.mjs tests/central-meridian-residents.test.mjs tests/waystation-residents.test.mjs tests/juniper-watch-residents.test.mjs
-node scripts/generate-previews.mjs --only foundry-bar-residents,foundry-foreman-contract,slate-command-hunter,cobalt-station-mess,waystation-nine-claims-room,waystation-nine-lost-watch,juniper-reach-watch-house,juniper-reach-foundry-directory --output dist/review/foundry-bar
+python3 scripts/residents/import-room.py --mbases /path/to/mbases.ini --rooms /path/to/rooms --sets /path/to/bases --base li01_02_base li01_03_base li01_06_base li01_07_base li01_08_base li01_11_base li01_13_base --output src/meridian-bar-survey.js
+node --test tests/foundry-residents.test.mjs tests/central-meridian-residents.test.mjs tests/waystation-residents.test.mjs tests/juniper-watch-residents.test.mjs tests/cedar-salvage-residents.test.mjs tests/silver-shipyard-residents.test.mjs
+node scripts/generate-previews.mjs --only foundry-bar-residents,foundry-foreman-contract,slate-command-hunter,cobalt-station-mess,waystation-nine-claims-room,waystation-nine-lost-watch,juniper-reach-watch-house,juniper-reach-foundry-directory,cedar-reach-scrapyard-bar,cedar-reach-border-bearing,silver-reach-launch-mess,silver-reach-merchant-bearing --output dist/review/foundry-bar
 ```
 
 ## Slate Reach Command and Cobalt Reach Station
@@ -48,9 +48,11 @@ At Cobalt, three regulars share five general tableside seats with counter stewar
 
 Milo Voss keeps the counter. Four of the thirteen regulars take places at the six-seat table or in the aisle. Marine insurance accounts for four regulars and 46 of the 100 points in the seating draw. The Warrant Guild has 12. Seven other factions have 6 apiece. The six contract issuers are the four insurance employees and the two trackers. Between them, the fourteen residents have 99 different rumor subjects, including the lost runs of the Spare Ring, Sinking Fund and Night Dispensary.
 
-All fourteen residents have prerecorded introductions. Sit with Ellis Dare when he has the wreck bearings, or Nico Senn when he has the natural passage. The tracker greets Rook, explains the find, and confirms the chart update after payment. Returning to the seller before buying plays a shorter greeting. Leaving the table interrupts the exchange. Tomas Renn uses the same voice as in his Saffron shift. [Listen to the twenty Waystation recordings](voice-review.html?scene=waystation-nine-bar)
+All fourteen residents have prerecorded introductions. Sit with Ellis Dare when he has the wreck bearings, or Nico Senn when he has the natural passage. The tracker greets Rook, explains the find, and confirms the chart update after payment. Returning to the seller before buying plays a shorter greeting. Leaving the table interrupts the exchange. Tomas Renn uses the same voice as in his Saffron shift. [Listen to the 74 Waystation recordings](voice-review.html?scene=waystation-nine-bar)
 
-The 99 rumor subjects require **427 distinct speaker-and-line recordings** across this room. Milo alone can tell 42. For the next session, expand each resident's assigned rumor IDs through `meridianResidentRoomFor('Newark Station').lines`, keep the existing chapter and standing gates, and deduplicate by `VoiceBank.key(line, person.name)`. Keep each actor's reference for the entire batch. Check the installed line following the greeting in an actual conversation, including a late-campaign rumor and a pilot whose standing prevents the conversation. [Conversation and eligibility rules](../src/quiet-hollow-residents.js)
+Milo has 55 prerecorded lines. Across seven campaign windows he can tell 42 rumors. He also greets returning pilots, explains five faction introductions, confirms the introduction after payment and asks a pilot who comes up short to bring the balance. The offer card shows the exact price for the pilot’s current standing. [Listen to Milo at the counter](voice-review.html?scene=waystation-nine-bar&q=Milo+Voss)
+
+The room’s 99 subjects give 427 separate speaker-and-rumor combinations. Milo accounts for 42 of those. The other thirteen speakers have 385 rumor performances left to record. Expand each resident's assigned IDs through `meridianResidentRoomFor('Newark Station').lines` and use the actor’s existing reference. Check the installed line in a real conversation with a pilot eligible to hear it. [Conversation and eligibility rules](../src/quiet-hollow-residents.js)
 
 Eight people sell eleven kinds of information. Nine offers cover a port's commerce. Guild tracker Nico Senn asks 5,000 credits for the Red Mesa passage. Ellis Dare asks 4,500 for the last transponder positions of three Sable Watch Breakwaters. One payment marks all three. The cockpit can use those bearings immediately. Identifying any surviving equipment takes a visit to the hull. The original source ties each tip, price and minimum standing to an individual visitor. [Waystation survey](../src/meridian-bar-survey.js) · [Resident dialogue and destination mapping](../src/waystation-residents.js)
 
@@ -72,11 +74,35 @@ Two native Chrome pilots docked at Juniper through its outside berth. Each reope
 
 ![Jan Merrin offering the Foundry directory for 300 credits](https://infinite8looper.github.io/rook-meridian/previews/juniper-reach-foundry-directory.webp)
 
+## Cedar Reach Station scrap bar
+
+At the Meridian scrapyard, Ess Vane keeps the counter. Three regulars take places around the five low chairs and the standing aisle. Four Scrappers and two Broken Oath runners compete for the three places with faction weights 77 and 23. All six can issue personal contracts in the source difficulty range 0.112387–0.351002. The two runners and the steward also offer introductions. The floor plan uses the seven original fixture and guest positions. Each resident has an original written greeting, and all 54 rumor subjects have a written response. [Rochester roster, faction pools and prices](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/MISSIONS/mbases.ini#L6518-L6933) · [Scrapyard bar hardpoints](https://github.com/HeIIoween/opensirius/blob/59ea961ad227433e8b51f8dff6d39c17fcba8250/DATA/SCRIPTS/BASES/li_09_bar_hardpoint_l5.thn)
+
+![Cedar Reach counter, crew and individual floor positions in game](https://infinite8looper.github.io/rook-meridian/previews/cedar-reach-scrapyard-bar.webp)
+
+Bram Cale sells the Red Mesa to Lens Reach natural passage for 5,000 credits. The chart identifies its two real endpoints while Rook is still at Cedar. Ordinary flight from the sale took a Free Flight pilot 52.5 km to the Red Mesa built gate and 148.4 km across Red Mesa to the purchased hole. Both F3 crossings worked after cold Continues. Other sellers charge 4,000 for Meridian’s Red Mesa hole or 5,000 for Meridian’s Cinder Reach hole. The already-purchased passage ID also carries between ports.
+
+![Bram quotes the remote passage at his own table](https://infinite8looper.github.io/rook-meridian/previews/cedar-reach-border-bearing.webp)
+
+Nine directory IDs reveal four ports at their sellers’ respective prices. Lantern Reach Station costs 3,000, 3,500 or 5,000 credits, Amber Harbor Station 3,000 or 4,000, Indigo Rest Station 6,000, and Sable Anchor Station 6,000, 6,500 or 8,000. The original relic-run dialogue mentions Leiden (Ivory Anchor) while the associated map row marks Padua (Sable Anchor). The written tip keeps the origin of the relics, and the chart follows the map row. A rumor marks only the base and system. Edan Tack’s paid directory also supplies Sable Anchor’s sector C6, owner and market record. A separate F3 visit bought his directory for 8,000, reopened it after Continue, then signed and launched Len Tavik’s 3,850-credit recovery assignment. [Knowledge and map effects for each named regular](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/INTERFACE/knowledgemap.ini#L1926-L1994)
+
+## Silver Reach Shipyard launch mess
+
+Five people share two low tables while Mara Tor runs the counter. The yard has four Navy officers, two Warrant Guild pilots, a police sergeant and seven commercial pilots or agents to draw from. The Navy has weight 40, the Guild 12 and each of the eight other factions 6. All four officers and both hunters offer personal assignments in the original difficulty range 0.082100–0.205129. Ten people can introduce Rook to another faction. The fifteen residents have written greetings and all 93 distinct rumor subjects have local dialogue. [Shipyard roster, offer tables and prices](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/MISSIONS/mbases.ini#L2869-L3615) · [Two-table hardpoint survey](https://github.com/HeIIoween/opensirius/blob/59ea961ad227433e8b51f8dff6d39c17fcba8250/DATA/SCRIPTS/BASES/cv_01_bar_hardpoint_01.thn)
+
+![Mara and the five tableside seats at the Silver Reach launch mess](https://infinite8looper.github.io/rook-meridian/previews/silver-reach-launch-mess.webp)
+
+Tobin Linn, the freight captain, will sell Stern Reckoning’s position for 4,000 credits. Hunter Cai Keel quotes 6,000 for the same fighter. Their accounts have different source IDs. Buying either puts one wreck on the chart. The other seller can still quote the same position, so look at the name before paying twice. Ro Ellan sells a single 5,000-credit chart with the separate positions of all three Sable Watch fighters. Cai also sells the Cinder Reach natural passage for 12,000. The remaining seven offers range from 500 to 2,000 credits and provide directories for the actual ports. [What each chart reveals](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/INTERFACE/knowledgemap.ini#L1749-L1770) · [Original check for a previously bought information ID](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/Content/BaseNpcRecords.cpp#L70-L83)
+
+![The freight captain quotes a 4,000-credit wreck bearing at the yard](https://infinite8looper.github.io/rook-meridian/previews/silver-reach-merchant-bearing.webp)
+
+A pilot docked by F3, reopened Tobin’s quote, paid and launched. The chart’s Go To took the pilot from 73.1 km out to 317 m from the wreck. Rook opened it with cockpit gunfire and used the targeted tractor to bring in one Long Draw Mk I. A cold Continue retained the gun and all six remaining loose lots. The paid bearing alone leaves both the notebook inspection and the cargo for the flight.
+
 ## Coverage and remaining work
 
-Of 194 base definitions, 172 specify a bar and 170 have an eligible resident or fixture. Seven of the 170 have individually implemented room populations. The other 163 remain open, including bases with earlier aggregate brokers, paid tips or story-specific interiors. The source has 1,071 eligible regulars and 170 fixtures, counted per base. Of these, 643 can offer a personal job, 600 introductions, 336 paid information and 1,214 rumors of either input type. The two empty bars are `ku07_01_base` and `ku07_02_base`. [Full base census source](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/MISSIONS/mbases.ini)
+Of 194 base definitions, 172 specify a bar and 170 have an eligible resident or fixture. Nine of the 170 have individually implemented room populations. The other 161 remain open, including bases with earlier aggregate brokers, paid tips or story-specific interiors. The source has 1,071 eligible regulars and 170 fixtures, counted per base. Of these, 643 can offer a personal job, 600 introductions, 336 paid information and 1,214 rumors of either input type. The two empty bars are `ku07_01_base` and `ku07_02_base`. [Full base census source](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/MISSIONS/mbases.ini)
 
-The table counts people with each offer type. Density is the declared maximum. Actual occupants depend on hardpoints, reserved places, available people and story encounters. The seven implemented bars have interactive floor plans and saved conversations. Quiet Hollow has prerecorded resident voices. Waystation Nine has voiced introductions and two spoken chart sales. Its ordinary rumors, contracts and other sales still need performances, as do the Slate, Cobalt and Juniper crews. Physical sitter models and animations still await the shared visual review. The authored Hearth meetings remain available for reviewing that work.
+The table counts people with each offer type. Density is the declared maximum. Actual occupants depend on hardpoints, reserved places, available people and story encounters. The nine implemented bars have interactive floor plans and saved conversations. Quiet Hollow has prerecorded resident voices. Waystation Nine has voiced introductions, two spoken chart sales and a fully voiced bartender. The regulars’ remaining rumors, contracts and sales still need performances, as do the Slate, Cobalt, Juniper, Cedar and Silver Reach crews. Physical sitter models and animations still await the shared visual review. The authored Hearth meetings remain available for reviewing that work.
 
 | Source base | Room population | Density | Regulars | Fixtures | Jobs | Introductions | Paid information | Rumors |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
@@ -84,13 +110,13 @@ The table counts people with each offer type. Density is the declared maximum. A
 | `li01_02_base` | Foundry · implemented | 4 | 10 | 1 | 7 | 7 | 6 | 11 |
 | `li01_03_base` | Slate Reach Command · implemented | 4 | 7 | 1 | 5 | 4 | 4 | 8 |
 | `li01_06_base` | Cobalt Reach Station · implemented | 4 | 7 | 1 | 4 | 4 | 7 | 8 |
-| `li01_07_base` | Pending | 6 | 14 | 1 | 6 | 10 | 6 | 15 |
+| `li01_07_base` | Silver Reach Shipyard · implemented | 6 | 14 | 1 | 6 | 10 | 6 | 15 |
 | `li01_08_base` | Waystation Nine · implemented | 5 | 13 | 1 | 6 | 10 | 8 | 14 |
 | `li01_09_base` | Pending | 5 | 7 | 1 | 6 | 3 | 4 | 8 |
 | `li01_10_base` | Pending | 5 | 8 | 1 | 7 | 5 | 5 | 9 |
 | `li01_11_base` | Juniper Reach Station · implemented | 6 | 14 | 1 | 6 | 11 | 9 | 15 |
 | `li01_12_base` | Pending | 5 | 6 | 1 | 6 | 3 | 4 | 7 |
-| `li01_13_base` | Pending | 4 | 6 | 1 | 6 | 3 | 6 | 7 |
+| `li01_13_base` | Cedar Reach Station · implemented | 4 | 6 | 1 | 6 | 3 | 6 | 7 |
 | `li01_14_base` | Pending | 5 | 14 | 1 | 7 | 11 | 11 | 15 |
 | `li01_15_base` | Pending | 6 | 13 | 1 | 0 | 3 | 0 | 13 |
 | `li02_01_base` | Pending | 6 | 11 | 1 | 7 | 7 | 3 | 12 |

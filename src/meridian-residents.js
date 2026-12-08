@@ -2,7 +2,7 @@
 
 // Canonical faction names also used by the flight reputation ledger.
 const meridianResidentFactions={
- li_n_grp:'Liberty Navy',fc_j_grp:'Junkers',co_nws_grp:'Gateway Shipping',co_shi_grp:'Samura Industries',
+ li_n_grp:'Liberty Navy',fc_j_grp:'Junkers',fc_lr_grp:'Liberty Rogues',fc_ou_grp:'Outcasts',co_nws_grp:'Gateway Shipping',co_shi_grp:'Samura Industries',
  li_p_grp:'Liberty Police, Inc.',co_me_grp:'Deep Space Engineering',co_be_grp:'Border World Exports',
  co_rs_grp:'Republican Shipping',co_ss_grp:'Universal Shipping',gd_bh_grp:'Bounty Hunters Guild',
  co_ni_grp:'Synth Foods',co_vr_grp:'Ageira Technologies',co_kt_grp:'Kishiro Technologies',
@@ -29,8 +29,8 @@ const foundryBaseReports={
 };
 function placeMeridianResidents(survey,location){
  const residents=survey.people.map(row=>{
-  const [name,role,intro]=location.cast[row.id.substring(row.id.indexOf('_')+1)];
-  return {id:row.id,name,role,intro,faction:meridianResidentFactions[row.group],misn:row.misn,
+  const [name,role,intro,bribeLines]=location.cast[row.id.substring(row.id.indexOf('_')+1)];
+  return {id:row.id,name,role,intro,bribeLines,faction:meridianResidentFactions[row.group],misn:row.misn,
    bribes:row.bribes?.map(([f])=>meridianResidentFactions[f]),
    knowledge:row.knowledge?.map(([,id,price,level])=>[id,price,level]),
    rumors:row.rumors.map(i=>survey.rumors[i])};
@@ -61,10 +61,14 @@ function meridianResidentRoomFor(port){
    location={id:'li01_03_base',horizon:'art/sky-liberty.webp',windowStyle:'slate-mess',vista:'The Meridian starfield through the battleship mess scuttles',cast:slateCommandCast,reports:slateCommandReports,fixes:slateResidentFixes};break;
   case 'Trenton Outpost':
    location={id:'li01_06_base',horizon:'art/sky-liberty.webp',windowStyle:'cobalt-mess',vista:'Meridian space through the freight station’s observation windows',cast:cobaltStationCast,reports:cobaltStationReports};break;
+  case 'Norfolk Shipyard':
+   location={id:'li01_07_base',horizon:'art/sky-liberty.webp',windowStyle:'cobalt-mess',vista:'Meridian through the launch mess windows',cast:silverShipyardCast,reports:silverShipyardReports,fixes:silverShipyardFixes,lines:{...waystationLines,...juniperWatchLines,...cedarSalvageLines,...silverShipyardLines}};break;
   case 'Newark Station':
    location={id:'li01_08_base',horizon:'art/sky-liberty.webp',windowStyle:'waystation-gallery',vista:'Meridian space beyond the claims office gallery',cast:waystationCast,reports:waystationReports,fixes:waystationFixes,lines:waystationLines};break;
   case 'Fort Bush':
    location={id:'li01_11_base',horizon:'art/sky-liberty.webp',windowStyle:'cobalt-mess',vista:'The Meridian patrol lanes through the watch-house windows',cast:juniperWatchCast,reports:juniperWatchReports,fixes:juniperWatchFixes,lines:{...waystationLines,...juniperWatchLines}};break;
+  case 'Rochester Base':
+   location={id:'li01_13_base',cast:cedarSalvageCast,reports:cedarSalvageReports,fixes:cedarSalvageFixes,rumorPorts:cedarSalvageRumorPorts,lines:{...waystationLines,...juniperWatchLines,...cedarSalvageLines}};break;
   default:return null;
  }
  const survey=meridianBarSurvey.find(row=>row.id===location.id);

@@ -196,14 +196,22 @@ for(const person of quietBar.people){
   lines.find(record=>record.key===VoiceBank.key(line,person.name)).scene='quiet-hollow-bar';
  }
 }
-for(const name of ['waystation-residents','meridian-bar-survey']){
+for(const name of ['foundry-resident-rumors','slate-resident-rumors','cobalt-resident-rumors','waystation-residents','meridian-bar-survey','meridian-residents']){
  vm.runInContext(fs.readFileSync('src/'+name+'.js','utf8'),residentData,{filename:name+'.js'});
 }
-const waystation=vm.runInContext(`meridianBarSurvey.find(room=>room.id==='li01_08_base').people.map(row=>{
- const [speaker,,intro]=waystationCast[row.id.slice(row.id.indexOf('_')+1)];
- const quotes=(row.knowledge||[]).map(([,id])=>waystationFixes[id]?.quote).filter(Boolean);
- return {speaker,dialogue:[intro,...quotes,...(quotes.length?[residentReplies.coordinates,residentReplies.returning]:[])]};
-})`,residentData);
+const waystation=vm.runInContext(`(()=>{
+ const room=meridianResidentRoomFor('Newark Station');
+ return room.people.map(person=>{
+  const quotes=(person.knowledge||[]).map(([id])=>room.fixes[id]?.quote).filter(Boolean);
+  const dialogue=[person.intro,...quotes];
+  if(quotes.length)dialogue.push(residentReplies.coordinates,residentReplies.returning);
+  if(person===room.people[0]){
+   dialogue.push(...person.rumors.map(([id])=>room.lines[id]),residentReplies.returning,residentReplies.shortPayment);
+   for(const faction of person.bribes)dialogue.push(person.bribeLines[faction],residentReplies.introduction(faction));
+  }
+  return {speaker:person.name,dialogue};
+ });
+})()`,residentData);
 for(const {speaker,dialogue} of waystation)for(const line of dialogue){
  add(line,speaker);
  lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='waystation-nine-bar';

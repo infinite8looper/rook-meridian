@@ -139,6 +139,15 @@ function snapshotEscape(){
 function escapeActor(role,name,model,pos,health,options={}){
  const s=escapeState();if(s.lost.includes(role))return null;
  const live=escapeShip(role);if(live)return live;
+ if(s.larchFittings&&Object.hasOwn(larchStations,role)){
+  if(['siege','rescue'].includes(s.phase)){
+   const form=larchFormation();pos=form.position(larchStations[role]);options={...options,yaw:form.yaw,pitch:form.pitch,roll:form.roll};
+  }
+  options={...options,...issueLarchFighter(role==='ward')};
+ }
+ if(s.larchFittings&&role==='cruiser0'&&s.phase==='siege'){
+  const {yaw,pitch,roll}=larchFormation();options={...options,yaw,pitch,roll};
+ }
  const e=add(options.blockadeFoe?'enemy':'traffic',name,pos,{mission:true,escapeRole:role,model,r:8,scale:3.1,health,maxHealth:health,shield:50,
   faction:'Liberty Navy',gunIndex:4,fire:2,t0:role.length,vesselClass:'Concord patrol fighter',...options,...s.ships[role]});
  if(e.drawingFire){e.returnFireUntil=simTime+e.drawingFire;delete e.drawingFire}
@@ -184,8 +193,17 @@ function buildSurveyedCordon(s){
  }
  for(const [wing,count,coords,replaces] of cordonFlights){
   if(replaces&&!s.reserves?.includes(wing))continue;
-  const origin=slateSurveyPoint(...coords);
+  const origin=slateSurveyPoint(...coords),form=p.mission.cordonFittings&&defenderFormation(coords,cordonRotations[wing.split(' ')[0]]);
   for(let i=0;i<count;i++){
+   if(form){
+    const role=wing+i;if(s.lost.includes(role)||escapeShip(role))continue;
+    const pos=form.position(cordonSeats[i]),gear=issueCordonFighter(cordonGrades[wing][i]);
+    // Later individual SetVibe calls override the earlier chasers-wide order.
+    if(wing==='Gold'){gear.cordonFit.afterAttack=!!s.larchAllied;gear.cordonFit.afterRegroup=s.lost.includes('flag')}
+    escapeActor(role,wing+' '+(i+1),gear.model,pos,gear.health,{...gear,blockadeFoe:true,cordonWing:wing,passSlot:i,
+     yaw:form.yaw,pitch:form.pitch,roll:form.roll,wingOffset:V.sub(pos,origin),vesselClass:'Naval heavy fighter'});
+    continue;
+   }
    const row=Math.ceil(i/2),offset=[(i%2?1:-1)*row*66,row*9,-row*90];
    escapeActor(wing+i,wing+' '+(i+1),6,V.add(origin,offset),[110,135,95][i%3],{blockadeFoe:true,cordonWing:wing,passSlot:i,wingOffset:offset,vesselClass:'Naval heavy fighter'});
   }
@@ -201,9 +219,10 @@ function moveCordonFlight(e,s,dt){
    const point=V.mix(V.mix(ab,bc,t),V.mix(bc,cd,t),t);
    steerPatrol(e,point,600,dt);return true;
   }
- }else if(!e.cordonWing.includes('reserve')&&s.orbitAge<(e.cordonWing==='Red'?60:e.cordonWing==='Blue'?90:30)&&!e.aggressed){
+ }else if(!e.cordonWing.includes('reserve')&&s.orbitAge<(e.cordonWing==='Red'?60:e.cordonWing==='Blue'?90:e.cordonFit?0:30)&&!e.aggressed){
   e.vel=[0,0,0];return true;
  }
+ if(cordonCourse(e,s,dt))return true;
  // Only two of the closing flight peel off toward Rook. The others cover their leader.
  if(e.cordonWing==='Kite'&&e.passSlot>=2&&s.phase==='launch'){
   const leader=escapeShip('Kite0');if(leader){depotCourse(e,V.add(leader.pos,e.wingOffset),280,dt);return true}
@@ -297,10 +316,15 @@ function escapeVictim(e){
  const s=escapeState();if(s.phase==='launch'&&!(p.hearthSurvey&&s.pursuit))return null;
  if(e.academyWing)return academyPatrolVictim(e,s);
  if(p.hearthSurvey&&e.escapeRole.startsWith('screen'))return escapeShip('kade');
+ if(e.cordonFit){const target=cordonTarget(e,s);return target===flight?null:target}
  if(p.hearthSurvey&&e.cordonWing)return e.passSlot<2&&e.cordonWing==='Kite'?null:escapeShip('kade');
  if(e.escapeRole==='flag')return escapeShip('cruiser0')||escapeShip('kade');
  if(e.escapeRole.startsWith('cruiser'))return escapeShip('flag')||escapeShips().find(q=>q.blockadeFoe&&!q.capital);
  if(e.blockadeFoe)return e.passSlot%3===0?null:(s.phase==='relay'?escapeShip('flank'+(e.passSlot%2)):null)||escapeShip('kade');
+ if(e.larchFit){
+  if(s.phase==='siege'&&!s.larchAllied)return null;
+  if(e.larchFit.ward&&s.phase==='rescue'&&escapeShip('flag'))return escapeShip('flag');
+ }
  if(!['siege','rescue'].includes(s.phase)&&!e.escapeRole.startsWith('flank'))return null;
  return escapeShips().filter(q=>q.blockadeFoe&&!q.capital&&dist(e.pos,q.pos)<850).sort((a,b)=>dist(e.pos,a.pos)-dist(e.pos,b.pos))[0];
 }
@@ -325,6 +349,19 @@ function moveEscapeShip(e,dt){
    else e.vel=[0,0,0];
    return true;
   }
+  // The initial attack order sends Kade to the lead cruiser, then keeps
+  // her within 5 km of it. Forming on the player here makes two F4 leaders
+  // chase one another out of the blockade, even after the local foes fall.
+  if(s.larchFittings&&s.larchAllied&&e.escapeRole==='kade'&&lead){
+   const range=dist(e.pos,lead.pos);
+   if(range<=500)s.larchCoverEntered=true;
+   if(!s.larchCoverEntered||range>5000){
+    depotCourse(e,lead.pos,260,dt);return true;
+   }
+   if(!victim||dist(victim.pos,lead.pos)>5000){
+    e.cruise=false;e.thrust=0;e.vel=[0,0,0];return true;
+   }
+  }
   if(e.escapeRole.startsWith('cruiser')&&flag){
    const slot=e.passSlot||0,goal=V.add(flag.pos,[slot*150,140+slot*90,270+slot*50]);
    if(dist(e.pos,goal)>30)steerPatrol(e,goal,dist(e.pos,flag.pos)>1500?295:110,dt);
@@ -332,9 +369,15 @@ function moveEscapeShip(e,dt){
    if(s.phase==='rescue')updateDefenseBattery(e,flag,dt);return true;
   }
   if(lead&&s.phase==='siege'&&(e.escapeRole==='ward'||e.escapeRole.startsWith('flank')||e.escapeRole.startsWith('lambda'))){
+   if(e.larchFit){
+    const [x,y,z]=larchStations[e.escapeRole],goal=mountToWorld([-x,y,-z],lead.pos,V.basis(lead.yaw,lead.pitch,lead.roll),1);
+    steerPatrol(e,goal,330,dt);return true;
+   }
    const i=e.passSlot||0;steerPatrol(e,V.add(lead.pos,[e.escapeRole==='ward'?100:e.escapeRole.startsWith('lambda')?-140-i*55:190+i*55,40,45-i*50]),330,dt);return true;
   }
  }
+ if(e.cordonFit&&s.phase==='academy'&&cordonCourse(e,s,dt))return true;
+ if(e.cordonFit&&!cordonTarget(e,s)){e.vel=[0,0,0];return true}
  if(e.npcLane&&updateNpcLane(e,dt))return true;
  if(e.departureRing){
   const ring=escapeLane(e.departureRing.route,e.departureRing.leg);
@@ -354,7 +397,11 @@ function moveEscapeShip(e,dt){
  const slot=e.escapeRole==='kade'?[50,17,70]:e.escapeRole==='ward'?[-48,20,-60]:[e.passSlot?95:-95,34,-110];
  followWingSlot(e,dt,slot);return true;
 }
-function protectCordonHull(e){
+function protectCordonHull(e,previousHull=e.health){
+ if(e.larchFit){
+  const floor=larchProtectedFraction(e);if(floor)e.health=Math.max(e.health,Math.min(previousHull,e.maxHealth*floor));
+  return;
+ }
  const s=p.mission?.escapeFlight;
  if(s?.academyRun){
   if(e.escapeRole==='kade'||e.escapeRole==='ward'||e.escapeRole.startsWith('flank')&&!e.exposedToPursuit)e.health=Math.max(e.health,e.maxHealth*.10);
@@ -536,13 +583,14 @@ function updateEscapeFlight(dt){
   if(s.pursuit&&kade&&cruiser){
    const range=dist(kade.pos,cruiser.pos);
    if(range<=2500&&!s.closing){s.closing=true;save()}
-   if(range<=2000){s.relieved=true;escapePhase('siege');escapeCall('divert')}
+   if(range<=2000){s.relieved=true;s.larchFittings=true;escapePhase('siege');escapeCall('divert')}
   }
  }else if(p.hearthSurvey&&s.phase==='siege'){
   const flag=escapeShip('flag'),lead=escapeShip('cruiser0'),kade=escapeShip('kade');
   if(flag&&kade&&dist(kade.pos,flag.pos)<=3000)s.sawFlag=true;
   if(flag&&lead&&dist(lead.pos,flag.pos)<=4000)s.chase=true;
   if(flag&&lead&&dist(lead.pos,flag.pos)<=2500)s.incoming=true;
+  if(s.larchFittings&&!s.larchAllied&&flag&&lead&&dist(lead.pos,flag.pos)<=1500){s.larchAllied=true;save()}
   if(s.sawFlag&&s.cue<2||s.incoming&&s.cue===2)escapeSequence([[0,'ship'],[0,'circle'],[0,'incoming']]);
   if(s.cue===3&&flag&&lead&&dist(lead.pos,flag.pos)<=1500&&!radio?.time){escapePhase('rescue');escapeCall('ward')}
  }else if(s.phase==='launch'){

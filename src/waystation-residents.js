@@ -2,7 +2,13 @@
 
 // Public names, jobs and original dialogue for the station's surveyed seats.
 const waystationCast={
- fix_bartender:['Milo Voss','Station bartender','Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire.'],
+ fix_bartender:['Milo Voss','Station bartender','Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire.',{
+  'Gateway Shipping':'The dispatcher leaves her slate here when she eats. She asked me to send her a pilot who could take a load on short notice. Want me to put your name down?',
+  'Cryer Pharmaceuticals':'I kept the cold room running when the medicine convoy got stuck here. Their transport chief still takes my calls. I can ask her to look you up.',
+  'Interspace Commerce':'The claims office used to run out of this very bar. I know who has your file. I can arrange for the two of you to sit down.',
+  'Deep Space Engineering':'The engineer who signed off on this station keeps a cup behind my counter. If you want to fly for her people, I can put the cup out and make the call.',
+  'Universal Shipping':'A freight captain paid for that chair after his crew broke the old one. He owes me a favor besides. Shall I ask him to vouch for you?'
+ }],
  lpolice_001_m:['Seth Arlen','Police lieutenant','I bought two coffees out of habit. My old partner took a posting groundside last week. Take the other one before it goes cold.'],
  samura_001_m:['Ren Ibara','Fuel and cultures agent','We have two freezers coming in. One holds lunch for the unloading crew. The other holds six years of work. I painted the handles myself.'],
  kishiro_001_m:['Haru Mino','Fuel contracts officer','One of our tanker captains sends me a photo of the same valve after every crossing. The first one was a complaint. Now I send a picture of my lunch back.'],

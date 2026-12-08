@@ -245,6 +245,27 @@ async function preparePreview(scene){
    pointShip(V.unit(V.sub(V.mix(lead.pos,wing.pos,.18),flight.pos)));focusId=lead.id;flight.view='cockpit';
    paint=()=>{renderFlightFrame(1/30);updateHUD()};
   }
+ }else if(scene.kind==='cordonInspection'){
+  mission(3,'escapeFlight',true);p.port=null;p.hearthSurvey=1;p.mission.commandVariant=p.mission.cordonFittings=true;
+  spawnLocal();enterFlight();
+  const patrol=escapeShip('Red1'),basis=V.basis(patrol.yaw,patrol.pitch,patrol.roll);
+  flight.pos=mountToWorld([17,13,-23],patrol.pos,basis,1);
+  pointShip(V.unit(V.sub(patrol.pos,flight.pos)));pointShip(V.unit(V.sub(V.sub(patrol.pos,V.mul(flight.direction[1],3.8)),flight.pos)));
+  flight.view='cockpit';focusId=patrol.id;scanTarget();
+  if(patrol.cordonFit?.grade!=='difficult'||patrol.scanReport?.weapons.length!==5||patrol.scanReport.launchers.length!==1)throw Error('Missing patrol fittings');
+  paint=()=>{renderFlightFrame(1/30);updateHUD()};
+ }else if(scene.kind==='larchFlight'){
+  mission(3,'escapeFlight',true);p.port=null;p.hearthSurvey=1;p.mission.commandVariant=true;spawnLocal();enterFlight();
+  const state=escapeState(),kade=escapeShip('kade'),screen=escapeShip('screen3');
+  state.pursuit=true;kade.pos=V.add(screen.pos,[0,0,1990]);updateEscapeFlight(.05);
+  const leader=escapeShip('ward'),wing=escapeShip('flank0');
+  if(!leader?.larchFit?.ward||!wing?.larchFit||escapeShips().filter(e=>e.larchFit).length!==6)throw Error('Relief flight did not muster');
+  const axes=V.basis(leader.yaw,leader.pitch,leader.roll);
+  flight.pos=mountToWorld([17,12,-22],leader.pos,axes,1);
+  pointShip(V.unit(V.sub(leader.pos,flight.pos)));pointShip(V.unit(V.sub(V.sub(leader.pos,V.mul(flight.direction[1],3.8)),flight.pos)));
+  flight.view='cockpit';focusId=leader.id;scanTarget();
+  if(leader.scanReport?.weapons.length!==6||leader.scanReport?.launchers[0]?.key!=='torpedo')throw Error('Ward fitting missing');
+  paint=()=>{renderFlightFrame(1/30);updateHUD()};
  }else if(scene.kind==='kadeCommand'){
   mission(3,'wayfarer','hunters');Object.assign(p,{wayfarerSurvey:1,port:null});p.mission.commandVariant=true;
   spawnLocal();enterFlight();
@@ -382,13 +403,13 @@ async function preparePreview(scene){
   pointShip(V.unit(V.sub(lab.pos,flight.pos)));flight.view='cockpit';
   paint=()=>{renderFlightFrame(1/30);updateHUD()};
  }else if(scene.kind==='cordonFlyby'){
-  mission(3,'escapeFlight',true);p.port='Manhattan';spawnLocal();launch();finishApproach();
+  mission(3,'escapeFlight',true);p.mission.cordonFittings=p.mission.commandVariant=true;p.port='Manhattan';spawnLocal();launch();finishApproach();
   const state=escapeState();
   for(let i=0;i<700&&(state.flybyAt==null||state.age-state.flybyAt<3.2);i++)updateFlight(.05);
-  if(!cordonCameraActive())throw Error('Patrol flyby did not begin');
+  if(!cordonCameraActive()||escapeShips().filter(e=>e.cordonFit).length!==11||!escapeShip('Kite0').cordonFit)throw Error('Fitted patrol flyby did not begin');
   paint=()=>{renderWorld(flightCamera(1/30),true);resizeOverlay();updateHUD()};
  }else if(scene.kind==='hearthCordon'){
-  mission(3,'escapeFlight',true);p.port='Manhattan';spawnLocal();launch();finishApproach();
+  mission(3,'escapeFlight',true);p.mission.cordonFittings=p.mission.commandVariant=true;p.port='Manhattan';spawnLocal();launch();finishApproach();
   const screen=scene.ship==='screen3',state=escapeState();
   for(let i=0;i<1000&&(screen?!state.closing:state.phase!=='rescue');i++){
    for(const ship of escapeShips())moveEscapeShip(ship,.12);

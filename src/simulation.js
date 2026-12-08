@@ -188,6 +188,7 @@ function spawnLocal(restore=false,arrival=null){
  const battleship=world.find(e=>e.name==='Battleship Platte');
  if(battleship){battleship.carrier=true;battleship.model=36;battleship.scale=74;battleship.r=162;battleship.pos=V.mul(V.unit(battleship.pos),34500)}
  placeNaritaDepot(restore,arrival);placeTwinWorlds(restore,arrival);placeOuterHorizon(restore,arrival);placeDawnGraveyard(restore,arrival);placeDawnWorlds(restore,arrival);placeAlborada();placeOuterWrecks(restore,arrival);if(p.system==='Tau-29')placeDrift29Extractors(restore,arrival);if(p.system==='Tau-31')placeDrift31Extractors(restore,arrival);if(p.system==='Leeds')placeGreyhavenExtractors(restore,arrival);if(p.system==='Manchester')placeIronmereExtractors(restore,arrival);visitFrontier(restore,arrival);restoreSiltPatrol(restore,arrival);restoreShelfTraffic(restore,arrival);restoreWalkerPackets(restore,arrival);restoreClaimTraffic(restore,arrival);restoreSaffronPatrols(restore,arrival);spawnWrecks();
+ placeHighfellWorks(restore,arrival);
  if(s.name==='New York'){
   placeSternReckoning(restore,arrival);placeSableWatch(restore,arrival);
   const academy=laneRoutePort('West Point Military Academy'),sunwardGate=laneRoutePort('gate:California');
@@ -542,7 +543,7 @@ function startMission(source,index,def){const d=source==='story'?allStory()[inde
   p.mission.quillRevision=1;p.mission.universityOffer=true;p.mission.quillReoffer=p.quillBookmark!=null;p.mission.quillLine=0;delete p.quillCourse;delete p.quillPath;delete p.quillPlotPending;showExpeditionRoom();return;
  }
  if(d.steps[0]?.briefing==='departure'){
-  p.mission.departureRevision=2;p.mission.commandVariant=true;p.departureInvited=true;delete p.departureCourse;
+  p.mission.departureRevision=2;p.mission.commandVariant=true;p.mission.cordonFittings=true;p.departureInvited=true;delete p.departureCourse;
   p.mission.departure=p.departureBookmark?{room:'reoffer',line:0}:{room:'ledger',line:0};delete p.departureBookmark;
   if(atDeparturePad())showDeparturePad();
   else if(p.port){stationPage('concourse');notify(step().text)}
@@ -1100,7 +1101,7 @@ function hurt(e,damage,shieldDamage,kind,playerCredit=true,patrolCrossfire=false
   e.shield=Math.max(e.shield,Math.min(shield,e.maxShield*.1));
  }
  if(e.escortFit)collapseSphereEscortShield(e);
- else if(e.writFit||e.cutterFit||e.lanternHeavy||e.commandFit)collapseNpcField(e,e.writShield||e.cutterShield||e.lanternHeavy?.field||e.commandFit.field);
+ else if(e.writFit||e.cutterFit||e.lanternHeavy||e.commandFit||patrolDefenderFit(e))collapseNpcField(e,e.writShield||e.cutterShield||e.lanternHeavy?.field||patrolDefenderFit(e)?.field||e.commandFit.field);
  if(mineFloor)e.health=Math.max(mineFloor,e.health);
  if(!playerCredit&&(e.foundryWard||e.patrolRole==='ward'&&p.mission?.assault?.rally?.wings&&p.mission.assault.engaged))
   e.health=Math.max(e.health,Math.min(priorHull,e.maxHealth*.099));
@@ -1156,7 +1157,7 @@ function hurt(e,damage,shieldDamage,kind,playerCredit=true,patrolCrossfire=false
  if(e.greyhavenSurrender!=null&&p.mission?.greyhavenWing)e.health=Math.max(e.health,e.maxHealth*.1);
  if(e.hiddenDefector&&p.mission?.expeditionState?.wickReturn)e.health=Math.max(e.health,e.maxHealth*.1);
  if((p.mission?.expeditionState?.escapeCollar||p.mission?.expeditionState?.wickAssault)&&['kade','senet'].includes(e.expeditionRole))e.health=Math.max(e.health,e.maxHealth*.1);
- if(p.hearthSurvey&&e.escapeRole)protectCordonHull(e);
+ if(p.hearthSurvey&&e.escapeRole)protectCordonHull(e,priorHull);
  if((e.witnessRole==='navy0'||e.witnessDeparture==='navy0')&&e.health<=e.maxHealth*.98){e.health=0;if(e.witnessDeparture)dropRellTurret(e)}
  recordCombatDamage(e,attacker,Math.max(0,shield-e.shield)+Math.max(0,hull-Math.max(0,e.health)));
  if(e.health>0){effect3D('shield',e.pos,12);burst(e.pos,'#9ee4ff',3,18);return}
@@ -1482,6 +1483,8 @@ function updateLocalWorld(dt,playerFrom){
   if(e.boardHauler){moveBoardEscort(e,dt);continue}
   if(e.boardTender){moveEscortTender(e,dt);continue}
   if(e.commandFit)updateKadeCommand(e,dt);
+  if(e.larchFit)updateLarchFighter(e,dt);
+  if(e.cordonFit)updateCordonFighter(e,dt);
   if(e.lanternGuide){guideToLantern(e,dt);continue}
   if(e.cedarIndependentFeed!=null||e.mineWatchSlot!=null)continue;
   if(e.bellRole&&moveBell(e,dt))continue;
@@ -1533,7 +1536,7 @@ function updateLocalWorld(dt,playerFrom){
   if(e===flight.inspector&&flyPoliceOrder(e,dt))continue;
   if(updateNpcPort(e,dt))continue;
   if(updateNpcLane(e,dt))continue;
-  if(!e.commandFit)updateNpcCountermeasures(e,dt);
+  if(!e.commandFit&&!patrolDefenderFit(e))updateNpcCountermeasures(e,dt);
   if(e.asterTrade==='escort'||e.asterTrade==='freighter'||(e.asterHacker||e.asterCobalt)&&e.mineStock)layPatrolMine(e,dt,'mooring');
   if(e.claimTrain||e.asterTrade==='transport'){
    if(e.asterTrade==='transport'&&updateNpcEscape(e,dt)){defendNpcRetreat(e,dt);continue}
@@ -1563,7 +1566,7 @@ function updateLocalWorld(dt,playerFrom){
    const dest=victim?.bellStation?berthFrame(victim).mouth:e.stationStriker&&victim===watchPort()&&reachWingAtStation()?reachLeakPoint(victim,e.passSlot):victim?.kind==='lane'?laneBrackets(victim)[0]:victim?victim.pos:pred,vec=V.sub(dest,e.pos),bearing=Math.atan2(vec[0],vec[2]),phase=simTime*.52+e.t0;
    const freeFlightPass=!p.mission&&!e.mission&&!e.structure&&!e.capital&&U.ships[e.hullIndex??e.model];
    if(e.defenseFoe&&!e.bombRun&&p.mission?.sunwardFlight?.squadron)flyPaleAttackPass(e,dest,dt);
-   else if(e.foundryPass!==undefined||freeFlightPass||e.wickPicket!=null||e.raidPilot||e.icePilot||e.collectorWing||e.academyWing||e.huntNavy&&brasswaterPatrol()||e.caseWing&&(supportTarget?.watchRaider||supportTarget?.huntFoe&&brasswaterPatrol())||e.patrolRole&&supportTarget||e.expeditionFoe&&(step()?.krell||step()?.yard||step()?.arch||step()?.kessel||step()?.president||step()?.lair)||e.strikeRole||e.escortRaider!==undefined||e.recoveryRole||(e.bountyLeg!==undefined&&!e.structure)||e.borderRole||e.arrestRole||e.disposalRole||e.warrantRole==='wing'||e.bellFoe||e.rescueAttacker||e.huntFoe||e.watchRaider||e.custodyRole||e.passageRole||e.returnRole||e.defenseRole)flyCombatPass(e,dest,dt,e.foundryPass??e.rescueSlot??e.passSlot??(e.patrolRole||freeFlightPass?e.id:undefined));
+   else if(e.foundryPass!==undefined||freeFlightPass||e.wickPicket!=null||e.raidPilot||e.icePilot||e.collectorWing||e.academyWing||e.cordonFit||e.huntNavy&&brasswaterPatrol()||e.caseWing&&(supportTarget?.watchRaider||supportTarget?.huntFoe&&brasswaterPatrol())||e.patrolRole&&supportTarget||e.expeditionFoe&&(step()?.krell||step()?.yard||step()?.arch||step()?.kessel||step()?.president||step()?.lair)||e.strikeRole||e.escortRaider!==undefined||e.recoveryRole||(e.bountyLeg!==undefined&&!e.structure)||e.borderRole||e.arrestRole||e.disposalRole||e.warrantRole==='wing'||e.bellFoe||e.rescueAttacker||e.huntFoe||e.watchRaider||e.custodyRole||e.passageRole||e.returnRole||e.defenseRole)flyCombatPass(e,dest,dt,e.foundryPass??e.rescueSlot??e.passSlot??(e.patrolRole||freeFlightPass?e.id:undefined));
    else if(!e.structure){let desired=bearing+(range<95?1.65:range<240?.52*Math.sin(phase):.11*Math.sin(phase*1.5));e.yaw=normAngle(e.yaw+clamp(normAngle(desired-e.yaw),-dt*1.7,dt*1.7));let angle=clamp(Math.atan2(vec[1],Math.hypot(vec[0],vec[2]))+.14*Math.sin(phase),-1,1);e.pitch+=(angle-e.pitch)*dt*2;e.roll=Math.sin(phase)*.35;const pace=(e.capital?10:range>480?94:range<65?69:40)*(e.slow?.25:1);e.vel=V.mul(V.basis(e.yaw,e.pitch)[2],pace);e.pos=V.add(e.pos,V.mul(e.vel,dt))}
    const opponent=victim?.kind==='lane'||victim?.bellStation||victim&&e.stationStriker&&reachWingAtStation()?{pos:dest}:victim||f;
    updateNpcEquipment(e,V.unit(vec),dt,opponent);

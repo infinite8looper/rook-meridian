@@ -47,6 +47,11 @@ function scanShip(e){
     ...(m.spec?{rate:1/spec.refire,range:spec.seekerRange}:{})};
   });
  }
+ const dispensers=npcDispenserMounts(e);
+ if(dispensers.length)e.scanReport.dispensers=dispensers.map(m=>{
+  const strength=npcFittingStrength(m),hp=e.fittingHealth?.[m.key]??strength;
+  return {key:m.key,label:m.label,name:m.spec.name,condition:ceilCaseReading(100*hp/strength)};
+ });
  const generator=npcShieldMount(e);
  if(generator){
   const strength=npcFittingStrength(generator),hp=e.fittingHealth?.shield??strength;
@@ -57,6 +62,8 @@ function scanShip(e){
  if(e.writFit||e.cutterFit)inspectPatrolStores(e,e.writFit?'mooring':null);
  if(e.lanternHeavy)lanternHeavyScan(e);
  if(e.commandFit)commandScan(e);
+ if(e.larchFit)larchScan(e);
+ if(e.cordonFit){inspectPatrolStores(e,null);e.scanReport.role=e.cordonWing+' patrol · D4'}
  if(e.depotTube)e.scanReport.magazines=e.torpedoStock+' × '+cartridges.get('launcher/'+depotTorpedoIndex).name;
  if(e.saffronPatrol){
   inspectPatrolStores(e,'mooring');const route=currentPatrolRoute(e.saffronPatrol);
@@ -153,7 +160,7 @@ function scanReportBody(e){
  if(report.destination)rows.push(['Declared destination',report.destination]);
  if(report.magazines)rows.push(['Ammunition aboard',report.magazines]);
  if(report.borderPermit)rows.push(['Border permit',report.borderPermit]);
- for(const m of [...(report.weapons||[{label:'Weapon',name:report.weapon,tier:report.weaponClass}]),...(report.launchers||[]),...(report.generator?[report.generator]:[])]){
+ for(const m of [...(report.weapons||[{label:'Weapon',name:report.weapon,tier:report.weaponClass}]),...(report.launchers||[]),...(report.dispensers||[]),...(report.generator?[report.generator]:[])]){
   const details=[m.name];
   if(m.tier)details.push('class '+m.tier);
   if(m.rate)details.push(Number(m.rate.toFixed(2))+'/s',Math.round(m.range)+' m');
