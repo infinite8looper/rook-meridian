@@ -80,7 +80,7 @@ In Chrome, the selection controls preserved formation in cockpit and chase at 12
 
 During mission flybys, **Pause** or F1 freezes the camera, ships and mission clock. **Resume** continues the same shot. **Return to flight** ends the flyby early and hands the camera back to the pilot. The `mission-broadcast-pause` browser walk covers Ward’s departure with touch and keyboard input.
 
-The combat console reports remaining stores and socket arming. Maneuver lamps track autopilot state and destination eligibility. Touch-only pilots completed a survey in landscape and a cross-system medical delivery in both landscape and portrait Chrome emulation. The medical clock stays within reach after rotation and camera changes. [Portrait cockpit capture](https://infinite8looper.github.io/rook-meridian/previews/mobile-courier-clock.webp?capture=bc366081f2c0c8c6)
+The combat console reports remaining stores and socket arming. Maneuver lamps track autopilot state and destination eligibility. Touch-only pilots completed a survey in landscape and a cross-system medical delivery in both landscape and portrait Chrome emulation. The medical clock stays within reach after rotation and camera changes. [Portrait cockpit capture](https://infinite8looper.github.io/rook-meridian/previews/mobile-courier-clock.webp?capture=e9764a8fc59e5f4c)
 
 Remaining mobile checks follow.
 
