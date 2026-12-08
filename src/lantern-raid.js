@@ -117,6 +117,29 @@ function flyLanternRaid(e,s,dt){
  if(dist(e.pos,prey.pos)>(prey===port?590:680)){steerPatrol(e,prey.pos,260,dt);return true}
  return false;
 }
+function lanternRaidDefender(e){
+ return (e?.iceBattery!=null||e?.lanternMine)&&!!p?.mission?.outlaw?.raid&&p.system==='Magellan';
+}
+function lanternSoloFlight(){return !!(p.mission?.outlaw?.raid&&p.mission.outlaw.open)}
+function updateLanternExit(s){
+ const u=s.raid;
+ if(!s.open&&u.heard.includes('split')){
+  // The 1350 order tells the returning Juni_mactan to leave alone. Its repair names the retired juni.
+  s.open=true;if(flight.autoMode==='formation')manualFlight();
+  selectOutlawObjective();save();
+ }
+ if(!s.open||u.exitApproach&&s.departed)return;
+ if(!u.exitApproach){
+  if(dist(flight.pos,surveyGate('Leeds').pos)>=1000)return;
+  u.exitApproach=true;notify('Greyhaven jump hole · on final approach');
+ }
+ // A pilot arriving first silently dismisses Kade wherever she is on her separate route.
+ s.departed=true;world=world.filter(e=>!e.raidPilot||e.outlawRole!=='kade');
+ delete s.ships.kade;save();
+}
+function finishLanternRaidOrder(u,key){
+ const s=p.mission?.outlaw;if(key==='split'&&s?.raid===u)updateLanternExit(s);
+}
 function updateLanternRaid(s,dt){
  const u=s.raid,port=raidPort(),kade=outlawShip('kade');
  if(s.age>=2){const old=outlawShip('inbound');if(old){world=world.filter(e=>e!==old);delete s.ships.inbound}}
@@ -146,21 +169,14 @@ function updateLanternRaid(s,dt){
    if(due>u.launched){u.launched=due;buildLanternRaid(s);save()}
   }else{
    queueFlightOrders(u,'farewell','split','wait','promise');
-   if(!s.open&&u.heard.includes('promise')){
-    // head_to_leeds names the retired juni hull for repair. The pilot taking the hole flies Juni_mactan.
-    s.open=true;if(flight.auto===kade?.id&&flight.autoMode==='formation')manualFlight();
-    selectOutlawObjective();save();
-   }
   }
  }
- if(s.open&&!u.exitApproach&&dist(flight.pos,surveyGate('Leeds').pos)<=1000){
-  u.exitApproach=true;notify('Greyhaven jump hole · clearance granted');save();
- }
+ updateLanternExit(s);
  if(!s.open&&kade&&foes.length){
   u.far=dist(flight.pos,kade.pos)>6000?(u.far||0)+dt:0;
   if(u.far>=10){loseIceWing('Lost contact with Kade during the Lantern raid');return}
  }
- playFlightOrders(u,wayfarerTalk,raidLineSeconds);s.cue=u.heard.length;
+ playFlightOrders(u,wayfarerTalk,raidLineSeconds,finishLanternRaidOrder);s.cue=u.heard.length;
 }
 function retryLanternRaid(){
  const s=outlawState(),point=s.raid.checkpoint;

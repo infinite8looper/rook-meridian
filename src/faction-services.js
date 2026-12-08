@@ -189,6 +189,7 @@ function brokerBody(){
 }
 
 function isHostile(e){
+ if(lanternRaidDefender(e))return !e.dead&&!!(e.aggressed||e.retaliating);
  if(e?.newgatePost)return !e.dead&&!!(e.aggressed||e.retaliating||factionStanding(e.faction)<=-60||policeHostileTo(e.faction));
  if(armedDockSolar(e))return !!(e.faction&&armedDockSolar(e).crew&&factionStanding(e.faction)<=-60);
  if(e&&piratePursuer(e))return true;
@@ -206,6 +207,7 @@ function isFriendly(e){if(e?.collectorWing)return !e.dead&&collectorPilotVibe(p.
 // A port can refuse a pilot without becoming a ship that fighters or missiles pursue.
 function contactDisposition(e){
  if(isHostile(e))return 'Hostile';
+ if(lanternRaidDefender(e))return 'Neutral';
  if(isFriendly(e))return 'Friendly';
  if(p&&(e.kind==='planet'||e.kind==='station')&&e.owner&&!e.gasGiant&&!e.uninhabited){
   if(policeHostileTo(e.owner)||wantedByConcord(e.owner))return 'Hostile';

@@ -242,7 +242,7 @@ function outlawLoss(e,credit){
 function outlawOrders(){
  const s=outlawState();
  if(s.raid){
-  if(s.open)return [s.raid.exitApproach?'Jump to Greyhaven.':'Fly to the Greyhaven jump hole.','Kade is taking the Scholar’s Reach hole.'];
+  if(s.open)return [s.raid.exitApproach?'Jump to Greyhaven.':'Fly to the Greyhaven jump hole.','Kade is travelling to Scholar’s Reach via Ironmere.'];
   if(!s.engaged)return [s.raid.incoming?'Identify the two incoming pairs.':'Rendezvous with Kade outside the collar.','Hold near the mine and listen to Kade’s transmission.'];
  }
  if(s.collector?.leadEscape&&s.open&&!s.collector.atGate)return ['Lead Kade to the old survey gate.','Fly toward the marked Wayfarer gate with Kade on your wing.'];
@@ -294,7 +294,10 @@ function updateOutlaw(dt){
  }
 }
 function outlawCrossing(e){
- const leg=outlawStage();return !!leg&&outlawState().open&&(leg!=='siege'||(outlawState().collector?outlawState().collector.cleared:outlawState().cue>=12))&&e===surveyGate(leg==='siege'?'Magellan':'Leeds');
+ const leg=outlawStage();if(!leg||!e)return false;
+ const s=outlawState();
+ if(s.raid)return e===surveyGate('Leeds')&&(s.open||s.raid.heard.includes('farewell'));
+ return s.open&&(leg!=='siege'||(s.collector?s.collector.cleared:s.cue>=12))&&e===surveyGate(leg==='siege'?'Magellan':'Leeds');
 }
 function holdOutlawRoute(e){
  const leg=outlawStage();if(!leg||!e||p.system!==p.mission.system)return false;
