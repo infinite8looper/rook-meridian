@@ -17,6 +17,7 @@ export const documentationScenes={
  'rift-11-inbound-traffic':furnaceView({furnaceArrival:true}),
  'golden-hollow-docking-clearance':flight({planetRing:'cockpit',nativePixels:true,viewport:{width:1440,height:900}}),
  ...Object.fromEntries([2,4,5,6,7].map(slot=>['drift-29-transfer-'+slot,flight({nativePixels:true,viewport:{width:1440,height:900},drift29Moor:slot,cutter:slot===4||slot===5})])),
+ ...Object.fromEntries([1,3,4,5].map(slot=>['drift-31-work-'+slot,flight({nativePixels:true,viewport:{width:1440,height:900},drift31Moor:slot,skid:slot===3,cutter:slot===1,exchange:slot===4})])),
  'drift-29-carbon-exchange':flight({nativePixels:true,viewport:{width:1440,height:900},drift29Moor:4,exchange:true}),
  'drift-29-water-exchange':flight({nativePixels:true,viewport:{width:1440,height:900},drift29Moor:6,exchange:true}),
  'drift-23-ore-transfer':flight({berylTransfer:true,nativePixels:true,viewport:{width:1440,height:900}}),

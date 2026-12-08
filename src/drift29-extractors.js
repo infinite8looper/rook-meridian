@@ -55,40 +55,57 @@ function drift29BatteryFrame(e,i,axes){
 // Both companies use the same utility hull. The removable process skids and
 // their paint are original designs for the liquids sold at these counters.
 function buildDrift29Skids(m,serial,{tube,box}){
- const water=serial>=135,slot=serial-130,pipe=water?'#97adae':'#ba9479',paint=water?'#477878':'#9d6840',iron='#495150';
+ const oxygen=serial===143,water=serial>=135&&!oxygen,slot=serial%10,pipe=water?'#97adae':'#ba9479',paint=water?'#477878':'#9d6840',iron='#495150';
+ const lift=serial>=141?12:0;
+ const raised=([x,y,z])=>[x,y+lift,z];
+ const pipeRun=(a,b,...material)=>tube(m,raised(a),raised(b),...material);
+ const plate=(at,...material)=>box(m,raised(at),...material);
  for(const side of [-1,1]){
   const x=side*24,z=59+(slot%3)*3+side*(slot%2)*3;
+  if(lift)for(const foot of [-8,8])tube(m,[x,4,z+foot],[x,lift+3,z+foot],2.2,1.6,iron,14);
   for(const foot of [-8,8]){
-   tube(m,[x-side*9,-8,z+foot],[x,3,z+foot],1.6,1.6,iron,12);
-   tube(m,[x+side*6,-5,z+foot],[x,3,z+foot],1.2,1.2,iron,12);
+   pipeRun([x-side*9,-8,z+foot],[x,3,z+foot],1.6,1.6,iron,12);
+   pipeRun([x+side*6,-5,z+foot],[x,3,z+foot],1.2,1.2,iron,12);
   }
-  box(m,[x,3,z],[16,2,24],iron);
-  if(water){
+  plate([x,3,z],[16,2,24],iron);
+  if(oxygen){
+   for(const dx of [-4,0,4]){
+    pipeRun([x+dx,4,z-8],[x+dx,13,z-8],1.5,1.5,'#648491',18);
+    pipeRun([x+dx,13,z-8],[x+dx,14.5,z-8],1.5,.75,pipe,18);
+    pipeRun([x+dx,14.5,z-8],[x+dx,15,z-8],.6,.6,iron,12);
+    pipeRun([x+dx,15,z-8],[x+dx,15,z-5],.32,.32,'#c6a477',12);
+    for(const y of [6,11])pipeRun([x+dx,y,z-8],[x+dx,y+.36,z-8],1.64,1.64,iron,20);
+   }
+   for(let k=-3;k<=7;k+=2)plate([x,7,z+k],[10,5,1.2],'#889da3');
+   pipeRun([x-4,15,z-5],[x+4,15,z-5],.45,.45,'#bc9872',14);
+   pipeRun([x,15,z-5],[x,9,z-5],.38,.38,pipe,12);
+   pipeRun([x,8,z-6],[x,8,z+10],.9,.9,'#d3b587',14);
+  }else if(water){
    // Removable melt cartridges, their tie rings and the common outlet header.
    for(const dx of [-3.6,3.6]){
     const cx=x+dx;
-    tube(m,[cx,7,z-9],[cx,7,z+9],3.15,3.15,paint,24);
-    tube(m,[cx,7,z-10.4],[cx,7,z-9],1.8,3.15,pipe,24);
-    tube(m,[cx,7,z+9],[cx,7,z+10.4],3.15,1.8,pipe,24);
-    for(const sz of [-7,0,7])tube(m,[cx,7,z+sz],[cx,7,z+sz+.55],3.5,3.5,pipe,24);
-    tube(m,[cx,7,z+10.4],[cx,7,z+12],1,1,iron,10);
+    pipeRun([cx,7,z-9],[cx,7,z+9],3.15,3.15,paint,24);
+    pipeRun([cx,7,z-10.4],[cx,7,z-9],1.8,3.15,pipe,24);
+    pipeRun([cx,7,z+9],[cx,7,z+10.4],3.15,1.8,pipe,24);
+    for(const sz of [-7,0,7])pipeRun([cx,7,z+sz],[cx,7,z+sz+.55],3.5,3.5,pipe,24);
+    pipeRun([cx,7,z+10.4],[cx,7,z+12],1,1,iron,10);
    }
-   tube(m,[x-5,7,z+12],[x+5,7,z+12],1.25,1.25,pipe,14);
+   pipeRun([x-5,7,z+12],[x+5,7,z+12],1.25,1.25,pipe,14);
   }else{
    // A heated separation drum, two vent heads and individually flanged feeds.
-   tube(m,[x,3.8,z],[x,14,z],5.2,6.1,paint,28);
-   tube(m,[x,14,z],[x,17,z],6.1,3.4,pipe,28);
-   for(const y of [5.5,12.5])tube(m,[x,y,z],[x,y+.75,z],6.1,6.1,iron,24);
+   pipeRun([x,3.8,z],[x,14,z],5.2,6.1,paint,28);
+   pipeRun([x,14,z],[x,17,z],6.1,3.4,pipe,28);
+   for(const y of [5.5,12.5])pipeRun([x,y,z],[x,y+.75,z],6.1,6.1,iron,24);
    for(const dz of [-4,4]){
-    tube(m,[x,13,z+dz],[x,18+(slot%3),z+dz],.85,.85,pipe,14);
-    tube(m,[x,18+(slot%3),z+dz],[x,18.6+(slot%3),z+dz],1.45,1.45,iron,16);
+    pipeRun([x,13,z+dz],[x,18+(slot%3),z+dz],.85,.85,pipe,14);
+    pipeRun([x,18+(slot%3),z+dz],[x,18.6+(slot%3),z+dz],1.45,1.45,iron,16);
    }
   }
   const runZ=water?z+12:z;
-  tube(m,[x,7,runZ],[x+side*10,7,runZ],1.04,1.04,pipe,14);
-  tube(m,[x+side*10,7,runZ],[side*41,3,runZ-7],1.04,1.04,pipe,14);
-  tube(m,[side*41,3,runZ-7],[side*41,3,42],1.04,1.04,pipe,14);
-  for(let k=44;k<runZ-9;k+=5)tube(m,[side*41,3,k],[side*41,3,k+.55],1.4,1.4,iron,16);
+  pipeRun([x,7,runZ],[x+side*10,7,runZ],1.04,1.04,pipe,14);
+  pipeRun([x+side*10,7,runZ],[side*41,3,runZ-7],1.04,1.04,pipe,14);
+  pipeRun([side*41,3,runZ-7],[side*41,3,42],1.04,1.04,pipe,14);
+  for(let k=44;k<runZ-9;k+=5)pipeRun([side*41,3,k],[side*41,3,k+.55],1.4,1.4,iron,16);
  }
  // The fore ventral engines and conduits carry the two inverted sockets.
  for(const side of [-1,1]){
@@ -115,12 +132,12 @@ const drift29CameraSeats={
 };
 function drift29TransferCamera(port){
  const b=V.basis(port.yaw),large=ship().mooring==='large',at=excavatorMoorPoints[large?'large':'medium'].mount;
- const [side,elevation,depth]=drift29CameraSeats[port.hollowRig],reach=large?203:150;
+ const [side,elevation,depth]=iceExcavatorCameraSeat(port),reach=large?203:150;
  const eye=mountToWorld([side*reach,large?151:elevation*reach,60+reach*depth],port.pos,b,1);
  return lookAt(eye,mountToWorld([0,large?at[1]*.53:0,large?85:74],port.pos,b,1),.96,b[1]);
 }
 function drift29CutterCamera(port){
- const b=V.basis(port.yaw),[side]=drift29CameraSeats[port.hollowRig],face=getE(port.walkerFaceId);
+ const b=V.basis(port.yaw),[side]=iceExcavatorCameraSeat(port),face=getE(port.walkerFaceId);
  const arms=walkerArms(port,miningClock(port),b),working=arms[side<0?0:1];
  const eye=mountToWorld([side*(port.walkerMineral==='Water'?65:75),24,-89],port.pos,b,1);
  const center=V.mix(working.joint,working.tip,.67);
@@ -131,7 +148,7 @@ function drawDrift29RunningLights(e,r,b,t){
  // A three-second blink fills the entire jittered 1.8–2.2 s period.
  // FlashLight::Update ramps intensity up and back down over that interval.
  const lamps=e.hollowLampTiming??=drift29RunningLights.slice(0,4).map((_,i)=>{
-  const roll=seeded('Drift-29 lamp '+e.hollowRig+'/'+i);return {period:1.8+.4*roll(),phase:roll()};
+  const roll=seeded((e.cedarRig?'Drift-31 lamp '+e.cedarRig:'Drift-29 lamp '+e.hollowRig)+'/'+i);return {period:1.8+.4*roll(),phase:roll()};
  });
  for(const [i,seat] of drift29RunningLights.entries()){
   const lamp=lamps[i],phase=lamp?(t/lamp.period+lamp.phase)%1:.5,level=1-Math.abs(2*phase-1);

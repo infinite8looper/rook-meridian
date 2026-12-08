@@ -79,9 +79,9 @@ function documentationPreview(scene,pointShip){
   if(ui.querySelectorAll('button.quiet-seat').length!==count||new Set(quietOccupants().map(q=>q.seat)).size!==count)throw Error('Incomplete '+p.port+' bar population');
   return ()=>{};
  }
- if(scene.berylTransfer||scene.drift29Moor){
-  p=newPilot('free');p.port=null;p.ship=U.ships.findIndex(s=>s.name==='Capstan');p.system=scene.drift29Moor?'Tau-29':'Tau-23';spawnLocal();enterFlight();
-  const rig=world.find(e=>scene.drift29Moor?e.hollowRig===scene.drift29Moor:e.berylRig===1);if(!rig)throw Error('Mining ship is missing');
+ if(scene.berylTransfer||scene.drift29Moor||scene.drift31Moor){
+  p=newPilot('free');p.port=null;p.ship=U.ships.findIndex(s=>s.name==='Capstan');p.system=scene.drift31Moor?'Tau-31':scene.drift29Moor?'Tau-29':'Tau-23';spawnLocal();enterFlight();
+  const rig=world.find(e=>scene.drift31Moor?e.cedarRig===scene.drift31Moor:scene.drift29Moor?e.hollowRig===scene.drift29Moor:e.berylRig===1);if(!rig)throw Error('Mining ship is missing');
   const berth=berthFrame(rig);flight.pos=berth.exit.slice();flight.vel=[0,0,0];flight.speed=flight.throttle=0;focusId=rig.id;
   keyFlight('F3',{});
   withoutPreviewMeshes(()=>{for(let i=0;i<720&&mode==='approach';i++)approachFrame(.05)});
@@ -89,7 +89,7 @@ function documentationPreview(scene,pointShip){
   const start=p.credits,offer=U.goods.find(g=>g.name===rig.walkerMineral),cost=quoteAt(offer).buy;
   doAction('pickware:'+U.goods.indexOf(offer));doAction('transact');
   if(p.credits!==start-cost||p.cargo[rig.walkerMineral]!==1)throw Error('Transfer counter did not deliver its ore');
-  if(!scene.exchange){doAction('dock:moorWindow');if(scene.cutter)doAction('dock:cutWindow')}return ()=>renderWalkerTransfer(rig,0);
+  if(!scene.exchange){doAction('dock:moorWindow');if(scene.cutter)doAction('dock:cutWindow');if(scene.skid)doAction('dock:skidWindow')}return ()=>renderWalkerTransfer(rig,0);
  }
  if(scene.hearthBar){
   p=newPilot('classic');spawnLocal();beginHearthRecruitment();

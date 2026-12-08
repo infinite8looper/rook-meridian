@@ -1,6 +1,6 @@
 # Post-campaign ports and passages
 
-Free Flight and a completed Hollow Choir pilot each instantiate all **166 named retail port identities and all 220 directed ordinary intersystem passages**. Counting named bases alone concealed a practical gap. Several source mining ships share one anonymous base record but provide physically separate freight berths. **27 of 57** such installations now have a corresponding player moor at the surveyed position. The 30 remaining sites are identified below. [Retail universe registry](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/universe.ini) · [Passage survey](PASSAGE-SURVEY.md)
+Free Flight and a completed Hollow Choir pilot each instantiate all **166 named retail port identities and all 220 directed ordinary intersystem passages**. Counting named bases alone concealed a practical gap. Several source mining ships share one anonymous base record but provide physically separate freight berths. **31 of 57** such installations now have a corresponding player moor at the surveyed position. The 26 remaining sites are identified below. [Retail universe registry](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/universe.ini) · [Passage survey](PASSAGE-SURVEY.md)
 
 ## Drift-23 beryllium transfer
 
@@ -27,6 +27,21 @@ Five excavators line the two original buoy chains. Carbon Works Two and Four sit
 All five original hulls carry the same `mining_co_02` fit. Each rebuilt gun sits in a physical collar at its original compound coordinate, including the two inverted bow fittings and both stern guns beside the pump housing. Four white running lights rise and fall independently on 1.8–2.2 s cycles. The remaining two shine steadily. The cedar-colored carbon separators and the water operators’ pale melt cartridges are original designs. Both arrangements preserve the retail sockets, cutter and intake functions. [Utility compound](https://github.com/HeIIoween/opensirius/blob/59ea961ad227433e8b51f8dff6d39c17fcba8250/DATA/SHIPS/UTILITY/MINING/mining.cmp) · [Mining loadout](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SOLAR/loadouts.ini#L5522-L5550) · [Light equipment](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/light_equip.ini) · [Lamp clock](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/freelancer/Client/flash_light.cpp#L149-L166)
 
 The native post-campaign Capstan entered from Drift-31. In one uninterrupted itinerary it selected all five destinations through the Ports chart, bought three Water at 3 credits each and two Hydrocarbons at 4 each, and kept its 485 hull. Two cold Continues resumed precise docking time, pose and velocity. An independent direct flight covered 54.43 km to Carbon Four and reproduced the 4-credit purchase and ten-gun installation scan. The eastern operators pay ten times base for water and oxygen. The ice works have no special oxygen bid. A sixth retail mining ship attached to the eastern station has no docking spheres or commodity address. Regional NPC ore shipments and original turret targeting skill remain open. [Retail market schedule](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/market_commodities.ini#L2495-L2516) · [Carbon counter](https://infinite8looper.github.io/rook-meridian/previews/drift-29-carbon-exchange.webp) · [Water counter](https://infinite8looper.github.io/rook-meridian/previews/drift-29-water-exchange.webp)
+
+## Drift-31’s ice and oxygen traffic
+
+Take the built gate from Drift-29 to Drift-31 with a medium or large freight hull. The independent Guild has two water excavators and an oxygen plant arranged around two storage banks. The reclamation company operates the fourth excavator farther west. Each rig works its own 60 m ice face on two articulated arms. Use the local Ports chart to request a mooring. **Transfer camera**, **Cutter watch** and **Process skid** show the freight coupling, the active ice face and the plant on the deck. The game captures these views again when it builds the gallery. [Original four installations and banks](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BW10/Bw10.ini#L707-L763) · [Reclamation site](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BW10/Bw10.ini#L875-L888)
+
+| Ports chart | Transfer stock | In-game view |
+| --- | --- | --- |
+| Cedar Melt One | Water, 3 credits | [Cutter at the ice face](https://infinite8looper.github.io/rook-meridian/previews/drift-31-work-1.webp) |
+| Cedar Oxygen Three | Oxygen, 1 credit. Buys Water at 300 credits | [Cylinder bank and separator](https://infinite8looper.github.io/rook-meridian/previews/drift-31-work-3.webp) |
+| Cedar Melt Four | Water, 3 credits | [Guild counter](https://infinite8looper.github.io/rook-meridian/previews/drift-31-work-4.webp) |
+| Reclamation Water Five | Water, 3 credits | [Freight coupling](https://infinite8looper.github.io/rook-meridian/previews/drift-31-work-5.webp) |
+
+The two freight routes run through six 750 m-radius cylinders. The Guild sends ore trains between its three couplings and the outpost. The reclamation route passes its planet, its water works and the Guild cluster. Its four-pod transports can also use the Guild counters. The encounter chooses one or two carriers with weights 5 and 3, an optional senior Shrike and up to two junior escorts. The original dispatch assigns these carriers a patrol guide. Only the separate trade-guide type generates market cargo. Their utility loadouts contain no commodities, so the ordinary scanner shows their empty commercial holds, physical weapons and chosen destination. The player buys and sells at the four working counters. The other field patrols and local scavenger encounters still need a separate survey. [Regional encounter cylinders](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BW10/Bw10.ini#L1553-L1628) · [Guild cylinders](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BW10/Bw10.ini#L1831-L1906) · [Encounter formation](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/MISSIONS/ENCOUNTERS/miningp_trade_transport.ini) · [Original utility loadouts](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts_utility.ini) · [Cargo generation gate](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/Content/EncounterParams.cpp#L975-L993)
+
+A compiled browser flight began with the previous build’s chapter-13 Capstan, three Water, two Hydrocarbons and 14,983 credits. The ship flew 54.18 km to the gate and visited all four Drift-31 ports through the local chart. It sold one Water at the oxygen plant, bought one lot at each works and finished with 15,273 credits, five Water, two Hydrocarbons and an Oxygen. Two cold Continues restored the exact pose, velocity and coupling clock. A second pilot in a large Anvil independently reached the upper socket 130.885 m above the rig origin and completed the same 300-credit sale and 1-credit purchase.
 
 ## How to read and regenerate the census
 
@@ -74,7 +89,7 @@ The three numbers in **Encounters / fields / wrecks** count original zones decla
 | Veil-19 (BW07) | 2/2 | 6/6 | 16/16 | 73 / 1 / 3 | port services and traffic |
 | Drift-23 (BW08) | 3/3 | 4/4 | 2/2 | 55 / 8 / 2 | independent NPC ore hauls |
 | Drift-29 (BW09) | 3/3 | 4/4 | 5/5 | 77 / 7 / 0 | independent NPC ore hauls |
-| Drift-31 (BW10) | 2/2 | 5/5 | 0/4 | 72 / 1 / 2 | 4 mining installations |
+| Drift-31 (BW10) | 2/2 | 5/5 | 4/4 | 72 / 1 / 2 | field scavengers and other patrols |
 | Drift-37 (EW01) | 2/2 | 2/2 | 0/0 | 46 / 3 / 2 | port services and traffic |
 | Hollow Dusk (EW02) | 1/1 | 2/2 | 0/0 | 16 / 1 / 4 | port services and traffic |
 | Rift-41 (EW03) | 2/2 | 4/4 | 0/0 | 61 / 3 / 2 | port services and traffic |
@@ -83,7 +98,7 @@ The three numbers in **Encounters / fields / wrecks** count original zones decla
 | Hollow Crown (HI02) | 2/2 | 3/3 | 0/0 | 51 / 4 / 17 | port services and traffic |
 | Uncharted Dawn (EW05) | 0/0 | 1/1 | 0/0 | 1 / 0 / 0 | ordinary encounter frequency and room services |
 | Uncharted Crown (EW06) | 2/2 | 1/1 | 0/0 | 1 / 1 / 0 | ordinary encounter frequency and room services |
-| **47 ordinary systems** | 166/166 | 220/220 | 27/57 | | |
+| **47 ordinary systems** | 166/166 | 220/220 | 31/57 | | |
 
 The 53 original system files include six additional story areas. ST01 has the Toledo landing ring and two story links. ST02 has one exterior return and two chamber mouths. ST02C has two chamber exits. ST03 connects the exterior and sphere interior. ST03B has the return airlock. FP7_SYSTEM stages the opening and has no ordinary port or exit. New York’s two same-system Badlands mouths also belong to the story. Verify permissions, scripted crossings, pilot state and chapter-specific timing in the [campaign rebuild](CAMPAIGN-REBUILD.md). These areas are outside the 47-system denominator.
 

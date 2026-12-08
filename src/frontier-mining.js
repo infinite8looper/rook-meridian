@@ -43,7 +43,7 @@ const frontierMining={
   {field:'Freeport crystal field',host:'Freeport crystal field',zone:'zone_bw09_freeport6_ice_crystal_field',pos:[-4666,0,24134],axes:[17000,8000,13000],angle:-30,good:'Water',yield:[1,1],difficulty:2,mobile:[10,150,15,3],rock:'ice'}
  ]},
  'Tau-31':{chart:()=>true,fields:[
-  {field:'Cedar ice shelf',host:'Cedar ice shelf',zone:'zone_bw10_ice_crystals',pos:[174,0,-118],radius:100000,good:'Water',yield:[1,1],difficulty:2,mobile:[10,150,15,3],rock:'ice'}
+  {field:'Cedar ice shelf',excluded:excavatorMoorOccupied,host:'Cedar ice shelf',zone:'zone_bw10_ice_crystals',pos:[174,0,-118],radius:100000,good:'Water',yield:[1,1],difficulty:2,mobile:[10,150,15,3],rock:'ice'}
  ]},
  'Tau-37':{chart:()=>chartedOuterWrecks(),fields:[
   {field:'Ferrybank',host:'Ferrybank',zone:'zone_ew01_malvinas_asteroids',pos:[-1789,0,17393],axes:[18000,8000,8000],good:'Niobium',yield:[1,1],difficulty:2,mobile:[10,150,10,2],rock:'ore'},

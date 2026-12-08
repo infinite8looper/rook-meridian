@@ -137,6 +137,8 @@ for sector in sectors:
         pending.append("separate scripted Badlands lock pair")
     if key in {"bw08", "bw09"}:
         pending.append("independent NPC ore hauls")
+    if key == "bw10":
+        pending.append("field scavengers and other patrols")
     if key in {"ew05", "ew06"}:
         pending.append("ordinary encounter frequency and room services")
     if not pending:

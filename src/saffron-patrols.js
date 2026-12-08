@@ -175,10 +175,10 @@ function spawnSaffronPatrol(route,leg,state,near){
  if(near.length+count>4)return;
  return placeSaffronWing(route,leg,state,count);
 }
-function placeSaffronWing(route,leg,state,count,exclusions=[],origin=flight.pos,fleet=route.fleet,escortLead=false){
+function placeSaffronWing(route,leg,state,count,exclusions=[],origin=flight.pos,fleet=route.fleet,escortLead=false,sourceReverse=null){
  const furnace=route.key.startsWith('bw04/');
  const [from,to]=(route.guideLegs||route.legs)[leg],delta=V.sub(to,from),length=V.len(delta),axis=V.mul(delta,1/length);
- const reverse=Math.random()<.5,along=V.dot(V.sub(origin,from),axis),direction=V.mul(axis,reverse?-1:1);
+ const reverse=sourceReverse??Math.random()<.5,along=V.dot(V.sub(origin,from),axis),direction=V.mul(axis,reverse?-1:1);
  const yaw=Math.atan2(direction[0],direction[2]),basis=V.basis(yaw);
  if(fleet==='mixed')fleet=Math.random()<.5?'corsair':'hessian';
  for(let attempt=0;attempt<12;attempt++){
@@ -242,6 +242,7 @@ function currentPatrolRoute(key){
 function flySaffronPatrol(e,dt){
  const route=currentPatrolRoute(e.saffronPatrol);
  const leader=world.find(q=>q.saffronPatrol&&q.patrolGroup===e.patrolGroup&&q.patrolPlace<e.patrolPlace&&!q.dead);
+ if(e.cedarHaul&&cedarFreightOrder(e,route,leader,dt))return;
  if(e.hudsonOrder){flyHudsonFreight(e,route,leader,dt);return}
  if((route.hole||route.assaultHole)&&thetaTerminalOrder(e,route,leader,dt))return;
  let point,waypoint;
@@ -280,6 +281,7 @@ function saveSaffronPatrols(){
  state.ships=world.filter(e=>e.saffronPatrol&&!e.dead).map(e=>({...combatShipSnapshot(e),route:e.saffronPatrol,fleet:e.patrolFleet,
   slot:e.patrolSlot,group:e.patrolGroup,place:e.patrolPlace,leg:e.patrolLeg,reverse:e.patrolReverse,
   ...(e.wanderOrder?{wanderOrder:e.wanderOrder}:{}),...((e.saffronPatrol.startsWith('li04/')||e.saffronPatrol.startsWith('bw07/')||e.saffronPatrol.startsWith('ew04/'))&&e.cargo?{cargo:{...e.cargo},cargoAge:{...e.cargoAge}}:{}),
+  ...(e.cedarHaul?{cedarHaul:{...e.cedarHaul},pilotLevel:e.pilotLevel,cedarVisit:savedNpcBerth(e),cargo:{...e.cargo},cargoAge:{...e.cargoAge}}:{}),
   ...(e.hudsonOrder?saveHudsonFreight(e):{}),
   ...(e.thetaJob?{thetaJob:e.thetaJob,thetaEnd:e.thetaEnd,thetaTerminal:e.thetaTerminal,thetaBerth:savedNpcBerth(e),asterRetreatBearing:e.asterRetreatBearing}:{}),
   ...(e.gikkaTrade?{gikkaTrade:e.gikkaTrade,gikkaBerth:savedNpcBerth(e),asterRetreatBearing:e.asterRetreatBearing}:{}),
@@ -293,6 +295,7 @@ function restoreSaffronPatrols(restore,arrival){
   const route=currentPatrolRoute(key);
   if(!route||(!route.wander&&!route.legs[leg])||!saffronFactions[fleet]||!data.pos?.every(Number.isFinite))continue;
   const e=Object.assign(createSaffronPatroller(route,fleet,slot,group,place,leg,reverse,data.pos,data.thetaJob==='escort_leader_job'),data);
+  if(data.cedarVisit)restoreNpcBerth(e,cedarFreightPort(data.cedarHaul.final?data.cedarHaul.to:data.cedarHaul.from),data.cedarVisit);
   if(data.thetaBerth)restoreNpcBerth(e,laneRoutePort('Freeport 9'),data.thetaBerth);
   if(data.gikkaBerth)restoreNpcBerth(e,gikkaTradeEndpoint(true),data.gikkaBerth);
  }

@@ -197,7 +197,7 @@ function defenseMount(e,i){
   const seat=Landmarks.foundryBattery().seats[i];
   return {anchor:mountToWorld(seat,e.pos,b,e.scale),b:seat[1]>0?b:[b[0],V.mul(b[1],-1),V.mul(b[2],-1)]};
  }
- if(e.hollowRig)return drift29BatteryFrame(e,i,b);
+ if(e.hollowRig||e.cedarRig)return drift29BatteryFrame(e,i,b);
  if(isWalkerRig(e)){
   const seat=(e.walkerPlatform?walkerDeckSeats:Landmarks.minerGunSeats)[i];
   return {anchor:mountToWorld(seat,e.pos,b,1),b:seat[1]<0?[b[0],V.mul(b[1],-1),V.mul(b[2],-1)]:b};
