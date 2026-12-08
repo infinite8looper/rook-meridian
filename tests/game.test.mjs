@@ -7512,14 +7512,14 @@ test('docking on a large world requires its ring and an old in-flight save retai
 });
 test('the two outer horizons retain their docking fixes, open routes and off-world contract sites',()=>{
  const run=game(true);
- for(const [system,port] of [['Omicron Gamma','Crete'],['Unknown Alpha','Survey 01']]){
+ for(const [system,port,ringHeight] of [['Omicron Gamma','Crete',300],['Unknown Alpha','Survey 01',80]]){
   run(`p.system=${JSON.stringify(system)};p.port=null;p.loc={pos:[30,60,90]};delete p.outerHorizonSurvey;spawnLocal(true)`);
   const ring=run(`berthFrame(laneRoutePort(${JSON.stringify(port)})).mouth`);
   assert.equal(run(`laneRoutePort(${JSON.stringify(port)}).r`),1140);
   run(`p.port=${JSON.stringify(port)};spawnLocal(true)`);
   assert.ok(run(`(()=>{
    const body=laneRoutePort(p.port),ring=${JSON.stringify(ring)};
-   if(body.r!==42000||dist(berthFrame(body).mouth,ring)>1e-7||Math.abs(dist(ring,body.pos)-body.r-80)>1e-7)return false;
+   if(body.r!==42000||dist(berthFrame(body).mouth,ring)>1e-7||Math.abs(dist(ring,body.pos)-body.r-${ringHeight})>1e-7)return false;
    const ports=world.filter(e=>['planet','station','gate','hole','wreck','rock','lane'].includes(e.kind)&&e!==body);
    if(ports.some(e=>dist(e.pos,body.pos)<=body.r+e.r))return false;
    for(let seed=0;seed<12;seed++){
