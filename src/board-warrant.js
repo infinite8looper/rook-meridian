@@ -180,7 +180,7 @@ function warrantLoss(e,playerCredit){
   const survivor=world.filter(q=>!q.dead&&q.warrantRole==='wing').sort((a,b)=>dist(a.pos,e.pos)-dist(b.pos,e.pos))[0];
   s.haulSlot=survivor?.warrantSlot??null;s.tow=0;
   focusContractTarget(spawnWarrantDrum(s));warrantCall('drum');log('Recall dispatch drum ejected · recover the original');save();
- }else{releaseWarrantWing();progressStage();warrantCall('clear')}
+ }else{releaseWarrantWing();progressStage();if(!p.mission?.terminalClosing)warrantCall('clear')}
  return true;
 }
 function spawnWarrantDrum(s){

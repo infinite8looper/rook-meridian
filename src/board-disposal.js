@@ -193,7 +193,7 @@ function disposalCaseResolved(e){
  const next=disposalLoose()[0];if(next){focusContractTarget(next);save();return}
  const survivors=world.filter(q=>q.disposalRole&&!q.dead);
  for(const q of survivors){q.mission=false;q.retaliating=true;delete q.disposalRole}
- progressStage();if(survivors.length)focusId=nearest(survivors).id;disposalCall('paid');
+ progressStage();if(survivors.length)focusId=nearest(survivors).id;if(!p.mission?.terminalClosing)disposalCall('paid');
 }
 function damageDisposalCase(e,damage,player){
  if(e.dead||step()?.kind!=='boardDisposal')return;

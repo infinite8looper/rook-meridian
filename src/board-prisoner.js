@@ -26,7 +26,7 @@ function arrestSteps(variant,origin,issuer,system,seed){
  return [{kind:'boardPrisoner',variant,origin,issuer,system,seed,pilot,clue,seal:'CT-'+(10000+n%89000),allowance:[3000,3900,4500][variant],text:(variant===1?'Hail the last watch launch':'Read the '+clue.toLowerCase())+' in '+DisplayNames.text(system)+' for '+pilot+'’s position.'},
   {kind:'dock',arrestReceipt:true,system:origin,targetName:issuer,text:'Deliver '+pilot+' alive and sign the custody register at '+issuer+'.'}];
 }
-function arrestJob(){const st=p.mission?.def?.steps?.[0];return st?.kind==='boardPrisoner'?st:null}
+function arrestJob(){if(p.mission?.terminalClosing)return null;const st=p.mission?.def?.steps?.[0];return st?.kind==='boardPrisoner'?st:null}
 function arrestShip(role){return world.find(e=>e.arrestRole===role&&!e.dead)}
 function arrestState(st){
  if(p.mission.arrest)return p.mission.arrest;
@@ -205,7 +205,7 @@ function arrestOrders(){
  if(!s||s.phase==='lead')return [st.text,'Use the custody course in Controls → Nav.'];
  if(s.phase==='travel')return ['Proceed to the last recorded fix for '+st.pilot+'.','Controls → Nav → Plot custody course'];
  if(s.phase==='pod')return ['Tractor '+st.pilot+'’s live capsule.',Math.ceil(s.pod.oxygen)+' s oxygen · recovery cradle ready'];
- if(s.phase==='aboard')return ['Return '+st.pilot+' to '+st.issuer+'.','Custody seal '+st.seal+' · hand over at Dispatch'];
+ if(s.phase==='aboard')return ['Return '+st.pilot+' to '+st.issuer+'.','Custody seal '+st.seal+(p.mission.def.terminal?' · dock at the issuing berth':' · hand over at Dispatch')];
  if(st.variant===1)return [s.contact?'Hold within 230 m of the transfer collar.':'Hail the custody transport and cover its transfer.',Math.floor(s.pressure/12*100)+'% pressure equalized · watch the raiders'];
  if(st.variant===2){
   const runner=arrestShip('subject'),passage=world.find(q=>q.name===s.exit);
@@ -214,7 +214,7 @@ function arrestOrders(){
  if(st.variant===0&&s.offered)return ['Hail '+st.pilot+' to accept surrender.','Approach within 700 m · keep the capsule intact'];
  return ['Intercept '+st.pilot+' and recover the pilot alive.','Stop the tug and tractor the pilot.'];
 }
-function arrestDeskReady(){return !!step()?.arrestReceipt&&p.mission.prisoner&&p.port===step().targetName&&p.system===step().system}
+function arrestDeskReady(){return !!step()?.arrestReceipt&&!p.mission.def?.terminal&&p.mission.prisoner&&p.port===step().targetName&&p.system===step().system}
 function arrestRegister(){
  const st=arrestJob(),s=p.mission?.arrest;if(!st)return '';
  const rows=[['Seal status',s?.phase==='aboard'?'Occupied · life support connected':'Awaiting recovery'],['Receiving port',st.issuer],['Custody seal',st.seal]];

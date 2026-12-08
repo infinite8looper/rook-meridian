@@ -106,6 +106,7 @@ test('a fitted weapons platform holds its published coordinates through combat a
   updateProjectile(bolts.at(-1),.12);
  }`);
  assert.ok(run("victim.dead&&p.kills===priorKills+1&&playerEarnedPhantomLoot(victim)"));
+ assert.ok(run("p.mission.terminalClosing&&p.credits===cash"));run("updateRadio(5.002)");
  assert.ok(run("!p.mission&&p.credits===cash+posting.job.reward"));
 });
 
@@ -145,10 +146,11 @@ test('an eligible signed freight target reaches the actual second fix and pays o
  `);
  assert.ok(run("restored?.tractor&&restored.criticalId===posting.job.steps[0].criticalId"));
  run("for(let i=0;i<140&&p.mission;i++)updateSalvageTractor(.025)");
+ assert.ok(run("p.mission.terminalClosing&&p.credits===starting"));run("updateRadio(5.002)");
  assert.ok(run("!p.mission&&!p.port&&p.credits===starting+posting.job.reward"));
 });
 
-test('a signed cross-border arrest follows its actual reciprocal gate, recovers the prisoner and pays only at the issuing desk',()=>{
+test('a signed cross-border arrest follows its actual reciprocal gate, recovers the prisoner and settles after docking at the issuing berth',()=>{
  const {run}=terminal('free','Frankfurt','Fulda Border Station');
  run(`const signed=findPosting(q=>q.terminalType==='return'&&q.terminalPassage);signPosting(signed);
  const posting=signed.job,fee=posting.reward,cash=p.credits,route=posting.terminalPassage;
@@ -177,7 +179,8 @@ test('a signed cross-border arrest follows its actual reciprocal gate, recovers 
  assert.ok(run("p.mission.step===1&&p.mission.prisoner&&p.credits===cash&&obj().builtGate.id===route.backId"));
  run(`flyPostingGate(route.backId);
  if(p.system!==posting.origin||obj()?.name!==posting.issuer)throw Error('Wrong receiving desk');
- dockAt(obj());lastPortTab='dispatch';signArrestReceipt();`);
+ dockAt(obj());if(!p.mission.terminalClosing||arrestDeskReady()||cash!==p.credits)throw Error('Premature or missing landing receipt');
+ updateTerminalClosing(5.002);`);
  assert.ok(run("!p.mission&&p.port===posting.issuer&&p.credits===cash+fee"));
 });
 

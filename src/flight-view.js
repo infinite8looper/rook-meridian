@@ -465,6 +465,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  if(st?.kind==='boardDisposal'&&!off)[text,hint]=disposalOrders();
  if(st?.kind==='boardWarrant'&&!off)[text,hint]=warrantOrders();
  if(st?.kind==='bounty'&&!off)[text,hint]=bountyOrders();
+ if(st?.kind==='terminalClosing')[text,hint]=[st.text,'Mission terminal'];
  if(st?.kind==='fieldSurvey'&&!off)[text,hint]=surveyOrders();
  if(st?.kind==='hunt'&&!off)hint=huntHint();
  if(recoveringAshby())hint='Pod air '+podAirClock()+' · tractor Ashby aboard';

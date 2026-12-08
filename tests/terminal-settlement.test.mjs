@@ -44,6 +44,7 @@ for(const player of [false,true])test('loose terminal contraband '+(player?'pays
  const carrier=disposalShip('carrier'),picket=disposalShip('picket0');shootCase(carrier,null,true);
  const goods=disposalLoose()[0];if(!goods?.criticalId||cash!==p.credits)throw Error('Premature payment');
  flight.pos=V.add(goods.pos,[120,0,0]);shootCase(goods,picket,${player});`);
+ assert.ok(run('p.mission.terminalClosing&&p.credits===cash'));run('updateRadio(5.002)');
  assert.equal(run('!!p.mission'),false);
  assert.equal(run('p.credits-cash'),player?run('fee'):0);
  assert.equal(run('p.contracts'),player?1:0);

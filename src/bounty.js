@@ -223,6 +223,7 @@ function bountyLoss(e){
  }
  const last=p.mission.step===p.mission.def.steps.length-1;
  progressStage();
+ if(p.mission?.terminalClosing)return true;
  if(last)say(bountyRadio.clear,'Lane control',3);
  else say(bountyRadio.second,'Lane control',2);
  return true;

@@ -147,8 +147,10 @@ async function flight(type){
    const wing="world.filter(e=>e.terminalSupportSlot!=null&&!e.dead).map(e=>({slot:e.terminalSupportSlot,pos:e.pos,vel:e.vel,health:e.health,faction:e.faction}))";
    result.wing=await ev(wing);await resume();assert.deepEqual(await ev(wing),result.wing);await photo('wing');
    result.kills=[];
-   while(await ev('!!p.mission')&&result.kills.length<20)result.kills.push(await fire("world.find(e=>!e.dead&&e.bountySlot!=null)"));
+   while(await ev('!p.mission.terminalClosing')&&result.kills.length<20)result.kills.push(await fire("world.find(e=>!e.dead&&e.bountySlot!=null)"));
   }
+  result.closing=await ev('({age:p.mission.terminalClosing.age,callAt:p.mission.terminalClosing.callAt,cash:p.credits})');
+  assert.equal(result.closing.cash,result.start.credits);await ev('postFlight.step(5.02)');
   result.paid=await ev('postFlight.snapshot()');assert.equal(result.paid.credits-result.start.credits,result.signed.fee);
   assert.equal(result.paid.active,false);assert.equal(result.paid.mode,'flight');assert.equal(result.paid.port,null);assert.equal(result.paid.contracts-result.start.contracts,1);
   result.errors=t.exceptions;assert.deepEqual(result.errors,[]);await photo('paid');

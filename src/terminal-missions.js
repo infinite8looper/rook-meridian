@@ -213,6 +213,7 @@ function terminalOffer(plan,usedZones,search){
   kind='Contraband destruction';title='Destroy '+criticalFreight[stage.criticalId][0];
   brief='Trace the freight carrier and destroy the marked '+criticalFreight[stage.criticalId][0]+' after it separates from the ship.';
  }
+ def.successCallAt=terminalSuccessDelay(type,roll);
  return Object.assign(def,{title,brief,kind,steps});
 }
 
@@ -388,4 +389,70 @@ function terminalPassageTarget(destination){
  const options=world.filter(e=>!e.dead&&e.kind===passage.kind&&e.destination===destination);
  return options.find(e=>(e.builtGate?.id||e.holeChart?.nickname)===id)||
   (options.length===1?options[0]:null);
+}
+
+// vignetteparams.ini samples GLOBAL_SUCCESS when the contract is generated.
+// A separate 5 s vignette timeout and 1 ms controller message settle the job.
+function terminalSuccessDelay(type,roll){
+ const wide=type==='ships'||type==='installation';
+ return (wide?1:.5)+(wide?3:1.5)*Math.floor(roll()*32768)/32768;
+}
+function terminalClosingLine(type){
+ switch(type){
+  case 'installation':return strikeTalk.clear;
+  case 'leader':return warrantTalk.clear;
+  case 'return':return arrestTalk.received;
+  case 'recover':return ['Lane control',recoveryRadio.receipt];
+  case 'destroy':return ['Lane control',disposalTalk.paid];
+  case 'ships':return ['Lane control',bountyRadio.clear];
+ }
+}
+function beginTerminalClosing(m,reason=null,speaker=null){
+ if(m.terminalClosing)return;
+ m.terminalClosing=reason?{age:0,reason,speaker}:{age:0,callAt:m.def.successCallAt??terminalSuccessDelay(m.def.terminalType,seeded(m.def.key+'/success'))};
+ if(m.bounty)m.bounty.active=false;
+ if(m.prisoner)delete m.prisoner;
+ world=world.filter(e=>!e.mission);
+ objectiveId=null;if(!target())focusId=null;
+ save();
+}
+function playTerminalClosing(m,recording){
+ const [speaker,line]=terminalClosingLine(m.def.terminalType);
+ say(line,speaker,3,recording);
+ if(radio?.line===line&&radio.speaker===speaker)radio.terminalClosing=m.terminalClosing;
+ if(p.port)notify(line);
+}
+function rememberTerminalVoice(){
+ const state=p?.mission?.terminalClosing;
+ if(!state||!state.heard)return;
+ if(radio?.terminalClosing!==state){delete state.recording;return}
+ if(radio.terminalPaused)return;
+ const voice=VoiceBank.key(radio.line,radio.speaker),time=AudioDeck.recordedTime?.(voice);
+ if(AudioDeck.isSpeaking()&&Number.isFinite(time)&&time>0)state.recording={voice,time};
+ else delete state.recording;
+}
+function updateTerminalClosing(dt){
+ const m=p?.mission,s=m?.terminalClosing;if(!s)return;
+ if(s.recording&&radio?.terminalClosing===s&&radio.terminalPaused)playTerminalClosing(m,s.recording);
+ s.age+=dt;
+ if(!s.reason&&!s.heard&&s.age>=s.callAt){
+  s.heard=true;playTerminalClosing(m);save();
+ }
+ if(!s.reason&&!s.reported&&s.age>=5){
+  s.reported=true;notify('Mission complete · '+num(m.def.reward)+' credits',4500);save();
+ }
+ if(s.age<5.001)return;
+ if(s.reason)settleFailedContract(s.reason,s.speaker);
+ else settleMission(m,m.def.steps[m.def.steps.length-1],m.def);
+ if(mode==='station'){
+  if(lastPortTab==='dispatch')refreshStation();
+  else{const wealth=$('.wealth');if(wealth)wealth.textContent=num(p.credits)+' cr'}
+ }
+}
+function terminalPrisonerDock(restoring=false){
+ const m=p.mission,st=step();
+ if(!m?.def?.terminal||!m.prisoner||!st?.arrestReceipt||!p.port)return;
+ if(st.targetName===p.port&&st.system===p.system){
+  const arrest=m.def.steps[0];log(arrest.pilot+' received alive · '+arrest.seal+' · '+p.port);progressStage();
+ }else if(!restoring)failContract('The prisoner was delivered to the wrong base.');
 }

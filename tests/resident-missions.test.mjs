@@ -97,9 +97,10 @@ test('the pilot retains the individual giver across an airborne Continue and rec
   assert.ok(run("p.mission.def.barPatron.id===hunter.id&&p.mission.employer===hunter.faction&&p.mission.def.key===job.key"));
   if(outcome==='success'){
    run(`flight.pos=obj().pos.slice();updateBounty(.01);
-   while(p.mission){const e=world.find(e=>!e.dead&&e.bountySlot!=null);if(!e)throw Error('Missing opponent');hurt(e,1e6,1e6,'laser',true)}`);
+   while(!p.mission.terminalClosing){const e=world.find(e=>!e.dead&&e.bountySlot!=null);if(!e)throw Error('Missing opponent');hurt(e,1e6,1e6,'laser',true)}`);
+   assert.ok(run('p.credits===balance'));run('updateRadio(5.002)');
    assert.ok(run('p.credits===balance+job.reward&&p.contracts===1'));
-  }else if(outcome==='failed')run("failContract('The flight escaped.')");
+  }else if(outcome==='failed')run("failContract('The flight escaped.');updateRadio(5.002)");
   else run("abandonContract()");
   assert.equal(run("p.mission"),null);assert.equal(run("history()[hunter.id].missionResult"),outcome);
   assert.equal(run("history().ew0401_bounty_001_f?.missionResult"),undefined);
