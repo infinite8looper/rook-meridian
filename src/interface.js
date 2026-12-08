@@ -126,7 +126,7 @@ function stationPage(tab){hullExchange=null;const refinery=dockedVeil19Field();i
  if(tab==='concourse'&&wardOnPad())body=wardBriefingBody()+body;
  if(tab==='borderBrief'&&borderBriefingAvailable())body=borderBriefingBody();
  if(tab==='news')body=portNewsBody();
- if(tab==='dispatch')body=dispatchBody();if(tab==='market')body=counterBody('goods')+baseInformationBody();if(tab==='ships')body=counterBody('ship');if(tab==='outfit')body=['upgrades','hardware','ammo'].includes(armTab)?outfitBody():counterBody(armTab==='secondary'?'launcher':'gun');if(tab==='bar')body=atQuietHollow()?quietBarBody():barBody();
+ if(tab==='dispatch')body=dispatchBody();if(tab==='market')body=counterBody('goods')+baseInformationBody();if(tab==='ships')body=counterBody('ship');if(tab==='outfit')body=['upgrades','hardware','ammo'].includes(armTab)?outfitBody():counterBody(armTab==='secondary'?'launcher':'gun');if(tab==='bar')body=residentRoom()?quietBarBody():barBody();
  if((tab==='concourse'||tab==='bar')&&yardVisit())body='<article class="leftcard section"><h2>'+yardVisitRoom.title+'</h2>'+button(yardVisit()==='punch'?'Show Sumi the time punch':yardVisit()==='wake'?'Share supper with Sumi':'Visit Sumi after shift','dock:yardVisit','act')+'</article>'+body;
  if((tab==='concourse'||tab==='bar')&&krellVisit()){const d=krellRooms[krellVisit()];body='<article class="leftcard section"><h2>'+d.title+'</h2>'+button(d.button,'dock:krellVisit','act')+'</article>'+body}
  if(passageDeskAvailable()&&['bar','concourse'].includes(tab))body=passageDeskBody()+body;
@@ -136,7 +136,7 @@ function stationPage(tab){hullExchange=null;const refinery=dockedVeil19Field();i
  if(['bar','concourse','dispatch'].includes(tab))body=warningInvitation(tab)+body;
  if(ashbyAtHearth()&&['bar','concourse','dispatch'].includes(tab))body=ashbyInvitation()+body;
  if(!p.mission&&p.slot==='classic'&&p.chapter===1&&!awaitingAshby()&&p.port==='Manhattan'&&['bar','concourse'].includes(tab))body=ashbyInvitation()+body;
- shell(p.system+' / '+sys().house,p.port||sys().base,body,'<div class="small">'+esc(ship().name)+' &nbsp; / &nbsp; '+load()+' of '+holdSize()+' cargo</div><div class="actions">'+button('Nav map','map','smallBtn')+button('Pilot log','log','smallBtn')+button('Flight menu','pause','smallBtn')+'</div>',stationTabs(),tab==='bar'?(atQuietHollow()?'menu':'bar'):'landing');
+ shell(p.system+' / '+sys().house,p.port||sys().base,body,'<div class="small">'+esc(ship().name)+' &nbsp; / &nbsp; '+load()+' of '+holdSize()+' cargo</div><div class="actions">'+button('Nav map','map','smallBtn')+button('Pilot log','log','smallBtn')+button('Flight menu','pause','smallBtn')+'</div>',stationTabs(),tab==='bar'?(residentRoom()?'menu':'bar'):'landing');
  if(tab==='concourse')ui.classList.add('landing-concourse');
  if(tab==='dispatch')paintBountyCharts();
  mountViewer();
@@ -457,7 +457,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  }
  if(a==='tier'){gunTier=+k;stationPage('outfit');setFocusAction(action);return}if(a==='armtab'){counter.stock='dealer';armTab=k;stationPage('outfit');setFocusAction(action);return}if(a==='sellsupply'){sellRepairSupply(k);return}if(['supply','upgrade'].includes(a)){equipAction(a,k);return}
  if(a==='readnews'||a==='clipnews'){portNewsAction(a,k);return}
- if(a==='rumor'||a==='round'){if(atQuietHollow())return;if(a==='round'&&p.credits<90)return;const met=meetFaction(portOwner(p.port));if(a==='round'){p.credits-=90;changeReputation(portOwner(p.port),2,'Bought a round')}if(met||a==='round')save();barIndex++;stationPage('bar');return}
+ if(a==='rumor'||a==='round'){if(residentRoom())return;if(a==='round'&&p.credits<90)return;const met=meetFaction(portOwner(p.port));if(a==='round'){p.credits-=90;changeReputation(portOwner(p.port),2,'Bought a round')}if(met||a==='round')save();barIndex++;stationPage('bar');return}
  if(a==='system'){const sc=$('.listbox')?.scrollTop||0;mapChoice=k;mapPage();$('.listbox').scrollTop=sc;setFocusAction(action);return}if(a==='route'){if(!chartedPath(p.system,mapChoice).length){notify('No charted route. Visit a survey broker or explore connected systems.');return}routeEnd=mapChoice;let e=routeTarget();if(e)focusId=e.id;save();notify('Course plotted · '+routeEnd);back();return}if(a==='clearroute'){if(chart.level==='local')manualFlight();else routeEnd=null;save();mapPage();return}
  if(a==='localcourse'){const destination=getE(+k);stack.length=0;enterFlight();plotLocalCourse(destination);return}
  if(a==='liveband'&&flight.consolePage==='Returns'&&(k==='Formation'||receiverBands().includes(k))){flight.sensorBand=k;updateFlightConsole();return}

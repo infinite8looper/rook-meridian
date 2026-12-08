@@ -41,6 +41,10 @@ function recruitmentPage(tab){
   const r=p.recruitment;
   const room=tab==='outfit'?'outfit':'bar';
   r.room=room;lastPortTab=room;
+  if(room!=='bar')delete r.patrons;
+  if(r.patrons){
+    setBackdrop('menu');ui.className='';ui.innerHTML='<section class="panel"><header class="viewhead"><div><span class="eyebrow">Hearth spaceport</span><h1>Arrivals bar</h1></div>'+button('Flight menu','pause','smallBtn')+'</header><div class="panelmain">'+quietBarBody()+'</div></section>';ensurePadFocus();save();return;
+  }
   const bar=room==='bar',invited=Object.hasOwn(hearthConcerns,p.hearthConcern);
   const concern=invited&&hearthConcerns[p.hearthConcern];
   if(!bar&&invited)r.visitedBay=true;
@@ -73,6 +77,7 @@ function recruitmentPage(tab){
     [speaker,line]=hearthCounterLines.offer;
     actions=button('Accept the convoy assignment','hearth:accept','act primary')+button('Come back later','dock:bar');
   }
+  if(bar&&(['entrance','aisle'].includes(place)||invited))actions+=button('Talk to other patrons','hearth:residents','smallBtn');
   if(bar)showHearthBar(place,speaker,line);
   else showMotorPool(speaker,line);
   if(bar&&place==='booth')actions+=button(r.watchingWard?'Return to Kade':'Look out at admissions','hearth:window','smallBtn');
@@ -109,7 +114,13 @@ function hearthAction(action){
   if(!r||mode!=='station')return;
   const room=r.room,bar=room==='bar',invited=Object.hasOwn(hearthConcerns,p.hearthConcern);
   const length=hearthMeetings[room].length;
-  if(!bar&&!invited)return;
+  if(bar&&action==='residents'){
+    r.patrons=true;AudioDeck.stopVoice();stationPage('bar');return;
+  }
+  if(bar&&action==='residents-back'){
+    delete r.patrons;stationPage('bar');return;
+  }
+  if(r.patrons||!bar&&!invited)return;
   if(!bar&&action.startsWith('view-')){
     const view=action.slice(5);
     if(['bench','airframe','gun','tag'].includes(view)){

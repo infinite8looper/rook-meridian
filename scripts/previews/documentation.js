@@ -53,15 +53,29 @@ function documentationPreview(scene,pointShip){
   rows[0].querySelector('summary').click();
   ui.querySelector('.faction-register').scrollIntoView({block:'start'});return ()=>{};
  }
- if(scene.broker){
-  p=newPilot('classic');p.port=scene.port;p.credits=150000;spawnLocal();stationPage('concourse');
-  const bar=ui.querySelector('[data-action="dock:bar"]');if(!bar)throw Error('Station bar unavailable');
-  bar.click();
-  const offer=ui.querySelector('[data-action="reconcile:Liberty%20Rogues"]');
-  if(!offer||offer.disabled||!offer.closest('details'))throw Error('Hearth broker unavailable');
-  offer.closest('details').querySelector('summary').click();
-  if(!offer.getClientRects().length||!offer.textContent.includes(num(reconciliationCost('Liberty Rogues'))))throw Error('Local introduction quote failed');
-  offer.closest('.section').scrollIntoView({block:'start'});return ()=>{};
+ if(scene.broker||scene.hearthResidents){
+  p=newPilot('free');p.port='Manhattan';p.hullRegistry=4829;p.credits=150000;
+  if(scene.hearthResidents==='knowledge')for(const actor of hearthResidents)p.rep[actor.faction]=40;
+  spawnLocal();stationPage('concourse');
+  const click=action=>{
+   const b=[...ui.querySelectorAll('button[data-action]')].find(b=>b.dataset.action===action&&!b.disabled);
+   if(!b)throw Error('Missing Hearth bar control '+action);
+   b.click();
+  };
+  click('dock:bar');
+  if(scene.hearthResidents!=='room'){
+   const kind=scene.broker?'bribe':'knowledge';let seller;
+   for(let i=0;i<100&&!seller;i++){
+    seller=quietOccupants().find(q=>q.offer?.kind===kind&&quietCanTalk(hearthResidentRoom.byId.get(q.id)));
+    if(!seller){click('dock:concourse');click('dock:bar')}
+   }
+   if(!seller)throw Error('No Hearth resident generated '+kind);
+   click('talkresident:'+seller.id);
+   const panel=ui.querySelector('.quiet-offer'),accept=panel?.querySelector('[data-action="residentaccept:'+seller.id+'"]');
+   if(!accept||accept.disabled||!panel.textContent.includes(num(seller.offer.price)))throw Error('Hearth resident quote is missing');
+  }
+  if(ui.querySelectorAll('button.quiet-seat').length!==6||new Set(quietOccupants().map(q=>q.seat)).size!==6)throw Error('The arrivals bar did not place all six residents');
+  return ()=>{};
  }
  if(scene.hearthBar){
   p=newPilot('classic');spawnLocal();beginHearthRecruitment();

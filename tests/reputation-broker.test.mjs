@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {game} from '../scripts/play/seed-chapter.mjs';
 
-const bar=`mountViewer=()=>{};p.system='New York';p.port='Manhattan';spawnLocal();stationPage('bar');`;
+const bar=`mountViewer=()=>{};p.system='Magellan';p.port='Freeport 4';spawnLocal();stationPage('bar');`;
 const action="doAction('reconcile:Liberty%20Rogues')";
 
 test('the broker uses the native cash steps on both sides of neutral and stops offering at +60',()=>{

@@ -1,0 +1,194 @@
+# Station bar residents
+
+Hearth and Quiet Hollow Station have individual room populations. At Hearth, enter **Bar** from the station. During Rook’s first meeting, **Talk to other patrons** opens the floor and **Return to the arrivals bar** goes back to the same place in the conversation. In ordinary visits, five standing or seated patrons share the bar with Olin Marr at the counter. Nine uniformed regulars can commission work. Freight pilots and trade agents can sell 23 directory reports for 300 to 5,000 credits. A sale can tell Rook about a port he has never visited.
+
+![The Hearth arrivals bar populated by the current game](https://infinite8looper.github.io/rook-meridian/previews/hearth-arrivals-residents.webp)
+
+![A trader quotes the pilot for a report on a particular base](https://infinite8looper.github.io/rook-meridian/previews/hearth-base-information.webp)
+
+## Hearth room and eligibility
+
+The bar specifies density seven, one fixed bartender, two low window seats and three standing places. The other 18 eligible people compete for those five places. Two additional people assigned to the commodity room never appear in the bar. The first meeting reserves the first window table, the first position in the larger aisle, and initially the smaller aisle. The story counter remains separate during its opening exchange. At Equipment the regulars disperse. Returning draws from the remaining unreserved spots, preserving Kade’s conversation. [Base residents](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/MISSIONS/mbases.ini#L1-L1306) · [Manhattan bar floor hardpoints](https://github.com/HeIIoween/opensirius/blob/59ea961ad227433e8b51f8dff6d39c17fcba8250/DATA/SCRIPTS/BASES/li_01_bar_hardpoint_01.thn)
+
+The two service branches each carry weight 13, the police 30, and each eligible trading or salvage faction 4. Each seating draw chooses a faction by its remaining weight, then one of its available people and an available physical place uniformly. Each individual has a separate weighted offer. Potential categories have weights 30 for a personal contract, 20 for an introduction, 15 for paid information and the highest eligible weight among their own rumors. Only 19 people’s actual rows participate. The 132 different rumors have individual standing and chapter windows. Time-limited reports starting after stage zero and ending before the campaign closes carry weight 64. A neutral regular will speak. A cold regular refuses, while the bartender still serves. The original no-ship gate prevents a personal contract during Rook’s first visit. Original campaign characters and recorded lines stay on their authored path. [Population](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/Content/Populators.cpp#L905-L970) · [Offer selection](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/Content/BaseDB.cpp#L1407-L1579) · [Knowledge and rumor gates](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/Content/BaseNpcRecords.cpp#L70-L125)
+
+A terminal visit retains the seated guests. Leaving the room releases regulars. Launching releases the counter. Saved offers retain their own price, destination or fully generated assignment, and speaking again recalls prior personal work. Freeport’s existing pilot saves keep the original Quiet Hollow fields. For a mechanical check run `node --test tests/hearth-residents.test.mjs tests/quiet-hollow-residents.test.mjs tests/resident-missions.test.mjs`. To regenerate the pictures in this guide and the former broker illustration, run `node scripts/generate-previews.mjs --only hearth-arrivals-residents,hearth-base-information,hearth-broker-introductions --output dist/review/resident-bars`. The capture enters the current game’s room and requires a real seated seller and live price before saving the still. [Information sold at Hearth](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/INTERFACE/knowledgemap.ini#L1630-L1687)
+
+## Coverage and remaining work
+
+Of 194 base definitions, 172 specify a bar and 170 have an eligible resident or fixture. Two of the 170 have individually implemented room populations. The other 168 remain open, including bases with earlier aggregate brokers, paid tips or story-specific interiors. The source has 1,071 eligible regulars and 170 fixtures, counted per base. Of these, 643 can offer a personal job, 600 introductions, 336 paid information and 1,214 rumors of either input type. The two empty bars are `ku07_01_base` and `ku07_02_base`. [Full base census source](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/MISSIONS/mbases.ini)
+
+The table counts people with each offer type. Density is the declared maximum. Actual occupants depend on hardpoints, reserved places, available people and story encounters. Hearth and Quiet Hollow have interactive floor plans and saved conversations. Modeling each sitter at the measured place, body animation, and voiced ordinary conversations still need a visual and audio pass. The authored Hearth meetings remain available for reviewing that work.
+
+| Source base | Room population | Density | Regulars | Fixtures | Jobs | Introductions | Paid information | Rumors |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `li01_01_base` | Hearth · implemented | 7 | 18 | 1 | 9 | 10 | 9 | 19 |
+| `li01_02_base` | Pending | 4 | 10 | 1 | 7 | 7 | 6 | 11 |
+| `li01_03_base` | Pending | 4 | 7 | 1 | 5 | 4 | 4 | 8 |
+| `li01_06_base` | Pending | 4 | 7 | 1 | 4 | 4 | 7 | 8 |
+| `li01_07_base` | Pending | 6 | 14 | 1 | 6 | 10 | 6 | 15 |
+| `li01_08_base` | Pending | 5 | 13 | 1 | 6 | 10 | 8 | 14 |
+| `li01_09_base` | Pending | 5 | 7 | 1 | 6 | 3 | 4 | 8 |
+| `li01_10_base` | Pending | 5 | 8 | 1 | 7 | 5 | 5 | 9 |
+| `li01_11_base` | Pending | 6 | 14 | 1 | 6 | 11 | 9 | 15 |
+| `li01_12_base` | Pending | 5 | 6 | 1 | 6 | 3 | 4 | 7 |
+| `li01_13_base` | Pending | 4 | 6 | 1 | 6 | 3 | 6 | 7 |
+| `li01_14_base` | Pending | 5 | 14 | 1 | 7 | 11 | 11 | 15 |
+| `li01_15_base` | Pending | 6 | 13 | 1 | 0 | 3 | 0 | 13 |
+| `li02_01_base` | Pending | 6 | 11 | 1 | 7 | 7 | 3 | 12 |
+| `li02_02_base` | Pending | 4 | 7 | 1 | 6 | 5 | 4 | 8 |
+| `li02_03_base` | Pending | 4 | 7 | 1 | 5 | 4 | 3 | 8 |
+| `li02_04_base` | Pending | 4 | 7 | 1 | 6 | 3 | 1 | 8 |
+| `li02_05_base` | Pending | 4 | 5 | 1 | 4 | 4 | 0 | 6 |
+| `li02_06_base` | Pending | 4 | 5 | 1 | 5 | 2 | 3 | 6 |
+| `li03_01_base` | Pending | 6 | 9 | 1 | 5 | 6 | 5 | 10 |
+| `li03_02_base` | Pending | 4 | 7 | 1 | 5 | 4 | 2 | 8 |
+| `li03_03_base` | Pending | 4 | 3 | 1 | 3 | 1 | 3 | 4 |
+| `li03_04_base` | Pending | 4 | 10 | 1 | 3 | 8 | 7 | 11 |
+| `li04_01_base` | Pending | 6 | 10 | 1 | 4 | 8 | 4 | 11 |
+| `li04_02_base` | Pending | 4 | 6 | 1 | 5 | 4 | 1 | 7 |
+| `li04_03_base` | Pending | 4 | 7 | 1 | 5 | 4 | 3 | 8 |
+| `li04_04_base` | Pending | 4 | 8 | 1 | 8 | 6 | 6 | 9 |
+| `li04_05_base` | Pending | 4 | 9 | 1 | 5 | 7 | 3 | 10 |
+| `li04_06_base` | Pending | 6 | 13 | 1 | 0 | 0 | 0 | 14 |
+| `br01_01_base` | Pending | 7 | 15 | 1 | 4 | 14 | 12 | 16 |
+| `br01_02_base` | Pending | 6 | 13 | 1 | 7 | 9 | 7 | 14 |
+| `br01_03_base` | Pending | 4 | 5 | 1 | 4 | 3 | 3 | 6 |
+| `br01_04_base` | Pending | 4 | 7 | 1 | 5 | 5 | 3 | 8 |
+| `br01_05_base` | Pending | 4 | 7 | 1 | 7 | 5 | 4 | 8 |
+| `br01_06_base` | Pending | 4 | 3 | 1 | 3 | 1 | 3 | 4 |
+| `br01_07_base` | Pending | 4 | 7 | 1 | 5 | 5 | 4 | 8 |
+| `br01_08_base` | Pending | 5 | 9 | 1 | 9 | 7 | 6 | 10 |
+| `br02_01_base` | Pending | 4 | 6 | 1 | 5 | 4 | 2 | 7 |
+| `br02_02_base` | Pending | 4 | 7 | 1 | 5 | 5 | 2 | 8 |
+| `br02_03_base` | Pending | 5 | 8 | 1 | 5 | 6 | 3 | 9 |
+| `br02_04_base` | Pending | 4 | 4 | 1 | 3 | 2 | 0 | 5 |
+| `br02_05_base` | Pending | 4 | 4 | 1 | 3 | 2 | 0 | 5 |
+| `br03_01_base` | Pending | 6 | 6 | 1 | 2 | 5 | 0 | 7 |
+| `br03_02_base` | Pending | 3 | 4 | 1 | 3 | 2 | 0 | 5 |
+| `br03_03_base` | Pending | 4 | 5 | 1 | 4 | 3 | 2 | 6 |
+| `br03_04_base` | Pending | 4 | 4 | 1 | 3 | 2 | 0 | 5 |
+| `br04_01_base` | Pending | 7 | 9 | 1 | 3 | 7 | 6 | 10 |
+| `br04_02_base` | Pending | 5 | 9 | 1 | 3 | 6 | 5 | 10 |
+| `br04_03_base` | Pending | 4 | 5 | 1 | 4 | 3 | 1 | 6 |
+| `br04_04_base` | Pending | 4 | 4 | 1 | 3 | 2 | 0 | 5 |
+| `br04_05_base` | Pending | 4 | 6 | 1 | 5 | 2 | 0 | 7 |
+| `br04_06_base` | Pending | 4 | 6 | 1 | 5 | 4 | 2 | 7 |
+| `br05_01_base` | Pending | 4 | 7 | 1 | 5 | 4 | 4 | 8 |
+| `br05_03_base` | Pending | 3 | 3 | 1 | 3 | 1 | 0 | 4 |
+| `br05_04_base` | Pending | 4 | 5 | 1 | 4 | 3 | 1 | 6 |
+| `br05_05_base` | Pending | 3 | 3 | 1 | 3 | 1 | 0 | 4 |
+| `br06_01_base` | Pending | 4 | 12 | 1 | 5 | 4 | 2 | 13 |
+| `br06_02_base` | Pending | 4 | 6 | 1 | 5 | 3 | 2 | 7 |
+| `br06_03_base` | Pending | 3 | 3 | 1 | 3 | 1 | 3 | 4 |
+| `br06_04_base` | Pending | 3 | 4 | 1 | 3 | 2 | 0 | 5 |
+| `ku01_01_base` | Pending | 7 | 10 | 1 | 3 | 8 | 6 | 11 |
+| `ku01_02_base` | Pending | 4 | 8 | 1 | 3 | 6 | 2 | 9 |
+| `ku01_03_base` | Pending | 4 | 7 | 1 | 5 | 3 | 0 | 8 |
+| `ku01_04_base` | Pending | 4 | 7 | 1 | 3 | 5 | 3 | 8 |
+| `ku01_05_base` | Pending | 4 | 4 | 1 | 4 | 1 | 0 | 5 |
+| `ku01_06_base` | Pending | 4 | 4 | 1 | 3 | 2 | 3 | 5 |
+| `ku01_07_base` | Pending | 4 | 4 | 1 | 3 | 2 | 4 | 5 |
+| `ku02_01_base` | Pending | 4 | 4 | 1 | 3 | 2 | 0 | 5 |
+| `ku02_02_base` | Pending | 4 | 4 | 1 | 3 | 1 | 0 | 5 |
+| `ku02_03_base` | Pending | 4 | 9 | 1 | 3 | 6 | 3 | 10 |
+| `ku02_04_base` | Pending | 5 | 6 | 1 | 6 | 5 | 0 | 7 |
+| `ku02_05_base` | Pending | 4 | 5 | 1 | 3 | 3 | 0 | 6 |
+| `ku03_01_base` | Pending | 6 | 5 | 1 | 3 | 3 | 1 | 6 |
+| `ku03_02_base` | Pending | 4 | 4 | 1 | 4 | 1 | 2 | 5 |
+| `ku03_03_base` | Pending | 4 | 5 | 1 | 3 | 2 | 2 | 6 |
+| `ku03_04_base` | Pending | 4 | 5 | 1 | 3 | 2 | 0 | 6 |
+| `ku03_05_base` | Pending | 4 | 3 | 1 | 3 | 1 | 2 | 4 |
+| `ku04_01_base` | Pending | 6 | 9 | 1 | 4 | 7 | 0 | 10 |
+| `ku04_02_base` | Pending | 4 | 5 | 1 | 3 | 3 | 0 | 6 |
+| `ku04_03_base` | Pending | 4 | 4 | 1 | 3 | 2 | 0 | 5 |
+| `ku04_04_base` | Pending | 4 | 5 | 1 | 3 | 2 | 0 | 6 |
+| `ku04_05_base` | Pending | 4 | 3 | 1 | 3 | 1 | 2 | 4 |
+| `ku04_06_base` | Pending | 4 | 5 | 1 | 3 | 3 | 0 | 6 |
+| `ku05_01_base` | Pending | 4 | 4 | 1 | 3 | 1 | 0 | 5 |
+| `ku05_02_base` | Pending | 4 | 5 | 1 | 5 | 2 | 0 | 6 |
+| `ku05_03_base` | Pending | 4 | 4 | 1 | 3 | 2 | 0 | 5 |
+| `ku05_04_base` | Pending | 4 | 5 | 1 | 3 | 3 | 0 | 6 |
+| `ku06_01_base` | Pending | 5 | 5 | 1 | 5 | 1 | 0 | 6 |
+| `rh01_01_base` | Pending | 7 | 10 | 1 | 3 | 8 | 6 | 11 |
+| `rh01_02_base` | Pending | 4 | 7 | 1 | 3 | 4 | 1 | 8 |
+| `rh01_03_base` | Pending | 4 | 5 | 1 | 3 | 3 | 4 | 6 |
+| `rh01_04_base` | Pending | 5 | 9 | 1 | 5 | 5 | 2 | 10 |
+| `rh01_05_base` | Pending | 4 | 4 | 1 | 3 | 2 | 1 | 5 |
+| `rh01_06_base` | Pending | 4 | 5 | 1 | 3 | 3 | 1 | 6 |
+| `rh01_07_base` | Pending | 4 | 5 | 1 | 3 | 3 | 0 | 6 |
+| `rh01_08_base` | Pending | 4 | 8 | 1 | 7 | 5 | 4 | 9 |
+| `rh02_01_base` | Pending | 6 | 8 | 1 | 5 | 6 | 1 | 9 |
+| `rh02_02_base` | Pending | 4 | 7 | 1 | 5 | 4 | 2 | 8 |
+| `rh02_03_base` | Pending | 4 | 5 | 1 | 3 | 3 | 0 | 6 |
+| `rh02_04_base` | Pending | 4 | 6 | 1 | 5 | 4 | 0 | 7 |
+| `rh02_05_base` | Pending | 4 | 5 | 1 | 3 | 3 | 0 | 6 |
+| `rh02_06_base` | Pending | 4 | 5 | 1 | 3 | 3 | 0 | 6 |
+| `rh02_07_base` | Pending | 6 | 13 | 1 | 0 | 0 | 0 | 13 |
+| `rh03_01_base` | Pending | 6 | 10 | 1 | 5 | 8 | 3 | 11 |
+| `rh03_02_base` | Pending | 5 | 9 | 1 | 3 | 6 | 1 | 10 |
+| `rh03_03_base` | Pending | 4 | 9 | 1 | 5 | 7 | 2 | 10 |
+| `rh03_04_base` | Pending | 4 | 5 | 1 | 3 | 3 | 3 | 6 |
+| `rh03_05_base` | Pending | 4 | 5 | 1 | 3 | 3 | 2 | 6 |
+| `rh03_06_base` | Pending | 4 | 5 | 1 | 5 | 2 | 2 | 6 |
+| `rh04_01_base` | Pending | 5 | 4 | 1 | 4 | 1 | 0 | 5 |
+| `rh04_02_base` | Pending | 4 | 8 | 1 | 3 | 6 | 0 | 9 |
+| `rh04_03_base` | Pending | 4 | 3 | 1 | 3 | 1 | 0 | 4 |
+| `rh04_04_base` | Pending | 4 | 5 | 1 | 3 | 3 | 0 | 6 |
+| `rh04_05_base` | Pending | 4 | 3 | 1 | 3 | 1 | 0 | 4 |
+| `rh05_01_base` | Pending | 4 | 5 | 1 | 5 | 3 | 2 | 6 |
+| `rh05_02_base` | Pending | 4 | 5 | 1 | 2 | 3 | 2 | 6 |
+| `rh05_03_base` | Pending | 4 | 5 | 1 | 3 | 3 | 0 | 6 |
+| `rh05_04_base` | Pending | 4 | 5 | 1 | 4 | 2 | 3 | 6 |
+| `iw01_01_base` | Pending | 4 | 3 | 1 | 3 | 1 | 0 | 3 |
+| `iw01_02_base` | Pending | 4 | 7 | 1 | 4 | 5 | 5 | 8 |
+| `iw02_01_base` | Pending | 3 | 3 | 1 | 3 | 1 | 2 | 4 |
+| `iw02_02_base` | Pending | 4 | 4 | 1 | 3 | 2 | 3 | 5 |
+| `iw02_03_base` | Pending | 3 | 3 | 1 | 3 | 0 | 0 | 0 |
+| `iw03_01_base` | Pending | 5 | 10 | 1 | 7 | 8 | 2 | 11 |
+| `iw03_02_base` | Pending | 4 | 5 | 1 | 5 | 3 | 2 | 6 |
+| `iw04_01_base` | Pending | 5 | 11 | 1 | 4 | 7 | 1 | 12 |
+| `iw04_02_base` | Pending | 4 | 5 | 1 | 5 | 3 | 2 | 6 |
+| `iw05_01_base` | Pending | 3 | 8 | 1 | 5 | 6 | 5 | 9 |
+| `iw05_02_base` | Pending | 3 | 3 | 1 | 3 | 1 | 0 | 4 |
+| `iw06_01_base` | Pending | 3 | 6 | 1 | 3 | 4 | 3 | 7 |
+| `iw06_02_base` | Pending | 3 | 3 | 1 | 3 | 1 | 1 | 4 |
+| `bw01_02_base` | Pending | 4 | 9 | 1 | 2 | 7 | 3 | 10 |
+| `bw01_03_base` | Pending | 4 | 3 | 1 | 3 | 1 | 0 | 4 |
+| `bw01_04_base` | Pending | 4 | 5 | 1 | 5 | 3 | 1 | 6 |
+| `bw02_01_base` | Pending | 3 | 5 | 1 | 3 | 3 | 5 | 6 |
+| `bw02_02_base` | Pending | 4 | 3 | 1 | 3 | 1 | 3 | 4 |
+| `bw03_01_base` | Pending | 4 | 7 | 1 | 5 | 4 | 5 | 8 |
+| `bw03_02_base` | Pending | 4 | 3 | 1 | 3 | 1 | 0 | 4 |
+| `bw03_03_base` | Pending | 4 | 3 | 1 | 3 | 1 | 0 | 4 |
+| `bw04_01_base` | Pending | 4 | 5 | 1 | 5 | 3 | 2 | 6 |
+| `bw04_02_base` | Pending | 4 | 3 | 1 | 3 | 1 | 0 | 4 |
+| `bw05_01_base` | Pending | 4 | 6 | 1 | 3 | 4 | 0 | 7 |
+| `bw05_02_base` | Pending | 4 | 5 | 1 | 3 | 3 | 0 | 6 |
+| `bw05_03_base` | Pending | 5 | 6 | 1 | 4 | 4 | 3 | 7 |
+| `bw06_01_base` | Pending | 4 | 4 | 1 | 3 | 2 | 0 | 5 |
+| `bw06_02_base` | Pending | 4 | 5 | 1 | 1 | 3 | 2 | 6 |
+| `bw07_01_base` | Pending | 4 | 7 | 1 | 5 | 5 | 2 | 8 |
+| `bw07_02_base` | Pending | 4 | 4 | 1 | 3 | 2 | 3 | 5 |
+| `bw08_01_base` | Pending | 4 | 4 | 1 | 3 | 2 | 1 | 5 |
+| `bw08_02_base` | Pending | 4 | 4 | 1 | 3 | 2 | 0 | 5 |
+| `bw08_03_base` | Pending | 4 | 3 | 1 | 3 | 1 | 1 | 4 |
+| `bw09_01_base` | Pending | 4 | 3 | 1 | 3 | 1 | 0 | 4 |
+| `bw09_02_base` | Pending | 4 | 3 | 1 | 3 | 1 | 0 | 4 |
+| `bw09_03_base` | Pending | 5 | 10 | 1 | 0 | 7 | 0 | 11 |
+| `bw10_01_base` | Pending | 4 | 3 | 1 | 3 | 1 | 0 | 4 |
+| `bw10_02_base` | Pending | 4 | 6 | 1 | 3 | 4 | 0 | 7 |
+| `ew01_01_base` | Pending | 5 | 7 | 1 | 2 | 5 | 0 | 8 |
+| `ew01_02_base` | Pending | 3 | 3 | 1 | 3 | 1 | 0 | 4 |
+| `ew02_01_base` | Pending | 4 | 3 | 1 | 3 | 1 | 0 | 4 |
+| `ew03_01_base` | Pending | 4 | 3 | 1 | 3 | 1 | 0 | 4 |
+| `ew03_02_base` | Pending | 5 | 7 | 1 | 0 | 6 | 1 | 8 |
+| `ew04_01_base` | Quiet Hollow · implemented | 4 | 7 | 1 | 2 | 6 | 2 | 8 |
+| `hi01_01_base` | Pending | 5 | 6 | 1 | 6 | 1 | 0 | 7 |
+| `hi02_01_base` | Pending | 5 | 5 | 1 | 5 | 1 | 0 | 6 |
+| `hi02_02_base` | Pending | 3 | 4 | 1 | 4 | 1 | 0 | 5 |
+| `st01_01_base` | Pending | 6 | 4 | 1 | 0 | 0 | 0 | 0 |
+| `st01_02_base` | Pending | 6 | 13 | 1 | 0 | 0 | 0 | 14 |
+| `st02_01_base` | Pending | 6 | 13 | 1 | 0 | 0 | 0 | 14 |
+| `ew06_01_base` | Pending | 7 | 6 | 1 | 0 | 0 | 0 | 0 |
+| `ew06_02_base` | Pending | 7 | 7 | 1 | 0 | 0 | 0 | 0 |

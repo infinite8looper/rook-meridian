@@ -354,7 +354,7 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
    occupants:new Set(cast.map(actor=>actor.role))};
 }
 function renderHearthBar(dt){
- if(!hearthBarVisit||!p?.recruitment)return;
+ if(!hearthBarVisit||!p?.recruitment||p.recruitment.patrons)return;
  const view=hearthBarVisit;view.age+=dt;view.lineAge+=dt;view.clock+=dt;
  p.recruitment.barMoment={place:view.place,age:view.age,clock:view.clock};
  const room=hearthBarParty(view.place,view.age,view.speaker,view.line,view.lineAge,view.clock);

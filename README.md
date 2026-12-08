@@ -124,6 +124,10 @@ In a station bar, open **Job board** or visit **Dispatch**. The mission terminal
 
 ![A pilot inspecting a live posting at the Hearth mission terminal](https://infinite8looper.github.io/rook-meridian/previews/hearth-mission-terminal.webp)
 
+At Hearth’s arrivals bar, select a person or their place on the floor. Talk to the uniformed locals about work or ask a trader for news, an introduction or a directory report. Rook can meet other patrons during his first visit and return to Kade where he left off. [Bar residents and coverage](docs/RESIDENT-BARS.md)
+
+![The floor plan and six current residents at Hearth](https://infinite8looper.github.io/rook-meridian/previews/hearth-arrivals-residents.webp)
+
 At Quiet Hollow Station in Hollow Lantern, open **Bar** and select a name or a seat. The residents change between visits. Warrant Guild hunters can sign a contract with you in person, and other patrons trade stories, sell passage coordinates or arrange a faction introduction.
 
 ![The occupied seats and named residents on a visit to Quiet Hollow Station](https://infinite8looper.github.io/rook-meridian/previews/quiet-hollow-residents.webp)

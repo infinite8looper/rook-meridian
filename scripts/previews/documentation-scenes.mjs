@@ -6,6 +6,8 @@ const expedition=(chapter,leg,subject,options)=>flight({chapter,leg,subject,...o
 export const documentationScenes={
  'golden-hollow-landing-berths':flight({planetRing:'traffic',nativePixels:true,viewport:{width:1680,height:1050}}),
  'golden-hollow-docking-clearance':flight({planetRing:'cockpit',nativePixels:true,viewport:{width:1440,height:900}}),
+ 'hearth-arrivals-residents':flight({hearthResidents:'room'}),
+ 'hearth-base-information':flight({hearthResidents:'knowledge'}),
  'quiet-hollow-residents':flight({quietHollowBar:'room'}),
  'quiet-hollow-coordinates':flight({quietHollowBar:'coordinates'}),
  'hearth-mission-terminal':flight({port:'Manhattan',terminal:true}),

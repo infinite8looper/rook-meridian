@@ -222,10 +222,11 @@ function terminalJobs(){
  // A vendor list lasts until its next refresh. A patron who leaves the
  // bar afterwards releases their own offer without rewriting this one.
  let reservations;
- if(plans.length&&p.quietBar&&atQuietHollow()){
-  reservations=p.quietBar.vendorReservations;
+ const visit=residentVisit();
+ if(plans.length&&visit){
+  reservations=visit.vendorReservations;
   if(reservations?.key!==plans[0].key){
-   reservations=p.quietBar.vendorReservations={key:plans[0].key,zones:quietResidentJobZones()};
+   reservations=visit.vendorReservations={key:plans[0].key,zones:quietResidentJobZones()};
   }
  }
  const residentZones=new Set(reservations?.zones);

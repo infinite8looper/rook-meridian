@@ -1,5 +1,9 @@
 # Rook Meridian handoff
 
+## Hearth arrivals bar
+
+Hearth and Quiet Hollow are the two completed individual room populations out of 170 occupied bars. [Bar census, sources, remaining work and native capture recipes](RESIDENT-BARS.md) lists each base. Keep scripted characters and dialogue separate when adding a room. Survey both the original floor attachment positions and seats reserved by active story scenes, check that each buyer’s actual report reaches the map and directory, and exercise Continue from a real resident conversation. The painted-room and human-animation comparison still needs Jeremy’s sign-off.
+
 ## December 7 · Golden Hollow double berth and current release
 
 Golden Hollow is the first planetary port with surveyed dual moving berths. Use Free Flight in Hollow Crown, select Golden Hollow and issue F3. The geometric reference, source comparison, artwork, independent measurements and future work are in [the ring study](GOLDEN-HOLLOW-RING.md). Both the pilot and a civilian held clearance through cold Continue in separate lanes. No other planetary landing ring has received this change. Fresh real-game captures are in `dist/review/golden-hollow-ring/`. The bar at Quiet Hollow is in `dd04810c`, its live UI captures in `945d8bdc`, and the six-category terminal flight checks and two combat repairs in `00d09366`. See [the room study](QUIET-HOLLOW-BAR.md) for ordinary and story access.
