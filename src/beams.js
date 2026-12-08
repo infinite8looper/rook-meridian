@@ -37,7 +37,7 @@ function weaponRayContact(from,axis,e,limit,margin=0){
   return orientedMeshContact(Landmarks.looseCase(finish,enamelByGood.get(e.good),false),e.pos,looseCaseBasis(finish,worldClock),e.scale,from,axis,limit);
  }
  if(e.walkerGas&&e.rechargeAt>(p.walkerGasTime||0))return null;
- if(e.tidalGuns||e.veil19Miner!=null||e.rift5Docks)return berthSurface(e,from,axis,limit);
+ if(e.ringBattery||e.tidalGuns||e.veil19Miner!=null||e.rift5Docks)return berthSurface(e,from,axis,limit);
  if(e.prisonBatteries)return vesselSurfaceContact(e,from,axis,limit);
  if(e.spherePart)return sphereContact(e,from,axis,limit);
  if(e.arrayInstallation&&e.shield<=0){
@@ -153,7 +153,7 @@ function fireBeam(origin,axis,spec,mount,right=flight.direction[0],commanded=nul
  const end=V.add(origin,V.mul(axis,range));beamShots.push({from:origin.slice(),to:end,born:simTime,life:spec.beamLife,color:spec.color,width:spec.beamWidth,split:spec.splitBeam?right.slice():null,mount});
  if(hit&&isWalkerRig(hit)){burst(end,spec.color,4,12);angerWalkerRig(hit);return}
  if(hit?.coldStoreCase!=null){hitColdStoreCase(hit,spec.munitionHull??spec.damage/.15);return}
- if(surveyedBuiltGate(hit)){hitBuiltGateGun(hit,fitting,spec.damage,end,true,'player');return}
+ if(armedDockSolar(hit)){hitBuiltGateGun(hit,fitting,spec.damage,end,true,'player');return}
  if(hit?.cargoDepot){if(fitting?.coldStorePod)hitColdStore(hit,spec.munitionHull??spec.damage/.15,true,end,fitting.slot);return}
  if(hit&&strikeImpact(hit,spec.damage))return;
  if(isBorderHardware(hit)||hit?.borderSample)damageBorderHardware(hit,spec.damage);

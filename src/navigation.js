@@ -413,6 +413,7 @@ function aimSolution(e,speed=gun().projectileSpeed||600,origin=flight.pos,instan
  }
  const survey=customsDriveTarget(e);
  if(!survey&&!isHostile(e))return null;
+ if(e.ringBattery)return e.ringBattery.origin;
  const pos=instant?e.pos:intercept(e,speed,origin);
  if(!pos||!survey)return pos;
  return V.sub(pos,V.mul(V.basis(e.yaw,e.pitch)[2],e.scale*1.5));

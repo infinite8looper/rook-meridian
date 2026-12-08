@@ -28,7 +28,9 @@ const builtGateTrails={
  co:['#151ceb','#323cff','#ea2281',85],rh:['#0d730d','#2daf2d','#f0f08c',85],ku:['#ff8040','#f3bc14']
 };
 const builtGateBatteries={};
+function armedDockSolar(e){return e?.ringBattery||(surveyedBuiltGate(e)?e.builtGate:null)}
 function builtGateGunMounts(e,all=false){
+ if(e.ringBattery)return all||!e.fittingHealth?planetRingGunMounts:planetRingGunMounts.filter(m=>e.fittingHealth[m.key]!==0);
  const load=e.builtGate.loadout,grades=builtGateGrades[load];if(!grades)return [];
  const mounts=builtGateBatteries[load]??=builtGateGunSeats.map(([point,up,front,yaw],slot)=>{
   const grade=+grades[slot],munitionHull=[81.5,102,158,263.5][grade],hitPoints=[4800,6576,12312,23076][grade];
@@ -41,16 +43,20 @@ function builtGateGunMounts(e,all=false){
 }
 const builtGateGunBore=[.00156612,.01170765,11.52807713];
 function builtGateGunPose(e,m,scale=1){
- const rot=V.basis(e.yaw,e.pitch,e.roll),base=m.base.map(v=>worldWeaponAxis(v,rot));
- const seat=mountToWorld(m.point,e.pos,rot,scale),s=e.gateGunState?.[m.key],x=s?.yaw||0,y=s?.pitch||0;
+ const rot=e.ringBattery?.basis||V.basis(e.yaw,e.pitch,e.roll),base=m.base.map(v=>worldWeaponAxis(v,rot));
+ const seat=mountToWorld(m.point,e.ringBattery?.origin||e.pos,rot,scale),s=e.gateGunState?.[m.key],x=s?.yaw||0,y=s?.pitch||0;
  const level=V.add(V.mul(base[0],Math.sin(x)),V.mul(base[2],Math.cos(x)));
  const cradle=[V.unit(V.cross(base[1],level)),base[1],level],axis=V.add(V.mul(level,Math.cos(y)),V.mul(base[1],Math.sin(y)));
  const pivot=mountToWorld([-.01814780,4.99510670,.17473790],seat,cradle,scale),aim=[cradle[0],V.unit(V.cross(axis,cradle[0])),axis];
  return {seat,base,cradle,pivot,axis,aim,center:pivot,anchor:seat,muzzle:mountToWorld(builtGateGunBore,pivot,aim,scale)};
 }
 function visitBuiltGateGuns(e,r,scale=1){
- const rot=V.basis(e.yaw,e.pitch,e.roll);
- r.mesh('gate turret foundations',()=>Models.builtGateGun('foundations'),e.pos,scale,rot);
+ if(e.ringBattery){
+  for(const m of planetRingGunMounts){
+   const q=builtGateGunPose(e,m,scale);
+   r.mesh('planet ring turret foundation',()=>Models.builtGateGun('ring foundation'),q.seat,scale,q.base);
+  }
+ }else r.mesh('gate turret foundations',()=>Models.builtGateGun('foundations'),e.pos,scale,V.basis(e.yaw,e.pitch,e.roll));
  for(const m of builtGateGunMounts(e)){
   const q=builtGateGunPose(e,m,scale);r.fitting?.(m);
   r.mesh('gate turret shoe',()=>Models.builtGateGun('shoe'),q.seat,scale,q.cradle);
@@ -71,6 +77,10 @@ function builtGateGunClear(e,m,from,to){
  const path=V.sub(to,from),range=V.len(path);if(range<.01)return true;
  const dir=V.mul(path,1/range);
  const hit=(mesh,pos,basis,scale)=>orientedMeshContact(mesh,pos,basis,scale,from,dir,range);
+ if(e.ringBattery){
+  const ground=raySphere(from,dir,e.pos,e.r);
+  return (ground==null||ground>range)&&!planetRingSurface(e,berthFrame(e),hit,m);
+ }
  return !builtGateContact(e,hit,m);
 }
 function builtGateGunBearing(m,to,base){
@@ -80,10 +90,10 @@ function builtGateGunBearing(m,to,base){
 }
 function rememberBuiltGateCases(e){
  const registry=p.builtGateCases??={};
- registry[e.builtGate.id]={health:e.fittingHealth,scanned:!!e.scanned};
+ registry[armedDockSolar(e).id]={health:e.fittingHealth,scanned:!!e.scanned};
 }
 function restoreBuiltGateCases(e){
- const item=p.builtGateCases?.[e.builtGate.id];if(!item)return;
+ const item=p.builtGateCases?.[armedDockSolar(e).id];if(!item)return;
  if(item.health)e.fittingHealth={...item.health};
  if(item.scanned)readBuiltGateGuns(e);
 }
@@ -92,12 +102,12 @@ function readBuiltGateGuns(e){
   const max=npcFittingStrength(m),left=e.fittingHealth?.[m.key]??max;
   return {key:m.key,label:m.label,name:m.spec.name,rate:2,range:m.spec.range,condition:ceilCaseReading(100*left/max)};
  });
- e.scanned=true;e.scanReport={ship:e.name,role:'Constructed jump gate',faction:e.faction||'Unaffiliated',shield:0,
+ e.scanned=true;e.scanReport={ship:e.name,role:e.ringBattery?'Planetary docking ring':'Constructed jump gate',faction:e.faction||'Unaffiliated',shield:0,
   shieldType:'Structural armour',weapons,weapon:weapons.find(m=>m.condition>0)?.name||'Disarmed',cargo:{}};
 }
 function scanBuiltGate(e){
  readBuiltGateGuns(e);e.scanStarted=simTime;e.scanReport.time=simTime;rememberBuiltGateCases(e);
- observeContact(e,'Installation scan');say('Ten turret positions identified.','Scanner');save();return true;
+ observeContact(e,'Installation scan');say(e.ringBattery?'Four turret positions identified.':'Ten turret positions identified.','Scanner');save();return true;
 }
 function hitBuiltGateGun(e,m,damage,point,player,attacker){
  if(!m||!(damage>0))return;
@@ -107,15 +117,15 @@ function hitBuiltGateGun(e,m,damage,point,player,attacker){
 }
 function savedBuiltGateGuns(){
  const guns={};
- for(const e of world)if(surveyedBuiltGate(e)&&(e.gateGunState||e.trackedGun)){
-  guns[e.builtGate.id]={state:e.gateGunState,scan:e.gateGunScan,range:e.gateFireRange,tracked:e.trackedGun};
+ for(const e of world)if(armedDockSolar(e)&&(e.gateGunState||e.trackedGun)){
+  guns[armedDockSolar(e).id]={state:e.gateGunState,scan:e.gateGunScan,range:e.gateFireRange,tracked:e.trackedGun};
  }
  const rounds=bolts.filter(b=>b.builtGateSource&&b.age<b.ttl).map(({source,victim,gunSpec,...b})=>b);
  return Object.keys(guns).length||rounds.length?{builtGateGuns:{guns,rounds}}:{};
 }
 function restoreBuiltGateGuns(){
  const saved=p.loc?.builtGateGuns;if(!saved)return;
- const solar=new Map(world.filter(e=>surveyedBuiltGate(e)).map(e=>[e.builtGate.id,e]));
+ const solar=new Map(world.filter(armedDockSolar).map(e=>[armedDockSolar(e).id,e]));
  for(const [id,s] of Object.entries(saved.guns||{})){
   const e=solar.get(id);if(e)Object.assign(e,{gateGunState:s.state,gateGunScan:s.scan,gateFireRange:s.range,trackedGun:s.tracked});
  }
@@ -128,11 +138,12 @@ function restoreBuiltGateGuns(){
 }
 const builtGateCrews={easiest:[5,.5,.2],easy:[4,.5,.2],hard:[3,.2,0],hardest:[2,.2,0]};
 function updateBuiltGateGuns(e,dt){
- const crew=builtGateCrews[e.builtGate.crew];if(!crew||!e.faction)return;
+ const battery=armedDockSolar(e),crew=builtGateCrews[battery.crew];if(!crew||!e.faction)return;
  const range=e.gateFireRange??=1320*(.7+.6*Math.random()),search=1.2*range;
- const contacts=world.filter(q=>q!==e&&!q.dead&&!q.docked&&isFlightVessel(q)&&dist(e.pos,q.pos)<e.r+search&&
+ const origin=battery.origin||e.pos,bound=battery.bound||e.r;
+ const contacts=world.filter(q=>q!==e&&!q.dead&&!q.docked&&isFlightVessel(q)&&dist(origin,q.pos)<bound+search&&
   q.faction&&factionAccord(e.faction,q.faction)<=-60);
- if((factionStanding(e.faction)<=-60)&&dist(e.pos,flight.pos)<e.r+search)contacts.push(flight);
+ if((factionStanding(e.faction)<=-60)&&dist(origin,flight.pos)<bound+search)contacts.push(flight);
  e.gateGunScan=(e.gateGunScan||0)+dt;const scan=e.gateGunScan>1;
  if(scan)e.gateGunScan%=1;
  const states=e.gateGunState??={};
@@ -167,7 +178,7 @@ function updateBuiltGateGuns(e,dt){
   const goal=rift5FirePoint(aim,lead,target,crew[0]*Math.PI/180);
   if(!builtGateGunClear(e,m,aim.pivot,aim.muzzle)||!builtGateGunClear(e,m,aim.muzzle,goal))continue;
   launchBolt(aim.muzzle,V.mul(V.unit(V.sub(goal,aim.muzzle)),m.spec.muzzle),{who:target===flight?'enemy':'ally',source:e.id,
-   damageOwner:e.damageId,victim:target.id,builtGateSource:e.builtGate.id,gateGunTarget:s.target,mount:m.key,weaponKind:m.spec.kind,
+   damageOwner:e.damageId,victim:target.id,builtGateSource:battery.id,gateGunTarget:s.target,mount:m.key,weaponKind:m.spec.kind,
    gunSpec:m.spec,damage:m.spec.damage,shieldDamage:m.spec.shieldDamage,col:m.spec.trail[0],radius:1.8,ttl:m.spec.lifetime});
   soundAt('laser',aim.muzzle,{kind:m.spec.kind});s.reload=m.spec.refire;
  }

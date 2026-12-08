@@ -189,7 +189,7 @@ function brokerBody(){
 }
 
 function isHostile(e){
- if(surveyedBuiltGate(e))return !!(e.faction&&e.builtGate.crew&&factionStanding(e.faction)<=-60);
+ if(armedDockSolar(e))return !!(e.faction&&armedDockSolar(e).crew&&factionStanding(e.faction)<=-60);
  if(e&&piratePursuer(e))return true;
  if(e?.policeSlot!=null&&policeHostileTo(e.faction))return !e.dead&&!e.docked;
  if(e?.foundryWard)return false;

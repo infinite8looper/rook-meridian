@@ -15,6 +15,7 @@ function recordObservation(type,id,name,source,details={},system=p.system){
   if(details.emitterScan)entry.emitterScan=details.emitterScan;
   if(details.builtGateId)entry.builtGateId=details.builtGateId;
   if(details.gateGunScan)entry.gateGunScan=details.gateGunScan;
+  if(details.ringGunScan)entry.ringGunScan=details.ringGunScan;
   if(type==='hole'&&details.destination)entry.destination=details.destination;
   if(details.choirGate)entry.choirGate=true;
   if(details.texasWorld)entry.texasWorld=true;
@@ -167,6 +168,7 @@ function observeContact(e,source,system=p.system){
  if(e.veil19Star!=null)details.veil19Star=e.veil19Star;
  if(e.gammaStar)details.gammaStar=e.gammaStar;
  if(e.texasWorld)details.texasWorld=true;
+ if(e.ringBattery&&e.scanned)details.ringGunScan=e.scanReport.weapons.map(w=>w.condition);
  if(e.hoshinDepot){details.naritaMask=depotMask(e);details.depotKey=e.depotKey}
  if(e.texasDepot){details.texasDepot=true;details.rackOpen=e.podHP===0}
  if(e.kind==='planet'){
@@ -211,6 +213,7 @@ function notebookHoleDestination(e){
  return e.destination||e.name?.match(/^(.+) jump hole(?: [AB])?$/)?.[1];
 }
 function notebookNote(e){
+ if(e.ringGunScan)return "My last ring scan recorded four small station turrets. "+e.ringGunScan.map((v,i)=>'Turret '+(i+1)+': '+v+'%').join(' · ')+'.';
  if(e.recoveryFerry&&e.system==='Omicron Beta'){
   const scanned=e.ferryCases?(' My last scan counted '+tidalCarrierLayout.mounts.filter(m=>e.ferryCases[m.key]!==0).length+' working turrets aboard.'):'';
   return 'The launch lamps run straight down the well in her belly. Beyond the hatch, all I could see was cloud.'+scanned+(e.plasmaDeparture?' Her signal went dark here after Orrel gave us the drop fix.':'');

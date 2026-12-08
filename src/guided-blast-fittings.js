@@ -49,7 +49,7 @@ function guidedFittingSpheres(e,position){
   }
   return cases;
  }
- if(surveyedBuiltGate(e))visitBuiltGateGuns(craft,visitor);
+ if(armedDockSolar(e))visitBuiltGateGuns(craft,visitor);
  else if(e.veil19Miner!=null||e.rift5Docks)visitRift5StationGuns(craft,visitor,V.basis(e.yaw,e.pitch,e.roll));
  else if(e.companyPlatform)visitCompanyPlatform(craft,visitor);
  else if(e.rockPlatform)visitRockEmplacement(craft,visitor,V.basis(e.yaw,e.pitch,e.roll),worldClock);

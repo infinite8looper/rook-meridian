@@ -88,7 +88,8 @@ function buildPlanetRingPart(part,{mesh,box,tube,quad,join,cap},detailed=true){
  }else if(part==='bridge'){
   // The outboard service pods and central box girder sit across the waist.
   for(const x of [-190,0,190]){
-   const width=x?21:40;
+   if(x){buildPlanetRingGunPod(m,x,{box,tube,join,cap,plate},detailed);continue}
+   const width=40;
    box(m,[x,1,0],[width,39,30],steel);
    for(const z of [-15.3,15.3]){
     box(m,[x,1,z],[width-3,34,1.2],dark);
@@ -197,6 +198,7 @@ function planetRingParts(port,b,visit,detailed=true){
  const factories=detailed?planetRingMeshFactories:distantPlanetRingMeshes;
  const prefix=detailed?'planetary berth ':'distant planetary berth ';
  const part=(id,pos,axes=b.basis)=>visit(prefix+id,factories[id],pos,axes,1);
+ if(detailed&&port.ringBattery)planetRingGunParts(port,visit);
  part('bridge',b.ringCenter);
  for(let slot=0;slot<2;slot++){
   part('hoop',pose([slot?98.1:-98.5,0,0]));

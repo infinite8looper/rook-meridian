@@ -14,12 +14,12 @@ function npcCargo(e){
  return e.cargo;
 }
 function npcCargoText(e){const entries=Object.entries(npcCargo(e));return entries.length?entries.map(([name,count])=>count+' × '+name).join(', '):'Empty commodity hold'}
-function hasShipManifest(e){return !!e&&(surveyedBuiltGate(e)||e.tidalGuns||e.depotTube||e.freightSlot!==undefined||e.prisonBatteries||e.stationGuns||e.shelfBerth||e.boardHauler||e.boardTender||['enemy','traffic'].includes(e.kind))}
+function hasShipManifest(e){return !!e&&(armedDockSolar(e)||e.tidalGuns||e.depotTube||e.freightSlot!==undefined||e.prisonBatteries||e.stationGuns||e.shelfBerth||e.boardHauler||e.boardTender||['enemy','traffic'].includes(e.kind))}
 // Both original scanner models read ship cargo at 2,000 m. Contract instruments
 // that authenticate a permit, seal or drive serial still require a close reading.
 const cargoScannerRange=2000;
 function inInspectionRange(e){return dist(e.pos,flight.pos)<=700+e.r}
-function canScanShip(e){return hasShipManifest(e)&&!e.dead&&!e.docked&&e.watchArrival==null&&sensorVisible(e)&&!transit&&!warp&&dist(e.pos,flight.pos)<=cargoScannerRange+e.r}
+function canScanShip(e){return hasShipManifest(e)&&!e.dead&&!e.docked&&e.watchArrival==null&&sensorVisible(e)&&!transit&&!warp&&dist(e.ringBattery?.origin||e.pos,flight.pos)<=cargoScannerRange+(e.ringBattery?.bound||e.r)}
 function scanCargoText(report){const rows=Object.entries(report.cargo);return rows.length?rows.map(([name,count])=>count+' × '+name).join(', '):'Empty commodity hold'}
 function scanWeaponRows(e,heavy=twinBatteryShip(e)){
  return npcWeaponMounts(e,true).map(m=>{
@@ -30,7 +30,7 @@ function scanWeaponRows(e,heavy=twinBatteryShip(e)){
 }
 function scanShip(e){
  if(!canScanShip(e)){notify('Scan unavailable · select a ship within '+displayDistance(cargoScannerRange));return false}
- if(surveyedBuiltGate(e))return scanBuiltGate(e);
+ if(armedDockSolar(e))return scanBuiltGate(e);
  if(isWalkerRig(e))return scanWalkerRig(e);
  if(e.stationGuns||e.shelfBattery||e.shelfBerth)return scanShelfWorks(e);
  if(!e.tidalGuns)prepareNpc(e);

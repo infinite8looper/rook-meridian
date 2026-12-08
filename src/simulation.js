@@ -124,6 +124,7 @@ function placeOuterHorizon(restore,arrival){
  worldBody.planetRing=!!(p.system==='Omicron Gamma'&&p.gammaOrbitSurvey&&p.planetRingSurvey);
  worldBody.landingRing=ring.mouth;
  worldBody.pos=globe.pos;worldBody.r=worldBody.scale=globe.r;
+ if(worldBody.planetRing)fitPlanetRingBattery(worldBody);
 }
 function spawnLocal(restore=false,arrival=null){
  if((p.slot==='free'||p.slot==='classic'&&p.chapter>=13)&&(!restore||p.port||arrival))p.zone21Survey=1;
@@ -1403,7 +1404,7 @@ function updateLocalWorld(dt,playerFrom){
    if(isHostile(e)&&dist(e.pos,flight.pos)<1500)updateDefenseBattery(e,flight,dt);
    continue;
   }
-  if(surveyedBuiltGate(e)){updateBuiltGateGuns(e,dt);continue}
+  if(armedDockSolar(e)){updateBuiltGateGuns(e,dt);continue}
   if(e.veil19Miner!=null||e.rift5Docks){updateRift5StationGuns(e,dt);continue}
   if(e.stationGuns||e.shelfBerth||e.shelfBattery&&!e.rockPlatform){
    const victim=e.stationGuns?asterStationOpponent(e):shelfOpponent(e);

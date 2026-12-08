@@ -49,11 +49,12 @@ function planetRingAudioState(){
  }
  return states;
 }
-function planetRingSurface(port,b,against){
+function planetRingSurface(port,b,against,skip=null){
  let nearest=null;
- planetRingParts(port,b,(key,build,pos,basis,scale)=>{
+ planetRingParts(port,b,(key,build,pos,basis,scale,mount)=>{
+  if(mount&&mount===skip)return;
   const hit=against(build(),pos,basis,scale);
-  if(hit&&(!nearest||hit.distance<nearest.distance))nearest=hit;
+  if(hit&&(!nearest||hit.distance<nearest.distance))nearest=mount?{...hit,mount}:hit;
  });
  return nearest;
 }

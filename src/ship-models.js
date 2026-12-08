@@ -1142,7 +1142,9 @@
   // seams and cable looms are authored around the measured transit clearance.
   function builtGateGun(part){
     const m=mesh(),steel='#616e73',edge='#87918f',iron='#37434b';
-    if(part==='shoe'){
+    if(part==='ring foundation'){
+      tube(m,[0,-8,0],[0,-.02,0],6.1,5.2,steel,16);
+    }else if(part==='shoe'){
       tube(m,[0,-.02,0],[0,.75,0],5.19,5.19,iron,18);
       tube(m,[0,.75,0],[0,3.35,0],5.19,4.05,steel,18);
       for(const x of [-2.25,2.25])box(m,[x,3.85,0],[1.8,3.3,5.6],edge);

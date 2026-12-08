@@ -65,7 +65,7 @@ function selectContact(id){
 function contactSummary(e){
  const faction=e.scanReport?.faction||e.faction||((e.kind==='station'||e.kind==='planet')&&e.owner);
  const affiliation=faction?'<p>'+esc(faction)+' · '+contactDisposition(e)+'</p>':'';
- return '<span class="eyebrow">'+esc(contactClass(e))+'</span><h2>'+esc(e.name)+'</h2><p>'+displayDistance(dist(e.pos,flight.pos))+' from your ship.</p>'+affiliation+
+ return '<span class="eyebrow">'+esc(contactClass(e))+'</span><h2>'+esc(e.name)+'</h2><p>'+displayDistance(dist(e.ringBattery?.origin||e.pos,flight.pos))+' from your ship.</p>'+affiliation+
  button('Target status','status:'+e.id,'act primary')+button('Go to contact','goto:'+e.id,'smallBtn')+
  (e.destination||guildMoor(e)||['lane','station'].includes(e.kind)||e.kind==='planet'&&hasFixedBerth(e)?button(e.destination?'Use passage':guildMoor(e)?'Request freight mooring':'Dock','contactdock:'+e.id,'smallBtn',null,guildMoor(e)&&!dockingAllowed(e)):'')+
  (!isWalkerRig(e)&&!e.shelfBattery&&['traffic','escort'].includes(e.kind)?button('Join formation','contactwing:'+e.id,'smallBtn'):'')+button('Target only','lock:'+e.id,'smallBtn')+scanReportBody(e);
@@ -73,7 +73,7 @@ function contactSummary(e){
 function contactsPage(){
  const list=bandContacts(contactBand),e=list.find(q=>q.id===navChoice)||list[0];if(e)navChoice=e.id;
  const tabs=contactBands.map(name=>'<button type="button" data-action="contactband:'+name+'" aria-pressed="'+(name===contactBand)+'">'+name+'</button>').join('');
- const rows=list.map(c=>'<button class="listitem" data-disposition="'+contactDisposition(c).toLowerCase()+'" aria-pressed="'+(c===e)+'" data-action="contact:'+c.id+'">'+esc(c.name)+' <span class="small">'+esc(contactClass(c))+' · '+displayDistance(dist(c.pos,flight.pos))+contactDesignation(c)+'</span></button>').join('');
+ const rows=list.map(c=>'<button class="listitem" data-disposition="'+contactDisposition(c).toLowerCase()+'" aria-pressed="'+(c===e)+'" data-action="contact:'+c.id+'">'+esc(c.name)+' <span class="small">'+esc(contactClass(c))+' · '+displayDistance(dist(c.ringBattery?.origin||c.pos,flight.pos))+contactDesignation(c)+'</span></button>').join('');
  shell('Neural net / '+p.system,'Contacts','<div class="split"><div><h2>Sensor returns</h2><nav class="contact-bands" aria-label="Contact filters">'+tabs+'</nav><div class="listbox contact-returns">'+(rows||'<p>No matching returns.</p>')+'</div></div><article class="card contact-summary">'+(e?contactSummary(e):'')+'</article></div>');
 }
 function openTargetStatus(id){
@@ -100,7 +100,7 @@ function targetStatusPage(){
  const headings=['Oblique','Plan','Profile'].map(name=>'<button data-action="statusview:'+name+'" aria-pressed="'+(name===statusProjection)+'">'+name+'</button>').join('');
  const parts=mounts.map(m=>'<button class="status-part" data-action="trackgun:'+e.id+':'+m.key+'" '+(m.integrity===0?'disabled':'')+'><span>'+m.number+'</span><b>'+esc(m.label)+'</b><small>'+esc(m.name)+'</small><strong>'+(m.integrity?m.integrity+'%':'Lost')+'</strong></button>').join('');
  const report=e.scanReport;
- const readings=[['Range',displayDistance(dist(e.pos,flight.pos))],['Contact',contactDisposition(e)]];
+ const readings=[['Range',displayDistance(dist(e.ringBattery?.origin||e.pos,flight.pos))],['Contact',contactDisposition(e)]];
  const affiliation=report?.faction||(e.kind==='station'||e.kind==='planet'?e.owner:null);
  if(affiliation)readings.push(['Faction',affiliation]);
  if(report&&e.maxHealth!=null)readings.push(['Hull',Math.ceil(e.health)+' / '+Math.ceil(e.maxHealth)]);
@@ -108,7 +108,7 @@ function targetStatusPage(){
  if(e.destination)readings.push(['Destination',DisplayNames.text(e.destination)]);
  const readout=readings.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('');
  const controls=button('Target hull','lock:'+e.id,'smallBtn')+(hasShipManifest(e)?button(report?'Refresh scan':'Scan cargo / equipment','contactscan:'+e.id,'smallBtn','Scan selected contact within '+displayDistance(cargoScannerRange),!canScanShip(e)):'');
- const installation=surveyedBuiltGate(e)||e.shelfBerth||e.shelfBattery||e.veil19Miner!=null||e.rift5Docks||e.cityGun!=null;
+ const installation=armedDockSolar(e)||e.shelfBerth||e.shelfBattery||e.veil19Miner!=null||e.rift5Docks||e.cityGun!=null;
  const details=report&&installation?'<section class="status-manifest"><h3>Gun emplacements</h3>'+report.weapons.map(m=>'<p>'+esc(m.label+' · '+m.name+' · '+m.range+' m')+'</p>').join('')+'</section>':report?'<section class="status-manifest"><h3>Cargo manifest</h3><p>'+esc(scanCargoText(report))+'</p>'+[['Magazines',report.magazines],['Permit',report.borderPermit],['Drive registration',report.driveSerial],['Customs seal',report.bond]].filter(([,value])=>value).map(([label,value])=>'<p>'+label+' · '+esc(value)+'</p>').join('')+'</section>':'';
  shell('Target status / '+p.system,e.name,'<div class="status-layout"><section class="status-instrument"><header><span>'+esc(report?.ship||contactClass(e))+'</span><nav class="contact-bands" aria-label="Schematic projection">'+headings+'</nav></header>'+statusFrame()+'<dl class="status-readings">'+readout+'</dl></section><aside class="status-equipment"><h2>'+(mounts.length?'Track fitting':'Contact information')+'</h2>'+parts+(!report&&hasShipManifest(e)?'<p>Scan within '+displayDistance(cargoScannerRange)+' to resolve the fittings and read the hold.</p>':'')+details+'<div class="actions">'+controls+'</div></aside></div>');
  const host=ui.querySelector('.status-plot');if(host)paintTargetStatus(host,e,statusProjection,mounts);
@@ -117,11 +117,11 @@ function targetStatusPage(){
 // Use the flight renderer’s mesh submissions, including articulated fittings,
 // but project them into a fixed reference frame aligned with the target hull.
 function statusGeometry(e,projection){
- const axes=V.basis(e.yaw,e.pitch,e.roll);
+ const axes=e.ringBattery?.basis||V.basis(e.yaw,e.pitch,e.roll),center=e.ringBattery?.origin||e.pos;
  const view=projection==='Plan'?[[1,0,0],[0,0,1],[0,-1,0]]:projection==='Profile'?[[0,0,1],[0,1,0],[-1,0,0]]:lookAt([.96,1.22,-1.38],[0,0,0]).basis;
- const camera={eye:V.add(e.pos,[1,2,-3]),basis:view};
+ const camera={eye:V.add(center,[1,2,-3]),basis:view};
  const project=point=>{
-  const rel=V.sub(point,e.pos),local=axes.map(axis=>V.dot(axis,rel));
+  const rel=V.sub(point,center),local=axes.map(axis=>V.dot(axis,rel));
   return view.map(axis=>V.dot(axis,local));
  };
  let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity,field=false;
@@ -142,7 +142,8 @@ function statusGeometry(e,projection){
     faces.push({tri,depth:(tri[0][2]+tri[1][2]+tri[2][2])/3,light});
    }
   }};
- drawContact(e,collector,camera,worldClock);
+ if(e.ringBattery)renderPlanetRing(e,berthFrame(e),collector,worldClock);
+ else drawContact(e,collector,camera,worldClock);
  faces.sort((a,b)=>b.depth-a.depth);
  return {faces,project,minX,maxX,minY,maxY,field};
 }
@@ -204,7 +205,7 @@ function updateLiveReturns(host){
   prior.delete(action);
   if(list.children[i]!==row)list.insertBefore(row,list.children[i]||null);
   row.setAttribute('aria-pressed',String(e.id===selected));row.dataset.disposition=contactDisposition(e).toLowerCase();
-  const reading=displayDistance(dist(e.pos,flight.pos))+contactDesignation(e);
+  const reading=displayDistance(dist(e.ringBattery?.origin||e.pos,flight.pos))+contactDesignation(e);
   if(row.lastChild.textContent!==reading)row.lastChild.textContent=reading;
  });
  for(const row of prior.values())row.remove();

@@ -10,7 +10,7 @@ function guidedLootShell(e){
 function guidedBlastObjectHandled(e){
  if(e?.outerBattery!=null||e?.cityGun!=null||e?.plasmaBattery)return true;
  if(!e||e.mission)return false;
- return !!(surveyedBuiltGate(e)||e.cargoDepot||guidedLootShell(e)||e.kind==='mine'&&e.mineSpec?.cartridge||
+ return !!(armedDockSolar(e)||e.cargoDepot||guidedLootShell(e)||e.kind==='mine'&&e.mineSpec?.cartridge||
   e.kind==='decoy'&&e.flareSpec?.cartridge||guidedDefenseBattery(e)||
   e.kind==='wreck'&&e.burialSerial&&e.wreckFuseDamage||
   e.kind==='station'&&e.stationGuns&&(chartedAster()||e.lensDocks||e.rift5Docks||e.veil19Miner!=null)||
@@ -42,7 +42,7 @@ function areaSolarCaseDamage(event,e){
  for(const [mount,sphere] of guidedFittingSpheres(e,e.pos)){
   const band=areaBlastStrength(center,sphere.center,sphere.radius,radius);
   if(band&&shot.damage>0){
-   if(surveyedBuiltGate(e))hitBuiltGateGun(e,mount,shot.damage*band,sphere.center,shot.who==='player',attacker);
+   if(armedDockSolar(e))hitBuiltGateGun(e,mount,shot.damage*band,sphere.center,shot.who==='player',attacker);
    else hitNpcFitting(e,mount,shot.damage*band,sphere.center,shot.who==='player',attacker);
    caseHit=true;
   }
@@ -82,7 +82,7 @@ function areaBlastObjects(event,contacts){
    if(band)damageAshbyPod(e,b.damage*band,center);
    continue;
   }
-  if(surveyedBuiltGate(e)){if(dist(center,e.pos)<=e.r+event.radius)areaSolarCaseDamage(event,e);continue}
+  if(armedDockSolar(e)){if(dist(center,e.ringBattery?.origin||e.pos)<=(e.ringBattery?.bound||e.r)+event.radius)areaSolarCaseDamage(event,e);continue}
   if(e.cargoDepot){blastColdStore(event,e);continue}
   if(e.outerBattery!=null||e.cityGun!=null||e.plasmaBattery){
    if(dist(center,e.pos)<=e.r+event.radius){
