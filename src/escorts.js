@@ -6,7 +6,7 @@ function damageEscort(e,damage,shieldDamage=damage,kind,player=false,mount=null,
  if(e.freightSlot!==undefined&&p.mission?.convoy?.breakups?.[e.freightSlot]!=null)return true;
  if(projectile?.exposedBlast&&!projectile.exposedBlast()&&!(damage>0))return false;
  if(mount&&e.depotTube)damage=hitNpcFitting(e,mount,damage,point,player);
- if((e.rescueDeflector||projectile?.guidedExplosion)&&e.shield>0){
+ if((e.rescueDeflector||e.terminalSupportSlot!=null||projectile?.guidedExplosion)&&e.shield>0){
   const incoming=shieldDamage*shieldFactor(e.shieldType,kind),absorbed=Math.min(e.shield,incoming);
   e.shield-=absorbed;damage*=incoming>0?1-absorbed/incoming:1;
  }
@@ -23,6 +23,7 @@ function damageEscort(e,damage,shieldDamage=damage,kind,player=false,mount=null,
  if(e.strikeRole==='support'){(p.mission.strike.ships.support??={}).health=e.health}else if(e.courierRole)(p.mission.courier.hulls??={})[e.courierRole]=e.health;else if(e.bomber!==undefined)p.mission.assault.bomberHull[e.bomber]=e.health;else if(e.freightSlot!==undefined)p.mission.convoy.hulls[e.freightSlot]=e.health;else if(e.rescue)p.mission.rescueHull=e.health;else rememberEscort(e);if(e.health>0){effect3D('shield',e.pos,10);return true}
  if(e.freightPods&&e.freightSlot!==undefined){igniteFoundryTransport(e);return true}
  e.dead=true;effect3D('detonation',e.pos,45);burst(e.pos,'#ff9a4c',24,50);soundAt('explosion',e.pos,{size:45});
+ if(e.terminalSupportSlot!=null){loseTerminalSupport(e);save();return true}
  if(depotRallyLoss(e))return true;
  if(e.strikeRole==='support'){failContract(e.name+' was lost before clearance.');return true}
  if(e.courierRole){failContract('The courier service lost a ship assigned to the transfer.');return true}

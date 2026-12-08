@@ -201,6 +201,7 @@ function damageDisposalCase(e,damage,player){
  e.health-=damage;if(e.health>0)return;
  burst(e.pos,'#ffd1a0',16,30);soundAt('explosion',e.pos,{size:18});
  if(c.protected){e.dead=true;failContract('The clinic’s genuine medicine was destroyed.');return}
+ if(c.criticalId&&p.mission.def?.terminal&&!player){e.dead=true;failContract('The marked freight was destroyed by another ship.');return}
  observeContact(e,'Freight destruction');disposalCaseResolved(e);
 }
 function tractorDisposalCase(e){
