@@ -1,4 +1,4 @@
-import {cueHarborCrossing,captureCopperfieldWake,captureDimBow,verifyCopperfieldWake,verifyCopperfieldBow,verifyCopperfieldMirror,verifyDimBow,verifyCopperfieldPass,verifyHarborMotion,verifyHarborLight} from './previews/harbor-motion.mjs';
+import {cueHarborCrossing,captureCopperfieldWake,captureDimBow,verifyCopperfieldWake,verifyCopperfieldBow,verifyCopperfieldMirror,verifyDimBow,verifyCopperfieldPass,verifyCopperfieldCadence,verifyHarborMotion,verifyHarborLight} from './previews/harbor-motion.mjs';
 import {audioPreviews} from './previews/parts.mjs';
 import {workshopFilm} from './previews/workshop-films.mjs';
 import {CaptureCommandTimeout,captureStill} from './previews/browser-retry.mjs';
@@ -364,6 +364,7 @@ async function capture(name,url,take){
     const file=path.join(drafts,previewFilename(name));
     verifyHarborMotion(file);verifyHarborLight(file,name);
     if(name==='copperfield-harbor-watch'){
+     console.log('Verified cabin movement on '+verifyCopperfieldCadence(file)+' of 59 adjacent frame pairs');
      console.log('Tracked the tug across '+verifyCopperfieldPass(file,dir,hz)+' horizontal pixels in eleven seconds');
      console.log('Verified tug refraction in '+verifyCopperfieldWake(file,dir)+' encoded waterline pixels');
      console.log('Verified breaking bow wave against '+verifyCopperfieldBow(file,dir)+' live comparison pixels');

@@ -56,3 +56,28 @@ test('each quay light falls on open water clear of the sun and has its own refle
   });
  })`));
 });
+
+test('a moving Canvas crop shades the same water samples as the full painting',()=>{
+ const {run}=game();
+ const checks=run(`(()=>{
+  const width=123,height=28,sx=1.4,sy=1.5,n=4*width*height;
+  const source=Uint8ClampedArray.from({length:n},(_,i)=>(i*37+(i>>5)*41)%256);
+  const water={width,height,sx,sy,pw:118,x:17,y:170,phase:.3,source,
+   survey:{horizon:100,near:160,sun:.8},rows:Array.from({length:height},(_,i)=>[1+i%7,width-i%5]),
+   edge:new Uint8Array(width*height).fill(255),litColumns:new Uint8Array(width),ctx:{putImageData(){}}};
+  const fresh=()=>({data:Uint8ClampedArray.from({length:n},(_,i)=>i%4===3?255:0)});
+  water.frame=fresh();paintPortWaterPixels(water,1.79);
+  const full=water.frame.data.slice();water.frame=fresh();let rect;
+  water.ctx.putImageData=(frame,x,y,left,top,cols)=>{rect=[left,left+cols]};
+  return [[.21,0,.32,1],[.48,0,.23,1],[.07,0,.22,1]].map(crop=>{
+   rect=null;paintPortWaterPixels(water,1.79,crop);
+   if(!rect||rect[1]-rect[0]>=width)return false;
+   for(let row=0;row<height;row++)for(let col=rect[0];col<rect[1];col++){
+    const k=(row*width+col)*4;
+    if(water.frame.data[k]!==full[k]||water.frame.data[k+1]!==full[k+1]||water.frame.data[k+2]!==full[k+2])return false;
+   }
+   return true;
+  })
+ })()`);
+ assert.deepEqual(Array.from(checks),[true,true,true]);
+});

@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 8 · Live Copperfield crossing
+
+On the development machine, [play the updated Copperfield apron](http://127.0.0.1:30879/copperfield.html), [step through its WebGL film](http://127.0.0.1:30841/copperfield-live-cadence/), or [compare the Canvas film](http://127.0.0.1:30841/copperfield-live-cadence-canvas/). The playable link seeds a separate local free-flight slot. Both 720-frame films came from the normal game. The wheelhouse moved in all 59 adjacent frame pairs sampled, versus 24 pairs in the previous game recorded at the same rate. Read the [motion study](BACKGROUND-MOTION.md#why-a-good-export-can-still-look-jerky-in-play) for live timings, cold Continue and the cost of the software renderer. Both off-center pans on desktop and portrait matched the full-width water pixel for pixel. Regenerate the study with `node scripts/play/study-harbor-motion.mjs`.
+
+Visual sign-off is open. The earlier candidate tender on the left is outside the actual apron frame. The cabin launch by the central warehouses remains visible in landscape and portrait, and has a wake already painted behind it. The next physical interaction should account for that moving launch or use a clearly moored vessel with an authored line. The [camera survey](BACKGROUND-MOTION.md#building-one-convincing-interaction) records all three projected positions. The passing wake still needs to move a second object.
+
 ## December 8 · Ironmere internal freight berth
 
 The [Cleveland Bay freight survey](POSTGAME-PORTS.md#cleveland-bay-freight-and-the-internal-station-berth) covers five D4 encounter zones, the small-berth admission rule and the original company and formation mix. A chapter-13 Capstan launched from a surveyed Birmingham deck, took F2 to relay 10 and followed a laden Cleveland Bay through its internal berth and back into the Crownwell lane. The repeatable pilot is `dist/review/ironmere-clydesdales/webgl/pilot.json`; the neighboring WebGL and Canvas receipts record scanner readings, inbound and moored cold Continues, and the outbound relays. A separate save regression retains the previous two-pod traffic and its cargo until a fresh sector entry.

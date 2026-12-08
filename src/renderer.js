@@ -1027,9 +1027,14 @@ class SpaceRenderer{
   }
   this.ctx.drawImage(view.canvas,0,0,w,h);
  }
- begin(camera,sky,tint,quality=1,portal=null,star=null,skyExposure=1,systemLighting=null){this.systemLighting=systemLighting;this.distantMines=[];this.stellar=star;this.cam=camera;this.resize(quality);this.particles=[];this.cards=[];this.fields=[];this.holeCloudQuads=[];this.holeActivationQuads=[];this.rays=[];this.jets=[];this.ringMeshes=[];let gl=this.gl;
+ begin(camera,sky,tint,quality=1,portal=null,star=null,skyExposure=1,systemLighting=null,surfaceTime=null){this.systemLighting=systemLighting;this.distantMines=[];this.stellar=star;this.cam=camera;this.resize(quality);this.particles=[];this.cards=[];this.fields=[];this.holeCloudQuads=[];this.holeActivationQuads=[];this.rays=[];this.jets=[];this.ringMeshes=[];let gl=this.gl;
   const life=camera.atmosphere,clearPlate=this.showroom&&sky===null;
   const image=camera.surfacePan!=null?(life?.canvas||Art.image(sky)):null;
+  const photoAspect=image?image.width/image.height:3,screenAspect=this.canvas.width/this.canvas.height;
+  const width=Math.min(1,screenAspect/photoAspect)*(camera.surfaceZoom||1),height=width*photoAspect/screenAspect;
+  const plate=camera.surfacePan==null?null:[(1-width)*camera.surfacePan,(1-height)*.54,width,height];
+  this.surfacePlateRect=plate;
+  if(life&&surfaceTime!==null)animatePortHorizon(life,surfaceTime,life.continuousTraffic&&!gl?plate:null);
   let tex;
   if(gl&&life){
    this.horizonTexture??=gl.createTexture();tex=this.horizonTexture;
@@ -1046,10 +1051,6 @@ class SpaceRenderer{
    }
    this.horizonFrame=life.last;this.horizonWeather=life.weatherTick;
   }else tex=this.tex(sky);
-  const photoAspect=image?image.width/image.height:3,screenAspect=this.canvas.width/this.canvas.height;
-  const width=Math.min(1,screenAspect/photoAspect)*(camera.surfaceZoom||1),height=width*photoAspect/screenAspect;
-  const plate=camera.surfacePan==null?null:[(1-width)*camera.surfacePan,(1-height)*.54,width,height];
-  this.surfacePlateRect=plate;
   const surfaceSky=plate||sky==='art/sky-golden-canyon.webp',other=portal&&this.tex(portal.sky),cityHere=sky==='art/sky-dyson.webp',cityThrough=portal?.sky==='art/sky-dyson.webp';
   const districtPath='art/sphere-district.webp',district=(cityHere||cityThrough)&&this.tex(districtPath);
   const districtMix=district?Art.opacity(districtPath):0;

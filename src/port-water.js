@@ -213,11 +213,19 @@ function sampleHarborWake(w,col,row,field){
  const along=slope(a,b),across=slope(a+1,b+1);
  field[0]+=2*along;field[1]+=2.8*across;field[2]+=.42*along+.36*across;
 }
-function paintPortWaterPixels(w,time){
+function paintPortWaterPixels(w,time,viewport){
  const {source,frame,width,height,sx,sy,survey,edge}=w,dest=frame.data;
  const center=w.pw*.5,step=Math.max(3,Math.round(sx*4)),first=[0,0,0],next=[0,0,0];
+ // The quay camera shows only a slice of the painting. Keep a filtering
+ // margin and the original sampling grid so a pan reveals identical waves.
+ const plateWidth=w.pw*sx;
+ const left=viewport?Math.max(0,Math.floor(viewport[0]*plateWidth)-w.x-8):0;
+ const right=viewport?Math.min(width,Math.ceil((viewport[0]+viewport[2])*plateWidth)-w.x+8):width;
+ if(right<=left)return;
  for(let row=0;row<height;row++){
-  const [start,end]=w.rows[row],y=(w.y+row)/sy;
+  const [shore,far]=w.rows[row],y=(w.y+row)/sy;
+  const start=shore+Math.max(0,Math.floor((left-shore)/step))*step;
+  const end=Math.min(far,shore+Math.ceil((right-shore)/step)*step);
   if(start>=end)continue;
   portWaterWave((w.x+start)/sx,y,time,survey,center,w.phase,first);
   if(w.wake)sampleHarborWake(w,start,row,first);
@@ -252,7 +260,7 @@ function paintPortWaterPixels(w,time){
    first[0]=next[0];first[1]=next[1];first[2]=next[2];
   }
  }
- w.ctx.putImageData(frame,0,0);
+ w.ctx.putImageData(frame,0,0,left,0,right-left,height);
 }
 // Render the same optical model directly at the painting resolution on a GPU.
 // Only the active water region owns textures; switching ports reuses the pass.
@@ -312,7 +320,7 @@ function openPortWaterGPU(){
  canvas.addEventListener('webglcontextlost',()=>{portWaterGPU=null});
  return {canvas,gl,uniforms,textures};
 }
-function paintPortWater(w,time){
+function paintPortWater(w,time,viewport){
  if(w.wake){
   updateHarborWake(w,time);
   if(w.wake.boat.bowWave)addHarborBowWave(w,time);
@@ -320,7 +328,7 @@ function paintPortWater(w,time){
  for(let j=0;j<w.lamps.length;j++)w.dark[j]=portWindowDarkness(w.lamps[j],Math.floor(time*12+1e-7)/12);
  if(renderer?.gl&&portWaterGPU===undefined)portWaterGPU=openPortWaterGPU();
  const pass=renderer?.gl&&portWaterGPU;
- if(!pass){w.sheet=w.pixelSheet;paintPortWaterPixels(w,time);return}
+ if(!pass){w.sheet=w.pixelSheet;paintPortWaterPixels(w,time,viewport);return}
  const {gl,canvas,uniforms:u}=pass;
  if(pass.scene!==w){
   canvas.width=w.width;canvas.height=w.height;

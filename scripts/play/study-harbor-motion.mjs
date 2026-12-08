@@ -43,7 +43,8 @@ video,.location{width:100%;height:auto}figure{margin:0;min-width:0}.traces{displ
 button{font:inherit;background:#243239;color:#fff;border:1px solid #718a94;border-radius:.3rem;padding:.35rem .7rem;margin:.25rem .25rem .25rem 0}
 </style><main><h1>Copperfield motion study</h1>
 <video controls muted playsinline preload="metadata" src="${movie}"></video>
-<div><button type="button" data-time="5.25">Bright bow at 5.25 s</button><button type="button" data-time="10.25">Dim bow at 10.25 s</button></div>
+<div><button type="button" data-time="5.25">Bright bow at 5.25 s</button><button type="button" data-time="10.25">Dim bow at 10.25 s</button>
+<button type="button" data-step="-1">Previous frame</button><button type="button" data-step="1">Next frame</button></div>
 <details><summary>Watch the waterline close-up</summary><p>Follow the warm cabin windows down to their reflection. Watch the ripples break up the light below the cabin as the tug passes.</p><video controls muted playsinline preload="metadata" src="waterline.mp4"></video></details>
 <h2>Where to look</h2><p>Watch the open channel after the tug passes. Follow a highlight, then compare it with the fixed edge of the quay. At the bow, look for water pushed sideways. At the stern, watch what remains after the hull moves on.</p>
 <img class="location" src="sample-lines.png" alt="First frame of the apron view, with sample lines in gold across the open channel, blue across the tug route and pink on the quay floor.">
@@ -54,6 +55,13 @@ button{font:inherit;background:#243239;color:#fff;border:1px solid #718a94;borde
 const video=document.querySelector('video');
 for(const button of document.querySelectorAll('button[data-time]')){
  button.onclick=()=>{video.pause();video.currentTime=Number(button.dataset.time)};
+}
+for(const button of document.querySelectorAll('button[data-step]')){
+ button.onclick=()=>{
+  video.pause();
+  const frame=Math.floor(video.currentTime*${hz}+1e-6)+Number(button.dataset.step);
+  video.currentTime=(Math.max(0,Math.min(${count-1},frame))+.25)/${hz};
+ };
 }
 </script></html>`);
 console.log('Wrote '+path.join(out,'index.html'));

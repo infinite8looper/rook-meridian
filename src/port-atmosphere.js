@@ -42,7 +42,7 @@ const apronPlanters={size:[480,270],translucent:true,regions:[
 function motionCanvas(w,h){
  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;return canvas;
 }
-function prepareAtmosphere(image,profile,seed){
+function prepareAtmosphere(image,profile,seed,continuousTraffic=false){
  const [w,h]=profile.size,sx=image.width/w,sy=image.height/h,canvas=motionCanvas(image.width,image.height);
  const g=canvas.getContext('2d');g.drawImage(image,0,0);
  function patch(points,feather=1){
@@ -104,7 +104,7 @@ function prepareAtmosphere(image,profile,seed){
   const strip=motionCanvas(image.width,bottom-top),wash=motionCanvas(image.width,bottom-top);
   band={top,strip,ctx:strip.getContext('2d'),wash,waterInk:wash.getContext('2d')};
  }
- return {water,base,canvas,g,sx,sy,regions,windows,boat,band,background,spindrift,translucent:profile.translucent,last:-1,weatherTick:-1};
+ return {water,base,canvas,g,sx,sy,regions,windows,boat,band,background,spindrift,translucent:profile.translucent,continuousTraffic,last:-1,weatherTick:-1};
 }
 function portWindowDarkness(lamp,time){
  const age=time+lamp.phase,cycle=Math.floor(age/lamp.period),t=age-cycle*lamp.period;
@@ -113,16 +113,17 @@ function portWindowDarkness(lamp,time){
  const start=1+schedule()*lamp.period*.55,duration=(.12+schedule()*.22)*lamp.period;
  return clamp(Math.min(t-start,start+duration-t)*3,0,1);
 }
-function animatePortHorizon(scene,time){
- const tick=Math.floor(time*(scene.boat||scene.water?24:12)+1e-7);
- if(scene.last===tick)return;
+function animatePortHorizon(scene,time,viewport=null){
+ const tick=scene.continuousTraffic?time:Math.floor(time*(scene.boat||scene.water?24:12)+1e-7);
+ if(scene.last===tick&&scene.viewX===viewport?.[0]&&scene.viewWidth===viewport?.[2])return;
  scene.last=tick;
+ scene.viewX=viewport?.[0];scene.viewWidth=viewport?.[2];
  const weatherTick=Math.floor(time*12+1e-7);
  if(weatherTick!==scene.weatherTick){
   scene.weatherTick=weatherTick;paintPortWeather(scene,weatherTick/12);
   if(scene.boat)scene.g.drawImage(scene.background,0,0);
  }
- if(scene.water)paintPortWater(scene.water,time);
+ if(scene.water)paintPortWater(scene.water,time,viewport);
  if(scene.band){
   const {ctx,strip,top}=scene.band;
   ctx.drawImage(scene.background,0,top,strip.width,strip.height,0,0,strip.width,strip.height);

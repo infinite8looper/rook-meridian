@@ -140,6 +140,35 @@ try{
    receipt.savedClock=await ev('updatePortVista('+String(receipt.start+shots.at(-1))+'-dockVista.elapsed,false);save();p.quayClock');
   }
  }
+ if(engine==='canvas'){
+  receipt.waterCrops=[];
+  for(const viewport of [{width,height},{width:390,height:844}]){
+   await tab.send('Emulation.setDeviceMetricsOverride',{...viewport,mobile:false,deviceScaleFactor:1});
+   const samples=await ev(`(async()=>{
+    const s=dockVista.camera.atmosphere,camera=dockVista.camera,oldPan=camera.surfacePan;
+    const original=paintPortWaterPixels,checks=[];
+    async function renderedPixels(){
+     renderPortVista();
+     const c=renderer.canvas;
+     const bytes=renderer.ctx.getImageData(0,0,c.width,c.height).data;
+     return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).join(',');
+    }
+    try{
+     for(const pan of [.16,.81]){
+      camera.surfacePan=pan;
+      // Pan with the game clock frozen. Any newly exposed strip must repaint.
+      const cropped=await renderedPixels();
+      paintPortWaterPixels=(w,t)=>original(w,t);s.last=-1;
+      checks.push({pan,width:renderer.canvas.width,identical:cropped===await renderedPixels()});
+      paintPortWaterPixels=original;
+     }
+    }finally{paintPortWaterPixels=original;camera.surfacePan=oldPan;s.last=-1;renderPortVista()}
+    return checks;
+   })()`);
+   for(const sample of samples){assert.ok(sample.identical,JSON.stringify(sample));assert.equal(sample.width,viewport.width)}
+   receipt.waterCrops.push(...samples);
+  }
+ }
  assert.deepEqual(tab.exceptions,[]);await tab.close();
  await writeFile(path.join(out,'receipt.json'),JSON.stringify(receipt,null,2)+'\n');console.log(receipt);
 }finally{if(chrome)await chrome.close();await server.close()}

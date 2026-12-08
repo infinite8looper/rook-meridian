@@ -78,6 +78,17 @@ export function verifyCopperfieldPass(movie,dir,hz){
  return positions[0]-positions.at(-1);
 }
 
+// This fixed rectangle sees the lit cabin panels at mid-passage. A 24 fps
+// harbor baked into a 60 fps file holds the cabin still on most adjacent pairs.
+export function verifyCopperfieldCadence(movie){
+ const filter='trim=start=5.5:end=6.5,crop=64:22:659:475,tblend=all_mode=difference,signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-';
+ const output=execFileSync('ffmpeg',['-nostdin','-v','error','-i',movie,'-an','-vf',filter,'-f','null','-'],{encoding:'utf8',timeout:30000});
+ const differences=Array.from(output.matchAll(/YAVG=([\d.]+)/g),m=>Number(m[1]));
+ const moving=differences.filter(value=>value>1).length;
+ if(differences.length!==59||moving<56)throw Error('Cabin moved on '+moving+' of '+differences.length+' adjacent frames in the 60 fps Copperfield crossing');
+ return moving;
+}
+
 // The ordinary water motion and foam are present in both stills. Keep the
 // camera and simulation on the same frame while toggling just the tug slopes.
 async function harborStill(send,dir,file){
