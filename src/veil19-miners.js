@@ -79,28 +79,34 @@ function placeVeil19Miners(terminal){
   configure(port,i+1);
  }
 }
-function veil19MinerAdmits(port,mooring){return mooring==='medium'||(!mooring&&!port.veil19Miner)}
+function veil19MinerAdmits(port,mooring){if(port.winterRig)return mooring==='medium'||mooring==='large';return mooring==='medium'||(!mooring&&!port.veil19Miner)}
 function veil19MinerSlots(port,craft){
  const mooring=(craft===flight?ship():craft).mooring;
+ if(port.winterRig)return mooring==='large'?[6]:[2,3,4,5];
  return mooring==='medium'||port.veil19Miner?[2,3,4,5]:[0,1];
 }
 function veil19Slot(port,craft){
  const slots=veil19MinerSlots(port,craft),assigned=craft===flight?p.cobaltBay:craft.harborBay;
  return slots.includes(assigned)?assigned:slots[0];
 }
+function localGasWorks(){
+ if(p.system==='Sigma-19'&&p.veil19CloudSurvey)return ['veil19Refineries','veil19GunRounds'];
+ if(p.system==='Hokkaido'&&p.winterGasSurvey)return ['winterRefineries','winterGunRounds'];
+ return null;
+}
 function saveVeil19Refineries(){
- if(p.system!=='Sigma-19'||!p.veil19CloudSurvey)return;
- p.veil19Refineries={};
- for(const e of world.filter(e=>e.veil19Miner!=null)){
-  p.veil19Refineries[e.name]={...saveRift5Battery(e),doors:saveCobaltDoors(e),visitors:saveCobaltVisitors(e)};
+ const keys=localGasWorks();if(!keys)return;
+ const [stations,rounds]=keys;p[stations]={};
+ for(const e of world.filter(isGasRefinery)){
+  p[stations][e.name]={...saveRift5Battery(e),doors:saveCobaltDoors(e),visitors:saveCobaltVisitors(e)};
  }
- p.veil19GunRounds=bolts.filter(b=>b.iceGunSource&&b.age<b.ttl).map(({source,victim,gunSpec,...round})=>round);
+ p[rounds]=bolts.filter(b=>b.iceGunSource&&b.age<b.ttl).map(({source,victim,gunSpec,...round})=>round);
 }
 function restoreVeil19Refineries(restore,arrival){
- const rounds=p.veil19GunRounds;delete p.veil19GunRounds;
- if(p.system!=='Sigma-19'||!p.veil19CloudSurvey)return;
- for(const e of world.filter(e=>e.veil19Miner!=null)){
-  const state=p.veil19Refineries?.[e.name];if(!state)continue;
+ const keys=localGasWorks();if(!keys)return;
+ const [stations,shotKey]=keys,rounds=p[shotKey];delete p[shotKey];
+ for(const e of world.filter(isGasRefinery)){
+  const state=p[stations]?.[e.name];if(!state)continue;
   restoreRift5Battery(e,state,restore&&!arrival);
   if(restore&&!arrival){restoreCobaltVisitors(e,state.visitors);restoreCobaltDoors(e,state.doors)}
  }
@@ -218,6 +224,7 @@ function buildVeil19Pipework(fine,{mesh,box,tube}){
  return m;
 }
 function visitVeil19Miner(port,r,rot,range=0,t=worldClock){
+ if(port.winterRig){visitWinterGasRig(port,r,rot,range,t);return}
  const fine=range<2300;
  const serial=port.veil19Miner,hullFinish={mode:31,refinery:[serial,0],hullFinish:hullFinishForRefinery(serial)},workshop={mode:31,refinery:[serial,1]},hardware={mode:31,refinery:[serial,2]};
  r.mesh('Veil-19 refinery '+fine,()=>Landmarks.veil19Miner(fine),port.pos,1,rot,hullFinish);
@@ -260,7 +267,7 @@ function visitVeil19Miner(port,r,rot,range=0,t=worldClock){
   }
  }
 }
-function dockedVeil19Field(){return p.system==='Sigma-19'&&p.port&&world.find(e=>e.veil19Miner>0&&e.name===p.port)}
+function dockedVeil19Field(){return (p.system==='Sigma-19'||p.system==='Hokkaido')&&p.port&&world.find(e=>fieldGasRefinery(e)&&e.name===p.port)}
 function renderVeil19Transfer(port){
  const frame=berthFrame(port),b=frame.basis;
  Object.assign(flight,{pos:frame.inside.slice(),direction:[V.mul(b[0],-1),b[1],V.mul(b[2],-1)],vel:[0,0,0],speed:0,throttle:0});
@@ -268,7 +275,7 @@ function renderVeil19Transfer(port){
 }
 function showVeil19FuelCounter(port){
  mode='station';page='station';lastPortTab='market';setBackdrop('');
- shell('Medium freight moor',port.name,counterBody('goods'),'H-fuel transfer · coupling '+('ABCDEF'[cobaltBaySlot(flight,port)]),'','');
+ shell(ship().mooring==='large'?'Large freight moor':'Medium freight moor',port.name,counterBody('goods'),'H-fuel transfer · coupling '+('ABCDEFG'[cobaltBaySlot(flight,port)]),'','');
  overlay.style.display='none';mountViewer();renderVeil19Transfer(port);
 }
 function buildRefineryShutter({mesh,box}){

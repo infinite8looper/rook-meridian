@@ -38,7 +38,7 @@ registerNativeWrecks('Hokkaido',{offset:[-894,50,-22732],solarAttitude:true,indi
  ['Sapporo Station',720,23352,0],['Ainu Depot',-27182,18326,0],['Battleship Suwa',-4603,-24841,90],
  ['Chugoku Gate Construction Site',-1903,-30550,165],['gate:New Tokyo',886,32192,0],
  ['hole:Kyushu',-26109,28242,-50],['hole:Chugoku',-24349,-18592,180],['hole:Tohoku',15014,-25445,135]],
- gunSockets:{Dragon:kayoGunSocket},fixedFields:kayoAsteroids,place(restore,arrival){if(!restore||!p.loc||p.port||arrival)p.unyoSurvey=1},rockFields:{chart:chartedOuterWrecks,anchor:['Sapporo Station',[720,0,23352]],
+ gunSockets:{Dragon:kayoGunSocket},fixedFields:kayoAsteroids,place(restore,arrival){if(!restore||!p.loc||p.port||arrival)p.unyoSurvey=1;placeWinterGasRigs(restore,arrival)},rockFields:{chart:chartedOuterWrecks,anchor:['Sapporo Station',[720,0,23352]],
  fields:kayoAsteroids.map((f,i)=>({zone:'Ku05_Kayo_asteroid_'+(i+1),field:f.name,pos:f.pos,radius:f.r,
   rock:'ore',mobile:[10,100,15,3]}))}},[
  {name:'Kayo Flight One',hull:'Dragon',strippedWings:true,strippedFins:true,pos:[-26057,-1000,-24647],angles:[60,-15,0],gun:'Disinfector 1',

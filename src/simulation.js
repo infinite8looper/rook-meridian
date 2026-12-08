@@ -1463,7 +1463,7 @@ function updateLocalWorld(dt,playerFrom){
    continue;
   }
   if(armedDockSolar(e)){updateBuiltGateGuns(e,dt);continue}
-  if(e.veil19Miner!=null||e.rift5Docks){updateRift5StationGuns(e,dt);continue}
+  if(isGasRefinery(e)||e.rift5Docks){updateRift5StationGuns(e,dt);continue}
   if(e.stationGuns||e.shelfBerth||e.shelfBattery&&!e.rockPlatform){
    const victim=e.stationGuns?asterStationOpponent(e):shelfOpponent(e);
    if(e.furnaceWatch)e.watchShutter=clamp((e.watchShutter||0)+(victim?dt:-dt)*.8,0,1);

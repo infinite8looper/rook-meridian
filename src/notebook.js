@@ -26,6 +26,7 @@ function recordObservation(type,id,name,source,details={},system=p.system){
   if(details.cedarRetreat)entry.cedarRetreat=true;
   if(details.shelfBerth)entry.shelfBerth=true;
   if(details.lensDocks)entry.lensDocks=details.lensDocks;
+ if(details.winterRig){entry.winterRig=details.winterRig;if(details.fittingHealth)entry.fittingHealth=details.fittingHealth}
  if(details.veil19Miner!=null)entry.veil19Miner=details.veil19Miner;
  if(details.rift5Docks)entry.rift5Docks=details.rift5Docks;
   if(details.rockPlatform)Object.assign(entry,{shelfBattery:true,rockPlatform:details.rockPlatform,rockSerial:details.rockSerial});
@@ -180,6 +181,7 @@ function observeContact(e,source,system=p.system){
  }if(twinLaneRelay(e))details.texasRing=true;if(e.choirGate)details.choirGate=true;
  if(e.recoveryFerry&&e.tidalGuns&&source==='Ship scan')details.ferryCases={...e.fittingHealth};
  if(e.neutronStar)details.neutronStar=true;
+ if(e.winterRig){details.winterRig=e.winterRig;if(e.scanned)details.fittingHealth={...e.fittingHealth}}
  if(e.veil19Miner!=null)details.veil19Miner=e.veil19Miner;
  if(e.texasSun)details.texasSun=true;
  if(e.veil19Star!=null)details.veil19Star=e.veil19Star;
@@ -196,7 +198,7 @@ function observeContact(e,source,system=p.system){
  if(e.foundryWreck){details.foundryPart=e.foundryPart;details.paint=e.paint;}
  if(e.walkerWreck||e.fixedTurrets||wreckTrainPods(e)||strippedWreck(e))details.rackOpen=!!graveState(e)?.open||!!e.salvaged;
  if(e.podPaint||wreckTrainPods(e))details.detachedPods=detachedWreckPods(e);
- return recordObservation(e.veil19Miner>0?'installation':e.kind,[system,e.laneRoute||e.name],e.laneRoute||e.name,source,details,system);
+ return recordObservation(fieldGasRefinery(e)?'installation':e.kind,[system,e.laneRoute||e.name],e.laneRoute||e.name,source,details,system);
 }
 function updateNotebookSightings(){
  if(flight.notebookCheck>worldClock&&flight.notebookCheck-worldClock<2)return;
@@ -237,6 +239,7 @@ function notebookNote(e){
   const scanned=e.ferryCases?(' My last scan counted '+tidalCarrierLayout.mounts.filter(m=>e.ferryCases[m.key]!==0).length+' working turrets aboard.'):'';
   return 'The launch lamps run straight down the well in her belly. Beyond the hatch, all I could see was cloud.'+scanned+(e.plasmaDeparture?' Her signal went dark here after Orrel gave us the drop fix.':'');
  }
+ if(e.winterRig)return 'The four sloping hoses under the forward manifold take medium freighters. The large coupling projects from the tower below the mast. All three Shiden rigs deliver H-fuel for Samura.';
  if(e.veil19Miner!=null)return e.veil19Miner?'I counted four freight couplings and eight turret seats. Hydrogen leaves through the side hoses. The two end caps are blind.':'I followed the green lamps into the Guild terminal. Fighters use the pressure doors at either end. The four side arms are for medium tankers.';
  if(e.type==='vessel'){
   const ship=e.shipName||U.ships[e.hullIndex]?.name||Models.names[e.model];
@@ -541,10 +544,10 @@ function notebookModel(e,r){
   return {mesh:Landmarks.rockEmplacement(type,serial).skin,size,position:[0,0,0],fieldOnly:true,
    extra:()=>visitRockEmplacement(entity,visitor,V.basis(),gameClock)};
  }
- if(e.veil19Miner!=null){
-  const size=2.5/330,port={...e,id:-1,kind:'station',pos:[0,0,0],scale:1,yaw:0,pitch:0,roll:0};
+ if(isGasRefinery(e)){
+  const size=2.5/(e.winterRig?395:330),port={...e,id:-1,kind:'station',pos:[0,0,0],scale:1,yaw:0,pitch:0,roll:0};
   const visitor={mesh:(key,build,pos,k,axes,...material)=>r.mesh(key,build,V.mul(pos,size),k*size,axes,...material)};
-  return {mesh:Landmarks.veil19Miner(true),size,position:[0,0,0],fieldOnly:true,extra:()=>visitVeil19Miner(port,visitor,V.basis())};
+  return {mesh:e.winterRig?Landmarks.winterGasHull(true):Landmarks.veil19Miner(true),size,position:[0,0,0],fieldOnly:true,extra:()=>visitVeil19Miner(port,visitor,V.basis())};
  }
  if(e.rift5Docks){
   const spec=prepareRift5Docks(e.rift5Docks),size=2.5/spec.radius;
