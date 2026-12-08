@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 8 · Pages release and next postgame district
+
+The public media receipt confirmed build `8c64d4e1` with 477 freshly captured artifacts. Its successor `6241ffb1` is on main after 2,460 Node 22 checks passed on its gameplay-equivalent candidate. The merge changed only ten documents’ media hashes. [Current release run](https://github.com/infinite8looper/rook-meridian/actions/runs/48056022731). Wait for the full Pages capture and deployment before treating this revision as public, then verify the revision in `previews/captures.json`.
+
+Development through Highfell `22c73619` is integrated separately as `31bd85d2` in `/private/tmp/rook-pages-dec08-highfell`. Its full suite is writing `/private/tmp/rook-pages-highfell-all.tap`. Confirm a zero exit and the terminal test counts before publishing this candidate. Fetch current main, preserve any new capture stamps and verify the remaining difference from the tested tree. Winter Lotus’s three old gas extractors are a separate change. The next outstanding group in Veil-13 is eleven medium-freight Guild extractors (BW05 numbers 1–10 and 16). All eleven use the `gas_miner_nodock` hull, the `gasminer_co_01` fit, and the Guild H-fuel market. Preserve its four medium freight couplings, closed small-ship bays, original yaw, independently numbered registry and each rig’s chart and damage state. Dresden’s seven mining placements are being surveyed separately.
+
 ## December 8 · The Highfell ice cutter
 
 Take the Greyhaven gate to Highfell with a Capstan or an Anvil Expedition. The local Ports chart lists Crimson Crossing Meltworks. The shift opens its market on docking. Transfer camera, Cutter watch and Process skid show the working hull. The [WebGL cutter view](http://127.0.0.1:30841/highfell-water/webgl/highfell-water-cutter.webp) and [Canvas cutter view](http://127.0.0.1:30841/highfell-water/canvas/highfell-water-cutter.webp) were captured from the built game after fixing the ore colouring on ice. Rebuild either with `npm run previews -- --only highfell-water-cutter --output <directory>`, adding `--canvas` for the fallback.
