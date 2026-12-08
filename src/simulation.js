@@ -1302,7 +1302,7 @@ function updateFlight(dt){
  }
  f.turnThrust=clamp(yawInput,-1,1)*(f.cruise?.52:1);
  if(raceLimited&&V.len(f.vel)>300)f.vel=V.mul(V.unit(f.vel),300);
- const oldPosition=f.pos;f.pos=V.add(f.pos,V.mul(f.vel,dt));sweepFlightSolids(oldPosition,f.pos,dt);sweepLairHull(oldPosition,f.pos);if(step()?.sphere&&p.system===p.mission.system)sweepSphereFlight(oldPosition);updateEnvironment(dt);updateDiscoveries();if(mode!=='flight')return;f.speed=V.len(f.vel);f.energy=clamp(f.energy+dt*(reactorRechargePercent(ship())+4*p.up.reactor),0,100);
+ const oldPosition=f.pos;f.pos=V.add(f.pos,V.mul(f.vel,dt));sweepFlightSolids(oldPosition,f.pos,dt);sweepLairHull(oldPosition,f.pos,dt);if(step()?.sphere&&p.system===p.mission.system)sweepSphereFlight(oldPosition);updateEnvironment(dt);updateDiscoveries();if(mode!=='flight')return;f.speed=V.len(f.vel);f.energy=clamp(f.energy+dt*(reactorRechargePercent(ship())+4*p.up.reactor),0,100);
  updateShieldRecovery(dt);updatePlayerEquipment(dt);
  if(touchShot&&(simTime>=touchShot.expires||firePrimary(null,true)))touchShot=null;
  if(firePressed||mouse.fire||keys.has('KeyJ')||stick.fire)firePrimary();

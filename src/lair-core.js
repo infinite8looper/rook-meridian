@@ -27,7 +27,7 @@ function clearCoreTowSight(e,origin){
  const offset=V.sub(e.pos,origin),distance=V.len(offset);
  return distance<=.01||!coreSurface(origin,V.mul(offset,1/distance),distance);
 }
-function coreSurface(from,axis,limit=Infinity){return meshContact(Landmarks.lairChamber(),from,axis,limit)}
+function coreSurface(from,axis,limit=Infinity){if(surveyedLairChamber())return surveyedChamberContact(from,axis,limit);return meshContact(Landmarks.lairChamber(),from,axis,limit)}
 function beginCoreLock(s,exit){
  const r=s.plasmaWatch;
  if(r.lock)return;
@@ -56,7 +56,7 @@ function updateCoreLock(s,dt){
   }else{
    fileShellCalls(r,key=>key.includes('Hull'));
    if(radio&&((radio.flightOrder||'').includes('Hull')||radio.speaker==='Ship computer')){AudioDeck.stopVoice();radio=null}
-   setupLairCore();s.phase='passage';s.age=0;r.enteredAt=r.clock;
+   r.chamberRevision=1;setupLairCore();s.phase='passage';s.age=0;r.enteredAt=r.clock;
   }
   updateEnvironment(0);selectExpedition();
  }
@@ -77,7 +77,7 @@ function drawCoreLock(w,h){
  pen.save();pen.globalAlpha=opacity;pen.fillStyle='#151f29';pen.fillRect(0,0,w,h);pen.restore();
 }
 function drawLairCore(r){
- r.mesh('choir-core-chamber',Landmarks.lairChamber,[0,0,0],1,V.basis(0),6,'#ffffff','art/material-choir.webp');
+ drawLairChamber(r);
  drawCoreField(r,p.mission.expeditionState.plasmaWatch);
 }
 

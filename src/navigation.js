@@ -673,6 +673,7 @@ function autopilotObstacle(auto,f,goal=auto.pos){
  const held=f.trafficHold;f.trafficHold=null;f.orbitalDetour=false;
  const delta=V.sub(goal,f.pos),d=V.len(delta),forward=V.unit(delta);
  if(step()?.sphere){const approach=sphereApproach(auto,f.pos);if(approach)return approach;}
+ const chamber=chamberHelmPoint(f.pos,goal);if(chamber)return chamber;
  const rim=lairFeedDetour(auto,f.pos,forward,d);if(rim)return rim;
  const horizon=Math.min(d,Math.max(780,260+f.speed*3.5)),padding=Math.min(60,16+f.speed*.13);
  let first=Infinity,waypoint=null,nearSweep=null,crossing=null;

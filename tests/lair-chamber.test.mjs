@@ -1,0 +1,48 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {game} from '../scripts/play/seed-chapter.mjs';
+
+const enter=`p=newPilot('classic');Object.assign(p,{chapter:11,system:'Omicron Beta',port:null,mission:{
+ source:'story',index:11,step:1,n:0,system:'Omicron Beta',lairRevision:1,lairChart:1}});
+ spawnLocal();enterFlight();const st=()=>lairState(),r=()=>st().plasmaWatch;
+ Object.assign(r(),{clock:150,foldAt:40,contactAt:105,revealAt:115,shieldsDown:131});
+ p.mission.ferryClear=true;st().lost.push('feed0','feed1','feed2');cellPhase('lip');flight.pos=lairObjective().pos.slice();
+ for(let i=0;i<185;i++)updateFlight(1/30);`;
+test('physical upper-lock entry separates the hexagonal galleries, narrower exits, jaws and six-spoke wheel',()=>{
+ const {run}=game({startFree:false});run(enter);
+ assert.ok(run('inLairCore()&&surveyedLairChamber()'));
+ assert.ok(run(`Math.abs(chamberRotorAngle(5.000000477)-3.137225628)<1e-8&&
+  Math.abs(chamberRotorAngle(10.000000954))<1e-8&&
+  Math.abs(coreSurface([2,1,1375],[0,0,1],70).distance-63.1)<.1&&
+  coreSurface([0,0,1000],[0,0,-1],600).distance>470&&
+  !coreSurface([433,0,525],[0,0,-1],250)&&!coreSurface([0,9,-530],[0,0,-1],580)&&
+  coreSurface([0,0,-1119],[1,0,0],20)&&coreSurface([0,0,-1119],[-1,0,0],20)`));
+});
+test('rendering, beams and the fitted stationary hull follow the same saved rotation',()=>{
+ const {run}=game({startFree:false});run(enter+`
+  r().clock=r().enteredAt;const at=chamberReactorCenter;
+  const origin=[at[0],at[1]+193,at[2]+80],bore=[0,0,-1];
+  const sample=()=>coreSurface(origin,bore,130)?.distance;
+  const initial=sample(),submitted=[];drawLairChamber({mesh:(key,fn,pos,scale,basis)=>submitted.push({key,basis})});
+  r().clock=r().enteredAt+chamberRotPeriod/12;const empty=sample();const time=chamberAge();save();startPilot('classic');
+  const resumed=chamberAge();r().clock=r().enteredAt+chamberRotPeriod;const repeated=sample();`);
+ assert.ok(run('initial>55&&initial<70&&empty==null&&time===resumed&&Math.abs(initial-repeated)<1e-6&&submitted.length===2'));
+ run(`r().clock=r().enteredAt;flight.pos=V.add(at,[-43,200,0]);flight.vel=[0,0,0];flight.direction=V.basis(0);
+ const resting=flight.pos.slice();for(let i=0;i<24;i++){sweepChamberPilot(flight.pos,flight.pos,.015);r().clock+=.015}
+ const shoved=dist(resting,flight.pos);`);
+ assert.ok(run('shoved>2&&V.len(flight.vel)>10'));
+});
+test('an old pilot inside retains the former room and a surveyed Go To can pass the blades and reach the cell',()=>{
+ const {run}=game({startFree:false});run(enter+`
+  delete r().chamberRevision;save();startPilot('classic');
+  const legacy=!surveyedLairChamber()&&!coreSurface([0,0,1000],[0,0,-1],1500);
+  r().chamberRevision=1;maneuver('goto',lairObjective());
+  for(let i=0;i<4800&&st().phase==='passage';i++)updateFlight(1/30);`);
+ assert.ok(run('legacy&&st().phase==="core"&&dist(flight.pos,coreBearing)<=700'));
+ run(`startSalvageTractor(lairObjective());let closestJaw=Infinity;
+  for(let i=0;i<1500&&inLairCore();i++){
+   updateFlight(1/30);
+   if(st().phase==='coreExit'&&Math.abs(flight.pos[2]-coreCell[2])<30)closestJaw=Math.min(closestJaw,Math.abs(flight.pos[1]));
+  }`);
+ assert.ok(run('p.cellCustody==="Rook"&&!inLairCore()&&Number.isFinite(closestJaw)&&closestJaw>40'));
+});

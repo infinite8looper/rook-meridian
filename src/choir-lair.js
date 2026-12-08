@@ -446,8 +446,11 @@ function lairFeedDetour(target,pos,axis,distance){
  const next=bearing+clamp(turn,-.52,.52);
  const radius=lairExtent()+115;return lairOffset([Math.sin(next)*radius,Math.max(at[1],290),Math.cos(next)*radius]);
 }
-function sweepLairHull(from,to){
- if(inLairCore()){sweepShipAgainst(from,to,coreSurface);return}
+function sweepLairHull(from,to,dt=0){
+ if(inLairCore()){
+  if(surveyedLairChamber())sweepChamberPilot(from,to,dt);else sweepShipAgainst(from,to,coreSurface);
+  return;
+ }
  if(!inLairPocket()||dist(from,lairCenter)>lairExtent()+dist(from,to)+10)return;
  sweepShipAgainst(from,to,lairSurface);
 }
