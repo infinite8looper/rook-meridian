@@ -644,3 +644,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .apron-inspection>button{justify-self:end}
 
 .apron-part{display:flex;align-items:center;gap:.2rem;max-width:100%}.apron-part select{min-width:0}.apron-part button{min-width:44px}
+
+.surface-landing>button{position:absolute;right:max(1rem,env(safe-area-inset-right));bottom:max(1rem,env(safe-area-inset-bottom));min-height:44px;pointer-events:auto}
+
+#game:has(> .surface-landing) :is(#space,#backdrop){transform:scale(var(--landing-crop,1));transform-origin:50% 72%}
+#game:has(> .surface-landing) .cockpit-projector{visibility:hidden}

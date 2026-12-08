@@ -27,13 +27,13 @@ function setStoryBackdrop(art){
   const animation=still.animate([{opacity:1},{opacity:0}],{duration:560,easing:'ease-out'});animation.onfinish=()=>still.remove();
  }
 }
-function setBackdrop(cls){
+function setBackdrop(cls,port=null){
  storyBackdrop=null;dockVista=null;
  backdrop.querySelectorAll('.story-dissolve,.story-camera,.wick-frame,.port-apron,.apron-stencil,.apron-shadows,.apron-craft').forEach(el=>el.remove());
  backdrop.className=cls;backdrop.style.backgroundImage='';backdrop.style.display=cls?'block':'none';
  overlay.style.display=cls?'none':'block';
  $('#space').style.visibility=['home','dock','bar'].includes(cls)?'hidden':'visible';
- if(cls==='landing')openPortVista();
+ if(cls==='landing')openPortVista(port);
 }
 // A phone has no mouse or keyboard: name the input the pilot actually has.
 function inputStatusLabel(){if(padActive)return 'CONTROLLER CONNECTED';return globalThis.matchMedia?.('(pointer:coarse)').matches&&navigator.maxTouchPoints>0?'TOUCH SCREEN':'MOUSE + KEYBOARD'}

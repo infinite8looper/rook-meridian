@@ -184,10 +184,10 @@ function portApronCamera(port,plan){
 }
 
 let dockVista=null,hangarRenderer=null;
-function openPortVista(){
- const name=p.port||sys().base,record=[...(sys().ports||[]),...campaignPortRecords()].find(o=>o.name===name);
+function openPortVista(receivingPort=null){
+ const name=receivingPort?.name||p.port||sys().base,record=[...(sys().ports||[]),...campaignPortRecords()].find(o=>o.name===name);
  // Old saves can still name a planetary port since removed from the flight chart.
- const port=world.find(e=>e.name===name&&['planet','station'].includes(e.kind))||{
+ const port=receivingPort||world.find(e=>e.name===name&&['planet','station'].includes(e.kind))||{
   name,kind:record?.type||record?.kind||(name===sys().planet?'planet':'station'),texture:'terran',
   pos:flight.pos,r:50,scale:20,carrier:!!record?.carrier,unmapped:true
  };
@@ -495,11 +495,19 @@ function renderPortVista(){
     animatePortHorizon(v.camera.atmosphere,v.elapsed);
    }
   }
+  if(flight.sequence?.surfaceAge!=null){
+   const age=flight.sequence.surfaceAge,wide=age<copperfieldLandingCut;
+   const track=smoothStep(clamp((age-2.062)/3.937,0,1)),lower=smoothStep(clamp((age-6.343)/4.059,0,1));
+   v.camera.surfacePan=wide?clamp(v.plan.pan-.28+.22*track,0,1):v.plan.pan;
+   v.camera.surfaceZoom=wide?v.plan.zoom*(.83+.10*track):v.plan.zoom;
+   // Move the frame and its live contents together during the lower camera's pan.
+   document.getElementById('game').style.setProperty('--landing-crop',wide?'1':String(1+.09*(1-lower)));
+  }
   renderer.fog=null;renderer.spaceDust=null;
   renderer.begin(v.camera,v.plan.horizon,sys().color||'#8196a1',prefs.quality,null,null,1,v.surfaceLights);
   drawSurfaceTraffic(renderer,v);renderer.finish();
  }else renderWorld(v.camera,true);
- drawHangarInterior(v);
+ if(flight.sequence?.surfaceAge!=null)drawCopperfieldLanding(v,flight.sequence);else drawHangarInterior(v);
 }
 function updatePortVista(dt,advanceTraffic){
  if(!dockVista)return;

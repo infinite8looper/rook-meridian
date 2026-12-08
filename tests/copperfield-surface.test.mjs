@@ -54,12 +54,12 @@ test('an off-thread render matches both profiled first maps at corresponding sam
 
 test('apron glazing sees the horizon ahead, the wall behind and a continuous reflection at the wrap',()=>{
  const {run}=game();
- run(`const w=128,h=64,front=new Uint8ClampedArray(w*h*4),back=front.slice(),pixels=front.slice();
+ run(`const w=128,h=64,front=new Uint8ClampedArray(w*h*4),wallPixels=front.slice(),pixels=front.slice();
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
   const i=4*(y*w+x);
-  front.set([230,x,y,255],i);back.set([15,x,y,255],i);
+  front.set([230,x,y,255],i);wallPixels.set([15,x,y,255],i);
  }
- projectApronReflection(front,back,pixels,w,h);
+ projectApronReflection(front,wallPixels,pixels,w,h);
  const sample=(x,y)=>Array.from(pixels.slice(4*(y*w+x),4*(y*w+x)+4));`);
  assert.equal(run('sample(64,32)[0]'),230);
  assert.equal(run('sample(0,32)[0]'),15);

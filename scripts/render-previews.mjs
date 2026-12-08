@@ -81,6 +81,11 @@ async function harborFilm(evaluate,hz){
  return {frame:async i=>{if(i)await evaluate('updatePortVista(1/'+hz+',false);true')},
   finish:async()=>{const elapsed=await evaluate('dockVista.elapsed');if(elapsed<=initial+1)throw Error('Harbor clock did not advance');return (elapsed-initial).toFixed(3)+' seconds of live harbor traffic'}};
 }
+function copperfieldFilm(evaluate,hz){
+ return {frame:async i=>{if(i)await evaluate("if(mode==='approach')approachFrame(1/"+hz+");true")},
+  finish:async()=>{if(!await evaluate("mode==='station'&&p.port==='Stuttgart'&&!flight.sequence"))throw Error('Landing did not reach the concourse');
+   return 'Copperfield ring clearance through touchdown'}};
+}
 async function projectorFilm(evaluate){
  await evaluate('globalThis.launchInk=launchInkProbe();true');
  const stages=[new Set(),new Set(),new Set(),new Set()];
@@ -217,7 +222,23 @@ async function capture(name,url,take){
   if(natural)await evaluate(await readFile(new URL('./previews/natural-passage.js',import.meta.url),'utf8'));
   if(take){
    await evaluate(await readFile(new URL('./previews/frostline.js',import.meta.url),'utf8'));
-   if(take==='naturalSound'){
+   if(take==='landingSound'){
+    await evaluate(await readFile(new URL('./previews/setup.js',import.meta.url),'utf8'));
+    const ticks=Math.ceil(scenes[name].motion.frames*30/scenes[name].motion.hz);
+    const data=await evaluate(`(async()=>{
+     const paint=renderPortVista;
+     try{
+      renderPortVista=()=>{};
+      const wave=await recordGameSound(${ticks},i=>{
+       if(i&&mode==='approach')approachFrame(1/30);
+       tickSoundtrack(1/30);
+      },()=>{AudioDeck.setVoice(false);beginCopperfieldPreview()});
+      if(p.port!=='Stuttgart')throw Error('Mixer take missed touchdown');
+      return wave;
+     }finally{renderPortVista=paint}
+    })()`);
+    await writeFile(path.join(drafts,name+'.wav'),Buffer.from(data,'base64'));
+   }else if(take==='naturalSound'){
     const data=await evaluate(`(async()=>{
      const pilot=naturalPassagePilot();
      const pcm=await recordGameSound(${scenes[name].motion.frames},i=>pilot.step(i,false),()=>AudioDeck.setVoice(true));
@@ -301,13 +322,13 @@ async function capture(name,url,take){
    const {hz,dialogue}=scenes[name].motion,dir=path.join(drafts,name);
    await mkdir(dir);
    const haven=scenes[name].havenOpening!=null,hearth=scenes[name].hearthArrival!=null,bar=!!scenes[name].hearthBar,visit=scenes[name].visit,opening=haven||hearth||bar||!!visit;
-   const harbor=scenes[name].harborWatch;
-   const film=harbor?await harborFilm(evaluate,hz):natural?{frame:i=>evaluate('passagePilot.step('+i+',true)'),finish:()=>evaluate('passagePilot.finish()')}:dialogue?await senetTurnFilm(evaluate,hz):visit?await workshopFilm(evaluate,visit,hz):bar?await barFilm(evaluate):hearth?await hearthFilm(evaluate):haven?await havenFilm(evaluate):scenes[name].depot?depotFilm(evaluate):scenes[name].foundryCasualty?foundryFilm(evaluate):scenes[name].kind==='custody'?valveFilm(evaluate,scenes[name].shot==='trolley'):await projectorFilm(evaluate);
+   const harbor=scenes[name].harborWatch,landing=scenes[name].kind==='copperfieldLanding';
+   const film=landing?copperfieldFilm(evaluate,hz):harbor?await harborFilm(evaluate,hz):natural?{frame:i=>evaluate('passagePilot.step('+i+',true)'),finish:()=>evaluate('passagePilot.finish()')}:dialogue?await senetTurnFilm(evaluate,hz):visit?await workshopFilm(evaluate,visit,hz):bar?await barFilm(evaluate):hearth?await hearthFilm(evaluate):haven?await havenFilm(evaluate):scenes[name].depot?depotFilm(evaluate):scenes[name].foundryCasualty?foundryFilm(evaluate):scenes[name].kind==='custody'?valveFilm(evaluate,scenes[name].shot==='trolley'):await projectorFilm(evaluate);
    const frames=film.frames??scenes[name].motion.frames;
    const lossless=!!scenes[name].losslessFrames,imageExt=lossless?'png':'jpg';
    for(let i=0;i<frames;i++){
     if(i===0||i%120===0)console.log(name+' frame '+(i+1)+' / '+frames);
-    if(!harbor&&!natural&&(!(opening||dialogue)||i))await evaluate('gameLoop(lastRender+1000/'+hz+')');
+    if(!landing&&!harbor&&!natural&&(!(opening||dialogue)||i))await evaluate('gameLoop(lastRender+1000/'+hz+')');
     await film.frame(i);
     if(verifyPixels)await checkDrawingBuffer();
     const {data}=await send('Page.captureScreenshot',lossless?{format:'png'}:{format:'jpeg',quality:93});
@@ -316,9 +337,10 @@ async function capture(name,url,take){
    const result=await film.finish();
    if(errors.length)throw Error(errors.join('\n'));
    if(opening)await capture(name,url,visit?'workshopSound':bar?'barSound':hearth?'hearthSound':'havenSound');
+   if(landing)await capture(name,url,'landingSound');
    if(natural)await capture(name,url,'naturalSound');
    const soundtrack=dialogue?path.join(root,film.radio[0].path):path.join(drafts,name+'.wav');
-   const audio=opening||natural||dialogue?['-i',soundtrack,'-map','0:v','-map','1:a','-c:a','aac','-b:a','160k','-af','apad','-t',String(frames/hz)]:['-an'];
+   const audio=landing||opening||natural||dialogue?['-i',soundtrack,'-map','0:v','-map','1:a','-c:a','aac','-b:a','160k','-af','apad','-t',String(frames/hz)]:['-an'];
    execFileSync('ffmpeg',['-nostdin','-loglevel','error','-framerate',String(hz),'-i','%03d.'+imageExt,...audio,'-c:v','libx264','-crf',lossless?'15':'18','-pix_fmt','yuv420p','-movflags','+faststart',path.join(drafts,previewFilename(name))],{cwd:dir});
    if(opening||dialogue)verifyRecordedLines(path.join(drafts,previewFilename(name)),root,film.radio,
     dialogue?{maxCueOffset:1/hz}:undefined);

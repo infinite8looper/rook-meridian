@@ -546,6 +546,11 @@ function stationTransition(kind,port,done,selectedBay=false){if(!port||flight.se
  ui.classList.add('approaching');focusId=port.id;updateHUD();
 }
 function finishApproach(){const s=flight.sequence;if(!s)return;advanceCourierClock(Math.max(0,s.duration-s.t));approachPose(s,1);releaseShutters(s.port);flight.sequence=null;
+ if(s.surfaceAge!=null){
+  const remaining=Math.max(0,copperfieldLandingSeconds-s.surfaceAge);
+  advanceCourierClock(remaining);p.quayClock=(p.quayClock||0)+remaining;
+  transitionCover(0);s.done();return;
+ }
  if(s.mooring){
   overlay.style.opacity='';ui.style.opacity='';if(projectorLayer)projectorLayer.style.opacity='';
   transitionCover(0);s.done();return;
@@ -558,7 +563,9 @@ function finishApproach(){const s=flight.sequence;if(!s)return;advanceCourierClo
  }
  else {transitionCover(0);s.done()}
 }
-function approachFrame(dt){const s=flight.sequence;if(!s)return;if(guildMoor(s.port)||s.port.saffronTerminal)p.walkerGasTime=(p.walkerGasTime||0)+dt;advanceCourierClock(Math.min(dt,Math.max(0,s.duration-s.t)));worldClock+=dt;simTime+=dt;updateRadio(dt);
+function approachFrame(dt){const s=flight.sequence;if(!s)return;
+ if(s.surfaceAge!=null){tickCopperfieldLanding(s,dt);return}
+ if(guildMoor(s.port)||s.port.saffronTerminal)p.walkerGasTime=(p.walkerGasTime||0)+dt;advanceCourierClock(Math.min(dt,Math.max(0,s.duration-s.t)));worldClock+=dt;simTime+=dt;updateRadio(dt);
  if(s.kind==='launch'&&p?.mission?.sunwardFlight?.air==='departure')p.mission.sunwardFlight.wait=Math.max(0,p.mission.sunwardFlight.wait-dt);
  if(step()?.ashbyHandoff&&p.mission.slateDispatch)playJuniperChannel(p.mission.transport);
  if(s.kind==='dock'&&s.port.name==='California Minor'&&copperJourney())copperComms(p.mission);
@@ -593,7 +600,11 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;if(guildMoor(s.p
  // Only cover the handoff at the pad, including on a long route through the yard.
  const timeToHandoff=s.kind==='dock'?s.duration-s.t:s.t;
  transitionCover(s.mooring?0:1-smoothStep(clamp(timeToHandoff/.8,0,1)));
- if(q>=1)finishApproach();
+ if(q>=1){
+  if(s.kind==='dock'&&hasCopperfieldLanding(s.port)){
+   s.surfaceAge=0;releaseShutters(s.port);openCopperfieldLanding(s);
+  }else finishApproach();
+ }
 }
 function patrolFormationLeader(member){
  if(member.asterTrade)return asterTradeLeader(member);

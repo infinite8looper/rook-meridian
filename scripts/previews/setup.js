@@ -4,6 +4,20 @@ function withoutPreviewMeshes(stage){
  renderer.mesh=()=>{};
  try{stage()}finally{renderer.mesh=submit}
 }
+function beginCopperfieldPreview(){
+  p=newPilot('free');p.system='Stuttgart';p.port=null;spawnLocal();enterFlight();
+  const port=laneRoutePort('Stuttgart'),frame=berthFrame(port);
+  flight.pos=V.add(frame.exit,V.mul(frame.axis,120));flight.speed=flight.throttle=0;flight.vel=[0,0,0];
+  const inbound=V.mul(frame.axis,-1);
+  flight.yaw=Math.atan2(inbound[0],inbound[2]);flight.pitch=Math.asin(inbound[1]);flight.roll=0;
+  flight.direction=V.basis(flight.yaw,flight.pitch);flight.cam=null;focusId=port.id;
+  renderFlightFrame(0);pilotCommand('dock');
+  for(let i=0;i<15000&&mode==='flight';i++)updateFlight(.008);
+  const s=flight.sequence;
+  if(!s||s.kind!=='dock'||s.port!==port)throw Error('Copperfield ring did not receive the pilot');
+  approachFrame(Math.max(0,s.duration-s.t)+.001);
+  if(s.surfaceAge!==0)throw Error('Copperfield surface approach did not start');
+}
 async function preparePreview(scene){
  p=newPilot('classic');
  if(scene.nativePixels)prefs.quality='native';
@@ -68,6 +82,9 @@ async function preparePreview(scene){
   Object.assign(flight,{yaw:0,pitch:-.26,roll:.36,cam:null});
   flight.direction=V.basis(flight.yaw,flight.pitch,flight.roll);
   paint=()=>{renderFlightFrame(0);updateHUD()};
+ }else if(scene.kind==='copperfieldLanding'){
+  beginCopperfieldPreview();
+  paint=()=>approachFrame(0);
  }else if(scene.kind==='portApron'){
   p=newPilot('free');Object.assign(p,{system:scene.system,port:scene.port});spawnLocal();stationPage('concourse');
   if(dockVista?.port.name!==scene.port)throw Error('Did not reach the landing concourse at '+scene.port);
