@@ -165,8 +165,32 @@ try{
  assert.equal(await evaluate('scanContact.scanReport.cargo.Water'),7);assert.match(await evaluate('ui.textContent'),/Scan report/);
  await evaluate(`scanContact.cargo.Water=3;document.querySelector('[data-action="contactscan:'+scanContact.id+'"]').click()`);assert.equal(await evaluate('scanContact.scanReport.cargo.Water'),3);
  await evaluate(`scanContact.pos=V.add(flight.pos,[0,0,2001+scanContact.r]);contactsPage()`);assert.equal(await evaluate(`document.querySelector('[data-action="contactscan:'+scanContact.id+'"]').disabled`),true);
- const jump=await evaluate(`(()=>{p=newPilot('free');spawnLocal();enterFlight();const gate=world.find(e=>e.kind==='gate');flight.pos=V.add(gate.pos,[0,0,-90]);transitStart(gate);updateTransit(transit.align+transit.duration-1e-6);mode='menu';renderWorld(chaseCam(0));overlayFlight();const covered=()=>renderer.jumpDrawn?Math.round(255*jumpPresentation().opacity):pen.getImageData(0,0,1,1).data[3];const before=covered();updateTransit(1e-6);mode='menu';renderWorld(chaseCam(0));overlayFlight();const after=covered();return {before,after,opacity:jumpPresentation().opacity,system:p.system,destination:gate.destination}})()`);
- assert.equal(jump.before,255);assert.equal(jump.after,255);assert.equal(jump.opacity,1);assert.equal(jump.system,jump.destination);
+ // An ordinary constructed gate launches the ship before the outgoing tunnel
+ // starts. The map switches at the end of the tunnel, under the full-screen wash.
+ const jump=await evaluate(`(()=>{
+   p=newPilot('free');spawnLocal();enterFlight();
+   const gate=world.find(e=>e.kind==='gate'&&e.destination==='Texas'&&surveyedBuiltGate(e));
+   if(!gate)throw Error('Missing surveyed New York–Texas gate');
+   flight.pos=builtGatePoint(gate,builtGateDockMount);transitStart(gate);
+   const launch=transit?.passagePhase;
+   updateTransit(transit.duration);
+   const outgoing=transit?.passagePhase,epsilon=1e-6;
+   updateTransit(transit.duration-epsilon);
+   const frame=()=>{
+     renderFlightFrame(0);
+     const wash=getComputedStyle(document.querySelector('#game'),'::after');
+     return {system:p.system,phase:transit?.passagePhase,tunnel:jumpPresentation()?.opacity,
+       white:Math.round(255*Number(wash.opacity)),background:wash.backgroundColor,content:wash.content};
+   };
+   const before=frame();updateTransit(epsilon);const after=frame();
+   return {launch,outgoing,before,after};
+ })()`);
+ assert.equal(jump.launch,'launch');assert.equal(jump.outgoing,'out');
+ for(const [frame,system,phase] of [[jump.before,'New York','out'],[jump.after,'Texas','in']]){
+   assert.equal(frame.system,system);assert.equal(frame.phase,phase);
+   assert.equal(frame.tunnel,1);assert.equal(frame.white,255);
+   assert.equal(frame.background,'rgb(255, 255, 255)');assert.equal(frame.content,'""');
+ }
  if(!canvasFallback){
    assert.ok(await evaluate(`(async()=>{
     const path='art/transit-filaments.webp';Art.cache(path);await Art.images.get(path).decode();
