@@ -1,0 +1,78 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {game} from '../scripts/play/seed-chapter.mjs';
+
+function academy(legacy=false){
+ const {run}=game();
+ run(`p=newPilot('classic');Object.assign(p,{chapter:3,port:'Manhattan'});
+ p.mission={source:'story',index:3,step:1,system:p.system,n:0,departureRevision:2,commandVariant:true,cordonFittings:true};
+ spawnLocal();launch();finishApproach();
+ let s=escapeState();s.pursuit=true;s.relieved=true;s.larchFittings=true;s.lost.push('flag');escapePhase('academy');
+ let a=s.academyRun,ring=escapeObjective();
+ if(${legacy}){a.muster=true;buildAcademyWings(s)}
+ flight.pos=V.add(slateSurveyPoint(-33270,0,-33039),[20001,0,0]);updateEscapeFlight(.01);
+ const seats=(group,wave)=>escapeShips().filter(e=>e.academyWing===group&&e.academyReserve===wave);
+ const lose=e=>{e.shield=0;hurt(e,10000,10000,'laser',false)};
+ const exit=()=>{flight.pos=getE(ring.mate).pos.slice();exitEscapeLane(ring)};
+ const cold=()=>{save();startPilot('classic');s=escapeState();a=s.academyRun};
+ `);
+ return run;
+}
+test('four Academy patrols muster with full rotated attitudes, and each two eligible kills draw a separate ace-led reserve',()=>{
+ const run=academy();
+ run(`const names=['Red','Blue','Gold','Kite'];
+ const issued=names.every((color,i)=>{
+  const members=seats(color,false),row=academyWings[i],form=defenderFormation(row[1],row[3]);
+  return members.map(e=>e.cordonFit.grade).join()==='difficult,medium,medium'&&members.every((e,slot)=>
+   e.model===51&&dist(e.pos,form.position(cordonSeats[slot]))<1e-7&&Math.abs(e.roll-form.roll)<1e-8&&e.missileStock===2)
+ });
+ exit();updateEscapeFlight(2.05);
+ for(const name of names){
+  lose(seats(name,false)[0]);if(seats(name,true).length)throw Error('Early reserve '+name);
+  lose(seats(name,false)[0]);
+ }
+ const fitted=names.every(name=>{
+  const [lead,...wing]=seats(name,true);
+  return lead.cordonFit.grade==='ace'&&lead.missileStock===10&&!lead.larchFit&&lead.cordonFit.bots==null&&lead.cordonFit.bats==null&&
+   Math.abs(lead.shield-134.23350225)<1e-7&&npcShieldMount(lead).spec.frame==='heavy'&&companyFighterGrade(lead)==='command'&&
+   lead.gunLoadout.map(i=>U.guns[i].registry).join()==='Justice Mk III,Justice Mk III,Lavablade Mk III,Lavablade Mk II'&&
+   wing.every(e=>e.cordonFit.grade==='difficult'&&e.missileStock===2&&Math.abs(e.shield-168.6)<1e-7);
+ });cold();
+ const persisted=names.every(name=>seats(name,false).length===1&&seats(name,true).length===3&&a.engagementLosses[name]===2);
+ `);
+ assert.ok(run('issued&&fitted&&persisted'));
+});
+test('pre-init casualties never count retroactively, and a pre-issued generic patrol remains unmodified',()=>{
+ const run=academy();
+ run("lose(seats('Blue',false)[0]);exit();updateEscapeFlight(1.9);lose(seats('Blue',false)[0]);updateEscapeFlight(.11);cold();lose(seats('Blue',false)[0])");
+ assert.ok(run("a.engagementLosses.Blue===1&&!a.reserves.includes('Blue')"));
+ const old=academy(true);old("let member=seats('Red',false)[0];member.health=34;const pos=member.pos.slice();cold();member=seats('Red',false)[0]");
+ assert.ok(old('!member.cordonFit&&member.model===6&&member.health===34&&dist(member.pos,pos)===0'));
+});
+test('the alerted original wings receive separate 1 km approaches to Four and Five',()=>{
+ const run=academy();
+ run(`exit();updateEscapeFlight(2.05);
+ let lead=seats('Red',false)[0];const four=escapeShip('flank0'),five=escapeShip('flank1');
+ lead.pos=V.add(four.pos,[6800,0,0]);flight.pos=V.add(four.pos,[0,12000,0]);
+ const start=dist(lead.pos,four.pos);moveEscapeShip(lead,.1);const approaching=dist(lead.pos,four.pos)<start;
+ lead.pos=V.add(four.pos,[999,0,0]);moveEscapeShip(lead,.01);cold();lead=seats('Red',false)[0];
+ const cleared=lead.cordonFit.reachedCover==='flank0';
+ a.flank=1;const goal=escapeShip('flank1');lead.pos=V.add(goal.pos,[1001,0,0]);moveEscapeShip(lead,.01);
+ lead.pos=V.add(goal.pos,[999,0,0]);moveEscapeShip(lead,.01);`);
+ assert.ok(run("approaching&&cleared&&lead.cordonFit.reachedCover==='flank1'"));
+});
+test('the elite leader excludes the player and keeps its ten-round rail and wounded case across Continue',()=>{
+ const run=academy();
+ run(`exit();updateEscapeFlight(2.05);lose(seats('Red',false)[0]);lose(seats('Red',false)[0]);
+ let ace=seats('Red',true)[0];const fixed=[0,75000,0];ace.pos=fixed.slice();
+ ace.yaw=ace.pitch=ace.roll=0;ace.vel=[0,0,0];const rack=npcLauncherRack(ace,'launcher');
+ flight.pos=V.add(rack.pos,V.mul(rack.basis[2],300));ace.cordonFit.rail.delay=0;
+ const ignored=!academyFighterTarget(ace,s);ace.returnFireUntil=simTime+6;updateCordonFighter(ace,.05);
+ const unfired=ace.missileStock===10;
+ const flank=escapeShip('flank0');flank.pos=V.add(rack.pos,V.mul(rack.basis[2],260));
+ const expected=academyFighterTarget(ace,s)===flank;
+ updateCordonFighter(ace,.05);const live=bolts.find(b=>b.source===ace.id&&b.missileModel);
+ const time=ace.cordonFit.rail.delay;ace.fittingHealth={t0:0};cold();ace=seats('Red',true)[0];
+ const active=bolts.find(b=>b.source===ace.id&&b.missileModel);`);
+ assert.ok(run("ignored&&unfired&&expected&&ace.missileStock===9&&active.track>0&&getE(active.victim).escapeRole==='flank0'&&ace.fittingHealth.t0===0&&ace.cordonFit.rail.delay===time"));
+});

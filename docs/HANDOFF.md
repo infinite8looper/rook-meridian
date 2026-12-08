@@ -1,5 +1,9 @@
 # Rook Meridian handoff
 
+## December 8 · Academy interchange patrols
+
+Four trios of fitted Breakwaters now muster 20 km along the first escape lane. Each can call its own three reserve ships after two losses counted from the crossing alarm. In the signed Chrome run the patrol appeared at 6.70 seconds and the second lane opened during the rearguard. A cold Continue preserved the twelve fighters while the pilot was coupled. Two staged Red losses drew the ace, and the next cold Continue retained all thirteen surviving ships. Regenerate the two actual game views with `npm run previews -- --only=academy-alert-reserve,academy-rearguard --output <directory>`; use `--canvas` for the fallback. The [campaign ledger](CAMPAIGN-REBUILD.md) records target rules, guns and reserve timing. The next Academy gap is the original formation lifetime after leaving the interchange. Its 2/3/10 settings depend on visibility, selection and distance. Beckford’s later siege flights are a separate roster.
+
 ## December 8 · Pages release and next postgame district
 
 The public media receipt confirmed build `8c64d4e1` with 477 freshly captured artifacts. Its successor `6241ffb1` is on main after 2,460 Node 22 checks passed on its gameplay-equivalent candidate. The merge changed only ten documents’ media hashes. [Current release run](https://github.com/infinite8looper/rook-meridian/actions/runs/48056022731). Wait for the full Pages capture and deployment before treating this revision as public, then verify the revision in `previews/captures.json`.
@@ -19,7 +23,7 @@ The Free Flight Capstan flew 18.18 km from the receiving gate, cold-restored the
 
 ## December 8 · Hearth blockade patrols
 
-New Chapter Four pilots meet eleven fully equipped Navy Breakwaters over Hearth. Four conditional relief flights bring the possible total to 31. The physical scanner, damaged cases, two-round missile rails, gun profiles and individual targets persist across Continue. The flight recipe rebuilds the cockpit scan from the current game. For a fresh verification, the [roster and clamp tests](../tests/hearth-cordon-fighters.test.mjs) cover the original seats, the four contingent replacements, stable saves and the legacy branch. Both renderers captured the patrol. The signed Chrome pilot reached the Academy with 89 hull on its second attempt. The Academy interchange’s own 12 pursuing fighters and their replacements remain a separate gameplay task. [Source and flight details](CAMPAIGN-REBUILD.md) · [Live cockpit scan](https://infinite8looper.github.io/rook-meridian/previews/m04-patrol-defender.webp)
+New Chapter Four pilots meet eleven fully equipped Navy Breakwaters over Hearth. Four conditional relief flights bring the possible total to 31. The physical scanner, damaged cases, two-round missile rails, gun profiles and individual targets persist across Continue. The flight recipe rebuilds the cockpit scan from the current game. For a fresh verification, the [roster and clamp tests](../tests/hearth-cordon-fighters.test.mjs) cover the original seats, the four contingent replacements, stable saves and the legacy branch. Both renderers captured the patrol. The signed Chrome pilot reached the Academy with 89 hull on its second attempt. The Academy interchange fit and flight checks follow in the same ledger. [Source and flight details](CAMPAIGN-REBUILD.md) · [Live cockpit scan](https://infinite8looper.github.io/rook-meridian/previews/m04-patrol-defender.webp)
 
 ## December 8 · Silver Reach launch mess
 

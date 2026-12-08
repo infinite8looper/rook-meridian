@@ -377,7 +377,7 @@ function moveEscapeShip(e,dt){
   }
  }
  if(e.cordonFit&&s.phase==='academy'&&cordonCourse(e,s,dt))return true;
- if(e.cordonFit&&!cordonTarget(e,s)){e.vel=[0,0,0];return true}
+ if(e.cordonWing&&e.cordonFit&&!cordonTarget(e,s)){e.vel=[0,0,0];return true}
  if(e.npcLane&&updateNpcLane(e,dt))return true;
  if(e.departureRing){
   const ring=escapeLane(e.departureRing.route,e.departureRing.leg);
@@ -545,6 +545,7 @@ function exitEscapeLane(entry){
    world=world.filter(e=>e.boatIndex===undefined);
   }
   if(s.academyRun){
+   if(!s.academyRun.muster)s.academyRun.fittedPatrol=true;
    s.academyRun.muster=true;world=world.filter(e=>!e.escapeRole||e.academyWing||Object.hasOwn(academySlots,e.escapeRole));
    queueFlightOrders(s.academyRun,'contact','relay');escapePhase('relay');
   }else{releaseEscapeGroup(['kade','ward','flank0','flank1']);escapePhase('relay');escapeCall('relay')}}

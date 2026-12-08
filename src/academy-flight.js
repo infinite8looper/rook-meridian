@@ -22,14 +22,37 @@ function buildAcademyWings(s){
  const run=s.academyRun;
  for(const [wing,first,reserve,heading,reserveHeading] of academyWings){
   for(const wave of run.reserves.includes(wing)?[0,1]:[0]){
-   const {position,yaw,pitch}=surveyFormation(wave?reserve:first,wave?reserveHeading:heading);
+   const origin=wave?reserve:first,q=wave?reserveHeading:heading;
+   const form=run.fittedPatrol?defenderFormation(origin,q):surveyFormation(origin,q);
    for(let i=0;i<3;i++){
     const role='academy-'+wing+'-'+wave+'-'+i;
-    escapeActor(role,'Academy '+wing+(wave?' reserve ':' ')+(i+1),6,position([[0,0,0],[-45,0,14],[45,0,14]][i]),135,
-     {yaw,pitch,academyWing:wing,academyReserve:!!wave,blockadeFoe:true,passSlot:i,vesselClass:'Naval heavy fighter'});
+    if(s.lost.includes(role)||escapeShip(role))continue;
+    const gear=run.fittedPatrol?issueAcademyFighter(wave,i):{};
+    escapeActor(role,'Academy '+wing+(wave?' reserve ':' ')+(i+1),gear.model??6,form.position(cordonSeats[i]),gear.health??135,
+     {yaw:form.yaw,pitch:form.pitch,roll:form.roll||0,academyWing:wing,academyReserve:!!wave,blockadeFoe:true,passSlot:i,vesselClass:'Naval heavy fighter',...gear});
    }
   }
  }
+}
+function issueAcademyFighter(reserve,slot){
+ if(!reserve||slot)return issueCordonFighter(reserve||slot===0?'d':'m');
+ // li_heavy_elite_m04 actually names King's escort archetype. The ten
+ // additional nanobots and batteries are MsnShip cargo for Lambda, not
+ // parts of this shared loadout.
+ const {larchFit,...gear}=issueLarchFighter(false);
+ return {...gear,cordonFit:{grade:'ace',field:larchFit.field,rail:larchFit.rail}};
+}
+function academyFighterTarget(e,s){
+ const a=s.academyRun,ace=e.cordonFit.grade==='ace';
+ const ships=[];
+ if(!ace&&dist(flight.pos,e.pos)<=5000)ships.push(flight);
+ for(const role of ['flank0','flank1','kade','ward']){
+  if(role.startsWith('flank')&&a.safe.includes(role==='flank0'?0:1))continue;
+  if((role==='kade'||role==='ward')&&(e.academyReserve||a.engagementLosses)&&a.flank<2)continue;
+  const craft=escapeShip(role);if(craft&&dist(e.pos,craft.pos)<=5000)ships.push(craft);
+ }
+ const clamps=a.reserves.length?[8,12]:a.engagementLosses?[1,4]:[2,3];
+ return choosePatrolTarget(e,ships,...clamps);
 }
 function queueFlightOrders(run,...keys){
  for(const key of keys)if(!run.heard.includes(key)&&!run.calls.includes(key))run.calls.push(key);
@@ -71,6 +94,7 @@ function playFlightOrders(run,bank,seconds,onOrderComplete){
 }
 function academyPatrolVictim(e,s){
  const run=s.academyRun;
+ if(e.cordonFit){const victim=academyFighterTarget(e,s);return victim===flight?null:victim}
  // Each lead can engage Rook. The remaining pairs press Four, then Five.
  const onRook=e.academyReserve?4+run.reserves.indexOf(e.academyWing)*3+e.passSlot<12:e.passSlot===0;
  if(onRook&&!run.secondRide)return null;
@@ -79,8 +103,16 @@ function academyPatrolVictim(e,s){
 function moveAcademyShip(e,s,dt){
  const run=s.academyRun;
  if(e.academyWing){
-  const victim=academyPatrolVictim(e,s)||flight;
-  if(s.phase==='academy'||dist(victim.pos,slateSurveyPoint(-34904,0,29594))>6500){
+  if(s.phase==='academy'){e.vel=[0,0,0];return true}
+  if(e.cordonFit&&!e.academyReserve&&run.engagementLosses&&run.flank<2){
+   const cover=escapeShip('flank'+run.flank);
+   if(cover&&e.cordonFit.reachedCover!==cover.escapeRole){
+    if(dist(e.pos,cover.pos)>1000){steerPatrol(e,cover.pos,295,dt);return true}
+    e.cordonFit.reachedCover=cover.escapeRole;
+   }
+  }
+  const victim=e.cordonFit?academyFighterTarget(e,s):academyPatrolVictim(e,s)||flight;
+  if(!victim||dist(victim.pos,slateSurveyPoint(-34904,0,29594))>6500){
    e.vel=[0,0,0];return true;
   }
   if(dist(victim.pos,e.pos)>650){steerPatrol(e,victim.pos,295,dt);return true}
@@ -129,8 +161,12 @@ function boardAcademyRoute(s,entry){
 }
 function academyWingLost(e,s){
  const a=s.academyRun,wing=e.academyWing;
- if(wing&&!e.academyReserve&&!a.reserves.includes(wing)&&s.lost.filter(id=>id.startsWith('academy-'+wing+'-0-')).length>=2){
-  a.reserves.push(wing);buildAcademyWings(s);
+ if(wing&&!e.academyReserve&&!a.reserves.includes(wing)){
+  const losses=a.fittedPatrol?(a.engagementLosses?(a.engagementLosses[wing]=(a.engagementLosses[wing]||0)+1):0):
+   s.lost.filter(id=>id.startsWith('academy-'+wing+'-0-')).length;
+  if(losses>=2){
+   a.reserves.push(wing);buildAcademyWings(s);
+  }
  }
  if(e.escapeRole==='flank0'||e.escapeRole==='flank1'){
   queueFlightOrders(a,e.passSlot?'fiveDown':'fourDown');
@@ -163,13 +199,16 @@ function updateAcademyRun(s,dt){
  if(s.phase==='academy'){
   if(s.age>=7)queueFlightOrders(a,'answer');
   if(!a.muster&&dist(flight.pos,slateSurveyPoint(-33270,0,-33039))>20000){
-   a.muster=true;
+   a.fittedPatrol=true;a.muster=true;
    world=world.filter(e=>!e.escapeRole||Object.hasOwn(academySlots,e.escapeRole));
    buildAcademyWings(s);save();
   }
  }
  if(a.muster&&kade&&dist(kade.pos,slateSurveyPoint(-35542,0,26621))<7000)queueFlightOrders(a,'contact','relay');
  if(s.phase==='relay'){
+  // west_point_init arms four Cnd_Destroyed counters two seconds after
+  // leaving the first lane. Earlier losses don't count toward replacement.
+  if(a.fittedPatrol&&!a.engagementLosses&&s.age>=2)a.engagementLosses={};
   if(!a.open&&kade&&dist(kade.pos,slateSurveyPoint(-34904,0,29594))<=3000){
    a.open=true;queueFlightOrders(a,'contact','relay','fourCover','fiveCover');save();
    if(a.pendingDock){delete a.pendingDock;maneuver('dock',escapeLane(escapeRoutes[1]))}

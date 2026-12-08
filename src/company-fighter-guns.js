@@ -15,7 +15,7 @@ const companyForwardGuns={
  directorate:{period:.1,rest:1.5,burst:2,angle:Math.PI/45,hold:.5,turret:{period:.2,burst:1,rest:2},npcPower:6}
 };
 function companyFighterGrade(e){
- if(e.cordonFit)return {easy:'militaryEasy',medium:'directorate',difficult:'militaryHard'}[e.cordonFit.grade];
+ if(e.cordonFit)return {easy:'militaryEasy',medium:'directorate',difficult:'militaryHard',ace:'command'}[e.cordonFit.grade];
  if(e.commandFit||e.larchFit)return 'command';
  if(e.lanternHeavy)return 'directorate';
  if(e.mission||!(e.saffronPatrol||e.claimEscort||e.walkerPacket||e.asterTrade==='escort'||e.asterTrade==='wing')||

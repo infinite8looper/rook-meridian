@@ -665,6 +665,8 @@ test('academy flights muster at twenty kilometres and each reserve launches once
  const held=!a.muster;flight.pos=V.add(origin,[20001,0,0]);updateEscapeFlight(.1);
  const twelve=escapeShips().filter(e=>e.academyWing).length;
  const red=escapeShip('academy-Red-0-0'),distance=dist(red.pos,slateSurveyPoint(-37274,-19,28871));
+ // west_point_init arms the four casualty counters two seconds after the first lane exit.
+ flight.pos=getE(entry.mate).pos.slice();exitEscapeLane(entry);updateEscapeFlight(2);
  hurt(red,1000);const first=a.reserves.length;hurt(escapeShip('academy-Red-0-1'),1000);
  save();let data=JSON.stringify(p);readStore=()=>JSON.parse(data);startPilot('classic');s=escapeState();a=s.academyRun;
  hurt(escapeShip('academy-Red-0-2'),1000);`);

@@ -82,7 +82,7 @@ function updateKadeCommand(e,dt){
 function airborneCommandShip(){return world.find(e=>e.commandFit&&!e.dead&&!e.docked)}
 function savedCommandDefense(){
  const ice=p.mission?.outlaw?.ice;
- if(!p.mission?.commandVariant&&!p.mission?.escapeFlight?.larchFittings&&!ice)return {};
+ if(!p.mission?.commandVariant&&!p.mission?.escapeFlight?.larchFittings&&!p.mission?.escapeFlight?.academyRun?.fittedPatrol&&!ice)return {};
  const fleet=new Map(world.filter(e=>(e.commandFit||patrolDefenderFit(e)&&e.escapeRole||ice&&(e.writFit||e.cutterFit))&&!e.dead&&!e.docked).map(e=>[e.id,e]));
  if(!fleet.size&&!bolts.some(b=>b.larchRound&&b.age<b.ttl))return {};
  const ownerName=e=>e.commandFit?'command':e.escapeRole||e.outlawRole||e.lanternGuide;

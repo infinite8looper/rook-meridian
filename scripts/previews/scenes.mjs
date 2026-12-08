@@ -54,6 +54,7 @@ export const scenes={
  'hearth-cruiser-screen':{kind:'hearthCordon',ship:'screen3'},
  'hearth-patrol-flyby':{kind:'cordonFlyby'},
  'academy-rearguard':{kind:'academyFlight'},
+ 'academy-alert-reserve':{kind:'academyFlight',reserve:true,viewport:{width:1440,height:900}},
  'beckford-inspection':{kind:'beckfordSiege',shot:'opening'},
  'beckford-examination':{kind:'beckfordLab'},
  'beckford-optical-bench':{kind:'beckfordLab',inspect:true},
