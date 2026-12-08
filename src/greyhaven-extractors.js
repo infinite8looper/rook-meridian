@@ -18,7 +18,7 @@ const greyhavenMineShift={
  warning:'Hold your fire. That is an occupied hull.',hostile:'Our freight couplings are closed to you.'
 };
 function placeGreyhavenExtractors(restore,arrival){
- if(!p.greyhavenSurvey||p.mission?.source==='story'||p.slot!=='free'&&p.chapter<13)return;
+ if(!p.greyhavenSurvey||!independentExtractionPilot())return;
  if(!p.greyhavenExtractionSurvey&&restore&&p.loc&&!p.port&&!arrival)return;
  p.greyhavenExtractionSurvey=1;
  for(const site of greyhavenExtractors){
@@ -31,8 +31,8 @@ function placeGreyhavenExtractors(restore,arrival){
    scale:1,yaw:yaw*Math.PI/180,faction:greyhavenMineOwner});
  }
 }
-function equippedExcavator(e){return !!(e?.hollowRig||e?.cedarRig||e?.greyRig)}
-function freightPatrolMoor(e){return !!(e?.cedarRig||e?.greyRig)}
+function equippedExcavator(e){return !!(e?.hollowRig||e?.cedarRig||e?.greyRig||e?.ironRig)}
+function freightPatrolMoor(e){return !!(e?.cedarRig||e?.greyRig||e?.ironRig)}
 // HpDockLight01/02 occur on the idle utility outfit only. Their stalks sit
 // above the engine frames, with the red lens at the measured hardpoint.
 const greyhavenDockLamps=[[85.139,33.689,77.523],[-85.225,33.048,77.223]];

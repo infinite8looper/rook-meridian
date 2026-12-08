@@ -1,6 +1,6 @@
 # Post-campaign ports and passages
 
-Free Flight and a completed Hollow Choir pilot each instantiate all **166 named retail port identities and all 220 directed ordinary intersystem passages**. Counting named bases alone concealed a practical gap. Several source mining ships share one anonymous base record but provide physically separate freight berths. **33 of 57** such installations now have a corresponding player moor at the surveyed position. The 24 remaining sites are identified below. [Retail universe registry](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/universe.ini) · [Passage survey](PASSAGE-SURVEY.md)
+Free Flight and a completed Hollow Choir pilot each instantiate all **166 named retail port identities and all 220 directed ordinary intersystem passages**. Counting named bases alone concealed a practical gap. Several source mining ships share one anonymous base record but provide physically separate freight berths. **35 of 57** such installations now have a corresponding player moor at the surveyed position. The 22 remaining sites are identified below. [Retail universe registry](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/universe.ini) · [Passage survey](PASSAGE-SURVEY.md)
 
 ## Drift-23 beryllium transfer
 
@@ -56,6 +56,14 @@ Crown Industrial’s D5 transport patrol follows one 31.846 km corridor from Cob
 
 The same chapter-13 Capstan used for the Drift-29 and Drift-31 runs flew 27.21 km to the gate, about 57 km to Cut Three and 4.11 km to Transfer Two. Both final approaches resumed after a cold page reload. It sold the oxygen and one Water, bought two Niobium, scanned both installations, and left with 15,641 credits. A second flight reached the parked rig directly from the receiving gate after 60.50 km and independently reproduced the Water sale, Niobium purchase and ten-gun scan.
 
+## Ironmere’s carbon ice
+
+Two Crown Industrial ships work separate carbon-ice faces near Pale Harbor Station. Carbon One sits 400 m below Carbon Two and faces 30° west of north. Carbon Two faces east and cuts a stone tilted 65°. Both sell Hydrocarbons for 4 credits, buy Water for 300, and take a medium or large freighter at their aft couplings. After docking, open **Transfer camera**, then **Cutter watch** or **Process skid**. The window looks out onto two articulated cutting heads, the turning ribs and flights of the separator basket, and the pressure relief cap opening as its vent bleeds. The baskets and relief hardware are original art for the two mining outfits. [Live separator film](https://infinite8looper.github.io/rook-meridian/previews/ironmere-separator-watch.mp4) · [Live Carbon Two cutter](https://infinite8looper.github.io/rook-meridian/previews/ironmere-carbon-cut.webp) · [Ship and tank placements](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BR02/br02.ini#L1342-L1403) · [Original working faces](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BR02/br02.ini#L5578-L5588)
+
+The two freight cylinders connect the moors with Pale Harbor Station. Either mine can receive a D5 shipping patrol. It cannot use the two adjacent moors as both endpoints. The same two-/four-pod vehicles and Startracker escorts as Greyhaven use this route with empty commerce holds under their patrol guide. Source assault and scavenger encounters, the full carbon-ice field surrounding the fixed work faces, and the system’s other station approaches remain open. [Freight zones](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BR02/br02.ini#L2844-L2892) · [Source field](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SOLAR/ASTEROIDS/br02_birmingham_ice_asteroid_field.ini)
+
+The chapter-13 Capstan left Greywether Transfer Two with the newly purchased Niobium. Its pilot placed a marker on the Greyhaven chart, found the previously unknown Ironmere jump hole about 81 km away, and entered under F3. Both mining approaches survived a cold Continue. The ship sold one Water and one Niobium, bought two lots of Hydrocarbons and left with 16,253 credits. An independent approach from 6.33 km verified the second mine, its scanner fit and onboard machinery. On an earlier flight save the station keeps its former seat until the pilot leaves and re-enters Ironmere.
+
 ## How to read and regenerate the census
 
 Each fraction is runtime matches divided by original source placements. **Named** deduplicates multiple receiving fixtures leading to the same named base in one system. **Passages** matches direction, destination, kind and multiplicity. **Industry** matches distinct commodity-only mining installations with docking spheres against physical cargo berths by sector coordinates, including the Veil-19 chart translation. Brightness, collision detail, market stock, faction access, visit locks and room content require separate flight checks. Counting an instantiated base or passage does not verify those systems. [Original solar archetypes](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SOLAR/solararch.ini) · [Resident coverage](RESIDENT-BARS.md)
@@ -70,7 +78,7 @@ The three numbers in **Encounters / fields / wrecks** count original zones decla
 | Cinder Reach (LI04) | 5/5 | 6/6 | 0/0 | 199 / 6 / 3 | port services and traffic |
 | Frostline (LI05) | 1/1 | 1/1 | 0/0 | 0 / 1 / 0 | port services and traffic |
 | Crownwell (BR01) | 8/8 | 7/7 | 0/0 | 213 / 10 / 3 | port services and traffic |
-| Ironmere (BR02) | 5/5 | 5/5 | 0/2 | 160 / 4 / 0 | 2 mining installations |
+| Ironmere (BR02) | 5/5 | 5/5 | 2/2 | 160 / 4 / 0 | other patrols and carbon-ice field |
 | Scholar’s Reach (BR03) | 4/4 | 6/6 | 0/0 | 93 / 5 / 2 | port services and traffic |
 | Greyhaven (BR04) | 6/6 | 9/9 | 2/2 | 114 / 10 / 2 | other patrols and port services |
 | Greenwater (BR05) | 4/4 | 3/3 | 0/0 | 91 / 5 / 2 | port services and traffic |
@@ -111,7 +119,7 @@ The three numbers in **Encounters / fields / wrecks** count original zones decla
 | Hollow Crown (HI02) | 2/2 | 3/3 | 0/0 | 51 / 4 / 17 | port services and traffic |
 | Uncharted Dawn (EW05) | 0/0 | 1/1 | 0/0 | 1 / 0 / 0 | ordinary encounter frequency and room services |
 | Uncharted Crown (EW06) | 2/2 | 1/1 | 0/0 | 1 / 1 / 0 | ordinary encounter frequency and room services |
-| **47 ordinary systems** | 166/166 | 220/220 | 33/57 | | |
+| **47 ordinary systems** | 166/166 | 220/220 | 35/57 | | |
 
 The 53 original system files include six additional story areas. ST01 has the Toledo landing ring and two story links. ST02 has one exterior return and two chamber mouths. ST02C has two chamber exits. ST03 connects the exterior and sphere interior. ST03B has the return airlock. FP7_SYSTEM stages the opening and has no ordinary port or exit. New York’s two same-system Badlands mouths also belong to the story. Verify permissions, scripted crossings, pilot state and chapter-specific timing in the [campaign rebuild](CAMPAIGN-REBUILD.md). These areas are outside the 47-system denominator.
 

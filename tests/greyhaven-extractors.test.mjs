@@ -43,7 +43,7 @@ test('the Greywether corridor joins the station to either moor and has its origi
  dist(a,[37906.5918,0,-19139.7809])<.01&&dist(b,[69631.4082,0,-16364.2191])<.01&&
  z.density===5&&z.relief===20&&z.repop===90&&z.battle===4&&greyhavenFreightSurvey.freightZones.length===1`));
  assert.ok(run(`for(let i=0;i<120;i++){const [a,b]=cedarChooseStops(route);if(a[1]===b[1]||dist(cedarFreightCenter(a[0]),cedarFreightCenter(b[0]))<5000)throw Error('paired adjacent mines')}
- const twin=greyhavenFreightSurvey.byKey.get(route.key+'/pair'),escort=greyhavenFreightHull(twin,[0,0,0],7,2);
+ const twin=greyhavenFreightSurvey.byKey.get(route.key+'/pair'),escort=crownIndustrialFreightHull(twin,[0,0,0],7,2);
  escort.cmStock===20&&escort.mineStock===0&&escort.disruptorStock===0&&escort.missileStock===0&&escort.gunLoadout.map(n=>U.guns[n].registry).join()==='Flashpoint,Flashpoint,Heavy Starbeam'`));
 });
 
