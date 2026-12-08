@@ -6,7 +6,7 @@ function sector(slot='free',chapter=0){
  const {run}=game();
  run(`p=newPilot('${slot}');p.chapter=${chapter};p.system='Omicron Theta';p.port=null;spawnLocal();enterFlight();
  const routes=()=>activePatrolRoutes(),port=()=>laneRoutePort('Freeport 9');
- const hunters=()=>world.filter(e=>!e.dead&&e.saffronPatrol?.startsWith('ew04/'));
+ const hunters=()=>world.filter(e=>!e.dead&&e.saffronPatrol?.startsWith('ew04/bounty'));
  const midpoint=(i,j)=>V.mix(...routes()[i].legs[j],.5);
  function pulse(dt,...rolls){const random=Math.random;Math.random=()=>rolls.length?rolls.shift():.8;
   try{return updateSaffronPatrols(dt)}finally{Math.random=random}}`);
@@ -17,10 +17,10 @@ test('Free Flight and a completed campaign share the three Guild circuits, four 
  for(const [slot,chapter] of [['free',0],['classic',13]]){
   const run=sector(slot,chapter);
   assert.ok(run("p.thetaPatrolChart===1&&dist(port().pos,[9899,0,-1063])===0"));
-  assert.equal(run("JSON.stringify(routes().map(r=>[r.zones.length,r.legs.length]))"),'[[3,3],[3,3],[5,6]]');
-  assert.ok(run("activePatrolSegments().length===11&&activePatrolSegments().every(s=>s.weights[0][0]==='Bounty Hunters Guild')"));
+  assert.equal(run("JSON.stringify(routes().filter(r=>r.fleet==='hunter').map(r=>[r.zones.length,r.legs.length]))"),'[[3,3],[3,3],[5,6]]');
+  assert.ok(run("activePatrolSegments().filter(s=>s.key.startsWith('ew04/bounty')).length===11&&activePatrolSegments().filter(s=>s.key.startsWith('ew04/bounty')).every(s=>s.weights[0][0]==='Bounty Hunters Guild')"));
   assert.ok(run("world.filter(e=>e.kind==='hole').length===4&&world.filter(e=>e.outerWreck).length===2"));
-  assert.ok(run("routes().every(r=>r.guideLegs.every((l,i)=>dist(l[1],r.guideLegs[(i+1)%r.legs.length][0])===0))"));
+  assert.ok(run("routes().filter(r=>r.fleet==='hunter').every(r=>r.guideLegs.every((l,i)=>dist(l[1],r.guideLegs[(i+1)%r.legs.length][0])===0))"));
   assert.ok(run("routes().every(r=>r.legs.every(([a,b])=>{const m=V.mix(a,b,.5);return insideSaffronLeg([a,b],V.add(m,[0,749.9,0]))&&!insideSaffronLeg([a,b],V.add(m,[0,750.1,0]))}))"));
   run("flight.pos=midpoint(2,5);recordPatrolDiscoveries()");
   assert.equal(run("Object.keys(p.patrolDiscoveries[p.system]).filter(k=>k.startsWith('ew04/bounty3/')).join()"),'ew04/bounty3/1');
@@ -30,8 +30,8 @@ test('Free Flight and a completed campaign share the three Guild circuits, four 
 });
 
 test('the patrol heartbeat uses spare regional density and the assault encounter rolls a two- or three-ship wing',()=>{
- const run=sector();run("flight.pos=midpoint(0,1);pulse(2.99,0);const early=hunters().length;pulse(.01,3/90);const rejected=hunters().length;pulse(3,.031,.99,.9);const first=hunters()");
- assert.ok(run('early===0&&rejected===0&&first.length===3&&first.every(e=>e.cruise&&e.patrolLeg===1)'));
+ const run=sector();run("flight.pos=routes()[1].legs[0][1].slice();pulse(2.99,0);const early=hunters().length;pulse(.01,3/90);const rejected=hunters().length;pulse(3,.031,.99,.9);const first=hunters()");
+ assert.ok(run('early===0&&rejected===0&&first.length===3&&first.every(e=>e.cruise&&e.patrolLeg===0)'));
  assert.deepEqual(JSON.parse(run("JSON.stringify(first.map(e=>[e.pilotLevel,e.health,e.shield,e.mineStock,e.cmStock,e.disruptorStock]))")),
   [[16,811,1519,5,20,5],[15,433,811,5,20,5],[15,433,811,5,20,5]]);
  assert.ok(run("first.every(e=>e.npcHull.registry==='Hammerhead'&&e.turretLoadout.map(i=>U.guns[i].registry).join()==='Gunslinger Mk I Turret')"));
@@ -66,7 +66,7 @@ test('an older airborne or docked pilot keeps the nearby berth until the next en
 });
 
 test('a hostile contact leaves a 30-second relief window and nearby friendly traffic consumes density',()=>{
- const run=sector();run(`const middle=midpoint(2,1);flight.pos=middle.slice();
+ const run=sector();run(`const middle=routes()[1].legs[0][1];flight.pos=middle.slice();
  const foe=add('enemy','Intercepting corsair',V.add(middle,[340,0,0]),{faction:'Corsairs',aggressed:true});
  pulse(.1,1);foe.dead=true;pulse(2.9,0);for(let i=0;i<9;i++)pulse(3,0);
  const held=hunters().length;const friendly=[0,1,2].map(i=>add('traffic','Local '+i,V.add(middle,[0,0,390+i*30]),{faction:'Zoners'}));

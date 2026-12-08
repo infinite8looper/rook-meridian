@@ -29,19 +29,7 @@ function gikkaTradePoint(e,dt){
   if(dist(e.pos,point)>=500)return point;
   order.fix=false;
  }
- const gap=dist(target.pos,e.pos);
- if(order.portward){
-  if(gap<target.r+160&&startNpcPortVisit(e,target))return null;
- }else{
-  holdHoleTerminal(target,e.pos);
-  if(dist(e.pos,holeDockMount(target))<holeDockSphereRadius){e.dead=true;releasePatrolLeader(e);return null}
- }
- // Hand the actual destination to the scenery resolver so the final approach
- // doesn't avoid the very station or hole it is supposed to enter.
- const goal=order.portward?target.pos:holeDockMount(target),delta=V.sub(goal,e.pos);
- const detour=npcSceneryDetour(e,target,V.unit(delta),V.len(delta));
- advanceNpcCruise(e,dt,!detour&&gap>850);
- steerPatrol(e,detour?V.add(e.pos,V.mul(detour,180)):goal,e.cruise?565:90,dt);
+ flyPatrolTerminal(e,target,dt);
  return null;
 }
 function gikkaPortFreight(e){
@@ -72,12 +60,15 @@ function createGikkaGroup(role,state,leg,near,pos=flight.pos){
 const gikkaPopulationZones=[
  {role:gikkaScout,center:gikkaField.pos,radius:10000,density:6,repop:17,relief:30},
  {role:gikkaWatch,center:gikkaHoleField.pos,radius:4000,density:9,repop:10,relief:15},
- ...[gikkaTradePath,gikkaSurvey.routes[0]].flatMap(route=>route.legs.map(([start,end],leg)=>{
-  const line=V.sub(end,start),axis=V.unit(line),half=V.len(line)/2,trade=route===gikkaTradePath;
+ ...[gikkaTradePath,gikkaSurvey.routes[0]].flatMap(route=>patrolPopulationCylinders(route,route===gikkaTradePath))
+];
+function patrolPopulationCylinders(route,trade){
+ return (route.populationLegs||route.legs.map((_,i)=>i)).map(leg=>{
+  const [start,end]=route.legs[leg],line=V.sub(end,start),axis=V.unit(line),half=V.len(line)/2;
   return {role:route,leg,center:V.mix(start,end,.5),axis,half,radius:Math.hypot(half,750),
    density:trade?5:3,repop:trade?30:90,relief:trade?20:30};
- }))
-];
+ });
+}
 function gikkaPopulationDistance(zone,pos){
  const delta=V.sub(pos,zone.center);
  if(zone.axis){
@@ -92,9 +83,10 @@ function gikkaPopulationDistance(zone,pos){
  const n=Math.hypot((gikkaField.cos*x+gikkaField.sin*z)/10000,y/2000,(-gikkaField.sin*x+gikkaField.cos*z)/8000);
  return n?distance-distance/n:-2000;
 }
-function gikkaPopulationRequests(pos,basis){
+function gikkaPopulationRequests(pos,basis){return regionalPopulationRequests(gikkaPopulationZones,pos,basis)}
+function regionalPopulationRequests(zones,pos,basis){
  const at=[],near=[],ahead=[];let area=null;
- for(const q of gikkaPopulationZones){
+ for(const q of zones){
   const gap=gikkaPopulationDistance(q,pos);
   if(gap<10){
    if(q.axis)at.push(q);

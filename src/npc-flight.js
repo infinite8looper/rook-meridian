@@ -21,9 +21,9 @@ function updateNpcEscape(e,dt){
  if(e.mission||e.frontierSlot!=null)return false;
  if(!e.fleeing){
   if(!(e.health>0))return false;
-  const job=e.gikkaTrade?'trader_job':e.saffronPatrol==='bw07/sigma17/defend'?'defend_job':e.asterTrade&&asterPilotJob(e);
+  const job=e.thetaJob||(e.gikkaTrade?'trader_job':e.saffronPatrol==='bw07/sigma17/defend'?'defend_job':e.asterTrade&&asterPilotJob(e));
   if(job){
-   if(!asterDamageBreakoff(e,job))return false;
+   if(!(e.thetaJob?thetaDamageBreakoff(e):asterDamageBreakoff(e,job)))return false;
    const threat=asterRetreatThreat(e);if(!threat)return false;
    if(threat!==flight)e.asterRetreatBearing=V.unit(V.sub(e.pos,threat.pos));
   }else if(!(e.health<e.maxHealth*.3&&(isHostile(e)||e.retaliating)))return false;
@@ -37,6 +37,19 @@ function updateNpcEscape(e,dt){
  const pace=e.cruise?565:90;e.vel=V.mix(e.vel||[0,0,0],V.mul(V.basis(e.yaw,e.pitch)[2],pace),1-Math.exp(-dt*2.4));e.pos=V.add(e.pos,V.mul(e.vel,dt));
  if(dist(e.pos,flight.pos)>6000){e.dead=true;if(focusId===e.id)focusId=null;notify(e.name+' escaped sensor range')}
  return true;
+}
+
+// The patrol guide covers the final metres to the dockable object after its
+// 500 m path fix. Pass the destination itself to obstacle avoidance.
+function flyPatrolTerminal(e,target,dt){
+ const hole=target.kind==='hole',distance=dist(target.pos,e.pos);
+ if(hole)holdHoleTerminal(target,e.pos);
+ const goal=hole?holeDockMount(target):target.pos,delta=V.sub(goal,e.pos),gap=V.len(delta);
+ if(hole&&gap<holeDockSphereRadius){e.dead=true;releasePatrolLeader(e);return}
+ if(!hole&&distance<target.r+160&&startNpcPortVisit(e,target))return;
+ const avoid=npcSceneryDetour(e,target,V.unit(delta),gap);
+ advanceNpcCruise(e,dt,!avoid&&distance>850);
+ steerPatrol(e,avoid?V.add(e.pos,V.mul(avoid,180)):goal,e.cruise?565:90,dt);
 }
 
 function npcSceneryDetour(e,destination,direction,distance){

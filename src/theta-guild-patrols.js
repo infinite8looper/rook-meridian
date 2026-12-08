@@ -18,36 +18,32 @@ registerFrontierPatrolSurvey('Omicron Theta',()=>!!p.thetaPatrolChart,[
  // The sixth label returns to the berth through the first physical cylinder.
  {...thetaPatrol,key:'ew04/bounty3',name:'Lantern west warrant',order:[1,2,3,4,5,-1],
   zones:[[8610,2693,-23,9913],[-6578,6724,-92,26458],[-18863,8154,26,4321],
-   [-6701,11018,85,22493],[5501,9616,157,5140]]}
-],updateThetaGuildPatrols);
+   [-6701,11018,85,22493],[5501,9616,157,5140]]},
+ ...thetaCorsairPaths],updateThetaPatrols);
 
 // The original centreline meets adjacent cylinders halfway between their end caps.
 for(const route of frontierPatrolSurveys.get('Omicron Theta').routes){
- const legs=route.legs,points=legs.map(([start],i)=>V.mix(legs[(i+legs.length-1)%legs.length][1],start,.5));
- route.guideLegs=points.map((pos,i)=>[pos,points[(i+1)%points.length]]);
+ const legs=route.legs,points=legs.map(([start],i)=>route.closed||i?V.mix(legs[(i+legs.length-1)%legs.length][1],start,.5):start);
+ if(!route.closed)points.push(legs.at(-1)[1]);
+ route.guideLegs=legs.map((_,i)=>[points[i],points[(i+1)%points.length]]);
 }
 
-function updateThetaGuildPatrols(routes,state,dt){
+const thetaPopulationZones=frontierPatrolSurveys.get('Omicron Theta').routes.flatMap(route=>patrolPopulationCylinders(route,!!route.hole));
+function updateThetaPatrols(routes,state,dt){
  updateAsterCombat(state,dt,30);
- const occupied=[];
- for(const route of routes){
-  for(const leg of route.populationLegs)if(insideSaffronLeg(route.legs[leg],flight.pos))occupied.push({route,leg});
- }
  state.heartbeat=(state.heartbeat??3)-dt;
- if(state.heartbeat>1e-8)return occupied.length>0;
+ if(state.heartbeat>1e-8)return routes.some(route=>route.populationLegs.some(i=>insideSaffronLeg(route.legs[i],flight.pos)));
  state.heartbeat+=3*(1+Math.floor(-state.heartbeat/3+1e-8));
- if(!occupied.length)return false;
- if(state.battleCount>=4||state.calmAge!=null&&state.calmAge<30)return true;
- const near=world.filter(e=>isFlightVessel(e)&&dist(e.pos,flight.pos)<3750);
- if(near.length>=3||near.some(e=>e.saffronPatrol))return true;
+ const requests=regionalPopulationRequests(thetaPopulationZones,flight.pos,V.basis(flight.yaw,flight.pitch,flight.roll));
+ if(!requests.length)return false;
+ if(state.battleCount>=4)return true;
  const exclusions=p.mission?boardBattleExclusions('thetaBattleSites'):[];
  if(exclusions.some(center=>dist(flight.pos,center)<10000))return true;
- for(const {route,leg} of occupied){
-  // The only encounter's 0.4 is its relative weight. Density gates admission.
-  if(Math.random()>=(3-near.length)/90)continue;
-  const count=2+Math.floor(Math.random()*2);
-  if(near.filter(e=>!pirateScanGoods[e.faction]).length+count>4)continue;
-  if(placeSaffronWing(route,leg,state,count,exclusions))break;
+ for(const {zone,pos,limit} of requests){
+  if(state.calmAge!=null&&state.calmAge<zone.relief)continue;
+  const near=world.filter(e=>isFlightVessel(e)&&dist(e.pos,pos)<=3750),spare=limit-near.length;
+  if(spare<=0||Math.random()>=spare/zone.repop)continue;
+  if(thetaEncounter(zone.role,zone.leg,state,near,exclusions,pos))break;
  }
  return true;
 }

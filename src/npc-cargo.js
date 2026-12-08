@@ -53,7 +53,14 @@ function scanShip(e){
   inspectPatrolStores(e,'mooring');const route=currentPatrolRoute(e.saffronPatrol);
   e.scanReport.destination=route.area?furnaceAreaLabel(route.area):route.name+' · leg '+(e.patrolLeg+1)+'/'+route.legs.length;
   e.scanReport.activity=route.area?({scavenger:'Working the wreck field',scout:'Scouting',hunterScout:'Scouting'})[route.kind]||(e.patrolPlace?'Area wing':'Area leader'):e.patrolPlace?'Patrol wing':'Patrol leader';
-  if(e.gikkaTrade){
+  if(route.hole&&e.thetaJob){
+   e.scanReport.role=({trader_job:'Independent trader',freighter_job:'Freight pilot',escort_leader_job:'Escort leader',escort_job:'Trade escort'})[e.thetaJob];
+   e.scanReport.destination=thetaPatrolDestination(e,route)?.name;
+   e.scanReport.activity=e.npcPort?'Berth · '+e.npcPort.phase:'Trade path';
+  }else if(route.assaultHole){
+   e.scanReport.role=e.patrolPlace?'Assault wing':'Assault leader';
+   if(e.thetaTerminal)e.scanReport.destination=thetaPatrolDestination(e,route)?.name;
+  }else if(e.gikkaTrade){
    e.scanReport.role='Independent trader';e.scanReport.destination=gikkaTradeEndpoint(e.gikkaTrade.portward).name;
    e.scanReport.activity=e.npcPort?'Berth · '+e.npcPort.phase:route===gikkaTradePath?'Trade path':'Trading';
   }else if(route===gikkaWatch){e.scanReport.role='Hole defense';e.scanReport.activity='Wandering patrol'}
