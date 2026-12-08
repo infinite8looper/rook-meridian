@@ -103,6 +103,8 @@ export const scenes={
  'mobile-combat-console':{kind:'cockpit',panel:'combat',viewport:landscape},
  'mobile-courier-clock':{kind:'cockpit',panel:'clock',viewport:portrait},
  'waylark-loot-contacts':{kind:'cockpit',ship:'Waylark',panel:'loot-returns',viewport:{width:1440,height:900,deviceScaleFactor:1}},
+ 'breakwater-target-dials':{kind:'cockpit',ship:'Breakwater',panel:'fighter-rotors',viewport:{width:1440,height:900,deviceScaleFactor:1}},
+ 'breakwater-mobile-target-dials':{kind:'cockpit',ship:'Breakwater',panel:'fighter-rotors',viewport:portrait},
  'surveyor-tractor-switches':{kind:'cockpit',ship:'Waylark Surveyor',panel:'scout-tractor',clip:'.scout-tractor',viewport:{width:1440,height:900,deviceScaleFactor:2}},
  'surveyor-mobile-recovery':{kind:'cockpit',ship:'Waylark Surveyor',panel:'scout-tractor',viewport:portrait},
  'waylark-maneuver-switches':{kind:'cockpit',panel:'courier-dock',clip:'.courier-maneuvers',viewport:{width:1440,height:900,deviceScaleFactor:2}},

@@ -28,6 +28,15 @@ async function cockpitPreview({ship:hull='Waylark',panel}){
   for(let i=0;i<9;i++)updateFlight(.05);
   sweep.click();updateFlight(.09);frame();
   if(!selected.tractor||!other.tractor||flight.tractorTargets.size!==2)throw Error('Area tractor missed a case');
+ }else if(panel==='fighter-rotors'){
+  const contact=world.find(e=>e.kind==='traffic'&&hasShipManifest(e)&&npcWeaponMounts(e).length>=2);
+  if(!contact)throw Error('No fitted contact on the fighter radar');
+  point(V.add(contact.pos,[0,3,-155]),[0,0,1]);focusId=contact.id;
+  if(!scanShip(contact))throw Error('Fighter could not resolve the contact');
+  frame();
+  for(const n of [1,0,3,3])ui.deck.rotors.keys[n].click();
+  if(target()!==contact||contact.trackedGun==null||mode!=='flight')throw Error('Fighter did not acquire the fitting');
+  frame();
  }else if(panel==='courier-dock'){
   const port=laneRoutePort('Newark Station');focusId=port.id;frame();
   const key=ui.deck.courierLevers.keys[1];key.click();

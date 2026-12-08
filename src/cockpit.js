@@ -177,8 +177,9 @@ function cockpitControls(frame,portrait){
  return {lamps:[[313,y],[343,y],[373,y],[403,y]],lever:[282/700,y/394]};
 }
 function cockpitHardware(g,fit,portrait,im,width,height,maneuvers,auxiliary){
- const frame=flightDecks[fit.frame],controls=cockpitControls(frame,portrait),f=flight;
- if(portrait){
+ const inboardHelm=portrait||auxiliary==='square';
+ const frame=flightDecks[fit.frame],controls=cockpitControls(frame,inboardHelm),f=flight;
+ if(inboardHelm){
   const y=controls.lamps[0][1];g.save();g.scale(1/700,1/394);
   const metal=g.createLinearGradient(0,y-12,0,y+13);
   metal.addColorStop(0,'#72766e');metal.addColorStop(.12,'#484f49');metal.addColorStop(.88,'#2a302e');metal.addColorStop(1,'#171e20');
@@ -194,6 +195,11 @@ function cockpitHardware(g,fit,portrait,im,width,height,maneuvers,auxiliary){
    paintCourierRepairs(g,metal,false,width,height);paintCourierManeuvers(g,metal,false,width,height,maneuvers);
   }
   paintCourierRepairs(g,metal,auxiliary,width,height);paintCourierManeuvers(g,metal,auxiliary,width,height,maneuvers);
+ }
+ if(fit.frame==='fighter'&&im){
+  const metal=coatedCanopy(im,fit),state=fighterRotorReadings();
+  if(!portrait)paintFighterRotors(g,metal,false,width,height,state);
+  if(auxiliary)paintFighterRotors(g,metal,auxiliary,width,height,state);
  }
  if(fit.frame==='scout'&&im){
   const metal=coatedCanopy(im,fit);
@@ -281,6 +287,103 @@ function fitCockpitSwitch(key){
  key.addEventListener('click',e=>{
   if(e.pointerType==='touch'&&e.pointerId===secondary)e.stopPropagation();
  });
+}
+// Inboard knurled caps on the 700 × 394 fighter plate. The next cap out on
+// the port console carries the throttle. Both halves turn the same spindle.
+const fighterRotors=[
+ {x:116.1,y:352.3,name:'Contact',commands:['prevcontact','KeyT'],shortcuts:['Shift+T','T']},
+ {x:582.4,y:352.3,name:'Fitting',commands:['prevfitting','nextfitting'],shortcuts:[';',"'"]}
+];
+function fighterRotorLayout(w,h,fit){
+ if(w<h)return 'portrait';
+ const span=Math.max(w,h*clamp(w/h,1.48,2.05))*fit.zoom;
+ // Square windows can cut off the throttle before they lose the gun switches.
+ if(span*(.5+fit.seat-flightDecks.fighter.lever[0]+.017)+h*.018>w/2)return 'square';
+ const halfSpan=Math.max(.5+fit.seat-106/700,593/700-.5-fit.seat);
+ return span*halfSpan+h*.018>w/2||globalThis.matchMedia?.('(pointer:coarse)').matches&&span*9/700<44?'landscape':false;
+}
+function fighterRotorBox(index,compact,width,height){
+ const {x,y}=fighterRotors[index];
+ if(!compact)return index?[x-9.2,y-8,18.4,18]:[x-6.2,y-8,15.4,18];
+ const unitX=700/width,unitY=394/height,w=92*unitX,h=46*unitY;
+ const bottom=compact==='portrait'?.54*394-25*unitY:compact==='square'?222:232;
+ return [350+(index?2:-94)*unitX,bottom-h,w,h];
+}
+let fighterRotorState;
+function fighterRotorReadings(){
+ const e=focusId==null?null:target(),key=e?.trackedGun;
+ if(fighterRotorState&&fighterRotorState.e===e&&fighterRotorState.key===key&&fighterRotorState.report===e?.scanReport)return fighterRotorState;
+ const contact=e?world.filter(q=>q.kind!=='rock'&&sensorVisible(q)).indexOf(e)+1:0;
+ const rows=e?.scanReport;
+ const mounts=key==null?[]:targetFittingRows(e);
+ const fitting=mounts.findIndex(m=>m.key===key)+1;
+ fighterRotorState={e,key,report:rows,steps:[contact,fitting],readings:[e?.name||'No contact',(key!=null&&targetFittingLabel(e))||(e?'Hull':'No contact')]};
+ return fighterRotorState;
+}
+function paintFighterRotors(g,im,compact,width,height,state){
+ g.save();g.scale(1/700,1/394);
+ for(let i=0;i<fighterRotors.length;i++){
+  const rotor=fighterRotors[i],[x,y,w,h]=fighterRotorBox(i,compact,width,height);
+  g.save();g.translate(x,y);g.scale(w,h);
+  if(compact){
+   paintCourierTray(g,im,0,0,1,1);
+   g.fillStyle='#202621';g.fillRect(.035,.638,.93,.32);
+   const sx=im.width/700,sy=im.height/394;
+   g.drawImage(im,(rotor.x-8)*sx,(rotor.y-8)*sy,16*sx,16*sy,.37,.10,.26,.52);
+  }
+  const cx=compact?.5:(rotor.x-x)/w,cy=compact?.36:8/18;
+  const step=state.steps[i],angle=-2.28+((Math.max(1,step)-1)%10)*.506;
+  g.strokeStyle=step?'#ffdb91':'#a9a59a';g.lineWidth=compact?.027:.08;g.lineCap='round';
+  const rx=compact?.113:.28,ry=compact?.228:.26;
+  g.beginPath();g.moveTo(cx+.32*rx*Math.sin(angle),cy-.32*ry*Math.cos(angle));
+  g.lineTo(cx+rx*Math.sin(angle),cy-ry*Math.cos(angle));g.stroke();
+  g.fillStyle='#eee4c8';g.textAlign='center';
+  // Use physical pixel proportions for type on the wide auxiliary plate.
+  const ratio=(w*width/700)/(h*height/394);g.scale(1/ratio,1);
+  g.font='.26px monospace';
+  const label=(compact?rotor.name.toUpperCase()+' ':rotor.name[0])+(step||'—');
+  g.fillText(label,ratio*.5,compact?.92:1.05);
+  if(compact){g.font='.34px sans-serif';g.fillText('‹',ratio*.17,.52);g.fillText('›',ratio*.83,.52)}
+  g.restore();
+ }
+ g.restore();
+}
+function updateFighterRotors(deck,fit,compact,width,height,state){
+ if(fit.frame!=='fighter'){
+  if(deck.rotors)deck.rotors.hidden=true;
+  return;
+ }
+ if(!deck.rotors){
+  const panel=document.createElement('div');panel.className='fighter-rotors';
+  panel.setAttribute('role','group');panel.setAttribute('aria-label','Targeting dials');
+  panel.keys=[];
+  for(const rotor of fighterRotors){
+   for(let j=0;j<2;j++){
+    const key=document.createElement('button');key.type='button';key.dataset.action='flightcmd:'+rotor.commands[j];
+    key.setAttribute('aria-keyshortcuts',rotor.shortcuts[j]);fitCockpitSwitch(key);
+    panel.keys.push(key);panel.appendChild(key);
+   }
+  }
+  deck.stage.appendChild(panel);deck.rotors=panel;
+ }
+ const panel=deck.rotors;panel.hidden=false;
+ if(panel.width!==width||panel.height!==height||panel.layout!==compact){
+  panel.width=width;panel.height=height;panel.layout=compact;
+  for(let n=0;n<4;n++){
+   const [x,y,w,h]=fighterRotorBox(n>>1,compact,width,height),key=panel.keys[n];
+   const split=compact?w/2:fighterRotors[n>>1].x-x;
+   key.style.left=(x+(n%2?split:0))/7+'%';key.style.top=y/394*100+'%';
+   key.style.width=(n%2?w-split:split)/7+'%';key.style.height=h/394*100+'%';
+  }
+ }
+ if(panel.readings!==state){
+  panel.readings=state;
+  for(let n=0;n<4;n++){
+   const i=n>>1,key=panel.keys[n],rotor=fighterRotors[i];
+   key.title=(n%2?'Next ':'Previous ')+rotor.name.toLowerCase()+' · '+state.readings[i]+' ('+rotor.shortcuts[n%2]+')';
+   key.setAttribute('aria-label',key.title);
+  }
+ }
 }
 // Six recessed red levers on the fighter plate, left to right in the 700 × 394 artwork.
 const fighterBankSeats=[[144,350],[163,350],[183,350],[517,350],[536,350],[555,350]];
@@ -375,6 +478,11 @@ function drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary
  const deck=ui.deck?.stage.isConnected?ui.deck:installDeck();
  const portrait=w<h;
  updateFighterBanks(deck,fit,portrait,width,height);
+ const rotorState=fit.frame==='fighter'?fighterRotorReadings():null;
+ updateFighterRotors(deck,fit,auxiliary,width,height,rotorState);
+ if(fit.frame==='fighter'&&auxiliary&&!portrait){
+  updateFighterRotors(deck.outboardRotors??={stage:deck.stage},fit,false,width,height,rotorState);
+ }else if(deck.outboardRotors)deck.outboardRotors.rotors.hidden=true;
  updateScoutTractor(deck,fit,!!auxiliary,width,height);
  if(fit.frame==='scout'&&auxiliary&&!portrait){
   updateScoutTractor(deck.scoutOutboard??={stage:deck.stage},fit,false,width,height);
@@ -387,9 +495,10 @@ function drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary
  }else if(deck.courierOutboard){
   deck.courierOutboard.repairs.hidden=true;deck.courierOutboard.courierLevers.hidden=true;
  }
- if(deck.fit!==fit||deck.portrait!==portrait){
-  deck.portrait=portrait;deck.stage.dataset.portrait=String(portrait);
-  const {lamps,lever}=cockpitControls(flightDecks[fit.frame],portrait);
+ const inboardHelm=portrait||auxiliary==='square';
+ if(deck.fit!==fit||deck.portrait!==portrait||deck.inboardHelm!==inboardHelm){
+  deck.inboardHelm=inboardHelm;deck.portrait=portrait;deck.stage.dataset.portrait=String(portrait);
+  const {lamps,lever}=cockpitControls(flightDecks[fit.frame],inboardHelm);
   if(fit.frame!=='hauler'){deck.throttle.style.left=lever[0]*100+'%';deck.throttle.style.top=lever[1]*100+'%'}
   else if(deck.drive)deck.drive.boxWidth=0;
   deck.throttle.style.transform='translate(-50%,-50%) rotate('+(fit.frame==='hauler'?-.10:.14)+'rad)';
@@ -744,7 +853,7 @@ function projectorMask(frame){
  edge.drawImage(mask,0,0);edge.globalCompositeOperation='destination-out';edge.drawImage(mask.core,0,0);
  projectorMasks.set(im,mask);return mask;
 }
-function drawCockpitProjector(w,h,frame){
+function drawCockpitProjector(w,h,frame,fighterTray=false){
  if(!projectorOnline()||!renderer.canvas.width){if(projectorLayer)projectorLayer.hidden=true;projectorSample=null;return}
  if(!projectorLayer){
   projectorLayer=document.createElement('canvas');projectorLayer.className='cockpit-projector';
@@ -883,6 +992,14 @@ function drawCockpitProjector(w,h,frame){
  g.drawImage(projectorFringe,0,0);
  clip(field,mask.field);g.save();g.globalAlpha=1-hit*.48;g.drawImage(projectorField,0,0);g.restore();
  if(boot&&boot.front<Math.PI)lightProjectorShell(g,projectorLayer,optics,boot);
+ // The auxiliary hardware projects above the painted sill and masks the
+ // transparent windshield just as the original instrument bezels do.
+ if(fighterTray){
+  g.save();g.scale(width/w,height/h);g.translate(w/2,h/2);g.rotate(frame.roll);
+  g.translate(frame.left,frame.top);g.scale(frame.width/700,frame.height/394);
+  for(let i=0;i<fighterRotors.length;i++)g.clearRect(...fighterRotorBox(i,fighterTray,frame.width,frame.height));
+  g.restore();
+ }
 }
 const aftSeatLayouts={
  scout:{lamp:[.008,.456],size:.034,sill:.956},fighter:{lamp:[.10,.11],size:.08,sill:.92},
@@ -1088,8 +1205,8 @@ function paintPilot(w,h,frame){
  const seat=()=>{g.translate(w/2,h/2);g.rotate(roll);g.translate(left,top);g.scale(width,height)};
  g.save();seat();g.drawImage(coatedCanopy(im,fit),0,0,1,1);
  const maneuvers=fit.frame==='courier'?courierManeuverReadings():null;
- const auxiliary=fit.frame==='scout'?scoutTractorCompact(w,h,fit):maneuvers&&courierAuxiliaryBank(w,h,fit);
+ const auxiliary=fit.frame==='fighter'?fighterRotorLayout(w,h,fit):fit.frame==='scout'?scoutTractorCompact(w,h,fit):maneuvers&&courierAuxiliaryBank(w,h,fit);
  cockpitHardware(g,fit,w<h,im,width,height,maneuvers,auxiliary);g.restore();
  drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary);
- drawCockpitProjector(w,h,frame);
+ drawCockpitProjector(w,h,frame,fit.frame==='fighter'&&auxiliary);
 }
