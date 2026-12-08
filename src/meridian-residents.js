@@ -63,6 +63,8 @@ function meridianResidentRoomFor(port){
    location={id:'li01_06_base',horizon:'art/sky-liberty.webp',windowStyle:'cobalt-mess',vista:'Meridian space through the freight station’s observation windows',cast:cobaltStationCast,reports:cobaltStationReports};break;
   case 'Newark Station':
    location={id:'li01_08_base',horizon:'art/sky-liberty.webp',windowStyle:'waystation-gallery',vista:'Meridian space beyond the claims office gallery',cast:waystationCast,reports:waystationReports,fixes:waystationFixes,lines:waystationLines};break;
+  case 'Fort Bush':
+   location={id:'li01_11_base',horizon:'art/sky-liberty.webp',windowStyle:'cobalt-mess',vista:'The Meridian patrol lanes through the watch-house windows',cast:juniperWatchCast,reports:juniperWatchReports,fixes:juniperWatchFixes,lines:{...waystationLines,...juniperWatchLines}};break;
   default:return null;
  }
  const survey=meridianBarSurvey.find(row=>row.id===location.id);

@@ -82,6 +82,7 @@ function documentationPreview(scene,pointShip){
  }
  if(scene.broker||scene.hearthResidents||scene.foundryResidents||scene.regionalResident){
   p=newPilot('free');p.port=scene.port||(scene.foundryResidents?'Pittsburgh':'Manhattan');p.hullRegistry=scene.regionalResident?807:4829;p.credits=150000;
+  if(scene.regionalResident==='directory'){p.hullRegistry=919;p.rep['Universal Shipping']=60;p.rep['Bounty Hunters Guild']=60}
   if(['wreck','patrol'].includes(scene.regionalResident))p.rep['Bounty Hunters Guild']=60;
   if(scene.hearthResidents==='knowledge')for(const actor of hearthResidents)p.rep[actor.faction]=40;
   spawnLocal();stationPage('concourse');
@@ -94,7 +95,7 @@ function documentationPreview(scene,pointShip){
   if((scene.hearthResidents||scene.foundryResidents||scene.regionalResident)!=='room'){
    const kind=scene.broker?'bribe':scene.foundryResidents?'mission':'knowledge';let seller;
    for(let i=0;i<100&&!seller;i++){
-    seller=quietOccupants().find(q=>q.offer?.kind===kind&&quietCanTalk(residentRoom().byId.get(q.id))&&(!scene.foundryResidents||q.id.includes('_deepspace_'))&&(scene.regionalResident!=='wreck'||q.offer.id===253647)&&(scene.regionalResident!=='patrol'||q.offer.id===253670));
+    seller=quietOccupants().find(q=>q.offer?.kind===kind&&(!scene.residentOffer||q.offer.id===scene.residentOffer)&&quietCanTalk(residentRoom().byId.get(q.id))&&(!scene.foundryResidents||q.id.includes('_deepspace_'))&&(scene.regionalResident!=='wreck'||q.offer.id===253647)&&(scene.regionalResident!=='patrol'||q.offer.id===253670));
     if(!seller){click('dock:concourse');click('dock:bar')}
    }
    if(!seller)throw Error('No eligible '+p.port+' resident generated '+kind);
