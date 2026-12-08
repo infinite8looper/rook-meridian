@@ -245,6 +245,20 @@ async function preparePreview(scene){
    pointShip(V.unit(V.sub(V.mix(lead.pos,wing.pos,.18),flight.pos)));focusId=lead.id;flight.view='cockpit';
    paint=()=>{renderFlightFrame(1/30);updateHUD()};
   }
+ }else if(scene.kind==='lanternHeavy'){
+  mission(3,'wayfarer','raid');p.wayfarerSurvey=1;p.port=null;
+  Object.assign(p.mission,{departureRevision:2,lanternDeparture:{branch:'after'}});
+  spawnLocal();enterFlight();
+  const port=raidPort();flight.pos=V.add(berthFrame(port).exit,[0,80,230]);
+  for(let i=0;i<2800&&!raidFoes().length;i++)updateFlight(.05);
+  const lead=outlawShip('wing0');
+  if(!lead?.lanternHeavy||raidFoes().length!==4)throw Error('Missing the four surveyed Directorate heavies');
+  const basis=V.basis(lead.yaw,lead.pitch,lead.roll);
+  flight.pos=mountToWorld([18,16,22],lead.pos,basis,1);pointShip(V.unit(V.sub(lead.pos,flight.pos)));
+  pointShip(V.unit(V.sub(V.sub(lead.pos,V.mul(flight.direction[1],4.2)),flight.pos)));
+  focusId=lead.id;flight.view='cockpit';scanTarget();
+  if(lead.scanReport?.ship!=='Sturmkrone'||lead.scanReport.weapons.length!==4||lead.scanReport.launchers.length!==2)throw Error('Missing Directorate heavy guns or either launcher');
+  paint=()=>{renderFlightFrame(1/30);updateHUD()};
  }else if(scene.kind==='lanternWing'){
   mission(3,'refugeRoom','lantern');p.wayfarerSurvey=1;p.port=null;
   p.mission.outlaw={leg:'hunters',lost:[],ships:{},ice:{calls:[],heard:[],homeAge:8}};spawnLocal();enterFlight();

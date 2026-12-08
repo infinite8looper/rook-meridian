@@ -140,7 +140,7 @@ function outlawFix(){
 function buildOutlawGroup(){
  const s=outlawState(),leg=s.leg,fix=outlawFix(),at=(x,y,z)=>V.add(fix,[x,y,z]);
  if(s.raid){
-  buildLanternRaid(s);
+  buildLanternRaid(s);restoreLanternHeavyRounds(s);
   if(s.raid.shutter){const d=s.raid.shutter;raidPort().shutterCycle={start:worldClock+d.start,until:worldClock+d.until,from:d.from}}
   return outlawObjective();
  }

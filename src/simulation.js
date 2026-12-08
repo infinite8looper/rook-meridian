@@ -1025,7 +1025,7 @@ function secondary(){if(mode!=='flight'||warp||transit||flight.cruise||flight.ch
  launchBolt(launchPosition,vel,{
   missileModel:true,missileIndex:p.secondary,missileKind:spec.kind,
   col:spec.kind==='emp'?'#9aedff':'#ffa664',radius:3.6,damage:spec.damage,shieldDamage:spec.shieldDamage,
-  weaponKind:spec.kind==='emp'?'emp':'explosive',track:spec.tracking,lock:t.id,...(sphereInterceptor(t)?{sphereLockRole:t.expeditionRole}:{}),patrolCrossfire:aimingAtFoundryEnemy(launchPosition,null,spec,t),
+  weaponKind:spec.kind==='emp'?'emp':'explosive',track:spec.tracking,lock:t.id,...(sphereInterceptor(t)?{sphereLockRole:t.expeditionRole}:{}),...(t.lanternHeavy?{lanternHeavyLock:t.outlawRole}:{}),patrolCrossfire:aimingAtFoundryEnemy(launchPosition,null,spec,t),
   disrupt:spec.kind==='disruptor',...flown
  });sound('missile',{kind:spec.kind,pan:slot%2?.36:-.36})
 }
@@ -1100,7 +1100,7 @@ function hurt(e,damage,shieldDamage,kind,playerCredit=true,patrolCrossfire=false
   e.shield=Math.max(e.shield,Math.min(shield,e.maxShield*.1));
  }
  if(e.escortFit)collapseSphereEscortShield(e);
- else if(e.writFit||e.cutterFit)collapseNpcField(e,e.writShield||e.cutterShield);
+ else if(e.writFit||e.cutterFit||e.lanternHeavy)collapseNpcField(e,e.writShield||e.cutterShield||e.lanternHeavy.field);
  if(mineFloor)e.health=Math.max(mineFloor,e.health);
  if(!playerCredit&&(e.foundryWard||e.patrolRole==='ward'&&p.mission?.assault?.rally?.wings&&p.mission.assault.engaged))
   e.health=Math.max(e.health,Math.min(priorHull,e.maxHealth*.099));

@@ -57,6 +57,14 @@ function deployCountermeasure(owner,spec=Hardware.countermeasure[0],rack=null){
  if(spec.cartridge)divertRetailMissiles(decoy);else attractMissiles(decoy);
  burst(decoy.pos,'#dcf9ff',12,35);return decoy;
 }
+function fittedFlareSnapshot(e){
+ return {id:e.id,type:e.flareSpec.id,pos:e.pos.slice(),vel:e.vel.slice(),life:e.life,age:simTime-e.ejectedAt,safe:Math.max(0,e.safeUntil-simTime)};
+}
+function restoreFittedFlare(f,owner){
+ const spec=Hardware.countermeasure.find(h=>h.id===f.type);if(!spec)return;
+ return add('decoy',spec.cartridge,f.pos.slice(),{ownerEntity:owner,flareSpec:spec,vel:f.vel.slice(),life:f.life,
+  coverage:spec.radius,r:4,chance:spec.chance,ejectedAt:simTime-f.age,safeUntil:simTime+f.safe});
+}
 function updateCountermeasure(e,dt){
  const duration=Math.min(dt,Math.max(0,e.life));
  e.life-=dt;
@@ -81,7 +89,7 @@ function updateNpcCountermeasures(e,dt,chance=npcLureChance,sphereEscort=false){
   if(bank.energy<cost)return;
   bank.energy-=cost;
  }
- const rack=sphereEscort?sphereEscortDispenser(e,'countermeasure'):e.writFit||e.cutterFit?iceDispenser(e,'countermeasure'):null;
+ const rack=sphereEscort?sphereEscortDispenser(e,'countermeasure'):e.writFit||e.cutterFit||e.lanternHeavy?iceDispenser(e,'countermeasure'):null;
  e.cmStock--;e.cmCooldown=scripted?5:spec.refire;deployCountermeasure(e,spec,rack);
  if(sphereEscort){e.escortFit.countermeasureFeed=(e.escortFit.countermeasureFeed||0)+1;if(e.scanReport)updateSphereEscortReport(e)}
 }

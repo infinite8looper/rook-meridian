@@ -39,7 +39,7 @@ function updateIceField(e,dt){
 }
 function iceDispenser(e,type){
  const mine=type==='mine',spec=Hardware[type].find(h=>h.id===(mine?'mooring':'spangle'));
- return ordnanceRack(type,{pos:e.pos,direction:V.basis(e.yaw,e.pitch,e.roll),mineFeed:5-e.mineStock,countermeasureFeed:20-e.cmStock},spec,e.model,e.scale,vesselHullMesh(e));
+ return ordnanceRack(type,{pos:e.pos,direction:V.basis(e.yaw,e.pitch,e.roll),mineFeed:(e.lanternHeavy?20:5)-e.mineStock,countermeasureFeed:20-e.cmStock},spec,e.model,e.scale,vesselHullMesh(e),e.lanternHeavy?lanternSeat(e,type):undefined);
 }
 function flyWritMine(e,target,dt){
  e.mineDelay=Math.max(0,(e.mineDelay||0)-dt);

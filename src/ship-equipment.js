@@ -238,9 +238,8 @@ function dampMountAim(state,desired,dt,turret,slot,forwardCos=.5,turnRate=Infini
  const limited=constrainedMountAxis([Math.sin(nextYaw)*Math.cos(nextPitch),Math.sin(nextPitch),Math.cos(nextYaw)*Math.cos(nextPitch)],turret,slot,forwardCos);
  return {yaw:Math.atan2(limited[0],limited[2]),pitch:Math.asin(clamp(limited[1],-1,1)),axis:limited};
 }
-function clearTurretBarrel(state,model,slot,scale,mesh=shipMesh(model)){
- const socket=turretSocket(model,slot,mesh);
- const blocked=axis=>turretHullMask(model,slot,scale,worldWeaponAxis(axis,socket.basis),.76,mesh);
+function clearTurretBarrel(state,model,slot,scale,mesh=shipMesh(model),socket=turretSocket(model,slot,mesh)){
+ const blocked=axis=>turretHullMask(model,slot,scale,worldWeaponAxis(axis,socket.basis),.76,mesh,socket);
  if(!blocked(state.axis))return state;
  const sign=slot%2?-1:1,sin=Math.sin(state.yaw),cos=Math.cos(state.yaw);
  const at=elevation=>[sin*Math.cos(elevation),sign*Math.sin(elevation),cos*Math.cos(elevation)];
@@ -274,8 +273,8 @@ function missileRackFrame(craft=flight){
  const spec=U.secondaries[p.secondary];
  return spec?portableRackFrame(ship().model,craft.pos,craft.direction,pilotHullScale,true,.36,spec,.22,true):hullMissileRack(ship().model,craft.pos,craft.direction,pilotHullScale,true);
 }
-function hullMissileRack(model,pos,direction,scale,side){
- const socket=fixedSocket(model,0,side),surface=mountToWorld(socket.surface,pos,direction,scale);
+function hullMissileRack(model,pos,direction,scale,side,socket=fixedSocket(model,0,side)){
+ const surface=mountToWorld(socket.surface,pos,direction,scale);
  // The mounting shoe follows the keel. The feed rails stay parallel to the thrust axis.
  const right=worldWeaponAxis(socket.basis[0],direction),forward=direction[2];
  const up=V.unit(V.cross(forward,right)),basis=[right,up,forward];
@@ -294,9 +293,9 @@ function missileRackRounds(craft=flight){
  }
  return rounds;
 }
-function ordnanceRack(type,craft=flight,spec=hardwareSpec(type),model=ship().model,scale=pilotHullScale,hull=shipMesh(model)){
+function ordnanceRack(type,craft=flight,spec=hardwareSpec(type),model=ship().model,scale=pilotHullScale,hull=shipMesh(model),socket=fixedSocket(model,0,type,hull)){
  const mesh=Items.hardware(spec,type),size=type==='mine'?.28:.23;
- const socket=fixedSocket(model,0,type,hull),basis=socket.basis.map(a=>worldWeaponAxis(a,craft.direction));
+ const basis=socket.basis.map(a=>worldWeaponAxis(a,craft.direction));
  const foot=mountToWorld(socket.surface,craft.pos,craft.direction,scale);
  // The attachment shoe is the positive-Y face of the dispenser. Its tubes
  // eject aft along the hull axis while the shoe seats against the keel.
@@ -306,17 +305,18 @@ function ordnanceRack(type,craft=flight,spec=hardwareSpec(type),model=ship().mod
  const index=(craft[type+'Feed']||0)%mesh.feedPorts.length;
  return {spec,mesh,center,size,axes,aft,normal:basis[1],outlet:mountToWorld(mesh.feedPorts[index],center,axes,size)};
 }
-function visitFittedShield(r,craft,modelId,craftScale,generator,label=null){
+function visitFittedShield(r,craft,modelId,craftScale,generator,label=null,mount){
  if(generator.frame){
-  const mount=fixedSocket(modelId,0,'shield'),model=Items.hardware(generator,'shield');
+  mount??=fixedSocket(modelId,0,'shield');
+  const model=Items.hardware(generator,'shield');
   const scale=generator.frame==='freight'?.36:.29,foot=mountToWorld(mount.surface,craft.pos,craft.direction,craftScale);
   const basis=mount.basis.map(axis=>worldWeaponAxis(axis,craft.direction));
   const center=V.add(foot,V.mul(basis[1],-contactTree(model).lo[1]*scale-.02));
   r.fitting?.(label);r.mesh('mounted-shield-'+generator.id,()=>model,center,scale,basis);
  }
 }
-function visitFittedThruster(r,craft,modelId,craftScale,boost,label=null){
- const rack=hullMissileRack(modelId,craft.pos,craft.direction,craftScale,'thruster');
+function visitFittedThruster(r,craft,modelId,craftScale,boost,label=null,mount){
+ const rack=hullMissileRack(modelId,craft.pos,craft.direction,craftScale,'thruster',mount);
  const model=Items.hardware(boost,'thruster'),size=.34;
  const center=V.sub(rack.surface,mountToWorld(model.boostFoot,[0,0,0],rack.basis,size));
  r.fitting?.(label);
@@ -366,8 +366,8 @@ function armoredSocket(e,mount){
  return shipMesh(e.model).armoredTransportFixtures?.[mount.slot];
 }
 function npcSocket(e,mount,basis){
- const fixture=armoredSocket(e,mount);
- return {...weaponSocketFrame(e.model,mount.slot,mount.turret,e.pos,basis,e.scale||pilotHullScale,e.prisonBatteries?Landmarks.prisonTransport():undefined,fixture),fixture};
+ const fixture=armoredSocket(e,mount),seat=e.lanternHeavy?lanternSeat(e,mount.key):fixture;
+ return {...weaponSocketFrame(e.model,mount.slot,mount.turret,e.pos,basis,e.scale||pilotHullScale,e.prisonBatteries?Landmarks.prisonTransport():undefined,seat),fixture};
 }
 // The retail gun's +X pitch hinge rises from zero to 90 degrees. A limited
 // yaw joint must travel inside its interval, even across the aft bearing.
@@ -442,7 +442,7 @@ function visitNpcEquipment(e,r,scannedFit=null){
   const b=V.basis(e.yaw,e.pitch,e.roll),socket=freightSocket(e),seat=mountToWorld(socket.seat,e.pos,b,1);
   r.mesh('bow coupler '+socket.length,()=>Landmarks.freightCoupler(socket.length),seat,1,b);
  }
- if(e.launcherIndex!=null&&(e.selvedgeTube||e.torpedoStock>0)){
+ if(!e.lanternHeavy&&e.launcherIndex!=null&&(e.selvedgeTube||e.torpedoStock>0)){
   const tube=starkillerRack(e);
   r.mesh(tube.key,tube.model,tube.pos,.47,tube.basis);
   if(e.torpedoStock>0)r.mesh('selvedge-starkiller-round',()=>Items.projectile(U.secondaries[depotTorpedoIndex]),tube.pos,.34,tube.basis);
@@ -452,19 +452,19 @@ function visitNpcEquipment(e,r,scannedFit=null){
   r.mesh(rack.key,rack.model,rack.pos,.69,rack.basis);
   if(!p.mission?.expeditionState?.salvo?.[e.expeditionRole])r.mesh('rack-missile-torpedo',()=>missileBody('torpedo'),rack.pos,.52,rack.basis);
  }
- if(e.writFit||e.cutterFit){
-  const craft={pos:e.pos,direction:V.basis(e.yaw,e.pitch,e.roll)},generator=Hardware.shield.find(s=>s.frame==='light'&&s.technology===e.shieldType&&s.tier===2);
-  visitFittedShield(r,craft,e.model,e.scale,generator);
-  if(e.cutterFit)visitFittedThruster(r,craft,e.model,e.scale,Hardware.thruster.find(s=>s.id==='yard'));
+ if(e.writFit||e.cutterFit||e.lanternHeavy){
+  const craft={pos:e.pos,direction:V.basis(e.yaw,e.pitch,e.roll)},generator=Hardware.shield.find(s=>s.frame===(e.lanternHeavy?'heavy':'light')&&s.technology===e.shieldType&&s.tier===2);
+  visitFittedShield(r,craft,e.model,e.scale,generator,null,e.lanternHeavy?lanternSeat(e,'shield'):undefined);
+  if(e.cutterFit||e.lanternHeavy)visitFittedThruster(r,craft,e.model,e.scale,Hardware.thruster.find(s=>s.id==='yard'),null,e.lanternHeavy?lanternSeat(e,'thruster'):undefined);
  }
- if(e.escortFit||e.writFit||e.cutterFit)for(const type of e.cutterFit?['countermeasure']:['mine','countermeasure']){
+ if(e.escortFit||e.writFit||e.cutterFit||e.lanternHeavy)for(const type of e.cutterFit?['countermeasure']:['mine','countermeasure']){
   const rack=e.escortFit?sphereEscortDispenser(e,type):iceDispenser(e,type);
   r.mesh('dispenser-'+rack.spec.id,()=>rack.mesh,rack.center,rack.size,rack.axes);
  }
  const launchers=scannedFit?.launchers??npcLauncherMounts(e);
  for(const mount of launchers){
-  if(mount.key==='depotTube'){
-   const rack=starkillerRack(e),spec=U.secondaries[mount.index];r.fitting?.(mount);
+  if(mount.key==='depotTube'||mount.key==='torpedo'){
+   const rack=npcLauncherRack(e,mount.key),spec=U.secondaries[mount.index];r.fitting?.(mount);
    r.mesh(rack.key,rack.model,rack.pos,.47,rack.basis);
    if(e.torpedoStock>0)r.mesh('kiln-starkiller-round',()=>Items.projectile(spec),rack.pos,.34,rack.basis);
    continue;

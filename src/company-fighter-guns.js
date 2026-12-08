@@ -8,9 +8,11 @@ const companyFighterOwners=new Set(['ALG Waste Disposal','Border World Exports',
  'Planetform, Inc.','Independent Miners Guild','Gas Miners Guild']);
 const companyForwardGuns={
  easy:{period:.2,rest:2,angle:7*Math.PI/180,hold:.75},
- medium:{period:.1,rest:1.5,angle:6*Math.PI/180,hold:.5}
+ medium:{period:.1,rest:1.5,angle:6*Math.PI/180,hold:.5},
+ directorate:{period:.1,rest:1.5,burst:2,angle:Math.PI/45,hold:.5,turret:{period:.2,burst:1,rest:2},npcPower:6}
 };
 function companyFighterGrade(e){
+ if(e.lanternHeavy)return 'directorate';
  if(e.mission||!(e.saffronPatrol||e.claimEscort||e.walkerPacket||e.asterTrade==='escort'||e.asterTrade==='wing')||
     !companyFighterOwners.has(e.faction)||!e.gunLoadout?.length||e.turretLoadout?.length)return;
  const hull=U.ships[e.hullIndex]?.registry,level=e.pilotLevel,owner=e.faction;
@@ -30,10 +32,11 @@ function advanceCompanyFighterGuns(e,dt){
   const grade=companyFighterGrade(e);if(!grade)return;
   const profile=companyForwardGuns[grade],slots={},jitter=base=>base*(.5+Math.random());
   for(const mount of npcWeaponMounts(e,true)){
-   const burst=jitter(1.5),rest=jitter(profile.rest),period=jitter(profile.period);
+   const fit=mount.turret?profile.turret:profile;
+   const burst=jitter(fit.burst??1.5),rest=jitter(fit.rest),period=mount.turret?fit.period*(.75+.5*Math.random()):jitter(fit.period);
    slots[mount.key]={burst,rest,period,phase:period*(Math.random()-1)};
   }
-  const longest=Math.max(...e.gunLoadout.map(i=>U.guns[i].range));
+  const longest=Math.max(...[...e.gunLoadout,...(e.turretLoadout||[])].map(i=>U.guns[i].range));
   state=npcWeaponBank(e).company={grade,range:longest*1.1*(.7+.6*Math.random()),slots,hold:0};
  }
  for(const slot of Object.values(state.slots))slot.ready=companyFireTick(slot,false,dt);
@@ -50,7 +53,7 @@ function fireCompanyFighter(e,target,dt){
  if(e.dead||e.cruise||e.cruiseCharge>0||e.docked)return;
  const id=companyTargetKey(target),frame=V.basis(target.yaw||0,target.pitch||0,target.roll||0);
  if(state.hold<=0||state.target!==id){
-  const displaced=companyAimPoint(e,target,target.pos,profile.angle,e.pos,1.1,3);
+  const displaced=companyAimPoint(e,target,target.pos,profile.angle,e.pos,1.1,profile.npcPower??3);
   state.offset=localWeaponAxis(V.sub(displaced,target.pos),frame);
   state.hold=profile.hold;state.target=id;
  }
