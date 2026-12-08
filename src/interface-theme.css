@@ -625,4 +625,15 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .posting-amount{color:#eed2a1;font-variant-numeric:tabular-nums}
 
 #ui.apron-view .panel{display:none}
-#ui.apron-view .apron-return{position:absolute;right:max(1rem,env(safe-area-inset-right));bottom:max(1rem,env(safe-area-inset-bottom));min-height:44px;pointer-events:auto}
+#ui.apron-view .apron-actions{display:flex;gap:.5rem;position:absolute;right:max(1rem,env(safe-area-inset-right));bottom:max(1rem,env(safe-area-inset-bottom));min-height:44px;pointer-events:auto}
+
+#ui .apron-actions[hidden]{display:none}
+.apron-actions button,.apron-inspection button,.apron-inspection select{min-height:44px}
+.apron-inspection{pointer-events:auto;position:absolute;inset:4% 5%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:.55rem;padding:clamp(.6rem,1.5vw,1.2rem);border:1px solid var(--edge);background:#0b1722f7;box-shadow:0 10px 40px #0009}
+.apron-inspection header{display:flex;align-items:center;justify-content:space-between;gap:.4rem;flex-wrap:wrap}
+.apron-inspection h2{margin:0;font-family:var(--display)}
+.apron-inspection select{max-width:100%;color:inherit;background:#142933;font:inherit;border:1px solid var(--edge)}
+.apron-inspection .modelbox{width:100%;height:100%;min-height:0;touch-action:none}
+.apron-inspection>button{justify-self:end}
+
+.apron-part{display:flex;align-items:center;gap:.2rem;max-width:100%}.apron-part select{min-width:0}.apron-part button{min-width:44px}

@@ -1,5 +1,9 @@
 # Rook Meridian handoff
 
+## December 7 · Inspecting the docked ship
+
+From an ordinary landing concourse choose **View apron → Inspect ship**. The turntable uses the current pilot’s fitted guns, turret sockets, launcher load, shield and hull finish. Select a fitting to move the camera to its mount. Close the inspection to return to the same berth. Rebuild the [Ember Rest capture](COPPERFIELD.md) with `npm run previews -- --only ember-rest-gun-inspection --output /tmp/rook-ship-inspection`. The camera clearance and refit checks are in `tests/copperfield-surface.test.mjs`. Ordinary launch and landing cinematics, remaining cockpit controls, and the human-scene review are separate open items.
+
 ## December 7 · Drift-29’s five extraction berths
 
 In the chapter-13 Capstan, take the Drift-31 gate into Drift-29, open the local Ports chart and select Carbon Works Two/Four or Juniper Water Five/Six/Seven. The freight coupling and cutter watch buttons show both ends of the machinery. All five actual approaches and trades, two cold Continues and the independent 54.43 km Carbon Four flight passed. The signed receipts are in `/private/tmp/rook-drift29-survey/receipt.json` and `/private/tmp/rook-peer-carbon-four/receipt.json`. Seven published preview recipes each buy the real cargo before opening the view. The [updated source census and images](POSTGAME-PORTS.md#drift-29-carbon-and-water-works) contain 27 matched freight installations of 57. Drift-31’s four are still open. Repeat `node --test tests/drift29-extractors.test.mjs tests/beryl-extractors.test.mjs` for both cargo sizes, the ten physical gun seats, ownership, receipts, old pilots and post-campaign entry.

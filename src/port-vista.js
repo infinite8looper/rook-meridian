@@ -36,12 +36,109 @@ function toggleApronView(){
  const viewing=ui.classList.toggle('apron-view');
  panel.inert=viewing;
  if(viewing){
-  ui.insertAdjacentHTML('beforeend',button('Return to concourse','apron','smallBtn apron-return'));
+  const inspect=dockVista.parked?button('Inspect ship','aproninspect','smallBtn'):'';
+  ui.insertAdjacentHTML('beforeend','<div class="apron-actions">'+inspect+button('Return to concourse','apron','smallBtn apron-return')+'</div>');
   ui.querySelector('.apron-return').focus({preventScroll:true});
  }else{
-  ui.querySelector('.apron-return')?.remove();
+  ui.querySelector('.apron-actions')?.remove();
   panel.querySelector('[data-action="apron"]')?.focus({preventScroll:true});
  }
+}
+// Measure fittings in the same metre coordinate system and pose used on the pad.
+function apronInspectionParts(craft){
+ const group=label=>({label,lo:[Infinity,Infinity,Infinity],hi:[-Infinity,-Infinity,-Infinity],corners:[]});
+ const whole=group('Entire ship');
+ const groups=[whole];let current=whole;
+ function include(mesh,pos,scale,basis){
+  const {lo,hi}=contactTree(mesh);
+  for(const x of [lo[0],hi[0]])for(const y of [lo[1],hi[1]])for(const z of [lo[2],hi[2]]){
+   const point=mountToWorld([x,y,z],pos,basis,scale);
+   whole.corners.push(point);if(current!==whole)current.corners.push(point);
+   for(let k=0;k<3;k++){
+    whole.lo[k]=Math.min(whole.lo[k],point[k]);whole.hi[k]=Math.max(whole.hi[k],point[k]);
+    current.lo[k]=Math.min(current.lo[k],point[k]);current.hi[k]=Math.max(current.hi[k],point[k]);
+   }
+  }
+ }
+ include(shipMesh(ship().model),craft.pos,pilotHullScale,craft.direction);
+ visitPlayerEquipment(craft,{
+  fitting(label,mount){
+   const item=mount&&(mount.key==='launcher'?U.secondaries:U.guns)[mount.index];
+   current=group(item?label+' · '+item.name:label);groups.push(current);
+  },
+  mesh(key,make,pos,scale,basis){include(make(),pos,scale,basis)}
+ });
+ return groups.map(({label,lo,hi,corners})=>{
+  const center=V.mul(V.add(lo,hi),.5);
+  const orbitEnvelope=corners.map(([x,y,z])=>({low:y-center[1],high:y-center[1],radius:Math.hypot(x-center[0],z-center[2])}));
+  return {label,center,orbitEnvelope};
+ });
+}
+function openApronInspection(){
+ const v=dockVista,actions=ui.querySelector('.apron-actions');
+ if(!v?.parked||!actions||counter.view?.apron||!ui.classList.contains('apron-view'))return;
+ const craft={pos:[0,0,0],direction:v.parked.direction},parts=apronInspectionParts(craft);
+ const previous={heading:counter.heading,tilt:counter.tilt,zoom:counter.zoom,spin:counter.spin};
+ const forward=craft.direction[2];
+ Object.assign(counter,{heading:Math.atan2(forward[0],forward[2])+.92,tilt:.36,zoom:1,spin:false});
+ const options=parts.map((part,i)=>'<option value="'+i+'">'+esc(part.label)+'</option>').join('');
+ actions.hidden=true;
+ ui.insertAdjacentHTML('beforeend','<section class="apron-inspection" aria-label="Ship inspection"><header><h2>'+esc(ship().name)+'</h2><div class="apron-part">'+button('‹','aproninspect:prev','smallBtn','Previous fitting')+'<select aria-label="Inspect a fitting">'+options+'</select>'+button('›','aproninspect:next','smallBtn','Next fitting')+'</div></header>'+modelViewerControls('Hangar inspection')+button('Back to apron','aproninspect:back','smallBtn')+'</section>');
+ const section=ui.querySelector('.apron-inspection'),el=section.querySelector('.modelbox');
+ attachModelCanvas(el);
+ if(modelRenderer.cache.size>6)modelRenderer.clearMeshes();
+ bindModelControls(el);
+ const cv=counter.view={el,apron:v,craft,parts,part:parts[0],previous};
+ const select=section.querySelector('select');
+ select.onkeydown=e=>{if(e.code==='Escape'){e.preventDefault();e.stopPropagation();closeApronInspection()}};
+ select.onchange=()=>{
+  cv.part=parts[select.selectedIndex];counter.zoom=1;counter.spin=false;
+  section.querySelector('[data-action="orbit:spin"]').textContent='▷';
+  if(cv.part!==parts[0]){
+   const outside=V.unit(V.sub(cv.part.center,parts[0].center));
+   counter.heading=Math.atan2(outside[0],outside[2]);
+   counter.tilt=clamp(Math.asin(outside[1]),-1.37,1.37);
+  }
+  viewerFrame(0);
+ };
+ viewerFrame(0);el.focus({preventScroll:true});
+}
+function changeApronPart(step){
+ const select=ui.querySelector('.apron-inspection select');if(!select)return;
+ select.selectedIndex=(select.selectedIndex+step+select.length)%select.length;
+ select.onchange();
+}
+function closeApronInspection(){
+ if(!counter.view?.apron)return;
+ Object.assign(counter,counter.view.previous,{view:null});
+ ui.querySelector('.apron-inspection')?.remove();
+ const actions=ui.querySelector('.apron-actions');
+ if(actions){actions.hidden=false;actions.querySelector('[data-action="aproninspect"]')?.focus({preventScroll:true})}
+}
+function apronInspectionCamera(cv){
+ const {craft,part}=cv;
+ const ct=Math.cos(counter.tilt);
+ let range=inspectionRange({el:cv.el,orbitEnvelope:part.orbitEnvelope,orbitCenterY:0},ct);
+ const ray=[Math.sin(counter.heading)*ct,Math.sin(counter.tilt),Math.cos(counter.heading)*ct];
+ if(part!==cv.parts[0]){
+  // Approach the selected fitting from outside. A turn under the wing must
+  // keep the lens clear of the belly even when the fitting disappears behind it.
+  const hull=shipMesh(ship().model),extent=contactTree(hull).radius*pilotHullScale+dist(part.center,craft.pos)+1;
+  const start=V.add(part.center,V.mul(ray,extent));
+  const hit=orientedMeshContact(hull,craft.pos,craft.direction,pilotHullScale,start,V.mul(ray,-1),extent);
+  if(hit)range=Math.max(range,extent-hit.distance+.36);
+ }
+ return lookAt(V.add(part.center,V.mul(ray,range)),part.center,.84);
+}
+function renderApronInspection(cv){
+ const r=modelRenderer,{craft,apron}=cv,cam=apronInspectionCamera(cv),eye=cam.eye;
+ cam.closeupDetail=true;
+ const side=apron.plan.mirror?-1:1,light={pos:V.add(eye,[side*-8,15,-3]),directional:true};
+ r.apronProbe=apronReflection(apron);r.roomPlate=apron.plan.plate;r.roomLight=side*(apron.plan.surface?2:1);
+ r.begin(cam,null,'#778998',prefs.quality,null,light,1,apron.surfaceLights);
+ drawShip(ship().model,craft.pos,pilotHullScale,craft.direction,ship().livery||null,0,r,false,false,worldClock,null,pilotHullFinish());
+ visitPlayerEquipment(craft,r);r.finish();
+ r.apronProbe=null;r.roomPlate=null;r.roomLight=0;
 }
 function portApronCamera(port,plan){
  if(plan.surface&&port.texture==='dyson')return {eye:[0,0,0],basis:V.basis(plan.face*2*Math.PI,.08,0),fov:1.03};

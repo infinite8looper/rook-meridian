@@ -68,3 +68,21 @@ test('apron glazing sees the horizon ahead, the wall behind and a continuous ref
  assert.ok(run('sample(0,32).every((n,i)=>Math.abs(n-sample(127,32)[i])<=4)'));
  assert.ok(run('pixels.every((n,i)=>i%4!==3||n===255)'));
 });
+
+test('apron inspection follows fitted guns after refit and keeps the orbit camera outside the hull',()=>{
+ const {run}=game();
+ run(`p=newPilot('free');p.system='Stuttgart';p.port='Baden-Baden';spawnLocal();
+ const craft={pos:[0,0,0],direction:V.basis(.98)},first=apronInspectionParts(craft);
+ const next=U.guns.findIndex((g,i)=>i!==p.gun&&!g.turret);p.mounts=[next,next];
+ const parts=apronInspectionParts(craft),cv={craft,parts,part:parts[1],el:{clientWidth:390,clientHeight:650}};
+ const hull=shipMesh(ship().model);
+ function clearsHull(){
+  const eye=apronInspectionCamera(cv).eye,delta=V.sub(eye,cv.part.center),axis=V.unit(delta);
+  const start=V.add(eye,V.mul(axis,200));
+  return !orientedMeshContact(hull,craft.pos,craft.direction,pilotHullScale,start,V.mul(axis,-1),200.01);
+ }`);
+ assert.ok(run("first[1].label.startsWith('Gun 1 · ')&&parts[1].label==='Gun 1 · '+U.guns[next].name&&parts[2].label==='Gun 2 · '+U.guns[next].name"));
+ assert.ok(run('dist(parts[1].center,parts[2].center)>.1'));
+ assert.ok(run(`parts.every(part=>{cv.part=part;counter.zoom=1.85;return [-.9,0,.8].every(tilt=>{
+  counter.tilt=tilt;return Array.from({length:12},(_,i)=>i*Math.PI/6).every(yaw=>{counter.heading=yaw;return clearsHull()})})})`));
+});

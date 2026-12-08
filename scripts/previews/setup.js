@@ -75,7 +75,12 @@ async function preparePreview(scene){
    ui.querySelector('[data-action="apron"]').click();
    if(!ui.classList.contains('apron-view'))throw Error('Apron control did not open');
   }
-  paint=renderPortVista;
+  if(scene.inspectMount){
+   ui.querySelector('[data-action="aproninspect"]').click();
+   ui.querySelector('[data-action="aproninspect:next"]').click();
+   if(!counter.view?.part.label.startsWith('Gun 1 · '))throw Error('Expected the fitted first gun');
+   paint=()=>{renderPortVista();viewerFrame(0)};
+  }else paint=renderPortVista;
  }else if(scene.kind==='projectorLaunch'){
   p=newPilot('free');p.system='New York';p.port='Pittsburgh';p.hearthSurvey=1;
   spawnLocal();flight.view='cockpit';stationPage('concourse');

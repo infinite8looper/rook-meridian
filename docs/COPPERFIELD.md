@@ -30,6 +30,8 @@ The foreground water moves independently below the nearest seawall. Across captu
 
 At Ember Rest the parked canopy reflects the resort horizon when its surface faces the opening. Turning around the craft brings the darker interior lining into the reflection. Both WebGL and Canvas use the same directional map. The Canvas renderer samples once per glass triangle, so sharp reflections can appear faceted up close. The drive covers use a mipmapped metal sheet in WebGL to reduce shimmer at a distance.
 
+Choose **View apron → Inspect ship** to examine the hull and its installed fittings. Use the arrows beside **Entire ship** or choose a fitting by name. Drag to orbit, pinch or scroll to zoom, and use **Back to apron** to return to the same berth. The view uses the pilot’s finish, equipped weapons, and loaded rounds. [Waylark gun inspection, captured in game](https://infinite8looper.github.io/rook-meridian/previews/ember-rest-gun-inspection.webp)
+
 In compiled Chrome, a pilot took the constructed gate, selected the inbound lane with F3, saved mid-ride, reopened with Continue, then flew from its last relay and docked using F3. On each ride the selected contact, position, velocity and lane clock resumed exactly. The comparison cruise used the same starter hull, from rest on a parallel line 440 m above the relays. Timing measures the time to cross the far relay’s plane, including cruise charge.
 
 | Native flight | Relay length | Lane | Manual cruise |
