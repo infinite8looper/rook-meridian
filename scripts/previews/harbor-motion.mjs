@@ -96,6 +96,9 @@ function verifyWaterlinePatch(movie,dir,rect,off,minimum,label,on='wake-on.png',
    '-frames:v','1','-vf','crop='+rect,'-pix_fmt','gray','-f','rawvideo','pipe:1'],{timeout:30000});
  }
  const wet=waterline(path.join(dir,on)),dry=waterline(path.join(dir,off)),film=waterline(movie,time);
+ const [width,height]=rect.split(':').map(Number);
+ if([wet,dry,film].some(patch=>patch.length!==width*height))
+  throw Error('Incomplete '+label+' comparison at '+time+' seconds');
  let visible=0,wetError=0,dryError=0;
  for(let i=0;i<wet.length;i++){
   if(Math.abs(wet[i]-dry[i])<5)continue;
