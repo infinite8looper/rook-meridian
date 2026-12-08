@@ -1,6 +1,6 @@
 'use strict';
 const tractorReach=1500,tractorReachSpeed=2000,tractorColor='#b3b3ff';
-const looseCargoFields=['good','amount','cargoAge','repairSupply','equipmentIndex','weaponWear','furnaceVein','frontierPrize','rellTurret','blastHitPoints','dallasTow'];
+const looseCargoFields=['good','amount','cargoAge','repairSupply','equipmentIndex','weaponWear','furnaceVein','frontierPrize','rellTurret','blastHitPoints','dallasTow','scavengerSeekers'];
 function ordinarySalvage(e){
  return e?.kind==='salvage'&&!e.mission&&e.burialSlot===undefined&&
   (!!e.good||Number.isInteger(e.equipmentIndex)||!!e.repairSupply);
@@ -19,7 +19,6 @@ const enamelByGood=new Map(Object.entries(looseCasePaint).flatMap(([color,names]
 function looseCaseFinish(e){return (e.caseFinish??e.id)&7}
 function looseCaseBasis(finish,t){return V.basis(t*.22+finish*.72,.5,finish*.17)}
 function drawLooseCase(e,r,t,range){
- if(e.dallasTow)drawDallasTractor(e,r);
  const enamel=e.repairSupply?'#808993':enamelByGood.get(e.good)||'#858064';
  const finish=looseCaseFinish(e);
  const distant=range>150,basis=looseCaseBasis(finish,t);

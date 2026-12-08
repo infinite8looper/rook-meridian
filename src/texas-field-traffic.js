@@ -77,22 +77,26 @@ function updateDallasScavengers(dt){
    if(!parcel||dist(socket,parcel.pos)>tractorReach||!demandHoldSpace(e))continue;
    parcel.dallasTow={slot:e.patrolSlot,reach:0,haul:null};
   }
-  const pull=parcel.dallasTow,gap=dist(socket,parcel.pos);
-  if(gap>tractorReach||parcel.tractor){delete parcel.dallasTow;continue}
-  let time=dt;
-  if(pull.haul===null){
-   const reachTime=Math.max(0,gap-pull.reach)/tractorReachSpeed;
-   if(reachTime>time){pull.reach+=time*tractorReachSpeed;continue}
-   time-=reachTime;pull.haul=1;
-  }
-  const step=Math.min(time,pull.haul);
-  parcel.pos=V.mix(parcel.pos,socket,pull.haul?step/pull.haul:1);pull.haul-=step;
-  if(pull.haul<=1e-9){takeDemandParcel(e,parcel);delete parcel.dallasTow;save()}
+  advanceScavengerTow(e,parcel,socket,dt,takeDemandParcel);
  }
+}
+function advanceScavengerTow(e,parcel,socket,dt,transfer){
+ const pull=parcel.dallasTow,gap=dist(socket,parcel.pos);
+ if(gap>tractorReach||parcel.tractor){delete parcel.dallasTow;return}
+ let time=dt;
+ if(pull.haul===null){
+  const reachTime=Math.max(0,gap-pull.reach)/tractorReachSpeed;
+  if(reachTime>time){pull.reach+=time*tractorReachSpeed;return}
+  time-=reachTime;pull.haul=1;
+ }
+ const step=Math.min(time,pull.haul);
+ parcel.pos=V.mix(parcel.pos,socket,pull.haul?step/pull.haul:1);pull.haul-=step;
+ if(pull.haul<=1e-9){transfer(e,parcel);delete parcel.dallasTow;save()}
 }
 function drawDallasTractor(e,r){
  if(!e.dallasTow)return;
- const owner=world.find(q=>q.patrolFleet==='junker'&&q.patrolSlot===e.dallasTow.slot&&!q.dead);
+ const {slot,route}=e.dallasTow;
+ const owner=world.find(q=>q.patrolSlot===slot&&(route?q.saffronPatrol===route:q.patrolFleet==='junker')&&!q.dead);
  if(!owner)return;
  const socket=mountToWorld(fixedSocket(owner.model,0,'tractor').surface,owner.pos,V.basis(owner.yaw,owner.pitch,owner.roll),owner.scale);
  const pull=e.dallasTow,gap=dist(socket,e.pos);

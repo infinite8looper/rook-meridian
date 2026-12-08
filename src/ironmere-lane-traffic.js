@@ -125,6 +125,7 @@ function placeIronmereLaneGroup(request,route,sites,count){
 }
 function ironmereTradeTicket(zone,draw){
  const w=zone.weights;
+ if(p.ironmereScavengerSurvey&&ironmereScavengerRoutes.has(zone)&&draw>=w[0]+w[1]&&draw<w[0]+w[1]+w[2])return 'scavenger';
  if(ironmereMiningAssaults.has(zone))return p.ironmereMiningAssaultSurvey&&draw>=w[0]&&draw<w[0]+w[1]?'assault':null;
  if(zone.huntField)return p.ironmereFieldHuntSurvey&&draw>=w[0]&&draw<w[0]+w[1]?'assault':null;
  if(zone.defenseFirst&&p.ironmereHoleHuntSurvey&&ironmereGuildHunts.has(zone)&&draw>=w[0]&&draw<w[0]+w[1])return 'assault';
@@ -150,6 +151,10 @@ function drawIronmereLaneTraffic(request,state,maxShips=1){
  let created=0;
  while(created<maxShips){
   const kind=ironmereTradeTicket(z,Math.random()*sum);if(!kind)break;
+  if(kind==='scavenger'){
+   if(!drawNewgateWing(request,null,state,ironmereScavengerRoute(z)))break;
+   created++;continue;
+  }
   if(kind==='defend'||kind==='assault'){
    const count=kind==='defend'?drawIronmereWatch(request,state):drawNewgateWing(request,null,state,ironmereAreaAssaultRoute(z));
    if(!count)break;
