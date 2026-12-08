@@ -13,7 +13,7 @@ function keyFlight(code,e){
  if(activeSphereFilm()){if(code==='F1')openPage('pause');else if(code==='Escape'||code==='Enter')leaveFlightBroadcast();return}
  if((code==='F7'||code==='F8')&&p.policeWatch?.order?.phase==='demand'){e.preventDefault?.();respondPoliceOrder(code==='F7'?'drop':'decline');return}
  if(code==='Escape'&&flightBroadcastName()){leaveFlightBroadcast();return}
- switch(code){case 'BracketLeft':acknowledgeAftWarning();break;case 'Backslash':checkProjector();break;case 'Escape':if(transit||flight.auto||flight.cruise||flight.charge||currentManeuver()==='dock')manualFlight();else openPage('pause');break;case 'F1':openPage('pause');break;case 'Slash':openPage('manual');break;case 'KeyM':case 'F6':openPage('map');break;case 'KeyL':openPage('contacts');break;case 'KeyN':missionTarget();break;case 'KeyT':case 'KeyR':
+ switch(code){case 'Backspace':toggleFlightPanels('both');break;case 'BracketLeft':acknowledgeAftWarning();break;case 'Backslash':checkProjector();break;case 'Escape':if(transit||flight.auto||flight.cruise||flight.charge||currentManeuver()==='dock')manualFlight();else openPage('pause');break;case 'F1':openPage('pause');break;case 'Slash':openPage('manual');break;case 'KeyM':case 'F6':openPage('map');break;case 'KeyL':openPage('contacts');break;case 'KeyN':missionTarget();break;case 'KeyT':case 'KeyR':
   if(e.shiftKey){keys.delete('ShiftLeft');keys.delete('ShiftRight')}
   findTarget(code==='KeyR',e.shiftKey?-1:code==='KeyR'?0:1);break;
  case 'Period':findTarget(true,1);break;case 'Delete':clearFlightTarget();break;case 'KeyQ':secondary();break;case 'KeyB':if(e.shiftKey){keys.delete('ShiftLeft');keys.delete('ShiftRight')}collect(!!e.shiftKey);break;case 'KeyE':interact();break;case 'F2':pilotCommand('goto');break;case 'F3':pilotCommand('dock');break;case 'F4':pilotCommand('wing');break;case 'KeyC':pilotCommand('cruise');break;case 'KeyW':if(e.shiftKey){keys.delete('ShiftLeft');keys.delete('ShiftRight');pilotCommand('cruise')}break;
@@ -22,11 +22,14 @@ function keyFlight(code,e){
  if(/^Digit[1-9]$/.test(code))toggleWeapon((e.shiftKey?'t':'')+(Number(code.slice(-1))-1));}
 
 }
-document.addEventListener('keydown',e=>{if($('#aboutDialog[open]')||e.target?.matches?.('input,textarea,select')||e.target?.closest?.('.flight-console button,.police-demand button')&&['Space','Enter'].includes(e.code)||e.metaKey||e.ctrlKey||e.altKey)return;let code=e.code;
+document.addEventListener('keydown',e=>{if($('#aboutDialog[open]')||e.target?.matches?.('input,textarea,select')||e.target?.closest?.('.flight-console button,.police-demand button,.targetpanel button,.gear button')&&['Space','Enter'].includes(e.code)||e.metaKey||e.ctrlKey||e.altKey)return;let code=e.code;
  // Tab moves between broadcast controls. A focused button handles Enter or
  // Space itself, while an unfocused Enter keeps the finale's skip shortcut.
  if(mode==='flight'&&(code==='Tab'||['Enter','Space'].includes(code)&&e.target?.closest?.('.flight-broadcast button'))&&flightBroadcastName())return;
- if(mode==='flight'){if(/^Numpad[0-9]$/.test(code)||code==='Backquote'||['Tab','Space','Escape','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','F1','F2','F3','F4','F5','F6'].includes(code))e.preventDefault();keys.add(code);stick.active=false;if(!e.repeat){AudioDeck.unlock();keyFlight(code,e)}}
+ if(code==='Backspace'&&mode==='menu'&&['map','contacts','targetstatus','cargo','log','notebook','recorder'].includes(page)&&stack.includes('flight')){
+  e.preventDefault();if(!e.repeat){stack.splice(stack.lastIndexOf('flight'));enterFlight(true,true);toggleFlightPanels('both')}return;
+ }
+ if(mode==='flight'){if(/^Numpad[0-9]$/.test(code)||code==='Backquote'||['Backspace','Tab','Space','Escape','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','F1','F2','F3','F4','F5','F6'].includes(code))e.preventDefault();keys.add(code);stick.active=false;if(!e.repeat){AudioDeck.unlock();keyFlight(code,e)}}
  else if(mode==='approach'){if(code==='Escape'||code==='Enter'){e.preventDefault();finishApproach()}}else if(mode==='cine'){if(code==='Enter'||code==='Space'||code==='Escape'){e.preventDefault();if(!e.repeat)advanceScene(code==='Escape')}}
  else if(code==='Escape'){e.preventDefault();if(!e.repeat)back()}else if(['ArrowDown','ArrowRight','ArrowLeft','ArrowUp'].includes(code)){e.preventDefault();moveMenu(['ArrowUp','ArrowLeft'].includes(code)?-1:1)}else if(code==='Enter'&&!items().includes(document.activeElement)){e.preventDefault();focusedClick()}
 });

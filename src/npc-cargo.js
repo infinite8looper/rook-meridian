@@ -48,18 +48,22 @@ function scanShip(e){
   });
  }
  if(e.siltRole||e.shelfRole||e.walkerPacket||e.claimEscort)inspectPatrolStores(e,e.walkerPacket||e.claimEscort?'mooring':e.shelfMineType||siltFleets[e.siltRole].mine);
+ if(e.writFit)inspectPatrolStores(e,'mooring');
  if(e.depotTube)e.scanReport.magazines=e.torpedoStock+' × '+cartridges.get('launcher/'+depotTorpedoIndex).name;
  if(e.saffronPatrol){
   inspectPatrolStores(e,'mooring');const route=currentPatrolRoute(e.saffronPatrol);
   e.scanReport.destination=route.area?furnaceAreaLabel(route.area):route.name+' · leg '+(e.patrolLeg+1)+'/'+route.legs.length;
   e.scanReport.activity=route.area?({scavenger:'Working the wreck field',scout:'Scouting',hunterScout:'Scouting'})[route.kind]||(e.patrolPlace?'Area wing':'Area leader'):e.patrolPlace?'Patrol wing':'Patrol leader';
-  if(e.newgateDuty){e.scanReport.ship=e.vesselClass;e.scanReport.role=e.newgateDuty==='scout_job'?'Channel scout':e.patrolPlace?'Prison defense wing':'Prison defense leader';e.scanReport.activity=e.npcPort?'Berth · '+e.npcPort.phase:e.scanReport.role}
+  if(e.newgateDuty){e.scanReport.ship=e.vesselClass;e.scanReport.role=e.newgateDuty==='scout_job'?'Channel scout':(route.defenseArea?'Local':'Prison')+(e.patrolPlace?' defense wing':' defense leader');e.scanReport.activity=e.npcPort?'Berth · '+e.npcPort.phase:e.scanReport.role}
+  else if(e.ironmereAssault){e.scanReport.ship=e.vesselClass;e.scanReport.role=(e.ironmereHunter?'Guild assault':'Mining patrol')+(e.patrolPlace?' wing':' leader');e.scanReport.activity=e.fleeing?'Breaking off':e.ironmereEngaged?'Engaging a contact':'Searching '+route.area.label}
   else if(route.freightKind&&e.cedarHaul)describeIronmereConvoy(e,route);
   else if(e.cedarHaul){e.scanReport.ship=e.vesselClass;e.scanReport.role=e.cedarHaul.job==='transport'?'Mining freight transport':'Mining convoy escort';e.scanReport.destination=e.cedarHaul.to;e.scanReport.activity=e.npcPort?'Berth · '+e.npcPort.phase:'Mining freight path'}
   else if(route.aldrinDuty)describeAldrinPilot(e,route);
   else if(e.hudsonOrder){
    e.scanReport.ship=e.vesselClass;
-   e.scanReport.role=({freighter:'Freighter pilot',transport:'Transport pilot',escort_leader:'Escort leader',escort:'Trade escort'})[e.hudsonOrder.job];
+   const roles={custody:'Armored prisoner transfer',armored:'Armored freight pilot',freighter:'Freighter pilot',transport:'Transport pilot',escort_leader:'Escort leader',
+    escort:route.freightKind==='custody'?'Custody escort':'Trade escort'};
+   e.scanReport.role=roles[e.hudsonOrder.job];
    e.scanReport.destination=hudsonGateActor(e)?.name;e.scanReport.activity=e.npcLane?'Trade lane':e.npcPort?'Berth · '+e.npcPort.phase:'Trading';
   }else if(route.hole&&e.thetaJob){
    e.scanReport.role=({trader_job:'Independent trader',freighter_job:'Freight pilot',escort_leader_job:'Escort leader',escort_job:'Trade escort'})[e.thetaJob];
@@ -113,7 +117,9 @@ function scanShip(e){
   e.scanReport.cargo[disposalItem(step())]=1;
   if(step().variant===1)e.scanReport.cargo.Pharmaceuticals=(e.scanReport.cargo.Pharmaceuticals||0)+1;
  }
+ if(e.evacTransport&&Models.names[e.model]==='Armored Transport')Object.assign(e.scanReport,{ship:'Armored survey lighter',role:'Evacuation transport'});
  observeContact(e,'Ship scan');
+ if((e.claimArmored||e.evacTransport||e.custodyCarrier)&&Models.names[e.model]==='Armored Transport')recordScannedVessel(e,e.hullIndex,p.system);
  if(e.huntRole==='freight0'&&reachPatrol())e.scanReport.locator='Verdant Reach tug · one short pulse, two long';
  for(const m of weapons)observeWare('gun',m.index,'Ship scan');
  for(const name of Object.keys(e.scanReport.cargo))observeCargo(name,'Cargo scan');

@@ -197,12 +197,12 @@ function fixedSocket(model,slot,launcher=false,mesh=shipMesh(model)){
 function mountToWorld(local,pos,basis,scale){return V.add(pos,V.add(V.mul(basis[0],local[0]*scale),V.add(V.mul(basis[1],local[1]*scale),V.mul(basis[2],local[2]*scale))))}
 function weaponSocketFrame(model,slot,turret,pos,basis,scale,mesh,mountedSocket){
  const body=mesh||shipMesh(model),socket=mountedSocket||(turret?turretSocket(model,slot,body):fixedSocket(model,slot,false,body));
- const shoe=gunShoeCasting(body,socket,scale,socket.ventral||turret&&slot%2===1),deck=mountToWorld(socket.surface,pos,basis,scale);
+ const shoe=gunShoeCasting(body,socket,scale,socket.ventral||turret&&!socket.bore&&slot%2===1),deck=mountToWorld(socket.surface,pos,basis,scale);
  // The socket is the barrel pivot. The underside of the mount sits on the deck.
  return {shoe,anchor:V.add(deck,V.mul(worldWeaponAxis(socket.normal,basis),.19+(shoe?.rise||0))),basis:socket.basis.map(axis=>worldWeaponAxis(axis,basis))};
 }
-function turretHullMask(model,slot,scale,localAxis,distance=Infinity,mesh=shipMesh(model)){
- const socket=turretSocket(model,slot,mesh),shoe=gunShoeCasting(mesh,socket,scale,slot%2===1);
+function turretHullMask(model,slot,scale,localAxis,distance=Infinity,mesh=shipMesh(model),socket=turretSocket(model,slot,mesh)){
+ const shoe=gunShoeCasting(mesh,socket,scale,!socket.bore&&slot%2===1);
  const pivot=V.add(socket.surface,V.mul(socket.normal,(.19+(shoe?.rise||0))/scale));
  return !!meshContact(mesh,pivot,localAxis,distance/scale);
 }
@@ -359,7 +359,29 @@ function drawRocketPlume(r,pos,axis,mesh,size,kind,burn){
  r.beam(mid,end,ion?'#6898c7':'#c27558',size*.09*burn);
  r.glow(nozzle,ion?'#d2f5ff':'#fff2c7',size*(heavy?4:3)*burn);
 }
-function npcSocket(e,mount,basis){return weaponSocketFrame(e.model,mount.slot,mount.turret,e.pos,basis,e.scale||pilotHullScale,e.prisonBatteries?Landmarks.prisonTransport():undefined)}
+function armoredSocket(e,mount){
+ if(!mount.turret||e.prisonBatteries||Models.names[e.model]!=='Armored Transport')return null;
+ return shipMesh(e.model).armoredTransportFixtures?.[mount.slot];
+}
+function npcSocket(e,mount,basis){
+ const fixture=armoredSocket(e,mount);
+ return {...weaponSocketFrame(e.model,mount.slot,mount.turret,e.pos,basis,e.scale||pilotHullScale,e.prisonBatteries?Landmarks.prisonTransport():undefined,fixture),fixture};
+}
+// The retail gun's +X pitch hinge rises from zero to 90 degrees. A limited
+// yaw joint must travel inside its interval, even across the aft bearing.
+function armoredTurretAim(fixture,state,desired,dt,rate=Math.PI/2){
+ const yaw=Math.atan2(desired[0],desired[2]),pitch=Math.asin(clamp(desired[1],-1,1));
+ const unlimited=fixture.maxYaw-fixture.minYaw>=Math.PI*2-.00001;
+ const target=unlimited?yaw:clamp(yaw,fixture.minYaw,fixture.maxYaw);
+ const last=state?.armoredSeat?state:null,oldYaw=last?.yaw??0,oldPitch=last?.pitch??0;
+ const step=rate*Math.max(0,dt),delta=unlimited?normAngle(target-oldYaw):target-oldYaw;
+ const y=normAngle(oldYaw+clamp(delta,-step,step)),p=oldPitch+clamp(clamp(pitch,0,Math.PI/2)-oldPitch,-step,step);
+ return {armoredSeat:true,yaw:y,pitch:p,axis:[Math.sin(y)*Math.cos(p),Math.sin(p),Math.cos(y)*Math.cos(p)]};
+}
+function armoredArcAllows(fixture,local){
+ const yaw=Math.atan2(local[0],local[2]);
+ return local[1]>=-1e-6&&yaw>=fixture.minYaw-1e-6&&yaw<=fixture.maxYaw+1e-6;
+}
 function renderNpcEquipment(e,r=renderer){
  if(e.structure||e.capital)return;
  const range=dist(r.cam.eye,e.pos);
@@ -414,7 +436,7 @@ function visitNpcEquipment(e,r,scannedFit=null){
  if(cedarGunLayout(e)){if(e.cedarMissileBattery)visitCedarMissileTurrets(e,r);visitCedarGunTurrets(e,r);return}
  if(e.caseWing&&surveyedPursuit())drawWardRail(r,e);
  if(e.claimTrain)visitFreightPanels(e,r);
- if(e.claimTrain&&!e.claimArmored||e.asterTrade==='transport'){
+ if(e.claimTrain&&!e.claimArmored||e.asterTrade==='transport'||e.hudsonOrder?.job==='transport'&&e.hudsonOrder.freight){
   const b=V.basis(e.yaw,e.pitch,e.roll),socket=freightSocket(e),seat=mountToWorld(socket.seat,e.pos,b,1);
   r.mesh('bow coupler '+socket.length,()=>Landmarks.freightCoupler(socket.length),seat,1,b);
  }
@@ -428,8 +450,8 @@ function visitNpcEquipment(e,r,scannedFit=null){
   r.mesh(rack.key,rack.model,rack.pos,.69,rack.basis);
   if(!p.mission?.expeditionState?.salvo?.[e.expeditionRole])r.mesh('rack-missile-torpedo',()=>missileBody('torpedo'),rack.pos,.52,rack.basis);
  }
- if(e.escortFit)for(const type of ['mine','countermeasure']){
-  const rack=sphereEscortDispenser(e,type);
+ if(e.escortFit||e.writFit)for(const type of ['mine','countermeasure']){
+  const rack=e.writFit?writDispenser(e,type):sphereEscortDispenser(e,type);
   r.mesh('dispenser-'+rack.spec.id,()=>rack.mesh,rack.center,rack.size,rack.axes);
  }
  const launchers=scannedFit?.launchers??npcLauncherMounts(e);
@@ -464,6 +486,6 @@ function visitNpcEquipment(e,r,scannedFit=null){
   }
  }
  r.fitting?.(mount);
- renderArticulatedWeapon(mount.index,pose.anchor,pose.axis,pose.center,pose.socketBasis,mount.turret&&mount.slot%2===1,r,pose.shoe);if(age>=0&&age<.09)r.glow?.(pose.muzzle,spec.color,1.4*(1-age/.09));
+ renderArticulatedWeapon(mount.index,pose.anchor,pose.axis,pose.center,pose.socketBasis,mount.turret&&mount.slot%2===1&&!pose.fixture,r,pose.shoe);if(age>=0&&age<.09)r.glow?.(pose.muzzle,spec.color,1.4*(1-age/.09));
  }
 }

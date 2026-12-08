@@ -1410,6 +1410,8 @@ Object.assign(VoiceBank.clips,{
   "Mair Bell\nWrit Seven, you\u2019re inside our markers. Last winter you took my tow pilot with a paying passenger aboard. You can go home empty today.": "assets/voices/9ee7404538c74e4d1f9f.mp3",
   "Writ Seven\nYou have my receipt for that pilot, Bell. There\u2019s money here for both of us if you stand aside.": "assets/voices/f8ca3ec92601b7187804.mp3",
   "Mair Bell\nI had to tell his little girl where he\u2019d gone. Cutters, break them off those two ships.": "assets/voices/08881db1a30f0a978f50.mp3",
+  "Kade\nMy scope\u2019s clear.": "assets/voices/1a09a1413ad782a15df6.mp3",
+  "Mair Bell\nThe Navy still lists our shaft as flooded. We take ships through the old lift. You can work on your engines there in peace.": "assets/voices/adc1a80bf45b5b2f0114.mp3",
   "Mair Bell\nSet a course for Lantern Anchor. Come in behind me so the lookout can count us. We have a press for that bent seat.": "assets/voices/6519e357a6dff916e831.mp3",
   "Mair Bell\nYou can keep your sidearm. Could one of you hold this bolt while I get the socket on it?": "assets/voices/b52773cc7a524d6cbb71.mp3",
   "Kade\nHere. That pilot you mentioned outside. Did he ever get home?": "assets/voices/af1b466c093fea667684.mp3",

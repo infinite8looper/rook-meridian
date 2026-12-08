@@ -5,8 +5,8 @@
 const courierRepairSockets=[48.5,62.2];
 function courierRepairBox(compact,width,height){
  if(!compact)return [38,310,36,34];
- const w=132*700/width,h=58*394/height;
- return [350-w/2,230-h,w,h];
+ const w=132*700/width,h=48*394/height;
+ return [350-(compact==='landscape'?172:141)*700/width,234-h,w,h];
 }
 function paintCourierRepairs(g,im,compact,width,height){
  const [x,y,w,h]=courierRepairBox(compact,width,height);
@@ -17,11 +17,18 @@ function paintCourierRepairs(g,im,compact,width,height){
   g.strokeStyle='#e7c88c';g.lineWidth=1.5;g.beginPath();g.moveTo(0,-4);g.lineTo(0,-9);g.stroke();g.restore();
  }
  g.translate(x,y);g.scale(w/36,h/34);g.translate(-38,-310);
- const iw=im.naturalWidth/700,ih=im.naturalHeight/394;
- if(compact)g.drawImage(im,38*iw,310*ih,36*iw,34*ih,38,310,36,34);
+ const iw=im.width/700,ih=im.height/394;
+ if(compact)paintCourierTray(g,im,38,310,36,34);
  for(let n=0;n<2;n++){
   const cx=courierRepairSockets[n],hull=n===1,stock=p[hull?'bots':'bats']||0;
   const until=flight.repairSwitchUntil?.[n],pressed=until>simTime;
+  g.save();
+  if(compact){
+   g.translate(cx,0);g.scale((h*height/394/34)/(w*width/700/36),1);g.translate(-cx,0);
+   g.save();g.beginPath();g.moveTo(cx-1.8,313.8);g.lineTo(cx+9.1,313.7);
+   g.lineTo(cx+4.1,343.6);g.lineTo(cx-7,343.6);g.closePath();g.clip();
+   g.drawImage(im,(cx-7)*iw,313*ih,17*iw,31*ih,cx-7,313,17,31);g.restore();
+  }
   if(pressed){
    g.fillStyle='#28241f';g.fillRect(cx-4.5,320,9,13);
    g.drawImage(im,(cx-4.5)*iw,319*ih,9*iw,14*ih,cx-4.5,322,9,12);
@@ -31,7 +38,7 @@ function paintCourierRepairs(g,im,compact,width,height){
   if(hull){g.moveTo(cx-2.7,316.1);g.lineTo(cx+.6,312.8);g.moveTo(cx+.3,310.7);g.lineTo(cx+.5,313.2);g.lineTo(cx+3,313.5)}
   else{g.moveTo(cx-2.7,311);g.lineTo(cx+2.7,311);g.lineTo(cx+2.3,314);g.lineTo(cx,316.2);g.lineTo(cx-2.3,314);g.closePath()}
   g.stroke();g.fillStyle='#29251f';g.fillRect(cx-6.3,337.2,12.6,6.5);
-  deckText(g,(hull?'H':'S')+stock,cx,342.6,5,pressed?'#adffbf':stock?'#ffdcaa':'#af9580','center',12);
+  deckText(g,(hull?'H':'S')+stock,cx,342.6,5,pressed?'#adffbf':stock?'#ffdcaa':'#af9580','center',12);g.restore();
  }
  g.restore();
 }

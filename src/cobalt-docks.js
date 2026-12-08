@@ -109,14 +109,18 @@ function cobaltMoorCamera(port){
  return lookAt(mountToWorld([44,18,55],b.mount,b.basis,1),V.add(b.mount,V.mul(b.axis,13)),.98,b.basis[1]);
 }
 
+function savedLanternApproach(port,sequence){
+ return port?.lanternMine&&sequence?.kind==='dock'&&step()?.refugeRoom==='lantern'&&!!p.mission?.outlaw?.ice;
+}
 function saveCobaltClearance(){
  const port=flight.sequence?.port||getE(flight.portRequest?.port??flight.auto);
- if(!isFragmentDock(port)&&!port?.planetRing&&!port?.recoveryFerry&&!port?.newgatePrison&&!surveyedOreMoor(port)){delete p.cobaltClearance;return}
+ const lantern=savedLanternApproach(port,flight.sequence);
+ if(!isFragmentDock(port)&&!port?.planetRing&&!port?.recoveryFerry&&!port?.newgatePrison&&!surveyedOreMoor(port)&&!lantern){delete p.cobaltClearance;return}
  const s=flight.sequence?.port===port?flight.sequence:null,r=flight.portRequest?.port===port.id?flight.portRequest:null;
  if(!s&&!r&&(port.newgatePrison||!(flight.auto===port.id&&flight.autoMode==='dock'))){delete p.cobaltClearance;return}
  const record={system:p.system,portName:port.name,bay:port.planetRing?planetRingSlot(port):isFragmentDock(port)?cobaltBaySlot(flight,port):undefined,kind:s?.kind||r?.kind||'dock',pos:flight.pos.slice(),vel:flight.vel.slice(),
   yaw:flight.yaw,pitch:flight.pitch,roll:flight.roll,ticket:r?.ticket};
- if((port.recoveryFerry||port.newgatePrison)&&port.shutterCycle){
+ if((port.recoveryFerry||port.newgatePrison||lantern)&&port.shutterCycle){
   const c=port.shutterCycle;record.shutter={from:c.from,start:c.start-worldClock,until:c.until-worldClock};
  }
  if(s){
@@ -127,10 +131,11 @@ function saveCobaltClearance(){
 }
 function resumeCobaltClearance(){
  const r=p.cobaltClearance,port=r&&(!r.system||r.system===p.system)&&(laneRoutePort(r.portName||'Nome Base')||world.find(e=>surveyedOreMoor(e)&&e.name===r.portName));
- if(!isFragmentDock(port)&&!port?.planetRing&&!port?.recoveryFerry&&!port?.newgatePrison&&!surveyedOreMoor(port))return false;
+ const lantern=savedLanternApproach(port,r?.sequence);
+ if(!isFragmentDock(port)&&!port?.planetRing&&!port?.recoveryFerry&&!port?.newgatePrison&&!surveyedOreMoor(port)&&!lantern)return false;
  if(port.planetRing)p.planetRingBay=r.bay===1?1:0;
  if(isFragmentDock(port))p.cobaltBay=r.bay;
- if((port.recoveryFerry||port.newgatePrison)&&r.shutter)port.shutterCycle={from:r.shutter.from,start:worldClock+r.shutter.start,until:worldClock+r.shutter.until};
+ if((port.recoveryFerry||port.newgatePrison||lantern)&&r.shutter)port.shutterCycle={from:r.shutter.from,start:worldClock+r.shutter.start,until:worldClock+r.shutter.until};
  if(r.kind==='dock')enterFlight();else if(!r.sequence)stationPage('concourse');
  Object.assign(flight,{pos:r.pos,vel:r.vel,yaw:r.yaw,pitch:r.pitch,roll:r.roll,direction:V.basis(r.yaw,r.pitch,r.roll)});
  if(r.sequence){

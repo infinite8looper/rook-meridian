@@ -17,11 +17,15 @@ ironmereFreightSurvey.chartRoutes=()=>p.ironmereTransferSurvey?ironmereTransferR
 function ironmerePoliceShip(route,pos,slot,seat){
  const faction=saffronFactions.custodyTransfer;
  if(route.freightKind==='patrol'||seat)return fitSaffronFighter(route.fleet,faction,pos,slot,newgatePoliceFit);
- const gun=U.guns.findIndex(g=>g.registry==='Ripper Turret'),model=Models.shipIndex('Armored Transport');
+ return createIronmereArmoredHull(faction,pos,slot,true);
+}
+function createIronmereArmoredHull(faction,pos,slot,custody=false){
+ const gun=U.guns.findIndex(g=>g.registry===(custody?'Ripper Turret':'Starbeam Turret')),model=Models.shipIndex('Armored Transport');
  const e=createRegionalTransport(faction,pos,slot),scale=prefs.difficulty==='Cadet'?.68:prefs.difficulty==='Ace'?1.35:1;
- const health=Math.round(2600*1.601613*.04*scale);
- return Object.assign(e,{model,scale:15,r:38,mooring:null,health,maxHealth:health,custodyCarrier:true,vesselClass:'Armored custody transport',
-  npcHull:{registry:'Armored Transport',name:'Armored custody transport',role:'Prisoner transfer',model,speed:80,cargo:1000000,
+ const health=Math.round(2600*(custody?1.601613:1)*.04*scale);
+ const name=custody?'Armored custody transport':'Orbital armored transport';
+ return Object.assign(e,{model,scale:15,r:38,mooring:null,health,maxHealth:health,...(custody?{custodyCarrier:true}:{ironmereOrbital:true}),vesselClass:name,
+  npcHull:{registry:'Armored Transport',name,role:custody?'Prisoner transfer':'Corporate freight',model,speed:80,cargo:1000000,
    mounts:0,turrets:9,weaponClass:4,powerPlant:texasNpcPower},gunIndex:gun,turretLoadout:Array(9).fill(gun),cargo:{}});
 }
 function ironmereConvoyRoute(kind,carriers,senior){
@@ -51,6 +55,13 @@ const ironmereFreeZones=[...newgateTrafficZones,...ironmereConvoyZones],ironmere
 function ironmereTransferChart(restore,arrival){
  if(!p.newgateFieldSurvey)return;
  if(!restore||arrival||!p.loc&&!p.port||p.port==='BPA Newgate')p.ironmereTransferSurvey=1;
+ if(p.ironmereTransferSurvey&&(!restore||arrival||!p.loc&&!p.port||p.port==='BPA Newgate'||p.port==='Sheffield Station'||p.port==='Birmingham Station'))p.ironmereLaneTrafficSurvey=1;
+ if(p.ironmereLaneTrafficSurvey&&(!restore||arrival||!p.loc||p.port)){
+  p.ironmereCommercialSurvey=1;p.ironmereLightFreightSurvey=1;p.ironmereArmoredSurvey=1;
+  if(!p.mission||!restore||arrival){p.ironmereKingstonSurvey=1;p.ironmereDefenseSurvey=1;p.ironmereHoleHuntSurvey=1;p.ironmereFieldHuntSurvey=1;p.ironmereMiningAssaultSurvey=1}
+ }
+ if(p.ironmereDefenseSurvey)placeSurveyPorts([['Liverpool Border Station',89221,-9974,0]]);
+ if(p.ironmereKingstonSurvey)placeSurveyPorts([['Kingston Border Station',40998,-72837,45]]);
  if(p.ironmereTransferSurvey)placeSurveyPorts([['Sheffield Station',34643,-13224,-135]]);
 }
 function drawIronmereConvoy(request,entry,state){

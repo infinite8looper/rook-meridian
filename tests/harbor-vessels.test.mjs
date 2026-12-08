@@ -2,6 +2,23 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {game} from '../scripts/play/seed-chapter.mjs';
 
+test('the Copperfield crest pass retains reflected lamps and the masked edge of the quay',()=>{
+ const {run}=game();
+ const rows=run(`(()=>{
+  const width=4,height=11,n=4*width*height;
+  const photo=new Uint8ClampedArray(n).fill(40),mask=new Uint8ClampedArray(n);
+  for(let i=3;i<n;i+=4)mask[i]=255;
+  const at=(x,y)=>4*(y*width+x);
+  const row=at(0,5);
+  photo.set([160,160,160,255,175,125,75,255,160,160,160,255,160,160,160,255],row);
+  mask[at(2,1)+3]=0;mask[at(3,5)+3]=0;
+  liftPaintedCrests(photo,mask,width,height,1);
+  return Array.from(photo.slice(row,row+16));
+ })()`);
+ assert.ok(rows[0]<85&&rows[0]===rows[1]&&rows[1]===rows[2]);
+ assert.deepEqual(Array.from(rows.slice(3)),[255,175,125,75,255,160,160,160,255,160,160,160,255]);
+});
+
 for(const [key,heading] of [['industrial',-1],['ember-rest',1]]){
  test(key+' boat follows its painted bow and grows according to water depth',()=>{
   const {run}=game();
@@ -127,4 +144,35 @@ test('Copperfield bow bends the water beside the forward hull and sheds foam tha
  assert.ok(measured.near&&measured.far&&measured.bounded);
  assert.ok(measured.packets>=8&&measured.lag<.2);
  assert.ok(measured.replay&&measured.resting&&measured.quiet);
+});
+
+test('the moored recorder measures the travelling water at its float and resumes between crests',()=>{
+ const {run}=game();
+ const result=run(`(()=>{
+  const profile=portAtmospheres.industrial,boat={...profile.boat,phase:0};
+  const w={x:134,y:334,width:2038,height:263,sx:2172/1040,sy:724/347,pw:1040,survey:profile.waterSurvey,phase:2.052};
+  w.wake=prepareHarborWake(w,boat,true);
+  function sample(t){
+   updateHarborWake(w,t);addHarborBowWave(w,t);
+   const pose=copperfieldGaugePose(w,t),grid=w.wake.elevation;
+   w.wake.elevation=null;const quiet=copperfieldGaugePose(w,t);w.wake.elevation=grid;
+   if(pose.center[0]!==quiet.center[0]||pose.center[2]!==quiet.center[2])throw Error('Mooring moved');
+   return [pose.center[1]-quiet.center[1],V.len(V.sub(pose.axes[1],quiet.axes[1]))];
+  }
+  let low=0,high=boat.crossing*boat.period-.01;
+  for(let i=0;i<20;i++){
+   const mid=(low+high)/2,p=harborVesselPose(boat,mid,w);
+   if(harborWaterline(boat,p,boat.stern)[0]>643)low=mid;else high=mid;
+  }
+  const near=(low+high)/2,quiet=sample(near),pass=[];
+  for(let i=0;i<40;i++)pass.push(sample(near+i*.25));
+  const clear=sample(near+25);w.wake=prepareHarborWake(w,boat,true);
+  const restored=sample(near+7);
+  return {quiet,clear,high:Math.max(...pass.map(x=>x[0])),tilt:Math.max(...pass.map(x=>x[1])),
+   restored:restored.every((v,i)=>v===pass[28][i]),ambient:copperfieldGaugePose(w,near).center[1]!==copperfieldGaugePose(w,near+.5).center[1]};
+ })()`);
+ assert.deepEqual(Array.from(result.quiet),[0,0]);
+ assert.deepEqual(Array.from(result.clear),[0,0]);
+ assert.ok(result.high>.05&&result.tilt>.05);
+ assert.ok(result.restored&&result.ambient);
 });

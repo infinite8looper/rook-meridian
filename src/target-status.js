@@ -36,10 +36,26 @@ function frostlineShipMarked(e){
   default:return !!e.gateOriginal&&r.gateWatch&&(r.contactAt!=null||p.mission.expeditionState.phase==='prototypes');
  }
 }
-function missionMarked(e){return innerSupplyMarked(e)||frostlineShipMarked(e)||plasmaFeedMarked(e)||paleBattleMarked(e)}
+function wayfarerMarked(e){
+ const role=e.outlawRole||e.lanternGuide;
+ if((!role&&!e.lanternMine)||e.dead||e.docked||p.system!=='Magellan')return false;
+ const s=p.mission?.outlaw;if(!s)return false;
+ if(s.raid){
+  if(e.lanternMine)return s.age<14&&(p.mission.lanternDeparture?.markedBase??p.mission.lanternDeparture?.branch!=='outside');
+  if(role==='inbound')return s.age<2;
+  if(role==='kade')return s.age>=14&&!s.open;
+  return !!e.outlawFoe&&s.raid.heard.includes('artifact');
+ }
+ const u=s.ice;if(!u)return false;
+ if(e.lanternMine)return u.signalAt!=null;
+ if(role==='kade')return !!u.muster;
+ if(role==='cutter0')return u.signalAt==null&&u.heard.includes('join');
+ return !!e.outlawFoe&&u.heard.includes('answerWrit');
+}
+function missionMarked(e){return innerSupplyMarked(e)||frostlineShipMarked(e)||plasmaFeedMarked(e)||paleBattleMarked(e)||wayfarerMarked(e)}
 function contactObjective(e){return e.id===objectiveId||missionMarked(e)}
 function contactDesignation(e){
- if(frostlineShipMarked(e)||paleBattleMarked(e))return e.id===objectiveId?' · marked · objective':' · marked';
+ if(frostlineShipMarked(e)||paleBattleMarked(e)||wayfarerMarked(e))return e.id===objectiveId?' · marked · objective':' · marked';
  return contactObjective(e)?' · objective':'';
 }
 function bandContacts(band){
@@ -196,6 +212,13 @@ function updateLiveReturns(host){
  if(list.band===band&&list.selected===selected&&worldClock-list.lastUpdate<.4)return;
  list.lastUpdate=worldClock;list.band=band;list.selected=selected;
  for(const tab of host.querySelectorAll('[data-action^="liveband:"]'))tab.setAttribute('aria-pressed',String(tab.dataset.action==='liveband:'+band));
+ if(band==='Loot'){
+  const locked=!!(transit||warp||flight.sequence);
+  host.querySelector('[data-action="flightcmd:tractorone"]').disabled=locked||!contact||
+   !['salvage','wreck'].includes(contact.kind)||!!(contact.tractor||contact.dallasTow||contact.salvaged)||!inTractorRange(contact);
+  host.querySelector('[data-action="flightcmd:KeyB"]').disabled=locked||
+   !world.some(e=>areaTractorCargo(e)||areaTractorWreck(e));
+ }
  const visible=bandContacts(band),prior=new Map(Array.from(list.children,row=>[row.dataset.action,row]));
  // Retain button nodes while the pilot taps or double-clicks a moving contact.
  visible.forEach((e,i)=>{
@@ -205,7 +228,10 @@ function updateLiveReturns(host){
   prior.delete(action);
   if(list.children[i]!==row)list.insertBefore(row,list.children[i]||null);
   row.setAttribute('aria-pressed',String(e.id===selected));row.dataset.disposition=contactDisposition(e).toLowerCase();
-  const reading=displayDistance(dist(e.ringBattery?.origin||e.pos,flight.pos))+contactDesignation(e);
+  let tow='';
+  if(band==='Loot'&&e.tractor)tow=e.tractor.haul==null?' · acquiring':' · reeling in';
+  if(band==='Loot'&&e.dallasTow)tow=' · under tow by another ship';
+  const reading=displayDistance(dist(e.ringBattery?.origin||e.pos,flight.pos))+contactDesignation(e)+tow;
   if(row.lastChild.textContent!==reading)row.lastChild.textContent=reading;
  });
  for(const row of prior.values())row.remove();

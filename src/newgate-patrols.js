@@ -71,8 +71,8 @@ function newgateScoutLaunch(request,route,state,sites){
   phase:'launchqueue',age:0,duration:0,axis:frame.axis,berthRoute:{frame}};
  return true;
 }
-function drawNewgateWing(request,entry,state){
- const route=request.zone.role,count=route.flat?(Math.random()*7<3?1:2):2+Math.floor(Math.random()*2);
+function drawNewgateWing(request,entry,state,route=request.zone.role){
+ const count=route.flat?(Math.random()*7<3?1:2):(route.minWingmates??1)+1+Math.floor(Math.random()*2);
  const sites=p.mission?boardBattleExclusions('newgateBattleSites'):[];
  if(sites.some(site=>dist(request.pos,site)<10000))return 0;
  // Placement tries a random start among the nine arrival methods and wraps
@@ -103,16 +103,17 @@ function drawNewgateWing(request,entry,state){
  return 0;
 }
 function drawNewgateTraffic(request,state,maxShips=1){
+ if(request.zone.weights)return drawIronmereLaneTraffic(request,state,maxShips);
  return drawRegionalPopulation(request,state,maxShips,request.zone.spawn||(request.zone.role.fleet==='newgatePolice'?drawNewgateWing:drawCedarFreight));
 }
 ironmereFreightSurvey.populate=function(routes,state,dt){
  if(!chartedNewgateWatch())return updateCedarFreight(routes,state,dt);
- const zones=p.ironmereTransferSurvey?(p.mission?ironmereJobZones:ironmereFreeZones):(p.mission?newgateWatchZones:newgateTrafficZones);
+ const zones=p.ironmereLaneTrafficSurvey?ironmereLiveLaneZones():p.ironmereTransferSurvey?(p.mission?ironmereJobZones:ironmereFreeZones):(p.mission?newgateWatchZones:newgateTrafficZones);
  state.cedarHeartbeat??=3;updateRegionalPopulation(zones,state,'cedarHeartbeat',dt,drawNewgateTraffic);
  return zones.some(zone=>gikkaPopulationDistance(zone,flight.pos)<2000);
 };
 function populateNewgateDeparture(){
- if(!chartedNewgate()||!p.newgatePostSurvey)return;
+ if(!chartedNewgate()||!p.newgatePostSurvey||populateIronmereLaneArrival(flight.pos))return;
  if(dist(flight.pos,newgatePocket.pos)<2000)p.newgateWatchSurvey=1;
  else if(!p.ironmereTransferSurvey||dist(flight.pos,ironmereConvoyPath.legs[1][1])>3000)return;
  const state=p.saffronPatrols??={system:p.system,next:0,wait:{}};

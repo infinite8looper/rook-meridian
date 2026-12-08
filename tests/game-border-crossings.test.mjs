@@ -201,7 +201,7 @@ test('a Wayfarer pilot can fire early, lose the wing beyond six kilometres and r
 });
 
 test('Lantern counts all four incoming cutters and remembers a missing pilot through the repair room and relaunch',()=>{
- const run=wayfarerWarrantPilot();run(`u.hail=u.sent=u.battle=s.engaged=u.joined=true;
+ const run=wayfarerWarrantPilot();run(`u.firstShot=u.hail=u.sent=u.battle=s.engaged=u.joined=true;
  const last=outlawShip('cutter3');hurt(last,1e5,1e5,'laser',false);
  for(const foe of outlawGroup().filter(e=>e.outlawFoe))hurt(foe,1e5);
  for(let i=0;i<80&&outlawStage()==='hunters';i++){updateRadio(1);updateOutlaw(1)}
@@ -233,13 +233,14 @@ test('Lantern holds an early docking request through reload and keeps two cutter
  flight.pos=b.exit.slice();guide('kade').pos=V.add(port.pos,[3001,0,0]);maneuver('dock',port);
  const queued=u.waiting&&!flight.sequence;save();startPilot('classic');
  const home=p.mission.outlaw.ice,restored=home.waiting&&dist(guide('kade').pos,port.pos)>3000;
- updateLanternClearance(.1);const dark=!home.calls.includes('mineLight');
+ updateLanternClearance(.1);const calling=home.signalAt!=null&&!home.pilotBerthOpen&&home.waiting;
  guide('kade').pos=V.add(port.pos,[2999,0,0]);for(let i=0;i<80&&!home.berthOpen;i++){updateRadio(1);updateLanternClearance(1)}
  const released=home.berthOpen&&!home.waiting&&flight.sequence?.port.name===port.name;
  for(const role of ['cutter0','cutter2']){const e=guide(role);e.pos=b.exit.slice();guideSurveyedLantern(e,port,.1)}
  const guarding=!guide('cutter0').npcPort&&!guide('cutter2').npcPort;
- guide('cutter3').pos=b.exit.slice();guideSurveyedLantern(guide('cutter3'),laneRoutePort('Mactan Base'),.1);`);
- for(const check of ['queued','restored','dark','released','guarding',"guide('cutter3').npcPort?.port===laneRoutePort('Mactan Base').id"])assert.ok(run(check),check);
+ guide('cutter3').pos=b.exit.slice();guideSurveyedLantern(guide('cutter3'),laneRoutePort('Mactan Base'),.1);
+ const clearForRook=!guide('cutter3').npcPort;flight.pos=V.add(b.exit,[0,800,0]);guide('cutter3').pos=b.exit.slice();guideSurveyedLantern(guide('cutter3'),laneRoutePort('Mactan Base'),.1);`);
+ for(const check of ['queued','restored','calling','released','guarding','clearForRook',"guide('cutter3').npcPort?.port===laneRoutePort('Mactan Base').id"])assert.ok(run(check),check);
 });
 
 test('a cutter bound for the Lantern berth steers around a pilot holding on its approach line',()=>{
@@ -251,11 +252,11 @@ test('a cutter bound for the Lantern berth steers around a pilot holding on its 
 });
 
 test('Lantern flashes once per survivor, accepts a cockpit signal inside the cloud and keeps the lookout in the notebook',()=>{
- const run=wayfarerWarrantPilot();run(`u.hail=u.sent=u.battle=s.engaged=u.joined=true;
+ const run=wayfarerWarrantPilot();run(`u.firstShot=u.hail=u.sent=u.battle=s.engaged=u.joined=true;
  hurt(outlawShip('cutter3'),1e5,1e5,'laser',false);for(const foe of outlawGroup().filter(e=>e.outlawFoe))hurt(foe,1e5);
  for(let i=0;i<80&&outlawStage()==='hunters';i++){updateRadio(1);updateOutlaw(1)}
  const port=laneRoutePort('Mactan Base'),guide=world.find(e=>e.lanternGuide==='kade');
- guide.pos=V.add(port.pos,[2990,0,0]);updateLanternClearance(.1);
+ guide.pos=V.add(port.pos,[2990,0,0]);flight.pos=V.add(port.pos,[1999,0,0]);updateLanternClearance(.1);
  let pulses=0,previous=0;for(let i=0;i<625;i++){u.homeAge=u.signalAt+i/100;const lit=lanternWatchLamp(0,u);if(lit&&!previous)pulses++;previous=lit}
  flight.pos=V.add(port.pos,[2001,0,0]);pressCockpitLamp('signal');const outside=!p.lanternAcknowledged&&cockpitLamps()[3];
  simTime+=1;flight.pos[0]-=2;keyFlight('BracketRight',{});const acknowledged=p.lanternAcknowledged===5;
@@ -302,16 +303,17 @@ test('Lantern dispatch uses its physical berth, two pairs of attackers and six t
  s.age+=.2;flyLanternRaid(lead,s,.1);const moving=dist(start,lead.pos)>0;
  lead.pos=V.add(port.pos,[2999,0,0]);updateOutlaw(.01);const times=[u.launched];
  for(let j=1;j<6;j++){s.age=u.alarmAt+15*j-.1;updateOutlaw(.05);times.push(u.launched);updateOutlaw(.1);times.push(u.launched)}
+ kade.health=177;kade.shield=5;
  for(const foe of raidFoes())hurt(foe,1e6,1e6,'laser',false);
  for(let i=0;i<160&&!s.open;i++){updateRadio(1);updateOutlaw(1)}
  const dead=s.lost.filter(r=>r.startsWith('wing')).length;`);
  for(const expr of ['empty&&queued','held&&moving','Math.abs(spacing-Math.hypot(45,14))<.01',
- "times.join() === '1,1,2,2,3,3,4,4,5,5,6'","dead===4&&s.open&&u.heard.includes('fieldClear')",
+ "times.join() === '1,1,2,2,3,3,4,4,5,5,6'","dead===4&&s.open&&u.heard.includes('fieldClear')","kade.health===177&&kade.shield===5",
  "outlawCrossing(surveyGate('Leeds'))&&!outlawCrossing(surveyGate('Manchester'))"])assert.ok(run(expr),expr);
 });
 
 test('only the raid leader can ignite the Lantern gallery and a failed sortie restores the mine checkpoint',()=>{
- const run=lanternRaidPilot();run(`u.incoming=u.launchKade=true;u.incomingAt=0;buildLanternRaid(s);
+ const run=lanternRaidPilot();run(`s.age=35;u.incoming=u.launchKade=true;u.incomingAt=s.age;buildLanternRaid(s);
  const lead=outlawShip('wing0'),other=outlawShip('wing1'),kade=raidShips().find(e=>e.outlawRole==='kade');
  kade.docked=false;kade.npcPort=null;armLanternRaid(s);
  for(let i=0;i<5;i++)lanternGalleryHit(port,{source:other.id});

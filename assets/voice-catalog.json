@@ -23956,6 +23956,39 @@
     }
   },
   {
+    "key": "Kade\nMy scope’s clear.",
+    "line": "My scope’s clear.",
+    "speaker": "Kade",
+    "text": "My scope’s clear.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Mair Bell\nThe Navy still lists our shaft as flooded. We take ships through the old lift. You can work on your engines there in peace.",
+    "line": "The Navy still lists our shaft as flooded. We take ships through the old lift. You can work on your engines there in peace.",
+    "speaker": "Mair Bell",
+    "text": "The Navy still lists our shaft as flooded. We take ships through the old lift. You can work on your engines there in peace.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1.06,
+      "id": "Mair Bell",
+      "slot": 1807786374,
+      "direction": "An older woman with a deep warm Welsh voice, working a busy radio desk. Direct, understated, wry delivery."
+    }
+  },
+  {
     "key": "Mair Bell\nSet a course for Lantern Anchor. Come in behind me so the lookout can count us. We have a press for that bent seat.",
     "line": "Set a course for Lantern Anchor. Come in behind me so the lookout can count us. We have a press for that bent seat.",
     "speaker": "Mair Bell",

@@ -24,8 +24,12 @@ function updateNpcEscape(e,dt){
   const job=e.newgateDuty||e.thetaJob||(e.gikkaTrade?'trader_job':e.saffronPatrol==='bw07/sigma17/defend'?'defend_job':e.asterTrade&&asterPilotJob(e));
   if(job){
    if(!(e.newgateDuty?newgateDisarmed(e):e.thetaJob?thetaDamageBreakoff(e):asterDamageBreakoff(e,job)))return false;
-   const threat=asterRetreatThreat(e);if(!threat)return false;
-   if(threat!==flight)e.asterRetreatBearing=V.unit(V.sub(e.pos,threat.pos));
+   const captain=e.ironmereAssault&&ironmereWatchCaptain(e);
+   if(captain?.fleeing)e.asterRetreatBearing=captain.asterRetreatBearing?.slice()||V.unit(V.sub(captain.pos,flight.pos));
+   else{
+    const threat=asterRetreatThreat(e);if(!threat)return false;
+    if(threat!==flight)e.asterRetreatBearing=V.unit(V.sub(e.pos,threat.pos));
+   }
   }else if(!(e.health<e.maxHealth*.3&&(isHostile(e)||e.retaliating)))return false;
   e.fleeing=true;e.cruiseCharge=0;say('Breaking off. Emergency cruise sequence. ',e.name);
  }
@@ -226,7 +230,7 @@ function updateNpcLane(e,dt){
  lane.age=Math.min(lane.duration,lane.age+dt);const pose=npcLanePose(lane,lane.age);
  e.pos=pose.pos;e.vel=pose.vel;e.yaw=pose.yaw;e.pitch=pose.pitch;e.roll=(e.roll||0)*Math.exp(-dt*3);
  if(beringExitHere(entry,lane.axis,e.pos)){beginBeringCoast(e,lane,lane.raidEntrySpeed??lane.startSpeed);return true}
- if(lane.age>=lane.duration)e.npcLane=null;return true;
+ if(lane.age>=lane.duration){rememberIronmereLaneExit(entry,exit);e.npcLane=null}return true;
 }
 function npcLanePose(lane,age){
  if(lane.gridRide){

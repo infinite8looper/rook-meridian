@@ -81,6 +81,7 @@ function updateNpcCountermeasures(e,dt,chance=npcLureChance,sphereEscort=false){
   if(bank.energy<cost)return;
   bank.energy-=cost;
  }
- e.cmStock--;e.cmCooldown=scripted?5:spec.refire;deployCountermeasure(e,spec,sphereEscort?sphereEscortDispenser(e,'countermeasure'):null);
+ const rack=sphereEscort?sphereEscortDispenser(e,'countermeasure'):e.writFit?writDispenser(e,'countermeasure'):null;
+ e.cmStock--;e.cmCooldown=scripted?5:spec.refire;deployCountermeasure(e,spec,rack);
  if(sphereEscort){e.escortFit.countermeasureFeed=(e.escortFit.countermeasureFeed||0)+1;if(e.scanReport)updateSphereEscortReport(e)}
 }

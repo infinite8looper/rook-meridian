@@ -2,6 +2,35 @@ import {execFileSync} from 'node:child_process';
 import {writeFile} from 'node:fs/promises';
 import path from 'node:path';
 
+export async function cueHarborCrossing(evaluate){
+ return evaluate(`(()=>{
+  const v=dockVista,boat=v?.camera.atmosphere?.boat;
+  if(!boat||!ui.classList.contains('apron-view'))throw Error('Expected an occupied waterfront');
+  const life=v.camera.atmosphere,aspect=renderer.canvas.width/renderer.canvas.height;
+  const width=Math.min(1,aspect/(life.canvas.width/life.canvas.height))*v.camera.surfaceZoom;
+  const middle=((1-width)*v.camera.surfacePan+.54*width)*life.water.pw;
+  let best=Infinity,crossing=0;
+  for(let i=0;i<100;i++){
+   const t=(i/100*boat.crossing-boat.phase+1)*boat.period;
+   const pose=harborVesselPose(boat,t),error=pose?Math.abs(pose.x-middle):Infinity;
+   if(error<best){best=error;crossing=t}
+  }
+  let start=crossing-6;
+  while(start<v.elapsed)start+=boat.period;
+  // Pick a real crossing when a visible shore light also switches mid-shot.
+  const lamp=life.water.lamps.reduce((a,b)=>Math.abs(a.cx-middle)<Math.abs(b.cx-middle)?a:b);
+  let found=false;
+  for(let pass=0;pass<64&&!found;pass++){
+   for(let t=2;t<=9;t+=.25){
+    if(Math.abs(portWindowDarkness(lamp,start+t+.5)-portWindowDarkness(lamp,start+t))>.90){found=true;break}
+   }
+   if(!found)start+=boat.period;
+  }
+  if(!found)throw Error('No harbor crossing with a visible quay light transition');
+  updatePortVista(start-v.elapsed,false);renderPortVista();return v.elapsed;
+ })()`);
+}
+
 // Sample the published movie, after camera crop, hangar occlusion and encoding.
 // Rectangles are surveyed in the 1280 × 800 harbor-watch recipes. The median
 // excludes a briefly passing ship that could otherwise conceal frozen water.
@@ -38,7 +67,7 @@ export function verifyCopperfieldPass(movie,dir,hz){
  const options={cwd:dir,encoding:'utf8',timeout:30000};
  execFileSync('ffmpeg',['-nostdin','-v','error','-y','-i','wake-on.png','-vf','crop=126:46:640:456,scale=63:23',
   '-frames:v','1','wheelhouse.pgm'],options);
- const filter=[`select=not(mod(n\\,${hz}))`,'crop=1020:154:170:408','scale=510:77',
+ const filter=['trim=end=12',`select=not(mod(n\\,${hz}))`,'crop=1020:154:170:408','scale=510:77',
   'find_rect=object=wheelhouse.pgm:threshold=0.4:ymin=10:ymax=38','metadata=print:key=lavfi.rect.x:file=-'].join(',');
  const report=execFileSync('ffmpeg',['-nostdin','-v','error','-i',path.resolve(movie),'-an','-vf',filter,'-f','null','-'],options);
  const positions=Array.from(report.matchAll(/lavfi\.rect\.x=(\d+)/g),m=>2*Number(m[1]));
@@ -49,15 +78,28 @@ export function verifyCopperfieldPass(movie,dir,hz){
  return positions[0]-positions.at(-1);
 }
 
+// This fixed rectangle sees the lit cabin panels at mid-passage. A 24 fps
+// harbor baked into a 60 fps file holds the cabin still on most adjacent pairs.
+export function verifyCopperfieldCadence(movie){
+ const filter='trim=start=5.5:end=6.5,crop=64:22:659:475,tblend=all_mode=difference,signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-';
+ const output=execFileSync('ffmpeg',['-nostdin','-v','error','-i',movie,'-an','-vf',filter,'-f','null','-'],{encoding:'utf8',timeout:30000});
+ const differences=Array.from(output.matchAll(/YAVG=([\d.]+)/g),m=>Number(m[1]));
+ const moving=differences.filter(value=>value>1).length;
+ if(differences.length!==59||moving<56)throw Error('Cabin moved on '+moving+' of '+differences.length+' adjacent frames in the 60 fps Copperfield crossing');
+ return moving;
+}
+
 // The ordinary water motion and foam are present in both stills. Keep the
 // camera and simulation on the same frame while toggling just the tug slopes.
+async function harborStill(send,dir,file){
+ const {data}=await send('Page.captureScreenshot',{format:'png'});
+ await writeFile(path.join(dir,file),Buffer.from(data,'base64'));
+}
 export async function captureCopperfieldWake(evaluate,send,dir){
- const shot=async file=>{
-  const {data}=await send('Page.captureScreenshot',{format:'png'});
-  await writeFile(path.join(dir,file),Buffer.from(data,'base64'));
- };
+ const shot=file=>harborStill(send,dir,file);
  await shot('wake-on.png');
  await evaluate(`const wakeReviewScene=dockVista.camera.atmosphere,wakeReviewSlopes=wakeReviewScene.water.wake;
+  const reviewHullMirror=paintHarborHullMirror;
   if(!wakeReviewSlopes?.active)throw Error('Expected the tug in the filmed passage');
   const drawWakeReview=slopes=>{
    wakeReviewScene.water.wake=slopes;wakeReviewScene.last=-1;
@@ -66,22 +108,69 @@ export async function captureCopperfieldWake(evaluate,send,dir){
    renderer.horizonFrame=-1;renderPortVista();
   };`);
  try{
+  await evaluate('paintHarborHullMirror=paintHarborBroadsideMirror;drawWakeReview(wakeReviewSlopes);true');
+  await shot('strip-mirror.png');
+  await evaluate('paintHarborHullMirror=reviewHullMirror;true');
   await evaluate('drawWakeReview(null);true');
   await shot('wake-off.png');
   await evaluate('wakeReviewScene.boat.bowWave=false;drawWakeReview(wakeReviewSlopes);true');
   await shot('bow-off.png');
  }finally{
-  await evaluate('wakeReviewScene.boat.bowWave=true;drawWakeReview(wakeReviewSlopes);true');
+  await evaluate('paintHarborHullMirror=reviewHullMirror;wakeReviewScene.boat.bowWave=true;drawWakeReview(wakeReviewSlopes);true');
  }
 }
 
-function verifyWaterlinePatch(movie,dir,rect,off,minimum,label){
+// At the dim shoulder leave the white foam, ambient swell and stern wash in
+// both stills. Compare only the water displaced by the bow at this game tick.
+export async function captureDimBow(evaluate,send,dir){
+ await harborStill(send,dir,'dim-bow-on.png');
+ await evaluate('const restoreBowSlope=addHarborBowWave;true');
+ try{
+  await evaluate('addHarborBowWave=()=>{};drawWakeReview(wakeReviewSlopes);true');
+  await harborStill(send,dir,'dim-bow-off.png');
+ }finally{
+  await evaluate('addHarborBowWave=restoreBowSlope;drawWakeReview(wakeReviewSlopes);true');
+ }
+}
+
+// Keep the whole moving water and ship in both frames. Disconnect only
+// the four supports of the recorder from the local wake elevation.
+export async function captureCopperfieldGauge(evaluate,send,dir,seconds){
+ const response=await evaluate(`(()=>{
+  const w=dockVista.camera.atmosphere.water,t=dockVista.elapsed;
+  if(!w.wake?.elevation)throw Error('Missing free-surface height at the gauge');
+  const loaded=copperfieldGaugePose(w,t),height=w.wake.elevation;
+  try{
+   w.wake.elevation=null;
+   const ambient=copperfieldGaugePose(w,t);
+   return {lift:loaded.center[1]-ambient.center[1],tilt:V.len(V.sub(loaded.axes[1],ambient.axes[1]))};
+  }finally{w.wake.elevation=height}
+ })()`);
+ if(seconds!==11){
+  if(response.lift!==0||response.tilt!==0)throw Error('Unexpected wake at the gauge at '+seconds+' s');
+  return;
+ }
+ if(response.lift<.05||response.tilt<.03)throw Error('The passing crest missed the gauge at '+seconds+' s');
+ await harborStill(send,dir,'gauge-wash.png');
+ await evaluate('const gaugeElevation=copperfieldWakeElevation;true');
+ try{
+  await evaluate('copperfieldWakeElevation=()=>0;drawWakeReview(wakeReviewSlopes);true');
+  await harborStill(send,dir,'gauge-ambient.png');
+ }finally{
+  await evaluate('copperfieldWakeElevation=gaugeElevation;drawWakeReview(wakeReviewSlopes);true');
+ }
+}
+
+function verifyWaterlinePatch(movie,dir,rect,off,minimum,label,on='wake-on.png',time=6){
  // Compare the same game time to both stills only where the effect was visible.
  function waterline(file,time){
   return execFileSync('ffmpeg',['-nostdin','-v','error',...(time?['-ss',String(time)]:[]),'-i',file,
    '-frames:v','1','-vf','crop='+rect,'-pix_fmt','gray','-f','rawvideo','pipe:1'],{timeout:30000});
  }
- const wet=waterline(path.join(dir,'wake-on.png')),dry=waterline(path.join(dir,off)),film=waterline(movie,6);
+ const wet=waterline(path.join(dir,on)),dry=waterline(path.join(dir,off)),film=waterline(movie,time);
+ const [width,height]=rect.split(':').map(Number);
+ if([wet,dry,film].some(patch=>patch.length!==width*height))
+  throw Error('Incomplete '+label+' comparison at '+time+' seconds');
  let visible=0,wetError=0,dryError=0;
  for(let i=0;i<wet.length;i++){
   if(Math.abs(wet[i]-dry[i])<5)continue;
@@ -97,4 +186,34 @@ export function verifyCopperfieldWake(movie,dir){
 
 export function verifyCopperfieldBow(movie,dir){
  return verifyWaterlinePatch(movie,dir,'112:44:572:490','bow-off.png',25,'breaking bow wave');
+}
+
+export function verifyCopperfieldMirror(movie,dir){
+ return verifyWaterlinePatch(movie,dir,'220:44:580:506','strip-mirror.png',100,'reflected hull');
+}
+
+export function verifyDimBow(movie,dir){
+ return verifyWaterlinePatch(movie,dir,'80:40:424:504','dim-bow-off.png',12,'dim bow pressure ridge','dim-bow-on.png',10.25);
+}
+export function verifyCopperfieldGauge(movie,dir){
+ return verifyWaterlinePatch(movie,dir,'70:84:790:425','gauge-ambient.png',20,'wake response at the gauge','gauge-wash.png',11);
+}
+
+export async function captureWarehouseLaunch(evaluate,send,dir,time){
+ const stem='warehouse-'+time;
+ await harborStill(send,dir,stem+'.png');
+ await evaluate(`window.restoreWarehouseHull=drawWarehouseLaunch;
+  window.refreshWarehouseFrame=()=>{dockVista.camera.atmosphere.last=-1;renderer.horizonFrame=-1;renderPortVista()}`);
+ try{
+  await evaluate('drawWarehouseLaunch=()=>{};refreshWarehouseFrame();true');
+  await harborStill(send,dir,stem+'-off.png');
+ }finally{
+  await evaluate('drawWarehouseLaunch=restoreWarehouseHull;refreshWarehouseFrame();true');
+ }
+}
+export function verifyWarehouseLaunch(movie,dir){
+ return [[6,'190:82:613:348'],[16,'240:82:753:348']].map(([t,rect])=>{
+  const stem='warehouse-'+t;
+  return verifyWaterlinePatch(movie,dir,rect,stem+'-off.png',180,'warehouse launch',stem+'.png',t);
+ });
 }

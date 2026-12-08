@@ -44,7 +44,7 @@ function setupAuthoredLanes(){
  if(surveyedSilentArch())return;
  const native=chartedOuterWrecks()&&(chartedVeil19Clouds()?veil19MinerRoute:nativeWreckCharts[p.system]?.lanes);
  const texas=p.system==='Texas'&&p.texasLaneSurvey,verdant=chartedIronmereCarbon()&&p.ironmereWaterSurvey;
- const survey=native||(verdant?[verdantIceLane]:texas?texasLanes:chartedWalker()?walkerLanes:chartedTidehaven()?tidehavenLanes:chartedForge()?forgeLanes:chartedEisenmark()?eisenmarkLanes:chartedVeil()?veilLanes:chartedHeartwater()?heartwaterLanes:p.system==='New Tokyo'&&p.hoshinSurvey?hoshinLanes:p.system==='Kyushu'&&p.azureSurvey?azureLanes:p.system==='Tau-29'&&p.hollowSurvey?hollowLanes:p.system==='Tau-31'&&p.cedarSurvey?cedarLanes:p.system==='Magellan'&&p.wayfarerSurvey?wayfarerLanes:p.system==='Leeds'&&p.greyhavenSurvey?greyhavenLanes:p.system==='Cambridge'&&p.scholarsReachSurvey?scholarsReachLanes:p.system==='Omega-3'&&p.riftSurvey?riftLanes:null);
+ const survey=native||(verdant?(p.ironmereLaneTrafficSurvey?ironmereFreightLanes:[verdantIceLane]):texas?texasLanes:chartedWalker()?walkerLanes:chartedTidehaven()?tidehavenLanes:chartedForge()?forgeLanes:chartedEisenmark()?eisenmarkLanes:chartedVeil()?veilLanes:chartedHeartwater()?heartwaterLanes:p.system==='New Tokyo'&&p.hoshinSurvey?hoshinLanes:p.system==='Kyushu'&&p.azureSurvey?azureLanes:p.system==='Tau-29'&&p.hollowSurvey?hollowLanes:p.system==='Tau-31'&&p.cedarSurvey?cedarLanes:p.system==='Magellan'&&p.wayfarerSurvey?wayfarerLanes:p.system==='Leeds'&&p.greyhavenSurvey?greyhavenLanes:p.system==='Cambridge'&&p.scholarsReachSurvey?scholarsReachLanes:p.system==='Omega-3'&&p.riftSurvey?riftLanes:null);
  const routes=survey?survey.map(lane=>[lane.from,lane.to]):authoredLaneRoutes[p.system];if(!routes)return;
  if(p.system!=='California')world=world.filter(e=>e.kind!=='lane');
  for(const [source,target] of routes){const from=laneRoutePort(source),to=laneRoutePort(target);if(!from||!to)continue;const routeName=source+' → '+target;
@@ -87,11 +87,15 @@ function setupAuthoredLanes(){
 // Entity IDs change on Continue. Store the chart keys of the relays and the
 // named destination, including its position to distinguish repeated portals.
 function surveyedCourseRecord(course,destination){
+ return {kind:destination.kind,name:destination.name,pos:destination.pos.slice(),...surveyedCourseLegs(course)};
+}
+function surveyedCourseLegs(course){
  const keys=ids=>ids.map(id=>escortLaneKey(getE(id))).filter(Boolean);
- return {kind:destination.kind,name:destination.name,pos:destination.pos.slice(),
-  used:keys(course.used),itinerary:keys(course.itinerary)};
+ return {used:keys(course.used),itinerary:keys(course.itinerary)};
 }
 function resumeSurveyedCourse(course,entry){
+ // The cross-sector helm restores the exact active leg after regional traffic is populated.
+ if(p.loc?.chartHelm?.system===p.system)return;
  const destination=nearest(world.filter(e=>!e.dead&&!e.docked&&e.kind===course.kind&&e.name===course.name),course.pos);
  if(!destination)return;
  const ids=keys=>keys.map(escortRing).filter(Boolean).map(e=>e.id);

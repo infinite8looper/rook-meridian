@@ -93,6 +93,25 @@ function documentationPreview(scene,pointShip){
   if(ui.querySelectorAll('button.quiet-seat').length!==count||new Set(quietOccupants().map(q=>q.seat)).size!==count)throw Error('Incomplete '+p.port+' bar population');
   return ()=>{};
  }
+ if(scene.ironmereMiningPatrol){
+  p=newPilot('free');p.system='Manchester';p.port=null;spawnLocal();enterFlight();
+  const zone=ironmereMiningAssaultZones[0];
+  let lead;
+  for(let attempt=0;attempt<160&&!lead;attempt++){
+   if(attempt){spawnLocal();enterFlight()}
+   flight.pos=zone.center.slice();populateIronmereLaneArrival(flight.pos);
+   lead=world.find(e=>e.ironmereAssault&&e.patrolFleet==='ironIndependent'&&!e.patrolPlace);
+  }
+  if(!lead)throw Error('No Stonecutters claim patrol at the moorings');
+  const group=world.filter(e=>e.saffronPatrol===lead.saffronPatrol&&e.patrolGroup===lead.patrolGroup);
+  if(group.length<3||group.length>4||group.slice(1).some(e=>e.pilotLevel!==4))throw Error('Incomplete cutter patrol');
+  const axes=V.basis(lead.yaw,lead.pitch),aim=V.mix(lead.pos,group[1].pos,.45);
+  flight.pos=mountToWorld([48,32,-86],aim,axes,1);flight.vel=[0,0,0];flight.speed=flight.throttle=0;
+  flight.view='cockpit';focusId=lead.id;pointShip(V.unit(V.sub(aim,flight.pos)));
+  updateIronmereIce(0);keyFlight('KeyO',{});showHUD();renderFlightFrame(0);
+  if(lead.scanReport?.weapons.length!==3||lead.scanReport.shieldType!=='Positron'||lead.pilotLevel!==5)throw Error('Missing scanned D5 mining fit');
+  return ()=>renderFlightFrame(0);
+ }
  if(scene.newgateWatch||scene.ironmereCustody){
   p=newPilot('free');p.system='Manchester';p.port=null;spawnLocal();enterFlight();
   const prison=laneRoutePort('BPA Newgate');
@@ -112,6 +131,29 @@ function documentationPreview(scene,pointShip){
    if(group?.length!==3||npcWeaponMounts(group[0]).length!==9||group[2].pilotLevel!==3)throw Error('Missing fitted custody convoy');
   }else if(!group||group.length<2||group[0].pilotLevel!==6||group[1].pilotLevel!==5)throw Error('Golden Harbor never deployed a defense wing');
   const lead=group[0],basis=V.basis(lead.yaw,lead.pitch);
+  if(scene.ironmereCustody==='turrets'){
+   const fittings=npcWeaponMounts(lead),shoulder=fittings.find(m=>m.key==='t4'),opposite=fittings.find(m=>m.key==='t5');
+   if(!shoulder||!opposite)throw Error('Missing pair of custody carrier shoulder mounts');
+   // Stage the result of two hits through the normal fitted-weapon damage path.
+   lead.shield=0;
+   for(const [mount,part] of [[opposite,1],[shoulder,.65]]){
+    const pose=npcMountPose(lead,mount,fittings);
+    hitNpcFitting(lead,mount,npcFittingStrength(mount)*part,pose.center,false);
+   }
+   // Let the impact flashes clear before photographing the surviving case and its empty partner seat.
+   for(let tick=0;tick<48;tick++)updateFlight(1/48);
+   const frame=V.basis(lead.yaw,lead.pitch||0,lead.roll||0);
+   const aim=mountToWorld([1.8,-3.0,9.4],lead.pos,frame,1),at=mountToWorld([7.8,6.1,15.9],lead.pos,frame,1);
+   if(!newgateLegClear(at,aim))throw Error('Obstructed view of custody carrier shoulder');
+   flight.pos=at;flight.vel=[0,0,0];flight.speed=flight.throttle=0;flight.view='cockpit';focusId=lead.id;
+   pointShip(V.unit(V.sub(aim,at)));
+   const bearing=worldWeaponAxis([-.64,.35,.67],frame);
+   for(let tick=0;tick<60;tick++)updateNpcEquipment(lead,bearing,1/30);
+   scanShip(lead);lead.trackedGun=shoulder.key;flight.showSchematic=true;
+   const shown=schematicMounts(lead).find(m=>m.key===shoulder.key);
+   if(!shown||Math.abs(shown.integrity-35)>1||npcWeaponMounts(lead).length!==8||!lead.mountAim[shoulder.key]?.armoredSeat)throw Error('The scanned casualty or articulated shoulder fitting is missing');
+   populateRiftMineCells();showHUD();return ()=>renderFlightFrame(0);
+  }
   const aim=scene.ironmereCustody?V.add(V.mix(lead.pos,V.mix(group[1].pos,group[2].pos,.5),.68),[0,-27,0]):V.mix(lead.pos,group[1].pos,.45);
   const offsets=scene.ironmereCustody?[[68,113,151],[-68,113,151],[55,105,-155]]:[[48,30,-56],[-40,32,-54],[44,12,42],[-35,-16,60]];
   const at=offsets.map(offset=>mountToWorld(offset,aim,basis,1)).find(pos=>newgateLegClear(pos,aim)&&dist(pos,prison.pos)>260);

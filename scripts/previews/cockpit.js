@@ -11,6 +11,29 @@ async function cockpitPreview({ship:hull='Waylark',panel}){
  if(!panel){
   const gate=laneRoutePort('gate:Alaska'),b=V.basis(gate.yaw,gate.pitch,gate.roll);
   point(mountToWorld([12,4,-240],gate.pos,b,1),b[2]);focusId=gate.id;flight.throttle=.65;flight.speed=60;
+ }else if(panel==='scout-tractor'||panel==='loot-returns'){
+  p.cargo.Water=1;p.cargo.Gold=1;
+  const selected=ejectCommodity('Water',1);
+  flight.pos=V.add(flight.pos,[31,6,12]);const other=ejectCommodity('Gold',1);
+  point(V.add(selected.pos,[-24,-12,-130]),[0,0,1]);focusId=selected.id;frame();
+  let single,sweep;
+  if(panel==='loot-returns'){
+   setConsolePage('Returns');ui.querySelector('[data-action="liveband:Loot"]').click();
+   ui.querySelector('[data-action="livereturn:'+selected.id+'"]').click();
+   const tools=ui.querySelector('.return-tools');single=tools.querySelector('[data-action="flightcmd:tractorone"]');sweep=tools.querySelector('[data-action="flightcmd:KeyB"]');
+   flight.consoleLean=1;frame();
+  }else [single,sweep]=ui.deck.tractorBank.keys;
+  single.click();
+  if(!selected.tractor||other.tractor)throw Error('Selected tractor command failed to isolate one case');
+  for(let i=0;i<9;i++)updateFlight(.05);
+  sweep.click();updateFlight(.09);frame();
+  if(!selected.tractor||!other.tractor||flight.tractorTargets.size!==2)throw Error('Area tractor missed a case');
+ }else if(panel==='courier-dock'){
+  const port=laneRoutePort('Newark Station');focusId=port.id;frame();
+  const key=ui.deck.courierLevers.keys[1];key.click();
+  for(let i=0;i<12;i++){updateFlight(1/60);frame()}
+  if(currentManeuver()!=='dock'||flight.auto!==port.id||key.travel<.99||key.getAttribute('aria-pressed')!=='true')
+   throw Error('Dock command did not reach the courier latch');
  }else if(panel==='center'){
   focusId=world.find(e=>e.kind==='station').id;flight.throttle=.2;
  }else if(panel==='tilt'||panel==='combat'){

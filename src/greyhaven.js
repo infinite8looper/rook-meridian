@@ -64,7 +64,7 @@ function updateGreyhavenArrival(){
  const approach=greyhavenApproach();if(!approach||p.port)return;
  const planet=laneRoutePort('Leeds');
  if(dist(flight.pos,[32883,0,50064])>2000)queueFlightOrders(approach,'outlawNews');
- if(!approach.clearance&&dist(flight.pos,chartOrigin(planet))<=5000){
+ if(!approach.clearance&&dist(flight.pos,chartOrigin(planet))<5000){
   approach.clearance=true;
   for(const faction of ['Liberty Security Force','Liberty Navy','Liberty Police, Inc.','Rheinland Military','Bounty Hunters Guild'])p.rep[faction]=p.arrivalStandings?-60:-90;
   p.rep['Lane Hackers']=0;

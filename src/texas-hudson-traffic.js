@@ -70,6 +70,7 @@ function buildHudsonCargoHull(route,pos,slot,seat){
 }
 function hudsonGateActor(e){
  const order=e.hudsonOrder;
+ if(currentPatrolRoute(e.saffronPatrol)?.tradeLane)return laneRoutePort(order.end);
  return laneRoutePort(order.end==='gate'?'gate:'+(order.gate||'Hudson'):(order.port||'Houston'));
 }
 function hudsonLaneEnd(gateSide,gate='Hudson'){
@@ -233,17 +234,25 @@ function placeHudsonLaneShip(e,entry,exit,where){
  lane.age=(lo+hi)/2;Object.assign(e,npcLanePose(lane,lane.age));e.cruise=false;
 }
 function flyHudsonFreight(e,route,leader,dt){
- const order=e.hudsonOrder,gateward=order.end==='gate',finish=hudsonGateActor(e);
+ const order=e.hudsonOrder,finish=hudsonGateActor(e);
  if(!finish)return;
  if(e.npcPort){updateNpcPort(e,dt);return}
- const entry=hudsonLaneEnd(!gateward,order.gate),exit=hudsonLaneEnd(gateward,order.gate);
+ if(order.stops&&order.lane&&!order.arrivalFix&&order.leg+2<order.stops.length){order.leg++;order.lane=false}
+ const tradeLane=order.stops&&ironmereTradeLeg(order);
+ const gateward=tradeLane?order.stops[order.leg+1]===tradeLane.to:order.end==='gate';
+ const entry=tradeLane?ironmereLaneEnd(tradeLane,!gateward):hudsonLaneEnd(!gateward,order.gate);
+ const exit=tradeLane?ironmereLaneEnd(tradeLane,gateward):hudsonLaneEnd(gateward,order.gate);
  if(!entry||!exit)return;
  let target=finish,point;
+ if(order.arrivalFix){
+  point=order.arrivalFix.point;
+  if(dist(e.pos,point)<order.arrivalFix.range){delete order.arrivalFix;point=null}
+ }
  if(order.pathFix){
   point=route.legs[0][gateward?1:0];
   if(dist(e.pos,point)<500){delete order.pathFix;point=null}
  }
- if(!order.lane){
+ if(!point&&!order.lane){
   const axis=V.unit(V.sub(exit.pos,entry.pos));
   // After a disruption choose the next functioning relay ahead on this leg.
   const next=entry.gridRings.map(getE).filter(r=>r&&r!==exit&&!laneOffline(r)&&V.dot(V.sub(r.pos,e.pos),axis)>-120)
@@ -253,7 +262,7 @@ function flyHudsonFreight(e,route,leader,dt){
    if(dist(e.pos,point)<35&&startNpcLane(e,next,exit)){order.lane=true;return}
   }else order.lane=true;
  }
- if(!point&&gateward){
+ if(!point&&finish.kind==='gate'){
   const basis=V.basis(finish.yaw,finish.pitch,finish.roll);
   order.face??=V.dot(V.sub(e.pos,finish.pos),basis[2])>0?-1:1;
   holdBuiltGate(finish,e.pos);
@@ -279,17 +288,23 @@ function flyHudsonFreight(e,route,leader,dt){
  steerPatrol(e,avoid?V.add(e.pos,V.mul(avoid,160)):point,pace,dt);
 }
 function hudsonFreightLaunch(e){
- const order=e.hudsonOrder;order.end='gate';order.lane=!!order.port;if(order.port)order.pathFix=true;delete order.aligned;delete order.face;
+ const order=e.hudsonOrder;
+ if(order.freight){
+  if(order.departingMoor){delete order.departingMoor;e.cargo=ironmereCargoLoad(e,order.freight.good);return}
+  const load=order.freight;[load.good,load.back]=[load.back,load.good];[load.from,load.to]=[load.to,load.from];
+ }
+ if(order.stops){order.stops=order.stops.slice().reverse();order.end=order.stops.at(-1);order.lane=false;order.leg=0;e.cargo=ironmereCargoLoad(e,order.freight?.good);return}
+ order.end='gate';order.lane=!!order.port;if(order.port)order.pathFix=true;delete order.aligned;delete order.face;
  e.cargo=order.good?{[order.good]:order.job==='transport'?799999:63}:{};
 }
 function saveHudsonFreight(e){
  const lane=e.npcLane;
- return {hudsonOrder:{...e.hudsonOrder},harborBay:e.harborBay,hudsonBerth:savedNpcBerth(e),
+ return {hudsonOrder:{...e.hudsonOrder},...(e.hudsonOrder.freight?{cargo:{...e.cargo},cargoAge:{...e.cargoAge}}:{}),harborBay:e.harborBay,hudsonBerth:savedNpcBerth(e),...(e.npcPort?{hudsonPortName:getE(e.npcPort.port)?.name}:{}),
   hudsonLane:lane?{...lane,entry:gridKey(getE(lane.entry)),exit:gridKey(getE(lane.exit))}:null};
 }
 // The patrols respawn before Texas builds its lane relays and orbital berths.
 function restoreHudsonFlight(){
- if(p.system!=='Texas'||!p.texasHudsonSurvey)return;
+ if((p.system!=='Texas'||!p.texasHudsonSurvey)&&!ironmereLaneTrafficChart())return;
  for(const e of world){
   if(e.hudsonOrder)restoreHudsonFreight(e);
   if(e.aldrinBerth){restoreNpcBerth(e,laneRoutePort('Beaumont Base'),e.aldrinBerth);delete e.aldrinBerth}
@@ -297,7 +312,11 @@ function restoreHudsonFlight(){
 }
 function restoreHudsonFreight(e){
  e.pilotLevel=e.hudsonOrder.grade;
- if(e.hudsonBerth){restoreNpcBerth(e,laneRoutePort(e.hudsonOrder.port||'Houston'),e.hudsonBerth);delete e.hudsonBerth}
+ if(e.hudsonBerth){
+  const port=laneRoutePort(e.hudsonPortName||e.hudsonOrder.port||'Houston');
+  if(port)restoreNpcBerth(e,port,e.hudsonBerth);
+  delete e.hudsonBerth;
+ }
  if(e.hudsonLane){
   const lane=e.hudsonLane,entry=gridRing(lane.entry),exit=gridRing(lane.exit);
   if(entry&&exit)e.npcLane={...lane,entry:entry.id,exit:exit.id};

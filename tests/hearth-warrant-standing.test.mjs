@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {game} from '../scripts/play/seed-chapter.mjs';
+
+test('refusing the Hearth offer leaves the ledger intact. Signing it and then leaving the pad produce two distinct standing changes',()=>{
+ const {run}=game();
+ run(`mountViewer=()=>{};p=newPilot('classic');Object.assign(p,{chapter:3,rank:7,port:'Manhattan',system:'New York',departureBookmark:{room:'ledger',line:5}});
+ p.rep={'Liberty Police, Inc.':82,'Liberty Security Force':-9,'Liberty Navy':22,'Lane Hackers':-88,'Liberty Rogues':35};
+ const scores=()=>[...hearthSecurityForces,'Lane Hackers','Liberty Rogues'].map(factionStanding);
+ spawnLocal();startMission('story',3);departureAction('next');departureAction('review');departureAction('later');departureAction('next');departureAction('next');
+ const declined=scores();enterFlight();dockAt(laneRoutePort('Manhattan'));departureAction('next');departureAction('review');departureAction('join');
+ const signed=scores();save();startPilot('classic');const signedAgain=scores();
+ const m=p.mission;while(m.departure.room!=='officer'){
+  const d=m.departure,choice=d.room==='witness'&&!d.question&&d.line===departureDialogue(d).length-1?'buyer':'next';
+  departureAction(choice);
+ }
+ while(m.departure.line<departureDialogue(m.departure).length-1)departureAction('next');
+ departureAction('leave');launch();const climbing=scores();finishApproach();const inSpace=scores();
+ p.rep['Liberty Navy']=-41;p.rep['Lane Hackers']=5;save();startPilot('classic');const after=scores();`);
+ assert.deepEqual(Array.from(run('declined')),[22,82,-9,-88,35]);
+ for(const key of ['signed','signedAgain','climbing'])assert.deepEqual(Array.from(run(key)),[-60,-60,-60,-88,35],key);
+ assert.deepEqual(Array.from(run('inSpace')),[-65,-65,-65,20,35]);
+ assert.deepEqual(Array.from(run('after')),[-41,-65,-65,5,35]);
+});
+
+test('an airborne escape save from before the warrant update keeps the player’s previously recorded standings',()=>{
+ const {run}=game();
+ run(`p=newPilot('classic');Object.assign(p,{chapter:3,port:null,cressetSurvey:true,hearthSurvey:true});
+ p.rep={'Lane Hackers':37,'Liberty Navy':-76};
+ p.mission={source:'story',index:3,step:1,n:0,system:p.system,departureRevision:2};spawnLocal();enterFlight();save();startPilot('classic');
+ const restored=[factionStanding('Lane Hackers'),factionStanding('Liberty Navy')];`);
+ assert.deepEqual(Array.from(run('restored')),[37,-76]);
+});

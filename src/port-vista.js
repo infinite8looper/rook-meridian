@@ -492,10 +492,11 @@ function renderPortVista(){
   const kind=v.plan.horizon?.replace('art/horizon-','').replace('.webp',''),profile=portAtmospheres[kind];
   if(profile){
    const image=Art.image(v.plan.horizon);
-   if(image){
-    v.camera.atmosphere??=prepareAtmosphere(image,profile,p.system+'/'+v.port.name);
+   const copperfield=v.port.name==='Stuttgart',quayKey='art/copperfield-warehouse-quay.webp';
+   const quay=copperfield?Art.image(quayKey):null;
+   if(image&&(!copperfield||quay||Art.faults.has(quayKey))){
+    v.camera.atmosphere??=prepareAtmosphere(image,profile,p.system+'/'+v.port.name,copperfield,quay);
     v.camera.atmosphere.surfaceFlight=harborFlightPose(v.plan,v.elapsed);
-    animatePortHorizon(v.camera.atmosphere,v.elapsed);
    }
   }
   if(flight.sequence?.surfaceAge!=null&&v.port.name==='Baden-Baden'){
@@ -517,7 +518,7 @@ function renderPortVista(){
    document.getElementById('game').style.setProperty('--landing-crop',wide?'1':String(1+.09*(1-lower)));
   }
   renderer.fog=null;renderer.spaceDust=null;
-  renderer.begin(v.camera,v.plan.horizon,sys().color||'#8196a1',prefs.quality,null,null,1,v.surfaceLights);
+  renderer.begin(v.camera,v.plan.horizon,sys().color||'#8196a1',prefs.quality,null,null,1,v.surfaceLights,v.elapsed);
   const clip=drawSurfaceTraffic(renderer,v);renderer.finish();
   if(clip)clip.restore();
  }else renderWorld(v.camera,true);
@@ -536,6 +537,9 @@ function updatePortVista(dt,advanceTraffic){
  if(dockVista.port.saffronTerminal)p.walkerGasTime=(p.walkerGasTime||0)+dt;
  dockVista.elapsed+=dt;dockVista.clock+=dt;
  if(dockVista.plan.surface)p.quayClock=dockVista.elapsed;
+ if(dockVista.camera.atmosphere?.continuousTraffic){
+  dockVista.clock=0;renderPortVista();return;
+ }
  const interval=dockVista.camera.atmosphere?.water||dockVista.camera.atmosphere?.boat?1/24:dockVista.plan.surface?1/12:.125;
  if(dockVista.clock+1e-9>=interval){dockVista.clock=Math.max(0,dockVista.clock-interval)%interval;renderPortVista()}
 }

@@ -42,7 +42,7 @@ const apronPlanters={size:[480,270],translucent:true,regions:[
 function motionCanvas(w,h){
  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;return canvas;
 }
-function prepareAtmosphere(image,profile,seed){
+function prepareAtmosphere(image,profile,seed,continuousTraffic=false,quay=null){
  const [w,h]=profile.size,sx=image.width/w,sy=image.height/h,canvas=motionCanvas(image.width,image.height);
  const g=canvas.getContext('2d');g.drawImage(image,0,0);
  function patch(points,feather=1){
@@ -94,8 +94,18 @@ function prepareAtmosphere(image,profile,seed){
    const clean=base.getContext('2d');clean.drawImage(image,0,0);clean.drawImage(fill.sheet,fill.x,fill.y);
   }
  }
- const water=preparePortWater(base,profile,seed);
- if(water&&boat?.wakeRefraction)water.wake=prepareHarborWake(water,boat);
+ let launch=null;
+ if(quay&&continuousTraffic&&base!==image){
+  // The repair is a feathered, transparent crop of the original 2172 × 724
+  // painting. Restore its straight quay edge only once the moving hull is ready.
+  base.getContext('2d').drawImage(quay,1116*image.width/2172,333*image.height/724,214*image.width/2172,55*image.height/724);
+  const survey=profile.waterSurvey;
+  profile={...profile,waterSurvey:{...survey,shore:survey.shore.filter(([x,y])=>!(x===576&&y===181||x===612&&y===180))}};
+  launch=prepareWarehouseLaunch(image);
+ }
+ const water=preparePortWater(base,profile,seed,continuousTraffic);
+ if(launch)water.warehouseLaunch=true;
+ if(water&&boat?.wakeRefraction)water.wake=prepareHarborWake(water,boat,continuousTraffic);
  let band=null,background=canvas;
  if(boat){
   background=motionCanvas(image.width,image.height);
@@ -104,7 +114,7 @@ function prepareAtmosphere(image,profile,seed){
   const strip=motionCanvas(image.width,bottom-top),wash=motionCanvas(image.width,bottom-top);
   band={top,strip,ctx:strip.getContext('2d'),wash,waterInk:wash.getContext('2d')};
  }
- return {water,base,canvas,g,sx,sy,regions,windows,boat,band,background,spindrift,translucent:profile.translucent,last:-1,weatherTick:-1};
+ return {water,launch,base,canvas,g,sx,sy,regions,windows,boat,band,background,spindrift,translucent:profile.translucent,continuousTraffic,last:-1,weatherTick:-1};
 }
 function portWindowDarkness(lamp,time){
  const age=time+lamp.phase,cycle=Math.floor(age/lamp.period),t=age-cycle*lamp.period;
@@ -113,16 +123,17 @@ function portWindowDarkness(lamp,time){
  const start=1+schedule()*lamp.period*.55,duration=(.12+schedule()*.22)*lamp.period;
  return clamp(Math.min(t-start,start+duration-t)*3,0,1);
 }
-function animatePortHorizon(scene,time){
- const tick=Math.floor(time*(scene.boat||scene.water?24:12)+1e-7);
- if(scene.last===tick)return;
+function animatePortHorizon(scene,time,viewport=null){
+ const tick=scene.continuousTraffic?time:Math.floor(time*(scene.boat||scene.water?24:12)+1e-7);
+ if(scene.last===tick&&scene.viewX===viewport?.[0]&&scene.viewWidth===viewport?.[2])return;
  scene.last=tick;
+ scene.viewX=viewport?.[0];scene.viewWidth=viewport?.[2];
  const weatherTick=Math.floor(time*12+1e-7);
  if(weatherTick!==scene.weatherTick){
   scene.weatherTick=weatherTick;paintPortWeather(scene,weatherTick/12);
   if(scene.boat)scene.g.drawImage(scene.background,0,0);
  }
- if(scene.water)paintPortWater(scene.water,time);
+ if(scene.water)paintPortWater(scene.water,time,viewport);
  if(scene.band){
   const {ctx,strip,top}=scene.band;
   ctx.drawImage(scene.background,0,top,strip.width,strip.height,0,0,strip.width,strip.height);
@@ -282,7 +293,22 @@ function prepareHarborMirror(b,tile,sx,sy){
   g.setTransform(1,0,0,-squeeze,0,seam-top+squeeze*length);
   g.drawImage(tile.sheet,col,0,1,length,col,0,1,length);
  }
- return {sheet,top:top/sy};
+ const mirror={sheet,top:top/sy};
+ if(b.wakeRefraction){
+  // Leave room outside the painted silhouette for wave-displaced edges.
+  // Premultiply once so filtering a thin rail against transparency keeps its color.
+  const pad=Math.ceil(8*sx),bottom=Math.ceil(6*sy);
+  const surface=motionCanvas(sheet.width+2*pad,sheet.height+bottom),ctx=surface.getContext('2d');
+  ctx.drawImage(sheet,pad,0);
+  const {width,height}=surface,pixels=ctx.getImageData(0,0,width,height).data;
+  for(let i=0;i<pixels.length;i+=4){
+   const a=pixels[i+3]/255;
+   pixels[i]*=a;pixels[i+1]*=a;pixels[i+2]*=a;
+  }
+  const seam=Float32Array.from({length:width},(_,col)=>harborHullDepth(b,(tile.x-pad+col+.5)/sx)*sy-top);
+  mirror.optics={surface,ctx,pixels,frame:ctx.createImageData(width,height),seam,pad};
+ }
+ return mirror;
 }
 // Project the hull away from the painted sun onto the horizontal water. Each
 // silhouette point carries the image height of the water directly beneath it.
@@ -355,7 +381,54 @@ function paintHarborWake(g,b,time,current,water){
   }
  }
 }
-function paintHarborReflection(g,b,p,t,sx,sy,water){
+function paintHarborHullMirror(g,b,p,t,sx,sy,water){
+ const {sheet,top:sourceTop,optics}=b.mirror;
+ const {surface,ctx,pixels,frame,seam,pad}=optics,{width,height,data}=frame;
+ const left=(b.tile.x-pad)/sx-b.anchor[0],top=sourceTop-b.anchor[1];
+ const step=Math.max(1,Math.round(2*sx)),first=[0,0,0],next=[0,0,0];
+ // Each destination pixel lies in the pitched reflection, but its waves live
+ // on the fixed harbor. Interpolate nearby samples in that receiving surface.
+ function sample(col,row,field){
+  const dx=(left+(col+.5)/sx)*p.size,dy=(top+(row+.5)/sy)*p.size;
+  const x=p.x+p.cos*dx-p.sin*dy,y=p.y+p.sin*dx+p.cos*dy;
+  portWaterWave(x,y,t,water.survey,water.pw*.5,water.phase,field);
+  sampleHarborWake(water,x*sx-water.x,y*sy-water.y,field);
+ }
+ for(let row=0;row<height;row++){
+  sample(0,row,first);
+  for(let start=0;start<width;start+=step){
+   const count=Math.min(step,width-start);sample(start+count,row,next);
+   for(let j=0;j<count;j++){
+    const col=start+j,i=4*(row*width+col),depth=(row+.5-seam[col])/sy;
+    if(depth<0){data[i+3]=0;continue}
+    const f=j/count,xWave=first[0]+f*(next[0]-first[0]),yWave=first[1]+f*(next[1]-first[1]);
+    const slope=first[2]+f*(next[2]-first[2]);
+    // A point touching its mirror has no optical separation. Distortion
+    // increases away from each column's own curved contact edge.
+    const distance=depth*p.size,spread=distance/(distance+4)/p.size;
+    const u=col+sx*spread*(p.cos*xWave+p.sin*yWave);
+    const v=row+sy*spread*(-p.sin*xWave+p.cos*yWave);
+    const ix=Math.floor(u),iy=Math.floor(v);
+    if(ix<0||iy<0||ix+1>=width||iy+1>=height){data[i+3]=0;continue}
+    const k=4*(iy*width+ix),below=k+4*width,fx=u-ix,fy=v-iy;
+    const upperLeft=(1-fx)*(1-fy),upperRight=fx*(1-fy),lowerLeft=(1-fx)*fy,lowerRight=fx*fy;
+    const alpha=upperLeft*pixels[k+3]+upperRight*pixels[k+7]+lowerLeft*pixels[below+3]+lowerRight*pixels[below+7];
+    if(alpha<1){data[i+3]=0;continue}
+    const fade=clamp(1-depth*sy/sheet.height,.12,1);
+    data[i+3]=alpha*(.16+.43*fade)*clamp(.73+.43*slope,.18,1);
+    for(let ch=0;ch<3;ch++){
+     const color=upperLeft*pixels[k+ch]+upperRight*pixels[k+4+ch]+lowerLeft*pixels[below+ch]+lowerRight*pixels[below+4+ch];
+     data[i+ch]=color*255/alpha;
+    }
+   }
+   first[0]=next[0];first[1]=next[1];first[2]=next[2];
+  }
+ }
+ ctx.putImageData(frame,0,0);
+ g.save();g.translate(p.x,p.y);g.rotate(p.pitch);g.scale(p.size,p.size);
+ g.drawImage(surface,left,top,width/sx,height/sy);g.restore();
+}
+function paintHarborBroadsideMirror(g,b,p,t,sx,sy,water){
  const {tile,mirror}=b,left=tile.x/sx-b.anchor[0],top=mirror.top-b.anchor[1];
  const width=mirror.sheet.width/sx,height=mirror.sheet.height/sy;
  g.save();g.translate(p.x,p.y);g.rotate(p.pitch);g.scale(p.size,p.size);
@@ -370,6 +443,10 @@ function paintHarborReflection(g,b,p,t,sx,sy,water){
   g.drawImage(mirror.sheet,0,row,mirror.sheet.width,h,left+drift,y,width,h/sy);
  }
  g.restore();
+}
+function paintHarborReflection(g,b,p,t,sx,sy,water){
+ if(b.mirror.optics&&water)paintHarborHullMirror(g,b,p,t,sx,sy,water);
+ else paintHarborBroadsideMirror(g,b,p,t,sx,sy,water);
  g.strokeStyle='rgba(24,37,37,.36)';g.lineWidth=p.size*.92;g.beginPath();
  b.waterline.forEach((point,i)=>{const [x,y]=harborWaterline(b,p,point);if(i)g.lineTo(x,y+.4*p.size);else g.moveTo(x,y+.4*p.size)});
  g.stroke();
@@ -382,6 +459,10 @@ function paintHarborVessel(scene,time,g){
  const {boat:b,sx,sy,band}=scene,p=harborVesselPose(b,time,scene.water),ink=band.waterInk;
  ink.clearRect(0,0,band.wash.width,band.wash.height);ink.save();ink.translate(0,-band.top);ink.scale(sx,sy);
  if(scene.surfaceFlight)paintHarborAircraftOnWater(scene,time,ink);
+ const launch=scene.launch?warehouseLaunchFrame(scene.launch,warehouseLaunchPose(time,scene.water)):null;
+ if(launch)paintWarehouseWater(ink,launch,scene.water,time);
+ const gauge=scene.continuousTraffic?copperfieldGaugePose(scene.water,time):null;
+ if(gauge)paintCopperfieldGaugeWater(ink,scene.water,gauge,time);
  if(p&&scene.water){
   const vertices=b.outline.map(([x,y])=>{
    const point=harborWaterline(b,p,[x,y]),foot=harborWaterline(b,p,[x,harborHullDepth(b,x)]);
@@ -399,6 +480,10 @@ function paintHarborVessel(scene,time,g){
   ink.drawImage(water.mask,water.x,water.y-band.top);ink.restore();
   g.save();g.beginPath();g.rect(water.x,water.y,water.width,water.height);g.clip();g.drawImage(band.wash,0,band.top);g.restore();
  }else g.drawImage(band.wash,0,band.top);
+ if(launch){g.save();g.scale(sx,sy);drawWarehouseLaunch(g,launch);g.restore()}
+ if(gauge){
+  g.save();g.scale(sx,sy);paintCopperfieldGauge(g,gauge);g.restore();
+ }
  if(b.stack)paintCopperfieldTugSteam(g,b,scene.water,time,sx,sy);
  if(!p)return;
  const {tile}=b,x=p.x*sx,y=p.y*sy;

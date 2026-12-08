@@ -8,6 +8,7 @@ A pilot arriving from Eisenmark can take eight relays to Copperfield. The Rift-1
 | Ember Rest from the Rift-11 inbound lane | `ember-rest-orbital-relay` |
 | Copperfield liftoff, cockpit ignition and release through the outbound ring | `copperfield-surface-launch` |
 | Descent from Copperfield’s receiving ring to the waterfront pad | `copperfield-surface-landing` |
+| Warehouse launch passing along the Copperfield quay and turning into the channel | `copperfield-warehouse-launch` |
 | Copperfield’s industrial waterfront from the apron | `copperfield-concourse` |
 | Descent over the resort and touchdown on Ember Rest’s pad | `ember-rest-surface-landing` |
 | Ember Rest pad liftoff, turn and release through the outbound ring | `ember-rest-surface-launch` |
@@ -37,6 +38,8 @@ At Ember Rest the parked canopy reflects the resort horizon when its surface fac
 Choose **View apron → Inspect ship** to examine the hull and its installed fittings. Use the arrows beside **Entire ship** or choose a fitting by name. Drag to orbit, pinch or scroll to zoom, and use **Back to apron** to return to the same berth. The view uses the pilot’s finish, equipped weapons, and loaded rounds. [Waylark gun inspection, captured in game](https://infinite8looper.github.io/rook-meridian/previews/ember-rest-gun-inspection.webp)
 
 ## Life on the quays
+
+At Copperfield, watch the ochre wave recorder to the right of the wheelhouse. The tug passes first. Several seconds later its spreading wake lifts the float and tips the lantern. The twenty-one-second apron capture includes the quiet water on both sides of the event. [Motion study and control comparison](BACKGROUND-MOTION.md#follow-a-wave-to-the-recorder)
 
 At Copperfield, steam shifts above four separate flues and a working tug crosses the water. At Ember Rest, gusts move individual palm crowns on the far shore and plants on the apron. A passenger launch crosses the inlet while the pier ferry stays at its berth. In both harbors, wind waves travel across the open water even when traffic is absent. Each vessel rides the surface under its bow and stern. Look along its earlier course for a spreading wake, broken reflections and propeller wash. Occupied windows have individual switching intervals. The films open the actual concourse and record twelve seconds of its live clock. [Copperfield harbor watch](https://infinite8looper.github.io/rook-meridian/previews/copperfield-harbor-watch.mp4) · [Ember Rest harbor watch](https://infinite8looper.github.io/rook-meridian/previews/ember-rest-harbor-watch.mp4)
 

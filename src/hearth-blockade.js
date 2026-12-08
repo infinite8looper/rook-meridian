@@ -46,8 +46,12 @@ const escapeRadio={
  part:['Ward','I have to meet Greyfin at the yards. If I stay in this channel they can follow me to you. Take care of each other.'],
  lab:['Kade','Look for three yellow lights under the rock shelf. Beckford runs its dishes cold. Doctor Van Esch still owes me a cup of coffee.']
 };
+const hearthSecurityForces=['Liberty Navy','Liberty Police, Inc.','Liberty Security Force'];
+function setHearthSecurityStanding(value){
+ for(const faction of hearthSecurityForces)p.rep[faction]=value;
+}
 function wantedByConcord(faction){
- return p.slot==='classic'&&p.chapter===3&&p.havenWarrant&&['Liberty Navy','Liberty Police, Inc.','Liberty Security Force'].includes(faction);
+ return p.slot==='classic'&&p.chapter===3&&p.havenWarrant&&hearthSecurityForces.includes(faction);
 }
 const escapeRoutes=['Manhattan → West Point Military Academy','West Point Military Academy → Cresset Relay'];
 const cressetRings=[[-34808,29961],[-31990,36911],[-29171,43862],[-26353,50812],[-23535,57762],[-20982,64456],[-17899,71663]];

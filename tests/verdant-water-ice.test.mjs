@@ -36,7 +36,7 @@ test('each water field recycles one-in-ten mineral chips and restores every live
 });
 test('the northern cleared corridor follows all nine twin-bore relays and restores an actual coupled lane ride',()=>{
  const run=visit();
- assert.ok(run(`const rings=world.filter(e=>e.verdantRing).sort((a,b)=>a.verdantRing-b.verdantRing),entry=rings[8],exit=rings[0];
+ assert.ok(run(`const rings=world.filter(e=>e.verdantRing>=1&&e.verdantRing<=9).sort((a,b)=>a.verdantRing-b.verdantRing),entry=rings[8],exit=rings[0];
  rings.length===9&&rings.every((e,i)=>twinLaneRelay(e)&&!e.texasRing&&e.r===85&&e.scale===250&&Math.abs(e.yaw-136*Math.PI/180)<1e-6&&
  dist(e.pos,[40012-5209*i,0,-72513+5396*i])<.001&&verdantNorthIce.clear(e.pos))`));
  assert.ok(run(`const axis=V.unit(V.sub(exit.pos,entry.pos));const socket=texasLaneBore(entry,axis);flight.pos=V.sub(socket,V.mul(axis,35));
@@ -49,7 +49,7 @@ test('earlier carbon-only airborne pilots keep their original lane and ice until
  const run=visit();assert.ok(run(`go(ironmereIce);delete p.ironmereWaterSurvey;save();delete p.ironmereIceDrift.field;
  localStorage.setItem(slotKey('free'),JSON.stringify(p));startPilot('free');
  !world.some(e=>e.verdantRing)&&flight.ironRegion===ironmereIce&&flight.ironDrift.filter(Boolean).length===14&&ironmereIceFields().length===1`));
- assert.ok(run(`arrive('Leeds');arrive('Manchester');ironmereIceFields().length===3&&world.filter(e=>e.verdantRing).length===9`));
+ assert.ok(run(`arrive('Leeds');arrive('Manchester');ironmereIceFields().length===3&&world.filter(e=>e.verdantRing>=1&&e.verdantRing<=9).length===9`));
 });
 test('the real below-ring F3 approach clears the housing on the way to the lower bore',()=>{
  const run=visit();assert.ok(run(`const ring=world.find(e=>e.verdantRing===9);

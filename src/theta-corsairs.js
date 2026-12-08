@@ -35,7 +35,7 @@ function thetaDamageBreakoff(e){
   if(lead?.fleeing)return true;
  }
  const route=currentPatrolRoute(e.saffronPatrol);
- const fitted=route?.patrolHole&&route.fitting?(e.patrolPlace&&route.wingFitting||route.fitting):job.fit;
+ const fitted=(e.ironmereAssault||route?.patrolHole)&&route?.fitting?(e.patrolPlace&&route.wingFitting||route.fitting):job.fit;
  return fittedDamageBreakoff(e,fitted,job.threshold);
 }
 function thetaAssaultEnd(route){

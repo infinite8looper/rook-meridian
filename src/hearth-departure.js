@@ -151,7 +151,7 @@ function departureAction(key){
  if(key==='next'&&s.room==='officer'&&[0,3].includes(s.line))sound('laser');
  if(key==='review'&&last&&['ledger','reoffer'].includes(s.room)){s.room='offer';s.line=0}
  else if(key==='join'&&s.room==='offer'){
-  s.room='accepted';s.line=0;log('Signed · Kade’s private flight plan to trace Greyfin in Sunward. Proposed fee 7,000 cr.');
+  setHearthSecurityStanding(-60);s.room='accepted';s.line=0;log('Signed · Kade’s private flight plan to trace Greyfin in Sunward. Proposed fee 7,000 cr.');
  }else if(key==='later'&&s.room==='offer'){
   s.room='decline';s.line=0;log('Declined · Kade will hold the flight plan on the Hearth apron.');
  }else if(key==='next'&&s.room==='decline'&&last){
