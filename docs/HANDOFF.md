@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 7 · Foundry, reinforcement flights and encounter zones
+
+Development `16d4609f` contains the full Quiet Hollow cast. `79a597e6` lets the reserve join the last surviving hostile in the original unassisted two-flight job. Both groups survive Continue and the job pays only after both are cleared. The backed-up Foundry room is in `a3115acb`. On a 390-pixel touch viewport, Finn Relan kept a 1,800-credit Houston report through a full reload. Buying it took the account from 15,000 to 13,200. All three occupants and their places persisted through Dispatch. Inspect `dist/review/foundry-residents/finn-report-mobile.json`.
+
+The old research question about overlapping population volumes now has a source-level answer. See [the engine and chart comparison](RESEARCH.md#overlapping-population-volumes). At Rift-11, `src/furnace-areas.js` still prioritizes by volume and runs a timer for one area, while route and freight timers advance separately. The local chart has 81 density entries including 64 path segments and three zero-density regions. Compare against `regionalPopulationRequests` and the arrival budget in `src/aster-population.js`. In the native engine use `Populators.cpp` lines 665–795 for the three query lists, 342–505 for the two population passes and `common_zone.cpp` lines 1294–1338 and 2164–2180 for shape queries. Verify that patrols and areas share one successful draw per heartbeat and that a fresh arrival can fill several groups. A competing approach, outer belt and zero-density volume should each have an in-game receipt before extending the change to another system.
+
 ## December 7 · Quiet Hollow voices and tested release candidate
 
 Release candidate `3b5f7d29` passed all 2,029 tests under Node 22. The live publication for the earlier main revision is tracked by run 47955311056. The later development branch includes Hearth’s 19 regulars and counter staff in `06f967e1` and Golden Hollow’s four movable defensive mounts in `c9b67b50`. Both have independent compiled-game receipts.
