@@ -25,6 +25,13 @@ const ironmereLaneZones=[
   density:lane?6:i===2?10:9,repop:lane?15:10,battle:lane||i===2?4:6,relief:lane||i===2?15:20};
 });
 const ironmereLaneFreeZones=[...ironmereFreeZones,...ironmereLaneZones],ironmereLaneJobZones=[...ironmereJobZones,...ironmereLaneZones];
+// The chart calls this the California gate. Its real reciprocal is Iw04 (Cortez).
+const ironmereKingstonZone={center:[41896,0,-74385],radius:4000,density:9,repop:10,battle:6,relief:20,weights:[10,12,9,6]};
+const ironmereKingstonFreeZones=[...ironmereLaneFreeZones,ironmereKingstonZone],ironmereKingstonJobZones=[...ironmereLaneJobZones,ironmereKingstonZone];
+function ironmereLiveLaneZones(){
+ if(p.ironmereKingstonSurvey)return p.mission?ironmereKingstonJobZones:ironmereKingstonFreeZones;
+ return p.mission?ironmereLaneJobZones:ironmereLaneFreeZones;
+}
 function ironmereLaneTrafficChart(){return p.system==='Manchester'&&p.ironmereLaneTrafficSurvey&&chartedNewgateWatch()}
 function ironmereLaneEnd(lane,far){
  const number=far?lane.first+lane.rings.length-1:lane.first;
@@ -70,6 +77,10 @@ function ironmereLaneArrival(request,route,sites,count=3){
 function ironmereTradeStops(route,group){
  const lane=route.tradeLane,from=group.outward?lane.from:lane.to,to=group.outward?lane.to:lane.from;
  const stops=[from,to];
+ if(route.freightKind==='armored'&&lane===verdantIceLane&&p.ironmereKingstonSurvey){
+  const end=group.outward?0:1;
+  if(group.dock?.name==='Kingston Border Station'||(!group.outward||!group.dock&&!group.fromGate)&&Math.random()<.5)stops[end]='Kingston Border Station';
+ }
  if(group.entry&&Math.random()>=.5){
   const options=ironmereFreightLanes.filter(other=>other!==lane&&(other.from===to||other.to===to));
   if(options.length){
@@ -79,8 +90,9 @@ function ironmereTradeStops(route,group){
  }
  return stops;
 }
+function ironmereLaneNode(name){return name==='Kingston Border Station'?verdantIceLane.from:name}
 function ironmereTradeLeg(order){
- const from=order.stops[order.leg],to=order.stops[order.leg+1];
+ const from=ironmereLaneNode(order.stops[order.leg]),to=ironmereLaneNode(order.stops[order.leg+1]);
  return ironmereFreightLanes.find(lane=>(lane.from===from&&lane.to===to)||(lane.to===from&&lane.from===to));
 }
 function placeIronmereLaneGroup(request,route,sites,count){
@@ -108,6 +120,19 @@ function placeIronmereLaneGroup(request,route,sites,count){
   }
  }
 }
+function ironmereTradeTicket(zone,draw){
+ const w=zone.weights;
+ if(zone===ironmereKingstonZone)return p.ironmereKingstonSurvey&&p.ironmereArmoredSurvey&&draw>=31&&draw<37?'armored':null;
+ if(draw<w[0])return 'custody';
+ if(!p.ironmereCommercialSurvey)return null;
+ const lightAt=w[0]+(zone.box?0:w[1]);
+ if(draw<lightAt)return null; // Independent area defense.
+ const heavyAt=lightAt+w[zone.box?1:2];
+ if(draw<heavyAt)return p.ironmereLightFreightSurvey?'freighter':null;
+ const armoredAt=heavyAt+w[zone.box?2:3];
+ if(draw<armoredAt)return 'transport';
+ return !zone.box&&w.length===5&&draw<armoredAt+w[4]&&p.ironmereArmoredSurvey?'armored':null;
+}
 function drawIronmereLaneTraffic(request,state,maxShips=1){
  const z=request.zone;
  if(state.battleCount>=z.battle||state.calmAge!=null&&state.calmAge<z.relief)return 0;
@@ -116,12 +141,9 @@ function drawIronmereLaneTraffic(request,state,maxShips=1){
  const sum=z.weights.reduce((a,b)=>a+b,0);
  let created=0;
  while(created<maxShips){
-  const draw=Math.random()*sum,transfer=draw<z.weights[0];
-  const lightAt=z.weights[0]+(z.box?0:z.weights[1]),heavyAt=lightAt+z.weights[z.box?1:2];
-  const light=draw>=lightAt&&draw<heavyAt,heavy=draw>=heavyAt&&draw<heavyAt+z.weights[z.box?2:3];
-  if(!transfer&&!(light&&p.ironmereCommercialSurvey&&p.ironmereLightFreightSurvey||heavy&&p.ironmereCommercialSurvey))break;
-  const path=ironmereLaneRoutes[z.links[Math.floor(Math.random()*z.links.length)]];
-  const {route,count}=transfer?{route:path,count:3}:ironmereLaneManifest(z,path.tradeLane,light?'freighter':'transport');
+  const kind=ironmereTradeTicket(z,Math.random()*sum);if(!kind)break;
+  const transfer=kind==='custody',path=z===ironmereKingstonZone?{tradeLane:verdantIceLane}:ironmereLaneRoutes[z.links[Math.floor(Math.random()*z.links.length)]];
+  const {route,count}=transfer?{route:path,count:3}:ironmereLaneManifest(z,path.tradeLane,kind);
   const group=placeIronmereLaneGroup(request,route,sites,count);if(!group)break;
   const stops=ironmereTradeStops(route,group),id=state.next,fix=group.fix;
   const freight=route.commercial?ironmereManifest(route,stops):null;
@@ -130,7 +152,7 @@ function drawIronmereLaneTraffic(request,state,maxShips=1){
    const e=createSaffronPatroller(route,route.fleet,state.next++,id,n,0,false,pos);
    const carrier=!transfer&&n<route.carriers;
    const job=transfer?['custody','escort_leader','escort'][n]:carrier?route.freightKind:route.senior&&n===route.carriers?'escort_leader':'escort';
-   e.pilotLevel=job==='escort'&&!(light&&route.carriers===2)?3:4;
+   e.pilotLevel=job==='escort'&&!(kind==='freighter'&&route.carriers===2)?3:4;
    e.cargo=carrier?ironmereCargoLoad(e,freight.good):{};
    e.hudsonOrder={stops,leg:0,end:stops.at(-1),grade:e.pilotLevel,job,...(carrier?{freight:{...freight}}:{}),
     lane:!!group.entry||local,...(fix?{arrivalFix:fix}:{})};
@@ -144,9 +166,9 @@ function drawIronmereLaneTraffic(request,state,maxShips=1){
  return created;
 }
 function populateIronmereLaneArrival(pos){
- if(!ironmereLaneTrafficChart()||p.port||!ironmereLaneZones.some(z=>gikkaPopulationDistance(z,pos)<2000))return false;
+ if(!ironmereLaneTrafficChart()||p.port||!(ironmereLaneZones.some(z=>gikkaPopulationDistance(z,pos)<2000)||p.ironmereKingstonSurvey&&gikkaPopulationDistance(ironmereKingstonZone,pos)<2000))return false;
  const state=p.saffronPatrols??={system:p.system,next:0,wait:{}};
- fillRegionalArrival(p.mission?ironmereLaneJobZones:ironmereLaneFreeZones,state,pos,drawNewgateTraffic);
+ fillRegionalArrival(ironmereLiveLaneZones(),state,pos,drawNewgateTraffic);
  return true;
 }
 function populateIronmereLaneExit(entry,exit){

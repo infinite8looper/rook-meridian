@@ -1,23 +1,24 @@
 'use strict';
 
-// In order: Bowex, BMM, Gateway, Universal Shipping and Planetform.
+// In order: Bowex, BMM, Gateway, Universal Shipping, Planetform and Orbital Spa.
 // The faction row is conditional on the trade-transport encounter ticket.
-const ironmereCompanies=['ironmereCourier','ironMiner','ironGateway','universal','ironPlanetform'];
-Object.assign(saffronFactions,{ironGateway:'Gateway Shipping',ironPlanetform:'Planetform, Inc.'});
+const ironmereCompanies=['ironmereCourier','ironMiner','ironGateway','universal','ironPlanetform','ironOrbital'];
+Object.assign(saffronFactions,{ironGateway:'Gateway Shipping',ironPlanetform:'Planetform, Inc.',ironOrbital:'Orbital Spa and Cruise'});
 const ironmereTransportMix=[[25,25,25,25,0],[29,0,29,29,14],[25,25,25,25,0],[24,17,24,24,12],[29,0,29,29,14]];
 const ironmereFreighterMix=[[33,33,33,0,0],[40,0,40,0,20],[33,33,33,0,0],[31,22,31,0,16],[40,0,40,0,20]];
 const ironmereGoods=[
  'Alien Organisms|Basic Alloy|Beryllium|Boron|Construction Machinery|Consumer Goods|Diamonds|Engine Components|Fertilizer|Food Rations|Gold|H-Fuel|High-Temperature Alloy|Hydrocarbons|Luxury Consumer Goods|Luxury Food|Mining Machinery|MOX|Niobium|Optical Chips|Optronics|Oxygen|Pharmaceuticals|Polymers|Scrap Metal|Hull Panels|Light Arms|Super Alloy|Superconductors|Toxic Waste|Water',
  'Basic Alloy|Beryllium|Boron|Consumer Goods|Food Rations|Gold|H-Fuel|Hydrocarbons|Mining Machinery|MOX|Oxygen|Pharmaceuticals|Polymers|Scrap Metal|Super Alloy|Superconductors|Toxic Waste|Water',
  'Alien Organisms|Basic Alloy|Beryllium|Cobalt|Construction Machinery|Consumer Goods|Copper|Engine Components|Fertilizer|Food Rations|Gold|H-Fuel|High-Temperature Alloy|Hydrocarbons|Mining Machinery|Niobium|Optronics|Oxygen|Pharmaceuticals|Polymers|Scrap Metal|Silver|Super Alloy|Superconductors|Terraforming Gases|Water',
- hudsonCargoLists.universal,'Alien Organisms|Construction Machinery|Consumer Goods|Food Rations|H-Fuel|Mining Machinery|Oxygen|Pharmaceuticals|Silver|Terraforming Gases|Water'
+ hudsonCargoLists.universal,'Alien Organisms|Construction Machinery|Consumer Goods|Food Rations|H-Fuel|Mining Machinery|Oxygen|Pharmaceuticals|Silver|Terraforming Gases|Water',
+ 'Consumer Goods|Food Rations|H-Fuel|Luxury Consumer Goods|Luxury Food|Oxygen|Pharmaceuticals|Water'
 ].map(s=>s.split('|'));
 // FindTargetBase selects among the far system's MBase factions (including
 // residents who never issue contracts). Store its choice in the trade order.
 const ironmereGateMarkets=[
  ['New London','Southampton Shipyard','Battleship Fens'],['New London','Southampton Shipyard','Thames Outpost'],
  ['New London','Southampton Shipyard','Kensington Shipping Platform'],['New London','Southampton Shipyard','Waterloo Station'],
- ['New London','Canterbury Station','Kensington Shipping Platform']
+ ['New London','Canterbury Station','Kensington Shipping Platform'],['New London']
 ];
 function ironmereMarket(stop,company){
  if(stop==='gate:New London'){const bases=ironmereGateMarkets[company];return bases[Math.floor(Math.random()*bases.length)]}
@@ -40,6 +41,10 @@ function ironmereManifest(route,stops){
 // FitCargoToHold reserves the first unit before dividing the remaining hold among picks.
 function ironmereCargoLoad(e,good){return good?{[good]:Math.floor(e.npcHull.cargo*.8)-1}:{}}
 function ironmereLaneManifest(zone,lane,kind='transport'){
+ if(kind==='armored'){
+  const senior=Math.random()<.5;
+  return {route:ironmereCommercialRoute(lane,'ironOrbital',1,senior,kind),count:1+Number(senior)+Math.floor(Math.random()*3)};
+ }
  const light=kind==='freighter',weights=(light?ironmereFreighterMix:ironmereTransportMix)[ironmereLaneZones.indexOf(zone)];
  let draw=Math.random()*weights.reduce((a,b)=>a+b,0);
  const fleet=ironmereCompanies[weights.findIndex(w=>w>0&&(draw-=w)<0)];
@@ -50,11 +55,20 @@ function ironmereLaneManifest(zone,lane,kind='transport'){
 function ironmereCommercialRoute(lane,fleet,carriers,senior,kind='transport'){
  const key='br02/lane-'+kind+'/'+[lane.first,fleet,carriers,Number(senior)].join('/');
  const saved=ironmereFreightSurvey.byKey.get(key);if(saved)return saved;
- const route={...ironmereConvoyRoute(kind,carriers,senior),key,tradeLane:lane,commercial:true,fleet,
+ const base=ironmereConvoyRoute(kind==='armored'?'transport':kind,carriers,senior);
+ const route={...base,key,tradeLane:lane,commercial:true,fleet,
   name:saffronFactions[fleet]+' freight flight',legs:[lane.rings.filter((_,i)=>i===0||i===lane.rings.length-1).map(([x,z])=>[x,0,z])]};
+ if(kind==='armored')Object.assign(route,{freightKind:kind,carrierRadius:38,build:ironmereOrbitalShip,
+  // Positions relative to the lead's (7.2,0,40) source formation seat.
+  wingOffsets:[[0,0,0],[38.4,0,84.4],[-37.2,0,84.4],[84,0,53.2]],playerSlot:[38.4,-12,-30]});
  ironmereFreightSurvey.byKey.set(key,route);return route;
 }
-for(const lane of ironmereTradeLanes)for(const fleet of ironmereCompanies)
+function ironmereOrbitalShip(route,pos,slot,seat){
+ if(seat)return ironmereTradeShip(route,pos,slot,seat);
+ return createIronmereArmoredHull(saffronFactions[route.fleet],pos,slot);
+}
+for(const lane of ironmereFreightLanes)for(const senior of [true,false])ironmereCommercialRoute(lane,'ironOrbital',1,senior,'armored');
+for(const lane of ironmereTradeLanes)for(const fleet of ironmereCompanies.slice(0,5))
  for(const n of [1,2])for(const senior of [true,false]){
   ironmereCommercialRoute(lane,fleet,n,senior);
   if(fleet!=='universal')ironmereCommercialRoute(lane,fleet,n,senior,'freighter');
@@ -99,27 +113,32 @@ function visitIronmereMoors(port,r){
  }
 }
 function ironmereDockArrival(request,route,sites){
- const lane=route.tradeLane,small=route.freightKind==='freighter';
+ const lane=route.tradeLane,small=route.freightKind==='freighter'||route.freightKind==='armored';
  if(small&&request.arrival)return;
- for(const [i,name] of [lane.from,lane.to].entries()){
+ const ends=[lane.from,lane.to];
+ const kingston=route.freightKind==='armored'&&lane===verdantIceLane&&p.ironmereKingstonSurvey;
+ if(kingston)ends.push('Kingston Border Station');
+ if(kingston&&Math.random()<.5)ends.reverse();
+ for(const name of ends){
+  const outward=name!==lane.to;
   const port=laneRoutePort(name);if(!port)continue;
   const gate=port.kind==='gate';
-  if(gate&&request.arrival||!gate&&!ironmereMoorPort(port))continue;
+  if(gate&&request.arrival||!gate&&name!=='Kingston Border Station'&&!ironmereMoorPort(port))continue;
   const d=dist(port.pos,request.pos);
   const withinRange=small?d<=2700:request.arrival?d<=3500:d>=3500&&d<=4000;
   if(!withinRange||sites.some(at=>dist(at,port.pos)<10000))continue;
   if(gate){
    const b=V.basis(port.yaw,port.pitch,port.roll),pos=solarReleasePosition(port,b);
    if(world.some(e=>e!==port&&!e.dead&&!e.docked&&dist(e.pos,pos)<(e.r||0)+route.carrierRadius))continue;
-   return {...hudsonGroupAt(route,pos,V.mul(b[2],-1),1),outward:!i,fromGate:true};
+   return {...hudsonGroupAt(route,pos,V.mul(b[2],-1),1),outward,fromGate:true};
   }
   if(small){
    if(portCorridorBusy(port)||world.some(e=>e.docked&&e.npcPort?.port===port.id&&!ironmereMoorShip(port,e)))continue;
-   return {...hudsonGroupAt(route,port.pos,V.basis(port.yaw)[2],1),outward:!i,dock:port};
+   return {...hudsonGroupAt(route,port.pos,V.basis(port.yaw)[2],1),outward,dock:port};
   }
   const slot=ironmereMoorSlot(port,{patrolSlot:0});
   if(world.some(e=>!e.dead&&e.npcPort?.port===port.id&&e.hudsonOrder?.moor===slot))continue;
-  return {...hudsonGroupAt(route,port.pos,V.basis(port.yaw)[2],1),outward:!i,dock:port,slot};
+  return {...hudsonGroupAt(route,port.pos,V.basis(port.yaw)[2],1),outward,dock:port,slot};
  }
 }
 function ironmereLaunchFromPort(e,group){

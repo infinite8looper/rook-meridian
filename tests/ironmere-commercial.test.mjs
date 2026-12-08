@@ -4,7 +4,7 @@ import {game} from '../scripts/play/seed-chapter.mjs';
 
 function visit(){
  const {run}=game();
- run(`arrive('Manchester');delete p.ironmereLightFreightSurvey;const state=p.saffronPatrols={system:p.system,next:0,wait:{}};
+ run(`arrive('Manchester');delete p.ironmereLightFreightSurvey;delete p.ironmereArmoredSurvey;const state=p.saffronPatrols={system:p.system,next:0,wait:{}};
  const cargoShips=()=>world.filter(e=>!e.dead&&e.hudsonOrder?.freight);
  const crewOf=e=>world.filter(q=>!q.dead&&q.patrolGroup===e.patrolGroup&&q.saffronPatrol===e.saffronPatrol);
  const sample=(i,arrival,seed)=>{const z=ironmereLaneZones[i];flight.pos=V.add(z.center,[0,arrival?1300:0,0]);

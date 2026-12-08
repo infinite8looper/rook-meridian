@@ -107,6 +107,11 @@ function observeContact(e,source,system=p.system){
  }
  if(e.evacTransport&&Models.names[e.model]==='Armored Transport')return recordObservation('encounterHull','juniper-survey-lighter',e.name,source,
   {evacTransport:true,model:e.model,scale:e.scale,turretLoadout:e.turretLoadout.slice()},system);
+ if(e.ironmereOrbital){
+  const added=recordObservation('encounterHull','ironmere-orbital-carrier',e.vesselClass,source,
+   {ironmereOrbital:true,model:e.model,scale:e.scale,turretLoadout:e.turretLoadout},system);
+  return source==='Ship scan'&&e.scanReport?recordScannedVessel(e,e.hullIndex,system)||added:added;
+ }
  if(e.custodyCarrier)return recordObservation('encounterHull','ironmere-custody-carrier',e.vesselClass,source,
   {custodyCarrier:true,model:e.model,scale:e.scale,turretLoadout:e.turretLoadout},system);
  if(e.asterTrade==='transport')return recordObservation('encounterHull','aster-corporate-transport',e.vesselClass,source,{asterTrade:e.asterTrade,model:e.model,scale:e.scale,turretLoadout:e.turretLoadout},system);
@@ -334,6 +339,7 @@ function notebookNote(e){
  }
  if(e.foundryBattery)return 'Two upper carriages swept the cloud. When I dropped below the deck, the other two came around under the hull.';
  if(e.prisonBatteries)return 'Five gun crews stayed at their posts while someone below the window line flashed a hand lamp at us. The whole lower deck was dark.';
+ if(e.ironmereOrbital)return 'Orbital Spa crews carry their goods inside the armored hull. The nine turrets leave the last tail mounting bare.';
  if(e.custodyCarrier)return 'One escort takes each side just ahead of the bridge. I counted nine turret cases on the carrier. The police send it through the small door at Golden Harbor.';
  if(e.asterTrade==='transport')return 'Four cargo pods and five turret mounts. The corporate ships run in single file through the lane rings and form up again in open space.';
  if(e.freightPods===4)return 'Alder carries her medicine aft, in the two pods with pale crosses on their sides. I could still make them out after I lost sight of the bridge.';
@@ -502,8 +508,8 @@ function notebookModel(e,r){
   const visitor={mesh:(key,build,pos,k,axes,...mat)=>r.mesh(key,build,V.mul(pos,size),k*size,axes,...mat)};
   return {mesh:Landmarks.saffronHarbor(spec),size,position:[0,0,0],fieldOnly:true,extra:()=>visitSaffronTerminal(entity,visitor,gameClock)};
  }
- if(e.claimTrain||e.freightPods||e.prisonBatteries||e.custodyCarrier||e.evacTransport||e.asterTrade){
-  const gun=e.custodyCarrier?e.turretLoadout[0]:U.guns.findIndex(w=>w.registry===(e.claimArmored?'Adv. Starbeam Turret':'Freight train turret')),scale=e.freightPods||e.prisonBatteries||e.custodyCarrier||e.evacTransport||e.asterTrade?e.scale:e.claimArmored?15:32,size=(e.prisonBatteries ? .78 : 1.7)/scale;
+ if(e.claimTrain||e.freightPods||e.prisonBatteries||e.custodyCarrier||e.ironmereOrbital||e.evacTransport||e.asterTrade){
+  const gun=e.custodyCarrier||e.ironmereOrbital?e.turretLoadout[0]:U.guns.findIndex(w=>w.registry===(e.claimArmored?'Adv. Starbeam Turret':'Freight train turret')),scale=e.freightPods||e.prisonBatteries||e.custodyCarrier||e.ironmereOrbital||e.evacTransport||e.asterTrade?e.scale:e.claimArmored?15:32,size=(e.prisonBatteries ? .78 : 1.7)/scale;
   const turrets=e.turretLoadout??[...Array(6).fill(gun),...(e.claimArmored?Array(3).fill(U.guns.findIndex(w=>w.registry==='Starbeam Turret')):[])];
   const train={...e,kind:'traffic',id:-1,pos:[0,0,0],yaw:0,pitch:0,roll:0,scale,gunSlots:0,gunIndex:gun,turretLoadout:turrets};
   const visitor={mesh:(key,build,pos,k,axes,...mat)=>r.mesh(key,build,V.mul(pos,size),k*size,axes,...mat)};

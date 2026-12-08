@@ -1,5 +1,9 @@
 # Rook Meridian handoff
 
+## December 8 · Orbital armored manifests
+
+The [Ironmere survey](POSTGAME-PORTS.md#orbital-spa-and-cruise-armored-service) now covers all three original corporate armored encounter tickets. On the development machine, `dist/review/ironmere-orbital-service/birmingham/webgl/pilot.json` resumes a classic Chapter 13 Capstan with a scanned Orbital Spa and Cruise shipment of 799,999 H-Fuel. It launched from a surveyed Birmingham deck and used F2 to reach relay 10. A separate Free Flight pilot at `dist/review/ironmere-orbital-service/kingston/webgl/pilot.json` was positioned at the Cortez departure gate, made a real F3 crossing, scanned a 799,999-unit Water shipment at Kingston and resumed it after a cold Continue. A Canvas import of the same pilot followed the carrier into Kingston, reopened during its 30-second service, and saw it depart on relays 1–9. Independent Canvas evidence from Birmingham is in the neighboring folder. The local defense family and unsurveyed encounters on the other lines remain open.
+
 ## December 8 · Live Copperfield crossing
 
 On the development machine, [play the updated Copperfield apron](http://127.0.0.1:30879/copperfield.html), [step through its WebGL film](http://127.0.0.1:30841/copperfield-live-cadence/), or [compare the Canvas film](http://127.0.0.1:30841/copperfield-live-cadence-canvas/). The playable link seeds a separate local free-flight slot. Both 720-frame films came from the normal game. The wheelhouse moved in all 59 adjacent frame pairs sampled, versus 24 pairs in the previous game recorded at the same rate. Read the [motion study](BACKGROUND-MOTION.md#why-a-good-export-can-still-look-jerky-in-play) for live timings, cold Continue and the cost of the software renderer. Both off-center pans on desktop and portrait matched the full-width water pixel for pixel. Regenerate the study with `node scripts/play/study-harbor-motion.mjs`.

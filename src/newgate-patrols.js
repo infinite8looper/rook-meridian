@@ -108,7 +108,7 @@ function drawNewgateTraffic(request,state,maxShips=1){
 }
 ironmereFreightSurvey.populate=function(routes,state,dt){
  if(!chartedNewgateWatch())return updateCedarFreight(routes,state,dt);
- const zones=p.ironmereLaneTrafficSurvey?(p.mission?ironmereLaneJobZones:ironmereLaneFreeZones):p.ironmereTransferSurvey?(p.mission?ironmereJobZones:ironmereFreeZones):(p.mission?newgateWatchZones:newgateTrafficZones);
+ const zones=p.ironmereLaneTrafficSurvey?ironmereLiveLaneZones():p.ironmereTransferSurvey?(p.mission?ironmereJobZones:ironmereFreeZones):(p.mission?newgateWatchZones:newgateTrafficZones);
  state.cedarHeartbeat??=3;updateRegionalPopulation(zones,state,'cedarHeartbeat',dt,drawNewgateTraffic);
  return zones.some(zone=>gikkaPopulationDistance(zone,flight.pos)<2000);
 };

@@ -59,7 +59,7 @@ function scanShip(e){
   else if(route.aldrinDuty)describeAldrinPilot(e,route);
   else if(e.hudsonOrder){
    e.scanReport.ship=e.vesselClass;
-   const roles={custody:'Armored prisoner transfer',freighter:'Freighter pilot',transport:'Transport pilot',escort_leader:'Escort leader',
+   const roles={custody:'Armored prisoner transfer',armored:'Armored freight pilot',freighter:'Freighter pilot',transport:'Transport pilot',escort_leader:'Escort leader',
     escort:route.freightKind==='custody'?'Custody escort':'Trade escort'};
    e.scanReport.role=roles[e.hudsonOrder.job];
    e.scanReport.destination=hudsonGateActor(e)?.name;e.scanReport.activity=e.npcLane?'Trade lane':e.npcPort?'Berth · '+e.npcPort.phase:'Trading';
