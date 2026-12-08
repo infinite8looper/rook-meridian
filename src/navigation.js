@@ -648,7 +648,7 @@ function engageFlightManeuver(kind,e,keepCourse){
  if(e.saffronTerminal&&['goto','dock'].includes(kind)&&flight.auto!==e.id)assignSaffronBay(e,flight);
  if(kind==='dock'&&!guildMoor(e)&&!['station','planet','lane','gate','hole'].includes(e.kind)){notify('Docking requires a port, trade lane, jump gate or jump hole.');return}
  if(kind==='formation'&&e.outlawRole==='kade'&&p.mission?.outlaw?.raid&&p.mission.outlaw.open){notify('Kade has a separate jump clearance');return}
- if(kind==='formation'&&(isWalkerRig(e)||e.shelfBattery||!['traffic','escort','racer'].includes(e.kind))){notify('Select a friendly ship to join formation.');return}
+ if(kind==='formation'&&(isWalkerRig(e)||e.shelfBattery||e.companyPlatform||!['traffic','escort','racer'].includes(e.kind))){notify('Select a friendly ship to join formation.');return}
  if(kind==='formation')e=patrolFormationLeader(e)||e;
  if(kind==='formation'&&dispatch&&['kade','ward'].includes(e.expeditionRole)){notify('You lead this flight. Kade and Ward will follow you.');return}
  if(flight.portRequest&&(kind!=='dock'||flight.portRequest.port!==e.id))clearPortRequest();

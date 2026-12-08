@@ -1,4 +1,6 @@
 import {execFileSync} from 'node:child_process';
+import {writeFile} from 'node:fs/promises';
+import path from 'node:path';
 
 // Sample the published movie, after camera crop, hangar occlusion and encoding.
 // Rectangles are surveyed in the 1280 × 800 harbor-watch recipes. The median
@@ -28,4 +30,71 @@ export function verifyHarborLight(file,name){
  const range=values[values.length-3]-values[2];
  if(values.length<40||!(range>30))throw Error('The quay lamp did not switch in '+name);
  return range;
+}
+
+// Follow the wheelhouse in the encoded pass. The reference comes from the
+// same live capture, so paint or lighting changes don't require a stored still.
+export function verifyCopperfieldPass(movie,dir,hz){
+ const options={cwd:dir,encoding:'utf8',timeout:30000};
+ execFileSync('ffmpeg',['-nostdin','-v','error','-y','-i','wake-on.png','-vf','crop=126:46:640:456,scale=63:23',
+  '-frames:v','1','wheelhouse.pgm'],options);
+ const filter=[`select=not(mod(n\\,${hz}))`,'crop=1020:154:170:408','scale=510:77',
+  'find_rect=object=wheelhouse.pgm:threshold=0.4:ymin=10:ymax=38','metadata=print:key=lavfi.rect.x:file=-'].join(',');
+ const report=execFileSync('ffmpeg',['-nostdin','-v','error','-i',path.resolve(movie),'-an','-vf',filter,'-f','null','-'],options);
+ const positions=Array.from(report.matchAll(/lavfi\.rect\.x=(\d+)/g),m=>2*Number(m[1]));
+ // This broadside section is roughly 180 pixels per hull length. Allow speeds
+ // from one twentieth to one third of a hull per second at the fixed camera.
+ if(positions.length!==12||positions.slice(1).some((x,i)=>positions[i]-x<9||positions[i]-x>60))
+  throw Error('Missing, stationary or discontinuous Copperfield tug in encoded pass: '+positions.join(', '));
+ return positions[0]-positions.at(-1);
+}
+
+// The ordinary water motion and foam are present in both stills. Keep the
+// camera and simulation on the same frame while toggling just the tug slopes.
+export async function captureCopperfieldWake(evaluate,send,dir){
+ const shot=async file=>{
+  const {data}=await send('Page.captureScreenshot',{format:'png'});
+  await writeFile(path.join(dir,file),Buffer.from(data,'base64'));
+ };
+ await shot('wake-on.png');
+ await evaluate(`const wakeReviewScene=dockVista.camera.atmosphere,wakeReviewSlopes=wakeReviewScene.water.wake;
+  if(!wakeReviewSlopes?.active)throw Error('Expected the tug in the filmed passage');
+  const drawWakeReview=slopes=>{
+   wakeReviewScene.water.wake=slopes;wakeReviewScene.last=-1;
+   // The camera normally uploads a new horizon on the next simulation tick.
+   // We need the same tick with a different water surface.
+   renderer.horizonFrame=-1;renderPortVista();
+  };`);
+ try{
+  await evaluate('drawWakeReview(null);true');
+  await shot('wake-off.png');
+  await evaluate('wakeReviewScene.boat.bowWave=false;drawWakeReview(wakeReviewSlopes);true');
+  await shot('bow-off.png');
+ }finally{
+  await evaluate('wakeReviewScene.boat.bowWave=true;drawWakeReview(wakeReviewSlopes);true');
+ }
+}
+
+function verifyWaterlinePatch(movie,dir,rect,off,minimum,label){
+ // Compare the same game time to both stills only where the effect was visible.
+ function waterline(file,time){
+  return execFileSync('ffmpeg',['-nostdin','-v','error',...(time?['-ss',String(time)]:[]),'-i',file,
+   '-frames:v','1','-vf','crop='+rect,'-pix_fmt','gray','-f','rawvideo','pipe:1'],{timeout:30000});
+ }
+ const wet=waterline(path.join(dir,'wake-on.png')),dry=waterline(path.join(dir,off)),film=waterline(movie,6);
+ let visible=0,wetError=0,dryError=0;
+ for(let i=0;i<wet.length;i++){
+  if(Math.abs(wet[i]-dry[i])<5)continue;
+  visible++;wetError+=Math.abs(film[i]-wet[i]);dryError+=Math.abs(film[i]-dry[i]);
+ }
+ if(visible<minimum||wetError>=dryError)throw Error('Missing '+label+' in encoded footage: '+visible+' pixels, error enabled '+wetError+', disabled '+dryError);
+ return visible;
+}
+
+export function verifyCopperfieldWake(movie,dir){
+ return verifyWaterlinePatch(movie,dir,'320:52:800:470','wake-off.png',100,'tug wake refraction');
+}
+
+export function verifyCopperfieldBow(movie,dir){
+ return verifyWaterlinePatch(movie,dir,'112:44:572:490','bow-off.png',25,'breaking bow wave');
 }

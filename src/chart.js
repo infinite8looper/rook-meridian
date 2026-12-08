@@ -2,7 +2,7 @@
 const chart={level:'sector',zoom:1,offset:[0,0],filter:'all',labels:true,mining:false,patrol:false,political:false,affiliationBand:'neutral',selected:null,query:'',listOpen:false,basesOpen:false,prepared:false,placingWaypoint:false};
 function passage(a,b){return PassageDetails[[a,b].sort().join('|')]}
 function localLabels(k){return ({installation:'Installation',waypoint:'Waypoint',gate:'Jump gate',hole:'Jump hole',lane:'Trade lane',planet:'Planet',station:'Station',traffic:'Civilian',escort:'Convoy',enemy:'Armed ship',rock:'Asteroid',wreck:'Derelict',hazard:'Environmental hazard',mine:'Proximity mine',beacon:'Beacon',ring:'Race ring',salvage:'Cargo'})[k]||k}
-function contactKind(e){return e?.cityGun!=null||e?.veil19Miner>0?'installation':e?.kind}
+function contactKind(e){return e?.companyPlatform||e?.cityGun!=null||e?.veil19Miner>0?'installation':e?.kind}
 function contactClass(e){return e?.vesselClass||(e?.patrol?'Patrol':localLabels(contactKind(e)||'Sensor'))}
 function chartSelectedContact(){
  return [getE(chart.selected),target()].find(chartContactVisible)||world.find(chartContactVisible);
@@ -29,7 +29,7 @@ function chartPanel(){const known=knownSystems();if(!known.has(mapChoice))mapCho
  function matches(n){return !chart.query||n.toLowerCase().includes(chart.query.toLowerCase())}
  let localList=world.filter(e=>chartContactVisible(e)&&['waypoint','installation','wreck','gate','hole','lane','planet','station','beacon','ring','traffic','escort','salvage','enemy'].includes(e.kind)&&(chart.filter==='all'||(chart.filter==='ports'?isChartPort(e):chart.filter==='transit'?['gate','hole','lane'].includes(e.kind):e.mission))&&matches(e.name));
  let list=isSector?systems.filter(s=>known.has(s.name)&&matches(s.name)).sort((a,b)=>a.name.localeCompare(b.name)).map(s=>button(s.name,'navsystem:'+s.name,'listitem '+(s.name===mapChoice?'selected':''))).join(''):localList.map(e=>button(e.name,'navcontact:'+e.id,'listitem '+(local?.id===e.id?'selected':''))).join('');
- const contactId=local?.id||0,dockable=!local?.uninhabited&&!local?.gasGiant&&(isChartPort(local)||['gate','hole','lane'].includes(local?.kind)),friendly=!surveyedOreMoor(local)&&['traffic','escort','racer'].includes(local?.kind);
+ const contactId=local?.id||0,dockable=!local?.uninhabited&&!local?.gasGiant&&(isChartPort(local)||['gate','hole','lane'].includes(local?.kind)),friendly=!local?.companyPlatform&&!surveyedOreMoor(local)&&['traffic','escort','racer'].includes(local?.kind);
  let localActions=p.port?button('Set launch target','chartgoto:'+contactId,'act primary','',!local):button('Go To','goto:'+contactId,'act primary','Approach and hold range',!local);
  if(!p.port&&local&&['station','planet','gate','hole','beacon','installation','wreck','waypoint'].includes(local.kind))localActions+=button('Plot best path','localcourse:'+contactId,'smallBtn','Follow useful trade lanes, then approach the destination');
  if(!p.port&&dockable)localActions+=button(surveyedOreMoor(local)?'Request freight mooring':isChartPort(local)?'Dock':'Enter transit','contactdock:'+contactId,'act','',surveyedOreMoor(local)&&!dockingAllowed(local));

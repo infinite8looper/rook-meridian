@@ -29,7 +29,7 @@ function activePatrolSegments(){
    const n=Math.abs(signed);
    if(seen.has(n))return;
    seen.add(n);
-   segments.push({key:path+'/'+n,line:route.legs[i],weights});
+   segments.push({key:path+'/'+n,line:route.legs[i],weights,radius:route.radii?.[n-1]??750});
   });
  }
  patrolMapCache.set(routes,segments);return segments;
@@ -37,8 +37,8 @@ function activePatrolSegments(){
 function recordPatrolDiscoveries(){
  if(p.charted?.[p.system])return false;
  let changed=false;
- for(const {key,line} of activePatrolSegments()){
-  if(p.patrolDiscoveries?.[p.system]?.[key]||!insideSaffronLeg(line,flight.pos))continue;
+ for(const {key,line,radius} of activePatrolSegments()){
+  if(p.patrolDiscoveries?.[p.system]?.[key]||!insideSaffronLeg(line,flight.pos,radius))continue;
   ((p.patrolDiscoveries??={})[p.system]??={})[key]=true;changed=true;
  }
  return changed;
@@ -58,10 +58,10 @@ const chartAffiliationColors={friendly:'#70d79e',neutral:'#b1c0c9',hostile:'#f08
 function drawChartPatrols(g,coord,metric){
  const ink=chartAffiliationColors[chart.affiliationBand];
  const magnification=Math.max(1,chart.zoom/chartOverviewZoom());
- const radius=750*metric/(1+(magnification-1)*2*.131578952);
  g.save();g.lineWidth=1;g.strokeStyle=ink;g.fillStyle=ink+'50';
  for(const segment of knownPatrolSegments()){
   if(chartAffiliation(segment.weights)!==chart.affiliationBand)continue;
+  const radius=segment.radius*metric/(1+(magnification-1)*2*.131578952);
   const [a,b]=segment.line.map(pos=>coord({pos}));
   const dx=b[0]-a[0],dy=b[1]-a[1],halfWidth=radius/Math.hypot(dx,dy);
   const x=-dy*halfWidth,y=dx*halfWidth;

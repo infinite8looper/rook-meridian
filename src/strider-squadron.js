@@ -137,17 +137,28 @@ function reliefStanding(){
  }
  p.reputationEvents.length=Math.min(20,p.reputationEvents.length);
 }
-function repairFormation(e,role,lead,dt){
+function repairFormation(e,role,lead,dt,order){
  if(role==='guard'||!lead){e.vel=[0,0,0];return}
+ e.cruise=false;
  if(e===lead){
-  const berth=paleStationPoint(-10125,0,48685),gap=dist(e.pos,berth);
-  steerPatrol(e,berth,clamp(gap*.45,4,80),dt);e.cruise=false;return;
+  const berth=paleStationPoint(-10125,0,48685),radius=order?500:0,remaining=dist(e.pos,berth)-radius;
+  if(order&&(order.arrived||remaining<0)){order.arrived=true;e.vel=[0,0,0];return}
+  if(dt<=0)return;
+  const speed=clamp(remaining*.45,4,80);
+  steerPatrol(e,berth,order?Math.min(speed,(remaining+.001)/dt):speed,dt);
+  if(order&&dist(e.pos,berth)<radius){order.arrived=true;e.vel=[0,0,0]}
+  return;
  }
- const slot=e.returnCruiser?e.returnCruiser-1:3+e.passSlot;
- followWingSlot(e,dt,striderSlots[slot],lead);e.cruise=false;
+ // Only the two surviving, named cruiser pilots receive new formation seats.
+ // Already-issued watches without this order retain their original assignments.
+ const slot=order?order.members.indexOf(role):e.returnCruiser?e.returnCruiser-1:3+e.passSlot;
+ if(slot>=0){followWingSlot(e,dt,striderSlots[slot],lead);return}
+ const decay=Math.exp(-3*dt);
+ e.pos=V.add(e.pos,V.mul(e.vel,(1-decay)/3));e.vel=V.mul(e.vel,decay);
 }
 function releaseRepairShips(d){
- const port=defenseStation();p.paleRepairs={hull:d.hull,ships:[]};flight.paleRepairsLoaded=true;
+ const port=defenseStation();p.paleRepairs={hull:d.hull,ships:[],repairOrder:d.repairOrder,torpedoes:d.torpedoes};flight.paleRepairsLoaded=true;
+ for(const e of world)if(!e.dead&&e.torpedoSerial){e.mission=false;e.paleRepairTorpedo=true}
  for(const e of world.filter(o=>!o.dead&&(o.returnRole||o.defenseRole==='guard'))){
   e.paleRepairRole=e.returnRole||e.defenseRole;e.mission=false;delete e.returnRole;delete e.defenseRole;
   if(e.paleRepairRole==='kade')e.routeDestination=port.id;
@@ -156,6 +167,7 @@ function releaseRepairShips(d){
 }
 function rememberRepairShips(){
  const scene=p?.paleRepairs;if(!scene||p.system!=='California'||!flight.paleRepairsLoaded)return;
+ rememberDefenseTorpedoes(scene);
  scene.ships=world.filter(e=>e.paleRepairRole&&!e.dead).map(e=>{
   const {paleRepairRole,name,model,r,scale,capital,returnCruiser,passSlot,fleetScreen,faction,vesselClass,maxHealth,shield,gunIndex}=e;
   return {paleRepairRole,...(e.burnEpoch!==undefined?{burn:savedPaleGuardBurn(e)}:{}),name,model,r,scale,capital,returnCruiser,passSlot,fleetScreen,faction,vesselClass,maxHealth,shield,gunIndex,...escortShipPose(e),berth:escortPortVisit(e)};
@@ -172,7 +184,7 @@ function restoreRepairShips(){
   if(e.paleRepairRole==='guard')ignitePaleGuard(e,pose.burn,5);
   if(berth)e.npcPort={...berth,port:port.id,ticket:++portQueueTicket};
  }
- flight.paleRepairsLoaded=true;
+ restoreDefenseTorpedoes(scene,true);flight.paleRepairsLoaded=true;
 }
 function moveRepairTraffic(e,dt){
  const port=defenseStation();
@@ -187,5 +199,5 @@ function moveRepairTraffic(e,dt){
   queueNpcBerth(e,port,true);return;
  }
  const leader=world.find(o=>o.paleRepairRole==='cruiser0'&&!o.dead);
- repairFormation(e,e.paleRepairRole,leader,dt);
+ repairFormation(e,e.paleRepairRole,leader,dt,p.paleRepairs?.repairOrder);
 }

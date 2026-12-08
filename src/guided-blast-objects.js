@@ -17,7 +17,7 @@ function guidedBlastObjectHandled(e){
   !p.mission&&(e.kind==='lane'||e.kind==='rock'||e.hazardType==='minefield'));
 }
 function guidedDefenseBattery(e){
- return e.structure&&(e.shelfBattery&&!e.rockPlatform||!p.mission&&
+ return e.structure&&(e.newgatePost||e.shelfBattery&&!e.rockPlatform||!p.mission&&
   (e.rockPlatform||e.verdantBattery||e.spireBattery||e.frostlinePlatform!=null));
 }
 

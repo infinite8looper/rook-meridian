@@ -73,9 +73,10 @@ function updatePrisonBreakout(s,dt){
 }
 function playPrisonEscapeOrders(r){
  if(r.calls[0]==='gateRecall'||r.recall?.calls.length&&radio?.orderBook===r.recall)return;
- const next=r.calls[0];
- playFlightOrders(r,rescueTalk,prisonEscapeTimes);
- if((next==='wakeLights'||next==='guardDownriver')&&r.heard.includes(next))selectExpedition();
+ playFlightOrders(r,rescueTalk,prisonEscapeTimes,finishPrisonEscapeOrder);
+}
+function finishPrisonEscapeOrder(run,key){
+ if(run===p.mission?.expeditionState?.prisonEscape&&(key==='wakeLights'||key==='guardDownriver'))selectExpedition();
 }
 function updatePrisonEscapeRecall(s){
  const r=s.prisonEscape;if(r.recallFailed)return;

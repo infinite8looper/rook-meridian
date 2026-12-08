@@ -14,6 +14,20 @@ const newgateField={name:'Golden Harbor perimeter',pos:[3681,0,30803],r:4000,fil
 };
 function chartedNewgate(){return p.system==='Manchester'&&p.newgateFieldSurvey&&independentExtractionPilot()}
 const newgateAxis=[.5,0,-Math.sqrt(.75)];
+const newgatePostSeats=[[5268,0,27071],[6032,0,27582]];
+// Br02_small_wplatform_1/2 use the same physical seats as the corporate
+// platform. The installed Mark II cases, ammunition and armor are different.
+const newgateCannon={...companyLaser,name:'Custody platform cannon Mk II',color:'#004080',hitPoints:12312,
+ spear:{length:75,head:5,width:7.5,core:6,tip:'#004080',outer:'#004080',center:'#ffffff',tail:'#002d64'},...retailGunDamage(158)};
+const newgateSeeker={...companyMissile,name:'Custody platform seeker Mk II',hitPoints:548,...retailGunDamage(306)};
+const newgateMounts=companyMounts.map(m=>({...m,spec:m.launcher?newgateSeeker:newgateCannon}));
+function placeNewgatePolice(){
+ if(!p.newgatePostSurvey)return;
+ for(const [i,pos] of newgatePostSeats.entries()){
+  const name='Golden Harbor police post '+(i+1),saved=p.newgatePolice?.[name];
+  if(!saved?.down)add('traffic',name,pos.slice(),{newgatePost:name,faction:'Bretonia Police',...companyPlatformFit(i,saved,true)});
+ }
+}
 const newgateOuter=V.add(newgatePass.pos,V.mul(newgateAxis,2400));
 const newgateInner=V.add(newgatePass.pos,V.mul(newgateAxis,-1560));
 function newgateAlong(pos){return V.dot(V.sub(pos,newgatePass.pos),newgateAxis)}
@@ -44,9 +58,21 @@ const newgateBerths={
  A:[-167.95,-5.23,-247.51,-310.10],B:[-211.86,73.27,-561.99,-662.28],
  C:[-211.86,-76.05,-561.99,-662.28],D:[-4.51,358.84,-354.64,-454.93]
 };
-function newgateBerth(port,craft){
+function newgateSlot(craft){
  const mooring=(craft===flight?ship():craft)?.mooring;
- const slot=mooring==='large'?'D':mooring==='medium'?(craft?.harborBay%2===1?'C':'B'):'A';
+ if(mooring!=='medium')return mooring==='large'?'D':'A';
+ if(craft?.npcPort?.newgateSlot)return craft.npcPort.newgateSlot;
+ const preferred=craft?.harborBay%2===1?'C':'B';
+ if(!craft?.cedarHaul||craft.npcPort)return preferred;
+ const prison=laneRoutePort('BPA Newgate');
+ if(!prison)return preferred;
+ const occupied=slot=>(p.port===prison.name||flight.sequence?.port?.id===prison.id)&&newgateSlot(flight)===slot||
+  world.some(e=>e!==craft&&!e.dead&&e.npcPort?.port===prison.id&&e.npcPort.newgateSlot===slot);
+ const other=preferred==='B'?'C':'B';
+ return occupied(preferred)&&!occupied(other)?other:preferred;
+}
+function newgateBerth(port,craft){
+ const slot=newgateSlot(craft);
  const [x,y,inner,outer]=newgateBerths[slot],rot=V.basis(port.yaw),basis=[rot[2],rot[1],V.mul(rot[0],-1)],axis=basis[2];
  const at=v=>mountToWorld([v,y,0],port.pos,rot,1),mouth=at(x),inside=slot==='A'?mouth:at(x-freightSocket(craft===flight?ship():craft?.model!=null?craft:ship()).reach);
  return {planet:false,origin:mouth,basis,axis,mouth,inside,entry:at(inner),exit:at(outer),
@@ -161,7 +187,7 @@ function newgateHatchPlate({mesh,tri}){
 function visitNewgateHatch(port,visit){
  const frame=newgateBerth(port,{mooring:'small'}),basis=frame.basis,axis=frame.axis;
  const mouth=mountToWorld([-203.3,.25,.1],port.pos,V.basis(port.yaw),1);
- visit('custody visitor lock',Landmarks.prisonLock,mouth,1,basis);
+ visit('custody visitor lock',Landmarks.newgateLock,mouth,1,basis);
  const angle=shutterOpening(port)*Math.PI/2;
  for(const [x,y] of [[1,1],[-1,1],[-1,-1],[1,-1]]){
   const inward=V.unit(V.add(V.mul(basis[0],-x),V.mul(basis[1],-y))),tangent=V.unit(V.cross(inward,axis));

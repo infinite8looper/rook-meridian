@@ -48,9 +48,12 @@ function finishFlightOrder(run){
  const key=radio?.flightOrder;
  if(!key||radio.orderBook!==run||run.calls[0]!==key)return;
  if(radio.orderVoiced?AudioDeck.isSpeaking():radio.time>0)return;
- radio.time=0;delete run.orderRecording;run.heard.push(run.calls.shift());save();
+ radio.time=0;delete run.orderRecording;run.heard.push(run.calls.shift());
+ // The mission effect and its completed transmission belong to the same save.
+ radio.onOrderComplete?.(run,key);
+ save();
 }
-function playFlightOrders(run,bank,seconds){
+function playFlightOrders(run,bank,seconds,onOrderComplete){
  const key=run.calls[0];if(!key)return;
  if(radio?.orderBook===run&&radio.flightOrder===key){
   finishFlightOrder(run);
@@ -60,6 +63,7 @@ function playFlightOrders(run,bank,seconds){
  const next=run.calls[0],[speaker,line]=bank[next];
  if(run.orderRecording?.key!==next)delete run.orderRecording;
  say(line,speaker,2,run.orderRecording);radio.orderBook=run;radio.flightOrder=next;radio.orderVoiced=AudioDeck.isSpeaking();
+ radio.onOrderComplete=onOrderComplete;
  if(!radio.orderVoiced){
   if(seconds?.[next])radio.time=Math.max(3.1,seconds[next]+.35);
   if(Number.isFinite(run.orderRecording?.remaining))radio.time=clamp(run.orderRecording.remaining,0,radio.time);

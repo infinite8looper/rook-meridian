@@ -93,6 +93,41 @@ function documentationPreview(scene,pointShip){
   if(ui.querySelectorAll('button.quiet-seat').length!==count||new Set(quietOccupants().map(q=>q.seat)).size!==count)throw Error('Incomplete '+p.port+' bar population');
   return ()=>{};
  }
+ if(scene.newgateWatch||scene.ironmereCustody){
+  p=newPilot('free');p.system='Manchester';p.port=null;spawnLocal();enterFlight();
+  const prison=laneRoutePort('BPA Newgate');
+  let group;
+  for(let attempt=0;attempt<80&&!group;attempt++){
+   if(attempt){spawnLocal();enterFlight()}
+   if(scene.ironmereCustody){
+    // Watch the actual cruise route beyond the prison's dense mine shell.
+    flight.pos=ironmereConvoyZones[0].center.slice();updateSaffronPatrols(3);
+   }else{
+    flight.pos=newgateBerth(laneRoutePort('BPA Newgate'),flight).exit.slice();populateNewgateDeparture();
+   }
+   const leader=world.find(e=>!e.dead&&(scene.ironmereCustody?e.custodyCarrier:e.newgateDuty==='defend_leader_job'));
+   if(leader)group=world.filter(e=>!e.dead&&e.saffronPatrol===leader.saffronPatrol&&e.patrolGroup===leader.patrolGroup);
+  }
+  if(scene.ironmereCustody){
+   if(group?.length!==3||npcWeaponMounts(group[0]).length!==9||group[2].pilotLevel!==3)throw Error('Missing fitted custody convoy');
+  }else if(!group||group.length<2||group[0].pilotLevel!==6||group[1].pilotLevel!==5)throw Error('Golden Harbor never deployed a defense wing');
+  const lead=group[0],basis=V.basis(lead.yaw,lead.pitch);
+  const aim=scene.ironmereCustody?V.add(V.mix(lead.pos,V.mix(group[1].pos,group[2].pos,.5),.68),[0,-27,0]):V.mix(lead.pos,group[1].pos,.45);
+  const offsets=scene.ironmereCustody?[[68,113,151],[-68,113,151],[55,105,-155]]:[[48,30,-56],[-40,32,-54],[44,12,42],[-35,-16,60]];
+  const at=offsets.map(offset=>mountToWorld(offset,aim,basis,1)).find(pos=>newgateLegClear(pos,aim)&&dist(pos,prison.pos)>260);
+  if(!at)throw Error('No safe camera seat around the actual police wing');
+  flight.pos=at;flight.vel=[0,0,0];flight.speed=flight.throttle=0;flight.view='cockpit';focusId=lead.id;
+  pointShip(V.unit(V.sub(aim,at)));populateRiftMineCells();showHUD();renderFlightFrame(0);return ()=>renderFlightFrame(0);
+ }
+ if(scene.newgatePost){
+  p=newPilot('free');p.system='Manchester';p.port=null;spawnLocal();enterFlight();
+  const post=world.find(e=>e.newgatePost&&e.companyPlatform===2);
+  if(!post)throw Error('Missing outer custody post');
+  flight.pos=mountToWorld([-13,22,-52],post.pos,V.basis(post.yaw),1);flight.vel=[0,0,0];flight.speed=flight.throttle=0;flight.view='cockpit';
+  focusId=post.id;pointShip(V.unit(V.sub(post.pos,flight.pos)));populateRiftMineCells();
+  if([...flight.riftMines].some(m=>riftMineIntruder(flight,m.pos,riftMineTriggerRadius(m))))throw Error('Observer outside swept channel');
+  showHUD();renderFlightFrame(0);return ()=>renderFlightFrame(0);
+ }
  if(scene.newgateBerths){
   p=newPilot('free');p.system='Manchester';p.port=null;spawnLocal();enterFlight();
   const prison=laneRoutePort('BPA Newgate');if(!prison?.newgatePrison)throw Error('Missing surveyed prison');

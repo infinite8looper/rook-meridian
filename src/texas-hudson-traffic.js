@@ -94,9 +94,9 @@ function hudsonManifest(kind){
 }
 function hudsonSeatsClear(seats,origin,initial,exclusions,route){
  return seats.every((pos,i)=>{
-  const r=route.kind==='transport'&&i<route.hudsonCargo?59:12;
+  const r=route.carrierRadius&&i<route.carriers?route.carrierRadius:route.kind==='transport'&&i<route.hudsonCargo?59:12;
   return dist(pos,flight.pos)>r+20&&dist(pos,origin)>(initial?200:2500)&&
-   !exclusions.some(center=>dist(pos,center)<10000)&&!world.some(e=>!e.dead&&!e.docked&&
+   (!route.clearSeat||route.clearSeat(pos,r))&&!exclusions.some(center=>dist(pos,center)<10000)&&!world.some(e=>!e.dead&&!e.docked&&
    (isFlightVessel(e)||['station','planet','rock','gate','hole','sun'].includes(e.kind))&&dist(e.pos,pos)<(e.r||0)+r);
  });
 }
