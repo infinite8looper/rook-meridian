@@ -43,7 +43,7 @@ function cordonTarget(e,s){
 }
 function choosePatrolTarget(e,candidates,minimum,maximum){
  if(!candidates.length){delete e.cordonFit.target;return null}
- const key=q=>q===flight?'pilot':q.escapeRole;
+ const key=q=>q===flight?'pilot':q.escapeRole||q.outlawRole||q.name;
  let previous=candidates.find(q=>key(q)===e.cordonFit.target),selected;
  if(candidates[0]===flight){
   const pursuing=world.reduce((n,q)=>n+Number(!q.dead&&!q.docked&&q.cordonFit?.target==='pilot'),0);
@@ -60,6 +60,13 @@ function updateCordonFighter(e,dt){
  fit.rail.delay=Math.max(0,fit.rail.delay-dt);
  collapseNpcField(e,fit.field);rechargeNpcField(e,fit.field,e.shieldRegen,dt);
  if(fit.grade!=='easy')updateNpcCountermeasures(e,dt);
+ if(e.collectorWing){
+  const s=p.mission?.outlaw;
+  if(s?.collector?.attack&&!(e.collectorWing==='reserve2'&&s.age<s.collector.attackAt+15)&&!e.cruise&&!e.npcLane&&fit.rail.delay<=0){
+   const target=collectorFighterTarget(e,s);if(target)fireDefenderRail(e,target,1000,Math.PI/8);
+  }
+  return;
+ }
  if(!e.escapeRole||!step()?.escapeFlight||e.cruise||e.npcLane||fit.rail.delay>0)return;
  const s=escapeState();
  if(!isHostile(e)||s.phase==='launch'&&!s.pursuit||e.cordonWing==='Kite'&&s.orbitAge<16)return;

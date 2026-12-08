@@ -56,6 +56,7 @@ export const scenes={
  'academy-rearguard':{kind:'academyFlight'},
  'academy-alert-reserve':{kind:'academyFlight',reserve:true,viewport:{width:1440,height:900}},
  'beckford-inspection':{kind:'beckfordSiege',shot:'opening'},
+ 'beckford-escort-scan':{kind:'beckfordSiege',scan:true,viewport:{width:1440,height:900}},
  'beckford-examination':{kind:'beckfordLab'},
  'beckford-optical-bench':{kind:'beckfordLab',inspect:true},
  'wayfarer-warrant':{kind:'iceChallenge'},

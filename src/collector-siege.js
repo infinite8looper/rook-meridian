@@ -2,6 +2,8 @@
 
 const collectorCruiserSlots=[[0,0,0],[100,0,300],[-100,0,300],[-55,50,188],[55,50,189],[-110,60,225],[110,60,225],[-165,70,263],[165,70,262]];
 const collectorFighterSlots=[[0,0,0],[-45,0,14],[45,0,14],[-90,0,26],[90,0,26],[-135,0,40]];
+const collectorPilotGrades={line:'mdemde',inspect:'mdmmmm',reserve:'dmm',reserve2:'dmm'};
+const collectorWingNames={line:'Inquest escort',inspect:'Shear',reserve:'Tern',reserve2:'Petrel'};
 const collectorFlights=[
  ['line',[-14909,0,76651],[.5503,.0271,-.8344,.0148],collectorCruiserSlots],
  ['inspect',[-10551,35,77570],[.851571,0,-.524240,0],collectorFighterSlots],
@@ -10,15 +12,21 @@ const collectorFlights=[
 ];
 function buildCollectorFleet(s){
  const navy='Liberty Navy';
+ const station=laneRoutePort('Beckford Research Station');
+ if(s.collector.fittedPatrol&&station)station.damageId=s.collector.stationDamageId??=combatAttackerId(station);
  if(!s.departed)outlawActor('kade','Nami Kade',6,slateSurveyPoint(-10257,100,77336),630,'Liberty Security Force',false,{maxShield:110});
  for(const [group,fix,heading,slots] of collectorFlights){
-  const {position,yaw,pitch}=surveyFormation(fix,heading);
+  const patrol=s.collector.fittedPatrol;
+  const form=patrol?defenderFormation(fix,heading):surveyFormation(fix,heading);
   slots.forEach((offset,i)=>{
-   const pos=position(offset),cruiser=group==='line'&&i<3,slot=group==='line'&&!cruiser?i-3:i;
+   const cruiser=group==='line'&&i<3,slot=group==='line'&&!cruiser?i-3:i;
+   const {position,yaw,pitch,roll}=form;
    const role=cruiser?'cruiser'+i:group+slot;
-   const name=cruiser?'CNS '+['Inquest','Docket','Assize'][i]:({line:'Inquest escort',inspect:'Shear',reserve:'Tern',reserve2:'Petrel'})[group]+' '+(slot+1);
-   outlawActor(role,name,cruiser?35:6,pos,cruiser?1400:136,navy,true,{yaw,pitch,collectorWing:group,passSlot:slot,
-    ...(cruiser?{collectorCruiser:true,maxShield:45,capital:true,blockadeFoe:true,escapeBattery:true,gunIndex:reliefGunIndex(),r:40,scale:17,vesselClass:'Naval cruiser'}:{vesselClass:'Naval heavy fighter'})});
+   const name=cruiser?'CNS '+['Inquest','Docket','Assize'][i]:collectorWingNames[group]+' '+(slot+1);
+   if(outlawShip(role)||s.lost.includes(role))return;
+   const gear=cruiser?{collectorCruiser:true,maxShield:45,capital:true,blockadeFoe:true,escapeBattery:true,gunIndex:reliefGunIndex(),r:40,scale:17,vesselClass:'Naval cruiser'}:
+    {...(patrol?issueCordonFighter(collectorPilotGrades[group][slot]):{}),vesselClass:'Naval heavy fighter'};
+   outlawActor(role,name,cruiser?35:gear.model??6,position(offset),cruiser?1400:gear.health??136,navy,true,{yaw,pitch,roll:roll||0,collectorWing:group,passSlot:slot,...gear});
   });
  }
 }
@@ -66,6 +74,15 @@ function completeCollectorOrder(u,key){
  const s=p.mission?.outlaw;
  if(key==='gate'&&s?.collector===u)startCollectorPursuit(s);
 }
+function collectorFighterTarget(e,s){
+ const u=s.collector;if(!u.attack)return null;
+ const candidates=[],kade=outlawShip('kade'),station=laneRoutePort('Beckford Research Station');
+ const range=q=>q&&dist(q.pos,e.pos)<=5000;
+ if(collectorPilotVibe(s)==='Hostile'&&range(flight))candidates.push(flight);
+ if((!p.beckfordDestroyed||s.pursuit)&&range(kade))candidates.push(kade);
+ if(!candidates.length&&!p.beckfordDestroyed&&range(station))candidates.push(station);
+ return choosePatrolTarget(e,candidates,...(p.beckfordDestroyed?[6,9]:[2,3]));
+}
 function flyCollectorPursuit(e,s,dt){
  const u=s.collector;
  const recalled=u.gaveUp&&(e.collectorWing==='line'||e.collectorWing==='inspect');
@@ -74,6 +91,7 @@ function flyCollectorPursuit(e,s,dt){
   flyRecoveryGoto(e,beckfordSite(),500,dt);return true;
  }
  if(collectorPilotVibe(s)!=='Hostile'){
+  if(e.cordonFit&&!p.beckfordDestroyed)return false;
   coastRecoveryShip(e,dt);return true;
  }
  if(!s.pursuit||!assigned)return false;
@@ -102,6 +120,7 @@ function collectorOpponent(e,s){
  const u=s.collector;if(!u.attack)return null;
  if(e.collectorCruiser)return !p.beckfordDestroyed&&u.heard.includes('final')?laneRoutePort('Beckford Research Station'):null;
  if(e.outlawRole==='kade')return null;
+ if(e.cordonFit){const victim=collectorFighterTarget(e,s);return victim===flight?null:victim}
  // Two patrol leaders engage the player. The rest cover the station, the cruisers and Kade.
  if(e.collectorWing==='inspect'&&e.passSlot%3===0||s.pursuit&&e.collectorWing==='line'&&e.passSlot===0)return null;
  return outlawShip('kade');
@@ -141,12 +160,22 @@ function moveCollectorShip(e,s,dt){
  }
  if(!u.attack){e.vel=[0,0,0];return true}
  if(e.collectorWing==='reserve2'&&s.age<u.attackAt+15){e.vel=[0,0,0];return true}
+ if(e.cordonFit&&(e.collectorWing==='reserve'||e.collectorWing==='reserve2')){
+  const distance=dist(e.pos,lab);
+  if(!e.cordonFit.atCollector){
+   e.cordonFit.atCollector=flyRecoveryGoto(e,lab,800,dt);
+   if(!e.cordonFit.atCollector)return true;
+  }else if(distance>3000){flyRecoveryGoto(e,lab,3000,dt);return true}
+ }
  if(e.collectorWing==='line'&&!u.close){
   const lead=outlawShip('cruiser0');
-  const slot=collectorCruiserSlots[e.passSlot+3];
-  steerPatrol(e,mountToWorld(slot,lead.pos,V.basis(lead.yaw,lead.pitch,lead.roll),1),120,dt);return true;
+  if(lead){
+   const slot=collectorCruiserSlots[e.passSlot+3],[x,y,z]=slot;
+   steerPatrol(e,mountToWorld(e.cordonFit?[-x,y,-z]:slot,lead.pos,V.basis(lead.yaw,lead.pitch,lead.roll),1),120,dt);return true;
+  }
  }
- const victim=collectorOpponent(e,s)||flight;
+ const victim=e.cordonFit?collectorFighterTarget(e,s):collectorOpponent(e,s)||flight;
+ if(!victim){coastRecoveryShip(e,dt);return true}
  if(dist(e.pos,victim.pos)>680){steerPatrol(e,victim.pos,245,dt);return true}
  return false;
 }
@@ -203,10 +232,11 @@ function updateCollectorAssault(s,dt){
  const second=outlawShip('cruiser1');
  if(second&&dist(second.pos,beckfordSite())<=1500)u.onTop=true;
  if(u.attack&&u.onTop)queueFlightOrders(u,'pickup','refuse','read','final');
- if(lab&&u.attack&&!lab.collectorBattery){
+ const stationAlert=u.attack&&(!u.fittedPatrol||s.age>=(u.attackAt??0)+7);
+ if(lab&&stationAlert&&!lab.collectorBattery){
   Object.assign(lab,{collectorBattery:true,gunIndex:reliefGunIndex(),fire:1},u.labBattery);
  }
- if(lab&&u.attack&&u.hits<2){
+ if(lab&&stationAlert&&u.hits<2){
   const attackers=outlawGroup().filter(e=>e.collectorWing==='inspect');
   const rival=attackers.sort((a,b)=>dist(a.pos,lab.pos)-dist(b.pos,lab.pos))[0];
   if(rival)updateDefenseBattery(lab,rival,dt);
