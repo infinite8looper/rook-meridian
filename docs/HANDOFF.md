@@ -1,5 +1,9 @@
 # Rook Meridian handoff
 
+## December 8 · Review the warehouse launch turning toward the apron
+
+[Watch the warehouse passage on the development machine](http://127.0.0.1:30841/copperfield-turn-study/copperfield-warehouse-launch.mp4#t=17,26). Build `069f39eb1d7d7140` recorded 840 live frames. Watch the small cabin boat at 6 seconds and again at 18–24 seconds as it passes the open-framed hull. At 21 seconds its 11.15 m hull turns about 13.8°/s, while both shoulders of the wake are emitted at the same strength. [The motion guide](BACKGROUND-MOTION.md#why-the-copperfield-launch-can-look-like-it-slides) gives the measurements, real turning trials, independent cues for other backgrounds, and how to regenerate this footage from the game. The next visual comparison is a helm and wash pass at this same camera. Jeremy’s visual sign-off is pending.
+
 ## December 8 · Try the two scout tractor rockers
 
 [Fly the Waylark Surveyor salvage trial](http://127.0.0.1:30976/salvage.html) on the development machine. Water is already selected. Press the left cream rocker under the starboard display, then press the right rocker. The first lands two Water, the second brings in three Gold and four Oxygen, and the Silver at 1.9 km stays out of reach. Reload the trial to reset its cases. F5 changes to chase view, where **Controls → Ship → Sensor returns → Loot** exposes the same two orders. Every ship has the list. The eleven scout variants also have the physical switches. [Desktop switch close-up](http://127.0.0.1:30841/surveyor-tractor/surveyor-tractor-switches.webp) · [Two live salvage tethers on the Waylark display](http://127.0.0.1:30841/surveyor-tractor/waylark-loot-contacts.webp)
