@@ -1,0 +1,145 @@
+'use strict';
+
+// Source ring numbers and metre positions, including the irregular spacing at ring 16.
+const ironmereTradeLanes=[
+ {first:10,yaw:90,from:'Birmingham Station',to:'gate:New London',rings:[[-4057,-28201],[-11557,-28201],[-19057,-28201],[-26556,-28201],[-34056,-28201],[-41556,-28200],[-49043,-28200],[-56556,-28200],[-64055,-28200],[-71555,-28201]]},
+ {first:34,yaw:69,from:'Sheffield Station',to:'Birmingham Station',rings:[[33686,-14568],[26676,-17235],[19667,-19902],[12657,-22570],[5647,-25237],[-1362,-27904]]}
+];
+const ironmereFreightLanes=[verdantIceLane,...ironmereTradeLanes];
+const ironmereLaneRoutes=ironmereTradeLanes.map(lane=>{
+ const route={...ironmereConvoyRoute('custody',1,true),key:'br02/lane-transfer/'+lane.first,
+  name:'Ironmere custody flight',tradeLane:lane,legs:[[lane.rings[0],lane.rings.at(-1)].map(([x,z])=>[x,0,z])]};
+ ironmereFreightSurvey.byKey.set(route.key,route);return route;
+});
+// Retain the other encounter tickets. An unimplemented job cannot turn into
+// an extra prisoner convoy simply because the local population has space.
+const ironmereLaneZones=[
+ {center:[-37900,0,-28075],box:[850,850,68000],angle:90,links:[0],weights:[4,18,12]},
+ {center:[16269,0,-21260],box:[850,850,37000],angle:69,links:[1],weights:[5,17,12]},
+ {center:[-74032,0,-28339],radius:4000,links:[0],weights:[4,1,15,10,5]},
+ {center:[-2790,0,-28463],radius:5000,links:[0,1],weights:[3,5,14,9,4]},
+ {center:[35089,0,-13367],radius:5000,links:[1],weights:[5,1,16,11]}
+].map((z,i)=>{
+ const lane=!!z.box;
+ return {...z,...(lane?{box:z.box.map(n=>n*.5),basis:V.basis(z.angle*Math.PI/180),radius:Math.hypot(...z.box)*.5,priorityRadius:0}:{}),
+  density:lane?6:i===2?10:9,repop:lane?15:10,battle:lane||i===2?4:6,relief:lane||i===2?15:20};
+});
+const ironmereLaneFreeZones=[...ironmereFreeZones,...ironmereLaneZones],ironmereLaneJobZones=[...ironmereJobZones,...ironmereLaneZones];
+function ironmereLaneTrafficChart(){return p.system==='Manchester'&&p.ironmereLaneTrafficSurvey&&chartedNewgateWatch()}
+function ironmereLaneEnd(lane,far){
+ const number=far?lane.first+lane.rings.length-1:lane.first;
+ return world.find(e=>e.verdantRing===number);
+}
+function rememberIronmereLaneExit(entry,end){
+ if(!entry?.verdantRing||!end?.verdantRing||!ironmereLaneTrafficChart()||!p.saffronPatrols)return;
+ const waits=p.saffronPatrols.laneHeadway??={};
+ waits[end.verdantRing]=7;
+}
+function updateIronmereLaneHeadway(waits,dt){
+ for(const end in waits){
+  waits[end]-=dt;if(waits[end]<=0)delete waits[end];
+ }
+}
+function ironmereLaneArrival(request,route,sites){
+ const lane=route.tradeLane,first=ironmereLaneEnd(lane,false),last=ironmereLaneEnd(lane,true);
+ if(!first||!last)return;
+ const rings=first.gridRings.map(getE),nearestRing=nearest(rings,request.pos);
+ if(dist(nearestRing.pos,request.pos)>5000)return;
+ const from=nearestRing.gridIndex,terminal=from===0||from===rings.length-1;
+ const outward=from===0?1:from===rings.length-1?-1:Math.random()<.5?-1:1;
+ for(const direction of terminal?[outward]:[outward,-outward]){
+  const exit=direction>0?first:last;
+  const middle=request.pos!==flight.pos||gikkaPopulationDistance(request.zone,request.pos)>=10||!!request.zone.box&&!terminal;
+  for(let i=from+direction;i>=0&&i<rings.length;i+=direction){
+   const ring=rings[i];if(dist(ring.pos,request.pos)<=5000)continue;
+   if((dist(exit.pos,flight.pos)<4000)===middle||laneOffline(ring)||laneOffline(exit)||sites.some(at=>dist(at,ring.pos)<10000))return;
+   const nearEnd=Math.abs(exit.gridIndex-i)<=2;
+   if(nearEnd&&p.saffronPatrols?.laneHeadway?.[exit.verdantRing]>0)return;
+   const axis=V.unit(V.sub(rings[i-direction].pos,ring.pos)),forward=V.dot(axis,V.basis(ring.yaw)[2])<0;
+   const offset=request.pos!==flight.pos&&dist(request.pos,flight.pos)>4000?0:3750;
+   const seat=V.add(V.add(ring.pos,[0,forward?255:-255,0]),V.mul(axis,offset));
+   if(world.some(e=>e.npcLane&&getE(e.npcLane.entry)?.laneRoute===first.laneRoute&&V.dot(e.npcLane.axis,axis)>.9&&dist(e.pos,seat)<=15000))return;
+   const group=hudsonGroupAt(route,seat,axis,3);
+   if(hudsonSeatsClear(group.seats,request.pos,false,sites,route))return {...group,entry:ring,exit,outward:exit===last};
+   return;
+  }
+ }
+}
+// A lane guide can select a second connected lane, whereas bowex1 always
+// follows its two signed patrol segments and their fixed terminal tiepoints.
+function ironmereTradeStops(route,group){
+ const lane=route.tradeLane,from=group.outward?lane.from:lane.to,to=group.outward?lane.to:lane.from;
+ const stops=[from,to];
+ if(group.entry&&Math.random()>=.5){
+  const options=ironmereFreightLanes.filter(other=>other!==lane&&(other.from===to||other.to===to));
+  if(options.length){
+   const other=options[Math.floor(Math.random()*options.length)];
+   stops.push(other.from===to?other.to:other.from);
+  }
+ }
+ return stops;
+}
+function ironmereTradeLeg(order){
+ const from=order.stops[order.leg],to=order.stops[order.leg+1];
+ return ironmereFreightLanes.find(lane=>(lane.from===from&&lane.to===to)||(lane.to===from&&lane.from===to));
+}
+function placeIronmereCustody(request,route,sites){
+ const z=request.zone,methods=new Set(request.arrival?[7,8]:z.box?[1]:[1,2,3,4,5,6,7,8]);
+ const field={contains:q=>gikkaPopulationDistance(z,q)<=0,clearCourse:newgateLegClear};
+ while(methods.size){
+  let method=Math.floor(Math.random()*9);
+  while(!methods.has(method))method=(method+1)%9;
+  methods.delete(method);
+  if(method===1){
+   const group=ironmereLaneArrival(request,route,sites);
+   if(group)return group;
+  }else if(method<7){
+   // PlaceAtDock only accepts a singleton. This encounter always has three seats.
+   for(const dock of [2,3,4,5,6])methods.delete(dock);
+  }else{
+   const a=dallasArrival(field,method===8,sites,request.pos,!!request.arrival);if(!a)continue;
+   const group=hudsonGroupAt(route,a.pos,V.sub(a.dest,a.pos),3);
+   if(a.buzz)group.seats[0]=V.add(a.pos,[0,50,0]);
+   if(group.seats.some((pt,n)=>sites.some(at=>dist(pt,at)<10000)||
+    world.some(e=>!e.dead&&!e.docked&&dist(e.pos,pt)<(e.r||0)+(n?12:38))))continue;
+   group.fix={point:a.dest,range:a.buzz?401:100,buzz:a.buzz};
+   group.outward=Math.random()<.5;
+   return group;
+  }
+ }
+}
+function drawIronmereLaneTraffic(request,state,maxShips=1){
+ const z=request.zone;
+ if(state.battleCount>=z.battle||state.calmAge!=null&&state.calmAge<z.relief)return 0;
+ const sites=p.mission?boardBattleExclusions('newgateBattleSites'):[];
+ if(sites.some(at=>dist(at,request.pos)<10000||dist(at,flight.pos)<10000))return 0;
+ const sum=z.weights.reduce((a,b)=>a+b,0);
+ let created=0;
+ while(created<maxShips&&Math.random()*sum<z.weights[0]){
+  const route=ironmereLaneRoutes[z.links[Math.floor(Math.random()*z.links.length)]];
+  const group=placeIronmereCustody(request,route,sites);if(!group)break;
+  const stops=ironmereTradeStops(route,group),id=state.next,fix=group.fix;
+  const local=dist(laneRoutePort(stops[1]).pos,group.seats[0])<dist(laneRoutePort(stops[0]).pos,group.seats[0]);
+  for(const [n,pos] of group.seats.entries()){
+   const e=createSaffronPatroller(route,route.fleet,state.next++,id,n,0,false,pos);
+   e.pilotLevel=n===2?3:4;e.cargo={};
+   e.hudsonOrder={stops,leg:0,end:stops.at(-1),grade:e.pilotLevel,job:['custody','escort_leader','escort'][n],
+    lane:!!group.entry||local,...(fix?{arrivalFix:fix}:{})};
+   Object.assign(e,{yaw:group.yaw,pitch:group.pitch,roll:0,cruise:!fix?.buzz,vel:V.mul(group.axis,fix?.buzz?75:565)});
+   if(group.entry)placeHudsonLaneShip(e,group.entry,group.exit,pos);
+  }
+  created+=3;
+ }
+ return created;
+}
+function populateIronmereLaneArrival(pos){
+ if(!ironmereLaneTrafficChart()||p.port||!ironmereLaneZones.some(z=>gikkaPopulationDistance(z,pos)<2000))return false;
+ const state=p.saffronPatrols??={system:p.system,next:0,wait:{}};
+ fillRegionalArrival(p.mission?ironmereLaneJobZones:ironmereLaneFreeZones,state,pos,drawNewgateTraffic);
+ return true;
+}
+function populateIronmereLaneExit(entry,exit){
+ if(!entry?.verdantRing||!exit?.verdantRing||!ironmereLaneTrafficChart())return;
+ const axis=V.unit(V.sub(exit.pos,entry.pos));
+ populateIronmereLaneArrival(V.add(exit.pos,V.mul(axis,1200)));
+}

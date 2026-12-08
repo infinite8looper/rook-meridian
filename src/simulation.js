@@ -1384,6 +1384,7 @@ function updateFlight(dt){
 
 // Shared simulation for normal flight and transit; coupling changes player motion, not world time.
 function updateLocalWorld(dt,playerFrom){
+ if(p.saffronPatrols?.laneHeadway)updateIronmereLaneHeadway(p.saffronPatrols.laneHeadway,dt);
  const depotCases=activeDepotState()?.cases?.some(lot=>lot.amount>0)
   ?world.filter(e=>e.coldStoreCase!=null&&!e.dead).map(e=>[e,e.pos]):null;
  const prisonerTow=updateSalvageTractor(dt,true);
