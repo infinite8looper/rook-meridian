@@ -12,7 +12,7 @@ const flightDecks={
  fighter:{
   center:[[241,258],[459,258],[460,336],[241,336]],
   port:[[122,270],[214,261],[214,321],[112,327]],starboard:[[486,261],[579,269],[589,326],[486,321]],
-  rail:[[242,349],[458,349],[457,366],[241,366]],lever:[.207,.902],lamps:[[209,347],[208,366],[487,347],[487,366]],light:[.258,.035]},
+  rail:[[242,349],[458,349],[457,366],[241,366]],lever:[.139,.902],lamps:[[209,347],[208,366],[487,347],[487,366]],light:[.258,.035]},
  hauler:{
   center:[[237,269],[466,269],[466,342],[236,342]],
   port:[[70,278],[184,270],[191,329],[65,334]],starboard:[[517,272],[630,279],[634,333],[508,329]],
@@ -253,6 +253,58 @@ function operateDeckInstrument(id){
  if(action==='contacts'||action==='cargo')openPage(action);
  else if(action)setConsolePage(action);
 }
+// Six recessed red levers on the fighter plate, left to right in the 700 × 394 artwork.
+const fighterBankSeats=[[144,350],[163,350],[183,350],[517,350],[536,350],[555,350]];
+function updateFighterBanks(deck,fit,compact,width,height){
+ if(fit.frame!=='fighter'){
+  if(deck.banks&&!deck.banks.hidden)deck.banks.hidden=true;
+  return;
+ }
+ if(!deck.banks){
+  const rail=document.createElement('div');rail.className='deck-banks';
+  rail.setAttribute('role','group');rail.setAttribute('aria-label','Weapon hardpoint switches');
+  deck.bankKeys=fighterBankSeats.map(seat=>{
+   const key=document.createElement('button');key.type='button';key.className='deck-bank';
+   key.style.left=seat[0]/7+'%';key.style.top=seat[1]/394*100+'%';
+   key.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter')e.stopPropagation()});
+   // Browsers synthesize clicks for the primary finger only. A second
+   // finger can operate a switch while the first one holds the helm.
+   let secondary=null;
+   key.addEventListener('pointerdown',e=>{secondary=e.pointerType==='touch'&&!e.isPrimary?e.pointerId:null});
+   key.addEventListener('pointerup',e=>{
+    if(e.pointerId===secondary&&document.elementFromPoint(e.clientX,e.clientY)===key)key.click();
+   });
+   key.addEventListener('pointercancel',()=>{secondary=null});
+   key.addEventListener('click',e=>{
+    if(e.pointerType==='touch'&&e.pointerId===secondary)e.stopPropagation();
+   });
+   rail.appendChild(key);return key;
+  });deck.stage.appendChild(rail);deck.banks=rail;
+ }
+ const rail=deck.banks;if(rail.hidden)rail.hidden=false;
+ // The portrait crop loses both painted banks. Fit six finger-size switches on
+ // the sill instead. Counter-scale here because the deck itself follows the seat.
+ if(rail.compact!==compact){rail.compact=compact;rail.classList.toggle('compact',compact)}
+ if(compact&&(rail.frameWidth!==width||rail.frameHeight!==height)){
+  rail.frameWidth=width;rail.frameHeight=height;
+  rail.style.setProperty('--bank-w',String(44*1000/width)+'px');rail.style.setProperty('--bank-h',String(44*600/height)+'px');
+ }
+ for(let i=0;i<deck.bankKeys.length;i++){
+  const button=deck.bankKeys[i],key=hardpointKey(i+1),turret=key?.startsWith('t');
+  const index=key==null?null:turret?p.turretMounts?.[Number(key.slice(1))]:p.mounts?p.mounts[Number(key)]:key==='0'?p.gun:null;
+  const gun=index!=null&&U.guns[index],state=gun?(weaponEnabled(key)?'armed':'standby'):'empty';
+  const locked=mode!=='flight';
+  if(button.state===state&&button.gun===gun&&button.socket===key&&button.locked===locked)continue;
+  Object.assign(button,{state,gun,socket:key,locked});button.dataset.state=state;
+  const shortcut=key==null?'':turret?'Shift+'+(Number(key.slice(1))+1):String(Number(key)+1);
+  const label=key==null?'Hardpoint '+(i+1):turret?'Turret '+(Number(key.slice(1))+1):'Gun '+shortcut;
+  button.textContent=key==null?'—':(turret?'T':'G')+(turret?Number(key.slice(1))+1:shortcut);
+  button.title=label+(gun?' · '+gun.name+' · '+state+' ('+shortcut+')':' · empty');button.setAttribute('aria-label',button.title);
+  button.setAttribute('aria-pressed',String(state==='armed'));button.disabled=!gun||locked;
+  if(gun){button.dataset.action='weapon:'+key;button.setAttribute('aria-keyshortcuts',shortcut)}
+  else{delete button.dataset.action;button.removeAttribute('aria-keyshortcuts')}
+ }
+}
 function installDeck(){
  const stage=document.createElement('div');stage.className='deck-stage';
  stage.innerHTML=panelMarkup('port',[['ship','Ship'],['orders','Orders']])+panelMarkup('starboard',[['target','Target'],['weapons','Weapons']])+
@@ -303,6 +355,7 @@ function deckPage(key){
 function drawDeckDisplays(fit,w,h,width,height,left,top,roll){
  const deck=ui.deck?.stage.isConnected?ui.deck:installDeck();
  const portrait=w<h;
+ updateFighterBanks(deck,fit,portrait,width,height);
  if(deck.fit!==fit||deck.portrait!==portrait){
   deck.portrait=portrait;deck.stage.dataset.portrait=String(portrait);
   const {lamps,lever}=cockpitControls(flightDecks[fit.frame],portrait);
@@ -954,11 +1007,31 @@ function paintAftSeat(w,h,frame){
  if(!button?.isConnected){
   button=document.createElement('button');button.type='button';button.className='aft-return';
   button.setAttribute('aria-label','Face forward');button.title='Face forward';
+  button.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter')e.stopPropagation()});
   button.addEventListener('click',()=>{flight.rearLook=false;keys.delete('KeyV');setConsolePage('close');});
   ui.appendChild(button);ui.aftReturn=button;
  }
  const sillWidth=Math.max(134*scale,120);
- aftControlStyle(button,'left',x+'px');aftControlStyle(button,'top',py+'px');aftControlStyle(button,'width',sillWidth+'px');
+ // During a warning the illuminated text and FWD are separate controls.
+ // Both follow the same bank pivot as their painted legends.
+ const forwardWidth=warning.active?44:sillWidth;
+ const forwardOffset=(sillWidth-forwardWidth)/2;
+ aftControlStyle(button,'left',(x+forwardOffset*Math.cos(roll))+'px');aftControlStyle(button,'top',(py+forwardOffset*Math.sin(roll))+'px');
+ aftControlStyle(button,'width',forwardWidth+'px');
+ let ack=ui.aftAck;
+ if(warning.active){
+  if(!ack?.isConnected){
+   ack=document.createElement('button');ack.type='button';ack.className='aft-return aft-ack';
+   ack.setAttribute('aria-label','Acknowledge aft warning');ack.title='Acknowledge aft warning · [';ack.setAttribute('aria-keyshortcuts','[');
+   ack.addEventListener('click',acknowledgeAftWarning);
+   ack.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter')e.stopPropagation()});
+   ui.appendChild(ack);ui.aftAck=ack;
+  }
+  if(ack.hidden)ack.hidden=false;
+  if(ack.acknowledged!==warning.acknowledged){ack.acknowledged=warning.acknowledged;ack.setAttribute('aria-pressed',String(warning.acknowledged))}
+  aftControlStyle(ack,'left',(x-forwardWidth/2*Math.cos(roll))+'px');aftControlStyle(ack,'top',(py-forwardWidth/2*Math.sin(roll))+'px');
+  aftControlStyle(ack,'width',(sillWidth-forwardWidth)+'px');aftControlStyle(ack,'transform','translate(-50%,-50%) rotate('+roll+'rad)');
+ }else if(ack&&!ack.hidden)ack.hidden=true;
  // Small screens set their mode strip and status panels above the sill switch.
  const sill=Math.round(h-py+26);
  if(ui.aftSill!==sill){ui.aftLayout?.invalidate();ui.aftSill=sill;ui.setAttribute('data-aft','');ui.style.setProperty('--aft-sill',sill+'px')}
@@ -974,7 +1047,7 @@ function paintPilot(w,h,frame){
  if(!frame?.aft&&ui.aftReturn){
   clearAftObstacleCache();
   for(const lamp of ui.aftLamps||[])lamp.remove();
-  delete ui.aftLamps;ui.aftReturn.remove();delete ui.aftReturn;delete ui.aftSill;ui.removeAttribute?.('data-aft');
+  delete ui.aftLamps;ui.aftAck?.remove();delete ui.aftAck;ui.aftReturn.remove();delete ui.aftReturn;delete ui.aftSill;ui.removeAttribute?.('data-aft');
  }
  if(!frame){if(projectorLayer)projectorLayer.hidden=true;leaveDeck();return}
  if(frame.aft){paintAftSeat(w,h,frame);return}

@@ -99,6 +99,20 @@ const cockpit=families.map(family=>({id:'cockpit-'+family,group:'cockpit',item:3
  await ctx.until(deckArt,10000);await ctx.wait(900);
  ctx.check('hull',await ctx.ev('ship().name+" / "+cockpitFit(ship()).frame'));
  await ctx.shot('idle');
+ if(family==='fighter'){
+  const gun=await ctx.point('.deck-bank[data-action="weapon:0"]'),view=await ctx.driver.viewport();
+  const first={id:1,x:view.width*.43,y:view.height*.29},turn={...first,x:first.x+28};
+  const second={id:2,x:gun.x,y:gun.y};
+  await ctx.driver.touches([{...first,phase:'start'}]);
+  await ctx.driver.touches([{...turn,phase:'move'}]);
+  await ctx.driver.touches([{...second,phase:'start'}]);
+  await ctx.driver.touches([{...second,phase:'end'}]);
+  ctx.check('fittedBankDuringSteering',await ctx.ev("!weaponEnabled('0')&&mouse.steer&&flightPointer!==null&&!touchShot&&!mouse.fire"));
+  await ctx.driver.touches([{...turn,phase:'end'}]);
+  await ctx.shot('gun-standby');
+  await ctx.tap('.deck-bank[data-action="weapon:0"]');
+  ctx.check('fittedBankRearmed',await ctx.ev("weaponEnabled('0')&&!mouse.steer"));
+ }
  for(const tab of ['ship','orders','target','weapons'])if(await ctx.tap('[data-action="deckpage:'+tab+'"]',{optional:true}))await ctx.shot('glass-'+tab);
  for(const dial of ['hull','radar','role']){
   if(!await ctx.tap('.deck-instruments [data-action="deckinstrument:'+dial+'"]',{optional:true}))continue;
@@ -174,6 +188,8 @@ const combat=[
   // A hostile astern of the hull, which is ahead of a pilot who is looking back.
   await ctx.ev(`(()=>{const e=makeEnemy(V.add(flight.pos,V.mul(flight.direction[2],-420)));e.pos=V.add(e.pos,V.mul(flight.direction[0],60));flight.lastHit=simTime;renderFlightFrame(0);updateHUD();return true})()`);
   await ctx.shot('threat');
+  await ctx.tap('.aft-ack');
+  ctx.check('sillAcknowledged',await ctx.ev('aftSeatWarning().acknowledged&&lookingBack()'));
   const sill=await ctx.point('.aft-return');ctx.check('sillSwitch',sill&&{w:sill.w,h:sill.h,hit:sill.hit});
   await ctx.tap('.aft-return');
   ctx.check('sillReturnedForward',await ctx.ev('!flight.rearLook'));

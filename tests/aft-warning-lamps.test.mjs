@@ -104,9 +104,10 @@ test('the rear cockpit mounts both warning switches and the forward sill still r
   const fit=cockpitFit(ship());Art.images.set('art/cockpit-aft-'+fit.frame+'.webp',{complete:true,naturalWidth:1672,naturalHeight:941});
   const intruder=add('enemy','Pursuer',ahead(-330));keys.add('KeyV');flight.controlBank=-1;
   paintPilot(844,390,pilotPlateFrame(844,390));const switches=ui.aftLamps.slice(),sill=ui.aftReturn;
-  switches[1].handlers.click();const held=aftSeatWarning().acknowledged;
+  const ack=ui.aftAck;ack.handlers.click();const held=aftSeatWarning().acknowledged&&lookingBack();
+  const separated=parseFloat(ack.style.left)<parseFloat(sill.style.left)&&parseFloat(sill.style.width)===44;
   sill.handlers.click();paintPilot(844,390,null);`);
- assert.ok(run("visible.length===3&&held&&!lookingBack()&&!keys.has('KeyV')&&switches.every(e=>!e.isConnected)&&!sill.isConnected"));
+ assert.ok(run("visible.length===4&&separated&&held&&!ack.isConnected&&!lookingBack()&&!keys.has('KeyV')&&switches.every(e=>!e.isConnected)&&!sill.isConnected"));
  assert.ok(run("focusId===leader.id&&flight.auto===leader.id&&!mouse.fire&&!mouse.firePressed&&!touchShot"));
 });
 
@@ -155,7 +156,7 @@ test('a steady warning reuses HUD bounds and switch state until content, visibil
   watched[0].fire([{type:'attributes',attributeName:'hidden',target:panel}]);paint();
   watched[1].fire();paint();scrollHandlers.scroll();paint();paint(390,844);const refreshed={...counts};
   paintPilot(390,844,null);`);
- assert.deepEqual(JSON.parse(run('JSON.stringify(steady)')),{query:1,read:10,style:8,aria:7});
+ assert.deepEqual(JSON.parse(run('JSON.stringify(steady)')),{query:1,read:10,style:12,aria:10});
  assert.equal(run('refreshed.query'),6);
  assert.equal(run('refreshed.read'),60);
  assert.ok(run("watched.every(observer=>observer.done)&&!scrollHandlers.scroll&&!ui.aftLayout"));

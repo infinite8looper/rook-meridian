@@ -181,6 +181,19 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .deck-terminal .hudtop:has(.touch-helm) .util{flex:1 0 100%}
 .deck-scroll{touch-action:pan-y}
 /* Native controls share the painted instrument's seat and bank transform. */
+/* Painted fighter levers use the same seat transform as the screens. */
+.deck-banks{position:absolute;inset:0;pointer-events:none}
+#ui .deck-bank{position:absolute;display:grid;align-content:end;justify-content:center;width:25px;height:34px;min-width:0;min-height:0;padding:0;border:0;border-radius:2px;transform:translate(-50%,-50%);background:none;color:#d8e2dc;font:700 8px/1 monospace;text-shadow:0 1px 2px #000;pointer-events:auto;touch-action:manipulation}
+#ui .deck-bank::before{content:'';position:absolute;top:14%;left:23%;width:54%;height:26%;border:1px solid #181b18;border-bottom:3px solid #4e2521;border-radius:2px;background:linear-gradient(#dc6c4e,#97392c);box-shadow:0 1px 1px #171916}
+#ui .deck-bank[data-state=armed]::before{border-top:2px solid #a0e5bf}
+#ui .deck-bank[data-state=standby]::before{top:33%;background:linear-gradient(#83473d,#472f2b);border-bottom-color:#472623}
+#ui .deck-bank:disabled{opacity:.8;cursor:default}
+#ui .deck-bank[data-state=empty]::before{top:29%;background:#343735;border:1px solid #181c1b;box-shadow:inset 0 -2px #55594f}
+#ui .deck-bank:enabled:active::before{transform:translateY(2px)}
+#ui .deck-bank:focus-visible{outline:2px solid #b7ffe0;outline-offset:1px}
+.deck-banks.compact{inset:auto;left:50%;top:54%;transform:translate(-50%,-50%);display:flex;gap:1px;padding:2px;background:linear-gradient(#656760,#343d39 15%,#202825 95%);border:1px solid #87877a;border-radius:4px}
+#ui .deck-banks.compact .deck-bank{position:relative;inset:auto!important;transform:none;width:var(--bank-w);height:var(--bank-h);font-size:calc(var(--bank-h)*.23);padding-bottom:2px;border:1px solid #343a37;border-radius:3px;background:#2e3531}
+.deck-banks[hidden]{display:none}
 .deck-stage .deck-throttle,.deck-stage .deck-lamp{position:absolute;pointer-events:auto;touch-action:none;margin:0;padding:0;border:0;min-width:0;min-height:0;opacity:0}
 .deck-stage .deck-throttle{writing-mode:vertical-lr;direction:rtl;width:30px;height:56px;cursor:ns-resize}
 .deck-stage .deck-lamp{width:22px;height:20px;transform:translate(-50%,-50%);border-radius:50%}
