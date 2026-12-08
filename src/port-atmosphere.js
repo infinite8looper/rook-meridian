@@ -246,12 +246,12 @@ function harborSolarOutline(vertices,sunX,sunY,horizon,bottom){
  return clipped;
 }
 function paintHarborCastShadow(g,water,vertices){
- const {sun,sunY,sunRadius,horizon}=water.survey,bottom=(water.y+water.height)/water.sy;
+ const {solarDisc:[sunX,sunY,radius],horizon}=water.survey,bottom=(water.y+water.height)/water.sy;
  // Sample the center and four edges of the disc. They meet along a grounded
  // hull and separate toward a mast top or a high wing.
  g.save();g.fillStyle='rgba(25,34,44,.037)';
  for(const [dx,dy] of [[0,0],[-1,0],[1,0],[0,-1],[0,1]]){
-  const ring=harborSolarOutline(vertices,sun*water.pw+dx*sunRadius,sunY+dy*sunRadius,horizon,bottom);
+  const ring=harborSolarOutline(vertices,sunX+dx*radius,sunY+dy*radius,horizon,bottom);
   if(ring.length<3)continue;
   g.beginPath();ring.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](x,y));g.closePath();g.fill();
  }
