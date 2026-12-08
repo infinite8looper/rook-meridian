@@ -1,0 +1,70 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {game} from '../scripts/play/seed-chapter.mjs';
+
+function launch(){
+ const {run}=game({startFree:false});
+ run(`mountViewer=()=>{};openPortVista=()=>{};
+ p=newPilot('classic');Object.assign(p,{chapter:11,rank:19,system:'New York',port:ferryName});
+ stationFerry(p.system);spawnLocal();stationPage('bar');
+ while(!p.mission)lairAction(lairLine('offer')==='offer'?'sign':'next');
+ while(p.system!=='Omicron Beta')lairAction('next');
+ doAction('launch');finishApproach();Math.random=seeded('lair escort interceptors');
+ const watch=()=>lairState().plasmaWatch;`);
+ return run;
+}
+
+test('Go To clears the actual rotated rock face and flies the open space above its slab',()=>{
+ const run=launch();
+ const result=JSON.parse(run(`JSON.stringify((()=>{
+  const stone=world.find(e=>e.plasmaRock===200),[across,up]=stone.riftAxes;
+  const point=(x,y)=>V.add(stone.pos,V.add(V.mul(across,x),V.mul(up,y)));
+  const nav=add('beacon','Survey',[0,0,0],{r:1});world=[stone,nav];
+  function course(height){
+   flight.pos=point(-245,height);nav.pos=point(245,height);flight.speed=80;
+   return autopilotObstacle(nav,flight);
+  }
+  return {blocked:!!course(0),clear:course(64)===null,
+   aboveInsideBroadRadius:64<stone.r,actualTop:plasmaRockBounds[200][1][1]};
+ })())`));
+ assert.deepEqual(result,{blocked:true,clear:true,aboveInsideBroadRadius:true,actualTop:25.904});
+});
+
+test('a signed carrier launch reaches the 2,700 m survey handoff and the live defenses on Go To',()=>{
+ const run=launch();
+ const result=JSON.parse(run(`JSON.stringify((()=>{
+  while(!watch().foldAt)updateFlight(.05);
+  const fix=lairObjective(),start=dist(flight.pos,lairCenter);
+  maneuver('goto',fix);
+  while(mode==='flight'&&watch().clock<170&&watch().contactAt==null)updateFlight(.05);
+  const arrival=dist(flight.pos,lairCenter),hp=p.hull,handedOver=flight.auto==null&&flight.autoMode==null;
+  while(mode==='flight'&&watch().clock<180&&watch().revealAt==null)updateFlight(.05);
+  const reports=[...watch().heard,...watch().calls,radio?.flightOrder];
+  return {start,arrival,hp,handedOver,contact:watch().contactAt,reveal:watch().revealAt,
+   guns:world.filter(e=>e.plasmaBattery&&!e.dead).length,
+   reports:['dropEcho','shadow','pulse'].every(key=>reports.includes(key))};
+ })())`));
+ assert.ok(result.start>11000&&result.hp>0&&result.handedOver&&result.reports);
+ assert.ok(result.arrival<=2700&&result.arrival>2650&&result.contact>0);
+ assert.ok(result.reveal>result.contact&&result.guns===12);
+});
+
+test('Continue frees an enclosed older hull and preserves the pose of the same pilot beside the slab',()=>{
+ const run=launch();
+ const result=JSON.parse(run(`JSON.stringify((()=>{
+  const trapped=[603.5114772808992,6567.4274498403975,40395.5448615728];
+  flight.pos=trapped.slice();flight.yaw=.0605126;flight.pitch=-.4683206;flight.roll=-2.9711638;
+  flight.direction=V.basis(flight.yaw,flight.pitch,flight.roll);
+  lairState().phase='approach';watch().foldAt=36;watch().clock=87;
+  maneuver('goto',lairObjective());save();startPilot('classic');
+  const cleared=flight.pos.slice(),offset=dist(cleared,trapped),angles=[flight.yaw,flight.pitch,flight.roll];
+  save();startPilot('classic');const stable=dist(cleared,flight.pos);
+  const helm=getE(flight.auto)===lairObjective()&&flight.autoMode==='goto';
+  for(let i=0;i<120;i++)updateFlight(.05);
+  return {offset,stable,angles,helm,travel:dist(cleared,flight.pos),hull:p.hull};
+ })())`));
+ assert.ok(result.offset>4&&result.offset<65);
+ assert.equal(result.stable,0);
+ assert.deepEqual(result.angles,[.0605126,-.4683206,-2.9711638]);
+ assert.ok(result.helm&&result.travel>100&&result.hull>0);
+});

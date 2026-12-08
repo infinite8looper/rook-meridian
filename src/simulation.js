@@ -228,6 +228,7 @@ function spawnLocal(restore=false,arrival=null){
  if(chartedBrassSpire())updateSpireRocks();
  if(surveyedSilentArch())updateSilverRocks();if(chartedJuniper())updateJuniperRocks();if(innerSphereActive())updateInnerDebris(0);
  spawnClock=p.mission?60:44;flight.direction=V.basis(flight.yaw,flight.pitch,flight.roll);buildStage(false,true);if(!p.mission){const goal=routeTarget()||invitedPort();focusId=goal?.id||world[0].id;if((p.ashbyCourse||p.willardCourse||p.departureCourse||p.quillCourse||p.wagerCourse||p.krellCourse||p.yardCourse||p.ondaCourse||p.kesselCourse||p.rescueCourse||p.lairCourse)&&goal)objectiveId=goal.id;}
+ if(restore&&!p.port&&p.loc&&flight.plasmaCells)clearRestoredPlasmaHull();
  if(p.copperWork&&witnessAssignment()===p.copperWork)buildWitness();
  restoreVeil19Refineries(restore,arrival);restoreRift5Ports(restore,arrival);restoreLensPorts(restore,arrival);restoreAsterTrade(restore,arrival);restorePoliceWatch(restore,arrival);
  restoreCompanyRounds(restore,arrival);restoreRepairShips();restoreLooseSalvage(restore,arrival);restoreDeployedMines(restore);warmFlightContacts(flight);loadFlightArt();
