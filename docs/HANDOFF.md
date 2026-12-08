@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 8 · Copperfield open-water crest review
+
+[Enter the playable Copperfield apron](http://127.0.0.1:30986/copperfield.html) or [play the freshly recorded 21-second study](http://127.0.0.1:30841/copperfield-crest-review/) on the development machine. Compare the water just above the right-hand rail at 14–20 seconds with the [baseline passage](http://127.0.0.1:30841/copperfield-flow-perception/copperfield-harbor-watch.mp4). In the baseline two bright painted ridges kept shimmering in place. Copperfield now recovers the underlying water tone and lights the moving swell, with brief highlights where smaller ripples cross it. The near-water patch lost roughly half its fixed contrast. The remaining visual question for Jeremy is whether the highlights break up naturally enough, especially the parallel streaks near six and fifteen seconds.
+
+For a fresh session, [read the measured comparison, reference-film times, and shot directions for traffic, shadows, smoke, foliage and occupancy](BACKGROUND-MOTION.md#why-moving-water-can-still-look-painted). Run `node scripts/play/study-harbor-motion.mjs --output dist/review/copperfield-crest-review`. Repeat with `--canvas --output dist/review/copperfield-crest-review-canvas`. Both commands rebuild and film the real game before computing the comparison images. This pass covers one waterfront. Its subjective motion and the Senet human scene still need their separate visual reviews.
+
 ## December 8 · Working autopilot switches in the courier cockpit
 
 In the Waylark or another courier, select a port and flip the middle brass switch on the right-hand console. It lowers into the docking position and lights its lens. Tap it again to release the approach. The left switch engages Go To and the right switch forms up on a friendly craft. The physical handles also follow keyboard and HUD orders. On small touch screens or a clipped landscape view an accessible bank sits on the windshield sill. The visible original side switches stay live. The source material, remaining small knobs, screenshots and game controls are in the [cockpit parity ledger](FEATURE-PARITY.md#cockpit-fitting-inventory).

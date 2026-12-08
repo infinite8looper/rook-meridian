@@ -2,6 +2,23 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {game} from '../scripts/play/seed-chapter.mjs';
 
+test('the Copperfield crest pass retains reflected lamps and the masked edge of the quay',()=>{
+ const {run}=game();
+ const rows=run(`(()=>{
+  const width=4,height=11,n=4*width*height;
+  const photo=new Uint8ClampedArray(n).fill(40),mask=new Uint8ClampedArray(n);
+  for(let i=3;i<n;i+=4)mask[i]=255;
+  const at=(x,y)=>4*(y*width+x);
+  const row=at(0,5);
+  photo.set([160,160,160,255,175,125,75,255,160,160,160,255,160,160,160,255],row);
+  mask[at(2,1)+3]=0;mask[at(3,5)+3]=0;
+  liftPaintedCrests(photo,mask,width,height,1);
+  return Array.from(photo.slice(row,row+16));
+ })()`);
+ assert.ok(rows[0]<85&&rows[0]===rows[1]&&rows[1]===rows[2]);
+ assert.deepEqual(Array.from(rows.slice(3)),[255,175,125,75,255,160,160,160,255,160,160,160,255]);
+});
+
 for(const [key,heading] of [['industrial',-1],['ember-rest',1]]){
  test(key+' boat follows its painted bow and grows according to water depth',()=>{
   const {run}=game();

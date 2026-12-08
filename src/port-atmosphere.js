@@ -103,7 +103,7 @@ function prepareAtmosphere(image,profile,seed,continuousTraffic=false,quay=null)
   profile={...profile,waterSurvey:{...survey,shore:survey.shore.filter(([x,y])=>!(x===576&&y===181||x===612&&y===180))}};
   launch=prepareWarehouseLaunch(image);
  }
- const water=preparePortWater(base,profile,seed);
+ const water=preparePortWater(base,profile,seed,continuousTraffic);
  if(launch)water.warehouseLaunch=true;
  if(water&&boat?.wakeRefraction)water.wake=prepareHarborWake(water,boat,continuousTraffic);
  let band=null,background=canvas;
