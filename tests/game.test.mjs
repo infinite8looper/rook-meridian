@@ -13651,6 +13651,8 @@ test('frontier pickets stand at their surveyed fixes with the charted owner, hul
  assert.equal(run('liftedPosts()'),'');
  assert.deepEqual(Array.from(run('thetaOffset()')),[-350,0,669]);
  run(`delete p.jumpHoleSurveys;p.port=null;p.loc={pos:[2000,300,6000]};spawnLocal(true);`);
+ assert.equal(run('liftedPosts()'),''); // The enlarged globe is already below this traffic plane.
+ run(`delete p.gammaOrbitSurvey;delete p.planetRingSurvey;spawnLocal(true);`);
  assert.equal(run('liftedPosts()'),'Ochre watch 2');
  assert.ok(run('dist(thetaOffset(),[-350,0,669])<1e-6'));
  run(`p.port='Tripoli Shipyard';p.loc=null;spawnLocal();`);
