@@ -61,6 +61,32 @@ class SampleAudio {
   if(now-loop.last>3){loop.source.stop();loop.source.disconnect();loop.env.disconnect();this.cloudLoop=null;return}
   loop.env.gain.setTargetAtTime(.23*strength,now,.45);
  }
+ ringDoors(to,states){
+  if(!states?.length&&!this.berthVoices?.size)return;
+  const ctx=this.ctx,now=ctx.currentTime,voices=this.berthVoices??=new Map();
+  for(const [slot,voice] of voices){
+   const next=states?.find(state=>state.slot===slot);
+   if(next&&voice.closing===next.closing&&Math.abs(now-voice.start-next.age)<.18)continue;
+   voice.env.gain.cancelScheduledValues(now);
+   voice.env.gain.setTargetAtTime(0,now,.008);voice.source.stop(now+.03);voices.delete(slot);
+  }
+  for(const state of states||[]){
+   let voice=voices.get(state.slot);
+   if(!voice){
+    const file='effects/landing-ring-'+(state.closing?'close':'open'),buffer=this.buffers.get(file);
+    if(!buffer){this.load(file);continue}
+    if(state.age>=Math.min(4,buffer.duration))continue;
+    const source=ctx.createBufferSource(),env=ctx.createGain(),pan=ctx.createStereoPanner?.();
+    source.buffer=buffer;env.gain.value=0;source.connect(env);
+    if(pan){pan.pan.value=state.pan;env.connect(pan);pan.connect(to)}else env.connect(to);
+    source.onended=()=>{source.disconnect();env.disconnect();pan?.disconnect()};
+    source.start(now,state.age);
+    voice={source,env,pan,closing:state.closing,start:now-state.age};voices.set(state.slot,voice);
+   }
+   voice.env.gain.setTargetAtTime(state.gain,now,.025);
+   voice.pan?.pan.setTargetAtTime(state.pan,now,.04);
+  }
+ }
  flyby(to,state){
   const ctx=this.ctx;
   if(!this.flybyBus){

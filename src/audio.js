@@ -663,7 +663,7 @@
     if(active&&(!ctx||!unlocked||ctx.state!=='running'))return null;
     if(filmMix!==active){
       filmMix=active;
-      if(active){stopPassageVoice();stopVoice()}else updateVolumes();
+      if(active){stopPassageVoice();samples?.ringDoors?.(effects,null);stopVoice()}else updateVolumes();
     }
     return ctx&&unlocked&&ctx.state==='running'?{context:ctx,output:filmOutput}:null;
   }
@@ -671,6 +671,7 @@
     if(filmMix||!ctx || !unlocked || ctx.state!=='running' || document.hidden) return;
     const now=ctx.currentTime, mode=String(state.mode||'').toLowerCase(), active=/flight|space|fly|combat|cruise|autopilot|travel|cutscene|cinematic/.test(mode);
     syncPassageVoice(mode==='flight'&&state.holePassage);
+    samples?.ringDoors?.(effects,state.planetRingSounds);
     const combat=!!state.combat && active;
     const quiet=/map|menu|pause|reference|settings/.test(mode)?.69:/dock|station|bar/.test(mode)?.84:1;
     scoreScene(mode,state,combat,now);
@@ -759,7 +760,7 @@
   if(global.document) document.addEventListener('visibilitychange',()=>{
     if(voiceAudio)syncRecordedVoice();else if(document.hidden)stopVoice();
     updateVolumes();
-    if(document.hidden) {stopPassageVoice();if(playing) playing.el.pause(); if(ctx) smooth(engine.gain,0,.08);}
+    if(document.hidden) {stopPassageVoice();samples?.ringDoors?.(effects,null);if(playing) playing.el.pause(); if(ctx) smooth(engine.gain,0,.08);}
     else if(unlocked && playing && musicOn)attemptPlay(playing);
   });
   global.AudioDeck={unlock,cue,tick,setFilmMix,setVolume,setMusic,setVoice,setVoiceFallback,speak,stopVoice,setTracks,setSystem,recordedTime:key=>voiceAudio&&voiceKey===key&&Number.isFinite(voiceAudio.currentTime)?voiceAudio.currentTime:null,isSpeaking:()=>voiceBusy};

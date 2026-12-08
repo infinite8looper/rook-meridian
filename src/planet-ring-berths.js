@@ -32,6 +32,23 @@ function reservePlanetRing(port,duration,slot){
  const from=planetRingOpening(port,slot);
  (port.planetRingCycles??={})[slot]={from,start:worldClock,until:worldClock+duration+.8};
 }
+function planetRingAudioState(){
+ if(!p?.planetRingSurvey||p.system!=='Omicron Gamma'||mode!=='flight'&&mode!=='approach'||warp||transit)return null;
+ const port=laneRoutePort('Crete');
+ if(!port?.planetRingCycles||dist(port.landingRing,flight.pos)>1550)return null;
+ const b=planetRingFrame(port),states=[];
+ for(const slot of [0,1]){
+  const cycle=port.planetRingCycles[slot];if(!cycle)continue;
+  const fraction=planetRingOpening(port,slot),closing=worldClock>cycle.until;
+  if(closing?fraction<=0:fraction>=1)continue;
+  const source=mountToWorld([planetRingSockets[slot],0,12],b.ringCenter,b.basis,1);
+  const offset=V.sub(source,flight.pos),range=V.len(offset);if(range>=1200)continue;
+  const falloff=1-smoothStep(clamp((range-350)/850,0,1));
+  states.push({slot,closing,age:planetRingTravel*(closing?1-fraction:fraction),gain:.29*falloff,
+   pan:V.dot(flight.direction[0],V.mul(offset,1/Math.max(1,range)))});
+ }
+ return states;
+}
 function planetRingSurface(port,b,against){
  let nearest=null;
  planetRingParts(port,b,(key,build,pos,basis,scale)=>{

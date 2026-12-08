@@ -157,6 +157,38 @@ def dark_matter():
     return signal.sosfilt(signal.butter(3, [34, 1650], btype='bandpass', fs=RATE, output='sos'), bed, axis=0)
 
 
+def landing_ring(closing):
+    """Twin leaf bearings, pump under load and the locking dogs at either stop."""
+    t = times(4)
+    moving = np.sin(np.pi*t/4)**.78
+    take = field('rack', .55 if closing else .66)
+    chain = field('chain', .62)
+    impact = field('anvil', .51 if closing else .68)
+    rng = np.random.default_rng(78411 if closing else 49821)
+    grit = signal.sosfilt(signal.butter(3, [75, 920], btype='bandpass', fs=RATE, output='sos'),
+                          rng.normal(size=len(t)))
+    # Pump tooth harmonics follow the speed of the ram, easing at both stops.
+    shaft = np.cumsum(2*np.pi*(34+(28 if closing else 38)*moving)/RATE)
+    pump = (.14*np.sin(shaft)+.048*np.sin(shaft*3.02)+.035*np.sin(shaft*7.12))*moving
+    bed = np.zeros((len(t),2))
+    for side in range(2):
+        channel = (pump+.49*grit*moving).copy()
+        # Desynchronised loaded bearings are two separate leaves on one port.
+        for j, at in enumerate([.22,.64,1.14,1.77,2.31,2.93,3.38]):
+            length = min(len(take), round(RATE*(.19+.08*(j%3))))
+            start = rng.integers(0, max(1,len(take)-length+1))
+            add(channel, at+side*.055, take[start:start+length]*np.hanning(length), .36)
+        for at, sample, width, gain in [
+                (.035, chain, .31, .43 if not closing else .22),
+                (.15, impact, .34, .30 if not closing else .12),
+                (3.56, chain, .40, .31), (3.77, impact, .23, .64 if closing else .33)]:
+            piece=sample[:round(RATE*width)]
+            tail=np.exp(-np.arange(len(piece))/(RATE*width*.36))
+            add(channel, at+side*.026, piece*tail, gain)
+        bed[:,side]=np.tanh(channel*1.5)
+    return bed
+
+
 def carrier_cloak():
     # A five-second field collapse. A slowed bow supplies the machinery tone,
     # with rubbed metal transients passing across the coil on each side.
@@ -193,3 +225,5 @@ if __name__=='__main__':
     for layer in ['idle','thrust','boost','cruise']:record(layer,engine(layer),loop=True)
     record('dark-matter', dark_matter(), loop=True)
     record('carrier-cloak', carrier_cloak())
+    record('landing-ring-open', landing_ring(False))
+    record('landing-ring-close', landing_ring(True))
