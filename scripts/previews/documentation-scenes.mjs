@@ -27,6 +27,7 @@ export const documentationScenes={
  'golden-harbor-receiving-berths':flight({nativePixels:true,viewport:{width:1440,height:900},newgateBerths:true}),
  'golden-harbor-prison-watch':flight({nativePixels:true,viewport:{width:1440,height:900},newgateWatch:true}),
  'ironmere-custody-transfer':flight({nativePixels:true,viewport:{width:1440,height:900},ironmereCustody:true}),
+ 'ironmere-custody-turrets':flight({nativePixels:true,viewport:{width:1440,height:900},ironmereCustody:'turrets'}),
  'golden-harbor-police-post':flight({nativePixels:true,viewport:{width:1440,height:900},newgatePost:true}),
  'golden-harbor-mine-channel':flight({nativePixels:true,viewport:{width:1440,height:900},newgateChannel:true}),
  'ironmere-carbon-field':flight({nativePixels:true,viewport:{width:1440,height:900},ironmereField:true}),

@@ -84,6 +84,8 @@ The two legs cover about 54 km and have radii of 500 m and 750 m. A D4 armored c
 
 ![A custody transport and its two escorts on the Ironmere route](https://infinite8looper.github.io/rook-meridian/previews/ironmere-custody-transfer.webp)
 
+A close cockpit view shows Turret 5 turned on its shoulder hinge at 35% condition. The opposite shoulder still carries the mounting plate where Turret 6 was lost. [Inspect the carrier’s shoulder fittings](https://infinite8looper.github.io/rook-meridian/previews/ironmere-custody-turrets.webp)
+
 An existing airborne pilot keeps the earlier station position when continuing. The new geometry takes effect on the next visit to Ironmere or a Continue from the prison deck. The chapter-13 Capstan found the carrier on the route, scanned all three ships and resumed their formation after a full browser reload. The two Frontier Exchange hulls passed the same scan and Continue in WebGL and Canvas. A separate close approach followed the moving carrier through berth A and back out toward Verdant Harbor. The other convoy routes around Ironmere still need individual flight checks.
 
 ### Custody traffic on the Ironmere main lines
