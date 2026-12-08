@@ -25,8 +25,8 @@ function commandSeat(e,key){
  const mesh=vesselHullMesh(e);let seats=commandSeatCache.get(mesh);
  if(!seats){seats={};commandSeatCache.set(mesh,seats)}
  if(seats[key])return seats[key];
- const {lo,hi}=contactTree(mesh),[native,normal]=(e.larchFit?defenderMounts:commandMounts)[key];
- const low=e.larchFit?[-6.919,-3.501,-8.572]:[-6.961,-3.501,-9.114],span=e.larchFit?[13.922,5.974,15.049]:[13.908,9.781,15.591];
+ const {lo,hi}=contactTree(mesh),[native,normal]=(patrolDefenderFit(e)?defenderMounts:commandMounts)[key];
+ const low=patrolDefenderFit(e)?[-6.919,-3.501,-8.572]:[-6.961,-3.501,-9.114],span=patrolDefenderFit(e)?[13.922,5.974,15.049]:[13.908,9.781,15.591];
  const point=native.map((n,i)=>lo[i]+(hi[i]-lo[i])*(n-low[i])/span[i]);
  const radial=V.unit(normal),inward=V.mul(radial,-1);
  const u=V.unit(V.cross(radial,Math.abs(radial[2])>.9?[0,1,0]:[0,0,1])),v=V.cross(radial,u);
@@ -83,7 +83,7 @@ function airborneCommandShip(){return world.find(e=>e.commandFit&&!e.dead&&!e.do
 function savedCommandDefense(){
  const ice=p.mission?.outlaw?.ice;
  if(!p.mission?.commandVariant&&!p.mission?.escapeFlight?.larchFittings&&!ice)return {};
- const fleet=new Map(world.filter(e=>(e.commandFit||e.larchFit&&e.escapeRole||ice&&(e.writFit||e.cutterFit))&&!e.dead&&!e.docked).map(e=>[e.id,e]));
+ const fleet=new Map(world.filter(e=>(e.commandFit||patrolDefenderFit(e)&&e.escapeRole||ice&&(e.writFit||e.cutterFit))&&!e.dead&&!e.docked).map(e=>[e.id,e]));
  if(!fleet.size&&!bolts.some(b=>b.larchRound&&b.age<b.ttl))return {};
  const ownerName=e=>e.commandFit?'command':e.escapeRole||e.outlawRole||e.lanternGuide;
  const rounds=[];
@@ -104,7 +104,7 @@ function restoreCommandDefense(saved){
   for(const b of bolts)if(b.larchRound&&b.decoy){delete b.decoy;b.track=0}
   return;
  }
- const actor=role=>role==='command'?airborneCommandShip():world.find(e=>!e.dead&&(e.larchFit&&e.escapeRole===role||(e.writFit||e.cutterFit)&&(e.outlawRole===role||e.lanternGuide===role)));
+ const actor=role=>role==='command'?airborneCommandShip():world.find(e=>!e.dead&&(patrolDefenderFit(e)&&e.escapeRole===role||(e.writFit||e.cutterFit)&&(e.outlawRole===role||e.lanternGuide===role)));
  const flares=new Map();
  for(const f of saved.flares){
   // A Directorate missile diverted by this same flare restores it in its own salvo.

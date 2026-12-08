@@ -1,7 +1,7 @@
 'use strict';
 
 function storyCombatCondition(e){
- return {...(e.larchFit?larchStores(e):e.commandFit?commandStores(e):{}),...(e.fittingHealth?.shield===0?{maxShield:0}:{}),damageId:e.damageId,damageContributors:e.damageContributors,fittingHealth:e.fittingHealth,
+ return {...(patrolDefenderFit(e)?defenderStores(e):e.commandFit?commandStores(e):{}),...(e.fittingHealth?.shield===0?{maxShield:0}:{}),damageId:e.damageId,damageContributors:e.damageContributors,fittingHealth:e.fittingHealth,
   weaponBank:e.weaponBank&&{...e.weaponBank,ready:{...e.weaponBank.ready}},
   cargo:e.cargo,cargoAge:e.cargoAge,generatedCargo:e.generatedCargo,scanned:e.scanned,scanReport:e.scanReport};
 }

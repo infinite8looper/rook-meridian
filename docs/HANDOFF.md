@@ -1,5 +1,9 @@
 # Rook Meridian handoff
 
+## December 8 · Hearth blockade patrols
+
+New Chapter Four pilots meet eleven fully equipped Navy Breakwaters over Hearth. Four conditional relief flights bring the possible total to 31. The physical scanner, damaged cases, two-round missile rails, gun profiles and individual targets persist across Continue. The flight recipe rebuilds the cockpit scan from the current game. For a fresh verification, the [roster and clamp tests](../tests/hearth-cordon-fighters.test.mjs) cover the original seats, the four contingent replacements, stable saves and the legacy branch. Both renderers captured the patrol. The signed Chrome pilot reached the Academy with 89 hull on its second attempt. The Academy interchange’s own 12 pursuing fighters and their replacements remain a separate gameplay task. [Source and flight details](CAMPAIGN-REBUILD.md) · [Live cockpit scan](https://infinite8looper.github.io/rook-meridian/previews/m04-patrol-defender.webp)
+
 ## December 8 · Silver Reach launch mess
 
 Five regulars share the two shipyard tables beside Mara Tor’s counter. A Chrome pilot paid freight captain Tobin Linn 4,000 credits, flew 73.1 km to Stern Reckoning, opened the hull by cockpit gunfire and tractored one Long Draw Mk I. A second pilot independently bought Ro Ellan’s three Sable Watch bearings and cold-continued the 5,000-credit payment. See [the mess, chart prices and capture recipes](RESIDENT-BARS.md#silver-reach-shipyard-launch-mess). The fifteen residents have written dialogue.

@@ -318,19 +318,20 @@ function visitFittedShield(r,craft,modelId,craftScale,generator,label=null,mount
  r.fitting?.(label);r.mesh('mounted-shield-'+generator.id,()=>frame.mesh,frame.center,frame.scale,frame.basis);
 }
 function npcShieldMount(e){
- if(!(e.writFit||e.cutterFit||e.lanternHeavy||e.commandFit||e.larchFit))return null;
- const tier=e.commandFit?4:2,frame=e.lanternHeavy||e.larchFit?'heavy':'light';
+ if(!(e.writFit||e.cutterFit||e.lanternHeavy||e.commandFit||patrolDefenderFit(e)))return null;
+ const tier=e.commandFit?4:e.cordonFit?.grade==='difficult'?3:2,frame=e.lanternHeavy||e.larchFit?'heavy':'light';
  const spec=Hardware.shield.find(s=>s.frame===frame&&s.technology===e.shieldType&&s.tier===tier);
  if(!spec)return null;
  return {key:'shield',label:'Shield generator',spec,hitPoints:zoneShieldCases[tier]};
 }
 function npcDispenserSpec(e,type){
- const id=type==='countermeasure'?(e.escortFit?'whitecap':'spangle'):e.escortFit?'klaxon':e.commandFit||e.larchFit?'heelhook':'mooring';
+ const id=type==='countermeasure'?(e.escortFit?'whitecap':'spangle'):e.escortFit?'klaxon':e.commandFit||patrolDefenderFit(e)?'heelhook':'mooring';
  return Hardware[type].find(spec=>spec.id===id);
 }
 function npcDispenserMounts(e){
- if(!(e.escortFit||e.writFit||e.cutterFit||e.lanternHeavy||e.commandFit||e.larchFit))return [];
- const types=e.cutterFit||e.larchFit&&!e.larchFit.ward?['countermeasure']:['mine','countermeasure'];
+ if(!(e.escortFit||e.writFit||e.cutterFit||e.lanternHeavy||e.commandFit||patrolDefenderFit(e)))return [];
+ if(e.cordonFit?.grade==='easy')return [];
+ const types=e.cordonFit||e.cutterFit||e.larchFit&&!e.larchFit.ward?['countermeasure']:['mine','countermeasure'];
  return types.map(type=>{
   const spec=npcDispenserSpec(e,type);
   return {key:type,label:type==='mine'?'Mine dropper':'Countermeasure dispenser',spec,dispenser:true,
@@ -341,7 +342,7 @@ function npcDispenserFrame(e,type,spec){
  return e.escortFit?sphereEscortDispenser(e,type,spec):iceDispenser(e,type,spec);
 }
 function npcShieldSeat(e){
- return e.commandFit||e.larchFit?commandSeat(e,'shield'):e.lanternHeavy?lanternSeat(e,'shield'):undefined;
+ return e.commandFit||patrolDefenderFit(e)?commandSeat(e,'shield'):e.lanternHeavy?lanternSeat(e,'shield'):undefined;
 }
 function npcShieldFrame(e,mount){
  return fittedShieldFrame({pos:e.pos,direction:V.basis(e.yaw,e.pitch,e.roll)},e.model,e.scale,mount.spec,npcShieldSeat(e));
@@ -398,7 +399,7 @@ function armoredSocket(e,mount){
  return shipMesh(e.model).armoredTransportFixtures?.[mount.slot];
 }
 function npcSocket(e,mount,basis){
- const fixture=armoredSocket(e,mount),seat=e.commandFit||e.larchFit?commandSeat(e,mount.key):e.lanternHeavy?lanternSeat(e,mount.key):fixture;
+ const fixture=armoredSocket(e,mount),seat=e.commandFit||patrolDefenderFit(e)?commandSeat(e,mount.key):e.lanternHeavy?lanternSeat(e,mount.key):fixture;
  return {...weaponSocketFrame(e.model,mount.slot,mount.turret,e.pos,basis,e.scale||pilotHullScale,e.prisonBatteries?Landmarks.prisonTransport():undefined,seat),fixture};
 }
 // The retail gun's +X pitch hinge rises from zero to 90 degrees. A limited
@@ -484,13 +485,13 @@ function visitNpcEquipment(e,r,scannedFit=null){
   r.mesh(rack.key,rack.model,rack.pos,.69,rack.basis);
   if(!p.mission?.expeditionState?.salvo?.[e.expeditionRole])r.mesh('rack-missile-torpedo',()=>missileBody('torpedo'),rack.pos,.52,rack.basis);
  }
- if(e.writFit||e.cutterFit||e.lanternHeavy||e.commandFit||e.larchFit){
+ if(e.writFit||e.cutterFit||e.lanternHeavy||e.commandFit||patrolDefenderFit(e)){
   const craft={pos:e.pos,direction:V.basis(e.yaw,e.pitch,e.roll)},mount=npcShieldMount(e);
   if(mount&&e.fittingHealth?.shield!==0){
    visitFittedShield(r,craft,e.model,e.scale,mount.spec,mount,npcShieldSeat(e));
    r.fitting?.(null);
   }
-  if(e.cutterFit||e.lanternHeavy||e.commandFit||e.larchFit)visitFittedThruster(r,craft,e.model,e.scale,Hardware.thruster.find(s=>s.id==='yard'),null,e.commandFit||e.larchFit?commandSeat(e,'thruster'):e.lanternHeavy?lanternSeat(e,'thruster'):undefined);
+  if(e.cutterFit||e.lanternHeavy||e.commandFit||patrolDefenderFit(e))visitFittedThruster(r,craft,e.model,e.scale,Hardware.thruster.find(s=>s.id==='yard'),null,e.commandFit||patrolDefenderFit(e)?commandSeat(e,'thruster'):e.lanternHeavy?lanternSeat(e,'thruster'):undefined);
  }
  for(const mount of npcDispenserMounts(e)){
   if(e.fittingHealth?.[mount.key]===0)continue;

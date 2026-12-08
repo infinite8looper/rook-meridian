@@ -193,8 +193,17 @@ function buildSurveyedCordon(s){
  }
  for(const [wing,count,coords,replaces] of cordonFlights){
   if(replaces&&!s.reserves?.includes(wing))continue;
-  const origin=slateSurveyPoint(...coords);
+  const origin=slateSurveyPoint(...coords),form=p.mission.cordonFittings&&defenderFormation(coords,cordonRotations[wing.split(' ')[0]]);
   for(let i=0;i<count;i++){
+   if(form){
+    const role=wing+i;if(s.lost.includes(role)||escapeShip(role))continue;
+    const pos=form.position(cordonSeats[i]),gear=issueCordonFighter(cordonGrades[wing][i]);
+    // Later individual SetVibe calls override the earlier chasers-wide order.
+    if(wing==='Gold'){gear.cordonFit.afterAttack=!!s.larchAllied;gear.cordonFit.afterRegroup=s.lost.includes('flag')}
+    escapeActor(role,wing+' '+(i+1),gear.model,pos,gear.health,{...gear,blockadeFoe:true,cordonWing:wing,passSlot:i,
+     yaw:form.yaw,pitch:form.pitch,roll:form.roll,wingOffset:V.sub(pos,origin),vesselClass:'Naval heavy fighter'});
+    continue;
+   }
    const row=Math.ceil(i/2),offset=[(i%2?1:-1)*row*66,row*9,-row*90];
    escapeActor(wing+i,wing+' '+(i+1),6,V.add(origin,offset),[110,135,95][i%3],{blockadeFoe:true,cordonWing:wing,passSlot:i,wingOffset:offset,vesselClass:'Naval heavy fighter'});
   }
@@ -210,9 +219,10 @@ function moveCordonFlight(e,s,dt){
    const point=V.mix(V.mix(ab,bc,t),V.mix(bc,cd,t),t);
    steerPatrol(e,point,600,dt);return true;
   }
- }else if(!e.cordonWing.includes('reserve')&&s.orbitAge<(e.cordonWing==='Red'?60:e.cordonWing==='Blue'?90:30)&&!e.aggressed){
+ }else if(!e.cordonWing.includes('reserve')&&s.orbitAge<(e.cordonWing==='Red'?60:e.cordonWing==='Blue'?90:e.cordonFit?0:30)&&!e.aggressed){
   e.vel=[0,0,0];return true;
  }
+ if(cordonCourse(e,s,dt))return true;
  // Only two of the closing flight peel off toward Rook. The others cover their leader.
  if(e.cordonWing==='Kite'&&e.passSlot>=2&&s.phase==='launch'){
   const leader=escapeShip('Kite0');if(leader){depotCourse(e,V.add(leader.pos,e.wingOffset),280,dt);return true}
@@ -306,6 +316,7 @@ function escapeVictim(e){
  const s=escapeState();if(s.phase==='launch'&&!(p.hearthSurvey&&s.pursuit))return null;
  if(e.academyWing)return academyPatrolVictim(e,s);
  if(p.hearthSurvey&&e.escapeRole.startsWith('screen'))return escapeShip('kade');
+ if(e.cordonFit){const target=cordonTarget(e,s);return target===flight?null:target}
  if(p.hearthSurvey&&e.cordonWing)return e.passSlot<2&&e.cordonWing==='Kite'?null:escapeShip('kade');
  if(e.escapeRole==='flag')return escapeShip('cruiser0')||escapeShip('kade');
  if(e.escapeRole.startsWith('cruiser'))return escapeShip('flag')||escapeShips().find(q=>q.blockadeFoe&&!q.capital);
@@ -365,6 +376,8 @@ function moveEscapeShip(e,dt){
    const i=e.passSlot||0;steerPatrol(e,V.add(lead.pos,[e.escapeRole==='ward'?100:e.escapeRole.startsWith('lambda')?-140-i*55:190+i*55,40,45-i*50]),330,dt);return true;
   }
  }
+ if(e.cordonFit&&s.phase==='academy'&&cordonCourse(e,s,dt))return true;
+ if(e.cordonFit&&!cordonTarget(e,s)){e.vel=[0,0,0];return true}
  if(e.npcLane&&updateNpcLane(e,dt))return true;
  if(e.departureRing){
   const ring=escapeLane(e.departureRing.route,e.departureRing.leg);
