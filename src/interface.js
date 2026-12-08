@@ -138,6 +138,7 @@ function stationPage(tab){hullExchange=null;const refinery=dockedVeil19Field();i
  if(!p.mission&&p.slot==='classic'&&p.chapter===1&&!awaitingAshby()&&p.port==='Manhattan'&&['bar','concourse'].includes(tab))body=ashbyInvitation()+body;
  shell(p.system+' / '+sys().house,p.port||sys().base,body,'<div class="small">'+esc(ship().name)+' &nbsp; / &nbsp; '+load()+' of '+holdSize()+' cargo</div><div class="actions">'+button('Nav map','map','smallBtn')+button('Pilot log','log','smallBtn')+button('Flight menu','pause','smallBtn')+'</div>',stationTabs(),tab==='bar'?(residentRoom()?'menu':'bar'):'landing');
  if(tab==='concourse')ui.classList.add('landing-concourse');
+ if(tab==='bar'&&atQuietHollow())mountQuietWindow();
  if(tab==='dispatch')paintBountyCharts();
  mountViewer();
 }
