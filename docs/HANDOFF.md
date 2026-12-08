@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 8 · Watch the Copperfield launch steer through the warehouse bend
+
+[Watch the whole 28-second passage](http://127.0.0.1:30841/copperfield-rudder-webgl/copperfield-warehouse-launch.mp4#t=12,28) or [open the fixed-camera close-up](http://127.0.0.1:30841/copperfield-turning-launch/warehouse-turn-closeup.mp4). The close-up starts at second 12 of the full film. Follow the cabin past the warehouse lights, then look behind the transom as it comes around. The 11.15 m boat eases from 1.70 m/s to 0.97 m/s at second 21, then opens the throttle. The wash becomes easiest to see as it gathers speed again around seconds 24–27. At the tightest part of the bend the narrow propeller streak is subtle at normal play size. Both moored boats remain beyond this launch's detectable surface wash during the clip.
+
+Run `node scripts/play/survey-warehouse-wake.mjs --record dist/review/copperfield-turning-launch` to regenerate the full film, its crop and the waterline measurements. Both WebGL and Canvas recorded 840 live frames. At 18 seconds the on/off comparison isolated the propeller foam in 260 WebGL and 262 Canvas pixels of the actual movies. The 35 harbor and launch tests covered the painted start, speed around the entire circuit, fixed and moving hull clearance and the direction of wash on either helm. [Research, assumptions and speed comparison](BACKGROUND-MOTION.md#why-the-copperfield-launch-can-look-like-it-slides)
+
 ## December 8 · Listen to Waystation Nine
 
 [Play the twenty Waystation recordings on the development machine](http://127.0.0.1:30841/waystation-nine-voice-build/docs/voice-review.html?scene=waystation-nine-bar). All fourteen people have personal introductions. Nico Senn describes the Red Mesa passage and Ellis Dare describes the three Sable Watch bearings. Each has a separate return greeting and purchase confirmation. In compiled build `f01df1c52c1ff7ca`, seven staged pilot registries met all fourteen through their actual seats. Both trackers repeated their offer after the pilot left and returned, accepted the correct payment, and played their recorded confirmation. [Browser playheads and payments](http://127.0.0.1:30841/waystation-nine-voices/cast-playback.json)

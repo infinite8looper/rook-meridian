@@ -1,5 +1,11 @@
 // Sample the live warehouse launch and its wake along two painted waterlines.
-import {game} from './seed-chapter.mjs';
+import {execFileSync} from 'node:child_process';
+import path from 'node:path';
+import {parseArgs} from 'node:util';
+import {game,repoRoot} from './seed-chapter.mjs';
+
+const {values}=parseArgs({options:{record:{type:'string'},canvas:{type:'boolean'}}});
+if(values.canvas&&!values.record)throw Error('--canvas requires --record <directory>');
 
 const {run}=game();
 const survey=run(`(()=>{
@@ -55,3 +61,15 @@ console.table(survey.distances.map(([seconds,...distances])=>Object.fromEntries(
 console.log('Largest launch-induced surface displacement over 28 seconds');
 for(const [i,name] of survey.boats.entries())console.log(name, (100*survey.peaks[i]).toFixed(2),'cm');
 console.log('Three-second-old wake beside the stern', (100*survey.peakNearStern).toFixed(2),'cm');
+
+if(values.record){
+ const directory=path.resolve(values.record),scene='copperfield-warehouse-launch';
+ // Always call the game's normal recording path first. The close-up retains the
+ // real quay, moored hulls, water and camera from that same verified passage.
+ execFileSync(process.execPath,['scripts/generate-previews.mjs','--only',scene,'--output',directory,
+  ...(values.canvas?['--canvas']:[])],{cwd:repoRoot,stdio:'inherit'});
+ const clip=path.join(directory,'warehouse-turn-closeup.mp4');
+ execFileSync('ffmpeg',['-nostdin','-v','error','-y','-ss','12','-i',path.join(directory,scene+'.mp4'),
+  '-t','16','-an','-vf','crop=540:174:595:280','-c:v','libx264','-crf','15','-pix_fmt','yuv420p','-movflags','+faststart',clip]);
+ console.log('Wrote fixed-camera turn detail to '+clip);
+}

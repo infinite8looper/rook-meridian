@@ -9,7 +9,7 @@ for(const name of ['port-water','port-atmosphere','copperfield-wave-gauge','copp
  vm.runInContext(readFileSync(file,'utf8'),context,{filename:name+'.js'});
 }
 const {track,period,survey,mesh,gauge,tug,tugPose,tugPoint,contains}=vm.runInContext(`({
- track:copperfieldLaunchTrack,period:makeCopperfieldLaunchCourse().length/copperfieldLaunchSpeed,
+ track:copperfieldLaunchTrack,period:makeCopperfieldLaunchCourse().period,
  survey:portWaterSurveys.industrial,mesh:copperfieldLaunchMesh(),gauge:copperfieldGaugeAnchor,
  tug:{...portAtmospheres.industrial.boat,phase:0},tugPose:harborVesselPose,tugPoint:harborWaterline,contains:portWaterContains
 })`,context);
@@ -48,11 +48,13 @@ test('warehouse launch registers to the painted waterline on its sixth second',(
 
 test('both turns carry the hull at its stated speed through successive and previous laps',()=>{
  const dt=1/20;
- let minX=Infinity,maxX=-Infinity,westbound=false,eastbound=false;
+ let minX=Infinity,maxX=-Infinity,westbound=false,eastbound=false,slowest=Infinity,fastest=0;
  for(let t=6;t<=6+period;t+=dt){
   const p=track(t),next=track(t+dt),previousLap=track(t-2*period),followingLap=track(t+period);
   const c=center(p),step=distance(c,center(next))/dt;
   assert.ok(Math.abs(step-p.speed)<.006,'hull center speed '+step);
+  assert.ok(p.acceleration>=-.12001&&p.acceleration<=.09001);
+  slowest=Math.min(slowest,p.speed);fastest=Math.max(fastest,p.speed);
   assert.ok(distance(c,center(previousLap))<1e-8);
   assert.ok(distance(c,center(followingLap))<1e-8);
   const f=p.forward,n=next.forward,cos=f[0]*n[0]+f[2]*n[2];
@@ -62,6 +64,7 @@ test('both turns carry the hull at its stated speed through successive and previ
   if(f[0]>.95)eastbound=true;
  }
  assert.ok(minX< -24&&maxX>74&&westbound&&eastbound);
+ assert.ok(slowest<1.1&&fastest>1.69,'slows on the bends and returns to service speed');
 });
 
 test('swept launch stays in open water and clears every tug crossing phase',()=>{

@@ -202,19 +202,20 @@ export function verifyCopperfieldGauge(movie,dir){
 export async function captureWarehouseLaunch(evaluate,send,dir,time){
  const stem='warehouse-'+time;
  await harborStill(send,dir,stem+'.png');
- await evaluate(`window.restoreWarehouseHull=drawWarehouseLaunch;
+ const drawing=time===18?'paintWarehousePropeller':'drawWarehouseLaunch';
+ await evaluate(`window.restoreWarehouseDrawing=${drawing};
   window.refreshWarehouseFrame=()=>{dockVista.camera.atmosphere.last=-1;renderer.horizonFrame=-1;renderPortVista()}`);
  try{
-  await evaluate('drawWarehouseLaunch=()=>{};refreshWarehouseFrame();true');
+  await evaluate(drawing+'=()=>{};refreshWarehouseFrame();true');
   await harborStill(send,dir,stem+'-off.png');
  }finally{
-  await evaluate('drawWarehouseLaunch=restoreWarehouseHull;refreshWarehouseFrame();true');
+  await evaluate(drawing+'=restoreWarehouseDrawing;refreshWarehouseFrame();true');
  }
 }
 export function verifyWarehouseLaunch(movie,dir){
- return [[6,'190:82:613:348'],[16,'240:82:753:348']].map(([t,rect])=>{
+ return [[6,'190:82:613:348',180],[16,'240:82:753:348',180],[18,'320:88:690:350',16]].map(([t,rect,minimum])=>{
   const stem='warehouse-'+t;
-  return verifyWaterlinePatch(movie,dir,rect,stem+'-off.png',180,'warehouse launch',stem+'.png',t);
+  return verifyWaterlinePatch(movie,dir,rect,stem+'-off.png',minimum,t===18?'launch propeller wash':'warehouse launch',stem+'.png',t);
  });
 }
 
