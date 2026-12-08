@@ -11,7 +11,7 @@ const rows=run(`U.ships.map((h,index)=>{
   armament.push(key===null?'spare':key.startsWith('t')?'T'+(Number(key.slice(1))+1):'G'+(Number(key)+1));
  }
  const action=deckRoleAction(fit.role);
- return [h.name,fit.frame,fit.role+' / '+action[0],fit.frame==='hauler'?'THR REV BST CUT':armament.join(' ')];
+ return [h.name,fit.frame,fit.role+' / '+action[0],fit.frame==='hauler'?'THR REV BST CUT':fit.frame==='courier'?'Shield batteries / Hull nanobots':armament.join(' ')];
 })`);
 console.log('| Ship | Forward and aft plates | Role display / normal action | Painted lower rail |');
 console.log('| --- | --- | --- | --- |');

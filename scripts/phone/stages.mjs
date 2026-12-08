@@ -113,6 +113,15 @@ const cockpit=families.map(family=>({id:'cockpit-'+family,group:'cockpit',item:3
   await ctx.tap('.deck-bank[data-action="weapon:0"]');
   ctx.check('fittedBankRearmed',await ctx.ev("weaponEnabled('0')&&!mouse.steer"));
  }
+ if(family==='courier'){
+  await ctx.run("p.shield=1;p.hull=maxHull()*.3;p.bats=p.bots=3;renderFlightFrame(0)");
+  const initial=await ctx.ev('({bats:p.bats,bots:p.bots,hull:p.hull,shield:p.shield})');
+  await ctx.tap('.courier-repairs [data-action="flightcmd:KeyF"]');
+  ctx.check('shieldOnly',await ctx.ev('p.shield>'+initial.shield+'&&p.bats<'+initial.bats+'&&p.bots==='+initial.bots));
+  await ctx.tap('.courier-repairs [data-action="flightcmd:KeyG"]');
+  ctx.check('hullRecovered',await ctx.ev('p.hull>'+initial.hull+'&&p.bots<'+initial.bots));
+  await ctx.shot('repair-rockers');
+ }
  if(family==='hauler'){
   await ctx.tap('.hauler-drive [data-action="flightcmd:KeyZ"]');
   ctx.check('engineCut',await ctx.ev('flight.engineKill'));

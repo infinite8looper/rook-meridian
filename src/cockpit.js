@@ -8,7 +8,7 @@ const flightDecks={
  courier:{
   center:[[238,270],[463,270],[466,353],[233,353]],
   port:[[113,286],[208,278],[205,347],[101,352]],starboard:[[492,278],[585,285],[596,352],[495,347]],
-  rail:[[236,365],[463,365],[463,382],[235,382]],lever:[.082,.842],lamps:[[100,376],[121,375],[142,374],[163,373]],light:[.211,.082]},
+  rail:[[236,365],[463,365],[463,382],[235,382]],lever:[634/700,322/394],lamps:[[100,376],[121,375],[142,374],[163,373]],light:[.211,.082]},
  fighter:{
   center:[[241,258],[459,258],[460,336],[241,336]],
   port:[[122,270],[214,261],[214,321],[112,327]],starboard:[[486,261],[579,269],[589,326],[486,321]],
@@ -188,8 +188,9 @@ function cockpitHardware(g,fit,portrait,im,width,height){
   controls.lamps.forEach(([x],i)=>g.fillText(['NAV','CRS','CHK','SIG'][i],x,y+10));
   g.restore();
  }
+ if(fit.frame==='courier'&&im)paintCourierRepairs(g,im,portrait,width,height);
  if(fit.frame==='hauler'&&im)paintHaulerDrive(g,im,haulerDriveBox(portrait,width,height));
- else{
+ else if(fit.frame!=='courier'||portrait){
  const [lx,ly]=controls.lever;
  g.save();g.translate(lx,ly);g.scale(1/900,1/500);g.rotate(fit.frame==='hauler'?-.10:.14);
  const rail=g.createLinearGradient(-7,0,7,0);rail.addColorStop(0,'#737b7a');rail.addColorStop(.2,'#0b141a');rail.addColorStop(.7,'#0a0f12');rail.addColorStop(1,'#646a68');
@@ -363,6 +364,7 @@ function drawDeckDisplays(fit,w,h,width,height,left,top,roll){
  const deck=ui.deck?.stage.isConnected?ui.deck:installDeck();
  const portrait=w<h;
  updateFighterBanks(deck,fit,portrait,width,height);
+ updateCourierRepairs(deck,fit,portrait,width,height);
  if(deck.fit!==fit||deck.portrait!==portrait){
   deck.portrait=portrait;deck.stage.dataset.portrait=String(portrait);
   const {lamps,lever}=cockpitControls(flightDecks[fit.frame],portrait);

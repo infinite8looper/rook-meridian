@@ -21,6 +21,7 @@ function deployRepairSupply(hull){
  const {count,needed,stat,stock,restored}=repairDischarge(hull);
  if(!count){notify(needed?'No reserves remaining':'Already at full capacity');return}
  p[stock]-=count;p[stat]=restored;
+ if(flight)(flight.repairSwitchUntil??=[])[hull?1:0]=simTime+.35;
  if(!hull){p.shieldRecovery=0;delete p.shieldCharge}
  const label=hull?(count===1?'nanobot canister':'nanobot canisters'):(count===1?'shield battery':'shield batteries');
  sound('shield');notify(count+' '+label+' deployed');save();
