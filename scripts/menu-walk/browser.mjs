@@ -2,31 +2,17 @@
 // scripts/menu-walk.mjs. Every protocol call has a timeout. Nothing here clicks through the DOM:
 // navigation goes through Input.dispatchMouseEvent and Input.dispatchKeyEvent.
 import {spawn} from 'node:child_process';
-import {createServer} from 'node:http';
-import {createReadStream} from 'node:fs';
-import {stat,mkdtemp,rm} from 'node:fs/promises';
+import {gameServer} from '../previews/static-server.mjs';
+import {mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 
 export const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // Every protocol and wait timeout is multiplied by this (menu-walk --timeout-scale), for a loaded machine.
 export const patience={scale:1};
-const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.svg':'image/svg+xml','.mp3':'audio/mpeg','.ogg':'audio/ogg','.wav':'audio/wav','.woff2':'font/woff2','.woff':'font/woff','.ttf':'font/ttf','.mp4':'video/mp4'};
-
 // Serves `root` (the game) and, under /__walk/, `extra` (the capture folder, for contact sheets).
 export async function startServer(root,port,extra){
- const server=createServer(async(req,res)=>{
-  try{
-   let name=decodeURIComponent(new URL(req.url,'http://x').pathname),base=root;
-   if(extra&&name.startsWith('/__walk/')){base=extra;name=name.slice(7)}
-   if(name.endsWith('/'))name+='index.html';
-   const file=path.join(base,path.normalize(name));
-   if(!file.startsWith(base)){res.writeHead(403).end();return}
-   const info=await stat(file);if(!info.isFile())throw Error('not a file');
-   res.writeHead(200,{'content-type':types[path.extname(file).toLowerCase()]||'application/octet-stream','content-length':info.size,'cache-control':'no-store'});
-   createReadStream(file).pipe(res);
-  }catch{res.writeHead(404).end('Not found')}
- });
+ const server=gameServer(root,extra);
  for(let n=port;n<port+40;n++){
   const ok=await new Promise(resolve=>{server.once('error',()=>resolve(false));server.listen(n,'127.0.0.1',()=>resolve(true))});
   if(ok)return {port:n,url:'http://127.0.0.1:'+n,close:()=>new Promise(r=>{server.closeAllConnections?.();server.close(()=>r())})};

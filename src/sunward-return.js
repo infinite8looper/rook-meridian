@@ -87,7 +87,7 @@ function returnActor(role,name,model,pos,hull,opts={}){
  if(role==='kade')e=world.find(q=>q.name==='Nami Kade · convoy escort'&&!q.dead&&!q.mission);
  if(e?.paleArrivalRole&&s.shortcut){e.pos=pos.slice();e.vel=[0,0,0];e.docked=false;e.npcPort=null;delete e.paleArrivalRole;delete e.routeDestination}
  e??=add('traffic',name,pos);
- Object.assign(e,{name,mission:true,returnRole:role,model,scale:3.1,r:7,t0:1,fire:1,slow:0,passSlot:0,health:hull,maxHealth:hull,shield:65,
+ Object.assign(e,{name,mission:true,returnRole:role,model,scale:3.1,r:7,t0:1,fire:1,slow:0,passSlot:0,health:hull,maxHealth:hull,maxShield:65,shield:65,
   faction:'Liberty Navy',vesselClass:'Security escort',gunIndex:4,yaw:.4,...opts,...s.poses[role]});
  return e;
 }
@@ -297,8 +297,20 @@ function moveReturnActor(e,dt){
 }
 function returnLoss(e,playerCredit){
  if(!e.returnRole||!flightOfStrider())return false;
- if(step().kind==='stationDefense'&&['kade','cruiser0'].includes(e.returnRole)){restartDefense(e.name+' lost');return true}
  const s=sunwardFlight();
+ if(step().kind==='stationDefense'&&['kade','cruiser0'].includes(e.returnRole)){
+  const d=defenseState();
+  if(!s.squadron||!d.flagOnScene||d.phase!=='battle'){restartDefense(e.name+' lost');return true}
+  if(!s.lost.includes(e.returnRole))s.lost.push(e.returnRole);
+  delete s.poses[e.returnRole];
+  if(!d.commandLoss){
+   const call=e.returnRole==='kade'?'kadeLost':'flagshipLost';
+   d.commandLoss={name:e.name,calls:[call],heard:[]};
+   s.calls=[];s.air=null;s.wait=0;AudioDeck.stopVoice();radio=null;
+   playFlightOrders(d.commandLoss,defenseCalls,defenseSeconds);
+  }
+  save();return true;
+ }
  if(s.squadron&&step().kind==='cruiserRun'&&['kade','cruiser0'].includes(e.returnRole)){retryStriderFlight();return true}
  if(e.returnRole==='kade'||e.returnRole==='cruiser0'){
   const ids=new Set(world.filter(q=>q.returnRole).map(q=>q.id));bolts=bolts.filter(b=>!ids.has(b.source)&&!ids.has(b.victim));

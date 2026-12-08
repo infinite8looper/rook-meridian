@@ -19,12 +19,13 @@ function byteRange(header,size){
  return {start,end};
 }
 
-export function gameServer(directory){
- const root=realpathSync(directory);
+export function gameServer(directory,walkDirectory){
+ const gameRoot=realpathSync(directory),walkRoot=walkDirectory&&realpathSync(walkDirectory);
  return createServer(async(req,res)=>{
   if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405,{Allow:'GET, HEAD'}).end();return}
   try{
-   const route=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+   let root=gameRoot,route=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+   if(walkRoot&&route.startsWith('/__walk/')){root=walkRoot;route=route.slice('/__walk'.length)}
    if(route.split('/').some(part=>part.startsWith('.'))){res.writeHead(404).end();return}
    const file=await realpath(path.join(root,route,route.endsWith('/')?'index.html':''));
    if(!file.startsWith(root+path.sep)){res.writeHead(404).end();return}

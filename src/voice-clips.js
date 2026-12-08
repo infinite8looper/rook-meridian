@@ -2232,6 +2232,8 @@ Object.assign(VoiceBank.clips,{
   "Lane control\nAll hostile tracks clear. I still have people in suits outside. Leave the rescue channel free until we\u2019ve counted them back in.": "assets/voices/658d850f74dda1a3b0dd.mp3",
   "Strider\nYou asked me who signs an order. My name is on the diversion. It stays there when I take this squadron home.": "assets/voices/0a2e2a1b6df40e1e5971.mp3",
   "Strider\nYour civilian channel carried the first call that got through to us. Keep it. I know the number now.": "assets/voices/7e5edbcc24837cef1654.mp3",
+  "Strider\nKade? Answer me. All escorts, mark her last position. I\u2019m going back for her.": "assets/voices/7e537ac001429a7899c6.mp3",
+  "Kade\nStrider, do you read? Rook, I just lost the bridge signal. Nobody\u2019s answering.": "assets/voices/62faf891a4bd9638a2b2.mp3",
   "Strider\nBellwether, answer Greyfin. Nothing. Mark her last position for the rescue crews. Watch the gunboat turning back toward the station.": "assets/voices/8c0665ffbca4127a5e19.mp3",
   "Kade\nOne of Strider\u2019s cruisers just went dark. I see escape pods. Keep the firing lane clear of them.": "assets/voices/10dfa90176e81777ff27.mp3",
   "Kade\nGreyfin is the last cruiser on my board. Rook, stay with her.": "assets/voices/1b248623b22d436f1e7d.mp3",

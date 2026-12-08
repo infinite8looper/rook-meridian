@@ -13,6 +13,8 @@ const defenseCalls={
  sign:['Strider','You asked me who signs an order. My name is on the diversion. It stays there when I take this squadron home.'],
  civil:['Strider','Your civilian channel carried the first call that got through to us. Keep it. I know the number now.'],
  gate:['Kade','Strider, thank you. Rook, I’ll land here and get the lab staff out myself. Find me on Hearth once you’ve had time to get some work.'],
+ kadeLost:['Strider','Kade? Answer me. All escorts, mark her last position. I’m going back for her.'],
+ flagshipLost:['Kade','Strider, do you read? Rook, I just lost the bridge signal. Nobody’s answering.'],
  guardDown:['Strider','Bellwether, answer Greyfin. Nothing. Mark her last position for the rescue crews. Watch the gunboat turning back toward the station.'],
  cruiserDown:['Kade','One of Strider’s cruisers just went dark. I see escape pods. Keep the firing lane clear of them.'],
  lastEscort:['Kade','Greyfin is the last cruiser on my board. Rook, stay with her.'],
@@ -20,7 +22,7 @@ const defenseCalls={
  transferLoss:['Kade','The rescue office kept a thousand for the missing crew. I’ve sent you the two thousand that cleared. I wish I had better news.'],
  firstFire:['Kade','We got no identification. Rook fired before they answered the second hail. I want that on the record too.']
 };
-const defenseSeconds={entry:8.48,guard:7.84,guns:4.88,firstGunboat:3.84,bomberFlight:8.8,bombers:8.4,torps:3.44,safe:6.96,losses:6.96,sign:6.64,civil:6.24,gate:6.24,guardDown:8.64,cruiserDown:5.76,lastEscort:3.2,transferFull:6.32,transferLoss:6.16,firstFire:5.44};
+const defenseSeconds={entry:8.48,guard:7.84,guns:4.88,firstGunboat:3.84,bomberFlight:8.8,bombers:8.4,torps:3.44,safe:6.96,losses:6.96,sign:6.64,civil:6.24,gate:6.24,kadeLost:7.04,flagshipLost:4.24,guardDown:8.64,cruiserDown:5.76,lastEscort:3.2,transferFull:6.32,transferLoss:6.16,firstFire:5.44};
 const defenseSlots={gunboats:3,fighters:6,bombers:4};
 function twinBatteryShip(e){return !!(e.batteries||e.yardBattery||e.evacHeavy||e.escapeBattery||e.gunboat||e.returnCruiser||e.defenseRole==='guard'||e.paleRepairRole==='guard')}
 function reliefGunIndex(hostile=false){return U.guns.findIndex(g=>g.turret&&g.tier===6&&g.kind===(hostile?'plasma':'pulse'))}
@@ -221,7 +223,7 @@ function defenseLoss(e,credit){
 }
 function defenseImpact(port,damage,penetrating=false){
  if(!step()?.stationDefense||step().kind==='standDown'||port!==defenseStation())return;
- const d=defenseState();if(d.phase!=='battle')return;
+ const d=defenseState();if(d.phase!=='battle'||d.commandLoss)return;
  // The inhabited pressure hull sits behind the asteroid and the outer berth armor.
  const hullDamage=p.mission.sunwardFlight?.squadron&&!penetrating?damage*.12:damage;
  d.hull=Math.max(0,d.hull-hullDamage);port.reachDamage=1-d.hull/1200;
@@ -468,6 +470,11 @@ function returnToRepairDeck(e,dt){
 }
 function updateDefense(dt){
  const d=defenseState(),s=sunwardFlight();d.age+=dt;
+ if(d.commandLoss){
+  playFlightOrders(d.commandLoss,defenseCalls,defenseSeconds);
+  if(!d.commandLoss.calls.length)restartDefense(d.commandLoss.name+' lost');
+  return;
+ }
  if(s.squadron){
   if(step().kind==='stationDefense')striderIceCall(s,returnShip('cruiser0'));
   shortcutRadio(s,dt);
@@ -530,6 +537,7 @@ function updateDefense(dt){
 }
 function defenseOrders(){
  const d=defenseState();
+ if(d.commandLoss)return [d.commandLoss.name+' lost.','Monitor the relief channel.'];
  if(step().kind==='standDown')return ['Hold for the damage report.','Monitor Strider and the station rescue channel.'];
  if(d.phase==='inbound')return ['Answer the Pale Reach distress call.',sunwardFlight().squadron?'Fly within 3 km of the station.':'Fly within 1.2 km of the station.'];
  const foes=defenseHostiles(),bombers=foes.filter(e=>e.bombRun).length;

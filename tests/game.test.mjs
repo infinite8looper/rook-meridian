@@ -9735,8 +9735,9 @@ test('Greyfin waits for the private call and restores the distress checkpoint wi
  run(`hurt(returnShip('screen0'),1e5);maneuver('formation',flag);tick(65);
  var checkpoint=s.squadron.diversionPilot.pos.slice(),at=returnShip('screen1').pos.slice(),shieldAt=returnShip('screen1').shield;
  const stores=s.squadron.diversionPilot.stores.missiles;p.missiles=0;flight.pos=[0,0,0];
- hurt(returnShip('screen1'),1e5);hurt(flag,1e5);s=sunwardFlight();flag=returnShip('cruiser0');`);
- assert.equal(run("s.phase==='relief'&&dist(flight.pos,checkpoint)<.01&&p.missiles===stores"),true);
+ hurt(returnShip('screen1'),1e5);hurt(flag,1e5);const flagshipHeld=!flag.dead&&flag.health===flag.maxHealth*.1;
+ p.hull=0;mode='dead';respawn();s=sunwardFlight();flag=returnShip('cruiser0');`);
+ assert.equal(run("flagshipHeld&&s.phase==='relief'&&dist(flight.pos,checkpoint)<.01&&p.missiles===stores"),true);
  assert.equal(run("!returnShip('screen0')&&dist(returnShip('screen1').pos,at)<.01&&returnShip('screen1').shield===shieldAt"),true);
  run(`maneuver('formation',flag);save();const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');`);
  assert.equal(run("flight.autoMode==='formation'&&flight.auto===returnShip('cruiser0').id"),true);
