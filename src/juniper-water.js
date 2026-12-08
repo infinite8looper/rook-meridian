@@ -136,13 +136,7 @@ function paintTerraceWater(patch,t){
  g.putImageData(frame,0,0);
 }
 function openTerraceWater(camera,shade){
- if(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches||!camera.isConnected)return;
- const el=document.createElement('div');el.setAttribute('aria-hidden','true');
- el.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none';camera.appendChild(el);
- const tint=document.createElement('div');tint.style.cssText='position:absolute;inset:0;pointer-events:none';tint.style.backgroundImage=shade;
- // Put the original story grade above the water and behind the captions.
- camera.style.backgroundImage='url("'+Art.url('art/juniper-pump.webp')+'")';camera.appendChild(tint);
- portMotion={el,camera,t:0,frame:-1,terraceWater:true};drawTerraceWater(portMotion,0);
+ openPaintedRoomMotion(camera,'juniper-pump',shade,drawTerraceWater);
 }
 function drawTerraceWater(s,dt){
  s.t+=dt;const frame=Math.floor(s.t*16);if(s.frame===frame)return;

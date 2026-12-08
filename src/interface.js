@@ -14,6 +14,14 @@ function showPortWindow(prefix,view,labels,place,title,returnLabel,returnTab){
  ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+esc(place)+'</span><h1>'+esc(title)+'</h1></div></header><nav class="wager-windows">'+switches+button(returnLabel,'dock:'+returnTab,'act')+'</nav>';
  ensurePadFocus();
 }
+function openPaintedRoomMotion(camera,art,shade,drawRoom){
+ if(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches||!camera.isConnected)return;
+ const el=document.createElement('div');el.setAttribute('aria-hidden','true');
+ el.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none';camera.appendChild(el);
+ const tint=document.createElement('div');tint.style.cssText='position:absolute;inset:0;pointer-events:none';tint.style.backgroundImage=shade;
+ camera.style.backgroundImage='url("'+Art.url('art/'+art+'.webp')+'")';camera.appendChild(tint);
+ portMotion={el,camera,art,t:0,frame:-1,drawRoom};drawRoom(portMotion,0);
+}
 function setStoryBackdrop(art){
  if(storyBackdrop===art)return;
  const previous=storyBackdrop?backdrop.style.backgroundImage:null;
@@ -23,13 +31,14 @@ function setStoryBackdrop(art){
  const camera=document.createElement('div');camera.className='story-camera';camera.style.backgroundImage=backdrop.style.backgroundImage;backdrop.appendChild(camera);
  if(art==='folio-network')lightFolioNetwork(camera);
  if(art==='juniper-pump')openTerraceWater(camera,shade);
+ if(art==='slate-noodle-counter')openPaintedRoomMotion(camera,art,shade,drawSlateSteam);
  if(previous&&backdrop.animate&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
   const still=document.createElement('div');still.className='story-dissolve';still.style.backgroundImage=previous;backdrop.appendChild(still);
   const animation=still.animate([{opacity:1},{opacity:0}],{duration:560,easing:'ease-out'});animation.onfinish=()=>still.remove();
  }
 }
 function setBackdrop(cls,port=null){
- if(portMotion?.terraceWater)portMotion=null;
+ if(portMotion?.drawRoom)portMotion=null;
  storyBackdrop=null;dockVista=null;
  backdrop.querySelectorAll('.story-dissolve,.story-camera,.wick-frame,.port-apron,.apron-stencil,.apron-shadows,.apron-craft').forEach(el=>el.remove());
  backdrop.className=cls;backdrop.style.backgroundImage='';backdrop.style.display=cls?'block':'none';

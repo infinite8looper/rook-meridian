@@ -32,7 +32,7 @@ try{
    },action);await tab.clickAt(...point);
   }
   await click('dock:kessel');
-  await tab.waitFor("portMotion?.terraceWater&&portMotion.patches&&portMotion.t>.40");
+  await tab.waitFor("portMotion?.art==='juniper-pump'&&portMotion.patches&&portMotion.t>.40");
   await evaluate('window.freezeTerrace=true;true');
   await tab.waitFor('!!window.heldFrame');
   // Only the clock is held for sampling. The authored camera and dialogue remain visible.

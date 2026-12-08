@@ -1,6 +1,20 @@
 // These pilots run inside the browser capture tab. All drawing and HUD updates
 // belong to the shipped game. No screenshot pixels are inputs to these recipes.
 function documentationPreview(scene,pointShip){
+ if(scene.slateBroth){
+  p=newPilot('classic');p.chapter=7;p.system='New Tokyo';p.port='Shinagawa Station';
+  spawnLocal(true);stationPage('concourse');
+  const press=action=>{
+   const button=ui.querySelector('[data-action="'+action+'"]');
+   if(!button)throw Error('Missing Slate Landing control '+action);button.click();
+  };
+  press('dock:yard');
+  for(let i=0;i<yardLines('offer').length&&!ui.querySelector('[data-action="yard:later"]');i++)
+   press(ui.querySelector('[data-action="yard:warn"]')?'yard:warn':'yard:next');
+  press('yard:later');press('dock:yard');
+  if(!p.yardDeferred||yardLines('offer')[0]!=='returnSeat'||storyBackdrop!=='slate-noodle-counter')throw Error('Slate Landing did not resume the deferred meeting');
+  return ()=>{};
+ }
  if(scene.quietHollowBar){
   p=newPilot('free');p.port='Freeport 9';p.system='Omicron Theta';p.hullRegistry=4829;
   p.credits=150000;p.rep.Zoners=-10;p.rep.Corsairs=0;p.rep[quietGuild]=40;

@@ -5,6 +5,7 @@ const contract=(job,options)=>flight({job,...options});
 const story=(chapter,stage,subject,options)=>flight({chapter,stage,subject,...options});
 const expedition=(chapter,leg,subject,options)=>flight({chapter,leg,subject,...options});
 export const documentationScenes={
+ 'slate-noodle-counter':flight({slateBroth:true,viewport:{width:1280,height:800},motion:{frames:144,hz:20}}),
  'copperfield-landing-control':flight({system:'Stuttgart',port:'Stuttgart',planetRing:'cockpit',nativePixels:true,viewport:{width:1440,height:900}}),
  'ember-rest-landing-traffic':flight({system:'Stuttgart',port:'Baden-Baden',planetRing:'traffic',nativePixels:true,viewport:{width:1440,height:900}}),
  'copperfield-orbital-relay':flight({copperfieldPort:'Stuttgart',from:'New Berlin',nativePixels:true,viewport:{width:1440,height:900}}),
