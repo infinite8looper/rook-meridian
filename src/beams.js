@@ -79,13 +79,13 @@ function weaponRayContact(from,axis,e,limit,margin=0){
  if(plain&&!(e.shield>0)&&!hasTargetableFittings(e))return vesselSurfaceContact(e,from,axis,limit);
  if(e.health==null||e.shield>0||!hasTargetableFittings(e)){
   const distance=entityRayHit(from,axis,e,margin);
-  if(distance!==null&&distance<=limit)return {distance};
-  // A shield sphere smaller than the hull leaves the nose and tail outside it.
-  if(plain&&e.shield>0&&contactTree(vesselHullMesh(e)).radius*e.scale>e.r+margin){
-   const hull=vesselSurfaceContact(e,from,axis,limit);
+  const shieldInRange=distance!==null&&distance<=limit;
+  // An exposed bow can intercept a shot before its path enters the shield.
+  if(plain&&e.shield>0&&distance!==0&&contactTree(vesselHullMesh(e)).radius*e.scale>e.r+margin){
+   const hull=vesselSurfaceContact(e,from,axis,shieldInRange?distance:limit);
    if(hull)return {distance:hull.distance};
   }
-  return null;
+  return shieldInRange?{distance}:null;
  }
  const hull=vesselHullMesh(e),bound=Math.max(vesselReach(e),contactTree(hull).radius*e.scale+4);
  const entry=raySphere(from,axis,e.pos,bound);
