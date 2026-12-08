@@ -222,7 +222,7 @@ function outlawLoss(e,credit){
  if(!e.outlawRole)return false;
  const s=outlawState(),role=e.outlawRole;
  if(role==='kade'||role==='cutter0'&&!s.raid){
-  if(s.raid){loseIceWing('Kade was lost at Lantern Anchor');return true}
+  if(s.raid){loseIceWing(s.raid.far>=10?'Lost contact with Kade during the Lantern raid':'Kade was lost at Lantern Anchor');return true}
   if(s.ice){loseIceWing(e.name+' lost in the ice field');return true}
   world=world.filter(q=>!q.outlawRole);bolts=[];
   const at=outlawFix();flight.pos=V.add(at,[110,110,210]);flight.vel=[0,0,0];flight.auto=null;

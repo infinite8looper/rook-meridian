@@ -47,3 +47,26 @@ test('the three named defenders hold fire on Rook for the sortie despite hostile
  const regional=guns.every(isHostile);`);
  assert.equal(run('guns.length'),3);assert.ok(run("cold&&individual.join()==='false,true,false'&&regional"));
 });
+
+test('leaving Kade before the heavy fighters arrive restarts a ten-second separation clock each time the pilot returns',()=>{
+ const {run}=game();
+ run(`p=newPilot('classic');Object.assign(p,{system:'Magellan',chapter:3,wayfarerSurvey:1,port:null});
+ p.mission={source:'story',index:3,step:6,system:p.system,n:0,departureRevision:2,lanternDeparture:{branch:'after'}};
+ spawnLocal();enterFlight();let s=outlawState();const kade=()=>outlawShip('kade');
+ updateOutlaw(7);const launched=raidShips().find(e=>e.outlawRole==='kade');launched.docked=false;delete launched.npcPort;const movePilot=x=>{flight.pos=V.add(kade().pos,[x,0,0])};
+ movePilot(6010);updateOutlaw(6.9);const early=s.raid.far||0;
+ updateOutlaw(.2);const armed=s.raid.far;
+ movePilot(6000);updateOutlaw(.1);const inside=s.raid.far;
+ movePilot(6001);updateOutlaw(5);save();startPilot('classic');s=outlawState();const partial=s.raid.far;
+ updateOutlaw(4.99);const alive=mode==='flight'&&!s.raid.incoming&&s.raid.far<10;
+ const seat=kade().pos.slice();updateOutlaw(.011);const lost=mode==='dead'&&!kade()&&eventsFX.some(e=>e.type==='detonation'&&dist(e.pos,seat)<.001);
+ const oldCalls=s.raid;respawn();const again=mode==='flight'&&!outlawState().raid.far&&radio?.orderBook!==oldCalls;`);
+ assert.equal(run('early'),0);assert.ok(Math.abs(run('armed')-.1)<1e-8);assert.equal(run('inside'),0);
+ assert.equal(run('partial'),5);assert.ok(run('alive&&lost&&again'));
+});
+
+test('the last heavy fighter cancels separation before Bell completes the farewell',()=>{
+ const run=postBattle();
+ run(`s.age=50;u.far=9.9;flight.pos=V.add(kade().pos,[6500,0,0]);updateOutlaw(.2)`);
+ assert.ok(run("mode==='flight'&&kade()&&!u.heard.includes('farewell')&&raidFoes().length===0"));
+});
