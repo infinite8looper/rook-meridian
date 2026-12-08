@@ -203,7 +203,7 @@ function npcLaneFromEntry(e,entry,exit){
  const axis=V.unit(V.sub(exit.pos,entry.pos));
  const slot=entry.texasRing&&p.mission?.expeditionState?.vigilDeparture&&['kade','ward'].includes(e.expeditionRole)
   ?V.mul([axis[2],0,-axis[0]],e.expeditionRole==='kade'?-45:45):null;
- let end=V.add(entry.texasRing?texasLaneBore(exit,axis):exit.pos,V.mul(axis,70));
+ let end=V.add(twinLaneRelay(entry)?texasLaneBore(exit,axis):exit.pos,V.mul(axis,70));
  if(slot)end=V.add(end,slot);
  const length=dist(e.pos,end);
  const lane={entry:entry.id,exit:exit.id,start:e.pos.slice(),end,axis,age:0,duration:1+length/1200,startYaw:e.yaw||0,startPitch:e.pitch||0,startSpeed:clamp(V.dot(e.vel||[0,0,0],axis),0,90)};

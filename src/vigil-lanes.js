@@ -21,6 +21,7 @@ function placeTexasLanes(restore,arrival){
 // The released ring puts its two traffic channels above and below the chart fix.
 // LaneAction selects HpRightLane for next_ring and HpLeftLane for prev_ring.
 const texasLaneSockets={next:[-.030884,251.99377,-.278965],previous:[1.460571,-254.50851,-.279148]};
+function twinLaneRelay(e){return !!(e&&(e.texasRing||e.verdantRing))}
 function texasLaneBore(ring,axis){
  const basis=V.basis(ring.yaw);
  const socket=V.dot(axis,basis[2])<0?texasLaneSockets.next:texasLaneSockets.previous;
@@ -29,6 +30,23 @@ function texasLaneBore(ring,axis){
 function texasLaneApproach(ring,from){
  const exit=coupledExit(ring,V.sub(ring.pos,from));
  return texasLaneBore(ring,V.sub(exit.pos,ring.pos));
+}
+// An approach from above or below the frame can meet its casing before the
+// bore. First clear the face plane, then move onto the axis of the right bore.
+function twinLaneDockPoint(ring){
+ let route=flight.relayApproach;
+ if(route?.ring!==ring.id){
+  const from=flight.pos,mouth=texasLaneApproach(ring,from),axis=V.basis(ring.yaw)[2],offset=V.sub(from,mouth);
+  const depth=V.dot(offset,axis),across=V.sub(offset,V.mul(axis,depth)),points=[];
+  if(V.len(across)>95){
+   const face=(depth<0?-1:1)*(220+pilotModelRadius());
+   if(Math.abs(depth)<Math.abs(face))points.push(V.add(from,V.mul(axis,face-depth)));
+   points.push(V.add(mouth,V.mul(axis,face)));
+  }
+  points.push(mouth);route=flight.relayApproach={ring:ring.id,points,at:0};
+ }
+ if(route.at+1<route.points.length&&dist(flight.pos,route.points[route.at])<45)route.at++;
+ return route.points[route.at];
 }
 // Flight dimensions are normalised to the 250 m scale used to draw each frame.
 function buildTexasRelay({mesh,box,tube}){
@@ -67,26 +85,33 @@ function queueTexasWingLane(entry,exit){
  }
 }
 
+function twinLaneSaveKeys(){
+ if(p.system==='Texas'&&p.texasLaneSurvey)return ['texasRings','texasRide'];
+ if(chartedIronmereCarbon()&&p.ironmereWaterSurvey)return ['verdantRings','verdantRide'];
+ return null;
+}
 function saveTexasLaneFlight(){
- if(p.system!=='Texas'||!p.texasLaneSurvey){delete p.texasRings;delete p.texasRide;return}
- const damaged=world.filter(e=>e.texasRing&&e.laneHull!=null&&e.laneHull<180);
- if(damaged.length)p.texasRings=damaged.map(e=>({key:gridKey(e),hull:e.laneHull,remaining:Math.max(0,(e.disabledUntil||0)-simTime)}));
- else delete p.texasRings;
- if(p.mission?.expeditionState?.vigilDeparture){delete p.texasRide;return}
- if(!transit?.lane||!transit.e.texasRing||transit.formation){delete p.texasRide;return}
+ const keys=twinLaneSaveKeys();
+ if(p.system!=='Texas'){delete p.texasRings;delete p.texasRide}
+ if(p.system!=='Manchester'){delete p.verdantRings;delete p.verdantRide}
+ if(!keys)return;
+ const [rings,ride]=keys,damaged=world.filter(e=>twinLaneRelay(e)&&e.laneHull!=null&&e.laneHull<180);
+ if(damaged.length)p[rings]=damaged.map(e=>({key:gridKey(e),hull:e.laneHull,remaining:Math.max(0,(e.disabledUntil||0)-simTime)}));
+ else delete p[rings];
+ if(p.mission?.expeditionState?.vigilDeparture||!transit?.lane||!twinLaneRelay(transit.e)||transit.formation){delete p[ride];return}
  const {e,gate,...motion}=transit;
- p.texasRide={ring:gridKey(e),motion,velocity:flight.vel.slice()};
+ p[ride]={ring:gridKey(e),motion,velocity:flight.vel.slice()};
 }
 function restoreTexasRings(){
- if(p.system!=='Texas'||!p.texasLaneSurvey)return;
- for(const record of p.texasRings||[]){
-  const ring=gridRing(record.key);if(!ring?.texasRing)continue;
+ const keys=twinLaneSaveKeys();if(!keys)return;
+ for(const record of p[keys[0]]||[]){
+  const ring=gridRing(record.key);if(!twinLaneRelay(ring))continue;
   ring.laneHull=record.hull;ring.disabledUntil=record.remaining>0?simTime+record.remaining:0;
  }
 }
 function resumeTexasLaneFlight(){
- const saved=p.texasRide;
- if(!saved||p.system!=='Texas'||p.port)return;
- const e=gridRing(saved.ring);if(!e?.texasRing)return;
+ const keys=twinLaneSaveKeys(),saved=keys&&p[keys[1]];
+ if(!saved||p.port)return;
+ const e=gridRing(saved.ring);if(!twinLaneRelay(e))return;
  transit={...saved.motion,e,gate:e.id};flight.vel=saved.velocity.slice();flight.speed=V.len(flight.vel);flight.boost=true;
 }

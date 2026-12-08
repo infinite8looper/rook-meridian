@@ -12137,7 +12137,7 @@ test('every frontier system and three charted house systems carry their surveyed
  // Zones another survey already implements are listed, never duplicated.
  assert.deepEqual(JSON.parse(run(`JSON.stringify(Object.entries(miningCensus()).map(([s,rows])=>[s,rows.length,rows.filter(r=>r.by).length]))`)),
   [['Omega-3',5,0],['Omega-7',4,4],['Omega-11',1,1],['Sigma-13',2,0],['Tau-23',4,0],['Tau-29',7,0],['Tau-31',1,0],['Tau-37',3,0],['Omicron Beta',1,1],
-   ['Omicron Theta',3,0],['Omicron Alpha',1,0],['Omicron Gamma',2,0],['Magellan',2,0],['Cortez',3,0],['Cambridge',3,0],['Leeds',1,0],['Manchester',1,1],['New Berlin',1,0],['Texas',6,0]]);
+   ['Omicron Theta',3,0],['Omicron Alpha',1,0],['Omicron Gamma',2,0],['Magellan',2,0],['Cortez',3,0],['Cambridge',3,0],['Leeds',1,0],['Manchester',3,3],['New Berlin',1,0],['Texas',6,0]]);
 });
 test('surveyed fixed rocks stay barren across mineral seams, radiation and debris fields',()=>{
  const run=game();

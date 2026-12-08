@@ -3,8 +3,8 @@
 import {execFileSync} from 'node:child_process';
 import {game} from './play/seed-chapter.mjs';
 
-const carbon=process.argv.includes('--carbon'),ice=carbon||process.argv.includes('--ice'),{run,context}=game({startFree:false});
-context.bakeIce=ice;context.bakeCarbon=carbon;
+const water=process.argv.includes('--verdant-water'),carbon=process.argv.includes('--carbon'),ice=water||carbon||process.argv.includes('--ice'),{run,context}=game({startFree:false});
+context.bakeIce=ice;context.bakeCarbon=carbon;context.bakeWater=water;
 if(ice)context.iceTile={side:128,pixels:execFileSync('magick',[
  'assets/art/orbital-ice.webp','-resize','128x128!','-alpha','on','-depth','8','rgba:-'])};
 run(`document.createElement=()=>{const sheet={getContext:()=>({
@@ -13,7 +13,7 @@ run(`document.createElement=()=>{const sheet={getContext:()=>({
  })};return sheet};
  function bakeFragment(index){
   const rand=seeded((bakeIce?'Silent Front ice ':'Stellar Grave chip ')+index);
-  const rock=bakeCarbon?ironmereIceSurface([10,30,60,90][index%4],Math.floor(index/4)%8).mesh:asteroidMesh({model:index%24,ice:bakeIce,geologySeed:(bakeIce?'Silent Front ':'Stellar Grave ')+index});
+  const rock=bakeWater?ironmereIceSurface([10,30,60][index%3],Math.floor(index/3)%8,false,true).mesh:bakeCarbon?ironmereIceSurface([10,30,60,90][index%4],Math.floor(index/4)%8).mesh:asteroidMesh({model:index%24,ice:bakeIce,geologySeed:(bakeIce?'Silent Front ':'Stellar Grave ')+index});
   const frame=V.basis(rand()*Math.PI*2,Math.asin(rand()*2-1),rand()*Math.PI*2);
   const light=mountToWorld(V.unit([.92,0,-.48]),[0,0,0],frame,1);
   let extent=0;
@@ -37,7 +37,13 @@ function writeRgba(data,w,h,file,size){
  execFileSync('magick',['-size',w+'x'+h,'-depth','8','rgba:-','-resize',size,
   '-define','webp:lossless=true','assets/art/'+file+'.webp'],{input:data});
 }
-if(carbon){
+if(water){
+ for(const [file,tint,ambient] of run('verdantIceFields.map(f=>[f.atlas.slice(4,-5),f.cardTint,f.cardAmbient])')){
+  const portraits=Buffer.from(atlas);
+  for(let i=0;i<portraits.length;i+=4)for(let k=0;k<3;k++)portraits[i+k]*=Math.sqrt(tint*(1+ambient*[35,30,40][k]/255));
+  writeRgba(portraits,side,side,file,'512x512');
+ }
+}else if(carbon){
  // Br02 neutral sunlight and 1.5 times system ambient illuminate 0.7-grey cards.
  for(let i=0;i<atlas.length;i+=4)for(let k=0;k<3;k++)atlas[i+k]*=Math.sqrt(.7*(1+1.5*[35,30,40][k]/255));
  writeRgba(atlas,side,side,'ironmere-carbon','512x512');

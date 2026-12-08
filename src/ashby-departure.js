@@ -188,7 +188,7 @@ function ashbyDepartureHud(){
 // Capture from the actual approach velocity, settle onto the ring axis, then
 // accelerate along it. Each physical relay lies on the constant-speed run.
 function gridLaneRide(entry,from,velocity,end,axis,releaseSpeed,offset=null){
- const ringPoint=ring=>{if(!ring.texasRing)return ring.pos;const bore=texasLaneBore(ring,axis);return offset?V.add(bore,offset):bore};
+ const ringPoint=ring=>{if(!twinLaneRelay(ring))return ring.pos;const bore=texasLaneBore(ring,axis);return offset?V.add(bore,offset):bore};
  const line=V.add(ringPoint(entry),V.mul(axis,76)),captureTime=Math.max(.85,dist(from,line)/150);
  const capture={from:from.slice(),end:line,startVelocity:velocity.slice(),finishVelocity:V.mul(axis,160),axis,duration:captureTime,brakeTime:.14};
  const cruise=2500,up=1.6,down=1.8,upDistance=(160+cruise)*up/2,downDistance=(cruise+releaseSpeed)*down/2;

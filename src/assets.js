@@ -1,4 +1,6 @@
 globalThis.SIRIUS_ART={
+  "art/verdant-south-water.webp": "assets/art/verdant-south-water.webp",
+  "art/verdant-water-ice.webp": "assets/art/verdant-water-ice.webp",
   "art/ironmere-carbon.webp": "assets/art/ironmere-carbon.webp",
   "art/rift5-ice.webp": "assets/art/rift5-ice.webp",
   "art/rift5-icebelt.webp": "assets/art/rift5-icebelt.webp",

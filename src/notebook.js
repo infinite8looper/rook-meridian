@@ -161,7 +161,7 @@ function observeContact(e,source,system=p.system){
  const details={model:e.model||0};if(surveyedBuiltGate(e)){
   details.builtGateId=e.builtGate.id;
   if(e.scanned)details.gateGunScan=e.scanReport.weapons.map(w=>w.condition);
- }if(e.texasRing)details.texasRing=true;if(e.choirGate)details.choirGate=true;
+ }if(twinLaneRelay(e))details.texasRing=true;if(e.choirGate)details.choirGate=true;
  if(e.recoveryFerry&&e.tidalGuns&&source==='Ship scan')details.ferryCases={...e.fittingHealth};
  if(e.neutronStar)details.neutronStar=true;
  if(e.veil19Miner!=null)details.veil19Miner=e.veil19Miner;

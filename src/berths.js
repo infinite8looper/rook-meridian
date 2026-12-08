@@ -97,7 +97,7 @@ function contactFix(e){return e.cedarRetreat?cedarLock(e):e.landingRing||e.pos}
 function chartOrigin(e){return e.orbitalChart?.origin||e.pos}
 function navigationPoint(e){
  if(surveyedHolePassage(e)&&flight.auto===e.id&&(flight.autoMode==='dock'||flight.autoMode==='use'))return holeDockMount(e);
- if(e.texasRing)return texasLaneApproach(e,flight.pos);
+ if(twinLaneRelay(e))return texasLaneApproach(e,flight.pos);
  if(e.texasSun||e.gammaStar||e.veil19Star!=null){
   const star=e.veil19Star!=null?veil19Suns[e.veil19Star]:e.gammaStar?gammaStars[e.gammaStar]:texasSun;
   const axis=V.unit(V.sub(flight.pos,e.pos));

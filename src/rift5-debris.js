@@ -99,7 +99,7 @@ function paintRift5Layers(r){
 function paintRiftBandBatch(r,panels){
  const atlas=r.tex(riftIceBelt);if(!atlas)return;
  const gl=r.gl,shader=r.riftBandShader??=r.makeRiftBand(),vertices=panels.length*6;
- r.riftBandData??=new Float32Array(120*6*9);let j=0;
+ if(!r.riftBandData||r.riftBandData.length<vertices*9)r.riftBandData=new Float32Array(Math.max(120*6,vertices)*9);let j=0;
  for(const panel of panels){
   for(const [x,v] of riftPanelCorners){
    const pos=x?panel.b:panel.a,lit=x?panel.right:panel.left;

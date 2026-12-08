@@ -95,12 +95,14 @@ function documentationPreview(scene,pointShip){
  }
  if(scene.ironmereField){
   p=newPilot('free');p.system='Manchester';p.port=null;spawnLocal();enterFlight();
-  flight.pos=ironmereIce.pos.slice();updateIronmereIce(0);
-  const slab=world.filter(e=>e.ironCarbon===90&&!e.dead).sort((a,b)=>dist(flight.pos,a.pos)-dist(flight.pos,b.pos))[0];
+  const field=scene.ironmereField==='north'?verdantNorthIce:scene.ironmereField==='south'?verdantSouthIce:ironmereIce;
+  flight.pos=field.pos.slice();updateIronmereIce(0);
+  const size=Math.max(...field.stencil.map(row=>row.size));
+  const slab=world.filter(e=>e.iceDeposit===field&&e.ironCarbon===size&&!e.dead).sort((a,b)=>dist(flight.pos,a.pos)-dist(flight.pos,b.pos))[0];
   if(!slab)throw Error('Pale Harbor ice missing from flight');
-  focusId=slab.id;flight.pos=V.add(slab.pos,[32,28,144]);flight.vel=[0,0,0];flight.throttle=flight.speed=0;flight.view='cockpit';
+  focusId=slab.id;flight.pos=V.add(slab.pos,field===verdantSouthIce?[-58,23,-70]:[32,28,144]);flight.vel=[0,0,0];flight.throttle=flight.speed=0;flight.view='cockpit';
   pointShip(V.unit(V.sub(slab.pos,flight.pos)));updateIronmereIce(0);showHUD();
-  if(flight.ironDrift.filter(e=>e&&!e.dead).length!==14)throw Error('Pale Harbor drift is incomplete');
+  if(flight.ironDrift.filter(e=>e&&!e.dead).length!==field.slots)throw Error('Pale Harbor drift is incomplete');
   renderFlightFrame(0);return ()=>renderFlightFrame(0);
  }
  if(scene.berylTransfer||scene.drift29Moor||scene.drift31Moor||scene.greyhavenMoor||scene.ironmereMoor){
