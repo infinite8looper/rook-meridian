@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 419342540,
+  "record": {
+    "key": "Isla Corven\nI had three crates of filters when I left the ship. I\u2019ve traded two before I\u2019ve even ordered a drink.",
+    "line": "I had three crates of filters when I left the ship. I\u2019ve traded two before I\u2019ve even ordered a drink.",
+    "speaker": "Isla Corven",
+    "text": "I had three crates of filters when I left the ship. I\u2019ve traded two before I\u2019ve even ordered a drink.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.03,
+      "pitch": 0.98,
+      "id": "Isla Corven",
+      "slot": 819168122,
+      "direction": "A woman in her early fifties. Low smoky alto, natural Scottish English. A quartermaster talking openly to someone beside her. She speaks with the patient assurance of someone who counts every crate."
+    },
+    "scene": "quiet-hollow-bar",
+    "audition_seed": 419342540
+  }
+}

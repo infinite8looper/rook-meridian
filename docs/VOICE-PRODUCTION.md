@@ -1,5 +1,15 @@
 # Voice production
 
+## Quiet Hollow bar cast
+
+The `quiet-hollow-bar` catalog is built from the actual resident roster, each person's rumor assignments and their available replies. The eight named reference performances are in `docs/voice-auditions/supporting-cast`. For a new line, regenerate the catalog, record against that person's reference, check the spoken words against the caption, and install the reviewed batch. The browser reads the shipped MP3s. The media check opens the compiled game, talks to people at their actual tables and verifies the correct files play in order. [Room check and samples](QUIET-HOLLOW-BAR.md)
+
+```sh
+node scripts/voice-catalog.cjs
+python3 scripts/record-qwen.py --speaker 'Tomas Rell' --scene quiet-hollow-bar --missing-only --limit 100 --references docs/voice-auditions/supporting-cast --output voice-production/quiet-hollow
+python3 scripts/install-voice-takes.py voice-production/quiet-hollow --install
+```
+
 ## Prison approach radio
 
 Search the cast review for “check your course” to hear Kade’s 4.16 s call to return to the beacon lane. Search for “take the visitors’ berth” to hear Ward’s 3.36 s docking instruction. Both are shipped MP3s. The Kade take uses the conversational reference in `docs/voice-auditions/kade-natural`. Ward uses the same reference as his Foundry convoy lines in `docs/voice-auditions`. The installed bank has 2,547 recordings. The browser build serves these files directly. [Cast review](voice-review.html)

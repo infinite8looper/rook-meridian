@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 3185310469,
+  "record": {
+    "key": "Mina Arata\nMove the lamp a little? My night vision takes ages to come back, and I\u2019m due out again soon.",
+    "line": "Move the lamp a little? My night vision takes ages to come back, and I\u2019m due out again soon.",
+    "speaker": "Mina Arata",
+    "text": "Move the lamp a little? My night vision takes ages to come back, and I\u2019m due out again soon.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Mina Arata",
+      "slot": 847946156,
+      "direction": "A woman in her early thirties. Clear midrange voice, relaxed Japanese American English. A sharp-eyed tracker talking quietly in a public room; focused and gently amused, conversational."
+    },
+    "scene": "quiet-hollow-bar",
+    "audition_seed": 3185310469
+  }
+}

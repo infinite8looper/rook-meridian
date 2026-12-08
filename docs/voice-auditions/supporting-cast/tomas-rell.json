@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 2157367773,
+  "record": {
+    "key": "Tomas Rell\nYou can hear an outbound tug through this wall. It rattles the glass before the board even calls its slot.",
+    "line": "You can hear an outbound tug through this wall. It rattles the glass before the board even calls its slot.",
+    "speaker": "Tomas Rell",
+    "text": "You can hear an outbound tug through this wall. It rattles the glass before the board even calls its slot.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 0.94,
+      "id": "Tomas Rell",
+      "slot": 2114510031,
+      "direction": "A man in his late fifties. Broad soft bass, a slight southern Spanish accent in fluent English. A deck chief talking across a table, quiet and absorbed in the thing he can hear beyond the wall."
+    },
+    "scene": "quiet-hollow-bar",
+    "audition_seed": 2157367773
+  }
+}

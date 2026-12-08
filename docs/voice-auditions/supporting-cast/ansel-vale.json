@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 3435594831,
+  "record": {
+    "key": "Ansel Vale\nI used to spend shore leave looking out those windows for my ship. Funny how long it takes to stop doing that.",
+    "line": "I used to spend shore leave looking out those windows for my ship. Funny how long it takes to stop doing that.",
+    "speaker": "Ansel Vale",
+    "text": "I used to spend shore leave looking out those windows for my ship. Funny how long it takes to stop doing that.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Ansel Vale",
+      "slot": 4282439895,
+      "direction": "A man in his early forties, a light ringing tenor. Conversational New Zealand English. A surveyor talking to a new arrival. Thoughtful and unhurried; a memory crosses his mind as he speaks."
+    },
+    "scene": "quiet-hollow-bar",
+    "audition_seed": 3435594831
+  }
+}

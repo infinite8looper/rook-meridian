@@ -26382,5 +26382,1015 @@
     "text": "Good to see you again.",
     "reference_sha256": "d5d51328a63e7e7eb7895df007ec357754a33045357499fe2aacaa7149b3a701",
     "reference_text": "I leave a chair empty when I\u2019m working. Sit down. I\u2019ve got a few minutes before the next shift comes in."
+  },
+  "846745749d0dfd617dcb.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2221360500,
+    "speaker": "Oren Pell",
+    "text": "I\u2019ve made the call. You can check your transponder with Privateers.",
+    "reference_sha256": "b266e5a2def637e800e0b0e3e3ac60ddd55ef7c18b08e83b59d3b11e3474930c",
+    "reference_text": "Leave your glass on the brass strip when you\u2019re done. If somebody moves it back to you, they\u2019ve bought the next one."
+  },
+  "98322351efe57ae4cf3a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2553422673,
+    "speaker": "Oren Pell",
+    "text": "I\u2019ve made the call. You can check your transponder with Ash Legion.",
+    "reference_sha256": "b266e5a2def637e800e0b0e3e3ac60ddd55ef7c18b08e83b59d3b11e3474930c",
+    "reference_text": "Leave your glass on the brass strip when you\u2019re done. If somebody moves it back to you, they\u2019ve bought the next one."
+  },
+  "69bdfdb38b43a948b7a8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1774058931,
+    "speaker": "Oren Pell",
+    "text": "I\u2019ve made the call. You can check your transponder with Free Settlers.",
+    "reference_sha256": "b266e5a2def637e800e0b0e3e3ac60ddd55ef7c18b08e83b59d3b11e3474930c",
+    "reference_text": "Leave your glass on the brass strip when you\u2019re done. If somebody moves it back to you, they\u2019ve bought the next one."
+  },
+  "7690bdf22e1ffb36ed25.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1989197298,
+    "speaker": "Oren Pell",
+    "text": "I\u2019ve made the call. You can check your transponder with Warrant Guild.",
+    "reference_sha256": "b266e5a2def637e800e0b0e3e3ac60ddd55ef7c18b08e83b59d3b11e3474930c",
+    "reference_text": "Leave your glass on the brass strip when you\u2019re done. If somebody moves it back to you, they\u2019ve bought the next one."
+  },
+  "686fac5fab95915adcf9.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1752149087,
+    "speaker": "Oren Pell",
+    "text": "Come back with the full amount and we can finish the deal.",
+    "reference_sha256": "b266e5a2def637e800e0b0e3e3ac60ddd55ef7c18b08e83b59d3b11e3474930c",
+    "reference_text": "Leave your glass on the brass strip when you\u2019re done. If somebody moves it back to you, they\u2019ve bought the next one."
+  },
+  "2039c7dc3b5361a7a3e5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 540657628,
+    "speaker": "Sela Ward",
+    "text": "You fly with people I don\u2019t trust. Find another seat.",
+    "reference_sha256": "d5d51328a63e7e7eb7895df007ec357754a33045357499fe2aacaa7149b3a701",
+    "reference_text": "I leave a chair empty when I\u2019m working. Sit down. I\u2019ve got a few minutes before the next shift comes in."
+  },
+  "b5f0b0f8f889ce562b34.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3052450040,
+    "speaker": "Sela Ward",
+    "text": "I remember you. We still have nothing to discuss.",
+    "reference_sha256": "d5d51328a63e7e7eb7895df007ec357754a33045357499fe2aacaa7149b3a701",
+    "reference_text": "I leave a chair empty when I\u2019m working. Sit down. I\u2019ve got a few minutes before the next shift comes in."
+  },
+  "35c12ee6b7328094117d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 901852902,
+    "speaker": "Sela Ward",
+    "text": "Your assignment is still open. I\u2019ll be here when the work is done.",
+    "reference_sha256": "d5d51328a63e7e7eb7895df007ec357754a33045357499fe2aacaa7149b3a701",
+    "reference_text": "I leave a chair empty when I\u2019m working. Sit down. I\u2019ve got a few minutes before the next shift comes in."
+  },
+  "e00fb95b4524ac8fb2ab.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3759126875,
+    "speaker": "Sela Ward",
+    "text": "I got the receipt. You brought that assignment in cleanly.",
+    "reference_sha256": "d5d51328a63e7e7eb7895df007ec357754a33045357499fe2aacaa7149b3a701",
+    "reference_text": "I leave a chair empty when I\u2019m working. Sit down. I\u2019ve got a few minutes before the next shift comes in."
+  },
+  "98282faab4839ab55577.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2552770474,
+    "speaker": "Sela Ward",
+    "text": "The report came in. We lost that one.",
+    "reference_sha256": "d5d51328a63e7e7eb7895df007ec357754a33045357499fe2aacaa7149b3a701",
+    "reference_text": "I leave a chair empty when I\u2019m working. Sit down. I\u2019ve got a few minutes before the next shift comes in."
+  },
+  "bb50e0a87cee3525dfe9.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3142639784,
+    "speaker": "Sela Ward",
+    "text": "The watch sent your assignment back unsigned. I had to find another pilot.",
+    "reference_sha256": "d5d51328a63e7e7eb7895df007ec357754a33045357499fe2aacaa7149b3a701",
+    "reference_text": "I leave a chair empty when I\u2019m working. Sit down. I\u2019ve got a few minutes before the next shift comes in."
+  },
+  "22fdc87fafd5c1888de4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 587057279,
+    "speaker": "Sela Ward",
+    "text": "You already have these coordinates.",
+    "reference_sha256": "d5d51328a63e7e7eb7895df007ec357754a33045357499fe2aacaa7149b3a701",
+    "reference_text": "I leave a chair empty when I\u2019m working. Sit down. I\u2019ve got a few minutes before the next shift comes in."
+  },
+  "3fb03c983fc71851eef1.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1068514456,
+    "speaker": "Sela Ward",
+    "text": "There. The exact approach is on your nav map now.",
+    "reference_sha256": "d5d51328a63e7e7eb7895df007ec357754a33045357499fe2aacaa7149b3a701",
+    "reference_text": "I leave a chair empty when I\u2019m working. Sit down. I\u2019ve got a few minutes before the next shift comes in."
+  },
+  "026dd7cda801c8ee61de.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 40753101,
+    "speaker": "Sela Ward",
+    "text": "I\u2019ve made the call. You can check your transponder with Free Settlers.",
+    "reference_sha256": "d5d51328a63e7e7eb7895df007ec357754a33045357499fe2aacaa7149b3a701",
+    "reference_text": "I leave a chair empty when I\u2019m working. Sit down. I\u2019ve got a few minutes before the next shift comes in."
+  },
+  "0621521100fb2a7eecbd.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 102846993,
+    "speaker": "Sela Ward",
+    "text": "I\u2019ve made the call. You can check your transponder with Warrant Guild.",
+    "reference_sha256": "d5d51328a63e7e7eb7895df007ec357754a33045357499fe2aacaa7149b3a701",
+    "reference_text": "I leave a chair empty when I\u2019m working. Sit down. I\u2019ve got a few minutes before the next shift comes in."
+  },
+  "43d149579b772ece8f79.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1137789271,
+    "speaker": "Sela Ward",
+    "text": "Come back with the full amount and we can finish the deal.",
+    "reference_sha256": "d5d51328a63e7e7eb7895df007ec357754a33045357499fe2aacaa7149b3a701",
+    "reference_text": "I leave a chair empty when I\u2019m working. Sit down. I\u2019ve got a few minutes before the next shift comes in."
+  },
+  "7c088ee71acb59213647.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2080935655,
+    "speaker": "Mina Arata",
+    "text": "Move the lamp a little? My night vision takes ages to come back, and I\u2019m due out again soon.",
+    "reference_sha256": "53de0e19d0219adffd9c4459fe222c27ecbd2968882a571e9fe5043b2384eb48",
+    "reference_text": "Move the lamp a little? My night vision takes ages to come back, and I\u2019m due out again soon."
+  },
+  "f39f3a464097cd1f95fa.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4087298630,
+    "speaker": "Mina Arata",
+    "text": "Running west? Cut through the broken rock to Rift-41. A Privateer patrol could still pick you up there, but at least you can keep clear of their home system.",
+    "reference_sha256": "53de0e19d0219adffd9c4459fe222c27ecbd2968882a571e9fe5043b2384eb48",
+    "reference_text": "Move the lamp a little? My night vision takes ages to come back, and I\u2019m due out again soon."
+  },
+  "8f748a88128ff03aacd8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2406779528,
+    "speaker": "Mina Arata",
+    "text": "The medical freighters paid for my last sortie. Their watch had been looking for Castaways. The ships that actually hit their loading bay wore Privateer colors.",
+    "reference_sha256": "53de0e19d0219adffd9c4459fe222c27ecbd2968882a571e9fe5043b2384eb48",
+    "reference_text": "Move the lamp a little? My night vision takes ages to come back, and I\u2019m due out again soon."
+  },
+  "14d40e2975d0998a4b55.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 349441577,
+    "speaker": "Mina Arata",
+    "text": "There\u2019s a passage to Hollow Crown under that southern cloud. Turn off any work lights you don\u2019t need. Some of the returns down there follow you.",
+    "reference_sha256": "53de0e19d0219adffd9c4459fe222c27ecbd2968882a571e9fe5043b2384eb48",
+    "reference_text": "Move the lamp a little? My night vision takes ages to come back, and I\u2019m due out again soon."
+  },
+  "7a3430457da9585ddaea.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2050240581,
+    "speaker": "Mina Arata",
+    "text": "I\u2019ve got a face from an old arrest sheet and a name nobody wants to say. Varo Noll. His engine was serviced here two docks ago.",
+    "reference_sha256": "53de0e19d0219adffd9c4459fe222c27ecbd2968882a571e9fe5043b2384eb48",
+    "reference_text": "Move the lamp a little? My night vision takes ages to come back, and I\u2019m due out again soon."
+  },
+  "26f02427019311f7dc1a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 653272103,
+    "speaker": "Mina Arata",
+    "text": "My brother filed his first southern warrant. I know because he sent our mother the receipt. I\u2019m hoping to catch him here before he flies it alone.",
+    "reference_sha256": "53de0e19d0219adffd9c4459fe222c27ecbd2968882a571e9fe5043b2384eb48",
+    "reference_text": "Move the lamp a little? My night vision takes ages to come back, and I\u2019m due out again soon."
+  },
+  "5a1bc211ab7d8bdbb500.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1511768593,
+    "speaker": "Mina Arata",
+    "text": "Under the Legion I used to watch this same lane through a gun sight. I left when the officers started selling protection. The Guild pays me for the watch now.",
+    "reference_sha256": "53de0e19d0219adffd9c4459fe222c27ecbd2968882a571e9fe5043b2384eb48",
+    "reference_text": "Move the lamp a little? My night vision takes ages to come back, and I\u2019m due out again soon."
+  },
+  "be00383b9890e18eb3ef.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3187685435,
+    "speaker": "Mina Arata",
+    "text": "There was a hunter out on Rift-41 who could read an entire patrol by its engine noise. His last transmission was a pressure alarm. Nobody heard a shot.",
+    "reference_sha256": "53de0e19d0219adffd9c4459fe222c27ecbd2968882a571e9fe5043b2384eb48",
+    "reference_text": "Move the lamp a little? My night vision takes ages to come back, and I\u2019m due out again soon."
+  },
+  "5259e4c711442ad64b7b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1381622983,
+    "speaker": "Mina Arata",
+    "text": "Good to see you again.",
+    "reference_sha256": "53de0e19d0219adffd9c4459fe222c27ecbd2968882a571e9fe5043b2384eb48",
+    "reference_text": "Move the lamp a little? My night vision takes ages to come back, and I\u2019m due out again soon."
+  },
+  "1fd39bdda29098dfcd19.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 533961693,
+    "speaker": "Mina Arata",
+    "text": "You fly with people I don\u2019t trust. Find another seat.",
+    "reference_sha256": "53de0e19d0219adffd9c4459fe222c27ecbd2968882a571e9fe5043b2384eb48",
+    "reference_text": "Move the lamp a little? My night vision takes ages to come back, and I\u2019m due out again soon."
+  },
+  "e1a5cd692f2f10deeebc.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3785739625,
+    "speaker": "Mina Arata",
+    "text": "I remember you. We still have nothing to discuss.",
+    "reference_sha256": "53de0e19d0219adffd9c4459fe222c27ecbd2968882a571e9fe5043b2384eb48",
+    "reference_text": "Move the lamp a little? My night vision takes ages to come back, and I\u2019m due out again soon."
+  },
+  "7cfe9ce98987f6dc01ac.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2097061097,
+    "speaker": "Mina Arata",
+    "text": "Your assignment is still open. I\u2019ll be here when the work is done.",
+    "reference_sha256": "53de0e19d0219adffd9c4459fe222c27ecbd2968882a571e9fe5043b2384eb48",
+    "reference_text": "Move the lamp a little? My night vision takes ages to come back, and I\u2019m due out again soon."
+  },
+  "e793341e4aeaa1d1e014.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3885184030,
+    "speaker": "Mina Arata",
+    "text": "I got the receipt. You brought that assignment in cleanly.",
+    "reference_sha256": "53de0e19d0219adffd9c4459fe222c27ecbd2968882a571e9fe5043b2384eb48",
+    "reference_text": "Move the lamp a little? My night vision takes ages to come back, and I\u2019m due out again soon."
+  },
+  "c4ca2decd67cfdc5883c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3301584364,
+    "speaker": "Mina Arata",
+    "text": "The report came in. We lost that one.",
+    "reference_sha256": "53de0e19d0219adffd9c4459fe222c27ecbd2968882a571e9fe5043b2384eb48",
+    "reference_text": "Move the lamp a little? My night vision takes ages to come back, and I\u2019m due out again soon."
+  },
+  "18811b9513157076c15d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 411114389,
+    "speaker": "Mina Arata",
+    "text": "The watch sent your assignment back unsigned. I had to find another pilot.",
+    "reference_sha256": "53de0e19d0219adffd9c4459fe222c27ecbd2968882a571e9fe5043b2384eb48",
+    "reference_text": "Move the lamp a little? My night vision takes ages to come back, and I\u2019m due out again soon."
+  },
+  "977f84cacc6213746143.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2541716682,
+    "speaker": "Mina Arata",
+    "text": "I\u2019ve made the call. You can check your transponder with Free Settlers.",
+    "reference_sha256": "53de0e19d0219adffd9c4459fe222c27ecbd2968882a571e9fe5043b2384eb48",
+    "reference_text": "Move the lamp a little? My night vision takes ages to come back, and I\u2019m due out again soon."
+  },
+  "5a9a449245d558c24fc8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1520059538,
+    "speaker": "Mina Arata",
+    "text": "I\u2019ve made the call. You can check your transponder with Warrant Guild.",
+    "reference_sha256": "53de0e19d0219adffd9c4459fe222c27ecbd2968882a571e9fe5043b2384eb48",
+    "reference_text": "Move the lamp a little? My night vision takes ages to come back, and I\u2019m due out again soon."
+  },
+  "fc18a5baad98aa88d3ef.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4229473722,
+    "speaker": "Mina Arata",
+    "text": "Come back with the full amount and we can finish the deal.",
+    "reference_sha256": "53de0e19d0219adffd9c4459fe222c27ecbd2968882a571e9fe5043b2384eb48",
+    "reference_text": "Move the lamp a little? My night vision takes ages to come back, and I\u2019m due out again soon."
+  },
+  "3ee79a25ab24a13a8480.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1055365669,
+    "speaker": "Isla Corven",
+    "text": "I had three crates of filters when I left the ship. I\u2019ve traded two before I\u2019ve even ordered a drink.",
+    "reference_sha256": "ada476bfcaf9af82a5dd401b84cf8eb97eca98969a5ae404336c565d196a30a3",
+    "reference_text": "I had three crates of filters when I left the ship. I\u2019ve traded two before I\u2019ve even ordered a drink."
+  },
+  "b997029145c522f901cb.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3113681553,
+    "speaker": "Isla Corven",
+    "text": "Veil-17 is where we break the seal on artifact cargo. The eastern cloud has the passage. A crate with a jade chalk mark goes through a second fence aboard the liner.",
+    "reference_sha256": "ada476bfcaf9af82a5dd401b84cf8eb97eca98969a5ae404336c565d196a30a3",
+    "reference_text": "I had three crates of filters when I left the ship. I\u2019ve traded two before I\u2019ve even ordered a drink."
+  },
+  "83b53c8163d2a0b4c9f5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2209692801,
+    "speaker": "Isla Corven",
+    "text": "Those little figures in the southern cloud fed my grandparents. Leave them for the crews with a claim, or be ready to explain what they\u2019re doing in your hold.",
+    "reference_sha256": "ada476bfcaf9af82a5dd401b84cf8eb97eca98969a5ae404336c565d196a30a3",
+    "reference_text": "I had three crates of filters when I left the ship. I\u2019ve traded two before I\u2019ve even ordered a drink."
+  },
+  "20bb1c771154e8d3d9ef.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 549133431,
+    "speaker": "Isla Corven",
+    "text": "You\u2019ll find our way home under the southern cloud. Hailing before you enter is polite. Getting an answer before you enter is wise.",
+    "reference_sha256": "ada476bfcaf9af82a5dd401b84cf8eb97eca98969a5ae404336c565d196a30a3",
+    "reference_text": "I had three crates of filters when I left the ship. I\u2019ve traded two before I\u2019ve even ordered a drink."
+  },
+  "747cd2bfacc551f26927.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1954337471,
+    "speaker": "Isla Corven",
+    "text": "We buy enough food here to fill a tender. The council wants growing domes of its own. Somebody still has to teach us to keep a tomato alive.",
+    "reference_sha256": "ada476bfcaf9af82a5dd401b84cf8eb97eca98969a5ae404336c565d196a30a3",
+    "reference_text": "I had three crates of filters when I left the ship. I\u2019ve traded two before I\u2019ve even ordered a drink."
+  },
+  "fedb00a4eddc4588cdd1.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4275765412,
+    "speaker": "Isla Corven",
+    "text": "See the fine marks on that cylinder? Directorate tooling. The scrappers bring our yard engine seals from the same shops. I can give you the yard\u2019s name.",
+    "reference_sha256": "ada476bfcaf9af82a5dd401b84cf8eb97eca98969a5ae404336c565d196a30a3",
+    "reference_text": "I had three crates of filters when I left the ship. I\u2019ve traded two before I\u2019ve even ordered a drink."
+  },
+  "320112056aeda419eb4f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 838930949,
+    "speaker": "Isla Corven",
+    "text": "I\u2019ve still got both my sons\u2019 launch tags. One went down on a Legion run. The other followed a faulty range reading on his proving flight. I check my instruments twice.",
+    "reference_sha256": "ada476bfcaf9af82a5dd401b84cf8eb97eca98969a5ae404336c565d196a30a3",
+    "reference_text": "I had three crates of filters when I left the ship. I\u2019ve traded two before I\u2019ve even ordered a drink."
+  },
+  "eed107f20cde85500990.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4006676466,
+    "speaker": "Isla Corven",
+    "text": "A lone hauler has to cross a lot of empty sky before the harbor watch can read its number. I\u2019d keep that cargo manifest folded if I were you.",
+    "reference_sha256": "ada476bfcaf9af82a5dd401b84cf8eb97eca98969a5ae404336c565d196a30a3",
+    "reference_text": "I had three crates of filters when I left the ship. I\u2019ve traded two before I\u2019ve even ordered a drink."
+  },
+  "6e92068bb2031508989d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1855063691,
+    "speaker": "Isla Corven",
+    "text": "House rule here. If I recognize a hunter who\u2019s shot at me, he can finish his drink. Once he clears the traffic lights, he has to watch behind him again.",
+    "reference_sha256": "ada476bfcaf9af82a5dd401b84cf8eb97eca98969a5ae404336c565d196a30a3",
+    "reference_text": "I had three crates of filters when I left the ship. I\u2019ve traded two before I\u2019ve even ordered a drink."
+  },
+  "73d10d5af1235517077b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1943080282,
+    "speaker": "Isla Corven",
+    "text": "Good to see you again.",
+    "reference_sha256": "ada476bfcaf9af82a5dd401b84cf8eb97eca98969a5ae404336c565d196a30a3",
+    "reference_text": "I had three crates of filters when I left the ship. I\u2019ve traded two before I\u2019ve even ordered a drink."
+  },
+  "cd9953031559c43e6c69.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3449377539,
+    "speaker": "Isla Corven",
+    "text": "You fly with people I don\u2019t trust. Find another seat.",
+    "reference_sha256": "ada476bfcaf9af82a5dd401b84cf8eb97eca98969a5ae404336c565d196a30a3",
+    "reference_text": "I had three crates of filters when I left the ship. I\u2019ve traded two before I\u2019ve even ordered a drink."
+  },
+  "7f74f249f5da732f2330.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2138370633,
+    "speaker": "Isla Corven",
+    "text": "I remember you. We still have nothing to discuss.",
+    "reference_sha256": "ada476bfcaf9af82a5dd401b84cf8eb97eca98969a5ae404336c565d196a30a3",
+    "reference_text": "I had three crates of filters when I left the ship. I\u2019ve traded two before I\u2019ve even ordered a drink."
+  },
+  "2ee79112c158613cf841.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 786927890,
+    "speaker": "Isla Corven",
+    "text": "I\u2019ve made the call. You can check your transponder with Privateers.",
+    "reference_sha256": "ada476bfcaf9af82a5dd401b84cf8eb97eca98969a5ae404336c565d196a30a3",
+    "reference_text": "I had three crates of filters when I left the ship. I\u2019ve traded two before I\u2019ve even ordered a drink."
+  },
+  "e7002710ce724399c767.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3875546896,
+    "speaker": "Isla Corven",
+    "text": "I\u2019ve made the call. You can check your transponder with Free Settlers.",
+    "reference_sha256": "ada476bfcaf9af82a5dd401b84cf8eb97eca98969a5ae404336c565d196a30a3",
+    "reference_text": "I had three crates of filters when I left the ship. I\u2019ve traded two before I\u2019ve even ordered a drink."
+  },
+  "3e3fc58e62ead3be2e50.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1044366734,
+    "speaker": "Isla Corven",
+    "text": "Come back with the full amount and we can finish the deal.",
+    "reference_sha256": "ada476bfcaf9af82a5dd401b84cf8eb97eca98969a5ae404336c565d196a30a3",
+    "reference_text": "I had three crates of filters when I left the ship. I\u2019ve traded two before I\u2019ve even ordered a drink."
+  },
+  "e53d7c2fa4929f3be077.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3846011951,
+    "speaker": "Leda Varo",
+    "text": "That seat rocks on one foot. Tuck this coaster under it. There. Now we can talk.",
+    "reference_sha256": "14be94d50648e9a71802d420fd5c7d6f3870df1a3dd347d583083aed7be630a5",
+    "reference_text": "That seat rocks on one foot. Tuck this coaster under it. There. Now we can talk."
+  },
+  "344618e294b1b82ecbd5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 877009122,
+    "speaker": "Leda Varo",
+    "text": "Veil-17 is where we break the seal on artifact cargo. The eastern cloud has the passage. A crate with a jade chalk mark goes through a second fence aboard the liner.",
+    "reference_sha256": "14be94d50648e9a71802d420fd5c7d6f3870df1a3dd347d583083aed7be630a5",
+    "reference_text": "That seat rocks on one foot. Tuck this coaster under it. There. Now we can talk."
+  },
+  "b5e703f3c81c92566aed.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3051815923,
+    "speaker": "Leda Varo",
+    "text": "Those little figures in the southern cloud fed my grandparents. Leave them for the crews with a claim, or be ready to explain what they\u2019re doing in your hold.",
+    "reference_sha256": "14be94d50648e9a71802d420fd5c7d6f3870df1a3dd347d583083aed7be630a5",
+    "reference_text": "That seat rocks on one foot. Tuck this coaster under it. There. Now we can talk."
+  },
+  "0e297dd105390ac48e20.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 237600209,
+    "speaker": "Leda Varo",
+    "text": "You\u2019ll find our way home under the southern cloud. Hailing before you enter is polite. Getting an answer before you enter is wise.",
+    "reference_sha256": "14be94d50648e9a71802d420fd5c7d6f3870df1a3dd347d583083aed7be630a5",
+    "reference_text": "That seat rocks on one foot. Tuck this coaster under it. There. Now we can talk."
+  },
+  "13ba0ccc7b75ae9836b8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 330960076,
+    "speaker": "Leda Varo",
+    "text": "We buy enough food here to fill a tender. The council wants growing domes of its own. Somebody still has to teach us to keep a tomato alive.",
+    "reference_sha256": "14be94d50648e9a71802d420fd5c7d6f3870df1a3dd347d583083aed7be630a5",
+    "reference_text": "That seat rocks on one foot. Tuck this coaster under it. There. Now we can talk."
+  },
+  "1f9b26997aeb42c33166.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 530261657,
+    "speaker": "Leda Varo",
+    "text": "See the fine marks on that cylinder? Directorate tooling. The scrappers bring our yard engine seals from the same shops. I can give you the yard\u2019s name.",
+    "reference_sha256": "14be94d50648e9a71802d420fd5c7d6f3870df1a3dd347d583083aed7be630a5",
+    "reference_text": "That seat rocks on one foot. Tuck this coaster under it. There. Now we can talk."
+  },
+  "4948d37a2c47c8d89119.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1229509498,
+    "speaker": "Leda Varo",
+    "text": "I\u2019ve still got both my sons\u2019 launch tags. One went down on a Legion run. The other followed a faulty range reading on his proving flight. I check my instruments twice.",
+    "reference_sha256": "14be94d50648e9a71802d420fd5c7d6f3870df1a3dd347d583083aed7be630a5",
+    "reference_text": "That seat rocks on one foot. Tuck this coaster under it. There. Now we can talk."
+  },
+  "6339e42c0f0f8cb1b899.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1664738348,
+    "speaker": "Leda Varo",
+    "text": "A lone hauler has to cross a lot of empty sky before the harbor watch can read its number. I\u2019d keep that cargo manifest folded if I were you.",
+    "reference_sha256": "14be94d50648e9a71802d420fd5c7d6f3870df1a3dd347d583083aed7be630a5",
+    "reference_text": "That seat rocks on one foot. Tuck this coaster under it. There. Now we can talk."
+  },
+  "39558ae998efd4376fa8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 961907433,
+    "speaker": "Leda Varo",
+    "text": "House rule here. If I recognize a hunter who\u2019s shot at me, he can finish his drink. Once he clears the traffic lights, he has to watch behind him again.",
+    "reference_sha256": "14be94d50648e9a71802d420fd5c7d6f3870df1a3dd347d583083aed7be630a5",
+    "reference_text": "That seat rocks on one foot. Tuck this coaster under it. There. Now we can talk."
+  },
+  "e7567967dd2e679dc2f9.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3881204071,
+    "speaker": "Leda Varo",
+    "text": "Good to see you again.",
+    "reference_sha256": "14be94d50648e9a71802d420fd5c7d6f3870df1a3dd347d583083aed7be630a5",
+    "reference_text": "That seat rocks on one foot. Tuck this coaster under it. There. Now we can talk."
+  },
+  "326007f97888823f749f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 845154297,
+    "speaker": "Leda Varo",
+    "text": "You fly with people I don\u2019t trust. Find another seat.",
+    "reference_sha256": "14be94d50648e9a71802d420fd5c7d6f3870df1a3dd347d583083aed7be630a5",
+    "reference_text": "That seat rocks on one foot. Tuck this coaster under it. There. Now we can talk."
+  },
+  "d5f270097236be1f7d72.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3589435401,
+    "speaker": "Leda Varo",
+    "text": "I remember you. We still have nothing to discuss.",
+    "reference_sha256": "14be94d50648e9a71802d420fd5c7d6f3870df1a3dd347d583083aed7be630a5",
+    "reference_text": "That seat rocks on one foot. Tuck this coaster under it. There. Now we can talk."
+  },
+  "ce08ed70b2589b1cd724.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3456691568,
+    "speaker": "Leda Varo",
+    "text": "I\u2019ve made the call. You can check your transponder with Privateers.",
+    "reference_sha256": "14be94d50648e9a71802d420fd5c7d6f3870df1a3dd347d583083aed7be630a5",
+    "reference_text": "That seat rocks on one foot. Tuck this coaster under it. There. Now we can talk."
+  },
+  "52788d04e2c6dc8792db.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1383632132,
+    "speaker": "Leda Varo",
+    "text": "I\u2019ve made the call. You can check your transponder with Free Settlers.",
+    "reference_sha256": "14be94d50648e9a71802d420fd5c7d6f3870df1a3dd347d583083aed7be630a5",
+    "reference_text": "That seat rocks on one foot. Tuck this coaster under it. There. Now we can talk."
+  },
+  "22a7becf098854d8905f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 581418703,
+    "speaker": "Leda Varo",
+    "text": "Come back with the full amount and we can finish the deal.",
+    "reference_sha256": "14be94d50648e9a71802d420fd5c7d6f3870df1a3dd347d583083aed7be630a5",
+    "reference_text": "That seat rocks on one foot. Tuck this coaster under it. There. Now we can talk."
+  },
+  "7278e5d2ca049ce0e61b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1920525789,
+    "speaker": "Tomas Rell",
+    "text": "You can hear an outbound tug through this wall. It rattles the glass before the board even calls its slot.",
+    "reference_sha256": "047ddb2c456cc5517854f1a85dc2c979bf5eaadc8f5463795865f37e54438828",
+    "reference_text": "You can hear an outbound tug through this wall. It rattles the glass before the board even calls its slot."
+  },
+  "64b3208689e8459cf646.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1689460870,
+    "speaker": "Tomas Rell",
+    "text": "Veil-17 is where we break the seal on artifact cargo. The eastern cloud has the passage. A crate with a jade chalk mark goes through a second fence aboard the liner.",
+    "reference_sha256": "047ddb2c456cc5517854f1a85dc2c979bf5eaadc8f5463795865f37e54438828",
+    "reference_text": "You can hear an outbound tug through this wall. It rattles the glass before the board even calls its slot."
+  },
+  "209f56d746968e29b60f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 547313367,
+    "speaker": "Tomas Rell",
+    "text": "Those little figures in the southern cloud fed my grandparents. Leave them for the crews with a claim, or be ready to explain what they\u2019re doing in your hold.",
+    "reference_sha256": "047ddb2c456cc5517854f1a85dc2c979bf5eaadc8f5463795865f37e54438828",
+    "reference_text": "You can hear an outbound tug through this wall. It rattles the glass before the board even calls its slot."
+  },
+  "08634de449bcae360ba2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 140725732,
+    "speaker": "Tomas Rell",
+    "text": "You\u2019ll find our way home under the southern cloud. Hailing before you enter is polite. Getting an answer before you enter is wise.",
+    "reference_sha256": "047ddb2c456cc5517854f1a85dc2c979bf5eaadc8f5463795865f37e54438828",
+    "reference_text": "You can hear an outbound tug through this wall. It rattles the glass before the board even calls its slot."
+  },
+  "7f6fb51056c8ba9a5b6c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2138027280,
+    "speaker": "Tomas Rell",
+    "text": "We buy enough food here to fill a tender. The council wants growing domes of its own. Somebody still has to teach us to keep a tomato alive.",
+    "reference_sha256": "047ddb2c456cc5517854f1a85dc2c979bf5eaadc8f5463795865f37e54438828",
+    "reference_text": "You can hear an outbound tug through this wall. It rattles the glass before the board even calls its slot."
+  },
+  "6bcdced8a397ba38774f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1808649944,
+    "speaker": "Tomas Rell",
+    "text": "See the fine marks on that cylinder? Directorate tooling. The scrappers bring our yard engine seals from the same shops. I can give you the yard\u2019s name.",
+    "reference_sha256": "047ddb2c456cc5517854f1a85dc2c979bf5eaadc8f5463795865f37e54438828",
+    "reference_text": "You can hear an outbound tug through this wall. It rattles the glass before the board even calls its slot."
+  },
+  "e9d0c05116155311d028.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3922772049,
+    "speaker": "Tomas Rell",
+    "text": "A lone hauler has to cross a lot of empty sky before the harbor watch can read its number. I\u2019d keep that cargo manifest folded if I were you.",
+    "reference_sha256": "047ddb2c456cc5517854f1a85dc2c979bf5eaadc8f5463795865f37e54438828",
+    "reference_text": "You can hear an outbound tug through this wall. It rattles the glass before the board even calls its slot."
+  },
+  "c6c8741b5ff0be35ad2d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3335025691,
+    "speaker": "Tomas Rell",
+    "text": "House rule here. If I recognize a hunter who\u2019s shot at me, he can finish his drink. Once he clears the traffic lights, he has to watch behind him again.",
+    "reference_sha256": "047ddb2c456cc5517854f1a85dc2c979bf5eaadc8f5463795865f37e54438828",
+    "reference_text": "You can hear an outbound tug through this wall. It rattles the glass before the board even calls its slot."
+  },
+  "c939bea5437c33bb3a09.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3376004773,
+    "speaker": "Tomas Rell",
+    "text": "Good to see you again.",
+    "reference_sha256": "047ddb2c456cc5517854f1a85dc2c979bf5eaadc8f5463795865f37e54438828",
+    "reference_text": "You can hear an outbound tug through this wall. It rattles the glass before the board even calls its slot."
+  },
+  "212bd1136a81a3cba1cc.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 556519699,
+    "speaker": "Tomas Rell",
+    "text": "You fly with people I don\u2019t trust. Find another seat.",
+    "reference_sha256": "047ddb2c456cc5517854f1a85dc2c979bf5eaadc8f5463795865f37e54438828",
+    "reference_text": "You can hear an outbound tug through this wall. It rattles the glass before the board even calls its slot."
+  },
+  "bbf105dd26347d7be8e8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3153135069,
+    "speaker": "Tomas Rell",
+    "text": "I remember you. We still have nothing to discuss.",
+    "reference_sha256": "047ddb2c456cc5517854f1a85dc2c979bf5eaadc8f5463795865f37e54438828",
+    "reference_text": "You can hear an outbound tug through this wall. It rattles the glass before the board even calls its slot."
+  },
+  "a39af4ddddc68cf2d299.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2744841437,
+    "speaker": "Tomas Rell",
+    "text": "I\u2019ve made the call. You can check your transponder with Privateers.",
+    "reference_sha256": "047ddb2c456cc5517854f1a85dc2c979bf5eaadc8f5463795865f37e54438828",
+    "reference_text": "You can hear an outbound tug through this wall. It rattles the glass before the board even calls its slot."
+  },
+  "f2a0723c151169e1ff5b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4070601276,
+    "speaker": "Tomas Rell",
+    "text": "I\u2019ve made the call. You can check your transponder with Free Settlers.",
+    "reference_sha256": "047ddb2c456cc5517854f1a85dc2c979bf5eaadc8f5463795865f37e54438828",
+    "reference_text": "You can hear an outbound tug through this wall. It rattles the glass before the board even calls its slot."
+  },
+  "4c9d5acefdf21004f022.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1285380814,
+    "speaker": "Tomas Rell",
+    "text": "Come back with the full amount and we can finish the deal.",
+    "reference_sha256": "047ddb2c456cc5517854f1a85dc2c979bf5eaadc8f5463795865f37e54438828",
+    "reference_text": "You can hear an outbound tug through this wall. It rattles the glass before the board even calls its slot."
+  },
+  "d6e4747d2c1c9789eabb.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3605296253,
+    "speaker": "Ansel Vale",
+    "text": "I used to spend shore leave looking out those windows for my ship. Funny how long it takes to stop doing that.",
+    "reference_sha256": "66a68e8d699b5748e5d793ca581425b2bb6eca07340d386f2c9c41c929a49b5b",
+    "reference_text": "I used to spend shore leave looking out those windows for my ship. Funny how long it takes to stop doing that."
+  },
+  "f5c1f3552837758b618c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4123128661,
+    "speaker": "Ansel Vale",
+    "text": "Our greenhouse shifts start before the docks wake up. By breakfast the freight crews have boxed the first crop for Veil-17 and Rift-41.",
+    "reference_sha256": "66a68e8d699b5748e5d793ca581425b2bb6eca07340d386f2c9c41c929a49b5b",
+    "reference_text": "I used to spend shore leave looking out those windows for my ship. Funny how long it takes to stop doing that."
+  },
+  "b2911bb72388d2c33e98.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2995854263,
+    "speaker": "Ansel Vale",
+    "text": "Half the drives around this table would be waiting on parts without the scrappers. Their last tug brought seal kits and a whole pallet of kettles.",
+    "reference_sha256": "66a68e8d699b5748e5d793ca581425b2bb6eca07340d386f2c9c41c929a49b5b",
+    "reference_text": "I used to spend shore leave looking out those windows for my ship. Funny how long it takes to stop doing that."
+  },
+  "359dd7c1ae1a2c8ca023.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 899536833,
+    "speaker": "Ansel Vale",
+    "text": "The medical port buys our sealed specimens and polymers. On the way back we give its medicines a whole refrigerated locker, even on a short run.",
+    "reference_sha256": "66a68e8d699b5748e5d793ca581425b2bb6eca07340d386f2c9c41c929a49b5b",
+    "reference_text": "I used to spend shore leave looking out those windows for my ship. Funny how long it takes to stop doing that."
+  },
+  "1d65c024c0b02b3b2884.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 493207588,
+    "speaker": "Ansel Vale",
+    "text": "Rift-41 got fertilizer through when one of our harvests went bad. Next time they need hose couplings or a warm berth we\u2019ll remember who showed up.",
+    "reference_sha256": "66a68e8d699b5748e5d793ca581425b2bb6eca07340d386f2c9c41c929a49b5b",
+    "reference_text": "I used to spend shore leave looking out those windows for my ship. Funny how long it takes to stop doing that."
+  },
+  "26dc5e2965be6144377c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 651976233,
+    "speaker": "Ansel Vale",
+    "text": "People ask me where the Privateer passage opens. I tell them our clocks skip in the southern cloud. Take the hint.",
+    "reference_sha256": "66a68e8d699b5748e5d793ca581425b2bb6eca07340d386f2c9c41c929a49b5b",
+    "reference_text": "I used to spend shore leave looking out those windows for my ship. Funny how long it takes to stop doing that."
+  },
+  "38f5358a52641108183c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 955594122,
+    "speaker": "Ansel Vale",
+    "text": "The artifacts on those scopes already have owners. One of our crews brought a piece home once. It cost them a month\u2019s freight just getting it back where it belonged.",
+    "reference_sha256": "66a68e8d699b5748e5d793ca581425b2bb6eca07340d386f2c9c41c929a49b5b",
+    "reference_text": "I used to spend shore leave looking out those windows for my ship. Funny how long it takes to stop doing that."
+  },
+  "447743556f1efe1f2463.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1148666709,
+    "speaker": "Ansel Vale",
+    "text": "Good to see you again.",
+    "reference_sha256": "66a68e8d699b5748e5d793ca581425b2bb6eca07340d386f2c9c41c929a49b5b",
+    "reference_text": "I used to spend shore leave looking out those windows for my ship. Funny how long it takes to stop doing that."
+  },
+  "f66e492f162193fb8c6f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4134422831,
+    "speaker": "Ansel Vale",
+    "text": "You fly with people I don\u2019t trust. Find another seat.",
+    "reference_sha256": "66a68e8d699b5748e5d793ca581425b2bb6eca07340d386f2c9c41c929a49b5b",
+    "reference_text": "I used to spend shore leave looking out those windows for my ship. Funny how long it takes to stop doing that."
+  },
+  "8eba7d5d42e4aa0e4f5a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2394586461,
+    "speaker": "Ansel Vale",
+    "text": "I remember you. We still have nothing to discuss.",
+    "reference_sha256": "66a68e8d699b5748e5d793ca581425b2bb6eca07340d386f2c9c41c929a49b5b",
+    "reference_text": "I used to spend shore leave looking out those windows for my ship. Funny how long it takes to stop doing that."
+  },
+  "7713b602c1f7f36fa864.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1997780482,
+    "speaker": "Ansel Vale",
+    "text": "You already have these coordinates.",
+    "reference_sha256": "66a68e8d699b5748e5d793ca581425b2bb6eca07340d386f2c9c41c929a49b5b",
+    "reference_text": "I used to spend shore leave looking out those windows for my ship. Funny how long it takes to stop doing that."
+  },
+  "b10b5113493d915b8811.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2970308883,
+    "speaker": "Ansel Vale",
+    "text": "There. The exact approach is on your nav map now.",
+    "reference_sha256": "66a68e8d699b5748e5d793ca581425b2bb6eca07340d386f2c9c41c929a49b5b",
+    "reference_text": "I used to spend shore leave looking out those windows for my ship. Funny how long it takes to stop doing that."
+  },
+  "ec5bef9a31f93ec4d3d8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3965448090,
+    "speaker": "Ansel Vale",
+    "text": "Come back with the full amount and we can finish the deal.",
+    "reference_sha256": "66a68e8d699b5748e5d793ca581425b2bb6eca07340d386f2c9c41c929a49b5b",
+    "reference_text": "I used to spend shore leave looking out those windows for my ship. Funny how long it takes to stop doing that."
+  },
+  "4cd5ccb49552e81c705a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1289079988,
+    "speaker": "Daro Keene",
+    "text": "You can tell the greenhouse crew by the soil in their cuffs. Best smell in the place when they get off shift.",
+    "reference_sha256": "39bdd1d8c37b9f3101ec18129536175ecd432fc67a1437b7916a04d6854d1e33",
+    "reference_text": "You can tell the greenhouse crew by the soil in their cuffs. Best smell in the place when they get off shift."
+  },
+  "7812bbfb499e5884b66d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2014493691,
+    "speaker": "Daro Keene",
+    "text": "Our greenhouse shifts start before the docks wake up. By breakfast the freight crews have boxed the first crop for Veil-17 and Rift-41.",
+    "reference_sha256": "39bdd1d8c37b9f3101ec18129536175ecd432fc67a1437b7916a04d6854d1e33",
+    "reference_text": "You can tell the greenhouse crew by the soil in their cuffs. Best smell in the place when they get off shift."
+  },
+  "2c417a550364efc7de76.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 742488661,
+    "speaker": "Daro Keene",
+    "text": "Half the drives around this table would be waiting on parts without the scrappers. Their last tug brought seal kits and a whole pallet of kettles.",
+    "reference_sha256": "39bdd1d8c37b9f3101ec18129536175ecd432fc67a1437b7916a04d6854d1e33",
+    "reference_text": "You can tell the greenhouse crew by the soil in their cuffs. Best smell in the place when they get off shift."
+  },
+  "a9a208fcb0ee8922a18a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2845968636,
+    "speaker": "Daro Keene",
+    "text": "The medical port buys our sealed specimens and polymers. On the way back we give its medicines a whole refrigerated locker, even on a short run.",
+    "reference_sha256": "39bdd1d8c37b9f3101ec18129536175ecd432fc67a1437b7916a04d6854d1e33",
+    "reference_text": "You can tell the greenhouse crew by the soil in their cuffs. Best smell in the place when they get off shift."
+  },
+  "1f2acadc87716e247b51.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 522898140,
+    "speaker": "Daro Keene",
+    "text": "Rift-41 got fertilizer through when one of our harvests went bad. Next time they need hose couplings or a warm berth we\u2019ll remember who showed up.",
+    "reference_sha256": "39bdd1d8c37b9f3101ec18129536175ecd432fc67a1437b7916a04d6854d1e33",
+    "reference_text": "You can tell the greenhouse crew by the soil in their cuffs. Best smell in the place when they get off shift."
+  },
+  "ac583d790e1143560d02.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2891464057,
+    "speaker": "Daro Keene",
+    "text": "People ask me where the Privateer passage opens. I tell them our clocks skip in the southern cloud. Take the hint.",
+    "reference_sha256": "39bdd1d8c37b9f3101ec18129536175ecd432fc67a1437b7916a04d6854d1e33",
+    "reference_text": "You can tell the greenhouse crew by the soil in their cuffs. Best smell in the place when they get off shift."
+  },
+  "6b861984112dbd97df8e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1803950468,
+    "speaker": "Daro Keene",
+    "text": "The artifacts on those scopes already have owners. One of our crews brought a piece home once. It cost them a month\u2019s freight just getting it back where it belonged.",
+    "reference_sha256": "39bdd1d8c37b9f3101ec18129536175ecd432fc67a1437b7916a04d6854d1e33",
+    "reference_text": "You can tell the greenhouse crew by the soil in their cuffs. Best smell in the place when they get off shift."
+  },
+  "fe599f235a43d45fbd5b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4267286307,
+    "speaker": "Daro Keene",
+    "text": "Good to see you again.",
+    "reference_sha256": "39bdd1d8c37b9f3101ec18129536175ecd432fc67a1437b7916a04d6854d1e33",
+    "reference_text": "You can tell the greenhouse crew by the soil in their cuffs. Best smell in the place when they get off shift."
+  },
+  "500e30686b780599369a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1343107176,
+    "speaker": "Daro Keene",
+    "text": "You fly with people I don\u2019t trust. Find another seat.",
+    "reference_sha256": "39bdd1d8c37b9f3101ec18129536175ecd432fc67a1437b7916a04d6854d1e33",
+    "reference_text": "You can tell the greenhouse crew by the soil in their cuffs. Best smell in the place when they get off shift."
+  },
+  "764e77a817482233481e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1984853928,
+    "speaker": "Daro Keene",
+    "text": "I remember you. We still have nothing to discuss.",
+    "reference_sha256": "39bdd1d8c37b9f3101ec18129536175ecd432fc67a1437b7916a04d6854d1e33",
+    "reference_text": "You can tell the greenhouse crew by the soil in their cuffs. Best smell in the place when they get off shift."
   }
 }

@@ -43401,6 +43401,91 @@
     "scene": "quiet-hollow-bar"
   },
   {
+    "key": "Oren Pell\nI’ve made the call. You can check your transponder with Privateers.",
+    "line": "I’ve made the call. You can check your transponder with Privateers.",
+    "speaker": "Oren Pell",
+    "text": "I’ve made the call. You can check your transponder with Privateers.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Oren Pell",
+      "slot": 2681702409,
+      "direction": "A man in his early sixties speaking to the person seated across his bar. Warm, lightly weathered middle register, conversational Irish English. Give him the ease and soft volume of someone who has worked the same counter for years. Let the second thought arrive in its own time."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Oren Pell\nI’ve made the call. You can check your transponder with Ash Legion.",
+    "line": "I’ve made the call. You can check your transponder with Ash Legion.",
+    "speaker": "Oren Pell",
+    "text": "I’ve made the call. You can check your transponder with Ash Legion.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Oren Pell",
+      "slot": 2681702409,
+      "direction": "A man in his early sixties speaking to the person seated across his bar. Warm, lightly weathered middle register, conversational Irish English. Give him the ease and soft volume of someone who has worked the same counter for years. Let the second thought arrive in its own time."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Oren Pell\nI’ve made the call. You can check your transponder with Free Settlers.",
+    "line": "I’ve made the call. You can check your transponder with Free Settlers.",
+    "speaker": "Oren Pell",
+    "text": "I’ve made the call. You can check your transponder with Free Settlers.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Oren Pell",
+      "slot": 2681702409,
+      "direction": "A man in his early sixties speaking to the person seated across his bar. Warm, lightly weathered middle register, conversational Irish English. Give him the ease and soft volume of someone who has worked the same counter for years. Let the second thought arrive in its own time."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Oren Pell\nI’ve made the call. You can check your transponder with Warrant Guild.",
+    "line": "I’ve made the call. You can check your transponder with Warrant Guild.",
+    "speaker": "Oren Pell",
+    "text": "I’ve made the call. You can check your transponder with Warrant Guild.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Oren Pell",
+      "slot": 2681702409,
+      "direction": "A man in his early sixties speaking to the person seated across his bar. Warm, lightly weathered middle register, conversational Irish English. Give him the ease and soft volume of someone who has worked the same counter for years. Let the second thought arrive in its own time."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Oren Pell\nCome back with the full amount and we can finish the deal.",
+    "line": "Come back with the full amount and we can finish the deal.",
+    "speaker": "Oren Pell",
+    "text": "Come back with the full amount and we can finish the deal.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Oren Pell",
+      "slot": 2681702409,
+      "direction": "A man in his early sixties speaking to the person seated across his bar. Warm, lightly weathered middle register, conversational Irish English. Give him the ease and soft volume of someone who has worked the same counter for years. Let the second thought arrive in its own time."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
     "key": "Sela Ward\nI leave a chair empty when I’m working. Sit down. I’ve got a few minutes before the next shift comes in.",
     "line": "I leave a chair empty when I’m working. Sit down. I’ve got a few minutes before the next shift comes in.",
     "speaker": "Sela Ward",
@@ -43595,6 +43680,1649 @@
       "id": "Sela Ward",
       "slot": 110738357,
       "direction": "A woman in her late thirties, a clear low mezzo with an understated western American accent. She is a night-shift pilot, talking off duty to one person sitting beside her. Dry, economical delivery, softer when she invites the listener to sit. Natural pauses and quiet consonants."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Sela Ward\nYou fly with people I don’t trust. Find another seat.",
+    "line": "You fly with people I don’t trust. Find another seat.",
+    "speaker": "Sela Ward",
+    "text": "You fly with people I don’t trust. Find another seat.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Sela Ward",
+      "slot": 110738357,
+      "direction": "A woman in her late thirties, a clear low mezzo with an understated western American accent. She is a night-shift pilot, talking off duty to one person sitting beside her. Dry, economical delivery, softer when she invites the listener to sit. Natural pauses and quiet consonants."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Sela Ward\nI remember you. We still have nothing to discuss.",
+    "line": "I remember you. We still have nothing to discuss.",
+    "speaker": "Sela Ward",
+    "text": "I remember you. We still have nothing to discuss.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Sela Ward",
+      "slot": 110738357,
+      "direction": "A woman in her late thirties, a clear low mezzo with an understated western American accent. She is a night-shift pilot, talking off duty to one person sitting beside her. Dry, economical delivery, softer when she invites the listener to sit. Natural pauses and quiet consonants."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Sela Ward\nYour assignment is still open. I’ll be here when the work is done.",
+    "line": "Your assignment is still open. I’ll be here when the work is done.",
+    "speaker": "Sela Ward",
+    "text": "Your assignment is still open. I’ll be here when the work is done.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Sela Ward",
+      "slot": 110738357,
+      "direction": "A woman in her late thirties, a clear low mezzo with an understated western American accent. She is a night-shift pilot, talking off duty to one person sitting beside her. Dry, economical delivery, softer when she invites the listener to sit. Natural pauses and quiet consonants."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Sela Ward\nI got the receipt. You brought that assignment in cleanly.",
+    "line": "I got the receipt. You brought that assignment in cleanly.",
+    "speaker": "Sela Ward",
+    "text": "I got the receipt. You brought that assignment in cleanly.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Sela Ward",
+      "slot": 110738357,
+      "direction": "A woman in her late thirties, a clear low mezzo with an understated western American accent. She is a night-shift pilot, talking off duty to one person sitting beside her. Dry, economical delivery, softer when she invites the listener to sit. Natural pauses and quiet consonants."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Sela Ward\nThe report came in. We lost that one.",
+    "line": "The report came in. We lost that one.",
+    "speaker": "Sela Ward",
+    "text": "The report came in. We lost that one.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Sela Ward",
+      "slot": 110738357,
+      "direction": "A woman in her late thirties, a clear low mezzo with an understated western American accent. She is a night-shift pilot, talking off duty to one person sitting beside her. Dry, economical delivery, softer when she invites the listener to sit. Natural pauses and quiet consonants."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Sela Ward\nThe watch sent your assignment back unsigned. I had to find another pilot.",
+    "line": "The watch sent your assignment back unsigned. I had to find another pilot.",
+    "speaker": "Sela Ward",
+    "text": "The watch sent your assignment back unsigned. I had to find another pilot.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Sela Ward",
+      "slot": 110738357,
+      "direction": "A woman in her late thirties, a clear low mezzo with an understated western American accent. She is a night-shift pilot, talking off duty to one person sitting beside her. Dry, economical delivery, softer when she invites the listener to sit. Natural pauses and quiet consonants."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Sela Ward\nYou already have these coordinates.",
+    "line": "You already have these coordinates.",
+    "speaker": "Sela Ward",
+    "text": "You already have these coordinates.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Sela Ward",
+      "slot": 110738357,
+      "direction": "A woman in her late thirties, a clear low mezzo with an understated western American accent. She is a night-shift pilot, talking off duty to one person sitting beside her. Dry, economical delivery, softer when she invites the listener to sit. Natural pauses and quiet consonants."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Sela Ward\nThere. The exact approach is on your nav map now.",
+    "line": "There. The exact approach is on your nav map now.",
+    "speaker": "Sela Ward",
+    "text": "There. The exact approach is on your nav map now.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Sela Ward",
+      "slot": 110738357,
+      "direction": "A woman in her late thirties, a clear low mezzo with an understated western American accent. She is a night-shift pilot, talking off duty to one person sitting beside her. Dry, economical delivery, softer when she invites the listener to sit. Natural pauses and quiet consonants."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Sela Ward\nI’ve made the call. You can check your transponder with Free Settlers.",
+    "line": "I’ve made the call. You can check your transponder with Free Settlers.",
+    "speaker": "Sela Ward",
+    "text": "I’ve made the call. You can check your transponder with Free Settlers.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Sela Ward",
+      "slot": 110738357,
+      "direction": "A woman in her late thirties, a clear low mezzo with an understated western American accent. She is a night-shift pilot, talking off duty to one person sitting beside her. Dry, economical delivery, softer when she invites the listener to sit. Natural pauses and quiet consonants."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Sela Ward\nI’ve made the call. You can check your transponder with Warrant Guild.",
+    "line": "I’ve made the call. You can check your transponder with Warrant Guild.",
+    "speaker": "Sela Ward",
+    "text": "I’ve made the call. You can check your transponder with Warrant Guild.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Sela Ward",
+      "slot": 110738357,
+      "direction": "A woman in her late thirties, a clear low mezzo with an understated western American accent. She is a night-shift pilot, talking off duty to one person sitting beside her. Dry, economical delivery, softer when she invites the listener to sit. Natural pauses and quiet consonants."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Sela Ward\nCome back with the full amount and we can finish the deal.",
+    "line": "Come back with the full amount and we can finish the deal.",
+    "speaker": "Sela Ward",
+    "text": "Come back with the full amount and we can finish the deal.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Sela Ward",
+      "slot": 110738357,
+      "direction": "A woman in her late thirties, a clear low mezzo with an understated western American accent. She is a night-shift pilot, talking off duty to one person sitting beside her. Dry, economical delivery, softer when she invites the listener to sit. Natural pauses and quiet consonants."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Mina Arata\nMove the lamp a little? My night vision takes ages to come back, and I’m due out again soon.",
+    "line": "Move the lamp a little? My night vision takes ages to come back, and I’m due out again soon.",
+    "speaker": "Mina Arata",
+    "text": "Move the lamp a little? My night vision takes ages to come back, and I’m due out again soon.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Mina Arata",
+      "slot": 847946156,
+      "direction": "A woman in her early thirties. Clear midrange voice, relaxed Japanese American English. A sharp-eyed tracker talking quietly in a public room; focused and gently amused, conversational."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Mina Arata\nRunning west? Cut through the broken rock to Rift-41. A Privateer patrol could still pick you up there, but at least you can keep clear of their home system.",
+    "line": "Running west? Cut through the broken rock to Rift-41. A Privateer patrol could still pick you up there, but at least you can keep clear of their home system.",
+    "speaker": "Mina Arata",
+    "text": "Running west? Cut through the broken rock to Rift-41. A Privateer patrol could still pick you up there, but at least you can keep clear of their home system.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Mina Arata",
+      "slot": 847946156,
+      "direction": "A woman in her early thirties. Clear midrange voice, relaxed Japanese American English. A sharp-eyed tracker talking quietly in a public room; focused and gently amused, conversational."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Mina Arata\nThe medical freighters paid for my last sortie. Their watch had been looking for Castaways. The ships that actually hit their loading bay wore Privateer colors.",
+    "line": "The medical freighters paid for my last sortie. Their watch had been looking for Castaways. The ships that actually hit their loading bay wore Privateer colors.",
+    "speaker": "Mina Arata",
+    "text": "The medical freighters paid for my last sortie. Their watch had been looking for Castaways. The ships that actually hit their loading bay wore Privateer colors.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Mina Arata",
+      "slot": 847946156,
+      "direction": "A woman in her early thirties. Clear midrange voice, relaxed Japanese American English. A sharp-eyed tracker talking quietly in a public room; focused and gently amused, conversational."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Mina Arata\nThere’s a passage to Hollow Crown under that southern cloud. Turn off any work lights you don’t need. Some of the returns down there follow you.",
+    "line": "There’s a passage to Hollow Crown under that southern cloud. Turn off any work lights you don’t need. Some of the returns down there follow you.",
+    "speaker": "Mina Arata",
+    "text": "There’s a passage to Hollow Crown under that southern cloud. Turn off any work lights you don’t need. Some of the returns down there follow you.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Mina Arata",
+      "slot": 847946156,
+      "direction": "A woman in her early thirties. Clear midrange voice, relaxed Japanese American English. A sharp-eyed tracker talking quietly in a public room; focused and gently amused, conversational."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Mina Arata\nI’ve got a face from an old arrest sheet and a name nobody wants to say. Varo Noll. His engine was serviced here two docks ago.",
+    "line": "I’ve got a face from an old arrest sheet and a name nobody wants to say. Varo Noll. His engine was serviced here two docks ago.",
+    "speaker": "Mina Arata",
+    "text": "I’ve got a face from an old arrest sheet and a name nobody wants to say. Varo Noll. His engine was serviced here two docks ago.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Mina Arata",
+      "slot": 847946156,
+      "direction": "A woman in her early thirties. Clear midrange voice, relaxed Japanese American English. A sharp-eyed tracker talking quietly in a public room; focused and gently amused, conversational."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Mina Arata\nMy brother filed his first southern warrant. I know because he sent our mother the receipt. I’m hoping to catch him here before he flies it alone.",
+    "line": "My brother filed his first southern warrant. I know because he sent our mother the receipt. I’m hoping to catch him here before he flies it alone.",
+    "speaker": "Mina Arata",
+    "text": "My brother filed his first southern warrant. I know because he sent our mother the receipt. I’m hoping to catch him here before he flies it alone.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Mina Arata",
+      "slot": 847946156,
+      "direction": "A woman in her early thirties. Clear midrange voice, relaxed Japanese American English. A sharp-eyed tracker talking quietly in a public room; focused and gently amused, conversational."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Mina Arata\nUnder the Legion I used to watch this same lane through a gun sight. I left when the officers started selling protection. The Guild pays me for the watch now.",
+    "line": "Under the Legion I used to watch this same lane through a gun sight. I left when the officers started selling protection. The Guild pays me for the watch now.",
+    "speaker": "Mina Arata",
+    "text": "Under the Legion I used to watch this same lane through a gun sight. I left when the officers started selling protection. The Guild pays me for the watch now.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Mina Arata",
+      "slot": 847946156,
+      "direction": "A woman in her early thirties. Clear midrange voice, relaxed Japanese American English. A sharp-eyed tracker talking quietly in a public room; focused and gently amused, conversational."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Mina Arata\nThere was a hunter out on Rift-41 who could read an entire patrol by its engine noise. His last transmission was a pressure alarm. Nobody heard a shot.",
+    "line": "There was a hunter out on Rift-41 who could read an entire patrol by its engine noise. His last transmission was a pressure alarm. Nobody heard a shot.",
+    "speaker": "Mina Arata",
+    "text": "There was a hunter out on Rift-41 who could read an entire patrol by its engine noise. His last transmission was a pressure alarm. Nobody heard a shot.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Mina Arata",
+      "slot": 847946156,
+      "direction": "A woman in her early thirties. Clear midrange voice, relaxed Japanese American English. A sharp-eyed tracker talking quietly in a public room; focused and gently amused, conversational."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Mina Arata\nGood to see you again.",
+    "line": "Good to see you again.",
+    "speaker": "Mina Arata",
+    "text": "Good to see you again.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Mina Arata",
+      "slot": 847946156,
+      "direction": "A woman in her early thirties. Clear midrange voice, relaxed Japanese American English. A sharp-eyed tracker talking quietly in a public room; focused and gently amused, conversational."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Mina Arata\nYou fly with people I don’t trust. Find another seat.",
+    "line": "You fly with people I don’t trust. Find another seat.",
+    "speaker": "Mina Arata",
+    "text": "You fly with people I don’t trust. Find another seat.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Mina Arata",
+      "slot": 847946156,
+      "direction": "A woman in her early thirties. Clear midrange voice, relaxed Japanese American English. A sharp-eyed tracker talking quietly in a public room; focused and gently amused, conversational."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Mina Arata\nI remember you. We still have nothing to discuss.",
+    "line": "I remember you. We still have nothing to discuss.",
+    "speaker": "Mina Arata",
+    "text": "I remember you. We still have nothing to discuss.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Mina Arata",
+      "slot": 847946156,
+      "direction": "A woman in her early thirties. Clear midrange voice, relaxed Japanese American English. A sharp-eyed tracker talking quietly in a public room; focused and gently amused, conversational."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Mina Arata\nYour assignment is still open. I’ll be here when the work is done.",
+    "line": "Your assignment is still open. I’ll be here when the work is done.",
+    "speaker": "Mina Arata",
+    "text": "Your assignment is still open. I’ll be here when the work is done.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Mina Arata",
+      "slot": 847946156,
+      "direction": "A woman in her early thirties. Clear midrange voice, relaxed Japanese American English. A sharp-eyed tracker talking quietly in a public room; focused and gently amused, conversational."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Mina Arata\nI got the receipt. You brought that assignment in cleanly.",
+    "line": "I got the receipt. You brought that assignment in cleanly.",
+    "speaker": "Mina Arata",
+    "text": "I got the receipt. You brought that assignment in cleanly.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Mina Arata",
+      "slot": 847946156,
+      "direction": "A woman in her early thirties. Clear midrange voice, relaxed Japanese American English. A sharp-eyed tracker talking quietly in a public room; focused and gently amused, conversational."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Mina Arata\nThe report came in. We lost that one.",
+    "line": "The report came in. We lost that one.",
+    "speaker": "Mina Arata",
+    "text": "The report came in. We lost that one.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Mina Arata",
+      "slot": 847946156,
+      "direction": "A woman in her early thirties. Clear midrange voice, relaxed Japanese American English. A sharp-eyed tracker talking quietly in a public room; focused and gently amused, conversational."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Mina Arata\nThe watch sent your assignment back unsigned. I had to find another pilot.",
+    "line": "The watch sent your assignment back unsigned. I had to find another pilot.",
+    "speaker": "Mina Arata",
+    "text": "The watch sent your assignment back unsigned. I had to find another pilot.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Mina Arata",
+      "slot": 847946156,
+      "direction": "A woman in her early thirties. Clear midrange voice, relaxed Japanese American English. A sharp-eyed tracker talking quietly in a public room; focused and gently amused, conversational."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Mina Arata\nI’ve made the call. You can check your transponder with Free Settlers.",
+    "line": "I’ve made the call. You can check your transponder with Free Settlers.",
+    "speaker": "Mina Arata",
+    "text": "I’ve made the call. You can check your transponder with Free Settlers.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Mina Arata",
+      "slot": 847946156,
+      "direction": "A woman in her early thirties. Clear midrange voice, relaxed Japanese American English. A sharp-eyed tracker talking quietly in a public room; focused and gently amused, conversational."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Mina Arata\nI’ve made the call. You can check your transponder with Warrant Guild.",
+    "line": "I’ve made the call. You can check your transponder with Warrant Guild.",
+    "speaker": "Mina Arata",
+    "text": "I’ve made the call. You can check your transponder with Warrant Guild.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Mina Arata",
+      "slot": 847946156,
+      "direction": "A woman in her early thirties. Clear midrange voice, relaxed Japanese American English. A sharp-eyed tracker talking quietly in a public room; focused and gently amused, conversational."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Mina Arata\nCome back with the full amount and we can finish the deal.",
+    "line": "Come back with the full amount and we can finish the deal.",
+    "speaker": "Mina Arata",
+    "text": "Come back with the full amount and we can finish the deal.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Mina Arata",
+      "slot": 847946156,
+      "direction": "A woman in her early thirties. Clear midrange voice, relaxed Japanese American English. A sharp-eyed tracker talking quietly in a public room; focused and gently amused, conversational."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Isla Corven\nI had three crates of filters when I left the ship. I’ve traded two before I’ve even ordered a drink.",
+    "line": "I had three crates of filters when I left the ship. I’ve traded two before I’ve even ordered a drink.",
+    "speaker": "Isla Corven",
+    "text": "I had three crates of filters when I left the ship. I’ve traded two before I’ve even ordered a drink.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.03,
+      "pitch": 0.98,
+      "id": "Isla Corven",
+      "slot": 819168122,
+      "direction": "A woman in her early fifties. Low smoky alto, natural Scottish English. A quartermaster talking openly to someone beside her. She speaks with the patient assurance of someone who counts every crate."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Isla Corven\nVeil-17 is where we break the seal on artifact cargo. The eastern cloud has the passage. A crate with a jade chalk mark goes through a second fence aboard the liner.",
+    "line": "Veil-17 is where we break the seal on artifact cargo. The eastern cloud has the passage. A crate with a jade chalk mark goes through a second fence aboard the liner.",
+    "speaker": "Isla Corven",
+    "text": "Veil-17 is where we break the seal on artifact cargo. The eastern cloud has the passage. A crate with a jade chalk mark goes through a second fence aboard the liner.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.03,
+      "pitch": 0.98,
+      "id": "Isla Corven",
+      "slot": 819168122,
+      "direction": "A woman in her early fifties. Low smoky alto, natural Scottish English. A quartermaster talking openly to someone beside her. She speaks with the patient assurance of someone who counts every crate."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Isla Corven\nThose little figures in the southern cloud fed my grandparents. Leave them for the crews with a claim, or be ready to explain what they’re doing in your hold.",
+    "line": "Those little figures in the southern cloud fed my grandparents. Leave them for the crews with a claim, or be ready to explain what they’re doing in your hold.",
+    "speaker": "Isla Corven",
+    "text": "Those little figures in the southern cloud fed my grandparents. Leave them for the crews with a claim, or be ready to explain what they’re doing in your hold.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.03,
+      "pitch": 0.98,
+      "id": "Isla Corven",
+      "slot": 819168122,
+      "direction": "A woman in her early fifties. Low smoky alto, natural Scottish English. A quartermaster talking openly to someone beside her. She speaks with the patient assurance of someone who counts every crate."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Isla Corven\nYou’ll find our way home under the southern cloud. Hailing before you enter is polite. Getting an answer before you enter is wise.",
+    "line": "You’ll find our way home under the southern cloud. Hailing before you enter is polite. Getting an answer before you enter is wise.",
+    "speaker": "Isla Corven",
+    "text": "You’ll find our way home under the southern cloud. Hailing before you enter is polite. Getting an answer before you enter is wise.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.03,
+      "pitch": 0.98,
+      "id": "Isla Corven",
+      "slot": 819168122,
+      "direction": "A woman in her early fifties. Low smoky alto, natural Scottish English. A quartermaster talking openly to someone beside her. She speaks with the patient assurance of someone who counts every crate."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Isla Corven\nWe buy enough food here to fill a tender. The council wants growing domes of its own. Somebody still has to teach us to keep a tomato alive.",
+    "line": "We buy enough food here to fill a tender. The council wants growing domes of its own. Somebody still has to teach us to keep a tomato alive.",
+    "speaker": "Isla Corven",
+    "text": "We buy enough food here to fill a tender. The council wants growing domes of its own. Somebody still has to teach us to keep a tomato alive.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.03,
+      "pitch": 0.98,
+      "id": "Isla Corven",
+      "slot": 819168122,
+      "direction": "A woman in her early fifties. Low smoky alto, natural Scottish English. A quartermaster talking openly to someone beside her. She speaks with the patient assurance of someone who counts every crate."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Isla Corven\nSee the fine marks on that cylinder? Directorate tooling. The scrappers bring our yard engine seals from the same shops. I can give you the yard’s name.",
+    "line": "See the fine marks on that cylinder? Directorate tooling. The scrappers bring our yard engine seals from the same shops. I can give you the yard’s name.",
+    "speaker": "Isla Corven",
+    "text": "See the fine marks on that cylinder? Directorate tooling. The scrappers bring our yard engine seals from the same shops. I can give you the yard’s name.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.03,
+      "pitch": 0.98,
+      "id": "Isla Corven",
+      "slot": 819168122,
+      "direction": "A woman in her early fifties. Low smoky alto, natural Scottish English. A quartermaster talking openly to someone beside her. She speaks with the patient assurance of someone who counts every crate."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Isla Corven\nI’ve still got both my sons’ launch tags. One went down on a Legion run. The other followed a faulty range reading on his proving flight. I check my instruments twice.",
+    "line": "I’ve still got both my sons’ launch tags. One went down on a Legion run. The other followed a faulty range reading on his proving flight. I check my instruments twice.",
+    "speaker": "Isla Corven",
+    "text": "I’ve still got both my sons’ launch tags. One went down on a Legion run. The other followed a faulty range reading on his proving flight. I check my instruments twice.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.03,
+      "pitch": 0.98,
+      "id": "Isla Corven",
+      "slot": 819168122,
+      "direction": "A woman in her early fifties. Low smoky alto, natural Scottish English. A quartermaster talking openly to someone beside her. She speaks with the patient assurance of someone who counts every crate."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Isla Corven\nA lone hauler has to cross a lot of empty sky before the harbor watch can read its number. I’d keep that cargo manifest folded if I were you.",
+    "line": "A lone hauler has to cross a lot of empty sky before the harbor watch can read its number. I’d keep that cargo manifest folded if I were you.",
+    "speaker": "Isla Corven",
+    "text": "A lone hauler has to cross a lot of empty sky before the harbor watch can read its number. I’d keep that cargo manifest folded if I were you.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.03,
+      "pitch": 0.98,
+      "id": "Isla Corven",
+      "slot": 819168122,
+      "direction": "A woman in her early fifties. Low smoky alto, natural Scottish English. A quartermaster talking openly to someone beside her. She speaks with the patient assurance of someone who counts every crate."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Isla Corven\nHouse rule here. If I recognize a hunter who’s shot at me, he can finish his drink. Once he clears the traffic lights, he has to watch behind him again.",
+    "line": "House rule here. If I recognize a hunter who’s shot at me, he can finish his drink. Once he clears the traffic lights, he has to watch behind him again.",
+    "speaker": "Isla Corven",
+    "text": "House rule here. If I recognize a hunter who’s shot at me, he can finish his drink. Once he clears the traffic lights, he has to watch behind him again.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.03,
+      "pitch": 0.98,
+      "id": "Isla Corven",
+      "slot": 819168122,
+      "direction": "A woman in her early fifties. Low smoky alto, natural Scottish English. A quartermaster talking openly to someone beside her. She speaks with the patient assurance of someone who counts every crate."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Isla Corven\nGood to see you again.",
+    "line": "Good to see you again.",
+    "speaker": "Isla Corven",
+    "text": "Good to see you again.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.03,
+      "pitch": 0.98,
+      "id": "Isla Corven",
+      "slot": 819168122,
+      "direction": "A woman in her early fifties. Low smoky alto, natural Scottish English. A quartermaster talking openly to someone beside her. She speaks with the patient assurance of someone who counts every crate."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Isla Corven\nYou fly with people I don’t trust. Find another seat.",
+    "line": "You fly with people I don’t trust. Find another seat.",
+    "speaker": "Isla Corven",
+    "text": "You fly with people I don’t trust. Find another seat.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.03,
+      "pitch": 0.98,
+      "id": "Isla Corven",
+      "slot": 819168122,
+      "direction": "A woman in her early fifties. Low smoky alto, natural Scottish English. A quartermaster talking openly to someone beside her. She speaks with the patient assurance of someone who counts every crate."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Isla Corven\nI remember you. We still have nothing to discuss.",
+    "line": "I remember you. We still have nothing to discuss.",
+    "speaker": "Isla Corven",
+    "text": "I remember you. We still have nothing to discuss.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.03,
+      "pitch": 0.98,
+      "id": "Isla Corven",
+      "slot": 819168122,
+      "direction": "A woman in her early fifties. Low smoky alto, natural Scottish English. A quartermaster talking openly to someone beside her. She speaks with the patient assurance of someone who counts every crate."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Isla Corven\nI’ve made the call. You can check your transponder with Privateers.",
+    "line": "I’ve made the call. You can check your transponder with Privateers.",
+    "speaker": "Isla Corven",
+    "text": "I’ve made the call. You can check your transponder with Privateers.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.03,
+      "pitch": 0.98,
+      "id": "Isla Corven",
+      "slot": 819168122,
+      "direction": "A woman in her early fifties. Low smoky alto, natural Scottish English. A quartermaster talking openly to someone beside her. She speaks with the patient assurance of someone who counts every crate."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Isla Corven\nI’ve made the call. You can check your transponder with Free Settlers.",
+    "line": "I’ve made the call. You can check your transponder with Free Settlers.",
+    "speaker": "Isla Corven",
+    "text": "I’ve made the call. You can check your transponder with Free Settlers.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.03,
+      "pitch": 0.98,
+      "id": "Isla Corven",
+      "slot": 819168122,
+      "direction": "A woman in her early fifties. Low smoky alto, natural Scottish English. A quartermaster talking openly to someone beside her. She speaks with the patient assurance of someone who counts every crate."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Isla Corven\nCome back with the full amount and we can finish the deal.",
+    "line": "Come back with the full amount and we can finish the deal.",
+    "speaker": "Isla Corven",
+    "text": "Come back with the full amount and we can finish the deal.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.03,
+      "pitch": 0.98,
+      "id": "Isla Corven",
+      "slot": 819168122,
+      "direction": "A woman in her early fifties. Low smoky alto, natural Scottish English. A quartermaster talking openly to someone beside her. She speaks with the patient assurance of someone who counts every crate."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Leda Varo\nThat seat rocks on one foot. Tuck this coaster under it. There. Now we can talk.",
+    "line": "That seat rocks on one foot. Tuck this coaster under it. There. Now we can talk.",
+    "speaker": "Leda Varo",
+    "text": "That seat rocks on one foot. Tuck this coaster under it. There. Now we can talk.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Leda Varo",
+      "slot": 1367893074,
+      "direction": "A woman in her late twenties with a light clear speaking voice. South London English, a quick practical rhythm. An off-duty pilot making room at her table; give the short phrases their own breath."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Leda Varo\nVeil-17 is where we break the seal on artifact cargo. The eastern cloud has the passage. A crate with a jade chalk mark goes through a second fence aboard the liner.",
+    "line": "Veil-17 is where we break the seal on artifact cargo. The eastern cloud has the passage. A crate with a jade chalk mark goes through a second fence aboard the liner.",
+    "speaker": "Leda Varo",
+    "text": "Veil-17 is where we break the seal on artifact cargo. The eastern cloud has the passage. A crate with a jade chalk mark goes through a second fence aboard the liner.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Leda Varo",
+      "slot": 1367893074,
+      "direction": "A woman in her late twenties with a light clear speaking voice. South London English, a quick practical rhythm. An off-duty pilot making room at her table; give the short phrases their own breath."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Leda Varo\nThose little figures in the southern cloud fed my grandparents. Leave them for the crews with a claim, or be ready to explain what they’re doing in your hold.",
+    "line": "Those little figures in the southern cloud fed my grandparents. Leave them for the crews with a claim, or be ready to explain what they’re doing in your hold.",
+    "speaker": "Leda Varo",
+    "text": "Those little figures in the southern cloud fed my grandparents. Leave them for the crews with a claim, or be ready to explain what they’re doing in your hold.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Leda Varo",
+      "slot": 1367893074,
+      "direction": "A woman in her late twenties with a light clear speaking voice. South London English, a quick practical rhythm. An off-duty pilot making room at her table; give the short phrases their own breath."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Leda Varo\nYou’ll find our way home under the southern cloud. Hailing before you enter is polite. Getting an answer before you enter is wise.",
+    "line": "You’ll find our way home under the southern cloud. Hailing before you enter is polite. Getting an answer before you enter is wise.",
+    "speaker": "Leda Varo",
+    "text": "You’ll find our way home under the southern cloud. Hailing before you enter is polite. Getting an answer before you enter is wise.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Leda Varo",
+      "slot": 1367893074,
+      "direction": "A woman in her late twenties with a light clear speaking voice. South London English, a quick practical rhythm. An off-duty pilot making room at her table; give the short phrases their own breath."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Leda Varo\nWe buy enough food here to fill a tender. The council wants growing domes of its own. Somebody still has to teach us to keep a tomato alive.",
+    "line": "We buy enough food here to fill a tender. The council wants growing domes of its own. Somebody still has to teach us to keep a tomato alive.",
+    "speaker": "Leda Varo",
+    "text": "We buy enough food here to fill a tender. The council wants growing domes of its own. Somebody still has to teach us to keep a tomato alive.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Leda Varo",
+      "slot": 1367893074,
+      "direction": "A woman in her late twenties with a light clear speaking voice. South London English, a quick practical rhythm. An off-duty pilot making room at her table; give the short phrases their own breath."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Leda Varo\nSee the fine marks on that cylinder? Directorate tooling. The scrappers bring our yard engine seals from the same shops. I can give you the yard’s name.",
+    "line": "See the fine marks on that cylinder? Directorate tooling. The scrappers bring our yard engine seals from the same shops. I can give you the yard’s name.",
+    "speaker": "Leda Varo",
+    "text": "See the fine marks on that cylinder? Directorate tooling. The scrappers bring our yard engine seals from the same shops. I can give you the yard’s name.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Leda Varo",
+      "slot": 1367893074,
+      "direction": "A woman in her late twenties with a light clear speaking voice. South London English, a quick practical rhythm. An off-duty pilot making room at her table; give the short phrases their own breath."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Leda Varo\nI’ve still got both my sons’ launch tags. One went down on a Legion run. The other followed a faulty range reading on his proving flight. I check my instruments twice.",
+    "line": "I’ve still got both my sons’ launch tags. One went down on a Legion run. The other followed a faulty range reading on his proving flight. I check my instruments twice.",
+    "speaker": "Leda Varo",
+    "text": "I’ve still got both my sons’ launch tags. One went down on a Legion run. The other followed a faulty range reading on his proving flight. I check my instruments twice.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Leda Varo",
+      "slot": 1367893074,
+      "direction": "A woman in her late twenties with a light clear speaking voice. South London English, a quick practical rhythm. An off-duty pilot making room at her table; give the short phrases their own breath."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Leda Varo\nA lone hauler has to cross a lot of empty sky before the harbor watch can read its number. I’d keep that cargo manifest folded if I were you.",
+    "line": "A lone hauler has to cross a lot of empty sky before the harbor watch can read its number. I’d keep that cargo manifest folded if I were you.",
+    "speaker": "Leda Varo",
+    "text": "A lone hauler has to cross a lot of empty sky before the harbor watch can read its number. I’d keep that cargo manifest folded if I were you.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Leda Varo",
+      "slot": 1367893074,
+      "direction": "A woman in her late twenties with a light clear speaking voice. South London English, a quick practical rhythm. An off-duty pilot making room at her table; give the short phrases their own breath."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Leda Varo\nHouse rule here. If I recognize a hunter who’s shot at me, he can finish his drink. Once he clears the traffic lights, he has to watch behind him again.",
+    "line": "House rule here. If I recognize a hunter who’s shot at me, he can finish his drink. Once he clears the traffic lights, he has to watch behind him again.",
+    "speaker": "Leda Varo",
+    "text": "House rule here. If I recognize a hunter who’s shot at me, he can finish his drink. Once he clears the traffic lights, he has to watch behind him again.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Leda Varo",
+      "slot": 1367893074,
+      "direction": "A woman in her late twenties with a light clear speaking voice. South London English, a quick practical rhythm. An off-duty pilot making room at her table; give the short phrases their own breath."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Leda Varo\nGood to see you again.",
+    "line": "Good to see you again.",
+    "speaker": "Leda Varo",
+    "text": "Good to see you again.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Leda Varo",
+      "slot": 1367893074,
+      "direction": "A woman in her late twenties with a light clear speaking voice. South London English, a quick practical rhythm. An off-duty pilot making room at her table; give the short phrases their own breath."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Leda Varo\nYou fly with people I don’t trust. Find another seat.",
+    "line": "You fly with people I don’t trust. Find another seat.",
+    "speaker": "Leda Varo",
+    "text": "You fly with people I don’t trust. Find another seat.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Leda Varo",
+      "slot": 1367893074,
+      "direction": "A woman in her late twenties with a light clear speaking voice. South London English, a quick practical rhythm. An off-duty pilot making room at her table; give the short phrases their own breath."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Leda Varo\nI remember you. We still have nothing to discuss.",
+    "line": "I remember you. We still have nothing to discuss.",
+    "speaker": "Leda Varo",
+    "text": "I remember you. We still have nothing to discuss.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Leda Varo",
+      "slot": 1367893074,
+      "direction": "A woman in her late twenties with a light clear speaking voice. South London English, a quick practical rhythm. An off-duty pilot making room at her table; give the short phrases their own breath."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Leda Varo\nI’ve made the call. You can check your transponder with Privateers.",
+    "line": "I’ve made the call. You can check your transponder with Privateers.",
+    "speaker": "Leda Varo",
+    "text": "I’ve made the call. You can check your transponder with Privateers.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Leda Varo",
+      "slot": 1367893074,
+      "direction": "A woman in her late twenties with a light clear speaking voice. South London English, a quick practical rhythm. An off-duty pilot making room at her table; give the short phrases their own breath."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Leda Varo\nI’ve made the call. You can check your transponder with Free Settlers.",
+    "line": "I’ve made the call. You can check your transponder with Free Settlers.",
+    "speaker": "Leda Varo",
+    "text": "I’ve made the call. You can check your transponder with Free Settlers.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Leda Varo",
+      "slot": 1367893074,
+      "direction": "A woman in her late twenties with a light clear speaking voice. South London English, a quick practical rhythm. An off-duty pilot making room at her table; give the short phrases their own breath."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Leda Varo\nCome back with the full amount and we can finish the deal.",
+    "line": "Come back with the full amount and we can finish the deal.",
+    "speaker": "Leda Varo",
+    "text": "Come back with the full amount and we can finish the deal.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Leda Varo",
+      "slot": 1367893074,
+      "direction": "A woman in her late twenties with a light clear speaking voice. South London English, a quick practical rhythm. An off-duty pilot making room at her table; give the short phrases their own breath."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Tomas Rell\nYou can hear an outbound tug through this wall. It rattles the glass before the board even calls its slot.",
+    "line": "You can hear an outbound tug through this wall. It rattles the glass before the board even calls its slot.",
+    "speaker": "Tomas Rell",
+    "text": "You can hear an outbound tug through this wall. It rattles the glass before the board even calls its slot.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 0.94,
+      "id": "Tomas Rell",
+      "slot": 2114510031,
+      "direction": "A man in his late fifties. Broad soft bass, a slight southern Spanish accent in fluent English. A deck chief talking across a table, quiet and absorbed in the thing he can hear beyond the wall."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Tomas Rell\nVeil-17 is where we break the seal on artifact cargo. The eastern cloud has the passage. A crate with a jade chalk mark goes through a second fence aboard the liner.",
+    "line": "Veil-17 is where we break the seal on artifact cargo. The eastern cloud has the passage. A crate with a jade chalk mark goes through a second fence aboard the liner.",
+    "speaker": "Tomas Rell",
+    "text": "Veil-17 is where we break the seal on artifact cargo. The eastern cloud has the passage. A crate with a jade chalk mark goes through a second fence aboard the liner.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 0.94,
+      "id": "Tomas Rell",
+      "slot": 2114510031,
+      "direction": "A man in his late fifties. Broad soft bass, a slight southern Spanish accent in fluent English. A deck chief talking across a table, quiet and absorbed in the thing he can hear beyond the wall."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Tomas Rell\nThose little figures in the southern cloud fed my grandparents. Leave them for the crews with a claim, or be ready to explain what they’re doing in your hold.",
+    "line": "Those little figures in the southern cloud fed my grandparents. Leave them for the crews with a claim, or be ready to explain what they’re doing in your hold.",
+    "speaker": "Tomas Rell",
+    "text": "Those little figures in the southern cloud fed my grandparents. Leave them for the crews with a claim, or be ready to explain what they’re doing in your hold.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 0.94,
+      "id": "Tomas Rell",
+      "slot": 2114510031,
+      "direction": "A man in his late fifties. Broad soft bass, a slight southern Spanish accent in fluent English. A deck chief talking across a table, quiet and absorbed in the thing he can hear beyond the wall."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Tomas Rell\nYou’ll find our way home under the southern cloud. Hailing before you enter is polite. Getting an answer before you enter is wise.",
+    "line": "You’ll find our way home under the southern cloud. Hailing before you enter is polite. Getting an answer before you enter is wise.",
+    "speaker": "Tomas Rell",
+    "text": "You’ll find our way home under the southern cloud. Hailing before you enter is polite. Getting an answer before you enter is wise.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 0.94,
+      "id": "Tomas Rell",
+      "slot": 2114510031,
+      "direction": "A man in his late fifties. Broad soft bass, a slight southern Spanish accent in fluent English. A deck chief talking across a table, quiet and absorbed in the thing he can hear beyond the wall."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Tomas Rell\nWe buy enough food here to fill a tender. The council wants growing domes of its own. Somebody still has to teach us to keep a tomato alive.",
+    "line": "We buy enough food here to fill a tender. The council wants growing domes of its own. Somebody still has to teach us to keep a tomato alive.",
+    "speaker": "Tomas Rell",
+    "text": "We buy enough food here to fill a tender. The council wants growing domes of its own. Somebody still has to teach us to keep a tomato alive.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 0.94,
+      "id": "Tomas Rell",
+      "slot": 2114510031,
+      "direction": "A man in his late fifties. Broad soft bass, a slight southern Spanish accent in fluent English. A deck chief talking across a table, quiet and absorbed in the thing he can hear beyond the wall."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Tomas Rell\nSee the fine marks on that cylinder? Directorate tooling. The scrappers bring our yard engine seals from the same shops. I can give you the yard’s name.",
+    "line": "See the fine marks on that cylinder? Directorate tooling. The scrappers bring our yard engine seals from the same shops. I can give you the yard’s name.",
+    "speaker": "Tomas Rell",
+    "text": "See the fine marks on that cylinder? Directorate tooling. The scrappers bring our yard engine seals from the same shops. I can give you the yard’s name.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 0.94,
+      "id": "Tomas Rell",
+      "slot": 2114510031,
+      "direction": "A man in his late fifties. Broad soft bass, a slight southern Spanish accent in fluent English. A deck chief talking across a table, quiet and absorbed in the thing he can hear beyond the wall."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Tomas Rell\nA lone hauler has to cross a lot of empty sky before the harbor watch can read its number. I’d keep that cargo manifest folded if I were you.",
+    "line": "A lone hauler has to cross a lot of empty sky before the harbor watch can read its number. I’d keep that cargo manifest folded if I were you.",
+    "speaker": "Tomas Rell",
+    "text": "A lone hauler has to cross a lot of empty sky before the harbor watch can read its number. I’d keep that cargo manifest folded if I were you.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 0.94,
+      "id": "Tomas Rell",
+      "slot": 2114510031,
+      "direction": "A man in his late fifties. Broad soft bass, a slight southern Spanish accent in fluent English. A deck chief talking across a table, quiet and absorbed in the thing he can hear beyond the wall."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Tomas Rell\nHouse rule here. If I recognize a hunter who’s shot at me, he can finish his drink. Once he clears the traffic lights, he has to watch behind him again.",
+    "line": "House rule here. If I recognize a hunter who’s shot at me, he can finish his drink. Once he clears the traffic lights, he has to watch behind him again.",
+    "speaker": "Tomas Rell",
+    "text": "House rule here. If I recognize a hunter who’s shot at me, he can finish his drink. Once he clears the traffic lights, he has to watch behind him again.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 0.94,
+      "id": "Tomas Rell",
+      "slot": 2114510031,
+      "direction": "A man in his late fifties. Broad soft bass, a slight southern Spanish accent in fluent English. A deck chief talking across a table, quiet and absorbed in the thing he can hear beyond the wall."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Tomas Rell\nGood to see you again.",
+    "line": "Good to see you again.",
+    "speaker": "Tomas Rell",
+    "text": "Good to see you again.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 0.94,
+      "id": "Tomas Rell",
+      "slot": 2114510031,
+      "direction": "A man in his late fifties. Broad soft bass, a slight southern Spanish accent in fluent English. A deck chief talking across a table, quiet and absorbed in the thing he can hear beyond the wall."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Tomas Rell\nYou fly with people I don’t trust. Find another seat.",
+    "line": "You fly with people I don’t trust. Find another seat.",
+    "speaker": "Tomas Rell",
+    "text": "You fly with people I don’t trust. Find another seat.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 0.94,
+      "id": "Tomas Rell",
+      "slot": 2114510031,
+      "direction": "A man in his late fifties. Broad soft bass, a slight southern Spanish accent in fluent English. A deck chief talking across a table, quiet and absorbed in the thing he can hear beyond the wall."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Tomas Rell\nI remember you. We still have nothing to discuss.",
+    "line": "I remember you. We still have nothing to discuss.",
+    "speaker": "Tomas Rell",
+    "text": "I remember you. We still have nothing to discuss.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 0.94,
+      "id": "Tomas Rell",
+      "slot": 2114510031,
+      "direction": "A man in his late fifties. Broad soft bass, a slight southern Spanish accent in fluent English. A deck chief talking across a table, quiet and absorbed in the thing he can hear beyond the wall."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Tomas Rell\nI’ve made the call. You can check your transponder with Privateers.",
+    "line": "I’ve made the call. You can check your transponder with Privateers.",
+    "speaker": "Tomas Rell",
+    "text": "I’ve made the call. You can check your transponder with Privateers.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 0.94,
+      "id": "Tomas Rell",
+      "slot": 2114510031,
+      "direction": "A man in his late fifties. Broad soft bass, a slight southern Spanish accent in fluent English. A deck chief talking across a table, quiet and absorbed in the thing he can hear beyond the wall."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Tomas Rell\nI’ve made the call. You can check your transponder with Free Settlers.",
+    "line": "I’ve made the call. You can check your transponder with Free Settlers.",
+    "speaker": "Tomas Rell",
+    "text": "I’ve made the call. You can check your transponder with Free Settlers.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 0.94,
+      "id": "Tomas Rell",
+      "slot": 2114510031,
+      "direction": "A man in his late fifties. Broad soft bass, a slight southern Spanish accent in fluent English. A deck chief talking across a table, quiet and absorbed in the thing he can hear beyond the wall."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Tomas Rell\nCome back with the full amount and we can finish the deal.",
+    "line": "Come back with the full amount and we can finish the deal.",
+    "speaker": "Tomas Rell",
+    "text": "Come back with the full amount and we can finish the deal.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 0.94,
+      "id": "Tomas Rell",
+      "slot": 2114510031,
+      "direction": "A man in his late fifties. Broad soft bass, a slight southern Spanish accent in fluent English. A deck chief talking across a table, quiet and absorbed in the thing he can hear beyond the wall."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Ansel Vale\nI used to spend shore leave looking out those windows for my ship. Funny how long it takes to stop doing that.",
+    "line": "I used to spend shore leave looking out those windows for my ship. Funny how long it takes to stop doing that.",
+    "speaker": "Ansel Vale",
+    "text": "I used to spend shore leave looking out those windows for my ship. Funny how long it takes to stop doing that.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Ansel Vale",
+      "slot": 4282439895,
+      "direction": "A man in his early forties, a light ringing tenor. Conversational New Zealand English. A surveyor talking to a new arrival. Thoughtful and unhurried; a memory crosses his mind as he speaks."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Ansel Vale\nOur greenhouse shifts start before the docks wake up. By breakfast the freight crews have boxed the first crop for Veil-17 and Rift-41.",
+    "line": "Our greenhouse shifts start before the docks wake up. By breakfast the freight crews have boxed the first crop for Veil-17 and Rift-41.",
+    "speaker": "Ansel Vale",
+    "text": "Our greenhouse shifts start before the docks wake up. By breakfast the freight crews have boxed the first crop for Veil-17 and Rift-41.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Ansel Vale",
+      "slot": 4282439895,
+      "direction": "A man in his early forties, a light ringing tenor. Conversational New Zealand English. A surveyor talking to a new arrival. Thoughtful and unhurried; a memory crosses his mind as he speaks."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Ansel Vale\nHalf the drives around this table would be waiting on parts without the scrappers. Their last tug brought seal kits and a whole pallet of kettles.",
+    "line": "Half the drives around this table would be waiting on parts without the scrappers. Their last tug brought seal kits and a whole pallet of kettles.",
+    "speaker": "Ansel Vale",
+    "text": "Half the drives around this table would be waiting on parts without the scrappers. Their last tug brought seal kits and a whole pallet of kettles.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Ansel Vale",
+      "slot": 4282439895,
+      "direction": "A man in his early forties, a light ringing tenor. Conversational New Zealand English. A surveyor talking to a new arrival. Thoughtful and unhurried; a memory crosses his mind as he speaks."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Ansel Vale\nThe medical port buys our sealed specimens and polymers. On the way back we give its medicines a whole refrigerated locker, even on a short run.",
+    "line": "The medical port buys our sealed specimens and polymers. On the way back we give its medicines a whole refrigerated locker, even on a short run.",
+    "speaker": "Ansel Vale",
+    "text": "The medical port buys our sealed specimens and polymers. On the way back we give its medicines a whole refrigerated locker, even on a short run.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Ansel Vale",
+      "slot": 4282439895,
+      "direction": "A man in his early forties, a light ringing tenor. Conversational New Zealand English. A surveyor talking to a new arrival. Thoughtful and unhurried; a memory crosses his mind as he speaks."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Ansel Vale\nRift-41 got fertilizer through when one of our harvests went bad. Next time they need hose couplings or a warm berth we’ll remember who showed up.",
+    "line": "Rift-41 got fertilizer through when one of our harvests went bad. Next time they need hose couplings or a warm berth we’ll remember who showed up.",
+    "speaker": "Ansel Vale",
+    "text": "Rift-41 got fertilizer through when one of our harvests went bad. Next time they need hose couplings or a warm berth we’ll remember who showed up.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Ansel Vale",
+      "slot": 4282439895,
+      "direction": "A man in his early forties, a light ringing tenor. Conversational New Zealand English. A surveyor talking to a new arrival. Thoughtful and unhurried; a memory crosses his mind as he speaks."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Ansel Vale\nPeople ask me where the Privateer passage opens. I tell them our clocks skip in the southern cloud. Take the hint.",
+    "line": "People ask me where the Privateer passage opens. I tell them our clocks skip in the southern cloud. Take the hint.",
+    "speaker": "Ansel Vale",
+    "text": "People ask me where the Privateer passage opens. I tell them our clocks skip in the southern cloud. Take the hint.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Ansel Vale",
+      "slot": 4282439895,
+      "direction": "A man in his early forties, a light ringing tenor. Conversational New Zealand English. A surveyor talking to a new arrival. Thoughtful and unhurried; a memory crosses his mind as he speaks."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Ansel Vale\nThe artifacts on those scopes already have owners. One of our crews brought a piece home once. It cost them a month’s freight just getting it back where it belonged.",
+    "line": "The artifacts on those scopes already have owners. One of our crews brought a piece home once. It cost them a month’s freight just getting it back where it belonged.",
+    "speaker": "Ansel Vale",
+    "text": "The artifacts on those scopes already have owners. One of our crews brought a piece home once. It cost them a month’s freight just getting it back where it belonged.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Ansel Vale",
+      "slot": 4282439895,
+      "direction": "A man in his early forties, a light ringing tenor. Conversational New Zealand English. A surveyor talking to a new arrival. Thoughtful and unhurried; a memory crosses his mind as he speaks."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Ansel Vale\nGood to see you again.",
+    "line": "Good to see you again.",
+    "speaker": "Ansel Vale",
+    "text": "Good to see you again.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Ansel Vale",
+      "slot": 4282439895,
+      "direction": "A man in his early forties, a light ringing tenor. Conversational New Zealand English. A surveyor talking to a new arrival. Thoughtful and unhurried; a memory crosses his mind as he speaks."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Ansel Vale\nYou fly with people I don’t trust. Find another seat.",
+    "line": "You fly with people I don’t trust. Find another seat.",
+    "speaker": "Ansel Vale",
+    "text": "You fly with people I don’t trust. Find another seat.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Ansel Vale",
+      "slot": 4282439895,
+      "direction": "A man in his early forties, a light ringing tenor. Conversational New Zealand English. A surveyor talking to a new arrival. Thoughtful and unhurried; a memory crosses his mind as he speaks."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Ansel Vale\nI remember you. We still have nothing to discuss.",
+    "line": "I remember you. We still have nothing to discuss.",
+    "speaker": "Ansel Vale",
+    "text": "I remember you. We still have nothing to discuss.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Ansel Vale",
+      "slot": 4282439895,
+      "direction": "A man in his early forties, a light ringing tenor. Conversational New Zealand English. A surveyor talking to a new arrival. Thoughtful and unhurried; a memory crosses his mind as he speaks."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Ansel Vale\nYou already have these coordinates.",
+    "line": "You already have these coordinates.",
+    "speaker": "Ansel Vale",
+    "text": "You already have these coordinates.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Ansel Vale",
+      "slot": 4282439895,
+      "direction": "A man in his early forties, a light ringing tenor. Conversational New Zealand English. A surveyor talking to a new arrival. Thoughtful and unhurried; a memory crosses his mind as he speaks."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Ansel Vale\nThere. The exact approach is on your nav map now.",
+    "line": "There. The exact approach is on your nav map now.",
+    "speaker": "Ansel Vale",
+    "text": "There. The exact approach is on your nav map now.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Ansel Vale",
+      "slot": 4282439895,
+      "direction": "A man in his early forties, a light ringing tenor. Conversational New Zealand English. A surveyor talking to a new arrival. Thoughtful and unhurried; a memory crosses his mind as he speaks."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Ansel Vale\nCome back with the full amount and we can finish the deal.",
+    "line": "Come back with the full amount and we can finish the deal.",
+    "speaker": "Ansel Vale",
+    "text": "Come back with the full amount and we can finish the deal.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Ansel Vale",
+      "slot": 4282439895,
+      "direction": "A man in his early forties, a light ringing tenor. Conversational New Zealand English. A surveyor talking to a new arrival. Thoughtful and unhurried; a memory crosses his mind as he speaks."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Daro Keene\nYou can tell the greenhouse crew by the soil in their cuffs. Best smell in the place when they get off shift.",
+    "line": "You can tell the greenhouse crew by the soil in their cuffs. Best smell in the place when they get off shift.",
+    "speaker": "Daro Keene",
+    "text": "You can tell the greenhouse crew by the soil in their cuffs. Best smell in the place when they get off shift.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1,
+      "pitch": 1.0999999999999999,
+      "id": "Daro Keene",
+      "slot": 2121609500,
+      "direction": "A man in his mid thirties with a soft baritone and an easy Louisiana accent. A freight pilot at the end of his shift, speaking warmly about the people he works with. Intimate and conversational."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Daro Keene\nOur greenhouse shifts start before the docks wake up. By breakfast the freight crews have boxed the first crop for Veil-17 and Rift-41.",
+    "line": "Our greenhouse shifts start before the docks wake up. By breakfast the freight crews have boxed the first crop for Veil-17 and Rift-41.",
+    "speaker": "Daro Keene",
+    "text": "Our greenhouse shifts start before the docks wake up. By breakfast the freight crews have boxed the first crop for Veil-17 and Rift-41.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1,
+      "pitch": 1.0999999999999999,
+      "id": "Daro Keene",
+      "slot": 2121609500,
+      "direction": "A man in his mid thirties with a soft baritone and an easy Louisiana accent. A freight pilot at the end of his shift, speaking warmly about the people he works with. Intimate and conversational."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Daro Keene\nHalf the drives around this table would be waiting on parts without the scrappers. Their last tug brought seal kits and a whole pallet of kettles.",
+    "line": "Half the drives around this table would be waiting on parts without the scrappers. Their last tug brought seal kits and a whole pallet of kettles.",
+    "speaker": "Daro Keene",
+    "text": "Half the drives around this table would be waiting on parts without the scrappers. Their last tug brought seal kits and a whole pallet of kettles.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1,
+      "pitch": 1.0999999999999999,
+      "id": "Daro Keene",
+      "slot": 2121609500,
+      "direction": "A man in his mid thirties with a soft baritone and an easy Louisiana accent. A freight pilot at the end of his shift, speaking warmly about the people he works with. Intimate and conversational."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Daro Keene\nThe medical port buys our sealed specimens and polymers. On the way back we give its medicines a whole refrigerated locker, even on a short run.",
+    "line": "The medical port buys our sealed specimens and polymers. On the way back we give its medicines a whole refrigerated locker, even on a short run.",
+    "speaker": "Daro Keene",
+    "text": "The medical port buys our sealed specimens and polymers. On the way back we give its medicines a whole refrigerated locker, even on a short run.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1,
+      "pitch": 1.0999999999999999,
+      "id": "Daro Keene",
+      "slot": 2121609500,
+      "direction": "A man in his mid thirties with a soft baritone and an easy Louisiana accent. A freight pilot at the end of his shift, speaking warmly about the people he works with. Intimate and conversational."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Daro Keene\nRift-41 got fertilizer through when one of our harvests went bad. Next time they need hose couplings or a warm berth we’ll remember who showed up.",
+    "line": "Rift-41 got fertilizer through when one of our harvests went bad. Next time they need hose couplings or a warm berth we’ll remember who showed up.",
+    "speaker": "Daro Keene",
+    "text": "Rift-41 got fertilizer through when one of our harvests went bad. Next time they need hose couplings or a warm berth we’ll remember who showed up.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1,
+      "pitch": 1.0999999999999999,
+      "id": "Daro Keene",
+      "slot": 2121609500,
+      "direction": "A man in his mid thirties with a soft baritone and an easy Louisiana accent. A freight pilot at the end of his shift, speaking warmly about the people he works with. Intimate and conversational."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Daro Keene\nPeople ask me where the Privateer passage opens. I tell them our clocks skip in the southern cloud. Take the hint.",
+    "line": "People ask me where the Privateer passage opens. I tell them our clocks skip in the southern cloud. Take the hint.",
+    "speaker": "Daro Keene",
+    "text": "People ask me where the Privateer passage opens. I tell them our clocks skip in the southern cloud. Take the hint.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1,
+      "pitch": 1.0999999999999999,
+      "id": "Daro Keene",
+      "slot": 2121609500,
+      "direction": "A man in his mid thirties with a soft baritone and an easy Louisiana accent. A freight pilot at the end of his shift, speaking warmly about the people he works with. Intimate and conversational."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Daro Keene\nThe artifacts on those scopes already have owners. One of our crews brought a piece home once. It cost them a month’s freight just getting it back where it belonged.",
+    "line": "The artifacts on those scopes already have owners. One of our crews brought a piece home once. It cost them a month’s freight just getting it back where it belonged.",
+    "speaker": "Daro Keene",
+    "text": "The artifacts on those scopes already have owners. One of our crews brought a piece home once. It cost them a month’s freight just getting it back where it belonged.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1,
+      "pitch": 1.0999999999999999,
+      "id": "Daro Keene",
+      "slot": 2121609500,
+      "direction": "A man in his mid thirties with a soft baritone and an easy Louisiana accent. A freight pilot at the end of his shift, speaking warmly about the people he works with. Intimate and conversational."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Daro Keene\nGood to see you again.",
+    "line": "Good to see you again.",
+    "speaker": "Daro Keene",
+    "text": "Good to see you again.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1,
+      "pitch": 1.0999999999999999,
+      "id": "Daro Keene",
+      "slot": 2121609500,
+      "direction": "A man in his mid thirties with a soft baritone and an easy Louisiana accent. A freight pilot at the end of his shift, speaking warmly about the people he works with. Intimate and conversational."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Daro Keene\nYou fly with people I don’t trust. Find another seat.",
+    "line": "You fly with people I don’t trust. Find another seat.",
+    "speaker": "Daro Keene",
+    "text": "You fly with people I don’t trust. Find another seat.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1,
+      "pitch": 1.0999999999999999,
+      "id": "Daro Keene",
+      "slot": 2121609500,
+      "direction": "A man in his mid thirties with a soft baritone and an easy Louisiana accent. A freight pilot at the end of his shift, speaking warmly about the people he works with. Intimate and conversational."
+    },
+    "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Daro Keene\nI remember you. We still have nothing to discuss.",
+    "line": "I remember you. We still have nothing to discuss.",
+    "speaker": "Daro Keene",
+    "text": "I remember you. We still have nothing to discuss.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1,
+      "pitch": 1.0999999999999999,
+      "id": "Daro Keene",
+      "slot": 2121609500,
+      "direction": "A man in his mid thirties with a soft baritone and an easy Louisiana accent. A freight pilot at the end of his shift, speaking warmly about the people he works with. Intimate and conversational."
     },
     "scene": "quiet-hollow-bar"
   }

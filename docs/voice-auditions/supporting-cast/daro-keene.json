@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 2618434743,
+  "record": {
+    "key": "Daro Keene\nYou can tell the greenhouse crew by the soil in their cuffs. Best smell in the place when they get off shift.",
+    "line": "You can tell the greenhouse crew by the soil in their cuffs. Best smell in the place when they get off shift.",
+    "speaker": "Daro Keene",
+    "text": "You can tell the greenhouse crew by the soil in their cuffs. Best smell in the place when they get off shift.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1,
+      "pitch": 1.0999999999999999,
+      "id": "Daro Keene",
+      "slot": 2121609500,
+      "direction": "A man in his mid thirties with a soft baritone and an easy Louisiana accent. A freight pilot at the end of his shift, speaking warmly about the people he works with. Intimate and conversational."
+    },
+    "scene": "quiet-hollow-bar",
+    "audition_seed": 2618434743
+  }
+}

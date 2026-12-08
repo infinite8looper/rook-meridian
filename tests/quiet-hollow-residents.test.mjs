@@ -1,6 +1,30 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {readFileSync} from 'node:fs';
+import {basename} from 'node:path';
+import {createHash} from 'node:crypto';
 import {game} from '../scripts/play/seed-chapter.mjs';
+
+test('every resident introduction and assigned rumor has a shipped take from that person’s reference voice',()=>{
+ const {run}=game();
+ const people=run("quietResidents.map(p=>({name:p.name,clips:[p.intro,...p.rumors.map(([id])=>quietRumorLines[id])].map(line=>VoiceBank.clips[VoiceBank.key(line,p.name)])}))");
+ const recipes=JSON.parse(readFileSync('assets/voice-takes.json','utf8'));
+ const references=new Set();
+ for(const {name,clips} of people){
+  const slug=name.toLowerCase().replaceAll(' ','-');
+  const reference=readFileSync('docs/voice-auditions/supporting-cast/'+slug+'.mp3');
+  const hash=createHash('sha256').update(reference).digest('hex');
+  references.add(hash);
+  for(const clip of clips){
+   assert.ok(clip,name+' has an unrecorded line');
+   const recipe=recipes[basename(clip)];
+   assert.equal(recipe.speaker,name);
+   assert.equal(recipe.reference_sha256,hash);
+   assert.ok(readFileSync(clip).length>1000);
+  }
+ }
+ assert.equal(references.size,people.length);
+});
 
 function dock(){
  const {run}=game();

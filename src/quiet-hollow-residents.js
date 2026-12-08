@@ -18,6 +18,22 @@ const quietResidents=[
  {id:'ew0401_zoners002_m',name:'Daro Keene',role:'Freight pilot',faction:quietHost,rumors:quietStationRows,intro:'You can tell the greenhouse crew by the soil in their cuffs. Best smell in the place when they get off shift.'}
 ];
 const quietResidentById=new Map(quietResidents.map(person=>[person.id,person]));
+const residentReplies={
+ returning:'Good to see you again.',
+ coldFirst:'You fly with people I don’t trust. Find another seat.',
+ coldReturn:'I remember you. We still have nothing to discuss.',
+ mission:{
+  active:'Your assignment is still open. I’ll be here when the work is done.',
+  success:'I got the receipt. You brought that assignment in cleanly.',
+  failed:'The report came in. We lost that one.',
+  abandoned:'The watch sent your assignment back unsigned. I had to find another pilot.'
+ },
+ alreadyKnown:'You already have these coordinates.',
+ shortPayment:'Come back with the full amount and we can finish the deal.',
+ baseReport:'Your copy is on the base directory.',
+ coordinates:'There. The exact approach is on your nav map now.',
+ introduction:faction=>'I’ve made the call. You can check your transponder with '+DisplayNames.text(faction)+'.'
+};
 // Original floor X/Z in metres. Orientation is the native forward row (X,Z).
 const quietBarSeats={
  counter:[-5.665466,1.541412,.554862,.831942],
@@ -159,10 +175,10 @@ function quietTalk(resident){
  const person=residentRoom().byId.get(resident.id),visit=residentVisit(),book=(p.residentHistory??={}),people=(book[p.port]??={});
  const memory=(people[person.id]??={talks:0}),met=memory.talks++;
  visit.selected=person.id;delete visit.greeting;meetFaction(person.faction);
- let reply=met?'Good to see you again.':person.intro;
- if(!quietCanTalk(person))reply=met?'I remember you. We still have nothing to discuss.':'You fly with people I don’t trust. Find another seat.';
+ let reply=met?residentReplies.returning:person.intro;
+ if(!quietCanTalk(person))reply=met?residentReplies.coldReturn:residentReplies.coldFirst;
  else if(memory.pendingResult&&person.misn){
-  reply=({active:'Your assignment is still open. I’ll be here when the work is done.',success:'I got the receipt. You brought that assignment in cleanly.',failed:'The report came in. We lost that one.',abandoned:'The watch sent your assignment back unsigned. I had to find another pilot.'})[memory.pendingResult]||reply;
+  reply=residentReplies.mission[memory.pendingResult]||reply;
   if(memory.pendingResult!=='active')delete memory.pendingResult;
  }else if(resident.offer?.kind==='rumor'){
   const id=resident.offer.id;reply=residentRoom().lines[id];if(!met)visit.greeting=person.intro;
@@ -186,22 +202,23 @@ function quietAccept(resident){
   save();return;
  }
  if(offer.kind!=='bribe'&&offer.kind!=='knowledge')return;
- if(offer.kind==='knowledge'&&p.residentHeard?.[offer.id]){resident.offer=null;visit.reply='You already have these coordinates.';save();return}
- if(p.credits<offer.price){visit.reply='Come back with the full amount and we can finish the deal.';save();return}
+ function confirm(line){visit.reply=line;save();AudioDeck.playConversation(person.name,[line])}
+ if(offer.kind==='knowledge'&&p.residentHeard?.[offer.id]){resident.offer=null;confirm(residentReplies.alreadyKnown);return}
+ if(p.credits<offer.price){confirm(residentReplies.shortPayment);return}
  p.credits-=offer.price;
  if(offer.kind==='bribe'){
   changeReputation(offer.faction,offer.gain,'Introduction from '+person.name);
   if(p.dispatchRevision||p.arrivalStandings){p.dispatchRefresh=(p.dispatchRefresh||0)+1;boardSeed=p.dispatchRefresh;terminalJobs()}
-  visit.reply='I’ve made the call. You can check your transponder with '+DisplayNames.text(offer.faction)+'.';
+  visit.reply=residentReplies.introduction(offer.faction);
   log(person.name+' · '+offer.faction+' introduction · '+num(offer.price)+' cr');
  }else{
   (p.residentHeard??={})[offer.id]=true;quietReveal(offer.id);
   for(const other of quietOccupants())if(other.offer?.kind==='knowledge'&&other.offer.id===offer.id)other.offer=null;
   const report=hearthBaseReports[offer.id];
-  visit.reply=report?'Your copy is on the base directory.':'There. The exact approach is on your nav map now.';
+  visit.reply=report?residentReplies.baseReport:residentReplies.coordinates;
   log(person.name+' · '+(report?report[1]+' base report':'Hollow Crown passage coordinates')+' · '+num(offer.price)+' cr');
  }
- resident.offer=null;save();
+ resident.offer=null;confirm(visit.reply);
 }
 
 function quietSeatName(seat){

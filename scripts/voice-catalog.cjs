@@ -178,13 +178,19 @@ for(const [speaker,line] of freightLogs){
  add(line,speaker);
  lines.find(entry=>entry.key===VoiceBank.key(line,speaker)).scene='freight-recovery';
 }
-const residentData=vm.createContext({});
+const residentData=vm.createContext({DisplayNames});
 for(const name of ['hearth-resident-rumors','hearth-residents','quiet-hollow-residents']){
  vm.runInContext(fs.readFileSync('src/'+name+'.js','utf8'),residentData,{filename:name+'.js'});
 }
 const quietBar=vm.runInContext('quietResidentRoom',residentData);
-for(const person of quietBar.people.filter(person=>['Oren Pell','Sela Ward'].includes(person.name))){
- const dialogue=[person.intro,...person.rumors.map(([id])=>quietBar.lines[id]),'Good to see you again.'];
+const residentReplies=vm.runInContext('residentReplies',residentData);
+for(const person of quietBar.people){
+ const dialogue=[person.intro,...person.rumors.map(([id])=>quietBar.lines[id]),residentReplies.returning];
+ if(person!==quietBar.people[0])dialogue.push(residentReplies.coldFirst,residentReplies.coldReturn);
+ if(person.misn)dialogue.push(...Object.values(residentReplies.mission));
+ if(person.tip)dialogue.push(residentReplies.alreadyKnown,residentReplies.coordinates);
+ if(person.bribes?.length)dialogue.push(...person.bribes.map(residentReplies.introduction));
+ if(person.tip||person.bribes?.length)dialogue.push(residentReplies.shortPayment);
  for(const line of dialogue){
   add(line,person.name);
   lines.find(record=>record.key===VoiceBank.key(line,person.name)).scene='quiet-hollow-bar';
