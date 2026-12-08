@@ -29,6 +29,9 @@
 .cobalt-mess{background-position:81% 73%;border:8px solid #595343;border-bottom:15px solid #4e4536;box-shadow:inset 0 0 0 2px #ab9270,inset 0 5px 12px #1a2630}
 .cobalt-mess i{width:4%;transform:skew(14deg);background:linear-gradient(90deg,#272c2d,#97835f 23%,#655c47 50%,#373930)}
 
+.waystation-gallery{background-position:38% 64%;border:7px solid #39464a;border-bottom:14px solid #4c514b;box-shadow:inset 0 0 0 2px #928469,inset 0 5px 16px #171e28}
+.waystation-gallery i{width:3%;transform:none;background:linear-gradient(90deg,#303739,#887c64 40%,#464c49 65%,#292f32)}
+
 .quiet-traffic-window{position:relative;overflow:hidden;background-position:64% 22%}
 .quiet-traffic-window canvas{position:absolute;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.quiet-traffic-window canvas{display:none}}

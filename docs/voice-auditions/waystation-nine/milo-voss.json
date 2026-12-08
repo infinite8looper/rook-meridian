@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 4253915138,
+  "record": {
+    "key": "Milo Voss\nHang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire.",
+    "line": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire.",
+    "speaker": "Milo Voss",
+    "text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Milo Voss",
+      "slot": 1147629114,
+      "direction": "Man about fifty. Soft bass with a dry rasp, intimate conversational English. A bartender pointing out a detail from a long-ago fire to a stranger across the counter. Let the memory catch up with him."
+    },
+    "scene": "waystation-nine-bar",
+    "audition_seed": 4253915138
+  }
+}

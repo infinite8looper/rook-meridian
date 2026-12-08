@@ -109,8 +109,8 @@ test('the surveyed warrant leader and cutters retain their source hull floors un
  u.heard.push('mineClear');updateLanternClearance(.05);impact(mate);
  const released=u.berthOpen&&mate.dead&&p.lanternMissing.includes('cutter1');`);
  assert.equal(run('warrantBefore'),run('lead.maxHealth*.01'));assert.ok(run('warrantAfter'));
- assert.deepEqual([...run('first')],[49,23,23,23]);assert.equal(run('below'),7);
- assert.deepEqual(JSON.parse(run('JSON.stringify(approaching)')),[['cutter0',490,49,false],['kade',630,63,false],['cutter1',230,7,false],['cutter2',230,23,false],['cutter3',230,23,false]]);
+ assert.deepEqual([...run('first')],[27,27,27,27]);assert.equal(run('below'),7);
+ assert.deepEqual(JSON.parse(run('JSON.stringify(approaching)')),[['cutter0',270,27,false],['kade',630,63,false],['cutter1',270,7,false],['cutter2',270,27,false],['cutter3',270,27,false]]);
  assert.ok(run('released'));
 });
 
@@ -123,7 +123,7 @@ test('a recorded missing cutter stays missing after Continue and an early pilot 
  delete active.ice.firstShot;save();startPilot('classic');const previous=outlawState();
  const retainedMissing=!outlawShip('cutter2')&&previous.lost.includes('cutter2');
  const other=outlawShip('cutter1');hurt(other,1e5,1e5,'laser',false);`);
- assert.ok(run('challenged&&early&&retainedMissing&&other.health===23&&!other.dead'));
+ assert.ok(run('challenged&&early&&retainedMissing&&other.health===other.maxHealth*.1&&!other.dead'));
 });
 
 function reachLantern(){

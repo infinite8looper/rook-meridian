@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 1573187356,
+  "record": {
+    "key": "Emil Parr\nThis is what we sell. Bend it. Go on. My father used to pour the raw stuff and he never once got to see what anyone made of it.",
+    "line": "This is what we sell. Bend it. Go on. My father used to pour the raw stuff and he never once got to see what anyone made of it.",
+    "speaker": "Emil Parr",
+    "text": "This is what we sell. Bend it. Go on. My father used to pour the raw stuff and he never once got to see what anyone made of it.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.0999999999999999,
+      "id": "Emil Parr",
+      "slot": 2650046246,
+      "direction": "Man nearing retirement, grainy Lancashire baritone. Invite the listener to handle a sample. A little disbelief comes into his voice as he remembers his father."
+    },
+    "scene": "waystation-nine-bar",
+    "audition_seed": 1573187356
+  }
+}

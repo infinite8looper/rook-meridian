@@ -1,6 +1,19 @@
 // These pilots run inside the browser capture tab. All drawing and HUD updates
 // belong to the shipped game. No screenshot pixels are inputs to these recipes.
 function documentationPreview(scene,pointShip){
+ if(scene.wreckFittingSight){
+  p=newPilot('free');p.port=null;spawnLocal();enterFlight();
+  const wreck=world.find(e=>e.name===sableWatchWreckNames[1]),axes=V.basis(wreck.yaw,wreck.pitch,wreck.roll);
+  flight.pos=mountToWorld([7,19,9],wreck.pos,axes,1);
+  pointShip(V.unit(V.sub(wreck.pos,flight.pos)));flight.cam=null;flight.view='cockpit';
+  updateEnvironment(0);updateDiscoveries();focusId=wreck.id;updateHUD();setConsolePage('Target');
+  const next=ui.querySelector('.console-target [data-action="flightcmd:nextfitting"]');
+  if(!next)throw Error('Missing live target fitting selector');
+  next.click();next.click();updateFlightConsole();
+  if(targetFittingLabel()!=='Gun 2'||wreck.scanReport||graveState(wreck)?.open)
+   throw Error('The sealed second ship did not resolve its second external gun');
+  return ()=>{updateHUD();renderFlightFrame(0);updateFlightConsole()};
+ }
  if(scene.slateBroth){
   p=newPilot('classic');p.chapter=7;p.system='New Tokyo';p.port='Shinagawa Station';
   spawnLocal(true);stationPage('concourse');
@@ -69,7 +82,8 @@ function documentationPreview(scene,pointShip){
  }
  if(scene.broker||scene.hearthResidents||scene.foundryResidents||scene.regionalResident){
   p=newPilot('free');p.port=scene.port||(scene.foundryResidents?'Pittsburgh':'Manhattan');p.hullRegistry=scene.regionalResident?807:4829;p.credits=150000;
-  if(scene.regionalResident==='wreck')p.rep['Bounty Hunters Guild']=60;
+  if(scene.regionalResident==='directory'){p.hullRegistry=919;p.rep['Universal Shipping']=60;p.rep['Bounty Hunters Guild']=60}
+  if(['wreck','patrol'].includes(scene.regionalResident))p.rep['Bounty Hunters Guild']=60;
   if(scene.hearthResidents==='knowledge')for(const actor of hearthResidents)p.rep[actor.faction]=40;
   spawnLocal();stationPage('concourse');
   const click=action=>{
@@ -81,7 +95,7 @@ function documentationPreview(scene,pointShip){
   if((scene.hearthResidents||scene.foundryResidents||scene.regionalResident)!=='room'){
    const kind=scene.broker?'bribe':scene.foundryResidents?'mission':'knowledge';let seller;
    for(let i=0;i<100&&!seller;i++){
-    seller=quietOccupants().find(q=>q.offer?.kind===kind&&quietCanTalk(residentRoom().byId.get(q.id))&&(!scene.foundryResidents||q.id.includes('_deepspace_'))&&(scene.regionalResident!=='wreck'||q.offer.id===253647));
+    seller=quietOccupants().find(q=>q.offer?.kind===kind&&(!scene.residentOffer||q.offer.id===scene.residentOffer)&&quietCanTalk(residentRoom().byId.get(q.id))&&(!scene.foundryResidents||q.id.includes('_deepspace_'))&&(scene.regionalResident!=='wreck'||q.offer.id===253647)&&(scene.regionalResident!=='patrol'||q.offer.id===253670));
     if(!seller){click('dock:concourse');click('dock:bar')}
    }
    if(!seller)throw Error('No eligible '+p.port+' resident generated '+kind);
@@ -89,7 +103,7 @@ function documentationPreview(scene,pointShip){
    const panel=ui.querySelector('.quiet-offer'),accept=panel?.querySelector('[data-action="residentaccept:'+seller.id+'"]');
    if(!accept||accept.disabled||!panel.textContent.includes(num(kind==='mission'?seller.offer.job.reward:seller.offer.price)))throw Error(p.port+' resident offer is missing');
   }
-  const count=scene.foundryResidents?3:scene.regionalResident?4:6;
+  const count=scene.foundryResidents?3:scene.regionalResident?residentRoom().density:6;
   if(ui.querySelectorAll('button.quiet-seat').length!==count||new Set(quietOccupants().map(q=>q.seat)).size!==count)throw Error('Incomplete '+p.port+' bar population');
   return ()=>{};
  }

@@ -216,3 +216,7 @@ for(const [site,registry,name,hull,speed,life,delay,color,description] of [
   hitPoints:50580,tier:10,powerUsage:0,energy:0,yards:[],price:0,projectileSpeed:speed,range:speed*life,refire:delay,rate:1/delay,turnRate:Math.PI/2,color};
  gun.index=Universe.guns.length;Universe.guns.push(gun);sphereTowerGuns[site]=gun;
 }
+
+const lanternLightEmitter=Universe.guns.find(g=>g.registry==='Stealthblade Mk I');
+Universe.guns.push({...lanternLightEmitter,registry:'rh_gun01_mark01_m3',name:lanternLightEmitter.name+' (light)',tier:3,
+ ...retailGunDamage(33.200001),hitPoints:750,powerUsage:12.45,energy:1.245,price:0,npcOnly:true,missionLoot:true,yards:[],index:Universe.guns.length});

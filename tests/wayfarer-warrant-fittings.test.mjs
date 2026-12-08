@@ -28,7 +28,7 @@ test('the real mine emitter checks speed, heading and range, consumes stock and 
  flight.yaw=flight.pitch=flight.roll=0;flight.vel=[0,0,80];flight.pos=V.add(e.pos,[0,0,-250]);flyIceInterception(e,s,.1);
  flight.pos=V.add(e.pos,[0,0,-180]);flight.yaw=Math.PI;flyIceInterception(e,s,.1);
  flight.yaw=0;e.vel=[0,0,20];flyIceInterception(e,s,.1);const rejected=e.mineStock===5;e.vel=[0,0,60];
- const outlet=writDispenser(e,'mine').outlet;flyIceInterception(e,s,.1);flyIceInterception(e,s,.3);
+ const outlet=iceDispenser(e,'mine').outlet;flyIceInterception(e,s,.1);flyIceInterception(e,s,.3);
  const mine=world.find(m=>m.mineSpec&&m.ownerId===e.id),before={pose:mine.pos.slice(),id:e.damageId,delay:e.mineDelay};
  e.fittingHealth={'1':0};e.shield=7;e.health=19;cold();const after=world.find(m=>m.mineSpec&&m.damageOwner===before.id);`);
  assert.ok(run('rejected&&dist(outlet,mine.pos)<1e-8&&mine.mineSpec.id==="mooring"&&before.delay===9.7'));
@@ -40,7 +40,7 @@ test('the fitted Yellowjacket and Spangle launch from the rendered hull, retaini
  run(`e.pos=[4000,1500,2000];e.yaw=e.pitch=e.roll=0;e.vel=[0,0,40];flight.pos=V.add(e.pos,[0,0,400]);
  flight.charge=1;e.disruptorStock=1;e.fire=0;const rack=npcLauncherRack(e,'disruptor');fireCombatSalvo(e,flight.pos,null,.02);
  const shot=bolts.find(b=>b.source===e.id&&b.disrupt);
- e.cmStock=1;const lastDispenser=writDispenser(e,'countermeasure');
+ e.cmStock=1;const lastDispenser=iceDispenser(e,'countermeasure');
  launchBolt(V.add(e.pos,[0,0,180]),[0,0,-80],{who:'player',lock:e.id,track:1,ttl:4});updateNpcCountermeasures(e,.02);
  const flare=world.find(f=>f.flareSpec&&f.ownerEntity===e);cold();`);
  assert.ok(run('shot&&dist(shot.pos,rack.pos)<1e-6&&U.secondaries[shot.missileIndex].registry==="Wasp"'));

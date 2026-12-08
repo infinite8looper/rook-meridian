@@ -38,7 +38,7 @@ try{
   for(const t of [12,9137]){
    const a=draw(t),b=draw(t+.75);
    const allowed=new Uint8Array(probe.width*probe.height);
-   const counts=regions.map((r,n)=>{
+   const counts=regions.map(r=>{
     let changed=0;
     for(let j=0;j<r.height;j++)for(let i=0;i<r.width;i++){
      if(!r.flue.frame.data[4*(j*r.width+i)+3])continue;
@@ -48,7 +48,9 @@ try{
     return changed;
    });
    let leak=0;for(let k=0;k<allowed.length;k++)if(!allowed[k]&&(a[4*k]!==b[4*k]||a[4*k+1]!==b[4*k+1]||a[4*k+2]!==b[4*k+2]))leak++;
-   protectedPixels.push({fixed:allowed.length-allowed.reduce((a,b)=>a+b,0),leak});active.push(counts);
+   const fixedMetal=[[692,83.6],[692,85],[705.2,88.3],[705.2,89.4],[738,81.5]];
+   const coveredMetal=fixedMetal.filter(([x,y])=>allowed[Math.floor(y*probe.height/347)*probe.width+Math.floor(x*probe.width/1040)]);
+   protectedPixels.push({fixed:allowed.length-allowed.reduce((a,b)=>a+b,0),leak,coveredMetal});active.push(counts);
   }
   for(let i=0;i<36;i++){
    const start=performance.now();for(const r of regions)paintCopperfieldFlue(r,i/12);
@@ -58,15 +60,15 @@ try{
   return {engine:renderer.gl?'webgl':'canvas',dimensions,active,protectedPixels,medianRenderMs:times[Math.floor(times.length/2)],p95RenderMs:times[Math.ceil(times.length*.95)-1]};
  })()`);
  assert.equal(receipt.engine,engine);
- assert.equal(receipt.dimensions.length,4);
+ assert.equal(receipt.dimensions.length,6);
  for(const counts of receipt.active)assert.ok(counts.every(x=>x>100),JSON.stringify(counts));
- for(const p of receipt.protectedPixels){assert.ok(p.fixed>1e6);assert.equal(p.leak,0)}
+ for(const p of receipt.protectedPixels){assert.ok(p.fixed>1e6);assert.equal(p.leak,0);assert.deepEqual(p.coveredMetal,[])}
  for(const [key,t] of [['first',25],['later',26]]){
   await tab.evaluate('updatePortVista('+t+'-dockVista.elapsed,false);renderPortVista();true');
   const shot=await tab.send('Page.captureScreenshot',{format:'png'});
   await writeFile(out+'/'+engine+'-'+key+'.png',Buffer.from(shot.data,'base64'));
   // The plate is saved separately because the awning naturally occludes two
-  // of the four outlets in the walking view. It is the actual composited sky.
+  // of the outlets in the walking view. It is the actual composited sky.
   const src=await tab.evaluate("dockVista.camera.atmosphere.background.toDataURL('image/png').split(',')[1]");
   await writeFile(out+'/'+engine+'-backdrop-'+key+'.png',Buffer.from(src,'base64'));
  }

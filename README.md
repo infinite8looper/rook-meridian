@@ -93,11 +93,15 @@ Open **Weapons** to see which turrets can bear on the reticle. **HULL MASK** mea
 
 ![The Broadback’s turret bank in flight](https://infinite8looper.github.io/rook-meridian/previews/broadback-turret-bank.webp?capture=dadeab3f84a48d7d)
 
-Select a ship within 700 m and press **O** to scan its equipment. The report lists each gun’s range and firing rate, and records the ship’s weapon charge at the instant of the scan. In the example below, backing off beyond 590 m puts both Parting Saws out of reach. The interceptor can still hit you with its Gatekeeper out to 1,080 m.
+Select a ship within 2 km of its surface and press **O** to scan its equipment. The report lists each gun’s range and firing rate, and records the ship’s weapon charge at the instant of the scan. In the example below, backing off beyond 590 m puts both Parting Saws out of reach. The interceptor can still hit you with its Gatekeeper out to 1,080 m.
 
 ![The fitted weapons on a scanned interceptor](https://infinite8looper.github.io/rook-meridian/previews/raider-equipment-scan.webp?capture=a8e228410cf62b0a)
 
-**L** opens Contacts. Double-click a return, or select it and choose **Target status**. Switch between oblique, plan and profile views to see the shape of a ship, station or other contact. After scanning a fighter or freighter, click a numbered mount or its equipment row to track that gun in flight. The number identifies the same fitting in all three views. A destroyed fitting is marked **Lost**.
+**L** opens Contacts. Double-click a return, or select it and choose **Target status**. Switch between oblique, plan and profile views to see the shape of a ship, station or other contact. Click a numbered mount or its equipment row to track the fitting in flight. In **Schematic**, use the two arrows, semicolon (previous) or apostrophe (next) to step through the attached guns and launchers. An equipment scan reveals the cargo manifest separately. The number identifies the same fitting in all three views. A destroyed fitting is marked **Lost**.
+
+On approach to a surveyed wreck, the same arrows select the fittings still bolted to it. The sight stays on the selected mounting point through a turn. Three Writ Mk III guns survive on each of the Sable Watch ships. A purchased bearing guides you there; the scope resolves the fittings when the wreck comes within sensor range.
+
+![Second external gun selected in the cockpit sight on approach to Sable Watch Two](https://infinite8looper.github.io/rook-meridian/previews/sable-watch-component-sight.webp)
 
 ![Broadback scanner schematic with eight selectable gun and turret positions beside their equipment readings](https://infinite8looper.github.io/rook-meridian/previews/target-status.webp?capture=9c8edebf3ea738e1)
 

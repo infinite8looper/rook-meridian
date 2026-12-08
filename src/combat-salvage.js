@@ -28,11 +28,12 @@ function salvageRoll(chance,min,max,random){
  if(random()>=chance/100)return 0;
  return min+Math.floor(random()*(max-min+1));
 }
-function dropRepairSupplies(e,random=Math.random,rank=phantomLootRank(e)){
+function dropRepairSupplies(e,random=Math.random,rank=phantomLootRank(e),limit=Infinity){
  if(rank===null)return [];
  const [botChance,batChance,botMin,botMax,batMin,batMax]=repairDropBands[clamp(rank,1,19)-1];
  const pods=[];
  for(const [stock,chance,min,max,offset] of [['bots',botChance,botMin,botMax,-12],['bats',batChance,batMin,batMax,12]]){
+  if(pods.length>=limit)break;
   const count=salvageRoll(chance,min,max,random);
   if(!count)continue;
   pods.push(repairSupplyCanister(stock,count,V.add(e.pos,[offset,4,-10])));
@@ -62,12 +63,13 @@ const salvageCommodities=[
   [6.17,13,19],[6.38,17,25],[6.24,23,34],[6.27,30,45],[6.29,39,50],[6.39,39,50],[8.32,39,50],[10.82,39,50],[10.82,39,50],[10.82,39,50]]},
 ];
 
-function dropPhantomLoot(e,random=Math.random){
+function dropPhantomLoot(e,random=Math.random,limit=Infinity){
  const rank=phantomLootRank(e);
  if(rank===null)return [];
- const pods=dropRepairSupplies(e,random,rank);
+ const pods=dropRepairSupplies(e,random,rank,limit);
  let offset=-15;
  for(const {good,firstRank,bands} of salvageCommodities){
+  if(pods.length>=limit)break;
   const band=bands[Math.max(1,rank)-firstRank];
   if(!band)continue;
   const count=salvageRoll(...band,random);

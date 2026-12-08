@@ -25,6 +25,9 @@ for(const file of docs('.')){
   const resource=url.split(/[?#]/)[0];
   const playerMedia=url.startsWith(base)?resource.slice(base.length):null;
   if(playerMedia==='previews/captures.json'&&(op.startsWith('[')||/^href=/i.test(op)))return match;
+  // Research notes can link to the implementation of a capture recipe.
+  const local=path.resolve(path.dirname(file),resource);
+  if((op.startsWith('[')||/^href=/i.test(op))&&local.startsWith(path.resolve('scripts/previews')+path.sep)&&/\.m?js$/i.test(local)&&fs.existsSync(local))return match;
   const registered=playerMedia&&files.has(playerMedia);
   const preview=/(?:^|\/)(?:screenshots|previews)\//i.test(resource);
   const embed=(op.startsWith('!')||/^(?:src|poster)=/i.test(op))&&/\.(?:png|webp|jpe?g|avif|gif|webm|mp4)$/i.test(resource);

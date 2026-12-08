@@ -196,5 +196,17 @@ for(const person of quietBar.people){
   lines.find(record=>record.key===VoiceBank.key(line,person.name)).scene='quiet-hollow-bar';
  }
 }
+for(const name of ['waystation-residents','meridian-bar-survey']){
+ vm.runInContext(fs.readFileSync('src/'+name+'.js','utf8'),residentData,{filename:name+'.js'});
+}
+const waystation=vm.runInContext(`meridianBarSurvey.find(room=>room.id==='li01_08_base').people.map(row=>{
+ const [speaker,,intro]=waystationCast[row.id.slice(row.id.indexOf('_')+1)];
+ const quotes=(row.knowledge||[]).map(([,id])=>waystationFixes[id]?.quote).filter(Boolean);
+ return {speaker,dialogue:[intro,...quotes,...(quotes.length?[residentReplies.coordinates,residentReplies.returning]:[])]};
+})`,residentData);
+for(const {speaker,dialogue} of waystation)for(const line of dialogue){
+ add(line,speaker);
+ lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='waystation-nine-bar';
+}
 fs.writeFileSync('assets/voice-catalog.json',JSON.stringify(lines,null,2)+'\n');
 console.log(lines.length+' unique dialogue lines exported.');

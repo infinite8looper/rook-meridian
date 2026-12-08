@@ -27453,5 +27453,207 @@
     "text": "The Navy still lists our shaft as flooded. We take ships through the old lift. You can work on your engines there in peace.",
     "reference_sha256": "e29c43984045eb2438de115eb90dec483111736daf28a44df4bb4f5e2d8598f7",
     "reference_text": "Writ Seven, you\u2019re inside our markers. Last winter you took my tow pilot with a paying passenger aboard. You can go home empty today."
+  },
+  "857f0afe674f39482a06.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2239695614,
+    "speaker": "Ellis Dare",
+    "text": "I wrote three sets of coordinates on this cuff and washed it by mistake. You learn to mark things in the chart after a week like that.",
+    "reference_sha256": "22855a91136c0283a7a35bf400d77c4cc10f1d1b42cbc225c0f752bd8bbf6da4",
+    "reference_text": "I wrote three sets of coordinates on this cuff and washed it by mistake. You learn to mark things in the chart after a week like that."
+  },
+  "21fcee65b890f9663bcb.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 570224258,
+    "speaker": "Ellis Dare",
+    "text": "I found the transponders from Sable Watch. Three Breakwaters, each at a different height in the same hot pocket. I can give you all three positions.",
+    "reference_sha256": "22855a91136c0283a7a35bf400d77c4cc10f1d1b42cbc225c0f752bd8bbf6da4",
+    "reference_text": "I wrote three sets of coordinates on this cuff and washed it by mistake. You learn to mark things in the chart after a week like that."
+  },
+  "dba8098e59591333365c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3685222798,
+    "speaker": "Ellis Dare",
+    "text": "There. The exact approach is on your nav map now.",
+    "reference_sha256": "22855a91136c0283a7a35bf400d77c4cc10f1d1b42cbc225c0f752bd8bbf6da4",
+    "reference_text": "I wrote three sets of coordinates on this cuff and washed it by mistake. You learn to mark things in the chart after a week like that."
+  },
+  "46e3c50007718f67d9b0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1189332224,
+    "speaker": "Ellis Dare",
+    "text": "Good to see you again.",
+    "reference_sha256": "22855a91136c0283a7a35bf400d77c4cc10f1d1b42cbc225c0f752bd8bbf6da4",
+    "reference_text": "I wrote three sets of coordinates on this cuff and washed it by mistake. You learn to mark things in the chart after a week like that."
+  },
+  "d961f871b6312a880401.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3647076465,
+    "speaker": "Nico Senn",
+    "text": "You can hear the two ferries meet through that wall. I used to dock them. I still count the seconds until the second clamp closes.",
+    "reference_sha256": "cad1954f025a0fd43ea8d65102f5e02fdbe33664138cf1ec1fd99d1b966100a0",
+    "reference_text": "You can hear the two ferries meet through that wall. I used to dock them. I still count the seconds until the second clamp closes."
+  },
+  "fc1a9cbc743dfcb7a462.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4229602492,
+    "speaker": "Nico Senn",
+    "text": "There\u2019s a natural passage from this system to Red Mesa. I kept both approaches from my piloting days. Five thousand puts the local fix on your chart.",
+    "reference_sha256": "cad1954f025a0fd43ea8d65102f5e02fdbe33664138cf1ec1fd99d1b966100a0",
+    "reference_text": "You can hear the two ferries meet through that wall. I used to dock them. I still count the seconds until the second clamp closes."
+  },
+  "9c70089d655b7a45e69b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2624587933,
+    "speaker": "Nico Senn",
+    "text": "There. The exact approach is on your nav map now.",
+    "reference_sha256": "cad1954f025a0fd43ea8d65102f5e02fdbe33664138cf1ec1fd99d1b966100a0",
+    "reference_text": "You can hear the two ferries meet through that wall. I used to dock them. I still count the seconds until the second clamp closes."
+  },
+  "c286c84f5584c16bbb83.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3263613007,
+    "speaker": "Nico Senn",
+    "text": "Good to see you again.",
+    "reference_sha256": "cad1954f025a0fd43ea8d65102f5e02fdbe33664138cf1ec1fd99d1b966100a0",
+    "reference_text": "You can hear the two ferries meet through that wall. I used to dock them. I still count the seconds until the second clamp closes."
+  },
+  "58e546d17c668d3a5660.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1491420881,
+    "speaker": "Milo Voss",
+    "text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "b495f93e271448917944.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3029727579,
+    "speaker": "Seth Arlen",
+    "text": "I bought two coffees out of habit. My old partner took a posting groundside last week. Take the other one before it goes cold.",
+    "reference_sha256": "c6d852a18c352ad95d2bb233048b02f54f006ee935a9a225df6190d84e880bb0",
+    "reference_text": "I bought two coffees out of habit. My old partner took a posting groundside last week. Take the other one before it goes cold.",
+    "spoken_text": "I bought two coffees out of habit. My old partner took a posting ground-side last week. Take the other one before it goes cold."
+  },
+  "ebd325324ed8eb666675.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3956483378,
+    "speaker": "Ren Ibara",
+    "text": "We have two freezers coming in. One holds lunch for the unloading crew. The other holds six years of work. I painted the handles myself.",
+    "reference_sha256": "1b029f69f9f9cff79cc1d974f4ff7360d3c9673c3f3a3d73618e4768529ceaad",
+    "reference_text": "We have two freezers coming in. One holds lunch for the unloading crew. The other holds six years of work. I painted the handles myself."
+  },
+  "65146e5974b4912a29b8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1695837785,
+    "speaker": "Haru Mino",
+    "text": "One of our tanker captains sends me a photo of the same valve after every crossing. The first one was a complaint. Now I send a picture of my lunch back.",
+    "reference_sha256": "799dfe2d1a58f16026a5f7270f8490ada6c829fcd6f1cf1fa8941d6a36948da4",
+    "reference_text": "One of our tanker captains sends me a photo of the same valve after every crossing. The first one was a complaint. Now I send a picture of my lunch back."
+  },
+  "6167465253493e863dde.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1634158162,
+    "speaker": "Emil Parr",
+    "text": "This is what we sell. Bend it. Go on. My father used to pour the raw stuff and he never once got to see what anyone made of it.",
+    "reference_sha256": "5ac4b8d18e3ea627e1503fd2b9fc2f1d0346cc5b76288ab6b22bbacd312798db",
+    "reference_text": "This is what we sell. Bend it. Go on. My father used to pour the raw stuff and he never once got to see what anyone made of it."
+  },
+  "e28bc8fdddfabf2ec7d5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3800811802,
+    "speaker": "Dr. Silas Orme",
+    "text": "That little brown leaf is all the customs office would let me bring inside. I grew a tree from its parent in a room half the size of this one.",
+    "reference_sha256": "ac435f38c6baad795925f09e6d17bbe09fb4adc3bf7eb63244c337c3fb258268",
+    "reference_text": "That little brown leaf is all the customs office would let me bring inside. I grew a tree from its parent in a room half the size of this one."
+  },
+  "d63d2ffc2b2d638e8ecf.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3594334204,
+    "speaker": "Gideon Nash",
+    "text": "I wrote my sister\u2019s first policy at this table. She has three transports now and still makes me buy the coffee when she renews.",
+    "reference_sha256": "72f05bb1b63d8de1fe37fe80df1f7abc0fd8d270eb5a240bd38e726203fa9617",
+    "reference_text": "I wrote my sister\u2019s first policy at this table. She has three transports now and still makes me buy the coffee when she renews."
+  },
+  "3857a5cbf616f15d3288.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 945268171,
+    "speaker": "Tessa Orin",
+    "text": "I used to weigh pallets for an honest living. Now I weigh the evidence for why a pallet never made it home. Sit. I could use a pilot\u2019s opinion.",
+    "reference_sha256": "c3bd1481c09fd1ca6667ebb7536e7331062833a0719c1d6e48dfdd7f1010a6c5",
+    "reference_text": "I used to weigh pallets for an honest living. Now I weigh the evidence for why a pallet never made it home. Sit. I could use a pilot\u2019s opinion."
+  },
+  "e355dacd5cc50b09b28a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3814054605,
+    "speaker": "Ben Aldren",
+    "text": "My grandfather bound this ledger. Touch the pages at the back. Nobody has opened those accounts in thirty years, and he still made the hinges properly.",
+    "reference_sha256": "84dc7adf735ccb3c80d31c554dfae9c2091eb48e0267b7ff6adf6e2955dbc70a",
+    "reference_text": "My grandfather bound this ledger. Touch the pages at the back. Nobody has opened those accounts in thirty years, and he still made the hinges properly."
+  },
+  "a46f6dc2a52c33e10feb.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2758766018,
+    "speaker": "Mara Pellin",
+    "text": "My first claim was for a wedding cake. The ship and crew came through fine. I paid for the cake. The couple sends me a card every year.",
+    "reference_sha256": "b57e73525db7a27a57d0b30eaa5cc9f295d973c011521709a354a0f00125d968",
+    "reference_text": "My first claim was for a wedding cake. The ship and crew came through fine. I paid for the cake. The couple sends me a card every year."
+  },
+  "284aa214454520ea34d7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 675979825,
+    "speaker": "Tomas Renn",
+    "text": "Look down there and you can see my daughter\u2019s tug. She flashes the cabin lamp when she clears the quay. There. Did you see it?",
+    "reference_sha256": "d25de2c2a1ed5eab737c56e56eed106cca773d998ffe1831df3ea6e651088535",
+    "reference_text": "That bright seam is silver. It took our last cutter tooth clean off. We found it in the sieve at shift change.",
+    "spoken_text": "Look down there and you can see my daughter\u2019s tug. She flashes the cabin lamp when she clears the key. There. Did you see it?"
+  },
+  "a487ec46a0fcb33aef55.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2760371270,
+    "speaker": "Edan Tor",
+    "text": "I take a shaving from every load of beryllium. The one in my pocket today has been through more customs desks than most people.",
+    "reference_sha256": "d8ef24f3c349b9f9b1468f1491a9476ee22a238f483aeac2dddece1b8426f0fe",
+    "reference_text": "I take a shaving from every load of beryllium. The one in my pocket today has been through more customs desks than most people."
   }
 }

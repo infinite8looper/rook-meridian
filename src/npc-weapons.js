@@ -47,7 +47,7 @@ function fitRegionalFighter(e,hull,difficulty,slot){
  const guns=localCombatGuns(e,hull);e.gunIndex=guns[(hash(e.name)+slot)%guns.length];
 }
 function npcSalvoDamage(e,weapon,count){
- if(e.escortFit||e.writFit||e.foundryPass!==undefined||e.prisonBatteries||e.cityPatrol||e.outerGuard!=null||e.frontierSlot!=null)return weapon.damage;
+ if(e.escortFit||e.writFit||e.cutterFit||e.lanternHeavy||e.commandFit||e.foundryPass!==undefined||e.prisonBatteries||e.cityPatrol||e.outerGuard!=null||e.frontierSlot!=null)return weapon.damage;
  // Different guns retain their individual yield. Multiple mounts add firepower
  // while sharing the power supply of one ship.
  const output=Math.min(.88,.60+.030*npcCombatTier(e));
@@ -95,6 +95,7 @@ function npcLauncherMounts(e,includeDestroyed=false){
   if(includeDestroyed||e.fittingHealth?.depotTube!==0)mounts.push({key:'depotTube',index:depotTorpedoIndex,label:'Keel torpedo tube',launcher:true});
   return mounts;
  }
+ if(e.lanternHeavy&&(includeDestroyed||e.fittingHealth?.torpedo!==0))mounts.push({key:'torpedo',index:depotTorpedoIndex,label:'Keel torpedo tube',launcher:true});
  if(e.launcherIndex==null&&e.disruptorIndex==null)return mounts;
  for(const [key,index,label] of [['launcher',e.launcherIndex,'Secondary launcher'],['disruptor',e.disruptorIndex,'Cruise disruptor']]){
   if(U.secondaries[index]&&(includeDestroyed||e.fittingHealth?.[key]!==0))mounts.push({key,index,label,launcher:true});
@@ -102,16 +103,17 @@ function npcLauncherMounts(e,includeDestroyed=false){
  return mounts;
 }
 function npcLauncherRack(e,key){
+ if(e.lanternHeavy)return lanternRack(e,key);
  if(e.escortFit)return sphereEscortRack(e,key);
  if(e.companyPlatform)return companyGunPose(e,companyMounts.find(m=>m.key===key));
  if(e.cedarMissileBattery)return cedarTurretPose(e,cedarMissileMounts.find(m=>m.key===key));
- if(key==='depotTube')return starkillerRack(e);
+ if(key==='depotTube'||key==='torpedo')return starkillerRack(e);
  const side=key==='disruptor'&&U.secondaries[e.launcherIndex]?true:'starboard';
  const spec=U.secondaries[key==='disruptor'?e.disruptorIndex:e.launcherIndex];
  return portableRackFrame(e.model,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,side,.39,spec,.26,false,vesselHullMesh(e));
 }
 function npcFittingStrength(mount){
- if(mount.spec)return mount.spec.hitPoints*.15;
+ if(mount.spec)return (mount.hitPoints??mount.spec.hitPoints)*.15;
  return mount.launcher?U.secondaries[mount.index].hitPoints*.15:fittingStrength(mount.index);
 }
 function npcFittingConditionScale(mount){
@@ -148,19 +150,25 @@ function caseAfterImpact(remaining,damage,capacity){
  const after=remaining-damage;
  return Math.abs(after)<=capacity*1e-12?0:after;
 }
-function hitNpcFitting(e,mount,damage,point,playerCredit,attacker=playerCredit?'player':null){
- if(!mount||e.shield>0||damage<=0)return damage;
+function hitNpcFitting(e,mount,damage,point,playerCredit,attacker=playerCredit?'player':null,zone=false){
+ if(!mount||!zone&&e.shield>0||damage<=0)return damage;
  const condition=e.fittingHealth??={};
  const capacity=npcFittingStrength(mount),scale=npcFittingConditionScale(mount);
  const unit=capacity/scale,before=condition[mount.key]==null?capacity:condition[mount.key]*unit;
  if(before<=0)return damage;
- const after=caseAfterImpact(before,damage,capacity);
+ const generator=mount.key==='shield';
+ let after=caseAfterImpact(before,damage,capacity);
+ if(generator){
+  const floor=generatorProtectedFraction(e)*capacity;
+  after=Math.max(after,Math.min(before,floor));
+  if(!after)e.shield=e.maxShield=0;
+ }
  condition[mount.key]=Math.max(0,after)/unit;
  recordCombatDamage(e,attacker,before-Math.max(0,after));
- burst(point,'#ffb879',condition[mount.key]?4:12,19);
+ if(point)burst(point,'#ffb879',condition[mount.key]?4:12,19);
  if(!condition[mount.key]&&e.trackedGun===mount.key)delete e.trackedGun;
  if(!condition[mount.key]&&playerCredit)notify(e.name+' · '+mount.label+' destroyed');
- return Math.max(0,-after);
+ return generator?0:Math.max(0,-after);
 }
 function updateNpcEquipment(e,axis,dt,targetShip=null){
  if((!['enemy','traffic'].includes(e.kind)&&e.freightSlot===undefined&&e.depotFlight==null&&!e.prisonBatteries)||e.structure||e.capital)return;
@@ -180,7 +188,7 @@ function updateNpcEquipment(e,axis,dt,targetShip=null){
    states[mount.key]=armoredTurretAim(socket.fixture,states[mount.key],track,dt,U.guns[mount.index].turnRate);continue;
   }
   const state=dampMountAim(states[mount.key]||{yaw:0,pitch:0},track,dt,mount.turret,mount.slot,Math.cos(Math.PI/5),U.guns[mount.index].turnRate);
-  states[mount.key]=mount.turret?clearTurretBarrel(state,e.model,mount.slot,e.scale||pilotHullScale,e.prisonBatteries?Landmarks.prisonTransport():undefined):state;
+  states[mount.key]=mount.turret?clearTurretBarrel(state,e.model,mount.slot,e.scale||pilotHullScale,e.prisonBatteries?Landmarks.prisonTransport():undefined,e.commandFit?commandSeat(e,mount.key):e.lanternHeavy?lanternSeat(e,mount.key):undefined):state;
  }
 }
 function npcMountPose(e,mount,mounts,fallback){
@@ -253,7 +261,8 @@ function fireNpcGuns(e,axis,victim,turretsOnly=false,aimPoint=null,dt=0,companyO
     if(Math.abs(normAngle(Math.atan2(local[0],local[2])-(aim?.armoredSeat?aim.yaw:0)))>=error||
        Math.abs(Math.asin(clamp(local[1],-1,1))-(aim?.armoredSeat?aim.pitch:0))>=error)continue;
    }else if(!weaponArcAllows(axis,true,mount.slot,pose.socketBasis))continue;
-   if(turretHullMask(e.model,mount.slot,e.scale||pilotHullScale,localWeaponAxis(shotAxis,basis),Infinity,mesh,pose.fixture||undefined)||turretHullMask(e.model,mount.slot,e.scale||pilotHullScale,localWeaponAxis(direction,basis),Infinity,mesh,pose.fixture||undefined))continue;
+   const seat=e.commandFit?commandSeat(e,mount.key):e.lanternHeavy?lanternSeat(e,mount.key):pose.fixture||undefined;
+   if(turretHullMask(e.model,mount.slot,e.scale||pilotHullScale,localWeaponAxis(shotAxis,basis),Infinity,mesh,seat)||turretHullMask(e.model,mount.slot,e.scale||pilotHullScale,localWeaponAxis(direction,basis),Infinity,mesh,seat))continue;
   }
   if((e.freightSlot!==undefined||e.prisonBatteries||e.depotFlight!=null)&&victim){
    const interceptPoint=intercept(victim,spec.projectileSpeed,origin)||victim.pos;
@@ -274,7 +283,8 @@ function fireNpcGuns(e,axis,victim,turretsOnly=false,aimPoint=null,dt=0,companyO
   const damage=npcSalvoDamage(e,spec,mounts.length);
   markMountFired(e,mount.key);e.mountAxes=e.mountAxes||{};e.mountAxes[mount.key]=shotAxis.slice();
   const shot={who:'enemy',ttl:spec.range/spec.projectileSpeed,radius:1.6,damage,shieldDamage:damage*(spec.shieldDamage||spec.damage)/spec.damage,col:spec.color,weaponKind:spec.kind,victim:victim?.id,source:e.id,weaponIndex:mount.index,mount:mount.key};
-  if(companyOffset)shot.companyRound=e.weaponBank.company.target;
+  if(e.lanternHeavy){shot.lanternHeavyRound=e.outlawRole;shot.lanternHeavyTarget=lanternTargetRole(victim||flight)}
+  else if(companyOffset)shot.companyRound=e.weaponBank.company.target;
   if(e.escortFit){shot.escortRound=e.escortFit.role;shot.escortTarget=victim?.expeditionRole}
   if(sphereInterceptor(e)){shot.emitterRole=e.expeditionRole;shot.emitterTarget=victim?.expeditionRole||'pilot'}
   if(e.frontierSlot!=null)shot.frontierGunSlot=e.frontierSlot;
@@ -294,7 +304,7 @@ function fireCombatSalvo(e,aimPoint,victim,dt){
  const company=e.weaponBank?.company;
  if(company){
   fireCompanyFighter(e,victim||flight,dt);
-  if(!(e.missileStock>0||e.disruptorStock>0&&!victim&&(flight.charge>0||flight.cruise)))return;
+  if(e.lanternHeavy||e.commandFit||!(e.missileStock>0||e.disruptorStock>0&&!victim&&(flight.charge>0||flight.cruise)))return;
  }
  if(e.fire>0)return;
  const vec=V.sub(aimPoint,e.pos),range=V.len(vec),axis=V.unit(vec),tier=npcCombatTier(e),bank=e.weaponBank;
@@ -307,7 +317,7 @@ function fireCombatSalvo(e,aimPoint,victim,dt){
  const starting=bank?.triggerUntil===undefined;
  const fittedDisruptor=U.secondaries[e.disruptorIndex];
  const disrupt=e.fittingHealth?.disruptor!==0&&starting&&!victim&&!e.structure&&!e.capital&&range<=(fittedDisruptor?secondaryLockRange(fittedDisruptor):1200)&&(flight.cruise||flight.charge>0)&&(e.disruptorStock??3)>0;
- const missile=disrupt||e.fittingHealth?.launcher!==0&&starting&&!e.structure&&victim?.kind!=='lane'&&range<560&&(e.missileStock??1)>0&&Math.random()<.10;
+ const missile=disrupt||!e.lanternHeavy&&e.fittingHealth?.launcher!==0&&starting&&!e.structure&&victim?.kind!=='lane'&&range<560&&(e.missileStock??1)>0&&Math.random()<.10;
  if(missile){
   const index=disrupt?e.disruptorIndex:e.launcherIndex,launcher=U.secondaries[index];
   const surveyed=launcher?.muzzle!==undefined,fitted=launcher&&(surveyed||e.siltRole||e.shelfRole||e.walkerPacket||e.claimEscort||e.saffronPatrol),speed=fitted&&!surveyed?secondarySpeed(launcher):disrupt?700:190;

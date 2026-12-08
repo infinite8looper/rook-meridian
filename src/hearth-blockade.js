@@ -223,7 +223,7 @@ function buildEscape(){
  if(p.hearthSurvey&&s.phase==='launch'&&!s.launchPilot){
   s.launchPilot=shortcutCheckpoint();flight.cordonHelm=true;
  }
- escapeActor('kade','Nami Kade',6,s.origin||(p.hearthSurvey?slateSurveyPoint(-33342,0,-28549):V.add(flight.pos,[60,32,68])),480,{vesselClass:'Security escort'});
+ escapeActor('kade','Nami Kade',6,s.origin||(p.hearthSurvey?slateSurveyPoint(-33342,0,-28549):V.add(flight.pos,[60,32,68])),480,{vesselClass:'Security escort',...(p.mission.commandVariant?{...issueKadeCommand(),faction:'Liberty Security Force'}:{})});
  if(!s.academyRun?.muster&&!['relay','dust'].includes(s.phase)){
   if(p.hearthSurvey)buildSurveyedCordon(s);
   else escapeActor('flag','CNS Resolute',36,at(65,145,105),820,{blockadeFoe:true,capital:true,escapeBattery:true,vesselClass:'Concord battleship',r:70,scale:28,gunIndex:reliefGunIndex(),shield:240});
@@ -579,7 +579,7 @@ function updateEscapeFlight(dt){
   if(s.academyRun?.retired&&range<2500)queueFlightOrders(s.academyRun,'approachCall','clearance');
   const cleared=s.academyRun?s.academyRun.heard.includes('clearance'):s.cue===4&&s.age>=59;
   if(cleared&&range<(p.cressetSurvey?2500:1450)){
-   const kade=escapeShip('kade');snapshotEscape();releaseEscapeGroup([]);
+   const kade=escapeShip('kade');rememberCommandCrossing(kade);snapshotEscape();releaseEscapeGroup([]);
    if(kade){kade.reliefWatch=0;kade.routeDestination=lab.id;if(dist(kade.pos,lab.pos)<lab.r+240)startNpcPortVisit(kade,lab)}
    const queued=flight.berthQueued||flight.auto===lab.id&&flight.autoMode==='dock';flight.berthQueued=false;progressStage();if(queued)maneuver('dock',lab);
   }

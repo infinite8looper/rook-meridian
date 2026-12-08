@@ -1,0 +1,23 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 616772329,
+  "record": {
+    "key": "Ellis Dare\nI wrote three sets of coordinates on this cuff and washed it by mistake. You learn to mark things in the chart after a week like that.",
+    "line": "I wrote three sets of coordinates on this cuff and washed it by mistake. You learn to mark things in the chart after a week like that.",
+    "speaker": "Ellis Dare",
+    "text": "I wrote three sets of coordinates on this cuff and washed it by mistake. You learn to mark things in the chart after a week like that.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Dare",
+      "slot": 2956472481,
+      "direction": "A man in his fifties, dry American baritone. A working survey pilot explaining a chart over a drink, frank and friendly. Give bearings carefully and allow a beat between thoughts."
+    },
+    "scene": "waystation-nine-bar",
+    "audition_seed": 616772329
+  }
+}

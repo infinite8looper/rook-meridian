@@ -65,7 +65,7 @@ function chartedOuterWrecks(){return !!p.outerWreckSurveys?.[p.system]}
 const nativeWreckCharts={};
 function registerNativeWrecks(system,chart,wrecks){
  if(frontierSurveys[system])throw Error('Wreck table already registered for '+system);
- nativeWreckCharts[system]={offset:[0,0,0],ports:[],hasTransportPods:wrecks.some(w=>w.podPaint),...chart};frontierSurveys[system]=wrecks;
+ nativeWreckCharts[system]={offset:[0,0,0],ports:[],hasTransportPods:wrecks.some(w=>w.podPaint||w.trainPaint),...chart};frontierSurveys[system]=wrecks;
 }
 function frontierPrimary(){return chartedGammaStars()?gammaStars.primary:chartedTexasWorlds()?texasSun:chartedRift41()?rift41Star:chartedVeil19Clouds()?veil19Suns[0]:chartedOuterWrecks()?nativeWreckCharts[p.system]?.primary:null}
 function nativeWreckPoint(system,pos){return V.add(pos,nativeWreckCharts[system].offset)}
@@ -132,7 +132,7 @@ function placeOuterWrecks(restore,arrival){
 }
 function outerWreckManifest(wreck,gunLot){
  const site=wreckSurveySite(wreck);
- if(wreck.sternReckoning||wreck.walkerWreck||nativeWreckCharts[wreck.system||p.system]||['Omicron Beta','Omega-11'].includes(wreck.system||p.system)){
+ if(wreck.sableWatch||wreck.sternReckoning||wreck.walkerWreck||nativeWreckCharts[wreck.system||p.system]||['Omicron Beta','Omega-11'].includes(wreck.system||p.system)){
   const lots=[];
   if(site.gun){
    const recovered=site.legacy&&p.discovered?.[(wreck.system||p.system)+'/'+site.legacy];
@@ -150,7 +150,7 @@ function outerWreckManifest(wreck,gunLot){
    const item=cartridges.get(cartridge);
    lots.push({name:item.spec.name,kind:'mount',cartridge,count:1,socket},{name:item.name,kind:'rounds',cartridge,count});
   }
-  if(wreck.sternReckoning||nativeWreckCharts[wreck.system||p.system]?.individualFittings){
+  if(wreck.sableWatch||wreck.sternReckoning||nativeWreckCharts[wreck.system||p.system]?.individualFittings){
    return lots.flatMap(lot=>Number.isInteger(lot.index)
     ?Array.from({length:lot.count},(_,mountSlot)=>({...lot,count:1,mountSlot})):lot);
   }

@@ -211,13 +211,28 @@ async function preparePreview(scene){
    }
   });
   paint=()=>renderBeckfordLab(0);
+ }else if(scene.kind==='sableWatch'){
+  p=newPilot('free');p.system='New York';p.port=null;spawnLocal();enterFlight();
+  const wreck=world.find(e=>e.sableWatch&&e.burialSerial===2),basis=V.basis(wreck.yaw,wreck.pitch,wreck.roll);
+  flight.pos=mountToWorld([-7,11,16],wreck.pos,basis,1);pointShip(V.unit(V.sub(wreck.pos,flight.pos)));
+  pointShip(V.unit(V.sub(V.sub(wreck.pos,V.mul(flight.direction[1],3.6)),flight.pos)));
+  focusId=wreck.id;flight.view='cockpit';updateDiscoveries();
+  if(dawnManifest(wreck).length!==3||!environmentAt(flight.pos).radiation||strippedWreck(wreck)!=='sableWatch')throw Error('Missing fitted Sable Watch wreck or radiation pocket');
+  paint=()=>{renderFlightFrame(1/30);updateHUD()};
  }else if(scene.kind==='iceChallenge'){
   mission(3,'wayfarer','hunters');p.wayfarerSurvey=1;p.port=null;spawnLocal();enterFlight();
   const gate=laneRoutePort('gate:New York');flight.pos=V.add(gate.pos,[200,0,0]);
   maneuver('goto',laneRoutePort('Freeport 4'));const u=outlawState().ice;
   for(let i=0;i<1400&&!u.hail;i++)updateFlight(.05);
   if(!u.hail)throw Error('Writ Seven missed the intercept');
-  if(scene.contacts){
+  if(scene.cutter){
+   const bell=outlawShip('cutter0'),basis=V.basis(bell.yaw,bell.pitch,bell.roll);
+   flight.pos=mountToWorld([13,9,19],bell.pos,basis,1);pointShip(V.unit(V.sub(bell.pos,flight.pos)));
+   const sight=V.sub(bell.pos,V.mul(flight.direction[1],4.2));pointShip(V.unit(V.sub(sight,flight.pos)));
+   focusId=bell.id;flight.view='cockpit';scanTarget();
+   if(bell.scanReport?.ship!=='Dirk'||bell.scanReport.weapons.length!==5||bell.cmStock!==20)throw Error('Bell is missing her surveyed fittings');
+   paint=()=>{renderFlightFrame(1/30);updateHUD()};
+  }else if(scene.contacts){
    for(let i=0;i<1300&&!u.heard.includes('answerWrit');i++)updateFlight(.05);
    if(world.filter(wayfarerMarked).length!==9)throw Error('Expected Kade and eight live warrant marks');
    focusId=outlawShip('cutter1').id;contactBand='Important';navChoice=focusId;
@@ -230,6 +245,30 @@ async function preparePreview(scene){
    pointShip(V.unit(V.sub(V.mix(lead.pos,wing.pos,.18),flight.pos)));focusId=lead.id;flight.view='cockpit';
    paint=()=>{renderFlightFrame(1/30);updateHUD()};
   }
+ }else if(scene.kind==='kadeCommand'){
+  mission(3,'wayfarer','hunters');Object.assign(p,{wayfarerSurvey:1,port:null});p.mission.commandVariant=true;
+  spawnLocal();enterFlight();
+  const kade=outlawShip('kade'),basis=V.basis(kade.yaw,kade.pitch,kade.roll);
+  flight.pos=mountToWorld([15,10,-21],kade.pos,basis,1);
+  pointShip(V.unit(V.sub(kade.pos,flight.pos)));
+  pointShip(V.unit(V.sub(V.sub(kade.pos,V.mul(flight.direction[1],3.7)),flight.pos)));
+  focusId=kade.id;flight.view='cockpit';scanTarget();
+  if(kade.scanReport?.ship!=='Breakwater Command'||kade.scanReport.weapons.length!==6||kade.scanReport.launchers.length)throw Error('Missing Kade’s fitted command ship');
+  paint=()=>{renderFlightFrame(1/30);updateHUD()};
+ }else if(scene.kind==='lanternHeavy'){
+  mission(3,'wayfarer','raid');p.wayfarerSurvey=1;p.port=null;
+  Object.assign(p.mission,{departureRevision:2,lanternDeparture:{branch:'after'}});
+  spawnLocal();enterFlight();
+  const port=raidPort();flight.pos=V.add(berthFrame(port).exit,[0,80,230]);
+  for(let i=0;i<2800&&!raidFoes().length;i++)updateFlight(.05);
+  const lead=outlawShip('wing0');
+  if(!lead?.lanternHeavy||raidFoes().length!==4)throw Error('Missing the four surveyed Directorate heavies');
+  const basis=V.basis(lead.yaw,lead.pitch,lead.roll);
+  flight.pos=mountToWorld([18,16,22],lead.pos,basis,1);pointShip(V.unit(V.sub(lead.pos,flight.pos)));
+  pointShip(V.unit(V.sub(V.sub(lead.pos,V.mul(flight.direction[1],4.2)),flight.pos)));
+  focusId=lead.id;flight.view='cockpit';scanTarget();
+  if(lead.scanReport?.ship!=='Sturmkrone'||lead.scanReport.weapons.length!==4||lead.scanReport.launchers.length!==2)throw Error('Missing Directorate heavy guns or either launcher');
+  paint=()=>{renderFlightFrame(1/30);updateHUD()};
  }else if(scene.kind==='lanternWing'){
   mission(3,'refugeRoom','lantern');p.wayfarerSurvey=1;p.port=null;
   p.mission.outlaw={leg:'hunters',lost:[],ships:{},ice:{calls:[],heard:[],homeAge:8}};spawnLocal();enterFlight();

@@ -15,7 +15,9 @@ function recordLanternDeparture(branch){
  snapshotOutlaws();
  const kade=s.ships.kade;
  const arrived=kade?.docked&&(s.ice.kadeDockedAt==null||s.ice.homeAge-s.ice.kadeDockedAt>=1);
- m.lanternDeparture={branch:branch||(arrived?'after':'before'),incoming:kade,markedBase:s.ice.signalAt!=null};
+ // Bell and Lantern Three stay outside. Their hulls, guns and spent flares travel with the pilot.
+ const cutters=s.ice.cutterFit?Object.fromEntries(['cutter0','cutter2'].filter(role=>s.ships[role]&&!s.lost.includes(role)).map(role=>[role,s.ships[role]])):null;
+ m.lanternDeparture={...(cutters?{cutters}:{}),branch:branch||(arrived?'after':'before'),incoming:kade,markedBase:s.ice.signalAt!=null};
 }
 function resetLanternRaid(s){
  s.raid={calls:[],heard:[],launched:0,hits:0,checkpoint:shortcutCheckpoint(),initialFire:!!p.lanternGalleryBurned,initialBatteries:{...p.lanternBatteries}};
@@ -34,7 +36,10 @@ function lanternDispatch(e,port,saved){
 function raidActor(s,role,name,pos,model,health,options={}){
  if(s.lost.includes(role)||raidShips().some(e=>e.outlawRole===role))return;
  const foe=role.startsWith('wing'),launch=role==='kade'||role.startsWith('relief');
- const e=outlawActor(role,name,model,pos,health,foe?'Rheinland Military':role==='kade'||role==='inbound'?'Liberty Security Force':'Lane Hackers',foe,{raidPilot:true,...options});
+ const cutters=p.mission.lanternDeparture?.cutters;
+ const fitting=cutters&&(role.startsWith('cutter')||role.startsWith('relief'))?issuedIceFitting(true):null;
+ const continuing=cutters?.[role];
+ const e=outlawActor(role,name,model,pos,health,foe?'Rheinland Military':role==='kade'&&p.mission.commandVariant?'fc_uk_grp':role==='kade'||role==='inbound'?'Liberty Security Force':'Lane Hackers',foe,{raidPilot:true,...fitting,...continuing,...options});
  if(!e)return;
  const saved=s.ships[role];
  if(saved?.visit||launch&&!saved)lanternDispatch(e,raidPort(),saved?.visit);
@@ -54,8 +59,10 @@ function buildLanternRaid(s){
  }
  if(u.incoming)raidWingFixes.forEach((fix,pair)=>{
   const {position,yaw,pitch}=surveyFormation(fix,[-.0987,-.3072,.7494,.5782],(x,y,z)=>[x,y,z]);
-  for(let slot=0;slot<2;slot++){const i=pair*2+slot;
-   raidActor(s,'wing'+i,'Directorate heavy '+(i+1),position(slot?[-45,0,14]:[0,0,0]),22,195,{yaw,pitch,passSlot:i,gunIndex:3,fitClass:3,gunSlots:3});
+  for(let slot=0;slot<2;slot++){
+   const i=pair*2+slot,role='wing'+i;
+   if(s.lost.includes(role)||outlawShip(role))continue;
+   raidActor(s,role,'Directorate heavy '+(i+1),position(slot?[-45,0,14]:[0,0,0]),22,195,{yaw,pitch,passSlot:i,...(u.heavyFit?issueLanternHeavy(s.ships[role]?.lanternHeavy):{gunIndex:3,fitClass:3,gunSlots:3})});
   }
  });
  for(let i=0;i<u.launched;i++)raidActor(s,'relief'+i,hoistCalls[i],b.inside,24,210,{passSlot:i});
@@ -63,9 +70,10 @@ function buildLanternRaid(s){
 function saveLanternRaid(s){
  const ships=raidShips(),port=raidPort();if(!ships.length||!port)return;
  for(const e of ships){
-  s.ships[e.outlawRole]={...storyCombatCondition(e),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,pass:e.pass,docked:!!e.docked,
+  s.ships[e.outlawRole]={...storyCombatCondition(e),...(e.cutterFit?iceStores(e):e.lanternHeavy?lanternHeavyStores(e):{}),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,pass:e.pass,docked:!!e.docked,
    ...(e.npcPort?{visit:{...e.npcPort,port:undefined}}:{})};
  }
+ if(s.raid.heavyFit)saveLanternHeavyRounds(s.raid);
  const shutter=port.shutterCycle;
  if(shutter)s.raid.shutter={start:shutter.start-worldClock,until:shutter.until-worldClock,from:shutter.from};
  if(mode==='flight'&&!transit)saveIceHelm(s.raid);
@@ -89,6 +97,7 @@ function flyLanternRaid(e,s,dt){
  const port=raidPort(),u=s.raid;
  if(e.npcPort){if(e.npcPort.phase!=='docked')updateNpcPort(e,dt);return true}
  if(e.docked)return true;
+ if(e.cutterFit)updateIceField(e,dt);
  if(e.outlawRole==='inbound'){steerLanternApproach(e,berthFrame(port).exit,180,dt);return true}
  if(s.open&&e.outlawRole==='kade'){
   const hole=laneRoutePort('hole:Manchester');
@@ -97,11 +106,12 @@ function flyLanternRaid(e,s,dt){
   else steerPatrol(e,hole.pos,475,dt);
   return true;
  }
+ const victim=raidOpponent(e,s);
+ if(e.lanternHeavy)advanceLanternHeavy(e,s.engaged?victim||flight:null,dt);
  if(e.outlawFoe&&!s.engaged){
   if(s.age-u.incomingAt>=10)steerPatrol(e,port.pos,255,dt);
   return true;
  }
- const victim=raidOpponent(e,s);
  if(!e.outlawFoe&&!victim){
   if(e.outlawRole==='kade')followWingSlot(e,dt,[50,20,-125]);
   else if(s.engaged){const b=berthFrame(port);if(dist(e.pos,b.exit)<100)queueNpcBerth(e,port,true);else steerLanternApproach(e,b.exit,240,dt)}
@@ -146,7 +156,7 @@ function updateLanternRaid(s,dt){
  if(s.age>=7&&!u.launchKade){u.launchKade=true;buildLanternRaid(s);save()}
  if(s.age>=14&&kade&&!kade.npcPort){
   queueFlightOrders(u,'twoFixes','home','newPrice','papers');
-  if(u.heard.includes('papers')&&!u.incoming){u.incoming=true;u.incomingAt=s.age;buildLanternRaid(s);save()}
+  if(u.heard.includes('papers')&&!u.incoming){u.incoming=true;u.heavyFit=true;u.incomingAt=s.age;buildLanternRaid(s);save()}
  }
  const foes=raidFoes();
  const leader=outlawShip('wing0');

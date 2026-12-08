@@ -5,6 +5,7 @@ const contract=(job,options)=>flight({job,...options});
 const story=(chapter,stage,subject,options)=>flight({chapter,stage,subject,...options});
 const expedition=(chapter,leg,subject,options)=>flight({chapter,leg,subject,...options});
 export const documentationScenes={
+ 'sable-watch-component-sight':flight({wreckFittingSight:true,nativePixels:true,viewport:{width:1440,height:900}}),
  'slate-noodle-counter':flight({slateBroth:true,viewport:{width:1280,height:800},motion:{frames:144,hz:20}}),
  'copperfield-landing-control':flight({system:'Stuttgart',port:'Stuttgart',planetRing:'cockpit',nativePixels:true,viewport:{width:1440,height:900}}),
  'ember-rest-landing-traffic':flight({system:'Stuttgart',port:'Baden-Baden',planetRing:'traffic',nativePixels:true,viewport:{width:1440,height:900}}),
@@ -41,6 +42,10 @@ export const documentationScenes={
  'drift-29-carbon-exchange':flight({nativePixels:true,viewport:{width:1440,height:900},drift29Moor:4,exchange:true}),
  'drift-29-water-exchange':flight({nativePixels:true,viewport:{width:1440,height:900},drift29Moor:6,exchange:true}),
  'drift-23-ore-transfer':flight({berylTransfer:true,nativePixels:true,viewport:{width:1440,height:900}}),
+ 'juniper-reach-watch-house':flight({regionalResident:'room',port:'Fort Bush'}),
+ 'juniper-reach-foundry-directory':flight({regionalResident:'directory',port:'Fort Bush',residentOffer:253707}),
+ 'waystation-nine-claims-room':flight({regionalResident:'room',port:'Newark Station'}),
+ 'waystation-nine-lost-watch':flight({regionalResident:'patrol',port:'Newark Station'}),
  'slate-command-hunter':flight({regionalResident:'wreck',port:'Battleship Platte'}),
  'cobalt-station-mess':flight({regionalResident:'room',port:'Trenton Outpost'}),
  'foundry-bar-residents':flight({foundryResidents:'room'}),

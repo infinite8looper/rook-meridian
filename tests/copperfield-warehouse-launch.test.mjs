@@ -35,3 +35,23 @@ test('the warehouse launch emits a localized, repeatable wash after turning',()=
  assert.ok(result[0]>.005&&result[1]>10&&result[1]<1000);
  assert.ok(result[2]&&result[3]);
 });
+
+test('the stern throws its propeller wash aft and into the turn while the outer wake shoulder strengthens',()=>{
+ const {run}=game();
+ const result=run(`(()=>{
+  const track=copperfieldLaunchTrack(21);
+  function sample(curvature){
+   const pose={...track,curvature};
+   const [u,v]=warehousePropellerPoint(pose,2);
+   const z=4120/(v-148),delta=[(u-520)*z/515-pose.stern[0],0,z-pose.stern[2]];
+   return [V.dot(delta,pose.forward),V.dot(delta,pose.right),
+    warehouseShoulderStrength(pose,1)-warehouseShoulderStrength(pose,-1)];
+  }
+  return [sample(track.curvature),sample(-track.curvature),sample(0)];
+ })()`);
+ const [starboard,port,straight]=result;
+ for(const row of result)assert.ok(row[0]<-1,'the propeller sends water aft');
+ assert.ok(starboard[1]>.5&&starboard[2]<0);
+ assert.ok(port[1]<-.5&&port[2]>0);
+ assert.ok(Math.abs(straight[1])<1e-8&&straight[2]===0);
+});

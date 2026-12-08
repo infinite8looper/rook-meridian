@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 2478633103,
+  "record": {
+    "key": "Mara Pellin\nMy first claim was for a wedding cake. The ship and crew came through fine. I paid for the cake. The couple sends me a card every year.",
+    "line": "My first claim was for a wedding cake. The ship and crew came through fine. I paid for the cake. The couple sends me a card every year.",
+    "speaker": "Mara Pellin",
+    "text": "My first claim was for a wedding cake. The ship and crew came through fine. I paid for the cake. The couple sends me a card every year.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 1.04,
+      "id": "Mara Pellin",
+      "slot": 3866503703,
+      "direction": "Middle-aged woman with an easy, rounded Irish alto. A friend recalling an insurance claim over coffee. Give the last sentence the quiet pleasure of good news."
+    },
+    "scene": "waystation-nine-bar",
+    "audition_seed": 2478633103
+  }
+}

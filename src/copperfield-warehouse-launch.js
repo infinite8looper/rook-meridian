@@ -118,16 +118,52 @@ function warehouseBowPoint(track,side,aft){
  const z=track.stern[2]+side*spread*track.right[2]+along*track.forward[2];
  return [520+515*x/z,148+4120/z];
 }
+// The rudder sends propeller wash towards the inside of a turn, pushing
+// the stern out. A patch remembers the stern and helm at emission as the
+// jet slows and mixes with the surrounding water.
+function warehousePropellerPoint(track,age,lateral=0){
+ const helm=Math.atan(track.curvature*copperfieldLaunchLength*.60);
+ const load=warehousePropellerLoad(track);
+ const travel=(1.20+1.8*load)*2.2*(-Math.expm1(-age/2.2));
+ const aft=.22+travel*Math.cos(helm),side=lateral+travel*Math.sin(helm);
+ const x=track.stern[0]-aft*track.forward[0]+side*track.right[0];
+ const z=track.stern[2]-aft*track.forward[2]+side*track.right[2];
+ return [520+515*x/z,148+4120/z];
+}
+function warehousePropellerLoad(track){
+ return clamp((track.speed/copperfieldLaunchSpeed)**2+2.4*track.acceleration,.15,1.2);
+}
+function warehouseShoulderStrength(track,side){
+ const sternSlip=-.5*copperfieldLaunchLength*track.curvature*track.speed;
+ return (track.speed/copperfieldLaunchSpeed)**2*(1+clamp(side*sternSlip*.45,-.40,.40));
+}
+function paintWarehousePropeller(g,time){
+ const rate=4,last=Math.floor(time*rate);
+ for(let k=0;k<32;k++){
+  const emitted=(last-k)/rate,age=time-emitted,track=copperfieldLaunchTrack(emitted);
+  const spread=.30+.21*age,load=warehousePropellerLoad(track);
+  const fade=-Math.expm1(-age*5)*Math.exp(-age*.48)*smoothStep(clamp(8-age,0,1));
+  for(const side of [-1,1]){
+   const drift=Math.sin(emitted*3.1+side)*.30,offset=spread*(side*.65+drift);
+   const a=warehousePropellerPoint(track,age,offset);
+   const b=warehousePropellerPoint(track,age+.35,offset+side*.14);
+   g.strokeStyle='rgba(219,215,194,'+(.55*load*fade)+')';
+   g.lineWidth=(.55+.12*age)*130/track.stern[2];
+   g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();
+  }
+ }
+}
 function paintWarehouseBrokenWater(g,time){
  const track=copperfieldLaunchTrack(time);
  g.save();g.lineCap='round';
+ paintWarehousePropeller(g,time);
  for(const side of [-1,1]){
   // A displacement launch moving at harbor speed has a narrow pressure curl
   // at the stem. The bright patches slide aft before they separate.
   for(let k=0;k<11;k++){
-   const age=(k+time*1.7)%11,aft=.06+age*.44;
+   const age=((k+time*1.7)%11+11)%11,aft=.06+age*.44;
    const a=warehouseBowPoint(track,side,aft),b=warehouseBowPoint(track,side,aft+.24+.10*Math.sin(k));
-   g.strokeStyle='rgba(225,216,188,'+(.32*Math.sin(Math.PI*age/11)**.7)+')';
+   g.strokeStyle='rgba(225,216,188,'+(.32*(track.speed/copperfieldLaunchSpeed)*Math.sin(Math.PI*age/11)**.7)+')';
    g.lineWidth=.37*130/track.stern[2];g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();
   }
   // Stable emission times leave persistent broken foam along earlier turns.
@@ -136,7 +172,7 @@ function paintWarehouseBrokenWater(g,time){
    const emitted=(latest-k)/rate,age=time-emitted,past=copperfieldLaunchTrack(emitted);
    const a=warehouseWakeBank(past,side,age),b=warehouseWakeBank(copperfieldLaunchTrack(emitted-.20),side,age+.20);
    const strength=(1-Math.exp(-age*3))*Math.exp(-age*.36)*(.55+.45*Math.sin(emitted*18+side));
-   g.strokeStyle='rgba(222,213,187,'+(.36*strength)+')';
+   g.strokeStyle='rgba(222,213,187,'+(.36*strength*warehouseShoulderStrength(past,side))+')';
    g.lineWidth=.46*130/past.stern[2];g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();
   }
  }
@@ -179,8 +215,10 @@ function addWarehouseWash(w,time){
  let previous=copperfieldLaunchTrack(time);
  for(let age=.55;age<=12.2;age+=.55){
   const track=copperfieldLaunchTrack(time-age),strength=.63*Math.exp(-age/4.8)*smoothStep(clamp((12.2-age)/2,0,1));
-  for(const side of [-1,1]){
-   const A=warehouseWakeBank(previous,side,age-.55),B=warehouseWakeBank(track,side,age);
+  for(const side of [-1,0,1]){
+   const A=side?warehouseWakeBank(previous,side,age-.55):warehousePropellerPoint(previous,age-.55);
+   const B=side?warehouseWakeBank(track,side,age):warehousePropellerPoint(track,age);
+   const amplitude=side?warehouseShoulderStrength(track,side):-.50*warehousePropellerLoad(track);
    const ax=(A[0]-left)/dx-.5,ay=(A[1]-top)/dy-.5,bx=(B[0]-left)/dx-.5,by=(B[1]-top)/dy-.5;
    const vx=bx-ax,vy=by-ay,len=Math.hypot(vx,vy);
    if(len<.001)continue;
@@ -189,7 +227,7 @@ function addWarehouseWash(w,time){
     for(let x=Math.max(0,Math.floor(Math.min(ax,bx)-2));x<=Math.min(wake.width-1,Math.ceil(Math.max(ax,bx)+2));x++){
      const u=((x-ax)*vx+(y-ay)*vy)/(len*len);
      if(u<0||u>=1)continue;
-     const v=((x-ax)*nx+(y-ay)*ny)/falloff,crest=strength*Math.exp(-v*v);
+     const v=((x-ax)*nx+(y-ay)*ny)/falloff,crest=strength*amplitude*Math.exp(-v*v);
      const i=y*wake.width+x,slope=-135*v*crest;
      wake.data[2*i]=clamp(wake.data[2*i]+Math.round(nx*slope),0,255);
      wake.data[2*i+1]=clamp(wake.data[2*i+1]+Math.round(ny*slope),0,255);

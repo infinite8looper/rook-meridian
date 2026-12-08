@@ -249,7 +249,7 @@ function purchaseShip(exchange=null){
 const upgrades={armor:['Armor plating','22% additional hull resilience',900],shield:['Shield generator','26% additional shield capacity',950],drive:['Drive tuning','13% additional engine speed',750],reactor:['Power plant','4 more energy units per second',850],hold:['Cargo expansion','6 extra units of cargo space',640]};
 function outfitBody(){const tabs='<div class="tabs">'+[['guns','Guns'],['secondary','Launchers'],['ammo','Ammunition'],['hardware','Ship hardware'],['upgrades','Systems & supplies']].map(([id,n])=>button(n,'armtab:'+id,'smallBtn '+(id===armTab?'active':''))).join('')+'</div>';let body='';
  if(armTab==='upgrades'){body='<div class="section">'+Object.entries(upgrades).map(([k,[label,detail,c]])=>{const lvl=p.up[k],price=c*(lvl+1);return '<div class="equiprow"><div><b>'+label+' · '+lvl+' / 5</b><div class="small">'+detail+'</div></div>'+button(lvl>=5?'Maximum':num(price)+' cr','upgrade:'+k,'smallBtn','',lvl>=5||price>p.credits)+'</div>'}).join('')+'</div><h2>Service bay</h2>'+Object.entries(supplies()).map(([k,[name,price,reason]])=>'<div class="equiprow"><span>'+name+(reason?' · '+esc(reason):'')+'</span>'+button(num(price)+' cr','supply:'+k,'smallBtn','',!!reason||p.credits<price||(['bots','bats'].includes(k)&&repairSupplyOffer(k).count===0)||(k==='repair'&&price===0))+(['bots','bats'].includes(k)?button('Sell one · '+repairSupplyPrice[k]+' cr','sellsupply:'+k,'smallBtn','',!p[k]):'')+'</div>').join('')}
- if(armTab==='upgrades')body=gunRepairRows()+launcherRepairRows()+body+nullRoundCounter();
+ if(armTab==='upgrades')body=gunRepairRows()+launcherRepairRows()+thrusterCaseRows(null,true)+body+nullRoundCounter();
  if(armTab==='hardware')body=hardwareBody();
  if(armTab==='ammo')body=ammunitionBody();
  return '<h2>Equipment dealer</h2>'+tabs+body}
@@ -439,11 +439,17 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='wardreply'){answerWard(k);return}
  if(a==='buybaseinfo'){if(buyBaseInformation(k))stationPage(lastPortTab);return}
  if(a==='buyfix'){if(buyPassageTip(k))stationPage('bar');return}
+ if(a==='thruster'){const [command,key]=k.split('/');if(servicePilotThruster(command,key))refreshStation();return}
  if(a==='unmountshield'){unmountShield(k);refreshStation();return}
  if(a==='refitfactoryshield'){installShield(shieldFallback.id,false);refreshStation();return}
  if(a==='buychart'){buyChart(decodeURIComponent(k));stationPage('bar');return}if(a==='reconcile'){reconcileFaction(decodeURIComponent(k));stationPage(lastPortTab==='concourse'&&carrierBroker(p.port)?'concourse':'bar');return}if(a==='hardwaresection'&&Object.hasOwn(hardwareSections,k)){hardwareSection=k;hardwareInventory='dealer';inspectedHardware=null;stationPage('outfit');setFocusAction(action);return}if(a==='hardwarestock'&&['dealer','ammo','workshop','locker'].includes(k)){hardwareInventory=k;inspectedHardware=null;stationPage('outfit');setFocusAction(action);return}if(a==='inspecthardware'){inspectedHardware=k;refreshCounter();setFocusAction(action);return}if(a==='nullround'){nullRoundTrade(k==='sell');return}if(a==='sellhardware'){
   const [type,id]=k.split('/'),spec=Hardware[type]?.find(o=>o.id===id);
   if(type==='shield'){sellLooseShield(id);refreshStation();return}
+  if(type==='thruster'){
+   const live=fittedPilotThruster(),spare=pilotThrusterLocker().cases.find(c=>c.id===id&&c!==live);
+   if(spare&&servicePilotThruster('sell',spare.key))refreshStation();
+   return;
+  }
   if(mode==='station'&&spec&&p.hardwareSpares?.[id]>0){p.hardwareSpares[id]--;p.credits+=Math.floor(spec.price*.6);save();refreshStation()}return
  }if(a==='ordnance'){const [type,id]=k.split('/');buyOrdnance(type,id);refreshStation();return}if(a==='hardware'){const [type,id]=k.split('/');fitHardware(type,id,hardwareInventory==='locker');refreshStation();return}if(a==='jettisongun'){jettisonEquipment(+k);cargoPage();return}if(a==='jettison'){
   const index=Number(k);if(!Number.isInteger(index)||!U.goods[index])return;
@@ -483,13 +489,17 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='status'){openTargetStatus(k);return}
  if(a==='statusview'&&page==='targetstatus'&&['Oblique','Plan','Profile'].includes(k)){statusProjection=k;targetStatusPage();setFocusAction(action);return}
  if(a==='hudschematic'&&mode==='flight'){flight.showSchematic=!flight.showSchematic;updateTargetPanel();const panel=$('#sensortarget').closest('.targetpanel');panel.scrollTop=0;const deck=panel.closest('.deck-scroll');if(deck)deck.scrollTop=0;return}
+ if(a==='statuscycle'&&page==='targetstatus'&&(k==='prev'||k==='next')){
+  if(cycleTargetFitting(k==='prev'?-1:1,getE(navChoice))){targetStatusPage();setFocusAction(action)}
+  return;
+ }
  if(a==='trackgun'){
   const [id,key]=k.split(':'),e=getE(+id);
   if(!e||!sensorVisible(e))return;
   const mount=schematicMounts(e).find(m=>m.key===key);
   if(!mount)return;
-  if(!mount.integrity){notify('Fitting lost · refresh scan');return}
-  if(mode!=='flight'){stack.length=0;flight.consolePage=null;enterFlight(true,true)}focusId=e.id;e.trackedGun=key;notify('Tracking '+mount.label+' · '+mount.name);return;
+  if(mount.integrity===0){notify('Fitting lost · refresh scan');return}
+  if(mode!=='flight'){stack.length=0;flight.consolePage=null;enterFlight(true,true)}selectTargetFitting(e,mount);return;
  }
  if(a==='repairlauncher'){if(repairLauncher(Number(k)))refreshStation();return}
  if(a==='repairgun'){const [index,copy]=k.split(':').map(Number);if(repairGun(index,copy))refreshStation();return}

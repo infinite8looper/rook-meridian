@@ -11,7 +11,7 @@ function recordObservation(type,id,name,source,details={},system=p.system){
   if(type==='station'&&details.carrier){entry.carrier=true;entry.model=details.model}
   if(details.recoveryFerry)entry.recoveryFerry=true;
   if(details.ferryCases)entry.ferryCases=details.ferryCases;
-  if(details.sternReckoning)Object.assign(entry,details);
+  if(details.sternReckoning||details.sableWatch)Object.assign(entry,details);
   if(details.hullFinish)entry.hullFinish=details.hullFinish;
   if(details.emitterScan)entry.emitterScan=details.emitterScan;
   if(details.builtGateId)entry.builtGateId=details.builtGateId;
@@ -31,6 +31,7 @@ function recordObservation(type,id,name,source,details={},system=p.system){
   if(details.rockPlatform)Object.assign(entry,{shelfBattery:true,rockPlatform:details.rockPlatform,rockSerial:details.rockSerial});
   if(details.fixedTurrets)entry.fixedTurrets=details.fixedTurrets;
   if(details.rackOpen!==undefined)entry.rackOpen=details.rackOpen;
+  if(details.detachedPods!==undefined)entry.detachedPods=details.detachedPods;
   if(details.podPaint)entry.podPaint=details.podPaint;
   if(details.walkerWreck){entry.walkerWreck=true;entry.rackOpen=details.rackOpen}
   if(details.havenSection)entry.havenSection=details.havenSection;
@@ -83,13 +84,17 @@ function recordScannedVessel(e,hullIndex,system){
   mountAim[mount.key]={axis:localWeaponAxis(pose.axis,pose.socketBasis),...(pose.fixture?{armoredSeat:true}:{})};
  }
  const fit={scale:e.scale||pilotHullScale,mountAim,guns,launchers};
+ for(const flag of ['commandFit','lanternHeavy','writFit','cutterFit'])if(e[flag]){
+  Object.assign(fit,{[flag]:true,shieldType:e.shieldType,mineStock:e.mineStock,cmStock:e.cmStock});break;
+ }
+ if(e.fittingHealth?.shield!=null)fit.fittingHealth={shield:e.fittingHealth.shield};
  for(const field of ['launcherIndex','disruptorIndex','missileStock','disruptorStock','torpedoStock','rackFeed','depotTube','selvedgeTube','escortFit']){
   if(e[field]!=null)fit[field]=field==='escortFit'?JSON.parse(JSON.stringify(e[field])):e[field];
  }
  p.notebook[key]={type:'vessel',id,name:e.name,system,source:'Ship scan',hullIndex,model:e.model,
   hullFinish:npcHullFinish(e).slice(),paint:skinFor(e),fit,faction:report.faction,cargo:scanCargoText(report),
-  ...(Models.names[e.model]==='Armored Transport'?{shipName:report.ship}:{}),
-  fittings:[...report.weapons,...(report.launchers||[])].map(m=>({label:m.label,name:m.name,condition:m.condition??100}))};
+  ...(Models.names[e.model]==='Armored Transport'||e.commandFit?{shipName:report.ship}:{}),
+  fittings:[...report.weapons,...(report.launchers||[]),...(report.generator?[report.generator]:[])].map(m=>({label:m.label,name:m.name,condition:m.condition??100}))};
  return fresh;
 }
 function observeContact(e,source,system=p.system){
@@ -187,9 +192,10 @@ function observeContact(e,source,system=p.system){
   const known=p.notebook?.[JSON.stringify(['planet',[system,e.name]])];
   if(known&&e.texture)known.texture=e.texture;
  }
- for(const field of ['texture','uninhabited','gasGiant','carrier','recoveryFerry','wagerShip','prisonWard','yardGantry','shipyardHub','cedarRetreat','shelfBerth','lensDocks','rift5Docks','saffronTerminal','badlandsQuay','amberRest','brassSpire','silverSpire','slateLanding','verdantGate','hollowRelay','bellStation','alborada','havenSection','outerWreck','sternReckoning','fixedTurrets','podPaint','walkerWreck','crownGrave','hunterWreck','burialSerial','collectorFragment','supplyArm','veilPart','veilFighter','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
+ for(const field of ['texture','uninhabited','gasGiant','carrier','recoveryFerry','wagerShip','prisonWard','yardGantry','shipyardHub','cedarRetreat','shelfBerth','lensDocks','rift5Docks','saffronTerminal','badlandsQuay','amberRest','brassSpire','silverSpire','slateLanding','verdantGate','hollowRelay','bellStation','alborada','havenSection','outerWreck','sternReckoning','sableWatch','fixedTurrets','podPaint','walkerWreck','crownGrave','hunterWreck','burialSerial','collectorFragment','supplyArm','veilPart','veilFighter','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
  if(e.foundryWreck){details.foundryPart=e.foundryPart;details.paint=e.paint;}
- if(e.walkerWreck||e.fixedTurrets||strippedWreck(e))details.rackOpen=!!graveState(e)?.open||!!e.salvaged;
+ if(e.walkerWreck||e.fixedTurrets||wreckTrainPods(e)||strippedWreck(e))details.rackOpen=!!graveState(e)?.open||!!e.salvaged;
+ if(e.podPaint||wreckTrainPods(e))details.detachedPods=detachedWreckPods(e);
  return recordObservation(e.veil19Miner>0?'installation':e.kind,[system,e.laneRoute||e.name],e.laneRoute||e.name,source,details,system);
 }
 function updateNotebookSightings(){
@@ -611,7 +617,7 @@ function notebookModel(e,r){
  else if(e.choirGate){mesh=Models.choirGate();mode=7;texture='art/material-choir.webp'}
  else mesh=Models.gate();
  const {lo,hi}=contactTree(mesh),center=V.mix(lo,hi,.5),scale=4.4/Math.max(.01,...V.sub(hi,lo));
- const view={mesh,key:'notebook-'+JSON.stringify([e.type,e.id])+((e.walkerWreck&&e.model===34||e.texasDepot)?(e.rackOpen?'-empty':'-loaded'):''),size:scale,position:V.mul(center,-scale),mode,texture};
+ const view={mesh,key:'notebook-'+JSON.stringify([e.type,e.id])+((wreckTrainPods(e)||e.texasDepot)?(e.rackOpen?'-empty':'-loaded'):''),size:scale,position:V.mul(center,-scale),mode,texture};
  if(e.recoveryFerry){
   view.key+='-ventral';
   const port={...e,kind:'station',model:37,scale:1,r:242,pos:[0,0,0],yaw:0,pitch:0,roll:0,tidalGuns:true,fittingHealth:e.ferryCases},b=recoveryFerryFrame(port);
@@ -639,8 +645,8 @@ function notebookModel(e,r){
   };
  }
  if(e.id==='golden-anchor-panels')view.raking=true;
- if(e.walkerWreck||e.fixedTurrets||strippedWreck(e)){
-  const site=e.walkerWreck?walkerWrecks[e.burialSerial-1]:wreckSurveySite(e),physical=site.scale||pilotHullScale,ratio=scale/physical;
+ if(e.walkerWreck||e.fixedTurrets||wreckTrainPods(e)||strippedWreck(e)){
+  const site=castawayFrame(e)?{gun:dawnBurialShips[e.burialSerial-1][3]}:e.walkerWreck?walkerWrecks[e.burialSerial-1]:wreckSurveySite(e),physical=site.scale||pilotHullScale,ratio=scale/physical;
   const actor={...e,pos:[0,0,0],scale:physical,burialWeapon:site.gun||site.turret?.[0]||site.cargo?.[0],salvaged:e.rackOpen};
   const visitor={cam:{eye:[0,0,0]},mesh:(key,build,pos,k,axes,...mat)=>r.mesh(key,build,V.add(view.position,V.mul(pos,ratio)),k*ratio,axes,...mat)};
   view.mode=22;view.extra=()=>drawWreckFittings(actor,visitor,V.basis());

@@ -69,7 +69,7 @@ function placeVeil19Clouds(){
   hazardZones.push({...bounds,kind:'nebula',color:c.color,visibility:c.far,opticalOnly:true,cloudScatter:true,pockets,
    banks:veil19ExteriorBanks(c,bounds.pos),bankArt:'veil19-cloud/'+c.music+'/'},
    {...bounds,kind:'sensor interference',loss:.5,hiddenChart:true});
-  if(c.dose)hazardZones.push({...bounds,kind:'radiation',dose:c.dose,hiddenChart:true});
+  if(c.dose)hazardZones.push({...bounds,kind:'radiation',dose:c.dose,sourceDamage:80,patrolDose:'gikka',hiddenChart:true});
  }
 }
 function veil19Weather(zone,pos,depth){

@@ -160,6 +160,7 @@ function collapseSphereEscortShield(e){
  collapseNpcField(e,e.escortFit);
 }
 function collapseNpcField(e,state){
+ if(e.fittingHealth?.shield===0){e.shield=e.maxShield=0;delete state.charge;delete state.rebuild;return}
  if(state.charge==null&&e.shield<=.15*e.maxShield){
   state.charge=e.shield;state.rebuild=12;e.shield=0;
  }
@@ -263,8 +264,7 @@ function saveSphereEscortFire(run){
  run.escortRounds=rounds.map(({source,victim,...b})=>({...b,pos:b.pos.slice(),vel:b.vel.slice()}));
  const diverted=new Set(rounds.map(b=>b.decoy).filter(Boolean));
  run.escortFlares=world.filter(e=>!e.dead&&e.flareSpec&&(e.ownerEntity?.escortFit||e.escortOwnerRole||diverted.has(e.id))).map(e=>({
-  id:e.id,type:e.flareSpec.id,pos:e.pos.slice(),vel:e.vel.slice(),life:e.life,age:simTime-e.ejectedAt,
-  safe:Math.max(0,e.safeUntil-simTime),escortOwnerRole:e.ownerEntity?.escortFit?.role||e.escortOwnerRole,
+  ...fittedFlareSnapshot(e),escortOwnerRole:e.ownerEntity?.escortFit?.role||e.escortOwnerRole,
   owner:e.ownerEntity?.expeditionRole||e.escortOwnerRole||(e.ownerEntity?'departed':'pilot')
  }));
 }
@@ -273,11 +273,9 @@ function restoreSphereEscortFire(run){
  if(!run.escortRounds&&!run.escortFlares)return;
  const flares=new Map();
  for(const f of run.escortFlares||[]){
-  const spec=Hardware.countermeasure.find(h=>h.id===f.type);if(!spec)continue;
   const owner=f.owner==='pilot'?null:expeditionShip(f.owner)||{id:'sphere/'+f.owner,expeditionRole:f.owner};
-  const flare=add('decoy',spec.cartridge,f.pos.slice(),{ownerEntity:owner,escortOwnerRole:f.escortOwnerRole,flareSpec:spec,vel:f.vel.slice(),life:f.life,
-   coverage:spec.radius,r:4,chance:spec.chance,ejectedAt:simTime-f.age,safeUntil:simTime+f.safe});
-  flares.set(f.id,flare.id);
+  const flare=restoreFittedFlare(f,owner);
+  if(flare){flare.escortOwnerRole=f.escortOwnerRole;flares.set(f.id,flare.id)}
  }
  for(const b of run.escortRounds||[]){
   const role=b.sphereLockRole||b.escortTarget,victim=role&&expeditionShip(role),decoy=flares.get(b.decoy);

@@ -6,7 +6,7 @@
 const copperfieldLaunchStern=[14.303797468354432,130.37974683544306];
 const copperfieldLaunchHeading=[.8650047113104631,.5017637386367236];
 const copperfieldLaunchLength=11.15;
-const copperfieldLaunchSpeed=1.70; // Vessel-center speed through calm water, metres/second.
+const copperfieldLaunchSpeed=1.70; // Open-channel service speed in metres per second.
 const copperfieldLaunchCoursePoints=[
  copperfieldLaunchStern.map((p,i)=>p+copperfieldLaunchLength*.5*copperfieldLaunchHeading[i]),
  [32.7,140.1],[41.5,139.8],[46.3,129.6],[45.9,107.0],[47.1,94.1],[52,87],
@@ -31,33 +31,58 @@ function makeCopperfieldLaunchCourse(){
  });
  // Keep the length table in metres. The spline supplies the exact tangent
  // to steering, including at the wrap between the last and first curves.
- const divisions=64,distances=[0];let length=0,previous=knots[0];
+ const divisions=64,distances=[0],bearings=[];let length=0,previous=knots[0];
  for(const curve of curves){
   for(let sample=1;sample<=divisions;sample++){
    const u=sample/divisions,v=1-u;
    const p=curve[0].map((_,k)=>v*v*v*curve[0][k]+3*v*v*u*curve[1][k]+3*v*u*u*curve[2][k]+u*u*u*curve[3][k]);
-   length+=Math.hypot(p[0]-previous[0],p[1]-previous[1]);distances.push(length);previous=p;
+   const dx=p[0]-previous[0],dz=p[1]-previous[1];
+   length+=Math.hypot(dx,dz);distances.push(length);bearings.push(Math.atan2(dx,dz));previous=p;
   }
  }
- return {curves,distances,divisions,length};
+ const count=bearings.length;
+ const segment=i=>distances[i+1]-distances[i];
+ const curvature=bearings.map((angle,i)=>{
+  const before=(i+count-1)%count,turn=angle-bearings[before];
+  return 2*Math.atan2(Math.sin(turn),Math.cos(turn))/(segment(before)+segment(i));
+ });
+ // Crew eases back ahead of a bend. Limit lateral acceleration to .16 m/s²,
+ // then work back from the slowest point to leave enough distance to brake.
+ const speeds=curvature.map(k=>Math.min(copperfieldLaunchSpeed,Math.sqrt(.16/Math.max(.0001,Math.abs(k)))));
+ const slowest=speeds.indexOf(Math.min(...speeds));
+ for(let step=1;step<count;step++){
+  const i=(slowest-step+count)%count,next=(i+1)%count;
+  speeds[i]=Math.min(speeds[i],Math.sqrt(speeds[next]**2+2*.12*segment(i)));
+ }
+ for(let step=1;step<count;step++){
+  const i=(slowest+step)%count,before=(i+count-1)%count;
+  speeds[i]=Math.min(speeds[i],Math.sqrt(speeds[before]**2+2*.09*segment(before)));
+ }
+ speeds.push(speeds[0]);curvature.push(curvature[0]);
+ const times=[0];
+ for(let i=0;i<count;i++)times.push(times[i]+2*segment(i)/(speeds[i]+speeds[i+1]));
+ return {curves,distances,divisions,times,speeds,curvature,period:times[count]};
 }
 
 let copperfieldLaunchCourse;
 function copperfieldLaunchTrack(time){
  const course=copperfieldLaunchCourse??=makeCopperfieldLaunchCourse();
- const {curves,distances,divisions,length}=course;
- const travelled=(time-6)*copperfieldLaunchSpeed;
- const distance=(travelled%length+length)%length;
- let lo=0,hi=distances.length-1;
+ const {curves,distances,divisions,times,speeds,curvature,period}=course;
+ const clock=((time-6)%period+period)%period;
+ let lo=0,hi=times.length-1;
  while(hi-lo>1){
   const mid=(hi+lo)>>1;
-  if(distances[mid]<=distance)lo=mid;else hi=mid;
+  if(times[mid]<=clock)lo=mid;else hi=mid;
  }
  const index=Math.floor(lo/divisions),[a,b,c,d]=curves[index];
- const u=(lo%divisions+(distance-distances[lo])/(distances[hi]-distances[lo]))/divisions,v=1-u;
+ const dt=clock-times[lo],acceleration=(speeds[hi]-speeds[lo])/(times[hi]-times[lo]);
+ const speed=speeds[lo]+acceleration*dt;
+ const fraction=dt*(speeds[lo]+speed)*.5/(distances[hi]-distances[lo]);
+ const u=(lo%divisions+fraction)/divisions,v=1-u;
  const coord=k=>v*v*v*a[k]+3*v*v*u*b[k]+3*v*u*u*c[k]+u*u*u*d[k];
  const tangent=k=>v*v*(b[k]-a[k])+2*v*u*(c[k]-b[k])+u*u*(d[k]-c[k]);
  const dx=tangent(0),dz=tangent(1),magnitude=Math.hypot(dx,dz),x=dx/magnitude,z=dz/magnitude;
  return {stern:[coord(0)-copperfieldLaunchLength*.5*x,0,coord(1)-copperfieldLaunchLength*.5*z],
-  forward:[x,0,z],right:[z,0,-x],speed:copperfieldLaunchSpeed};
+  forward:[x,0,z],right:[z,0,-x],speed,acceleration,
+  curvature:curvature[lo]+fraction*(curvature[hi]-curvature[lo])};
 }

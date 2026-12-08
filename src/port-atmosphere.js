@@ -59,7 +59,8 @@ function prepareAtmosphere(image,profile,seed,continuousTraffic=false,quay=null)
  const rand=seeded(seed);
  const spindrift=(profile.spindrift||[]).map(([x,y,length])=>({x,y,length,offset:rand()*30}));
  const regions=profile.regions.filter(([kind])=>kind!=='water').map(([kind,polygon,flue])=>{
-  const region={...patch(polygon),kind,phase:rand()*6.28};
+  const phase=flue?.phaseKey?seeded(seed+flue.phaseKey)():rand();
+  const region={...patch(polygon),kind,phase:phase*6.28};
   if(flue)region.flue=prepareCopperfieldFlue(region,flue,image,sx,sy);
   return region;
  });
