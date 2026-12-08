@@ -65,3 +65,29 @@ test('harbor shadows follow the painted sun, stay at the waterline, and clip bef
   assert.deepEqual({...result},{grounded:true,downSun:true,penumbra:true,clipped:true,outside:0});
  }
 });
+
+test('Copperfield wake slopes follow the stern, spread after passage and vanish between crossings',()=>{
+ const {run}=game();
+ const result=run(`(()=>{
+  const profile=portAtmospheres.industrial,b={...profile.boat,phase:0};
+  const w={x:0,y:190,width:1040,height:76,sx:1,sy:1,pw:1040,survey:profile.waterSurvey,phase:.4};
+  const wake=w.wake=prepareHarborWake(w,b),t=b.period*b.crossing*.5;
+  const stern=harborWaterline(b,harborVesselPose(b,t,w),b.stern);
+  function energy(x,y){const f=[0,0,0];sampleHarborWake(w,x,y-w.y,f);return Math.hypot(...f)}
+  function band(x,y){
+   return Array.from({length:41},(_,i)=>energy(x,y-20+i)).filter(v=>v>.1).length;
+  }
+  updateHarborWake(w,t);
+  const x=stern[0]+2,y=stern[1],fresh=band(x,y),ahead=band(stern[0]-35,y);
+  const snapshot=wake.data.slice();
+  updateHarborWake(w,t+3);
+  const spreading=band(x,y);
+  updateHarborWake(w,t);
+  const replay=snapshot.every((v,i)=>v===wake.data[i]);
+  updateHarborWake(w,b.period*.96);
+  return {fresh,ahead,spreading,replay,cleared:!wake.active&&wake.data.every(v=>v===128)};
+ })()`);
+ assert.equal(result.ahead,0);
+ assert.ok(result.fresh>0&&result.spreading>result.fresh);
+ assert.ok(result.replay&&result.cleared);
+});
