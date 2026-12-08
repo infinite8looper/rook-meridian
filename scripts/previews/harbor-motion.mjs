@@ -16,3 +16,16 @@ export function verifyHarborMotion(file){
   throw Error('Water or shoreline motion changed in '+file+': '+regions.map(([label],i)=>label+' '+scores[i].toFixed(2)).join(', '));
  return scores;
 }
+
+// Observe the fixed fixture itself after encoding. The sustained range rejects
+// a stationary lamp even in a movie whose surrounding water is already moving.
+export function verifyHarborLight(file,name){
+ const rect={'copperfield-harbor-watch':'6:6:368:374','ember-rest-harbor-watch':'6:6:618:405'}[name];
+ if(!rect)throw Error('Missing a surveyed lamp in '+name);
+ const filter='fps=4,crop='+rect+',signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-';
+ const report=execFileSync('ffmpeg',['-nostdin','-v','error','-i',file,'-an','-vf',filter,'-f','null','-'],{encoding:'utf8',timeout:30000});
+ const values=Array.from(report.matchAll(/YAVG=([\d.]+)/g),m=>Number(m[1])).sort((a,b)=>a-b);
+ const range=values[values.length-3]-values[2];
+ if(values.length<40||!(range>30))throw Error('The quay lamp did not switch in '+name);
+ return range;
+}

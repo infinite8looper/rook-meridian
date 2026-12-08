@@ -1,4 +1,4 @@
-import {verifyHarborMotion} from './previews/harbor-motion.mjs';
+import {verifyHarborMotion,verifyHarborLight} from './previews/harbor-motion.mjs';
 import {audioPreviews} from './previews/parts.mjs';
 import {workshopFilm} from './previews/workshop-films.mjs';
 import {CaptureCommandTimeout,captureStill} from './previews/browser-retry.mjs';
@@ -88,6 +88,16 @@ async function harborFilm(evaluate,hz){
   }
   let start=crossing-6;
   while(start<v.elapsed)start+=boat.period;
+  // Pick a real crossing when a visible shore light also switches mid-shot.
+  const lamp=life.water.lamps.reduce((a,b)=>Math.abs(a.cx-middle)<Math.abs(b.cx-middle)?a:b);
+  let found=false;
+  for(let pass=0;pass<64&&!found;pass++){
+   for(let t=2;t<=9;t+=.25){
+    if(Math.abs(portWindowDarkness(lamp,start+t+.5)-portWindowDarkness(lamp,start+t))>.90){found=true;break}
+   }
+   if(!found)start+=boat.period;
+  }
+  if(!found)throw Error('No harbor crossing with a visible quay light transition');
   updatePortVista(start-v.elapsed,false);renderPortVista();return v.elapsed;
  })()`);
  return {frame:async i=>{if(i)await evaluate('updatePortVista(1/'+hz+',false);true')},
@@ -373,7 +383,10 @@ async function capture(name,url,take){
    const soundtrack=dialogue?path.join(root,film.radio[0].path):path.join(drafts,name+'.wav');
    const audio=landing||opening||natural||dialogue?['-i',soundtrack,'-map','0:v','-map','1:a','-c:a','aac','-b:a','160k','-af','apad','-t',String(frames/hz)]:['-an'];
    execFileSync('ffmpeg',['-nostdin','-loglevel','error','-framerate',String(hz),'-i','%03d.'+imageExt,...audio,'-c:v','libx264','-crf',lossless?'15':'18','-pix_fmt','yuv420p','-movflags','+faststart',path.join(drafts,previewFilename(name))],{cwd:dir});
-   if(harbor)verifyHarborMotion(path.join(drafts,previewFilename(name)));
+   if(harbor){
+    const file=path.join(drafts,previewFilename(name));
+    verifyHarborMotion(file);verifyHarborLight(file,name);
+   }
    if(opening||dialogue)verifyRecordedLines(path.join(drafts,previewFilename(name)),root,film.radio,
     dialogue?{maxCueOffset:1/hz}:undefined);
    console.log('Recorded '+name+' across '+frames+' live frames ('+result+')');return;

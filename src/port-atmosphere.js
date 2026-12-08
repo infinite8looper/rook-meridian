@@ -110,7 +110,7 @@ function animatePortHorizon(scene,time){
  scene.last=tick;
  const weatherTick=Math.floor(time*12+1e-7);
  if(weatherTick!==scene.weatherTick){
-  scene.weatherTick=weatherTick;paintPortWeather(scene,time);
+  scene.weatherTick=weatherTick;paintPortWeather(scene,weatherTick/12);
   if(scene.boat)scene.g.drawImage(scene.background,0,0);
  }
  if(scene.water)paintPortWater(scene.water,time);
@@ -144,6 +144,10 @@ function paintPortWeather(scene,time){
   ctx.globalCompositeOperation='destination-in';ctx.drawImage(mask,0,0);
   if(scene.translucent){g.globalCompositeOperation='destination-out';g.drawImage(mask,x,y);g.globalCompositeOperation='source-over'}
   g.drawImage(sheet,x,y);
+ }
+ for(const lamp of scene.water?.lamps||[]){
+  const dark=portWindowDarkness(lamp,time);
+  if(dark){g.globalAlpha=dark;g.drawImage(lamp.sheet,lamp.x,lamp.y);g.globalAlpha=1}
  }
  for(const lamp of scene.windows){
   const dark=portWindowDarkness(lamp,time);

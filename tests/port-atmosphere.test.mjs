@@ -44,3 +44,15 @@ test('the projected wave travels across open water, preserving a soft far horizo
  assert.ok(run('phases.some((f,i)=>i&&Math.abs(f[2]-phases[0][2])>.15) && distant.every(f=>f[2]===0)'));
  assert.ok(run('flow(820,455,1)[2]!==flow(800,455,1)[2] && flow(800,455,1).join()===phases[3].join()'));
 });
+
+test('each quay light falls on open water clear of the sun and has its own reflection channel',()=>{
+ const {run}=game();
+ assert.ok(run(`['industrial','ember-rest'].every(key=>{
+  const p=portAtmospheres[key],{lamps,sun}=p.waterSurvey;
+  return lamps.length===3&&lamps.every(({source:[x,y],trail:[start,end,spread]},i)=>{
+   const inside=portWaterContains(p,x,(start+end)/2);
+   return y<start&&end>start&&spread>0&&inside&&Math.abs(x-p.size[0]*sun)>spread+8
+    &&lamps.every((other,j)=>j===i||Math.abs(other.source[0]-x)>spread+other.trail[2]+2);
+  });
+ })`));
+});
