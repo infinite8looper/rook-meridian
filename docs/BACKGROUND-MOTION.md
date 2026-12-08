@@ -1,5 +1,15 @@
 # Environmental motion in painted scenes
 
+## A vehicle crossing the service apron
+
+For a second motion study after the Copperfield launch, use a wheeled baggage tractor passing a hangar door. The door jamb gives the eye a stationary reference. The threshold provides a visible bump and the door casts a shadow the tractor can enter. This is a proposed shot for review. The service cart already plugged into a ship in the hangar has a cable and should stay parked while connected.
+
+Start by marking the wheel contact points, threshold, door jamb and lit patch on the reference painting. Reconstruct the patch the tractor will uncover. Lay its route on the ground plane in metres. Advance it by distance travelled, turn the front wheels into the curve, and rotate each wheel by its travelled distance divided by its rolling radius. Use the ground height under each axle to drive the body. On a straight approach square to the threshold, the front axle should cross the threshold first, then the rear after the tractor travels one wheelbase. These are visible checks even before adding suspension detail. SideFX demonstrates path following with ground collision, steering, wheel spin and suspension as separately inspectable controls. [SideFX vehicle animation and diagrams](https://www.sidefx.com/docs/houdini/destruction/carfollowpath.html)
+
+Derive the cast shadow and lamps from this same pose. As the tractor noses through the hangar door, the painted jamb must cover the hidden part of its body. The front enters shade before the back. Its lamps can still illuminate the floor. Where another tug or a pedestrian crosses, give one the right of way and let the other wait. Epic's City Sample represents vehicle lanes, pedestrians, intersections, signals and parked vehicles separately. Our single fixed-camera shot can represent one crossing and its occupied interval. [City Sample navigation and signals](https://dev.epicgames.com/documentation/unreal-engine/city-sample-quick-start-for-generating-a-city-and-freeway-in-unreal-engine-5?lang=en-US)
+
+Capture one normal-speed crossing from the player's camera and keep one frame each at front-wheel contact, rear-wheel contact and clearance. Look for sliding tyres, a wandering jamb, a duplicate painted shadow or a pedestrian walking through the stopped vehicle. Record the elapsed time between the two contacts and compare it with the distance actually travelled on the path. Use the same camera and clock to check the Canvas fallback. Keep this shot pending until the Copperfield visual review is signed off.
+
 ## Which boat should react to the Copperfield launch?
 
 Watch the small cabin launch from 18 to 28 seconds in the warehouse passage. Two stationary hulls make useful landmarks. Late in the passage the cabin approaches the sightline to the smaller, distant vessel. The long open-framed vessel lies farther to the right. Those two encounters look similar on screen but occur at different distances in the channel. Use a boat's **contact with the water** to estimate its position. Using the top of its cabin places it too far away. [Warehouse camera and ship survey](COPPERFIELD-LAUNCH-SURVEY.md)

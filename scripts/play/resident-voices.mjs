@@ -4,6 +4,7 @@ import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {parseArgs} from 'node:util';
 import {startServer,startChrome,Tab} from '../menu-walk/browser.mjs';
+import {visitWaystationCounter} from './waystation-counter.mjs';
 
 const {values}=parseArgs({options:{build:{type:'string',default:'dist'},out:{type:'string'},room:{type:'string',default:'quiet-hollow'}}});
 assert.ok(['quiet-hollow','waystation-nine'].includes(values.room),'Unknown bar');
@@ -80,6 +81,7 @@ try{
  assert.equal(Object.keys(report.speakers).length,castSize);
  assert.deepEqual(report.purchases.map(q=>q.offer).sort(),waystation?['knowledge','knowledge']:['bribe','knowledge']);
  if(waystation)assert.deepEqual(Object.fromEntries(report.purchases.map(q=>[q.name,q.price])),{'Nico Senn':5000,'Ellis Dare':4500});
+ if(waystation)report.counter=await visitWaystationCounter(tab,click,hear);
  assert.deepEqual(tab.exceptions,[]);
  await writeFile(path.join(values.out,'cast-playback.json'),JSON.stringify(report,null,2)+'\n');
  console.log(Object.keys(report.speakers).length+' residents spoke. The two paid responses matched their offers.');

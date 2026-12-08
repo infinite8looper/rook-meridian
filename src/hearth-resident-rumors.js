@@ -107,7 +107,7 @@ const hearthResidentLines={
  393463:"A Warrant Guild pilot once reached my destination before me without passing through the gate. Natural folds join systems too. That’s how an outlaw can cross a border without showing a registry.",
  393464:"Open the nav map, pick where you want to end up and plot the best route. Your computer lays out the waypoints in order. Follow the first one instead of trying to aim straight for the last.",
  393466:"Before a rough run I buy repair bots and a few extra shield batteries. My mechanic likes the bots. I like coming home with the shield still between him and a lot of expensive work.",
- 393573:"President Ivers called Intelligence in over the admiral’s death. Vey wants Concord held responsible. The question I’d ask at that meeting is how long they’d had a file on the Vigil before the Isar came in.",
+ 393573:"President Ivers called Intelligence in over the admiral’s death. Chancellor Vey says Concord should answer for it. The question I’d ask at that meeting is how long they’d had a file on the Vigil before the Isar came in.",
  393574:"Haven Seven’s defense log is out. The gun counters didn’t advance a single round. The attackers may never have shown on the plot, or someone aboard knew how to keep the batteries quiet.",
  393575:"Rook? Kade left word for you. She figured you’d stay inside Meridian until you got jump clearance. She has another assignment and she’s waiting at Hearth. Shall I tell her you got the message?",
  393576:"A medic who rode with the survivors says Patrol took them to Intelligence for questioning. Lonner kept trying to describe ships he’d never seen before. Then he asked how far the government was in on it.",

@@ -27655,5 +27655,550 @@
     "text": "I take a shaving from every load of beryllium. The one in my pocket today has been through more customs desks than most people.",
     "reference_sha256": "d8ef24f3c349b9f9b1468f1491a9476ee22a238f483aeac2dddece1b8426f0fe",
     "reference_text": "I take a shaving from every load of beryllium. The one in my pocket today has been through more customs desks than most people."
+  },
+  "3f8b2f5ebe0d939cc6ab.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1066086238,
+    "speaker": "Milo Voss",
+    "text": "There\u2019s a bank stamp on our oldest policies. We lent the Houses the money for the lanes. The insurance business came afterward.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "1c5d123810c0ab255f18.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 475861560,
+    "speaker": "Milo Voss",
+    "text": "See the ruled line across year 521? The Directorate and the Jade Compact took their lanes into state ownership during the embargo. Millions in loans went bad between one page and the next.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "f1f95115110b51081ddc.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4059648277,
+    "speaker": "Milo Voss",
+    "text": "The treaty left us gate tolls. Add them up and they barely begin to cover the construction loans. Concord signed because she couldn\u2019t make the other Houses pay.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "68a1feab5c0b7caa09fe.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1755446955,
+    "speaker": "Milo Voss",
+    "text": "Ever seen a half-built lane ring waiting on a signature? That\u2019s ours. Nobody will risk another section until the underwriter covers the first.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "d06e0ea1d31aa784e92d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3496873633,
+    "speaker": "Milo Voss",
+    "text": "Nobody wants a Guild tracker at the breakfast table. Then a shipment disappears and I have six people asking whether I kept her number.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "5e71d632c6ebec91487c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1584518706,
+    "speaker": "Milo Voss",
+    "text": "Lattice puts a reader in the gate and we match its transponder return to the manifest. Same record tells the tariff clerk what to charge and tells me where a lost consignment was last seen.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "8553375539940e6e028e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2236823381,
+    "speaker": "Milo Voss",
+    "text": "A Cutter once read back a sealed manifest to me over the radio. Every word came from our own tracking system. That was the week our Guild retainer went up.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "66fb0cea11efa236c672.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1727728874,
+    "speaker": "Milo Voss",
+    "text": "Watch which convoy the Cutters leave alone. They know precisely which losses we have to cover. Our director reckons the company could double its profit if that stopped.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "238cc011d373bab85406.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 596426769,
+    "speaker": "Milo Voss",
+    "text": "Our old loan paid for gates in the Jade Compact and Directorate. Try opening a Commerce desk on one of their big planets now. We can\u2019t even get a permit for a little station.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "af81c1badd6744e6cf83.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2944516538,
+    "speaker": "Milo Voss",
+    "text": "I once saw a sealed hold go past a Concord police team twice in a shift. Same officer. Same smiling pilot. We buy an independent inspection on that run now.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "de1296e36c1620d2d4ef.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3725760227,
+    "speaker": "Milo Voss",
+    "text": "Give me a Crown patrol or Concord service escort. Their reports hold up in a claims hearing. I\u2019ve had to send Directorate police reports back for a second witness.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "748505117737aef43d4b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1954874641,
+    "speaker": "Milo Voss",
+    "text": "The board doesn\u2019t distinguish a political attack on a jump gate from a raid for cash. Either one leaves somebody\u2019s crew waiting for a rescue that can\u2019t reach them.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "6a66aca184a225740801.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1785113761,
+    "speaker": "Milo Voss",
+    "text": "The Guild rate sheet covers pirates and half a dozen movements with flags. The premium on a Cutter is in a column all by itself.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "856b8abc0ae3064c0ab5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2238417596,
+    "speaker": "Milo Voss",
+    "text": "We had offices picked out in Cinder Reach. Then came the Northwake and Far Passage losses. You can follow that whole Concord\u2013Directorate route by the red ink.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "e1f6931286e1df91b6e0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3791033106,
+    "speaker": "Milo Voss",
+    "text": "Some of the Cutters built lanes for Lattice in Sunward. When they knock a ship out of a ring, they know exactly where to wait for the hold to come off cruise.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "b8985879ad8ffb5ddbad.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3096991865,
+    "speaker": "Milo Voss",
+    "text": "First Haven, now an attack on the Isar right over our heads. Intelligence would have us believe they\u2019re still looking for names. I\u2019d like to see the first page of the report, before the ink was changed.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "0769df6dc9972b99704e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 124378989,
+    "speaker": "Milo Voss",
+    "text": "The defense grid over Hearth had a clear look at the Isar. Somebody had to give the Vigil a gap. Folks are changing the codes on their flats while the people with grid access go back to work.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "862e238b87fa23e38754.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2251170699,
+    "speaker": "Milo Voss",
+    "text": "They say Intelligence had never heard of the Vigil before the Isar burned. I find that hard to swallow. I\u2019ll give them credit for the Broken Oath depot at Foundry. I can check that one with a pilot.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "c1178809ed13c1fc75b8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3239544841,
+    "speaker": "Milo Voss",
+    "text": "Ward called ahead. You\u2019re Rook, right? I\u2019ve got a full crew today. The public job board has open contracts and you can see the pay before you put your name down.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "38768587211fbf9e5c4b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 947291527,
+    "speaker": "Milo Voss",
+    "text": "Haven Seven\u2019s defense log is out. The gun counters didn\u2019t advance a single round. The attackers may never have shown on the plot, or someone aboard knew how to keep the batteries quiet.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "ad08e8ce688c0aa595f3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2903042254,
+    "speaker": "Milo Voss",
+    "text": "Rook? Kade left word for you. She figured you\u2019d stay inside Meridian until you got jump clearance. She has another assignment and she\u2019s waiting at Hearth. Shall I tell her you got the message?",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "1e85a186515913a55fe1.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 512074118,
+    "speaker": "Milo Voss",
+    "text": "A friend with Intelligence says they\u2019ve interviewed most of the people they brought off Haven. According to him, the statements implicate the Vigil. He still wouldn\u2019t let me read a single one.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "e505ba513a2df9baa264.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3842357878,
+    "speaker": "Milo Voss",
+    "text": "Ward\u2019s been telling the depot story as though he did all the flying himself. Funny thing, he\u2019s waiting on Hearth for somebody by the name of Rook. Apparently there\u2019s a part he can\u2019t do alone.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire.",
+    "spoken_text": "Ward\u2019s been telling the depot story as though he did all the flying himself. Funny thing, he\u2019s waiting on Hearth for somebody by the name of Rook. Apparently there\u2019s a part, he can\u2019t do alone."
+  },
+  "4edc430787fcb313902f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1323057964,
+    "speaker": "Milo Voss",
+    "text": "They\u2019ve stationed Navy battleships at every Meridian gate since the Isar attack. They scanned us going out and scanned us coming home. Same crew, same empty hold.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire.",
+    "spoken_text": "They\u2019ve stationed Navy battleships at every Meridian gate since the Isar attack. They scanned us going out and scanned us coming home. Same crew, same empty hold."
+  },
+  "f81bd8625c56296a2b72.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4162574434,
+    "speaker": "Milo Voss",
+    "text": "Watch the Treasury after this artifact ban. Today President Ivers calls it a security matter. Give it a year and I reckon the same crate will come with a tax stamp and a perfectly legal price.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "71f9b64e5608a1ae2fbb.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1912190542,
+    "speaker": "Milo Voss",
+    "text": "Somebody reached a Concord cruiser inside Zone 21. They\u2019re blaming the Vigil. Think how many clearances it takes an ordinary sailor to get as far as the boarding ramp.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "ed9bc8d8d6fecc589d5f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3986409725,
+    "speaker": "Milo Voss",
+    "text": "Ivers sent investigators to Haven. They took their usual drive-residue samples and came back with a particle trace that matches nothing on file. Bit hard to put that down to the usual raiders.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire.",
+    "spoken_text": "Eyevers sent investigators to Haven. They took their usual drive-residue samples and came back with a particle trace that matches nothing on file. Bit hard to put that down to the usual rayders."
+  },
+  "3d9e14c4530241273aa4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1033770180,
+    "speaker": "Milo Voss",
+    "text": "The Navy finally admitted it lost a cruiser at the entrance to Zone 21. Yesterday they said there\u2019d been no attack at all. Today the notice names the Vigil and gives an address for the families.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "6efc95e8b70afc1804f6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1862047208,
+    "speaker": "Milo Voss",
+    "text": "Broken Oath ships hit the approach to Juniper Reach. A Patrol officer says they were trying to free an artifact smuggler in custody. They haven\u2019t risked a flight that close to a fort in years.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "e215b6f9d7321a93428a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3793073913,
+    "speaker": "Milo Voss",
+    "text": "There\u2019s a story that the Directorate found a whole world of artifacts that still work. Someone says a shipment was sitting on Haven Seven when it blew. Sounds like the sort of thing you\u2019d want a cargo slip for.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "39bf689b9db3a1ceb015.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 968845467,
+    "speaker": "Milo Voss",
+    "text": "The Navy says it\u2019s accounted for almost everybody off Haven Seven. Milo Rell was on today\u2019s dispatch. They say they caught his lighter trying to run. I wonder what they\u2019ll write about the next survivor.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "b85c684853d41605983f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3093063752,
+    "speaker": "Milo Voss",
+    "text": "Two familiar faces missing at Navy stores, another gone from Intelligence. Their desks were cleared overnight. Nobody says where they were sent. All this quiet moving about smells like a search for a traitor.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "da53c94f73dafbf566c3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3662924111,
+    "speaker": "Milo Voss",
+    "text": "Directorate ships all the way inside Sunward. My sister lives there. Ivers will have to do something, but the Senate can spend three days arguing over who\u2019s entitled to call the first meeting.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "085d30f1e3fd2545e974.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 140325105,
+    "speaker": "Milo Voss",
+    "text": "They\u2019ve recovered enough of Haven Seven\u2019s damaged manifest to put names to berths. Navy orders went out across Concord to find everybody on it. They think someone aboard disabled the defenses.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "3c7bbde60e3f07869452.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1014742502,
+    "speaker": "Milo Voss",
+    "text": "My brother works for the Patrol. He says they and Intelligence are matching names on the Haven list and bringing people in. I asked how the interviews went. He put the receiver down and came to see me.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "7cfb21ba4c5612c4b499.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2096832954,
+    "speaker": "Milo Voss",
+    "text": "Elias Rook? People are offering all sorts of reasons for wanting an introduction. The one they keep repeating is that you saw who destroyed Haven. I haven\u2019t told anybody you\u2019re here.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "88eff949e12c6191a54e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2297428297,
+    "speaker": "Milo Voss",
+    "text": "About two months ago somebody asked my colleague to join the Vigil. He laughed it off at the time. He wishes now he\u2019d looked up from his work long enough to remember the face.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "3a7871a457ff088f890f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 980971940,
+    "speaker": "Milo Voss",
+    "text": "A crushed Haven pod came in with a passenger, a pile of artifacts and millions in credit. Intelligence is trying to tie him to the Vigil. I\u2019d start by finding who was supposed to receive the delivery.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "debbe82a95b3a1552870.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3736856618,
+    "speaker": "Milo Voss",
+    "text": "Watch the shield on a lane ring. When it drops, the ring cuts out and every ship still riding that stretch spills into ordinary space.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "df6dac96cc4496dd9734.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3748506811,
+    "speaker": "Milo Voss",
+    "text": "Two guns on the dealer\u2019s sheet can use the same principle and still punch very differently. A Castaway gunsmith can show you the difference.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire.",
+    "spoken_text": "Two guns on the dealer\u2019s sheet can use the same principle and still punch very differently. A Castaway gunsmith can show you the difference."
+  },
+  "b25070665a62923ce151.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2991616102,
+    "speaker": "Milo Voss",
+    "text": "Word from Foundry is the Broken Oath depot never got a chance to surrender. Some of the people who gave that order are using the Vigil scare to settle older scores. That\u2019s what the pilots are saying.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "e04468bad0c058a03875.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3762579642,
+    "speaker": "Milo Voss",
+    "text": "Good to see you again.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "a72e5222965e66c65621.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2804830754,
+    "speaker": "Milo Voss",
+    "text": "Come back with the full amount and we can finish the deal.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "07eb6653abd218e9a706.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 132867667,
+    "speaker": "Milo Voss",
+    "text": "The dispatcher leaves her slate here when she eats. She asked me to send her a pilot who could take a load on short notice. Want me to put your name down?",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "fd095a4e439e40c1879a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4245248590,
+    "speaker": "Milo Voss",
+    "text": "I\u2019ve made the call. You can check your transponder with Threshold Freight.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "b373c87567317b1db7d4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3010709621,
+    "speaker": "Milo Voss",
+    "text": "I kept the cold room running when the medicine convoy got stuck here. Their transport chief still takes my calls. I can ask her to look you up.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "42bc708368784e0a8328.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1119645827,
+    "speaker": "Milo Voss",
+    "text": "I\u2019ve made the call. You can check your transponder with Helix Medical.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "21894651c1550a980da1.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 562644561,
+    "speaker": "Milo Voss",
+    "text": "The claims office used to run out of this very bar. I know who has your file. I can arrange for the two of you to sit down.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "56a55e94a70e37b71946.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1453678228,
+    "speaker": "Milo Voss",
+    "text": "I\u2019ve made the call. You can check your transponder with Meridian Commerce.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "b5fa6731fffada408e05.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3053086513,
+    "speaker": "Milo Voss",
+    "text": "The engineer who signed off on this station keeps a cup behind my counter. If you want to fly for her people, I can put the cup out and make the call.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "dbcb5168310a0606878d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3687534952,
+    "speaker": "Milo Voss",
+    "text": "I\u2019ve made the call. You can check your transponder with Voidwrights.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "5bb999e255d1728b88f2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1538890210,
+    "speaker": "Milo Voss",
+    "text": "A freight captain paid for that chair after his crew broke the old one. He owes me a favor besides. Shall I ask him to vouch for you?",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "9bd7d647a948feb6f7b2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2614613575,
+    "speaker": "Milo Voss",
+    "text": "I\u2019ve made the call. You can check your transponder with Longhaul Union.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire."
+  },
+  "b6d0acb760081ec664b2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3067129104,
+    "speaker": "Milo Voss",
+    "text": "President Ivers called Intelligence in over the admiral\u2019s death. Chancellor Vey says Concord should answer for it. The question I\u2019d ask at that meeting is how long they\u2019d had a file on the Vigil before the Isar came in.",
+    "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
+    "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire.",
+    "spoken_text": "President Ivers called Intelligence in over the admiral\u2019s death. Chancellor Vey says Concord should answer for it. The question I\u2019d ask at that meeting is how long they\u2019d had a file on the Vigil before the Isar came in."
   }
 }

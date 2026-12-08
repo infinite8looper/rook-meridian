@@ -29,8 +29,8 @@ const foundryBaseReports={
 };
 function placeMeridianResidents(survey,location){
  const residents=survey.people.map(row=>{
-  const [name,role,intro]=location.cast[row.id.substring(row.id.indexOf('_')+1)];
-  return {id:row.id,name,role,intro,faction:meridianResidentFactions[row.group],misn:row.misn,
+  const [name,role,intro,bribeLines]=location.cast[row.id.substring(row.id.indexOf('_')+1)];
+  return {id:row.id,name,role,intro,bribeLines,faction:meridianResidentFactions[row.group],misn:row.misn,
    bribes:row.bribes?.map(([f])=>meridianResidentFactions[f]),
    knowledge:row.knowledge?.map(([,id,price,level])=>[id,price,level]),
    rumors:row.rumors.map(i=>survey.rumors[i])};
