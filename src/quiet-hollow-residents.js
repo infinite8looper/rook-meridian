@@ -74,9 +74,14 @@ const hearthResidentRoom={key:'hearthBar',arrivals:'hearthBarArrivals',seats:hea
  density:7,weights:hearthBarFactionWeights,lines:hearthResidentLines,bounds:[-5.4,.8,-3,8.3]};
 function residentRoom(){
  if(atQuietHollow())return quietResidentRoom;
- return p?.system==='New York'&&p.port==='Manhattan'?hearthResidentRoom:null;
+ if(p?.system!=='New York')return null;
+ if(p.port==='Manhattan')return hearthResidentRoom;
+ return p.port==='Pittsburgh'?foundryRoom():null;
 }
-function residentVisit(){const room=residentRoom();return room&&p[room.key]}
+function residentVisit(){
+ const room=residentRoom(),visit=room&&p[room.key];
+ return room?.port&&visit?.port!==room.port?null:visit;
+}
 function quietResidentJobZones(){
  return (residentVisit()?.regulars||[]).flatMap(r=>r.offer?.job?.terminalZone?[r.offer.job.terminalZone.id]:[]);
 }
@@ -121,10 +126,12 @@ function quietEnterRoom(tab){
  const room=residentRoom();if(!room)return;
  let visit=residentVisit(),changed=false;
  if(!visit){
-  const arrival=(p[room.arrivals]||0)+1;p[room.arrivals]=arrival;
+  const counters=room.port?(p.regionalBarArrivals??={}):p,arrivalKey=room.port||room.arrivals;
+  const arrival=(counters[arrivalKey]||0)+1;counters[arrivalKey]=arrival;
   const key=p.port+'/'+arrival+'/'+p.hullRegistry;
   const person=room.people[0];
   visit=p[room.key]={key,entries:0,counter:{id:person.id,seat:'counter',offer:quietAssignOffer(person,seeded(key+'/counter'),key+'/counter')}};
+  if(room.port)visit.port=room.port;
   changed=true;
  }
  // The mission and news terminals are physical hotspots in this same room.
@@ -156,7 +163,8 @@ function quietOccupants(){
  return p.recruitment?.bar===0?[...v.regulars]:[v.counter,...v.regulars];
 }
 function quietReveal(id){
- if(residentRoom()===hearthResidentRoom){hearthResidentReveal(id);return}
+ const room=residentRoom();
+ if(room===hearthResidentRoom||room.reports){hearthResidentReveal(id,room.reports);return}
  const flags=(p.residentMapFlags??={});
  const destination=({133201:'Omega-41',133203:'Omicron Gamma',133207:'Sigma-17',133209:'Omicron Gamma',133211:'Omicron Gamma',252714:'Omicron Gamma'})[id];
  if(!destination)return;
@@ -214,7 +222,7 @@ function quietAccept(resident){
  }else{
   (p.residentHeard??={})[offer.id]=true;quietReveal(offer.id);
   for(const other of quietOccupants())if(other.offer?.kind==='knowledge'&&other.offer.id===offer.id)other.offer=null;
-  const report=hearthBaseReports[offer.id];
+  const report=(residentRoom().reports||hearthBaseReports)[offer.id];
   visit.reply=report?residentReplies.baseReport:residentReplies.coordinates;
   log(person.name+' · '+(report?report[1]+' base report':'Hollow Crown passage coordinates')+' · '+num(offer.price)+' cr');
  }
@@ -222,6 +230,7 @@ function quietAccept(resident){
 }
 
 function quietSeatName(seat){
+ const label=residentRoom()?.seatNames?.[seat];if(label)return label;
  if(seat==='counter')return 'Bar counter';
  if(seat.startsWith('table')||seat.startsWith('floor')){
   const [spot,index]=seat.split('-');return spot.startsWith('table')?'Window table · seat '+Number(index):'Aisle '+spot.at(-1)+' · place '+Number(index);
@@ -244,7 +253,7 @@ function quietOfferBody(person,offer){
   title='Introduction · '+offer.faction;desc='I can put your name in front of the right people. My price is '+num(offer.price)+' credits.';
   label='Pay '+num(offer.price)+' cr';disabled=p.credits<offer.price;
  }else if(offer.kind==='knowledge'){
-  const report=hearthBaseReports[offer.id];
+  const report=(residentRoom().reports||hearthBaseReports)[offer.id];
   title=report?'Base report · '+report[1]:'Hollow Crown passage';desc=report?'I can get you the local directory, sector and trade report for '+report[1]+'.':'I have the approach fix for the southern cloud. Fifty thousand credits buys the coordinates for your nav computer.';
   label=(report?'Buy report · ':'Buy coordinates · ')+num(offer.price)+' cr';disabled=p.credits<offer.price;
  }else if(offer.kind==='mission'){
@@ -257,16 +266,16 @@ function quietOfferBody(person,offer){
 function quietBarBody(){
  const visit=residentVisit(),occupants=quietOccupants(),seat=occupants.find(q=>q.id===visit.selected);
  const person=seat&&residentRoom().byId.get(seat.id);
- const hearth=residentRoom()===hearthResidentRoom;
- const service=p.recruitment?button('Return to the arrivals bar','hearth:residents-back','act'):'<div class="actions">'+button(hearth?'Job board':'Mission terminal','dock:dispatch','smallBtn')+button('News terminal','dock:news','smallBtn')+'</div>';
- const art=hearth?'<div class="quiet-room-art hearth-arrivals-window" style="background-image:url('+Art.url('art/horizon-capital.webp')+')" role="img" aria-label="The harbor skyline through the windows of the Hearth arrivals bar"><i></i><i></i></div>':'<div class="quiet-room-art" role="img" aria-label="The station bar looks over the illuminated traffic docks"></div>';
+ const place=residentRoom(),hearth=place===hearthResidentRoom,windowArt=place.horizon||(hearth?'art/horizon-capital.webp':null);
+ const service=p.recruitment?button('Return to the arrivals bar','hearth:residents-back','act'):'<div class="actions">'+button(atQuietHollow()?'Mission terminal':'Job board','dock:dispatch','smallBtn')+button('News terminal','dock:news','smallBtn')+'</div>';
+ const art=windowArt?'<div class="quiet-room-art hearth-arrivals-window" style="background-image:url('+Art.url(windowArt)+')" role="img" aria-label="'+esc(place.vista||'The harbor skyline through the windows of the Hearth arrivals bar')+'"><i></i><i></i></div>':'<div class="quiet-room-art" role="img" aria-label="The station bar looks over the illuminated traffic docks"></div>';
  const room='<section class="quiet-room">'+art+
   '<div class="quiet-room-directory"><div class="quiet-floor"><h3>Bar floor</h3>'+quietSeatPlan()+'</div><div class="quiet-terminals">'+service+'</div></div></section>';
  const list='<article class="quiet-conversation leftcard"><h2>At the bar</h2><div class="quiet-people">'+occupants.map(r=>{
   const q=residentRoom().byId.get(r.id);return '<button type="button" class="quiet-person" data-action="talkresident:'+r.id+'"><b>'+esc(q.name)+'</b><small>'+esc(q.role+' · '+quietSeatName(r.seat))+'</small></button>';
  }).join('')+'</div></article>';
  const talk=person?'<article class="quiet-conversation leftcard" aria-live="polite"><span class="eyebrow">'+esc(person.role+' / '+quietSeatName(seat.seat))+'</span><h2>'+esc(person.name)+'</h2><span class="small">'+esc(person.faction)+'</span>'+(visit.greeting?'<p>'+esc(visit.greeting)+'</p>':'')+'<p>'+esc(visit.reply||person.intro)+'</p>'+quietOfferBody(person,seat.offer)+'<div class="actions">'+button('Back to the bar','residentleave','act')+'</div></article>':list;
- return '<div class="quiet-bar'+(hearth?' hearth-residents':'')+'">'+room+talk+'</div>'+(p.recruitment?'':'<details class="quiet-survey"><summary>Station survey desk</summary>'+chartBrokerBody()+'</details>');
+ return '<div class="quiet-bar'+(windowArt?' hearth-residents':'')+'">'+room+talk+'</div>'+(p.recruitment?'':'<details class="quiet-survey"><summary>Station survey desk</summary>'+chartBrokerBody()+'</details>');
 }
 function quietBarAction(action,id){
  if(!['talkresident','residentaccept','residentleave'].includes(action))return false;

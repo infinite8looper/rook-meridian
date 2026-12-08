@@ -138,7 +138,7 @@ function hearthReservedPlaces(){
 function hearthRumorStage(){
  if(p.slot!=='classic'||p.chapter>=13)return 42;
  const m=p.mission?.source==='story'?p.mission:null;
- if(!p.chapter){if(!m)return p.recruitment?1:0;if(m.landingBrief==='alder')return 3;return m.step>=7?4:2}
+ if(!p.chapter){if(!m)return p.recruitment?1:0;if(m.landingBrief==='alder')return 3;return m.step>=6?4:2}
  if(p.chapter===1)return p.ashbyClearance?8:m||p.ashbyInvited?7:5;
  if(p.chapter===2)return m&&(m.canteenPhase==='accepted'||m.step>ClassicStory[2].steps.findIndex(s=>s.willardMeeting==='moon'))?11:m||p.willardInvited?10:9;
  if(p.chapter===3)return m&&(m.step>0||!['ledger','reoffer','offer','decline'].includes(m.departure?.room))?14:m||p.departureInvited?13:12;
@@ -157,8 +157,8 @@ const hearthBaseReports={
  253626:['Honshu','Osaka Storage Facility'],253627:['Tau-29','Freeport 6'],253630:['California','Los Angeles'],
  253631:['New York','Battleship Platte'],253632:['New London','New London'],253633:['New York','Fort Bush']
 };
-function hearthResidentReveal(id){
- const full=hearthBaseReports[id],target=full||([131208,131209,131210].includes(id)&&['New York','Rochester Base']);
+function hearthResidentReveal(id,reports=hearthBaseReports){
+ const full=reports[id],target=full||(reports===hearthBaseReports&&[131208,131209,131210].includes(id)&&['New York','Rochester Base']);
  if(!target)return;
  const [system,name]=target,station=systemByName(system).ports.find(s=>s.name===name);
  const flags=(p.residentMapFlags??={});flags[system]=(flags[system]||0)|1;flags[name]=(flags[name]||0)|(full?31:1);
