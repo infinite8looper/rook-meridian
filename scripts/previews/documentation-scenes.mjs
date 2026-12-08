@@ -41,6 +41,8 @@ export const documentationScenes={
  'drift-29-carbon-exchange':flight({nativePixels:true,viewport:{width:1440,height:900},drift29Moor:4,exchange:true}),
  'drift-29-water-exchange':flight({nativePixels:true,viewport:{width:1440,height:900},drift29Moor:6,exchange:true}),
  'drift-23-ore-transfer':flight({berylTransfer:true,nativePixels:true,viewport:{width:1440,height:900}}),
+ 'waystation-nine-claims-room':flight({regionalResident:'room',port:'Newark Station'}),
+ 'waystation-nine-lost-watch':flight({regionalResident:'patrol',port:'Newark Station'}),
  'slate-command-hunter':flight({regionalResident:'wreck',port:'Battleship Platte'}),
  'cobalt-station-mess':flight({regionalResident:'room',port:'Trenton Outpost'}),
  'foundry-bar-residents':flight({foundryResidents:'room'}),

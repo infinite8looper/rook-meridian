@@ -30,13 +30,21 @@ const slateResidentFixes={
  252610:{kind:'hole',target:'Texas',title:'Cinder Reach passage',quote:'I can give you the approach to the natural passage in the cloud. You can put it straight into your route plotter.'},
  253647:{kind:'wreck',target:'Stern Reckoning',title:'Stern Reckoning wreck',quote:'I have the last fix for a Guild fighter lost in the debris. The hull is there. Bring something to haul its fittings back with.'}
 };
-function revealSlateResidentFix(id){
+function revealMeridianResidentFix(room,id){
  const flags=p.residentMapFlags??={};
- if(id===131305){
+ if(room.id==='li01_03_base'&&id===131305){
   const base='Buffalo Base';flags[p.system]=(flags[p.system]||0)|1;flags[base]=(flags[base]||0)|1;
   recordObservation('station',[p.system,base],base,'Resident report',{},p.system);return true;
  }
- const fix=slateResidentFixes[id];if(!fix)return false;
+ const fix=room.fixes[id];if(!fix)return false;
+ if(fix.kind==='wrecks'){
+  for(const name of sableWatchWreckNames){
+   flags[name]=(flags[name]||0)|3;
+   const wreck=world.find(e=>e.kind==='wreck'&&e.name===name&&!e.dead);
+   if(wreck)rememberLocation(wreck,'Purchased coordinates');
+  }
+  return true;
+ }
  const passage=fix.kind==='hole',object=world.find(e=>!e.dead&&e.kind===fix.kind&&(passage?e.destination===fix.target:e.name===fix.target));
  if(passage){
   const key=passageKey(p.system,fix.target);

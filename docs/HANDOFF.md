@@ -1,5 +1,9 @@
 # Rook Meridian handoff
 
+## December 8 · Meet the Waystation Nine claims crew
+
+Enter the station bar for four of its thirteen regulars and bartender Milo Voss. The two trackers sell the Red Mesa natural passage and three distinct Sable Watch wreck bearings. An independent Chrome pilot bought both, restarted, flew 98.3 km to the second fighter, shot it open and tractored one Writ Mk III. A second restart retained that gun and the two loose cases. [Flight receipt on the development machine](http://127.0.0.1:30841/waystation-nine/peer-complete/receipt.json) · [Room capture](http://127.0.0.1:30841/waystation-nine/peer-gallery/waystation-nine-claims-room.webp) · [Paid chart offer](http://127.0.0.1:30841/waystation-nine/peer-gallery/waystation-nine-lost-watch.webp). All fourteen have written dialogue. Prerecorded performances and physical human scenes remain open. The [room census and recipes](RESIDENT-BARS.md#waystation-nine) cover six of the original 170 populated bars.
+
 ## December 8 · Review the warehouse launch turning toward the apron
 
 [Watch the warehouse passage on the development machine](http://127.0.0.1:30841/copperfield-turn-study/copperfield-warehouse-launch.mp4#t=17,26). Build `069f39eb1d7d7140` recorded 840 live frames. Watch the small cabin boat at 6 seconds and again at 18–24 seconds as it passes the open-framed hull. At 21 seconds its 11.15 m hull turns about 13.8°/s, while both shoulders of the wake are emitted at the same strength. [The motion guide](BACKGROUND-MOTION.md#why-the-copperfield-launch-can-look-like-it-slides) gives the measurements, real turning trials, independent cues for other backgrounds, and how to regenerate this footage from the game. The next visual comparison is a helm and wash pass at this same camera. Jeremy’s visual sign-off is pending.

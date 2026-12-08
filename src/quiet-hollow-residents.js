@@ -164,7 +164,7 @@ function quietOccupants(){
 }
 function quietReveal(id){
  const room=residentRoom();
- if(room.fixes&&revealSlateResidentFix(id))return;
+ if(room.fixes&&revealMeridianResidentFix(room,id))return;
  if(room===hearthResidentRoom||room.reports){hearthResidentReveal(id,room.reports);return}
  const flags=(p.residentMapFlags??={});
  const destination=({133201:'Omega-41',133203:'Omicron Gamma',133207:'Sigma-17',133209:'Omicron Gamma',133211:'Omicron Gamma',252714:'Omicron Gamma'})[id];

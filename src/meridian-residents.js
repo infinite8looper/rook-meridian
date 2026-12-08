@@ -6,7 +6,7 @@ const meridianResidentFactions={
  li_p_grp:'Liberty Police, Inc.',co_me_grp:'Deep Space Engineering',co_be_grp:'Border World Exports',
  co_rs_grp:'Republican Shipping',co_ss_grp:'Universal Shipping',gd_bh_grp:'Bounty Hunters Guild',
  co_ni_grp:'Synth Foods',co_vr_grp:'Ageira Technologies',co_kt_grp:'Kishiro Technologies',
- co_os_grp:'Orbital Spa and Cruise',co_alg_grp:'ALG Waste Disposal',co_hsp_grp:'Cryer Pharmaceuticals'
+ co_ic_grp:'Interspace Commerce',co_os_grp:'Orbital Spa and Cruise',co_alg_grp:'ALG Waste Disposal',co_hsp_grp:'Cryer Pharmaceuticals'
 };
 const foundryBarCast={
  fix_bartender:['Haro Lask','Bartender','Cold water? Let me run the tap first. The afternoon sun hits the supply pipe above my storeroom.'],
@@ -61,10 +61,12 @@ function meridianResidentRoomFor(port){
    location={id:'li01_03_base',horizon:'art/sky-liberty.webp',windowStyle:'slate-mess',vista:'The Meridian starfield through the battleship mess scuttles',cast:slateCommandCast,reports:slateCommandReports,fixes:slateResidentFixes};break;
   case 'Trenton Outpost':
    location={id:'li01_06_base',horizon:'art/sky-liberty.webp',windowStyle:'cobalt-mess',vista:'Meridian space through the freight station’s observation windows',cast:cobaltStationCast,reports:cobaltStationReports};break;
+  case 'Newark Station':
+   location={id:'li01_08_base',horizon:'art/sky-liberty.webp',windowStyle:'waystation-gallery',vista:'Meridian space beyond the claims office gallery',cast:waystationCast,reports:waystationReports,fixes:waystationFixes,lines:waystationLines};break;
   default:return null;
  }
  const survey=meridianBarSurvey.find(row=>row.id===location.id);
- const room=placeMeridianResidents(survey,{...location,port,lines:{...hearthResidentLines,...foundryResidentLines,...slateResidentLines,...cobaltResidentLines}});
+ const room=placeMeridianResidents(survey,{...location,port,lines:{...hearthResidentLines,...foundryResidentLines,...slateResidentLines,...cobaltResidentLines,...location.lines}});
  meridianResidentRooms.set(port,room);return room;
 }
 function foundryRoom(){return meridianResidentRoomFor('Pittsburgh')}
