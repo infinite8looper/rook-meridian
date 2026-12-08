@@ -87,11 +87,15 @@ function setupAuthoredLanes(){
 // Entity IDs change on Continue. Store the chart keys of the relays and the
 // named destination, including its position to distinguish repeated portals.
 function surveyedCourseRecord(course,destination){
+ return {kind:destination.kind,name:destination.name,pos:destination.pos.slice(),...surveyedCourseLegs(course)};
+}
+function surveyedCourseLegs(course){
  const keys=ids=>ids.map(id=>escortLaneKey(getE(id))).filter(Boolean);
- return {kind:destination.kind,name:destination.name,pos:destination.pos.slice(),
-  used:keys(course.used),itinerary:keys(course.itinerary)};
+ return {used:keys(course.used),itinerary:keys(course.itinerary)};
 }
 function resumeSurveyedCourse(course,entry){
+ // The cross-sector helm restores the exact active leg after regional traffic is populated.
+ if(p.loc?.chartHelm?.system===p.system)return;
  const destination=nearest(world.filter(e=>!e.dead&&!e.docked&&e.kind===course.kind&&e.name===course.name),course.pos);
  if(!destination)return;
  const ids=keys=>keys.map(escortRing).filter(Boolean).map(e=>e.id);

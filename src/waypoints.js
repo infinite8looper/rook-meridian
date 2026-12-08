@@ -17,3 +17,69 @@ function removeWaypoint(id){const entity=getE(id);if(entity?.kind!=='waypoint'||
  if(focusId===id)focusId=null;if(chart.selected===id)chart.selected=null;if(p.launchTarget===entity.name)p.launchTarget=null;save();return true;
 }
 function chartWaypointPosition(x,y,width,height){const scale=chartPixelsPerMetre(width,height);return [(x-width/2-chart.offset[0])/scale,flight.pos[1],-(y-height/2-chart.offset[1])/scale]}
+
+// The helm and the sensor display can point at different contacts. A chart fix
+// survives a sector rebuild, while its runtime entity ID does not.
+function chartHelmContact(e){
+ if(!e)return null;
+ const ref={kind:e.kind,name:e.name,pos:e.pos.slice()};
+ if(e.waypointKey!=null)ref.waypoint=e.waypointKey;
+ if(e.kind==='lane')ref.ring=escortLaneKey(e);
+ if(isFlightVessel(e))ref.ship=npcHullIdentity(e);
+ return ref;
+}
+function chartHelmEntity(ref){
+ if(!ref||!waypointPositionValid(ref.pos))return null;
+ if(ref.waypoint!=null)return world.find(e=>e.kind==='waypoint'&&e.waypointKey===ref.waypoint&&dist(e.pos,ref.pos)<.01);
+ if(ref.ring)return escortRing(ref.ring);
+ const matches=world.filter(e=>!e.dead&&!e.docked&&e.kind===ref.kind&&e.name===ref.name);
+ if(ref.ship!=null)return matches.find(e=>isFlightVessel(e)&&npcHullIdentity(e)===ref.ship);
+ return matches.length===1?matches[0]:matches.find(e=>dist(e.pos,ref.pos)<.01);
+}
+function savedChartHelm(){
+ if(p.port||!['flight','menu'].includes(mode)||warp||flight.sequence||transit&&(!transit.lane||transit.formation||transit.raidCoast))return {};
+ const course=flight.localCourse,goal=getE(flight.auto),destination=course?getE(course.destination):goal;
+ const direct=goal?.waypointKey!=null&&['goto','use'].includes(flight.autoMode);
+ // The automatic save at lane release precedes the planner's next instruction.
+ const release=course&&!goal&&!transit&&course.used.includes(course.nextLane);
+ if(!destination||(!course&&!direct)||(!goal&&!transit&&!release))return {};
+ const chartHelm={system:p.system,destination:chartHelmContact(destination),focus:chartHelmContact(target()),drive:pilotDriveRecord(),
+  mode:flight.autoMode,course:course?surveyedCourseLegs(course):null};
+ if(transit){
+  const t=transit;
+  chartHelm.ride={ring:escortLaneKey(t.e),age:t.age,from:t.from,end:t.end,axis:t.axis,
+   startVelocity:t.startVelocity,startYaw:t.startYaw,startPitch:t.startPitch,startRoll:t.startRoll};
+ }else if(goal?.kind==='lane')chartHelm.ring=escortLaneKey(goal);
+ return {chartHelm};
+}
+function restoreChartHelm(s){
+ if(!s||s.system!==p.system||p.port||mode!=='flight'||warp||transit&&!transit.lane)return;
+ const destination=chartHelmEntity(s.destination);if(!destination)return;
+ const entry=escortRing(s.ride?.ring||s.ring),c=s.course;
+ let replan=false;
+ if(c){
+  if(!Array.isArray(c.used)||!Array.isArray(c.itinerary))return;
+  const ids=keys=>keys.map(escortRing).filter(Boolean).map(e=>e.id);
+  const used=ids(c.used),itinerary=ids(c.itinerary);
+  flight.localCourse={destination:destination.id,used,itinerary,nextLane:entry?.id??null};
+  replan=itinerary.length!==c.itinerary.length||!!((s.ride||s.ring)&&(!entry||laneOffline(entry)||!getE(entry.mate)));
+ }else if(destination.waypointKey==null||!['goto','use'].includes(s.mode))return;
+ if(replan&&!transit)advanceLocalCourse();
+ else if(s.ride){
+  const r=s.ride;
+  if(!entry||!getE(entry.mate)||[r.from,r.end,r.axis,r.startVelocity].some(v=>!waypointPositionValid(v))||
+   ![r.age,r.startYaw,r.startPitch,r.startRoll].every(Number.isFinite)){flight.localCourse=null;return}
+  // A story or region can already have restored a specialized coupling.
+  if(!transit){
+   const gridRide=entry.gridRings?gridLaneRide(entry,r.from,r.startVelocity,r.end,r.axis,60):null;
+   const duration=gridRide?.duration??1+dist(r.from,r.end)/1200;
+   transit={...r,e:entry,gate:entry.id,lane:true,align:0,duration,age:clamp(r.age,0,duration),gridRide,
+    to:V.sub(r.end,V.mul(r.axis,95)),pre:V.sub(entry.pos,V.mul(r.axis,19))};
+  }
+  flight.auto=null;flight.autoMode='dock';flight.boost=transit.age>0;
+ }else if(entry||!c||s.mode==='goto'&&!c.itinerary.length){
+  flight.auto=(entry||destination).id;flight.autoMode=entry?'dock':s.mode;
+ }else if(!transit)advanceLocalCourse();
+ restoreManualDrive(s.drive);
+ focusId=chartHelmEntity(s.focus)?.id??null;
+}

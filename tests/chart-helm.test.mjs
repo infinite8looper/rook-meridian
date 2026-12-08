@@ -1,0 +1,75 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {game} from '../scripts/play/seed-chapter.mjs';
+
+for(const sector of ['Manchester','Colorado']){
+ test(sector+' resumes a personal F2 independently of a selected contact, until manual cancellation',()=>{
+  const {run}=game();run(`arrive('${sector}');const fix=createWaypoint(V.add(flight.pos,[900,300,4700]));
+  focusId=fix.id;keyFlight('F2',{});for(let i=0;i<25;i++)updateFlight(.05);
+  const scanned=world.find(e=>e.kind==='station');focusId=scanned.id;keyFlight('KeyO',{});
+  const state=()=>JSON.stringify([getE(flight.auto)?.waypointKey,flight.autoMode,target()?.name,flight.pos,flight.vel,flight.throttle,flight.charge,flight.cruise]);
+  const before=state();save();startPilot('free');`);
+  assert.ok(run('before===state()&&getE(flight.auto).id!==fix.id&&target().name===scanned.name&&V.len(flight.vel)>0'));
+  run("keyFlight('Escape',{});save();startPilot('free')");
+  assert.ok(run('!flight.auto&&!flight.localCourse&&!p.loc.chartHelm'));
+ });
+}
+
+test('Best Path in Ironmere resumes before, during and after its physical lane without readmitting traffic',()=>{
+ const {run}=game();run(`arrive('Manchester');const station=laneRoutePort('Birmingham Station');
+ const entry=world.find(e=>e.verdantRing===19),exit=getE(entry.mate),axis=V.unit(V.sub(exit.pos,entry.pos));
+ flight.pos=V.sub(entry.pos,V.mul(axis,1600));
+ const fix=createWaypoint(V.add(exit.pos,V.mul(axis,1800)));plotLocalCourse(fix);focusId=station.id;
+ const helm=()=>JSON.stringify([getE(flight.localCourse.destination).name,flight.localCourse.used.map(id=>escortLaneKey(getE(id))),
+ flight.localCourse.itinerary.map(id=>escortLaneKey(getE(id))),getE(flight.auto)?.name,target()?.name,flight.pos,flight.vel,flight.charge,transit?.age]);
+ const reload=()=>{const was=helm();save();startPilot('free');return was===helm()};
+ const approach=getE(flight.auto)?.kind==='lane'&&reload();
+ for(let i=0;i<2400&&!transit;i++)updateFlight(.05);`);
+ assert.ok(run('approach&&!!transit?.lane'));
+ run(`updateTransit(.3);const mid=reload();const sample=player=>JSON.stringify([player.pos,player.vel]);
+ updateTransit(.05);const next=sample(flight);startPilot('free');updateTransit(.05);`);
+ assert.ok(run('mid&&sample(flight)===next'));
+ run(`while(transit)updateTransit(.05);startPilot('free');
+ const finalLeg=getE(flight.auto)?.waypointKey===fix.waypointKey&&flight.localCourse.used.length===2;
+ updateFlight(.05);const finish=reload();`);
+ assert.ok(run('finalLeg&&finish'));
+});
+
+test('a removed or reused waypoint cannot revive an obsolete order',()=>{
+ const {run}=game();run(`arrive('Texas');const e=createWaypoint([2000,30,4000]);focusId=e.id;keyFlight('F2',{});save();
+ const prior=p.loc.chartHelm;removeWaypoint(e.id);createWaypoint([-4000,30,100]);restoreChartHelm(prior);`);
+ assert.ok(run('!flight.auto&&!flight.localCourse'));
+});
+
+test('a new ship of the same name cannot inherit the scan selection on Continue',()=>{
+ const {run}=game();run(`arrive('Texas');const old=add('traffic','Local scout',[27,80,91],{model:2});
+ const ref=chartHelmContact(old);old.dead=true;const replacement=add('traffic','Local scout',old.pos.slice(),{model:2});`);
+ assert.ok(run('!chartHelmEntity(ref)&&replacement.hullBirth!==old.hullBirth'));
+});
+
+test('a stale first ring replots Best Path from the saved position',()=>{
+ const {run}=game();run(`arrive('Manchester');const ring=world.find(e=>e.verdantRing===19),other=getE(ring.mate),dir=V.unit(V.sub(other.pos,ring.pos));
+ flight.pos=V.sub(ring.pos,V.mul(dir,1600));const w=createWaypoint(V.add(other.pos,V.mul(dir,1800)));plotLocalCourse(w);save();
+ const stored=readStore(slotKey('free')),record=stored.loc.chartHelm;
+ record.ring='Retired ring';record.course.itinerary[0]='Retired ring';
+ localStorage.setItem(slotKey('free'),JSON.stringify(stored));startPilot('free');`);
+ assert.ok(run("getE(flight.auto)?.verdantRing===19&&flight.autoMode==='dock'&&getE(flight.localCourse.destination).waypointKey===w.waypointKey"));
+});
+
+test('a conventional lane resumes the original Hermite curve on the next frame',()=>{
+ const {run}=game();run(`arrive('New London');const e=world.find(e=>e.laneRoute==='gate:Leeds → Waterloo Station'&&e.laneForward),mate=getE(e.mate);
+ const axis=V.unit(V.sub(mate.pos,e.pos));flight.pos=V.sub(e.pos,V.mul(axis,60));flight.vel=V.mul(axis,75);
+ const fix=createWaypoint(V.add(mate.pos,V.mul(axis,1800)));plotLocalCourse(fix);
+ for(let i=0;i<160&&!transit;i++)updateFlight(.05);updateTransit(.35);
+ const coupled=!transit.gridRide&&transit.e===e;save();updateTransit(.1);
+ const next=JSON.stringify([flight.pos,flight.vel,flight.yaw,flight.pitch,flight.roll]);
+ startPilot('free');updateTransit(.1);`);
+ assert.ok(run('coupled&&next===JSON.stringify([flight.pos,flight.vel,flight.yaw,flight.pitch,flight.roll])'));
+});
+
+test('an older airborne pilot with waypoints and no saved helm remains manual',()=>{
+ const {run}=game();run(`arrive('Colorado');const mark=createWaypoint(V.add(flight.pos,[0,800,1800]));save();
+ const older=readStore(slotKey('free'));delete older.loc.manualDrive;delete older.loc.chartHelm;
+ localStorage.setItem(slotKey('free'),JSON.stringify(older));startPilot('free');`);
+ assert.ok(run('!flight.auto&&!flight.localCourse&&!transit&&world.some(e=>e.waypointKey===mark.waypointKey)'));
+});
