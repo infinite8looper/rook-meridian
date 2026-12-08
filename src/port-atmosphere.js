@@ -14,12 +14,8 @@ const portAtmospheres={
   hiddenPlating:[702.4,707.9,708.6],
   anchor:[740,317.4],stern:[698.9,315.2],bow:[776.6,312.8],route:[[-150,334],[190,341],[650,363],[1090,389]],
   horizon:275,scale:.61,period:104,crossing:.69,bowDirection:1,plane:.29}},
- industrial:{size:[1040,347],regions:[
-  ['smoke',[[222,31],[222,16],[230,6],[243,0],[261,0],[246,17],[231,29]]],
-  ['smoke',[[332,30],[330,23],[338,13],[361,0],[392,0],[370,17],[345,24]]],
-  ['smoke',[[540,63],[526,61],[527,49],[546,35],[573,15],[604,11],[618,24],[576,48],[554,61]]],
-  ['smoke',[[583,72],[579,65],[590,54],[612,41],[639,43],[616,62],[598,72]]]
- ],windows:[[25,68,3,5],[38,80,3,5],[48,80,3,4],[63,82,3,4],[108,90,3,4],[127,89,3,4],[153,103,4,4],[166,103,4,4],[194,102,3,4],[398,101,4,4],[418,102,4,3],[442,167,3,3]],
+ industrial:{size:[1040,347],regions:copperfieldFlues.map(flue=>['flue',flue.outline,flue]),
+ windows:[[25,68,3,5],[38,80,3,5],[48,80,3,4],[63,82,3,4],[108,90,3,4],[127,89,3,4],[153,103,4,4],[166,103,4,4],[194,102,3,4],[398,101,4,4],[418,102,4,3],[442,167,3,3]],
  boat:{outline:[[686,218],[695,214],[701,213],[702,204],[704,202],[705,199],[706,201],[706,204],[711,204],[712,196],[716,193],[721,193],[721,179],[722,177],[723,193],[729,193],[733,194],[735,194],[735,183],[736,181.8],[743,181.8],[744,184],[744,201],[755,204],[755,209],[769,209],[771,213],[769,218],[757,222],[735,226],[715,228.5],[694,226],[688,223]],
   waterline:[[686.5,220],[689,225],[695,226.7],[707,228],[716,228.5],[725,228.1],[735,226.4],[748,224.4],[758,222.6],[766,220.3],[769,217.7]],
   anchor:[729,226.5],stern:[769,217.5],bow:[687,223],route:[[1140,210],[844,216],[232,238],[-114,249]],
@@ -62,7 +58,11 @@ function prepareAtmosphere(image,profile,seed){
  }
  const rand=seeded(seed);
  const spindrift=(profile.spindrift||[]).map(([x,y,length])=>({x,y,length,offset:rand()*30}));
- const regions=profile.regions.filter(([kind])=>kind!=='water').map(([kind,polygon])=>({...patch(polygon),kind,phase:rand()*6.28}));
+ const regions=profile.regions.filter(([kind])=>kind!=='water').map(([kind,polygon,flue])=>{
+  const region={...patch(polygon),kind,phase:rand()*6.28};
+  if(flue)region.flue=prepareCopperfieldFlue(region,flue,image,sx,sy);
+  return region;
+ });
  const windows=(profile.windows||[]).map(([x,y,width,height])=>({x:x*sx,y:y*sy,w:width*sx,h:height*sy,phase:rand()*45,period:22+rand()*49,seed:Math.floor(rand()*1e6)}));
  let boat=null,base=image;
  if(profile.boat){
@@ -134,7 +134,9 @@ function animatePortHorizon(scene,time){
 function paintPortWeather(scene,time){
  const {sx,sy,base:image}=scene,g=scene.background.getContext('2d');
  if(!scene.translucent)g.drawImage(image,0,0);
- for(const {x,y,width,height,sheet,mask,ctx,kind,phase} of scene.regions){
+ for(const region of scene.regions){
+  const {x,y,width,height,sheet,mask,ctx,kind,phase}=region;
+  if(region.flue){paintCopperfieldFlue(region,time);g.drawImage(sheet,x,y);continue}
   // Each strip is sampled from the original photograph. Stack mouths and the
   // base of each crown stay fixed as the material above them moves.
   ctx.globalCompositeOperation='source-over';ctx.clearRect(0,0,width,height);
@@ -299,20 +301,13 @@ function paintHarborVessel(scene,time,g){
   ink.drawImage(water.mask,water.x,water.y-band.top);ink.restore();
   g.save();g.beginPath();g.rect(water.x,water.y,water.width,water.height);g.clip();g.drawImage(band.wash,0,band.top);g.restore();
  }else g.drawImage(band.wash,0,band.top);
+ if(b.stack)paintCopperfieldTugSteam(g,b,scene.water,time,sx,sy);
  if(!p)return;
  const {tile}=b,x=p.x*sx,y=p.y*sy;
  g.save();g.translate(x,y);g.rotate(p.pitch);g.scale(p.size,p.size);
  g.drawImage(tile.sheet,tile.x-b.anchor[0]*sx,tile.y-b.anchor[1]*sy);
- if(b.stack){
-  const [cx,cy]=b.stack;
-  for(let i=0;i<8;i++){
-   const age=(time*.25+i/8)%1,radius=(.9+6.2*age)*sx,px=(cx-b.anchor[0]+age*13)*sx,py=(cy-b.anchor[1]-age*15)*sy;
-   const steam=g.createRadialGradient(px,py,0,px,py,radius);steam.addColorStop(0,'rgba(180,179,164,'+(.29*(1-age))+')');steam.addColorStop(1,'transparent');
-   g.fillStyle=steam;g.fillRect(px-radius,py-radius,radius*2,radius*2);
-  }
- }
  g.restore();
  // Only near-quay ironwork crosses the boat route. Distant rooflines and
  // vessels stay behind it; the original docked Ember ferry keeps its berth.
- for(const part of b.front||[])if(x+tile.width*p.size>part.x&&x-tile.width*p.size<part.x+part.width)g.drawImage(part.sheet,part.x,part.y);
+ for(const part of b.front||[])if(x+(tile.width+80*sx)*p.size>part.x&&x-tile.width*p.size<part.x+part.width)g.drawImage(part.sheet,part.x,part.y);
 }
