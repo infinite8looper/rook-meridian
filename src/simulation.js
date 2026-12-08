@@ -1173,7 +1173,8 @@ function destroyShip(e,playerCredit){
  if(e.terminalSupportSlot!=null){loseTerminalSupport(e);save();return}
  if(e.watchRaider)dropStorySalvage(e,'watch',e.watchRole);
  if(firstWatchLoss(e)){
-  if(!e.watchRaider&&playerEarnedPhantomLoot(e)){dropShipEquipment(e);dropPhantomLoot(e)}
+  if(e.ironmereScavenger)dropIronmereWreck(e,playerEarnedPhantomLoot(e));
+  else if(!e.watchRaider&&playerEarnedPhantomLoot(e)){dropShipEquipment(e);dropPhantomLoot(e)}
   if(playerCredit){
    p.kills++;
    if(!(p.mission?.def?.terminal&&e.mission&&e.kind==='enemy'&&e.faction===p.mission.def.targetFaction))p.credits+=85+p.chapter*12;

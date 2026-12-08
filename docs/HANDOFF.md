@@ -20,7 +20,7 @@ Near the two carbon cutters, scan a Stonecutters Guild or Crown Industrial Night
 
 The custom waypoint Go To loss found in the hostile patrol test was fixed in `7ddef58f`. Cold Continue restores the separate scanner target and waypoint or lane order. Company pilot gun timing was backed up in `abc9c557`. The source and outstanding field encounters are documented in the section above.
 
-The four scavenger pools shipped in `bd9f8f9a`. Jettison a loose commodity near a friendly solo salvager, watch its tractor and scan its hold with O. Both browser renderers preserved an active tow on cold Continue. Recovered equipment is also stored. Survival of the stowed gun or kit on a subsequent ship loss remains to be checked. [Scavenger sources and flight evidence](POSTGAME-PORTS.md#scavengers-in-the-carbon-and-ice-fields)
+The four scavenger pools shipped in `bd9f8f9a`. Jettison a loose commodity near a friendly solo salvager, watch its tractor and scan its hold with O. Both browser renderers preserved an active tow on cold Continue. A recovered gun can survive the scavenger’s loss. Chrome followed one Kiln Edge Mk I from the pilot’s locker into the Guild fighter’s hold, through a cold Continue, out of the wreck and back into the pilot’s locker via B. Another cold Continue retained the single recovered copy. [Scavenger sources and flight evidence](POSTGAME-PORTS.md#scavengers-in-the-carbon-and-ice-fields)
 
 ## December 8 · Copperfield open-water crest review
 
