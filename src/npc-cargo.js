@@ -62,8 +62,8 @@ function scanShip(e){
    e.scanReport.role=({trader_job:'Independent trader',freighter_job:'Freight pilot',escort_leader_job:'Escort leader',escort_job:'Trade escort'})[e.thetaJob];
    e.scanReport.destination=thetaPatrolDestination(e,route)?.name;
    e.scanReport.activity=e.npcPort?'Berth · '+e.npcPort.phase:'Trade path';
-  }else if(route.assaultHole){
-   e.scanReport.role=e.patrolPlace?'Assault wing':'Assault leader';
+  }else if(route.patrolHole){
+   e.scanReport.role=(route.patrolDuty==='patrol'?'Field patrol':'Assault')+(e.patrolPlace?' wing':' leader');
    if(e.thetaTerminal)e.scanReport.destination=thetaPatrolDestination(e,route)?.name;
   }else if(e.gikkaTrade){
    e.scanReport.role='Independent trader';e.scanReport.destination=gikkaTradeEndpoint(e.gikkaTrade.portward).name;

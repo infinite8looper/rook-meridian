@@ -16,7 +16,7 @@ const thetaCorsairPaths=[
  {...thetaCorsairPath,key:'ew04/corsairs1',name:'Mallow Fen traders',hole:'Sigma-17',mixedTrade:true,order:[1],zones:[[6027,-11895,-159,21477]]},
  {...thetaCorsairPath,key:'ew04/corsairs2',name:'Lantern west traders',hole:'Omega-41',mixedTrade:true,order:[1,2],zones:[[7525,4325,-20,10495],[-6643,8734,-92,24711]]},
  {...thetaCorsairPath,key:'ew04/corsairs3',name:'Reedmarsh traders',hole:'Omicron Gamma',order:[1],zones:[[10777,9667,3,20301]]},
- {...thetaCorsairPath,key:'ew04/corsairs4',name:'Reedmarsh raiders',assaultHole:'Omicron Gamma',closed:true,order:[1,2,3,4,5],
+ {...thetaCorsairPath,key:'ew04/corsairs4',name:'Reedmarsh raiders',patrolHole:'Omicron Gamma',closed:true,order:[1,2,3,4,5],
   zones:[[13428,19152,125,5111],[13124,14464,-143,8010],[7126,11530,-86,7234],[1677,14284,-37,6170],[5659,18647,72,12245]]}
 ];
 
@@ -25,6 +25,7 @@ const thetaPilotJobs={
  assault_leader_job:{fit:thetaTitan,threshold:.1},assault_job:{fit:thetaCenturion,threshold:.2}
 };
 function thetaDamageBreakoff(e){
+ if(e.thetaJob==='patrol_job'||e.thetaJob==='patrol_leader_job')return !!e.fittingHealth&&!npcWeaponMounts(e).length;
  const job=thetaPilotJobs[e.thetaJob];
  if(!job)return false; // The two Zoner escort jobs have zero damage threshold.
  if(e.thetaJob==='assault_job'){
@@ -32,11 +33,11 @@ function thetaDamageBreakoff(e){
   if(lead?.fleeing)return true;
  }
  const route=currentPatrolRoute(e.saffronPatrol);
- const fitted=route?.assaultHole&&route.fitting?(e.patrolPlace&&route.wingFitting||route.fitting):job.fit;
+ const fitted=route?.patrolHole&&route.fitting?(e.patrolPlace&&route.wingFitting||route.fitting):job.fit;
  return fittedDamageBreakoff(e,fitted,job.threshold);
 }
 function thetaAssaultEnd(route){
- const target=laneRoutePort('hole:'+route.assaultHole);
+ const target=laneRoutePort('hole:'+route.patrolHole);
  // FPatrolPath registers every fix within 5 km. Its duplicate closing point
  // has a separate index: a forward circuit passes 5 and a reverse one passes 0.
  const points=[route.guideLegs[0][0],...route.guideLegs.map(leg=>leg[1])];
@@ -44,7 +45,7 @@ function thetaAssaultEnd(route){
  return ends[Math.floor(Math.random()*ends.length)];
 }
 function thetaPatrolDestination(e,route){
- const hole=route.assaultHole||(!e.patrolReverse&&route.hole);
+ const hole=route.patrolHole||(!e.patrolReverse&&route.hole);
  return laneRoutePort(hole?'hole:'+hole:'Freeport 9');
 }
 function thetaTerminalOrder(e,route,leader,dt){
@@ -52,7 +53,7 @@ function thetaTerminalOrder(e,route,leader,dt){
  // independent once committed; the leader can be in the hangar by this point.
  if(!e.thetaTerminal){
   if(leader&&!leader.thetaTerminal&&!leader.npcPort&&!leader.dead)return false;
-  const fix=e.patrolLeg+(e.patrolReverse?0:1),last=route.assaultHole?e.thetaEnd:e.patrolReverse?0:route.legs.length;
+  const fix=e.patrolLeg+(e.patrolReverse?0:1),last=route.patrolHole?e.thetaEnd:e.patrolReverse?0:route.legs.length;
   if(!leader&&(fix!==last||dist(e.pos,route.guideLegs[e.patrolLeg][e.patrolReverse?0:1])>=500))return false;
   e.thetaTerminal=true;
  }

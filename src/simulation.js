@@ -1491,7 +1491,7 @@ function updateLocalWorld(dt,playerFrom){
   if(updateNpcEscape(e,dt)){defendNpcRetreat(e,dt);continue;}
   if(e.patrolRole&&returnToPrisonGuard(e)){movePatrolActor(e,dt);continue}
   const supportTarget=e.frontierGroup!=null?getE(e.frontierTarget):npcOpponent(e);
-  if((e.kind==='enemy'||e.kind==='traffic')&&((isHostile(e)&&(!(e.shelfRole||e.walkerPacket||e.claimEscort||e.saffronPatrol||e.asterTrade)||range<1500))||supportTarget)){
+  if((e.kind==='enemy'||e.kind==='traffic')&&((isHostile(e)&&(!(e.shelfRole||e.walkerPacket||e.claimEscort||e.saffronPatrol||e.asterTrade)||range<(e.patrolTargetRange??1500)))||supportTarget)){
    prepareNpc(e);e.cruise=false;e.cruiseCharge=0;e.fire-=dt;e.slow=Math.max(0,e.slow-dt);
    const pred=V.add(f.pos,V.mul(f.vel,Math.min(.55,range/440)*.68));
    const laneVictim=!piratePursuer(e)&&getE(e.laneTarget);

@@ -148,7 +148,7 @@ function drawHudsonShips(request,[kind],state){
  for(const [n,where] of group.seats.entries()){
   const e=createSaffronPatroller(route,route.fleet,state.next++,id,n,request.zone.leg??0,!!group.reverse,where);
   Object.assign(e,{yaw:group.yaw,pitch:group.pitch,roll:0,cruise:true,vel:V.mul(group.axis,565)});
-  if(route.assaultHole)e.thetaEnd=group.reverse?0:route.legs.length;
+  if(route.patrolHole)e.thetaEnd=group.reverse?0:route.legs.length;
   if(!route.hudsonCargo)continue;
   const job=hudsonJobSeat(route,n,senior),grade=path?(job==='escort'?1:route.level):hudsonShipGrade(job,route);
   e.hudsonOrder={job,grade,end:gateward?'gate':(route.port||'Houston'),lane:path||!!group.entry||gateward,
@@ -202,14 +202,15 @@ function updateHudsonDistrict(state,zones=hudsonLocalZones){
  return requests.length>0;
 }
 function populateHudsonArrival(pos){
- const zones=beringTrafficActive(pos)?beringOverlapZones:hudsonDistrictActive(pos)?hudsonLocalZones:null;
+ const zones=texasDistrictZones(pos);
  if(!zones||p.port)return;
  const state=p.saffronPatrols??={system:'Texas',next:0,wait:{}};
  fillRegionalArrival(zones,state,pos,drawHudsonEncounter);
 }
 function populateHudsonLaneExit(entry,exit){
- if(!p.texasHudsonSurvey||entry?.texasRing==null||![19,33].includes(exit?.texasRing))return;
- const axis=V.unit(V.sub(exit.pos,entry.pos));populateHudsonArrival(V.add(exit.pos,V.mul(axis,1200)));
+ if(!p.texasHudsonSurvey||entry?.texasRing==null||exit?.texasRing==null)return;
+ const axis=V.unit(V.sub(exit.pos,entry.pos)),pos=V.add(exit.pos,V.mul(axis,1200));
+ if([19,33].includes(exit.texasRing)||nearTexasXenoField(pos))populateHudsonArrival(pos);
 }
 
 // A group already in transit is sampled on its route from the original entry.

@@ -7,7 +7,7 @@ const beringGuard={...hudsonAreaRoute('guard','hudsonNavy'),key:'li04/bering/gua
  area:{label:'Bering jump gate'}};
 const beringXenos=chartPatrolRoute({key:'li04/xenos4',name:'Bering Xeno strike patrol',fleet:'xeno',level:3,fitting:hudsonFighterFits.xeno,
  zones:[[25401,51163,126,70857],[58937,26760,127,11692],[70526,23757,86,13460],[80234,24271,90,5595],[69440,10770,-135,38230],[54989,13811,-3,33034]],
- order:[1,2,3,4,5,6,-1],populationLegs:[0,1,2,3,4,5],waypointRange:500,closed:true,assaultHole:'Hudson',cruiseArrival:true,
+ order:[1,2,3,4,5,6,-1],populationLegs:[0,1,2,3,4,5],waypointRange:500,closed:true,patrolHole:'Hudson',cruiseArrival:true,
  wingOffsets:hudsonFighterSeats,playerSlot:[0,-50,-105]});
 // PatrolPaths joins neighboring cylinder ends at their midpoint. Both copies
 // of its closing fix lie within 5 km of the Aldrin hole.
@@ -16,7 +16,7 @@ beringXenos.guideLegs=beringPatrolFixes.map((pt,i)=>[pt,beringPatrolFixes[(i+1)%
 const beringTradePath=chartPatrolRoute({key:'li04/republican1',name:'Sugarland freight corridor',fleet:'republican',level:2,
  zones:[[61528,22364,83,40940]],order:[1],populationLegs:[0]});
 const beringPaths=[...texasHudsonPatrolRoutes,beringXenos,beringTradePath];
-texasPatrolSurvey.chartRoutes=()=>p.texasHudsonSurvey?(p.texasBeringSurvey?beringPaths:texasHudsonPatrolRoutes):texasPatrolSurvey.routes;
+
 for(const route of [beringGuard,beringXenos,beringTradePath])texasPatrolSurvey.byKey.set(route.key,route);
 patrolMapWeights.set(beringXenos.key,[['Xenos',10]]);
 patrolMapWeights.set(beringTradePath.key,[['ALG Waste Disposal',5],['Republican Shipping',10]]);

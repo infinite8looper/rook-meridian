@@ -4,7 +4,7 @@
 // Only the raid uses these additional routes; ordinary area population has its own rolls.
 function beringRaidPath(key,fleet,zones,order,closed){
  const route=chartPatrolRoute({key:'li04/'+key,name:(fleet==='xeno'?'Xeno':'Liberty Rogue')+' lane patrol',
-  fleet,zones,order,closed,assaultHole:'Hudson',waypointRange:500,wingOffsets:hudsonFighterSeats,playerSlot:[0,-50,-105]});
+  fleet,zones,order,closed,patrolHole:'Hudson',waypointRange:500,wingOffsets:hudsonFighterSeats,playerSlot:[0,-50,-105]});
  const points=[route.legs[0][0],...route.legs.slice(1).map((leg,i)=>V.mix(route.legs[i][1],leg[0],.5)),route.legs.at(-1)[1]];
  route.guideLegs=route.legs.map((_,i)=>[points[i],points[i+1]]);
  return route;

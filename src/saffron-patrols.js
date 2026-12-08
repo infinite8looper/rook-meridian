@@ -147,7 +147,10 @@ function createSaffronPatroller(route,fleet,slot,group,place,leg,reverse,pos,esc
  const fit=fleet==='assay'||fleet==='furnace'?'company':fleet==='hessian'&&place?'hessianWing':fleet;
  const spec=fleet==='zoner'?(place?thetaZonerEscort:thetaFreighter):(place&&route.wingFitting)||route.fitting||(route.area?furnaceAreaFitting(fleet,route.level,!route.flat&&place>0):route.key.startsWith('bw04/')?furnacePatrolFitting(fleet,place):saffronFittings[fit]);
  const e=route.build?route.build(route,pos,slot,place,restoredModel):fitSaffronFighter(fit,saffronFactions[fleet],pos,slot,spec);
- if(route.assaultHole)e.thetaJob=place?'assault_job':'assault_leader_job';
+ if(route.patrolHole){
+  const duty=route.patrolDuty||'assault';e.thetaJob=duty+(place?'_job':'_leader_job');
+  if(route.targetRange)e.patrolTargetRange=route.targetRange;
+ }
  if(route.hole){
   e.thetaJob=fleet==='corsair'?'trader_job':!place?'freighter_job':escortLead&&place===1?'escort_leader_job':'escort_job';
   if(fleet==='zoner'&&!place){e.turretLoadout=Array(5).fill(e.turretLoadout[0]);e.personality='merchant';e.scale=4.8}
@@ -187,7 +190,7 @@ function placeSaffronWing(route,leg,state,count,exclusions=[],origin=flight.pos,
   const seats=Array.from({length:count},(_,i)=>mountToWorld(saffronWingOffset(i,route),center,basis,1));
   if(exclusions.some(site=>seats.some(pos=>dist(site,pos)<10000)))continue;
   if(seats.some(pos=>dist(pos,flight.pos)<500||furnace&&dist(pos,furnaceSun.lethalCenter)<furnaceSun.lethalRadius+80||world.some(q=>!q.dead&&dist(pos,q.pos)<(q.r||0)+40)))continue;
-  const group=state.next,end=route.assaultHole?thetaAssaultEnd(route):null;
+  const group=state.next,end=route.patrolHole?thetaAssaultEnd(route):null;
   for(const [place,pos] of seats.entries()){
    const e=createSaffronPatroller(route,fleet,state.next++,group,place,leg,reverse,pos,escortLead);
    if(end!=null)e.thetaEnd=end;
@@ -245,7 +248,7 @@ function flySaffronPatrol(e,dt){
  if(beringRaidHold(e,route))return;
  if(e.cedarHaul&&cedarFreightOrder(e,route,leader,dt))return;
  if(e.hudsonOrder){flyHudsonFreight(e,route,leader,dt);return}
- if((route.hole||route.assaultHole)&&thetaTerminalOrder(e,route,leader,dt))return;
+ if((route.hole||route.patrolHole)&&thetaTerminalOrder(e,route,leader,dt))return;
  let point,waypoint;
  if(leader){
   e.patrolLeg=leader.patrolLeg;e.patrolReverse=leader.patrolReverse;
@@ -314,7 +317,7 @@ const saffronEnemies={
 };
 function saffronOpponent(e,fleet){
  const rivals=saffronEnemies[fleet]||factionRivals(e.faction);
- return nearest(world.filter(q=>isFlightVessel(q)&&rivals.includes(q.faction)&&dist(q.pos,e.pos)<1200),e.pos)||null;
+ return nearest(world.filter(q=>isFlightVessel(q)&&rivals.includes(q.faction)&&dist(q.pos,e.pos)<(e.patrolTargetRange??1200)),e.pos)||null;
 }
 
 function resumeSaffronFormation(){

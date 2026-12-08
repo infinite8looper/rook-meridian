@@ -51,8 +51,8 @@ function updateTexasGuildPatrols(routes,state,dt){
  if(p.texasHunterSurvey){
   updateAsterCombat(state,dt,35);
   if(texasPopulationVoid(flight.pos))return false;
-  if(beringTrafficActive(flight.pos))return stroke>0||updateHudsonDistrict(state,beringOverlapZones);
-  if(hudsonDistrictActive(flight.pos))return stroke>0||updateHudsonDistrict(state);
+  const district=texasDistrictZones(flight.pos);
+  if(district)return stroke>0||updateHudsonDistrict(state,district);
   if(gikkaPopulationDistance(texasHunterZone,flight.pos)<4000){
    if(stroke>0)return true;
    return texasHunterHeartbeat(state,exclusions);
