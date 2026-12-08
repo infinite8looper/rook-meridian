@@ -1,5 +1,9 @@
 # Rook Meridian handoff
 
+## December 7 · Harbor motion and the next surface sequence
+
+Copperfield and Ember Rest now share moving harbor traffic, weather, and independently timed occupied-room lights with their normal concourses. The source paintings define the occlusion boundaries. The two `harbor-watch` recipes run the dock clock at 24 fps and regenerate twelve seconds of actual gameplay each. [Source timings, film links and reproduction](COPPERFIELD.md#life-on-the-quays) and the [environmental motion brief](PLAYER-BRIEF.md#motion-in-inhabited-locations) cover the remaining scene-by-scene review. The four original landing and launch scripts are identified in the Copperfield notes. Next integrate the surface phase with the existing ring approach and its saved clearance, starting with the parked hull and the correct terminal pose. Keep Senet as the human staging series awaiting review.
+
 ## December 7 · Drift-31 freight and ice works
 
 The [post-campaign port inventory](POSTGAME-PORTS.md) now counts 31 of 57 distinct retail mining berths. Fly a medium or large freighter from Drift-29 into Drift-31 and use the local Ports chart. Cedar Melt One/Four and Reclamation Water Five each sell Water for 3 credits. Cedar Oxygen Three pays 300 credits for Water and sells Oxygen for 1. Each port has live coupling, cutter and process-deck views. The Guild’s six-turret trains and the reclamation company’s four-pod carriers use six original route cylinders. Scan the individual ship to see its weapons and destination. These shipping patrols use the original type-3 guide and carry no commodity stacks. Only type-2 trade guides generate market cargo.

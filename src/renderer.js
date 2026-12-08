@@ -1031,9 +1031,25 @@ class SpaceRenderer{
   }
   this.ctx.drawImage(view.canvas,0,0,w,h);
  }
- begin(camera,sky,tint,quality=1,portal=null,star=null,skyExposure=1,systemLighting=null){this.systemLighting=systemLighting;this.distantMines=[];this.stellar=star;this.cam=camera;this.resize(quality);this.particles=[];this.cards=[];this.fields=[];this.holeCloudQuads=[];this.holeActivationQuads=[];this.rays=[];this.jets=[];this.ringMeshes=[];let gl=this.gl,tex=this.tex(sky);
-  const clearPlate=this.showroom&&sky===null;
-  const image=camera.surfacePan!=null?Art.image(sky):null;
+ begin(camera,sky,tint,quality=1,portal=null,star=null,skyExposure=1,systemLighting=null){this.systemLighting=systemLighting;this.distantMines=[];this.stellar=star;this.cam=camera;this.resize(quality);this.particles=[];this.cards=[];this.fields=[];this.holeCloudQuads=[];this.holeActivationQuads=[];this.rays=[];this.jets=[];this.ringMeshes=[];let gl=this.gl;
+  const life=camera.atmosphere,clearPlate=this.showroom&&sky===null;
+  const image=camera.surfacePan!=null?(life?.canvas||Art.image(sky)):null;
+  let tex;
+  if(gl&&life){
+   this.horizonTexture??=gl.createTexture();tex=this.horizonTexture;
+   gl.bindTexture(gl.TEXTURE_2D,tex);
+   if(this.horizonScene!==life){
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    this.horizonScene=life;
+   }else if(this.horizonFrame!==life.last){
+    const band=this.horizonWeather===life.weatherTick&&life.band;
+    gl.texSubImage2D(gl.TEXTURE_2D,0,0,band?band.top:0,gl.RGBA,gl.UNSIGNED_BYTE,band?band.strip:image);
+   }
+   this.horizonFrame=life.last;this.horizonWeather=life.weatherTick;
+  }else tex=this.tex(sky);
   const photoAspect=image?image.width/image.height:3,screenAspect=this.canvas.width/this.canvas.height;
   const width=Math.min(1,screenAspect/photoAspect)*(camera.surfaceZoom||1),height=width*photoAspect/screenAspect;
   const plate=camera.surfacePan==null?null:[(1-width)*camera.surfacePan,(1-height)*.54,width,height];

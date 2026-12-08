@@ -212,7 +212,7 @@ function openPortVista(){
  }
  Art.cache(plan.plate);if(plan.horizon)Art.cache(plan.horizon);
  const surfaceLights=plan.horizon==='art/horizon-ember-rest.webp'?emberRestApronLights:chartedVeil19Clouds()&&plan.surface&&port.landingRing?veil19SurfaceLighting(port):null;
- dockVista={plan,camera,port,shadows,surfaceLights,elapsed:0,clock:0};
+ dockVista={plan,camera,port,frame,shadows,surfaceLights,elapsed:plan.surface?(p.quayClock||0):0,clock:0};
  renderPortVista();
 }
 function drawSurfaceTraffic(r,v){
@@ -475,7 +475,26 @@ function renderPortVista(){
   renderWorld(cobaltMoorCamera(v.port),true);return;
  }
  if(v.plan.surface){
+  if(v.plan.frame==='surface'&&v.frame){
+   const plate=Art.image(v.plan.plate);
+   if(plate){
+    if(!v.planters){
+     v.planters=prepareAtmosphere(plate,apronPlanters,v.port.name+'/planters');
+     const layer=v.planters.canvas;layer.style.cssText='width:100%;height:100%;object-fit:cover;display:block;object-position:'+(v.plan.frameX*100)+'% 94%';
+     v.frame.appendChild(layer);v.frame.style.backgroundImage='none';
+    }
+    animatePortHorizon(v.planters,v.elapsed);
+   }
+  }
   if(v.plan.horizon==='art/horizon-ember-rest.webp')v.camera.seaTime=v.elapsed;
+  const kind=v.plan.horizon?.replace('art/horizon-','').replace('.webp',''),profile=portAtmospheres[kind];
+  if(profile){
+   const image=Art.image(v.plan.horizon);
+   if(image){
+    v.camera.atmosphere??=prepareAtmosphere(image,profile,p.system+'/'+v.port.name);
+    animatePortHorizon(v.camera.atmosphere,v.elapsed);
+   }
+  }
   renderer.fog=null;renderer.spaceDust=null;
   renderer.begin(v.camera,v.plan.horizon,sys().color||'#8196a1',prefs.quality,null,null,1,v.surfaceLights);
   drawSurfaceTraffic(renderer,v);renderer.finish();
@@ -494,5 +513,7 @@ function updatePortVista(dt,advanceTraffic){
  }
  if(dockVista.port.saffronTerminal)p.walkerGasTime=(p.walkerGasTime||0)+dt;
  dockVista.elapsed+=dt;dockVista.clock+=dt;
- if(dockVista.clock>=.125){dockVista.clock%=.125;renderPortVista()}
+ if(dockVista.plan.surface)p.quayClock=dockVista.elapsed;
+ const interval=dockVista.camera.atmosphere?.boat?1/24:dockVista.plan.surface?1/12:.125;
+ if(dockVista.clock+1e-9>=interval){dockVista.clock=Math.max(0,dockVista.clock-interval)%interval;renderPortVista()}
 }

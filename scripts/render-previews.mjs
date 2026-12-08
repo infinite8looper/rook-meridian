@@ -71,6 +71,16 @@ async function launchCaptureBrowser(bin){
  throw lastError;
 }
 // Observe the same scene state and visible phases that a pilot sees in the movie.
+async function harborFilm(evaluate,hz){
+ const initial=await evaluate(`(()=>{
+  const v=dockVista,boat=v?.camera.atmosphere?.boat;
+  if(!boat||!ui.classList.contains('apron-view'))throw Error('Expected an occupied waterfront');
+  const start=(.17-boat.phase+1)%1*boat.period;
+  updatePortVista(start-v.elapsed,false);renderPortVista();return v.elapsed;
+ })()`);
+ return {frame:async i=>{if(i)await evaluate('updatePortVista(1/'+hz+',false);true')},
+  finish:async()=>{const elapsed=await evaluate('dockVista.elapsed');if(elapsed<=initial+1)throw Error('Harbor clock did not advance');return (elapsed-initial).toFixed(3)+' seconds of live harbor traffic'}};
+}
 async function projectorFilm(evaluate){
  await evaluate('globalThis.launchInk=launchInkProbe();true');
  const stages=[new Set(),new Set(),new Set(),new Set()];
@@ -291,12 +301,13 @@ async function capture(name,url,take){
    const {hz,dialogue}=scenes[name].motion,dir=path.join(drafts,name);
    await mkdir(dir);
    const haven=scenes[name].havenOpening!=null,hearth=scenes[name].hearthArrival!=null,bar=!!scenes[name].hearthBar,visit=scenes[name].visit,opening=haven||hearth||bar||!!visit;
-   const film=natural?{frame:i=>evaluate('passagePilot.step('+i+',true)'),finish:()=>evaluate('passagePilot.finish()')}:dialogue?await senetTurnFilm(evaluate,hz):visit?await workshopFilm(evaluate,visit,hz):bar?await barFilm(evaluate):hearth?await hearthFilm(evaluate):haven?await havenFilm(evaluate):scenes[name].depot?depotFilm(evaluate):scenes[name].foundryCasualty?foundryFilm(evaluate):scenes[name].kind==='custody'?valveFilm(evaluate,scenes[name].shot==='trolley'):await projectorFilm(evaluate);
+   const harbor=scenes[name].harborWatch;
+   const film=harbor?await harborFilm(evaluate,hz):natural?{frame:i=>evaluate('passagePilot.step('+i+',true)'),finish:()=>evaluate('passagePilot.finish()')}:dialogue?await senetTurnFilm(evaluate,hz):visit?await workshopFilm(evaluate,visit,hz):bar?await barFilm(evaluate):hearth?await hearthFilm(evaluate):haven?await havenFilm(evaluate):scenes[name].depot?depotFilm(evaluate):scenes[name].foundryCasualty?foundryFilm(evaluate):scenes[name].kind==='custody'?valveFilm(evaluate,scenes[name].shot==='trolley'):await projectorFilm(evaluate);
    const frames=film.frames??scenes[name].motion.frames;
    const lossless=!!scenes[name].losslessFrames,imageExt=lossless?'png':'jpg';
    for(let i=0;i<frames;i++){
     if(i===0||i%120===0)console.log(name+' frame '+(i+1)+' / '+frames);
-    if(!natural&&(!(opening||dialogue)||i))await evaluate('gameLoop(lastRender+1000/'+hz+')');
+    if(!harbor&&!natural&&(!(opening||dialogue)||i))await evaluate('gameLoop(lastRender+1000/'+hz+')');
     await film.frame(i);
     if(verifyPixels)await checkDrawingBuffer();
     const {data}=await send('Page.captureScreenshot',lossless?{format:'png'}:{format:'jpeg',quality:93});
