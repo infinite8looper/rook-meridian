@@ -300,6 +300,9 @@ function outlawCrossing(e){
  return s.open&&(leg!=='siege'||(s.collector?s.collector.cleared:s.cue>=12))&&e===surveyGate(leg==='siege'?'Magellan':'Leeds');
 }
 function holdOutlawRoute(e){
+ if(greyhavenApproach()&&e&&(['station','planet','hole','gate'].includes(e.kind)||guildMoor(e))&&e!==laneRoutePort('Leeds')){
+  notify('Only Greyhaven’s planetary ring has landing clearance');return true;
+ }
  const leg=outlawStage();if(!leg||!e||p.system!==p.mission.system)return false;
  const port=['station','planet'].includes(e.kind),portal=['hole','gate'].includes(e.kind);
  if(!port&&!portal||portal&&outlawCrossing(e))return false;
