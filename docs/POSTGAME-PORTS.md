@@ -1,0 +1,80 @@
+# Post-campaign ports and passages
+
+Free Flight and a completed Hollow Choir pilot each instantiate all **166 named retail port identities and all 220 directed ordinary intersystem passages**. Counting named bases alone concealed a practical gap. Several source mining ships share one anonymous base record but provide physically separate freight berths. **22 of 57** such installations now have a corresponding player moor at the surveyed position. The 35 remaining sites are identified below. [Retail universe registry](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/universe.ini) · [Passage survey](PASSAGE-SURVEY.md)
+
+## Drift-23 beryllium transfer
+
+From Drift-31 take the built gate to Drift-23. Open the local chart, select Beryl Works One or Two under Ports, and request a freight mooring. Both rigs have two moving cutter heads working an adjoining 60 m rock, a defensive fit of four first-grade, four second-grade and two third-grade turrets, and a dedicated commodity exchange. A medium hull approaches the lower aft moor. The large-craft moor sits 130.3 m higher. Their separate outer and inner guide points lead into open space behind the machinery. Fighters receive a refusal. [Source placements and owner](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BW08/bw08.ini#L556-L582) · [Two fixed ore faces](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BW08/bw08.ini#L2246-L2255) · [Freight admission](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SOLAR/solararch.ini#L1969-L1985) · [Equipment fit](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SOLAR/loadouts.ini#L5522-L5553)
+
+Beryllium is the sole export, at 0.1 of its base price. The operators bid ten times base for water and oxygen, and accept food, machinery, medicine, fuel, diamonds and high-temperature alloy at their individual rates. The published capture recipe flies the final approach, buys a unit, and opens the transfer camera in a fresh game build. [Retail market](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/market_commodities.ini#L2518-L2527)
+
+![A Capstan at Beryl Works One after buying ore](https://infinite8looper.github.io/rook-meridian/previews/drift-23-ore-transfer.webp)
+
+In compiled Chrome, the Capstan crossed from Drift-31 and covered 25.46 km from the receiving gate. The local Ports chart issued the mooring order from the receiving gate. A full page reload two seconds into final approach restored the same pilot position and elapsed docking time. The counter delivered one unit for 12 credits and O recorded ten guns on departure. An independent Anvil Expedition flight bought the same cargo at Works Two after reloading its upper moor. Older airborne saves take the new survey after a clean return to the system. The hull and machinery are project-authored reconstructions. The crew’s outgoing ore shipments and detailed original turret articulation still need comparison.
+
+## How to read and regenerate the census
+
+Each fraction is runtime matches divided by original source placements. **Named** deduplicates multiple receiving fixtures leading to the same named base in one system. **Passages** matches direction, destination, kind and multiplicity. **Industry** matches distinct commodity-only mining installations with docking spheres against physical cargo berths by sector coordinates, including the Veil-19 chart translation. Brightness, collision detail, market stock, faction access, visit locks and room content require separate flight checks. Counting an instantiated base or passage does not verify those systems. [Original solar archetypes](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SOLAR/solararch.ini) · [Resident coverage](RESIDENT-BARS.md)
+
+The three numbers in **Encounters / fields / wrecks** count original zones declaring encounters, asteroid field references, and placed surprise-ship wrecks. They give the next reviewer specific records to compare system by system. Individual regional studies cover parts of this work. The table makes no completion claim for those three counts. [Original system files](https://github.com/Makeshift/freelancer_binis/tree/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS)
+
+| Sector | Named | Passages | Industry | Encounters / fields / wrecks | Outstanding survey |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Meridian (LI01) | 12/12 | 7/7 | 0/0 | 301 / 9 / 5 | separate scripted Badlands lock pair |
+| Sunward (LI02) | 6/6 | 5/5 | 0/0 | 170 / 3 / 1 | port services and traffic |
+| Red Mesa (LI03) | 4/4 | 6/6 | 0/0 | 130 / 4 / 0 | port services and traffic |
+| Cinder Reach (LI04) | 5/5 | 6/6 | 0/0 | 199 / 6 / 3 | port services and traffic |
+| Frostline (LI05) | 1/1 | 1/1 | 0/0 | 0 / 1 / 0 | port services and traffic |
+| Crownwell (BR01) | 8/8 | 7/7 | 0/0 | 213 / 10 / 3 | port services and traffic |
+| Ironmere (BR02) | 5/5 | 5/5 | 0/2 | 160 / 4 / 0 | 2 mining installations |
+| Scholar’s Reach (BR03) | 4/4 | 6/6 | 0/0 | 93 / 5 / 2 | port services and traffic |
+| Greyhaven (BR04) | 6/6 | 9/9 | 0/2 | 114 / 10 / 2 | 2 mining installations |
+| Greenwater (BR05) | 4/4 | 3/3 | 0/0 | 91 / 5 / 2 | port services and traffic |
+| Highfell (BR06) | 4/4 | 3/3 | 0/1 | 69 / 3 / 0 | 1 mining installation |
+| Hoshin (KU01) | 7/7 | 6/6 | 0/0 | 127 / 2 / 0 | port services and traffic |
+| Four Winds (KU02) | 5/5 | 5/5 | 0/0 | 108 / 11 / 2 | port services and traffic |
+| Azure Coast (KU03) | 5/5 | 6/6 | 0/0 | 66 / 3 / 2 | port services and traffic |
+| Heartwater (KU04) | 6/6 | 7/7 | 0/0 | 111 / 11 / 2 | port services and traffic |
+| Winter Lotus (KU05) | 4/4 | 4/4 | 0/3 | 66 / 10 / 4 | 3 mining installations |
+| Westward Isles (KU06) | 1/1 | 4/4 | 0/0 | 12 / 1 / 0 | port services and traffic |
+| Silent Arch (KU07) | 2/2 | 2/2 | 0/0 | 0 / 2 / 0 | port services and traffic |
+| Eisenmark (RH01) | 8/8 | 7/7 | 0/0 | 150 / 5 / 2 | port services and traffic |
+| Tidehaven (RH02) | 6/6 | 7/7 | 0/0 | 107 / 4 / 0 | port services and traffic |
+| Copperfield (RH03) | 6/6 | 5/5 | 0/0 | 73 / 5 / 5 | port services and traffic |
+| Forge Vale (RH04) | 5/5 | 6/6 | 0/0 | 53 / 2 / 0 | port services and traffic |
+| Ashenwald (RH05) | 4/4 | 5/5 | 0/7 | 83 / 5 / 1 | 7 mining installations |
+| Far Passage (IW01) | 2/2 | 4/4 | 0/0 | 57 / 1 / 1 | port services and traffic |
+| Northwake (IW02) | 2/2 | 4/4 | 0/0 | 58 / 3 / 0 | port services and traffic |
+| Wayfarer (IW03) | 2/2 | 6/6 | 0/0 | 54 / 2 / 1 | original unmoorable excavation satellite |
+| Solstice (IW04) | 2/2 | 4/4 | 0/0 | 58 / 3 / 1 | port services and traffic |
+| Aster (IW05) | 2/2 | 4/4 | 0/0 | 51 / 3 / 3 | port services and traffic |
+| Lens Reach (IW06) | 2/2 | 5/5 | 0/0 | 71 / 3 / 2 | port services and traffic |
+| Rift-3 (BW01) | 3/3 | 4/4 | 0/0 | 92 / 5 / 0 | port services and traffic |
+| Rift-5 (BW02) | 2/2 | 5/5 | 0/0 | 58 / 2 / 27 | port services and traffic |
+| Rift-7 (BW03) | 3/3 | 4/4 | 4/4 | 76 / 9 / 5 | port services and traffic |
+| Rift-11 (BW04) | 2/2 | 6/6 | 0/0 | 78 / 5 / 10 | port services and traffic |
+| Veil-13 (BW05) | 3/3 | 8/8 | 0/11 | 77 / 5 / 11 | 11 mining installations |
+| Veil-17 (BW06) | 2/2 | 4/4 | 0/0 | 44 / 1 / 2 | port services and traffic |
+| Veil-19 (BW07) | 2/2 | 6/6 | 16/16 | 73 / 1 / 3 | port services and traffic |
+| Drift-23 (BW08) | 3/3 | 4/4 | 2/2 | 55 / 8 / 2 | independent NPC ore hauls |
+| Drift-29 (BW09) | 3/3 | 4/4 | 0/5 | 77 / 7 / 0 | 5 mining installations |
+| Drift-31 (BW10) | 2/2 | 5/5 | 0/4 | 72 / 1 / 2 | 4 mining installations |
+| Drift-37 (EW01) | 2/2 | 2/2 | 0/0 | 46 / 3 / 2 | port services and traffic |
+| Hollow Dusk (EW02) | 1/1 | 2/2 | 0/0 | 16 / 1 / 4 | port services and traffic |
+| Rift-41 (EW03) | 2/2 | 4/4 | 0/0 | 61 / 3 / 2 | port services and traffic |
+| Hollow Lantern (EW04) | 1/1 | 4/4 | 0/0 | 29 / 4 / 2 | port services and traffic |
+| Hollow Dawn (HI01) | 1/1 | 4/4 | 0/0 | 26 / 2 / 24 | port services and traffic |
+| Hollow Crown (HI02) | 2/2 | 3/3 | 0/0 | 51 / 4 / 17 | port services and traffic |
+| Uncharted Dawn (EW05) | 0/0 | 1/1 | 0/0 | 1 / 0 / 0 | ordinary encounter frequency and room services |
+| Uncharted Crown (EW06) | 2/2 | 1/1 | 0/0 | 1 / 1 / 0 | ordinary encounter frequency and room services |
+| **47 ordinary systems** | 166/166 | 220/220 | 22/57 | | |
+
+The 53 original system files include six additional story areas. ST01 has the Toledo landing ring and two story links. ST02 has one exterior return and two chamber mouths. ST02C has two chamber exits. ST03 connects the exterior and sphere interior. ST03B has the return airlock. FP7_SYSTEM stages the opening and has no ordinary port or exit. New York’s two same-system Badlands mouths also belong to the story. Verify permissions, scripted crossings, pilot state and chapter-specific timing in the [campaign rebuild](CAMPAIGN-REBUILD.md). These areas are outside the 47-system denominator.
+
+Run the census with the pinned decoded data archive and its matching English name registry. It compares each sector twice through the shipped game scripts and reports differences between Free Flight and chapter 13. The original assets remain external. [Name resource registry](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/Resources/NameResources/NameResources.rc)
+
+```sh
+python3 scripts/play/postgame-port-census.py /path/to/freelancer_binis.tar.gz /path/to/NameResources.rc
+node --test tests/beryl-extractors.test.mjs
+npm run previews -- --only drift-23-ore-transfer
+```

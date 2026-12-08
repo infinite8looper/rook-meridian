@@ -18,8 +18,8 @@ const walkerBuildings=[
 ];
 const walkerDeckSeats=Array.from({length:7},(_,i)=>{const a=i*Math.PI*2/7;return [24*Math.sin(a),7,24*Math.cos(a)]});
 const minerShoulder=54,minerForearm=62;
-function guildMoor(e){return e?.walkerRig!=null&&e.walkerRig<4}
-function dockedWalkerRig(){return p.system==='Omega-7'&&p.port&&world.find(e=>guildMoor(e)&&e.name===p.port)}
+function guildMoor(e){return !!e?.berylRig||e?.walkerRig!=null&&e.walkerRig<4}
+function dockedWalkerRig(){return (p.system==='Omega-7'||p.system==='Tau-23')&&p.port&&world.find(e=>guildMoor(e)&&e.name===p.port)}
 const freightSockets=new WeakMap(),freightLatchTime=.95;
 function freightSocket(craft){
  const mesh=shipMesh(craft.model),scale=craft.scale||pilotHullScale;
@@ -39,6 +39,7 @@ function freightSocket(craft){
  return fittings.get(scale);
 }
 function walkerMoorFrame(port,craft=ship()){
+ if(port.berylRig)return berylMoorFrame(port,craft);
  const basis=V.basis(port.yaw,port.pitch,port.roll),side=craft.mooring==='large'?1:-1;
  const mouth=mountToWorld([side*20,-3,68.2],port.pos,basis,1),axis=basis[2];
  const socket=freightSocket(craft),nose=socket.reach;
@@ -48,6 +49,7 @@ function walkerMoorFrame(port,craft=ship()){
   bound:6,scale:1,mesh:null,key:'external freight moor'};
 }
 function walkerTransferCamera(port){
+ if(port.berylRig)return berylTransferCamera(port);
  const b=V.basis(port.yaw,port.pitch,port.roll),side=ship().mooring==='large'?1:-1;
  const eye=mountToWorld([side*43,9,90],port.pos,b,1),at=mountToWorld([side*18,-4,62],port.pos,b,1);
  return lookAt(eye,at,.96,b[1]);
@@ -138,7 +140,7 @@ function visitWalkerRig(e,r,basis,t=miningClock(e)){
  if(e.walkerPlatform){r.mesh('walker service deck',Landmarks.walkerServiceDeck,e.pos,1,basis,23);drawDefenseBattery(e,r,t);return}
  r.mesh('walker excavator '+e.walkerRig,()=>Landmarks.walkerMiner(e.walkerRig),e.pos,1,basis,23);
  if(e.furnaceMiner)r.mesh('furnace assay hoppers',Landmarks.assayHoppers,e.pos,1,basis,23);
- if(guildMoor(e))visitWalkerJaws(e,r,basis);
+ if(guildMoor(e)&&!e.berylRig)visitWalkerJaws(e,r,basis);
  for(const arm of walkerArms(e,t,basis)){
   const a=lookAt(arm.root,arm.joint).basis,b=lookAt(arm.joint,arm.tip).basis;
   r.mesh('miner link upper',()=>Landmarks.miningLink(minerShoulder),arm.root,1,a,23);
@@ -220,7 +222,7 @@ const furnaceShiftRadio={
  warning:'Ease off that trigger. My sister is changing the filters under the bridge.',
  hostile:'You put a round through the dust line. Stay clear while I get her inside.'
 };
-function walkerShift(e){if(e.furnaceMiner)return furnaceShiftRadio;return walkerShiftRadio[e.walkerPlatform||e.walkerRig>=6?2:e.walkerRig>=4?1:0]}
+function walkerShift(e){if(e.berylRig)return berylShift;if(e.furnaceMiner)return furnaceShiftRadio;return walkerShiftRadio[e.walkerPlatform||e.walkerRig>=6?2:e.walkerRig>=4?1:0]}
 function angerWalkerRig(e){
  if(!e.retaliating){e.retaliating=true;(p.walkerAggression??={})[e.name]=true;const crew=walkerShift(e);say(crew.warning,crew.speaker,1)}
 }
@@ -236,7 +238,7 @@ function hailWalkerRig(e){
  const history=p.walkerHails??={},visits=history[e.name]||0;
  const key=visits%2?'lead':e.walkerPlatform?'platform':e.cutterSeats?e.walkerMineral.toLowerCase():'tender';
  say(crew[key],crew.speaker,1);
- const lead=e.furnaceMiner?e.name:crew.speaker;
+ const lead=e.furnaceMiner||e.berylRig?e.name:crew.speaker;
  if(key==='lead'&&!p.walkerLeads?.[lead]){
   (p.walkerLeads??={})[lead]=true;log(crew.speaker+' aboard '+e.name+' · '+crew.lead);
  }

@@ -79,6 +79,18 @@ function documentationPreview(scene,pointShip){
   if(ui.querySelectorAll('button.quiet-seat').length!==count||new Set(quietOccupants().map(q=>q.seat)).size!==count)throw Error('Incomplete '+p.port+' bar population');
   return ()=>{};
  }
+ if(scene.berylTransfer){
+  p=newPilot('free');p.port=null;p.ship=U.ships.findIndex(s=>s.name==='Capstan');p.system='Tau-23';spawnLocal();enterFlight();
+  const rig=world.find(e=>e.berylRig===1);if(!rig)throw Error('Beryl Works One is missing');
+  const berth=berthFrame(rig);flight.pos=berth.exit.slice();flight.vel=[0,0,0];flight.speed=flight.throttle=0;focusId=rig.id;
+  keyFlight('F3',{});
+  withoutPreviewMeshes(()=>{for(let i=0;i<720&&mode==='approach';i++)approachFrame(.05)});
+  if(dockedWalkerRig()!==rig||CommodityMarkets.stock(p.system,p.port).join()!=='Beryllium')throw Error('Freight transfer unavailable');
+  const start=p.credits,offer=U.goods.find(g=>g.name==='Beryllium'),cost=quoteAt(offer).buy;
+  doAction('pickware:'+U.goods.indexOf(offer));doAction('transact');
+  if(p.credits!==start-cost||p.cargo.Beryllium!==1)throw Error('Transfer counter did not deliver its ore');
+  doAction('dock:moorWindow');return ()=>renderWalkerTransfer(rig,0);
+ }
  if(scene.hearthBar){
   p=newPilot('classic');spawnLocal();beginHearthRecruitment();
   const actions={entrance:0,counter:1,aisle:2,booth:4}[scene.hearthBar];

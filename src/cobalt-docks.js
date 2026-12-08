@@ -111,10 +111,10 @@ function cobaltMoorCamera(port){
 
 function saveCobaltClearance(){
  const port=flight.sequence?.port||getE(flight.portRequest?.port??flight.auto);
- if(!isFragmentDock(port)&&!port?.planetRing&&!port?.recoveryFerry){delete p.cobaltClearance;return}
+ if(!isFragmentDock(port)&&!port?.planetRing&&!port?.recoveryFerry&&!port?.berylRig){delete p.cobaltClearance;return}
  const s=flight.sequence?.port===port?flight.sequence:null,r=flight.portRequest?.port===port.id?flight.portRequest:null;
  if(!s&&!r&&!(flight.auto===port.id&&flight.autoMode==='dock')){delete p.cobaltClearance;return}
- const record={system:p.system,portName:port.name,bay:port.planetRing?planetRingSlot(port):port.recoveryFerry?undefined:cobaltBaySlot(flight,port),kind:s?.kind||r?.kind||'dock',pos:flight.pos.slice(),vel:flight.vel.slice(),
+ const record={system:p.system,portName:port.name,bay:port.planetRing?planetRingSlot(port):isFragmentDock(port)?cobaltBaySlot(flight,port):undefined,kind:s?.kind||r?.kind||'dock',pos:flight.pos.slice(),vel:flight.vel.slice(),
   yaw:flight.yaw,pitch:flight.pitch,roll:flight.roll,ticket:r?.ticket};
  if(port.recoveryFerry&&port.shutterCycle){
   const c=port.shutterCycle;record.shutter={from:c.from,start:c.start-worldClock,until:c.until-worldClock};
@@ -126,7 +126,8 @@ function saveCobaltClearance(){
  p.cobaltClearance=record;
 }
 function resumeCobaltClearance(){
- const r=p.cobaltClearance,port=r&&(!r.system||r.system===p.system)&&laneRoutePort(r.portName||'Nome Base');if(!isFragmentDock(port)&&!port?.planetRing&&!port?.recoveryFerry)return false;
+ const r=p.cobaltClearance,port=r&&(!r.system||r.system===p.system)&&(laneRoutePort(r.portName||'Nome Base')||world.find(e=>e.berylRig&&e.name===r.portName));
+ if(!isFragmentDock(port)&&!port?.planetRing&&!port?.recoveryFerry&&!port?.berylRig)return false;
  if(port.planetRing)p.planetRingBay=r.bay===1?1:0;
  if(isFragmentDock(port))p.cobaltBay=r.bay;
  if(port.recoveryFerry&&r.shutter)port.shutterCycle={from:r.shutter.from,start:worldClock+r.shutter.start,until:worldClock+r.shutter.until};

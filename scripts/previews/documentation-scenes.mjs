@@ -12,6 +12,7 @@ export const documentationScenes={
  'golden-hollow-landing-berths':flight({planetRing:'traffic',nativePixels:true,viewport:{width:1680,height:1050}}),
  'rift-11-inbound-traffic':furnaceView({furnaceArrival:true}),
  'golden-hollow-docking-clearance':flight({planetRing:'cockpit',nativePixels:true,viewport:{width:1440,height:900}}),
+ 'drift-23-ore-transfer':flight({berylTransfer:true,nativePixels:true,viewport:{width:1440,height:900}}),
  'slate-command-hunter':flight({regionalResident:'wreck',port:'Battleship Platte'}),
  'cobalt-station-mess':flight({regionalResident:'room',port:'Trenton Outpost'}),
  'foundry-bar-residents':flight({foundryResidents:'room'}),

@@ -294,7 +294,7 @@ function sensorVisible(e){
  const distance=dist(e.pos,flight.pos);
  if(e.prisonIceCell||e.juniperCell||e.mantleCell||e.outerRockCell)return distance<=Math.min(environment.sensorRange,e.id===focusId?2400:260+e.r);
  if(e.frostlineCell)return distance<=Math.min(environment.sensorRange,e.id===focusId?1200:260);
- if(e.mission||e.id===objectiveId||['station','planet','gate','lane','waypoint'].includes(e.kind))return true;
+ if(e.mission||e.id===objectiveId||e.berylRig||['station','planet','gate','lane','waypoint'].includes(e.kind))return true;
  if(scannerContact(e)&&distance>shipContactRange+(e.r||0))return false;
  if(discoveryContact(e)&&!locationKnown(e)&&distance>discoveryRange(e))return false;
  return distance<=Math.min(environment.sensorRange,environmentAt(e.pos).sensorRange);
@@ -353,7 +353,7 @@ function environmentalCall(label){
  if(/ · (?:nebula|gas|dust|haze|ice|mist)/.test(label))return lines.cloud;
  return lines.general;
 }
-function updateEnvironment(dt){if(chartedGikka())updateGikka(dt);if(p.system==='Omicron Alpha')updateSiltSound(dt);if(chartedOuterWrecks()){updateOuterWreckFields();if(nativeWreckCharts[p.system]?.hasTransportPods)updateTransportPods(dt);if(chartedFurnace()){p.furnaceShiftTime=(p.furnaceShiftTime||0)+dt;updateFurnaceDrift(dt);updateWalkerCutters(dt)}if(chartedWalker()){p.walkerGasTime=(p.walkerGasTime||0)+dt;updateWalkerDrift(dt);updateWalkerPods(dt);updateWalkerCutters(dt)}if(p.system==='Omicron Beta')updateFinchDrift(dt)}const frostline=hazardZones.find(z=>z.frostline);if(frostline)updateFrostlineMines(frostline);if(chartedPrison()){updatePrisonIce();updatePrisonDrift(dt)}if(chartedVeil())updateVeilOxygen();if(chartedBrassSpire())updateSpireRocks();if(surveyedSilentArch())updateSilverRocks();if(chartedJuniper())updateJuniperRocks();if(innerSphereActive())updateInnerDebris(dt);updateFrontierMining(dt);if(flight.riftCells)updateRift41Minefields(dt);environment=environmentAt(flight.pos);
+function updateEnvironment(dt){if(p.system==='Tau-23'&&p.berylExtractionSurvey){p.walkerGasTime=(p.walkerGasTime||0)+dt;updateWalkerCutters(dt)}if(chartedGikka())updateGikka(dt);if(p.system==='Omicron Alpha')updateSiltSound(dt);if(chartedOuterWrecks()){updateOuterWreckFields();if(nativeWreckCharts[p.system]?.hasTransportPods)updateTransportPods(dt);if(chartedFurnace()){p.furnaceShiftTime=(p.furnaceShiftTime||0)+dt;updateFurnaceDrift(dt);updateWalkerCutters(dt)}if(chartedWalker()){p.walkerGasTime=(p.walkerGasTime||0)+dt;updateWalkerDrift(dt);updateWalkerPods(dt);updateWalkerCutters(dt)}if(p.system==='Omicron Beta')updateFinchDrift(dt)}const frostline=hazardZones.find(z=>z.frostline);if(frostline)updateFrostlineMines(frostline);if(chartedPrison()){updatePrisonIce();updatePrisonDrift(dt)}if(chartedVeil())updateVeilOxygen();if(chartedBrassSpire())updateSpireRocks();if(surveyedSilentArch())updateSilverRocks();if(chartedJuniper())updateJuniperRocks();if(innerSphereActive())updateInnerDebris(dt);updateFrontierMining(dt);if(flight.riftCells)updateRift41Minefields(dt);environment=environmentAt(flight.pos);
  const reading=radiationReading();
  radiationAlarm(reading);
  const label=environment.labels.filter(s=>!s.endsWith(' · sensor interference')&&!s.endsWith(' · radiation')&&s!=='Planetary radiation shadow'&&

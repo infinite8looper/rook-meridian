@@ -35,7 +35,7 @@ function berthFrame(port,craft=flight){
  if(port.recoveryFerry)return recoveryFerryFrame(port);
  if(isFragmentDock(port))return cobaltDockFrame(port,cobaltBaySlot(craft,port),craft);
  if(port.saffronTerminal)return saffronBayFrame(port,saffronBaySlot(port,craft));
- if(guildMoor(port))return walkerMoorFrame(port);
+ if(guildMoor(port))return walkerMoorFrame(port,craft?.mooring?craft:ship());
  const planet=port.kind==='planet',body=berthBodyRadius(port),rotation=V.basis(port.yaw,port.pitch,port.roll);
  const stern=[V.mul(rotation[0],-1),rotation[1],V.mul(rotation[2],-1)];
  let origin=port.pos,basis=stern,mouthRadius=body+34,depth=22,scale=1,mesh=Landmarks.berthGallery,key='berth-gallery',bound=66;
@@ -388,13 +388,14 @@ function dockingRoute(port,craft){
  const approachClearance=port.cedarRetreat?78:port.orbitalChart?.body??(frame.body+dist(frame.origin,port.pos));
  const orbit=Math.max(frame.mouthRadius+45,approachClearance+24);
  const outboundTurn=(port.lensDocks||port.rift5Docks||port.veil19Miner!=null)&&angle>.05;
- const stand=outboundTurn?Math.max(frame.mouthRadius,orbit):isFragmentDock(port)?frame.mouthRadius:onAxis?radius:close?Math.max(radius,frame.mouthRadius+10):orbit;
- const arcTime=(isFragmentDock(port)?dist(arcStart,frame.exit)<.1:onAxis)?0:Math.max(1.1,Math.max(radius,stand)*angle/(frame.planet?140:76),Math.abs(radius-stand)/58);
- const startFinal=isFragmentDock(port)?frame.exit:onAxis?arcStart:V.add(frame.origin,V.mul(axis,stand)),remaining=dist(startFinal,frame.inside);
+ const stagedEntry=isFragmentDock(port)||port.berylRig;
+ const stand=outboundTurn?Math.max(frame.mouthRadius,orbit):stagedEntry?frame.mouthRadius:onAxis?radius:close?Math.max(radius,frame.mouthRadius+10):orbit;
+ const arcTime=(stagedEntry?dist(arcStart,frame.exit)<.1:onAxis)?0:Math.max(1.1,Math.max(radius,stand)*angle/(frame.planet?140:76),Math.abs(radius-stand)/58);
+ const startFinal=stagedEntry?frame.exit:onAxis?arcStart:V.add(frame.origin,V.mul(axis,stand)),remaining=dist(startFinal,frame.inside);
  const lastTime=Math.max(1.55,remaining/(frame.planet?30:27));
  const entrySpeed=arcTime?Math.min(20,remaining/lastTime):0;
  const final={from:startFinal,end:frame.inside,startVelocity:V.mul(axis,-entrySpeed),finishVelocity:[0,0,0],axis,duration:lastTime};
- if(isFragmentDock(port)){
+ if(stagedEntry){
   const inward=V.mul(V.unit(V.sub(frame.entry,startFinal)),18);
   const first=dist(startFinal,frame.entry)/27,second=dist(frame.entry,frame.inside)/27;
   final.end=frame.entry;final.finishVelocity=inward;final.duration=first;

@@ -52,6 +52,39 @@
     const section=a=>[radial(a,R+r,y-r),radial(a,R+r,y+r),radial(a,R-r,y+r),radial(a,R-r,y-r)];
     for(let i=0;i<segments;i++){const A=section(start+(end-start)*i/segments),B=section(start+(end-start)*(i+1)/segments);join(m,A,B,col,e);}
   }
+  function berylStern(m,hull,iron,oxide,edge){
+    // The rear process deck ends at +102 m. Two splayed engine frames leave
+    // its centerline clear for ore transfer and put the six nozzles outboard.
+    tube(m,[0,-4,36],[0,-6,76],12,15,iron,28);
+    tube(m,[0,-6,74],[0,-6,88],15,14,hull,28);
+    tube(m,[0,-6,88],[0,-6,98],14,10.5,hull,28);
+    tube(m,[0,-6,98],[0,-6,101],10.5,9.8,iron,28);
+    tube(m,[0,-6,101],[0,-6,101.8],7,7,edge,28);
+    for(const z of [50,61,73,86])tube(m,[0,-6,z],[0,-6,z+1.1],15.6,15.6,edge,28);
+    for(const side of [-1,1]){
+      const at=(x,y,z)=>[side*x,y,z];
+      for(const [y,z] of [[-6,48],[7,64]]){
+        tube(m,at(16,y,z),at(76,y+4,z+9),4.8,3.4,hull,16);
+        tube(m,at(27,y+4,z),at(65,y+6,z+14),1.1,1.1,oxide,12);
+      }
+      for(const x of [37,49,61]){
+        tube(m,at(x,-5,52),at(x+9,10,73),1.4,1.4,edge,10);
+        tube(m,at(x+9,-5,54),at(x,10,69),1.35,1.35,iron,10);
+      }
+      for(const [x,y] of [[71,10.6],[84,10.6],[77.5,24]]){
+        tube(m,at(x,y,45),at(x,y,52),4.3,7.1,iron,24);
+        tube(m,at(x,y,52),at(x,y,70),7.1,6.5,hull,24);
+        for(const z of [53,59,65])tube(m,at(x,y,z),at(x,y,z+1),7.3,7.3,edge,24);
+        tube(m,at(x,y,70),at(x,y,76),6.5,6.8,oxide,24);
+        tube(m,at(x,y,76),at(x,y,76.7),5.7,5.7,'#383b39',24);
+        tube(m,at(x,y,76.7),at(x,y,76.9),3.8,3.8,'#202a2b',24);
+      }
+      for(const x of [77,84]){
+        tube(m,at(x,23,66),at(x,32,77),.65,.65,edge,10);
+        tube(m,at(x,32,77),at(x,32.8,77),1,1,'#dad8a3',16,.7);
+      }
+    }
+  }
   function walkerMiner(serial=0){
     const rand=grow(65323+serial*3491),m=mesh(),iron='#3d494b',hull=['#998462','#8d8f83','#9d7957'][serial%3],oxide='#784f3d',paint='#cda144',edge='#a5ada3';
     // A long keel joins the pressure hulls to the stern gantries. The space
@@ -104,6 +137,7 @@
     tube(m,[-9,29,18],[-3,29,18],.42,.42,paint,8);
     tube(m,[0,8,-36],[0,8,7],6,6,iron,16);
     for(let i=0;i<10;i++)box(m,[0,14,-34+i*4.1],[8.5,1.2,1.65],i%3===0?paint:edge);
+    if(serial===120||serial===121)berylStern(m,hull,iron,oxide,edge);
     if(serial<4)for(const side of [-1,1]){
       const x=side*20,width=side<0?3:4.6;
       tube(m,[x,-3,39],[x,-3,60],width+1,width,iron,18);

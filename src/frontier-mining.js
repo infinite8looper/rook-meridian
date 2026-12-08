@@ -31,7 +31,7 @@ const frontierMining={
   {field:'Greenstone south seam',host:'Niobium seam',zone:'zone_bw08_niobium1',pos:[-1130,0,-22248],radius:3000,good:'Niobium',yield:[1,1],difficulty:4,mobile:[30,120,15,3],rock:'ore'},
   {field:'Greenstone east seam',host:'Niobium seam',zone:'zone_bw08_niobium2',pos:[-3859,0,-14468],radius:3000,good:'Niobium',yield:[1,1],difficulty:4,mobile:[30,120,15,3],rock:'ore'},
   {field:'Greenstone west seam',host:'Niobium seam',zone:'zone_bw08_niobium3',pos:[-6588,0,-19399],radius:2000,good:'Niobium',yield:[1,1],difficulty:4,mobile:[30,120,15,3],rock:'ore'},
-  {field:'Beryl works seam',host:'Beryllium seam',zone:'zone_bw08_beryllium',pos:[9164,0,20963],radius:4000,good:'Beryllium',yield:[1,1],difficulty:4,mobile:[30,120,15,3],rock:'ore'}
+  {field:'Beryl works seam',host:'Beryllium seam',zone:'zone_bw08_beryllium',excluded:berylMoorOccupied,pos:[9164,0,20963],radius:4000,good:'Beryllium',yield:[1,1],difficulty:4,mobile:[30,120,15,3],rock:'ore'}
  ]},
  'Tau-29':{chart:()=>true,fields:[
   {field:'Outer oxygen ice',host:'Outer oxygen ice',zone:'zone_bw09_oxygen_ice_asteroid_field',pos:[-242,0,-29597],axes:[15000,5000,12000],good:'Oxygen',yield:[1,1],difficulty:2,mobile:[10,150,15,3],rock:'ice'},
