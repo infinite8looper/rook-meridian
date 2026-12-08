@@ -76,3 +76,36 @@ test('the elite leader excludes the player and keeps its ten-round rail and woun
  const active=bolts.find(b=>b.source===ace.id&&b.missileModel);`);
  assert.ok(run("ignored&&unfired&&expected&&ace.missileStock===9&&active.track>0&&getE(active.victim).escapeRole==='flank0'&&ace.fittingHealth.t0===0&&ace.cordonFit.rail.delay===time"));
 });
+test('the one-second interchange lifetime protects a selected wing and releases expired formations without loot',()=>{
+ const run=academy();
+ run(`exit();updateEscapeFlight(2);
+ flight.pos=[0,90000,0];flight.yaw=flight.pitch=flight.roll=0;
+ for(const e of escapeShips().filter(e=>e.academyWing))e.pos=V.add(flight.pos,[e.academyWing==='Red'?2550:200,0,e.passSlot]);
+ const pick=seats('Red',false)[2];focusId=pick.id;const balance=p.credits,paid=s.paid.slice(),kills=p.kills;
+ const loose=()=>world.filter(e=>e.kind==='loot'&&!e.dead).length,looseStart=loose();
+ updateAcademyLives(s,1.2);const first=seats('Red',false)[0].cordonFit.life.remaining;
+ cold();const held=target()?.escapeRole===pick.escapeRole&&Math.abs(a.patrolLives.beat-.2)<1e-8;
+ updateAcademyLives(s,.81);const atZero=seats('Red',false).length===3&&seats('Red',false)[0].cordonFit.life.remaining===0;
+ focusId=0;updateAcademyLives(s,.99);const called=seats('Red',false).length===0&&seats('Red',true).length===3&&
+ seats('Red',true)[0].cordonFit.life.remaining===10&&a.engagementLosses.Red===2;
+ updateAcademyLives(s,1.01);cold();
+ const clear=seats('Red',false).length===0&&seats('Red',true).length===0&&a.reserves.join()==='Red';
+ const unpaid=p.credits===balance&&p.kills===kills&&JSON.stringify(s.paid)===JSON.stringify(paid)&&loose()===looseStart;
+ `);
+ assert.ok(run('Math.abs(first-.5)<1e-8&&held&&atZero&&called&&clear&&unpaid'));
+});
+test('surveyed missions replenish the ship lifetime inside a forward cone, an active lane or the exit sphere',()=>{
+ const run=academy();
+ run(`exit();updateEscapeFlight(2);const lead=seats('Gold',false)[0];flight.pos=[0,0,0];
+ flight.yaw=flight.pitch=flight.roll=0;
+ const rate=(distance,a)=>{let rad=a*Math.PI/180;lead.pos=[distance*Math.sin(rad),0,distance*Math.cos(rad)];return surveyShipLifeRate(lead)};
+ const cones=[rate(2500,180),rate(2501,180),rate(3999,34.9),rate(3999,35.1),rate(4001,0)];
+ const entry=escapeLane(escapeRoutes[1]);a.open=true;flight.pos=entry.pos.slice();focusId=entry.id;keyFlight('F3',{});
+ const end=coupledExit(entry,transit.axis),axis=V.unit(V.sub(end.pos,entry.pos)),across=V.unit(V.cross(axis,[0,1,0]));
+ const mid=V.mix(entry.pos,end.pos,.5);lead.pos=V.add(mid,V.mul(across,2499));const inLane=surveyShipLifeRate(lead);
+ lead.pos=V.add(mid,V.mul(across,2501));const offLane=surveyShipLifeRate(lead);
+ lead.pos=V.add(end.pos,V.mul(across,3999));const atExit=surveyShipLifeRate(lead);
+ lead.pos=V.add(end.pos,V.mul(across,4001));const clear=surveyShipLifeRate(lead);
+ const three=lead.cordonFit.life.maximum===3&&lead.cordonFit.life.remaining===3;`);
+ assert.ok(run('cones[0]===-1&&Math.abs(cones[1]-1.01)<1e-7&&cones[2]===-1&&cones[3]===15&&cones[4]===15&&inLane===-1&&offLane===15&&atExit===-1&&clear===15&&three'));
+});

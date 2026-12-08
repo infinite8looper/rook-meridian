@@ -678,7 +678,7 @@ test('the escape can save both covering pilots and restore the interchange on a 
  const run=game(true);academyPilot(run);
  run(`boardAcademyRoute(s,entry);flight.pos=getE(entry.mate).pos.slice();exitEscapeLane(entry);
  let gate=escapeObjective(),kade=escapeShip('kade');const locked=laneOffline(gate);
- kade.pos=slateSurveyPoint(-34904,0,29594);updateEscapeFlight(.1);
+ kade.pos=slateSurveyPoint(-34904,0,29594);updateEscapeFlight(2);
  const open=!laneOffline(gate);
  for(const wing of ['Red','Blue']){
   for(let n=0;n<2;n++)hurt(escapeShip('academy-'+wing+'-0-'+n),1000);

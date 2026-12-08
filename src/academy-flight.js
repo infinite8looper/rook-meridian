@@ -22,17 +22,66 @@ function buildAcademyWings(s){
  const run=s.academyRun;
  for(const [wing,first,reserve,heading,reserveHeading] of academyWings){
   for(const wave of run.reserves.includes(wing)?[0,1]:[0]){
+   if(run.patrolLives?.departed.includes(wing+wave))continue;
    const origin=wave?reserve:first,q=wave?reserveHeading:heading;
    const form=run.fittedPatrol?defenderFormation(origin,q):surveyFormation(origin,q);
    for(let i=0;i<3;i++){
     const role='academy-'+wing+'-'+wave+'-'+i;
     if(s.lost.includes(role)||escapeShip(role))continue;
     const gear=run.fittedPatrol?issueAcademyFighter(wave,i):{};
+    if(wave&&run.patrolLives)gear.cordonFit.life={maximum:10,remaining:10};
     escapeActor(role,'Academy '+wing+(wave?' reserve ':' ')+(i+1),gear.model??6,form.position(cordonSeats[i]),gear.health??135,
      {yaw:form.yaw,pitch:form.pitch,roll:form.roll||0,academyWing:wing,academyReserve:!!wave,blockadeFoe:true,passSlot:i,vesselClass:'Naval heavy fighter',...gear});
    }
   }
  }
+}
+function musterAcademyPatrol(run){
+ if(run.muster)return;
+ run.fittedPatrol=true;run.muster=true;run.patrolLives={beat:0,departed:[]};
+}
+function setAcademyLife(seconds){
+ for(const e of escapeShips())if(e.academyWing&&e.cordonFit)e.cordonFit.life={maximum:seconds,remaining:seconds};
+}
+function surveyShipLifeRate(e){
+ if(e.npcLane)return -1;
+ const delta=V.sub(e.pos,flight.pos),distance=V.len(delta);
+ if(distance<=2500)return -1;
+ const forward=V.basis(flight.yaw,flight.pitch,flight.roll)[2];
+ if(distance<=4000&&V.dot(delta,forward)>=distance*Math.cos(35*Math.PI/180))return -1;
+ if(transit?.lane){
+  const entry=transit.e,end=coupledExit(entry,transit.axis);
+  if(end&&(dist(e.pos,end.pos)<=4000||segmentGap(entry.pos,end.pos,e.pos)<=2500))return -1;
+ }
+ return Math.min(15,1+(distance-2500)*.01);
+}
+function updateAcademyLives(s,dt){
+ const a=s.academyRun,clock=a.patrolLives;if(!clock||!a.engagementLosses)return;
+ let changed=false;clock.beat+=dt;
+ while(clock.beat>=1){
+  clock.beat-=1;
+  const flights=new Map();
+  for(const e of escapeShips())if(e.academyWing&&e.cordonFit?.life){
+   const key=e.academyWing+Number(e.academyReserve);
+   if(!flights.has(key))flights.set(key,[]);
+   flights.get(key).push(e);
+  }
+  for(const [key,members] of flights){
+   const lead=members.reduce((a,b)=>a.passSlot<b.passSlot?a:b),life=lead.cordonFit.life,rate=surveyShipLifeRate(lead);
+   if(rate<0){life.remaining=life.maximum;continue}
+   life.remaining-=rate;
+   if(life.remaining>=0)continue;
+   life.remaining=0;
+   if(members.includes(target()))continue;
+   clock.departed.push(key);
+   for(const e of members){e.dead=true;delete s.ships[e.escapeRole]}
+   // An unqualified Cnd_Destroyed counts a silent departure while the
+   // player is in space. It supplies no credit, loot or combat kill.
+   for(const e of members)academyWingLost(e,s);
+   changed=true;
+  }
+ }
+ if(changed)save();
 }
 function issueAcademyFighter(reserve,slot){
  if(!reserve||slot)return issueCordonFighter(reserve||slot===0?'d':'m');
@@ -154,6 +203,7 @@ function boardAcademyRoute(s,entry){
  const a=s.academyRun,first=entry.laneRoute===escapeRoutes[0],key=first?'firstRide':'secondRide';
  if(a[key])return;
  a[key]=true;a.tether=0;delete a.pendingDock;
+ if(!first&&a.patrolLives)setAcademyLife(3);
  if(entry===escapeLane(escapeRoutes[first?0:1])){
   for(const role of ['kade','ward'])repairWayfarerHull(escapeShip(role),first?.5:.7);
  }
@@ -188,18 +238,18 @@ function updateAcademyCover(s,dt){
  }
  if(drawingFire)return;
  const pursuit=ships.some(e=>e.passSlot&&dist(e.pos,escort.pos)<670);
- if(!pursuit)return;
+ if(!pursuit&&!a.patrolLives)return;
  a.exposed+=dt;
  if(a.exposed>=(a.flank?4:3)){
   a.exposed=0;escort.exposedToPursuit=true;hurt(escort,escort.maxHealth+escort.shield+10,undefined,undefined,false);
  }
 }
 function updateAcademyRun(s,dt){
- const a=s.academyRun,kade=escapeShip('kade');
+ const a=s.academyRun,kade=escapeShip('kade');let coverDt=dt;
  if(s.phase==='academy'){
   if(s.age>=7)queueFlightOrders(a,'answer');
   if(!a.muster&&dist(flight.pos,slateSurveyPoint(-33270,0,-33039))>20000){
-   a.fittedPatrol=true;a.muster=true;
+   musterAcademyPatrol(a);
    world=world.filter(e=>!e.escapeRole||Object.hasOwn(academySlots,e.escapeRole));
    buildAcademyWings(s);save();
   }
@@ -208,8 +258,12 @@ function updateAcademyRun(s,dt){
  if(s.phase==='relay'){
   // west_point_init arms four Cnd_Destroyed counters two seconds after
   // leaving the first lane. Earlier losses don't count toward replacement.
-  if(a.fittedPatrol&&!a.engagementLosses&&s.age>=2)a.engagementLosses={};
-  if(!a.open&&kade&&dist(kade.pos,slateSurveyPoint(-34904,0,29594))<=3000){
+  if(a.fittedPatrol&&!a.engagementLosses&&s.age>=2){
+   a.engagementLosses={};if(a.patrolLives)setAcademyLife(2);
+   coverDt=Math.min(dt,s.age-2);
+  }
+  updateAcademyLives(s,coverDt);
+  if(!a.open&&(!a.patrolLives||a.engagementLosses)&&kade&&dist(kade.pos,slateSurveyPoint(-34904,0,29594))<=3000){
    a.open=true;queueFlightOrders(a,'contact','relay','fourCover','fiveCover');save();
    if(a.pendingDock){delete a.pendingDock;maneuver('dock',escapeLane(escapeRoutes[1]))}
   }
@@ -219,12 +273,17 @@ function updateAcademyRun(s,dt){
   }
  }
  if(s.phase==='relay'||s.phase==='dust'){
-  updateAcademyCover(s,dt);
+  if(s.phase==='dust')updateAcademyLives(s,dt);
+  updateAcademyCover(s,coverDt);
   if(a.farewell&&a.flank>=2){
    queueFlightOrders(a,'quiet','warrant','rookWarrant','wardReply','thanks','part');
    if(s.phase==='dust'){
     queueFlightOrders(a,a.safe.length===2?'survived':a.safe.length?'lost':'bothLost','mist','lab');
-    if(!a.retired){releaseEscapeGroup(['kade','ward']);a.retired=true;save()}
+    if(!a.retired){
+     const keep=['kade','ward'];
+     if(a.patrolLives)for(const e of escapeShips())if(e.academyWing)keep.push(e.escapeRole);
+     releaseEscapeGroup(keep);a.retired=true;save();
+    }
    }
   }
  }

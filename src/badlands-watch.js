@@ -139,12 +139,8 @@ function updateStriderWatchLife(s,beats){
  if(!beats||r.splitAt==null||r.watchDeparted)return;
  const captain=expeditionShip('striderFighter');
  if(!captain)return;
- const delta=V.sub(captain.pos,flight.pos),range=V.len(delta);
- const forward=V.basis(flight.yaw,flight.pitch,flight.roll)[2];
- if(range<=2500||(range<=4000&&V.dot(forward,delta)>=range*Math.cos(35*Math.PI/180))){
-  r.watchLife=50;return;
- }
- const rate=Math.min(15,1+(range-2500)*.01);
+ const rate=surveyShipLifeRate(captain);
+ if(rate<0){r.watchLife=50;return}
  r.watchLife=(r.watchLife??50)-rate*beats;
  if(r.watchLife>=0)return;
  r.watchLife=0;
