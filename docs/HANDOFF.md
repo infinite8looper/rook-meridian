@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 8 · Point-blank contact outside Lantern Anchorage
+
+A 50 ms physics tick took 10.9 seconds when the pilot and a Directorate heavy already intersected during a Go To pursuit. The triangle solver now recognizes initial contact between the fitted surfaces and opens a gap while preserving tangential motion. Swept triangle bounds also reject empty corners on diagonal passes. In the same native Chrome replay, the slowest warm tick across the six close starts fell to 24 ms. An independent rolled approach opened roughly 19 m of separation within three ticks. A fresh signed campaign flight through the Magellan intercept, Lantern repair berth and all four heavies cleared the route at 194.35 s of the final encounter.
+
+Run `node --test tests/moving-hull-overlap.test.mjs` for the geometry checks. The staged close encounters and the uninterrupted sortie have separate receipts in `dist/review/m04-fitted-contact/`. To replay the close encounters against a local compiled build, run `node dist/review/m04-fitted-contact/replay.mjs <build-directory> <new-receipt-directory> <unused-port>`. The first 85 m control includes one-time mesh preparation.
+
 ## December 8 · Review the Copperfield launch crossing two moored boats
 
 [Watch seconds 18–28 in the current in-game capture](http://127.0.0.1:30841/copperfield-berth-study/copperfield-warehouse-launch.mp4#t=18,28). At 24 seconds look behind the cabin launch at the small boat it crosses on screen, then farther right at the long open-framed hull. The launch is about 38 m from the small hull's painted waterline and 22 m from the long one. Neither waterline receives measurable wash from this launch during the 28-second passage. The review build `8302901c3fd342fc` recorded 840 frames and passed the hull, plume and fixed-gantry movie checks. Rebuild with `node scripts/generate-previews.mjs --only copperfield-warehouse-launch --output dist/review/copperfield-berth-study` and repeat the world-space measurements with `node scripts/play/survey-warehouse-wake.mjs`.

@@ -88,7 +88,7 @@ function resolveHullImpact(from,axis,closest){
 
 // Continuous separating-axis test. Both triangles retain their orientation
 // while the first translates by delta over one physics tick.
-function sweptTriangleContact(a,b,delta,limit=1){
+function sweptTriangleContact(a,b,delta,limit=1,acceptEmbedded=false){
  let enter=-Infinity,leave=limit,contact=null;
  function overlap(axis){
   const size=V.dot(axis,axis);if(size<1e-18)return true;
@@ -110,22 +110,53 @@ function sweptTriangleContact(a,b,delta,limit=1){
   for(const edge of ea)if(!overlap(V.cross(na,edge)))return null;
   for(const edge of eb)if(!overlap(V.cross(nb,edge)))return null;
  }
+ // A moving ship deep inside another ship needs the initial intersection.
+ // A regular surface sweep still ignores intersections behind its start.
+ if(acceptEmbedded&&enter< -1e-7&&leave>0&&V.dot(na,na)>1e-16&&V.dot(nb,nb)>1e-16)
+  return {time:0,normal:V.unit(na),embedded:true};
  if(!contact||enter< -1e-7||enter>limit)return null;
  return {time:Math.max(0,enter),normal:V.unit(contact)};
 }
-function nearbyMeshFaces(tree,lo,hi,visit){
+function nearbyMeshFaces(tree,lo,hi,visit,accept){
  for(let i=0;i<3;i++)if(tree.hi[i]<lo[i]||tree.lo[i]>hi[i])return;
+ if(accept&&!accept(tree))return;
  if(tree.faces){
   for(const face of tree.faces){
-   if(face.hi[0]>=lo[0]&&face.lo[0]<=hi[0]&&face.hi[1]>=lo[1]&&face.lo[1]<=hi[1]&&face.hi[2]>=lo[2]&&face.lo[2]<=hi[2])visit(face);
+   if(face.hi[0]<lo[0]||face.lo[0]>hi[0]||face.hi[1]<lo[1]||face.lo[1]>hi[1]||face.hi[2]<lo[2]||face.lo[2]>hi[2])continue;
+   if(visit(face)===true)return true;
   }
   return;
  }
- for(const node of tree.children)nearbyMeshFaces(node,lo,hi,visit);
+ for(const node of tree.children)if(nearbyMeshFaces(node,lo,hi,visit,accept))return true;
+}
+// In moving-hull space a target triangle sweeps a triangular prism. Test
+// its face planes against each candidate box. The axis-aligned box alone
+// covers large empty corners on a diagonal pass between detailed fittings.
+function triangleSweepPlanes(tri,move){
+ const [a,b,c]=tri,ab=V.sub(b,a),bc=V.sub(c,b),ca=V.sub(a,c),planes=[];
+ for(const n of [V.cross(ab,bc),V.cross(move,ab),V.cross(move,bc),V.cross(move,ca),
+                 [0,move[2],-move[1]],[-move[2],0,move[0]],[move[1],-move[0],0]]){
+  const pad=1e-8*(Math.abs(n[0])+Math.abs(n[1])+Math.abs(n[2]));
+  if(!pad)continue;
+  const x=V.dot(n,a),y=V.dot(n,b),z=V.dot(n,c);
+  planes.push([n[0],n[1],n[2],Math.min(x,y,z)-pad,Math.max(x,y,z)+pad,-V.dot(n,move)]);
+ }
+ return planes;
+}
+function prismMeetsBox(planes,box,time){
+ const {lo,hi}=box;
+ for(const [x,y,z,min,max,drift] of planes){
+  const shift=drift*time;
+  const upper=x*(x>0?hi[0]:lo[0])+y*(y>0?hi[1]:lo[1])+z*(z>0?hi[2]:lo[2]);
+  if(upper<min+Math.min(0,shift))return false;
+  const lower=x*(x>0?lo[0]:hi[0])+y*(y>0?lo[1]:hi[1])+z*(z>0?lo[2]:hi[2]);
+  if(lower>max+Math.max(0,shift))return false;
+ }
+ return true;
 }
 // Query nearby faces in both mesh trees. Transform only those fixed triangles
 // into moving-hull space, where the ship's cached tree is reusable on every tick.
-function sweepHullMesh(hull,from,to,hullBasis,hullScale,fixed,pos,basis,scale){
+function sweepHullMesh(hull,from,to,hullBasis,hullScale,fixed,pos,basis,scale,acceptEmbedded=false,limit=1){
  const travel=dist(from,to);if(travel<1e-7)return null;
  const body=contactTree(hull),target=contactTree(fixed);
  const fixedPoint=pt=>basis.map(v=>V.dot(V.sub(pt,pos),v)/scale);
@@ -146,21 +177,22 @@ function sweepHullMesh(hull,from,to,hullBasis,hullScale,fixed,pos,basis,scale){
  const origin=hullBasis.map(v=>V.dot(V.sub(pos,from),v)/hullScale);
  const move=hullBasis.map(v=>V.dot(V.sub(to,from),v)/hullScale);
  const transform=hullBasis.map(v=>basis.map(b=>V.dot(b,v)*scale/hullScale));
- let time=1,normal=null,movingFace=null;
+ let time=limit,normal=null,movingFace=null,embedded=false;
  nearbyMeshFaces(target,lo,hi,face=>{
   if(time<=0||!segmentNearBounds(start,path,face,0,time,low,high))return;
   const tri=face.map(p=>origin.map((s,i)=>s+V.dot(transform[i],p)));
   const min=origin.map((_,i)=>Math.min(tri[0][i],tri[1][i],tri[2][i])-Math.max(0,move[i]*time));
   const max=origin.map((_,i)=>Math.max(tri[0][i],tri[1][i],tri[2][i])-Math.min(0,move[i]*time));
-  nearbyMeshFaces(body,min,max,part=>{
+  let planes;
+  return nearbyMeshFaces(body,min,max,part=>{
    if(time<=0)return;
-   const hit=sweptTriangleContact(part,tri,move,time);
-   if(hit){time=hit.time;normal=hit.normal;movingFace=part;}
-  });
+   const hit=sweptTriangleContact(part,tri,move,time,acceptEmbedded);
+   if(hit){time=hit.time;normal=hit.normal;movingFace=part;embedded=!!hit.embedded;return time===0}
+  },box=>prismMeetsBox(planes??=triangleSweepPlanes(tri,move),box,time));
  });
  if(!movingFace)return null;
  const center=V.mul(V.add(movingFace[0],V.add(movingFace[1],movingFace[2])),1/3);
- return {distance:time*travel,normal:mountToWorld(normal,[0,0,0],hullBasis,1),point:mountToWorld(center,V.mix(from,to,time),hullBasis,hullScale)};
+ return {distance:time*travel,embedded,normal:mountToWorld(normal,[0,0,0],hullBasis,1),point:mountToWorld(center,V.mix(from,to,time),hullBasis,hullScale)};
 }
 
 function segmentNearBounds(origin,delta,node,r,time,offsetLo,offsetHi){
@@ -296,27 +328,27 @@ function fittedPilotSweep(from,to,craft=flight){
  });
 }
 function fittedShipSweep(from,to,collect){
- const delta=V.sub(to,from),parts=[];
+ const delta=V.sub(to,from),length=V.len(delta),parts=[];
  let radius=0,fitting=null;
  function part(mesh,end,scale,basis){
   parts.push({mesh,start:V.sub(end,delta),end,scale,basis,fitting});
   radius=Math.max(radius,dist(end,to)+contactTree(mesh).radius*scale);
  }
  collect(part,name=>{fitting=name});
- function earliest(test){
+ function earliest(test,limit=1){
   let first=null;
   for(const p of parts){
-   const hit=test(p);
-   if(hit&&(!first||hit.distance<first.distance)){hit.fitting=p.fitting;first=hit;}
+   const hit=test(p,first?Math.min(limit,first.distance/length):limit);
+   if(hit&&(!first||hit.distance<first.distance)){hit.fitting=p.fitting;first=hit;if(!hit.distance)break}
   }
   return first;
  }
  return {radius,
-  mesh(fixed,pos,basis,scale){
+  mesh(fixed,pos,basis,scale,acceptEmbedded=false,limit=1){
    const tree=contactTree(fixed);
    const start=basis.map(v=>V.dot(V.sub(from,pos),v)/scale),motion=basis.map(v=>V.dot(delta,v)/scale);
    if(!segmentNearBounds(start,motion,tree,radius/scale,1))return null;
-   return earliest(p=>sweepHullMesh(p.mesh,p.start,p.end,p.basis,p.scale,fixed,pos,basis,scale));
+   return earliest((p,t)=>sweepHullMesh(p.mesh,p.start,p.end,p.basis,p.scale,fixed,pos,basis,scale,acceptEmbedded,t),limit);
   },
   sphere(pos,surfaceRadius){
    return earliest(p=>sweepHullSphere(p.mesh,p.start,p.end,p.basis,p.scale,pos,surfaceRadius));

@@ -49,19 +49,27 @@ function movingVesselHit(e,from,to,delta,own){
  if(travel<1e-7||dist(to,e.pos)>travel+bound||segmentGap(start,to,e.pos)>bound)return null;
  // A pair spawned inside one another must be able to clear an existing
  // overlap. Interior triangles would otherwise catch on every outward step.
- const lastNormal=own?.trafficContact?.id===e.id?own.trafficContact.normal:
+ const mover=own||flight,offset=V.sub(start,e.pos),relative=V.sub(to,start);
+ const clearance=trafficClearance(mover)+trafficClearance(e),separation=V.len(offset);
+ const embedded=separation<clearance*.5;
+ const lastNormal=mover.trafficContact?.id===e.id?mover.trafficContact.normal:
   e.trafficContact?.id===(own?.id??'pilot')?V.mul(e.trafficContact.normal,-1):null;
  if(lastNormal){
-  const relative=V.sub(to,start),offset=V.sub(start,e.pos);
-  const embedded=V.len(offset)<(trafficClearance(own||flight)+trafficClearance(e))*.5;
   if(V.dot(relative,offset)>=0&&(embedded||V.dot(relative,lastNormal)>0))return null;
  }
  const sweep=own?fittedShipSweep(start,to,part=>visitVesselSolids(own,part)):fittedPilotSweep(start,to);
  let hit=null;
  visitVesselSolids(e,(mesh,pos,scale,basis)=>{
-  const part=sweep.mesh(mesh,pos,basis,scale);
+  if(hit?.distance===0)return;
+  const part=sweep.mesh(mesh,pos,basis,scale,separation<clearance,hit?Math.min(1,hit.distance/travel):1);
   if(part&&(!hit||part.distance<hit.distance))hit=part;
  });
+ if(hit?.embedded){
+  // Use centre separation only after two fitted surfaces actually intersect.
+  // A normal from an interior face can point farther into the other hull.
+  hit.normal=separation>1e-7?V.mul(offset,1/separation):lastNormal||V.mul(relative,-1/travel);
+  if(V.dot(relative,hit.normal)>0)return null;
+ }
  return hit?{e,start,delta,hit,time:hit.distance/travel}:null;
 }
 function inverseTrafficMass(e){
@@ -82,7 +90,19 @@ function shareTrafficImpulse(own,e,positionChange,velocityChange,normal){
  if(own!==flight&&!onTrafficTrack(own))own.trafficContact={id:e.id,normal};
  if(!onTrafficTrack(e))e.trafficContact={id:own===flight?'pilot':own.id,normal:V.mul(normal,-1)};
 }
+function openEmbeddedHulls(own,start,otherVelocity,normal,dt){
+ // Keep tangential motion. The existing 35 m/s separation speed applies
+ // only to real overlap, and the impulse below is shared by the two masses.
+ const opening=V.dot(V.sub(own.vel,otherVelocity),normal);
+ own.vel=V.add(own.vel,V.mul(normal,Math.max(0,35-opening)));
+ const separation=V.dot(V.sub(own.pos,start),normal);
+ own.pos=V.add(own.pos,V.mul(normal,Math.max(0,35*dt-separation)));
+}
 function resolveMovingTraffic(records,playerFrom,dt){
+ if(flight.trafficContact){
+  const other=getE(flight.trafficContact.id);
+  if(!other||dist(flight.pos,other.pos)>trafficClearance(flight)+trafficClearance(other)+14)flight.trafficContact=null;
+ }
  const moving=[];
  for(const [e,before] of records){
   if(!isFlightVessel(e)&&!(e.cruiserFragment&&!e.dead))continue;
@@ -99,7 +119,11 @@ function resolveMovingTraffic(records,playerFrom,dt){
  }
  if(first){
   const {e,start,delta,hit}=first,otherVelocity=V.mul(delta,1/dt),initial=flight.vel,end=flight.pos;
-  flight.vel=V.sub(initial,otherVelocity);resolveHullImpact(start,V.unit(V.sub(end,start)),hit);flight.vel=V.add(flight.vel,otherVelocity);
+  if(hit.embedded){
+   flight.trafficContact={id:e.id,normal:hit.normal};
+   openEmbeddedHulls(flight,start,otherVelocity,hit.normal,dt);
+  }
+  else{flight.vel=V.sub(initial,otherVelocity);resolveHullImpact(start,V.unit(V.sub(end,start)),hit);flight.vel=V.add(flight.vel,otherVelocity)}
   shareTrafficImpulse(flight,e,V.sub(flight.pos,end),V.sub(flight.vel,initial),hit.normal);
   sweepFlightSolids(end,flight.pos);flight.speed=V.len(flight.vel);
   if(e.trialRival)interruptBoardTrial(p.mission?.trial?.variant===hollisHeatIndex?'Contact with Hollis':'Contact with Sayer');
@@ -118,9 +142,12 @@ function resolveMovingTraffic(records,playerFrom,dt){
    const pick=movingVesselHit(e,a.before,own.pos,V.sub(e.pos,b.before),own);
    if(!pick)continue;
    const end=own.pos,initial=own.vel,axis=V.unit(V.sub(end,pick.start)),normal=pick.hit.normal;
-   own.pos=V.add(V.add(pick.start,V.mul(axis,Math.max(0,pick.hit.distance-.12))),V.mul(normal,.12));
-   const closing=V.dot(V.sub(V.sub(end,a.before),pick.delta),normal)/dt;
-   own.vel=V.sub(own.vel,V.mul(normal,Math.min(0,closing)*1.2));
+   if(pick.hit.embedded)openEmbeddedHulls(own,pick.start,V.mul(pick.delta,1/dt),normal,dt);
+   else{
+    own.pos=V.add(V.add(pick.start,V.mul(axis,Math.max(0,pick.hit.distance-.12))),V.mul(normal,.12));
+    const closing=V.dot(V.sub(V.sub(end,a.before),pick.delta),normal)/dt;
+    own.vel=V.sub(own.vel,V.mul(normal,Math.min(0,closing)*1.2));
+   }
    shareTrafficImpulse(own,e,V.sub(own.pos,end),V.sub(own.vel,initial),normal);
   }
  }
