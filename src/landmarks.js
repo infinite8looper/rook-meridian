@@ -96,7 +96,7 @@
     }
   }
   function walkerMiner(serial=0){
-    const rand=grow(65323+serial*3491),m=mesh(),iron='#3d494b',hull=fittedIceExcavator(serial)?(serial===143?'#8096a1':serial===145?'#768968':serial>=135?['#829b9e','#93a8a5','#798f92'][serial%3]:['#988879','#96755e','#ac8467'][serial%3]):['#998462','#8d8f83','#9d7957'][serial%3],oxide='#784f3d',paint='#cda144',edge='#a5ada3';
+    const rand=grow(65323+serial*3491),m=mesh(),iron='#3d494b',hull=fittedProcessExcavator(serial)?(serial===152?'#a19372':serial===153?'#807e71':serial===143?'#8096a1':serial===145?'#768968':serial>=135?['#829b9e','#93a8a5','#798f92'][serial%3]:['#988879','#96755e','#ac8467'][serial%3]):['#998462','#8d8f83','#9d7957'][serial%3],oxide='#784f3d',paint='#cda144',edge='#a5ada3';
     // A long keel joins the pressure hulls to the stern gantries. The space
     // between the booms stays open for the two independent cutter arms.
     tube(m,[0,-4,-53],[0,-4,49],11,13,iron,12,0,.13);
@@ -147,8 +147,8 @@
     tube(m,[-9,29,18],[-3,29,18],.42,.42,paint,8);
     tube(m,[0,8,-36],[0,8,7],6,6,iron,16);
     for(let i=0;i<10;i++)box(m,[0,14,-34+i*4.1],[8.5,1.2,1.65],i%3===0?paint:edge);
-    if(serial===120||serial===121||fittedIceExcavator(serial))berylStern(m,hull,iron,oxide,edge,serial>=132);
-    if(fittedIceExcavator(serial))buildDrift29Skids(m,serial,{tube,box});
+    if(serial===120||serial===121||fittedProcessExcavator(serial))berylStern(m,hull,iron,oxide,edge,serial>=132);
+    if(fittedProcessExcavator(serial))buildDrift29Skids(m,serial,{tube,box});
     if(serial<4)for(const side of [-1,1]){
       const x=side*20,width=side<0?3:4.6;
       tube(m,[x,-3,39],[x,-3,60],width+1,width,iron,18);
@@ -160,7 +160,7 @@
       }
       tube(m,[x,-3,60],[x,-3,67.8],width*.7,width*.82,'#4d5552',16);
     }
-    if(!fittedIceExcavator(serial))for(const seat of minerGunSeats){
+    if(!fittedProcessExcavator(serial))for(const seat of minerGunSeats){
       const [x,y,z]=seat,up=Math.sign(y);
       box(m,[x,y-up*1.6,z],[5.8,2.8,5.8],iron);
       tube(m,[x,y-up,z],[x,y,z],3.2,2.9,edge,16);

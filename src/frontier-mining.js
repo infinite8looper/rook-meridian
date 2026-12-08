@@ -82,7 +82,7 @@ const frontierMining={
   {field:'South campus ice',host:'South campus ice',zone:'zone_br03_grasmere_ice_asteroids',pos:[36860,0,46980],axes:[23000,13000,28000],angle:-40,good:'Water',yield:[1,1],difficulty:10,mobile:[10,150,15,3],rock:'ice'}
  ]},
  'Leeds':{chart:()=>!!p.greyhavenSurvey,fields:[
-  {field:'Greywether Drift',zone:'zone_br04_stokes_mineable_asteroid_field',pos:[65098,0,-16919],axes:[10000,4000,10000],good:'Niobium',yield:[1,1],difficulty:10,mobile:[30,150,15,3],rock:'ore',cells:[400,1600,.5]}
+  {field:'Greywether Drift',excluded:excavatorMoorOccupied,zone:'zone_br04_stokes_mineable_asteroid_field',pos:[65098,0,-16919],axes:[10000,4000,10000],good:'Niobium',yield:[1,1],difficulty:10,mobile:[30,150,15,3],rock:'ore',cells:[400,1600,.5]}
  ]},
  'New Berlin':{chart:()=>chartedEisenmark(),fields:[
   {field:'Breaker Shoal',zone:'zone_rh01_ruhr_debris_field',pos:[-55329,0,-25040],radius:12000,good:'Scrap Metal',yield:[1,1],difficulty:2,mobile:[10,150,10,5],rock:'scrap',cells:[400,1500,.4]}

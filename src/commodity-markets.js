@@ -748,6 +748,7 @@ globalThis.CommodityMarkets=(()=>{
  function external(system,port){return !!mineTransferProduct(system,port)||system==='Omega-7'&&Object.hasOwn(miners,port)||system==='Sigma-19'&&gasMiners.has(port)}
  function counter(system,port){
   const ore=mineTransferProduct(system,port);
+  if(ore==='Niobium'&&system==='Leeds')return counters.br_m_niobium_miner;
   if(ore&&system==='Tau-31')return counters[drift31Extractors.find(s=>s.name===port).market];
   if(ore)return counters[ore==='Beryllium'?'br_m_beryllium_miner':drift29Markets[ore]];
   if(system==='Sigma-19'&&gasMiners.has(port))return counters['gd_gm_h-fuel_miner'];

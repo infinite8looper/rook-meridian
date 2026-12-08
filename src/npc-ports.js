@@ -1,7 +1,7 @@
 'use strict';
 let portQueueTicket=0;
 function portCorridorBusy(port,ship=null){
- if(port.cedarRig)return cedarCouplingBusy(port,ship);
+ if(freightPatrolMoor(port))return cedarCouplingBusy(port,ship);
  if(isFragmentDock(port))return cobaltCorridorBusy(port,ship);
  if(port.asterFreeport&&asterPortHasVisitor(port,'A'))return true;
  if(!ship&&guildMoor(port)&&pilotMoorOccupied(port))return true;
@@ -27,7 +27,7 @@ function updatePortDeparture(dt){
  const relief=p.paleRepairs&&p.system==='California'&&p.port==='Willard Research Station';
  const silver=surveyedSilentArch()&&p.port==='Ryuku Base';
  const spire=chartedBrassSpire()&&p.port==='Kyoto Base';
- const ring=p.port&&world.find(e=>(e.planetRing||e.cedarRig)&&e.name===p.port);
+ const ring=p.port&&world.find(e=>(e.planetRing||freightPatrolMoor(e))&&e.name===p.port);
  if(!request&&!mine&&!relief&&!spire&&!silver&&!ring)return;
  const port=request?getE(request.port):ring||(relief?defenseStation():silver?laneRoutePort('Ryuku Base'):spire?yardPort():bellPort());
  if(!port||port.name!==p.port){clearPortRequest();return;}
@@ -61,7 +61,7 @@ function restoreNpcBerth(e,hub,port){
  e.npcPort={...port,port:hub.id};portQueueTicket=Math.max(portQueueTicket,port.ticket||0);
  if(port.berthRoute)e.npcPort.berthRoute={...port.berthRoute,frame:berthFrame(hub,e)};
  if(port.phase==='approach'||port.phase==='launch')reserveShutters(hub,Math.max(0,port.duration-port.age),e.harborBay);
- e.docked=!hub.cedarRig&&!(isFragmentDock(hub)&&externalBay(hub,cobaltBaySlot(e,hub)))&&['docked','launchqueue'].includes(port.phase);
+ e.docked=!freightPatrolMoor(hub)&&!(isFragmentDock(hub)&&externalBay(hub,cobaltBaySlot(e,hub)))&&['docked','launchqueue'].includes(port.phase);
 }
 function startNpcPortVisit(e,port){
  if(e.patrol||e.mission&&!e.lanternGuide||!['station','planet'].includes(port.kind))return false;
@@ -106,10 +106,10 @@ function updateNpcPort(e,dt){
   else if(e.shelfRole==='trader')e.cargo=shelfFreight(e.shelfSlot,U.ships[e.hullIndex].cargo,true);
   else npcCargo(e);
   const berth=s.berthRoute?.frame,start=berth?berth.inside:V.add(port.pos,V.mul(s.axis,port.r*.25));Object.assign(s,{phase:'launch',age:0,duration:3,start,end:berth?berth.exit:V.add(port.pos,V.mul(s.axis,port.r+145)),velocity:[0,0,0],yaw:Math.atan2(s.axis[0],s.axis[2]),pitch:Math.asin(s.axis[1]),roll:berth?deckRoll(berth.basis):0});if(hasShutters(port)){s.launchDelay=(port.planetRing?planetRingTravel:isFragmentDock(port)?fragmentShutterTime(port):shutterTravelTime)*(1-shutterOpening(port,berth?.slot));s.duration+=s.launchDelay;reserveShutters(port,s.duration,berth?.slot);}
-  if(port.cedarRig||isFragmentDock(port)&&externalBay(port,cobaltBaySlot(e,port))){s.duration=7.15+freightLatchTime;s.yaw+=Math.PI;s.pitch=-s.pitch;s.roll=-s.roll}
+  if(freightPatrolMoor(port)||isFragmentDock(port)&&externalBay(port,cobaltBaySlot(e,port))){s.duration=7.15+freightLatchTime;s.yaw+=Math.PI;s.pitch=-s.pitch;s.roll=-s.roll}
   e.pos=start;e.yaw=s.yaw;e.pitch=s.pitch;e.roll=s.roll;e.docked=false;return true;
  }
- if((port.cedarRig||isFragmentDock(port)&&externalBay(port,cobaltBaySlot(e,port)))&&s.phase==='launch'){
+ if((freightPatrolMoor(port)||isFragmentDock(port)&&externalBay(port,cobaltBaySlot(e,port)))&&s.phase==='launch'){
   const b=s.berthRoute.frame,q=clamp((s.age-freightLatchTime)/(s.duration-freightLatchTime),0,1),turn=smoothStep(clamp((q-.36)/.5,0,1));
   e.pos=V.mix(s.start,s.end,smoothStep(q));e.vel=V.mul(V.sub(s.end,s.start),6*q*(1-q)/(s.duration-freightLatchTime));
   e.yaw=Math.atan2(-b.axis[0],-b.axis[2])+Math.PI*turn;e.pitch=Math.asin(b.axis[1])*(2*turn-1);e.roll=(2*turn-1)*deckRoll(b.basis);
@@ -120,6 +120,6 @@ function updateNpcPort(e,dt){
  const pose=npcPortPose(s,s.age),heading=V.mul(s.axis,s.phase==='approach'?-1:1),blend=smoothStep(Math.min(1,s.age/1.5));
  e.pos=pose.pos;e.vel=pose.vel;e.yaw=s.yaw+normAngle(Math.atan2(heading[0],heading[2])-s.yaw)*blend;e.pitch=s.pitch+(Math.asin(clamp(heading[1],-1,1))-s.pitch)*blend;e.roll=s.phase==='launch'?s.roll:s.roll*(1-blend);
  }
- if(s.age>=s.duration){if(s.phase==='approach'){s.phase='docked';s.age=0;s.duration=e.thetaJob||e.hudsonOrder?.gate==='Bering'||e.cedarHaul?20+Math.floor(Math.random()*11):e.gikkaTrade?.dwell??6;e.docked=!port.cedarRig&&!(isFragmentDock(port)&&externalBay(port,cobaltBaySlot(e,port)));e.vel=[0,0,0];if(focusId===e.id)focusId=null;if(flight.auto===e.id)manualFlight();}else{e.npcPort=null;e.routeWait=0;e.routePrevious=port.id;e.routeDestination=null;e.routeLaneUsed=[];}}
+ if(s.age>=s.duration){if(s.phase==='approach'){s.phase='docked';s.age=0;s.duration=e.thetaJob||e.hudsonOrder?.gate==='Bering'||e.cedarHaul?20+Math.floor(Math.random()*11):e.gikkaTrade?.dwell??6;e.docked=!freightPatrolMoor(port)&&!(isFragmentDock(port)&&externalBay(port,cobaltBaySlot(e,port)));e.vel=[0,0,0];if(focusId===e.id)focusId=null;if(flight.auto===e.id)manualFlight();}else{e.npcPort=null;e.routeWait=0;e.routePrevious=port.id;e.routeDestination=null;e.routeLaneUsed=[];}}
  return true;
 }

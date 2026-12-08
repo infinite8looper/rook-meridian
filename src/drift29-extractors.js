@@ -68,7 +68,9 @@ function buildDrift29Skids(m,serial,{tube,box}){
    pipeRun([x+side*6,-5,z+foot],[x,3,z+foot],1.2,1.2,iron,12);
   }
   plate([x,3,z],[16,2,24],iron);
-  if(oxygen){
+  if(serial===152||serial===153){
+   greyhavenSkid(pipeRun,plate,side,x,z,serial===152);
+  }else if(oxygen){
    for(const dx of [-4,0,4]){
     pipeRun([x+dx,4,z-8],[x+dx,13,z-8],1.5,1.5,'#648491',18);
     pipeRun([x+dx,13,z-8],[x+dx,14.5,z-8],1.5,.75,pipe,18);
@@ -120,6 +122,10 @@ function buildDrift29Skids(m,serial,{tube,box}){
   tube(m,roots[i],[x,y-up*2.6,z],4.8,3.5,iron,20);
   tube(m,[x,y-up*2.6,z],[x,y,z],3.7,3.2,pipe,24);
  }
+ if(serial===152)for(const lens of greyhavenDockLamps){
+  const side=Math.sign(lens[0]);tube(m,[side*84,23,66],[lens[0],lens[1]-.6,lens[2]],.68,.5,iron,12);
+  tube(m,[lens[0],lens[1]-.6,lens[2]],lens,.74,.62,'#db4b40',14,.5);
+ }
  const feet=[[83,12,73],[-83,12,73],[-77,25,54],[77,25,54],[20,5,-37],[-20,5,-37]];
  for(const [i,seat] of drift29RunningLights.entries()){
   const stem=[seat[0],seat[1]-.7,seat[2]];
@@ -145,10 +151,11 @@ function drift29CutterCamera(port){
 }
 function drawDrift29RunningLights(e,r,b,t){
  if(!r.glow)return;
+ if(e.greyRig===2)for(const lens of greyhavenDockLamps)r.glow(mountToWorld(lens,e.pos,b,1),'#ed4138',2.8);
  // A three-second blink fills the entire jittered 1.8–2.2 s period.
  // FlashLight::Update ramps intensity up and back down over that interval.
  const lamps=e.hollowLampTiming??=drift29RunningLights.slice(0,4).map((_,i)=>{
-  const roll=seeded((e.cedarRig?'Drift-31 lamp '+e.cedarRig:'Drift-29 lamp '+e.hollowRig)+'/'+i);return {period:1.8+.4*roll(),phase:roll()};
+  const roll=seeded((e.greyRig?'Greyhaven lamp '+e.greyRig:e.cedarRig?'Drift-31 lamp '+e.cedarRig:'Drift-29 lamp '+e.hollowRig)+'/'+i);return {period:1.8+.4*roll(),phase:roll()};
  });
  for(const [i,seat] of drift29RunningLights.entries()){
   const lamp=lamps[i],phase=lamp?(t/lamp.period+lamp.phase)%1:.5,level=1-Math.abs(2*phase-1);

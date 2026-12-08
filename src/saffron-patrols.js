@@ -143,10 +143,10 @@ function fitSaffronFighter(fit,faction,pos,slot,spec=saffronFittings[fit]){
   disruptorIndex:spec.noDisruptor?null:U.secondaries.findIndex(w=>w.registry==='Wasp'),disruptorStock:spec.noDisruptor?0:5,mineStock:spec.mines,mineDelay:8,cmStock:20,
   cargo:{},aggressed:false,retaliating:false,laneTarget:null});
 }
-function createSaffronPatroller(route,fleet,slot,group,place,leg,reverse,pos,escortLead=false){
+function createSaffronPatroller(route,fleet,slot,group,place,leg,reverse,pos,escortLead=false,restoredModel=null){
  const fit=fleet==='assay'||fleet==='furnace'?'company':fleet==='hessian'&&place?'hessianWing':fleet;
  const spec=fleet==='zoner'?(place?thetaZonerEscort:thetaFreighter):(place&&route.wingFitting)||route.fitting||(route.area?furnaceAreaFitting(fleet,route.level,!route.flat&&place>0):route.key.startsWith('bw04/')?furnacePatrolFitting(fleet,place):saffronFittings[fit]);
- const e=route.build?route.build(route,pos,slot,place):fitSaffronFighter(fit,saffronFactions[fleet],pos,slot,spec);
+ const e=route.build?route.build(route,pos,slot,place,restoredModel):fitSaffronFighter(fit,saffronFactions[fleet],pos,slot,spec);
  if(route.assaultHole)e.thetaJob=place?'assault_job':'assault_leader_job';
  if(route.hole){
   e.thetaJob=fleet==='corsair'?'trader_job':!place?'freighter_job':escortLead&&place===1?'escort_leader_job':'escort_job';
@@ -294,7 +294,7 @@ function restoreSaffronPatrols(restore,arrival){
  for(const {route:key,fleet,slot,group,place,leg,reverse,...data} of state.ships||[]){
   const route=currentPatrolRoute(key);
   if(!route||(!route.wander&&!route.legs[leg])||!saffronFactions[fleet]||!data.pos?.every(Number.isFinite))continue;
-  const e=Object.assign(createSaffronPatroller(route,fleet,slot,group,place,leg,reverse,data.pos,data.thetaJob==='escort_leader_job'),data);
+  const e=Object.assign(createSaffronPatroller(route,fleet,slot,group,place,leg,reverse,data.pos,data.thetaJob==='escort_leader_job',data.model),data);
   if(data.cedarVisit)restoreNpcBerth(e,cedarFreightPort(data.cedarHaul.final?data.cedarHaul.to:data.cedarHaul.from),data.cedarVisit);
   if(data.thetaBerth)restoreNpcBerth(e,laneRoutePort('Freeport 9'),data.thetaBerth);
   if(data.gikkaBerth)restoreNpcBerth(e,gikkaTradeEndpoint(true),data.gikkaBerth);

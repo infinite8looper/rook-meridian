@@ -1,6 +1,6 @@
 # Post-campaign ports and passages
 
-Free Flight and a completed Hollow Choir pilot each instantiate all **166 named retail port identities and all 220 directed ordinary intersystem passages**. Counting named bases alone concealed a practical gap. Several source mining ships share one anonymous base record but provide physically separate freight berths. **31 of 57** such installations now have a corresponding player moor at the surveyed position. The 26 remaining sites are identified below. [Retail universe registry](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/universe.ini) · [Passage survey](PASSAGE-SURVEY.md)
+Free Flight and a completed Hollow Choir pilot each instantiate all **166 named retail port identities and all 220 directed ordinary intersystem passages**. Counting named bases alone concealed a practical gap. Several source mining ships share one anonymous base record but provide physically separate freight berths. **33 of 57** such installations now have a corresponding player moor at the surveyed position. The 24 remaining sites are identified below. [Retail universe registry](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/universe.ini) · [Passage survey](PASSAGE-SURVEY.md)
 
 ## Drift-23 beryllium transfer
 
@@ -43,6 +43,19 @@ The two freight routes run through six 750 m-radius cylinders. The Guild sends o
 
 A compiled browser flight began with the previous build’s chapter-13 Capstan, three Water, two Hydrocarbons and 14,983 credits. The ship flew 54.18 km to the gate and visited all four Drift-31 ports through the local chart. It sold one Water at the oxygen plant, bought one lot at each works and finished with 15,273 credits, five Water, two Hydrocarbons and an Oxygen. Two cold Continues restored the exact pose, velocity and coupling clock. A second pilot in a large Anvil independently reached the upper socket 130.885 m above the rig origin and completed the same 300-credit sale and 1-credit purchase.
 
+## Greyhaven’s niobium works
+
+From Drift-31, take the Greyhaven gate in a Capstan or another freight hull. Both Greywether works buy Oxygen for 100 credits and Water for 300 and sell Niobium for 16. Each has its own lower and upper external coupling, ten fitted turrets, freight camera and market ledger. Fighters cannot moor. [Greyhaven placements and service structures](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BR04/br04.ini#L1737-L1807) · [Retail commodity counter](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/EQUIPMENT/market_commodities.ini#L2373-L2403)
+
+| Ports chart | What to look for |
+| --- | --- |
+| Greywether Transfer Two | Two red docking lights above the stern, a dry assay deck and a service plant near the hull. The utility outfit carries no cutter arms. [Live assay camera](https://infinite8looper.github.io/rook-meridian/previews/greyhaven-niobium-transfer.webp) · [Utility equipment](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts_utility.ini#L1286-L1322) |
+| Greywether Cut Three | A quarter-turn to starboard and 251 m above its sister, this vessel works its own stone face with two moving rotary cutters. The deck carries ore screens. [Live cutter watch](https://infinite8looper.github.io/rook-meridian/previews/greyhaven-niobium-cut.webp) · [Mining equipment](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SOLAR/loadouts.ini#L5489-L5521) |
+
+Crown Industrial’s D5 transport patrol follows one 31.846 km corridor from Cobalt Crossing Station to the works. Watch for two- and four-pod haulers, sometimes traveling together, and their Startracker escorts. Either works can receive them. The two lie too close together to form both ends of a trip under the guide’s 5 km minimum. The patrol guide leaves their commerce holds empty. Their destination, individual hull and mounted equipment appear on an ordinary scan. The separate unmoorable industrial ship and the remainder of Greyhaven’s ordinary patrol population still need a source-by-source review. [Freight corridor](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BR04/br04.ini#L2106-L2130) · [Transport hulls](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/MISSIONS/npcships.ini#L2916-L2934) · [Original cargo-generation rule](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/Content/EncounterParams.cpp#L975-L992)
+
+The same chapter-13 Capstan used for the Drift-29 and Drift-31 runs flew 27.21 km to the gate, about 57 km to Cut Three and 4.11 km to Transfer Two. Both final approaches resumed after a cold page reload. It sold the oxygen and one Water, bought two Niobium, scanned both installations, and left with 15,641 credits. A second flight reached the parked rig directly from the receiving gate after 60.50 km and independently reproduced the Water sale, Niobium purchase and ten-gun scan.
+
 ## How to read and regenerate the census
 
 Each fraction is runtime matches divided by original source placements. **Named** deduplicates multiple receiving fixtures leading to the same named base in one system. **Passages** matches direction, destination, kind and multiplicity. **Industry** matches distinct commodity-only mining installations with docking spheres against physical cargo berths by sector coordinates, including the Veil-19 chart translation. Brightness, collision detail, market stock, faction access, visit locks and room content require separate flight checks. Counting an instantiated base or passage does not verify those systems. [Original solar archetypes](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SOLAR/solararch.ini) · [Resident coverage](RESIDENT-BARS.md)
@@ -59,7 +72,7 @@ The three numbers in **Encounters / fields / wrecks** count original zones decla
 | Crownwell (BR01) | 8/8 | 7/7 | 0/0 | 213 / 10 / 3 | port services and traffic |
 | Ironmere (BR02) | 5/5 | 5/5 | 0/2 | 160 / 4 / 0 | 2 mining installations |
 | Scholar’s Reach (BR03) | 4/4 | 6/6 | 0/0 | 93 / 5 / 2 | port services and traffic |
-| Greyhaven (BR04) | 6/6 | 9/9 | 0/2 | 114 / 10 / 2 | 2 mining installations |
+| Greyhaven (BR04) | 6/6 | 9/9 | 2/2 | 114 / 10 / 2 | other patrols and port services |
 | Greenwater (BR05) | 4/4 | 3/3 | 0/0 | 91 / 5 / 2 | port services and traffic |
 | Highfell (BR06) | 4/4 | 3/3 | 0/1 | 69 / 3 / 0 | 1 mining installation |
 | Hoshin (KU01) | 7/7 | 6/6 | 0/0 | 127 / 2 / 0 | port services and traffic |
@@ -98,7 +111,7 @@ The three numbers in **Encounters / fields / wrecks** count original zones decla
 | Hollow Crown (HI02) | 2/2 | 3/3 | 0/0 | 51 / 4 / 17 | port services and traffic |
 | Uncharted Dawn (EW05) | 0/0 | 1/1 | 0/0 | 1 / 0 / 0 | ordinary encounter frequency and room services |
 | Uncharted Crown (EW06) | 2/2 | 1/1 | 0/0 | 1 / 1 / 0 | ordinary encounter frequency and room services |
-| **47 ordinary systems** | 166/166 | 220/220 | 31/57 | | |
+| **47 ordinary systems** | 166/166 | 220/220 | 33/57 | | |
 
 The 53 original system files include six additional story areas. ST01 has the Toledo landing ring and two story links. ST02 has one exterior return and two chamber mouths. ST02C has two chamber exits. ST03 connects the exterior and sphere interior. ST03B has the return airlock. FP7_SYSTEM stages the opening and has no ordinary port or exit. New York’s two same-system Badlands mouths also belong to the story. Verify permissions, scripted crossings, pilot state and chapter-specific timing in the [campaign rebuild](CAMPAIGN-REBUILD.md). These areas are outside the 47-system denominator.
 
