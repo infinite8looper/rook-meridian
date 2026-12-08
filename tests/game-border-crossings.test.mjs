@@ -233,13 +233,14 @@ test('Lantern holds an early docking request through reload and keeps two cutter
  flight.pos=b.exit.slice();guide('kade').pos=V.add(port.pos,[3001,0,0]);maneuver('dock',port);
  const queued=u.waiting&&!flight.sequence;save();startPilot('classic');
  const home=p.mission.outlaw.ice,restored=home.waiting&&dist(guide('kade').pos,port.pos)>3000;
- updateLanternClearance(.1);const dark=!home.calls.includes('mineLight');
+ updateLanternClearance(.1);const calling=home.signalAt!=null&&!home.pilotBerthOpen&&home.waiting;
  guide('kade').pos=V.add(port.pos,[2999,0,0]);for(let i=0;i<80&&!home.berthOpen;i++){updateRadio(1);updateLanternClearance(1)}
  const released=home.berthOpen&&!home.waiting&&flight.sequence?.port.name===port.name;
  for(const role of ['cutter0','cutter2']){const e=guide(role);e.pos=b.exit.slice();guideSurveyedLantern(e,port,.1)}
  const guarding=!guide('cutter0').npcPort&&!guide('cutter2').npcPort;
- guide('cutter3').pos=b.exit.slice();guideSurveyedLantern(guide('cutter3'),laneRoutePort('Mactan Base'),.1);`);
- for(const check of ['queued','restored','dark','released','guarding',"guide('cutter3').npcPort?.port===laneRoutePort('Mactan Base').id"])assert.ok(run(check),check);
+ guide('cutter3').pos=b.exit.slice();guideSurveyedLantern(guide('cutter3'),laneRoutePort('Mactan Base'),.1);
+ const clearForRook=!guide('cutter3').npcPort;flight.pos=V.add(b.exit,[0,800,0]);guide('cutter3').pos=b.exit.slice();guideSurveyedLantern(guide('cutter3'),laneRoutePort('Mactan Base'),.1);`);
+ for(const check of ['queued','restored','calling','released','guarding','clearForRook',"guide('cutter3').npcPort?.port===laneRoutePort('Mactan Base').id"])assert.ok(run(check),check);
 });
 
 test('a cutter bound for the Lantern berth steers around a pilot holding on its approach line',()=>{
@@ -255,7 +256,7 @@ test('Lantern flashes once per survivor, accepts a cockpit signal inside the clo
  hurt(outlawShip('cutter3'),1e5,1e5,'laser',false);for(const foe of outlawGroup().filter(e=>e.outlawFoe))hurt(foe,1e5);
  for(let i=0;i<80&&outlawStage()==='hunters';i++){updateRadio(1);updateOutlaw(1)}
  const port=laneRoutePort('Mactan Base'),guide=world.find(e=>e.lanternGuide==='kade');
- guide.pos=V.add(port.pos,[2990,0,0]);updateLanternClearance(.1);
+ guide.pos=V.add(port.pos,[2990,0,0]);flight.pos=V.add(port.pos,[1999,0,0]);updateLanternClearance(.1);
  let pulses=0,previous=0;for(let i=0;i<625;i++){u.homeAge=u.signalAt+i/100;const lit=lanternWatchLamp(0,u);if(lit&&!previous)pulses++;previous=lit}
  flight.pos=V.add(port.pos,[2001,0,0]);pressCockpitLamp('signal');const outside=!p.lanternAcknowledged&&cockpitLamps()[3];
  simTime+=1;flight.pos[0]-=2;keyFlight('BracketRight',{});const acknowledged=p.lanternAcknowledged===5;

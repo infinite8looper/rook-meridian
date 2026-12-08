@@ -220,7 +220,8 @@ function guideSurveyedLantern(e,port,dt){
   const seat=role==='cutter1'||captain?[45,0,-14]:[-100,0,0];
   followIceSeat(e,captain||lead,seat,dt);return;
  }
- if(u.homeAge<7){e.vel=V.mul(e.vel,Math.exp(-dt));e.pos=V.add(e.pos,V.mul(e.vel,dt));return}
+ const kadeWaiting=role==='kade'&&u.kadeDockOrderAt!=null&&u.homeAge-u.kadeDockOrderAt<30;
+ if(u.homeAge<7||kadeWaiting){e.vel=V.mul(e.vel,Math.exp(-dt));e.pos=V.add(e.pos,V.mul(e.vel,dt));return}
  const frame=berthFrame(port),gap=dist(e.pos,frame.exit);
  if(u.berthOpen&&['cutter0','cutter2'].includes(e.lanternGuide)){
   const side=e.lanternGuide==='cutter0'?1:-1;
@@ -229,7 +230,7 @@ function guideSurveyedLantern(e,port,dt){
   steerLanternApproach(e,guard,Math.min(215,dist(e.pos,guard)),dt);return;
  }
  // Keep the arrival corridor clear for a pilot already holding at the approach light.
- const playerInbound=u.waiting||flight.auto===port.id&&flight.autoMode==='dock';
+ const playerInbound=u.waiting||flight.auto===port.id&&flight.autoMode==='dock'||flight.sequence?.kind==='dock'&&flight.sequence.port===port;
  if(playerInbound&&gap<950&&dist(flight.pos,frame.exit)<650){
   const slot=e.guideSlot,hold=mountToWorld([slot%2?240:-240,100+slot*28,330+slot*80],frame.exit,frame.basis,1);
   steerLanternApproach(e,hold,Math.min(170,dist(e.pos,hold)),dt);return;
@@ -244,6 +245,10 @@ function guideSurveyedLantern(e,port,dt){
  const speed=detour?110:u.berthOpen?Math.min(350,90+gap*.25):lead===e?330:390;
  steerLanternApproach(e,detour?V.add(e.pos,V.mul(detour,250)):goal,speed,dt);
 }
+function lanternPilotCleared(u){
+ // Before the two proximity triggers were split, signalAt recorded Kade’s arrival.
+ return u.pilotBerthOpen??(u.signalAt!=null||!!u.berthOpen);
+}
 function updateLanternClearance(dt){
  const u=p.mission?.outlaw?.ice;
  if(!u||step()?.refugeRoom!=='lantern'||p.port)return;
@@ -255,22 +260,29 @@ function updateLanternClearance(dt){
  if(kade.docked&&u.berthOpen){
   if(u.kadeDockedAt==null){u.kadeDockedAt=u.homeAge;save()}
   // One second switches the landing trigger; another 65 expires the berth offer.
-  if(u.homeAge-u.kadeDockedAt>=66){
+  if(mode!=='approach'&&u.homeAge-u.kadeDockedAt>=66){
    recordLanternDeparture('outside');clearPortRequest();radio=null;AudioDeck.stopVoice();
    notify('Kade preparing to launch · Lantern collar reserved');progressStage();return;
   }
  }
- if(dist(kade.pos,port.pos)<3000){u.signalAt??=u.homeAge;queueFlightOrders(u,'mineLight','mineClear')}
+ u.pilotBerthOpen=lanternPilotCleared(u);
+ let changed=false;
+ if(!u.pilotBerthOpen&&dist(kade.pos,port.pos)<3000){u.pilotBerthOpen=true;changed=true}
+ if(u.pilotBerthOpen&&u.waiting){delete u.waiting;maneuver('dock',port);changed=true}
+ if(u.signalAt==null&&dist(flight.pos,port.pos)<2000){
+  u.signalAt=u.homeAge;queueFlightOrders(u,'mineLight','mineClear');changed=true;
+ }
  playIceOrders(u);
  if(!u.berthOpen&&u.heard.includes('mineClear')){
-  u.berthOpen=true;save();
-  if(u.waiting){delete u.waiting;maneuver('dock',port)}
+  u.berthOpen=true;u.kadeDockOrderAt=u.homeAge;changed=true;
  }
+ if(changed)save();
 }
 function holdLanternBerth(port){
  const u=p.mission?.outlaw?.ice;
- if(!u||u.berthOpen||step()?.refugeRoom!=='lantern'||port?.name!=='Mactan Base')return false;
+ if(!u||step()?.refugeRoom!=='lantern'||port?.name!=='Mactan Base')return false;
+ if(lanternPilotCleared(u))return false;
  if(dist(flight.pos,navigationPoint(port))>130&&dist(flight.pos,port.pos)>fieldRange(port))return false;
  u.waiting=true;flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=0;
- notify('Lantern has your request · waiting for Kade and the returning cutters');return true;
+ notify('Lantern has your request · waiting for Kade to reach the mine');return true;
 }

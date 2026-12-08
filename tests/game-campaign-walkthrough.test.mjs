@@ -178,7 +178,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
   }
   else if(stage.kind==='scan'||stage.kind==='salvage'){flight.pos=objective.pos.slice();interact(objective)}
   else if(stage.kind==='dock'){if(stage.refugeRoom==='lantern'&&p.mission.outlaw?.ice){
-   const guide=world.find(e=>e.lanternGuide==='kade');guide.pos=V.add(objective.pos,[0,0,2200]);
+   const guide=world.find(e=>e.lanternGuide==='kade');guide.pos=V.add(objective.pos,[0,0,2200]);flight.pos=V.add(objective.pos,[0,0,1900]);
    for(let i=0;i<90&&!p.mission.outlaw.ice.berthOpen;i++){updateRadio(1);updateLanternClearance(1)}
   }flight.pos=objective.landingRing?navigationPoint(objective):V.add(objective.pos,[0,0,fieldRange(objective)-1]);interact(objective);for(let tick=0;tick<120*20&&mode==='flight'&&flight.dockingWait;tick++)updateFlight(1/120);if(mode==='approach')finishApproach()}
   else if(stage.bellFlight){

@@ -104,7 +104,7 @@ test('the surveyed warrant leader and cutters retain their source hull floors un
  for(const e of outlawGroup().filter(e=>e.outlawFoe))impact(e);
  u.heard.push('invite');updateOutlaw(.05);
  const guides=world.filter(e=>e.lanternGuide),mate=guides.find(e=>e.lanternGuide==='cutter1');
- u.berthOpen=true; // Room access and the completed control transmission are independent.
+ u.pilotBerthOpen=true; // Pilot clearance and the completed control transmission are independent.
  for(const e of guides)impact(e);const approaching=guides.map(e=>[e.lanternGuide,e.maxHealth,e.health,e.dead||false]);
  u.heard.push('mineClear');updateLanternClearance(.05);impact(mate);
  const released=u.berthOpen&&mate.dead&&p.lanternMissing.includes('cutter1');`);
@@ -124,4 +124,53 @@ test('a recorded missing cutter stays missing after Continue and an early pilot 
  const retainedMissing=!outlawShip('cutter2')&&previous.lost.includes('cutter2');
  const other=outlawShip('cutter1');hurt(other,1e5,1e5,'laser',false);`);
  assert.ok(run('challenged&&early&&retainedMissing&&other.health===23&&!other.dead'));
+});
+
+function reachLantern(){
+ const run=intercept();run(`u.muster=u.hail=u.sent=u.battle=s.engaged=true;
+ for(const e of outlawGroup().filter(e=>e.outlawFoe))hurt(e,1e5,1e5,'laser',false);
+ u.heard.push('invite');updateOutlaw(.05);u.homeAge=15;u.calls.length=0;radio=null;
+ const port=laneRoutePort('Mactan Base'),frame=berthFrame(port),guide=id=>world.find(e=>e.lanternGuide===id);
+ const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);`);
+ return run;
+}
+
+test('the mine calls Rook strictly inside 2 km and releases pending F3 strictly inside Kade’s independent 3 km boundary',()=>{
+ const run=reachLantern();run(`guide('kade').pos=V.add(port.pos,[3000,0,0]);flight.pos=V.add(port.pos,[2000,0,0]);
+ updateLanternClearance(.05);const edge=u.signalAt==null&&!u.pilotBerthOpen;
+ flight.pos[0]-=.01;updateLanternClearance(.05);const called=u.signalAt!=null&&!u.pilotBerthOpen;
+ flight.pos=frame.exit.slice();focusId=port.id;keyFlight('F3',{});const held=!!u.waiting&&!flight.sequence;
+ save();startPilot('classic');const ice=p.mission.outlaw.ice;const resumed=ice.waiting&&ice.pilotBerthOpen===false;
+ guide('kade').pos=V.add(port.pos,[2999.99,0,0]);updateLanternClearance(.05);
+ const released=ice.pilotBerthOpen&&!ice.waiting&&mode==='approach'&&!ice.berthOpen&&flight.sequence.port.name===port.name;
+ const ageBefore=ice.homeAge;approachFrame(.05);const singleTick=Math.abs(ice.homeAge-ageBefore-.05)<1e-8;
+ const poseAt=flight.pos.slice(),timeAt=flight.sequence.t;save();startPilot('classic');
+ const physicalResume=mode==='approach'&&flight.sequence?.port.name===port.name&&flight.sequence.t===timeAt&&dist(flight.pos,poseAt)===0;`);
+ assert.ok(run('edge&&called&&held&&resumed&&released&&singleTick&&physicalResume'));
+});
+
+test('Rook can dock before the lookout calls, with wingmen boarding on its reply and Kade receiving a separate saved 30-second wait',()=>{
+ const run=reachLantern();run(`flight.pos=V.add(port.pos,[3500,0,0]);guide('kade').pos=V.add(port.pos,[2999.9,0,0]);
+ updateLanternClearance(.05);const clearAndQuiet=u.pilotBerthOpen&&u.signalAt==null&&!u.berthOpen;
+ guide('kade').pos=V.add(port.pos,[3500,0,0]);flight.pos=frame.exit.slice();updateLanternClearance(.05);focusId=port.id;keyFlight('F3',{});
+ const immediate=mode==='approach'&&!u.waiting&&!u.berthOpen;
+ u.heard.push('mineClear');approachFrame(.01);const time=u.kadeDockOrderAt,wingman=guide('cutter3');
+ guide('kade').pos=frame.exit.slice();guide('kade').vel=[0,0,0];wingman.pos=frame.exit.slice();wingman.vel=[0,0,0];
+ guideSurveyedLantern(wingman,port,.01);const clearMouth=!wingman.npcPort;
+ flight.pos=V.add(frame.exit,[0,800,0]);wingman.pos=frame.exit.slice();guideSurveyedLantern(wingman,port,.01);const ready=!!wingman.npcPort;
+ u.homeAge=time+29.9;guideSurveyedLantern(guide('kade'),port,.01);const held=!guide('kade').npcPort;
+ save();startPilot('classic');const ice=p.mission.outlaw.ice,kadeGuide=guide('kade');
+ const savedClock=ice.kadeDockOrderAt===time&&Math.abs(ice.homeAge-time-29.9)<1e-8;
+ ice.homeAge=time+30.01;guideSurveyedLantern(kadeGuide,laneRoutePort('Mactan Base'),.01);const admitted=!!kadeGuide.npcPort;`);
+ for(const name of ['clearAndQuiet','immediate','clearMouth','ready','held','savedClock','admitted'])assert.ok(run(name),name);
+});
+
+test('an older held F3 with Kade’s approach already seen retains the clearance if Kade is now outside the boundary',()=>{
+ const run=reachLantern();run(`const kadeGuide=guide('kade');kadeGuide.pos=V.add(port.pos,[3400,0,0]);
+ flight.pos=frame.exit.slice();focusId=port.id;keyFlight('F3',{});
+ u.signalAt=u.homeAge;delete u.pilotBerthOpen;u.calls.push('mineLight','mineClear');
+ save();startPilot('classic');const ice=p.mission.outlaw.ice;
+ const historical=ice.waiting&&ice.pilotBerthOpen==null&&!ice.berthOpen;
+ updateLanternClearance(.05);const restored=ice.pilotBerthOpen&&!ice.waiting&&mode==='approach'&&!ice.heard.includes('mineClear');`);
+ assert.ok(run('historical&&restored'));
 });

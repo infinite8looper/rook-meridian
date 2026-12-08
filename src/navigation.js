@@ -573,7 +573,7 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;
  if(s.kind==='launch'&&p?.mission?.sunwardFlight?.air==='departure')p.mission.sunwardFlight.wait=Math.max(0,p.mission.sunwardFlight.wait-dt);
  if(step()?.ashbyHandoff&&p.mission.slateDispatch)playJuniperChannel(p.mission.transport);
  if(s.kind==='dock'&&s.port.name==='California Minor'&&copperJourney())copperComms(p.mission);
- if(s.kind==='dock'&&s.port.lanternMine&&step()?.refugeRoom==='lantern'&&p.mission.outlaw?.ice)p.mission.outlaw.ice.homeAge+=dt;
+ if(s.kind==='dock'&&s.port.lanternMine)updateLanternClearance(dt);
  updateMineWatch(dt);
  for(const e of world)if(!e.dead&&e.mineWatchSlot==null){if(e.paleRepairRole&&!e.retaliating){moveRepairTraffic(e,dt);continue}
   if(e.lanternGuide){guideToLantern(e,dt);continue}
