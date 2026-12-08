@@ -51,3 +51,20 @@ test('an off-thread render matches both profiled first maps at corresponding sam
    assert.equal(large[((3*y+1)*96+3*x+1)*4+i],small[(y*32+x)*4+i]);
  }
 });
+
+test('apron glazing sees the horizon ahead, the wall behind and a continuous reflection at the wrap',()=>{
+ const {run}=game();
+ run(`const w=128,h=64,front=new Uint8ClampedArray(w*h*4),back=front.slice(),pixels=front.slice();
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const i=4*(y*w+x);
+  front.set([230,x,y,255],i);back.set([15,x,y,255],i);
+ }
+ projectApronReflection(front,back,pixels,w,h);
+ const sample=(x,y)=>Array.from(pixels.slice(4*(y*w+x),4*(y*w+x)+4));`);
+ assert.equal(run('sample(64,32)[0]'),230);
+ assert.equal(run('sample(0,32)[0]'),15);
+ assert.ok(run('sample(32,32)[1]<3&&sample(96,32)[1]>124'));
+ assert.ok(run('sample(64,0)[2]<2&&sample(64,63)[2]>61'));
+ assert.ok(run('sample(0,32).every((n,i)=>Math.abs(n-sample(127,32)[i])<=4)'));
+ assert.ok(run('pixels.every((n,i)=>i%4!==3||n===255)'));
+});

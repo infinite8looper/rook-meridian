@@ -653,6 +653,9 @@ class SpaceRenderer{
      refinerySurface(loc,normalize(localN),col,surface,rough,caseMetal,ao,dent);
      n2=normalize(n2+orient*dent);albedo=pow(max(surface,vec3(.001)),vec3(2.2));
     }
+    // Fighter glazing has its own smooth loft normals. The plate relief and
+    // chipped metal colour belong on the frame around the window.
+    if(mode==0&&em<-.5){n2=nn;rough=.085;albedo=pow(max(col,vec3(.001)),vec3(2.2));}
     vec3 refl=reflect(-view,n2);vec2 envUV=vec2(atan(refl.x,refl.z)/6.283185+.5,.5-asin(clamp(refl.y,-1.,1.))/3.14159);vec3 env=pow(texture2D(envTex,envUV).rgb,vec3(2.2));
     if(cloudReflection>0.)env=pow(fogColor,vec3(2.2));
     if(jumpHull>0.)env=mix(env,vec3(.012,.022,.063)+vec3(.38,.59,1.)*pow(max(dot(refl,starRay[0]),0.),18.),jumpHull);
@@ -950,7 +953,16 @@ class SpaceRenderer{
   this.locations=new Map();this.white=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.white);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
  }
  tex(path){if(!path)return null;if(this.images.has(path))return this.images.get(path);
- const img=path.endsWith(firstOrbitalSuffix)?firstOrbitalImage(path):path.startsWith('art/sky-')?Art.panorama(path):Art.image(path);if(!img)return null;if(!this.gl)return img;const gl=this.gl,t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);const powerOfTwo=(img.width&(img.width-1))===0&&(img.height&(img.height-1))===0;
+ let img=path.endsWith(firstOrbitalSuffix)?firstOrbitalImage(path):path.startsWith('art/sky-')?Art.panorama(path):Art.image(path);
+ if(!img||!this.gl)return img;
+ // Each removable drive cover uses a single quadrant of this 1254px sheet.
+ // WebGL 1 needs a power-of-two upload to filter those details at flight distance.
+ if(path==='art/hearth-motor-pool-metals.webp'&&(img.width!==1024||img.height!==1024)){
+  const sheet=document.createElement('canvas');sheet.width=1024;sheet.height=1024;
+  const ctx=sheet.getContext('2d');ctx.imageSmoothingQuality='high';
+  ctx.drawImage(img,0,0,sheet.width,sheet.height);img=sheet;
+ }
+ const gl=this.gl,t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);const powerOfTwo=(img.width&(img.width-1))===0&&(img.height&(img.height-1))===0;
   const globe=path.includes('planet-')||path.startsWith('art/worlds/');
   if(powerOfTwo&&globe)gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
   if(powerOfTwo&&path!=='art/transit-filaments.webp'&&(!globe||this.planetGradients)){if(path==='art/nebula-filaments.webp'||holeTunnelWalls.some(layer=>layer.material===path)){gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);}else if(path==='art/sphere-district.webp'||path==='art/deck-twill.webp'||path.startsWith('art/orbital-')){
@@ -1170,7 +1182,21 @@ class SpaceRenderer{
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,other||this.white);gl.uniform1i(this.loc(this.sky,'throughSky'),1);
   gl.uniform1f(this.loc(this.sky,'portalRadius'),other?portal.radius:0);gl.uniform1f(this.loc(this.sky,'portalZ'),portal?.z||0);
   gl.uniform3fv(this.loc(this.sky,'spaceDust'),this.spaceDust?rgb(this.spaceDust):[0,0,0]);
-  gl.activeTexture(gl.TEXTURE0);gl.bindBuffer(gl.ARRAY_BUFFER,this.quad);this.attr(this.sky,'uv',2,0,0);gl.bindTexture(gl.TEXTURE_2D,tex||this.white);gl.uniform1f(this.loc(this.sky,'hasTex'),tex?1:0);gl.uniform3fv(this.loc(this.sky,'tint'),rgb(tint));if(!clearPlate)gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);this.use(this.geo);gl.uniform1i(this.loc(this.geo,'interstellarMap'),4);gl.uniform1f(this.loc(this.geo,'interstellarMix'),filamentMix);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex||this.white);if(this.roomPlate){const plateTexture=this.tex(this.roomPlate);gl.bindTexture(gl.TEXTURE_2D,plateTexture||this.white)}gl.uniform1f(this.loc(this.geo,'roomLight'),this.roomLight||0);
+  gl.activeTexture(gl.TEXTURE0);gl.bindBuffer(gl.ARRAY_BUFFER,this.quad);this.attr(this.sky,'uv',2,0,0);gl.bindTexture(gl.TEXTURE_2D,tex||this.white);gl.uniform1f(this.loc(this.sky,'hasTex'),tex?1:0);gl.uniform3fv(this.loc(this.sky,'tint'),rgb(tint));if(!clearPlate)gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);this.use(this.geo);gl.uniform1i(this.loc(this.geo,'interstellarMap'),4);gl.uniform1f(this.loc(this.geo,'interstellarMix'),filamentMix);
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex||this.white);
+  if(this.apronProbe){
+   this.apronTexture??=gl.createTexture();
+   gl.bindTexture(gl.TEXTURE_2D,this.apronTexture);
+   if(this.uploadedApron!==this.apronProbe){
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,this.apronProbe.canvas);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+    this.uploadedApron=this.apronProbe;
+   }
+  }else if(this.roomPlate)gl.bindTexture(gl.TEXTURE_2D,this.tex(this.roomPlate)||this.white);
+  gl.uniform1f(this.loc(this.geo,'roomLight'),this.apronProbe?0:this.roomLight||0);
   if(camera.workLamps||this.hadWorkLamps){
    const lamps=camera.workLamps?.flatMap(point=>[point[0]-camera.eye[0],point[1]-camera.eye[1],point[2]-camera.eye[2],point[3]??1])||[];
    while(lamps.length<12)lamps.push(0,0,0,0);
@@ -1622,6 +1648,18 @@ class SpaceRenderer{
     }
    }
    let red=clamp((tint?tint[0]:c[i])*redLight,0,1),green=clamp((tint?tint[1]:c[i+1])*greenLight,0,1),blue=clamp((tint?tint[2]:c[i+2])*blueLight,0,1);
+   if(this.apronProbe&&o.mode===0&&m.e[i/3]===-1){
+    const localNormal=[0,1,2].map(k=>(n[i+k]+n[i+3+k]+n[i+6+k])/scale[k]);
+    const normal=worldWeaponAxis(localNormal,basis);
+    const center=[0,1,2].map(k=>scale[k]*(p[i+k]+p[i+3+k]+p[i+6+k])/3);
+    const view=V.unit(V.sub(this.cam.eye,mountToWorld(center,pos,basis,1))),nv=clamp(V.dot(view,normal),0,1);
+    const ray=V.sub(V.mul(normal,2*nv),view),probe=this.apronProbe;
+    const u=Math.atan2(ray[0],ray[2])/(Math.PI*2)+.5,v=.5-Math.asin(clamp(ray[1],-1,1))/Math.PI;
+    const at=4*(Math.min(probe.h-1,Math.floor(v*probe.h))*probe.w+Math.floor(u*probe.w)%probe.w);
+    const reflectance=.29+.85*(1-nv)**3;
+    const glass=(base,k)=>Math.min(1,(base**2.2+reflectance*(probe.pixels[at+k]/255)**2.2)**(1/2.2));
+    red=glass(red,0);green=glass(green,1);blue=glass(blue,2);
+   }
    const tag=o.finish&&m.wearFaces?.[i/9];
    if(tag){
     const tone=hullFinishTones[hullPlateTone(tag,o.finish)];

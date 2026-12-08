@@ -28,6 +28,8 @@ Meridian keeps the two published ring coordinates and headings in its translated
 
 The foreground water moves independently below the nearest seawall. Across captures 1.6 seconds apart, both renderers changed over 75% of sampled water pixels at desktop and phone sizes. All 91,298 sampled upper-frame pixels on desktop and 23,040 on the phone-sized viewport stayed fixed. The room kept its camera and live traffic during the apron toggle.
 
+At Ember Rest the parked canopy reflects the resort horizon when its surface faces the opening. Turning around the craft brings the darker interior lining into the reflection. Both WebGL and Canvas use the same directional map. The Canvas renderer samples once per glass triangle, so sharp reflections can appear faceted up close. The drive covers use a mipmapped metal sheet in WebGL to reduce shimmer at a distance.
+
 In compiled Chrome, a pilot took the constructed gate, selected the inbound lane with F3, saved mid-ride, reopened with Continue, then flew from its last relay and docked using F3. On each ride the selected contact, position, velocity and lane clock resumed exactly. The comparison cruise used the same starter hull, from rest on a parallel line 440 m above the relays. Timing measures the time to cross the far relay’s plane, including cruise charge.
 
 | Native flight | Relay length | Lane | Manual cruise |

@@ -256,6 +256,47 @@ function apronPowerLead(service,sockets,basis){
  return [plug,V.add(cart,[-.04,.47,-1.00]),V.add(cart,[-.08,.17,-1.13]),out,belly,
    near,collar,end];
 }
+// Capture the outside-facing lining and the wall behind the ship separately.
+// A reflection follows its world ray, including when the frame artwork is mirrored.
+// The panoramic map is shared by the parked hull, fittings and software glazing.
+function apronReflection(v){
+ if(v.reflection)return v.reflection;
+ const {plan}=v;
+ if(!plan.horizon?.startsWith('art/horizon-'))return null;
+ const lining=Art.image(plan.plate),horizon=Art.image(plan.horizon);
+ if(!lining||!horizon)return null;
+ const w=256,h=128,canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+ const g=canvas.getContext('2d',{willReadFrequently:true});
+ const sw=horizon.width*plan.zoom,sh=horizon.height*plan.zoom;
+ g.drawImage(horizon,(horizon.width-sw)*plan.pan,(horizon.height-sh)*.54,sw,sh,0,0,w,h);
+ function liningLayer(){
+  g.save();g.translate(w*.5,h*.5);g.scale((plan.mirror?-1:1)*plan.frameScale,plan.frameScale);
+  g.drawImage(lining,-w*.5,-h*.5,w,h);g.restore();
+ }
+ liningLayer();
+ const front=g.getImageData(0,0,w,h).data;
+ // The rear wall and ceiling receive indirect light. The exposed view only
+ // contributes in the forward hemisphere, where the apron actually opens.
+ g.fillStyle='#252b30';g.fillRect(0,0,w,h);liningLayer();
+ const back=g.getImageData(0,0,w,h).data,out=g.createImageData(w,h);
+ projectApronReflection(front,back,out.data,w,h);
+ g.putImageData(out,0,0);
+ return v.reflection={canvas,pixels:out.data,w,h};
+}
+function projectApronReflection(front,back,pixels,w,h){
+ for(let y=0;y<h;y++){
+  const latitude=Math.PI*(.5-(y+.5)/h),radius=Math.cos(latitude);
+  const row=Math.min(h-1,Math.floor((.5-.495*Math.sin(latitude))*h));
+  for(let x=0;x<w;x++){
+   const angle=2*Math.PI*((x+.5)/w-.5);
+   const col=Math.floor((.5+.495*radius*Math.sin(angle))*w);
+   const blend=smoothStep(clamp(.5+radius*Math.cos(angle)*2.5,0,1));
+   const src=4*(row*w+col),dst=4*(y*w+x);
+   for(let k=0;k<3;k++)pixels[dst+k]=back[src+k]+(front[src+k]-back[src+k])*blend;
+   pixels[dst+3]=255;
+  }
+ }
+}
 function drawHangarInterior(v){
  const r=hangarRenderer;if(!r)return;
  const width=r.canvas.clientWidth,height=r.canvas.clientHeight;if(!width||!height)return;
@@ -264,8 +305,9 @@ function drawHangarInterior(v){
  const finish=pilotHullFinish();
  const key=JSON.stringify([width,height,devicePixelRatio,prefs.quality,p.ship,finish,
   p.mounts||[p.gun],p.turretMounts,p.secondary,Math.min(p.missiles,missileRackCapacity()),
-  p.hardware,Art.image(v.plan.plate)!=null,Art.image('art/material-hull-surface.webp')!=null,
-  Art.image('art/material-hull.webp')!=null,Art.image('art/deck-engineering.webp')!=null]);
+  p.hardware,(v.plan.horizon&&Art.image(v.plan.horizon)!=null),Art.image(v.plan.plate)!=null,Art.image('art/material-hull-surface.webp')!=null,
+  Art.image('art/material-hull.webp')!=null,Art.image('art/deck-engineering.webp')!=null,
+  Art.image('art/hearth-motor-pool-metals.webp')!=null]);
  if(v.interiorKey===key)return;
  v.interiorKey=key;
  const placement=parkedLayout(v,width/height);
@@ -273,7 +315,7 @@ function drawHangarInterior(v){
  r.canvas.style.visibility='visible';v.parked=placement;
  const {cam,floor,direction,envelope}=placement,up=V.add(floor,[0,envelope.clearance,0]);
  cam.closeupDetail=true;
- r.roomPlate=v.plan.plate;
+ r.roomPlate=v.plan.plate;r.apronProbe=apronReflection(v);
  const side=v.plan.mirror?-1:1;let light=[side*-8,15,-3];
  if(v.surfaceLights){
   // Use the source with the strongest illuminance on the horizontal apron for the cast shadow.
