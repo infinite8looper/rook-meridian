@@ -1,4 +1,4 @@
-import {verifyHarborMotion,verifyHarborLight} from './previews/harbor-motion.mjs';
+import {captureCopperfieldWake,verifyCopperfieldWake,verifyHarborMotion,verifyHarborLight} from './previews/harbor-motion.mjs';
 import {audioPreviews} from './previews/parts.mjs';
 import {workshopFilm} from './previews/workshop-films.mjs';
 import {CaptureCommandTimeout,captureStill} from './previews/browser-retry.mjs';
@@ -374,6 +374,7 @@ async function capture(name,url,take){
     if(verifyPixels)await checkDrawingBuffer();
     const {data}=await send('Page.captureScreenshot',lossless?{format:'png'}:{format:'jpeg',quality:93});
     await writeFile(path.join(dir,String(i).padStart(3,'0')+'.'+imageExt),Buffer.from(data,'base64'));
+    if(name==='copperfield-harbor-watch'&&i===6*hz)await captureCopperfieldWake(evaluate,send,dir);
    }
    const result=await film.finish();
    if(errors.length)throw Error(errors.join('\n'));
@@ -386,6 +387,7 @@ async function capture(name,url,take){
    if(harbor){
     const file=path.join(drafts,previewFilename(name));
     verifyHarborMotion(file);verifyHarborLight(file,name);
+    if(name==='copperfield-harbor-watch')console.log('Verified tug refraction in '+verifyCopperfieldWake(file,dir)+' encoded waterline pixels');
    }
    if(opening||dialogue)verifyRecordedLines(path.join(drafts,previewFilename(name)),root,film.radio,
     dialogue?{maxCueOffset:1/hz}:undefined);

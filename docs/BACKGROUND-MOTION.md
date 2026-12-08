@@ -77,4 +77,6 @@ In the regenerated twelve-second harbor watches, look at Copperfield’s far qua
 
 The waterfront capture checks the finished encoded movie. At three frames per second it compares two stretches of open water and a patch of the fixed quay floor. A passing vehicle can briefly change a frozen-water patch, so the check uses the median over the whole clip. On the old Ember Rest capture both water patches had a median brightness change of 0 on the 0–255 scale. In the revised review film they measured 8.55 and 5.16, while the quay floor measured 0.05. The playback review remains necessary for direction, wake shape and convincing speed.
 
+The Copperfield recipe also holds the camera at six seconds and takes two lossless screenshots with the tug’s disturbance enabled and disabled. Foam and ordinary waves keep the same position in both shots. It decodes that frame from the finished MP4 and compares the water immediately aft of the tug to the two screenshots. A recording from before wake refraction, which passed the ambient wave and lamp checks, failed this comparison. Both current renderer captures passed. To repeat the software check, add `--canvas` to the capture command.
+
 The Copperfield and Ember Rest capture recipes are listed in [the waterfront field guide](COPPERFIELD.md). The first human scene still has its own separate character and speech review.
