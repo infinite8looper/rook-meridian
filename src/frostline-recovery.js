@@ -99,24 +99,23 @@ function updateFrostlineRecovery(s,dt){
   delete r.waiting;rescuePhase('berth');
   if(approach)maneuver('dock',port);
  }
- const transmitting=r.calls[0];
- if(!r.recall?.calls.length||radio?.orderBook!==r.recall)playFlightOrders(r,rescueTalk,recoveryCallSeconds);
- if(['homePursuit','askIvers','carrierInvitation'].includes(transmitting)&&r.heard.includes(transmitting)){
-  if(transmitting==='homePursuit'){
-   for(const role of ['kade','ward']){
-    const officer=expeditionShip(role);if(officer)officer.health=Math.min(officer.maxHealth,officer.health+.7*officer.maxHealth);
-   }
-  }
-  if(transmitting==='askIvers'){
-   r.fightAt??=r.clock;world=world.filter(e=>e.expeditionMark!==recoveryMouthName);
-  }
-  selectExpedition();save();
- }
+ if(!r.recall?.calls.length||radio?.orderBook!==r.recall)playFlightOrders(r,rescueTalk,recoveryCallSeconds,finishRecoveryOrder);
  const berth=r.heard.includes('carrierBerth'),inPassage=r.mouthAt==null&&r.heard.includes('homePursuit');
  const joined=flight.autoMode==='formation'&&getE(flight.auto)?.expeditionRole==='kade';
  updateMissionRecall(r,berth?24192:inPassage?24190:0,
   berth?laneRoutePort(ferryName):{pos:slateSurveyPoint(...recoveryMouthFix)},berth?1:2000,
   berth?'recoveryBerthRecall':'recoveryMouthRecall',joined);
+}
+function finishRecoveryOrder(r,key){
+ if(r!==p.mission?.expeditionState?.prisonReturn)return;
+ if(key==='homePursuit'){
+  for(const role of ['kade','ward']){
+   const officer=expeditionShip(role);if(officer)officer.health=Math.min(officer.maxHealth,officer.health+.7*officer.maxHealth);
+  }
+ }else if(key==='askIvers'){
+  r.fightAt??=r.clock;world=world.filter(e=>e.expeditionMark!==recoveryMouthName);
+ }else if(key!=='carrierInvitation')return;
+ selectExpedition();
 }
 function recoveryOpponent(e,s){
  const r=s.prisonReturn;

@@ -2,8 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {game} from '../scripts/play/seed-chapter.mjs';
 
-function recoveryFlight(){
- const {run}=game({startFree:false});
+function recoveryFlight({run}=game({startFree:false})){
  run(`p=newPilot('classic');Object.assign(p,{chapter:10,system:'New York',port:null,zone21Survey:1,
   prisonSurvey:1,hearthSurvey:1,vigilSurvey:1,iversAboard:true,striderFell:true,downriverBoats:{escaped:[],lost:[]}});
  p.mission={source:'story',index:10,step:9,system:p.system,rescueRevision:1,
@@ -53,6 +52,25 @@ test('damage cannot repair a returning officer and the completed course transmis
  const near=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1e-8,actual+' expected '+expected);
  for(const [key,expected] of [['before',[.1,.6]],['repaired',[.8,1]],["[fraction('ward'),fraction('kade')]",[.8,.9]]])
   [...run(key)].forEach((value,i)=>near(value,expected[i]));
+});
+
+test('the last recorded syllable saves the repair before an advisory can take the channel',()=>{
+ const storage=new Map(),open=()=>game({startFree:false,storage});
+ const run=recoveryFlight(open());
+ run("const ward=expeditionShip('ward');ward.health=.1*ward.maxHealth;save()");
+ const {run:resume}=open();
+ resume(`let speaking=false;AudioDeck.speak=line=>{speaking=line===rescueTalk.homePursuit[1]};
+  AudioDeck.isSpeaking=()=>speaking;startPilot('classic');
+  for(let i=0;i<300&&!speaking;i++){updateRadio(.1);updateRescueFlight(.1)}`);
+ assert.ok(resume("radio.flightOrder==='homePursuit'&&radio.orderVoiced"));
+ resume('updateRadio(30)');
+ const repaired="expeditionState().prisonReturn.heard.includes('homePursuit')";
+ assert.equal(resume(repaired),false);
+ resume("speaking=false;updateRadio(.05);say('Channel advisory','Traffic control')");
+ const {run:reload}=open();
+ reload("startPilot('classic')");
+ assert.ok(reload(repaired));
+ assert.ok(reload("const ward=expeditionShip('ward');Math.abs(ward.health/ward.maxHealth-.8)<1e-8"));
 });
 
 test('the original 5 km contact trigger works even if the pilot outruns the spoken course',()=>{
