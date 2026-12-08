@@ -1,5 +1,24 @@
 # Environmental motion in painted scenes
 
+## Which boat should react to the Copperfield launch?
+
+Watch the small cabin launch from 18 to 28 seconds in the warehouse passage. Two stationary hulls make useful landmarks. Just before 24 seconds the cabin passes across the sightline to the smaller, distant vessel. The long open-framed vessel lies farther to the right. Those two encounters look similar on screen but occur at different distances in the channel. Use a boat's **contact with the water** to estimate its position. Using the top of its cabin places it too far away. [Warehouse camera and ship survey](COPPERFIELD-LAUNCH-SURVEY.md)
+
+| Seconds into the passage | Launch centre to the small distant hull's visible waterline | Launch centre to the open-framed hull's visible waterline |
+| --- | ---: | ---: |
+| 18 | 34 m | 31 m |
+| 21 | 34 m | 27 m |
+| 24 | 38 m | 22 m |
+| 28 | 44 m | 16 m |
+
+To repeat the survey, use the painting's 1040 × 347 design coordinates. Trace the small vessel from (678, 172) to (704, 172), and the long vessel from (775, 183) through (846, 186) to (867, 180). At each point convert image coordinates to metres with `z = 4120 / (v - 148)` and `x = (u - 520) * z / 515`. Take the shortest horizontal distance from the moving launch's centre to those line segments. These estimates refer to the visible side of each hull. The painting leaves the underwater hulls, channel depth and mooring arrangements unknown. [Painted waterline survey](../src/port-water.js) · [Launch course in metres](../src/copperfield-launch-course.js)
+
+Run `node scripts/play/survey-warehouse-wake.mjs` to repeat both the distances and the water test. At eighth-second intervals through the 28-second passage, the script samples the launch's own wake along each waterline. Both lines registered zero. A sample on the three-second-old wake reached 4.39 cm. This isolates one launch's contribution on the game's design grid. Other passing boats and ambient waves have their own motion. In the current scene, rotating a moored vessel when the launch crosses its silhouette would suggest contact that the water never made. [Runnable survey](../scripts/play/survey-warehouse-wake.mjs)
+
+Scale-model experiments on passing ships measured changing fore-and-aft forces, sideways forces and turning moments on a berthed vessel. The recorded loads depended on separation and passing speed. For this scene, keep the fixed quay still and carry the launch's disturbance outward from the route it actually sailed. Sample it separately under each end of a moored boat. Let the hull rise or tilt as the crest reaches it, with a restrained return under its moorings. The published forces concern larger vessels in specific test conditions and cannot set the amplitude for this launch. [Physical-model experiment and setup](https://www.mdpi.com/1424-8220/22/3/868)
+
+The open-framed vessel and its reflection are still in the painting. Before making it move, reconstruct the thin strip of water and quay its motion will uncover, separate its reflection, and protect the gaps between its uprights. Check the original pose against the painting, then render a pass with the launch wash disabled at the same clock time. Look for a change in the water first, then at the receiving hull, with a stationary landmark beside both. Follow the vessel through the gap between two uprights to catch doubled edges or a strip of background moving with it. This is a candidate for the Copperfield visual review. [Layered depth and reconstruction of occluded image regions](https://shihmengli.github.io/3D-Photo-Inpainting/)
+
 ## Two frozen vents beside the eastern gantry
 
 In the Copperfield apron view, look just left of the high crane. Two small golden plumes rise from separate dark pipes. Four larger outlets upstream were already animated. These two still showed their original painted steam. In the warehouse launch movie, two small regions immediately above the vents had zero pixels change by four or more grayscale levels between second 2 and seconds 5, 8 and 11. The boat and the larger cooling tower kept moving in that same recording.

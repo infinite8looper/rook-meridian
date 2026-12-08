@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 8 · Review the Copperfield launch crossing two moored boats
+
+[Watch seconds 18–28 in the current in-game capture](http://127.0.0.1:30841/copperfield-berth-study/copperfield-warehouse-launch.mp4#t=18,28). At 24 seconds look behind the cabin launch at the small boat it crosses on screen, then farther right at the long open-framed hull. The launch is about 38 m from the small hull's painted waterline and 22 m from the long one. Neither waterline receives measurable wash from this launch during the 28-second passage. The review build `8302901c3fd342fc` recorded 840 frames and passed the hull, plume and fixed-gantry movie checks. Rebuild with `node scripts/generate-previews.mjs --only copperfield-warehouse-launch --output dist/review/copperfield-berth-study` and repeat the world-space measurements with `node scripts/play/survey-warehouse-wake.mjs`.
+
+The [environmental motion guide](BACKGROUND-MOTION.md) gives the reference footage, surveyed contacts and a test for a moored hull reacting to a passing wake. The open-framed hull and its reflection still need separate geometry or image layers before they can respond. The Copperfield study and the Senet character scene both await visual sign-off.
+
 ## December 8 · Target external equipment in live flight
 
 Select a ship, open **Schematic**, and use the arrows, semicolon or apostrophe to choose a gun or launcher while flying. Selecting an external fitting leaves its cargo manifest unread. [See the live Sable Watch sight](http://127.0.0.1:30841/sable-watch-sight/sable-watch-component-sight.webp). The second Writ on the second wreck is acquired through its physical attachment, clears when the clamps release and survives a restart while still attached. Regenerate with `node scripts/generate-previews.mjs --only sable-watch-component-sight --output dist/review/sable-watch-sight`. The test run in `/private/tmp/rook-selector-adjacent.tap` passed all 187 checks. The next equipment work includes individual structural groups, fixed mounts on other wreck types and the exceptional mine-dropper cradles in Omicron Alpha. The [reference study](RESEARCH.md#stepping-through-a-targets-fittings) records how the original target display enumerated components.
