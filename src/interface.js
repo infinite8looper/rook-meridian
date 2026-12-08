@@ -22,12 +22,14 @@ function setStoryBackdrop(art){
  backdrop.style.backgroundImage=shade+',url("'+Art.url('art/'+art+'.webp')+'")';
  const camera=document.createElement('div');camera.className='story-camera';camera.style.backgroundImage=backdrop.style.backgroundImage;backdrop.appendChild(camera);
  if(art==='folio-network')lightFolioNetwork(camera);
+ if(art==='juniper-pump')openTerraceWater(camera,shade);
  if(previous&&backdrop.animate&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
   const still=document.createElement('div');still.className='story-dissolve';still.style.backgroundImage=previous;backdrop.appendChild(still);
   const animation=still.animate([{opacity:1},{opacity:0}],{duration:560,easing:'ease-out'});animation.onfinish=()=>still.remove();
  }
 }
 function setBackdrop(cls,port=null){
+ if(portMotion?.terraceWater)portMotion=null;
  storyBackdrop=null;dockVista=null;
  backdrop.querySelectorAll('.story-dissolve,.story-camera,.wick-frame,.port-apron,.apron-stencil,.apron-shadows,.apron-craft').forEach(el=>el.remove());
  backdrop.className=cls;backdrop.style.backgroundImage='';backdrop.style.display=cls?'block':'none';
