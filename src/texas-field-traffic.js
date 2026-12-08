@@ -96,7 +96,7 @@ function drawDallasTractor(e,r){
  if(!owner)return;
  const socket=mountToWorld(fixedSocket(owner.model,0,'tractor').surface,owner.pos,V.basis(owner.yaw,owner.pitch,owner.roll),owner.scale);
  const pull=e.dallasTow,gap=dist(socket,e.pos);
- if(gap>.01)r.beam(socket,pull.haul===null?V.mix(socket,e.pos,Math.min(1,pull.reach/gap)):e.pos,tractorColor,.65,true);
+ if(gap>.01)r.beam(socket,pull.haul===null?V.mix(socket,e.pos,Math.min(1,pull.reach/gap)):e.pos,tractorColor,5,{owner,loot:e});
 }
 function dallasObstacles(){
  return world.filter(q=>!q.dead&&['rock','planet','station','gate','lane','sun'].includes(q.kind));

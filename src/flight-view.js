@@ -87,7 +87,7 @@ function passageShipLighting(ordinary,basis,weight,linear){
 function drawExternalPilot(r,jump){
  const drive=(jump?.surveyedTunnel||jump?.ordinaryHole)?smoothStep(jump.opacity):0,sector=r.systemLighting;
  if(drive)r.systemLighting=passageShipLighting(sector,flight.direction,drive,!!r.gl);
- r.canvasBody=r.gl?null:flight;drawPilotHull(r,drive);r.canvasBody=null;r.systemLighting=sector;
+ r.canvasBody=r.gl?null:inLairCore()?coreFieldOrigin:flight;drawPilotHull(r,drive);r.canvasBody=null;r.systemLighting=sector;
 }
 function drawPilotHull(r,jumpDrive=0){
  const moored=mode==='station'||flight.sequence?.kind==='launch'&&flight.sequence.mooring&&flight.sequence.t<=freightLatchTime;

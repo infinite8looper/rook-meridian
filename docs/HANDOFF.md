@@ -1,5 +1,9 @@
 # Rook Meridian handoff
 
+## December 7 · Fitted tractor beam
+
+Try **Tractor All** with B or **Tractor Target** with Shift+B on a drifting can. In the Chapter Twelve reactor the same beam pulls the cell to the ship. Follow its violet-white filament from the fitted socket in chase, then switch to the cockpit with F5. The tip advances before the five small contact arcs appear. During the haul the line follows both moving bodies. For a repeatable check, run `node --test tests/tractor-filament.test.mjs tests/salvage-tractor.test.mjs tests/lair-cell-field.test.mjs`. The compiled WebGL and Canvas checks covered ordinary freight and the mission cell in both views. A separate signed mission flight reached the lower airlock after receiving the cell. [Source geometry and original footage](CAMPAIGN-REBUILD.md#fitted-tractor-appearance)
+
 ## December 7 · Frostline radio, gate traffic and documentation footage
 
 Continue on `expansion/beams-and-discoveries`. Jeremy has cleared sound checks again. The [December 7 Senet review](SENET-DOOR-STUDY.md) is still the single character scene awaiting his approval. For the larger request and its acceptance criteria, read [the player brief](PLAYER-BRIEF.md).

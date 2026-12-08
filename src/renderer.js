@@ -810,7 +810,21 @@ class SpaceRenderer{
    void main(){mat3 basis=mat3(right,up,cross(right,up));vec3 n=basis*aN;col=aC*(.52+.64*max(0.,dot(n,vec3(-.45,.74,.48))));
     gl_Position=project(pose.xyz+basis*aP*pose.w);}`,`precision mediump float;varying vec3 col;void main(){gl_FragColor=vec4(col,1.);}`);
   this.fx=program(commonGL+`attribute vec3 aP,aC;attribute float aE;varying vec3 col;uniform float px;void main(){gl_Position=projectRelative(aP);gl_PointSize=clamp(aE*px/max(gl_Position.w,.5),1.0,110.0);col=aC;}`,`precision mediump float; varying vec3 col;void main(){float r=length(gl_PointCoord-.5)*2.;if(r>1.)discard;float b=exp(-r*r*4.6);gl_FragColor=vec4(col*(.75+1.6*b),b);}`);
-  this.ray=program(commonGL+`attribute vec3 aP,aC;attribute float aE;varying vec3 col;varying float edge;void main(){gl_Position=projectRelative(aP);col=aC;edge=aE;}`,`precision mediump float;varying vec3 col;varying float edge;void main(){float a=pow(max(0.,1.-abs(edge)),1.4);gl_FragColor=vec4(mix(col,vec3(1.),pow(a,5.)*.8),a);}`);
+  this.ray=program(commonGL+`attribute vec3 aP,aC;attribute float aE;
+   varying vec3 col;varying float edge,along,filament;
+   void main(){
+    gl_Position=projectRelative(aP);col=aC;filament=step(1.5,aE);edge=aE;along=0.;
+    // Ordinary beam edges use -1/+1. Fitted tractor diamonds use corners 2–5.
+    if(filament>.5){edge=aE==3.?1.:aE==5.?-1.:0.;along=aE==2.?-1.:aE==4.?1.:0.;}
+   }`,`precision mediump float;varying vec3 col;varying float edge,along,filament;
+   void main(){
+    if(filament>.5){
+     float light=exp(-69.*edge*edge)*(1.-smoothstep(.73,.96,abs(along)));
+     gl_FragColor=vec4(col,light);return;
+    }
+    float a=pow(max(0.,1.-abs(edge)),1.4);
+    gl_FragColor=vec4(mix(col,vec3(1.),pow(a,5.)*.8),a);
+   }`);
   this.jetShader=program(commonGL+`attribute vec3 aP,aC;attribute vec3 profile;varying vec3 fuel,section;
    void main(){gl_Position=projectRelative(aP);fuel=aC;section=profile;}`,`precision mediump float;varying vec3 fuel,section;uniform float corePass;
    void main(){float t=section.y,radial=exp(-4.8*section.x*section.x)*(1.-smoothstep(.77,1.,abs(section.x)));
@@ -1325,7 +1339,11 @@ class SpaceRenderer{
   if(exteriorGlobe){gl.frontFace(gl.CCW);gl.disable(gl.CULL_FACE)}
  }
  glow(p,color,size){this.particles.push(...p,...(typeof color==='string'?rgb(color):color),size)}
- beam(from,to,color,width=.3,tractor=false){if(!this.rays)this.rays=[];this.rays.push({from,to,color,width,tractor})}
+ beam(from,to,color,width=.3,tractor=false){
+  this.rays??=[];
+  if(tractor?.loot){queueTractorStrand(this,from,to,color,tractor.owner,tractor.loot);return}
+  this.rays.push({from,to,color,width,tractor});
+ }
  clipBeam(b){const near=.21,depth=q=>V.dot(V.sub(q,this.cam.eye),this.cam.basis[2]),a=depth(b.from),z=depth(b.to);if(a<near&&z<near)return null;
   let from=b.from,to=b.to;if(a<near)from=V.mix(b.from,b.to,(near-a)/(z-a));else if(z<near)to=V.mix(b.from,b.to,(near-a)/(z-a));return {...b,from,to};
  }
@@ -1358,11 +1376,17 @@ class SpaceRenderer{
   }
   c.restore();
  }
- drawBeams(){const gl=this.gl;if(!this.rays?.length)return;const rays=this.rays.map(b=>this.clipBeam(b)).filter(Boolean);if(!rays.length)return;
+ drawBeams(){const gl=this.gl;if(!this.rays?.length)return;const rays=this.rays.map(b=>b.filament?b:this.clipBeam(b)).filter(Boolean);if(!rays.length)return;
   if(!gl){const c=this.ctx;for(const b of rays){const a=this.project(b.from),z=this.project(b.to);
    if(b.tractor){this.drawCanvasTractor(b,a,z);continue}
    c.save();c.globalCompositeOperation='screen';c.strokeStyle=b.color;c.shadowColor=b.color;c.shadowBlur=8;c.lineWidth=Math.max(2,b.width*5);c.beginPath();c.moveTo(a.x*this.canvas.width,a.y*this.canvas.height);c.lineTo(z.x*this.canvas.width,z.y*this.canvas.height);c.stroke();c.restore()}return}
-  const data=[];for(const b of rays){const axis=V.unit(V.sub(b.to,b.from)),view=V.unit(V.sub(this.cam.eye,V.mix(b.from,b.to,.5)));let side=V.cross(axis,view);if(V.len(side)<.001)side=this.cam.basis[0];side=V.unit(side);const ends=[b.from,b.to],colors=rgb(b.color),vertices=[];
+  const data=[];for(const b of rays){
+   if(b.filament){
+    const quad=tractorQuad(b,this.cam.eye,this.cam.basis[0]),tint=rgb(b.color);
+    for(const i of [0,1,2,0,2,3])data.push(...quad[i],...tint,i+2);
+    continue;
+   }
+   const axis=V.unit(V.sub(b.to,b.from)),view=V.unit(V.sub(this.cam.eye,V.mix(b.from,b.to,.5)));let side=V.cross(axis,view);if(V.len(side)<.001)side=this.cam.basis[0];side=V.unit(side);const ends=[b.from,b.to],colors=rgb(b.color),vertices=[];
    for(let i=0;i<2;i++){const width=Math.max(b.width,Math.max(.1,this.project(ends[i]).z)*this.lens[1]*2/this.canvas.height*2);for(const sign of [-1,1])vertices.push([...V.add(ends[i],V.mul(side,width*sign)),...colors,sign]);}
    for(const i of [0,1,2,2,1,3])data.push(...vertices[i]);
   }
@@ -1673,6 +1697,7 @@ class SpaceRenderer{
   }
  }
  drawCanvasCard(o,deck=null){
+  if(o.filament){drawCanvasFilament(this,o);return}
   if(o.holeCloud)return paintCanvasHoleCloud(this,o);
   if(o.proj.z<=.15||o.intensity<=0)return;
   const g=this.ctx,w=this.canvas.width,h=this.canvas.height,cx=o.proj.x*w,cy=o.proj.y*h;

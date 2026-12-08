@@ -125,16 +125,15 @@ function updateSalvageTractor(dt,worldStep=false){
 }
 function drawSalvageTractor(r){
  const targets=flight.tractorTargets;if(!targets?.size)return;
- const origin=tractorOrigin();
+ const origin=tractorOrigin();let arms=0;
  for(const e of targets){
   const pull=e.tractor;if(!pull||e.dead||!world.includes(e))continue;
   const color=e.artifactCase?'#e2a2ff':tractorColor;
-  const distance=dist(origin,e.pos);if(!distance){r.glow(origin,color,2);continue}
+  const distance=dist(origin,e.pos);if(!distance)continue;
   const tip=pull.haul===null?V.mix(origin,e.pos,Math.min(1,pull.reach/distance)):e.pos;
   if(dist(tip,origin)<.05)continue;
-  r.beam(origin,tip,color,.65,true);
-  r.glow(tip,color,2);
-  if(pull.haul!==null)for(let i=0;i<7;i++)r.glow(V.mix(tip,origin,(simTime*1.7+i/7)%1),color,1.5);
+  r.beam(origin,tip,color,5,{owner:flight,loot:e});
+  if(++arms===11)break;
  }
 }
 // Loose cargo and inventory settle in the same pilot snapshot. Named field rewards
