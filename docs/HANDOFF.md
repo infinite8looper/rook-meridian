@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 7 · Dispatch and manual throttle
+
+At Huntsville in Texas, inspect the issuing faction on a local contract. A fresh Hollow Choir pilot qualifies with the police. Beaumont admits the same ship, but its Junkers and Rogues decline work at their starting standings. The signed Texas courier test now departs from Huntsville and carries its sealed waybill through the surveyed hole and Continue. The [terminal comparison](FEATURE-PARITY.md#mission-terminal-employers) records the original data and thresholds. Source combat mission generation and individual bar patron offers are separate work items.
+
+On touch, tap the fitted throttle or Helm slider at its existing idle detent after Engine Kill. The ship brakes. A tap at full throttle also takes control from cruise. Independent portrait and landscape Chrome checks exercised the touch controls at both endpoints and verified an ordinary drag without firing. Development checkpoint `dc14e86c` contains the input changes.
+
 ## December 7 · Campaign faction standings and port clearance
 
 On a new Hollow Choir pilot, open **Flight menu → Pilot log** on Hearth. Concord Police, Inc. appears at +65. Launch, fly within the scanner's 2.5 km range of an identified ship and reopen the log. A newly met organization retains its actual standing across Continue. Criminal and friendly stations transmit their affiliation and standing through Contacts and Target status. At a port, **Bar → View local offers** quotes the price of each introduction. A pilot at −20 paid 80,000 credits, reached +60 and retained the payment after Continue. The New York carrier has eight distinct introductions on the concourse. The dedicated story Bar remains available.
@@ -7,6 +13,10 @@ On a new Hollow Choir pilot, open **Flight menu → Pilot log** on Hearth. Conco
 The [faction ledger](FEATURE-PARITY.md#faction-consequences-pass) records the retail files, scanner criteria and measured thresholds. The baseline applies to new Hollow Choir pilots. Older saves retain their dispositions and existing scores. The [campaign ledger](CAMPAIGN-REBUILD.md#paying-a-local-reputation-broker) documents the economy and the outstanding per-character offer selection. The opening standings and the final pardon remain separate story events. Greyhaven's five-kilometre arrival sets the five pursuer factions to −60. Clearing the equipment counter moves the Lane Hackers to +20 and the three Concord law factions to −90.
 
 The faction changes are backed up on development at `c7e406d2`. A second reviewer decoded the original pilot and compared all 55 values, 3,025 sympathy coefficients, 3,025 political ratings and 220 event values one by one with the browser tables. Original and runtime agreed across the full dataset. Review the native comparison in `dist/review/faction-standing/comparison.jpg`. The F2 route's subsequent source bearing and two marker-free radio intervals landed at `46c89518` and `422afbaa`. The release timeout repair is `0bd1d300`. The complete Chapter Eleven checkpoint file passed all ten tests on the failed revision plus that repair. An injected 51-second gate delay failed the repaired assertion. The log for the ongoing full release run on `0bd1d300` is `/private/tmp/rook-regression-0bd1d300.log`. Its campaign walker predates `422afbaa`. Check the later complete campaign run separately.
+
+## December 7 · Hollow Lantern after the campaign
+
+From Veil-17 or Rift-41, fly through the Hollow Lantern jump hole in Free Flight or after the last chapter. Three Warrant Guild circuits connect Quiet Hollow Station’s approaches with the surrounding folds. Fly across a patrol corridor or buy the survey to reveal its map segments. Scan a warrant pilot with O and join formation with F4. In compiled Chrome, the Veil-17 entry encountered a lead and wing after 27 seconds in both modes. A second pilot entered from Rift-41 and found a patrol after 180 seconds. Both retained their formation and exact ship state on Continue. A previous-version pilot can still launch from the old station seat and adopts the new chart on the next entry. The native flight records are in `/private/tmp/rook-theta-guild`. Run `node --test tests/theta-guild-patrols.test.mjs` to repeat the geometry, encounter and persistence checks. [Source audit and outstanding scenery](RESEARCH.md#hollow-lanterns-guild-patrols)
 
 ## December 7 · Fitted tractor beam
 

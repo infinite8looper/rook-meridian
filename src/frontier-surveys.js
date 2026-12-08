@@ -104,6 +104,7 @@ function placeOuterWrecks(restore,arrival){
  const legacyPose=charts[p.system]===true&&restore&&p.loc&&!p.port&&!arrival;
  const solarPose=native?.solarAttitude&&!legacyPose;
  charts[p.system]=solarPose?2:true;
+ if(p.system==='Omicron Theta')placeThetaPatrolChart(restore,arrival);
  if(chartedWalker())placeWalkerChart(restore,arrival);
  if(chartedFurnace())placeFurnaceChart(restore,arrival);
  if(p.system==='Omicron Beta')placeFinchChart(restore,arrival);

@@ -155,7 +155,15 @@ function updateFlightConsole(){
   }
  }
 }
-ui.addEventListener('input',e=>{if(e.target.matches('[data-helm-throttle]'))setCockpitThrottle(e.target.valueAsNumber)});
+// Mobile range controls can finish a tap at the existing detent without an
+// input or click. The released lever still commands idle or powered flight.
+for(const type of ['input','pointerup','click'])ui.addEventListener(type,e=>{
+ if(!e.target.matches?.('[data-helm-throttle]'))return;
+ // Mouse clicks must begin on this control. Touch and pen use implicit pointer capture.
+ if(type==='pointerup'&&(e.button!==0||e.pointerType==='mouse'))return;
+ if(type==='click'&&e.pointerType&&e.pointerType!=='mouse')return;
+ setCockpitThrottle(e.target.valueAsNumber);
+});
 ui.addEventListener('pointerdown',e=>{
  const key=e.target.closest('[data-action^="flighthold:"]');
  if(!key||e.button!==0||mode!=='flight')return;
