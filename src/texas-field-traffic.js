@@ -39,12 +39,12 @@ function dallasWeighted(entries){
  for(const entry of entries)if((roll-=entry.weight)<=0)return entry;
  return entries.at(-1);
 }
-function spawnDallasEncounter(pop,state,exclusions=[]){
+function spawnDallasEncounter(pop,state,exclusions=[],origin=flight.pos){
  const pool=pop.entries.slice();
  while(pool.length){
   const encounter=dallasWeighted(pool),route=dallasWeighted(encounter.factions).route;
   const count=route.kind==='scout'?(Math.random()<3/7?1:2):route.kind==='scavenger'?1:2+Math.floor(Math.random()*2);
-  if(spawnDallasWing(route,state,count,exclusions))return true;
+  if(spawnDallasWing(route,state,count,exclusions,origin))return true;
   pool.splice(pool.indexOf(encounter),1);
  }
  return false;
@@ -187,7 +187,7 @@ function spawnDallasWing(route,state,count,exclusions=[],origin=flight.pos){
  const {pos,dest}=arrival,axis=V.unit(V.sub(dest,pos)),yaw=Math.atan2(axis[0],axis[2]),basis=V.basis(yaw);
  const seats=Array.from({length:count},(_,n)=>mountToWorld(saffronWingOffset(n,route),pos,basis,1));
  if(arrival.buzz)seats[0]=V.add(seats[0],[0,50,0]);
- if(seats.some(s=>world.some(q=>!q.dead&&dist(s,q.pos)<(q.r||0)+40)))return false;
+ if(seats.some(s=>exclusions.some(site=>dist(s,site)<10000)||world.some(q=>!q.dead&&dist(s,q.pos)<(q.r||0)+40)))return false;
  const group=state.next;
  for(const [n,seat] of seats.entries()){
   const e=createSaffronPatroller(route,route.fleet,state.next++,group,n,0,false,seat);

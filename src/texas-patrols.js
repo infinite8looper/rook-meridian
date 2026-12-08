@@ -48,6 +48,14 @@ function updateTexasGuildPatrols(routes,state,dt){
  state.dallasRelief=foes?35:Math.max(0,(state.dallasRelief||0)-dt);
  const stroke=(state.guildHeartbeat??3)-dt;
  state.guildHeartbeat=stroke>0?stroke:3+stroke%3;
+ if(p.texasHunterSurvey){
+  updateAsterCombat(state,dt,35);
+  if(texasPopulationVoid(flight.pos))return false;
+  if(gikkaPopulationDistance(texasHunterZone,flight.pos)<4000){
+   if(stroke>0)return true;
+   return texasHunterHeartbeat(state,exclusions);
+  }
+ }
  const field=dallasPopulations.find(pop=>insideMining(pop.field,flight.pos)),zones=[];
  for(const route of routes){
   for(const leg of route.populationLegs)if(insideSaffronLeg(route.legs[leg],flight.pos))zones.push({route,leg});

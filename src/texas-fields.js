@@ -51,6 +51,7 @@ frontierMining.Texas={chart:chartedTexasFields,fields:texasDebrisFields.map(f=>(
 function placeTexasFields(restore,arrival){
  if(!p.texasFieldSurvey&&(!texasCivilianFlight()||restore&&p.loc&&!p.port&&!arrival))return;
  p.texasFieldSurvey=1;
+ if(texasCivilianFlight()&&(!restore||arrival||p.port))p.texasHunterSurvey=1;
  world=world.filter(e=>e.kind!=='rock'||!/^Asteroid \d+$/.test(e.name));
 }
 function placeNegraClouds(){
