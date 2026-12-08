@@ -29,6 +29,7 @@ function thetaDamageBreakoff(e){
  if(e.thetaJob==='patrol_job'||e.thetaJob==='patrol_leader_job')return !!e.fittingHealth&&!npcWeaponMounts(e).length;
  const job=thetaPilotJobs[e.thetaJob];
  if(!job)return false; // The two Zoner escort jobs have zero damage threshold.
+ if((e.thetaJob==='assault_leader_job'||e.thetaJob==='assault_job')&&e.fittingHealth&&!npcWeaponMounts(e).length)return true;
  if(e.thetaJob==='assault_job'){
   const lead=world.find(other=>!other.dead&&other.saffronPatrol===e.saffronPatrol&&other.patrolGroup===e.patrolGroup&&other.patrolPlace<e.patrolPlace);
   if(lead?.fleeing)return true;
@@ -46,7 +47,8 @@ function thetaAssaultEnd(route){
  return ends[Math.floor(Math.random()*ends.length)];
 }
 function thetaPatrolDestination(e,route){
- const hole=route.patrolHole||(!e.patrolReverse&&route.hole);
+ const exit=route.holeFixes&&Object.keys(route.holeFixes).find(name=>route.holeFixes[name].includes(e.thetaEnd));
+ const hole=exit||route.patrolHole||(!e.patrolReverse&&route.hole);
  return laneRoutePort(hole?'hole:'+hole:'Freeport 9');
 }
 function thetaTerminalOrder(e,route,leader,dt){

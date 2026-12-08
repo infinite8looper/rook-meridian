@@ -17,6 +17,7 @@ const texasXenoFieldPaths=[...beringPaths,texasXenoFieldRoute];
 texasPatrolSurvey.chartRoutes=()=>{
  if(!p.texasHudsonSurvey)return texasPatrolSurvey.routes;
  if(!p.texasBeringSurvey)return texasHudsonPatrolRoutes;
+ if(p.texasXenoFieldSurvey&&p.texasXenoAssaultSurvey)return texasAssaultPaths;
  return p.texasXenoFieldSurvey?texasXenoFieldPaths:beringPaths;
 };
 
@@ -28,6 +29,7 @@ function nearTexasXenoField(pos){
 }
 function texasDistrictZones(pos){
  if(p.system!=='Texas'||!texasCivilianFlight())return null;
+ if(p.texasAldrinSurvey&&nearTexasAssault(pos))return texasAssaultNeighbors;
  if(p.texasAldrinSurvey&&gikkaPopulationDistance(aldrinDensityZone,pos)<=4000)return aldrinPopulationNeighbors;
  if(nearTexasXenoField(pos))return texasXenoFieldNeighbors;
  if(beringTrafficActive(pos))return beringOverlapZones;

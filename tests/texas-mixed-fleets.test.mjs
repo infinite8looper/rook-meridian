@@ -23,8 +23,9 @@ test('each Dallas table retains the encounter weights and the two distinct Rogue
 test('the full field scheduler admits both scout formations at their exact size boundary and a solitary scavenger',()=>{
  for(const [field,draws,fleet,n] of [[0,[.01,0,3/7-.00001],'rogue',1],[1,[0,.01,0,.8,3/7],'xeno',2],[3,[.01,.99],'junker',1]]){
   const run=visit();
-  // The West Dallas field center lies inside the radioactive population exclusion.
-  const response=run(`at(dallasPopulations[${field}]);if(${field}===3)flight.pos[2]-=5000;const rolls=${JSON.stringify(draws)},normal=seeded('scheduled arrival');
+  // Sample the scout table clear of the western Xeno corridor and the West Dallas radiation exclusion.
+  const offset=field===0?[462,0,-191]:field===3?[191,0,-462]:[0,0,0];
+  const response=run(`at(dallasPopulations[${field}]);flight.pos=V.add(flight.pos,${JSON.stringify(offset)});const rolls=${JSON.stringify(draws)},normal=seeded('scheduled arrival');
    Math.random=()=>rolls.shift()??normal();updateTexasGuildPatrols(activePatrolRoutes(),state,3);
    JSON.stringify([crews().map(q=>q.patrolFleet),crews().map(q=>q.patrolPlace),state.next]);`);
   assert.deepEqual(JSON.parse(response),[Array(n).fill(fleet),Array.from({length:n},(_,i)=>i),n]);

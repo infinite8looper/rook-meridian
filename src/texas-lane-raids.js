@@ -1,17 +1,17 @@
 'use strict';
 
-// The Houston–Bering lane intersects three patrol paths hostile to its police rings.
-// Only the raid uses these additional routes; ordinary area population has its own rolls.
-function beringRaidPath(key,fleet,zones,order,closed){
+// Build the joined guide fixes separately from the straight population cylinders.
+// The Bering ambush shares the paths while drawing its own crews.
+function texasFighterPath(key,fleet,zones,order,closed){
  const route=chartPatrolRoute({key:'li04/'+key,name:(fleet==='xeno'?'Xeno':'Liberty Rogue')+' lane patrol',
   fleet,zones,order,closed,patrolHole:'Hudson',waypointRange:500,wingOffsets:hudsonFighterSeats,playerSlot:[0,-50,-105]});
  const points=[route.legs[0][0],...route.legs.slice(1).map((leg,i)=>V.mix(route.legs[i][1],leg[0],.5)),route.legs.at(-1)[1]];
  route.guideLegs=route.legs.map((_,i)=>[points[i],points[i+1]]);
  return route;
 }
-const beringRogueRaid=beringRaidPath('rogues6','rogue',[[23627,67119,100,54755],[61646,42957,150,44296],
+const beringRogueRaid=texasFighterPath('rogues6','rogue',[[23627,67119,100,54755],[61646,42957,150,44296],
  [74361,20525,150,6872],[65019,6459,225,31033],[54001,8398,0,25663],[63274,22464,83,18336]],[1,2,3,4,5,6,-2,-1],true);
-const beringXenoRaid=beringRaidPath('xenos3','xeno',[[25455,52501,124,69448],[53978,7356,181,50870],
+const beringXenoRaid=texasFighterPath('xenos3','xeno',[[25455,52501,124,69448],[53978,7356,181,50870],
  [49365,-21663,231,10961],[43254,-23268,-43,4941]],[1,2,3,4],false);
 
 // SpawnLaneFormation requests sc_fighters with level −1. Each matching NPCShipArch

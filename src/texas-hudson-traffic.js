@@ -104,8 +104,8 @@ function hudsonGroupAt(route,lead,heading,count){
  const axis=V.unit(heading),yaw=Math.atan2(axis[0],axis[2]),pitch=Math.asin(axis[1]),basis=V.basis(yaw,pitch);
  return {yaw,pitch,axis,seats:Array.from({length:count},(_,n)=>mountToWorld(saffronWingOffset(n,route),lead,basis,1))};
 }
-function hudsonPatrolArrival(request,route,count,exclusions){
- const [from,to]=route.legs[request.zone.leg??0],dir=V.unit(V.sub(to,from)),length=dist(from,to),origin=request.pos;
+function hudsonPatrolArrival(request,route,count,exclusions,leg=request.zone.leg??0){
+ const [from,to]=route.legs[leg],dir=V.unit(V.sub(to,from)),length=dist(from,to),origin=request.pos;
  const nearest=clamp(V.dot(V.sub(origin,from),dir),0,length),step=Math.random()<.5?1:-1;
  for(const sign of [step,-step])for(let i=0;i<15;i++){
   const along=nearest+sign*i*200;if(along<0||along>length)break;
@@ -140,15 +140,18 @@ function drawHudsonShips(request,[kind],state){
  const exclusions=texasBattleExclusions(),manifest=request.zone.manifest||hudsonManifest,{route,seats,senior}=manifest(kind);
  if(kind==='guard'||kind==='scout')return spawnDallasWing(route,state,seats,exclusions,request.pos)?seats:0;
  const path=kind==='patrol'||kind==='pathHauler';
- const group=path?hudsonPatrolArrival(request,route,seats,exclusions):hudsonFreightArrival(request,route,seats,exclusions);
+ const traversals=request.zone.traversals;
+ const leg=traversals?traversals[Math.floor(Math.random()*traversals.length)]:request.zone.leg??0;
+ const group=path?hudsonPatrolArrival(request,route,seats,exclusions,leg):hudsonFreightArrival(request,route,seats,exclusions);
  if(!group)return 0;
  const id=state.next,bering=request.zone.gate==='Bering',gateward=path?!group.reverse:group.gateward;
  // The chosen route determines whether the far side contributes a market.
  const cargo=route.hudsonCargo&&texasGateManifest(route,gateward,bering,path);
+ const end=route.holeFixes?texasAssaultEnd(route,group.reverse):group.reverse?0:route.legs?.length;
  for(const [n,where] of group.seats.entries()){
-  const e=createSaffronPatroller(route,route.fleet,state.next++,id,n,request.zone.leg??0,!!group.reverse,where);
+  const e=createSaffronPatroller(route,route.fleet,state.next++,id,n,leg,!!group.reverse,where);
   Object.assign(e,{yaw:group.yaw,pitch:group.pitch,roll:0,cruise:true,vel:V.mul(group.axis,565)});
-  if(route.patrolHole)e.thetaEnd=group.reverse?0:route.legs.length;
+  if(route.patrolHole)e.thetaEnd=end;
   if(!route.hudsonCargo)continue;
   const job=hudsonJobSeat(route,n,senior),grade=path?(job==='escort'?1:route.level):hudsonShipGrade(job,route);
   e.hudsonOrder={job,grade,end:gateward?'gate':(route.port||'Houston'),lane:path||!!group.entry||gateward,
@@ -210,7 +213,7 @@ function populateHudsonArrival(pos){
 function populateHudsonLaneExit(entry,exit){
  if(!p.texasHudsonSurvey||entry?.texasRing==null||exit?.texasRing==null)return;
  const axis=V.unit(V.sub(exit.pos,entry.pos)),pos=V.add(exit.pos,V.mul(axis,1200));
- if([19,33].includes(exit.texasRing)||nearTexasXenoField(pos))populateHudsonArrival(pos);
+ if([19,33].includes(exit.texasRing)||nearTexasXenoField(pos)||nearTexasAssault(pos))populateHudsonArrival(pos);
 }
 
 // A group already in transit is sampled on its route from the original entry.

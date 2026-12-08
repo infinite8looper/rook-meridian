@@ -43,7 +43,7 @@ test('a reached job exclusion protects the field and an older airborne chart gai
  const quiet=sample(3)===0;delete p.texasXenoFieldSurvey;p.mission=null;save();`);
  assert.ok(run('quiet'));const {run:cold}=game({storage,startFree:false});
  cold(`startPilot('free');const legacy=activePatrolSegments().length;arrive('Hudson');arrive('Texas')`);
- assert.ok(cold('legacy===54&&activePatrolSegments().length===59&&p.texasXenoFieldSurvey===1'));
+ assert.ok(cold('legacy===54&&activePatrolSegments().length===72&&p.texasXenoFieldSurvey===1'));
  cold(`p.mission={source:'story'}`);assert.ok(cold('!texasDistrictZones(texasXenoFieldZones[2].center)'));
 });
 test('each course direction finishes at the physical Hudson hole with the living wing intact on the preceding saved approach',()=>{
