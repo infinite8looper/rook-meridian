@@ -158,8 +158,7 @@ function terminalTwoFlights(st){
 function terminalFlightOffset(local){
  return V.sub(chartJumpHolePoint(local),chartJumpHolePoint([0,0,0]));
 }
-function terminalFighterSeat(index){
- const faction=p.mission.def.targetFaction;
+function terminalFighterSeat(index,faction=p.mission.def.targetFaction){
  const seats=faction==='Junkers'||faction==='Hogosha'
   ?[[0,0,0],[-43,10,0],[26,8,21],[53,-10,52],[-56,-5,50],[-23,15,77],[-15,4,49],[24,5,70]]
   :[[0,0,0],[-45,0,14],[45,0,14],[-90,0,26],[90,0,26],[-135,0,40],[135,0,40],[0,-50,105]];
@@ -167,56 +166,58 @@ function terminalFighterSeat(index){
  // unassigned. Use the actual vacant eighth position to avoid overlapping hulls.
  return terminalFlightOffset(seats[index]||[(index%2?-1:1)*45*Math.ceil(index/2),0,14*Math.ceil(index/2)]);
 }
-function terminalFlightEntry(st,s,relief){
- const center=s.sites[st.leg],key=relief?'reliefEntry':'firstEntry';
- if(s[key])return s[key];
- const roll=seeded(p.mission.def.bountySeed+'/'+key),clearance=relief?1000:50;
+function terminalFlightEntry(center,entries,key,count,faction){
+ if(entries[key])return entries[key];
+ const first=key==='firstEntry',roll=seeded(p.mission.def.bountySeed+'/'+key),clearance=first?50:1000;
  const solids=world.filter(e=>!e.dead&&(isFlightVessel(e)||e.structure||['planet','gate','station','lane','rock'].includes(e.kind)));
  const blockers=solids.concat(hazardZones.filter(z=>z.star),flight).map(e=>({
   pos:e.pos,r:e.kind==='station'&&hasFixedBerth(e)?berthBodyRadius(e):e===flight?pilotModelRadius():e.r||1
  }));
- const seats=Array.from({length:relief?st.reserve:st.wing},(_,i)=>terminalFighterSeat(i));
+ const seats=Array.from({length:count},(_,i)=>terminalFighterSeat(i,faction));
  // GetEmptyPos draws ten candidates before doubling the search radius.
- for(let radius=relief?2625:350;;radius*=2){
+ for(let radius=first?350:2625;;radius*=2){
   for(let attempt=0;attempt<10;attempt++){
-   const angle=relief?roll()*Math.PI*2:0;
-   const offset=relief?[0,Math.cos(angle)*radius,Math.sin(angle)*radius]:[roll()*radius,roll()*radius,roll()*radius];
+   const angle=first?0:roll()*Math.PI*2;
+   const offset=!first?[0,Math.cos(angle)*radius,Math.sin(angle)*radius]:[roll()*radius,roll()*radius,roll()*radius];
    const anchor=V.add(center,terminalFlightOffset(offset));
    const clear=seats.every(seat=>{
     const pos=V.add(anchor,seat);
     return blockers.every(body=>dist(pos,body.pos)>clearance+body.r);
    });
    if(clear){
-    s[key]=anchor;return anchor;
+    entries[key]=anchor;return anchor;
    }
   }
  }
 }
 function admitTerminalReserve(st,s){
- if(s.relief||!terminalTwoFlights(st))return null;
- const living=world.filter(e=>!e.dead&&e.bountyLeg===st.leg&&e.bountySlot<st.wing);
+ if(!st.reserve||s.relief)return null;
+ const living=world.filter(e=>!e.dead&&e.bountyLeg===st.leg);
  if(living.length>1)return null;
  s.relief=true;
- const lead=spawnBountyWing(st,s,true);
+ s.reliefAt=s.support?.elapsed||0;
+ const lead=spawnBountyWing(st,s,'reserve');
  if(lead)notify('Hostile reinforcement flight · '+st.reserve+' contacts');
  return lead;
 }
 
-function spawnBountyWing(st,s,relief=s.relief){
+function spawnBountyWing(st,s,group=s.relief?'reserve':'first'){
  const at=s.sites[st.leg],prefix=['Kestrel','Pike','Jackdaw','Gannet'][hash(p.mission.def.bountySeed+st.leg)%4];
- const ships=[],first=relief?st.wing:0,total=first+(relief?st.reserve:st.wing);
- const paired=terminalTwoFlights(st);
- const anchor=paired?terminalFlightEntry(st,s,relief):relief?s.reliefEntry:at;
+ const later=group!=='first',late=group==='late',first=late?st.wing+st.reserve:later?st.wing:0;
+ const count=late?st.terminalLateFlight.count:later?st.reserve:st.wing;
+ const ships=[],total=first+count,formed=terminalTwoFlights(st)||terminalAssistedBattle(st);
+ const key=late?'lateEntry':later?'reliefEntry':'firstEntry';
+ const anchor=formed?terminalFlightEntry(at,s,key,count,p.mission.def.targetFaction):later?s.reliefEntry:at;
  for(let i=first;i<total;i++){
   const saved=s.ships[i];if(saved?.down)continue;
   // Legacy relief already implied a fully destroyed first flight. Its old
   // saves may have no record at all for a retired seat.
-  if(paired&&s.relief&&!relief&&!saved)continue;
-  const slot=i-first,pos=V.add(anchor,paired?terminalFighterSeat(slot):[(slot%2?1:-1)*(125+135*slot),80*slot,110*slot]);
+  if(formed&&s.relief&&!later&&!saved)continue;
+  const slot=i-first,pos=V.add(anchor,formed?terminalFighterSeat(slot):[(slot%2?1:-1)*(125+135*slot),80*slot,110*slot]);
   const e=makeEnemy(pos,true,i,st.terminalTargets?.[i]||{enemyName:prefix+' '+(i+1),model:saved?.model});
   e.passSlot=i;e.bountyLeg=st.leg;e.bountySlot=i;
   e.bountyRegistry=JSON.stringify([s.registry??'legacy',p.mission.def.bountySeed,st.leg,i]);
-  if(paired&&!saved){
+  if(formed&&!saved){
    const nose=terminalFlightOffset([0,0,-1]);
    e.yaw=Math.atan2(nose[0],nose[2]);
   }
@@ -233,11 +234,12 @@ function buildBounty(st){
  if(!s.sites&&m.def.terminalZone)s.sites=bountyLayout(m.def);
  if(s.active){
   let lead=spawnBountyWing(st,s);
-  if(terminalTwoFlights(st)){
-   const other=s.relief?spawnBountyWing(st,s,false):admitTerminalReserve(st,s);
-   lead=nearest([lead,other].filter(Boolean));
-  }
-  if(st.terminalSupport)updateTerminalSupport(st,s,0);
+  if(terminalTwoFlights(st)||terminalAssistedBattle(st)){
+   const other=s.relief?spawnBountyWing(st,s,'first'):null;
+   const late=s.lateArrived?spawnBountyWing(st,s,'late'):null;
+   const next=terminalAssistedBattle(st)?updateTerminalFleet(st,s,0,true):admitTerminalReserve(st,s);
+   lead=nearest([lead,other,late,next].filter(Boolean));
+  }else if(st.terminalSupport)updateTerminalSupport(st,s,0);
   return lead;
  }
  return add('waypoint',st.site,s.sites[st.leg].slice(),{r:10,mission:true,bountyFix:true});
@@ -248,7 +250,8 @@ function updateBounty(dt){
  const s=p.mission.bounty;if(!s)return;
  const range=dist(flight.pos,s.sites[st.leg]);
  if(s.active){
-  if(st.terminalSupport)updateTerminalSupport(st,s,dt);
+  if(terminalAssistedBattle(st))updateTerminalFleet(st,s,dt);
+  else if(st.terminalSupport)updateTerminalSupport(st,s,dt);
   const pursuit=world.some(e=>e.bountyLeg===st.leg&&!e.dead&&dist(e.pos,flight.pos)<2500);
   if(range<=5500||pursuit){s.away=0;return}
   if(!s.away)say(bountyRadio.recall,'Lane control',2);
@@ -262,14 +265,18 @@ function updateBounty(dt){
  }
  if(fix)fix.dead=true;
  s.active=true;const lead=spawnBountyWing(st,s);objectiveId=focusId=lead.id;
- say(bountyRadio.painted,'Lane control',2);admitTerminalReserve(st,s);save();
+ say(bountyRadio.painted,'Lane control',2);
+ if(terminalAssistedBattle(st))updateTerminalFleet(st,s,0);
+ else if(terminalTwoFlights(st))admitTerminalReserve(st,s);
+ save();
 }
 
 function bountyLoss(e){
  const st=step();
  if(st?.kind!=='bounty'||e.bountyLeg!==st.leg)return false;
  const s=p.mission.bounty;s.ships[e.bountySlot]={down:true};
- admitTerminalReserve(st,s);
+ if(terminalAssistedBattle(st))updateTerminalFleet(st,s,0);
+ else if(terminalTwoFlights(st))admitTerminalReserve(st,s);
  const next=nearest(world.filter(q=>q.bountyLeg===st.leg&&!q.dead));
  if(next){objectiveId=next.id;if(focusId===e.id)focusId=next.id;save();return true}
  if(st.reserve&&!s.relief){

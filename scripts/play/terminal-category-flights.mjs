@@ -108,6 +108,7 @@ async function flight(type){
   for(let i=0;i<130&&pick<0;i++){
    pick=await t.call(type=>terminalJobs().findIndex(j=>{
     if(j.system!==p.system)return false;
+    if(type==='chain')return j.terminalType==='ships'&&j.steps[0].reserve&&j.steps[0].terminalSupport?.arrivals.length===3;
     if(type==='reserve')return j.terminalType==='ships'&&!j.backup&&j.steps[0].reserve&&j.steps[0].wing>=2;
     return j.terminalType===type&&(type!=='ships'||j.backup&&j.steps[0].terminalSupport.count>=2&&j.steps[0].terminalSupport.arrivals[0]<=1);
    }),type);
@@ -144,6 +145,28 @@ async function flight(type){
    const load="(()=>{const e=disposalLoose()[0];return {name:e.name,id:e.criticalId,health:e.health,pos:e.pos,vel:e.vel,cash:p.credits}})()";
    result.case=await ev(load);await resume();assert.deepEqual(await ev(load),result.case);
    await photo('freight');result.destruction=await fire('disposalLoose()[0]');
+  }
+  if(type==='chain'){
+   result.staging='Equipped Eagle. Long travel shortened to 2.55 km, firing bearings staged. A stationary observation point within 4.7 km of the battle allows both hostile and employer pilots to fly during the three-group timing check. F2, player guns, individual hulls, Continue and settlement are live.';
+   result.arrival=await approach('p.mission.bounty.active');
+   const situation="(()=>{const s=p.mission.bounty;return {elapsed:s.support.elapsed,joined:s.support.joined,reliefAt:s.reliefAt,allies:world.filter(e=>e.terminalSupportSlot!=null&&!e.dead).map(e=>[e.terminalSupportSlot,e.health,e.pos,e.vel]).sort((a,b)=>a[0]-b[0]),hostiles:world.filter(e=>e.bountySlot!=null&&!e.dead).map(e=>[e.bountySlot,e.health,e.pos,e.vel]).sort((a,b)=>a[0]-b[0])}})()";
+   const observe=()=>ev("flight.pos=V.add(p.mission.bounty.sites[0],[0,4400,1600]);flight.vel=[0,0,0];flight.speed=flight.throttle=0;true");
+   await observe();await ev('postFlight.step(12.2)');
+   result.before=await ev(situation);assert.deepEqual(result.before.joined,[]);
+   result.kills=[];
+   while(!await ev("p.mission.bounty.relief"))result.kills.push(await fire("world.find(e=>!e.dead&&e.bountySlot!=null)"));
+   result.release=await ev(situation);assert.ok(result.release.reliefAt>9);
+   await observe();await ev('postFlight.step(6)');result.mid=await ev(situation);
+   await resume();result.restored=await ev(situation);assert.deepEqual(result.restored,result.mid);
+   result.arrivals=[];
+   for(const delay of [9,34,59]){
+    const relative=await ev("p.mission.bounty.support.elapsed-p.mission.bounty.reliefAt");
+    await ev('postFlight.step('+Math.max(0,delay-relative+.04)+')');
+    const sample=await ev(situation);result.arrivals.push(sample);
+    const index=result.arrivals.length-1;assert.equal(sample.joined[index],result.release.reliefAt+delay);
+   }
+   await photo('employer-flights');await resume();
+   while(await ev('!p.mission.terminalClosing')&&result.kills.length<24)result.kills.push(await fire("world.find(e=>!e.dead&&e.bountySlot!=null)"));
   }
   if(type==='reserve'){
    result.staging='Equipped Eagle, long-range approach shortened to 2.55 km and a 130 m firing bearing before each attack. The contract desk, F2, weapons, enemy flight, Continue and payment run in the compiled game.';

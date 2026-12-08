@@ -143,9 +143,11 @@ function terminalVignette(difficulty,roll,siteType){
   const branch=roll();
   return {type:branch<.5?'leader':branch<.75?'return':branch<.875?'destroy':'recover',backup:[]};
  }
- const reserve=roll()<.5,variant=ticket<40?roll()*7:7;
+ // Both edges of decision 297 lead to 244. CollectTreePaths tests child
+ // identity, so the main-battle wave-two flag is true on either path.
+ const variant=ticket<40?roll()*7:7;
  const backup=variant<4?[1]:variant<6?[60]:variant<7?[9,34,59]:[];
- return {type:'ships',reserve,backup};
+ return {type:'ships',reserve:true,backup};
 }
 
 // Matching the loader's three outcomes lets a resident retry only a failed
@@ -191,6 +193,14 @@ function terminalOffer(plan,usedZones,search){
     ally={count:1,rank:1,model:light[2]};
    }
    stage.terminalSupport={...ally,arrivals:vignette.backup};
+   // Both children of decision 298 are node 395. The backwards tree walk
+   // consequently sets continuous_reenforcements on the 60-second ship branch.
+   if(!platform&&vignette.backup[0]===60){
+    const late=terminalFormation(targetFaction,difficulty,roll);
+    if(!late)return;
+    stage.terminalLateFlight=late;
+    for(let i=0;i<late.count;i++)targets.push({enemyName:targetFaction+' relief '+(i+1),model:late.model});
+   }
    def.backup=true;
   }
   steps=[stage];def.bountySeed=key;
@@ -272,20 +282,77 @@ function residentMissionRestriction(job){
 // The employer's pilots use the regular flight, fitted gun and hull damage paths.
 // Arrival delays count from the first battle contact and are saved with that site.
 function updateTerminalSupport(st,s,dt){
- const spec=st.terminalSupport,m=p.mission;
+ const spec=st.terminalSupport;
  const support=s.support??={elapsed:0,ships:{}};
  const previous=support.elapsed;support.elapsed+=dt;
  for(let group=0;group<spec.arrivals.length;group++){
   if(support.elapsed<spec.arrivals[group]||dt>0&&previous>=spec.arrivals[group])continue;
-  for(let seat=0;seat<spec.count;seat++){
-   const slot=group*spec.count+seat,record=support.ships[slot];
-   if(record?.down||world.some(e=>!e.dead&&e.terminalSupportSlot===slot))continue;
-   const at=s.sites[st.leg],side=slot%2?-1:1;
-   const pos=record?.pos||V.add(at,[side*(620+100*seat),160*(seat%3),-1050-group*240]);
-   const e=makeEnemy(pos.slice(),true,slot,{enemyName:m.employer+' support '+(slot+1),model:spec.model});
-   Object.assign(e,{kind:'escort',faction:m.employer,terminalSupportSlot:slot,hullIndex:U.ships[spec.model]?spec.model:0},record);
+  spawnTerminalSupportGroup(st,s,group,false);
+ }
+}
+function spawnTerminalSupportGroup(st,s,group,formed){
+ const spec=st.terminalSupport,support=s.support,faction=p.mission.employer,at=s.sites[st.leg];
+ const entry=formed?terminalFlightEntry(at,support.entries,'friendly'+group,spec.count,faction):at;
+ for(let seat=0;seat<spec.count;seat++){
+  const slot=group*spec.count+seat,record=support.ships[slot];
+  if(record?.down||world.some(e=>!e.dead&&e.terminalSupportSlot===slot))continue;
+  const side=slot%2?-1:1;
+  const offset=formed?terminalFighterSeat(seat,faction):[side*(620+100*seat),160*(seat%3),-1050-group*240];
+  const pos=record?.pos||V.add(entry,offset),e=makeEnemy(pos.slice(),true,slot,{enemyName:faction+' support '+(slot+1),model:spec.model});
+  if(formed&&!record){
+   const nose=terminalFlightOffset([0,0,-1]);
+   e.yaw=Math.atan2(nose[0],nose[2]);
+  }
+  Object.assign(e,{kind:'escort',faction,terminalSupportSlot:slot,hullIndex:U.ships[spec.model]?spec.model:0},record);
+ }
+}
+function terminalAssistedBattle(st){
+ return p.mission?.def.terminalType==='ships'&&!!st.terminalSupport;
+}
+// Leaf 291 stores an ordered chain. Mode 1 is absolute from battle entry,
+// mode 2 runs from the previous group's actual appearance, and mode 3 counts
+// surviving enemies. All-dead can advance the next group while work remains.
+function updateTerminalFleet(st,s,dt,restoring=false){
+ const spec=st.terminalSupport,support=s.support??={elapsed:0,ships:{}};
+ support.entries??={};
+ if(!support.joined){
+  support.joined=[];
+  // Older active contracts used absolute times. A group already issued in
+  // that pilot's world keeps its losses, identities and nominal entry time.
+  if(restoring)for(const [i,at] of spec.arrivals.entries()){
+   if(at<=support.elapsed||Object.keys(support.ships).some(k=>Math.floor(Number(k)/spec.count)===i))support.joined[i]=at;
   }
  }
+ if(restoring)for(let i=0;i<support.joined.length;i++){
+  if(support.joined[i]!=null)spawnTerminalSupportGroup(st,s,i,true);
+ }
+ support.elapsed+=dt;
+ const arrival=spec.arrivals[0],now=support.elapsed;
+ const living=world.some(e=>!e.dead&&e.bountyLeg===st.leg);
+ if(!living&&(!st.reserve||s.relief))return null;
+ function join(group,time){
+  if(support.joined[group]!=null||time>now)return;
+  spawnTerminalSupportGroup(st,s,group,true);
+  support.joined[group]=time;
+ }
+ // First group is hostile. The one-second ally precedes the hostile reserve;
+ // if the first enemy flight is wiped out early, the required reserve still
+ // waits for the ally's arrival, and its all-dead trigger releases both.
+ if(arrival===1)join(0,living?1:Math.min(1,now));
+ let lead=null;
+ if(arrival!==1||support.joined[0]!=null)lead=admitTerminalReserve(st,s);
+ if(arrival===60)join(0,60);
+ if(spec.arrivals.length===3){
+  if(!st.reserve||s.relief)join(0,(s.reliefAt||0)+9);
+  for(let i=1;i<3;i++)if(support.joined[i-1]!=null)join(i,support.joined[i-1]+25);
+ }
+ // This last hostile group is optional until it actually appears; the flag
+ // on each spawned ship makes it a live objective thereafter.
+ if(st.terminalLateFlight&&!s.lateArrived&&support.joined[0]!=null&&now>=support.joined[0]+240){
+  s.lateArrived=true;lead=spawnBountyWing(st,s,'late');
+  notify('Hostile reinforcement flight · '+st.terminalLateFlight.count+' contacts');
+ }
+ return lead;
 }
 function saveTerminalSupport(s){
  if(!s.support)return;
@@ -360,7 +427,8 @@ function restoreTerminalSite(m){
  for(const q of [...Object.values(s.ships||{}),...Object.values(s.support?.ships||{}),...(s.cases||[]),...Object.values(s.looseCases||{}),s.pod]){
   if(q?.pos)q.pos=shift(q.pos);
  }
- for(const field of ['firstEntry','reliefEntry','dropAt','drumAt','release','exit'])if(Array.isArray(s[field]))s[field]=shift(s[field]);
+ for(const field of ['firstEntry','reliefEntry','lateEntry','dropAt','drumAt','release','exit'])if(Array.isArray(s[field]))s[field]=shift(s[field]);
+ if(s.support?.entries)for(const key of Object.keys(s.support.entries))s.support.entries[key]=shift(s.support.entries[key]);
  flight.pos=shift(flight.pos);
 }
 function terminalFlightSites(def,seed,count){

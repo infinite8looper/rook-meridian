@@ -73,7 +73,7 @@ test('delayed employer backup joins the physical battle, fires at a marked enemy
  run(`updateBounty(.002);const friend=helper();const second=world.find(e=>!e.dead&&e.terminalSupportSlot===1);
  if(second)destroyShip(second,false);
  friend.shield=0;hurt(friend,9,9,"laser",false);const savedHp=friend.health;
- friend.pos=V.add(foe.pos,[0,0,-125]);
+ friend.pos=V.add(foe.pos,V.mul(V.unit(terminalFlightOffset([0,0,-1])),125));
  const dir=V.unit(V.sub(foe.pos,friend.pos));
  friend.yaw=Math.atan2(dir[0],dir[2]);friend.pitch=Math.asin(dir[1]);
  friend.fire=0;const shell0=bolts.length;
@@ -267,4 +267,95 @@ test('a signed eight-ship Junker roster uses the CSV seats and preserves its eig
  const reserveMatches=matches(wing().slice(1)),all=wing().map(e=>[e.bountySlot,e.pos,e.yaw,e.name]);
  save();doAction('slot:classic');`);
  assert.ok(run("firstMatches&&reserveMatches&&wing().length===9&&JSON.stringify(wing().map(e=>[e.bountySlot,e.pos,e.yaw,e.name]))===JSON.stringify(all)"));
+});
+
+function assistedFlight(firstDelay){
+ const g=terminal();
+ g.run(`const picked=findPosting(j=>j.terminalType==='ships'&&j.system===p.system&&j.steps[0].reserve&&j.steps[0].terminalSupport?.arrivals[0]===${firstDelay});
+ signPosting(picked);flight.pos=obj().pos.slice();updateBounty(.02);
+ const st=step(),state=()=>p.mission.bounty,first=()=>world.filter(e=>!e.dead&&e.bountySlot<st.wing);
+ const escortSeats=()=>world.filter(e=>!e.dead&&e.terminalSupportSlot!=null).sort((a,b)=>a.terminalSupportSlot-b.terminalSupportSlot);
+ const enemies=()=>world.filter(e=>!e.dead&&e.bountyLeg===0);
+ const leaveOne=()=>{for(const e of first().slice(1))destroyShip(e,false)};
+ const resumePilot=()=>{save();doAction('slot:classic')};`);
+ return g;
+}
+test('one-second employer group precedes the reserve even after a pre-arrival kill, with an all-dead shortcut',()=>{
+ for(const wipe of [false,true]){
+  const {run}=assistedFlight(1);
+  run("updateBounty(.23);leaveOne()");
+  assert.ok(run("!state().relief&&escortSeats().length===0&&first().length===1"));
+  run("resumePilot()");
+  if(wipe)run("destroyShip(first()[0],false)");
+  else{
+   run("updateBounty(.769)");assert.ok(run("!state().relief&&escortSeats().length===0"));
+   run("updateBounty(.002)");
+  }
+  assert.ok(run("state().relief&&escortSeats().length===st.terminalSupport.count&&enemies().some(e=>e.bountySlot===st.wing)"));
+  assert.equal(run("state().support.joined[0]"),wipe?.23:1);
+ }
+});
+test('three employer flights arm relative to actual reserve arrival and preserve each real timestamp',()=>{
+ const {run}=assistedFlight(9);
+ run("updateBounty(45);const oldCount=first().length;leaveOne()");
+ assert.ok(run("oldCount>=2&&state().reliefAt===45&&!escortSeats().length"));
+ run("updateBounty(8.999);resumePilot()");assert.ok(run("!escortSeats().length"));
+ run("updateBounty(.002);destroyShip(escortSeats()[0],false);updateBounty(24.998);resumePilot()");
+ assert.ok(run("state().support.joined.length===1&&state().support.joined[0]===54&&!escortSeats().some(e=>e.terminalSupportSlot===0)"));
+ run("updateBounty(.002);updateBounty(25);resumePilot()");
+ assert.ok(run("JSON.stringify(state().support.joined)==='[54,79,104]'&&escortSeats().length===3*st.terminalSupport.count-1"));
+});
+test('absolute 60-second ally arms one optional hostile flight at +240; clear early or finish the late hostiles',()=>{
+ for(const early of [false,true]){
+  const {run}=assistedFlight(60);
+  run("updateBounty(59.999);resumePilot()");assert.ok(run("!escortSeats().length&&!state().relief"));
+  run("updateBounty(.002);const extra=st.terminalLateFlight.count;updateBounty(239.998);resumePilot()");
+  assert.ok(run("escortSeats().length===st.terminalSupport.count&&!state().lateArrived"));
+  if(early){
+   run("leaveOne();for(const e of enemies())destroyShip(e,false)");
+   assert.ok(run("p.mission.terminalClosing&&!state().lateArrived"));
+  }else{
+   run("updateBounty(.002);const last=()=>enemies().filter(e=>e.bountySlot>=st.wing+st.reserve);const ids=last().map(e=>e.bountyRegistry);leaveOne();resumePilot()");
+   assert.ok(run("state().lateArrived&&!state().relief&&last().length===extra&&JSON.stringify(last().map(e=>e.bountyRegistry))===JSON.stringify(ids)"));
+   run("for(const e of last())destroyShip(e,false)");
+   assert.ok(run("state().relief&&enemies().length===st.reserve+1&&!p.mission.terminalClosing"));
+   run("for(const e of enemies())destroyShip(e,false)");
+   assert.ok(run("p.mission.terminalClosing"));
+  }
+ }
+});
+
+test('an already-issued legacy employer flight retains its casualties and arms its own next group on Continue',()=>{
+ const {run}=assistedFlight(9);
+ run(`save();const old=JSON.parse(localStorage.getItem(slotKey('classic')));
+ const support=old.mission.bounty.support;delete support.joined;delete support.entries;support.elapsed=32.25;
+ support.ships[0]={down:true};
+ const member=[1234,270,440];if(st.terminalSupport.count>1)support.ships[1]={pos:member,health:71};
+ localStorage.setItem(slotKey('classic'),JSON.stringify(old));doAction('slot:classic');`);
+ assert.ok(run("!state().relief&&JSON.stringify(state().support.joined)==='[9]'&&!escortSeats().some(e=>e.terminalSupportSlot===0)"));
+ assert.ok(run("st.terminalSupport.count===1||dist(escortSeats().find(e=>e.terminalSupportSlot===1).pos,member)===0"));
+ run("updateBounty(1.751);resumePilot()");
+ assert.ok(run("!state().relief&&JSON.stringify(state().support.joined)==='[9,34]'&&escortSeats().some(e=>e.terminalSupportSlot===st.terminalSupport.count)"));
+});
+
+test('every fresh clearing branch draws two groups and retains the four-to-two-to-one support split',()=>{
+ const {run}=terminal();
+ const rows=JSON.parse(run(`JSON.stringify([.45,.85].map(leaf=>Array.from({length:7},(_,i)=>{
+  const dice=[leaf,(i+.5)/7],v=terminalVignette(.1,()=>dice.shift(),'field');return [v.reserve,v.backup];
+ })))`));
+ assert.deepEqual(rows[0],[[1],[1],[1],[1],[60],[60],[9,34,59]].map(times=>[true,times]));
+ assert.ok(rows[1].every(([reserve,times])=>reserve&&times.length===0));
+});
+
+test('a pre-upgrade signed single-wave job closes on its original roster without growing a reserve or a late flight',()=>{
+ const {run}=assistedFlight(60);
+ run(`save();const signed=JSON.parse(localStorage.getItem(slotKey('classic')));
+ const stage=signed.mission.def.steps[signed.mission.step];
+ stage.reserve=0;stage.terminalTargets.length=stage.wing;delete stage.terminalLateFlight;
+ delete signed.mission.bounty.support.joined;delete signed.mission.bounty.support.entries;
+ localStorage.setItem(slotKey('classic'),JSON.stringify(signed));doAction('slot:classic');
+ updateBounty(301);const old=first().length;
+ for(const e of first())destroyShip(e,false);`);
+ assert.ok(run("old===stage.wing&&p.mission.terminalClosing&&!state().relief&&!state().lateArrived"));
+ run("const starting=p.credits;updateRadio(5.002);");assert.ok(run("!p.mission&&p.credits===starting+picked.job.reward"));
 });
