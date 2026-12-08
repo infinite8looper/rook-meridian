@@ -80,10 +80,13 @@ function standingText(value){
  return (rounded>0?'+':'')+rounded;
 }
 function reputationBody(){
- return knownFactionStandings().map(([name,value])=>{
+ const rows=knownFactionStandings().map(([name,value])=>{
   const band=factionDisposition(value),width=Math.min(100,Math.abs(value))/2;
-  return '<div class="equiprow faction-row"><div><b>'+esc(name)+'</b><div class="small">'+standingText(value)+' · '+band+'</div><div class="standing-meter" aria-hidden="true"><i class="'+(value<0?'loss':'gain')+'" style="width:'+width+'%"></i></div><details class="faction-links"><summary>Faction relationships</summary><div class="small">Allies: '+esc(factionAllies(name).join(', ')||'None recorded')+'<br>Rivals: '+esc(factionRivals(name).join(', ')||'None recorded')+'</div></details></div></div>';
+  return '<details class="faction-row faction-links"><summary><b>'+esc(name)+'</b><span class="small">'+standingText(value)+' · '+band+'</span>'+
+   '<span class="standing-meter" aria-hidden="true"><i class="'+(value<0?'loss':'gain')+'" style="width:'+width+'%"></i></span></summary>'+
+   '<div class="small">Allies: '+esc(factionAllies(name).join(', ')||'None recorded')+'<br>Rivals: '+esc(factionRivals(name).join(', ')||'None recorded')+'</div></details>';
  }).join('');
+ return '<section class="section faction-register"><h2>Faction standings</h2>'+rows+'</section>';
 }
 
 function dockingAllowed(port){if(port?.veil19Miner!=null&&!veil19MinerAdmits(port,ship().mooring))return false;if(isFragmentDock(port)&&!port.rift5Docks&&ship().mooring==='large')return false;if(guildMoor(port))return !!ship().mooring&&!isHostile(port);if(port?.veilPicketed||port?.gasGiant||port?.uninhabited)return false;if(!port||!['planet','station'].includes(port.kind))return true;

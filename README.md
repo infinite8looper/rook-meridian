@@ -1378,7 +1378,11 @@ This is an actively developed prototype. Full campaign playthroughs, detailed ga
 
 The source repository includes an MIT license. Embedded font notices are retained in `assets/FONT-LICENSES.txt`. Freelancer is the reference game, developed by Digital Anvil and published by Microsoft; Rook Meridian is an independent project.
 
-Faction standings now respond to ship losses, contracts, customs and broker settlements, with linked ally/rival consequences. The pilot log lists known relationships. The current empathy weights are provisional; the complete original faction matrix remains on the parity checklist. Ambient ships now cease fire at neutral standing, support you at friendly standing, and attack at hostile standing. Mission enemies keep their scripted hostility.
+A new Hollow Choir pilot knows the Concord Police. Within 2.5 km, the scanner can identify another ship’s faction. Open the **Pilot log** to see who will defend you, who will fire, and how much goodwill you have left before a port denies clearance. All 55 original faction standings and their one-hop consequences drive the campaign. In a station **Bar**, open **View local offers** for introductions. The price depends on your standing. Buying an introduction raises it to +60 and also changes how the faction’s allies and rivals see you.
+
+| Pilot log after a flight through Meridian traffic | A broker’s offers at Hearth |
+| --- | --- |
+| ![Pilot log showing factions encountered by the ship’s scanner and their standing meters](https://infinite8looper.github.io/rook-meridian/previews/meridian-faction-log.webp) | ![Credits quoted for local faction introductions in the Hearth bar](https://infinite8looper.github.io/rook-meridian/previews/hearth-broker-introductions.webp) |
 
 The Hollow Choir awards ranks for story assignments and independent earnings. In the last four assignments, story rank holds at 17 until the homecoming. After the campaign, rank follows net worth up to the original rank 38 at 2,409,599 credits. Two expansion ranks extend that progression. Spending credits or losing cargo leaves the highest earned rank intact. Dealers show rank and faction-standing requirements for new equipment, and dispatch checks rank and employer standing before accepting a job. Existing equipment remains available for refitting. The 31 original hulls use their individual pilot ranks. All 80 original ship-and-yard combinations are available, including the Needlefish at Liverpool Border Station. Hardware prices, commodity markets and equipment valuation are still being audited.
 

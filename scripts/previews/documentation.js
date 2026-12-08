@@ -1,6 +1,23 @@
 // These pilots run inside the browser capture tab. All drawing and HUD updates
 // belong to the shipped game. No screenshot pixels are inputs to these recipes.
 function documentationPreview(scene,pointShip){
+ if(scene.factionLog){
+  p=newPilot('classic');spawnLocal();enterFlight();updateEnvironment(0);updateDiscoveries();openPage('log');
+  const rows=ui.querySelectorAll('.faction-row');
+  if(rows.length<2||!rows[0].querySelector('.standing-meter'))throw Error('Pilot log missed the factions on the launch scanner');
+  rows[0].querySelector('summary').click();
+  ui.querySelector('.faction-register').scrollIntoView({block:'start'});return ()=>{};
+ }
+ if(scene.broker){
+  p=newPilot('classic');p.port=scene.port;p.credits=150000;spawnLocal();stationPage('concourse');
+  const bar=ui.querySelector('[data-action="dock:bar"]');if(!bar)throw Error('Station bar unavailable');
+  bar.click();
+  const offer=ui.querySelector('[data-action="reconcile:Liberty%20Rogues"]');
+  if(!offer||offer.disabled||!offer.closest('details'))throw Error('Hearth broker unavailable');
+  offer.closest('details').querySelector('summary').click();
+  if(!offer.getClientRects().length||!offer.textContent.includes(num(reconciliationCost('Liberty Rogues'))))throw Error('Local introduction quote failed');
+  offer.closest('.section').scrollIntoView({block:'start'});return ()=>{};
+ }
  if(scene.hearthBar){
   p=newPilot('classic');spawnLocal();beginHearthRecruitment();
   const actions={entrance:0,counter:1,aisle:2,booth:4}[scene.hearthBar];
