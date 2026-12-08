@@ -68,24 +68,33 @@ export async function captureCopperfieldWake(evaluate,send,dir){
  try{
   await evaluate('drawWakeReview(null);true');
   await shot('wake-off.png');
+  await evaluate('wakeReviewScene.boat.bowWave=false;drawWakeReview(wakeReviewSlopes);true');
+  await shot('bow-off.png');
  }finally{
-  await evaluate('drawWakeReview(wakeReviewSlopes);true');
+  await evaluate('wakeReviewScene.boat.bowWave=true;drawWakeReview(wakeReviewSlopes);true');
  }
 }
 
-export function verifyCopperfieldWake(movie,dir){
- // Six seconds into the 1280 × 800 watch, the tug has just passed this patch.
- // Compare the encoded frame to both stills only where the effect was visible.
+function verifyWaterlinePatch(movie,dir,rect,off,minimum,label){
+ // Compare the same game time to both stills only where the effect was visible.
  function waterline(file,time){
   return execFileSync('ffmpeg',['-nostdin','-v','error',...(time?['-ss',String(time)]:[]),'-i',file,
-   '-frames:v','1','-vf','crop=320:52:800:470','-pix_fmt','gray','-f','rawvideo','pipe:1'],{timeout:30000});
+   '-frames:v','1','-vf','crop='+rect,'-pix_fmt','gray','-f','rawvideo','pipe:1'],{timeout:30000});
  }
- const wet=waterline(path.join(dir,'wake-on.png')),dry=waterline(path.join(dir,'wake-off.png')),film=waterline(movie,6);
+ const wet=waterline(path.join(dir,'wake-on.png')),dry=waterline(path.join(dir,off)),film=waterline(movie,6);
  let visible=0,wetError=0,dryError=0;
  for(let i=0;i<wet.length;i++){
   if(Math.abs(wet[i]-dry[i])<5)continue;
   visible++;wetError+=Math.abs(film[i]-wet[i]);dryError+=Math.abs(film[i]-dry[i]);
  }
- if(visible<100||wetError>=dryError)throw Error('Missing tug refraction in encoded footage: '+visible+' pixels, error with wake '+wetError+', without '+dryError);
+ if(visible<minimum||wetError>=dryError)throw Error('Missing '+label+' in encoded footage: '+visible+' pixels, error enabled '+wetError+', disabled '+dryError);
  return visible;
+}
+
+export function verifyCopperfieldWake(movie,dir){
+ return verifyWaterlinePatch(movie,dir,'320:52:800:470','wake-off.png',100,'tug wake refraction');
+}
+
+export function verifyCopperfieldBow(movie,dir){
+ return verifyWaterlinePatch(movie,dir,'112:44:572:490','bow-off.png',25,'breaking bow wave');
 }

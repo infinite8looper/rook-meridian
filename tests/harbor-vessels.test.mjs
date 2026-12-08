@@ -91,3 +91,40 @@ test('Copperfield wake slopes follow the stern, spread after passage and vanish 
  assert.ok(result.fresh>0&&result.spreading>result.fresh);
  assert.ok(result.replay&&result.cleared);
 });
+
+test('Copperfield bow bends the water beside the forward hull and sheds foam that lags behind',()=>{
+ const {run}=game();
+ const measured=run(`(()=>{
+  const profile=portAtmospheres.industrial,b={...profile.boat,phase:0},t=47.06;
+  const w={x:0,y:190,width:1040,height:76,sx:1,sy:1,pw:1040,survey:profile.waterSurvey,phase:.4};
+  const wake=w.wake=prepareHarborWake(w,b);
+  function slopes(time){
+   wake.active=false;wake.data.fill(128);addHarborBowWave(w,time);return wake.data.slice();
+  }
+  const field=slopes(t),contact=harborBowContact(b,t,w);
+  const near=field.some(v=>v>140),far=field.some(v=>v<116);
+  const bounded=field.every((v,i)=>{
+   if(v===128)return true;
+   const x=(Math.floor(i/2)%wake.width+.5)*w.width/wake.width;
+   const aft=contact.dir*(contact.x-x)/contact.pose.size;
+   return aft>=-1.7&&aft<=contact.run;
+  });
+  function foam(time){
+   const crests=[];
+   let start;
+   const ctx={save(){},restore(){},beginPath(){},moveTo(x){start=x},lineTo(){},quadraticCurveTo(){crests.push(start)},stroke(){}};
+   paintHarborBowFoam(ctx,b,time,w);return crests;
+  }
+  const first=foam(t),later=foam(t+.1),laterBow=harborBowContact(b,t+.1,w);
+  const lag=Math.abs(later[4]-first[4])/Math.abs(laterBow.x-contact.x);
+  const stopped={...b,route:b.route.map(([x,y])=>[0,y])};
+  slopes(t+2);const restored=slopes(t);
+  return {near,far,bounded,lag,packets:first.length,
+   replay:field.every((v,i)=>v===restored[i])&&first.join()===foam(t).join(),
+   resting:harborBowContact(stopped,t,w)===null,
+   quiet:slopes(b.period*.95).every(v=>v===128)&&!wake.active&&foam(b.period*.95).length===0};
+ })()`);
+ assert.ok(measured.near&&measured.far&&measured.bounded);
+ assert.ok(measured.packets>=8&&measured.lag<.2);
+ assert.ok(measured.replay&&measured.resting&&measured.quiet);
+});

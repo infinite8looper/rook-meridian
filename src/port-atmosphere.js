@@ -19,7 +19,7 @@ const portAtmospheres={
  boat:{outline:[[686,218],[695,214],[701,213],[702,204],[704,202],[705,199],[706,201],[706,204],[711,204],[712,196],[716,193],[721,193],[721,179],[722,177],[723,193],[729,193],[733,194],[735,194],[735,183],[736,181.8],[743,181.8],[744,184],[744,201],[755,204],[755,209],[769,209],[771,213],[769,218],[757,222],[735,226],[715,228.5],[694,226],[688,223]],
   waterline:[[686.5,220],[689,225],[695,226.7],[707,228],[716,228.5],[725,228.1],[735,226.4],[748,224.4],[758,222.6],[766,220.3],[769,217.7]],
   anchor:[729,226.5],stern:[769,217.5],bow:[687,223],route:[[1140,210],[844,216],[232,238],[-114,249]],
-  horizon:148,scale:.97,period:130,crossing:.72,bowDirection:-1,plane:.26,stack:[739,182],wakeRefraction:true,
+  horizon:148,scale:.97,period:130,crossing:.72,bowDirection:-1,plane:.26,stack:[739,182],wakeRefraction:true,bowWave:true,
   foreground:[[[0,176],[63,177],[66,224],[80,232],[78,263],[0,261]],[[95,157],[97,157],[97,247],[95,247]],
    [[929,347],[929,272],[936,245],[945,244],[953,240],[960,236],[970,237],[978,239],[985,233],[992,236],[1002,245],[1012,247],[1027,240],[1040,237],[1040,347]],
    [[945,245],[946,223],[949,220],[952,221],[953,244],[950,244],[949.5,223],[948,224],[947.5,245]],
@@ -209,6 +209,67 @@ function harborHullDepth(b,x){
  }
  return line[line.length-1][1];
 }
+// The surveyed channel has no mean current. Measure speed through that water
+// in projected hull lengths per second; bobbing at anchor creates no bow wash.
+function harborBowContact(b,time,water){
+ const pose=harborVesselPose(b,time,water),previous=harborVesselPose(b,time-.125);
+ if(!pose||!previous)return null;
+ const dir=b.bowDirection,length=Math.abs(b.bow[0]-b.stern[0]);
+ const speed=8*(pose.x-previous.x)*dir/(length*pose.size);
+ if(speed<=0)return null;
+ const [x,y]=harborWaterline(b,pose,b.bow),wave=[0,0,0];
+ portWaterWave(x,y,time,water.survey,water.pw*.5,water.phase,wave);
+ const pressure=clamp(speed/.20,0,1.35);
+ return {pose,x,y,dir,strength:pressure*clamp(.84+.30*wave[2],.45,1.18),run:length*(.11+.18*pressure)};
+}
+function harborBowShoulder(b,contact,aft){
+ const {pose,dir}=contact,along=Math.max(0,aft-1.7);
+ const x=contact.x+dir*(1.7-aft)*pose.size;
+ const hullX=b.bow[0]-dir*along,keel=harborWaterline(b,pose,[hullX,harborHullDepth(b,hullX)]);
+ const axis=contact.y+(x-contact.x)*pose.slope;
+ const spread=Math.max(0,keel[1]-axis)+pose.size*b.plane*Math.sqrt(aft)*1.8;
+ return {x,axis,spread};
+}
+// A piece of foam starts beside the shoulder that shed it. Carry a little
+// of the vessel's momentum at birth, then let it drift out into the water.
+function paintHarborBowFoam(g,b,time,water){
+ const rate=4,last=Math.floor(time*rate);
+ g.save();g.lineCap='round';
+ // Small pieces of the pressure ridge break as incoming crests meet it. Its
+ // shape follows the hull, while the patches of white travel along its face.
+ const current=harborBowContact(b,time,water);
+ if(current){
+  const wave=[0,0,0],end=current.run*.82;
+  for(let aft=.8;aft<end;aft+=1.5){
+   const start=harborBowShoulder(b,current,aft),y=start.axis+start.spread;
+   portWaterWave(start.x,y,time,water.survey,water.pw*.5,water.phase,wave);
+   const ripple=.5+.5*Math.cos(aft*1.1-time*6+wave[1]*.5);
+   const breaking=clamp((.41+.35*wave[2]+.6*ripple)*current.strength-.24,0,.85);
+   const alpha=breaking*smoothStep(clamp((end-aft)/(end*.48),0,1));
+   if(alpha<.04)continue;
+   const next=harborBowShoulder(b,current,aft+1.5);
+   g.strokeStyle='rgba(226,226,205,'+alpha+')';g.lineWidth=current.pose.size*(.65+.75*breaking);
+   g.beginPath();g.moveTo(start.x,y);g.lineTo(next.x,next.axis+next.spread);g.stroke();
+  }
+ }
+ for(let n=last-10;n<=last;n++){
+  const born=n/rate,age=time-born,contact=harborBowContact(b,born,water);
+  if(!contact)continue;
+  const {pose,dir,strength,run}=contact,size=pose.size;
+  const salt=Math.sin(n*7.59),along=run*(.18+.10*salt);
+  const shoulder=harborBowShoulder(b,contact,along+1.7);
+  const outward=1.4+(2.5+.7*salt)*age,entrained=1-Math.exp(-age*2);
+  const x=shoulder.x+dir*size*2.6*entrained;
+  const y=shoulder.axis+shoulder.spread+size*(outward*b.plane+.32*Math.sin(age*2.6+n));
+  const fade=strength*Math.min(1,age*8)*Math.exp(-age*1.4)*Math.min(1,Math.max(0,2.5-age)*3);
+  if(fade<=0)continue;
+  const span=size*(1.1+age*2.3)*(.87+.13*salt);
+  g.strokeStyle='rgba(225,224,200,'+Math.min(.72,.7*fade)+')';g.lineWidth=size*(.65+.22*entrained);
+  g.beginPath();g.moveTo(x,y);
+  g.quadraticCurveTo(x-dir*span*.35,y+size*.65,x-dir*span,y+size*(.4+.4*salt));g.stroke();
+ }
+ g.restore();
+}
 function prepareHarborMirror(b,tile,sx,sy){
  // Each column turns over where that section of the hull actually meets the
  // water. The high prow and the low belly have different reflection origins.
@@ -309,11 +370,11 @@ function paintHarborReflection(g,b,p,t,sx,sy,water){
   g.drawImage(mirror.sheet,0,row,mirror.sheet.width,h,left+drift,y,width,h/sy);
  }
  g.restore();
- const a=harborWaterline(b,p,b.bow);
  g.strokeStyle='rgba(24,37,37,.36)';g.lineWidth=p.size*.92;g.beginPath();
  b.waterline.forEach((point,i)=>{const [x,y]=harborWaterline(b,p,point);if(i)g.lineTo(x,y+.4*p.size);else g.moveTo(x,y+.4*p.size)});
  g.stroke();
- const dir=b.bowDirection;
+ if(b.bowWave)return;
+ const a=harborWaterline(b,p,b.bow),dir=b.bowDirection;
  g.strokeStyle='rgba(226,226,205,.49)';g.lineWidth=.86*p.size;g.beginPath();g.moveTo(a[0]+dir*p.size,a[1]);
  g.quadraticCurveTo(a[0]+dir*p.size,a[1]+2*p.size,a[0]-dir*7*p.size,a[1]+2.5*p.size);g.stroke();
 }
@@ -329,6 +390,7 @@ function paintHarborVessel(scene,time,g){
   paintHarborCastShadow(ink,scene.water,vertices);
  }
  if(p)paintHarborReflection(ink,b,p,time,sx,sy,scene.water);
+ if(b.bowWave&&scene.water)paintHarborBowFoam(ink,b,time,scene.water);
  paintHarborWake(ink,b,time,p,scene.water);ink.restore();
  if(scene.water){
   const water=scene.water;ink.save();ink.globalCompositeOperation='destination-in';

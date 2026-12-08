@@ -170,6 +170,35 @@ function updateHarborWake(w,time){
   newer={x,y,size:pose.size};
  }
 }
+// Bend the two faces of the attached bow wave into the same slope texture as
+// the older stern wake. Only visit cells beside the forward part of the hull.
+function addHarborBowWave(w,time){
+ const {width,height,data,boat}=w.wake,contact=harborBowContact(boat,time,w);
+ if(!contact)return;
+ const {pose,dir,strength,run}=contact,size=pose.size;
+ const left=w.x/w.sx,top=w.y/w.sy,dx=w.width/(w.sx*width),dy=w.height/(w.sy*height);
+ const nose=contact.x+dir*1.7*size,end=contact.x-dir*run*size;
+ const first=Math.max(0,Math.floor((Math.min(nose,end)-left)/dx));
+ const last=Math.min(width,Math.ceil((Math.max(nose,end)-left)/dx));
+ for(let col=first;col<last;col++){
+  const x=left+(col+.5)*dx,aft=dir*(nose-x)/size;
+  if(aft<=0)continue;
+  const {axis,spread}=harborBowShoulder(boat,contact,aft);
+  const feather=size*(.8+.035*aft);
+  const gain=strength*Math.min(1,aft/2)*smoothStep(clamp((run+1.7-aft)/(.65*run),0,1));
+  const edge=spread+3*feather;
+  const start=Math.max(0,Math.floor((axis-edge-top)/dy)),stop=Math.min(height,Math.ceil((axis+edge-top)/dy));
+  for(let row=start;row<stop;row++){
+   const cross=top+(row+.5)*dy-axis,u=(Math.abs(cross)-spread)/feather;
+   if(Math.abs(u)>=3)continue;
+   const slope=gain*2.3*u*Math.exp(-u*u);
+   const i=2*(col+row*width);
+   data[i]=clamp(data[i]+Math.round(70*dir*slope),0,255);
+   data[i+1]=clamp(data[i+1]+Math.round(124*Math.sign(cross)*slope),0,255);
+   w.wake.active=true;
+  }
+ }
+}
 function sampleHarborWake(w,col,row,field){
  const wake=w.wake;if(!wake?.active)return;
  const x=clamp((col+.5)*wake.width/w.width-.5,0,wake.width-1);
@@ -284,7 +313,10 @@ function openPortWaterGPU(){
  return {canvas,gl,uniforms,textures};
 }
 function paintPortWater(w,time){
- if(w.wake)updateHarborWake(w,time);
+ if(w.wake){
+  updateHarborWake(w,time);
+  if(w.wake.boat.bowWave)addHarborBowWave(w,time);
+ }
  for(let j=0;j<w.lamps.length;j++)w.dark[j]=portWindowDarkness(w.lamps[j],Math.floor(time*12+1e-7)/12);
  if(renderer?.gl&&portWaterGPU===undefined)portWaterGPU=openPortWaterGPU();
  const pass=renderer?.gl&&portWaterGPU;
