@@ -7,8 +7,12 @@ const portAtmospheres={
   ['leaves',[[222,209],[238,194],[263,192],[283,206],[285,222],[254,235],[227,229]]],
   ['leaves',[[0,196],[15,181],[44,190],[53,209],[27,236],[0,234]]]
  ],windows:[[626,142,5,3],[665,143,5,4],[684,143,7,4],[704,143,5,5],[731,153,4,4],[602,174,5,4],[635,175,4,4],[684,179,5,3],[83,249,5,5],[99,249,5,5]],
- boat:{outline:[[707,307],[717,306],[718,294],[735,294],[735,288],[739,287],[741,294],[757,294],[762,297],[766,307],[777,309],[773,314],[765,316],[719,316],[708,313]],
-  anchor:[740,315],stern:[709,312.8],bow:[775,313],route:[[-150,334],[190,341],[650,363],[1090,389]],
+ boat:{outline:[[695,307],[708.7,307.2],[718,308.3],[718.3,295],[717.7,294.7],[719,293.4],[721.3,293.1],[721.4,282.2],[722.2,282.2],[722.4,293],[730,292.8],[730.6,285.8],[731.2,285.6],[730.8,292.8],[737.7,292.8],[737.7,289.8],[735.8,288.8],[736,288.1],[737.8,288.7],[738.1,284.6],[738.8,284.8],[739.1,287.2],[743,287.1],[743.3,287.8],[739.4,288.4],[739.5,292.7],[745.8,292.7],[746.3,290.4],[747.4,290.1],[748.9,291.7],[750.7,292.8],[760.6,293.2],[763.5,296],[761.6,296],[766.9,307.3],[768.1,307],[768.7,287.1],[769.4,286.9],[769.4,305.9],[774,305.4],[775.6,308],[778.6,308.4],[778.4,310.9],[776.7,312.3],[775.4,316.5],[773.7,317.3],[770.1,317.6],[732.3,317.3],[709.5,317.1],[701.1,316.5],[698.9,315.2],[697.5,312.6],[695.9,309.7]],
+  waterline:[[695,307.6],[696.2,310.7],[698.9,315.2],[701.1,316.5],[709.5,317.1],[732.3,317.3],[770.1,317.6],[773.7,317.3],[775.4,316.5],[776.6,312.8],[778.4,310.6]],
+  // The painted stern sits behind a mooring post. Neighboring hull spans
+  // supply the hidden metal on the travelling sister ship.
+  hiddenPlating:[702.4,707.9,708.6],
+  anchor:[740,317.4],stern:[698.9,315.2],bow:[776.6,312.8],route:[[-150,334],[190,341],[650,363],[1090,389]],
   horizon:275,scale:.61,period:104,crossing:.69,bowDirection:1,plane:.29}},
  industrial:{size:[1040,347],regions:[
   ['smoke',[[222,31],[222,16],[230,6],[243,0],[261,0],[246,17],[231,29]]],
@@ -17,6 +21,7 @@ const portAtmospheres={
   ['smoke',[[583,72],[579,65],[590,54],[612,41],[639,43],[616,62],[598,72]]]
  ],windows:[[25,68,3,5],[38,80,3,5],[48,80,3,4],[63,82,3,4],[108,90,3,4],[127,89,3,4],[153,103,4,4],[166,103,4,4],[194,102,3,4],[398,101,4,4],[418,102,4,3],[442,167,3,3]],
  boat:{outline:[[686,218],[695,214],[701,213],[702,204],[704,202],[705,199],[706,201],[706,204],[711,204],[712,196],[716,193],[721,193],[721,179],[722,177],[723,193],[729,193],[733,194],[735,194],[735,183],[736,181.8],[743,181.8],[744,184],[744,201],[755,204],[755,209],[769,209],[771,213],[769,218],[757,222],[735,226],[715,228.5],[694,226],[688,223]],
+  waterline:[[686.5,220],[689,225],[695,226.7],[707,228],[716,228.5],[725,228.1],[735,226.4],[748,224.4],[758,222.6],[766,220.3],[769,217.7]],
   anchor:[729,226.5],stern:[769,217.5],bow:[687,223],route:[[1140,210],[844,216],[232,238],[-114,249]],
   horizon:148,scale:.97,period:130,crossing:.72,bowDirection:-1,plane:.26,stack:[739,182],
   foreground:[[[0,176],[63,177],[66,224],[80,232],[78,263],[0,261]],[[95,157],[97,157],[97,247],[95,247]],
@@ -62,10 +67,13 @@ function prepareAtmosphere(image,profile,seed){
  let boat=null,base=image;
  if(profile.boat){
   const b=profile.boat,tile=patch(b.outline),c=tile.ctx;
-  c.drawImage(image,-tile.x,-tile.y);c.globalCompositeOperation='destination-in';c.drawImage(tile.mask,0,0);
-  const shade=motionCanvas(tile.width,tile.height),shadow=shade.getContext('2d');
-  shadow.drawImage(tile.sheet,0,0);shadow.globalCompositeOperation='source-in';shadow.fillStyle='#172529';shadow.fillRect(0,0,tile.width,tile.height);
-  boat={...b,tile,shade,phase:rand()};
+  c.drawImage(image,-tile.x,-tile.y);
+  if(b.hiddenPlating){
+   const [left,right,patchX]=b.hiddenPlating,width=(right-left)*sx;
+   c.drawImage(image,patchX*sx,tile.y,width,tile.height,left*sx-tile.x,0,width,tile.height);
+  }
+  c.globalCompositeOperation='destination-in';c.drawImage(tile.mask,0,0);
+  boat={...b,tile,mirror:prepareHarborMirror(b,tile,sx,sy),phase:rand()};
   if(b.foreground)boat.front=b.foreground.map(poly=>{
    const part=patch(poly,.3*sx);part.ctx.drawImage(image,-part.x,-part.y);
    part.ctx.globalCompositeOperation='destination-in';part.ctx.drawImage(part.mask,0,0);return part;
@@ -164,7 +172,7 @@ function paintPortWeather(scene,time){
 }
 // Coordinates below use the source profile. Waterline depth above its horizon
 // determines apparent size, including the wake's foreshortened wave fronts.
-function harborVesselPose(b,time){
+function harborVesselPose(b,time,water){
  const phase=((time/b.period+b.phase)%1+1)%1;
  if(phase>=b.crossing)return null;
  const u=phase/b.crossing,v=1-u,w=[v*v*v,3*v*v*u,3*v*u*u,u*u*u];
@@ -172,16 +180,53 @@ function harborVesselPose(b,time){
  const x=coord(0),y=coord(1),size=b.scale*(y-b.horizon)/(b.anchor[1]-b.horizon);
  const slope=b.route.slice(1).reduce((sum,p,i)=>sum+[v*v,2*v*u,u*u][i]*(p[1]-b.route[i][1]),0)/
   b.route.slice(1).reduce((sum,p,i)=>sum+[v*v,2*v*u,u*u][i]*(p[0]-b.route[i][0]),0);
- return {x,y,size,slope};
+ const p={x,y,size,slope,pitch:0,cos:1,sin:0};
+ if(water){
+  const bow=harborWaterline(b,p,b.bow),stern=harborWaterline(b,p,b.stern),front=[],aft=[];
+  portWaterWave(...bow,time,water.survey,water.pw*.5,water.phase,front);
+  portWaterWave(...stern,time,water.survey,water.pw*.5,water.phase,aft);
+  p.y+=.11*(front[1]+aft[1]);
+  p.pitch=clamp((front[1]-aft[1])*.24/(bow[0]-stern[0])+(front[2]+aft[2])*.0012,-.014,.014);
+  p.cos=Math.cos(p.pitch);p.sin=Math.sin(p.pitch);
+ }
+ return p;
 }
 function harborWaterline(b,pose,point){
- return [pose.x+(point[0]-b.anchor[0])*pose.size,pose.y+(point[1]-b.anchor[1])*pose.size];
+ const x=(point[0]-b.anchor[0])*pose.size,y=(point[1]-b.anchor[1])*pose.size;
+ return [pose.x+pose.cos*x-pose.sin*y,pose.y+pose.sin*x+pose.cos*y];
 }
-function paintHarborWake(g,b,time,current){
+function harborHullDepth(b,x){
+ const line=b.waterline;
+ if(x<=line[0][0])return line[0][1];
+ for(let j=1;j<line.length;j++){
+  const [end,height]=line[j];
+  if(x>end)continue;
+  const [start,base]=line[j-1];
+  return base+(height-base)*(x-start)/(end-start);
+ }
+ return line[line.length-1][1];
+}
+function prepareHarborMirror(b,tile,sx,sy){
+ // Each column turns over where that section of the hull actually meets the
+ // water. The high prow and the low belly have different reflection origins.
+ const squeeze=.38,top=Math.floor(Math.min(...b.waterline.map(p=>p[1]))*sy)-1;
+ const keel=Math.max(...b.waterline.map(p=>p[1]))*sy;
+ const height=Math.ceil(keel-top+(keel-tile.y)*squeeze)+2;
+ const sheet=motionCanvas(tile.width,height),g=sheet.getContext('2d');
+ for(let col=0;col<sheet.width;col++){
+  const seam=harborHullDepth(b,(col+tile.x+.5)/sx)*sy,length=seam-tile.y;
+  g.setTransform(1,0,0,-squeeze,0,seam-top+squeeze*length);
+  g.drawImage(tile.sheet,col,0,1,length,col,0,1,length);
+ }
+ const shade=motionCanvas(sheet.width,height),ink=shade.getContext('2d');
+ ink.drawImage(sheet,0,0);ink.globalCompositeOperation='source-in';ink.fillStyle='#172529';ink.fillRect(0,0,sheet.width,height);
+ return {sheet,shade,top:top/sy};
+}
+function paintHarborWake(g,b,time,current,water){
  const present=current&&harborWaterline(b,current,b.stern),rate=3.5,now=Math.floor(time*rate);
  g.lineCap='round';
  for(let n=now-50;n<=now;n++){
-  const born=n/rate,age=time-born,p=harborVesselPose(b,born);
+  const born=n/rate,age=time-born,p=harborVesselPose(b,born,water);
   if(!p||age<0||age>14)continue;
   const previous=harborVesselPose(b,born-.25);
   if(!previous)continue;
@@ -214,37 +259,39 @@ function paintHarborWake(g,b,time,current){
  }
 }
 function paintHarborReflection(g,b,p,t,sx,sy,water){
- const {tile}=b,w=tile.width/sx,h=tile.height/sy,left=p.x+(tile.x/sx-b.anchor[0])*p.size;
- // Sample the hull and wheelhouse as short reflected strips. The broken
- // reflection emerges below the waterline and loses contrast with depth.
+ const {tile,mirror}=b,left=tile.x/sx-b.anchor[0],top=mirror.top-b.anchor[1];
+ const width=mirror.sheet.width/sx,height=mirror.sheet.height/sy;
+ g.save();g.translate(p.x,p.y);g.rotate(p.pitch);g.scale(p.size,p.size);
  if(water){
-  const shadeX=(p.x-water.pw*water.survey.sun)/water.pw*2.1;
-  g.save();g.translate(p.x,p.y+p.size);g.scale(p.size,p.size);
-  g.transform(1,0,-shadeX,-.42,0,0);g.globalAlpha=.19;
-  g.drawImage(b.shade,tile.x/sx-b.anchor[0],tile.y/sy-b.anchor[1],w,h);g.restore();
+  const away=(p.x/water.pw-water.survey.sun)*1.4;
+  g.save();g.transform(1,0,away,1,0,0);g.globalAlpha=.19;
+  g.drawImage(mirror.shade,left,top,width,height);g.restore();
  }
- const maxRows=Math.ceil(h*.37);
- for(let row=0;row<maxRows;row++){
-  const depth=row/maxRows,height=Math.max(.5,1-depth*.5),sourceY=(b.anchor[1]-tile.y/sy-row/.37)*sy;
-  if(sourceY<0||sourceY>=tile.height||Math.sin(row*1.9+t*1.35)<-.65)continue;
-  const drift=p.size*(.45+2.2*depth)*Math.sin(p.y*.08+row*1.37-t*2.2);
-  g.globalAlpha=(1-depth)**1.3*(.22+.08*Math.sin(row*.94+t*1.6));
-  g.drawImage(tile.sheet,0,sourceY,tile.width,Math.min(sy*1.7,tile.height-sourceY),left+drift,p.y+row*p.size,w*p.size,height*p.size);
+ const field=[0,0,0],rows=mirror.sheet.height,step=Math.max(1,Math.round(.85*sy));
+ for(let row=0;row<rows;row+=step){
+  const y=top+row/sy,depth=row/rows;
+  if(water)portWaterWave(p.x,p.y+y*p.size,t,water.survey,water.pw*.5,water.phase,field);
+  const gain=clamp(.72+.41*field[2]+.16*Math.sin(row*1.9/sy+field[0]),.16,1);
+  const drift=(field[0]+.7*field[2])*depth*.72;
+  const h=Math.min(step,rows-row);
+  g.globalAlpha=(.32-.23*depth)*gain;
+  g.drawImage(mirror.sheet,0,row,mirror.sheet.width,h,left+drift,y,width,h/sy);
  }
- g.globalAlpha=1;
- const a=harborWaterline(b,p,b.bow),z=harborWaterline(b,p,b.stern);
- g.strokeStyle='rgba(24,37,37,.45)';g.lineWidth=1.6*p.size;g.beginPath();g.moveTo(a[0],a[1]+p.size);
- g.quadraticCurveTo(p.x,p.y+2*p.size,z[0],z[1]+p.size);g.stroke();
+ g.restore();
+ const a=harborWaterline(b,p,b.bow);
+ g.strokeStyle='rgba(24,37,37,.36)';g.lineWidth=p.size*.92;g.beginPath();
+ b.waterline.forEach((point,i)=>{const [x,y]=harborWaterline(b,p,point);if(i)g.lineTo(x,y+.4*p.size);else g.moveTo(x,y+.4*p.size)});
+ g.stroke();
  const dir=b.bowDirection;
  g.strokeStyle='rgba(226,226,205,.49)';g.lineWidth=.86*p.size;g.beginPath();g.moveTo(a[0]+dir*p.size,a[1]);
  g.quadraticCurveTo(a[0]+dir*p.size,a[1]+2*p.size,a[0]-dir*7*p.size,a[1]+2.5*p.size);g.stroke();
 }
 function paintHarborVessel(scene,time,g){
- const {boat:b,sx,sy,band}=scene,p=harborVesselPose(b,time),ink=band.waterInk;
+ const {boat:b,sx,sy,band}=scene,p=harborVesselPose(b,time,scene.water),ink=band.waterInk;
  ink.clearRect(0,0,band.wash.width,band.wash.height);ink.save();ink.translate(0,-band.top);ink.scale(sx,sy);
  if(scene.surfaceFlight&&typeof paintHarborFlightShadow==='function')paintHarborFlightShadow(scene,time,ink);
  if(p)paintHarborReflection(ink,b,p,time,sx,sy,scene.water);
- paintHarborWake(ink,b,time,p);ink.restore();
+ paintHarborWake(ink,b,time,p,scene.water);ink.restore();
  if(scene.water){
   const water=scene.water;ink.save();ink.globalCompositeOperation='destination-in';
   // The mask is a local crop; drawing it directly would leave unpainted
@@ -254,16 +301,7 @@ function paintHarborVessel(scene,time,g){
  }else g.drawImage(band.wash,0,band.top);
  if(!p)return;
  const {tile}=b,x=p.x*sx,y=p.y*sy;
- let heave=0,pitch=0;
- if(scene.water){
-  const w=scene.water,bow=harborWaterline(b,p,b.bow),stern=harborWaterline(b,p,b.stern),f=[0,0,0],a=[0,0,0];
-  portWaterWave(...bow,time,w.survey,w.pw*.5,w.phase,f);
-  portWaterWave(...stern,time,w.survey,w.pw*.5,w.phase,a);
-  // Optical offsets are intentionally attenuated over a rigid displacement
-  // hull. Swell under both ends heaves it; their difference pitches the bow.
-  heave=.11*(f[1]+a[1]);pitch=clamp((f[1]-a[1])*.24/(bow[0]-stern[0])+(f[2]+a[2])*.0012,-.014,.014);
- }
- g.save();g.translate(x,y+heave*sy);g.rotate(pitch);g.scale(p.size,p.size);
+ g.save();g.translate(x,y);g.rotate(p.pitch);g.scale(p.size,p.size);
  g.drawImage(tile.sheet,tile.x-b.anchor[0]*sx,tile.y-b.anchor[1]*sy);
  if(b.stack){
   const [cx,cy]=b.stack;
