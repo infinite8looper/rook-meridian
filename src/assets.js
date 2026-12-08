@@ -80,6 +80,7 @@ globalThis.SIRIUS_ART={
   "art/hearth-apron-aftermath.webp": "assets/art/hearth-apron-aftermath.webp",
   "art/hearth-stone-reveal.webp": "assets/art/hearth-stone-reveal.webp",
   "art/nebula-filaments.webp": "assets/art/nebula-filaments.webp",
+  "art/copperfield-ocean-ripples.webp": "assets/art/copperfield-ocean-ripples.webp",
   "art/orbital-land.webp": "assets/art/orbital-land.webp",
   "art/orbital-weather.webp": "assets/art/orbital-weather.webp",
   "art/orbital-ice.webp": "assets/art/orbital-ice.webp",

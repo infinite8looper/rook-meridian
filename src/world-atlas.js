@@ -1,7 +1,7 @@
 // Equirectangular baking uses samples on a unit sphere so both sides of the
 // longitude seam and every longitude at a pole describe the same terrain.
 'use strict';
-function worldAtlasPainter(identity,kind,weather,width,height){
+function worldAtlasPainter(identity,kind,weather,width,height,profile=null){
  let seed=2166136261,stream=5381;
  for(const ch of identity+'|'+kind+(weather?'|air':'|ground')){
   seed=Math.imul(seed^ch.codePointAt(0),16777619)>>>0;
@@ -38,12 +38,14 @@ function worldAtlasPainter(identity,kind,weather,width,height){
   gas:[[78,69,90],[151,122,115],[222,195,157],[157,106,84],[215,171,127],[241,216,177],[131,144,158]],
   greyhaven:[[29,41,48],[55,71,74],[87,91,75],[97,88,72],[126,108,87],[164,147,119],[204,197,178]]
  };
- const palette=colors[kind==='dyson'?'volcanic':kind]||colors.terran;
+ const palette=profile?.palette||colors[kind==='dyson'?'volcanic':kind]||colors.terran;
  const gaseous=['gas','amethyst','jade','cobalt','iceGas'].includes(kind);
  const lavaColor=[247,84,13];
  const grading=[.89+.18*random(),.89+.18*random(),.89+.18*random()];
- const stops=kind==='ocean'?[0,.23,.47,.64,.75,.77,.80,1]:kind==='terran'?[0,.28,.45,.46,.49,.61,.78,1]:palette.map((_,i)=>i/(palette.length-1));
- const scale=2.1+random()*2.25,seaLevel=(random()-.5)*.13,bands=14+random()*20,tilt=random()*6.28,polarIce=.84+.1*random();
+ if(profile?.id==='blue-water')grading.fill(1);
+ const stops=profile?.stops||(kind==='ocean'?[0,.23,.47,.64,.75,.77,.80,1]:kind==='terran'?[0,.28,.45,.46,.49,.61,.78,1]:palette.map((_,i)=>i/(palette.length-1)));
+ const scale=2.1+random()*2.25,seaLevel=(random()-.5)*.13,bands=14+random()*20,tilt=random()*6.28,ordinaryIce=.84+.1*random();
+ const polarIce=profile?.polarIce??ordinaryIce,iceVariation=profile?.iceVariation??.06,coast=profile?.coast??(kind==='ocean'?.75:.45);
  const storms=Array.from({length:5},()=>{
   const lat=(random()-.5)*2.1,lon=random()*Math.PI*2,cl=Math.cos(lat);
   return {x:cl*Math.cos(lon),y:Math.sin(lat),z:cl*Math.sin(lon),size:9+random()*18,spin:random()>.5?1:-1};
@@ -131,7 +133,11 @@ function worldAtlasPainter(identity,kind,weather,width,height){
    const warp=noise(x*2+7,y*2+19,z*2+3),bend=noise(x*3-11,y*3+3,z*3+6);
    let a=x+.29*warp,b=y+.18*bend,c=z+.20*bend;
    let band=0,stormBank=0,clearEye=0;
-   if(weather||gaseous){
+   if(weather&&profile){
+    // These two source cloud sheets break into small irregular banks over
+    // water and land. Keep the moving sheet on the sphere across its seam.
+    a=2.4*x+.35*warp;b=2.1*y+.22*bend;c=2.4*z+.32*bend;
+   }else if(weather||gaseous){
     let vortex=0;
     for(const storm of storms){
      const dx=x-storm.x,dy=y-storm.y,dz=z-storm.z;
@@ -196,9 +202,10 @@ function worldAtlasPainter(identity,kind,weather,width,height){
    if(kind==='desert')h+=.06*Math.sin(65*(y+warp*.28)+11*hill);
    h=unit(h);let stop=1;while(stop<stops.length-1&&h>stops[stop])stop++;
    const mix=unit((h-stops[stop-1])/(stops[stop]-stops[stop-1]));
-   const snow=kind==='terran'||kind==='ocean'?unit((Math.abs(y)-polarIce+.06*hill)*11):0;
+   let snow=kind==='terran'||kind==='ocean'?unit((Math.abs(y)-polarIce+iceVariation*hill)*11):0;
+   if(profile?.landIce)snow*=.18+.82*smooth(unit((h-coast+.03)/.12));
    const lava=kind==='volcanic'||kind==='dyson'||kind==='redMoon'?Math.exp(-120*Math.abs(plate+.36*hill+.1*ridge))*unit(hill+.31):0;
-   const detail=(1+(.08*grain+.045*fine)*((kind==='terran'&&h<.45||kind==='ocean'&&h<.75)?.2:1));
+   const detail=(1+(.08*grain+.045*fine)*(((kind==='terran'||kind==='ocean')&&h<coast)?.2:1));
    for(let k=0;k<3;k++){
     const color=blend(palette[stop-1][k],palette[stop][k],mix)*grading[k]*detail;
     pixels[index+k]=blend(color,218+4*k,snow)+lava*lavaColor[k];

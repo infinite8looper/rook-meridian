@@ -15,13 +15,14 @@ const planetWeatherOpacity={terran:.65,ocean:.66,ice:.35,desert:.24,volcanic:.23
 const worldMaps=new Map(),activeWorldArt=new Set();
 function planetSurfacePath(body,system){
  const kind=body.texture||'terran',identity=JSON.stringify([system,body.name]);
- const root='art/worlds/generated/'+encodeURIComponent(kind)+'/'+encodeURIComponent(identity);
+ const profile=copperfieldSurfaceProfile(body,system);
+ const root='art/worlds/generated/'+encodeURIComponent(kind)+'/'+encodeURIComponent(identity)+(profile?'/'+profile.id:'');
  const surface=root+'/terrain',airless=['crater','redMoon','blueMoon','whiteStar','redStar','blueStar','yellowStar'].includes(kind),weather=airless?null:root+'/weather';
  if(!worldMaps.has(surface)){
   const material=airless?['art/orbital-stone.webp',6]:orbitalMaterials['art/planet-'+(kind==='dyson'?'volcanic':kind)+'.webp']||orbitalMaterials['art/planet-terran.webp'];
-  orbitalMaterials[surface]=[...material,weather,planetWeatherOpacity[kind]??.29,.00008+(hash(identity+'|wind')/4294967296)*.00012];
-  worldMaps.set(surface,{identity,kind,weather:false,width:2048,height:1024});
-  if(weather)worldMaps.set(weather,{identity,kind,weather:true,width:1024,height:512});
+  orbitalMaterials[surface]=[profile?.detail||material[0],material[1],weather,planetWeatherOpacity[kind]??.29,.00008+(hash(identity+'|wind')/4294967296)*.00012];
+  worldMaps.set(surface,{identity,kind,profile,weather:false,width:2048,height:1024});
+  if(weather)worldMaps.set(weather,{identity,kind,profile,weather:true,width:1024,height:512});
  }
  return surface;
 }
@@ -56,7 +57,7 @@ async function bakeWorldPixels(spec){
   }catch{worldWorkerUnavailable=true}
  }
  // Keep controls responsive on browsers that cannot start a worker.
- const atlas=worldAtlasPainter(spec.identity,spec.kind,spec.weather,spec.width,spec.height);
+ const atlas=worldAtlasPainter(spec.identity,spec.kind,spec.weather,spec.width,spec.height,spec.profile);
  for(let y=0;y<spec.height;){
   if(globalThis.scheduler?.yield)await scheduler.yield();
   else await new Promise(resolve=>setTimeout(resolve,0));
@@ -103,7 +104,7 @@ function firstOrbitalImage(path){
  }
  const spec=worldMaps.get(source);
  if(!spec)return null;
- const width=64,height=32,atlas=worldAtlasPainter(spec.identity,spec.kind,spec.weather,width,height);
+ const width=64,height=32,atlas=worldAtlasPainter(spec.identity,spec.kind,spec.weather,width,height,spec.profile);
  for(let y=0;y<height;y++)atlas.row(y);
  const tile=orbitalTile(width,height);
  tile.getContext('2d').putImageData(new ImageData(atlas.pixels,width,height),0,0);

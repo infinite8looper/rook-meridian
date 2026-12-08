@@ -1,0 +1,29 @@
+# Copperfield and Ember Rest
+
+A pilot arriving from Eisenmark can take eight relays to Copperfield. The Rift-11 gate has an eleven-relay connection to Ember Rest. Both end less than 1.4 km from the planet’s receiving ring. Look past Copperfield’s ring for blue inlets, green ground and broken bright ice near the poles. Ember Rest has a turquoise ocean, small white cloud banks and a low ripple on the water. The same weather drifts over the surface in WebGL and Canvas.
+
+| Current in-game view | Capture recipe |
+| --- | --- |
+| Copperfield from the Eisenmark inbound lane | `copperfield-orbital-relay` |
+| Ember Rest from the Rift-11 inbound lane | `ember-rest-orbital-relay` |
+| Copperfield’s industrial waterfront from the apron | `copperfield-concourse` |
+| Ember Rest’s coastal port from the apron | `ember-rest-concourse` |
+
+## The original two worlds
+
+The retail Stuttgart system places **Planet Stuttgart** at [20,577, 0, −43,746] with a 3,000 m radius. Its ring is at [20,991, 0, −40,651], facing 7°. **Planet Baden-Baden** is at [33,263, 0, 45,624] with a 2,000 m radius. Its ring is at [31,336, 0, 44,753], facing −115°. Breisgau uses the 2,000 m ice-moon model and Aalen the 1,000 m blue cratered moon. The chart’s main light radiates from its origin with RGB [252, 153, 53], a 120 km range and the dynamic-direction attenuation curve. Ambient RGB is [40, 40, 40]. Both published landing rings are on the day side. [Retail RH03 system](https://github.com/HeIIoween/opensirius/blob/59ea961ad227433e8b51f8dff6d39c17fcba8250/DATA/UNIVERSE/SYSTEMS/RH03/rh03.ini)
+
+Stuttgart’s original Gaia material has separate green land, dark coastal water and an ice-rich polar texture over a rock detail map. Its atmosphere tint is [0.6, 0.6, 0.8]. The three blue-water material faces on Baden-Baden show turquoise ocean and clouds, including at the poles. Its close detail map shows low-contrast ripples, and the atmosphere tint is [0.45, 0.6, 0.6]. Those observations come from decoding the textures and material records. The rebuilt planets use their own seeded surface geography and artwork. [Stuttgart material](https://github.com/HeIIoween/opensirius/tree/59ea961ad227433e8b51f8dff6d39c17fcba8250/DATA/SOLAR/PLANETS/PLANET_EARTHGRNICE) · [Baden-Baden material](https://github.com/HeIIoween/opensirius/tree/59ea961ad227433e8b51f8dff6d39c17fcba8250/DATA/SOLAR/PLANETS/PLANET_WATBLUCLD)
+
+The published Rheinland flight tour shows Stuttgart’s ring ahead of an amber-lit planet, followed by raised industrial structures against a pale sky. Baden-Baden’s ring approaches a green-blue horizon. Its resort has detached circular towers, turquoise water and a coral sunset. The recording uses ENB and HD enhancements. The retail room files independently identify the first set as the Rheinland cityscape and the second as the PL12 planetary pad, each with its own traffic, landing and launch sequence. [Stuttgart approach at 7:27](https://www.youtube.com/watch?v=rC4_T9v16DM&t=447s) · [Baden-Baden approach at 9:54](https://www.youtube.com/watch?v=rC4_T9v16DM&t=594s) · [Original room definitions](https://github.com/HeIIoween/opensirius/tree/59ea961ad227433e8b51f8dff6d39c17fcba8250/DATA/UNIVERSE/SYSTEMS/RH03/BASES/ROOMS)
+
+## Expanded flight scale and native checks
+
+Meridian keeps the two published ring coordinates and headings in its translated chart and expands the worlds to radii of 39 km and 26 km. Their displaced centres keep both moons clear and permit a pilot to fly between original relays above the new horizon. The ground views reuse Meridian’s industrial waterfront and coastal port artwork. The original city and resort buildings, landing cinematics and cloud geography remain distinct from these scenes.
+
+In compiled Chrome, a pilot took the constructed gate, selected the inbound lane with F3, saved mid-ride, reopened with Continue, then flew from its last relay and docked using F3. On each ride the selected contact, position, velocity and lane clock resumed exactly. The comparison cruise used the same starter hull, from rest on a parallel line 440 m above the relays. Timing measures the time to cross the far relay’s plane, including cruise charge.
+
+| Native flight | Relay length | Lane | Manual cruise |
+| --- | ---: | ---: | ---: |
+| Eisenmark gate to Copperfield, WebGL | 52.50 km | 23.91 s | 98.48 s |
+| Rift-11 gate to Ember Rest, Canvas | 75.00 km | 32.91 s | 138.28 s |
