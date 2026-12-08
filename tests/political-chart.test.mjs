@@ -61,7 +61,12 @@ test('earlier mining visits reveal the same population, while patrol entries and
  assert.equal(run('knownPoliticalZones()[0].key'),run('east.key'));
  assert.deepEqual(JSON.parse(run('JSON.stringify(knownPatrolSegments().map(s=>s.key))')),['li04/bounty3/1']);
  run('p.charted.Texas=true');
- assert.deepEqual(JSON.parse(run('JSON.stringify([knownPoliticalZones().length,knownPatrolSegments().length,knownMiningFields().length])')),[23,47,6]);
+ assert.deepEqual(JSON.parse(run('JSON.stringify([knownPoliticalZones().length,knownPatrolSegments().length,knownMiningFields().length])')),[23,54,6]);
+ // The Xenos fly the first of their six cylinders twice. The map shows it once.
+ const bering=Array.from(run("knownPatrolSegments().map(s=>s.key).filter(k=>k.startsWith('li04/xenos4/')||k.startsWith('li04/republican1/')).sort()"));
+ assert.deepEqual(bering,['li04/republican1/1',...Array.from({length:6},(_,i)=>'li04/xenos4/'+(i+1))]);
+ run("delete p.texasBeringSurvey;save();startPilot('free')");
+ assert.equal(run('knownPatrolSegments().length'),47);
 });
 
 test('selected affiliation is shared between patrol and political layers while each filters its own discoveries',()=>{
@@ -73,7 +78,7 @@ test('selected affiliation is shared between patrol and political layers while e
   drawChartPolitics(plot,o=>[o.pos[0],-o.pos[2]],1);`);
  assert.ok(run("chart.political&&!chart.patrol&&!chart.mining&&outlines===23&&boxes===3&&vertices===20*16&&chartAffiliationStatus(true)==='23 hostile of 23 surveyed population areas'"));
  run("navigationAction('navpatrol')");
- assert.ok(run("chart.patrol&&!chart.political&&chartAffiliationStatus(false)==='47 hostile of 47 surveyed patrol segments'"));
+ assert.ok(run("chart.patrol&&!chart.political&&chartAffiliationStatus(false)==='54 hostile of 54 surveyed patrol segments'"));
  run("navigationAction('navmining');navigationAction('navpolitical');navigationAction('navpolitical')");
  assert.ok(run('!chart.mining&&!chart.patrol&&!chart.political'));
 });
