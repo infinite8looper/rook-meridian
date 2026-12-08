@@ -23,7 +23,7 @@ function graveState(wreck){
 function addBurialShip(name,pos,model,serial,weapon,extra={}){
  const wreck=add('wreck',name,pos,{model,scale:pilotHullScale,r:contactTree(shipMesh(model)).radius*(extra.scale||pilotHullScale),entry:p.system+'/'+name,
   burialSerial:serial,burialWeapon:weapon,...extra});
- if(wreckTransportPlan(wreck))wreck.r=contactTree(wreckContactMesh(wreck)).radius*wreck.scale;
+ if(wreckTransportPlan(wreck)||castawayFrame(wreck))wreck.r=contactTree(wreckContactMesh(wreck)).radius*wreck.scale;
  let state=graveState(wreck);
  wreck.salvaged=!weapon||!!p.discovered?.[wreck.entry];
  if(wreck.salvaged&&extra.outerWreck&&frontierSurveys[p.system]?.[serial-1]?.ordnance){
@@ -79,7 +79,7 @@ function dawnManifest(wreck){
  if(wreck.crownGrave)return [gunLot('Salamanca 1',2),{name:'Artifacts',count:20,kind:'freight'}];
  const transferred=wreck.burialWeapon==='CERBERUS'&&p.discovered?.['Omicron Alpha/Outcast wreck'];
  return [gunLot(wreck.burialWeapon,transferred?1:2),
-  {name:'Serration homing dropper',count:1,kind:'dropper'},
+  {name:'Serration homing dropper',count:1,kind:'dropper',cartridge:'mine/serration',socket:'mine'},
   {name:'Serration mines',count:5,kind:'mines'},rounds];
 }
 function wreckTransportPlan(e){
@@ -92,6 +92,14 @@ function transportPodPosition(wreck,bay,age){
  const release=smoothStep(clamp((age-.1*bay)/1.6,0,1));
  return V.add(seat,[side*1.05*release,0,0]);
 }
+// The exposed train wagons share four longitudinal seats. Other wreck manifests
+// may contain freight inside the hull; only externally rendered groups have sights.
+function wreckTrainPods(wreck){
+ return wreck.model===34&&!!(wreck.walkerWreck||wreck.outerWreck&&wreckSurveySite(wreck)?.pods);
+}
+function wreckPodLocal(wreck,bay){
+ return wreck.podPaint?transportPodPosition(wreck,bay,0):[bay%2?.65:-.65,.035,bay<2?-.715:.465];
+}
 function poseTransportPod(pod,wreck,age){
  pod.pos=mountToWorld(transportPodPosition(wreck,pod.trainBay,age),wreck.pos,V.basis(wreck.yaw,wreck.pitch,wreck.roll),wreck.scale);
  pod.yaw=wreck.yaw;pod.pitch=wreck.pitch;pod.roll=wreck.roll;
@@ -99,11 +107,11 @@ function poseTransportPod(pod,wreck,age){
 function updateTransportPods(dt){
  const ledger=p.outerWreckStores?.[p.system];if(!ledger)return;
  for(const wreck of world){
-  if(wreck.kind!=='wreck'||!wreck.podPaint)continue;
+  if(wreck.kind!=='wreck'||!(wreck.podPaint||wreckTrainPods(wreck)))continue;
   const state=ledger[wreck.burialSerial];if(state?.bayReleaseAge==null||state.bayReleaseAge>=2)continue;
   state.bayReleaseAge=Math.min(2,state.bayReleaseAge+dt);
   for(const pod of world)if(!pod.dead&&!pod.reeledFromWreck&&pod.trainBay!==undefined&&pod.burialSerial===wreck.burialSerial)
-   poseTransportPod(pod,wreck,state.bayReleaseAge);
+   (wreck.podPaint?poseTransportPod:poseWalkerPod)(pod,wreck,state.bayReleaseAge);
  }
 }
 function spawnDawnStores(wreck){
@@ -127,7 +135,7 @@ function spawnDawnStores(wreck){
   }
   const count=lot.kind==='freight'?state.bays?.[slot]??state.remaining??lot.count:state.roundsLeft?.[slot]??lot.count;
   const pod=add('salvage',lot.name+' × '+count,pos,{burialSerial:wreck.burialSerial,burialSlot:slot,crownGrave:wreck.crownGrave,outerWreck:wreck.outerWreck,
-   trainBay:lot.bay,podPaint:wreck.podPaint,burialGun:lot.index,lotKind:lot.kind,cartridge:lot.cartridge,good:lot.kind==='freight'?lot.name:undefined,r:lot.bay!==undefined?(wreckTransportPlan(wreck)?.podRadius||.65)*wreck.scale:2.3,scale:lot.bay!==undefined?wreck.scale:.75});
+   trainBay:lot.bay,podPaint:wreck.podPaint,trainPaint:wreckSurveySite(wreck)?.trainPaint,burialGun:lot.index,lotKind:lot.kind,cartridge:lot.cartridge,good:lot.kind==='freight'?lot.name:undefined,r:lot.bay!==undefined?(wreckTransportPlan(wreck)?.podRadius||.65)*wreck.scale:2.3,scale:lot.bay!==undefined?wreck.scale:.75});
   if(lot.bay!==undefined){
    if(wreck.podPaint)poseTransportPod(pod,wreck,state.bayReleaseAge??2);
    else poseWalkerPod(pod,wreck,state.bayReleaseAge??2);
@@ -149,7 +157,7 @@ function openDawnStores(wreck,point){
  const ledger=wreck.outerWreck?((p.outerWreckStores??={})[p.system]??={}):wreck.crownGrave?(p.crownStores??={}):(p.dawnStores??={});
  ledger[wreck.burialSerial]={open:true,claimed:0};
  if(wreck.trackedGun!=='wreck-rack')delete wreck.trackedGun;
- if(wreck.podPaint||wreck.walkerWreck&&wreck.model===34)ledger[wreck.burialSerial].bayReleaseAge=0;
+ if(wreck.podPaint||wreckTrainPods(wreck))ledger[wreck.burialSerial].bayReleaseAge=0;
  spawnDawnStores(wreck);burst(point,'#d9985e',10,18);
  notify('Freight clamps released · B to tractor');save();
 }
@@ -212,7 +220,7 @@ function nullRoundCounter(){
 
 const burialHullCache=new WeakMap();
 function hasNullLetterRack(wreck){
- return U.ships.find(h=>h.model===wreck.model)?.registry==='Hammerhead'&&
+ return Models.names[wreck.model]==='Hammerhead'&&
   (wreck.sealedRack??=dawnManifest(wreck)).some(l=>l.kind==='warheads');
 }
 function nullLetterRack(wreck,basis){
@@ -229,7 +237,7 @@ function wreckOrdnanceFrame(wreck,basis,lot){
 }
 function wreckGunSeat(wreck,basis,lot,slot){
  const mount=lot.mountSlot??slot,turret=!!U.guns[lot.index].turret;
- const body=lot.mountSlot===undefined?undefined:wreckContactMesh(wreck);
+ const body=lot.mountSlot===undefined&&!castawayFrame(wreck)?undefined:wreckContactMesh(wreck);
  const seat=body&&nativeWreckCharts[wreck.system||p.system]?.gunSockets?.[Models.names[wreck.model]]?.(body,mount);
  const socket=weaponSocketFrame(wreck.model,mount,turret,wreck.pos,basis,wreck.scale,body,seat);
  return {socket,direction:seat?basis[2]:socket.basis[2],ventral:seat?.ventral||turret&&mount%2===1};
@@ -241,7 +249,9 @@ function wreckSelectableFittings(wreck){
  if(wreck.salvaged||graveState(wreck)?.open)return rows;
  const lots=wreck.sealedRack??=dawnManifest(wreck);
  for(const [i,lot] of lots.entries()){
-  if(lot.socket)rows.push({key:'wreck-socket-'+i,label:'External rack',name:lot.name,lot});
+  if(lot.bay!==undefined&&(wreck.podPaint||wreckTrainPods(wreck)))
+   rows.push({key:'wreck-pod-'+lot.bay,label:'Freight pod '+(lot.bay+1),name:'Sealed freight pod',bay:lot.bay});
+  if(lot.socket)rows.push({key:'wreck-socket-'+i,label:lot.socket==='mine'?'Mine dropper':'External rack',name:lot.name,lot});
   if(Number.isInteger(lot.index)){
    for(let slot=0;slot<lot.count;slot++){
     const mount=lot.mountSlot??slot;
@@ -253,30 +263,26 @@ function wreckSelectableFittings(wreck){
 }
 function wreckFittingPosition(wreck,mount){
  const basis=V.basis(wreck.yaw, wreck.pitch, wreck.roll);
+ if(mount.bay!==undefined)return mountToWorld(wreckPodLocal(wreck,mount.bay),wreck.pos,basis,wreck.scale);
  if(mount.rack)return nullLetterRack(wreck,basis).pos;
  if(mount.slot==null)return wreckOrdnanceFrame(wreck,basis,mount.lot).pos;
  return wreckGunSeat(wreck,basis,mount.lot,mount.slot).socket.anchor;
 }
 function drawWreckFittings(wreck,r,basis,includePods=true){
  if(!wreck.burialWeapon)return;
- if(includePods&&wreck.podPaint&&!(wreck.type==='wreck'?wreck.rackOpen:graveState(wreck)?.open)){
-  const seats=shipMesh(wreck.model).podSeats;
-  for(let bay=0;bay<seats.length;bay++){
-   const side=bay%2?1:-1,anchor=mountToWorld(transportPodPosition(wreck,bay,0),wreck.pos,basis,wreck.scale);
-   r.mesh('loose freight pod '+side+' '+wreck.podPaint,()=>wreckTransportPlan(wreck)?.pod()||Models.transportPod(side,wreck.podPaint),anchor,wreck.scale,basis,22);
-  }
- }
- if(includePods&&wreck.walkerWreck&&wreck.model===34&&!(wreck.type==='wreck'?wreck.rackOpen:graveState(wreck)?.open)){
-  for(let i=0;i<4;i++){
-   const side=i%2?1:-1,anchor=mountToWorld([side*.65,.035,i<2?-.715:.465],wreck.pos,basis,wreck.scale);
-   r.mesh('engine component pod '+side,()=>Models.trainPod(side),anchor,wreck.scale,basis,22);
+ if(includePods&&(wreck.podPaint||wreckTrainPods(wreck))&&!(wreck.type==='wreck'?wreck.rackOpen:graveState(wreck)?.open)){
+  const paint=wreckSurveySite(wreck)?.trainPaint;
+  for(const lot of wreck.sealedRack??=dawnManifest(wreck)){
+   if(lot.bay===undefined)continue;
+   const side=lot.bay%2?1:-1,anchor=mountToWorld(wreckPodLocal(wreck,lot.bay),wreck.pos,basis,wreck.scale);
+   if(wreck.podPaint)r.mesh('loose freight pod '+side+' '+wreck.podPaint,()=>wreckTransportPlan(wreck)?.pod()||Models.transportPod(side,wreck.podPaint),anchor,wreck.scale,basis,22);
+   else r.mesh('engine component pod '+side+(paint||''),()=>Models.trainPod(side,paint),anchor,wreck.scale,basis,22);
   }
  }
  if(dist(wreck.pos,r.cam.eye)>400)return;
  const lots=wreck.sealedRack??=dawnManifest(wreck);
  if(wreck.fixedTurrets||wreck.walkerWreck)drawFixedWreckTurrets(wreck,r,basis);
- // The experimental launcher was bolted to the hunter. Its loose warheads
- // can be recovered even though the damaged launcher stays on the wreck.
+ // The fixed experimental rack stays on its wing when the warhead lot releases.
  if(hasNullLetterRack(wreck)){
   const seat=nullLetterRack(wreck,basis);
   r.mesh(seat.key,seat.model,seat.pos,.39,seat.basis);
@@ -294,7 +300,9 @@ function drawWreckFittings(wreck,r,basis,includePods=true){
   }
  }
 }
+function castawayFrame(wreck){return !wreck.outerWreck&&wreck.burialSerial>=1&&wreck.burialSerial<=23&&Models.names[wreck.model]==='Sabre'&&(wreck.system||p.system)==='Omicron Alpha'}
 function strippedWreck(wreck){
+ if(castawayFrame(wreck))return 'wings'; // The solar's 3601-HP appearance fuse removes both port and both starboard wing groups.
  const site=wreck.outerWreck&&wreckSurveySite(wreck);
  if(site?.damage)return site.damage;
  if(site?.strippedWings&&site.strippedFins)return 'wingsAndTail';
@@ -307,7 +315,7 @@ function wreckContactMesh(wreck){
   const empty=!!(wreck.type==='wreck'?wreck.rackOpen:graveState(wreck)?.open);
   return wreckTransportPlan(wreck)?.mesh(empty)||Models.wreckTransport(wreck.model,wreck.podPaint,empty);
  }
- if(wreck.walkerWreck&&wreck.model===34)return Models.wreckTrain(!(wreck.type==='wreck'?wreck.rackOpen:graveState(wreck)?.open));
+ if(wreckTrainPods(wreck))return Models.wreckTrain(!(wreck.type==='wreck'?wreck.rackOpen:graveState(wreck)?.open),wreckSurveySite(wreck)?.trainPaint);
  return shipMesh(wreck.model);
 }
 function derelictSurface(e,against){
@@ -322,7 +330,7 @@ function derelictSurface(e,against){
  drawWreckFittings(e,inspector,basis,false);return first;
 }
 function dawnWreckHull(wreck){
- const hull=wreck.podPaint?(wreckTransportPlan(wreck)?.mesh(true)||Models.wreckTransport(wreck.model,wreck.podPaint,true)):wreck.walkerWreck&&wreck.model===34?Models.wreckTrain(false):wreckContactMesh(wreck),serial=wreck.burialSerial;
+ const hull=wreck.podPaint?(wreckTransportPlan(wreck)?.mesh(true)||Models.wreckTransport(wreck.model,wreck.podPaint,true)):wreckTrainPods(wreck)?Models.wreckTrain(false):wreckContactMesh(wreck),serial=wreck.burialSerial;
  let variants=burialHullCache.get(hull);
  if(!variants)burialHullCache.set(hull,variants=new Map());
  if(variants.has(serial))return variants.get(serial);
@@ -343,7 +351,7 @@ function dawnWreckHull(wreck){
 function drawDawnLot(e,r,t){
  if(e.trainBay!==undefined){
   const side=e.trainBay%2?1:-1;
-  r.mesh('loose freight pod '+side+' '+(e.podPaint||''),()=>freightCaseMesh(e),e.pos,e.scale,V.basis(e.yaw,e.pitch,e.roll),22);
+  r.mesh('loose freight pod '+side+' '+(e.podPaint||e.trainPaint||''),()=>freightCaseMesh(e),e.pos,e.scale,V.basis(e.yaw,e.pitch,e.roll),22);
   r.glow(V.add(e.pos,[0,7,0]),'#a6d4e9',.65);return;
  }
  const slot=e.burialSlot,item=cartridges.get(e.cartridge),spec=item?.spec||Hardware.mine.find(o=>o.id==='serration');

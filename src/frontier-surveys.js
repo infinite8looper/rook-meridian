@@ -65,7 +65,7 @@ function chartedOuterWrecks(){return !!p.outerWreckSurveys?.[p.system]}
 const nativeWreckCharts={};
 function registerNativeWrecks(system,chart,wrecks){
  if(frontierSurveys[system])throw Error('Wreck table already registered for '+system);
- nativeWreckCharts[system]={offset:[0,0,0],ports:[],hasTransportPods:wrecks.some(w=>w.podPaint),...chart};frontierSurveys[system]=wrecks;
+ nativeWreckCharts[system]={offset:[0,0,0],ports:[],hasTransportPods:wrecks.some(w=>w.podPaint||w.trainPaint),...chart};frontierSurveys[system]=wrecks;
 }
 function frontierPrimary(){return chartedGammaStars()?gammaStars.primary:chartedTexasWorlds()?texasSun:chartedRift41()?rift41Star:chartedVeil19Clouds()?veil19Suns[0]:chartedOuterWrecks()?nativeWreckCharts[p.system]?.primary:null}
 function nativeWreckPoint(system,pos){return V.add(pos,nativeWreckCharts[system].offset)}

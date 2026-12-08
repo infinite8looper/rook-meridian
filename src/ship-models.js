@@ -800,7 +800,7 @@
     }
     return m;
   }
-  function cargo(variant,faction,wreckBays=null) {
+  function cargo(variant,faction,wreckBays=null,podColor='#355f87') {
     const m=mesh(), palettes=[['#b7bec0','#527995'],['#b5b6a4','#74733f'],['#bebcaa','#a5443c'],['#969e81','#ce7739'],['#b4a585','#aa623c'],['#a49b83','#914d3c'],['#ac995d','#c98c2e'],['#9ea3a1','#607a81'],['#aba9a0','#936c4a'],['#aba79d','#bd903f'],['#979fa2','#ae895b']];
     const [hull,base]=palettes[variant],stripe=faction||base, train=variant>=8, width=train?.49:variant===3?.74:.57;
     const extra=variant===10?1.18:0,end=-1.98-extra,front=1.98,rows=wreckBays!==null||variant===9?2:variant===10?3:variant>=7?4:variant===6?2:3,layers=variant===3||variant===7?2:1,bulb=variant===1||variant===2||variant===4;
@@ -817,7 +817,7 @@
             tube(m,[s*.31,y-.18,end],[x+s*.23,y-.18,end],.042,.038,'steel',8);
             box(m,[x+s*.23,y-.12,end],[.07,.13,.12],'orange');
           }
-          if(wreckBays)freightContainer(m,x,y,z,.50,.4,length-.07,s,'#355f87','#7dabb7',r);
+          if(wreckBays)freightContainer(m,x,y,z,.50,.4,length-.07,s,podColor,'#7dabb7',r);
           continue;
         }
         if(bulb) {
@@ -1623,5 +1623,5 @@
       const m=mesh();freightContainer(m,0,0,-.565,.61,.59,1.13,side,paint,'#d2b77e',0);return m;
     });
   }
-  globalThis.Models=Object.freeze({names:Object.freeze(names),shipIndex,ship,helmstead:()=>cached('helmstead',()=>buildHelmstead({mesh,quad,cap,box,tube,cylinderZ})),recoveryFerry:()=>cached('recovery-ferry',()=>buildRecoveryFerry({mesh,box,tube,quad,cap,body,cylinderZ})),recoveryFerryBay:()=>cached('recovery-ferry-bay',()=>buildRecoveryFerryBay({mesh,box,tube,quad})),recoveryFerryDoor:()=>cached('recovery-ferry-door',()=>buildRecoveryFerryDoor({mesh,box})),recoverySection:part=>cached('recovery-cruiser-'+part,()=>buildRecoverySection(part,{mesh,body,box,cylinderZ,engine,quad})),strippedFighter,transportPart,wreckTransport,transportPod,wreckTrain:loaded=>cached('broken-train-'+loaded,()=>cargo(9,null,loaded)),trainPod:side=>cached('blue-train-pod-'+side,()=>{const m=mesh();freightContainer(m,0,0,-.555,.50,.4,1.11,side,'#355f87','#7dabb7',0);return m}),cabinStripe,nozzleCuff:()=>cached('nozzle-cuff',nozzleCuff),galleryCar:()=>cached('galleryCar',galleryCar),station:(k=0)=>cached('st'+k,()=>station(k)),gate:()=>cached('gate',gate),choirGate:()=>cached('choir-gate',choirGate),tradeLane:()=>cached('tradeLane',tradeLane),gateRotor:()=>cached('gateRotor',gateRotor),builtGateGun:part=>cached('built-gate-gun-'+part,()=>builtGateGun(part)),builtGate:part=>cached('builtGate-'+part,()=>builtGate(part)),rock:(seed=1,ice=false,tailings=false,greenstone=false,geology='')=>cached('r'+seed+geology+(greenstone?'v':ice?'i':tailings?'c':''),()=>rock(seed,ice,tailings,greenstone,geology)),buoy:()=>cached('buoy',buoy)});
+  globalThis.Models=Object.freeze({names:Object.freeze(names),shipIndex,ship,helmstead:()=>cached('helmstead',()=>buildHelmstead({mesh,quad,cap,box,tube,cylinderZ})),recoveryFerry:()=>cached('recovery-ferry',()=>buildRecoveryFerry({mesh,box,tube,quad,cap,body,cylinderZ})),recoveryFerryBay:()=>cached('recovery-ferry-bay',()=>buildRecoveryFerryBay({mesh,box,tube,quad})),recoveryFerryDoor:()=>cached('recovery-ferry-door',()=>buildRecoveryFerryDoor({mesh,box})),recoverySection:part=>cached('recovery-cruiser-'+part,()=>buildRecoverySection(part,{mesh,body,box,cylinderZ,engine,quad})),strippedFighter,transportPart,wreckTransport,transportPod,wreckTrain:(loaded,paint)=>cached('broken-train-'+loaded+(paint||''),()=>cargo(9,null,loaded,paint)),trainPod:(side,paint='#355f87')=>cached('train-pod-'+side+paint,()=>{const m=mesh();freightContainer(m,0,0,-.555,.50,.4,1.11,side,paint,'#7dabb7',0);return m}),cabinStripe,nozzleCuff:()=>cached('nozzle-cuff',nozzleCuff),galleryCar:()=>cached('galleryCar',galleryCar),station:(k=0)=>cached('st'+k,()=>station(k)),gate:()=>cached('gate',gate),choirGate:()=>cached('choir-gate',choirGate),tradeLane:()=>cached('tradeLane',tradeLane),gateRotor:()=>cached('gateRotor',gateRotor),builtGateGun:part=>cached('built-gate-gun-'+part,()=>builtGateGun(part)),builtGate:part=>cached('builtGate-'+part,()=>builtGate(part)),rock:(seed=1,ice=false,tailings=false,greenstone=false,geology='')=>cached('r'+seed+geology+(greenstone?'v':ice?'i':tailings?'c':''),()=>rock(seed,ice,tailings,greenstone,geology)),buoy:()=>cached('buoy',buoy)});
 })();

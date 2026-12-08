@@ -189,7 +189,7 @@ function observeContact(e,source,system=p.system){
  }
  for(const field of ['texture','uninhabited','gasGiant','carrier','recoveryFerry','wagerShip','prisonWard','yardGantry','shipyardHub','cedarRetreat','shelfBerth','lensDocks','rift5Docks','saffronTerminal','badlandsQuay','amberRest','brassSpire','silverSpire','slateLanding','verdantGate','hollowRelay','bellStation','alborada','havenSection','outerWreck','sternReckoning','sableWatch','fixedTurrets','podPaint','walkerWreck','crownGrave','hunterWreck','burialSerial','collectorFragment','supplyArm','veilPart','veilFighter','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
  if(e.foundryWreck){details.foundryPart=e.foundryPart;details.paint=e.paint;}
- if(e.walkerWreck||e.fixedTurrets||strippedWreck(e))details.rackOpen=!!graveState(e)?.open||!!e.salvaged;
+ if(e.walkerWreck||e.fixedTurrets||wreckTrainPods(e)||strippedWreck(e))details.rackOpen=!!graveState(e)?.open||!!e.salvaged;
  return recordObservation(e.veil19Miner>0?'installation':e.kind,[system,e.laneRoute||e.name],e.laneRoute||e.name,source,details,system);
 }
 function updateNotebookSightings(){
@@ -611,7 +611,7 @@ function notebookModel(e,r){
  else if(e.choirGate){mesh=Models.choirGate();mode=7;texture='art/material-choir.webp'}
  else mesh=Models.gate();
  const {lo,hi}=contactTree(mesh),center=V.mix(lo,hi,.5),scale=4.4/Math.max(.01,...V.sub(hi,lo));
- const view={mesh,key:'notebook-'+JSON.stringify([e.type,e.id])+((e.walkerWreck&&e.model===34||e.texasDepot)?(e.rackOpen?'-empty':'-loaded'):''),size:scale,position:V.mul(center,-scale),mode,texture};
+ const view={mesh,key:'notebook-'+JSON.stringify([e.type,e.id])+((wreckTrainPods(e)||e.texasDepot)?(e.rackOpen?'-empty':'-loaded'):''),size:scale,position:V.mul(center,-scale),mode,texture};
  if(e.recoveryFerry){
   view.key+='-ventral';
   const port={...e,kind:'station',model:37,scale:1,r:242,pos:[0,0,0],yaw:0,pitch:0,roll:0,tidalGuns:true,fittingHealth:e.ferryCases},b=recoveryFerryFrame(port);
@@ -639,8 +639,8 @@ function notebookModel(e,r){
   };
  }
  if(e.id==='golden-anchor-panels')view.raking=true;
- if(e.walkerWreck||e.fixedTurrets||strippedWreck(e)){
-  const site=e.walkerWreck?walkerWrecks[e.burialSerial-1]:wreckSurveySite(e),physical=site.scale||pilotHullScale,ratio=scale/physical;
+ if(e.walkerWreck||e.fixedTurrets||wreckTrainPods(e)||strippedWreck(e)){
+  const site=castawayFrame(e)?{gun:dawnBurialShips[e.burialSerial-1][3]}:e.walkerWreck?walkerWrecks[e.burialSerial-1]:wreckSurveySite(e),physical=site.scale||pilotHullScale,ratio=scale/physical;
   const actor={...e,pos:[0,0,0],scale:physical,burialWeapon:site.gun||site.turret?.[0]||site.cargo?.[0],salvaged:e.rackOpen};
   const visitor={cam:{eye:[0,0,0]},mesh:(key,build,pos,k,axes,...mat)=>r.mesh(key,build,V.add(view.position,V.mul(pos,ratio)),k*ratio,axes,...mat)};
   view.mode=22;view.extra=()=>drawWreckFittings(actor,visitor,V.basis());

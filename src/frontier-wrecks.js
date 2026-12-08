@@ -119,7 +119,7 @@ registerNativeWrecks('Tau-23',{needs:'verdantSurvey'},[
  {name:'Deep Pocket',ordnance:[['launcher/Wasp',5],['mine/mooring',5],['countermeasure/spangle',20]],hull:'Barracuda',pos:[7302,-1000,10479],angles:[45,0,50],gun:'Winchester Mk II',turret:['Gunslinger Mk I Turret',1],
   rumor:'“A Guild hunter followed a warrant into the first mine bank and went under it to wait. A full kilometre under. Nobody told him the warrant was paid.”',
   note:'She lies a kilometre under the plane with the mines overhead. The pilot sewed a pocket inside the seat cover. It holds a dock chit for two guns and a turret, paid in full.'},
- {name:'Milk Run',hull:'Train',scale:32,pos:[21340,0,22673],angles:[30,0,20],pods:[4,6,3,2],cargo:['Beryllium',15],
+ {name:'Milk Run',trainPaint:'#87816c',hull:'Train',scale:32,pos:[21340,0,22673],angles:[30,0,20],pods:[4,6,3,2],cargo:['Beryllium',15],
   rumor:'“The beryllium train ran the same four wagons every week until the week it didn’t. Fifteen cases. A long way south of Verdant Gate and a little east.”',
   note:'Four wagons, loaded four, six, three and two. The driver chalked each count on its coupling and initialled it. The initials change at the third wagon.'}
 ]);
