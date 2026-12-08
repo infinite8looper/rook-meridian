@@ -34,7 +34,7 @@ test('the grazing atmosphere follows the planet class and disappears on an airle
   const tile={getContext:()=>({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(){}})};
   const ctx={save(){},restore(){},drawImage(){}};
   const r={cam:lookAt([0,0,-5000],[0,0,0]),canvas:{width:480,height:480},lens:[.5,.5],
-   ctx,orbitalHazeTile:tile,stellar:{pos:[0,0,-1e8],directional:true}};
+   ctx,orbitalLightTile:tile,orbitalHazeTile:tile,stellar:{pos:[0,0,-1e8],directional:true}};
   for(const kind of ['terran','ice','desert','volcanic','crater']){
    r.orbitalHazePixels=null;
    const path=planetSurfacePath({name:'Test world',texture:kind},'Test sector');

@@ -86,13 +86,38 @@ function generatedWorldImage(path,spec){
  ready.catch(()=>{if(Art.images.get(path)===canvas)Art.faults.add(path)});
  return canvas;
 }
+// This first octave is evaluated only for a visible body whose larger bake is
+// still pending. Both use identical spherical samples, poles, palette and seed.
+const firstOrbitalImages=new Map(),firstOrbitalSuffix='/first';
+function firstOrbitalImage(path){
+ if(firstOrbitalImages.has(path))return firstOrbitalImages.get(path);
+ const source=path.slice(0,-firstOrbitalSuffix.length);
+ if(source.endsWith('/layers')){
+  // Both preliminary maps share one existing GPU sampler during the blend.
+  const base=source.slice(0,-7),air=orbitalMaterials[base]?.[2];
+  const tile=orbitalTile(64,64),ctx=tile.getContext('2d');
+  ctx.drawImage(firstOrbitalImage(base+firstOrbitalSuffix),0,0);
+  if(air)ctx.drawImage(firstOrbitalImage(air+firstOrbitalSuffix),0,32);
+  trimOrbitalCache(firstOrbitalImages,path);firstOrbitalImages.set(path,tile);
+  return tile;
+ }
+ const spec=worldMaps.get(source);
+ if(!spec)return null;
+ const width=64,height=32,atlas=worldAtlasPainter(spec.identity,spec.kind,spec.weather,width,height);
+ for(let y=0;y<height;y++)atlas.row(y);
+ const tile=orbitalTile(width,height);
+ tile.getContext('2d').putImageData(new ImageData(atlas.pixels,width,height),0,0);
+ trimOrbitalCache(firstOrbitalImages,path);
+ firstOrbitalImages.set(path,tile);
+ return tile;
+}
 // Limit decoded maps in long free-flight sessions and on memory-constrained devices.
 function trimOrbitalCache(cache,path,release){
  if(!path.startsWith('art/worlds/'))return;
  const maps=[];
- for(const key of cache.keys())if(key.startsWith('art/worlds/'))maps.push(key);
+ for(const key of cache.keys())if(key.startsWith('art/worlds/')&&key.endsWith(firstOrbitalSuffix)===path.endsWith(firstOrbitalSuffix))maps.push(key);
  if(maps.length<12)return;
- const first=maps.find(key=>!activeWorldArt.has(key));if(!first)return;release?.(cache.get(first),first);cache.delete(first);
+ const first=maps.find(key=>!activeWorldArt.has(key.endsWith(firstOrbitalSuffix)?key.slice(0,-firstOrbitalSuffix.length):key));if(!first)return;release?.(cache.get(first),first);cache.delete(first);
 }
 // Retain full image resolution when the software renderer looks down through
 // an orbital ring. Subdivide the visible spherical cap around the observer,
@@ -106,18 +131,18 @@ function orbitalTilePattern(ctx,tile){
  // the entire tile again for every projection triangle during presentation.
  return ctx.createPattern(tile.transferToImageBitmap?.()||tile,'repeat');
 }
+function mirroredOrbitalTile(image){
+ const tile=orbitalTile(image.width*2,image.height*2),g=tile.getContext('2d');
+ for(const x of [0,1])for(const y of [0,1]){
+  g.save();g.translate(x*tile.width,y*tile.height);g.scale(x?-1:1,y?-1:1);g.drawImage(image,0,0);g.restore();
+ }
+ return tile;
+}
 function orbitalPaint(renderer,path,mirrored){
  if(!renderer.orbitalPaints)renderer.orbitalPaints=new Map();
  if(renderer.orbitalPaints.has(path))return renderer.orbitalPaints.get(path);
- const image=Art.image(path);if(!image)return null;
- let tile=image;
- if(mirrored){
-  tile=orbitalTile(image.width*2,image.height*2);
-  const g=tile.getContext('2d',{willReadFrequently:true});
-  for(const x of [0,1])for(const y of [0,1]){
-   g.save();g.translate(x*tile.width,y*tile.height);g.scale(x?-1:1,y?-1:1);g.drawImage(image,0,0);g.restore();
-  }
- }
+ const image=path.endsWith(firstOrbitalSuffix)?firstOrbitalImage(path):Art.image(path);if(!image)return null;
+ const tile=mirrored?mirroredOrbitalTile(image):image;
  const paint={pattern:orbitalTilePattern(renderer.ctx,tile),width:image.width,height:image.height};
  if(orbitalMaterials[path]?.[1]===4){
   // A gas giant's haze picks up the colour beneath it. Only broad bands
@@ -140,6 +165,34 @@ function orbitalPaint(renderer,path,mirrored){
   paint.sea={pattern:orbitalTilePattern(renderer.ctx,sea),width:sea.width,height:sea.height};
  }
  trimOrbitalCache(renderer.orbitalPaints,path);renderer.orbitalPaints.set(path,paint);return paint;
+}
+// Two neutral-grey gain maps let Canvas illuminate a ridge from the current
+// star direction. A sample facing the light is compared to a second sample
+// 0.022 material periods sunward, as in the flight shader. Both patterns
+// are cached per stone/ice material, independent of world, heading or time.
+function orbitalRidgePaint(renderer,path,terrain){
+ if(terrain.ridge)return terrain.ridge;
+ const source=Art.image(path),size=Math.min(256,source.width);
+ const scratch=orbitalTile(size,size),ctx=scratch.getContext('2d',{willReadFrequently:true});
+ ctx.drawImage(source,0,0,size,size);
+ const image=ctx.getImageData(0,0,size,size),heights=new Uint8Array(size*size);
+ for(let i=0;i<heights.length;i++){
+  const j=i*4;
+  heights[i]=Math.round(.25*image.data[j]+.60*image.data[j+1]+.15*image.data[j+2]);
+ }
+ terrain.ridge=[false,true].map(sunward=>{
+  const gains=Uint8ClampedArray.from({length:256},(_,i)=>{
+   const h=i/255,slope=Math.exp(1.9*(h-.45));
+   return 128*(sunward?clamp(1/slope,.72,1.40):clamp((.52+1.30*(.77*h+.23*.45))*slope,.61,1.8));
+  });
+  for(let i=0;i<heights.length;i++){
+   const j=i*4;image.data[j]=image.data[j+1]=image.data[j+2]=gains[heights[i]];
+  }
+  ctx.putImageData(image,0,0);
+  const tile=mirroredOrbitalTile(scratch);
+  return {pattern:orbitalTilePattern(renderer.ctx,tile),width:size,height:size};
+ });
+ return terrain.ridge;
 }
 function orbitalTriangle(ctx,paint,points,coords,alpha){
  if(alpha<.005)return;
@@ -182,7 +235,8 @@ function paintOrbitalLightMap(renderer,o,box){
  const x0=clamp(Math.floor(box[0]),0,w),y0=clamp(Math.floor(box[1]),0,h);
  const width=clamp(Math.ceil(box[2]),0,w)-x0,height=clamp(Math.ceil(box[3]),0,h)-y0;
  const type=orbitalMaterials[o.texture]?.[1],haze=orbitalHazeColours[type];
- if(width<=0||height<=0||(!o.lights&&!haze))return;
+ const mapped=worldMaps.has(o.texture);
+ if(width<=0||height<=0||(!o.lights&&!haze&&!mapped))return;
  const size=96;
  const cols=o.lights?size:Math.min(size,Math.max(4,Math.ceil(width/4)));
  const rows=o.lights?size:Math.min(size,Math.max(4,Math.ceil(height/4)));
@@ -191,7 +245,7 @@ function paintOrbitalLightMap(renderer,o,box){
   const image=renderer[key+'Pixels']??=paint.createImageData(size,size);
   return {tile,paint,image};
  }
- const surface=o.lights&&layer('orbitalLight'),air=haze&&layer('orbitalHaze');
+ const surface=(o.lights||mapped)&&layer('orbitalLight'),air=haze&&layer('orbitalHaze');
  const inCamera=vector=>cam.basis.map(axis=>V.dot(axis,vector));
  const center=inCamera(V.sub(o.pos,cam.eye)),radius=o.scale[0],offset=V.dot(center,center)-radius*radius;
  const lights=o.lights?.rays,axes=lights?.map(ray=>inCamera(ray.axis));
@@ -228,7 +282,7 @@ function paintOrbitalLightMap(renderer,o,box){
     band=4*(Math.min(31,Math.floor(v*32))*64+(Math.floor(u*64)%64));
    }
    for(let k=0;k<3;k++){
-    const channel=irradiance[k];
+    const channel=lights?irradiance[k]:type===5?.22+.89*diffuse:.11+.99*diffuse;
     if(surface)surface.image.data[at+k]=255*channel;
     if(air){
      const colour=gasBands ? .62*haze[k]+.38*gasBands[band+k]/255 : haze[k];
@@ -362,23 +416,33 @@ function drawCanvasGlobe(renderer,o){
 function drawCanvasPlanetSurface(renderer,o){
  const camera=renderer.cam,delta=V.sub(camera.eye,o.pos),distance=V.len(delta),radius=o.scale[0],ratio=distance/radius;
  const mat=orbitalMaterials[o.texture];if(!mat||ratio<=1||!o.lights&&ratio>=2.65&&mat[1]!==5&&!worldMaps.has(o.texture))return;
- const base=orbitalPaint(renderer,o.texture,false),terrain=orbitalPaint(renderer,mat[0],true);
- if(!base)return;
+ const mapped=worldMaps.has(o.texture),fullAlpha=Art.opacity(o.texture);
+ const base=fullAlpha>0?orbitalPaint(renderer,o.texture,false):null;
+ const first=mapped&&fullAlpha<1?orbitalPaint(renderer,o.texture+firstOrbitalSuffix,false):null;
+ if(!base&&!first)return;
+ const terrain=orbitalPaint(renderer,mat[0],true);
  const weather=mat[1]===0||mat[1]===5?orbitalPaint(renderer,'art/orbital-weather.webp',true):null;
  const repeats=Math.max(10,radius/1050);
  const detail=smoothStep(clamp((2.65-ratio)/1.05,0,1));
- const atmosphere=mat[2]?orbitalPaint(renderer,mat[2],false):null;
- const opacity=o.lights||worldMaps.has(o.texture)||mat[1]===5?Art.opacity(o.texture):detail*Art.opacity(mat[0]);
+ const cloudAlpha=mat[2]?Art.opacity(mat[2]):0;
+ const atmosphere=cloudAlpha>0?orbitalPaint(renderer,mat[2],false):null;
+ const firstCloud=mat[2]&&cloudAlpha<1?orbitalPaint(renderer,mat[2]+firstOrbitalSuffix,false):null;
+ const opacity=mapped?1:o.lights||mat[1]===5?fullAlpha:detail*Art.opacity(mat[0]);
  if(opacity<.005)return;
  const c=renderer.ctx,w=renderer.canvas.width,h=renderer.canvas.height,toward=V.mul(delta,1/distance);
  const [right,up]=lookAt([0,0,0],toward).basis,limb=Math.acos(1/ratio);
  const lamp=renderer.stellar&&(renderer.stellar.lightPos||renderer.stellar.pos);
  const sun=lamp&&renderer.stellar.directional?V.unit(V.sub(lamp,camera.eye)):V.unit([-.52,.68,-.49]);
+ const rocky=terrain&&detail>0&&[1,2,3,6].includes(mat[1]);
+ const ridges=rocky?orbitalRidgePaint(renderer,mat[0],terrain):null;
+ const localSun=o.basis.map(axis=>V.dot(sun,axis));
+ const localRays=o.lights?.rays.map(ray=>({axis:o.basis.map(a=>V.dot(a,ray.axis)),power:V.dot(ray.rgb,[.2126,.7152,.0722])}));
+ const flow=[.22,.07,-.15],offset=[1.7,.59,-2.82],layers=[[2,1],[0,2],[0,1]];
  const vertex=(angle,azimuth)=>{
   const radial=V.add(V.mul(right,Math.cos(azimuth)),V.mul(up,Math.sin(azimuth)));
   const n=V.add(V.mul(toward,Math.cos(angle)),V.mul(radial,Math.sin(angle)));
   const world=V.add(o.pos,V.mul(n,radius)),p=renderer.project(world),l=o.basis.map(axis=>V.dot(n,axis));
-  const lit=clamp(V.dot(n,lamp&&!renderer.stellar.directional?V.unit(V.sub(lamp,world)):sun),0,1);
+  const lit=mapped?0:clamp(V.dot(n,lamp&&!renderer.stellar.directional?V.unit(V.sub(lamp,world)):sun),0,1);
   return {x:p.x*w,y:p.y*h,z:p.z,l,lit,u:.5+Math.atan2(l[0],l[2])/(2*Math.PI),v:.5-Math.asin(clamp(l[1],-1,1))/Math.PI};
  };
  const draw=(a,b,d)=>{
@@ -388,27 +452,51 @@ function drawCanvasPlanetSurface(renderer,o){
   // hairline gaps from independently antialiased adjacent triangles.
   c.beginPath();p.forEach((v,i)=>{const x=v.x-cx,y=v.y-cy,k=.65/(Math.hypot(x,y)||1);c[i?'lineTo':'moveTo'](v.x+x*k,v.y+y*k)});c.closePath();
   const uv=p.map(v=>[v.u-Math.round(v.u-a.u),v.v]);
-  orbitalTriangle(c,base,p,uv,opacity);
+  if(first)orbitalTriangle(c,first,p,uv,1);
+  if(base)orbitalTriangle(c,base,p,uv,mapped?fullAlpha:opacity);
   const n=a.l.map((v,k)=>(v+b.l[k]+d.l[k])/3),weights=n.map(v=>Math.abs(v)**7),sum=weights[0]+weights[1]+weights[2];
-  const layers=[[2,1],[0,2],[0,1]];
+  let tangent;
+  if(ridges){
+   let light=localSun;
+   if(localRays){
+    light=[0,0,0];
+    for(const ray of localRays)light=V.add(light,V.mul(ray.axis,ray.power*Math.max(0,V.dot(n,ray.axis))));
+    light=V.unit(light);
+   }else if(lamp&&!renderer.stellar.directional){
+    const world=mountToWorld(V.mul(n,radius),o.pos,o.basis,1),direction=V.unit(V.sub(lamp,world));
+    light=o.basis.map(axis=>V.dot(axis,direction));
+   }
+   tangent=V.sub(light,V.mul(n,V.dot(n,light)));
+  }
   for(let j=0;j<3&&detail>0&&terrain;j++){
    const weight=weights[j]/(sum||1);if(weight<.03)continue;
    const [u,v]=layers[j],drift=worldClock*.008;
-   const coords=(freq,advect)=>p.map(s=>[s.l[u]*freq+(advect ? .22*drift : 0),s.l[v]*freq+(advect ? .07*drift : 0)]);
+   const coords=(freq,advect,fine=false)=>p.map(s=>[u,v].map(axis=>{
+    let x=s.l[axis]*freq*(mat[1]===4&&axis===1?3.4:1)+(advect?flow[axis]*drift:0);
+    return fine?3.17*x+offset[axis]:x;
+   }));
+   if(ridges){
+    const field=coords(repeats,false),sunward=field.map(([a,b])=>[a+.022*tangent[u],b+.022*tangent[v]]);
+    c.globalCompositeOperation='overlay';
+    orbitalTriangle(c,ridges[0],p,field,opacity*detail*weight*.75);
+    orbitalTriangle(c,ridges[1],p,sunward,opacity*detail*weight*.75);
+    c.globalCompositeOperation='source-over';continue;
+   }
    c.globalCompositeOperation=mat[1]===0?'source-over':'soft-light';
    orbitalTriangle(c,terrain,p,coords(repeats,mat[1]===4),opacity*detail*weight*(mat[2] ? .32 : mat[1]===0 ? .65 : .77));
    c.globalCompositeOperation='soft-light';
-   orbitalTriangle(c,terrain,p,coords(repeats*3.17,mat[1]===4),opacity*detail*weight*.36);
+   orbitalTriangle(c,terrain,p,coords(repeats,mat[1]===4,true),opacity*detail*weight*.36);
    if(weather)orbitalTriangle(c,weather,p,coords(12,true),opacity*detail*weight*.22);
    c.globalCompositeOperation='source-over';
   }
-  if(base.sea&&detail>0)orbitalTriangle(c,base.sea,p,uv,opacity*detail*.91);
-  if(atmosphere){
+  if(base?.sea&&detail>0)orbitalTriangle(c,base.sea,p,uv,fullAlpha*detail*.91);
+  if(atmosphere||firstCloud){
    const phase=(worldClock*mat[4])%1;
    const cloudUV=uv.map(([u,v])=>[u+phase+.014*Math.sin(2*Math.PI*phase+v*11),v]);
-   orbitalTriangle(c,atmosphere,p,cloudUV,opacity*mat[3]);
+   if(firstCloud)orbitalTriangle(c,firstCloud,p,cloudUV,opacity*mat[3]*(1-cloudAlpha));
+   if(atmosphere)orbitalTriangle(c,atmosphere,p,cloudUV,opacity*mat[3]*cloudAlpha);
   }
-  if(o.lights)return;
+  if(o.lights||mapped)return;
   // Interpolate light through the triangle for a continuous terminator.
   const light=p.map(v=>v.lit),dx=b.x-a.x,dy=b.y-a.y,ex=d.x-a.x,ey=d.y-a.y,area=dx*ey-ex*dy;
   if(Math.abs(area)<.01)return;

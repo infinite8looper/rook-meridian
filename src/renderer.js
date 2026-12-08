@@ -297,12 +297,15 @@ class SpaceRenderer{
    vec3 relative=relativePos+orient*(point*scale);localN=n;normal=normalize(orient*(n/scale));em=aE<=-16.?0.:aE;loc=point;fromEye=-relative;gl_Position=projectRelative(relative);
   }`,
   (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec2 surfaceUV;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief,surfaceAtlas;uniform float atlasReady;uniform float hasTex,hasRelief,fogDensity;uniform vec4 deckLightUV;uniform vec4 revealPlane;uniform vec3 fogColor,sceneLight;uniform vec4 systemAmbient;uniform float cloudReflection,jumpHull;uniform int starCount;uniform vec3 starRay[${maxSystemLightRays}],starRGB[${maxSystemLightRays}];uniform float roomLight;uniform mat3 orient;
-  uniform float meshDissolve;uniform vec3 eye;uniform vec2 pupilShift;uniform float fittedSpeech;uniform float enclosedWorkroom,workSurfaceY,wetYardTime;uniform vec4 workLamps[3],localLamp[4],localLampColor[4];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
+  uniform float meshDissolve;uniform vec3 eye;uniform vec2 pupilShift;uniform float fittedSpeech;uniform float enclosedWorkroom,workSurfaceY,wetYardTime;uniform vec4 workLamps[3],localLamp[4],localLampColor[4];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase,cloudBlend;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
   ${cloudLight}
   ${refineryFinishGL}
   vec4 sphereSample(sampler2D source,vec2 uv){${planetSampling}}
   vec3 orbitalTile(sampler2D map,vec3 p,vec3 w){
     return texture2D(map,p.zy).rgb*w.x+texture2D(map,p.xz).rgb*w.y+texture2D(map,p.xy).rgb*w.z;
+  }
+  vec4 firstOrbitSample(vec2 uv,float layer){
+    return sphereSample(surfaceAtlas,vec2(uv.x,(clamp(uv.y,.5/32.,1.-.5/32.)+layer)*.5));
   }
   vec3 lowOrbit(vec3 base,vec3 l,float closeness,vec3 sun){
     vec3 w=pow(abs(l),vec3(7.));w/=w.x+w.y+w.z;
@@ -356,13 +359,17 @@ class SpaceRenderer{
       for(int i=0;i<${maxSystemLightRays};i++){if(i>=starCount)break;ray+=starRay[i]*dot(starRGB[i],weights)*max(0.,dot(nn,starRay[i]));}
       light=ray/max(.000001,length(ray));nd=dot(nn,light);
      }else if(stellarOffset.w>0.){light=normalize(stellarOffset.xyz+fromEye);nd=dot(nn,light);}
-     vec3 l=normalize(loc);vec2 uv=vec2(atan(l.x,l.z)/6.283185+.5,.5-asin(clamp(l.y,-1.,1.))/3.14159);vec3 base=mix(tint,sphereSample(tex,uv).rgb,hasTex);float nearSurface=1.-smoothstep(.18,1.9,length(fromEye)/max(surfaceRadius,1.));
+     vec3 l=normalize(loc);vec2 uv=vec2(atan(l.x,l.z)/6.283185+.5,.5-asin(clamp(l.y,-1.,1.))/3.14159);vec3 coarse=atlasReady>0.?firstOrbitSample(uv,0.).rgb:tint;vec3 base=mix(coarse,sphereSample(tex,uv).rgb,hasTex);float nearSurface=1.-smoothstep(.18,1.9,length(fromEye)/max(surfaceRadius,1.));
      if(nearSurface>0.&&hasRelief>0.)base=lowOrbit(base,l,nearSurface,light);
      if(cloudCover>0.){
        vec2 wind=vec2(cloudPhase+.014*sin(6.283185*cloudPhase+uv.y*11.),0.);
        vec2 cloudUV=uv+wind;
        vec4 clouds=sphereSample(cloudShell,cloudUV);
        float shadow=sphereSample(cloudShell,cloudUV+vec2(.002,.001)).a;
+       if(atlasReady>0.&&cloudBlend<1.){
+        clouds=mix(firstOrbitSample(cloudUV,1.),clouds,cloudBlend);
+        shadow=mix(firstOrbitSample(cloudUV+vec2(.002,.001),1.).a,shadow,cloudBlend);
+       }
        base=mix(base*(1.-.24*shadow*cloudCover),clouds.rgb,clouds.a*cloudCover);
      }
      float rim=pow(1.-clamp(dot(nn,view),0.,1.),3.0);
@@ -936,7 +943,7 @@ class SpaceRenderer{
   this.locations=new Map();this.white=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.white);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
  }
  tex(path){if(!path)return null;if(this.images.has(path))return this.images.get(path);
- const img=path.startsWith('art/sky-')?Art.panorama(path):Art.image(path);if(!img)return null;if(!this.gl)return img;const gl=this.gl,t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);const powerOfTwo=(img.width&(img.width-1))===0&&(img.height&(img.height-1))===0;
+ const img=path.endsWith(firstOrbitalSuffix)?firstOrbitalImage(path):path.startsWith('art/sky-')?Art.panorama(path):Art.image(path);if(!img)return null;if(!this.gl)return img;const gl=this.gl,t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);const powerOfTwo=(img.width&(img.width-1))===0&&(img.height&(img.height-1))===0;
   const globe=path.includes('planet-')||path.startsWith('art/worlds/');
   if(powerOfTwo&&globe)gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
   if(powerOfTwo&&path!=='art/transit-filaments.webp'&&(!globe||this.planetGradients)){if(path==='art/nebula-filaments.webp'||holeTunnelWalls.some(layer=>layer.material===path)){gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);}else if(path==='art/sphere-district.webp'||path==='art/deck-twill.webp'||path.startsWith('art/orbital-')){
@@ -1308,7 +1315,10 @@ class SpaceRenderer{
   gl.bindTexture(gl.TEXTURE_2D,rel||this.white);gl.uniform1i(this.loc(p,'relief'),2);
   gl.uniform1f(this.loc(p,'hasRelief'),rel?(orbital?Art.opacity(reliefPath):1):0);
   if(mode===1)gl.uniform1f(this.loc(p,'cloudCover'),0);
+  let firstLayers;
   if(orbital){
+   const cloudBlend=orbital[2]?Art.opacity(orbital[2]):1;
+   if(worldMaps.has(texture)&&(Art.opacity(texture)<1||cloudBlend<1))firstLayers=texture+'/layers'+firstOrbitalSuffix;
    gl.uniform1i(this.loc(p,'surfaceType'),orbital[1]);gl.uniform1f(this.loc(p,'surfaceRadius'),scale[0]);
    gl.uniform1f(this.loc(p,'weatherPhase'),worldClock*.008);
    gl.activeTexture(gl.TEXTURE3);
@@ -1320,13 +1330,15 @@ class SpaceRenderer{
     gl.activeTexture(gl.TEXTURE5);const clouds=this.tex(orbital[2]);
     gl.bindTexture(gl.TEXTURE_2D,clouds||this.white);gl.uniform1i(this.loc(p,'cloudShell'),5);
     gl.uniform1f(this.loc(p,'cloudPhase'),(worldClock*orbital[4])%1);
-    gl.uniform1f(this.loc(p,'cloudCover'),clouds?orbital[3]*Art.opacity(orbital[2]):0);
+    gl.uniform1f(this.loc(p,'cloudBlend'),cloudBlend);
+    gl.uniform1f(this.loc(p,'cloudCover'),clouds||firstLayers?orbital[3]:0);
    }
   }
-  if(!obj.m.surfaceAtlas&&this.hadSurfaceAtlas)gl.uniform1f(this.loc(p,'atlasReady'),0);
-  this.hadSurfaceAtlas=!!obj.m.surfaceAtlas;
-  if(obj.m.surfaceAtlas){
-   gl.activeTexture(gl.TEXTURE6);const atlas=this.tex(obj.m.surfaceAtlas);
+  const atlasPath=firstLayers||obj.m.surfaceAtlas;
+  if(!atlasPath&&this.hadSurfaceAtlas)gl.uniform1f(this.loc(p,'atlasReady'),0);
+  this.hadSurfaceAtlas=!!atlasPath;
+  if(atlasPath){
+   gl.activeTexture(gl.TEXTURE6);const atlas=this.tex(atlasPath);
    gl.bindTexture(gl.TEXTURE_2D,atlas||this.white);gl.uniform1i(this.loc(p,'surfaceAtlas'),6);
    gl.uniform1f(this.loc(p,'atlasReady'),atlas?1:0);
   }
