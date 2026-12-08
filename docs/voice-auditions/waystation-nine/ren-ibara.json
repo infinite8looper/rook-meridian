@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 1329337324,
+  "record": {
+    "key": "Ren Ibara\nWe have two freezers coming in. One holds lunch for the unloading crew. The other holds six years of work. I painted the handles myself.",
+    "line": "We have two freezers coming in. One holds lunch for the unloading crew. The other holds six years of work. I painted the handles myself.",
+    "speaker": "Ren Ibara",
+    "text": "We have two freezers coming in. One holds lunch for the unloading crew. The other holds six years of work. I painted the handles myself.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Ren Ibara",
+      "slot": 1870497426,
+      "direction": "Man in his forties. Low, precise voice, fluent English with a gentle Japanese accent. Speak warmly to one visitor. Give the remark about the painted handles a touch of pride."
+    },
+    "scene": "waystation-nine-bar",
+    "audition_seed": 1329337324
+  }
+}

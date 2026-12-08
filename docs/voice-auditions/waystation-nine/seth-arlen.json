@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 682259786,
+  "record": {
+    "key": "Seth Arlen\nI bought two coffees out of habit. My old partner took a posting groundside last week. Take the other one before it goes cold.",
+    "line": "I bought two coffees out of habit. My old partner took a posting groundside last week. Take the other one before it goes cold.",
+    "speaker": "Seth Arlen",
+    "text": "I bought two coffees out of habit. My old partner took a posting groundside last week. Take the other one before it goes cold.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.06,
+      "pitch": 1.02,
+      "id": "Seth Arlen",
+      "slot": 2093244394,
+      "direction": "Man in his thirties with a light northern English accent. Clear middle register, slightly distracted. He has just noticed he has an extra cup of coffee. The offer is genuine."
+    },
+    "scene": "waystation-nine-bar",
+    "audition_seed": 682259786
+  }
+}

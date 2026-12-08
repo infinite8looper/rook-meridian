@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 8 · Listen to Waystation Nine
+
+[Play the twenty Waystation recordings on the development machine](http://127.0.0.1:30841/waystation-nine-voice-build/docs/voice-review.html?scene=waystation-nine-bar). All fourteen people have personal introductions. Nico Senn describes the Red Mesa passage and Ellis Dare describes the three Sable Watch bearings. Each has a separate return greeting and purchase confirmation. In compiled build `f01df1c52c1ff7ca`, seven staged pilot registries met all fourteen through their actual seats. Both trackers repeated their offer after the pilot left and returned, accepted the correct payment, and played their recorded confirmation. [Browser playheads and payments](http://127.0.0.1:30841/waystation-nine-voices/cast-playback.json)
+
+Run `node scripts/play/resident-voices.mjs --room waystation-nine --build <compiled-game>` to repeat. Thirteen new synthetic reference voices are in `docs/voice-auditions/waystation-nine`. Tomas Renn reuses his Saffron reference in `docs/voice-auditions/supporting-cast`. Use those folders with `scripts/record-qwen.py` when recording the remaining rumors, requests and trade conversations. The installed MP3s have exact speaker and caption keys. An offline transcript check caught a dropped word and an ambiguous pronunciation before installation. The listening page is ready for the player's acting and identity review.
+
 ## December 8 · Point-blank contact outside Lantern Anchorage
 
 A 50 ms physics tick took 10.9 seconds when the pilot and a Directorate heavy already intersected during a Go To pursuit. The triangle solver now recognizes initial contact between the fitted surfaces and opens a gap while preserving tangential motion. Swept triangle bounds also reject empty corners on diagonal passes. In the same native Chrome replay, the slowest warm tick across the six close starts fell to 24 ms. An independent rolled approach opened roughly 19 m of separation within three ticks. A fresh signed campaign flight through the Magellan intercept, Lantern repair berth and all four heavies cleared the route at 194.35 s of the final encounter.

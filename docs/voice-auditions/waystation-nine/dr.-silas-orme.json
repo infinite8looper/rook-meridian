@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 890419793,
+  "record": {
+    "key": "Dr. Silas Orme\nThat little brown leaf is all the customs office would let me bring inside. I grew a tree from its parent in a room half the size of this one.",
+    "line": "That little brown leaf is all the customs office would let me bring inside. I grew a tree from its parent in a room half the size of this one.",
+    "speaker": "Dr. Silas Orme",
+    "text": "That little brown leaf is all the customs office would let me bring inside. I grew a tree from its parent in a room half the size of this one.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "Dr. Silas Orme",
+      "slot": 3691445107,
+      "direction": "Older man with a high, slightly airy speaking voice. Soft-spoken botanist at a table in a busy room. Precise diction and quiet affection for a leaf he has kept."
+    },
+    "scene": "waystation-nine-bar",
+    "audition_seed": 890419793
+  }
+}

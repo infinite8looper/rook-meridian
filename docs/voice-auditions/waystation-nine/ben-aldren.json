@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 898195665,
+  "record": {
+    "key": "Ben Aldren\nMy grandfather bound this ledger. Touch the pages at the back. Nobody has opened those accounts in thirty years, and he still made the hinges properly.",
+    "line": "My grandfather bound this ledger. Touch the pages at the back. Nobody has opened those accounts in thirty years, and he still made the hinges properly.",
+    "speaker": "Ben Aldren",
+    "text": "My grandfather bound this ledger. Touch the pages at the back. Nobody has opened those accounts in thirty years, and he still made the hinges properly.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.0999999999999999,
+      "id": "Ben Aldren",
+      "slot": 780385751,
+      "direction": "Young man with a light London accent. Slightly husky middle register. Speak slowly as if opening a hand-bound book on the table for a single listener."
+    },
+    "scene": "waystation-nine-bar",
+    "audition_seed": 898195665
+  }
+}

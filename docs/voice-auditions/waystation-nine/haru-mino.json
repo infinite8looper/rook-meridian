@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 3218963516,
+  "record": {
+    "key": "Haru Mino\nOne of our tanker captains sends me a photo of the same valve after every crossing. The first one was a complaint. Now I send a picture of my lunch back.",
+    "line": "One of our tanker captains sends me a photo of the same valve after every crossing. The first one was a complaint. Now I send a picture of my lunch back.",
+    "speaker": "Haru Mino",
+    "text": "One of our tanker captains sends me a photo of the same valve after every crossing. The first one was a complaint. Now I send a picture of my lunch back.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 0.96,
+      "id": "Haru Mino",
+      "slot": 1738941697,
+      "direction": "Man in his late twenties, light tenor and a quick, easy conversational rhythm. He is smiling at a private joke about a friend. He speaks softly enough to keep it between the two of you."
+    },
+    "scene": "waystation-nine-bar",
+    "audition_seed": 3218963516
+  }
+}

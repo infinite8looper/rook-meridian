@@ -184,7 +184,7 @@ function quietTalk(resident){
  const person=residentRoom().byId.get(resident.id),visit=residentVisit(),book=(p.residentHistory??={}),people=(book[p.port]??={});
  const memory=(people[person.id]??={talks:0}),met=memory.talks++;
  visit.selected=person.id;delete visit.greeting;meetFaction(person.faction);
- let reply=met?residentReplies.returning:person.intro;
+ let reply=met?residentReplies.returning:person.intro,quote;
  if(!quietCanTalk(person))reply=met?residentReplies.coldReturn:residentReplies.coldFirst;
  else if(memory.pendingResult&&person.misn){
   reply=residentReplies.mission[memory.pendingResult]||reply;
@@ -195,9 +195,11 @@ function quietTalk(resident){
    (p.residentHeard??={})[id]=true;quietReveal(id);log(person.name+' · '+reply);
    for(const other of quietOccupants())if(other!==resident&&other.offer?.kind==='rumor'&&other.offer.id===id)other.offer=null;
   }
+ }else if(resident.offer?.kind==='knowledge'){
+  quote=residentRoom().fixes?.[resident.offer.id]?.quote;
  }
  visit.reply=reply;save();
- AudioDeck.playConversation(person.name,[visit.greeting,reply]);
+ AudioDeck.playConversation(person.name,[visit.greeting,reply,quote]);
 }
 function quietAccept(resident){
  const person=residentRoom().byId.get(resident.id),offer=resident.offer,visit=residentVisit();

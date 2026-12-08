@@ -5,7 +5,10 @@ import path from 'node:path';
 import {parseArgs} from 'node:util';
 import {startServer,startChrome,Tab} from '../menu-walk/browser.mjs';
 
-const {values}=parseArgs({options:{build:{type:'string',default:'dist'},out:{type:'string',default:'dist/review/quiet-hollow-voices'}}});
+const {values}=parseArgs({options:{build:{type:'string',default:'dist'},out:{type:'string'},room:{type:'string',default:'quiet-hollow'}}});
+assert.ok(['quiet-hollow','waystation-nine'].includes(values.room),'Unknown bar');
+const waystation=values.room==='waystation-nine';
+values.out??='dist/review/'+values.room+'-voices';
 const version=(await readFile(path.join(values.build,'index.html'),'utf8')).match(/rook-meridian\.js\?v=([a-f0-9]+)/)?.[1];
 assert.ok(version,'Pass the output of scripts/build.mjs with --build');
 await mkdir(values.out,{recursive:true});
@@ -26,11 +29,12 @@ try{
   await tab.clickAt(...point);await tab.frames(2);
  }
  async function stage(registry){
-  await tab.call(id=>{
-   p=newPilot('free');p.hullRegistry=id;p.credits=200000;p.system='Omicron Theta';p.port='Freeport 9';
-   for(const faction of ['Zoners','Corsairs','Bounty Hunters Guild','Red Hessians'])p.rep[faction]=40;
+  await tab.call(({id,waystation})=>{
+   p=newPilot('free');p.hullRegistry=id;p.credits=200000;
+   p.system=waystation?'New York':'Omicron Theta';p.port=waystation?'Newark Station':'Freeport 9';
+   for(const person of residentRoom().people)p.rep[person.faction]=40;
    spawnLocal();prefs.voice=true;cfg();stationPage('concourse');
-  },registry);
+  },{id:registry,waystation});
   await click('dock:bar');
  }
  async function hear(name,line){
@@ -39,18 +43,26 @@ try{
   return tab.evaluate('({line:'+JSON.stringify(line)+',clip:VoiceBank.clips['+key+'],playhead:AudioDeck.recordedTime('+key+')})');
  }
  const report={version,speakers:{},purchases:[]};
- for(const registry of [1,2,4,6]){
+ for(const registry of waystation?[1,2,4,5,7,10,12]:[1,2,4,6]){
   await stage(registry);
-  const occupants=await tab.evaluate('quietOccupants().map(r=>({id:r.id,name:quietResidentById.get(r.id).name,offer:r.offer?.kind}))');
-  for(const {id,name,offer} of occupants){
-   const purchase=(registry===1&&id==='ew0401_fix_bartender')||(registry===2&&id==='ew0401_zoners001_m');
+  const occupants=await tab.evaluate(`quietOccupants().map(r=>({id:r.id,name:residentRoom().byId.get(r.id).name,
+   offer:r.offer?.kind,quote:residentRoom().fixes?.[r.offer?.id]?.quote}))`);
+  for(const {id,name,offer,quote} of occupants){
+   const purchase=waystation?!!quote:((registry===1&&id==='ew0401_fix_bartender')||(registry===2&&id==='ew0401_zoners001_m'));
    if(report.speakers[name]&&!purchase)continue;
    await click('talkresident:'+id);
    const {intro,reply}=await tab.evaluate('({intro:residentVisit().greeting,reply:residentVisit().reply})');
    const history=[await hear(name,intro||reply)];
-   if(intro)history.push(await hear(name,reply));
+   if(intro&&!waystation)history.push(await hear(name,reply));
+   if(quote)history.push(await hear(name,quote));
    report.speakers[name]??={registry,id,history};
    if(purchase){
+    if(waystation){
+     await click('residentleave');
+     await click('talkresident:'+id);
+     history.push(await hear(name,await tab.evaluate('residentVisit().reply')));
+     history.push(await hear(name,quote));
+    }
     const before=await tab.evaluate('p.credits');
     await click('residentaccept:'+id);
     const line=await tab.evaluate('residentVisit().reply');
@@ -62,8 +74,9 @@ try{
    assert.equal(await tab.evaluate('AudioDeck.isSpeaking()'),false);
   }
  }
- assert.equal(Object.keys(report.speakers).length,8);
- assert.deepEqual(report.purchases.map(q=>q.offer),['bribe','knowledge']);
+ assert.equal(Object.keys(report.speakers).length,waystation?14:8);
+ assert.deepEqual(report.purchases.map(q=>q.offer),waystation?['knowledge','knowledge']:['bribe','knowledge']);
+ if(waystation)assert.deepEqual(report.purchases.map(q=>q.price),[5000,4500]);
  assert.deepEqual(tab.exceptions,[]);
  await writeFile(path.join(values.out,'cast-playback.json'),JSON.stringify(report,null,2)+'\n');
  console.log(Object.keys(report.speakers).length+' residents spoke. The two paid responses matched their offers.');

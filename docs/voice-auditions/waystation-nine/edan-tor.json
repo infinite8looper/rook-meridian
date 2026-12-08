@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 1672455672,
+  "record": {
+    "key": "Edan Tor\nI take a shaving from every load of beryllium. The one in my pocket today has been through more customs desks than most people.",
+    "line": "I take a shaving from every load of beryllium. The one in my pocket today has been through more customs desks than most people.",
+    "speaker": "Edan Tor",
+    "text": "I take a shaving from every load of beryllium. The one in my pocket today has been through more customs desks than most people.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 0.98,
+      "id": "Edan Tor",
+      "slot": 1430536259,
+      "direction": "Soft-spoken man around thirty with a South African English accent and a light bass voice. Take something from a pocket as you talk, amused by how far it has travelled."
+    },
+    "scene": "waystation-nine-bar",
+    "audition_seed": 1672455672
+  }
+}

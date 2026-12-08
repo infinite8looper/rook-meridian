@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 3543012058,
+  "record": {
+    "key": "Tessa Orin\nI used to weigh pallets for an honest living. Now I weigh the evidence for why a pallet never made it home. Sit. I could use a pilot\u2019s opinion.",
+    "line": "I used to weigh pallets for an honest living. Now I weigh the evidence for why a pallet never made it home. Sit. I could use a pilot\u2019s opinion.",
+    "speaker": "Tessa Orin",
+    "text": "I used to weigh pallets for an honest living. Now I weigh the evidence for why a pallet never made it home. Sit. I could use a pilot\u2019s opinion.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Tessa Orin",
+      "slot": 3155908280,
+      "direction": "Woman in her early forties, warm low alto, measured conversational English. Ask a passing pilot to sit. She takes her work seriously and has an understated sense of humor."
+    },
+    "scene": "waystation-nine-bar",
+    "audition_seed": 3543012058
+  }
+}

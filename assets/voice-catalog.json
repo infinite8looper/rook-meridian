@@ -45424,5 +45424,349 @@
       "direction": "A man in his mid thirties with a soft baritone and an easy Louisiana accent. A freight pilot at the end of his shift, speaking warmly about the people he works with. Intimate and conversational."
     },
     "scene": "quiet-hollow-bar"
+  },
+  {
+    "key": "Milo Voss\nHang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire.",
+    "line": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire.",
+    "speaker": "Milo Voss",
+    "text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Milo Voss",
+      "slot": 1147629114,
+      "direction": "Man about fifty. Soft bass with a dry rasp, intimate conversational English. A bartender pointing out a detail from a long-ago fire to a stranger across the counter. Let the memory catch up with him."
+    },
+    "scene": "waystation-nine-bar"
+  },
+  {
+    "key": "Seth Arlen\nI bought two coffees out of habit. My old partner took a posting groundside last week. Take the other one before it goes cold.",
+    "line": "I bought two coffees out of habit. My old partner took a posting groundside last week. Take the other one before it goes cold.",
+    "speaker": "Seth Arlen",
+    "text": "I bought two coffees out of habit. My old partner took a posting groundside last week. Take the other one before it goes cold.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.06,
+      "pitch": 1.02,
+      "id": "Seth Arlen",
+      "slot": 2093244394,
+      "direction": "Man in his thirties with a light northern English accent. Clear middle register, slightly distracted. He has just noticed he has an extra cup of coffee. The offer is genuine."
+    },
+    "scene": "waystation-nine-bar"
+  },
+  {
+    "key": "Ren Ibara\nWe have two freezers coming in. One holds lunch for the unloading crew. The other holds six years of work. I painted the handles myself.",
+    "line": "We have two freezers coming in. One holds lunch for the unloading crew. The other holds six years of work. I painted the handles myself.",
+    "speaker": "Ren Ibara",
+    "text": "We have two freezers coming in. One holds lunch for the unloading crew. The other holds six years of work. I painted the handles myself.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Ren Ibara",
+      "slot": 1870497426,
+      "direction": "Man in his forties. Low, precise voice, fluent English with a gentle Japanese accent. Speak warmly to one visitor. Give the remark about the painted handles a touch of pride."
+    },
+    "scene": "waystation-nine-bar"
+  },
+  {
+    "key": "Haru Mino\nOne of our tanker captains sends me a photo of the same valve after every crossing. The first one was a complaint. Now I send a picture of my lunch back.",
+    "line": "One of our tanker captains sends me a photo of the same valve after every crossing. The first one was a complaint. Now I send a picture of my lunch back.",
+    "speaker": "Haru Mino",
+    "text": "One of our tanker captains sends me a photo of the same valve after every crossing. The first one was a complaint. Now I send a picture of my lunch back.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 0.96,
+      "id": "Haru Mino",
+      "slot": 1738941697,
+      "direction": "Man in his late twenties, light tenor and a quick, easy conversational rhythm. He is smiling at a private joke about a friend. He speaks softly enough to keep it between the two of you."
+    },
+    "scene": "waystation-nine-bar"
+  },
+  {
+    "key": "Emil Parr\nThis is what we sell. Bend it. Go on. My father used to pour the raw stuff and he never once got to see what anyone made of it.",
+    "line": "This is what we sell. Bend it. Go on. My father used to pour the raw stuff and he never once got to see what anyone made of it.",
+    "speaker": "Emil Parr",
+    "text": "This is what we sell. Bend it. Go on. My father used to pour the raw stuff and he never once got to see what anyone made of it.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.0999999999999999,
+      "id": "Emil Parr",
+      "slot": 2650046246,
+      "direction": "Man nearing retirement, grainy Lancashire baritone. Invite the listener to handle a sample. A little disbelief comes into his voice as he remembers his father."
+    },
+    "scene": "waystation-nine-bar"
+  },
+  {
+    "key": "Dr. Silas Orme\nThat little brown leaf is all the customs office would let me bring inside. I grew a tree from its parent in a room half the size of this one.",
+    "line": "That little brown leaf is all the customs office would let me bring inside. I grew a tree from its parent in a room half the size of this one.",
+    "speaker": "Dr. Silas Orme",
+    "text": "That little brown leaf is all the customs office would let me bring inside. I grew a tree from its parent in a room half the size of this one.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.02,
+      "id": "Dr. Silas Orme",
+      "slot": 3691445107,
+      "direction": "Older man with a high, slightly airy speaking voice. Soft-spoken botanist at a table in a busy room. Precise diction and quiet affection for a leaf he has kept."
+    },
+    "scene": "waystation-nine-bar"
+  },
+  {
+    "key": "Gideon Nash\nI wrote my sister’s first policy at this table. She has three transports now and still makes me buy the coffee when she renews.",
+    "line": "I wrote my sister’s first policy at this table. She has three transports now and still makes me buy the coffee when she renews.",
+    "speaker": "Gideon Nash",
+    "text": "I wrote my sister’s first policy at this table. She has three transports now and still makes me buy the coffee when she renews.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1,
+      "pitch": 1.0999999999999999,
+      "id": "Gideon Nash",
+      "slot": 294629030,
+      "direction": "Man in his mid-thirties, resonant low tenor with an easy North American delivery. An insurance agent telling a story about his sister, amused that she still gets the last word."
+    },
+    "scene": "waystation-nine-bar"
+  },
+  {
+    "key": "Tessa Orin\nI used to weigh pallets for an honest living. Now I weigh the evidence for why a pallet never made it home. Sit. I could use a pilot’s opinion.",
+    "line": "I used to weigh pallets for an honest living. Now I weigh the evidence for why a pallet never made it home. Sit. I could use a pilot’s opinion.",
+    "speaker": "Tessa Orin",
+    "text": "I used to weigh pallets for an honest living. Now I weigh the evidence for why a pallet never made it home. Sit. I could use a pilot’s opinion.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Tessa Orin",
+      "slot": 3155908280,
+      "direction": "Woman in her early forties, warm low alto, measured conversational English. Ask a passing pilot to sit. She takes her work seriously and has an understated sense of humor."
+    },
+    "scene": "waystation-nine-bar"
+  },
+  {
+    "key": "Ben Aldren\nMy grandfather bound this ledger. Touch the pages at the back. Nobody has opened those accounts in thirty years, and he still made the hinges properly.",
+    "line": "My grandfather bound this ledger. Touch the pages at the back. Nobody has opened those accounts in thirty years, and he still made the hinges properly.",
+    "speaker": "Ben Aldren",
+    "text": "My grandfather bound this ledger. Touch the pages at the back. Nobody has opened those accounts in thirty years, and he still made the hinges properly.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.0999999999999999,
+      "id": "Ben Aldren",
+      "slot": 780385751,
+      "direction": "Young man with a light London accent. Slightly husky middle register. Speak slowly as if opening a hand-bound book on the table for a single listener."
+    },
+    "scene": "waystation-nine-bar"
+  },
+  {
+    "key": "Mara Pellin\nMy first claim was for a wedding cake. The ship and crew came through fine. I paid for the cake. The couple sends me a card every year.",
+    "line": "My first claim was for a wedding cake. The ship and crew came through fine. I paid for the cake. The couple sends me a card every year.",
+    "speaker": "Mara Pellin",
+    "text": "My first claim was for a wedding cake. The ship and crew came through fine. I paid for the cake. The couple sends me a card every year.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 1.04,
+      "id": "Mara Pellin",
+      "slot": 3866503703,
+      "direction": "Middle-aged woman with an easy, rounded Irish alto. A friend recalling an insurance claim over coffee. Give the last sentence the quiet pleasure of good news."
+    },
+    "scene": "waystation-nine-bar"
+  },
+  {
+    "key": "Tomas Renn\nLook down there and you can see my daughter’s tug. She flashes the cabin lamp when she clears the quay. There. Did you see it?",
+    "line": "Look down there and you can see my daughter’s tug. She flashes the cabin lamp when she clears the quay. There. Did you see it?",
+    "speaker": "Tomas Renn",
+    "text": "Look down there and you can see my daughter’s tug. She flashes the cabin lamp when she clears the quay. There. Did you see it?",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 0.96,
+      "id": "Tomas Renn",
+      "slot": 2114510095,
+      "direction": "A man approaching retirement, quiet German-accented English, warm thin tenor. An assay engineer accustomed to making himself heard in a noisy shop without raising his voice."
+    },
+    "scene": "waystation-nine-bar"
+  },
+  {
+    "key": "Edan Tor\nI take a shaving from every load of beryllium. The one in my pocket today has been through more customs desks than most people.",
+    "line": "I take a shaving from every load of beryllium. The one in my pocket today has been through more customs desks than most people.",
+    "speaker": "Edan Tor",
+    "text": "I take a shaving from every load of beryllium. The one in my pocket today has been through more customs desks than most people.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 0.98,
+      "id": "Edan Tor",
+      "slot": 1430536259,
+      "direction": "Soft-spoken man around thirty with a South African English accent and a light bass voice. Take something from a pocket as you talk, amused by how far it has travelled."
+    },
+    "scene": "waystation-nine-bar"
+  },
+  {
+    "key": "Ellis Dare\nI wrote three sets of coordinates on this cuff and washed it by mistake. You learn to mark things in the chart after a week like that.",
+    "line": "I wrote three sets of coordinates on this cuff and washed it by mistake. You learn to mark things in the chart after a week like that.",
+    "speaker": "Ellis Dare",
+    "text": "I wrote three sets of coordinates on this cuff and washed it by mistake. You learn to mark things in the chart after a week like that.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Dare",
+      "slot": 2956472481,
+      "direction": "A man in his fifties, dry American baritone. A working survey pilot explaining a chart over a drink, frank and friendly. Give bearings carefully and allow a beat between thoughts."
+    },
+    "scene": "waystation-nine-bar"
+  },
+  {
+    "key": "Ellis Dare\nI found the transponders from Sable Watch. Three Breakwaters, each at a different height in the same hot pocket. I can give you all three positions.",
+    "line": "I found the transponders from Sable Watch. Three Breakwaters, each at a different height in the same hot pocket. I can give you all three positions.",
+    "speaker": "Ellis Dare",
+    "text": "I found the transponders from Sable Watch. Three Breakwaters, each at a different height in the same hot pocket. I can give you all three positions.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Dare",
+      "slot": 2956472481,
+      "direction": "A man in his fifties, dry American baritone. A working survey pilot explaining a chart over a drink, frank and friendly. Give bearings carefully and allow a beat between thoughts."
+    },
+    "scene": "waystation-nine-bar"
+  },
+  {
+    "key": "Ellis Dare\nThere. The exact approach is on your nav map now.",
+    "line": "There. The exact approach is on your nav map now.",
+    "speaker": "Ellis Dare",
+    "text": "There. The exact approach is on your nav map now.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Dare",
+      "slot": 2956472481,
+      "direction": "A man in his fifties, dry American baritone. A working survey pilot explaining a chart over a drink, frank and friendly. Give bearings carefully and allow a beat between thoughts."
+    },
+    "scene": "waystation-nine-bar"
+  },
+  {
+    "key": "Ellis Dare\nGood to see you again.",
+    "line": "Good to see you again.",
+    "speaker": "Ellis Dare",
+    "text": "Good to see you again.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Dare",
+      "slot": 2956472481,
+      "direction": "A man in his fifties, dry American baritone. A working survey pilot explaining a chart over a drink, frank and friendly. Give bearings carefully and allow a beat between thoughts."
+    },
+    "scene": "waystation-nine-bar"
+  },
+  {
+    "key": "Nico Senn\nYou can hear the two ferries meet through that wall. I used to dock them. I still count the seconds until the second clamp closes.",
+    "line": "You can hear the two ferries meet through that wall. I used to dock them. I still count the seconds until the second clamp closes.",
+    "speaker": "Nico Senn",
+    "text": "You can hear the two ferries meet through that wall. I used to dock them. I still count the seconds until the second clamp closes.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.08,
+      "id": "Nico Senn",
+      "slot": 4237444267,
+      "direction": "A man in his thirties. Level, soft tenor with a light New Zealand accent. A former ferry hand talking to one person in a noisy bar. He speaks with quiet confidence about the route."
+    },
+    "scene": "waystation-nine-bar"
+  },
+  {
+    "key": "Nico Senn\nThere’s a natural passage from this system to Red Mesa. I kept both approaches from my piloting days. Five thousand puts the local fix on your chart.",
+    "line": "There’s a natural passage from this system to Red Mesa. I kept both approaches from my piloting days. Five thousand puts the local fix on your chart.",
+    "speaker": "Nico Senn",
+    "text": "There’s a natural passage from this system to Red Mesa. I kept both approaches from my piloting days. Five thousand puts the local fix on your chart.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.08,
+      "id": "Nico Senn",
+      "slot": 4237444267,
+      "direction": "A man in his thirties. Level, soft tenor with a light New Zealand accent. A former ferry hand talking to one person in a noisy bar. He speaks with quiet confidence about the route."
+    },
+    "scene": "waystation-nine-bar"
+  },
+  {
+    "key": "Nico Senn\nThere. The exact approach is on your nav map now.",
+    "line": "There. The exact approach is on your nav map now.",
+    "speaker": "Nico Senn",
+    "text": "There. The exact approach is on your nav map now.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.08,
+      "id": "Nico Senn",
+      "slot": 4237444267,
+      "direction": "A man in his thirties. Level, soft tenor with a light New Zealand accent. A former ferry hand talking to one person in a noisy bar. He speaks with quiet confidence about the route."
+    },
+    "scene": "waystation-nine-bar"
+  },
+  {
+    "key": "Nico Senn\nGood to see you again.",
+    "line": "Good to see you again.",
+    "speaker": "Nico Senn",
+    "text": "Good to see you again.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.08,
+      "id": "Nico Senn",
+      "slot": 4237444267,
+      "direction": "A man in his thirties. Level, soft tenor with a light New Zealand accent. A former ferry hand talking to one person in a noisy bar. He speaks with quiet confidence about the route."
+    },
+    "scene": "waystation-nine-bar"
   }
 ]

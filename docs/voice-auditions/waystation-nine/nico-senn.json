@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 3996606447,
+  "record": {
+    "key": "Nico Senn\nYou can hear the two ferries meet through that wall. I used to dock them. I still count the seconds until the second clamp closes.",
+    "line": "You can hear the two ferries meet through that wall. I used to dock them. I still count the seconds until the second clamp closes.",
+    "speaker": "Nico Senn",
+    "text": "You can hear the two ferries meet through that wall. I used to dock them. I still count the seconds until the second clamp closes.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.08,
+      "id": "Nico Senn",
+      "slot": 4237444267,
+      "direction": "A man in his thirties. Level, soft tenor with a light New Zealand accent. A former ferry hand talking to one person in a noisy bar. He speaks with quiet confidence about the route."
+    },
+    "scene": "waystation-nine-bar",
+    "audition_seed": 3996606447
+  }
+}
