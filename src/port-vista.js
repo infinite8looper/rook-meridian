@@ -216,6 +216,9 @@ function openPortVista(receivingPort=null){
  renderPortVista();
 }
 function drawSurfaceTraffic(r,v){
+ const flight=v.camera.atmosphere?.surfaceFlight;
+ if(flight)return drawHarborAircraft(r,v,flight);
+ if(harborAirRoutes[v.plan.horizon])return;
  const {plan,camera}=v,basis=camera.basis;
  const at=(x,y,z)=>mountToWorld([x,y,z],camera.eye,basis,1);
  // An assigned lighter makes a slow transfer behind the outer quay.
@@ -491,6 +494,7 @@ function renderPortVista(){
    const image=Art.image(v.plan.horizon);
    if(image){
     v.camera.atmosphere??=prepareAtmosphere(image,profile,p.system+'/'+v.port.name);
+    v.camera.atmosphere.surfaceFlight=harborFlightPose(v.plan,v.elapsed);
     animatePortHorizon(v.camera.atmosphere,v.elapsed);
    }
   }
@@ -504,7 +508,8 @@ function renderPortVista(){
   }
   renderer.fog=null;renderer.spaceDust=null;
   renderer.begin(v.camera,v.plan.horizon,sys().color||'#8196a1',prefs.quality,null,null,1,v.surfaceLights);
-  drawSurfaceTraffic(renderer,v);renderer.finish();
+  const clip=drawSurfaceTraffic(renderer,v);renderer.finish();
+  if(clip)clip.restore();
  }else renderWorld(v.camera,true);
  if(flight.sequence?.surfaceAge!=null)drawCopperfieldLanding(v,flight.sequence);else drawHangarInterior(v);
 }

@@ -1049,6 +1049,7 @@ class SpaceRenderer{
   const photoAspect=image?image.width/image.height:3,screenAspect=this.canvas.width/this.canvas.height;
   const width=Math.min(1,screenAspect/photoAspect)*(camera.surfaceZoom||1),height=width*photoAspect/screenAspect;
   const plate=camera.surfacePan==null?null:[(1-width)*camera.surfacePan,(1-height)*.54,width,height];
+  this.surfacePlateRect=plate;
   const surfaceSky=plate||sky==='art/sky-golden-canyon.webp',other=portal&&this.tex(portal.sky),cityHere=sky==='art/sky-dyson.webp',cityThrough=portal?.sky==='art/sky-dyson.webp';
   const districtPath='art/sphere-district.webp',district=(cityHere||cityThrough)&&this.tex(districtPath);
   const districtMix=district?Art.opacity(districtPath):0;
