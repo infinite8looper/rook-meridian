@@ -70,7 +70,7 @@ Run `node --test tests/second-copy.test.mjs tests/hearth-homecoming.test.mjs` fo
 
 Use the completed save from the arrivals bar before Rook answers Tes. The [real-time flight check](../scripts/play/after-watch.mjs) opens the saved watch record before starting. The civilian route visits Waystation Nine and seals the sheet at Foundry. The service route goes to Pale Reach on the permit and files a correction. Both make a bad comparison, align the case strips and check the matched print at the receiving desk. A pilot can also ignore the reader and work it out at the counter.
 
-With no active assignment in open play, choose **Best path + jump** or **Best path + dock** on the local chart. The helm follows useful trade lanes, checks clearance again after the last lane and then makes the normal approach. **Plot best path** still stops short. F3 still flies directly. Manual flight cancels the order. The WATCH_LANES run below checks the civilian trip with the new chart orders.
+With no active assignment in open play, choose **Best path + jump** or **Best path + dock** on the local chart. Gold previews the proposed course, with solid lines for the lane rides and dotted lines for open flight. The active course is violet. The helm follows useful trade lanes, checks clearance again after the last lane and then makes the normal approach. **Plot best path** still stops short. F3 still flies directly. Manual flight cancels the order. The WATCH_LANES run below checks the civilian trip with the new chart orders.
 
 ```sh
 export WATCH_PILOT=/path/to/after-watch-keep.json

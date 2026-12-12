@@ -174,3 +174,17 @@ for(const changed of [false,true]){
   assert.equal(run("target()?.name"),changed?'Manhattan':'Fort Bush');
  });
 }
+
+test('the chart previews the chosen bore and shares it with the active helm',()=>{
+ const {run}=game();
+ run(`const relay=world.find(e=>e.throughRelay&&e.mate!==e.gridRings[0]);
+  const returnRing=getE(relay.gridRings[0]);flight.pos=relay.pos.slice();
+  const finish=laneRoutePort('Manhattan');
+  openPage('map');doAction('navlevel:local');doAction('navcontact:'+finish.id);`);
+ assert.match(run('ui.innerHTML'),/2 lanes · .* off lane/);
+ assert.ok(run('chart.preview.itinerary[0]===relay.id&&chart.preview.exits[0]===returnRing.id'));
+ assert.ok(run('!flight.auto&&!flight.localCourse'));
+ run(`const drawn=chartCourseSegments(chart.preview);
+  doAction('lanedock:'+finish.id);`);
+ assert.ok(run('drawn.find(leg=>leg.lane).to===returnRing.pos&&chartCourseSegments(flight.localCourse).find(leg=>leg.lane).to===returnRing.pos'));
+});
