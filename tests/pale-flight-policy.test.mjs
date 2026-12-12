@@ -164,3 +164,26 @@ test('the field visit honours custody and waits for raking light before tracing'
   assert.deepEqual(actions,[choice==='give'?'expedition:give-docket':'expedition:next','expedition:light','expedition:trace']);
  }
 });
+
+test('Wick flight waits for the course, runs from the reinforcements and leaves formation intact',async()=>{
+ const {ctx,actions}=controls('wick-flight');
+ ctx.input.hold=()=>{};
+ ctx.ledger={event(){}};
+ const s={p:{dig:{escape:true,phase:'start'}},m:{kind:'expedition'},f:{objective:3,focus:3},
+  contacts:[{id:1,hostile:true,d:70},{id:3,kind:'waypoint',name:'Quiet pocket',d:9700,r:0}],buttons:[]};
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,[]);
+ s.p.dig.route=true;
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['F2']);
+ s.f.auto=7;
+ for(const phase of ['listen','shelter']){
+  s.p.dig.phase=phase;ctx.state.lastNav=0;
+  await flightPolicy(ctx,s);
+ }
+ s.m.kind='dock';
+ s.f.auto=null;
+ s.contacts=[{id:3,kind:'station',d:233,r:74,name:'Wick Sound Survey Station'}];
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['F2','F3']);
+});

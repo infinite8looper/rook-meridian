@@ -30,6 +30,14 @@ export async function flightPolicy(ctx, s) {
     return;
   }
   st.transitKey = null;
+  if(ctx.opt['wick-flight']&&s.m?.kind==='expedition'&&s.p?.dig?.escape){
+    // The freighter needs a route out, even when there are endless
+    // reinforcements. Leave Kade's automatic formation intact in the ice.
+    await replenishEscort(ctx,s);
+    if(s.p.dig.phase==='start'&&s.p.dig.route)return navigate(ctx,s);
+    await input.hold([],f.keys);
+    return;
+  }
   if(ctx.opt['office-log']){
     if(!every(st,'openNotebook',900))return;
     const key=['flightcmd:notebook','console:Ship','console:Helm'].map(a=>s.buttons.find(b=>b.action===a&&b.hit&&!b.disabled)).find(Boolean);
@@ -631,6 +639,10 @@ export async function dockedPolicy(ctx, s) {
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
+  if(opt['wick-flight']&&s.mode==='station'){
+    if(s.p?.dig?.brief)return deskControl(ctx,s,'expedition:depart','evacuation');
+    return;
+  }
   if(opt['golden-anchor']&&s.mode==='station'&&s.p?.dig?.room){
     const has=key=>s.buttons.some(b=>b.action==='expedition:'+key&&!b.disabled);
     const actions=['shelf','walk','show','trace','light','ramp','stow','board','next'];

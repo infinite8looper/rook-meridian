@@ -835,6 +835,29 @@ done
 
 At the western trench Senet asks how you got her field number. If you have Voss’s copy, hand it across the string or let Kade explain. If you hand it over, look at the back again after Nell counts the crew at the ramp. Compare the two notebook entries after the evacuation. The automated checks in `tests/game-story-formations.test.mjs` cover both answers and a reload before launch.
 
+Replay both outcomes from the earned Rift Three arrivals. To see the new globe from a pilot already in orbit on an older build, use the `kade-crossed.json` checkpoint from the trip out of Scholar’s Reach with `--rift-crossing` first. Saves made beside the former globe keep their original geometry until the next visit.
+
+```sh
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 5 --gpu metal \
+  --from "$REVIEW/flight-paper/checkpoints/rift-arrival.json" --checkpoint-every-step \
+  --golden-anchor give --max-minutes 13 --out "$REVIEW/hand-over"
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 5 --gpu metal \
+  --from "$REVIEW/flight-pilot/checkpoints/rift-arrival.json" --checkpoint-every-step \
+  --golden-anchor keep --max-minutes 13 --out "$REVIEW/keep"
+```
+
+Listen for Quill’s name on the inbound leg. The cockpit should remain in view through Kade’s collar call. Watch the four ships become visible against the planetary limb. After the fight Kade should return to your wing. Compare the wash, cable, causeway, gear and touchdown frames in order. Check the shadows under the bridge, the dust as each ship settles and the change of eye height when Rook walks to the kettle. The beacon illustration is the art reference. The surrounding descent shots come from the live renderer.
+
+To test the handoff alone, start from `trench.json`. Leave the question open through the end of Senet’s line. The two choices should still be there. The next inspection should hold the carved face still while the light changes. Reload `raking.json` before tracing the correction. Check the six plus two tally at the ramp only on the hand-over path.
+
+```sh
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 5 --gpu metal \
+  --from "$REVIEW/hand-over/checkpoints/evacuation.json" --checkpoint-every-step \
+  --wick-flight --max-minutes 8 --out "$REVIEW/ice"
+```
+
+Look back at the four collar sections after the flash. Wait for Senet’s course, use Go To on the quiet pocket and leave Kade’s formation intact when the watch goes quiet. The flight check ends on entering the darkroom with both panels secured.
+
 The Scholar’s Reach chart has four surveyed ports, six gates and holes, and fifty rings across five routes. The two mission lanes span 51.8 and 45.0 km. A saved Waylark crossed both, reloaded during the first ride and the border hail, and saw Kade go through the gate. The original footage changes from purple space to blue ice on that run. The restored ambient color, ellipsoidal ice fields and 1.4 and 1.6 km visibility limits follow the system survey. [Cambridge survey](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/UNIVERSE/SYSTEMS/BR03/br03.ini) · [Lane and gate orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M05/m05.ini#L775-L906)
 
 The descent flies through the rendered canyon. The original uses a moving cinematic for that search. The surface conversations use illustrated dialogue with player-paced replies. Shot timing, character animation, voice performances and human-played difficulty remain open comparisons. [Original field-site approach](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=9909s)

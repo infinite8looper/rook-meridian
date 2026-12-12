@@ -9,7 +9,7 @@
  *        [--ashby-question faces|windows] [--until-ashby-watch] [--weather-run] [--send-forecast]
  *        [--fenn-visit appeal|print] [--berth-inquiry] [--hearth-return] [--observe-witness]
  *        [--relay-clearance] [--copper-table accept|decline] [--sable-escort [--scan-iona] [--freight-desk read|listen]]
- *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]] [--pale-search | --pale-work | --pale-patrol | --hearth-ledger | --hearth-witness buyer|ledger [--reoffer] [--tune-cradle] | --hearth-escape boats|lane | --beckford-exam | --beckford-flight | --wayfarer-rescue [--answer-lamp] | --lantern-refit wire|carry | --lantern-sortie | --greyhaven-home tell|quiet | --noon-copy | --dead-letters | --voss-visit later|paper|pilot | --office-log | --rift-crossing | --golden-anchor give|keep]
+ *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]] [--pale-search | --pale-work | --pale-patrol | --hearth-ledger | --hearth-witness buyer|ledger [--reoffer] [--tune-cradle] | --hearth-escape boats|lane | --beckford-exam | --beckford-flight | --wayfarer-rescue [--answer-lamp] | --lantern-refit wire|carry | --lantern-sortie | --greyhaven-home tell|quiet | --noon-copy | --dead-letters | --voss-visit later|paper|pilot | --office-log | --rift-crossing | --golden-anchor give|keep | --wick-flight]
  *        [--build DIRECTORY] [--audit] [--probe-gpu]
  *
  * THE RULE THIS FILE IS BUILT AROUND (run with --audit to print and self-check it):
@@ -69,6 +69,7 @@ const { values: opt } = parseArgs({ options: {
   'hearth-escape': { type:'string' },
   'beckford-exam': { type:'boolean',default:false },
   'beckford-flight': { type:'boolean',default:false },
+  'wick-flight': { type:'boolean',default:false },
   'golden-anchor': { type:'string' },
   'rift-crossing': { type:'boolean',default:false },
   'office-log': { type:'boolean',default:false },
@@ -113,7 +114,7 @@ if(opt['lantern-refit']&&!['wire','carry'].includes(opt['lantern-refit']))throw 
 if(opt['golden-anchor']&&!['give','keep'].includes(opt['golden-anchor']))throw Error('--golden-anchor accepts give or keep');
 if(opt['voss-visit']&&!['later','paper','pilot'].includes(opt['voss-visit']))throw Error('--voss-visit accepts later, paper or pilot');
 if(opt['greyhaven-home']&&!['quiet','tell'].includes(opt['greyhaven-home']))throw Error('--greyhaven-home accepts tell or quiet');
-const routes=['weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief','pale-search','pale-work','pale-patrol','hearth-ledger','hearth-witness','hearth-escape','beckford-exam','beckford-flight','wayfarer-rescue','lantern-refit','lantern-sortie','greyhaven-home','noon-copy','dead-letters','voss-visit','office-log','rift-crossing','golden-anchor'].filter(name=>opt[name]);
+const routes=['weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief','pale-search','pale-work','pale-patrol','hearth-ledger','hearth-witness','hearth-escape','beckford-exam','beckford-flight','wayfarer-rescue','lantern-refit','lantern-sortie','greyhaven-home','noon-copy','dead-letters','voss-visit','office-log','rift-crossing','golden-anchor','wick-flight'].filter(name=>opt[name]);
 if(routes.length>1)throw Error('Choose one flight at a time. Conflicting routes: '+routes.join(', '));
 if(!['opportunity','platforms','fighters'].includes(opt['depot-priority']))throw Error('--depot-priority accepts opportunity, platforms or fighters');
 const [W, H] = opt.viewport.split('x').map(Number);
@@ -164,6 +165,7 @@ const READS = Object.freeze({
      o.p.voss={waiting:p.quillBookmark!=null,question:p.vossQuestion,atTable:!!p.mission?.universityAtTable};
      const dig=p.mission?.expeditionState,visit=p.mission?.goldenVisit;
      if(p.chapter===4&&p.system==='Omega-3')o.p.dig={phase:dig?.phase,call:radio?.flightOrder,room:visit?.room,brief:!!visit?.briefing,
+       escape:!!dig?.escapeCollar,route:!!dig?.escapeCollar?.route,broken:!!p.digRingLost,vents:dig?.escapeCollar?.vents,
        travel:visit?.travel,marks:p.docketCustody,signed:!!p.quillSigned,rack:p.senetPanels,light:!!visit?.rakingLight};
      const outbound=p.mission?.expeditionState?.departure;
      if(outbound)o.p.outbound={heard:outbound.heard.slice(),crossed:!!outbound.crossed,current:radio?.flightOrder};
@@ -466,6 +468,9 @@ async function main() {
         !(pilot.mission?.departure?.room==='offer'||!pilot.mission&&pilot.departureBookmark?.room==='reoffer')))
       throw Error('Start at the private flight plan or after declining it');
     if(opt['tune-cradle']&&(!pilot.paleWatch?.rescue||pilot.paleWatch.transfer))throw Error('Bring Jori back to Pale Reach before tuning his receiver');
+    if(opt['wick-flight']&&(pilot.chapter!==4||pilot.system!=='Omega-3'||pilot.mission?.source!=='story'||pilot.senetPanels!=='aboard'||
+       !(pilot.mission.goldenVisit?.briefing||pilot.mission.expeditionState?.escapeCollar||pilot.mission.step===5)))
+      throw Error('Start at the Golden Anchor evacuation briefing or on the flight to Wick Sound');
     if(opt['golden-anchor']&&(pilot.chapter!==4||pilot.system!=='Omega-3'||pilot.mission?.source!=='story'||
        ![2,3].includes(pilot.mission.step)||!pilot.mission.universityOffer||!Object.values(pilot.notebook||{}).some(e=>e.id==='voss-docket')))
       throw Error('Start after the Rift crossing or at the Golden Anchor trench');
@@ -518,6 +523,7 @@ async function main() {
   if(opt['send-forecast']&&!opt['weather-run'])throw Error('Use --weather-run with --send-forecast');
   if(opt['hearth-ledger']&&!saveJson)throw Error('Use --from with --hearth-ledger');
   if(opt['hearth-witness']&&!saveJson)throw Error('Use --from with --hearth-witness');
+  if(opt['wick-flight']&&!saveJson)throw Error('Use --from with --wick-flight');
   if(opt['golden-anchor']&&!saveJson)throw Error('Use --from with --golden-anchor');
   if(opt['rift-crossing']&&!saveJson)throw Error('Use --from with --rift-crossing');
   if(opt['office-log']&&!saveJson)throw Error('Use --from with --office-log');
@@ -580,6 +586,9 @@ async function main() {
     // Frame rate and game speed between ticks.
     if (prev) { const dt = (s.now - prev.now) / 1000; if (dt > 0) { s.fps = (s.frames - prev.frames) / dt; s.simRate = (s.gameClock - prev.gameClock) / dt; s.dt = dt; } }
     ledger.observe(s, prev);
+    if(s.dom?.h1==='Flight display unavailable'){
+      await shot('display-error',s);throw Error(s.dom.text);
+    }
     // Chapter boundaries: checkpoint, and stop when the requested range is done.
     if (s.p && !checkpointed.has(chapter)) {
       const file = await checkpoint('chapter-' + String(chapter).padStart(2, '0') + '-start');
@@ -602,6 +611,21 @@ async function main() {
       if(opt['send-forecast']&&(!s.p.post?.early||!s.p.post.arrived)){stopReason='Early forecast or Night Sort arrival missing';exitCode=2;break}
       stopReason='Weather archive delivered · Ashby invitation earned · '+s.p.letter;
       await shot('weather-receipt',s);break;
+    }
+    if(opt['wick-flight']&&s.p?.dig){
+      const d=s.p.dig;
+      if(s.mode==='flight'&&d.call&&!checkpointed.has('call-'+d.call)){
+        checkpointed.add('call-'+d.call);say('evacuation call',d.call,s.radio?.line||'');await shot('call-'+d.call,s);
+      }
+      const mark=s.mode==='flight'?(s.m?.step===5?'wick-berth':d.escape?(d.phase==='start'?(d.route?'ice-run':d.broken?'fracture':'collar'):d.phase):null):
+        s.mode==='station'&&s.p.port==='Wick Sound Survey Station'?'darkroom':null;
+      if(mark&&!checkpointed.has(mark)&&await checkpoint(mark)){
+        checkpointed.add(mark);await shot(mark,s);
+        if(mark==='darkroom'){
+          if(d.rack!=='aboard'||!d.broken)throw Error('Wick Sound arrival lost the panels or the broken collar');
+          stopReason='Wick Sound · flight arrived · '+d.marks;break;
+        }
+      }
     }
     if(opt['golden-anchor']&&s.p?.dig){
       const d=s.p.dig;
