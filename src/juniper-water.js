@@ -32,6 +32,53 @@ const juniperSpillLips=[
  [[818,135],[875,120],-6,16],[[779,155],[880,140],-7,18],
  [[815,169],[838,164],-6,17],[[981,110],[1022,93],-7,22]
 ];
+// Two falls down the front of the casting. At this depth a 1 m fall spans
+// about 108 study pixels. Keep the lip behind the tools and stop at the bench leg.
+function pumpDrips(){
+ const rng=seeded('Juniper Rest / bearing drain'),drops=[];
+ for(const [x,count] of [[741,4],[753,5],[768,8],[778,5]]){
+  for(let i=0;i<count;i++){
+   const u=x+rng()*3-1.5,top=310+(u-733)*.12,sill=416+(u-733)*.15;
+   drops.push({x:u,top,bottom:sill,drift:-rng()*2,delay:rng(),period:.68+rng()*.54,r:.44+rng()*.48});
+   if(i%2===0)drops.push({x:u-2,top:sill+2,bottom:sill+30,drift:-1-rng()*3,delay:rng(),period:.59+rng()*.7,r:.36+rng()*.34});
+  }
+ }
+ return drops;
+}
+function pumpDropPosition(d,seconds){
+ const gravity=1060,fall=Math.sqrt(2*(d.bottom-d.top)/gravity);
+ const age=(seconds+d.delay)%d.period;
+ const t=Math.min(age,fall);
+ return {x:d.x+d.drift*t/fall,y:Math.min(d.bottom,d.top+gravity*t*t/2),
+  length:.45+gravity*t*.014,impact:age-fall};
+}
+function drawPumpDrips(patch,t){
+ const {g,ratio,left,top,detail,el}=patch;
+ g.clearRect(0,0,el.width,el.height);g.save();
+ g.setTransform(ratio,0,0,ratio,-left*ratio,-top*ratio);
+ g.lineCap='round';
+ for(const d of detail){
+  const {x,y,length,impact}=pumpDropPosition(d,t);
+  if(impact<0){
+   g.lineWidth=d.r*2;g.strokeStyle='rgba(44,37,26,.55)';
+   g.beginPath();g.moveTo(x+.45,y-length);g.lineTo(x+.45,y);g.stroke();
+   g.lineWidth=d.r*1.4;g.strokeStyle='rgba(248,250,227,.86)';
+   g.beginPath();g.moveTo(x,y-length*.8);g.lineTo(x,y);g.stroke();
+  }else if(impact<.24){
+   const u=impact/.24;
+   g.globalAlpha=(1-u)*.83;
+   g.lineWidth=.85;g.strokeStyle='#fcf5dd';g.fillStyle='#fff9ed';
+   g.beginPath();g.ellipse(x,y,.65+u*8,.28+u*1.55,.14,0,Math.PI*2);g.stroke();
+   for(const dx of [-7,4,8]){
+    const v=u*(1+Math.abs(dx)*.055);
+    if(v>=1)continue;
+    g.beginPath();g.arc(x+dx*v,y-4*v*(1-v)*d.r*(12-Math.abs(dx)),d.r*.88,0,Math.PI*2);g.fill();
+   }
+   g.globalAlpha=1;
+  }
+ }
+ g.restore();
+}
 function terraceWaterDetail(surface){
  const rng=seeded('Juniper Rest water / '+surface.kind);
  if(surface.kind==='spill'){
@@ -88,6 +135,7 @@ function terraceWaterPatch(surface,image){
  const ratio=image.naturalWidth/1024,sourceHeight=image.naturalHeight/ratio;
  el.width=Math.ceil(width*ratio);el.height=Math.ceil(height*ratio);
  el.style.cssText='position:absolute;left:'+left/1024*100+'%;top:'+top/sourceHeight*100+'%;width:'+el.width/image.naturalWidth*100+'%;height:'+el.height/image.naturalHeight*100+'%';
+ if(surface.kind==='drips')return {el,g,kind:surface.kind,ratio,left,top,width,height,detail:pumpDrips()};
  g.setTransform(ratio,0,0,ratio,-left*ratio,-top*ratio);
  const mask=new Path2D();
  for(const polygon of surface.paths){mask.moveTo(...polygon[0]);for(const pt of polygon.slice(1))mask.lineTo(...pt);mask.closePath()}
@@ -139,9 +187,13 @@ function openTerraceWater(camera,shade){
  openPaintedRoomMotion(camera,'juniper-pump',shade,drawTerraceWater);
 }
 function drawTerraceWater(s,dt){
- s.t+=dt;const frame=Math.floor(s.t*16);if(s.frame===frame)return;
+ s.t+=dt;const frame=Math.floor(s.t*32);if(s.frame===frame)return;
  const image=Art.image('art/juniper-pump.webp');if(!image)return;s.frame=frame;
- if(!s.patches){s.patches=juniperWaterSurfaces.map(surface=>terraceWaterPatch(surface,image));for(const patch of s.patches)s.el.appendChild(patch.el)}
+ if(!s.patches){
+  const drips={kind:'drips',paths:[[[725,307],[782,455]]]};
+  s.patches=[...juniperWaterSurfaces,drips].map(surface=>terraceWaterPatch(surface,image));
+  for(const patch of s.patches)s.el.appendChild(patch.el);
+ }
  const w=s.camera.clientWidth,h=s.camera.clientHeight,ratio=Math.max(w/image.naturalWidth,h/image.naturalHeight);
  if(w!==s.w||h!==s.h){
   const fullWidth=ratio*image.naturalWidth,fullHeight=ratio*image.naturalHeight;
@@ -150,5 +202,10 @@ function drawTerraceWater(s,dt){
   s.visible=s.patches.filter(p=>p.left+p.width>left&&p.left<left+w/scale&&p.top+p.height>top&&p.top<top+h/scale);
   s.w=w;s.h=h;
  }
- for(const patch of s.visible){paintTerraceWater(patch,frame/16);drawTerraceHighlights(patch,frame/16)}
+ const refraction=Math.floor(frame/2);
+ for(const patch of s.visible){
+  if(patch.kind==='drips'){drawPumpDrips(patch,frame/32);continue}
+  if(patch.lastRefraction===refraction)continue;
+  patch.lastRefraction=refraction;paintTerraceWater(patch,refraction/16);drawTerraceHighlights(patch,refraction/16);
+ }
 }

@@ -22,3 +22,37 @@ test('the terrace leaves the original photograph in place for reduced motion and
  assert.doesNotThrow(()=>run("globalThis.matchMedia=()=>({matches:true});openTerraceWater({isConnected:true},'')"));
  assert.doesNotThrow(()=>run("globalThis.matchMedia=()=>({matches:false});openTerraceWater({isConnected:false},'')"));
 });
+
+test('the faster drain clock never overwrites the slower refraction image buffer',()=>{
+ const {run}=game();
+ const counts=run(`(()=>{
+  Art.image=()=>({naturalWidth:1560,naturalHeight:878});
+  const pixels={data:new Uint8ClampedArray(4)},calls=[];
+  const s={t:0,w:800,h:600,camera:{clientWidth:800,clientHeight:600},patches:[],
+   visible:[{kind:'drips'},{kind:'harbor',frame:pixels}]};
+  drawPumpDrips=()=>calls.push('drop');
+  drawTerraceHighlights=()=>{};
+  paintTerraceWater=p=>calls.push(p.frame===pixels?'water':'lost image');
+  for(let i=0;i<4;i++)drawTerraceWater(s,1/32);
+  return calls;
+ })()`);
+ assert.deepEqual([...counts],['drop','water','drop','water','drop','drop','water']);
+});
+
+test('bearing drips accelerate, strike their own ledge and leave room for the tools and the coat',()=>{
+ const {run}=game();
+ const rows=run(`pumpDrips().map(d=>{
+  const at=t=>pumpDropPosition({...d,delay:0},t);
+  const fall=-at(0).impact;
+  return [d,at(fall/2),at(fall),at(fall+.23),at(d.period)];
+ })`);
+ assert.ok(rows.some(([d])=>d.top<320)&&rows.some(([d])=>d.top>410));
+ for(const [d,mid,hit,splash,reset] of rows){
+  assert.ok(Math.abs((mid.y-d.top)*4-(d.bottom-d.top))<1e-6);
+  assert.ok(mid.impact<0&&hit.impact===0&&splash.impact>0);
+  assert.ok(mid.length<hit.length);
+  assert.ok(Math.abs(splash.y-d.bottom)<1e-6);
+  assert.ok(hit.x>730&&hit.x<781&&hit.y<454);
+  assert.equal(reset.y,d.top);
+ }
+});
