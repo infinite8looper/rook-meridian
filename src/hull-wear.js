@@ -34,8 +34,11 @@ function vollWingSlot(e){
 function npcHullFinish(e){
  let finish=npcHullFinishes.get(e);
  if(finish)return finish;
+ // The same cruisers cross the gate with Rook. Their replacement plates
+ // and paint chips must survive both system changes and chapter changes.
  const origin=vollWingSlot(e)!=null?'Cambridge':p.system;
- finish=hullFinish(hash([origin,e.model,npcHullIdentity(e)].join('/')));
+ const serial=(e.rescueCapital||e.returnCruiser)&&e.model===35&&e.name?.startsWith('CNS ')?e.name:null;
+ finish=hullFinish(hash(serial||[origin,e.model,npcHullIdentity(e)].join('/')));
  npcHullFinishes.set(e,finish);
  return finish;
 }

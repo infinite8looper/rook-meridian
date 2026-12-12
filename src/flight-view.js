@@ -283,7 +283,12 @@ function drawContact(e,r,camera,t){
  if(e.veilFlagship){r.mesh('veil-flagship-'+e.name,()=>Landmarks.veilFlagship(e.name),e.pos,e.scale,rot,18);drawDefenseBattery(e,r,t);break}
  if(e.helmstead){r.mesh('helmstead',Models.helmstead,e.pos,e.scale,rot,0,'#ffffff','art/material-hull.webp');drawDefenseBattery(e,r,t);drawPrisonHullFires(e,r,rot,t);break}
  if(recoveryBreachedHull(e)){drawRecoveryHull(e,r,t);drawDefenseBattery(e,r,t);drawPrisonHullFires(e,r,rot,t);break}
- if(e.cellGunboat||e.rescueCapital||e.kesselCapital||e.collarCruiser||e.archCruiser){if(e.expeditionRole==='strider'&&(chartedFrostline()||chartedPrison()))drawFrostlineRangeLights(e,r,t);drawShip(e.model,e.pos,e.scale,rot,'#8e715d',.25,r);drawDefenseBattery(e,r,t);if(e.rescueCapital)drawPrisonHullFires(e,r,rot,t);break}
+ if(e.cellGunboat||e.rescueCapital||e.kesselCapital||e.collarCruiser||e.archCruiser){
+  if(e.expeditionRole==='strider'&&(chartedFrostline()||chartedPrison()))drawFrostlineRangeLights(e,r,t);
+  const thrust=e.driveOut?0:e.model===35?.12+1.25*clamp(V.dot(e.vel||[0,0,0],rot[2])/350,0,1):.25;
+  drawShip(e.model,e.pos,e.scale,rot,'#8e715d',thrust,r,false,false,t,null,npcHullFinish(e));
+  drawDefenseBattery(e,r,t);if(e.rescueCapital)drawPrisonHullFires(e,r,rot,t);break
+ }
  if(e.sortingOffice){
    const sent=!!p.mission?.bounty?.warned;
    r.mesh('sorting-office',Landmarks.sortingOffice,e.pos,1,rot,0,'#ffffff','art/material-hull.webp');

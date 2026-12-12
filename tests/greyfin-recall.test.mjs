@@ -52,3 +52,19 @@ test('broadcast cuts switch the cockpit panels on the rendering frame without wa
  assert.equal(run('ticks'),2);
  assert.ok(run('cuts.length===4&&cuts.every(Boolean)'));
 });
+
+test('Greyfin’s four open drives share the same wear pattern across the passage and have unobstructed jet origins',()=>{
+ const {run}=game();
+ run(`const hull=Models.ship(35),drives=hull.exhaust;
+ const cruiser=name=>({model:35,name,mission:true,rescueCapital:true});
+ const before=npcHullFinish(cruiser('CNS Greyfin'));
+ p.system='Alaska';
+ const after=npcHullFinish(cruiser('CNS Greyfin')),sister=npcHullFinish(cruiser('CNS Downriver'));`);
+ assert.ok(run('drives.length===4&&hull.surfaceTexture==="art/material-hull.webp"'));
+ assert.ok(run('drives.every((seat,i)=>!i||seat.x-drives[i-1].x>seat.r*3)'));
+ assert.ok(run(`drives.every(({x,y,z})=>{
+  const hit=meshContact(hull,[x,y,z],[0,0,1]);
+  return hit?.distance>.02&&hit.distance<.03&&!meshContact(hull,[x,y,z],[0,0,-1]);
+ })`));
+ assert.ok(run("before.join()===after.join()&&before.join()!==sister.join()"));
+});

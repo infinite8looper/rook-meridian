@@ -1125,12 +1125,58 @@
       box(m,[0,y+.009,z-.012],[.14,.008,.009],'edge');
     }
   }
+  function cruiserStern(m,hull,stripe){
+    // chase-cruiser.webp, looking forward from the escort. Keep the four
+    // refractory collars open. Each engine owns its own plume socket.
+    const row=[-.405,-.135,.135,.405],back=-2.052;
+    body(m,0,[[-1.992,.565,.183,.003],[-1.954,.595,.212,.003],[-1.73,.594,.208,.01],[-1.61,.55,.18,.013]],
+      'steel','gun','dark','beveled');
+    for(const x of row){
+      engine(m,x,-.018,back,.121,hull,'#459bff');
+      // Faceted ceramic tiles around a dark throat with recessed joints.
+      const ring=(a,r,z)=>[x+r*Math.cos(a),-.018+r*Math.sin(a),z];
+      for(let i=0;i<24;i++){
+        const start=TAU*(i+.06)/24,end=TAU*(i+.94)/24;
+        const a=ring(start,.106,-2.066),b=ring(end,.106,-2.066);
+        const c=ring(end,.132,-2.053),d=ring(start,.132,-2.053);
+        const inside=[x,-.018,-2.001];
+        quad(m,a,b,c,d,i%3?'gun':'steel',0,inside);
+        quad(m,d,c,ring(end,.133,-1.984),ring(start,.133,-1.984),'seam',0,inside);
+        if(i%3===0)quad(m,ring(start,.112,-2.064),ring(end,.112,-2.064),
+          ring(end,.116,-2.062),ring(start,.116,-2.062),'edge',0,inside);
+      }
+      body(m,x,[[-2.068,.086,.019,.132],[-2.025,.112,.036,.145],[-1.898,.12,.052,.157],[-1.56,.105,.028,.184]],
+        hull,'steel','gun');
+      box(m,[x,.142,-2.063],[.142,.018,.018],'seam');
+      for(const dx of [-.048,.048])box(m,[x+dx,.142,-2.074],[.018,.006,.006],'amber',.42);
+      for(let i=0;i<6;i++)box(m,[x,.205+i*.0008,-1.88+i*.043],[.127,.014,.022],i===4?stripe:'gun');
+    }
+    for(const x of [-.27,0,.27]){
+      for(const s of [-1,1]){
+        const y=s>0?.123:-.16;
+        body(m,x,[[-2.087,.029,.024,y],[-2.045,.046,.055,y],[-1.94,.055,.065,y],[-1.77,.037,.049,y]],'steel','gun','dark');
+        cylinderZ(m,x,y,-2.093,-2.084,.012,.014,'edge',8);
+      }
+    }
+    for(const side of [-1,1]){
+      const x=.626*side;
+      body(m,x,[[-2.056,.066,.114,.012],[-2.005,.092,.158,.015],[-1.84,.106,.165,.018],[-1.58,.089,.147,.015],[-1.34,.053,.12,0]],
+        hull,'steel','gun','beveled');
+      box(m,[x,.01,-2.058],[.096,.18,.013],'black');
+      for(let i=0;i<8;i++)box(m,[x,-.066+i*.022,-2.067],[.09,.008,.014],i%3?'gun':'steel');
+      tube(m,[x+side*.093,-.052,-1.964],[x+side*.093,-.052,-1.538],.012,.012,'#aa7956',8);
+      for(const z of [-1.9,-1.76,-1.62])cylinderZ(m,x+side*.093,-.052,z,z+.022,.017,.017,'gun',8);
+    }
+  }
   function capital(variant,faction) {
     if(variant===2)return nightFerry(faction);
     const m=mesh(),hull='#b4babd',stripe=faction||'#657c91';
     const spine=[[-1.98,.25,.20,.02],[-1.68,.51,.26,.03],[-.79,.68,.28,.02],[.47,.57,.27,.02],[1.33,.40,.23,0],[1.99,.25,.15,.05]];
     body(m,0,spine,hull,'steel','gun',variant===0?'beveled':true);
-    if(variant===0)cruiserForedeck(m,stripe);
+    if(variant===0){
+      m.surfaceTexture='art/material-hull.webp';m.materialScale=1.8;
+      cruiserForedeck(m,stripe);cruiserStern(m,hull,stripe);
+    }
     for(const s of [-1,1]) {
       const width=variant===0?.48:.65;
       body(m,s*width,[[-1.81,.16,.12,-.02],[-1.63,.26,.17,-.02],[-.55,.30,.20,0],[.70,.19,.15,.01],[1.33,.09,.10,0]],mix(hull,'steel',.15),'gun','gun',true);
@@ -1157,7 +1203,7 @@
         tube(m,[x,.23,z],[x,.32,z],.096,.084,'gun',8);
         tube(m,[x,.31,z],[x+s*.30,.345,z+.18],.032,.02,'edge',6);
       }
-      engine(m,s*.36,.02,-1.83,.157,hull,'ice');
+      if(variant!==0)engine(m,s*.36,.02,-1.83,.157,hull,'ice');
     }
     for(const [z,w,h,d,y] of [[-.54,.64,.17,1.04,.29],[-.64,.48,.13,.60,.43],[-.68,.35,.12,.31,.54],[-.73,.59,.075,.20,.635]]) {
       const end=d*.5;
@@ -1209,7 +1255,8 @@
         }
       }
     }
-    engine(m,0,-.045,-2.0,.167,hull,'ice');return m;
+    if(variant!==0)engine(m,0,-.045,-2.0,.167,hull,'ice');
+    return m;
   }
   function nomad(large) {
     const m=mesh(),count=large?5:3,skin=large?'#545475':'#66688a',mantle='#484a69',rib='#898aaa',vein='#c2c1f1';
