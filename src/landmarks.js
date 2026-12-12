@@ -3065,17 +3065,24 @@
     return m;
   }
   function trackingDish(){
-    const m=mesh(),steps=32,point=(i,r)=>[Math.cos(i*TAU/steps)*r,.28+r*r*.21,Math.sin(i*TAU/steps)*r];
+    const m=mesh(),steps=48,point=(i,r,offset=0)=>radial(i*TAU/steps,r,.28+r*r*.21+offset);
     disc(m,-.93,.3,.35,.18,steel);disc(m,-.73,-.54,.64,.64,charcoal);
     for(let i=0;i<steps;i++){
-      const panel=i%4===0?titanium:'#82929c';
-      for(let j=0;j<4;j++){
-        const a=point(i,.09+j*.4),b=point(i+1,.09+j*.4),c=point(i+1,.49+j*.4),d=point(i,.49+j*.4);
-        quad(m,a,b,c,d,panel);quad(m,d,c,b,a,steel);
+      // Separate the reflective face from the load-bearing shell. WebGL
+      // draws both sides, so reverse-wound copies at the same depth flicker.
+      for(let j=0;j<6;j++){
+        const r=.09+j*1.6/6,s=.09+(j+1)*1.6/6;
+        const panel=shade('#c3d0d5',.90+.035*((Math.floor(i/3)+j)%3));
+        quad(m,point(i,r),point(i+1,r),point(i+1,s),point(i,s),panel);
+        quad(m,point(i,s,-.055),point(i+1,s,-.055),point(i+1,r,-.055),point(i,r,-.055),steel);
+        if(i%3===0)tube(m,point(i,r,-.069),point(i,s,-.069),.029,.024,charcoal,5);
       }
-      if(i%4===0)tube(m,point(i,.15),point(i,1.69),.018,.018,dark,4);
-      if(i%8===0)tube(m,point(i,1.58),[0,1.74,0],.025,.018,charcoal,5);
+      quad(m,point(i,1.69),point(i+1,1.69),point(i+1,1.69,-.055),point(i,1.69,-.055),i%6===0?amber:titanium);
+      if(i%12===0)tube(m,point(i,1.58),[0,1.74,0],.025,.018,charcoal,6);
     }
+    disc(m,.08,.31,.26,.12,dark,24);
+    ring(m,.98,.023,.28+.98*.98*.21-.075,steps,'#977850');
+    disc(m,1.53,1.68,.14,.08,steel,16);
     disc(m,1.62,1.8,.1,.08,amber,8,.65);
     for(const side of [-1,1]){
       box(m,[side*.8,-.63,0],[1.1,.075,.08],titanium);

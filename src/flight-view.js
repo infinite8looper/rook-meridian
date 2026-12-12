@@ -628,7 +628,7 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
  }
  const group=marked&&!primary&&e!==mission?markedContactGroup(e):null;
  const fix=contactFix(e),pp=renderer.project(fix);let x=pp.x*w,y=pp.y*h,onscreen=pp.z>0&&x>20&&x<w-20&&y>40&&y<h-38;
- if(!onscreen){if(!primary&&!important&&!hostile)continue;const d=V.sub(fix,renderer.cam.eye),right=V.dot(d,renderer.cam.basis[0]),up=V.dot(d,renderer.cam.basis[1]);let a=Math.atan2(-up,right),rx=w*.40,ry=h*.34;let s=Math.min(rx/Math.max(.001,Math.abs(Math.cos(a))),ry/Math.max(.001,Math.abs(Math.sin(a))));if(visible)while(s>16&&!visible(cx+s*Math.cos(a),cy+s*Math.sin(a),9,9))s-=8;x=cx+s*Math.cos(a);y=cy+s*Math.sin(a);g.save();g.translate(x,y);g.rotate(a);g.fillStyle=color;g.beginPath();g.moveTo(8,0);g.lineTo(-5,-4);g.lineTo(-5,4);g.fill();g.restore();edgeContacts.push({id:e.id,name:DisplayNames.text(e.name),x,y:y+18,color,priority:primary?3:e===mission?2:important?1:0,formation:group});continue}
+ if(!onscreen){if(!primary&&!important&&!hostile)continue;const d=V.sub(fix,renderer.cam.eye),right=V.dot(d,renderer.cam.basis[0]),up=V.dot(d,renderer.cam.basis[1]);let a=Math.atan2(-up,right),rx=w*.40,ry=h*.34;let s=Math.min(rx/Math.max(.001,Math.abs(Math.cos(a))),ry/Math.max(.001,Math.abs(Math.sin(a))));if(visible)while(s>16&&!visible(cx+s*Math.cos(a),cy+s*Math.sin(a),9,9))s-=8;x=cx+s*Math.cos(a);y=cy+s*Math.sin(a);g.save();g.translate(x,y);g.rotate(a);g.fillStyle=color;g.beginPath();g.moveTo(8,0);g.lineTo(-5,-4);g.lineTo(-5,4);g.fill();g.restore();edgeContacts.push({id:e.id,name:DisplayNames.text(e.name),x,y:y+18,arrowY:y,color,priority:primary?3:e===mission?2:important?1:0,formation:group});continue}
  const d=dist(flight.pos,fix);if(e.kind==='waypoint'){g.strokeStyle=color;g.beginPath();g.moveTo(x,y-8);g.lineTo(x+8,y);g.lineTo(x,y+8);g.lineTo(x-8,y);g.closePath();g.stroke();label(e.name,x,y-14,color,11);if(primary)label(displayDistance(d),x,y+20,color,11);continue}if(primary||important||hostile){let rad=clamp((e.landingRing?48:e.r)*h/(2*renderer.lens[1]*pp.z)+7,10,primary?47:28);corners(x,y,rad,color);if(primary||important){
   if(group){
    designatedLabels.push({id:e.id,name:DisplayNames.text(e.name),x,y:y-rad-7,color,d,formation:group});continue;
@@ -716,7 +716,9 @@ function drawEdgeContactLabels(contacts,width,label,visible,placed=[],printed){
   const text=row.name+(row.others?' +'+row.others:''),half=text.length*3.15+3;
   let {x,y}=row;
   if(visible){
-   const fits=(cx,cy)=>visible(cx,cy-4,half,8)&&!placed.some(p=>Math.abs(cy-p.y)<(p.clearance||14)&&Math.abs(cx-p.x)<half+p.half+4);
+   const fits=(cx,cy)=>visible(cx,cy-4,half,8)&&
+    !contacts.some(c=>Math.abs(cy-4-c.arrowY)<14&&Math.abs(cx-c.x)<half+8)&&
+    !placed.some(p=>Math.abs(cy-p.y)<(p.clearance||14)&&Math.abs(cx-p.x)<half+p.half+4);
    let found=fits(x,y);
    for(let r=1;!found&&r<=12;r++){
     for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1],[-1,-.5],[1,-.5],[-1,.5],[1,.5]]){

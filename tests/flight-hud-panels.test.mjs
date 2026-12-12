@@ -104,3 +104,10 @@ test('captions clear the gunsight without moving the bracket or printing through
  assert.ok(run('name.x===719&&name.y<=429&&range.x===719&&range.y>=479'));
  assert.equal(run('flightCaptionSlot(pane,sight,720,585,45,-1)'),undefined);
 });
+
+test('a contact below the windscreen leaves room for its bearing arrow when the name moves up',()=>{
+ const {run}=game();
+ run(`let result;drawEdgeContactLabels([{name:'Rim listening post',x:850,arrowY:510,y:528,priority:3}],
+  1440,(_,x,y)=>result={x,y},(x,y,w,h)=>y+h<530)`);
+ assert.ok(run("result.y+4<530&&(Math.abs(result.y-4-510)>=14||Math.abs(result.x-850)>67)"));
+});
