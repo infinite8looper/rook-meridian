@@ -338,10 +338,24 @@ function observationNote(e){
  if(e.amberRest)return "Two press halls in a cleft in the ironstone. The ink smells like home heating oil. They take the rollers in through the ship lock.";
  if(e.brassSpire)return 'The watchtower is easier to find than the doors. Three lamps mean someone ashore has put the kettle on. The galleries disappear straight into a cut in the basalt.';
  if(e.spireBattery)return 'Two gun crews share each marked passage. I could see the footing below the barrels before I could see the crew windows in the mist.';
- if(e.verdantGate)return 'You can make out the amber line long before you see the doors. Krell’s people built those galleries out of an old mine. Rowan and Mara have both keys to the room above the dock.';
+ if(e.verdantGate){
+  let note='You can make out the amber line long before you see the doors. Krell’s people built those galleries out of an old mine.';
+  if(p.krellShelter)note+=' Rowan and Mara have both keys to the room above the dock.';
+  if(p.krellVisits?.spoolVisit)note+=' Three evenings to wind up the courage to play his father’s message. A borrowed screwdriver and half a morning to fix the latch.';
+  return note;
+ }
  if(e.newgatePost)return 'The prison watch holds the two edges of the channel. Eight police cannon cover each post. I counted two seekers, one on the deck and one underneath.';
  if(e.verdantBattery)return 'Four cannon mounts on each wing. The port missile launcher sits above the deck, and the other one hangs below.';
- if(e.hollowRelay)return 'Rowan kept the last envelope this relay sent to his father. From outside, you can see the dish turning above the sorting decks. The little amber windows belong to the receiving gallery.';
+ if(e.hollowRelay){
+  let note='From outside, you can see the dish turning above the sorting decks. The little amber windows belong to the receiving gallery.';
+  if(p.juniperReceipt||p.krellWire&&(p.chapter>6||p.mission?.index===6&&p.mission.step>4)){
+   note+=' Rowan still has the receipt for the last message he sent his father.';
+   note+=p.krellWire==='ink'?' Anja turned the card round for Mara. I watched her write the second line from right to left.':' Anja held Rowan’s photograph by the two good corners. The other two have worn soft against the lining of his coat.';
+   if(p.bellPost?.read)note+=' I tucked the post from Bellwether inside my copy.';
+  }
+  if(p.krellVisits?.relayVisit)note+=' Anja kept his father’s answer dry all that time. I saw the spool go into the Verdant Gate bag tonight.';
+  return note;
+ }
  if(e.bellStation&&e.oreChart){
   const lane=e.oreApproach==='survey'?'Three broken coils on the inside route. The second one marks the bend.':'Five cold rings to the ore tip. Double back at the channel light.';
   const map='Denny drew this on a corner of the shift map. '+lane;

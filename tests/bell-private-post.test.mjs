@@ -49,3 +49,28 @@ test('partial post only forwards what Rook actually wrote',()=>{
  run("delete p.mineWatchLost;delete p.bellPost");
  assert.equal(run("bellMailPanel('dispatch')"),'');
 });
+
+for(const wire of ['brass','ink'])test('Anja signs the '+wire+' receipt and Kade fills the rack once, even without letters',()=>{
+ const run=desk([]);
+ run(`p.system='Tau-29';p.port='Shinkaku Station';p.mission.step=4;p.mission.system=p.system;
+   const hollow=()=>notebookNote({hollowRelay:true}),refuge=()=>notebookNote({verdantGate:true});
+   p.bats=ship().repairCapacity-2;showKrellRoom();`);
+ assert.match(run('ui.innerHTML'),/Anja · Relay operator/);
+ assert.doesNotMatch(run('hollow()'),/receipt|spool/);
+ assert.doesNotMatch(run('refuge()'),/both keys|latch/);
+ run(`krellRoomAction('next');krellRoomAction('next');krellRoomAction('${wire}');save();startPilot('classic');showKrellRoom();`);
+ assert.doesNotMatch(run('hollow()'),/receipt/);
+ assert.ok(run('p.bats===ship().repairCapacity-2'));
+ run("for(let j=0;j<3;j++)krellRoomAction('next');startPilot('classic')");
+ assert.ok(run('p.juniperReceipt.batteries===2&&p.bats===ship().repairCapacity&&p.credits===credits&&!p.bellPost'));
+ assert.match(run('hollow()'),wire==='ink'?/right to left/:/good corners/);
+ assert.doesNotMatch(run('hollow()'),/spool|Bellwether/);
+ run("p.bats--;p.mission.step=4;p.mission.krellLine=5;showKrellRoom();krellRoomAction('next')");
+ assert.ok(run('p.bats===ship().repairCapacity-1'));
+ run("p.krellShelter=true;p.krellVisits={relayVisit:true}");
+ assert.match(run('hollow()'),/spool/);
+ assert.match(run('refuge()'),/both keys/);
+ assert.doesNotMatch(run('refuge()'),/latch/);
+ run("p.krellVisits.spoolVisit=true");
+ assert.match(run('refuge()'),/latch/);
+});
