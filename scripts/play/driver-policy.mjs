@@ -30,6 +30,30 @@ export async function flightPolicy(ctx, s) {
     return;
   }
   st.transitKey = null;
+  if(ctx.opt['amber-crossing']&&s.p?.amber){
+    const d=s.p.amber;
+    if(d.phase==='guide'&&ctx.opt['compare-calls']){
+      if(!every(st,'openRecorder',900))return;
+      const key=['flightcmd:log','console:Ship','console:Helm'].map(a=>s.buttons.find(b=>b.action===a&&b.hit&&!b.disabled)).find(Boolean);
+      if(key&&await input.click(key,'open pilot log'))ledger.event(s,'press',key.label);
+      return;
+    }
+    if(d.phase!=='battle'||d.secure){
+      await leaveCombat(ctx,s);
+      st.lootUntil=0;
+      await input.hold([],f.keys);
+      if(d.phase==='hole')return navigate(ctx,s);
+      // Fly toward the rendezvous fixes without attempting to enter the
+      // lane or jump ahead of the survey crew. Let Voll make the pass.
+      if(d.phase==='start'&&d.route||d.phase==='guide'){
+        const fix=f.objective;
+        if(fix==null||f.auto===fix||!every(st,'amberFix',1500))return;
+        if(f.focus!==fix)return input.tap('KeyN','select the rendezvous');
+        await input.tap('F2','approach the rendezvous');
+      }
+      return;
+    }
+  }
   if(ctx.opt['wick-escape']&&s.p?.assault){
     const d=s.p.assault;
     if(d.phase==='start'&&d.age<11)return;
@@ -651,6 +675,7 @@ export async function dockedPolicy(ctx, s) {
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
+  if(opt['compare-calls']&&s.page==='log')return deskControl(ctx,s,'recorder','radio log');
   if(opt['wick-escape']&&s.mode==='station'&&s.dom.tab==='wickDeck')return deskControl(ctx,s,'launch','Wick deck');
   if(opt['wick-glass']&&s.mode==='station'){
     const actions=['print','window','receive','deck','next'];

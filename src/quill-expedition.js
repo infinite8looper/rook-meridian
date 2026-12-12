@@ -1138,6 +1138,7 @@ function drawPhasingShip(e,r,b){
  if(!hull)hull=isCedarDestroyer(e)?Landmarks.cedarDestroyer():e.krellFlag?Landmarks.sundial():flag?Landmarks.margravine():e.gunboat?Landmarks.directorateGunboat(e.name):imported?.meshes?.get(Models.names[e.model]?.toLowerCase())||Models.ship(e.model,tint||undefined);
  const bounds=contactTree(hull),cut=bounds.lo[2]+(bounds.hi[2]-bounds.lo[2])*smoothStep(clamp(e.cloak,0,1));
  r.mesh(key,hull,e.pos,e.scale,b,0,'#ffffff',null,0,cut);
+ if(e.hiddenDefector){drawCloakBand(e,r,b,hull,cut,e.cloak,'#63bbcc','#e3fbff');return}
  if(e.sundialScreen){drawCloakBand(e,r,b,hull,cut,e.cloak,'#bb83ff','#eee4ff');return}
  r.glow(mountToWorld([0,0,cut],e.pos,b,e.scale),'#a5dafa',e.scale*.7*Math.sin(Math.PI*e.cloak));
 }

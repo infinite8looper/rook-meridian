@@ -557,7 +557,7 @@ test('Wick clearances use the 2.5 km mouth, surveyed return relay and two-second
  updateExpedition(1.99);const held=expeditionState().phase==='decloak';updateExpedition(.02);moveExpedition(lead,.1);
  updateExpedition(.55);moveExpedition(lead,.55);
  const revealing=lead.cloak>0&&lead.cloak<1&&vollHailCameraActive()&&flightCamera(.1).eye.every(Number.isFinite);
- const rays=[];drawPhasingShip(lead,{cache:new Map(),mesh:(...a)=>rays.push(a),glow(){}},V.basis());
+ const rays=[];drawPhasingShip(lead,{cache:new Map(),beam(){},mesh:(...a)=>rays.push(a),glow(){}},V.basis());
  const mesh=rays[0][1],cut=rays[0][9],bounds=contactTree(mesh);
  const clipped=bounds.lo[2]<cut&&cut<bounds.hi[2];
  r.heard.push('defect');hurt(lead,1e6,1e6,'laser',false);const friendly=isFriendly(lead)&&lead.health===lead.maxHealth*.1;leaveFlightBroadcast();const skipped=!vollHailCameraActive();`);
@@ -1414,4 +1414,15 @@ test('Wick perimeter holds the station in frame and carries the intercepted call
  p.wickFractureAge=18;const cooled=parts.every(e=>!leaks(e).length);
  respawn();const retry=expeditionState().age===0&&!current().length&&!p.wickDestroyed;`);
  for(const key of ['seat','framed','cold','first>0&&hot.length>first','line','restored','once','torn','attached','cooled','retry'])assert.ok(run(key),key);
+});
+
+test('Amber Crossing links three actual saved transmissions only once Senet recognizes Voll',()=>{
+ const run=game();
+ run(`const call=k=>recordTransmission(quillTalk[k][1],quillTalk[k][0]);
+ call('wickRefusal');call('defect');const before=wickRecordings();
+ call('vollWitness');call('wickRefusal');const note=wickRecordings();
+ const picked=[...note.matchAll(/playcomm:([0-9]+)/g)].map(m=>recorderEntry(Number(m[1]))[0]);
+ p.transmissions.shift();const old=wickRecordings();`);
+ assert.equal(run('before+old'),'');
+ assert.equal(run("picked.join('/')"),'Wick perimeter channel/Hanne Voll/Mara Senet');
 });

@@ -130,7 +130,7 @@
         action("expedition", "Get Senet and her crew clear of the dig and into the ice cloud.", "", {system:"Omega-3",expedition:"ice"}),
         action("dock", "Dock at Wick Sound Survey Station and examine Senet’s field prints.", "", {system:"Omega-3",targetName:"Wick Sound Survey Station",quillRoom:"darkroom"}),
         action("expedition", "Fight through the station attack and escape by the survey hole.", "", {system:"Omega-3",expedition:"breakout"}),
-        action("expedition", "Return through Scholar’s Reach with Senet and the Directorate deserters.", "", {system:"Cambridge",expedition:"defectors"}),
+        action("expedition", "Bring Senet and the survey crew through Scholar’s Reach.", "", {system:"Cambridge",expedition:"defectors"}),
         action("expedition", "Escort the freighter through the Greyhaven trade lane.", "", {system:"Leeds",expedition:"homeward"}),
         action("dock", "Land on Greyhaven and introduce Kade and Senet to Tobin.", "", {system:"Leeds",targetName:"Leeds",quillRoom:"shop"})
       ], []),

@@ -340,6 +340,24 @@ function recorderEntry(index){
  }
  return recorderLines.get(entry[0]);
 }
+// Only cross-reference the calls once Senet has identified the pilot.
+// The recorder is the source of truth, including for older or imported saves.
+function wickRecordings(){
+ const entries=p.transmissions;
+ if(!entries?.length)return '';
+ const track=key=>{
+  const [speaker,line]=quillTalk[key],file=VoiceBank.clips[VoiceBank.key(line,speaker)];
+  if(!file)return -1;
+  const id=file.split('/').pop().replace(/\.mp3$/,'');
+  return entries.findIndex(entry=>entry?.[0]===id);
+ };
+ const witness=track('vollWitness'),refusal=track('wickRefusal'),hail=track('defect');
+ if(witness<0||refusal<0||hail<0)return '';
+ return '<section class="courier-waybill"><span class="eyebrow">Rook’s notes · Wick Sound</span><h3>The voice on the perimeter channel</h3>'+
+  '<p>Mara knew her before I did. Listen to how she says “hold fire” the second time. She already knew what it would cost her.</p>'+
+  '<div class="actions">'+button('Wick Sound · Open channel','playcomm:'+refusal,'act')+
+  button('Amber Crossing · Voll','playcomm:'+hail,'act')+button('Senet’s reply','playcomm:'+witness,'act')+'</div></section>';
+}
 function recorderPage(){
  const entries=p.transmissions||[],limit=12;
  recorderOffset=clamp(recorderOffset,0,Math.max(0,entries.length-1));
@@ -349,7 +367,7 @@ function recorderPage(){
   rows+='<article class="card"><span class="eyebrow">'+esc(DisplayNames.text(entries[i][1]))+'</span><h3>'+esc(clip[0])+'</h3><p>'+esc(DisplayNames.text(clip[1]))+'</p>'+button('Play recording','playcomm:'+i,'act')+'</article>';
  }
  const foot=(recorderOffset?button('Newer calls','commnew','act'):'')+(entries.length>recorderOffset+limit?button('Older calls','commold','act'):'');
- shell('Pilot log','Radio recordings','<div class="cards">'+rows+'</div>',foot);
+ shell('Pilot log','Radio recordings',(recorderOffset?'':wickRecordings())+'<div class="cards">'+rows+'</div>',foot);
 }
 function logPage(){let d=currentDef(),aff=knownFactionStandings();const bands=['Friendly','Neutral','Hostile'].map(b=>aff.filter(([,v])=>factionDisposition(v)===b).length+' '+b.toLowerCase());shell('Neural net','Pilot log',button('Rook’s notebook','notebook','act primary')+(p.transmissions?.length?button('Radio recordings','recorder','act'):'')+borderRegister()+arrestRegister()+warrantDossier()+'<div class="cards"><div class="card"><span class="eyebrow">Pilot record</span><h3>'+esc(ship().name)+'</h3><p>'+esc(progressionSummary())+'<br>'+p.kills+' confirmed kills · '+p.contracts+' contracts<br>'+p.visited.length+' systems visited · '+p.chapter+' story chapters complete</p></div><div class="card"><span class="eyebrow">Active assignment</span><h3>'+esc(d?.title||'Independent flight')+'</h3><p>'+esc(d?step().text:'Local dispatch desks issue work throughout Sirius.')+'</p></div><div class="card"><span class="eyebrow">Reputation</span><p>'+esc(aff.length?bands.join(' · '):'No factions encountered.')+'</p></div></div>'+hearthLogEntry()+wardLogEntry()+homewardLogEntry()+kestrelLog()+ashbyLogEntry()+fennLog()+rellStatementLog()+patrolClockLog()+paleWatchLog()+clippingArchive()+folioLog()+kesselLog()+vigilRescueLog()+hearthReunionLog()+secondCopyLog()+reputationBody()+artifactArchive()+'<div class="section"><h2>Flight history</h2>'+p.log.map(l=>'<div class="equiprow">'+esc(l)+'</div>').join('')+'</div>',button('Export pilot','export','smallBtn'))}
 function mapPage(){chartPanel()}

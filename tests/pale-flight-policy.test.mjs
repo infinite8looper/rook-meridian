@@ -202,3 +202,16 @@ test('Wick escape keeps the camera and automatic wing until Kade releases the pi
  d.released=true;s.f.auto=null;await flightPolicy(ctx,s);
  assert.deepEqual(actions,['F3']);
 });
+
+test('Amber Crossing approaches both rendezvous fixes and waits for the Greyhaven clearance before docking',async()=>{
+ const {ctx,actions}=controls('amber-crossing');
+ ctx.input.hold=()=>{};ctx.ledger={event(){}};
+ const d={phase:'start'},s={p:{amber:d},f:{objective:8,focus:8},buttons:[],contacts:[{id:8,kind:'hole',d:9400}]};
+ await flightPolicy(ctx,s);
+ d.route=true;await flightPolicy(ctx,s);
+ for(const phase of ['decloak','hail','guide','intercept','attack','battle','hole']){
+  d.phase=phase;d.secure=phase==='battle';ctx.state.amberFix=0;
+  await flightPolicy(ctx,s);
+ }
+ assert.deepEqual(actions,['F2','F2','F3']);
+});

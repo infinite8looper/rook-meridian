@@ -143,7 +143,10 @@ function updateWickReturn(s,dt){
  }else if(s.phase==='decloak'&&s.age>=2){
   queueFlightOrders(run,'vollContact','defect','doubt','vollOrder','vollPrice','choose','vollWitness','vollAgree','vollFix');expeditionPhase('hail');
  }else if(s.phase==='hail'){
-  if(run.heard.includes('vollContact'))run.cameraTravel=Math.min(1,(run.cameraTravel||0)+dt/1.3);
+  if(run.heard.includes('vollContact')){
+   run.closeAt??=s.age;
+   run.cameraTravel=Math.min(1,(run.cameraTravel||0)+dt/1.3);
+  }
   if(run.heard.includes('vollAgree')&&!run.helm){
    if(!s.manualCamera)flight.broadcastReturn={age:0,started:simTime,cam:renderer.cam};
    run.helm=true;save();
@@ -157,6 +160,24 @@ function vollHailCameraActive(){
  const s=p?.mission?.expeditionState;
  return !!(s?.wickReturn&&['decloak','hail'].includes(s.phase)&&!s.manualCamera&&!s.wickReturn.heard.includes('vollAgree')&&p.mission.system===p.system);
 }
+// Amber Crossing reference, 16:10. Offsets belong to the courier's local
+// frame, so the shot survives a different approach heading or a reload.
+function vollCloseFrame(){
+ const [right,up,nose]=flight.direction;
+ const axis=V.unit(V.add(right,V.add(nose,V.mul(up,-.25))));
+ const side=V.unit(V.cross(up,axis)),rise=V.cross(axis,side);
+ return [side,rise,axis];
+}
+function vollCloseCamera(age,aspect){
+ const axes=vollCloseFrame();
+ // Very slow dolly behind Rook while the two calls are compared. Leave
+ // room for the wider rear quarter of the pilot's ship on narrow screens.
+ const travel=smoothStep(clamp((age-6)/38,0,1));
+ const back=21+Math.max(0,1.6/aspect-1)*25+Math.max(0,pilotModelRadius()-5)*2;
+ const eye=mountToWorld([-7.3+3*travel,3.35+2.4*travel,-back-2*travel],flight.pos,axes,1);
+ const aim=mountToWorld([-7.3,3.35,1],flight.pos,axes,1);
+ return lookAt(eye,aim,.81,axes[1]);
+}
 function vollHailCamera(chase){
  const s=expeditionState(),lead=expeditionShip('defector0'),wing=expeditionShip('defector1');if(!lead||!wing)return chase;
  const axis=V.unit(V.sub(flight.pos,lead.pos)),lateral=V.unit(V.cross(axis,[0,1,0]));
@@ -167,15 +188,29 @@ function vollHailCamera(chase){
  if(!s.wickReturn.heard.includes('vollContact'))return pair;
  const approach=V.unit(V.sub(lead.pos,flight.pos)),side=V.unit(V.cross(approach,[0,1,0]));
  const rear=V.add(flight.pos,V.add(V.mul(approach,-17),V.add(V.mul(side,8),[0,5,0])));
- return blendCamera(pair,lookAt(rear,V.mix(flight.pos,lead.pos,.82),.87),smoothStep(clamp(s.wickReturn.cameraTravel||0,0,1)));
+ const closeAge=s.age-(s.wickReturn.closeAt??s.age);
+ const wide=lookAt(rear,V.mix(flight.pos,lead.pos,.82),.87);
+ const shot=blendCamera(wide,vollCloseCamera(closeAge,aspect),smoothStep(clamp((closeAge-4.7)/3.1,0,1)));
+ return blendCamera(pair,shot,smoothStep(clamp(s.wickReturn.cameraTravel||0,0,1)));
 }
 function moveHailingDefector(e,s,dt){
  if(!s.wickReturn||!e.hiddenDefector||!['decloak','hail'].includes(s.phase))return false;
  if(s.phase==='decloak'){e.vel=[0,0,0];return true}
  e.cloak=clamp(1-s.age/1.1,0,1);
  if(s.wickReturn.heard.includes('vollContact')){
-  const offset=e.expeditionRole==='defector0'?[30,9,100]:[65,13,128];
-  steerPatrol(e,mountToWorld(offset,flight.pos,flight.direction,1),98,dt);
+  const lead=e.expeditionRole==='defector0',axes=vollCloseFrame();
+  const spacing=Math.max(1,(pilotModelRadius()+7)/13);
+  const fix=mountToWorld(lead?[-13,4.85,2]:[.6,11.7,21],flight.pos,axes,spacing);
+  const distance=dist(e.pos,fix);
+  steerPatrol(e,fix,Math.min(98,distance*1.45),dt);
+  const coast=smoothStep(clamp(1-distance/48,0,1));
+  if(coast){
+   const bow=V.mul(axes[0],-1);
+   const turn=coast*(1-Math.exp(-dt*4));
+   e.yaw+=normAngle(Math.atan2(bow[0],bow[2])-e.yaw)*turn;
+   e.pitch+=(Math.asin(clamp(bow[1],-1,1))-e.pitch)*turn;
+   e.roll=(lead?-.09:.06)*coast;
+  }
  }
  return true;
 }
