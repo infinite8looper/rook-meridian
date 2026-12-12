@@ -85,9 +85,17 @@ export async function flightPolicy(ctx, s) {
     if(f.mouseFlight)return input.tap('Space','release helm to rejoin Onda');
     return navigate(ctx,s);
   }
-  if(ctx.opt['forge-lights']){
+  if(ctx.opt['forge-yard']&&s.p.yard?.phase==='attack'){
+    const a=s.p.yard;
+    const targets=s.contacts.filter(c=>c.hostile&&c.mission&&(!a.first?/^Experimental battleship /.test(c.name):!/^Experimental battleship /.test(c.name)));
+    if(targets.length)return fight(ctx,s,targets);
+    return input.hold([],f.keys);
+  }
+  if(ctx.opt['forge-lights']||ctx.opt['forge-yard']){
+    await leaveCombat(ctx,s);
+    if(f.mouseFlight)return input.tap('Space','follow the survey lights');
     await replenishEscort(ctx,s);
-    if(!s.p.yard||f.autoMode==='formation')return input.hold([],f.keys);
+    if(!s.p.yard||s.p.yard.waiting||f.autoMode==='formation')return input.hold([],f.keys);
     return navigate(ctx,s);
   }
   if(ctx.opt['amber-rest']){
@@ -782,7 +790,7 @@ async function fight(ctx, s, hostiles) {
   // bomber lock instead of requesting the same target on every tick.
   const relief=ctx.opt['pale-relief']&&s.m?.kind==='stationDefense';
   const incoming=relief&&nearest.kind==='torpedo'&&nearest.d<=f.gunRange;
-  const pilotTarget = (ctx.opt['veil-fleet']||ctx.opt['cedar-feeds']||ctx.opt['low-water']||ctx.opt['crew-patrol']||ctx.opt['spire-contract']||ctx.opt['coast-contract']||ctx.opt['quiet-landing']||ctx.opt['verdant-flight'])&&marked?marked:incoming?nearest:relief&&(marked||focus)?marked||focus:convoy&&focus?.mission&&focus.d<550?focus:
+  const pilotTarget = (ctx.opt['forge-yard']||ctx.opt['veil-fleet']||ctx.opt['cedar-feeds']||ctx.opt['low-water']||ctx.opt['crew-patrol']||ctx.opt['spire-contract']||ctx.opt['coast-contract']||ctx.opt['quiet-landing']||ctx.opt['verdant-flight'])&&marked?marked:incoming?nearest:relief&&(marked||focus)?marked||focus:convoy&&focus?.mission&&focus.d<550?focus:
     convoy||defend?marked:
     order==='platforms' && battery(marked) ? marked :
     order==='fighters' && hostiles.some(c=>fighter(c)&&c.d<1500) ? (fighter(focus)&&focus.d<1500?focus:hostiles.find(c=>fighter(c)&&c.d<1500)) : null;
@@ -1205,7 +1213,7 @@ export async function dockedPolicy(ctx, s) {
   if((opt['coast-contract']||opt['spire-contract'])&&s.mode==='station'&&!s.m&&!s.p.cargo)
     st.needsService??=s.p.bats<5||s.p.bots<5||s.p.hull<s.maxHull-.5||s.p.missiles===0;
   const patrolService=st.needsService&&!st.serviced;
-  if((opt['forge-lights']||opt['amber-rest']||opt['tin-kettle']||opt['veil-departure']||opt['silver-lift']||opt['long-measure']||opt['shop-key']||opt['verdant-flight']||opt['azure-crossing']||opt['serpent-flight']||patrolService)&&s.mode==='station'){
+  if((opt['forge-yard']||opt['forge-lights']||opt['amber-rest']||opt['tin-kettle']||opt['veil-departure']||opt['silver-lift']||opt['long-measure']||opt['shop-key']||opt['verdant-flight']||opt['azure-crossing']||opt['serpent-flight']||patrolService)&&s.mode==='station'){
     const press=action=>deskControl(ctx,s,action,'Departure');
     if(st.serviced)return press('launch');
     const stock=['repair','bats','bots','missiles'].map(k=>s.buttons.find(b=>b.action==='supply:'+k));
