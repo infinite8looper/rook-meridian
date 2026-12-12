@@ -1176,6 +1176,11 @@ function hurt(e,damage,shieldDamage,kind,playerCredit=true,patrolCrossfire=false
   handOffLostTarget(e,selected,oldObjective);
 }
 function destroyShip(e,playerCredit){
+ if(e.searchFor){
+  const watch=p.foundryWrecks[e.searchFor].watch;
+  watch.lost=true;delete watch.ship;
+  notify(e.name+' lost · send any remaining fixes to the yard.',4500);
+ }
  if(e.pittsburghSlot!=null&&p.mission?.pittsburghCargo)p.mission.pittsburghCargo.ships[e.pittsburghSlot]={lost:true};
  // Cargo is valued at destruction, before a bounty or a mission payout changes the pilot’s worth.
  if(playerEarnedPhantomLoot(e))e.salvageWorth=nearbyPilotWorth(e);
@@ -1278,7 +1283,7 @@ function scanTarget(){
  }
  if(t.foundryWreck){scanFoundryBeacon(t);return}
  if(t.havenSection){inspectHavenSection(t);return}if(t.alborada){if(dist(flight.pos,t.pos)<=t.r+700)inspectAlborada(t);else notify('Approach the colony ship to survey it.');return}if(t.recoveryLog){readRecoveryLog(t);return}if(t.surveyFix){notify('Fly within 1.2 km of the carrier intersection to acquire the buoy.');return}if(t.surveySite){operateSurvey(t);return}if(t.kind==='beacon'||t.kind==='wreck'){interact(t);return}if(hasShipManifest(t)){if(scanShip(t))sound('scan');return}if(dist(t.pos,flight.pos)>700+t.r){notify('Scan range · 700 m');return}sound('scan');if(t.kind==='rock'&&t.ore===0){notify(t.name+' · no recoverable ore');return}if(t.recoveryCase!==undefined&&t.criticalId){observeContact(t,'Seal inspection');notify(recoveryItem(step())+' · archive seal '+t.criticalId+' · bonded locker');save();return}say(t.kind==='enemy'?'Hostile transponder. Shield strength '+Math.ceil(t.shield||0)+'.':t.kind==='traffic'?'Manifest shows '+U.goods[hash(t.name)%U.goods.length].name+'.':t.kind==='rock'?'Mineral seam detected. Break the rock with your guns and tractor the fragments.':t.name+' · transponder authenticated.','Scanner')}
-function hail(){const e=target();if(!e||hailFreightCrew(e)||hailWalkerRig(e)||hailFurnaceWatch(e)||hailBorder(e)||hailArrest(e)||readWarrantLead(e,'hail')||hailStrike(e)||hailCourier(e)||hailBoardEscort(e)||hailRecovery(e))return;if(silentPrison(e)){notify('No response from the prison');return;}const destination=e.kind==='traffic'&&!isHostile(e)&&getE(e.routeDestination);if(destination){const origin=getE(e.routePrevious);say((e.routeWait?'Holding near ':'En route to ')+destination.name+'.'+(origin?' Departed '+origin.name+'.':''),e.name);return}const role=isHostile(e)?(e.faction||localProfile.rival):e.faction||(e.kind==='traffic'?'merchant':'port');say(Voices.line(sys(),role,isHostile(e)?'hostile':'hail',standing(role),Math.floor(simTime/7)),e.name)}
+function hail(){const e=target();if(!e||hailFoundryTender(e)||hailFreightCrew(e)||hailWalkerRig(e)||hailFurnaceWatch(e)||hailBorder(e)||hailArrest(e)||readWarrantLead(e,'hail')||hailStrike(e)||hailCourier(e)||hailBoardEscort(e)||hailRecovery(e))return;if(silentPrison(e)){notify('No response from the prison');return;}const destination=e.kind==='traffic'&&!isHostile(e)&&getE(e.routeDestination);if(destination){const origin=getE(e.routePrevious);say((e.routeWait?'Holding near ':'En route to ')+destination.name+'.'+(origin?' Departed '+origin.name+'.':''),e.name);return}const role=isHostile(e)?(e.faction||localProfile.rival):e.faction||(e.kind==='traffic'?'merchant':'port');say(Voices.line(sys(),role,isHostile(e)?'hostile':'hail',standing(role),Math.floor(simTime/7)),e.name)}
 // Steer the free-flight frame about its own axes. Euler angles are retained
 // for saves, instruments and scripted approaches; they do not limit a turn.
 function pilotAimError(frame,delta){
@@ -1466,6 +1471,7 @@ function updateLocalWorld(dt,playerFrom){
   if(e.asterVisit&&['approach','service','release'].includes(e.asterVisit.phase)){flyAsterPortVisit(e,dt);continue}
   if(e.pittsburghSlot!=null&&e.freightSlot==null)continue;
   if(e.foundryWreck){positionFoundryWreck(e);continue}
+  if(e.searchFor){flyFoundryTender(e,dt);continue}
   if(e.lanternMine&&p.mission?.outlaw?.raid&&p.mission.outlaw.engaged)moveLanternBattery(e,dt);
   if(e.spireFreighter){unloadSpireFreighter(e,dt);continue}
   if(e.frostlinePlatform!=null&&!e.expeditionRole){if(isHostile(e)&&range<1200)updateDefenseBattery(e,flight,dt);continue}

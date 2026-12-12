@@ -7,15 +7,17 @@ import {parseArgs} from 'node:util';
 import {giveShip} from './staging.mjs';
 import {startChrome,startServer,Tab} from '../menu-walk/browser.mjs';
 
-const {values:{build,out,fly,replacement}}=parseArgs({options:{replacement:{type:'boolean'},fly:{type:'boolean'},build:{type:'string',default:'dist'},out:{type:'string',default:'dist/review/second-copy'}}});
+const {values:{build,out,fly,replacement,watch}}=parseArgs({options:{watch:{type:'boolean'},replacement:{type:'boolean'},fly:{type:'boolean'},build:{type:'string',default:'dist'},out:{type:'string',default:'dist/review/second-copy'}}});
 const version=(await readFile(path.join(build,'index.html'),'utf8')).match(/rook-meridian\.js\?v=([a-f0-9]+)/)?.[1];
 assert.ok(version,'Use a compiled game build');
+assert.ok(!watch||replacement,'Use --watch with --replacement');
 await mkdir(out,{recursive:true});
 const server=await startServer(path.resolve(build),35963);
 // List only frames captured by this run, even if the output folder was used before.
 const shots=new Map();
 const descriptions={
  rescue:'Foundry rescue beacon',relayed:'The first fix',paired:'The drift line',
+ alongside:'Listening at the stern',holding:'Holding at the bow',
  letter:'The letter on Hearth',envelope:'A number left with the barman',signal:'Orrel checks the duty book',
  register:'The civilian register at Waystation Nine',transfer:'The two Larch registrations',
  'wrong-hull':'The older hull',drawer:'The three tallies',short:'The loose freight alone',
@@ -39,7 +41,7 @@ async function reviewPage(){
  div{display:flex;gap:2vw;align-items:flex-start}figure{margin:0;max-width:100%}img{width:auto;max-width:100%;max-height:80vh}
  figcaption{color:#f3bf7f;margin:.4em 0} @media(max-width:780px){div{display:block}}
  </style><header id="top">ROOK MERIDIAN · BUILD ${version}<h1>The Second Copy</h1>
- <p>Chrome captured two pilot histories. ${fly?'The pilot histories and starting equipment were staged. The ship flew the route with accelerated simulation.':'The pilot histories and port arrivals were staged.'} ${replacement?'The first convoy breakup and nearby player position were staged. Each pilot relayed the stern beacon. One also sent the bow fix. Their outcomes differ in Sable Passage.':''}</p>
+ <p>Chrome captured two pilot histories. ${fly?'The pilot histories and starting equipment were staged. The ship flew the route with accelerated simulation.':'The pilot histories and port arrivals were staged.'} ${replacement?'The first convoy breakup and nearby player position were staged. Each pilot relayed the stern beacon. One also sent the bow fix. Their outcomes differ in Sable Passage.':''} ${watch?'The pilot was repositioned to photograph the tender at each stop. The search ran at normal speed.':''}</p>
  <p>Choose a scene, then open any frame at full resolution. Use the scene title and route when giving feedback.</p>
  <nav>${links}</nav></header>${sections}</html>`);
 }
@@ -168,6 +170,35 @@ try{
     await click('sensorcmd:KeyO');
     await tab.waitFor("foundryLarchLoss().fixes.bow&&document.querySelector('.sensor-primary')?.textContent==='Drift line sent'",5000);
     await snapshot('paired');
+   }
+   if(watch){
+    await ev(`window.rescueStart=foundryLarchLoss().age;
+     window.tender=()=>world.find(e=>e.searchFor==='USV Larch'&&!e.dead);
+     window.search=()=>foundryLarchLoss()?.watch`);
+    for(const [part,name] of [['stern','alongside'],['bow','holding']]){
+     await tab.waitFor("tender()&&search()?.part==='"+part+"'&&search()?.alongside",50000);
+     const elapsed=await ev('foundryLarchLoss().age-rescueStart');
+     if(part==='bow')await tab.waitFor('search().checked.length===2',10000);
+     await ev(`(()=>{
+      const e=tender(),section=world.find(x=>x.foundryPart==='${part}');
+      const side=V.unit(V.cross([0,1,0],V.sub(e.pos,section.pos)));
+      const view=V.unit(V.add(V.mul(side,.52),[0,-.85,0]));
+      const mid=V.mix(e.pos,section.pos,.60);
+      flight.pos=V.sub(mid,V.mul(view,innerWidth<600?260:185));
+      flight.yaw=Math.atan2(view[0],view[2]);flight.pitch=Math.asin(view[1])-.070;
+      flight.direction=V.basis(flight.yaw,flight.pitch);
+      focusId=e.id;
+     })()`);
+     console.log(width,part,'alongside',elapsed);
+     await tab.waitFor("document.querySelector('.sensor-primary')?.textContent==='Hail rescue boat'",4000);
+     if(width===390)await tab.waitFor("document.querySelector('.console-sensor')?.textContent==='Hail rescue boat'",4000);
+     await click('sensorcmd:KeyP');
+     await tab.waitFor("radio?.speaker===tender().name&&document.querySelector('#comms')?.textContent.includes(radio.line)",4000);
+     assert.match(await ev('radio.line'),part==='bow'?/Both sections marked/:/stern section/);
+     await ev('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))');
+     await snapshot(name);
+    }
+    assert.equal(await ev('search().checked.join()'),'stern,bow');
    }
    await ev('window.rescueOrders=foundrySearchOrders()');
   }

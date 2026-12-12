@@ -116,3 +116,64 @@ test('the sensor control sends independent fixes, offers the other section and r
  run('flight.pos=V.add(stern.pos,[200,0,0]);scanTarget()');
  assert.ok(run("action()[1]==='Drift line sent'&&action()[2]"));
 });
+
+function dispatch(){
+ const run=arriving();
+ run(`const lose=i=>{
+   const trailer=lead().freighters.find(e=>e.freightSlot===i);
+   trailer.vel=[19,-3,24];igniteFoundryTransport(trailer);advanceFoundryBreakup(trailer,2.5);
+  };
+  lose(2);
+  const loss=()=>p.foundryWrecks['USV Larch'],watch=()=>loss().watch;
+  const boat=()=>world.find(e=>e.searchFor==='USV Larch'&&!e.dead);
+  const fix=part=>relayFoundryBeacon(world.find(e=>e.foundryWreck==='USV Larch'&&e.foundryPart===part));
+  function tick(n){
+   for(let i=0;i<n;i++){
+    loss().age+=.1;
+    for(const e of world)if(e.foundryWreck)positionFoundryWreck(e);
+    flyFoundryTender(boat(),.1);
+   }
+  }`);
+ return run;
+}
+
+test('the tender approaches continuously, honors the first beacon, resumes, and matches the other half after the survey',()=>{
+ const run=dispatch();
+ run(`const start=boat().pos.slice();tick(1);const initial=dist(start,boat().pos);
+  tick(20);fix('stern');fix('bow');tick(45);
+  const before=boat().pos.slice(),velocity=boat().vel.slice(),id=boat().hullBirth;reload();`);
+ assert.ok(run("initial>0&&initial<5&&watch().part==='stern'&&dist(start,before)>500"));
+ assert.ok(run("dist(before,boat().pos)<.01&&dist(velocity,boat().vel)<.01&&id===boat().hullBirth"));
+ run("tick(380);focusId=boat().id;hail()");
+ assert.equal(run("watch().checked.join()"),'stern,bow');
+ assert.ok(run("watch().alongside&&dist(boat().vel,foundryWreckPose(loss(),'bow',loss().age).vel)<1"));
+ assert.match(run('radio.line'),/Both sections marked/);
+ assert.equal(run('sensorAction(boat(),150)[0]'),'sensorcmd:KeyP');
+ assert.match(run('foundryRescueNote()'),/both beacons.*Both sections marked/);
+ run('reload();tick(50)');
+ assert.equal(run('watch().checked.length'),2);
+});
+
+test('the two crews keep independent watches and a lost tender stays lost across Continue',()=>{
+ const run=dispatch();
+ run(`lose(1);tick(160);
+  const blind=!watch().part&&watch().alongside;
+  fix('stern');tick(1);
+  const changed=watch().part==='stern';
+  const rowan=world.find(e=>e.searchFor==='USV Rowan');
+  hurt(rowan,1e6,1e6,'explosive',false);reload();`);
+ assert.ok(run("blind&&changed&&boat()&&!world.some(e=>e.searchFor==='USV Rowan')"));
+ assert.match(run('foundryRescueNote()'),/USV Rowan.*Tender lost/);
+ run("retryFoundryConvoy('USV Alder')");
+ assert.ok(run('!world.some(e=>e.searchFor)'));
+});
+
+test('a blind crew resolves the drift later and cannot rewrite the original landing desk report',()=>{
+ const run=dispatch();
+ run("tick(240);p.foundrySearch=foundrySearchOrders();tick(180)");
+ assert.ok(run('watch().checked.length<2'));
+ run("tick(380)");
+ assert.equal(run("watch().checked.join()"),'bow,stern');
+ assert.match(run('foundryRescueNote()'),/last position only. A boat answers/);
+ assert.ok(run("foundrySearchOrders()['USV Larch'].marked"));
+});

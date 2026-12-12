@@ -299,7 +299,81 @@ function placeFoundryWreck(record){
     });
     positionFoundryWreck(e);
   }
+  placeFoundryTender(record);
 }
+// Each yard watch works one breakup. They approach from opposite sides of
+// the lane and match drift above the hull, well outside its tumbling radius.
+// Progress belongs to the wreck so it can outlive the escort mission.
+function placeFoundryTender(record){
+ const watch=record.watch;
+ if(!watch||watch.lost)return;
+ const side=record.name==='USV Larch'?1:-1;
+ const offset=mountToWorld([side*980,side*650,-1350],[0,0,0],V.basis(record.yaw,record.pitch,record.roll),1);
+ return add('traffic',side>0?'Yard Eight · Larch search':'Yard Six · Rowan search',V.add(record.pos,offset),{
+  searchFor:record.name,model:Models.names.indexOf('CSV'),vesselClass:'Rescue tender',faction:'Deep Space Engineering',
+  scale:4,r:12,health:240,maxHealth:240,shield:0,gunSlots:0,turretSlots:0,cargo:{},
+  yaw:Math.atan2(-offset[0],-offset[2]),pitch:Math.atan2(-offset[1],Math.hypot(offset[0],offset[2])),
+  vel:record.vel.slice(),...watch.ship
+ });
+}
+function saveFoundryTenders(){
+ if(!p.foundryWrecks)return;
+ for(const e of world)if(e.searchFor&&!e.dead){
+  const record=p.foundryWrecks[e.searchFor];
+  if(record?.system===p.system&&record.watch&&!record.watch.lost)record.watch.ship=combatShipSnapshot(e);
+ }
+}
+function hailFoundryTender(e){
+ if(!e.searchFor)return false;
+ const {checked,part,alongside}=p.foundryWrecks[e.searchFor].watch;
+ const line=checked.length===2?'Both sections marked. Holding here for the suit team.':
+  !part?'Working from the last call. Can you get me a beacon?':
+  alongside?'On the '+part+' section. Listening for knocks.':
+  'Heading for the '+part+'. Leave us room to come alongside.';
+ say(line,e.name);return true;
+}
+function flyFoundryTender(e,dt){
+ const record=p.foundryWrecks[e.searchFor],{watch,fixes}=record;
+ // An actual fix supersedes a blind sweep. Keep the first destination if
+ // the pilot relays both in quick succession, or we are already alongside.
+ if((!watch.part||!watch.alongside)&&watch.checked.length<2){
+  const fix=Object.keys(fixes||{}).find(part=>fixes[part]&&!watch.checked.includes(part));
+  if(fix&&fix!==watch.part){watch.part=fix;watch.listen=0}
+ }
+ const {part}=watch,side=record.name==='USV Larch'?1:-1;
+ const pose=part?foundryWreckPose(record,part,record.age):{pos:V.add(record.pos,V.mul(record.vel,record.age)),vel:record.vel};
+ const axis=V.basis(record.yaw,record.pitch,record.roll);
+ const berth=mountToWorld([side*35,side*(record.scale*4+42),0],pose.pos,axis,1);
+ const delta=V.sub(berth,e.pos),range=V.len(delta);
+ const speed=Math.min(170,range*.9,Math.sqrt(2*32*range));
+ const direction=range>.001?V.mul(delta,1/range):axis[2];
+ let desired=V.add(pose.vel,V.mul(direction,speed));
+ const travel=V.len(desired);
+ if(range>60&&travel>1){
+  const detour=civilianTrafficCourse(e,V.mul(desired,1/travel),travel,range);
+  if(detour)desired=e.trafficHold?[0,0,0]:V.mul(detour,travel);
+ }
+ const change=V.sub(desired,e.vel),accel=Math.min(1,dt*44/Math.max(.001,V.len(change)));
+ e.vel=V.add(e.vel,V.mul(change,accel));
+ e.pos=V.add(e.pos,V.mul(e.vel,dt));
+ const facing=range>30?direction:V.sub(pose.pos,e.pos);
+ e.yaw+=clamp(normAngle(Math.atan2(facing[0],facing[2])-e.yaw),-dt*1.6,dt*1.6);
+ e.pitch+=clamp(Math.atan2(facing[1],Math.hypot(facing[0],facing[2]))-e.pitch,-dt*1.3,dt*1.3);
+ e.thrust=.1+Math.min(1,V.len(V.sub(e.vel,pose.vel))/160);
+ watch.alongside=range<6&&dist(e.vel,pose.vel)<5;
+ if(!watch.alongside||watch.checked.length===2)return;
+ watch.listen+=dt;
+ if(!part){
+  if(watch.listen>=9){watch.part='bow';watch.listen=0;watch.alongside=false}
+  return;
+ }
+ if(watch.listen<5)return;
+ if(!watch.checked.includes(part))watch.checked.push(part);
+ const next=part==='bow'?'stern':'bow';
+ if(watch.checked.length===2||watch.listen<15&&!fixes?.[next])return;
+ watch.part=next;watch.alongside=false;watch.listen=0;
+}
+
 // Keep each fix on its own wreck. Retrying the convoy removes the failed
 // attempt's wrecks, and with them any evidence from that attempt.
 function foundryLarchLoss(){
@@ -331,7 +405,10 @@ function relayFoundryBeacon(e){
  fixes[e.foundryPart]=true;
  const plate=record===foundryLarchLoss()?' · hull F17':'';
  const paired=fixes.bow&&fixes.stern;
- notify(record.name+plate+' · '+(paired?'Both fixes received. Rescue boat has the drift line.':e.foundryPart+' relayed. Find the other half for a drift line.'),5500);
+ const reply=record.watch?.lost?'Fix logged at the yard. Rescue tender lost.':
+  record.watch?.checked.length===2?'Fix logged. Both sections already marked.':
+  paired?'Both fixes received. Rescue boat has the drift line.':e.foundryPart+' relayed. Find the other half for a drift line.';
+ notify(record.name+plate+' · '+reply,5500);
  if(first){sound('scan');save()}
 }
 function restoreFoundryWrecks(){
@@ -339,6 +416,7 @@ function restoreFoundryWrecks(){
 }
 function leaveFoundryWreck(ship){
   const record={name:ship.name,system:p.system,model:ship.model,scale:ship.scale,paint:skinFor(ship),age:.025,
+    watch:{checked:[],listen:0},
     pos:V.sub(ship.pos,V.mul(ship.vel,.025)),vel:ship.vel.slice(),yaw:ship.yaw,pitch:ship.pitch,roll:ship.roll};
   (p.foundryWrecks??={})[ship.name]=record;placeFoundryWreck(record);
 }
@@ -438,6 +516,7 @@ function updateFoundryPursuit(state,range,dt){
 }
 
 function saveFoundryFlight(){
+  saveFoundryTenders();
   savePittsburghCargo();
   const state=p.mission?.convoy;
   if(!state||p.system!==p.mission.system)return;
@@ -661,7 +740,7 @@ function retryFoundryConvoy(name){
   if(step().kind==='escort'){delete state.relayDisabled;delete state.jamDelay}
   state.hulls=state.checkpoint.slice();
   for(const name of Object.keys(p.foundryWrecks||{}))if(!state.checkpointWrecks?.includes(name)){
-    world=world.filter(e=>e.foundryWreck!==name);delete p.foundryWrecks[name];
+    world=world.filter(e=>e.foundryWreck!==name&&e.searchFor!==name);delete p.foundryWrecks[name];
   }
   state.breakups={...state.checkpointBreakups};state.rowanHits=state.checkpointRowanHits||0;
   state.ward=state.checkpointWard;

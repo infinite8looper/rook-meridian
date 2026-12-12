@@ -27,12 +27,21 @@ function wardOnPad() {
 function foundrySearchOrders(){
  const lost=foundryFreighters.slice(1).map(e=>e.name).filter(name=>
   p.foundryWrecks?.[name]||p.mission?.foundryMissing?.includes(name));
- return Object.fromEntries(lost.map(name=>[name,{...p.foundryWrecks?.[name]?.fixes}]));
+ return Object.fromEntries(lost.map(name=>{
+  const record=p.foundryWrecks?.[name],orders={...record?.fixes};
+  if(record?.watch?.lost)orders.tenderLost=true;
+  else if(record?.watch?.checked.length===2)orders.marked=true;
+  return [name,orders];
+ }));
 }
 function foundryRescueNote(){
  const orders=p.foundrySearch??foundrySearchOrders();
  if(!Object.keys(orders).length)return '';
  const slips=Object.entries(orders).map(([name,fixes])=>{
+  if(fixes?.tenderLost||fixes?.marked){
+   const sent=fixes.bow&&fixes.stern?'both beacons':fixes.bow?'your bow fix':fixes.stern?'your stern fix':'last position only';
+   return name+' · '+sent+(fixes.tenderLost?'. Tender lost. The yard has the orders.':'. Both sections marked. No word yet from inside.');
+  }
   if(fixes?.bow&&fixes.stern)return name+' · both beacons. The rescue boat is following the line you gave them.';
   if(fixes?.bow||fixes?.stern)return name+' · the boat has your '+(fixes.bow?'bow':'stern')+' fix. They’re sweeping for the other half.';
   return name+' · last position only. A boat answers on the yard channel.';

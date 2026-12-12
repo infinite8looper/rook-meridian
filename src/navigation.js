@@ -362,6 +362,7 @@ function sensorAction(e,d){
  if(e.strikeRole==='support'&&p.mission?.strike?.variant===0&&!p.mission.strike.cleared)return ['sensorcmd:KeyP','Call shift launch',locked||d>700];
  if(e.strikeCore&&e.variant===1&&p.mission?.strike?.phase==='clearance'&&!p.mission.strike.cleared)return ['sensorcmd:KeyO','Designate depot',locked||d>550];
  if(e.strikeBearing||e.strikeCore)return ['sensorcmd:KeyO',e.strikeBearing?'Read bearing':'Scan installation',locked||d>550];
+ if(e.searchFor)return ['sensorcmd:KeyP','Hail rescue boat',locked];
  if(e.foundryWreck)return foundryBeaconAction(e,locked);
  if(e.havenSection)return ['sensorcmd:KeyO','Read section plates',locked||d>e.r+700];
  if(e.alborada)return ['sensorcmd:KeyO','Survey colony ship',locked||d>e.r+700];

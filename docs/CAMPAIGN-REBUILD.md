@@ -83,7 +83,7 @@ Use this sheet when adding encounters. Keep a separate column for what someone c
 The Larch can break apart during the first escort. Iona is then an engineer on the Alder. When she later takes command, the yard has given a different carrier the same call sign. Check the following chain against a pilot who brought all three freighters home.
 
 1. On the Foundry run, scan either drifting half of a lost trailer within 700 m of the hull. Select the other beacon on sensors and repeat. Each fix belongs to its own wreck. A retry that restores the ship discards its fixes. Continue preserves an unfinished search.
-2. Read back the search order at the pad. Compare the last known position, a single beacon and the drift line from two beacons. Rook’s log keeps the order as it was when he landed, even if he visits the wreck again. The dispatcher’s response is written. There is no simulated rescue launch yet.
+2. Read back the search order at the pad. Compare the last known position, a single beacon and the drift line from two beacons. Rook’s log keeps the order as it was when he landed, even if he visits the wreck again. The dispatcher reads back any lost tender or completed marking at the time of landing. A marked hull says nothing about who is alive inside.
 3. If the first Larch was lost, look for Iona’s transfer to S42 in the Copper Reach briefing, over the ship and at Pale Reach. F17 stays on the original wreck. If both hulls were lost, the inquiry must still distinguish the two losses. The replacement record never appears simply because a different trailer was lost.
 4. After the pardon, try both registrations at Pale Reach. Compare the correct permit to the cargo totals and continue to Foundry. The old record cannot open the crew drawer.
 
@@ -95,6 +95,17 @@ node scripts/play/second-copy.mjs --build /tmp/rook-copy-build --replacement --o
 ```
 
 With `--replacement`, the driver stages the first breakup and a nearby cockpit position. It uses the visible sensor buttons and carries the resulting search orders into the staged post-campaign histories. The 390 × 844 run uses Chrome touch events. A portrait pilot gets the selected contact’s primary action on the center instrument because the starboard panel falls outside the picture. The 1366 × 768 run operates the starboard panel directly. Review both the action and the changing label after the first fix. For the original history without a lost trailer, omit `--replacement`.
+
+### The search after the convoy
+
+Yard Six answers a new Rowan loss and Yard Eight answers a new Larch loss. They approach from opposite sides of the lane. Follow one through Contacts, select **Hail rescue boat** or press P and compare the following runs.
+
+- With no fixes the tender starts from the crew’s last position, accounts for the trailer’s velocity and listens there for nine seconds. It looks for the bow first.
+- With one fix the tender heads straight for that section. The second search takes longer. Send the other fix while it listens. The crew can move on after five seconds alongside instead of fifteen.
+- With two fixes watch the boat follow the order in which Rook found the sections. It brakes, matches drift and holds off the turning metal. The amber locator changes to a steady blue light alongside. Ask again when it reaches the second half. The crew reports that the sections are marked and waits for the suit team.
+- Reload while the boat is under way. Compare position, velocity, the first fix and the sequence of sections checked. A destroyed tender stays lost. Retry the convoy and check the boats and fixes match the losses preserved at the checkpoint. Old wrecks from before this change keep their existing written history.
+
+For a side-by-side review add `--watch` to the `--replacement` command above. The test stages the breakup and moves the observing cockpit for each photo. It leaves the tender and wrecks on the flight clock. The desktop pilot sends both fixes, the phone sends the stern fix alone. Both hail the tender through the sensor button at each stop. After that the driver hands the landing record to the two staged post-campaign pilots. To fly the post-campaign travel legs as well, add `--fly`. The search has text radio responses. It does not simulate launching from a station, boarding the wreck or recovering people.
 
 ## Fitted tractor appearance
 
