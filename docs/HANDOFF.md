@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 12 · Between the jaws
+
+**Start here.** Read PLAYER-BRIEF.md and the chapter 12 flights in CAMPAIGN-REBUILD.md. Continue the same classic Lintel from dist/review/dec12-pale386/checkpoints/cell-home.json. Check 387 for the relief fight and Juniper approach before repeating. Play the handover and alternate readings in the lab. Keep the branch, separate build, Senet approval and private media rules below. Private dist/review/dec12-silver-spire/review.html now has 180 actual frames and 27 comparison sliders. Muted flights establish timing only. Clean 920 passes on 65cbd92a before the seam fix in /private/tmp/rook-dec12-slipall.tap.
+
+**Between the plates.** 378 from 374/survey-feeds reached the first feed with 14 batteries at 73 s but stuck between raised plates on the third approach after the driver dropped Go To under fire. Interrupted at 208 s. 7983ad85 checks the hull against the mesh and takes the ship up over the crown. 382 resumed 378/last inside the seam, freed the ship and finished both remaining feeds in 180 s at full hull and 59.6 fps. 380 from 378/shell-1 kept Go To on while taking hits and finished both in 186 s with 248 s left on the clock, full hull and no batteries or missiles.
+
+**Inside the shell.** 381 reached the vent but waited for an attacking gunboat and died. 7983ad85 sends the pilot around hostile traffic. 383 from 381/cell-lip reached cell-keel in 53 s with 91% hull. 61 targeted tests passed. To see what the pilot could barely make out in the dark compare 381/011 with 384/004 and 381/013 with 384/016. 535deaf3 added wheel inlays, wall lighting, green collars and a ship light in both renderers. 384 from 383/cell-passage made the pickup in 34 s at 59.6 fps. Still inspect repetitive projections and blunt green tips in 384/020. 73 targeted tests passed.
+
+**The return.** 385 waited too long below the lock and died. 9601dd9e added --cell-chamber and --cell-escape. 386 from 384/cell-keel opened cruise on the way out and flew 12.4 km to the aperture, crossing in 78 s at 59.9 fps without a loss. The save across the fold has the cell, 642 of 706 hull, 479 shields, eight bots, zero batteries, missiles and countermeasures, 53,933 credits. 54 driver checks passed. The packaged /private/tmp/rook-dec12-gallery-site includes game changes through 535deaf3.
+
 ## December 12 · The work order on the flight deck
 
 **Start here.** Read PLAYER-BRIEF.md, then the chapter 12 rows of “The carrier dispatch into the Badlands” in CAMPAIGN-REBUILD.md. The new refit path uses the earned pilot `dist/review/dec12-pale374/checkpoints/survey-feeds.json`. Check 378 with `--shell-feeds` before repeating. Continue through the climb, vent, chamber and return on this pilot. The private review at `dist/review/dec12-silver-spire/review.html` has 169 actual frames and 24 sliders. Keep builds separate, retain the branch and Senet review rules below, use muted flight and leave public media and deployment alone. Clean 864 passes on c09ff0a9. See /private/tmp/rook-dec12-slipall.tap for the later run on 65cbd92a.
