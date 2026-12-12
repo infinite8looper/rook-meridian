@@ -924,6 +924,20 @@ node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 6 --gpu metal \
 
 Use `baker` for the 48-credit option and `tobin` for the no-cost answer, each in a separate output directory. The `hold` branch needs one unit of Food Rations. All three runs start from the same pre-decision save. The post run selects Cobalt Crossing Station in the local chart’s port directory and requests a berth after the lane ride. The driver checks that the reply can be filed. For manual review, revisit Greyhaven on the notebook’s planet page after saving and loading. Check that the reply is still there and the bill stays settled.
 
+#### Low Water
+
+From the filed letter, take **Lost consignment** at Cobalt Crossing. Leave three units of space in the hold. In Controls → Nav, plot a recovery course to each of the two fixes. Scan the abandoned freighter inside 520 m and Pilgrim Six inside 700 m. Hail the carrier within 900 m once the shield is down or its escort is gone. Tractor the cases, plot the return course and request docking on final approach.
+
+Call Voss at Dispatch and sign the delivery. The fee is already yours when you decide whether to connect him to the pump room. Let the water come through, file the recording and open Pilot log → Rook’s notebook → Stations → Cobalt Crossing Station. Replay the shift beneath Rook’s note. Leaving the desk mid-call lets you start the listening sequence again. Signing without calling Voss gives the ordinary receipt.
+
+```sh
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 6 --gpu metal \
+  --from "$REVIEW/post/checkpoints/post-filed.json" --low-water \
+  --checkpoint-every-step --max-minutes 12 --out "$REVIEW/pump"
+```
+
+Check the stop reason for “night shift recorded” and the new save at `pump/checkpoints/shift-filed.json`. A time limit can end a run before the receipt. The pilot who spent three rations on breakfast finished with seven paid contracts and 66,025 credits. The next dispatch still required a gain of 13,185 in net worth.
+
 #### Earning the next dispatch
 
 The homecoming pilot earned 16,820 credits trading pharmaceuticals and construction machinery over eleven deliveries. The last sale at Perth unlocked rank 11. The launch branch waits twelve seconds for Kade, then returns docking and plots the course after her transmission. If the rank arrives in space, the course plots when Kade calls. The same pilot bought repairs at Perth, reloaded during the launch delay and reached the Wager through Greyhaven and Crownwell on the public gates. In Greyhaven, the fourteen-ring inbound lane carries the ship from the Edinburgh gate to the planet-side junction with the outgoing lane. Reloading preserves the relay, progress and travel direction. Existing discoveries can give the pilot a shorter route. [Original launch and in-space orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M06/m06.ini#L389-L470) · [Original flight toward Dublin](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=11415s)
