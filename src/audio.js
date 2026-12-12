@@ -737,6 +737,14 @@
     const t=(offset,type,from,to,seconds,vol,attack=.008,spread=p,lowpass=0)=>tone(effects,at+offset,type,from,to,seconds,vol*volume,attack,spread,lowpass);
     const n=(offset,type,from,to,seconds,vol,q=.85,attack=.005)=>air(at+offset,type,from,to,seconds,vol*volume,q,attack,p);
     switch(name) {
+      case 'ward-shutter':
+        n(0,'highpass',2500,1200,.09,.11);
+        n(.04,'bandpass',780,250,.77,.12,1.5);
+        for(let i=1;i<=13;i++)n(.08+.055*i,'bandpass',850+i*36,380,.045,.055,1.2);
+        n(.79,'lowpass',1500,140,.21,.27);
+        t(.79,'sine',149,55,.23,.16,.003,.33,600);
+        n(.87,'highpass',3200,1900,.06,.12);
+        break;
       case 'pump-crank':
         for(const beat of [0,.86,1.58]){
           n(beat,'bandpass',1700,350,.17,.33,1.2);

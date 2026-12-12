@@ -202,6 +202,19 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 @media(max-aspect-ratio:1/1){
  .story-camera{background-position:var(--berth-focus,50%) center}
 }
+.ward-camera{container-type:size;--pane:50%;background-position:var(--pane) center}
+.ward-glass{position:absolute;pointer-events:none;top:50%;left:var(--pane);width:max(100%,177.6838cqh);height:max(100%,56.28cqw);transform:translate(calc(0% - var(--pane)),-50%)}
+.ward-catch{fill:#ff9850;filter:drop-shadow(0 0 5px #ff752a)}
+.ward-glass.sealed .ward-catch{fill:#86ffd5;filter:drop-shadow(0 0 5px #65e7ca)}
+.ward-filament{stroke-dasharray:4 4 1 91;animation:ward-pulse 1.46s linear infinite;filter:drop-shadow(0 0 4px #7770ff)}
+.sealed .ward-filament{display:none}
+.closing .ward-blades{animation:ward-close .88s cubic-bezier(.45,.05,.8,.7)}
+.ward-glass.closing .ward-catch{animation:ward-lock .88s steps(1,end)}
+@keyframes ward-pulse{from{stroke-dashoffset:0;opacity:.18}50%{opacity:.88}to{stroke-dashoffset:-100;opacity:.18}}
+@keyframes ward-close{from{transform:translateY(-90%)}90%{transform:translateY(0)}95%{transform:translateY(-1%)}to{transform:translateY(0)}}
+@keyframes ward-lock{from{fill:#ff9850;filter:drop-shadow(0 0 5px #ff752a)}to{fill:#86ffd5}}
+@media(max-aspect-ratio:1/1){.ward-camera{--pane:var(--ward-pan,50%)}}
+@media(prefers-reduced-motion:reduce){.ward-glass *{animation:none!important}.ward-filament{opacity:0}}
 #ui.hearth-meeting .hearth-dialogue{background:linear-gradient(110deg,rgba(7,16,23,.95),rgba(12,25,33,.81));box-shadow:0 12px 45px #050a1280}
 .hearth-inspection-readout{display:none}
 #ui.motor-pool-visit{padding-bottom:max(8px,env(safe-area-inset-bottom),1.3vh)}

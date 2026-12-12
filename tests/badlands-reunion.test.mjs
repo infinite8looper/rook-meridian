@@ -118,3 +118,23 @@ for(const [choice,answer,memory] of [['ticket','cap','bend the peak'],['aunt','c
   assert.doesNotMatch(run('ui.innerHTML'),/greyfinPost:/);
  });
 }
+
+test('the visitors’ shutter seals on command and comes back latched without another closing stroke',()=>{
+ const run=rescuePilot(7);
+ run(`p.system='Alaska';p.port='Prison Station Mitchell';p.mission.system=p.system;
+ p.mission.rescueLine='alarm';mode='station';showPresidentialRoom();
+ let closures=0;sound=key=>{if(key==='ward-shutter')closures++};`);
+ assert.match(run('ui.innerHTML'),/president:shutter/);
+ assert.doesNotMatch(run("wardGlass('alarm',false)"),/class="ward-blades"/);
+ run("doAction('president:next')");
+ assert.equal(run('p.mission.rescueLine'),'alarm');
+ run("doAction('president:shutter')");
+ assert.equal(run('p.mission.rescueLine'),'curtain');
+ assert.match(run("wardGlass('curtain',true)"),/sealed closing/);
+ run('reopen()');
+ assert.equal(run('p.mission.rescueLine'),'curtain');
+ assert.match(run('wardGlass(p.mission.rescueLine,false)'),/class="ward-glass sealed"/);
+ run("doAction('president:next')");
+ assert.match(run('wardGlass(p.mission.rescueLine,false)'),/class="ward-blades"/);
+ assert.equal(run('closures'),1);
+});

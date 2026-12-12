@@ -310,7 +310,40 @@ function updateStriderReunion(dt){
  if(key==='choose'){cue.age=Math.min(cue.age,length);return}
  if(cue.age>=length+.45&&!AudioDeck.isSpeaking())presidentialAction('next');
 }
-function showPresidentialRoom(){
+// Registration in the painting's 1000 × 563 frame. The left edge of the
+// pane follows Kade's collar and right shoulder. The sill recedes to port.
+function wardGlass(key,closing){
+ const sealed=key==='curtain'||key==='wardAfter';
+ const blades=Array.from({length:16},(_,i)=>{
+  const y=i*30;
+  return '<path d="M712 '+(y-34)+' L980 '+(y-33+i*3)+' v34 L712 '+(y-3)+'Z" fill="url(#ward-alloy)" stroke="#171c1c" stroke-width="2"/>'+
+   '<path d="M722 '+(y-31)+' L972 '+(y-30+i*3)+'" stroke="#d6c9a4" stroke-opacity=".3"/>';
+ }).join('');
+ return `<svg class="ward-glass ${sealed?'sealed':'open'}${sealed&&closing?' closing':''}" viewBox="0 0 1000 563" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+   <clipPath id="ward-pane"><path d="M721 0H975V479L754 434Q752 342 716 332L721 317Z"/></clipPath>
+   <linearGradient id="ward-alloy" x2="0" y2="1">
+    <stop stop-color="#798083"/><stop offset=".15" stop-color="#3c494f"/><stop offset=".66" stop-color="#2e373c"/><stop offset=".93" stop-color="#171f24"/><stop offset="1" stop-color="#727069"/>
+   </linearGradient>
+   <linearGradient id="ward-reflection">
+    <stop stop-color="#090e13" stop-opacity=".85"/><stop offset=".17" stop-color="#ffbd72" stop-opacity=".12"/><stop offset=".38" stop-color="#07161e" stop-opacity=".35"/><stop offset=".9" stop-color="#fff3cc" stop-opacity=".11"/><stop offset="1" stop-color="#060f15" stop-opacity=".7"/>
+   </linearGradient>
+  </defs>
+  <g clip-path="url(#ward-pane)">
+   <path class="ward-filament" pathLength="100" d="M768 359C770 331 830 340 797 300S860 260 848 205Q845 168 880 140" fill="none" stroke="#dedbff" stroke-linecap="round" stroke-width="2"/>
+   ${sealed?`<g class="ward-blades">${blades}
+    <path d="M718 406L978 452V482L718 434Z" fill="#161e22" stroke="#a48b65" stroke-width="3"/>
+    <path d="M720 414L978 460" stroke="#cb9555" stroke-width="7" stroke-dasharray="14 9"/>
+    <path d="M715 -20H980V492L715 450Z" fill="url(#ward-reflection)"/>
+   </g>`:''}
+   <path d="M968 0V478" stroke="#100f10" stroke-width="9" opacity=".64"/>
+   <rect x="947" y="356" width="27" height="48" rx="4" fill="#1b2228" stroke="#867967" stroke-width="2"/>
+   <rect class="ward-catch" x="955" y="364" width="10" height="20" rx="2"/>
+   <path d="M954 394h12" stroke="#717477" stroke-width="3"/>
+  </g>
+ </svg>`;
+}
+function showPresidentialRoom(closing=false){
  const room=presidentialRoom();if(!room)return;
  if(room==='brief'&&!p.mission&&p.ferryCrossed)p.rescueOfferOpen=true;
  const lines=rescueLines(room),key=rescueLine(room);
@@ -340,6 +373,14 @@ function showPresidentialRoom(){
  }
  if(room==='report'&&['hand','homeWounded','report','homeAdmiral','name','homePeople','homeHelm'].includes(key))scene={...scene,art:'night-ferry-introduction'};
  showPortDialogue('president',scene,rescueTalk[key],actions,offset);
+ if(scene.art==='prison-shutter'){
+  const camera=backdrop.querySelector('.story-camera');
+  if(camera){
+   camera.classList.add('ward-camera');
+   camera.style.setProperty('--ward-pan',['wardSeal','alarm','curtain','wardAfter'].includes(key)?'92%':key==='wardTwice'?'78%':rescueTalk[key][0]==='Rook'?'19%':'63%');
+   camera.innerHTML=wardGlass(key,closing);
+  }
+ }
 }
 function presidentialAction(action){
  const room=presidentialRoom();if(!room||mode!=='station'||lastPortTab!=='president')return;
@@ -352,7 +393,7 @@ function presidentialAction(action){
  else if(key==='alarm'){if(action!=='shutter')return}
  else if(action!=='next')return;
  const lines=rescueLines(room),next=lines[lines.indexOf(key)+1];
- if(next){if(m)m.rescueLine=next;else p.rescueBookmark=next;showPresidentialRoom();return}
+ if(next){if(m)m.rescueLine=next;else p.rescueBookmark=next;showPresidentialRoom(key==='alarm');if(key==='alarm')sound('ward-shutter',{pan:.35});return}
  if(room==='ward'){p.iversAboard=true;p.wardRecorder='Kade';log('Frostline · Ivers boarded Kade’s fighter with the prison ward recorder.')}
  if(room==='report'){
   p.iversAboard=false;p.wardRecorder='Vigil';p.rank=Math.max(19,p.rank||1);

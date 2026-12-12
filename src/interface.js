@@ -9,8 +9,9 @@ function frameStorySpeaker(art,speaker){
   shot.style.setProperty('--berth-focus',speaker==='Rook'?'24%':'80%');
   return;
  }
- const cast=art==='night-ferry-mess'?{Ward:18,Rook:51,Kade:84}:art==='juniper-requisition'?{'President Ivers':33,Orrel:64}:art==='night-ferry-introduction'?{'President Ivers':30,Orrel:68}:art==='prison-shutter'?{Rook:26,Kade:59}:art==='prison-rescue'?{'President Ivers':32,Kade:68}:art==='prison-ward'?{'President Ivers':32,'Chancellor Vey':70}:art==='spire-border-papers'?{'Elias Rook':28,Hasumi:53,Kade:84}:art==='cedar-receiving-corridor'?{'Elias Rook':55,Onda:27}:art==='arch-supper-chart'?{'Elias Rook':27,Onda:69}:art==='hearth-border-envoy'?{'Elias Rook':24,'Nami Kade':50,'Petra Ilan':78}:art==='hearth-afterwatch'?{'Elias Rook':23,'Nami Kade':51,'Ellis Ward':83}:art==='hearth-last-booth'?{'Elias Rook':22,Orrel:78}:{};
+ const cast=art==='night-ferry-letter'?{'President Ivers':24,Kade:45}:art==='night-ferry-mess'?{Ward:18,Rook:51,Kade:84}:art==='juniper-requisition'?{'President Ivers':33,Orrel:64}:art==='night-ferry-introduction'?{'President Ivers':30,Orrel:68}:art==='prison-shutter'?{Rook:26,Kade:59}:art==='prison-rescue'?{'President Ivers':32,Kade:68}:art==='prison-ward'?{'President Ivers':14,'Chancellor Vey':91}:art==='spire-border-papers'?{'Elias Rook':28,Hasumi:53,Kade:84}:art==='cedar-receiving-corridor'?{'Elias Rook':55,Onda:27}:art==='arch-supper-chart'?{'Elias Rook':27,Onda:69}:art==='hearth-border-envoy'?{'Elias Rook':24,'Nami Kade':50,'Petra Ilan':78}:art==='hearth-afterwatch'?{'Elias Rook':23,'Nami Kade':51,'Ellis Ward':83}:art==='hearth-last-booth'?{'Elias Rook':22,Orrel:78}:{};
  const focus=cast[speaker]??50;shot.style.setProperty('--subject',focus+'%');shot.style.setProperty('--framing',art==='cedar-receiving-corridor'?1.01:cast[speaker]?1.10:1.035);
+ if(['prison-rescue','prison-ward','night-ferry-letter'].includes(art))shot.style.setProperty('--berth-focus',focus+'%');
 }
 function showPortWindow(prefix,view,labels,place,title,returnLabel,returnTab,visit=''){
  mode='station';page='station';lastPortTab=prefix+view;
