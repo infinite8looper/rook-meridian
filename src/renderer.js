@@ -299,6 +299,7 @@ class SpaceRenderer{
   (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec2 surfaceUV;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief,surfaceAtlas;uniform float atlasReady;uniform float hasTex,hasRelief,fogDensity;uniform vec4 deckLightUV;uniform vec4 revealPlane;uniform vec3 fogColor,sceneLight;uniform vec4 systemAmbient;uniform float cloudReflection,jumpHull;uniform int starCount;uniform vec3 starRay[${maxSystemLightRays}],starRGB[${maxSystemLightRays}];uniform float roomLight;uniform mat3 orient;
   uniform float meshDissolve;uniform vec3 eye;uniform vec2 pupilShift;uniform float fittedSpeech;uniform float enclosedWorkroom,workSurfaceY,wetYardTime;uniform vec4 workLamps[3],localLamp[4],localLampColor[4];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase,cloudBlend;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
   ${cloudLight}
+  uniform vec4 shellSignal;
   ${refineryFinishGL}
   vec4 sphereSample(sampler2D source,vec2 uv){${planetSampling}}
   vec3 orbitalTile(sampler2D map,vec3 p,vec3 w){
@@ -821,6 +822,18 @@ class SpaceRenderer{
      linear*=mix(1.,.075,chamber);
      float lamp=max(0.,dot(n2,normalize(toCell)))/(1.+dot(toCell,toCell)*.00018);
      linear+=albedo*vec3(.38,.65,.9)*lamp*.68;
+     if(shellSignal.w>0. && loc.y>0. && loc.y<245.){
+      float reach=length(loc.xz);
+      float alignment=dot(loc.xz/max(reach,1.),shellSignal.xy);
+      float lobe=smoothstep(.38,.99,alignment);
+      float pulse=fract(reach*.0019+shellSignal.z*.31-.18*alignment);
+      float front=smoothstep(.27,.49,pulse)*(1.-smoothstep(.49,.58,pulse));
+      float power=shellSignal.w*smoothstep(195.,350.,reach)*(.12+.88*lobe);
+      // Carry light down the raised veins, then let it fall away on the
+      // lip of the well. Leave the dark cell chamber below undisturbed.
+      float vein=smoothstep(.075,.54,em);
+      linear+=vec3(.24,.93,.84)*power*(vein*(1.2+2.5*front)+front*(.027+.12*em));
+     }
     }
     if(workLamps[0].w>0.){
      for(int i=0;i<3;i++){
@@ -1436,6 +1449,7 @@ class SpaceRenderer{
    const offset=star&&!star.directional?V.sub(star.lightPos||star.pos,this.cam.eye):null;
    gl.uniform4f(this.loc(p,'stellarOffset'),...(offset||[0,0,0]),offset?1:0);
   }
+  if(mode===6)gl.uniform4fv(this.loc(p,'shellSignal'),material?.signal||[0,0,0,0]);
   const orbital=mode===1?orbitalMaterials[texture]:null;
   const reliefPath=orbital?orbital[0]:mode===3||mode===10||mode===14||mode===16||mode===19||mode===20?'art/material-rock-surface.webp':mode===0||mode===9||mode===17||mode===18||mode===21||mode===22||mode===23?'art/material-hull-surface.webp':null;
   let rel=this.tex(reliefPath);

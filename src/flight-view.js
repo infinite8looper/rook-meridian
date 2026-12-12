@@ -186,7 +186,8 @@ function drawContact(e,r,camera,t){
  if(e.coreChamber){drawLairCore(r,t);return}
  if(e.kind==='lairHull'){
   const chart=!!p.mission?.lairChart;
-  r.mesh(chart?'surveyed-lair':'living-lair',()=>Landmarks.choirLair(chart),e.pos,1,V.basis(0),6,'#ffffff','art/material-choir.webp');
+  const signal=choirShellSignal(p.mission?.expeditionState,V.sub(flight.pos,e.pos));
+  r.mesh(chart?'surveyed-lair':'living-lair',()=>Landmarks.choirLair(chart),e.pos,1,V.basis(0),{mode:6,signal},'#ffffff','art/material-choir.webp');
   for(const lower of (chart?[false,true]:[false]))if(lairSealActive(lower))r.mesh('lair-membrane',Landmarks.lairSeal,V.add(e.pos,[0,lairSealHeight(lower),0]),1,V.basis(t*.045,0,lower?Math.PI:0));
   return;
  }

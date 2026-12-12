@@ -66,3 +66,16 @@ test('the surveyed shell has rounded overlapping plates, continuous normals and 
  assert.ok(run('plateModel.p.length===plateModel.n.length&&plateModel.p.length===plateModel.c.length&&plateModel.e.length*3===plateModel.p.length'));
  assert.ok(run('plateModel.p.every(Number.isFinite)&&plateModel.n.every(Number.isFinite)&&plateModel.e.some(v=>v===.58)'));
 });
+
+test('the light sweeps to the pilot and loses one third of its power with each feed',()=>{
+ const {run}=game({startFree:false});
+ run(`const lampTest={plasmaWatch:{clock:10},lost:[]};
+ const glowAt=(t,x=3,z=4)=>{lampTest.plasmaWatch.clock=t;return choirShellSignal(lampTest,[x,100,z])};`);
+ assert.equal(run('glowAt(10)[3]'),0);
+ assert.ok(run('lampTest.plasmaWatch.contactAt=10;glowAt(12)[0]<0&&Math.abs(glowAt(16)[0]-.6)<1e-8'));
+ assert.ok(run('glowAt(17,0,-10)[1]===-1&&glowAt(18)[3]===1'));
+ assert.equal(run("lampTest.lost.push('feed0','guard0');glowAt(19)[3]"),2/3);
+ assert.equal(run("lampTest.lost.push('feed2');glowAt(20)[3]"),1/3);
+ assert.equal(run("lampTest.lost.push('feed1');glowAt(21)[3]"),0);
+ assert.ok(run("lampTest.lost=[];lampTest.plasmaWatch.shieldsDown=21;glowAt(22)[3]===0"));
+});
