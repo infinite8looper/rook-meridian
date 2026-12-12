@@ -382,14 +382,25 @@ class SpaceRenderer{
      }
      result=col*diffuse+vec3(.052,.033,.015)*pow(max(0.,dot(view,normalize(vec3(-.37,.32,1.)))),9.);
    }else if(mode==32){
-     vec3 incident=vec3(10./255.);
+     // At the locks the ship's own inspection light is the only direct
+     // source. The short falloff keeps the far side of the wheel in shadow.
+     float reach=1./(1.+dot(fromEye,fromEye)*.000012);
+     float facing=max(0.,dot(nn,view));
+     vec3 incident=vec3(.22,.31,.37)+vec3(1.9,1.62,1.36)*reach*(.18+.82*facing);
+     vec3 glint=vec3(0.);
      for(int i=0;i<4;i++){
       vec3 delta=localLamp[i].xyz+fromEye;float d2=dot(delta,delta);
-      if(d2<localLamp[i].w*localLamp[i].w)
-       incident+=localLampColor[i].rgb*max(0.,dot(nn,delta))*inversesqrt(max(.001,d2))/(1.+localLampColor[i].w*d2);
+      if(d2<localLamp[i].w*localLamp[i].w){
+       vec3 ray=delta*inversesqrt(max(.001,d2));
+       vec3 source=localLampColor[i].rgb/(1.+localLampColor[i].w*d2);
+       float scatter=max(0.,dot(nn,ray));
+       incident+=source*(.22+2.75*scatter);
+       glint+=source*scatter*pow(max(0.,dot(reflect(-ray,nn),view)),18.);
+      }
      }
      vec3 material=detail(loc*.009,normalize(localN));
-     result=col*(.24+1.65*material)*(incident+max(0.,em));
+     vec3 finish=mix(material,detail(loc*.049,normalize(localN)),.2);
+     result=col*(.32+2.15*finish)*incident+glint*(.12+.56*material)+col*max(0.,em);
    }else if(mode==1){
      if(systemAmbient.a>0.){
       // Relief samples one tangent direction. Combine the lights which reach this face.
@@ -1745,12 +1756,15 @@ class SpaceRenderer{
    let redLight=brightness,greenLight=brightness,blueLight=brightness;
    if(lamps){
     const x=(p[i]+p[i+3]+p[i+6])*scale[0]/3,y=(p[i+1]+p[i+4]+p[i+7])*scale[1]/3,z=(p[i+2]+p[i+5]+p[i+8])*scale[2]/3;
-    redLight=greenLight=blueLight=10/255+Math.max(0,m.e[i/3]||0);
+    const dx=eye[0]-x,dy=eye[1]-y,dz=eye[2]-z,d2=dx*dx+dy*dy+dz*dz;
+    const facing=Math.max(0,(nx*dx+ny*dy+nz*dz)/(normalLength*Math.sqrt(Math.max(.001,d2))));
+    const beam=(.18+.82*facing)/(1+d2*.000012),emission=Math.max(0,m.e[i/3]||0);
+    redLight=.22+1.9*beam+emission;greenLight=.31+1.62*beam+emission;blueLight=.37+1.36*beam+emission;
     for(const lamp of lamps){
      const dx=lamp.pos[0]-x,dy=lamp.pos[1]-y,dz=lamp.pos[2]-z,d2=dx*dx+dy*dy+dz*dz;
      if(d2>lamp.radius2||d2<1e-8)continue;
      const incidence=Math.max(0,nx*dx/scale[0]+ny*dy/scale[1]+nz*dz/scale[2]);
-     const k=incidence/(normalLength*Math.sqrt(d2)*(1+lamp.atten*d2));
+     const k=(.22+2.75*incidence/(normalLength*Math.sqrt(d2)))/(1+lamp.atten*d2);
      redLight+=lamp.color[0]*k;greenLight+=lamp.color[1]*k;blueLight+=lamp.color[2]*k;
     }
    }else if(lighting){
