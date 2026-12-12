@@ -950,3 +950,21 @@ test('the chart preserves unanswered pilot names in order, including later calls
  assert.match(run('rollPage()'),/Turn over Onda’s chart[\s\S]*Tomoe Abe[\s\S]*Later calls[\s\S]*Rin Ota/);
  assert.ok(run("!rollPage().includes('Jade advance')&&!rollPage().includes('Aki Noda')&&!!expeditionShip('relief0')"));
 });
+
+test('Sumi files a single rescue reply at supper and the lift desk keeps Aki’s line open',()=>{
+ const run=game(true);
+ run(`const memory=new Map();localStorage.getItem=k=>memory.get(k)||null;localStorage.setItem=(k,v)=>memory.set(k,v);mountViewer=()=>{};
+ p=newPilot('classic');Object.assign(p,{chapter:8,system:'Chugoku',port:'Kyoto Base',ondaFell:true,archFolio:true,reliefLeadLost:true,
+ mission:{source:'story',index:8,step:6,n:0,system:'Chugoku',archRevision:2,archLost:['first1','relief0','first0']}});
+ spawnLocal();copySilverRoll({silverFlight:{battle:{reported:3}}});
+ const record=()=>p.notebook[ondaBookKey];
+ const cue=()=>archLines('home')[p.mission.archLine||0];
+ stationPage('arch');for(let i=0;i<15&&cue()!=='names';i++)archRoomAction(cue()==='choose'?'handle':'next')`);
+ assert.match(run('ui.innerHTML'),/Read the lift desk reply/);
+ run("archRoomAction('wire');save();startPilot('classic');stationPage('arch')");
+ assert.match(run('ui.innerHTML'),/Kaoru Imai[\s\S]*Aki’s set is still quiet/);
+ assert.equal(run("p.log.filter(l=>l.includes('pulled Kaoru')).length"),1);
+ run("archRoomAction('next');for(let i=0;i<15&&archRoom()==='home';i++)archRoomAction('next');save();startPilot('classic')");
+ assert.equal(run("p.chapter===9&&p.reliefLeadLost"),true);
+ assert.match(run("silverRollCard(record())"),/Tomoe Abe[\s\S]*Yae Morita[\s\S]*pulled Kaoru Imai/);
+});

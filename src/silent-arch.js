@@ -151,9 +151,28 @@ function copySilverRoll(s){
  const entry=p.notebook[ondaBookKey];
  entry.silverRoll=missing.map(id=>silverCrew[id].slice());
 }
+function silverRollRows(entry){
+ if(!Array.isArray(entry?.silverRoll))return [];
+ return entry.silverRoll.filter(row=>Array.isArray(row)&&row.length===2&&row.every(value=>typeof value==='string'));
+}
+// Sumi receives the first launch's manifest at supper. Kaoru can lead
+// the next relief flight. Aki's family is still waiting at the wake.
+function silverRescueWire(){
+ const entry=p.notebook?.[ondaBookKey],rows=silverRollRows(entry);
+ if(!rows.length)return '';
+ if(typeof entry.silverWire==='string')return entry.silverWire;
+ const found=rows.find(([name])=>name===silverCrew.first0[0])||rows.find(([name])=>name!==silverCrew.relief0[0]);
+ const aki=rows.some(([name])=>name===silverCrew.relief0[0]);
+ const report=found?'We pulled '+found[0]+' out of a pod under the cage. '+(found[0]===silverCrew.first0[0]?
+  'Kaoru wants a fresh ship. I told the yard to make her finish her tea first.':'I had to cut the harness. They’re sewing it up on the kitchen table.'):'';
+ const waiting=aki?'Aki’s set is still quiet. I’ve given her family the key to the radio room.':
+  rows.length>1?'The next launch is still out. Leave the other lines open.':'You can close the book for this watch.';
+ entry.silverWire=[report,waiting].filter(Boolean).join(' ');
+ log('Silver Spire · Yae Morita to the lift desk · '+entry.silverWire);
+ return entry.silverWire;
+}
 function silverRollCard(entry){
- if(!Array.isArray(entry.silverRoll))return '';
- const roll=entry.silverRoll.filter(row=>Array.isArray(row)&&row.length===2&&row.every(value=>typeof value==='string'));
+ const roll=silverRollRows(entry);
  if(!roll.length)return '';
  const back=roll.length>=5;
  const lines=group=>group.map(([name,call])=>'<li>'+esc(name)+' <small>'+esc(call)+'</small></li>').join('');
@@ -161,7 +180,8 @@ function silverRollCard(entry){
   '<article><b>Silver Spire · Lift desk</b><ol>'+lines(roll.slice(0,5))+'</ol>'+
   (roll.length>5?'<b>Later calls · Rook’s hand</b><ol start="6">'+lines(roll.slice(5))+'</ol>':'')+
   '<p>'+(back?'He wrote them down in the order we lost their signals. The pencil went through the paper on the fifth name.':'I copied the calls while the flight was regrouping.')+
-  ' I left room beside each one for the rescue crews to write back.</p></article></details>';
+  ' I left room beside each one for the rescue crews to write back.</p>'+
+  (entry.silverWire?'<b>Yae Morita · First launch back</b><p>'+esc(entry.silverWire)+'</p>':'')+'</article></details>';
 }
 function buildSilverFlights(s){
  const run=s.silverFlight;

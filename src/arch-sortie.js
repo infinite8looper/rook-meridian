@@ -212,6 +212,13 @@ function showArchRoom(){
   buttons=act('Read the chart','trace',true)+act('Return to the port','next');
  }
  if(key==='choose')buttons=act('Tell them about the door','handle',true)+act('Tell them what he asked','hearing');
+ if(room==='home'&&key==='names'){
+  const wire=silverRescueWire();
+  if(wire&&p.mission.readSilverWire){
+   showPortDialogue('arch',d,['Yae Morita',wire],act('Fold the reply into the chart','next',true),null,'Lift desk · Written reply from Yae Morita');return;
+  }
+  if(wire)buttons=act('Read the lift desk reply','wire',true)+act('File it with the chart','next');
+ }
  if(room==='chamber'&&p.mission.cedarVisit){
   if(key==='cedarMark')buttons=act('Photograph the service tag','photograph',true)+act('Remember the valve’s location','remember');
   if(key==='cedarDesk')buttons=act('Open the museum door','galleryDoor',true);
@@ -229,6 +236,12 @@ function showArchRoom(){
 function archRoomAction(action){
  const room=archRoom();if(!room||mode!=='station'||lastPortTab!=='arch')return;
  const m=p.mission,keys=archLines(room),i=m?.archLine??p.archBookmark??0,key=keys[i];
+ if(room==='home'&&key==='names'){
+  if(action==='wire'&&!m.readSilverWire&&silverRescueWire()){
+   AudioDeck.stopVoice();m.readSilverWire=true;showArchRoom();return;
+  }
+  if(action==='next')delete m.readSilverWire;
+ }
  if(room==='map'&&key==='pocket'&&m&&['trace','copy'].includes(action)){
   const fixes=easternChannel();if(!fixes)return;
   if(action==='trace'){AudioDeck.stopVoice();m.ondaSheet=true}
