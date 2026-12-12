@@ -380,9 +380,13 @@ function snapshotBell(){
  for(const e of live)s.ships[e.bellRole]={...storyCombatCondition(e),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,bellDeparture:e.bellDeparture,dispatch:bellDispatchSave(e),pendingLane:e.pendingLane||null,
   lane:e.npcLane?{...e.npcLane,...escortLaneMarker(getE(e.npcLane.entry)),exitIndex:getE(e.npcLane.exit)?.gridIndex}:null};
  if(bellPort()&&s.leg==='station'&&s.phase==='battle')s.station=[bellPort().health,bellPort().shield];
+ if(s.windowEntry)s.jumpQueued=!!flight.gateQueued;
  if(transit?.lane){const {e,gate,...motion}=transit;s.transit={motion,...escortLaneMarker(e)}}else delete s.transit;
 }
 function resumeBellLane(){
+ if(p.mission?.bellFlight?.jumpQueued&&bellLeg()==='convoy'){
+  flight.gateQueued=true;flight.throttle=0;
+ }
  // Early standoff saves omitted the held Go To order. Avoid spawning
  // those pilots at the ship's default half throttle during the call.
  if(p.mission?.bellFlight?.standoff&&!p.loc?.manualDrive&&!p.loc?.chartHelm)flight.throttle=0;
@@ -507,8 +511,12 @@ function speakBell(dt=0){
   else if(s.surveyInbound&&key==='pad')s.homeOrders=true;
  }
  if(!q?.length||radio?.priority>=1&&radio.time>0)return;
- while(q.length){const key=q.shift();if(key==='returnToWing'&&!s?.separated)continue;
-  if((key==='splitGuard'||key==='gunLeft')&&!bellShip('ambush-gun'))continue;
+ while(q.length){let key=q.shift();if(key==='returnToWing'&&!s?.separated)continue;
+  // A quick pilot can change the fight while another voice has the channel.
+  // Finish that voice, then check who can still obey the next instruction.
+  if(['siege','screen','splitGuard','gunLeft'].includes(key)&&!bellShip('ambush-gun'))continue;
+  if(key==='splitGuard'&&(!bellShip('pike1')||!bellShip('pike2')))continue;
+  if(key==='restart'&&!bellFoes().length)key='pumpClear';
   if(key==='fightersLeft'&&(s.phase!=='ambush'||!bellFoes().length))continue;
   if(key==='firstInterceptor'&&!bellFoes().some(e=>!e.gunboat))continue;
   if(bellTalk[key][0]==='Orla Pike'&&m.lostWatch?.includes(0))continue;
@@ -537,6 +545,11 @@ function boardBellLane(e){
 function bellCrossing(e){return bellLeg()==='convoy'&&bellState().phase==='hole'&&!bellState().missedWindow&&e===bellHole()}
 function holdBell(e){
  if(!bellLeg()||p.system!==p.mission.system)return false;
+ if(bellCrossing(e)&&bellState().windowEntry&&inInteractionRange(e,flight.pos)&&
+    (bellState().completedCall!=='joined'||dist(bellShip('quill')?.pos||bellPosition,e.pos)>1000)){
+  flight.auto=null;flight.cruise=false;flight.charge=0;flight.throttle=0;
+  flight.gateQueued=true;notify('Jump queued · waiting for the Long Measure.');return true;
+ }
  if(bellCrossing(e)&&dist(flight.pos,e.pos)<300&&dist(bellShip('quill')?.pos||bellPosition,e.pos)>1000){
   flight.auto=null;flight.cruise=false;flight.charge=0;flight.throttle=0;notify('Hold at the hole until the Long Measure joins you.');return true;
  }
@@ -747,7 +760,12 @@ function updateBellWindow(s,dt,from){
   if(s.completedCall==='missed'){s.windowLost=true;save();mode='dead';AudioDeck.stopVoice();deathPage()}
   return;
  }
- if(s.joinedWindow)return;
+ if(s.joinedWindow){
+  if(flight.gateQueued&&s.completedCall==='joined'&&dist(bellShip('quill')?.pos||bellPosition,bellHole().pos)<=1000){
+   flight.gateQueued=false;maneuver('dock',bellHole());
+  }
+  return;
+ }
  if(!s.windowOrdered){
   if(s.completedCall!=='clear'&&!(s.completedCall==='window'&&!bellShip('pike0')))return;
   s.windowOrdered=true;s.windowTime=0;save();
@@ -984,6 +1002,8 @@ function bellOrders(){
  if(s.leg==='inbound')return ['Join the Greyhaven approach lane.','Bring the Long Measure home.'];
  if(s.windowEntry){
   if(s.missedWindow)return ['Greyhaven passage lost.','Listen to the Long Measure on the convoy channel.'];
+  if(flight.gateQueued)return ['Jump queued · hold for Quill.','The Long Measure is lining up both drives.'];
+  if(!s.windowOrdered)return ['Approach the Greyhaven hole.','Dock queues the jump until Quill confirms the passage.'];
   if(s.warnedWindow&&!s.joinedWindow)return ['Return to the Greyhaven jump hole.','Close to 1 km · current range '+num(dist(flight.pos,bellHole().pos))+' m'];
   if(s.windowOrdered&&!s.joinedWindow)return ['Rendezvous at the Greyhaven jump hole.','Bring your drive within 1 km of the passage.'];
  }

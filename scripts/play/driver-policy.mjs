@@ -30,6 +30,14 @@ export async function flightPolicy(ctx, s) {
     return;
   }
   st.transitKey = null;
+  if(ctx.opt['long-measure']){
+    if(s.p.convoy?.queued)return input.hold([],f.keys);
+    const threats=s.contacts.filter(c=>c.hostile&&c.mission);
+    if(threats.length)return fight(ctx,s,threats);
+    await leaveCombat(ctx,s);
+    if(f.mouseFlight)return input.tap('Space','resume the Long Measure escort');
+    return navigate(ctx,s);
+  }
   if(ctx.opt['bell-approach']){
     if(s.m?.step===3&&s.p.mine?.phase==='battle'){
       const threats=s.contacts.filter(c=>c.hostile&&c.mission);
@@ -835,6 +843,16 @@ export async function dockedPolicy(ctx, s) {
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
+  if(opt['long-measure']&&s.mode==='station'){
+    const press=action=>deskControl(ctx,s,action,'Long Measure');
+    if(st.serviced)return press('launch');
+    const stock=['repair','bats','bots','missiles'].map(k=>s.buttons.find(b=>b.action==='supply:'+k));
+    if(!stock[0])return press('service');
+    const next=stock.find(b=>b&&!b.disabled);
+    if(next)return press(next.action);
+    if(stock[0].label!=='Intact'||stock.slice(1,3).some(b=>b?.label!=='Full'))throw Error('Bellwether service incomplete');
+    await shot('convoy-refit',s);st.serviced=true;return;
+  }
   if(opt['bell-approach']&&s.mode==='station')return deskControl(ctx,s,'launch','Bellwether');
   if(opt['hollis-chart']&&s.mode==='station'){
     const w=s.p.wager;

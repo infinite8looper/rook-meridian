@@ -96,6 +96,13 @@ function reliefTelemetry(){
   const status=watch.standoff?'Hold or engage first':watch.phase==='challenge'?'Boarding demand':count?count+(count===1?' hostile':' hostiles'):'Await clearance';
   return 'Bellwether '+hull+'% · '+status;
  }
+ if(watch?.leg==='convoy'&&step()?.bellFlight==='convoy'){
+  const transport=bellShip('quill');if(!transport)return '';
+  const hull=Math.ceil(100*transport.health/transport.maxHealth);
+  const escorts=3-(m.lostWatch?.length||0);
+  const status=flight.gateQueued?'Jump queued':transport.driveOut?'Drive offline':escorts+'/3 escorts';
+  return 'Long Measure '+hull+'% · '+status;
+ }
  if(!crew||!m.bounty?.active)return '';
  const {sent,lost}=patrolRoll(m);
  if(!sent)return crew.name+' · '+patrolArrival(m.def.steps[0].terminalSupport);

@@ -186,7 +186,13 @@ for(let chapter=0;chapter<allStory().length;chapter++){
     const s=bellState(),goal=bellObjective();updateRadio(1);
     if(goal?.oreFrame!==undefined){flight.pos=V.add(goal.pos,V.mul(goal.gateAxis,10));updateBell(1,V.sub(goal.pos,V.mul(goal.gateAxis,10)));continue}
     if(goal?.kind==='lane'){exitBellLane(goal);continue}
-    if(bellCrossing(goal)){flight.pos=V.add(goal.pos,[0,45,0]);interact(goal);while(transit)updateTransit(.2);continue}
+    if(bellCrossing(goal)){
+     flight.pos=V.add(goal.pos,[0,45,0]);
+     bellShip('quill').pos=V.add(flight.pos,[65,0,0]);
+     if(!flight.gateQueued)interact(goal);
+     if(!transit)updateBell(1);
+     while(transit)updateTransit(.2);continue
+    }
     if(goal)flight.pos=V.add(goal.pos,[0,70,0]);
     const transport=bellShip('quill');if(transport)transport.pos=V.add(flight.pos,[65,0,0]);
     if(['ambush','screen','battle'].includes(s.phase))for(const foe of bellFoes()){moveBell(foe,0);if(sensorVisible(foe))hurt(foe,1e5)}

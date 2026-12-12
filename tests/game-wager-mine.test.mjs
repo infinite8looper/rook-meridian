@@ -383,6 +383,37 @@ test('the three hole interceptors arrive three seconds apart, including after a 
  assert.ok(run("bellShip('pike1').health===96&&bellShip('pike1').shield===12&&bellShip('quill').health===770"));
 });
 
+test('Pike checks the flight before giving orders and Quill reports a clear course after a fast rescue',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',bellSurvey:true,mission:{source:'story',index:5,step:5,n:0,wagerRevision:4,system:'Dublin'}});
+  spawnLocal();enterFlight();setBellPhase('ambush');updateBell(7);
+  const s=bellState(),call=(...lines)=>{radio=null;delete s.onAir;p.mission.bellCalls=lines;speakBell();return s.onAir};
+  for(const e of bellFoes())moveBell(e,.01);
+  hurt(bellShip('pike2'),1e6);`);
+ assert.equal(run("call('splitGuard','lostThree')"),'lostThree');
+ assert.match(run('reliefTelemetry()'),/Drive offline/);
+ run("hurt(bellShip('ambush-gun'),1e6);updateBell(.1)");
+ assert.equal(run("call('siege','screen','restart')"),'restart');
+ assert.match(run('reliefTelemetry()'),/2\/3 escorts/);
+ run("for(const e of bellFoes())hurt(e,1e6)");
+ assert.equal(run("call('screen','restart','fightersLeft')"),'pumpClear');
+});
+
+test('an early Dock waits through Quill’s reply, survives reload and starts the crossing once',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',bellSurvey:true,mission:{source:'story',index:5,step:5,n:0,wagerRevision:4,system:'Dublin'}});
+  const slots=new Map();localStorage.getItem=k=>slots.get(k)||null;localStorage.setItem=(k,v)=>slots.set(k,v);
+  spawnLocal();enterFlight();setBellPhase('hole');const s=bellState();
+  s.windowEntry=JSON.parse(JSON.stringify(p));bellCall('window','clear');
+  flight.pos=V.add(bellHole().pos,[0,45,0]);bellShip('quill').pos=V.add(flight.pos,[50,0,0]);
+  transitStart(bellHole());save();`);
+ assert.ok(run("flight.gateQueued&&!transit&&reliefTelemetry().includes('Jump queued')"));
+ run("startPilot('classic')");
+ assert.ok(run('flight.gateQueued&&!transit'));
+ run(`for(let i=0;i<600&&!transit;i++){updateRadio(.1);updateBell(.1)}`);
+ assert.ok(run("transit?.e===bellHole()&&!flight.gateQueued&&bellState().completedCall==='joined'"));
+});
+
 test('Quill’s passage warnings follow the hole radii, survive reload and offer the cleared-screen retry',()=>{
  const run=game(true);
  run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',bellSurvey:true,mission:{source:'story',index:5,step:5,n:0,wagerRevision:4,system:'Dublin'}});
