@@ -629,3 +629,20 @@ test('Marta’s pilot waits for the manifest and yields the final berth to the c
  assert.deepEqual(actions,['F3','F3','F2']);
  kettle.waiting=false;await fly('berth');assert.deepEqual(actions,['F3','F3','F2','F3']);
 });
+
+test('Otto’s pilot flies the approach, releases the helm after the fight and asks the print works for a berth',async()=>{
+ const {ctx,actions}=controls('amber-rest');
+ ctx.input.hold=ctx.input.move=()=>{};ctx.ledger={event(){}};
+ const press={phase:'approach'},fix={name:'Amber Rest harbour approach',kind:'waypoint',id:21,d:15038,r:16};
+ const s={f:{objective:21,focus:21},m:{kind:'expedition'},p:{press},contacts:[fix],buttons:[]};
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['F2']);
+ Object.assign(press,{phase:'berth',broken:true});
+ Object.assign(fix,{kind:'station',name:'Amber Rest',d:970});
+ ctx.state.lastNav=0;s.f.mouseFlight=true;
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['F2','Space']);
+ s.f.mouseFlight=false;
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['F2','Space','F3']);
+});

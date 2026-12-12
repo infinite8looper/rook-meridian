@@ -85,6 +85,18 @@ export async function flightPolicy(ctx, s) {
     if(f.mouseFlight)return input.tap('Space','release helm to rejoin Onda');
     return navigate(ctx,s);
   }
+  if(ctx.opt['amber-rest']){
+    const a=s.p.press;
+    if(!a)return input.hold([],f.keys);
+    if(a.broken&&a.phase!=='berth'){
+      const attackers=s.contacts.filter(c=>c.hostile&&c.mission&&/^Directorate (heavy|reserve) /.test(c.name));
+      if(attackers.length)return fight(ctx,s,attackers);
+    }
+    await leaveCombat(ctx,s);
+    if(f.mouseFlight)return input.tap('Space','hand back to the print works approach');
+    await replenishEscort(ctx,s);
+    return navigate(ctx,s);
+  }
   if(ctx.opt['juniper-ring']){
     const a=s.p.kettle;
     if(!a||a.phase==='start'||a.waiting)return input.hold([],f.keys);
@@ -853,7 +865,7 @@ async function navigate(ctx, s) {
     return;
   }
   let desired = 'goto';
-  if(ctx.opt['cedar-feeds']&&contact.kind==='station'&&s.p.channel.phase==='berth')desired='dock';
+  if(contact.kind==='station'&&(ctx.opt['cedar-feeds']&&s.p.channel.phase==='berth'||ctx.opt['amber-rest']&&s.p.press.phase==='berth'))desired='dock';
   if((ctx.opt['azure-crossing']||ctx.opt['eisenmark-ring']||ctx.opt['juniper-ring'])&&contact.kind==='planet')desired='dock';
   if(ctx.opt['spire-arrival']&&contact.kind==='station'&&s.p.spire.permit)desired='dock';
   if(contact.kind==='station'&&(ctx.opt['cedar-flight']&&s.m?.step===3||ctx.opt['verdant-flight']&&s.m?.step===6))desired='dock';
@@ -1053,6 +1065,8 @@ export async function dockedPolicy(ctx, s) {
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
+  if(opt['pump-keeper']&&s.mode==='station')
+    return deskControl(ctx,s,s.dom.tab==='kessel'?'kessel:next':'dock:kessel','The pump keeper');
   if(opt.vahls&&s.mode==='station'&&s.p.stall){
     const act=s.p.stall.key==='read'?(opt.vahls==='ask'?'yes':'stop'):'next';
     return deskControl(ctx,s,s.dom.tab==='kessel'?'kessel:'+act:'dock:kessel','The scales');
@@ -1184,7 +1198,7 @@ export async function dockedPolicy(ctx, s) {
   if((opt['coast-contract']||opt['spire-contract'])&&s.mode==='station'&&!s.m&&!s.p.cargo)
     st.needsService??=s.p.bats<5||s.p.bots<5||s.p.hull<s.maxHull-.5||s.p.missiles===0;
   const patrolService=st.needsService&&!st.serviced;
-  if((opt['tin-kettle']||opt['veil-departure']||opt['silver-lift']||opt['long-measure']||opt['shop-key']||opt['verdant-flight']||opt['azure-crossing']||opt['serpent-flight']||patrolService)&&s.mode==='station'){
+  if((opt['amber-rest']||opt['tin-kettle']||opt['veil-departure']||opt['silver-lift']||opt['long-measure']||opt['shop-key']||opt['verdant-flight']||opt['azure-crossing']||opt['serpent-flight']||patrolService)&&s.mode==='station'){
     const press=action=>deskControl(ctx,s,action,'Departure');
     if(st.serviced)return press('launch');
     const stock=['repair','bats','bots','missiles'].map(k=>s.buttons.find(b=>b.action==='supply:'+k));
