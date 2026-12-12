@@ -706,7 +706,8 @@ test('the Rift survey keeps the planet calls separate from the collar ambush and
  const cloud=hazardZones.find(z=>z.name==='Wick Sound ice cloud');
  const corridor=world.filter(e=>e.ice).every(e=>dist(e.pos,wickSite())>3000+e.r);
  s.phase='approach';c.calls=[];c.heard=['glass'];radio=null;
- const cross=r=>{flight.pos=V.add(port.pos,[r,0,0]);updateExpedition(.1)};
+ const datum=[-15863,0,6124];
+ const cross=r=>{flight.pos=V.add(datum,[r,0,0]);updateExpedition(.1)};
  cross(19001);const silent=!c.calls.length;cross(19000);const pair=c.calls.join();
  cross(14000);cross(10000);cross(5000);const all=c.calls.join();
  const ring=port.landingRing;flight.pos=V.add(ring,[0,0,3001]);updateExpedition(.1);const outside=s.phase==='approach';
@@ -715,7 +716,11 @@ test('the Rift survey keeps the planet calls separate from the collar ambush and
  const hidden=wing.every(e=>!sensorVisible(e)&&!isHostile(e)&&e.cloak===1);
  hurt(wing[0],9999);const intact=wing[0].health===145;snapshotExpedition();spawnLocal(true);
  const restored=expeditionHostiles().map(e=>e.pos.join()).join('|')===poses;
- updateExpedition(1);expeditionHostiles().forEach(e=>moveExpedition(e,.1));const phasing=expeditionHostiles().every(e=>e.cloak>0&&e.cloak<1&&!isHostile(e));
+ updateExpedition(2);expeditionHostiles().forEach(e=>moveExpedition(e,.1));
+ const held=!digCameraActive()&&s.digListening&&expeditionHostiles().every(e=>e.cloak===1);
+ for(let i=0;i<500&&s.digListening;i++){updateRadio(.2);updateExpedition(.2)}
+ const timed=c.heard.includes('fieldDock')&&s.age===0&&digCameraActive();
+ updateExpedition(2.8);expeditionHostiles().forEach(e=>moveExpedition(e,.1));const phasing=expeditionHostiles().every(e=>e.cloak>0&&e.cloak<1&&!isHostile(e));
  const camera=digCameraActive();renderer.canvas.clientWidth=390;renderer.canvas.clientHeight=844;
  const shot=digCamera(chaseCam(0)),frustum=Math.tan(shot.fov/2)*390/844;
  const visible=expeditionHostiles().every(e=>{const v=V.sub(e.pos,shot.eye);return Math.abs(V.dot(v,shot.basis[0]))+e.r<=V.dot(v,shot.basis[2])*frustum});
@@ -724,7 +729,7 @@ test('the Rift survey keeps the planet calls separate from the collar ambush and
  const live=expeditionHostiles().every(isHostile)&&s.phase==='fight';`);
  for(const expr of ["inbound.length===4&&Math.abs(metres-22500)<2","cloud.visibility===1400&&corridor&&silent&&outside",
  "pair==='fieldPaper,fieldName'&&all==='fieldPaper,fieldName,fieldCarrier,fieldSilence,fieldDock'",
- "wing.length===4&&hidden&&intact&&restored&&phasing&&camera&&visible&&skipped&&live","c.heard.slice(-2).join()==='reveal,fieldBreak'"])assert.ok(run(expr),expr);
+ "wing.length===4&&hidden&&intact&&restored&&held&&timed&&phasing&&camera&&visible&&skipped&&live","c.heard.slice(-2).join()==='reveal,fieldBreak'"])assert.ok(run(expr),expr);
 });
 
 test('losing the dig fight restores the flight recorder at Glass Anchor, including supplies and the paid kill ledger',()=>{
@@ -873,4 +878,47 @@ test('an inspection opened still shows the same rotation state on its button and
  assert.ok(run("toggle.textContent==='▷'&&toggle['aria-pressed']==='false'"));
  run("setModelSpin(true)");
  assert.ok(run("toggle.textContent==='Ⅱ'&&toggle['aria-pressed']==='true'"));
+});
+
+test('a shot aimed through Kade at the dig wing damages her without turning her against the pilot on release',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:4,system:'Omega-3',port:null,
+ mission:{source:'story',index:4,step:2,n:0,system:'Omega-3',quillRevision:1,universityOffer:true}});
+ spawnLocal();enterFlight();const s=expeditionState();s.digWing=true;expeditionPhase('fight');
+ const ally=expeditionShip('kade'),foe=expeditionShip('fighter0'),start=ally.health;
+ const origin=V.add(foe.pos,[0,0,-240]);ally.pos=V.add(origin,[0,0,120]);ally.shield=0;
+ const stray=aimingAtPatrolEnemy(origin,[0,0,1],gun(),foe);
+ const deliberate=aimingAtPatrolEnemy(origin,[0,0,1],gun(),ally);
+ const wide=aimingAtPatrolEnemy(origin,[1,0,0],gun(),foe);
+ const lock=aimingAtPatrolEnemy(origin,null,{},foe);
+ hurt(ally,25,25,'laser',true,stray);
+ const damaged=ally.health===start-25&&!ally.aggressed&&!ally.retaliating;
+ for(const enemy of expeditionHostiles())enemy.dead=true;
+ finishExpeditionLeg();
+ const landed=ally.pastExpeditionRole==='kade'&&!ally.mission&&ally.routeDestination===laneRoutePort('Sprague').id;
+ const green=isFriendly(ally)&&!isHostile(ally);
+ hurt(ally,12,12,'laser',true,deliberate);`);
+ assert.ok(run('stray&&lock&&!wide&&!deliberate&&damaged'));
+ assert.ok(run('landed&&green&&ally.retaliating&&isHostile(ally)'));
+});
+
+test('the Golden Anchor globe clears the primary and preserves the four physical collar sections',()=>{
+ const run=game();
+ run(`p=newPilot('free');p.system='Omega-3';spawnLocal();
+ const planet=laneRoutePort('Sprague'),b=berthFrame(planet),inward=V.mul(b.axis,-1);
+ const quarters=world.filter(e=>e.digQuarter!==undefined);
+ const match=piece=>V.basis(piece.yaw,piece.pitch,piece.roll).every((axis,i)=>dist(axis,b.basis[i])<1e-6);
+ const sky=V.add(V.mul(inward,Math.cos(.2)),V.mul(b.basis[1],Math.sin(.2)));
+ const down=V.sub(planet.pos,b.mouth);
+ const limb=ray=>V.dot(down,ray)>0&&V.len(V.cross(ray,down))<planet.r;
+ const clear=pos=>dist(pos,planet.pos)>planet.r+1000;
+ const axes=quarters.length===4&&quarters.every(q=>match(q)&&dist(q.pos,b.mouth)<.01);
+ const fleet=collarFleet.every(row=>clear(row[2]))&&collarReserves.every(clear);
+ p.digRingLost=true;p.digFractureAge=12;quarters.forEach(positionDigCollar);
+ const broken=quarters.every(q=>clear(q.pos)&&dist(q.pos,b.mouth)>10);
+ const old=quarters.map(q=>q.pos);spawnLocal(true);
+ const same=world.filter(e=>e.digQuarter!==undefined).every(e=>dist(e.pos,old[e.digQuarter])<.001);`);
+ assert.ok(run("planet.r===34000&&dist(chartOrigin(planet),[-15863,0,6124])<.01&&dist(b.mouth,[-16058,0,5177])<.01"));
+ assert.ok(run("dist(planet.pos,riftSun.pos)>planet.r+riftSun.atmosphere&&limb(inward)&&!limb(sky)"));
+ assert.ok(run('axes&&fleet&&broken&&same'),run('JSON.stringify({axes,fleet,broken,same})'));
 });

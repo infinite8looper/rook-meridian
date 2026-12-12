@@ -33,14 +33,15 @@ function cordonCamera(chase){
 }
 function digCameraActive(){
  const s=p?.mission?.expeditionState;
- return s?.leg==='field'&&s.phase==='reveal'&&s.digWing&&!s.manualCamera&&p.mission.system===p.system;
+ return s?.leg==='field'&&s.phase==='reveal'&&s.digWing&&!s.digListening&&!s.manualCamera&&p.mission.system===p.system;
 }
 function digCamera(chase){
  const s=p.mission.expeditionState,wing=expeditionShip('fighter1');
  if(!wing)return chase;
- const aim=V.add(wing.pos,[20,0,5]),outside=V.unit(V.sub(aim,laneRoutePort('Sprague').pos));
- const drift=Math.min(s.age,18);
- const eye=V.add(aim,V.add(V.mul(outside,134-drift),[48-drift*2,12+drift*.35,0]));
+ const aim=V.add(wing.pos,[20,0,5]),outside=V.unit(V.sub(aim,chartOrigin(laneRoutePort('Sprague'))));
+ const drift=smoothStep(clamp(s.age/12,0,1));
+ const height=p.goldenHorizon?49:12;
+ const eye=V.add(aim,V.add(V.mul(outside,134-18*drift),[48-42*drift,height+9*drift,0]));
  const shot=frameFlightGroup(lookAt(eye,aim,.92),expeditionHostiles());
  return blendCamera(chase,shot,smoothStep(clamp(s.age/.85,0,1)));
 }

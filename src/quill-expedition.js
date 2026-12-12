@@ -469,8 +469,8 @@ function expeditionEntrance(){if(step()?.sphere||step()?.evac||step()?.lair||ste
 function expeditionMark(name,pos){return world.find(e=>e.expeditionMark===name)||add('waypoint',name,pos.slice(),{mission:true,expeditionMark:name,r:18})}
 function expeditionAnchor(){
  const leg=expeditionLeg();
- if(leg==='field')return laneRoutePort('Sprague').pos;
- if(leg==='ice'||leg==='breakout')return leg==='ice'?laneRoutePort('Sprague').pos:wickSite();
+ if(leg==='field'||leg==='ice')return chartOrigin(laneRoutePort('Sprague'));
+ if(leg==='breakout')return wickSite();
  return expeditionPortal('hole','Leeds')?.pos||flight.pos;
 }
 function snapshotExpedition(){
@@ -604,8 +604,8 @@ function spawnExpeditionWing(count,center,cloak=false){
 function expeditionOrigin(){
  const s=expeditionState(),port=(kind,dest)=>expeditionPortal(kind,dest)?.pos;
  if(s.origin)return s.origin;
- const university=laneRoutePort('Cambridge');
- const place=({yards:university&&chartOrigin(university),ice:laneRoutePort('Sprague')?.pos,breakout:wickSite(),
+ const university=laneRoutePort('Cambridge'),dig=laneRoutePort('Sprague');
+ const place=({yards:university&&chartOrigin(university),ice:dig&&chartOrigin(dig),breakout:wickSite(),
   field:port('gate','Cambridge'),defectors:port('hole','Omega-3'),homeward:port('hole','Cambridge')})[s.leg]||flight.pos;
  return s.origin=dist(flight.pos,place)<2500?flight.pos.slice():place.slice();
 }
@@ -1148,15 +1148,22 @@ function buildDigInterdictors(state){
 function updateDigApproach(state){
  const contact=state.glassContact,planet=laneRoutePort('Sprague');
  if(state.phase==='approach'){
-  const range=dist(flight.pos,planet.pos);
+  const range=dist(flight.pos,chartOrigin(planet));
   for(const [radius,...keys] of [[19000,'fieldPaper','fieldName'],[14000,'fieldCarrier'],[10000,'fieldSilence'],[5000,'fieldDock']]){
    if(range<=radius)queueFlightOrders(contact,...keys);
   }
   if(dist(flight.pos,planet.landingRing)<=3000){
-   state.digWing=true;manualFlight();flight.throttle=0;flight.cruise=false;sound('alert');
+   // The last ground call may still be playing when a fast ship gets
+   // here. Stay behind the glass until Kade has finished pointing out the collar.
+   state.digWing=true;state.digListening=contact.calls.includes('fieldDock');
+   manualFlight(false);flight.throttle=0;flight.cruise=false;
    expeditionPhase('reveal');
   }
+ }else if(state.phase==='reveal'&&state.digListening){
+  state.age=0;
+  if(contact.heard.includes('fieldDock')){state.digListening=false;save()}
  }else if(state.phase==='reveal'&&state.age>=2){
+  if(!contact.calls.includes('reveal')&&!contact.heard.includes('reveal'))sound('alert');
   queueFlightOrders(contact,'reveal','fieldBreak');
   if(contact.heard.includes('fieldBreak')){
    if(digCameraActive())flight.broadcastReturn={age:0,started:simTime,cam:renderer.cam};

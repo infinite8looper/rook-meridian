@@ -18,6 +18,23 @@ function placeRiftSurvey(){
  planet.landingRing=[-16058,0,5177];planet.digBerth=true;
  add('beacon','Rift Junction',[18476,0,-15604],{laneJunction:true,r:9,scale:3});
 }
+function placeGoldenHorizon(restore,arrival){
+ if(p.system!=='Omega-3'||!p.riftSurvey)return;
+ // Legacy pilots already in the field keep the surface, the camera
+ // and any breaking pieces in the frame used by their recorder.
+ if(!p.goldenHorizon&&!p.port&&!arrival&&(p.mission||restore&&p.loc))return;
+ p.goldenHorizon=1;
+ const site=laneRoutePort('Sprague');
+ placeChartedPlanet(site,34000,.48,-.27);
+ // Keep the blue primary's atmosphere clear and the dig on the lit side.
+ site.pos[0]-=9700;
+ sightLandingHorizon(site);
+ // The collar was allocated with the survey to preserve entity IDs.
+ // Its four visible quarters must match the collision and docking frame.
+ for(const e of world)if(e.digQuarter!==undefined){
+  e.collarAxis=site.orbitalChart.axis;positionDigCollar(e);
+ }
+}
 function wickSite(){return p.riftSurvey?[-32093,0,5607]:[29600,-760,-26700]}
 function wickIcePocket(){return p.riftSurvey?[-27473,14,6664]:[20900,-420,-32600]}
 function placeWickCloud(){

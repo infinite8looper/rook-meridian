@@ -197,7 +197,7 @@ function brokerBody(){
 function releasedEscapeAlly(e){
  // Releasing a wing to land removes its mission role. A warrant for
  // Rook does not make Kade or Ward join the patrol pursuing them.
- return !!e?.formerEscapeRole&&!e.blockadeFoe&&!e.retaliating&&!e.aggressed;
+ return !!(e?.formerEscapeRole||e?.pastExpeditionRole&&expeditionWingmate(e))&&!e.blockadeFoe&&!e.retaliating&&!e.aggressed;
 }
 function isHostile(e){
  if(releasedEscapeAlly(e))return false;
