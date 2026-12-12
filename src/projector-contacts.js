@@ -93,13 +93,16 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g){
  g.globalAlpha=1;g=labels;
  g.globalAlpha=.91;g.font='500 11px ui-monospace, monospace';g.textBaseline='middle';g.textAlign='left';
  const placed=[];
- for(const {anchors,color,text,range} of candidates.sort((a,b)=>a.rank-b.rank||a.range-b.range)){
+ for(const {anchors,color,text,range,rank} of candidates.sort((a,b)=>a.rank-b.rank||a.range-b.range)){
   const label=text+'  '+displayDistance(range),width=g.measureText(label).width;
-  search:for(const [x,y] of anchors)for(const [dx,dy] of [[9,-9],[9,10],[-width-9,-9],[-width-9,10]]){
+  // Try both flanks of every visible contour before extending a leader.
+  // Only urgent contacts can reach across an entire instrument.
+  const rows=rank<=1?[-9,10,-27,27,-49,49,-76,76,-106,106,-138,138,-170,170]:[-9,10,-27,27];
+  search:for(const dy of rows)for(const [x,y] of anchors)for(const dx of [9,-width-9]){
    const left=x+dx,cy=y+dy;
    if(left<4||left+width>w-4||cy<7||cy>h-7)continue;
    if(placed.some(p=>Math.abs(p.y-cy)<15&&left<p.right+4&&left+width>p.left-4))continue;
-   if(![left,left+width*.25,left+width*.5,left+width*.75,left+width].every(u=>coverage(u,cy-5)>.9&&coverage(u,cy+5)>.9))continue;
+   if(![left,left+width*.25,left+width*.5,left+width*.75,left+width].every(u=>coverage(u,cy-7,true)>.9&&coverage(u,cy+7,true)>.9))continue;
    // The character row follows the local tangent of the coated shell.
    const u=2*(left+width/2)/w-1,v=2*cy/h-1;
    g.save();g.translate(left+width/2,cy);g.rotate(-.043*u*v);

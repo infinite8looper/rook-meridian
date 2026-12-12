@@ -936,11 +936,22 @@ function projectorMask(frame){
  // aperture in the art accepts a live DOM display. The shell passes in front.
  const plate=g.getImageData(0,0,mask.width,mask.height);
  for(let i=3;i<plate.data.length;i+=4)plate.data[i]=clamp((plate.data[i]-175)*4,0,255);
- g.putImageData(plate,0,0);g.globalCompositeOperation='source-over';g.fillStyle='white';
- if(!frame.aft)for(const name of ['center','port','starboard','rail']){
-  g.beginPath();for(const [i,[x,y]] of deck[name].entries())g[i?'lineTo':'moveTo'](x,y);
-  g.closePath();g.fill();
+ g.globalCompositeOperation='source-over';g.fillStyle='white';
+ if(!frame.aft){
+  // Readouts remain behind the shell. Reserve their lettering and a small
+  // gutter for captions only, without cutting holes in the wire returns.
+  g.clearRect(0,0,mask.width,mask.height);g.beginPath();
+  for(const name of ['center','port','starboard','rail']){
+   for(const [i,[x,y]] of deck[name].entries())g[i?'lineTo':'moveTo'](x,y);
+   g.closePath();
+  }
+  g.lineWidth=5;g.stroke();g.fill();
+  const pixels=g.getImageData(0,0,mask.width,mask.height).data;
+  mask.displays=new Uint8Array(mask.width*mask.height);
+  for(let i=0;i<mask.displays.length;i++)mask.displays[i]=pixels[4*i+3];
  }
+ g.putImageData(plate,0,0);
+ if(!frame.aft)g.fill();
  mask.field=document.createElement('canvas');mask.field.width=mask.width;mask.field.height=mask.height;
  const field=mask.field.getContext('2d');
  field.fillStyle='rgba(255,255,255,.22)';field.fillRect(0,0,mask.width,mask.height);field.drawImage(mask,0,0);
@@ -971,11 +982,13 @@ function drawCockpitProjector(w,h,frame,fighterTray=false){
  }
  const g=projectorLayer.getContext('2d',{willReadFrequently:!renderer.gl}),mask=projectorMask(frame);
  const cos=Math.cos(frame.roll),sin=Math.sin(frame.roll);
- const coverage=(x,y)=>{
+ const coverage=(x,y,caption=false)=>{
   const dx=x-w/2,dy=y-h/2;
   const u=Math.floor(((dx*cos+dy*sin)-frame.left)*mask.width/frame.width);
   const v=Math.floor(((-dx*sin+dy*cos)-frame.top)*mask.height/frame.height);
-  return u>=0&&u<mask.width&&v>=0&&v<mask.height?mask.coverage[(v*mask.width+u)*4+3]/255:0;
+  if(u<0||u>=mask.width||v<0||v>=mask.height)return 0;
+  const index=v*mask.width+u;
+  return caption&&mask.displays?.[index]?0:mask.coverage[index*4+3]/255;
  };
  g.save();g.clearRect(0,0,width,height);g.scale(width/w,height/h);
  const optics=cockpitOptics(w,h,frame),field=projectorField.getContext('2d',{willReadFrequently:!renderer.gl});
