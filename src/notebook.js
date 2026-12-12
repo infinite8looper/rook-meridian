@@ -301,7 +301,7 @@ function observationNote(e){
   const body=texasWorlds.find(w=>w.name===e.name);if(body)return body.note;
  }
  if(e.neutronStar)return 'From Cedar Gate the ring looks thin enough to scrape off the glass. Fly south of it and you can see daylight through the middle. The hull counter started ticking well before we reached its rim.';
- if(e.havenSection)return havenSection(e)[3];
+ if(e.havenSection)return havenNote(e);
  if(e.uninhabited){
   const dawn=e.system==='Omicron Alpha'&&dawnWorlds.find(w=>w.name===e.name);if(dawn)return dawn.note;
   if(e.name==='Reed Crown')return 'A green storm front rolls past the night shift windows. Onda says the rings on the time cards are coffee. They look just like the swirls on this thing.';

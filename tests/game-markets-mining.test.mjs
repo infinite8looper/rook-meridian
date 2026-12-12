@@ -1134,6 +1134,7 @@ test('Haven Seven leaves thirteen separately scannable structural remains on the
  const result=run(`(()=>{
   p=newPilot('free');p.system='Sigma-17';p.port='Atka Research Station';spawnLocal();enterFlight();
   const field=world.filter(e=>e.havenSection),known=[],underBound=[],solid=[];
+  let message;const announce=notify;notify=text=>{message=text};
   for(const e of field){
    const mesh=havenMesh(e),row=havenSection(e),axes=V.basis(e.yaw,e.pitch,e.roll);
    const vertex=mesh.p.slice(0,3),a=mesh.p.slice(3,6),b=mesh.p.slice(6,9);
@@ -1144,11 +1145,13 @@ test('Haven Seven leaves thirteen separately scannable structural remains on the
    solid.push(!!hit&&hit.distance<=120.001);
    let far=0;for(let j=0;j<mesh.p.length;j+=3)far=Math.max(far,Math.hypot(mesh.p[j],mesh.p[j+1],mesh.p[j+2]));
    underBound.push(far<=e.r);
-   flight.pos=V.add(e.pos,[0,0,310]);focusId=e.id;scanTarget();
+   flight.pos=V.add(e.pos,[0,0,310]);focusId=e.id;message=null;scanTarget();
    const entry=p.notebook[JSON.stringify(['wreck',[p.system,e.name]])];
    known.push(dist(e.pos,nativeWreckPoint(p.system,row[2]))<.0001&&entry?.havenSection===e.havenSection&&
-    notebookNote(entry)===row[3]&&notebookModel(entry,renderer).mesh===mesh&&!!p.localDiscoveries[locationKey(e)]);
+    typeof message==='string'&&message.length>40&&message===row[4]&&notebookNote(entry)===message&&
+    notebookModel(entry,renderer).mesh===mesh&&!!p.localDiscoveries[locationKey(e)]);
   }
+  notify=announce;
   const distinct=new Set(field.map(e=>havenMesh(e))).size;
   p=JSON.parse(JSON.stringify(p));spawnLocal(true);
   const restored=world.filter(e=>e.havenSection).length;

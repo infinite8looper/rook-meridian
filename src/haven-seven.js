@@ -18,6 +18,7 @@ const havenRemains=[
  ['Receiving hall','hall',[2919,300,-20855],[-70,0,0],'I could walk the line from the customs booth to the old bond desk from memory. The floor ends halfway there now.']
 ];
 function havenSection(e){return havenRemains[e.havenSection-1]}
+function havenNote(e){return havenSection(e)[4]}
 function havenMesh(e){return Landmarks.havenRemnant(havenSection(e)[1],e.havenSection)}
 // Conservative metre bounds keep distant pieces off the contact-tree build
 // path until a ray, ship or camera is close to that part of the station.
@@ -34,5 +35,5 @@ function placeHavenRemains(restore,arrival){
 function inspectHavenSection(e){
  if(dist(e.pos,flight.pos)>e.r+700){notify('Approach the wreckage to read the section plates.');return}
  rememberLocation(e);observeContact(e,'Haven Seven structural survey');save();
- notify(havenSection(e)[3],6500);
+ notify(havenNote(e),6500);
 }
