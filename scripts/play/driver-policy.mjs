@@ -631,6 +631,10 @@ export async function dockedPolicy(ctx, s) {
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
+  if(opt['rift-crossing']&&s.mode==='station'&&s.m?.step===1){
+    if(!/cancel launch/i.test(s.buttons.find(b=>b.action==='launch')?.label||''))return deskControl(ctx,s,'launch','expedition');
+    return;
+  }
   if(opt['office-log']&&s.page==='notebook'){
     const group=s.buttons.find(b=>b.action==='bookgroup:installation');
     if(!group)throw Error('No installations recorded');

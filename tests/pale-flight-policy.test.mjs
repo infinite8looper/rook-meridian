@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {flightPolicy} from '../scripts/play/driver-policy.mjs';
+import {flightPolicy,dockedPolicy} from '../scripts/play/driver-policy.mjs';
 
 function controls(option){
  const actions=[];
@@ -120,4 +120,17 @@ test('the Lantern sortie waits for the two fixes and separates from Kade only on
  s.p.raid.split=true;
  await flightPolicy(ctx,s);
  assert.deepEqual(actions,['KeyS','','F3']);
+});
+
+test('the excavation pilot launches from the pad once and respects a queued launch',async()=>{
+ const {ctx,actions}=controls('rift-crossing');
+ ctx.ledger={event(){}};
+ const launch={action:'launch',label:'Launch',hit:true};
+ const s={mode:'station',page:'station',dom:{text:'Pad',tab:'concourse'},buttons:[launch],m:{step:1}};
+ await dockedPolicy(ctx,s);
+ ctx.state.pageSince=0;
+ await dockedPolicy(ctx,s);
+ launch.label='Cancel launch';ctx.state.deskAction=0;
+ await dockedPolicy(ctx,s);
+ assert.deepEqual(actions,['launch']);
 });

@@ -820,6 +820,21 @@ node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 5 --gpu metal \
 
 #### The expedition
 
+At the university, compare the view as Best Path ends with the view as landing control takes over. The blue horizon should sit inside the ring, with sky above it. The 44 km radius applies on new visits. A pilot saved in space over the earlier globe keeps the old approach until docking or returning. For a clean crossing use the **inbound-New London.json** checkpoint from the public house run, one gate before the university.
+
+On the way out, fly each interview save through the two lanes. The check records the completed answer from Kade, clearance after the research watch and her passage through the gate. The two pilots should hear different answers. Review the subtitles in the flight frames and compare the saves in each run’s checkpoints folder.
+
+```sh
+for answer in paper pilot
+do
+  node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 5 --gpu metal \
+    --from "$REVIEW/$answer/checkpoints/excavation.json" --checkpoint-every-step \
+    --rift-crossing --max-minutes 8 --out "$REVIEW/flight-$answer"
+done
+```
+
+At the western trench Senet asks how you got her field number. If you have Voss’s copy, hand it across the string or let Kade explain. If you hand it over, look at the back again after Nell counts the crew at the ramp. Compare the two notebook entries after the evacuation. The automated checks in `tests/game-story-formations.test.mjs` cover both answers and a reload before launch.
+
 The Scholar’s Reach chart has four surveyed ports, six gates and holes, and fifty rings across five routes. The two mission lanes span 51.8 and 45.0 km. A saved Waylark crossed both, reloaded during the first ride and the border hail, and saw Kade go through the gate. The original footage changes from purple space to blue ice on that run. The restored ambient color, ellipsoidal ice fields and 1.4 and 1.6 km visibility limits follow the system survey. [Cambridge survey](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/UNIVERSE/SYSTEMS/BR03/br03.ini) · [Lane and gate orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M05/m05.ini#L775-L906)
 
 The descent flies through the rendered canyon. The original uses a moving cinematic for that search. The surface conversations use illustrated dialogue with player-paced replies. Shot timing, character animation, voice performances and human-played difficulty remain open comparisons. [Original field-site approach](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=9909s)
