@@ -30,6 +30,11 @@ export async function flightPolicy(ctx, s) {
     return;
   }
   st.transitKey = null;
+  if(ctx.opt['slate-arrival']){
+    if(!s.p.slate?.course)return input.hold([],f.keys);
+    if(f.mouseFlight)return input.tap('Space','release helm for Slate Landing');
+    return navigate(ctx,s);
+  }
   if(ctx.opt['azure-crossing']){
     const a=s.p.coast;
     if(!a||a.waiting||s.m.step!==11&&!a.course)return input.hold([],f.keys);
@@ -909,6 +914,17 @@ export async function dockedPolicy(ctx, s) {
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
+  if(opt['slate-arrival']&&s.mode==='station'){
+    if(s.p.port==='Shinagawa Station')return deskControl(ctx,s,'tidemail','ferry post');
+    if(s.p.slate.course)return deskControl(ctx,s,'launch','Slate Landing');
+    return deskControl(ctx,s,s.dom.tab==='dispatch'?'acceptstory':'dock:dispatch','Slate Landing');
+  }
+  if(opt['night-watch']&&s.mode==='station'){
+    const has=k=>s.buttons.some(b=>b.action==='yard:'+k);
+    const action=s.dom.tab!=='yard'?'dock:yard':has('warn')?'yard:'+opt['night-watch']:
+      has('sign')?(opt.reoffer&&!s.p.slate.deferred?'yard:later':'yard:sign'):'yard:next';
+    return deskControl(ctx,s,action,'night watch');
+  }
   if(opt['coast-mail']&&s.mode==='station'){
     if(st.coastLetter)return deskControl(ctx,s,'log','crew mail');
     if(s.dom.tab!=='bar')return deskControl(ctx,s,'dock:bar','crew mail');

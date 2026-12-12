@@ -543,6 +543,7 @@ test('a later posting leaves prior mail at the right bar, including pilots with 
  run("file(2);file(2);startPilot('classic');desk()");
  assert.ok(run("patrolMail().includes('Three signed canopies')&&patrolMailArchive(home).includes('Boots by the lock')"));
  run("file(0);file(0);startPilot('classic');desk()");
+ assert.match(run('patrolMailArchive(home)'),/<details open><summary>Tumbler<\/summary>.*<details><summary>Sparrow<\/summary>/);
  assert.ok(run("!patrolMail()&&p.credits===balance&&!patrolMailArchive({...home,type:'ship'})"));
  assert.ok(run("patrolMailArchive(home).includes('Three signed canopies')&&!patrolMailArchive(home).includes('Students')"));
  run("p.system='New Tokyo';p.port='Shinagawa Station';spawnLocal();desk()");

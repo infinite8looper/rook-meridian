@@ -346,3 +346,23 @@ test('a long coast patrol gets a complete refit before the pilot accepts another
  s.buttons=[{action:'dock:dispatch',hit:true}];ctx.state.deskAction=0;await dockedPolicy(ctx,s);
  assert.deepEqual(actions,['supply:bats','supply:bats','dock:dispatch']);
 });
+
+test('The pilot collects ferry mail and can leave the noodle counter before agreeing to fly',async()=>{
+ const {ctx,actions}=controls('slate-arrival');
+ ctx.ledger={event(){}};
+ const s={mode:'station',page:'station',dom:{text:'Arrivals',tab:'concourse'},p:{port:'Shinagawa Station',slate:{}}};
+ async function visit(tab,...choices){
+  s.dom.tab=tab;s.buttons=choices.map(action=>({action,hit:true}));
+  ctx.state.pageSig=null;await dockedPolicy(ctx,s);
+  ctx.state.pageSince=ctx.state.deskAction=0;await dockedPolicy(ctx,s);
+ }
+ await visit('concourse','tidemail','dock:yard');
+ ctx.opt={'night-watch':'roll',reoffer:true};
+ await visit('concourse','dock:yard');
+ await visit('yard','yard:warn','yard:roll');
+ await visit('yard','yard:sign','yard:later');
+ s.p.slate.deferred=true;
+ await visit('concourse','dock:yard');
+ await visit('yard','yard:sign','yard:later');
+ assert.deepEqual(actions,['tidemail','dock:yard','yard:roll','yard:later','dock:yard','yard:sign']);
+});

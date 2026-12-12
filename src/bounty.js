@@ -453,6 +453,8 @@ function filePatrolMail(index){
  if(mode!=='station'||lastPortTab!=='bar')return;
  const note=localPatrolMail();
  if(!note||index!==String(patrolMailId(note)))return;
+ // Pilots can collect a stack newest first. Open the one they just put away.
+ note.filing=1+(p.patrolPost||[]).filter(n=>n.filed).length+(p.lastPatrolCall?.filed?1:0);
  note.filed=true;stationPage('bar');save();
 }
 function patrolMailArchive(e){
@@ -460,7 +462,7 @@ function patrolMailArchive(e){
  const notes=[...(p.patrolPost||[]),p.lastPatrolCall].filter(note=>
    note?.filed&&note.port===e.name&&note.system===e.system);
  if(!notes.length)return '';
- return '<section class="section crew-archive"><h3>Crew mail</h3>'+notes.reverse().map((note,i)=>
+ return '<section class="section crew-archive"><h3>Crew mail</h3>'+notes.reverse().sort((a,b)=>(b.filing||0)-(a.filing||0)).map((note,i)=>
   '<details'+(i?'':' open')+'><summary>'+esc(note.ship)+'</summary><p>'+esc(note.line)+'</p></details>').join('')+'</section>';
 }
 
