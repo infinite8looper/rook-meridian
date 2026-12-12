@@ -1,0 +1,111 @@
+// Fly a paid round trip with a completed pilot. No scripted arrivals or clock changes.
+import assert from 'node:assert/strict';
+import {readFile,writeFile} from 'node:fs/promises';
+
+export const name='silver-anchor';
+export default async function silverAnchor(play){
+ const {pilot,trip}=JSON.parse(await readFile(process.env.WATCH_PILOT,'utf8'));
+ assert.ok(pilot.slot==='classic'&&pilot.chapter===13&&pilot.pardonGranted&&!pilot.mission);
+ const ending=process.env.WATCH_END||'send';
+ assert.ok(['post','send'].includes(ending));
+ const read=play.evaluate, initial=trip||{cash:pilot.credits,oxygen:pilot.cargo.Oxygen||0};
+ const click=async action=>{
+  const selector='[data-action="'+action+'"]';
+  await play.waitFor('!!document.querySelector('+JSON.stringify(selector)+')',5000);
+  await play.clickSelector(selector);await play.wait(450);
+ };
+ const checkpoint=async label=>{
+  const file=await play.shot(label);
+  const pilot=JSON.parse(await read("localStorage.getItem(slotKey('classic'))"));
+  await writeFile(file.replace(/\.png$/,'.json'),JSON.stringify({pilot,trip:initial}));
+ };
+ const ready=()=>play.waitFor("mode==='flight'&&!transit&&!warp&&!flight.sequence",40000);
+ const go=async (name,gate=false,wreck=false)=>{
+  await ready();
+  const system=await read('p.system');
+  const id=await read('world.find(e=>'+(gate?"e.kind==='gate'&&e.destination":"e.name")+'==='+JSON.stringify(name)+')?.id');
+  assert.ok(id,'No contact for '+name);
+  await play.tap('KeyM');await play.waitFor("page==='map'");
+  await click('navlevel:local');
+  const directory=async open=>{
+   if(await read("document.querySelector('#chartDirectory').open")!==open){
+    await play.clickSelector('#chartDirectory summary');await play.wait(300);
+   }
+  };
+  await directory(true);await click('navcontact:'+id);await directory(false);
+  const label=system+'-to-'+name;
+  await play.shot(label+'-chart');
+  await click((wreck?'localcourse:':'lanedock:')+id);
+  await play.waitFor("mode==='flight'");
+  for(let t=0;t<105;t++){
+   const s=await read('[mode,p.system,p.port,Math.round(p.hull),flight.autoMode,target()?.name,target()?Math.round(dist(flight.pos,target().pos)):null]');
+   if(!(t%2))play.note(JSON.stringify(s));
+   if(gate&&s[1]!==system){assert.equal(s[1],name);await ready();await checkpoint(label+'-crossed');return}
+   if(s[0]==='station'){assert.equal(s[2],name);await play.wait(1400);await checkpoint(label+'-berth');return}
+   assert.ok(['flight','approach'].includes(s[0]),'Flight interrupted '+s);
+   if(wreck&&s[5]===name&&s[6]<640)return;
+   if(t===4)await play.shot(label+'-en-route');
+   await play.wait(5000);
+  }
+  assert.fail('No arrival at '+name);
+ };
+ assert.equal(initial.oxygen,0,'Start with no oxygen aboard');
+ await play.loadSave(pilot);
+ if(!pilot.anchorBreakfast)assert.ok(await read('holdSize()>load()'),'Leave room for the return shipment');
+ const home=async()=>{
+  await play.tap('F1');await click('home');await click('campaigns');await click('slot:classic');
+ };
+ if(!pilot.anchorBreakfast){
+  if(pilot.port==='Manhattan')await click('launch');
+  if(pilot.system==='New York')await go('California',true);
+  if(pilot.system!=='Cortez')await go('Cortez',true);
+  if(!pilot.port||pilot.port==='Manhattan')await go('Curacao');
+  await click('dock:market');await click('pickware:2');await click('lot:max');await click('transact');
+  initial.units=await read('p.cargo.Oxygen');
+  assert.ok(initial.units>initial.oxygen);
+  assert.equal(await read('p.credits'),initial.cash-2*initial.units);
+  await play.shot('oxygen');
+  await click('dock:bar');await play.shot('night-clerk');await click('breakfast:fix');
+  assert.equal(await read('p.anchorBreakfast'),'fix');
+  assert.ok(await read("p.localDiscoveries[locationKey(breakfastWreck())].bearingOnly"),'Use a pilot who has yet to see the lighter');
+  await checkpoint('bearing');
+ }
+ if(await read("p.anchorBreakfast==='fix'")){
+  if(await read("mode==='station'"))await click('launch');
+  await go('Sinking Fund',false,true);
+  const manifest=await read('p.cargo');
+  await play.shot('reader');
+  if(process.env.WATCH_TOUCH==='1'){
+   const button='.console-sensor[data-action="sensorcmd:KeyO"]';
+   await play.waitFor(`!!document.querySelector('${button}:enabled')`);
+   await play.clickSelector(button);
+  }else await play.tap('KeyO');
+  await play.waitFor("p.anchorBreakfast==='slip'");
+  await checkpoint('slip');
+  await home();await ready();
+  assert.equal(await read('p.anchorBreakfast'),'slip');
+  assert.deepEqual(await read('p.cargo'),manifest);
+  assert.ok(await read(`!p.localDiscoveries[locationKey(breakfastWreck())].bearingOnly&&
+   !!p.notebook[JSON.stringify(['wreck',['Cortez','Sinking Fund']])]`));
+  await play.shot('reloaded');
+ }
+ if(await read("p.system==='Cortez'"))await go('California',true);
+ if(await read("p.system==='California'"))await go('New York',true);
+ if(!await read('p.port'))await go('Manhattan');
+ await click('dock:bar');await play.shot('ilan');await click('breakfast:'+ending);
+ await click('dock:market');await click('stock:hold');await click('pickware:2');await click('lot:max');await click('transact');
+ await checkpoint('sold');
+ assert.equal(await read('p.cargo.Oxygen||0'),initial.oxygen);
+ assert.ok(await read('p.credits')>initial.cash);
+ if(initial.units)assert.equal(await read('p.credits'),initial.cash+3*initial.units);
+ await click('pause');await click('home');await click('campaigns');await click('slot:classic');
+ assert.equal(await read('p.anchorBreakfast'),ending);
+ await click('log');await click('notebook');await click('bookgroup:wreck');
+ const entry=await read("notebookRows.findIndex(([,e])=>e.system==='Cortez'&&e.name==='Sinking Fund')");
+ assert.ok(entry>=0);
+ await click('bookentry:'+entry);
+ assert.ok(await read("ui.innerText.includes(breakfastNote())"));
+ await play.shot('notebook');
+ play.note('Trade gain '+(await read('p.credits')-initial.cash));
+ play.assertNoErrors();
+}

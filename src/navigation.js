@@ -384,6 +384,7 @@ function sensorAction(e,d){
  if(e.searchFor)return ['sensorcmd:KeyP','Hail rescue boat',locked];
  if(e.foundryWreck)return foundryBeaconAction(e,locked);
  if(e.havenSection)return ['sensorcmd:KeyO','Read section plates',locked||d>e.r+700];
+ if(breakfastReader(e))return ['sensorcmd:KeyO','Read breakfast slip',locked||d>breakfastRange(e)];
  if(e.alborada)return ['sensorcmd:KeyO','Survey colony ship',locked||d>e.r+700];
  if(['salvage','wreck'].includes(e.kind)){
   const clamped=e.courierPacket&&(e.stowed||s?.releaseAge<.7);

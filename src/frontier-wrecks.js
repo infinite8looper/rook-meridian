@@ -173,7 +173,7 @@ registerNativeWrecks('Cortez',{offset:[-3092,50,-23138]},[
  {name:'Sinking Fund',hull:'Armored Transport',scale:15,pos:[-27337,-2000,9704],angles:[10,0,20],turret:['Starbeam Turret',6],cargo:['Gold',10],
   interference:{pos:[-27337,-2000,9708],r:1000,loss:.5},
   rumor:'“Ten bars of gold went west in an armoured lighter, and the insurers paid out inside the week. She is west of Juniper Anchor and north of its line, two kilometres under the plane.”',
-  note:'Ten bars in a strongroom, and the door is standing open. Nothing was taken. Six turrets came off their collars when I asked. Three would not.'}
+  note:'The strongroom door stands open. Ten bars on the manifest. I counted nine collars on the hull and three of them twisted shut.'}
 ]);
 
 // The two interchanges in Iw06 are open space between consecutive lane ends.

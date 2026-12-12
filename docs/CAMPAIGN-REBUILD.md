@@ -49,6 +49,18 @@ Use the footage studies below to judge how long a question stays open, where the
 
 Before planning the later expansion, mark which relationships end with a promise outstanding, which information is public and which is private. For example, a future freight clerk may know that six accounts reopened only on the filed route. Neither the public report nor a sealed family copy gives that clerk permission to name Iona. A new pilot without this history needs another way to learn about the yard.
 
+## Breakfast for six · a detour to Solstice
+
+The last delivery on a retired porter’s cart gives Rook a reason to read a wreck in the ice cloud even if someone has already emptied its hold. The night clerk wants to settle a disagreement with her father. No one pays a bounty. A paying contract can run alongside the errand. The hotel’s copy of the bill gives a bearing only. Find the lighter, then use the sensor control within 700 m to recover the guest’s copy. The return visit to Silver Anchor remembers who mailed it. Rook’s account stays with the wreck model in the notebook.
+
+For the [browser trip](../scripts/play/silver-anchor.mjs), start with a pardoned pilot at Hearth with room in the hold, no oxygen, no assignment and no prior survey of Sinking Fund. Fly via Sunward, buy oxygen at Silver Anchor, take the bearing, scan the lighter, reload, return via Sunward and sell at Hearth. Verify the notebook from the main menu after Continue. Each arrival writes an actual pilot checkpoint alongside the screen capture. WATCH_PILOT can also point to an intermediate checkpoint from the same trip before the handoff.
+
+```sh
+export WATCH_PILOT=/path/to/after-watch-keep.json
+node scripts/play-driver.mjs --scenario scripts/play/silver-anchor.mjs --max-seconds 2100 --output /tmp/rook-silver
+WATCH_TOUCH=1 WATCH_END=post node scripts/play-driver.mjs --scenario scripts/play/silver-anchor.mjs --width 390 --height 844 --max-seconds 2100 --output /tmp/rook-silver-portrait
+```
+
 ## The second copy · what a promise costs after the pardon
 
 In [Foundry](../src/foundry-patrol.js), Iona can tell Rook why her brother put a green lamp at each end of a tow. A [yard report](../src/port-news.js) mentions another pair of lamps above the freight entrance. Those two always light together to guide crews home. The tow needs independent signals. How would Rook know that both latches really closed? This question gives the pilot a reason to revisit a place and a person after the campaign. It also connects an ordinary yard job to Rook’s promise about who gets to hear a crew’s story.
