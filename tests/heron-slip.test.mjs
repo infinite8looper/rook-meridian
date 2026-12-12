@@ -46,8 +46,12 @@ test('The quay tracks Glass Heron without passing a crane post or cable across t
  for(let i=0;i<370;i++){
   unloadSpireFreighter(freighter,.1);renderSpireWindow();
   const ray=V.sub(freighter.pos,shot.eye);
-  if(V.dot(shot.basis[2],V.unit(ray))<.999||
-    orientedMeshContact(Landmarks.spireQuays(),port.pos,V.basis(port.yaw,port.pitch,port.roll),1,shot.eye,V.unit(ray),V.len(ray)-8))hidden.push(i);
+  if(V.dot(shot.basis[2],V.unit(ray))<.999)hidden.push(i);
+  const axes=V.basis(freighter.yaw,freighter.pitch,freighter.roll);
+  for(const z of [-22,-15,-8,0,7,16,21]){
+   const delta=V.sub(mountToWorld([0,0,z],freighter.pos,axes,1),shot.eye);
+   if(orientedMeshContact(Landmarks.spireQuays(),port.pos,V.basis(port.yaw,port.pitch,port.roll),1,shot.eye,V.unit(delta),V.len(delta)))hidden.push([i,z]);
+  }
  }`);
  assert.deepEqual(Array.from(run('hidden')),[]);
  assert.ok(run("p.spireFreighter.phase==='unloading'&&p.spireFreighter.link===1"));
