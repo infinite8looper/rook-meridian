@@ -773,6 +773,31 @@ Repeat without `--answer-lamp` and use `--lantern-refit carry`. Inspect the save
 | The room script plays the conversation on arrival in the bar and returns the pilot to the deck. In the recording the companions talk beside a large observation window. [Room directions](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M05/m005_s028x_bw01_05_nrml.ini) | Place the dated print on the darkroom table and join Senet at the window. The station’s two windows have distinct views of the same orbit. Kade hears the approaching engines on the receiver. Six fighters and a gunboat arrive outside before the pilot carries the print to the launch deck. |
 | The abandoned station is attacked. Two defectors later offer help, use cloaking devices and torpedoes against a battleship, and accompany the fugitives toward Leeds. [2:51:40–3:08:55](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=10300s) | The gunboat fires on Wick Sound. The source’s ten-second fuse is staged across its aerial, door and gallery fittings before three pieces separate. A launch restore point, closed berth and two or three fighters engaging Rook preserve a playable battle. Clear the gunboat and six fighters, then take the survey hole. Kade keeps the crew together through the cloud and Senet opens the passage at 2.5 km. Three seconds into Scholar’s Reach, Senet reports the headcount. Ring 23’s 22 km approach reveals two contacts 500 metres off Rook’s right wing. Their two-second cloak hold, radio identification, nine spoken turns, Kade’s decision and Voll’s outbound fix precede the run on the Margravine. The battleship and its five escorts hold the surveyed positions. Crossing the 12 km boundary sets a retry point. Both pilots can cloak and physically deliver torpedoes to the Margravine. Clear the remaining fighters, take the Greyhaven hole and join the approach lane. Tobin conceals the freighter under an engine work order and gives Senet a place to study. Independent flight reopens at rank 10. |
 
+#### Three seconds to noon
+
+The pilot has just come home. Give Rook time to work and decide how much of Beckford to carry into a new life. Kade is following a lead of her own. Her next call depends on the pilot’s net worth. A pilot can trade, work for residents or leave Greyhaven entirely. Neither of the following jobs is a condition for meeting Kade.
+
+After the visit to Tobin, look under **Dispatch → Local contracts**. Els Linn knows whether Rook carried a private enquiry, used the harbour wire or came to her without the lookout’s help. She used to get a personal line on the weather sheet. Take three bearings, locate the missing buoy and read its delay register. At the desk, work back from each reception time. The automatic sheets went out at noon. Van Esch used to write to her three seconds early. Els lets you try again and pays 4,800 credits when you hand her the right copy. Read the Beckford report in the notebook before and after the visit.
+
+#### Dead letters
+
+Once Els has her sheet, check the mission terminal at Greyhaven. When the board has a local installation assignment, one of the sites can be the old post office. It holds a forwarding list for the letters in Els’s drawer. You can take any other assignment or return on a later visit. The posting keeps the original fee, opposition and support. The route panel shows the distance from the berth and, when a lane shortcut exists, estimates how much flying remains outside the lanes. Choose **Controls → Nav → Plot intercept** after launch to take the live route.
+
+Select the marked platform and scan within 2 km before the site is lost. Getting the addresses is optional. The fee is due on completion of the posted job. Check crew mail at Greyhaven or read Rook’s notes on Beckford to see what Els did with the letters. An address alone says nothing about who survived.
+
+Use the site and homecoming save from [the lookout flight](#the-hoist-lamp-and-the-lookout). The second run needs a visit with the corresponding terminal posting. The pilot buys batteries if short, reads the assignment and uses the cockpit controls. The checkpoint records the actual outcome including the cost of consumables.
+
+```sh
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 5 --gpu metal \
+  --from "$REVIEW/home/checkpoints/home.json" --checkpoint-every-step \
+  --noon-copy --max-minutes 8 --out "$REVIEW/noon"
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 5 --gpu metal \
+  --from "$REVIEW/noon/checkpoints/noon-paid.json" --checkpoint-every-step \
+  --dead-letters --max-minutes 8 --out "$REVIEW/post"
+```
+
+#### The expedition
+
 The Scholar’s Reach chart has four surveyed ports, six gates and holes, and fifty rings across five routes. The two mission lanes span 51.8 and 45.0 km. A saved Waylark crossed both, reloaded during the first ride and the border hail, and saw Kade go through the gate. The original footage changes from purple space to blue ice on that run. The restored ambient color, ellipsoidal ice fields and 1.4 and 1.6 km visibility limits follow the system survey. [Cambridge survey](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/UNIVERSE/SYSTEMS/BR03/br03.ini) · [Lane and gate orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M05/m05.ini#L775-L906)
 
 The descent flies through the rendered canyon. The original uses a moving cinematic for that search. The surface conversations use illustrated dialogue with player-paced replies. Shot timing, character animation, voice performances and human-played difficulty remain open comparisons. [Original field-site approach](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=9909s)
