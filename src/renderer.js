@@ -342,7 +342,27 @@ class SpaceRenderer{
    return diffuse;
   }
   void main(){vec3 nn=normalize(normal);vec3 view=normalize(fromEye);vec3 light=normalize(sceneLight);float nd=dot(nn,light);vec3 result;
-   if(mode==33){
+   if(mode==35){
+     // The grooves turn with the lathe axis of each pay token. The two
+     // soft boxes stay still as the reader turns the ring under them.
+     vec3 cell=floor(loc*232.);
+     float grain=fract(52.982*fract(dot(cell,vec3(.06711,.00584,.01343))))-.5;
+     vec2 delta=loc.xy-vec2(0.,em-3.);
+     float radius=length(delta);
+     float lathe=em>1.?sin(radius*295.+.42*sin(delta.x*17.)):0.;
+     float tarnish=em>1.?smoothstep(.82,.925,radius)*(1.-smoothstep(.925,.952,radius)):0.;
+     vec3 axis=normalize(vec3(delta,0.)+vec3(.00001));
+     vec3 metalN=normalize(nn+axis*lathe*.016+vec3(.041,-.018,.036)*grain);
+     vec3 key=normalize(vec3(.26,.65,.72)),fill=normalize(vec3(-.95,.3,-.35));
+     vec3 ray=reflect(-view,metalN);
+     float warm=pow(max(0.,dot(ray,key)),9.);
+     float cold=pow(max(0.,dot(ray,fill)),16.);
+     float edge=pow(1.-abs(clamp(dot(metalN,view),-1.,1.)),3.);
+     float occlusion=em>1.&&abs(loc.z)<.87?.67:1.;
+     result=col*occlusion*(.38+.58*max(0.,dot(metalN,key))+.31*grain+.072*lathe);
+     result=mix(result,vec3(.13,.24,.18),tarnish*(.5+.7*grain));
+     result+=sqrt(col)*(vec3(1.,.79,.45)*warm+vec3(.5,.8,1.25)*cold+vec3(.26,.32,.39)*edge);
+   }else if(mode==33){
      // Paper fibres and the crease in a folded field copy stay fixed to the sheet.
      vec2 page=loc.xy;
      float fold=page.x+.018*sin(4.*page.y);

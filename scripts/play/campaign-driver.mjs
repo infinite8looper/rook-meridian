@@ -9,7 +9,7 @@
  *        [--ashby-question faces|windows] [--until-ashby-watch] [--weather-run] [--send-forecast]
  *        [--fenn-visit appeal|print] [--berth-inquiry] [--hearth-return] [--observe-witness]
  *        [--relay-clearance] [--copper-table accept|decline] [--sable-escort [--scan-iona] [--freight-desk read|listen]]
- *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]] [--pale-search | --pale-work | --pale-patrol | --hearth-ledger | --hearth-witness buyer|ledger [--reoffer] [--tune-cradle] | --hearth-escape boats|lane | --beckford-exam | --beckford-flight | --wayfarer-rescue [--answer-lamp] | --lantern-refit wire|carry | --lantern-sortie | --greyhaven-home tell|quiet | --noon-copy | --dead-letters | --voss-visit later|paper|pilot | --office-log | --rift-crossing | --golden-anchor give|keep | --wick-flight | --wick-glass | --wick-escape | --amber-crossing [--compare-calls] | --tobin-home | --quay-breakfast hold|baker|tobin | --quay-post | --quay-log | --low-water]
+ *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]] [--pale-search | --pale-work | --pale-patrol | --hearth-ledger | --hearth-witness buyer|ledger [--reoffer] [--tune-cradle] | --hearth-escape boats|lane | --beckford-exam | --beckford-flight | --wayfarer-rescue [--answer-lamp] | --lantern-refit wire|carry | --lantern-sortie | --greyhaven-home tell|quiet | --noon-copy | --dead-letters | --voss-visit later|paper|pilot | --office-log | --rift-crossing | --golden-anchor give|keep | --wick-flight | --wick-glass | --wick-escape | --amber-crossing [--compare-calls] | --tobin-home | --quay-breakfast hold|baker|tobin | --quay-post | --quay-log | --low-water | --payroll court|company]
  *        [--build DIRECTORY] [--audit] [--probe-gpu]
  *
  * THE RULE THIS FILE IS BUILT AROUND (run with --audit to print and self-check it):
@@ -70,6 +70,7 @@ const { values: opt } = parseArgs({ options: {
   'beckford-exam': { type:'boolean',default:false },
   'beckford-flight': { type:'boolean',default:false },
   'compare-calls': { type:'boolean',default:false },
+  payroll: { type:'string' },
   'low-water': { type:'boolean',default:false },
   'quay-log': { type:'boolean',default:false },
   'quay-post': { type:'boolean',default:false },
@@ -125,7 +126,7 @@ if(opt['voss-visit']&&!['later','paper','pilot'].includes(opt['voss-visit']))thr
 if(opt['greyhaven-home']&&!['quiet','tell'].includes(opt['greyhaven-home']))throw Error('--greyhaven-home accepts tell or quiet');
 if(opt['quay-breakfast']&&!['hold','baker','tobin'].includes(opt['quay-breakfast']))throw Error('--quay-breakfast accepts hold, baker or tobin');
 if(opt['compare-calls']&&!opt['amber-crossing'])throw Error('--compare-calls requires --amber-crossing');
-const routes=['weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief','pale-search','pale-work','pale-patrol','hearth-ledger','hearth-witness','hearth-escape','beckford-exam','beckford-flight','wayfarer-rescue','lantern-refit','lantern-sortie','greyhaven-home','noon-copy','dead-letters','voss-visit','office-log','rift-crossing','golden-anchor','wick-flight','wick-glass','wick-escape','amber-crossing','tobin-home','quay-breakfast','quay-post','quay-log','low-water'].filter(name=>opt[name]);
+const routes=['weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief','pale-search','pale-work','pale-patrol','hearth-ledger','hearth-witness','hearth-escape','beckford-exam','beckford-flight','wayfarer-rescue','lantern-refit','lantern-sortie','greyhaven-home','noon-copy','dead-letters','voss-visit','office-log','rift-crossing','golden-anchor','wick-flight','wick-glass','wick-escape','amber-crossing','tobin-home','quay-breakfast','quay-post','quay-log','low-water','payroll'].filter(name=>opt[name]);
 if(routes.length>1)throw Error('Choose one flight at a time. Conflicting routes: '+routes.join(', '));
 if(!['opportunity','platforms','fighters'].includes(opt['depot-priority']))throw Error('--depot-priority accepts opportunity, platforms or fighters');
 const [W, H] = opt.viewport.split('x').map(Number);
@@ -159,6 +160,11 @@ const READS = Object.freeze({
    try{if(p){
      o.p={chapter:p.chapter,system:p.system,port:p.port,credits:p.credits,hull:p.hull,shield:p.shield,kills:p.kills,bots:p.bots,bats:p.bats,missiles:p.missiles,recruitment:p.recruitment?{...p.recruitment}:null,rank:p.rank||1,last:p.last,letter:p.kestrelTable?.delivery,invited:!!p.ashbyInvited,report:p.lastFieldReport?.title,post:p.hearthPost&&{early:p.hearthPost.early,arrived:p.hearthPost.arrived,lost:p.hearthPost.lost},cargo:Object.values(p.cargo||{}).reduce((a,b)=>a+b,0)};
      o.p.contracts=p.contracts;
+     o.p.fittings={primary:p.mounts||[p.gun],launcher:p.secondary};
+     if(p.mission?.def?.steps?.[0]?.kind==='boardPrisoner'){
+       const a=p.mission.arrest;
+       o.p.custody={phase:a?.phase||'outbound',brass:!!a?.brass,sheet:!!a?.paySheet,ambush:!!a?.ambush};
+     }
      if(p.pumpReceipt)o.p.pump={heard:!!p.pumpReceipt.heard,filed:!!p.pumpReceipt.filed};
      const freight=p.mission?.recovery;
      if(freight)o.p.freight={phase:freight.phase,identified:!!freight.identified,aboard:freight.aboard.length,reply:!!freight.heardReply};
@@ -256,7 +262,7 @@ const READS = Object.freeze({
        sequence:f.sequence?{kind:f.sequence.kind,t:f.sequence.t,duration:f.sequence.duration,port:f.sequence.port&&f.sequence.port.name}:null,
        keys:[...keys],mouse:{x:mouse.x,y:mouse.y,inside:mouse.inside,steer:mouse.steer,fire:mouse.fire},
        focus:t?t.id:null,objective:ob?ob.id:null,route:rt?rt.id:null,gunRange:g?g.range:600,gunSpeed:g?(g.projectileSpeed||600):600,lastHitAgo:simTime-f.lastHit,cruiseDisabled:p.cruiseDisabled||0};
-     const view=e=>{const d=V3(e.pos,f.pos);return {id:e.id,kind:e.kind,name:e.name,d:len(V3(contactFix(e),f.pos)),r:e.r||0,hostile:!!isHostile(e),shield:e.shield??null,health:e.health??null,maxHealth:e.maxHealth??null,mission:!!e.mission,formerWing:!!e.pastExpeditionRole,faction:e.faction||null,
+     const view=e=>{const d=V3(e.pos,f.pos);return {id:e.id,kind:e.kind,name:e.name,d:len(V3(contactFix(e),f.pos)),r:e.r||0,hostile:!!isHostile(e),shield:e.shield??null,disrupted:(e.cruiseDisabled||0)>0,health:e.health??null,maxHealth:e.maxHealth??null,mission:!!e.mission,formerWing:!!e.pastExpeditionRole,faction:e.faction||null,
        local:[dot(d,b[0]),dot(d,b[1]),dot(d,b[2])],tractor:e.kind==='salvage'&&len(d)<fieldRange(e)}};
      const seen=world.filter(e=>!e.dead&&!e.docked&&sensorVisible(e)&&e.kind!=='rock');
      const hostile=seen.filter(e=>isHostile(e)).map(view).sort((a,b)=>a.d-b.d);
@@ -506,6 +512,11 @@ async function main() {
         !(pilot.mission?.departure?.room==='offer'||!pilot.mission&&pilot.departureBookmark?.room==='reoffer')))
       throw Error('Start at the private flight plan or after declining it');
     if(opt['tune-cradle']&&(!pilot.paleWatch?.rescue||pilot.paleWatch.transfer))throw Error('Bring Jori back to Pale Reach before tuning his receiver');
+    if(opt.payroll&&(!['court','company'].includes(opt.payroll)||pilot.chapter!==5||pilot.rank!==10||
+       !pilot.pumpReceipt?.filed||!pilot.pumpReceipt.heard||
+       (pilot.mission?pilot.mission.def?.steps?.[0]?.kind!=='boardPrisoner'||pilot.mission.def.steps[0].variant!==2||
+          pilot.mission.def.issuer!=='Stokes Mining Station':pilot.port!=='Stokes Mining Station'||pilot.contracts!==7)))
+      throw Error('Use --payroll court or company on the filed Low Water pilot or the active payroll warrant');
     if(opt['low-water']&&(pilot.chapter!==5||pilot.system!=='Leeds'||pilot.rank!==10||
       (pilot.mission?pilot.mission.def?.steps?.[0]?.kind!=='freightRecovery'||pilot.mission.def.steps[0].variant!==2||
         pilot.mission.def.issuer!=='Stokes Mining Station':pilot.port!=='Stokes Mining Station')))
@@ -582,6 +593,7 @@ async function main() {
   if(opt['send-forecast']&&!opt['weather-run'])throw Error('Use --weather-run with --send-forecast');
   if(opt['hearth-ledger']&&!saveJson)throw Error('Use --from with --hearth-ledger');
   if(opt['hearth-witness']&&!saveJson)throw Error('Use --from with --hearth-witness');
+  if(opt.payroll&&!saveJson)throw Error('Use --from with --payroll');
   if(opt['low-water']&&!saveJson)throw Error('Use --from with --low-water');
   if(opt['quay-log']&&!saveJson)throw Error('Use --from with --quay-log');
   if(opt['quay-post']&&!saveJson)throw Error('Use --from with --quay-post');
@@ -678,6 +690,24 @@ async function main() {
       if(opt['send-forecast']&&(!s.p.post?.early||!s.p.post.arrived)){stopReason='Early forecast or Night Sort arrival missing';exitCode=2;break}
       stopReason='Weather archive delivered · Ashby invitation earned · '+s.p.letter;
       await shot('weather-receipt',s);break;
+    }
+    if(opt.payroll&&s.p){
+      const a=s.p.custody;
+      if(a){
+        ctx.state.startContracts??=s.p.contracts;
+        const mark=s.mode==='station'&&a.phase==='aboard'?'custody-desk':
+          a.ambush?'ambush':a.phase+'-'+s.p.system;
+        if(!checkpointed.has(mark)&&await checkpoint(mark)){checkpointed.add(mark);await shot(mark,s)}
+      }else if(ctx.state.startContracts!=null&&!s.m){
+        if(s.p.contracts!==ctx.state.startContracts+1||s.p.port!=='Stokes Mining Station')throw Error('Custody recovery failed');
+        if(!ctx.state.paid&&!s.audio?.speaking){
+          await checkpoint('signed-'+opt.payroll);await shot('signed-'+opt.payroll,s);
+          ctx.state.paid=true;
+        }
+        if(ctx.state.paid&&(opt.payroll==='company'||ctx.state.readBrass)){
+          stopReason='Payroll sealed · '+opt.payroll+' · '+s.p.credits+' cr';break;
+        }
+      }
     }
     if(opt['low-water']&&s.p){
       const freight=s.p.freight;

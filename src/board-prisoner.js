@@ -23,7 +23,7 @@ const arrestBriefs=[
  'A courier carrying a stolen payroll is running under a borrowed registry. The port attached a tracker before departure. Read its last pulse and intercept the courier before it reaches a passage.'
 ];
 function pumpWitness(issuer,origin){
- const entry=p.notebook?.[JSON.stringify(['station',[origin,issuer]])];
+ const entry=Object.values(p.notebook||{}).find(e=>['station','planet'].includes(e.type)&&e.system===origin&&e.name===issuer);
  return entry?.pumpNote&&!entry.payrollNote?entry:null;
 }
 function arrestBrief(st){
@@ -117,6 +117,9 @@ function releaseArrestPod(e,fromWreck){
 }
 function hailArrest(e){
  if(readArrestLead(e,'hail'))return true;
+ if(e?.arrestRole==='subject'&&p.mission?.arrest?.vacated){
+  notify('Cabin empty · capsule released');return true;
+ }
  if(e?.arrestRole!=='subject'||p.mission?.arrest?.phase!=='contact')return false;
  const st=arrestJob(),s=p.mission.arrest;
  if(dist(e.pos,flight.pos)>700+e.r||warp||transit){notify('Hail within 700 m');return true}
@@ -259,10 +262,13 @@ function signArrestReceipt(choice){
  if(s.paySheet){
   const note=court?'I filed the original with '+st.pilot+'’s testimony.'+(witness?' The clerk found twelve pay tokens on a ring in the drawer. One was Voss’s.':''):
    'I gave the pay sheet back to the company. '+st.pilot+' watched the clerk take it out of the court envelope.';
-  if(witness)witness.payrollNote=note;
+  if(witness){
+   witness.payrollNote=note;
+   if(court)recordObservation('artifact','night-brass','Night shift pay tokens','Court exhibit · '+st.seal,{});
+  }
   log(st.seal+' · '+note);
  }
- log(st.pilot+' received alive · '+st.seal+' · '+p.port);progressStage();arrestCall(court&&witness?'drawer':'received');
+ log(st.pilot+' received alive · '+st.seal+' · '+p.port);progressStage();arrestCall(court&&witness?'drawer':'received');save();
 }
 function arrestVitals(e){
  if(!e.arrestPod)return '';

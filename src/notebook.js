@@ -246,6 +246,7 @@ function notebookNote(e){
  return observationNote(e)+(e.pumpNote?' '+e.pumpNote:'')+(e.payrollNote?' '+e.payrollNote:'');
 }
 function observationNote(e){
+ if(e.id==='night-brass')return 'The clerk counted twelve before she let me turn the ring. Number 047 was Voss’s. You can still feel the four with a thumb. He handed it back fourteen years ago. Someone kept drawing his wages.';
  if(e.id==='voss-docket'){
   const note=(p.vossQuestion==='paper'?'Voss held the stair door for a lad with his hands wrapped in a shirt. This was all he gave him.':
     'Mara spoke for Voss at his licence hearing. He says he owes her the ride home.')+
@@ -500,9 +501,10 @@ function releaseNotebookOrbit(){
 }
 function frameNotebookEntry(e){
  releaseNotebookOrbit();
- if(e.type!=='artifact'||!['golden-anchor-panels','voss-docket'].includes(e.id))return;
+ if(e.type!=='artifact'||!['golden-anchor-panels','voss-docket','night-brass'].includes(e.id))return;
  const {heading,tilt,spin,zoom}=counter;
  notebookOrbit={heading,tilt,spin,zoom};
+ if(e.id==='night-brass'){Object.assign(counter,{heading:-.605,tilt:.085,spin:false,zoom:1.12});return}
  const paper=e.id==='voss-docket';
  Object.assign(counter,{heading:paper?(p.docketCustody==='tally'?Math.PI:.06):.13,tilt:paper?.06:.16,spin:false,zoom:paper?1:1.13});
 }
@@ -524,6 +526,7 @@ function isLanternNotebookEntry(e){
  return e.type==='station'&&e.system==='Magellan'&&e.name==='Mactan Base'&&p.wayfarerSurvey;
 }
 function notebookModel(e,r){
+ if(e.id==='night-brass')return {key:'night-brass',mesh:Landmarks.payTokens(),mode:35,desk:true,size:1.12,position:[0,0,0]};
  if(e.id==='voss-docket'){
   const tally=p.docketCustody==='tally';
   return {key:tally?'blue-docket-tally':'blue-docket',mesh:Landmarks.vossDocket(tally),mode:33,desk:true,size:1,position:[0,0,0]};

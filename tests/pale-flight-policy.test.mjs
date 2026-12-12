@@ -283,3 +283,14 @@ test('the recovery route stays on its lane until the station approach',async()=>
  await flightPolicy(ctx,s);
  assert.deepEqual(actions,['F3']);
 });
+
+test('payroll pursuit accepts terms on a disabled drive and picks up the capsule before the escort',async()=>{
+ const {ctx,actions}=controls('payroll');
+ ctx.input.hold=()=>{};
+ const job={phase:'contact'},target={id:1,kind:'enemy',d:512,disrupted:true};
+ const s={p:{custody:job},f:{objective:1,focus:1},contacts:[target,{name:'Outer escort',hostile:true}]};
+ await flightPolicy(ctx,s);
+ job.phase='pod';job.sheet=true;target.tractor=true;
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['KeyP','KeyE']);
+});

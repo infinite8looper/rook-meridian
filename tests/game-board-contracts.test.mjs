@@ -684,10 +684,13 @@ test('the night shift payroll follows an intact courier and a court or company d
   assert.ok(run("p.mission.arrest.phase==='contact'&&arrestOrders()[1].includes('drive restart')&&sensorAction(subject,500)[0]==='sensorcmd:KeyP'"));
   run("approach(subject);hail();save();rebuild()");
   assert.ok(run("p.mission.arrest.paySheet&&p.mission.arrest.vacated&&!isHostile(subject)&&obj().arrestPod"));
-  run("retrieve();mountViewer=()=>{};arrive(origin);AudioDeck.unlock=()=>{};dockAt(world.find(e=>e.name===issuer));const credits=p.credits;");
+  run("retrieve();const call=radio;focusId=subject.id;hail()");
+  assert.ok(run("radio===call&&hailArrest(subject)"));
+  run("mountViewer=()=>{};arrive(origin);AudioDeck.unlock=()=>{};dockAt(world.find(e=>e.name===issuer));const credits=p.credits;let stored;localStorage.setItem=(k,v)=>{if(k===slotKey(p.slot))stored=JSON.parse(v)}");
   assert.ok(run("arrestDeskReady()&&arrestDeskBody().includes('arrestreceipt:court')"));
   run("doAction('arrestreceipt"+(court?":court":"")+"');doAction('arrestreceipt:court');const receipt=p.notebook[JSON.stringify(['station',[origin,issuer]])]");
   assert.ok(run("!p.mission&&p.contracts===1&&p.credits===credits+pay&&!pumpWitness(issuer,origin)"));
+  assert.equal(run("stored.transmissions.length===p.transmissions.length&&Object.values(stored.notebook).some(e=>e.id==='night-brass')"),court);
   assert.ok(run(court?"radio.line===arrestTalk.drawer[1]&&notebookNote(receipt).includes('twelve pay tokens')":
    "radio.line===arrestTalk.received[1]&&notebookNote(receipt).includes('court envelope')"));
  }
@@ -699,4 +702,15 @@ test('a wreck cannot yield an original payroll and the desk rejects a stale evid
  assert.ok(run("!s.brass&&!s.paySheet&&s.phase==='contact'"));
  run("hurt(subject,1e6,1e6,'laser');retrieve();mountViewer=()=>{};arrive(origin);AudioDeck.unlock=()=>{};dockAt(world.find(e=>e.name===issuer));doAction('arrestreceipt:court')");
  assert.ok(run("arrestDeskReady()&&!arrestDeskBody().includes('arrestreceipt:court')&&!p.contracts"));
+});
+
+test('payroll evidence can come from a planetary desk and the numbered exhibit uses a reversible notebook view',()=>{
+ const run=game();
+ run(`recordObservation('planet',[p.system,'Pump port'],'Pump port','Landing clearance',{pumpNote:'Found the counter'});
+ const field={type:'artifact',id:'night-brass',name:'Pay tokens'},view=notebookModel(field);
+ const before=[counter.heading,counter.tilt,counter.zoom,counter.spin];frameNotebookEntry(field)`);
+ assert.ok(run("pumpWitness('Pump port',p.system)&&!pumpWitness('Pump port','Other system')"));
+ assert.ok(run("!counter.spin&&view.mode===35&&view.desk&&view.mesh.p.every(Number.isFinite)&&view.mesh.p.length===view.mesh.n.length&&view.mesh===Landmarks.payTokens()"));
+ run('releaseNotebookOrbit()');
+ assert.ok(run('[counter.heading,counter.tilt,counter.zoom,counter.spin].every((n,i)=>n===before[i])'));
 });

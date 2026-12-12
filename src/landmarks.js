@@ -3502,6 +3502,86 @@
 
   // Two carbon leaves crimped to a card. The edge of the burn is the
   // silhouette of the paper itself, visible on both sides of the docket.
+  // Clerk's exhibit. Thread each off-centre bore onto the lower arc.
+  // The face attribute carries the height of the lathe axis to the shader.
+  function payTokens(){
+    const m=mesh(),rand=grow(47012),R=1.39,rise=.905,cy=.78;
+    const hoop=a=>[0,cy+rise*Math.cos(a),R*Math.sin(a)];
+    const section=a=>Array.from({length:20},(_,i)=>{
+      const t=i*TAU/20,r=.092+.003*Math.sin(6*a+3*t);
+      return add(hoop(a),[r*Math.sin(t),r*Math.cos(t)*Math.cos(a),r*Math.cos(t)*Math.sin(a)]);
+    });
+    let last=section(.024);
+    cap(m,last,'#615344',0,hoop(.04));
+    for(let k=1;k<=128;k++){
+      const next=section(.024+k*(TAU-.048)/128);
+      join(m,last,next,shade('#665443',.79+.36*rand()));last=next;
+    }
+    cap(m,last,'#917553',0,hoop(TAU-.05));
+    const numerals=[
+      [[1,.26,.8,0,.2,0,0,.26,0,1.74,.2,2,.8,2,1,1.74,1,.26]],
+      [[.15,.35,.57,0,.57,2],[.05,2,1,2]],[[0,.38,.25,0,.78,0,1,.26,1,.72,0,1.8,0,2,1,2]],
+      [[0,0,1,0,.47,.95,.8,.95,1,1.2,1,1.72,.75,2,.2,2,0,1.78]],
+      [[.78,2,.78,0,.62,0,0,1.34,0,1.43,1.12,1.43]],[[1,0,0,0,0,.95,.7,.85,1,1.13,1,1.75,.73,2,.2,2,0,1.75]],
+      [[.92,0,.5,0,0,.65,0,1.76,.2,2,.8,2,1,1.76,1,1.25,.76,1,.05,1]],
+      [[0,.28,0,0,1,0,1,.16,.34,2]],
+      [[.24,1,0,.78,0,.22,.24,0,.76,0,1,.22,1,.78,.76,1,.24,1,0,1.22,0,1.78,.24,2,.76,2,1,1.78,1,1.22,.76,1]],
+      [[.08,2,.5,2,1,1.35,1,.24,.8,0,.2,0,0,.24,0,.75,.24,1,.95,1]]
+    ];
+    for(let i=0;i<12;i++){
+      const z=(5.5-i)*.15,y=cy-rise*Math.sqrt(1-(z/R)**2)-.61;
+      const ox=(rand()-.5)*.064,serial=['047','156','038','512','091','162','238','722','821','054','611','189'][i];
+      const wear=.83+.23*rand(),brass=shade('#ce9244',wear);
+      const chips=Array.from({length:96},()=>rand()<.064?.017+rand()*.026:rand()*.003);
+      const rim=(r,d,offset=0)=>Array.from({length:96},(_,k)=>{
+        const a=k*TAU/96;
+        const radius=r-(r>.935?chips[k]*(d>0?1:.55):0);
+        return [ox+radius*Math.cos(a),y+offset+radius*Math.sin(a),z+d];
+      });
+      const skin=(a,b,col,sign)=>{
+        for(let j=0;j<a.length;j++){
+          const k=(j+1)%a.length;
+          quad(m,a[j],a[k],b[k],b[j],col,y+3,[ox,y,z-.2*sign]);
+        }
+      };
+      const hole=.178;
+      recess(m,rim(hole,-.046,.61),rim(hole,.046,.61),'#503a23');
+      join(m,rim(1,-.047),rim(1,.047),shade(brass,.78));
+      for(const side of [-1,1]){
+        const band=(r,d,offset)=>rim(r,d*side,offset);
+        const profile=[[1,.047,0],[.978,.068,0,'#efba68'],[.948,.069,0,brass],[.93,.05,0,'#896535'],
+          [.915,.048,0,'#645733'],[.224,.048,.61,brass],[.204,.056,.61,'#998340'],[hole,.046,.61,'#755430']];
+        for(let k=1;k<profile.length;k++)skin(band(...profile[k-1]),band(...profile[k]),profile[k][3],side);
+      }
+      // Set the enamel and dark die marks on the outward face. From +Z
+      // the inspection camera sees local -X to the right.
+      const at=(x,v,d)=>[ox-x,y+v,z+d];
+      const stroke=(x1,y1,x2,y2,w,d,col)=>{
+        const a=Math.atan2(y2-y1,x2-x1),dx=w*Math.cos(a),dy=w*Math.sin(a);
+        quad(m,at(x1-dx-dy,y1-dy+dx,d),at(x2+dx-dy,y2+dy+dx,d),
+          at(x2+dx+dy,y2+dy-dx,d),at(x1-dx+dy,y1-dy-dx,d),col,0,[ox,y,z]);
+      };
+      for(const [v,r,d,col] of [[.277,.064,.05,'#5a301a'],[.27,.047,.052,'#b61e12']]){
+        stroke(-.32+r,v,.32-r,v,r,d,col);
+        for(const x of [-.32,.32])tube(m,at(x,v,.049),at(x,v,d),r,r,col,12);
+      }
+      for(let digit=0;digit<3;digit++)for(const path of numerals[serial[digit]]){
+        const left=(digit-1)*.37-.109;
+        for(let j=2;j<path.length;j+=2){
+          const x=left+path[j-2]*.218,v=.032-.224*path[j-1];
+          const x2=left+path[j]*.218,v2=.032-.224*path[j+1];
+          stroke(x,v-.012,x2,v2-.012,.05,.051,'#f5bd6f');
+          stroke(x,v,x2,v2,.048,.054,'#2e2018');
+        }
+      }
+      for(let n=0;n<110;n++){
+        const a=rand()*TAU,r=.55+rand()*.34,x=r*Math.cos(a),v=r*Math.sin(a);
+        if(v>.34&&Math.abs(x)<.26||v>-.5&&Math.abs(x)<.56)continue;
+        stroke(x,v,x+.095*(rand()-.5),v-.05*rand(),.001+.003*rand(),.052,rand()>.6?'#f5c37a':'#866037');
+      }
+    }
+    return m;
+  }
   function vossDocket(tallied=false){
     const m=mesh(),rand=grow(4716),ink='#142d44',paper='#87c1d8',chalk='#def1ed';
     const burn=Array.from({length:33},(_,i)=>{
@@ -8269,6 +8349,7 @@
     return m;
   }
   globalThis.Landmarks=Object.freeze({
+    payTokens:()=>cache.payTokens??=payTokens(),
     vossDocket:tallied=>tallied?(cache.vossTally??=vossDocket(true)):(cache.vossDocket??=vossDocket()),
     sortingOffice:()=>cache.sortingOffice??=sortingOffice(false),
     mailTrain:()=>cache.mailTrain??=sortingOffice(true),

@@ -30,6 +30,7 @@ export async function flightPolicy(ctx, s) {
     return;
   }
   st.transitKey = null;
+  if(ctx.opt.payroll&&s.p.custody)return payrollFlight(ctx,s);
   if(ctx.opt['low-water']&&s.p.freight){
     const job=s.p.freight,target=s.contacts.find(c=>c.id===f.objective);
     if(job.phase==='log'&&target&&target.id===f.focus&&target.d<520){
@@ -371,6 +372,43 @@ export async function flightPolicy(ctx, s) {
   if (await loot(ctx, s)) return;
   if (f.mouseFlight) { if (every(st, 'lastSpace', 700)) await input.tap('Space', 'mouse flight off'); return; }
   await navigate(ctx, s);
+}
+
+async function payrollFlight(ctx,s){
+  const {input,state:st,shot}=ctx,f=s.f,job=s.p.custody;
+  const target=s.contacts.find(c=>c.id===f.objective);
+  if(s.p.shield<s.maxShield*.4&&s.p.bats>0&&every(st,'stock',4800))await input.tap('KeyF','restore shields');
+  if(s.p.hull<s.maxHull*.55&&s.p.bots>0&&every(st,'bot',4800))await input.tap('KeyG','repair the hull');
+  if(job.phase==='lead'&&target?.d<690&&target.id===f.focus){
+    if(every(st,'relay',900))await input.tap('KeyO','read the payroll relay');
+    return;
+  }
+  if(job.phase==='contact'){
+    if(!target)return;
+    if(f.focus!==target.id)return input.tap('KeyN','select the payroll courier');
+    if(target.disrupted&&target.d<700){
+      await input.hold([],f.keys);
+      if(every(st,'terms',650))await input.tap('KeyP','accept surrender with the original');
+      return;
+    }
+    if(f.auto!==target.id&&every(st,'close',1500))await input.tap('F2','pursue the payroll courier');
+    if(!target.disrupted&&target.d<1800&&!f.cruise&&!f.charge&&every(st,'interrupt',1350)){
+      if(!st.firstPass){st.firstPass=true;shot('runner',s)}
+      await input.tap('KeyQ','interrupt the crossing');
+    }
+    return;
+  }
+  if(job.phase==='pod'){
+    if(!job.sheet)throw Error('Lost the original sheet');
+    if(target?.tractor&&f.focus===target.id){
+      if(every(st,'recover',800))await input.tap('KeyE','recover the live capsule');
+      return;
+    }
+    return navigate(ctx,s);
+  }
+  const berth=target&&(PASSAGE.includes(target.kind)||PORT.includes(target.kind));
+  if(berth&&(target.d<3200||f.autoMode==='dock'&&f.auto===target.id))return navigate(ctx,s);
+  return plotContract(ctx,s,'custody');
 }
 
 async function plotContract(ctx,s,task){
@@ -724,6 +762,41 @@ export async function dockedPolicy(ctx, s) {
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
+  const exhibit=opt.payroll==='court'&&st.paid;
+  if(opt.payroll&&!exhibit&&s.mode==='station'){
+    if(!s.m&&st.startContracts!=null)return;
+    const press=action=>deskControl(ctx,s,action,'payroll');
+    const find=action=>s.buttons.find(b=>b.action===action);
+    const active=action=>find(action)?.cls.includes('active');
+    if(s.p.custody?.phase==='aboard'){
+      if(s.dom.tab!=='dispatch')return press('dock:dispatch');
+      if(!find('arrestreceipt:court'))throw Error('Missing payroll evidence');
+      return press(opt.payroll==='court'?'arrestreceipt:court':'arrestreceipt');
+    }
+    if(s.m)return press('launch');
+    // Use the two spares already in this pilot’s locker.
+    const {primary,launcher}=s.p.fittings;
+    const spare=[3,5].find(i=>!primary.includes(i));
+    if(spare!=null){
+      if(!find('armtab:guns'))return press('dock:outfit');
+      if(!active('armtab:guns'))return press('armtab:guns');
+      if(!active('stock:hold'))return press('stock:hold');
+      return press(active('pickware:'+spare)?'fit:add':'pickware:'+spare);
+    }
+    if(launcher!==10){
+      if(!find('armtab:secondary'))return press('dock:outfit');
+      if(!active('armtab:secondary'))return press('armtab:secondary');
+      return press(active('pickware:10')?'transact':'pickware:10');
+    }
+    if(s.p.bats<8||s.p.hull<s.maxHull-.5||s.p.missiles<12){
+      if(!find('supply:bats'))return press('service');
+      return press(s.p.hull<s.maxHull-.5?'supply:repair':s.p.bats<8?'supply:bats':'supply:missiles');
+    }
+    if(s.dom.tab!=='dispatch')return press('dock:dispatch');
+    const offer=s.buttons.find(b=>b.offer?.includes('stolen payroll'));
+    if(!offer)throw Error('No payroll recovery on this board');
+    return press(offer.action);
+  }
   const archive=opt['low-water']&&!s.m&&s.p?.pump?.filed;
   if(opt['low-water']&&!archive&&s.mode==='station'){
     const press=action=>deskControl(ctx,s,action,'Low Water');
@@ -743,9 +816,9 @@ export async function dockedPolicy(ctx, s) {
     if(!s.audio?.speaking)return press('recoveryhandoff:deliver');
     return;
   }
-  if((opt['quay-log']||archive)&&(s.mode==='station'||s.page==='log'))return deskControl(ctx,s,s.page==='log'?'notebook':'log','journal');
-  if((opt['quay-log']||archive)&&s.page==='notebook'){
-    const home=!!st.readReceipt,group=archive?'station':home?'planet':'artifact',entry=archive?'Cobalt Crossing Station':home?'Greyhaven':'Golden Anchor research panels';
+  if((opt['quay-log']||archive||exhibit)&&(s.mode==='station'||s.page==='log'))return deskControl(ctx,s,s.page==='log'?'notebook':'log','journal');
+  if((opt['quay-log']||archive||exhibit)&&s.page==='notebook'){
+    const home=!!st.readReceipt,group=archive?'station':home?'planet':'artifact',entry=exhibit?'Night shift pay tokens':archive?'Cobalt Crossing Station':home?'Greyhaven':'Golden Anchor research panels';
     const tab=s.buttons.find(b=>b.action==='bookgroup:'+group);
     if(!tab?.cls.includes('active'))return deskControl(ctx,s,'bookgroup:'+group,'journal');
     const row=s.buttons.find(b=>b.action?.startsWith('bookentry:')&&b.label.startsWith(entry));
@@ -757,6 +830,10 @@ export async function dockedPolicy(ctx, s) {
       return deskControl(ctx,s,row.action,'journal');
     }
     const note=s.journal;
+    if(exhibit){
+      if(!note?.text.includes('047'))throw Error('Missing pay number');
+      await shot('court-exhibit',s);st.readBrass=true;return;
+    }
     if(archive){
       if(!note?.text.includes('Two knocks'))throw Error('Missing shift note');
       const play=s.buttons.find(b=>b.action==='pumpplay');
