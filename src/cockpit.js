@@ -20,7 +20,7 @@ const flightDecks={
  scout:{
   center:[[237,255],[463,255],[463,342],[237,342]],
   port:[[103,277],[211,267],[211,328],[98,335]],starboard:[[488,267],[595,275],[602,335],[487,328]],
-  rail:[[242,357],[458,357],[456,376],[242,376]],lever:[.243,.923],lamps:[[148,361],[148,374],[551,350],[551,367]],light:[.501,.039]}
+  rail:[[242,357],[458,357],[456,376],[242,376]],lever:[199.5/700,358.5/394],lamps:[[148,361],[148,374],[551,350],[551,367]],light:[.501,.039]}
 };
 const deckFittings=new WeakMap();
 function cockpitFit(hull){
@@ -204,9 +204,10 @@ function cockpitHardware(g,fit,portrait,im,width,height,maneuvers,auxiliary){
  if(fit.frame==='scout'&&im){
   const metal=coatedCanopy(im,fit);
   if(!portrait)paintScoutTractor(g,metal,false,width,height);
-  if(auxiliary)paintScoutTractor(g,metal,true,width,height);
+  if(auxiliary)paintScoutTractor(g,metal,auxiliary,width,height);
  }
  if(fit.frame==='hauler'&&im)paintHaulerDrive(g,im,haulerDriveBox(portrait,width,height));
+ else if(fit.frame==='scout'&&!portrait)paintScoutThrottle(g,frame.lever);
  else if(fit.frame!=='courier'||portrait){
  const [lx,ly]=controls.lever;
  g.save();g.translate(lx,ly);g.scale(1/900,1/500);g.rotate(fit.frame==='hauler'?-.10:.14);
@@ -483,13 +484,13 @@ function drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary
  if(fit.frame==='fighter'&&auxiliary&&!portrait){
   updateFighterRotors(deck.outboardRotors??={stage:deck.stage},fit,false,width,height,rotorState);
  }else if(deck.outboardRotors)deck.outboardRotors.rotors.hidden=true;
- updateScoutTractor(deck,fit,!!auxiliary,width,height);
+ updateScoutTractor(deck,fit,auxiliary,width,height);
  if(fit.frame==='scout'&&auxiliary&&!portrait){
   updateScoutTractor(deck.scoutOutboard??={stage:deck.stage},fit,false,width,height);
- }else if(deck.scoutOutboard)deck.scoutOutboard.tractorBank.hidden=true;
+ }else if(deck.scoutOutboard)hideScoutSwitches(deck.scoutOutboard);
  updateCourierRepairs(deck,fit,auxiliary,width,height);
  updateCourierManeuvers(deck,maneuvers,auxiliary,width,height);
- if(auxiliary==='landscape'){
+ if(fit.frame==='courier'&&auxiliary==='landscape'){
   const outboard=deck.courierOutboard??={stage:deck.stage};
   updateCourierRepairs(outboard,fit,false,width,height);updateCourierManeuvers(outboard,maneuvers,false,width,height);
  }else if(deck.courierOutboard){

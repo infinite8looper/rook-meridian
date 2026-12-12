@@ -187,9 +187,11 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 #ui .courier-maneuvers button{width:31.3%}
 #ui .courier-repairs button:focus-visible,#ui .courier-maneuvers button:focus-visible{outline:2px solid #ffdfa4}
 .scout-tractor{position:absolute;display:flex;pointer-events:none}
-.scout-tractor[hidden]{display:none}
-#ui .scout-tractor button{width:50%;height:100%;min-width:0;min-height:0;padding:0;margin:0;border:0;background:transparent;box-shadow:none;pointer-events:auto;touch-action:manipulation}
-#ui .scout-tractor button:focus-visible{outline:2px solid #ffdfa4;outline-offset:-2px}
+.scout-tractor[hidden],.scout-scan[hidden]{display:none}
+#ui .scout-scan{position:absolute}
+#ui .scout-tractor button{width:50%;height:100%}
+#ui .scout-tractor button,#ui .scout-scan{min-width:0;min-height:0;padding:0;margin:0;border:0;background:transparent;box-shadow:none;pointer-events:auto;touch-action:manipulation}
+#ui .scout-tractor button:focus-visible,#ui .scout-scan:focus-visible{outline:2px solid #ffdfa4;outline-offset:-2px}
 .hauler-drive{position:absolute;pointer-events:none}
 #ui .hauler-lever{position:absolute;top:0;width:var(--lever-width);height:100%;min-width:0;min-height:0;margin:0;padding:0;border:0;background:transparent;pointer-events:auto;touch-action:none;transform:translateX(-50%)}
 #ui .hauler-lever:focus-visible{outline:2px solid #dfc296;outline-offset:-1px}

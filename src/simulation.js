@@ -1264,6 +1264,7 @@ function findTarget(enemyOnly=false,direction=enemyOnly?0:1){
 }
 function clearFlightTarget(){focusId=null;notify('Target cleared',1200)}
 function scanTarget(){
+ flight.scanSwitchTime=simTime;
  const t=target();if(!t){notify('Select a contact first');return}
  if(!hasShipManifest(t)||inInspectionRange(t)){
   if(scanBorderDevice(t)||readArrestLead(t,'scan')||scanDisposalCase(t))return;
