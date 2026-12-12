@@ -8,7 +8,7 @@
  *        [--stall-minutes 6] [--skip-scenes] [--checkpoint-every-step] [--viewport 1440x900]
  *        [--ashby-question faces|windows] [--until-ashby-watch] [--weather-run] [--send-forecast]
  *        [--fenn-visit appeal|print] [--berth-inquiry] [--hearth-return] [--observe-witness]
- *        [--build DIRECTORY] [--audit] [--probe-gpu]
+ *        [--relay-clearance] [--copper-table accept|decline] [--sable-escort] [--build DIRECTORY] [--audit] [--probe-gpu]
  *
  * THE RULE THIS FILE IS BUILT AROUND (run with --audit to print and self-check it):
  *   - Everything that changes game state goes through the `input` object, which only issues CDP
@@ -53,6 +53,9 @@ const { values: opt } = parseArgs({ options: {
   'berth-inquiry': { type:'boolean',default:false },
   'hearth-return': { type:'boolean',default:false },
   'observe-witness': { type:'boolean',default:false },
+  'relay-clearance': { type:'boolean',default:false },
+  'copper-table': { type:'string' },
+  'sable-escort': { type:'boolean',default:false },
   'skip-scenes': { type: 'boolean', default: false },
   'checkpoint-every-step': { type: 'boolean', default: false },
   audit: { type: 'boolean', default: false },
@@ -61,7 +64,8 @@ const { values: opt } = parseArgs({ options: {
 } });
 if(!['faces','windows'].includes(opt['ashby-question']))throw Error('--ashby-question accepts faces or windows');
 if(opt['fenn-visit']&&!['appeal','print'].includes(opt['fenn-visit']))throw Error('--fenn-visit accepts appeal or print');
-const routes=['weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness'].filter(name=>opt[name]);
+if(opt['copper-table']&&!['accept','decline'].includes(opt['copper-table']))throw Error('--copper-table accepts accept or decline');
+const routes=['weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort'].filter(name=>opt[name]);
 if(routes.length>1)throw Error('Choose one flight at a time. Conflicting routes: '+routes.join(', '));
 if(!['opportunity','platforms','fighters'].includes(opt['depot-priority']))throw Error('--depot-priority accepts opportunity, platforms or fighters');
 const [W, H] = opt.viewport.split('x').map(Number);
@@ -98,6 +102,11 @@ const READS = Object.freeze({
      if(p.fennClaim)o.p.fenn={...p.fennClaim};
      o.p.kade=!!p.willardInvited;
      o.p.witness=p.sunwardWitness;
+     o.p.receipt=p.rellReceipt;
+     o.p.roster=p.willardBookmark?.phase;
+     o.p.bulletin=!!p.lonnerBulletin;
+     o.p.arrival=p.passageArrival;
+     if(p.mission?.passage){const leg=p.mission.passage;o.p.passage=leg.phase+'-'+leg.mark}
      if(p.mission){const st=step(),d=currentDef();o.m={source:p.mission.source,index:p.mission.index,step:p.mission.step,n:p.mission.n,customs:p.mission.customs?.phase,readings:Object.keys(p.mission.fieldSurvey?.readings||{}).length,system:p.mission.system,title:d&&d.title,number:d&&d.number,steps:d&&d.steps.length,kind:st&&st.kind,text:st&&st.text,count:st&&st.count,targetName:st&&st.targetName,landingBrief:p.mission.landingBrief||null}}
    }}catch(e){o.pilotError=String(e)}
    try{if(p&&flight&&(mode==='flight'||mode==='approach')){
@@ -389,10 +398,36 @@ async function main() {
       stopReason='Weather archive delivered · Ashby invitation earned · '+s.p.letter;
       await shot('weather-receipt',s);break;
     }
+    if(opt['sable-escort']&&chapter===3){
+      const leg=s.p?.passage;
+      if(leg&&s.mode==='flight'&&!checkpointed.has(leg)&&await checkpoint('passage-'+leg)){
+        checkpointed.add(leg);await shot('passage-'+leg,s);
+      }
+      if(s.mode==='station'&&s.p?.port==='Willard Research Station'&&s.p.arrival){
+        await shot('research-berth',s);stopReason='Pale Reach · '+s.p.arrival;break;
+      }
+    }
+    if(opt['copper-table']&&chapter===3&&s.mode==='station'){
+      if(s.buttons.some(b=>b.action==='warning:accept')&&!checkpointed.has('roster')&&await checkpoint('roster'))checkpointed.add('roster');
+      if(opt['copper-table']==='decline'&&!s.m&&s.p.roster==='reoffer'){
+        if(s.p.bulletin)throw Error('Bulletin arrived before signing');
+        await shot('roster-held',s);stopReason='Copper Reach · Kade held the roster';break;
+      }
+      if(s.m?.kind==='escort'&&s.m.source==='story'){
+        if(!s.p.bulletin)throw Error('Left the table without the bulletin');
+        await shot('signed',s);stopReason='Copper Reach · signed after '+s.p.witness;break;
+      }
+    }
     if(opt['hearth-return']&&chapter===3&&s.mode==='station'&&s.m?.source==='story'&&s.m.kind==='witness'){
       await shot('bar-directions',s);stopReason='Hearth · bartender redirected Rook to Copper Reach';break;
     }
-    if(opt['observe-witness']&&chapter===3&&s.mode==='flight'&&s.p?.witness&&s.m?.kind==='dock'){
+    if((opt['observe-witness']||opt['relay-clearance'])&&s.mode==='flight'&&s.m?.kind==='witness'&&s.p.system==='California'&&s.radio){
+      const key=s.radio.speaker+' '+s.radio.line;
+      if(!checkpointed.has('civilian-channel')&&await checkpoint('civilian-channel'))checkpointed.add('civilian-channel');
+      if(!checkpointed.has(key)){checkpointed.add(key);await shot('crossing-'+s.radio.speaker.replaceAll(' ','-'),s)}
+    }
+    if((opt['observe-witness']||opt['relay-clearance'])&&chapter===3&&s.mode==='flight'&&s.p?.witness&&s.m?.kind==='dock'){
+      if(opt['relay-clearance']&&(!s.p.receipt||s.p.witness!=='saved'))exitCode=2;
       await shot('witness-result',s);stopReason='Milo Rell · '+s.p.witness;break;
     }
     if(opt['berth-inquiry']&&s.p?.fenn?.inquiry&&!s.m){
@@ -412,7 +447,7 @@ async function main() {
 
     // Stall watch: mission position, page, or anything measurable must move.
     const objective = s.contacts && s.f ? s.contacts.find(c => c.id === (s.f.objective ?? s.f.route)) : null;
-    const signature = [s.mode, s.page, stepKey, s.m && s.m.n, s.m?.readings, s.m?.customs, s.p && s.p.kills, s.p && s.p.system, s.p && s.p.port, s.cine && s.cine.index, s.mode !== 'flight' && s.dom ? s.dom.text.slice(0, 200) : '', s.f && s.f.transit ? 'transit' : '', s.hostiles || 0].join('|');
+    const signature = [s.mode, s.page, stepKey, s.m && s.m.n, s.m?.readings, s.m?.customs, s.p?.passage, s.p && s.p.kills, s.p && s.p.system, s.p && s.p.port, s.cine && s.cine.index, s.mode !== 'flight' && s.dom ? s.dom.text.slice(0, 200) : '', s.f && s.f.transit ? 'transit' : '', s.hostiles || 0].join('|');
     const caption = s.radio || s.cine || s.dialogue; let moved = signature !== progress.signature;
     if (caption && !progress.seenCaptions.has(caption.line)) { progress.seenCaptions.add(caption.line); moved = true; }
     if (objective && objective.d < progress.bestDistance - 60) { progress.bestDistance = objective.d; moved = true; }

@@ -30,10 +30,16 @@ export async function flightPolicy(ctx, s) {
     if(s.m?.kind==='fieldSurvey'&&await checkClocks(ctx,s))return;
   }
   const address=f.objective??f.route;
-  const crossing=ctx.opt['observe-witness']&&s.m?.kind==='witness';
-  if(crossing&&s.p.system==='California')return; // Follow the encounter without intervening.
+  const crossing=(ctx.opt['observe-witness']||ctx.opt['relay-clearance'])&&s.m?.kind==='witness';
+  if(crossing&&s.p.system==='California'){
+    if(ctx.opt['relay-clearance']){
+      const link=s.buttons.find(b=>b.hit&&!b.disabled&&['rell:join','rell:file'].includes(b.action));
+      if(link&&every(st,'civilianLink',1500))await deskControl(ctx,s,link.action,'relay');
+    }
+    return;
+  }
   const errand=!s.m&&(ctx.opt['fenn-visit']&&s.p?.fenn?.course||ctx.opt['hearth-return']&&s.p?.kade);
-  if((errand||crossing)&&address!=null){
+  if((errand||crossing||ctx.opt['copper-table']&&s.m?.kind==='dock')&&address!=null){
     if(f.localCourse){st.chartLeg=s.p.system;return}
     if(st.chartLeg!==s.p.system){
       if(f.focus!==address){if(every(st,'lastN',1250))await input.tap('KeyN','focus plotted address');return}
@@ -409,8 +415,23 @@ export async function dockedPolicy(ctx, s) {
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
   if(opt['berth-inquiry']&&s.mode==='station')return tugDesk(ctx,s);
   if(opt['hearth-return']&&s.page==='map')return deskControl(ctx,s,localPlotAction(ctx,s),'hearth');
-  if(opt['observe-witness']&&s.page==='map')return deskControl(ctx,s,localPlotAction(ctx,s),'crossing');
-  if(opt['observe-witness']&&s.mode==='station'&&s.m?.kind==='witness')return deskControl(ctx,s,'launch','crossing');
+  if(opt['sable-escort']&&s.mode==='station'&&s.p.port==='California Minor'){
+    return deskControl(ctx,s,s.dom.tab==='borderBrief'?'borderlaunch':'launch','convoy');
+  }
+  if(opt['observe-witness']||opt['relay-clearance']){
+    if(s.page==='map')return deskControl(ctx,s,localPlotAction(ctx,s),'crossing');
+    if(s.mode==='station'&&s.m?.kind==='witness')return deskControl(ctx,s,'launch','crossing');
+  }
+  if(opt['copper-table']){
+    if(s.page==='map')return deskControl(ctx,s,localPlotAction(ctx,s),'copper');
+    if(s.mode==='station'){
+      if(!s.p.witness||s.p.port!=='California Minor')throw Error('Start after Milo’s crossing');
+      const action=s.dom.tab==='bar'?s.m?'warning:open':'acceptstory':
+        s.dom.tab!=='warning'?'dock:bar':
+        s.buttons.some(b=>b.action==='warning:accept')?'warning:'+opt['copper-table']:'warning:next';
+      return deskControl(ctx,s,action,'copper');
+    }
+  }
   if(opt['hearth-return']&&s.mode==='station'&&s.m?.kind==='dock'){
     const action=['warning:next','warning:open','dock:bar'].find(key=>s.buttons.some(b=>b.action===key));
     return deskControl(ctx,s,action,'hearth');

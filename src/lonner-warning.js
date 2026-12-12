@@ -54,6 +54,21 @@ function warningDialogue(room){
   if(room==='apron'&&memory)lines.splice(5,0,memory);
   return lines;
 }
+function rellAccount(){
+  const saved=p.sunwardWitness==='saved';
+  if(p.rellReceipt)return 'Sunward traffic witnessed permit '+p.rellReceipt.seal+'. The lighter was released. Passenger names withheld.';
+  if(saved)return 'A civilian lighter escaped the interception. The pilot still has the passenger ledger. Name withheld.';
+  return 'A civilian lighter sent its clearance twice. Shear flight fired after the second transmission. The channel went silent.';
+}
+function rellStatementLog(){
+  if(!p.sunwardWitness)return '';
+  const filed=p.rellStatement;
+  const note=!filed?'I kept the flight record from the crossing.':filed.signed?
+    'Kade has my signed account on her personal receiver. I kept the passenger names off it.':
+    'I kept the only copy aboard. Kade listened and put her receiver away.';
+  const copy=p.rellCopy?'<p>Permit '+esc(p.rellCopy)+' stayed on my ship.</p>':'';
+  return '<details class="section"><summary>Sunward · The night lighter</summary><p>'+esc(rellAccount())+'</p>'+copy+'<p>'+note+'</p><p>'+esc(weighHouseNote())+'</p></details>';
+}
 function warningInvitation(tab){
   if(!p.mission&&p.willardBookmark&&p.system==='California'&&p.port==='California Minor'&&tab==='bar')
     return '<article class="leftcard section"><h2>Nami Kade</h2>'+button('Return to Kade’s table','acceptstory','act primary')+'</article>';
@@ -92,13 +107,17 @@ function openWarningRoom(){
   backdrop.style.backgroundImage='linear-gradient(0deg,#051018 0%,transparent 45%),url("'+Art.url('art/'+art+'.webp')+'")';
   ui.className='hearth-meeting';
   const boardWork=bar&&i===lines.length-1&&m.willardRevision>=4;
+  const report=moon&&lines[i]===witnessReport.answer&&!p.rellStatement;
   const next=decision&&i===lines.length-1?(m.canteenPhase==='accepted'?'Meet Kade in orbit':m.canteenPhase==='decline'?'Return to the canteen':'Review the escort contract'):i<lines.length-1?'Continue':moon?'Take the convoy assignment':bar?'Plot the rendezvous':'Go to the arrivals bar';
   ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+esc(moon?DisplayNames.text('California Minor'):'Hearth spaceport')+'</span><h1>'+(moon?'Terraforming station':bar?'Arrivals bar':'Landing apron')+
     '</h1></div><nav>'+button('Concourse','dock:concourse','smallBtn')+button('Flight menu','pause','smallBtn')+'</nav></header>'+
     (decision&&!offer&&lines[i][2]?canteenNewsScreen():'')+
     (offer?'<section class="hearth-dialogue"><span class="eyebrow">Concord Security · Escort contract</span><h2>Research convoy</h2><p>Escort two transports carrying the recovered artifacts from the border gate to Pale Reach Research Station.</p><p><b>High risk</b> · Intelligence expects an attack on the convoy.</p><p><b>3,000 credits</b> payable on delivery at Pale Reach.</p><div class="actions">'+button('Accept','warning:accept','act primary')+button('Decline','warning:decline','act')+'</div></section>':
     '<section class="hearth-dialogue"><span class="eyebrow">'+esc(speaker)+'</span><p>'+esc(DisplayNames.text(line))+'</p>'+
-    '<div class="actions">'+button(next,'warning:next','act primary')+(boardWork?button('Check the job board first','warning:work','act'):'')+
+    (report?'<aside class="rell-record"><b>PERSONAL RECEIVER · N. KADE</b> '+esc(rellAccount())+'</aside>':'')+
+    '<div class="actions">'+button(report?'Sign the account':next,'warning:next','act primary')+
+    (report?button('Keep my copy aboard','warning:withhold','act'):'')+
+    (boardWork?button('Check the job board first','warning:work','act'):'')+
     (moon&&(!decision||!m.canteenPhase)?button('Take other work first','warning:later','act'):'')+'</div></section>');
   if(decision&&!offer&&lines[i][2])fitCanteenScreen();
   ensurePadFocus();if(offer)AudioDeck.stopVoice();else AudioDeck.speak(line,speaker);save();
@@ -108,6 +127,11 @@ function warningAction(key){
   if(key==='open'){openWarningRoom();return}
   if(lastPortTab!=='warning')return;
   const m=p.mission,moon=step().willardMeeting==='moon',room=moon?'moon':m.warningRoom||'apron',last=warningDialogue(room).length-1;
+  if(moon&&!p.rellStatement&&warningDialogue(room)[m.warningLine||0]===witnessReport.answer&&['next','withhold'].includes(key)){
+    p.rellStatement={signed:key==='next'};
+    log(p.rellStatement.signed?'Copper Reach · Signed an account for Kade’s private receiver.':'Copper Reach · Kept the Sunward account aboard.');
+    key='next';
+  }
   if(moon&&m.willardRevision>=5){
     if(m.canteenPhase==='offer'){
       if(key!=='accept'&&key!=='decline')return;

@@ -553,6 +553,7 @@ function installDeck(){
   (host.querySelector('.deck-scroll')||host).appendChild(node);
  }
  const blank=document.createElement('span');blank.className='deck-no-target';blank.textContent='No contact selected';starboard.querySelector('.deck-scroll').appendChild(blank);
+ deck.receiver=ui.querySelector('#rell-link');
  const clock=stage.querySelector('.courier-clock');
  if(clock){
   deck.clock=clock;deck.clockHome=clock.parentElement;deck.clockNext=clock.nextSibling;
@@ -564,6 +565,7 @@ function leaveDeck(){
  const deck=ui.deck;if(!deck)return;
  clearHaulerHolds(deck);
  if(deck.stage.isConnected){
+  if(deck.linkTab)ui.appendChild(deck.receiver);
   if(deck.clockPortrait)deck.clockHome.insertBefore(deck.clock,deck.clockNext);
   for(const [node,mark] of deck.moves)mark.replaceWith(node);
   deck.stage.remove();
@@ -571,13 +573,24 @@ function leaveDeck(){
  delete ui.deck;
 }
 function deckPage(key){
- const deck=ui.deck;if(!deck||!['ship','orders','target','weapons'].includes(key))return;
+ const deck=ui.deck;if(!deck||!['ship','orders','target','weapons'].includes(key)&&!(key==='link'&&deck.linkTab))return;
  const side=key==='ship'||key==='orders'?'port':'starboard';deck.pages[side]=key;
  for(const button of deck[side].querySelectorAll('nav button'))button.setAttribute('aria-pressed',String(button.dataset.action==='deckpage:'+key));
  deck[side].dataset.page=key;deck[side].querySelector('.deck-scroll').scrollTop=0;
 }
 function drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary){
  const deck=ui.deck?.stage.isConnected?ui.deck:installDeck();
+ const mounted=w>=1000&&h>=610&&w>=h&&deck.receiver&&!deck.receiver.hidden;
+ if(mounted&&!deck.linkTab){
+  deck.linkTab=document.createElement('button');
+  deck.linkTab.type='button';deck.linkTab.dataset.action='deckpage:link';deck.linkTab.textContent='Rell';
+  deck.starboard.querySelector('nav').appendChild(deck.linkTab);
+  deck.starboard.querySelector('.deck-scroll').appendChild(deck.receiver);
+  deck.beforeLink=deck.pages.starboard;deckPage('link');
+ }else if(!mounted&&deck.linkTab){
+  deck.linkTab.remove();delete deck.linkTab;ui.appendChild(deck.receiver);
+  if(deck.pages.starboard==='link')deckPage(deck.beforeLink);
+ }
  const portrait=w<h;
  updateFighterBanks(deck,fit,portrait,width,height);
  const rotorState=fit.frame==='fighter'?fighterRotorReadings():null;
