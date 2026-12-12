@@ -125,7 +125,7 @@ function updateDriftBlockade(s,dt){
   if(run.relief&&run.arrivals.includes('tobin')&&!cruiser){
    if(foes.length)queueFlightOrders(run,run.heard.includes('gateRoll')?'gateFighters':'gateRoll');
    else if(!run.cleared){
-    run.cleared=true;repairKrellConvoy();
+    run.cleared=true;repairKrellConvoy();selectExpedition(true);
     for(const tug of expeditionShips().filter(e=>e.expeditionRole.startsWith('tug')))tug.health=Math.min(tug.maxHealth,tug.health+.75*tug.maxHealth);
     queueFlightOrders(run,'gateSafe','gateRoster','gateSheet','clean');save();
    }

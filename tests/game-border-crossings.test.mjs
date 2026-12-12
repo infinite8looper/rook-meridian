@@ -465,6 +465,7 @@ test('the Drift blockade separates the gate watch and gallery flights and brings
   if(b.heard.includes('flank'))throw Error('Sent Tobin after a dead cruiser');
   for(const foe of expeditionHostiles())hurt(foe,1e5);
   until(()=>b.cleared);if(expeditionCrossing(krellPortal()))throw Error('Early gate release');
+  if(obj()!==krellPortal())throw Error('Objective still points to Kade during clearance');
   maneuver('dock',krellPortal());
   if(heldDockOrder()?.target!==krellPortal()||transit)throw Error('Jump lost before clearance');
   maneuver('dock',laneRoutePort('Glasgow Outpost'));
