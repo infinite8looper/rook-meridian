@@ -27000,6 +27000,22 @@
     }
   },
   {
+    "key": "Wick perimeter channel\nTwo, hold fire. Look at her running lights. That’s a survey boat. I say again, hold fire.",
+    "line": "Two, hold fire. Look at her running lights. That’s a survey boat. I say again, hold fire.",
+    "speaker": "Wick perimeter channel",
+    "text": "Two, hold fire. Look at her running lights. That’s a survey boat. I say again, hold fire.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Hanne Voll",
+      "slot": 4002007757,
+      "direction": "A woman in her forties with a steady low middle voice, lightly German-accented English. A tired naval pilot speaking frankly and without affectation."
+    }
+  },
+  {
     "key": "Kade\nNothing left on my scope. That gate has a customs transmitter. They’ll be waiting there. Mara, does your auxiliary still answer?",
     "line": "Nothing left on my scope. That gate has a customs transmitter. They’ll be waiting there. Mara, does your auxiliary still answer?",
     "speaker": "Kade",

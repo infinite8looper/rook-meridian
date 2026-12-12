@@ -1381,3 +1381,37 @@ test('Wick apron contact light follows the ship, the landing feet and the hoist'
  })()`);
  assert.ok(state.reused&&state.changed&&state.clear===255&&state.hoist<80&&state.feet.length===3&&state.feet.every(v=>v<72),JSON.stringify(state));
 });
+
+test('Wick approach velocities match the view through the glass and stop at the orbital fixes',()=>{
+ const run=game();
+ run(`const s={age:4,alertAt:1},port={pos:[1,2,3],yaw:0,pitch:0,roll:0};
+ const track=age=>{s.age=age;wickVisitors(port,s);approachWickWindows(s);
+   return world.filter(e=>e.wickVisitor||e.wickPicket!=null).map(e=>({pos:e.pos,vel:e.vel}))};
+ const before=track(3.999),mid=track(4),after=track(4.001),stop=track(11),parked=track(16);`);
+ assert.ok(run('mid.length===9&&mid.every((e,i)=>dist(e.vel,V.mul(V.sub(after[i].pos,before[i].pos),500))<.00001&&V.len(e.vel)>0)'));
+ assert.ok(run('stop.every((e,i)=>dist(e.pos,parked[i].pos)<.00001&&V.len(e.vel)===0)'));
+});
+
+test('Wick perimeter holds the station in frame and carries the intercepted call and leaks through a reload',()=>{
+ const run=game(true);
+ run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ p=newPilot('classic');p.chapter=4;p.system='Omega-3';p.port='Wick Sound Survey Station';p.senetPanels='aboard';
+ p.mission={source:'story',index:4,step:ClassicStory[4].steps.findIndex(s=>s.expedition==='breakout'),n:0,system:p.system,quillRevision:1,wickPrint:true};
+ spawnLocal();launch();const seat=!wickBreakupCameraActive();finishApproach();
+ const cam=flightCamera(0),framed=V.dot(cam.basis[2],V.unit(V.sub(wickSite(),cam.eye)))>.99;
+ const leaks=e=>{const points=[];drawWickBreaches({glow:pos=>points.push(pos),beam(){}},e,V.basis(e.yaw,e.pitch,e.roll),e.wickPart??null);return points};
+ const current=()=>leaks(laneRoutePort('Wick Sound Survey Station'));
+ const cold=!current().length;updateExpedition(.5);const first=current().length;
+ updateRadio(10);updateExpedition(5.5);
+ const line=radio.flightOrder==='wickRefusal'&&radio.speaker==='Wick perimeter channel'&&VoiceBank.canonical(radio.speaker)==='Hanne Voll';
+ const hot=current();updateRadio(.8);const time=radio.time;save();startPilot('classic');updateExpedition(.001);
+ const restored=radio.flightOrder==='wickRefusal'&&Math.abs(radio.time-time)<.01&&dist(hot[0],current()[0])<.001;
+ updateRadio(10);updateExpedition(4.1);
+ const once=radio.flightOrder==='brawl'&&expeditionState().wickAssault.heard.filter(k=>k==='wickRefusal').length===1;
+ const parts=world.filter(e=>e.wickPart!=null),torn=parts.length===3&&parts.every(e=>leaks(e).length>0);
+ p.wickFractureAge=2;parts.forEach(positionWickFragment);
+ const gallery=parts.find(e=>e.wickPart===1),attached=dist(leaks(gallery)[0],wickGalleryPoint(gallery,wickBreaches[0][2]))<.001;
+ p.wickFractureAge=18;const cooled=parts.every(e=>!leaks(e).length);
+ respawn();const retry=expeditionState().age===0&&!current().length&&!p.wickDestroyed;`);
+ for(const key of ['seat','framed','cold','first>0&&hot.length>first','line','restored','once','torn','attached','cooled','retry'])assert.ok(run(key),key);
+});

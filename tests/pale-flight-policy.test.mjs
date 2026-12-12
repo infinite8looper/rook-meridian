@@ -187,3 +187,18 @@ test('Wick flight waits for the course, runs from the reinforcements and leaves 
  await flightPolicy(ctx,s);
  assert.deepEqual(actions,['F2','F3']);
 });
+
+test('Wick escape keeps the camera and automatic wing until Kade releases the pilot',async()=>{
+ const {ctx,actions}=controls('wick-escape');
+ ctx.input.hold=()=>{};
+ ctx.ledger={event(){}};
+ const d={phase:'start',age:10.9};
+ const s={p:{assault:d},m:{kind:'expedition'},f:{objective:3,focus:3,auto:7},
+  contacts:[{id:1,hostile:true,d:70},{id:3,kind:'hole',name:'Survey hole',d:370,r:0}],buttons:[]};
+ await flightPolicy(ctx,s);
+ d.phase='clear';await flightPolicy(ctx,s);
+ d.phase='hole';d.open=true;await flightPolicy(ctx,s);
+ assert.deepEqual(actions,[]);
+ d.released=true;s.f.auto=null;await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['F3']);
+});

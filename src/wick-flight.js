@@ -9,13 +9,58 @@ const wickFuseCues=[
 ];
 function wickBreakupCameraActive(){
  const s=p?.mission?.expeditionState;
- return !!(s?.wickAssault&&s.leg==='breakout'&&s.phase==='start'&&s.age<11&&!s.manualCamera&&p.mission.system===p.system);
+ // The deck and the outgoing berth sequence still belong to the pilot.
+ return !!(s?.wickAssault&&s.leg==='breakout'&&s.phase==='start'&&!flight.sequence&&s.age<11&&!s.manualCamera&&p.mission.system===p.system);
 }
 function wickBreakupCamera(chase){
  const center=wickSite(),age=expeditionState().age,ratio=renderer.canvas.clientWidth/renderer.canvas.clientHeight||1.6;
  const travel=smoothStep(clamp(age/10,0,1));
- const eye=V.add(center,V.mul([-92-travel*48,48+travel*12,157+travel*43],1/Math.min(1,ratio+.12)));
- return blendCamera(chase,lookAt(eye,V.add(center,[12,4,0]),.95),smoothStep(clamp(age/.55,0,1))*smoothStep(clamp((11-age)/1.1,0,1)));
+ // Cut directly to the perimeter lens. The departing pilot is looking
+ // away from the blast. Keep the final rupture in frame before returning.
+ const eye=V.add(center,V.mul([-57-travel*51,46+travel*12,141+travel*30],1/Math.min(1,ratio+.12)));
+ return blendCamera(chase,lookAt(eye,V.add(center,[11,4,10]),.94),smoothStep(clamp((11-age)/.69,0,1)));
+}
+
+// Use the same local coordinates on the assembled station and the moving
+// sections. The fuse and fracture clocks survive a reload between impacts.
+const wickBreaches=[
+ // time, section, outlet, direction, jet length in metres
+ [0,1,[.98,.37,.277],[-.32,.57,1],22],
+ [1.96,0,[.09,.3,-.18],[.15,1,-.38],34],
+ [2.96,2,[-.83,.70,.06],[-1,.32,.45],29],
+ [4.84,1,[.49,-.03,.34],[-.55,.69,.14],19],
+ [4.84,1,[1.58,-.03,.51],[.72,.48,.38],24],
+ [5,0,[-.39,.06,.18],[-1,.1,.62],38],
+ [5,1,[.92,.40,-.13],[.4,1,-.4],25],
+ [9.95,0,[.12,-.45,.19],[.31,-1,.16],49]
+];
+function drawWickBreaches(r,e,rot,part){
+ const state=p.mission?.expeditionState;
+ const time=part===null?(state?.wickAssault&&state.leg==='breakout'?state.age:0):10+(p.wickFractureAge??18);
+ if(!time||time>=23)return;
+ for(const [i,[start,section,socket,normal,length]] of wickBreaches.entries()){
+  if(part!==null&&part!==section)continue;
+  const age=time-start;
+  if(age<=0||age>=13)continue;
+  const origin=mountToWorld(socket,e.pos,rot,48),axis=worldWeaponAxis(V.unit(normal),rot);
+  const pressure=Math.min(1,age*5)*(1-smoothStep(clamp((age-5)/8,0,1)));
+  const heat=pressure*(.85+.12*Math.sin(age*19+i)+.03*Math.cos(age*43));
+  r.glow(origin,[heat,.29*heat,.055*heat],7+3*heat);
+  // A narrow core of hot metal gives way to an expanding fan of vapour.
+  for(let k=0;k<21;k++){
+   const u=(age*.68+k/21)%1;
+   if(u>age*.68)continue;
+   const phase=k*2.4+i,spread=length*u*u*.17;
+   const path=V.add(V.mul(axis,length*u),V.mul([Math.cos(phase),Math.sin(phase),Math.sin(phase*3)],spread));
+   const pt=V.add(origin,path),a=pressure*(1-u)**1.6;
+   if(k%4===0){
+    if(a>.1)r.beam(pt,V.sub(pt,V.mul(axis,1.7*a)),a>.52?'#ffbd65':'#ac4925',.17);
+   }else{
+    const hot=heat*(1-u)**8;
+    r.glow(pt,[.13*a+.46*hot,.16*a+.14*hot,.19*a],2+u*length*.27);
+   }
+  }
+ }
 }
 function saveWickDeparture(){
  const s=p.mission?.expeditionState;
@@ -49,7 +94,10 @@ function updateWickPassage(s){
  const run=s.wickAssault,lead=expeditionShip('kade'),hole=expeditionPortal('hole','Cambridge');
  // A pilot who already received the hole clearance in an earlier build keeps it.
  if(!run.calls&&s.phase==='hole')return;
- if(!run.calls){run.calls=[];run.heard=s.heard.includes('brawl')?['brawl','wickHit']:[]}
+ if(!run.calls){
+  run.calls=[];run.heard=s.heard.includes('brawl')?['brawl','wickHit']:[];
+  if(!run.heard.length)queueFlightOrders(run,'wickHit','wickRefusal','brawl');
+ }
  if(s.phase==='start'){
   updateWickFuse(s);queueFlightOrders(run,'wickHit','brawl');
   const foes=expeditionHostiles();
@@ -69,7 +117,7 @@ function updateWickPassage(s){
   queueFlightOrders(run,'wickMouth','wickFirst');
   if(!run.open){run.open=true;run.clearanceRange=dist(flight.pos,hole.pos);save()}
   if(run.heard.includes('wickFirst')&&!run.released){
-   run.released=true;if(flight.autoMode==='formation'&&getE(flight.auto)===lead)manualFlight();
+   run.released=true;if(flight.autoMode==='formation'&&getE(flight.auto)===lead)manualFlight(false);
    selectExpedition();save();
   }
  }
@@ -89,7 +137,7 @@ function updateWickReturn(s,dt){
   if(run.heard.includes('wickLead')&&!run.route){run.route=true;selectExpedition();save()}
   const ring=wickReturnRing();
   if(ring&&run.heard.includes('wickOrigin')&&dist(flight.pos,ring.pos)<=22000){
-   s.defectorFix=V.add(flight.pos,V.mul(flight.direction[0],500));manualFlight();flight.throttle=0;
+   s.defectorFix=V.add(flight.pos,V.mul(flight.direction[0],500));manualFlight(false);flight.throttle=0;
    expeditionPhase('decloak');
   }
  }else if(s.phase==='decloak'&&s.age>=2){

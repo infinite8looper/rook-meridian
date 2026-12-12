@@ -28212,5 +28212,15 @@
     "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark.",
     "excerpt_of": "694eb9df7dc0aa912be4.mp3",
     "excerpt_start_seconds": 5.91
+  },
+  "d0779ad55e2ea682792c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3497499349,
+    "speaker": "Hanne Voll",
+    "text": "Two, hold fire. Look at her running lights. That\u2019s a survey boat. I say again, hold fire.",
+    "reference_sha256": "4ee0df0bb4871480f6f021446385fc8ad975078c6a1a6b2fb69e6bb21af7f694",
+    "reference_text": "Please hold your fire. There are two of us, both off the Directorate roster now. We refused an order to fire on civilians at a survey station."
   }
 }

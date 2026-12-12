@@ -27,6 +27,7 @@ function wickHullContact(e,against){
 function drawWickSurvey(e,r,rot,t,light=null){
  const part=e.wickPart??null;
  r.mesh('wick-survey-'+(part??'whole'),()=>Landmarks.wickSurvey(part),e.pos,48,rot,light?34:0,'#ffffff',null,light);
+ drawWickBreaches(r,e,rot,part);
  if(part!==null)return;
  const sealed=p.mission?.wickVisit?.alarm||p.mission?.wickPrint;
  for(const side of [-1,1]){
@@ -41,13 +42,22 @@ function drawWickSurvey(e,r,rot,t,light=null){
   r.glow(mountToWorld(lamp,e.pos,rot,48),'#ff7149',.33+pulse*.53);
  }
 }
+// Brake to the surveyed fix. The saved velocity is the derivative of
+// the approach curve, including when the player leaves the window early.
+function wickCoast(hull,fix,axis,travel,duration,time){
+ const left=clamp(1-time/duration,0,1);
+ hull.pos=V.add(fix,V.mul(axis,-travel*left*left));
+ hull.vel=V.mul(axis,2*travel*left/duration);
+ hull.thrust=left;
+}
 function wickVisitors(port,s){
  for(const [role,name,model,slot] of [['senet','Dapple Mare',10,[4.32,.30,.37]],['kade','Nami Kade',6,[6.20,.63,-1.05]]]){
   const pos=wickGalleryPoint(port,slot);
   let hull=world.find(e=>!e.dead&&(e.wickVisitor===role||e.pastExpeditionRole===role));
   if(!hull)hull=add('traffic',name,pos,{model,scale:role==='senet'?4.8:3,r:role==='senet'?15:8,faction:'Bretonia Police'});
-  hull.mission=true;hull.wickVisitor=role;hull.docked=false;hull.pos=V.add(pos,[0,0,Math.max(0,11-s.age)*1.3]);
-  hull.thrust=Math.max(0,1-s.age/11);hull.yaw=role==='senet'?-1.05:2.40;hull.pitch=0;hull.roll=0;hull.vel=[0,0,0];
+  hull.mission=true;hull.wickVisitor=role;hull.docked=false;
+  hull.yaw=role==='senet'?-1.05:2.40;hull.pitch=0;hull.roll=0;
+  wickCoast(hull,pos,V.basis(hull.yaw)[2],14.3,11,s.age);
  }
 }
 function renderWickGlass(dt){
@@ -155,9 +165,7 @@ function approachWickWindows(s){
   const a=wickPicket(i);let hull=world.find(e=>!e.dead&&e.wickPicket===i);
   if(!hull)hull=add('enemy',a.name,a.pos.slice(),{mission:true,model:a.model,faction:'Rheinland Military',...a.fit});
   // Two groups cross the station on different headings. They arrive at their orbital fixes.
-  const remain=clamp(1-(s.age-s.alertAt)/9,0,1);
-  hull.pos=V.add(a.pos,V.mul(V.basis(a.fit.yaw,a.fit.pitch)[2],-remain*(120+i*18)));
-  hull.vel=V.mul(V.basis(a.fit.yaw,a.fit.pitch)[2],remain*20);
+  wickCoast(hull,a.pos,V.basis(a.fit.yaw,a.fit.pitch)[2],120+i*18,9,s.age-s.alertAt);
  }
 }
 function buildWickPickets(){

@@ -1588,6 +1588,7 @@ Object.assign(VoiceBank.clips,{
   "Mara Senet\nThe little cut under the rim. The same hand corrected it on both panels. I booked a seat to show Quill. The stone went missing before I made the flight. It\u2019s been years since I saw him.": "assets/voices/9f7904eb0f82e7c7c983.mp3",
   "Kade\nThen we give you a quiet room and time to read the rest. Tobin still owes Elias the use of his back shop.": "assets/voices/d81774e85638608b6785.mp3",
   "Kade\nElias, the gunboat is firing through the moorings. The Dapple Mare is clear. Bring your nose around.": "assets/voices/8bd0536e6f1bacc63cd2.mp3",
+  "Wick perimeter channel\nTwo, hold fire. Look at her running lights. That\u2019s a survey boat. I say again, hold fire.": "assets/voices/d0779ad55e2ea682792c.mp3",
   "Kade\nNothing left on my scope. That gate has a customs transmitter. They\u2019ll be waiting there. Mara, does your auxiliary still answer?": "assets/voices/75418268ca116de4762c.mp3",
   "Kade\nI see the cut on your chart. Elias, take my wing. We\u2019ll keep Mara between us until she gets the mains back.": "assets/voices/10f3d19b47a093dd60aa.mp3",
   "Mara Senet\nYou came all the way to my dig with a piece of carved stone. Did Quill ask you to find me?": "assets/voices/496453c3f88c6420a93f.mp3",

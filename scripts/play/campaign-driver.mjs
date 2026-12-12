@@ -9,7 +9,7 @@
  *        [--ashby-question faces|windows] [--until-ashby-watch] [--weather-run] [--send-forecast]
  *        [--fenn-visit appeal|print] [--berth-inquiry] [--hearth-return] [--observe-witness]
  *        [--relay-clearance] [--copper-table accept|decline] [--sable-escort [--scan-iona] [--freight-desk read|listen]]
- *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]] [--pale-search | --pale-work | --pale-patrol | --hearth-ledger | --hearth-witness buyer|ledger [--reoffer] [--tune-cradle] | --hearth-escape boats|lane | --beckford-exam | --beckford-flight | --wayfarer-rescue [--answer-lamp] | --lantern-refit wire|carry | --lantern-sortie | --greyhaven-home tell|quiet | --noon-copy | --dead-letters | --voss-visit later|paper|pilot | --office-log | --rift-crossing | --golden-anchor give|keep | --wick-flight | --wick-glass]
+ *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]] [--pale-search | --pale-work | --pale-patrol | --hearth-ledger | --hearth-witness buyer|ledger [--reoffer] [--tune-cradle] | --hearth-escape boats|lane | --beckford-exam | --beckford-flight | --wayfarer-rescue [--answer-lamp] | --lantern-refit wire|carry | --lantern-sortie | --greyhaven-home tell|quiet | --noon-copy | --dead-letters | --voss-visit later|paper|pilot | --office-log | --rift-crossing | --golden-anchor give|keep | --wick-flight | --wick-glass | --wick-escape]
  *        [--build DIRECTORY] [--audit] [--probe-gpu]
  *
  * THE RULE THIS FILE IS BUILT AROUND (run with --audit to print and self-check it):
@@ -69,6 +69,7 @@ const { values: opt } = parseArgs({ options: {
   'hearth-escape': { type:'string' },
   'beckford-exam': { type:'boolean',default:false },
   'beckford-flight': { type:'boolean',default:false },
+  'wick-escape': { type:'boolean',default:false },
   'wick-glass': { type:'boolean',default:false },
   'wick-flight': { type:'boolean',default:false },
   'golden-anchor': { type:'string' },
@@ -115,7 +116,7 @@ if(opt['lantern-refit']&&!['wire','carry'].includes(opt['lantern-refit']))throw 
 if(opt['golden-anchor']&&!['give','keep'].includes(opt['golden-anchor']))throw Error('--golden-anchor accepts give or keep');
 if(opt['voss-visit']&&!['later','paper','pilot'].includes(opt['voss-visit']))throw Error('--voss-visit accepts later, paper or pilot');
 if(opt['greyhaven-home']&&!['quiet','tell'].includes(opt['greyhaven-home']))throw Error('--greyhaven-home accepts tell or quiet');
-const routes=['weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief','pale-search','pale-work','pale-patrol','hearth-ledger','hearth-witness','hearth-escape','beckford-exam','beckford-flight','wayfarer-rescue','lantern-refit','lantern-sortie','greyhaven-home','noon-copy','dead-letters','voss-visit','office-log','rift-crossing','golden-anchor','wick-flight','wick-glass'].filter(name=>opt[name]);
+const routes=['weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief','pale-search','pale-work','pale-patrol','hearth-ledger','hearth-witness','hearth-escape','beckford-exam','beckford-flight','wayfarer-rescue','lantern-refit','lantern-sortie','greyhaven-home','noon-copy','dead-letters','voss-visit','office-log','rift-crossing','golden-anchor','wick-flight','wick-glass','wick-escape'].filter(name=>opt[name]);
 if(routes.length>1)throw Error('Choose one flight at a time. Conflicting routes: '+routes.join(', '));
 if(!['opportunity','platforms','fighters'].includes(opt['depot-priority']))throw Error('--depot-priority accepts opportunity, platforms or fighters');
 const [W, H] = opt.viewport.split('x').map(Number);
@@ -165,6 +166,8 @@ const READS = Object.freeze({
      o.p.letters=p.noonCopy?.mail?.early;
      o.p.voss={waiting:p.quillBookmark!=null,question:p.vossQuestion,atTable:!!p.mission?.universityAtTable};
      const dig=p.mission?.expeditionState,visit=p.mission?.goldenVisit;
+     if(p.chapter===4&&dig?.wickAssault)o.p.assault={phase:dig.phase,age:dig.age,call:radio?.flightOrder,
+       broken:!!p.wickDestroyed,open:!!dig.wickAssault.open,released:!!dig.wickAssault.released};
      if(p.chapter===4&&p.system==='Omega-3')o.p.dig={phase:dig?.phase,call:radio?.flightOrder,room:visit?.room,brief:!!visit?.briefing,
        comparison:!!p.wickComparison,reading:!!p.mission?.wickVisit?.compare,alarm:!!p.mission?.wickVisit?.alarm,
        print:!!p.mission?.wickPrint,escape:!!dig?.escapeCollar,route:!!dig?.escapeCollar?.route,broken:!!p.digRingLost,vents:dig?.escapeCollar?.vents,
@@ -470,6 +473,9 @@ async function main() {
         !(pilot.mission?.departure?.room==='offer'||!pilot.mission&&pilot.departureBookmark?.room==='reoffer')))
       throw Error('Start at the private flight plan or after declining it');
     if(opt['tune-cradle']&&(!pilot.paleWatch?.rescue||pilot.paleWatch.transfer))throw Error('Bring Jori back to Pale Reach before tuning his receiver');
+    if(opt['wick-escape']&&(pilot.chapter!==4||pilot.system!=='Omega-3'||pilot.mission?.source!=='story'||pilot.mission.step!==6||
+       !pilot.mission.wickPrint||!pilot.mission.expeditionState?.wickAssault))
+      throw Error('Use the Wick Sound launch deck or a save during the evacuation');
     if(opt['wick-glass']&&(pilot.chapter!==4||pilot.port!=='Wick Sound Survey Station'||!pilot.mission?.wickVisit))
       throw Error('Start from the Wick Sound light table or gallery');
     if(opt['wick-flight']&&(pilot.chapter!==4||pilot.system!=='Omega-3'||pilot.mission?.source!=='story'||pilot.senetPanels!=='aboard'||
@@ -527,6 +533,7 @@ async function main() {
   if(opt['send-forecast']&&!opt['weather-run'])throw Error('Use --weather-run with --send-forecast');
   if(opt['hearth-ledger']&&!saveJson)throw Error('Use --from with --hearth-ledger');
   if(opt['hearth-witness']&&!saveJson)throw Error('Use --from with --hearth-witness');
+  if(opt['wick-escape']&&!saveJson)throw Error('Use --from with --wick-escape');
   if(opt['wick-glass']&&!saveJson)throw Error('Use --from with --wick-glass');
   if(opt['wick-flight']&&!saveJson)throw Error('Use --from with --wick-flight');
   if(opt['golden-anchor']&&!saveJson)throw Error('Use --from with --golden-anchor');
@@ -616,6 +623,22 @@ async function main() {
       if(opt['send-forecast']&&(!s.p.post?.early||!s.p.post.arrived)){stopReason='Early forecast or Night Sort arrival missing';exitCode=2;break}
       stopReason='Weather archive delivered · Ashby invitation earned · '+s.p.letter;
       await shot('weather-receipt',s);break;
+    }
+    if(opt['wick-escape']&&s.mode==='flight'){
+      const d=s.p?.assault;
+      if(d?.call&&!checkpointed.has('call-'+d.call)){
+        if(d.call==='wickRefusal')await checkpoint('perimeter');
+        checkpointed.add('call-'+d.call);say('survey call',d.call,s.radio?.line||'');await shot('call-'+d.call,s);
+      }
+      const crossed=s.p?.system==='Cambridge'&&s.m?.step===7&&!s.f?.transit&&!s.f?.warp;
+      const mark=crossed?'survey-crossed':!d?null:d.phase!=='start'?(d.released?'released':d.open?'mouth':d.phase):
+        d.broken?'gallery-lost':d.age>=9?'last-light':d.age>=5?'breakup':d.age>=2?'impact':'launch';
+      // A camera frame between two autosaves is a shot, not a pilot checkpoint.
+      const frameOnly=['impact','breakup','last-light'].includes(mark);
+      if(mark&&!checkpointed.has(mark)&&(frameOnly||await checkpoint(mark))){
+        checkpointed.add(mark);await shot(mark,s);
+        if(crossed){stopReason='Survey hole · arrived in Scholar’s Reach';break}
+      }
     }
     if(opt['wick-glass']&&s.mode==='station'&&s.p?.dig){
       const d=s.p.dig;

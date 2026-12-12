@@ -30,6 +30,17 @@ export async function flightPolicy(ctx, s) {
     return;
   }
   st.transitKey = null;
+  if(ctx.opt['wick-escape']&&s.p?.assault){
+    const d=s.p.assault;
+    if(d.phase==='start'&&d.age<11)return;
+    if(d.phase==='clear'||d.phase==='hole'){
+      await leaveCombat(ctx,s);
+      st.lootUntil=0;
+      await input.hold([],f.keys);
+      if(d.released)return navigate(ctx,s);
+      return;
+    }
+  }
   if(ctx.opt['wick-flight']&&s.m?.kind==='expedition'&&s.p?.dig?.escape){
     // The freighter needs a route out, even when there are endless
     // reinforcements. Leave Kade's automatic formation intact in the ice.
@@ -640,6 +651,7 @@ export async function dockedPolicy(ctx, s) {
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
+  if(opt['wick-escape']&&s.mode==='station'&&s.dom.tab==='wickDeck')return deskControl(ctx,s,'launch','Wick deck');
   if(opt['wick-glass']&&s.mode==='station'){
     const actions=['print','window','receive','deck','next'];
     if(!s.p?.dig?.reading)actions.unshift('compare');

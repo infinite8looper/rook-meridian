@@ -7904,10 +7904,47 @@
       }
     }
   }
+  function wickPumpWorks(m){
+    // Inspection walk around the pressure drum, with alternating replaceable
+    // heat shields and twin feeds to the eight condenser banks below.
+    const rand=grow(753),iron='#303c48',brass='#bd8854';
+    for(let j=0;j<32;j++){
+      const a=j*TAU/32,b=a+TAU/32;
+      const skin=shade(j%4===0?'#976549':'#758590',.76+rand()*.37);
+      quad(m,radial(a+.007,.475,-.386),radial(b-.007,.475,-.386),
+        radial(b-.007,.438,-.089),radial(a+.007,.438,-.089),skin,0,[0,-.2,0]);
+      for(const y of [-.09,-.049]){
+        tube(m,radial(a,.485,y),radial(b,.485,y),.004,.004,y<-.08?steel:brass,5);
+      }
+      tube(m,radial(a,.485,-.09),radial(a,.485,-.049),.003,.003,iron,5);
+      if(j%2===0)tube(m,radial(a,.42,-.15),radial(a,.485,-.09),.009,.009,steel,5);
+      if(j%4)continue;
+      const angle=a+.093;
+      for(const d of [-.029,.029]){
+        const top=radial(angle,.478,-.11,d),foot=radial(angle,.535,-.401,d);
+        tube(m,top,foot,.014,.014,iron);
+        tube(m,top,radial(angle,.417,-.064,d),.014,.014,brass);
+        tube(m,foot,radial(angle,.433,-.418,d),.014,.014,brass);
+      }
+      for(let i=0;i<7;i++){
+        const u=i/6;
+        box(m,radial(angle,.493+.038*u,-.164-.19*u),[.111,.017,.049],i%2?steel:'#8d9899',0,Math.PI/2-angle);
+      }
+    }
+    disc(m,.298,.315,.297,.286,iron,48);
+    disc(m,.315,.329,.19,.182,titanium,32);
+    disc(m,.329,.334,.145,.144,steel,32);
+    for(let j=0;j<16;j++){
+      const a=j*TAU/16;
+      box(m,radial(a,.237,.32),[.051,.018,.073],j%4?steel:brass,0,Math.PI/2-a);
+      if(j%4===0)box(m,radial(a,.237,.331),[.022,.006,.044],amber,.64,Math.PI/2-a);
+    }
+  }
   function wickSurvey(part=null){
     const m=mesh();
     if(part===null||part===0){
       disc(m,-.46,.12,.47,.4,steel,48);disc(m,.12,.3,.4,.32,titanium,48);
+      wickPumpWorks(m);
       for(const y of [-.41,-.28,-.15,.105,.135,.276]){
         const radius=y<.12?.4+(.12-y)*.12:.4-(y-.12)*.44;
         disc(m,y,y+.014,radius+.015,radius+.015,y<0?charcoal:steel,48);
@@ -7962,6 +7999,16 @@
     if(part===null||part===2){
       tube(m,[-.30,.03,0],[-.78,.20,0],.09,.10,titanium,8);
       tube(m,[-.77,.12,0],[-.77,.69,0],.065,.034,steel,16);
+      for(const side of [-1,1]){
+        const rail=(u,z)=>[-.77+side*.066,.17+u*.47,z];
+        for(const z of [-.056,.056])tube(m,rail(0,z),rail(1,z),.009,.006,titanium,6);
+        for(let i=0;i<6;i++){
+          const z=i%2?.056:-.056;
+          tube(m,rail(i/6,z),rail((i+1)/6,-z),.005,.005,'#a87441',5);
+          tube(m,rail(i/6,z),[-.77,.17+i*.47/6,0],.005,.005,steel,5);
+        }
+        tube(m,rail(1,.056),[-.77,.69,0],.009,.014,steel);
+      }
       // The dish and feed stay on the antenna fragment after separation.
       const bowl=(a,r)=>[-.77+.38*r*Math.cos(a),.69+.13*r*r+.18*r*Math.sin(a),.32*r*Math.sin(a)];
       const feed=[-.77,1.02,-.157];

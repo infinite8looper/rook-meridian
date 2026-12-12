@@ -133,6 +133,7 @@ const quillTalk={
  wickOrigin:['Mara Senet','The little cut under the rim. The same hand corrected it on both panels. I booked a seat to show Quill. The stone went missing before I made the flight. It’s been years since I saw him.'],
  wickRegroup:['Kade','Then we give you a quiet room and time to read the rest. Tobin still owes Elias the use of his back shop.'],
  wickHit:['Kade','Elias, the gunboat is firing through the moorings. The Dapple Mare is clear. Bring your nose around.'],
+ wickRefusal:['Wick perimeter channel','Two, hold fire. Look at her running lights. That’s a survey boat. I say again, hold fire.'],
  wickStatus:['Kade','Nothing left on my scope. That gate has a customs transmitter. They’ll be waiting there. Mara, does your auxiliary still answer?'],
  wickWing:['Kade','I see the cut on your chart. Elias, take my wing. We’ll keep Mara between us until she gets the mains back.'],
  wickQuestion:['Mara Senet','You came all the way to my dig with a piece of carved stone. Did Quill ask you to find me?'],
