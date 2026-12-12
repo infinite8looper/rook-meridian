@@ -11,7 +11,10 @@ function heronEscortOrders(s){
  const distance=ship&&hole?(dist(ship.pos,hole.pos)/1000).toFixed(1)+' km to the western hole':'';
  const health=ship?'Glass Heron · '+Math.ceil(100*ship.health/ship.maxHealth)+'% hull':'';
  const pods=yardPodOrders();
- if(pods)return ['Recover the bridge crew before Glass Heron leaves the yard.',pods];
+ if(pods&&ship){
+  const margin=Math.ceil(yardRescueMargin(ship));
+  return [margin>0?'Lock the pods before Glass Heron clears 2.4 km · '+margin+' m left.':'Hold the tractor lines.',pods];
+ }
  if(s.phase==='intercept')return ['Break formation and defend Glass Heron.',expeditionHostiles().filter(e=>e.heronPursuer).length+' pursuing fighters · '+health];
  if(s.phase==='open')return ['Cross to Brass Spire with Onda, Kade and Glass Heron.',r.waiting?'Holding for the convoy to reach the aperture.':health];
  if(r.cleared)return ['Form up for the western freight hole.',distance+' · '+health];

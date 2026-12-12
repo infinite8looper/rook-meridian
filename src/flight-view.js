@@ -590,6 +590,46 @@ function overlayFlight(){
  if(labelProgress>0)drawFlightSymbology(w,h,frame,canopy,labelProgress);
  paintPilot(w,h,frame);drawFlightFlash(w,h);
 }
+// The centre console belongs to the speaker during a call. Put the two
+// pressure-bridge transponders on the glass while the pilot can still act.
+function drawBridgeAir(w,h,g,visible,occupied){
+ if(!p?.mission?.yardPatients)return;
+ const pods=yardPodReadings();
+ if(!pods.length)return;
+ const heron=p.mission.expeditionState?.heronEscort&&yardShip('heron');
+ const margin=heron&&Math.ceil(yardRescueMargin(heron));
+ const size=clamp(Math.round(w/110),11,15),line=size+6,half=Math.ceil(size*6.8);
+ const rows=pods.length+(margin>0?1:0),height=line*rows/2+4;
+ let x=Math.max(half+6,w*.28),y=h*.345;
+ if(visible){
+  // Search the clear part of the pane across hulls and console lean.
+  let found=false;
+  for(const row of [.345,.39,.30,.43,.26]){
+   for(const side of [.28,.72,.34,.66,.40,.60,.5]){
+    if(!visible(w*side,h*row,half,height))continue;
+    x=w*side;y=h*row;found=true;break;
+   }
+   if(found)break;
+  }
+ }
+ g.save();g.font='700 '+size+'px ui-monospace,monospace';g.textAlign='left';
+ for(const [i,pod] of pods.entries()){
+  const baseline=y+line*(i-(rows-1)/2)+size*.34;
+  const state=pod.tow.toUpperCase()||(pod.ready?'[B] TOW':pod.meters==null?'…':pod.meters+' m');
+  g.fillStyle=pod.air<=20?'#ff9878':'#ffda93';
+  projectedText(g,pod.name.toUpperCase()+' '+String(pod.air).padStart(3)+'s',x-half+4,baseline);
+  g.fillStyle=pod.ready||pod.tow?'#9cfff0':'#d3e4ed';
+  projectedText(g,state,x-half+size*7.1,baseline);
+  occupied.push({x,y:baseline,half,clearance:line});
+ }
+ if(margin>0){
+  const baseline=y+line*(rows-1)/2+size*.34;
+  g.fillStyle='#ffb783';
+  projectedText(g,'HERON EXIT IN '+margin+' m',x-half+4,baseline);
+  occupied.push({x,y:baseline,half,clearance:line});
+ }
+ g.restore();
+}
 function drawFlightSymbology(w,h,frame,canopy,labelProgress){
  const cx=w/2,cy=h/2,aft=canopy&&lookingBack(),visible=windshieldBox(w,h,frame);
  const g=canopy?windshieldInk(w,h):pen;
@@ -607,6 +647,7 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
  }
  const occupiedLabels=[];
  drawFlightInstruments(w,h,g,occupiedLabels);g.save();g.globalAlpha=1-(jumpPresentation()?.opacity||0);
+ drawBridgeAir(w,h,g,visible,occupiedLabels);
  if(!aft&&!flight.cruise&&!flight.charge&&!transit)drawLead(w,h,g);
  if(!aft)drawSteeringCue(g,w,h);
  const label=(s,x,y,col,size=11,align='center')=>{

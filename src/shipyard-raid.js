@@ -400,17 +400,22 @@ function yardRollCall(){
  const rescued=(p.mission?.yardPatients||[]).filter(worker=>worker.state==='aboard').map(worker=>worker.name);
  return rescued.length===2?'bothSafe':rescued.includes('Masu')?'masuSafe':rescued.includes('Iri')?'iriSafe':'namesLost';
 }
-function yardPodOrders(){
- const pods=(p.mission.yardPatients||[]).filter(w=>w.state==='adrift');
- if(!pods.length)return '';
- let loose=false;
- const lines=pods.map(w=>{
-  const beam=world.find(e=>!e.dead&&e.yardTow&&e.yardPatient===w.name)?.tractor;
-  if(!beam)loose=true;
-  const status=!beam?'':beam.haul==null?' · locking':' · tow '+Math.floor(100*(1-beam.haul))+'%';
-  return w.name+' '+Math.ceil(w.oxygen)+'s'+status;
+const yardDepartureRange=2400;
+function yardRescueMargin(heron){
+ return yardDepartureRange-dist(heron.pos,yardBerth());
+}
+function yardPodReadings(){
+ return (p.mission?.yardPatients||[]).filter(w=>w.state==='adrift').map(w=>{
+  const pod=world.find(e=>!e.dead&&e.yardPatient===w.name),beam=pod?.tractor;
+  const tow=!beam?'':beam.haul==null?'locking':'tow '+Math.floor(100*(1-beam.haul))+'%';
+  return {name:w.name,air:Math.ceil(w.oxygen),tow,ready:!!pod&&!beam&&inTractorRange(pod),
+   meters:pod?Math.ceil(dist(tractorOrigin(),pod.pos)):null};
  });
- return (loose?'Tractor (B) · ':'')+lines.join(' / ');
+}
+function yardPodOrders(){
+ const pods=yardPodReadings();
+ const lines=pods.map(w=>w.name+' '+w.air+'s'+(w.tow?' · '+w.tow:''));
+ return (pods.some(w=>!w.tow)?'Tractor (B) · ':'')+lines.join(' / ');
 }
 function openYardPods(){
  if(p.mission.yardPatients)return;
@@ -454,7 +459,7 @@ function updateYardPods(dt,departed){
   // Capture lock and release once, after both air clocks advance. The
   // next autosave may otherwise be the crew member arriving on board.
   if((pod?.tractor?.haul!=null)!==(w.pull?.haul!=null))changed=true;
-  if(departed||w.oxygen<=0){
+  if(departed&&pod?.tractor?.haul==null||w.oxygen<=0){
    w.state='lost';delete w.pull;
    if(pod){pod.dead=true;delete pod.tractor;flight.tractorTargets?.delete(pod)}
    notify(w.name+' · transponder signal lost');changed=true;
@@ -490,7 +495,7 @@ function updateYardFlight(dt){
  if(s.spireArrival){updateSpireArrival(s,dt);return}
  if(s.serpentFlight){updateSerpentFlight(s);return}
  const near=(point,range)=>dist(flight.pos,point)<range,heron=yardShip('heron');
- if(leg==='yardRaid'||leg==='yardConvoy')updateYardPods(dt,leg==='yardConvoy'&&heron&&dist(heron.pos,yardBerth())>2400);
+ if(leg==='yardRaid'||leg==='yardConvoy')updateYardPods(dt,leg==='yardConvoy'&&heron&&yardRescueMargin(heron)<0);
  if(s.heronEscort){updateHeronConvoy(s);return}
  if(s.heartwaterFlight){updateHeartwaterRaid(s,dt);return}
  if(leg==='yardOutbound'){

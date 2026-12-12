@@ -129,10 +129,19 @@ function moveHeartwaterGuard(e,s,dt){
  const a=s.age*.085+e.passSlot,spot=V.add(post,[Math.cos(a)*125,26*Math.sin(a*.6),Math.sin(a)*125]);
  steerPatrol(e,spot,36,dt);return true;
 }
+const heartwaterGuardCalls=['yardGuardOne','yardGuardTwo','yardGuardThree'];
+function retireYardCalls(r,keys){
+ // A call already on air or saved mid-sentence must still finish.
+ for(const key of keys){
+  if(r.orderRecording?.key===key||radio?.orderBook===r&&radio.flightOrder===key)continue;
+  const i=r.calls.indexOf(key);
+  if(i!==-1)r.calls.splice(i,1);
+ }
+}
 function checkHeartwaterScreen(s){
  const r=s.heartwaterFlight;
  const count=s.lost.filter(role=>/^escort[0-7]$/.test(role)).length;
- const response=['yardGuardOne','yardGuardTwo','yardGuardThree'][count-1];
+ const response=heartwaterGuardCalls[count-1];
  if(response)queueFlightOrders(r,response);
  if(r.six||count<6)return;
  r.six=true;queueFlightOrders(r,'yardSix');selectExpedition();
@@ -158,16 +167,10 @@ function updateHeartwaterRaid(s,dt){
   const guns=expeditionHostiles().filter(e=>e.yardBattery).length;
   if(guns<2&&!r.first){r.first=true;delete r.remaining;queueFlightOrders(r,'one');openYardPods()}
   if(!guns&&!r.second){r.second=true;delete r.remaining;save()}
-  // Leave a line already on air (or saved mid-sentence) intact. A fast
-  // pilot can finish either job before the corresponding call gets a turn.
-  if(r.first&&r.calls.length){
-   const bothAdrift=p.mission.yardPatients?.every(w=>w.state==='adrift');
-   for(const key of ['breach','one','yardGunReply']){
-    if(key==='breach'?bothAdrift:!r.second)continue;
-    if(r.orderRecording?.key===key||radio?.orderBook===r&&radio.flightOrder===key)continue;
-    const i=r.calls.indexOf(key);
-    if(i!==-1)r.calls.splice(i,1);
-   }
+  if(r.calls.length){
+   if(r.six)retireYardCalls(r,heartwaterGuardCalls);
+   if(r.second)retireYardCalls(r,['one','yardGunReply']);
+   if(p.mission.yardPatients?.some(w=>w.state!=='adrift'))retireYardCalls(r,['breach']);
   }
   if(r.first&&!r.second&&!r.secondClock&&r.heard.includes('one')){r.secondClock=true;r.remaining=130;save()}
   if(r.remaining!=null){

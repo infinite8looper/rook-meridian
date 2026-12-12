@@ -62,3 +62,33 @@ test('No late radio request for rescued workers or warnings about the second pla
  updateYardFlight(.01);`);
  assert.ok(run("r.second&&!['one','breach','yardGunReply'].some(key=>r.calls.includes(key)||r.heard.includes(key))"));
 });
+
+test('Only attached lines can bring a survivor past the departure boundary',()=>{
+ const run=bridge();
+ run(`collect();tow(.37);updateYardPods(.01,true)`);
+ assert.equal(run("crew('Masu').state"),'lost');
+ assert.equal(run("crew('Iri').state"),'adrift');
+ run("startPilot('classic');tow(1.1)");
+ assert.equal(run("yardRollCall()"),'iriSafe');
+});
+
+test('The pilot sees air and available tractor on the glass during a transmission',()=>{
+ const run=bridge();
+ run(`const ink=[],occupied=[],g={save(){},restore(){},setLineDash(){},strokeText(){},fillText(text){ink.push(text)}};
+ const visible=(x,y)=>x>600;
+ drawBridgeAir(960,540,g,visible,occupied);`);
+ assert.ok(run("occupied.length===2&&occupied.every(slot=>slot.x>600)&&ink.join(' ').includes('MASU 135s [B] TOW IRI 155s [B] TOW')"));
+ run(`ink.length=0;collect();tow(.5);drawBridgeAir(960,540,g,null,occupied)`);
+ assert.ok(run("ink.filter(line=>line.includes('TOW ')).length===2"));
+ run(`ink.length=0;tow(1);drawBridgeAir(960,540,g,null,occupied)`);
+ assert.equal(run('ink.length'),0);
+});
+
+test('Retreat drops pending guard instructions while retaining a saved recording and actual crew losses',()=>{
+ const run=bridge();
+ run(`const s=expeditionState(),r=s.heartwaterFlight;
+ Object.assign(r,{first:true,weapons:true,six:true,calls:['yardGuardOne','yardGuardTwo','yardGuardThree','yardWingOne','yardSix'],
+   orderRecording:{key:'yardGuardOne',remaining:2}});
+ updateYardFlight(.01)`);
+ assert.equal(run("r.calls.slice(0,3).join(',')"),'yardGuardOne,yardWingOne,yardSix');
+});
