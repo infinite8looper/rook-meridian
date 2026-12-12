@@ -860,3 +860,13 @@ test('Sable crossfire damages the escort without treating an intercepted shot as
  run("hurt(kade,4,4,'laser',true,aimingAtPatrolEnemy(flight.pos,null,{},kade))");
  assert.ok(run("isHostile(kade)&&kade.aggressed"));
 });
+
+test('the Pale Reach concourse reports the arrivals without borrowing Willow Reach’s sea',()=>{
+ const run=game(true);
+ run("p=newPilot('classic');Object.assign(p,{chapter:2,system:'California',port:'Willard Research Station',passageArrival:'both'})");
+ assert.match(run("sunwardConcourse()"),/Iona is counting/);
+ assert.match(run("p.passageArrival='leader';sunwardConcourse()"),/black tape/);
+ assert.match(run("p.chapter=4;sunwardConcourse()"),/freight collars/);
+ assert.match(run("p.port='California Minor';sunwardConcourse()"),/seed vaults/);
+ assert.equal(run("p.port='Los Angeles';sunwardConcourse()"),undefined);
+});

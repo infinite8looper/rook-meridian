@@ -552,6 +552,16 @@ const passageDeskLines={
  filed:['Kade','I got your scan and the signed receipt. Somebody changed the freight listing after those ships left port. Now we can show when.'],
  kept:['Kade','I heard the bridge recording. I’ve sent the crew a copy on the yard frequency. You did right by them.']
 };
+function sunwardConcourse(){
+ if(p.system!=='California')return;
+ if(p.port==='California Minor')return 'Warm air pours out of the seed vaults. The night shift has left a row of muddy boots under the canteen windows.';
+ if(p.port!=='Willard Research Station')return;
+ if(passageDeskAvailable()){
+  if(p.passageArrival==='leader')return 'The dispatch clerk puts a strip of black tape across the second freight slot. Alder is waiting by the desk.';
+  return 'A work crew has the casing off Alder’s port drive. Across the bay, Iona is counting the cases as they come off her ship.';
+ }
+ return 'The freight collars look straight down Sable Passage. Ice rattles off the shutters each time a tender comes in.';
+}
 function passageDeskAvailable(){return p.passageArrival&&p.port==='Willard Research Station'&&p.chapter===2}
 function passageDeskKey(){
  const both=p.passageArrival==='both';
