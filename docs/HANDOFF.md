@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 12 · Three rings on Sunday
+
+**Start here.** Keep PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md and the branch/build cautions below. Earned classic Lintel in chapter ten. Continue from `dist/review/dec12-pale294/checkpoints/eisenmark-market.json` or the 295 repeat. Find the Vahls at the landing market, test both responses to Emil, follow Marta out on relays 40–46 and verify her actual crossing. Rook’s account at Sumi’s roll call matters at the wake. Keep Senet as the sole human animation review with Jeremy, preserve earlier branches, including the open shield approach from 277, and keep issue #1 for later.
+
+**The two accounts.** 284 ran out of its eight minutes fighting the stopped ship. On 86304f02 the same 281/cedar-departed pilot in 286 cleared both gunboats and four escorts in 75 s, took seven ships through the hole and landed in 306 s. 289 finished supper from 286/cedar-home in 122 s with hearing and remember. 4a9fd40c labels the two missed approach calls and lets the player close the log before Kade asks Rook to speak. 285 and 289 both reloaded with Kade holding the Folio, Kaoru rescued, Aki still missing, rank 17 and 99,366 cr. 287 took 166 s with the door account, wake, refusal and return. 291 took 118 s with the family photograph and direct acceptance.
+
+**The address.** cf7db23c adds the reversible paper and Sunday call tally. 292 returned via 287/hasumi-choiceAgain for Kade’s copy, 293 reloaded 291/hasumi-address at 390 × 844 for the original. Both turned the slip and returned to the conversation. Use those newer address-signed pilots for testing possession later. The earlier 287→288→290→294 flight predates the paper. Keep older pilots valid without guessing the edition. 296 repeats Kade’s copy on 5a16700a.
+
+**Flying it.** 288 serviced the Lintel to 425 hull for 7,798 cr and crossed with Kaoru in 134 s. 290 took 246 s including 83 s combat, eight screen losses, reserves and withdrawal. 294 flew the lane and landed alone in 50 s. In 294 the HUD said relay 4 while orders said 50. 5a16700a labels all 66 surveyed rings in order, retaining the local routing indices. 295 confirmed relay 50 in cockpit and course. 1,087 focused tests passed including the two complete runtime walkthroughs before the paper and numbering. Classic took 363 s. Six related cases passed on the later changes. Browser runs muted. No deployment or public media change.
+
 ## December 12 · The receiving gallery
 
 **Start here.** Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md and the branch/build cautions below. Follow the earned Lintel from `dist/review/dec12-pale285/checkpoints/cedar-supper.json` to the wake, Hasumi’s invitation, refusal, return and flight. Verify Kaoru actually flies and Aki remains missing. Compare with 281/cedar-departed via `--chapters 9 --cedar-west` on 86304f02 (286), then `--cedar-supper hearing` on cedar-home. Also keep the open shield route (277), other slip (253), earlier branch checks, Senet review with Jeremy and issue #1.
