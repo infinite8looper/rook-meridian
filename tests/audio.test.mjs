@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import fs from 'node:fs';
 function audio(sampled=false){
- const noop=()=>{},spoken=[],recorded=[],notes=[],effects=[],drives=[],clouds=[];let clock;
+ const noop=()=>{},spoken=[],recorded=[],notes=[],effects=[],drives=[],clouds=[],tones=[];let clock;
  const param=()=>({value:0,ramps:[],cancelScheduledValues:noop,setTargetAtTime:noop,setValueAtTime:noop,exponentialRampToValueAtTime:noop,linearRampToValueAtTime(value,at){this.ramps.push([value,at])}});
- const node=()=>({gain:param(),frequency:param(),Q:param(),pan:param(),delayTime:param(),connect:noop,disconnect:noop,start:noop,stop:noop});
- class Context{constructor(){clock=this}sampleRate=24000;currentTime=0;state='running';destination=node();createGain=node;createOscillator=node;createBiquadFilter=node;createStereoPanner=node;createDelay=node;createBufferSource=node;createDynamicsCompressor=()=>({...node(),threshold:param(),knee:param(),ratio:param(),attack:param(),release:param()});createBuffer=()=>({getChannelData:()=>new Float32Array(36000)});}
+ const node=()=>({gain:param(),frequency:param(),Q:param(),pan:param(),delayTime:param(),connect(out){this.out=out},disconnect(){delete this.out},start:noop,stop:noop});
+ class Context{constructor(){clock=this}sampleRate=24000;currentTime=0;state='running';destination=node();createGain=node;createOscillator(){
+  const o=node();o.start=t=>{o.begin=t;tones.push(o)};o.stop=t=>o.end=t;return o;
+ }createBiquadFilter=node;createStereoPanner=node;createDelay=node;createBufferSource=node;createDynamicsCompressor=()=>({...node(),threshold:param(),knee:param(),ratio:param(),attack:param(),release:param()});createBuffer=()=>({getChannelData:()=>new Float32Array(36000)});}
  class Audio{constructor(path){this.path=path;recorded.push(this)}play(){this.paused=false;this.plays=(this.plays||0)+1;this.onplaying?.();return Promise.resolve()}pause(){this.paused=true}}
  const speechSynthesis={speaking:false,pending:false,cancel:noop,getVoices:()=>[{name:'Daniel',lang:'en-GB'},{name:'Samantha',lang:'en-US'}],speak(u){spoken.push(u);u.onstart?.()}};
  class Bank{
@@ -19,7 +21,7 @@ function audio(sampled=false){
  }
  const c=vm.createContext({console,Audio,AudioContext:Context,...(sampled?{SampleAudio:Bank,fetch:noop}:{}),SpeechSynthesisUtterance:class{constructor(text){this.text=text}},speechSynthesis,document:{hidden:false,addEventListener(event,handler){this[event]=handler}},setTimeout:noop});
  for(const name of ['voice-bank','audio'])vm.runInContext(fs.readFileSync('src/'+name+'.js','utf8'),c);
- const run=s=>vm.runInContext(s,c);run('AudioDeck.unlock();AudioDeck.setVoice(true)');return {run,spoken,recorded,notes,effects,drives,clouds,advance:t=>clock.currentTime=t};
+ const run=s=>vm.runInContext(s,c);run('AudioDeck.unlock();AudioDeck.setVoice(true)');return {run,spoken,recorded,notes,effects,drives,clouds,tones,advance:t=>clock.currentTime=t};
 }
 test('characters select distinct stable voices and release speaking state',()=>{const {run,spoken}=audio();run('AudioDeck.setVoiceFallback(true);AudioDeck.speak("Launch ready.","Kade")');assert.equal(spoken[0].voice.name,'Samantha');assert.equal(run('AudioDeck.isSpeaking()'),true);spoken[0].onend();assert.equal(run('AudioDeck.isSpeaking()'),false);run('AudioDeck.speak("Hold formation.","Ward")');assert.equal(spoken[1].voice.name,'Daniel');});
 test('recordings take priority and cancel cleanly',()=>{const {run,spoken,recorded}=audio();run('VoiceBank.clips[VoiceBank.key("Clearance granted.","Ward")]="assets/voices/test.mp3";AudioDeck.speak("Clearance granted.","Ward")');assert.equal(recorded.length,1);assert.equal(spoken.length,0);run('AudioDeck.stopVoice()');assert.equal(recorded[0].paused,true);assert.equal(run('AudioDeck.isSpeaking()'),false);});
@@ -253,4 +255,21 @@ test('Golden Harbor field uses its sampled quartet and releases it for battle, l
  assert.deepEqual(hear({mode:'flight',newgateMusic:true,combatCleared:true}),quartet);
  assert.notDeepEqual(hear({mode:'cinematic'}),quartet);
  assert.notDeepEqual(hear({mode:'dock',room:'concourse'}),quartet);
+});
+
+test('moving the recorder head silences queued taps and preserves each key hold',()=>{
+ const {run,tones}=audio();
+ const play=(kind,beats)=>{
+  tones.length=0;
+  run("AudioDeck.cue('key-check',0,"+JSON.stringify({kind,beats})+")");
+  return tones.map(o=>[Math.round(o.begin*1000),Math.round((o.end-o.begin)*1000)]);
+ };
+ // Include the 5 ms scheduling lead, 100 ms of leader and the 10 ms
+ // silent tail before each oscillator is physically disconnected.
+ assert.deepEqual(play('play0',[[0,1],[2,1],[7,1]]),[[105,110],[305,110],[805,110]]);
+ const head=tones[0].out.out;
+ assert.ok(head.out&&tones.every(o=>o.out.out===head));
+ assert.deepEqual(play('play1',[[0,4],[6,1]]),[[105,410],[705,110]]);
+ assert.equal(head.out,undefined);
+ assert.ok(tones[0].out.out.out);
 });

@@ -107,6 +107,16 @@ Yard Six answers a new Rowan loss and Yard Eight answers a new Larch loss. They 
 
 For a side-by-side review add `--watch` to the `--replacement` command above. The test stages the breakup and moves the observing cockpit for each photo. It leaves the tender and wrecks on the flight clock. The desktop pilot sends both fixes, the phone sends the stern fix alone. Both hail the tender through the sensor button at each stop. After that the driver hands the landing record to the two staged post-campaign pilots. To fly the post-campaign travel legs as well, add `--fly`. The search has text radio responses. It does not simulate launching from a station, boarding the wreck or recovering people.
 
+### The fourth cup
+
+Kade’s call on the way back to Foundry leaves Lena to decide when to name the rest of Kestrel. Visit the Foundry bar after finishing the patrol, before completing Ashby. Take Lena’s notes. Once accepted, the errand stays in the pilot log through later chapters. A Dispatch job can run alongside it. Finish the job before using the bar’s course buttons.
+
+1. Plot Waystation Nine, launch and dock with the selected station. At the bar, open Lena’s napkin and compare the names against the recorded key checks. The gold marks show the same rhythm as the sounds. Try assigning a name twice, close the game and Continue.
+2. Check the sleeves after correcting the assignments. Plot Hearth and take the copies to the arrivals bar. Decide who will hand them over. The strips establish the names of the missing pilots. Their fate remains open.
+3. Visit the Foundry bar again after Ashby. Read Lena’s reply and keep it. Check the pilot log after another Continue. Compare the reply against the other handover in a separate pilot.
+
+Run `node scripts/play/kestrel-table.mjs --build /tmp/rook-copy-build --out dist/review/kestrel-table` for both versions. Chrome starts at a staged post-patrol Foundry, flies both legs with accelerated simulation ticks, reloads at Waystation Nine and stages the later return to Foundry. The phone pass taps the station controls and uses F3 in space. The checks are synthesized radio keys. The letters and replies are text.
+
 ## Fitted tractor appearance
 
 An operating tractor extends a violet-white filament from the fitted socket. Its center bends at roughly five-metre intervals. Once the tip touches the case, five short arcs follow the contact surface. Rook and the East Dallas salvagers use the same effect. The original client draws eleven arms at once. Additional physical hauls still complete. In the recorded reactor pickup the lit strand remains narrow between the fighter and the cell. Both browser renderers reconstruct the overlapping luminous diamonds and their fading profile procedurally. [Original arm and contact geometry](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/freelancer/Client/cli_tractor_beam.cpp#L89-L279) · [Original line and arc rendering](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/freelancer/Client/win3d_immediate.cpp#L1205-L1517) · [Sinatar’s reactor pickup at 5h 54m 36s](https://archive.org/details/sinatar_Freelancer_2003/Freelancer%20%28PC%29%20-%20Session%202%20-%20Finale%21.mp4?start=21276)

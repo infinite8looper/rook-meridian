@@ -4,6 +4,7 @@
   const clamp = (value, lo, hi) => Math.max(lo, Math.min(hi, value));
   const hz = note => 440 * Math.pow(2, (note - 69) / 12);
   const cueTimes = Object.create(null);
+  let recorderOutput;
   let ctx, mix, music, synth, effects, engine, engineTone, engineFilter, engineRush, noise, echoSend, engineOvertone;
   let masterLevel = 0.68, musicOn = true, voiceOn = false, voiceFallback = false, speechToken = 0, duck = false, unlocked = false;
   let tickTime = 0, nextBeat = 0, count = 0, panIndex = 0;
@@ -775,6 +776,19 @@
         t(0,'triangle',154,147,.42,.10,.033,p,870);
         t(.014,'sine',225,220,.48,.053,.038,p);
         n(0,'bandpass',370,190,.38,.044,1.6,.025);
+        break;
+      case 'key-check':
+        // A single tape head. Moving to another strip cuts the previous
+        // strip, including key releases already scheduled on the audio clock.
+        recorderOutput?.disconnect();
+        recorderOutput=gain(1,effects);
+        for(const [start,length] of detail.beats){
+          const offset=at+.1+start*.1,hold=length*.1;
+          air(offset,'bandpass',3100,1650,.042,.12*volume,1.8,.002,p,recorderOutput);
+          air(offset,'bandpass',1650,1580,hold,.06*volume,2,.006,p,recorderOutput);
+          tone(recorderOutput,offset,'sine',815,784,hold,.093*volume,.005,p);
+          air(offset+hold,'bandpass',2050,980,.037,.087*volume,1.4,.002,p,recorderOutput);
+        }
         break;
       case 'lamp-switch':
         if(!samples?.play('rack',effects,at,1.65,.10*volume,.075,p,.002,3700))n(0,'bandpass',2200,930,.040,.061,1.4,.002);
