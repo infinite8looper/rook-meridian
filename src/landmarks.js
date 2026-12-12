@@ -4447,9 +4447,11 @@
       tube(m,[x,.14,.10],[x,height-.055,.10],.045,.045,frame,8);
       tube(m,[x,.18,.14],[x,height*.58,.62+run*.42],.023,.023,steel,8);
       for(const z of [.10,run+.40]){
-        box(m,[x,.10,z],[.15,.11,.15],dark);
-        tube(m,[x-.048,.079,z],[x+.048,.079,z],.079,.079,rubber,14);
-        tube(m,[x-.057,.079,z],[x+.057,.079,z],.031,.031,titanium,10);
+        // The stair rolls away along local X. Fit the axle across that
+        // travel and leave the tyre exposed between the two fork plates.
+        for(const side of [-1,1])box(m,[x,.115,z+side*.055],[.064,.108,.014],steel);
+        tube(m,[x,.079,z-.044],[x,.079,z+.044],.079,.079,rubber,16);
+        tube(m,[x,.079,z-.068],[x,.079,z+.068],.027,.027,titanium,12);
       }
       const railY=height+.76;
       tube(m,[x,height-.06,.64],[x,railY,.64],.024,.024,frame,8);

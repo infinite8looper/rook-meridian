@@ -116,19 +116,20 @@ function drawCopperfieldLanding(v,s){
  v.frame.style.visibility=m.wide?'hidden':'visible';
  const mark=backdrop.querySelector('.apron-stencil');if(mark)mark.style.visibility=m.wide?'hidden':'visible';
  const padOpacity=ember&&launch?1-smoothStep(emberProgress(t,.9,3)):1;
- v.frame.style.opacity=padOpacity;if(mark)mark.style.opacity=padOpacity;
+ v.frame.style.opacity=padOpacity;v.shadows.style.opacity=padOpacity;if(mark)mark.style.opacity=padOpacity;
  if(!launch&&t>=(ember?22.68:15.45)){drawHangarInterior(v);return}
  r.roomPlate=v.plan.plate;r.apronProbe=apronReflection(v);r.roomLight=(v.plan.mirror?-1:1)*2;
- const light=[v.plan.mirror?8:-8,15,-3];
- r.begin(camera,null,'#778998',prefs.quality,null,{pos:V.add(camera.eye,light),directional:true},1,v.surfaceLights);
+ const light=apronLightAt(v,floor);
+ r.begin(camera,null,'#778998',prefs.quality,null,light?{pos:V.add(camera.eye,light),directional:true}:null,1,v.surfaceLights);
  const hull=shipMesh(ship().model),sockets=parkedGearSockets(hull);
+ let stairPos;
  if(!m.wide&&padOpacity>.02){
   const where=V.add(floor,service.offset);r.mesh('apron service '+service.type+service.finish,service.mesh,where,1,V.basis());
   if(envelope.steps){
    // Tow the stair in only after the wheels settle.
    const steps=envelope.steps,slide=launch?smoothStep(clamp(t/1.35,0,1)):1-smoothStep(clamp((t-(ember?18.281:13.25))/(ember?3.9:2.2),0,1));
-   const at=mountToWorld(V.add(steps.at,[Math.sign(steps.at[0])*4*slide,0,0]),floor,direction,1);
-   r.mesh(steps.key,steps.mesh,at,1,direction);
+   stairPos=mountToWorld(V.add(steps.at,[Math.sign(steps.at[0])*4*slide,0,0]),floor,direction,1);
+   r.mesh(steps.key,steps.mesh,stairPos,1,direction);
   }
  }
  if(m.gear>0){
@@ -142,34 +143,8 @@ function drawCopperfieldLanding(v,s){
   const radius=1.4+phase*5.6,point=V.add(floor,[Math.sin(angle)*radius,.12+phase*.36,Math.cos(angle)*radius]);
   r.card('vent-smoke/'+(i%3),point,width,angle+phase*.5,i%2?1:-1,.13*m.wash*Math.sin(phase*Math.PI));
  }
- if(!m.wide&&padOpacity>.02)drawLandingContactShadow(v,layout,r,body,heading,launch?15.45-t*2.5:ember?t-6.65:t);
- else if(v.shadows.width!==1)v.shadows.width=1;
+ if(!m.wide&&padOpacity>.02){
+  drawHangarShadow(v.shadows,r,layout,sockets,light,{body,heading,stairPos});
+ }else if(v.shadows.width!==1)v.shadows.width=1;
  r.finish();
-}
-function drawLandingContactShadow(v,layout,r,body,heading,t){
- const canvas=v.shadows,w=Math.max(1,Math.round(r.canvas.clientWidth*.65)),h=Math.max(1,Math.round(r.canvas.clientHeight*.65));
- if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
- const g=canvas.getContext('2d');g.clearRect(0,0,w,h);
- const y=body[1]-layout.floor[1],shadow=V.add(body,[y*(v.plan.mirror?-.53:.53),-y,y*.20]);
- const {lo,hi}=contactTree(shipMesh(ship().model));
- const softness=clamp(y/8,0,1),pad=layout.pad;
- g.save();g.beginPath();g.rect(pad.left*w,pad.back*h,(pad.right-pad.left)*w,(pad.front-pad.back)*h);g.clip();
- g.beginPath();
- for(let i=0;i<32;i++){
-  const a=i*Math.PI/16;
-  const point=mountToWorld([Math.cos(a)*(hi[0]-lo[0])*.45,0,Math.sin(a)*(hi[2]-lo[2])*.46],shadow,heading,pilotHullScale);
-  const q=r.project(point);if(i)g.lineTo(q.x*w,q.y*h);else g.moveTo(q.x*w,q.y*h);
- }
- g.closePath();g.filter='blur('+(1.6+softness*3)+'px)';g.fillStyle='rgba(8,12,17,'+(.42-.27*softness)+')';g.fill();g.restore();
- // At touchdown the cart, hull fittings and wheels contribute their full
- // parked silhouettes. Bake them once in the locked lower camera.
- if(t>12.8){
-  if(!v.touchdownShadow||v.touchdownAspect!==v.landingAspect){
-   v.touchdownShadow=document.createElement('canvas');v.touchdownAspect=v.landingAspect;
-   drawHangarShadow(v.touchdownShadow,r,layout,parkedGearSockets(shipMesh(ship().model)),[v.plan.mirror?8:-8,15,-3]);
-  }
-  const weight=smoothStep(clamp((t-12.8)/2.6,0,1));
-  g.save();g.globalCompositeOperation='destination-out';g.fillStyle='rgba(0,0,0,'+weight+')';g.fillRect(0,0,w,h);
-  g.globalCompositeOperation='source-over';g.globalAlpha=weight;g.drawImage(v.touchdownShadow,0,0,w,h);g.restore();
- }
 }

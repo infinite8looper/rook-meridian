@@ -319,35 +319,124 @@ function parkedLayout(v,aspect){
  }
  return null;
 }
-function drawHangarShadow(canvas,r,placement,sockets,light){
- const {floor,direction,envelope,pad}=placement,scale=Math.min(1,900/r.canvas.clientWidth);
- canvas.width=Math.max(1,Math.round(r.canvas.clientWidth*scale));canvas.height=Math.max(1,Math.round(r.canvas.clientHeight*scale));
+// A triangle soup repeats the same rim and panel vertices many times. Project
+// each one once per frame, including when the aircraft rolls over the deck.
+const apronCasterCache=new WeakMap();
+function apronCaster(mesh){
+ let caster=apronCasterCache.get(mesh);
+ if(caster)return caster;
+ const points=[],indices=[],seen=new Map();
+ for(let i=0;i<mesh.p.length;i+=3){
+  const xyz=mesh.p.slice(i,i+3),key=xyz.join(',');
+  let index=seen.get(key);
+  if(index===undefined){index=points.length;seen.set(key,index);points.push(xyz)}
+  indices.push(index);
+ }
+ caster={points,indices,projected:new Float32Array(points.length*2)};
+ apronCasterCache.set(mesh,caster);
+ return caster;
+}
+function apronLightAt(v,floor){
+ if(!v.surfaceLights)return [v.plan.mirror?8:-8,15,-3];
+ // Keep the landing and parked shadows on the same dominant light.
+ let strongest=0,light=null;
+ for(const ray of v.surfaceLights.sample(floor).rays){
+  const strength=V.dot(ray.rgb,[.2126,.7152,.0722])*ray.axis[1];
+  if(strength>strongest){strongest=strength;light=ray.axis}
+ }
+ return light;
+}
+// Rasterize directly into the small deck receiver. Appending thousands of
+// overlapping triangles to one Canvas path can take longer than the flight frame.
+function apronShadowTriangle(mask,width,height,xy,a,b,c){
+ // A low sun can send the entire silhouette past the camera. The receiver
+ // is well in front of the eye, so discard facets crossing the eye plane.
+ if(!Number.isFinite(xy[a]+xy[b]+xy[c]))return;
+ if(xy[a+1]>xy[b+1])[a,b]=[b,a];
+ if(xy[b+1]>xy[c+1])[b,c]=[c,b];
+ if(xy[a+1]>xy[b+1])[a,b]=[b,a];
+ const ax=xy[a],ay=xy[a+1],bx=xy[b],by=xy[b+1],cx=xy[c],cy=xy[c+1];
+ const first=Math.max(0,Math.ceil(ay-.5)),end=Math.min(height,Math.ceil(cy-.5));
+ if(first>=end)return;
+ const long=(cx-ax)/(cy-ay),upper=by>ay?(bx-ax)/(by-ay):0,lower=cy>by?(cx-bx)/(cy-by):0;
+ for(let row=first;row<end;row++){
+  const y=row+.5,left=ax+long*(y-ay),right=y<by?ax+upper*(y-ay):bx+lower*(y-by);
+  const start=Math.max(0,Math.ceil(Math.min(left,right)-.5));
+  const stop=Math.min(width,Math.ceil(Math.max(left,right)-.5));
+  for(let x=start;x<stop;x++)mask[(row*width+x)*4+3]=255;
+ }
+}
+function apronShadowBuffer(placement,width,height){
+ const prior=placement.shadowBuffer;
+ if(prior&&prior.canvas.width===width&&prior.canvas.height===height)return prior;
+ const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+ const context=canvas.getContext('2d'),image=context.createImageData(width,height);
+ for(let i=0;i<image.data.length;i+=4){
+  image.data[i]=8;image.data[i+1]=12;image.data[i+2]=17;
+ }
+ return placement.shadowBuffer={canvas,context,image};
+}
+function drawHangarShadow(canvas,r,placement,sockets,light,motion=null){
+ const {floor,direction,envelope,pad,service}=placement,scale=Math.min(1,900/r.canvas.clientWidth);
+ const w=Math.max(1,Math.round(r.canvas.clientWidth*scale)),h=Math.max(1,Math.round(r.canvas.clientHeight*scale));
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+ const g=canvas.getContext('2d');
+ g.clearRect(0,0,w,h);
  if(!light)return;
- const w=canvas.width,h=canvas.height,g=canvas.getContext('2d');
- const pos=V.add(floor,[0,envelope.clearance,0]);
+ const pos=motion?.body||V.add(floor,[0,envelope.clearance,0]),heading=motion?.heading||direction;
+ const lift=Math.max(0,pos[1]-floor[1]-envelope.clearance);
+ const softness=smoothStep(clamp(lift/8,0,1)),contact=1-smoothStep(clamp(lift/.55,0,1));
+ const cart=V.add(floor,service.offset);
  g.save();g.beginPath();g.rect(pad.left*w,pad.back*h,(pad.right-pad.left)*w,(pad.front-pad.back)*h);g.clip();
- const silhouette=new Path2D();
+ const left=Math.floor(w*pad.left),top=Math.floor(h*pad.back),width=Math.ceil(w*pad.right)-left,height=Math.ceil(h*pad.front)-top;
+ const buffer=apronShadowBuffer(placement,width*2,height*2);
+ const {image}=buffer,mask=image.data;
  function cast(mesh,origin,size,basis){
-  const pts=mesh.p;
-  for(let i=0;i<pts.length;i+=9){
-   const tri=[];
-   for(let j=i;j<i+9;j+=3){
-    const p=mountToWorld([pts[j],pts[j+1],pts[j+2]],origin,basis,size);
-    const q=r.project([p[0]-p[1]*light[0]/light[1],0,p[2]-p[1]*light[2]/light[1]]);
-    tri.push([q.x*w,q.y*h]);
-   }
-   const [a,b,c]=tri;
-   // One winding is enough for a solid silhouette in the floor plane.
-   if((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])<0)continue;
-   silhouette.moveTo(...a);silhouette.lineTo(...b);silhouette.lineTo(...c);silhouette.closePath();
+  const {points,indices,projected}=apronCaster(mesh);
+  // The light projection is linear in local coordinates. Cache the three
+  // projected axes and defer division by camera depth until the last step.
+  function project(p){
+   const drop=(p[1]-floor[1])/light[1];
+   const d=V.sub([p[0]-drop*light[0],floor[1],p[2]-drop*light[2]],r.cam.eye);
+   const [right,up,forward]=r.cam.basis,depth=V.dot(d,forward);
+   // Keep signed depth here. The renderer's screen-space project() clamps
+   // negative depths, which would stretch off-camera shadows over the deck.
+   return [(w-2*left)*depth+w*V.dot(d,right)/r.lens[0],
+    (h-2*top)*depth-h*V.dot(d,up)/r.lens[1],depth];
+  }
+  const base=project(origin);
+  const [x,y,z]=basis.map(axis=>V.sub(project(V.add(origin,V.mul(axis,size))),base));
+  for(let i=0;i<points.length;i++){
+   const p=points[i],depth=base[2]+p[0]*x[2]+p[1]*y[2]+p[2]*z[2];
+   if(depth<=.01){projected[i*2]=NaN;continue}
+   projected[i*2]=(base[0]+p[0]*x[0]+p[1]*y[0]+p[2]*z[0])/depth;
+   projected[i*2+1]=(base[1]+p[0]*x[1]+p[1]*y[1]+p[2]*z[1])/depth;
+  }
+  for(let i=0;i<indices.length;i+=3){
+   apronShadowTriangle(mask,image.width,image.height,projected,indices[i]*2,indices[i+1]*2,indices[i+2]*2);
   }
  }
- cast(shipMesh(ship().model),pos,pilotHullScale,direction);
- if(envelope.steps)cast(envelope.steps.mesh,mountToWorld(envelope.steps.at,floor,direction,1),1,direction);
- const {service}=placement,cart=V.add(floor,service.offset);
+ function fill(blur,alpha){
+  buffer.context.putImageData(image,0,0);
+  g.filter='blur('+blur+'px)';g.globalAlpha=alpha;
+  g.drawImage(buffer.canvas,left,top,width,height);
+  g.globalAlpha=1;
+  for(let i=3;i<mask.length;i+=4)mask[i]=0;
+ }
+ const penumbra=Math.max(.8,h*.0024);
  cast(service.mesh,cart,1,V.basis());
- visitPlayerEquipment({pos,direction},{mesh(key,build,p,k,axes){cast(build(),p,k,axes)}});
- g.filter='blur('+Math.max(.8,h*.0024)+'px)';g.fillStyle='rgba(8,12,17,.38)';g.fill(silhouette);
+ if(envelope.steps){
+  const at=motion?.stairPos||mountToWorld(envelope.steps.at,floor,direction,1);
+  cast(envelope.steps.mesh,at,1,direction);
+ }
+ fill(penumbra,.38);
+ // Once clear of the pad only the cart and the rolling stair remain on it.
+ const opacity=1-smoothStep(clamp((lift-7)/9,0,1));
+ if(opacity>0){
+  cast(shipMesh(ship().model),pos,pilotHullScale,heading);
+  visitPlayerEquipment({pos,direction:heading},{mesh(key,build,p,k,axes){cast(build(),p,k,axes)}});
+  fill(penumbra+softness*4,opacity*(.38-.2*softness));
+ }
  g.filter='none';
  function shadow(point,rx,ry,strength){
   const q=r.project(point);g.save();g.translate(w*q.x,h*q.y);
@@ -356,8 +445,11 @@ function drawHangarShadow(canvas,r,placement,sockets,light){
   g.fillStyle=tone;g.fillRect(-1,-1,2,2);g.restore();
  }
  shadow(cart,.84,.27,.56);
- shadow(floor,(envelope.hi[0]-envelope.lo[0])*.56,1,.47);
- for(const [x,,z] of sockets)shadow(mountToWorld([x*1.08,0,z*1.035],floor,direction,1),.64,.15,.92);
+ if(contact>0){
+  const foot=[pos[0],floor[1],pos[2]];
+  shadow(foot,(envelope.hi[0]-envelope.lo[0])*.56,1,.47*contact);
+  for(const [x,,z] of sockets)shadow(mountToWorld([x*1.08,0,z*1.035],foot,heading,1),.64,.15,.92*contact);
+ }
  g.restore();
 }
 function apronPowerLead(service,sockets,basis){
@@ -437,15 +529,7 @@ function drawHangarInterior(v){
  const {cam,floor,direction,envelope}=placement,up=V.add(floor,[0,envelope.clearance,0]);
  cam.closeupDetail=true;
  r.roomPlate=v.plan.plate;r.apronProbe=apronReflection(v);
- const side=v.plan.mirror?-1:1;let light=[side*-8,15,-3];
- if(v.surfaceLights){
-  // Use the source with the strongest illuminance on the horizontal apron for the cast shadow.
-  let strongest=0;light=null;
-  for(const ray of v.surfaceLights.sample(floor).rays){
-   const strength=V.dot(ray.rgb,[.2126,.7152,.0722])*ray.axis[1];
-   if(strength>strongest){strongest=strength;light=ray.axis}
-  }
- }
+ const side=v.plan.mirror?-1:1,light=apronLightAt(v,floor);
  r.roomLight=side*(v.plan.surface?2:1);
  r.begin(cam,null,'#778998',prefs.quality,null,light?{pos:V.add(cam.eye,light),directional:true}:null,1,v.surfaceLights);
  const {service}=placement;
