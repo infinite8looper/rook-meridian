@@ -42,6 +42,19 @@ function cedarMeetingSite(){
  };
  return {kade:bearing(90,8300),groups:[bearing(110,8400),bearing(70,8400)]};
 }
+function drawCedarLandingLights(e,r,basis,range,clock){
+ const s=p.mission?.expeditionState;
+ if(!e.kadeWing||!s?.cedarEscort||s.leg!=='archEscape'||!['contact','rendezvous','rescue'].includes(s.phase))return;
+ // Kade leaves the whites on for Rook. Mei's loose contact drops out in
+ // short, uneven intervals. Both lamps move with their actual fittings.
+ const mei=e.expeditionRole==='kadeWing1';
+ if(!mei&&e.expeditionRole!=='kade')return;
+ const beat=clock%3.7;
+ if(mei&&(beat<.28||beat>1.04&&beat<1.19||beat>1.33&&beat<1.74||beat>2.86&&beat<2.95))return;
+ const size=clamp(range*.0038,e.scale*.74,29);
+ for(const lamp of hullSignalSockets(shipMesh(e.model,skinFor(e))))
+  r.glow(mountToWorld(lamp.pos,e.pos,basis,e.scale),'#fff2ca',size);
+}
 function cedarEscortObjective(s){
  if(s.leg==='archReturn')return yardPort();
  if(s.phase==='start')return expeditionShip('hasumi');
@@ -88,6 +101,13 @@ function updateCedarEscort(s){
  queueFlightOrders(r,'slipAway');
  if(s.phase==='start'&&r.heard.includes('slipAway'))archPhase('west');
  if(s.phase==='west'&&!r.meeting&&dist(flight.pos,archPortal().pos)<17000){
+  // Following the western course at cruise would take the flight another
+  // 14 km away while Kade gives her bearing. Leave manual pilots alone.
+  const helm=getE(flight.auto);
+  if(helm===archPortal()||helm&&helm===hasumi&&flight.autoMode==='formation'){
+   manualFlight(false);flight.throttle=0;
+   notify('Distress call · western course disengaged');
+  }
   r.meeting=cedarMeetingSite();queueFlightOrders(r,...cedarContactCalls);archPhase('contact');
  }
  if(s.phase==='contact'&&r.heard.includes('cedarMyLight'))archPhase('rendezvous');

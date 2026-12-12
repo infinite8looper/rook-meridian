@@ -1006,3 +1006,23 @@ test('the service lift uses the surveyed deck and updates its landing shadows fo
  assert.ok(run("parkedGearSockets(shipMesh(0)).every(([x,,z])=>lightAt(map,x*1.08,z*1.035)<90)"));
  assert.ok(run("cedarDeckLight(shipMesh(0))===map&&cedarDeckLight(shipMesh(44))!==map"));
 });
+
+test('the distress carrier interrupts the western autopilot only, with a steady landing light beside Mei’s flicker',()=>{
+ for(const automatic of [true,false]){
+  const run=game(true);
+  run(`p=newPilot('classic');Object.assign(p,{chapter:8,port:null,system:'Tohoku',ondaFell:true,archFolio:true,
+    mission:{source:'story',index:8,step:4,n:0,system:'Tohoku',archRevision:2,cedarVisit:{location:"deck"}}});
+   spawnLocal();enterFlight();const s=expeditionState(),hole=archPortal();
+   flight.pos=V.add(hole.pos,[18000,0,0]);archPhase('west');
+   if(${automatic})maneuver('dock',hole);else manualFlight(false);
+   flight.throttle=.84;flight.cruise=true;flight.pos=V.add(hole.pos,[16900,0,0]);updateArchFlight(.1);
+   const lights=(role,t)=>{const points=[];drawCedarLandingLights(expeditionShip(role),{glow(q){points.push(q)}},V.basis(),800,t);return points};`);
+  assert.equal(run('expeditionState().phase'),'contact');
+  assert.equal(run('!!flight.auto'),false);
+  assert.equal(run('flight.throttle'),automatic?0:.84);
+  assert.equal(run('flight.cruise'),!automatic);
+  assert.ok(run("lights('kade',0).length>0&&lights('kade',0).length===lights('kade',.55).length"));
+  assert.ok(run("!lights('kadeWing1',0).length&&lights('kadeWing1',.55).length>0&&!lights('kadeWing2',.55).length"));
+  run("expeditionState().phase='regroup'");assert.equal(run("lights('kade',1).length"),0);
+ }
+});

@@ -30,6 +30,19 @@ export async function flightPolicy(ctx, s) {
     return;
   }
   st.transitKey = null;
+  if(ctx.opt['cedar-west']){
+    const r=s.p.west;
+    if(!r||r.waiting)return input.hold([],f.keys);
+    if(r.phase==='rescue'){
+      const attackers=s.contacts.filter(c=>c.hostile&&c.mission&&c.name.startsWith('Directorate '));
+      if(attackers.length)return fight(ctx,s,attackers);
+    }
+    await leaveCombat(ctx,s);
+    if(f.mouseFlight)return input.tap('Space','hand back to escort');
+    await replenishEscort(ctx,s);
+    if(r.leg==='archEscape'&&['start','contact'].includes(r.phase))return input.hold([],f.keys);
+    return navigate(ctx,s);
+  }
   if(ctx.opt['cedar-feeds']){
     const r=s.p.channel;
     if(!r)return input.hold([],f.keys);
@@ -816,6 +829,10 @@ async function navigate(ctx, s) {
   const raceReturn=ctx.opt['founders-heat']&&s.p.heat?.phase==='won'&&s.p.heat.clear;
   if (PASSAGE.includes(contact.kind) || PORT.includes(contact.kind) && (raceReturn || !s.m || s.m.kind === 'dock' || f.objective == null || ctx.opt['sable-escort']&&s.m.kind==='escort')) desired = 'dock';
   else if (!contact.hostile && SHIP.includes(contact.kind)) desired = 'wing';
+  if(ctx.opt['cedar-west']){
+    if(s.p.west.phase==='rendezvous')desired='goto';
+    if(contact.kind==='station')desired='dock';
+  }
   if(ctx.opt['quiet-landing']&&contact.name==='Glass Heron')desired='goto';
   const control = name => s.buttons.find(b => b.dmode === name);
   if (desired === 'wing' && control('wing') && control('wing').disabled) desired = 'goto';

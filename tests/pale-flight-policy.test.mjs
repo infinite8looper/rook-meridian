@@ -556,3 +556,16 @@ test('the gallery pilot handles the valve, the museum and the deck as distinct c
  }
  assert.deepEqual(actions,['arch:remember','arch:galleryDoor','arch:next','arch:backLift','arch:release']);
 });
+
+test('the roof watch pilot listens for Kade, closes the range and waits for the others before docking',async()=>{
+ const {ctx,actions}=controls('cedar-west');
+ ctx.ledger={event(){}};ctx.input.hold=ctx.input.move=()=>{};
+ const west={leg:'archEscape',phase:'contact'},mark={name:'Nami Kade',kind:'traffic',id:21,d:8000,r:6};
+ const s={f:{objective:21,focus:21},p:{west},m:{kind:'expedition'},contacts:[mark],buttons:[]};
+ await flightPolicy(ctx,s);assert.deepEqual(actions,[]);
+ west.phase='rendezvous';await flightPolicy(ctx,s);
+ Object.assign(west,{phase:'open',waiting:true});mark.kind='hole';ctx.state.lastNav=0;
+ await flightPolicy(ctx,s);assert.deepEqual(actions,['F2']);
+ Object.assign(west,{leg:'archReturn',phase:'berth',waiting:false});mark.kind='station';
+ await flightPolicy(ctx,s);assert.deepEqual(actions,['F2','F3']);
+});
