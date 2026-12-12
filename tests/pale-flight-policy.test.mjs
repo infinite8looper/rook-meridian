@@ -237,3 +237,23 @@ test('Greyhaven follows the relay clearance, enters the shop and waits for the r
  }
  assert.deepEqual(actions.slice(2),['dock:expedition','expedition:receipt','expedition:next']);
 });
+
+test('Tobin’s post follows the chart to Cobalt Crossing before requesting a berth',async()=>{
+ const {ctx,actions}=controls('quay-post');
+ ctx.input.hold=()=>{};ctx.ledger={event(){}};
+ const s={mode:'flight',p:{system:'Leeds'},f:{focus:14},contacts:[{id:14,name:'Stokes Mining Station',d:60000}],buttons:[]};
+ await flightPolicy(ctx,s);
+ s.mode='menu';s.page='map';s.dom={text:'Ports'};
+ s.buttons=[{action:'navfilter:ports',cls:'active',hit:true},
+  {action:'navcontact:14',cls:'selected',label:'Cobalt Crossing Station',hit:true},
+  {action:'localcourse:14',hit:true}];
+ await dockedPolicy(ctx,s);ctx.state.pageSince=0;await dockedPolicy(ctx,s);
+ s.mode='flight';s.f.localCourse=true;s.f.autoMode='dock';s.f.focus=22;
+ await flightPolicy(ctx,s);
+ s.f.focus=14;s.f.autoMode='goto';await flightPolicy(ctx,s);
+ s.f.autoMode='dock';await flightPolicy(ctx,s);
+ s.mode='station';s.page='station';s.dom={text:'Private post',tab:'concourse'};s.p.port='Stokes Mining Station';
+ s.buttons=[{action:'pantry:file',hit:true}];
+ await dockedPolicy(ctx,s);ctx.state.pageSince=0;ctx.state.deskAction=0;await dockedPolicy(ctx,s);
+ assert.deepEqual(actions,['KeyM','localcourse:14','F3','pantry:file']);
+});

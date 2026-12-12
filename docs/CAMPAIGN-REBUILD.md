@@ -906,6 +906,23 @@ Tobin meets Kade while Senet checks the service alley. The crew uses the same co
 
 ### Chapter Six · Hollis’s Wager
 
+#### Eight breakfasts
+
+Before taking work, look for a bill on the Greyhaven concourse. Tobin has taken the eight evacuees in. Rook can send food from his hold, pay for their pies or trust Tobin to cover the bill. Launching without answering is also fine. The independent flight target stays fixed. The mission desk now shows how much net worth Rook still needs to earn, including the effect of any expenditure. After answering, land elsewhere. The reply from the shop belongs in the private log and on the Greyhaven planet page. Check the detail about sorting screws against Rook’s childhood story at the counter.
+
+```sh
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 6 --gpu metal \
+  --from "$REVIEW/shop/checkpoints/home-safe.json" --quay-breakfast hold \
+  --max-minutes 2 --out "$REVIEW/breakfast"
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 6 --gpu metal \
+  --from "$REVIEW/breakfast/checkpoints/breakfast.json" --quay-post \
+  --max-minutes 6 --out "$REVIEW/post"
+```
+
+Use `baker` for the 48-credit option and `tobin` for the no-cost answer, each in a separate output directory. The `hold` branch needs one unit of Food Rations. All three runs start from the same pre-decision save. The post run selects Cobalt Crossing Station in the local chart’s port directory and requests a berth after the lane ride. The driver checks that the reply can be filed. For manual review, revisit Greyhaven on the notebook’s planet page after saving and loading. Check that the reply is still there and the bill stays settled.
+
+#### Earning the next dispatch
+
 The homecoming pilot earned 16,820 credits trading pharmaceuticals and construction machinery over eleven deliveries. The last sale at Perth unlocked rank 11. The launch branch waits twelve seconds for Kade, then returns docking and plots the course after her transmission. If the rank arrives in space, the course plots when Kade calls. The same pilot bought repairs at Perth, reloaded during the launch delay and reached the Wager through Greyhaven and Crownwell on the public gates. In Greyhaven, the fourteen-ring inbound lane carries the ship from the Edinburgh gate to the planet-side junction with the outgoing lane. Reloading preserves the relay, progress and travel direction. Existing discoveries can give the pilot a shorter route. [Original launch and in-space orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M06/m06.ini#L389-L470) · [Original flight toward Dublin](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=11415s)
 
 The written wager covers the race, Quill’s return and the lead on the artifact. Refusing opens a two-person exchange. The player can take other work and come back to a separate conversation with the bartender and Hollis. Acceptance enters the pilot’s log when Rook signs. The return visit keeps the player’s earlier question about Mae or the pears. [Recorded terms](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=12118s) · [Original refusal and reoffer orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M06/m06.ini#L485-L531)

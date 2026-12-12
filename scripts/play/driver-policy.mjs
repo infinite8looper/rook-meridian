@@ -30,6 +30,13 @@ export async function flightPolicy(ctx, s) {
     return;
   }
   st.transitKey = null;
+  if(ctx.opt['quay-post']){
+    const port=s.contacts.find(e=>e.id===f.focus&&e.name==='Stokes Mining Station');
+    if(f.autoMode==='dock')return;
+    if(port&&(f.localCourse||port.d<3000)&&every(st,'postDock',2000))return input.tap('F3','request a berth at Cobalt Crossing');
+    if(!f.localCourse&&every(st,'postMap',2500))return input.tap('KeyM','plot a local course');
+    return;
+  }
   if(ctx.opt['tobin-home']&&s.p?.senetHome){
     const d=s.p.senetHome;
     if(s.m?.kind==='dock')return navigate(ctx,s);
@@ -683,6 +690,25 @@ export async function dockedPolicy(ctx, s) {
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
+  if(opt['quay-post']&&s.mode==='station')return deskControl(ctx,s,s.p.port==='Leeds'?'launch':'pantry:file','private post');
+  if(opt['quay-post']&&s.page==='map'){
+    const press=action=>deskControl(ctx,s,action,'local chart');
+    const ports=s.buttons.find(b=>b.action==='navfilter:ports');
+    if(!ports)return press('navlevel:local');
+    if(!ports.cls.includes('active'))return press(ports.action);
+    if(s.directory){
+      if(s.directory.hit)return input.click(s.directory,'open contact directory');
+      await input.move(s.chartSide.x,s.chartSide.y);return input.wheel(s.directory.y-s.chartSide.y);
+    }
+    const port=s.buttons.find(b=>b.action?.startsWith('navcontact:')&&b.label==='Cobalt Crossing Station');
+    if(!port)throw Error('Cobalt Crossing is missing from the surveyed ports');
+    const action=port.cls.includes('selected')?'localcourse:'+port.action.split(':')[1]:port.action;
+    const target=s.buttons.find(b=>b.action===action);
+    if(target&&!target.hit){
+      await input.move(s.chartSide.x,s.chartSide.y);return input.wheel(target.y-s.chartSide.y);
+    }
+    return press(action);
+  }
   if(opt['quay-breakfast']&&s.mode==='station')return deskControl(ctx,s,'pantry:'+opt['quay-breakfast'],'Greyhaven');
   if(opt['tobin-home']&&s.mode==='station'){
     if(s.dom.tab==='concourse'&&!s.p?.senetHome?.sheltered)return deskControl(ctx,s,'dock:expedition','Greyhaven');
