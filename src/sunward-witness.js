@@ -313,12 +313,15 @@ function updateRellLink(){
   if(!panel)return;
   const s=witnessAssignment()?.witness;
   const contact=rellLinkOpen(s)&&witnessShip('lighter');
-  const html=contact?rellLinkBody(s,contact):'';
+  const html=contact?rellLinkBody(s,contact):patrolClockPanel();
   // Keep buttons focused and clickable as the range changes.
   if(panel.linkMarkup!==html){
     panel.linkMarkup=html;panel.hidden=!html;panel.innerHTML=html;
   }
-  if(!contact)return;
+  if(!contact){
+    if(html){const bar=panel.querySelector('[data-sync]');if(bar)bar.value=patrolReceiver().clock?.seconds||0}
+    return;
+  }
   const readout=panel.querySelector('[data-gap]');
   if(readout){
     const label=Math.round(dist(flight.pos,contact.pos))+' m';

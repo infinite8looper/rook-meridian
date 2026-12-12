@@ -37861,6 +37861,24 @@
     }
   },
   {
+    "key": "Elias Rook\nWho else got a copy?",
+    "line": "Who else got a copy?",
+    "speaker": "Elias Rook",
+    "text": "Who else got a copy?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
     "key": "Elias Rook\nA border clerk, two freighters and now three foreign fighters. Somebody went to a lot of trouble for those stones.",
     "line": "A border clerk, two freighters and now three foreign fighters. Somebody went to a lot of trouble for those stones.",
     "speaker": "Elias Rook",

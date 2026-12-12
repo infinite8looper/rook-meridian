@@ -4,6 +4,7 @@ const returnCalls={
  departure:['Lane control','Independent escort, Pale Reach Control. You’re clear to launch. Kade is waiting off the outer collar.'],
  charge:['Kade','The custody entry says treason. He signed my flight papers last week. My name is in every file they took from his desk.'],
  range:['Kade','Rook, they’ve got me bracketed. Come back inside three kilometres. I need your guns here.'],
+ copy:['Elias Rook','Who else got a copy?'],
  stones:['Elias Rook','A border clerk, two freighters and now three foreign fighters. Somebody went to a lot of trouble for those stones.'],
  launch:['Kade','I’ll take you back by the short crossing. I have the moon on my scope. Come up on my private frequency.'],
  commander:['Kade','I tried to give my commander the convoy report. His desk says he was recalled to Hearth. The woman who drove him to the port says his hands were cuffed.'],
@@ -136,7 +137,7 @@ function setReturnPhase(phase){
 }
 function returnCall(key){const [speaker,line]=returnCalls[key];say(line,speaker,1)}
 // Pace the muted radio track to the same takes used by the voiced flight.
-const shortcutSeconds={departure:7.28,launch:5.68,commander:7.6,charge:7.12,missing:7.28,ward:6.16,answer:5.6,contact:5.36,hail:6.88,repeat:5.84,clear:4.4,manifest:7.44,link:5.76,stones:6.72,captain:8.48,land:3.84,kept:5.04,filed:6.64};
+const shortcutSeconds={departure:7.28,launch:5.68,commander:7.6,charge:7.12,missing:7.28,ward:6.16,answer:5.6,contact:5.36,hail:6.88,repeat:5.84,clear:4.4,manifest:7.44,link:5.76,copy:1.56,stones:6.72,captain:8.48,land:3.84,kept:5.04,filed:6.64};
 function shortcutCheckpoint(){
  const stores=Object.fromEntries(['hull','shield','missiles','mines','cm','bots','bats'].map(key=>[key,p[key]]));
  Object.assign(stores,{secondary:p.secondary,launcherOwned:p.launcherOwned.slice(),launcherWear:(p.launcherWear||[]).slice(),ammo:{...p.ammo}});
@@ -155,9 +156,9 @@ function restoreShortcutPilot(point){
  flight.direction=V.basis(point.yaw,point.pitch,point.roll);restoreShortcutStores(point.stores);
 }
 function startReturnShortcut(s,receipt){
- Object.assign(s,{shortcut:true,phase:'crossing',age:0,line:0,poses:{},calls:['departure','launch'],air:null,wait:0,routeGiven:false});
- s.calls.push('commander','charge','missing','ward','answer');
+ Object.assign(s,{shortcut:true,phase:'crossing',age:0,line:0,poses:{},calls:['departure'],air:null,wait:0,routeGiven:false});
  if(receipt)s.calls.push(p.passageStatement==='read'?'filed':'kept');
+ s.calls.push('launch','commander','charge','missing','ward','answer');
 }
 function resumeReturnShortcut(){
  const s=p?.mission?.sunwardFlight;
@@ -180,6 +181,13 @@ function shortcutRadio(s,dt){
  }
  delete s.air;
  if(!s.calls.length||radio?.priority>1&&radio.time>0)return;
+ // Leave the channel clear for the intercept. A pilot who loiters can hear
+ // the whole conversation here. A pilot who presses on hears the rest later.
+ if(s.shortcut&&s.phase==='crossing'&&s.routeGiven&&step()?.kind==='returnPatrol'){
+  const duration=shortcutSeconds[s.calls[0]]+.3;
+  const radial=V.sub(flight.pos,returnPorts().port.pos);
+  if(V.len(radial)>=6500||V.len(V.add(radial,V.mul(flight.vel,duration)))>=6500)return;
+ }
  const key=s.calls.shift(),[speaker,line]=returnCalls[key]||passageDeskLines[key]||defenseCalls[key];
  s.air=key;s.wait=(shortcutSeconds[key]??striderSeconds[key]??defenseSeconds[key])+.3;say(line,speaker,1);radio.time=s.wait;
  if(key==='filed'||key==='kept')p.heardFreightReceipt=true;
@@ -191,6 +199,61 @@ function shortcutRadio(s,dt){
 }
 function shortcutPatrolSlot(s,i){
  return mountToWorld([[0,0,0],[-45,0,14],[45,0,14]][i],s.patrolAnchor,V.basis(s.patrolYaw,s.patrolPitch),1);
+}
+// The carrier pulse is public even when a crew ignores voice traffic.
+// Only the three transponders on this intercept can supply a reading.
+function patrolReceiver(){
+ const s=p?.mission?.sunwardFlight;
+ if(mode==='flight'&&s?.shortcut&&s.phase==='hails'&&s.patrolAnchor&&step()?.kind==='returnPatrol')return s;
+}
+function patrolInRange(i){
+ return returnFighters().some(e=>e.passSlot===i&&dist(e.pos,flight.pos)<=700);
+}
+function tunePatrolClock(key){
+ const s=patrolReceiver();
+ if(!s||!/^[012]$/.test(key))return;
+ const i=Number(key),c=s.clock??={readings:{}};
+ if(c.slot!=null||c.readings[i]||!patrolInRange(i))return;
+ c.slot=i;c.seconds=0;save();
+}
+function samplePatrolClock(s,dt){
+ const c=s.clock;
+ if(c?.slot==null)return;
+ const i=c.slot,near=patrolInRange(i);
+ c.seconds+=dt;
+ if(near&&c.seconds<2)return;
+ if(near)c.readings[i]=['−11:00','+00:02','−00:01'][(hash('Greyfin/'+p.hullRegistry)+i)%3];
+ delete c.slot;delete c.seconds;save();
+}
+function patrolClockPanel(){
+ const s=patrolReceiver();if(!s)return '';
+ const c=s.clock,done=Object.keys(c?.readings||{}).length;
+ const buttons=crossingPilots.map((name,i)=>{
+  const value=c?.readings[i],near=patrolInRange(i);
+  return button(name+(value?' '+value:!near?' >700 m':c?.slot===i?' …':''),'sync:'+i,value?'smallBtn received':'smallBtn','',!!value||!near||c?.slot!=null);
+ }).join('');
+ return '<b>Patrol clocks · '+done+'/3</b><small>'+(done===3?'Time offsets saved. Compare with a navigator.':'Tap each call sign during the hails. Stay within 700 m for 2 s.')+'</small><div class="patrol-clocks">'+buttons+'</div>'+
+  (c?.slot!=null?'<progress max="2" data-sync aria-label="Receiving '+crossingPilots[c.slot]+'"></progress>':'');
+}
+function patrolClockLog(){
+ const t=p.greyfinTrace;if(!t)return '';
+ const note=t.signed?'Strider signed my strip at the canteen. He recognised the same eleven minutes he lost on the evacuation run.':'All three ships kept sending time pulses while Kade waited for an answer.';
+ return '<details class="section"><summary>Copper Reach · Patrol clocks</summary><p>'+crossingPilots.map((name,i)=>name+' '+esc(t.readings[i])).join(' · ')+'</p><p>'+note+'</p></details>';
+}
+function captainClockCard(){
+ const t=p.greyfinTrace;if(!t)return '';
+ if(t.signed)return 'Strider circles '+crossingPilots[t.readings.indexOf('−11:00')]+' on my strip. He signs it, adds today’s date and writes “Same error on the evacuation run. Check the source of the time signal.”';
+ const prompt=t.missed?'That one was only seconds out. Which clock lost eleven minutes?':'Show Strider the patrol clock that matches his story.';
+ return prompt+'<div class="actions">'+crossingPilots.map((name,i)=>button(name+' '+t.readings[i],'captain:clock-'+i,'smallBtn')).join('')+'</div>';
+}
+function compareCaptainClock(key){
+ const t=p.greyfinTrace;if(!t||t.signed||!/^clock-[012]$/.test(key))return;
+ if(t.readings[Number(key.slice(-1))]==='−11:00'){
+  t.signed=true;delete t.missed;log('Copper Reach · Captain Strider signed my patrol timing strip.');
+ }else t.missed=true;
+ // Update just the slip. The spoken recollection keeps playing.
+ const card=ui.querySelector('[data-clock-card]');if(card)card.innerHTML=captainClockCard();
+ save();
 }
 function holdReturnPort(e){
  const s=p?.mission?.sunwardFlight;
@@ -222,6 +285,7 @@ function updateReturnShortcut(s,dt){
    flight.auto=null;flight.autoMode=null;flight.localCourse=null;flight.cruise=false;flight.charge=0;flight.engineKill=false;flight.throttle=0;
    buildSunwardFlight();objectiveId=focusId=returnFighters()[0].id;save();
   }
+  samplePatrolClock(s,dt);
   if(!s.patrolAnchor||s.calls.length||s.air)return;
   if(!s.hailed){s.hailed=true;s.calls.push('hail');shortcutRadio(s,0);save();return}
   if(!s.repeated){
@@ -239,13 +303,18 @@ function updateReturnShortcut(s,dt){
    return;
   }
   log(p.mission.firstShot?'Copper Reach · I opened fire during Kade’s challenge.':'Copper Reach · Three Directorate pilots ignored both calls and opened fire.');
+  if(Object.keys(s.clock?.readings||{}).length===3){
+   p.greyfinTrace={readings:crossingPilots.map((_,i)=>s.clock.readings[i])};
+   log('Copper Reach · I kept a strip of all three patrol clocks.');
+  }
+  delete s.clock;
   s.calls=['clear',...(s.deferred||[])];delete s.deferred;setReturnPhase('report');
   if(s.dockRequested){maneuver('goto',moon);flight.berthQueued=true}
   return;
  }
  if(s.phase==='report'){
   if(!s.inner&&dist(flight.pos,moon.pos)<=8000){
-   s.inner=true;s.calls.push(p.passageStatement==='read'?'manifest':'stones','link','captain');save();
+   s.inner=true;s.calls.push(...(p.passageStatement==='read'?['manifest']:['stones','copy']),'link','captain');save();
   }
   if(s.inner&&!s.air&&!s.calls.length&&kade&&dist(kade.pos,moon.pos)<=5000){
    if(!s.landing){s.landing=true;s.calls.push('land');shortcutRadio(s,0);save();return}
@@ -317,6 +386,7 @@ function returnLoss(e,playerCredit){
   delete s.poses[e.returnRole];
   if(step().kind==='returnPatrol'){
    s.phase='crossing';s.age=0;s.line=0;s.lost=[];s.poses={};delete s.hailOrigin;delete p.mission.firstShot;world=world.filter(q=>!q.returnRole);
+   delete s.clock;
    if(s.shortcut&&s.interceptPilot){
     restoreShortcutPilot(s.interceptPilot);
     Object.assign(s,{phase:'hails',calls:['contact'],wait:0,air:null,hailed:false,repeated:false,silence:null,patrolAnchor:null,manualCamera:false,outside:false,inner:false,landing:false,deferred:(s.interruptedAtContact||[]).slice()});
@@ -394,12 +464,20 @@ function returnCameraActive(){
 function returnCamera(chase){
  const s=sunwardFlight(),e=returnFighters()[0],{axis,side}=returnPorts();
  if(s.shortcut){
-  const kade=returnShip('kade'),basis=V.basis(s.patrolYaw,s.patrolPitch),response=s.hailed&&!s.repeated&&s.age>=8;
-  const eye=response?mountToWorld([-9,5,-34],e.pos,basis,1):mountToWorld([-7,4,-15],flight.pos,flight.direction,1);
-  const point=response?V.mix(e.pos,V.mix(kade?.pos||flight.pos,flight.pos,.35),.22):e.pos;
-  const destination=lookAt(eye,point,response ? .76 : .65);
-  const ending=s.air==='repeat'?smoothStep(clamp(s.wait/1.2,0,1)):1;
-  return blendCamera(chase,destination,smoothStep(clamp((s.age-4)/1.4,0,1))*ending);
+  // Cut between three moving cameras. Interpolating the eyes across the
+  // formation takes the camera straight through the lead ship.
+  const basis=V.basis(s.patrolYaw,s.patrolPitch);
+  const shot=(offset,aim,fov)=>lookAt(mountToWorld(offset,e.pos,basis,1),mountToWorld(aim,e.pos,basis,1),fov,basis[1]);
+  if(!s.hailed||s.age<8){
+   const t=smoothStep(clamp((s.age-4)/4,0,1));
+   return frameFlightGroup(shot([20-12*t,25,149-20*t],[0,0,5],.55),returnFighters());
+  }
+  if(!s.repeated){
+   const t=smoothStep(clamp((s.age-8)/7,0,1));
+   return frameFlightGroup(shot([23-14*t,7-2*t,25],[0,0,0],.69),[e]);
+  }
+  const t=smoothStep(clamp(1-s.wait/(shortcutSeconds.repeat+.3),0,1));
+  return frameFlightGroup(shot([-13+6*t,6,-32-5*t],[2,0,0],.78),[e]);
  }
  const eye=V.add(e.pos,V.add(V.mul(axis,20),V.add(V.mul(side,23-s.age*.36),[0,6,0])));
  return blendCamera(chase,lookAt(eye,e.pos,.86),smoothStep(clamp(s.age/2,0,1))*smoothStep(clamp((26-s.age)/2,0,1)));
@@ -441,8 +519,9 @@ function showCaptainTable(){
  }
  for(const next of keys.slice(i+1,i+3))Art.cache(captainArt(captainShots[next],portrait));
  ui.className='hearth-meeting captain-table dialogue-stage';
+ const clock=key==='correction'&&p.greyfinTrace?'<aside class="timing-strip" data-clock-card aria-live="polite">'+captainClockCard()+'</aside>':'';
  const actions=key==='offer'&&!p.striderReply?button('Keep my civilian frequency','captain:freedom','act primary')+button('Ask whose orders I would fly under','captain:duty','act'):button(i===keys.length-1?'Plot the cruiser rendezvous':'Continue','captain:next','act primary');
- ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Copper Reach</span><h1>Terraforming canteen</h1></div><nav>'+button('Concourse','dock:concourse','smallBtn')+button('Flight menu','pause','smallBtn')+'</nav></header>'+frame+'<section class="hearth-dialogue"><span class="eyebrow">'+esc(speaker)+'</span><p>'+esc(line)+'</p><div class="actions">'+actions+'</div></section>';
+ ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Copper Reach</span><h1>Terraforming canteen</h1></div><nav>'+button('Concourse','dock:concourse','smallBtn')+button('Flight menu','pause','smallBtn')+'</nav></header>'+frame+'<section class="hearth-dialogue"><span class="eyebrow">'+esc(speaker)+'</span><p>'+esc(line)+'</p>'+clock+'<div class="actions">'+actions+'</div></section>';
  ensurePadFocus();AudioDeck.speak(line,speaker);save();
 }
 function captainAction(key){
@@ -450,6 +529,7 @@ function captainAction(key){
  if(key==='open'){p.mission.captainLine??=-1;showCaptainTable();return}
  if(lastPortTab!=='captain')return;
  const m=p.mission,sequence=captainSequence(),i=m.captainLine||0;
+ if(sequence[i]==='correction'&&key.startsWith('clock-')){compareCaptainClock(key);return}
  if(sequence[i]==='offer'&&!p.striderReply){
   if(!['freedom','duty'].includes(key))return;p.striderReply=key;
  }else if(key!=='next')return;

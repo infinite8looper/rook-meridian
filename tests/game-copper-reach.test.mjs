@@ -345,9 +345,9 @@ test('the first Pale Reach relaunch intercepts any course at 6.5 km and sends Ka
  p.mission={source:'story',index:2,step:5,system:p.system,n:0,willardRevision:6,passage:{stationOrders:true}};
  spawnLocal();finishLaunch();let s=sunwardFlight(),lab=defenseStation(),moon=returnPorts().moon;
  const birth=dist(returnShip('kade').pos,passagePoint(-9463,0,50189))<.01&&s.air==='departure';
- const point=(body,n)=>V.add(body.pos,[0,n,0]);flight.pos=point(lab,6499);
+ const point=(body,n)=>V.add(body.pos,[0,n,0]);flight.pos=point(lab,6499);flight.vel=[0,0,0];
  const tick=()=>{updateRadio(.1);updateSunwardFlight(.1)};
- for(let i=0;i<800;i++)tick();const held=s.routeGiven&&s.phase==='crossing'&&p.heardFreightReceipt;
+ for(let i=0;i<800;i++)tick();const held=s.routeGiven&&s.phase==='crossing'&&p.heardFreightReceipt&&!s.calls.length&&!s.air;
  flight.pos=point(lab,6501);tick();const detected=s.phase==='hails'&&!returnFighters().length;
  for(let i=0;i<39;i++)tick();const unseen=!returnFighters().length;for(let i=0;i<3;i++)tick();
  const neutral=returnFighters().length===3&&returnFighters().every(e=>!isHostile(e))&&Math.abs(dist(s.patrolAnchor,s.hailOrigin)-400)<.01;

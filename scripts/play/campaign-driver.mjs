@@ -9,6 +9,7 @@
  *        [--ashby-question faces|windows] [--until-ashby-watch] [--weather-run] [--send-forecast]
  *        [--fenn-visit appeal|print] [--berth-inquiry] [--hearth-return] [--observe-witness]
  *        [--relay-clearance] [--copper-table accept|decline] [--sable-escort [--scan-iona] [--freight-desk read|listen]]
+ *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]]
  *        [--build DIRECTORY] [--audit] [--probe-gpu]
  *
  * THE RULE THIS FILE IS BUILT AROUND (run with --audit to print and self-check it):
@@ -60,6 +61,9 @@ const { values: opt } = parseArgs({ options: {
   'sable-escort': { type:'boolean',default:false },
   'scan-iona': { type:'boolean',default:false },
   'freight-desk': { type:'string' },
+  'challenge-patrol': { type:'boolean',default:false },
+  'listen-clocks': { type:'boolean',default:false },
+  'kade-return': { type:'string' },
   'skip-scenes': { type: 'boolean', default: false },
   'checkpoint-every-step': { type: 'boolean', default: false },
   audit: { type: 'boolean', default: false },
@@ -71,7 +75,10 @@ if(opt['fenn-visit']&&!['appeal','print'].includes(opt['fenn-visit']))throw Erro
 if(opt['copper-table']&&!['accept','decline'].includes(opt['copper-table']))throw Error('--copper-table accepts accept or decline');
 if(opt['scan-iona']&&!opt['sable-escort'])throw Error('--scan-iona requires --sable-escort');
 if(opt['freight-desk']&&(!opt['sable-escort']||!['read','listen'].includes(opt['freight-desk'])))throw Error('Use --sable-escort --freight-desk read|listen');
-const routes=['weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort'].filter(name=>opt[name]);
+if(opt['kade-return']&&!['freedom','duty'].includes(opt['kade-return']))throw Error('--kade-return accepts freedom or duty');
+if(opt['challenge-patrol']&&!opt['kade-return'])throw Error('--challenge-patrol requires --kade-return');
+if(opt['listen-clocks']&&!opt['kade-return'])throw Error('--listen-clocks requires --kade-return');
+const routes=['weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return'].filter(name=>opt[name]);
 if(routes.length>1)throw Error('Choose one flight at a time. Conflicting routes: '+routes.join(', '));
 if(!['opportunity','platforms','fighters'].includes(opt['depot-priority']))throw Error('--depot-priority accepts opportunity, platforms or fighters');
 const [W, H] = opt.viewport.split('x').map(Number);
@@ -114,6 +121,14 @@ const READS = Object.freeze({
      o.p.arrival=p.passageArrival;
      o.p.scanned=!!p.passageScanned;
      o.p.statement=p.passageStatement;
+     o.p.reply=p.striderReply;
+     o.p.firstShot=!!p.mission?.firstShot;
+     o.p.crossing=p.mission?.sunwardFlight?.phase;
+     o.p.crossingAge=p.mission?.sunwardFlight?.age;
+     o.p.secondHail=!!p.mission?.sunwardFlight?.repeated;
+     o.p.sampled=Object.keys(p.mission?.sunwardFlight?.clock?.readings||{}).length;
+     o.p.signed=!!p.greyfinTrace?.signed;
+     o.p.queued=!!flight?.berthQueued;
      if(p.mission?.passage){const leg=p.mission.passage;o.p.passage=leg.phase+'-'+leg.mark}
      if(p.mission){const st=step(),d=currentDef();o.m={source:p.mission.source,index:p.mission.index,step:p.mission.step,n:p.mission.n,customs:p.mission.customs?.phase,readings:Object.keys(p.mission.fieldSurvey?.readings||{}).length,system:p.mission.system,title:d&&d.title,number:d&&d.number,steps:d&&d.steps.length,kind:st&&st.kind,text:st&&st.text,count:st&&st.count,targetName:st&&st.targetName,landingBrief:p.mission.landingBrief||null}}
    }}catch(e){o.pilotError=String(e)}
@@ -414,6 +429,35 @@ async function main() {
       if(opt['send-forecast']&&(!s.p.post?.early||!s.p.post.arrived)){stopReason='Early forecast or Night Sort arrival missing';exitCode=2;break}
       stopReason='Weather archive delivered · Ashby invitation earned · '+s.p.letter;
       await shot('weather-receipt',s);break;
+    }
+    if(opt['kade-return']&&chapter===3){
+      const phase=s.p?.crossing;
+      let key;
+      if(s.mode==='flight'&&phase&&s.m?.kind==='returnPatrol'){
+        key='return-'+phase;
+        if(phase==='combat')key+='-'+s.hostiles;
+        if(phase==='hails'){
+          if(s.p.secondHail)key='second-hail';
+          else if(s.p.sampled===3)key='clock-strip';
+          else if(s.p.crossingAge>=9)key='lead-fighter';
+        }
+      }
+      if(s.mode==='station'&&s.p.port==='California Minor'){
+        if(s.m?.kind==='cruiserRun'){
+          if(s.p.reply!==opt['kade-return']||s.p.firstShot!==opt['challenge-patrol']||opt['listen-clocks']&&!s.p.signed)exitCode=2;
+          await shot('strider-rendezvous',s);stopReason='Strider · '+s.p.reply;break;
+        }
+        if(s.buttons.some(b=>b.action==='captain:freedom'))key='commission';
+        else if(s.buttons.some(b=>b.action==='captain:open'))key='canteen';
+        else if(s.p.signed)key='signed-strip';
+      }
+      if(key&&!checkpointed.has(key)&&await checkpoint(key)){
+        checkpointed.add(key);await shot(key,s);
+      }
+      if(s.radio&&phase&&phase!=='combat'){
+        const call=s.radio.speaker+' '+s.radio.line;
+        if(!checkpointed.has(call)){checkpointed.add(call);await shot(phase+'-'+s.radio.speaker,s)}
+      }
     }
     if(opt['sable-escort']&&chapter===3){
       const leg=s.p?.passage;

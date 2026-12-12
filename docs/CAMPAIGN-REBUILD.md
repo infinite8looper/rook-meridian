@@ -451,11 +451,32 @@ The station sends three patrol ships from its perimeter. Their leader flies to w
 
 The [return flight and captain’s introduction](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=5760s) show three Directorate counterparts on a crossing course. The escort issues two hails before they attack. The original captain knows the escort from earlier operations, asks the pilot to join the service, then meets the pilot with his cruisers beyond the moon. On the [relief flight](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=6180s), the station reports torpedo damage to its guard ship. At about 1:44:14 the squadron breaks formation, at 1:44:56 the captain asks the fighters to engage the gunboats, and at 1:45:11 he calls out the incoming bombers. The lab occupies a hollowed asteroid. Around 1:47:00–1:48:00 the captain discusses repairs, the escort pays the pilot and grants leave in space.
 
-Control clears Rook during the outward passage through the collar. Kade waits at the surveyed launch point. The shortcut leads to the moon’s landing ring. Crossing 6.5 km from the research station triggers contact on any heading. Four seconds later the three fighters appear 400 m to starboard in their original formation. The camera cuts from Rook’s side to the lead fighter, then back for Kade’s second call. Two seconds of silence separate the first call from the second. Taking the controls lets Rook open fire during the challenge. The same scanned ships become combatants and Kade remembers the first shot. Her post-battle approach begins inside 8 km of the moon. She breaks off for her own landing inside 5 km. [Original launch and patrol](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=5761s) · [Interception and landing triggers](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M03/m03.ini#L2214-L2399)
+Control clears Rook during the outward passage through the collar. Kade waits at the surveyed launch point. The shortcut leads to the moon’s landing ring. Crossing 6.5 km from the research station triggers contact on any heading. Four seconds later the three fighters appear 400 m to starboard in their original formation. The camera shows the three fighters head on, tracks the lead fighter, then looks back toward Rook during Kade’s second call. Two seconds of silence separate the first call from the second. Taking the controls lets Rook open fire during the challenge. The same scanned ships become combatants and Kade remembers the first shot. Her post-battle approach begins inside 8 km of the moon. She breaks off for her own landing inside 5 km. [Original launch and patrol](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=5761s) · [Interception and landing triggers](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M03/m03.ini#L2214-L2399)
 
 Opening fire changes Kade’s testimony. She takes Rook to meet Captain Strider on Copper Reach. The player decides how to answer his offer of a commission. The captain remembers the answer after the battle. Ward’s independent inquiry, Strider’s recall order and the distress transmission each occur on the next flight. Three physical cruisers divert around the moon and fly to the station with Rook.
 
 The research station has an asteroid shell, a recessed dock and surface machinery. On the surveyed chart the guard ship, three gunboats, nine fighters and the incoming three-bomber flight share one battle space. Older encounters that already deployed four bombers keep all four. The large ships have tracking batteries. Torpedoes travel to individual hulls and can be destroyed by beams or projectiles. Losing a supporting cruiser or the station guard reduces payment by 1,000 credits. Losing Greyfin or the pressure hull restores the approach checkpoint. After the damage report, Kade approaches the dock and the pilot is paid in space. The reward adjustments and ship handling are Rook Meridian tuning. Exact retail balance and a human-paced comparison across every branch remain open.
+
+### A clock on the wrong ship
+
+Kade thinks she gave Strider a bad fix. Strider remembers who caught the error. Give the pilot a chance to notice the same thing before either of them explains it. The strange reading raises a question about the patrol’s navigation source. It does not prove who sent the ships.
+
+* On the way out of Pale Reach, Kade acknowledges the signed manifest or the bridge recording before giving the course. Starting a long conversation too near the intercept can cut a sentence in half. The receiver now estimates the distance at the end of the next line and holds it for the return leg if necessary.
+* During the hails, select each call sign once. Each receiver lock requires two uninterrupted seconds within 700 m of that fighter. The clocks are passive and the patrol can still hear Kade. Leaving the broadcast puts the receiver on the **Sync** tab. A reload retains a partial reading. Combat closes the receiver. A retry after losing Kade clears the failed attempt.
+* Three readings earn a timing strip in the pilot log after combat. At the canteen, compare the offsets when Strider corrects Kade’s memory. A wrong comparison is reversible. Continue skips it. A match gets a dated signature. Check the opening of the next chapter on Hearth, where Kade puts down a casualty roll. Preserve the commission decision, who fired first and the signature independently.
+* The freight paths have different questions and answers. On the personal account path, Rook asks who else has a copy before Kade tells him. The short recording is the last question of the longer manifest take, extracted after 5.91 seconds. See `assets/voice-takes.json` for the parent recording.
+
+Use Node 22 and a fresh output directory. Start with an actual pilot after the freight desk. For example, on the development machine run
+
+```sh
+node scripts/play/campaign-driver.mjs --audit
+node scripts/play/campaign-driver.mjs --build /path/to/site --chapters 3 \
+  --from dist/review/dec12-copper31/checkpoints/last.json \
+  --kade-return duty --listen-clocks --checkpoint-every-step \
+  --gpu metal --max-minutes 8 --out dist/review/kade-duty
+```
+
+For the other receipt use run 30 and `--kade-return freedom`. Omit `--listen-clocks` to fly without the strip. Add `--challenge-patrol` to take the controls during identification. With both switches the pilot finishes the readings first. Use `checkpoints/lead-fighter.json` to replay a partial sample. Inspect the canteen transcript as well as the exit status. The driver checks the opening shot, requested signature and reply when the cruiser rendezvous becomes available.
 
 ### Copper Reach to the relief of Pale Reach
 

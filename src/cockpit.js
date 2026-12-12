@@ -583,7 +583,7 @@ function drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary
  const mounted=w>=1000&&h>=610&&w>=h&&deck.receiver&&!deck.receiver.hidden;
  if(mounted&&!deck.linkTab){
   deck.linkTab=document.createElement('button');
-  deck.linkTab.type='button';deck.linkTab.dataset.action='deckpage:link';deck.linkTab.textContent='Rell';
+  deck.linkTab.type='button';deck.linkTab.dataset.action='deckpage:link';deck.linkTab.textContent=patrolReceiver()?'Sync':'Rell';
   deck.starboard.querySelector('nav').appendChild(deck.linkTab);
   deck.starboard.querySelector('.deck-scroll').appendChild(deck.receiver);
   deck.beforeLink=deck.pages.starboard;deckPage('link');

@@ -28200,5 +28200,17 @@
     "reference_sha256": "15696e564ebc7b8c620b001600834d96779227cc198ecdf5a3a678c95aa2ee06",
     "reference_text": "Hang your coat on the other hook. That one still has a pencil tied to it from when the claims office used my counter after the fire.",
     "spoken_text": "President Ivers called Intelligence in over the admiral\u2019s death. Chancellor Vey says Concord should answer for it. The question I\u2019d ask at that meeting is how long they\u2019d had a file on the Vigil before the Isar came in."
+  },
+  "3efa91a5815c28c183ce.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1766767071,
+    "speaker": "Elias Rook",
+    "text": "Who else got a copy?",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark.",
+    "excerpt_of": "694eb9df7dc0aa912be4.mp3",
+    "excerpt_start_seconds": 5.91
   }
 }

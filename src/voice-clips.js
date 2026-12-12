@@ -2245,6 +2245,7 @@ Object.assign(VoiceBank.clips,{
   "Lane control\nIndependent escort, Pale Reach Control. You\u2019re clear to launch. Kade is waiting off the outer collar.": "assets/voices/0d2e2ce4313dce5a2f6b.mp3",
   "Kade\nThe custody entry says treason. He signed my flight papers last week. My name is in every file they took from his desk.": "assets/voices/f06a70e4a800e514882b.mp3",
   "Kade\nRook, they\u2019ve got me bracketed. Come back inside three kilometres. I need your guns here.": "assets/voices/e1b0d4868522fe29916a.mp3",
+  "Elias Rook\nWho else got a copy?": "assets/voices/3efa91a5815c28c183ce.mp3",
   "Elias Rook\nA border clerk, two freighters and now three foreign fighters. Somebody went to a lot of trouble for those stones.": "assets/voices/3ac86ef58addb0a50179.mp3",
   "Kade\nI tried to give my commander the convoy report. His desk says he was recalled to Hearth. The woman who drove him to the port says his hands were cuffed.": "assets/voices/c31ebdba36d71a9e6073.mp3",
   "Kade\nI called the three people who sat beside me in training. Two numbers are disconnected. On the third, a man answered and asked where I was calling from.": "assets/voices/8f84516fa6c299331949.mp3",

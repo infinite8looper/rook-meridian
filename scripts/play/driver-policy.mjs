@@ -25,6 +25,30 @@ export async function flightPolicy(ctx, s) {
     return;
   }
   st.transitKey = null;
+  if(ctx.opt['kade-return']&&s.m?.kind==='returnPatrol'){
+    if(s.p.crossing==='hails'){
+      if(ctx.opt['challenge-patrol']&&(!ctx.opt['listen-clocks']||s.p.sampled===3)){
+        const patrol=s.contacts.find(c=>c.mission&&c.id===f.objective&&c.name.startsWith('Directorate flight · '));
+        if(!patrol)return;
+        const helm=s.buttons.find(b=>b.action==='resumeflightview'&&b.hit);
+        if(helm)return deskControl(ctx,s,helm.action,'challenge');
+        if(patrol.id!==f.focus)return input.tap('KeyN','select the patrol');
+        return fight(ctx,s,[patrol]);
+      }
+      if(ctx.opt['listen-clocks']){
+        const pulse=s.buttons.find(b=>b.action?.startsWith('sync:')&&b.hit&&!b.disabled);
+        if(pulse&&every(st,'clockSample',400)&&await input.click(pulse,'sample clock'))ledger.event(s,'press',pulse.label+' ['+pulse.action+']');
+      }
+      return;
+    }
+    if(['crossing','report'].includes(s.p.crossing)){
+      await leaveCombat(ctx,s);
+      if(s.p.queued||!s.contacts.some(c=>c.id===f.objective&&c.name==='California Minor'))return;
+      if(f.focus!==f.objective)return input.tap('KeyN','select Copper Reach');
+      if(every(st,'requestMoon',2000))await input.tap('F3','request Copper Reach landing');
+      return;
+    }
+  }
   if(ctx.opt['scan-iona']&&!s.p.scanned&&s.p.passage?.startsWith('travel-')){
     const scan=s.buttons.find(b=>b.action==='carrierscan'&&b.hit&&!b.disabled);
     if(scan)return deskControl(ctx,s,scan.action,'manifest');
@@ -150,7 +174,8 @@ async function fight(ctx, s, hostiles) {
   const { input, state: st, say, shot, ledger, W, H } = ctx, f = s.f, nearest = hostiles[0];
   if (!st.combat) {
     st.combat = { since: Date.now() }; st.fightShot = Date.now();
-    say('CONTACT', hostiles.length, 'hostile ·', nearest.name, '(' + nearest.kind + ', ' + (nearest.faction || 'no faction') + ')', Math.round(nearest.d) + ' m'); shot('fight-first-contact', s); ledger.event(s, 'combat-start', hostiles.length + ' hostile, nearest ' + nearest.name + ' (' + nearest.kind + ', ' + (nearest.faction || 'no faction') + ') at ' + Math.round(nearest.d) + ' m');
+    const disposition=nearest.hostile?'hostile':'challenged';
+    say('CONTACT', hostiles.length, disposition+' ·', nearest.name, '(' + nearest.kind + ', ' + (nearest.faction || 'no faction') + ')', Math.round(nearest.d) + ' m'); shot('fight-first-contact', s); ledger.event(s, 'combat-start', hostiles.length + ' '+disposition+', nearest ' + nearest.name + ' (' + nearest.kind + ', ' + (nearest.faction || 'no faction') + ') at ' + Math.round(nearest.d) + ' m');
   } else if (every(st, 'fightShot', 12000)) shot('fight-mid', s);
   // Reserves, the way a pilot under fire uses them.
   if (s.p.shield < .25 * s.maxShield && s.p.bats > 0 && f.lastHitAgo < 6 && every(st, 'lastBat', 5000)) { await input.tap('KeyF', 'shield battery'); ledger.event(s, 'supply', 'shield battery at shield ' + Math.round(s.p.shield)); }
@@ -217,7 +242,7 @@ async function fight(ctx, s, hostiles) {
   const direction = aimVector.map(v => v / length);
   const along = c => c.local.reduce((sum, v, i) => sum + v * direction[i], 0);
   const blocked = s.contacts.find(c => {
-    if (!['traffic', 'escort', 'station'].includes(c.kind)||c.hostile&&hostiles.includes(c)) return false;
+    if (!['traffic', 'escort', 'station'].includes(c.kind)||c===focus||c.hostile&&hostiles.includes(c)) return false;
     const depth = along(c);
     if (depth <= 0 || depth - c.r > length) return false;
     return Math.hypot(...c.local.map((v, i) => v - direction[i] * depth)) < c.r + 6;
@@ -433,6 +458,13 @@ export async function dockedPolicy(ctx, s) {
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
   if(opt['berth-inquiry']&&s.mode==='station')return tugDesk(ctx,s);
   if(opt['hearth-return']&&s.page==='map')return deskControl(ctx,s,localPlotAction(ctx,s),'hearth');
+  if(opt['kade-return']&&s.mode==='station'){
+    const slow=opt['listen-clocks']&&s.buttons.find(b=>b.action?.startsWith('captain:clock-')&&b.label.includes('−11:00'));
+    const action=slow?slow.action:s.p.port==='Willard Research Station'?'launch':
+      s.dom.tab!=='captain'?'captain:open':
+      s.buttons.some(b=>b.action==='captain:freedom')?'captain:'+opt['kade-return']:'captain:next';
+    return deskControl(ctx,s,action,'strider');
+  }
   if(opt['sable-escort']&&s.mode==='station'&&s.p.port==='California Minor'){
     return deskControl(ctx,s,s.dom.tab==='borderBrief'?'borderlaunch':'launch','convoy');
   }
