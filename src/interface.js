@@ -58,6 +58,10 @@ function setStoryBackdrop(art){
  backdrop.style.backgroundImage=shade+',url("'+Art.url('art/'+art+'.webp')+'")';
  const camera=document.createElement('div');camera.className='story-camera';camera.style.backgroundImage=backdrop.style.backgroundImage;backdrop.appendChild(camera);
  if(art==='folio-network')lightFolioNetwork(camera);
+ if(art==='juniper-evacuation'){
+  camera.classList.add('evac-camera');
+  openPaintedRoomMotion(camera,art,shade,drawJuniperApron,true);
+ }
  if(art==='juniper-runway')openPaintedRoomMotion(camera,art,shade,drawJuniperRunway,true);
  if(art==='juniper-pump')openTerraceWater(camera,shade);
  if(art==='slate-noodle-counter'||art==='night-ferry-mess')openPaintedRoomMotion(camera,art,shade,drawSlateSteam);

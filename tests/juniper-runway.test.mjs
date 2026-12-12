@@ -2,6 +2,39 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {game} from '../scripts/play/seed-chapter.mjs';
 
+test('the apron jaws close before the lamp changes and the smoke clears the roof and crew',()=>{
+ const {run}=game();
+ assert.ok(run(`apronLatch(0).travel===0&&apronLatch(.5).travel>0&&apronLatch(.5).cam===0&&
+  apronLatch(.8).travel===1&&apronLatch(.8).cam>0&&!apronLatch(1.07).sealed&&apronLatch(1.08).sealed`));
+ assert.ok(run(`Array.from({length:35},(_,i)=>i).every(i=>{
+  for(let j=0;j<170;j++){
+   const {x,y,radius:r,opacity:a}=apronPlume(i,j/30);
+   if(!(x-r>=656&&x+r<=766&&y-r>=104&&y+r<=212&&a>=0&&a<=.21))return false;
+  }
+  return true;
+ })`));
+});
+
+test('the latch updates once with reduced motion and follows the viewport crop even with a shorter camera',()=>{
+ const {run}=game();
+ run(`const lamps=[],parts=[],gradient=()=>({addColorStop(){}});
+ document.createElement=()=>{
+  const g=new Proxy({createLinearGradient:gradient,createRadialGradient:gradient,
+    fill(){if(['#ffb344','#98ffe7'].includes(this.fillStyle))lamps.push(this.fillStyle)}},
+    {get:(o,k)=>o[k]||(()=>{})});
+  return {style:{},getContext:()=>g};
+ };
+ let portrait=true;globalThis.matchMedia=()=>({matches:portrait});
+ const scene={camera:{clientWidth:760,clientHeight:640},el:{style:{},appendChild:c=>parts.push(c)},frame:-1,t:0,still:true};
+ p.folioMounted=false;drawJuniperApron(scene,0);drawJuniperApron(scene,.1);`);
+ assert.equal(run('scene.el.style.left'),'72%');
+ assert.equal(run('lamps.join()'),'#ffb344');
+ run('portrait=false;p.folioMounted=true;drawJuniperApron(scene,.1);drawJuniperApron(scene,.1)');
+ assert.equal(run('scene.el.style.left'),'50%');
+ assert.equal(run('lamps.join()'),'#ffb344,#98ffe7');
+ assert.equal(run('parts.length'),9);
+});
+
 test('the glider flexes at both tips without sliding, reaching Kade or clipping the cart',()=>{
  const {run}=game();
  const poses=JSON.parse(run(`JSON.stringify(Array.from({length:300},(_,i)=>{

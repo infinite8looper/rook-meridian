@@ -181,3 +181,106 @@ function drawJuniperRunway(s,dt){
  glow(619,127,85,.53*pulse,'#cebfff');
  g.globalAlpha=1;
 }
+
+// A second plate at dusk. The core sits at (805,453), below Rook's hands.
+// The jaws slide along the copper rails, then the central cam turns over.
+function apronLatch(elapsed){
+ const ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+ return {travel:ease(elapsed/.74),cam:ease((elapsed-.65)/.43),sealed:elapsed>=1.08};
+}
+function apronGlow(g,x,y,r,color,alpha){
+ const gradient=g.createRadialGradient(x,y,0,x,y,r);
+ gradient.addColorStop(0,'#fff9e5');gradient.addColorStop(.22,color);gradient.addColorStop(1,color+'00');
+ g.save();g.globalCompositeOperation='screen';g.globalAlpha=alpha;
+ g.fillStyle=gradient;g.fillRect(x-r,y-r,2*r,2*r);g.restore();
+}
+function drawCoreLatch(g,t,elapsed){
+ const {travel,cam,sealed}=apronLatch(elapsed),{line,oval,metal}=runwayInk(g);
+ const brass=metal(447,16,['#442a20','#eaaf64','#74432a','#351f1a','#945c33','#e7b367','#412821']);
+ const steel=metal(450,9,['#d7cab7','#805e49','#231e22','#897569']);
+ apronGlow(g,805,454,42,sealed?'#53dbda':'#bc6afd',(.31+.12*Math.sin(t*4))*(1-.3*cam));
+ for(const side of [-1,1]){
+  g.save();g.translate(805,0);g.scale(side,1);
+  const x=30-27*travel;
+  line([[x,455],[40,455]],'#21161bd9',9);
+  line([[x,454],[40,454]],steel,6);
+  for(let i=x+2;i<39;i+=4)line([[i,451],[i,457]],'#41281b',.65);
+  line([[x-2,448],[x+7,448],[x+10,451],[x+10,457],[x+7,461],[x-2,461]],'#2a1717',1,brass);
+  oval(x+4,454,2.7,3,'#2c1813');oval(x+4,454,1.9,2.2,'#d89f60');
+  line([[x+3,455],[x+5,453]],'#35241b',1);
+  g.restore();
+ }
+ // Captive handle turns about the top trunnion and locks over the joint.
+ g.save();g.translate(805,419);g.scale(1,1.07);
+ g.rotate((1-cam)*.61);
+ line([[-4,0],[-2,26],[-6,33],[6,33],[2,26],[4,0]],'#261a17',1.3,metal(0,33,['#a1683c','#f6d597','#5b3927','#311e1c','#784b32','#efbb79']));
+ line([[-1,4],[-1,25]],'#33211e',1.6);
+ oval(0,31,3.7,3.7,'#231a1a');oval(0,31,2.3,2.3,sealed?'#98ffe7':'#ffb344');
+ g.restore();
+ line([[794,419],[816,419]],'#251718',9);
+ line([[794,418],[816,418]],metal(414,8,['#77553a','#f7c692','#553a2d','#251c1d']),6);
+ for(const x of [797,813])line([[x,414],[x,422]],'#c48953',2);
+ if(sealed)apronGlow(g,805,452,12,'#40efde',.82);
+}
+
+function apronPlume(i,t){
+ // Shear carries the smoke right as it rises, under the roof line. Dissolve
+ // before the smoke can reach the girder or the crew on either side.
+ const a=(t/5.6+i*.381966)%1,phase=i*47.3;
+ return {x:693+35*a+Math.sin(phase+4*a)*(3+11*a),y:193-71*a,
+  radius:3+12*a,opacity:.21*Math.sin(Math.PI*a)**1.35};
+}
+function drawJuniperApron(s,dt){
+ const {camera,el,still}=s,w=camera.clientWidth,h=camera.clientHeight;
+ // The portrait camera ends above the dialogue, so the camera itself
+ // can be wider than tall even when the viewport is portrait.
+ const portrait=globalThis.matchMedia?.('(max-aspect-ratio: 1/1)').matches??(w<=h);
+ const scale=Math.max(w/1672,h/941),focus=portrait?.72:.5;
+ if(s.w!==w||s.h!==h||s.focus!==focus){
+  s.focus=focus;
+  s.w=w;s.h=h;el.style.width=1672*scale+'px';el.style.height=941*scale+'px';
+  el.style.left=focus*100+'%';el.style.transform='translate('+(-focus*100)+'%,-50%)';
+ }
+ if(!s.patches){
+  s.patches=[];
+  const patch=(x,y,width,height,paint)=>{
+   const c=document.createElement('canvas');c.width=width*2;c.height=height*2;
+   c.style.cssText='position:absolute;left:'+x/11.2+'%;top:'+y/6.3+'%;width:'+width/11.2+'%;height:'+height/6.3+'%';
+   el.appendChild(c);
+   const g=c.getContext('2d');g.setTransform(2,0,0,2,-2*x,-2*y);
+   s.patches.push(t=>{g.clearRect(x,y,width,height);paint(g,t)});
+  };
+  s.closedAt=p.folioMounted?-2:null;
+  patch(746,402,119,105,(g,t)=>drawCoreLatch(g,t,s.closedAt==null?0:t-s.closedAt));
+  patch(656,104,110,108,(g,t)=>{
+   for(let i=0;i<35;i++){
+    const {x,y,radius,opacity}=apronPlume(i,t);
+    const puff=g.createRadialGradient(x,y,0,x,y,radius);
+    puff.addColorStop(0,i%3?'#192437':'#aab7c8');puff.addColorStop(1,'#23324600');
+    g.globalAlpha=opacity;g.fillStyle=puff;g.fillRect(x-radius,y-radius,radius*2,radius*2);
+   }
+   g.globalAlpha=1;
+   for(const x of [681,693,700])apronGlow(g,x,x===681?195:192,8+Math.sin(8*t+x), '#ff7131',.57+.24*Math.cos(5*t+x));
+  });
+  for(const [i,[x,y,r]] of [[667,21,34],[790,94,29],[874,141,24],[349,268,11],[702,303,11]].entries()){
+   const pulse=t=>.15+.62*Math.max(0,Math.cos(3.2*t-i*.5))**4;
+   patch(x-r,y-r,2*r,2*r,(g,t)=>apronGlow(g,x,y,r,'#ff3722',pulse(t)));
+   if(i<3)continue;
+   const end=i===4?387:354;
+   patch(x-8,y+24,16,end-y-24,(g,t)=>{
+    g.fillStyle='#ff9384';
+    for(let row=y+24;row<end;row+=1.3){
+     const noise=Math.sin(row*72);
+     g.globalAlpha=pulse(t)*(.32+.21*noise);
+     g.fillRect(x-3+Math.sin(row*7),row,6+noise*4,.86);
+    }
+    g.globalAlpha=1;
+   });
+  }
+ }
+ s.t+=dt;
+ if(p.folioMounted&&s.closedAt==null){s.closedAt=still?-2:s.t;s.frame=-1}
+ const frame=still?0:Math.floor(s.t*30);
+ if(frame===s.frame)return;
+ s.frame=frame;for(const paint of s.patches)paint(still?0:s.t);
+}
