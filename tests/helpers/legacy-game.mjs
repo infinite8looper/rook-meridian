@@ -25,7 +25,9 @@ export function game(withSaving=false,preferences=null){
  run(`AudioDeck={setSystem(){},speak(){},cue(){},stopVoice(){},setVolume(){},setMusic(){},setVoice(){},setVoiceFallback(){},isSpeaking(){return false}};
  showHUD=()=>{};updateHUD=()=>{};notify=()=>{};${withSaving?"":"save=()=>{};"}
  p=newPilot('free');spawnLocal();enterFlight();
- renderer={cam:{eye:[0,5,-15],basis:V.basis(),fov:1.05},lens:[1,.6],canvas:{},project(q){return {x:.5+q[0]/2000,y:.5-q[1]/2000,z:q[2]+15}},cache:new Map(),begin(c){this.cam=c},mesh(){},beam(){},glow(){},card(path,pos,width,angle,flip,intensity,additive){if(path===gammaHalo&&additive===true)return;if(!['0','1','2','3','core'].some(i=>path==='art/aster-cloud-'+i+'.webp'))throw Error('Unexpected world billboard '+path)},finish(){}};`);
+ renderer={cam:{eye:[0,5,-15],basis:V.basis(),fov:1.05},lens:[1,.6],canvas:{},project(q){return {x:.5+q[0]/2000,y:.5-q[1]/2000,z:q[2]+15}},cache:new Map(),begin(c){this.cam=c},mesh(){},beam(){},glow(){},card(path,pos,width,angle,flip,intensity,additive){if(path===gammaHalo&&additive===true)return;
+ if(/^golden-dust[/][012]$/.test(path)&&p?.mission?.goldenVisit?.room==='canyon'&&additive===false)return;
+ if(!['0','1','2','3','core'].some(i=>path==='art/aster-cloud-'+i+'.webp'))throw Error('Unexpected world billboard '+path)},finish(){}};`);
  return run;
 }
 export const finite='flight.pos.every(Number.isFinite)&&flight.vel.every(Number.isFinite)&&Number.isFinite(flight.speed)';

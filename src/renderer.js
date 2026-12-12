@@ -427,9 +427,22 @@ class SpaceRenderer{
     vec3 p=loc*materialScale+vec3(.14*sin(loc.z*.32),.11*sin(loc.x*.72+loc.z*.51),0.);
     vec3 grain=detail(p*1.34,nn),bedding=detail(p*.32+vec3(.37,.09,.62),nn);
     vec3 stone=mix(grain,bedding,.41);
-    float sky=.52+.22*nn.y+.40*max(dot(nn,normalize(vec3(-.79,.38,-.48))),0.);
-    vec3 surface=mix(col*.72,mix(stone,col,.19),hasTex)*sky;
-    result=mix(surface,vec3(.70,.49,.37),.63*(1.-exp(-.0015*length(fromEye))));
+    float range=length(fromEye);
+    vec3 sun=normalize(vec3(-.79,.38,.48));
+    float high=dot(grain,vec3(.34,.49,.17));
+    float relief=dot(grain-detail(p*1.34+sun*.033,nn),vec3(.34,.49,.17))*hasTex;
+    float sky=.38+.24*nn.y+.67*max(0.,dot(nn,sun)+.62*relief);
+    vec3 surface=mix(col*.72,mix(stone,col,.23),hasTex)*sky;
+    // A pale seam of silt meanders along the bed, with a narrow bank of
+    // damp red gravel. Only the terrain reaches these local elevations.
+    if(materialScale>.9 && loc.y<-.32){
+     float channel=abs(loc.x-1.3*sin(loc.z/9.)-.91*sin(loc.z*.57)-.46*sin(loc.z*1.53)+.6*(high-.4));
+     float silt=1.-smoothstep(.18,.25,channel);
+     surface*=1.-.21*(1.-smoothstep(.27,.46,channel));
+     surface+=vec3(.27,.20,.135)*silt*max(0.,nn.y);
+    }
+    float haze=(1.-exp(-.0019*range))*(.72+.15*exp(-abs(loc.y)*.59));
+    result=mix(surface,mix(vec3(.95,.64,.43),vec3(.80,.52,.43),smoothstep(160.,1400.,range)),haze);
    }
    else if(mode==2){result=tint;}
    else if(mode==11||mode==24){

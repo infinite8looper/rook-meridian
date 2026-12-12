@@ -1311,3 +1311,20 @@ for(const give of [false,true])test('Golden Anchor remembers the copy Rook '+(gi
  assert.equal(run('copy.mesh.p.length>original.mesh.p.length&&copy.key!==original.key'),give);
  assert.match(run('memo'),give?/Six pencil marks/:/pocket/);
 });
+
+test('Golden Anchor dust drifts across the cut and each jet lifts grit only near the deck',()=>{
+ const run=game();
+ run(`const gusts=(time,...hulls)=>{
+  const sheets=[];
+  goldenDust({card(path,pos,width,angle,flip,alpha,add,axes){
+   if(!/^golden-dust[/][012]$/.test(path)||add||!pos.every(Number.isFinite)||!(alpha>=0&&alpha<=1)||!(V.len(axes[1])<.3))throw Error('Invalid dust sheet');
+   sheets.push({pos,width});
+  }},{eye:[0,10,750],basis:V.basis()},time,hulls);
+  return sheets;
+ };
+ const ground={pos:[-5,2,895],clearance:2,wash:1},wind=gusts(1),shift=gusts(1.25);
+ const jets=(...craft)=>gusts(1,...craft).filter(s=>s.width<20);`);
+ assert.ok(run('wind.length>0&&wind.some((s,i)=>s.pos[0]<shift[i].pos[0])'));
+ assert.equal(run('jets({...ground,wash:0},{...ground,pos:[13,22,850]}).length'),0);
+ assert.ok(run('jets(ground).length>0&&jets(ground,{...ground,pos:[13,2,895]}).length===2*jets(ground).length'));
+});
