@@ -280,6 +280,7 @@ function surveyDeskReady(){
 }
 function surveyDeskBody(){
  const m=p.mission,s=m.fieldSurvey,clock=m.def.kind==='Survey';
+ if(m.def.tideBoard)return tideBoardDesk(m);
  if(m.def.noonCopies)return noonCopyDesk(m);
  if(m.def.paleSearch)return paleSearchDesk();
  if(m.def.berthInquiry)return berthInquiryDesk(s);
@@ -293,6 +294,7 @@ function surveyDeskBody(){
 function surveyHandoff(action){
  if(mode!=='station'||lastPortTab!=='dispatch'||!surveyDeskReady())return;
  const m=p.mission,clock=m.def.kind==='Survey';
+ if(m.def.tideBoard)return tideBoardHandoff(m,action);
  if(m.def.noonCopies)return noonCopyHandoff(m,action);
  if(m.def.paleSearch)return paleSearchHandoff(action);
  if(m.def.berthInquiry&&action!=='ask'){
@@ -420,4 +422,62 @@ function noonCopyHandoff(m,key){
  if(copy.received-copy.delay===-3)s.personal=key;
  else s.rejected=key;
  stationPage('dispatch');save();
+}
+
+// The ferry crosses two shallows twenty minutes apart. Read the near end
+// at departure and the far end one row later on the recovered strip.
+function tideBoardJob(){
+ if(p.slot!=='classic'||!p.metHasumi||p.tideBook||p.mission||p.system!=='Kyushu'||p.port!=='Kyushu')return null;
+ const fieldSeed='Azure Coast/tide/'+p.hullRegistry,rand=seeded(fieldSeed);
+ const peak=1+Math.floor(rand()*3),start=5+Math.floor(rand()*3);
+ const tideBoard=Array.from({length:6},(_,i)=>{
+  const height=()=>Math.max(12,27-4*Math.abs(i-peak-.5)+Math.floor(rand()*3)-1);
+  return {time:'0'+(start+Math.floor(i/3))+':'+['00','20','40'][i%3],west:height(),east:height()};
+ });
+ const steps=fieldSurveySteps(false).map(({kind,phase,text})=>({kind,phase,text,system:p.system}));
+ steps[0].text='Scan the time standard above the ferry channel.';
+ steps[1].text='Scan both repeaters to find which tide board is losing time.';
+ steps.push({kind:'dock',fieldHandoff:true,system:p.system,targetName:p.port,text:'Take the recorder to Azure Coast. Find a crossing for the school ferry at Dispatch.'});
+ return {title:'The shallow crossing',kind:'Survey',employer:portOwner(p.port),system:p.system,
+  rankRequired:13,reward:7200,tideBoard,fieldSeed,steps,
+  brief:'Neri · Ferry office · “The school boat ran aground on Monday. I had to carry sixteen children over the mud in their good shoes. The boards on the approach lane disagree. Bring me the bad clock’s recorder and help me get them across tomorrow.” Reserve one cargo unit.'};
+}
+function tideBoardDesk(m){
+ const s=m.fieldSurvey,rows=m.def.tideBoard;
+ const header='<article class="leftcard section"><span class="eyebrow">Azure Coast / Ferry office</span><h2>'+esc(m.def.title)+'</h2>';
+ if(s.sailing!=null)return header+'<p>'+rows[s.sailing].time+' · Neri slips the sailing card into the rack. “Turn it over. See the little pencil boat? Captain Kade used to draw one on every card her father checked. Always put herself at the wheel.”</p>'+
+  '<p>The new cards go up tonight. Neri holds out the old one.</p><div class="actions">'+
+  button('Send it to Kade · '+num(m.def.reward)+' cr','surveyhandoff:kade','act primary')+
+  button('Leave it on the school boat · '+num(m.def.reward)+' cr','surveyhandoff:boat')+'</div></article>';
+ const hint=s.missed==null?'':rows[s.missed].west<24?'The west ramp is too shallow at departure.':'Check the east ramp twenty minutes later. The boat would ground on arrival.';
+ return header+'<p>Corrected strip from the '+s.faulty+' recorder. The ferry needs at least 2.4 m at both ramps. Leave west and land east 20 minutes later. Which departure clears both?</p>'+
+  (hint?'<p role="status">'+hint+'</p>':'')+
+  rows.map((row,i)=>'<div class="equiprow"><b>'+row.time+'</b><span>West '+(row.west/10).toFixed(1)+' m · East '+(row.east/10).toFixed(1)+' m</span>'+
+    (i===rows.length-1?'End of strip':button('Sail '+row.time,'surveyhandoff:sail'+i,'smallBtn'))+'</div>').join('')+'</article>';
+}
+function tideBoardHandoff(m,key){
+ if(p.tideBook)return;
+ const s=m.fieldSurvey,rows=m.def.tideBoard;
+ if(s.sailing==null){
+  const i=rows.findIndex((row,n)=>key==='sail'+n);
+  if(i<0||!rows[i+1])return;
+  if(rows[i].west<24||rows[i+1].east<24)s.missed=i;
+  else s.sailing=i;
+  stationPage('dispatch');save();return;
+ }
+ if(!['kade','boat'].includes(key))return;
+ const time=rows[s.sailing].time;
+ const line=key==='boat'?'I’ll put it under the glass by the wheel. They take turns up there, two children a day.':
+  'I put it in the captain’s pigeonhole. Funny how I still think of that as her father’s box.';
+ p.tideBook={time,card:key,relay:s.faulty};
+ p.lastFieldReport={system:p.system,port:p.port,title:m.def.title,reward:m.def.reward,speaker:'Neri',line};
+ log('School ferry · '+time+' from the west ramp. '+line);progressStage();
+}
+function tideLetterWaiting(){
+ return p.tideBook&&!p.tideBook.letter&&p.system==='New Tokyo'&&p.port==='Shinagawa Station';
+}
+function tideLetter(){
+ return p.tideBook.card==='boat'?
+  'Neri · “Sixteen dry pairs of shoes. There’s a second boat on the card now. Little Toma drew a tug alongside in case she ever needs a tow.”':
+  'Kade · “You see the funny little mark under the hull? Dad put that there. I’d drawn the ferry all the way across and forgotten to put the water in.”';
 }

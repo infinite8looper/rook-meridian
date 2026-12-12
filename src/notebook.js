@@ -435,6 +435,11 @@ function observationNote(e){
   const order=p.quayBreakfast;
   return home+(order?' '+order.note:'')+(order?.reply?' A note from Tobin came through at the next port. “'+order.reply+'”':'');
  }
+ if(e.type==='planet'&&e.system==='Kyushu'&&e.name==='Kyushu'&&p.metHasumi){
+  const note='Kade learned to read the tide boards from orbit. Her father used to make her find their island before he’d point it out.';
+  const t=p.tideBook;if(!t)return note;
+  return note+' We put the school ferry back on the '+t.time+' sailing. '+(t.card==='boat'?'I left her drawing at the wheel.':'I sent the old sailing card to Kade.')+(t.letter?' '+t.letter:'');
+ }
  if(e.type==='planet')return 'I logged a '+(e.texture||'terran')+' surface. When I come back, I need the orbital ring on my scope before I start down.';
  if(isLanternNotebookEntry(e)){
   const course=p.lanternAcknowledged? 'I counted '+p.lanternAcknowledged+' flashes from the hoist bridge and gave her one back. She held her lamp steady for a moment. The collar is below the tower, between the service galleries.':

@@ -379,7 +379,7 @@ export async function flightPolicy(ctx, s) {
     const orders=s.buttons.find(b=>b.hit&&b.action==='deckpage:orders'&&b.pressed==='false');
     if(orders)return deskControl(ctx,s,orders.action,'manifest');
   }
-  if(ctx.opt['berth-inquiry']||ctx.opt['pale-work']){
+  if(ctx.opt['berth-inquiry']||ctx.opt['pale-work']||ctx.opt['tide-board']){
     if(ctx.opt['berth-inquiry']&&s.p?.fenn?.inquiry&&!s.m)return;
     if(s.m?.kind==='fieldSurvey'&&await checkClocks(ctx,s))return;
   }
@@ -1200,6 +1200,18 @@ export async function dockedPolicy(ctx, s) {
     if(!notice)throw Error('No sorting office on this visit');
     if(notice.pressed!=='true')return press(notice.action);
     return press(s.buttons.find(b=>b.action?.startsWith('takeposting:'))?.action);
+  }
+  if(opt['tide-board']&&s.mode==='station'){
+    const press=action=>deskControl(ctx,s,action,'ferry');
+    if(s.m&&s.m.kind!=='dock')return press('launch');
+    if(s.dom.tab!=='dispatch')return press('dock:dispatch');
+    if(!s.m)return press(s.buttons.find(b=>b.offer?.includes('The shallow crossing'))?.action);
+    const card='surveyhandoff:'+opt['tide-board'];
+    if(s.buttons.some(b=>b.action===card))return press(card);
+    const rows=[...s.dom.text.matchAll(/West ([\d.]+) m · East ([\d.]+) m/g)];
+    const i=rows.findIndex((row,n)=>Number(row[1])>=2.4&&Number(rows[n+1]?.[2])>=2.4);
+    if(i<0)throw Error('No school ferry crossing clears both ramps on the printed strip');
+    return press('surveyhandoff:sail'+i);
   }
   if(opt['noon-copy']&&s.mode==='station'){
     const press=action=>deskControl(ctx,s,action,'noon');
