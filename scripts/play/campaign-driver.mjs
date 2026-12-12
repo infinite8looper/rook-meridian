@@ -9,7 +9,7 @@
  *        [--ashby-question faces|windows] [--until-ashby-watch] [--weather-run] [--send-forecast]
  *        [--fenn-visit appeal|print] [--berth-inquiry] [--hearth-return] [--observe-witness]
  *        [--relay-clearance] [--copper-table accept|decline] [--sable-escort [--scan-iona] [--freight-desk read|listen]]
- *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion]
+ *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]]
  *        [--build DIRECTORY] [--audit] [--probe-gpu]
  *
  * THE RULE THIS FILE IS BUILT AROUND (run with --audit to print and self-check it):
@@ -61,6 +61,8 @@ const { values: opt } = parseArgs({ options: {
   'sable-escort': { type:'boolean',default:false },
   'scan-iona': { type:'boolean',default:false },
   'freight-desk': { type:'string' },
+  'pale-relief': { type:'string' },
+  'watch-copy': { type:'string' },
   'until-pale-diversion': { type:'boolean',default:false },
   'challenge-patrol': { type:'boolean',default:false },
   'listen-clocks': { type:'boolean',default:false },
@@ -79,7 +81,9 @@ if(opt['freight-desk']&&(!opt['sable-escort']||!['read','listen'].includes(opt['
 if(opt['kade-return']&&!['freedom','duty'].includes(opt['kade-return']))throw Error('--kade-return accepts freedom or duty');
 if(opt['challenge-patrol']&&!opt['kade-return'])throw Error('--challenge-patrol requires --kade-return');
 if(opt['listen-clocks']&&!opt['kade-return'])throw Error('--listen-clocks requires --kade-return');
-const routes=['weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion'].filter(name=>opt[name]);
+if(opt['pale-relief']&&!['wing','ahead'].includes(opt['pale-relief']))throw Error('--pale-relief accepts wing or ahead');
+if(opt['watch-copy']&&(!opt['pale-relief']||!['control','yard'].includes(opt['watch-copy'])))throw Error('Use --pale-relief with --watch-copy control|yard');
+const routes=['weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief'].filter(name=>opt[name]);
 if(routes.length>1)throw Error('Choose one flight at a time. Conflicting routes: '+routes.join(', '));
 if(!['opportunity','platforms','fighters'].includes(opt['depot-priority']))throw Error('--depot-priority accepts opportunity, platforms or fighters');
 const [W, H] = opt.viewport.split('x').map(Number);
@@ -123,6 +127,14 @@ const READS = Object.freeze({
      o.p.scanned=!!p.passageScanned;
      o.p.statement=p.passageStatement;
      o.p.reply=p.striderReply;
+     o.p.rescue=p.researchRescue;
+     o.p.watch=p.paleWatch?.copy;
+     if(p.mission?.sunwardFlight?.squadron){
+       const wing=p.mission.sunwardFlight,d=p.mission.defense;
+       o.p.relief={leg:wing.squadron.leg,phase:d?.phase,flag:d?.flagOnScene,bombers:d?.bombers,
+         torpedoes:d?.torpedoes?.length,hull:d?.hull,loss:d?.commandLoss?.name,
+         lost:[...wing.lost,...(d?.lost||[])]};
+     }
      o.p.firstShot=!!p.mission?.firstShot;
      o.p.crossing=p.mission?.sunwardFlight?.phase;
      o.p.crossingAge=p.mission?.sunwardFlight?.age;
@@ -161,7 +173,7 @@ const READS = Object.freeze({
        return {offer:b.dataset.action?.startsWith('job:')?b.closest('article')?.textContent:null,action:b.dataset.action||null,dmode:b.dataset.mode||null,label:(b.textContent||'').trim().slice(0,80),cls:b.className,disabled:b.disabled,pressed:b.getAttribute('aria-pressed'),x:r.x,y:r.y,w:r.w,h:r.h,hit:!!hit&&(hit===b||b.contains(hit)),
          zone:b.closest('.actions')?'actions':b.closest('nav,.tabs,.viewhead,.hearth-top,.hudtop,.util')?'nav':b.closest('.panelFoot')?'foot':'body'}});
      const text=s=>{const e=document.querySelector(s);return e?[...e.childNodes].map(n=>(n.textContent||'').trim()).filter(Boolean).join(' · '):null};
-     const panel=ui.querySelector('.panelmain');
+     const panel=ui.querySelector(page==='contacts'?'.contact-returns':'.panelmain');
      if(panel)o.panel=rect(panel);
      o.dom={objective:text('#objectivebox'),toast:document.querySelector('#toast.show')?text('#toast'):null,h1:text('#ui h1'),eyebrow:text('#ui .eyebrow'),
        text:mode==='flight'?'':(ui.innerText||'').replace(/\\s+/g,' ').trim().slice(0,1500),tab:typeof lastPortTab==='string'?lastPortTab:null,backdrop:typeof storyBackdrop==='string'?storyBackdrop:null};
@@ -360,9 +372,16 @@ async function main() {
     if (pilot.slot !== 'classic') throw Error('--from must be a story campaign pilot (slot classic)');
     if(opt['weather-run']&&(pilot.ashbyInvited||pilot.hearthPost?.filed||!pilot.mission&&pilot.port!=='Manhattan'||pilot.chapter!==1||pilot.system!=='New York'||pilot.mission&&pilot.mission.def?.kind!=='Recon sweep'||!pilot.kestrelTable?.delivery))
       throw Error('--weather-run requires a Kestrel handover or its in-progress weather survey');
+    if(opt['pale-relief']){
+      const active=pilot.chapter===2&&pilot.mission?.sunwardFlight?.phase==='relief';
+      const returning=pilot.chapter===3&&pilot.researchRescue&&!pilot.mission&&(!pilot.port||pilot.port==='Willard Research Station');
+      if(pilot.system!=='California'||!active&&!returning)throw Error('Start at the relief diversion, in battle or returning to Pale Reach');
+      if(returning&&opt['watch-copy']&&!pilot.paleWatch)throw Error('Restore an earlier report to record this watch');
+    }
     saveJson = JSON.stringify(pilot);
   }
   if(opt['send-forecast']&&!opt['weather-run'])throw Error('Use --weather-run with --send-forecast');
+  if(opt['pale-relief']&&!saveJson)throw Error('Use --from with --pale-relief');
   if(opt['weather-run']&&!saveJson)throw Error('Use --from with --weather-run');
   const game = await openGame(gpu, url, saveJson);
   const rendererName = await game.read('gpu');
@@ -430,6 +449,34 @@ async function main() {
       if(opt['send-forecast']&&(!s.p.post?.early||!s.p.post.arrived)){stopReason='Early forecast or Night Sort arrival missing';exitCode=2;break}
       stopReason='Weather archive delivered · Ashby invitation earned · '+s.p.letter;
       await shot('weather-receipt',s);break;
+    }
+    if(opt['pale-relief']&&s.p?.rescue&&s.mode==='station'){
+      if(s.p.port!=='Willard Research Station')throw Error('Wrong repair berth');
+      const repair=s.buttons.find(b=>b.action==='supply:repair');
+      const damage=s.buttons.filter(b=>/^(repairgun:|repairlauncher:|thruster:repair\/)/.test(b.action));
+      if(damage.some(b=>b.disabled))throw Error('Cannot afford equipment repairs');
+      if(repair?.disabled&&!damage.length){
+        if(opt['watch-copy']&&s.p.watch!==opt['watch-copy'])throw Error('Missing relief register copy');
+        if(repair.label!=='Intact'||s.p.hull<s.maxHull)throw Error('Repairs unavailable');
+        await checkpoint('serviced');await shot('pale-serviced',s);
+        stopReason='Pale Reach repair deck · '+s.p.rescue+' · '+s.p.credits+' cr';break;
+      }
+    }
+    if(opt['pale-relief']&&chapter===3&&s.mode==='flight'){
+      const d=s.p.relief;
+      if(!d)throw Error('Start with the diverted cruiser squadron');
+      const marks=[s.m.kind==='cruiserRun'&&'leg-'+d.leg,d.phase!=='secured'&&d.phase,d.flag&&d.phase==='battle'&&'flagship',d.bombers&&d.phase==='battle'&&'bombers',
+        d.torpedoes&&'torpedo',d.loss&&'command-loss',s.m.kind==='standDown'&&'report',s.p.queued&&'berth-queued'];
+      for(const mark of marks){
+        if(!mark||checkpointed.has(mark))continue;
+        if(await checkpoint(mark)){
+          checkpointed.add(mark);await shot('pale-'+mark,s);
+          ledger.event(s,'relief',mark+' '+JSON.stringify(d));
+        }
+      }
+      if(s.radio&&!checkpointed.has(s.radio.line)){
+        checkpointed.add(s.radio.line);await shot('pale-'+s.radio.speaker,s);
+      }
     }
     if(opt['until-pale-diversion']&&chapter===3&&s.mode==='flight'){
       if(s.m?.kind!=='cruiserRun')throw Error('Start at Strider’s cruiser rendezvous');

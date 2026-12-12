@@ -25,7 +25,22 @@ export async function flightPolicy(ctx, s) {
     return;
   }
   st.transitKey = null;
-  if(ctx.opt['until-pale-diversion']&&s.m?.kind==='cruiserRun')return navigate(ctx,s);
+  if(ctx.opt['pale-relief']&&((ctx.opt['pale-relief']==='ahead'&&s.m?.kind==='cruiserRun')||(s.p.rescue&&!s.m))){
+    const port=s.contacts.find(c=>c.name==='Willard Research Station');
+    if(!port)throw Error('No Pale Reach contact');
+    if(f.auto===port.id||f.dockingWait!=null)return;
+    if(every(st,'openLab',2000))await input.tap('KeyL','open station contacts');
+    return;
+  }
+  if(ctx.opt['pale-relief']&&s.m?.kind==='standDown'){
+    await leaveCombat(ctx,s);
+    if(s.p.queued)return;
+    if(!s.contacts.some(c=>c.id===f.objective&&c.kind==='station'))return;
+    if(f.focus!==f.objective)return input.tap('KeyN','select Pale Reach');
+    if(every(st,'requestLab',2000))await input.tap('F3','request a repair berth');
+    return;
+  }
+  if((ctx.opt['until-pale-diversion']||ctx.opt['pale-relief'])&&s.m?.kind==='cruiserRun')return navigate(ctx,s);
   if(ctx.opt['kade-return']&&s.m?.kind==='returnPatrol'){
     if(s.p.crossing==='hails'){
       if(ctx.opt['challenge-patrol']&&(!ctx.opt['listen-clocks']||s.p.sampled===3)){
@@ -116,7 +131,7 @@ export async function flightPolicy(ctx, s) {
   // Ashby patrol is responsible for civilian traffic as well as its own
   // section. The patrol ships lose their mission flag after handoff.
   const protectedTraffic = c=>s.m?.source==='story'&&s.m.index===1&&c.kind==='traffic';
-  const turned = s.contacts.filter(c => c.hostile && (c.mission||protectedTraffic(c)) && c.kind !== 'enemy'&&!resisting(c));
+  const turned = s.contacts.filter(c => c.hostile && (c.mission||protectedTraffic(c)) && !['enemy','torpedo'].includes(c.kind)&&!resisting(c));
   for (const c of turned) if (!(st.turned ??= new Set()).has(c.name)) { st.turned.add(c.name); ledger.anomaly(s, 'ally-turned-hostile', c.name + ' (' + c.kind + ') is reading hostile at ' + Math.round(c.d) + ' m; the driver will not engage it'); }
   // The same friendly that turned under stray fire keeps its identity after
   // being released from mission duty. Do not pursue it away from the berth.
@@ -195,7 +210,11 @@ async function fight(ctx, s, hostiles) {
   const defend=s.m?.customs==='defend'&&marked&&
     (/is hitting the/.test(s.dom.objective)||firstRed?.kind!=='enemy');
   const convoy=ctx.opt['sable-escort']&&s.p.passage==='fight-4'&&marked;
-  const pilotTarget = convoy&&focus?.mission&&focus.d<550?focus:
+  // R prioritizes marked ships over nearby unmarked contacts. Keep the
+  // bomber lock instead of requesting the same target on every tick.
+  const relief=ctx.opt['pale-relief']&&s.m?.kind==='stationDefense';
+  const incoming=relief&&nearest.kind==='torpedo'&&nearest.d<=f.gunRange;
+  const pilotTarget = incoming?nearest:relief&&(marked||focus)?marked||focus:convoy&&focus?.mission&&focus.d<550?focus:
     convoy||defend?marked:
     order==='platforms' && battery(marked) ? marked :
     order==='fighters' && hostiles.some(c=>fighter(c)&&c.d<1500) ? (fighter(focus)&&focus.d<1500?focus:hostiles.find(c=>fighter(c)&&c.d<1500)) : null;
@@ -458,6 +477,26 @@ export async function dockedPolicy(ctx, s) {
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
   if(opt['berth-inquiry']&&s.mode==='station')return tugDesk(ctx,s);
+  if(opt['pale-relief']&&s.page==='contacts'){
+    const selected=s.buttons.some(b=>b.action==='contactband:Solars'&&b.pressed==='true');
+    if(!selected)return deskControl(ctx,s,'contactband:Solars','lab');
+    const lab=s.buttons.find(b=>b.action?.startsWith('contact:')&&/Pale Reach|Willard Research/.test(b.label));
+    if(!lab)throw Error('No research station in solar returns');
+    const command=(s.p.rescue?'contactdock:':'goto:')+lab.action.split(':')[1];
+    return deskControl(ctx,s,s.buttons.some(b=>b.action===command)?command:lab.action,'lab');
+  }
+  if(opt['pale-relief']&&s.p?.rescue&&s.mode==='station'){
+    if(opt['watch-copy']&&!s.p.watch){
+      const action=s.dom.tab==='paleWatch'?'palecopy:'+opt['watch-copy']:'dock:paleWatch';
+      return deskControl(ctx,s,action,'lab');
+    }
+    const repair=s.buttons.find(b=>b.action==='supply:repair');
+    if(!repair)return deskControl(ctx,s,'service','lab');
+    if(!repair.disabled)return deskControl(ctx,s,repair.action,'lab');
+    const worn=s.buttons.find(b=>/^(repairgun:|repairlauncher:|thruster:repair\/)/.test(b.action));
+    if(worn)return deskControl(ctx,s,worn.action,'lab');
+    return;
+  }
   if(opt['hearth-return']&&s.page==='map')return deskControl(ctx,s,localPlotAction(ctx,s),'hearth');
   if(opt['until-pale-diversion']&&s.mode==='station'){
     if(s.m?.kind!=='cruiserRun')throw Error('Start after the canteen meeting');
