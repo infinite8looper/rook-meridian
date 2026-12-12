@@ -932,9 +932,14 @@ export async function dockedPolicy(ctx, s) {
     if(!s.audio?.speaking)return press('recoveryhandoff:deliver');
     return;
   }
-  if((opt['quay-log']||archive||exhibit)&&(s.mode==='station'||s.page==='log'))return deskControl(ctx,s,s.page==='log'?'notebook':'log','journal');
-  if((opt['quay-log']||archive||exhibit)&&s.page==='notebook'){
-    const home=!!st.readReceipt,group=archive?'station':home?'planet':'artifact',entry=exhibit?'Night shift pay tokens':archive?'Cobalt Crossing Station':home?'Greyhaven':'Golden Anchor research panels';
+  const proof=opt['quill-proof'];
+  if(proof&&s.mode==='station'&&!s.p.quill.agreed){
+    if(s.buttons.some(b=>b.action==='bell:print'))return deskControl(ctx,s,'bell:'+proof,'Quill');
+    return;
+  }
+  if((opt['quay-log']||archive||exhibit||proof)&&(s.mode==='station'||s.page==='log'))return deskControl(ctx,s,s.page==='log'?'notebook':'log','journal');
+  if((opt['quay-log']||archive||exhibit||proof)&&s.page==='notebook'){
+    const home=!!st.readReceipt,group=archive||proof?'station':home?'planet':'artifact',entry=proof?'Bellwether Mine':exhibit?'Night shift pay tokens':archive?'Cobalt Crossing Station':home?'Greyhaven':'Golden Anchor research panels';
     const tab=s.buttons.find(b=>b.action==='bookgroup:'+group);
     if(!tab?.cls.includes('active'))return deskControl(ctx,s,'bookgroup:'+group,'journal');
     const row=s.buttons.find(b=>b.action?.startsWith('bookentry:')&&b.label.startsWith(entry));
@@ -946,6 +951,10 @@ export async function dockedPolicy(ctx, s) {
       return deskControl(ctx,s,row.action,'journal');
     }
     const note=s.journal;
+    if(proof){
+      if(!note?.text.includes(proof==='receipt'?'lift receipt':'third line'))throw Error('Missing notebook memory');
+      await shot('bell-proof-'+proof,s);st.readProof=true;return;
+    }
     if(exhibit){
       if(!note?.text.includes('047'))throw Error('Missing pay number');
       await shot('court-exhibit',s);st.readBrass=true;return;

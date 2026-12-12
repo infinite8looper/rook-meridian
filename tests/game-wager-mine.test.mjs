@@ -214,6 +214,16 @@ test('the Bellwether meeting opens on landing, waits for evidence and resumes th
  run("bellRoomAction('receipt');for(let i=0;i<6;i++)updateBellMeeting(15)");
  assert.ok(run("p.quillProof==='receipt'&&p.quillAgreed&&lastPortTab==='concourse'&&bellLeg()==='convoy'"));
 });
+test('Rook remembers the route and the proof independently after Quill agrees to leave',()=>{
+ const run=loadWagerHeat();
+ run(`const paper={bellStation:true,oreChart:[1],oreApproach:'outer'};
+ const note=()=>notebookNote(paper);p.quillProof='print';`);
+ assert.ok(run("note().includes('Five cold rings')&&!note().includes('third line')"));
+ run("p.quillAgreed=true;save();startPilot('classic')");
+ assert.ok(run("note().includes('third line')&&!note().includes('lift receipt')"));
+ run("p.quillProof='receipt';paper.oreApproach='survey'");
+ assert.ok(run("note().includes('lift receipt')&&note().includes('Three broken coils')&&!note().includes('third line')"));
+});
 test('the surveyed convoy waits for Quill’s call and 500 metre rendezvous, then reveals the gunboat at the ambush fix',()=>{
  const run=game(true);run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',bellSurvey:true,mission:{source:'story',index:5,step:5,n:0,wagerRevision:4,system:'Dublin'}});
   const slots=new Map();localStorage.getItem=k=>slots.get(k)||null;localStorage.setItem=(k,v)=>slots.set(k,v);
