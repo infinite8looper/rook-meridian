@@ -568,10 +568,11 @@ async function tugDesk(ctx,s){
 
 async function deskControl(ctx,s,action,task){
   const {state:st,input,ledger,shot,say}=ctx;
-  const target=s.buttons.find(b=>b.action===action);
+  const target=s.buttons.find(b=>b.action===action&&b.hit&&!b.disabled)??s.buttons.find(b=>b.action===action);
   if(!target||target.disabled)throw Error('No available '+task+' control '+action);
   if(!target.hit){
     const panel=s.panel;
+    if(!panel)throw Error('Covered '+task+' control '+action);
     if(action.startsWith('readposting:')&&s.postings){
       const list=s.postings;
       if(Math.abs(list.y-panel.y)<panel.h*.45){
