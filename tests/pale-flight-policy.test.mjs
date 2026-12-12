@@ -896,3 +896,25 @@ test('Alpha leaves the surviving patrol when the home gate opens',async()=>{
  s.p.sortie.phase='open';
  await flightPolicy(ctx,s);assert.deepEqual(actions,['F3']);
 });
+
+test('the wall pilot respects the manual flight restriction and waits for airlock clearance',async()=>{
+ const {ctx,actions}=controls('outer-wall');ctx.input.hold=()=>{};ctx.ledger={event(){}};
+ const s={p:{wall:{}},m:{kind:'expedition'},f:{focus:17,objective:17},buttons:[],
+  contacts:[{id:17,name:'Kade',kind:'escort',local:[10,20,8010],d:8010}]};
+ await flightPolicy(ctx,s);assert.deepEqual(actions,[]);
+ s.p.wall.course=true;
+ await flightPolicy(ctx,s);assert.deepEqual(actions,['KeyC']);
+ s.p.wall.cut=true;s.contacts[0].kind='waypoint';
+ await flightPolicy(ctx,s);s.p.wall.docking=true;ctx.state.wallDock=0;
+ await flightPolicy(ctx,s);assert.deepEqual(actions,['KeyC','F3']);
+});
+
+test('the city pilot keeps moving while Kade reads the perimeter and releases the helm for the film',async()=>{
+ const {ctx,actions}=controls('choir-city');ctx.ledger={event(){}};
+ ctx.input.hold=keys=>actions.push(keys.join('+'));
+ const s={now:0,p:{city:{bearing:true,near:true,phase:'start'}},m:{kind:'expedition'},f:{auto:33,objective:33},buttons:[],contacts:[]};
+ await flightPolicy(ctx,s);s.f.auto=null;await flightPolicy(ctx,s);
+ s.now=6600;await flightPolicy(ctx,s);
+ s.p.city.opened=true;await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['Escape','KeyS+KeyD+KeyI','KeyS+KeyA+KeyK','']);
+});

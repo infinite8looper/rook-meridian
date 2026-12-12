@@ -94,6 +94,54 @@ export async function flightPolicy(ctx, s) {
     if(!a||a.waiting||!['approach','berth'].includes(a.phase))return input.hold([],f.keys);
     return navigate(ctx,s);
   }
+  if(ctx.opt['choir-city']){
+    const a=s.p.city;
+    if(!a||!a.bearing||a.opened){
+      await leaveCombat(ctx,s);return input.hold([],f.keys);
+    }
+    await replenishEscort(ctx,s);
+    if(a.phase==='feeds'){
+      const supplies=s.contacts.filter(c=>c.hostile&&c.name.startsWith('City power crystal '));
+      if(supplies.some(c=>c.id===f.objective))return fight(ctx,s,supplies);
+      return input.hold([],f.keys);
+    }
+    if(a.near){
+      // Don't wait for the assignments at a dead stop in the patrol.
+      if(f.auto!=null||f.cruise||f.charge)return input.tap('Escape','take the helm on the perimeter');
+      const wave=Math.floor(s.now/2200);
+      return input.hold(['KeyS',wave%2?'KeyA':'KeyD',wave%4<2?'KeyI':'KeyK'],f.keys);
+    }
+    return navigate(ctx,s);
+  }
+  if(ctx.opt['outer-wall']){
+    const a=s.p.wall;
+    await replenishEscort(ctx,s);
+    if(!a||!a.course||a.lock||a.docking)return input.hold([],f.keys);
+    if(a.cut){
+      await leaveCombat(ctx,s);
+      if(f.mouseFlight)return input.tap('Space','release helm for the airlock');
+      if(f.focus!==f.objective)return input.tap('KeyN','select the airlock');
+      if(every(st,'wallDock',1600))await input.tap('F3','request airlock clearance');
+      return input.hold([],f.keys);
+    }
+    const mark=s.contacts.find(c=>c.id===f.objective);
+    if(!mark)return input.hold([],f.keys);
+    if(a.marked&&mark.hostile&&mark.d<1300)return fight(ctx,s,[mark]);
+    await leaveCombat(ctx,s);
+    // Go To is unavailable above the wall. Steer by the bearing and
+    // brake before the lip of the well, keeping the marker in view.
+    if(f.mouseFlight)return input.tap('Space','steer by hand');
+    if(f.auto!=null)return input.tap('Escape','leave the wing');
+    const [x,y,z]=mark.local,keys=[];
+    if(z<0||Math.abs(x)>.12*mark.d)keys.push(x>=0?'ArrowRight':'ArrowLeft');
+    if(Math.abs(y)>.12*mark.d)keys.push(y>=0?'ArrowUp':'ArrowDown');
+    if(mark.d>2600&&z>.91*mark.d&&!f.cruise&&!f.charge&&!f.cruiseDisabled&&every(st,'wallCruise',3000))
+      await input.tap('KeyC','close on '+mark.name);
+    if(mark.d<1650&&(f.cruise||f.charge))await input.tap('Escape','brake above the wall');
+    if(z>0&&mark.d>370)keys.push('KeyW');else keys.push('KeyS');
+    if(!f.cruise&&z>.90*mark.d&&f.thruster>30&&mark.d>900)keys.push('Tab');
+    return input.hold(keys,f.keys);
+  }
   if(ctx.opt['home-gate']){
     await replenishEscort(ctx,s);
     const a=s.p.sortie;
@@ -954,7 +1002,7 @@ async function fight(ctx, s, hostiles) {
   // bomber lock instead of requesting the same target on every tick.
   const relief=ctx.opt['pale-relief']&&s.m?.kind==='stationDefense';
   const incoming=relief&&nearest.kind==='torpedo'&&nearest.d<=f.gunRange;
-  const pilotTarget = (ctx.opt['home-gate']||ctx.opt['ridge-defense']||ctx.opt['juniper-recovery']||ctx.opt['shell-feeds']||ctx.opt['gate-watch']||ctx.opt['forge-yard']||ctx.opt['veil-fleet']||ctx.opt['cedar-feeds']||ctx.opt['low-water']||ctx.opt['crew-patrol']||ctx.opt['spire-contract']||ctx.opt['coast-contract']||ctx.opt['quiet-landing']||ctx.opt['verdant-flight'])&&marked?marked:incoming?nearest:relief&&(marked||focus)?marked||focus:convoy&&focus?.mission&&focus.d<550?focus:
+  const pilotTarget = (ctx.opt['choir-city']||ctx.opt['outer-wall']||ctx.opt['home-gate']||ctx.opt['ridge-defense']||ctx.opt['juniper-recovery']||ctx.opt['shell-feeds']||ctx.opt['gate-watch']||ctx.opt['forge-yard']||ctx.opt['veil-fleet']||ctx.opt['cedar-feeds']||ctx.opt['low-water']||ctx.opt['crew-patrol']||ctx.opt['spire-contract']||ctx.opt['coast-contract']||ctx.opt['quiet-landing']||ctx.opt['verdant-flight'])&&marked?marked:incoming?nearest:relief&&(marked||focus)?marked||focus:convoy&&focus?.mission&&focus.d<550?focus:
     convoy||defend?marked:
     order==='platforms' && battery(marked) ? marked :
     order==='fighters' && hostiles.some(c=>fighter(c)&&c.d<1500) ? (fighter(focus)&&focus.d<1500?focus:hostiles.find(c=>fighter(c)&&c.d<1500)) : null;
@@ -1014,7 +1062,7 @@ async function fight(ctx, s, hostiles) {
     keys.push(blocked.local[0] > direction[0] * along(blocked) ? 'KeyA' : 'KeyD');
     if (every(st, 'blockedLog', 8000)) say('sliding to clear', blocked.name, 'before firing');
   }
-  const lance=(ctx.opt['ridge-defense']||ctx.opt['shell-feeds']||ctx.opt['juniper-recovery'])&&s.p.fittings?.primary[0]===172;
+  const lance=(ctx.opt['choir-city']||ctx.opt['outer-wall']||ctx.opt['ridge-defense']||ctx.opt['shell-feeds']||ctx.opt['juniper-recovery'])&&s.p.fittings?.primary[0]===172;
   if(lance){
     if(f.energy<28)st.chargeLance=true;
     if(f.energy>=80)st.chargeLance=false;
@@ -1234,6 +1282,7 @@ async function deskControl(ctx,s,action,task){
   ledger.event(s,'press',target.label+' ['+action+']');
   await shot(task+'-'+action.replace(':','-'),s);
   if(await input.click(target,task)){
+    if(action==='evac:flip')st.boardTurns=(st.boardTurns||0)+1;
     if(action==='evac:near')st.checkedNear=true;
     if(action==='surveyhandoff:ask')st.weatherAsked=true;
     if(action.startsWith('localcourse:'))st.chartLeg=s.p.system;
@@ -1287,8 +1336,14 @@ export async function dockedPolicy(ctx, s) {
     return deskControl(ctx,s,s.dom.tab==='kessel'?'kessel:next':'dock:kessel','The pump keeper');
   if(opt['print-room']&&s.mode==='station')
     return deskControl(ctx,s,s.dom.tab==='kessel'?'kessel:next':'dock:kessel','The print room');
-  if(opt['four-flights']&&s.mode==='station'&&s.p.flightDeck)
+  if(opt['four-flights']&&s.mode==='station'&&s.p.flightDeck){
+    if(s.dom.tab==='evac'&&s.p.flightDeck.line==='alpha'&&(st.boardTurns||0)<2){
+      const label=st.boardTurns?'Launch order':'Deck count';
+      if(!s.buttons.some(b=>b.action==='evac:flip'&&b.label===label))throw Error('Missing board control '+label);
+      return deskControl(ctx,s,'evac:flip','Four flights');
+    }
     return deskControl(ctx,s,s.dom.tab==='evac'?'evac:next':'dock:evac','Four flights');
+  }
   if(opt['home-gate']&&s.mode==='station'&&s.m?.step===5)
     return deskControl(ctx,s,'launch','Alpha');
   if(opt['lighter-escort']&&s.mode==='station'&&s.m?.step===3)

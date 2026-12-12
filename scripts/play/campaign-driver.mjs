@@ -9,7 +9,7 @@
  *        [--ashby-question faces|windows] [--until-ashby-watch] [--weather-run] [--send-forecast]
  *        [--fenn-visit appeal|print] [--berth-inquiry] [--hearth-return] [--observe-witness]
  *        [--relay-clearance] [--copper-table accept|decline] [--sable-escort [--scan-iona] [--freight-desk read|listen]]
- *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]] [--pale-search | --pale-work | --pale-patrol | --hearth-ledger | --hearth-witness buyer|ledger [--reoffer] [--tune-cradle] | --hearth-escape boats|lane | --beckford-exam | --beckford-flight | --wayfarer-rescue [--answer-lamp] | --lantern-refit wire|carry | --lantern-sortie | --greyhaven-home tell|quiet | --noon-copy | --dead-letters | --voss-visit later|paper|pilot | --office-log | --rift-crossing | --golden-anchor give|keep | --wick-flight | --wick-glass | --wick-escape | --amber-crossing [--compare-calls] | --tobin-home | --quay-breakfast hold|baker|tobin | --quay-post | --quay-log | --low-water | --payroll court|company | --crew-patrol callsign | --crew-return | --hollis-visit watch|fare [--reoffer] | --founders-heat | --hollis-chart survey|outer | --bell-approach | --quill-proof receipt|print | --long-measure | --quill-home | --shop-key call|lock [--reoffer] [--watch-mail memory|passage] | --drift-gate | --cedar-flight brass|ink | --verdant-flight names|debt [--through-breach] | --azure-crossing | --tide-board kade|boat | --coast-contract label | --silver-refit | --cedar-bore | --cedar-feeds | --cedar-gallery photograph|remember | --cedar-west | --cedar-supper handle|hearing | --folded-address [--reoffer] | --veil-departure | --veil-fleet | --eisenmark-ring | --vahls ask|stop | --tin-kettle | --juniper-ring | --pump-keeper | --amber-rest | --print-room | --forge-lights | --forge-yard | --night-ferry [--carry-key] | --laundry-ticket sign|refit | --vigil-launch | --badlands-watch | --empty-bunks ticket|aunt | --inner-fold | --receiver-watch | --frostline-convoy | --gate-watch | --prison-inbound | --visitors-ward | --ward-outbound | --carrier-return | --recovery-report | --greyfin-letter cap|clock | --watch-mess sign|refit|lintel | --plasma-survey | --shell-feeds | --cell-chamber | --cell-escape | --juniper-recovery | --folio-bench print|tape [--trace-glider] | --ridge-stores sign|refit|inspect | --ridge-defense | --last-lighter | --lighter-escort | --four-flights | --home-gate | --silver-patrol | --silver-lift | --onda-table [--reoffer] | --spire-contract label | --spire-mail | --coast-mail | --slate-arrival | --night-watch warn|roll [--reoffer] | --serpent-flight | --quiet-landing | --heron-escort | --spire-arrival | --inspection-slip lend|copy | --bell-visit channel|berth|hoist|chart]
+ *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]] [--pale-search | --pale-work | --pale-patrol | --hearth-ledger | --hearth-witness buyer|ledger [--reoffer] [--tune-cradle] | --hearth-escape boats|lane | --beckford-exam | --beckford-flight | --wayfarer-rescue [--answer-lamp] | --lantern-refit wire|carry | --lantern-sortie | --greyhaven-home tell|quiet | --noon-copy | --dead-letters | --voss-visit later|paper|pilot | --office-log | --rift-crossing | --golden-anchor give|keep | --wick-flight | --wick-glass | --wick-escape | --amber-crossing [--compare-calls] | --tobin-home | --quay-breakfast hold|baker|tobin | --quay-post | --quay-log | --low-water | --payroll court|company | --crew-patrol callsign | --crew-return | --hollis-visit watch|fare [--reoffer] | --founders-heat | --hollis-chart survey|outer | --bell-approach | --quill-proof receipt|print | --long-measure | --quill-home | --shop-key call|lock [--reoffer] [--watch-mail memory|passage] | --drift-gate | --cedar-flight brass|ink | --verdant-flight names|debt [--through-breach] | --azure-crossing | --tide-board kade|boat | --coast-contract label | --silver-refit | --cedar-bore | --cedar-feeds | --cedar-gallery photograph|remember | --cedar-west | --cedar-supper handle|hearing | --folded-address [--reoffer] | --veil-departure | --veil-fleet | --eisenmark-ring | --vahls ask|stop | --tin-kettle | --juniper-ring | --pump-keeper | --amber-rest | --print-room | --forge-lights | --forge-yard | --night-ferry [--carry-key] | --laundry-ticket sign|refit | --vigil-launch | --badlands-watch | --empty-bunks ticket|aunt | --inner-fold | --receiver-watch | --frostline-convoy | --gate-watch | --prison-inbound | --visitors-ward | --ward-outbound | --carrier-return | --recovery-report | --greyfin-letter cap|clock | --watch-mess sign|refit|lintel | --plasma-survey | --shell-feeds | --cell-chamber | --cell-escape | --juniper-recovery | --folio-bench print|tape [--trace-glider] | --ridge-stores sign|refit|inspect | --ridge-defense | --last-lighter | --lighter-escort | --four-flights | --home-gate | --outer-wall | --choir-city | --silver-patrol | --silver-lift | --onda-table [--reoffer] | --spire-contract label | --spire-mail | --coast-mail | --slate-arrival | --night-watch warn|roll [--reoffer] | --serpent-flight | --quiet-landing | --heron-escort | --spire-arrival | --inspection-slip lend|copy | --bell-visit channel|berth|hoist|chart]
  *        [--build DIRECTORY] [--audit] [--probe-gpu]
  *
  * THE RULE THIS FILE IS BUILT AROUND (run with --audit to print and self-check it):
@@ -95,6 +95,8 @@ const { values: opt } = parseArgs({ options: {
   'greyfin-letter': { type:'string' },
   'watch-mess': { type:'string' },
   'plasma-survey': { type:'boolean' },
+  'choir-city': { type:'boolean' },
+  'outer-wall': { type:'boolean' },
   'home-gate': { type:'boolean' },
   'four-flights': { type:'boolean' },
   'lighter-escort': { type:'boolean' },
@@ -217,7 +219,7 @@ if(opt['quay-breakfast']&&!['hold','baker','tobin'].includes(opt['quay-breakfast
 if(opt['compare-calls']&&!opt['amber-crossing'])throw Error('--compare-calls requires --amber-crossing');
 if(opt['hollis-chart']&&!['survey','outer'].includes(opt['hollis-chart']))throw Error('--hollis-chart accepts survey or outer');
 if(opt['quill-proof']&&!['receipt','print'].includes(opt['quill-proof']))throw Error('--quill-proof accepts receipt or print');
-const routes=['home-gate','four-flights','lighter-escort','last-lighter','ridge-defense','ridge-stores','folio-bench','juniper-recovery','cell-escape','cell-chamber','shell-feeds','plasma-survey','watch-mess','greyfin-letter','recovery-report','carrier-return','ward-outbound','visitors-ward','gate-watch','prison-inbound','frostline-convoy','inner-fold','receiver-watch','empty-bunks','badlands-watch','vigil-launch','laundry-ticket','night-ferry','forge-yard','forge-lights','print-room','pump-keeper','amber-rest','juniper-ring','tin-kettle','vahls','eisenmark-ring','veil-fleet','veil-departure','folded-address','cedar-supper','cedar-west','cedar-gallery','cedar-feeds','silver-refit','cedar-bore','silver-patrol','silver-lift','onda-table','spire-mail','spire-contract','inspection-slip','spire-arrival','heron-escort','quiet-landing','serpent-flight','slate-arrival','night-watch','coast-mail','coast-contract','tide-board','weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief','pale-search','pale-work','pale-patrol','hearth-ledger','hearth-witness','hearth-escape','beckford-exam','beckford-flight','wayfarer-rescue','lantern-refit','lantern-sortie','greyhaven-home','noon-copy','dead-letters','voss-visit','office-log','rift-crossing','golden-anchor','wick-flight','wick-glass','wick-escape','amber-crossing','tobin-home','quay-breakfast','quay-post','quay-log','low-water','payroll','crew-patrol','crew-return','hollis-visit','founders-heat','hollis-chart','bell-approach','quill-proof','long-measure','quill-home','shop-key','drift-gate','cedar-flight','verdant-flight','azure-crossing','bell-visit'].filter(name=>opt[name]);
+const routes=['choir-city','outer-wall','home-gate','four-flights','lighter-escort','last-lighter','ridge-defense','ridge-stores','folio-bench','juniper-recovery','cell-escape','cell-chamber','shell-feeds','plasma-survey','watch-mess','greyfin-letter','recovery-report','carrier-return','ward-outbound','visitors-ward','gate-watch','prison-inbound','frostline-convoy','inner-fold','receiver-watch','empty-bunks','badlands-watch','vigil-launch','laundry-ticket','night-ferry','forge-yard','forge-lights','print-room','pump-keeper','amber-rest','juniper-ring','tin-kettle','vahls','eisenmark-ring','veil-fleet','veil-departure','folded-address','cedar-supper','cedar-west','cedar-gallery','cedar-feeds','silver-refit','cedar-bore','silver-patrol','silver-lift','onda-table','spire-mail','spire-contract','inspection-slip','spire-arrival','heron-escort','quiet-landing','serpent-flight','slate-arrival','night-watch','coast-mail','coast-contract','tide-board','weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief','pale-search','pale-work','pale-patrol','hearth-ledger','hearth-witness','hearth-escape','beckford-exam','beckford-flight','wayfarer-rescue','lantern-refit','lantern-sortie','greyhaven-home','noon-copy','dead-letters','voss-visit','office-log','rift-crossing','golden-anchor','wick-flight','wick-glass','wick-escape','amber-crossing','tobin-home','quay-breakfast','quay-post','quay-log','low-water','payroll','crew-patrol','crew-return','hollis-visit','founders-heat','hollis-chart','bell-approach','quill-proof','long-measure','quill-home','shop-key','drift-gate','cedar-flight','verdant-flight','azure-crossing','bell-visit'].filter(name=>opt[name]);
 if(routes.length>1)throw Error('Choose one flight at a time. Conflicting routes: '+routes.join(', '));
 if(!['opportunity','platforms','fighters'].includes(opt['depot-priority']))throw Error('--depot-priority accepts opportunity, platforms or fighters');
 const [W, H] = opt.viewport.split('x').map(Number);
@@ -346,6 +348,11 @@ const READS = Object.freeze({
      }
      if(p.chapter===12&&p.port==='Battleship Night Ferry'&&evacuationRoom()==='briefing')
        o.p.flightDeck={line:evacuationLine('briefing'),recordings:p.mission.evacRecalled||[]};
+     if(dig?.outerFlight)o.p.wall={phase:dig.phase,heard:dig.outerFlight.heard,course:!!dig.outerFlight.course,moon:dig.outerFlight.wingsAt!=null,
+       marked:!!dig.outerFlight.feedsMarked,feeds:dig.outerFlight.disabled||0,cut:dig.outerFlight.cutAt!=null,lock:!!dig.outerFlight.lock,docking:!!dig.outerFlight.dockRequested};
+     if(dig?.innerFlight)o.p.city={phase:dig.phase,heard:dig.innerFlight.heard,bearing:!!dig.innerFlight.bearing,
+       near:dig.innerFlight.near!=null,split:!!dig.innerFlight.split,opened:dig.innerFlight.opened!=null,
+       supplies:dig.lost.filter(key=>/^crystal[0-4]$/.test(key)).length,age:dig.age};
      if(dig?.gateSortie)o.p.sortie={phase:dig.phase,heard:dig.gateSortie.heard,seen:dig.gateSortie.seenAt!=null,marked:!!dig.gateSortie.marked};
      if(dig?.liftRun)o.p.lift={phase:dig.phase,heard:dig.liftRun.heard,watch:!!dig.liftRun.watchDistance,
        relief:!!dig.liftRun.relief,waiting:!!dig.liftRun.waitForEscort,arrival:!!dig.liftRun.arrival,docked:!!dig.lightDocked};
@@ -832,6 +839,10 @@ async function main() {
       throw Error('Start at Slate Landing before signing with Onda and keep the same promise when resuming');
     if(opt['silver-refit']&&(pilot.system!=='Chugoku'||pilot.port!=='Kyoto Base'||pilot.mission?.index!==8||pilot.mission.step!==1))
       throw Error('Start at Brass Spire with the signed chart before departing');
+    if(opt['choir-city']&&(pilot.system!=='Omicron Major'||pilot.mission?.index!==12||pilot.mission.step!==7||!pilot.mission.insideWall))
+      throw Error('Start at the inner lock with Alpha or on the approach to the Choir city');
+    if(opt['outer-wall']&&(pilot.system!=='Omicron Major'||pilot.mission?.index!==12||pilot.mission.step!==6||!pilot.mission.sphereWing))
+      throw Error('Start with Alpha on the far side of the home gate');
     if(opt['home-gate']&&(pilot.system!=='Omicron Minor'||pilot.mission?.index!==12||pilot.mission.step!==5||!pilot.mission.sortieChart))
       throw Error('Start at the flight line after the briefing or in formation with Orrel');
     if(opt['four-flights']&&(pilot.system!=='Omicron Minor'||pilot.port!=='Battleship Night Ferry'||pilot.mission?.index!==12||pilot.mission.step!==4||!pilot.juniperFerryChart))
@@ -1091,7 +1102,7 @@ async function main() {
   if((opt['slate-arrival']||opt['night-watch']||opt['serpent-flight'])&&!saveJson)throw Error('Use --from for Slate Landing');
   if(opt['silver-refit']&&!saveJson)throw Error('Use --from with --silver-refit');
   if((opt['pump-keeper']||opt['amber-rest'])&&!saveJson)throw Error('Use --from for the pump keeper or Amber Rest');
-  if((opt['ridge-stores']||opt['ridge-defense']||opt['last-lighter']||opt['lighter-escort']||opt['four-flights']||opt['home-gate'])&&!saveJson)throw Error('Use --from for the Juniper requisition');
+  if((opt['ridge-stores']||opt['ridge-defense']||opt['last-lighter']||opt['lighter-escort']||opt['four-flights']||opt['home-gate']||opt['outer-wall']||opt['choir-city'])&&!saveJson)throw Error('Use --from for the Juniper requisition');
   if(opt['trace-glider']&&!opt['folio-bench'])throw Error('Use --trace-glider with --folio-bench');
   if(opt['print-room']&&!saveJson)throw Error('Use --from with --print-room');
   if(opt['night-ferry']&&!saveJson)throw Error('Use --from with --night-ferry');
@@ -1267,6 +1278,24 @@ async function main() {
     if((opt['shell-feeds']||opt['cell-chamber']||opt['cell-escape'])&&s.mode==='station'&&s.p?.port==='Battleship Night Ferry'){
       await shot('aperture-lost',s);await checkpoint('aperture-lost');
       stopReason='Plasma watch · aperture lost';break;
+    }
+    if(opt['choir-city']){
+      const a=s.p?.city,home=s.mode==='station'&&s.p?.port==='Manhattan'&&s.m?.index===12&&s.m.step===8;
+      const signal=a?.phase==='portalFilm'?'film-'+Math.floor(a.age/10):a?.phase==='feeds'?'supply-'+a.supplies:
+        a?.opened?'open':a?.near?'near':a?.split?'split':a?.bearing?'bearing':'inlet';
+      const key=home?'hearth-return':s.mode==='flight'&&a?'city-'+signal:null;
+      if(key&&!checkpointed.has(key)){
+        say(key,a?.supplies,a?.heard?.at(-1));checkpointed.add(key);await shot(key,s);await checkpoint(key);
+      }
+      if(home){stopReason='Hearth · the return bulletin';break}
+    }
+    if(opt['outer-wall']&&s.mode==='flight'&&!s.f.sequence&&!s.f.transit&&!s.f.warp){
+      const a=s.p.wall,through=s.p.system==='Omicron Major'&&s.m?.index===12&&s.m.step===7;
+      const key=through?'inside-sphere':a?'wall-'+(a.lock?'lock':a.cut?'clear':a.marked?'feed-'+a.feeds:a.course?'course':a.moon?'moon':'entry'):null;
+      if(key&&!checkpointed.has(key)){
+        say(key,a?.heard);checkpointed.add(key);await shot(key,s);await checkpoint(key);
+      }
+      if(through){stopReason='Alpha · through the outer lock';break}
     }
     if(opt['home-gate']&&s.mode==='flight'&&!s.f.sequence&&!s.f.transit&&!s.f.warp){
       const a=s.p.sortie,through=s.p.system==='Omicron Major'&&s.m?.index===12&&s.m.step===6;
