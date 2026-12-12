@@ -118,7 +118,7 @@ const bellWindowViews={hoist:'Ore hoist',channel:'Channel light',berth:'Freight 
 function showBellWindow(view){
  const port=bellPort();if(!port||p.port!==port.name||!Object.hasOwn(bellWindowViews,view))return;
  delete flight.weighhouseCamera;
- showPortWindow('bellWindow-',view,bellWindowViews,'Bellwether Mine · Greenwater','Weighhouse',bellRoom()?'Return to Quill':'Landing deck',bellRoom()?'bell':'concourse');
+ showPortWindow('bellWindow-',view,bellWindowViews,'Bellwether Mine · Greenwater','Weighhouse',bellRoom()?'Return to Quill':'Landing deck',bellRoom()?'bell':'concourse',bellVisitPanel('window',view));
  renderBellWindow();
 }
 function renderBellWindow(){
@@ -284,14 +284,14 @@ function bellSector(){
    const pos=V.add(along,V.add(V.mul(bearing[0],(i%2?1:-1)*(380+rand()*1080)),V.mul(bearing[1],(rand()-.5)*880)));
    add('rock','Bellwether copper spoil',pos,{fieldRock:true,r,scale:r,model:i%12,yaw:rand()*6,spin:rand()*.03,ore:2,good:'Copper'});
   }
-  // The ore lane and its minefield remain after the miners move the station.
+  // The old line stays hazardous even when the crew reopens the weighhouse.
   for(let j=0;j<10;j++)for(const side of [-1,1]){
    const chargeId=j*2+(side>0?1:0);if(p.clearedBellCharges?.includes(chargeId))continue;
    const along=V.mix(fieldLamp,bellPosition,j/10),axis=bearing;
    add('rangeMine','Unclaimed mining charge',V.add(along,V.add(V.mul(axis[0],side*(180+47*(j%4))),V.mul(axis[1],(j%3-1)*67))),{r:9,scale:6,bellCharge:true,chargeId});
   }
-  if(p.chapter===5&&p.slot==='classic'&&p.mission?.source==='story'&&p.mission.index===5&&p.mission.step>=3)
-   addBellMine();
+  const defense=p.chapter===5&&p.mission?.source==='story'&&p.mission.index===5&&p.mission.step>=3;
+  if(p.slot==='classic'&&(defense||p.quillReturned))addBellMine();
  }
 }
 function detonateBellCharge(e){

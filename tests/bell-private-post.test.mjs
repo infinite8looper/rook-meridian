@@ -74,3 +74,50 @@ for(const wire of ['brass','ink'])test('Anja signs the '+wire+' receipt and Kade
  run("p.krellVisits.spoolVisit=true");
  assert.match(run('refuge()'),/latch/);
 });
+
+test('a letter can lead home to Len or Edie without starting a new contract',()=>{
+ const run=desk([0,2]);
+ run(`sign('0-passage');sign('2-passage');p.bellPost.forwarded=true;
+ p.system='Dublin';p.port=null;p.chapter=7;p.mission=null;
+ p.quillReturned=false;spawnLocal();if(bellPort())throw Error('Mine revealed before the defense');
+ p.quillReturned=true;spawnLocal();enterFlight();
+ if(!dockingAllowed(bellPort())||world.filter(e=>e.bellStation).length!==1||bellLeg())throw Error('Weighhouse unavailable');
+ dockAt(bellPort());stationPage('bellWindow-hoist');sign('visit-2');`);
+ assert.ok(run("!p.bellPost.visits&&!ui.innerHTML.includes('Give Len')"));
+ run("p.bellPost.read=true;stationPage('concourse');sign('visit-2')");
+ assert.match(run('ui.innerHTML'),/Give Len the carbon/);
+ assert.match(run('bellMailArchive()'),/Ore hoist.*Give Len/);
+ assert.ok(run('!p.bellPost.visits'));
+ run("stationPage('bellWindow-channel');sign('visit-2');sign('visit-1')");
+ assert.ok(run('!p.bellPost.visits'));
+ run("sign('visit-0');stationPage('bellWindow-hoist');sign('visit-2')");
+ assert.match(run('ui.innerHTML'),/square D/);
+ run("const entryCount=p.log.length;sign('visit-2');save();startPilot('classic')");
+ assert.ok(run('p.log.length===entryCount&&p.credits===credits&&!p.mission&&p.bellPost.visits[2]&&p.bellPost.visits[0]'));
+ assert.match(run('bellMailArchive()'),/fresh pot.*square D/);
+ assert.doesNotMatch(run("bellMailPanel('concourse')"),/Give Len|second kettle/);
+});
+
+test('Sal’s request travels to Quill, and only after the archive meeting',()=>{
+ const run=desk([1]);
+ run(`sign('1-passage');p.bellPost.forwarded=p.bellPost.read=true;
+ p.system='Tau-23';p.port='Cali Base';p.mission.step=9;p.mission.system=p.system;
+ stationPage('dispatch');sign('visit-1')`);
+ assert.ok(run("!p.bellPost.visits"));
+ run("p.krellShelter=true;stationPage('dispatch')");
+ assert.match(run('ui.innerHTML'),/Give Quill Sal’s message/);
+ run("sign('visit-1');save();startPilot('classic')");
+ assert.ok(run('p.bellPost.visits[1]&&p.mission.step===9&&p.credits===credits'));
+ assert.match(run('bellMailArchive()'),/drew the view for Sal/);
+});
+
+test('each letter has one follow-up and the shift desk gets its own safe return',()=>{
+ for(const choice of ['memory','passage']){
+  for(const losses of [[],[0,1,2]]){
+   const run=desk(losses);
+   run(`for(const i of bellMailSlots())sign(i+'-${choice}');p.bellPost.forwarded=p.bellPost.read=true`);
+   assert.ok(run("bellMailSlots().every(i=>bellVisit(i)?.note&&bellVisit(i).action)"));
+   if(!losses.length)assert.doesNotMatch(run("bellMailArchive()"),/carbon|second kettle|message to Quill/);
+  }
+ }
+});

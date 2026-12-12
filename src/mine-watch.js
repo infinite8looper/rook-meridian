@@ -64,6 +64,54 @@ function bellMailSlots(){
  const lost=bellEscortRoster.map((_,i)=>i).filter(i=>p.mineWatchLost?.includes(i));
  return lost.length?lost:[3];
 }
+// These are errands Rook keeps in his notebook. They never occupy the
+// contract slot, and nobody has to fly back in the middle of the escape.
+const bellVisits=[
+ {view:'channel',
+  memory:['Ask Edie for the repair bill','Edie found a spare gauge behind the lamp oil. On the back, in Orla’s hand, a price for parts and a much larger one for explaining how to fit them. Edie let me keep the bill.'],
+  passage:['Stay for the second kettle','When the light came round, Edie tipped the last pot down the sink. We stood there until the next watch came in. She handed me a fresh pot and went home to sleep.']},
+ {view:'berth',
+  memory:['Find Sal at the canvas bench','Sal pushed a half-sewn sleeve across the bench. I managed about six inches of the second row before she took the needle away. She left my stitches in.'],
+  passage:['Give Quill Sal’s message','Rowan turned out the chart room lights. We watched a freighter come in with a light just like Ned’s. He drew the view for Sal on the back of a chart.']},
+ {view:'hoist',
+  memory:['Pull a proof with Len','Len inked the line and I pulled the lever. He wrapped the type in a rag and put it back in the drawer, still set the way Dinah left it. I have the proof.'],
+  passage:['Give Len the carbon','Len laid the carbon flat under the glass on his bench. He washed the ink off his fingers before he traced the square D. I left it there with him.']},
+ {view:'berth',
+  memory:['Take the case report to the loft','Sal made me draw the buckle from memory. A week’s pay says she’ll have a new strap on the next packet out.'],
+  passage:['Join the mess at changeover','All three names were still pinned above the kettle. Someone had added a fourth in pencil. Mine.']}
+];
+function bellVisit(i){
+ const post=p.bellPost,choice=post?.sent?.[i];
+ if(p.slot!=='classic'||!p.quillReturned||!post?.read||!post.forwarded||!Array.isArray(p.mineWatchLost)||
+    !bellMailSlots().includes(i)||!['memory','passage'].includes(choice))return null;
+ const visit=bellVisits[i],chart=i===1&&choice==='passage';
+ const [action,note]=visit[choice],view=chart?null:visit.view;
+ const place=chart?'Verdant Gate · Chart room':'Bellwether Mine · '+bellWindowViews[view];
+ const here=chart?p.krellShelter&&p.system==='Tau-23'&&p.port==='Cali Base':p.system==='Dublin'&&p.port==='Bellwether Mine';
+ return {action,note,place,view,here,done:!!post.visits?.[i]};
+}
+function bellVisitPanel(tab,view){
+ if(!p.bellPost?.read)return '';
+ if(tab==='concourse'){
+  const stops=bellMailSlots().map(bellVisit).filter(v=>v?.here&&!v.done);
+  if(!stops.length)return '';
+  return '<article class="leftcard section bell-post"><div class="eyebrow">Long Measure · Personal calls</div>'+
+   stops.map(v=>'<p>'+button(v.action,v.view?'dock:bellWindow-'+v.view:'dock:dispatch','act')+' '+v.place+'</p>').join('')+'</article>';
+ }
+ return bellMailSlots().map(i=>{
+  const v=bellVisit(i);
+  if(!v?.here||v.view!==view)return '';
+  const content=v.done?'<p>'+v.note+'</p>':button(v.action,'bellmail:visit-'+i,'act');
+  return '<article class="leftcard section bell-post"><div class="eyebrow">'+v.place+'</div>'+
+   '<h2>'+bellMail[i].to+'</h2>'+content+'</article>';
+ }).join('');
+}
+function completeBellVisit(i){
+ const v=bellVisit(i);
+ if(!v?.here||v.done||lastPortTab!==(v.view?'bellWindow-'+v.view:'dispatch'))return;
+ (p.bellPost.visits??={})[i]=true;
+ log(v.place+' · '+v.note);save();stationPage(lastPortTab);
+}
 function bellMailDesk(){
  if(p.slot!=='classic'||!p.quillReturned||!Array.isArray(p.mineWatchLost))return '';
  if(p.chapter===6&&p.system==='Leeds'&&p.port==='Leeds'&&p.mission?.index===6&&p.mission.step===1)return 'out';
@@ -71,9 +119,10 @@ function bellMailDesk(){
  return '';
 }
 function bellMailCopy(i,choice){
- const letter=bellMail[i],version=letter[choice];
+ const letter=bellMail[i],version=letter[choice],v=bellVisit(i);
  return '<dt>'+letter.to+' · '+letter.address+'</dt><dd>'+letter.lead+' '+version[1]+'</dd>'+
-  (p.bellPost.forwarded?'<dd><b>Reply · </b>'+version[2]+'</dd>':'');
+  (p.bellPost.forwarded?'<dd><b>Reply · </b>'+version[2]+'</dd>':'')+
+  (v?'<dd><b>'+v.place+' · </b>'+(v.done?v.note:v.action)+'</dd>':'');
 }
 function bellMailArchive(){
  if(!p.bellPost)return '';
@@ -82,7 +131,7 @@ function bellMailArchive(){
   sent.map(i=>bellMailCopy(i,p.bellPost.sent[i])).join('')+'</dl></details>';
 }
 function bellMailPanel(tab){
- const desk=bellMailDesk();if(!desk)return '';
+ const desk=bellMailDesk();if(!desk)return bellVisitPanel(tab,null);
  const slots=bellMailSlots(),sent=p.bellPost?.sent||{};
  const i=slots.find(j=>!sent[j]),done=i===undefined;
  if(tab==='concourse'){
@@ -109,6 +158,7 @@ function bellMailPanel(tab){
   '<div class="bell-endings">'+side('memory')+side('passage')+'</div><small>Choose a closing paragraph. Your copy stays with the landing card.</small>');
 }
 function sendBellMail(action){
+ if(mode==='station'&&/^visit-[0-3]$/.test(action))return completeBellVisit(Number(action.at(-1)));
  if(mode!=='station'||lastPortTab!=='dispatch')return;
  const desk=bellMailDesk();
  if(desk==='in'&&action==='file'&&!p.bellPost.read){
