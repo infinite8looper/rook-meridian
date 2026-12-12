@@ -137,6 +137,9 @@ function hearthReunionLog(){
   'Hasumi went home to help open the ports again. Tobin is out of the service. I can send his next letter straight to the shop. There’s still no word from von Kessel. I’ve seen him get out of worse places.',
   'The last Choir ships went through the gate. Orrel left people on watch there.'
  ];
+ if(p.juniperRegister)lines.push(p.juniperLeaf==='traced'?
+  'Mina made me draw her glider again on the back of my pardon. Four stitches this time. She’d caught the other wing on the door at Boiler Court.':
+  'Kade took me to Boiler Court. She knocked low, just as Otto had written. A little hatch swung open at knee height and Mina asked if we had brought her glider.');
  if(p.orderContact===true)lines.push('I took Orrel’s number. If a pilot comes to me about a missing ship, we can call him together.');
  if(p.orderContact===false)lines.push('I left Orrel’s number at the bar. The barman knows where to find it if I ask.');
  return '<details class="section"><summary>Hearth · After the watch</summary><p class="dim">Elias Rook · Personal flight log</p>'+lines.map(line=>'<p>'+esc(line)+'</p>').join('')+'</details>';
@@ -170,6 +173,7 @@ function showEvacuationRoom(){
  if(room==='offer'&&['padWind','pump','alarm','leave','key','launch'].includes(key))
   scene={...scene,place:'Juniper Beacon · mountain runway',title:'The wind on the ridge',art:'juniper-runway'};
  if(room==='briefing'&&key==='deckSeat')scene={...scene,title:'Late for the briefing',place:'Night Ferry · crew mess',art:'night-ferry-mess'};
+ if(room==='pad'&&key==='apronCase'&&p.juniperLeaf)scene={...scene,paper:juniperLeaf(true)};
  if(room!=='offer'&&p.mission?.evacRecalled?.includes(key))
   return showApproachRecording('evac',scene,evacuationTalk[key],keys.indexOf(key),p.mission.evacRecalled.length);
  showPortDialogue('evac',scene,evacuationTalk[key],actions);
@@ -226,6 +230,10 @@ function evacuationAction(action){
   p.orderContact=action==='keep';m.evacLine=action;showEvacuationRoom();return;
  }
  if(action!==(key==='confirm'?'secure':'next'))return;
+ if(room==='pad'&&key==='apronCase'&&p.juniperLeaf&&!p.juniperRegister){
+  p.juniperRegister=true;
+  log('Juniper Beacon · The wingtip on the school register matched Otto’s page. Mina and her father made the first lift.');
+ }
  if(room==='home'&&key!=='bulletin')enterHearthReunion();
  if(room==='home'&&key==='free')log(p.orderContact?'Orrel left his private number with Rook on Hearth.':'Orrel left an open invitation at the Hearth arrivals bar.');
  if(room==='offer'&&key==='walk'){p.evacBookmark='counter';AudioDeck.stopVoice();stationPage('market');return}

@@ -124,7 +124,7 @@ function lairLines(room){
   const reunion=p.lairDeferred?['messRefit',reply]:['seal','glass','messSlip','messDebt','messSignature','bunk','pay','messSide','messMugs','messChair','messJob'];
   return [...reunion,'messTerms','offer','signed','messList','messReceipt','messBench','need','messSize','source','messCradle','messRoute','aboard'];
  }
- if(room==='pad')return [...(p.mission.lairRecalled||[]),'place','shore','unload','shift','hand'];
+ if(room==='pad')return [...(p.mission.lairRecalled||[]),'place','shore',...(p.mission.colonyWing?['leaf']:[]),'unload','shift','hand'];
  return ['record','who','care','gone','trace','choose',...(p.lairReading==='tape'?['tape','answer']:['print','corner']),'sound','lit','net','gates','supply','risk','lock','there'];
 }
 function lairLine(room){
@@ -132,6 +132,31 @@ function lairLine(room){
  // Older offers played the scientists' messages before the player signed.
  if(!p.mission&&room==='offer'&&['need','source'].includes(key))return 'messTerms';
  return key||lairLines(room)[0];
+}
+// The loose leaf travels with Kade. The register travels with the teacher's
+// messenger. Keep the child's drawn signature identical on both documents.
+function juniperLeaf(register=false){
+ const traced=p.juniperLeaf==='traced';
+ const wing='<path d="M12 48L83 18 149 31 89 35 84 62 96 65 70 69 78 60 79 36 13 50 81 20 84 10 88 23 145 32"/><path d="M22 49L26 55M26 47L31 54M30 46L35 52"/>';
+ return `<article class="eisenmark-slip juniper-leaf${register?' carbon':''}">
+  <span>${register?'Ridge school &nbsp; / &nbsp; Outbound':'O. von Kessel &nbsp; / &nbsp; Arrivals &nbsp; 01'}</span>
+  <strong>${register?'Mina &nbsp; · &nbsp; Class 2':'L. Venn &nbsp; + 1'}</strong>
+  <div>${register?'Aboard the first lift with her father.':'Boiler Court, door 6. Knock low.'}</div>
+  <svg viewBox="0 0 360 84" role="img" aria-label="A blue glider with three short stitches at the left wingtip${traced?', beside Rook’s pencil tracing':''}">
+   <g stroke="#1c5593" stroke-width="3" stroke-linejoin="round" opacity=".89" fill="none" transform="translate(6 0) rotate(3 80 40)">${wing}</g>
+   ${traced?'<g stroke="#473f40" fill="none" stroke-width="1.4" transform="translate(187 3) rotate(-4 80 40)">'+wing+'</g>':''}
+  </svg>
+  <small>${register?traced?'Checked against my copy. Three stitches.':'Nami laid the two pages together.':traced?'Pencil copy in my log.':'Mina made her own mark.'}</small>
+ </article>`;
+}
+function juniperLeafLog(){
+ if(!p.juniperLeaf)return '';
+ const traced=p.juniperLeaf==='traced';
+ const note=traced?'I held page one against the light and copied the glider. Three stitches on the left wing.':
+  'Kade tucked Otto’s page inside her coat. I remember the last line. Boiler Court, door six. Knock low.';
+ return '<details class="section"><summary>Juniper Beacon · Page one</summary><p>'+note+'</p>'+
+  (p.juniperRegister?'<p>Quill brought the register down to the ramp. Mina and her father were on the first lift.</p>':'')+
+  (traced||p.juniperRegister?'<div class="address-pages">'+juniperLeaf(!!p.juniperRegister)+'</div>':'')+'</details>';
 }
 function showLairRoom(){
  const room=lairRoom();if(!room)return;
@@ -141,6 +166,14 @@ function showLairRoom(){
  if(key==='choose')actions=act('Read the field print','print',true)+act('Play the ward tape','tape');
  if(key==='sound')actions=act('Sound the glyphs','sound',true);
  let scene=lairRooms[room];
+ if(room==='pad'&&key==='leaf'){
+  const traced=p.juniperLeaf==='traced';
+  const note=traced?'The pencil went through the paper on the last stitch. Kade put her thumb over the hole.':
+   'Otto tore out page one for Kade. She knew the address. Her aunt used to send her down there with the heating bill.';
+  const buttons=act('Give Kade the page','next',true)+(traced?'':act('Trace the little glider','trace'));
+  AudioDeck.stopVoice();
+  return showPortDialogue('lair',{...scene,paper:juniperLeaf()},['Rook’s notebook',note],buttons,null);
+ }
  if(room==='pad'&&p.mission.lairRecalled?.includes(key))
   return showApproachRecording('lair',scene,lairTalk[key],keys.indexOf(key),p.mission.lairRecalled.length);
  if(room==='offer'&&['seal','glass'].includes(key))scene={...scene,place:'Night Ferry · signals office',art:'night-ferry-letter'};
@@ -150,6 +183,12 @@ function showLairRoom(){
 function lairAction(action){
  const room=lairRoom();if(!room||mode!=='station'||lastPortTab!=='lair')return;
  const m=p.mission,key=lairLine(room);
+ if(room==='pad'&&key==='leaf'){
+  if(action==='trace'&&!p.juniperLeaf){p.juniperLeaf='traced';showLairRoom();return}
+  if(action!=='next')return;
+  p.juniperLeaf??='passed';
+  log(p.juniperLeaf==='traced'?'Juniper Beacon · I traced Mina’s glider before I gave Kade the page.':'Juniper Beacon · Kade took the first page of Otto’s book. Door six, Boiler Court.');
+ }
  if(key==='offer'){
   if(action==='sign')startMission('story',11,{signed:true});
   if(action==='later'){p.lairDeferred=true;delete p.lairServicePaid;p.lairBookmark='messRefit';AudioDeck.stopVoice();stationPage('outfit');save()}return;

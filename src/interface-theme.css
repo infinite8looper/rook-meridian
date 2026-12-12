@@ -964,6 +964,16 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .morning-key svg{display:block;filter:drop-shadow(1px 4px 2px #38210855);margin:.6em 0 .3em}
 .morning-key small{margin-top:0}
 .morning-key strong{font-style:italic;color:#263c5c}
+.juniper-leaf{--stock:#f3dfb8;--ink:#39302a;transform:rotate(-1.4deg);border-left:5px dotted #453526a6}
+.juniper-leaf strong{font-style:italic}
+.juniper-leaf svg{display:block;width:100%;margin:.6em 0;background:repeating-linear-gradient(transparent 0 calc(1.3em - 1px),#315a792b calc(1.3em - 1px) 1.3em)}
+.juniper-leaf small{margin-top:0}
+@media(max-height:540px) and (orientation:landscape){
+ #ui.address-reading:has(.juniper-leaf){padding:10px;gap:6px}
+ .juniper-leaf{padding:.65em 1em}
+ .juniper-leaf strong{margin:.1em 0}
+ .juniper-leaf svg{width:50%;margin:.1em 0}
+}
 .linen-ticket{
  position:relative;align-self:center;width:min(94%,35em);aspect-ratio:2.12;flex:none;margin:1em auto;
  font:600 clamp(10px,min(1.4vw,2vh),17px)/1.35 var(--mono);

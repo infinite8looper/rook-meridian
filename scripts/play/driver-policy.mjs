@@ -1267,7 +1267,8 @@ export async function dockedPolicy(ctx, s) {
   if(opt['print-room']&&s.mode==='station')
     return deskControl(ctx,s,s.dom.tab==='kessel'?'kessel:next':'dock:kessel','The print room');
   if(opt['folio-bench']&&s.mode==='station'&&s.p.bench?.room){
-    const key=s.p.bench.line,action=key==='choose'?opt['folio-bench']:key==='sound'?'sound':'next';
+    const key=s.p.bench.line,trace=key==='leaf'&&opt['trace-glider']&&!s.p.bench.leaf;
+    const action=trace?'trace':key==='choose'?opt['folio-bench']:key==='sound'?'sound':'next';
     return deskControl(ctx,s,s.dom.tab==='lair'?'lair:'+action:'dock:lair','Folio');
   }
   if(opt['watch-mess']&&s.mode==='station'&&s.p.messLine){

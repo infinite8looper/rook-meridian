@@ -1444,7 +1444,7 @@ Use `scripts/play/campaign-driver.mjs` with a separate static build, `--checkpoi
 | 12 | `shell-climb.json`, `cell-lip.json`, `cell-passage.json` or `cell-tow.json` | `--cell-chamber` | Follow the climb and approach lights. Release controls in the lock, check the revolving blades and changing light in the galleries, then tractor the live cell and find the exit beneath the shell. |
 | 12 | `cell-keel.json` or `escape-open.json` | `--cell-escape` | Get moving as soon as the lower airlock releases the ship. Wait for Ward’s course, then dock with the folding passage. A lost ship can send you back inside the chamber. Check the cell and remaining stores on the far side. |
 | 12 | `cell-home.json` or `juniper-homeward.json` | `--juniper-recovery` | Fight alongside the relief wing. Check the fifth group, hull, projector and supplies, then listen for Kade’s promise on the approach to the valley. Land and check the payment on the apron. |
-| 12 | `valley-pad.json`, `lab-door.json` or `folio-choose.json` | `--folio-bench print` or `--folio-bench tape` | Hand the cell to Senet, choose evidence and sound the intervals. Check who has the cell and which reading the pilot remembers at `folio-awake.json`. |
+| 12 | `valley-pad.json`, `lab-door.json` or `folio-choose.json` | `--folio-bench print` or `--folio-bench tape` | Pass Otto’s page to Kade or add `--trace-glider` to keep a pencil copy. Hand the cell to Senet, choose evidence and sound the intervals. Check who has the cell and which reading the pilot remembers at `folio-awake.json`. |
 
 Check the final STOP line and the named save before continuing. Repeat the paper scenes with `--viewport 390x844` to check the small controls and portrait crops.
 
