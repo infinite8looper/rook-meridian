@@ -440,6 +440,7 @@ function rememberYardPods(){
  }
 }
 function updateYardPods(dt,departed){
+ let changed=false;
  for(const w of p.mission.yardPatients||[]){
   if(w.state!=='adrift')continue;
   const pod=world.find(e=>!e.dead&&e.yardPatient===w.name);
@@ -450,12 +451,16 @@ function updateYardPods(dt,departed){
   else w.pos=V.add(w.pos,V.mul(w.vel,dt));
   w.spin=(w.spin||0)+dt;
   if(pod){pod.pos=w.pos.slice();pod.boatSpin=w.spin}
+  // Capture lock and release once, after both air clocks advance. The
+  // next autosave may otherwise be the crew member arriving on board.
+  if((pod?.tractor?.haul!=null)!==(w.pull?.haul!=null))changed=true;
   if(departed||w.oxygen<=0){
    w.state='lost';delete w.pull;
    if(pod){pod.dead=true;delete pod.tractor;flight.tractorTargets?.delete(pod)}
-   notify(w.name+' · transponder signal lost');save();
+   notify(w.name+' · transponder signal lost');changed=true;
   }
  }
+ if(changed)save();
 }
 function recoverYardPatient(e,elapsed=0){
  const w=p.mission?.yardPatients?.find(w=>w.name===e.yardPatient);

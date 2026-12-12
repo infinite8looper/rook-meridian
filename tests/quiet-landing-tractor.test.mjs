@@ -26,6 +26,14 @@ test('Both bridge workers can be pulled with a full hold, with separate beams th
  assert.ok(run("!pod('Iri')&&!pod('Masu')&&yardRollCall()==='bothSafe'&&load()===holdSize()"));
 });
 
+test('A lock saves both live beams and a cut clears them without a manual save',()=>{
+ const run=bridge();
+ run(`collect();tow(.65);const fix=pod('Iri').pos.slice();startPilot('classic')`);
+ assert.ok(run("flight.tractorTargets.size===2&&pod('Iri').tractor.haul>0&&dist(pod('Iri').pos,fix)<.001&&crew('Masu').oxygen===134.35"));
+ run("flight.pos[2]+=2400;tow(.1);startPilot('classic')");
+ assert.ok(run("!pod('Iri').tractor&&!pod('Masu').tractor&&!crew('Iri').pull&&!crew('Masu').pull"));
+});
+
 test('The air clocks keep running on the beam and a cut line resumes free drift',()=>{
  const run=bridge();
  run(`crew('Masu').oxygen=.9;collect();tow(.75);const last=pod('Iri').pos.slice();tow(.19);
