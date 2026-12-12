@@ -992,6 +992,25 @@ Try a reload on a lane and another from `hollis-declined.json`. For the race, fo
 
 On the deck check the callback to the earlier question and unfold the chart. The two approaches are independent of the earlier question. Repeat with `--hollis-chart outer` to choose the five-ring lane. Check that the plot changes, copy it and reload `bell-chart.json`. Verify that the four entries in Rook’s notebook match the flight ahead, including the channel light. The flight recordings belong in private review.
 
+#### Bellwether and Quill’s proof
+
+Continue from the copied chart. These flights use the same active campaign and stay on the route saved in the notebook.
+
+```sh
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 6 --gpu metal \
+  --from "$REVIEW/chart/checkpoints/bell-chart.json" --bell-approach \
+  --checkpoint-every-step --max-minutes 7 --out "$REVIEW/mine"
+node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 6 --gpu metal \
+  --from "$REVIEW/mine/checkpoints/mine-berth.json" --quill-proof receipt \
+  --checkpoint-every-step --max-minutes 4 --out "$REVIEW/receipt"
+```
+
+For the alternate outcome use `--quill-proof print` from the same berth and change the output folder. Only pilots who kept the lift ticket at Hearth can show it here. Listen to Quill before presenting the evidence. Check that Rook’s notes give the selected route and the detail that caught Quill’s attention. The new memory appears after he agrees to come along. The matching save is `quill-agreed.json`.
+
+On the surveyed approach, Go To transfers from the survey fix to the pressure doors. On the outer approach it follows five unpowered frames before turning back at the light. The watch can also challenge a ship that skips the lane and comes within six kilometres of the mine. Let the line in progress finish when Pike interrupts the chatter. When she refuses to put Quill in a launch, Rook gets the initiative. If Rook holds fire, the formation must stay quiet through the examiner’s last word. If Rook hits a hostile ship first, the fight begins immediately. The cockpit shows this choice and the mine’s hull even during a call. Check both paths across a reload. Older saves already in combat continue fighting.
+
+Keep `mine-clear.json` for checking the returning watch before the player enters the lock. Check the watch’s actual losses and berth status in the notebook. Run a single browser without other builds or suites when measuring frame times.
+
 #### Earning the next dispatch
 
 The homecoming pilot earned 16,820 credits trading pharmaceuticals and construction machinery over eleven deliveries. The last sale at Perth unlocked rank 11. The launch branch waits twelve seconds for Kade, then returns docking and plots the course after her transmission. If the rank arrives in space, the course plots when Kade calls. The same pilot bought repairs at Perth, reloaded during the launch delay and reached the Wager through Greyhaven and Crownwell on the public gates. In Greyhaven, the fourteen-ring inbound lane carries the ship from the Edinburgh gate to the planet-side junction with the outgoing lane. Reloading preserves the relay, progress and travel direction. Existing discoveries can give the pilot a shorter route. [Original launch and in-space orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M06/m06.ini#L389-L470) · [Original flight toward Dublin](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=11415s)
