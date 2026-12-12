@@ -30,6 +30,15 @@ export async function flightPolicy(ctx, s) {
     return;
   }
   st.transitKey = null;
+  if(ctx.opt['shop-key']){
+    const k=s.p.shop;
+    if(k.phase==='agents'&&!k.withdrawing){
+      const threats=s.contacts.filter(c=>c.hostile&&c.mission);
+      if(threats.length)return fight(ctx,s,threats);
+    }
+    await leaveCombat(ctx,s);
+    return input.hold([],f.keys);
+  }
   if(ctx.opt['quill-home']){
     const c=s.p.inbound;
     if(c?.relay&&!c.pad)return input.hold([],f.keys);
@@ -849,14 +858,29 @@ export async function dockedPolicy(ctx, s) {
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
   if(opt['quill-home']&&s.mode==='station')return deskControl(ctx,s,s.dom.tab==='bell'?'bell:next':'dock:bell','Reunion');
-  if(opt['long-measure']&&s.mode==='station'){
-    const press=action=>deskControl(ctx,s,action,'Long Measure');
+  if(opt['shop-key']&&s.mode==='station'){
+    const press=action=>deskControl(ctx,s,action,'Tobin');
+    if(s.dom.tab==='krell'){
+      const has=key=>s.buttons.some(b=>b.action==='krell:'+key);
+      if(has('sign'))return press(opt.reoffer&&!s.p.shop.deferred?'krell:later':'krell:sign');
+      return press(has('call')?'krell:'+opt['shop-key']:'krell:next');
+    }
+    if(opt['watch-mail']&&s.m?.step===1&&s.p.shop.letters<Math.max(1,s.p.shop.lost.length)){
+      if(s.dom.tab!=='dispatch')return press('dock:dispatch');
+      const next=s.buttons.find(b=>b.action?.startsWith('bellmail:')&&b.action.endsWith('-'+opt['watch-mail']));
+      if(!next)throw Error('Missing Bellwether correspondence');
+      return press(next.action);
+    }
+    if(!s.m&&(!s.p.shop.deferred||st.serviced))return press(s.dom.tab==='concourse'?'dock:krell':'dock:concourse');
+  }
+  if((opt['long-measure']||opt['shop-key'])&&s.mode==='station'){
+    const press=action=>deskControl(ctx,s,action,'Departure');
     if(st.serviced)return press('launch');
     const stock=['repair','bats','bots','missiles'].map(k=>s.buttons.find(b=>b.action==='supply:'+k));
     if(!stock[0])return press('service');
     const next=stock.find(b=>b&&!b.disabled);
     if(next)return press(next.action);
-    if(stock[0].label!=='Intact'||stock.slice(1,3).some(b=>b?.label!=='Full'))throw Error('Bellwether service incomplete');
+    if(stock[0].label!=='Intact'||stock.slice(1,3).some(b=>b?.label!=='Full'))throw Error('Departure service incomplete');
     await shot('convoy-refit',s);st.serviced=true;return;
   }
   if(opt['bell-approach']&&s.mode==='station')return deskControl(ctx,s,'launch','Bellwether');

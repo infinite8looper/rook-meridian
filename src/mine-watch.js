@@ -32,6 +32,95 @@ function bellLossCaption(key){
  const names=bellEscortRoster.filter((_,i)=>p.mission.lostWatch?.includes(i)&&(key==='losses'||(key==='lostPike')===(i===0)));
  return names.length?'<div class="eyebrow">Lost on escort · '+names.map(e=>e.name).join(' · ')+'</div>':'';
 }
+// The shop has the crew's sealed envelopes. Rook can add a signed note
+// to each one before launch. Anja forwards the answers at Juniper Hollow.
+const bellMail=[
+ {to:'Edie Pike',address:'Lamp room · third shift',subject:'Orla Pike',
+  lead:'Edie, I flew with your sister Orla. We lost her on the way to Greyhaven.',
+  memory:['The heater','When the old gauge jumped she knew just which bit of the panel to tap. Rowan still reaches over and does it her way.',
+   'She told half that station to tap the gauge. The other half got the bill for fixing it. I needed to laugh tonight. Thank you.'],
+  passage:['The watch','Orla brought us out of the mine. Both the doctor and his crew got through. I wanted you to hear that from someone who was there.',
+   'I read your note to the watch at changeover. They had all stayed on after their shift. We put the second kettle on.']},
+ {to:'Sal Carrow',address:'Canvas loft · west chute',subject:'Ned Carrow',
+  lead:'Sal, I’m sorry to tell you your father died flying escort for the Long Measure.',
+  memory:['The stitches','I know his work now. Two rows of yellow thread. Rowan has a map case with that seam and he takes it everywhere.',
+   'I put in the second row. Dad would start a seam at his bench and pass it across to mine. I’ve got the spool in my pocket.'],
+  passage:['The formation','Your dad flew Two. When I looked back for the research ship I could always find her by his light.',
+   'I used to watch for that light through a split in the shutters. Will you tell the doctor somebody here still looks out for him?']},
+ {to:'Len Holt',address:'Print shop · hoist level',subject:'Dinah Holt',
+  lead:'Len, we lost Dinah on the flight out of Bellwether. I’m the pilot who signed the landing card.',
+  memory:['The type','She checked the spelling of my ship’s name twice. She said you’d get it wrong if she let you guess.',
+   'She was right. I’d already set it wrong. I’ve kept the line of type as she corrected it.'],
+  passage:['The card','I copied her name onto the card in the same big square letters she used for mine. I’ve kept the carbon.',
+   'Would you bring that carbon home someday? I have a drawer full of her corrections and nothing with her own name on it.']},
+ {to:'The shift desk',address:'Bellwether · crew mess',subject:'All three accounted for',
+  lead:'Orla, Ned and Dinah all made the crossing with us. Rowan is safe on Greyhaven.',
+  memory:['The map case','Please tell the canvas loft that Ned’s yellow stitches are still holding. Rowan carries half a library in that case.',
+   'Sal says the case will outlive all of us if the professor ever learns which end of a buckle to pull.'],
+  passage:['The landing card','Tobin counted three names on the landing card and put his pencil away. No letters to write tonight.',
+   'We pinned your card to the kettle so nobody coming off shift would have to ask. The corners have curled up in the steam.']}
+];
+function bellMailSlots(){
+ const lost=bellEscortRoster.map((_,i)=>i).filter(i=>p.mineWatchLost?.includes(i));
+ return lost.length?lost:[3];
+}
+function bellMailDesk(){
+ if(p.slot!=='classic'||!p.quillReturned||!Array.isArray(p.mineWatchLost))return '';
+ if(p.chapter===6&&p.system==='Leeds'&&p.port==='Leeds'&&p.mission?.index===6&&p.mission.step===1)return 'out';
+ if(p.bellPost?.forwarded&&p.system==='Tau-29'&&p.port==='Shinkaku Station')return 'in';
+ return '';
+}
+function bellMailCopy(i,choice){
+ const letter=bellMail[i],version=letter[choice];
+ return '<dt>'+letter.to+' · '+letter.address+'</dt><dd>'+letter.lead+' '+version[1]+'</dd>'+
+  (p.bellPost.forwarded?'<dd><b>Reply · </b>'+version[2]+'</dd>':'');
+}
+function bellMailArchive(){
+ if(!p.bellPost)return '';
+ const sent=bellMailSlots().filter(i=>p.bellPost.sent[i]);
+ return '<details class="mine-watch-roll"><summary>Private post · '+(p.bellPost.forwarded?'Juniper Hollow':'Greyhaven')+'</summary><dl>'+
+  sent.map(i=>bellMailCopy(i,p.bellPost.sent[i])).join('')+'</dl></details>';
+}
+function bellMailPanel(tab){
+ const desk=bellMailDesk();if(!desk)return '';
+ const slots=bellMailSlots(),sent=p.bellPost?.sent||{};
+ const i=slots.find(j=>!sent[j]),done=i===undefined;
+ if(tab==='concourse'){
+  if(desk==='out'&&done||desk==='in'&&p.bellPost.read)return '';
+  return '<article class="leftcard section bell-post"><div class="eyebrow">Long Measure · Private post</div><h2>'+
+   (desk==='in'?'Anja has mail from Bellwether':i===3?'Send word to the shift desk':'Before the landing list goes up')+
+   '</h2>'+button(desk==='in'?'Collect replies':'Write to Bellwether','dock:dispatch','act')+'</article>';
+ }
+ if(tab!=='dispatch')return '';
+ const card=(title,body)=>'<article class="leftcard section bell-post"><div class="eyebrow">Long Measure · Private post</div><h2>'+title+'</h2>'+body+'</article>';
+ if(desk==='in'||done){
+  const received=desk==='in';
+  return card(received?'From Bellwether':'Sent to Bellwether',
+   '<dl>'+slots.filter(j=>sent[j]).map(j=>bellMailCopy(j,sent[j])).join('')+'</dl>'+
+   (received&&!p.bellPost.read?button('Keep in Bellwether notes','bellmail:file','act primary'):
+    button('Return to concourse','dock:concourse','act')));
+ }
+ const letter=bellMail[i];
+ const side=choice=>{
+  const [label,text]=letter[choice];
+  return '<div><p>'+text+'</p>'+button('Send · '+label,'bellmail:'+i+'-'+choice,'act')+'</div>';
+ };
+ return card(letter.subject,'<div class="eyebrow">To '+letter.to+' · '+letter.address+'</div><p>'+letter.lead+'</p>'+
+  '<div class="bell-endings">'+side('memory')+side('passage')+'</div><small>Choose a closing paragraph. Your copy stays with the landing card.</small>');
+}
+function sendBellMail(action){
+ if(mode!=='station'||lastPortTab!=='dispatch')return;
+ const desk=bellMailDesk();
+ if(desk==='in'&&action==='file'&&!p.bellPost.read){
+  p.bellPost.read=true;save();stationPage('concourse');return;
+ }
+ if(desk!=='out')return;
+ const i=bellMailSlots().find(j=>!p.bellPost?.sent[j]);
+ if(i===undefined||![i+'-memory',i+'-passage'].includes(action))return;
+ const choice=action.split('-')[1],letter=bellMail[i];
+ (p.bellPost??={sent:{}}).sent[i]=choice;
+ log('Greyhaven · Private post to '+letter.to+' · '+letter[choice][0]);save();stationPage('dispatch');
+}
 function mineWatchNotes(entry){
  if(!Array.isArray(entry.watchRoll)||entry.watchRoll.length!==bellWatchRoster.length)return '';
  const states={lost:'Lost at Bellwether',returning:'Survived the defense',berthed:'Back aboard'};

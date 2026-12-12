@@ -9,7 +9,7 @@
  *        [--ashby-question faces|windows] [--until-ashby-watch] [--weather-run] [--send-forecast]
  *        [--fenn-visit appeal|print] [--berth-inquiry] [--hearth-return] [--observe-witness]
  *        [--relay-clearance] [--copper-table accept|decline] [--sable-escort [--scan-iona] [--freight-desk read|listen]]
- *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]] [--pale-search | --pale-work | --pale-patrol | --hearth-ledger | --hearth-witness buyer|ledger [--reoffer] [--tune-cradle] | --hearth-escape boats|lane | --beckford-exam | --beckford-flight | --wayfarer-rescue [--answer-lamp] | --lantern-refit wire|carry | --lantern-sortie | --greyhaven-home tell|quiet | --noon-copy | --dead-letters | --voss-visit later|paper|pilot | --office-log | --rift-crossing | --golden-anchor give|keep | --wick-flight | --wick-glass | --wick-escape | --amber-crossing [--compare-calls] | --tobin-home | --quay-breakfast hold|baker|tobin | --quay-post | --quay-log | --low-water | --payroll court|company | --crew-patrol callsign | --crew-return | --hollis-visit watch|fare [--reoffer] | --founders-heat | --hollis-chart survey|outer | --bell-approach | --quill-proof receipt|print | --long-measure | --quill-home]
+ *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion | --pale-relief wing|ahead [--watch-copy control|yard]] [--pale-search | --pale-work | --pale-patrol | --hearth-ledger | --hearth-witness buyer|ledger [--reoffer] [--tune-cradle] | --hearth-escape boats|lane | --beckford-exam | --beckford-flight | --wayfarer-rescue [--answer-lamp] | --lantern-refit wire|carry | --lantern-sortie | --greyhaven-home tell|quiet | --noon-copy | --dead-letters | --voss-visit later|paper|pilot | --office-log | --rift-crossing | --golden-anchor give|keep | --wick-flight | --wick-glass | --wick-escape | --amber-crossing [--compare-calls] | --tobin-home | --quay-breakfast hold|baker|tobin | --quay-post | --quay-log | --low-water | --payroll court|company | --crew-patrol callsign | --crew-return | --hollis-visit watch|fare [--reoffer] | --founders-heat | --hollis-chart survey|outer | --bell-approach | --quill-proof receipt|print | --long-measure | --quill-home | --shop-key call|lock [--reoffer] [--watch-mail memory|passage]]
  *        [--build DIRECTORY] [--audit] [--probe-gpu]
  *
  * THE RULE THIS FILE IS BUILT AROUND (run with --audit to print and self-check it):
@@ -70,6 +70,8 @@ const { values: opt } = parseArgs({ options: {
   'beckford-exam': { type:'boolean',default:false },
   'beckford-flight': { type:'boolean',default:false },
   'compare-calls': { type:'boolean',default:false },
+  'watch-mail': { type:'string' },
+  'shop-key': { type:'string' },
   'quill-home': { type:'boolean' },
   'long-measure': { type:'boolean' },
   'quill-proof': { type:'string' },
@@ -125,7 +127,9 @@ if(opt['listen-clocks']&&!opt['kade-return'])throw Error('--listen-clocks requir
 if(opt['pale-relief']&&!['wing','ahead'].includes(opt['pale-relief']))throw Error('--pale-relief accepts wing or ahead');
 if(opt['watch-copy']&&(!opt['pale-relief']||!['control','yard'].includes(opt['watch-copy'])))throw Error('Use --pale-relief with --watch-copy control|yard');
 if(opt['hearth-witness']&&!['buyer','ledger'].includes(opt['hearth-witness']))throw Error('--hearth-witness accepts buyer or ledger');
-if(opt.reoffer&&!opt['hearth-witness']&&!opt['hollis-visit'])throw Error('--reoffer requires --hearth-witness or --hollis-visit');
+if(opt['watch-mail']&&(!opt['shop-key']||!['memory','passage'].includes(opt['watch-mail'])))throw Error('Use --watch-mail memory or passage with --shop-key');
+if(opt['shop-key']&&!['call','lock'].includes(opt['shop-key']))throw Error('--shop-key accepts call or lock');
+if(opt.reoffer&&!opt['hearth-witness']&&!opt['hollis-visit']&&!opt['shop-key'])throw Error('--reoffer requires --hearth-witness, --hollis-visit or --shop-key');
 if(opt['hollis-visit']&&!['watch','fare'].includes(opt['hollis-visit']))throw Error('--hollis-visit accepts watch or fare');
 if(opt['tune-cradle']&&!opt['hearth-witness'])throw Error('--tune-cradle requires --hearth-witness');
 if(opt['hearth-escape']&&!['boats','lane'].includes(opt['hearth-escape']))throw Error('--hearth-escape accepts boats or lane');
@@ -138,7 +142,7 @@ if(opt['quay-breakfast']&&!['hold','baker','tobin'].includes(opt['quay-breakfast
 if(opt['compare-calls']&&!opt['amber-crossing'])throw Error('--compare-calls requires --amber-crossing');
 if(opt['hollis-chart']&&!['survey','outer'].includes(opt['hollis-chart']))throw Error('--hollis-chart accepts survey or outer');
 if(opt['quill-proof']&&!['receipt','print'].includes(opt['quill-proof']))throw Error('--quill-proof accepts receipt or print');
-const routes=['weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief','pale-search','pale-work','pale-patrol','hearth-ledger','hearth-witness','hearth-escape','beckford-exam','beckford-flight','wayfarer-rescue','lantern-refit','lantern-sortie','greyhaven-home','noon-copy','dead-letters','voss-visit','office-log','rift-crossing','golden-anchor','wick-flight','wick-glass','wick-escape','amber-crossing','tobin-home','quay-breakfast','quay-post','quay-log','low-water','payroll','crew-patrol','crew-return','hollis-visit','founders-heat','hollis-chart','bell-approach','quill-proof','long-measure','quill-home'].filter(name=>opt[name]);
+const routes=['weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion','pale-relief','pale-search','pale-work','pale-patrol','hearth-ledger','hearth-witness','hearth-escape','beckford-exam','beckford-flight','wayfarer-rescue','lantern-refit','lantern-sortie','greyhaven-home','noon-copy','dead-letters','voss-visit','office-log','rift-crossing','golden-anchor','wick-flight','wick-glass','wick-escape','amber-crossing','tobin-home','quay-breakfast','quay-post','quay-log','low-water','payroll','crew-patrol','crew-return','hollis-visit','founders-heat','hollis-chart','bell-approach','quill-proof','long-measure','quill-home','shop-key'].filter(name=>opt[name]);
 if(routes.length>1)throw Error('Choose one flight at a time. Conflicting routes: '+routes.join(', '));
 if(!['opportunity','platforms','fighters'].includes(opt['depot-priority']))throw Error('--depot-priority accepts opportunity, platforms or fighters');
 const [W, H] = opt.viewport.split('x').map(Number);
@@ -223,6 +227,8 @@ const READS = Object.freeze({
      o.p.letters=p.noonCopy?.mail?.early;
      o.p.voss={waiting:p.quillBookmark!=null,question:p.vossQuestion,atTable:!!p.mission?.universityAtTable};
      const dig=p.mission?.expeditionState,visit=p.mission?.goldenVisit;
+     if(p.chapter===6)o.p.shop={deferred:!!p.krellDeferred,promise:p.tobinPromise,lost:p.mineWatchLost||[],
+       letters:Object.keys(p.bellPost?.sent||{}).length,phase:dig?.phase,withdrawing:!!dig?.withdraw,heard:dig?.examinerFlight?.heard,call:radio?.flightOrder};
      if(p.system==='Leeds'&&p.chapter>=4)o.p.senetHome={phase:dig?.phase,call:radio?.flightOrder,marked:!!dig?.homeFlight?.marked,
        open:!!dig?.homeFlight?.open,released:!!dig?.homeFlight?.released,shop:p.mission?.shopVisit?.key,
        panels:p.senetPanels,sheltered:!!p.senetSheltered,reading:!!p.mission?.shopVisit?.reading,numberUp:!!p.mission?.shopVisit?.numberUp};
@@ -560,6 +566,10 @@ async function main() {
         !(pilot.mission?.departure?.room==='offer'||!pilot.mission&&pilot.departureBookmark?.room==='reoffer')))
       throw Error('Start at the private flight plan or after declining it');
     if(opt['tune-cradle']&&(!pilot.paleWatch?.rescue||pilot.paleWatch.transfer))throw Error('Bring Jori back to Pale Reach before tuning his receiver');
+    if(opt['shop-key']&&(pilot.chapter!==6||pilot.system!=='Leeds'||!pilot.quillReturned||
+       (pilot.mission?pilot.mission.index!==6||pilot.mission.step>1:pilot.port!=='Leeds')||
+       pilot.tobinPromise&&pilot.tobinPromise!==opt['shop-key']))
+      throw Error('Use a Greyhaven pilot with Krell’s invitation, in the shop or during departure');
     if(opt['quill-home']&&(pilot.chapter!==5||pilot.system!=='Leeds'||pilot.mission?.index!==5||
        ![6,7].includes(pilot.mission.step)||!pilot.quillAgreed||pilot.quillReturned))
       throw Error('Use a Greyhaven save after crossing the hole, before leaving Tobin’s shop');
@@ -671,6 +681,7 @@ async function main() {
   if(opt['send-forecast']&&!opt['weather-run'])throw Error('Use --weather-run with --send-forecast');
   if(opt['hearth-ledger']&&!saveJson)throw Error('Use --from with --hearth-ledger');
   if(opt['hearth-witness']&&!saveJson)throw Error('Use --from with --hearth-witness');
+  if(opt['shop-key']&&!saveJson)throw Error('Use --from with --shop-key');
   if(opt['quill-home']&&!saveJson)throw Error('Use --from with --quill-home');
   if(opt['long-measure']&&!saveJson)throw Error('Use --from with --long-measure');
   if(opt['quill-proof']&&!saveJson)throw Error('Use --from with --quill-proof');
@@ -777,6 +788,24 @@ async function main() {
       if(opt['send-forecast']&&(!s.p.post?.early||!s.p.post.arrived)){stopReason='Early forecast or Night Sort arrival missing';exitCode=2;break}
       stopReason='Weather archive delivered · Ashby invitation earned · '+s.p.letter;
       await shot('weather-receipt',s);break;
+    }
+    if(opt['shop-key']&&s.p?.shop){
+      const k=s.p.shop;
+      const key=s.mode==='flight'&&k.phase?'examiner-'+(k.withdrawing?'withdraw':k.phase):
+        s.mode==='station'&&s.m?.step===1?'shop-farewell':s.buttons.some(b=>b.action==='krell:call')?'till-key':
+        s.buttons.some(b=>b.action==='krell:sign')?k.deferred?'shop-reoffer':'shop-offer':k.deferred?'shop-deferred':null;
+      if(key&&!checkpointed.has(key)){
+        checkpointed.add(key);say(key,k.promise||'',k.heard?.join(',')||'');
+        await checkpoint(key);await shot(key,s);
+      }
+      if(opt['watch-mail']&&s.mode==='station'&&s.dom.tab==='dispatch'&&k.letters===Math.max(1,k.lost.length)&&!checkpointed.has('bell-posted')){
+        checkpointed.add('bell-posted');await checkpoint('bell-posted');await shot('bell-posted',s);
+      }
+      if(s.mode==='flight'&&k.phase==='firstLane'){
+        if(opt['watch-mail']&&k.letters!==Math.max(1,k.lost.length))throw Error('Left private mail unsent');
+        if(k.promise!==opt['shop-key']||!k.heard?.includes('laneClear'))throw Error('Missing farewell or lane clearance');
+        stopReason='Greyhaven patrol clear · '+k.promise+' · Cobalt Crossing lane available';break;
+      }
     }
     if(opt['quill-home']&&s.p){
       if(s.p.quillReturned){

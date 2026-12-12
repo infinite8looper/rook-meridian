@@ -292,6 +292,10 @@ function krellRoomAction(action){
  }
  if(i+1<keys.length){if(m)m.krellLine=i+1;else p.krellBookmark=i+1;showKrellRoom();return}
  delete m.krellLine;AudioDeck.stopVoice();
+ if(room==='relay'&&p.bellPost&&!p.bellPost.forwarded){
+  p.bellPost.forwarded=true;
+  log('Juniper Hollow · Anja put the replies from Bellwether under the counter for me.');
+ }
  if(room==='archive'){p.krellShelter=true;log('Verdant Gate · Krell gave the scientists both keys to the chart room.')}
  if(room==='ferry'){p.metHasumi=true;p.hasumiWorth=pilotWorth()+(m.legacyReward??currentDef().reward);p.rank=Math.max(13,p.rank);log('Azure Coast · Hasumi knows who ordered the museum case removed.')}
  progressStage();stationPage('concourse');save();

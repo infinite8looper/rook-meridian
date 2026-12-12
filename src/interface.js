@@ -175,6 +175,7 @@ function stationPage(tab){hullExchange=null;const refinery=dockedVeil19Field();i
  if(['bar','concourse','dispatch'].includes(tab))body=warningInvitation(tab)+body;
  if(ashbyAtHearth()&&['bar','concourse','dispatch'].includes(tab))body=ashbyInvitation()+body;
  if(!p.mission&&p.slot==='classic'&&p.chapter===1&&!awaitingAshby()&&p.port==='Manhattan'&&['bar','concourse'].includes(tab))body=ashbyInvitation()+body;
+ if(tab==='concourse'||tab==='dispatch')body=bellMailPanel(tab)+body;
  shell(p.system+' / '+sys().house,p.port||sys().base,body,'<div class="small">'+esc(ship().name)+' &nbsp; / &nbsp; '+load()+' of '+holdSize()+' cargo</div><div class="actions">'+button('Nav map','map','smallBtn')+button('Pilot log','log','smallBtn')+button('Flight menu','pause','smallBtn')+'</div>',stationTabs(),tab==='bar'?(residentRoom()?'menu':'bar'):'landing');
  if(tab==='concourse')ui.classList.add('landing-concourse');
  if(tab==='bar'&&atQuietHollow())mountQuietWindow();
@@ -518,6 +519,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='arch'){archRoomAction(k);return}
  if(a==='yard'){yardRoomAction(k);return}
  if(a==='krell'){krellRoomAction(k);return}
+ if(a==='bellmail'){sendBellMail(k);return}
  if(['exchangeless','exchangemore','exchangecancel','exchangecomplete'].includes(a)){hullExchangeAction(a,k);return}
  if(a==='bell'){bellRoomAction(k);return}
  if(a==='wager'){wagerRoomAction(k);return}
