@@ -8,6 +8,22 @@ function controls(option){
  return {ctx,actions};
 }
 
+test('the sorting office flight plots once on the console and leaves both lane approaches alone',async()=>{
+ const {ctx,actions}=controls('dead-letters');
+ ctx.ledger={event(){}};
+ const s={f:{objective:42},m:{kind:'bounty'},contacts:[{id:42,kind:'waypoint'}]};
+ for(const action of ['console:Helm','console:Nav','flightcmd:intercept','console:close']){
+  s.buttons=[{action,hit:true}];
+  if(action==='console:close')s.f.localCourse=true;
+  ctx.state.mailPlot=0;
+  await flightPolicy(ctx,s);
+ }
+ s.buttons=[{action:'console:Helm',hit:true}];
+ ctx.state.mailPlot=0;
+ await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['console:Helm','console:Nav','flightcmd:intercept','console:close']);
+});
+
 test('returning pilot waits for the end of the call before plotting the marked gate',async()=>{
  const {ctx,actions}=controls('hearth-ledger');
  const s={f:{objective:8,focus:8},p:{apronCall:true,system:'California'}};

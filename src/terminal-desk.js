@@ -2,6 +2,24 @@
 
 let inspectedPosting=0;
 
+// Preview only the selected posting. Use the same live lanes as Plot intercept.
+// The planner's cost includes coupling and is not a distance flown in cruise.
+function postingLaneHint(job){
+ if(!job.patrolFix)return '';
+ const home=laneRoutePort(job.issuer),site=bountyLayout(job)?.[0];
+ if(!home||!site)return '';
+ const {entries}=npcLanePlan(home,{pos:site});
+ if(!entries.length)return '';
+ let prev=contactFix(home),distance=0;
+ for(const id of entries){
+  const entry=getE(id);
+  distance+=dist(prev,entry.pos);
+  prev=getE(entry.mate).pos;
+ }
+ const km=((distance+dist(prev,site))/1000).toFixed(1);
+ return '<p class="posting-course">'+entries.length+' lane '+(entries.length===1?'leg':'legs')+' · about '+km+' km outside the lanes<br>Controls → Nav → Plot intercept</p>';
+}
+
 function terminalDeskBody(offers){
  const desk=dispatchVendorRows[p.port];
  if((!p.dispatchRevision&&!p.arrivalStandings)||!desk?.[1])return '';
@@ -27,7 +45,7 @@ function terminalDeskBody(offers){
   '<div><dt>Difficulty</dt><dd>'+selected.difficultyLevel+'</dd></div>'+
   '<div><dt>Payment</dt><dd class="posting-amount" data-posting-pay>'+num(selected.reward)+' cr</dd></div>'+
   '<div><dt>Route</dt><dd>'+esc(course)+'</dd></div><div><dt>Support</dt><dd>'+esc(selected.backup?selected.employer+' wing':'Fly independently')+'</dd></div></dl>'+
-  button('Accept assignment','takeposting:'+index,'act primary','Accept '+selected.title)+
+  postingLaneHint(selected)+button('Accept assignment','takeposting:'+index,'act primary','Accept '+selected.title)+
   '</article></section>';
 }
 

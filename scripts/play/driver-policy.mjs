@@ -30,6 +30,20 @@ export async function flightPolicy(ctx, s) {
     return;
   }
   st.transitKey = null;
+  if(ctx.opt['dead-letters']&&s.m?.kind==='bounty'&&s.contacts.some(c=>c.id===f.objective&&c.kind==='waypoint')){
+    const visible=action=>s.buttons.find(b=>b.hit&&!b.disabled&&b.action===action);
+    if(f.localCourse&&!visible('console:close'))return;
+    if(!every(st,'mailPlot',800))return;
+    const actions=f.localCourse?['console:close']:['flightcmd:intercept','console:Nav','console:Helm'];
+    const button=actions.map(visible).find(Boolean);
+    if(!button)return;
+    if(button.action==='flightcmd:intercept')await shot('plot-mail',s);
+    if(await input.click(button,'sorting office route')){
+      say('letters',button.label);
+      ledger.event(s,'press',button.label);
+    }
+    return;
+  }
   if(ctx.opt['greyhaven-home']&&s.p.tobin)return navigate(ctx,s);
   if(ctx.opt['lantern-sortie']&&s.p.raid){
     const raid=s.p.raid;

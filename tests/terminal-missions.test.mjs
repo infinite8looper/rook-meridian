@@ -405,6 +405,22 @@ test('the Greyhaven board gives different crews their own clearances and measure
  assert.ok(run("offers.filter(j=>j.patrolFix).every(j=>j.patrolFix.km===(dist(berth,bountyLayout(j)[0])/1000).toFixed(1))"));
 });
 
+test('the route on the terminal uses the live intercept lanes and excludes the time spent coupled',()=>{
+ const {run}=terminal('classic','Leeds','Leeds');
+ run(`p.chapter=4;p.rank=8;p.greyhavenSurvey=1;spawnLocal();
+ const posting=findPosting(j=>j.patrolFix&&postingLaneHint(j).includes('2 lane legs'));
+ const job=posting.job,preview=postingLaneHint(job);
+ const lanes=world.filter(e=>e.kind==='lane');
+ const origin=contactFix(laneRoutePort(p.port)),site=bountyLayout(job)[0];
+ const path=npcLanePlan({pos:origin},{pos:site}).entries.map(getE);
+ const outside=dist(origin,path[0].pos)+dist(getE(path[0].mate).pos,path[1].pos)+dist(getE(path[1].mate).pos,site);
+ for(const lane of lanes)lane.convoyJammed=true;`);
+ assert.ok(run("preview.includes((outside/1000).toFixed(1)+' km outside')&&preview.includes('Plot intercept')"));
+ assert.equal(run("postingLaneHint(job)"),'');
+ run("for(const lane of lanes)delete lane.convoyJammed;signPosting(posting);consoleCommand('intercept')");
+ assert.ok(run("flight.localCourse.itinerary.join()===path.map(e=>e.id).join()&&flight.auto===path[0].id"));
+});
+
 for(const read of [true,false])test('Greyhaven dead letters · '+(read?'send the forwarding list':'lose the archive')+' and settle only once',()=>{
  const {run}=terminal('classic','Leeds','Leeds');
  run(`p.chapter=4;p.rank=8;p.tobinGift=true;

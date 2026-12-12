@@ -677,6 +677,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .posting-pay{color:#eed2a1;white-space:nowrap}
 .posting-detail{border-inline-start:1px solid #49636a;padding-inline-start:clamp(16px,2vw,26px)}
 .posting-detail p{line-height:1.55;margin:10px 0}
+.posting-detail .posting-course{border-left:2px solid #80d6cb;padding-left:10px;color:#c2e9e5;font-size:.88em}
 .posting-detail dl{display:grid;grid-template-columns:1fr 1fr;gap:8px 15px;margin:14px 0}
 .posting-detail dd{margin:2px 0 0}
 @media(max-width:760px){.terminal-register{grid-template-columns:1fr}.posting-detail{border-inline-start:0;border-top:1px solid #49636a;padding:15px 0 0}.posting-scroll{max-height:12rem}}
