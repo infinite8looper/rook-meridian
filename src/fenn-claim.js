@@ -11,7 +11,9 @@ function recordFennRelease(s,ship){
  };
 }
 function fennClaimAvailable(){
- return p.slot==='classic'&&p.chapter>=2&&(p.fennTestimony||p.log.some(line=>line.includes('Detention record · Merrit Fenn')));
+ // The original detention can scroll out of an older pilot's 50-entry log.
+ // The signed correction remains evidence even without newer flight telemetry.
+ return p.slot==='classic'&&p.chapter>=2&&(p.fennTestimony||p.fennClaim?.sent||p.log.some(line=>line.includes('Detention record · Merrit Fenn')));
 }
 function fennAtCounter(){
  return p.system==='Colorado'&&p.port==='Pueblo Station';
@@ -56,7 +58,12 @@ function fennLog(){
   !s.decision?'The ledger has a blank space for a witness. Meet Nell at the Verdant Reach bar.':
   s.decision==='print'?'Nell and I put the yard figures in the Commercial. We kept the family seal out of it.':
   'Nell took my signed copy to the adjuster. The yard ledger stayed in her hands.';
- return '<details class="section"><summary>Red Mesa · The missing tow</summary><p>'+esc(fennRecord())+'</p><p>'+esc(line)+'</p></details>';
+ const finding=s?.inquiry;
+ const carbon=finding?'<p>Berth six · '+esc(finding.tug)+' · '+esc(finding.recorder)+' recorder. The log said 14:08:11. The clamps closed at 14:08:48.</p>'+
+  (s.decision==='print'?'<p>The Commercial ran a correction above the tide tables.'+(p.newsClips?.includes('berth-six')?' I kept the clipping.':' I can file it from Station news.')+'</p>':
+    '<p>Private enclosure · “I got my seat back. You can see my street from up here. Third light in from the lock.”</p>'):
+  s?.kept?'<p>Two slips with the same arrival time. Ask at Verdant Reach Dispatch about One berth, two tugs.</p>':'';
+ return '<details class="section"><summary>Red Mesa · The missing tow</summary><p>'+esc(fennRecord())+'</p><p>'+esc(line)+'</p>'+carbon+'</details>';
 }
 function fennClaimBody(){
  if(!fennClaimAvailable())return '';

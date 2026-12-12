@@ -34,6 +34,13 @@ function availablePortReports(){
     body:['The yard at Verdant Reach will add a second box to its release slips after three stranded pilots received bills for their own recovery. Until this week, a single tick could mean either that a ship was free to go or that its engines worked.',
       'Bookkeeper Nell Fenn and independent pilot Elias Rook supplied the totals. The yard is inviting other pilots to bring their carbon copies to the tug office.']
   });
+  const finding=p.fennClaim?.inquiry;
+  if(finding&&p.fennClaim.decision==='print'&&fennClaimAvailable())reports.push({
+    id:'berth-six',desk:'Red Mesa Commercial · Tide tables',place:'Verdant Reach',title:'Correction · Berth six',
+    body:['Our shipping column reported that '+finding.tug+' landed without waiting for the berth to clear. We relied on a time supplied by the '+finding.recorder+' approach repeater.',
+      'The recorder shows that the tug held outside until 14:08:48. We withdraw the report and apologise to the captain and crew.',
+      'Pilots should use the clamp time on the lower half of the new slip. The tug office will exchange old pads at no charge.']
+  });
   if(secondCopyEligible()&&p.secondCopy?.filed)reports.push({
     id:'green-copy',desk:'Foundry Dock Record',place:'Freight yard',title:'Freight office reopens six hire accounts',
     body:['A crew tally from Sable Passage showed eighteen ordinary cases and nine sealed cases travelling on a single permit. The hire office had counted the second signature as a fresh sailing.',

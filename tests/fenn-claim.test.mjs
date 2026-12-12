@@ -25,6 +25,16 @@ test('only an actual detention opens a claim, and older testimony omits unsaved 
  assert.ok(run("!p.fennClaim.drive&&!fennLog()&&!tow().length"));
 });
 
+test('a signed correction from an older pilot outlives the rolling detention log',()=>{
+ const run=newsroom();
+ run(`delete p.fennTestimony;p.log=['Detention record · Merrit Fenn, licensed survey carrier.'];
+  read();act('open');act('bond');act('drive');act('send');
+  for(let i=0;i<55;i++)log('Later arrival '+i);
+  reload();visit('Colorado','Pueblo Station','bar');act('meet');act('appeal');act('keep')`);
+ assert.ok(run("p.log.length===50&&!p.fennTestimony&&p.fennClaim.kept&&berthInquiry()?.berthInquiry"));
+ assert.doesNotMatch(run('fennLog()'),/s since surrender|Seal photo/);
+});
+
 for(const decision of ['appeal','print'])test('the missing tow · '+decision+' survives reloads, clipping and later assignments',()=>{
  const run=newsroom();
  run(`recordFennRelease({time:60.31,scans:['survey']},{driveOut:true,health:98,maxHealth:120,cargo:{Artifacts:20}});

@@ -6,12 +6,13 @@ for(const decision of ['appeal','print'])test('the tug office reopens one arriva
  const {run}=game();
  run(`mountViewer=()=>{};p=newPilot('classic');p.chapter=2;p.rank=4;p.system='Colorado';p.port='Pueblo Station';
  p.fennTestimony=true;p.fennClaim={sent:true,met:true,decision:'${decision}'};
- p.hullRegistry=12345;p.visited.push(p.system);spawnLocal();stationPage('dispatch');
+ p.hullRegistry=${decision==='print'?12345:12346};p.visited.push(p.system);spawnLocal();stationPage('dispatch');
  const ordinary=jobs().map(j=>j.title);
  p.fennClaim.kept=true;stationPage('dispatch');`);
  assert.ok(run("jobs()[0].berthInquiry&&jobs().slice(1).map(j=>j.title).join()===ordinary.join()"));
  assert.match(run('jobs()[0].brief'),decision==='print'?/Commercial/:/sealed envelope/);
  assert.match(run('tugOfficeReply()'),/See the tug contract at Dispatch/);
+ assert.ok(run("fennLog().includes('One berth, two tugs')&&!availablePortReports().some(r=>r.id==='berth-six')"));
  run(`const balance=p.credits,completed=p.contracts;
  doAction('job:0');finishApproach();
  const sample=key=>{const site=world.find(e=>e.surveySite===key);focusId=site.id;flight.pos=site.pos.slice();scanTarget();updateFieldSurvey(5)};
@@ -29,4 +30,10 @@ for(const decision of ['appeal','print'])test('the tug office reopens one arriva
  run("save();startPilot('classic');stationPage('dispatch');check('deliver');check('deliver');save();startPilot('classic')");
  assert.ok(run("!p.mission&&p.credits===balance+3900&&p.contracts===completed+1&&p.fennClaim.inquiry.tug===right&&!jobs().some(j=>j.berthInquiry)"));
  assert.match(run('tugOfficeReply()'),decision==='print'?/tide tables/:/photograph/);
+ assert.equal(run('right'),decision==='print'?'Sedge':'Marigold');
+ run("stationPage('news');doAction('clipnews:berth-six');save();startPilot('classic')");
+ assert.ok(run("fennLog().includes(right)&&fennLog().includes('14:08:48')"));
+ assert.equal(run("clippingArchive().includes('Correction · Berth six')"),decision==='print');
+ if(decision==='print')assert.ok(run("clippingArchive().includes(right)&&clippingArchive().includes(bad+' approach repeater')&&fennLog().includes('I kept the clipping')"));
+ else assert.ok(run("fennLog().includes('Third light')&&!availablePortReports().some(r=>r.id==='berth-six')"));
 });
