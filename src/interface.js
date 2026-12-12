@@ -496,6 +496,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='courierseal'){transmitCourierSeal();return}
  if(a==='recoveryhandoff'){freightHandoff(k);return}
  if(a==='surveyhandoff'){surveyHandoff(k);return}
+ if(a==='patrolmail'){filePatrolMail(k);return}
  if(a==='tidemail'&&mode==='station'&&lastPortTab==='concourse'&&tideLetterWaiting()){
   p.tideBook.letter=tideLetter();log(p.tideBook.letter);stationPage('concourse');save();return;
  }

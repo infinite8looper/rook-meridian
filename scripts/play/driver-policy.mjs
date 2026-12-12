@@ -160,7 +160,7 @@ export async function flightPolicy(ctx, s) {
     await replenishEscort(ctx,s);
     if(f.mouseFlight)return input.tap('Space','leave manual flight');
   }
-  if(ctx.opt['coast-contract']&&st.coastPaid){
+  if(st.coastPaid){
     await leaveCombat(ctx,s);
     if(f.mouseFlight)return input.tap('Space','release helm for the harbour');
   }
@@ -909,6 +909,27 @@ export async function dockedPolicy(ctx, s) {
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
+  if(opt['coast-mail']&&s.mode==='station'){
+    if(st.coastLetter)return deskControl(ctx,s,'log','crew mail');
+    if(s.dom.tab!=='bar')return deskControl(ctx,s,'dock:bar','crew mail');
+    const file=s.buttons.find(b=>b.action?.startsWith('patrolmail:'));
+    if(!s.crewReceipt||!file)throw Error('Missing crew letter at the ferry bar');
+    if(!file.hit)return deskControl(ctx,s,file.action,'crew mail');
+    if(!every(st,'deskAction',1400))return;
+    await shot('crew-letter',s);
+    if(await input.click(file,'file crew mail'))st.coastLetter=s.crewReceipt;
+    return;
+  }
+  if(opt['coast-mail']&&s.page==='log')return deskControl(ctx,s,'notebook','crew mail');
+  if(opt['coast-mail']&&s.page==='notebook'){
+    const group=s.buttons.find(b=>b.action==='bookgroup:planet');
+    if(!group)throw Error('No planets in the log');
+    if(!group.cls.includes('active'))return deskControl(ctx,s,group.action,'crew mail');
+    const coast=s.buttons.find(b=>b.action?.startsWith('bookentry:')&&b.label.includes('Azure Coast'));
+    if(!coast)throw Error('Missing Azure Coast entry');
+    if(coast.cls.includes('active'))throw Error('Missing crew letter in the notebook');
+    return deskControl(ctx,s,coast.action,'crew mail');
+  }
   if(opt['bell-visit']&&s.mode==='station'){
     const tab=opt['bell-visit']==='chart'?'dispatch':'bellWindow-'+opt['bell-visit'];
     if(s.dom.tab!==tab)return deskControl(ctx,s,'dock:'+tab,'Visit');

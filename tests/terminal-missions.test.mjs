@@ -529,3 +529,24 @@ test('the center instrument distinguishes waiting, an intact launch, a damaged w
  run('while(enemies().length)destroyShip(enemies()[0],false)');
  assert.equal(run('reliefTelemetry()'),'');
 });
+
+test('a later posting leaves prior mail at the right bar, including pilots with one legacy report',()=>{
+ const {run}=terminal('classic','Kyushu','Kyushu');
+ run(`p.chapter=7;p.metHasumi=true;
+ const balance=p.credits,home={type:'planet',system:'Kyushu',name:'Kyushu'};
+ p.lastPatrolCall={ship:'Tumbler',line:'Three signed canopies.',system:p.system,port:p.port};
+ recordPatrolMail({ship:'Chalk',line:'Students on the deck.',system:'New Tokyo',port:'Shinagawa Station'});
+ recordPatrolMail({ship:'Sparrow',line:'Boots by the lock.',system:p.system,port:p.port});
+ const desk=()=>stationPage('bar'),file=n=>doAction('patrolmail:'+n);
+ file(2);desk();file(0);`);
+ assert.ok(run("patrolMail().includes('Boots by the lock')&&!patrolMailArchive(home)"));
+ run("file(2);file(2);startPilot('classic');desk()");
+ assert.ok(run("patrolMail().includes('Three signed canopies')&&patrolMailArchive(home).includes('Boots by the lock')"));
+ run("file(0);file(0);startPilot('classic');desk()");
+ assert.ok(run("!patrolMail()&&p.credits===balance&&!patrolMailArchive({...home,type:'ship'})"));
+ assert.ok(run("patrolMailArchive(home).includes('Three signed canopies')&&!patrolMailArchive(home).includes('Students')"));
+ run("p.system='New Tokyo';p.port='Shinagawa Station';spawnLocal();desk()");
+ assert.match(run('patrolMail()'),/Students on the deck/);
+ run("file(1)");
+ assert.ok(run("!patrolMail()&&patrolMailArchive({type:'station',system:p.system,name:p.port}).includes('Students')"));
+});

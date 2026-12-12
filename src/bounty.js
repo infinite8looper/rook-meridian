@@ -424,15 +424,44 @@ function settlePatrolCall(m){
  if(!call)return;
  const early=!!m.bounty?.warned;
  const receipt={ship:call.ship,line:early?call.early:call.late,early,port:m.def.issuer,system:m.def.origin};
- p.lastPatrolCall=receipt;
+ recordPatrolMail(receipt);
  if(call.ward&&p.paleWatch)p.paleWatch.ferry=receipt;
  if(call.mail&&p.noonCopy)p.noonCopy.mail=receipt;
  log(call.ship+' · '+receipt.line);
 }
+// Keep the newest receipt in its old save field. Store earlier letters before
+// another posting can displace them, including a pilot's pre-archive receipt.
+function recordPatrolMail(receipt){
+ if(p.lastPatrolCall)(p.patrolPost??=[]).push(p.lastPatrolCall);
+ p.lastPatrolCall=receipt;
+}
+function localPatrolMail(){
+ const local=note=>note&&!note.filed&&p.port===note.port&&p.system===note.system;
+ if(local(p.lastPatrolCall))return p.lastPatrolCall;
+ return p.patrolPost?.findLast(local);
+}
+function patrolMailId(note){
+ return note===p.lastPatrolCall?(p.patrolPost?.length||0):p.patrolPost.indexOf(note);
+}
 function patrolMail(){
- const note=p.lastPatrolCall;
- if(!note||p.port!==note.port||p.system!==note.system)return '';
- return '<article class="leftcard section"><span class="eyebrow">'+esc(note.ship)+' / Crew mail</span><p>'+esc(note.line)+'</p></article>';
+ const note=localPatrolMail();
+ if(!note)return '';
+ return '<article class="leftcard section crew-receipt"><span class="eyebrow">'+esc(note.ship)+' / Crew mail</span><p>'+esc(note.line)+'</p>'+
+  button('File in the port notebook','patrolmail:'+patrolMailId(note),'smallBtn')+'</article>';
+}
+function filePatrolMail(index){
+ if(mode!=='station'||lastPortTab!=='bar')return;
+ const note=localPatrolMail();
+ if(!note||index!==String(patrolMailId(note)))return;
+ note.filed=true;stationPage('bar');save();
+}
+function patrolMailArchive(e){
+ if(!['station','planet'].includes(e.type))return '';
+ const notes=[...(p.patrolPost||[]),p.lastPatrolCall].filter(note=>
+   note?.filed&&note.port===e.name&&note.system===e.system);
+ if(!notes.length)return '';
+ return '<section class="section crew-archive"><h3>Crew mail</h3>'+notes.reverse().map((note,i)=>
+  '<details'+(i?'':' open')+'><summary>'+esc(note.ship)+'</summary><p>'+esc(note.line)+'</p></details>').join('')+'</section>';
 }
 
 
@@ -472,6 +501,6 @@ function filePatrolRoll(m){
  const line=!sent?'We were still on the rail when you called it clear. They gave us the rest of the watch off.':
   lost.length?'Missing on return · '+lost.map(number=>crew.name+' '+number).join(', ')+'. '+(lost.length===sent?'The launch desk has asked for your flight recording.':crew.missing):
   sent+' of '+sent+' returned. '+crew.safe;
- p.lastPatrolCall={ship:crew.name,port:m.def.issuer,system:m.def.origin,sent,lost,line};
+ recordPatrolMail({ship:crew.name,port:m.def.issuer,system:m.def.origin,sent,lost,line});
  log(crew.name+' · '+line);
 }
