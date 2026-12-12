@@ -92,6 +92,23 @@ const bellClipSeconds={rendezvous:9.36,firstInterceptor:4.8,driveReport:6.56,cou
 function bellSay(key){const [speaker,line]=bellTalk[key];say(line,speaker,1);
  if(bellClipSeconds[key]&&radio?.line===line)radio.time=bellClipSeconds[key];
 }
+function rememberBellRecording(){
+ const s=p?.mission?.bellFlight,key=s?.onAir;
+ if(!key||!radio||radio.line!==bellTalk[key]?.[1])return;
+ const voice=VoiceBank.key(radio.line,radio.speaker),time=AudioDeck.recordedTime?.(voice);
+ s.recording={key,remaining:Math.max(0,radio.time)};
+ if(AudioDeck.isSpeaking()&&Number.isFinite(time))Object.assign(s.recording,{voice,time});
+}
+function resumeBellRecording(s){
+ const rec=s.recording,key=s.onAir;
+ if(rec?.key!==key||!Number.isFinite(rec.remaining)){bellSay(key);return}
+ const [speaker,line]=bellTalk[key];
+ // A finished recording may still have a short caption tail. Restore
+ // that time silently without issuing another order or delaying the lane.
+ if(rec.voice===VoiceBank.key(line,speaker)&&Number.isFinite(rec.time))say(line,speaker,1,rec);
+ else radio={speaker,line,priority:1,time:0};
+ radio.time=Math.max(0,rec.remaining);
+}
 function bellRoom(){const st=step();return st?.bellRoom&&p.system===(st.system||currentDef().system)&&p.port===st.targetName?st.bellRoom:null}
 function bellLines(room){
  return room==='mine'?['greet','question','answer','challenge','stayed','stop',p.quillProof==='receipt'?'receipt':'print','ask','safe','agree','sure']:
@@ -469,9 +486,12 @@ function speakBell(dt=0){
  }
  if(tracked&&s?.onAir){
   const key=s.onAir;
-  if(!radio||radio.line!==bellTalk[key][1]){bellSay(key);return}
+  if(!radio||radio.line!==bellTalk[key][1]){
+   if(!(radio?.priority>=1&&radio.time>0))resumeBellRecording(s);
+   return;
+  }
   if(radio.time>0||AudioDeck.isSpeaking())return;
-  s.completedCall=key;if(key==='rendezvous')s.rendezvousAnswered=true;delete s.onAir;
+  s.completedCall=key;if(key==='rendezvous')s.rendezvousAnswered=true;delete s.onAir;delete s.recording;
   if(s.surveyInbound&&key==='home'){
    s.laneOrdered=true;s.reflection={key:'firstLetter',wait:12};
    if(bellLeg()==='inbound'&&!s.section)selectBell();
@@ -484,7 +504,7 @@ function speakBell(dt=0){
   if(key==='fightersLeft'&&(s.phase!=='ambush'||!bellFoes().length))continue;
   if(key==='firstInterceptor'&&!bellFoes().some(e=>!e.gunboat))continue;
   if(bellTalk[key][0]==='Orla Pike'&&m.lostWatch?.includes(0))continue;
-  bellSay(key);if(tracked)s.onAir=key;break}
+  bellSay(key);if(tracked){s.onAir=key;delete s.recording}break}
 }
 function setBellPhase(phase){snapshotBell();const s=bellState();s.phase=phase;s.time=0;buildBell();selectBell();save()}
 function exitBellLane(e){

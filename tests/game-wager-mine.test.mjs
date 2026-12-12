@@ -670,3 +670,24 @@ test('shipyard retries retain rescued workers and lost wingmates and blend the r
  assert.equal(run('dist(originCamera.eye,initialShot.eye)'),0);assert.ok(run('dist(fullShot.eye,originCamera.eye)')>50);
  assert.equal(run('heronCameraActive()'),false);assert.ok(run('!!flight.broadcastReturn'));
 });
+
+test('Pike resumes the saved syllable after a higher-priority call, with a silent caption tail',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Leeds',greyhavenSurvey:1,
+ mission:{source:'story',index:5,step:6,n:0,wagerRevision:4,bellTether:true,system:'Leeds',lostWatch:[]}});
+ const slots=new Map();localStorage.getItem=k=>slots.get(k)||null;localStorage.setItem=(k,v)=>slots.set(k,v);
+ spawnLocal();enterFlight();let s=bellState();radio=null;
+ const offsets=[],[actor,line]=bellTalk.takeWing,voice=VoiceBank.key(line,actor);
+ let speaking=true;
+ AudioDeck.speak=(text,speaker,offset)=>{if(text===line)offsets.push(offset)};
+ AudioDeck.isSpeaking=()=>speaking;AudioDeck.recordedTime=k=>k===voice?1.75:null;
+ s.onAir='takeWing';bellSay('takeWing');updateRadio(1.75);save();startPilot('classic');s=bellState();
+ radio={line:'Stand by',speaker:'Traffic',priority:2,time:1};speakBell();
+ const held=radio.line==='Stand by'&&offsets.length===1;
+ radio=null;speakBell();
+ const resumed=radio.line===line&&Math.abs(radio.time-(4.56-1.75))<.001&&offsets.join() === '0,1.75';
+ speaking=false;updateRadio(2.5);save();startPilot('classic');s=bellState();speakBell();
+ const silent=offsets.length===2&&Math.abs(radio.time-.31)<.001;
+ updateRadio(.32);speakBell();const completed=s.completedCall==='takeWing'&&!s.recording&&!s.onAir;`);
+ for(const key of ['held','resumed','silent','completed'])assert.ok(run(key),key);
+});
