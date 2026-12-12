@@ -104,6 +104,23 @@ test('guided warheads and mines each damage the city hull and nearby cases once 
  assert.ok(run('device.dead&&intact>0'));
 });
 
+test('the cockpit traces every fitting but names a slip only once and honours the selected service head',()=>{
+ const run=city();
+ run(`flight.pos=[0,0,0];focusId=null;objectiveId=null;
+  world=[400,300,550,2000].map((z,i)=>({kind:'kesselFrame',mission:true,id:9000+i,pos:[0,0,z],r:15,scale:1,
+    name:i===1?'Travelling service head':'Slip service tower',forgeSocket:i===1?'prototype3':null,forgeSlip:i===1?null:i===3?5:4}));
+  renderer.cam={eye:flight.pos,basis:V.basis()};renderer.project=p=>({x:.5,y:.5,z:p[2]});
+  const read=printed=>{const g=controller(),names=[];g.measureText=t=>({width:t.length*5});g.fillText=t=>names.push(t);
+   drawProjectorContacts(g,800,600,()=>1,{contact:()=>[400,300]},g,printed);return {names,marks:g.rects.length}};
+  const initial=read()`);
+ assert.equal(run('initial.marks'),4);
+ assert.equal(run('initial.names.length'),1);
+ assert.match(run('initial.names[0]'),/Fitting slip 4.*300/);
+ run('focusId=9001');
+ assert.match(run('read().names.join()'),/^Travelling service head/);
+ assert.equal(run('read(new Set([9001])).names.length'),0);
+});
+
 test('the cockpit projector highlights a distant supply but respects its glass mask and planetary occlusion',()=>{
  const run=city();
  run(`updateSphereFlight(60);const testSupply=crystal(2),savedWorld=world;world=[testSupply];

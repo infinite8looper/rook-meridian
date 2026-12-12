@@ -53,8 +53,15 @@ function projectTractorLinks(g,optics){
  }});
  g.restore();
 }
+// The supports, towers and moving service heads of one berth share a
+// single callout. Still trace every contour and retain a selected part.
+function projectorSlip(e){
+ if(e?.kind!=='kesselFrame')return;
+ return e.forgeSlip||(e.forgeSocket?Number(e.forgeSocket.slice(9))+1:undefined);
+}
 function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed){
  const eye=renderer.cam.eye,selected=target(),candidates=[];
+ const slips=new Map(),focusedSlip=projectorSlip(selected);
  const globes=world.filter(e=>e.kind==='planet'&&!e.dead);
  const project=pos=>{
   return optics.contact(renderer.project(pos));
@@ -126,8 +133,17 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed){
    const projected=optics.contact(q);if(!projected)continue;const [x,y]=projected;g.strokeRect(x-2,y-2,4,4);
    if(coverage(x,y)>.9)anchors.push([x,y]);
   }
-  if(anchors.length&&e.kind!=='rock'&&!printed?.has(e.id))candidates.push({anchors,color,text:DisplayNames.text(e.name),rank:e===selected?-2:e.id===objectiveId?-1:primary?0:band==='Hostile'?1:2,range:dist(flight.pos,contactFix(e))});
+  if(!anchors.length||e.kind==='rock'||printed?.has(e.id))continue;
+  const slip=projectorSlip(e),range=dist(flight.pos,contactFix(e));
+  if(slip&&!primary){
+   if(slip===focusedSlip||range>1200)continue;
+   const current=slips.get(slip);
+   if(!current||range<current.range)slips.set(slip,{anchors,color,text:'Fitting slip '+slip,rank:2,range});
+   continue;
+  }
+  candidates.push({anchors,color,text:DisplayNames.text(e.name),rank:e===selected?-2:e.id===objectiveId?-1:primary?0:band==='Hostile'?1:2,range});
  }
+ candidates.push(...slips.values());
  g.globalAlpha=.65;g.strokeStyle='#c9bc9d';
  for(const ray of renderer.rays||[])path([ray.from,ray.to]);
  for(const bolt of bolts)path([bolt.pos,V.sub(bolt.pos,V.mul(bolt.vel,.025))]);
