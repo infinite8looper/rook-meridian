@@ -102,7 +102,9 @@ function updateGoldenScene(dt){
   const speed=inbound?Math.max(2,Math.min(32,(555-(s.travel||0))*.15)):Math.min(47,Math.max(2,remaining*.41));
   s.travel=Math.min(895,(s.travel||0)+dt*speed);s.shotTime+=dt;worldClock+=dt;renderGoldenCanyon(s);
  }
- if(key==='panelCut')viewerFrame(dt);
+ if(key==='panelCut'||key==='dig'||key==='rackRelease')viewerFrame(dt);
+ // The spoken question can end before the pilot finishes examining the copy.
+ if(key==='dig'&&broughtBlueCopy())return;
  const line=quillTalk[key][1];
  if(!goldenStops[key]&&s.time>=Math.max(3.5,line.length*.065)&&!AudioDeck.isSpeaking())goldenAction('next');
 }

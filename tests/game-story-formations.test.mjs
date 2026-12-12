@@ -1294,7 +1294,9 @@ for(const give of [false,true])test('Golden Anchor remembers the copy Rook '+(gi
  mountViewer=()=>{};spawnLocal();showExpeditionRoom();
  const advance=()=>expeditionRoomAction(({beacon:'shelf',fieldFootsteps:'walk',stone:'show',trenchLeave:'ramp',rackCall:'stow'})[goldenCue()]||'next');
  for(let i=0;i<12&&goldenCue()!=='dig';i++)advance();
- const offered=ui.innerHTML.includes('GA 4716')&&ui.innerHTML.includes('Let Kade answer');
+ let draws=0;viewerFrame=()=>{draws++};
+ updateGoldenScene(90);startPilot('classic');
+ const offered=draws===1&&goldenCue()==='dig'&&ui.innerHTML.includes('GA 4716')&&ui.innerHTML.includes('Let Kade answer');
  expeditionRoomAction('${give?'give-docket':'next'}');startPilot('classic');
  const reply=goldenCue()==='voss'&&p.docketCustody==='${give?'senet':'rook'}';
  for(let i=0;i<40&&goldenCue()!=='rackRelease';i++){
