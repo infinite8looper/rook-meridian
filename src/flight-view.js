@@ -331,8 +331,12 @@ function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=
  const scan=flight.view==='cockpit'&&!cinematic&&projectorOnline();
  r.projectorContacts=scan?new Map():null;
  r.riftDetail=chartedRift5()?riftDebrisQuality(prefs.quality,{ice:true}):chartedRift41()?riftDebrisQuality(prefs.quality):null;
+ // At arm's length the probe, near shoes and far shoes interleave in
+ // depth. Keep the surrounding sky in the regular Canvas pass.
+ const coupling=!r.gl&&r.beginForeground&&lastPortTab==='collarWindow'&&
+  (mode==='station'?dockedWalkerRig():flight.sequence?.kind==='launch'&&flight.sequence.mooring&&flight.sequence.t<freightLatchTime+1.8&&flight.sequence.port);
  for(const e of world){
-  if(e===camera.interiorPort)continue;
+  if(e===camera.interiorPort||e===coupling)continue;
   r.projectorContact=scan?e:null;
   // In Canvas the shell and its attached perimeter installations need the
   // same triangle-depth pass when viewed along the curved surface.
@@ -370,10 +374,13 @@ function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=
  const jump=jumpPresentation();
  if(transit?.passagePhase==='launch')drawGateLaunchAperture(r,transit);
  if(!(jump?.opacity>0))renderHoleEmergence(r,transit);
+ if(coupling){
+  r.finish();r.beginForeground();drawContact(coupling,r,camera,t);
+ }
  if(external&&!(jump?.opacity>0))drawExternalPilot(r,jump);
  if(camera.opaqueDeck&&!r.gl&&r.beginForeground){r.finish();r.beginForeground()}
  if(foreground){const lights=r.systemLighting;r.systemLighting=null;foreground(r);r.systemLighting=lights}
- r.finish(!!camera.opaqueDeck);r.jumpDrawn=r.drawJumpSpace?.(jump)||false;
+ r.finish(!!camera.opaqueDeck||!!coupling);r.jumpDrawn=r.drawJumpSpace?.(jump)||false;
  if(r.jumpDrawn&&(external||transit?.passagePhase==='in'&&transit.age>holeTunnelIn)){
   r.beginForeground();renderHoleEmergence(r,transit);if(external)drawExternalPilot(r,jump);r.finish();
  }

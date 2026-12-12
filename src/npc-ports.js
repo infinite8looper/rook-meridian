@@ -67,7 +67,7 @@ function setNpcBerthRoute(e,port,s){
  const route=dockingRoute(port,e);
  if(!route){e.npcPort=null;e.routePrevious=port.id;e.routeDestination=null;e.routeWait=0;return false;}
  reserveShutters(port,route.duration,route.frame.slot);
- Object.assign(s,{berthRoute:route,axis:route.frame.axis,start:e.pos.slice(),end:route.frame.inside,duration:route.duration+((isFragmentDock(port)&&externalBay(port,route.frame.slot)||port.newgatePrison&&route.frame.slot!=='A')?freightLatchTime:0)});return true;
+ Object.assign(s,{berthRoute:route,axis:route.frame.axis,start:e.pos.slice(),end:route.frame.inside,duration:route.duration+((freightPatrolMoor(port)||isFragmentDock(port)&&externalBay(port,route.frame.slot)||port.newgatePrison&&route.frame.slot!=='A')?freightLatchTime:0)});return true;
 }
 function savedNpcBerth(e){
  const visit=e.npcPort;if(!visit)return null;
@@ -77,6 +77,8 @@ function savedNpcBerth(e){
 function restoreNpcBerth(e,hub,port){
  e.npcPort={...port,port:hub.id};portQueueTicket=Math.max(portQueueTicket,port.ticket||0);
  if(port.berthRoute)e.npcPort.berthRoute={...port.berthRoute,frame:berthFrame(hub,e)};
+ // Saves from before the ore locks closed ended at the last metre of flight.
+ if(freightPatrolMoor(hub)&&port.phase==='approach'&&port.berthRoute)e.npcPort.duration=port.berthRoute.duration+freightLatchTime;
  if(hub.newgatePrison&&port.cycle){const c=port.cycle;hub.shutterCycle={from:c.from,start:worldClock+c.start,until:worldClock+c.until}}
  else if(port.phase==='approach'||port.phase==='launch')reserveShutters(hub,Math.max(0,port.duration-port.age),hub.newgatePrison?newgateSlot(e):e.harborBay);
  e.docked=!npcUsesExternalMoor(hub,e)&&['docked','launchqueue'].includes(port.phase);
