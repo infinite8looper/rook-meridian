@@ -986,3 +986,23 @@ test('Cedar Spire keeps the valve to starboard and the live ship inside the gall
  run("p.system='Chugoku';p.port='Kyoto Base';spawnLocal()");
  assert.notEqual(run('portVistaPlan(sys(),yardPort()).plate'),run('bay.plate'));
 });
+
+test('the relief roll and Hasumi’s returning pilots cannot name the same person twice',()=>{
+ const run=game();
+ assert.ok(run(`(()=>{
+  const names=[...Object.values(silverCrew).map(r=>r[0]),...cedarEscortRoster.map(r=>r[1])];
+  return new Set(names).size===names.length;
+ })()`));
+});
+
+test('the service lift uses the surveyed deck and updates its landing shadows for each hull',()=>{
+ const run=game();
+ run(`const deck=Landmarks.cedarServiceDeck();
+ const map=cedarDeckLight(shipMesh(0));
+ const lightAt=(grid,x,z)=>grid.pixels[Math.floor((z-grid.z0)*grid.density)*grid.w+Math.floor((x-grid.x0)*grid.density)];`);
+ assert.ok(run("deck.p.length===deck.n.length&&deck.c.length===deck.p.length&&deck.p.every(Number.isFinite)"));
+ assert.equal(run("deck.surfaceAtlas"),'art/deck-bay-materials.webp');
+ assert.ok(run("map.lamps.some(n=>n>0)&&lightAt(map,0,0)<lightAt(map,9,6)"));
+ assert.ok(run("parkedGearSockets(shipMesh(0)).every(([x,,z])=>lightAt(map,x*1.08,z*1.035)<90)"));
+ assert.ok(run("cedarDeckLight(shipMesh(0))===map&&cedarDeckLight(shipMesh(44))!==map"));
+});

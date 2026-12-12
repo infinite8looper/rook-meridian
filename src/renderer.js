@@ -538,12 +538,31 @@ class SpaceRenderer{
      }
     }
    }
-   else if(mode==5){
+   else if(mode==5||mode==37){
     vec3 grain=detail(loc*.13,normalize(localN));
     float daylight=.56+.35*max(dot(nn,light),0.);
     float workLight=exp(-.017*dot(loc.xz-vec2(-4.,-2.),loc.xz-vec2(-4.,-2.)));
     vec3 paint=surfaceUV.x>=0.&&atlasReady>0.?texture2D(surfaceAtlas,surfaceUV).rgb:col;
     result=paint*(.88+grain*.25)*daylight*(vec3(.84,.94,1.08)+vec3(.62,.28,.05)*workLight)+col*em;
+    if(mode==37){
+     // Cedar's caged lamps are spaced every 3.5 m along the two walls.
+     // Shade in room metres so the lobes stay attached as the ship rolls.
+     vec2 bay=clamp(floor(loc.xz/3.5+.5)*3.5,vec2(-14.,-7.),vec2(10.5));
+     vec3 a=vec3(bay.x,2.51,-9.18)-loc,b=vec3(-12.95,2.51,bay.y)-loc;
+     vec3 d=dot(a,a)<dot(b,b)?a:b;
+     float falloff=1./(.41+.58*dot(d,d));
+     vec3 normalRoom=normalize(localN),incident=normalize(d);
+     float diffuse=max(0.,dot(normalRoom,incident));
+     vec3 h=normalize(view+orient*incident);
+     float spec=pow(max(0.,dot(nn,h)),24.);
+     float metal=smoothstep(.43,.64,col.r)*(1.-smoothstep(.08,.24,em));
+     vec3 warm=vec3(1.,.56,.24);
+     float scuff=.66+.63*grain.r;
+     result=paint*scuff*(vec3(.36,.40,.49)+warm*(.21+falloff*(.44+1.32*diffuse)))+col*em;
+     result+=warm*(.18+metal)*spec*min(1.,2.7*falloff);
+     result+=metal*vec3(.72,.53,.29)*pow(max(0.,reflect(-view,nn).y),12.);
+     result+=warm*min(1.,.023/max(.001,dot(d,d)));
+    }
     if(loc.y<.07&&hasRelief>.5){
      vec2 sampleUV=deckLightUV.xy+loc.xz*deckLightUV.zw;
      if(all(greaterThanEqual(sampleUV,vec2(0.)))&&all(lessThanEqual(sampleUV,vec2(1.)))){
@@ -1343,6 +1362,7 @@ class SpaceRenderer{
   }
   const finish=material?.hullFinish;
   const lights=material?.lights||(this.systemLighting&&[0,1,3,7,10,14,31].includes(mode)?fitSystemLights(this.systemLighting.sample(pos,!!gl)):null);
+  if(!gl&&mode===37)mode=5;
   if(!gl){this.faces.push({obj,finish,lights,opacity:material?.opacity,owner:this.canvasBody,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,deckLight,revealZ,revealAxis,rotation,eyes,jaw,performance});return}
   const p=this.geo;
   if(mode===32){
@@ -1420,7 +1440,7 @@ class SpaceRenderer{
   const reliefPath=orbital?orbital[0]:mode===3||mode===10||mode===14||mode===16||mode===19||mode===20?'art/material-rock-surface.webp':mode===0||mode===9||mode===17||mode===18||mode===21||mode===22||mode===23?'art/material-hull-surface.webp':null;
   let rel=this.tex(reliefPath);
   if(mode===12)deckLight=obj.m.sunMap;
-  if((mode===5||mode===26||mode===27||mode===12||mode===34)&&deckLight){
+  if((mode===5||mode===37||mode===26||mode===27||mode===12||mode===34)&&deckLight){
    const {w,h,x0,z0,density,pixels,revision}=deckLight;
    const lights=this.surfaceLights??=new Map();
    const layer=deckLight.layer||mode;

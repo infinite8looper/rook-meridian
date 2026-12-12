@@ -1,7 +1,7 @@
 'use strict';
 
 const cedarEscortRoster=[
- ['hasumi','Lord Hasumi',12,820],['cedarWing1','Jun Seki',11,310],['cedarWing2','Hana Mori',12,330],['cedarWing3','Ken Ueda',11,310],
+ ['hasumi','Lord Hasumi',12,820],['cedarWing1','Nao Sakai',11,310],['cedarWing2','Hana Mori',12,330],['cedarWing3','Ken Ueda',11,310],
  ['kade','Nami Kade',6,720],['kadeWing1','Mei Hoshino',11,310],['kadeWing2','Itsuki Ono',12,330]
 ];
 const cedarContactCalls=['cedarSignal','cedarBearing','cedarIdentify','cedarGunners','cedarMyLight','cedarOnWay','cedarRoom'];
