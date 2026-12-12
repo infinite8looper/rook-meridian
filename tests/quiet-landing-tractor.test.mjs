@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {game} from '../scripts/play/seed-chapter.mjs';
+
+function bridge(){
+ const {run}=game();
+ run(`mountViewer=()=>{};p=newPilot('classic');Object.assign(p,{chapter:7,system:'Honshu',port:null,yardPromise:'warn',
+   mission:{source:'story',index:7,step:2,n:0,system:'Honshu',yardRevision:2}});
+ spawnLocal();enterFlight();yardCheckpoint('assault');openYardPods();
+ const pod=name=>world.find(o=>o.yardPatient===name&&!o.dead);
+ const crew=name=>p.mission.yardPatients.find(w=>w.name===name);
+ const tow=dt=>{updateSalvageTractor(dt,true);updateYardPods(dt,false)};
+ flight.pos=V.add(yardBerth(),[0,0,750]);
+ p.cargo={'Food Rations':holdSize()};`);
+ return run;
+}
+test('Both bridge workers can be pulled with a full hold, with separate beams through a reload',()=>{
+ const run=bridge();
+ run(`collect();tow(.1);const fix=pod('Masu').pos.slice(),arrival=pod('Iri').tractor.reach;
+ save();startPilot('classic');`);
+ assert.ok(run("flight.tractorTargets.size===2&&arrival===200&&pod('Iri').tractor.reach===arrival&&dist(fix,pod('Masu').pos)<.001"));
+ run(`tow(.6);const mid=pod('Iri').pos.slice(),remaining=pod('Iri').tractor.haul;
+ const air=crew('Iri').oxygen;save();startPilot('classic');`);
+ assert.ok(run("remaining>0&&remaining<1&&pod('Iri').tractor.haul===remaining&&dist(mid,pod('Iri').pos)<.001&&crew('Iri').oxygen===air"));
+ run("tow(.9);save();startPilot('classic')");
+ assert.ok(run("!pod('Iri')&&!pod('Masu')&&yardRollCall()==='bothSafe'&&load()===holdSize()"));
+});
+
+test('The air clocks keep running on the beam and a cut line resumes free drift',()=>{
+ const run=bridge();
+ run(`crew('Masu').oxygen=.9;collect();tow(.75);const last=pod('Iri').pos.slice();tow(.19);
+ const before=pod('Iri').pos.slice();flight.pos[2]+=2400;tow(.2);save();startPilot('classic')`);
+ assert.ok(run("!pod('Masu')&&crew('Masu').state==='lost'&&!pod('Iri').tractor&&!crew('Iri').pull"));
+ assert.ok(run("dist(before,last)>5&&dist(pod('Iri').pos,V.add(before,V.mul(crew('Iri').vel,.2)))<.001"));
+ run("flight.pos=V.add(pod('Iri').pos,[0,40,0]);collect();tow(1.2)");
+ assert.equal(run("yardRollCall()"),'iriSafe');
+});

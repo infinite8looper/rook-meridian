@@ -412,23 +412,45 @@ function openYardPods(){
 function spawnYardPods(){
  if(p.system!=='Honshu')return;
  for(const w of p.mission?.yardPatients||[]){
-  if(w.state==='adrift'&&!world.some(e=>e.yardPatient===w.name&&!e.dead))
-   add('salvage',w.name+' · escape pod',w.pos.slice(),{yardPatient:w.name,rescuePod:true,mission:true,r:4,scale:2.6});
+  if(w.state!=='adrift'||world.some(e=>e.yardPatient===w.name&&!e.dead))continue;
+  const pod=add('salvage',w.name+' · escape pod',w.pos.slice(),{yardPatient:w.name,rescuePod:true,mission:true,r:4,scale:2.6,
+    yardTow:p.mission.yardRevision>=2,vel:w.vel.slice(),boatSpin:w.spin??0});
+  if(pod.yardTow)restoreTractorPull(pod,w.pull);
+ }
+}
+function rememberYardPods(){
+ for(const w of p.mission.yardPatients){
+  if(w.state!=='adrift')continue;
+  const e=world.find(o=>o.yardTow&&o.yardPatient===w.name&&!o.dead);
+  if(!e)continue;
+  w.pos=e.pos.slice();
+  if(e.tractor)w.pull={...e.tractor};else delete w.pull;
  }
 }
 function updateYardPods(dt,departed){
  for(const w of p.mission.yardPatients||[]){
   if(w.state!=='adrift')continue;
-  w.oxygen-=dt;w.pos=V.add(w.pos,V.mul(w.vel,dt));
   const pod=world.find(e=>!e.dead&&e.yardPatient===w.name);
-  if(pod)pod.pos=w.pos.slice();
-  if(departed||w.oxygen<=0){w.state='lost';if(pod)pod.dead=true;notify(w.name+' · transponder signal lost');save()}
+  w.oxygen-=dt;
+  // The beam integrates the part of the frame before first contact and
+  // the part spent hauling. Only free pods still need a drift step here.
+  if(pod?.tractor?.haul!=null)w.pos=pod.pos.slice();
+  else w.pos=V.add(w.pos,V.mul(w.vel,dt));
+  w.spin=(w.spin||0)+dt;
+  if(pod){pod.pos=w.pos.slice();pod.boatSpin=w.spin}
+  if(departed||w.oxygen<=0){
+   w.state='lost';delete w.pull;
+   if(pod){pod.dead=true;delete pod.tractor;flight.tractorTargets?.delete(pod)}
+   notify(w.name+' · transponder signal lost');save();
+  }
  }
 }
-function recoverYardPatient(e){
+function recoverYardPatient(e,elapsed=0){
  const w=p.mission?.yardPatients?.find(w=>w.name===e.yardPatient);
- if(!w||w.state!=='adrift'||e.dead||!yardNear(e,fieldRange(e)))return false;
- w.state='aboard';tractorEffect(e);sound('tractor');e.dead=true;flight.auto=null;
+ if(!w||w.state!=='adrift'||w.oxygen<=elapsed||e.dead||!yardNear(e,fieldRange(e)))return false;
+ w.state='aboard';delete w.pull;
+ if(!e.yardTow)tractorEffect(e);
+ sound('tractor');e.dead=true;flight.auto=null;
  log('Quiet Landing · '+w.name+' recovered from the pressure bridge.');notify(w.name+' · safe aboard');save();return true;
 }
 const yardBoardTime=18,yardBridgeTime=4,yardReleaseShotTime=13;
