@@ -48,6 +48,28 @@ function resumeStriderHelm(s){
  const helm=s.squadron.helm;
  if(helm){const e=helm.name==='station'?defenseStation():returnShip(helm.name);if(e)maneuver(helm.mode,e)}
 }
+// The formation slot puts the flagship below the cockpit sill. Stay on
+// the helm for manual approaches and cut back as soon as control calls.
+function greyfinCameraActive(){
+ const s=p?.mission?.sunwardFlight;
+ if(!s?.squadron||s.phase!=='recall'||s.squadron.skipRecall||step()?.kind!=='cruiserRun')return false;
+ if(!['recall','query','yard'].includes(s.air)||flight.autoMode!=='formation')return false;
+ const lead=getE(flight.auto);
+ return lead?.returnRole==='cruiser0'&&!lead.dead&&dist(flight.pos,lead.pos)<1000;
+}
+function greyfinCamera(){
+ const s=sunwardFlight(),lead=returnShip('cruiser0'),basis=V.basis(lead.yaw,lead.pitch,lead.roll);
+ const fromHull=offset=>mountToWorld(offset,lead.pos,basis,1);
+ const duration=key=>striderSeconds[key]+.3;
+ if(s.air==='recall'){
+  const t=smoothStep(clamp(1-s.wait/duration('recall'),0,1));
+  return frameFlightGroup(lookAt(fromHull([100+27*t,38-17*t,115-85*t]),lead.pos,.78,basis[1]),[lead]);
+ }
+ const remaining=s.wait+(s.air==='query'?duration('yard'):0);
+ const t=smoothStep(clamp(1-remaining/(duration('query')+duration('yard')),0,1));
+ const ships=[lead,returnShip('cruiser1'),returnShip('cruiser2')].filter(Boolean);
+ return frameFlightGroup(lookAt(fromHull([-315+90*t,150,195+52*t]),fromHull([0,0,-143]),.87,basis[1]),ships);
+}
 function striderResponse(s){
  const calls=s.lost.some(role=>role.startsWith('cruiser'))?[]:['status'];
  calls.push(defenseState().lost.includes('guard')?'guardLost':'rescue','rally');return calls;

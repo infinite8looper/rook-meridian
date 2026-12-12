@@ -624,8 +624,10 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   if(group){
    designatedLabels.push({name:DisplayNames.text(e.name),x,y:y-rad-7,color,d,formation:group});continue;
   }
-  occupiedLabels.push({x,y:y-rad-7,half:DisplayNames.text(e.name).length*3.7},{x,y:y+rad+14,half:36});
-  label(e.name,x,y-rad-7,color,12);label(displayDistance(d),x,y+rad+14,color,11);if(hostile){g.fillStyle='#663b40';g.fillRect(x-21,y+rad+21,42,3);g.fillStyle=color;g.fillRect(x-21,y+rad+21,42*e.health/e.maxHealth,3)}}}
+  const nameHalf=DisplayNames.text(e.name).length*3.7+3;
+  const nameX=glassCaptionX(visible,x,y-rad-7,nameHalf),rangeX=glassCaptionX(visible,x,y+rad+14,36);
+  occupiedLabels.push({x:nameX,y:y-rad-7,half:nameHalf},{x:rangeX,y:y+rad+14,half:36});
+  label(e.name,nameX,y-rad-7,color,12);label(displayDistance(d),rangeX,y+rad+14,color,11);if(hostile){g.fillStyle='#663b40';g.fillRect(x-21,y+rad+21,42,3);g.fillStyle=color;g.fillRect(x-21,y+rad+21,42*e.health/e.maxHealth,3)}}}
  else if(d<2400&&e.kind!=='planet'&&e.kind!=='station'){g.strokeStyle=color+'94';g.strokeRect(x-2,y-2,4,4)}
  }
  drawDesignatedFlightLabels(designatedLabels,occupiedLabels,label);
@@ -634,6 +636,16 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
  if(!aft){const aim=aimAt(renderer,gun(),flight.pos),ax=aim.x*w,ay=aim.y*h;const under=world.find(e=>{if(!sensorVisible(e)||e.kind==='rock')return false;const pp=renderer.project(e.pos);return pp.z>0&&Math.hypot(pp.x*w-ax,pp.y*h-ay)<clamp(e.r*h/(2*renderer.lens[1]*pp.z),5,44)});g.strokeStyle=aim.assist||isHostile(under)||under?.kind==='mine'?'#ff8c7c':under?'#8fe0bd':'#d4eef0cb';g.lineWidth=1;g.beginPath();g.arc(ax,ay,9,0,Math.PI*2);g.moveTo(ax-16,ay);g.lineTo(ax-6,ay);g.moveTo(ax+6,ay);g.lineTo(ax+16,ay);g.moveTo(ax,ay-16);g.lineTo(ax,ay-6);g.stroke();if(aim.assist){g.save();g.translate(ax,ay);g.rotate(simTime*2.7);g.strokeRect(-6,-6,12,12);g.restore()}}
  if(w>660&&flight.view!=='cockpit'){const rx=cx,ry=h-(w<=960?94:49),rad=32;g.fillStyle='#07151db8';g.strokeStyle='#739aa0a0';g.beginPath();g.ellipse(rx,ry,rad*1.7,rad,0,0,Math.PI*2);g.fill();g.stroke();g.strokeStyle='#85a5aa50';g.beginPath();g.moveTo(rx-rad*1.6,ry);g.lineTo(rx+rad*1.6,ry);g.moveTo(rx,ry-rad);g.lineTo(rx,ry+rad);g.stroke();for(let e of world){if(!sensorVisible(e)||!['enemy','traffic','escort','salvage','torpedo'].includes(e.kind)&&e!==lock)continue;const [right,forward]=radarPosition(e);g.fillStyle=missionMarked(e)?'#ffbe7c':isHostile(e)?'#ff7168':e===lock?'#ffbe7c':'#8cdad5';let sx=right*rad*1.6,sy=forward*rad;g.fillRect(rx+sx-2,ry+sy-2,4,4)}}
  g.restore();if(canopy)exposeWindshield(w,h,frame,labelProgress);
+}
+// A mullion can hide the first few letters of a target on the side glass.
+// Keep the caption over its own bracket. The reticle never moves.
+function glassCaptionX(visible,x,y,half){
+ if(!visible||visible(x,y-4,half,9))return x;
+ for(let offset=3;offset<=Math.min(60,half);offset+=3){
+  if(visible(x-offset,y-4,half,9))return x-offset;
+  if(visible(x+offset,y-4,half,9))return x+offset;
+ }
+ return x;
 }
 // Keep every bearing arrow on its true heading. Share a caption when a flight is clustered.
 function markedContactGroup(e){

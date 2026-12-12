@@ -9,7 +9,7 @@
  *        [--ashby-question faces|windows] [--until-ashby-watch] [--weather-run] [--send-forecast]
  *        [--fenn-visit appeal|print] [--berth-inquiry] [--hearth-return] [--observe-witness]
  *        [--relay-clearance] [--copper-table accept|decline] [--sable-escort [--scan-iona] [--freight-desk read|listen]]
- *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]]
+ *        [--kade-return freedom|duty [--listen-clocks] [--challenge-patrol]] [--until-pale-diversion]
  *        [--build DIRECTORY] [--audit] [--probe-gpu]
  *
  * THE RULE THIS FILE IS BUILT AROUND (run with --audit to print and self-check it):
@@ -61,6 +61,7 @@ const { values: opt } = parseArgs({ options: {
   'sable-escort': { type:'boolean',default:false },
   'scan-iona': { type:'boolean',default:false },
   'freight-desk': { type:'string' },
+  'until-pale-diversion': { type:'boolean',default:false },
   'challenge-patrol': { type:'boolean',default:false },
   'listen-clocks': { type:'boolean',default:false },
   'kade-return': { type:'string' },
@@ -78,7 +79,7 @@ if(opt['freight-desk']&&(!opt['sable-escort']||!['read','listen'].includes(opt['
 if(opt['kade-return']&&!['freedom','duty'].includes(opt['kade-return']))throw Error('--kade-return accepts freedom or duty');
 if(opt['challenge-patrol']&&!opt['kade-return'])throw Error('--challenge-patrol requires --kade-return');
 if(opt['listen-clocks']&&!opt['kade-return'])throw Error('--listen-clocks requires --kade-return');
-const routes=['weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return'].filter(name=>opt[name]);
+const routes=['weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort','kade-return','until-pale-diversion'].filter(name=>opt[name]);
 if(routes.length>1)throw Error('Choose one flight at a time. Conflicting routes: '+routes.join(', '));
 if(!['opportunity','platforms','fighters'].includes(opt['depot-priority']))throw Error('--depot-priority accepts opportunity, platforms or fighters');
 const [W, H] = opt.viewport.split('x').map(Number);
@@ -429,6 +430,17 @@ async function main() {
       if(opt['send-forecast']&&(!s.p.post?.early||!s.p.post.arrived)){stopReason='Early forecast or Night Sort arrival missing';exitCode=2;break}
       stopReason='Weather archive delivered · Ashby invitation earned · '+s.p.letter;
       await shot('weather-receipt',s);break;
+    }
+    if(opt['until-pale-diversion']&&chapter===3&&s.mode==='flight'){
+      if(s.m?.kind!=='cruiserRun')throw Error('Start at Strider’s cruiser rendezvous');
+      const phase=s.p.crossing;
+      if(phase&&!checkpointed.has(phase)&&await checkpoint(phase)){
+        checkpointed.add(phase);await shot('greyfin-'+phase,s);
+      }
+      if(phase==='relief'){stopReason='Greyfin diverted to Pale Reach';break}
+      if(s.radio&&!checkpointed.has(s.radio.line)){
+        checkpointed.add(s.radio.line);await shot(phase+'-'+s.radio.speaker,s);
+      }
     }
     if(opt['kade-return']&&chapter===3){
       const phase=s.p?.crossing;

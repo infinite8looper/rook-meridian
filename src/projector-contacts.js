@@ -91,7 +91,7 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g){
  for(const ray of renderer.rays||[])path([ray.from,ray.to]);
  for(const bolt of bolts)path([bolt.pos,V.sub(bolt.pos,V.mul(bolt.vel,.025))]);
  g.globalAlpha=1;g=labels;
- g.globalAlpha=.91;g.font='500 11px ui-monospace, monospace';g.textBaseline='middle';g.textAlign='left';
+ g.globalAlpha=.98;g.font='600 12px ui-monospace, monospace';g.textBaseline='middle';g.textAlign='left';
  const placed=[];
  for(const {anchors,color,text,range,rank} of candidates.sort((a,b)=>a.rank-b.rank||a.range-b.range)){
   const label=text+'  '+displayDistance(range),width=g.measureText(label).width;
@@ -106,7 +106,7 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g){
    // The character row follows the local tangent of the coated shell.
    const u=2*(left+width/2)/w-1,v=2*cy/h-1;
    g.save();g.translate(left+width/2,cy);g.rotate(-.043*u*v);
-   g.scale(1-.085*Math.min(1,u*u),1);g.fillStyle=color;g.textAlign='center';g.fillText(label,0,0);g.restore();
+   g.scale(1-.085*Math.min(1,u*u),1);g.fillStyle=color;g.textAlign='center';projectedText(g,label,0,0);g.restore();
    g.strokeStyle=color;g.beginPath();g.moveTo(x,y);g.lineTo(dx>0?left-2:left+width+2,cy);g.stroke();
    placed.push({left,right:left+width,y:cy});break search;
   }

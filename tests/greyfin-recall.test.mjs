@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {game} from '../scripts/play/seed-chapter.mjs';
+
+test('the recall broadcast follows only Greyfin formation, frames the actual ships and releases the pilot for the distress call',()=>{
+ const {run}=game();
+ run(`p=newPilot('classic');Object.assign(p,{system:'California',chapter:2,copperSurvey:1,borderSurvey:1,port:'California Minor'});
+ p.mission={source:'story',index:2,n:0,willardRevision:6,system:p.system,step:7};
+ spawnLocal();finishLaunch();let s=sunwardFlight();s.phase='recall';s.air='recall';s.wait=6;s.calls=['query','yard','mayday','divert'];
+ const lead=returnShip('cruiser0'),wing=()=>maneuver('formation',lead);
+ flight.pos=V.add(lead.pos,[0,100,300]);`);
+ assert.equal(run('greyfinCameraActive()'),false);
+ run('wing()');
+ assert.ok(run("flightBroadcastName().includes('Greyfin')"));
+ run(`const fits=(ship,cam)=>{
+  const v=V.sub(ship.pos,cam.eye),[right,up,front]=cam.basis;
+  const h=V.dot(v,front)*Math.tan(cam.fov/2);
+  return Math.abs(V.dot(v,right))+ship.r<=h*renderer.canvas.clientWidth/renderer.canvas.clientHeight&&Math.abs(V.dot(v,up))+ship.r<=h;
+ };`);
+ for(const [width,height] of [[390,844],[1440,900]]){
+  run(`Object.assign(renderer.canvas,{clientWidth:${width},clientHeight:${height}});s.air='recall'`);
+  assert.ok(run('fits(lead,greyfinCamera())'));
+  for(const key of ['query','yard'])assert.ok(run(`s.air='${key}';world.filter(e=>e.returnCruiser).every(e=>fits(e,greyfinCamera()))`));
+ }
+ assert.equal(run("s.air='mayday';greyfinCameraActive()"),false);
+ assert.ok(run("s.air='yard';greyfinCameraActive()"));
+ run('leaveFlightBroadcast()');
+ assert.ok(run("!greyfinCameraActive()&&flight.auto===lead.id&&s.air==='yard'&&s.squadron.skipRecall"));
+ run("save();startPilot('classic');s=sunwardFlight();updateSunwardFlight(.01)");
+ assert.ok(run("s.squadron.skipRecall&&!greyfinCameraActive()&&s.phase==='recall'"));
+});
+
+test('cruiser lock and running lamps remain inside the relief hull envelope',()=>{
+ const {run}=game();
+ run(`const hull=Models.ship(35),portLights=hull.runningLights.filter(light=>light.pos[2]>1);
+ const vertices=Array.from({length:hull.p.length/3},(_,i)=>hull.p.slice(i*3,i*3+3));`);
+ assert.ok(run("hull.n.every(Number.isFinite)&&vertices.every(v=>V.len(v)*18<=43)"));
+ assert.equal(run("portLights.length"),2);
+ assert.ok(run("portLights.every(light=>vertices.some(v=>dist(v,light.pos)<.025))"));
+ assert.ok(run("vertices.some(v=>v[2]>2.03&&Math.abs(v[0])<.14)"));
+});

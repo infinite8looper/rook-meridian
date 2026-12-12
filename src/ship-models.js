@@ -1003,16 +1003,65 @@
     }
     return m;
   }
+  function cruiserForedeck(m,stripe) {
+    // Continuous throat from the forward bulkhead to the inside of the
+    // docking lip. The hatch is behind the rim, visible at an oblique angle.
+    const collar=(r,z,i)=>[r*Math.cos(i*TAU/24),.05+r*Math.sin(i*TAU/24),z];
+    const profile=[[.145,1.987],[.138,2.027],[.119,2.04],[.097,2.04],[.089,2.03],[.089,1.996]];
+    for(let i=0;i<24;i++)for(let j=1;j<profile.length;j++){
+      const a=k=>collar(...profile[j-1],k),b=k=>collar(...profile[j],k);
+      const col=['','steel','gun',i%4===0?'#cd9042':'edge','steel','seam'][j];
+      quad(m,a(i),a(i+1),b(i+1),b(i),col,0,collar(.113,2.004,i+.5));
+    }
+    cylinderZ(m,0,.05,1.986,1.998,.092,.092,'black',24);
+    for(let j=-2;j<=2;j++)box(m,[0,.05+j*.028,2],[.151-Math.abs(j)*.022,.022,.006],j?'gun':'steel');
+    for(const side of [-1,1]){
+      body(m,side*.171,[[1.66,.08,.083,.04],[1.97,.071,.075,.049],[2.057,.044,.046,.05]],'edge','gun','dark');
+      cylinderZ(m,side*.171,.05,2.05,2.063,.04,.033,'seam',12);
+      cylinderZ(m,side*.171,.05,2.06,2.067,.018,.015,'amber',12,.87);
+      // Paired light housings on the forward ends of the outer galleries.
+      const x=side*.48;
+      body(m,x,[[1.31,.087,.094,0],[1.38,.068,.074,0],[1.405,.055,.055,0]],'steel','gun','dark');
+      cylinderZ(m,x,0,1.401,1.411,.047,.043,'seam',16);
+      cylinderZ(m,x,0,1.408,1.417,.027,.022,side<0?'red':'green',12,.77);
+      (m.runningLights??=[]).push({pos:[x,0,1.42],side});
+      // The conduit follows the sloped deck between the bridge and lock.
+      const rail=[[.32,.147,.289],[.48,.147,.307],[1.31,.139,.252],[1.89,.102,.222]];
+      const points=rail.map(([z,x,y])=>[side*x,y,z]);
+      for(let i=1;i<points.length;i++)tube(m,points[i-1],points[i],.016,.016,'#937456',10);
+      for(const [x,y,z] of points)box(m,[x,y-.025,z],[.046,.081,.047],'steel');
+      box(m,[side*.043,.05,2.003],[.007,.124,.005],'steel');
+    }
+    body(m,0,[[.31,.073,.034,.282],[.51,.116,.062,.286],[1.26,.104,.058,.24],[1.71,.061,.028,.211]],'steel','dark','gun');
+    for(let i=0;i<12;i++){
+      const z=.54+i*.058,y=.348-(z-.51)*.067;
+      box(m,[0,y,z],[.133,.019,.035],i===1||i===10?stripe:'seam');
+      box(m,[0,y+.009,z-.012],[.14,.008,.009],'edge');
+    }
+  }
   function capital(variant,faction) {
     if(variant===2)return nightFerry(faction);
     const m=mesh(),hull='#b4babd',stripe=faction||'#657c91';
     const spine=[[-1.98,.25,.20,.02],[-1.68,.51,.26,.03],[-.79,.68,.28,.02],[.47,.57,.27,.02],[1.33,.40,.23,0],[1.99,.25,.15,.05]];
-    body(m,0,spine,hull,'steel','gun',true);
+    body(m,0,spine,hull,'steel','gun',variant===0?'beveled':true);
+    if(variant===0)cruiserForedeck(m,stripe);
     for(const s of [-1,1]) {
       const width=variant===0?.48:.65;
       body(m,s*width,[[-1.81,.16,.12,-.02],[-1.63,.26,.17,-.02],[-.55,.30,.20,0],[.70,.19,.15,.01],[1.33,.09,.10,0]],mix(hull,'steel',.15),'gun','gun',true);
       for(let j=0;j<8;j++){
         const z=-1.36+j*.324;
+        if(variant===0){
+          // Follow the taper of the outboard hull under each deckhouse.
+          const u=Math.max(0,z+.55),x=s*width,y=.176-u*.043;
+          const reach=z<-.55?.30+(z+.55)*.037:z<.70?.30-u*.088:.19-(z-.70)*.159;
+          body(m,x,[[z-.147,.117,.05,y],[z-.091,.123,.077,y],[z+.087,.121,.071,y],[z+.149,.087,.034,y]],j%3?hull:stripe,'steel','gun');
+          box(m,[x,y+.076,z],[.13,.015,.116],'dark');
+          for(const dz of [-.035,0,.035])box(m,[x,y+.086,z+dz],[.128,.011,.013],'edge');
+          const outer=s*(width+reach);
+          box(m,[outer,.015,z],[.068,.091,.213],'dark');
+          for(let pane=0;pane<4;pane++)box(m,[outer+s*.035,.023,z-.075+pane*.05],[.009,.025,.034],(pane+j)%4?'amber':'glass',.76);
+          continue;
+        }
         box(m,[s*width,.21,z],[.21,.062,.20],j%3? hull:stripe);
         box(m,[s*(width+.218),.03,z],[.055,.10,.18],'dark');
         box(m,[s*(width+.25),.047,z],[.01,.024,.099],'amber',.86);

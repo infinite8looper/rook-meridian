@@ -25,6 +25,7 @@ export async function flightPolicy(ctx, s) {
     return;
   }
   st.transitKey = null;
+  if(ctx.opt['until-pale-diversion']&&s.m?.kind==='cruiserRun')return navigate(ctx,s);
   if(ctx.opt['kade-return']&&s.m?.kind==='returnPatrol'){
     if(s.p.crossing==='hails'){
       if(ctx.opt['challenge-patrol']&&(!ctx.opt['listen-clocks']||s.p.sampled===3)){
@@ -458,6 +459,11 @@ export async function dockedPolicy(ctx, s) {
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
   if(opt['berth-inquiry']&&s.mode==='station')return tugDesk(ctx,s);
   if(opt['hearth-return']&&s.page==='map')return deskControl(ctx,s,localPlotAction(ctx,s),'hearth');
+  if(opt['until-pale-diversion']&&s.mode==='station'){
+    if(s.m?.kind!=='cruiserRun')throw Error('Start after the canteen meeting');
+    if(!s.buttons.some(b=>b.action==='launch'&&/cancel/i.test(b.label)))await deskControl(ctx,s,'launch','greyfin');
+    return;
+  }
   if(opt['kade-return']&&s.mode==='station'){
     const slow=opt['listen-clocks']&&s.buttons.find(b=>b.action?.startsWith('captain:clock-')&&b.label.includes('−11:00'));
     const action=slow?slow.action:s.p.port==='Willard Research Station'?'launch':

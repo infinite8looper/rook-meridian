@@ -82,6 +82,7 @@ function flightBroadcastName(){
  if(examinerCameraActive())return 'Greyhaven departure · Kade’s flight';
  if(shearCameraActive())return 'Shear flight · Sundial broadside';
  if(vollCameraActive())return 'Greyhaven approach · Voll’s torpedo run';
+ if(greyfinCameraActive())return 'Greyfin · private channel';
  if(returnCameraActive())return 'Copper Reach · naval identification';
  if(witnessCameraActive())return 'Sunward gate · civilian channel';
  if(custodyCameraActive())return 'Customs watch · inspection camera';
@@ -113,6 +114,7 @@ function leaveFlightBroadcast(){
  else if(vollHailCameraActive()||wickBreakupCameraActive()||collarCameraActive()||digCameraActive()||sphereCameraActive()||carrierDropCameraActive()||rescueCameraActive()||kesselCameraActive()||archCameraActive()||heronCameraActive()||shearCameraActive())p.mission.expeditionState.manualCamera=true;
  else if(margravineChaseActive())p.mission.expeditionState.margravineRun.manual=true;
  else if(vollCameraActive())p.mission.expeditionState.pass.manual=true;
+ else if(greyfinCameraActive())p.mission.sunwardFlight.squadron.skipRecall=true;
  else if(returnCameraActive())p.mission.sunwardFlight.manualCamera=true;
  else if(witnessCameraActive()){
   witnessState().manualCamera=true;
@@ -148,6 +150,7 @@ function flightCamera(dt){
  if(shearCameraActive())return shearCamera(chase);
  if(vollCameraActive())return vollCamera(chase);
  if(isarBroadcast())return isarExteriorCamera(chase);
+ if(greyfinCameraActive())return greyfinCamera();
  if(returnCameraActive())return returnCamera(chase);
  if(witnessCameraActive())return witnessCamera(chase);
  if(custodyCameraActive()){

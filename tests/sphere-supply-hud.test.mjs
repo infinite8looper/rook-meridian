@@ -109,11 +109,13 @@ test('the cockpit projector highlights a distant supply but respects its glass m
  run(`updateSphereFlight(60);const testSupply=crystal(2),savedWorld=world;world=[testSupply];
   flight.pos=[0,0,0];testSupply.pos=[0,0,20000];testSupply.r=1;
   renderer.cam={eye:flight.pos,basis:V.basis()};renderer.project=p=>({x:.5,y:.5,z:p[2]});
-  const optics={contact:q=>[q.x*800,q.y*600]},read=allow=>{const g=controller(),names=[];
-   g.measureText=t=>({width:t.length*5});g.fillText=t=>names.push(t);
-   drawProjectorContacts(g,800,600,typeof allow==='function'?allow:()=>allow,optics);return {names,marks:g.rects.filter(c=>c==='#e4c98f').length}};`);
+  const optics={contact:q=>[q.x*800,q.y*600]},read=allow=>{const g=controller(),names=[],edges=[];
+   g.measureText=t=>({width:t.length*5});g.strokeText=t=>edges.push(t);g.fillText=t=>names.push(t);
+   drawProjectorContacts(g,800,600,typeof allow==='function'?allow:()=>allow,optics);return {names,edges,marks:g.rects.filter(c=>c==='#e4c98f').length}};`);
  assert.equal(run('read(1).marks'),1);assert.equal(run('read(1).names.length'),1);assert.equal(run('read(0).names.length'),0);
- run('const onInstrument=read((x,y,caption)=>!caption)');
+ run('const onInstrument=read((x,y,caption)=>!caption),onRim=read(1)');
+ assert.deepEqual(run('onRim.edges'),run('onRim.names'));
+ assert.equal(run('onInstrument.edges.length'),0);
  assert.equal(run('onInstrument.marks'),1);assert.equal(run('onInstrument.names.length'),0);
  assert.equal(run('read((x,y,caption)=>!caption||Math.abs(y-300)>40).names.length'),1);
  run("world.push({kind:'planet',id:700003,pos:[0,0,10000],r:50,name:'Intervening moon'})");
