@@ -618,6 +618,8 @@ test('Greyhaven releases two friendly pilots and clears the inbound lane or dire
  p=newPilot('classic');p.chapter=4;p.system='Leeds';p.port=null;p.greyhavenSurvey=true;p.senetPanels='aboard';
  p.mission={source:'story',index:4,step:ClassicStory[4].steps.findIndex(s=>s.expedition==='homeward'),n:0,system:p.system,quillRevision:1,wickPassage:true};
  spawnLocal();enterFlight();let home=expeditionState();
+ const finish=e=>[vollWingSlot(e),skinFor(e),String(npcHullFinish(e))].join('/');
+ const inbound=[0,1].map(i=>finish(expeditionShip('defector'+i)));
  home.homeFlight.heard.push('homeThanks','homeFarewell','surrender','homeLane','homeAsk','homeTobin');
  flight.pos=V.add(greyhavenHomeApproach,[3001,0,0]);updateExpedition(.01);
  const waiting=!home.homeFlight.calls.includes('homeBoard')&&!expeditionEntrance();
@@ -625,12 +627,13 @@ test('Greyhaven releases two friendly pilots and clears the inbound lane or dire
  const peaceful=released.length===2&&released.every(e=>isFriendly(e)&&!isHostile(e));
  const pilotFix=released[0].pos.slice();moveGreyhavenWing(released[0],.2);save();startPilot('classic');home=expeditionState();
  const resumed=world.filter(e=>e.greyhavenSurrender!=null);const separate=resumed.length===2&&!expeditionShip('defector0')&&dist(resumed[0].pos,pilotFix)>0;
+ const sameShips=resumed.every((e,i)=>finish(e)===inbound[i]&&skinFor(e)==='#72765a'&&vollWingSlot(e)===i&&!e.hiddenDefector);
  flight.pos=V.add(greyhavenHomeApproach,[2999,0,0]);updateExpedition(.01);const clearance=home.homeFlight.calls.includes('homeBoard');
  home.homeFlight.heard.push('homeBoard');updateExpedition(.01);const gate=expeditionEntrance()?.gridIndex===2;
  const landing=laneRoutePort('Leeds').landingRing;flight.pos=V.add(landing,[4001,0,0]);updateExpedition(.01);const outer=home.phase==='start';
  flight.pos=V.add(landing,[3999,0,0]);updateExpedition(.01);const inner=home.phase==='orbit'&&home.homeFlight.calls.includes('homeMeet');
  home.homeFlight.heard.push('homeMeet');updateExpedition(.01);const destination=step().quillRoom==='shop'&&p.senetPanels==='aboard';`);
- for(const name of ['waiting','peaceful','separate','clearance','gate','outer','inner','destination'])assert.ok(run(name),name);
+ for(const name of ['waiting','peaceful','separate','sameShips','clearance','gate','outer','inner','destination'])assert.ok(run(name),name);
 });
 
 test('Tobin keeps the excavation rack aboard until signed and resumes the workshop conversation after reload',()=>{
@@ -1470,4 +1473,34 @@ for(const custody of ['tally','rook'])test('Tobin keeps the '+custody+' copy on 
  assert.equal(run("note.includes('Six from the trench')"),custody==='tally');
  assert.equal(run("note.includes('print at Wick')"),custody==='tally');
  assert.equal(run("note.includes('Two signatures')"),custody==='rook');
+});
+
+test('Amber Crossing keeps all three ships separated and composed when the pilot banks or the viewport narrows',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');p.chapter=4;p.system='Cambridge';p.port=null;
+ p.mission={source:'story',index:4,step:ClassicStory[4].steps.findIndex(s=>s.expedition==='defectors'),n:0,system:p.system,quillRevision:1,wickPassage:true};
+ spawnLocal();enterFlight();const state=expeditionState();
+ state.defectorFix=V.add(flight.pos,[0,0,500]);expeditionPhase('hail');
+ state.wickReturn.heard.push('vollContact');
+ const pair=['defector0','defector1'].map(expeditionShip);
+ const frame=(aspect,age)=>{
+   const cam=vollCloseCamera(age,aspect),h=Math.tan(cam.fov/2),lens=[h*aspect,h];
+   return [...pair.map(e=>e.pos),flight.pos].map(pos=>SpaceRenderer.prototype.project.call({cam,lens},pos));
+ };
+ const shots=[];
+ for(const angles of [[0,0,0],[1.8,-.32,.61]]){
+   flight.direction=V.basis(...angles);
+   for(let i=0;i<420;i++)for(const e of pair)moveHailingDefector(e,state,.05);
+   if(dist(pair[0].pos,pair[1].pos)<16||pair.some(e=>dist(e.pos,flight.pos)<pilotModelRadius()+7))throw Error('Unsafe spacing');
+   for(const aspect of [1.6,.48])for(const age of [8,43])shots.push(frame(aspect,age));
+ }`);
+ const shots=JSON.parse(run('JSON.stringify(shots)'));
+ for(const [lead,wing,rook] of shots){
+  assert.ok([lead,wing,rook].every(q=>q.x>.08&&q.x<.92&&q.y>.08&&q.y<.92&&q.z>0),JSON.stringify([lead,wing,rook]));
+  assert.ok(lead.x<wing.x&&wing.x<rook.x&&wing.y<lead.y&&lead.y<rook.y);
+ }
+ const [lead,wing,rook]=shots[0];
+ for(const [point,x,y] of [[lead,.3,.42],[wing,.65,.25],[rook,.77,.71]]){
+  assert.ok(Math.hypot(point.x-x,point.y-y)<.09,JSON.stringify(point));
+ }
 });

@@ -24,10 +24,18 @@ function npcHullIdentity(e){
  const key=slot?slot+'/'+e[slot]:e.mission?'mission/'+(p.mission?.index??'')+'/'+e.name:e.hullBirth;
  return key??e.id;
 }
+// The two pilots transfer to local traffic when they surrender. This
+// identity is cosmetic and must never grant cloak or combat behaviour.
+function vollWingSlot(e){
+ if(e.expeditionRole==='defector0'||e.greyhavenSurrender===0)return 0;
+ if(e.expeditionRole==='defector1'||e.greyhavenSurrender===1)return 1;
+ return null;
+}
 function npcHullFinish(e){
  let finish=npcHullFinishes.get(e);
  if(finish)return finish;
- finish=hullFinish(hash([p.system,e.model,npcHullIdentity(e)].join('/')));
+ const origin=vollWingSlot(e)!=null?'Cambridge':p.system;
+ finish=hullFinish(hash([origin,e.model,npcHullIdentity(e)].join('/')));
  npcHullFinishes.set(e,finish);
  return finish;
 }
