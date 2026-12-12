@@ -205,6 +205,7 @@ The [scene construction register](SCENE-DETAIL.md) lists the reference pictures,
 - [x] Enlarge the two inhabited Copperfield worlds to 39 and 26 km radii, restore both source landing approaches, light them from the local primary, and fly both major inbound relay routes through cold Continue to the surface.
 - [ ] Carry the scale treatment into the remaining systems. Measure active minutes per route alongside horizon curvature. Keep missions, lanes, orbital hardware, saved positions and nearby bodies clear of the expanded ground.
 - [x] Fly the closing reunion through seven outbound jumps to the twin inhabited worlds, buy and sell cargo, retain both notebook discoveries across reloads, and fly back to Hearth in Chrome.
+- [x] Compare the [49 live system inventories](OPEN-SPACE.md) across the returning Lintel and a fresh Waylark. Keep berth restrictions separate from graph connectivity. Recheck the four regions without an eligible berth, the two differing port counts and traffic in Hollow Dusk during actual flights.
 - [ ] Inventory the original systems and routes outside the mandatory campaign against Rook Meridian’s reachable map. For each, track ports, jump holes, factions, markets, hazards, encounters and discoveries. Fly a pilot from the closing scene into optional regions, earn and spend money there, recover a discovery, save, reload and return home. Record gaps by system so that a working free-flight transition alone cannot close this task.
 
 ## Next Chapter Two flight review
