@@ -964,7 +964,7 @@ export async function dockedPolicy(ctx, s) {
     if(!s.m&&s.p.cargo)return weatherDesk(ctx,s);
     const a=s.p.onda,has=k=>s.buttons.some(b=>b.action==='arch:'+k);
     if(!s.m&&s.p.rank<16)throw Error('The pilot still needs independent earnings before Onda’s invitation');
-    const action=s.dom.tab!=='arch'?'dock:arch':has('sign')?(opt.reoffer&&!a.deferred?'arch:later':'arch:sign'):
+    const action=s.dom.tab!=='arch'?(s.buttons.some(b=>b.action==='dock:arch')?'dock:arch':'dock:bar'):has('sign')?(opt.reoffer&&!a.deferred?'arch:later':'arch:sign'):
       has('trace')?'arch:trace':has('copy')?'arch:copy':'arch:next';
     return deskControl(ctx,s,action,'Onda');
   }

@@ -476,7 +476,8 @@ test('Onda can wait at the table while the test pilot leaves, returns and traces
   ctx.state.pageSig=null;await dockedPolicy(ctx,s);
   ctx.state.pageSince=Date.now()-2000;ctx.state.deskAction=0;await dockedPolicy(ctx,s);
  }
- await visit('concourse','dock:arch');
+ await visit('market','dock:bar');
+ await visit('bar','dock:arch');
  await visit('arch','arch:sign','arch:later');
  onda.deferred=true;
  await visit('concourse','dock:arch');
@@ -485,7 +486,7 @@ test('Onda can wait at the table while the test pilot leaves, returns and traces
  await visit('arch','arch:trace','arch:next');
  await visit('arch','arch:copy','arch:next');
  await visit('arch','arch:next');
- assert.deepEqual(actions,['dock:arch','arch:later','dock:arch','arch:sign','arch:trace','arch:copy','arch:next']);
+ assert.deepEqual(actions,['dock:bar','dock:arch','arch:later','dock:arch','arch:sign','arch:trace','arch:copy','arch:next']);
 });
 
 test('the Silver flight waits for a bearing and the two crews, crossing on F3 and approaching the ore lift without docking',async()=>{
