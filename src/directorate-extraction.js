@@ -282,6 +282,20 @@ function showPrintManifest(){
   '</p><div class="actions">'+button(missing.length?'Pass the search order to the tug':'Send the tug to the lift','kessel:next','act primary')+'</div></section>';
  ensurePadFocus();save();
 }
+function amberKeyOffer(){
+ // Only the surveyed yard has Niko's handoff and Anja's last call.
+ return !p.amberKey&&p.mission?.tidalBoarded&&p.kesselShipTotal===6&&p.kesselAnjaLost&&
+  p.mission.kesselLost?.includes('anja')&&p.kesselPlans==='Vigil';
+}
+function amberKeyReturn(){
+ return p.slot==='classic'&&p.amberKey==='aboard'&&p.chapter>=10&&p.system==='Frankfurt'&&p.port==='Bruchsal Base';
+}
+function returnAmberKey(){
+ if(mode!=='station'||!['concourse','bar'].includes(lastPortTab)||!amberKeyReturn())return;
+ p.amberKey='delivered';
+ log('Amber Rest · Anja’s sister put Niko’s key in the lock. I had to lift the door by the handle before it would turn.');
+ currentReport='amber-shift';stationPage('news');save();
+}
 function showKesselRoom(turning=false){
  const room=kesselRoom();if(!room)return;
  if(room==='map'){p.kesselAtTable=true;if(!p.mission)openKesselInvitation()}
@@ -301,6 +315,7 @@ function showKesselRoom(turning=false){
  if(last&&['decline','deferAgain'].includes(p.kesselConversation))buttons=act('Leave the table','next',true);
  if(key==='passport'&&p.mission?.kesselRevision>=2)buttons=act('Take the folded address','next',true);
  if(key==='read')buttons=act('Ask what Emil remembers','yes',true)+act('Take your hand back','stop');
+ if(key==='missing'&&amberKeyOffer())buttons=act('Mail Niko’s key to Anja’s sister','next',true)+act('Carry it back to Amber Rest','carry');
  showPortDialogue('kessel',kesselRooms[room],talk[key],buttons);
 }
 function kesselRoomAction(action){
@@ -318,7 +333,13 @@ function kesselRoomAction(action){
   }else if(action==='sign')startMission('story',9,{signed:true});
   return;
  }
- if(key==='read'){if(!['yes','stop'].includes(action))return;p.kesselReading=action}
+ if(key==='missing'&&amberKeyOffer()){
+  if(!['next','carry'].includes(action))return;
+  p.amberKey=action==='carry'?'aboard':'mail';
+  log(p.amberKey==='aboard'?'Night Ferry · I promised Otto I’d take Niko’s key to Anja’s sister. Day shift, Amber Rest print room, Forge Vale.':
+   'Night Ferry · Otto sewed Niko’s key into the hem of the mail pouch. I wrote “Day shift, Amber Rest” on the tag.');
+ }
+ else if(key==='read'){if(!['yes','stop'].includes(action))return;p.kesselReading=action}
  else if(action!=='next')return;
  if(key==='slate')p.vahlSlateRead=true;
  if(key==='manifest'&&chartedForge()){

@@ -85,6 +85,12 @@ export async function flightPolicy(ctx, s) {
     if(f.mouseFlight)return input.tap('Space','release helm to rejoin Onda');
     return navigate(ctx,s);
   }
+  if(ctx.opt['night-ferry']){
+    await replenishEscort(ctx,s);
+    const a=s.p.ferry;
+    if(!a||a.phase!=='berth'||a.waiting)return input.hold([],f.keys);
+    return navigate(ctx,s);
+  }
   if(ctx.opt['forge-yard']&&s.p.yard?.phase==='attack'){
     const a=s.p.yard;
     const targets=s.contacts.filter(c=>c.hostile&&c.mission&&(!a.first?/^Experimental battleship /.test(c.name):!/^Experimental battleship /.test(c.name)));
@@ -878,6 +884,7 @@ async function navigate(ctx, s) {
     return;
   }
   let desired = 'goto';
+  if(ctx.opt['night-ferry']&&s.p.ferry.phase==='berth')desired='dock';
   if(contact.kind==='station'&&(ctx.opt['cedar-feeds']&&s.p.channel.phase==='berth'||ctx.opt['amber-rest']&&s.p.press.phase==='berth'))desired='dock';
   if((ctx.opt['azure-crossing']||ctx.opt['eisenmark-ring']||ctx.opt['juniper-ring'])&&contact.kind==='planet')desired='dock';
   if(ctx.opt['spire-arrival']&&contact.kind==='station'&&s.p.spire.permit)desired='dock';
@@ -1082,6 +1089,10 @@ export async function dockedPolicy(ctx, s) {
     return deskControl(ctx,s,s.dom.tab==='kessel'?'kessel:next':'dock:kessel','The pump keeper');
   if(opt['print-room']&&s.mode==='station')
     return deskControl(ctx,s,s.dom.tab==='kessel'?'kessel:next':'dock:kessel','The print room');
+  if(opt['night-ferry']&&s.mode==='station'&&s.p.deckLine){
+    const action=opt['carry-key']&&s.p.deckLine==='missing'?'kessel:carry':'kessel:next';
+    return deskControl(ctx,s,s.dom.tab==='kessel'?action:'dock:kessel','The pressure deck');
+  }
   if(opt.vahls&&s.mode==='station'&&s.p.stall){
     const act=s.p.stall.key==='read'?(opt.vahls==='ask'?'yes':'stop'):'next';
     return deskControl(ctx,s,s.dom.tab==='kessel'?'kessel:'+act:'dock:kessel','The scales');

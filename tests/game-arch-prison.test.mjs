@@ -105,6 +105,40 @@ test('yard mines, surviving battleships, and Anja’s rearguard survive a flight
  assert.equal(run("kesselRoomLines('deck').includes('remaining')"),true);
 });
 
+test('Niko’s key can go by mail or stay with the pilot until a later visit to Amber Rest',()=>{
+ for(const action of ['carry','next']){
+  const run=game();
+  run(`AudioDeck.unlock=()=>{};mountViewer=()=>{};p=newPilot('classic');
+   Object.assign(p,{chapter:9,system:'Hamburg',port:'Battleship Night Ferry',kesselAnjaLost:true,kesselPlans:'Vigil',kesselShipTotal:6,kesselShipsDestroyed:6});
+   p.mission={source:'story',index:9,step:12,n:0,system:p.system,kesselRevision:2,tidalBoarded:true,kesselLine:'missing',kesselLost:['anja']};
+   spawnLocal();stationPage('kessel')`);
+  assert.match(run('ui.innerHTML'),/Mail Niko’s key/);
+  run(`kesselRoomAction('turn');const unchanged=kesselCurrent('deck')==='missing'&&!p.amberKey;
+   kesselRoomAction('${action}');const nextLine=kesselCurrent('deck');
+   p.chapter=10;p.mission=null;const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');
+   const articles=()=>availablePortReports().filter(q=>q.id==='amber-shift')`);
+  assert.ok(run("unchanged&&nextLine==='reunion'"));
+  assert.equal(run('p.amberKey'),action==='carry'?'aboard':'mail');
+  if(action==='carry'){
+   run("doAction('returnAmberKey')");
+   assert.equal(run('articles().length'),0);
+   run("logPage()");
+   assert.match(run('ui.innerHTML'),/Niko’s key/);
+   run("p.system='Frankfurt';p.port='Bruchsal Base';p.chapter=13;spawnLocal();stationPage('concourse')");
+   assert.match(run('ui.innerHTML'),/Give Niko’s key/);
+   run("doAction('returnAmberKey');doAction('returnAmberKey')");
+   assert.equal(run('p.amberKey'),'delivered');
+   assert.match(run('ui.innerHTML'),/Lift as you turn/);
+   assert.equal(run("p.log.filter(line=>line.includes('in the lock')).length"),1);
+  }else{
+   assert.match(run('articles()[0].body[0]'),/thread snips/);
+   run("stationPage('news')");
+  }
+  run("doAction('clipnews:amber-shift')");
+  assert.match(run('clippingArchive()'),/six copies for his mother/);
+ }
+});
+
 test('the print room separates missing harbour pilots from the next watch across reload',()=>{
  for(const count of [0,1,2,5]){
   const run=game();

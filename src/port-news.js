@@ -29,6 +29,14 @@ const portReports=[
 let currentReport=null;
 function availablePortReports(){
   const reports=p.pardonGranted?[...portReports,{id:'pardon',desk:'Meridian Wire',place:'Hearth',title:'Two pilots receive the Solitary Star',body:[sphereTalk.bulletin[1],sphereTalk.pardon[1]]}]:portReports.slice();
+  if(p.slot==='classic'&&p.chapter>=10&&(p.amberKey==='delivered'||p.amberKey==='mail'))reports.push({
+    id:'amber-shift',desk:'Amber Rest · Late edition',place:'Press hall, Forge Vale',title:'Thursday at last',
+    body:[p.amberKey==='delivered'?
+      'The pilot who took Otto through the survey lights brought back the morning key. Anja’s sister got the door open with a hand from him and an old trick of Niko’s. Lift as you turn.':
+      'It took a pair of thread snips and most of the tea break to get the morning key out of the mailbag. Anja’s sister recognised the stitching. Otto still doubles back every fourth stitch.',
+      'Jens left Wednesday in the type. We ran six copies for his mother before we changed the date. The lift boy took them up in his new gloves.',
+      'If you have heard from Riveter or any of the five on the yard flight, the night desk is taking calls. Ring twice. The first ring wakes the man who answers.']
+  });
   if(p.lanternInquiry?.route==='wire'){
     const {crews,ledger}=p.lanternInquiry;
     const sought=crews?'A pilot delivered '+(crews===1?'one crew':crews+' crews')+' from the Resolute to the infirmary. Did anyone take patients off the station?':'Did anyone see a boat leave the laboratory pressure lock?';
