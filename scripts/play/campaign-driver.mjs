@@ -1218,6 +1218,10 @@ async function main() {
       }
       if(key==='repair-berth'){stopReason='Badlands · at the repair berth';break}
     }
+    if(opt['shell-feeds']&&s.mode==='station'&&s.p?.port==='Battleship Night Ferry'){
+      await shot('aperture-lost',s);await checkpoint('aperture-lost');
+      stopReason='Plasma watch · aperture lost on the generator run';break;
+    }
     if(opt['shell-feeds']&&s.mode==='flight'&&s.p?.plasma&&!s.f?.sequence){
       const a=s.p.plasma,key=a.phase==='feeds'?'shell-'+a.feeds:'shell-'+a.phase;
       if(!checkpointed.has(key)){

@@ -44,6 +44,7 @@ test('a paid visit keeps the original reply across Continue and resets on anothe
  for(let i=0;i<15&&p.mission.step===0;i++)advance();
  startPilot('classic');`);
  assert.ok(run("p.mission.step===1&&!p.lairDeferred&&!('lairServicePaid' in p)"));
+ assert.match(run('ui.innerHTML'),/Your receipt’s under the clip/);
 });
 test('the closed vent intercepts from both sides and the open shaft admits a ship',()=>{
  const run=game();run(enterLair+`cellPhase('feeds');const down=[0,-1,0],up=[0,1,0];`);

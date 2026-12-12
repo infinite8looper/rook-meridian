@@ -940,6 +940,12 @@ function finishLaunch(announce=false){delete flight.broadcastReturn;flight.vel=V
  const sunwardCall=p.port==='Manhattan'&&roadCall&&!roadCall.heardSunward;
  if(leavingPale&&!sunwardFlight().shortcut)startReturnShortcut(sunwardFlight(),freightCallback);
  if(departingPatrol)delete p.mission.landingBrief;
+ if(p.port===ferryName&&inLairPocket()&&p.mission.lairChart){
+  // Record the pilot after shopping, while the launch berth is still known.
+  const s=lairState();
+  delete s.deckPilot;
+  save();s.deckPilot=JSON.parse(JSON.stringify(p));
+ }
  enterFlight(true);
  if(p.yardCourse&&!p.mission)plotHoshinLanes();
  buildStage(announce||departingPatrol||departingHearth);prepareWagerCall(true);wagerDeparture();

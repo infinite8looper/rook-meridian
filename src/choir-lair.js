@@ -162,6 +162,7 @@ function lairAction(action){
  delete m.lairLine;AudioDeck.stopVoice();
  if(room==='offer'){
   // The carrier carries the docked pilot to the isolated lair pocket.
+  if(p.lairServicePaid)m.clerkPaid=true;
   delete p.lairDeferred;delete p.lairServicePaid;m.lairChart=2;m.plasmaRocks=2;m.plasmaDeck='ventral';m.step++;m.system=p.system='Omicron Beta';p.port=ferryName;stationFerry(p.system);
   if(!p.visited.includes(p.system))p.visited.push(p.system);
   routeEnd=null;spawnLocal();log('Night Ferry · engines secured in the plasma cloud.');
@@ -322,10 +323,36 @@ function recoverLairCell(e){
  }
  e.dead=true;p.mission.cellTaken=true;p.cellCustody='Rook';log('Choir power cell secured in the external tractor cradle.');if(inside){cellPhase('coreExit','cradle');maneuver('goto',lairObjective());save()}else cellPhase('rise','cradle','breakaway');
 }
+function plasmaDeckNote(){
+ const m=p.mission,hull=ship(),worn=weakestFitting();
+ const used=(p.mounts||[p.gun]).filter(Number.isInteger).length;
+ const message=m.apertureLost?
+  'I’ve crossed out the time and signed us back in. The next ten minutes start when we launch. Take a look at the ship before you put your name under mine.':
+  m.clerkPaid?
+  'Your receipt’s under the clip. I checked both jaws twice. The old slip’s yours to keep. Fold it the other way this time. My name’s wearing off.':
+  'Both boots accounted for. I’ve tied your wrench set to the cradle. You can pay me back by bringing the whole lot home.';
+ const lines=['Forward mounts '+used+' / '+hull.mounts,'Shield batteries '+p.bats+' / '+hull.repairCapacity,'Nanobots '+p.bots+' / '+hull.repairCapacity];
+ if(worn)lines.unshift(worn.name+' at '+worn.integrity+'% integrity');
+ return '<article class="dockbanner silver-wire"><span class="eyebrow">Night Ferry · '+(m.apertureLost?'Aperture lost':'Flight line')+'</span>'+
+  '<h2>Ward’s work order</h2><p>'+message+'</p><p>'+lines.map(esc).join(' · ')+'</p></article>';
+}
 function restartLairRaid(){
+ if(p.mission.lairChart){
+  // A fresh aperture needs a fresh departure. An older airborne save
+  // has no receipt, but must still let its pilot reach the repair desk.
+  const point=p.mission.expeditionState?.deckPilot;
+  if(point)p=restoreStoryCombatPilot(point);
+  const m=p.mission;
+  delete m.expeditionState;delete m.ferryClear;delete m.cellTaken;delete p.cellCustody;
+  delete m.expeditionHull;m.expeditionCalls=[];m.plasmaDeck='ventral';m.apertureLost=true;
+  releaseInputs();radio=null;AudioDeck.stopVoice();warp=null;stack.length=0;
+  p.port=ferryName;routeEnd=null;stationFerry(p.system);spawnLocal();
+  stationPage('concourse');
+  say(lairTalk.failed[1],lairTalk.failed[0],2);
+  save();return;
+ }
  const m=p.mission;flight.pos=V.add(cellDrop(),[0,110,190]);flight.vel=[0,0,0];flight.auto=null;flight.cruise=false;flight.charge=0;bolts=[];transit=null;
  delete m.expeditionState;delete m.ferryClear;delete m.cellTaken;delete p.cellCustody;delete m.expeditionHull;m.expeditionCalls=[];
- if(m.lairChart)m.plasmaDeck='ventral';
  stationFerry('Omicron Beta');setupLairSector();buildLairFlight();selectExpedition();say(lairTalk.failed[1],lairTalk.failed[0],2);notify('Aperture lost · flight-line checkpoint restored');save();
 }
 function updateLairFlight(dt){

@@ -40,10 +40,31 @@ test('first Continue migrates remaining feed fractions once and an expired apert
  const {run}=game({startFree:false});run(setup);
  run("cellPhase('feeds');hurt(feed(0),1e5);save();const slot=slotKey('classic'),record=JSON.parse(localStorage.getItem(slot));const old=record.mission.expeditionState;delete old.plasmaWatch.surveyedFeeds;old.ships.feed1.health=121.25;old.ships.feed2.health=485;localStorage.setItem(slot,JSON.stringify(record));startPilot('classic');");
  assert.ok(run("!feed(0)&&feed(1).health===1875&&feed(2).health===7500"));
- run("save();startPilot('classic');st().timeLeft=.01;updateLairFlight(.05);");
- assert.ok(run("!st().lost.includes('feed0')&&rw().foldAt==null&&st().timeLeft>590"));
+ run("mountViewer=()=>{};save();startPilot('classic');st().timeLeft=.01;updateLairFlight(.05);");
+ assert.ok(run("p.port===ferryName&&mode==='station'&&!st().lost.includes('feed0')&&rw().foldAt==null&&st().timeLeft===600"));
+ run('finishLaunch()');
  run("rw().foldAt=1;cellPhase('approach');buildLairFlight()");
  assert.ok(run("lairFoes('feed').length===3&&lairFoes('feed').every(e=>e.health===7500&&!missionMarked(e))"));
+});
+
+test('an expired watch restores paid stores and the flight deck, without renewing salvage rolls',()=>{
+ const {run}=game({startFree:false});
+ run(setup.split('spawnLocal();')[0]+`
+  mountViewer=()=>{};p.port=ferryName;p.credits=5000;p.bats=0;
+  stationFerry(p.system);spawnLocal();stationPage('concourse');
+  equipAction('supply','bats');const paid=p.credits,stock=p.bats;finishLaunch();
+  const depart=lairState().deckPilot;
+  p.bats=0;p.credits+=90;p.mission.phantomReceipts=['shell/guard'];
+  save();startPilot('classic');
+  lairState().timeLeft=.02;updateLairFlight(.05);
+ `);
+ assert.ok(run("stock>0&&paid<5000&&depart.port===ferryName&&!depart.mission.expeditionState.deckPilot"));
+ assert.ok(run("mode==='station'&&p.port===ferryName&&!p.loc&&p.credits===paid&&p.bats===stock"));
+ run("startPilot('classic')");
+ assert.ok(run("p.mission.phantomReceipts.includes('shell/guard')&&p.port===ferryName&&!lairState().deckPilot"));
+ assert.match(run("ui.innerHTML"),/The next ten minutes/);
+ run("equipAction('supply','bats');finishLaunch()");
+ assert.ok(run("lairState().deckPilot.bats>stock&&lairState().timeLeft===600&&lairState().phase==='start'"));
 });
 
 test('a pre-survey campaign stays on its saved compact generator circuit',()=>{
