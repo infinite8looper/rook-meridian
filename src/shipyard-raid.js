@@ -482,8 +482,12 @@ function heronCameraActive(){
 }
 function heronCamera(chase){
  const s=expeditionState(),heron=yardShip('heron'),berth=yardBerth();
- const eye=V.add(berth,[140,77,148+s.age*8]),aim=V.add(V.mix(berth,heron.pos,.56),[-35,4,0]);
- return blendCamera(chase,lookAt(eye,aim,.97),smoothStep(clamp(s.age/1.5,0,1))*smoothStep(clamp((yardReleaseShotTime-s.age)/1.5,0,1)));
+ // Ride alongside the departing ship. Start level with the ventral
+ // couplings and ease above the bow as the last crane slips past.
+ const rise=smoothStep(clamp((s.age-2)/9,0,1));
+ const eye=V.add(heron.pos,[60+rise*32,-6+rise*31,28-74*rise]);
+ const aim=V.add(heron.pos,[-3,-4+rise*5,-2+rise*6]);
+ return blendCamera(chase,lookAt(eye,aim,.82),smoothStep(clamp(s.age/1.5,0,1))*smoothStep(clamp((yardReleaseShotTime-s.age)/1.5,0,1)));
 }
 function leaveYardCradle(){
  const m=p.mission;m.yardDeparture={};
@@ -606,12 +610,21 @@ function visitYardHardware(e,r,rot){
    r.mesh('yard-hoist-wheel',Landmarks.yardHoistWheel,hub,e.scale,wheelAxes);
   }
  }
+ // The 45 m modules telescope just short of the Glasswing's port skin.
+ // The outer pair of magnets lets go last, before the engines engage.
+ const berthScale=e.scale/45;
+ r.mesh('yard-cradle-bed',Landmarks.yardCradleBed,mountToWorld([3.9,0,0],e.pos,rot,e.scale),berthScale,rot);
+ for(const z of [-7.57,15.11])for(const x of [190.87,201.13]){
+  const drop=active&&s.phase!=='release'?0:active?smoothStep(clamp((s.age-(x>196?1.7:1.1))/2.1,0,1)):1;
+  const pad=mountToWorld([x,3.86-6.25*drop,z],e.pos,rot,berthScale);
+  r.mesh('yard-cradle-ram',Landmarks.yardCradleRam,pad,berthScale,rot);
+ }
  for(let i=0;i<4;i++){
-  const overlap=i*.94*(1-retracted);
+  const overlap=i*.864*(1-retracted);
   r.mesh('yard-pressure-bridge',Landmarks.yardGangway,mountToWorld([1.07+overlap,.13,.28],e.pos,rot,e.scale),e.scale,rot);
  }
- if(active&&['watch','assault','board'].includes(s.phase)){
-  const q=s.phase==='board'?smoothStep(clamp(s.age/13,0,1)):0;
+ if(active&&['watch','assault','board','release'].includes(s.phase)){
+  const q=s.phase==='release'?1-retracted:s.phase==='board'?smoothStep(clamp(s.age/13,0,1)):0;
   const cart=mountToWorld([1.1+q*2.81,.24,.28],e.pos,rot,e.scale),axes=[V.mul(rot[2],-1),rot[1],rot[0]];
   drawTransferCart(r,cart,axes,2.8,q*2.81*e.scale);
   r.mesh('yard-transfer-cabin',Landmarks.yardTransferCabin,cart,2.8,axes);

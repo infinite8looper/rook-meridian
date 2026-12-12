@@ -92,3 +92,38 @@ test('Retreat drops pending guard instructions while retaining a saved recording
  updateYardFlight(.01)`);
  assert.equal(run("r.calls.slice(0,3).join(',')"),'yardGuardOne,yardWingOne,yardSix');
 });
+
+test('Four magnetic pads seat under the real Glasswing cargo bays and retract ahead of thrust',()=>{
+ const run=bridge();
+ run(`const h=yardShip('heron'),yard=laneRoutePort('Yukawa Shipyard'),s=expeditionState(),
+   axes=V.basis(yard.yaw,yard.pitch,yard.roll),skin=shipMesh(h.model),b=V.basis(h.yaw,h.pitch,h.roll);
+ function gaps(age){
+  s.phase='release';s.age=age;
+  const pads=[],ends=[];
+  visitYardHardware(yard,{mesh(key,make,pos,size,rot){
+   if(key==='yard-cradle-ram'){
+    const face=mountToWorld([0,contactTree(make()).hi[1],0],pos,rot,size);
+    const ray=orientedMeshContact(skin,h.pos,b,h.scale,V.add(face,[0,-1,0]),[0,1,0]);
+    pads.push(ray?.distance-1);
+   }
+   if(key==='yard-pressure-bridge')ends.push(pos[0]+contactTree(make()).hi[0]*size-h.pos[0]);
+  }},axes);
+  return {pads,edge:Math.max(...ends)};
+ }
+ const start=gaps(0),partial=gaps(1.6),ready=gaps(yardBridgeTime);`);
+ assert.ok(run('start.pads.length===4&&start.pads.every(d=>Math.abs(d)<1e-6)'));
+ assert.ok(run('start.edge<contactTree(skin).lo[0]*h.scale&&start.edge>-9'));
+ assert.ok(run('partial.pads.filter(d=>d>.1).length===2&&ready.pads.every(d=>d>6)'));
+});
+
+test('The release tracking shot keeps Glass Heron in sight through the crane line',()=>{
+ const run=bridge();
+ run(`const h=yardShip('heron'),yard=laneRoutePort('Yukawa Shipyard'),s=expeditionState(),cam=chaseCam(0),hidden=[];
+ s.phase='release';
+ for(let n=1;n<=115;n++){
+  s.age=n/10;moveYardShip(h,.1);if(s.age<1.5)continue;
+  const eye=heronCamera(cam).eye,delta=V.sub(h.pos,eye);
+  if(berthSurface(yard,eye,V.unit(delta),V.len(delta)-9))hidden.push(n/10);
+ }`);
+ assert.deepEqual(Array.from(run('hidden')),[]);
+});
