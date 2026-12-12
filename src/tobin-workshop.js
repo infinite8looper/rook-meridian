@@ -824,7 +824,7 @@ function tobinFieldCopy(v,dt){
  v.pageTurn=clamp((v.pageTurn??(v.numberUp?1:0))+(v.numberUp?1:-1)*dt/.72,0,1);
  const angle=Math.PI*smoothStep(v.pageTurn),s=Math.sin(angle),c=Math.cos(angle);
  // Lift just enough for the outside edge of the 4.4-unit sheet to clear the wood.
- const scale=.053,at=[.318,tobinCounterHeight+.005+2.2*scale*s,.305];
+ const scale=.053,at=[.318,tobinCounterHeight+.0085+2.2*scale*s,.305];
  return {at,scale,angle,axes:[[-c,s,0],[0,0,-1],[-s,-c,0]]};
 }
 function senetSignature(t){

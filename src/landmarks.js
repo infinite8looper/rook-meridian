@@ -3527,7 +3527,7 @@
       }
     }
     const print=(x,y,w,h,c=ink,z=.034)=>box(m,[-x,y,z],[w,h,.006],c,.14);
-    print(-.40,1,3.31,.31);
+    print(-.56,1,2.99,.31);
     print(-1.72,1,.45,.095,chalk,.044);
     for(let i=0;i<6;i++)print(-1.32+i*.134,1,.052,.17,chalk,.044);
     for(const y of [.66,-.39,-1.04])print(0,y,3.99,.022);
@@ -3548,7 +3548,30 @@
     for(const y of [.6,.36])tube(m,[2.06,y,-.057],[2.06,y,.056],.022,.022,steel,8);
     tube(m,[2.06,.36,.056],[2.06,.6,.056],.022,.022,titanium,8);
     for(const y of [.6,.36])tube(m,[2.06,y,-.057],[2.06,y===.6?.51:.45,-.057],.022,.022,titanium,8);
-    for(const x of [-.4,.4])tube(m,[x,0,-.05],[x,0,-.058],.30,.30,'#963c31',32);
+    // Uneven ink from two separate hand stamps. Keep the grain independent
+    // of the seed for the burn, signatures and pencil marks.
+    const stamp=grow(8341);
+    for(const x of [-.4,.4]){
+      const twist=x<0?-.16:.08;
+      const point=(u,v)=>[x+u*Math.cos(twist)-v*Math.sin(twist),u*Math.sin(twist)+v*Math.cos(twist),-.054];
+      const mark=(a,b,r=.012)=>tube(m,point(...a),point(...b),r,r,shade('#94352d',.78+.56*stamp()),6);
+      for(let i=0;i<48;i++){
+        const a=i*TAU/48,b=(i+1)*TAU/48,rad=(r,t=a)=>[r*Math.cos(t),r*Math.sin(t)];
+        if(stamp()>.046)mark(rad(.29),rad(.29,b),.014);
+        mark(rad(.194),rad(.194,b),.007);
+        if(i%3!==0)mark(rad(.221),rad(.246+.021*stamp()),.009);
+      }
+      if(x<0){
+        for(const y of [-.06,.015,.09]){
+          mark([-.116,y],[0,y-.055],.019);mark([0,y-.055],[.116,y],.019);
+        }
+      }else{
+        for(let i=0;i<4;i++){
+          const a=i*TAU/4,arm=r=>[Math.cos(a)*r,Math.sin(a)*r];
+          mark(arm(.035),arm(.14),.022);
+        }
+      }
+    }
     // Nell counts the trench crew first, then the last pair off the lamps.
     if(tallied){
       const pencil=(x,y,u,v)=>tube(m,[x,y,-.067],[u,v,-.067],.018,.016,'#264066',6);
