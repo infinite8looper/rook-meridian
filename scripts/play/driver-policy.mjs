@@ -25,6 +25,12 @@ export async function flightPolicy(ctx, s) {
     return;
   }
   st.transitKey = null;
+  if(ctx.opt['scan-iona']&&!s.p.scanned&&s.p.passage?.startsWith('travel-')){
+    const scan=s.buttons.find(b=>b.action==='carrierscan'&&b.hit&&!b.disabled);
+    if(scan)return deskControl(ctx,s,scan.action,'manifest');
+    const orders=s.buttons.find(b=>b.hit&&b.action==='deckpage:orders'&&b.pressed==='false');
+    if(orders)return deskControl(ctx,s,orders.action,'manifest');
+  }
   if(ctx.opt['berth-inquiry']){
     if(s.p?.fenn?.inquiry&&!s.m)return;
     if(s.m?.kind==='fieldSurvey'&&await checkClocks(ctx,s))return;
@@ -97,6 +103,16 @@ export async function flightPolicy(ctx, s) {
   // Convoy discipline: on an escort leg the transports leave through the lane with whoever is in
   // formation, so stay on a short leash and only fight what comes to the convoy.
   const ward = s.contacts.find(c => c.id === f.objective);
+  if(ctx.opt['sable-escort']&&s.p.passage==='fight-4'&&ward?.hostile&&ward.mission){
+    // Hold the convoy's position while the marked attackers close. Chasing
+    // the first distant contact leaves the transport alone at the depot.
+    if(ward.d>1150){
+      await input.hold(f.throttle>.1?['KeyS']:[],f.keys);
+      if((f.auto!=null||f.cruise)&&every(st,'lastEsc',900))await input.tap('Escape','stay with the carriers');
+      return;
+    }
+    fighting=true;
+  }
   if (s.m && ['escort', 'escape'].includes(s.m.kind) && ward && !ward.hostile && SHIP.includes(ward.kind)) {
     if (ward.d > 330) st.rejoin = true; else if (ward.d < 140) st.rejoin = false;
     if (st.rejoin || !nearest || nearest.d > 520) { if (fighting && st.rejoin && every(st, 'rejoinLog', 15000)) { say('convoy leash · breaking off to rejoin', ward.name, Math.round(ward.d) + ' m'); ledger.event(s, 'rejoin', 'broke off combat to rejoin ' + ward.name + ' at ' + Math.round(ward.d) + ' m'); } fighting = false; }
@@ -152,7 +168,9 @@ async function fight(ctx, s, hostiles) {
   const firstRed=s.contacts.find(c=>c.hostile);
   const defend=s.m?.customs==='defend'&&marked&&
     (/is hitting the/.test(s.dom.objective)||firstRed?.kind!=='enemy');
-  const pilotTarget = defend?marked:
+  const convoy=ctx.opt['sable-escort']&&s.p.passage==='fight-4'&&marked;
+  const pilotTarget = convoy&&focus?.mission&&focus.d<550?focus:
+    convoy||defend?marked:
     order==='platforms' && battery(marked) ? marked :
     order==='fighters' && hostiles.some(c=>fighter(c)&&c.d<1500) ? (fighter(focus)&&focus.d<1500?focus:hostiles.find(c=>fighter(c)&&c.d<1500)) : null;
   if(pilotTarget&&pilotTarget!==focus){
@@ -238,7 +256,7 @@ async function navigate(ctx, s) {
     return;
   }
   let desired = 'goto';
-  if (PASSAGE.includes(contact.kind) || PORT.includes(contact.kind) && (!s.m || s.m.kind === 'dock' || f.objective == null)) desired = 'dock';
+  if (PASSAGE.includes(contact.kind) || PORT.includes(contact.kind) && (!s.m || s.m.kind === 'dock' || f.objective == null || ctx.opt['sable-escort']&&s.m.kind==='escort')) desired = 'dock';
   else if (!contact.hostile && SHIP.includes(contact.kind)) desired = 'wing';
   const control = name => s.buttons.find(b => b.dmode === name);
   if (desired === 'wing' && control('wing') && control('wing').disabled) desired = 'goto';

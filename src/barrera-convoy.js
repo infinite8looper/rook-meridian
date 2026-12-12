@@ -127,6 +127,19 @@ function exitBorderLane(entry){
 function passageState(){return p.mission.passage??={phase:'border',mark:1,age:0,poses:{},lost:[],calls:[],delay:0,wave:0}}
 function passageShip(role){return world.find(e=>e.passageRole===role&&!e.dead)}
 function passageMark(i){return world.find(e=>e.passageMark===i)}
+// Each carrier reports the nearest contact running in on it. Keep a lock
+// through a close pass unless another attacker is appreciably closer.
+function passageThreat(lead){
+ let best=null,score=Infinity;
+ for(const e of world){
+  if(!e.passageFoe||e.dead)continue;
+  const victim=passageOpponent(e);
+  const gap=dist(e.pos,(victim||lead).pos);
+  const rank=gap+(victim?0:5000)-(e.id===objectiveId?180:0);
+  if(rank<score){best=e;score=rank}
+ }
+ return best||lead;
+}
 function passageTarget(){
  const s=passageState(),lead=passageShip('lead');
  if(surveyedBorder()&&s.phase==='clearance')return laneRoutePort('San Diego Border Station');
@@ -139,9 +152,21 @@ function passageTarget(){
   const border=laneRoutePort('San Diego Border Station'),entry=world.filter(e=>e.laneRoute===passageRoute&&e.laneForward).sort((a,b)=>a.laneLeg-b.laneLeg);
   return entry.find(e=>dist(e.pos,border.pos)<dist(flight.pos,border.pos)+350&&dist(e.pos,border.pos)>650)||border;
  }
+ if(s.phase==='fight'&&s.convoyOrders&&lead)return passageThreat(lead);
  if(s.phase==='fight')return world.find(e=>e.passageFoe&&!e.dead)||lead;
  if(s.stationOrders&&s.approachCall)return laneRoutePort('Willard Research Station');
  return lead;
+}
+function passageScanCandidate(){
+ if(mode!=='flight'||!step()?.barrera||p.passageScanned||flight.sequence||transit||warp)return null;
+ if(!['meet','travel'].includes(p.mission.passage?.phase))return null;
+ return passageShip('wing');
+}
+function scanPassageCargo(){
+ const carrier=passageScanCandidate();
+ if(!carrier||!inInspectionRange(carrier))return;
+ flight.scanSwitchTime=simTime;
+ scanShip(carrier);
 }
 function passageOrders(){
  const s=passageState(),lead=passageShip('lead'),wing=passageShip('wing');
@@ -150,10 +175,14 @@ function passageOrders(){
  if(s.phase==='border')return ['Fly with Kade to the border station.','F3 couples to the marked trade lane.'];
  if(s.phase==='meet')return ['Rendezvous with the two research carriers.',surveyedBorder()?'Close to 2.5 km of Alder · '+Math.max(0,Math.ceil(290-s.age))+' s remaining':'Engage Go To on the transport leader.'];
  if(s.convoyOrders&&s.outside&&lead)return ['Return to Alder’s escort radius.',(dist(flight.pos,lead.pos)/1000).toFixed(1)+' km from the lead transport · limit '+(s.phase==='fight'?'1.5':'1.2')+' km'];
- if(s.phase==='fight'&&lead)return ['Defend the carriers at the abandoned depot.','Alder '+Math.ceil(100*lead.health/lead.maxHealth)+'% · '+(wing?'Iona '+Math.ceil(100*wing.health/wing.maxHealth)+'%':'Second carrier lost')+' · R selects a hostile'];
+ if(s.phase==='fight'&&lead){
+  const marked=getE(objectiveId),victim=marked?.passageFoe&&passageOpponent(marked);
+  const order=victim?'N · '+marked.name+' closing on '+(victim===lead?'Alder':'Iona'):'R selects a hostile';
+  return ['Defend the carriers at the abandoned depot.','Alder '+Math.ceil(100*lead.health/lead.maxHealth)+'% · '+(wing?'Iona '+Math.ceil(100*wing.health/wing.maxHealth)+'%':'Second carrier lost')+' · '+order];
+ }
  if(s.stationOrders&&s.approachCall)return s.phase==='hold'?['Stand by for landing clearance.','Keep the station channel open.']:['Proceed to Pale Reach Station.','Close to 1.5 km while Kade identifies the convoy.'];
  if(s.phase==='hold')return ['Hold outside the research station.','Wait for the freight collars to reopen.'];
- return ['Escort Alder through Sable Passage.',(s.mark<6?(s.convoyOrders?convoyBuoys[s.mark]:passageMarks[s.mark][0]):'Research station approach')+' · select Alder and press F4 to follow'];
+ return ['Escort Alder through Sable Passage.',(s.mark<6?(s.convoyOrders?convoyBuoys[s.mark]:passageMarks[s.mark][0]):'Research station approach')+' · F4 to follow Alder'+(p.passageScanned?' · Cargo scan filed':'')];
 }
 function passageCall(...keys){passageState().calls.push(...keys)}
 function passagePhase(phase){const s=passageState();s.phase=phase;s.age=0;const target=passageTarget();objectiveId=target?.id;if(!focusId||!getE(focusId)||phase==='meet'||phase==='fight'||getE(focusId)?.dead)focusId=objectiveId;save()}
@@ -354,6 +383,11 @@ function updatePassageConvoy(s,lead){
   else if(s.outside&&gap<limit-100){s.outside=false;s.calls=s.calls.filter(key=>key!=='distance');save()}
  }
  if(s.phase==='fight'){
+  // Update the marker, leaving the pilot's current selection alone.
+  if((s.nextReport??0)<=s.age){
+   objectiveId=passageThreat(lead).id;
+   s.nextReport=s.age+1;
+  }
   if(!s.mineGone&&(s.mineArmed||s.mineReported&&!s.delay)){
    const mine=add('mine','Charge on Alder’s port drive',mountToWorld([-4,0,-12],lead.pos,V.basis(lead.yaw,lead.pitch),1),{owner:'npc',mineSpec:{radius:58,damage:172},scale:2.5,r:4});
    s.mineGone=true;s.mineAt=s.age;effect3D('detonation',mine.pos,28);detonateMine(mine);if(p.mission?.passage!==s)return;passageCall('snag','stations','attack');save();

@@ -8,7 +8,7 @@
  *        [--stall-minutes 6] [--skip-scenes] [--checkpoint-every-step] [--viewport 1440x900]
  *        [--ashby-question faces|windows] [--until-ashby-watch] [--weather-run] [--send-forecast]
  *        [--fenn-visit appeal|print] [--berth-inquiry] [--hearth-return] [--observe-witness]
- *        [--relay-clearance] [--copper-table accept|decline] [--sable-escort] [--build DIRECTORY] [--audit] [--probe-gpu]
+ *        [--relay-clearance] [--copper-table accept|decline] [--sable-escort [--scan-iona]] [--build DIRECTORY] [--audit] [--probe-gpu]
  *
  * THE RULE THIS FILE IS BUILT AROUND (run with --audit to print and self-check it):
  *   - Everything that changes game state goes through the `input` object, which only issues CDP
@@ -56,6 +56,7 @@ const { values: opt } = parseArgs({ options: {
   'relay-clearance': { type:'boolean',default:false },
   'copper-table': { type:'string' },
   'sable-escort': { type:'boolean',default:false },
+  'scan-iona': { type:'boolean',default:false },
   'skip-scenes': { type: 'boolean', default: false },
   'checkpoint-every-step': { type: 'boolean', default: false },
   audit: { type: 'boolean', default: false },
@@ -65,6 +66,7 @@ const { values: opt } = parseArgs({ options: {
 if(!['faces','windows'].includes(opt['ashby-question']))throw Error('--ashby-question accepts faces or windows');
 if(opt['fenn-visit']&&!['appeal','print'].includes(opt['fenn-visit']))throw Error('--fenn-visit accepts appeal or print');
 if(opt['copper-table']&&!['accept','decline'].includes(opt['copper-table']))throw Error('--copper-table accepts accept or decline');
+if(opt['scan-iona']&&!opt['sable-escort'])throw Error('--scan-iona requires --sable-escort');
 const routes=['weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort'].filter(name=>opt[name]);
 if(routes.length>1)throw Error('Choose one flight at a time. Conflicting routes: '+routes.join(', '));
 if(!['opportunity','platforms','fighters'].includes(opt['depot-priority']))throw Error('--depot-priority accepts opportunity, platforms or fighters');
@@ -106,6 +108,7 @@ const READS = Object.freeze({
      o.p.roster=p.willardBookmark?.phase;
      o.p.bulletin=!!p.lonnerBulletin;
      o.p.arrival=p.passageArrival;
+     o.p.scanned=!!p.passageScanned;
      if(p.mission?.passage){const leg=p.mission.passage;o.p.passage=leg.phase+'-'+leg.mark}
      if(p.mission){const st=step(),d=currentDef();o.m={source:p.mission.source,index:p.mission.index,step:p.mission.step,n:p.mission.n,customs:p.mission.customs?.phase,readings:Object.keys(p.mission.fieldSurvey?.readings||{}).length,system:p.mission.system,title:d&&d.title,number:d&&d.number,steps:d&&d.steps.length,kind:st&&st.kind,text:st&&st.text,count:st&&st.count,targetName:st&&st.targetName,landingBrief:p.mission.landingBrief||null}}
    }}catch(e){o.pilotError=String(e)}
@@ -400,10 +403,14 @@ async function main() {
     }
     if(opt['sable-escort']&&chapter===3){
       const leg=s.p?.passage;
+      if(opt['scan-iona']&&s.p?.scanned&&!checkpointed.has('iona')&&await checkpoint('iona')){
+        checkpointed.add('iona');await shot('cargo-receipt',s);
+      }
       if(leg&&s.mode==='flight'&&!checkpointed.has(leg)&&await checkpoint('passage-'+leg)){
         checkpointed.add(leg);await shot('passage-'+leg,s);
       }
       if(s.mode==='station'&&s.p?.port==='Willard Research Station'&&s.p.arrival){
+        if(opt['scan-iona']&&!s.p.scanned)exitCode=2;
         await shot('research-berth',s);stopReason='Pale Reach · '+s.p.arrival;break;
       }
     }

@@ -808,3 +808,55 @@ test('old Chapter Four saves keep their patrol kills or their existing escape pr
   if(stage===0)assert.ok(run("escapeState().phase==='siege'&&!escapeShip('interceptor0')&&!escapeShip('interceptor1')&&escapeShip('interceptor2')"));
  }
 });
+
+test('the convoy reports threats to each carrier without taking the pilot’s selection',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{system:'California',chapter:2,copperSurvey:1,borderSurvey:1});
+ p.mission={source:'story',index:2,step:3,system:p.system,n:0,willardRevision:6};
+ spawnLocal();enterFlight();
+ const s=passageState();Object.assign(s,{convoyOrders:true,phase:'fight',mark:4});buildStage(false);
+ const lead=passageShip('lead'),wing=passageShip('wing'),decoy=passageShip('raider0'),
+ a=passageShip('raider1'),b=passageShip('raider3');
+ const move=(foe,ship,range)=>{foe.pos=V.add(ship.pos,[range,0,0])};
+ flight.pos=lead.pos.slice();move(decoy,lead,20);move(a,lead,300);move(b,wing,500);
+ focusId=decoy.id;updatePassage(.1);`);
+ assert.ok(run("target()===decoy&&obj()===a&&passageOrders()[1].includes('closing on Alder')"));
+ run("move(b,wing,270);updatePassage(1.1)");
+ assert.ok(run("obj()===a"));
+ run("move(b,wing,80);updatePassage(1.1)");
+ assert.ok(run("target()===decoy&&obj()===b&&passageOrders()[1].includes('closing on Iona')"));
+ run("missionTarget()");
+ assert.ok(run("target()===b"));
+});
+
+test('the Orders scanner records Iona’s manifest only in range and keeps Alder in formation',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:2,system:'California',port:null,copperSurvey:1,borderSurvey:1});
+ p.mission={source:'story',index:2,step:3,n:0,system:p.system,willardRevision:6};
+ spawnLocal();enterFlight();const s=passageState();s.phase='meet';buildStage(false);
+ AudioDeck.unlock=()=>{};
+ const lead=passageShip('lead'),wing=passageShip('wing'),scan=()=>doAction('carrierscan');
+ flight.pos=V.add(wing.pos,[950,0,0]);scan();`);
+ assert.ok(run("!p.passageScanned&&passageScanCandidate()===wing"));
+ run("flight.pos=V.add(wing.pos,[190,0,0]);s.phase='fight';scan()");
+ assert.ok(run("!p.passageScanned&&!passageScanCandidate()"));
+ run("s.phase='travel';focusId=lead.id;maneuver('formation',lead);scan()");
+ assert.ok(run("p.passageScanned&&wing.scanReport.cargo.Artifacts===9&&!passageScanCandidate()"));
+ assert.ok(run("target()===lead&&flight.auto===lead.id&&passageOrders()[1].includes('Cargo scan filed')"));
+});
+
+test('Sable crossfire damages the escort without treating an intercepted shot as deliberate',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{system:'California',chapter:2,copperSurvey:1,borderSurvey:1});
+ p.mission={source:'story',index:2,step:3,system:p.system,n:0,willardRevision:6};
+ spawnLocal();enterFlight();
+ const s=passageState();Object.assign(s,{convoyOrders:true,phase:'fight',mark:4,relief:true});buildStage(false);
+ const kade=passageShip('kade'),foe=passageShip('raider1'),linden=passageShip('linden0');
+ foe.pos=V.add(flight.pos,[0,0,250]);foe.vel=[0,0,0];
+ focusId=foe.id;const shield=kade.shield,shot=aimingAtPatrolEnemy(flight.pos,[0,0,1],gun());
+ focusId=kade.id;hurt(kade,4,4,'laser',true,shot);`);
+ assert.ok(run("shot&&kade.shield<shield&&!isHostile(kade)&&patrolWingmate(linden)&&!patrolWingmate(foe)"));
+ assert.ok(run("!aimingAtPatrolEnemy(flight.pos,[1,0,0],gun(),foe)&&!aimingAtPatrolEnemy(flight.pos,null,{},kade)"));
+ run("hurt(kade,4,4,'laser',true,aimingAtPatrolEnemy(flight.pos,null,{},kade))");
+ assert.ok(run("isHostile(kade)&&kade.aggressed"));
+});
