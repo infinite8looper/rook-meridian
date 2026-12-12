@@ -74,6 +74,7 @@ const { values: opt } = parseArgs({ options: {
   'bell-visit': { type:'string' },
   'azure-crossing': { type:'boolean' },
   'verdant-flight': { type:'string' },
+  'through-breach': { type:'boolean' },
   'cedar-flight': { type:'string' },
   'drift-gate': { type:'boolean' },
   'shop-key': { type:'string' },
@@ -242,7 +243,8 @@ const READS = Object.freeze({
      if(p.chapter===6&&p.mission?.index===6&&p.mission.step>=5&&p.mission.step<=9){
        const a=dig?.fieldDeparture,b=dig?.verdantApproach;
        o.p.verdant={phase:dig?.phase,course:!!a?.course,away:!!a?.tobinAway,near:!!a?.near,
-         shear:!!a?.shear,hit:a?.hitAt!=null,battle:!!a?.battle,victory:!!a?.victory,waiting:!!(a?.waiting||b?.waiting),
+         shear:!!a?.shear,hit:a?.hitAt!=null,ventAge:a?.hitAt==null?null:dig.age-a.hitAt,
+         battle:!!a?.battle,victory:!!a?.victory,waiting:!!(a?.waiting||b?.waiting),
          marked:!!b?.marked,landing:!!b?.landing,question:p.krellQuestion,shelter:!!p.krellShelter,call:radio?.flightOrder};
      }
      if(p.chapter===6&&p.mission?.index===6&&p.mission.step>=2&&p.mission.step<=5){
@@ -735,6 +737,7 @@ async function main() {
   if(opt['bell-visit']&&(!saveJson||!['channel','berth','hoist','chart'].includes(opt['bell-visit'])))throw Error('Use --from with --bell-visit channel, berth, hoist or chart');
   if(opt['azure-crossing']&&!saveJson)throw Error('Use --from with --azure-crossing');
   if(opt['verdant-flight']&&(!saveJson||!['names','debt'].includes(opt['verdant-flight'])))throw Error('Use --from with --verdant-flight names or debt');
+  if(opt['through-breach']&&!opt['verdant-flight'])throw Error('Use --through-breach with --verdant-flight');
   if(opt['cedar-flight']&&(!saveJson||!['brass','ink'].includes(opt['cedar-flight'])))throw Error('Use --from with --cedar-flight brass or ink');
   if(opt['drift-gate']&&!saveJson)throw Error('Use --from with --drift-gate');
   if(opt['shop-key']&&!saveJson)throw Error('Use --from with --shop-key');
@@ -884,6 +887,13 @@ async function main() {
       if(key&&!checkpointed.has(key)){
         checkpointed.add(key);say(key,v.call||'');
         await checkpoint(key);await shot(key,s);
+      }
+      if(opt['through-breach']){
+        if(v.battle){stopReason='Sundial · Shear flight released';break}
+        if(key==='field-fleet-breach'){
+          const t=[30,23,15,8,3].find(n=>v.ventAge>=n),sample='vent-'+t;
+          if(t&&!checkpointed.has(sample)){checkpointed.add(sample);await shot(sample,s)}
+        }
       }
       if(key==='verdant-keys'){
         if(!v.shelter||v.question!==opt['verdant-flight'])throw Error('Missing the refuge or Krell’s answer');

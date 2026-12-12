@@ -948,6 +948,20 @@ test('Shear torpedoes use their mounted rails and recover a mid-salvo save befor
  const afterImpact=sundialCamera(s,chase),continuous=dist(beforeImpact.eye,afterImpact.eye)<1&&V.dot(beforeImpact.basis[2],afterImpact.basis[2])>.999;
  shot.hit=false;shot.t=elapsed;delete r.hitAt;
  s.age+=10;fieldFight(s,10);const struck=s.salvo.shear0.hit&&flag.health<hull&&!r.battle;
+ const scars=()=>{
+  const plates=[],gas=[];
+  drawSundialScars(s,flag,{mesh:(key,build,pos,scale,b)=>plates.push({key,pos,n:b[2],vertices:build().p.length}),
+   card:(id,pos,size,spin,side,a)=>gas.push({pos,size,a}),glow:()=>{}},V.basis(flag.yaw,flag.pitch,flag.roll),150);
+  return {plates,gas};
+ };
+ s.age+=1.5;
+ const damage=scars(),rim=damage.plates[0];
+ if(!rim||dist(rim.pos,s.salvo.shear0.to)>.001||V.dot(rim.n,V.sub(rim.pos,flag.pos))<0||!rim.vertices||
+   !damage.gas.length||damage.gas.some(g=>!g.pos.every(Number.isFinite)||g.a<0||g.a>1))throw Error('Breach missed the hull');
+ save();startPilot('classic');s=expeditionState();r=s.fieldDeparture;flag=expeditionShip('sundial');
+ if(JSON.stringify(damage)!==JSON.stringify(scars()))throw Error('Hull damage jumped on Continue');
+ delete s.salvo.shear0.plate;save();startPilot('classic');s=expeditionState();r=s.fieldDeparture;flag=expeditionShip('sundial');
+ if(dist(scars().plates[0].pos,rim.pos)>.001)throw Error('Missing legacy damage');
  r.heard.push('shearBreach','shearBreak');fieldFight(s,.05);const free=r.battle&&r.running&&!!s.fieldCheckpoint&&isHostile(flag);
  hurt(expeditionShip('shear2'),1e5);fieldFight(s,.05);const reserve=r.reserve&&expeditionShip('shear4')&&!expeditionShip('shear2');
  const q=expeditionShip('quill');q.pos=V.add([-22187,1000,-21364],[-95,0,60]);moveFieldShip(q,s,.1);

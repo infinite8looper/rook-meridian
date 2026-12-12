@@ -19,6 +19,11 @@ function buildSundialScreen(s){
  };
  const formation=at=>surveyFormation(at,sundialHeading,(x,y,z)=>[x,y,z]);
  hull('sundial','IDS Sundial','flag',0,formation(sundialPosition),[0,0,0]);
+ const flagship=expeditionShip('sundial');
+ if(flagship)for(const shot of Object.values(s.salvo||{})){
+  shot.plate??=sundialScar(flagship,shot);
+  if(shot.hit)shot.struckAt??=s.fieldDeparture.hitAt??s.age;
+ }
  for(const group of sundialGroups){
   const wing=formation(group.at);
   for(const [role,name,kind,delay,offset] of group.ships)hull(role,name,kind,delay,wing,offset);
@@ -119,11 +124,48 @@ function fieldSalvo(s,dt){
   if(!hit)continue;
   const to=V.add(from,V.mul(axis,hit.distance));
   s.salvo[key]={from,to,t:0,bodyScale:.52,duration:Math.max(1.5,hit.distance/205)};
+  s.salvo[key].plate=sundialScar(flag,s.salvo[key],hit.normal);
   soundAt('missile',from,{kind:'torpedo'});
  }
  advanceExpeditionSalvo(s,dt,'sundial',145,'shear-torpedo');
+ for(const shot of Object.values(s.salvo))if(shot.hit)shot.struckAt??=s.age;
  if(r.hitAt==null&&Object.values(s.salvo).some(shot=>shot.hit)){
   r.hitAt=s.age;queueFlightOrders(r,'shearBreach','shearBreak');save();
+ }
+}
+function sundialScar(flag,shot,normal){
+ const b=V.basis(flag.yaw,flag.pitch,flag.roll),delta=V.sub(shot.to,flag.pos);
+ // Older flight records have the exact endpoints but no surface normal.
+ if(!normal){
+  const path=V.unit(V.sub(shot.to,shot.from));
+  normal=orientedMeshContact(Landmarks.sundial(),flag.pos,b,flag.scale,shot.from,path)?.normal||V.mul(path,-1);
+ }
+ return {at:b.map(axis=>V.dot(axis,delta)/flag.scale),normal:b.map(axis=>V.dot(axis,normal))};
+}
+function drawSundialScars(s,flag,r,b,range){
+ if(!s?.salvo||s.fieldDeparture?.hitAt==null||range>2600)return;
+ for(let slot=0;slot<4;slot++){
+  const shot=s.salvo['shear'+slot];if(!shot?.hit)continue;
+  const plate=shot.plate;if(!plate)continue;
+  const scale=flag.scale,base=mountToWorld(plate.at,flag.pos,b,scale);
+  const n=V.unit(mountToWorld(plate.normal,[0,0,0],b,1));
+  const x=V.unit(V.cross(Math.abs(V.dot(b[1],n))>.92?b[2]:b[1],n)),y=V.cross(n,x);
+  const time=Math.max(0,s.age-(shot.struckAt??s.fieldDeparture.hitAt));
+  const heat=.2+.8*Math.exp(-time/28),light=heat*(.83+.17*Math.sin(12*time+slot));
+  if(range<900)r.mesh('sundial-scar-'+slot,()=>Landmarks.splitPlate(slot),base,scale,[x,y,n]);
+  r.glow(V.add(base,V.mul(n,scale*.085)),[light,.32*light,.085*light],scale*.18);
+  if(!r.card||range>1150||time>70)continue;
+  // Successive puffs leave the same vent. The narrow stream spreads as it
+  // expands into vacuum. Sampling by mission time also works after Continue.
+  const last=Math.floor(time*9);
+  for(let k=last;k>=0&&k>last-26;k--){
+   const u=(time-k/9)/2.9,a=k*2.4+slot*1.77;
+   const spread=scale*u*u*.38;
+   const offset=V.add(V.mul(x,spread*Math.cos(a+u)),V.mul(y,spread*Math.sin(a-u)));
+   const pos=V.add(base,V.add(V.mul(n,scale*(.05+u*1.55)),offset));
+   const opacity=.55*heat*(1-u)**1.5*Math.min(1,u*22)*clamp((70-time)/12,0,1);
+   r.card('vent-smoke/'+((slot+k)%3),pos,scale*(.1+u*.89),a+u,k%2?1:-1,opacity);
+  }
  }
 }
 function fieldFight(s,dt){
@@ -265,8 +307,9 @@ function sundialCamera(s,chase){
   cut=blendCamera(cut,lookAt(eye,V.add(round,V.mul(path,3.2)),.92),smoothStep(clamp(torpedo.t/.85,0,1)));
  }
  if(r.hitAt!=null){
-  const vent=mountToWorld([-.79,.18,.45],flag.pos,axis,flag.scale);
-  const eye=mountToWorld([-4.1,1.1,2.3],flag.pos,axis,flag.scale);
+  const drift=smoothStep(clamp((s.age-r.hitAt)/34,0,1));
+  const vent=mountToWorld([-1.29,.31,.16-drift*.42],flag.pos,axis,flag.scale);
+  const eye=mountToWorld([-4.1+.65*drift,1.1+.54*drift,2.3-3.1*drift],flag.pos,axis,flag.scale);
   cut=blendCamera(cut,lookAt(eye,vent,.93),smoothStep(clamp((s.age-r.hitAt)/2.4,0,1)));
  }
  const enter=smoothStep(clamp(s.age/1.35,0,1)),leave=r.battle?smoothStep(clamp(1-(s.age-r.battleAt)/1.9,0,1)):1;
