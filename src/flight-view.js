@@ -627,7 +627,7 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
  for(const e of world){
   if(!sensorVisible(e)||e.kind==='rock'&&e!==lock)continue;
   const marked=missionMarked(e),primary=e===lock,important=e===mission||marked,hostile=isHostile(e)||e.kind==='mine',color=contactMarkerColor(e,important,marked);
-  if(!hostile&&(e===guide?.entry||e===guide?.entity&&(!important||e.kind==='waypoint')))continue;
+  if(!hostile&&(e===guide?.entry||e===guide?.entity))continue;
   if(!primary&&!important&&p.hearthSurvey&&step()?.escapeFlight&&!e.mission&&e.kind==='traffic'&&dist(flight.pos,e.pos)>20000)continue;
  if(!primary&&!important&&(e.oreAid||e.oreTip||e.oreEntry||e.wagerGrid)){
   const mine=p.mission?.bellFlight;
