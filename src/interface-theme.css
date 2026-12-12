@@ -243,7 +243,10 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .deck-radio{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;pointer-events:none}
 #ui.flight .deck-center .comms:not(.hidden){padding:10px 13px;pointer-events:auto;font:19px/1.3 var(--sans);color:#dcebe3}
 .deck-center .comms .minilabel{display:block;font:600 12px var(--mono);margin-bottom:5px}
-.deck-notice:not(:empty){position:absolute;inset:auto 0 0;padding:3px 6px;font:600 12px var(--mono);background:#1b2c2d;color:#efce98}
+.deck-notice:not(:empty){position:absolute;inset:auto 0 34px;padding:3px 6px;font:600 13px var(--mono);background:#1b2c2d;color:#efce98;pointer-events:none}
+@media(pointer:coarse){
+ .deck-notice:not(:empty){bottom:calc(max(44px,var(--deck-touch,44px)) + 6px);font-size:16px}
+}
 #game:has(.deck-stage) #toast{visibility:hidden}
 .deck-keys{width:430px;height:41px;pointer-events:auto}
 #ui.flight .deck-keys .maneuvers{display:flex;width:100%;height:100%;align-items:center;gap:0}

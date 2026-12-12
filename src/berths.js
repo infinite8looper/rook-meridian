@@ -200,12 +200,30 @@ function renderBerth(port,r,t){
  if(port.digBerth&&p.digRingLost)return;
  if(dist(r.cam.eye,b.mouth)>6500)return;
  const cut=ferryCloakPlane(port);if(cut?.fraction===1)return;
- if(b.mesh&&!port.digBerth)r.mesh(b.key,b.mesh,b.mouth,b.scale,b.basis,9,'#ffffff',null,0,cut);
+ const collar=b.mesh===Landmarks.landingRing;
+ if(collar&&dist(r.cam.eye,b.mouth)>1450)r.mesh('landing-ring-far',Landmarks.landingRingFar,b.mouth,b.scale,b.basis,9,'#ffffff');
+ else if(b.mesh&&!port.digBerth)r.mesh(b.key,b.mesh,b.mouth,b.scale,b.basis,9,'#ffffff',null,0,cut);
  if(dist(r.cam.eye,b.mouth)<3500)shutterLeaves(port,b,(mesh,pos,basis,scale)=>r.mesh(hasSideReceivingLock(port)?'custody-shutter':port.recoveryFerry?'recovery-ferry-door':port.prisonWard?'prison-door':usesInsetShutter(port)?'lab-shutter':'ferry-shutter',mesh,pos,scale,basis,usesInsetShutter(port)?0:9,'#ffffff',null,0,cut));
  const seq=flight.sequence,npc=world.find(q=>!q.dead&&q.npcPort?.port===port.id&&['approach','launch'].includes(q.npcPort.phase));
  const reserved=seq?.port===port||!!npc,outbound=seq?.port===port?seq.kind==='launch':npc?.npcPort.phase==='launch';
  const activeColor=reserved?(outbound?'#ffbf6a':'#80eed4'):'#95c6d6';
  if(dist(r.cam.eye,b.mouth)>2200)return;
+ if(collar){
+  // Sweep toward the active exit along the bore, with the lamps on the
+  // plating rather than suspended in the pilot's path.
+  const side=V.dot(V.sub(r.cam.eye,b.mouth),b.axis)>0?1:-1;
+  for(let i=0;i<8;i++){
+   const a=i*Math.PI/4,x=Math.cos(a),y=Math.sin(a);
+   const beacon=mountToWorld([41.65*x,41.65*y,side*7.36],b.mouth,b.basis,1);
+   r.glow(beacon,'#ffab52',2.1+3.6*Math.max(0,Math.cos(t*4.5-i*Math.PI/2))**8);
+   if(i%2!==0||!reserved)continue;
+   for(let j=-2;j<=2;j++){
+    const pulse=Math.max(0,Math.cos((t*1.12+(outbound?-j:j)/5)*Math.PI*2))**4;
+    r.glow(mountToWorld([29.8*x,29.8*y,2.85*j],b.mouth,b.basis,1),activeColor,1.1+3.7*pulse);
+   }
+  }
+  return;
+ }
  for(const sign of [-1,1]){
   for(let i=0;i<5;i++){
    let local=b.planet?[sign*27,-5,12-i*5]:[sign*14,-8,7-i*7];
