@@ -436,6 +436,11 @@ export async function dockedPolicy(ctx, s) {
   if(opt['sable-escort']&&s.mode==='station'&&s.p.port==='California Minor'){
     return deskControl(ctx,s,s.dom.tab==='borderBrief'?'borderlaunch':'launch','convoy');
   }
+  if(opt['freight-desk']&&s.mode==='station'&&s.p.port==='Willard Research Station'){
+    if(s.p.statement)return;
+    const reply=s.buttons.some(b=>b.action==='freightdesk:continue');
+    return deskControl(ctx,s,'freightdesk:'+(reply?'continue':opt['freight-desk']),'freight');
+  }
   if(opt['observe-witness']||opt['relay-clearance']){
     if(s.page==='map')return deskControl(ctx,s,localPlotAction(ctx,s),'crossing');
     if(s.mode==='station'&&s.m?.kind==='witness')return deskControl(ctx,s,'launch','crossing');

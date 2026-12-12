@@ -28,7 +28,31 @@ function portCorridorBusy(port,ship=null){
  const request=flight.portRequest?.port===port.id?flight.portRequest:null;
  const ticket=ship?.npcPort?.ticket??request?.ticket??Infinity;
  if(ship&&request&&(slot==null||slot===pilotSlot)&&request.ticket<ticket)return true;
- return world.some(other=>!other.dead&&other!==ship&&!ironmereMoorShip(port,other)&&other.npcPort?.port===port.id&&(slot==null||(port.newgatePrison?newgateSlot(other):other.harborBay)===slot)&&(['approach','launch'].includes(other.npcPort.phase)||(['queue','launchqueue'].includes(other.npcPort.phase)&&other.npcPort.ticket<ticket)));
+ return world.some(other=>other!==ship&&aheadInCorridor(port,other,slot,ticket));
+}
+function aheadInCorridor(port,other,slot,ticket){
+ const s=other.npcPort;
+ if(!s||s.port!==port.id||other.dead||ironmereMoorShip(port,other))return false;
+ if(slot!=null&&(port.newgatePrison?newgateSlot(other):other.harborBay)!==slot)return false;
+ return s.phase==='approach'||s.phase==='launch'||(s.phase==='queue'||s.phase==='launchqueue')&&s.ticket<ticket;
+}
+function pilotBerthQueue(){
+ const request=flight.portRequest,port=getE(flight.dockingWait);
+ if(!port||request?.kind!=='dock'||request.port!==port.id)return;
+ // Private moorings schedule their own visitors independently.
+ if(freightPatrolMoor(port)||isFragmentDock(port)||guildMoor(port)||port.newgatePrison||port.asterFreeport)return;
+ const slot=port.planetRing?planetRingSlot(port):port.saffronTerminal?saffronBaySlot(port):null;
+ const ahead=world.filter(other=>aheadInCorridor(port,other,slot,request.ticket));
+ if(!ahead.length)return;
+ const active=ahead.find(e=>['approach','launch'].includes(e.npcPort.phase));
+ const s=active?.npcPort;
+ const action=s?.phase==='launch'?'departing':'docking';
+ const remaining=s?Math.ceil(s.duration-s.age):0;
+ return {
+  status:'BERTH · '+ahead.length+' AHEAD',
+  text:active?active.name+' '+action:'Waiting for the corridor.',
+  hint:(remaining>0?remaining+' s on this transit · ':'')+'Docking resumes automatically.'
+ };
 }
 function pilotMoorOccupied(port){return ship().mooring==='medium'&&!!claimMoorOwner(port,0)}
 function clearPortRequest(){

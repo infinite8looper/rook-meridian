@@ -178,6 +178,37 @@ The second command assumes the recovered cargo from this patrol and sells it at 
 
 The third command returns to Hearth and goes through the arrivals bar. The desktop flight took 161 seconds to reach the apron via the local chart and express lanes. Lonner’s nine lines with Rook ran about 70 seconds, including his memory of the family on the stairs. The pilot reached the new directions at 272 seconds. The reference return took 313 seconds through a police inspection, with another 43 seconds for the warning. Check the shorter ride for missed pressure or local traffic before changing travel speeds. The fourth command leaves Hearth immediately, takes the marked lanes and observes the civilian encounter without intervening. For a rescue attempt branch from the same prelaunch save.
 
+### Milo’s clearance and the weigh house
+
+The [crossing and canteen comparison](#copper-reach-to-the-willard-distress-call) raises two questions for Rook. Will he risk being identified as a survivor to help a stranger? What can he tell Kade without giving away everyone on the boat? Keep the consequences separate from signing the paid escort.
+
+On the civilian channel choose **Fly alongside Milo**. Stay within 230 m for six uninterrupted seconds. A break in range resets an incomplete copy. When Milo answers Shear, relay the completed clearance from inside that radius. Traffic control can vouch for his ship without seeing a single passenger name. The three patrol ships leave. Keeping the copy aboard or missing the transmission leaves the interception unresolved and the patrol can still destroy his lighter. The civilian route pays no bounty. The pilot log distinguishes the private permit from a witnessed clearance.
+
+At Copper Reach, tell Kade what happened. Decide whether to sign the account on her receiver, then decide separately whether to take the escort. Decline and return. Kade keeps the roster and the earlier decision. The television report identifying Lonner follows acceptance. Check the name and serial against the crossing. In a normal-speed trip from the end of Milo’s call, touchdown took 88 seconds. The offer was signed at 150 seconds, the bulletin started at 165 and the escort was ready at 198. The 203 seconds in the comparison from 1:23:20 include visiting dealers and a map briefing. The measured Rook trip includes travel before landing and omits the shops and briefing. The time between landing and leaving the table still needs separate comparison.
+
+Milo’s invitation stays in the pilot log. At Willow Reach visit the bar and ask about the weigh house. Milo has the galley ticket if he survived. Otherwise the clerk has a packet he left before departure. Compare the number of cups, the exchange and the ward admissions. A wrong answer changes the clue. Save with the ticket open and try again. Leave the tally with the clerk or send just the corrected count to fund a seat. In the latter case find the punched ticket at the Hearth arrivals bar. Neither option replaces the active job.
+
+**Replay.** Use Node 22, an isolated browser profile and a new output path for each flight. The starting file below comes from the Hearth return above. Add the same `--build` directory to each command to test a packaged site. The pilot files are local and never published.
+
+```sh
+node scripts/play/campaign-driver.mjs --from dist/review/back-to-hearth/checkpoints/last.json --chapters 3 --observe-witness --gpu metal --out dist/review/crossing-watch
+node scripts/play/campaign-driver.mjs --from dist/review/crossing-watch/checkpoints/civilian-channel.json --chapters 3 --relay-clearance --gpu metal --out dist/review/crossing-relay
+node scripts/play/campaign-driver.mjs --from dist/review/crossing-watch/checkpoints/last.json --chapters 3 --copper-table decline --gpu metal --out dist/review/roster-held
+node scripts/play/campaign-driver.mjs --from dist/review/roster-held/checkpoints/last.json --chapters 3 --copper-table accept --gpu metal --out dist/review/roster-return
+node scripts/play/campaign-driver.mjs --from dist/review/crossing-relay/checkpoints/last.json --chapters 3 --copper-table accept --gpu metal --out dist/review/roster-signed
+node scripts/play/campaign-driver.mjs --from dist/review/roster-signed/checkpoints/last.json --chapters 3 --sable-escort --checkpoint-every-step --gpu metal --out dist/review/sable-flight
+```
+
+### Reading the freight before Pale Reach
+
+The Sable Passage pilots protect more than a destination. Iona wants a record of what was actually on her first command. Find **Orders** on the left display. Close to her ship and choose **Scan Iona’s cargo** between the rendezvous and the ambush, or on the way out if she survives. This reads the actual manifest and keeps Alder selected for formation. A scan of Alder alone cannot serve as Iona’s receipt.
+
+In the ambush, watch the hull readings and the carrier reporting the threat. **N** selects the reported raider. The marker can move while Rook finishes a pass. It leaves his selected contact alone. The first replay chasing a distant contact lost Alder four times. Staying with the carriers let both through. Shots crossing a friendly hull still count as damage. The flight computer distinguishes shots aimed at the raiders from an attack on an escort.
+
+Request a berth when Kade identifies the convoy. The station clears traffic in order. The time on Orders is for the ship currently moving through the corridor. Rook’s request stays in the queue. At the freight desk compare countersigning the instrument reading with taking the captain’s own account. Both choices are available from the same scanned arrival. Check who answers if Iona is lost.
+
+Append `--scan-iona --freight-desk read` to a fresh `--sable-escort` flight. For the other answer, reload its `checkpoints/berth.json` using `--sable-escort --freight-desk listen` and a different output directory. Check the receipt in the log. Verify Kade’s corresponding acknowledgement on relaunch separately.
+
 ## Fitted tractor appearance
 
 An operating tractor extends a violet-white filament from the fitted socket. Its center bends at roughly five-metre intervals. Once the tip touches the case, five short arcs follow the contact surface. Rook and the East Dallas salvagers use the same effect. The original client draws eleven arms at once. Additional physical hauls still complete. In the recorded reactor pickup the lit strand remains narrow between the fighter and the cell. Both browser renderers reconstruct the overlapping luminous diamonds and their fading profile procedurally. [Original arm and contact geometry](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/freelancer/Client/cli_tractor_beam.cpp#L89-L279) · [Original line and arc rendering](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/freelancer/Client/win3d_immediate.cpp#L1205-L1517) · [Sinatar’s reactor pickup at 5h 54m 36s](https://archive.org/details/sinatar_Freelancer_2003/Freelancer%20%28PC%29%20-%20Session%202%20-%20Finale%21.mp4?start=21276)

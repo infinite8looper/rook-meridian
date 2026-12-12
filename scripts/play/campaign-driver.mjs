@@ -8,7 +8,8 @@
  *        [--stall-minutes 6] [--skip-scenes] [--checkpoint-every-step] [--viewport 1440x900]
  *        [--ashby-question faces|windows] [--until-ashby-watch] [--weather-run] [--send-forecast]
  *        [--fenn-visit appeal|print] [--berth-inquiry] [--hearth-return] [--observe-witness]
- *        [--relay-clearance] [--copper-table accept|decline] [--sable-escort [--scan-iona]] [--build DIRECTORY] [--audit] [--probe-gpu]
+ *        [--relay-clearance] [--copper-table accept|decline] [--sable-escort [--scan-iona] [--freight-desk read|listen]]
+ *        [--build DIRECTORY] [--audit] [--probe-gpu]
  *
  * THE RULE THIS FILE IS BUILT AROUND (run with --audit to print and self-check it):
  *   - Everything that changes game state goes through the `input` object, which only issues CDP
@@ -57,6 +58,7 @@ const { values: opt } = parseArgs({ options: {
   'copper-table': { type:'string' },
   'sable-escort': { type:'boolean',default:false },
   'scan-iona': { type:'boolean',default:false },
+  'freight-desk': { type:'string' },
   'skip-scenes': { type: 'boolean', default: false },
   'checkpoint-every-step': { type: 'boolean', default: false },
   audit: { type: 'boolean', default: false },
@@ -67,6 +69,7 @@ if(!['faces','windows'].includes(opt['ashby-question']))throw Error('--ashby-que
 if(opt['fenn-visit']&&!['appeal','print'].includes(opt['fenn-visit']))throw Error('--fenn-visit accepts appeal or print');
 if(opt['copper-table']&&!['accept','decline'].includes(opt['copper-table']))throw Error('--copper-table accepts accept or decline');
 if(opt['scan-iona']&&!opt['sable-escort'])throw Error('--scan-iona requires --sable-escort');
+if(opt['freight-desk']&&(!opt['sable-escort']||!['read','listen'].includes(opt['freight-desk'])))throw Error('Use --sable-escort --freight-desk read|listen');
 const routes=['weather-run','fenn-visit','berth-inquiry','hearth-return','observe-witness','relay-clearance','copper-table','sable-escort'].filter(name=>opt[name]);
 if(routes.length>1)throw Error('Choose one flight at a time. Conflicting routes: '+routes.join(', '));
 if(!['opportunity','platforms','fighters'].includes(opt['depot-priority']))throw Error('--depot-priority accepts opportunity, platforms or fighters');
@@ -109,6 +112,7 @@ const READS = Object.freeze({
      o.p.bulletin=!!p.lonnerBulletin;
      o.p.arrival=p.passageArrival;
      o.p.scanned=!!p.passageScanned;
+     o.p.statement=p.passageStatement;
      if(p.mission?.passage){const leg=p.mission.passage;o.p.passage=leg.phase+'-'+leg.mark}
      if(p.mission){const st=step(),d=currentDef();o.m={source:p.mission.source,index:p.mission.index,step:p.mission.step,n:p.mission.n,customs:p.mission.customs?.phase,readings:Object.keys(p.mission.fieldSurvey?.readings||{}).length,system:p.mission.system,title:d&&d.title,number:d&&d.number,steps:d&&d.steps.length,kind:st&&st.kind,text:st&&st.text,count:st&&st.count,targetName:st&&st.targetName,landingBrief:p.mission.landingBrief||null}}
    }}catch(e){o.pilotError=String(e)}
@@ -410,8 +414,18 @@ async function main() {
         checkpointed.add(leg);await shot('passage-'+leg,s);
       }
       if(s.mode==='station'&&s.p?.port==='Willard Research Station'&&s.p.arrival){
-        if(opt['scan-iona']&&!s.p.scanned)exitCode=2;
-        await shot('research-berth',s);stopReason='Pale Reach · '+s.p.arrival;break;
+        const choice=opt['freight-desk'];
+        if((opt['scan-iona']||choice==='read')&&!s.p.scanned){
+          exitCode=2;stopReason='No cargo scan on arrival';break;
+        }
+        if(!checkpointed.has('berth')&&await checkpoint('berth')){
+          checkpointed.add('berth');await shot('research-berth',s);
+        }
+        if(!choice||s.p.statement&&!s.audio?.speaking){
+          if(choice&&s.p.statement!==choice)exitCode=2;
+          if(choice)await shot('freight-statement',s);
+          stopReason='Pale Reach · '+s.p.arrival+(choice?' · '+s.p.statement:'');break;
+        }
       }
     }
     if(opt['copper-table']&&chapter===3&&s.mode==='station'){

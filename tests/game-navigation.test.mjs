@@ -307,3 +307,20 @@ test('drive HUD distinguishes low thruster reserve from cruise and lane travel',
 });
 
 // An airborne pre-survey pilot completes the original local visit first.
+
+test('the cockpit reports only vessels ahead in the same corridor and times the current transit',()=>{
+ const run=game();
+ run(npcPortFixture+`
+ const queue=(name,hub)=>{const e=add('traffic',name,[0,0,170],{r:6,model:0,vel:[0,0,0]});startNpcPortVisit(e,hub);return e};
+ const second=queue('Larch',port),away=queue('Elsewhere traffic',other);
+ flight.pos=[0,0,130];flight.throttle=0;maneuver('dock',port);
+ const late=queue('Later',port),ticket=flight.portRequest.ticket;`);
+ assert.match(run('flightDriveStatus()'),/BERTH · 2 AHEAD/);
+ assert.match(run('pilotBerthQueue().text'),/Merchant docking/);
+ assert.ok(run('pilotBerthQueue().hint.startsWith(Math.ceil(trader.npcPort.duration)+" s on this transit")'));
+ run('updateNpcPort(trader,trader.npcPort.duration);updateNpcPort(second,.05)');
+ assert.match(run('flightDriveStatus()'),/BERTH · 1 AHEAD/);
+ assert.match(run('pilotBerthQueue().text'),/Larch docking/);
+ run('second.dead=true');
+ assert.ok(run('!pilotBerthQueue()&&!portCorridorBusy(port)&&flight.portRequest.ticket===ticket'));
+});
