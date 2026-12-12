@@ -939,7 +939,9 @@ function finishLaunch(announce=false){delete flight.broadcastReturn;flight.vel=V
  const sunwardCall=p.port==='Manhattan'&&roadCall&&!roadCall.heardSunward;
  if(leavingPale&&!sunwardFlight().shortcut)startReturnShortcut(sunwardFlight(),freightCallback);
  if(departingPatrol)delete p.mission.landingBrief;
- enterFlight(true);buildStage(announce||departingPatrol||departingHearth);prepareWagerCall(true);wagerDeparture();
+ enterFlight(true);
+ if(p.yardCourse&&!p.mission)plotHoshinLanes();
+ buildStage(announce||departingPatrol||departingHearth);prepareWagerCall(true);wagerDeparture();
  populateNewgateDeparture();populateAsterArrival(flight.pos);populateHudsonArrival(flight.pos);populateFurnaceArrival(flight.pos);populateShelfArrival(flight.pos);
  if(departingHearth&&outboundAshby()&&!p.mission.outbound.met){
   p.mission.outbound.launchFilm=true;maneuver('formation',world.find(e=>e.caseWing&&!e.dead));p.mission.outbound.filmPilot=true;

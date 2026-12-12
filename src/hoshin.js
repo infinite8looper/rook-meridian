@@ -75,6 +75,16 @@ function placeHoshinFields(){
 }
 
 function plotHoshinLanes(arrival){
+ // Kade can call at the end of a distant patrol. The coast terminal
+ // is only the first relay when leaving from the ferry port itself.
+ if(p.system==='Kyushu'&&p.azureSurvey&&p.yardCourse&&!p.mission&&p.yardRoute?.at(-2)==='Kyushu'){
+  const gate=laneRoutePort('gate:New Tokyo');
+  if(!gate)return;
+  const plan=npcLanePlan({pos:flight.pos},{pos:navigationPoint(gate)});
+  p.yardCoastRoute=plan.entries.map(id=>{const e=getE(id);return [e.laneRoute,e.gridIndex]});
+  (p.yardLaneLegs??={}).Kyushu=0;
+  return;
+ }
  if(p.system!=='New Tokyo'||!p.hoshinSurvey||!p.yardCourse||p.mission)return;
  if(arrival?.previous==='Kyushu'&&arrival.e.kind==='gate')p.yardHoshinRoute=hoshinInbound;
  else{

@@ -244,6 +244,7 @@ function sendYardInvitation(){
 
 function yardApproachLane(){
  if(!p.yardCourse||p.mission||routeEnd&&routeEnd!=='New Tokyo')return null;
+ if(p.system==='Kyushu'&&p.yardCoastRoute)return gridRing(p.yardCoastRoute[p.yardLaneLegs?.Kyushu||0]);
  if(p.system==='New Tokyo'&&p.hoshinSurvey){
   const route=p.yardHoshinRoute||(p.yardRoute?.at(-2)==='Kyushu'?hoshinInbound:[]);
   return gridRing(route[p.yardLaneLegs?.[p.system]||0]);
@@ -254,6 +255,8 @@ function yardApproachLane(){
 function exitYardApproach(e){
  if(!e||e!==yardApproachLane())return false;
  (p.yardLaneLegs??={})[p.system]=(p.yardLaneLegs[p.system]||0)+1;
+ // A player-plotted detour may share this relay. Keep the local helm in charge.
+ if(flight.localCourse){objectiveId=(routeTarget()||invitedPort())?.id;save();return false}
  const next=routeTarget()||invitedPort();if(next)focusId=objectiveId=next.id;save();return true;
 }
 const yardLayout={
