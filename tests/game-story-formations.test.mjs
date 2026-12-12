@@ -1426,3 +1426,20 @@ test('Amber Crossing links three actual saved transmissions only once Senet reco
  assert.equal(run('before+old'),'');
  assert.equal(run("picked.join('/')"),'Wick perimeter channel/Hanne Voll/Mara Senet');
 });
+
+test('Margravine can recover an interrupted broadside once clear but respects a manual exit or active helm',()=>{
+ const run=game();
+ run(`p=newPilot('classic');p.chapter=4;p.system='Cambridge';p.port=null;
+ p.mission={source:'story',index:4,step:ClassicStory[4].steps.findIndex(s=>s.expedition==='defectors'),n:0,system:p.system,quillRevision:1,wickPassage:true};
+ spawnLocal();enterFlight();const s=expeditionState();s.phase='attack';s.pass={start:4};s.margravineRun={revealed:true};
+ flight.throttle=0;simTime=14;s.age=12;
+ takeHit(1,'laser');const returnedToHelm=!vollCameraActive()&&s.pass.interruption;
+ s.margravineRun.fuseAt=12;simTime+=3;s.age+=1.4;resumeMargravineCamera(s);const waited=!vollCameraActive();
+ s.age+=.2;resumeMargravineCamera(s);const resumed=vollCameraActive()&&s.pass.resumeAt===s.age;
+ leaveFlightBroadcast();resumeMargravineCamera(s);const skipped=!vollCameraActive();
+ s.pass={start:4};delete s.margravineRun.fuseAt;takeHit(1,'laser');
+ flight.throttle=.2;resumeMargravineCamera(s);flight.throttle=0;
+ s.margravineRun.fuseAt=s.age;simTime+=3;s.age+=3;resumeMargravineCamera(s);
+ const steered=!vollCameraActive()&&!s.pass.interruption;`);
+ for(const key of ['returnedToHelm','waited','resumed','skipped','steered'])assert.ok(run(key),key);
+});

@@ -800,7 +800,7 @@ class SpaceRenderer{
    float alpha=mode==25?.16+.57*pow(1.-clamp(dot(nn,view),0.,1.),3.):mode==29?(atlasReady>0.?texture2D(surfaceAtlas,surfaceUV).a:em):mode==15?.12+.42*col.r:1.;
    gl_FragColor=vec4(result,alpha);}`);
   this.sky=program(`attribute vec2 uv;varying vec2 xy;void main(){xy=uv;gl_Position=vec4(uv,1.,1.);}`,
-  commonGL+`varying vec2 xy;uniform sampler2D tex,throughSky,districtMap;uniform vec4 plateRect;uniform float skyExposure,portalRadius,portalZ,districtMix,cityHere,cityThrough,atmospheric,stellarRadius,giantPhase,stellarThrough;uniform vec3 stellarAxis,stellarColor,spaceDust;uniform vec3 tint,fogColor;uniform float hasTex,fogDensity;
+  commonGL+`varying vec2 xy;uniform sampler2D tex,throughSky,districtMap;uniform vec4 plateRect;uniform float backgroundGain,skyExposure,portalRadius,portalZ,districtMix,cityHere,cityThrough,atmospheric,stellarRadius,giantPhase,stellarThrough;uniform vec3 stellarAxis,stellarColor,spaceDust;uniform vec3 tint,fogColor;uniform float hasTex,fogDensity;
   ${cloudLight}
   void main(){vec3 d=normalize(vf+vr*xy.x*lens.x+vu*xy.y*lens.y);vec2 uv=vec2(atan(d.x,d.z)/6.283185+.5,.5-asin(clamp(d.y,-1.,1.))/3.14159);
   if(atmospheric>1.5){
@@ -808,7 +808,7 @@ class SpaceRenderer{
    gl_FragColor=vec4(mix(vec3(.16,.23,.28),texture2D(tex,clamp(plateUV,0.,1.)).rgb,hasTex),1.);return;
   }
   vec3 sky=mix(vec3(.012,.022,.046)+tint*.015,texture2D(tex,uv).rgb,hasTex);
-  if(atmospheric>.5){gl_FragColor=vec4(sky,1.);return;}
+  if(atmospheric>.5){gl_FragColor=vec4(sky*backgroundGain,1.);return;}
   float city=cityHere;
   if(portalRadius>0.&&abs(d.z)>.000001){
    float depth=(portalZ-eye.z)/d.z;
@@ -851,7 +851,7 @@ class SpaceRenderer{
     sky+=(1.-stellarThrough)*(core*mix(stellarColor,vec3(1.),limb*.35)+glow*.30*corona+mist*exp(-radial*.30)*.22*corona);
    }else sky+=core*vec3(.77,.88,1.)+glow*vec3(.10,.19,.39)+mist*exp(-radial*.30)*vec3(.095,.15,.28);
   }
-  gl_FragColor=vec4(sky,1.);}`);
+  gl_FragColor=vec4(sky*backgroundGain,1.);}`);
   this.mineInstancing=gl.getExtension('ANGLE_instanced_arrays');
   if(this.mineInstancing)this.mineShader=program(commonGL+`attribute vec3 aP,aN,aC,right,up;attribute vec4 pose;varying vec3 col;
    void main(){mat3 basis=mat3(right,up,cross(right,up));vec3 n=basis*aN;col=aC*(.52+.64*max(0.,dot(n,vec3(-.45,.74,.48))));
@@ -1183,6 +1183,9 @@ class SpaceRenderer{
     if(this.fog.shelfWeather)paintShelfSky(this,c,w,h,opacity);
     c.restore();
    }
+   if(camera.backgroundGain<1){
+    c.save();c.globalAlpha=1-camera.backgroundGain;c.fillStyle='#000';c.fillRect(0,0,w,h);c.restore();
+   }
    if(star&&!star.directional){
     const point=this.project(star.pos);
     if(point.z>0){
@@ -1206,6 +1209,7 @@ class SpaceRenderer{
   }
   gl.activeTexture(gl.TEXTURE0);gl.depthMask(true);gl.viewport(0,0,this.canvas.width,this.canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);this.use(this.sky);
   gl.uniform4fv(this.loc(this.sky,'plateRect'),plate||[0,0,1,1]);gl.uniform1f(this.loc(this.sky,'atmospheric'),plate?2:surfaceSky?1:0);gl.uniform1f(this.loc(this.sky,'skyExposure'),skyExposure);
+  gl.uniform1f(this.loc(this.sky,'backgroundGain'),camera.backgroundGain??1);
   gl.uniform1f(this.loc(this.sky,'giantPhase'),star?.giant?(worldClock*.00015)%1:-1);
   gl.uniform1f(this.loc(this.sky,'stellarThrough'),this.fog?.veil19Sun?.depth||0);
   gl.uniform3fv(this.loc(this.sky,'stellarColor'),star?.color?rgb(star.color):[0,0,0]);

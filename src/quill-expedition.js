@@ -1128,7 +1128,8 @@ function vollCamera(chase){
  const aspect=renderer.canvas.clientWidth/renderer.canvas.clientHeight||1.6;
  const retreat=(1+.8*smoothStep(clamp(age/15,0,1)))/Math.min(1,aspect+.12);
  const eye=V.add(aim,V.mul(V.mix(wide,close,approach),retreat));
- return blendCamera(chase,lookAt(eye,aim,.98),smoothStep(clamp(elapsed/1.7,0,1)));
+ const cameraAge=s.age-(pass.resumeAt??pass.start);
+ return blendCamera(chase,lookAt(eye,aim,.98),smoothStep(clamp(cameraAge/1.7,0,1)));
 }
 function drawPhasingShip(e,r,b){
  if(e.cloak>=1)return;

@@ -168,6 +168,24 @@ function vollCloseFrame(){
  const side=V.unit(V.cross(up,axis)),rise=V.cross(axis,side);
  return [side,rise,axis];
 }
+// Expose for sunlit paint. The same ice cloud remains in the background
+// and recovers its usual brightness on the way back to the canopy.
+function exposeAmberCamera(view,weight){
+ return {...view,amber:weight,backgroundGain:1-.59*weight};
+}
+function amberRakingLight(weight,linear){
+ const axes=vollCloseFrame();
+ const ray=(dir,color)=>({axis:V.unit(worldWeaponAxis(dir,axes)),rgb:color});
+ const lights={weight,ambient:[.11,.13,.19],rays:[
+  ray([-.78,.49,.34],[2.1,1.48,.91]),
+  ray([.36,.72,-.64],[.42,.53,.72])
+ ]};
+ if(!linear){
+  lights.ambient=lights.ambient.map(v=>Math.sqrt(v));
+  for(const light of lights.rays)light.rgb=light.rgb.map(v=>Math.sqrt(v)*.74);
+ }
+ return {sample:()=>lights};
+}
 function vollCloseCamera(age,aspect){
  const axes=vollCloseFrame();
  // Very slow dolly behind Rook while the two calls are compared. Leave
@@ -200,7 +218,7 @@ function moveHailingDefector(e,s,dt){
  if(s.wickReturn.heard.includes('vollContact')){
   const lead=e.expeditionRole==='defector0',axes=vollCloseFrame();
   const spacing=Math.max(1,(pilotModelRadius()+7)/13);
-  const fix=mountToWorld(lead?[-13,4.85,2]:[.6,11.7,21],flight.pos,axes,spacing);
+  const fix=mountToWorld(lead?[-12.6,4.5,-.6]:[.6,11.7,21],flight.pos,axes,spacing);
   const distance=dist(e.pos,fix);
   steerPatrol(e,fix,Math.min(98,distance*1.45),dt);
   const coast=smoothStep(clamp(1-distance/48,0,1));

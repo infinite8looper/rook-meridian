@@ -59,7 +59,7 @@ function frameFlightGroup(shot,ships){
 function flightBroadcastName(){
  if(activeSphereFilm())return 'Choir city · Hypergate';
  if(margravineChaseActive())return 'Greyhaven approach · cloaked intercept';
- if(vollHailCameraActive())return 'Amber Crossing · unidentified flight';
+ if(vollHailCameraActive())return p.mission.expeditionState.wickReturn.heard.includes('defect')?'Amber Crossing · Hanne Voll':'Amber Crossing · unidentified flight';
  if(wickBreakupCameraActive())return 'Wick Sound · perimeter camera';
  if(collarCameraActive())return 'Golden Anchor · evacuation';
  if(digCameraActive())return 'Golden Anchor · landing-ring contact';
@@ -89,7 +89,7 @@ function flightBroadcastName(){
  if(custodyCameraActive())return 'Customs watch · inspection camera';
  return isarBroadcast()?'Waystation Nine · approach channel':'';
 }
-function leaveFlightBroadcast(){
+function leaveFlightBroadcast(reason){
  const film=activeSphereFilm();if(film){finishSphereFilm(film);return}
  if(isarBroadcast()){leaveIsarBroadcast();return}
  const collector=collectorCameraShot(p?.mission?.outlaw);
@@ -114,7 +114,12 @@ function leaveFlightBroadcast(){
  else if(examinerCameraActive())p.mission.expeditionState.examinerFlight.manualCamera=true;
  else if(vollHailCameraActive()||wickBreakupCameraActive()||collarCameraActive()||digCameraActive()||sphereCameraActive()||carrierDropCameraActive()||rescueCameraActive()||kesselCameraActive()||archCameraActive()||heronCameraActive()||shearCameraActive())p.mission.expeditionState.manualCamera=true;
  else if(margravineChaseActive())p.mission.expeditionState.margravineRun.manual=true;
- else if(vollCameraActive())p.mission.expeditionState.pass.manual=true;
+ else if(vollCameraActive()){
+  const s=p.mission.expeditionState;
+  s.pass.manual=true;
+  if(reason==='hit'&&s.margravineRun&&s.margravineRun.fuseAt==null)
+   s.pass.interruption={pos:flight.pos.slice(),nose:flight.direction[2].slice()};
+ }
  else if(greyfinCameraActive())p.mission.sunwardFlight.squadron.skipRecall=true;
  else if(returnCameraActive())p.mission.sunwardFlight.manualCamera=true;
  else if(witnessCameraActive()){
@@ -128,7 +133,10 @@ function leaveFlightBroadcast(){
 function flightCamera(dt){
  const chase=chaseCam(dt),collector=collectorCameraShot(p?.mission?.outlaw);
  if(margravineChaseActive())return margravineChaseCamera(chase);
- if(vollHailCameraActive())return vollHailCamera(chase);
+ if(vollHailCameraActive()){
+  const s=expeditionState(),opening=s.phase==='decloak'?smoothStep(clamp(s.age/.8,0,1)):1;
+  return exposeAmberCamera(vollHailCamera(chase),opening);
+ }
  if(wickBreakupCameraActive())return wickBreakupCamera(chase);
  if(collarCameraActive())return collarCamera(chase);
  if(digCameraActive())return digCamera(chase);
@@ -166,5 +174,6 @@ function flightCamera(dt){
  const back=flight.broadcastReturn;if(!back)return chase;
  back.age=Math.max(back.age+dt,simTime-back.started);
  if(back.age>=1.15){delete flight.broadcastReturn;return chase}
- return blendCamera(back.cam,chase,smoothStep(back.age/1.15));
+ const t=smoothStep(back.age/1.15),view=blendCamera(back.cam,chase,t);
+ return back.cam.amber?exposeAmberCamera(view,back.cam.amber*(1-t)):view;
 }

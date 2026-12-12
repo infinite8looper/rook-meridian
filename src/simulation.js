@@ -1096,7 +1096,7 @@ function takeHit(n,kind,shieldPower=n,contact=null,exposedBlast=null){
  if(mode!=='flight'||warp||transit?.passagePhase||collectorCameraShot(p?.mission?.outlaw)==='final')return;
  if((p.mission?.expeditionState?.prisonEscape&&expeditionState().phase==='sacrifice'||p.mission?.expeditionState?.prisonReturn&&expeditionState().phase==='reveal')&&rescueCameraActive())return;
  if(exposedBlast&&!exposedBlast()&&!(n>0))return;
- if(flightBroadcastName())leaveFlightBroadcast();
+ if(flightBroadcastName())leaveFlightBroadcast('hit');
  flight.lastHit=simTime;
  const was=p.shield,gain=pilotDamageGain();
  const shieldDamage=shieldPower*gain*shieldFactor(hardwareSpec('shield').technology,kind);

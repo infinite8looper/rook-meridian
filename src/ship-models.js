@@ -453,9 +453,9 @@
     for(const side of [-1,1]){
       for(let j=0;j<24;j++){
         const t=j/23,z=-.79-.63*t,y=.47+.26*t;
-        const radius=.018+.047*Math.sin(Math.PI*t)**2+.013*Math.sin(j*5);
-        const a=[side*.048,y,z];
-        tube(m,a,add(a,[side*.001,0,0]),radius,radius,j%5?'#302a22':'#51412f',7);
+        const radius=.015+.058*Math.sin(Math.PI*t)**2+.009*Math.sin(j*5);
+        const a=[side*(.047+j*.0001),y,z];
+        tube(m,a,add(a,[side*.0001,0,0]),radius,radius,j%6?'#1c1b1a':'#322a22',7);
       }
     }
     return m;
