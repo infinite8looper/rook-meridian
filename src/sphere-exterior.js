@@ -177,6 +177,7 @@ function outerObjective(s){
 function outerVictim(e,s){
  if(e.outerRaid!=null||e.outerGuard!=null)return sphereFighterTarget(e,s.outerFlight);
  if(e.spherePart||s.phase==='cross'&&s.aligned&&!e.expeditionFoe)return null;
+ if(e.outerPair===0)return null;
  if(e.outerPair!=null){
   const sector=[1,3,2,0][e.outerPair];
   return nearest(expeditionHostiles().filter(q=>q.outerGuard===sector),e.pos);
@@ -222,6 +223,12 @@ function fireSphereInterceptor(e,victim,dt){
  const point=mountToWorld(control.offset,lead,basis,1);
  fireNpcGuns(e,V.unit(V.sub(point,e.pos)),victim===flight?null:victim,false,point,dt);
 }
+// Cinder is the reserve Ward describes on the flight deck. The two
+// parallel tracks use the saved clock, so Continue doesn't reset the turn.
+function cinderHoldingPoint(e,r){
+ const angle=(r.clock-r.wingsAt)*.19,rad=720+e.passSlot*64;
+ return V.add(outerMoonFix,[rad*Math.cos(angle),260+e.passSlot*22,rad*Math.sin(angle)]);
+}
 function moveOuterActor(e,s,dt){
  if(e.outerRaid!=null)return moveOuterPatrol(e,s,dt);
  if(e.outerGuard!=null)updateSphereInterceptor(e,dt);
@@ -231,7 +238,9 @@ function moveOuterActor(e,s,dt){
  }
  if(e.spherePart)return true;
  const r=s.outerFlight;
+ if(e.outerPair===0&&r.cutAt!=null){steerPatrol(e,V.add([0,480,0],e.outerSlot),565,dt);return true}
  if(r.wingsAt==null){steerPatrol(e,V.add(outerMoonFix,e.outerSlot),285,dt);return true}
+ if(e.outerPair===0){steerPatrol(e,cinderHoldingPoint(e,r),285,dt);return true}
  if(e.expeditionRole==='kade'&&!r.centre){steerPatrol(e,[0,880,0],315,dt);return true}
  const victim=outerVictim(e,s);
  if(e.outerGuard!=null&&flySphereCombatStation(e,victim,dt))return true;
@@ -265,7 +274,10 @@ function recordOuterGeneratorLoss(s){
   if(watched===4)queueFlightOrders(r,'outerDoor','outerReply');
  }
  r.disabled=total;
- if(total===4&&r.cutAt==null){r.cutAt=r.clock;selectExpedition()}
+ if(total===4&&r.cutAt==null){
+  r.cutAt=r.clock;selectExpedition();
+  if(expeditionShips().some(e=>e.outerPair===0))notify('Rook to Cinder · The last feed is out. Bring them in.');
+ }
 }
 // The airlock radio checks progress toward the door every twenty seconds.
 // The fourth *completed* call fails the order. Pausing a line or reloading

@@ -195,6 +195,8 @@ function innerOrders(s){
  const r=s.innerFlight;
  if(r.opened!=null)return ['Stand by on the core channel.',s.phase==='watch'?'Regroup with Kade':'Hypergate coupling'];
  if(s.phase==='feeds')return ['Break two of the city’s power supplies.',innerSupplyLosses(s)+' / 2 disabled'];
+ if(r.first&&r.briefingCancelled)return ['Break one more city power crystal.','1 / 2 disabled'];
+ if(r.near!=null&&r.bearing)return ['Stay mobile while Ward draws off the patrol.',r.marked?'Watch for Kade’s five marks.':'Change height above the perimeter.'];
  return [r.bearing?'Fly to Ward’s coordinates.':'Listen to the flight over the receiving lock.',innerObjective(s)?.name||''];
 }
 function updateInnerSphere(s,dt){
@@ -208,7 +210,11 @@ function updateInnerSphere(s,dt){
  if(!r.split&&r.heard.includes('innerSplit')){r.split=true;save()}
  const range=dist(flight.pos,innerCity);
  updateCityPatrols(s);
- if(range<9000&&r.near==null){r.near=r.clock;save()}
+ if(range<9000&&r.near==null){
+  r.near=r.clock;
+  if(r.bearing&&r.opened==null)notify('City perimeter · Keep moving and change height.');
+  save();
+ }
  if(destroyed<2&&r.opened==null&&range<8000&&!r.city){r.city=true;queueFlightOrders(r,'innerStreets','innerGlass');save()}
  // Recover a hit saved between its damage event and the next flight update.
  if(!r.first&&destroyed>(r.lossesAtBriefing||0))recordInnerSupplyLoss(s);

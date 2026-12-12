@@ -26,7 +26,7 @@ test('crossing the city perimeter arms a one-minute timer, then Kade gives five 
   tick(.11);const waiting=sphereOrders()[0],contact=target().name;`);
  assert.ok(run('boundaryHeld'));assert.equal(run('early'),0);
  assert.equal(run('marks().length'),5);
- assert.ok(run("waiting.includes('Ward')&&contact===expeditionShip('ward').name&&!r().heard.includes('innerFive')"));
+ assert.ok(run("waiting.includes('Stay mobile')&&waiting.includes('Ward')&&contact===expeditionShip('ward').name&&!r().heard.includes('innerFive')"));
  run(`until(()=>expeditionState().phase==='feeds');const kept=target()===expeditionShip('ward');
   fire(4);tick(.02);reload();`);
  assert.ok(run("kept&&marks().length===4&&!marks().includes(4)&&sphereOrders()[1]==='1 / 2 disabled'"));
@@ -38,6 +38,7 @@ test('a kill during the countdown cancels its five markers without preventing a 
  const run=enterCity();
  run(`until(()=>r().bearing);cross();tick(25);fire(1);reload();tick(61);`);
  assert.ok(run("r().first&&r().briefingCancelled&&!marks().length&&!hasLine('innerFive')&&innerObjective(expeditionState()).spherePart==='sphereCity'"));
+ assert.match(run('sphereOrders()[0]'),/one more city power crystal/);
  run('fire(0);tick(.1)');
  assert.ok(run("r().opened!=null&&!world.some(e=>e.spherePart==='cityField')"));
 });

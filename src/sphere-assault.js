@@ -396,6 +396,9 @@ function drawSpherePart(e,r,t){
  const part=e.spherePart,b=spherePartBasis(e),field=part==='cityField'||part==='sphereSeal'||part==='outerDome';
  const ceramic=e.innerCrystal!=null||e.cityGun!=null||e.plasmaBattery;
  r.mesh(part+(e.outerBattery!=null?String(e.outerBattery<8):e.innerCrystal??e.feedIndex??''),()=>sphereGeometry(e),e.pos,e.scale,b,field?0:ceramic?20:8,'#ffffff',field?null:ceramic?'art/material-choir.webp':'art/material-dyson.webp');
+ if(part==='outerSphereGenerator'&&dist(r.cam.eye,e.pos)<2200){
+  r.mesh('generator covers '+e.feedIndex,()=>Landmarks.generatorCovers(e.feedIndex),e.pos,e.scale,b,9,'#ffffff');
+ }
  if(e.exteriorAirlock){
   visitOuterDoor(e,(piece,pos,basis)=>r.mesh(piece,Landmarks[piece],pos,1,basis,8,'#ffffff','art/material-dyson.webp'));
   drawOuterDoorLight(r,expeditionState());

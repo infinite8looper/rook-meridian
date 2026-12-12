@@ -63,3 +63,27 @@ test('a legacy outer radio queue can play out alongside a newly lost wingmate',(
   loss('sortie1-1');for(let i=0;i<400&&!book().heard.includes('lostKilnTwo');i++){updateSphereFlight(.1);updateRadio(.1)}`);
  assert.ok(run("book().heard.includes('outerLostKiln')&&book().heard.includes('lostKilnTwo')&&!expeditionShip('sortie1-0')"),run('JSON.stringify([mode,book().calls,book().heard,radio?.time])'));
 });
+
+test('Cinder remains in two separated holding orbits until the fourth feed goes out',()=>{
+ const run=sphereFlight(false);
+ run(`const pair=()=>[expeditionShip('sortie0-0'),expeditionShip('sortie0-1')];
+  expeditionShip('ward').pos=outerMoonFix.slice();updateSphereFlight(.01);
+  const advance=()=>{
+   const s=expeditionState();s.outerFlight.clock+=.1;
+   for(const e of pair())moveOuterActor(e,s,.1);
+  };
+  for(let i=0;i<400;i++)advance();
+  const orbit=()=>pair().map(e=>cinderHoldingPoint(e,book()));
+  const before=JSON.stringify(orbit());reload();`);
+ assert.ok(run('before===JSON.stringify(orbit())&&pair().every(e=>!outerVictim(e,expeditionState()))'));
+ run(`let gap=Infinity,drift=0;
+ for(let i=0;i<350;i++){
+  advance();const [a,b]=pair();gap=Math.min(gap,dist(a.pos,b.pos));
+  drift=Math.max(drift,dist(a.pos,orbit()[0]),dist(b.pos,orbit()[1]));
+ }
+ const strike=key=>{loss('feed'+key);recordOuterGeneratorLoss(expeditionState())};
+ [0,1,2].forEach(strike);`);
+ assert.ok(run('drift<1&&gap>60&&book().cutAt==null'));
+ run('strike(3);reload();for(let i=0;i<200;i++)advance()');
+ assert.ok(run('pair().every(e=>dist(e.pos,outerLockFix)<700)&&dist(...pair().map(e=>e.pos))>40'));
+});

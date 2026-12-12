@@ -69,3 +69,17 @@ test('all sixteen platforms reach the walls behind them and have clear fire into
   assert.ok(channel>100&&channel<250);
  }
 });
+
+test('each hanging generator carries its own fitted skin, leaving the poles and the underpass clear',()=>{
+ const run=surfaceFlight();
+ run(`const covers=[0,1,2,3].map(i=>Landmarks.generatorCovers(i));
+ const inBounds=m=>{
+   for(let i=0;i<m.p.length;i+=3){
+     const [x,y,z]=m.p.slice(i,i+3);
+     if(!(Math.hypot(x,z)<110&&y>-82.14&&y<104.7))return false;
+   }
+   return true;
+ };`);
+ assert.ok(run('covers.every((m,i)=>m===Landmarks.generatorCovers(i)&&m.p.length>0&&m.n.every(Number.isFinite)&&m.p.length===m.n.length&&inBounds(m))'));
+ assert.ok(run('covers.every((m,i)=>covers.slice(i+1).every(q=>q.c.some((c,j)=>c!==m.c[j])))'));
+});
