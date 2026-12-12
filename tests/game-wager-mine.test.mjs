@@ -69,6 +69,16 @@ test('the blue turn lights advance into the shared finish, never past it, and th
  cross(wagerGate(21),.1);const cam=wagerFinishCamera(chaseCam(0)),delta=V.sub(flight.pos,cam.eye);`);
  assert.ok(run("s.difficulty==='Ace'&&approach&&last&&s.phase==='won'&&V.len(delta)>8&&V.dot(cam.basis[2],V.unit(delta))>.99"));
 });
+test('the cockpit wire follows the timing frame and carries the dashed turn cue through the pillar',()=>{
+ const run=loadWagerHeat();
+ run(`startWagerLap(s);const next=wagerGate(1),paths=[],points=[];
+ const ctx={beginPath(){},moveTo(){},lineTo(){},stroke(){paths.push(this.strokeStyle)}};
+ world=[next];bolts=[];
+ renderer.project=q=>{points.push(dist(next.pos,q)/next.scale);return {x:.5,y:.5,z:500}};
+ drawProjectorContacts(ctx,800,600,()=>0,{contact:()=>[400,300]});`);
+ assert.ok(run("paths.length===17&&paths.every(color=>color==='#76dfff')"));
+ assert.ok(run('Math.max(...points)<1.131&&Math.max(...points)>1.129&&points.slice(1).every(d=>d>=1.005)'));
+});
 test('Wager no-show and gate clocks use flight time and survive reload',()=>{
  const run=loadWagerHeat();
  run("leaveFlightBroadcast();updateWagerRace(45);");
@@ -544,6 +554,8 @@ test('Hollis plots both approaches to the same mine and a pilot can skip the bro
    return !!ray(Math.PI)&&!ray(7*Math.PI/16);
   })`));
   assert.ok(run('dist(loggedFixes[3],mine.pos)<.001&&dist(loggedFixes[0],goal.pos)<.001&&bellFoes().every(e=>!sensorVisible(e)&&!isHostile(e))'));
+  assert.ok(run(`dist(loggedFixes[1],world.find(e=>innerOreCourse()?e.sparIndex===1:e.oreTip).pos)<.001&&
+   dist(loggedFixes[2],world.find(e=>e.channelLamp&&!!e.inshore===innerOreCourse()).pos)<.001`));
   run("updateBell(2.1);for(const e of bellFoes())moveBell(e,0)");
   assert.ok(run("bellFoes().length===5&&bellFoes().every(e=>sensorVisible(e)&&!isHostile(e))"));
   if(route==='survey'){

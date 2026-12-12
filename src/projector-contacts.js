@@ -54,8 +54,10 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed){
   if(apparent<2&&!primary)continue;
   if(globes.some(body=>body!==e&&segmentGap(eye,e.pos,body.pos)<body.r-radius))continue;
   const band=contactDisposition(e);
-  const color=marked?'#e4c98f':band==='Hostile'?'#ec9785':primary?'#e4c98f':band==='Friendly'?'#98c8b2':planet?'#aec4cd':'#a0bdba';
-  g.strokeStyle=color;g.globalAlpha=primary?.77:.56;
+  const timing=e.wagerSurveyGate!==undefined||e.wagerGate!==undefined||e.trialGate!==undefined;
+  const preview=timing&&wagerFrameSignal(e)==='next';
+  const color=preview?'#76dfff':marked?'#e4c98f':band==='Hostile'?'#ec9785':primary?'#e4c98f':band==='Friendly'?'#98c8b2':planet?'#aec4cd':'#a0bdba';
+  g.strokeStyle=color;g.globalAlpha=(primary||preview) ? .77 : .56;
   anchors=[];
   if(planet){
    const delta=V.sub(eye,e.pos),distance=V.len(delta);if(distance<=radius)continue;
@@ -72,10 +74,15 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed){
    for(let j=-2;j<=2;j++)path(Array.from({length:97},(_,k)=>surface(k*Math.PI/48,j*Math.PI/6)));
   }else if(ring){
    const axes=shape?.basis||V.basis(e.yaw,e.pitch,e.roll),lane=e.kind==='lane';
-   const inner=e.kind==='hole'?radius:e.scale*(lane?1.46:1.9),depth=inner*(lane?.37:.14);
+   // Match the timing casting and walkway where they cross a window edge.
+   const inner=e.kind==='hole'?radius:e.scale*(timing?1.005:lane?1.46:1.9);
+   const depth=timing?e.scale*.044:inner*(lane?.37:.14);
    const front=circle(V.add(e.pos,V.mul(axes[2],depth)),axes[0],axes[1],inner);
-   const back=circle(V.sub(e.pos,V.mul(axes[2],depth)),axes[0],axes[1],inner*1.07);
-   path(front);path(back);for(let i=0;i<64;i+=8)path([front[i],back[i]]);
+   const back=circle(V.sub(e.pos,V.mul(axes[2],depth)),axes[0],axes[1],timing?e.scale*1.129:inner*1.07);
+   if(preview){
+    for(let i=0;i<64;i+=8)path(front.slice(i,i+5));
+   }else path(front);
+   path(back);for(let i=0;i<64;i+=8)path([front[i],back[i]]);
   }else if(shape&&apparent>=4){
    const rings=hullWireSections(shape.mesh).map(section=>section.map(point=>
     mountToWorld((shape.geology?cleavedRockPoint(point,shape.geology):point).map((n,i)=>n*shape.scale[i]),e.pos,shape.basis,1)));
