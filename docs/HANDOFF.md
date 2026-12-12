@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 12 · The receiving gallery
+
+**Start here.** Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md and the branch/build cautions below. Follow the earned Lintel from `dist/review/dec12-pale285/checkpoints/cedar-supper.json` to the wake, Hasumi’s invitation, refusal, return and flight. Verify Kaoru actually flies and Aki remains missing. Compare with 281/cedar-departed via `--chapters 9 --cedar-west` on 86304f02 (286), then `--cedar-supper hearing` on cedar-home. Also keep the open shield route (277), other slip (253), earlier branch checks, Senet review with Jeremy and issue #1.
+
+**Two versions of the valve.** From 279/cedar-gallery, 280 photographed the marks, 281 remembered them. 283 replayed the photograph with a live Lintel in the new gallery. Its cedar-lift checkpoint is at the latch. See the private comparisons in `dist/review/dec12-silver-spire/review.html`. The receiving lock now has a dedicated transparent surround. The lift is a separate 3D space. Compare dec12-whites-canvas and dec12-morita-canvas, same cedar-folio-launch view. 86304f02 fixes the missing floor and walls in software. Ship surface response and room detail still need work.
+
+**Return.** 282 returned with the photograph in 283 s. 284 arrived closer to Kade (8,301 m instead of 16,434 m when turning) after 54281cfc disengaged the western autopilot at her call. Morgenrot held at 803 hull for over a minute. A stopped ship retained its approach velocity. 86304f02 corrects it and tests the lead marker. 285 from 282/cedar-home used `--cedar-supper handle` in 124 s. Reload confirmed rank 17, 99,366 cr, Kade with the Folio, Yae’s reply about Kaoru and Aki on Onda’s chart, and both the wake and invitation available. 1,056 focused checks passed from 54281cfc, 36 driver checks for supper and three focused checks on the subsequent fixes. Muted private captures, no public media or deployment.
+
 ## December 12 · What came back from the lift
 
 **Start here.** Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md and the branch/build cautions below. Chapter nine, earned Lintel branch. `dist/review/dec12-pale279/checkpoints/cedar-gallery.json` is inside the receiving deck with the four feeds down. Use `--chapters 9 --cedar-gallery photograph` (280) or `--cedar-gallery remember` for the other decision. Follow the deck through the escape, escort, return and supper. Aki and Kaoru both lost contact. Check that Yae’s written reply arrives at Sumi’s roll call and that the next flight and wake agree. Also fly the open approach with `--cedar-feeds` from 277/cedar-shield. Keep the other slip, earlier branching checks, one-scene review with Jeremy and issue #1.
