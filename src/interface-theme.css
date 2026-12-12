@@ -209,8 +209,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 #ui .deck-bank[data-state=empty]::before{top:29%;background:#343735;border:1px solid #181c1b;box-shadow:inset 0 -2px #55594f}
 #ui .deck-bank:enabled:active::before{transform:translateY(2px)}
 #ui .deck-bank:focus-visible{outline:2px solid #b7ffe0;outline-offset:1px}
-.deck-banks.compact{inset:auto;left:50%;top:54%;transform:translate(-50%,-50%);display:flex;gap:1px;padding:2px;background:linear-gradient(#656760,#343d39 15%,#202825 95%);border:1px solid #87877a;border-radius:4px}
-#ui .deck-banks.compact .deck-bank{position:relative;inset:auto!important;transform:none;width:var(--bank-w);height:var(--bank-h);font-size:calc(var(--bank-h)*.23);padding-bottom:2px;border:1px solid #343a37;border-radius:3px;background:#2e3531}
+.deck-banks.compact{inset:auto;left:50%;transform:translate(-50%,-50%);display:flex}
+.deck-banks.compact .deck-bank:nth-child(4){margin-left:var(--bank-gap)}
+#ui .deck-banks.compact .deck-bank{position:relative;inset:auto!important;transform:none;width:var(--bank-w);height:var(--bank-h);font-size:calc(var(--bank-h)*.23);padding-bottom:2px;border:1px solid #171d1c;border-radius:3px;background:linear-gradient(#454b46,#292f2b 30%,#171f1c);box-shadow:inset 0 1px #8e8e7b,inset 1px 0 #636b60}
 .deck-banks[hidden]{display:none}
 .deck-stage .deck-throttle,.deck-stage .deck-lamp{position:absolute;pointer-events:auto;touch-action:none;margin:0;padding:0;border:0;min-width:0;min-height:0;opacity:0}
 .deck-stage .deck-throttle{writing-mode:vertical-lr;direction:rtl;width:30px;height:56px;cursor:ns-resize}

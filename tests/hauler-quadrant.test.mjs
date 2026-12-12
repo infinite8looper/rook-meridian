@@ -33,10 +33,13 @@ test('cold Continue restores throttle and the latched cut with its drift; a mome
 
 test('hauler controls fit every registered hauler and keep distinct portrait hit regions',()=>{
  const run=hauler();
- const knobs=Array.from(run(`haulerDriveSeats.map(x=>{const [l,t,w,h]=haulerDriveBox(true,390,844);
-  return (l+(x+3-549)/97*w)*390/700})`));
- assert.equal(knobs.length,4);
- assert.ok(knobs[0]>0&&knobs[3]<390);
- assert.ok(knobs.slice(1).every((x,i)=>x-knobs[i]>=44));
+ for(const width of [320,390,768]){
+  const knobs=Array.from(run(`haulerDriveSeats.map((_,i)=>{const [l,,w]=haulerDriveBox(true,${width},844);
+   return (l+haulerGripCenter(i,true)*w)*${width}/700})`));
+  assert.equal(knobs.length,4);
+  assert.ok(knobs[0]>=22&&knobs[3]<=width-22);
+  assert.ok(knobs.slice(1).every((x,i)=>x-knobs[i]>=44));
+  assert.ok(knobs[1]+22<width/2-13&&knobs[2]-22>width/2+13);
+ }
  assert.equal(run("U.ships.filter(h=>cockpitFit(h).frame==='hauler').length"),17);
 });

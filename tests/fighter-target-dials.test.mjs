@@ -41,3 +41,26 @@ test('the live fighter dials share contact and fitting selection with the keyboa
  run("updateFighterRotors(deck,{frame:'courier'},false,1366,850,null);");
  assert.ok(run('deck.rotors.hidden'));
 });
+
+test('each portrait tray leaves the centered sight open and has a foot on the lower instrument frame',()=>{
+ const {run}=game();
+ const results=run(`(()=>{
+  const rows=[];
+  for(const frame of Object.keys(flightDecks)){
+   for(const [width,height] of [[845,580],[1180,879],[1530,1050]]){
+    const seats=sillSeats(frame,width,height);
+    const lamps=cockpitControls(flightDecks[frame],true).lamps[0][1];
+    for(const [x,y,w,h] of seats)rows.push({frame,gap:Math.max(x-350,350-x-w)*width/700,edge:y+h,lamps});
+    if(frame==='fighter')for(let i=0;i<2;i++){
+     const [x,y,w,h]=fighterRotorBox(i,'portrait',width,height);
+     if(y+h>=seats[i][1]||x<seats[i][0]||x+w>seats[i][0]+seats[i][2])throw Error("misaligned dial");
+    }
+   }
+  }
+  return rows;
+ })()`);
+ for(const r of results){
+  assert.ok(r.gap>=17.99,r.frame+' left '+r.gap+' pixels beside the sight');
+  assert.ok(r.edge<=r.lamps-10&&r.edge>=r.lamps-23,r.frame+' plate is over the lamp or detached');
+ }
+});

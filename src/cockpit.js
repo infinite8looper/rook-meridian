@@ -176,9 +176,105 @@ function cockpitControls(frame,portrait){
  const y=frame.center[0][1]-21;
  return {lamps:[[313,y],[343,y],[373,y],[403,y]],lever:[282/700,y/394]};
 }
+// The narrow seat carries the auxiliary controls on cast brackets above
+// the center instrument. Work in plate space so the foot of each bracket
+// stays on the coaming as the seat banks or leans towards the console.
+const fighterKeySize=44,fighterSightGap=42;
+function fighterBankY(height){
+ return cockpitControls(flightDecks.fighter,true).lamps[0][1]-14-25*394/height;
+}
+function sillSeats(frame,width,height){
+ const ux=700/width,uy=394/height;
+ switch(frame){
+  case 'courier':return [courierRepairBox('portrait',width,height),courierManeuverBox('portrait',width,height)];
+  case 'scout':return [scoutScanBox('portrait',width,height),scoutTractorBox('portrait',width,height)];
+  case 'hauler':{
+   const [x,v,w,h]=haulerDriveBox(true,width,height);
+   return haulerBanks.map(([offset,span])=>[x+w*offset/268,v,w*span/268,h]);
+  }
+  case 'fighter':{
+   const w=3*fighterKeySize*ux,h=fighterKeySize*uy,gap=fighterSightGap*ux/2;
+   return [350-w-gap,350+gap].map(x=>[x,fighterBankY(height)-h/2,w,h]);
+  }
+ }
+}
+function paintSillFrame(g,fit,width,height){
+ const sx=700/width,sy=394/height;
+ g.save();g.scale(1/700,1/394);
+ const y=cockpitControls(flightDecks[fit.frame],true).lamps[0][1];
+ const warm=fit.frame==='hauler',trim=warm?'#a18158':'#808888';
+ const shade=(a,b,colors)=>{
+  const layer=g.createLinearGradient(0,a,0,b);
+  colors.forEach((color,i)=>layer.addColorStop(i/(colors.length-1),color));
+  return layer;
+ };
+ function screw(x,v){
+  g.save();g.translate(x,v);g.scale(sx,sy);
+  g.fillStyle='#060c10';g.beginPath();g.arc(0,0,2.8,0,Math.PI*2);g.fill();
+  g.fillStyle=shade(-2,2,['#ded2b9','#504a3e','#a3957e']);
+  g.beginPath();g.arc(0,0,2,0,Math.PI*2);g.fill();
+  g.rotate(Math.sin(x*52)*2);g.fillStyle='#292622';g.fillRect(-1.7,-.6,3.4,1.2);g.restore();
+ }
+ function cast(x,top,w,bottom,lip){
+  const r=x+w,dx=Math.min(w*.18,8*sx),dy=6*sy;
+  g.beginPath();g.moveTo(x,bottom);g.lineTo(x,top+dy);g.lineTo(x+dx,top);
+  g.lineTo(r-dx,top);g.lineTo(r,top+dy);g.lineTo(r,bottom);g.closePath();
+  g.fillStyle=shade(top,bottom,[trim,'#3a4140','#21292a','#101619']);g.fill();
+  g.lineWidth=1.7*sx;g.strokeStyle='#070d10';g.stroke();
+  g.strokeStyle='#d9d5bc';g.lineWidth=.85*sy;g.beginPath();g.moveTo(x+sx,top+dy);
+  g.lineTo(x+dx,top+sy);g.lineTo(r-dx,top+sy);g.lineTo(r-sx,top+dy);g.stroke();
+  for(const edge of [x+2*sx,r-4*sx]){
+   g.fillStyle='#89938577';g.fillRect(edge,top+dy,1.5*sx,bottom-top-dy);
+   g.fillStyle='#040a0bb0';g.fillRect(edge+1.5*sx,top+dy,sx,bottom-top-dy);
+  }
+  if(lip){
+   g.fillStyle=shade(bottom-6*sy,bottom,['#070f12',trim,'#293032','#0d1114']);
+   g.fillRect(x+sx,bottom-6*sy,w-2*sx,6*sy);
+  }
+ }
+ const seats=sillSeats(fit.frame,width,height);
+ for(const [x,v,w,h] of seats){
+  const base=Math.max(v+h+3*sy,y-7);
+  cast(x-5*sx,v-6*sy,w+10*sx,base,false);
+  if(base>v+h+6*sy){
+   g.fillStyle='#0c1114';g.fillRect(x,v+h,w,base-v-h);
+   for(let i=4;i*sy<base-v-h-2;i+=3){
+    g.fillStyle='#565e5b';g.fillRect(x+4*sx,v+h+i*sy,w-8*sx,sy);
+   }
+  }
+  if(fit.frame==='fighter'){
+   const [rx,ry,rw,rh]=fighterRotorBox(x>350?1:0,'portrait',width,height);
+   cast(rx-5*sx,ry-5*sy,rw+10*sx,ry+rh+4*sy,false);
+  }
+ }
+ // Twin feet bolt the lamp enclosure to the rim of the center display.
+ cast(264,y-15,164,y+17,true);
+ for(const x of [269,423]){
+  screw(x,y-9);screw(x,y+10);
+ }
+ g.restore();
+}
+// Recess the edge of each photographic insert in the casting. Leave the
+// switches themselves clear, including the topmost position of each handle.
+function finishSill(g,fit,width,height){
+ const seats=sillSeats(fit.frame,width,height);
+ if(fit.frame==='fighter')for(let i=0;i<2;i++)seats.push(fighterRotorBox(i,'portrait',width,height));
+ const sx=700/width,sy=394/height;
+ g.save();g.scale(1/700,1/394);
+ for(const [x,y,w,h] of seats){
+  g.fillStyle='rgba(8,14,16,.28)';g.fillRect(x,y,w,h);
+  const edge=g.createLinearGradient(0,y,0,y+h);
+  edge.addColorStop(0,'#040b0d');edge.addColorStop(.72,'#22292a');edge.addColorStop(1,'#858578');
+  g.lineWidth=2*sx;g.strokeStyle=edge;g.strokeRect(x,y,w,h);
+  g.fillStyle='#040b0d';g.fillRect(x,y,w,sy);g.fillRect(x,y+h,w,1.4*sy);
+  g.fillStyle='#cfbea2';g.fillRect(x+w*.35,y-3.4*sy,w*.30,.75*sy);
+ }
+ g.restore();
+}
 function cockpitHardware(g,fit,portrait,im,width,height,maneuvers,auxiliary){
  const inboardHelm=portrait||auxiliary==='square';
  const frame=flightDecks[fit.frame],controls=cockpitControls(frame,inboardHelm),f=flight;
+ if(portrait)paintSillFrame(g,fit,width,height);
  if(inboardHelm){
   const y=controls.lamps[0][1];g.save();g.scale(1/700,1/394);
   const metal=g.createLinearGradient(0,y-12,0,y+13);
@@ -206,7 +302,7 @@ function cockpitHardware(g,fit,portrait,im,width,height,maneuvers,auxiliary){
   if(!portrait)paintScoutTractor(g,metal,false,width,height);
   if(auxiliary)paintScoutTractor(g,metal,auxiliary,width,height);
  }
- if(fit.frame==='hauler'&&im)paintHaulerDrive(g,im,haulerDriveBox(portrait,width,height));
+ if(fit.frame==='hauler'&&im)paintHaulerDrive(g,im,haulerDriveBox(portrait,width,height),portrait?height:0);
  else if(fit.frame==='scout'&&!portrait)paintScoutThrottle(g,frame.lever);
  else if(fit.frame!=='courier'||portrait){
  const [lx,ly]=controls.lever;
@@ -216,6 +312,7 @@ function cockpitHardware(g,fit,portrait,im,width,height,maneuvers,auxiliary){
  for(let i=0;i<6;i++)g.fillRect(8,-16+i*7,i%5===0?5:3,1);
  g.translate(0,15-f.throttle*30);const grip=g.createLinearGradient(0,-5,0,6);grip.addColorStop(0,'#c6b8a6');grip.addColorStop(.28,'#68635a');grip.addColorStop(.68,'#25282a');grip.addColorStop(1,'#0d1012');g.fillStyle=grip;g.fillRect(-10,-5,20,11);g.fillStyle=fit.accent;g.fillRect(-6,-2,12,1.4);g.restore();
  }
+ if(portrait)finishSill(g,fit,width,height);
  const lights=cockpitLamps();
  g.save();g.scale(1/700,1/394);g.lineWidth=.8;
  for(const [i,[x,y]] of controls.lamps.entries()){
@@ -307,7 +404,8 @@ function fighterRotorBox(index,compact,width,height){
  const {x,y}=fighterRotors[index];
  if(!compact)return index?[x-9.2,y-8,18.4,18]:[x-6.2,y-8,15.4,18];
  const unitX=700/width,unitY=394/height,w=92*unitX,h=46*unitY;
- const bottom=compact==='portrait'?.54*394-25*unitY:compact==='square'?222:232;
+ if(compact==='portrait')return [350+(index?41:-133)*unitX,fighterBankY(height)-72*unitY,w,h];
+ const bottom=compact==='square'?222:232;
  return [350+(index?2:-94)*unitX,bottom-h,w,h];
 }
 let fighterRotorState;
@@ -409,7 +507,10 @@ function updateFighterBanks(deck,fit,compact,width,height){
  if(rail.compact!==compact){rail.compact=compact;rail.classList.toggle('compact',compact)}
  if(compact&&(rail.frameWidth!==width||rail.frameHeight!==height)){
   rail.frameWidth=width;rail.frameHeight=height;
-  rail.style.setProperty('--bank-w',String(44*1000/width)+'px');rail.style.setProperty('--bank-h',String(44*600/height)+'px');
+  rail.style.top=fighterBankY(height)/394*100+'%';
+  rail.style.setProperty('--bank-gap',fighterSightGap*1000/width+'px');
+  rail.style.setProperty('--bank-w',fighterKeySize*1000/width+'px');
+  rail.style.setProperty('--bank-h',fighterKeySize*600/height+'px');
  }
  for(let i=0;i<deck.bankKeys.length;i++){
   const button=deck.bankKeys[i],key=hardpointKey(i+1),turret=key?.startsWith('t');
@@ -505,7 +606,7 @@ function drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary
   deck.throttle.style.transform='translate(-50%,-50%) rotate('+(fit.frame==='hauler'?-.10:.14)+'rad)';
   lamps.forEach(([x,y],i)=>{deck.lamps[i].style.left=x/7+'%';deck.lamps[i].style.top=y/394*100+'%'});
  }
- updateHaulerDrive(deck,fit,fit.frame==='hauler'?haulerDriveBox(portrait,width,height):null);
+ updateHaulerDrive(deck,fit,fit.frame==='hauler'?haulerDriveBox(portrait,width,height):null,portrait);
  if(deck.clock&&deck.clockPortrait!==(w<h)){
   deck.clockPortrait=w<h;
   if(deck.clockPortrait)deck.center.appendChild(deck.clock);

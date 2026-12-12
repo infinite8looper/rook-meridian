@@ -18,8 +18,8 @@ function courierAuxiliaryBank(w,h,fit){
 }
 function courierManeuverBox(compact,width,height){
  if(!compact)return courierManeuverPlate;
- const w=146*700/width,h=48*394/height;
- return [350+(compact==='landscape'?40:-5)*700/width,234-h,w,h];
+ const w=(compact==='portrait'?141:146)*700/width,h=48*394/height;
+ return [350+(compact==='landscape'?40:18)*700/width,234-h,w,h];
 }
 // A short, bolted tray set into the windshield sill. Reuse the embossed blank
 // metal below the centre glass, preserving the two ends around the fasteners.
