@@ -236,9 +236,9 @@ function buildBadlandsArray(s){
   const wing=surveyFormation([60575,-300,18978],[.7,0,-.7,0]);
   for(const [i,name] of selvedgeNames.entries())arrayFormationShip('selvedge'+i,name,wing,badlandsSlots[i],450,heavy,{arrayEscort:true,watchSlot:i});
  }
- rescueActor('dish','Wake-tracking gas collector',0,arrayFix(),780,true,{structure:true,rescueDish:true,arrayInstallation:true,r:62,scale:44,shield:180});
+ rescueActor('dish','Wake-tracking gas collector',0,arrayFix(),780,true,{vesselClass:'Tracking array',structure:true,rescueDish:true,arrayInstallation:true,r:62,scale:44,shield:180});
  for(const [i,d] of [100,-100].entries())rescueActor('battery'+i,'Collector gun platform '+(i+1),0,slateSurveyPoint(62220+d,-4000,30000+d),350,true,
-  {structure:true,yardBattery:true,arrayInstallation:true,blockadeFoe:true,r:22,scale:11,gunIndex:reliefGunIndex(true)});
+  {vesselClass:'Defense platform',structure:true,yardBattery:true,arrayInstallation:true,blockadeFoe:true,r:22,scale:11,gunIndex:reliefGunIndex(true)});
  if(!r.sighted)return;
  const sentries=surveyFormation([63220,-3500,29000],[1,0,0,0]),gun=U.guns.findIndex(g=>g.name==='Ghost Current');
  const guns={...screen,gunIndex:gun,gunLoadout:[gun,gun,gun],launcherIndex:null,missileStock:0,torpedoStock:0};

@@ -20,10 +20,10 @@ function buildPrisonBlockade(s){
  }
  const heading=tidehavenBearing([.8,0,.6,0]);
  for(const [i,pos] of [[65480,-150,33800],[65225,150,34045]].entries()){
-  rescueActor('block'+i,i?'CNS October':'CNS Old Republic',36,pos.slice(),6100,true,{faction:'Liberty Navy',capital:true,rescueCapital:true,prisonBlockship:true,blockadeFoe:true,yaw:heading.yaw,r:139,scale:61,gunIndex:reliefGunIndex(true)});
+  rescueActor('block'+i,i?'CNS October':'CNS Old Republic',36,pos.slice(),6100,true,{faction:'Liberty Navy',vesselClass:'Blockade ship',capital:true,rescueCapital:true,prisonBlockship:true,blockadeFoe:true,yaw:heading.yaw,r:139,scale:61,gunIndex:reliefGunIndex(true)});
  }
  if(r.warnedAt!=null)rescueActor('prisonGunboat','Directorate gunboat Absalom',35,[64700,0,33945],2800,true,
-  {prisonGunboat:true,capital:true,gunboat:true,blockadeFoe:true,r:45,scale:24,gunIndex:reliefGunIndex(true),faction:'Rheinland Military'});
+  {vesselClass:'Directorate gunboat',prisonGunboat:true,capital:true,gunboat:true,blockadeFoe:true,r:45,scale:24,gunIndex:reliefGunIndex(true),faction:'Rheinland Military'});
  if(r.uncloakedAt!=null){
   const shape=prisonFormation(r.contacts,[.7,0,-.7,0]),gun=U.guns.findIndex(g=>g.name==='Ghost Current');
   for(let i=0;i<5;i++)rescueActor('choirPursuit'+i,'Choir pursuit '+(i+1),38,r.pursuitWaves?prisonReservePositions[i].slice():shape.position(badlandsSlots[i]),280,true,

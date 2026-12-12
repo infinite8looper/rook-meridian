@@ -33,9 +33,9 @@ function buildFrostlineRecovery(s){
  for(const [role,name,fix,heading,model] of recoveryCapitals){
   const flag=role==='helmstead',line=surveyFormation(fix,heading.map(v=>v/Math.hypot(...heading)));
   rescueActor(role,name,model,line.position([0,0,0]),flag?6100:3100,true,
-   {recoveryCapital:true,capital:true,rescueCapital:true,shield:0,maxShield:0,blockadeFoe:true,gunIndex:reliefGunIndex(true),yaw:line.yaw,pitch:line.pitch,r:flag?270:58,scale:flag?1:32,...(flag?{helmstead:true,vesselClass:'Liberty dreadnought'}:{})});
+   {vesselClass:'Concord cruiser',recoveryCapital:true,capital:true,rescueCapital:true,shield:0,maxShield:0,blockadeFoe:true,gunIndex:reliefGunIndex(true),yaw:line.yaw,pitch:line.pitch,r:flag?270:58,scale:flag?1:32,...(flag?{helmstead:true,vesselClass:'Liberty dreadnought'}:{})});
  }
- rescueActor('returnBattery','Meridian gate platform',0,slateSurveyPoint(80070,0,12812),460,true,{recoveryBattery:true,structure:true,yardBattery:true,blockadeFoe:true,r:20,scale:10});
+ rescueActor('returnBattery','Meridian gate platform',0,slateSurveyPoint(80070,0,12812),460,true,{vesselClass:'Gate platform',recoveryBattery:true,structure:true,yardBattery:true,blockadeFoe:true,r:20,scale:10});
  if(r.mouthAt!=null)recoveryWing('mouthScreen',4,[64380,350,18835],[1,0,0,0],false);
  if(r.heard.includes('homeCapital'))recoveryWing('mouthChoir',4,[64680,250,17650],[.7,0,-.7,0],true);
  if(r.revealAt!=null){

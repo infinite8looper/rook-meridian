@@ -10,7 +10,7 @@ function placeFrostlinePlatforms(s){
   const post=world.find(e=>e.frostlinePlatform===slot&&!e.dead);
   if(post&&(!s||post.expeditionRole))continue;
   const name='Frostline gate platform '+(slot+1),pos=slateSurveyPoint(...fix);
-  const gear={frostlinePlatform:slot,arrayInstallation:true,yardBattery:true,structure:true,r:22,scale:11,
+  const gear={vesselClass:'Gate platform',frostlinePlatform:slot,arrayInstallation:true,yardBattery:true,structure:true,r:22,scale:11,
    faction:'Liberty Navy',gunIndex:reliefGunIndex(true),shield:140,...saved};
   if(!s)add('traffic',name,pos,{...gear,model:0,health:saved?.health??420,maxHealth:420});
   else{
@@ -22,7 +22,7 @@ function placeFrostlinePlatforms(s){
 function buildFrostlineWatch(s){
  const r=s.vigilArray,slots=[...badlandsSlots,[-135,0,40]],light=selvedgeLoadout(false);
  const pulse=U.guns.findIndex(g=>g.name==='Ghost Current'),turret=U.guns.findIndex(g=>g.name==='Registry Light');
- const heavy={...selvedgeLoadout(true),gunIndex:pulse,gunLoadout:Array(4).fill(pulse),turretIndex:turret,launcherIndex:null,missileStock:0,torpedoStock:0};
+ const heavy={...selvedgeLoadout(true),vesselClass:'Trials fighter',gunIndex:pulse,gunLoadout:Array(4).fill(pulse),turretIndex:turret,launcherIndex:null,missileStock:0,torpedoStock:0};
  const guard=surveyFormation([79750,100,13012],[.75,0,.75,0]),test=surveyFormation([78051,319,13230],[-.35,0,.85,0]);
  const reserve=surveyFormation([76445,0,13765],[.7,0,-.7,0]);
  function wing(prefix,name,count,formation,gear,health,first=0){

@@ -28,7 +28,7 @@ function enterGateDefense(firstSentryPresent=true){
  return run;
 }
 
-test('clearance during the first sentry call leaves the ten-second attack order and its later seven-second activation intact',()=>{
+for(const delay of [0,8])test('early clearance keeps both attack timers with '+delay+' extra seconds on the warning',()=>{
  const run=enterGateDefense();
  assert.ok(run("playing('fenceChallenge')"));
  // Older checkpoints queued the second sentry before the first finished.
@@ -41,8 +41,13 @@ test('clearance during the first sentry call leaves the ten-second attack order 
  // A prior save format kept breakAt and hackAt but did not store the timer.
  run("delete r.prototypeWarningDue;reopen();until(()=>playing('fenceGlass'));const receivedAt=r.clock");
  assert.ok(run('receivedAt>=r.breakAt+7'));
- run("until(()=>s.phase==='open'&&r.heard.includes('fenceGuns'))");
- assert.equal(run('completed()'),'fenceChallenge,fenceWire,codes,fenceBreak,fenceDigits,fenceGlass,fenceCover,accepted,fenceGuns');
+ // With the saved playhead the reply starts just before the gate unlocks.
+ // A longer warning leaves clearance queued ahead of the captain's reply.
+ run(`radio.time+=${delay};until(()=>playing('fenceGuns'));const replyAt=r.clock;
+  until(()=>s.phase==='open'&&r.heard.includes('fenceGuns'))`);
+ assert.equal(run('replyAt<r.unlockedAt'),delay===0);
+ const end=delay?'accepted,fenceGuns':'fenceGuns,accepted';
+ assert.equal(run('completed()'),'fenceChallenge,fenceWire,codes,fenceBreak,fenceDigits,fenceGlass,fenceCover,'+end);
  assert.ok(run("r.unlockedAt-r.hackAt>=50&&r.unlockedAt-r.hackAt<50.1"));
 });
 
@@ -119,4 +124,15 @@ test('the queued gate maneuver lights the dock control and can be canceled befor
  reopen();r.heard.push('accepted');updateFrostlineWatch(s,0);
  const stayed=s.phase==='open'&&!transit&&flight.auto==null;`);
  for(const condition of ['queued','lit.selected&&lit.available','toggled','lever','escape','stayed'])assert.ok(run(condition),condition);
+});
+
+test('the gate contact list distinguishes Greyfin, Rook’s wing, the trials flight and the fixed platforms on reload',()=>{
+ const run=enterGateDefense();
+ for(const role of ['strider','tender','kade','ward','prototype0','gatePlatform0']){
+  const expected=role==='gatePlatform0'?'Gate platform':role==='prototype0'?'Trials fighter':
+   ['kade','ward'].includes(role)?'Wing fighter':'Concord cruiser';
+  assert.equal(run(`contactClass(expeditionShip('${role}'))`),expected);
+ }
+ run("reopen();const leader=expeditionShip('strider');flight.pos=V.add(leader.pos,[0,0,-200]);focusId=leader.id");
+ assert.match(run('sensorReadout()'),/Concord cruiser.*CNS Greyfin/);
 });

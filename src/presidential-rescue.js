@@ -476,7 +476,7 @@ function rescueWing(prefix,name,n,at,model=6,options={}){
  for(let i=0;i<n;i++)rescueActor(prefix+i,name+' '+(i+1),model,V.add(at,[(i%3-1)*143,40+45*(i%2),155+i*83]),options.hull||190,true,{passSlot:i,...options});
 }
 function rescueCruiser(role,name,at,foe=false,choir=false){
- return rescueActor(role,name,choir?39:35,at,choir?5100:3100,foe,{faction:choir?'Nomads':'Liberty Navy',capital:true,rescueCapital:true,blockadeFoe:foe,gunIndex:reliefGunIndex(true),r:choir?75:58,scale:choir?48:32});
+ return rescueActor(role,name,choir?39:35,at,choir?5100:3100,foe,{vesselClass:choir?'Choir gate ship':'Concord cruiser',faction:choir?'Nomads':'Liberty Navy',capital:true,rescueCapital:true,blockadeFoe:foe,gunIndex:reliefGunIndex(true),r:choir?75:58,scale:choir?48:32});
 }
 function rescueMark(name,at){return expeditionMark(name,at)}
 function rescueOrigin(){
@@ -529,7 +529,7 @@ function buildRescueFlight(){
  const kadeBearing=s.prisonReturn?recoveryPrincipalBearing('kade'):lower?surveyFormation([67767,-4690,36445],[-.3,0,1,.0213]):s.vigilDeparture?tidehavenBearing([-.3,0,1,.0213]):{};
  const wardBearing=s.prisonReturn?recoveryPrincipalBearing('ward'):lower?surveyFormation([67801,-4726,36364],[-.3584,.0175,.9331,.0213]):s.vigilDeparture?tidehavenBearing([-.3584,.0175,.9331,.0213]):{};
  const wing=s.prisonArrival||s.prisonEscape||s.prisonReturn?p.mission.prisonWing:null;
- const kade=rescueActor('kade','Nami Kade',6,kadeSite,900,false,{...wing?.kade,yaw:s.prisonArrival?Math.PI:kadeBearing.yaw||0,pitch:kadeBearing.pitch||0,roll:kadeBearing.roll||0});
+ const kade=rescueActor('kade','Nami Kade',6,kadeSite,900,false,{vesselClass:'Wing fighter',...wing?.kade,yaw:s.prisonArrival?Math.PI:kadeBearing.yaw||0,pitch:kadeBearing.pitch||0,roll:kadeBearing.roll||0});
  if(leg==='rescuePrison'&&kade){
   const prison=laneRoutePort('Prison Station Mitchell');
   if(phase==='berth'){
@@ -548,7 +548,7 @@ function buildRescueFlight(){
    }
   }
  }
- rescueActor('ward','Ellis Ward',6,wardSite,830,false,{...wing?.ward,yaw:s.prisonArrival?Math.PI:wardBearing.yaw||0,pitch:wardBearing.pitch||0,roll:wardBearing.roll||0});
+ rescueActor('ward','Ellis Ward',6,wardSite,830,false,{vesselClass:'Wing fighter',...wing?.ward,yaw:s.prisonArrival?Math.PI:wardBearing.yaw||0,pitch:wardBearing.pitch||0,roll:wardBearing.roll||0});
  if(s.vigilAmbush||s.vigilFold)buildBadlandsWatch(s);
  else if(leg==='rescueAmbush'&&phase==='ambush')rescueWing('watch','Border picket',5,p.vigilSurvey?slateSurveyPoint(15570,300,81822):V.add(rescueSites.entry,[160,130,-450]));
  if(leg==='rescueFence'){
@@ -631,7 +631,7 @@ function buildEvacuationBoats(){
   if((s.cover||0)<i*16||(s.evacuated||[]).includes(i)||expeditionShip('boat'+i))continue;
   if(s.prisonEscape&&(s.lost.includes('boat'+i)||!s.ships['boat'+i]&&s.prisonEscape.lostAt!=null))continue;
   const start=V.add(source?.pos||rescueGate().pos,[(i-1)*22,-20,54]);
-  rescueActor('boat'+i,(s.prisonEscape?'Downriver':'Greyfin')+' evacuation boat '+(i+1),1,start,240,false,{rescueBoat:i,r:5,scale:1.8});
+  rescueActor('boat'+i,(s.prisonEscape?'Downriver':'Greyfin')+' evacuation boat '+(i+1),1,start,240,false,{vesselClass:'Evacuation boat',rescueBoat:i,r:5,scale:1.8});
  }
 }
 function rescueOrders(){

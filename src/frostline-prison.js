@@ -139,7 +139,7 @@ function buildPrisonEscort(s){
  }
  for(const [i,fix] of [[64470,50,34350],[64900,0,31690],[63925,0,35705]].entries()){
   rescueActor('prisonBattery'+i,'Frostline interior platform '+(i+1),0,fix.slice(),i===1?270:470,out,
-   {structure:true,yardBattery:true,arrayInstallation:true,prisonWatch:true,blockadeFoe:out,scale:i===1?8:13,r:i===1?17:26,faction:'Liberty Navy',gunIndex:reliefGunIndex(true)});
+   {vesselClass:'Prison platform',structure:true,yardBattery:true,arrayInstallation:true,prisonWatch:true,blockadeFoe:out,scale:i===1?8:13,r:i===1?17:26,faction:'Liberty Navy',gunIndex:reliefGunIndex(true)});
  }
 }
 
