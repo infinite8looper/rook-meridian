@@ -2,16 +2,36 @@
 const stack=[];let selectedShip=0,selectedGun=0,gunTier=1,armTab='guns',marketBatch=1,barIndex=0,boardSeed=0,quickHint='',padActive=false,importBusy=false;
 function button(label,action,cls='act',title='',disabled=false){return '<button type="button" data-action="'+esc(action)+'" class="'+cls+'"'+(title?' title="'+esc(title)+'" aria-label="'+esc(title)+'"':'')+(disabled?' disabled':'')+'>'+esc(label)+'</button>'}
 let storyBackdrop=null;
+const storyCastPositions={
+ 'night-ferry-letter':{'President Ivers':24,Kade:45},
+ 'night-ferry-mess':{Ward:18,Rook:51,Kade:84},
+ 'juniper-requisition':{'President Ivers':33,Orrel:64},
+ 'night-ferry-introduction':{'President Ivers':30,Orrel:68},
+ 'prison-shutter':{Rook:26,Kade:59},
+ 'prison-rescue':{'President Ivers':32,Kade:68},
+ 'prison-ward':{'President Ivers':14,'Chancellor Vey':91},
+ 'spire-border-papers':{'Elias Rook':28,Hasumi:53,Kade:84},
+ 'cedar-receiving-corridor':{'Elias Rook':55,Onda:27},
+ 'arch-supper-chart':{'Elias Rook':27,Onda:69},
+ 'hearth-border-envoy':{'Elias Rook':24,'Nami Kade':50,'Petra Ilan':78},
+ 'hearth-afterwatch':{'Elias Rook':23,'Nami Kade':51,'Ellis Ward':83},
+ 'hearth-last-booth':{'Elias Rook':22,Orrel:78}
+};
+// Horizontal background positions for a narrow crop. These differ from
+// the zoom pivot. Listen on the other actor when a voice is off camera.
+const storyPortraitPositions={
+ 'badlands-roster':{Rook:24,listener:80},
+ 'prison-rescue':{'President Ivers':19,listener:81},
+ 'prison-ward':{'Chancellor Vey':91,listener:0},
+ 'night-ferry-letter':{Kade:45,listener:17},
+ 'night-ferry-introduction':{Orrel:76,listener:24}
+};
 function frameStorySpeaker(art,speaker){
  const shot=backdrop.querySelector('.story-camera');if(!shot)return;
- // Kade is off camera at the repair berth. Hold on Strider's reaction.
- if(art==='badlands-roster'){
-  shot.style.setProperty('--berth-focus',speaker==='Rook'?'24%':'80%');
-  return;
- }
- const cast=art==='night-ferry-letter'?{'President Ivers':24,Kade:45}:art==='night-ferry-mess'?{Ward:18,Rook:51,Kade:84}:art==='juniper-requisition'?{'President Ivers':33,Orrel:64}:art==='night-ferry-introduction'?{'President Ivers':30,Orrel:68}:art==='prison-shutter'?{Rook:26,Kade:59}:art==='prison-rescue'?{'President Ivers':32,Kade:68}:art==='prison-ward'?{'President Ivers':14,'Chancellor Vey':91}:art==='spire-border-papers'?{'Elias Rook':28,Hasumi:53,Kade:84}:art==='cedar-receiving-corridor'?{'Elias Rook':55,Onda:27}:art==='arch-supper-chart'?{'Elias Rook':27,Onda:69}:art==='hearth-border-envoy'?{'Elias Rook':24,'Nami Kade':50,'Petra Ilan':78}:art==='hearth-afterwatch'?{'Elias Rook':23,'Nami Kade':51,'Ellis Ward':83}:art==='hearth-last-booth'?{'Elias Rook':22,Orrel:78}:{};
- const focus=cast[speaker]??50;shot.style.setProperty('--subject',focus+'%');shot.style.setProperty('--framing',art==='cedar-receiving-corridor'?1.01:cast[speaker]?1.10:1.035);
- if(['prison-rescue','prison-ward','night-ferry-letter'].includes(art))shot.style.setProperty('--berth-focus',focus+'%');
+ const cast=storyCastPositions[art],focus=cast?.[speaker],crop=storyPortraitPositions[art];
+ shot.style.setProperty('--subject',(focus??50)+'%');
+ shot.style.setProperty('--framing',art==='cedar-receiving-corridor'?1.01:focus!=null?1.10:1.035);
+ if(crop)shot.style.setProperty('--portrait-focus',(crop[speaker]??crop.listener)+'%');
 }
 function showPortWindow(prefix,view,labels,place,title,returnLabel,returnTab,visit=''){
  mode='station';page='station';lastPortTab=prefix+view;

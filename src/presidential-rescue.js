@@ -317,7 +317,12 @@ function wardGlass(key,closing){
  const blades=Array.from({length:16},(_,i)=>{
   const y=i*30;
   return '<path d="M712 '+(y-34)+' L980 '+(y-33+i*3)+' v34 L712 '+(y-3)+'Z" fill="url(#ward-alloy)" stroke="#171c1c" stroke-width="2"/>'+
-   '<path d="M722 '+(y-31)+' L972 '+(y-30+i*3)+'" stroke="#d6c9a4" stroke-opacity=".3"/>';
+   '<path d="M722 '+(y-31)+' L972 '+(y-30+i*3)+'" stroke="#d6c9a4" stroke-opacity=".3"/>'+
+   [737,935].map(x=>{
+    const h=y-19+(x-712)*i*3/268;
+    return '<path d="M'+x+' '+h+'h7" stroke="#0f1519" stroke-width="5" stroke-linecap="round"/>'+
+     '<path d="M'+x+' '+(h+1)+'h5" stroke="#849092" stroke-width="1.5"/>';
+   }).join('');
  }).join('');
  return `<svg class="ward-glass ${sealed?'sealed':'open'}${sealed&&closing?' closing':''}" viewBox="0 0 1000 563" preserveAspectRatio="none" aria-hidden="true">
   <defs>
@@ -325,6 +330,10 @@ function wardGlass(key,closing){
    <linearGradient id="ward-alloy" x2="0" y2="1">
     <stop stop-color="#798083"/><stop offset=".15" stop-color="#3c494f"/><stop offset=".66" stop-color="#2e373c"/><stop offset=".93" stop-color="#171f24"/><stop offset="1" stop-color="#727069"/>
    </linearGradient>
+   <pattern id="ward-pitting" patternUnits="userSpaceOnUse" width="71" height="47">
+    <path d="M4 3l17 1m-8 1h4m29 13h16M12 38l26 3M58 45h6" fill="none" stroke="#c6d3ce" stroke-opacity=".14" stroke-width=".6"/>
+    <path d="M19 27h6m9-14h24m-5 20h7M0 31h8" stroke="#040d15" stroke-opacity=".26" stroke-width=".8"/>
+   </pattern>
    <linearGradient id="ward-reflection">
     <stop stop-color="#090e13" stop-opacity=".85"/><stop offset=".17" stop-color="#ffbd72" stop-opacity=".12"/><stop offset=".38" stop-color="#07161e" stop-opacity=".35"/><stop offset=".9" stop-color="#fff3cc" stop-opacity=".11"/><stop offset="1" stop-color="#060f15" stop-opacity=".7"/>
    </linearGradient>
@@ -334,12 +343,13 @@ function wardGlass(key,closing){
    ${sealed?`<g class="ward-blades">${blades}
     <path d="M718 406L978 452V482L718 434Z" fill="#161e22" stroke="#a48b65" stroke-width="3"/>
     <path d="M720 414L978 460" stroke="#cb9555" stroke-width="7" stroke-dasharray="14 9"/>
+    <path d="M715 -20H980V492L715 450Z" fill="url(#ward-pitting)"/>
     <path d="M715 -20H980V492L715 450Z" fill="url(#ward-reflection)"/>
    </g>`:''}
    <path d="M968 0V478" stroke="#100f10" stroke-width="9" opacity=".64"/>
-   <rect x="947" y="356" width="27" height="48" rx="4" fill="#1b2228" stroke="#867967" stroke-width="2"/>
-   <rect class="ward-catch" x="955" y="364" width="10" height="20" rx="2"/>
-   <path d="M954 394h12" stroke="#717477" stroke-width="3"/>
+   <rect x="947" y="290" width="27" height="48" rx="4" fill="#1b2228" stroke="#867967" stroke-width="2"/>
+   <rect class="ward-catch" x="955" y="298" width="10" height="20" rx="2"/>
+   <path d="M954 328h12" stroke="#717477" stroke-width="3"/>
   </g>
  </svg>`;
 }
@@ -377,7 +387,8 @@ function showPresidentialRoom(closing=false){
   const camera=backdrop.querySelector('.story-camera');
   if(camera){
    camera.classList.add('ward-camera');
-   camera.style.setProperty('--ward-pan',['wardSeal','alarm','curtain','wardAfter'].includes(key)?'92%':key==='wardTwice'?'78%':rescueTalk[key][0]==='Rook'?'19%':'63%');
+   const glass=['wardTwice','wardSeal','alarm','curtain','wardAfter'].includes(key);
+   camera.style.setProperty('--ward-pan',glass?'99%':rescueTalk[key][0]==='Rook'?'19%':'63%');
    camera.innerHTML=wardGlass(key,closing);
   }
  }

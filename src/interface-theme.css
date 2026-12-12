@@ -200,9 +200,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 #backdrop{overflow:hidden}
 .story-camera{position:absolute;inset:0;background-size:cover;background-position:center;transform-origin:var(--subject,50%) 44%;transform:scale(var(--framing,1.035));transition:transform 5s ease-out,transform-origin 3s ease-in-out}
 @media(max-aspect-ratio:1/1){
- .story-camera{background-position:var(--berth-focus,50%) center}
+ .story-camera{background-position:var(--portrait-focus,50%) center}
 }
-.ward-camera{container-type:size;--pane:50%;background-position:var(--pane) center}
+.story-camera.ward-camera{container-type:size;--pane:91%;background-position:var(--pane) center;transform-origin:90% 44%;transform:scale(1.016)}
 .ward-glass{position:absolute;pointer-events:none;top:50%;left:var(--pane);width:max(100%,177.6838cqh);height:max(100%,56.28cqw);transform:translate(calc(0% - var(--pane)),-50%)}
 .ward-catch{fill:#ff9850;filter:drop-shadow(0 0 5px #ff752a)}
 .ward-glass.sealed .ward-catch{fill:#86ffd5;filter:drop-shadow(0 0 5px #65e7ca)}
@@ -213,8 +213,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 @keyframes ward-pulse{from{stroke-dashoffset:0;opacity:.18}50%{opacity:.88}to{stroke-dashoffset:-100;opacity:.18}}
 @keyframes ward-close{from{transform:translateY(-90%)}90%{transform:translateY(0)}95%{transform:translateY(-1%)}to{transform:translateY(0)}}
 @keyframes ward-lock{from{fill:#ff9850;filter:drop-shadow(0 0 5px #ff752a)}to{fill:#86ffd5}}
-@media(max-aspect-ratio:1/1){.ward-camera{--pane:var(--ward-pan,50%)}}
-@media(prefers-reduced-motion:reduce){.ward-glass *{animation:none!important}.ward-filament{opacity:0}}
+@media(max-aspect-ratio:1/1){.story-camera.ward-camera{--pane:var(--ward-pan,50%)}}
+@media(prefers-reduced-motion:reduce){.story-camera.ward-camera{transform:none}.ward-glass *{animation:none!important}.ward-filament{opacity:0}}
 #ui.hearth-meeting .hearth-dialogue{background:linear-gradient(110deg,rgba(7,16,23,.95),rgba(12,25,33,.81));box-shadow:0 12px 45px #050a1280}
 .hearth-inspection-readout{display:none}
 #ui.motor-pool-visit{padding-bottom:max(8px,env(safe-area-inset-bottom),1.3vh)}
