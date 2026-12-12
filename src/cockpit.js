@@ -1278,6 +1278,10 @@ function paintAftSeat(w,h,frame){
  deckText(g,warning.active&&!warning.acknowledged?'AFT  /  [  ACKNOWLEDGE':'AFT  /  '+ship().name.toUpperCase(),-55,-1,8,'#c2d6d1','left',112);
  let state=pilotSpeedReading()+' m/s  ·  NO LOCK';
  if(contact)state=(risk?'THREAT  ':'CONTACT  ')+displayDistance(dist(flight.pos,contactFix(contact)));
+ if(sternMonitor()&&!warning.active){
+  const pad=flight.sequence.berthRoute.frame.inside;
+  state='PAD  '+Math.round(dist(flight.pos,pad))+' m  ·  '+Math.round(V.len(flight.vel))+' m/s';
+ }
  if(warning.hit!==null&&!risk)state='IMPACT';
  if(warning.acknowledged)state='ACK · '+state;
  deckText(g,state,-55,7,7,warning.active?'#ffab7b':'#8ea9a4','left',83);
@@ -1287,7 +1291,10 @@ function paintAftSeat(w,h,frame){
   button=document.createElement('button');button.type='button';button.className='aft-return';
   button.setAttribute('aria-label','Face forward');button.title='Face forward';
   button.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter')e.stopPropagation()});
-  button.addEventListener('click',()=>{flight.rearLook=false;keys.delete('KeyV');setConsolePage('close');});
+  button.addEventListener('click',()=>{
+   if(sternMonitor())flight.sequence.forwardSeat=true;
+   flight.rearLook=false;keys.delete('KeyV');setConsolePage('close');
+  });
   ui.appendChild(button);ui.aftReturn=button;
  }
  const sillWidth=Math.max(134*scale,120);

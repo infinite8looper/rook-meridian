@@ -16,7 +16,13 @@ function consoleHeld(code){
  return false;
 }
 function pilotHeld(code){return keys.has(code)||consoleHeld(code)}
-function lookingBack(){return keys.has('KeyV')||!!flight?.rearLook}
+// Once the bow is pointing out along the berth axis the pilot reverses
+// onto the apron. The temporary view belongs to that leg alone.
+function sternMonitor(){
+ const s=flight?.sequence;
+ return s?.aftAt!=null&&!s.forwardSeat&&flight.view==='cockpit'&&s.t>=s.aftAt;
+}
+function lookingBack(){return keys.has('KeyV')||!!flight?.rearLook||sternMonitor()}
 function consoleControl(label,code,hold=false){
  const kind=hold?'hold':'cmd';
  return '<button type="button" data-action="flight'+kind+':'+esc(code)+'">'+esc(label)+'</button>';

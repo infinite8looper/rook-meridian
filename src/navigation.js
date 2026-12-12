@@ -556,7 +556,12 @@ function stationTransition(kind,port,done,selectedBay=false){if(!port||flight.se
  if(!dock&&p.hearthSurvey&&step()?.escapeFlight&&port.name==='Manhattan'&&!p.mission.escapeFlight){
   f.sequence.orbitClimb=hearthLaunchClimb(far,axis);f.sequence.duration+=f.sequence.orbitClimb.duration;
  }
- if(route){f.sequence.berthRoute=route;f.sequence.duration=route.duration;}
+ if(route){
+  f.sequence.berthRoute=route;f.sequence.duration=route.duration;
+  if(route.frame.sternFirst&&f.view==='cockpit'&&!lookingBack()){
+   f.sequence.aftAt=route.duration-route.final.duration-(route.outerLeg?.duration||0);
+  }
+ }
  if(mooring){
   if(dock)f.sequence.duration+=freightLatchTime;
   else{f.sequence.duration=7.15+freightLatchTime;f.sequence.launchDelay=freightLatchTime}
@@ -628,7 +633,8 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;
  }else resizeOverlay();
  // Only cover the handoff at the pad, including on a long route through the yard.
  const timeToHandoff=s.kind==='dock'?s.duration-s.t:s.t;
- transitionCover(s.mooring?0:1-smoothStep(clamp(timeToHandoff/.8,0,1)));
+ const seatChange=s.aftAt!=null&&!s.forwardSeat?1-smoothStep(clamp(Math.abs(s.t-s.aftAt)/.18,0,1)):0;
+ transitionCover(s.mooring?0:Math.max(seatChange,1-smoothStep(clamp(timeToHandoff/.8,0,1))));
  if(q>=1){
   if(s.kind==='dock'&&hasCopperfieldLanding(s.port)){
    s.surfaceAge=0;releaseShutters(s.port);openCopperfieldLanding(s);
