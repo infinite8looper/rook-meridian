@@ -300,6 +300,40 @@ function placeFoundryWreck(record){
     positionFoundryWreck(e);
   }
 }
+// Keep each fix on its own wreck. Retrying the convoy removes the failed
+// attempt's wrecks, and with them any evidence from that attempt.
+function foundryLarchLoss(){
+ const fixes=p.foundrySearch?.['USV Larch'];
+ return p.foundryWrecks?.['USV Larch']||(fixes&&{fixes});
+}
+function foundryBeaconAction(e,locked){
+ const fixes=p.foundryWrecks?.[e.foundryWreck]?.fixes;
+ if(fixes?.bow&&fixes.stern)return ['sensorcmd:KeyO','Drift line sent',true];
+ if(fixes?.[e.foundryPart]){
+  const other=world.find(q=>q.foundryWreck===e.foundryWreck&&q.foundryPart!==e.foundryPart&&!q.dead);
+  if(other&&sensorVisible(other))return ['sensorcmd:KeyO','Target '+other.foundryPart,locked,other];
+  return ['sensorcmd:KeyO','Fix sent',true];
+ }
+ return ['sensorcmd:KeyO','Relay '+e.foundryPart+' fix',locked||!inInspectionRange(e)];
+}
+function scanFoundryBeacon(e){
+ const [,label,disabled,other]=foundryBeaconAction(e,false);
+ if(other){focusId=other.id;notify(other.name);return}
+ if(disabled){notify(!inInspectionRange(e)?'Close to 700 m to relay this beacon.':label);return}
+ relayFoundryBeacon(e);
+}
+function relayFoundryBeacon(e){
+ const record=p.foundryWrecks?.[e.foundryWreck];
+ rememberLocation(e);
+ if(!record||record.system!==p.system||!['bow','stern'].includes(e.foundryPart))return;
+ const fixes=record.fixes??={};
+ const first=!fixes[e.foundryPart];
+ fixes[e.foundryPart]=true;
+ const plate=record===foundryLarchLoss()?' · hull F17':'';
+ const paired=fixes.bow&&fixes.stern;
+ notify(record.name+plate+' · '+(paired?'Both fixes received. Rescue boat has the drift line.':e.foundryPart+' relayed. Find the other half for a drift line.'),5500);
+ if(first){sound('scan');save()}
+}
 function restoreFoundryWrecks(){
   for(const record of Object.values(p.foundryWrecks||{}))if(record.system===p.system)placeFoundryWreck(record);
 }
@@ -608,7 +642,7 @@ function loseFoundryShip(ship){
     if(flight.auto===ship.id){flight.auto=leader.id;flight.autoMode='formation';}
     if(focusId===ship.id)focusId=leader.id;
     foundryRadio(ship.freightSlot===1?'lostRowan':'lostLarch');
-    notify(ship.name+' lost · escort '+leader.name+' to Foundry');save();return;
+    notify(ship.name+' lost · escort '+leader.name+' to Foundry. Scan both wreck beacons if clear.',6000);save();return;
   }
   retryFoundryConvoy(ship.name);
 }

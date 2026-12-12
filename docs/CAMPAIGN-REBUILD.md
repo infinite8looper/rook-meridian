@@ -44,6 +44,24 @@ Start in Hearth’s arrivals bar with a pardoned campaign pilot who has a record
 
 Run `node --test tests/second-copy.test.mjs tests/hearth-homecoming.test.mjs` for state and choice coverage. With a fresh compiled build, run `node scripts/play/second-copy.mjs --build /path/to/build` for the desktop and phone-size browser checks. The default review sets docked locations to test reading, actions and Continue. Add `--fly` to stage only the starting pilot, equipment and berth. Plot each address, launch and give F3 orders through Chrome. Simulation time advances between orders. Judge pacing in a separate normal-speed run.
 
+### A name can move to a new boat
+
+The Larch can break apart during the first escort. Iona is then an engineer on the Alder. When she later takes command, the yard has given a different carrier the same call sign. Check the following chain against a pilot who brought all three freighters home.
+
+1. On the Foundry run, scan either drifting half of a lost trailer within 700 m of the hull. Select the other beacon on sensors and repeat. Each fix belongs to its own wreck. A retry that restores the ship discards its fixes. Continue preserves an unfinished search.
+2. Read back the search order at the pad. No fix, one fix and two fixes give the launch different bearings. Rook’s log keeps the order as it was when he landed, even if he visits the wreck again. The dispatcher’s response is written. There is no simulated rescue launch yet.
+3. If the first Larch was lost, look for Iona’s transfer to S42 in the Copper Reach briefing, over the ship and at Pale Reach. F17 stays on the original wreck. If both hulls were lost, the inquiry must still distinguish the two losses. The replacement record never appears simply because a different trailer was lost.
+4. After the pardon, try both registrations at Pale Reach. Compare the correct permit to the cargo totals and continue to Foundry. The old record cannot open the crew drawer.
+
+Use a fresh build and output directory for every review. The driver writes a local `index.html` comparison with links to original frames and a separate action log for each history.
+
+```sh
+node scripts/build.mjs --output /tmp/rook-copy-build
+node scripts/play/second-copy.mjs --build /tmp/rook-copy-build --replacement --out dist/review/second-copy-check
+```
+
+With `--replacement`, the driver stages the first breakup and a nearby cockpit position. It uses the visible sensor buttons and carries the resulting search orders into the staged post-campaign histories. The 390 × 844 run uses Chrome touch events. A portrait pilot gets the selected contact’s primary action on the center instrument because the starboard panel falls outside the picture. The 1366 × 768 run operates the starboard panel directly. Review both the action and the changing label after the first fix. For the original history without a lost trailer, omit `--replacement`.
+
 ## Fitted tractor appearance
 
 An operating tractor extends a violet-white filament from the fitted socket. Its center bends at roughly five-metre intervals. Once the tip touches the case, five short arcs follow the contact surface. Rook and the East Dallas salvagers use the same effect. The original client draws eleven arms at once. Additional physical hauls still complete. In the recorded reactor pickup the lit strand remains narrow between the fighter and the cell. Both browser renderers reconstruct the overlapping luminous diamonds and their fading profile procedurally. [Original arm and contact geometry](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/freelancer/Client/cli_tractor_beam.cpp#L89-L279) · [Original line and arc rendering](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/freelancer/Client/win3d_immediate.cpp#L1205-L1517) · [Sinatar’s reactor pickup at 5h 54m 36s](https://archive.org/details/sinatar_Freelancer_2003/Freelancer%20%28PC%29%20-%20Session%202%20-%20Finale%21.mp4?start=21276)

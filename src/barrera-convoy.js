@@ -96,7 +96,8 @@ function borderBriefingBody(){
  const label=(e,text,dx,dy,anchor='start')=>{const [x,y]=xy(e);return '<text x="'+(x+dx)+'" y="'+(y+dy)+'" text-anchor="'+anchor+'">'+esc(text)+'</text>'};
  const line='<polyline fill="none" stroke="#8fe1d6" stroke-width="2" points="'+poly([moon,...rings,border])+'"/>';
  const freight='<polyline fill="none" stroke="#d9ac72" stroke-dasharray="5 4" points="'+poly([border,convoy,...passageSurvey.slice(1).map((_,i)=>passageMark(i+1)),lab])+'"/>';
- return '<article class="leftcard section border-brief"><span class="eyebrow">Concord Security · Mission briefing</span><h2>Research convoy</h2><svg viewBox="0 0 520 260" role="img" aria-label="Trade lane from Copper Reach to border control, then the freight route to Pale Reach"><g fill="#b8eade">'+line+freight+rings.map(e=>dot(e)).join('')+[moon,border,convoy,lab].map(e=>dot(e,5)).join('')+'</g><g fill="#eef8f5" font-size="12">'+label(moon,DisplayNames.text(moon.name),0,-12,'end')+label(border,DisplayNames.text(border.name),-15,-27)+label(lab,DisplayNames.text(lab.name),12,4)+label(convoy,'Carrier rendezvous',0,39)+'</g></svg><p>Join Kade above Copper Reach. Couple to ring 42 and ride all ten rings to border control. Pick up Alder and Iona beyond ring 51, then escort their artifact shipments to Pale Reach.</p><div class="actions">'+button('Continue to launch','borderlaunch','act primary')+button('Return to concourse','dock:concourse','smallBtn')+'</div></article>';
+ const plate=foundryLarchLoss()?'<p>Yard transfer · The new Larch carries plate S42. Iona came over from second watch on the Alder. The yard gave her the old call sign. She asked for the old switch as well.</p>':'';
+ return '<article class="leftcard section border-brief"><span class="eyebrow">Concord Security · Mission briefing</span><h2>Research convoy</h2>'+plate+'<svg viewBox="0 0 520 260" role="img" aria-label="Trade lane from Copper Reach to border control, then the freight route to Pale Reach"><g fill="#b8eade">'+line+freight+rings.map(e=>dot(e)).join('')+[moon,border,convoy,lab].map(e=>dot(e,5)).join('')+'</g><g fill="#eef8f5" font-size="12">'+label(moon,DisplayNames.text(moon.name),0,-12,'end')+label(border,DisplayNames.text(border.name),-15,-27)+label(lab,DisplayNames.text(lab.name),12,4)+label(convoy,'Carrier rendezvous',0,39)+'</g></svg><p>Join Kade above Copper Reach. Couple to ring 42 and ride all ten rings to border control. Pick up Alder and Iona beyond ring 51, then escort their artifact shipments to Pale Reach.</p><div class="actions">'+button('Continue to launch','borderlaunch','act primary')+button('Return to concourse','dock:concourse','smallBtn')+'</div></article>';
 }
 function borderLaneHold(e){
  if(step()?.convoyStop&&p.mission.passage?.stationOrders){
@@ -172,7 +173,7 @@ function buildPassage(){
   const axis=V.sub(passageMark(1).pos,start),yaw=surveyedBorder()?Math.atan2(axis[0],axis[2]):1.4;
   const lead=passageActor('lead','USV Alder · transport leader',33,start.slice(),460,{yardTug:true,cargo:{Artifacts:14,'Optical Chips':12},yaw});
   const wing=surveyedBorder()?mountToWorld(passageWingSlots.wing,start,V.basis(yaw,0),1):V.add(start,[55,20,-90]);
-  passageActor('wing','USV Larch · Iona',32,wing,340,{cargo:{Artifacts:9,'Optical Chips':18},yaw:lead?.yaw??yaw});
+  passageActor('wing',foundryLarchLoss()?'USV Larch · Iona · S42':'USV Larch · Iona',32,wing,340,{cargo:{Artifacts:9,'Optical Chips':18},yaw:lead?.yaw??yaw});
  }
  const kade=passageActor('kade','Nami Kade · convoy escort',6,surveyedBorder()?copperSurveyPoint(2962,36910):V.add(moon.pos,[moon.r+110,40,0]),250,{gunIndex:4,passSlot:2});
  if(kade&&s.kadeRide&&!kade.npcLane){
@@ -530,6 +531,7 @@ function passageDeskBody(){
   p.passageStatement?'':button('Take the crew’s statement','freightdesk:listen','act')+
   (p.passageScanned?button('Countersign the cargo scan','freightdesk:read','act'):'');
  return '<article class="leftcard section"><span class="eyebrow">Freight arrivals · '+esc(speaker)+'</span><h2>The desk copy</h2><p>'+esc(line)+'</p>'+
+  (foundryLarchLoss()?'<p>Registry • S42 · '+(p.passageArrival==='both'?'Received under Iona’s first command.':'No arrival recorded. Forward inquiries to Alder.')+'</p>':'')+
   actions+button('Listen','freightdesk:replay','smallBtn')+'</article>';
 }
 function passageDeskAction(key){

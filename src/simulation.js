@@ -622,7 +622,7 @@ function progressStage(){const m=p.mission,st=step(),d=currentDef();if(!m||!st||
  }
  if(st.convoyStop&&m.passage){delete m.passage.landingRadio;delete m.passage.berthShips;delete m.passage.resumeDock}
  if(st.landingBrief){
-  if(st.landingBrief==='alder'){updateFoundryBounty(true);finishPittsburghCargo()}
+  if(st.landingBrief==='alder'){updateFoundryBounty(true);finishPittsburghCargo();p.foundrySearch=foundrySearchOrders()}
   m.landingBrief=st.landingBrief;
   m.advancePaid=st.installment;
   p.credits+=st.installment;
@@ -1272,6 +1272,7 @@ function scanTarget(){
   if(t.warrantRole==='lead'&&t.kind==='beacon'&&readWarrantLead(t,'relay'))return;
   if(strikeScan(t))return;
  }
+ if(t.foundryWreck){scanFoundryBeacon(t);return}
  if(t.havenSection){inspectHavenSection(t);return}if(t.alborada){if(dist(flight.pos,t.pos)<=t.r+700)inspectAlborada(t);else notify('Approach the colony ship to survey it.');return}if(t.recoveryLog){readRecoveryLog(t);return}if(t.surveyFix){notify('Fly within 1.2 km of the carrier intersection to acquire the buoy.');return}if(t.surveySite){operateSurvey(t);return}if(t.kind==='beacon'||t.kind==='wreck'){interact(t);return}if(hasShipManifest(t)){if(scanShip(t))sound('scan');return}if(dist(t.pos,flight.pos)>700+t.r){notify('Scan range · 700 m');return}sound('scan');if(t.kind==='rock'&&t.ore===0){notify(t.name+' · no recoverable ore');return}if(t.recoveryCase!==undefined&&t.criticalId){observeContact(t,'Seal inspection');notify(recoveryItem(step())+' · archive seal '+t.criticalId+' · bonded locker');save();return}say(t.kind==='enemy'?'Hostile transponder. Shield strength '+Math.ceil(t.shield||0)+'.':t.kind==='traffic'?'Manifest shows '+U.goods[hash(t.name)%U.goods.length].name+'.':t.kind==='rock'?'Mineral seam detected. Break the rock with your guns and tractor the fragments.':t.name+' · transponder authenticated.','Scanner')}
 function hail(){const e=target();if(!e||hailFreightCrew(e)||hailWalkerRig(e)||hailFurnaceWatch(e)||hailBorder(e)||hailArrest(e)||readWarrantLead(e,'hail')||hailStrike(e)||hailCourier(e)||hailBoardEscort(e)||hailRecovery(e))return;if(silentPrison(e)){notify('No response from the prison');return;}const destination=e.kind==='traffic'&&!isHostile(e)&&getE(e.routeDestination);if(destination){const origin=getE(e.routePrevious);say((e.routeWait?'Holding near ':'En route to ')+destination.name+'.'+(origin?' Departed '+origin.name+'.':''),e.name);return}const role=isHostile(e)?(e.faction||localProfile.rival):e.faction||(e.kind==='traffic'?'merchant':'port');say(Voices.line(sys(),role,isHostile(e)?'hostile':'hail',standing(role),Math.floor(simTime/7)),e.name)}
 // Steer the free-flight frame about its own axes. Euler angles are retained

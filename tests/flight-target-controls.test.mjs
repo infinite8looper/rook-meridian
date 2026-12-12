@@ -34,3 +34,20 @@ test('the desktop controls and touch controls clear only the selected return and
  assert.ok(run("!target()&&obj()===escort&&currentManeuver()==='wing'"));
  assert.ok(run("consoleMarkup('Combat').includes('Next hostile')&&consoleMarkup('Nav').includes('Clear target')"));
 });
+
+test('a portrait pilot gets the target action beside Controls with the same scan lock as the side panel',()=>{
+ const run=receiver();
+ run(`globalThis.innerWidth=390;globalThis.innerHeight=844;
+  const fragment=add('wreck','Foundry test · bow',[0,0,350],{r:12,foundryWreck:'USV Rowan',foundryPart:'bow'});
+  focusId=fragment.id;`);
+ assert.match(run("consoleMarkup('',centerSensorCommand())"),/Relay bow fix.*console:Helm/);
+ assert.doesNotMatch(run("centerSensorCommand()"),/disabled/);
+ run("fragment.pos[2]=730");
+ assert.match(run("centerSensorCommand()"),/disabled/);
+ run("flight.pickingContact=true");
+ assert.equal(run('centerSensorCommand()'),'');
+ run("flight.pickingContact=false;globalThis.innerWidth=1366");
+ assert.equal(run('centerSensorCommand()'),'');
+ run("globalThis.innerWidth=390;fragment.dead=true");
+ assert.equal(run('centerSensorCommand()'),'');
+});

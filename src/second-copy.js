@@ -37,6 +37,16 @@ function secondCopyPage(){
    'The clerk lays two strips against the light. The departure half reads LARCH, eighteen optical cases. Nine more punched squares show through from the sheet below.',
    'Alder has written in the margin. “Count the seals, Rook. They made us sign twice.” The two halves carry the same tow permit. Both went to Pale Reach Station in Sunward.'
   ],[['permit','Trace both sets of seals to Pale Reach']]);
+  case 'plates':case 'oldplate':{
+   const fixes=foundryLarchLoss()?.fixes;
+   return page('desk','Pale Reach · register of hulls','Two ships called Larch',[
+    'The clerk turns the book around. “We use the number off the keel. A name can move to a new boat.”',
+    fixes?.bow&&fixes.stern?'F17. Two receipts in my hand, one for each half. I can still draw the line the rescue boat took.':
+     fixes?.bow||fixes?.stern?'F17 is the number I sent from the '+(fixes.bow?'bow':'stern')+' beacon on the Foundry run.':
+     'The first entry ends at Foundry. In the margin of the other someone has written, “First command. Transfer switch from Alder.”',
+    record.step==='oldplate'?'F17 · Struck from service before the crossing. The slip is for a rescue boat. Look for Iona’s signature instead.':'Which book holds the passage permit?'
+   ],[['oldplate','F17 · Yard trailer'],['newplate','S42 · Research carrier']]);
+  }
   case 'drawer':case 'short':case 'bond':return page('desk','Pale Reach · receiving archive','Find the crew’s receipt',[
    'The drawer has three green tabs under the same permit. Only the crew’s copy covers everything carried on the Larch.',
    record.step==='short'?'The eighteen loose cases are here. No seal impressions. Look for the nine extra cases too.':
@@ -124,7 +134,7 @@ function secondCopyAction(key){
   AudioDeck.cue('lamp-switch',key==='yard'?-.5:.5);
  }else if(key==='near')AudioDeck.cue('tow-horn',0);
  else if(key==='finish')AudioDeck.cue('ratchet',0);
- r.step=({call:'signal',civil:'register',permit:'drawer',carry:'yard',yard:'control',far:'control',finish:'done'})[key]||key;
+ r.step=({call:'signal',civil:'register',permit:foundryLarchLoss()?'plates':'drawer',newplate:'drawer',carry:'yard',yard:'control',far:'control',finish:'done'})[key]||key;
  const next=secondCopyPage();
  if(!next)log('The second copy · '+secondCopyOutcome());
  else if(next.stop!==page.stop)log('The second copy · '+copyAddress(next.stop)+' · '+next.title);

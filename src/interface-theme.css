@@ -298,6 +298,11 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 }
 @media(orientation:portrait){
  .deck-center .flight-console[data-open=false]{right:50%;transform:translateX(50%)}
+ .deck-center .flight-console[data-open=false]:has(.console-sensor){display:flex;align-items:stretch;gap:5px;width:88%;justify-content:center}
+ .deck-center .flight-console .console-sensor{color:#bfebda;font-size:19px;min-height:44px;flex:1;max-width:238px;padding:3px 5px}
+ .deck-center .flight-console:has(.console-sensor) .console-open{padding:4px 8px;font-size:18px}
+ .deck-center:has(.console-sensor)>.courier-clock:not([hidden]){bottom:58px}
+ .deck-center:has(>.courier-clock:not([hidden])) .flight-console[data-open=false]:has(.console-sensor){transform:translateX(50%);margin:0}
 }
 
 .console-grid .field-receiver{grid-column:1/-1;display:grid;gap:3px;align-content:start}

@@ -7,24 +7,57 @@ import {parseArgs} from 'node:util';
 import {giveShip} from './staging.mjs';
 import {startChrome,startServer,Tab} from '../menu-walk/browser.mjs';
 
-const {values:{build,out,fly}}=parseArgs({options:{fly:{type:'boolean'},build:{type:'string',default:'dist'},out:{type:'string',default:'dist/review/second-copy'}}});
+const {values:{build,out,fly,replacement}}=parseArgs({options:{replacement:{type:'boolean'},fly:{type:'boolean'},build:{type:'string',default:'dist'},out:{type:'string',default:'dist/review/second-copy'}}});
 const version=(await readFile(path.join(build,'index.html'),'utf8')).match(/rook-meridian\.js\?v=([a-f0-9]+)/)?.[1];
 assert.ok(version,'Use a compiled game build');
 await mkdir(out,{recursive:true});
 const server=await startServer(path.resolve(build),35963);
+// List only frames captured by this run, even if the output folder was used before.
+const shots=new Map();
+const descriptions={
+ rescue:'Foundry rescue beacon',relayed:'The first fix',paired:'The drift line',
+ letter:'The letter on Hearth',envelope:'A number left with the barman',signal:'Orrel checks the duty book',
+ register:'The civilian register at Waystation Nine',transfer:'The two Larch registrations',
+ 'wrong-hull':'The older hull',drawer:'The three tallies',short:'The loose freight alone',
+ receipt:'The crew’s receipt after a cold Continue',yard:'The family’s request',
+ file:'The public correction',seal:'The sealed copy',test:'Instructions at the tow',
+ open:'An early release attempt',isolated:'The return lamp on its own',locked:'Both latches tested',answer:'The signed receipt'
+};
+async function reviewPage(){
+ const ordered=Object.keys(descriptions).filter(name=>shots.has(name)).map(name=>[name,shots.get(name)]);
+ const links=ordered.map(([name])=>'<a href="#'+name+'">'+descriptions[name]+'</a>').join('');
+ const sections=ordered.map(([name,frames])=>'<section id="'+name+'"><h2>'+descriptions[name]+'</h2><div>'+
+  frames.map(({width,file})=>'<figure><figcaption>'+(width===1366?'Both carriers arrived · Service route':'Larch lost · Civilian route')+
+   '</figcaption><a href="'+file+'"><img loading="lazy" alt="'+descriptions[name]+' at '+width+' pixels" src="'+file+'"></a></figure>').join('')+
+  '</div><a href="#top">All scenes ↑</a></section>').join('');
+ await writeFile(path.join(out,'index.html'),`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>The Second Copy · Rook Meridian</title>
+ <style>
+ body{margin:auto;max-width:1540px;padding:3vw;color:#e6f1ef;background:#081319;font:16px/1.55 system-ui}
+ h1,h2{line-height:1.15} header,section{padding:1em 0 2em;border-bottom:1px solid #355051}
+ p{max-width:75ch} nav{display:flex;flex-wrap:wrap;gap:.4em 1.3em} a{color:#a0dcca}
+ div{display:flex;gap:2vw;align-items:flex-start}figure{margin:0;max-width:100%}img{width:auto;max-width:100%;max-height:80vh}
+ figcaption{color:#f3bf7f;margin:.4em 0} @media(max-width:780px){div{display:block}}
+ </style><header id="top">ROOK MERIDIAN · BUILD ${version}<h1>The Second Copy</h1>
+ <p>Chrome captured two pilot histories. ${fly?'The pilot histories and starting equipment were staged. The ship flew the route with accelerated simulation.':'The pilot histories and port arrivals were staged.'} ${replacement?'The first convoy breakup and nearby player position were staged. Each pilot relayed the stern beacon. One also sent the bow fix. Their outcomes differ in Sable Passage.':''}</p>
+ <p>Choose a scene, then open any frame at full resolution. Use the scene title and route when giving feedback.</p>
+ <nav>${links}</nav></header>${sections}</html>`);
+}
 let chrome;
 try{
  chrome=await startChrome(server.port+1,process.env.CHROME_BIN||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome');
  for(const [width,height,both] of [[1366,768,true],[390,844,false]]){
   const tab=await Tab.open(chrome.endpoint,30000),history=[];
   await tab.send('Page.enable');
-  await tab.send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
+  await tab.send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width===390});
+  if(width===390)await tab.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2});
   const ev=s=>tab.evaluate(s);
   const waitHome=()=>tab.waitFor("document.readyState==='complete'&&typeof mode!=='undefined'&&mode==='home'",20000);
   await tab.send('Page.navigate',{url:server.url});await waitHome();
   async function click(action){
    const point=await ev(`(async()=>{
-    const b=document.querySelector('[data-action="${action}"]');
+    const buttons=[...document.querySelectorAll('[data-action="${action}"]')].filter(el=>el.getClientRects().length);
+    const b=buttons.find(el=>el.classList.contains('console-sensor'))||buttons[0];
     if(!b||b.disabled)return;
     b.scrollIntoView({block:'center',behavior:'instant'});
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
@@ -33,14 +66,23 @@ try{
     return [x,y];
    })()`);
    assert.ok(point,'Unreachable button '+action+' at '+width);
-   await tab.clickAt(...point);
+   if(width===390){
+    const [x,y]=point;
+    await tab.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+    await tab.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+   }else await tab.clickAt(...point);
    history.push([action,await ev('[p?.port,p?.secondCopy?.step,lastPortTab]')]);
   }
   const snapshot=async name=>{
+   const file=width+'-'+name+'.png';
+   if(!shots.has(name))shots.set(name,[]);
+   const frames=shots.get(name);
+   if(frames.some(frame=>frame.width===width))return;
+   frames.push({width,file});
    const card=await ev(`document.querySelector('.green-copy')?.getBoundingClientRect().right`);
    if(card)assert.ok(card<=width+1,'card overflow');
    const shot=await tab.send('Page.captureScreenshot',{format:'png'});
-   await writeFile(path.join(out,width+'-'+name+'.png'),Buffer.from(shot.data,'base64'));
+   await writeFile(path.join(out,file),Buffer.from(shot.data,'base64'));
   };
   const travel=async(system,port)=>{
    const report=()=>ev(`[mode,p.system,p.port,flight.portRequest?.kind||flight.sequence?.kind,target()?.name,Math.round(p.hull),flight.autoMode,flight.speed|0,simTime]`);
@@ -88,10 +130,39 @@ try{
    else await ev(`p.system='${system}';p.port='${port}';spawnLocal();stationPage('concourse');save()`);
    await click('dock:bar');
   };
-  const send=async id=>{await click('copydesk:'+id);if(!['yard','far','near'].includes(id))assert.equal(await ev('p.secondCopy.letters.at(-1).key'),id)};
+  const send=async id=>{
+   const step=await ev("p.secondCopy?.step||'letter'");
+   if(!['yard','far'].includes(id)&&Object.hasOwn(descriptions,step))await snapshot(step);
+   await click('copydesk:'+id);
+   if(!['yard','far','near'].includes(id))assert.equal(await ev('p.secondCopy.letters.at(-1).key'),id);
+  };
+  if(replacement){
+   await ev(`p=newPilot('classic');p.foundryReturnSurvey=1;
+    p.mission={source:'story',index:0,step:4,n:0,system:p.system,foundryRevision:6};spawnLocal();enterFlight();
+    const trailer=world.find(e=>e.freightSlot===2);
+    trailer.vel=[0,0,0];igniteFoundryTransport(trailer);advanceFoundryBreakup(trailer,2.5);
+    const stern=world.find(e=>e.foundryPart==='stern');
+    flight.yaw=flight.roll=flight.pitch=flight.speed=flight.throttle=0;
+    flight.pos=V.sub(stern.pos,V.mul(V.basis(0,0)[2],230));flight.vel=[0,0,0];focusId=stern.id;`);
+   await tab.waitFor("document.querySelector('.sensor-primary')?.textContent==='Relay stern fix'",10000);
+   if(width===390)await tab.waitFor("document.querySelector('.console-sensor')?.textContent==='Relay stern fix'",5000);
+   await snapshot('rescue');
+   await click('sensorcmd:KeyO');
+   await tab.waitFor("foundryLarchLoss().fixes?.stern&&document.querySelector('.sensor-primary')?.textContent==='Target bow'",5000);
+   await snapshot('relayed');
+   if(both){
+    await click('sensorcmd:KeyO');
+    await tab.waitFor("target()?.foundryPart==='bow'&&document.querySelector('.sensor-primary')?.textContent==='Relay bow fix'",5000);
+    await click('sensorcmd:KeyO');
+    await tab.waitFor("foundryLarchLoss().fixes.bow&&document.querySelector('.sensor-primary')?.textContent==='Drift line sent'",5000);
+    await snapshot('paired');
+   }
+   await ev('window.rescueOrders=foundrySearchOrders()');
+  }
   await ev(`p=newPilot('classic');Object.assign(p,{chapter:13,pardonGranted:true,orderContact:${both},
     passageArrival:'${both?'both':'leader'}',passageStatement:'${both?'read':'listen'}',wardReply:'iona',mission:null})`);
   await ev("p.visited=['New York','California']; Math.random=seeded('second copy review');spawnLocal()");
+  if(replacement)await ev('p.foundrySearch=rescueOrders');
   if(fly)await giveShip({stage:(fn,...args)=>tab.call(fn,...args)},await ev("U.ships.findIndex(h=>h.registry==='Eagle')"));
   await visit('New York','Manhattan');
   await snapshot('letter');
@@ -102,6 +173,9 @@ try{
   }
   await send('permit');
   await visit('California','Willard Research Station');
+  if(replacement){
+   await snapshot('transfer');await send('oldplate');await snapshot('wrong-hull');await send('newplate');
+  }
   await send('short');await send('crew');
   await tab.send('Page.reload');await waitHome();
   await click('campaigns');await click('slot:classic');await click('dock:bar');
@@ -113,7 +187,8 @@ try{
   assert.equal(await ev('p.secondCopy.step'),'done');
   assert.equal(await ev("availablePortReports().some(item=>item.id==='green-copy')"),both);
   await snapshot('answer');
-  await writeFile(path.join(out,width+'-actions.json'),JSON.stringify({version,width,height,staged:fly?'Pilot history, Eagle and initial berth. Accelerated simulation between inputs.':'Pilot history and docked arrivals',history},null,2));
+  await writeFile(path.join(out,width+'-actions.json'),JSON.stringify({version,width,height,replacement:!!replacement,staged:fly?'Pilot history, Eagle and initial berth. Accelerated simulation between inputs.':'Pilot history and docked arrivals',history},null,2));
   console.log(width,history.length,'actions and reload passed');
  }
+ await reviewPage();
 }finally{await chrome?.close();await server.close()}

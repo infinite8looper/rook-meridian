@@ -69,9 +69,18 @@ function updateFlightPanelControls(){
  }
 }
 function contractCourseLabel(){return borderJob()?'Plot border course':arrestJob()?.variant===2&&p.mission?.arrest?.phase==='contact'?'Plot escape passage':arrestJob()?'Plot custody course':step()?.kind==='boardDisposal'?'Plot disposal course':step()?.kind==='boardWarrant'||step()?.warrantReceipt?'Plot warrant course':p.mission?.trial?(step()?.trialDesk?'Plot return course':'Plot timing grid'):p.mission?.strike?'Plot strike course':p.mission?.courier?'Plot courier course':obj()?.bountyFix?'Plot intercept':'Plot recovery course'}
-function consoleMarkup(page){
+// A portrait seat crops both side screens. Mirror the primary sensor
+// command on the center instrument, using the same target and range lock.
+function centerSensorCommand(){
+ if(innerWidth>=innerHeight||flight.pickingContact)return '';
+ const e=target();
+ if(!sensorVisible(e))return '';
+ const action=sensorAction(e,dist(e.pos,flight.pos));
+ return action?button(action[1],action[0],'console-sensor',e.name,action[2]):'';
+}
+function consoleMarkup(page,command=''){
  if(!page&&flight.pickingContact)return button('Cancel pick','flightcmd:cancelpick','console-open','Cancel windshield contact selection');
- if(!page)return button('Controls','console:Helm','console-open','Open flight controls');
+ if(!page)return command+button('Controls','console:Helm','console-open','Open flight controls');
  const tabs=Object.keys(consolePages).map(name=>'<button type="button" data-action="console:'+name+'" aria-pressed="'+(page===name||['Target','Returns'].includes(page)&&name==='Ship'||['Receiver','Timing'].includes(page)&&name==='Nav')+'">'+name+'</button>').join('');
  let controls='';
  if(page==='Helm')controls='<label class="console-power">Throttle <input type="range" min="0" max="100" data-helm-throttle aria-label="Flight console throttle"><output></output></label>';
@@ -156,6 +165,8 @@ function updateFlightConsole(){
  if(flight.consolePage==='Timing'&&!p.mission?.trial)flight.consolePage='Nav';
  const page=flight.consolePage||'',survey=p.mission?.fieldSurvey;
  let signature=page||(flight.pickingContact?'pickcontact':'');
+ const command=!page&&host.parentElement?.classList.contains('deck-center')?centerSensorCommand():'';
+ if(command)signature+='/'+command;
  if(page==='Ship')signature+='/'+foldedFlightPanels();
  if(page==='Returns'){signature+='/'+!!inspectionReceiver()+'/'+(flight.sensorBand==='Loot');if(flight.sensorBand==='Watch'&&!inspectionReceiver())flight.sensorBand='Important'}
  if(page==='Target')signature+='/'+(sensorVisible(target())?target().id:'');
@@ -164,7 +175,7 @@ function updateFlightConsole(){
  if(page==='Receiver')signature+=[p.system,p.mission.step,!!survey.acquired,Object.keys(survey.readings)].join('/');
 
  if(host._page!==signature){
-  host._page=signature;host.dataset.open=String(!!page);host.innerHTML=consoleMarkup(page);if(page==='Helm')updateTouchControls();
+  host._page=signature;host.dataset.open=String(!!page);host.innerHTML=consoleMarkup(page,command);if(page==='Helm')updateTouchControls();
  }
  if(!page)return;
  if(page==='Returns'){updateLiveReturns(host);return}

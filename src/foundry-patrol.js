@@ -24,6 +24,23 @@ function wardOnPad() {
     && p.mission.index === 0 && p.mission.landingBrief === 'alder';
 }
 
+function foundrySearchOrders(){
+ const lost=foundryFreighters.slice(1).map(e=>e.name).filter(name=>
+  p.foundryWrecks?.[name]||p.mission?.foundryMissing?.includes(name));
+ return Object.fromEntries(lost.map(name=>[name,{...p.foundryWrecks?.[name]?.fixes}]));
+}
+function foundryRescueNote(){
+ const orders=p.foundrySearch??foundrySearchOrders();
+ if(!Object.keys(orders).length)return '';
+ const slips=Object.entries(orders).map(([name,fixes])=>{
+  if(fixes?.bow&&fixes.stern)return name+' · both beacons. The rescue boat is following the line you gave them.';
+  if(fixes?.bow||fixes?.stern)return name+' · the boat has your '+(fixes.bow?'bow':'stern')+' fix. They’re sweeping for the other half.';
+  return name+' · last position only. A boat answers on the yard channel.';
+ });
+ return '<p>Iona comes down the Alder’s ramp with the second watch. She waits at the rescue desk while the dispatcher reads back the search orders.</p>'+
+  slips.map(s=>'<p>'+esc(s)+'</p>').join('');
+}
+
 function wardBriefingBody() {
   const reply = Object.hasOwn(wardReplies, p.wardReply) && wardReplies[p.wardReply];
   const response = reply
@@ -31,7 +48,7 @@ function wardBriefingBody() {
     : '<div class="actions">' + Object.entries(wardReplies).map(([id, line]) => button(line.label, 'wardreply:' + id)).join('') + '</div>';
   return '<article class="leftcard"><span class="eyebrow">Landing pad · USV Alder</span><h2>Freight money</h2>' +
     '<p>The captain counts the sealed freight cases as they come off the ramp. Ward gives her a receipt. She tears the patrol insignia off the top before she signs.</p>' +
-    (p.mission?.foundryMissing?.length?'<p>Iona hands the rescue dispatcher a slip marked '+p.mission.foundryMissing.map(esc).join(' and ')+'. He reads the coordinates back. She waits until a boat answers before she goes back to the ramp.</p>':'')+
+    foundryRescueNote()+
     '<p><b>Captain</b> “We said one trip, Ellis. Next week this is a flour boat again.”</p>' +
     '<p><b>Rook</b> “She knew they’d come. You paid her to draw them out?”</p>' +
     '<p><b>Ward</b> “Someone’s been selling convoy schedules. Only three desks got this one. The Alder gets her hazard pay and you get yours.”</p>' +
