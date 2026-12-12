@@ -143,6 +143,9 @@ function snapshotBounty(){
 }
 function combatShipSnapshot(e){
  const data=npcDriveSnapshot(e);
+ if(e.perimeterWatch){
+  data.batteries=e.batteries;data.batteryReload=e.batteryReload;data.batteryTube=e.batteryTube;
+ }
  if(e.mountAim&&(Models.names[e.model]==='Armored Transport'||e.weaponBank?.company))data.mountAim=e.mountAim;
  for(const key of ['model','pos','vel','yaw','pitch','roll','health','maxHealth','shield','hullBirth','damageId','damageContributors','zoneExposure','gunIndex','fire','t0','slow','pass','cmStock','cmCooldown','disruptorStock','rackFeed','weaponBank','fittingHealth','scanned','scanReport']){
   if(e[key]!==undefined)data[key]=e[key];
@@ -216,7 +219,14 @@ function spawnBountyWing(st,s,group=s.relief?'reserve':'first'){
   if(formed&&s.relief&&!later&&!saved)continue;
   const slot=i-first,pos=V.add(anchor,formed?terminalFighterSeat(slot):[(slot%2?1:-1)*(125+135*slot),80*slot,110*slot]);
   const e=makeEnemy(pos,true,i,st.terminalTargets?.[i]||{enemyName:prefix+' '+(i+1),model:saved?.model});
-  if(i===0&&e.structure&&p.mission.def.patrolCall?.mail){
+  if(i===0&&e.structure&&st.perimeterWatch&&!p.mission.def.patrolCall?.mail){
+   const level=p.mission.def.difficultyLevel;
+   Object.assign(e,{perimeterWatch:true,foundryBattery:true,yardBattery:true,
+    scale:15,r:30,yaw:seeded(p.mission.def.bountySeed+'/perimeter')()*Math.PI*2,vesselClass:'Perimeter platform',
+    gunIndex:U.guns.findIndex(g=>g.registry==='Liberty platform turret')});
+   e.maxHealth=e.health=Math.round(e.health*clamp(1.25+level*.08,2,2.65));
+   e.shield=Math.round(e.shield*3);
+  }else if(i===0&&e.structure&&p.mission.def.patrolCall?.mail){
    e.sortingOffice=true;
    e.vesselClass='Converted sorting office';
    // The two reinforced decks take longer to clear than the free-standing

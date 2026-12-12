@@ -92,7 +92,10 @@ test('a fitted weapons platform holds its published coordinates through combat a
  signPosting(posting);flight.pos=obj().pos.slice();updateBounty(.03);
  const platform=()=>world.find(e=>e.bountySlot===0&&!e.dead),at=platform().pos.slice();
  for(let i=0;i<4;i++)updateLocalWorld(.03);platform().shield=0;hurt(platform(),4,4,"laser",false);
- const damaged=platform().health;save();doAction('slot:free');`);
+ const damaged=platform().health;
+ const watchState=()=>JSON.stringify([platform().batteries,platform().batteryReload,platform().batteryTube]);
+ const angles=watchState();save();doAction('slot:free');`);
+ assert.ok(run("platform().perimeterWatch&&hasStrikeGeometry(platform())&&platform().batteries.length===4&&angles===watchState()"));
  assert.ok(run("platform().structure&&platform().faction===posting.job.targetFaction&&dist(platform().pos,at)===0&&platform().health===damaged"));
  run(`const globe=world.find(e=>e.name==='Crete'),chartCenter=chartJumpHolePoint(posting.job.terminalZone.pos);
  if(dist(chartCenter,globe.pos)<=globe.r+1500||dist(at,globe.pos)<=globe.r+1000||dist(at,chartCenter)>1000)throw Error('Unplayable encounter fix');

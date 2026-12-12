@@ -204,9 +204,13 @@ function terminalOffer(plan,usedZones,search){
    def.backup=true;
   }
   steps=[stage];def.bountySeed=key;
+  // Stamp the fit on the signed order. Existing pilots keep the installation
+  // they originally saw, even when they resume with a damaged platform.
+  if(platform&&def.difficultyLevel>=12)stage.perimeterWatch=true;
   kind=platform?'Installation strike':'Combat patrol';
   title=platform?'Silence the weapons platform':'Intercept the hostile flight';
   brief=platform?'Follow the nav fix and destroy the '+targetFaction+' weapons platform.':'A '+targetFaction+' flight is operating in '+DisplayNames.text(system)+'. Fly to the marked sector and destroy the assigned ships.';
+  if(stage.perimeterWatch)brief+=' The watch reports two rotating carriages above the deck and two below.';
  }else if(type==='leader'){
   steps=warrantSteps(Math.floor(roll()*2),origin,issuer,system,key);
   kind='Assassination';title='Warrant for '+steps[0].commander;
