@@ -16,7 +16,11 @@ node scripts/play/open-space-audit.mjs --from /path/to/after-watch-keep.json > /
 
 The audit retries refusals with one operator’s standing set to neutral in the test copy. At Northwake, Lens Reach, Rift-5 and Hollow Crown, both pilots gained access in this control. The Waylark also gained access to Westward Isles. These are still places to fly with earned standing. There are two story-specific port differences. The Quill expedition accounts for Bellwether Mine in Greenwater. The Night Ferry remains in Choir Verge after the evacuation.
 
-A direct arrival in Hollow Dusk misses the passage population. In a separate simulation the crossing from Veil-19 brought up ten ships, all retained after Continue. Cross again via the ordinary hole into Choir Verge. The ring, planet, plasma bank and glass field should now agree across pilots. The field leaves a 700 m opening around both that passage and Order Anchorage. The old release was inside the computed radius of a rock. The revised simulation measured 524 m to the nearest surface. This check used the passage handler, with an [automated save and clearance check](../tests/choir-verge-geography.test.mjs). The complete journey from Hearth still needs a live flight.
+A direct arrival in Hollow Dusk misses the passage population. In a separate simulation the crossing from Veil-19 brought up ten ships, all retained after Continue. Cross again via the ordinary hole into Choir Verge. The ring, planet, plasma bank and glass field should now agree across pilots. The field leaves a 700 m opening around both that passage and Order Anchorage. The old release was inside the computed radius of a rock. The revised simulation measured 524 m to the nearest surface. This check used the passage handler, with an [automated save and clearance check](../tests/choir-verge-geography.test.mjs). The [browser crossing](../scripts/play/choir-verge.mjs) starts the Waylark at the inbound Hollow Dusk hole with the next bearing known. Use the local chart to cross 13.5 km, jump, set a course for Juniper, then save and resume during the 24.6 km approach. The pilot reached the concourse in 279 seconds. Hull fell from 100 to 67.7 in Hollow Dusk, then held through arrival, Continue and landing. The complete journey from Hearth still needs a live flight.
+
+```sh
+node scripts/play-driver.mjs --scenario scripts/play/choir-verge.mjs --max-seconds 850 --output /tmp/rook-choir
+```
 
 ## Sable Watch in the Hearth badlands
 
