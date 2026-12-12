@@ -75,6 +75,10 @@ export default async function silverAnchor(play){
   await go('Sinking Fund',false,true);
   const manifest=await read('p.cargo');
   await play.shot('reader');
+  if(process.env.WATCH_TOUCH==='1')assert.ok(await read(`(()=>{
+   const a=document.querySelector('.deck-notice'),b=document.querySelector('.console-sensor');
+   return !!b&&(!a?.textContent||a.getBoundingClientRect().bottom<=b.getBoundingClientRect().top)
+  })()`),'Notice covers the scan control');
   if(process.env.WATCH_TOUCH==='1'){
    const button='.console-sensor[data-action="sensorcmd:KeyO"]';
    await play.waitFor(`!!document.querySelector('${button}:enabled')`);
@@ -88,6 +92,14 @@ export default async function silverAnchor(play){
   assert.ok(await read(`!p.localDiscoveries[locationKey(breakfastWreck())].bearingOnly&&
    !!p.notebook[JSON.stringify(['wreck',['Cortez','Sinking Fund']])]`));
   await play.shot('reloaded');
+ }
+ if(await read("p.anchorBreakfast==='slip'&&mode==='flight'")){
+  await ready();
+  await click('console:Helm');await click('console:Nav');await click('console:Cart');
+  await play.shot('front');
+  await click('breakfast:turn');await play.shot('reverse');
+  assert.ok(await read('p.cartRead'));
+  await click('console:close');
  }
  if(await read("p.system==='Cortez'"))await go('California',true);
  if(await read("p.system==='California'"))await go('New York',true);

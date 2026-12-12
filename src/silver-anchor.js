@@ -28,7 +28,8 @@ function breakfastBody(tab){
  ],button('Take the cart’s bearing','breakfast:fix','act primary'));
  if(desk==='deliver')return note('Ilan Tavel · Left luggage','The sixth place',[
   '“Dima said you’d be coming.” He takes the slip by the edges. Five names down one side. A thumbprint on the other.',
-  'He turns it over. “One for the man who brings the cart.” He reads the line a second time, much more quietly.',
+  p.cartRead?'I ask about the salt. “Doctor told me to give it up. I thought the cook was the only one I’d told.” He smooths the paper against his sleeve.':
+   'He turns it over. “One for the man who brings the cart.” He reads the line a second time, much more quietly.',
   '“We ate on the ramp. I told Dima I’d had breakfast with the captain and she never believed me. Could we send her that side?”'
  ],button('Send Dima the handwritten side','breakfast:send','act primary')+button('Give him the slip to post himself','breakfast:post','act'));
  const returned=['send','post'].includes(p.anchorBreakfast);
@@ -44,7 +45,7 @@ function breakfastBody(tab){
 }
 function breakfastNote(){
  return ({fix:'Dima gave me the last breakfast delivery fix. Plot Sinking Fund in Solstice and scan the wreck within 700 m. Use Read breakfast slip or press O. The freight can stay where it is.',
-  slip:'I copied the breakfast slip off the cart reader on Sinking Fund. Five names and a sixth order on the back. Find Dima’s father at the Hearth arrivals bar.',
+  slip:'I copied the breakfast slip off the cart reader on Sinking Fund. Five names and a sixth order on the back. '+(p.cartRead?'They knew how he took his eggs.':'Turn it over in Controls › Nav › Cart slip.')+' Find Dima’s father at the Hearth arrivals bar.',
   send:'I sent Dima the back of the slip. The captain ordered a sixth breakfast for the man who brought the cart. I kept the passenger names off the wire.',
   post:'I gave Ilan Tavel the slip to send to his daughter himself. He went looking for an envelope big enough to hold a menu.'})[p.anchorBreakfast];
 }
@@ -52,7 +53,27 @@ function breakfastLog(){
  const note=breakfastPilot()&&breakfastNote();
  return note?'<section class="section"><h2>Breakfast for six</h2><p>'+esc(note)+'</p></section>':'';
 }
+function cartReaderAvailable(){
+ return p.anchorBreakfast==='slip'&&breakfastPilot();
+}
+function cartReader(){
+ if(!cartReaderAvailable())return '';
+ const back=flight.cartReverse;
+ return '<section class="larch-reader cart-reader"><header>Silver Anchor · cart 08</header>'+
+  '<output aria-live="polite">'+(back?
+   '<i>One for the man who brings the cart. No salt on his eggs.</i>':
+   'SINKING FUND · 05:40<br>LIN / ITO / ROA / TEY / ORR<br>5 × ramp breakfast')+'</output>'+
+  '<div class="larch-keys">'+button(back?'Front':'Turn over','breakfast:turn')+
+  button('Close','console:close')+'</div></section>';
+}
 function breakfastAction(key){
+ if(key==='turn'&&mode==='flight'&&flight.consolePage==='Cart'&&cartReaderAvailable()){
+  flight.cartReverse=!flight.cartReverse;
+  if(flight.cartReverse&&!p.cartRead){
+   p.cartRead=true;log('The back of the slip says no salt on his eggs. They knew him.');save();
+  }
+  updateFlightConsole();return;
+ }
  if(mode!=='station'||lastPortTab!=='bar')return;
  const desk=breakfastDesk();
  if(desk==='offer'&&key==='fix'){
@@ -74,5 +95,5 @@ function scanBreakfastSlip(wreck){
  }
  rememberLocation(wreck);observeContact(wreck,'Cart reader');
  p.anchorBreakfast='slip';log(breakfastNote());
- sound('scan');notify('Breakfast slip copied · deliver at the Hearth arrivals bar',6000);save();return true;
+ sound('scan');notify('Breakfast slip copied · Controls › Nav › Cart slip',6000);save();return true;
 }

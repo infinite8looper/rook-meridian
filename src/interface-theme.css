@@ -398,11 +398,15 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  .deck-center .flight-console[data-open=false]:has(.console-sensor){display:flex;align-items:stretch;gap:5px;width:88%;justify-content:center}
  .deck-center .flight-console .console-sensor{color:#bfebda;font-size:19px;min-height:44px;flex:1;max-width:238px;padding:3px 5px}
  .deck-center .flight-console:has(.console-sensor) .console-open{padding:4px 8px;font-size:18px}
- .deck-center:has(.console-sensor)>.courier-clock:not([hidden]){bottom:58px}
+ .deck-center:has(.console-sensor)>.deck-notice:not(:empty){bottom:calc(max(44px,var(--deck-touch,44px)) + 8px)}
+ .deck-center:has(.console-sensor)>.courier-clock:not([hidden]){bottom:calc(max(44px,var(--deck-touch,44px)) + 14px)}
+ .deck-center:has(.courier-clock:not([hidden]))>.deck-notice:not(:empty){inset:0 0 auto}
  .deck-center:has(>.courier-clock:not([hidden])) .flight-console[data-open=false]:has(.console-sensor){transform:translateX(50%);margin:0}
 }
 
 .larch-reader{grid-column:1/-1;display:grid;gap:5px;font-size:15px}
+.cart-reader output{display:block;min-height:4.25em;background:#162221;color:#efe2ba;border-block:1px dashed #907e5c;padding:.35em .6em;line-height:1.32}
+.cart-reader i{font:italic 1.1em/1.3 Georgia,serif}
 .larch-reader header{letter-spacing:.08em;text-transform:uppercase;color:#e7c98f}
 .larch-paper{display:grid;grid-template-columns:25% 1fr;gap:11px 4px;align-items:center;background:#041215;padding:7px}
 .larch-paper div{position:relative;display:grid;grid-template-columns:repeat(9,1fr);width:69.23%;margin:auto;background:#35645e;transform:translateX(calc(var(--shift,0)*100% / 9))}
@@ -779,7 +783,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 @media(pointer:coarse){
  .deck-center:has(.flight-console[data-open=true]){overflow:visible;z-index:5}
  .deck-center .flight-console[data-open=true]{top:auto;min-height:100%;max-height:max(100%,var(--deck-room,100%));border:1px solid #50716d;box-shadow:0 -5px 16px #0009}
- .deck-center .flight-console nav button,.deck-center .console-grid>button,.deck-center .console-mount button{min-height:var(--deck-touch,36px)}
+ .deck-center .flight-console nav button,.deck-center .console-grid>button,.deck-center .console-mount button,.deck-center .larch-keys button,.deck-center .flight-console .console-sensor{min-height:var(--deck-touch,36px)}
  .deck-center .console-grid{flex:0 1 auto}
  .deck-center .console-grid:has(.console-returns){flex:1 1 auto}
 }

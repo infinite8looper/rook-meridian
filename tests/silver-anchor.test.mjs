@@ -79,3 +79,21 @@ test('the portrait sensor can still read the cart on a stripped hull',()=>{
  assert.equal(run('p.anchorBreakfast'),'slip');
  assert.match(run('centerSensorCommand()'),/tractortarget.*disabled/);
 });
+
+test('turning over the slip adds a question for Ilan without cancelling the route',()=>{
+ const run=start();
+ run("bar();choice('fix');launch();finishApproach();doAction('console:Cart');choice('turn')");
+ assert.ok(run("!p.cartRead&&flight.consolePage!=='Cart'"));
+ run("approach(590);scanTarget();maneuver('dock',laneRoutePort('Curacao'))");
+ assert.match(run("consoleMarkup('Nav')"),/Cart slip/);
+ run("doAction('console:Cart')");
+ assert.match(run('cartReader()'),/5 × ramp breakfast/);
+ run("choice('turn')");
+ assert.match(run("cartReader()"),/No salt/);
+ run("choice('turn');doAction('console:close');save();resume()");
+ assert.ok(run("p.cartRead&&flight.autoMode==='dock'&&p.anchorBreakfast==='slip'"));
+ run("home();bar()");
+ assert.match(run('ui.innerHTML'),/I ask about the salt/);
+ run("choice('post')");
+ assert.ok(run("!cartReaderAvailable()"));
+});

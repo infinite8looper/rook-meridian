@@ -87,7 +87,7 @@ function centerSensorCommand(){
 function consoleMarkup(page,command=''){
  if(!page&&flight.pickingContact)return button('Cancel pick','flightcmd:cancelpick','console-open','Cancel windshield contact selection');
  if(!page)return command+button('Controls','console:Helm','console-open','Open flight controls');
- const tabs=Object.keys(consolePages).map(name=>'<button type="button" data-action="console:'+name+'" aria-pressed="'+(page===name||['Target','Returns'].includes(page)&&name==='Ship'||['Receiver','Timing','Larch'].includes(page)&&name==='Nav')+'">'+name+'</button>').join('');
+ const tabs=Object.keys(consolePages).map(name=>'<button type="button" data-action="console:'+name+'" aria-pressed="'+(page===name||['Target','Returns'].includes(page)&&name==='Ship'||['Receiver','Timing','Larch','Cart'].includes(page)&&name==='Nav')+'">'+name+'</button>').join('');
  let controls='';
  if(page==='Helm')controls='<label class="console-power">Throttle <input type="range" min="0" max="100" data-helm-throttle aria-label="Flight console throttle"><output></output></label>';
  if(page==='Returns'){
@@ -103,11 +103,13 @@ function consoleMarkup(page,command=''){
   controls='<section class="console-target">'+(visible?statusFrame(true):'')+'<div><b>'+esc(visible?e.name:'No contact selected')+'</b><small class="console-target-range"></small>'+(visible?targetFittingControls(true):'')+button('Contacts','console:Returns')+(visible?consoleControl('Scan','KeyO')+(isFlightVessel(e)||hasFixedBerth(e)?consoleControl('Hail','KeyP'):'')+(['salvage','wreck'].includes(e.kind)?consoleControl('Tractor','tractorone'):'')+button('Target status','status:'+e.id):'')+'</div></section>';
  }else if(page==='Timing')controls=trialInstrumentHTML();
  else if(page==='Receiver')controls=surveyReceiverHTML();
+ else if(page==='Cart')controls=cartReader();
  else if(page==='Larch')controls=larchReader();
  else if(page==='Mounts'){
   controls+=weaponMounts().map(m=>'<div class="console-mount"><span>'+esc(m.label+' · '+U.guns[m.index].name)+'</span>'+
    consoleControl('Armed','bank/'+m.key)+consoleControl('Fire','mount/'+m.key,true)+'</div>').join('')||'<span>No weapons fitted</span>';
  }else controls+=consolePages[page].map(args=>consoleControl(...args)).join('');
+ if(page==='Nav'&&cartReaderAvailable())controls=button('Cart slip','console:Cart','receiver-open')+controls;
  if(page==='Nav'&&larchReaderAvailable())controls=button('Larch tally','console:Larch','receiver-open')+controls;
  if(page==='Ship')controls+=button('Sensor returns','console:Returns')+button('Target schematic','console:Target')+flightPanelSwitch('target')+flightPanelSwitch('status');
  if(page==='Nav'&&['shadow','listen'].includes(p.mission?.border?.phase))controls+=button(flight.autoMode==='trail'?'Release trail':'Trail at 900 m','flightcmd:trail','receiver-open');
@@ -120,7 +122,7 @@ function consoleMarkup(page,command=''){
  return '<nav aria-label="Flight control pages">'+tabs+button('Close','console:close','console-close','Close flight controls')+'</nav><div class="console-grid">'+controls+'</div>';
 }
 function setConsolePage(page){
- if(mode!=='flight'||page!=='close'&&!['Target','Returns'].includes(page)&&!(page==='Larch'&&larchReaderAvailable())&&!(page==='Timing'&&p.mission?.trial)&&!(page==='Receiver'&&p.mission?.fieldSurvey)&&!Object.hasOwn(consolePages,page))return;
+ if(mode!=='flight'||page!=='close'&&!['Target','Returns'].includes(page)&&!(page==='Cart'&&cartReaderAvailable())&&!(page==='Larch'&&larchReaderAvailable())&&!(page==='Timing'&&p.mission?.trial)&&!(page==='Receiver'&&p.mission?.fieldSurvey)&&!Object.hasOwn(consolePages,page))return;
  if(p.mission?.customs)delete p.mission.customs.autoReceiver;
  releaseConsole();flight.consolePage=page==='close'?null:page;
  updateFlightConsole();
@@ -171,6 +173,7 @@ function fireConsoleTriggers(){
 }
 function updateFlightConsole(){
  const host=ui.querySelector('.flight-console');if(!host||!host.isConnected)return;
+ if(flight.consolePage==='Cart'&&!cartReaderAvailable())flight.consolePage='Nav';
  if(flight.consolePage==='Larch'&&!larchReaderAvailable())flight.consolePage='Nav';
  if(flight.consolePage==='Receiver'&&!p.mission?.fieldSurvey)flight.consolePage='Nav';
  if(flight.consolePage==='Timing'&&!p.mission?.trial)flight.consolePage='Nav';
@@ -179,6 +182,8 @@ function updateFlightConsole(){
  const command=!page&&host.parentElement?.classList.contains('deck-center')?centerSensorCommand():'';
  if(command)signature+='/'+command;
  if(page==='Ship')signature+='/'+foldedFlightPanels();
+ if(page==='Cart')signature+='/'+!!flight.cartReverse;
+ if(page==='Nav'&&cartReaderAvailable())signature+='/cart';
  if(page==='Larch')signature+=[p.secondCopy.channel,larchOffset(p.secondCopy),!!p.secondCopy.missed,!!p.secondCopy.matched].join('/');
  if(page==='Nav'&&larchReaderAvailable())signature+='/larch';
  if(page==='Nav'&&lifeboatReceiver())signature+='/lifeboat';
@@ -201,7 +206,7 @@ function updateFlightConsole(){
   }
   return;
  }
- if(page==='Larch')return;
+ if(page==='Larch'||page==='Cart')return;
  if(page==='Timing'){updateTrialInstrument(host);return}
  if(page==='Receiver'){
   updateSurveyReceiver(host);return;
