@@ -1884,6 +1884,11 @@
       // Stand the two guide rails outside the moving roof and its runners.
       const guide=-59+side*10;
       post([guide,-85,20],[guide,99,20],.49,titanium,10);
+      // Endless rope behind the cage, with the return strand inboard
+      // of the rear girder. The clamps ride on the forward strand.
+      const xRope=-59+side*5.6;
+      for(const z of [12.45,9.65])post([xRope,-83,z],[xRope,99,z],.18,brass);
+      for(const y of [-82,98])post([xRope-.5,y,11.05],[xRope+.5,y,11.05],1.4,iron,20);
       for(let y=-82;y<=98;y+=18)box(m,[guide+side*4.5,y,20],[9,.86,.84],steel);
       for(const z of [12,28]){
         post([guide,101,z],[guide,106,z],3.1,dark,16);
@@ -1896,10 +1901,10 @@
     box(m,[-59,101,22],[46,5,31],steel);
     // Project the dispatch booth past the two lattice uprights. Keep its
     // sightline down the shaft clear even when the cage is at the sump.
-    box(m,[-38,45,79],[64,2,9],steel);
+    box(m,[-38,45,82],[64,2,9],steel);
     box(m,[-10,45,56],[9,2,54],steel);
     for(const z of [40,60,76])post([-10,44,z],[-5,1,32],1.4,titanium);
-    for(const x of [-64,-46,-28])post([x,44,80],[x+16,12,31],1.2,steel);
+    for(const x of [-46,-28])post([x,44,80],[x+16,12,31],1.2,steel);
     box(m,[-61,45,84],[20,1.5,13],steel);box(m,[-61,62,84],[21,1.8,14],paint);
     box(m,[-61,53,90],[20,16,1],siding);
     for(const x of [-70,-52])for(const z of [78,89])post([x,45,z],[x,62,z],.55,titanium);
@@ -1933,6 +1938,7 @@
       box(m,[s*7.1,0,0],[.54,5.8,9],paint);
       for(let i=-2;i<=2;i++)box(m,[s*7.52,.2,i*1.6],[.43,5.5,.45],trim);
       box(m,[s*6,7.26,0],[.46,.49,11],ice,.72);
+      for(const y of [-5,5])box(m,[s*5.6,y,-6.83],[1.2,1.3,1.05],trim);
     }
     for(let k=-3;k<=3;k++)box(m,[k*1.38,7.16,0],[.82,.32,10],steel);
     return m;

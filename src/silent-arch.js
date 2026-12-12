@@ -48,7 +48,13 @@ function placeSilentArch(){
   add('rock','Silver Spire gun footing',V.add(pos,[0,-29,0]),{anchored:true,hp:Infinity,model:11+i,r:35,scale:35,yaw:i,spin:0,ore:1,good:'Scrap Metal'});
  }
 }
-function silverLiftHeight(t){return p.mission?.expeditionState?.silverFlight?.liftHeight??(8+81*Math.sin(t*.037))}
+const silverDeskEye=[-61,54,80];
+function silverLiftHeight(t){
+ // Six seconds to transfer a load at each end. Start at mid-travel.
+ const phase=(t+24)%84;
+ const travel=phase<6?0:phase<42?smoothStep((phase-6)/36):phase<48?1:1-smoothStep((phase-48)/36);
+ return p.mission?.expeditionState?.silverFlight?.liftHeight??(-73+162*travel);
+}
 function visitSilverSpire(port,r,basis,t=worldClock){
  r.mesh('silver-outcrop',Landmarks.silverOutcrop,port.pos,1,basis,16);
  r.mesh('silver-lift-works',Landmarks.silverLiftWorks,port.pos,1,basis,17);
@@ -164,9 +170,15 @@ function updateSilverApproach(s,dt){
   r.marked=true;queueFlightOrders(r,'silverLead');archPhase('refuge');
  }
  if(r.marked&&!r.half&&range<9000){r.half=true;queueFlightOrders(r,'silverWires','silverQuiet');save()}
- if(r.half&&!r.near&&range<5000){r.near=true;r.liftHeight=8+81*Math.sin(worldClock*.037);queueFlightOrders(r,...spireFlightCalls.slice(6,11));save()}
+ if(r.half&&!r.near&&range<5000){r.near=true;r.liftHeight=silverLiftHeight(worldClock);queueFlightOrders(r,...spireFlightCalls.slice(6,11));save()}
  if(r.half&&!r.inside&&range<1500){r.inside=true;selectExpedition();save()}
- if(r.liftHeight!=null)r.liftHeight=Math.min(89,r.liftHeight+dt*7);
+ if(r.liftHeight!=null){
+  // The relief crew calls the lift up and parks it. Save the speed too,
+  // so a reload near the headgear doesn't restart at full travel speed.
+  const gap=Math.max(0,89-r.liftHeight);
+  r.liftSpeed=Math.min(7,(r.liftSpeed||0)+dt*2,Math.sqrt(4*gap));
+  r.liftHeight+=Math.min(gap,r.liftSpeed*dt);
+ }
  updateSilverPatrols(s,dt);
  if(!r.joined&&(!r.battle||r.inside)&&r.heard.includes('silverChart')){
   r.joined=true;queueFlightOrders(r,'silverPlan','silverBore');archPhase('approach');
@@ -192,7 +204,7 @@ function showSilverWindow(view){
 }
 function renderSilverWindow(){
  const port=laneRoutePort('Ryuku Base'),basis=V.basis(port.yaw,port.pitch,port.roll),at=v=>mountToWorld(v,port.pos,basis,1);
- const lift=lastPortTab==='silverWindow-lift',eye=at(lift?[-61,54,80]:[-43,9,-61]);
+ const lift=lastPortTab==='silverWindow-lift',eye=at(lift?silverDeskEye:[-43,9,-61]);
  const height=silverLiftHeight(worldClock);
  const aim=at(lift?[-59,height,20]:[8,1,-112]);
  renderWorld(lookAt(eye,aim,1.17,basis[1]),true);
