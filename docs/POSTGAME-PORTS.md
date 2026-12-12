@@ -12,6 +12,12 @@ Regenerate the table with a completed pilot export between jobs. The save stays 
 node scripts/play/open-space-audit.mjs --from /path/to/after-watch-keep.json > /tmp/rook-open-space.md
 ```
 
+### Investigating the differences
+
+The audit retries refusals with one operator’s standing set to neutral in the test copy. At Northwake, Lens Reach, Rift-5 and Hollow Crown, both pilots gained access in this control. The Waylark also gained access to Westward Isles. These are still places to fly with earned standing. There are two story-specific port differences. The Quill expedition accounts for Bellwether Mine in Greenwater. The Night Ferry remains in Choir Verge after the evacuation.
+
+A direct arrival in Hollow Dusk misses the passage population. In a separate simulation the crossing from Veil-19 brought up ten ships, all retained after Continue. Cross again via the ordinary hole into Choir Verge. The ring, planet, plasma bank and glass field should now agree across pilots. The field leaves a 700 m opening around both that passage and Order Anchorage. The old release was inside the computed radius of a rock. The revised simulation measured 524 m to the nearest surface. This check used the passage handler, with an [automated save and clearance check](../tests/choir-verge-geography.test.mjs). The complete journey from Hearth still needs a live flight.
+
 ## Sable Watch in the Hearth badlands
 
 Three lost Breakwaters lie 500 metres apart in height in a 1.2 km radiation pocket. Each hull has its own chart bearing and a notebook entry with Rook’s inspection. The engines, canopy, port wing and spoiler have torn away. Two Writ Mk III guns remain on the fuselage and one on the starboard wing. Fire on the hull to free all three. Shift+B takes the selected gun and B collects the loose cases in range. An airborne pilot on the earlier chart first encounters the site after landing or returning to the system. [Current in-game cockpit view](https://infinite8looper.github.io/rook-meridian/previews/sable-watch-salvage.webp) · [Original positions and radiation pocket](https://github.com/Makeshift/freelancer_binis/blob/777221c0/fl_release/DATA/UNIVERSE/SYSTEMS/LI01/li01.ini#L11118-L11156)

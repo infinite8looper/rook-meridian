@@ -64,7 +64,7 @@ Each probe starts a fresh in-memory copy of the saved campaign or Free Flight an
 | Drift-29 | 4/4 | ○ Drift-23, ○ Drift-31, Azure Coast, Drift-31 | 4/9 · 17 | Free Settlers, Hoshin Combine, Independent, Prism Instruments | 0/0 | 5/0 | dust, gas, ice |
 | Drift-31 | 3/3 | ○ Drift-29, ○ Highfell, Drift-23, Drift-29, Greyhaven | 2/6 · 11 | Planetform, Inc., Stonecutters Guild | 2/2 | 5/2 | ice |
 | Hollow Dusk | 7/7 | ○ Choir Heart, ○ Choir Verge, ○ Hollow Dawn, ○ Veil-19 | 1/2 · 14 | Castaways, Independent | 4/4 | 0/0 | nebula, radiation |
-| Choir Verge | 8/8 | ○ Hollow Dusk, Choir Heart | 3/3 · 10 → 2/2 · 9 | Independent, The Vigil | 0/0 | 3/0 | nebula → — |
+| Choir Verge | 8/8 | ○ Hollow Dusk, Choir Heart | 3/3 · 10 → 2/2 · 9 | Independent, The Vigil | 0/0 | 3/0 | nebula |
 | Choir Heart | 8/8 | ○ Hollow Dusk, Choir Verge | 1/2 · 11 | Independent, The Choir | 0/0 | 3/0 | — |
 
 ## Cargo to try on the way home
@@ -93,11 +93,13 @@ For each unvisited system with a positive spread, compare one eligible campaign 
 
 ## Flight checks
 
-- **Greenwater** — compare berth lists between saves.
-- **Westward Isles** — no eligible berth for Waylark.
-- **Northwake** — no eligible berth for either pilot.
-- **Lens Reach** — no eligible berth for either pilot.
-- **Rift-5** — no eligible berth for either pilot.
+For each pilot refused everywhere, the audit retries each berth at neutral standing with just its operator. The numbers below are the pilot’s actual standings. A successful retry identifies a reputation barrier. This temporary change in memory does not count as a landing or affect the tables above.
+
+- **Greenwater** — only Lintel sees Bellwether Mine.
+- **Westward Isles** — no eligible berth for Waylark, Waylark gains access at neutral standing with Red Serpents (-45).
+- **Northwake** — no eligible berth for either pilot, Lintel gains access at neutral standing with Broken Oath (-65), Exiles (-65), Waylark gains access at neutral standing with Broken Oath (-45), Exiles (-45).
+- **Lens Reach** — no eligible berth for either pilot, Lintel gains access at neutral standing with Broken Oath (-65), Lane Cutters (-65), Waylark gains access at neutral standing with Broken Oath (-45), Lane Cutters (-45).
+- **Rift-5** — no eligible berth for either pilot, Lintel gains access at neutral standing with Ash Legion (-65), Privateers (-65), Waylark gains access at neutral standing with Ash Legion (-45), Privateers (-45).
 - **Hollow Dusk** — look for traffic beyond the arrival point.
-- **Hollow Crown** — no eligible berth for either pilot.
-- **Choir Verge** — compare berth lists between saves.
+- **Hollow Crown** — no eligible berth for either pilot, Lintel gains access at neutral standing with Privateers (-65), Waylark gains access at neutral standing with Privateers (-45).
+- **Choir Verge** — only Lintel sees Battleship Night Ferry.

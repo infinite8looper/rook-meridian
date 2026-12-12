@@ -240,6 +240,13 @@ function setupPlasmaFerry(){
  if(physical)fitTidalGuns(port,s.plasmaWatch);
 }
 function setupLairSector(){
+ // A fresh independent visit gets the same planet and approaches as the
+ // recovery flight. Keep an old airborne fix or signed job on its chart.
+ if(p.slot==='free'&&p.system==='Omicron Minor'){
+  if(!p.mission&&(p.port||!p.loc?.pos))p.juniperSurvey=1;
+  if(chartedJuniper())placeJuniperColony(laneRoutePort('Toledo'));
+  return;
+ }
  if(p.slot!=='classic')return;
  if(!p.mission&&p.chapter===11&&p.system===lairCarrierSystem()&&!laneRoutePort(ferryName))campaignDockTarget({carrier:true,targetName:ferryName});
  if(inLairPocket()){
@@ -260,8 +267,7 @@ function setupLairSector(){
   }
  }
  if(p.system==='Omicron Minor'&&(p.mission?.lairRevision||p.folioAwake||p.juniperSurvey)){
-  const planet=laneRoutePort('Toledo');planet.pos=cellColony.slice();planet.texture='ice';
-  if(p.juniperSurvey)placeJuniperColony(planet);
+  placeJuniperColony(laneRoutePort('Toledo'));
   if(expeditionLeg()==='cellHome')add('hole','Failing recovery aperture',p.mission.colonyWing?juniperFix(-5027,0,-18614):cellExit.slice(),{r:55,scale:25,portalIndex:96,destination:'Omicron Beta',cellPortal:true});
  }
 }

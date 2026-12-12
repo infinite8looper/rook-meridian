@@ -37,7 +37,16 @@ function readSystem(name){
    const buy=quoteAt(good,sys(),port).buy,sell=quoteAt(good,systemByName(homeSys),'Manhattan').sell;
    if(sell-buy>(sample?.margin??0))sample={port:display(e.name),item:display(good.name),buy,sell,margin:sell-buy};
   }
-  return {name:display(e.name),owner:display(portOwner(e)),stock,open};
+  const owner=portOwner(e),standing=factionStanding(owner);
+  // Counterfactual only. Retain ship, crimes, mission restrictions and every
+  // other faction's standing, then restore this owner's exact inherited state.
+  let neutral=false;
+  if(!open&&factionDisposition(standing)==='Hostile'){
+   const saved=p.rep;
+   try{p.rep={...saved,[owner]:0};neutral=dockingAllowed(e)}
+   finally{p.rep=saved}
+  }
+  return {name:display(e.name),owner:display(owner),stock,open,standing,neutral};
  });
  const wrecks=live.filter(e=>e.kind==='wreck'&&discoveryContact(e));
  const contacts=live.filter(e=>isFlightVessel(e)&&!guildMoor(e)&&!fieldGasRefinery(e)&&!e.foundryWreck);
@@ -110,14 +119,24 @@ for(const {story} of unvisited){
  const a=story.sample;
  if(a)report.push('| '+[story.name,a.port,a.item,a.buy,a.sell].join(' | ')+' |');
 }
-report.push('','## Flight checks','');
+report.push('','## Flight checks','',
+ 'For each pilot refused everywhere, the audit retries each berth at neutral standing with just its operator. The numbers below are the pilot’s actual standings. A successful retry identifies a reputation barrier. This temporary change in memory does not count as a landing or affect the tables above.','');
 for(const s of sectors){
  const name=s.story.name,issues=[];
  if([storyHops(name),freeHops(name)].some(h=>h.includes('×')))issues.push('verify missing connection');
  if(exits(s.story)!==exits(s.free))issues.push('compare different exit lists');
  const denied=[s.story,s.free].filter(r=>!r.ports.some(p=>p.open));
  if(denied.length)issues.push('no eligible berth for '+(denied.length===2?'either pilot':denied[0].ship));
- if(s.story.ports.length!==s.free.ports.length)issues.push('compare berth lists between saves');
+ for(const r of denied){
+  const neutral=r.ports.filter(p=>p.neutral);
+  if(neutral.length)issues.push(r.ship+' gains access at neutral standing with '+group([...new Set(neutral.map(p=>p.owner+' ('+p.standing+')'))]));
+  const closed=r.ports.filter(p=>!p.neutral);
+  if(closed.length)issues.push(r.ship+' still refused at '+group(closed.map(p=>p.name)));
+ }
+ for(const [a,b] of [[s.story,s.free],[s.free,s.story]]){
+  const extra=a.ports.filter(p=>!b.ports.some(q=>q.name===p.name));
+  if(extra.length)issues.push('only '+a.ship+' sees '+group(extra.map(p=>p.name)));
+ }
  const empty=s.story.ports.filter(p=>!p.stock.length);
  if(empty.length)issues.push('check empty stock at '+group(empty.map(p=>p.name)));
  if(!s.story.traffic&&!s.story.patrols)issues.push('look for traffic beyond the arrival point');

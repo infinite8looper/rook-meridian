@@ -19,7 +19,8 @@ const juniperBank={name:'Juniper plasma bank',kind:'nebula',pos:juniperFix(-102,
  cloudScatter:true,pockets:[{pos:juniperFix(2154,0,-1879),r:8000,edge:.2,visibility:19500},{pos:juniperFix(41116,0,-12528),r:7500,edge:.1,visibility:10000}]};
 const juniperField={...juniperBank,name:'Juniper glass',reach:1400,empty:.5,ore:'Alien Organisms'};
 const juniperStones=[[.6,.2,-.2,90],[.2,.8,.3,60],[.4,-.7,-.2,200],[-.3,-.3,.8,30],[-.2,-.1,-.6,90],[-.6,-.8,.7,10]];
-const juniperOpenings=[[-4984,0,-18266,700],[2151,0,-2143,10000],[41070,0,-12594,9000]].map(([x,y,z,r])=>({pos:juniperFix(x,y,z),r}));
+const juniperSurveyOpenings=[[-4984,0,-18266,700],[2151,0,-2143,10000],[41070,0,-12594,9000]].map(([x,y,z,r])=>({pos:juniperFix(x,y,z),r}));
+let juniperOpenings=juniperSurveyOpenings;
 const juniperPass={center:juniperFix(25289,0,-20155),angle:65*Math.PI/180,half:[250,250,12500]};
 function juniperStoneExcluded(pos,r){
  if(juniperOpenings.some(q=>dist(q.pos,pos)<q.r+r))return true;
@@ -30,6 +31,12 @@ function updateJuniperRocks(){
  streamSurveyStones('Juniper Beacon','juniperCell',[juniperField],juniperStones,juniperStoneExcluded);
 }
 function placeJuniperColony(planet){
+ planet.pos=cellColony.slice();planet.texture='ice';
+ if(!chartedJuniper())return;
+ // The ordinary passage from Hollow Dusk is separate from the rescue
+ // aperture. Share both clear approaches with the mining chart.
+ const approaches=[laneRoutePort('hole:Omicron Beta'),laneRoutePort('Order Anchorage')];
+ juniperOpenings=juniperSurveyOpenings.concat(approaches.filter(Boolean).map(e=>({pos:e.pos,r:700})));
  hazardZones.push(juniperBank);
  world=world.filter(e=>e.kind!=='rock'||e.mission);
  planet.r=planet.scale=2000;planet.landingRing=juniperFix(1500,0,-2191);
