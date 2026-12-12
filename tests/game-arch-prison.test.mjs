@@ -219,7 +219,26 @@ test('Hasumi waits through a declined offer, independent port visits and a secon
  assert.equal(run("p.rep['Rheinland Military']===0&&p.rep['Rheinland Police']===0&&p.rep['Kruger Minerals']===-40"),true);
  assert.equal(run('wallet===p.credits'),true);assert.equal(run('p.folioCustody'),'Kade');
  run("act('next');reload()");assert.equal(run("kesselCurrent('map')"),'address');
+ assert.equal(run('p.kesselAddress'),'copy');
+ assert.match(run('ui.innerHTML'),/Kade’s copy[\s\S]*Bellfoundry Row/);
+ run("act('turn');reload()");
+ assert.match(run('ui.innerHTML'),/Sunday calls[\s\S]*Read the address/);
+ assert.equal(run("kesselCurrent('map')"),'address');
+ assert.match(run("kesselLog()"),/Kade kept the other copy[\s\S]*House no.[\s\S]*Sunday calls/);
  run("readTo('collar');act('next')");assert.equal(run('expeditionLeg()'),'kesselDepart');assert.equal(run('!!p.kesselAtTable'),false);
+ assert.equal(run('p.mission.addressBack'),undefined);
+});
+
+test('taking the original gives Rook a private address only after accepting the paper',()=>{
+ const run=game();run(`p=newPilot('classic');Object.assign(p,{chapter:9,system:'Chugoku',port:'Kyoto Base',kesselBookmark:'offer'});
+ spawnLocal();stationPage('bar');kesselRoomAction('sign');kesselRoomAction('turn')`);
+ assert.equal(run('kesselLog()'),'');
+ run("kesselRoomAction('next')");
+ assert.equal(run('p.kesselAddress'),'original');
+ assert.match(run("kesselLog()"),/Hasumi folded it/);
+ run("kesselRoomAction('turn');kesselRoomAction('turn');kesselRoomAction('next');kesselRoomAction('turn')");
+ assert.equal(run("kesselCurrent('map')"),'recognition');
+ assert.equal(run('p.mission.addressBack'),undefined);
 });
 
 test('the first border offer accepts old bookmarks and preserves a signed legacy briefing',()=>{

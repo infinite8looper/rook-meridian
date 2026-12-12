@@ -220,10 +220,36 @@ function kesselRoomLines(room){
 function kesselCurrent(room){
  return p.mission?.kesselLine||(!p.mission&&p.kesselBookmark)||kesselLines(room)[0];
 }
-function showKesselRoom(){
+function eisenmarkSlip(copy,back){
+ const six='<svg class="pencil-six" viewBox="0 0 74 94" role="img" aria-label="6"><path d="M58 8 C34 17 4 53 15 76 C22 92 48 84 55 65 C64 39 26 49 13 66 M13 65 Q13 69 17 74" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>';
+ const face=back?
+  '<span>BRASS SPIRE &nbsp; / &nbsp; NIGHT DESK</span><strong>Sunday calls</strong>'+
+  '<div class="ring-tally">III &nbsp; III &nbsp; III &nbsp; III &nbsp; III</div><small>Last call &nbsp; / &nbsp; connected</small>':
+  '<span>EISENMARK &nbsp; / &nbsp; LOWER MARKET</span><strong>Bellfoundry Row</strong>'+
+  '<div>Upstairs &nbsp; · &nbsp; over the scales</div><small>House no.</small>'+six;
+ return '<article class="eisenmark-slip'+(copy?' carbon':'')+(back?' reverse':'')+'">'+face+
+  '<i>'+(copy?'N. K. &nbsp; / &nbsp; 02':'H. &nbsp; / &nbsp; 01')+'</i></article>';
+}
+function showKesselAddress(turning){
+ const m=p.mission,copy=p.kesselAddress==='copy',back=!!m.addressBack;
+ const d=kesselRooms.map,[actor,line]=kesselTalk.address;
+ ui.className='hearth-meeting address-reading';
+ ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+d.place+'</span><h1>'+
+  (copy?'Kade’s copy':'The folded address')+'</h1></div>'+button('Flight menu','pause','smallBtn')+'</header>'+
+  eisenmarkSlip(copy,back)+'<section class="hearth-dialogue"><span class="eyebrow">'+actor+'</span><p>'+esc(line)+
+  '</p><div class="actions">'+button(back?'Read the address':'Turn it over','kessel:turn','act')+
+  button('Slip it into your pocket','kessel:next','act primary')+'</div></section>';
+ ensurePadFocus();if(!turning)AudioDeck.speak(line,actor);save();
+}
+function showKesselRoom(turning=false){
  const room=kesselRoom();if(!room)return;
  if(room==='map'){p.kesselAtTable=true;if(!p.mission)openKesselInvitation()}
  const key=kesselCurrent(room),lines=kesselLines(room),talk=room==='deck'?kesselDeckTalk:kesselTalk;
+ if(room==='map'&&key==='address'&&p.mission?.kesselRevision>=2){
+  p.kesselAddress??=p.mission.addressCopied?'copy':'original';
+  mode='station';page='station';lastPortTab='kessel';setStoryBackdrop(kesselRooms.map.art);
+  showKesselAddress(turning);return;
+ }
  if(key.startsWith('radio/'))return showApproachRecording('kessel',kesselRooms[room],kesselFlightTalk[key.slice(6)],lines.indexOf(key),p.mission.kesselRecalled.length);
  const act=(text,action,primary=false)=>button(text,'kessel:'+action,primary?'act primary':'act');
  const last=key===lines.at(-1);
@@ -237,6 +263,9 @@ function showKesselRoom(){
 function kesselRoomAction(action){
  const room=kesselRoom();if(!room||mode!=='station'||lastPortTab!=='kessel')return;
  const m=p.mission,key=kesselCurrent(room);
+ if(action==='turn'&&m?.kesselRevision>=2&&key==='address'){
+  m.addressBack=!m.addressBack;showKesselRoom(true);return;
+ }
  if(!m&&(key==='offer'||key==='choiceAgain')){
   if(action==='later'){
    p.kesselConversation=key==='offer'?'decline':'deferAgain';
@@ -248,6 +277,7 @@ function kesselRoomAction(action){
  }
  if(key==='read'){if(!['yes','stop'].includes(action))return;p.kesselReading=action}
  else if(action!=='next')return;
+ if(key==='address')delete m.addressBack;
  if(key==='carbon'){p.kesselPlans='Rook';log('Amber Rest · Anja signed both sets of construction plans. Rook carries the copy.')}
  if(key==='copies'){p.kesselPlans='Vigil';log('Night Ferry · Hasumi received the original plans and Anja’s signed copy.')}
  const lines=kesselLines(room),next=lines[lines.indexOf(key)+1];
@@ -648,8 +678,14 @@ function rememberKesselCalls(){
  m.kesselRecalled=calls.map(key=>'radio/'+key);m.expeditionCalls=[];delete m.kesselOnAir;
 }
 function kesselLog(){
- if(!p.kesselPlans)return '';
- return '<section class="section"><h2>Amber Rest construction plans</h2><p>'+(
+ const copy=p.kesselAddress==='copy';
+ const address=p.kesselAddress?'<details class="section"><summary>Eisenmark · '+(copy?'Kade’s copy':'The folded address')+'</summary>'+
+  '<p>'+(copy?'Kade kept the other copy. Hasumi heard him change the ribbon halfway through the six.':
+    'Hasumi folded it so many times I can see daylight through the street name.')+
+  ' Three rings meant he was still there. This time they spoke.</p>'+
+  '<div class="address-pages">'+eisenmarkSlip(copy,false)+eisenmarkSlip(copy,true)+'</div></details>':'';
+ if(!p.kesselPlans)return address;
+ return address+'<section class="section"><h2>Amber Rest construction plans</h2><p>'+(
   p.kesselPlans==='Vigil'?'Hasumi received Anja’s signed copy aboard Night Ferry.':'Rook carries a signed copy of the drawings. Von Kessel has the originals.')+'</p>'+
   (Number.isInteger(p.kesselShipsDestroyed)?'<p>Yard report · '+p.kesselShipsDestroyed+' of '+(p.kesselShipTotal||3)+' prototypes destroyed.</p>':'')+'</section>';
 }

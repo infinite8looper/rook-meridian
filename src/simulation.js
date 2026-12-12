@@ -550,6 +550,7 @@ function startMission(source,index,def){const d=source==='story'?allStory()[inde
  }
  if(d.steps[0]?.briefing==='kessel'){
   p.mission.kesselRevision=p.brassSpireSurvey?2:1;p.mission.kesselLine='passport';
+  if(p.kesselConversation==='return')p.mission.addressCopied=true;
   delete p.kesselBookmark;delete p.kesselConversation;routeEnd=null;
   setCampaignStandings([['Rheinland Military',0],['Rheinland Police',0]],'Hasumi’s border papers');
   showKesselRoom();return;

@@ -270,7 +270,8 @@ const READS = Object.freeze({
      if(p.port==='Kyoto Base'&&p.system==='Chugoku'){
        if(p.chapter===9){
          o.p.address={wake:!!p.ondaWakeVisited,visit:yardVisit(),conversation:p.kesselConversation,
-           line:kesselRoom()==='map'?kesselCurrent('map'):null,custody:p.folioCustody};
+           line:kesselRoom()==='map'?kesselCurrent('map'):null,custody:p.folioCustody,
+           back:!!p.mission?.addressBack,paper:p.kesselAddress};
        }
        if(p.chapter===8){
          const room=archRoom(),m=p.mission;
@@ -1072,6 +1073,7 @@ async function main() {
     if(opt['folded-address']&&s.mode==='station'&&s.p?.address){
       const a=s.p.address;
       const key=s.m?.step===1?'address-signed':s.dom.tab==='yardVisit'&&a.visit==='wake'?'onda-wake':
+        s.dom.tab==='kessel'&&a.back?'address-reverse':
         s.dom.tab==='kessel'&&['offer','choiceAgain','address','recognition'].includes(a.line)?'hasumi-'+a.line:
         s.dom.tab==='concourse'&&a.conversation==='return'?'address-deferred':null;
       if(key&&!checkpointed.has(key)){

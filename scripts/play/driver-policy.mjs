@@ -1043,6 +1043,7 @@ export async function dockedPolicy(ctx, s) {
     const a=s.p.address;
     if(s.dom.tab==='yardVisit')return deskControl(ctx,s,'yardVisit:next','The wake');
     if(s.dom.tab!=='kessel')return deskControl(ctx,s,a.wake?'dock:bar':'dock:yardVisit','Brass Spire');
+    if(a.line==='address'&&a.paper&&!a.back)return deskControl(ctx,s,'kessel:turn','The folded address');
     const offer=s.buttons.some(b=>b.action==='kessel:sign');
     const action=offer?(opt.reoffer&&a.line==='offer'?'later':'sign'):'next';
     return deskControl(ctx,s,'kessel:'+action,'The folded address');
