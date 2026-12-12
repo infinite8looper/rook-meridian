@@ -598,6 +598,18 @@ export async function dockedPolicy(ctx, s) {
     if (!st.pageSpoke && age < Math.min(12000, 1500 + line.length * 45)) return;
   }
   if(ctx.opt['weather-run']&&s.mode==='station')return weatherDesk(ctx,s);
+  if(opt['noon-copy']&&s.mode==='station'){
+    const press=action=>deskControl(ctx,s,action,'noon');
+    if(s.m&&s.m.kind!=='dock')return press('launch');
+    if(s.dom.tab!=='dispatch')return press('dock:dispatch');
+    if(!s.m)return press(s.buttons.find(b=>b.offer?.includes('Three seconds to noon'))?.action);
+    if(s.buttons.some(b=>b.action==='surveyhandoff:deliver'))return press('surveyhandoff:deliver');
+    // Solve from the three printed arrivals and the displayed delay register.
+    for(const [,post,seconds,delay] of s.dom.text.matchAll(/(North|Rim|Deep) listening post\s*12:00:(\d+) · (\d+) s delay/gi)){
+      if(Number(delay)-Number(seconds)===3)return press('surveyhandoff:'+post.toLowerCase());
+    }
+    throw Error('No manual copy in the printed delay register');
+  }
   if(opt['greyhaven-home']&&s.mode==='station'){
     const press=action=>deskControl(ctx,s,action,'tobin');
     const t=s.p.tobin,has=action=>s.buttons.some(b=>b.action===action&&!b.disabled);

@@ -156,7 +156,10 @@ function updateFieldSurvey(dt){
  delete flight.surveySample;
  const key=e.surveySite,reading=st.phase==='source'?'Pressure profiles recovered · archive checksum verified':
   st.phase==='bearings'?surveyBearing(s,key):surveyClock(s,key);
- s.readings[key]=reading;const receipt=e.name+' · '+reading;log(receipt);sound('scan');
+ const copies=m.def.noonCopies;
+ const result=!copies?reading:key==='source'?'Delay register · '+surveySamples.bearings.map(k=>k+' '+copies[k].delay+' s').join(' / '):
+   reading+' · '+noonStamp(copies[key]);
+ s.readings[key]=result;const receipt=e.name+' · '+result;log(receipt);sound('scan');
  const pending=world.filter(q=>surveySamples[st.phase].includes(q.surveySite)&&!s.readings[q.surveySite]);
  if(pending.length){focusId=objectiveId=nearest(pending).id;save()}
  else{
@@ -277,6 +280,7 @@ function surveyDeskReady(){
 }
 function surveyDeskBody(){
  const m=p.mission,s=m.fieldSurvey,clock=m.def.kind==='Survey';
+ if(m.def.noonCopies)return noonCopyDesk(m);
  if(m.def.paleSearch)return paleSearchDesk();
  if(m.def.berthInquiry)return berthInquiryDesk(s);
  const entries=Object.entries(s.readings).map(([key,value])=>'<div class="equiprow"><b>'+esc(surveyNames[key])+'</b><span>'+esc(value)+'</span></div>').join('');
@@ -289,6 +293,7 @@ function surveyDeskBody(){
 function surveyHandoff(action){
  if(mode!=='station'||lastPortTab!=='dispatch'||!surveyDeskReady())return;
  const m=p.mission,clock=m.def.kind==='Survey';
+ if(m.def.noonCopies)return noonCopyHandoff(m,action);
  if(m.def.paleSearch)return paleSearchHandoff(action);
  if(m.def.berthInquiry&&action!=='ask'){
   if(action!=='deliver')return reopenTugEntry(m.fieldSurvey,action);
@@ -363,4 +368,56 @@ function paleSearchHandoff(action){
  if(s.checkedTag||!['tag','mina'].includes(action))return;
  s.badName=action==='mina';s.checkedTag=action==='tag';
  save();stationPage('dispatch');
+}
+
+// Els has the receiving times. Only the missing buoy has the queue delays.
+// Store both with the accepted contract so a different visit cannot reroll it.
+function noonCopyJob(){
+ if(p.slot!=='classic'||p.system!=='Leeds'||p.port!=='Leeds'||p.chapter<4||!p.tobinGift||p.noonCopy||p.mission)return null;
+ const fieldSeed='Greyhaven/noon/'+p.hullRegistry,rand=seeded(fieldSeed);
+ const keys=surveySamples.bearings,manual=keys[Math.floor(rand()*keys.length)];
+ const copies={};
+ for(const key of keys){
+  const delay=8+Math.floor(rand()*38);
+  copies[key]={delay,received:delay-(key===manual?3:0)};
+ }
+ const greeting=p.lanternInquiry?.delivered?'I got the paper you brought from the mine.':
+   p.lanternInquiry?.relay?'I saw your question on the harbour wire.':'Tobin says you knew the man who sent me the weather.';
+ const steps=[
+  {kind:'fieldSurvey',phase:'bearings',text:'Scan three listening posts for Els Venn. Record the arrival times.'},
+  {kind:'fieldSurvey',phase:'source',text:'Locate the weather buoy and scan its delay register.'},
+  {kind:'dock',fieldHandoff:true,targetName:p.port,text:'Return to Greyhaven. Compare the three copies with Els at Dispatch.'}
+ ].map(step=>({...step,system:p.system}));
+ return {title:'Three seconds to noon',kind:'Recon sweep',employer:portOwner(p.port),system:p.system,
+  rankRequired:8,reward:4800,noonCopies:copies,fieldSeed,steps,
+  brief:'Els Venn · “'+greeting+' The automatic sheets went out at noon. Van Esch used to slip me a line in the last three seconds before the clock struck. Find the buoy that relayed his last report. I’d like to know if he wrote.”'};
+}
+function noonStamp(copy){return '12:00:'+String(copy.received).padStart(2,'0')}
+function noonCopyDesk(m){
+ const s=m.fieldSurvey,copies=m.def.noonCopies;
+ const rows=surveySamples.bearings.map(key=>{
+  const copy=copies[key];
+  return '<div class="equiprow"><b>'+esc(surveyNames[key])+'</b><span>'+noonStamp(copy)+' · '+copy.delay+' s delay</span>'+
+    (s.personal?'':button('Read '+key+' copy','surveyhandoff:'+key,'smallBtn'))+'</div>';
+ }).join('');
+ const message=s.personal?'“Els, I took the forty cups down and washed the lot today. You were right. It was easier with the radio on.”':
+  s.rejected?'That copy left at noon exactly. It has the pressure, the temperature and a printed signature. Try the others.':
+  'Els runs a finger down the times. “Take the delay off each arrival. His own line went out at 11:59:57. Which copy is it?”';
+ return '<article class="leftcard section"><span class="eyebrow">Greyhaven / Els Venn</span><h2>'+esc(m.def.title)+'</h2>'+
+  '<p>'+esc(message)+'</p>'+rows+(s.personal?'<div class="actions">'+button('Give Els the original · '+num(m.def.reward)+' cr','surveyhandoff:deliver','act primary')+'</div>':'')+'</article>';
+}
+function noonCopyHandoff(m,key){
+ const s=m.fieldSurvey;
+ if(s.personal){
+  if(key!=='deliver'||p.noonCopy)return;
+  const line='I sent him a little radio one winter. He told me it was a waste of batteries.';
+  p.noonCopy={post:s.personal,stamp:noonStamp(m.def.noonCopies[s.personal])};
+  p.lastFieldReport={system:p.system,port:p.port,title:m.def.title,reward:m.def.reward,speaker:'Els Venn',line};
+  log('Els Venn · '+line);progressStage();return;
+ }
+ if(!surveySamples.bearings.includes(key))return;
+ const copy=m.def.noonCopies[key];
+ if(copy.received-copy.delay===-3)s.personal=key;
+ else s.rejected=key;
+ stationPage('dispatch');save();
 }
