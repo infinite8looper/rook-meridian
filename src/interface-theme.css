@@ -199,6 +199,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 
 #backdrop{overflow:hidden}
 .story-camera{position:absolute;inset:0;background-size:cover;background-position:center;transform-origin:var(--subject,50%) 44%;transform:scale(var(--framing,1.035));transition:transform 5s ease-out,transform-origin 3s ease-in-out}
+@media(max-aspect-ratio:1/1){
+ .story-camera{background-position:var(--berth-focus,50%) center}
+}
 #ui.hearth-meeting .hearth-dialogue{background:linear-gradient(110deg,rgba(7,16,23,.95),rgba(12,25,33,.81));box-shadow:0 12px 45px #050a1280}
 .hearth-inspection-readout{display:none}
 #ui.motor-pool-visit{padding-bottom:max(8px,env(safe-area-inset-bottom),1.3vh)}
