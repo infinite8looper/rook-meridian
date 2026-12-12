@@ -548,7 +548,7 @@ function holdBell(e){
  if(bellCrossing(e)&&bellState().windowEntry&&inInteractionRange(e,flight.pos)&&
     (bellState().completedCall!=='joined'||dist(bellShip('quill')?.pos||bellPosition,e.pos)>1000)){
   flight.auto=null;flight.cruise=false;flight.charge=0;flight.throttle=0;
-  flight.gateQueued=true;notify('Jump queued · waiting for the Long Measure.');return true;
+  flight.gateQueued=true;save();notify('Jump queued · waiting for the Long Measure.');return true;
  }
  if(bellCrossing(e)&&dist(flight.pos,e.pos)<300&&dist(bellShip('quill')?.pos||bellPosition,e.pos)>1000){
   flight.auto=null;flight.cruise=false;flight.charge=0;flight.throttle=0;notify('Hold at the hole until the Long Measure joins you.');return true;

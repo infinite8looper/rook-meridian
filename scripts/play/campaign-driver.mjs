@@ -779,7 +779,10 @@ async function main() {
         const key='convoy-'+c.route+'-'+c.phase+(c.phase==='ambush'&&c.pump?'-restart':c.joined?'-joined':c.queued?'-queued':'');
         if(!checkpointed.has(key)){
           checkpointed.add(key);say(key,c.heard||'waiting',c.losses?.join(','));
-          await checkpoint(key);await shot(key,s);
+          const saved=await checkpoint(key);
+          if(c.queued&&!JSON.parse(fs.readFileSync(saved,'utf8')).pilot.mission?.bellFlight?.jumpQueued)
+            throw Error('The jump is queued on the panel but missing from the pilot save');
+          await shot(key,s);
         }
       }
     }

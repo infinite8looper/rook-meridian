@@ -406,9 +406,13 @@ test('an early Dock waits through Quill’s reply, survives reload and starts th
   spawnLocal();enterFlight();setBellPhase('hole');const s=bellState();
   s.windowEntry=JSON.parse(JSON.stringify(p));bellCall('window','clear');
   flight.pos=V.add(bellHole().pos,[0,45,0]);bellShip('quill').pos=V.add(flight.pos,[50,0,0]);
-  transitStart(bellHole());save();`);
+  transitStart(bellHole());`);
  assert.ok(run("flight.gateQueued&&!transit&&reliefTelemetry().includes('Jump queued')"));
  run("startPilot('classic')");
+ assert.ok(run('flight.gateQueued&&!transit'));
+ run("manualFlight();startPilot('classic')");
+ assert.ok(run('!flight.gateQueued&&!transit'));
+ run("transitStart(bellHole());startPilot('classic')");
  assert.ok(run('flight.gateQueued&&!transit'));
  run(`for(let i=0;i<600&&!transit;i++){updateRadio(.1);updateBell(.1)}`);
  assert.ok(run("transit?.e===bellHole()&&!flight.gateQueued&&bellState().completedCall==='joined'"));
