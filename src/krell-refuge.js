@@ -433,6 +433,7 @@ function buildKrellFlight(){
 }
 function krellObjective(){
  const s=expeditionState(),phase=s.phase,leg=s.leg;
+ if(s.driftBlockade?.cleared&&phase==='blockade')return krellPortal();
  if(phase==='open')return krellPortal();
  if(s.fieldDeparture&&phase==='start')return fieldObjective(s);
  if(s.azureFlight)return azureObjective(s);
@@ -821,7 +822,11 @@ function krellOrders(){
   if(s.phase==='divert'&&!s.cedarFlight.constructionOpen)return ['Fly to unfinished relay A8.','Tobin knows which coils still have power.'];
  }
  if(s.driftBlockade&&s.phase==='blockade'){
-  if(s.driftBlockade.cleared)return ['Hold near the gate.','The outpost is clearing your flight through.'];
+  if(s.driftBlockade.cleared){
+   const held=s.driftBlockade.waiting;
+   return [held?held==='berth'?'Repair berth queued.':'Jump queued.':'Request the Drift-31 gate or a repair berth.',
+    'The outpost is clearing your flight through.'];
+  }
   if(!s.driftBlockade.engaging)return ['Approach the gate watch.','The outpost is transmitting on the convoy channel.'];
  }
  if(s.exchangeFlight&&s.phase==='pit'){

@@ -462,16 +462,30 @@ test('the Drift blockade separates the gate watch and gallery flights and brings
   if(early){hurt(expeditionShip('quill'),1e5);if(expeditionState().phase!=='secondLane'||expeditionState().driftBlockade)throw Error('No Cobalt checkpoint');continue}
   until(()=>b.arrivals.length===4);
   hurt(expeditionShip('cruiser'),1e5);until(()=>b.heard.includes('gateFighters'));
+  if(b.heard.includes('flank'))throw Error('Sent Tobin after a dead cruiser');
   for(const foe of expeditionHostiles())hurt(foe,1e5);
   until(()=>b.cleared);if(expeditionCrossing(krellPortal()))throw Error('Early gate release');
+  maneuver('dock',krellPortal());
+  if(heldDockOrder()?.target!==krellPortal()||transit)throw Error('Jump lost before clearance');
+  maneuver('dock',laneRoutePort('Glasgow Outpost'));
+  startPilot('classic');s=expeditionState();b=s.driftBlockade;
+  if(heldDockOrder()?.target!==laneRoutePort('Glasgow Outpost'))throw Error('Repair request did not replace jump on reload');
   until(()=>s.phase==='open');if(!b.heard.includes('helpCall')||!b.heard.includes('gateSheet')||!expeditionCrossing(krellPortal())||holdExpedition(laneRoutePort('Glasgow Outpost')))throw Error('Missing gate or outpost clearance');
+  tick();if(b.waiting||flight.auto!==laneRoutePort('Glasgow Outpost').id)throw Error('Repair approach did not release');
+  manualFlight();
   let gate=krellPortal();flight.pos=gate.pos.slice();expeditionShip('quill').pos=V.add(gate.pos,[1900,0,0]);
   transitStart(gate);if(!b.waiting||transit)throw Error('Missing convoy hold');
   manualFlight();if(b.waiting)throw Error('Gate request survived manual cancellation');
   transitStart(gate);save();startPilot('classic');s=expeditionState();b=s.driftBlockade;gate=krellPortal();
   for(const role of ['quill','senet'])expeditionShip(role).pos=V.add(gate.pos,[200,50,-130]);
   updateKrellFlight(.05);if(b.waiting||transit?.e!==gate)throw Error('Convoy clearance did not release on reload');
- }`);
+  transit=null;
+ }
+ beginGate();until(()=>expeditionState().driftBlockade.engaging);
+ for(const foe of expeditionHostiles())hurt(foe,1e5);
+ until(()=>expeditionState().phase==='open');
+ const calls=expeditionState().driftBlockade.heard;
+ if(!calls.includes('helpCall')||calls.some(key=>['flank','gateRoll','gateFighters'].includes(key)))throw Error('Stale relief orders '+calls);`);
 });
 
 test('the Greyhaven departure is reachable with two scientists in an older flight slot and above the new globe',()=>{

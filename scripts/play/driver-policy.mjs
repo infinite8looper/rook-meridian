@@ -39,7 +39,7 @@ export async function flightPolicy(ctx, s) {
     }
     await leaveCombat(ctx,s);
     if(f.mouseFlight)return input.tap('Space','release helm for the convoy');
-    if(d.phase==='pit'||d.phase==='blockade')return input.hold([],f.keys);
+    if(d.phase==='pit'||d.phase==='blockade'&&!d.cleared)return input.hold([],f.keys);
     return navigate(ctx,s);
   }
   if(ctx.opt['shop-key']){

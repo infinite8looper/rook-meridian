@@ -71,7 +71,10 @@ function moveDriftShip(e,s,dt){
   if(e.npcLane)return true;
   if(dist(e.pos,exit.pos)>170){steerPatrol(e,exit.pos,395,dt);return true}
   run.arrivals.push(role);
-  if(role==='tobin')queueFlightOrders(run,'help',p.tobinPromise==='call'?'helpCall':'helpLock','flank');
+  if(role==='tobin'){
+   queueFlightOrders(run,'help',p.tobinPromise==='call'?'helpCall':'helpLock');
+   if(expeditionShip('cruiser'))queueFlightOrders(run,'flank');
+  }
   save();
  }
  if(s.phase==='open'||run.cleared){
@@ -85,9 +88,12 @@ function moveDriftShip(e,s,dt){
 }
 function updateDriftBlockade(s,dt){
  const run=s.driftBlockade,gate=krellPortal(),range=dist(flight.pos,gate.pos);
- if(run.waiting&&flight.auto&&flight.auto!==gate.id)delete run.waiting;
- if(s.phase==='open'&&run.waiting&&!transit&&(range>=gate.r+850||krellArrived(gate.pos,gate.r+850))){
-  delete run.waiting;maneuver('dock',gate);save();return;
+ if(run.waiting){
+  const berth=run.waiting==='berth',target=berth?laneRoutePort('Glasgow Outpost'):gate;
+  if(flight.auto&&flight.auto!==target.id)delete run.waiting;
+  else if(s.phase==='open'&&!transit&&(berth||range>=gate.r+850||krellArrived(gate.pos,gate.r+850))){
+   delete run.waiting;maneuver('dock',target);save();return;
+  }
  }
  if(range<=40000)queueFlightOrders(run,'gateGlass','gateFlare');
  if(range<=3500)queueFlightOrders(run,'gateClose');
@@ -100,18 +106,25 @@ function updateDriftBlockade(s,dt){
     run.engaging=true;queueFlightOrders(run,'gateBreak');selectExpedition();save();
    }
   }
-  const watch=expeditionHostiles().some(e=>e.driftGuard);
+  const foes=expeditionHostiles(),watch=foes.some(e=>e.driftGuard);
+  const cruiser=foes.some(e=>e.expeditionRole==='cruiser');
+  // Let a transmission finish, including one resumed from a saved recording.
+  const speaking=radio?.orderBook===run?radio.flightOrder:run.orderRecording?.key;
   if(!watch&&!run.silent){
-   run.silent=true;run.calls=run.calls.filter(key=>!['gateTerms','gateReply','gateBreak'].includes(key)||radio?.orderBook===run&&radio.flightOrder===key);
+   run.silent=true;run.calls=run.calls.filter(key=>!['gateTerms','gateReply','gateBreak'].includes(key)||key===speaking);
   }
   if(!run.relief&&(run.heard.includes('gateBreak')||run.engaging&&!watch)){
    run.relief=true;queueFlightOrders(run,'gateSunday');buildDriftBlockade(s);save();
   }
-  if(run.relief&&run.arrivals.includes('tobin')&&!expeditionShip('cruiser')){
-   queueFlightOrders(run,'gateHull','gateRoll');
-   if(run.heard.includes('gateRoll')&&expeditionHostiles().length)queueFlightOrders(run,'gateFighters');
-   if(!expeditionHostiles().length&&!run.cleared){
-    if(radio?.orderBook!==run||radio.flightOrder!=='gateFighters')run.calls=run.calls.filter(key=>key!=='gateFighters');
+  if(!cruiser){
+   if(run.calls.includes('flank')&&speaking!=='flank')run.calls=run.calls.filter(key=>key!=='flank');
+   if(!foes.length&&(run.calls.includes('gateRoll')||run.calls.includes('gateFighters')))
+    run.calls=run.calls.filter(key=>key===speaking||!['gateRoll','gateFighters'].includes(key));
+   queueFlightOrders(run,'gateHull');
+  }
+  if(run.relief&&run.arrivals.includes('tobin')&&!cruiser){
+   if(foes.length)queueFlightOrders(run,run.heard.includes('gateRoll')?'gateFighters':'gateRoll');
+   else if(!run.cleared){
     run.cleared=true;repairKrellConvoy();
     for(const tug of expeditionShips().filter(e=>e.expeditionRole.startsWith('tug')))tug.health=Math.min(tug.maxHealth,tug.health+.75*tug.maxHealth);
     queueFlightOrders(run,'gateSafe','gateRoster','gateSheet','clean');save();

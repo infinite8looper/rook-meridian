@@ -808,7 +808,7 @@ async function main() {
       const d=s.p.drift;
       if(d){
         const detail=d.phase==='pit'?d.retreat?'withdraw':d.watch?'cover':'hold':
-          d.phase==='blockade'?d.cleared?'clear':d.help?'tugs':d.attack?'break':'cruiser':s.f?.transit?'riding':'entry';
+          d.phase==='blockade'?d.waiting?'queued':d.cleared?'clear':d.help?'tugs':d.attack?'break':'cruiser':s.f?.transit?'riding':'entry';
         const key='drift-'+d.phase+'-'+detail;
         if(!checkpointed.has(key)){
           checkpointed.add(key);say(key,d.call||'');

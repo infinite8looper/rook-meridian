@@ -795,7 +795,19 @@ function expeditionCrossing(e){
 }
 function holdExpedition(e){
  if(!expeditionLeg()||p.mission.system!==p.system||!e)return false;
- if(expeditionState().driftBlockade&&expeditionState().phase==='open'&&e.name==='Glasgow Outpost')return false;
+ const drift=p.mission.expeditionState?.driftBlockade;
+ if(drift){
+  const berth=e.name==='Glasgow Outpost',phase=p.mission.expeditionState.phase;
+  if(berth&&phase==='open')return false;
+  if(phase==='blockade'&&drift.cleared&&(berth||e===krellPortal())){
+   flight.auto=null;flight.cruise=false;flight.throttle=0;
+   if(!drift.waiting){
+    drift.waiting=berth?'berth':true;
+    notify((berth?'Repair berth':'Jump')+' queued · waiting for flight clearance');save();
+   }
+   return true;
+  }
+ }
  if(e.wick&&expeditionState().wickAssault){flight.auto=null;notify('Wick Sound has sealed every docking hatch.');return true}
  if((expeditionState().departure||expeditionState().glassContact||expeditionState().homeFlight)&&e.kind==='lane'&&e!==expeditionEntrance()){
   flight.auto=null;flight.cruise=false;flight.throttle=0;notify(expeditionOrders()[0]);return true;
