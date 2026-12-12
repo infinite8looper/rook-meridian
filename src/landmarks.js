@@ -1808,7 +1808,10 @@
         const a=TAU*i/segments;
         const fault=1+.14*Math.sin(3*a+h*2.3)+.075*Math.cos(7*a-h*5)+.035*Math.sin(17*a+h*9);
         const band=Math.sin(lat)**.73*fault;
-        ring.push([13+40*h+106*band*Math.cos(a),26-222*h+4*band*Math.sin(5*a),20+27*h+80*band*Math.sin(a)]);
+        // A quarried face below the mill leaves the full hoist run open.
+        const z=20+27*h+80*band*Math.sin(a);
+        const cut=-36-.65*Math.max(0,Math.abs(z-20)-24)-.85*Math.sin(3*i+j);
+        ring.push([Math.max(cut,13+40*h+106*band*Math.cos(a)),26-222*h+4*band*Math.sin(5*a),z]);
       }
       rings.push(ring);
     }
@@ -1832,37 +1835,106 @@
     cap(m,rings[0],steel,0,[20,0,20]);cap(m,rings.at(-1),steel,0,[40,-185,50]);return m;
   }
   function silverLiftWorks(){
-    const m=mesh(),siding='#a9ac94',paint='#a16c4e',glazing='#98d5d0';
-    for(const [x,y,z,w] of [[-43,4,-44,29],[52,10,-38,38],[19,32,15,43],[-38,34,19,25]]){
-      box(m,[x,y,z],[w,22,32],siding);box(m,[x,y+12,z],[w+3,2,35],paint);
-      for(let k=-2;k<=2;k++)box(m,[x+k*w/6,y+4,z-16.2],[w/9,4,.6],glazing,.65);
-      for(let k=-1;k<=1;k++)tube(m,[x+k*w/3,y-10,z-10],[x+k*w/3,y-31,z+3],1.1,1.5,steel);
+    const m=mesh(),siding='#a9ac94',paint='#a35738',iron='#393332',brass='#bf9164';
+    const post=(a,b,r,c=steel,n=8)=>tube(m,a,b,r,r,c,n);
+    // Weather decks. The service galleries face the booth as well as the dock.
+    for(const [x,y,z,w] of [[-43,4,-44,29],[52,10,-38,38],[19,32,15,43],[-25,34,19,24]]){
+      box(m,[x,y,z],[w,22,32],siding);
+      for(const level of [-11,-4,8,11])box(m,[x,y+level,z],[w+1,.85,33],level===8?paint:steel);
+      box(m,[x,y+12,z],[w+3,1.6,35],paint);
+      for(const s of [-1,1]){
+        box(m,[x,y+3,z+16.15*s],[w-1,5,.5],dark);
+        for(let k=-2;k<=2;k++){
+          const dx=x+k*(w-2)/5;
+          box(m,[dx,y+3,z+16.5*s],[(w-3)/5-.44,3.2,.25],(k+s)%3?ice:amber,.54);
+          box(m,[dx,y+3,z+16.7*s],[.23,3.5,.24],charcoal);
+          box(m,[dx,y-3,z+17.8*s],[.18,3.2,.18],brass);
+        }
+        box(m,[x,y-4.5,z+17*s],[w,.48,2.9],steel);
+        box(m,[x,y-1.7,z+17.8*s],[w,.22,.22],brass);
+        for(let k=-1;k<=1;k++){
+          const px=x+s*(w*.5+.25);
+          box(m,[px,y,z+11*k],[1.2,23,1.7],charcoal);
+          box(m,[px,y+4,z+11*k],[1.5,5,1.2],paint);
+        }
+        const px=x+s*w*.26;
+        post([px,y+12,z],[px,y+15,z],4,iron,18);
+        post([px,y+14.8,z],[px,y+15.4,z],3.65,titanium,18);
+        for(let k=-2;k<=2;k++)box(m,[px+k, y+15.5,z],[.58,.21,5.7],dark);
+        post([px,y-10,z-10],[px*.65,y-42,z+7],1.45,steel);
+      }
     }
     box(m,[0,-11,-77],[80,3,75],steel);
     for(const side of [-1,1]){
       const x=side*19-59;
-      tube(m,[x,-73,8],[x,99,13],2.2,1.6,paint,10);
-      tube(m,[x,-64,34],[x,99,31],2.2,1.6,paint,10);
-      for(let level=-56;level<95;level+=17){
-        tube(m,[x,level,9],[x,level+16,31],.8,.8,titanium,6);
-        tube(m,[x,level,31],[x,level+16,10],.8,.8,steel,6);
+      for(const z of [9,31]){
+        tube(m,[x,-85,z],[x,99,z],1.95,1.45,paint,12);
+        post([x+side*2,-84,z],[x+side*2,99,z],.47,brass);
+        for(let y=-82;y<=98;y+=18){
+          post([x,y-1,z],[x,y+1,z],2.24,iron,12);
+          post([x,y,z],[x,y+.46,z],2.29,titanium,12);
+        }
+      }
+      for(let y=-82;y<98;y+=18){
+        post([x,y,9],[x,y+18,31],.72,titanium);
+        post([x,y,31],[x,y+18,9],.72,steel);
+        box(m,[x,y,20],[1,1.1,22],iron);
+        box(m,[x,y+1,32.9],[1,.49,.65],amber,.75);
+      }
+      // Stand the two guide rails outside the moving roof and its runners.
+      const guide=-59+side*10;
+      post([guide,-85,20],[guide,99,20],.49,titanium,10);
+      for(let y=-82;y<=98;y+=18)box(m,[guide+side*4.5,y,20],[9,.86,.84],steel);
+      for(const z of [12,28]){
+        post([guide,101,z],[guide,106,z],3.1,dark,16);
+        post([guide,106,z],[guide,107,z],3.35,paint,16);
       }
     }
-    // A cantilever carries the dispatcher's glazed booth clear of the moving cage.
-    box(m,[-89,45,47],[62,2,8],steel);
-    for(const x of [-108,-92,-76])tube(m,[x,44,46],[x+19,28,34],1.3,.9,titanium,8);
-    box(m,[-119,46,45],[13,2,16],steel);box(m,[-119,60,45],[14,2,18],paint);
-    box(m,[-125.5,53,45],[1,13,16],siding);
-    for(const z of [37,53])tube(m,[-113,47,z],[-113,59,z],.55,.55,titanium,8);
+    // An arm behind the rails holds the shaft to the exposed rock.
+    for(const y of [-83,-49,-18,16,43])box(m,[-49,y,7],[62,2,3],steel);
+    box(m,[-59,-85,20],[44,3,27],charcoal);
     box(m,[-59,101,22],[46,5,31],steel);
-    for(const x of [-67,-51])tube(m,[x,-73,20],[x,99,20],.35,.35,titanium,6);
-    tube(m,[31,43,20],[31,70,20],1,.7,steel);tube(m,[31,70,20],[31,72,20],1,1,amber,8,.8);
+    // Project the dispatch booth past the two lattice uprights. Keep its
+    // sightline down the shaft clear even when the cage is at the sump.
+    box(m,[-38,45,79],[64,2,9],steel);
+    box(m,[-10,45,56],[9,2,54],steel);
+    for(const z of [40,60,76])post([-10,44,z],[-5,1,32],1.4,titanium);
+    for(const x of [-64,-46,-28])post([x,44,80],[x+16,12,31],1.2,steel);
+    box(m,[-61,45,84],[20,1.5,13],steel);box(m,[-61,62,84],[21,1.8,14],paint);
+    box(m,[-61,53,90],[20,16,1],siding);
+    for(const x of [-70,-52])for(const z of [78,89])post([x,45,z],[x,62,z],.55,titanium);
+    post([31,43,20],[31,70,20],.8);tube(m,[31,70,20],[31,72,20],1,1,amber,8,.8);
     return m;
   }
   function silverLiftCar(){
-    const m=mesh();box(m,[0,0,0],[14,11,12],charcoal);
-    box(m,[0,4,-6.2],[11,3,.6],ice,.8);box(m,[0,7,0],[16,1.4,14],amber);
-    for(const x of [-7,7])for(const z of [-5,5])tube(m,[x,-6,z],[x,7,z],.5,.5,titanium);
+    const m=mesh(),paint='#cf6935',trim='#e5c997',iron='#332f2e';
+    box(m,[0,0,0],[14,11,12],charcoal);
+    for(const y of [-5.8,1.8,5.8])box(m,[0,y,0],[15.1,.74,13],iron);
+    box(m,[0,6.6,0],[16,.8,14],paint);
+    for(const s of [-1,1]){
+      const z=6.18*s;
+      for(const x of [-6.9,6.9]){
+        tube(m,[x,-6.4,z],[x,6.4,z],.51,.51,paint,10);
+        for(const y of [-5,5])box(m,[x,y,z],[1.28,1.12,1.1],trim);
+      }
+      for(let k=-2;k<=2;k++){
+        box(m,[2.49*k,3.8,z],[2.19,2.6,.28],k===-2?amber:ice,.72);
+        box(m,[2.49*k,-4.8,z],[1.72,.53,.28],amber,.56);
+      }
+      for(const u of [-1,1]){
+        box(m,[u*2.93,-1.33,z],[5.64,5,.44],paint);
+        box(m,[u*2.93,-1.33,z+.24*s],[4.92,4.17,.12],iron);
+        for(let k=-2;k<=2;k++)box(m,[u*2.93,-1.33+k*.78,z+.41*s],[4.6,.56,.31],steel);
+        box(m,[u*.43,-1.35,z+.45*s],[.36,4.29,.43],trim);
+        const y=4.4*u;
+        box(m,[s*8,y,0],[1.95,1.8,5.4],iron);
+        for(const d of [-1,1])tube(m,[s*8.3,y,d*1.32],[s*9.45,y,d*1.32],.84,.84,titanium,12);
+      }
+      box(m,[s*7.1,0,0],[.54,5.8,9],paint);
+      for(let i=-2;i<=2;i++)box(m,[s*7.52,.2,i*1.6],[.43,5.5,.45],trim);
+      box(m,[s*6,7.26,0],[.46,.49,11],ice,.72);
+    }
+    for(let k=-3;k<=3;k++)box(m,[k*1.38,7.16,0],[.82,.32,10],steel);
     return m;
   }
   function spireQuays(){

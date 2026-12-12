@@ -192,9 +192,9 @@ function showSilverWindow(view){
 }
 function renderSilverWindow(){
  const port=laneRoutePort('Ryuku Base'),basis=V.basis(port.yaw,port.pitch,port.roll),at=v=>mountToWorld(v,port.pos,basis,1);
- const lift=lastPortTab==='silverWindow-lift',eye=at(lift?[-116,54,45]:[-43,9,-61]);
+ const lift=lastPortTab==='silverWindow-lift',eye=at(lift?[-61,54,80]:[-43,9,-61]);
  const height=silverLiftHeight(worldClock);
- const aim=at(lift?[-59,20+height*.62,20]:[8,1,-112]);
+ const aim=at(lift?[-59,height,20]:[8,1,-112]);
  renderWorld(lookAt(eye,aim,1.17,basis[1]),true);
 }
 
