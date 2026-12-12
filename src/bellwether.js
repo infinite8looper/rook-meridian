@@ -318,7 +318,10 @@ function bellState(){
  if(bellLandingFlight())return m.bellFlight;
  if(m.bellFlight?.leg!==leg){
   m.bellFlight={leg,phase:'start',time:0,ships:{},lost:[],heard:[],section:0};
-  if(leg==='inbound'&&m.bellTether&&p.greyhavenSurvey){
+  // The mine route determines the outbound geometry. Both charts bring
+  // the same crew home. Leave already active lane saves on their own relay.
+  if(leg==='inbound'&&p.greyhavenSurvey&&(m.bellTether||p.bellSurvey&&p.oreApproach==='outer')){
+   m.bellTether=true;
    m.bellFlight.surveyInbound=true;
    m.bellFlight.returnEntry=JSON.parse(JSON.stringify(p));
   }
@@ -558,7 +561,7 @@ function holdBell(e){
 function finishBellLeg(){
  const m=p.mission,q=bellShip('quill');if(q)m.quillHull=Math.max(1,q.health);
  if(bellLeg()==='convoy'){
-  if(m.bellFlight?.windowEntry)m.bellCalls=[];
+  if(m.bellFlight?.windowEntry||p.bellSurvey&&p.greyhavenSurvey&&p.oreApproach==='outer')m.bellCalls=[];
   m.convoyStores={};
   for(const e of world.filter(e=>e.bellRole&&!e.bellFoe&&!e.dead))m.convoyStores[e.bellRole]={health:e.health,shield:e.shield};
  }
@@ -944,7 +947,7 @@ function updateBell(dt,from){
    }else{bellCall(bellShip('pike0')?'clear':'aloneClear');setBellPhase('hole')}
   }else if(s.phase==='hole'&&s.windowEntry)updateBellWindow(s,dt,from);
  }else if(s.leg==='inbound'){
-  if(s.surveyInbound)bellCall('countHome','home','takeWing');
+  if(s.surveyInbound&&!p.mission.lostWatch?.includes(0))bellCall('countHome','home','takeWing');
   else bellCall('home');
  }
 }

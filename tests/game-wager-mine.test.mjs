@@ -481,6 +481,16 @@ test('Quill needs the gunboat cleared and his transport at the hole, and lost pi
  assert.equal(run('holdBell(bellHole())'),false);assert.ok(run("bellLines('home').includes('lostPike')"));
 });
 
+test('the outer chart brings the surviving escort home and lets Quill tell the story of the letters',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Leeds',port:null,bellSurvey:true,greyhavenSurvey:1,oreApproach:'outer',
+  mission:{source:'story',index:5,step:6,n:0,wagerRevision:4,system:'Leeds',lostWatch:[2,0]}});
+  spawnLocal();enterFlight();const s=bellState();
+  for(let i=0;i<650;i++){updateRadio(.1);updateBell(.1)}`);
+ assert.ok(run('s.surveyInbound&&s.laneOrdered&&s.returnEntry&&bellShip("pike1")&&!bellShip("pike0")&&!bellShip("pike2")'));
+ assert.equal(run("s.heard.join()"),'home,firstLetter,lastLetter');
+});
+
 test('Greyhaven convoy recovery uses the active lane and restores the surviving escort',()=>{
  const run=game();run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Leeds',port:null,mission:{source:'story',index:5,step:6,n:0,wagerRevision:1,system:'Leeds',lostWatch:[1]}});
  spawnLocal();enterFlight();const entrance=bellLane().pos;hurt(bellShip('quill'),1e5,1e5,'explosive',false);`);
