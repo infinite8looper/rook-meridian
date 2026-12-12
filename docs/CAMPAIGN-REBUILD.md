@@ -1147,6 +1147,8 @@ node scripts/play/campaign-driver.mjs --build "$SITE" --chapters 8 --gpu metal \
 
 * Fly `--heron-escort` from `heron-free.json`. Compare the siding, four pursuers, rejoin, clearance and jump. Then fly `--spire-arrival` from `spire-picket.json`. Watch the signal lamps, form up, wait for the doors, dock and keep `spire-hold.json` before deciding what to send to Hasumi.
 
+* Use `--chapters 8-9 --inspection-slip copy` and a separate `--inspection-slip lend` run from `spire-hold.json`. The chapter boundary falls before Sumi’s visit. Look over the freight quay until the sleeve meets the cargo hatch. Check the front mark against the countersignature and turn the slip during Sumi’s line. Verify the receiver, payment and coat pegs in `after-shift.json`. The missing crew and the night roll have different lines.
+
 ### From the counter to the shipyard
 
 | Original sequence | Playable sequence |
