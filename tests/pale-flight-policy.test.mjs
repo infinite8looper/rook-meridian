@@ -821,3 +821,27 @@ test('the return pilot clears the underside of the lock before docking with the 
  await flightPolicy(ctx,s);s.p.plasma.phase='open';await flightPolicy(ctx,s);
  assert.deepEqual(actions,['KeyC','F3']);
 });
+
+test('Juniper escort follows the flight until the landing call switches to docking',async()=>{
+ const {ctx,actions}=controls('juniper-recovery');ctx.input.hold=()=>{};ctx.ledger={event(){}};
+ const s={p:{juniper:{phase:'start'}},m:{kind:'expedition'},f:{focus:15,objective:15},buttons:[],
+  contacts:[{id:15,name:'Juniper Beacon',kind:'planet',r:2000,d:17000},{hostile:true,name:'Unrelated patrol',d:120}]};
+ await flightPolicy(ctx,s);assert.deepEqual(actions,[]);
+ s.p.juniper.phase='homeward';await flightPolicy(ctx,s);
+ s.p.juniper.phase='berth';ctx.state.lastNav=0;s.f.auto=15;s.f.autoMode='goto';s.contacts[0].d=2999;
+ await flightPolicy(ctx,s);assert.deepEqual(actions,['F2','F3']);
+});
+
+test('the Juniper reader takes either source, then sounds the score',async()=>{
+ for(const source of ['tape','print']){
+  const {ctx,actions}=controls('folio-bench');ctx.opt['folio-bench']=source;ctx.ledger={event(){}};
+  const s={mode:'station',page:'station',dom:{text:'Reader',tab:'concourse'},p:{bench:{room:'lab'}},
+   buttons:['dock:lair','lair:tape','lair:print','lair:sound'].map(action=>({action,hit:true,label:action}))};
+  for(const line of ['record','choose','sound']){
+   s.p.bench.line=line;s.dom.text=line;
+   await dockedPolicy(ctx,s);ctx.state.pageSince=0;ctx.state.deskAction=0;await dockedPolicy(ctx,s);
+   s.dom.tab='lair';
+  }
+  assert.deepEqual(actions,['dock:lair','lair:'+source,'lair:sound']);
+ }
+});

@@ -94,6 +94,20 @@ export async function flightPolicy(ctx, s) {
     if(!a||a.waiting||!['approach','berth'].includes(a.phase))return input.hold([],f.keys);
     return navigate(ctx,s);
   }
+  if(ctx.opt['juniper-recovery']){
+    const a=s.p.juniper;
+    await replenishEscort(ctx,s);
+    if(!a)return input.hold([],f.keys);
+    if(['homeward','berth'].includes(a.phase)){
+      await leaveCombat(ctx,s);
+      if(f.mouseFlight)return input.tap('Space','release the helm for Juniper');
+      return navigate(ctx,s);
+    }
+    const guards=s.contacts.filter(e=>e.hostile&&e.mission);
+    if(guards.length)return fight(ctx,s,guards);
+    await leaveCombat(ctx,s);
+    return input.hold([],f.keys);
+  }
   if(ctx.opt['cell-escape']&&!['passage','core','coreExit'].includes(s.p.plasma?.phase)){
     const a=s.p.plasma;
     await replenishEscort(ctx,s);
@@ -921,7 +935,7 @@ async function fight(ctx, s, hostiles) {
   // bomber lock instead of requesting the same target on every tick.
   const relief=ctx.opt['pale-relief']&&s.m?.kind==='stationDefense';
   const incoming=relief&&nearest.kind==='torpedo'&&nearest.d<=f.gunRange;
-  const pilotTarget = (ctx.opt['shell-feeds']||ctx.opt['gate-watch']||ctx.opt['forge-yard']||ctx.opt['veil-fleet']||ctx.opt['cedar-feeds']||ctx.opt['low-water']||ctx.opt['crew-patrol']||ctx.opt['spire-contract']||ctx.opt['coast-contract']||ctx.opt['quiet-landing']||ctx.opt['verdant-flight'])&&marked?marked:incoming?nearest:relief&&(marked||focus)?marked||focus:convoy&&focus?.mission&&focus.d<550?focus:
+  const pilotTarget = (ctx.opt['juniper-recovery']||ctx.opt['shell-feeds']||ctx.opt['gate-watch']||ctx.opt['forge-yard']||ctx.opt['veil-fleet']||ctx.opt['cedar-feeds']||ctx.opt['low-water']||ctx.opt['crew-patrol']||ctx.opt['spire-contract']||ctx.opt['coast-contract']||ctx.opt['quiet-landing']||ctx.opt['verdant-flight'])&&marked?marked:incoming?nearest:relief&&(marked||focus)?marked||focus:convoy&&focus?.mission&&focus.d<550?focus:
     convoy||defend?marked:
     order==='platforms' && battery(marked) ? marked :
     order==='fighters' && hostiles.some(c=>fighter(c)&&c.d<1500) ? (fighter(focus)&&focus.d<1500?focus:hostiles.find(c=>fighter(c)&&c.d<1500)) : null;
@@ -981,7 +995,7 @@ async function fight(ctx, s, hostiles) {
     keys.push(blocked.local[0] > direction[0] * along(blocked) ? 'KeyA' : 'KeyD');
     if (every(st, 'blockedLog', 8000)) say('sliding to clear', blocked.name, 'before firing');
   }
-  const lance=ctx.opt['shell-feeds']&&s.p.fittings?.primary[0]===172;
+  const lance=(ctx.opt['shell-feeds']||ctx.opt['juniper-recovery'])&&s.p.fittings?.primary[0]===172;
   if(lance){
     if(f.energy<28)st.chargeLance=true;
     if(f.energy>=80)st.chargeLance=false;
@@ -1022,6 +1036,7 @@ async function navigate(ctx, s) {
   if(ctx.opt['night-ferry']&&s.p.ferry.phase==='berth')desired='dock';
   if(contact.kind==='station'&&(ctx.opt['cedar-feeds']&&s.p.channel.phase==='berth'||ctx.opt['amber-rest']&&s.p.press.phase==='berth'))desired='dock';
   if((ctx.opt['azure-crossing']||ctx.opt['eisenmark-ring']||ctx.opt['juniper-ring'])&&contact.kind==='planet')desired='dock';
+  if(ctx.opt['juniper-recovery']&&contact.kind==='planet'&&s.p.juniper.phase==='berth')desired='dock';
   if(ctx.opt['spire-arrival']&&contact.kind==='station'&&s.p.spire.permit)desired='dock';
   if(contact.kind==='station'&&(ctx.opt['cedar-flight']&&s.m?.step===3||ctx.opt['verdant-flight']&&s.m?.step===6))desired='dock';
   const raceReturn=ctx.opt['founders-heat']&&s.p.heat?.phase==='won'&&s.p.heat.clear;
@@ -1251,6 +1266,10 @@ export async function dockedPolicy(ctx, s) {
     return deskControl(ctx,s,s.dom.tab==='kessel'?'kessel:next':'dock:kessel','The pump keeper');
   if(opt['print-room']&&s.mode==='station')
     return deskControl(ctx,s,s.dom.tab==='kessel'?'kessel:next':'dock:kessel','The print room');
+  if(opt['folio-bench']&&s.mode==='station'&&s.p.bench?.room){
+    const key=s.p.bench.line,action=key==='choose'?opt['folio-bench']:key==='sound'?'sound':'next';
+    return deskControl(ctx,s,s.dom.tab==='lair'?'lair:'+action:'dock:lair','Folio');
+  }
   if(opt['watch-mess']&&s.mode==='station'&&s.p.messLine){
     if(opt['watch-mess']==='lintel'&&s.p.messLine==='messRefit'){
       const action=watchRefit(s);
