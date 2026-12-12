@@ -113,6 +113,7 @@ test('Niko’s key can go by mail or stay with the pilot until a later visit to 
    p.mission={source:'story',index:9,step:12,n:0,system:p.system,kesselRevision:2,tidalBoarded:true,kesselLine:'missing',kesselLost:['anja']};
    spawnLocal();stationPage('kessel')`);
   assert.match(run('ui.innerHTML'),/Mail Niko’s key/);
+  assert.match(run('ui.innerHTML'),/Lift the door as you turn/);
   run(`kesselRoomAction('turn');const unchanged=kesselCurrent('deck')==='missing'&&!p.amberKey;
    kesselRoomAction('${action}');const nextLine=kesselCurrent('deck');
    p.chapter=10;p.mission=null;const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');

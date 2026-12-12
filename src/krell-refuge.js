@@ -282,7 +282,7 @@ function showPortDialogue(tab,d,[actor,line],buttons,offset=0,caption=actor,insp
  $('#toast').classList.remove('show');mode='station';page='station';lastPortTab=tab;setStoryBackdrop(d.art);frameStorySpeaker(d.art,actor);
  const cedar=d.art==='cedar-receiving-corridor';
  const roomImage=cedar?'<img class="cedar-room-frame" src="'+Art.url('art/'+d.art+'.webp')+'" alt="Onda and Rook stand beside the tagged valve in the Cedar receiving corridor.">':'';
- ui.className=cedar?'hearth-meeting cedar-corridor':inspection?'hearth-meeting golden-inspection':'hearth-meeting';ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+d.place+'</span><h1>'+d.title+'</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header>'+roomImage+(inspection?modelViewerControls(inspection.label):'')+'<section class="hearth-dialogue"><span class="eyebrow">'+esc(caption)+'</span><p>'+esc(line)+'</p><div class="actions">'+buttons+'</div></section>';
+ ui.className=d.paper?'hearth-meeting address-reading':cedar?'hearth-meeting cedar-corridor':inspection?'hearth-meeting golden-inspection':'hearth-meeting';ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+d.place+'</span><h1>'+d.title+'</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header>'+roomImage+(d.paper||'')+(inspection?modelViewerControls(inspection.label):'')+'<section class="hearth-dialogue"><span class="eyebrow">'+esc(caption)+'</span><p>'+esc(line)+'</p><div class="actions">'+buttons+'</div></section>';
  if(inspection)frameFieldObject(inspection.entry,inspection.heading,1);
  ensurePadFocus();if(offset!==null)AudioDeck.speak(line,actor,offset);save();
 }

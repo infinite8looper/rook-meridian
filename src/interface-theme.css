@@ -944,6 +944,14 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .press-sheet li{display:flex;justify-content:space-between;border-bottom:1px dotted #47312975;line-height:1.55}
 .press-sheet b{font-weight:500;color:#1d3d67}
 .press-sheet small{margin-top:.65em}
+.morning-key{font-size:clamp(12px,min(1.3vw,1.9vh),16px)}
+.morning-key svg{display:block;filter:drop-shadow(1px 4px 2px #38210855);margin:.6em 0 .3em}
+.morning-key small{margin-top:0}
+.morning-key strong{font-style:italic;color:#263c5c}
+@media(max-height:550px){
+ .morning-key{padding-block:.8em}
+ .morning-key svg{width:50%;margin:.2em 0 .2em auto}
+}
 @media(max-width:480px){
  .eisenmark-slip.press-sheet{font-size:clamp(11px,3.35vw,14px)}
  .eisenmark-slip{padding-inline:1.1em}

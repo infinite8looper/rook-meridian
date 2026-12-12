@@ -290,6 +290,30 @@ function amberKeyOffer(){
 function amberKeyReturn(){
  return p.slot==='classic'&&p.amberKey==='aboard'&&p.chapter>=10&&p.system==='Frankfurt'&&p.port==='Bruchsal Base';
 }
+function morningKeyTag(){
+ return `<article class="eisenmark-slip morning-key">
+  <span>Amber Rest &nbsp; / &nbsp; Print hall</span>
+  <strong>For my sister</strong>
+  <div>Day shift. Lift the door as you turn.</div>
+  <svg viewBox="0 0 400 106" role="img" aria-label="Niko’s worn brass key, tied to the card with red cord">
+   <defs>
+    <linearGradient id="pressBrass" x2="0" y2="1">
+     <stop stop-color="#ffe6aa"/><stop offset=".21" stop-color="#b17639"/><stop offset=".4" stop-color="#ffe79c"/>
+     <stop offset=".72" stop-color="#994c1f"/><stop offset=".95" stop-color="#cb9754"/><stop offset="1" stop-color="#724227"/>
+    </linearGradient>
+    <path id="pressBlank" fill-rule="evenodd" d="M119 35h19l6 6h185l10 8v11h-13v13h-13V61h-10v19h-16V60h-10V49H144l-7 6h-18l-18 20H71L43 55V32l29-20h28Z M97 28H75L60 39v10l15 10h22l10-13v-6Z"/>
+   </defs>
+   <circle cx="14" cy="68" r="9" fill="#402d1c" stroke="#a17043" stroke-width="4"/>
+   <g transform="rotate(5 70 46)">
+    <use href="#pressBlank" fill="#4d2814" stroke="#452719" stroke-width="2" y="4"/>
+    <use href="#pressBlank" fill="url(#pressBrass)" stroke="#633c25" stroke-width="1.5"/>
+    <path fill="none" stroke="#fff0bd" stroke-width="1.6" d="M45 33l28-19h26l17 21M145 43h183M69 56l7 5h22l11-14"/>
+    <path stroke="#623417" stroke-width="2" d="M146 47h174M121 36v18m5-18v18m6-18v18M286 54l7 3m-3-6 6 3m11-5 5 3"/>
+   </g>
+   <path fill="none" stroke="#883723" stroke-width="4" d="M14 68Q39 71 66 42Q57 32 14 68M67 42l-6-7m8 5-9-8"/>
+  </svg><small>Press &nbsp; / &nbsp; 05</small><i>A. Reiss</i>
+ </article>`;
+}
 function returnAmberKey(){
  if(mode!=='station'||!['concourse','bar'].includes(lastPortTab)||!amberKeyReturn())return;
  p.amberKey='delivered';
@@ -315,7 +339,10 @@ function showKesselRoom(turning=false){
  if(last&&['decline','deferAgain'].includes(p.kesselConversation))buttons=act('Leave the table','next',true);
  if(key==='passport'&&p.mission?.kesselRevision>=2)buttons=act('Take the folded address','next',true);
  if(key==='read')buttons=act('Ask what Emil remembers','yes',true)+act('Take your hand back','stop');
- if(key==='missing'&&amberKeyOffer())buttons=act('Mail Niko’s key to Anja’s sister','next',true)+act('Carry it back to Amber Rest','carry');
+ if(key==='missing'&&amberKeyOffer()){
+  buttons=act('Mail Niko’s key to Anja’s sister','next',true)+act('Carry it back to Amber Rest','carry');
+  return showPortDialogue('kessel',{...kesselRooms[room],paper:morningKeyTag()},talk[key],buttons);
+ }
  showPortDialogue('kessel',kesselRooms[room],talk[key],buttons);
 }
 function kesselRoomAction(action){
