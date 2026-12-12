@@ -61,6 +61,10 @@ node scripts/play-driver.mjs --scenario scripts/play/silver-anchor.mjs --max-sec
 WATCH_TOUCH=1 WATCH_END=post node scripts/play-driver.mjs --scenario scripts/play/silver-anchor.mjs --width 390 --height 844 --max-seconds 2100 --output /tmp/rook-silver-portrait
 ```
 
+Set WATCH_SUPPLY=1 for a loaded outbound leg. Start with no luxury goods aboard. The hotel’s request is under Luxury Consumer Goods in Hearth’s commodity market. The regular clerk buys the shipment. Dima acknowledges a completed sale, and returning to the hotel with unsold goods leaves her greeting unchanged.
+
+The full browser flight from the reunion took 1,468 seconds with an empty outbound hold. Rook paid 64 credits for 32 units of oxygen at Silver Anchor, read the wreck without removing cargo, resumed from the main menu and sold the oxygen at Hearth for 160. A second run continued in portrait from the Solstice gate and used the on-screen reader. Both sent Dima a copy. A third run from the inbound Meridian gate inspected the back in flight, let Ilan post the slip and checked the notebook after Continue. All three ended at rank 20 with 65,699 credits. The separate loaded-market check bought 32 units at 180 and sold at 396 each with an arrival staged between the two markets. The full loaded flight remains to be timed.
+
 ## The second copy · what a promise costs after the pardon
 
 In [Foundry](../src/foundry-patrol.js), Iona can tell Rook why her brother put a green lamp at each end of a tow. A [yard report](../src/port-news.js) mentions another pair of lamps above the freight entrance. Those two always light together to guide crews home. The tow needs independent signals. How would Rook know that both latches really closed? This question gives the pilot a reason to revisit a place and a person after the campaign. It also connects an ordinary yard job to Rook’s promise about who gets to hear a crew’s story.

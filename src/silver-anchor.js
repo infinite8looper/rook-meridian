@@ -23,6 +23,7 @@ function breakfastBody(tab){
   button(desk==='offer'?'Read the night clerk’s note':'Find Dima’s father','dock:bar','act'));
  if(tab!=='bar')return '';
  if(desk==='offer')return note('Dima Tavel · Night clerk',title,[
+  ...(p.anchorSupplied?['You brought the shipment? I’ll tell the laundry. You’ve saved me a hundred calls tonight. Can I ask you something else?']:[]),
   'My father ran the breakfast cart at this hotel for thirty years. The week he retired, the Sinking Fund went missing. The papers printed the weight of the gold twice. Nobody thought to ask him how many places he’d laid.',
   'He’s at Hearth now. He says he packed six breakfasts. The hotel charged for five. I’ve got the cart’s last delivery fix. Could you see if the lighter still has its half of the bill?'
  ],button('Take the cart’s bearing','breakfast:fix','act primary'));
@@ -96,4 +97,23 @@ function scanBreakfastSlip(wreck){
  rememberLocation(wreck);observeContact(wreck,'Cart reader');
  p.anchorBreakfast='slip';log(breakfastNote());
  sound('scan');notify('Breakfast slip copied · Controls › Nav › Cart slip',6000);save();return true;
+}
+
+// A public request from the hotel gives a pilot at Hearth a reason to seek
+// out Solstice. It quotes one item without surveying the distant market.
+function anchorOrder(good){
+ if(good?.name!=='Luxury Consumer Goods'||!breakfastPilot()||p.anchorBreakfast||
+    p.system!=='New York'||p.port!=='Manhattan')return;
+ const cost=counterQuote(good).buy,bid=quoteAt(good,systemByName('Cortez'),'Curacao').sell;
+ return bid>cost?{cost,bid}:null;
+}
+function anchorOrderNote(good){
+ const order=anchorOrder(good);
+ if(!order)return '';
+ const units=Math.min(holdSize()-load(),Math.floor(p.credits/order.cost));
+ const margin=order.bid-order.cost;
+ return '<section class="section"><span class="eyebrow">Silver Anchor · Solstice</span>'+
+  '<p>“The laundry has started issuing one bathrobe per room. Half our guests are on honeymoon. Please send what you can.”</p>'+
+  '<p class="small">Dima Tavel · Night desk · Via Sunward</p><p>Hotel bid '+num(order.bid)+' cr · '+num(margin)+' cr margin per unit'+
+  (units>0?' · '+num(units*margin)+' cr on '+units+' units before expenses':'')+'</p></section>';
 }

@@ -44,6 +44,9 @@ function tradeCommodity(index,quantity,selling){
   }
   p.cargo[name]=aboard-quantity;
   if(!p.cargo[name]&&p.cargoAge)delete p.cargoAge[name];
+  if(breakfastPilot()&&!p.anchorBreakfast&&p.system==='Cortez'&&p.port==='Curacao'&&name==='Luxury Consumer Goods'){
+   p.anchorSupplied=true;
+  }
   p.credits+=quantity*price;
  }else{
   if((!regular&&quantity>(lot?.count||0))||quantity>holdSize()-load()||p.credits<quantity*price)return false;
@@ -180,6 +183,7 @@ function counterBody(type){counter.type=type;const store=dealerStock(type),own=o
    const label=CommodityMarkets.rating(item,price,held);
    detail='<span class="commodity-rating '+label+(held?' selling':' buying')+'">'+label[0].toUpperCase()+label.slice(1)+' '+(held?'bid':'price')+'</span> · '+num(price)+' cr';
    if(held)detail+=' · '+p.cargo[item.name]+' units';
+   else if(anchorOrder(item))detail+=' · Silver Anchor wants stock';
    else if(lot)detail+=' · '+lot.count+' left';
   }else detail=esc(detail);
   return '<button class="catalogItem '+(idx===i?'active':'')+'" data-action="pickware:'+i+'"><b>'+esc(item.name)+'</b><small>'+detail+'</small></button>';
@@ -191,7 +195,7 @@ function counterBody(type){counter.type=type;const store=dealerStock(type),own=o
  let actions='',notes='',restriction=type==='goods'?'':marketRestriction(type,o);
  if(type==='goods'){let q=counterQuote(o),capacity=holdSize()-load(),max=held?(p.cargo[o.name]||0):Math.min(capacity,Math.floor(p.credits/q.buy),buybackLot(o)?.count??Infinity);counter.qty=clamp(counter.qty,1,Math.max(1,max));
  let cost=held?q.sell:q.buy;let avg=p.basis?.[o.name];actions='<div class="tradequote"><span>'+ (held?'Dealer pays':'Unit price')+'</span><b>'+num(cost)+' cr</b></div><div class="trade-lot"><div class="lot"><label for="amount">Units</label>'+button('−','lot:-1','smallBtn')+'<input id="amount" type="range" min="1" max="'+Math.max(1,max)+'" value="'+counter.qty+'" '+(!max?'disabled':'')+'><b id="lotNumber">'+counter.qty+'</b>'+button('+','lot:1','smallBtn')+button('Max','lot:max','smallBtn')+'</div>'+button((held?'Sell ':'Buy ')+counter.qty+' · '+num(cost*counter.qty)+' cr','transact','act primary','',max<1)+'</div>';
- notes=perishableInfo(o.name,p.cargoAge?.[o.name])+'<p class="small">Hold '+load()+' / '+holdSize()+' · Aboard '+(p.cargo[o.name]||0)+(Number.isFinite(avg)?' · Average paid '+num(avg)+' cr':'')+'</p>';
+ notes=(held?'':anchorOrderNote(o))+perishableInfo(o.name,p.cargoAge?.[o.name])+'<p class="small">Hold '+load()+' / '+holdSize()+' · Aboard '+(p.cargo[o.name]||0)+(Number.isFinite(avg)?' · Average paid '+num(avg)+' cr':'')+'</p>';
  const best=bestSurveyedBid(o);
  if(best)notes+='<p class="small">Best surveyed bid · '+esc(best.port)+' ('+esc(best.system)+') · '+num(best.price)+' cr</p>';
  }else if(type==='ship'){const current=p.ship===idx;

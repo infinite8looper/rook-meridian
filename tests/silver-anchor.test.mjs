@@ -119,3 +119,20 @@ test('a survey drawing uses the lighter’s six mounted fittings until the rack 
  run("delete p.outerWreckStores;p.discovered['Cortez/Sinking Fund']=true");
  assert.equal(run('capture()'),0);
 });
+
+test('the laundry request costs real hold space and only a completed sale gets a thank you',()=>{
+ const run=start();
+ run(`home();const startCash=p.credits,linen=U.goods.findIndex(g=>g.name==='Luxury Consumer Goods');
+  const quote=anchorOrder(U.goods[linen]);
+  stationPage('market');doAction('pickware:'+linen)`);
+ assert.match(run("ui.innerHTML"),/one bathrobe per room/);
+ assert.equal(run('quote.bid-quote.cost'),216);
+ assert.ok(run("tradeCommodity(linen,2,false)&&load()===2&&p.credits===startCash-360"));
+ run("hotel();bar()");
+ assert.doesNotMatch(run('ui.innerHTML'),/brought the shipment/);
+ assert.ok(run("!tradeCommodity(linen,3,true)&&!p.anchorSupplied"));
+ assert.ok(run("tradeCommodity(linen,2,true)&&load()===0&&p.credits===startCash+432"));
+ run("save();resume();bar()");
+ assert.match(run('ui.innerHTML'),/brought the shipment/);
+ assert.ok(run("!p.anchorBreakfast&&!p.mission"));
+});

@@ -51,19 +51,40 @@ export default async function silverAnchor(play){
  };
  assert.equal(initial.oxygen,0,'Start with no oxygen aboard');
  await play.loadSave(pilot);
- if(!pilot.anchorBreakfast)assert.ok(await read('holdSize()>load()'),'Leave room for the return shipment');
+ if(!pilot.anchorBreakfast&&!initial.outbound)assert.ok(await read('holdSize()>load()'),'Leave room for the return shipment');
+ const linen=await read("U.goods.findIndex(g=>g.name==='Luxury Consumer Goods')");
+ const margin=()=>216*(initial.outbound||0);
  const home=async()=>{
   await play.tap('F1');await click('home');await click('campaigns');await click('slot:classic');
  };
  if(!pilot.anchorBreakfast){
-  if(pilot.port==='Manhattan')await click('launch');
+  if(pilot.port==='Manhattan'){
+   if(process.env.WATCH_SUPPLY==='1'){
+    assert.ok(!pilot.cargo['Luxury Consumer Goods']&&!initial.outbound);
+    await click('dock:market');await click('pickware:'+linen);await click('lot:max');
+    await play.shot('hotel-order');
+    assert.ok(await read("ui.innerText.includes('bathrobe')"));
+    await click('transact');
+    initial.outbound=await read("p.cargo['Luxury Consumer Goods']");
+    assert.ok(initial.outbound>0);
+    assert.equal(await read('p.credits'),initial.cash-180*initial.outbound);
+   }
+   await click('launch');
+  }
   if(pilot.system==='New York')await go('California',true);
   if(pilot.system!=='Cortez')await go('Cortez',true);
   if(!pilot.port||pilot.port==='Manhattan')await go('Curacao');
-  await click('dock:market');await click('pickware:2');await click('lot:max');await click('transact');
+  await click('dock:market');
+  if(initial.outbound){
+   await click('stock:hold');await click('pickware:'+linen);await click('lot:max');await click('transact');
+   assert.ok(await read("p.anchorSupplied&&!p.cargo['Luxury Consumer Goods']"));
+   assert.equal(await read('p.credits'),initial.cash+margin());
+   await play.shot('hotel-delivery');await click('stock:dealer');
+  }
+  await click('pickware:2');await click('lot:max');await click('transact');
   initial.units=await read('p.cargo.Oxygen');
   assert.ok(initial.units>initial.oxygen);
-  assert.equal(await read('p.credits'),initial.cash-2*initial.units);
+  assert.equal(await read('p.credits'),initial.cash+margin()-2*initial.units);
   await play.shot('oxygen');
   await click('dock:bar');await play.shot('night-clerk');await click('breakfast:fix');
   assert.equal(await read('p.anchorBreakfast'),'fix');
@@ -109,7 +130,7 @@ export default async function silverAnchor(play){
  await checkpoint('sold');
  assert.equal(await read('p.cargo.Oxygen||0'),initial.oxygen);
  assert.ok(await read('p.credits')>initial.cash);
- if(initial.units)assert.equal(await read('p.credits'),initial.cash+3*initial.units);
+ if(initial.units)assert.equal(await read('p.credits'),initial.cash+margin()+3*initial.units);
  await click('pause');await click('home');await click('campaigns');await click('slot:classic');
  assert.equal(await read('p.anchorBreakfast'),ending);
  await click('log');await click('notebook');await click('bookgroup:wreck');
