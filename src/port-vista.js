@@ -19,12 +19,17 @@ function portVistaPlan(system,port,record={}){
  const surfaceType=resort?'ember-rest':name==='manhattan'?'capital':name==='leeds'||(name==='new berlin'||name==='stuttgart')&&port.orbitalChart?'industrial':({greyhaven:'industrial',dyson:'sphere',gas:'cloud',jade:'cloud',cobalt:'cloud',amethyst:'cloud',terran:'terran',ocean:'ocean',ice:'ice',volcanic:'volcanic',desert:'desert'})[port.texture]||'terran';
  let frame=({custody:'naval',naval:'naval',racing:'race',research:'lab',grower:'grower',yard:'yard',mine:'ore',refinery:'ore'})[role]||'trade';
  if(structure==='asteroid'&&role!=='research')frame='rock';
+ if(port.cedarRetreat||port.special==='arch')frame='cedar';
  if(surface)frame=role==='refinery'&&surfaceType!=='cloud'?'ore':'surface';
  const fleet=Regions.profile(system)[role==='naval'||role==='custody'?'policeModels':'civilianModels'];
  const face=rand(),mirror=rand()<.5,frameScale=1+rand()*.19,frameX=.42+.16*rand(),pan=rand(),zoom=.75+rand()*.22;
  const handed=rand()<.5?-1:1;
  const near=47+rand()*28;
- return {structure,surface,role,frame,pan:resort ? .88 : pan,zoom:resort?1:zoom,face,mirror,frameScale,frameX,handed,
+ // Keep the pressure valve on the gallery side and all four sill dogs
+ // in view. The desk and its sign occupy the other side of the deck.
+ const cedar=frame==='cedar';
+ return {structure,surface,role,frame,pan:resort ? .88 : pan,zoom:resort?1:zoom,face,
+  mirror:cedar?false:mirror,frameScale:cedar?1:frameScale,frameX:cedar?.71:frameX,handed,
   horizon:surfaceType==='sphere'&&surface?'art/sky-dyson.webp':surface?'art/horizon-'+surfaceType+'.webp':null,plate:'art/apron-'+frame+'.webp',
   ship:fleet[Math.floor(rand()*fleet.length)],berthNumber:isFragmentDock(port)?cobaltBaySlot(flight,port)+1:port.saffronTerminal?saffronBaySlot(port)+1:1+Math.floor(rand()*68),shipZ:near+rand()*12,trafficPhase:rand()};
 }
@@ -230,6 +235,7 @@ function drawSurfaceTraffic(r,v){
 // Clear deck rectangles and floor vanishing heights, measured on the 1672 × 941
 // plates. Stay inside the cable runs, planter, rails and pit equipment at the edges.
 const hangarDecks={
+ cedar:[.395,.796,.825,.972,.563],
  yard:[.30,.80,.76,.95,.65],ore:[.28,.80,.76,.94,.66],grower:[.30,.80,.77,.95,.64],
  trade:[.32,.78,.84,.95,.63],naval:[.18,.75,.82,.94,.62],lab:[.27,.79,.78,.96,.64],
  race:[.20,.80,.75,.96,.68],rock:[.38,.83,.82,.965,.71],surface:[.27,.76,.79,.94,.62]

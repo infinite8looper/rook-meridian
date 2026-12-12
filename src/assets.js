@@ -70,6 +70,7 @@ globalThis.SIRIUS_ART={
   "art/apron-lab.webp": "assets/art/apron-lab.webp",
   "art/apron-naval.webp": "assets/art/apron-naval.webp",
   "art/apron-rock.webp": "assets/art/apron-rock.webp",
+  "art/apron-cedar.webp": "assets/art/apron-cedar.webp",
   "art/apron-surface.webp": "assets/art/apron-surface.webp",
   "art/apron-trade.webp": "assets/art/apron-trade.webp",
   "art/horizon-capital.webp": "assets/art/horizon-capital.webp",

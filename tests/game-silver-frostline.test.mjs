@@ -968,3 +968,21 @@ test('Sumi files a single rescue reply at supper and the lift desk keeps Aki’s
  assert.equal(run("p.chapter===9&&p.reliefLeadLost"),true);
  assert.match(run("silverRollCard(record())"),/Tomoe Abe[\s\S]*Yae Morita[\s\S]*pulled Kaoru Imai/);
 });
+
+test('Cedar Spire keeps the valve to starboard and the live ship inside the gallery sill',()=>{
+ const run=game();
+ run(`p=newPilot('free');p.system='Tohoku';p.port="Takase's Arch";spawnLocal();
+ const host=archPort(),bay=portVistaPlan(sys(),host);
+ p.ship=U.ships.findIndex(h=>h.name==='Lintel');`);
+ assert.equal(run('bay.plate'),'art/apron-cedar.webp');
+ assert.equal(run('bay.mirror||bay.horizon!=null'),false);
+ assert.equal(run('portApronCamera(host,bay).interiorPort===host'),true);
+ assert.equal(run(`[390/844,4/3,16/10,16/9,21/9].every(aspect=>{
+  const layout=parkedLayout({plan:bay},aspect);
+  if(!layout)return false;
+  const h=Math.max(1,aspect/(1672/941)),lip=.94+h*(735/941-.94);
+  return layout.pad.back>lip&&layout.pad.front<1;
+ })`),true);
+ run("p.system='Chugoku';p.port='Kyoto Base';spawnLocal()");
+ assert.notEqual(run('portVistaPlan(sys(),yardPort()).plate'),run('bay.plate'));
+});
