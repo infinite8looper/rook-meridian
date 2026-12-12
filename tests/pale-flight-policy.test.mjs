@@ -794,3 +794,30 @@ test('a Night Ferry refit uses locker stock once, then walks back through the co
  await press();s.p.refit.turrets.push(221);await press();s.dom.tab='concourse';await press();
  assert.deepEqual(actions,['fit:turret','dock:concourse','dock:lair']);
 });
+
+test('a hit does not cancel the route around the shell before the next feed is in sight',async()=>{
+ const {ctx,actions}=controls('shell-feeds');ctx.input.hold=()=>{};ctx.ledger={event(){}};
+ const s={p:{plasma:{phase:'feeds'}},f:{focus:11,objective:11,lastHitAgo:.1},
+  contacts:[{id:11,hostile:true,name:'Lair shield generator 3',d:2227}]};
+ await flightPolicy(ctx,s);s.f.auto=11;await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['F2']);
+});
+
+test('the chamber holds course during the lock and pulls the cell only once, including after a lost ship',async()=>{
+ for(const route of ['cell-chamber','cell-escape']){
+  const {ctx,actions}=controls(route);ctx.input.hold=()=>{};ctx.ledger={event(){}};
+  const s={p:{plasma:{phase:'core',lock:true}},f:{focus:14,objective:14},buttons:[],
+   contacts:[{id:14,name:'Choir power cell',kind:'salvage',tractor:true}]};
+  await flightPolicy(ctx,s);assert.deepEqual(actions,[]);
+  s.p.plasma.lock=false;await flightPolicy(ctx,s);s.towing=true;ctx.state.lastB=0;await flightPolicy(ctx,s);
+  assert.deepEqual(actions,['KeyB']);
+ }
+});
+
+test('the return pilot clears the underside of the lock before docking with the passage',async()=>{
+ const {ctx,actions}=controls('cell-escape');ctx.input.hold=()=>{};ctx.ledger={event(){}};
+ const s={p:{plasma:{phase:'keel'}},m:{kind:'expedition'},f:{focus:15,objective:15,charge:0},buttons:[],
+  contacts:[{id:15,name:'Folding passage',kind:'hole',r:55,d:12414}]};
+ await flightPolicy(ctx,s);s.p.plasma.phase='open';await flightPolicy(ctx,s);
+ assert.deepEqual(actions,['KeyC','F3']);
+});

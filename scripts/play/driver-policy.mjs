@@ -94,6 +94,31 @@ export async function flightPolicy(ctx, s) {
     if(!a||a.waiting||!['approach','berth'].includes(a.phase))return input.hold([],f.keys);
     return navigate(ctx,s);
   }
+  if(ctx.opt['cell-escape']&&!['passage','core','coreExit'].includes(s.p.plasma?.phase)){
+    const a=s.p.plasma;
+    await replenishEscort(ctx,s);
+    if(a?.phase==='keel'&&!a.lock){
+      // Clear the underside of the lock first. Keep moving under the
+      // attack flight until Ward opens a course to the passage.
+      if(f.cruise||f.charge>0)return input.hold([],f.keys);
+      if(!f.cruiseDisabled&&every(st,'keelCruise',3000))await input.tap('KeyC','clear the lower lock');
+      return input.hold(['KeyW','KeyA',...(f.thruster>20&&f.cruiseDisabled?['Tab']:[])],f.keys);
+    }
+    if(!a||a.lock||a.phase!=='open')return input.hold([],f.keys);
+    return navigate(ctx,s);
+  }
+  if(ctx.opt['cell-chamber']||ctx.opt['cell-escape']){
+    const a=s.p.plasma;
+    if(a&&every(st,'galleryShot',1300))shot('gallery-'+a.phase,s);
+    if(!a||a.lock||s.towing)return input.hold([],f.keys);
+    await replenishEscort(ctx,s);
+    if(f.mouseFlight)return input.tap('Space','release the helm for the vent');
+    if(a.phase==='core'&&s.contacts.some(c=>c.id===f.objective&&c.tractor)){
+      if(every(st,'lastB',1500))await input.tap('KeyB','recover the live cell');
+      return input.hold([],f.keys);
+    }
+    return navigate(ctx,s);
+  }
   if(ctx.opt['shell-feeds']){
     await replenishEscort(ctx,s);
     const feeds=s.contacts.filter(c=>c.hostile&&/^Lair shield generator /.test(c.name));
@@ -915,7 +940,9 @@ async function fight(ctx, s, hostiles) {
   }
   if (!focus || !pilotTarget && focus.d > nearest.d * 2 + 300 && (nearest.name !== armor || focus !== marked)) { await input.hold([], f.keys); if (every(st, 'lastR', 600)) await input.tap('KeyR', 'nearest hostile'); return; }
   // A distant hostile is closed with the pursuit autopilot (F2 on a hostile), not by hand.
-  if (focus.d > 1500 && f.lastHitAgo > 4) {
+  // An incoming hit is no reason to abandon the plotted course around
+  // the shell. The straight line to the next marker goes through the rim.
+  if (ctx.opt['shell-feeds'] ? focus.d>1300 : focus.d > 1500 && f.lastHitAgo > 4) {
     await input.hold([], f.keys);
     if (f.mouseFlight) { if (every(st, 'lastSpace', 700)) await input.tap('Space', 'mouse flight off for pursuit'); return; }
     if (f.auto !== focus.id && every(st, 'lastPursuit', 2500)) await input.tap('F2', 'pursue ' + focus.name);
