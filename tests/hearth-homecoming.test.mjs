@@ -39,6 +39,8 @@ for(const choice of ['keep','later']){
   run("for(let i=0;i<55;i++)log('Flight receipt '+i);save();startPilot('classic');logPage()");
   const record=run('ui.innerHTML');
   assert.equal(record.split('Hearth · After the watch').length,2);
+  assert.match(record,/Ward filled four of the six blanks/);
+  assert.doesNotMatch(record,/Inside the city ·/);
   assert.match(record,choice==='keep'?/I took Orrel’s number/:/I left Orrel’s number/);
   assert.equal(run('p.credits'),credits+20000);
   assert.equal(run('p.rank'),18);

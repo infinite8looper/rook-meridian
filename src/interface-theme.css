@@ -626,6 +626,48 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  .cedar-corridor .hearth-dialogue p{font-size:15px;line-height:1.3}
 }
 
+/* The board is held up by the hatch. Keep Orrel visible above the dialogue. */
+#ui.address-reading:has(.ferry-board){background:linear-gradient(90deg,#03101963,transparent 67%);backdrop-filter:none;gap:8px}
+.ferry-board{
+ flex:none;align-self:flex-start;width:min(100%,23em);padding:.85em 1.1em 1.15em;
+ color:#c2d9db;font:500 clamp(14px,min(1.29vw,1.9vh),19px)/1.35 var(--mono);
+ background:linear-gradient(102deg,#69777b,#2a3a42 2%,#405059 10%,#192a30 52%,#344146 97%,#111c21);
+ border:1px solid #778386;border-radius:.5em;box-shadow:inset 0 3px 1px #a9a69c,inset 0 -5px 1px #141e23,3px 10px 20px #03080ec7;
+ transform:perspective(55em) rotateY(6deg) rotateZ(-1deg)
+}
+.ferry-board header,.ferry-roll>div,.ferry-crews>div{display:flex;align-items:center;gap:.7em}
+.ferry-board header{height:2.2em;margin:0 0 .5em;justify-content:space-between;color:#ead8b1;text-shadow:1px 1px #181919;font-weight:700}
+.ferry-board header:before{content:"";height:.7em;width:3.5em;background:repeating-linear-gradient(-55deg,#181e21 0 .33em,#ad8243 .33em .67em)}
+.ferry-board header span{margin-right:auto}
+.ferry-selector{font:inherit;font-size:.88em;line-height:1;color:#ffdeaa;background:linear-gradient(#35424b,#1c282d);border:1px solid #7f817b;border-bottom:3px solid #0d1419;border-radius:4px;padding:.62em .8em}
+.ferry-board section{height:14.1em;padding:.6em 1em;box-shadow:inset 1px 4px 10px #000,0 1px 0 #88918a;background:repeating-linear-gradient(#08161942 0 1px,transparent 1px 3px),linear-gradient(132deg,#213436,#051419 68%)}
+.ferry-board h2{font:600 1em/2.1 var(--mono);color:#f8dbaa;margin:0 0 .4em;text-transform:uppercase;letter-spacing:.045em;border-bottom:1px solid #6e949457}
+.ferry-board b,.ferry-board em{font-style:normal;color:#89e4d3}
+.ferry-board small{display:block;margin-top:.65em;font-size:.85em}
+.ferry-roll b{font-size:1.4em}
+.waiting-lamps{margin:1.1em 0;justify-content:space-between}
+.waiting-lamps i{display:block;width:2.1em;height:1em;border:2px solid #413628;background:radial-gradient(#ffffdf,#fbc57a 60%,#ba6526);box-shadow:0 0 .7em #ea944c94}
+.ferry-roll strong{color:#ffcb88;text-transform:uppercase}
+.ferry-crews>div{border-bottom:1px solid #6e949436;line-height:2}
+.ferry-crews em{margin-left:auto;text-transform:uppercase;font-size:.86em}
+.ferry-crews .reserve em{color:#ffc278}
+.ferry-board.assigned:not(.inbound) .ferry-inbound,.ferry-board.inbound .ferry-outbound{display:none}
+@media(orientation:landscape){
+ #ui.address-reading:has(.ferry-board){display:grid;grid-template-columns:min(40%,460px) 1fr;grid-template-rows:auto 1fr;column-gap:3vw}
+ #ui:has(.ferry-board) .hearth-top{grid-column:1/-1}
+ .ferry-board{align-self:end;font-size:clamp(11px,min(1.47vw,2.18vh),19px)}
+ #ui:has(.ferry-board) .hearth-dialogue{align-self:end;justify-self:end}
+}
+@media(max-aspect-ratio:1/1){
+ .ferry-board{align-self:center;transform:none;margin-top:auto;font-size:clamp(12px,min(4vw,1.8vh),17px)}
+ #ui:has(.ferry-board) .hearth-dialogue{padding:10px 14px}
+}
+@media(max-height:580px) and (orientation:landscape){
+ #ui.address-reading:has(.ferry-board){grid-template-columns:42% 1fr;padding:10px;column-gap:2%}
+ .ferry-board{font-size:clamp(10px,min(1.7vw,2.85vh),14px);transform:none}
+ #ui:has(.ferry-board) .hearth-dialogue{align-self:end;padding:10px 13px}
+ #ui:has(.ferry-board) .hearth-dialogue p{font-size:15px;line-height:1.2;margin:.4em 0}
+}
 /* Leave the open service hatch visible while the lock is moving. */
 #backdrop:has(.evac-camera)+#ui.hearth-meeting .hearth-dialogue{align-self:flex-start;width:min(54vw,700px)}
 @media(max-aspect-ratio:1/1){

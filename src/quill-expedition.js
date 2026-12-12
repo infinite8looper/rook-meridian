@@ -727,6 +727,7 @@ function protectExpeditionHull(){
  for(const role of ['senet','kade','defector0','defector1','quill','tobin','shear0','onda','heron','serpent0','serpent1','serpent2','hasumi','marta','otto','anja','ward','strider','tender']){const e=expeditionShip(role);if(e)m.expeditionHull[role]=Math.max(1,e.health)}
 }
 function finishExpeditionLeg(){
+ fileFerryWatch(p.mission?.expeditionState);
  const departure=p.mission?.expeditionState?.vigilDeparture;
  if(departure)for(const key of departure.calls){
   const [speaker,line]=rescueTalk[key];recordTransmission(line,speaker);

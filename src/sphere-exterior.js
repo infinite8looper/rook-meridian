@@ -129,7 +129,9 @@ function buildOuterSphere(s){
  }
  outerSphereSeals(s);
  const entry=s.origin??=flight.pos.slice();
- for(const [role,name,,type,slot] of sortieOfficers)spawnWing(role,name,type,slot);
+ // Rook takes point beyond the gate. Orrel's old command slot is now
+ // Rook's own cockpit, so give him the clear port quarter opposite Otto.
+ for(const [role,name,,type,slot] of sortieOfficers)spawnWing(role,name,type,role==='orrel'?[-53,-31,-109]:slot);
  for(const [g,[name,,slot]] of sortiePairs.entries())for(let i=0;i<2;i++){
   const role='sortie'+g+'-'+i;if(!wing[role])continue;
   spawnWing(role,(g===0?'Reserve bomber · ':'')+name+(i?' Two':' Lead'),'Anubis',V.add(slot,[i*-45,0,i*14]),g,i);

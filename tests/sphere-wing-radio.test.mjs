@@ -16,6 +16,29 @@ function sphereFlight(inside){
  return run;
 }
 
+test('Orrel yields the lead slot to Rook even after reloading above a well',()=>{
+ const run=sphereFlight(false);
+ run(`reload();const lead=expeditionShip('orrel'),s=expeditionState();
+ s.outerFlight.wingsAt=1;s.outerFlight.centre=true;
+ const seat=lead.outerSlot,clear=expeditionShips().filter(q=>q!==lead&&q.outerSlot).every(q=>dist(q.outerSlot,seat)>50);
+ flight.vel=[0,0,0];lead.pos=flight.pos.slice();lead.vel=[0,0,0];
+ for(let i=0;i<120;i++)moveOuterActor(lead,s,1/30);`);
+ assert.ok(run("clear&&seat[0]<0&&seat[2]<-90&&dist(lead.pos,flight.pos)>100"));
+});
+
+test('only the flown crossing enters the personal log and a retry can save a missing ship',()=>{
+ const run=sphereFlight(false);
+ run("loss('sortie1-0');reload()");
+ assert.ok(run("!p.ferryWatch"));
+ run("respawn();loss('sortie3-1');fileFerryWatch(expeditionState());reload()");
+ assert.equal(run("p.ferryWatch.wall.join()"),'sortie3-1');
+ run("fileFerryWatch({innerFlight:{},lost:['sortie0-1','sortie0-1','crystal3','cityGun2']});p.pardonGranted=true");
+ const log=run('hearthReunionLog()');
+ assert.match(log,/Outside the wall · Amber Two/);
+ assert.match(log,/Inside the city · Cinder Two\./);
+ assert.doesNotMatch(log,/Kiln Lead|crystal3|Slate’s inbound/);
+});
+
 test('the exterior reports each of six named pilots once and remembers queued losses across a reload',()=>{
  const run=sphereFlight(false);
  run(`const destroyed=expeditionShip('sortie1-0');loss('sortie1-0');evacuationCasualty(destroyed);

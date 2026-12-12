@@ -2,6 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {game} from '../scripts/play/seed-chapter.mjs';
 
+test('Slate’s count stays separate from Alpha’s order and Otto signs only after he replies',()=>{
+ const {run}=game();
+ const board=key=>run("ferryWatchBoard('"+key+"')");
+ assert.equal(board('board').split('<i></i>').length,7);
+ assert.doesNotMatch(board('board'),/Launch order|evac:flip|Bomber/);
+ assert.match(board('alpha'),/evac:flip/);
+ assert.match(board('ask'),/awaiting reply/);
+ assert.doesNotMatch(board('ask'),/signed on/);
+ assert.match(board('answer'),/signed on/);
+});
+
 test('the escort holds a moving quarter, charging alongside the lighter before cruise',()=>{
  const {run}=game();
  run(`world=[];hazardZones=[];flight.pos=[-32,18,-86];updateEnvironment(0);

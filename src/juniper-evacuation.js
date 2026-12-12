@@ -102,7 +102,7 @@ const evacuationRooms={
  home:{title:'After the watch',place:'Hearth · arrivals bar',art:'hearth-afterwatch',button:'Meet Kade and Ward'},
  offer:{title:'The requisition',place:'Juniper Beacon · command laboratory',art:'folio-network',button:'Speak to Orrel'},
  pad:{title:'The last lighter',place:'Juniper Beacon · evacuation apron',art:'juniper-evacuation',button:'Inspect the fitted core'},
- briefing:{title:'Four flights',place:'Night Ferry · flight deck',art:'night-ferry-letter',button:'Join the flight briefing'}
+ briefing:{title:'Four flights',place:'Night Ferry · flight deck',art:'night-ferry-introduction',button:'Join the flight briefing'}
 };
 function evacuationRoom(){
  if(p.slot!=='classic')return null;
@@ -128,6 +128,30 @@ function enterHearthReunion(){
  p.mission.arrivalsPardon=true;
  log('Solitary Star awarded · presidential pardon issued on Hearth.');
 }
+// Commit on crossing. A retry before the crossing must not leave a name
+// in the permanent record. Don't infer casualties from an old save.
+function fileFerryWatch(s){
+ const leg=s?.gateSortie?'gate':s?.outerFlight?'wall':s?.innerFlight?'city':null;
+ if(!leg)return;
+ const losses=s.lost.filter(role=>/^sortie[0-3]-[01]$/.test(role));
+ (p.ferryWatch??={})[leg]=[...new Set(losses)];
+}
+function ferryWatchNotes(){
+ if(!p.ferryWatch)return [];
+ const notes=[];
+ for(const [key,place] of [['gate','Home gate'],['wall','Outside the wall'],['city','Inside the city']]){
+  const lost=p.ferryWatch[key];
+  if(!Array.isArray(lost))continue;
+  const names=[];
+  for(const [i,[name]] of sortiePairs.entries())for(const j of [0,1]){
+   if(lost.includes('sortie'+i+'-'+j))names.push(name+(j?' Two':' Lead'));
+  }
+  if(names.length)notes.push(place+' · '+names.join(', ')+'.');
+ }
+ if(notes.length)notes.unshift('I copied the call signs we lost from my scope onto the back of the launch order. A ship going dark tells me nothing about who got out.');
+ if(p.wardRollRead)notes.unshift('Ward filled four of the six blanks on Slate’s inbound sheet. I left the last two lamps burning.');
+ return notes;
+}
 // M13 files history 31325 on entering the bar. The pardon and completed
 // chapter are durable even after ordinary flight-history lines age out.
 function hearthReunionLog(){
@@ -137,6 +161,7 @@ function hearthReunionLog(){
   'Hasumi went home to help open the ports again. Tobin is out of the service. I can send his next letter straight to the shop. There’s still no word from von Kessel. I’ve seen him get out of worse places.',
   'The last Choir ships went through the gate. Orrel left people on watch there.'
  ];
+ lines.push(...ferryWatchNotes());
  if(p.juniperRegister)lines.push(p.juniperLeaf==='traced'?
   'Mina made me draw her glider again on the back of my pardon. Four stitches this time. She’d caught the other wing on the door at Boiler Court.':
   'Kade took me to Boiler Court. She knocked low, just as Otto had written. A little hatch swung open at knee height and Mina asked if we had brought her glider.');
@@ -167,6 +192,30 @@ function folioReader(tape){
  return `<div class="folio-scope ${mode}"><div>${pins}</div></div>
   <span class="folio-hint" role="status">${hint}</span>`+button('Ask Senet to guide me','evac:next','act');
 }
+// Slate's count is the watch BEFORE Quill lands. Don't add the lighter
+// to his four, or turn an empty place into a confirmed casualty.
+function ferryWatchBoard(key){
+ const posted=['alpha','deckWait','deckPromise','ask','answer','ready'].includes(key);
+ const assigned=['answer','ready'].includes(key);
+ const roster=`<div class="ferry-roll">
+   <div><b>04</b> Transports <b>24</b> Fighters</div>
+   <div class="waiting-lamps" aria-hidden="true">${'<i></i>'.repeat(6)}</div>
+   <strong>6 places open</strong><small>Leave lit for Ward’s last pairs</small>
+ </div>`;
+ const crews=posted?`<div class="ferry-crews">
+  <div><b>01</b> Rook <em>Lead</em></div>
+  <div><b>02</b> Orrel <em>Second</em></div>
+  <div><b>03</b> Kade <em>Third</em></div>
+  <div class="reserve"><b>04</b> Bombers <em>Hold</em></div>
+  <small>${assigned?'✓  O. von Kessel  /  signed on':key==='ask'?'O. von Kessel  /  awaiting reply':'Release on Rook’s call'}</small>
+ </div>`:'';
+ const selector=posted?button('Deck count','evac:flip','ferry-selector'):'';
+ return `<aside class="ferry-board${posted?' assigned':''}" aria-label="Flight deck board">
+  <header><span>NF &nbsp; / &nbsp; 04</span>${selector}</header>
+  <section aria-live="polite"><div class="ferry-inbound"><h2>Slate · inbound watch</h2>${roster}</div>
+   ${posted?'<div class="ferry-outbound"><h2>Home gate · launch order</h2>'+crews+'</div>':''}
+  </section></aside>`;
+}
 function showEvacuationRoom(){
  const room=evacuationRoom();if(!room)return;
  const keys=evacuationLines(room),key=evacuationLine(room);
@@ -190,6 +239,7 @@ function showEvacuationRoom(){
  if(room==='offer'&&['padWind','pump','alarm','leave','key','launch'].includes(key))
   scene={...scene,place:'Juniper Beacon · mountain runway',title:'The wind on the ridge',art:'juniper-runway'};
  if(room==='briefing'&&key==='deckSeat')scene={...scene,title:'Late for the briefing',place:'Night Ferry · crew mess',art:'night-ferry-mess'};
+ else if(room==='briefing'&&!p.mission.evacRecalled?.includes(key))scene={...scene,paper:ferryWatchBoard(key)};
  if(room==='pad'&&key==='apronCase'&&p.juniperLeaf)scene={...scene,paper:juniperLeaf(true)};
  if(room!=='offer'&&p.mission?.evacRecalled?.includes(key))
   return showApproachRecording('evac',scene,evacuationTalk[key],keys.indexOf(key),p.mission.evacRecalled.length);
@@ -242,6 +292,14 @@ function lightFolioNetwork(camera){
 function evacuationAction(action){
  const room=evacuationRoom();if(!room||mode!=='station'||lastPortTab!=='evac')return;
  const key=evacuationLine(room),m=p.mission;
+ if(action==='flip'){
+  const board=ui.querySelector('.ferry-board.assigned');
+  if(room==='briefing'&&board){
+   const inbound=board.classList.toggle('inbound');
+   board.querySelector('.ferry-selector').textContent=inbound?'Launch order':'Deck count';
+  }
+  return;
+ }
  if(room==='offer'&&['benchTape','benchPhoto'].includes(key)){
   const tape=key==='benchTape';
   if(action!=='next'&&!folioMarks.some(([id])=>id===action))return;
@@ -271,6 +329,7 @@ function evacuationAction(action){
   log('Juniper Beacon · The wingtip on the school register matched Otto’s page. Mina and her father made the first lift.');
  }
  if(room==='home'&&key!=='bulletin')enterHearthReunion();
+ if(room==='home'&&key==='wardBar')p.wardRollRead=true;
  if(room==='home'&&key==='free')log(p.orderContact?'Orrel left his private number with Rook on Hearth.':'Orrel left an open invitation at the Hearth arrivals bar.');
  if(room==='offer'&&key==='walk'){p.evacBookmark='counter';AudioDeck.stopVoice();stationPage('market');return}
  if(room==='offer'&&key==='docket')setCampaignStandings([['The Order',60],['Liberty Security Force',60],['Liberty Navy',60]],'Juniper flight clearance');
