@@ -93,6 +93,12 @@ function npcSceneryDetour(e,destination,direction,distance){
   const fix=tangentFlightPoint(obstacle.pos,obstacle.avoidRadius||obstacle.r,e.pos,direction,padding,true);
   return V.unit(V.sub(fix,e.pos));
  }
+ // Turn around the near limb of the fragment. A fixed right turn sent
+ // Quill back across the escort on every left-hand near miss.
+ if(obstacle?.kind==='rock'&&e.evacTransport){
+  const fix=tangentFlightPoint(obstacle.pos,obstacle.r,e.pos,direction,padding,false);
+  return V.unit(V.sub(fix,e.pos));
+ }
  if(obstacle){let away=V.unit(V.sub(e.pos,obstacle.pos)),side=V.cross(direction,[0,1,0]);if(V.len(side)<.1)side=[1,0,0];return V.unit(V.add(V.mul(side,1.5),V.add(away,[0,.35,0])));}
  return null;
 }

@@ -228,6 +228,14 @@ function renderBerth(port,r,t){
  const reserved=seq?.port===port||!!npc,outbound=seq?.port===port?seq.kind==='launch':npc?.npcPort.phase==='launch';
  const activeColor=reserved?(outbound?'#ffbf6a':'#80eed4'):'#95c6d6';
  if(dist(r.cam.eye,b.mouth)>2200)return;
+ if(isFerryBerth(port)&&b.key==='carrier-hangar'){
+  if(dist(r.cam.eye,b.mouth)<480)
+   r.mesh('night-ferry-stern',Landmarks.sternFittings,b.mouth,b.scale,b.basis,9,'#ffffff',null,0,cut);
+  if(V.dot(V.sub(r.cam.eye,b.mouth),b.axis)>0)for(const s of [-1,1]){
+   const lamp=mountToWorld([12*s,9,.86],b.mouth,b.basis,b.scale);
+   if(!cut||V.dot(V.sub(lamp,cut.origin),cut.axis)>=0)r.glow(lamp,'#fff9e5',3.3*b.scale);
+  }
+ }
  if(collar){
   // Sweep toward the active exit along the bore, with the lamps on the
   // plating rather than suspended in the pilot's path.
