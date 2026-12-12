@@ -491,7 +491,7 @@ function isLanternNotebookEntry(e){
  return e.type==='station'&&e.system==='Magellan'&&e.name==='Mactan Base'&&p.wayfarerSurvey;
 }
 function notebookModel(e,r){
- if(e.id==='voss-docket')return {key:'blue-docket',mesh:Landmarks.vossDocket(),size:1,position:[0,0,0]};
+ if(e.id==='voss-docket')return {key:'blue-docket',mesh:Landmarks.vossDocket(),mode:33,desk:true,size:1,position:[0,0,0]};
  if(e.sortingOffice){
   const position=[0,-.27,0],size=.09,texture='art/material-hull.webp';
   return {key:'sorting-office',mesh:Landmarks.sortingOffice(),size,position,texture,

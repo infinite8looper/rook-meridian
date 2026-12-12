@@ -342,7 +342,15 @@ class SpaceRenderer{
    return diffuse;
   }
   void main(){vec3 nn=normalize(normal);vec3 view=normalize(fromEye);vec3 light=normalize(sceneLight);float nd=dot(nn,light);vec3 result;
-   if(mode==32){
+   if(mode==33){
+     // Paper fibres and the crease in a folded field copy stay fixed to the sheet.
+     vec2 page=loc.xy;
+     float fold=page.x+.018*sin(4.*page.y);
+     float fibre=sin(181.*page.y+1.4*sin(53.*page.x))+sin(167.*page.x+sin(71.*page.y));
+     float crease=.11*sin(54.*fold)*exp(-abs(fold)*17.);
+     float diffuse=.75+.24*abs(dot(nn,view))+.035*page.y+.012*fibre+crease;
+     result=col*diffuse+vec3(.052,.033,.015)*pow(max(0.,dot(view,normalize(vec3(-.37,.32,1.)))),9.);
+   }else if(mode==32){
      vec3 incident=vec3(10./255.);
      for(int i=0;i<4;i++){
       vec3 delta=localLamp[i].xyz+fromEye;float d2=dot(delta,delta);
